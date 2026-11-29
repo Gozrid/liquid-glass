@@ -469,7 +469,8 @@ export function patchToCode(patch, { as = 'rezept', name = '', meta = null, date
   return [
     `// ${label} – aus der Klangschmiede, ${stamp}. Rezept „${oneLine(rname)}“.`,
     `// ${(solo.length || on.length)} ${(solo.length || on.length) === 1 ? 'Schicht' : 'Schichten'}${solo.length ? ' (nur die Solo-Schichten)' : ''}, ${m.n} ${m.n === 1 ? 'Variante' : 'Varianten'}, Saat ${p.seed}. Der Zufall kommt aus der Saat (K.variant), rnd bleibt ungenutzt.`,
-    '// Braucht in shooter.js nur rezept() und spitze(); Raumantworten und Hilfen stehen im Text.',
+    '// Einfügen in shooter.js, Abschnitt 8b, hinter dem bisherigen Rezept (ein späterer Aufruf von rezept() ersetzt den früheren).',
+    '// Braucht dort nur rezept() und spitze(); Raumantworten und Hilfen stehen im Text.',
     `rezept(${quote(rname)}, {`,
     `  ${props.join(', ')},`,
     '  *make(K, rnd, v) {',
