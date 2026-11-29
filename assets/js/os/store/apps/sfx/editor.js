@@ -10,14 +10,14 @@
 //
 // Befehle, die die Schmiede anmeldet: dice (W), mutate.light/medium/strong (M = mittel), compare (V), compare.store (⇧V),
 // compare.clear, ref.play (R), ref.file, ref.vfs, ref.current, ref.clear, layer.add (A), layer.duplicate (⌘D),
-// layer.delete (Entf/Rücktaste), new.preset, new.random. Dazu übernimmt sie play (Leertaste), damit der Vergleich das Gemerkte
-// spielt; sonst verhält sich play wie im Gerüst.
+// layer.delete (Entf/Rücktaste), new.preset, new.random. Abspielen (Leertaste, Knopf, Menü, L, Auto) fragt das Gerüst über
+// play(force, why) und loop(on) dieser Ansicht: im Vergleich spielt der gemerkte Stand.
 //
 // Vergleich: „Stand merken“ legt den aktuellen Patch beiseite (gerechnet mit R.renderAll, je Variante). V schaltet zwischen
-// gemerktem und aktuellem Stand; der Patch und der Verlauf bleiben dabei unberührt. Eine Änderung, ein Wechsel der Variante
-// oder der Ansicht kehrt zum aktuellen Stand zurück.
+// gemerktem und aktuellem Stand; der Patch und der Verlauf bleiben dabei unberührt. Ein Wechsel der Variante bleibt beim
+// gezeigten Stand; eine Änderung am Klang oder ein Wechsel der Ansicht kehrt zum aktuellen Stand zurück.
 //
-// mountEditor(host, app) → { show(), hide(), destroy(), focus() }
+// mountEditor(host, app) → { show(), hide(), destroy(), focus(), play(force), loop(on) }
 
 import { h } from '../../../../core/util.js';
 import { icon } from '../../../../core/icons.js';
@@ -1285,14 +1285,6 @@ export function mountEditor(host, app) {
   // Befehle
   // ======================================================================
   const cmd = (id, fn, o = {}) => offs.push(app.command(id, fn, { when: inEditor, ...o }));
-  // play übernehmen, damit der Vergleich das Gemerkte spielt. Ist die Bibliothek schon da (hat sie eigene Tasten angemeldet),
-  // gilt die Leertaste hier nur in der Schmiede – sonst verdrängte die spätere Anmeldung die Tasten der Bibliothek.
-  const libFirst = !!app.root.querySelector('.sfx-view[data-view="library"]');
-  app.command('play', (force) => {
-    if (!force && P.playing()) P.stop();
-    else if (cmp.showing) playStored();
-    else app.playCurrent();
-  }, { label: () => (P.playing() ? 'Stopp' : 'Abspielen'), keys: 'space', icon: 'play', ...(libFirst ? { when: inEditor } : {}) });
   cmd('dice', dice, { label: 'Würfeln', keys: 'w' });
   for (const k of Object.keys(MUTATE)) cmd(`mutate.${k}`, () => doMutate(k), { label: MUTATE[k][1], ...(k === 'medium' ? { keys: 'm' } : {}) });
   cmd('compare', toggleCompare, { label: () => (!cmp.patch ? 'Vergleich: Stand merken' : cmp.showing ? 'Vergleich: zum aktuellen Stand' : 'Vergleich: zum gemerkten Stand'), keys: 'v', checked: () => cmp.showing });
@@ -1329,7 +1321,8 @@ export function mountEditor(host, app) {
     paintThumbs();
     if (!cmp.showing) scheduleMeasure();
   }));
-  offs.push(S.on('variant', () => { leaveStored(); paintPicture(); }));
+  // Im Vergleich bleibt ein Wechsel der Variante beim gemerkten Stand (Auto spielt dann dessen Variante, siehe play)
+  offs.push(S.on('variant', () => { paintPicture(); if (cmp.showing) scheduleMeasure(); }));
   offs.push(S.on('ref', () => { paintRef(); paintTools(); if (visible) { wave.set(shown(), { ref: S.ref || null }); scheduleMeasure(); } }));
   offs.push(app.on('pref', (key) => { if (key === 'spectro') applySpectro(); }));
   offs.push(app.on('view', (v) => { if (v !== 'editor') leaveStored(); }));
@@ -1366,6 +1359,17 @@ export function mountEditor(host, app) {
   paintCompare();
 
   return {
+    /** Abspielen (Gerüst, siehe sfx.js): im Vergleich spielt der gemerkte Stand, sonst spielt das Gerüst den aktuellen Patch. */
+    play(force) {
+      if (!cmp.showing) return false;
+      if (!force && P.playing()) P.stop(); else playStored();
+      return true;
+    },
+    loop(on) {
+      if (!cmp.showing) return false;
+      if (on) playStored(); else P.stop();
+      return true;
+    },
     show() {
       if (dead) return;
       visible = true;

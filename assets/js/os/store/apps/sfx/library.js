@@ -7,8 +7,7 @@
 // Tastatur (nur in der Bibliothek, nicht in Textfeldern): Leertaste anhören/anhalten · ← → vorige/nächste Variante (spielt) ·
 // ↑ ↓ voriger/nächster Eintrag · 1–8 Variante · Eingabe anhören · G gut · N nacharbeiten · K Notiz · A alle abspielen · Esc stopp ·
 // E in der Schmiede öffnen · R als Referenz · L Schleife · / suchen · ⌘E ausgeben · ⇧F10 Aktionen.
-// Die Leertaste ist im Gerüst der Befehl 'play' (spielt den Klang der Schmiede). Die Bibliothek meldet dafür 'lib.play' mit
-// when (nur in der Bibliothek) an und fängt dort den Abspielknopf der Transportleiste ab; 'play' selbst bleibt unberührt.
+// Leertaste, Abspielknopf und L sind die Befehle 'play' und 'loop' des Gerüsts; sie fragen die sichtbare Ansicht (play, loop unten).
 //
 // Hörprobe-Protokoll: app.db 'marks' = { <sammlung>: { <eintrag>: { <variante>: { m: 'gut' | 'nacharbeiten' | '', note, at, label, group, vlabel } } } }.
 // Prüfhaken: host.querySelector('.sfxl')._lib.
@@ -1226,24 +1225,14 @@ export function mountLibrary(host, app) {
   // ---------- Befehle und Tasten ----------
   const inLib = () => shown && app.view() === 'library';
   const C = (id, fn, o) => offs.push(app.command(id, fn, o));
-  // Leertaste und Abspielknopf der Transportleiste: in der Bibliothek der gewählte Eintrag (bzw. „Alle abspielen“ anhalten).
-  // Eigener Befehl 'lib.play' mit when statt 'play' neu anzumelden: 'play' gehört dem Gerüst und der Schmiede (Vergleich) – so bleibt
-  // die Reihenfolge des Einhängens egal. Der Knopf ruft app.run('play'); in der Bibliothek fängt ihn ein Klick-Lauscher vorher ab.
+  // Leertaste, Abspielknopf der Transportleiste und „Klang › Abspielen“ rufen den Befehl 'play' des Gerüsts; der fragt zuerst
+  // die sichtbare Ansicht (play unten): in der Bibliothek spielt der gewählte Eintrag (bzw. „Alle abspielen“ hält an).
   function playKey(force = false) {
     if (all) { if (all.paused) resumeAll(); else pauseAll(); return; }
     if (!force && app.P.playing()) { app.P.stop(); return; }
     const t = cursor || (visible[0] && { id: visible[0].id, v: 0 });
     if (t) play(t.id, t.v); else status('Erst einen Klang wählen.');
   }
-  C('lib.play', () => playKey(), { label: 'Abspielen', keys: 'space', when: inLib });
-  const onPlayBtn = (ev) => {
-    if (!inLib() || !ev.target.closest?.('.sfx-play')) return;
-    ev.stopPropagation();
-    ev.preventDefault();
-    playKey();
-  };
-  app.root.addEventListener('click', onPlayBtn, true);
-  offs.push(() => app.root.removeEventListener('click', onPlayBtn, true));
   const focusOk = () => { const a = document.activeElement; return !a || a === document.body || a === listEl || listEl.contains(a) || a === app.win.el || !a.closest?.('button, a, select, [role="menuitem"], [role="slider"]'); };
   C('lib.enter', () => { const t = cursor; if (t) play(t.id, t.v); else if (visible[0]) play(visible[0].id, 0); }, { keys: 'enter', when: () => inLib() && focusOk() });
   C('lib.prev', () => step(-1), { keys: 'left', when: inLib });
@@ -1254,10 +1243,6 @@ export function mountLibrary(host, app) {
   C('lib.end', () => edge(true), { keys: 'end', when: () => inLib() && !all });
   for (let v = 1; v <= 8; v++) C(`lib.variant.${v}`, () => { const e = cur() || visible[0]; if (e && v <= e.variants) play(e.id, v - 1); }, { keys: String(v), when: inLib });
   C('lib.escape', () => { if (all) stopAll(); else stopSound(); status(''); }, { keys: 'escape', when: () => inLib() && (!!all || app.P.playing()) });
-  C('lib.loop', () => {
-    app.setPref('loop', !app.prefs.loop);
-    if (playing && app.P.playing() && !all) { if (app.prefs.loop) play(playing.id, playing.v); else stopSound(); }
-  }, { keys: 'l', when: inLib });
   C('lib.find', () => { search.focus(); search.select(); }, { keys: '/, mod+f', when: inLib });
   C('lib.menu', () => { const e = cur(); if (e) rowMenu(e, { anchor: rows.get(e.id)?.querySelector('.sfxl-more'), align: 'right' }); }, { keys: 'shift+f10, contextmenu', when: inLib });
   const inLibSel = () => inLib() && !!(target() && byId.get(target().id));
@@ -1303,6 +1288,17 @@ export function mountLibrary(host, app) {
 
   let opened = false;
   return {
+    /** Abspielen (Gerüst, siehe sfx.js): der gewählte Eintrag. Nach einer Änderung am Klang der Schmiede („auto“) spielt hier nichts. */
+    play(force, why) {
+      if (why !== 'auto') playKey(!!force);
+      return true;
+    },
+    /** Schleife umgeschaltet, während etwas spielt: den gespielten Eintrag mit bzw. ohne Schleife. */
+    loop(on) {
+      if (playing && app.P.playing() && !all) { if (on) play(playing.id, playing.v); else stopSound(); }
+      else if (!on) stopSound();
+      return true;
+    },
     show() {
       shown = true;
       el.hidden = false;

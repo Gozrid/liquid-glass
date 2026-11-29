@@ -17,6 +17,12 @@
 // }
 // Prüfhaken: root._sfx = { app, S, R, P, patch: () => S.patch, result: () => S.result }.
 //
+// Ansichten: mountEditor / mountLibrary(host, app) → { show(), hide(), destroy(), focus(), play?(force, why), loop?(on) }.
+//   play(force, why) → true, wenn die Ansicht das Abspielen übernimmt (why: 'user' = Knopf, Leertaste, Menü; 'auto' = nach einer
+//   Änderung oder einem Wechsel der Variante); sonst spielt das Gerüst den aktuellen Patch. loop(on) → true, wenn die Ansicht das
+//   gerade Gespielte selbst neu startet bzw. anhält. So gelten Knopf, Leertaste, L und das Menü „Klang“ in jeder Ansicht für das,
+//   was dort zu hören ist (Bibliothek: der gewählte Eintrag; Schmiede im Vergleich: der gemerkte Stand).
+//
 // Befehle des Gerüsts: play (Leertaste; run('play', true) startet immer), stop, loop (L), auto, variant.1…8 (1–8), undo (⌘Z),
 // redo (⇧⌘Z), new.blank, open, save (⌘S), saveAs (⇧⌘S), export (⌘E), view.editor, view.library, view.toggle (B), spectro.
 // Die Schmiede meldet dazu an: new.preset, new.random, layer.duplicate (⌘D), layer.delete (Entf/Rücktaste), dice (W),
@@ -305,8 +311,18 @@ export default {
 
     // ---------- Rechnen und Spielen ----------
     const job = { busy: false, again: false };
-    let wantPlay = false;
+    let wantPlay = '';                   // '' | 'auto' (nach einer Änderung; die Ansicht darf übernehmen) | 'direct' (playCurrent)
     let failShown = '';
+    /**
+     * Die sichtbare Ansicht fragen, ob sie das Abspielen übernimmt: api.play(force, why) → true = erledigt.
+     * why: 'user' (Knopf, Leertaste, Menü), 'auto' (nach einer Änderung oder einem Wechsel der Variante). So spielt die Bibliothek
+     * ihren Eintrag und die Schmiede im Vergleich den gemerkten Stand – mit denselben Tasten, Knöpfen und Menüs.
+     */
+    function viewPlay(force, why) {
+      const api = views[current]?.api;
+      if (typeof api?.play !== 'function') return false;
+      try { return api.play(force, why) === true; } catch (err) { console.error('[sfx] Abspielen', err); return false; }
+    }
     function schedule() {
       if (closed) return;
       if (job.busy) { job.again = true; return; }
@@ -327,17 +343,22 @@ export default {
       if (closed) return;
       if (r) S.setResult(r);
       if (job.again) { renderNow(); return; }
-      if (wantPlay && S.result) { wantPlay = false; startCurrent(); }
+      if (wantPlay && S.result) {
+        const why = wantPlay;
+        wantPlay = '';
+        if (why === 'auto' && viewPlay(true, 'auto')) return;
+        startCurrent();
+      }
     }
     const label = () => `${S.patch?.name || 'Klang'}${(S.patch?.n || 1) > 1 ? ` · Variante ${S.variant + 1}` : ''}`;
     function startCurrent() {
       if (!S.result) return;
       audition(S.result, { name: label(), loop: !!prefs.loop });
     }
-    /** Spielt das Ergebnis des aktuellen Patches; ist es noch nicht gerechnet, sobald es da ist. */
+    /** Spielt das Ergebnis des aktuellen Patches (ohne die Ansicht zu fragen); ist es noch nicht gerechnet, sobald es da ist. */
     function playCurrent() {
       if (S.result && !job.busy) startCurrent();
-      else { wantPlay = true; schedule(); }
+      else { wantPlay = 'direct'; schedule(); }
     }
     let auditionSeq = 0;
     async function audition(source, { name = '', reach: rch = null, ...o } = {}) {
@@ -360,7 +381,7 @@ export default {
     }
 
     offs.push(S.on('patch', ({ live, reason }) => {
-      if (!live && prefs.auto && !booting) wantPlay = true;
+      if (!live && prefs.auto && !booting && wantPlay !== 'direct') wantPlay = 'auto';
       if (reason === 'load') { reach = null; P.setDistance(prefs.dist, currentReach()); }
       schedule();
       paintVariants();
@@ -369,7 +390,7 @@ export default {
       if (!live) saveSession();
     }));
     offs.push(S.on('variant', () => {
-      if (prefs.auto && !booting) wantPlay = true;
+      if (prefs.auto && !booting && wantPlay !== 'direct') wantPlay = 'auto';
       schedule();
       paintVariants();
       saveSession();
@@ -448,11 +469,20 @@ export default {
 
     // ---------- Befehle des Gerüsts ----------
     const C = app.command;
-    C('play', (force) => { if (!force && P.playing()) P.stop(); else playCurrent(); }, { label: () => (P.playing() ? 'Stopp' : 'Abspielen'), keys: 'space', icon: 'play' });
+    C('play', (force) => {
+      if (viewPlay(!!force, 'user')) return;
+      if (!force && P.playing()) P.stop(); else playCurrent();
+    }, { label: () => (P.playing() ? 'Stopp' : 'Abspielen'), keys: 'space', icon: 'play' });
     C('stop', () => P.stop(), { label: 'Stopp' });
     C('loop', () => {
       app.setPref('loop', !prefs.loop);
-      if (P.playing()) { if (prefs.loop) startCurrent(); else P.stop(); }
+      if (!P.playing()) return;
+      // Was gerade spielt, gleich mit (oder ohne) Schleife – die Ansicht weiß, was das ist (api.loop(on) → true = erledigt)
+      const api = views[current]?.api;
+      let done = false;
+      try { done = api?.loop?.(prefs.loop) === true; } catch (err) { console.error('[sfx] Schleife', err); }
+      if (done) return;
+      if (prefs.loop) startCurrent(); else P.stop();
     }, { label: 'Schleife', keys: 'l', checked: () => prefs.loop });
     C('auto', () => app.setPref('auto', !prefs.auto), { label: 'Nach jeder Änderung spielen', checked: () => prefs.auto });
     for (let v = 0; v < 8; v++) C(`variant.${v + 1}`, () => S.setVariant(v), { label: `Variante ${v + 1}`, keys: String(v + 1), when: () => v < (S.patch?.n || 1) });
