@@ -531,15 +531,21 @@ export default {
 
     // ---------- Tasten ----------
     const typing = (el) => !!el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+    // In Textfeldern gelten nur Kombinationen mit ⌘/Strg (⌘S, ⌘E, ⌘D …) – nicht die Textkürzel des Felds selbst. Vorher wird das
+    // Feld übernommen (blur löst change aus), damit z. B. eine eben getippte Notiz mit gesichert wird.
+    const TEXT_KEYS = new Set(['z', 'y', 'a', 'c', 'v', 'x', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'backspace', 'delete']);
     const onKey = (e) => {
-      if (e.defaultPrevented || typing(e.target) || e.isComposing) return;
+      if (e.defaultPrevented || e.isComposing) return;
+      const inText = typing(e.target);
+      if (inText && !(e.metaKey || e.ctrlKey)) return;
       const list = [...cmds.values()].reverse();
       for (const c of list) {
-        if (!c.keys.some((k) => matches(k, e))) continue;
+        if (!c.keys.some((k) => matches(k, e) && (!inText || (k.mod && !TEXT_KEYS.has(k.key))))) continue;
         if (c.when && !c.when()) continue;
         if (val(c.enabled) === false) { e.preventDefault(); return; }
         e.preventDefault();
         e.stopPropagation();
+        if (inText) e.target.blur?.();
         app.run(c.id);
         return;
       }
