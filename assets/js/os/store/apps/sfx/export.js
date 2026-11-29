@@ -495,13 +495,14 @@ const gameLoaded = () => typeof sys?.apps?.get?.('shooter')?.mount === 'function
 /** Was am Klang hängt (ohne Name, Rubrik, Notiz, use und Zahl der Varianten – die gibt im Spiel das Rezept vor). */
 const soundKey = (p) => { try { const x = normalize(p); return JSON.stringify({ ...x, name: '', cat: '', note: '', gen: '', use: {}, n: 0 }); } catch { return ''; } };
 
-/** Wartet, bis shooter.js die gespeicherten Ersatz-Klänge beim Laden eingesetzt hat (läuft dort nach dem Import von patch.js). */
-async function settle(k) {
-  await sleep(0);
-  for (let i = 0; i < 30; i++) {
-    const want = Object.keys(readAll()).filter((n) => k.meta(n));
-    if (want.every((n) => k.meta(n).replaced)) return;
-    await sleep(50);
+/**
+ * Gespeicherte Ersatz-Klänge sofort einsetzen. shooter.js tut das beim Laden selbst (nach dem Import von patch.js, mit dem Stand
+ * des Speichers danach); hier geschieht es gleich, damit Anzeige und Spiel nicht auf diesen Schritt warten. Doppelt schadet nicht.
+ */
+function ensureStored(k) {
+  for (const [name, e] of Object.entries(readAll())) {
+    if (!k.meta(name) || k.meta(name).replaced || !plainObj(e?.patch)) continue;
+    try { applyLive(k, name, normalize(e.patch), +e.gain || 0); } catch (err) { console.warn(`[sfx] Ersatz für „${name}“ übersprungen`, err); }
   }
 }
 /** Lädt shooter.js (gleiche Adresse wie der Store, also dasselbe Modul wie das Spiel) → Promise<klang> */
@@ -510,7 +511,7 @@ export function loadShooter() {
   if (!loadJob) {
     loadJob = import(SHOOTER_URL).then(async (mod) => {
       if (!mod.klang) throw new Error('Diese Fassung von Sperrzone hat keinen Anschluss für die Klangschmiede.');
-      await settle(mod.klang);
+      ensureStored(mod.klang);
       klangRef = mod.klang;
       emit(null);
       return klangRef;
@@ -592,8 +593,7 @@ export const einsatz = {
 function baseMeta(k, name) {
   const m = k.meta(name);
   if (!m) return null;
-  const rec = einsatz.get(name);
-  const gain = m.replaced && rec ? m.gain - (+rec.gain || 0) : m.gain;
+  const gain = m.gain - (Number(m.offset) || 0);             // meta().offset: Versatz des Ersatzes (shooter.js)
   return { name, bus: m.bus, gain: Math.round(gain * 1e6) / 1e6, prio: m.prio, cap: m.cap, reach: m.reach, send: m.send, sendD: m.sendD, n: m.n, loop: !!m.loop, later: !!m.later };
 }
 

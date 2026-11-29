@@ -9615,12 +9615,13 @@ export const klang = {
   /** Alle Rezeptnamen. */
   names: () => Object.keys(KLANG),
   group: (name) => klangGruppe(name),
-  /** Angaben eines Rezepts ohne make (bei ersetzten: gain mit Versatz), replaced: ersetzt? – oder null. */
+  /** Angaben eines Rezepts ohne make (bei ersetzten: gain mit Versatz), replaced: ersetzt?, offset: Versatz in dB (0 ohne Ersatz) – oder null. */
   meta(name) {
     const R = KLANG[name];
     if (!R) return null;
     const { n, bus, gain, prio, cap, reach, send, sendD, loop, later } = R;
-    return { n, bus, gain, prio, cap, reach, send, sendD, loop, later, replaced: !!KLANG_ORIG[name] };
+    const offset = KLANG_ORIG[name] ? gain - KLANG_ORIG[name].gain : 0;
+    return { n, bus, gain, prio, cap, reach, send, sendD, loop, later, replaced: !!KLANG_ORIG[name], offset };
   },
   /** Variante aus der Bank (Spitze 0,9; nicht verändern): { ch, sr, lvl }. Schleifen und „later“ rechnet klangLater im Hintergrund. */
   async get(name, v = 0) {
@@ -9684,10 +9685,13 @@ export const klang = {
 // Jeder Patch wird einmal zur Probe gerechnet; was scheitert, bleibt beim Original. Nichts davon darf das Spiel am Start hindern.
 (async () => {
   try {
-    const all = appStore('sfx').get('einsatz', null)?.shooter;
-    const list = all && typeof all === 'object' ? Object.entries(all).filter(([name, e]) => KLANG[name] && e?.patch && typeof e.patch === 'object' && !Array.isArray(e.patch)) : [];
-    if (!list.length) return;
+    const read = () => {
+      const all = appStore('sfx').get('einsatz', null)?.shooter;
+      return all && typeof all === 'object' ? Object.entries(all).filter(([name, e]) => KLANG[name] && e?.patch && typeof e.patch === 'object' && !Array.isArray(e.patch)) : [];
+    };
+    if (!read().length) return;
     const { renderPatch } = await import('../../../core/patch.js');
+    const list = read();      // erst nach dem Import lesen: was die Klangschmiede inzwischen eingesetzt hat, gilt
     let n = 0;
     for (const [name, e] of list) {
       try {
