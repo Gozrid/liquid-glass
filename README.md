@@ -21,17 +21,19 @@ Entworfen und programmiert von Claude Fable 5.2 (Anthropic) in Claude Code.
 
 **Als App installierbar (PWA).** Menü mit dem Tropfen → „fableOS installieren …“ (oder App Store, Einstellungen, Installieren-Symbol des Browsers). Danach hat fableOS ein eigenes Fenster und Symbol, startet ohne Netz, öffnet Text- und Bilddateien deines Computers, bietet Kurzbefehle am App-Symbol und zeigt ungelesene Mitteilungen als Zähler. Ein Service Worker speichert alles für unterwegs und meldet neue Versionen unter *Einstellungen → Allgemein → Softwareupdate*.
 
-**App Store.** 21 Apps zum Laden – jede wird beim Klick auf „Laden“ wirklich heruntergeladen, läuft danach offline und lässt sich wieder entfernen. Dazu Updates, Datenschutz-Angaben pro App und **Web-Apps**: jede Adresse wird auf Wunsch zur App mit eigenem Symbol und Fenster.
+**App Store.** 22 Apps zum Laden – jede wird beim Klick auf „Laden“ wirklich heruntergeladen, läuft danach offline und lässt sich wieder entfernen. Dazu Updates, Datenschutz-Angaben pro App und **Web-Apps**: jede Adresse wird auf Wunsch zur App mit eigenem Symbol und Fenster.
 
 | Rubrik | Apps |
 | --- | --- |
 | Alltag | Kalender · Erinnerungen · Uhr (Weltuhr, Wecker, Stoppuhr, Timer) · Wetter · Karten |
-| Kreativ | Fotos · Musik (generativer Player) · Kamera · Sprachmemos · Beats · Pixel |
+| Kreativ | Fotos · Musik (generativer Player) · Kamera · Sprachmemos · Beats · Pixel · Klangschmiede (Soundeffekte) |
 | Spiele | Schach · Sudoku · Minenfeld · Lichtspur · Patience · Sperrzone (3D-Shooter) |
 | Werkzeuge | Tafel (Kanban) · Fokus · Farben |
 | Entwicklung | Code (Editor mit Ausführen in der Sandbox) |
 
 **Sperrzone** ist ein Shooter aus der Ich-Perspektive mit eigenem WebGL2-Renderer (Schatten der Sonne, erzeugte Texturen, Figuren aus Quadern): zwei Karten, sieben Waffen, Team-Deathmatch, Frei für alle und Herrschaft, Bots mit Wegesuche in drei Stufen, Laufbahn mit Rängen – und Mehrspieler für bis zu acht Spieler, die sich über Einladungscodes direkt von Gerät zu Gerät verbinden (WebRTC, kein Server). Ab Sperrzone 2.0 prüfen Mitspieler die Protokollversion des Gastgebers und lehnen eine andere ab; ältere Fassungen kennen diese Prüfung noch nicht – darum spielen alle mit frisch geladener Seite.
+
+**Klangschmiede** entwirft Soundeffekte aus Schichten: Oszillatoren, Rauschen, Klicks, Druckstöße, Resonanzen, Saiten und Körner laufen durch Ketten aus Filtern, Hüllkurven, Verzerrung, Echo, Hall und Modulation. Jede Änderung wird sofort im Hintergrund (Web Worker) neu gerechnet, als Wellenform, Spektrogramm und Messwerte gezeigt und auf Wunsch gespielt; dazu Varianten, Würfeln aus 14 Generatoren, Mutieren, Widerrufen, Vergleich mit einem gemerkten Stand und mit einer Referenz. 70 Werksklänge liegen bei. Die **Bibliothek** versammelt die Klänge von fableOS, Sperrzone (alle 114 Rezepte) und zehn weiteren Apps zum Anhören, mit Suche, „Alle abspielen“ und einem Hörprobe-Protokoll (gut / nacharbeiten / Notiz), das sich als Markdown-Bericht kopieren lässt. Ein Rezept von Sperrzone lässt sich als Vorlage öffnen, mit dem Original vergleichen und mit einem Klick ins Spiel einsetzen – das bleibt über einen Neustart erhalten und lässt sich zurücknehmen. Ausgabe als WAV (16/24 Bit, 32 Bit Gleitkomma; 48/44,1/22,05 kHz), alle Varianten als ZIP, Patch (`.klang.json`) oder fertiger Code: ein Rezept für `shooter.js` oder eine Tonfolge für `tone()`. Alle Klänge entstehen im Code – es gibt keine Tondateien.
 
 Fest eingebaut sind Dateien, Web, Notizen, Terminal, Rechner, Malen, Klang, Prisma (Spiel), Aktivität, Einstellungen und der App Store. Kalender, Fotos, Musik, Wetter und Uhr sind vorinstalliert.
 
@@ -73,12 +75,15 @@ manifest.webmanifest    Angaben für die installierte App (Name, Symbole, Kurzbe
 sw.js                   Service Worker: offline nutzbar, erkennt neue Versionen
 assets/css/             core.css (Tokens, Glas-Material, Bedienelemente), site.css, os.css, kit.css (Bausteine für Apps)
 assets/icons/           Symbole der installierten App (die einzigen Bilddateien – der Rest ist Code)
-assets/js/core/         gemeinsame Bausteine: WebGL-Bühne, Glas-Effekte, Federn, Audio, Icons, Rechen-Parser
+assets/js/core/         gemeinsame Bausteine: WebGL-Bühne, Glas-Effekte, Federn, Audio, Icons, Rechen-Parser – dazu
+                        forge.js (Rechenkern für Klänge: reines JS auf Float32Array, ohne AudioContext; Sperrzone und
+                        Klangschmiede rechnen damit) und patch.js (Klangformat klang/1: Schema, Prüfen, Rechnen)
 assets/js/site/         Showcase: Hero, Labor, Komponenten, Demos, Befehlspalette
 assets/js/os/           fableOS: Fenster-Manager, Dateisystem, Registry, PWA, Schreibtisch
 assets/js/os/shell/     Menüleiste, Dock, Apps-Übersicht, Suche, Mitteilungen, Assistent, Bildschirmschoner
 assets/js/os/apps/      fest eingebaute Apps
-assets/js/os/store/     App Store: catalog/ (Einträge je Rubrik) und apps/ (ein Modul je App)
+assets/js/os/store/     App Store: catalog/ (Einträge je Rubrik) und apps/ (ein Modul je App; größere Apps mit
+                        Teilen in einem Unterordner, z. B. apps/sfx/ für die Klangschmiede)
 .nojekyll               GitHub Pages liefert die Dateien unverändert aus
 ```
 
@@ -113,6 +118,29 @@ export default {
 
 `os.html?dev=hallo` startet das System und öffnet die App direkt. `kit.js` bringt Dialoge, Dateidialoge, Import/Export und Layout-Klassen mit; Apps können außerdem Widgets (`widgets`), einen Hintergrunddienst (`background`) und Dateitypen (`accepts`) anmelden.
 
+**Mehrere Dateien (`parts`).** Wird eine App groß, verteilt sie sich auf Teile in einem Unterordner. Der Katalogeintrag nennt sie – Pfade relativ zu `store/apps/` –, und der Store lädt, cacht (offline), aktualisiert und entfernt sie zusammen mit dem Hauptmodul; die Größe im Store ist die Summe aller Dateien:
+
+```js
+{ id: 'sfx', name: 'Klangschmiede', …, parts: ['sfx/state.js', 'sfx/editor.js', 'sfx/worker.js' /* … */] }
+```
+
+Das Hauptmodul importiert seine Teile ganz normal (`import { mountEditor } from './sfx/editor.js';`). Auch Dateien, die nur zur Laufzeit gebraucht werden (ein Worker), gehören in `parts`, damit sie offline da sind.
+
+**Klänge (`sounds`).** Eine App mit Klängen beschreibt sie in einer Tabelle auf Modulebene, spielt sie selbst daraus ab und gibt sie heraus – die Bibliothek der Klangschmiede liest diese Tabellen, nichts wird doppelt gepflegt:
+
+```js
+import { playTones } from '../../../core/audio.js';
+
+export const sounds = {
+  zug: { label: 'Zug', tones: [{ type: 'triangle', f: 520, dur: 0.06, vol: 0.12 }] },          // feste Tonfolge
+  ziffer: { label: 'Ziffer setzen', make: (d) => [{ f: 520 + d * 34, dur: 0.06 }], demo: [1, 5, 9], demoLabel: (d) => `Ziffer ${d}` },   // mit Parameter
+  bass: { label: 'Bass', dur: 0.4, play: ({ ctx, dest, when }) => { /* beliebiger WebAudio-Aufbau */ } },
+};
+// in der App: playTones(sounds.zug.tones);  bzw.  playTones(sounds.ziffer.make(d));
+```
+
+`demo` sind die Werte, die die Bibliothek als Varianten zeigt (`demoLabel` beschriftet sie). Ein Ton hat genau die Parameter von `tone()` aus `core/audio.js`: `type, f, f2, dur, vol, attack, when`. `play`-Einträge bekommen einen fremden `AudioContext` (`ctx`, `dest`), damit die Klangschmiede sie offline aufnehmen kann.
+
 ## Veröffentlichung
 
 GitHub Pages liefert den Branch `main` aus dem Wurzelverzeichnis aus (Settings → Pages → „Deploy from a branch“).
@@ -120,7 +148,7 @@ Alle Pfade sind relativ, ein Push auf `main` genügt für eine neue Version. Ins
 
 ## Browser
 
-- Entwickelt in Chrome; fableOS samt allen 21 Store-Apps ist zusätzlich automatisiert in WebKit (der Engine von Safari) und Firefox durchgespielt. Die Lichtbrechung an den Rändern von Navigation und Dock nutzt eine Chromium-Funktion; andere Browser zeigen dort Unschärfe.
+- Entwickelt in Chrome; fableOS samt allen 22 Store-Apps ist zusätzlich automatisiert in WebKit (der Engine von Safari) und Firefox durchgespielt. Die Lichtbrechung an den Rändern von Navigation und Dock nutzt eine Chromium-Funktion; andere Browser zeigen dort Unschärfe.
 - Installieren: Chrome und Edge bieten es direkt an; in Safari über *Ablage → Zum Dock hinzufügen* (Mac) bzw. *Teilen → Zum Home-Bildschirm* (iPhone/iPad). Datei-Handler, Kurzbefehle und der Zähler am Symbol sind Chromium-Funktionen.
 - Die Glastropfen im Hero und im Labor brauchen WebGL2. Ohne WebGL2 erscheint ein statischer Hintergrund.
 - Externe Anfragen gibt es nur auf ausdrücklichen Wunsch: Wetter lädt Daten von open-meteo.com, Karten von openstreetmap.org (Ortssuche über nominatim.openstreetmap.org), „Im Web suchen“ öffnet DuckDuckGo in einem neuen Tab, Web-Apps laden ihre jeweilige Adresse, und Sperrzone fragt beim Eröffnen oder Beitreten einer Mehrspieler-Partie stun.l.google.com, um die Geräte zusammenzubringen (die Partie selbst läuft direkt zwischen den Geräten).
