@@ -651,7 +651,7 @@ export async function openExport(app, { items = null } = {}) {
     ? seg([['one', 'Je Eintrag Variante 1'], ['all', 'Alle Varianten']], st.what, (v) => { st.what = v; paint(); }, 'Was')
     : seg([['one', `Variante ${variant + 1}`], ['all', `Alle ${patch.n} Varianten`]], st.what, (v) => { st.what = v; paint(); }, 'Was');
   const whatBox = h('div.v', list ? h('span', `${list.length} ${list.length === 1 ? 'Eintrag' : 'Einträge'} aus der Bibliothek ·`) : h('span', `„${patch.name}“ ·`), n > 1 ? whatSeg : h('span.kit-muted', 'ein Klang ohne Varianten'));
-  const nameIn = h('input.kit-field.sfxx-name', { type: 'text', value: st.name, spellcheck: false, autocomplete: 'off', 'aria-label': 'Name', oninput: () => { st.name = nameIn.value; paint(); } });
+  const nameIn = h('input.kit-field.sfxx-name', { type: 'text', value: st.name, spellcheck: false, autocomplete: 'off', 'aria-label': 'Name', 'data-autofocus': '', oninput: () => { st.name = nameIn.value; paint(); } });
   const sum = h('div.sfxx-sum', { 'aria-live': 'polite' });
   const notes = h('div');
   const body = h('div.sfxx-dlg',
@@ -715,16 +715,20 @@ async function savePatch(app, st) {
 
 async function copyCode(app, as) {
   const p = app.S.patch;
-  let code;
+  let code, partial = false;
   try {
-    let meta = null, name = p.use?.shooter?.name || '';
+    let meta = null;
+    const name = p.use?.shooter?.name || '';
     const k = klangRef;
-    if (as === 'rezept' && name && k?.meta(name)) meta = { ...baseMeta(k, name), busDb: k.busse?.[k.meta(name).bus] };
-    if (meta) meta.gain += Number(p.use?.shooter?.offset) || 0;
+    if (as === 'rezept' && name && k?.meta(name)) meta = { ...baseMeta(k, name), busDb: k.busse?.[k.meta(name).bus], gain: baseMeta(k, name).gain + (Number(p.use?.shooter?.offset) || 0) };
+    // Ohne geladenes Spiel stehen die Angaben des Rezepts nur im Patch, wenn das Feld „Ziel“ sie dort gemerkt hat
+    partial = as === 'rezept' && !meta && !(p.use?.shooter && 'bus' in p.use.shooter);
     code = patchToCode(p, { as, name, meta });
   } catch (err) { app.toast(`Kein Code: ${err?.message || err}`); return false; }
   if (!code) { app.toast('Dieser Klang lässt sich nicht als Tonfolge schreiben (siehe Ziel › Tonfolge).'); return false; }
-  return copyText(code, app, as === 'rezept' ? 'Rezept-Code' : as === 'make' ? 'make-Code' : 'Tonfolge');
+  const ok = await copyText(code, app, as === 'rezept' ? 'Rezept-Code' : as === 'make' ? 'make-Code' : 'Tonfolge');
+  if (ok && partial) app.toast('Rezept-Code kopiert – Bus, Pegel und Hörweite sind Vorgaben von rezept(): erst unter Ziel › Sperrzone ein Rezept wählen.');
+  return ok;
 }
 
 /** Ausgabe ausführen. o = { what, bits, rate, mono, room (Zone oder ''), dest, name } → { dest, files, paths } */
@@ -1045,7 +1049,7 @@ export function mountTarget(host, app) {
       ...row('Varianten', String(base.n)),
       ...row('Hörweite', base.reach ? `${fmt.num(base.reach, 0)} m` : 'überall (nicht ortsgebunden)'),
       ...(base.loop ? row('Schleife', 'ja – der Klang wird nahtlos wiederholt') : []),
-      ...(base.send ? row('Hall', fmt.pct(base.send)) : []));
+      ...(base.send ? row('Hallanteil', fmt.pct(base.send)) : []));
     if (offset.value !== off) offset.value = off;
     const st = einsatz.status(name, S.patch, off);
     const live = st.live;
@@ -1084,10 +1088,10 @@ export function mountTarget(host, app) {
     const out = [];
     const on = p.layers.filter((l) => l.on);
     if (!on.length) out.push({ text: 'Keine Schicht ist eingeschaltet.' });
-    for (const l of on) {
-      if (l.src.type !== 'tone') out.push({ text: `„${l.name}“ ist ${SOURCES[l.src.type]?.label || l.src.type} – eine Tonfolge kennt nur die Quelle „Ton“.` });
-      else if (l.fx.length) out.push({ text: `„${l.name}“ hat ${l.fx.length === 1 ? 'einen Baustein' : `${l.fx.length} Bausteine`} – tone() kann keine Kette.` });
-    }
+    const names = (list, fn) => { const s = list.slice(0, 4).map(fn).join(', '); return list.length > 4 ? `${s} und ${list.length - 4} weitere` : s; };
+    const other = on.filter((l) => l.src.type !== 'tone'), chained = on.filter((l) => l.src.type === 'tone' && l.fx.length);
+    if (other.length) out.push({ text: `${other.length === 1 ? 'Die Schicht' : `${other.length} Schichten`} ${names(other, (l) => `„${l.name}“ (${SOURCES[l.src.type]?.label || l.src.type})`)} ${other.length === 1 ? 'hat' : 'haben'} eine andere Quelle als „Ton“.` });
+    if (chained.length) out.push({ text: `${names(chained, (l) => `„${l.name}“`)} ${chained.length === 1 ? 'hat' : 'haben'} Bausteine – tone() kennt keine Kette.` });
     if (p.master.length) out.push({ text: `Die Summe hat ${p.master.length === 1 ? 'einen Baustein' : `${p.master.length} Bausteine`}.` });
     if (p.peak !== 0) out.push({ text: `Der Klang wird auf Spitze ${fmt.num(p.peak, 2)} normiert; eine Tonfolge spielt die Lautstärken der Töne unverändert.`, fix: ['Normieren abschalten', (q) => { q.peak = 0; }] });
     return out;
@@ -1098,11 +1102,11 @@ export function mountTarget(host, app) {
     if (!tones) {
       const why = p ? whyNot(p) : [];
       const fixes = why.filter((w) => w.fix);
-      tonesInfo.replaceChildren(
-        h('p', 'Dieser Klang lässt sich nicht als Tonfolge für tone() schreiben:'),
-        h('ul.sfxx-why', why.map((w) => h('li', w.text))),
-        fixes.length && fixes.length === why.length ? h('div.sfxx-row', fixes.map((w) => h('button.kit-btn', { type: 'button', onclick: () => S.update(w.fix[1], { reason: 'ziel' }) }, w.fix[0]))) : null,
-        h('p', 'Ein Klang aus Tönen ohne Bausteine entsteht z. B. aus einer Tonfolge der Bibliothek („In der Schmiede öffnen“).'));
+      const kids = [h('p', 'Dieser Klang lässt sich nicht als Tonfolge für tone() schreiben:'), h('ul.sfxx-why', why.map((w) => h('li', w.text)))];
+      // Ist Normieren der einzige Grund, behebt es ein Knopf
+      if (fixes.length && fixes.length === why.length) kids.push(h('div.sfxx-row', fixes.map((w) => h('button.kit-btn', { type: 'button', onclick: () => S.update(w.fix[1], { reason: 'ziel' }) }, w.fix[0]))));
+      kids.push(h('p', 'Ein Klang aus Tönen ohne Bausteine entsteht z. B. aus einer Tonfolge der Bibliothek („In der Schmiede öffnen“).'));
+      tonesInfo.replaceChildren(...kids);
       return;
     }
     const code = patchToCode(p, { as: 'tones' });
