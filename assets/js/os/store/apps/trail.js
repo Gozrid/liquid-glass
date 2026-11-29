@@ -3,7 +3,7 @@
 import { h, clamp, rand, TAU, ticker, reducedMotion } from '../../../core/util.js';
 import { icon } from '../../../core/icons.js';
 import { initControls } from '../../../core/controls.js';
-import { tone, sfx, audioReady } from '../../../core/audio.js';
+import { playTones, sfx, audioReady } from '../../../core/audio.js';
 import { bus } from '../../bus.js';
 import { style, appStore } from '../../kit.js';
 
@@ -183,6 +183,24 @@ style('trail', `
 const db = appStore('trail');
 const soundOn = () => sfx.enabled && audioReady();
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];        // Dur-Pentatonik: die Serie klettert hörbar
+
+// Klänge des Spiels als Tabelle: das Spiel spielt sie, die Klangschmiede zeigt sie in ihrer Bibliothek.
+// Der Funke klettert mit dem Multiplikator die Tonleiter hinauf.
+export const sounds = {
+  spark: {
+    label: 'Funke', group: 'Einsammeln', demo: [1, 2, 4, 6, 8], demoLabel: (mult) => `×${mult}`,
+    make: (mult) => {
+      const f = 392 * 2 ** (SCALE[Math.min(mult, SCALE.length) - 1] / 12);
+      return [{ type: 'triangle', f, dur: 0.16, vol: 0.11 }, { f: f * 2, dur: 0.1, vol: 0.03 }];
+    },
+  },
+  slow: { label: 'Zeitlupe', group: 'Einsammeln', tones: [{ f: 880, f2: 330, dur: 0.4, vol: 0.08 }] },
+  ghost: { label: 'Geist', group: 'Einsammeln', tones: [{ f: 494, dur: 0.18, vol: 0.07 }, { f: 740, dur: 0.3, vol: 0.07, when: 0.09 }] },
+  shrink: { label: 'Schrumpfen', group: 'Einsammeln', tones: [{ type: 'triangle', f: 660, f2: 990, dur: 0.12, vol: 0.08 }, { type: 'triangle', f: 990, f2: 1480, dur: 0.14, vol: 0.06, when: 0.08 }] },
+  phase: { label: 'Durch die Spur', tones: [{ f: 300, f2: 1100, dur: 0.28, vol: 0.08 }] },
+  spawn: { label: 'Extra erscheint', tones: [{ f: 1320, f2: 1760, dur: 0.09, vol: 0.035 }] },
+  die: { label: 'Aufprall', tones: [{ type: 'sawtooth', f: 330, f2: 55, dur: 0.55, vol: 0.12 }, { type: 'square', f: 110, f2: 40, dur: 0.3, vol: 0.05, when: 0.04 }] },
+};
 
 export default {
   singleton: true,
@@ -372,20 +390,15 @@ export default {
             multEl.classList.add('is-bump');
           }
           if (soundOn()) {
-            if (e.kind === 'spark') {
-              const f = 392 * 2 ** (SCALE[Math.min(e.mult, SCALE.length) - 1] / 12);
-              tone({ type: 'triangle', f, dur: 0.16, vol: 0.11 });
-              tone({ f: f * 2, dur: 0.1, vol: 0.03 });
-            } else if (e.kind === 'slow') { tone({ f: 880, f2: 330, dur: 0.4, vol: 0.08 }); }
-            else if (e.kind === 'ghost') { tone({ f: 494, dur: 0.18, vol: 0.07 }); tone({ f: 740, dur: 0.3, vol: 0.07, when: 0.09 }); }
-            else { tone({ type: 'triangle', f: 660, f2: 990, dur: 0.12, vol: 0.08 }); tone({ type: 'triangle', f: 990, f2: 1480, dur: 0.14, vol: 0.06, when: 0.08 }); }
+            if (e.kind === 'spark') playTones(sounds.spark.make(e.mult));
+            else playTones(sounds[e.kind === 'slow' || e.kind === 'ghost' ? e.kind : 'shrink'].tones);
           }
         } else if (e.type === 'phase') {
           burst(e, KINDS.ghost.rgb, 22, 1.3);
           floatText(e, 'Geist!', KINDS.ghost.c);
-          if (soundOn()) tone({ f: 300, f2: 1100, dur: 0.28, vol: 0.08 });
+          if (soundOn()) playTones(sounds.phase.tones);
         } else if (e.type === 'expire') burst(e, KINDS[e.kind].rgb, 6, 0.5);
-        else if (e.type === 'spawn') { if (soundOn()) tone({ f: 1320, f2: 1760, dur: 0.09, vol: 0.035 }); }
+        else if (e.type === 'spawn') { if (soundOn()) playTones(sounds.spawn.tones); }
         else if (e.type === 'die') die(e.why);
       }
       hud();
@@ -398,10 +411,7 @@ export default {
       deathT = 0.001;
       shake = reducedMotion.matches ? 0 : 0.45;
       S.trail.forEach((c, i) => { if (i % 2 === 0 || i < 6) burst(c, i < 3 ? '255,255,255' : '160,150,255', i < 3 ? 8 : 3, 0.9); });
-      if (soundOn()) {
-        tone({ type: 'sawtooth', f: 330, f2: 55, dur: 0.55, vol: 0.12 });
-        tone({ type: 'square', f: 110, f2: 40, dur: 0.3, vol: 0.05, when: 0.04 });
-      }
+      if (soundOn()) playTones(sounds.die.tones);
       const all = db.get('best', {});
       const old = all[bestKey()] || 0;
       const record = S.score > old;
