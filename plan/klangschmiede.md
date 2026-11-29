@@ -9,16 +9,18 @@ Dieser Plan ist so geschrieben, dass ihn ein anderes Modell ohne Vorwissen umset
 Nach jedem Paket hier abhaken (macht die Hauptsitzung, nicht die Agenten).
 
 - [x] Phase 0 · Plan, Prüfordner, Server
-- [ ] Phase 1 · K1 Rechenkern und Sperrzone-Anschluss
-- [ ] Phase 1 · K2 Patch-Format und Renderer
-- [ ] Phase 1 · G Gerüst und Store-Unterbau
-- [ ] Phase 1 · T Tonfolgen der Apps
-- [ ] Phase 1 · A Analyse, WAV und Ansichten
+- [x] Phase 1 · K1 Rechenkern und Sperrzone-Anschluss – Commits `c92d1ec`, `5cbe4f3`, `7e67db9`
+- [x] Phase 1 · K2 Patch-Format und Renderer – Commits `2e98ad6`, `b51e8ec`
+- [x] Phase 1 · G Gerüst und Store-Unterbau – Commits `7194a53` bis `8ade51f`
+- [x] Phase 1 · T Tonfolgen der Apps – Commits `545ec0a` bis `cf31c61`
+- [x] Phase 1 · A Analyse, WAV und Ansichten – Commits `b6cf6c7` bis `47a324d`
 - [ ] Phase 2 · E Schmiede (Editor)
 - [ ] Phase 2 · W Werksklänge und Generatoren
 - [ ] Phase 2 · B Bibliothek und Quellen
 - [ ] Phase 2 · X Export und Einsatz in Sperrzone
 - [ ] Phase 3 · Z Zusammenbau, Abnahme, README
+
+Phase 1 ist am 29.11.2026 durchgesehen: Prüfsummen der 114 Sperrzone-Rezepte gleich (334 Felder), 83 Node-Prüfungen bestanden, `g-app.mjs`, `k1-klang.mjs` und `t-apps.mjs` in Chromium nachgefahren. Die Berichte der Pakete liegen unter `.claude/sfx-tests/out/<paket>/BERICHT.md`. Was sich gegenüber den Verträgen geändert hat, steht in Abschnitt 13 – **er geht den Verträgen in Abschnitt 7 vor.**
 
 ## 1 · Ziel
 
@@ -658,3 +660,46 @@ Phase 3  Z, danach Schlussdurchsicht der Hauptsitzung
 - Ausgabe als OGG oder MP3.
 - Automations-Kurven für beliebige Parameter über die Zeit.
 - Klänge der Apps aus der Bibliothek heraus ersetzen (wie bei Sperrzone).
+
+## 13 · Nach Phase 1: was gilt
+
+Ergänzungen und Abweichungen aus Phase 1. Wo dieser Abschnitt und Abschnitt 7 sich widersprechen, gilt dieser. Im Zweifel gilt der Code (Köpfe von `core/patch.js`, `sfx.js`, `sfx/ui.js`, `sfx/views.js`).
+
+**Rechenkern (`core/forge.js`)**
+- `K.osc`: `phase` in Perioden (0–1). Obertöne werden zwischen 0,40·sr und 0,45·sr weich ausgeblendet; bei FM wird der Index notfalls verkleinert. `pulse` ist bei `duty` 0,5 halb so laut wie das Rechteck.
+- `K.chorus` mischt (1 − mix)·trocken + mix·nass. `K.trem` beginnt bei vollem Pegel. `K.crush` rundet mittig (Stille bleibt still).
+- `K.room` mit `seed = hashStr('raum.<zone>')` und den Zahlen aus `ROOMS` ergibt bitgleich die Raumantwort des Spiels.
+
+**Sperrzone (`klang`)**
+- `klang.meta(name).replaced` und `_sz.klang.meta(name).replaced` zeigen den Ersatz an. `patchMake` liefert bei einem Fehler Stille mit Warnung statt eines Absturzes.
+- `klang.get` liefert die Felder der Bank: nicht verändern, vor dem Schneiden oder Normieren kopieren. `klang.original` rechnet bei jedem Aufruf neu (Musik: 100 ms und mehr) – wer es öfter braucht, merkt sich das Ergebnis.
+- Einsatz: `klang.replace(name, klang.patchMake(renderPatch, patch, klang.meta(name).n), { gain })`; der gespeicherte Patch ist normalisiert und liegt unter `einsatz.shooter[name].patch`.
+
+**Patch (`core/patch.js`)**
+- Weitere Exporte: `varyOf(def)`, `getAt(obj, pfad)`, `setAt(obj, pfad, wert)` (Pfade wie `'rep.n'`), `normValue`, `LIB`.
+- `ParamDef` hat zusätzlich `hint`, `show(params)` (Regler nur zeigen, wenn er wirkt), bei Tabellen `rows: [min, max]` und `cols: [{ label, min, max, unit, scale, vary }]`. `TOP` enthält auch `ch` und `dc`.
+- Jede Schicht endet mit 3 ms Ausblenden. Hüllkurve (ADSR), Blenden und Rückwärts wirken nur bis zu ihrer Stelle in der Kette (`span`).
+- `blankLayer` gibt Oszillator und Rauschen eine Hüllkurve mit. `mutate` lässt Einsatz, Länge, Wiederholungen und die Summe unverändert. `patchToTones` verlangt `peak` 0.
+- `vary.gain` hebt sich beim Normieren auf, wenn alle Schichten gleich gewichtet sind.
+- Das Programm steht vollständig im Kopf von `patch.js`; ein geprüfter Drucker liegt als Vorlage in `.claude/sfx-tests/unit/k2-print.test.mjs`.
+- Rechenzeiten: Sinus 0,9 ms, Säge und Rechteck 9,5 ms je Sekunde Klang; Hall „Halle“ rund 30 ms je Sekunde.
+
+**Tabellen der Apps (`sounds`)**
+- Alle zehn Apps und `core/audio.js` geben `sounds` heraus. `play`-Einträge sind roh gepegelt (Beats „Bass“ erreicht Spitze 1,19) und haben keine Varianten; ihr `dur` ist knapp – bei der Aufnahme 50 ms zugeben.
+
+**Analyse und Ansichten**
+- `measure`: Stille ergibt −200 dB (in der Anzeige „still“). Zusätzlich `audible` (hörbare Länge); `crest` in dB.
+- `compare`: `dDur` misst die hörbare Länge; für „Dauer ±20 %“ gilt `rDur` (Verhältnis b/a) zwischen 0,8 und 1,2.
+- `waveView(host, { onSeek, onZoom })` und `range()`; `spectroView(host, { time })` – mit `{ time: false }` unter der Wellenform und über `onZoom` → `range` gekoppelt. Fehlt `ref` oder `cursor` beim `set`, bleibt der alte Wert; `ref: null` löscht.
+- `envEditor`, `modesEditor`, `tapsEditor` nehmen `max`, `min`, `ranges`; `envEditor` braucht `len` (Länge der Schicht). Im Hüllkurven-Editor löschen Rücktaste und Entf einen Punkt.
+- `thumb` braucht ein `canvas` mit CSS-Größe. Die Ansichten brauchen eine Höhe vom Aufrufer.
+
+**Gerüst (`sfx.js`, `state.js`, `render.js`, `player.js`, `ui.js`)**
+- `S.patch` ist tief eingefroren: nur über `S.update` / `S.set` ändern. Zusätzlich `S.history()`.
+- `R.render` wirft bei einem Rechenfehler (Promise lehnt ab) statt `null` zu liefern. `R.mode()` sagt, ob der Worker rechnet.
+- Stimme aus `P.play`: `ended` ist ein Promise. Zusätzlich `P.getMonitor()`.
+- `app.command(id, fn, { label, keys, menu, icon, hint, checked, enabled, when })` liefert eine Funktion zum Abmelden; Untermenüs heißen `'Klang/Referenz'`. Dazu `app.on('pref' | 'view' | 'audition', fn)`, `app.tools(view)` (Platz in der Titelleiste für die Knöpfe einer Ansicht), `app.playCurrent()`, `app.has(id)`, `app.run('play', true)` (immer starten). `app.audition(source, { name, reach, send, … })`.
+- Schon angemeldet: `play, loop, auto, undo, redo, new, open, save, saveAs, export`, Variante 1–8, Ansichtswechsel. **Noch nicht angemeldet** (Sache von E): `dice`, `mutate.light`, `mutate.medium`, `mutate.strong`, `compare`, Referenz (`menu: 'Klang/Referenz'`), `layer.duplicate`, `layer.delete`, `new.preset`, `new.random`, Spektrogramm an/aus.
+- Regler (`param`): Ein Klick ohne Ziehen ändert nichts; das Mausrad wirkt nur mit Fokus; Rücktaste/Entf auf einem Regler setzt die Vorgabe. Für `modes`, `points`, `taps` zeigt `param` nur die Zeilenzahl – dafür sind die Editoren aus `views.js` da.
+- Transportleiste: Raum, Entfernung und Abhörweg sind Menü-Knöpfe. Der Vorschau-Raum steht in `app.prefs.room` (Kennung aus `ROOMS` oder leer), die Entfernung in `app.prefs.dist`.
+- `views.js` und `ui.js` haben je eigene Helfer für Zahlenformat und Farben; Paket Z führt sie zusammen. `meterView` läuft weiter, wenn das Fenster im Dock liegt (Paket Z).
