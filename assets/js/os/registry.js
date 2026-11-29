@@ -21,6 +21,8 @@ const stops = new Map();      // Aufräum-Funktionen der Hintergrunddienste
 const systemIds = new Set();  // fest eingebaute Apps (setzt main.js über markSystem)
 
 const moduleUrl = (id) => new URL(`./store/apps/${id}.js`, import.meta.url).href;
+/** Alle Dateien einer Store-App: Hauptmodul und Teile (`parts` im Katalogeintrag, Pfade relativ zu store/apps/). */
+const fileUrls = (id) => [moduleUrl(id), ...(entry(id)?.parts || []).map((p) => new URL(`./store/apps/${p}`, import.meta.url).href)];
 const stub = (e) => ({ ...e, widgetList: e.widgets || [], widgets: null, lazy: true, store: true });
 
 // ---------- Web-Apps: beliebige Adressen als eigene App im Fenster ----------
@@ -58,14 +60,50 @@ function activate(id, def) {
   }
 }
 
-async function cacheModule(id, body = null) {
+/** Legt die Dateien einer App in den Cache. bodies: Map Adresse → Blob (frisch geladen); ohne bodies werden fehlende Dateien nachgeholt. */
+async function cacheModule(id, bodies = null) {
   if (!('caches' in window)) return;
   try {
     const cache = await caches.open(APP_CACHE);
-    const url = moduleUrl(id);
-    if (body) await cache.put(url, new Response(body, { headers: { 'content-type': 'text/javascript; charset=utf-8' } }));
-    else if (!(await cache.match(url))) await cache.add(url);
+    await Promise.all(fileUrls(id).map(async (url) => {
+      const body = bodies?.get(url);
+      if (body) await cache.put(url, new Response(body, { headers: { 'content-type': 'text/javascript; charset=utf-8' } }));
+      else if (!(await cache.match(url))) await cache.add(url);
+    }));
   } catch { /* ohne Cache läuft die App nur online */ }
+}
+
+/** Lädt alle Dateien einer App frisch vom Server; onProgress(0…1) über alle Dateien. → { bodies: Map Adresse → Blob, size } */
+async function download(id, onProgress = () => {}) {
+  const urls = fileUrls(id);
+  let responses;
+  try { responses = await Promise.all(urls.map((u) => fetch(u, { cache: 'reload' }))); } catch { throw new Error('Keine Verbindung zum Store.'); }
+  const bad = responses.find((r) => !r.ok);
+  if (bad) throw new Error(`Download fehlgeschlagen (${bad.status}).`);
+  const lengths = responses.map((r) => Number(r.headers.get('content-length')) || 0);
+  const total = lengths.every(Boolean) ? lengths.reduce((a, b) => a + b, 0) : 0;
+  const got = responses.map(() => 0);
+  const report = () => onProgress(total ? Math.min(1, got.reduce((a, b) => a + b, 0) / total) : got.filter(Boolean).length / urls.length * 0.9);
+  const blobs = await Promise.all(responses.map(async (res, i) => {
+    if (!res.body?.getReader) {
+      const buf = new Uint8Array(await res.arrayBuffer());
+      got[i] = buf.length;
+      report();
+      return new Blob([buf]);
+    }
+    const chunks = [];
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      got[i] += value.length;
+      report();
+    }
+    return new Blob(chunks);
+  }));
+  onProgress(1);
+  return { bodies: new Map(urls.map((u, i) => [u, blobs[i]])), size: blobs.reduce((a, b) => a + b.size, 0) };
 }
 
 export const registry = {
@@ -78,6 +116,7 @@ export const registry = {
   isLoaded: (id) => loaded.has(id),
   isRemovable: (id) => Object.hasOwn(state.installed, id) || state.web.some((w) => w.id === id),
   info: (id) => state.installed[id] || null,
+  files: fileUrls,
 
   /** Beim Start: Vorinstalliertes eintragen, Platzhalter für alle installierten Apps anmelden. */
   init() {
@@ -135,34 +174,14 @@ export const registry = {
   async install(id, onProgress = () => {}) {
     const e = entry(id);
     if (!e) throw new Error('Diese App gibt es im Store nicht.');
-    let res;
-    try { res = await fetch(moduleUrl(id), { cache: 'reload' }); } catch { throw new Error('Keine Verbindung zum Store.'); }
-    if (!res.ok) throw new Error(`Download fehlgeschlagen (${res.status}).`);
-    const total = Number(res.headers.get('content-length')) || 0;
-    const chunks = [];
-    let got = 0;
-    if (res.body?.getReader) {
-      const reader = res.body.getReader();
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        got += value.length;
-        onProgress(total ? Math.min(1, got / total) : 0.5);
-      }
-    } else {
-      const buf = new Uint8Array(await res.arrayBuffer());
-      chunks.push(buf);
-      got = buf.length;
-    }
-    onProgress(1);
-    await cacheModule(id, new Blob(chunks));
-    state.installed[id] = { v: e.version, at: Date.now(), size: got };
+    const { bodies, size } = await download(id, onProgress);
+    await cacheModule(id, bodies);
+    state.installed[id] = { v: e.version, at: Date.now(), size };
     save();
     apps.set(id, stub(e));
     bus.emit('apps');
     await registry.load(id, true);
-    return got;
+    return size;
   },
 
   /** Entfernt eine Store- oder Web-App. purge löscht auch ihre gespeicherten Daten. */
@@ -182,7 +201,7 @@ export const registry = {
     state.pins = state.pins.filter((p) => p !== id);
     save();
     if (purge) appStore(id).clear();
-    if ('caches' in window) caches.open(APP_CACHE).then((c) => c.delete(moduleUrl(id))).catch(() => {});
+    if ('caches' in window) caches.open(APP_CACHE).then((c) => Promise.all(fileUrls(id).map((u) => c.delete(u)))).catch(() => {});
     bus.emit('apps');
   },
 
@@ -191,11 +210,9 @@ export const registry = {
   async update(id) {
     const e = entry(id);
     if (!e) return;
-    const res = await fetch(moduleUrl(id), { cache: 'reload' });
-    if (!res.ok) throw new Error(`Download fehlgeschlagen (${res.status}).`);
-    const blob = await res.blob();
-    await cacheModule(id, blob);
-    state.installed[id] = { ...state.installed[id], v: e.version, size: blob.size, at: Date.now() };
+    const { bodies, size } = await download(id);
+    await cacheModule(id, bodies);
+    state.installed[id] = { ...state.installed[id], v: e.version, size, at: Date.now() };
     save();
     bus.emit('apps');
   },

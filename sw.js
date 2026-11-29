@@ -11,7 +11,8 @@ const APPS = 'fableos-apps';
 const SCOPE = self.registration.scope;
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
 const ENTRIES = ['./', 'index.html', 'os.html', '404.html', 'manifest.webmanifest',
-  'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/icons/apple-touch-icon.png'];
+  'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/icons/apple-touch-icon.png',
+  'assets/js/core/forge.js', 'assets/js/core/patch.js'];
 const isApp = (url) => url.includes('/store/apps/');
 
 /** Verweise auf weitere eigene Dateien in HTML bzw. JavaScript finden. */

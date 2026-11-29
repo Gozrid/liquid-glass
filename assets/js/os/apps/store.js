@@ -16,7 +16,6 @@ const CATS = [
 ];
 const WEB_COLORS = [['#62e0ff', '#2f7cf6'], ['#ff8a5c', '#ff3d81'], ['#45e3b4', '#0c9a78'], ['#ffd96b', '#ff9f1a'], ['#b18cff', '#5b3fd6'], ['#9aa3c2', '#4a516e']];
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-const moduleUrl = (id) => new URL(`../store/apps/${id}.js`, import.meta.url).href;
 
 // ---------- laufende Downloads: gelten für alle Store-Fenster ----------
 const jobs = new Map();       // id → {real, shown, done}
@@ -54,9 +53,11 @@ async function sizeOf(id) {
   const known = registry.info(id)?.size;
   if (known) { sizes.set(id, known); return known; }
   try {
-    const res = await fetch(moduleUrl(id), { method: 'HEAD' });
-    const n = Number(res.headers.get('content-length'));
-    if (res.ok && n) { sizes.set(id, n); return n; }
+    // Hauptmodul und Teile (parts) zusammen
+    const heads = await Promise.all(registry.files(id).map((url) => fetch(url, { method: 'HEAD' })));
+    const ns = heads.map((res) => (res.ok ? Number(res.headers.get('content-length')) : 0));
+    const n = ns.every(Boolean) ? ns.reduce((a, b) => a + b, 0) : 0;
+    if (n) { sizes.set(id, n); return n; }
   } catch { /* offline */ }
   return 0;
 }

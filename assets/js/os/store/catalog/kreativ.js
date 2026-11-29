@@ -102,4 +102,28 @@ export default [
     ],
     privacy: [],
   },
+  {
+    id: 'sfx',
+    name: 'Klangschmiede',
+    tagline: 'Soundeffekte entwerfen und anhören',
+    category: 'Kreativ',
+    version: '1.0',
+    colors: ['#ffb65c', '#e0325a'],
+    // Amboss mit Funken
+    glyph: ico('<path d="M3.500 8.500h12c1.700 0 3.300-.400 5-1.200-.500 2.700-2.400 4.400-5 4.700v.800c0 1.100.800 2 2 2.300v2.400h-10v-2.400c1.200-.300 2-1.200 2-2.300V12c-3.500-.300-6-1.500-6-3.500z"/><path d="M5.500 20.500h13"/><path d="M8 1.800v2.400M5.800 3l1.300 1.300M10.200 3 8.900 4.300" stroke-width="1.500"/>'),
+    keywords: 'sound effekt sfx geräusch synthesizer klang spiel ton wav generator bibliothek sperrzone',
+    description: 'Die Klangschmiede baut Soundeffekte aus Schichten: Oszillatoren, Rauschen, Klicks, Druckstöße und Resonanzen laufen durch Filter, Hüllkurven, Verzerrung und Hall – jede Änderung wird sofort neu gerechnet, gezeigt und gespielt. Die Bibliothek versammelt die Klänge aller Programme an einem Ort zum Anhören und Vergleichen. Fertige Klänge gehen als WAV, als Patch oder als Code hinaus – und mit einem Klick direkt ins Spiel „Sperrzone“.',
+    features: [
+      'Klänge aus Schichten, Bausteinketten und Varianten – sofort gerechnet und gezeigt',
+      'Wellenform, Spektrogramm und Messwerte mit Hinweisen in Klartext',
+      'Bibliothek mit den Klängen von fableOS, Sperrzone und zehn Apps',
+      'Werksklänge, Würfeln und Mutieren, Widerrufen und Vergleich',
+      'Ausgabe als WAV (16/24/32 Bit), ZIP, Patch oder Code',
+      'Rezepte der Sperrzone ersetzen, vergleichen und zurücknehmen',
+    ],
+    privacy: [],
+    accepts: ['klang.json'],
+    parts: ['sfx/state.js', 'sfx/render.js', 'sfx/worker.js', 'sfx/player.js', 'sfx/ui.js', 'sfx/dsp.js', 'sfx/wav.js', 'sfx/views.js',
+      'sfx/presets.js', 'sfx/editor.js', 'sfx/sources.js', 'sfx/library.js', 'sfx/export.js'],
+  },
 ];
