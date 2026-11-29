@@ -92,7 +92,8 @@ style('sfx-library', `
   background: color-mix(in srgb, var(--solid) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .sfxl-g .kit-count { font-size: 10.5px; letter-spacing: 0; }
 .sfxl-g[hidden] { display: none; }
-.sfxl-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 96px 50px auto 16px 26px; align-items: center; gap: 8px; height: 46px; padding: 0 4px 0 6px; border-radius: 9px; cursor: default;
+.sfxl-list { --vw: 22px; }
+.sfxl-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 96px 50px var(--vw) 16px 26px; align-items: center; gap: 8px; height: 46px; padding: 0 4px 0 6px; border-radius: 9px; cursor: default;
   content-visibility: auto; contain-intrinsic-size: auto 46px; }
 .sfxl-row[hidden] { display: none; }
 .sfxl-row:hover { background: var(--raise); }
@@ -156,14 +157,14 @@ style('sfx-library', `
 .sfx:has(> .sfx-views > .sfx-view[data-view="library"]:not([hidden])) .sfx-tp .sfx-var + .sep { display: none; }
 @container win (max-width: 980px) {
   .sfxl { grid-template-columns: 164px minmax(0, 1fr); }
-  .sfxl-row { grid-template-columns: 28px minmax(0, 1fr) 70px 46px auto 16px 26px; gap: 6px; }
+  .sfxl-row { grid-template-columns: 28px minmax(0, 1fr) 70px 46px var(--vw) 16px 26px; gap: 6px; }
   .sfxl-all span { display: none; }
   .sfxl-all { padding: 0 9px; }
 }
 @container win (max-width: 820px) {
   .sfxl { grid-template-columns: 146px minmax(0, 1fr); }
   .sfxl-c { gap: 6px; padding-inline: 6px; font-size: 12px; }
-  .sfxl-row { grid-template-columns: 28px minmax(0, 1fr) 54px 42px auto 14px 24px; }
+  .sfxl-row { grid-template-columns: 28px minmax(0, 1fr) 54px 42px var(--vw) 14px 24px; }
   .sfxl-head { gap: 6px; }
   .sfxl-ht span { display: none; }
   .sfxl-find { flex-basis: 170px; }
@@ -326,7 +327,7 @@ export function mountLibrary(host, app) {
     if (destroyed) return;
     const c = collectionById(id) || collectionById('shooter');
     const same = coll?.id === c.id;
-    if (!same) { stopAll(); cursor = null; lp.group = ''; }
+    if (!same) { stopAll(); cursor = null; lp.group = ''; status(''); }
     coll = c;
     lp.coll = c.id;
     saveLp();
@@ -414,6 +415,8 @@ export function mountLibrary(host, app) {
       }
     }
     listEl.replaceChildren(frag);
+    // Spalte der Varianten so breit wie die meisten Varianten der Sammlung: Wellenformen und Dauern stehen untereinander
+    listEl.style.setProperty('--vw', `${Math.max(1, ...items.map((e) => e.variants)) * 24 - 2}px`);
     for (const r of rows.values()) io.observe(r);
     paintChips(groups, items);
     applyFilter();
@@ -840,6 +843,7 @@ export function mountLibrary(host, app) {
       if (playing?.voice !== voice || destroyed) return;
       paintPlaying(false);
       playing = null;
+      if (statusEl.textContent.startsWith('Spielt:')) status('');
     });
     checkAudible();
     return voice;
@@ -1165,6 +1169,9 @@ export function mountLibrary(host, app) {
     if (!vfs.isDir(coll.path) && projects().length) { open(projectList()[0].id); return; }
     open(coll.id, { reload: true });
   }, 120);
+  // Ersatz eingesetzt oder zurückgenommen (Ziel „Sperrzone“ der Schmiede, Ausgabe): Marken „ersetzt“ neu, wenn sichtbar
+  const einsatzChanged = debounce(() => { if (!destroyed && shown && coll?.kind === 'shooter' && data) open(coll.id, { reload: true }); }, 150);
+  try { const off = einsatz.on?.(() => einsatzChanged()); if (typeof off === 'function') offs.push(off); } catch { /* ältere export.js */ }
   offs.push(bus.on('fs', (p) => {
     const path = String(p || '');
     if (path === '/' || path === PROJECT_ROOT || path.startsWith(`${PROJECT_ROOT}/`) || PROJECT_ROOT.startsWith(`${path}/`)) fsChanged();

@@ -266,6 +266,7 @@ function fileEntries(coll, app) {
   const s = storeOf(app);
   let list = [];
   try { list = vfs.isDir(coll.path) ? vfs.list(coll.path).filter((st) => st.type === 'file' && KLANG_EXT.test(st.name)) : []; } catch { list = []; }
+  list.sort((a, b) => a.name.replace(KLANG_EXT, '').localeCompare(b.name.replace(KLANG_EXT, ''), 'de', { numeric: true }));
   return list.map((st) => {
     const key = `${st.path}@${st.mtime}`;
     if (s.files.has(key)) return s.files.get(key);
