@@ -202,6 +202,7 @@ export function createPlayer({ ctx: own = null } = {}) {
     position() {
       if (!last?.playing) return null;
       const c = ctxOf();
+      if (c.state !== 'running' && !own) return null;      // Ton gesperrt oder angehalten: keine Stelle (die Abspielmarke ruht)
       let t = Math.max(0, (c.currentTime - last.start) * last.rate);
       if (last.loop && last.len > 0) t %= last.len;
       return { t: Math.min(t, last.len), len: last.len };
