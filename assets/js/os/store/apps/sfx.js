@@ -43,8 +43,10 @@ import { meterView } from './sfx/views.js';
 import { mountEditor } from './sfx/editor.js';
 import { mountLibrary } from './sfx/library.js';
 import { openExport } from './sfx/export.js';
+import { presetById } from './sfx/presets.js';
 
 const DOC_DIR = `${HOME}/Dokumente/Klangschmiede/Eigene`;
+const FIRST = 'gewehr';                // Werksklang beim allerersten Start (ohne gemerkte Sitzung)
 const EXT = /\.klang\.json$/i;
 const PREFS = { view: 'editor', monitor: 'direct', auto: true, loop: false, room: '', dist: 0, vol: 0.8, spectro: true, mutate: 0.15 };
 const DISTS = [0, 5, 30, 80];
@@ -604,11 +606,15 @@ export default {
     const session = db.get('session', null);
     let start = null;
     try { if (session?.patch) start = normalize(session.patch); } catch { start = null; }
-    S.load(start || blankPatch('Unbenannt'), start
+    // Ohne gemerkte Sitzung: ein fertiger Klang (Werksklang „Gewehr“) als ungesichertes Dokument – gleich etwas zu hören und zu drehen
+    const first = start ? null : presetById(FIRST);
+    const fromSession = !!start;
+    if (!start && first) { try { start = normalize(first.patch); } catch { start = null; } }
+    S.load(start || blankPatch('Unbenannt'), fromSession
       ? { path: session.path && vfs.exists(session.path) ? session.path : null, dirty: !!session.dirty, origin: session.origin }
-      : { origin: { kind: 'new', id: null } });
-    if (start) S.setVariant(session.variant || 0);
-    app.view(start && session.view ? session.view : prefs.view);
+      : { origin: first && start ? { kind: 'preset', id: FIRST } : { kind: 'new', id: null } });
+    if (fromSession) S.setVariant(session.variant || 0);
+    app.view(fromSession && session.view ? session.view : prefs.view);
     applyRoom();
     paintTransport();
     paintVariants();
