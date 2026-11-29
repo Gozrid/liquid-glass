@@ -90,6 +90,7 @@ style('sfx', `
 .sfx-tools { display: flex; align-items: center; gap: 2px; }
 .sfx-tools[hidden] { display: none; }
 .win-tools .sfx-seg.gseg button { padding: .2em .75em; font-size: 12px; }
+.win[data-app="sfx"] .win-tools { min-width: max-content; }   /* die Werkzeuge bleiben ganz, der Titel kürzt mit … */
 @container win (max-width: 1000px) {
   .sfx-chip > span { display: none; }
   .sfx-var > span { display: none; }
@@ -400,7 +401,9 @@ export default {
     // ---------- Dokument ----------
     let lastTitle = '';
     function paintTitle() {
-      const t = `${S.doc.dirty ? '• ' : ''}${S.patch?.name || 'Unbenannt'} – Klangschmiede`;
+      // Lange Namen kürzen: bei 760 px schöbe der Titel sonst die Werkzeuge aus dem Fenster
+      const n = S.patch?.name || 'Unbenannt';
+      const t = `${S.doc.dirty ? '• ' : ''}${n.length > 36 ? `${n.slice(0, 35).trimEnd()}…` : n} – Klangschmiede`;
       if (t !== lastTitle) { lastTitle = t; win.setTitle(t); }
     }
     const fail = (err) => sheet(win, { title: 'Das hat nicht geklappt', text: String(err?.message || err) });
