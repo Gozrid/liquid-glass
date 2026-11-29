@@ -494,6 +494,11 @@ export default {
 
     // ---------- Sitzung ----------
     const saveSession = debounce(() => { if (!closed && !booting) writeSession(); }, 400);
+    /** Ein Textfeld mit Fokus (Name, Notiz, Eintippen eines Werts) übernimmt erst beim Verlassen – vor dem Sichern der Sitzung übernehmen. */
+    function commitFocused() {
+      const a = document.activeElement;
+      if (a && a !== document.body && root.contains(a) && typing(a)) a.blur();
+    }
     function writeSession() {
       db.set('session', { patch: S.patch, path: S.doc.path, dirty: S.doc.dirty, origin: S.doc.origin, view: current, variant: S.variant });
     }
@@ -553,6 +558,9 @@ export default {
     // Leertaste auf einem Knopf: nicht zusätzlich den Knopf auslösen
     const onKeyUp = (e) => { if (e.key === ' ' && !typing(e.target) && e.target.closest?.('button')) e.preventDefault(); };
     win.el.addEventListener('keydown', onKey);
+    // Seite wird verlassen oder neu geladen: offenes Textfeld übernehmen, Sitzung sofort schreiben
+    const onHide = () => { if (closed || booting) return; commitFocused(); writeSession(); };
+    window.addEventListener('pagehide', onHide);
     win.el.addEventListener('keyup', onKeyUp);
 
     // ---------- Menüs ----------
@@ -637,7 +645,9 @@ export default {
       menus: buildMenus,
       onClose() {
         if (closed) return;
+        commitFocused();
         writeSession();
+        window.removeEventListener('pagehide', onHide);
         closed = true;
         P.dispose();
         R.dispose();
