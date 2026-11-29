@@ -15,8 +15,6 @@
 import { h, debounce, clamp } from '../../../../core/util.js';
 import { icon, LOGO } from '../../../../core/icons.js';
 import { getVolume } from '../../../../core/audio.js';
-import { forge } from '../../../../core/forge.js';
-import { ROOMS } from '../../../../core/patch.js';
 import { style } from '../../../kit.js';
 import { appIcon, apps as sysApps } from '../../../sys.js';
 import { bus } from '../../../bus.js';
@@ -29,7 +27,6 @@ import { openExport, einsatz } from './export.js';
 
 const PAUSE_MS = 350;          // Pause zwischen zwei Klängen bei „Alle abspielen“
 const LOOP_S = 4;              // so lange spielt eine Schleife bei „Alle abspielen“
-const NO_REACH = 1e5;          // Hörweite für Rezepte ohne Ort (reach 0): die Entfernung wirkt praktisch nicht
 const EQUAL_PEAK = 0.9;        // „gleich laut“: Spitze wie in der Bank von Sperrzone
 const MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform || '');
 const MORE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.500" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.500" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.500" fill="currentColor" stroke="none"/></svg>';
@@ -154,8 +151,6 @@ style('sfx-library', `
 .sfxl-count i { display: inline-block; width: 8px; height: 8px; margin: 0 3px 0 8px; border-radius: 50%; vertical-align: 0; background: var(--c-mint); }
 .sfxl-count i.r { background: var(--c-coral); }
 .sfxl-foot .sp { flex: 1; }
-.sfx:has(> .sfx-views > .sfx-view[data-view="library"]:not([hidden])) .sfx-tp .sfx-var { display: none; }
-.sfx:has(> .sfx-views > .sfx-view[data-view="library"]:not([hidden])) .sfx-tp .sfx-var + .sep { display: none; }
 @container win (max-width: 980px) {
   .sfxl { grid-template-columns: 164px minmax(0, 1fr); }
   .sfxl-row { grid-template-columns: 28px minmax(0, 1fr) 70px 46px var(--vw) 16px 26px; gap: 6px; }
@@ -375,7 +370,6 @@ export function mountLibrary(host, app) {
     renderList(same);
     paintSide();
     paintHead();
-    applyRoom();
   }
 
   // ---------- Liste ----------
@@ -766,36 +760,8 @@ export function mountLibrary(host, app) {
     return (m.send || 0) + (m.reach > 0 ? ((m.sendD || 0) * (app.prefs.dist || 0)) / m.reach : 0);
   }
 
-  // ---------- Raum: für Sperrzone die Raumantworten des Spiels ----------
-  const irCache = new Map();
-  let roomOwned = false;
-  function applyRoom() {
-    const zone = app.prefs.room;
-    const want = shown && coll?.kind === 'shooter' && data?.klang && zone && ROOMS[zone];
-    if (!want) { restoreRoom(); return; }
-    try {
-      const sr = app.P.ctx().sampleRate;
-      const key = `sz:${zone}@${sr}`;
-      if (!irCache.has(key)) irCache.set(key, data.klang.room(zone, sr));
-      const r = irCache.get(key);
-      if (!r?.ir) { restoreRoom(); return; }
-      app.P.setRoom({ ir: r.ir, ret: r.ret ?? ROOMS[zone].ret ?? 0, send: 0.35 });
-      roomOwned = true;
-    } catch (err) { console.warn('[sfx] Raum des Spiels', err); restoreRoom(); }
-  }
-  /** Zurück zum Vorschau-Raum des Gerüsts (gleiche Rechnung wie applyRoom in sfx.js). */
-  function restoreRoom() {
-    if (!roomOwned) return;
-    roomOwned = false;
-    const zone = app.prefs.room;
-    if (!zone || !ROOMS[zone]) { app.P.setRoom(null); return; }
-    const sr = app.P.ctx().sampleRate;
-    const key = `fx:${zone}@${sr}`;
-    if (!irCache.has(key)) irCache.set(key, forge(sr).room(ROOMS[zone]));
-    app.P.setRoom({ ir: irCache.get(key), ret: ROOMS[zone].ret || 0, send: 0.35 });
-  }
+  // Raum: Die Vorschau-Räume des Gerüsts (forge(sr).room(ROOMS[zone])) sind bitgleich mit den Raumantworten des Spiels (klang.room).
   offs.push(app.on('pref', (key) => {
-    if (key === 'room') { roomOwned = false; applyRoom(); }      // das Gerüst hat gerade seinen Raum gesetzt
     if (key === 'loop' || key === 'dist') paintAll();
   }));
 
@@ -848,7 +814,7 @@ export function mountLibrary(host, app) {
     const loop = !!e.loop || (via === 'user' && !!app.prefs.loop);
     const voice = await app.audition(buf, {
       name: playName(e, v, which), loop, gain: gainOf(e, buf),
-      reach: e.kind === 'shooter' ? (e.meta.reach > 0 ? e.meta.reach : NO_REACH) : e.reach || null,
+      reach: e.kind === 'shooter' ? Math.max(0, e.meta.reach || 0) : e.reach || null,     // Rezepte ohne Ort (0): keine Entfernung
       send: sendOf(e),
     });
     if (!voice || tok !== playSeq || destroyed) return null;
@@ -1280,7 +1246,7 @@ export function mountLibrary(host, app) {
     startAll, stopAll, pauseAll, resumeAll, toggleAll,
     setQuery: (q) => { search.value = q; lp.query = q; applyFilter(); }, setGroup: (g) => { [...chips.children].find((b) => b.dataset.g === g)?.click(); }, setFilter: (f) => { lp.filter = f; filterSeg.value = f; applyFilter(); },
     rows: () => rows.size, drawn: () => [...rows.values()].filter((r) => r._drawn).length,
-    status: () => statusEl.textContent, roomOwned: () => roomOwned,
+    status: () => statusEl.textContent,
     newProject, saveHere, openInForge: (id, v) => openInForge(byId.get(id), v), asRef: (id, v) => asRef(byId.get(id), v), revert: (id) => revert(byId.get(id)),
     renameFile: (id) => renameFile(byId.get(id)), duplicateFile: (id) => duplicateFile(byId.get(id)), deleteFile: (id) => deleteFile(byId.get(id)),
   };
@@ -1309,13 +1275,11 @@ export function mountLibrary(host, app) {
       });
       if (!opened) { opened = true; open(lp.coll); }
       else if (coll && (coll.kind === 'shooter' || coll.kind === 'project')) open(coll.id, { reload: true });   // ersetzte Rezepte, neue Dateien
-      else applyRoom();
     },
     hide() {
       shown = false;
       stopAll();
       el.hidden = true;
-      restoreRoom();
     },
     destroy() {
       destroyed = true;

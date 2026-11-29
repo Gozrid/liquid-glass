@@ -74,6 +74,7 @@ style('sfx', `
 .sfx-play .ico { width: 15px; height: 15px; }
 .sfx-var { display: flex; align-items: center; gap: 2px; flex: none; }
 .sfx-var > span { margin-right: 4px; font-weight: 600; color: var(--fg-3); }
+.sfx-var[hidden], .sfx-tp .sep[hidden] { display: none; }
 .sfx-var button { min-width: 22px; height: 22px; padding: 0 4px; border: 0; border-radius: 6px; background: var(--raise); color: var(--fg-2); font: 600 11px var(--mono); font-variant-numeric: tabular-nums; }
 .sfx-var button:hover { background: var(--raise-2); color: var(--fg); }
 .sfx-var button[aria-checked="true"] { background: var(--accent); color: #fff; }
@@ -150,7 +151,7 @@ export default {
     let booting = true;
     let current = null;                  // Name der sichtbaren Ansicht
     const views = {};                    // name → { host, api }
-    let reach = null;                    // Hörweite der zuletzt gespielten Quelle (null = aus dem Patch)
+    let reach = null;                    // Hörweite der zuletzt gespielten Quelle: null = aus dem Patch, 0 = ohne Ort (keine Entfernung)
 
     const emit = (ev, ...a) => { for (const fn of [...(fns.get(ev) || [])]) { try { fn(...a); } catch (err) { console.error(`[sfx] ${ev}`, err); } } };
 
@@ -199,6 +200,7 @@ export default {
         v.api?.show();
         viewSeg.value = name;
         for (const [n, el] of toolSlots) el.hidden = n !== name;
+        paintVariants();
         if (!booting) app.setPref('view', name);
         emit('view', name);
         saveSession();
@@ -248,7 +250,7 @@ export default {
     };
     const bRoom = chip('room', 'Raum', (b) => app.menu([{ heading: 'Vorschau-Raum' }, { label: 'Aus', checked: !prefs.room, run: () => app.setPref('room', '') }, '-',
       ...Object.entries(ROOMS).map(([id, r]) => ({ label: r.label, checked: prefs.room === id, run: () => app.setPref('room', id) }))], { anchor: b }));
-    const bDist = chip('distance', 'Entfernung', (b) => app.menu([{ heading: `Entfernung (Hörweite ${fmt.num(currentReach(), 0)} m)` },
+    const bDist = chip('distance', 'Entfernung', (b) => app.menu([{ heading: currentReach() > 0 ? `Entfernung (Hörweite ${fmt.num(currentReach(), 0)} m)` : 'Entfernung – wirkt bei diesem Klang nicht (im Spiel ohne Ort)' },
       ...DISTS.map((d) => ({ label: d ? `${d} m` : 'direkt', checked: prefs.dist === d, run: () => app.setPref('dist', d) }))], { anchor: b }));
     const bMon = chip('direct', 'Abhören', (b) => app.menu([{ heading: 'Abhörweg' },
       { label: 'Direkt – unverfälscht', checked: prefs.monitor === 'direct', run: () => app.setPref('monitor', 'direct') },
@@ -259,7 +261,8 @@ export default {
     vol.classList.add('sfx-vol');
     const meterHost = h('div.sfx-meter');
     const now = h('div.sfx-now', { 'aria-live': 'polite' }, '');
-    tp.append(bPlay, bLoop, bAuto, h('span.sep'), varBox, h('span.sep'), bRoom, bDist, bMon, h('span.sep'), vol, meterHost, now);
+    const varSep = h('span.sep');
+    tp.append(bPlay, bLoop, bAuto, h('span.sep'), varBox, varSep, bRoom, bDist, bMon, h('span.sep'), vol, meterHost, now);
     const meter = meterView(meterHost, () => P.level());
 
     let playingVoice = null;
@@ -272,8 +275,10 @@ export default {
       bAuto.setAttribute('aria-pressed', String(!!prefs.auto));
       bRoom.lastChild.textContent = prefs.room ? ROOMS[prefs.room]?.label || prefs.room : 'Aus';
       bRoom.classList.toggle('is-set', !!prefs.room);
-      bDist.lastChild.textContent = prefs.dist ? `${prefs.dist} m` : 'direkt';
-      bDist.classList.toggle('is-set', !!prefs.dist);
+      const noPlace = !(currentReach() > 0);
+      bDist.lastChild.textContent = !prefs.dist ? 'direkt' : noPlace ? 'ohne Ort' : `${prefs.dist} m`;
+      bDist.classList.toggle('is-set', !!prefs.dist && !noPlace);
+      bDist.title = prefs.dist && noPlace ? `Entfernung ${prefs.dist} m – wirkt bei diesem Klang nicht (im Spiel ohne Ort)` : 'Entfernung';
       bMon.lastChild.textContent = prefs.monitor === 'system' ? 'fableOS' : 'direkt';
       now.classList.toggle('is-on', on);
     }
@@ -285,7 +290,9 @@ export default {
         }, String(v + 1))));
       }
       [...varBox.querySelectorAll('button')].forEach((b, v) => b.setAttribute('aria-checked', String(v === S.variant)));
-      varBox.hidden = n < 2;
+      // In der Bibliothek gehören die Varianten zu jedem Eintrag (Knöpfe in der Zeile), nicht zum Klang der Schmiede
+      varBox.hidden = n < 2 || current === 'library';
+      varSep.hidden = varBox.hidden;
     }
 
     // ---------- Einstellungen anwenden ----------
@@ -298,17 +305,30 @@ export default {
       if (!irCache.has(key)) irCache.set(key, forge(sr).room(ROOMS[zone]));
       P.setRoom({ ir: irCache.get(key), ret: ROOMS[zone].ret || 0, send: 0.35 });
     }
-    const currentReach = () => reach || S.patch?.use?.shooter?.reach || DEFAULT_REACH;
+    /** Hörweite in m: die der gespielten Quelle, sonst die des Rezepts im Patch (use.shooter.reach), sonst 110 m; 0 = ohne Ort. */
+    function currentReach() {
+      if (reach != null) return reach;
+      const r = S.patch?.use?.shooter?.reach;
+      return typeof r === 'number' && Number.isFinite(r) ? Math.max(0, r) : DEFAULT_REACH;
+    }
+    let distNow = '';
+    /** Entfernung an den Spieler: ohne Ort (Hörweite 0) wirkt sie nicht. */
+    function applyDist() {
+      const r = currentReach();
+      const key = `${r > 0 ? prefs.dist : 0}|${r > 0 ? r : DEFAULT_REACH}`;
+      if (key === distNow) return;
+      distNow = key;
+      P.setDistance(r > 0 ? prefs.dist : 0, r > 0 ? r : DEFAULT_REACH);
+    }
     function applyPref(key) {
       if (key === 'monitor') P.setMonitor(prefs.monitor);
       else if (key === 'vol') { P.setVolume(prefs.vol); vol.value = prefs.vol; }
       else if (key === 'room') applyRoom();
-      else if (key === 'dist') P.setDistance(prefs.dist, currentReach());
+      else if (key === 'dist') applyDist();
       paintTransport();
     }
     P.setMonitor(prefs.monitor);
     P.setVolume(prefs.vol);
-    P.setDistance(prefs.dist, currentReach());
 
     // ---------- Rechnen und Spielen ----------
     const job = { busy: false, again: false };
@@ -362,12 +382,15 @@ export default {
       else { wantPlay = 'direct'; schedule(); }
     }
     let auditionSeq = 0;
+    /** reach: Hörweite der Quelle in m (0 = ohne Ort, die Entfernung wirkt nicht; null = die des Patches). */
     async function audition(source, { name = '', reach: rch = null, ...o } = {}) {
       const token = ++auditionSeq;
       let buf;
       try { buf = await source; } catch (err) { app.toast(`Lässt sich nicht abspielen: ${err?.message || err}`); return null; }
       if (closed || token !== auditionSeq || !buf?.ch?.length) return null;
-      if ((rch || null) !== reach) { reach = rch || null; P.setDistance(prefs.dist, currentReach()); }
+      const want = rch == null || !Number.isFinite(+rch) ? null : Math.max(0, +rch);
+      if (want !== reach) reach = want;
+      applyDist();
       P.stop(0.012);
       const voice = P.play(buf, o);
       if (!voice) return null;
@@ -383,7 +406,8 @@ export default {
 
     offs.push(S.on('patch', ({ live, reason }) => {
       if (!live && prefs.auto && !booting && wantPlay !== 'direct') wantPlay = 'auto';
-      if (reason === 'load') { reach = null; P.setDistance(prefs.dist, currentReach()); }
+      if (reason === 'load') reach = null;
+      if (!live) { applyDist(); paintTransport(); }
       schedule();
       paintVariants();
       paintTools();

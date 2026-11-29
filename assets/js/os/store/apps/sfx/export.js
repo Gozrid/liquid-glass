@@ -1018,7 +1018,7 @@ export function mountTarget(host, app) {
     if (!m) return;
     const v = Math.min(S.variant || 0, m.n - 1);
     const src = (which === 'original' ? k.original(name, v) : k.get(name, v)).then((r) => ({ ch: r.ch, sr: r.sr }));
-    app.audition(src, { name: `${name}${m.n > 1 ? ` · Variante ${v + 1}` : ''} · ${which === 'original' ? 'Original' : 'im Spiel'}`, reach: m.reach || null, send: m.send || 0 });
+    app.audition(src, { name: `${name}${m.n > 1 ? ` · Variante ${v + 1}` : ''} · ${which === 'original' ? 'Original' : 'im Spiel'}`, reach: Math.max(0, m.reach || 0), send: m.send || 0 });   // reach 0: im Spiel ohne Ort, also ohne Entfernung
   }
   function copyRecipe() {
     const name = chosen();
