@@ -2,7 +2,7 @@
 import { h, ticker, clamp, reducedMotion } from '../../../core/util.js';
 import { icon } from '../../../core/icons.js';
 import { initControls } from '../../../core/controls.js';
-import { audio, tone, audioReady } from '../../../core/audio.js';
+import { audio, playTones, audioReady } from '../../../core/audio.js';
 import { sys } from '../../sys.js';
 import { openMenu } from '../../ui.js';
 import { style, appStore, toolBtn, emptyState, sheet, toast, pad2 } from '../../kit.js';
@@ -82,6 +82,26 @@ function state() {
 const keep = (key) => { S.set(key, st[key]); emit(); };
 
 // ---------- Töne: eigener Pegel, damit „Stopp“ sofort still ist ----------
+// Die Tonfolgen als Tabelle: playPattern spielt sie, die Klangschmiede zeigt sie in ihrer Bibliothek.
+export const sounds = {
+  // zwei helle Doppelschläge
+  alarm: {
+    label: 'Wecker',
+    tones: [0, 0.86].flatMap((base) => [987.77, 1318.5, 987.77, 1318.5].flatMap((f, i) => [
+      { type: 'triangle', f, dur: 0.12, vol: 0.26, when: base + i * 0.13 },
+      { f: f * 2, dur: 0.09, vol: 0.05, when: base + i * 0.13 },
+    ])),
+  },
+  // sanfter Dreiklang
+  timer: {
+    label: 'Timer abgelaufen',
+    tones: [783.99, 1046.5, 1318.5].flatMap((f, i) => [
+      { f, dur: 0.7, vol: 0.2, attack: 0.008, when: i * 0.17 },
+      { type: 'triangle', f: f * 2, dur: 0.35, vol: 0.04, when: i * 0.17 },
+    ]),
+  },
+};
+
 let ringGain = null;
 function hush() {
   if (!ringGain) return;
@@ -97,22 +117,7 @@ function playPattern(kind) {
   try {
     const { ctx, out } = audio();
     if (!ringGain) { ringGain = ctx.createGain(); ringGain.connect(out); }
-    const dest = ringGain;
-    if (kind === 'alarm') {
-      // zwei helle Doppelschläge
-      for (const base of [0, 0.86]) {
-        [987.77, 1318.5, 987.77, 1318.5].forEach((f, i) => {
-          tone({ type: 'triangle', f, dur: 0.12, vol: 0.26, when: base + i * 0.13, dest });
-          tone({ f: f * 2, dur: 0.09, vol: 0.05, when: base + i * 0.13, dest });
-        });
-      }
-    } else {
-      // sanfter Dreiklang
-      [783.99, 1046.5, 1318.5].forEach((f, i) => {
-        tone({ f, dur: 0.7, vol: 0.2, attack: 0.008, when: i * 0.17, dest });
-        tone({ type: 'triangle', f: f * 2, dur: 0.35, vol: 0.04, when: i * 0.17, dest });
-      });
-    }
+    playTones(sounds[kind === 'alarm' ? 'alarm' : 'timer'].tones, { dest: ringGain });
   } catch { /* Audio nicht verfügbar */ }
 }
 
