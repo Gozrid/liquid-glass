@@ -1047,16 +1047,16 @@ const fmtSig = (v, d) => num(v, d);
 
 /**
  * Tabelle der Resonanzen [[Hz, ms, Pegel], …] (wie K.modal). Pfeiltasten im Feld: Hz in Halbtönen, ms ×1,1, Pegel ±0,05
- * (mit Umschalt jeweils ein Zehntel). opts.max = 12, opts.ranges = { hz: [20, 20000], ms: [1, 4000], gain: [0, 1] }.
+ * (mit Umschalt jeweils ein Zehntel). opts.max = 12, opts.ranges = { hz: [20, 20000], ms: [0.5, 4000], gain: [0, 1] } (Vorgabe wie in core/patch.js).
  * → { set(modes), destroy, el }  (set nimmt auch { modes })
  */
 export function modesEditor(host, { modes = [[800, 60, 1], [1250, 40, 0.6], [2100, 25, 0.35]], onInput = null, onCommit = null, max = 12, min = 1, ranges = {} } = {}) {
-  const r = { hz: [20, 20000], ms: [1, 4000], gain: [0, 1], ...ranges };
+  const r = { hz: [20, 20000], ms: [0.5, 4000], gain: [0, 1], ...ranges }; // wie SOURCES.modal.params.modes.cols in core/patch.js
   const t = tableEditor(host, {
     rows: modes, max, min, onInput, onCommit, addLabel: '+ Resonanz', rowLabel: 'Resonanz',
     cols: [
       { label: 'Frequenz', unit: 'Hz', min: r.hz[0], max: r.hz[1], fmt: fmtHzCell, step: semis },
-      { label: 'Abklingen', unit: 'ms', min: r.ms[0], max: r.ms[1], fmt: (v) => fmtSig(v, v < 10 ? 1 : 0), step: (v, d, f) => v * (1 + (f ? 0.01 : 0.1)) ** d },
+      { label: 'Abklingzeit', unit: 'ms', min: r.ms[0], max: r.ms[1], fmt: (v) => fmtSig(v, v < 10 ? 1 : 0), step: (v, d, f) => v * (1 + (f ? 0.01 : 0.1)) ** d },
       { label: 'Pegel', unit: '', min: r.gain[0], max: r.gain[1], fmt: (v) => fmtSig(v, v > 0 && v < 0.1 ? 3 : 2), step: (v, d, f) => Math.round((v + d * (f ? 0.005 : 0.05)) * 1000) / 1000 },
     ],
     newRow: (R) => { const l = R[R.length - 1]; return l ? [l[0] * 1.5, l[1] * 0.75, l[2] * 0.6] : [800, 60, 1]; },
@@ -1066,11 +1066,11 @@ export function modesEditor(host, { modes = [[800, 60, 1], [1250, 40, 0.6], [210
 
 /**
  * Tabelle der Echos [[s, dB], …] (wie K.echo). Die Zeit erscheint in ms, die Werte bleiben Sekunden.
- * Pfeiltasten: ms ×1,1 bzw. ±1 dB (mit Umschalt fein). opts.max = 8, opts.ranges = { s: [0.001, 6], db: [-60, 6] }.
+ * Pfeiltasten: ms ×1,1 bzw. ±1 dB (mit Umschalt fein). opts.max = 8, opts.ranges = { s: [0.001, 2], db: [-60, 6] } (Vorgabe wie in core/patch.js).
  * → { set(taps), destroy, el }  (set nimmt auch { taps })
  */
 export function tapsEditor(host, { taps = [[0.14, -6], [0.26, -10]], onInput = null, onCommit = null, max = 8, min = 1, ranges = {} } = {}) {
-  const r = { s: [0.001, 6], db: [-60, 6], ...ranges };
+  const r = { s: [0.001, 2], db: [-60, 6], ...ranges }; // wie EFFECTS.echo.params.taps.cols in core/patch.js
   const t = tableEditor(host, {
     rows: taps, max, min, onInput, onCommit, addLabel: '+ Echo', rowLabel: 'Echo',
     cols: [
