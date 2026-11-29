@@ -60,8 +60,9 @@
 //                                                    L = Math.min(Math.round(12 * K.SR), Math.max(Math.round(0.005 * K.SR), L))
 //                                                  out = head.ch === 2 ? [new Float32Array(L), new Float32Array(L)] : [new Float32Array(L)]
 //                                                  je Einsatz in Reihenfolge: K.place(head.ch === 2 ? out : out[0], <a>, { at, gain, pan })
-//     { op: 'master', fn, rnd, args, lib? }        für jeden Kanal c von out (0, 1): K[fn](out[c], ...(rnd ? [<rnd>] : []), ...args)
-//                                                  ({ ref, i: 'c' } in args heißt Kanal c der Raumantwort)
+//     { op: 'master', fn, rnd, args, span?, lib? } für jeden Kanal c von out (0, 1): wie call mit x = out[c] (span und lib ebenso)
+//                                                  ({ ref, i: 'c' } in args heißt Kanal c der Raumantwort; Stereo-Hall nimmt so beide Kanäle)
+//                                                  span gibt es auf der Summe nur bei selbsttätiger Länge (patch.len = 0)
 //     { op: 'norm', peak }                         p = größtes K.peak(out[c]); wenn p > 0: K.gain(out[c], peak / p) für jeden Kanal
 //   Abschluss nach dem letzten Schritt:
 //     head.dc → K.dc(out[c]) je Kanal. Dann p = größtes K.peak(out[c]); head.peak > 0 und p > 0 → K.gain(out[c], head.peak / p) je Kanal.
@@ -72,6 +73,8 @@
 //   Namen der Variablen: a<k> Feld der k-ten aktiven Schicht, r<k> ihr Zufall, q<k>_<j> ihre Raumantworten; rm Zufall der Summe, qm_<j>
 //   Raumantworten der Summe. Jede Schicht endet mit K.fade(<a>, { outT: 0.003 }) (Schutz gegen Knacken am Feldende).
 //   Variante 0 ist immer genau der eingestellte Klang: V.fk = V.tk = V.gk = 1, und der Zufall jeder Schicht hängt nur an Saat und id.
+//   Beispiel eines Druckers nach dieser Beschreibung (Abweichung 0 zu run): .claude/sfx-tests/unit/k2-print.test.mjs, Ausgabe
+//   .claude/sfx-tests/out/k2/gedruckt-gewehr.js.
 //
 // ═══ Rechnen (run) ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 //   Feld einer Schicht: (Länge + Ausklang ihrer Kette) · T, höchstens 12 s. Quelle bei 0, Bausteine der Reihe nach (nur on).
@@ -697,7 +700,7 @@ function builder({ layer, a, r, w, master, steps, roomPrefix }) {
     call(fn, args, { rnd = false, span = null, lib = false } = {}) {
       if (rnd) needR = true;
       const s = master ? { op: 'master', layer: null, fn, rnd: rnd ? r : null, args } : { op: 'call', layer, fn, a, rnd: rnd ? r : null, args };
-      if (!master && span != null) s.span = span;
+      if (span != null) s.span = span;
       if (lib) s.lib = true;
       steps.push(s);
     },
@@ -732,9 +735,10 @@ export function compile(patch) {
     layers.push({ id: L.id, name: L.name });
     if (hear.has(L)) for (const t of times) end = Math.max(end, t + bufSec);
   }
-  const fx = patch.master.filter((x) => x.on), tail = chainPlan(fx, end).end - end, body = [];
+  const fx = patch.master.filter((x) => x.on), mp = chainPlan(fx, end), tail = mp.end - end, body = [];
   const c = builder({ layer: null, a: null, r: 'rm', w: 1, master: true, steps: body, roomPrefix: 'qm_' });
-  for (const x of fx) { c.use(x, EFFECTS[x.type].params); FX_BUILD[x.type](x, c, null); }
+  // span auf der Summe nur bei selbsttätiger Länge: Hüllkurven enden mit dem Klang, nicht erst am Ende des Platzes für den Ausklang
+  fx.forEach((x, j) => { c.use(x, EFFECTS[x.type].params); FX_BUILD[x.type](x, c, patch.len > 0 ? null : c.t(mp.spans[j])); });
   steps.push({ op: 'sum', layer: null, len: val(patch.len, 't', 1), tail });
   if (c.needR) steps.push({ op: 'rng', layer: null, to: 'rm', salt: 'master' });
   steps.push(...body);
@@ -788,20 +792,19 @@ export function run(program, K, variant = 0, { solo = null, keepLayers = false }
     if (s.lib) return s.rnd ? LIB[s.fn](K, target, vars[s.rnd], ...args) : LIB[s.fn](K, target, ...args);
     return s.rnd ? K[s.fn](target, vars[s.rnd], ...args) : K[s.fn](target, ...args);
   };
+  const apply = (s, a) => {
+    if (s.span == null) return invoke(s, a);
+    const m = Math.max(1, Math.min(a.length, Math.round(ev(s.span) * sr)));
+    invoke(s, a.subarray(0, m));
+    a.fill(0, m);
+  };
   for (const s of program.steps) {
     if (s.layer != null && active && !active.has(s.layer)) continue;
     switch (s.op) {
       case 'buf': vars[s.to] = K.buf(Math.min(LIMITS.len, ev(s.sec))); break;
       case 'rng': vars[s.to] = V.rng(s.salt); break;
       case 'room': vars[s.to] = roomOf(K, ev(s.args)); break;
-      case 'call': {
-        const a = vars[s.a];
-        if (s.span == null) { invoke(s, a); break; }
-        const m = Math.max(1, Math.min(a.length, Math.round(ev(s.span) * sr)));
-        invoke(s, a.subarray(0, m));
-        a.fill(0, m);
-        break;
-      }
+      case 'call': apply(s, vars[s.a]); break;
       case 'place':
         places.push([vars[s.a], ev(s.at), ev(s.gain), s.pan]);
         if (kept && !keptIds.has(s.layer)) { keptIds.add(s.layer); kept.push({ id: s.layer, data: vars[s.a] }); }
@@ -818,7 +821,7 @@ export function run(program, K, variant = 0, { solo = null, keepLayers = false }
         break;
       }
       case 'master':
-        for (c = 0; c < out.length; c++) invoke(s, out[c]);
+        for (c = 0; c < out.length; c++) apply(s, out[c]);
         c = 0;
         break;
       case 'norm': normAll(K, out, s.peak); break;
