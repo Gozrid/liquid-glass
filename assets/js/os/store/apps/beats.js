@@ -65,15 +65,18 @@ function randomPattern() {
 }
 
 // ==========================================================================
-// Klangerzeugung: jede Spur spielt in ihren eigenen Lautstärke-Knoten
+// Klangerzeugung: jede Spur spielt in ihren eigenen Lautstärke-Knoten.
+// Der AudioContext kommt aus dem Ziel (dest.context) – so spielt dieselbe Spur auch in einen OfflineAudioContext.
 // ==========================================================================
-let noiseBuf = null;
+const noiseBufs = new WeakMap();   // Rauschpuffer je Kontext (hängt an der Abtastrate)
 function burst(t, dest, { dur, vol, type = 'highpass', f = 7500, q = 0.7 }) {
-  const { ctx } = audio();
+  const ctx = dest.context;
+  let noiseBuf = noiseBufs.get(ctx);
   if (!noiseBuf) {
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    noiseBufs.set(ctx, noiseBuf);
   }
   const src = ctx.createBufferSource();
   src.buffer = noiseBuf;
@@ -91,7 +94,7 @@ function burst(t, dest, { dur, vol, type = 'highpass', f = 7500, q = 0.7 }) {
   src.stop(t + dur + 0.03);
 }
 function synth(t, dest, f, { types, cut, cutEnd, q, dur, vol, sweep }) {
-  const { ctx } = audio();
+  const ctx = dest.context;
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
   lp.Q.value = q;
@@ -118,11 +121,11 @@ function hit(i, t, v, dest) {
   const tr = TRACKS[i];
   switch (tr.id) {
     case 'kick':
-      tone({ f: 150, f2: 42, dur: 0.32, vol: 0.9, attack: 0.002, when: t, abs: true, dest });
+      tone({ f: 150, f2: 42, dur: 0.32, vol: 0.9, attack: 0.002, when: t, abs: true, dest, ctx: dest.context });
       break;
     case 'snare':
       burst(t, dest, { dur: 0.18, vol: 0.5, f: 1400 });
-      tone({ type: 'triangle', f: 210, f2: 150, dur: 0.09, vol: 0.35, when: t, abs: true, dest });
+      tone({ type: 'triangle', f: 210, f2: 150, dur: 0.09, vol: 0.35, when: t, abs: true, dest, ctx: dest.context });
       break;
     case 'hat':
       burst(t, dest, { dur: 0.05, vol: 0.24 });
@@ -135,7 +138,7 @@ function hit(i, t, v, dest) {
       burst(t + 0.034, dest, { dur: 0.16, vol: 0.3, type: 'bandpass', f: 1300, q: 0.9 });
       break;
     case 'tom':
-      tone({ f: 190, f2: 88, dur: 0.3, vol: 0.7, attack: 0.003, when: t, abs: true, dest });
+      tone({ f: 190, f2: 88, dur: 0.3, vol: 0.7, attack: 0.003, when: t, abs: true, dest, ctx: dest.context });
       burst(t, dest, { dur: 0.02, vol: 0.08, f: 3000 });
       break;
     case 'bass':
@@ -145,6 +148,14 @@ function hit(i, t, v, dest) {
       synth(t, dest, midiToFreq(midiOf(tr, v)), { types: ['square', 'sawtooth'], cut: 3400, cutEnd: 900, q: 3, sweep: 0.18, dur: 0.24, vol: 0.2 });
   }
 }
+
+// Die acht Spuren als Klänge für die Bibliothek der Klangschmiede (Bass und Lead mit ihrem ersten Ton).
+// Die App spielt dieselben Spuren über hit(); dur ist die Länge des längsten Ausklangs.
+const DUR = { kick: 0.36, snare: 0.22, hat: 0.09, open: 0.34, clap: 0.23, tom: 0.34, bass: 0.34, lead: 0.28 };
+export const sounds = Object.fromEntries(TRACKS.map((tr, i) => [tr.id, {
+  label: tr.name, group: tr.base ? 'Synthesizer' : 'Schlagzeug', dur: DUR[tr.id],
+  play: ({ dest, when }) => hit(i, when, tr.first || 1, dest),
+}]));
 
 const svg = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const IC = {
