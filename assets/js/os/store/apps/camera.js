@@ -2,7 +2,7 @@
 
 import { h, debounce, ticker, reducedMotion } from '../../../core/util.js';
 import { icon } from '../../../core/icons.js';
-import { tone } from '../../../core/audio.js';
+import { playTones } from '../../../core/audio.js';
 import { sys, settings } from '../../sys.js';
 import { bus } from '../../bus.js';
 import { vfs, HOME, extname } from '../../vfs.js';
@@ -13,6 +13,13 @@ const DIR = `${PICS}/Kamera`;
 const CELLS = 72;          // „Pixel“-Filter: so viele Klötzchen in der Breite
 const TIMERS = [0, 3, 10];
 const stamp = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}.${pad2(d.getMinutes())}.${pad2(d.getSeconds())}`;
+
+// Klänge der Kamera als Tabelle: die App spielt sie, die Klangschmiede zeigt sie in ihrer Bibliothek.
+export const sounds = {
+  shutter: { label: 'Auslöser', tones: [{ type: 'square', f: 2400, f2: 900, dur: 0.028, vol: 0.05 }, { type: 'triangle', f: 340, f2: 170, dur: 0.07, vol: 0.08, when: 0.045 }] },
+  beep: { label: 'Selbstauslöser', group: 'Selbstauslöser', tones: [{ f: 880, dur: 0.09, vol: 0.07 }] },
+  beepLast: { label: 'Selbstauslöser, letzte Sekunde', group: 'Selbstauslöser', tones: [{ f: 1320, dur: 0.09, vol: 0.07 }] },
+};
 
 // ==========================================================================
 // Filter: werden auf den Pixeln gerechnet – Vorschau und Foto benutzen dieselbe Funktion
@@ -348,13 +355,10 @@ export default {
     function click() {
       if (!reducedMotion.matches) flash.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.2, .7, .3, 1)' });
       if (settings.sounds) {
-        try {
-          tone({ type: 'square', f: 2400, f2: 900, dur: 0.028, vol: 0.05 });
-          tone({ type: 'triangle', f: 340, f2: 170, dur: 0.07, vol: 0.08, when: 0.045 });
-        } catch { /* ohne Ton */ }
+        try { playTones(sounds.shutter.tones); } catch { /* ohne Ton */ }
       }
     }
-    const beep = (last) => { if (settings.sounds) { try { tone({ f: last ? 1320 : 880, dur: 0.09, vol: 0.07 }); } catch { /* ohne Ton */ } } };
+    const beep = (last) => { if (settings.sounds) { try { playTones(sounds[last ? 'beepLast' : 'beep'].tones); } catch { /* ohne Ton */ } } };
     /** Wartet ms; wird die Aufnahme abgebrochen, endet das Warten mit false. */
     const wait = (ms, job) => new Promise((resolve) => {
       const id = setTimeout(() => { job.wake = null; resolve(true); }, ms);
