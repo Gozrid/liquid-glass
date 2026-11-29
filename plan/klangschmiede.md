@@ -14,13 +14,15 @@ Nach jedem Paket hier abhaken (macht die Hauptsitzung, nicht die Agenten).
 - [x] Phase 1 · G Gerüst und Store-Unterbau – Commits `7194a53` bis `8ade51f`
 - [x] Phase 1 · T Tonfolgen der Apps – Commits `545ec0a` bis `cf31c61`
 - [x] Phase 1 · A Analyse, WAV und Ansichten – Commits `b6cf6c7` bis `47a324d`
-- [ ] Phase 2 · E Schmiede (Editor)
-- [ ] Phase 2 · W Werksklänge und Generatoren
-- [ ] Phase 2 · B Bibliothek und Quellen
-- [ ] Phase 2 · X Export und Einsatz in Sperrzone
+- [x] Phase 2 · E Schmiede (Editor) – Commits `481513a`, `fb1670d`
+- [x] Phase 2 · W Werksklänge und Generatoren – Commits `87a2014`, `b9047a4`, `9af669b` (70 Werksklänge, 35 Zwillinge, 14 Generatoren)
+- [x] Phase 2 · B Bibliothek und Quellen – Commits `21f6f21` bis `f9fff81` (241 Klänge, 651 Varianten in 13 Sammlungen)
+- [x] Phase 2 · X Export und Einsatz in Sperrzone – Commits `a9be231` bis `067cc7e`
 - [ ] Phase 3 · Z Zusammenbau, Abnahme, README
 
 Phase 1 ist am 29.11.2026 durchgesehen: Prüfsummen der 114 Sperrzone-Rezepte gleich (334 Felder), 83 Node-Prüfungen bestanden, `g-app.mjs`, `k1-klang.mjs` und `t-apps.mjs` in Chromium nachgefahren. Die Berichte der Pakete liegen unter `.claude/sfx-tests/out/<paket>/BERICHT.md`. Was sich gegenüber den Verträgen geändert hat, steht in Abschnitt 13 – **er geht den Verträgen in Abschnitt 7 vor.**
+
+Phase 2 ist am 29.11.2026 durchgesehen: `e-editor.mjs` (54), `b-bibliothek.mjs` (73), `x-einsatz.mjs` (26), `x-ausgabe.mjs` (22) in Chromium nachgefahren, 92 Node-Prüfungen bestanden, Prüfsummen der Sperrzone-Rezepte weiter gleich. Was für Phase 3 offen ist, steht in Abschnitt 14. **Alle Prüfungen laufen seit dem 29.11. stumm** (Wunsch des Nutzers; `lib.mjs` schaltet den Ton ab, siehe `LIESMICH.md` im Prüfordner).
 
 ## 1 · Ziel
 
@@ -703,3 +705,35 @@ Ergänzungen und Abweichungen aus Phase 1. Wo dieser Abschnitt und Abschnitt 7 s
 - Regler (`param`): Ein Klick ohne Ziehen ändert nichts; das Mausrad wirkt nur mit Fokus; Rücktaste/Entf auf einem Regler setzt die Vorgabe. Für `modes`, `points`, `taps` zeigt `param` nur die Zeilenzahl – dafür sind die Editoren aus `views.js` da.
 - Transportleiste: Raum, Entfernung und Abhörweg sind Menü-Knöpfe. Der Vorschau-Raum steht in `app.prefs.room` (Kennung aus `ROOMS` oder leer), die Entfernung in `app.prefs.dist`.
 - `views.js` und `ui.js` haben je eigene Helfer für Zahlenformat und Farben; Paket Z führt sie zusammen. `meterView` läuft weiter, wenn das Fenster im Dock liegt (Paket Z).
+
+## 14 · Nach Phase 2: Aufgaben für Paket Z
+
+Zusammengetragen aus den Berichten der Pakete E, W, B, X (`.claude/sfx-tests/out/<paket>/BERICHT.md`) und der Durchsicht der Hauptsitzung. Reihenfolge nach Gewicht.
+
+**Fehler**
+1. `sfx/player.js`, `applyDistance()`: In Chromium läuft die Rampe auf Pegel und Tiefpass erst los, wenn wieder Ton durch den Knoten geht – nach einem Wechsel der Entfernung klingt der nächste Klang 60–100 ms lang mit dem alten Pegel (Messung: `out/b/b-entfernung.txt`). Spielt nichts, mit `setValueAtTime` setzen statt mit der Rampe.
+2. Abspielen je Ansicht: Heute meldet die Schmiede `play` neu an, und die Bibliothek fängt den Abspielknopf mit einem Klick-Lauscher an `app.root` ab; „Klang › Abspielen“ und „Schleife“ spielen in der Bibliothek den Klang der Schmiede. Lösung im Gerüst: `play`, `loop` und `playCurrent` fragen zuerst die sichtbare Ansicht (`views[current].api.play?.(force)` oder `app.setPlaySource(fn)`); danach die Umwege in `editor.js` und `library.js` entfernen. Auto nach einem Variantenwechsel und die Schleife spielen im Vergleich den gemerkten Stand.
+3. `sfx.js`, `paintTitle`: lange Namen kürzen (36 Zeichen mit …) – bei 760 px schiebt der Titel sonst „Ausgeben“ aus dem Fenster.
+4. `.claude/sfx-tests/g-app.mjs` (Tor G-5) sucht noch den Platzhalter „Testklang“: auf die echte Schmiede umstellen.
+
+**Nahtstellen**
+5. `audition(src, { reach: 0 })` heißt „ohne Entfernung“ (heute zeigt das Menü bei Rezepten ohne Ort „Hörweite 100000 m“).
+6. Vorschau-Raum: Die Raumantworten des Gerüsts sind bitgleich mit denen des Spiels – den eigenen Austausch in `library.js` streichen.
+7. Varianten-Knöpfe der Transportleiste in der Bibliothek im Gerüst ausblenden (statt per `:has()` aus `library.js`).
+8. `state.js`: `S.setPath(path)`, ohne `dirty` zu ändern (Umbenennen einer offenen Datei aus der Bibliothek).
+9. `library.js`: veralteter Text „Die Werksklänge folgen in Kürze.“; der zusätzliche `klang.replace(e.id, null)` nach `einsatz.remove` entfällt; Marke „ersetzt“ über `einsatz.on`.
+10. Feld „Ziel“: Rezeptwahl und Pegelversatz gehen über `S.update` – das ergibt einen Eintrag im Verlauf und bei „Auto“ einen Klang. Beides soll still geschehen (kein Abspielen; Verlauf zusammengefasst).
+11. Erster Start ohne gemerkte Sitzung: nicht der leere Klang, sondern der Werksklang „Gewehr“ als ungesichertes Dokument.
+12. `meterView` hält seine Bildschleife an, solange das Fenster im Dock liegt oder die Ansicht nicht sichtbar ist.
+13. Doppelte Helfer (Zahlenformat, Farben) in `views.js` und `ui.js` zusammenführen.
+
+**Freigegebene Eingriffe außerhalb der App** (mit den genannten Toren)
+14. `shooter.js`, nur im Block `klang` vor „13 · App“: `klang.meta()` liefert zusätzlich `offset` (Versatz in dB gegenüber dem Original, 0 ohne Ersatz); das Wiedereinsetzen liest den Speicher erst nach dem `await import(…)`. Danach kann das Warten in `export.js` (`loadShooter`) entfallen. Tore: `k1-hash.mjs nachher`, `k1-klang.mjs`, `x-einsatz.mjs`, `solo.mjs chromium base`, Probelauf `git merge-tree HEAD sperrzone-2`.
+15. `core/patch.js`: `LAYER.gain` bis 8 (+18 dB). Tore: alle Prüfungen unter `unit/`, `k1-hash.mjs nachher`.
+
+**Nicht ändern**
+- `os/kit.js` (`importFiles`): Das frühe `cancel` zeigt sich nur unter dem Testtreiber in Firefox.
+- Ersetzen einer Schleife, während `klangLater` an ihr rechnet (ließe sich nur außerhalb der erlaubten Stellen in `shooter.js` lösen).
+
+**In die Kür verschoben**
+- Quelle `osc` mit eigenem Regler „Dauer“, Quelle `modal` mit einstellbarer Dauer des Anschlags, Wiederholungen mit einem Pegel je Einsatz, Unicode-Feld für Namen im ZIP.
