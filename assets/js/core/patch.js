@@ -901,10 +901,30 @@ function jitter(d, v, amount, rnd) {
   if (logish && v <= 0) return v;
   return v + r * amount * (d.max - d.min);
 }
+/** Spalte einer Tabelle als ParamDef für jitter: Zeiten wie kind 'time' (im Logarithmus), sonst wie ein Regler. */
+const colDef = (c) => ({ kind: c.unit === 's' || c.unit === 'ms' ? 'time' : 'unit', ...c });
+/**
+ * Hüllkurve aus Punkten: Zeiten relativ versetzen (bis ×4^±amount, t = 0 bleibt), Reihenfolge erhalten, nicht über die späteste
+ * Zeit hinaus; Pegel wie ein Pegel (±24·amount dB), der lauteste Punkt bleibt, wo er ist. So bleibt die Form der Hüllkurve erkennbar.
+ */
+function mutatePoints(rows, d, amount, rnd) {
+  const [ct, cv] = d.cols;
+  const tMax = Math.max(0, ...rows.map((r) => r[0]));
+  const top = rows.reduce((m, r, i) => (r[1] > rows[m][1] ? i : m), 0);
+  let prev = 0;
+  return rows.map(([t, v], i) => {
+    let nt = t > 0 ? t * Math.exp((rnd() * 2 - 1) * amount * Math.log(4)) : 0;
+    nt = Math.min(tMax, ct.max, Math.max(prev, nt));
+    prev = nt;
+    const nv = i === top ? v : Math.min(cv.max, Math.max(cv.min, v * 10 ** (((rnd() * 2 - 1) * amount * 24) / 20)));
+    return [nt, nv];
+  });
+}
 function mutateParams(obj, defs, amount, rnd) {
   for (const [k, d] of Object.entries(defs)) {
     if (NUM_KINDS.has(d.kind)) obj[k] = jitter(d, obj[k], amount, rnd);
-    else if (d.rows) obj[k] = obj[k].map((row) => row.map((x, j) => jitter({ kind: 'unit', ...d.cols[j] }, x, amount, rnd)));
+    else if (d.kind === 'points') obj[k] = mutatePoints(obj[k], d, amount, rnd);
+    else if (d.rows) obj[k] = obj[k].map((row) => row.map((x, j) => jitter(colDef(d.cols[j]), x, amount, rnd)));
   }
 }
 
