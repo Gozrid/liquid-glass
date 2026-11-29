@@ -435,7 +435,7 @@ export function mountLibrary(host, app) {
     if (!items.length) {
       const proj = coll?.kind === 'project';
       showState('empty', proj ? `Noch keine Klänge in „${coll.name}“` : 'Diese Sammlung ist leer',
-        proj ? 'Sichere einen Klang aus der Schmiede hierher – oder lege ihn mit „Sichern unter …“ (⇧⌘S) in diesem Ordner ab.' : coll?.kind === 'presets' ? 'Die Werksklänge folgen in Kürze.' : '',
+        proj ? 'Sichere einen Klang aus der Schmiede hierher – oder lege ihn mit „Sichern unter …“ (⇧⌘S) in diesem Ordner ab.' : coll?.kind === 'presets' ? 'presets.js liefert keine Werksklänge – „Neu laden“ im Menü ⋯ versucht es erneut.' : '',
         proj ? [h('button.kit-btn.primary', { type: 'button', onclick: () => saveHere() }, 'Aktuellen Klang hier sichern')] : []);
     }
   }
@@ -997,9 +997,8 @@ export function mountLibrary(host, app) {
   async function revert(e) {
     const ok = await app.confirm({ title: `„${e.id}“ zurücknehmen?`, text: 'Das Spiel spielt wieder das ursprüngliche Rezept; der Ersatz aus der Klangschmiede wird entfernt.', ok: 'Zurücknehmen' });
     if (!ok || destroyed) return;
-    try { await einsatz.remove(e.id); } catch (err) { console.warn('[sfx] einsatz.remove', err); }
-    // falls export.js das geladene Spiel (noch) nicht selbst zurücksetzt
-    try { if (data?.klang?.replaced?.().includes(e.id)) data.klang.replace(e.id, null); } catch (err) { console.warn('[sfx] klang.replace', err); }
+    // einsatz.remove nimmt im angeschlossenen Spiel selbst zurück (die Sammlung hat es beim Laden mit einsatz.attach angeschlossen)
+    try { await einsatz.remove(e.id); } catch (err) { status(`„${e.id}“ ließ sich nicht zurücknehmen: ${err?.message || err}`, 'warn'); return; }
     await open(coll.id, { reload: true });
     status(`„${e.id}“ spielt wieder das Original.`, 'on');
   }
@@ -1157,7 +1156,7 @@ export function mountLibrary(host, app) {
   }, 120);
   // Ersatz eingesetzt oder zurückgenommen (Ziel „Sperrzone“ der Schmiede, Ausgabe): Marken „ersetzt“ neu, wenn sichtbar
   const einsatzChanged = debounce(() => { if (!destroyed && shown && coll?.kind === 'shooter' && data) open(coll.id, { reload: true }); }, 150);
-  try { const off = einsatz.on?.(() => einsatzChanged()); if (typeof off === 'function') offs.push(off); } catch { /* ältere export.js */ }
+  offs.push(einsatz.on(() => einsatzChanged()));
   offs.push(bus.on('fs', (p) => {
     const path = String(p || '');
     if (path === '/' || path === PROJECT_ROOT || path.startsWith(`${PROJECT_ROOT}/`) || PROJECT_ROOT.startsWith(`${path}/`)) fsChanged();

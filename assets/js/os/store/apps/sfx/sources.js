@@ -330,7 +330,7 @@ export async function loadCollection(id, app, { reload = false } = {}) {
   if (coll.kind === 'shooter') {
     const klang = mod.klang;
     if (!klang || typeof klang.names !== 'function') throw new Error('Sperrzone gibt keine Klänge heraus (Export klang fehlt).');
-    try { einsatz.attach?.(klang); } catch (err) { console.warn('[sfx] einsatz.attach', err); }
+    einsatz.attach(klang);           // Einsetzen und Zurücknehmen wirken ab jetzt sofort auf dieses (das eine) Modul
     let twins = {};
     let P = null;
     try {
