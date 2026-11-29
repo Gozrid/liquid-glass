@@ -36,6 +36,7 @@ export function createPlayer({ ctx: own = null } = {}) {
 
   const ctxOf = () => own || audio().ctx;
   const ramp = (param, v, tc = 0.015) => { const c = ctxOf(); param.cancelScheduledValues(c.currentTime); param.setTargetAtTime(v, c.currentTime, tc); };
+  const set = (param, v) => { const c = ctxOf(); param.cancelScheduledValues(c.currentTime); param.setValueAtTime(v, c.currentTime); };
 
   function graph() {
     if (G) return G;
@@ -84,9 +85,13 @@ export function createPlayer({ ctx: own = null } = {}) {
       if (G.lpOn !== null) { try { G.distGain.disconnect(lpOn ? G.sum : G.distLp); } catch { /* egal */ } }
       G.lpOn = lpOn;
     }
-    if (now) { G.distGain.gain.value = vol; G.distLp.frequency.value = fc ? Math.min(fc, nyq) : nyq; return; }
+    const f = fc ? Math.min(fc, nyq) : nyq;
+    if (now) { G.distGain.gain.value = vol; G.distLp.frequency.value = f; return; }
+    // Spielt nichts, sofort setzen: Chromium führt eine Rampe erst weiter, wenn wieder Ton durch den Knoten geht –
+    // der nächste Klang begänne sonst 60–100 ms lang mit dem alten Pegel.
+    if (!voices.size) { set(G.distGain.gain, vol); set(G.distLp.frequency, f); return; }
     ramp(G.distGain.gain, vol, 0.03);
-    ramp(G.distLp.frequency, fc ? Math.min(fc, nyq) : nyq, 0.03);
+    ramp(G.distLp.frequency, f, 0.03);
   }
 
   function applyRoom() {
