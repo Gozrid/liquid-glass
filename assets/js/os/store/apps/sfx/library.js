@@ -127,8 +127,10 @@ style('sfx-library', `
 .sfxl-vs { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 2px; }
 .sfxl-v { min-width: 22px; height: 22px; padding: 0 4px; border: 0; border-radius: 6px; background: var(--raise); color: var(--fg-2); font: 600 11px var(--mono); font-variant-numeric: tabular-nums; }
 .sfxl-v:hover { background: var(--raise-2); color: var(--fg); }
-.sfxl-v.is-good { background: color-mix(in srgb, var(--c-mint) 30%, var(--raise)); color: var(--fg); box-shadow: inset 0 -2px 0 var(--c-mint); }
-.sfxl-v.is-rework { background: color-mix(in srgb, var(--c-coral) 30%, var(--raise)); color: var(--fg); box-shadow: inset 0 -2px 0 var(--c-coral); }
+.sfxl-v.is-good { background: color-mix(in srgb, var(--c-mint) 42%, var(--raise)); color: var(--fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-mint) 70%, transparent), inset 0 -3px 0 var(--c-mint); }
+.sfxl-v.is-rework { background: color-mix(in srgb, var(--c-coral) 42%, var(--raise)); color: var(--fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-coral) 70%, transparent), inset 0 -3px 0 var(--c-coral); }
+[data-theme="light"] .sfxl-v.is-good { background: color-mix(in srgb, var(--c-mint) 62%, #fff); }
+[data-theme="light"] .sfxl-v.is-rework { background: color-mix(in srgb, var(--c-coral) 55%, #fff); }
 .sfxl-v[aria-current="true"] { outline: 1.5px solid var(--fg-3); outline-offset: -1.5px; }
 .sfxl-v.is-on { background: var(--accent); color: #fff; box-shadow: none; }
 .sfxl-nt { display: grid; place-items: center; width: 16px; color: var(--fg-3); }
@@ -258,7 +260,21 @@ export function mountLibrary(host, app) {
       oncontextmenu: c.kind === 'project' ? (e) => { e.preventDefault(); projectMenu(c, { x: e.clientX, y: e.clientY }); } : null,
     }, iconOf(c), h('span', c.name), h('span.kit-count', n != null ? String(n) : ''));
   }
+  let sideKey = '';
   function paintSide() {
+    // Gleiche Sammlungen: nur Auswahl und Zahlen nachführen (der Fokus bleibt auf dem Knopf)
+    const key = [...COLLECTIONS, ...projectList()].map((c) => c.id).join('|');
+    if (key === sideKey) {
+      for (const b of sideEl.querySelectorAll('.sfxl-c')) {
+        const on = coll?.id === b.dataset.id;
+        b.classList.toggle('is-on', on);
+        if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        const n = loadedCollection(b.dataset.id, app)?.items.length;
+        b.querySelector('.kit-count').textContent = n != null ? String(n) : '';
+      }
+      return;
+    }
+    sideKey = key;
     sideEl.replaceChildren(
       sideBtn(COLLECTIONS[0]),
       h('div.sfxl-sh', h('span', 'Programme')),
@@ -736,11 +752,12 @@ export function mountLibrary(host, app) {
   }
   /** Pegel der Wiedergabe: gleich laut (Spitze 0,9) oder wie im Spiel (10^((gain + Bus)/20)·lvl) bzw. wie im Programm (roh). */
   function gainOf(e, buf) {
-    if (lp.level === 'game' && (coll?.kind === 'shooter' || coll?.kind === 'app')) {
-      if (e.kind === 'shooter') return 10 ** (((e.meta.gain || 0) + (e.meta.busDb || 0)) / 20) * (buf.lvl ?? 1);
-      return 1;
-    }
     const p = peakOf(buf);
+    if (lp.level === 'game' && (coll?.kind === 'shooter' || coll?.kind === 'app')) {
+      // wie im Spiel bzw. Programm – aber nie über 0,98 (die Apps spielen roh bis Spitze 1,19, das Spiel hat einen Begrenzer)
+      const f = e.kind === 'shooter' ? 10 ** (((e.meta.gain || 0) + (e.meta.busDb || 0)) / 20) * (buf.lvl ?? 1) : 1;
+      return p > 1e-6 ? Math.min(f, 0.98 / p) : f;
+    }
     return p > 1e-6 ? EQUAL_PEAK / p : 1;
   }
   /** Hallanteil wie im Spiel: send + sendD·d/reach (d = Entfernung der Transportleiste). */
