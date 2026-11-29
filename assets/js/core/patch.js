@@ -396,7 +396,7 @@ export const EFFECTS = {
 export const LAYER = {
   at: time('Einsatz', 0, 10, 0, { hint: 'Wann die Schicht beginnt' }),
   len: tlog('Länge', 0.005, 12, 0.3, { hint: 'Länge der Quelle (bei „Ton“ und „Rauschstoß“ ohne Wirkung)' }),
-  gain: P('Pegel', 'gain', 0, 4, 1, { hint: 'Lautstärke der Schicht in der Summe' }),
+  gain: P('Pegel', 'gain', 0, 8, 1, { hint: 'Lautstärke der Schicht in der Summe (bis +18 dB)' }),
   pan: unit('Seite', -1, 1, 0, { hint: 'Links −1, Mitte 0, rechts 1 (nur in Stereo)' }),
   vary: ratio('Streuung', 0, 2, 1, { hint: 'Wie stark die Streuung der Varianten auf diese Schicht wirkt' }),
   'rep.n': int('Wiederholungen', 1, 12, 1, { hint: 'Wie oft die Schicht erklingt' }),

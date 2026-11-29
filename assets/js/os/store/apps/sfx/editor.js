@@ -789,7 +789,7 @@ export function mountEditor(host, app) {
       onCommit: (x) => edit((p) => set(p, x), { key, reason }),
     };
     let el;
-    if (def.kind === 'gain') el = dbParam(v, { ...opts, label: def.label, def: def.def, min: -60, max: Math.min(12, Math.round(toDb(def.max))) });
+    if (def.kind === 'gain') el = dbParam(v, { ...opts, label: def.label, def: def.def, min: -60, max: Math.round(toDb(def.max)) });   // Schicht bis +18 dB, Ton/Rauschstoß 0 dB
     else el = param(def, v, opts);
     el.dataset.k = key;
     if (def.hint) el.title = def.hint;
