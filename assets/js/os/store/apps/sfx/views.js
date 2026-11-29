@@ -318,15 +318,21 @@ export function waveView(host, { onSeek = null, onZoom = null } = {}) {
   s.onTheme = () => { baseOk = false; };
   const redraw = () => { baseOk = false; s.invalidate(); };
 
-  // Abspielmarke: je Bild fragen, nur bei Änderung zeichnen
+  // Abspielmarke: je Bild fragen, nur bei Änderung zeichnen. Liefert cursor() null (nichts spielt), endet die Schleife; wake()
+  // startet sie wieder (das Gerüst ruft es beim Abspielen).
   function tick() {
     poll = 0;
-    if (s.dead || !cursor) return;
+    if (s.dead || !cursor || !seen) return;
     const c = cursor();
     if (c !== lastCur && s.w) { lastCur = c; if (baseOk) compose(c); else s.invalidate(); }
+    if (c == null && lastCur == null) return;
     poll = requestAnimationFrame(tick);
   }
-  const startPoll = () => { if (!poll && cursor && !s.dead) poll = requestAnimationFrame(tick); };
+  const startPoll = () => { if (!poll && cursor && !s.dead && seen) poll = requestAnimationFrame(tick); };
+  // unsichtbar (Fenster im Dock, andere Ansicht): keine Bildschleife; wieder sichtbar: weiter verfolgen
+  let seen = true;
+  const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((en) => { seen = en[en.length - 1].isIntersecting; if (seen) startPoll(); }) : null;
+  io?.observe(s.el);
 
   // Ausschnitt
   function setView(t0, t1, notify = true) {
@@ -404,10 +410,12 @@ export function waveView(host, { onSeek = null, onZoom = null } = {}) {
       redraw();
       startPoll();
     },
+    /** Abspielmarke wieder verfolgen (nach dem Start einer Wiedergabe). */
+    wake() { startPoll(); },
     /** Ausschnitt setzen (Sekunden); ohne Werte: alles. */
     range(t0, t1) { if (t0 == null) setView(0, total(), false); else setView(t0, t1, false); },
     draw() { baseOk = false; s.now(); },
-    destroy() { cancelAnimationFrame(poll); poll = 0; s.destroy(); },
+    destroy() { cancelAnimationFrame(poll); poll = 0; io?.disconnect(); s.destroy(); },
   };
 }
 
@@ -667,7 +675,8 @@ export function spectrumView(host) {
 /**
  * Pegelanzeige (Spitze hell, RMS kräftig, Haltemarke 1,5 s), −60…0 dBFS; waagerecht, wenn breiter als hoch.
  * getLevel() → { peak, rms } (linear) wird je Bild gefragt; gezeichnet wird nur, wenn sich die Anzeige ändert.
- * → { set(getLevel), destroy, el }
+ * Die Bildschleife ruht, solange die Anzeige nicht sichtbar ist (Fenster im Dock) oder alles still und abgeklungen ist (dann sieht
+ * sie nur alle 250 ms nach); wake() weckt sie sofort (das Gerüst ruft es beim Abspielen). → { set(getLevel), wake(), destroy, el }
  */
 export function meterView(host, getLevel) {
   const s = surface(host, { cls: 'is-meter', min: 6, label: 'Pegel' });
@@ -716,14 +725,27 @@ export function meterView(host, getLevel) {
     const key = `${pk.toFixed(1)}|${rm.toFixed(1)}|${hold.toFixed(1)}|${s.cv.width}|${s.cv.height}`;
     if (key !== shown && s.fit()) { shown = key; s.draw(); }
     if (now - ariaT > 500) { ariaT = now; s.el.setAttribute('aria-valuenow', String(Math.round(Math.max(LO, pk)))); }
+    // still und abgeklungen (oder unsichtbar): ruhen bis wake()
+    const quiet = !(lv?.peak > 1e-6) && pk <= LO && rm <= LO && hold <= LO;
+    if (!seen || quiet) { last = 0; s.el.setAttribute('aria-valuenow', String(Math.round(Math.max(LO, pk)))); if (seen) nap(); return; }
     loop = requestAnimationFrame(tick);
   }
-  s.onTheme = () => { shown = ''; };
+  let napT = 0;
+  const wake = () => { clearTimeout(napT); napT = 0; if (!loop && !s.dead && seen) loop = requestAnimationFrame(tick); };
+  /** Ruhend nur alle 250 ms nachsehen, ob Pegel anliegt (statt 60 Bilder je Sekunde). */
+  function nap() { clearTimeout(napT); napT = setTimeout(() => { napT = 0; if (s.dead || loop || !seen) return; let lv = null; try { lv = getLevel?.(); } catch { lv = null; } if (lv?.peak > 1e-6) wake(); else nap(); }, 250); }
+  let seen = true;
+  const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((en) => { seen = en[en.length - 1].isIntersecting; if (seen) wake(); else clearTimeout(napT); }) : null;
+  io?.observe(s.el);
+  s.onTheme = () => { shown = ''; if (s.fit()) s.draw(); };
   loop = requestAnimationFrame(tick);
   return {
     el: s.el,
-    set(fn) { getLevel = fn; },
-    destroy() { cancelAnimationFrame(loop); s.destroy(); },
+    set(fn) { getLevel = fn; wake(); },
+    wake,
+    /** läuft die Bildschleife gerade? (für Prüfungen) */
+    running: () => !!loop,
+    destroy() { cancelAnimationFrame(loop); loop = 0; clearTimeout(napT); io?.disconnect(); s.destroy(); },
   };
 }
 

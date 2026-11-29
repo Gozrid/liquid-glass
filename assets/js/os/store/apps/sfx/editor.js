@@ -1326,6 +1326,7 @@ export function mountEditor(host, app) {
   offs.push(S.on('ref', () => { paintRef(); paintTools(); if (visible) { wave.set(shown(), { ref: S.ref || null }); scheduleMeasure(); } }));
   offs.push(app.on('pref', (key) => { if (key === 'spectro') applySpectro(); }));
   offs.push(app.on('view', (v) => { if (v !== 'editor') leaveStored(); }));
+  offs.push(app.on('audition', () => { if (visible) wave.wake(); }));   // Abspielmarke nur verfolgen, solange etwas spielt
 
   // Design: Farben der kleinen Wellenformen
   const themeObs = new MutationObserver(() => { TC = themeColors(); paintThumbs(); });

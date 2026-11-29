@@ -402,6 +402,7 @@ export default {
       now.title = now.textContent;
       paintTransport();
       voice.ended.then(() => { if (!closed && playingVoice === voice) { playingVoice = null; paintTransport(); } });
+      meter.wake();                      // die Pegelanzeige ruht, solange nichts spielt
       emit('audition', { name, len, voice });
       return voice;
     }
