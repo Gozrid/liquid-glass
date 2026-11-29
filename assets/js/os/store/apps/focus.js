@@ -3,7 +3,7 @@
 import { h, clamp } from '../../../core/util.js';
 import { icon } from '../../../core/icons.js';
 import { initControls } from '../../../core/controls.js';
-import { audio, tone, audioReady } from '../../../core/audio.js';
+import { audio, playTones, audioReady } from '../../../core/audio.js';
 import { sys } from '../../sys.js';
 import { style, appStore, toolBtn, toast, confirmSheet, pad2 } from '../../kit.js';
 
@@ -227,15 +227,23 @@ function announce(done, late) {
   if (late) setTimeout(note, 1200); else { note(); chime(done === 'focus'); }
 }
 
-/** Eigener kleiner Klang zum Phasenende: aufsteigend nach dem Fokus, zwei Töne nach der Pause. */
+// Klänge als Tabelle: die App spielt sie, die Klangschmiede zeigt sie in ihrer Bibliothek.
+// Phasenende: aufsteigend nach dem Fokus, zwei Töne nach der Pause – je Ton mit leiser Oktave darüber.
+const chimeTones = (notes) => notes.flatMap((f, i) => {
+  const when = 0.38 + i * 0.17;
+  return [{ f, dur: 0.95, vol: 0.13, attack: 0.012, when }, { type: 'triangle', f: f * 2, dur: 0.5, vol: 0.028, attack: 0.012, when }];
+});
+export const sounds = {
+  focusEnd: { label: 'Fokus vorbei', group: 'Phasenende', tones: chimeTones([523.25, 659.25, 783.99, 1046.5]) },
+  breakEnd: { label: 'Pause vorbei', group: 'Phasenende', tones: chimeTones([783.99, 587.33]) },
+  // die vier Klangkulissen als Hörprobe von 5 s (siehe ambPreview)
+  ...Object.fromEntries(SOUNDS.map((x) => [x.id, { label: x.long, group: 'Klangkulisse', dur: 5, play: ({ ctx, dest, when }) => ambPreview(x.id, ctx, dest, when) }])),
+};
+
+/** Eigener kleiner Klang zum Phasenende. */
 function chime(afterFocus) {
   if (!cfg.chime || !audioReady()) return;
-  const notes = afterFocus ? [523.25, 659.25, 783.99, 1046.5] : [783.99, 587.33];
-  notes.forEach((f, i) => {
-    const when = 0.38 + i * 0.17;
-    tone({ f, dur: 0.95, vol: 0.13, attack: 0.012, when });
-    tone({ type: 'triangle', f: f * 2, dur: 0.5, vol: 0.028, attack: 0.012, when });
-  });
+  playTones(sounds[afterFocus ? 'focusEnd' : 'breakEnd'].tones);
 }
 
 function boot() {
@@ -260,10 +268,11 @@ function setCfg(key, value) {
 // ==========================================================================
 // Klangkulisse – live erzeugt, hängt am Master-Ausgang
 // ==========================================================================
-const buffers = {};
-function noiseBuffer(kind) {
-  if (buffers[kind]) return buffers[kind];
-  const { ctx } = audio();
+const buffers = new WeakMap();   // je AudioContext (Abtastrate): { kind: AudioBuffer }
+function noiseBuffer(kind, ctx) {
+  if (!buffers.has(ctx)) buffers.set(ctx, {});
+  const own = buffers.get(ctx);
+  if (own[kind]) return own[kind];
   const len = Math.round(ctx.sampleRate * (kind === 'white' ? 3 : 6));
   const buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
@@ -297,17 +306,16 @@ function noiseBuffer(kind) {
       for (let i = 0; i < len; i++) d[i] -= jump * (i / (len - 1));
     }
   }
-  return (buffers[kind] = buf);
+  return (own[kind] = buf);
 }
 
-function buildSound(kind) {
-  const { ctx } = audio();
+function buildSound(kind, ctx = audio().ctx) {
   const nodes = [];
   const srcs = [];
   const add = (n) => { nodes.push(n); return n; };
   const gain = (v) => { const n = add(ctx.createGain()); n.gain.value = v; return n; };
   const filt = (type, f, q = 0.7) => { const n = add(ctx.createBiquadFilter()); n.type = type; n.frequency.value = f; n.Q.value = q; return n; };
-  const src = (buf, rate = 1) => { const n = add(ctx.createBufferSource()); n.buffer = noiseBuffer(buf); n.loop = true; n.playbackRate.value = rate; srcs.push(n); return n; };
+  const src = (buf, rate = 1) => { const n = add(ctx.createBufferSource()); n.buffer = noiseBuffer(buf, ctx); n.loop = true; n.playbackRate.value = rate; srcs.push(n); return n; };
   const lfo = (f, depth, param) => { const o = add(ctx.createOscillator()); o.frequency.value = f; const g = gain(depth); o.connect(g); g.connect(param); srcs.push(o); };
   const chain = (...ns) => { for (let i = 0; i < ns.length - 1; i++) ns[i].connect(ns[i + 1]); };
   const out = gain(0);
@@ -345,6 +353,17 @@ function buildSound(kind) {
     });
   }
   return { kind, out, nodes, srcs };
+}
+
+/** Hörprobe einer Kulisse (Bibliothek der Klangschmiede): 5 s, ein- und ausgeblendet wie in der App, Pegel der Grundeinstellung. */
+function ambPreview(kind, ctx, dest, when) {
+  const g = buildSound(kind, ctx), lv = DEFAULTS.vol * DEFAULTS.vol;
+  g.out.connect(dest);
+  g.out.gain.setValueAtTime(0, when);
+  g.out.gain.linearRampToValueAtTime(lv, when + 1.2);
+  g.out.gain.setValueAtTime(lv, when + 4.1);
+  g.out.gain.linearRampToValueAtTime(0, when + 5);
+  for (const s of g.srcs) { s.start(when); s.stop(when + 5); }
 }
 
 let amb = null;          // klingende Kulisse: {kind, out, nodes, srcs}
