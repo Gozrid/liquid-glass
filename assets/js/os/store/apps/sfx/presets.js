@@ -67,9 +67,23 @@ const patch = ({ len = 0, n = 3, vary = {}, layers, master = [], ch = 1, note = 
 });
 
 const PRESETS_RAW = [];
+/**
+ * Generator, der Klänge dieser Art würfelt (patch.gen): Würfeln in der Schmiede nimmt dann genau ihn statt eines beliebigen der Rubrik.
+ * Nur, wo der Werksklang wirklich zu dem passt, was der Generator baut.
+ */
+const GEN_OF = {
+  ...Object.fromEntries(['gewehr', 'maschinenpistole', 'schrotflinte', 'praezisionsgewehr', 'scharfschuetzengewehr', 'maschinengewehr', 'pistole'].map((id) => [id, 'schuss'])),
+  explosion: 'explosion', 'explosion-fern': 'explosion', 'granate-dumpf': 'explosion',
+  ...Object.fromEntries(['beton', 'metall', 'holz', 'sand', 'koerper'].map((k) => [`einschlag-${k}`, 'einschlag'])),
+  ...Object.fromEntries(['stein', 'metall', 'holz', 'sand'].map((k) => [`schritt-${k}`, 'schritt'])),
+  ...Object.fromEntries(['pumpe', 'verschluss', 'magazin-raus', 'magazin-rein', 'verschluss-vor', 'leer'].map((id) => [id, 'mechanik'])),
+  tick: 'klick', taste: 'klick', schalter: 'klick', sieg: 'signal', niederlage: 'signal',
+  'retro-muenze': 'muenze', 'retro-laser': 'laser', 'retro-sprung': 'sprung', 'retro-verstaerkung': 'verstaerkung',
+  wusch: 'wusch', windstoss: 'natur', tropfen: 'natur', knistern: 'natur', donner: 'natur',
+};
 /** Werksklang anmelden. twin: Rezeptname in Sperrzone. */
 function def(id, name, cat, tags, p, twin = null) {
-  const raw = { ...p, name, cat };
+  const raw = { ...p, name, cat, gen: GEN_OF[id] || '' };
   if (twin) raw.use = { ...(p.use || {}), shooter: { name: twin } };
   PRESETS_RAW.push({ id, name, cat, tags, ...(twin ? { twin } : {}), patch: normalize(raw) });
 }
