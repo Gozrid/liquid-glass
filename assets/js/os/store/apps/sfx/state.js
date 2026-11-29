@@ -188,6 +188,12 @@ export function createState({ normalize = null, now = () => performance.now() } 
       S.doc = Object.freeze({ ...S.doc, path: path ?? S.doc.path, dirty: false });
       emit('doc', S.doc);
     },
+    /** Datei wurde umbenannt oder verschoben: neuer Pfad, „geändert“ bleibt, wie es ist. */
+    setPath(path) {
+      if (path === S.doc.path) return;
+      S.doc = Object.freeze({ ...S.doc, path: path ?? null, origin: S.doc.origin?.kind === 'file' ? Object.freeze({ kind: 'file', id: path }) : S.doc.origin });
+      emit('doc', S.doc);
+    },
   };
   return S;
 }

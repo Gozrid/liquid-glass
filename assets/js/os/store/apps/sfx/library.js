@@ -1107,7 +1107,11 @@ export function mountLibrary(host, app) {
       vfs.write(to, txt, 'application/json');
     } catch (err) { fail(err); return; }
     moveMarks(coll.id, e.id, `${safe}.klang.json`);
-    if (app.S.doc.path === e.path && !app.S.doc.dirty) app.S.markSaved(to);
+    // Ist die Datei in der Schmiede offen: Pfad nachführen (Sichern schreibt dann in die neue Datei); ungeändert folgt auch der Name
+    if (app.S.doc.path === e.path) {
+      if (!app.S.doc.dirty) { app.S.update((p) => { p.name = safe; }, { reason: 'umbenannt' }); app.S.markSaved(to); }
+      else app.S.setPath(to);
+    }
     cursor = { id: `${safe}.klang.json`, v: 0 };
   }
   function duplicateFile(e) {
