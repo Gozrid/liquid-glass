@@ -537,6 +537,8 @@ export default {
       if (e.defaultPrevented || e.isComposing) return;
       const inText = typing(e.target);
       if (inText && !(e.metaKey || e.ctrlKey)) return;
+      // Rücktaste außerhalb von Textfeldern nie an den Browser (manche navigieren damit zurück – die Arbeit wäre weg)
+      if (!inText && e.key === 'Backspace') e.preventDefault();
       const list = [...cmds.values()].reverse();
       for (const c of list) {
         if (!c.keys.some((k) => matches(k, e) && (!inText || (k.mod && !TEXT_KEYS.has(k.key))))) continue;
