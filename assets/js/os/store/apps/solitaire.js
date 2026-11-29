@@ -2,7 +2,7 @@
 
 import { h, clamp, rand, ticker, reducedMotion } from '../../../core/util.js';
 import { initControls } from '../../../core/controls.js';
-import { tone, sfx, audioReady } from '../../../core/audio.js';
+import { playTones, sfx, audioReady } from '../../../core/audio.js';
 import { style, appStore, toolBtn, sheet, toast, pad2 } from '../../kit.js';
 
 // ==========================================================================
@@ -248,6 +248,26 @@ style('solitaire', `
 
 const db = appStore('solitaire');
 const soundOn = () => sfx.enabled && audioReady();
+
+// Klänge des Spiels als Tabelle: das Spiel spielt sie, die Klangschmiede zeigt sie in ihrer Bibliothek.
+// Auf dem Grundstapel klingt jede Karte um ihren Rang höher (Ass 0 … König 12); der Sieg spielt sfx.chime.
+export const sounds = {
+  place: { label: 'Karte ablegen', tones: [{ type: 'triangle', f: 250, f2: 170, dur: 0.06, vol: 0.1 }] },
+  found: {
+    label: 'Auf den Grundstapel', demo: [0, 4, 8, 11, 12], demoLabel: (rank) => RANK_NAMES[rank],
+    make: (rank) => [{ type: 'triangle', f: 330 * 2 ** (rank / 12), dur: 0.16, vol: 0.09 }],
+  },
+  draw: { label: 'Karte ziehen', tones: [{ type: 'triangle', f: 900, f2: 520, dur: 0.045, vol: 0.05 }] },
+  flip: { label: 'Karte aufdecken', tones: [{ type: 'triangle', f: 620, f2: 880, dur: 0.05, vol: 0.04, when: 0.12 }] },
+  deal: { label: 'Austeilen', tones: Array.from({ length: 7 }, (_, i) => ({ type: 'triangle', f: 700 + i * 40, f2: 420, dur: 0.04, vol: 0.04, when: i * 0.07 })) },
+  hint: { label: 'Tipp', tones: [{ f: 880, f2: 1320, dur: 0.12, vol: 0.05 }] },
+  // Karten-Fontäne nach dem Sieg: jede vierte fliegende Karte klingt, die Tonhöhe kreist über 13 Stufen
+  fountain: {
+    label: 'Karten-Fontäne', demo: [1, 5, 9, 13, 17], demoLabel: (shot) => `${shot}. Karte`,
+    make: (shot) => [{ type: 'triangle', f: 520 + (shot % 13) * 45, dur: 0.09, vol: 0.035 }],
+  },
+};
+
 let suitPaths = null;
 
 export default {
@@ -378,11 +398,7 @@ export default {
     // ---------- Töne ----------
     function sound(kind, id = 0) {
       if (!soundOn()) return;
-      if (kind === 'place') tone({ type: 'triangle', f: 250, f2: 170, dur: 0.06, vol: 0.1 });
-      else if (kind === 'found') tone({ type: 'triangle', f: 330 * 2 ** (core.rank(id) / 12), dur: 0.16, vol: 0.09 });
-      else if (kind === 'draw') tone({ type: 'triangle', f: 900, f2: 520, dur: 0.045, vol: 0.05 });
-      else if (kind === 'flip') tone({ type: 'triangle', f: 620, f2: 880, dur: 0.05, vol: 0.04, when: 0.12 });
-      else if (kind === 'deal') for (let i = 0; i < 7; i++) tone({ type: 'triangle', f: 700 + i * 40, f2: 420, dur: 0.04, vol: 0.04, when: i * 0.07 });
+      playTones(kind === 'found' ? sounds.found.make(core.rank(id)) : sounds[kind].tones);
     }
 
     // ---------- Züge ----------
@@ -458,7 +474,7 @@ export default {
       else names = ['stock'];
       mark('is-hint', ids, names);
       later(() => mark('is-hint'), 1750);
-      if (soundOn()) tone({ f: 880, f2: 1320, dur: 0.12, vol: 0.05 });
+      if (soundOn()) playTones(sounds.hint.tones);
     }
 
     // ---------- Automatisch fertigstellen ----------
@@ -551,7 +567,7 @@ export default {
           els[id].hidden = true;
           const dir = sx + cw / 2 > W / 2 ? -1 : 1;
           fly.push({ id, x: sx + cw / 2, y: sy + ch / 2, vx: dir * rand(0.12, 0.62) * W, vy: -rand(0.25, 0.75) * H, rot: 0, vr: rand(-5, 5), bounced: false });
-          if (soundOn() && shot % 4 === 1) tone({ type: 'triangle', f: 520 + (shot % 13) * 45, dur: 0.09, vol: 0.035 });
+          if (soundOn() && shot % 4 === 1) playTones(sounds.fountain.make(shot));
         }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
