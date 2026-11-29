@@ -43,6 +43,7 @@ import { forge, KSR } from '../../../../core/forge.js';
 import { normalize, compile, renderPatch, patchToTones, patchLength, LIB, ROOMS, SOURCES, EFFECTS } from '../../../../core/patch.js';
 import { playTones } from '../../../../core/audio.js';
 import { sys } from '../../../sys.js';
+import { bus } from '../../../bus.js';
 import { vfs, HOME } from '../../../vfs.js';
 import { style, appStore, download, saveDialog } from '../../../kit.js';
 import { encodeWav, resample, zip, toDataUrl } from './wav.js';
@@ -794,6 +795,7 @@ async function runExport(app, o, items) {
   return { dest: 'fableos', files: paths.map(f0), paths };
 }
 const f0 = (p) => p.split('/').pop();
+let uid = 0;
 
 // ==========================================================================
 // Feld „Ziel“
@@ -821,19 +823,21 @@ export function mountTarget(host, app) {
   // ---------- Sperrzone ----------
   const loadBox = h('div.sfxx-pane');
   const pickBtn = h('button.sfxx-pick', { type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', onclick: () => openFinder() }, h('span'), h('i'));
-  const findIn = h('input.kit-field', { type: 'search', placeholder: 'Rezept suchen …', spellcheck: false, autocomplete: 'off', 'aria-label': 'Rezept suchen', 'aria-controls': '', role: 'combobox', 'aria-expanded': 'true' });
-  const findList = h('div.sfxx-list', { role: 'listbox', 'aria-label': 'Rezepte von Sperrzone' });
+  const findIn = h('input.kit-field', { type: 'search', placeholder: 'Rezept suchen …', spellcheck: false, autocomplete: 'off', 'aria-label': 'Rezept suchen', role: 'combobox', 'aria-expanded': 'true' });
+  const listId = `sfxx-list-${++uid}`;
+  const findList = h('div.sfxx-list', { id: listId, role: 'listbox', 'aria-label': 'Rezepte von Sperrzone' });
+  findIn.setAttribute('aria-controls', listId);
   const finder = h('div.sfxx-finder', { hidden: true }, findIn, findList);
   const info = h('dl.sfxx-info');
   const state = h('div.sfxx-state', { 'aria-live': 'polite' });
   const hintN = h('p.sfxx-hint', { hidden: true });
   const hintSolo = h('p.sfxx-hint', { hidden: true });
   const offset = param(OFFSET, S.patch?.use?.shooter?.offset || 0, { onCommit: (v) => setOffset(v) });
-  const bInsert = h('button.kit-btn.primary', { type: 'button', onclick: () => doInsert() }, 'Einsetzen');
-  const bRevert = h('button.kit-btn', { type: 'button', onclick: () => doRevert() }, 'Zurücknehmen');
-  const bOrig = h('button.kit-btn', { type: 'button', onclick: () => listen('original') }, 'Original anhören');
-  const bGame = h('button.kit-btn', { type: 'button', title: 'So, wie das Spiel ihn gerade hat', onclick: () => listen('game') }, 'Im Spiel anhören');
-  const bCode = h('button.kit-btn', { type: 'button', onclick: () => copyRecipe() }, 'Rezept-Code kopieren');
+  const bInsert = h('button.kit-btn.primary', { type: 'button', dataset: { act: 'insert' }, onclick: () => doInsert() }, 'Einsetzen');
+  const bRevert = h('button.kit-btn', { type: 'button', dataset: { act: 'revert' }, onclick: () => doRevert() }, 'Zurücknehmen');
+  const bOrig = h('button.kit-btn', { type: 'button', dataset: { act: 'original' }, onclick: () => listen('original') }, 'Original anhören');
+  const bGame = h('button.kit-btn', { type: 'button', dataset: { act: 'game' }, title: 'So, wie das Spiel ihn gerade hat', onclick: () => listen('game') }, 'Im Spiel anhören');
+  const bCode = h('button.kit-btn', { type: 'button', dataset: { act: 'code' }, onclick: () => copyRecipe() }, 'Rezept-Code kopieren');
   const work = h('div.sfxx-pane', pickBtn, finder, info, state, hintN, hintSolo, offset,
     h('div.sfxx-row', bInsert, bRevert), h('div.sfxx-row', bOrig, bGame), h('div.sfxx-row', bCode));
   const paneShooter = h('div.sfxx-pane', loadBox, work);
@@ -907,6 +911,7 @@ export function mountTarget(host, app) {
     if (!klangRef) return;
     finder.hidden = false;
     pickBtn.hidden = true;
+    pickBtn.setAttribute('aria-expanded', 'true');
     findIn.value = '';
     fill();
     findIn.focus();
@@ -915,6 +920,7 @@ export function mountTarget(host, app) {
     if (finder.hidden) return;
     finder.hidden = true;
     pickBtn.hidden = false;
+    pickBtn.setAttribute('aria-expanded', 'false');
     if (focusBtn) pickBtn.focus({ preventScroll: true });
   }
   function fill() {
@@ -926,12 +932,12 @@ export function mountTarget(host, app) {
     const cur = chosen();
     active = Math.max(0, shown.indexOf(cur));
     findList.replaceChildren(...(shown.length ? shown.map((n, i) => {
-      const o = h('div', { role: 'option', id: `sfxx-opt-${i}`, 'aria-selected': String(n === cur), class: i === active ? 'is-active' : '' }, h('b', n), h('i', `${k.group(n)}${k.meta(n)?.replaced ? ' · ersetzt' : ''}`));
+      const o = h('div', { role: 'option', id: `${listId}-${i}`, 'aria-selected': String(n === cur), class: i === active ? 'is-active' : '' }, h('b', n), h('i', `${k.group(n)}${k.meta(n)?.replaced ? ' · ersetzt' : ''}`));
       o.addEventListener('pointerdown', (e) => e.preventDefault());
       o.addEventListener('click', () => pick(n));
       return o;
     }) : [h('div.none', 'Kein Rezept passt.')]));
-    findIn.setAttribute('aria-activedescendant', shown.length ? `sfxx-opt-${active}` : '');
+    findIn.setAttribute('aria-activedescendant', shown.length ? `${listId}-${active}` : '');
     findList.children[active]?.scrollIntoView?.({ block: 'nearest' });
   }
   function move(d) {
@@ -939,7 +945,7 @@ export function mountTarget(host, app) {
     findList.children[active]?.classList.remove('is-active');
     active = (active + d + shown.length) % shown.length;
     findList.children[active]?.classList.add('is-active');
-    findIn.setAttribute('aria-activedescendant', `sfxx-opt-${active}`);
+    findIn.setAttribute('aria-activedescendant', `${listId}-${active}`);
     findList.children[active]?.scrollIntoView?.({ block: 'nearest' });
   }
   function pick(name) {
@@ -1127,6 +1133,8 @@ export function mountTarget(host, app) {
   offs.push(S.on('patch', ({ reason, live } = {}) => { if (reason === 'load') { resolveTwin(); closeFinder(false); } if (!live) paint(); }));
   offs.push(S.on('doc', () => paint()));
   offs.push(einsatz.on(() => paint()));
+  // Wird das Spiel später geöffnet, während „Sperrzone“ gewählt ist: Rezepte gleich holen (das Modul ist dann schon da)
+  offs.push(bus.on('apps', () => { if (tab === 'shooter' && !klangRef && loadState !== 'loading' && gameLoaded()) load(); }));
   resolveTwin();
   choose(tab);
   paintNow();
