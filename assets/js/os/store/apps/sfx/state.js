@@ -33,6 +33,7 @@ export function createState({ normalize = null, now = () => performance.now() } 
   let undo = [];               // frühere Stände (ältester zuerst)
   let redo = [];
   let committed = null;        // letzter abgeschlossener Stand (Basis für den nächsten Verlaufseintrag)
+  let saved = null;            // gesicherter Stand (geladen oder gesichert); „geändert“ heißt: anders als dieser
   let lastKey = '';
   let lastAt = 0;
 
@@ -105,7 +106,7 @@ export function createState({ normalize = null, now = () => performance.now() } 
       lastKey = key;
       lastAt = t;
       apply(p, { reason, live: false, key, quiet });
-      setDirty(true);
+      setDirty(!same(S.patch, saved));
       return true;
     },
     /** fn(kopie) verändert eine tiefe Kopie (oder gibt einen neuen Patch zurück), danach S.set. */
@@ -121,7 +122,7 @@ export function createState({ normalize = null, now = () => performance.now() } 
       committed = p;
       lastKey = '';
       apply(p, { reason: 'undo', live: false, key: '' });
-      setDirty(true);
+      setDirty(!same(S.patch, saved));
       return true;
     },
     redo() {
@@ -131,7 +132,7 @@ export function createState({ normalize = null, now = () => performance.now() } 
       committed = p;
       lastKey = '';
       apply(p, { reason: 'redo', live: false, key: '' });
-      setDirty(true);
+      setDirty(!same(S.patch, saved));
       return true;
     },
     canUndo: () => undo.length > 0,
@@ -145,6 +146,7 @@ export function createState({ normalize = null, now = () => performance.now() } 
       undo = [];
       redo = [];
       committed = p;
+      saved = doc.dirty ? null : p;
       lastKey = '';
       S.patch = p;
       S.sel = Object.freeze({ layer: p.layers?.[0]?.id ?? 'master', fx: -1 });
@@ -187,6 +189,7 @@ export function createState({ normalize = null, now = () => performance.now() } 
     },
     /** Nach dem Sichern: Pfad merken, nicht mehr geändert. */
     markSaved(path) {
+      saved = S.patch;
       S.doc = Object.freeze({ ...S.doc, path: path ?? S.doc.path, dirty: false });
       emit('doc', S.doc);
     },
