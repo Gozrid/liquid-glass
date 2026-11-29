@@ -9598,6 +9598,108 @@ function createApp(win) {
   };
 }
 
+// --------------------------------------------------------------------------
+// Anschluss für die App „Klangschmiede“ (sfx): Rezepte lesen, anhören und ersetzen. Ersetzte Rezepte behalten Namen, Varianten und
+// Angaben des Originals; das Original bleibt unter KLANG_ORIG und ist jederzeit wiederherstellbar.
+// --------------------------------------------------------------------------
+/** Name → ursprüngliches Rezept, solange es ersetzt ist. */
+const KLANG_ORIG = {};
+/** Variante am Stück aus einem Rezept rechnen, ohne die Bank zu berühren; ein Generator gibt zwischen seinen Schritten den Faden frei. */
+async function klangRender(name, R, v) {
+  let out = R.make(KF, KF.rng(klangHash(name) + v), v);
+  if (isGen(out)) { let r; while (!(r = out.next()).done) await new Promise((res) => setTimeout(res, 0)); out = r.value; }
+  return klangFinish(name, out);
+}
+export const klang = {
+  SR: KSR, groups: KLANG_GRUPPEN, zones: ZONEN, busse: BUSSE,
+  /** Alle Rezeptnamen. */
+  names: () => Object.keys(KLANG),
+  group: (name) => klangGruppe(name),
+  /** Angaben eines Rezepts ohne make (bei ersetzten: gain mit Versatz), replaced: ersetzt? – oder null. */
+  meta(name) {
+    const R = KLANG[name];
+    if (!R) return null;
+    const { n, bus, gain, prio, cap, reach, send, sendD, loop, later } = R;
+    return { n, bus, gain, prio, cap, reach, send, sendD, loop, later, replaced: !!KLANG_ORIG[name] };
+  },
+  /** Variante aus der Bank (Spitze 0,9; nicht verändern): { ch, sr, lvl }. Schleifen und „later“ rechnet klangLater im Hintergrund. */
+  async get(name, v = 0) {
+    const R = KLANG[name];
+    if (!R) throw new RangeError(`Sperrzone: kein Rezept „${name}“`);
+    v = Math.max(0, Math.min(R.n - 1, v | 0));
+    if ((R.loop || R.later) && !klangHas(name, v)) await klangLater([name]);
+    const B = klangGet(name, v);
+    return { ch: B.data, sr: KSR, lvl: B.lvl };
+  },
+  /** Dasselbe, aber immer aus dem ursprünglichen Rezept und ohne die Bank zu berühren (neu gerechnet). */
+  async original(name, v = 0) {
+    const R = KLANG_ORIG[name] || KLANG[name];
+    if (!R) throw new RangeError(`Sperrzone: kein Rezept „${name}“`);
+    const d = await klangRender(name, R, Math.max(0, Math.min(R.n - 1, v | 0)));
+    return { ch: d.data, sr: KSR, lvl: d.lvl };
+  },
+  /**
+   * Rezept ersetzen: make(K, rnd, v) wie im Register, gain = Versatz in dB auf den Pegel des Originals; make = null stellt das Original her.
+   * Berechnete Varianten verfallen (auch ein laufender Rechenschritt des Backens an genau diesem Rezept). → true, wenn sich etwas geändert hat.
+   */
+  replace(name, make, { gain = 0 } = {}) {
+    const cur = KLANG[name];
+    if (!cur || (make != null && typeof make !== 'function')) return false;
+    const orig = KLANG_ORIG[name] || cur;
+    if (make == null) {
+      if (!KLANG_ORIG[name]) return false;
+      KLANG[name] = orig;
+      delete KLANG_ORIG[name];
+    } else {
+      KLANG_ORIG[name] = orig;
+      KLANG[name] = { ...orig, make, gain: orig.gain + (Number.isFinite(+gain) ? +gain : 0), replaced: true };
+    }
+    BANK.delete(name);
+    loopWait.delete(name);
+    if (bakeJob?.gen && bakeJob.todo[bakeJob.i]?.[0] === name) bakeJob.gen = null;     // Schritt verwerfen, das Backen rechnet neu
+    // Wartet die Schleife im Hintergrund auf dieses Rezept (oder rechnet sie gerade daran), verfällt ihr Ergebnis am Ende noch einmal
+    for (const q of loopQ) if (q[0] === name && !q.k1) { const res = q[1]; q[1] = () => { BANK.delete(name); res(); }; q.k1 = true; }
+    return true;
+  },
+  /** Namen der ersetzten Rezepte. */
+  replaced: () => Object.keys(KLANG_ORIG),
+  /**
+   * make(K, rnd, v) für einen Patch der Klangschmiede mit n Varianten (renderPatch aus core/patch.js): mono → Feld, stereo → { ch }.
+   * Scheitert die Rechnung oder liefert sie keine endlichen Zahlen, wird es still (mit Warnung) – das Spiel läuft weiter.
+   */
+  patchMake: (renderPatch, patch, n) => (K, rnd, v) => {
+    try {
+      const r = renderPatch({ ...patch, n }, { variant: v, K });
+      if (!r?.ch?.length || r.ch.some((c) => !(c instanceof Float32Array) || c.some((x) => !Number.isFinite(x)))) throw new Error('kein gültiges Ergebnis');
+      return r.ch.length === 1 ? r.ch[0] : { ch: r.ch };
+    } catch (err) {
+      console.warn('Sperrzone: Ersatz-Klang aus der Klangschmiede lässt sich nicht rechnen', err);
+      return K.buf(0.05);
+    }
+  },
+  /** Raumantwort einer Zone für die Vorschau: { ir: [links, rechts], ret (dB) }. */
+  room: (zone, sr = KSR) => (RAUM[zone] ? { ir: raumIR(sr, zone), ret: RAUM[zone].ret } : null),
+};
+// Ersatz-Klänge aus der Klangschmiede wieder einsetzen (appStore('sfx') 'einsatz' = { shooter: { <rezept>: { patch, gain, at } } }).
+// Jeder Patch wird einmal zur Probe gerechnet; was scheitert, bleibt beim Original. Nichts davon darf das Spiel am Start hindern.
+(async () => {
+  try {
+    const all = appStore('sfx').get('einsatz', null)?.shooter;
+    const list = all && typeof all === 'object' ? Object.entries(all).filter(([name, e]) => KLANG[name] && e?.patch && typeof e.patch === 'object' && !Array.isArray(e.patch)) : [];
+    if (!list.length) return;
+    const { renderPatch } = await import('../../../core/patch.js');
+    let n = 0;
+    for (const [name, e] of list) {
+      try {
+        const probe = renderPatch({ ...e.patch, n: KLANG[name].n }, { variant: 0, K: KF });
+        if (!probe?.ch?.length || probe.ch.some((c) => c.some((x) => !Number.isFinite(x)))) throw new Error('kein gültiges Ergebnis');
+        if (klang.replace(name, klang.patchMake(renderPatch, e.patch, KLANG[name].n), { gain: +e.gain || 0 })) n++;
+      } catch (err) { console.warn(`Sperrzone: Ersatz-Klang für „${name}“ übersprungen`, err); }
+    }
+    if (n) sys.notify({ title: 'Sperrzone', body: `${n} ${n === 1 ? 'Klang kommt' : 'Klänge kommen'} aus der Klangschmiede.`, app: 'shooter' });
+  } catch (err) { console.warn('Sperrzone: Ersatz-Klänge aus der Klangschmiede nicht geladen', err); }
+})();
+
 // ==========================================================================
 // 13 · App
 // ==========================================================================
