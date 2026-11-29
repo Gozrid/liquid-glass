@@ -9,7 +9,7 @@
 // werden die vorhandenen Regler auf die Werte des Patches gesetzt – beim Ziehen springt und stockt so nichts.
 //
 // Befehle, die die Schmiede anmeldet: dice (W), mutate.light/medium/strong (M = mittel), compare (V), compare.store (⇧V),
-// compare.clear, ref.play (R), ref.file, ref.vfs, ref.current, ref.clear, layer.add, layer.duplicate (⌘D),
+// compare.clear, ref.play (R), ref.file, ref.vfs, ref.current, ref.clear, layer.add (A), layer.duplicate (⌘D),
 // layer.delete (Entf/Rücktaste), new.preset, new.random. Dazu übernimmt sie play (Leertaste), damit der Vergleich das Gemerkte
 // spielt; sonst verhält sich play wie im Gerüst.
 //
@@ -1303,7 +1303,7 @@ export function mountEditor(host, app) {
   cmd('ref.vfs', refFromVfs, { label: 'Aus fableOS …', menu: 'Klang/Referenz' });
   cmd('ref.current', refFromCurrent, { label: 'Aktuellen Klang als Referenz', menu: 'Klang/Referenz' });
   cmd('ref.clear', () => S.setRef(null), { label: 'Referenz entfernen', menu: 'Klang/Referenz', enabled: () => !!S.ref });
-  cmd('layer.add', () => { if (!inEditor()) app.view('editor'); openAddLayer(bAddLayer); }, { label: 'Schicht hinzufügen …', menu: 'Bearbeiten', enabled: () => S.patch.layers.length < LIMITS.layers });
+  cmd('layer.add', () => { if (!inEditor()) app.view('editor'); openAddLayer(bAddLayer); }, { label: 'Schicht hinzufügen …', keys: 'a', menu: 'Bearbeiten', enabled: () => S.patch.layers.length < LIMITS.layers });
   cmd('layer.duplicate', () => duplicateLayer(), { label: 'Schicht duplizieren', keys: 'mod+d', enabled: () => !!selLayer() && S.patch.layers.length < LIMITS.layers });
   const guarded = () => !!document.activeElement?.closest?.('[role="slider"], input, textarea, select, [contenteditable], .sfxv.is-env');
   cmd('layer.delete', deleteSel, {
