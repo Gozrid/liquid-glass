@@ -236,9 +236,10 @@ function shooterEntries(klang, twins, app, old) {
     const m = klang.meta(name);
     if (!m) return null;
     const prev = old?.get(name);
-    const meta = { ...m, replaced: replaced.has(name) || !!m.replaced, busDb: klang.busse?.[m.bus] ?? 0 };
-    // Gleiches Rezept, gleicher Stand: Gerechnetes behalten; ersetzt oder zurückgenommen: neu holen
-    if (prev && prev.meta.replaced === meta.replaced && prev.meta.gain === meta.gain) { prev.meta = meta; prev.twin = twins[name] || null; return prev; }
+    // at: Zeitpunkt des Einsetzens – ein erneut eingesetzter Ersatz (anderer Klang, gleicher Pegel) ist ein neuer Stand
+    const meta = { ...m, replaced: replaced.has(name) || !!m.replaced, busDb: klang.busse?.[m.bus] ?? 0, at: einsatz.get(name)?.at || 0 };
+    // Gleiches Rezept, gleicher Stand: Gerechnetes behalten; ersetzt, erneut eingesetzt oder zurückgenommen: neu holen
+    if (prev && prev.meta.replaced === meta.replaced && prev.meta.gain === meta.gain && prev.meta.at === meta.at) { prev.meta = meta; prev.twin = twins[name] || null; return prev; }
     const get = memo((v) => klang.get(name, v));
     const original = memo((v) => klang.original(name, v));
     const twin = twins[name] || null;
