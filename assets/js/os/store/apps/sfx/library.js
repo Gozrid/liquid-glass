@@ -20,7 +20,9 @@ import { appIcon, apps as sysApps } from '../../../sys.js';
 import { bus } from '../../../bus.js';
 import { vfs } from '../../../vfs.js';
 import { entry as catalogEntry } from '../../catalog.js';
-import { fmt, iconSvg, seg } from './ui.js';
+import { fmt, iconSvg, seg, IC, MAC, mkdirs } from './ui.js';
+
+const MORE = IC.more;
 import { thumb, onTheme } from './views.js';
 import { COLLECTIONS, projects, collectionById, loadCollection, loadedCollection, disposeSources, PROJECT_ROOT, uniqueKlangName, klangStem, STEM_MAX } from './sources.js';
 import { openExport, einsatz } from './export.js';
@@ -28,8 +30,6 @@ import { openExport, einsatz } from './export.js';
 const PAUSE_MS = 350;          // Pause zwischen zwei Klängen bei „Alle abspielen“
 const LOOP_S = 4;              // so lange spielt eine Schleife bei „Alle abspielen“
 const EQUAL_PEAK = 0.9;        // „gleich laut“: Spitze wie in der Bank von Sperrzone
-const MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform || '');
-const MORE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.500" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.500" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.500" fill="currentColor" stroke="none"/></svg>';
 const FILTERS = [['all', 'Alle'], ['open', 'Offen'], ['good', 'Gut'], ['rework', 'Nacharbeiten']];
 const SOURCE_OF = {
   shooter: 'Rezepte in `assets/js/os/store/apps/shooter.js` (Abschnitt 8b, `rezept(\'<name>\', …)`); Variante 1 entspricht `v = 0`.',
@@ -1054,10 +1054,6 @@ export function mountLibrary(host, app) {
 
   // ---------- Eigene Projekte ----------
   const fail = (err) => app.sheet({ title: 'Das hat nicht geklappt', text: String(err?.message || err) });
-  function mkdirs(dir) {
-    let p = '';
-    for (const part of dir.split('/').filter(Boolean)) { p += `/${part}`; if (!vfs.exists(p)) vfs.mkdir(p); }
-  }
   async function newProject() {
     const name = await app.prompt({ title: 'Neues Projekt', text: 'Ein Ordner unter Dokumente › Klangschmiede für zusammengehörige Klänge.', placeholder: 'Name des Projekts', ok: 'Anlegen' });
     if (!name || destroyed) return null;

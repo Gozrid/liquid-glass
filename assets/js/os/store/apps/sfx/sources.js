@@ -20,7 +20,7 @@
 
 import { renderPatch, tonesToPatch, LIMITS, CATEGORIES } from '../../../../core/patch.js';
 import { playTones } from '../../../../core/audio.js';
-import { vfs, HOME, basename } from '../../../vfs.js';
+import { vfs, HOME } from '../../../vfs.js';
 import { einsatz } from './export.js';
 
 /** Ordner der eigenen Projekte; Klänge darin heißen <Name>.klang.json. */
@@ -367,4 +367,3 @@ export function uniqueKlangName(dir, stem) {
     if (!vfs.exists(`${dir}/${name}`)) return name;
   }
 }
-export { basename };

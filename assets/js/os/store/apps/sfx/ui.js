@@ -17,6 +17,15 @@ import { h, clamp } from '../../../../core/util.js';
 import { icon } from '../../../../core/icons.js';
 import { initSeg, initSwitch } from '../../../../core/controls.js';
 import { style } from '../../../kit.js';
+import { vfs } from '../../../vfs.js';
+
+/** Mac? (Anzeige der Tasten: ⌘ statt Strg) */
+export const MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform || '');
+/** Ordner samt fehlender Elternordner im Dateisystem von fableOS anlegen. */
+export function mkdirs(dir) {
+  let cur = '';
+  for (const part of String(dir).split('/').filter(Boolean)) { cur += `/${part}`; if (!vfs.exists(cur)) vfs.mkdir(cur); }
+}
 
 // ==========================================================================
 // Zahlenformat (Anzeige mit Dezimalkomma, echtes Minuszeichen)
@@ -92,26 +101,21 @@ export function parseValue(text, unit) {
 const svg = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const dot = (x, y, r = 1.2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
 export const IC = {
-  anvil: svg('<path d="M3.500 8.500h12c1.700 0 3.300-.400 5-1.200-.500 2.700-2.400 4.400-5 4.700v.800c0 1.100.800 2 2 2.300v2.400h-10v-2.400c1.200-.300 2-1.200 2-2.300V12c-3.500-.300-6-1.500-6-3.500z"/><path d="M5.500 20.500h13"/><path d="M8 1.800v2.400M5.800 3l1.300 1.300M10.200 3 8.900 4.300" stroke-width="1.500"/>'),
   dice: svg(`<rect x="4" y="4" width="16" height="16" rx="4"/>${dot(9, 9)}${dot(15, 15)}${dot(15, 9)}${dot(9, 15)}${dot(12, 12)}`),
   mutate: svg('<path d="M2.500 15.500c2.300-4.500 4.700-4.500 7 0s4.700 4.500 7 0"/><path d="M18.500 3l1 2.300 2.300 1-2.300 1-1 2.300-1-2.300-2.300-1 2.300-1z"/>'),
   loop: svg('<path d="M4 11.500V10a3.500 3.500 0 0 1 3.500-3.500H18"/><path d="M15 3.500l3 3-3 3"/><path d="M20 12.500V14a3.500 3.500 0 0 1-3.500 3.500H6"/><path d="M9 20.500l-3-3 3-3"/>'),
   solo: svg('<path d="M4.500 15v-2.500a7.500 7.500 0 0 1 15 0V15"/><rect x="3.500" y="14" width="4" height="6.500" rx="1.600"/><rect x="16.500" y="14" width="4" height="6.500" rx="1.600"/>'),
   mute: svg('<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4H4z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>'),
-  speaker: svg('<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4H4z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.500a8 8 0 0 1 0 11"/>'),
   ref: svg('<path d="M2.500 12h2.500l2-5 3 10 3-8 2 5 1.500-2h5" stroke-dasharray="2.200 2.200"/>'),
   compare: svg('<path d="M4 8.500h14.500M15 5l3.500 3.500L15 12"/><path d="M20 15.500H5.500M9 12l-3.500 3.500L9 19"/>'),
-  layer: svg('<rect x="4" y="4" width="16" height="4.500" rx="1.500"/><rect x="4" y="10" width="16" height="4.500" rx="1.500"/><path d="M4 18.500h16"/>'),
-  chain: svg('<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>'),
   export: svg('<path d="M12 15V4M7.500 8.500 12 4l4.500 4.500"/><path d="M5 13v5.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V13"/>'),
-  crosshair: svg('<circle cx="12" cy="12" r="7"/><path d="M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5"/>'),
   room: svg('<path d="M3.500 20V9.500L12 4l8.500 5.500V20"/><path d="M8 20v-5a4 4 0 0 1 8 0v5"/>'),
   distance: svg(`${dot(5, 12, 2)}<path d="M10 8.500a5 5 0 0 1 0 7M14 6a8.500 8.500 0 0 1 0 12M18 3.500a12 12 0 0 1 0 17"/>`),
   direct: svg('<path d="M3 12h11M10.500 7.500 15 12l-4.500 4.500"/><path d="M19.500 5v14"/>'),
   spectro: svg('<path d="M4 20V4"/><path d="M8 17v-4M12 17V8M16 17v-6M20 17v-9"/><path d="M4 20h16"/>'),
-  grip: svg(`${dot(9, 6)}${dot(15, 6)}${dot(9, 12)}${dot(15, 12)}${dot(9, 18)}${dot(15, 18)}`),
   sum: svg('<path d="M17.500 5H6.500l6 7-6 7h11"/>'),
   auto: svg('<path d="M13 2.500L5 13.500h6l-1 8 8-11h-6z"/>'),
+  more: svg(`${dot(6, 12, 1.5)}${dot(12, 12, 1.5)}${dot(18, 12, 1.5)}`),
   meter: svg('<path d="M5 20v-6M9.500 20V9M14 20v-8M18.500 20V5"/>'),
 };
 

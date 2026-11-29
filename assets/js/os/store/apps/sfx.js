@@ -38,7 +38,7 @@ import { style, appStore, toast, sheet, confirmSheet, promptSheet, openDialog, s
 import { createState } from './sfx/state.js';
 import { createRenderer } from './sfx/render.js';
 import { createPlayer } from './sfx/player.js';
-import { fmt, iconBtn, iconSvg, seg, param } from './sfx/ui.js';
+import { fmt, iconBtn, iconSvg, seg, param, MAC, mkdirs } from './sfx/ui.js';
 import { meterView } from './sfx/views.js';
 import { mountEditor } from './sfx/editor.js';
 import { mountLibrary } from './sfx/library.js';
@@ -52,7 +52,6 @@ const EXT = /\.klang\.json$/i;
 const PREFS = { view: 'editor', monitor: 'direct', auto: true, loop: false, room: '', dist: 0, vol: 0.8, spectro: true, mutate: 0.15 };
 const DISTS = [0, 5, 30, 80];
 const DEFAULT_REACH = 110;
-const MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform || '');
 
 // Platz der bekannten Befehle in den Menüs (fehlt ein Befehl, fehlt sein Eintrag)
 const MENUS = [
@@ -459,11 +458,6 @@ export default {
         fail(err);
         return false;
       }
-    }
-    function mkdirs(dir) {
-      const parts = dir.split('/').filter(Boolean);
-      let cur = '';
-      for (const part of parts) { cur += `/${part}`; if (!vfs.exists(cur)) vfs.mkdir(cur); }
     }
     function writeDoc(path) {
       vfs.write(path, `${JSON.stringify(S.patch, null, 2)}\n`, 'application/json');

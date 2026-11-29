@@ -47,7 +47,7 @@ import { bus } from '../../../bus.js';
 import { vfs, HOME } from '../../../vfs.js';
 import { style, appStore, download, saveDialog } from '../../../kit.js';
 import { encodeWav, resample, zip, toDataUrl } from './wav.js';
-import { fmt, seg, section, param } from './ui.js';
+import { fmt, seg, section, param, mkdirs } from './ui.js';
 
 const WAV_DIR = `${HOME}/Musik/Klangschmiede`;
 const SHOOTER_URL = new URL('../shooter.js', import.meta.url).href;     // dieselbe Adresse wie im Store (registry.moduleUrl)
@@ -154,11 +154,6 @@ const quote = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").r
 const oneLine = (s) => String(s ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').trim();
 const today = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const when = (ts) => new Date(ts).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-
-function mkdirs(dir) {
-  let cur = '';
-  for (const part of dir.split('/').filter(Boolean)) { cur += `/${part}`; if (!vfs.exists(cur)) vfs.mkdir(cur); }
-}
 
 /** Zwischenablage mit Rückfall; geht beides nicht, zeigt ein Dialog den Text zum Markieren. → Promise<boolean> */
 export async function copyText(text, app = null, what = 'Text') {
