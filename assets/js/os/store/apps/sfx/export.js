@@ -130,6 +130,16 @@ export function safeFile(s, max = 60) {
   if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(t)) t = `_${t}`;
   return t || 'Klang';
 }
+/**
+ * Name für eine Datei in einem ZIP: nur ASCII (ä → ae, ß → ss, „“ weg, – → -). Das Flag „UTF-8“ im ZIP beachten nicht alle Programme
+ * (das unzip von macOS und ältere Windows-Explorer machen aus „Öffnen.wav“ Zeichensalat oder brechen ab).
+ */
+export function zipName(s) {
+  const t = String(s).replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[„“”‚‘’«»‹›]/g, '').replace(/[–—−]/g, '-').replace(/…/g, '...')
+    .normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, '_').replace(/\s+/g, ' ').trim();
+  return t.replace(/^\.+/, '') || 'Klang.wav';
+}
 /** ASCII-Kennung aus einem Namen: „Münze groß“ → ['muenze', 'gross'] */
 const words = (s) => String(s ?? '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
   .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
@@ -773,7 +783,16 @@ async function runExport(app, o, items) {
   const extra = lowered < 0 ? ` (Pegel um ${fmt.db(-lowered).replace('+', '')} gesenkt)` : '';
   if (o.dest === 'device') {
     if (files.length === 1) download(files[0].name, new Blob([files[0].data], { type: 'audio/wav' }));
-    else download(`${safeFile(o.name)}.zip`, new Blob([zip(files)], { type: 'application/zip' }));
+    else {
+      const seenZ = new Set();                                    // nach dem Umschreiben auf ASCII wieder eindeutig machen
+      const entries = files.map((f) => {
+        let n = zipName(f.name);
+        for (let k = 2; seenZ.has(n.toLowerCase()); k++) n = zipName(f.name).replace(/\.wav$/, ` ${k}.wav`);
+        seenZ.add(n.toLowerCase());
+        return { name: n, data: f.data };
+      });
+      download(`${safeFile(o.name)}.zip`, new Blob([zip(entries)], { type: 'application/zip' }));
+    }
     app.toast(`${files.length === 1 ? files[0].name : `${safeFile(o.name)}.zip (${files.length} Dateien)`} geladen${extra}`);
     report();
     return { dest: 'device', files: files.map((f) => f.name), paths: [] };
