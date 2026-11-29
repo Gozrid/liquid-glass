@@ -58,9 +58,12 @@ const gain = (db) => ({ type: 'gain', db });
 const dc = () => ({ type: 'dc' });
 const norm = (peak = 1) => ({ type: 'norm', peak });
 
-/** Patch aus den Angaben (Vorgaben: selbsttätige Länge, 3 Varianten, Streuung Tonhöhe 4 %, Zeit 6 %). */
-const patch = ({ len = 0, n = 3, vary = {}, layers, master = [], ch = 1, note = '', seed = 1, use = {} }) => ({
-  format: 'klang/1', len, ch, n, seed, vary: { pitch: 0.04, time: 0.06, gain: 0, ...vary }, peak: 0.98, dc: true, layers, master, note, use,
+/**
+ * Patch aus den Angaben (Vorgaben: selbsttätige Länge, 3 Varianten, Streuung Tonhöhe 4 %, Zeit 6 %, Spitze 0,98). Dauertöne (Rechteck, Sinus)
+ * bekommen eine niedrigere Spitze, damit sie in der Bibliothek nicht viel lauter wirken als der Rest (Ziel: höchstens rund −11 LUFS).
+ */
+const patch = ({ len = 0, n = 3, vary = {}, layers, master = [], ch = 1, note = '', seed = 1, use = {}, peak = 0.98 }) => ({
+  format: 'klang/1', len, ch, n, seed, vary: { pitch: 0.04, time: 0.06, gain: 0, ...vary }, peak, dc: true, layers, master, note, use,
 });
 
 const PRESETS_RAW = [];
@@ -159,7 +162,7 @@ def('plasma', 'Plasma', 'waffe', ['Science-Fiction', 'Energie', 'Schuss', 'waber
   layers: [
     lay('kugel', 'Kugel', osc(190, { wave: 'sawtooth', f2: 55, glide: 0.35, vib: 0.18, vibF: 28 }), [lp(2400, 300, 2), drive(2), decay(0.12, 0.004), fade(0.05)], { len: 0.42, gain: 0.8 }),
     lay('sub', 'Sub', osc(90, { f2: 40 }), [decay(0.08, 0.003), fade(0.03), dc()], { len: 0.3, gain: 0.6 }),
-    lay('knistern', 'Knistern', noise('white', 0.3), [bp(3000, 1200, 1), flutter(60, 0.8), decay(0.1)], { len: 0.35, gain: 0.35 }),
+    lay('knistern', 'Knistern', noise('white', 0.3), [bp(3000, 1200, 1), flutter(60, 0.8), decay(0.1)], { len: 0.35, gain: 0.8 }),
     lay('einsatz', 'Einsatz', click(0.003), [lp(3000)], { len: 0.01, gain: 0.5 }),
   ],
   master: [fade(0.04)],
@@ -199,7 +202,7 @@ def('feuerwerk', 'Feuerwerk', 'explosion', ['Rakete', 'Pfeifen', 'Knistern', 'Si
   len: 2.6, n: 3, vary: { pitch: 0.05, time: 0.05 },
   layers: [
     lay('pfeifen', 'Pfeifen', osc(900, { f2: 2400, glide: 0.62, vib: 0.02, vibF: 11 }), [env([[0, 0.05], [0.15, 0.7], [0.6, 1], [0.66, 0.003]])], { len: 0.66, gain: 0.35 }),
-    lay('zischen', 'Zischen', noise('white'), [bp(2500, 6000, 1.2), env([[0, 0.05], [0.6, 0.5], [0.66, 0.003]])], { len: 0.66, gain: 0.25 }),
+    lay('zischen', 'Zischen', noise('white'), [bp(2500, 6000, 1.2), env([[0, 0.05], [0.6, 0.5], [0.66, 0.003]])], { len: 0.66, gain: 0.7 }),
     lay('knall', 'Knall', pulse(0.006), [drive(3), dc()], { at: 0.7, len: 0.04, gain: 0.9 }),
     lay('donner', 'Donner', noise('pink'), [hp(60), lp(3000, 200), decay(0.3, 0.002), norm()], { at: 0.7, len: 1.2, gain: 0.8 }),
     lay('funken', 'Funken', grains({ n: 90, t0: 0.05, t1: 1.6, f0: 2500, f1: 9000, d0: 0.0015, d1: 0.005, q: 1.5, dens: 1.5 }), [], { at: 0.72, len: 1.7, gain: 0.35 }),
@@ -417,9 +420,9 @@ def('schalter', 'Schalter', 'ui', ['Umschalten', 'An', 'Aus', 'Kippschalter'], p
   master: [fade(0.008)],
 }));
 def('taste', 'Taste', 'ui', ['Tastatur', 'Drücken', 'Knopf'], patch({
-  len: 0.06, n: 4, vary: { pitch: 0.06, time: 0.04 },
+  len: 0.08, n: 4, vary: { pitch: 0.06, time: 0.04 },
   layers: [
-    lay('anschlag', 'Anschlag', modal([[520, 10, 0.6], [1400, 6, 0.5], [3300, 3, 0.5]], 0.5), [], { len: 0.06, gain: 1 }),
+    lay('anschlag', 'Anschlag', modal([[520, 9, 0.6], [1400, 6, 0.5], [3300, 3, 0.5]], 0.5), [], { len: 0.07, gain: 1 }),
     lay('rascheln', 'Rascheln', noise('white'), [hp(3000), decay(0.006)], { len: 0.03, gain: 0.25 }),
   ],
   master: [fade(0.008)],
@@ -432,7 +435,7 @@ def('zeigen', 'Zeigen', 'ui', ['Darüberfahren', 'Hover', 'leise', 'Blip'], patc
 def('oeffnen', 'Öffnen', 'ui', ['Fenster', 'Menü', 'aufwärts', 'Wisch'], patch({
   len: 0.2, n: 3, vary: uiVary,
   layers: [
-    lay('wisch', 'Wisch', noise('pink'), [bp(700, 3000, 1.4), env([[0, 0.05], [0.12, 1], [0.19, 0.003]])], { len: 0.2, gain: 0.6 }),
+    lay('wisch', 'Wisch', noise('pink'), [bp(700, 3000, 1.4), env([[0, 0.05], [0.12, 1], [0.19, 0.003]]), norm()], { len: 0.2, gain: 0.3 }),
     lay('ton', 'Ton', osc(520, { f2: 1040 }), [env([[0, 0.02], [0.03, 1], [0.18, 0.003]])], { len: 0.19, gain: 0.5 }),
   ],
   master: [fade(0.015)],
@@ -440,7 +443,7 @@ def('oeffnen', 'Öffnen', 'ui', ['Fenster', 'Menü', 'aufwärts', 'Wisch'], patc
 def('schliessen', 'Schließen', 'ui', ['Fenster', 'Menü', 'abwärts', 'Wisch'], patch({
   len: 0.22, n: 3, vary: uiVary,
   layers: [
-    lay('wisch', 'Wisch', noise('pink'), [bp(3000, 700, 1.4), env([[0, 0.05], [0.06, 1], [0.17, 0.003]])], { len: 0.18, gain: 0.6 }),
+    lay('wisch', 'Wisch', noise('pink'), [bp(3000, 700, 1.4), env([[0, 0.05], [0.06, 1], [0.17, 0.003]]), norm()], { len: 0.18, gain: 0.3 }),
     lay('ton', 'Ton', osc(1040, { f2: 520 }), [env([[0, 0.02], [0.03, 1], [0.16, 0.003]])], { len: 0.17, gain: 0.5 }),
     lay('klick', 'Klick', modal([[1800, 5, 1], [3000, 3, 0.4]], 0.4), [], { at: 0.165, len: 0.04, gain: 0.5 }),
   ],
@@ -484,7 +487,7 @@ def('verstaerkung', 'Verstärkung', 'signal', ['Power-up', 'Aufladen', 'Bonus', 
   len: 0.75, n: 3, vary: { pitch: 0.03, time: 0.04 },
   layers: [
     lay('anstieg', 'Anstieg', osc(330, { wave: 'triangle', f2: 1320, glide: 0.55, vib: 0.03, vibF: 14 }), [env([[0, 0.05], [0.05, 0.8], [0.55, 1], [0.72, 0.003]])], { len: 0.72, gain: 0.6 }),
-    lay('glitzern', 'Glitzern', osc(1320, { f2: 5280, glide: 0.55 }), [trem(18, 0.9), env([[0, 0.01], [0.5, 0.6], [0.72, 0.003]])], { len: 0.72, gain: 0.25 }),
+    lay('glitzern', 'Glitzern', osc(1320, { f2: 5280, glide: 0.55 }), [trem(18, 0.9), env([[0, 0.01], [0.5, 0.6], [0.72, 0.003]])], { len: 0.72, gain: 0.6 }),
   ],
   master: [chorus({ rate: 1.2, depth: 0.002, delay: 0.01, mix: 0.4 }), fade(0.04)],
 }));
@@ -502,7 +505,7 @@ def('alarm', 'Alarm', 'signal', ['Warnung', 'Sirene', 'Gefahr', 'dringend'], pat
 // ---------------------------------------------------------------------------------------------------------------------------
 const retroVary = { pitch: 0.04, time: 0.03 };
 def('retro-sprung', 'Sprung', 'retro', ['Hüpfen', '8 Bit', 'Konsole', 'aufwärts'], patch({
-  len: 0.24, n: 3, vary: retroVary,
+  len: 0.24, n: 3, vary: retroVary, peak: 0.82,
   layers: [lay('sprung', 'Sprung', osc(280, { wave: 'pulse', duty: 0.3, f2: 760, glide: 0.16 }), [adsr(0.002, 0.25, 0.4, 0.04)], { len: 0.22, gain: 0.8 })],
   master: [fade(0.02)],
 }));
@@ -517,7 +520,7 @@ def('retro-explosion', 'Explosion', 'retro', ['8 Bit', 'Krach', 'Konsole', 'Raus
   master: [fade(0.05)],
 }));
 def('retro-muenze', 'Münze', 'retro', ['Geld', '8 Bit', 'Konsole', 'Pling'], patch({
-  len: 0.42, n: 3, vary: retroVary,
+  len: 0.42, n: 3, vary: retroVary, peak: 0.5,
   layers: [
     lay('ton1', 'Ton 1', osc(988, { wave: 'square' }), [fade(0.004)], { len: 0.075, gain: 0.5 }),
     lay('ton2', 'Ton 2', osc(1319, { wave: 'square' }), [adsr(0.001, 0.3, 0.3, 0.05)], { at: 0.075, len: 0.33, gain: 0.5 }),
@@ -533,17 +536,17 @@ def('retro-treffer', 'Treffer', 'retro', ['Schaden', '8 Bit', 'Konsole', 'Autsch
   master: [fade(0.02)],
 }));
 def('retro-verstaerkung', 'Verstärkung', 'retro', ['Power-up', '8 Bit', 'Konsole', 'Arpeggio'], patch({
-  len: 0.6, n: 3, vary: retroVary,
+  len: 0.6, n: 3, vary: retroVary, peak: 0.62,
   layers: [lay('anstieg', 'Anstieg', osc(330, { wave: 'square', f2: 1320, glide: 0.5 }), [trem(22, 0.85, 'square'), adsr(0.002, 1.2, 0.6, 0.08)], { len: 0.58, gain: 0.6 })],
   master: [fade(0.03)],
 }));
 def('retro-piep', 'Piep', 'retro', ['Signal', '8 Bit', 'Konsole', 'kurz'], patch({
-  len: 0.12, n: 3, vary: retroVary,
+  len: 0.12, n: 3, vary: retroVary, peak: 0.4,
   layers: [lay('piep', 'Piep', osc(1000, { wave: 'square' }), [adsr(0.002, 0.2, 0.7, 0.02)], { len: 0.11, gain: 0.6 })],
   master: [fade(0.01)],
 }));
 def('retro-spielende', 'Spielende', 'retro', ['Game over', '8 Bit', 'Konsole', 'abwärts', 'traurig'], patch({
-  len: 1.3, n: 2, vary: { pitch: 0.02, time: 0.02 },
+  len: 1.3, n: 2, vary: { pitch: 0.02, time: 0.02 }, peak: 0.7,
   layers: [
     lay('fall', 'Fall', osc(440, { wave: 'square', f2: 110, glide: 1.0, vib: 0.025, vibF: 7 }), [adsr(0.005, 3, 0.7, 0.2)], { len: 1.2, gain: 0.5 }),
     lay('schluss', 'Schluss', noise('white', 0.05), [decay(0.12, 0.002), crush(4, 2)], { at: 1.0, len: 0.25, gain: 0.5 }),
@@ -575,7 +578,7 @@ def('knistern', 'Knistern', 'natur', ['Feuer', 'Lagerfeuer', 'Holz', 'Glut'], pa
   layers: [
     lay('funken', 'Funken', grains({ n: 70, t0: 0, t1: 1.5, f0: 1500, f1: 7000, d0: 0.001, d1: 0.004, q: 1, dens: 1 }), [], { len: 1.55, gain: 0.9 }),
     lay('knacken', 'Knacken', grains({ n: 10, t0: 0.05, t1: 1.4, f0: 600, f1: 2000, d0: 0.003, d1: 0.008, q: 2, dens: 1 }), [], { len: 1.45, gain: 1 }),
-    lay('glut', 'Glut', noise('brown'), [lp(500), flutter(8, 0.5), norm()], { len: 1.6, gain: 0.3 }),
+    lay('glut', 'Glut', noise('brown'), [lp(500), flutter(8, 0.5), norm()], { len: 1.6, gain: 0.15 }),
   ],
   master: [fade(0.15, 0.05)],
 }));
@@ -584,7 +587,7 @@ def('donner', 'Donner', 'natur', ['Gewitter', 'Grollen', 'Wetter', 'tief', 'lang
   layers: [
     lay('schlag', 'Schlag', noise('pink'), [lp(4000, 600), decay(0.12, 0.004), norm()], { len: 0.5, gain: 0.7 }),
     lay('grollen', 'Grollen', noise('brown'), [lp(900, 70), flutter(5, 0.6), env([[0, 0.05], [0.08, 1], [0.5, 0.45], [1.0, 0.8], [1.8, 0.3], [3.9, 0.002]]), norm()], { len: 3.95, gain: 1 }),
-    lay('tiefe', 'Tiefe', osc(42, { f2: 30 }), [env([[0, 0.01], [0.1, 1], [1.2, 0.3], [2.5, 0.003]]), dc()], { len: 2.5, gain: 0.5 }),
+    lay('tiefe', 'Tiefe', osc(42, { f2: 30 }), [env([[0, 0.01], [0.1, 1], [1.2, 0.3], [2.5, 0.003]]), dc()], { len: 2.5, gain: 0.35 }),
   ],
   master: [fade(0.3)],
 }));
@@ -595,13 +598,13 @@ def('donner', 'Donner', 'natur', ['Gewitter', 'Grollen', 'Wetter', 'tief', 'lang
 def('wusch', 'Wusch', 'bewegung', ['Schwung', 'Vorbeiflug', 'Luft', 'schnell'], patch({
   len: 0.42, n: 3, vary: { pitch: 0.08, time: 0.08 },
   layers: [
-    lay('luft', 'Luft', noise('pink'), [bp(450, 2200, 1.6), env([[0, 0.01], [0.17, 1], [0.4, 0.002]])], { len: 0.42, gain: 1 }),
-    lay('rauschen', 'Rauschen', noise('white'), [hp(3000), env([[0, 0.01], [0.17, 1], [0.36, 0.002]])], { len: 0.38, gain: 0.15 }),
+    lay('luft', 'Luft', noise('pink'), [bp(450, 2200, 1.6, 4), env([[0, 0.01], [0.17, 1], [0.4, 0.002]])], { len: 0.42, gain: 1 }),
+    lay('rauschen', 'Rauschen', noise('white'), [bp(3500, 5000, 1, 4), env([[0, 0.01], [0.17, 1], [0.36, 0.002]])], { len: 0.38, gain: 0.08 }),
   ],
   master: [fade(0.02)],
 }));
 def('messerschwung', 'Messerschwung', 'bewegung', ['Klinge', 'Hieb', 'Wusch', 'Messer'], patch({
-  len: 0.16, n: 3, vary: { pitch: 0.08, time: 0 },
+  len: 0.16, n: 3, seed: 4, vary: { pitch: 0.08, time: 0 },
   note: 'Nachbau von messer.schwung (Sperrzone): Rauschen, Bandpass 1,2 → 3,2 kHz, Hüllkurve mit Spitze nach 40 ms.',
   layers: [lay('klinge', 'Klinge', noise('white'), [bp(1200, 3200, 1.2), env([[0, 0.02], [0.04, 1], [0.16, 0.003]])], { len: 0.16 })],
   master: [fade(0.03)],
@@ -615,9 +618,9 @@ def('stoff', 'Stoff', 'bewegung', ['Kleidung', 'Rascheln', 'Bewegung', 'Reiben']
 def('tuer', 'Tür', 'bewegung', ['Knarren', 'Zuschlagen', 'Holz', 'Haus'], patch({
   len: 1.0, n: 3, vary: { pitch: 0.05, time: 0.06 },
   layers: [
-    lay('knarren', 'Knarren', osc(170, { wave: 'sawtooth', f2: 240, glide: 0.4, vib: 0.06, vibF: 9 }), [bp(1100, 0, 3), flutter(25, 0.6), env([[0, 0.02], [0.1, 1], [0.38, 0.7], [0.45, 0.003]])], { len: 0.45, gain: 0.5 }),
-    lay('schlag', 'Schlag', noise('pink'), [lp(700), decay(0.05, 0.001), norm()], { at: 0.48, len: 0.25, gain: 0.8 }),
-    lay('holz', 'Holz', modal([[105, 90, 1], [233, 60, 0.6], [517, 35, 0.35], [1210, 15, 0.2]], 0.3), [], { at: 0.48, len: 0.5, gain: 0.9 }),
+    lay('knarren', 'Knarren', osc(170, { wave: 'sawtooth', f2: 240, glide: 0.4, vib: 0.06, vibF: 9 }), [bp(1100, 0, 3), flutter(25, 0.6), env([[0, 0.02], [0.1, 1], [0.38, 0.7], [0.45, 0.003]])], { len: 0.45, gain: 3 }),
+    lay('schlag', 'Schlag', noise('pink'), [lp(700), decay(0.05, 0.001), norm()], { at: 0.48, len: 0.25, gain: 0.7 }),
+    lay('holz', 'Holz', modal([[105, 90, 1], [233, 60, 0.6], [517, 35, 0.35], [1210, 15, 0.2]], 0.3), [], { at: 0.48, len: 0.5, gain: 0.55 }),
     lay('rahmen', 'Rahmen', modal([[1450, 12, 1], [2900, 6, 0.4]], 0.4), [], { at: 0.485, len: 0.08, gain: 0.25 }),
   ],
   master: [fade(0.05)],
@@ -636,7 +639,7 @@ def('herzschlag', 'Herzschlag', 'sonst', ['Herz', 'Puls', 'Spannung', 'tief'], p
   master: [fade(0.05)],
 }), 'zustand.herz');
 def('ohrenpfeifen', 'Ohrenpfeifen', 'sonst', ['Tinnitus', 'Betäubung', 'Piepen', 'hoch', 'lang'], patch({
-  len: 5, n: 2, vary: { pitch: 0.007, time: 0 },
+  len: 5, n: 2, vary: { pitch: 0.007, time: 0 }, peak: 0.35,
   note: 'Nachbau von zustand.piepen (Sperrzone): Sinus 4,2 kHz, klingt über 5 s aus.',
   layers: [lay('piepen', 'Piepen', osc(4200), [decay(1.5, 0.03), fade(1.2)], { len: 5 })],
 }), 'zustand.piepen');
@@ -680,12 +683,12 @@ gen('schuss', 'Schuss', 'waffe', 'Feuerwaffe von der Pistole bis zum Scharfschü
   if (shotgun) Object.assign(P, { T: R.u(0.005, 0.007), f: R.u(95, 125), body: R.u(0.13, 0.18), cut0: R.u(4000, 5000), cut1: R.u(260, 340), noise: R.u(0.32, 0.44), drive: R.u(3, 3.8) });
   P.f2 = P.f * R.u(0.33, 0.42);
   P.tauLo = P.noise * R.u(0.26, 0.32);
-  P.sub = lerp(0.2, 1, t) * R.u(0.85, 1.15);
+  P.sub = lerp(0.2, 0.5, t) * R.u(0.8, 1.2);
   P.mech = shotgun || R.chance(0.35) ? null : R.pick(['bolt', 'heavy', 'slide']);
   P.mechAt = [R.u(0.02, 0.045), 0];
   P.mechAt[1] = P.mechAt[0] + R.u(0.025, 0.05);
-  const heavy = shotgun || t > 0.6;
-  P.mix = { body: R.u(0.3, 0.6), sub: R.u(0.5, 1), lo: heavy ? R.u(3, 4.5) : R.u(1.2, 2.5), hi: heavy ? R.u(6, 8) : R.u(2.5, 4) };
+  const tl = shotgun ? 1 : t;                                       // Rauschfahne wächst mit dem Kaliber (wie in SCHUSS)
+  P.mix = { body: lerp(0.6, 0.32, Math.min(1, t * 3)) * R.u(0.85, 1.15), sub: 1, lo: lerp(1.2, 4, tl) * R.u(0.85, 1.15), hi: lerp(2.5, 8, tl) * R.u(0.85, 1.15) };
   return finish(g, shotPatch(P), rnd, shotgun ? 'Flinte' : t < 0.33 ? 'Schuss leicht' : t < 0.66 ? 'Schuss' : 'Schuss schwer');
 });
 
@@ -782,17 +785,17 @@ gen('klick', 'Klick', 'ui', 'Kurzer, heller Klick für Knöpfe, Auswahl und Tast
 });
 
 gen('signal', 'Signal', 'signal', 'Kurze Tonfolge: aufwärts für Erfolg, abwärts für Misserfolg.', (R, rnd, g) => {
-  const up = R.chance(0.65), scale = up ? [0, 4, 7, 12, 16, 19, 24] : [0, 3, 7, 12, 15, 19, 24], n = R.int(2, 5), base = R.int(60, 76), dt = R.u(0.08, 0.16);
+  const up = R.chance(0.65), scale = up ? [0, 4, 7, 12, 16, 19, 24] : [0, 3, 7, 12, 15, 19, 24], n = R.int(2, 5), base = R.int(67, 79), dt = R.u(0.08, 0.16);
   const steps = [];
   for (let i = 0; i < n; i++) steps.push(scale[Math.min(scale.length - 1, i + (R.chance(0.3) ? 1 : 0))]);
-  const notes = (up ? steps : steps.reverse()).map((s, i) => [base + s - (up ? 0 : 12), i * dt, i === n - 1 ? R.u(0.4, 0.8) : dt * 1.8]);
+  const notes = (up ? steps : steps.reverse()).map((s, i) => [base + s - (up ? 0 : 7), i * dt, i === n - 1 ? R.u(0.4, 0.8) : dt * 1.8]);
   return finish(g, patch({ n: 2, vary: { pitch: 0.015, time: 0.02 }, layers: melody(notes, { wave: R.pick(['triangle', 'sine', 'triangle']), oct: R.u(0.1, 0.35) }), master: [fade(0.05)] }), rnd, up ? 'Signal' : 'Signal abwärts');
 });
 
 gen('muenze', 'Münze', 'retro', 'Zwei schnelle Rechtecktöne nach oben – Münze, Edelstein, Belohnung.', (R, rnd, g) => {
   const f1 = R.u(600, 1400), f2 = f1 * R.pick([4 / 3, 3 / 2, 2, 5 / 4]), d1 = R.u(0.04, 0.09), wave = R.pick(['square', 'pulse', 'square']);
   return finish(g, patch({
-    n: 3, vary: { pitch: 0.04, time: 0.03 },
+    n: 3, vary: { pitch: 0.04, time: 0.03 }, peak: 0.5,
     layers: [
       lay('ton1', 'Ton 1', osc(round(f1, 1), { wave, duty: R.u(0.2, 0.5) }), [fade(0.004)], { len: d1, gain: 0.5 }),
       lay('ton2', 'Ton 2', osc(round(f2, 1), { wave, duty: R.u(0.2, 0.5) }), [adsr(0.001, R.u(0.15, 0.4), R.u(0.1, 0.4), 0.05)], { at: d1, len: R.u(0.2, 0.38), gain: 0.5 }),
@@ -806,7 +809,7 @@ gen('laser', 'Laser', 'retro', 'Abwärts gleitender Ton, schnell oder langgezoge
   const o = { wave, f2: round(f * R.u(0.08, 0.3), 1), glide: round(len * R.u(0.5, 0.9), 3), duty: R.u(0.15, 0.5) };
   if (wave === 'sine' || R.chance(0.3)) Object.assign(o, { fm: R.u(1, 4), fmRatio: R.pick([0.5, 1.5, 2, 3]), fmTau: R.u(0.03, 0.12) });
   return finish(g, patch({
-    len: len + 0.02, n: 3, vary: { pitch: 0.06, time: 0.05 },
+    len: len + 0.02, n: 3, vary: { pitch: 0.06, time: 0.05 }, peak: wave === 'sine' ? 0.98 : 0.7,
     layers: [lay('laser', 'Laser', osc(round(f, 1), o), [decay(len * R.u(0.25, 0.45), 0.001), fade(0.02)], { len, gain: 0.8 })],
     master: [...(R.chance(0.3) ? [crush(R.int(5, 8), R.u(1, 3))] : []), fade(0.01)],
   }), rnd);
@@ -815,17 +818,17 @@ gen('laser', 'Laser', 'retro', 'Abwärts gleitender Ton, schnell oder langgezoge
 gen('sprung', 'Sprung', 'retro', 'Aufwärts gleitender Rechteckton – Hüpfen und Springen.', (R, rnd, g) => {
   const f = R.u(150, 420), len = R.u(0.14, 0.32);
   return finish(g, patch({
-    len: len + 0.02, n: 3, vary: { pitch: 0.04, time: 0.03 },
+    len: len + 0.02, n: 3, vary: { pitch: 0.04, time: 0.03 }, peak: 0.65,
     layers: [lay('sprung', 'Sprung', osc(round(f, 1), { wave: R.pick(['pulse', 'square']), duty: R.u(0.2, 0.5), f2: round(f * R.u(1.8, 3.2), 1), glide: round(len * R.u(0.5, 0.8), 3), vib: R.chance(0.3) ? R.u(0.01, 0.05) : 0, vibF: R.u(8, 20) }), [adsr(0.002, len, R.u(0.2, 0.5), 0.04)], { len, gain: 0.8 })],
     master: [fade(0.015)],
   }), rnd);
 });
 
 gen('verstaerkung', 'Verstärkung', 'retro', 'Steigender Ton mit Zerhacken oder Vibrato – Power-up, Bonus, Aufladen.', (R, rnd, g) => {
-  const f = R.u(200, 500), len = R.u(0.35, 0.8), chop = R.chance(0.6);
+  const f = R.u(200, 500), len = R.u(0.35, 0.8), chop = R.chance(0.6), wave = R.pick(['square', 'pulse', 'triangle']);
   return finish(g, patch({
-    len: len + 0.02, n: 3, vary: { pitch: 0.04, time: 0.04 },
-    layers: [lay('anstieg', 'Anstieg', osc(round(f, 1), { wave: R.pick(['square', 'pulse', 'triangle']), duty: R.u(0.2, 0.5), f2: round(f * R.u(2.5, 4.5), 1), glide: round(len * R.u(0.6, 0.9), 3), vib: chop ? 0 : R.u(0.03, 0.08), vibF: R.u(10, 18) }),
+    len: len + 0.02, n: 3, vary: { pitch: 0.04, time: 0.04 }, peak: wave === 'triangle' ? 0.8 : 0.55,
+    layers: [lay('anstieg', 'Anstieg', osc(round(f, 1), { wave, duty: R.u(0.2, 0.5), f2: round(f * R.u(2.5, 4.5), 1), glide: round(len * R.u(0.6, 0.9), 3), vib: chop ? 0 : R.u(0.03, 0.08), vibF: R.u(10, 18) }),
       [...(chop ? [trem(round(R.u(14, 28), 1), R.u(0.7, 0.95), 'square')] : []), adsr(0.003, len * 2, R.u(0.5, 0.8), R.u(0.05, 0.1))], { len, gain: 0.6 })],
     master: [fade(0.03)],
   }), rnd);
@@ -897,7 +900,7 @@ gen('zufall', 'Zufall', 'sonst', 'Freie Mischung aus allen Quellen und Bausteine
   const master = [];
   if (R.chance(0.3)) master.push(R.pick([echo([[round(R.u(0.06, 0.2), 3), round(R.u(-14, -6), 1)]], round(R.u(1500, 6000))), delay(R.u(0.05, 0.2), R.u(0.2, 0.5), R.u(0.2, 0.4), round(R.u(1500, 5000)))]));
   master.push(fade(0.03));
-  return finish(g, patch({ n: 3, vary: { pitch: 0.05, time: 0.05 }, layers, master }), rnd);
+  return finish(g, patch({ n: 3, vary: { pitch: 0.05, time: 0.05 }, layers, master, peak: 0.8 }), rnd);
 });
 
 export const GENERATORS = GEN;
