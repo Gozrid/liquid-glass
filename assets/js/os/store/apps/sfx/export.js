@@ -824,6 +824,8 @@ let uid = 0;
 // ==========================================================================
 // Feld „Ziel“
 // ==========================================================================
+/** Angaben für das Ziel ändern den Klang nicht: still (kein Abspielen) und im Verlauf ein Eintrag, solange nichts anderes dazwischen kommt. */
+const ZIEL = { reason: 'ziel', key: 'ziel', merge: true, quiet: true };
 const OFFSET = { label: 'Pegelversatz', hint: 'Lauter oder leiser als das Original', kind: 'db', min: -24, max: 12, def: 0, step: 0.1, scale: 'lin', unit: 'dB' };
 
 /** Feld „Ziel“ im Editor: Datei · Sperrzone · Tonfolge → { destroy() } */
@@ -918,7 +920,7 @@ export function mountTarget(host, app) {
     const off = cur?.name === name ? Number(cur.offset) || 0 : +(einsatz.get(name)?.gain || 0);
     const next = { ...m, offset: off };
     if (cur && JSON.stringify(cur) === JSON.stringify(next)) return true;
-    S.update((p) => { p.use = plainObj(p.use) ? p.use : {}; p.use.shooter = next; }, { reason: 'ziel' });
+    S.update((p) => { p.use = plainObj(p.use) ? p.use : {}; p.use.shooter = next; }, ZIEL);
     return true;
   }
   function setOffset(v) {
@@ -927,7 +929,7 @@ export function mountTarget(host, app) {
     remember(name);
     const val = Math.round(v * 10) / 10;
     if (offsetOf() === val) return;
-    S.update((p) => { p.use.shooter.offset = val; }, { reason: 'ziel', key: 'ziel.offset' });
+    S.update((p) => { p.use.shooter.offset = val; }, ZIEL);
   }
 
   // Suche

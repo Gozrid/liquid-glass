@@ -1308,9 +1308,9 @@ export function mountEditor(host, app) {
   // ======================================================================
   // Ereignisse
   // ======================================================================
-  offs.push(S.on('patch', ({ reason, live }) => {
+  offs.push(S.on('patch', ({ reason, live, quiet }) => {
     if (reason === 'load') { clearCompare(); wave.range(); spec.range(); panelSig = ''; }
-    else if (cmp.showing) leaveStored();
+    else if (cmp.showing && !quiet) leaveStored();
     renderList();
     renderPanel();
     if (!live) paintPicture();

@@ -404,8 +404,8 @@ export default {
       return voice;
     }
 
-    offs.push(S.on('patch', ({ live, reason }) => {
-      if (!live && prefs.auto && !booting && wantPlay !== 'direct') wantPlay = 'auto';
+    offs.push(S.on('patch', ({ live, reason, quiet }) => {
+      if (!live && !quiet && prefs.auto && !booting && wantPlay !== 'direct') wantPlay = 'auto';
       if (reason === 'load') reach = null;
       if (!live) { applyDist(); paintTransport(); }
       schedule();

@@ -5,9 +5,11 @@
 //
 // Verlauf: Jeder abgeschlossene Stand (live = false) legt den vorigen ab, höchstens 200. Zwischenstände beim
 // Ziehen (live = true) legen nichts ab; der Abschluss danach legt den Stand von vor dem Ziehen ab. Gleiche
-// Schlüssel (key) binnen 800 ms ergeben einen einzigen Eintrag (z. B. Pfeiltasten auf einem Regler).
+// Schlüssel (key) binnen 800 ms ergeben einen einzigen Eintrag (z. B. Pfeiltasten auf einem Regler); mit merge: true auch später
+// (solange dazwischen nichts anderes geändert wurde). quiet: true sagt den Empfängern, dass die Änderung den Klang nicht berührt
+// (Angaben für das Ziel) – das Gerüst spielt danach nicht von selbst.
 //
-// Ereignisse (S.on): 'patch' ({ reason, live, key }), 'sel' (sel), 'variant' (v), 'result' (r), 'ref' (ref), 'doc' (doc).
+// Ereignisse (S.on): 'patch' ({ reason, live, key, quiet }), 'sel' (sel), 'variant' (v), 'result' (r), 'ref' (ref), 'doc' (doc).
 // Jedes feuert genau einmal je Änderung; Fehler in einem Empfänger halten die anderen nicht auf.
 //
 // createState({ normalize }) – normalize(patch) → Patch (aus core/patch.js); ohne wird der Patch nur kopiert.
@@ -83,17 +85,17 @@ export function createState({ normalize = null, now = () => performance.now() } 
       return () => fns.get(ev)?.delete(fn);
     },
 
-    /** Neuer Stand. live: Zwischenstand beim Ziehen (kein Verlaufseintrag). key: gleiche Schlüssel binnen 800 ms = ein Eintrag. */
-    set(patch, { reason = '', live = false, key = '' } = {}) {
+    /** Neuer Stand. live: Zwischenstand beim Ziehen (kein Verlaufseintrag). key: gleiche Schlüssel binnen 800 ms = ein Eintrag (merge: immer). */
+    set(patch, { reason = '', live = false, key = '', merge: sticky = false, quiet = false } = {}) {
       const p = prep(patch);
       if (live) {
         if (same(p, S.patch)) return false;
-        apply(p, { reason, live: true, key });
+        apply(p, { reason, live: true, key, quiet });
         return true;
       }
       if (same(p, S.patch) && same(p, committed)) return false;     // nichts geändert
       const t = now();
-      const merge = key && key === lastKey && t - lastAt < MERGE_MS && undo.length > 0;
+      const merge = key && key === lastKey && (sticky || t - lastAt < MERGE_MS) && undo.length > 0;
       if (!merge && committed && !same(p, committed)) {
         undo.push(committed);
         if (undo.length > MAX) undo.splice(0, undo.length - MAX);
@@ -102,7 +104,7 @@ export function createState({ normalize = null, now = () => performance.now() } 
       committed = p;
       lastKey = key;
       lastAt = t;
-      apply(p, { reason, live: false, key });
+      apply(p, { reason, live: false, key, quiet });
       setDirty(true);
       return true;
     },
