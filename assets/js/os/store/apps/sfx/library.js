@@ -21,7 +21,7 @@ import { bus } from '../../../bus.js';
 import { vfs } from '../../../vfs.js';
 import { entry as catalogEntry } from '../../catalog.js';
 import { fmt, iconSvg, seg } from './ui.js';
-import { thumb } from './views.js';
+import { thumb, onTheme } from './views.js';
 import { COLLECTIONS, projects, collectionById, loadCollection, loadedCollection, disposeSources, PROJECT_ROOT, uniqueKlangName } from './sources.js';
 import { openExport, einsatz } from './export.js';
 
@@ -530,11 +530,10 @@ export function mountLibrary(host, app) {
     } finally { pumping = false; }
   }
   // Design gewechselt: Wellenformen neu zeichnen (im nächsten Bild, wenn views.js seine Farben neu gelesen hat)
-  const themeObs = new MutationObserver(() => requestAnimationFrame(() => {
+  const offTheme = onTheme(() => requestAnimationFrame(() => {
     for (const r of rows.values()) { if (r._drawn && !r._th.classList.contains('is-note')) { r._drawn = false; if (r._vis) thumbQ.push(r); } }
     pump();
   }));
-  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] });
 
   // ---------- Filter ----------
   function matches(e) {
@@ -1292,7 +1291,7 @@ export function mountLibrary(host, app) {
       clearTimeout(audibleTimer);
       clearTimeout(statusTimer);
       io.disconnect();
-      themeObs.disconnect();
+      offTheme();
       offs.forEach((f) => { try { f(); } catch { /* egal */ } });
       offs.length = 0;
       disposeSources(app);

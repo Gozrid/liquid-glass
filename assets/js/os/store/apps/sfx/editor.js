@@ -26,7 +26,7 @@ import { SOURCES, EFFECTS, LAYER, TOP, CATEGORIES, LIMITS, blankLayer, blankFx, 
 import { vfs, HOME, basename } from '../../../vfs.js';
 import { style, importFiles, openDialog } from '../../../kit.js';
 import { param, dbParam, iconBtn, iconSvg, fmt, layerColor, themeColors, toDb } from './ui.js';
-import { waveView, spectroView, thumb, envEditor, modesEditor, tapsEditor } from './views.js';
+import { waveView, spectroView, thumb, envEditor, modesEditor, tapsEditor, onTheme } from './views.js';
 import { measure, compare } from './dsp.js';
 import { PRESETS, GENERATORS, generatorById } from './presets.js';
 import { mountTarget } from './export.js';
@@ -1329,8 +1329,7 @@ export function mountEditor(host, app) {
   offs.push(app.on('audition', () => { if (visible) wave.wake(); }));   // Abspielmarke nur verfolgen, solange etwas spielt
 
   // Design: Farben der kleinen Wellenformen
-  const themeObs = new MutationObserver(() => { TC = themeColors(); paintThumbs(); });
-  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+  const offTheme = onTheme(() => { TC = themeColors(); paintThumbs(); });
 
   // Schmal: rechte Spalte unter die Mitte (in den Rollbereich)
   let narrow = null;
@@ -1401,7 +1400,7 @@ export function mountEditor(host, app) {
       clearTimeout(mTimer);
       clearTimeout(specTimer);
       cancelAnimationFrame(thumbRaf);
-      themeObs.disconnect();
+      offTheme();
       ro.disconnect();
       for (const c of ctrls) c.ed?.destroy?.();
       ctrls = [];

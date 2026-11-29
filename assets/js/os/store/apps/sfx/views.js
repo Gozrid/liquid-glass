@@ -7,10 +7,11 @@
 // set() zeichnet nie sofort: gezeichnet wird im nächsten Bild, schwere Rechnungen (Spektrogramm, Spektrum) danach,
 // und nur für den jüngsten Stand.
 
-import { h } from '../../../../core/util.js';
+import { h, clamp } from '../../../../core/util.js';
 import { icon } from '../../../../core/icons.js';
 import { style } from '../../../kit.js';
-import { spectrogram, spectrum } from './dsp.js';
+import { spectrogram, spectrum, toDb as db } from './dsp.js';
+import { themeColors as readColors, fmt } from './ui.js';
 
 style('sfx-views', `
 .sfxv { position: relative; display: block; width: 100%; height: 100%; min-height: var(--sfxv-min, 80px); border-radius: 10px; background: var(--well); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -43,21 +44,12 @@ style('sfx-views', `
 // ---------------------------------------------------------------------------
 // Farben, Design, Zahlen
 // ---------------------------------------------------------------------------
-const TOKENS = { fg: '--fg', fg2: '--fg-2', fg3: '--fg-3', fg4: '--fg-4', line: '--line', well: '--well', accent: '--accent', amber: '--c-amber', coral: '--c-coral', violet: '--c-violet', cyan: '--c-cyan', mint: '--c-mint', solid: '--solid', mono: '--mono' };
-const FALLBACK = { fg: '#f4f6ff', fg2: 'rgba(244,246,255,.74)', fg3: 'rgba(244,246,255,.6)', fg4: 'rgba(244,246,255,.3)', line: 'rgba(255,255,255,.11)', well: 'rgba(0,0,0,.26)', accent: '#ff6a3d', amber: '#ffb65c', coral: '#ff5d6c', violet: '#a06bff', cyan: '#45c8ff', mint: '#3fe0b0', solid: '#12142a', mono: 'ui-monospace, Menlo, monospace' };
-/** Farben aus den CSS-Variablen am Element (hell und dunkel). */
-function readColors(el = document.documentElement) {
-  const cs = getComputedStyle(el), C = {};
-  for (const [k, v] of Object.entries(TOKENS)) C[k] = cs.getPropertyValue(v).trim() || FALLBACK[k];
-  C.light = document.documentElement.dataset.theme === 'light';
-  C.halo = C.light ? 'rgba(240,243,255,.78)' : 'rgba(5,6,15,.55)';
-  return C;
-}
+// Farben: themeColors aus ui.js (mit Rückfallwerten, hell/dunkel, halo)
 let rootColors = null;
 const themeSubs = new Set();
 let themeObs = null;
-/** Meldet fn bei jedem Wechsel des Designs oder der Akzentfarbe an; → abmelden. Ein Beobachter für alle Ansichten. */
-function onTheme(fn) {
+/** Meldet fn bei jedem Wechsel des Designs oder der Akzentfarbe an; → abmelden. Ein Beobachter für die ganze App (auch Schmiede und Bibliothek). */
+export function onTheme(fn) {
   themeSubs.add(fn);
   if (!themeObs) {
     themeObs = new MutationObserver(() => { rootColors = null; for (const f of [...themeSubs]) f(); });
@@ -66,12 +58,9 @@ function onTheme(fn) {
   return () => { themeSubs.delete(fn); if (!themeSubs.size && themeObs) { themeObs.disconnect(); themeObs = null; } };
 }
 
-const MINUS = '−', NB = ' ';
-/** Zahl deutsch: Dezimalkomma, echtes Minuszeichen. */
-function num(v, d = 0) {
-  const s = Math.abs(v).toFixed(d);
-  return (v < 0 && Number(s) !== 0 ? MINUS : '') + s.replace('.', ',');
-}
+const NB = ' ';
+/** Zahl deutsch mit genau d Nachkommastellen (aus ui.js). */
+const num = fmt.fixed;
 const decimals = (step) => (step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(step) - 1e-9)));
 /** Beschriftung einer Zeitmarke; unit 's' oder 'ms', step bestimmt die Nachkommastellen. */
 function fmtTime(t, step, unit) {
@@ -85,8 +74,6 @@ function niceStep(span, px, minPx) {
   for (const m of [1, 2, 5, 10]) if (m * p >= raw) return m * p;
   return 10 * p;
 }
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const db = (v) => (v > 1e-10 ? 20 * Math.log10(v) : -200);
 
 /** Verlauf --grad (100°, nahezu waagerecht) auf eine Breite. */
 function gradient(ctx, C, x0, x1, alpha = 1) {

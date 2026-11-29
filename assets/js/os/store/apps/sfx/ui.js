@@ -1,5 +1,5 @@
 // ui.js — Klangschmiede: Bausteine der Oberfläche – Regler nach ParamDef, Pegel in dB, Segmente, Symbolknöpfe,
-// Abschnitte, Zeichenflächen, Zahlenformat, eigene Symbole, Farben des Designs
+// Abschnitte, Zahlenformat, eigene Symbole, Farben des Designs (auch für die Zeichenflächen in views.js)
 //
 // Regler (param, dbParam): eine Zeile von 24 px, die selbst der Balken ist – Name links, Wert rechts, Füllung dahinter.
 //   · Ziehen waagerecht verstellt relativ (ganze Breite = ganzer Bereich), mit Umschalt zehnmal feiner.
@@ -26,9 +26,12 @@ const trim = (s) => (s.includes('.') ? s.replace(/\.?0+$/, '') : s);
 const de = (s) => s.replace('-', MINUS).replace('.', ',');
 /** Zahl mit höchstens d Nachkommastellen (ohne Nullen am Ende), Dezimalkomma. */
 const num = (v, d = 2) => (Number.isFinite(v) ? de(trim((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d))) : '–');
+/** Zahl mit genau d Nachkommastellen (für Achsen und Tabellen: Stellen bleiben stehen), Dezimalkomma. */
+const fixed = (v, d = 0) => { const s = Math.abs(v).toFixed(d); return (v < 0 && Number(s) !== 0 ? MINUS : '') + s.replace('.', ','); };
 
 export const fmt = {
   num,
+  fixed,
   /** „440 Hz“, „65,4 Hz“, „1,25 kHz“, „12,5 kHz“ */
   hz(v) {
     const a = Math.abs(v);
@@ -117,36 +120,30 @@ export const iconSvg = (name) => (String(name).startsWith('<svg') ? name : IC[na
 const ico = iconSvg;
 
 // ==========================================================================
-// Farben des Designs (für Zeichenflächen)
+// Farben des Designs (für Zeichenflächen; views.js liest sie hier)
 // ==========================================================================
-/** → { fg, fg2, fg3, fg4, line, well, raise, raise2, solid, accent, amber, coral, violet, cyan, mint, layers: [6], mono, dark } */
+const TOKENS = { fg: '--fg', fg2: '--fg-2', fg3: '--fg-3', fg4: '--fg-4', line: '--line', well: '--well', raise: '--raise', raise2: '--raise-2', solid: '--solid',
+  accent: '--accent', amber: '--c-amber', coral: '--c-coral', violet: '--c-violet', cyan: '--c-cyan', mint: '--c-mint', mono: '--mono', font: '--font' };
+/** Rückfall, falls eine Variable (noch) nicht gesetzt ist – Werte des dunklen Designs. */
+const FALLBACK = { fg: '#f4f6ff', fg2: 'rgba(244,246,255,.74)', fg3: 'rgba(244,246,255,.6)', fg4: 'rgba(244,246,255,.3)', line: 'rgba(255,255,255,.11)', well: 'rgba(0,0,0,.26)',
+  raise: 'rgba(255,255,255,.07)', raise2: 'rgba(255,255,255,.12)', solid: '#12142a', accent: '#ff6a3d', amber: '#ffb65c', coral: '#ff5d6c', violet: '#a06bff', cyan: '#45c8ff', mint: '#3fe0b0',
+  mono: 'ui-monospace, Menlo, monospace', font: 'system-ui, sans-serif' };
+/**
+ * Farben aus den CSS-Variablen am Element (hell und dunkel) → { fg, fg2, fg3, fg4, line, well, raise, raise2, solid, accent, amber, coral,
+ * violet, cyan, mint, mono, font, light, dark, halo (Grund für Beschriftungen auf Zeichenflächen), layers: [6] }
+ */
 export function themeColors(el = document.documentElement) {
   const cs = getComputedStyle(el);
-  const v = (n) => cs.getPropertyValue(n).trim();
-  const c = {
-    fg: v('--fg'), fg2: v('--fg-2'), fg3: v('--fg-3'), fg4: v('--fg-4'),
-    line: v('--line'), well: v('--well'), raise: v('--raise'), raise2: v('--raise-2'), solid: v('--solid'),
-    accent: v('--accent'), amber: v('--c-amber'), coral: v('--c-coral'), violet: v('--c-violet'), cyan: v('--c-cyan'), mint: v('--c-mint'),
-    mono: v('--mono'), font: v('--font'),
-    dark: (document.documentElement.dataset.theme || 'dark') !== 'light',
-  };
+  const c = {};
+  for (const [k, n] of Object.entries(TOKENS)) c[k] = cs.getPropertyValue(n).trim() || FALLBACK[k];
+  c.light = document.documentElement.dataset.theme === 'light';
+  c.dark = !c.light;
+  c.halo = c.light ? 'rgba(240,243,255,.78)' : 'rgba(5,6,15,.55)';
   c.layers = [c.amber, c.coral, c.violet, c.cyan, c.mint, c.accent];
   return c;
 }
 /** Farbe der Schicht i als CSS-Ausdruck (der Reihe nach amber, coral, violet, cyan, mint, accent). */
 export const layerColor = (i) => ['var(--c-amber)', 'var(--c-coral)', 'var(--c-violet)', 'var(--c-cyan)', 'var(--c-mint)', 'var(--accent)'][((i % 6) + 6) % 6];
-
-/** Passt die Auflösung eines canvas an seine angezeigte Größe an → { ctx, w, h, dpr } (ctx in CSS-Pixeln skaliert). */
-export function fitCanvas(canvas) {
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
-  const w = Math.max(1, canvas.clientWidth), hgt = Math.max(1, canvas.clientHeight);
-  const W = Math.round(w * dpr), H = Math.round(hgt * dpr);
-  if (canvas.width !== W) canvas.width = W;
-  if (canvas.height !== H) canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, w, h: hgt, dpr };
-}
 
 // ==========================================================================
 // Stile
