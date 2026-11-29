@@ -807,7 +807,18 @@ async function runExport(app, o, items) {
       buttons: [{ label: 'Abbrechen', value: null }, { label: 'Neue Namen', value: 'unique' }, { label: 'Ersetzen', value: 'replace', danger: true }],
     });
     if (!how) return null;
-    if (how === 'unique') for (const f of files) f.name = vfs.unique(WAV_DIR, f.name);
+    if (how === 'unique') {
+      // neue Namen nur für vergebene; frei ist ein Name erst, wenn ihn weder der Ordner noch eine andere Datei dieses Auftrags hat
+      const used = new Set(files.filter((f) => !vfs.exists(`${WAV_DIR}/${f.name}`)).map((f) => f.name.toLowerCase()));
+      for (const f of files) {
+        if (!vfs.exists(`${WAV_DIR}/${f.name}`)) continue;
+        const [, stem, ext = ''] = f.name.match(/^(.*?)(\.[^.]*)?$/);
+        for (let k = 2; ; k++) {
+          const n = `${stem} ${k}${ext}`;
+          if (!vfs.exists(`${WAV_DIR}/${n}`) && !used.has(n.toLowerCase())) { f.name = n; used.add(n.toLowerCase()); break; }
+        }
+      }
+    }
   }
   const paths = [];
   for (const f of files) {
