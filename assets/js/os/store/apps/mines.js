@@ -3,7 +3,7 @@
 import { h, clamp, rand, pick, TAU, ticker, reducedMotion } from '../../../core/util.js';
 import { icon } from '../../../core/icons.js';
 import { initControls } from '../../../core/controls.js';
-import { tone, sfx, audioReady } from '../../../core/audio.js';
+import { playTones, sfx, audioReady } from '../../../core/audio.js';
 import { style, appStore } from '../../kit.js';
 
 // ==========================================================================
@@ -155,6 +155,16 @@ style('mines', `
 const db = appStore('mines');
 const soundOn = () => sfx.enabled && audioReady();
 
+// Klänge des Spiels als Tabelle: das Spiel spielt sie, die Klangschmiede zeigt sie in ihrer Bibliothek.
+// Der Sieg spielt den Klang des Systems (sfx.chime).
+export const sounds = {
+  reveal: { label: 'Feld öffnen', tones: [{ type: 'triangle', f: 640, f2: 520, dur: 0.05, vol: 0.07 }] },
+  area: { label: 'Fläche öffnen', tones: [0, 1, 2, 3].map((k) => ({ type: 'triangle', f: 420 + k * 120, dur: 0.07, vol: 0.05, when: k * 0.05 })) },
+  flag: { label: 'Fahne setzen', tones: [{ f: 880, f2: 1180, dur: 0.07, vol: 0.06 }] },
+  unflag: { label: 'Fahne entfernen', tones: [{ f: 520, f2: 400, dur: 0.07, vol: 0.06 }] },
+  mine: { label: 'Mine', tones: [{ type: 'sawtooth', f: 140, f2: 38, dur: 0.5, vol: 0.16 }, { type: 'square', f: 70, f2: 30, dur: 0.35, vol: 0.08, when: 0.03 }] },
+};
+
 export default {
   singleton: true,
   width: 420, height: 510, minW: 350, minH: 420,
@@ -264,10 +274,7 @@ export default {
         const [x, y] = xy(i);
         paintCell(i, reducedMotion.matches ? 0 : Math.min(900, Math.hypot(x - fx0, y - fy0) * 34));
       }
-      if (soundOn()) {
-        if (cells.length > 3) [0, 1, 2, 3].forEach((k) => tone({ type: 'triangle', f: 420 + k * 120, dur: 0.07, vol: 0.05, when: k * 0.05 }));
-        else tone({ type: 'triangle', f: 640, f2: 520, dur: 0.05, vol: 0.07 });
-      }
+      if (soundOn()) playTones(sounds[cells.length > 3 ? 'area' : 'reveal'].tones);
     }
     function open(i) {
       if (state === 'won' || state === 'lost') return;
@@ -288,7 +295,7 @@ export default {
       if (state === 'won' || state === 'lost' || !G.toggleFlag(i)) return;
       paintCell(i);
       paintStats();
-      if (soundOn()) tone({ f: G.flag[i] ? 880 : 520, f2: G.flag[i] ? 1180 : 400, dur: 0.07, vol: 0.06 });
+      if (soundOn()) playTones(sounds[G.flag[i] ? 'flag' : 'unflag'].tones);
     }
 
     function result(title, text) {
@@ -316,10 +323,7 @@ export default {
         void grid.offsetWidth;
         grid.classList.add('is-shake');
       }
-      if (soundOn()) {
-        tone({ type: 'sawtooth', f: 140, f2: 38, dur: 0.5, vol: 0.16 });
-        tone({ type: 'square', f: 70, f2: 30, dur: 0.35, vol: 0.08, when: 0.03 });
-      }
+      if (soundOn()) playTones(sounds.mine.tones);
       paintStats();
       result('Mine getroffen', `Nach ${fmtBest(secs)} war Schluss.`);
     }
