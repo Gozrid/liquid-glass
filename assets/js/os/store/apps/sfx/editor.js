@@ -1157,7 +1157,12 @@ export function mountEditor(host, app) {
     // Hinweise in Klartext
     const H = [];
     if (silent) H.push(['info', 'Still – keine Schicht ist hörbar.']);
-    if (!silent && !tailOk) H.push(['warn', 'Der Klang endet nicht still – länger ausblenden (Hüllkurve, Blenden oder längere Schicht).']);
+    if (!silent && !tailOk) {
+      const fixed = (cmp.showing ? cmp.patch : S.patch)?.len || 0;
+      H.push(['warn', fixed > 0
+        ? `Der Klang endet nicht still – länger ausblenden; seine Länge ist unter „Summe“ fest auf ${fmt.s(fixed)} gestellt (ganz links: „selbsttätig“ lässt den Ausklang zu).`
+        : 'Der Klang endet nicht still – länger ausblenden (Hüllkurve, Blenden oder längere Schicht).']);
+    }
     if (m.clipped) H.push(['bad', `Übersteuert: ${m.clipped} ${m.clipped === 1 ? 'Wert erreicht' : 'Werte erreichen'} die Grenze – Spitze unter 1 halten oder einen Begrenzer einsetzen.`]);
     if (Math.abs(m.dc) > 0.005) H.push(['warn', `Gleichanteil von ${num(m.dc, 3)} – in der Summe „Gleichanteil weg“ einschalten.`]);
     if (m.dur > 6) H.push(['warn', `Länger als 6 s (${fmt.s(m.dur)}) – für einen Effekt ungewöhnlich lang.`]);

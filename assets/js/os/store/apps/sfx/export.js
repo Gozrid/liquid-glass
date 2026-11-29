@@ -113,6 +113,9 @@ style('sfx-export', `
 .sfxx-hint[hidden] { display: none; }
 .sfxx-pre { max-height: 132px; margin: 0; overflow: auto; padding: 6px 8px; border-radius: 8px; background: var(--well); font: 10.5px/1.45 var(--mono); white-space: pre; color: var(--fg-2); }
 .sfxx-why { display: grid; gap: 3px; margin: 0; padding-left: 16px; color: var(--fg-2); }
+/* helles Design: Minze und Bernstein abdunkeln (wie die Messwerte der Schmiede), sonst kaum lesbar */
+[data-theme="light"] .sfxx-state .ok { color: color-mix(in srgb, var(--c-mint) 60%, #000); }
+[data-theme="light"] :is(.sfxx-state .chg, .sfxx-hint, .sfxx-note.warn) { color: color-mix(in srgb, var(--c-amber) 55%, #000); }
 `);
 
 // ==========================================================================

@@ -82,7 +82,7 @@ style('sfx-library', `
 .sfxl-chips .kit-chip { height: 24px; font-size: 11.5px; }
 .sfxl-chips .kit-chip b { font-weight: 600; opacity: .6; font-variant-numeric: tabular-nums; }
 
-.sfxl-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 10px; outline: 0; scrollbar-width: thin; overscroll-behavior: contain; }
+.sfxl-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 10px; outline: 0; scrollbar-width: thin; overscroll-behavior: contain; scroll-padding-top: 30px; }   /* die klebende Gruppenüberschrift verdeckt keine gewählte Zeile */
 .sfxl-list[hidden] { display: none; }
 .sfxl-g { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 8px; height: 26px; margin: 0 -8px; padding: 6px 14px 0; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-3);
   background: color-mix(in srgb, var(--solid) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
