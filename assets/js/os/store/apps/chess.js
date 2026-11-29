@@ -2,7 +2,7 @@
 
 import { h } from '../../../core/util.js';
 import { initControls } from '../../../core/controls.js';
-import { tone, sfx, audioReady } from '../../../core/audio.js';
+import { playTones, sfx, audioReady } from '../../../core/audio.js';
 import { style, appStore, toolBtn, sheet } from '../../kit.js';
 
 // ==========================================================================
@@ -730,6 +730,16 @@ style('chess', `
 const db = appStore('chess');
 const soundOn = () => sfx.enabled && audioReady();
 
+// Klänge des Spiels als Tabelle: sound() spielt sie, die Klangschmiede zeigt sie in ihrer Bibliothek.
+// Sieg und Remis spielen die Klänge des Systems (sfx.chime, sfx.notify).
+const ZUG = { type: 'triangle', f: 310, f2: 180, dur: 0.075, vol: 0.13 };
+export const sounds = {
+  move: { label: 'Zug', tones: [ZUG] },
+  capture: { label: 'Schlagen', tones: [{ type: 'triangle', f: 230, f2: 110, dur: 0.11, vol: 0.16 }, { type: 'square', f: 1100, f2: 500, dur: 0.03, vol: 0.02 }] },
+  check: { label: 'Schach', tones: [ZUG, { f: 740, dur: 0.1, vol: 0.06, when: 0.06 }, { f: 988, dur: 0.16, vol: 0.06, when: 0.15 }] },
+  lose: { label: 'Niederlage', tones: [392, 330, 262].map((f, i) => ({ f, dur: 0.4, vol: 0.07, attack: 0.02, when: i * 0.16 })) },
+};
+
 export default {
   singleton: true,
   width: 860, height: 640, minW: 380, minH: 500,
@@ -926,12 +936,9 @@ export default {
     // ---------- Töne ----------
     function sound(kind) {
       if (!soundOn()) return;
-      if (kind === 'move') tone({ type: 'triangle', f: 310, f2: 180, dur: 0.075, vol: 0.13 });
-      else if (kind === 'capture') { tone({ type: 'triangle', f: 230, f2: 110, dur: 0.11, vol: 0.16 }); tone({ type: 'square', f: 1100, f2: 500, dur: 0.03, vol: 0.02 }); }
-      else if (kind === 'check') { tone({ type: 'triangle', f: 310, f2: 180, dur: 0.075, vol: 0.13 }); tone({ f: 740, dur: 0.1, vol: 0.06, when: 0.06 }); tone({ f: 988, dur: 0.16, vol: 0.06, when: 0.15 }); }
-      else if (kind === 'win') sfx.chime();
-      else if (kind === 'lose') [392, 330, 262].forEach((f, i) => tone({ f, dur: 0.4, vol: 0.07, attack: 0.02, when: i * 0.16 }));
+      if (kind === 'win') sfx.chime();
       else if (kind === 'draw') sfx.notify();
+      else playTones(sounds[kind].tones);
     }
 
     // ---------- Ziehen ----------
