@@ -1,6 +1,6 @@
 # Plan: Klangschmiede – Soundeffekt-Generator für fableOS
 
-Stand: 29.11.2026 · Basis: Branch `main`, Commit `fb2bbc4` · App-Kennung: `sfx` · Anzeigename: „Klangschmiede“
+Stand: 30.11.2026 (fertig gebaut, nicht gepusht) · Basis: Branch `main`, Commit `fb2bbc4` · App-Kennung: `sfx` · Anzeigename: „Klangschmiede“
 
 Dieser Plan ist so geschrieben, dass ihn ein anderes Modell ohne Vorwissen umsetzen kann. Zeilenangaben gelten für `fb2bbc4` und verschieben sich mit jeder Änderung: immer zusätzlich nach dem genannten Namen suchen.
 
@@ -18,11 +18,13 @@ Nach jedem Paket hier abhaken (macht die Hauptsitzung, nicht die Agenten).
 - [x] Phase 2 · W Werksklänge und Generatoren – Commits `87a2014`, `b9047a4`, `9af669b` (70 Werksklänge, 35 Zwillinge, 14 Generatoren)
 - [x] Phase 2 · B Bibliothek und Quellen – Commits `21f6f21` bis `f9fff81` (241 Klänge, 651 Varianten in 13 Sammlungen)
 - [x] Phase 2 · X Export und Einsatz in Sperrzone – Commits `a9be231` bis `067cc7e`
-- [ ] Phase 3 · Z Zusammenbau, Abnahme, README
+- [x] Phase 3 · Z Zusammenbau, Abnahme, README – Commits `43ebd84` bis `2aeadc7` (25 Commits: 15 Punkte aus Abschnitt 14, neun Befunde der unabhängigen Durchsicht, Texte)
 
 Phase 1 ist am 29.11.2026 durchgesehen: Prüfsummen der 114 Sperrzone-Rezepte gleich (334 Felder), 83 Node-Prüfungen bestanden, `g-app.mjs`, `k1-klang.mjs` und `t-apps.mjs` in Chromium nachgefahren. Die Berichte der Pakete liegen unter `.claude/sfx-tests/out/<paket>/BERICHT.md`. Was sich gegenüber den Verträgen geändert hat, steht in Abschnitt 13 – **er geht den Verträgen in Abschnitt 7 vor.**
 
 Phase 2 ist am 29.11.2026 durchgesehen: `e-editor.mjs` (54), `b-bibliothek.mjs` (73), `x-einsatz.mjs` (26), `x-ausgabe.mjs` (22) in Chromium nachgefahren, 92 Node-Prüfungen bestanden, Prüfsummen der Sperrzone-Rezepte weiter gleich. Was für Phase 3 offen ist, steht in Abschnitt 14. **Alle Prüfungen laufen seit dem 29.11. stumm** (Wunsch des Nutzers; `lib.mjs` schaltet den Ton ab, siehe `LIESMICH.md` im Prüfordner).
+
+Phase 3 ist am 30.11.2026 durchgesehen, die App ist damit fertig gebaut. Was gilt und was offen bleibt, steht in Abschnitt 15. **Nichts davon ist gepusht** – ein Push auf `main` veröffentlicht die Seite.
 
 ## 1 · Ziel
 
@@ -737,3 +739,36 @@ Zusammengetragen aus den Berichten der Pakete E, W, B, X (`.claude/sfx-tests/out
 
 **In die Kür verschoben**
 - Quelle `osc` mit eigenem Regler „Dauer“, Quelle `modal` mit einstellbarer Dauer des Anschlags, Wiederholungen mit einem Pegel je Einsatz, Unicode-Feld für Namen im ZIP.
+
+## 15 · Nach Phase 3: was gilt, was offen bleibt
+
+Paket Z hat alle 15 Punkte aus Abschnitt 14 und alle neun Befunde einer unabhängigen Durchsicht (`out/r/BEFUNDE.md`) erledigt; jeder Befund ist mit einer Prüfung festgehalten (`unit/z-mutate.test.mjs`, `z-befunde.mjs`, `z-nahtstellen.mjs`). Der Bericht mit allen Zahlen liegt unter `.claude/sfx-tests/out/z/BERICHT.md`. Der Prüfordner ist von Git ignoriert – Prüfungen und Berichte gibt es nur auf diesem Rechner.
+
+**Schlussdurchsicht der Hauptsitzung (30.11.2026, alles stumm)**
+- Node: 94 Prüfungen unter `unit/` bestanden.
+- Bestandsschutz Sperrzone: `k1-hash.mjs nachher` – 114 Rezepte, 334 Felder gleich wie vor dem Umbau; `k1-klang.mjs` 34; `solo.mjs chromium base` 3; `git merge-tree HEAD sperrzone-2` ohne Konflikt.
+- Chromium: `e-editor.mjs` 54, `b-bibliothek.mjs` 73, `x-einsatz.mjs` 26, `x-ausgabe.mjs` 22, `z-befunde.mjs` 9, `z-nahtstellen.mjs` 14, `t-apps.mjs` 100 (ohne Argument aufrufen – ein Argument gilt dort als App-Kennung).
+- Abnahme `z-abnahme.mjs` (frisches Profil: Store → laden → öffnen, Regler und Widerrufen, alle 70 Werksklänge, 13 Sammlungen, die ganze Kette mit Sperrzone, WAV/ZIP/fableOS, Hörprobe-Bericht, offline): Chromium, Firefox und WebKit je 20 von 20.
+- Die übrigen Prüfungen in Firefox und WebKit hat nur Paket Z gefahren (Liste im Bericht, Abschnitt 6).
+
+**Gegenüber Abschnitt 7.6 neu oder anders**
+- `state.js`: `S.setPath(path)`; `S.set`/`S.update` kennen `quiet` (ändert den Klang nicht, spielt nicht) und `merge` (ein Eintrag im Verlauf); „geändert“ ist der Vergleich mit dem gesicherten Stand.
+- `sfx.js`: `play`, `loop` und Auto fragen die sichtbare Ansicht (`api.play(force, why)`, `api.loop(on)`); `wake()` weckt Pegelanzeige und Abspielmarke; Hörweite 0 heißt „ohne Ort“.
+- `ui.js`: `MAC`, `mkdirs`, `IC.more`, `fmt.fixed`, `onTheme`; `fitCanvas` entfällt. `sources.js`: `klangStem`, `STEM_MAX` (Dateiname höchstens 80 Zeichen samt `.klang.json`).
+- `shooter.js`, Block `klang`: `meta()` liefert `offset`; das Wiedereinsetzen liest den Speicher nach dem Import. `core/patch.js`: `LAYER.gain` bis 8, `mutate` behandelt Hüllkurven aus Punkten eigens (`mutatePoints`).
+
+**Offen**
+1. **Niemand hat die Klänge gehört.** Alles ist gemessen (Pegel, Länge, Spektrum, Vergleich mit dem Original), nichts mit Ohren beurteilt. Zuerst durchhören: Tür, Schalldämpfer, Plasma, Tropfen, Feuerwerk, Verstärkung (Signale), Schalter/Taste, Schritt Sand, Herzschlag (gegen das Original). Weg: Klangschmiede → Bibliothek → Werksklänge → Hörprobe (Tasten G / N, Bericht als Markdown kopieren) – oder die Hörliste `http://localhost:8765/.claude/sfx-tests/out/w/hoerliste.html`.
+2. **Echtes Safari ist ungeprüft.** Kopfloses WebKit spielt keinen Ton (AudioContext angehalten); auch die Zwischenablage ist dort nur über den Rückfall geprüft.
+3. Leistung ist nur in Chromium bewertet (60 Bilder je Sekunde beim Ziehen, Werksklang im Median 19 ms bis zum Ergebnis).
+4. System, nicht geändert: Nach einem Offline-Neuladen kann `wm.open` ein Fenster verspätet öffnen (`os/wm.js`, um Zeile 79).
+5. Ersetzen einer Schleife, während `klangLater` an ihr rechnet (nur außerhalb der erlaubten Stellen in `shooter.js` lösbar).
+6. Zwilling `zustand.herz` weicht als einziger hörbar ab (braucht eine Quelle `osc` mit eigener Dauer – Kür).
+7. Kür aus Abschnitt 12 und die nach Abschnitt 14 verschobenen Punkte sind nicht gebaut.
+
+**Vor dem Zusammenführen mit `sperrzone-2`**
+- Der Zweig lässt sich ohne Konflikt einbinden. Danach erneut fahren: `solo.mjs chromium base`, `k1-klang.mjs`, `x-einsatz.mjs`, `z-abnahme.mjs`.
+- Ändert Sperrzone 2.0 Rezepte, dann stimmen die Prüfsummen aus `out/k1/vorher.json` nicht mehr (neu aufnehmen: `k1-hash.mjs vorher` vor, `nachher` nach einer Änderung am Rechenkern) und die 35 Zwillinge in `sfx/presets.js` können vom neuen Original abweichen (`w-zwillinge.mjs` zeigt, welche).
+
+**Veröffentlichen**
+- Ein Push auf `main` veröffentlicht die Seite über GitHub Pages, samt diesem Plan unter `/plan/klangschmiede.md`. Bis dahin liegt alles nur lokal.
