@@ -862,7 +862,8 @@ export function mountTarget(host, app) {
 
   async function load() {
     loadState = 'loading';
-    paint();
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    paintNow();                                                    // Anzeige sofort, nicht erst im nächsten Bild
     try { await loadShooter(); loadState = 'ready'; } catch (err) { loadState = 'error'; loadError = String(err?.message || err); }
     if (!destroyed) paint();
   }
