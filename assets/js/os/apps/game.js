@@ -1,11 +1,20 @@
 // game.js — „Prisma“: fang das Licht in der passenden Farbe. Ein kleines Originalspiel.
 
 import { h, ticker, store, clamp, rand, TAU } from '../../core/util.js';
-import { tone, sfx } from '../../core/audio.js';
+import { playTones, sfx } from '../../core/audio.js';
 import { sys } from '../sys.js';
 
 const COLORS = ['#ff5d6c', '#45c8ff', '#ffb65c'];
 const BEST = 'fableos.prisma.best';
+
+// Klang des Spiels als Tabelle: das Spiel spielt ihn, die Klangschmiede zeigt ihn in ihrer Bibliothek.
+// Jeder Fang in Serie klingt einen Halbton höher, bis zur Oktave; ein Fehlgriff spielt sfx.error.
+export const sounds = {
+  catch: {
+    label: 'Fang', demo: [1, 4, 8, 12], demoLabel: (combo) => `${combo}. in Serie`,
+    make: (combo) => [{ type: 'triangle', f: 420 * 2 ** (Math.min(combo, 12) / 12), dur: 0.14, vol: 0.12 }],
+  },
+};
 
 export default {
   id: 'game', name: 'Prisma', icon: 'prism', colors: ['#8468ff', '#3a1fb8'], keywords: 'spiel game spielen',
@@ -84,7 +93,7 @@ export default {
               combo++;
               score += combo;
               burst(o.x, PY, COLORS[o.c]);
-              tone({ type: 'triangle', f: 420 * 2 ** (Math.min(combo, 12) / 12), dur: 0.14, vol: sfx.enabled ? 0.12 : 0 });
+              if (sfx.enabled) playTones(sounds.catch.make(combo));
             } else {
               lives--;
               combo = 0;
