@@ -1297,10 +1297,17 @@ export function mountEditor(host, app) {
   cmd('ref.clear', () => S.setRef(null), { label: 'Referenz entfernen', menu: 'Klang/Referenz', enabled: () => !!S.ref });
   cmd('layer.add', () => { if (!inEditor()) app.view('editor'); openAddLayer(bAddLayer); }, { label: 'Schicht hinzufügen …', keys: 'a', menu: 'Bearbeiten', enabled: () => S.patch.layers.length < LIMITS.layers });
   cmd('layer.duplicate', () => duplicateLayer(), { label: 'Schicht duplizieren', keys: 'mod+d', enabled: () => !!selLayer() && S.patch.layers.length < LIMITS.layers });
-  const guarded = () => !!document.activeElement?.closest?.('[role="slider"], input, textarea, select, [contenteditable], .sfxv.is-env');
+  // Entf/Rücktaste löschen nur, wenn der Fokus auf der Schichtenliste, der Summe, dem Kopf einer Karte oder dem Fenster selbst liegt –
+  // nicht auf einem anderen Knopf im Feld (z. B. „Resonanz 1 entfernen“), einem Regler oder einem Textfeld.
+  const deleteHere = () => {
+    const a = document.activeElement;
+    if (!a || a === document.body || a === app.win.el || !app.root.contains(a)) return true;
+    if (a.closest('input, textarea, select, [contenteditable]')) return false;
+    return !!a.closest('.sfx-ed-list, .sfx-ly.is-master, .sfx-card-h');
+  };
   cmd('layer.delete', deleteSel, {
     label: () => (S.sel.fx >= 0 && chainOf(S.patch, S.sel.layer)?.[S.sel.fx] ? 'Baustein löschen' : 'Schicht löschen'),
-    keys: 'delete, backspace', when: () => inEditor() && !guarded(), enabled: canDelete,
+    keys: 'delete, backspace', when: () => inEditor() && deleteHere(), enabled: canDelete,
   });
   cmd('new.preset', newFromPreset, { label: 'Aus Werksklang …' });
   cmd('new.random', newRandom, { label: 'Zufall aus Rubrik …' });
