@@ -7,8 +7,8 @@
 // Tastatur (nur in der Bibliothek, nicht in Textfeldern): Leertaste anhören/anhalten · ← → vorige/nächste Variante (spielt) ·
 // ↑ ↓ voriger/nächster Eintrag · 1–8 Variante · Eingabe anhören · G gut · N nacharbeiten · K Notiz · A alle abspielen · Esc stopp ·
 // E in der Schmiede öffnen · R als Referenz · L Schleife · / suchen · ⌘E ausgeben · ⇧F10 Aktionen.
-// Die Leertaste gehört dem Befehl 'play' des Gerüsts: die Bibliothek meldet ihn neu an und entscheidet je Ansicht, was „das
-// Aktuelle“ ist (in der Schmiede wie bisher app.playCurrent()).
+// Die Leertaste ist im Gerüst der Befehl 'play' (spielt den Klang der Schmiede). Die Bibliothek meldet dafür 'lib.play' mit
+// when (nur in der Bibliothek) an und fängt dort den Abspielknopf der Transportleiste ab; 'play' selbst bleibt unberührt.
 //
 // Hörprobe-Protokoll: app.db 'marks' = { <sammlung>: { <eintrag>: { <variante>: { m: 'gut' | 'nacharbeiten' | '', note, at, label, group, vlabel } } } }.
 // Prüfhaken: host.querySelector('.sfxl')._lib.
@@ -1209,17 +1209,24 @@ export function mountLibrary(host, app) {
   // ---------- Befehle und Tasten ----------
   const inLib = () => shown && app.view() === 'library';
   const C = (id, fn, o) => offs.push(app.command(id, fn, o));
-  // Leertaste/Abspielknopf: in der Bibliothek der gewählte Eintrag (bzw. „Alle abspielen“ anhalten), sonst wie im Gerüst
-  C('play', (force) => {
-    if (inLib()) {
-      if (all) { if (all.paused) resumeAll(); else pauseAll(); return; }
-      if (!force && app.P.playing()) { app.P.stop(); return; }
-      const t = cursor || (visible[0] && { id: visible[0].id, v: 0 });
-      if (t) play(t.id, t.v); else status('Erst einen Klang wählen.');
-      return;
-    }
-    if (!force && app.P.playing()) app.P.stop(); else app.playCurrent();
-  }, { label: () => (app.P.playing() ? 'Stopp' : 'Abspielen'), keys: 'space', icon: 'play' });
+  // Leertaste und Abspielknopf der Transportleiste: in der Bibliothek der gewählte Eintrag (bzw. „Alle abspielen“ anhalten).
+  // Eigener Befehl 'lib.play' mit when statt 'play' neu anzumelden: 'play' gehört dem Gerüst und der Schmiede (Vergleich) – so bleibt
+  // die Reihenfolge des Einhängens egal. Der Knopf ruft app.run('play'); in der Bibliothek fängt ihn ein Klick-Lauscher vorher ab.
+  function playKey(force = false) {
+    if (all) { if (all.paused) resumeAll(); else pauseAll(); return; }
+    if (!force && app.P.playing()) { app.P.stop(); return; }
+    const t = cursor || (visible[0] && { id: visible[0].id, v: 0 });
+    if (t) play(t.id, t.v); else status('Erst einen Klang wählen.');
+  }
+  C('lib.play', () => playKey(), { label: 'Abspielen', keys: 'space', when: inLib });
+  const onPlayBtn = (ev) => {
+    if (!inLib() || !ev.target.closest?.('.sfx-play')) return;
+    ev.stopPropagation();
+    ev.preventDefault();
+    playKey();
+  };
+  app.root.addEventListener('click', onPlayBtn, true);
+  offs.push(() => app.root.removeEventListener('click', onPlayBtn, true));
   const focusOk = () => { const a = document.activeElement; return !a || a === document.body || a === listEl || listEl.contains(a) || a === app.win.el || !a.closest?.('button, a, select, [role="menuitem"], [role="slider"]'); };
   C('lib.enter', () => { const t = cursor; if (t) play(t.id, t.v); else if (visible[0]) play(visible[0].id, 0); }, { keys: 'enter', when: () => inLib() && focusOk() });
   C('lib.prev', () => step(-1), { keys: 'left', when: inLib });
@@ -1248,6 +1255,13 @@ export function mountLibrary(host, app) {
   C('lib.report', () => copyReport([coll?.id]), { label: 'Bericht kopieren', menu: M, enabled: () => !!coll && !!marks[coll.id] });
   C('lib.level', () => setLevel(lp.level === 'equal' ? 'game' : 'equal'), { label: 'Gleich laut', menu: M, checked: () => lp.level === 'equal', enabled: () => coll?.kind === 'shooter' || coll?.kind === 'app' });
   C('lib.newProject', () => { if (!inLib()) app.view('library'); newProject(); }, { label: 'Neues Projekt …', menu: M });
+  const stepColl = (d) => {
+    const list = [...COLLECTIONS, ...projectList()];
+    const i = list.findIndex((c) => c.id === coll?.id);
+    open(list[(i + d + list.length) % list.length].id);
+  };
+  C('lib.collPrev', () => stepColl(-1), { label: 'Vorige Sammlung', keys: 'alt+up', when: inLib, menu: M });
+  C('lib.collNext', () => stepColl(1), { label: 'Nächste Sammlung', keys: 'alt+down', when: inLib, menu: M });
 
   // ---------- Prüfhaken ----------
   const api = {
@@ -1275,6 +1289,11 @@ export function mountLibrary(host, app) {
     show() {
       shown = true;
       el.hidden = false;
+      // Tastatur gleich in die Liste (wenn das Fenster sie hat und kein Textfeld sie braucht)
+      requestAnimationFrame(() => {
+        const a = document.activeElement;
+        if (!destroyed && shown && a && app.win.el.contains(a) && !el.contains(a) && !a.closest('input, textarea, select, .kit-sheet-wrap')) listEl.focus({ preventScroll: true });
+      });
       if (!opened) { opened = true; open(lp.coll); }
       else if (coll && (coll.kind === 'shooter' || coll.kind === 'project')) open(coll.id, { reload: true });   // ersetzte Rezepte, neue Dateien
       else applyRoom();
