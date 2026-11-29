@@ -355,7 +355,7 @@ export function mountLibrary(host, app) {
     if (!data || reload) {
       if (!data) {
         clearRows();
-        slow = setTimeout(() => { if (tok === loadToken) showState('loading', `„${c.name}“ wird geladen …`, c.kind === 'shooter' ? 'Das Spiel bringt 114 Rezepte mit – das Modul ist groß und braucht einen Augenblick.' : ''); }, 120);
+        slow = setTimeout(() => { if (tok === loadToken) showState('loading', `„${c.name}“ wird geladen …`, c.kind === 'shooter' ? 'Das Spiel ist groß – sein Modul braucht einen Augenblick.' : ''); }, 120);
       }
       try {
         const res = await loadCollection(c.id, app, { reload });
