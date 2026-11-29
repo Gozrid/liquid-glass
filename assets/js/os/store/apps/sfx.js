@@ -44,6 +44,7 @@ import { mountEditor } from './sfx/editor.js';
 import { mountLibrary } from './sfx/library.js';
 import { openExport } from './sfx/export.js';
 import { presetById } from './sfx/presets.js';
+import { klangStem } from './sfx/sources.js';
 
 const DOC_DIR = `${HOME}/Dokumente/Klangschmiede/Eigene`;
 const FIRST = 'gewehr';                // Werksklang beim allerersten Start (ohne gemerkte Sitzung)
@@ -134,7 +135,6 @@ function keyHint(spec) {
   return [k.mod && 'Strg', k.alt && 'Alt', k.shift && '⇧', key].filter(Boolean).join('+');
 }
 const val = (x) => (typeof x === 'function' ? x() : x);
-const safeName = (s) => String(s || 'Unbenannt').replace(/[/\\:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Unbenannt';
 
 export default {
   singleton: true,
@@ -477,12 +477,13 @@ export default {
     }
     async function saveAs() {
       try { mkdirs(DOC_DIR); } catch { /* der Dialog zeigt dann den nächsten vorhandenen Ort */ }
-      let p = await saveDialog(win, { title: 'Klang sichern', dir: S.doc.path ? dirname(S.doc.path) : DOC_DIR, name: `${safeName(S.patch?.name)}.klang.json` });
+      let p = await saveDialog(win, { title: 'Klang sichern', dir: S.doc.path ? dirname(S.doc.path) : DOC_DIR, name: `${klangStem(S.patch?.name)}.klang.json` });
       if (!p || closed) return false;
       if (!EXT.test(p)) {
         p = `${p.replace(/\.json$/i, '')}.klang.json`;
         if (vfs.exists(p) && !(await confirmSheet(win, { title: `„${basename(p)}“ ersetzen?`, text: 'In diesem Ordner gibt es bereits eine Datei mit diesem Namen.', ok: 'Ersetzen', danger: true }))) return false;
       }
+      if (basename(p).length > 80) { fail(new Error(`„${basename(p)}“ ist zu lang – höchstens 80 Zeichen samt „.klang.json“.`)); return false; }
       try { return writeDoc(p); } catch (err) { fail(err); return false; }
     }
     async function openAsk() {

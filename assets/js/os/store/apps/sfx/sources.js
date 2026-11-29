@@ -26,6 +26,10 @@ import { einsatz } from './export.js';
 /** Ordner der eigenen Projekte; Klänge darin heißen <Name>.klang.json. */
 export const PROJECT_ROOT = `${HOME}/Dokumente/Klangschmiede`;
 export const KLANG_EXT = /\.klang\.json$/i;
+/** Längster Stamm eines Dateinamens <Stamm>.klang.json: vfs erlaubt 80 Zeichen je Name. */
+export const STEM_MAX = 80 - '.klang.json'.length;
+/** Name → Stamm für eine Datei: ohne Zeichen, die ein Dateisystem ablehnt, höchstens max Zeichen. */
+export const klangStem = (s, max = STEM_MAX) => String(s || 'Unbenannt').replace(/[/\\:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim() || 'Unbenannt';
 
 /** [{ id, name, kind: 'presets' | 'app' | 'shooter' | 'project', appId?, hint }] – die eigenen Projekte liefert projects(). */
 export const COLLECTIONS = [
@@ -356,9 +360,10 @@ export const loadedCollection = (id, app) => storeOf(app).colls.get(id) || null;
 
 /** Freier Dateiname „<Name>.klang.json“, „<Name> 2.klang.json“ … im Ordner dir. */
 export function uniqueKlangName(dir, stem) {
-  const base = String(stem || 'Unbenannt').replace(/[/\\:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Unbenannt';
+  const base = klangStem(stem);
   for (let k = 1; ; k++) {
-    const name = `${base}${k > 1 ? ` ${k}` : ''}.klang.json`;
+    const suf = k > 1 ? ` ${k}` : '';
+    const name = `${base.slice(0, STEM_MAX - suf.length).trimEnd()}${suf}.klang.json`;
     if (!vfs.exists(`${dir}/${name}`)) return name;
   }
 }

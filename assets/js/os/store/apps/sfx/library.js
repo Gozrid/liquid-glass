@@ -22,7 +22,7 @@ import { vfs } from '../../../vfs.js';
 import { entry as catalogEntry } from '../../catalog.js';
 import { fmt, iconSvg, seg } from './ui.js';
 import { thumb, onTheme } from './views.js';
-import { COLLECTIONS, projects, collectionById, loadCollection, loadedCollection, disposeSources, PROJECT_ROOT, uniqueKlangName } from './sources.js';
+import { COLLECTIONS, projects, collectionById, loadCollection, loadedCollection, disposeSources, PROJECT_ROOT, uniqueKlangName, klangStem, STEM_MAX } from './sources.js';
 import { openExport, einsatz } from './export.js';
 
 const PAUSE_MS = 350;          // Pause zwischen zwei Klängen bei „Alle abspielen“
@@ -168,7 +168,7 @@ style('sfx-library', `
 `);
 
 const vRange = (n) => Array.from({ length: n }, (_, v) => v);
-const safeName = (s) => String(s || 'Unbenannt').replace(/[/\\:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Unbenannt';
+const safeName = (s) => klangStem(s, 80);         // Ordner der Projekte (Klangdateien: klangStem, höchstens 69 Zeichen)
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ').trim();
 const when = (ts) => (ts ? new Date(ts).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', '') : '');
 const peaks = new WeakMap();
@@ -1093,8 +1093,8 @@ export function mountLibrary(host, app) {
   }
   async function renameFile(e) {
     const name = await app.prompt({ title: 'Umbenennen', value: e.label, ok: 'Umbenennen' });
-    if (!name || destroyed || safeName(name) === e.label) return;
-    const safe = safeName(name);
+    if (!name || destroyed || klangStem(name) === e.label) return;
+    const safe = klangStem(name);
     const dir = coll.path;
     const to = `${dir}/${safe}.klang.json`;
     try {
@@ -1114,7 +1114,7 @@ export function mountLibrary(host, app) {
   }
   function duplicateFile(e) {
     try {
-      const name = uniqueKlangName(coll.path, `${e.label} Kopie`);
+      const name = uniqueKlangName(coll.path, `${klangStem(e.label, STEM_MAX - ' Kopie'.length)} Kopie`);   // „ Kopie“ bleibt auch bei langen Namen
       let txt = vfs.read(e.path);
       try { const d = JSON.parse(txt); d.name = name.replace(/\.klang\.json$/i, ''); txt = `${JSON.stringify(d, null, 2)}\n`; } catch { /* wie sie ist */ }
       vfs.write(`${coll.path}/${name}`, txt, 'application/json');
