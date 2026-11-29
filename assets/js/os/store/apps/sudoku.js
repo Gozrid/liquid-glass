@@ -3,7 +3,7 @@
 import { h, reducedMotion } from '../../../core/util.js';
 import { icon } from '../../../core/icons.js';
 import { initControls } from '../../../core/controls.js';
-import { tone, sfx, audioReady } from '../../../core/audio.js';
+import { playTones, sfx, audioReady } from '../../../core/audio.js';
 import { style, appStore, toolBtn, sheet, toast, pad2 } from '../../kit.js';
 
 // ==========================================================================
@@ -278,6 +278,17 @@ style('sudoku', `
 const db = appStore('sudoku');
 const soundOn = () => sfx.enabled && audioReady();
 
+// Klänge des Spiels als Tabelle: das Spiel spielt sie, die Klangschmiede zeigt sie in ihrer Bibliothek.
+// Die Ziffer klingt mit ihrem Wert höher. Fehler, Löschen, Hinweis und Sieg sind Klänge des Systems (sfx.*).
+export const sounds = {
+  digit: {
+    label: 'Ziffer setzen', demo: [1, 3, 5, 7, 9], demoLabel: (d) => `Ziffer ${d}`,
+    make: (d) => [{ type: 'triangle', f: 520 + d * 34, f2: 420 + d * 34, dur: 0.06, vol: 0.07 }],
+  },
+  note: { label: 'Notiz', tones: [{ type: 'triangle', f: 1500, f2: 1100, dur: 0.03, vol: 0.035 }] },
+  unit: { label: 'Zeile, Spalte oder Block fertig', tones: [{ f: 660, f2: 990, dur: 0.14, vol: 0.06 }] },
+};
+
 export default {
   singleton: true,
   width: 780, height: 600, minW: 360, minH: 540,
@@ -485,7 +496,7 @@ export default {
       if (asNote) {
         if (S.vals[i]) { nudge(i); return; }
         commit([{ i, v0: 0, n0: S.notes[i], v1: 0, n1: S.notes[i] ^ bit }]);
-        if (soundOn()) tone({ type: 'triangle', f: 1500, f2: 1100, dur: 0.03, vol: 0.035 });
+        if (soundOn()) playTones(sounds.note.tones);
         return;
       }
       if (S.vals[i] === d) { erase(); return; }
@@ -497,7 +508,7 @@ export default {
       commit(ch);
       if (soundOn()) {
         if (check && wrong) sfx.error();
-        else tone({ type: 'triangle', f: 520 + d * 34, f2: 420 + d * 34, dur: 0.06, vol: 0.07 });
+        else playTones(sounds.digit.make(d));
       }
       afterPlace(i, true);
     }
@@ -548,7 +559,7 @@ export default {
         }
         if (done.size) {
           animate([...done], 'is-flash', 28);
-          if (soundOn()) tone({ f: 660, f2: 990, dur: 0.14, vol: 0.06 });
+          if (soundOn()) playTones(sounds.unit.tones);
         }
       }
       if (S.vals.every(Boolean) && !check) toast(win, 'Noch nicht ganz – irgendwo steckt ein Fehler.');
