@@ -112,8 +112,9 @@ export const IC = {
   meter: svg('<path d="M5 20v-6M9.500 20V9M14 20v-8M18.500 20V5"/>'),
 };
 
-/** Symbol aus IC (SVG-Text) oder aus core/icons.js (Name). */
-const ico = (name) => (String(name).startsWith('<svg') ? name : IC[name] || icon(name));
+/** Symbol als SVG-Text: Schlüssel aus IC, Name aus core/icons.js oder schon SVG-Text. */
+export const iconSvg = (name) => (String(name).startsWith('<svg') ? name : IC[name] || icon(name));
+const ico = iconSvg;
 
 // ==========================================================================
 // Farben des Designs (für Zeichenflächen)
