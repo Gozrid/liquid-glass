@@ -1,12 +1,18 @@
 // camera.js — Glimmertal: Schulterkamera und Ich-Sicht. Eigentümer: Darstellung (R). Rein: keine Importe, in Node ladbar.
 //
-// createCamera({ mode = 'shoulder', fovY = 1.2, distance = 3.2, side = 0.55, lift = 0.3 })
-//   → { mode, setMode(mode), update(pose, raycast?) → { eye: [x,y,z], yaw, pitch, fovY } }
+// createCamera({ mode = 'shoulder', fovY = 1.2, distance = 3.2, side = 0.55, lift = 0.3, converge = false, focus = 24, blend = 0.3 })
+//   → { mode, setMode(mode), update(pose, raycast?, dt?) → { eye: [x,y,z], yaw, pitch, fovY } }
 //   pose    = { pos: Fußpunkt [x,y,z], yaw, pitch } der eigenen Figur (technik.md 8.1)
 //   raycast = (origin, direction, maxDistance) → { distance, … } oder null, z. B. (o, d, m) => raycast(world, o, d, m)
+//   dt      Sekunden seit dem letzten Aufruf. Mit dt gleitet die Kamera beim Wechsel der Art in `blend` Sekunden zur neuen
+//           Stelle (ruckfrei) und folgt nach dem Heranrücken unabhängig von der Bildrate. Ohne dt wechselt sie sofort (wie 0B-R).
 //   'first'    Auge 1,62 über dem Fußpunkt, Blick wie die Figur.
-//   'shoulder' hinter und rechts über der Figur, gleiche Blickrichtung; rückt mit raycast vor Wänden heran und gleitet danach
-//              weich zurück. Der Zielstrahl beginnt in beiden Arten am Auge der Figur (Sache der Sitzung, nicht der Kamera).
+//   'shoulder' hinter und rechts über der Figur; rückt mit raycast vor Wänden sofort heran und gleitet danach weich zurück.
+//   converge   false: die Schulterkamera blickt parallel zur Figur (Fadenkreuz auf dem Kamerastrahl, so zielt play.js bisher).
+//              true:  sie blickt auf den Punkt, den der Blickstrahl vom Auge der Figur trifft (raycast, sonst `focus` Blöcke
+//              voraus). Dann liegt unter dem Fadenkreuz in beiden Arten derselbe Zielblock wie bei aimFrom.
+// aimFrom(pose, raycast, reach = 5) → { origin, direction, hit }      Zielstrahl nach 8.1 für beide Arten gleich: vom Auge der
+//   Figur in ihrer Blickrichtung. hit ist das Ergebnis von raycast oder null, wenn nichts in Reichweite (Auge bis Zellmitte) liegt.
 // EYE = 1.62 · forward(yaw, pitch) · right(yaw)
 // Matrixhelfer (spaltenweise, wie WebGL): perspective(fovY, aspect, near, far), viewMatrix(eye, yaw, pitch), mul(a, b)
 
@@ -16,48 +22,103 @@ export const MODES = Object.freeze(['shoulder', 'first']);
 /** Blickrichtung nach technik.md 8.1: yaw = 0 schaut nach −Z, positives yaw dreht nach links. */
 export const forward = (yaw, pitch = 0) => [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
 export const right = (yaw) => [Math.cos(yaw), 0, -Math.sin(yaw)];
+const clampPitch = (p) => Math.max(-1.55, Math.min(1.55, Number(p) || 0));
+const smooth = (t) => t * t * (3 - 2 * t);
+/** kürzester Winkelunterschied b − a */
+const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
-export function createCamera({ mode = 'shoulder', fovY = 1.2, distance = 3.2, side = 0.55, lift = 0.3 } = {}) {
+/** Zielstrahl vom Auge der Figur. Siehe Kopfkommentar. */
+export function aimFrom(pose, raycast, reach = 5) {
+  const p = pose?.pos || [0, 0, 0];
+  const origin = [p[0], p[1] + EYE, p[2]];
+  const direction = forward(Number(pose?.yaw) || 0, clampPitch(pose?.pitch));
+  const r = raycast ? raycast(origin, direction, reach + 1) : null;
+  const near = (c) => Math.hypot(c[0] + 0.5 - origin[0], c[1] + 0.5 - origin[1], c[2] + 0.5 - origin[2]) <= reach;
+  return { origin, direction, hit: r && r.hit && near(r.hit) ? r : null };
+}
+
+export function createCamera({ mode = 'shoulder', fovY = 1.2, distance = 3.2, side = 0.55, lift = 0.3, converge = false, focus = 24, blend = 0.3 } = {}) {
   let current = MODES.includes(mode) ? mode : 'shoulder';
   let back = distance;                     // aktueller Abstand hinter der Schulter (gleitet nach dem Heranrücken zurück)
   let off = side;                          // aktueller Seitenversatz
+  let seen = focus;                        // Abstand zum Blickziel (converge)
+  let last = null;                         // letzte Ausgabe relativ zum Kopf: { off: [x,y,z], dyaw, dpitch }
+  let from = null;                         // Ausgangsstand eines Wechsels
+  let phase = 1;                           // Fortschritt des Wechsels 0…1
+
+  function shoulder(head, yaw, pitch, raycast, dt) {
+    const ease = (k, rate) => (dt > 0 ? 1 - Math.exp(-rate * dt) : k);
+    // Seitenversatz zur rechten Schulter, nicht durch eine Wand hindurch
+    const r = right(yaw);
+    let wantSide = side;
+    if (raycast) {
+      const hit = raycast(head, r, side + 0.25);
+      if (hit && Number.isFinite(hit.distance)) wantSide = Math.max(0, Math.min(side, hit.distance - 0.25));
+    }
+    off = wantSide < off ? wantSide : off + (wantSide - off) * ease(0.2, 13);
+    const pivot = [head[0] + r[0] * off, head[1] + lift, head[2] + r[2] * off];
+
+    // Abstand nach hinten: vor Wänden sofort heranrücken, danach weich zurückgleiten
+    const f = forward(yaw, pitch);
+    const b = [-f[0], -f[1], -f[2]];
+    let want = distance;
+    if (raycast) {
+      const hit = raycast(pivot, b, distance + 0.3);
+      if (hit && Number.isFinite(hit.distance)) want = Math.max(0.2, Math.min(distance, hit.distance - 0.3));
+    }
+    back = want < back ? want : back + (want - back) * ease(0.15, 9.75);
+    const eye = [pivot[0] + b[0] * back, pivot[1] + b[1] * back, pivot[2] + b[2] * back];
+    if (!converge) return { eye, yaw, pitch };
+
+    // Blick auf den Punkt, den der Strahl vom Auge der Figur trifft
+    let wantSeen = focus;
+    if (raycast) {
+      const hit = raycast(head, f, focus);
+      if (hit && Number.isFinite(hit.distance)) wantSeen = Math.max(0.5, hit.distance);
+    }
+    seen = dt > 0 ? seen + (wantSeen - seen) * (1 - Math.exp(-dt * 22)) : wantSeen;
+    const aim = [head[0] + f[0] * seen - eye[0], head[1] + f[1] * seen - eye[1], head[2] + f[2] * seen - eye[2]];
+    const len = Math.hypot(aim[0], aim[1], aim[2]);
+    if (len < 0.3) return { eye, yaw, pitch };
+    return { eye, yaw: Math.atan2(-aim[0], -aim[2]), pitch: clampPitch(Math.asin(aim[1] / len)) };
+  }
 
   const cam = {
     get mode() { return current; },
     setMode(next) {
       if (!MODES.includes(next)) return current;
+      if (next !== current && last) { from = last; phase = 0; }
       current = next;
       back = distance;
       off = side;
       return current;
     },
-    update(pose, raycast = null) {
+    update(pose, raycast = null, dt = 0) {
       const yaw = Number(pose?.yaw) || 0;
-      const pitch = Math.max(-1.55, Math.min(1.55, Number(pose?.pitch) || 0));
+      const pitch = clampPitch(pose?.pitch);
       const p = pose?.pos || [0, 0, 0];
       const head = [p[0], p[1] + EYE, p[2]];
-      if (current === 'first') return { eye: head, yaw, pitch, fovY };
+      const step = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
+      let out = current === 'first' ? { eye: head, yaw, pitch } : shoulder(head, yaw, pitch, raycast, step);
 
-      // Seitenversatz zur rechten Schulter, nicht durch eine Wand hindurch
-      const r = right(yaw);
-      let wantSide = side;
-      if (raycast) {
-        const hit = raycast(head, r, side + 0.25);
-        if (hit && Number.isFinite(hit.distance)) wantSide = Math.max(0, Math.min(side, hit.distance - 0.25));
+      // ruckfreier Wechsel: Versatz zum Kopf und Blickabweichung gleiten vom alten zum neuen Stand
+      const rel = { off: [out.eye[0] - head[0], out.eye[1] - head[1], out.eye[2] - head[2]], dyaw: turn(yaw, out.yaw), dpitch: out.pitch - pitch };
+      if (from && step > 0 && phase < 1) {
+        phase = Math.min(1, phase + step / Math.max(0.01, blend));
+        const k = smooth(phase);
+        const mixed = {
+          off: rel.off.map((v, i) => from.off[i] + (v - from.off[i]) * k),
+          dyaw: from.dyaw + (rel.dyaw - from.dyaw) * k,
+          dpitch: from.dpitch + (rel.dpitch - from.dpitch) * k,
+        };
+        out = { eye: [head[0] + mixed.off[0], head[1] + mixed.off[1], head[2] + mixed.off[2]], yaw: yaw + mixed.dyaw, pitch: clampPitch(pitch + mixed.dpitch) };
+        last = mixed;
+      } else {
+        from = null;
+        phase = 1;
+        last = rel;
       }
-      off = wantSide < off ? wantSide : off + (wantSide - off) * 0.2;
-      const pivot = [head[0] + r[0] * off, head[1] + lift, head[2] + r[2] * off];
-
-      // Abstand nach hinten: vor Wänden sofort heranrücken, danach weich zurückgleiten
-      const f = forward(yaw, pitch);
-      const b = [-f[0], -f[1], -f[2]];
-      let want = distance;
-      if (raycast) {
-        const hit = raycast(pivot, b, distance + 0.3);
-        if (hit && Number.isFinite(hit.distance)) want = Math.max(0.2, Math.min(distance, hit.distance - 0.3));
-      }
-      back = want < back ? want : back + (want - back) * 0.15;
-      return { eye: [pivot[0] + b[0] * back, pivot[1] + b[1] * back, pivot[2] + b[2] * back], yaw, pitch, fovY };
+      return { eye: out.eye, yaw: out.yaw, pitch: out.pitch, fovY };
     },
   };
   return cam;
