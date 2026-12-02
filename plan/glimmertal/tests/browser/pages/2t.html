@@ -1,0 +1,197 @@
+<!doctype html>
+<!-- 2T · Hofklang — Paket-Testseite. Lädt audio/sounds.js und audio/music.js über relative Pfade; gesteuert von browser/2t.mjs.
+     Alles wird mit OfflineAudioContext gerechnet und gemessen, nichts geht an die Lautsprecher. Ein echter AudioContext entsteht nur
+     in T.realContext(), dort spielt kein Ton.
+     window.T bietet: sound(name, opts) · crowd() · music(scene, seconds, changes) · realContext() · draw(liste) -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2T Testseite</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; background: #1d2128; color: #ddd; font: 12px system-ui, sans-serif; }
+  #grid { display: grid; grid-template-columns: repeat(4, 240px); gap: 8px; padding: 8px; }
+  #grid.wide { grid-template-columns: repeat(2, 488px); }
+  .tile { background: #262b34; border-radius: 4px; padding: 4px; }
+  .tile b { display: block; margin-bottom: 2px; color: #fff; font-weight: 600; }
+  canvas { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<script type="module">
+const R = '../../../../../assets/js/os/store/apps/glimmer/';
+const S = await import(`${R}audio/sounds.js`);
+const M = await import(`${R}audio/music.js`);
+const SR = 48000;
+
+/** Messwerte eines gerechneten Puffers (beide Kanäle). */
+function measure(buf, from = 0, to = buf.length) {
+  const chs = [...Array(buf.numberOfChannels)].map((_, c) => buf.getChannelData(c));
+  let peak = 0, sum = 0, last = -1, first = -1;
+  for (let i = from; i < to; i++) {
+    let v = 0;
+    for (const ch of chs) { const a = Math.abs(ch[i]); if (a > v) v = a; sum += ch[i] * ch[i]; }
+    if (v > peak) peak = v;
+    if (v > 0.001) { last = i; if (first < 0) first = i; }
+  }
+  const n = (to - from) * chs.length;
+  const rms = Math.sqrt(sum / Math.max(1, n));
+  // Anteil der 100-ms-Fenster, in denen etwas klingt (über −50 dBFS)
+  const W = SR / 10;
+  let active = 0, wins = 0;
+  for (let w = from; w + W <= to; w += W) {
+    let s = 0;
+    for (let i = w; i < w + W; i++) for (const ch of chs) s += ch[i] * ch[i];
+    wins += 1;
+    if (Math.sqrt(s / (W * chs.length)) > 10 ** (-50 / 20)) active += 1;
+  }
+  let on = 0;
+  if (first >= 0) { for (let i = first; i <= last; i++) for (const ch of chs) on += ch[i] * ch[i]; on = Math.sqrt(on / ((last - first + 1) * chs.length)); }
+  const L = chs[0], Rr = chs[1] || chs[0];
+  let le = 0, re = 0;
+  for (let i = from; i < to; i++) { le += L[i] * L[i]; re += Rr[i] * Rr[i]; }
+  return {
+    peak: +peak.toFixed(4), peakDb: +(20 * Math.log10(peak || 1e-9)).toFixed(1), rmsDb: +(20 * Math.log10(rms || 1e-9)).toFixed(1), rmsOnDb: +(20 * Math.log10(on || 1e-9)).toFixed(1),
+    onset: first < 0 ? null : +((first - from) / SR).toFixed(4), audible: last < 0 ? 0 : +((last - from + 1) / SR).toFixed(3),
+    active: wins ? +(active / wins).toFixed(3) : 0, balance: +(10 * Math.log10((re + 1e-12) / (le + 1e-12))).toFixed(1),
+  };
+}
+const kept = new Map();
+/** Hält den Klang in der Seite fest (für draw) und gibt ihn nicht an Node zurück. */
+const keep = (label, data) => { kept.set(label, data); return label; };
+const mono = (buf) => { const a = buf.getChannelData(0), b = buf.numberOfChannels > 1 ? buf.getChannelData(1) : a; return Float32Array.from(a, (v, i) => (v + b[i]) / 2); };
+
+/** Ein Klang allein: OfflineAudioContext, play, rendern. Dauerklänge drei Sekunden. */
+async function sound(name, { pos = null, listener = null, yaw = 0, gain = 1, seconds = null } = {}) {
+  const loop = S.LOOPS.includes(name);
+  const len = seconds ?? (loop ? 3 : 1.6);
+  const oc = new OfflineAudioContext(2, Math.round(len * SR), SR);
+  const s = S.createSounds({ context: oc });
+  const before = s.stats();
+  s.resume();
+  if (listener) s.setListener(listener, yaw);
+  s.play(name, { pos, gain });
+  const st = s.stats();
+  const buf = await oc.startRendering();
+  s.dispose();
+  return { name, ...measure(buf), voices: st.voices, played: st.played[name], runningBefore: before.running, kept: keep(`${name}${pos ? ' @' + pos.join(',') : ''}`, mono(buf)) };
+}
+/** Alle Einzelklänge zugleich: Stimmenbegrenzung und Begrenzer im echten Rechenweg. */
+async function crowd() {
+  const oc = new OfflineAudioContext(2, Math.round(1.6 * SR), SR);
+  const s = S.createSounds({ context: oc });
+  s.resume();
+  for (const n of S.SOUNDS) if (!S.LOOPS.includes(n)) s.play(n);
+  for (const n of S.SOUNDS) if (!S.LOOPS.includes(n)) s.play(n);
+  const st = s.stats();
+  const buf = await oc.startRendering();
+  s.dispose();
+  return { ...measure(buf), voices: st.voices, evicted: st.evicted, total: st.total };
+}
+/** Musik einer Szene, alle Sekunde nachgeplant wie im Spiel. changes = [[Sekunde, Szene]…] */
+async function music(scene, seconds = 10, changes = [], label = null) {
+  const oc = new OfflineAudioContext(2, Math.round(seconds * SR), SR);
+  const m = M.createMusic({ context: oc });
+  m.setScene(scene);
+  m.resume();
+  let maxVoices = 0;
+  const marks = [];
+  for (let t = 1; t < seconds; t += 1) {
+    oc.suspend(t).then(() => {
+      for (const [at, sc] of changes) if (Math.abs(at - t) < 1e-6) { m.setScene(sc); marks.push({ t, stats: m.stats() }); }
+      m.pump();
+      maxVoices = Math.max(maxVoices, m.stats().voices);
+      oc.resume();
+    });
+  }
+  const buf = await oc.startRendering();
+  const st = m.stats();
+  m.dispose();
+  const parts = [];
+  for (let t = 0; t + 1 <= seconds; t += 1) parts.push(measure(buf, t * SR, (t + 1) * SR).rmsDb);
+  return { scene, ...measure(buf), perSecond: parts, maxVoices, scheduled: st.scheduled, phrases: st.phrases, piece: st.piece, mood: st.mood, marks, kept: keep(label ?? JSON.stringify(scene), mono(buf)) };
+}
+/** Echter AudioContext: entsteht erst in resume(), dispose() schließt ihn. Es wird kein Klang gespielt. */
+async function realContext() {
+  const Orig = window.AudioContext;
+  let made = 0;
+  window.AudioContext = class extends Orig { constructor(...a) { super(...a); made += 1; } };
+  try {
+    const s = S.createSounds(), m = M.createMusic();
+    s.play('coins'); m.setScene({ place: 'weidenhang', season: 'summer' });
+    const before = { made, sounds: s.stats(), music: m.stats() };
+    s.resume();
+    const afterSounds = made;
+    m.resume();
+    const afterMusic = made;
+    const state = { sounds: s.stats().running, music: m.stats().running };
+    s.setVolume(0); m.setVolume(0);
+    s.dispose(); m.dispose();
+    return { before, afterSounds, afterMusic, state };
+  } finally { window.AudioContext = Orig; }
+}
+
+// ---------- Bilder: Wellenform oben, Spektrogramm (0 bis 8 kHz) unten ----------
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (-2 * Math.PI) / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const ur = re[i + k], ui = im[i + k], vr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci, vi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr;
+        re[i + k] = ur + vr; im[i + k] = ui + vi; re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+function draw(list, { wide = false } = {}) {
+  const items = list.map(([key, label]) => ({ label: label ?? key, data: kept.get(key) }));
+  const grid = document.getElementById('grid');
+  grid.className = wide ? 'wide' : '';
+  grid.textContent = '';
+  for (const it of items) {
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.innerHTML = `<b>${it.label}</b>`;
+    const W = wide ? 480 : 232, H = 110, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    tile.appendChild(cv);
+    grid.appendChild(tile);
+    const g = cv.getContext('2d'), a = it.data, wave = 36;
+    g.fillStyle = '#14171c'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#7fd0a0';
+    g.beginPath();
+    for (let x = 0; x < W; x++) {
+      let lo = 0, hi = 0;
+      const i0 = Math.floor((x * a.length) / W), i1 = Math.floor(((x + 1) * a.length) / W);
+      for (let i = i0; i < i1; i++) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; }
+      g.moveTo(x + 0.5, wave / 2 - hi * wave); g.lineTo(x + 0.5, wave / 2 - lo * wave + 1);
+    }
+    g.stroke();
+    const N = 1024, top = H - wave - 2, img = g.createImageData(W, top);
+    for (let x = 0; x < W; x++) {
+      const c = Math.floor((x * (a.length - N)) / W), re = new Float64Array(N), im = new Float64Array(N);
+      for (let i = 0; i < N; i++) re[i] = (a[c + i] || 0) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N));
+      fft(re, im);
+      for (let y = 0; y < top; y++) {
+        const k = Math.floor(((top - 1 - y) / top) * (8000 / (SR / 2)) * (N / 2)) + 1;
+        const db = 20 * Math.log10(Math.hypot(re[k], im[k]) + 1e-9);
+        const v = Math.max(0, Math.min(1, (db + 40) / 60));
+        const p = (y * W + x) * 4;
+        img.data[p] = 255 * Math.min(1, v * 1.6); img.data[p + 1] = 255 * v * v; img.data[p + 2] = 90 * (1 - v) + 60; img.data[p + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, wave + 2);
+  }
+}
+
+window.T = { S, M, sound, crowd, music, realContext, draw, SR };
+window.ready = true;
+</script>
+</body>
+</html>
