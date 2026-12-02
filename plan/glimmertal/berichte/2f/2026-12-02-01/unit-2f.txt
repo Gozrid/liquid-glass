@@ -1,0 +1,67 @@
+✔ Pflanzen: 16 feste Kennungen in Reihenfolge, Jahreszeiten, Arten und Wachstum wie 11.3, eingefroren (0.810792ms)
+✔ Tiere, Bienen, Futter und Konstanten wie 11.3 (0.10075ms)
+✔ FARM_ITEMS: Saat, Ernte, Tierprodukte, Futter, Tiere mit Preisen, alle in ITEMS (0.148666ms)
+✔ Preise: ein gut gepflegtes Beet von 12 Feldern bringt über eine Jahreszeit spürbar mehr, als die Saat kostet (0.123ms)
+ℹ crop.carrot spring: Saat 360, Ernte 720 Münzen (×2.00)
+ℹ crop.lettuce spring: Saat 384, Ernte 720 Münzen (×1.88)
+ℹ crop.potato spring: Saat 360, Ernte 768 Münzen (×2.13)
+ℹ crop.strawberry spring: Saat 360, Ernte 936 Münzen (×2.60)
+ℹ crop.marigold spring: Saat 288, Ernte 624 Münzen (×2.17)
+ℹ crop.marigold summer: Saat 288, Ernte 624 Münzen (×2.17)
+ℹ crop.tomato summer: Saat 420, Ernte 720 Münzen (×1.71)
+ℹ crop.corn summer: Saat 240, Ernte 528 Münzen (×2.20)
+ℹ crop.wheat summer: Saat 180, Ernte 432 Münzen (×2.40)
+ℹ crop.sunflower summer: Saat 360, Ernte 816 Münzen (×2.27)
+ℹ crop.pumpkin autumn: Saat 480, Ernte 1140 Münzen (×2.38)
+ℹ crop.beet autumn: Saat 240, Ernte 528 Münzen (×2.20)
+ℹ crop.leek autumn: Saat 360, Ernte 768 Münzen (×2.13)
+ℹ crop.cabbage autumn: Saat 240, Ernte 528 Münzen (×2.20)
+ℹ crop.lambs_lettuce winter: Saat 432, Ernte 900 Münzen (×2.08)
+ℹ crop.kale winter: Saat 432, Ernte 912 Münzen (×2.11)
+ℹ crop.mint spring: Saat 240, Ernte 600 Münzen (×2.50)
+ℹ crop.mint summer: Saat 240, Ernte 600 Münzen (×2.50)
+ℹ crop.mint autumn: Saat 240, Ernte 600 Münzen (×2.50)
+✔ stageOf: Keim, Jungpflanze, groß, reif; days fehlt gilt als 0; unbekannte Pflanze 0 (0.1535ms)
+✔ weatherOf: Tag 1 sonnig, Schnee nur im Winter, Regen und Gewitter nur außerhalb, je Jahreszeit zwei Regentage, rein (2.225833ms)
+ℹ Testjahr seed 20261202 (. Sonne, r Regen, G Gewitter, * Schnee, n Nebel): .nnrr.nr.rr.r. | n..Gr...nr.Grr | n.r.r.rrnrGr.n | n*n..**....*.*
+✔ animalPose: rein, ruhig um home innerhalb von roam auf der Höhe von home, stetig, yaw in Laufrichtung (110.532667ms)
+✔ seed.take bleibt wie 10.3 (Hofprobe), Registrierung: farmRules mit allen Regeln aus 11.3 (2.309458ms)
+✔ farm.till: invalid · checkTarget · not_tillable · no_energy; Kraft nach Hacke, ohne 5; Gras und Erde (10.069167ms)
+✔ farm.sow: invalid · checkTarget · not_soil · wrong_season · no_material; crop = { id, sown, by } (6.004667ms)
+✔ farm.water und can.fill: Prüfreihenfolge, Kanne aus dem Inventar, Wasser aus Quelle oder ctx.water (4.994ms)
+✔ farm.harvest: invalid · checkTarget · not_soil · not_ripe · no_energy; reif, erneut tragend, tot (7.008583ms)
+✔ farm.clear: invalid · checkTarget · not_soil; leeres Feld wird wieder Gras (4.642583ms)
+✔ animal.place und animal.feed: Prüfreihenfolge, vier Tiere je Trog, Futter bis TROUGH_MAX (4.55475ms)
+✔ animal.pet, animal.collect und hive.collect: Prüfreihenfolge, Reichweite bis animalPose, Laune 5 gibt zwei (6.32825ms)
+✔ farmSystem: farmday anlegen, genau ein Tag je Revision, nichts fällig ohne neuen Tag (4.514958ms)
+✔ farmSystem: Tiere am selben Trog fressen in der Reihenfolge ihrer Kennung, Hunger senkt die Laune, fehlender Trog (4.794958ms)
+✔ farmSystem: Wachstum durch Gießen, Regen oder Wasser in der Nähe, Reife, Tod beim Wechsel, Aufräumen (3.526625ms)
+✔ farmSystem: Bienen brauchen drei Blumen ab Stufe 2 im Umkreis, kein Winter, kein Gewitter; neue Stöcke, abgebaute (11.990083ms)
+✔ Testjahr über 56 Tage: jede Pflanze reift in ihrer Jahreszeit und stirbt beim Wechsel, Regen gießt, Tiere, Bienen (257.821583ms)
+ℹ crop.carrot        reif an 5, 9, 13 · tot am 15
+ℹ crop.lettuce       reif an 4, 7, 10, 13 · tot am 15
+ℹ crop.potato        reif an 7, 13 · tot am 15
+ℹ crop.strawberry    reif an 8, 11, 14 · tot am 15
+ℹ crop.marigold      reif an 6, 11, 16, 21, 26 · tot am 29
+ℹ crop.tomato        reif an 23, 26 · tot am 29
+ℹ crop.corn          reif an 22 · tot am 29
+ℹ crop.wheat         reif an 19, 23, 27 · tot am 29
+ℹ crop.sunflower     reif an 21, 27 · tot am 29
+ℹ crop.pumpkin       reif an 37 · tot am 43
+ℹ crop.beet          reif an 34, 39 · tot am 43
+ℹ crop.leek          reif an 35, 41 · tot am 43
+ℹ crop.cabbage       reif an 36 · tot am 43
+ℹ crop.lambs_lettuce reif an 47, 51, 55 · tot am 57
+ℹ crop.kale          reif an 49, 55 · tot am 57
+ℹ crop.mint          reif an 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42 · tot am 43
+ℹ Produkte {"item.egg":91,"item.milk.goat":23,"item.milk.cow":46,"item.wool":11} · Honig 5 · Regenfeld 4 Tage gewachsen
+ℹ Revisionen 772 · Fingerabdruck b4781cba66bd566b
+✔ Testjahr deterministisch: zweimal gespielt, dieselben Revisionen und derselbe Fingerabdruck (488.564625ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1060.701125

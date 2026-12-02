@@ -192,7 +192,7 @@ test('Ganze Folge mit den echten Regeln von S, F und G: Ergebnis, Revision, Schr
   assert.deepEqual([more.result.accepted, more.result.reason, more.result.rev], [false, 'not_tillable', 31]);
 });
 
-test('Reguläre Welt: Faden und Hof bleiben gesperrt, kein story-Datensatz entsteht', () => {
+test('Reguläre Welt: der Faden bleibt gesperrt, Hacken geht ab Phase 2 ohne Freischaltung (11.3), kein story-Datensatz entsteht', () => {
   const fix = hofprobe();
   const t = pair(hofprobeCheckpoint(fix, { locked: true }), fix.config);
   let ran = 0;
@@ -207,7 +207,8 @@ test('Reguläre Welt: Faden und Hof bleiben gesperrt, kein story-Datensatz entst
   const s = t.host.sim.readState();
   assert.equal(s.records.story, undefined);
   assert.equal(s.records.thread, undefined);
-  assert.equal(s.records.field, undefined);
+  assert.deepEqual(s.records.field, { '1,0,1': { pos: [1, 0, 1], tilled: 0 } }, 'ab Phase 2: Hacken ohne Freischaltung (11.3)');
+  assert.equal(t.host.world.getBlock(1, 0, 1), 'block.soil');
   assert.equal(chapterView(CHAPTERS.fadenprobe, { records: s.records, actors: s.actors }, 'a'), null);
 });
 
