@@ -172,3 +172,30 @@ test('Probestollen: gültiger Ort im Fels, vom Hofweg bis zur Nische begehbar, o
   for (const id of ['eingang', 'biegung', 'nische']) assert.ok(seen.has(anchors[id].join(',')), `${id} ist vom Hofweg aus erreichbar`);
   for (const [x, z] of [[25, 8], [26, 12], [16, 11], [6, 11]]) assert.equal(world.skyTop(x, z), 19, `über dem Gang bei ${x},${z} liegt die Plateaudecke`);
 });
+
+test('Probestollen: Tageslicht auf der Treppe, kein Himmelslicht in der Tiefe, eine Laterne leuchtet über die Teilstückgrenze', async () => {
+  const { createWorld } = await import(mod('glimmer/world/chunks.js'));
+  const blocks = createBlocks();
+  const world = createWorld({ meta: { seed: 20261202, generator: WORLD.generator, bounds: WORLD.bounds }, places: worldPlaces(), blocks });
+  const sky = (x, y, z) => world.lightAt(x, y, z).sky;
+  const local = (x, y, z) => world.lightAt(x, y, z).local;
+  assert.equal(sky(17, 20, 1), 15, 'vor dem Tor ist Tag');
+  assert.equal(sky(20, 17, 1), 15, 'die oberen Stufen liegen unter freiem Himmel');
+  const stairs = [21, 22, 23, 24].map((x) => sky(x, 37 - x, 1));
+  assert.deepEqual(stairs, [...stairs].sort((a, b) => b - a), 'nach unten wird es dunkler');
+  assert.ok(sky(25, 13, 1) > 0 && sky(25, 13, 1) < 10, 'am Absatz kommt noch Tageslicht an');
+  for (const cell of [[25, 13, 9], [25, 13, 11], [16, 13, 11], [9, 13, 12], [6, 13, 11]]) {
+    assert.deepEqual(world.lightAt(...cell), { sky: 0, local: 0 }, `Zelle ${cell} liegt ohne Laterne im Dunkeln`);
+  }
+  // Laterne auf dem Boden des Westgangs, eine Zelle neben der Teilstückgrenze x 15 | 16
+  const hit = world.applyChanges([{ pos: [17, 13, 11], blockId: 'block.lantern' }]).map((c) => c.join(','));
+  for (const chunk of ['0,0,0', '1,0,0']) assert.ok(hit.includes(chunk), `Teilstück ${chunk} bekommt neues Licht`);
+  assert.equal(local(17, 13, 11), 14);
+  assert.ok(local(15, 13, 12) >= 10 && local(18, 13, 12) >= 10, 'hell auf beiden Seiten der Grenze');
+  assert.ok(local(25, 13, 11) >= 4, 'das Licht reicht bis zur Biegung');
+  assert.ok(local(9, 13, 12) >= 4 && local(6, 13, 11) < local(9, 13, 12), 'zur Nische hin nimmt es ab');
+  assert.equal(sky(16, 13, 11), 0, 'Himmelslicht bleibt aus');
+  const gone = world.applyChanges([{ pos: [17, 13, 11], blockId: 'block.air' }]).map((c) => c.join(','));
+  assert.deepEqual(gone, hit, 'Entfernen meldet dieselben Teilstücke');
+  assert.deepEqual(world.lightAt(15, 13, 12), { sky: 0, local: 0 });
+});

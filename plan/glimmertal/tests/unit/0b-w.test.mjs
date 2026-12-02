@@ -292,7 +292,8 @@ test('Änderungen: betroffene Teilstücke samt Rand- und Lichtnachbarn, alles od
   // Block hoch über leerer Spalte: Licht ändert sich auch im Teilstück darunter.
   world = voidWorld();
   assert.equal(key(world.applyChanges([{ pos: [5, 20, 5], blockId: 'block.stone' }])), '0,0,0 0,1,0');
-  assert.equal(world.meshInput([0, 0, 0], 1).light[meshIndex(5, 15, 5)], 0);
+  // Seit 1W (technik.md 9.3) fällt Himmelslicht seitlich in die verdeckte Spalte: 14 statt 0.
+  assert.equal(world.meshInput([0, 0, 0], 1).light[meshIndex(5, 15, 5)], 14 << 4);
   // Entfernen öffnet die Spalte wieder.
   assert.equal(key(world.applyChanges([{ pos: [5, 20, 5], blockId: 'block.air' }])), '0,0,0 0,1,0');
   assert.equal(world.meshInput([0, 0, 0], 2).light[meshIndex(5, 15, 5)], 15 << 4);
@@ -409,10 +410,11 @@ test('Mesh-Eingabe: 18³ mit Nachbarrand über 15/16, Lichtspalte, Flächenzahl 
   for (let y = -1; y <= 16; y++) for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) {
     assert.equal(b.blocks[meshIndex(x, y, z)], world.getIndex(16 + x, y, z));
   }
-  // Licht: über den Planken 15, auf und unter ihnen 0, leere Spalten ganz hell; lokales Licht 0.
+  // Licht: über den Planken 15, in ihnen 0, leere Spalten ganz hell; lokales Licht 0. Unter der Weltgrenze liegt seit 1W
+  // (technik.md 9.3) Luft mit Himmelslicht 15, auch unter einer Planke.
   assert.equal(b.light[meshIndex(0, 1, 0)], 15 << 4);
   assert.equal(b.light[meshIndex(0, 0, 0)], 0);
-  assert.equal(b.light[meshIndex(0, -1, 0)], 0);
+  assert.equal(b.light[meshIndex(0, -1, 0)], 15 << 4);
   assert.equal(b.light[meshIndex(-1, 0, 0)], 0, 'Lichtspalte des Nachbarrands');
   assert.equal(b.light[meshIndex(3, 0, 0)], 15 << 4);
   assert.equal(a.light[meshIndex(0, -1, 0)], 15 << 4);

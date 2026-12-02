@@ -6,29 +6,40 @@
 // Folge liefern beide Seiten denselben readState().
 //
 // createSimulation({ world, state, rules = baseRules, config, physics, blocks = world.blocks })
-//   → { step, submitAction, applyDelta, flush, readState }
+//   → { step, submitAction, applyDelta, flush, setClock, readState }
 //   world   Schnittstelle aus 8.3 (getBlock, getIndex, inBounds, applyChanges, edits); spiegelt state.blockEdits schon wider
 //   state   Checkpoint (8.4), wird kopiert · config = { reach: 5, tickRate: 20 } · physics = { moveBody, BODY }
 //   blocks  Blocktabelle { list, index } (8.2) – Zusatz zu 8.4, ersatzweise world.blocks
-// step(dt, inputs) → { tick, actors }               bewegt die Figuren (laufender Stand), erzeugt keine Revision
+// step(dt, inputs) → { tick, actors }               bewegt die Figuren und die Uhr (laufender Stand), erzeugt keine Revision
 // submitAction(action) → { result, delta, chunks }  delta null bei Wiederholung, überholter ID oder unbekannter Figur
 // applyDelta(delta) → { applied, gap, chunks }      nur prevRev === lokale Revision wirkt; Lücke ändert nichts
 // flush() → delta oder null                         Uhr und Figurenstände als Revision (cause 'sim.flush')
+// setClock(tick)                                    stellt die Uhr vor (technik.md 9.4): der nächste step() steht auf tick,
+//                                                   flush() überführt ihn in eine Revision. Kleiner als die laufende oder schon
+//                                                   gestellte Uhr oder keine ganze Zahl: RangeError
 // readState() → Checkpoint                          bestätigter Stand: unabhängige Kopie, Schlüssel sortiert
 //
-// rules = { [kind]: (ctx, action) → { blocks?, records? } | { reject: grund } }
+// rules = { [kind]: (ctx, action) → { blocks?, records?, flush? } | { reject: grund } }
+//   flush: true   dieselbe Revision trägt vor den Datensätzen der Regel auch Uhr und Figurenstände des laufenden Stands
+//                 (wie flush()). So stimmen Datensätze mit tick und pos (Gesten) mit dem bestätigten Stand überein.
+//   Regeln schreiben nie in actors, clock oder lastActions; ein solcher Datensatz wirft, nichts ändert sich.
 // ctx   = { world, blocks, state (nur lesen, Figuren und Uhr im laufenden Stand), actor, config, physics }
-// Hilfen für Regeln: isCell, inReach, actorInCell, checkTarget, blockDef, AIR, REASONS, baseRules
+// baseRules (eingefroren): block.set, block.remove, ghost.set, ghost.remove, ghost.accept, ghost.clear (sim/building.js),
+//   inventory.bar (hier), look.set, gesture.show, gesture.stop (sim/clock.js). Nutzdaten, Prüfreihenfolge: die Regeln dort.
+// Hilfen für Regeln: isCell, inReach, actorInCell, checkTarget, blockDef, hasFields, AIR (aus sim/building.js), REASONS
 
-import { eyeOf, bodyOverlapsCell, stepActor, MAX_DT } from './movement.js';
-import { inventoryOf, take, give, inventoryRecord } from './inventory.js';
+import { stepActor, MAX_DT } from './movement.js';
+import { inventoryOf, inventoryRecord, isBar } from './inventory.js';
+import { AIR, isCell, blockDef, hasFields, buildingRules } from './building.js';
+import { figureRules } from './clock.js';
 
-export const AIR = 'block.air';
-/** Feste Ablehnungsgründe in Prüfreihenfolge (technik.md 8.4). Spätere Regeln dürfen eigene Kennungen ergänzen. */
+export { AIR, isCell, inReach, actorInCell, checkTarget, blockDef, hasFields } from './building.js';
+/** Feste Ablehnungsgründe (technik.md 8.4, 9.1), nur anhängen. Die Prüfreihenfolge legt jede Regel fest. */
 export const REASONS = Object.freeze(['unknown_actor', 'unknown_kind', 'stale_action', 'out_of_bounds', 'out_of_reach',
-  'occupied', 'blocked_by_actor', 'no_material', 'nothing_there', 'not_breakable']);
+  'occupied', 'blocked_by_actor', 'no_material', 'nothing_there', 'not_breakable', 'invalid', 'too_many', 'no_ghost']);
 const DEFAULTS = { reach: 5, tickRate: 20 };
 const FIELDS = ['actors', 'lastActions'];        // Sammlungen, die gleichnamige Felder des Zwischenstands ersetzen
+const SIM_ONLY = ['actors', 'clock', 'lastActions'];   // schreibt allein die Simulation, nie eine Regel
 
 // ---------------------------------------------------------------------------
 // Kanonische Kopie: Objektschlüssel sortiert, undefined entfällt, Felder in Reihenfolge, −0 wird 0
@@ -45,66 +56,20 @@ function canon(v) {
 const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 
 // ---------------------------------------------------------------------------
-// Hilfen für Regeln
+// Regeln der Phasen 0 und 1
 // ---------------------------------------------------------------------------
-/** Ganzzahliges [x,y,z]. */
-export const isCell = (pos) => Array.isArray(pos) && pos.length === 3 && pos.every(Number.isSafeInteger);
+/** Ein Gegenstand der Phase 1 ist ein Block der Tabelle außer Luft. */
+const isItem = (ctx, id) => id !== AIR && !!blockDef(ctx, id);
 
-/** Mitte der Zielzelle höchstens config.reach vom Auge der handelnden Figur entfernt. */
-export function inReach(ctx, pos) {
-  const eye = eyeOf(ctx.actor.pos, ctx.physics.BODY);
-  const d = Math.hypot(pos[0] + 0.5 - eye[0], pos[1] + 0.5 - eye[1], pos[2] + 0.5 - eye[2]);
-  return d <= ctx.config.reach;
-}
-
-/** Kennung einer Figur, deren Körperquader die Zelle schneidet (auch der handelnden), sonst null. */
-export function actorInCell(ctx, pos) {
-  for (const id of Object.keys(ctx.state.actors).sort()) {
-    if (bodyOverlapsCell(ctx.state.actors[id].pos, pos, ctx.physics.BODY)) return id;
-  }
-  return null;
-}
-
-/** Gemeinsamer Anfang jeder Zielprüfung: out_of_bounds, dann out_of_reach, sonst null. */
-export function checkTarget(ctx, pos) {
-  if (!isCell(pos) || !ctx.world.inBounds(...pos)) return 'out_of_bounds';
-  if (!inReach(ctx, pos)) return 'out_of_reach';
-  return null;
-}
-
-export function blockDef(ctx, blockId) {
-  const i = Object.hasOwn(ctx.blocks.index, blockId) ? ctx.blocks.index[blockId] : -1;
-  return i >= 0 ? ctx.blocks.list[i] : null;
-}
-
-// ---------------------------------------------------------------------------
-// Grundregeln der Phase 0
-// ---------------------------------------------------------------------------
 export const baseRules = Object.freeze({
-  /** Setzen: Ziel leer und frei von Figuren, ein Stück des Blocks wird verbraucht. */
-  'block.set'(ctx, { actorId, payload }) {
-    const pos = payload?.pos, blockId = payload?.blockId;
-    const why = checkTarget(ctx, pos);
-    if (why) return { reject: why };
-    if (ctx.world.getBlock(...pos) !== AIR) return { reject: 'occupied' };
-    if (actorInCell(ctx, pos)) return { reject: 'blocked_by_actor' };
-    const left = blockId !== AIR && blockDef(ctx, blockId) ? take(inventoryOf(ctx.state, actorId), blockId, 1) : null;
-    if (!left) return { reject: 'no_material' };
-    return { blocks: [{ pos: [...pos], blockId }], records: [inventoryRecord(actorId, left)] };
+  ...buildingRules,
+  /** Leiste ordnen: neun Plätze mit bekannten Gegenständen oder null, jeder höchstens einmal; Mengen bleiben. */
+  'inventory.bar'(ctx, { actorId, payload }) {
+    const bar = payload?.bar;
+    if (!hasFields(payload, ['bar']) || !isBar(bar) || !bar.every((id) => id === null || isItem(ctx, id))) return { reject: 'invalid' };
+    return { records: [inventoryRecord(actorId, { ...inventoryOf(ctx.state, actorId), bar })] };
   },
-  /** Abbauen: Ziel nicht Luft und abbaubar, der Block wird gutgeschrieben. */
-  'block.remove'(ctx, { actorId, payload }) {
-    const pos = payload?.pos;
-    const why = checkTarget(ctx, pos);
-    if (why) return { reject: why };
-    const id = ctx.world.getBlock(...pos);
-    if (id === AIR) return { reject: 'nothing_there' };
-    if (!blockDef(ctx, id)?.breakable) return { reject: 'not_breakable' };
-    return {
-      blocks: [{ pos: [...pos], blockId: AIR }],
-      records: [inventoryRecord(actorId, give(inventoryOf(ctx.state, actorId), id, 1))],
-    };
-  },
+  ...figureRules,
 });
 
 // ---------------------------------------------------------------------------
@@ -127,6 +92,7 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
   // Laufender Stand der Gastgeberin: Figuren und Uhr zwischen zwei Revisionen, dazu flüchtige Geschwindigkeiten.
   const live = { tick: S.clock.tick, actors: canon(S.actors) };
   const motion = {};
+  let clockTarget = null;                        // von setClock gestellt, wirkt mit dem nächsten step()
   const motionOf = (id) => (motion[id] ??= { vel: [0, 0, 0], onGround: false });
 
   // ---- Prüfen und Einspielen (gemeinsamer Weg für Gastgeberin und Gast) ----
@@ -142,7 +108,7 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     for (const r of list) {
       if (typeof r?.collection !== 'string' || !r.collection || typeof r.id !== 'string') throw new TypeError('Datensatz ohne collection oder id');
       if (r.value !== null && (typeof r.value !== 'object' || Array.isArray(r.value))) throw new TypeError(`Datensatz ${r.collection}/${r.id}: value muss Objekt oder null sein`);
-      if (fromRule && r.collection === 'lastActions') throw new Error('lastActions schreibt allein die Simulation');
+      if (fromRule && SIM_ONLY.includes(r.collection)) throw new Error(`${r.collection} schreibt allein die Simulation, nie eine Regel`);
       if (r.collection === 'clock' && (r.id !== 'world' || !Number.isSafeInteger(r.value?.tick))) throw new Error('clock braucht id "world" und eine ganze tick-Zahl');
     }
   }
@@ -211,7 +177,7 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     const blockList = out.blocks ?? [], records = out.records ?? [];
     checkBlocks(blockList);
     checkRecords(records, true);
-    return record(true, null, blockList, records);
+    return record(true, null, blockList, out.flush === true ? [...liveRecords(), ...records] : records);
   }
 
   // ---- Gast: bestätigte Änderungen einspielen ----
@@ -233,16 +199,29 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
       live.actors[id] = next.actor;
       motion[id] = next.motion;
     }
-    live.tick += 1;
+    live.tick = clockTarget !== null && clockTarget > live.tick ? clockTarget : live.tick + 1;
+    clockTarget = null;
     return { tick: live.tick, actors: canon(live.actors) };
   }
 
-  function flush() {
+  function setClock(tick) {
+    const now = Math.max(live.tick, clockTarget ?? 0);
+    if (!Number.isSafeInteger(tick) || tick < now) throw new RangeError(`setClock: ${tick} stellt die Uhr nicht vor (steht auf ${now})`);
+    clockTarget = tick;
+  }
+
+  /** Uhr und Figuren, soweit der laufende Stand vom bestätigten abweicht, als Datensätze in fester Reihenfolge. */
+  function liveRecords() {
     const records = [];
     if (live.tick !== S.clock.tick) records.push({ collection: 'clock', id: 'world', value: { ...S.clock, tick: live.tick } });
     for (const id of Object.keys(live.actors).sort()) {
       if (!same(live.actors[id], S.actors[id])) records.push({ collection: 'actors', id, value: live.actors[id] });
     }
+    return records;
+  }
+
+  function flush() {
+    const records = liveRecords();
     if (!records.length) return null;
     const delta = canon(newDelta('sim.flush', [], records));
     commit(delta);
@@ -251,5 +230,5 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
 
   const readState = () => canon({ ...S, blockEdits: world.edits() });
 
-  return { step, submitAction, applyDelta, flush, readState };
+  return { step, submitAction, applyDelta, flush, setClock, readState };
 }

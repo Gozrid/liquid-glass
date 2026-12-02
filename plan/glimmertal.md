@@ -43,10 +43,10 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | --- | --- | --- | --- | --- |
 | 1P · Welt dauerhaft speichern | `1p/` | `glimmer/1p` | 8001 | läuft seit 02.12.2026 |
 | 1N · Dauerhafte Wiederaufnahme | `1n/` | `glimmer/1n` | 8002 | läuft seit 02.12.2026 |
-| 1W · Lichtausbreitung | `1w/` | `glimmer/1w` | 8003 | läuft seit 02.12.2026 |
+| 1W · Lichtausbreitung | entfernt | `glimmer/1w` | 8003 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-04/BERICHT.md) |
 | 1R · Grafik und Kameras | `1r/` | `glimmer/1r` | 8004 | läuft seit 02.12.2026 |
 | 1U · Figuren und Oberfläche | `1u/` | `glimmer/1u` | 8005 | läuft seit 02.12.2026 |
-| 1S · Zeit und Spielzustand | `1s/` | `glimmer/1s` | 8006 | läuft seit 02.12.2026 |
+| 1S · Zeit und Spielzustand | entfernt | `glimmer/1s` | 8006 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-03/BERICHT.md) |
 
 Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 
