@@ -81,19 +81,28 @@ export default {
       empty: (list) => !list.worlds.length && !list.drafts.length,
       count: (list) => {
         const w = list.worlds.length, d = list.drafts.length;
-        const names = list.worlds.slice(0, 3).map((x) => x.name).join(', ') + (w > 3 ? ' …' : '');
-        return `${w} ${w === 1 ? 'Welt' : 'Welten'}${w ? ` (${names})` : ''} und ${d} ${d === 1 ? 'Baumeister-Entwurf' : 'Baumeister-Entwürfe'}`;
+        const names = list.worlds.map((x) => x.name).sort((a, b) => a.localeCompare(b, 'de')).slice(0, 3).join(', ') + (w > 3 ? ' …' : '');
+        return [w ? `${w} ${w === 1 ? 'Welt' : 'Welten'} (${names})` : '', d ? `${d} ${d === 1 ? 'Baumeister-Entwurf' : 'Baumeister-Entwürfe'}` : ''].filter(Boolean).join(' und ');
       },
     }];
-    const warn = (title, body) => sys.notify({ title, body, icon: 'close', force: true });
+    // Lange Meldungen bleiben länger stehen; der vollständige Text steht auch in der Mitteilungszentrale.
+    const warn = (title, body) => sys.notify({ title, body, icon: 'close', force: true, ttl: 12000 });
     const why = (err) => (err?.name === 'BackupError' && err.message ? ` ${err.message}` : '');
+    /** Für die Fehlersuche: Code, Stelle und Grund eines abgelehnten Abschnitts in die Konsole. */
+    const trace = (app, err) => console.warn(`[Sicherung] ${app.id}: ${err?.code || err?.name || 'Fehler'} · ${err?.field ?? '–'} · ${err?.reason ?? '–'}${err?.worldId ? ` · Welt ${err.worldId}` : ''}${err?.placeId ? ` · Ort ${err.placeId}` : ''}`);
     const exportBackup = async () => {
       const local = {};
       try { for (const k of Object.keys(localStorage)) if (k.startsWith('fableos.')) local[k] = localStorage.getItem(k); } catch { /* ohne localStorage */ }
       const appData = {};
       const missing = [];
       for (const app of APP_DATA) {
-        try { appData[app.id] = await (await app.load()).exportProfileBackup(); } catch (err) { missing.push(`${app.name}-Daten sind nicht enthalten.${why(err)}`); }
+        let mod;
+        try { mod = await app.load(); } catch {
+          // Modul nicht erreichbar (etwa offline): erwähnenswert nur, wenn die App installiert ist
+          if (registry.isInstalled(app.id)) missing.push(`${app.name}-Daten sind nicht enthalten, weil ${app.name} gerade nicht geladen werden kann.`);
+          continue;
+        }
+        try { appData[app.id] = await mod.exportProfileBackup(); } catch (err) { missing.push(`${app.name}-Daten sind nicht enthalten.${why(err)}`); }
       }
       const data = { app: 'fableOS', version: sys.version, date: new Date().toISOString(), fs: vfs.dump(), local, appData };
       download(`fableOS-Sicherung-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data), 'application/json');
@@ -105,7 +114,9 @@ export default {
       if (!file) return;
       let data;
       try { data = JSON.parse(file.data); } catch { data = null; }
-      if (data?.app !== 'fableOS' || data.fs?.t !== 'd') { sys.notify({ title: 'Keine fableOS-Sicherung', body: file.name, icon: 'close', force: true }); return; }
+      if (data?.app !== 'fableOS' || data.fs?.t !== 'd') { warn('Keine fableOS-Sicherung', `„${file.name}“ lässt sich nicht einspielen. Es wurde nichts geändert.`); return; }
+      let installedThere = {};                  // Apps, die in der Sicherung installiert sind
+      try { installedThere = JSON.parse(data.local?.['fableos.apps'] || '{}').installed || {}; } catch { /* alte oder fremde Form */ }
       // App-Daten zuerst nur prüfen: ein beschädigter Abschnitt bricht ab, bevor sich irgendetwas ändert.
       const plans = [];
       const notes = [];
@@ -113,34 +124,38 @@ export default {
         const section = data.appData?.[app.id];
         let mod = null;
         try { mod = await app.load(); } catch { mod = null; }
+        let here = '';                          // Bestand dieses Geräts in Worten; leer, wenn es keinen gibt oder er unlesbar ist
+        try { const now = mod && await mod.checkProfileBackup(await mod.exportProfileBackup()); if (now && !app.empty(now)) here = app.count(now); } catch { /* nichts zu erwähnen */ }
         if (section === undefined) {            // ältere Sicherung ohne diesen Abschnitt: der Bestand der App bleibt
-          try {
-            const now = mod && await mod.checkProfileBackup(await mod.exportProfileBackup());
-            if (now && !app.empty(now)) notes.push(`Diese Sicherung enthält keine ${app.name}-Daten. Auf diesem Gerät bleiben ${app.count(now)} erhalten.`);
-          } catch { /* ohne lesbaren Bestand gibt es nichts zu erwähnen */ }
+          if (here) notes.push(`Ausnahme ${app.name}: Die Sicherung enthält keine ${app.name}-Daten, auf diesem Gerät bleibt erhalten: ${here}.${Object.hasOwn(installedThere, app.id) ? '' : ` ${app.name} ist in der Sicherung nicht installiert – lade es danach im App Store, dann ist alles wieder da.`}`);
           continue;
         }
-        if (!mod) { warn('Sicherung nicht eingespielt', `Die ${app.name}-Daten der Sicherung lassen sich gerade nicht prüfen, weil ${app.name} nicht geladen werden kann. Es wurde nichts geändert.`); return; }
+        if (!mod) { warn('Sicherung nicht eingespielt', `Die ${app.name}-Daten darin lassen sich gerade nicht prüfen, weil ${app.name} nicht geladen werden kann. Es wurde nichts geändert.`); return; }
         try {
           const list = await mod.checkProfileBackup(section);
           plans.push({ app, mod, section });
-          notes.push(app.empty(list) ? `${app.name}: Die Sicherung enthält keine Welten und Entwürfe. Vorhandene auf diesem Gerät werden entfernt.` : `${app.name}: ${app.count(list)} aus der Sicherung ersetzen den Bestand dieses Geräts.`);
+          if (!app.empty(list)) notes.push(`${app.name}: Aus der Sicherung kommen ${app.count(list)}.${here ? ` Sie ersetzen auf diesem Gerät: ${here}.` : ''}`);
+          else if (here) notes.push(`${app.name}: In der Sicherung gibt es keine Welten oder Entwürfe. Deshalb wird auf diesem Gerät gelöscht: ${here}.`);
         } catch (err) {
-          warn(err?.code === 'too_new' ? `Sicherung ist neuer als ${app.name}` : `${app.name}-Daten in der Sicherung sind beschädigt`, `${why(err).trim() || 'Der Abschnitt ist nicht lesbar.'} Es wurde nichts geändert.`);
+          trace(app, err);
+          warn('Sicherung nicht eingespielt', `${err?.code === 'too_new' ? '' : `Die ${app.name}-Daten darin sind beschädigt. `}Es wurde nichts geändert.${why(err) || ' Der Abschnitt ist nicht lesbar.'}`);
           return;
         }
       }
+      const when = new Date(data.date);
       const yes = await confirmSheet(win, {
         title: 'Sicherung einspielen?', ok: 'Einspielen', danger: true,
-        text: `Stand vom ${new Date(data.date).toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })}. Alle jetzigen Dateien, Einstellungen und App-Daten werden ersetzt; danach startet fableOS neu.${notes.length ? ` ${notes.join(' ')}` : ''}`,
+        text: `${Number.isNaN(when.getTime()) ? '' : `Stand vom ${when.toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })}. `}Alle jetzigen Dateien, Einstellungen und App-Daten werden ersetzt; danach startet fableOS neu.${notes.length ? ` ${notes.join(' ')}` : ''}`,
       });
       if (!yes) return;
       for (const { app, mod, section } of plans) {
         try { await mod.restoreProfileBackup(section); } catch (err) {
-          warn(err?.code === 'conflict' ? `${app.name} ist in einem anderen Fenster geöffnet` : 'Sicherung nicht eingespielt', `${why(err).trim() || `${app.name} ließ sich nicht einspielen.`} Dateien und Einstellungen wurden nicht verändert.`);
+          trace(app, err);
+          warn(err?.code === 'conflict' ? `${app.name} ist in einem anderen Fenster geöffnet` : 'Sicherung nicht eingespielt', `Dateien und Einstellungen wurden nicht verändert.${why(err) || ` ${app.name} ließ sich nicht einspielen.`}`);
           return;
         }
       }
+      sys.wm.ready = false;                     // die jetzige Fenstersitzung beim Neustart nicht über die eingespielte schreiben
       try {
         for (const k of Object.keys(localStorage)) if (k.startsWith('fableos.')) localStorage.removeItem(k);
         for (const [k, v] of Object.entries(data.local || {})) if (k.startsWith('fableos.') && typeof v === 'string') localStorage.setItem(k, v);
