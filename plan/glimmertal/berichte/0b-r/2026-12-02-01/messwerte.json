@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:8002",
-  "root": "/Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/0b-r",
+  "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/0b-r",
   "when": "2026-12-02T12:09:35.850Z",
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
   "gl": {

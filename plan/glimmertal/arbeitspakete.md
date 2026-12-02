@@ -9,8 +9,8 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 **Phase 0 · Machbarkeit**
 
 - [x] 0A · Store und Prüfbasis (I) · 02.12.2026 · Commit `0dc7a00` · [Bericht](berichte/0a/2026-12-02-01/BERICHT.md) · [Aufbau aus frischer Arbeitskopie](berichte/0a/2026-12-02-02/BERICHT.md)
-- [x] 0B-W · Welt (W) · 02.12.2026 · Commit `7ed78ca`, zusammengeführt in `a85159e` · [Übergabe](berichte/0b-w/2026-12-02-01/BERICHT.md) · [Integrationslauf](berichte/0e/2026-12-02-02/BERICHT.md) · Abgleich mit `render/mesh.js` folgt mit 0B-R
-- [ ] 0B-R · Darstellung (R)
+- [x] 0B-W · Welt (W) · 02.12.2026 · Commit `7ed78ca`, zusammengeführt in `a85159e` · [Übergabe](berichte/0b-w/2026-12-02-01/BERICHT.md) · [Integrationslauf](berichte/0e/2026-12-02-02/BERICHT.md) · [Randtest mit `render/mesh.js`](berichte/0b-r/2026-12-02-02/BERICHT.md)
+- [x] 0B-R · Darstellung (R) · 02.12.2026 · Commit `be751aa`, zusammengeführt in `d344bc5` · [Übergabe](berichte/0b-r/2026-12-02-01/BERICHT.md) · [Integrationslauf](berichte/0b-r/2026-12-02-02/BERICHT.md)
 - [x] 0B-U · Bedienung (U) · 02.12.2026 · Commit `6d60bf2` · [Übergabe](berichte/0b-u/2026-12-02-01/BERICHT.md) · [Integrationslauf](berichte/0b-u/2026-12-02-02/BERICHT.md) · Zielanzeige mit echter Welt folgt in 0E
 - [x] 0B-S · Spielregeln (S) · 02.12.2026 · Commit `ab10c4e`, zusammengeführt in `b034f46` · [Übergabe](berichte/0b-s/2026-12-02-01/BERICHT.md) · [Integrationslauf](berichte/0e/2026-12-02-02/BERICHT.md)
 - [x] 0C-P · Editorablage (P) · 02.12.2026 · Commit `d9c3a53`, zusammengeführt in `e02cd93` · [Übergabe](berichte/0c-p/2026-12-02-02/BERICHT.md) · [Integrationslauf](berichte/0c-p/2026-12-02-03/BERICHT.md) · [Lauf mit echter Ortsprüfung](berichte/0e/2026-12-02-01/BERICHT.md)

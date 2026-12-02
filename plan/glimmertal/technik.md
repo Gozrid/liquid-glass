@@ -130,7 +130,7 @@ Checkpoint = { format, generator, worldId, seed, bounds, rev, places,
 | `world/collision.js` | `raycast(world,origin,direction,maxDistance) → {hit,adjacent} oder null`, `moveBody(world,body,velocity,dt) → body` | Der Blickstrahl schreitet von Blockgrenze zu Blockgrenze. `hit` ist das Abbauziel, `adjacent` die leere Nachbarzelle zum Setzen. Die Figur kollidiert mit den als fest definierten Blöcken. Die Gastgeberin prüft dieselbe Reichweite und Kollision wie die Vorschau. |
 | `ui/input.js` | `attachInput(surface,{onMove,onLook,onAction}) → dispose` | Liefert Bewegungsachsen und Blickänderung sowie einmalige Auslöser. Tastatur und Touch verwenden dieselbe Bedeutung. Beim Fokusverlust Bewegung zurücksetzen. |
 | `render/renderer.js` | `createRenderer(canvas,{blocks}) → {submitChunk,dropChunk,draw,dispose}` | Liest Kamerazustand, sichtbare Figuren und Chunk-Schnappschüsse. `dropChunk` gibt die betreffenden GPU-Puffer frei. `dispose` beendet ebenfalls offene Worker-Aufträge. |
-| `render/mesh.js` | `buildMesh(input) → {chunkPos,jobId,opaque,transparent}` | Beide Teilnetze enthalten `positions: Float32Array`, `normals: Int8Array` (Achsenwerte −1/0/1), `material: Uint16Array`, `light: Uint8Array` und `indices: Uint32Array`. Positionen sind relativ zum Teilstück. Das Material bestimmt die Atlas-Kachel, die Texturkoordinaten ergeben sich aus Flächennormale und Blockposition. |
+| `render/mesh.js` | `buildMesh(input, materials, { merge = true }) → {chunkPos,jobId,opaque,transparent,faces}` | `materials` ist `materialsFrom(blocks)` oder die Blocktabelle. `faces = { opaque, transparent, total }` zählt die Blockflächen vor dem Zusammenfassen, jedes Teilnetz nennt zusätzlich `quads` und `faces`. Beide Teilnetze enthalten `positions: Float32Array`, `normals: Int8Array` (Achsenwerte −1/0/1), `material: Uint16Array`, `light: Uint8Array` und `indices: Uint32Array`. Positionen sind relativ zum Teilstück. Das Material bestimmt die Atlas-Kachel, die Texturkoordinaten ergeben sich aus Flächennormale und Blockposition. |
 
 **Teilstücke.** Version 1 verwendet 16³ Zellen. `floor(n/16)` liefert die Teilstückkoordinate auch westlich des Ursprungs. Der lokale Index ist `x + 16*(z + 16*y)`. Endliche Weltgrenzen stehen im Spielstand. Die Gastgeberin lehnt Aktionen außerhalb ab. Die Simulationsabfrage soll Rand und Untergrund so begrenzen, dass Figuren die Welt nicht verlassen. Die Mesh-Abfrage darf außerhalb liegenden Raum für sichtbare Außenflächen als Luft lesen.
 
@@ -320,8 +320,19 @@ draw({ camera, actors, sky, time, marks })
   sky    = { color: [r,g,b] 0–1, light: 0–1 }
   marks  = [{ pos: [x,y,z], kind: 'hit' | 'adjacent' }…]  Zielvorschau als Rahmen um die Zelle
 resize(width, height, dpr)
-stats() → { chunks, pendingJobs, triangles, frameMs }
+stats() → { chunks, pendingJobs, triangles, frameMs, mode, queued, inFlight, discarded, meshed, gpu, gpuBytes, cpuBytes, contextLosses, disposed }
+mode() → 'worker' | 'main' | 'off'      meshOf([cx,cy,cz]) → { jobId, faces, quads } oder null
 ```
+
+Festlegungen aus der Lieferung 0B-R (02.12.2026):
+
+- **Optionen.** `createRenderer(canvas, { blocks, createWorker?, maxInFlight = 4, workerTimeout = 2000, fogFar = 112, minLight = 0.16, mainBudgetMs = 6 })`. Startet der Worker nicht oder antwortet er nicht rechtzeitig, rechnet der Hauptfaden dieselben Flächen.
+- **Aufträge.** Je Teilstück gilt nur die zuletzt eingereichte Auftragsnummer. Eine verspätete ältere Antwort wird verworfen, weitere Änderungen fassen sich im wartenden Auftrag zusammen.
+- **Zeit.** `draw({ time })` zählt in Sekunden und bewegt nur die Figuren.
+- **Kamera und Blickstrahl.** `camera.update(pose, raycast?)` erwartet `raycast(origin, direction, maxDistance) → { distance, … } oder null`. Die Sitzung übergibt `(o, d, m) => raycast(world, o, d, m)`.
+- **Pflichten der Sitzung.** Bei jeder Größenänderung `resize(cssBreite, cssHöhe, devicePixelRatio)` aufrufen. Teilstücke außerhalb der Sichtweite mit `dropChunk` freigeben, der Renderer verdrängt nichts von sich aus. `fogFar` passend zur Sichtweite wählen.
+- **Kontext.** Der Renderer holt den WebGL-2-Kontext mit Kantenglättung. Nach einem Kontextverlust lädt er die Netze aus dem Hauptspeicher neu hoch.
+- **Mit 1W** reicht die Sitzung bei Lichtänderungen über Teilstückgrenzen auch die Nachbarstücke neu ein. `world.applyChanges` meldet sie bereits.
 
 `render/camera.js` exportiert `createCamera({ mode }) → { mode, setMode, update(pose, raycast?) → camera }` mit den Arten `shoulder` (Vorgabe) und `first`. Die Schulterkamera rückt vor Wänden an die Figur heran, wenn sie eine `raycast`-Funktion erhält.
 

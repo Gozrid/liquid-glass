@@ -17,6 +17,8 @@ const M = await import(mod('glimmer/sim/movement.js'));
 const F = await import(mod('glimmer/place-format.js'));
 const { default: weidenhang, WEIDENHANG_ORIGIN } = await import(mod('glimmer/content/places/weidenhang.js'));
 const { newWorld, hashState, assertCheckpoint } = await import(mod('glimmer/state.js'));
+const { buildMesh, materialsFrom } = await import(mod('glimmer/render/mesh.js'));
+const { chunksIn } = await import(mod('glimmer/world/coords.js'));
 
 const physics = { moveBody, BODY };
 const wire = (v) => JSON.parse(JSON.stringify(v));
@@ -193,4 +195,47 @@ test('Sprung auf eine Stufe und Blickstrahl auf den gesetzten Block', () => {
   const feet = state.actors[a].pos.map(Math.floor);
   const blocked = sim.submitAction({ actorId: a, actionId: 2, kind: 'block.set', payload: { pos: feet, blockId: 'block.plank' } });
   assert.equal(blocked.result.reason, world.getBlock(...feet) === 'block.air' ? 'blocked_by_actor' : 'occupied');
+});
+
+test('Randtest Welt und Darstellung: meshInput der echten Welt ergibt in buildMesh die erwarteten Flächen', () => {
+  const edge = edgePlace();
+  const blocks = createBlocks();
+  const meta = edge.worlds.void;
+  const world = createWorld({ meta, places: [{ origin: edge.origin, place: edge.place }], blocks });
+  const materials = materialsFrom(blocks);
+  const want = edge.expect.void.faces;
+  const faces = (pos, opts) => buildMesh(world.meshInput(pos, 1), materials, opts).faces.total;
+  assert.equal(faces([0, 0, 0]), want.chunk0, 'Teilstück 0');
+  assert.equal(faces([1, 0, 0]), want.chunk1, 'Teilstück 1');
+  let total = 0;
+  let quads = 0;
+  for (const pos of chunksIn(meta.bounds)) {
+    const mesh = buildMesh(world.meshInput(pos, 2), materials);
+    total += mesh.faces.total;
+    quads += mesh.opaque.quads + mesh.transparent.quads;
+    assert.deepEqual(mesh.chunkPos, pos);
+    assert.equal(mesh.jobId, 2);
+  }
+  assert.equal(total, want.total, 'alle Teilstücke der Prüfwelt');
+  assert.ok(quads > 0 && quads <= total, 'zusammengefasste Vierecke');
+  assert.equal(faces([0, 0, 0], { merge: false }), want.chunk0, 'ohne Zusammenfassen dieselbe Zahl');
+  // nach einer Änderung am Rand liefern beide betroffenen Teilstücke neue Flächen
+  const touched = world.applyChanges([{ pos: [15, 1, 0], blockId: 'block.stone' }]);
+  assert.ok(touched.some((c) => c.join() === '0,0,0') && touched.some((c) => c.join() === '1,0,0'), touched.join(' | '));
+  const after = faces([0, 0, 0]) + faces([1, 0, 0]);
+  assert.ok(after > want.total, `mehr Flächen nach dem Setzen: ${after}`);
+});
+
+test('Hofwelt: jedes Teilstück der Phase-0-Grenzen lässt sich zu einem Netz rechnen', () => {
+  const { world, blocks } = hofWorld();
+  const materials = materialsFrom(blocks);
+  let faces = 0;
+  let filled = 0;
+  for (const pos of chunksIn(world.bounds)) {
+    const mesh = buildMesh(world.meshInput(pos, 1), materials);
+    faces += mesh.faces.total;
+    if (mesh.faces.total) filled += 1;
+  }
+  assert.ok(filled > 100, `gefüllte Teilstücke: ${filled}`);
+  assert.ok(faces > 30000, `Flächen: ${faces}`);
 });

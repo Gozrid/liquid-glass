@@ -100,6 +100,8 @@ export default [
       'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/content/places/weidenhang.js',
       'glimmer/content/blocks.js', 'glimmer/content/catalog.js',
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/chunks.js', 'glimmer/world/collision.js',
-      'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js'],
+      'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js',
+      'glimmer/render/mesh.js', 'glimmer/render/mesh-worker.js', 'glimmer/render/atlas.js', 'glimmer/render/actors.js',
+      'glimmer/render/camera.js', 'glimmer/render/renderer.js'],
   },
 ];
