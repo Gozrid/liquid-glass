@@ -8,7 +8,8 @@
 // createSimulation({ world, state, rules = baseRules, config, physics, blocks = world.blocks })
 //   → { step, submitAction, applyDelta, flush, setClock, readState }
 //   world   Schnittstelle aus 8.3 (getBlock, getIndex, inBounds, applyChanges, edits); spiegelt state.blockEdits schon wider
-//   state   Checkpoint (8.4), wird kopiert · config = { reach: 5, tickRate: 20 } · physics = { moveBody, BODY }
+//   state   Checkpoint (8.4), wird kopiert · config = { reach: 5, tickRate: 20 }
+//   physics = { moveBody, BODY, raycast } aus world/collision.js; raycast braucht nur thread.hold (technik.md 10.3)
 //   blocks  Blocktabelle { list, index } (8.2) – Zusatz zu 8.4, ersatzweise world.blocks
 // step(dt, inputs) → { tick, actors }               bewegt die Figuren und die Uhr (laufender Stand), erzeugt keine Revision
 // submitAction(action) → { result, delta, chunks }  delta null bei Wiederholung, überholter ID oder unbekannter Figur
@@ -25,18 +26,23 @@
 //   Regeln schreiben nie in actors, clock oder lastActions; ein solcher Datensatz wirft, nichts ändert sich.
 // ctx   = { world, blocks, state (nur lesen, Figuren und Uhr im laufenden Stand), actor, config, physics }
 // baseRules (eingefroren): block.set, block.remove, ghost.set, ghost.remove, ghost.accept, ghost.clear (sim/building.js),
-//   inventory.bar (hier), look.set, gesture.show, gesture.stop (sim/clock.js). Nutzdaten, Prüfreihenfolge: die Regeln dort.
+//   inventory.bar (hier), look.set, gesture.show, gesture.stop (sim/clock.js), thread.hold, thread.release (sim/thread.js).
+//   Nutzdaten, Prüfreihenfolge: die Regeln dort. inventory.bar nimmt jede Kennung mit knownItem(blocks, id) an (10.3):
+//   Blöcke außer Luft und Gegenstände aus content/items.js. block.set bleibt auf Blöcke beschränkt, ein Gegenstand ohne
+//   Block ergibt dort no_material (nach occupied und blocked_by_actor, sim/building.js).
 // Hilfen für Regeln: isCell, inReach, actorInCell, checkTarget, blockDef, hasFields, AIR (aus sim/building.js), REASONS
 
 import { stepActor, MAX_DT } from './movement.js';
 import { inventoryOf, inventoryRecord, isBar } from './inventory.js';
-import { AIR, isCell, blockDef, hasFields, buildingRules } from './building.js';
+import { isCell, hasFields, buildingRules } from './building.js';
 import { figureRules } from './clock.js';
+import { threadRules, knownItem } from './thread.js';
 
 export { AIR, isCell, inReach, actorInCell, checkTarget, blockDef, hasFields } from './building.js';
-/** Feste Ablehnungsgründe (technik.md 8.4, 9.1), nur anhängen. Die Prüfreihenfolge legt jede Regel fest. */
+/** Feste Ablehnungsgründe (technik.md 8.4, 9.1, 10.3), nur anhängen. Die Prüfreihenfolge legt jede Regel fest. */
 export const REASONS = Object.freeze(['unknown_actor', 'unknown_kind', 'stale_action', 'out_of_bounds', 'out_of_reach',
-  'occupied', 'blocked_by_actor', 'no_material', 'nothing_there', 'not_breakable', 'invalid', 'too_many', 'no_ghost']);
+  'occupied', 'blocked_by_actor', 'no_material', 'nothing_there', 'not_breakable', 'invalid', 'too_many', 'no_ghost',
+  'locked', 'no_sight', 'not_lit', 'own_thread', 'not_tillable', 'not_soil']);
 const DEFAULTS = { reach: 5, tickRate: 20 };
 const FIELDS = ['actors', 'lastActions'];        // Sammlungen, die gleichnamige Felder des Zwischenstands ersetzen
 const SIM_ONLY = ['actors', 'clock', 'lastActions'];   // schreibt allein die Simulation, nie eine Regel
@@ -56,10 +62,10 @@ function canon(v) {
 const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 
 // ---------------------------------------------------------------------------
-// Regeln der Phasen 0 und 1
+// Regeln der Phasen 0, 1 und 1K
 // ---------------------------------------------------------------------------
-/** Ein Gegenstand der Phase 1 ist ein Block der Tabelle außer Luft. */
-const isItem = (ctx, id) => id !== AIR && !!blockDef(ctx, id);
+/** Ein Gegenstand ist ein Block der Tabelle außer Luft oder ein Eintrag aus content/items.js (technik.md 10.1). */
+const isItem = (ctx, id) => !!knownItem(ctx.blocks, id);
 
 export const baseRules = Object.freeze({
   ...buildingRules,
@@ -70,6 +76,7 @@ export const baseRules = Object.freeze({
     return { records: [inventoryRecord(actorId, { ...inventoryOf(ctx.state, actorId), bar })] };
   },
   ...figureRules,
+  ...threadRules,
 });
 
 // ---------------------------------------------------------------------------
