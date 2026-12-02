@@ -109,3 +109,36 @@ test('Ausstattung des Hofs: alles darin ist ein bekannter Block oder Gegenstand'
   assert.equal(WORLD.kit.coins, 100);
   assert.ok(R.toolOf({ items: WORLD.kit.each }, 'hoe') && R.toolOf({ items: WORLD.kit.each }, 'can'));
 });
+
+test('Neue Welt: beginnt auf Inhaltsstand 2 mit Ausstattung je Figur, Münzen und Tagesdatensätzen und braucht kein Heben', async () => {
+  const C = await import(mod('glimmer/content/catalog.js'));
+  const S = await import(mod('glimmer/state.js'));
+  const M = await import(mod('glimmer/save/migrations.js'));
+  const K = await import(mod('glimmer/save/codec.js'));
+  const { validatePlace } = await import(mod('glimmer/place-format.js'));
+  const { inventoryOf } = await import(mod('glimmer/sim/inventory.js'));
+  const { energyOf, dayOf } = await import(mod('glimmer/sim/clock.js'));
+  assert.equal(C.WORLD.content, M.CONTENT, 'der Katalog nennt den aktuellen Inhaltsstand');
+
+  const start = C.worldStart();
+  assert.deepEqual(start.startItems, { ...C.WORLD.startItems, ...C.WORLD.kit.each });
+  assert.deepEqual(start.bar, [...C.HOTBAR, ...Object.keys(C.WORLD.kit.each), null, null]);
+  assert.deepEqual(start.records, { purse: { main: { coins: 100 } }, calendar: { main: { day: 1 } }, farmday: { main: { day: 1 } }, tradeday: { main: { day: 1 } } });
+  assert.deepEqual(C.worldStart({ without: ['item.seed.carrot'] }).bar.filter(Boolean).length, 6, 'ohne die Saat: vier Blöcke, Hacke, Kanne');
+
+  const blocks = C.blockTable();
+  const cp = S.newWorld({ generator: C.WORLD.generator, bounds: C.WORLD.bounds, places: C.worldPlaces(), ...start, name: 'Neu' });
+  K.validateWorld(cp, { blocks, validatePlace });
+  assert.deepEqual(cp.records.world.info, { name: 'Neu', content: 2 });
+  assert.equal(M.contentOf(cp), 2);
+  assert.equal(M.upgradeContent(cp, { patches: [], kit: C.WORLD.kit, getBlock: () => 'block.air' }), null, 'nichts zu heben');
+  assert.equal(dayOf(cp), 1);
+  for (const id of Object.keys(cp.actors)) {
+    assert.deepEqual(inventoryOf(cp, id).items, start.startItems);
+    assert.deepEqual(energyOf(cp, id), { value: 100, max: 100 }, 'volle Kraft ohne eigenen Datensatz');
+  }
+  // Ohne Namen heißt eine Welt mit Inhaltsstand 'Glimmertal' (validateWorld verlangt einen Namen in info)
+  const plainWorld = S.newWorld({ generator: C.WORLD.generator, bounds: C.WORLD.bounds, places: C.worldPlaces(), ...start });
+  assert.deepEqual(plainWorld.records.world.info, { name: 'Glimmertal', content: 2 });
+  K.validateWorld(plainWorld, { blocks, validatePlace });
+});

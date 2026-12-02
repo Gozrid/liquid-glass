@@ -6,18 +6,28 @@
 //                                               und kit = { each, shared, coins }: Ausstattung des Hofs (technik.md 11.11)
 // worldPlaces(overrides?) → [{ origin, place }] Ortsliste einer neuen Welt; overrides = { [placeId]: PlaceV1 } ersetzt einen
 //                                               mitgelieferten Ort durch einen Entwurf aus dem Baumeister
+//                                               content = Inhaltsstand, mit dem neue Welten beginnen (gleich CONTENT aus
+//                                               save/migrations.js, technik.md 11.10)
 // HOTBAR                                        Reihenfolge der Blöcke in der Schnellleiste
 // startBar() → [itemId oder null × 9]          Leiste einer neuen Figur (technik.md 9.7)
+// worldStart({ tick?, startItems?, without? }) → { startItems, bar, content, records }   Angaben für newWorld, mit denen eine
+//                                               neue Welt auf dem aktuellen Inhaltsstand beginnt (technik.md 11.11): Startmaterial
+//                                               samt kit.each je Figur (ohne die Kennungen aus without), Leiste, Münzen und die
+//                                               Tagesdatensätze calendar, farmday und tradeday zum Tag der Startzeit tick
 // CHAPTERS                                      mitgelieferte Kapitel nach ID (technik.md 10.7): die Hofprobe 'fadenprobe'
 // chapterOf(checkpoint) → Chapter oder null     erstes Kapitel, zu dem der Stand einen Datensatz in story trägt
-// chapterWorld(chapter) → { seed, name, places, startItems, records }   Angaben für newWorld, mit denen eine Welt dieses
-//                                               Kapitels beginnt: seine Orte nach den mitgelieferten (so liegt das Saatgut über
-//                                               der Luft des Stollens), dazu die Datensätze story und ability
+// chapterWorld(chapter) → { seed, name, places, startItems, bar, content, records }   Angaben für newWorld, mit denen eine
+//                                               Welt dieses Kapitels beginnt: seine Orte nach den mitgelieferten (so liegt das
+//                                               Saatgut über der Luft des Stollens), die Datensätze story und ability und alles
+//                                               aus worldStart. Saat, die ein Saatgutbündel des Kapitels ausgibt, gehört nicht
+//                                               zur Ausstattung: Sie soll geholt werden.
 
 import { BLOCKS, createBlocks } from './blocks.js';
 import weidenhang, { WEIDENHANG_ORIGIN } from './places/weidenhang.js';
 import stollen, { STOLLEN_ORIGIN } from './places/stollen.js';
 import fadenprobe from './chapters/fadenprobe.js';
+import { SEED_SOURCES } from './farm.js';
+import { timeOf } from '../sim/clock.js';
 
 export const blockTable = () => createBlocks(BLOCKS);
 
@@ -39,11 +49,28 @@ export const WORLD = Object.freeze({
     shared: Object.freeze({ 'block.bed': 2, 'block.crate': 1, 'block.workbench': 1, 'block.trough': 1 }),
     coins: 100,
   }),
+  content: 2,
 });
 
 export const HOTBAR = Object.freeze(['block.plank', 'block.stone', 'block.grass', 'block.lantern']);
 
 export const startBar = () => Array.from({ length: 9 }, (_, i) => HOTBAR[i] ?? null);
+
+export function worldStart({ tick = 0, startItems = WORLD.startItems, without = [] } = {}) {
+  const each = Object.fromEntries(Object.entries(WORLD.kit.each).filter(([id]) => !without.includes(id)));
+  const bar = startBar();
+  for (const id of Object.keys(each)) {
+    const free = bar.indexOf(null);
+    if (free >= 0 && !bar.includes(id)) bar[free] = id;
+  }
+  const { day } = timeOf(tick);
+  return {
+    startItems: { ...startItems, ...each },
+    bar,
+    content: WORLD.content,
+    records: { purse: { main: { coins: WORLD.kit.coins } }, calendar: { main: { day } }, farmday: { main: { day } }, tradeday: { main: { day } } },
+  };
+}
 
 export function worldPlaces(overrides = {}) {
   return WORLD.places.map(({ placeId, origin }) => {
@@ -63,12 +90,17 @@ export function chapterOf(checkpoint) {
 
 export function chapterWorld(chapter) {
   const w = chapter.world;
+  const handed = w.places.flatMap(({ place }) => place.palette).map((blockId) => SEED_SOURCES[blockId]?.itemId).filter(Boolean);
+  const start = worldStart({ startItems: w.startItems, without: handed });
   return {
     seed: w.seed,
     name: w.name,
     places: [...worldPlaces(), ...JSON.parse(JSON.stringify(w.places))],
-    startItems: { ...w.startItems },
+    startItems: start.startItems,
+    bar: start.bar,
+    content: start.content,
     records: {
+      ...start.records,
       story: { [chapter.id]: { step: chapter.steps[0].id, done: [] } },
       ability: Object.fromEntries(w.abilities.map((id) => [id, { from: chapter.id }])),
     },

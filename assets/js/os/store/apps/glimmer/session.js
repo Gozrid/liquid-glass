@@ -28,7 +28,7 @@ import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
 import { mountLobby, mountChoice, describePause } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
-import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, startBar, chapterWorld } from './content/catalog.js';
+import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld } from './content/catalog.js';
 import { DEFAULT_LOOKS } from './content/looks.js';
 import { validatePlace } from './place-format.js';
 import { openDb } from './save/db.js';
@@ -303,8 +303,7 @@ export function createSession({ win, root, args = {} }) {
     const t = token;
     try {
       const checkpoint = newWorld({
-        generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(), startItems: WORLD.startItems,
-        name, bar: startBar(), looks: DEFAULT_LOOKS,
+        generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(), ...worldStart(), name, looks: DEFAULT_LOOKS,
       });
       const store = await (await library()).create(checkpoint, { actorId: firstActor(checkpoint) });
       if (!alive(t)) { store.close?.(); return; }
@@ -316,7 +315,7 @@ export function createSession({ win, root, args = {} }) {
   }
   /** Zwischenstand einer neuen Welt aus einem Kapitel: seine Landschaft, seine Orte nach den mitgelieferten, seine Datensätze. */
   const chapterStart = (chapter) => newWorld({
-    generator: WORLD.generator, bounds: WORLD.bounds, ...chapterWorld(chapter), bar: startBar(), looks: DEFAULT_LOOKS,
+    generator: WORLD.generator, bounds: WORLD.bounds, ...chapterWorld(chapter), looks: DEFAULT_LOOKS,
   });
   /** Startmenü → Hofprobe: jede Wahl legt eine neue Welt an. volatile: ohne Speicher, sie besteht bis zum Schließen. */
   async function openProbe({ volatile = false } = {}) {
@@ -385,8 +384,7 @@ export function createSession({ win, root, args = {} }) {
   async function openVolatile(overrides = {}, { seed, name = null } = {}) {
     const t = token;
     const checkpoint = newWorld({
-      seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), startItems: WORLD.startItems,
-      name, bar: startBar(), looks: DEFAULT_LOOKS,
+      seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), ...worldStart(), name, looks: DEFAULT_LOOKS,
     });
     const store = createVolatileStore({ actorId: firstActor(checkpoint) });
     await store.put(checkpoint);
@@ -401,8 +399,8 @@ export function createSession({ win, root, args = {} }) {
     try {
       await pruneTests(l, null);
       const checkpoint = newWorld({
-        seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), startItems: WORLD.startItems,
-        name, bar: startBar(), looks: DEFAULT_LOOKS, test: true,
+        seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), ...worldStart(), name, looks: DEFAULT_LOOKS,
+        test: true,
       });
       const store = await l.create(checkpoint, { actorId: firstActor(checkpoint) });
       if (!alive(t)) { store.close?.(); return; }
