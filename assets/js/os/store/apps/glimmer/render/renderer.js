@@ -9,7 +9,8 @@
 //   dropChunk([cx,cy,cz]) gibt die GPU-Puffer frei und verwirft wartende Aufträge des Teilstücks.
 //   draw({ camera, actors, sky, time, marks, lights })
 //     camera  aus camera.js
-//     actors  [{ id, slot, pos, yaw, pitch, look?, held?, gesture? }] – Aussehen, gehaltener Block und Geste wie in actors.js
+//     actors  [{ id, slot, pos, yaw, pitch, look?, held?, gesture?, hidden? }] – Aussehen, gehaltener Block und Geste wie in actors.js;
+//             hidden: wird nicht gezeichnet, zählt aber als Partnerin einer Umarmung
 //     sky     { color: [r,g,b] 0–1, light: 0–1 } oder skyAt(minute) aus sky.js mit sun, moon, stars, zenith und tint.
 //             Fehlen die Zusätze, zeichnet der Renderer einen sanften Verlauf aus color, ohne Sonne, Mond und Sterne.
 //     time    Sekunden (Bewegung der Figuren, Gesten, Funkeln, Pulsieren)

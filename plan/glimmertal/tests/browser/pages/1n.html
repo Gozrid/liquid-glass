@@ -27,8 +27,17 @@ import { sampleDeltas } from '../../fixtures/store-contract.mjs';
 
 const root = document.getElementById('root');
 const syncLine = document.getElementById('sync');
-const profile = createMemoryProfile();
-const lib = createMemoryLibrary({ profile, applyDeltas, hashState });
+// ?store=idb: derselbe Ablauf gegen den echten Weltspeicher aus 1P auf IndexedDB (technik.md 9.9 „Speicher“).
+const REAL = new URLSearchParams(location.search).get('store') === 'idb';
+let lib;
+if (REAL) {
+  const G = '../../../../../assets/js/os/store/apps/glimmer/';
+  const [{ openDb }, { createWorldLibrary }, { validateWorld }, { validatePlace }, { blockTable }] = await Promise.all([
+    import(`${G}save/db.js`), import(`${G}save/world-store.js`), import(`${G}save/codec.js`), import(`${G}place-format.js`), import(`${G}content/catalog.js`),
+  ]);
+  const blocks = blockTable();
+  lib = createWorldLibrary({ db: await openDb(), applyDeltas, hashState, validate: (cp) => validateWorld(cp, { blocks, validatePlace }) });
+} else lib = createMemoryLibrary({ profile: createMemoryProfile(), applyDeltas, hashState });
 const lab = {};
 let cur = null;
 
@@ -47,8 +56,11 @@ lab.seed = async ({ checkpoint, common = 0, fork = 0, actorId }) => {
   const base = sampleDeltas(checkpoint, common);
   for (const d of [...base, ...branch(checkpoint, fork, common)]) store.append(d);
   await store.flush();
+  await store.close();                              // der echte Speicher gibt eine Welt nur einmal heraus
   const opened = await lib.open(checkpoint.worldId);
-  return opened.head();
+  const head = opened.head();
+  await opened.close();
+  return head;
 };
 lab.list = () => lib.list();
 
@@ -103,20 +115,23 @@ function wire({ role, store, heartbeat, silence, cutAt }) {
 }
 
 lab.start = async ({ role, worldId = null, heartbeat = 0, silence = 0, cutAt = 0 }) => {
-  lab.stop();
+  await lab.stop();
   const store = role === 'host' ? await lib.open(worldId) : lib.guest();
   cur = wire({ role, store, heartbeat, silence, cutAt });
   syncLine.textContent = 'Abgleich: –';
   return true;
 };
-lab.stop = () => {
+lab.stop = async () => {
   if (!cur) return;
-  cur.lobby();
-  cur.choice?.dispose();
-  cur.sync.dispose();
-  cur.peer.close();
+  const s = cur;
   cur = null;
+  s.lobby();
+  s.choice?.dispose();
+  s.sync.dispose();
+  s.peer.close();
+  await s.store.close();
 };
+lab.real = REAL;
 /** Gemeinsam sichern wie die Gastgeberin: eigenen Stand schreiben, save(), danach bestätigen. */
 lab.save = async () => {
   const s = cur;

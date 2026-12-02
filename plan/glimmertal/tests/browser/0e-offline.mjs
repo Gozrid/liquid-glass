@@ -122,6 +122,8 @@ try {
   const againB = await storeInstall(B.page);
   t.check('ohne Server: Glimmertal ist installiert und öffnet sich über den Store', againA === false && againB === false && (await state(A)) === 'menu' && (await state(B)) === 'menu');
   await A.page.click(way('open'));
+  await A.page.fill(`${WIN} [data-field="world-name"]`, 'Ohne Netz');
+  await A.page.click(`${WIN} [data-act="create"]`);
   await B.page.click(way('join'));
   const link = await connect(A, B);
   metrics.connect = link;

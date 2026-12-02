@@ -3,36 +3,64 @@
 // verarbeitet die Nachrichten der Gegenstelle. Die Gastgeberin (role 'host') rechnet die Simulation im festen Schritt und
 // verschickt Stände. Das Gastgerät sendet Eingaben und spielt Bestätigtes ein.
 //
-// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, solo }) → {
+// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, solo }) → {
 //   receive(channel, message) → boolean     Nachrichten action, delta, result, move, pose
 //   setRunning(boolean)                     Uhr und Eingabe anhalten bzw. fortsetzen (Pause bei Verbindungsverlust)
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
 //   resync()                                nach einem erneuten Abgleich: offene Bauwünsche verwerfen
+//   setSave(kind)                           Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error'
+//   notify(text)                            kurze Meldung im HUD
+//   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
+//   closeViews() → boolean                  schließt Rad, Inventar und Figuren-Editor; true, wenn etwas offen war
 //   debug                                   Prüfhaken, siehe unten
 //   dispose()
 // }
 // send(channel, message) → boolean verschickt an die Gegenstelle (fehlt die Verbindung: false). solo: true lässt die
-// Gastgeberin ohne Gegenstelle laufen.
+// Gastgeberin ohne Gegenstelle laufen. onDelta(delta) meldet jede Revision dieses Geräts in ihrer Reihenfolge: die Sitzung
+// schreibt damit das Journal (technik.md 9.2).
 // Die Fläche `.glim-play` (stage.js) trägt Zeichenfläche, Touch-Ebene (input.js) und HUD. Eingaben hängen nur an ihr.
+//
+// Phase 1 (technik.md 9.4 bis 9.10): Die Datensätze inventory, look, gesture und ghost spiegelt die Partie aus den Deltas.
+// Uhrzeit und Himmel folgen dem Schritt der Simulation. Was eine Figur in der Hand hält, reist mit `move` und `pose`.
 
-import { blockTable, WORLD, HOTBAR } from './content/catalog.js';
+import { blockTable, WORLD, startBar } from './content/catalog.js';
+import { gestureDef, gestureActive } from './content/gestures.js';
 import { createWorld } from './world/chunks.js';
 import { moveBody, BODY } from './world/collision.js';
 import { createSimulation, baseRules } from './sim/actions.js';
-import { eyeOf, lookDir, PITCH_LIMIT } from './sim/movement.js';
+import { PITCH_LIMIT } from './sim/movement.js';
+import { barOf } from './sim/inventory.js';
+import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE } from './sim/clock.js';
+import { skyAt } from './render/sky.js';
+import { aimFrom, EYE } from './render/camera.js';
+import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
 import { attachInput } from './ui/input.js';
-import { mountHud, targetMarks } from './ui/hud.js';
+import { mountHud, targetMarks, mountInventory } from './ui/hud.js';
+import { mountAvatar, mountGestureWheel } from './ui/avatar.js';
+import { savePhoto } from './ui/photo.js';
 
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
 const MOVE_EVERY = 1000 / 30;   // ms zwischen zwei Bewegungsmeldungen des Gastgeräts
 const STALE_INPUT = 500;        // ms ohne Bewegungsmeldung, nach denen die andere Figur stehen bleibt
+// Schwaches Licht an der eigenen Figur (technik.md 9.4). Mit 4,5/0,3 lag es schon ab zwei Blöcken unter minLight des Renderers
+// (0,16): Boden und Wand in Griffweite waren in der Tiefe nicht heller als die Biegung zehn Blöcke voraus (Lichtprobe 1I).
+const OWN_GLOW = { radius: 6, strength: 0.45 };
+const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußpunkt
+const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
+const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
+const MIRRORED = ['inventory', 'look', 'gesture', 'ghost'];
+/** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
+const BAR_FALLBACK = Object.freeze(startBar());
 
 const lerp = (a, b, t) => a + (b - a) * t;
+const plain = (v) => JSON.parse(JSON.stringify(v));
+const cellKey = (c) => `${c[0]},${c[1]},${c[2]}`;
 
-export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, solo = false }) {
+export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, solo = false }) {
   const host = role === 'host';
   const blocks = blockTable();
+  const defOf = (blockId) => blocks.list[blocks.index[blockId]] || null;
   const meta = { seed: checkpoint.seed, generator: checkpoint.generator, bounds: checkpoint.bounds };
   const world = createWorld({ meta, places: checkpoint.places, blocks, edits: checkpoint.blockEdits });
   const config = { ...WORLD.config };
@@ -41,7 +69,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
 
   // ---------- Fläche ----------
-  const stage = createStage({ root, blocks, world, dataset: { view: 'play', role } });
+  const stage = createStage({ root, blocks, world, converge: true, dataset: { view: 'play', role } });
   const { el, camera } = stage;
   const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n) });
 
@@ -54,16 +82,21 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let offInput = null;
   const look = { yaw: checkpoint.actors[actorId].yaw, pitch: checkpoint.actors[actorId].pitch };
   const axes = { right: 0, forward: 0, jump: false };
-  const remote = { right: 0, forward: 0, jump: false, yaw: checkpoint.actors[otherId].yaw, pitch: checkpoint.actors[otherId].pitch, seq: -1, at: 0 };
+  const remote = { right: 0, forward: 0, jump: false, yaw: checkpoint.actors[otherId].yaw, pitch: checkpoint.actors[otherId].pitch, held: null, seq: -1, at: 0 };
   let moveSeq = 0;
   let moveAt = 0;
   let slot = 0;
-  let target = null;
+  let target = null;              // Zielblock
+  let ghostTarget = null;         // Bauvorschlag im Blick (Zelle)
+  let gaze = null;                // letzter Zielstrahl { eye, dir }
   let aimMode = 'break';          // welche Zelle die Zielanzeige rahmt: die zuletzt benutzte Art
+  let suggest = false;            // Vorschlagsart (technik.md 9.10)
   let frames = 0;
+  let shooting = false;
+  let shown = null;               // Kamera, Himmel und Punktlichter des letzten Bilds (Prüfhaken view, scene)
 
   // Stände der Figuren: prev/cur für die Gastgeberin (Zwischenbild im Schritt), Puffer mit Empfangszeit für das Gastgerät
-  const poseOf = (a) => ({ pos: [...a.pos], yaw: a.yaw, pitch: a.pitch });
+  const poseOf = (a, held = null) => ({ pos: [...a.pos], yaw: a.yaw, pitch: a.pitch, held });
   let cur = Object.fromEntries(Object.entries(checkpoint.actors).map(([id, a]) => [id, poseOf(a)]));
   let prev = cur;
   const buffer = [];              // { at, tick, actors }
@@ -71,31 +104,116 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let lastTick = checkpoint.clock?.tick || 0;
   const slots = Object.fromEntries(Object.entries(checkpoint.actors).map(([id, a]) => [id, a.slot]));
 
-  // ---------- Material und HUD ----------
-  let items = { ...(checkpoint.records?.inventory?.[actorId]?.items || {}) };
-  function refreshItems() {
-    items = { ...(sim.readState().records?.inventory?.[actorId]?.items || {}) };
-    paintSlots();
+  // ---------- Datensätze der Phase 1: Spiegel des bestätigten Stands ----------
+  const rec = { inventory: {}, look: {}, gesture: {}, ghost: {} };
+  let ghostCount = 0;
+  function loadRecords(state) {
+    for (const name of MIRRORED) rec[name] = plain(state.records?.[name] || {});
+    ghostCount = Object.keys(rec.ghost).length;
   }
-  // Die Leiste hat feste Plätze: erst die Reihenfolge aus dem Katalog, dann weiteres Material der Figur beim Start.
-  const barIds = [...HOTBAR, ...Object.keys(items).filter((id) => !HOTBAR.includes(id)).sort()].slice(0, 9);
-  const hotbar = () => barIds.map((blockId) => ({ blockId, count: items[blockId] || 0 }));
+  /** Übernimmt die Datensätze eines Deltas und meldet, welche Sammlungen sich geändert haben. */
+  function absorb(delta) {
+    const touched = new Set();
+    for (const r of delta.records || []) {
+      if (!MIRRORED.includes(r.collection)) continue;
+      if (r.value === null) delete rec[r.collection][r.id]; else rec[r.collection][r.id] = plain(r.value);
+      touched.add(r.collection);
+    }
+    if (touched.has('ghost')) ghostCount = Object.keys(rec.ghost).length;
+    if (touched.has('inventory')) paintSlots();
+    return touched;
+  }
+  loadRecords(checkpoint);
+
+  // ---------- Material, Leiste und HUD ----------
+  const inventory = () => rec.inventory[actorId] || { items: {} };
+  /** Neun Plätze: die eigene Ordnung der Figur, sonst die Reihenfolge des Katalogs. */
+  const hotbar = () => {
+    const inv = inventory();
+    return barOf(inv, BAR_FALLBACK).map((blockId) => (blockId ? { blockId, count: inv.items?.[blockId] || 0 } : null));
+  };
   function paintSlots() {
     hud.setSlots(hotbar(), slot);
+    if (views?.inventory.isOpen()) views.inventory.update(plain(inventory()));
   }
   function pickSlot(n) {
-    const len = barIds.length;
-    slot = ((Number(n) || 0) % len + len) % len;
+    slot = ((Number(n) || 0) % 9 + 9) % 9;
     offInput?.setSlot(slot);
     paintSlots();
   }
+  /** Was die eigene Figur gerade in der Hand hält: der gewählte Platz, solange davon etwas da ist. */
+  const heldOwn = () => { const s = hotbar()[slot]; return s && s.count > 0 ? s.blockId : null; };
+
+  // ---------- Flächen über der Partie: Gestenrad, Inventar, Figuren-Editor ----------
+  let views = null;
+  let avatar = null;
+  const calm = () => { axes.right = 0; axes.forward = 0; axes.jump = false; offInput?.release(); };
+  function closeAvatar() {
+    if (!avatar) return false;
+    const a = avatar;
+    avatar = null;
+    try { a.dispose(); } catch (err) { console.error('[glimmer] Figuren-Editor', err); }
+    return true;
+  }
+  /** Schließt die oberste offene Fläche. → true, wenn eine offen war */
+  function closeTop() {
+    if (closeAvatar()) return true;
+    if (views.wheel.isOpen()) { views.wheel.close(); return true; }
+    if (views.inventory.isOpen()) { views.inventory.close(); return true; }
+    return false;
+  }
+  function closeViews() {
+    let any = false;
+    while (closeTop()) any = true;
+    return any;
+  }
+  const viewOpen = () => !!avatar || views.wheel.isOpen() || views.inventory.isOpen();
+  function openInventory() {
+    if (!running || views.inventory.isOpen()) { views.inventory.close(); return; }
+    closeViews();
+    calm();
+    views.inventory.open(plain(inventory()));
+  }
+  function openWheel() {
+    if (!running || views.wheel.isOpen()) { views.wheel.close(); return; }
+    closeViews();
+    calm();
+    views.wheel.open();
+  }
+  function openAvatar() {
+    if (disposed || avatar) return;
+    closeViews();
+    calm();
+    const mine = rec.look[actorId] || null;
+    avatar = mountAvatar(el, {
+      look: mine ? plain(mine) : undefined, slot: slots[actorId], figure: mountFigure,
+      onSave: (next) => { closeAvatar(); request('look.set', { look: next }); },
+      onCancel: () => closeAvatar(),
+    });
+  }
+  function showGesture(kind) {
+    const def = gestureDef(kind);
+    if (!def) return;
+    if (views.wheel.isOpen()) views.wheel.close();
+    const payload = { kind };
+    if (def.target) {
+      const point = gazePoint();
+      if (!point) { hud.setStatus('Dafür brauchst du ein Ziel im Blick.'); return; }
+      payload.target = point;
+    }
+    request('gesture.show', payload);
+  }
+  views = {
+    inventory: mountInventory(el, { blocks, onBar: (bar) => request('inventory.bar', { bar }), onClose: () => {} }),
+    wheel: mountGestureWheel(el, { onPick: (kind) => showGesture(kind), onClose: () => {} }),
+  };
   paintSlots();
 
   // ---------- Aktionen ----------
   let counter = checkpoint.lastActions?.[actorId]?.actionId || 0;
   let pending = null;             // gesendete, noch nicht bestätigte Aktion
   let lastResult = null;          // Ergebnis der letzten eigenen Aktion
-  const waiting = [];             // Bauwünsche, die auf die Bestätigung der vorigen warten
+  const waiting = [];             // Wünsche, die auf die Bestätigung der vorigen warten
   function request(kind, payload) {
     if (!running) return false;
     if (pending) { if (waiting.length < 3) waiting.push({ kind, payload }); return true; }
@@ -108,6 +226,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     hud.setPending(true);
     send('reliable', { type: 'action', ...action });
   }
+  /** Eine Revision dieses Geräts: Spiegel nachführen, Journal benachrichtigen. */
+  function record(delta) {
+    absorb(delta);
+    try { onDelta(delta); } catch (err) { console.error('[glimmer] Journal', err); }
+  }
   /** Gastgeberin: Aktion prüfen und anwenden, Delta und Ergebnis an die Gegenstelle. → Ergebnis */
   function apply(action) {
     let out;
@@ -117,11 +240,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       out = { result: { actorId: action.actorId, actionId: action.actionId, accepted: false, reason: 'unknown_kind', rev: null }, delta: null, chunks: [] };
     }
     const { result, delta, chunks } = out;
-    if (delta) { send('reliable', { type: 'delta', ...delta }); stage.dirty(chunks); refreshItems(); }
+    if (delta) { send('reliable', { type: 'delta', ...delta }); stage.dirty(chunks); record(delta); }
     if (action.actorId !== actorId) send('reliable', { type: 'result', ...result });
     return result;
   }
-  /** Ergebnis der eigenen Aktion: Meldung bei Ablehnung, nächsten wartenden Bauwunsch absenden. */
+  /** Ergebnis der eigenen Aktion: Meldung bei Ablehnung, nächsten wartenden Wunsch absenden. */
   function settle(result) {
     lastResult = { actionId: result.actionId, accepted: !!result.accepted, reason: result.reason ?? null, rev: result.rev ?? null };
     pending = null;
@@ -130,9 +253,27 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const next = waiting.shift();
     if (next) request(next.kind, next.payload);
   }
+  const othersGhosts = () => Object.values(rec.ghost).filter((g) => g.by !== actorId).length;
   function act(name) {
+    if (viewOpen()) return;
+    if (name === 'accept') {
+      if (ghostTarget) request('ghost.accept', { pos: [...ghostTarget] });
+      else if (othersGhosts()) request('ghost.accept', { all: true });
+      else hud.setStatus('no_ghost');
+      return;
+    }
     if (name !== 'break' && name !== 'place') return;
     aimMode = name;
+    if (suggest) {
+      if (name === 'break') {
+        if (ghostTarget) request('ghost.remove', { pos: [...ghostTarget] }); else hud.setStatus('no_ghost');
+        return;
+      }
+      const s = hotbar()[slot];
+      if (!s || !target?.canPlace) return;
+      request('ghost.set', { pos: [...target.adjacent], blockId: s.blockId });
+      return;
+    }
     if (!target) return;
     if (name === 'break') { request('block.remove', { pos: [...target.hit] }); return; }
     const s = hotbar()[slot];
@@ -140,18 +281,42 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (s.count <= 0) { hud.setStatus('no_material'); return; }
     request('block.set', { pos: [...target.adjacent], blockId: s.blockId });
   }
+  function setSuggest(on) {
+    suggest = !!on;
+    hud.setMode({ suggest });
+    offInput?.setSuggest?.(suggest);
+  }
+  /** Nächstes Bild ohne HUD als PNG nach Bilder/Glimmertal/ (technik.md 9.10). */
+  async function photo() {
+    if (shooting || disposed) return null;
+    shooting = true;
+    try {
+      const blob = await stage.capture();
+      const saved = await savePhoto(blob);
+      if (!disposed) hud.setStatus(`Foto gesichert: ${saved.name}`);
+      return saved;
+    } catch (err) {
+      console.warn('[glimmer] Foto', err);
+      if (!disposed) hud.setStatus('Das Foto ließ sich nicht sichern.');
+      return null;
+    } finally { shooting = false; }
+  }
 
   // ---------- Eingabe ----------
   offInput = attachInput(el, {
     onMove(m) { axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; },
-    onLook(d) { if (running) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
+    onLook(d) { if (running && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
     onAction(name, detail) {
+      if (name === 'menu') { if (!closeTop()) onMenu(); return; }
       if (name === 'slot') pickSlot(detail);
       else if (name === 'camera') camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder');
-      else if (name === 'menu') onMenu();
+      else if (name === 'gesture') openWheel();
+      else if (name === 'inventory') openInventory();
+      else if (name === 'photo') photo();
+      else if (name === 'suggest') { if (running) setSuggest(!suggest); }
       else act(name);
     },
-  }, { slots: barIds.length });
+  }, { slots: 9 });
 
   // ---------- Nachrichten ----------
   function receive(channel, m) {
@@ -167,14 +332,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         let r;
         try { r = sim.applyDelta(delta); } catch (err) { console.warn('[glimmer] Delta verworfen', err); onGap(); return true; }
         if (r.gap) { onGap(); return true; }
-        if (r.applied) { stage.dirty(r.chunks); refreshItems(); }
+        if (r.applied) { stage.dirty(r.chunks); record(delta); }
         return true;
       }
       case 'result':
         if (!host && pending && m.actorId === actorId && m.actionId === pending.actionId) settle(m);
         return true;
       case 'move':
-        if (host && m.seq > remote.seq) Object.assign(remote, { right: m.axes?.right || 0, forward: m.axes?.forward || 0, jump: !!m.axes?.jump, yaw: m.yaw, pitch: m.pitch, seq: m.seq, at: performance.now() });
+        if (host && m.seq > remote.seq) {
+          Object.assign(remote, { right: m.axes?.right || 0, forward: m.axes?.forward || 0, jump: !!m.axes?.jump, yaw: m.yaw, pitch: m.pitch,
+            held: typeof m.held === 'string' && defOf(m.held) ? m.held : null, seq: m.seq, at: performance.now() });
+        }
         return true;
       case 'pose':
         if (!host && m.tick > poseTick) {
@@ -200,10 +368,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const out = sim.step(TICK, inputs);
     lastTick = out.tick;
     prev = cur;
-    cur = Object.fromEntries(Object.entries(out.actors).map(([id, a]) => [id, poseOf(a)]));
+    const mine = heldOwn();
+    cur = Object.fromEntries(Object.entries(out.actors).map(([id, a]) => [id, poseOf(a, id === actorId ? mine : remote.held)]));
     if (!solo) send('fast', { type: 'pose', tick: out.tick, actors: cur });
   }
-  const mix = (a, b, t) => ({ pos: [lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t)], yaw: b.yaw, pitch: b.pitch });
+  const mix = (a, b, t) => ({ pos: [lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t)], yaw: b.yaw, pitch: b.pitch, held: b.held ?? null });
   function posesAt(now) {
     if (host) {
       const t = Math.min(1, acc / TICK);
@@ -221,32 +390,58 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     return cur;
   }
   /**
-   * Zielblock im Blick: Strahl vom Auge der Figur, Reichweite bis zur Zellmitte (technik.md 8.1). In der Schulterkamera liegt
-   * das Fadenkreuz auf dem Kamerastrahl. Deshalb zuerst den Punkt unter dem Fadenkreuz suchen und dann vom Auge dorthin zielen.
+   * Zielblock im Blick: Strahl vom Auge der Figur, Reichweite bis zur Zellmitte (technik.md 8.1). Die Schulterkamera blickt
+   * auf denselben Punkt (converge in stage.js), unter dem Fadenkreuz liegt also in beiden Arten derselbe Block.
+   * Setzt ghostTarget und gaze, liefert den Zielblock oder null.
    */
-  function aim(me, cam) {
-    const eye = eyeOf(me.pos, BODY);
-    const dir = lookDir(look.yaw, look.pitch);
-    let toward = dir;
-    if (cam && camera.mode !== 'first') {
-      // Der Kamerastrahl beginnt auf Höhe der Figur, damit nichts zwischen Kamera und Figur zum Ziel wird.
-      const t0 = Math.max(0, (eye[0] - cam.eye[0]) * dir[0] + (eye[1] - cam.eye[1]) * dir[1] + (eye[2] - cam.eye[2]) * dir[2]);
-      const from = [cam.eye[0] + dir[0] * t0, cam.eye[1] + dir[1] * t0, cam.eye[2] + dir[2] * t0];
-      const far = config.reach + 2;
-      const seen = stage.raycast(from, dir, far);
-      if (!seen || seen.distance > 0) {
-        const d = seen ? seen.distance + 0.01 : far;            // ein Stück in den Block hinein: derselbe Block wird getroffen
-        const v = [from[0] + dir[0] * d - eye[0], from[1] + dir[1] * d - eye[1], from[2] + dir[2] * d - eye[2]];
-        if (Math.hypot(v[0], v[1], v[2]) > 1e-6) toward = v;
+  function aim(me) {
+    const ray = aimFrom({ pos: me.pos, yaw: look.yaw, pitch: look.pitch }, stage.raycast, config.reach);
+    const { origin: eye, direction: dir, hit } = ray;
+    gaze = { eye, dir };
+    const near = (c) => Math.hypot(c[0] + 0.5 - eye[0], c[1] + 0.5 - eye[1], c[2] + 0.5 - eye[2]) <= config.reach;
+    // Bauvorschlag im Blick: die erste Zelle mit Vorschlag auf dem Weg bis zum Zielblock
+    ghostTarget = null;
+    if (ghostCount) {
+      const free = hit ? hit.distance : config.reach + 1;
+      for (let d = 0; d <= free; d += 0.08) {
+        const c = [Math.floor(eye[0] + dir[0] * d), Math.floor(eye[1] + dir[1] * d), Math.floor(eye[2] + dir[2] * d)];
+        if (rec.ghost[cellKey(c)]) { if (near(c)) ghostTarget = c; break; }
       }
     }
-    const hit = stage.raycast(eye, toward, config.reach + 1);
     if (!hit) return null;
-    const near = (c) => Math.hypot(c[0] + 0.5 - eye[0], c[1] + 0.5 - eye[1], c[2] + 0.5 - eye[2]) <= config.reach;
-    if (!near(hit.hit)) return null;
     // adjacent fehlt, wenn der Strahl schon im Block beginnt: dann lässt sich dort nichts setzen
     const canPlace = !!hit.adjacent && near(hit.adjacent) && world.inBounds(...hit.adjacent);
     return { hit: hit.hit, adjacent: hit.adjacent, blockId: hit.blockId, canPlace };
+  }
+  /** Punkt, auf den die Figur schaut: der erste Block im Blick bis LOOK_RANGE, sonst null. */
+  function gazePoint() {
+    if (!gaze) return null;
+    const far = stage.raycast(gaze.eye, gaze.dir, LOOK_RANGE);
+    if (!far) return null;
+    return [gaze.eye[0] + gaze.dir[0] * far.distance, gaze.eye[1] + gaze.dir[1] * far.distance, gaze.eye[2] + gaze.dir[2] * far.distance];
+  }
+
+  // ---------- Uhr und Himmel ----------
+  let clockLabel = '';
+  /** Uhrzeit in Spielminuten seit Mitternacht (Bruchteile für einen gleitenden Himmel) und Anzeige im HUD. */
+  function clockNow() {
+    const part = host && running ? Math.min(1, acc / TICK) : 0;
+    const minute = DAY_START + ((lastTick % DAY_TICKS) + part) / TICKS_PER_MINUTE;
+    const t = timeOf(lastTick);
+    if (t.label !== clockLabel) {
+      clockLabel = t.label;
+      hud.setClock({ label: t.label, day: t.day, night: t.hour >= 21 || t.hour < 6 });
+    }
+    return minute % 1440;
+  }
+  /** Geste einer Figur für die Darstellung, solange sie gilt (technik.md 9.6). */
+  function gestureOf(id, pos) {
+    const g = rec.gesture[id];
+    if (!g || !gestureActive(g, lastTick, pos)) return null;
+    const out = { kind: g.kind, age: Math.max(0, (lastTick - g.tick) * TICK) };
+    if (g.target) out.target = g.target;
+    if (g.with) out.with = g.with;
+    return out;
   }
 
   function frame(now) {
@@ -263,52 +458,85 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         if (n === 5) acc = 0;
       } else if (now - moveAt >= MOVE_EVERY) {
         moveAt = now;
-        send('fast', { type: 'move', seq: ++moveSeq, axes: { right: axes.right, forward: axes.forward, jump: axes.jump }, yaw: look.yaw, pitch: look.pitch });
+        send('fast', { type: 'move', seq: ++moveSeq, axes: { right: axes.right, forward: axes.forward, jump: axes.jump }, yaw: look.yaw, pitch: look.pitch, held: heldOwn() });
       }
     }
     const poses = posesAt(now);
     const me = poses[actorId];
     if (!me) return;
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
-    const cam = stage.look(pose);
-    target = running ? aim(me, cam) : null;
-    const ziel = target ? { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' } : null;
+    const view = stage.look(pose, dt);
+    // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
+    // füllt der Kopf ein Drittel des Bilds (Lichtprobe 1I, Standplatz vor der Haustür)
+    const hideSelf = camera.mode === 'first' || (!!view && Math.hypot(view.eye[0] - me.pos[0], view.eye[1] - me.pos[1] - EYE, view.eye[2] - me.pos[2]) < SELF_HIDE);
+    if (running) target = aim(me); else { target = null; ghostTarget = null; }
+    let ziel = null;
+    if (suggest && aimMode === 'break') ziel = ghostTarget ? { hit: ghostTarget, adjacent: null, mode: 'break' } : null;
+    else if (target) ziel = { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' };
     hud.setTarget(ziel);
-    const actors = Object.entries(poses)
-      .filter(([id]) => !(id === actorId && camera.mode === 'first'))
-      .map(([id, p]) => ({ id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch }));
-    stage.draw({ actors, marks: targetMarks(ziel), time: now / 1000 });
+
+    const mineHeld = heldOwn();
+    const heldOf = (id, p) => (id === actorId ? mineHeld : p.held ?? null);
+    // Die ausgeblendete eigene Figur bleibt in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
+    const actors = Object.entries(poses).map(([id, p]) => ({
+      id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
+      look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
+      hidden: id === actorId && hideSelf,
+    }));
+    // Punktlichter: ein schwaches an der eigenen Figur, dazu jedes leuchtende Material in einer Hand
+    const lights = [{ pos: [me.pos[0], me.pos[1] + HAND, me.pos[2]], ...OWN_GLOW }];
+    for (const [id, p] of Object.entries(poses)) {
+      const glow = defOf(heldOf(id, p))?.light || 0;
+      if (glow > 0) lights.push({ pos: [p.pos[0], p.pos[1] + HAND, p.pos[2]], radius: glow, strength: 1 });
+    }
+    const marks = targetMarks(ziel);
+    for (const g of Object.values(rec.ghost)) marks.push({ pos: g.pos, kind: 'ghost', blockId: g.blockId, mine: g.by === actorId });
+    // Den Leuchtpunkt einer gezeichneten Figur setzt die Darstellung selbst. Ist die eigene Figur ausgeblendet, setzt ihn die Partie.
+    const own = hideSelf ? gestureOf(actorId, me.pos) : null;
+    if (own?.kind === 'look' && own.target) marks.push({ pos: own.target, kind: 'beacon', slot: slots[actorId] });
+    const sky = skyAt(clockNow());
+    stage.draw({ actors, marks, sky, lights, time: now / 1000 });
+    shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id) };
     frames += 1;
   }
   raf = requestAnimationFrame(frame);
+  hud.setMode({ suggest });
 
   return {
     receive,
     setRunning(on) {
       running = !!on;
-      if (!running) { axes.right = 0; axes.forward = 0; axes.jump = false; acc = 0; offInput?.release(); }
+      if (!running) { axes.right = 0; axes.forward = 0; axes.jump = false; acc = 0; closeViews(); offInput?.release(); }
       last = 0;
     },
     /**
      * Gastgeberin: Uhr und Figurenstände in eine Revision überführen, dann den Stand lesen. broadcast: false behält das Delta
-     * für sich – vor einem neuen Abgleich, der die Gegenstelle ohnehin auf diesen Stand bringt.
+     * für sich – vor einem neuen Abgleich, der die Gegenstelle ohnehin auf diesen Stand bringt. Das Journal erfährt es immer.
      */
     snapshot({ broadcast = true } = {}) {
       if (host) {
         const delta = sim.flush();
-        if (delta && broadcast) send('reliable', { type: 'delta', ...delta });
+        if (delta) {
+          if (broadcast) send('reliable', { type: 'delta', ...delta });
+          record(delta);
+        }
       }
       return sim.readState();
     },
-    /** Nach einem erneuten Abgleich: offene Bauwünsche verwerfen, Zähler aus dem bestätigten Stand übernehmen. */
+    /** Nach einem erneuten Abgleich: offene Wünsche verwerfen, Zähler und Datensätze aus dem bestätigten Stand übernehmen. */
     resync() {
       const state = sim.readState();
       counter = Math.max(counter, state.lastActions?.[actorId]?.actionId || 0);
       pending = null;
       waiting.length = 0;
       hud.setPending(false);
-      refreshItems();
+      loadRecords(state);
+      paintSlots();
     },
+    setSave(kind) { if (!disposed) hud.setSave(kind); },
+    notify(text) { if (!disposed) hud.setStatus(text); },
+    openAvatar,
+    closeViews,
     /** Prüfhaken für die Browserprüfungen. Die Spielerin erreicht dasselbe über Eingabe und HUD. */
     debug: {
       world, sim, stage, blocks, el, hud, role, actorId, otherId,
@@ -318,17 +546,34 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       request,
       slot: pickSlot,
       mode: () => aimMode,
+      suggest: (on) => { if (on !== undefined) setSuggest(on); return suggest; },
+      gesture: showGesture,
+      photo,
+      openInventory, openWheel, openAvatar, closeViews,
+      views: () => ({ inventory: views.inventory.isOpen(), gestures: views.wheel.isOpen(), avatar: !!avatar }),
       target: () => (target ? { ...target } : null),
+      ghostTarget: () => (ghostTarget ? [...ghostTarget] : null),
       me: () => ({ ...(cur[actorId] || {}), yaw: look.yaw, pitch: look.pitch }),
       other: () => cur[otherId] || null,
-      items: () => ({ ...items }),
+      items: () => ({ ...(inventory().items || {}) }),
+      bar: () => hotbar().map((s) => (s ? s.blockId : null)),
+      held: () => ({ [actorId]: heldOwn(), [otherId]: (host ? remote.held : cur[otherId]?.held) ?? null }),
+      records: () => plain(rec),
       block: (x, y, z) => world.getBlock(x, y, z),
+      light: (x, y, z) => world.lightAt(x, y, z),
       rev: () => sim.readState().rev,
       tick: () => lastTick,
+      time: () => timeOf(lastTick),
+      /** Gastgeberin: Uhr vorstellen (nie zurück), wirkt mit dem nächsten Schritt. */
+      setClock: (tick) => { if (host) sim.setClock(tick); },
       pending: () => !!pending,
       lastResult: () => (lastResult ? { ...lastResult } : null),
       running: () => running,
       frames: () => frames,
+      /** Kamera des letzten Bilds { eye, yaw, pitch, fovY }: damit projiziert eine Prüfung Weltpunkte ins Bild. */
+      view: () => (shown?.view ? plain(shown.view) : null),
+      /** Was das letzte Bild gezeichnet hat: Himmel (skyAt), Punktlichter und die Kennungen der gezeichneten Figuren. */
+      scene: () => (shown ? plain(shown) : null),
       stats: () => stage.stats(),
     },
     dispose() {
@@ -336,6 +581,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       disposed = true;
       running = false;
       cancelAnimationFrame(raf);
+      closeAvatar();
+      for (const v of Object.values(views)) { try { v.dispose(); } catch (err) { console.error('[glimmer] Fläche', err); } }
       try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
       offInput = null;
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
