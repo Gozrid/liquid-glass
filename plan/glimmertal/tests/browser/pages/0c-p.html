@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>0C-P · Editorablage</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<p id="status">lädt …</p>
+<script type="module">
+// Testseite für 0C-P: lädt die Produktionsmodule save/db.js und save/drafts.js über relative Pfade.
+// Statt des echten validatePlace (0C-B) prüft ein kleiner Ersatz Format, Orts-ID und Palette.
+// Haken für browser/0c-p.mjs: window.T = { openDb, UPGRADES, createDrafts, validatePlace, blocks, edge, err, … }
+import { openDb, UPGRADES, GlimmerDbError } from '../../../../../assets/js/os/store/apps/glimmer/save/db.js';
+import { createDrafts, DraftError } from '../../../../../assets/js/os/store/apps/glimmer/save/drafts.js';
+
+const json = async (name) => (await fetch(new URL(`../../fixtures/${name}`, import.meta.url), { cache: 'no-store' })).json();
+const list = (await json('blocks-v1.json')).blocks;
+const blocks = { list, index: Object.fromEntries(list.map((d, i) => [d.id, i])) };
+const edge = (await json('place-edge-v1.json')).place;
+
+/** Ersatz für validatePlace aus place-format.js: Format, Orts-ID, Palette. Wirft mit field und reason. */
+function validatePlace(value, blocks) {
+  const fail = (field, reason) => { const e = new Error(`Ort ungültig: ${field} (${reason})`); e.field = field; e.reason = reason; throw e; };
+  if (!value || typeof value !== 'object') fail('place', 'not_object');
+  if (value.format !== 1) fail('format', 'unsupported');
+  if (typeof value.id !== 'string' || !/^[a-z][a-z0-9._-]{0,63}$/.test(value.id)) fail('id', 'invalid');
+  if (!Array.isArray(value.palette) || value.palette[0] !== 'block.air') fail('palette', 'air_first');
+  value.palette.forEach((b, i) => { if (!(b in blocks.index)) fail(`palette[${i}]`, 'unknown_block'); });
+  return structuredClone(value);
+}
+
+/** Fassung 2 wie in Phase 1 vorgesehen – nur für die Upgrade-Prüfung. */
+const UPGRADES_V2 = [...UPGRADES, (db) => {
+  db.createObjectStore('worlds', { keyPath: 'worldId' });
+  db.createObjectStore('snapshots', { keyPath: ['worldId', 'hash'] });
+  db.createObjectStore('events', { keyPath: ['worldId', 'branch', 'rev'] });
+}];
+
+/** Wartet ein Promise ab und liefert den Fehler als einfaches Objekt (oder null bei Erfolg). */
+async function err(p) {
+  try { await p; return null; } catch (e) {
+    return { name: e?.name, code: e?.code ?? null, message: e?.message, field: e?.field ?? null, reason: e?.reason ?? null, placeId: e?.placeId ?? null, cause: e?.cause?.name ?? null };
+  }
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Löscht eine Datenbank vollständig (Testvorbereitung). */
+const drop = (name) => new Promise((res, rej) => { const r = indexedDB.deleteDatabase(name); r.onsuccess = () => res(true); r.onerror = () => rej(r.error); r.onblocked = () => {}; });
+
+window.T = { openDb, UPGRADES, UPGRADES_V2, GlimmerDbError, createDrafts, DraftError, validatePlace, blocks, edge, err, sleep, drop };
+document.getElementById('status').textContent = 'bereit';
+window.__ready = true;
+</script>
+</body>
+</html>
