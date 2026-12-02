@@ -671,3 +671,20 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 - `catalog/spiele.js`: `parts` und Fassung je Lieferung.
 - 1B: Anschluss von `save/backup.js` an Export und Einspielen in `assets/js/os/apps/settings.js`.
 - Prüftore: Lichtprobe, Abnahme über zwei Tage mit vertauschten Rollen, Systemsicherung (Spielplan Abschnitt 7).
+
+### 9.12 · fableOS-Sicherung (1B)
+
+```text
+save/backup.js   BACKUP_VERSION = 1 · BackupError { code, message, field?, reason?, worldId?, placeId? }
+                 exportProfileBackup({ db? } = {})          → Promise<Section>
+                 checkProfileBackup(section)                → Promise<{ worlds: [{ worldId, name, rev, hash, actorId }…], drafts: [placeId…] }>
+                 restoreProfileBackup(section, { db? } = {}) → Promise<{ worlds: Anzahl, drafts: Anzahl }>
+Section          { app: 'glimmer', version: 1, db: 2, date, worlds: […], snapshots: […], events: […], drafts: […] }
+                 Die vier Listen tragen die Datensätze der gleichnamigen Speicher aus 9.2 unverändert. Alles ist JSON-fähig.
+BackupError.code not_section · too_new · bad_world · bad_history · bad_actor · bad_place · conflict · unavailable · write
+```
+
+- **Lesen.** Ein einziger lesender Vorgang über `worlds`, `snapshots`, `events` und `drafts`. Ohne übergebenes `db` öffnet und schließt `backup.js` die Datenbank selbst. So laufen Sicherung und Einspielen bei geschlossenem Spielfenster und im frischen Profil. Gibt es die Datenbank noch nicht, liefert der Export einen leeren Abschnitt und legt nichts an, sofern der Browser `indexedDB.databases()` kennt.
+- **Prüfen vor dem Schreiben.** `checkProfileBackup` prüft, ohne zu schreiben: Kennung und Fassung des Abschnitts (`version` und `db` höchstens die eigenen, sonst `too_new`), je Welt den Datensatz, den vollständigen Stand am Kopf und am gemeinsam bestätigten Kopf, den Fingerabdruck jedes vollständigen Stands (`hashState`), das lückenlose Journal von `from` bis `rev` samt dem Stand, der daraus entsteht (`applyDeltas`), jeden Stand mit `validateWorld`, die Figurenzuordnung (`actorId` ist `null` oder eine Figur der Welt) und jeden Entwurf mit `validatePlace`. Der erste Fehler bricht ab und nennt Welt oder Ort, Feld und Grund.
+- **Ersetzen.** `restoreProfileBackup` prüft zuerst und ersetzt dann den ganzen Glimmertal-Bestand in einer schreibenden Transaktion über alle vier Speicher. Es löst erst nach deren Abschluss auf. Scheitert etwas, bleibt der bisherige Bestand unverändert ladbar. `stamp` jeder eingespielten Welt liegt über dem bisherigen Wert derselben Welt. Ein offenes Spielfenster erhält dadurch beim nächsten Schreiben `conflict` (9.2) und überschreibt nichts. Ein leerer Abschnitt leert den Bestand.
+- **Anschluss (I).** `assets/js/os/apps/settings.js` legt den Abschnitt unter `appData.glimmer` in die fableOS-Sicherung und spielt ihn beim Einspielen vor dem Neustart ein. Fehlt der Abschnitt in einer älteren Sicherung, bleibt der Glimmertal-Bestand bestehen und die Einstellungen weisen darauf hin. Ist der Abschnitt beschädigt, bricht das Einspielen vor jeder Änderung ab.
