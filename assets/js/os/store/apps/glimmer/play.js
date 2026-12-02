@@ -487,7 +487,23 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const anchor = placed?.place.anchors?.find((a) => a.id === step.mark.anchorId);
     if (anchor) goals[step.id] = anchor.pos.map((v, i) => v + placed.origin[i] + GOAL_LIFT[i]);
   }
-  const viewFor = (poses) => (chapter ? chapterView(chapter, { records: rec, actors: poses }, actorId) : null);
+  const stepsById = Object.fromEntries((chapter?.steps || []).map((step) => [step.id, step]));
+  /**
+   * Welche Bedienung das HUD neben dem Schritt nennt (view.control, technik.md 10.5): nach der Bedingung des Schritts. Ein Schritt,
+   * der auf einen Faden wartet, nennt den Faden, einer, der Felder zählt, das Benutzen. Wo es um einen Gegenstand geht, entscheidet
+   * die Rolle: Die Halterin hält, die andere greift zu, ohne Faden braucht es beides.
+   */
+  function controlOf(view) {
+    const op = stepsById[view.id]?.when?.op;
+    if (!op) return null;
+    if (op === 'threadOn') return 'thread';
+    if (op === 'count') return 'use';
+    return view.role === 'light' ? 'thread' : view.role === 'fetch' ? 'use' : 'both';
+  }
+  const viewFor = (poses) => {
+    const view = chapter ? chapterView(chapter, { records: rec, actors: poses }, actorId) : null;
+    return view ? { ...view, control: controlOf(view) } : null;
+  };
   /** Ein beim Öffnen schon abgeschlossenes Kapitel zeigt das HUD nicht mehr. */
   const storyDone = !!viewFor(cur)?.final;
   /** Aktive Fäden [{ id, target }], nach Figur sortiert. Bildet nebenbei die Marken für beleuchtetes Saatgut neu, wenn sich Fäden oder Blöcke geändert haben. */
