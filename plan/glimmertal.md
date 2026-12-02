@@ -23,7 +23,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** 0D-N integrieren, sobald es vorliegt. Dann 0E, Teilschritt „Hof begehen und bauen“: `play.js` und `session.js` aus `plan/glimmertal/.lokal/entwurf-0e/` in den Hauptstand holen und an die echten Exporte anpassen. Danach 0C-B Stufe 2 (Editor und Rundgang) vergeben.
+**Nächster Umsetzungsauftrag:** 0E, Teilschritt „Hof begehen und bauen“: `play.js` und `session.js` aus `plan/glimmertal/.lokal/entwurf-0e/` in den Hauptstand holen und an die echten Exporte anpassen. Danach 0C-B Stufe 2 (Editor und Rundgang) vergeben.
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
@@ -37,7 +37,7 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | --- | --- | --- | --- | --- |
 | 0B-W · Welt | `0b-w/` | `glimmer/0b-w` | 8001 | abgehakt am 02.12.2026 |
 | 0B-R · Darstellung | `0b-r/` | `glimmer/0b-r` | 8002 | abgehakt am 02.12.2026 |
-| 0D-N · Verbindung | `0d-n/` | `glimmer/0d-n` | 8003 | läuft seit 02.12.2026 |
+| 0D-N · Verbindung | `0d-n/` | `glimmer/0d-n` | 8003 | abgehakt am 02.12.2026 |
 | 0B-U · Bedienung | `0b-u/` | `glimmer/0b-u` | 8004 | abgehakt am 02.12.2026 |
 | 0B-S · Spielregeln | `0b-s/` | `glimmer/0b-s` | 8005 | abgehakt am 02.12.2026 |
 | 0C-P · Editorablage | `0c-p/` | `glimmer/0c-p` | 8006 | abgehakt am 02.12.2026 |
@@ -53,9 +53,9 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 - [x] Planprüfung eingearbeitet und [Entscheidungen, Belege und offene Abnahmen](glimmertal/berichte/2026-12-02-planpruefung.md) abgelegt (02.12.2026)
 - [ ] Phase 0 · Machbarkeit
   - [x] 0A · Store und Prüfbasis (02.12.2026)
-  - [ ] 0B · Hofplatz begehen (W, R, U, S)
+  - [x] 0B · Hofplatz begehen (W, R, U, S) · Pakete geliefert und einzeln geprüft (02.12.2026), gemeinsamer Rundgang in 0E
   - [ ] 0C · Hof direkt ändern (B, P)
-  - [ ] 0D · Geräte verbinden (N)
+  - [x] 0D · Geräte verbinden (N) · geliefert und geprüft (02.12.2026), Gerätetest in 0T
   - [ ] 0E · Zusammenspiel prüfen
 - [ ] Gerätetest 0T · iPad Air und zwei Internetanschlüsse, ausstehend bis zum freigegebenen Gerätetermin
 - [ ] Phase 1 · Fundament
