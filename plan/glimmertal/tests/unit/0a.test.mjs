@@ -28,7 +28,7 @@ test('Fassungen: Katalogversion gleich VERSIONS.app, Verträglichkeit der Gegens
   assert.equal(bad.ok, false);
   assert.equal(bad.field, 'protocol');
   assert.equal(bad.theirs, 99);
-  assert.equal(compatible({ protocol: 1, format: 1 }).field, 'generator');
+  assert.equal(compatible({ protocol: VERSIONS.protocol, format: 1 }).field, 'generator');
   assert.ok(SUPPORTED.generator.includes(0), 'Generator 0 (leere Prüfwelt) muss lesbar sein');
 });
 

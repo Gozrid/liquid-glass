@@ -30,13 +30,13 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 **Phase 1 · Fundament**
 
 - [x] Verträge und gemeinsame Bausteine der Phase 1 (I) · 02.12.2026 · [Bericht](berichte/1i/2026-12-02-01/BERICHT.md) · [technik.md, Abschnitt 9](technik.md) · Aussehen, Gesten, Leuchten in der Blocktabelle, `applyDeltas`, Speicherersatz und Prüfreihe des Speichervertrags · 116 reine Prüfungen
-- [ ] 1P · Welt dauerhaft speichern · *läuft* · Arbeitskopie `1p/`, Port 8001
-- [ ] 1N · Dauerhafte Wiederaufnahme · *läuft* · Arbeitskopie `1n/`, Port 8002
+- [x] 1P · Welt dauerhaft speichern (P) · 02.12.2026 · Commit `e165eb5` · [Bericht](berichte/1p/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-07/BERICHT.md), 198 reine Prüfungen, Weltspeicher 58, Editorablage 64, Baumeister 84, Koop 75 · `applyDeltas` beschleunigt · Langzeittest der Schreiblast offen
+- [x] 1N · Dauerhafte Wiederaufnahme (N) · 02.12.2026 · Commit `bf23c97` · [Bericht](berichte/1n/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-06/BERICHT.md), 175 reine Prüfungen, Wiederaufnahme 27, Verbindung 54, Koop 75 · Protokoll auf Fassung 2 · Wiederholung gegen den Weltspeicher aus 1P in 1I
 - [x] 1W · Lichtausbreitung (W) · 02.12.2026 · Commit `86ad11b` · [Bericht](berichte/1w/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-04/BERICHT.md), 145 reine Prüfungen, Darstellung 36 von 36, Koop 75 von 75 · Probestollen im echten Licht geprüft
 - [ ] 1R · Grafik und Kameras · *läuft* · Arbeitskopie `1r/`, Port 8004
-- [ ] 1U · Figuren und Oberfläche · *läuft* · Arbeitskopie `1u/`, Port 8005
+- [x] 1U · Figuren und Oberfläche (U) · 02.12.2026 · Commit `85b5cea` · [Bericht](berichte/1u/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-05/BERICHT.md), 153 reine Prüfungen, Bedienung 130, Eingabe 75, Baumeister 84, Koop 75 · Touch auf dem iPad offen (0T)
 - [x] 1S · Zeit und Spielzustand (S) · 02.12.2026 · Commit `587bce1` · [Bericht](berichte/1s/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-03/BERICHT.md), 128 reine Prüfungen, Koop 75 von 75 · Anschluss an die Partie in 1I
-- [ ] 1B · fableOS-Sicherung
+- [ ] 1B · fableOS-Sicherung · *läuft seit 02.12.2026* · Vertrag technik.md 9.12 · Arbeitskopie `1b/`, Branch `glimmer/1b`, Port 8001 · danach Anschluss in den Systemeinstellungen (I)
 - [ ] 1I · Integration und Abnahme der Phase 1 (I)
   - [x] Probestollen als zweiter Ort, Startmenü mit Weltliste · 02.12.2026 · Commit `998cfe4` · [Lauf](berichte/1i/2026-12-02-02/BERICHT.md) · 117 reine Prüfungen, Startmenü 24, Store-Einstieg 17, Koop 75
   - [ ] Weltspeicher, Abgleich, Licht, Darstellung, Bedienung und Regeln an Sitzung und Partie anschließen (technik.md 9.11)

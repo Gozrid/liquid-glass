@@ -533,6 +533,17 @@ store.status() → { worldId, rev, pending, error } · store.watch(fn) → abmel
 - **Profil und Datei.** Die Figurenzuordnung (`actorId`) steht im Weltdatensatz des Profils und nie im Weltdokument. `exportWorld` und `importWorld` verwenden dieselbe Hülle wie ein vollständiger Abgleich. `validate` ist die Prüfung eines fremden Stands, die Sitzung übergibt `(cp) => validateWorld(cp, { blocks, validatePlace })`.
 - **Musterwelt.** P legt unter `tests/fixtures/saves/` eine Welt im Format 1 samt erwartetem Fingerabdruck ab. Jede spätere Fassung muss sie laden.
 
+**Ergänzungen aus 1P** (geliefert, rückwärtsverträglich):
+
+- **Ablage.** Datenbank `fableos-glimmer`, Fassung 2, ohne Indizes. `worlds` mit Schlüssel `worldId` und Datensatz `{ worldId, name, actorId, head, rev, from, kept, confirmed, savedAt, stamp }`. `snapshots` mit Schlüssel `[worldId, rev, hash]` und `{ worldId, rev, hash, state }`, `state: null` ist ein bloßer Vorgängerbeleg. `events` mit Schlüssel `[worldId, rev]` und `{ worldId, rev, delta }`. Ab `from` ist das Journal lückenlos, bei `from` liegt ein vollständiger Stand. Bereich einer Welt: `IDBKeyRange.bound([worldId], [worldId, []])`.
+- **Konflikt.** `stamp` zählt die Schreibvorgänge einer Welt. Jede Schreibtransaktion vergleicht ihn mit dem Stand dieses Fensters, nicht nur die Revision. `open` und `use` schreiben einen Schnappschuss, wenn der Kopf hinter dem Journal liegt.
+- **Schließen.** `store.close()` und `library.close()` liefern ein Promise, das auflöst, wenn Vorgemerktes geschrieben ist. Die Sitzung wartet darauf, bevor sie die Datenbank schließt.
+- **Fehler.** `status().error` ist `null` oder `{ code, message }`, `watch(fn)` ruft `fn(status())` bei jeder Änderung. `StoreError invalid_file` trägt `field` und `reason` des `WorldError`. `write` steht auch für gescheitertes Lesen, `closed` auch nach `version_change` und `connection_lost`.
+- **Prüfung fremder Stände.** `importState`, `importWorld` und `importDeltas` prüfen mit `validate`, bevor sie schreiben. `validateWorld` verlangt genau die Felder aus 8.4 und lehnt unbekannte ab: Figuren haben genau `id, slot, pos, yaw, pitch` (`ACTOR_FIELDS` in `save/codec.js`). Welt-IDs folgen `/^[A-Za-z0-9_-]{1,64}$/`, Namen haben 1 bis 40 Zeichen.
+- **Datei.** `decodeWorld(text, { validate })` nimmt statt `{ blocks, validatePlace }` auch eine fertige Prüffunktion. `encodeWorld` schreibt eine Zeile mit sortierten Schlüsseln, gleicher Stand ergibt gleichen Text. `WorldError` trägt `code` (= `reason`), `WORLD_REASONS` listet die Gründe.
+- **Kopien.** `copy` und `fork` vergeben eine neue Welt-ID und den Namen „… (Kopie)“, gekürzt auf 40 Zeichen.
+- **`applyDeltas`** (`state.js`) baut die Tabelle der Blockänderungen einmal je Folge. Verdichtung, Öffnen mit Journal, `hashAt` und `importDeltas` hängen daran.
+
 ### 9.3 · Licht (1W)
 
 ```text
@@ -607,18 +618,18 @@ render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), se
 ### 9.9 · Abgleich, Wiederaufnahme und gemeinsames Sichern (1N)
 
 ```text
-createSync({ peer, store, versions, onReady, onPause, onChoice, onSaveAt, onSaved, onSaveAsk, partBytes, retries, heartbeat = 2000, silence = 7000 })
+createSync({ peer, store, versions, onReady, onPause, onChoice, onSaveAt, onSaved, onSaveAsk, partBytes, retries, heartbeat = 2000, silence = 7000, saveTimeout = 10000, clock })
 sync.begin(role) · sync.receive(channel, message) · sync.connection(state) · sync.status · sync.dispose()      wie 8.7
-sync.choose(pick)                  'host' | 'guest': Wahl dieses Geräts bei auseinandergelaufenen Ständen
+sync.choose(pick) → boolean        'host' | 'guest': Wahl dieses Geräts bei auseinandergelaufenen Ständen
 sync.save(head) → Promise<Head>    nach dem eigenen Schreiben: sendet saveAt und saved, löst auf, sobald die Gegenseite denselben Kopf quittiert
 sync.askSave() → boolean           Gastgerät: bittet die Gastgeberin mit saveAsk um das gemeinsame Sichern
 onReady({ role, head, actorId, how, received })      how: 'same' | 'delta' | 'full' | 'chosen' · received: dieses Gerät hat einen Stand übernommen
-onChoice({ role, mine: Head, theirs: Head, picked: { mine, theirs } })      erneut bei jeder Änderung der Wahl
+onChoice({ role, mine: Head, theirs: Head, picked: { mine, theirs }, agreed })      erneut bei jeder Änderung der Wahl
 onSaveAt(head) → Promise<Head>     die Gegenseite fordert die Sicherung: die Sitzung schreibt (store.put) und liefert ihren Kopf
 onSaved({ head })                  beide Quittungen für denselben Kopf liegen vor (auf dem Gerät, das nicht save() gerufen hat)
 onSaveAsk()                        Gastgeberin: das Gastgerät bittet um das gemeinsame Sichern
-ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, names?, onPick(pick), onBack }) → { update(info), dispose }
-              Fläche mit data-state="choice", Knöpfe data-act="pick-host" | "pick-guest" | "back"
+ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, agreed?, names?, onPick(pick), onBack }) → { update(info), dispose }
+              Fläche mit data-view="choice" und data-state="choice", Knöpfe data-act="pick-host" | "pick-guest" | "back"
 ```
 
 - **Speicher.** Der Abgleich liest und schreibt über den Speicher aus 9.2. Bis 1P integriert ist, prüft N gegen den [Speicherersatz](tests/fixtures/memory-store.mjs), danach wiederholt die Integration mit IndexedDB.
@@ -629,6 +640,18 @@ ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, names?, onPick(pic
 - **Gemeinsam sichern.** Die Gastgeberin hält die Partie an, schreibt (`store.put`) und ruft `sync.save(head)`. Das Gastgerät schreibt in `onSaveAt` und quittiert. Jede Seite ruft nach beiden Quittungen `store.confirm(head)` und zeigt „Auf beiden Geräten gesichert“. Frist 10 s, danach lehnt `save` mit `save_timeout` ab, bei abweichendem Kopf mit `save_mismatch`.
 - **Herzschlag.** Im Zustand `ready` sendet der Abgleich alle `heartbeat` Millisekunden `ping { t }` über den schnellen Kanal, die Gegenseite antwortet mit `pong { t }`. Nach `silence` Millisekunden ohne jede Nachricht meldet er `onPause({ reason: 'closed', silent: true })`. Ein eigener Aussetzer (angehaltener Tab) zählt nicht als Stille der Gegenseite.
 - **Nachrichten.** Die genaue Folge legt N fest und beschreibt sie im Kopf von `net/protocol.js`. Neue Arten: `choose`, `saveAsk`, `ping`, `pong`. `syncBegin` nennt die Art der Übertragung. Große Stände (Prüfung mit mindestens 1 MiB) laufen in Teilen mit Rückstau, eine unterbrochene Übertragung beginnt nach dem Wiederverbinden neu.
+
+**Ergänzungen aus 1N** (geliefert, rückwärtsverträglich):
+
+- **Fähigkeit im `hello`.** `hello.history: true` kündigt den Abgleich über den Verlauf an. `createSync` setzt es, sobald der Speicher `use`, `ancestors`, `hashAt`, `deltas`, `importDeltas` und `fork` hat (`hasHistory(store)`). Fehlt es auf einer Seite, gleichen beide wie in Phase 0 ab.
+- **Urteil ohne eigene Nachricht.** Wer nicht vorn liegt, sendet `request`. Wer vorn liegt, wartet darauf und überträgt erst dann. Erhält eine Seite ein `request`, obwohl sie selbst eines gesendet hat, liegt keine vorn: beide erhalten `onChoice`.
+- **Übertragung.** `syncBegin { mode: 'delta', from }` trägt die Deltas ab `from + 1` als JSON-Liste, `syncBegin { mode: 'full', ancestors }` den vollständigen Stand. `ancestors` und die Liste in `history` haben höchstens 256 Einträge (`MAX_ANCESTORS`). `history` darf `actorId` nennen.
+- **Einigung bei der Wahl.** `choose { pick, n, seen }`: `n` zählt die eigenen Wahlen, `seen` nennt die zuletzt erhaltene Wahl der anderen. Einig ist eine Seite erst, wenn die erhaltene Wahl der eigenen gleicht und deren `seen` die eigene letzte Wahl nennt. Gekreuzte Umentscheidungen führen so nie zu zwei verschiedenen Ständen. `agreed` in `onChoice` zeigt die Einigung an.
+- **Fehler beim gemeinsamen Sichern.** `sync.save` lehnt mit `{ code }` ab: `save_timeout` (Frist `saveTimeout`), `save_mismatch`, `save_failed` (die Gegenseite meldete `saved.error`, Feld `remote`), `save_closed` (Verbindung weg), `save_busy` (eine Sicherung für einen anderen Kopf läuft schon). Für denselben Kopf liefert ein zweiter Aufruf dasselbe Versprechen.
+- **Bereitschaft.** Wer einen Stand übernommen hat, sendet `ready` zuerst, bei gleichen Köpfen das Gastgerät. `onReady` nennt `how` und `received` immer, auch mit dem flüchtigen Speicher (`same` oder `full`).
+- **Stille.** Jede eingehende Nachricht zählt als Lebenszeichen. Der Abgleich schließt den Peer nicht selbst, das macht die Sitzung nach `onPause`. `describePause(info, role)` kennt `silent` und `diverged` (nur ohne `onChoice`).
+- **Zeit in Prüfungen.** `clock: { now, set, clear }` ersetzt Uhr und Zeitgeber. `sync.status` nennt zusätzlich `how` und `transfer: { dir, mode, bytes, parts, done, ms }`, neue Phasen sind `history` und `choice`.
+- **Protokollfassung 2.** `VERSIONS.protocol` und `SUPPORTED.protocol` stehen seit der Zusammenführung auf 2, Einladungs- und Antwortcodes beginnen mit `GLIM2-`. Ein Gerät mit Fassung 1 erhält den Update-Hinweis aus 8.7.
 
 ### 9.10 · Bedienung (1U)
 
@@ -645,6 +668,7 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 ```
 
 - **Flächen.** Rad, Inventar und Figuren-Editor tragen `data-glim-ui` und `data-view` (`gestures`, `inventory`, `avatar`). Solange eine offen ist, gibt die Sitzung den Zeiger frei (`dispose.release()`) und löst keine Bauaktion aus. Esc schließt die oberste.
+- **Ergänzungen aus 1U.** `attachInput(…, { off: [...] })` schaltet einzelne neue Auslöser ab (`PLAY_ACTIONS` nennt sie), `dispose.setSuggest(on)` zeigt die Vorschlagsart an der Touch-Fläche. `onClose` einer Fläche kommt nur, wenn die Spielerin schließt, nach einer Wahl im Gestenrad kommt nur `onPick`, `close()` und `dispose()` melden nichts. Der Figuren-Editor räumt sich nach Speichern oder Abbrechen selbst ab. Offene Flächen fangen Tasten am Fenster ab. Touch-Flächen lösen beim Loslassen aus, ab 14 Pixel Weg wird daraus Blickdrehen. `ui/hud.js` exportiert die Leistenhilfen `fullBar`, `placeOnBar`, `swapBar`, `clearBar`, dazu `SAVE_TEXT` und `panelKeys`. `ui/photo.js`: `PHOTO_DIR`, `photoName`. Kennzeichen der Flächen: [Bericht 1U](berichte/1u/2026-12-02-01/BERICHT.md).
 - **Vorschlagsart.** Solange sie an ist, erzeugt „Setzen“ einen Bauvorschlag und „Abbauen“ entfernt den Vorschlag im Ziel. „Annehmen“ übernimmt den Vorschlag im Ziel, ohne Ziel alle der anderen. Die Sitzung übersetzt das in die Aktionen aus 9.8.
 - **Touch.** Alle Flächen mindestens 44 × 44 CSS-Pixel, mit Daumen erreichbar, bei 1180 × 820 CSS-Pixeln (iPad Air quer) und 820 × 1180 (hoch) ohne Überdeckung von Leiste und Fadenkreuz. Die Geräteprobe auf dem iPad folgt mit 0T.
 - **Foto.** `photo` nimmt das nächste Bild ohne HUD (`renderer.capture`) und speichert es über `savePhoto`. Die Fotos-App von fableOS öffnet die Datei.
@@ -658,3 +682,20 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 - `catalog/spiele.js`: `parts` und Fassung je Lieferung.
 - 1B: Anschluss von `save/backup.js` an Export und Einspielen in `assets/js/os/apps/settings.js`.
 - Prüftore: Lichtprobe, Abnahme über zwei Tage mit vertauschten Rollen, Systemsicherung (Spielplan Abschnitt 7).
+
+### 9.12 · fableOS-Sicherung (1B)
+
+```text
+save/backup.js   BACKUP_VERSION = 1 · BackupError { code, message, field?, reason?, worldId?, placeId? }
+                 exportProfileBackup({ db? } = {})          → Promise<Section>
+                 checkProfileBackup(section)                → Promise<{ worlds: [{ worldId, name, rev, hash, actorId }…], drafts: [placeId…] }>
+                 restoreProfileBackup(section, { db? } = {}) → Promise<{ worlds: Anzahl, drafts: Anzahl }>
+Section          { app: 'glimmer', version: 1, db: 2, date, worlds: […], snapshots: […], events: […], drafts: […] }
+                 Die vier Listen tragen die Datensätze der gleichnamigen Speicher aus 9.2 unverändert. Alles ist JSON-fähig.
+BackupError.code not_section · too_new · bad_world · bad_history · bad_actor · bad_place · conflict · unavailable · write
+```
+
+- **Lesen.** Ein einziger lesender Vorgang über `worlds`, `snapshots`, `events` und `drafts`. Ohne übergebenes `db` öffnet und schließt `backup.js` die Datenbank selbst. So laufen Sicherung und Einspielen bei geschlossenem Spielfenster und im frischen Profil. Gibt es die Datenbank noch nicht, liefert der Export einen leeren Abschnitt und legt nichts an, sofern der Browser `indexedDB.databases()` kennt.
+- **Prüfen vor dem Schreiben.** `checkProfileBackup` prüft, ohne zu schreiben: Kennung und Fassung des Abschnitts (`version` und `db` höchstens die eigenen, sonst `too_new`), je Welt den Datensatz, den vollständigen Stand am Kopf und am gemeinsam bestätigten Kopf, den Fingerabdruck jedes vollständigen Stands (`hashState`), das lückenlose Journal von `from` bis `rev` samt dem Stand, der daraus entsteht (`applyDeltas`), jeden Stand mit `validateWorld`, die Figurenzuordnung (`actorId` ist `null` oder eine Figur der Welt) und jeden Entwurf mit `validatePlace`. Der erste Fehler bricht ab und nennt Welt oder Ort, Feld und Grund.
+- **Ersetzen.** `restoreProfileBackup` prüft zuerst und ersetzt dann den ganzen Glimmertal-Bestand in einer schreibenden Transaktion über alle vier Speicher. Es löst erst nach deren Abschluss auf. Scheitert etwas, bleibt der bisherige Bestand unverändert ladbar. `stamp` jeder eingespielten Welt liegt über dem bisherigen Wert derselben Welt. Ein offenes Spielfenster erhält dadurch beim nächsten Schreiben `conflict` (9.2) und überschreibt nichts. Ein leerer Abschnitt leert den Bestand.
+- **Anschluss (I).** `assets/js/os/apps/settings.js` legt den Abschnitt unter `appData.glimmer` in die fableOS-Sicherung und spielt ihn beim Einspielen vor dem Neustart ein. Fehlt der Abschnitt in einer älteren Sicherung, bleibt der Glimmertal-Bestand bestehen und die Einstellungen weisen darauf hin. Ist der Abschnitt beschädigt, bricht das Einspielen vor jeder Änderung ab.

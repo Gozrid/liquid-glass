@@ -1,0 +1,81 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/0e.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test
+Node v26.13.1
+
+OK   A und B: Glimmertal im frischen Profil aus dem Store geladen und geöffnet
+OK   beide: Startmenü offen
+OK   Startmenü bietet „Welt öffnen“, „Beitreten“ und „Baumeister“ an — {"open":true,"join":true,"build":true}
+OK   App-Fassung der Sitzung entspricht dem Katalog — 0.3
+OK   A und B: Lobby offen
+OK   Codes getauscht, beide spielen — 258 ms ab Einfügen der Einladung, Codes 287 und 285 Zeichen
+OK   gleicher Stand nach dem Abgleich (Welt, Revision, Fingerabdruck) — {"worldId":"w-5n4w604d346h6u","rev":0,"hash":"0047e7aa1054919c99dd9ae79c27fc0784e5c46b7095db2fec16920ef1e9789d"}
+OK   Rollen: A ist Gastgeberin, B Gast, jede hat ihre eigene Figur — {"a":{"role":"host","me":"p-2a1s6e6n1m1c64","other":"p-2s502i332z1i1p"},"b":{"role":"guest","me":"p-2s502i332z1i1p","other":"p-2a1s6e6n1m1c64"}}
+OK   A: Welt aufgebaut, Flächen rechnet der Worker — 576 Teilstücke, 17912 Dreiecke, worker
+OK   B: Welt aufgebaut, Flächen rechnet der Worker — 576 Teilstücke, 17930 Dreiecke, worker
+OK   beide sehen denselben Hof (Weg, Türöffnung, Wiese, Hausecke) — block.stone,block.air,block.grass,block.stone
+OK   Figuren stehen an spawn.1 und spawn.2 — {"a":[-2.5,20,-2.5],"b":[-0.5,20,-2.5]}
+OK   A: Blick auf den Boden trifft einen Block, die Zelle darüber ist frei — {"hit":[-4,19,-5],"adjacent":[-4,20,-5],"blockId":"block.grass","canPlace":true}
+OK   A setzt eine Planke, sie steht bei A — -4,20,-5
+OK   B sieht die Planke an derselben Stelle
+OK   A hat eine Planke weniger, B unverändert — 47 / 48
+OK   A: Schnellleiste zeigt den neuen Bestand — 47
+OK   A: Zielanzeige bleibt auf „Setzen“ und rahmt die nächste freie Zelle an der neuen Planke — Setzen · Holzplanke @ -3,20,-5
+OK   B baut die Planke ab, bei beiden ist die Zelle wieder frei
+OK   B hat die Planke erhalten — 49
+OK   gleichzeitig auf dieselbe freie Zelle: genau eine Aktion gilt — A {"actionId":2,"accepted":true,"reason":null,"rev":3} · B {"actionId":2,"accepted":false,"reason":"occupied","rev":4}
+OK   die andere wird mit „occupied“ abgelehnt
+OK   genau eine Planke verbraucht, beide sehen denselben Block
+OK   die Abgelehnte liest eine verständliche Meldung — Da ist schon etwas.
+OK   beide stehen auf derselben Revision — 4 / 4
+OK   B: Setzen außer Reichweite wird abgelehnt und gemeldet — Zu weit weg.
+OK   Teilstückgrenze: beide Zellen frei auf festem Boden, beide Fenster zeigen dieselben Netze — Flächen links/rechts: A 597/473, B 597/473
+OK   A setzt links der Grenze: in beiden Fenstern fünf neue Flächen, die Bodenfläche darunter entfällt — A 601/473, B 601/473
+OK   B setzt rechts der Grenze: die gemeinsame Fläche fehlt in beiden Fenstern in beiden Teilstücken — A 600/476, B 600/476
+OK   das Nachbarteilstück links wurde dafür in beiden Fenstern neu gerechnet
+OK   A läuft mit W auf das Haus zu — z -2.5 → -4.700
+OK   A bleibt vor der Hauswand stehen (Körper liegt an der Fläche an) — [-2.5,20,-4.7]
+OK   B sieht A an derselben Stelle — [-2.5,20,-4.7]
+OK   ohne Eingabe steht A still
+OK   B läuft mit D nach rechts, die Gastgeberin rechnet die Bewegung — x -0.50 → 1.44, bei A 1.44
+OK   A springt mit der Leertaste und landet wieder auf dem Boden — höchster Punkt 21.23, danach y 20
+OK   A kann keinen Block in die eigene Figur setzen — {"actionId":4,"accepted":false,"reason":"blocked_by_actor","rev":8}
+OK   V wechselt in die Ich-Sicht — first
+OK   Taste 2 wählt den Stein in der Schnellleiste — block.stone
+OK   B schließt das Fenster: A hält an — 259 ms
+OK   A: die Uhr steht während der Pause — Schritt 195
+OK   A liest, dass die Welt anhält, und kann neu einladen — Die Welt hält anDie Verbindung ist getrennt. Die Welt hält an, bis ihr wieder verbunden se
+OK   neue Einladung, B tritt mit frischer Sitzung wieder bei — 143 ms
+OK   A behält ihre laufende Partie
+OK   gleicher Stand nach dem Wiederbeitritt
+OK   B spielt wieder dieselbe Figur mit demselben Material — {"block.grass":12,"block.plank":48,"block.stone":24}
+OK   B sieht die gebaute Planke und steht dort, wo die Figur zuletzt stand — [1.435,20,-2.5]
+OK   nach dem Wiederbeitritt wirkt Bauen wieder auf beiden Seiten
+OK   Verbindung getrennt: beide halten an
+OK   beide verbinden sich neu und spielen weiter — 134 ms
+OK   B hat danach alle Blöcke der Welt — block.plank,block.stone
+OK   A: Esc öffnet das Menü, „Zum Startmenü“ beendet die Partie
+OK   B: zurück im Startmenü
+OK   Rollen getauscht: B ist Gastgeberin, A Gast — 130 ms
+OK   neue Welt: gleicher Stand, die Planke der alten Welt gibt es nicht
+OK   A baut als Gast, die neue Gastgeberin B sieht es
+OK   B baut den Block als Gastgeberin ab, A sieht die freie Zelle und B erhält das Gras
+OK   A läuft als Gast, B rechnet und sieht die Bewegung — x -0.50 → 1.87, bei B 1.87
+OK   B läuft als Gastgeberin, A sieht die Bewegung — z -2.50 → -0.99
+OK   beide zurück im Startmenü
+OK   A: „Baumeister“ öffnet den Editor mit dem Hof Weidenhang
+OK   Ausgangslage: mitgelieferter Hof, Weg bei [14,0,12], daneben Wiese, nichts geändert — {"from":"block.stone","to":null,"dirty":false,"world":["block.stone","block.grass"],"pill":{"state":"clean","text":"unverändert"}}
+OK   A versetzt den Hofweg über Zielen, Abbauen und Setzen — {"from":null,"to":"block.stone","dirty":true}
+OK   Anzeige „geändert“
+OK   Zurücknehmen über die Leiste: der Stein ist wieder weg — {"from":null,"to":"block.air","dirty":true}
+OK   Wiederholen über die Tastatur: der Weg liegt wieder an der neuen Stelle — {"from":null,"to":"block.stone","dirty":true}
+OK   „Sichern“ meldet „Gesichert“
+OK   „Menü“ führt ohne Nachfrage zurück, der Editor ist abgeräumt — {"play":0,"canvas":0,"editor":false}
+OK   nach Neustart des Browsers: der Editor lädt den gesicherten Entwurf, der Weg liegt an der neuen Stelle — {"from":null,"to":"block.stone","dirty":false,"pill":{"state":"saved","text":"Gesichert"},"world":["block.grass","block.stone"]}
+OK   „Testwelt“ öffnet die Lobby, A lädt ein
+OK   B tritt der Testwelt bei, beide spielen mit gleichem Stand — 141 ms
+OK   A sieht den versetzten Weg in der Testwelt — block.grass,block.stone,block.stone
+OK   B sieht denselben versetzten Weg — block.grass,block.stone,block.stone
+OK   B hat die Ortsfassung des Entwurfs über den Abgleich erhalten (eigener Speicher) — {"id":"weidenhang","from":null,"to":"block.stone"}
+OK   B setzt eine Planke auf das versetzte Wegstück, A sieht sie
+Konsole: nichts Unerwartetes
+== 75 bestanden, 0 fehlgeschlagen

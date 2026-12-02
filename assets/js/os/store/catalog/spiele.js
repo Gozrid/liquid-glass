@@ -95,14 +95,14 @@ export default [
     features: ['Hof Weidenhang begehen, Blöcke setzen und abbauen', 'Zu zweit über Einladungscodes, direkt von Gerät zu Gerät', 'Maus und Tastatur oder Touch', 'Baumeister: Hof umbauen, Entwurf sichern, exportieren und als Testwelt öffnen', 'Folgt: Welt dauerhaft speichern'],
     privacy: [],
     // Jede ausgelieferte Datei unter store/apps/glimmer/ steht hier (auch Worker und später geladene Inhalte).
-    parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/stage.js', 'glimmer/play.js', 'glimmer/ui/start.js', 'glimmer/ui/input.js', 'glimmer/ui/hud.js', 'glimmer/ui/lobby.js',
+    parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/stage.js', 'glimmer/play.js', 'glimmer/ui/start.js', 'glimmer/ui/input.js', 'glimmer/ui/hud.js', 'glimmer/ui/lobby.js', 'glimmer/ui/avatar.js', 'glimmer/ui/photo.js',
       'glimmer/net/protocol.js', 'glimmer/net/invite.js', 'glimmer/net/peer.js', 'glimmer/net/sync.js',
-      'glimmer/save/db.js', 'glimmer/save/drafts.js',
+      'glimmer/save/db.js', 'glimmer/save/drafts.js', 'glimmer/save/codec.js', 'glimmer/save/migrations.js', 'glimmer/save/world-store.js',
       'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/builder/editor.js', 'glimmer/content/places/weidenhang.js', 'glimmer/content/places/stollen.js',
       'glimmer/content/blocks.js', 'glimmer/content/catalog.js', 'glimmer/content/looks.js', 'glimmer/content/gestures.js',
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/chunks.js', 'glimmer/world/light.js', 'glimmer/world/collision.js',
       'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js', 'glimmer/sim/clock.js', 'glimmer/sim/building.js',
       'glimmer/render/mesh.js', 'glimmer/render/mesh-worker.js', 'glimmer/render/atlas.js', 'glimmer/render/actors.js',
-      'glimmer/render/camera.js', 'glimmer/render/renderer.js'],
+      'glimmer/render/camera.js', 'glimmer/render/renderer.js', 'glimmer/render/sky.js', 'glimmer/render/figure.js'],
   },
 ];

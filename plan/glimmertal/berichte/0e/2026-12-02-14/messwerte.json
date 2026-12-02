@@ -1,0 +1,55 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "when": "2026-12-02T13:51:41.133Z",
+  "firstConnect": {
+    "ok": true,
+    "ms": 259,
+    "invite": 285,
+    "answer": 285
+  },
+  "loadMs": 3167,
+  "statsA": {
+    "chunks": 576,
+    "pendingJobs": 0,
+    "triangles": 18350,
+    "frameMs": 0.22095243488341187,
+    "mode": "worker",
+    "why": "",
+    "queued": 0,
+    "inFlight": 0,
+    "discarded": 0,
+    "meshed": 576,
+    "errors": 0,
+    "gpu": {
+      "buffers": 301,
+      "vaos": 300,
+      "textures": 1,
+      "programs": 1,
+      "boxes": 4
+    },
+    "gpuBytes": 1475808,
+    "cpuBytes": 878816,
+    "contextLosses": 0,
+    "disposed": false,
+    "shown": 576
+  },
+  "lossDetectMs": 264,
+  "rejoin": {
+    "ok": true,
+    "ms": 127,
+    "invite": 281,
+    "answer": 283
+  },
+  "swap": {
+    "ok": true,
+    "ms": 144,
+    "invite": 282,
+    "answer": 289
+  },
+  "testWorld": {
+    "ok": true,
+    "ms": 151,
+    "invite": 285,
+    "answer": 286
+  }
+}
