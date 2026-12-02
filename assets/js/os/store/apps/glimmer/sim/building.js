@@ -1,0 +1,169 @@
+// building.js — Glimmertal: Regeln fürs Bauen und für Bauvorschläge, dazu die gemeinsamen Prüfhilfen aller Regeln. Eigentümer: S.
+//
+// Rein: importiert nur Nachbarn aus sim/. Welt, Blocktabelle und Kollision kommen über ctx (technik.md 8.4).
+// sim/actions.js übernimmt buildingRules in baseRules und reicht die Hilfen unter ihrem Vertragsnamen weiter.
+// Jede Regel liefert { blocks?, records? } als eine Revision oder { reject: grund } und schreibt nie in actors oder clock.
+//
+// Hilfen für Regeln (technik.md 8.4, in actions.js weitergereicht)
+//   AIR = 'block.air'
+//   isCell(pos) → boolean                         ganzzahliges [x,y,z]
+//   inReach(ctx, pos) → boolean                   Mitte der Zelle höchstens config.reach vom Auge der handelnden Figur
+//   actorInCell(ctx, pos) → actorId oder null     Körperquader einer Figur schneidet die Zelle
+//   checkTarget(ctx, pos) → 'out_of_bounds' | 'out_of_reach' | null
+//   blockDef(ctx, blockId) → BlockDef oder null
+//   hasFields(payload, required, optional = []) → boolean   schlichtes Objekt mit allen Pflichtfeldern und keinem weiteren
+//
+// Bauvorschläge (technik.md 9.8): records.ghost['x,y,z'] = { pos: [x,y,z], blockId, by: actorId }
+//   GHOST_LIMIT = 64                              Vorschläge je Figur
+//   ghostKey(pos) → 'x,y,z'
+//   buildingRules = { 'block.set', 'block.remove', 'ghost.set', 'ghost.remove', 'ghost.accept', 'ghost.clear' }
+//     block.set { pos, blockId }     wie 8.4; ein Vorschlag auf der Zelle verschwindet in derselben Revision
+//     block.remove { pos }           wie 8.4; der gutgeschriebene Block kommt auf den ersten freien Platz der Leiste (9.7)
+//     ghost.set { pos, blockId }     fester Block, Zelle in Grenzen, Reichweite und leer, kein Material nötig
+//     ghost.remove { pos }           jede Figur darf jeden Vorschlag entfernen
+//     ghost.accept { pos }           wie block.set mit dem Block des Vorschlags; Block, Material und Vorschlag in einer Revision
+//     ghost.accept { all: true }     alle Vorschläge der anderen Figur ohne Reichweite; belegte Zellen verlieren nur den Vorschlag
+//     ghost.clear {}                 entfernt die eigenen Vorschläge
+
+import { eyeOf, bodyOverlapsCell } from './movement.js';
+import { inventoryOf, take, give, toBar, inventoryRecord } from './inventory.js';
+
+export const AIR = 'block.air';
+export const GHOST_LIMIT = 64;
+
+// ---------------------------------------------------------------------------
+// Hilfen für Regeln
+// ---------------------------------------------------------------------------
+export const isCell = (pos) => Array.isArray(pos) && pos.length === 3 && pos.every(Number.isSafeInteger);
+
+export function inReach(ctx, pos) {
+  const eye = eyeOf(ctx.actor.pos, ctx.physics.BODY);
+  const d = Math.hypot(pos[0] + 0.5 - eye[0], pos[1] + 0.5 - eye[1], pos[2] + 0.5 - eye[2]);
+  return d <= ctx.config.reach;
+}
+
+/** Kennung einer Figur, deren Körperquader die Zelle schneidet (auch der handelnden), sonst null. */
+export function actorInCell(ctx, pos) {
+  for (const id of Object.keys(ctx.state.actors).sort()) {
+    if (bodyOverlapsCell(ctx.state.actors[id].pos, pos, ctx.physics.BODY)) return id;
+  }
+  return null;
+}
+
+/** Gemeinsamer Anfang jeder Zielprüfung: out_of_bounds, dann out_of_reach, sonst null. */
+export function checkTarget(ctx, pos) {
+  if (!isCell(pos) || !ctx.world.inBounds(...pos)) return 'out_of_bounds';
+  if (!inReach(ctx, pos)) return 'out_of_reach';
+  return null;
+}
+
+export function blockDef(ctx, blockId) {
+  const i = Object.hasOwn(ctx.blocks.index, blockId) ? ctx.blocks.index[blockId] : -1;
+  return i >= 0 ? ctx.blocks.list[i] : null;
+}
+
+export function hasFields(payload, required, optional = []) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
+  return required.every((k) => Object.hasOwn(payload, k))
+    && Object.keys(payload).every((k) => required.includes(k) || optional.includes(k));
+}
+
+// ---------------------------------------------------------------------------
+// Bauvorschläge
+// ---------------------------------------------------------------------------
+export const ghostKey = (pos) => pos.join(',');
+const ghostsOf = (ctx) => ctx.state.records.ghost ?? {};
+const byCell = (a, b) => a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2] || a.pos[0] - b.pos[0];
+const INVALID = { reject: 'invalid' };
+const drop = (key) => ({ collection: 'ghost', id: key, value: null });
+
+/** Vorschläge, die test erfüllen, in Zellreihenfolge (y, z, x): unabhängig von der Reihenfolge des Einfügens. */
+function ghostsBy(ctx, test) {
+  const all = ghostsOf(ctx);
+  return Object.keys(all).map((key) => ({ key, ...all[key] })).filter(test).sort(byCell);
+}
+
+/** Alle Vorschläge der anderen Figur in einer Revision. Die Prüfung schaut erst alle Zellen an, dann das Material. */
+function acceptAll(ctx, actorId) {
+  const list = ghostsBy(ctx, (g) => g.by !== actorId);
+  if (!list.length) return { reject: 'no_ghost' };
+  const place = list.filter((g) => ctx.world.getBlock(...g.pos) === AIR);
+  if (place.some((g) => actorInCell(ctx, g.pos))) return { reject: 'blocked_by_actor' };
+  let inv = inventoryOf(ctx.state, actorId);
+  for (const g of place) {
+    inv = take(inv, g.blockId, 1);
+    if (!inv) return { reject: 'no_material' };
+  }
+  return {
+    blocks: place.map((g) => ({ pos: [...g.pos], blockId: g.blockId })),
+    records: [...(place.length ? [inventoryRecord(actorId, inv)] : []), ...list.map((g) => drop(g.key))],
+  };
+}
+
+export const buildingRules = Object.freeze({
+  /** Setzen: Ziel leer und frei von Figuren, ein Stück des Blocks wird verbraucht, ein Vorschlag dort verschwindet. */
+  'block.set'(ctx, { actorId, payload }) {
+    const pos = payload?.pos, blockId = payload?.blockId;
+    const why = checkTarget(ctx, pos);
+    if (why) return { reject: why };
+    if (ctx.world.getBlock(...pos) !== AIR) return { reject: 'occupied' };
+    if (actorInCell(ctx, pos)) return { reject: 'blocked_by_actor' };
+    const left = blockId !== AIR && blockDef(ctx, blockId) ? take(inventoryOf(ctx.state, actorId), blockId, 1) : null;
+    if (!left) return { reject: 'no_material' };
+    const key = ghostKey(pos);
+    return {
+      blocks: [{ pos: [...pos], blockId }],
+      records: [inventoryRecord(actorId, left), ...(Object.hasOwn(ghostsOf(ctx), key) ? [drop(key)] : [])],
+    };
+  },
+  /** Abbauen: Ziel nicht Luft und abbaubar, der Block wird gutgeschrieben und liegt danach auf der Leiste, falls es eine gibt. */
+  'block.remove'(ctx, { actorId, payload }) {
+    const pos = payload?.pos;
+    const why = checkTarget(ctx, pos);
+    if (why) return { reject: why };
+    const id = ctx.world.getBlock(...pos);
+    if (id === AIR) return { reject: 'nothing_there' };
+    if (!blockDef(ctx, id)?.breakable) return { reject: 'not_breakable' };
+    return {
+      blocks: [{ pos: [...pos], blockId: AIR }],
+      records: [inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), id, 1), id))],
+    };
+  },
+  'ghost.set'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, ['pos', 'blockId']) || !isCell(payload.pos) || !blockDef(ctx, payload.blockId)?.solid) return INVALID;
+    const { pos, blockId } = payload;
+    const why = checkTarget(ctx, pos);
+    if (why) return { reject: why };
+    if (ctx.world.getBlock(...pos) !== AIR) return { reject: 'occupied' };
+    const key = ghostKey(pos);
+    const here = ghostsOf(ctx)[key];
+    if (here && here.by !== actorId) return { reject: 'occupied' };
+    if (!here && ghostsBy(ctx, (g) => g.by === actorId).length >= GHOST_LIMIT) return { reject: 'too_many' };
+    return { records: [{ collection: 'ghost', id: key, value: { pos: [...pos], blockId, by: actorId } }] };
+  },
+  'ghost.remove'(ctx, { payload }) {
+    if (!hasFields(payload, ['pos']) || !isCell(payload.pos)) return INVALID;
+    const key = ghostKey(payload.pos);
+    return Object.hasOwn(ghostsOf(ctx), key) ? { records: [drop(key)] } : { reject: 'no_ghost' };
+  },
+  'ghost.accept'(ctx, { actorId, payload }) {
+    if (hasFields(payload, ['all'])) return payload.all === true ? acceptAll(ctx, actorId) : INVALID;
+    if (!hasFields(payload, ['pos']) || !isCell(payload.pos)) return INVALID;
+    const pos = payload.pos;
+    const why = checkTarget(ctx, pos);
+    if (why) return { reject: why };
+    const key = ghostKey(pos);
+    const ghost = ghostsOf(ctx)[key];
+    if (!ghost) return { reject: 'no_ghost' };
+    if (ctx.world.getBlock(...pos) !== AIR) return { reject: 'occupied' };
+    if (actorInCell(ctx, pos)) return { reject: 'blocked_by_actor' };
+    const left = take(inventoryOf(ctx.state, actorId), ghost.blockId, 1);
+    if (!left) return { reject: 'no_material' };
+    return { blocks: [{ pos: [...pos], blockId: ghost.blockId }], records: [inventoryRecord(actorId, left), drop(key)] };
+  },
+  'ghost.clear'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, [])) return INVALID;
+    const mine = ghostsBy(ctx, (g) => g.by === actorId);
+    return mine.length ? { records: mine.map((g) => drop(g.key)) } : { reject: 'no_ghost' };
+  },
+});
