@@ -427,12 +427,15 @@ const hofMeta = cave.worlds.hof;
 const hofWorld = (extra = {}) => createWorld({ meta: { seed: hofMeta.seed, generator: hofMeta.generator, bounds: hofMeta.bounds }, places: worldPlaces(), blocks: blockTable(), ...extra });
 // Hofhaus von Weidenhang in Weltkoordinaten (Ursprung [-16,19,-16], Innenraum lokal x 11…17, z 5…9, y 1…4)
 const HOUSE = { x: [-5, 1], y: [20, 23], z: [-11, -7], door: [-2, 20, -6] };
+const FURNITURE = new Set(['block.bed', 'block.table', 'block.stove']);
 
 test('Hofwelt: offene Wiese 15, im Hofhaus weniger, aber nicht 0 neben Tür und Fenstern', (t) => {
   const world = hofWorld();
   for (const p of [[20, 20, 20], [-30, 20, 25], [0, 40, 0], [10, 20, -20]]) assert.deepEqual(world.lightAt(...p), { sky: 15, local: 0 }, `Wiese ${p}`);
   const inner = [];
   for (let y = HOUSE.y[0]; y <= HOUSE.y[1]; y++) for (let z = HOUSE.z[0]; z <= HOUSE.z[1]; z++) for (let x = HOUSE.x[0]; x <= HOUSE.x[1]; x++) {
+    // Hof Fassung 2 (2B, technik.md 11.7): Betten, Tische und Kochherd stehen auf dem Boden des Innenraums
+    if (y === HOUSE.y[0] && FURNITURE.has(world.getBlock(x, y, z))) continue;
     assert.equal(world.getBlock(x, y, z), 'block.air', `Innenraum ${x},${y},${z}`);
     inner.push(world.lightAt(x, y, z).sky);
   }
