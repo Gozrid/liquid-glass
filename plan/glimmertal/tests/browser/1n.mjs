@@ -15,7 +15,8 @@ const run = runDir('1n');
 const t = tally();
 const logs = [];
 const metrics = {};
-const PAGE = `${BASE}/plan/glimmertal/tests/browser/pages/1n.html`;
+const REAL = process.env.GLIMMER_STORE === 'idb';    // gegen den echten Weltspeicher statt des Speicherersatzes
+const PAGE = `${BASE}/plan/glimmertal/tests/browser/pages/1n.html${REAL ? '?store=idb' : ''}`;
 const shot = (p, name) => p.shot(path.join(run.dir, name));
 
 function world(id, big = 0) {
@@ -213,6 +214,6 @@ try {
 
 const failed = t.done(logs);
 fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${JSON.stringify(metrics, null, 2)}\n`);
-fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Aufruf: GLIMMER_ROOT=${WHERE} GLIMMER_URL=${BASE} node plan/glimmertal/tests/browser/1n.mjs\nNode ${process.version}\n\n${t.lines.join('\n')}\n\nMesswerte: ${JSON.stringify(metrics)}\n`);
+fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Aufruf: GLIMMER_ROOT=${WHERE} GLIMMER_URL=${BASE} ${REAL ? 'GLIMMER_STORE=idb ' : ''}node plan/glimmertal/tests/browser/1n.mjs\nSpeicher: ${REAL ? 'Weltspeicher auf IndexedDB (save/world-store.js)' : 'Speicherersatz (fixtures/memory-store.mjs)'}\nNode ${process.version}\n\n${t.lines.join('\n')}\n\nMesswerte: ${JSON.stringify(metrics)}\n`);
 console.log(`Lauf ${run.id}: ${path.relative(ROOT, run.dir)}`);
 process.exit(failed ? 1 : 0);
