@@ -18,10 +18,13 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [ ] 0C-B · Baumeister (B) · Stufe 2 Editor und Rundgang
 - [x] 0D-N · Verbindung (N) · 02.12.2026 · Commit `a8c676e`, zusammengeführt in `212e0e3` · [Übergabe](berichte/0d-n/2026-12-02-02/BERICHT.md) · [Integrationslauf](berichte/0d-n/2026-12-02-03/BERICHT.md)
 - [ ] 0E · Integration und Koop (I)
-  - [ ] Hof begehen und bauen (W + R + U + S)
-  - [ ] Hofentwurf sichern und öffnen (B + P)
-  - [ ] Zu zweit bauen (N)
+  - [x] Hof begehen und bauen (W + R + U + S) · 02.12.2026 · Store-Fassung 0.2 · [Lauf](berichte/0e/2026-12-02-03/BERICHT.md)
+  - [ ] Hofentwurf sichern und öffnen (B + P) · wartet auf 0C-B Stufe 2
+  - [x] Zu zweit bauen (N) · 02.12.2026 · mit Teilstückgrenze, Trennen und Wiederbeitritt · [Lauf](berichte/0e/2026-12-02-03/BERICHT.md)
   - [ ] Geänderten Hof im Koop prüfen, Rollen tauschen, Offline-Start mit Worker
+    - [x] Rollen tauschen · 02.12.2026 · [Lauf](berichte/0e/2026-12-02-03/BERICHT.md)
+    - [x] Offline-Start mit Worker · 02.12.2026 · [Lauf](berichte/0e/2026-12-02-04/BERICHT.md)
+    - [ ] Geänderten Hof im Koop prüfen · wartet auf 0C-B Stufe 2
 - [ ] 0T · Frühe Geräteprobe (I) · wartet auf einen freigegebenen Gerätetermin
 
 **Phase 1 · Fundament**

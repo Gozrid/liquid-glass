@@ -41,6 +41,15 @@ node --test plan/glimmertal/tests/unit/                  # alle reinen Prüfunge
 node plan/glimmertal/tests/browser/0a.mjs                # Browserprüfung, legt berichte/0a/<lauf>/ an
 ```
 
+Die Abnahme der Integration läuft im Hauptstand auf Port 8000:
+
+```sh
+GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/0e.mjs   # Koop über den Store mit zwei Profilen
+node plan/glimmertal/tests/browser/0e-offline.mjs                             # Offline-Start mit Worker
+```
+
+`0e-offline.mjs` startet einen eigenen Server auf einem freien Port (`GLIMMER_OFFLINE_PORT`, Vorgabe 8019) und beendet ihn vor dem zweiten Start. Die Netzsperre des Testbrowsers (`setOffline`) taugt dafür nicht, sie sperrt auch die Direktverbindung zwischen den Profilen.
+
 | Variable | Bedeutung |
 | --- | --- |
 | `GLIMMER_ROOT` | Wurzel der Arbeitskopie, deren Code geprüft wird. Vorgabe: die Kopie, in der `lib.mjs` liegt. |
