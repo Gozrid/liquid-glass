@@ -1,0 +1,35 @@
+Aufruf: GLIMMER_ROOT="$PWD" node --test plan/glimmertal/tests/unit/2k.test.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/2k (Branch glimmer/2k, Basis 07f567d)
+Node v26.13.1
+
+✔ Tabellen: Werkzeuge wie im Basis-Commit, Kennungen eindeutig, mindestens 30 Rezepte (1.614708ms)
+✔ Stationen und recipesAt (0.1695ms)
+✔ Umfang aus 11.5: Barren, Werkzeuge, Stoff, Futter, Stationen und Einrichtung (0.110125ms)
+✔ 16 Gerichte aus Ernte und Tierprodukten: energy 15 bis 60, teurere Zutaten geben mehr (0.32375ms)
+✔ Herstellbarkeit: jedes Rezept aus dem, was der Hof hergibt (Eisenerz erst mit dem Kammgebirge) (0.175958ms)
+✔ CATALOG: Saat, Futter und Tiere von F, alle mit buy (0.081083ms)
+✔ craft.make: Ablehnungen in der Reihenfolge des Vertrags (2.07225ms)
+✔ craft.make: count, von Hand mit beliebigem pos, neue Posten auf die Leiste (2.020167ms)
+✔ jedes Rezept einmal herstellen: Zutaten genau verbraucht, Ergebnis genau erhalten (9.820125ms)
+✔ craft.start und craft.collect: Ablehnungen in Reihenfolge, Fass mit Wartezeit (1.761792ms)
+✔ craft.collect: Auftrag einer anderen Station an dieser Stelle ist nichts (0.436292ms)
+✔ food.eat: Ablehnungen in Reihenfolge, Energie und Mahlzeit (1.224792ms)
+✔ food.eat: höchstens bis max (0.213791ms)
+✔ gemeinsames Essen gibt beiden einmal am Tag den Bonus (1.824292ms)
+✔ gemeinsames Essen: höchstens 600 Schritte und 4 Blöcke (1.183125ms)
+✔ ship.put und ship.take: Ablehnungen in Reihenfolge, Kiste füllen und leeren (1.412167ms)
+✔ order.place: Ablehnungen in Reihenfolge (0.474042ms)
+✔ zwei Bestellungen nacheinander belasten das Geld nur nach Erfolg, auch von beiden Figuren gleichzeitig (1.032458ms)
+✔ tradeSystem: fällig nur, wenn tradeday hinter dem Kalender liegt (0.134375ms)
+✔ ältere Welt ohne tradeday: nur der heutige Tag, verkauft wird ab dem nächsten Morgen (1.168ms)
+✔ Verkauf über Nacht schreibt den Erlös genau einmal gut, auch zweimal gefragt und nach übersprungenen Tagen (1.462834ms)
+✔ Lieferung am nächsten Morgen: Bestellung wandert in die Kiste, order.collect gibt alles der Abholenden (1.668375ms)
+✔ Regeln sind eingefroren und schreiben nur ihre Sammlungen (0.043ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 196.096042
