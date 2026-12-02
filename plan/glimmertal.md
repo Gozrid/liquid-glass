@@ -49,6 +49,7 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 1R · Grafik und Kameras | entfernt | `glimmer/1r` | 8004 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-08/BERICHT.md) |
 | 1I · Prüftor Lichtprobe | `1i-licht/` | `glimmer/1i-licht` | 8002 | läuft seit 02.12.2026, baut auf `glimmer/1i` auf |
 | 1I · Prüftor Abnahme über zwei Tage | `1i-abnahme/` | `glimmer/1i-abnahme` | 8003 | läuft seit 02.12.2026, baut auf `glimmer/1i` auf |
+| 1I · Prüftor Systemsicherung | `1i-sicherung/` | `glimmer/1i-sicherung` | 8001 | läuft seit 02.12.2026, baut auf `glimmer/1i` auf (Anschluss in den Systemeinstellungen) |
 | 1I · Anschluss an Sitzung und Partie | `1i/` | `glimmer/1i` | 8007 | Integration selbst, enthält alle sechs Lieferungen |
 | 1U · Figuren und Oberfläche | entfernt | `glimmer/1u` | 8005 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-05/BERICHT.md) |
 | 1S · Zeit und Spielzustand | entfernt | `glimmer/1s` | 8006 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-03/BERICHT.md) |
