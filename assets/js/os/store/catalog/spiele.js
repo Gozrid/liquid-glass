@@ -102,6 +102,7 @@ export default [
       'glimmer/content/blocks.js', 'glimmer/content/catalog.js', 'glimmer/content/looks.js', 'glimmer/content/gestures.js', 'glimmer/content/items.js', 'glimmer/content/thread.js', 'glimmer/content/farm.js', 'glimmer/content/recipes.js', 'glimmer/content/chapters/fadenprobe.js',
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/chunks.js', 'glimmer/world/light.js', 'glimmer/world/collision.js',
       'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js', 'glimmer/sim/clock.js', 'glimmer/sim/building.js', 'glimmer/sim/thread.js', 'glimmer/sim/farm.js', 'glimmer/sim/story.js',
+      'glimmer/sim/water.js', 'glimmer/sim/crafting.js', 'glimmer/sim/trade.js',
       'glimmer/render/mesh.js', 'glimmer/render/mesh-worker.js', 'glimmer/render/atlas.js', 'glimmer/render/actors.js',
       'glimmer/render/camera.js', 'glimmer/render/renderer.js', 'glimmer/render/sky.js', 'glimmer/render/figure.js'],
   },
