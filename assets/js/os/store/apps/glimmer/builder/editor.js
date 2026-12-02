@@ -160,7 +160,7 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   let draft = createDraft(shipped, blocks);
   const placesOf = () => [{ origin: [...at], place: draft.toPlace() }];
   const world = createWorld({ meta, places: placesOf(), blocks });
-  const stage = createStage({ root, blocks, world, mode: 'first', label: 'Baumeister: Ort bearbeiten', dataset: { view: 'builder' } });
+  const stage = createStage({ root, blocks, world, mode: 'first', stillWater: true, label: 'Baumeister: Ort bearbeiten', dataset: { view: 'builder' } });
   const { el, camera } = stage;
   el.dataset.state = 'loading';
   el.dataset.mode = 'build';

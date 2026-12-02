@@ -563,8 +563,13 @@ test('sourcesOf: Quellen aus Ortsauflagen und Änderungen, nur wo die Welt wirkl
   const world = createWorld({ meta: HOF_META, places: all, blocks: blockTable() });
   const edits = [{ pos: [22, 31, 20], blockId: STONE }, { pos: [5, 40, 5], blockId: WATER }, { pos: [6, 40, 5], blockId: WATER }, { pos: [6, 40, 5], blockId: AIR }];
   world.applyChanges(edits);
-  const got = sourcesOf({ world, places: all, edits: [...edits, { pos: [500, 1, 1], blockId: WATER }] });
+  const everything = sourcesOf({ world, places: all, edits: [...edits, { pos: [500, 1, 1], blockId: WATER }] });
+  // Seit 2B bringt der Hof seinen Bach mit (54 Quellen auf y 19): Hier zählen nur die Quellen dieser Prüfung.
+  const brookOfHof = new Set(sourcesOf({ world, places }).map((p) => p.join(',')));
+  assert.equal(brookOfHof.size, 54, 'Bach des Hofs Fassung 2');
+  const got = everything.filter((p) => !brookOfHof.has(p.join(',')));
   assert.deepEqual(got, [[20, 31, 20], [21, 31, 20], [5, 40, 5]], 'überbaute Quelle fällt weg, Reihenfolge y, z, x');
+  assert.deepEqual(everything.map((p) => p[1]), [...everything.map((p) => p[1])].sort((x, y) => x - y), 'alle Quellen nach y geordnet');
   const water = createWater({ world, blocks: blockTable(), sources: got });
   water.settle();
   assert.equal(water.levelAt(20, 31, 20), 8);

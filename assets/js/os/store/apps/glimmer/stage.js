@@ -1,9 +1,11 @@
 // stage.js — Glimmertal: Spielfläche mit Zeichenfläche, Renderer, Kamera und Nachladen der Teilstücke. Eigentümer: Integration (I).
 // Partie (play.js) und Baumeister (builder/editor.js) zeichnen damit dieselbe Welt auf dieselbe Weise.
 //
-// createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, label, dataset }) → stage
+// createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label, dataset }) → stage
 //   converge: true lässt die Schulterkamera auf den Punkt blicken, den der Blickstrahl der Figur trifft (render/camera.js).
 //   Wer so zeichnet, zielt mit aimFrom aus camera.js.
+//   stillWater: true zeigt jede Zelle block.water der Welt als volles, stehendes Wasser (Baumeister: dort rechnet keine
+//   Simulation). Die Fläche liest die Zellen selbst, sobald sie ein Teilstück einreicht; setWater entfällt dann.
 //   stage.el                Fläche `.glim-play`: hier hängen Eingabe (attachInput) und HUD (mountHud)
 //   stage.canvas, stage.renderer, stage.camera
 //   stage.look(pose, dt?) → camera   Kamera aus der Haltung der eigenen Figur (pose = { pos, yaw, pitch }; mit dt in Sekunden
@@ -39,8 +41,9 @@ style('glimmer-stage', `
 /** Heller Tag ohne Gestirne: Vorgabe für den Baumeister und für Bilder ohne Uhr. */
 export const SKY = Object.freeze({ color: Object.freeze([0.62, 0.78, 0.91]), light: 1, sun: null, moon: null, stars: 0 });
 const key = (c) => `${c[0]},${c[1]},${c[2]}`;
+const WATER = 'block.water';
 
-export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, label = 'Spielwelt', dataset = {} }) {
+export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label = 'Spielwelt', dataset = {} }) {
   const canvas = h('canvas', { tabIndex: 0, 'aria-label': label });
   const el = h('div.glim-play', { dataset }, canvas);
   root.append(el);
@@ -79,10 +82,26 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
     queue = [...want.values()].filter((p) => !shown.has(key(p))).sort((a, b) => d2(a) - d2(b));
   }
   const wet = new Map();          // Schlüssel → Wasserzellen des Teilstücks (nur Teilstücke mit Wasser)
+  /** Wasserzellen eines Teilstücks aus den Blöcken selbst, jede voll (für stillWater). */
+  function still(pos) {
+    const cells = [];
+    const x0 = pos[0] * CHUNK, y0 = pos[1] * CHUNK, z0 = pos[2] * CHUNK;
+    for (let y = y0; y < y0 + CHUNK; y++) for (let z = z0; z < z0 + CHUNK; z++) for (let x = x0; x < x0 + CHUNK; x++) {
+      if (world.getBlock(x, y, z) === WATER) cells.push({ pos: [x, y, z], level: 8 });
+    }
+    return cells;
+  }
   function submit(pos) {
-    shown.set(key(pos), pos);
+    const k = key(pos);
+    shown.set(k, pos);
     renderer.submitChunk(world.meshInput(pos, ++job));
-    if (wet.has(key(pos))) renderer.setWater(pos, wet.get(key(pos)));
+    if (stillWater) {
+      const cells = still(pos);
+      const had = wet.has(k);
+      if (cells.length) wet.set(k, cells); else wet.delete(k);
+      if (had && !cells.length) renderer.setWater(pos, null);
+    }
+    if (wet.has(k)) renderer.setWater(pos, wet.get(k));
   }
 
   /** Freier Himmel über der Zelle: Dort fallen Regen und Schnee. */
@@ -113,7 +132,7 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
     },
     capture: (options) => renderer.capture(options),
     setWater(pos, cells) {
-      if (disposed) return;
+      if (disposed || stillWater) return;
       const k = key(pos);
       const had = wet.has(k);
       if (cells && cells.length) wet.set(k, cells); else wet.delete(k);

@@ -37,7 +37,7 @@
 
 import { store as prefs } from '../../../../core/util.js';
 import { blockTable, WORLD, startBar, CHAPTERS, chapterOf } from './content/catalog.js';
-import * as hofPlace from './content/places/weidenhang.js';
+import { HOF_PATCHES } from './content/places/weidenhang.js';
 import { recipesAt, CATALOG } from './content/recipes.js';
 import { gestureDef, gestureActive } from './content/gestures.js';
 import { itemDef } from './content/items.js';
@@ -110,7 +110,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     id: 'content',
     run(ctx) {
       if (contentOf(ctx.state) >= CONTENT) return null;
-      const lift = upgradeContent(ctx.state, { patches: hofPlace.HOF_PATCHES || [], kit: WORLD.kit, getBlock: world.getBlock, blocks });
+      const lift = upgradeContent(ctx.state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks });
       return lift ? { blocks: lift.blocks, records: lift.records } : null;
     },
   };
@@ -459,20 +459,21 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     });
   }
   /** Auslöser „Benutzen“: wirkt nach dem Ziel. Ohne Ziel öffnet er das Herstellen von Hand. */
-  function useAct() {
+  /** „Benutzen“. Ohne Ziel öffnet nur die Taste selbst das Herstellen von Hand (idle), nicht „Setzen“ mit einem Gegenstand. */
+  function useAct(idle = true) {
     const u = useNow();
-    if (!u) { openPanel({ kind: 'craft', station: null, pos: null }); return; }
+    if (!u) { if (idle) openPanel({ kind: 'craft', station: null, pos: null }); return; }
     if (u.none) return;
     if (u.panel === 'crate') { openPanel({ kind: 'crate', pos: u.pos }); return; }
     if (u.panel === 'craft') { openPanel({ kind: 'craft', station: u.station, pos: u.pos }); return; }
     request(u.kind, u.payload);
   }
   function act(name) {
-    if (viewOpen()) return;
+    if (viewOpen() || rec.rest[actorId]) return;            // wer im Bett liegt, steht erst auf
     if (name === 'thread') { threadAct(); return; }
     if (name === 'use') { useAct(); return; }
     // Ein Gegenstand ohne Block lässt sich nicht setzen: „Setzen“ benutzt ihn stattdessen.
-    if (name === 'place' && isItem(hotbar()[slot]?.blockId)) { useAct(); return; }
+    if (name === 'place' && isItem(hotbar()[slot]?.blockId)) { useAct(false); return; }
     if (name === 'accept') {
       if (ghostTarget) request('ghost.accept', { pos: [...ghostTarget] });
       else if (othersGhosts()) request('ghost.accept', { all: true });
@@ -756,7 +757,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // füllt der Kopf ein Drittel des Bilds (Lichtprobe 1I, Standplatz vor der Haustür)
     const hideSelf = camera.mode === 'first' || (!!view && Math.hypot(view.eye[0] - me.pos[0], view.eye[1] - me.pos[1] - EYE, view.eye[2] - me.pos[2]) < SELF_HIDE);
     if (running) target = aim(me); else { target = null; ghostTarget = null; sight = { animal: null, waterCell: null }; }
-    use = running && !viewOpen() ? useNow() : null;
+    use = running && !viewOpen() && !rec.rest[actorId] ? useNow() : null;
     let ziel = null;
     if (suggest && aimMode === 'break') ziel = ghostTarget ? { hit: ghostTarget, adjacent: null, mode: 'break' } : null;
     else if (target) {
