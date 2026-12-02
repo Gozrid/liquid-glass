@@ -217,6 +217,19 @@ try {
       await T.shot({ ...s, time: 1.3, actors: fig(B, { kind, age: 1.3, target: kind === 'look' ? [1.5, 2.5, 3] : undefined }) });
       out.gesten[kind] = T.diff(still, T.img, region);
     }
+    // Umarmung in der Ich-Sicht der anderen: die Partnerin steht verborgen (hidden) in der Liste
+    const P = [1.15, 1, 0.15];
+    const hugger = { id: 'x', slot: 1, pos: [0, 1, 0], yaw: Math.PI, pitch: 0, look: B, gesture: { kind: 'hug', age: 1.3, with: 'y' } };
+    const other = { id: 'y', slot: 2, pos: P, yaw: Math.PI, pitch: 0, look: A };
+    const self = box(s.camera, [-0.7, 0.9, 0], [0.6, 3.1, 0]);
+    const far = box(s.camera, [P[0] + 0.05, 2.0, P[2]], [P[0] + 0.45, 2.9, P[2]]);      // äußere Hälfte der Partnerin
+    await T.shot({ ...s, time: 1.3, actors: [hugger] });
+    const offer = T.img;
+    await T.shot({ ...s, time: 1.3, actors: [hugger, other] });
+    const vis = T.img;
+    await T.shot({ ...s, time: 1.3, actors: [hugger, { ...other, hidden: true }] });
+    const hid = T.img;
+    out.umarmung = { haltung: T.diff(offer, hid, self), partnerinFehlt: T.diff(offer, hid, far), partnerinSichtbar: T.diff(vis, hid, far) };
     return out;
   });
   metrics.figuren = s4;
@@ -225,6 +238,10 @@ try {
   const weakest = Object.entries(s4.gesten).sort((a, b) => a[1] - b[1])[0];
   t.check('Gesten: jede verändert das Bild der Figur', Object.values(s4.gesten).every((v) => v > 0.03),
     Object.entries(s4.gesten).map(([k, v]) => `${k} ${(v * 100).toFixed(0)} %`).join(', ') + ` (schwächste: ${weakest[0]})`);
+
+  t.check('Umarmung mit verborgener Partnerin (Ich-Sicht): sie wird nicht gezeichnet, die Arme schließen sich trotzdem',
+    s4.umarmung.haltung > 0.02 && s4.umarmung.partnerinFehlt < 0.01 && s4.umarmung.partnerinSichtbar > 0.2,
+    `Haltung gegenüber dem bloßen Angebot ${(s4.umarmung.haltung * 100).toFixed(0)} %, Platz der Partnerin verborgen ${(s4.umarmung.partnerinFehlt * 100).toFixed(1)} % / sichtbar ${(s4.umarmung.partnerinSichtbar * 100).toFixed(0)} % abweichend`);
 
   await ev(async () => {
     const H = ['kurz', 'bob', 'lang', 'zopf', 'locken', 'dutt', 'kappe', 'glatze'];

@@ -470,12 +470,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
     const mineHeld = heldOwn();
     const heldOf = (id, p) => (id === actorId ? mineHeld : p.held ?? null);
-    const actors = Object.entries(poses)
-      .filter(([id]) => !(id === actorId && camera.mode === 'first'))
-      .map(([id, p]) => ({
-        id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
-        look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
-      }));
+    // In der Ich-Sicht bleibt die eigene Figur in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
+    const actors = Object.entries(poses).map(([id, p]) => ({
+      id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
+      look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
+      hidden: id === actorId && camera.mode === 'first',
+    }));
     // Punktlichter: ein schwaches an der eigenen Figur, dazu jedes leuchtende Material in einer Hand
     const lights = [{ pos: [me.pos[0], me.pos[1] + HAND, me.pos[2]], ...OWN_GLOW }];
     for (const [id, p] of Object.entries(poses)) {

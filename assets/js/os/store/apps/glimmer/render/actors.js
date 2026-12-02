@@ -562,7 +562,7 @@ export function createBoxLayer(gl) {
       let tris = 0;
       const seen = new Set();
       for (const a of actors) {
-        if (!a?.pos) continue;
+        if (!a?.pos || a.hidden) continue;           // hidden: nicht zeichnen, bleibt aber Partnerin einer Umarmung (Ich-Sicht)
         const id = a.id ?? a.slot;
         seen.add(id);
         let st = motion.get(id);
