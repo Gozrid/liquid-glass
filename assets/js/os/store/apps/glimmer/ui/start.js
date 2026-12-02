@@ -1,8 +1,9 @@
 // start.js — Glimmertal: Startmenü. Welten öffnen und anlegen, beitreten, Baumeister starten. Eigentümer: Integration (I).
 //
-// mountStart(root, { onOpen, onJoin, onBuild, stage, worlds, onNew, onWorld, onRemove, onExport, onImport }) → dispose
+// mountStart(root, { onOpen, onJoin, onBuild, onProbe, stage, worlds, onNew, onWorld, onRemove, onExport, onImport }) → dispose
 //   Ein Weg ist nur anwählbar, wenn sein Rückruf übergeben wurde – so zeigt der lokale Store-Stand genau das, was schon
 //   zusammengeführt ist. stage = { label, note } beschreibt die Ausbaustufe unter den Knöpfen.
+//   onProbe()                Hofprobe (technik.md 10.7): legt bei jedem Klick eine neue Welt an. Der Weg erscheint nur mit Rückruf.
 //   Ohne `worlds` öffnet „Welt öffnen“ sofort eine neue Welt (onOpen). Mit `worlds` zeigt das Menü die Welten dieses Profils:
 //     worlds = null (lädt noch) oder [{ worldId, name, savedAt, shared, sharedBefore? }…]   shared: der Stand ist auf beiden
 //              Geräten gesichert · sharedBefore: gemeinsam gesichert, danach auf diesem Gerät weitergespielt
@@ -10,7 +11,7 @@
 //     onNew(name)              neue Welt anlegen (Name 1 bis 40 Zeichen, Vorgabe „Unser Hof“)
 //     onRemove(worldId)        nach Rückfrage · onExport(worldId) · onImport(text, dateiname)
 //   dispose.setWorlds(list)    Liste ersetzen · dispose.notice(text, kind = 'info' | 'error')   Meldung unter der Liste
-// Kennungen für Prüfungen: Wege [data-way="open" | "join" | "build"], Formular [data-field="world-name"], [data-act="create" |
+// Kennungen für Prüfungen: Wege [data-way="open" | "probe" | "join" | "build"], Formular [data-field="world-name"], [data-act="create" |
 // "create-cancel" | "import-world"], je Welt [data-world="<id>"] mit [data-act="open-world" | "export-world" | "remove-world" |
 // "remove-yes" | "remove-no"], Meldung .glim-start-note[data-kind] (rollt ins Bild, wenn sie erscheint). Weltnamen brechen um statt
 // gekürzt zu werden, damit „… (Kopie)“ lesbar bleibt.
@@ -35,7 +36,7 @@ style('glimmer-start', `
 .glim-start-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 9px 16px;
   border: .5px solid rgba(255, 232, 180, .3); border-radius: 14px; background: rgba(255, 244, 214, .12); color: inherit; font: inherit; font-size: 15px; font-weight: 600; text-align: left;
   transition: background .2s, transform .2s; }
-.glim-start-list button small { font-size: 11.5px; font-weight: 500; color: rgba(246, 241, 228, .66); }
+.glim-start-list button small { font-size: 11.5px; font-weight: 500; color: rgba(246, 241, 228, .66); text-align: right; }
 .glim-start-list button:not(:disabled):hover { background: rgba(255, 244, 214, .22); transform: translateY(-1px); }
 .glim-start-list button:not(:disabled):active { transform: scale(.985); }
 .glim-start-list button:disabled { opacity: .5; }
@@ -72,6 +73,7 @@ const STONE = `<svg class="glim-stone" viewBox="0 0 24 24" aria-hidden="true">
 
 const WAYS = [
   ['open', 'Welt öffnen', 'Du lädst ein, die andere tritt bei'],
+  ['probe', 'Hofprobe', 'Kurzer Abend zu zweit, neue Welt'],
   ['join', 'Beitreten', 'Mit einem Einladungscode'],
   ['build', 'Baumeister', 'Orte allein bearbeiten und ablaufen'],
 ];
@@ -83,7 +85,7 @@ const when = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 
 const savedText = (w) => (Number.isFinite(w.savedAt) ? `Gesichert ${when.format(new Date(w.savedAt))}` : 'Noch nicht gesichert');
 
 export function mountStart(root, {
-  onOpen = null, onJoin = null, onBuild = null, stage = null,
+  onOpen = null, onJoin = null, onBuild = null, onProbe = null, stage = null,
   worlds, onNew = null, onWorld = null, onRemove = null, onExport = null, onImport = null,
 } = {}) {
   const library = worlds !== undefined;                      // mit Weltliste: „Welt öffnen“ legt eine neue an
@@ -92,10 +94,11 @@ export function mountStart(root, {
   const run = (fn, ...args) => { if (!gone && typeof fn === 'function') fn(...args); };
 
   // ---------- Wege ----------
-  const handlers = { open: library ? (onNew ? () => showForm(true) : null) : onOpen, join: onJoin, build: onBuild };
+  const handlers = { open: library ? (onNew ? () => showForm(true) : null) : onOpen, probe: onProbe, join: onJoin, build: onBuild };
   const labels = library ? { open: ['Neue Welt', 'Du lädst ein, die andere tritt bei'] } : {};
   const list = h('div.glim-start-list', WAYS.map(([id, label, hint]) => {
     const fn = handlers[id];
+    if (id === 'probe' && typeof fn !== 'function') return null;      // die Hofprobe gibt es nur, wenn die Sitzung sie anbietet
     const [text, sub] = labels[id] || [label, hint];
     return h('button', { type: 'button', disabled: typeof fn !== 'function', dataset: { way: id }, onclick: () => run(fn) },
       h('span', text), h('small', typeof fn === 'function' ? sub : 'folgt'));

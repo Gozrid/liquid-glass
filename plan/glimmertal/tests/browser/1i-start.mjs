@@ -32,6 +32,27 @@ try {
   await page.click(sel('[data-way="build"]'));
   t.check('jeder Weg meldet sich einmal', J(await calls()) === J([['open'], ['join'], ['build']]));
 
+  console.log(`\n== 1b Hofprobe (1K): der Weg erscheint nur mit Rückruf`);
+  const waysOf = () => page.$$eval(sel('[data-way]'), (b) => b.map((x) => [x.dataset.way, x.disabled, x.querySelector('span').textContent, x.querySelector('small').textContent]));
+  await page.evaluate(() => window.glim.mount('plain', null, { probe: true }));
+  const plainWays = await waysOf();
+  t.check('ohne Weltliste: „Hofprobe“ steht nach „Welt öffnen“', J(plainWays.map((w) => w[0])) === J(['open', 'probe', 'join', 'build']) && plainWays[1][1] === false, J(plainWays));
+  await page.evaluate(() => window.glim.mount('list', [], { probe: true }));
+  const listWays = await waysOf();
+  t.check('mit Weltliste: „Hofprobe“ steht nach „Neue Welt“ und sagt, dass eine neue Welt entsteht',
+    J(listWays.map((w) => w[0])) === J(['open', 'probe', 'join', 'build']) && listWays[1][2] === 'Hofprobe' && /neue Welt/.test(listWays[1][3]), J(listWays));
+  await page.click(sel('[data-way="probe"]'));
+  await page.click(sel('[data-way="probe"]'));
+  t.check('jeder Klick meldet sich einmal', J(await calls()) === J([['probe'], ['probe']]));
+  const fit = async () => page.$eval(sel('[data-way="probe"]'), (b) => { const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), over: b.scrollWidth > b.clientWidth + 1 }; });
+  const wide = await fit();
+  await A.shot(path.join(dir, '1b-hofprobe.png'));
+  await page.setViewportSize({ width: 390, height: 700 });
+  const slim = await fit();
+  await A.shot(path.join(dir, '1b-hofprobe-schmal.png'));
+  await page.setViewportSize({ width: 820, height: 1180 });
+  t.check('der Knopf fasst seinen Erklärsatz, auch auf schmaler Fläche', !wide.over && !slim.over && wide.h >= 48 && slim.h >= 48, J({ wide, slim }));
+
   console.log(`\n== 2 Weltliste`);
   await page.evaluate(() => window.glim.mount('list', null));
   t.check('lädt: Hinweis statt Liste', (await page.textContent(sel('.glim-worlds'))).includes('werden geladen'));
