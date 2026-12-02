@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>1P · Weltspeicher</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<p id="status">lädt …</p>
+<script type="module">
+// Testseite für 1P: lädt save/db.js, save/world-store.js, save/codec.js, save/migrations.js, save/drafts.js, state.js, die
+// echte Blocktabelle und validatePlace über relative Pfade, dazu die Prüfreihe fixtures/store-contract.mjs unverändert.
+// Haken für browser/1p.mjs: window.T = { openDb, UPGRADES, createWorldLibrary, library, contract, fresh, … }
+const app = '../../../../../assets/js/os/store/apps/glimmer/';
+const { openDb, UPGRADES } = await import(`${app}save/db.js`);
+const { createDrafts } = await import(`${app}save/drafts.js`);
+const { createWorldLibrary, StoreError } = await import(`${app}save/world-store.js`);
+const codec = await import(`${app}save/codec.js`);
+const { migrateWorld } = await import(`${app}save/migrations.js`);
+const S = await import(`${app}state.js`);
+const { WORLD, PLACES, worldPlaces, blockTable } = await import(`${app}content/catalog.js`);
+const { DEFAULT_LOOKS } = await import(`${app}content/looks.js`);
+const { validatePlace } = await import(`${app}place-format.js`);
+const { storeCases, sampleDeltas } = await import('../../fixtures/store-contract.mjs');
+
+const blocks = blockTable();
+const validate = (cp) => codec.validateWorld(cp, { blocks, validatePlace });
+const { applyDeltas, hashState } = S;
+const fresh = (name) => S.newWorld({ generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(), startItems: { ...WORLD.startItems }, name,
+  bar: ['block.plank', 'block.stone', 'block.grass', null, null, null, null, null, null], looks: DEFAULT_LOOKS });
+
+/** Bibliothek auf einer eigenen Verbindung zur Datenbank `name` (eigenes „Profil“). → { db, lib } */
+async function library(name, extra = {}, wrapDb = (db) => db) {
+  const db = await openDb({ name });
+  return { db, lib: createWorldLibrary({ db: wrapDb(db), applyDeltas, hashState, validate, ...extra }) };
+}
+
+/** Löscht eine Datenbank vollständig (Testvorbereitung). */
+const drop = (name) => new Promise((res, rej) => { const r = indexedDB.deleteDatabase(name); r.onsuccess = () => res(true); r.onerror = () => rej(r.error); r.onblocked = () => {}; });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Wartet ein Promise ab und liefert den Fehler als einfaches Objekt (oder null bei Erfolg). */
+async function err(p) {
+  try { await p; return null; } catch (e) {
+    return { name: e?.name, code: e?.code ?? null, message: e?.message, field: e?.field ?? null, reason: e?.reason ?? null, cause: e?.cause?.code ?? e?.cause?.name ?? null };
+  }
+}
+
+/**
+ * Prüfreihe store-contract.mjs auf IndexedDB: jedes Profil ist eine eigene Datenbank, jeder Aufruf von library() ein
+ * Neustart (alte Bibliothek und Verbindung schließen, neue Verbindung öffnen). → [{ name, ok, error }]
+ */
+async function contract(tag) {
+  const conns = [];
+  let n = 0;
+  const env = {
+    profile() {
+      const name = `glimmer-1p-${tag}-${++n}`;
+      let prev = null;
+      return {
+        async library() {
+          if (prev) { await prev.lib.close(); prev.db.close(); }
+          prev = await library(name);
+          conns.push({ name, db: prev.db });
+          return prev.lib;
+        },
+      };
+    },
+    newWorld: fresh, applyDeltas, hashState,
+  };
+  const out = [];
+  for (const c of storeCases(env)) {
+    const t0 = performance.now();
+    try { await c.run(); out.push({ name: c.name, ok: true, ms: Math.round(performance.now() - t0) }); } catch (e) { out.push({ name: c.name, ok: false, error: e?.stack || String(e) }); }
+  }
+  for (const c of conns) c.db.close();
+  for (const name of new Set(conns.map((c) => c.name))) await drop(name);
+  return out;
+}
+
+window.T = { openDb, UPGRADES, createDrafts, createWorldLibrary, StoreError, codec, migrateWorld, S, WORLD, PLACES, blocks, validate, validatePlace,
+  applyDeltas, hashState, fresh, sampleDeltas, library, contract, drop, sleep, err };
+document.getElementById('status').textContent = 'bereit';
+window.__ready = true;
+</script>
+</body>
+</html>

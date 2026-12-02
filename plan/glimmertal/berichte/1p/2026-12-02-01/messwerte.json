@@ -1,0 +1,20 @@
+{
+  "edits": 20000,
+  "encode": 8.3,
+  "bytes": 902223,
+  "hash": 7.8,
+  "validate": 6.8,
+  "create": 24,
+  "flush50": 0.8,
+  "put": 24,
+  "compact": 1079,
+  "compactHead": 650,
+  "open": 5.5,
+  "openJournal": 168,
+  "headOk": true,
+  "raw": {
+    "snaps": 3,
+    "events": 700
+  },
+  "usage": 749568
+}

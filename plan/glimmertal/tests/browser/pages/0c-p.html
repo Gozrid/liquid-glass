@@ -11,7 +11,7 @@
 // Testseite für 0C-P: lädt die Produktionsmodule save/db.js und save/drafts.js über relative Pfade.
 // Statt des echten validatePlace (0C-B) prüft ein kleiner Ersatz Format, Orts-ID und Palette.
 // Haken für browser/0c-p.mjs: window.T = { openDb, UPGRADES, createDrafts, validatePlace, blocks, edge, err, … }
-import { openDb, UPGRADES, GlimmerDbError } from '../../../../../assets/js/os/store/apps/glimmer/save/db.js';
+import { openDb as openAny, UPGRADES as ALL, GlimmerDbError } from '../../../../../assets/js/os/store/apps/glimmer/save/db.js';
 import { createDrafts, DraftError } from '../../../../../assets/js/os/store/apps/glimmer/save/drafts.js';
 
 const json = async (name) => (await fetch(new URL(`../../fixtures/${name}`, import.meta.url), { cache: 'no-store' })).json();
@@ -30,12 +30,11 @@ function validatePlace(value, blocks) {
   return structuredClone(value);
 }
 
-/** Fassung 2 wie in Phase 1 vorgesehen – nur für die Upgrade-Prüfung. */
-const UPGRADES_V2 = [...UPGRADES, (db) => {
-  db.createObjectStore('worlds', { keyPath: 'worldId' });
-  db.createObjectStore('snapshots', { keyPath: ['worldId', 'hash'] });
-  db.createObjectStore('events', { keyPath: ['worldId', 'branch', 'rev'] });
-}];
+/** 0C-P prüft die Fassung 1 (Editorablage). Seit 1P hängt db.js Fassung 2 an: openDb öffnet hier deshalb ausdrücklich
+ *  Fassung 1, die Upgrade-Prüfungen heben mit dem echten Schritt aus db.js auf Fassung 2. */
+const UPGRADES = ALL.slice(0, 1);
+const UPGRADES_V2 = ALL.slice(0, 2);
+const openDb = (options = {}) => openAny({ upgrades: UPGRADES, ...options });
 
 /** Wartet ein Promise ab und liefert den Fehler als einfaches Objekt (oder null bei Erfolg). */
 async function err(p) {
