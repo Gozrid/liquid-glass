@@ -1,5 +1,5 @@
 {
-  "about": "Hofprobe 1K (technik.md 10) auf der leeren Prüfwelt (Generator 0) mit dem Testort 'probe' bei [0,0,0]: Steinboden y 0 über x 0…15, z 0…5, darin sechs Grasfelder x 1…3, z 1…2 (Beet), eine Steinwand x 8, y 1…3, z 0…2 (verdeckt die Sicht) und das Saatgutbündel bei [12,1,1]. Blöcke aus content/blocks.js samt block.seeds, block.soil, block.soil_sown. physics = { moveBody, BODY, raycast } aus world/collision.js, Regeln withChapter({ ...baseRules, ...farmRules }, fadenprobe). Jeder Eintrag in steps hat genau eins von: pos (Figuren an diese Fußpunkte setzen: Simulation aus readState() mit diesen Positionen und derselben Welt neu anlegen, keine Revision) oder action (submitAction). expect nennt Ergebnis, Revision des Ergebnisses (= Weltrevision danach), den Schritt in records.story.fadenprobe danach und wahlweise Bestände (items je Figur), Blöcke ('x,y,z' → blockId) und Datensätze (Sammlung → ID → Wert). Die Uhr steht auf 0. locked: dieselben Figuren ohne ability und story (hofprobeCheckpoint(fix, { locked: true })). threadRecord: der Datensatz, den F bis zur Integration statt thread.hold einsetzt. views: Beispiele für hud.setStep, draw: Beispiel für renderer.draw.",
+  "about": "Hofprobe 1K (technik.md 10) auf der leeren Prüfwelt (Generator 0) mit dem Testort 'probe' bei [0,0,0]: Steinboden y 0 über x 0…15, z 0…5, darin sechs Grasfelder x 1…3, z 1…2 (Beet), eine Steinwand x 8, y 1…3, z 0…2 (verdeckt die Sicht) und das Saatgutbündel bei [12,1,1]. Blöcke aus content/blocks.js samt block.seeds, block.soil, block.soil_sown. physics = { moveBody, BODY, raycast } aus world/collision.js, Regeln withChapter({ ...baseRules, ...farmRules }, fadenprobe). Jeder Eintrag in steps hat genau eins von: pos (Figuren an diese Fußpunkte setzen: Simulation aus readState() mit diesen Positionen und derselben Welt neu anlegen, keine Revision) oder action (submitAction). expect nennt Ergebnis, Revision des Ergebnisses (= Weltrevision danach), den Schritt in records.story.fadenprobe danach und wahlweise Bestände (items je Figur), Blöcke ('x,y,z' → blockId) und Datensätze (Sammlung → ID → Wert). Die Uhr steht auf 0. locked: dieselben Figuren ohne ability und story (hofprobeCheckpoint(fix, { locked: true })); ab Phase 2 ist dort nur der Faden gesperrt, Hacken geht ohne Freischaltung (technik.md 11.3). threadRecord: der Datensatz, den F bis zur Integration statt thread.hold einsetzt. views: Beispiele für hud.setStep, draw: Beispiel für renderer.draw.",
   "world": { "generator": 0, "seed": 1, "bounds": { "min": [-16, 0, -16], "max": [48, 16, 32] } },
   "config": { "reach": 5 },
   "origin": [0, 0, 0],
@@ -140,9 +140,10 @@
     { "name": "Faden ohne Freischaltung",
       "action": { "actorId": "a", "actionId": 1, "kind": "thread.hold", "payload": { "target": [12.5, 1.5, 2] } },
       "expect": { "accepted": false, "reason": "locked", "rev": 1, "step": null } },
-    { "name": "Hacken ohne Freischaltung",
+    { "name": "Hacken ohne Freischaltung: ab Phase 2 frei (technik.md 11.3)",
       "action": { "actorId": "b", "actionId": 1, "kind": "farm.till", "payload": { "pos": [1, 0, 1] } },
-      "expect": { "accepted": false, "reason": "locked", "rev": 2, "step": null } }
+      "expect": { "accepted": true, "reason": null, "rev": 2, "step": null,
+        "blocks": { "1,0,1": "block.soil" }, "records": { "field": { "1,0,1": { "pos": [1, 0, 1], "tilled": 0 } } } } }
   ],
   "views": [
     { "chapterId": "fadenprobe", "chapterName": "Hofprobe", "id": "faden", "index": 1, "count": 5, "title": "Fadenlicht halten", "text": "Text aus fadenprobe.js", "role": null, "final": false },

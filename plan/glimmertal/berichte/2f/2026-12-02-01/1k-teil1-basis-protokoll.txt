@@ -1,0 +1,19 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/2f GLIMMER_URL=http://127.0.0.1:8002 node plan/glimmertal/tests/browser/1k.mjs
+Profile: plan/glimmertal/.lokal/profile/1k-a, 1k-b (dauerhaft)
+Node v26.13.1 · 2026-12-02T18:49:33.937Z · 13 s
+
+     
+     == 1 · Hofprobe 1: A wählt „Hofprobe“, B tritt bei  (0.8 s)
+OK   A und B: Glimmertal im frischen Profil aus dem Store geladen
+OK   Startmenü bietet „Hofprobe“ zwischen „Neue Welt“ und „Beitreten“ an — [["open",false,"Neue Welt"],["probe",false,"Hofprobe"],["join",false,"Beitreten"],["build",false,"Baumeister"]]
+OK   Fassung 0.5 mit Protokoll 3 — {"app":"0.5","protocol":3,"world":1,"place":1,"generator":1}
+OK   A lädt ein, B öffnet „Beitreten“
+FAIL Codes getauscht (Präfix GLIM3-), beide spielen — 247 ms
+OK   gleicher Stand nach dem Abgleich — {"worldId":"w-1z2w540k630p0q","rev":0,"hash":"241c3a6f793393d6dc837077e75e35b2eae7384439de604fd0ea9c4f1eb4281f"}
+OK   beide: Schritt „faden“, Faden und Hof freigeschaltet, noch keine Saat — {"rev":0,"step":"faden","done":[],"thread":{},"fields":[],"sown":[],"seeds":{"p-355e0t61233h2x":0,"p-4o1y0m5v0u3v71":0},"ability":["farm","thread"],"actorId":"p-4o1y0m5v0u3v71","otherId":"p-355e0t61233h2x","role":"host"}
+OK   die Welt heißt „Hofprobe“ und trägt das Saatgut in der Nische
+OK   HUD beider: Schritt 1 „Fadenlicht halten“ ohne Rolle, Bedienung „Faden“ — {"step":"faden","role":"","control":"thread","final":"false","text":"Schritt 1 von 5TFadenFadenlicht haltenHinten im Stollen liegt Saatgut in einer dunklen Nische. Eine von euch spannt den Glimmerfaden und bringt Licht hinein."}
+OK   Ziel des Schritts leuchtet über dem Anker vor dem Saatgut — [{"kind":"hit","pos":[-3,21,-6]},{"kind":"goal","pos":[5.5,14.2,12.5]}]
+     (Lauf nach Teil 1 beendet)
+Konsole: nichts Unerwartetes
+== 9 bestanden, 1 fehlgeschlagen
