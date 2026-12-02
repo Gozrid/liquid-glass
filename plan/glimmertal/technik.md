@@ -273,8 +273,9 @@ Checkpoint = {
   lastActions: { [actorId]: { actionId, accepted, reason, rev } }
 }
 
-createSimulation({ world, state, rules, config }) → { step, submitAction, applyDelta, flush, readState }
-config = { reach: 5, tickRate: 20 }
+createSimulation({ world, state, rules, config, physics }) → { step, submitAction, applyDelta, flush, readState }
+config  = { reach: 5, tickRate: 20 }
+physics = { moveBody, BODY }                               aus world/collision.js, von der Sitzung übergeben
 rules  = { [kind]: (ctx, action) → { blocks?: [BlockEdit…], records?: [{ collection, id, value }…] } oder { reject: grund } }
 ctx    = { world, blocks, state (nur lesen), actor, config }
 
@@ -287,6 +288,7 @@ readState() → Checkpoint                                   unabhängige Kopie 
 ```
 
 - Die Simulation wendet bestätigte Blockänderungen selbst über `world.applyChanges` an und reicht die betroffenen Teilstücke in `chunks` weiter.
+- `sim/` importiert `world/` nicht. Kollision und Körpermaße kommen als `physics` von der Sitzung. So bleibt die Simulation mit einer Ersatzwelt prüfbar.
 - `sim/actions.js` [S] exportiert `createSimulation` und `baseRules` mit `block.set` und `block.remove`. `block.set` verbraucht ein Stück des gesetzten Blocks, `block.remove` schreibt den abgebauten Block gut.
 - Ablehnungsgründe als feste Kennungen: `unknown_actor`, `unknown_kind`, `stale_action`, `out_of_bounds`, `out_of_reach`, `occupied`, `blocked_by_actor`, `no_material`, `nothing_there`, `not_breakable`. Die Prüfung läuft in dieser Reihenfolge, soweit zutreffend.
 - Eine erstmals abgelehnte Aktion erzeugt ein Delta, das nur `lastActions` ändert. Eine wiederholte ID liefert das gespeicherte Ergebnis ohne Delta. Eine ältere ID liefert `stale_action` mit `rev: null` ohne Delta. Die Folge in [`actions-v1.json`](tests/fixtures/actions-v1.json) hält die erwarteten Ergebnisse fest.
