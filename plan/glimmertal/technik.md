@@ -598,6 +598,13 @@ render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), se
 - **Gesten und Marken.** Den Leuchtpunkt einer `look`-Geste zeichnet der Renderer aus der Geste der Figur. Eine eigene `beacon`-Marke braucht es nur für Ziele ohne gezeichnete Figur. Die Partnerin einer Umarmung muss in `actors` stehen. `mountFigure` kennt zusätzlich `setGesture`.
 - **Aufnahme.** `capture()` hängt sich an das nächste `draw()` und löst nach diesem Bild auf.
 
+**Ergänzungen aus 1I** (Lichtprobe, 02.12.2026):
+
+- **Licht an der eigenen Figur.** Radius 6, Stärke 0,45 (`OWN_GLOW` in `play.js`) statt 4,5 und 0,3. Mit den alten Werten blieben Boden und Wand des Stollens in Griffweite unter der geforderten Helligkeit. Nachts liegt dadurch ein schwacher warmer Schein um die eigene Figur.
+- **Verborgene eigene Figur.** `actors[i].hidden: true` heißt: Die Figur wird nicht gezeichnet, zählt aber weiter für Gesten und Umarmungen. `play.js` setzt es für die eigene Figur in der Ich-Sicht und in der Schulterkamera, sobald das Auge der Kamera näher als `SELF_HIDE = 1,2` Blöcke am Kopf steht (Wand im Rücken). Die eigene `look`-Geste zeigt dann eine `beacon`-Marke am Ziel.
+- **Prüfhaken.** `play.debug.view()` liefert Auge, Blickrichtung und Art der Kamera des letzten Bilds, `play.debug.scene()` Himmel, Punktlichter und die Kennungen der gezeichneten Figuren. Beide gibt es nur mit `?glimmer-debug` im Adressfeld.
+- **Messwerte.** Im Stollen erreicht das Himmelslicht den Südgang bis z 7. Die Lichtprobe misst deshalb im Westgang. `minLight` lässt dort nur knappen Abstand zur Forderung (1,30 gegen 1,25).
+
 ### 9.5 · Figuren
 
 `content/looks.js` [I] hält die Auswahltabellen. `Look = { body, skin, hair, hairColor, eyes, top, topColor, bottomColor }`: Formen als Kennung, Farben als Nummer in der gleichnamigen Liste. `validateLook(value)` liefert die geprüfte Kopie oder wirft `LookError { field, reason }`. Die Tabellen wachsen nur am Ende. `look.set { look }` prüft mit `validateLook` und schreibt `look[actorId]`. Beide Geräte zeichnen die Figur aus dem Stand, sie überlebt Neustart und Rollentausch.
@@ -692,6 +699,13 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 - `catalog/spiele.js`: `parts` und Fassung je Lieferung.
 - 1B: Anschluss von `save/backup.js` an Export und Einspielen in `assets/js/os/apps/settings.js`.
 - Prüftore: Lichtprobe, Abnahme über zwei Tage mit vertauschten Rollen, Systemsicherung (Spielplan Abschnitt 7).
+
+**Ergänzungen aus 1I** (geliefert am 02.12.2026):
+
+- **Weltliste.** `worlds[i].sharedBefore: true` heißt: Die Welt war gemeinsam gesichert und wurde danach auf diesem Gerät weitergespielt. Die Zeile trägt `data-where` mit `both`, `later` oder `local` und den Text „auf beiden Geräten gesichert“, „gemeinsam gesichert, danach hier weitergespielt“ oder „nur auf diesem Gerät“.
+- **Einstellungen.** `assets/js/os/apps/settings.js` nennt im Dialog vor dem Einspielen, was aus der Sicherung kommt und was auf dem Gerät ersetzt oder gelöscht wird, und weist auf die Ausnahme hin: Fehlt der Glimmertal-Abschnitt, bleibt der Bestand erhalten. Hinweise zur Sicherung bleiben 12 Sekunden stehen. Technische Einzelheiten eines Fehlers (Code, Feld, Grund, Welt oder Ort) gehen in die Konsole mit dem Präfix `[Sicherung]`. Der Export weist auf ein nicht ladbares Modul nur hin, wenn Glimmertal installiert ist.
+- **Prüfungen.** `browser/1i-licht.mjs` (mit den Hilfen in `1i-licht-mess.mjs`), `browser/1i-abnahme.mjs` und `browser/1i-sicherung.mjs` (Mustersicherungen unter `tests/fixtures/backups/`). Alle Browserprüfungen starten Chromium mit echten lokalen Adressen für WebRTC (`tests/README.md`, „Gelerntes“).
+- **Offen aus den Prüftoren.** Der Dialog der Einstellungen warnt nicht eigens, wenn das Gerät einen neueren Stand hält als die Sicherung. Ein zweites Tab desselben Profils kann eingespielte fableOS-Daten überschreiben (fableOS, nicht Glimmertal). Bei hartem Schließen gehen bis zu 30 Sekunden Uhrzeit verloren. `resync()` verwirft einen offenen Bauwunsch.
 
 ### 9.12 · fableOS-Sicherung (1B)
 
