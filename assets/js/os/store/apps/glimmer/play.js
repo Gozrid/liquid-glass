@@ -886,7 +886,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       loadRecords(state);
       litKey = '';
       paintSlots();
-      // Die Gegenstelle kann nach dem Abgleich eine neue Partie sein: Ihre Zähler für Bewegung und Stände beginnen dann neu.
+      // Die Gegenstelle kann nach dem Abgleich eine neue Partie sein (nur ein Gerät hat neu geladen): Ihre Zähler für
+      // Bewegung und Stände beginnen dann vorn. Ohne das bliebe ihre Figur stehen, bis der neue Zähler den alten überholt.
       remote.seq = -1;
       remote.at = 0;
       poseTick = -1;

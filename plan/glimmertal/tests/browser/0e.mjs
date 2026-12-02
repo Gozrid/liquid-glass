@@ -324,6 +324,13 @@ try {
   await dbg(B, (d) => d.request('block.set', { pos: [-1, 20, -4], blockId: 'block.stone' }));
   const after = await until(A, (d) => d.block(-1, 20, -4) === 'block.stone');
   t.check('nach dem Wiederbeitritt wirkt Bauen wieder auf beiden Seiten', !!after);
+  // A hat ihre Partie behalten, B eine neue: Bs Bewegungszähler beginnt vorn und muss bei A trotzdem sofort gelten.
+  await dbg(B, (d) => d.look(0, 0));
+  const bx1 = (await dbg(A, (d) => d.other().pos))[0];
+  await hold(B, 'KeyA', 500);
+  await sleep(350);
+  const bBack = await dbg(A, (d) => d.other().pos);
+  t.check('nach dem Wiederbeitritt läuft B sofort wieder, die Gastgeberin rechnet die Bewegung', bBack[0] < bx1 - 1 && near(bBack, await dbg(B, (d) => d.me().pos), 0.05), `x ${bx1.toFixed(2)} → ${bBack[0].toFixed(2)}`);
 
   // Verbindung reißt, beide Fenster bleiben offen
   await ses(B, (s) => { s.net.peer.close(); });
