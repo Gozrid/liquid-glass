@@ -29,7 +29,7 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 
 **Zuletzt geprüfter Integrationsstand:** 0A, Commit `0dc7a00`, Store-Fassung 0.1, Läufe [0a/2026-12-02-01](glimmertal/berichte/0a/2026-12-02-01/BERICHT.md) und [0a/2026-12-02-02](glimmertal/berichte/0a/2026-12-02-02/BERICHT.md) (frische Arbeitskopie). Die App lässt sich im frischen Profil aus dem lokalen Store laden und öffnet das Startmenü.
 
-**Integrationsadresse:** `http://127.0.0.1:8020/os.html`. Port 8000 aus Abschnitt 9.4 war am 02.12.2026 durch einen anderen lokalen Server des Nutzers belegt. Die Integration bleibt bis auf Weiteres auf 8020, damit die Testprofile ihren Ursprung behalten. Ein späterer Wechsel auf 8000 braucht eine Entscheidung des Nutzers.
+**Integrationsadresse:** `http://127.0.0.1:8000/os.html` wie in Abschnitt 9.4. Am 02.12.2026 war Port 8000 zunächst durch einen anderen lokalen Server des Nutzers belegt, die Läufe von 0A liefen deshalb auf 8020. Der Nutzer hat den anderen Server am selben Tag gestoppt. Seitdem läuft die Integration auf 8000, und ab 0E entstehen alle Testprofile an diesem Ursprung.
 
 **Laufende Pakete** (Subagents mit Opus 5.5). Die Branches zweigen vom Commit „Glimmertal 0A: frische Arbeitskopie geprüft, erste Welle vergeben“ ab, `git merge-base main glimmer/<paket>` nennt ihn.
 

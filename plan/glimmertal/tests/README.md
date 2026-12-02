@@ -22,7 +22,8 @@ Jede Arbeitskopie braucht ihren eigenen Server, der genau diese Kopie ausliefert
 python3 -m http.server <port> --bind 127.0.0.1 --directory <Wurzel der Arbeitskopie>
 ```
 
-- Integration (Hauptarbeitsstand): Port 8000 laut Plan. Am 02.12.2026 war 8000 durch einen anderen lokalen Server des Nutzers belegt, die Integration läuft seitdem auf **Port 8020**. Jeder Laufbericht nennt die verwendete Adresse.
+- Integration (Hauptarbeitsstand): **Port 8000**. Die beiden Läufe von 0A am 02.12.2026 liefen auf 8020 und 8008, weil 8000 zu dem Zeitpunkt von einem anderen lokalen Server des Nutzers belegt war. Jeder Laufbericht nennt die verwendete Adresse.
+- Ist ein Port belegt, den fremden Prozess stehen lassen, einen freien Port nehmen und die Abweichung im Laufbericht festhalten.
 - Pakete in eigenen Arbeitskopien: je ein freier Port ab 8001, vergeben von der Integration.
 
 `lib.mjs` prüft vor jedem Browserlauf, dass unter `GLIMMER_URL` wirklich die Arbeitskopie aus `GLIMMER_ROOT` ausgeliefert wird.
