@@ -1,0 +1,16 @@
+✔ styleOf: def.style gilt vor der Namensregel, unbekannte Stilnamen werden übergangen (0.423291ms)
+✔ Atlas: bisherige Blöcke behalten Ebenen und Pixel, die neuen haben eigene Kacheln je Flächenart (0.791916ms)
+✔ Stile: Ackerboden, Beet und Bündel unterscheiden sich untereinander und von Gras, Stein und Planke (0.92325ms)
+✔ Faden: actorParts liefert Arm zum Ziel und ein Lichtband von der Hand bis zum Ziel in der Farbe des Platzes (2.722583ms)
+✔ Faden: Vorrang vor einer Geste für den Arm, unbrauchbares Ziel wird übergangen (0.442292ms)
+✔ Faden bei hidden: nur das Band, unten rechts im Bild beginnend; ohne Faden nichts (0.267ms)
+✔ Marken: lit schimmert golden um die Zelle (mit Tiefentest), goal leuchtet ruhig durch Wände (0.500292ms)
+✔ Gegenstand aus ITEMS in der Hand: kleiner Beutel in itemDef(id).color; Blöcke wie bisher (0.198ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.645833

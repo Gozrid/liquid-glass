@@ -9,14 +9,15 @@
 //   dropChunk([cx,cy,cz]) gibt die GPU-Puffer frei und verwirft wartende Aufträge des Teilstücks.
 //   draw({ camera, actors, sky, time, marks, lights })
 //     camera  aus camera.js
-//     actors  [{ id, slot, pos, yaw, pitch, look?, held?, gesture?, hidden? }] – Aussehen, gehaltener Block und Geste wie in actors.js;
-//             hidden: wird nicht gezeichnet, zählt aber als Partnerin einer Umarmung
+//     actors  [{ id, slot, pos, yaw, pitch, look?, held?, gesture?, thread?, hidden? }] – Aussehen, gehaltener Block oder Gegenstand,
+//             Geste und Glimmerfaden wie in actors.js (technik.md 10.6); hidden: wird nicht gezeichnet, zählt aber als Partnerin
+//             einer Umarmung, mit thread zeichnet sie nur das Lichtband von unten rechts im Bild zum Ziel
 //     sky     { color: [r,g,b] 0–1, light: 0–1 } oder skyAt(minute) aus sky.js mit sun, moon, stars, zenith und tint.
 //             Fehlen die Zusätze, zeichnet der Renderer einen sanften Verlauf aus color, ohne Sonne, Mond und Sterne.
 //     time    Sekunden (Bewegung der Figuren, Gesten, Funkeln, Pulsieren)
 //     marks   [{ pos, kind: 'hit' | 'adjacent' }], [{ pos, kind: 'anchor', anchorKind, active? }] (Baumeister),
 //             [{ pos, kind: 'ghost', blockId, mine }] (durchscheinender Bauvorschlag), [{ pos, kind: 'beacon', slot }] (Leuchtpunkt
-//             durch Wände)
+//             durch Wände), [{ pos: Zelle, kind: 'lit', slot }] (goldener Schimmer), [{ pos: Punkt, kind: 'goal' }] (Ziel des Schritts)
 //     lights  [{ pos: [x,y,z], radius, strength 0…1 }] – höchstens MAX_LIGHTS Punktlichter, die nächsten zur Kamera zuerst.
 //             Wände verdecken sie nicht. Sie beleuchten Blöcke und Figuren.
 //   Helligkeit einer Fläche: das Größte aus Himmelslicht · sky.light (getönt mit sky.tint), lokalem Licht (warm), den
@@ -26,7 +27,8 @@
 //   Umgebung der Figur erkennbar, Fernes versinkt im Dunkel. Blöcke mit eigenem Leuchten (BlockDef.light)
 //   dunkelt nichts ab. Der Dunst nimmt die Himmelsfarbe an, auf unbeleuchteten Flächen (Höhle) eine dunkle Fassung davon.
 //   Zeichenfolge: Himmel (Verlauf, Sterne, Mond, Sonne), undurchsichtige Teilstücke von nah nach fern, Figuren und Rahmen,
-//   durchsichtige Flächen von fern nach nah, durchscheinende Marken, zuletzt Leuchtpunkte ohne Tiefentest. Teilstücke außerhalb
+//   durchsichtige Flächen von fern nach nah, durchscheinende Marken, additives Leuchten mit Tiefentest (Lichtband des Fadens,
+//   Schimmer), zuletzt Leuchtpunkte ohne Tiefentest (erst gemischt, dann additiv). Der Faden ändert kein Blocklicht; sein Punktlicht kommt über lights. Teilstücke außerhalb
 //   des Sichtkegels entfallen. Arbeit pro Bild wächst nur mit der Zahl der Teilstücke und Figuren, nie mit der Zahl der Blöcke.
 //   capture({ maxWidth = 1600 }) → Promise<Blob>   PNG des nächsten gezeichneten Bilds, höchstens maxWidth breit (Seitenverhältnis
 //                         bleibt). dispose() lehnt offene Aufnahmen ab.
@@ -454,7 +456,7 @@ export function createRenderer(canvas, {
   const frame = {
     viewProj: null, eye: [0, 0, 0], fog: [0.6, 0.78, 0.95], fogNear: fogFar * 0.45, fogFar, fogMax: 0.92, skyLight: 1, minLight,
     amb: [1, 1, 1], ambAt: null, lights: new Float32Array(MAX_LIGHTS * 4), strengths: new Float32Array(MAX_LIGHTS), lightCount: 0,
-    blocks, later: [],
+    blocks, later: [], view: null,
   };
   const WARM = [1, 0.84, 0.6];
   let skyC = [1, 1, 1];
@@ -575,6 +577,7 @@ export function createRenderer(canvas, {
     frame.amb = [0, 1, 2].map((i) => Math.max(skyC[i], minLight));
     frame.ambAt = ambAt;
     frame.later.length = 0;
+    frame.view = { eye: cam.eye, yaw: cam.yaw || 0, pitch: cam.pitch || 0, fovY: cam.fovY || 1.2, aspect: w / h };
     pickLights(lights, cam.eye);
 
     // 0 · Himmel
@@ -628,7 +631,7 @@ export function createRenderer(canvas, {
     if (marks?.length) {
       const opts = { blocks, time: now, eye: e };
       for (const m of marks) {
-        for (const p of markParts(m, opts)) ((p.alpha ?? 1) < 1 || p.xray ? frame.later : solid).push(p);
+        for (const p of markParts(m, opts)) ((p.alpha ?? 1) < 1 || p.xray || p.add ? frame.later : solid).push(p);
       }
     }
     if (solid.length) tris += boxes.drawBoxes(solid, frame);
@@ -648,13 +651,27 @@ export function createRenderer(canvas, {
     if (any) { gl.depthMask(true); gl.disable(gl.BLEND); }
     gl.bindVertexArray(null);
 
-    // 4 · durchscheinende Marken mit Tiefentest, danach Leuchtpunkte durch Wände
+    // 4 · durchscheinende Marken mit Tiefentest, additives Leuchten mit Tiefentest, danach Leuchtpunkte durch Wände
     if (frame.later.length) {
-      const soft = frame.later.filter((p) => !p.xray);
-      const xray = frame.later.filter((p) => p.xray);
+      const soft = [], glow = [], xray = [];
+      for (const p of frame.later) (p.xray ? xray : p.add ? glow : soft).push(p);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       if (soft.length) tris += boxes.drawBoxes(soft, frame);
-      if (xray.length) { gl.disable(gl.DEPTH_TEST); tris += boxes.drawBoxes(xray, frame); gl.enable(gl.DEPTH_TEST); }
+      if (glow.length) {
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        tris += boxes.drawBoxes(glow, frame, { add: true });
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      }
+      if (xray.length) {
+        gl.disable(gl.DEPTH_TEST);
+        const plain = xray.filter((p) => !p.add), bright = xray.filter((p) => p.add);
+        if (plain.length) tris += boxes.drawBoxes(plain, frame);
+        if (bright.length) {
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          tris += boxes.drawBoxes(bright, frame, { add: true });
+        }
+        gl.enable(gl.DEPTH_TEST);
+      }
       gl.depthMask(true); gl.disable(gl.BLEND);
       frame.later.length = 0;
     }
