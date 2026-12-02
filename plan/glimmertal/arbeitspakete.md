@@ -32,7 +32,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [x] Verträge und gemeinsame Bausteine der Phase 1 (I) · 02.12.2026 · [Bericht](berichte/1i/2026-12-02-01/BERICHT.md) · [technik.md, Abschnitt 9](technik.md) · Aussehen, Gesten, Leuchten in der Blocktabelle, `applyDeltas`, Speicherersatz und Prüfreihe des Speichervertrags · 116 reine Prüfungen
 - [ ] 1P · Welt dauerhaft speichern · *läuft* · Arbeitskopie `1p/`, Port 8001
 - [ ] 1N · Dauerhafte Wiederaufnahme · *läuft* · Arbeitskopie `1n/`, Port 8002
-- [ ] 1W · Lichtausbreitung · *läuft* · Arbeitskopie `1w/`, Port 8003
+- [x] 1W · Lichtausbreitung (W) · 02.12.2026 · Commit `86ad11b` · [Bericht](berichte/1w/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-04/BERICHT.md), 145 reine Prüfungen, Darstellung 36 von 36, Koop 75 von 75 · Probestollen im echten Licht geprüft
 - [ ] 1R · Grafik und Kameras · *läuft* · Arbeitskopie `1r/`, Port 8004
 - [ ] 1U · Figuren und Oberfläche · *läuft* · Arbeitskopie `1u/`, Port 8005
 - [x] 1S · Zeit und Spielzustand (S) · 02.12.2026 · Commit `587bce1` · [Bericht](berichte/1s/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-03/BERICHT.md), 128 reine Prüfungen, Koop 75 von 75 · Anschluss an die Partie in 1I
