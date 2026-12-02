@@ -48,12 +48,20 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 
 **Phase 2 · Hof**
 
-- [ ] 2F · Hofleben
-- [ ] 2FW · Wasser
-- [ ] 2K · Herstellen und Verkaufen
-- [ ] 2T · Hofklang
-- [ ] 2B · Hofbauplan
-- [ ] 2I · Integration und Abnahme der Phase 2 (I)
+- [ ] Vertrag und gemeinsame Bausteine der Phase 2 (I) · [technik.md, Abschnitt 11](technik.md) · Blöcke des Hofs, zusammengestellte Gegenstände, Werkzeugtabelle
+- [ ] 2S · Systeme, Kalender, Schlaf und Energie (S) · technik.md 11.2
+- [ ] 2F · Hofleben (F) · technik.md 11.3
+- [ ] 2FW · Wasser (FW) · technik.md 11.4
+- [ ] 2K · Herstellen und Verkaufen (K) · technik.md 11.5
+- [ ] 2T · Hofklang (T) · technik.md 11.6
+- [ ] 2B · Hofbauplan (B) · technik.md 11.7
+- [ ] 2U · Bedienung des Hofs (U) · technik.md 11.8
+- [ ] 2R · Darstellung des Hofs (R) · technik.md 11.9
+- [ ] 2P · Inhaltsstand und Musterwelten (P) · technik.md 11.10
+- [ ] 2I · Integration und Abnahme der Phase 2 (I) · technik.md 11.11
+  - [ ] Anschluss an Sitzung und Partie, Protokoll 4, Store-Fassung 0.6
+  - [ ] Prüftor Wasserprobe (`browser/2i-wasser.mjs`)
+  - [ ] Prüftor Hofjahr (`browser/2i-hof.mjs`, `unit/2i-jahr.test.mjs`)
 
 **Phase 3 · Dorf**
 

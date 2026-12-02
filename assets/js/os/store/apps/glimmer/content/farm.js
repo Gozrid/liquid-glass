@@ -8,10 +8,20 @@
 // cropOfSeed(itemId) → Pflanze oder null                 die Pflanze, die aus dieser Saat wächst
 // SEED_SOURCES   { [blockId]: { itemId, each } }        Block, aus dem seed.take Saat holt: each Stück je Figur
 //
+// FARM_ITEMS     [ItemDef…]                             Gegenstände des Hofs für content/items.js (technik.md 11.1):
+//                                                        Saat, Ernte, Tierprodukte, Futter, Tiere. Nur anhängen.
+//
 // Phase 2 hängt weitere Pflanzen an und erweitert die Einträge um Wachstum, Gießen und Ernte (neue Felder, bestehende
-// bleiben).
+// bleiben). Vertrag dafür: technik.md 11.3.
 
 const freeze = (v) => Object.freeze(v);
+
+const item = (id, name, color, kind, more = {}) => freeze({ id, name, color: freeze(color), kind, ...more });
+
+/** Gegenstände des Hofs. Beginnt mit der Möhrensaat aus 1K, F ergänzt alles Weitere am Ende (11.3). */
+export const FARM_ITEMS = freeze([
+  item('item.seed.carrot', 'Möhrensaat', [226, 146, 64], 'seed'),
+]);
 
 export const CROPS = freeze([
   freeze({ id: 'crop.carrot', name: 'Möhre', seed: 'item.seed.carrot' }),
