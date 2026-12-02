@@ -336,22 +336,24 @@ test('Abgleich: verspätete Rückmeldung eines früheren Durchlaufs verfällt', 
 
 test('Abgleich: unverträgliche Fassung – beide zurück zur Lobby mit benanntem Grund', async () => {
   const cp = checkpointFor();
+  // Die Gegenstelle spricht eine Protokollfassung weiter als diese Arbeitskopie.
+  const P = versions.VERSIONS.protocol;
   const newer = {
-    VERSIONS: { ...versions.VERSIONS, protocol: 2 },
-    compatible: (t) => (t.protocol === 2 ? { ok: true } : { ok: false, field: 'protocol', mine: [2], theirs: t.protocol }),
+    VERSIONS: { ...versions.VERSIONS, protocol: P + 1 },
+    compatible: (t) => (t.protocol === P + 1 ? { ok: true } : { ok: false, field: 'protocol', mine: [P + 1], theirs: t.protocol }),
   };
   const h = harness({ hostStore: await memoryStore({ checkpoint: cp, actorId: 'a' }), guestStore: await memoryStore(), guestVersions: newer });
   h.pair.connect();
   await until(() => h.of('host', 'pause').length && h.of('guest', 'pause').length);
   await tick();
-  assert.deepEqual(h.of('host', 'pause'), [{ reason: 'version', field: 'protocol', mine: [1], theirs: 2, update: 'self' }]);
-  assert.deepEqual(h.of('guest', 'pause'), [{ reason: 'version', field: 'protocol', mine: [2], theirs: 1, update: 'other' }]);
+  assert.deepEqual(h.of('host', 'pause'), [{ reason: 'version', field: 'protocol', mine: [P], theirs: P + 1, update: 'self' }]);
+  assert.deepEqual(h.of('guest', 'pause'), [{ reason: 'version', field: 'protocol', mine: [P + 1], theirs: P, update: 'other' }]);
   assert.equal(h.sent('syncBegin').length + h.sent('ready').length, 0);
   assert.equal(h.of('host', 'ready').length + h.of('guest', 'ready').length, 0);
 });
 
 test('Abgleich: nur eine Seite erkennt die Unverträglichkeit – die andere erfährt den Grund über bye', async () => {
-  const lenient = { VERSIONS: { ...versions.VERSIONS, protocol: 2 }, compatible: () => ({ ok: true }) };
+  const lenient = { VERSIONS: { ...versions.VERSIONS, protocol: versions.VERSIONS.protocol + 1 }, compatible: () => ({ ok: true }) };
   const h = harness({ hostStore: await memoryStore({ checkpoint: checkpointFor(), actorId: 'a' }), guestStore: await memoryStore(), guestVersions: lenient });
   h.pair.connect();
   await until(() => h.of('host', 'pause').length && h.of('guest', 'pause').length);

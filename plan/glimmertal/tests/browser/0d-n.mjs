@@ -6,7 +6,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, assertServer, launch, openContext, runDir, tally, closeAll } from '../lib.mjs';
+import { BASE, ROOT, WHERE, assertServer, launch, openContext, runDir, tally, closeAll } from '../lib.mjs';
 import { checkpointFor } from '../fixtures/index.mjs';
 
 await assertServer();
@@ -99,12 +99,12 @@ try {
   t.check('A: Lobby wartet auf Antwort, Zustand im Klartext', /Wartet auf Antwort/.test(s0.statusText), s0.statusText);
   await shot(A, '1-gastgeberin-wartet.png');
   const invA = await copyOut(A, 'invite');
-  t.check('A: Einladungscode einzeilig mit Präfix, Art und ID', /^GLIM1-E-[a-z0-9]{8}-[dj][A-Za-z0-9_-]+=$/.test(invA), `${invA.length} Zeichen`);
+  t.check('A: Einladungscode einzeilig mit Präfix, Art und ID', /^GLIM2-E-[a-z0-9]{8}-[dj][A-Za-z0-9_-]+=$/.test(invA), `${invA.length} Zeichen`);
   metrics.inviteLength = invA.length;
   await pasteIn(B, invA);
   await lobbyIs(B, ['waiting']);
   const ansB = await copyOut(B, 'answer');
-  t.check('B: Antwortcode einzeilig, gleiche Einladungs-ID', ansB.startsWith(`GLIM1-A-${invA.split('-')[2]}-`) && ansB.endsWith('='), `${ansB.length} Zeichen`);
+  t.check('B: Antwortcode einzeilig, gleiche Einladungs-ID', ansB.startsWith(`GLIM2-A-${invA.split('-')[2]}-`) && ansB.endsWith('='), `${ansB.length} Zeichen`);
   metrics.answerLength = ansB.length;
   const sb = await st(B);
   t.check('B: Lobby wartet auf die Gastgeberin, Zustand im Klartext', /Wartet auf die Gastgeberin/.test(sb.statusText), sb.statusText);
@@ -184,7 +184,7 @@ try {
   const gcases = [
     ['fremder Code', 'SZ1-dAbCdEfGh=', 'foreign'],
     ['Antwort statt Einladung', ansB, 'kind'],
-    ['Code einer anderen Fassung', invC.replace(/^GLIM1-/, 'GLIM9-'), 'version'],
+    ['Code einer anderen Fassung', invC.replace(/^GLIM2-/, 'GLIM9-'), 'version'],
   ];
   for (const [label, code, want] of gcases) {
     const r = await codeError(D, 'invite', code, 'join', want);
@@ -215,7 +215,8 @@ try {
 
   // ---------- 6 · unverträgliche Fassung ----------
   const F = await player('F', { role: 'host', checkpoint: world, actorId: 'a' });
-  const G = await player('G', { role: 'guest', versionsOverride: { protocol: 2 } });
+  const newer = (await F.page.evaluate(() => window.lab.versions.protocol)) + 1;   // eine Fassung über der ausgelieferten
+  const G = await player('G', { role: 'guest', versionsOverride: { protocol: newer } });
   await enter(G, 'invite', await readCode(F, 'invite'), 'join');
   await enter(F, 'answer', await readCode(G, 'answer'), 'connect');
   await errorIs(F, 'version');
@@ -283,6 +284,6 @@ try {
 
 const failed = t.done(logs);
 fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${JSON.stringify(metrics, null, 2)}\n`);
-fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Aufruf: GLIMMER_ROOT=${ROOT} GLIMMER_URL=${BASE} node plan/glimmertal/tests/browser/0d-n.mjs\nNode ${process.version}\n\n${t.lines.join('\n')}\n\nMesswerte: ${JSON.stringify(metrics)}\n`);
+fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Aufruf: GLIMMER_ROOT=${WHERE} GLIMMER_URL=${BASE} node plan/glimmertal/tests/browser/0d-n.mjs\nNode ${process.version}\n\n${t.lines.join('\n')}\n\nMesswerte: ${JSON.stringify(metrics)}\n`);
 console.log(`Lauf ${run.id}: ${path.relative(ROOT, run.dir)}`);
 process.exit(failed ? 1 : 0);

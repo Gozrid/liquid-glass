@@ -40,7 +40,7 @@ async function memoryStore(checkpoint, actorId) {
     hash: sha,
   };
 }
-/** Andere Fassung vortäuschen: { protocol: 2 } spricht und versteht nur Protokoll 2. */
+/** Andere Fassung vortäuschen: { protocol: n } spricht und versteht nur Protokoll n. Die eigene Fassung steht in lab.versions. */
 function fakeVersions(over) {
   if (!over) return versions;
   const VERSIONS = { ...versions.VERSIONS, ...over };
@@ -56,7 +56,7 @@ function fakeVersions(over) {
 
 const root = document.getElementById('root');
 const syncLine = document.getElementById('sync');
-const lab = { log: [] };
+const lab = { log: [], versions: versions.VERSIONS };
 let cur = null;
 
 function wire({ role, timeouts = {}, versionsOverride = null }) {

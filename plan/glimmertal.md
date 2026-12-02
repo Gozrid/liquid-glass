@@ -42,7 +42,7 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | Paket | Arbeitskopie unter `plan/glimmertal/.lokal/worktrees/` | Branch | Port | Stand |
 | --- | --- | --- | --- | --- |
 | 1P · Welt dauerhaft speichern | `1p/` | `glimmer/1p` | 8001 | läuft seit 02.12.2026 |
-| 1N · Dauerhafte Wiederaufnahme | `1n/` | `glimmer/1n` | 8002 | läuft seit 02.12.2026 |
+| 1N · Dauerhafte Wiederaufnahme | entfernt | `glimmer/1n` | 8002 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-06/BERICHT.md) |
 | 1W · Lichtausbreitung | entfernt | `glimmer/1w` | 8003 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-04/BERICHT.md) |
 | 1R · Grafik und Kameras | `1r/` | `glimmer/1r` | 8004 | läuft seit 02.12.2026 |
 | 1U · Figuren und Oberfläche | entfernt | `glimmer/1u` | 8005 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-05/BERICHT.md) |
