@@ -7,7 +7,8 @@
 //                         (der laufende und der neueste), weitere Änderungen fassen sich im wartenden Auftrag zusammen.
 //   dropChunk([cx,cy,cz]) gibt die GPU-Puffer frei und verwirft wartende Aufträge des Teilstücks.
 //   draw({ camera, actors, sky, time, marks })   camera aus camera.js, sky = { color: [r,g,b] 0–1, light: 0–1 }, time in Sekunden
-//                         (nur für Bewegungen der Figuren), marks = [{ pos, kind: 'hit' | 'adjacent' }]. Zeichenfolge: Himmel als
+//                         (nur für Bewegungen der Figuren), marks = [{ pos, kind: 'hit' | 'adjacent' }] und für den Baumeister
+//                         [{ pos, kind: 'anchor', anchorKind: 'spawn' | 'door' | 'path', active? }] (Fähnchen, actors.js). Zeichenfolge: Himmel als
 //                         Hintergrund, undurchsichtige Teilstücke von nah nach fern, Figuren, Zielrahmen, durchsichtige Flächen von
 //                         fern nach nah. Teilstücke außerhalb des Sichtkegels entfallen. Arbeit pro Bild wächst nur mit der Zahl
 //                         der Teilstücke und Figuren, nie mit der Zahl der Blöcke.

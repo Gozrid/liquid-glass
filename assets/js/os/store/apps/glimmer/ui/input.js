@@ -8,7 +8,10 @@
 //   optionen = { touch: 'auto' | true | false   Touch-Flächen (auto: grobes Zeigegerät oder erste Berührung; true erzwingt, z. B. für Prüfungen)
 //                lock: true                     Klick fängt den Mauszeiger ein; ohne Einfangen dreht Ziehen mit gedrückter Taste
 //                menuOnUnlock: true             Verlust des eingefangenen Zeigers (Esc im Browser) meldet 'menu'
-//                mouseSpeed, touchSpeed, slots: 9 }
+//                mouseSpeed, touchSpeed, slots: 9,
+//                editor: false }                Baumeister (technik.md 8.8): zusätzlich onAction('undo' | 'redo' | 'mode') und
+//                                               eine senkrechte Achse: onMove({ right, forward, jump, up }) mit up −1…1.
+//                                               Ohne die Option bleibt alles wie oben (onMove ohne up).
 //   dispose()            entfernt alle Lauscher und Elemente, gibt den Zeiger frei; mehrfach aufrufbar.
 //   dispose.setSlot(n)   gleicht den aktiven Platz ab (Ausgang für das Mausrad), dispose.release() gibt den Zeiger ohne 'menu' frei,
 //   dispose.touch        true, solange die Touch-Flächen angezeigt werden.
@@ -16,6 +19,8 @@
 // Belegung: KEYS (unten). Elemente mit [data-glim-ui] (etwa die Schnellleiste des HUD) gehören nicht zur Spielfläche:
 // Klicks und Berührungen dort lösen nichts aus. Maus läuft über Maus-Ereignisse, Touch über Pointer-Ereignisse der Touch-Ebene;
 // aus Berührungen nachgereichte Maus-Ereignisse werden verworfen, damit nichts doppelt auslöst.
+// Editorbelegung: EDITOR_KEYS (unten). Zurücknehmen/Wiederholen richten sich nach dem Zeichen der Taste (e.key), damit Strg/Cmd+Z
+// auf QWERTZ und QWERTY dieselbe beschriftete Taste ist. Touch: eigene Flächen für Zurücknehmen, Wiederholen, Art, Hoch, Runter.
 
 import { h, coarse } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
@@ -27,6 +32,15 @@ export const KEYS = {
   slot: 'Digit1…Digit9, Numpad1…Numpad9, Mausrad',
   camera: 'KeyV',
   menu: 'Escape',
+};
+
+/** Zusätzliche Belegung mit der Option editor: true. */
+export const EDITOR_KEYS = {
+  undo: 'Strg/Cmd+Z',
+  redo: 'Umschalt+Strg/Cmd+Z, Strg/Cmd+Y',
+  mode: 'KeyB, bei eingefangenem Zeiger auch Tab',
+  up: 'Space',
+  down: 'ShiftLeft',
 };
 
 const MOUSE = 0.0025;        // rad je Pixel
@@ -61,6 +75,11 @@ style('glimmer-input', `
 .glim-touch-btn.small svg { width: 24px; height: 24px; }
 .glim-touch-btn[data-act="menu"] { right: 12px; }
 .glim-touch-btn[data-act="camera"] { right: 66px; }
+.glim-touch-btn[data-act="up"] { right: 18px; bottom: 22px; width: calc(var(--tb) * .9); height: calc(var(--tb) * .9); }
+.glim-touch-btn[data-act="down"] { right: calc(var(--tb) * 1.32 + 18px); bottom: calc(var(--tb) * 1.18 + 22px); width: calc(var(--tb) * .9); height: calc(var(--tb) * .9); }
+.glim-touch-btn[data-act="mode"] { right: 120px; }
+.glim-touch-btn[data-act="redo"] { right: 174px; }
+.glim-touch-btn[data-act="undo"] { right: 228px; }
 `);
 
 const ICONS = {
@@ -69,14 +88,22 @@ const ICONS = {
   jump: '<path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6" opacity=".55"/>',
   camera: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
   menu: '<path d="M5 7h14M5 12h14M5 17h14"/>',
+  up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
+  down: '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+  mode: '<path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/>',
 };
-const LABELS = { break: 'Abbauen', place: 'Setzen', jump: 'Springen', camera: 'Kamera wechseln', menu: 'Menü' };
+const LABELS = { break: 'Abbauen', place: 'Setzen', jump: 'Springen', camera: 'Kamera wechseln', menu: 'Menü',
+  up: 'Hoch', down: 'Runter', undo: 'Zurücknehmen', redo: 'Wiederholen', mode: 'Art wechseln' };
+const HOLD = { jump: true, up: true, down: true };      // Touch-Flächen, die gehalten werden (Achse statt Aktion)
 
 const editable = (t) => !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''));
 const foreign = (t) => !!t?.closest?.('[data-glim-ui]');
 
 export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onAction = () => {} } = {}, optionen = {}) {
-  const opt = { touch: 'auto', lock: true, menuOnUnlock: true, mouseSpeed: MOUSE, touchSpeed: TOUCH, slots: 9, ...optionen };
+  const opt = { touch: 'auto', lock: true, menuOnUnlock: true, mouseSpeed: MOUSE, touchSpeed: TOUCH, slots: 9, editor: false, ...optionen };
+  const editor = opt.editor === true;
   const win = surface.closest('.win');
   const offs = [];
   const on = (target, type, fn, o) => { target.addEventListener(type, fn, o); offs.push(() => target.removeEventListener(type, fn, o)); };
@@ -85,8 +112,8 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
   // ---------- Bewegung ----------
   const held = new Set();
   const stick = { id: null, x: 0, y: 0, right: 0, forward: 0 };
-  let jumpTouch = 0;
-  let last = { right: 0, forward: 0, jump: false };
+  const holds = { jump: 0, up: 0, down: 0 };       // gehaltene Touch-Flächen
+  let last = editor ? { right: 0, forward: 0, jump: false, up: 0 } : { right: 0, forward: 0, jump: false };
   function axes() {
     let right = 0;
     let forward = 0;
@@ -96,12 +123,16 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     if (len > 1) { right /= len; forward /= len; }
     right = Math.max(-1, Math.min(1, right + stick.right));
     forward = Math.max(-1, Math.min(1, forward + stick.forward));
-    return { right: right || 0, forward: forward || 0, jump: held.has(KEYS.jump) || jumpTouch > 0 };
+    if (!editor) return { right: right || 0, forward: forward || 0, jump: held.has(KEYS.jump) || holds.jump > 0 };
+    // Editor: Leertaste bzw. „Hoch“ heben (und springen im Rundgang), Umschalt links bzw. „Runter“ senken
+    const rise = held.has(KEYS.jump) || holds.up > 0;
+    const sink = held.has('ShiftLeft') || holds.down > 0;
+    return { right: right || 0, forward: forward || 0, jump: rise || holds.jump > 0, up: (rise ? 1 : 0) - (sink ? 1 : 0) };
   }
   function emitMove() {
     if (gone) return;
     const m = axes();
-    if (m.right === last.right && m.forward === last.forward && m.jump === last.jump) return;
+    if (m.right === last.right && m.forward === last.forward && m.jump === last.jump && m.up === last.up) return;
     last = m;
     onMove({ ...m });
   }
@@ -129,7 +160,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
   function reset() {
     held.clear();
     endStick();
-    jumpTouch = 0;
+    holds.jump = holds.up = holds.down = 0;
     looks.clear();
     for (const b of layer?.querySelectorAll('.is-down') || []) b.classList.remove('is-down');
     press = null;
@@ -144,9 +175,18 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     return !a || a === document.body || a === document.documentElement || surface.contains(a);
   };
   on(window, 'keydown', (e) => {
+    if (editor && (e.metaKey || e.ctrlKey) && !e.altKey && active() && !editable(e.target)) {
+      // nach dem Zeichen der Taste: auf QWERTZ liegt Z dort, wo QWERTY Y hat
+      const k = typeof e.key === 'string' && e.key.length === 1 ? e.key.toLowerCase() : e.code === 'KeyZ' ? 'z' : e.code === 'KeyY' ? 'y' : '';
+      const act = k === 'z' ? (e.shiftKey ? 'redo' : 'undo') : k === 'y' && !e.shiftKey ? 'redo' : null;
+      if (act) { e.preventDefault(); if (!e.repeat) fire(act); }
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey || !active() || editable(e.target)) return;
     const code = e.code;
-    if (KEYS.move[code] || code === KEYS.jump) {
+    // Editor: Leertaste, Eingabe und Tab auf einem Bedienelement (etwa der Werkzeugleiste) gehören dem Element
+    if (editor && foreign(e.target) && (code === 'Space' || code === 'Enter' || code === 'NumpadEnter' || code === 'Tab')) return;
+    if (KEYS.move[code] || code === KEYS.jump || (editor && code === 'ShiftLeft')) {
       e.preventDefault();
       if (!held.has(code)) { held.add(code); emitMove(); }
       return;
@@ -155,6 +195,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     if (/^(Digit|Numpad)[1-9]$/.test(code)) act = ['slot', Math.min(opt.slots, Number(code.slice(-1))) - 1];
     else if (code === KEYS.camera) act = ['camera'];
     else if (code === KEYS.menu) act = ['menu'];
+    else if (editor && (code === 'KeyB' || (code === 'Tab' && locked()))) act = ['mode'];   // Tab nur eingefangen: sonst Fokuswechsel
     if (!act) return;
     e.preventDefault();
     if (!e.repeat) fire(...act);
@@ -295,8 +336,9 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     if (getComputedStyle(surface).position === 'static') { surface.style.position = 'relative'; surface.dataset.glimPos = '1'; }
     knob = h('div.glim-touch-knob');
     stickEl = h('div.glim-touch-stick', knob);
-    layer = h('div.glim-touch', { dataset: { glimTouch: '' } },
-      stickEl, button('break'), button('place'), button('jump'), button('camera', true), button('menu', true));
+    layer = h('div.glim-touch', { dataset: { glimTouch: '' } }, stickEl, button('break'), button('place'),
+      ...(editor ? [button('up'), button('down'), button('undo', true), button('redo', true), button('mode', true)] : [button('jump')]),
+      button('camera', true), button('menu', true));
     surface.append(layer);
     const lon = (type, fn, o) => on(layer, type, fn, o);
     lon('pointerdown', (e) => {
@@ -309,7 +351,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
         btn.classList.add('is-down');
         btn._pid = e.pointerId;
         const act = btn.dataset.act;
-        if (act === 'jump') { jumpTouch += 1; emitMove(); } else fire(act);
+        if (HOLD[act]) { holds[act] += 1; emitMove(); } else fire(act);
         return;
       }
       const [x, y, r] = rel(e);
@@ -338,11 +380,11 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
       if (e.pointerType === 'mouse') return;
       touchAt = performance.now();
       if (e.type === 'pointercancel') { reset(); return; }  // abgebrochene Berührung: wie Fokusverlust
-      const btn = layer.querySelector(`.glim-touch-btn.is-down[data-act="jump"]`);
       for (const b of layer.querySelectorAll('.glim-touch-btn.is-down')) {
         if (b._pid !== e.pointerId) continue;
         b.classList.remove('is-down');
-        if (b === btn) { jumpTouch = Math.max(0, jumpTouch - 1); emitMove(); }
+        const act = b.dataset.act;
+        if (HOLD[act]) { holds[act] = Math.max(0, holds[act] - 1); emitMove(); }
       }
       if (e.pointerId === stick.id) { endStick(); emitMove(); }
       looks.delete(e.pointerId);

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0C-B · Baumeister-Editor</title>
+<link rel="icon" href="data:,">
+<!-- Testseite für 0C-B Stufe 2: mountet builder/editor.js mit echter Ablage (openDb + createDrafts), echter Blocktabelle
+     (blockTable), dem Hof Weidenhang und WEIDENHANG_ORIGIN. Keine Ersatzmodule. Gesteuert von browser/0c-b.mjs über window.T.
+     #pad ist eine leere Fläche für die Prüfung der Editor-Eingaben (attachInput mit editor: true) ohne Editor. -->
+<style>
+html, body { margin: 0; height: 100%; background: #1a1a1a; font: 13px system-ui, sans-serif; overflow: hidden; }
+#root { position: absolute; inset: 0; display: flex; }
+#pad { position: absolute; inset: 0; display: none; background: linear-gradient(#bfe2ff, #a9d68f); }
+body.pad #pad { display: block; }
+</style>
+<script>
+// Lauscher und Beobachter an window/document mitzählen, damit die Prüfung sieht, was dispose() übrig lässt.
+(() => {
+  const reg = [];
+  const add = EventTarget.prototype.addEventListener;
+  const rem = EventTarget.prototype.removeEventListener;
+  const cap = (o) => (typeof o === 'boolean' ? o : !!(o && o.capture));
+  const name = (t) => (t === window ? 'window' : t === document ? 'document' : t.nodeType === 1 ? `${t.tagName.toLowerCase()}.${[...t.classList].join('.')}` : String(t));
+  EventTarget.prototype.addEventListener = function (type, fn, o) {
+    if (fn && !reg.some((r) => r.t === this && r.type === type && r.fn === fn && r.c === cap(o))) reg.push({ t: this, type, fn, c: cap(o) });
+    return add.call(this, type, fn, o);
+  };
+  EventTarget.prototype.removeEventListener = function (type, fn, o) {
+    const i = reg.findIndex((r) => r.t === this && r.type === type && r.fn === fn && r.c === cap(o));
+    if (i >= 0) reg.splice(i, 1);
+    return rem.call(this, type, fn, o);
+  };
+  let observers = 0;
+  for (const C of [MutationObserver, ResizeObserver]) {
+    const obs = C.prototype.observe;
+    const dis = C.prototype.disconnect;
+    C.prototype.observe = function (...a) { if (!this.__on) { this.__on = true; observers += 1; } return obs.apply(this, a); };
+    C.prototype.disconnect = function () { if (this.__on) { this.__on = false; observers -= 1; } return dis.call(this); };
+  }
+  window.__probe = () => ({
+    global: reg.filter((r) => r.t === window || r.t === document).map((r) => `${name(r.t)}:${r.type}`).sort(),
+    connected: reg.filter((r) => r.t.nodeType === 1 && r.t.isConnected).length,
+    observers,
+  });
+})();
+</script>
+</head>
+<body>
+<div id="root"></div>
+<div id="pad"></div>
+<script type="module">
+const app = '../../../../../assets/js/os/store/apps/glimmer/';
+const { mountEditor } = await import(`${app}builder/editor.js`);
+const { openDb } = await import(`${app}save/db.js`);
+const { createDrafts } = await import(`${app}save/drafts.js`);
+const format = await import(`${app}place-format.js`);
+const { blockTable, WORLD } = await import(`${app}content/catalog.js`);
+const { default: weidenhang, WEIDENHANG_ORIGIN } = await import(`${app}content/places/weidenhang.js`);
+const { attachInput } = await import(`${app}ui/input.js`);
+
+const blocks = blockTable();
+const meta = { seed: 1, generator: WORLD.generator, bounds: WORLD.bounds };
+const root = document.getElementById('root');
+const pad = document.getElementById('pad');
+
+let db = null;
+let ed = null;
+let failNext = null;           // Grund für einen absichtlich scheiternden putDraft
+const calls = { back: 0, test: [] };
+const log = [];
+let offPad = null;
+
+/** Ablage mit Fehlerhaken: failNext lässt den nächsten putDraft scheitern (nach dem Lesen, vor dem Schreiben). */
+const wrap = (drafts) => ({
+  ...drafts,
+  async putDraft(place) {
+    if (failNext) { const why = failNext; failNext = null; throw new Error(why); }
+    return drafts.putDraft(place);
+  },
+});
+
+window.T = {
+  format, blocks, weidenhang, origin: [...WEIDENHANG_ORIGIN], calls, log,
+  async mount() {
+    db = await openDb();
+    const drafts = wrap(createDrafts({ db, validatePlace: format.validatePlace, blocks }));
+    calls.back = 0;
+    calls.test.length = 0;
+    ed = mountEditor(root, {
+      blocks, shipped: weidenhang, origin: WEIDENHANG_ORIGIN, drafts, meta,
+      onBack: () => { calls.back += 1; },
+      onTestWorld: (place) => { calls.test.push(place); },
+    });
+    await ed.debug.ready;
+    return true;
+  },
+  unmount() { ed?.dispose(); db?.close(); db = null; },
+  get ed() { return ed; },
+  get d() { return ed?.debug; },
+  fail(why) { failNext = why; },
+  /** Datensatz direkt in die Ablage schreiben (für den Fall „gespeicherter Entwurf ungültig“). */
+  async raw(record) {
+    const d = await openDb();
+    try { await d.tx('drafts', 'readwrite', (t) => (record.place ? t.put('drafts', record) : t.delete('drafts', record.placeId))); } finally { d.close(); }
+  },
+  async rawGet(placeId) {
+    const d = await openDb();
+    try { return await d.tx('drafts', 'readonly', (t) => t.get('drafts', placeId)); } finally { d.close(); }
+  },
+  /** Blick so ausrichten, dass das Auge bei `eye` liegt und auf den Punkt `p` zielt (Bauart: Auge = Fuß + 1,62). */
+  aim(eye, p) {
+    const d = ed.debug;
+    const foot = [eye[0], eye[1] - 1.62, eye[2]];
+    const v = [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]];
+    const yaw = Math.atan2(-v[0], -v[2]);
+    const pitch = Math.atan2(v[1], Math.hypot(v[0], v[2]));
+    d.setPose({ pos: foot, yaw, pitch });
+    return { yaw, pitch };
+  },
+  frames: (n = 2) => new Promise((resolve) => { let k = 0; const f = () => (++k >= n ? resolve() : requestAnimationFrame(f)); requestAnimationFrame(f); }),
+  same: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  plain: (v) => JSON.parse(JSON.stringify(v)),
+  probe: () => window.__probe(),
+  // ---------- Eingabe allein (ohne Editor) ----------
+  attachPad(opts) {
+    document.body.classList.add('pad');
+    log.length = 0;
+    offPad = attachInput(pad, {
+      onMove: (m) => log.push(['move', m]),
+      onLook: () => {},
+      onAction: (name, detail) => log.push(['action', name, detail ?? null]),
+    }, opts);
+    return { touch: offPad.touch };
+  },
+  detachPad() { offPad?.(); offPad = null; document.body.classList.remove('pad'); },
+  take: () => log.splice(0),
+};
+window.__ready = true;
+</script>
+</body>
+</html>
