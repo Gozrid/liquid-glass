@@ -6,6 +6,9 @@
 //   actor = { id, slot, pos, yaw, pitch } (technik.md 8.5). Fußpunkt pos, Vorderseite bei yaw = 0 nach −Z, Höhe 1,8.
 //   Körper, Kopf mit Haaren, Augen und Lächeln, Arme, Beine. swing (−1…1) schwingt Arme und Beine gegenläufig.
 // markParts(mark) → Teile   mark = { pos: [x,y,z], kind: 'hit' | 'adjacent' } – zwölf Kantenleisten um die Zelle
+//   mark = { pos, kind: 'anchor', anchorKind: 'spawn' | 'door' | 'path', active? } – Ankerfähnchen in der Zelle, in der eine
+//   Figur mit den Füßen steht (technik.md 8.8): Bodenrahmen, Pfosten mit Ringen und Fahne in der Farbe der Ankerart
+//   (ANCHOR_COLORS), jeweils mit dunklem Saum, damit die Marke über hellem und dunklem Grund lesbar bleibt. active hebt sie hervor.
 // createBoxLayer(gl) → { drawActors(actors, frame, now), drawBoxes(parts, frame), restore(gl), lose(), dispose(), objects() }
 //   frame = { viewProj, eye, fog: [r,g,b], fogNear, fogFar, fogMax, skyLight, minLight }
 //   drawActors leitet das Schwingen aus der Bewegung je Figur ab (now in Sekunden). lose() vergisst die Handles nach einem
@@ -59,8 +62,42 @@ export function actorParts(actor, { swing = 0 } = {}) {
   return parts;
 }
 
+/** Farben der Ankermarken je Art (0–1), unbekannte Arten weiß. */
+export const ANCHOR_COLORS = Object.freeze({
+  spawn: Object.freeze([0.2, 0.86, 1]),       // Startplatz: Himmelblau
+  door: Object.freeze([1, 0.6, 0.12]),        // Tür: Orange
+  path: Object.freeze([1, 0.32, 0.86]),       // Weg: Magenta
+});
+const SEAM = [0.06, 0.05, 0.08];
+
+/** Ankerfähnchen: dunkler Pfosten mit farbigen Ringen, Fahne mit dunklem Saum, Bodenrahmen farbig mit dunkler Außenkante. */
+function anchorParts(mark) {
+  const [x, y, z] = mark.pos;
+  const color = ANCHOR_COLORS[mark.anchorKind] || [1, 1, 1];
+  const big = mark.active ? 1.25 : 1;
+  const parts = [];
+  const box = (cx, cy, cz, sx, sy, sz, c) => parts.push({ m: chain(translate(x + cx, y + cy, z + cz), scale(sx, sy, sz)), color: c, glow: 1 });
+  // Bodenrahmen: farbige Leisten innen, dunkle Leisten direkt außen daneben (nicht umschließend, beide sichtbar)
+  for (const [w, c, t] of [[0.84, color, 0.07], [0.98, SEAM, 0.05]]) {
+    const lo = 0.5 - w / 2, hi = 0.5 + w / 2;
+    for (const zz of [lo, hi]) box(0.5, 0.03, zz, w + t, 0.04, t, c);
+    for (const xx of [lo, hi]) box(xx, 0.03, 0.5, t, 0.04, w + t, c);
+  }
+  // Pfosten mit Ringen
+  const top = 1.5 * big;
+  box(0.5, top / 2, 0.5, 0.08, top, 0.08, SEAM);
+  for (let i = 0; i < 3; i++) box(0.5, 0.25 + i * 0.45 * big, 0.5, 0.13, 0.16, 0.13, color);
+  // Fahne zur +x-Seite: dunkle Platte etwas größer und dünner, die farbige ragt vorn und hinten heraus
+  const fw = 0.5 * big, fh = 0.32 * big;
+  box(0.5 + 0.04 + fw / 2, top - fh / 2, 0.5, fw + 0.06, fh + 0.06, 0.025, SEAM);
+  box(0.5 + 0.04 + fw / 2, top - fh / 2, 0.5, fw, fh, 0.06, color);
+  if (mark.active) box(0.5, top + 0.08, 0.5, 0.18, 0.16, 0.18, [1, 1, 1]);
+  return parts;
+}
+
 /** Zielrahmen: zwölf dünne Leisten entlang der Kanten der Zelle (leicht vergrößert, damit sie nicht flimmern). */
 export function markParts(mark) {
+  if (mark?.kind === 'anchor' && Array.isArray(mark.pos)) return anchorParts(mark);
   const [x, y, z] = mark?.pos || [0, 0, 0];
   const color = mark?.kind === 'adjacent' ? [1, 0.86, 0.35] : [1, 1, 1];
   const t = 0.045, lo = -0.012, hi = 1.012, mid = 0.5, len = hi - lo;

@@ -2,7 +2,7 @@
 //
 // mountHud(root, { blocks, onSlot? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean), dispose }
 //   blocks  = Blocktabelle { list, index } (8.2); Farbfelder aus blocks.list[n].color
-//   slots   = [{ blockId, count } | null …] höchstens 9, active = Platz 0…8
+//   slots   = [{ blockId, count } | null …] höchstens 9, active = Platz 0…8; count: null = unbegrenzt (Baumeister), ohne Zahl
 //   ziel    = { hit, adjacent, mode: 'break' | 'place', blockId? } – zeigt, welche Zelle die nächste Aktion trifft; null = neutral
 //   setStatus(text) zeigt eine kurze Meldung (Ablehnungskennungen aus 8.4 werden übersetzt, '' blendet aus)
 //   setPending(true) zeigt eine gesendete, noch nicht bestätigte Aktion
@@ -124,7 +124,7 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
     if (!marks.length) { aim.classList.remove('is-on'); return; }
     let what;
     if (mode === 'break') what = def(target.blockId)?.name || '';
-    else { const s = slots[active]; what = s && s.count > 0 ? def(s.blockId)?.name || '' : 'kein Material'; }
+    else { const s = slots[active]; what = s && (s.count === null || s.count > 0) ? def(s.blockId)?.name || '' : 'kein Material'; }
     aim.replaceChildren(mode === 'break' ? 'Abbauen' : 'Setzen', what ? ' · ' : '', what ? h('em', what) : '');
     aim.classList.add('is-on');
   }
@@ -149,15 +149,16 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
       bar.replaceChildren(...Array.from({ length: Math.max(slots.length, 1) }, (_, i) => {
         const s = slots[i] || null;
         const d = s ? def(s.blockId) : null;
+        const free = !!s && s.count === null;          // unbegrenzt: keine Zahl, nie leer
         const count = s ? s.count | 0 : 0;
         return h('button.glim-hud-slot', {
           type: 'button', tabIndex: -1, dataset: { slot: i, block: s?.blockId || '' },
-          class: [i === active ? 'is-active' : '', !s || count <= 0 ? 'is-empty' : ''].filter(Boolean).join(' '),
-          'aria-label': `${i + 1}: ${d ? `${d.name}, ${count}` : 'leer'}`, 'aria-pressed': String(i === active),
+          class: [i === active ? 'is-active' : '', !s || (!free && count <= 0) ? 'is-empty' : ''].filter(Boolean).join(' '),
+          'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${count}`) : 'leer'}`, 'aria-pressed': String(i === active),
         },
         h('span.glim-hud-key', String(i + 1)),
         d ? h('span.glim-hud-swatch', { style: { '--c': rgb(d.color) } }) : null,
-        d ? h('span.glim-hud-count', String(count)) : null);
+        d && !free ? h('span.glim-hud-count', String(count)) : null);
       }));
       if (moved || before !== slots[active]?.blockId) showName();
       drawTarget();
