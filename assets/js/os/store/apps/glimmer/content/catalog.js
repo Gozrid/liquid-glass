@@ -7,10 +7,16 @@
 //                                               mitgelieferten Ort durch einen Entwurf aus dem Baumeister
 // HOTBAR                                        Reihenfolge der Blöcke in der Schnellleiste
 // startBar() → [itemId oder null × 9]          Leiste einer neuen Figur (technik.md 9.7)
+// CHAPTERS                                      mitgelieferte Kapitel nach ID (technik.md 10.7): die Hofprobe 'fadenprobe'
+// chapterOf(checkpoint) → Chapter oder null     erstes Kapitel, zu dem der Stand einen Datensatz in story trägt
+// chapterWorld(chapter) → { seed, name, places, startItems, records }   Angaben für newWorld, mit denen eine Welt dieses
+//                                               Kapitels beginnt: seine Orte nach den mitgelieferten (so liegt das Saatgut über
+//                                               der Luft des Stollens), dazu die Datensätze story und ability
 
 import { BLOCKS, createBlocks } from './blocks.js';
 import weidenhang, { WEIDENHANG_ORIGIN } from './places/weidenhang.js';
 import stollen, { STOLLEN_ORIGIN } from './places/stollen.js';
+import fadenprobe from './chapters/fadenprobe.js';
 
 export const blockTable = () => createBlocks(BLOCKS);
 
@@ -37,4 +43,26 @@ export function worldPlaces(overrides = {}) {
     if (!place) throw new Error(`Ort „${placeId}“ fehlt im Katalog`);
     return { origin: [...origin], place: JSON.parse(JSON.stringify(place)) };
   });
+}
+
+export const CHAPTERS = Object.freeze({ fadenprobe });
+
+export function chapterOf(checkpoint) {
+  const story = checkpoint?.records?.story;
+  if (!story || typeof story !== 'object') return null;
+  return Object.values(CHAPTERS).find((c) => Object.hasOwn(story, c.id)) || null;
+}
+
+export function chapterWorld(chapter) {
+  const w = chapter.world;
+  return {
+    seed: w.seed,
+    name: w.name,
+    places: [...worldPlaces(), ...JSON.parse(JSON.stringify(w.places))],
+    startItems: { ...w.startItems },
+    records: {
+      story: { [chapter.id]: { step: chapter.steps[0].id, done: [] } },
+      ability: Object.fromEntries(w.abilities.map((id) => [id, { from: chapter.id }])),
+    },
+  };
 }
