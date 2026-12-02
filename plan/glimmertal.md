@@ -23,7 +23,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** 1I abschließen. Alle sechs Lieferungen der Phase 1 (1P, 1N, 1W, 1R, 1U, 1S) sind seit dem 02.12.2026 im Hauptstand und abgehakt. Der Anschluss an Sitzung und Partie (technik.md 9.11) liegt fertig auf dem Branch `glimmer/1i` und besteht dort den Koop-Lauf. 1B ist ebenfalls zusammengeführt. Offen: die Sicherung in den Systemeinstellungen anschließen (auf `glimmer/1i` vorbereitet), die Prüftor-Läufe aus `glimmer/1i-licht` und `glimmer/1i-abnahme` aufnehmen, `glimmer/1i` in den Hauptstand führen, Store-Fassung auf 0.4 heben, die drei Prüftore auf Port 8000 fahren und in Abschnitt 7 abhaken. Danach folgt 1K.
+**Nächster Umsetzungsauftrag:** 1I abschließen und 1K integrieren. Alle sechs Lieferungen der Phase 1 (1P, 1N, 1W, 1R, 1U, 1S) und 1B sind seit dem 02.12.2026 im Hauptstand und abgehakt. Der Anschluss an Sitzung und Partie (technik.md 9.11), die Store-Fassung 0.4 und der Anschluss der Sicherung in den Systemeinstellungen liegen auf dem Branch `glimmer/1i`, dazu das bestandene Prüftor „Abnahme über zwei Tage“ (92 Prüfpunkte, `berichte/1i-abnahme/2026-12-02-01/` auf dem Branch). Offen für 1I: die Prüftore aus `glimmer/1i-licht` und `glimmer/1i-sicherung` aufnehmen, `glimmer/1i` in den Hauptstand führen, die drei Prüftore auf Port 8000 fahren, Bericht `berichte/1i/2026-12-02-10/` schreiben und in Abschnitt 7 sowie im Paketstand abhaken. Parallel läuft 1K: Der Vertrag der Hofprobe (technik.md Abschnitt 10) und die gemeinsamen Bausteine liegen auf dem Branch `glimmer/1k` (Commit `5ba56cb`), die fünf Pakete G, S, F, U und R arbeiten in eigenen Arbeitskopien. Danach hängt I die Hofprobe ins Startmenü (technik.md 10.7), hebt Protokoll auf 3 und Store-Fassung auf 0.5 und fährt das Prüftor `browser/1k.mjs`.
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
@@ -43,14 +43,19 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | --- | --- | --- | --- | --- |
 | 1P · Welt dauerhaft speichern | entfernt | `glimmer/1p` | 8001 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-07/BERICHT.md) |
 | 1B · fableOS-Sicherung | entfernt | `glimmer/1b` | 8001 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-09/BERICHT.md) |
-| 1K · Vertragsentwurf Hofprobe | `1k-vertrag/` | `glimmer/1k-vertrag` | – | läuft seit 02.12.2026, schreibt technik.md Abschnitt 10 |
+| 1K · Vertrag und gemeinsame Bausteine der Hofprobe | `1k/` | `glimmer/1k` | 8004 | Integration selbst: technik.md Abschnitt 10 (`4287ec2`), Blöcke, Gegenstände, Fadenmaße, Prüfdaten `hofprobe-v1.json` (`5ba56cb`), 232 reine Prüfungen. Der Vertragsentwurf aus `glimmer/1k-vertrag` ist aufgenommen, dessen Arbeitskopie entfernt. |
+| 1K-G · Weltvorlage und Schrittfolge | `1k-g/` | `glimmer/1k-g` | 8008 | läuft seit 02.12.2026, Basis `5ba56cb` |
+| 1K-S · Fadenaktion | `1k-s/` | `glimmer/1k-s` | 8009 | läuft seit 02.12.2026, Basis `5ba56cb` |
+| 1K-F · Saatgut- und Beetregel | `1k-f/` | `glimmer/1k-f` | 8010 | läuft seit 02.12.2026, Basis `5ba56cb` |
+| 1K-U · Bedienung der Hofprobe | `1k-u/` | `glimmer/1k-u` | 8005 | läuft seit 02.12.2026, Basis `5ba56cb` |
+| 1K-R · Darstellung der Hofprobe | `1k-r/` | `glimmer/1k-r` | 8006 | läuft seit 02.12.2026, Basis `5ba56cb` |
 | 1N · Dauerhafte Wiederaufnahme | entfernt | `glimmer/1n` | 8002 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-06/BERICHT.md) |
 | 1W · Lichtausbreitung | entfernt | `glimmer/1w` | 8003 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-04/BERICHT.md) |
 | 1R · Grafik und Kameras | entfernt | `glimmer/1r` | 8004 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-08/BERICHT.md) |
 | 1I · Prüftor Lichtprobe | `1i-licht/` | `glimmer/1i-licht` | 8002 | läuft seit 02.12.2026, baut auf `glimmer/1i` auf |
-| 1I · Prüftor Abnahme über zwei Tage | `1i-abnahme/` | `glimmer/1i-abnahme` | 8003 | läuft seit 02.12.2026, baut auf `glimmer/1i` auf |
+| 1I · Prüftor Abnahme über zwei Tage | `1i-abnahme/` | `glimmer/1i-abnahme` | 8003 | geliefert am 02.12.2026 (Commit `2106151`, 92 Prüfpunkte) und in `glimmer/1i` aufgenommen (`0ed7c6d`). Wiederholung auf Port 8000 steht mit dem Abschluss von 1I an. |
 | 1I · Prüftor Systemsicherung | `1i-sicherung/` | `glimmer/1i-sicherung` | 8001 | läuft seit 02.12.2026, baut auf `glimmer/1i` auf (Anschluss in den Systemeinstellungen) |
-| 1I · Anschluss an Sitzung und Partie | `1i/` | `glimmer/1i` | 8007 | Integration selbst, enthält alle sechs Lieferungen |
+| 1I · Anschluss an Sitzung und Partie | `1i/` | `glimmer/1i` | 8007 | Integration selbst, enthält alle sechs Lieferungen, 1B, Store-Fassung 0.4, den Anschluss der Sicherung in den Systemeinstellungen und das Prüftor Abnahme |
 | 1U · Figuren und Oberfläche | entfernt | `glimmer/1u` | 8005 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-05/BERICHT.md) |
 | 1S · Zeit und Spielzustand | entfernt | `glimmer/1s` | 8006 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-03/BERICHT.md) |
 

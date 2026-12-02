@@ -39,11 +39,19 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [x] 1B · fableOS-Sicherung (P) · 02.12.2026 · Commit `264b0c1` · [Bericht](berichte/1b/2026-12-02-01/BERICHT.md) · zusammengeführt und wiederholt: [Lauf](berichte/1i/2026-12-02-09/BERICHT.md), 226 reine Prüfungen, Sicherung 43, Weltspeicher 58, Editorablage 64 · Anschluss in den Systemeinstellungen und Prüftor Systemsicherung in 1I
 - [ ] 1I · Integration und Abnahme der Phase 1 (I)
   - [x] Probestollen als zweiter Ort, Startmenü mit Weltliste · 02.12.2026 · Commit `998cfe4` · [Lauf](berichte/1i/2026-12-02-02/BERICHT.md) · 117 reine Prüfungen, Startmenü 24, Store-Einstieg 17, Koop 75
-  - [ ] Weltspeicher, Abgleich, Licht, Darstellung, Bedienung und Regeln an Sitzung und Partie anschließen (technik.md 9.11)
+  - [ ] Weltspeicher, Abgleich, Licht, Darstellung, Bedienung und Regeln an Sitzung und Partie anschließen (technik.md 9.11) · fertig auf Branch `glimmer/1i`, Haken folgt mit der Zusammenführung in den Hauptstand
   - [ ] Prüftor Lichtprobe
-  - [ ] Prüftor Abnahme über zwei Tage mit vertauschten Rollen
+  - [ ] Prüftor Abnahme über zwei Tage mit vertauschten Rollen · geliefert am 02.12.2026 (Commit `2106151`, 92 Prüfpunkte) und in `glimmer/1i` aufgenommen, Haken folgt nach der Wiederholung auf Port 8000
   - [ ] Prüftor Systemsicherung
 - [ ] 1K · Erster gemeinsamer Spielabend · lokaler Store-Test beider Rollen
+  - [ ] Vertrag der Hofprobe (I) · technik.md Abschnitt 10 · fertig auf Branch `glimmer/1k` (Commit `4287ec2`), kommt mit der Integration von 1K in den Hauptstand
+  - [ ] Gemeinsame Bausteine (I) · Blöcke Ackerboden, Beet, Saatgutbündel, `content/items.js`, `content/thread.js`, Prüfdaten `tests/fixtures/hofprobe-v1.json` · fertig auf Branch `glimmer/1k` (Commit `5ba56cb`), 232 reine Prüfungen
+  - [ ] 1K-G · Weltvorlage und Schrittfolge (G) · Branch `glimmer/1k-g` · läuft seit 02.12.2026
+  - [ ] 1K-S · Fadenaktion (S) · Branch `glimmer/1k-s` · läuft seit 02.12.2026
+  - [ ] 1K-F · Saatgut- und Beetregel (F) · Branch `glimmer/1k-f` · läuft seit 02.12.2026
+  - [ ] 1K-U · Bedienung der Hofprobe (U) · Branch `glimmer/1k-u` · läuft seit 02.12.2026
+  - [ ] 1K-R · Darstellung der Hofprobe (R) · Branch `glimmer/1k-r` · läuft seit 02.12.2026
+  - [ ] Hofprobe im Startmenü, Protokoll 3, Store-Fassung 0.5 und Prüftor `browser/1k.mjs` (I, technik.md 10.7)
 - [ ] 1K · Rückmeldung der Spielerinnen und Entscheidung für Phase 2
 
 **Phase 2 · Hof**
