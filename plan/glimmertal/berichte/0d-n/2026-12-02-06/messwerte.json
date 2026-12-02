@@ -1,0 +1,18 @@
+{
+  "inviteLength": 397,
+  "answerLength": 395,
+  "firstConnect": {
+    "inviteToOpenMs": 729,
+    "inviteToReadyMs": 739,
+    "guestJoinToOpenMs": 535
+  },
+  "swapConnect": {
+    "inviteToOpenMs": 248,
+    "inviteToReadyMs": 249
+  },
+  "lossDetectMs": 1,
+  "reconnect": {
+    "answerToReadyMs": 53
+  },
+  "hardLossDetectMs": 10467
+}

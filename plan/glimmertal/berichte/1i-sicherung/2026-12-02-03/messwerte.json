@@ -1,0 +1,32 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "when": "2026-12-02T18:45:49.925Z",
+  "saveTogether1Ms": 64,
+  "exportA": {
+    "ms": 88,
+    "bytes": 83432,
+    "glimmerBytes": 63904,
+    "fsBytes": 16046,
+    "file": "fableOS-Sicherung-2026-12-02.json"
+  },
+  "checkC": {
+    "ms": 62
+  },
+  "restoreC": {
+    "ms": 395
+  },
+  "syncHow": {
+    "b": "same",
+    "c": "same"
+  },
+  "saveTogether4Ms": 65,
+  "restoreWithOpenGameMs": 396,
+  "exportD": {
+    "ms": 52,
+    "bytes": 17113
+  },
+  "restoreFixture": {
+    "ms": 629,
+    "bytes": 53454
+  }
+}
