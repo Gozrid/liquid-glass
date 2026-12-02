@@ -65,7 +65,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [ ] 2B · Hofbauplan (B) · technik.md 11.7 · verteilt am 02.12.2026, läuft · Branch `glimmer/2b` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2b`, Port 8007 · [Auftrag](auftraege/phase-2/2b.md)
 - [ ] 2U · Bedienung des Hofs (U) · technik.md 11.8 · verteilt am 02.12.2026, läuft · Branch `glimmer/2u` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2u`, Port 8008 · [Auftrag](auftraege/phase-2/2u.md)
 - [ ] 2R · Darstellung des Hofs (R) · technik.md 11.9 · verteilt am 02.12.2026, läuft · Branch `glimmer/2r` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2r`, Port 8009 · [Auftrag](auftraege/phase-2/2r.md)
-- [ ] 2P · Inhaltsstand und Musterwelten (P) · technik.md 11.10 · verteilt am 02.12.2026, läuft · Branch `glimmer/2p` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2p`, Port 8010 · [Auftrag](auftraege/phase-2/2p.md)
+- [x] 2P · Inhaltsstand und Musterwelten (P) · technik.md 11.10 · 02.12.2026 · Commit `a0ee7ab`, zusammengeführt als `30ef3a9` · [Bericht](berichte/2p/2026-12-02-01/BERICHT.md) · 13 eigene Prüfungen, 303 reine Prüfungen zusammen · [Auftrag](auftraege/phase-2/2p.md)
 - [ ] 2I · Integration und Abnahme der Phase 2 (I) · technik.md 11.11
   - [ ] Anschluss an Sitzung und Partie, Protokoll 4, Store-Fassung 0.6
   - [ ] Prüftor Wasserprobe (`browser/2i-wasser.mjs`)
