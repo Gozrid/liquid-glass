@@ -23,7 +23,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** Phase 2 integrieren (2I). Stand 02.12.2026: 1K ist im Hauptstand (`605af9d`) und lokal abgenommen, Store-Fassung 0.5 mit Protokoll 3. Die Rückmeldung der Spielerinnen zu 1K steht aus und braucht einen Spielabend, die Umsetzung läuft lokal weiter. Phase 2 entsteht auf dem Branch `glimmer/2` (Arbeitskopie `plan/glimmertal/.lokal/worktrees/2`, Port 8011): Der Vertrag steht in technik.md Abschnitt 11, alle neun Pakete zweigen von `07f567d` ab. Dort bereits zusammengeführt sind 2P, 2K, 2FW und 2S. Geliefert und als Nächstes zusammenzuführen sind 2T (`a2c4e19`) und 2F (`5bd1c43`), noch in Arbeit 2B, 2U und 2R. Der Paketstand auf `glimmer/2` ist dem im Hauptstand voraus. Nächste Schritte: die übrigen Lieferungen einzeln mit `--no-ff` in `glimmer/2` führen, `parts` ergänzen, die Verdrahtung in `play.js`, `stage.js`, `session.js` und dem neuen `hof.js` fertigstellen (Systeme der Gastgeberin, Wasser, Tafeln, Klang, Q nach 11.11), Protokoll 4 und Store-Fassung 0.6 setzen, die Prüftore `browser/2i-wasser.mjs`, `browser/2i-hof.mjs` und `unit/2i-jahr.test.mjs` schreiben, alles auf Port 8011 prüfen, in den Hauptstand führen, auf Port 8000 wiederholen, Bericht `berichte/2i/` schreiben und Phase 2 abhaken. Ein Push und die öffentliche Veröffentlichung benötigen einen ausdrücklichen Auftrag des Nutzers.
+**Nächster Umsetzungsauftrag:** Phase 2 abnehmen (2I). Stand 02.12.2026: 1K ist im Hauptstand und lokal abgenommen, Store-Fassung 0.5 mit Protokoll 3. Die Rückmeldung der Spielerinnen zu 1K steht aus und braucht einen Spielabend, die Umsetzung läuft lokal weiter. Phase 2 entsteht auf dem Branch `glimmer/2` (Arbeitskopie `plan/glimmertal/.lokal/worktrees/2`, Port 8011): Alle neun Pakete (2S, 2F, 2FW, 2K, 2T, 2B, 2U, 2R, 2P) sind dort zusammengeführt und abgehakt, die Partie ist verdrahtet (`play.js`, `stage.js`, `session.js`, `hof.js`), Protokoll 4 und Store-Fassung 0.6 sind gesetzt, 446 reine Prüfungen grün, der Stand nach der Zusammenführung steht in technik.md 11.14. Verteilt und in Arbeit sind die drei Prüftore der Abnahme: 2I-J (`unit/2i-jahr.test.mjs`), 2I-W (`browser/2i-wasser.mjs`, Port 8012) und 2I-H (`browser/2i-hof.mjs`, Port 8013), Aufträge unter `plan/glimmertal/auftraege/phase-2/`, Basis `dba652e`. Nächste Schritte: die bestehenden Browserprüfungen an Hof Fassung 2 und Fassung 0.6 anpassen (Teil 8 von `browser/1k.mjs`), die drei Prüftore zusammenführen und ihre Befunde beheben, alles auf Port 8011 prüfen, `glimmer/2` mit `--no-ff` in den Hauptstand führen, auf Port 8000 wiederholen, Bericht `berichte/2i/` schreiben, Phase 2 hier und im Paketstand abhaken, Arbeitskopien der Phase 2 entfernen. Ein Push und die öffentliche Veröffentlichung benötigen einen ausdrücklichen Auftrag des Nutzers.
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
@@ -64,16 +64,19 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 1I · Anschluss an Sitzung und Partie | entfernt | `glimmer/1i` | 8007 | Integration selbst, zusammengeführt am 02.12.2026 (`9a30ba1`), [Lauf](glimmertal/berichte/1i/2026-12-02-10/BERICHT.md) |
 | 1U · Figuren und Oberfläche | entfernt | `glimmer/1u` | 8005 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-05/BERICHT.md) |
 | 1S · Zeit und Spielzustand | entfernt | `glimmer/1s` | 8006 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-03/BERICHT.md) |
-| 2I · Vertrag, Bausteine und Integration der Phase 2 | `2/` | `glimmer/2` | 8011 | Integration selbst: technik.md Abschnitt 11, Bausteine, Basis `07f567d`. Zusammengeführt sind 2P, 2K, 2FW und 2S (354 reine Prüfungen). Verdrahtung und Prüftore in Arbeit. |
+| 2I · Vertrag, Bausteine und Integration der Phase 2 | `2/` | `glimmer/2` | 8011 | Integration selbst: technik.md Abschnitt 11, Bausteine, Basis `07f567d`. Alle neun Pakete zusammengeführt, Partie verdrahtet, Fassung 0.6 mit Protokoll 4, 446 reine Prüfungen. Abnahme läuft. |
 | 2P · Inhaltsstand und Musterwelten | `2p/` | `glimmer/2p` | 8010 | geliefert am 02.12.2026 (`a0ee7ab`) und in `glimmer/2` zusammengeführt (`30ef3a9`) |
 | 2K · Herstellen und Verkaufen | `2k/` | `glimmer/2k` | 8005 | geliefert am 02.12.2026 (`8c0b4e8`) und in `glimmer/2` zusammengeführt (`c12947d`) |
 | 2FW · Wasser | `2fw/` | `glimmer/2fw` | 8003 | geliefert am 02.12.2026 (`05be8f5`) und in `glimmer/2` zusammengeführt (`c05c0e0`) |
 | 2S · Systeme, Kalender, Schlaf und Energie | `2s/` | `glimmer/2s` | 8001 | geliefert am 02.12.2026 (`32901bc`) und in `glimmer/2` zusammengeführt (`d51f375`) |
-| 2T · Hofklang | `2t/` | `glimmer/2t` | 8006 | geliefert am 02.12.2026 (`a2c4e19`), Zusammenführung offen |
-| 2F · Hofleben | `2f/` | `glimmer/2f` | 8002 | geliefert am 02.12.2026 (`5bd1c43`), Zusammenführung offen |
-| 2B · Hofbauplan | `2b/` | `glimmer/2b` | 8007 | läuft seit 02.12.2026 |
-| 2U · Bedienung des Hofs | `2u/` | `glimmer/2u` | 8008 | läuft seit 02.12.2026 |
-| 2R · Darstellung des Hofs | `2r/` | `glimmer/2r` | 8009 | läuft seit 02.12.2026 |
+| 2T · Hofklang | `2t/` | `glimmer/2t` | 8006 | geliefert am 02.12.2026 (`a2c4e19`) und in `glimmer/2` zusammengeführt (`5d850b2`) |
+| 2F · Hofleben | `2f/` | `glimmer/2f` | 8002 | geliefert am 02.12.2026 (`5bd1c43`) und in `glimmer/2` zusammengeführt (`6d6bd91`) |
+| 2B · Hofbauplan | `2b/` | `glimmer/2b` | 8007 | geliefert am 02.12.2026 (`9d536d6`) und in `glimmer/2` zusammengeführt (`d02ffc8`) |
+| 2U · Bedienung des Hofs | `2u/` | `glimmer/2u` | 8008 | geliefert am 02.12.2026 (`16f75eb`) und in `glimmer/2` zusammengeführt (`bdeb11c`) |
+| 2R · Darstellung des Hofs | `2r/` | `glimmer/2r` | 8009 | geliefert am 02.12.2026 (`9e35cf6`) und in `glimmer/2` zusammengeführt (`60f3f95`) |
+| 2I-J · Prüftor Hofjahr (rein) | `2i-jahr/` | `glimmer/2i-jahr` | – | verteilt am 02.12.2026 ab `dba652e`, läuft |
+| 2I-W · Prüftor Wasserprobe | `2i-wasser/` | `glimmer/2i-wasser` | 8012 | verteilt am 02.12.2026 ab `dba652e`, läuft |
+| 2I-H · Prüftor Hof im Browser | `2i-hof/` | `glimmer/2i-hof` | 8013 | verteilt am 02.12.2026 ab `dba652e`, läuft |
 
 Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 

@@ -68,10 +68,13 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [x] 2U · Bedienung des Hofs (U) · technik.md 11.8 · 02.12.2026 · Commit `16f75eb`, zusammengeführt als `bdeb11c` · [Bericht](berichte/2u/2026-12-02-01/BERICHT.md) · Energie, Geld, Datum, Hinweis, Morgenkarte, Ruhe, Tafeln für Herstellen und Versandkiste, 11 eigene Prüfungen, Browserprüfung 154 · [Auftrag](auftraege/phase-2/2u.md)
 - [x] 2R · Darstellung des Hofs (R) · technik.md 11.9 · 02.12.2026 · Commit `9e35cf6`, zusammengeführt als `60f3f95` · [Bericht](berichte/2r/2026-12-02-01/BERICHT.md) · Stile der 26 Hofblöcke, Felder und 16 Pflanzen in vier Stufen, vier Tierarten, Wasser über `setWater`, Wetter und Jahreszeiten, 14 eigene Prüfungen, Browserprüfung 39, Zeichenzeit mit ganzem Hof 0,5 ms · [Auftrag](auftraege/phase-2/2r.md)
 - [x] 2P · Inhaltsstand und Musterwelten (P) · technik.md 11.10 · 02.12.2026 · Commit `a0ee7ab`, zusammengeführt als `30ef3a9` · [Bericht](berichte/2p/2026-12-02-01/BERICHT.md) · 13 eigene Prüfungen, 303 reine Prüfungen zusammen · [Auftrag](auftraege/phase-2/2p.md)
-- [ ] 2I · Integration und Abnahme der Phase 2 (I) · technik.md 11.11
-  - [ ] Anschluss an Sitzung und Partie, Protokoll 4, Store-Fassung 0.6
-  - [ ] Prüftor Wasserprobe (`browser/2i-wasser.mjs`)
-  - [ ] Prüftor Hofjahr (`browser/2i-hof.mjs`, `unit/2i-jahr.test.mjs`)
+- [ ] 2I · Integration und Abnahme der Phase 2 (I) · technik.md 11.11, Stand nach der Zusammenführung in 11.14
+  - [x] Anschluss an Sitzung und Partie, Protokoll 4, Store-Fassung 0.6 · 02.12.2026 · Commits `4528bea` (`hof.js`, Fassungen, Katalog), `b7e08fc` (Verdrahtung in `play.js`, `session.js`, `stage.js`), `08c0ead` (Hofbauplan angeschlossen), `1ca3dda` (technik.md 11.14) auf `glimmer/2` · im Browser erprobt: Hacken, Säen, Gießen, Kanne am Bach, Graben, Kiste, Werkbank, Schlaf und Morgenkarte, Klang, Lautstärke, gleicher Fingerabdruck auf beiden Geräten · 446 reine Prüfungen
+  - [ ] Bestehende Browserprüfungen an Hof Fassung 2 und Fassung 0.6 anpassen (Teil 8 von `browser/1k.mjs`)
+  - [ ] 2I-W · Prüftor Wasserprobe (`browser/2i-wasser.mjs`) · verteilt am 02.12.2026 ab `dba652e`, läuft · Branch `glimmer/2i-wasser`, Arbeitskopie `.lokal/worktrees/2i-wasser`, Port 8012 · [Auftrag](auftraege/phase-2/2i-wasser.md)
+  - [ ] 2I-H · Prüftor Hof im Browser (`browser/2i-hof.mjs`) · verteilt am 02.12.2026 ab `dba652e`, läuft · Branch `glimmer/2i-hof`, Arbeitskopie `.lokal/worktrees/2i-hof`, Port 8013 · [Auftrag](auftraege/phase-2/2i-hof.md)
+  - [ ] 2I-J · Prüftor Hofjahr ohne Browser (`unit/2i-jahr.test.mjs`) · verteilt am 02.12.2026 ab `dba652e`, läuft · Branch `glimmer/2i-jahr`, Arbeitskopie `.lokal/worktrees/2i-jahr` · [Auftrag](auftraege/phase-2/2i-jahr.md)
+  - [ ] Abnahme: alle Prüfungen auf Port 8011, Zusammenführung in den Hauptstand, Wiederholung auf Port 8000, Bericht `berichte/2i/`
 
 **Phase 3 · Dorf**
 
