@@ -1,0 +1,234 @@
+<!doctype html>
+<!-- 0B-R · Darstellung — Paket-Testseite. Lädt die Produktionsmodule über relative Pfade; gesteuert von browser/0b-r.mjs.
+     window.T bietet: create(opts), edgeInputs(material), terrainInputs(n), frame(szene), waitIdle(), glLive(), loseContext(), stress(opts).
+     opts.worker: 'real' (Vorgabe) · 'hold' (Antworten zurückhalten, Reihenfolge per release(jobId) steuerbar) · 'broken' (Start wirft). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0B-R Testseite</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; background: #1d2128; color: #ddd; font: 13px system-ui, sans-serif; }
+  canvas { display: block; width: 800px; height: 500px; }
+  #state { position: absolute; left: 8px; top: 8px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="state">lädt …</div>
+<script type="module">
+const R = '../../../../../assets/js/os/store/apps/glimmer/render/';
+const { createRenderer } = await import(`${R}renderer.js`);
+const { createCamera } = await import(`${R}camera.js`);
+const { padIndex } = await import(`${R}mesh.js`);
+
+const list = (await (await fetch('../../fixtures/blocks-v1.json')).json()).blocks;
+const blocks = { list, index: Object.fromEntries(list.map((d, i) => [d.id, i])) };
+const edge = await (await fetch('../../fixtures/place-edge-v1.json')).json();
+const canvas = document.getElementById('c');
+const SKY = { color: [0.62, 0.8, 0.95], light: 1 };
+
+// ---------- GPU-Objekte unabhängig vom Renderer zählen ----------
+const ATTR = { antialias: true, alpha: false, depth: true, stencil: false, preserveDrawingBuffer: false };
+const gl = canvas.getContext('webgl2', ATTR);
+const live = { buffers: 0, vaos: 0, textures: 0, programs: 0, shaders: 0 };
+const wrap = (make, kill, field) => {
+  const mk = gl[make].bind(gl), kl = gl[kill].bind(gl);
+  gl[make] = (...a) => { const o = mk(...a); if (o) live[field] += 1; return o; };
+  gl[kill] = (o) => { if (o && !gl.isContextLost()) live[field] -= 1; return kl(o); };
+};
+wrap('createBuffer', 'deleteBuffer', 'buffers');
+wrap('createVertexArray', 'deleteVertexArray', 'vaos');
+wrap('createTexture', 'deleteTexture', 'textures');
+wrap('createProgram', 'deleteProgram', 'programs');
+wrap('createShader', 'deleteShader', 'shaders');
+canvas.addEventListener('webglcontextlost', () => { for (const k in live) live[k] = 0; });
+
+// ---------- Worker-Hülle: zählt, beendet, hält Antworten zurück ----------
+const workers = [];
+function makeWorker(kind) {
+  if (kind === 'broken') throw new Error('Worker absichtlich gesperrt');
+  const real = new Worker(new URL(`${R}mesh-worker.js`, import.meta.url), { type: 'module' });
+  const w = { kind, posted: [], held: [], answered: 0, terminated: false, onmessage: null, onerror: null, onmessageerror: null };
+  real.onmessage = (e) => {
+    if (kind === 'hold' && (e.data?.type === 'mesh' || e.data?.type === 'error')) { w.held.push(e); return; }
+    if (e.data?.type === 'mesh') w.answered += 1;
+    w.onmessage?.(e);
+  };
+  real.onerror = (e) => w.onerror?.(e);
+  w.postMessage = (m, t) => { if (m?.type === 'mesh') w.posted.push({ ticket: m.ticket, jobId: m.jobId, chunkPos: m.chunkPos }); real.postMessage(m, t); };
+  w.terminate = () => { w.terminated = true; real.terminate(); };
+  /** Gibt die zurückgehaltene Antwort zu jobId (oder die älteste) an den Renderer weiter. */
+  w.release = (jobId) => {
+    if (!w.held.length) return false;
+    const i = jobId === undefined ? 0 : w.held.findIndex((e) => e.data.jobId === jobId);
+    if (i < 0) return false;
+    const [e] = w.held.splice(i, 1);
+    w.answered += 1;
+    w.onmessage?.(e);
+    return true;
+  };
+  workers.push(w);
+  return w;
+}
+
+// ---------- Szenen ----------
+function meshInput(getBlock, chunkPos, jobId) {
+  const b = new Uint16Array(18 ** 3), light = new Uint8Array(18 ** 3);
+  const [cx, cy, cz] = chunkPos.map((v) => v * 16);
+  for (let y = -1; y <= 16; y += 1) for (let z = -1; z <= 16; z += 1) for (let x = -1; x <= 16; x += 1) b[padIndex(x, y, z)] = getBlock(cx + x, cy + y, cz + z);
+  for (let z = -1; z <= 16; z += 1) {
+    for (let x = -1; x <= 16; x += 1) {
+      let open = true;
+      for (let y = 16; y >= -1; y -= 1) { const i = padIndex(x, y, z); if (b[i] && !list[b[i]].lightThrough) open = false; light[i] = open ? 0xf0 : 0; }
+    }
+  }
+  return { chunkPos, jobId, blocks: b, light };
+}
+/** Randszene aus dem Testort: drei Planken bei x = 15, 16, 17 (Teilstück 0 und 1). material ersetzt die Planken. */
+function edgeGet(material = 'block.plank') {
+  const cells = new Map();
+  for (const [x, y, z, pi] of edge.place.cells) {
+    const id = edge.place.palette[pi] === 'block.plank' ? material : edge.place.palette[pi];
+    cells.set(`${edge.origin[0] + x},${edge.origin[1] + y},${edge.origin[2] + z}`, blocks.index[id]);
+  }
+  return (x, y, z) => cells.get(`${x},${y},${z}`) || 0;
+}
+let jobSeq = 0;
+const edgeInputs = (material) => { const get = edgeGet(material); return [[0, 0, 0], [1, 0, 0]].map((p) => meshInput(get, p, ++jobSeq)); };
+
+// Hügelgelände für die Messung: Gras oben, Stein darunter
+function terrainGet(x, y, z) {
+  const h = Math.floor(22 + 9 * Math.sin(x * 0.07) * Math.cos(z * 0.05) + 4 * Math.sin((x + z) * 0.15) + 2 * Math.cos(x * 0.31 - z * 0.23));
+  if (y > h) return 0;
+  return y === h ? 1 : y > h - 3 && (x * 31 + z * 17) % 7 === 0 ? 3 : 2;
+}
+
+const camera = createCamera({ mode: 'shoulder' });
+const EDGE_POSE = { pos: [16.5, 1, 3.4], yaw: 0, pitch: -0.4 };
+function edgeScene() {
+  const cam = camera.update(EDGE_POSE);
+  return {
+    camera: cam,
+    actors: [
+      { id: 'a', slot: 1, pos: [19.2, 0, 0.8], yaw: Math.PI - 0.55, pitch: 0 },      // beide schauen schräg zur Kamera (+Z)
+      { id: 'b', slot: 2, pos: [13.8, 0, 0.9], yaw: Math.PI + 0.5, pitch: 0.1 },
+    ],
+    sky: SKY,
+    time: performance.now() / 1000,
+    marks: [{ pos: edge.expect.void.raycast.hit, kind: 'hit' }, { pos: edge.expect.void.raycast.adjacent, kind: 'adjacent' }],
+  };
+}
+
+// ---------- Bildprobe innerhalb eines requestAnimationFrame ----------
+const probe = document.createElement('canvas');
+const p2d = probe.getContext('2d', { willReadFrequently: true });
+function classify(r, g, b) {
+  const sky = Math.abs(r - 158) + Math.abs(g - 204) + Math.abs(b - 242) < 40;
+  if (sky) return 'sky';
+  if (g > r + 40 && b > r + 30) return 'teal';
+  if (g > r + 25 && g > b + 35) return 'green';
+  if (r > 150 && g < r * 0.62 && b < r * 0.6) return 'coral';
+  if (r > 235 && g > 235 && b > 235) return 'white';
+  if (r > 235 && g > 200 && b < 130) return 'yellow';
+  if (r > g + 12 && g > b + 12 && r - b > 40) return 'wood';
+  if (Math.abs(r - g) < 14 && Math.abs(g - b) < 16 && r > 50 && r < 200) return 'grey';
+  return 'other';
+}
+function frame(scene = edgeScene()) {
+  return new Promise((resolve) => requestAnimationFrame(() => {
+    T.r.draw(scene);
+    probe.width = canvas.width; probe.height = canvas.height;
+    p2d.drawImage(canvas, 0, 0);
+    const px = p2d.getImageData(0, 0, probe.width, probe.height).data;
+    const tally = { sky: 0, teal: 0, green: 0, coral: 0, wood: 0, grey: 0, white: 0, yellow: 0, other: 0 };
+    for (let i = 0; i < px.length; i += 4) tally[classify(px[i], px[i + 1], px[i + 2])] += 1;
+    const total = px.length / 4;
+    resolve({ total, geometry: total - tally.sky, ...tally, center: [...p2d.getImageData(probe.width >> 1, probe.height >> 1, 1, 1).data].slice(0, 3), stats: T.r.stats() });
+  }));
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitIdle(timeout = 8000) {
+  const t0 = performance.now();
+  while (T.r.stats().pendingJobs > 0) { if (performance.now() - t0 > timeout) return false; await sleep(10); }
+  return true;
+}
+
+const T = window.T = {
+  r: null, blocks, workers, live, edge,
+  create({ worker = 'real', ...opts } = {}) {
+    T.r = createRenderer(canvas, { blocks, createWorker: () => makeWorker(worker), ...opts });
+    T.r.resize(800, 500, 1);
+    return T.r.stats();
+  },
+  edgeInputs, meshInput, terrainGet, frame, waitIdle, sleep, edgeScene,
+  glLive: () => ({ ...live }),
+  lastWorker: () => workers[workers.length - 1],
+  async loseContext() {
+    const ext = gl.getExtension('WEBGL_lose_context');
+    const lostP = new Promise((r) => canvas.addEventListener('webglcontextlost', r, { once: true }));
+    ext.loseContext();
+    if (await Promise.race([lostP.then(() => true), sleep(3000).then(() => false)]) === false) return { error: 'kein webglcontextlost' };
+    await sleep(20);                       // erst nach der Auslieferung des Ereignisses erlaubt Chromium restoreContext()
+    const during = T.r.stats();
+    let threw = null;
+    try { T.r.draw(edgeScene()); } catch (err) { threw = String(err); }
+    const restoredP = new Promise((r) => canvas.addEventListener('webglcontextrestored', r, { once: true }));
+    ext.restoreContext();
+    if (await Promise.race([restoredP.then(() => true), sleep(3000).then(() => false)]) === false) return { during, threw, error: 'kein webglcontextrestored' };
+    await sleep(0);
+    return { during, threw, after: T.r.stats() };
+  },
+  /** Messung: nx·ny·nz gefüllte Teilstücke einreichen, Bildzeiten und offene Aufträge je Bild festhalten. */
+  async stress({ nx = 12, ny = 3, nz = 12, settle = 120 } = {}) {
+    const inputs = [];
+    const tb0 = performance.now();
+    for (let cy = 0; cy < ny; cy += 1) for (let cz = -nz / 2; cz < nz / 2; cz += 1) for (let cx = -nx / 2; cx < nx / 2; cx += 1) inputs.push(meshInput(terrainGet, [cx, cy, cz], ++jobSeq));
+    const buildInputsMs = performance.now() - tb0;
+    const ts0 = performance.now();
+    for (const input of inputs) T.r.submitChunk(input);
+    const submitMs = performance.now() - ts0;
+    const frames = [];
+    let last = performance.now();
+    let doneAt = null;
+    let after = 0;
+    const t0 = performance.now();
+    let k = 0;
+    while (after < settle && performance.now() - t0 < 30000) {
+      await new Promise((res) => requestAnimationFrame(() => {
+        const now = performance.now();
+        const a = k * 0.012;
+        const eye = [Math.sin(a) * 60, 52, Math.cos(a) * 60];
+        const draw0 = performance.now();
+        T.r.draw({ camera: { eye, yaw: a, pitch: -0.45, fovY: 1.2 }, actors: [], sky: SKY, time: now / 1000, marks: [] });
+        const drawMs = performance.now() - draw0;
+        const s = T.r.stats();
+        frames.push({ dt: now - last, drawMs, pending: s.pendingJobs, chunks: s.chunks, triangles: s.triangles });
+        last = now;
+        k += 1;
+        if (doneAt === null && s.pendingJobs === 0) doneAt = now - ts0;
+        if (doneAt !== null) after += 1;
+        res();
+      }));
+    }
+    const s = T.r.stats();
+    const load = frames.filter((f) => f.pending > 0);
+    const calm = frames.slice(-settle);
+    const avg = (xs) => (xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : 0);
+    const pct = (xs, p) => { const v = [...xs].sort((x, y) => x - y); return v.length ? v[Math.min(v.length - 1, Math.floor(p * v.length))] : 0; };
+    return {
+      chunksSubmitted: inputs.length, buildInputsMs, submitMs, meshAllMs: doneAt, framesWhileLoading: load.length,
+      pendingMax: Math.max(...frames.map((f) => f.pending)), pendingFirstFrame: frames[0]?.pending,
+      pendingTimeline: frames.filter((_, i) => i % 5 === 0).slice(0, 40).map((f) => f.pending),
+      loading: { dtAvg: avg(load.map((f) => f.dt)), dtMax: Math.max(0, ...load.map((f) => f.dt)), drawAvg: avg(load.map((f) => f.drawMs)) },
+      settled: { dtAvg: avg(calm.map((f) => f.dt)), dtP95: pct(calm.map((f) => f.dt), 0.95), drawAvg: avg(calm.map((f) => f.drawMs)), drawP95: pct(calm.map((f) => f.drawMs), 0.95), trianglesAvg: avg(calm.map((f) => f.triangles)) },
+      stats: s,
+    };
+  },
+};
+document.getElementById('state').remove();
+window.ready = true;
+</script>
+</body>
+</html>
