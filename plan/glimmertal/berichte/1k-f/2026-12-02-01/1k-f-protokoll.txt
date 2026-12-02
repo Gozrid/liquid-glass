@@ -1,0 +1,54 @@
+Aufruf: GLIMMER_ROOT="$PWD" node --test plan/glimmertal/tests/unit/1k-f.test.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/1k-f (Branch glimmer/1k-f, Basis 5ba56cb)
+Node v26.13.1
+
+✔ content/farm.js: Möhre, Saat und Quelle, eingefroren, Kennungen passen zu Blöcken und Gegenständen (0.644584ms)
+✔ sim/farm.js: Regelarten, rein, nur Importe aus sim/ und content/ (0.493ms)
+✔ Hofprobe: die ganze Folge mit echter Welt, Blöcke, Bestände und field nach jedem Eintrag (18.875125ms)
+ℹ  0 · a schickt einen Zielpunkt mit zwei Zahlen → invalid, rev 1
+ℹ  1 · a hinter der Wand (H2): die Wand bei x 8 verdeckt das Saatgut → no_sight, rev 2
+ℹ  2 · a weit weg (H3): 17,2 Blöcke vom Auge → versetzt
+ℹ  3 · a hält aus zu großer Entfernung → out_of_reach, rev 3
+ℹ  4 · a stellt sich an H1 → versetzt
+ℹ  5 · a hält den Faden auf das Saatgut: Schritt faden erfüllt → angenommen, rev 4
+ℹ  6 · a will das selbst beleuchtete Saatgut nehmen → own_thread, rev 5
+ℹ  7 · b greift von P2 aus zu weit → out_of_reach, rev 6
+ℹ  8 · b geht zum Saatgut (P1) → versetzt
+ℹ  9 · a lässt los → angenommen, rev 7
+ℹ 10 · b greift ins Dunkel → not_lit, rev 8
+ℹ 11 · a hält wieder → angenommen, rev 9
+ℹ 12 · b nimmt das beleuchtete Saatgut: je drei Samen für beide, Bündel weg → angenommen, rev 10
+ℹ 13 · b greift ein zweites Mal → nothing_there, rev 11
+ℹ 14 · b legt die Saat auf Platz 1 der Leiste → angenommen, rev 12
+ℹ 15 · beide gehen ans Beet (B) → versetzt
+ℹ 16 · b sät auf Gras → not_soil, rev 13
+ℹ 17 · b hackt Stein → not_tillable, rev 14
+ℹ 18 · b bereitet die erste Reihe vor (1/3) → angenommen, rev 15
+ℹ 19 · b (2/3) → angenommen, rev 16
+ℹ 20 · b (3/3) → angenommen, rev 17
+ℹ 21 · a bereitet die zweite Reihe vor (1/3) → angenommen, rev 18
+ℹ 22 · a (2/3) → angenommen, rev 19
+ℹ 23 · a (3/3): sechs Felder, Schritt beet erfüllt → angenommen, rev 20
+ℹ 24 · a sät: Saat, Block und Feld in einer Revision → angenommen, rev 21
+ℹ 25 · a sät dasselbe Feld noch einmal → not_soil, rev 22
+ℹ 26 · a sät (2/3) → angenommen, rev 23
+ℹ 27 · a sät (3/3): Saat aufgebraucht → angenommen, rev 24
+ℹ 28 · a hat keine Saat mehr → no_material, rev 25
+ℹ 29 · b sät (1/3) → angenommen, rev 26
+ℹ 30 · b sät (2/3) → angenommen, rev 27
+ℹ 31 · b sät (3/3): beide haben gesät, Hofprobe geschafft → angenommen, rev 28
+ℹ 32 · b will das besäte Beet abbauen → not_breakable, rev 29
+ℹ 33 · b hackt das besäte Beet → not_tillable, rev 30
+✔ Genau einmal: zweiter Griff nothing_there, auch nach Export des Stands und neuer Simulation; Wiederholung ohne Delta (3.779083ms)
+✔ Nur die andere Figur nimmt: own_thread, Rollen tauschbar, zwei Halterinnen, erloschener Faden (3.952209ms)
+✔ Gesperrt ohne Freischaltung (Prüfdaten locked) und Prüfreihenfolge invalid vor locked vor checkTarget (1.041542ms)
+✔ Nutzdaten und Gründe: invalid, out_of_bounds, out_of_reach, nothing_there, not_tillable, not_soil, no_material (2.364875ms)
+✔ Saat ist kein Block: block.set mit Saat no_material, Bündel und Beet nicht abbaubar, Uhr landet im Feld (2.149958ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.686792
