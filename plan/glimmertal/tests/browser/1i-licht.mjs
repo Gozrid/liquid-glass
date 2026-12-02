@@ -24,6 +24,7 @@ import { BASE, ROOT, WHERE, assertServer, openProfile, desktop, storeInstall, ru
 import { WIN, dbg, until, frames, way, newWorld, connect, head, sameHead, loaded, walkTo, walkPath, probe, figBox, dist3, hudClock } from './1i-licht-mess.mjs';
 
 const { tickAt, timeOf } = await import(mod('glimmer/sim/clock.js'));
+const { weatherOf } = await import(mod('glimmer/content/farm.js'));
 
 await assertServer();
 const run = runDir('1i-licht');
@@ -164,6 +165,7 @@ try {
   }
   const PITCH = -0.32;
   const walked = [];
+  const worldSeed = await dbg(A, d => d.sim.readState().seed);
   let routeFrom = null;
   for (const st of STATIONS) {
     // Gehen: über den Weg zur Station (P1: von spawn.1 zum Weg und zur Tür)
@@ -182,12 +184,15 @@ try {
     if (st.id === 'P1' || st.id === 'P2') await shot(A, `1-nachtweg-${st.id.toLowerCase()}-schulter.jpg`);
     if (st.id === 'P3') { await camera(A, 'first'); await face(A, st.yaw, PITCH); await shot(A, '1-nachtweg-p3-ich.jpg'); }
     // Mittag an denselben Punkten (nächster Tag), danach Mitternacht desselben Tags: die Uhr geht nur vor
-    const day = await dayNow();
-    const noonT = await clockTo(tickAt(day + 1, 12));
+    // Die Sternpixelprobe vergleicht klaren Himmel. Regen, Nebel und Gewitter
+    // dämpfen die Sterne absichtlich und werden im Hofjahr separat geprüft.
+    let clearDay = (await dayNow()) + 1;
+    while (weatherOf(worldSeed, clearDay) !== 'sun') clearDay++;
+    const noonT = await clockTo(tickAt(clearDay, 12));
     const noon = await measure(st, pts, PITCH);
     const hudNoon = await hudClock(A);
     if (st.id === 'P2') { await camera(A, 'shoulder'); await face(A, st.yaw, PITCH); await shot(A, '1-mittag-p2-schulter.jpg'); }
-    await clockTo(tickAt(day + 1, 0));
+    await clockTo(tickAt(clearDay, 0));
 
     // Schulterkamera: Abstand zum Kopf und ob die eigene Figur gezeichnet wurde (vor einer Wand rückt die Kamera heran)
     const me = await dbg(A, (d) => ({ id: d.actorId, pos: d.me().pos }));
