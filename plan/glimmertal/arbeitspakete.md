@@ -57,7 +57,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 **Phase 2 · Hof**
 
 - [x] Vertrag und gemeinsame Bausteine der Phase 2 (I) · 02.12.2026 · Commits `3a8cb01`, `82c799a`, `1f548bd`, Basis der Pakete `07f567d` (Branch `glimmer/2`) · [technik.md, Abschnitt 11](technik.md) · Blöcke des Hofs, zusammengestellte Gegenstände, Werkzeugtabelle, Kalender- und Energiehilfen, Startausstattung, [neun Aufträge](auftraege/phase-2/)
-- [ ] 2S · Systeme, Kalender, Schlaf und Energie (S) · technik.md 11.2 · verteilt am 02.12.2026, läuft · Branch `glimmer/2s` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2s`, Port 8001 · [Auftrag](auftraege/phase-2/2s.md)
+- [x] 2S · Systeme, Kalender, Schlaf und Energie (S) · technik.md 11.2 · 02.12.2026 · Commit `32901bc`, zusammengeführt als `d51f375` · [Bericht](berichte/2s/2026-12-02-01/BERICHT.md) · 10 eigene Prüfungen, 354 reine Prüfungen zusammen · [Auftrag](auftraege/phase-2/2s.md)
 - [ ] 2F · Hofleben (F) · technik.md 11.3 · verteilt am 02.12.2026, läuft · Branch `glimmer/2f` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2f`, Port 8002 · [Auftrag](auftraege/phase-2/2f.md)
 - [x] 2FW · Wasser (FW) · technik.md 11.4 · 02.12.2026 · Commit `05be8f5`, zusammengeführt als `c05c0e0` · [Bericht](berichte/2fw/2026-12-02-01/BERICHT.md) · 17 eigene Prüfungen, Messwerte für den 60-Zellen-Graben · [Auftrag](auftraege/phase-2/2fw.md)
 - [x] 2K · Herstellen und Verkaufen (K) · technik.md 11.5 · 02.12.2026 · Commit `8c0b4e8`, zusammengeführt als `c12947d` · [Bericht](berichte/2k/2026-12-02-01/BERICHT.md) · 45 Rezepte, 16 Gerichte, 23 eigene Prüfungen · [Auftrag](auftraege/phase-2/2k.md)
