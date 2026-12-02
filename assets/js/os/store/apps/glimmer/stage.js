@@ -9,8 +9,13 @@
 //   stage.look(pose, dt?) → camera   Kamera aus der Haltung der eigenen Figur (pose = { pos, yaw, pitch }; mit dt in Sekunden
 //                           gleitet der Wechsel der Kameraart), Teilstücke um die
 //                           Kamera nachladen und außerhalb der Sichtweite freigeben. Einmal je Bild, vor draw.
-//   stage.draw({ actors, marks, sky, time, lights })   zeichnet mit der Kamera aus look (sky wie render/sky.js, lights wie technik.md 9.4)
+//   stage.draw({ actors, marks, sky, time, lights, props, weather, season })   zeichnet mit der Kamera aus look (sky wie
+//                           render/sky.js, lights wie technik.md 9.4, props, weather und season wie 11.9). Regen und Schnee
+//                           fallen nur unter freiem Himmel (world.skyTop).
 //   stage.frame({ pose, actors, marks, sky, time, lights }) → camera     look und draw in einem Aufruf
+//   stage.setWater([cx,cy,cz], cells oder null)   Wasserflächen eines Teilstücks (sim/water.js cells, technik.md 11.9). Die
+//                           Fläche merkt sie sich, zeigt sie nur an Teilstücken in Sicht und reicht sie erneut ein, wenn das
+//                           Teilstück wieder in Sicht kommt oder sich seine Blöcke ändern (das Wasser nimmt das neue Licht).
 //   stage.capture({ maxWidth }) → Promise<Blob>     PNG des nächsten Bilds ohne HUD
 //   stage.dirty(chunks)     geänderte Teilstücke neu einreichen (Rückgabe von world.applyChanges oder world.setPlaces)
 //   stage.raycast(origin, direction, max)   Blickstrahl gegen diese Welt
@@ -69,15 +74,19 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
         for (let y = cmin[1]; y <= cmax[1]; y++) want.set(`${x},${y},${z}`, [x, y, z]);
       }
     }
-    for (const [k, pos] of shown) if (!want.has(k)) { shown.delete(k); renderer.dropChunk(pos); }
+    for (const [k, pos] of shown) if (!want.has(k)) { shown.delete(k); renderer.dropChunk(pos); if (wet.has(k)) renderer.setWater(pos, null); }
     const d2 = (p) => (p[0] - c[0]) ** 2 + (p[2] - c[2]) ** 2 + ((p[1] - c[1]) ** 2) * 0.25;
     queue = [...want.values()].filter((p) => !shown.has(key(p))).sort((a, b) => d2(a) - d2(b));
   }
+  const wet = new Map();          // Schlüssel → Wasserzellen des Teilstücks (nur Teilstücke mit Wasser)
   function submit(pos) {
     shown.set(key(pos), pos);
     renderer.submitChunk(world.meshInput(pos, ++job));
+    if (wet.has(key(pos))) renderer.setWater(pos, wet.get(key(pos)));
   }
 
+  /** Freier Himmel über der Zelle: Dort fallen Regen und Schnee. */
+  const skyOpen = (x, y, z) => { const top = world.skyTop(x, z); return top === null || y > top; };
   let cam = null;
   function look(pose, dt) {
     if (disposed) return null;
@@ -87,9 +96,9 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
     for (let i = 0; i < perFrame && queue.length; i++) submit(queue.shift());
     return cam;
   }
-  function draw({ actors = [], marks = [], sky = SKY, time = 0, lights = [] } = {}) {
+  function draw({ actors = [], marks = [], sky = SKY, time = 0, lights = [], props = [], weather = null, season = null } = {}) {
     if (disposed || !cam) return;
-    renderer.draw({ camera: cam, actors, sky, time, marks, lights });
+    renderer.draw({ camera: cam, actors, sky, time, marks, lights, props, weather, season, skyOpen });
   }
 
   return {
@@ -103,6 +112,13 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
       return c;
     },
     capture: (options) => renderer.capture(options),
+    setWater(pos, cells) {
+      if (disposed) return;
+      const k = key(pos);
+      const had = wet.has(k);
+      if (cells && cells.length) wet.set(k, cells); else wet.delete(k);
+      if (shown.has(k) && (had || wet.has(k))) renderer.setWater(pos, wet.get(k) || null);
+    },
     dirty(chunks) {
       if (disposed) return;
       for (const pos of chunks || []) if (shown.has(key(pos))) submit(pos);

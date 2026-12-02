@@ -11,6 +11,7 @@
 //   setSave(kind)                           Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error'
 //   notify(text)                            kurze Meldung im HUD
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
+//   audio({ sound?, music? }) → { sound, music }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
 //   closeViews() → boolean                  schließt Rad, Inventar und Figuren-Editor; true, wenn etwas offen war
 //   debug                                   Prüfhaken, siehe unten
 //   dispose()
@@ -27,8 +28,17 @@
 // field, story und ability spiegelt die Partie wie die der Phase 1. Auslöser `thread` hält den Glimmerfaden auf den Blickpunkt
 // oder löst ihn, `use` wirkt nach dem Zielblock (Saatgut nehmen, Gras hacken, säen). Je Bild gehen aktive Fäden, ihr Punktlicht,
 // beleuchtetes Saatgut und das Ziel des Schritts an die Darstellung, der Schritt ans HUD.
+//
+// Hof, Phase 2 (technik.md 11.11): Regeln `{ ...baseRules, ...farmRules, ...craftRules, ...tradeRules }` mit den Kapiteln. Nur die
+// Gastgeberin fragt die Systeme content (hebt ältere Welten auf den aktuellen Inhaltsstand), day, farm und trade; jede Revision
+// aus `step().deltas` geht an die Gegenstelle und ins Journal wie die einer Aktion. Jedes Gerät rechnet das Wasser selbst
+// (sim/water.js) und meldet ihm jede Blockänderung. `use` wirkt nach dem Ziel (hof.js), das HUD nennt vorab, was die Taste
+// tut. Kiste und Stationen öffnen Tafeln (ui/panels.js), jede bestätigte Revision spielt ihren Klang (audio/).
 
+import { store as prefs } from '../../../../core/util.js';
 import { blockTable, WORLD, startBar, CHAPTERS, chapterOf } from './content/catalog.js';
+import * as hofPlace from './content/places/weidenhang.js';
+import { recipesAt, CATALOG } from './content/recipes.js';
 import { gestureDef, gestureActive } from './content/gestures.js';
 import { itemDef } from './content/items.js';
 import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/thread.js';
@@ -36,17 +46,25 @@ import { SEED_SOURCES, cropOfSeed } from './content/farm.js';
 import { createWorld } from './world/chunks.js';
 import { moveBody, BODY, raycast } from './world/collision.js';
 import { createSimulation, baseRules } from './sim/actions.js';
-import { farmRules } from './sim/farm.js';
+import { farmRules, farmSystem } from './sim/farm.js';
+import { craftRules } from './sim/crafting.js';
+import { tradeRules, tradeSystem } from './sim/trade.js';
+import { createWater, sourcesOf } from './sim/water.js';
+import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
 import { withChapter, chapterView } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
-import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE } from './sim/clock.js';
+import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE, daySystem, calendarOf, MORNING } from './sim/clock.js';
+import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
 import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory } from './ui/hud.js';
+import { mountPanels } from './ui/panels.js';
+import { createSounds, soundOfDelta } from './audio/sounds.js';
+import { createMusic } from './audio/music.js';
 import { mountAvatar, mountGestureWheel } from './ui/avatar.js';
 import { savePhoto } from './ui/photo.js';
 
@@ -59,10 +77,17 @@ const OWN_GLOW = { radius: 6, strength: 0.45 };
 const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußpunkt
 const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
-const MIRRORED = ['inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'ability'];
+const MIRRORED = ['inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'ability',
+  'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'shipping', 'order', 'delivery', 'ledger', 'meal'];
+const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
+const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
+const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5 });
+const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
+const PANEL_TOUCH = ['inventory', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar'];
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
-const RULES = Object.values(CHAPTERS).reduce((rules, chapter) => withChapter(rules, chapter), { ...baseRules, ...farmRules });
+const RULES = Object.values(CHAPTERS).reduce((rules, chapter) => withChapter(rules, chapter), { ...baseRules, ...farmRules, ...craftRules, ...tradeRules });
+const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
 
@@ -77,14 +102,29 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const meta = { seed: checkpoint.seed, generator: checkpoint.generator, bounds: checkpoint.bounds };
   const world = createWorld({ meta, places: checkpoint.places, blocks, edits: checkpoint.blockEdits });
   const config = { ...WORLD.config };
-  const sim = createSimulation({ world, state: checkpoint, rules: RULES, config, physics: { moveBody, BODY, raycast }, blocks });
+  // Wasser ist abgeleitet: Jedes Gerät rechnet es aus den Quellen der Welt und hält es mit jeder Blockänderung aktuell.
+  const water = createWater({ world, blocks, sources: sourcesOf({ world, places: checkpoint.places, edits: checkpoint.blockEdits }) });
+  water.settle();
+  /** Hebt eine ältere Welt als erste Revision der Partie auf den aktuellen Inhaltsstand (technik.md 11.10). */
+  const contentSystem = {
+    id: 'content',
+    run(ctx) {
+      if (contentOf(ctx.state) >= CONTENT) return null;
+      const lift = upgradeContent(ctx.state, { patches: hofPlace.HOF_PATCHES || [], kit: WORLD.kit, getBlock: world.getBlock, blocks });
+      return lift ? { blocks: lift.blocks, records: lift.records } : null;
+    },
+  };
+  const sim = createSimulation({
+    world, state: checkpoint, rules: RULES, config, physics: { moveBody, BODY, raycast }, blocks,
+    systems: host ? [contentSystem, daySystem, farmSystem, tradeSystem] : [], water,
+  });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
 
   // ---------- Fläche ----------
   const stage = createStage({ root, blocks, world, converge: true, dataset: { view: 'play', role } });
   const { el, camera } = stage;
-  const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n) });
+  const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n), onWake: () => wakeUp() });
 
   // ---------- Zustand ----------
   let disposed = false;
@@ -112,6 +152,16 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let stepView = null;            // Schritt der Hofprobe, wie ihn das HUD zuletzt erhielt
   let stepKey = '';
   let holding = false;            // die eigene Figur hält einen aktiven Faden
+  let use = null;                 // was „Benutzen“ jetzt täte (hof.js useOf), je Bild neu
+  let sight = { animal: null, waterCell: null };   // Tier und Wasser im Blick
+  let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
+  let propsDay = -1;
+  let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
+  let stopAsked = false;          // rest.stop ist unterwegs
+  let morningEnergy = null;       // Kraft der eigenen Figur direkt nach dem Wecken (für die Morgenkarte)
+  let stepClock = 0;
+  let waterSound = 0;
+  let lastOwn = null;             // Ort der eigenen Figur im letzten Bild (Schrittklang)
 
   // Stände der Figuren: prev/cur für die Gastgeberin (Zwischenbild im Schritt), Puffer mit Empfangszeit für das Gastgerät
   const poseOf = (a, held = null) => ({ pos: [...a.pos], yaw: a.yaw, pitch: a.pitch, held });
@@ -140,6 +190,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (touched.has('ghost')) ghostCount = Object.keys(rec.ghost).length;
     if (touched.has('inventory')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
+    if (delta.blocks?.length) water.changed(delta.blocks);
+    if (touched.has('field') || touched.has('station')) fixedProps = null;
+    if (!rec.rest[actorId]) stopAsked = false;
+    if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
+    if (touched.has('ledger')) morning();
     return touched;
   }
   loadRecords(checkpoint);
@@ -179,6 +234,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Schließt die oberste offene Fläche. → true, wenn eine offen war */
   function closeTop() {
     if (closeAvatar()) return true;
+    if (panels.isOpen()) { panels.close(); return true; }
     if (views.wheel.isOpen()) { views.wheel.close(); return true; }
     if (views.inventory.isOpen()) { views.inventory.close(); return true; }
     return false;
@@ -188,7 +244,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     while (closeTop()) any = true;
     return any;
   }
-  const viewOpen = () => !!avatar || views.wheel.isOpen() || views.inventory.isOpen();
+  const viewOpen = () => !!avatar || panels.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
   function openInventory() {
     if (!running || views.inventory.isOpen()) { views.inventory.close(); return; }
     closeViews();
@@ -225,10 +281,106 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     request('gesture.show', payload);
   }
   views = {
-    inventory: mountInventory(el, { blocks, onBar: (bar) => request('inventory.bar', { bar }), onClose: () => {} }),
+    inventory: mountInventory(el, {
+      blocks, onBar: (bar) => request('inventory.bar', { bar }), onClose: () => {},
+      onUse: (itemId) => { if (itemDef(itemId)?.kind === 'food') request('food.eat', { itemId }); },
+    }),
     wheel: mountGestureWheel(el, { onPick: (kind) => showGesture(kind), onClose: () => {} }),
   };
   paintSlots();
+
+  // ---------- Tafeln: Versandkiste und Herstellen (technik.md 11.8) ----------
+  let panel = null;               // offene Tafel: { kind: 'crate', pos } oder { kind: 'craft', station, pos }
+  const panels = mountPanels(el, {
+    blocks,
+    onAct: (kind, payload) => { request(kind, payload); },
+    onClose: () => { panel = null; },
+  });
+  const bagOf = (name) => plain(rec[name].main?.items || {});
+  const today = () => timeOf(lastTick).day;
+  function panelData() {
+    if (!panel) return null;
+    if (panel.kind === 'crate') {
+      return {
+        pos: [...panel.pos], inventory: plain(inventory()), shipping: bagOf('shipping'), delivery: bagOf('delivery'), order: bagOf('order'),
+        catalog: [...CATALOG], coins: rec.purse.main?.coins ?? 0,
+      };
+    }
+    const station = panel.station ? { id: panel.station.id, name: panel.station.name, pos: [...panel.pos] } : null;
+    const data = { station, recipes: recipesAt(station ? station.id : null), inventory: plain(inventory()) };
+    const job = station ? rec.station[cellKey(panel.pos)] : null;
+    if (job) data.job = { recipeId: job.recipeId, ready: job.ready, today: today() };
+    return data;
+  }
+  function openPanel(next) {
+    if (!running) return;
+    closeViews();
+    calm();
+    panel = next;
+    if (next.kind === 'crate') panels.openCrate(panelData()); else panels.openCraft(panelData());
+  }
+  function refreshPanel() {
+    if (panel && panels.isOpen()) panels.update(panelData());
+  }
+
+  // ---------- Klang und Musik (technik.md 11.6 und 11.11) ----------
+  const volume = { ...AUDIO_DEFAULT, ...(prefs.get(AUDIO_KEY, null) || {}) };
+  volume.sound = unit(volume.sound);
+  volume.music = unit(volume.music);
+  let audioContext = null;        // ein Audiokontext für Klang und Musik, entsteht erst mit der ersten Eingabe
+  const audioOf = () => {
+    if (!audioContext) { const AC = globalThis.AudioContext || globalThis.webkitAudioContext; audioContext = AC ? new AC() : null; }
+    return audioContext;
+  };
+  const sounds = createSounds({ context: audioOf });
+  const music = createMusic({ context: audioOf });
+  sounds.setVolume(volume.sound);
+  music.setVolume(volume.music);
+  let awake = false;
+  /** Der Audiokontext entsteht erst mit der ersten Eingabe der Spielerin (technik.md 11.6). */
+  function wake() {
+    if (awake || disposed) return;
+    awake = true;
+    try { sounds.resume(); music.resume(); } catch (err) { console.warn('[glimmer] Klang', err); }
+  }
+  el.addEventListener('pointerdown', wake, { passive: true });
+  /**
+   * Klang einer bestätigten Revision, genau einer je Gerät: am Ort der Figur, die gehandelt hat, sonst bei der Hörerin.
+   * kind ist die Aktionsart, wenn dieses Gerät sie kennt (eigene Aktion, Gastgeberin); sonst liest der Klang sie aus dem Delta.
+   * Abgelehntes bleibt hier still (die eigene Ablehnung klingt in settle). Der Erlös klingt mit der Morgenkarte.
+   */
+  function chime(delta, kind = null) {
+    if (delta.cause === 'sys.trade') return;
+    const acted = delta.cause && typeof delta.cause === 'object';
+    if (acted && (delta.records || []).some((r) => r.collection === 'lastActions' && r.value?.accepted === false)) return;
+    const name = soundOfDelta(delta, acted ? kind : null);
+    if (!name) return;
+    const by = acted ? delta.cause.actorId : null;
+    sounds.play(name, by && cur[by] ? { pos: [...cur[by].pos] } : {});
+  }
+  /** Morgen: die Abrechnung der Nacht im HUD, sobald der Verkauf gebucht ist (technik.md 11.8 showSummary). */
+  function morning() {
+    const l = rec.ledger.main;
+    if (!l || !Number.isInteger(l.day)) return;
+    const date = dateOf({ day: l.day, seed: checkpoint.seed });
+    const energy = rec.energy[actorId] || null;
+    const woke = morningEnergy ?? energy?.value ?? null;
+    const note = woke === null ? null : woke <= MORNING.empty ? 'exhausted' : woke <= MORNING.awake ? 'awake' : woke <= MORNING.late ? 'late' : null;
+    morningEnergy = null;
+    hud.showSummary({
+      day: l.day, date, weather: date.weather, earned: l.earned || 0,
+      sold: Object.keys(l.sold || {}).sort().map((itemId) => ({ itemId, n: l.sold[itemId] })),
+      energy: energy ? { value: energy.value, max: energy.max } : null,
+      ...(note ? { note } : {}),
+    });
+    if (l.earned > 0) sounds.play('coins');
+  }
+  /** „Aufstehen“ im HUD und jede Bewegung im Liegen: die Ruhe beenden, einmal fragen genügt. */
+  function wakeUp() {
+    if (!rec.rest[actorId] || stopAsked || !running) return;
+    stopAsked = true;
+    request('rest.stop', {});
+  }
 
   // ---------- Aktionen ----------
   let counter = checkpoint.lastActions?.[actorId]?.actionId || 0;
@@ -248,8 +400,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     send('reliable', { type: 'action', ...action });
   }
   /** Eine Revision dieses Geräts: Spiegel nachführen, Journal benachrichtigen. */
-  function record(delta) {
+  function record(delta, kind = null) {
     absorb(delta);
+    if (delta.cause === 'sys.day') morningEnergy = rec.energy[actorId]?.value ?? null;
+    chime(delta, kind);
     try { onDelta(delta); } catch (err) { console.error('[glimmer] Journal', err); }
   }
   /** Gastgeberin: Aktion prüfen und anwenden, Delta und Ergebnis an die Gegenstelle. → Ergebnis */
@@ -261,7 +415,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       out = { result: { actorId: action.actorId, actionId: action.actionId, accepted: false, reason: 'unknown_kind', rev: null }, delta: null, chunks: [] };
     }
     const { result, delta, chunks } = out;
-    if (delta) { send('reliable', { type: 'delta', ...delta }); stage.dirty(chunks); record(delta); }
+    if (delta) { send('reliable', { type: 'delta', ...delta }); stage.dirty(chunks); record(delta, action.kind); }
     if (action.actorId !== actorId) send('reliable', { type: 'result', ...result });
     return result;
   }
@@ -270,7 +424,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     lastResult = { actionId: result.actionId, accepted: !!result.accepted, reason: result.reason ?? null, rev: result.rev ?? null };
     pending = null;
     hud.setPending(false);
-    if (!result.accepted) hud.setStatus(result.reason || 'unknown_kind');
+    if (!result.accepted) { hud.setStatus(result.reason || 'unknown_kind'); sounds.play('reject'); }
     const next = waiting.shift();
     if (next) request(next.kind, next.payload);
   }
@@ -285,28 +439,33 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!point) { hud.setStatus('Der Faden braucht ein Ziel in Sicht, höchstens 16 Blöcke entfernt.'); return; }
     request('thread.hold', { target: point });
   }
-  /** Die Saat für das nächste Feld: der gewählte Platz, wenn er Saat trägt, sonst die erste Saat im Bestand. */
+  /**
+   * Die Saat für das nächste Feld: der gewählte Platz, wenn er Saat trägt. Sonst die erste Saat im Bestand, bevorzugt eine,
+   * die in die Jahreszeit passt.
+   */
   function seedInHand() {
     const items = inventory().items || {};
     const picked = hotbar()[slot];
     if (picked && picked.count > 0 && cropOfSeed(picked.blockId)) return picked.blockId;
-    return Object.keys(items).sort().find((id) => items[id] > 0 && cropOfSeed(id)) || null;
+    const seeds = Object.keys(items).sort().filter((id) => items[id] > 0 && cropOfSeed(id));
+    const season = calendarOf(today()).season;
+    return seeds.find((id) => cropOfSeed(id).seasons?.includes(season)) || seeds[0] || null;
   }
-  /** Auslöser „Benutzen“: wirkt nach dem Zielblock (technik.md 10.7). */
-  /** Tut „Benutzen“ an diesem Ziel etwas? Die Taste gibt es nur mit der Freischaltung des Hofs (attachInput off). */
-  const usable = (t) => !!rec.ability.farm && (!!SEED_SOURCES[t.blockId] || t.blockId === 'block.soil');
+  /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
+  function useNow() {
+    return useOf({
+      target, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(),
+      inventory: inventory(), records: rec, actorId, today: today(),
+    });
+  }
+  /** Auslöser „Benutzen“: wirkt nach dem Ziel. Ohne Ziel öffnet er das Herstellen von Hand. */
   function useAct() {
-    if (!target) { hud.setStatus('Dafür brauchst du etwas in Griffweite im Blick.'); return; }
-    const pos = [...target.hit];
-    if (SEED_SOURCES[target.blockId]) { request('seed.take', { pos }); return; }
-    if (target.blockId === 'block.grass') { request('farm.till', { pos }); return; }
-    if (target.blockId === 'block.soil') {
-      const itemId = seedInHand();
-      if (!itemId) { hud.setStatus(rec.ability.farm ? 'no_material' : 'locked'); return; }
-      request('farm.sow', { pos, itemId });
-      return;
-    }
-    hud.setStatus(target.blockId === 'block.soil_sown' ? 'Hier ist schon gesät.' : 'Hier gibt es nichts zu benutzen.');
+    const u = useNow();
+    if (!u) { openPanel({ kind: 'craft', station: null, pos: null }); return; }
+    if (u.none) return;
+    if (u.panel === 'crate') { openPanel({ kind: 'crate', pos: u.pos }); return; }
+    if (u.panel === 'craft') { openPanel({ kind: 'craft', station: u.station, pos: u.pos }); return; }
+    request(u.kind, u.payload);
   }
   function act(name) {
     if (viewOpen()) return;
@@ -333,7 +492,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       return;
     }
     if (!target) return;
-    if (name === 'break') { request('block.remove', { pos: [...target.hit] }); return; }
+    if (name === 'break') {
+      const clear = clearOf(target, rec);          // leerer Ackerboden wird wieder Gras
+      if (clear) request(clear.kind, clear.payload); else request('block.remove', { pos: [...target.hit] });
+      return;
+    }
     const s = hotbar()[slot];
     if (!s || !target.canPlace) return;
     if (s.count <= 0) { hud.setStatus('no_material'); return; }
@@ -365,6 +528,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     onMove(m) { axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; },
     onLook(d) { if (running && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
     onAction(name, detail) {
+      wake();
       if (name === 'menu') { if (!closeTop()) onMenu(); return; }
       if (name === 'slot') pickSlot(detail);
       else if (name === 'camera') camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder');
@@ -374,7 +538,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       else if (name === 'suggest') { if (running) setSuggest(!suggest); }
       else act(name);
     },
-  }, { slots: 9, off: [...(rec.ability.thread ? [] : ['thread']), ...(rec.ability.farm ? [] : ['use'])] });
+  }, { slots: 9, off: rec.ability.thread ? [] : ['thread'] });
 
   // ---------- Nachrichten ----------
   function receive(channel, m) {
@@ -390,7 +554,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         let r;
         try { r = sim.applyDelta(delta); } catch (err) { console.warn('[glimmer] Delta verworfen', err); onGap(); return true; }
         if (r.gap) { onGap(); return true; }
-        if (r.applied) { stage.dirty(r.chunks); record(delta); }
+        if (r.applied) {
+          stage.dirty(r.chunks);
+          const own = pending && delta.cause?.actorId === actorId && delta.cause.actionId === pending.actionId;
+          record(delta, own ? pending.kind : null);
+        }
         return true;
       }
       case 'result':
@@ -418,12 +586,20 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   // ---------- Schritt und Bild ----------
   function stepHost(now) {
     const fresh = solo ? false : now - remote.at < STALE_INPUT;
+    // Wer ruht, bleibt stehen (technik.md 11.11): Bewegung löst erst rest.stop aus, die Figur geht mit der Bestätigung los.
+    const still = (id, yaw, pitch) => ({ right: 0, forward: 0, jump: false, yaw, pitch });
     const inputs = {
-      [actorId]: { right: axes.right, forward: axes.forward, jump: axes.jump, yaw: look.yaw, pitch: look.pitch },
-      [otherId]: fresh ? { right: remote.right, forward: remote.forward, jump: remote.jump, yaw: remote.yaw, pitch: remote.pitch }
-        : { right: 0, forward: 0, jump: false, yaw: remote.yaw, pitch: remote.pitch },
+      [actorId]: rec.rest[actorId] ? still(actorId, look.yaw, look.pitch) : { right: axes.right, forward: axes.forward, jump: axes.jump, yaw: look.yaw, pitch: look.pitch },
+      [otherId]: fresh && !rec.rest[otherId] ? { right: remote.right, forward: remote.forward, jump: remote.jump, yaw: remote.yaw, pitch: remote.pitch }
+        : still(otherId, remote.yaw, remote.pitch),
     };
     const out = sim.step(TICK, inputs);
+    // Revisionen der Systeme (Inhaltsstand, Morgen, Hof, Handel): senden und sichern wie die einer Aktion
+    for (const { delta, chunks } of out.deltas || []) {
+      send('reliable', { type: 'delta', ...delta });
+      stage.dirty(chunks);
+      record(delta);
+    }
     lastTick = out.tick;
     prev = cur;
     const mine = heldOwn();
@@ -466,6 +642,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         if (rec.ghost[cellKey(c)]) { if (near(c)) ghostTarget = c; break; }
       }
     }
+    const limit = hit ? Math.min(hit.distance, config.reach) : config.reach;
+    sight = {
+      animal: animalAt({ eye, dir, limit, animals: rec.animal, tick: lastTick }),
+      waterCell: waterAt({ eye, dir, limit, world, water }),
+    };
     if (!hit) return null;
     // adjacent fehlt, wenn der Strahl schon im Block beginnt: dann lässt sich dort nichts setzen
     const canPlace = !!hit.adjacent && near(hit.adjacent) && world.inBounds(...hit.adjacent);
@@ -574,15 +755,38 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
     // füllt der Kopf ein Drittel des Bilds (Lichtprobe 1I, Standplatz vor der Haustür)
     const hideSelf = camera.mode === 'first' || (!!view && Math.hypot(view.eye[0] - me.pos[0], view.eye[1] - me.pos[1] - EYE, view.eye[2] - me.pos[2]) < SELF_HIDE);
-    if (running) target = aim(me); else { target = null; ghostTarget = null; }
+    if (running) target = aim(me); else { target = null; ghostTarget = null; sight = { animal: null, waterCell: null }; }
+    use = running && !viewOpen() ? useNow() : null;
     let ziel = null;
     if (suggest && aimMode === 'break') ziel = ghostTarget ? { hit: ghostTarget, adjacent: null, mode: 'break' } : null;
     else if (target) {
       ziel = { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' };
       // Was sich nicht abbauen lässt, zeigt nicht „Abbauen“: „Benutzen“, wenn Q hier etwas tut, sonst nur den Namen
-      if (ziel.mode === 'break' && world.blocks.list[world.blocks.index[target.blockId]]?.breakable === false) ziel.verb = usable(target) ? 'Benutzen' : '';
+      if (ziel.mode === 'break' && world.blocks.list[world.blocks.index[target.blockId]]?.breakable === false) ziel.verb = clearOf(target, rec) ? 'Einebnen' : use && !use.none ? 'Benutzen' : '';
     }
     hud.setTarget(ziel);
+    // Hinweis am Fadenkreuz: was „Benutzen“ jetzt tut. Hacken nennt er nur, wenn Saat oder Werkzeug in der Hand liegt:
+    // sonst stünde er über jedem Stück Wiese.
+    const heldKind = itemDef(heldOwn())?.kind;
+    const hint = use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
+    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: 'use' } : null); }
+
+    // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
+    const hof = !!rec.calendar.main;
+    const day = timeOf(lastTick).day;
+    const date = hof ? dateOf({ day, seed: checkpoint.seed }) : null;
+    const energy = rec.energy[actorId] || { value: 100, max: 100 };
+    const energyKey = hof ? `${energy.value}/${energy.max}` : '';
+    if (energyKey !== hudKey.energy) { hudKey.energy = energyKey; hud.setEnergy(hof ? { value: energy.value, max: energy.max } : null); }
+    const coins = hof ? rec.purse.main?.coins ?? 0 : null;
+    if (String(coins) !== hudKey.coins) { hudKey.coins = String(coins); hud.setCoins(coins); }
+    const dateKey = date ? `${day}:${date.weather}` : '';
+    if (dateKey !== hudKey.date) { hudKey.date = dateKey; hud.setDate(date ? { season: date.season, dayOfSeason: date.dayOfSeason, year: date.year, weather: date.weather } : null); }
+    // Ruhe: Wer liegt, bleibt liegen, bis eine Bewegung rest.stop auslöst
+    const resting = !!rec.rest[actorId];
+    if (resting && !pending && (axes.right || axes.forward || axes.jump)) wakeUp();
+    const restKey = `${resting ? 1 : 0}${rec.rest[otherId] ? 1 : 0}`;
+    if (restKey !== hudKey.rest) { hudKey.rest = restKey; hud.setRest(restKey === '00' ? null : { self: resting, other: !!rec.rest[otherId] }); }
 
     const mineHeld = heldOwn();
     const heldOf = (id, p) => (id === actorId ? mineHeld : p.held ?? null);
@@ -591,6 +795,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
       look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
       hidden: id === actorId && hideSelf,
+      ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}),
     }));
     // Aktive Fäden: Band an der Figur (auch an der verborgenen eigenen), Punktlicht am Ziel, Schimmer um beleuchtetes Saatgut
     const threads = threadsAt(poses);
@@ -615,9 +820,36 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (key !== stepKey) { stepKey = key; stepView = story; hud.setStep?.(story); }
     const mine = threads.some((t) => t.id === actorId);
     if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
-    const sky = skyAt(clockNow());
-    stage.draw({ actors, marks, sky, lights, time: now / 1000 });
-    shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id), threads, marks: marks.map((m) => ({ kind: m.kind, pos: m.pos })) };
+    const minute = clockNow();
+    const sky = skyAt(minute);
+    // Wasser: ein Stück weiterrechnen, geänderte Teilstücke an die Darstellung
+    const flow = water.step(WATER_BUDGET);
+    for (const c of flow.chunks) stage.setWater(c, water.cells(c));
+    // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
+    if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day }); propsDay = day; }
+    const lastPose = buffer[buffer.length - 1];
+    const part = host ? (running ? Math.min(1, acc / TICK) : 0) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
+    const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];
+    const weather = date ? { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 } : null;
+    stage.draw({ actors, marks, sky, lights, time: now / 1000, props, weather, season: date ? date.season : null });
+    shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id), threads, marks: marks.map((m) => ({ kind: m.kind, pos: m.pos })), props, weather, season: date ? date.season : null };
+    // Klang: Hörposition, Schritte der eigenen Figur, Regen und Wasser als Dauerklang, Musik nach Ort und Zeit
+    sounds.setListener(me.pos, look.yaw);
+    const moved = lastOwn ? Math.hypot(me.pos[0] - lastOwn[0], me.pos[2] - lastOwn[2]) : 0;
+    lastOwn = [me.pos[0], me.pos[1], me.pos[2]];
+    if (dt > 0 && moved / dt > 1.2) { stepClock += dt; if (stepClock >= STEP_EVERY) { stepClock = 0; sounds.play('step', { pos: lastOwn, gain: 0.5 }); } } else stepClock = STEP_EVERY * 0.6;
+    if (frames % 20 === 0) {
+      const near = water.near(me.pos.map(Math.floor), 4) ? 1 : 0;
+      if (near !== waterSound) { waterSound = near; sounds.play('water', { gain: near ? 0.35 : 0 }); }
+    }
+    const night = minute >= 1260 || minute < 360;
+    const sceneKey = date ? `${date.season}:${date.weather}:${night ? 1 : 0}` : '-';
+    if (sceneKey !== hudKey.scene) {
+      hudKey.scene = sceneKey;
+      music.setScene({ place: 'hof', season: date ? date.season : 'spring', weather: date ? date.weather : 'sun', night });
+      const wet = date?.weather === 'storm' ? 0.8 : date?.weather === 'rain' ? 0.5 : 0;
+      sounds.play('rain', { gain: wet });
+    }
     frames += 1;
   }
   raf = requestAnimationFrame(frame);
@@ -654,8 +886,28 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       loadRecords(state);
       litKey = '';
       paintSlots();
+      // Die Gegenstelle kann nach dem Abgleich eine neue Partie sein: Ihre Zähler für Bewegung und Stände beginnen dann neu.
+      remote.seq = -1;
+      remote.at = 0;
+      poseTick = -1;
+      buffer.length = 0;
+      fixedProps = null;
+      stopAsked = false;
+      hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
+      water.changed(null);
+      refreshPanel();
     },
     setSave(kind) { if (!disposed) hud.setSave(kind); },
+    /** Lautstärke für Klang und Musik (0 bis 1), je Gerät gemerkt. Ohne Angabe: nur lesen. → { sound, music } */
+    audio(next) {
+      if (next && !disposed) {
+        if (next.sound !== undefined) { volume.sound = unit(next.sound); sounds.setVolume(volume.sound); }
+        if (next.music !== undefined) { volume.music = unit(next.music); music.setVolume(volume.music); }
+        prefs.set(AUDIO_KEY, { sound: volume.sound, music: volume.music });
+        wake();
+      }
+      return { sound: volume.sound, music: volume.music };
+    },
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar,
     closeViews,
@@ -683,6 +935,19 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       records: () => plain(rec),
       /** Hofprobe: Schritt im HUD (View oder null), eigener aktiver Faden, Ziele der Schritte. */
       step: () => (stepView ? plain(stepView) : null),
+      /** Hof: was „Benutzen“ jetzt täte, Tier und Wasser im Blick, Wasserstand, Tag, Kraft, Münzen, Klang, offene Tafel. */
+      use: () => (use ? plain(use) : null),
+      sight: () => ({ animal: sight.animal?.id ?? null, waterCell: sight.waterCell ? [...sight.waterCell] : null }),
+      water: () => ({ hash: water.hash(), ...water.stats() }),
+      waterAt: (x, y, z) => water.levelAt(x, y, z),
+      settleWater: () => water.settle(),
+      day: () => timeOf(lastTick).day,
+      date: () => dateOf({ day: timeOf(lastTick).day, seed: checkpoint.seed }),
+      energy: () => plain(rec.energy[actorId] || { value: 100, max: 100 }),
+      coins: () => rec.purse.main?.coins ?? null,
+      audio: () => ({ volume: { ...volume }, awake, sounds: sounds.stats(), music: music.stats() }),
+      panel: () => (panel ? plain(panel) : null),
+      panels,
       thread: () => { const t = ownThread(); return t ? plain(t) : null; },
       goals: () => plain(goals),
       chapter: () => chapter?.id ?? null,
@@ -712,6 +977,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       for (const v of Object.values(views)) { try { v.dispose(); } catch (err) { console.error('[glimmer] Fläche', err); } }
       try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
       offInput = null;
+      el.removeEventListener('pointerdown', wake);
+      try { panels.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
+      try { sounds.dispose(); music.dispose(); audioContext?.close?.()?.catch?.(() => {}); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();
     },
