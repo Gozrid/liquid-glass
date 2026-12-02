@@ -69,7 +69,8 @@ fixtures/actions-v1.json       konkurrierende und wiederholte Bauwünsche mit er
 fixtures/transport.mjs         steuerbarer Testtransport mit der Schnittstelle von net/peer.js
 fixtures/memory-store.mjs      Speicherersatz mit der Schnittstelle von save/world-store.js (technik.md 9.2)
 fixtures/store-contract.mjs    Prüfreihe des Speichervertrags, läuft in Node und im Browser gegen Ersatz und echten Speicher
-fixtures/saves/, backups/      ab Phase 1: Musterwelten je Speicherformat und fableOS-Sicherungen
+fixtures/fake-db.mjs           Ersatz-Datenbank für Node mit der tx-Schnittstelle aus save/db.js, Fassung 2 (1B)
+fixtures/saves/                ab Phase 1: Musterwelten je Speicherformat (world-v1) und fableOS-Sicherungen (backup-v1)
 unit/<paket>.test.mjs          reine Funktionen, Serialisierung, deterministische Regeln (node --test)
 browser/<paket>.mjs            Prüfungen mit echter App oder Paket-Testseite
 browser/pages/<paket>.html     Paket-Testseite, die Produktionsmodule über relative Pfade lädt

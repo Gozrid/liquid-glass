@@ -1,0 +1,54 @@
+{
+  "file": "backup-v1.json",
+  "version": 1,
+  "db": 2,
+  "date": "2026-12-02T12:01:00.000Z",
+  "counts": {
+    "worlds": 2,
+    "snapshots": 3,
+    "events": 27,
+    "drafts": 1
+  },
+  "worlds": [
+    {
+      "worldId": "w-muster0000v1a",
+      "name": "Musterhof",
+      "rev": 52,
+      "hash": "ee41fb7e5c52afd13341fc6f318b9dff5f8dc16fdf1b4454788ebda540f84281",
+      "actorId": "p-musterb00002",
+      "head": {
+        "rev": 40,
+        "hash": "8cd0669b4da2fff96c5a8b20a1218e2b1df0052ef63de1d8a794fd5400f92162"
+      },
+      "confirmed": null,
+      "from": 40
+    },
+    {
+      "worldId": "w-musterwiese0b",
+      "name": "Musterwiese",
+      "rev": 15,
+      "hash": "46ec571db1e876929780c8a84ba914a37631277185925f9078327f805384d1ee",
+      "actorId": "p-2i3q081b192v10",
+      "head": {
+        "rev": 10,
+        "hash": "254846d8df982828f6b7b0b38b162cc058d169efdfeb54888162ef325663c58d"
+      },
+      "confirmed": {
+        "rev": 10,
+        "hash": "254846d8df982828f6b7b0b38b162cc058d169efdfeb54888162ef325663c58d"
+      },
+      "from": 0
+    }
+  ],
+  "hashAt": {
+    "w-musterwiese0b": {
+      "0": "6ad3d150aef9deb0fe71f4b00f50108584653ff508ab78a56a83421dadc5dfe5",
+      "5": "a465b079910a04b989119a5347a528484abfc2cbd6797ee4cfc7b98776203266",
+      "12": "06933283fed9e68709827cc7109943f663c29c0e393f25291189bf7bb6799f66"
+    }
+  },
+  "drafts": [
+    "muster.stollen"
+  ],
+  "draftCells": 335
+}

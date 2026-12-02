@@ -1,0 +1,24 @@
+Aufruf: node --test plan/glimmertal/tests/unit/1b.test.mjs
+
+✔ Abschnitt: Form, Fassungen, Datensätze unverändert, JSON-fähig (14.838042ms)
+✔ check: gültiger Abschnitt nennt Welten mit Fingerabdruck an der letzten Revision und Entwürfe (16.420333ms)
+✔ check: leerer Abschnitt (0.18725ms)
+✔ check: zu neu (7.4455ms)
+✔ check: kein Abschnitt (11.723458ms)
+✔ check: falscher Fingerabdruck (13.625333ms)
+✔ check: Lücke im Journal, Journal über die Revision hinaus, nicht anwendbares Delta (27.300375ms)
+✔ check: fehlender Stand am Kopf, am bestätigten Kopf und am Journalbeginn (18.110708ms)
+✔ check: unbekannte Figur, ungültige Figurenzuordnung (11.38875ms)
+✔ check: ungültiger Ort im Entwurf und in der Welt, ungültiger Weltdatensatz und Stand (29.794416ms)
+✔ Mustersicherung backup-v1: besteht die Prüfung mit den erwarteten Fingerabdrücken (3.676625ms)
+✔ Einspielen (Ersatz-Datenbank): ersetzt den Bestand, Bibliothek und Entwürfe lesen dasselbe, stamp steigt (20.569042ms)
+✔ Einspielen (Ersatz-Datenbank): beschädigter Abschnitt und gescheiterte Transaktion ändern nichts, leerer Abschnitt leert (19.343416ms)
+✔ backup.js importiert nur Module aus glimmer/ (0.46475ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 319.356541
