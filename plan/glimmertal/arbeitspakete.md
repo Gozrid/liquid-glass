@@ -53,6 +53,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
   - [x] 1K-R · Darstellung der Hofprobe (R) · 02.12.2026 · Commit `644578d`, zusammengeführt in `3e92eb7` · [Bericht](berichte/1k-r/2026-12-02-01/BERICHT.md) · auf Port 8000 wiederholt: 30 von 30
   - [x] Hofprobe im Startmenü, Protokoll 3, Store-Fassung 0.5 und Prüftor `browser/1k.mjs` (I, technik.md 10.7) · 02.12.2026 · Commits `0044602`, `bb7fe2c`, `64983a2`, `0178942`, `447442d` · auf Port 8000: 76 von 76, [Protokoll](berichte/1k/2026-12-02-01/protokoll.txt)
   - [x] Musterwelt `tests/fixtures/saves/hofprobe-0.5.glimmertal.world` (abgeschlossene Hofprobe, Revision 19) mit Erwartung und Prüfung in `unit/1k-i.test.mjs` · 02.12.2026 · Commit `447442d`
+  - [x] Korrektur nach der Abnahme: Die Figur des Gastgeräts blieb stehen, wenn nur das Gastgerät neu lud und wieder beitrat (alter Bewegungszähler bei der Gastgeberin). Behoben in `play.js` (`resync()`), neue Einzelprüfung in `browser/0e.mjs` · 02.12.2026 · [Bericht](berichte/0e/2026-12-02-22/BERICHT.md) · 0e 76, 1k 76, 1i-abnahme 92, 1i-licht 79, 1n 27 auf Port 8000
 - [ ] 1K · Rückmeldung der Spielerinnen und Entscheidung für Phase 2 · braucht einen Spielabend der beiden Spielerinnen. Die Umsetzung von Phase 2 läuft lokal weiter (technik.md 11.13), ihre Festlegungen können sich mit der Rückmeldung ändern.
 
 **Phase 2 · Hof**
