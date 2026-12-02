@@ -102,5 +102,6 @@ browser/pages/<paket>.html     Paket-Testseite, die Produktionsmodule über rela
 - Der Testtreiber hält jede Seite künstlich sichtbar. `document.hidden` und angehaltene Bildschleifen lassen sich damit nicht prüfen.
 - Das Bild einer WebGL-Fläche lässt sich nur innerhalb eines `requestAnimationFrame` auslesen.
 - WebRTC zwischen zwei Chromium-Kontexten auf demselben Rechner funktioniert mit `iceServers: []`. Das WebKit des Testtreibers findet keine Verbindungswege.
+- Chromium nennt lokale Adressen in WebRTC als mDNS-Namen (`….local`). Am Abend des 02.12.2026 löste dieser Rechner sie nicht mehr auf: Jede Prüfung mit zwei Profilen blieb 20 Sekunden in der Lobby, auch am unveränderten Hauptstand, und selbst zwei Verbindungen in einer Seite kamen nicht zustande. `lib.mjs` startet Chromium deshalb mit `--disable-features=WebRtcHideLocalIpsWithMdns` (echte lokale Adressen). `GLIMMER_MDNS=1` prüft mit Chromiums Vorgabe. Ob zwei echte Geräte im selben Netz einander über mDNS finden, gehört zur Geräteprobe 0T.
 - In zsh bricht ein Dateimuster ohne Treffer die ganze `&&`-Kette ab. Muster in Anführungszeichen setzen.
 - Ein offenes App-Fenster kann den Store verdecken. `storeInstall` holt den Store deshalb nach vorn.

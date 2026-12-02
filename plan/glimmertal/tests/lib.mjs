@@ -129,7 +129,14 @@ const INIT = () => {
   } catch { /* egal */ }
 };
 
-const launchArgs = (extra = []) => [...GPU, ...(TON ? [] : ['--mute-audio']), ...extra];
+/**
+ * WebRTC auf einem Rechner: Chromium verbirgt lokale Adressen hinter mDNS-Namen (….local). Löst der Rechner sie nicht auf
+ * (kein Multicast, etwa in einer Sandbox oder hinter manchem VPN), finden zwei Profile nicht zueinander, obwohl das Spiel
+ * stimmt: Schon zwei Verbindungen in einer Seite bleiben dann im Zustand „new“. Die Prüfungen arbeiten deshalb mit den
+ * echten lokalen Adressen. GLIMMER_MDNS=1 lässt Chromiums Vorgabe stehen.
+ */
+const RTC = process.env.GLIMMER_MDNS ? [] : ['--disable-features=WebRtcHideLocalIpsWithMdns'];
+const launchArgs = (extra = []) => [...GPU, ...RTC, ...(TON ? [] : ['--mute-audio']), ...extra];
 
 /** Startet Chromium (stumm, mit WebGL 2 auch ohne Fenster). Jeder newContext() hat einen eigenen, leeren Speicher. */
 export async function launch({ headless = !process.env.HEADED, args = [] } = {}) {
