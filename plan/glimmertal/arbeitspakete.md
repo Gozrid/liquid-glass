@@ -43,16 +43,17 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
   - [x] Prüftor Lichtprobe · 02.12.2026 · Commit `9c81add` · [Bericht](berichte/1i-licht/2026-12-02-01/BERICHT.md) · auf Port 8000 wiederholt: 79 von 79, [Protokoll](berichte/1i-licht/2026-12-02-02/protokoll.txt)
   - [x] Prüftor Abnahme über zwei Tage mit vertauschten Rollen · 02.12.2026 · Commit `2106151` · [Bericht](berichte/1i-abnahme/2026-12-02-01/BERICHT.md) · auf Port 8000 wiederholt: 92 von 92, [Protokoll](berichte/1i-abnahme/2026-12-02-02/protokoll.txt)
   - [x] Prüftor Systemsicherung · 02.12.2026 · Commit `f2fd222` · [Bericht](berichte/1i-sicherung/2026-12-02-01/BERICHT.md) · auf Port 8000 wiederholt: 67 von 67, [Protokoll](berichte/1i-sicherung/2026-12-02-02/protokoll.txt)
-- [ ] 1K · Erster gemeinsamer Spielabend · lokaler Store-Test beider Rollen
-  - [ ] Vertrag der Hofprobe (I) · technik.md Abschnitt 10 · fertig auf Branch `glimmer/1k` (Commit `4287ec2`), kommt mit der Integration von 1K in den Hauptstand
-  - [ ] Gemeinsame Bausteine (I) · Blöcke Ackerboden, Beet, Saatgutbündel, `content/items.js`, `content/thread.js`, Prüfdaten `tests/fixtures/hofprobe-v1.json` · fertig auf Branch `glimmer/1k` (Commit `5ba56cb`), 232 reine Prüfungen
-  - [ ] 1K-G · Weltvorlage und Schrittfolge (G) · Branch `glimmer/1k-g` · läuft seit 02.12.2026
-  - [ ] 1K-S · Fadenaktion (S) · Branch `glimmer/1k-s` · geliefert am 02.12.2026 (Commit `aadb79d`), Zusammenführung offen
-  - [ ] 1K-F · Saatgut- und Beetregel (F) · Branch `glimmer/1k-f` · geliefert am 02.12.2026 (Commit `0f243e5`), Zusammenführung offen
-  - [ ] 1K-U · Bedienung der Hofprobe (U) · Branch `glimmer/1k-u` · läuft seit 02.12.2026
-  - [ ] 1K-R · Darstellung der Hofprobe (R) · Branch `glimmer/1k-r` · läuft seit 02.12.2026
-  - [ ] Hofprobe im Startmenü, Protokoll 3, Store-Fassung 0.5 und Prüftor `browser/1k.mjs` (I, technik.md 10.7)
-- [ ] 1K · Rückmeldung der Spielerinnen und Entscheidung für Phase 2
+- [x] 1K · Erster gemeinsamer Spielabend · lokaler Store-Test beider Rollen · 02.12.2026 · zusammengeführt in `605af9d` · Store-Fassung 0.5, Protokoll 3 · lokal abgenommen im [Lauf](berichte/1k/2026-12-02-01/BERICHT.md): Prüftor 76 von 76, 283 reine Prüfungen, 1231 Prüfpunkte im Browser über 22 Prüfungen auf Port 8000 · Geräteabnahme in 0T offen
+  - [x] Vertrag der Hofprobe (I) · technik.md Abschnitt 10 · 02.12.2026 · Commits `3e3c2ae`, `4287ec2`, `0ba5ccd`, nachgeführt in `447442d` (10.10, 10.11)
+  - [x] Gemeinsame Bausteine (I) · Blöcke Ackerboden, Beet, Saatgutbündel, `content/items.js`, `content/thread.js`, Prüfdaten `tests/fixtures/hofprobe-v1.json` · 02.12.2026 · Commit `5ba56cb`
+  - [x] 1K-G · Weltvorlage und Schrittfolge (G) · 02.12.2026 · Commit `89cefca`, zusammengeführt in `aa3f4dd` · [Bericht](berichte/1k-g/2026-12-02-01/BERICHT.md)
+  - [x] 1K-S · Fadenaktion (S) · 02.12.2026 · Commit `aadb79d`, zusammengeführt in `be01e9d` · [Bericht](berichte/1k-s/2026-12-02-01/BERICHT.md)
+  - [x] 1K-F · Saatgut- und Beetregel (F) · 02.12.2026 · Commit `0f243e5`, zusammengeführt in `6764fa4` · [Bericht](berichte/1k-f/2026-12-02-01/BERICHT.md)
+  - [x] 1K-U · Bedienung der Hofprobe (U) · 02.12.2026 · Commit `d5d6c3d`, zusammengeführt in `864ddd5` · [Bericht](berichte/1k-u/2026-12-02-01/BERICHT.md) · auf Port 8000 wiederholt: 104 von 104
+  - [x] 1K-R · Darstellung der Hofprobe (R) · 02.12.2026 · Commit `644578d`, zusammengeführt in `3e92eb7` · [Bericht](berichte/1k-r/2026-12-02-01/BERICHT.md) · auf Port 8000 wiederholt: 30 von 30
+  - [x] Hofprobe im Startmenü, Protokoll 3, Store-Fassung 0.5 und Prüftor `browser/1k.mjs` (I, technik.md 10.7) · 02.12.2026 · Commits `0044602`, `bb7fe2c`, `64983a2`, `0178942`, `447442d` · auf Port 8000: 76 von 76, [Protokoll](berichte/1k/2026-12-02-01/protokoll.txt)
+  - [x] Musterwelt `tests/fixtures/saves/hofprobe-0.5.glimmertal.world` (abgeschlossene Hofprobe, Revision 19) mit Erwartung und Prüfung in `unit/1k-i.test.mjs` · 02.12.2026 · Commit `447442d`
+- [ ] 1K · Rückmeldung der Spielerinnen und Entscheidung für Phase 2 · braucht einen Spielabend der beiden Spielerinnen. Die Umsetzung von Phase 2 läuft lokal weiter (technik.md 11.13), ihre Festlegungen können sich mit der Rückmeldung ändern.
 
 **Phase 2 · Hof**
 
