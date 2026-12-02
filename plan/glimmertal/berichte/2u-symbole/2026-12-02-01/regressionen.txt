@@ -1,0 +1,14 @@
+Node 26.13.1 · Playwright 1.65.1 · Chromium 159.0.8154.6
+Gemeinsame Browsersperre, getrennte lokale Kontexte, stumm und kopflos.
+
+node plan/glimmertal/tests/browser/2u.mjs
+Konsole: nichts Unerwartetes
+== 154 bestanden, 0 fehlgeschlagen
+
+node plan/glimmertal/tests/browser/1u.mjs
+Konsole: nichts Unerwartetes
+== 130 bestanden, 0 fehlgeschlagen
+
+node plan/glimmertal/tests/browser/1k-u.mjs
+Konsole: nichts Unerwartetes
+== 104 bestanden, 0 fehlgeschlagen

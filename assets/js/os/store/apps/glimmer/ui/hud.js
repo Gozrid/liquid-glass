@@ -8,7 +8,7 @@
 //   blocks  = Blocktabelle { list, index } (8.2); Farbfelder aus blocks.list[n].color
 //   slots   = [{ blockId, count } | null …] höchstens 9, active = Platz 0…8; count: null = unbegrenzt (Baumeister), ohne Zahl.
 //             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0.
-//             blockId darf auch eine Kennung aus ITEMS sein (content/items.js, 10.5): Name und Farbe aus itemDef, runde Marke
+//             blockId darf auch eine Kennung aus ITEMS sein (content/items.js, 10.5): Name und Farbe aus itemDef, Symbol nach Art
 //             statt Würfelfeld, Platz mit data-kind="item" (Blöcke: data-kind="block").
 //   ziel    = { hit, adjacent, mode: 'break' | 'place', blockId? } – zeigt, welche Zelle die nächste Aktion trifft; null = neutral
 //             ziel.verb (wahlfrei, seit 1K): eigenes Verb der Zielanzeige statt „Abbauen“/„Setzen“, z. B. 'Benutzen' bei einem
@@ -77,6 +77,7 @@
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
+import { itemSvg } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { KEYS } from './input.js';
 
@@ -337,11 +338,8 @@ style('glimmer-hud', `
 .glim-hud-slot.is-active { transform: translateY(-3px); background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 2px #fff, 0 0 0 1.5px rgba(0, 0, 0, .6), 0 0 14px rgba(255, 226, 166, .55); }
 .glim-hud-swatch { position: absolute; inset: 22%; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35);
   background-image: linear-gradient(160deg, rgba(255, 255, 255, .32), transparent 46%, rgba(0, 0, 0, .28)); }
-.glim-hud-swatch.is-item, .glim-inv-sw.is-item { border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .4), 0 0 0 1.5px rgba(255, 255, 255, .5);
-  background-image: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .55) 0 12%, transparent 13%),
-    radial-gradient(circle at 62% 58%, rgba(60, 30, 0, .45) 0 7%, transparent 8%), radial-gradient(circle at 40% 66%, rgba(60, 30, 0, .45) 0 7%, transparent 8%),
-    radial-gradient(circle at 66% 34%, rgba(60, 30, 0, .45) 0 7%, transparent 8%), radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, .3)); }
-.glim-hud-swatch.is-item { inset: 25%; }
+.glim-hud-swatch.is-item, .glim-inv-sw.is-item, .glim-sum-sw:not(.is-block) { background: none; box-shadow: none; }
+.glim-hud-swatch.is-item { inset: 14%; }
 .glim-hud-slot.is-empty .glim-hud-swatch { opacity: .32; }
 .glim-hud-count { position: absolute; right: 3px; bottom: 1px; font-size: 11px; font-weight: 700; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
 .glim-hud-key { position: absolute; left: 4px; top: 2px; font-size: 9px; opacity: .7; text-shadow: 0 0 2px #000; }
@@ -595,7 +593,7 @@ const icon = (name, label = '') => h('span', { style: { display: 'contents' },
 const de = (n) => Math.round(n).toLocaleString('de-DE');
 
 export function mountHud(root, { blocks, onSlot = null, onWake = null, items = itemDef } = {}) {
-  const def = (id) => slotDef(blocks, id);
+  const def = (id) => thingDef(blocks, id, items);
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
   let gone = false;
@@ -714,7 +712,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, items = i
       h('section.glim-sum-trade', h('h3', 'Versandkiste'),
         sold.length ? h('div.glim-sum-sold', ...sold.map((s) => {
           const x = d(s.itemId);
-          return h('span', { dataset: { item: s.itemId, n: String(s.n) } }, h('span.glim-sum-sw', { class: x?.kind === 'block' ? 'is-block' : '', style: { '--c': rgb(x?.color) } }),
+          return h('span', { dataset: { item: s.itemId, n: String(s.n) } }, h('span.glim-sum-sw', { class: x?.kind === 'block' ? 'is-block' : '', html: itemSvg(x), style: { '--c': rgb(x?.color) } }),
             `${de(s.n)} × ${x?.name || s.itemId}`);
         })) : h('p', 'Gestern lag nichts in der Kiste.'),
         sold.length || earned ? h('div.glim-sum-earned', h('span.glim-hud-coin', { 'aria-hidden': 'true' }), `${de(earned)} Münzen verdient`) : null),
@@ -799,7 +797,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, items = i
           'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${count}`) : 'leer'}`, 'aria-pressed': String(i === active),
         },
         h('span.glim-hud-key', String(i + 1)),
-        d ? h('span.glim-hud-swatch', { class: d.kind === 'item' ? 'is-item' : '', style: { '--c': rgb(d.color) } }) : null,
+        d ? h('span.glim-hud-swatch', { class: d.kind === 'item' ? 'is-item' : '', html: itemSvg(d), style: { '--c': rgb(d.color) } }) : null,
         d && !free ? h('span.glim-hud-count', String(count)) : null);
       }));
       if (moved || before !== slots[active]?.blockId) showName();
@@ -974,7 +972,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   const el = h('div.glim-inv', { hidden: true, dataset: { glimUi: '', view: 'inventory', open: 'false', sel: '' } }, box);
   root.append(el);
 
-  const swatch = (id) => { const d = def(id); return h('span.glim-inv-sw', { class: d?.kind === 'item' ? 'is-item' : '', dataset: { kind: d?.kind || '' }, style: { '--c': rgb(d?.color) } }); };
+  const swatch = (id) => { const d = def(id); return h('span.glim-inv-sw', { class: d?.kind === 'item' ? 'is-item' : '', dataset: { kind: d?.kind || '' }, html: itemSvg(d), style: { '--c': rgb(d?.color) } }); };
   const keyOf = (b) => (b?.dataset.act === 'item' ? `item:${b.dataset.item}` : b?.dataset.act === 'slot' ? `slot:${b.dataset.slot}` : b?.dataset.act || '');
   function render() {
     const focused = el.contains(document.activeElement) ? keyOf(document.activeElement) : '';

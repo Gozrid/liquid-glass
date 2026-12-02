@@ -35,6 +35,7 @@
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
+import { itemSvg } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { thingDef, panelKeys, arrowFocus } from './hud.js';
 
@@ -123,9 +124,8 @@ style('glimmer-panels', `
 .glim-pan-name small { display: block; margin-top: 1px; font-size: 12px; font-weight: 500; color: rgba(246, 241, 228, .74); }
 .glim-pan-name small .miss, .glim-pan .miss { color: #ffb3a6; }
 .glim-pan-name small .ok { color: #c8f5bf; }
-.glim-pan-sw { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--c, transparent); box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .4), 0 0 0 1.5px rgba(255, 255, 255, .45);
-  background-image: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .55) 0 12%, transparent 13%), radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, .3)); }
-.glim-pan-sw.is-block { width: 32px; height: 32px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35);
+.glim-pan-sw { flex: none; width: 30px; height: 30px; }
+.glim-pan-sw.is-block { background-color: var(--c); width: 32px; height: 32px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35);
   background-image: linear-gradient(160deg, rgba(255, 255, 255, .32), transparent 46%, rgba(0, 0, 0, .28)); }
 .glim-pan-sw.sm { width: 18px; height: 18px; }
 .glim-pan-sw.sm.is-block { width: 18px; height: 18px; border-radius: 4px; }
@@ -184,7 +184,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   const el = h('div.glim-pan', { hidden: true, dataset: { glimUi: '', view: '', open: 'false', tab: '', sel: '', count: '' } }, box);
   root.append(el);
 
-  const sw = (id, sm = false) => { const d = defOf(id); return h('span.glim-pan-sw', { class: [d.kind === 'block' ? 'is-block' : '', sm ? 'sm' : ''].filter(Boolean).join(' '), style: { '--c': rgb(d.color) } }); };
+  const sw = (id, sm = false) => { const d = defOf(id); return h('span.glim-pan-sw', { class: [d.kind === 'block' ? 'is-block' : '', sm ? 'sm' : ''].filter(Boolean).join(' '), html: itemSvg(d), style: { '--c': rgb(d.color) } }); };
   const chip = (id, text, cls = '') => h('span', { class: cls, dataset: { item: id } }, sw(id, true), text);
   const keyOf = (b) => (b ? [b.dataset.act, b.dataset.area || '', b.dataset.item || b.dataset.recipe || b.dataset.tab || ''].join(':') : '');
 
