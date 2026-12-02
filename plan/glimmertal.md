@@ -23,7 +23,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** 1I abschließen. Alle sechs Lieferungen der Phase 1 (1P, 1N, 1W, 1R, 1U, 1S) sind seit dem 02.12.2026 im Hauptstand und abgehakt. Der Anschluss an Sitzung und Partie (technik.md 9.11) liegt fertig auf dem Branch `glimmer/1i` und besteht dort den Koop-Lauf. Offen: die Lieferung 1B (`glimmer/1b`) zusammenführen und in den Systemeinstellungen anschließen, die Prüftor-Läufe aus `glimmer/1i-licht` und `glimmer/1i-abnahme` aufnehmen, `glimmer/1i` in den Hauptstand führen, Store-Fassung auf 0.4 heben, die drei Prüftore auf Port 8000 fahren und in Abschnitt 7 abhaken. Danach folgt 1K.
+**Nächster Umsetzungsauftrag:** 1I abschließen. Alle sechs Lieferungen der Phase 1 (1P, 1N, 1W, 1R, 1U, 1S) sind seit dem 02.12.2026 im Hauptstand und abgehakt. Der Anschluss an Sitzung und Partie (technik.md 9.11) liegt fertig auf dem Branch `glimmer/1i` und besteht dort den Koop-Lauf. 1B ist ebenfalls zusammengeführt. Offen: die Sicherung in den Systemeinstellungen anschließen (auf `glimmer/1i` vorbereitet), die Prüftor-Läufe aus `glimmer/1i-licht` und `glimmer/1i-abnahme` aufnehmen, `glimmer/1i` in den Hauptstand führen, Store-Fassung auf 0.4 heben, die drei Prüftore auf Port 8000 fahren und in Abschnitt 7 abhaken. Danach folgt 1K.
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
@@ -42,7 +42,8 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | Paket | Arbeitskopie unter `plan/glimmertal/.lokal/worktrees/` | Branch | Port | Stand |
 | --- | --- | --- | --- | --- |
 | 1P · Welt dauerhaft speichern | entfernt | `glimmer/1p` | 8001 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-07/BERICHT.md) |
-| 1B · fableOS-Sicherung | `1b/` | `glimmer/1b` | 8001 | läuft seit 02.12.2026, Vertrag technik.md 9.12 |
+| 1B · fableOS-Sicherung | entfernt | `glimmer/1b` | 8001 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-09/BERICHT.md) |
+| 1K · Vertragsentwurf Hofprobe | `1k-vertrag/` | `glimmer/1k-vertrag` | – | läuft seit 02.12.2026, schreibt technik.md Abschnitt 10 |
 | 1N · Dauerhafte Wiederaufnahme | entfernt | `glimmer/1n` | 8002 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-06/BERICHT.md) |
 | 1W · Lichtausbreitung | entfernt | `glimmer/1w` | 8003 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-04/BERICHT.md) |
 | 1R · Grafik und Kameras | entfernt | `glimmer/1r` | 8004 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-08/BERICHT.md) |
