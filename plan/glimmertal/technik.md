@@ -328,16 +328,29 @@ stats() → { chunks, pendingJobs, triangles, frameMs }
 ### 8.6 · Bedienung
 
 ```text
-attachInput(surface, { onMove, onLook, onAction }) → dispose
+attachInput(surface, { onMove, onLook, onAction }, optionen?) → dispose
 onMove({ right, forward, jump })       bei Fokusverlust { right: 0, forward: 0, jump: false }
 onLook({ dyaw, dpitch })               Radiant, Empfindlichkeit schon eingerechnet
 onAction(name, detail)                 'break' · 'place' · 'slot' (detail = Platz 0…8) · 'camera' · 'menu'
+optionen = { touch: 'auto' | true | false, lock: true, menuOnUnlock: true, mouseSpeed, touchSpeed, slots: 9 }
+dispose.setSlot(n) · dispose.release()  gibt den Zeiger ohne 'menu' frei · dispose.touch  wahr, solange die Touch-Flächen stehen
 
-mountHud(root, { blocks }) → { setSlots(slots, active), setTarget(ziel oder null), setStatus(text), setPending(boolean), dispose }
-slots = [{ blockId, count }…]
+mountHud(root, { blocks, onSlot? }) → { setSlots(slots, active), setTarget(ziel oder null), setStatus(text), setPending(boolean), dispose }
+slots = [{ blockId, count } oder null…]      höchstens 9
+ziel  = { hit, adjacent, mode: 'break' | 'place', blockId? }
+targetMarks(ziel, mode?) → [{ pos, kind: 'hit' | 'adjacent' }]     marks für renderer.draw
+reasonText(code) → Meldung zu einer Ablehnungskennung aus 8.4 · REASONS · KEYS (aus ui/input.js)
 ```
 
 Am Computer fängt ein Klick in die Fläche den Mauszeiger ein. Linke Taste baut ab, rechte setzt. Auf Touch-Geräten bewegt der linke Daumen, der rechte dreht den Blick, zwei getrennte Flächen bauen ab und setzen.
+
+Festlegungen aus der Lieferung 0B-U (02.12.2026):
+
+- **Belegung.** WASD oder Pfeile bewegen, Leertaste springt, Ziffern 1–9 und Mausrad wählen den Platz, V wechselt die Kamera, Esc öffnet das Menü. Die Belegung richtet sich nach der Lage der Taste und gilt für QWERTZ und QWERTY gleich.
+- **Menü.** `menu` kommt von Esc oder von der Freigabe des eingefangenen Zeigers. Chrome liefert Esc bei eingefangenem Zeiger nicht als Taste. Ein Klick innerhalb von 1,5 s nach der Freigabe führt nur zurück ins Spiel und baut nicht ab.
+- **Platzwahl.** `onAction('slot', n)` und `onSlot(n)` des HUD gehen in der Sitzung auf denselben Weg. Er ruft `hud.setSlots(…, n)` und `dispose.setSlot(n)`.
+- **Ebenen.** Die Touch-Ebene hat z-index 4, das HUD z-index 5. Beide hängen in derselben Fläche. Elemente mit `data-glim-ui` gehören nicht zur Spielfläche, Eingaben dort lösen keine Aktion aus.
+- **Anhängen.** Die Sitzung hängt `attachInput` nur im Zustand `playing` an und entscheidet, welche Art (`break` oder `place`) die Zielanzeige zeigt.
 
 ### 8.7 · Verbindung
 

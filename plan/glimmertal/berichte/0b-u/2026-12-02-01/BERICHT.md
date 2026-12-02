@@ -79,7 +79,7 @@ ui/hud.js
 Vom Wurzelverzeichnis der Arbeitskopie:
 
 ```sh
-export GLIMMER_ROOT=/Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/0b-u GLIMMER_URL=http://127.0.0.1:8004
+export GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/0b-u GLIMMER_URL=http://127.0.0.1:8004
 node plan/glimmertal/tests/browser/0b-u.mjs
 node --test plan/glimmertal/tests/unit/
 ```

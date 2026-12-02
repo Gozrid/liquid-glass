@@ -23,7 +23,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** 0B-R, 0B-U und 0D-N integrieren, sobald sie vorliegen. Dann 0E, Teilschritt „Hof begehen und bauen“: `play.js` und `session.js` aus `plan/glimmertal/.lokal/entwurf-0e/` in den Hauptstand holen und an die echten Exporte anpassen. Danach 0C-B Stufe 2 (Editor und Rundgang) vergeben.
+**Nächster Umsetzungsauftrag:** 0B-R und 0D-N integrieren, sobald sie vorliegen. Dann 0E, Teilschritt „Hof begehen und bauen“: `play.js` und `session.js` aus `plan/glimmertal/.lokal/entwurf-0e/` in den Hauptstand holen und an die echten Exporte anpassen. Danach 0C-B Stufe 2 (Editor und Rundgang) vergeben.
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
@@ -38,7 +38,7 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 0B-W · Welt | `0b-w/` | `glimmer/0b-w` | 8001 | abgehakt am 02.12.2026 |
 | 0B-R · Darstellung | `0b-r/` | `glimmer/0b-r` | 8002 | läuft seit 02.12.2026 |
 | 0D-N · Verbindung | `0d-n/` | `glimmer/0d-n` | 8003 | läuft seit 02.12.2026 |
-| 0B-U · Bedienung | `0b-u/` | `glimmer/0b-u` | 8004 | läuft seit 02.12.2026 |
+| 0B-U · Bedienung | `0b-u/` | `glimmer/0b-u` | 8004 | abgehakt am 02.12.2026 |
 | 0B-S · Spielregeln | `0b-s/` | `glimmer/0b-s` | 8005 | abgehakt am 02.12.2026 |
 | 0C-P · Editorablage | `0c-p/` | `glimmer/0c-p` | 8006 | abgehakt am 02.12.2026 |
 | 0C-B · Baumeister, Stufe 1 | `0c-b/` | `glimmer/0c-b` | 8007 | abgehakt am 02.12.2026, Stufe 2 folgt nach W, R und U |
