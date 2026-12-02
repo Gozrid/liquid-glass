@@ -48,16 +48,16 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 
 **Phase 2 · Hof**
 
-- [ ] Vertrag und gemeinsame Bausteine der Phase 2 (I) · [technik.md, Abschnitt 11](technik.md) · Blöcke des Hofs, zusammengestellte Gegenstände, Werkzeugtabelle
-- [ ] 2S · Systeme, Kalender, Schlaf und Energie (S) · technik.md 11.2
-- [ ] 2F · Hofleben (F) · technik.md 11.3
-- [ ] 2FW · Wasser (FW) · technik.md 11.4
-- [ ] 2K · Herstellen und Verkaufen (K) · technik.md 11.5
-- [ ] 2T · Hofklang (T) · technik.md 11.6
-- [ ] 2B · Hofbauplan (B) · technik.md 11.7
-- [ ] 2U · Bedienung des Hofs (U) · technik.md 11.8
-- [ ] 2R · Darstellung des Hofs (R) · technik.md 11.9
-- [ ] 2P · Inhaltsstand und Musterwelten (P) · technik.md 11.10
+- [x] Vertrag und gemeinsame Bausteine der Phase 2 (I) · 02.12.2026 · Commits `3a8cb01`, `82c799a`, `1f548bd`, Basis der Pakete `07f567d` (Branch `glimmer/2`) · [technik.md, Abschnitt 11](technik.md) · Blöcke des Hofs, zusammengestellte Gegenstände, Werkzeugtabelle, Kalender- und Energiehilfen, Startausstattung, [neun Aufträge](auftraege/phase-2/)
+- [ ] 2S · Systeme, Kalender, Schlaf und Energie (S) · technik.md 11.2 · verteilt am 02.12.2026, läuft · Branch `glimmer/2s` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2s`, Port 8001 · [Auftrag](auftraege/phase-2/2s.md)
+- [ ] 2F · Hofleben (F) · technik.md 11.3 · verteilt am 02.12.2026, läuft · Branch `glimmer/2f` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2f`, Port 8002 · [Auftrag](auftraege/phase-2/2f.md)
+- [ ] 2FW · Wasser (FW) · technik.md 11.4 · verteilt am 02.12.2026, läuft · Branch `glimmer/2fw` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2fw`, Port 8003 · [Auftrag](auftraege/phase-2/2fw.md)
+- [ ] 2K · Herstellen und Verkaufen (K) · technik.md 11.5 · verteilt am 02.12.2026, läuft · Branch `glimmer/2k` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2k`, Port 8005 · [Auftrag](auftraege/phase-2/2k.md)
+- [ ] 2T · Hofklang (T) · technik.md 11.6 · verteilt am 02.12.2026, läuft · Branch `glimmer/2t` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2t`, Port 8006 · [Auftrag](auftraege/phase-2/2t.md)
+- [ ] 2B · Hofbauplan (B) · technik.md 11.7 · verteilt am 02.12.2026, läuft · Branch `glimmer/2b` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2b`, Port 8007 · [Auftrag](auftraege/phase-2/2b.md)
+- [ ] 2U · Bedienung des Hofs (U) · technik.md 11.8 · verteilt am 02.12.2026, läuft · Branch `glimmer/2u` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2u`, Port 8008 · [Auftrag](auftraege/phase-2/2u.md)
+- [ ] 2R · Darstellung des Hofs (R) · technik.md 11.9 · verteilt am 02.12.2026, läuft · Branch `glimmer/2r` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2r`, Port 8009 · [Auftrag](auftraege/phase-2/2r.md)
+- [ ] 2P · Inhaltsstand und Musterwelten (P) · technik.md 11.10 · verteilt am 02.12.2026, läuft · Branch `glimmer/2p` ab `07f567d`, Arbeitskopie `.lokal/worktrees/2p`, Port 8010 · [Auftrag](auftraege/phase-2/2p.md)
 - [ ] 2I · Integration und Abnahme der Phase 2 (I) · technik.md 11.11
   - [ ] Anschluss an Sitzung und Partie, Protokoll 4, Store-Fassung 0.6
   - [ ] Prüftor Wasserprobe (`browser/2i-wasser.mjs`)
