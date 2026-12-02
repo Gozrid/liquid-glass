@@ -1293,3 +1293,4 @@ Festgehalten am 02.12.2026 beim Anschluss aller neun Lieferungen. Wo dieser Absc
 
 - Der Steinbruch der neuen Hofvorlage enthält zehn frei liegende Kupfererzblöcke. Fünf Barren reichen für einen Kochherd, ein Fass und eine Kupferhacke. Bereits gespeicherte Ortsvorlagen bestimmen ihre Blöcke weiterhin selbst.
 - Bei Regen und Gewitter zeigt die Partie auch frisch gehackte Felder nass. Die Gießregel meldet `not_needed` und schont Kraft und Kannenfüllung. Die Tagesabrechnung nutzt weiterhin das Wetter des Vortags für das Pflanzenwachstum.
+- Bei Aktionsrevisionen sendet die Gastgeberin das optionale Feld `delta.kind` im Live-Protokoll. So spielt auch die andere Figur beim Herstellen mit reiner Inventaränderung den passenden Klang. Das Gastgerät trennt dieses Anzeigefeld vor dem Einspielen und Journalschreiben vom Delta.

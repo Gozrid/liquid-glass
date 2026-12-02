@@ -81,7 +81,7 @@ const FIELDS = {
   ready: [['head', isHead]],
   bye: [['reason', isStr]],
   action: [['actorId', isStr], ['actionId', isInt], ['kind', isStr], ['payload', isObj]],
-  delta: [['worldId', isStr], ['prevRev', isInt], ['rev', (v) => isInt(v, 1)], ['cause', isCause],
+  delta: [['worldId', isStr], ['prevRev', isInt], ['rev', (v) => isInt(v, 1)], ['cause', isCause], ['kind', isStr, true],
     ['blocks', (v) => Array.isArray(v) && v.every(isEdit)], ['records', (v) => Array.isArray(v) && v.every(isRecord)]],
   result: [['actionId', isInt], ['accepted', (v) => typeof v === 'boolean'], ['rev', orNull(isInt)], ['reason', orNull(isStr)]],
   history: [['head', orNull(isHead)], ['ancestors', isAncestors], ['actorId', orNull(isStr), true]],

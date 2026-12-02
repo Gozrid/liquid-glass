@@ -346,7 +346,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   el.addEventListener('pointerdown', wake, { passive: true });
   /**
    * Klang einer bestätigten Revision, genau einer je Gerät: am Ort der Figur, die gehandelt hat, sonst bei der Hörerin.
-   * kind ist die Aktionsart, wenn dieses Gerät sie kennt (eigene Aktion, Gastgeberin); sonst liest der Klang sie aus dem Delta.
+   * Die Gastgeberin übermittelt die Aktionsart mit der Live-Nachricht. Ältere Nachrichten liefern den Klang aus dem Delta.
    * Abgelehntes bleibt hier still (die eigene Ablehnung klingt in settle). Der Erlös klingt mit der Morgenkarte.
    */
   function chime(delta, kind = null) {
@@ -415,7 +415,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       out = { result: { actorId: action.actorId, actionId: action.actionId, accepted: false, reason: 'unknown_kind', rev: null }, delta: null, chunks: [] };
     }
     const { result, delta, chunks } = out;
-    if (delta) { send('reliable', { type: 'delta', ...delta }); stage.dirty(chunks); record(delta, action.kind); }
+    if (delta) {
+      // Eine reine Inventaränderung kann Herstellen oder eine neue Leistenbelegung sein.
+      send('reliable', { type: 'delta', ...delta, kind: action.kind });
+      stage.dirty(chunks);
+      record(delta, action.kind);
+    }
     if (action.actorId !== actorId) send('reliable', { type: 'result', ...result });
     return result;
   }
@@ -551,14 +556,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         return true;
       case 'delta': {
         if (host) return true;
-        const { type, ...delta } = m;
+        const { type, kind, ...delta } = m;
         let r;
         try { r = sim.applyDelta(delta); } catch (err) { console.warn('[glimmer] Delta verworfen', err); onGap(); return true; }
         if (r.gap) { onGap(); return true; }
         if (r.applied) {
           stage.dirty(r.chunks);
           const own = pending && delta.cause?.actorId === actorId && delta.cause.actionId === pending.actionId;
-          record(delta, own ? pending.kind : null);
+          record(delta, kind ?? (own ? pending.kind : null));
         }
         return true;
       }
