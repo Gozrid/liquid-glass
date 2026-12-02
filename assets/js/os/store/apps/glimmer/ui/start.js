@@ -4,14 +4,16 @@
 //   Ein Weg ist nur anwählbar, wenn sein Rückruf übergeben wurde – so zeigt der lokale Store-Stand genau das, was schon
 //   zusammengeführt ist. stage = { label, note } beschreibt die Ausbaustufe unter den Knöpfen.
 //   Ohne `worlds` öffnet „Welt öffnen“ sofort eine neue Welt (onOpen). Mit `worlds` zeigt das Menü die Welten dieses Profils:
-//     worlds = null (lädt noch) oder [{ worldId, name, savedAt, shared }…]   shared: der Stand ist auf beiden Geräten gesichert
+//     worlds = null (lädt noch) oder [{ worldId, name, savedAt, shared, sharedBefore? }…]   shared: der Stand ist auf beiden
+//              Geräten gesichert · sharedBefore: gemeinsam gesichert, danach auf diesem Gerät weitergespielt
 //     onWorld(worldId)         Welt öffnen und einladen
 //     onNew(name)              neue Welt anlegen (Name 1 bis 40 Zeichen, Vorgabe „Unser Hof“)
 //     onRemove(worldId)        nach Rückfrage · onExport(worldId) · onImport(text, dateiname)
 //   dispose.setWorlds(list)    Liste ersetzen · dispose.notice(text, kind = 'info' | 'error')   Meldung unter der Liste
 // Kennungen für Prüfungen: Wege [data-way="open" | "join" | "build"], Formular [data-field="world-name"], [data-act="create" |
 // "create-cancel" | "import-world"], je Welt [data-world="<id>"] mit [data-act="open-world" | "export-world" | "remove-world" |
-// "remove-yes" | "remove-no"], Meldung .glim-start-note[data-kind].
+// "remove-yes" | "remove-no"], Meldung .glim-start-note[data-kind] (rollt ins Bild, wenn sie erscheint). Weltnamen brechen um statt
+// gekürzt zu werden, damit „… (Kopie)“ lesbar bleibt.
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
@@ -43,7 +45,7 @@ style('glimmer-start', `
 .glim-worlds h2 { margin: 6px 2px 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(246, 241, 228, .62); }
 .glim-world { display: flex; align-items: center; gap: 8px; padding: 9px 10px 9px 14px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 14px; background: rgba(255, 244, 214, .1); }
 .glim-world-text { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px; }
-.glim-world-text b { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.glim-world-text b { font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .glim-world-text small { font-size: 11.5px; color: rgba(246, 241, 228, .66); }
 .glim-world-text small.shared { color: #bfe6c8; }
 .glim-world button, .glim-new button, .glim-start-more button { min-height: 40px; padding: 6px 12px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 11px; background: rgba(255, 244, 214, .12); color: inherit; font: inherit; font-size: 13.5px; font-weight: 600; }
@@ -127,8 +129,9 @@ export function mountStart(root, {
         h('button', { type: 'button', dataset: { act: 'remove-no' }, onclick: () => { asking = null; paint(); } }, 'Behalten'));
     }
     return h('div.glim-world', { dataset: { world: w.worldId } },
-      h('div.glim-world-text', h('b', w.name), h('small', savedText(w)),
-        h('small', { class: w.shared ? 'shared' : '', dataset: { where: w.shared ? 'both' : 'local' } }, w.shared ? 'auf beiden Geräten gesichert' : 'nur auf diesem Gerät')),
+      h('div.glim-world-text', h('b', { title: w.name }, w.name), h('small', savedText(w)),
+        h('small', { class: w.shared ? 'shared' : '', dataset: { where: w.shared ? 'both' : w.sharedBefore ? 'later' : 'local' } },
+          w.shared ? 'auf beiden Geräten gesichert' : w.sharedBefore ? 'gemeinsam gesichert, danach hier weitergespielt' : 'nur auf diesem Gerät')),
       h('button.primary', { type: 'button', disabled: !onWorld, dataset: { act: 'open-world' }, onclick: () => run(onWorld, w.worldId) }, 'Öffnen'),
       onExport ? h('button.quiet', { type: 'button', title: 'Als Datei sichern', 'aria-label': `${w.name} als Datei sichern`, dataset: { act: 'export-world' }, onclick: () => run(onExport, w.worldId) }, 'Datei') : null,
       onRemove ? h('button.quiet', { type: 'button', title: 'Welt löschen', 'aria-label': `${w.name} löschen`, dataset: { act: 'remove-world' }, onclick: () => { asking = w.worldId; paint(); } }, 'Löschen') : null);
@@ -161,6 +164,8 @@ export function mountStart(root, {
   function setNote(text, kind = 'info') {
     note.textContent = text || '';
     note.dataset.kind = kind;
+    // Die Meldung steht unter Liste und Knöpfen: im kleinen Fenster dorthin rollen, sonst bleibt sie unbemerkt.
+    if (text && el.isConnected) note.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
 
   const el = h('div.glim-start', { dataset: { view: 'start' } },

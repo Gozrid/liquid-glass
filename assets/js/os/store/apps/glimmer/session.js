@@ -229,10 +229,12 @@ export function createSession({ win, root, args = {} }) {
   }
 
   // ---------- Startmenü ----------
-  const rowOf = (w) => ({
-    worldId: w.worldId, name: w.name, savedAt: w.savedAt,
-    shared: !!w.confirmed && w.confirmed.hash === w.head?.hash && w.rev === w.head?.rev,
-  });
+  // Gemeinsam gesichert ist ein Stand nur, solange nichts dazukam. Schon das Beenden überführt die Uhr in eine Revision:
+  // dann war die Welt gemeinsam gesichert und wurde hier noch weitergespielt (sharedBefore).
+  const rowOf = (w) => {
+    const shared = !!w.confirmed && w.confirmed.hash === w.head?.hash && w.rev === w.head?.rev;
+    return { worldId: w.worldId, name: w.name, savedAt: w.savedAt, shared, sharedBefore: !shared && !!w.confirmed };
+  };
   let menu = null;
   /** note = { text, kind } erscheint unter der Liste. */
   function showMenu(note = null) {
