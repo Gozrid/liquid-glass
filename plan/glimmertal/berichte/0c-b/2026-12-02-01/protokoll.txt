@@ -1,0 +1,22 @@
+# Aufruf: GLIMMER_ROOT="$PWD" node --test plan/glimmertal/tests/unit/0c-b.test.mjs
+# Umgebung: v26.13.1, Darwin 27.2.0, Arbeitskopie glimmer/0c-b auf Basis ed95f76
+✔ validatePlace: Testort aus den Prüfdaten besteht, normalisierte und unabhängige Kopie
+✔ validatePlace: je Prüfregel ein Fall mit erwartetem field
+✔ Export/Import: Testort und Weidenhang kommen tief gleich zurück, samt Ankern und Luftzellen
+✔ Import: kaputtes JSON, fremde Datei, fremde Fassung und unbekannter Block sind benannt; der Entwurf bleibt nutzbar
+✔ Entwurf: Hofweg um einen Block versetzen, zurücknehmen, wiederholen – der Bauplan stimmt nach jedem Schritt
+✔ Entwurf: Wirkungslose Änderung, Verlauf, Luftzelle, Palette und unabhängige Kopie
+✔ Entwurf: ungültige Änderungen werden abgelehnt, der Entwurf bleibt unverändert
+✔ Entwurf ohne Blocktabelle: Ausgangskennungen bekannt, neue nur nach Schreibweise
+✔ Helfer: Ortszelle ↔ Weltposition, Anker und Zellen in Weltkoordinaten
+✔ Weidenhang: besteht die Prüfung, passt in [32,16,32], bei jedem Laden identisch
+✔ Weidenhang: fünf Anker, Startplätze und Tür frei, Weg durchgehend, Tür vom Spawn erreichbar
+✔ Reinheit: Module laden ohne DOM und importieren nur innerhalb von glimmer/
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms …
