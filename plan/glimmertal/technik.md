@@ -231,7 +231,7 @@ blocks   = { list: [BlockDef…], index: { [id]: n } }        reine Daten, an de
 ### 8.3 · Welt
 
 ```text
-createWorld({ meta, places, blocks, edits = [] }) → world
+createWorld({ meta, places, blocks, edits = [], cache = 1024 }) → world      cache = höchstens so viele Teilstücke im RAM
 meta   = { seed: uint32, generator: 0 | 1, bounds: { min: [x,y,z], max: [x,y,z] } }      halboffen
 places = [{ origin: [x,y,z], place: PlaceV1 }…]            Platzierungsreihenfolge, spätere überdecken frühere
 edits  = [BlockEdit…]                                       Spieleränderungen aus dem Zwischenstand
@@ -244,10 +244,15 @@ world.setPlaces(places)   → [[cx,cy,cz]…]                   ersetzt die Orts
 world.edits()          → [BlockEdit…]                       letzte Änderung je Position, sortiert nach y, dann z, dann x
 world.meshInput([cx,cy,cz], jobId) → { chunkPos, jobId, blocks: Uint16Array(5832), light: Uint8Array(5832) }
 world.anchors()        → [{ placeId, id, kind, pos: [x,y,z] in Weltkoordinaten }…]
+world.skyTop(x,z)      → oberste lichtundurchlässige Zelle der Spalte oder null
+world.stats()          → { cached, generated, cache, edits, placeCells }
+world.meta, world.blocks, world.bounds
 ```
 
 - Index im Mesh-Feld mit Rand: `(x+1) + 18·((z+1) + 18·(y+1))` für lokale `x,y,z` von −1 bis 16.
-- `world/coords.js` exportiert `CHUNK = 16`, `chunkOf(x,y,z)`, `localIndex(x,y,z)` und `chunksIn(bounds)`.
+- `world/coords.js` exportiert `CHUNK = 16`, `chunkOf(x,y,z)`, `localIndex(x,y,z)` und `chunksIn(bounds)` (sortiert nach y, z, x), dazu `CHUNK_CELLS`, `MESH = 18`, `MESH_CELLS`, `meshIndex`, `inBounds`, `chunkKey` und `chunkRange`.
+- `getBlock`, `getIndex` und `inBounds` erwarten ganze Zahlen. `applyChanges` prüft alle Einträge, bevor einer wirkt, und meldet auch Teilstücke, deren Himmelslicht sich ändert. Unter einem hohen Block können das mehrere sein. Die Sitzung reicht nur die geladenen an den Renderer weiter.
+- `world/terrain.js` exportiert zusätzlich `terrainHeight(meta, x, z)`, `PLATEAU` und `GENERATORS`. Eine ausgelieferte Generatorfassung bleibt unverändert: `unit/0b-w.test.mjs` hält Generator 1 mit einer Prüfsumme fest.
 - `generateChunk(meta, chunkPos, blocks) → Uint16Array(4096)` erhält die Blocktabelle als dritten Parameter und schreibt Laufzeitindizes.
 - **Generator 0** ist die leere Prüfwelt (nur Luft). **Generator 1** ist das Tal: Höhen zwischen y = 12 und y = 40, Gras oben, Stein darunter. Um die Weltmitte liegt das Hofplateau. Im Umkreis von 28 Blöcken um `(x,z) = (0,0)` ist die oberste feste Zelle y = 19, eine Figur steht dort auf y = 20. Bis zum Umkreis 44 gleicht sich das Gelände an.
 - Weltgrenzen der Phase 0: `min [-96,0,-96]`, `max [96,64,96]`. Die Kollision behandelt den Raum seitlich und unterhalb der Grenzen als fest, oberhalb als offen.
@@ -260,7 +265,9 @@ moveBody(world, body, velocity, dt) → { pos, vel, onGround }
 body = { pos: [x,y,z], onGround }       velocity = gewünschte Geschwindigkeit dieses Schritts einschließlich Fallen
 ```
 
-Der Blickstrahl trifft die erste Zelle, die nicht Luft ist. `moveBody` löst die Achsen einzeln auf, setzt blockierte Anteile in `vel` auf 0 und liefert ein neues Objekt.
+Der Blickstrahl trifft die erste Zelle, die nicht Luft ist. `maxDistance` begrenzt die Strahllänge bis zur getroffenen Fläche. Die Reichweitenregel aus 8.1 (Auge bis Zellmitte) prüfen Sitzung und Simulation selbst. Beginnt der Strahl schon in einer Zelle, die nicht Luft ist, liefert er `{ hit: diese Zelle, adjacent: null, normal: [0,0,0], distance: 0 }`. Bedienung und Simulation behandeln `adjacent: null` als „hier lässt sich nichts setzen“.
+
+`moveBody` löst die Achsen in der Reihenfolge Y, X, Z auf, setzt blockierte Anteile in `vel` auf 0 und liefert ein neues Objekt. Es steigt keine Stufen und rechnet keine Schwerkraft, die Fallgeschwindigkeit kommt aus `sim/movement.js`. `onGround` ist wahr, wenn die Abwärtsbewegung blockiert wurde oder die Füße ohne Aufwärtsbewegung auf einer festen Zelle liegen. `world/collision.js` exportiert außerdem `solidAt(world, x, y, z)`.
 
 ### 8.4 · Zwischenstand, Regeln und Simulation
 
@@ -275,18 +282,18 @@ Checkpoint = {
   lastActions: { [actorId]: { actionId, accepted, reason, rev } }
 }
 
-createSimulation({ world, state, rules, config, physics }) → { step, submitAction, applyDelta, flush, readState }
+createSimulation({ world, state, rules = baseRules, config, physics, blocks = world.blocks }) → { step, submitAction, applyDelta, flush, readState }
 config  = { reach: 5, tickRate: 20 }
 physics = { moveBody, BODY }                               aus world/collision.js, von der Sitzung übergeben
 rules  = { [kind]: (ctx, action) → { blocks?: [BlockEdit…], records?: [{ collection, id, value }…] } oder { reject: grund } }
-ctx    = { world, blocks, state (nur lesen), actor, config }
+ctx    = { world, blocks, state (nur lesen, Figuren und Uhr im laufenden Stand), actor, config, physics }
 
 step(dt, inputs) → { tick, actors }                        inputs = { [actorId]: { right, forward, jump, yaw, pitch } }
-submitAction(action) → { result, delta, chunks }           delta ist null bei einer Wiederholung oder überholten ID
+submitAction(action) → { result, delta, chunks }           delta ist null bei Wiederholung, überholter ID oder unbekannter Figur
 result = { actorId, actionId, accepted, reason, rev }
 applyDelta(delta) → { applied, gap, chunks }               rev ≤ lokal: applied false · Lücke: gap true, nichts ändert sich
 flush() → delta oder null                                  überführt Uhr und Figurenstände in eine Revision (cause 'sim.flush')
-readState() → Checkpoint                                   unabhängige Kopie in kanonischer Reihenfolge
+readState() → Checkpoint                                   bestätigter Stand der letzten Revision, unabhängige Kopie in kanonischer Reihenfolge
 ```
 
 - Die Simulation wendet bestätigte Blockänderungen selbst über `world.applyChanges` an und reicht die betroffenen Teilstücke in `chunks` weiter.
@@ -294,6 +301,11 @@ readState() → Checkpoint                                   unabhängige Kopie 
 - `sim/actions.js` [S] exportiert `createSimulation` und `baseRules` mit `block.set` und `block.remove`. `block.set` verbraucht ein Stück des gesetzten Blocks, `block.remove` schreibt den abgebauten Block gut.
 - Ablehnungsgründe als feste Kennungen: `unknown_actor`, `unknown_kind`, `stale_action`, `out_of_bounds`, `out_of_reach`, `occupied`, `blocked_by_actor`, `no_material`, `nothing_there`, `not_breakable`. Die Prüfung läuft in dieser Reihenfolge, soweit zutreffend.
 - Eine erstmals abgelehnte Aktion erzeugt ein Delta, das nur `lastActions` ändert. Eine wiederholte ID liefert das gespeicherte Ergebnis ohne Delta. Eine ältere ID liefert `stale_action` mit `rev: null` ohne Delta. Die Folge in [`actions-v1.json`](tests/fixtures/actions-v1.json) hält die erwarteten Ergebnisse fest.
+- **Laufender und bestätigter Stand.** `step()` liefert den laufenden Stand der Figuren. `readState()` liefert den Stand der letzten Revision. Vor jedem Zwischenstand ruft die Sitzung `flush()`.
+- **Reihenfolge am Eingang.** `unknown_actor` liefert `rev: null` ohne Delta. Die Wiederholung der zuletzt verbuchten ID wird vor `unknown_kind` erkannt. Verbucht wird nur eine ID, die größer ist als die zuletzt verarbeitete.
+- **Fehlerhafte Daten.** `submitAction` und `applyDelta` werfen bei falsch geformten Daten, fremder Welt oder fehlerhafter Regel und ändern dann nichts. Die Sitzung fängt das ab und gleicht neu ab.
+- **Bewegung.** `sim/movement.js` exportiert `WALK_SPEED` 4,3, `JUMP_SPEED` 9, `GRAVITY` 28, `MAX_FALL` 40, `PITCH_LIMIT` 1,55 und `MAX_DT` 0,1, dazu `lookDir`, `forwardOf`, `rightOf`, `eyeOf(pos, BODY)`, `bodyOverlapsCell(pos, cell, BODY)` und `stepActor`. Figuren behindern einander bei der Bewegung nicht.
+- **Hilfen für spätere Regeln** aus `sim/actions.js`: `REASONS`, `AIR`, `isCell`, `inReach`, `actorInCell`, `checkTarget`, `blockDef`. `sim/inventory.js` exportiert `inventoryOf`, `countOf`, `normalize`, `take`, `give`, `transfer` und `inventoryRecord`.
 - Die Sitzung legt eine neue Welt an: Welt-ID, zwei Figuren an `spawn.1` und `spawn.2`, Startmaterial. Die Gastgeberin spielt die Figur aus ihrem `hello`, das Gastprofil ohne Zuordnung übernimmt die andere.
 
 ### 8.5 · Darstellung

@@ -23,11 +23,11 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** Lieferungen der ersten Welle integrieren (0E, Teilschritt „Hof begehen und bauen“), sobald 0B-W, 0B-R, 0B-U und 0B-S vorliegen. Danach 0C-B Stufe 2 (Editor und Rundgang) vergeben.
+**Nächster Umsetzungsauftrag:** 0B-R, 0B-U und 0D-N integrieren, sobald sie vorliegen. Dann 0E, Teilschritt „Hof begehen und bauen“: `play.js` und `session.js` aus `plan/glimmertal/.lokal/entwurf-0e/` in den Hauptstand holen und an die echten Exporte anpassen. Danach 0C-B Stufe 2 (Editor und Rundgang) vergeben.
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
-**Zuletzt geprüfter Integrationsstand:** 0A, Commit `0dc7a00`, Store-Fassung 0.1, Läufe [0a/2026-12-02-01](glimmertal/berichte/0a/2026-12-02-01/BERICHT.md) und [0a/2026-12-02-02](glimmertal/berichte/0a/2026-12-02-02/BERICHT.md) (frische Arbeitskopie). Die App lässt sich im frischen Profil aus dem lokalen Store laden und öffnet das Startmenü. Dazu sind Editorablage (0C-P) und Ortsformat mit Entwurf und Hof Weidenhang (0C-B Stufe 1) zusammengeführt und gemeinsam geprüft: Lauf [0e/2026-12-02-01](glimmertal/berichte/0e/2026-12-02-01/BERICHT.md).
+**Zuletzt geprüfter Integrationsstand:** 0A, Commit `0dc7a00`, Store-Fassung 0.1, Läufe [0a/2026-12-02-01](glimmertal/berichte/0a/2026-12-02-01/BERICHT.md) und [0a/2026-12-02-02](glimmertal/berichte/0a/2026-12-02-02/BERICHT.md) (frische Arbeitskopie). Die App lässt sich im frischen Profil aus dem lokalen Store laden und öffnet das Startmenü. Dazu sind Editorablage (0C-P) und Ortsformat mit Entwurf und Hof Weidenhang (0C-B Stufe 1) zusammengeführt und gemeinsam geprüft: Lauf [0e/2026-12-02-01](glimmertal/berichte/0e/2026-12-02-01/BERICHT.md). Welt (0B-W) und Spielregeln (0B-S) sind zusammengeführt und laufen mit dem Hof und der echten Kollision: Lauf [0e/2026-12-02-02](glimmertal/berichte/0e/2026-12-02-02/BERICHT.md), 65 reine Prüfungen.
 
 **Integrationsadresse:** `http://127.0.0.1:8000/os.html` wie in Abschnitt 9.4. Am 02.12.2026 war Port 8000 zunächst durch einen anderen lokalen Server des Nutzers belegt, die Läufe von 0A liefen deshalb auf 8020. Der Nutzer hat den anderen Server am selben Tag gestoppt. Seitdem läuft die Integration auf 8000, und ab 0E entstehen alle Testprofile an diesem Ursprung.
 
@@ -35,11 +35,11 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 
 | Paket | Arbeitskopie unter `plan/glimmertal/.lokal/worktrees/` | Branch | Port | Stand |
 | --- | --- | --- | --- | --- |
-| 0B-W · Welt | `0b-w/` | `glimmer/0b-w` | 8001 | läuft seit 02.12.2026 |
+| 0B-W · Welt | `0b-w/` | `glimmer/0b-w` | 8001 | abgehakt am 02.12.2026 |
 | 0B-R · Darstellung | `0b-r/` | `glimmer/0b-r` | 8002 | läuft seit 02.12.2026 |
 | 0D-N · Verbindung | `0d-n/` | `glimmer/0d-n` | 8003 | läuft seit 02.12.2026 |
 | 0B-U · Bedienung | `0b-u/` | `glimmer/0b-u` | 8004 | läuft seit 02.12.2026 |
-| 0B-S · Spielregeln | `0b-s/` | `glimmer/0b-s` | 8005 | läuft seit 02.12.2026 |
+| 0B-S · Spielregeln | `0b-s/` | `glimmer/0b-s` | 8005 | abgehakt am 02.12.2026 |
 | 0C-P · Editorablage | `0c-p/` | `glimmer/0c-p` | 8006 | abgehakt am 02.12.2026 |
 | 0C-B · Baumeister, Stufe 1 | `0c-b/` | `glimmer/0c-b` | 8007 | abgehakt am 02.12.2026, Stufe 2 folgt nach W, R und U |
 
