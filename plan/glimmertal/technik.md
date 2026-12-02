@@ -15,6 +15,8 @@ assets/js/os/store/
     └── glimmer/
         ├── session.js            [I] Sitzungszustände und Verdrahtung
         ├── versions.js           [I] unterstützte Protokoll-, Welt- und Ortsformate
+        ├── state.js              [I] Zwischenstand anlegen, kanonische Form, Fingerabdruck, flüchtiger Speicher (bis 1P)
+        ├── play.js               [I] laufende Partie: Bildschleife, Teilstücke nachladen, Eingabe zu Aktionen, Nachrichten
         ├── place-format.js       [B] reine Ortsprüfung für Editor, Generator und Datei-Import
         ├── world/                [W] Daten und Abfragen der Blockwelt
         │   ├── coords.js             Weltgrenzen, Teilstücke, lokale Indizes
