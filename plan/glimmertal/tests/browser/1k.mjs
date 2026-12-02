@@ -251,8 +251,10 @@ try {
   // B greift ohne Licht zu
   const tb = await aimPoint(B, SEEDS_FACE);
   t.check('B hat das Bündel in Griffweite im Blick', tb?.blockId === 'block.seeds' && tb.hit.join() === SEEDS.join(), j(tb));
+  // Seit Phase 2 ersetzt der Hinweis am Fadenkreuz die Zielanzeige, wo „Benutzen“ etwas tut (technik.md 11.8)
   const lbl = await aimLabel(B);
-  t.check('die Zielanzeige sagt am Bündel „Benutzen“, nicht „Abbauen“', lbl?.verb === 'Benutzen' && /Saatgutbündel/.test(lbl.text), j(lbl));
+  const hintB = await B.page.evaluate((w) => { const el = document.querySelector(`${w} [data-glim-hint]`); return el && !el.hidden ? { control: el.dataset.control, text: el.dataset.text } : null; }, WIN);
+  t.check('am Bündel nennt der Hinweis, was „Benutzen“ tut, statt „Abbauen“ anzubieten', hintB?.control === 'use' && /Saat/.test(hintB.text) && lbl === null, j({ hintB, lbl }));
   await press(B, 'KeyQ');
   await until(B, (d) => !d.pending(), null, 4000);
   const early = { status: await hudStatus(B), last: await dbg(B, (d) => d.lastResult()) };
@@ -484,7 +486,7 @@ try {
   until_(7);
 
   // ====================================================================
-  part(8, 'reguläre Welt: Faden und Hof bleiben gesperrt');
+  part(8, 'gewöhnliche Welt: der Faden bleibt gesperrt, der Hof ist offen');
   // ====================================================================
   t.check('beide zurück im Startmenü', (await toMenu(B)) && (await toMenu(A)));
   await Promise.all([ses(A, (s) => s.settled()), ses(B, (s) => s.settled())]);
@@ -499,19 +501,41 @@ try {
   const c8 = await connect(A, B);
   t.check('A legt eine gewöhnliche Welt an, B tritt bei', c8.ok, `${c8.ms} ms`);
   await loaded(A);
+  await loaded(B);
   const s8 = await story(A);
   const grass = await dbg(A, (d) => { const me = d.me().pos.map(Math.floor); for (const [dx, dz] of [[-1, 2], [-2, 1], [-2, 2], [1, 2], [-1, -1]]) { const c = [me[0] + dx, me[1] - 1, me[2] + dz]; if (d.block(...c) === 'block.grass' && d.block(c[0], c[1] + 1, c[2]) === 'block.air') return c; } return null; });
+  const bar8 = await dbg(A, (d) => d.bar());
+  t.check('Startausstattung des Hofs in der Leiste: Holzhacke, Kanne und Möhrensaat', bar8.includes('item.tool.hoe.wood') && bar8.includes('item.tool.can.wood') && bar8.includes('item.seed.carrot'), j(bar8));
+  await press(A, `Digit${bar8.indexOf('item.tool.hoe.wood') + 1}`);
   const t8 = grass ? await aimCell(A, grass) : null;
   const last8 = j(await dbg(A, (d) => d.lastResult()));
   await press(A, 'KeyT');
-  await press(A, 'KeyQ');
-  await sleep(400);
-  const after8 = await story(A);
-  t.check('ohne Freischaltung tun T und Q nichts: kein Faden, kein Feld, keine Aktion', s8.ability.length === 0 && s8.step === null && j(await dbg(A, (d) => d.lastResult())) === last8 && j(after8.thread) === '{}' && after8.fields.length === 0 && t8?.blockId === 'block.grass' && (await block(A, t8.hit)) === 'block.grass', j({ grass, target: t8 }));
+  await sleep(300);
+  const afterT = await story(A);
+  t.check('ohne Freischaltung tut T nichts: kein Faden, keine Aktion', s8.ability.length === 0 && s8.step === null && j(await dbg(A, (d) => d.lastResult())) === last8 && j(afterT.thread) === '{}' && t8?.blockId === 'block.grass', j({ grass, target: t8, ability: s8.ability }));
   t.check('keine Schrittanzeige in einer gewöhnlichen Welt', (await hudStep(A)) === null && (await hudStep(B)) === null);
-  const direct = await dbg(A, (d, pos) => d.request('farm.till', { pos }), grass);
+  const direct = await dbg(A, (d, target) => d.request('thread.hold', { target }), [grass[0] + 0.5, grass[1] + 1, grass[2] + 0.5]);
   await until(A, (d) => !d.pending(), null, 3000);
-  t.check('auch die Regel selbst lehnt ab (locked)', direct === true && (await dbg(A, (d) => d.lastResult()))?.reason === 'locked');
+  t.check('auch die Regel selbst lehnt den Faden ab (locked)', direct === true && (await dbg(A, (d) => d.lastResult()))?.reason === 'locked', j(await dbg(A, (d) => d.lastResult())));
+  // Der Hof braucht seit Phase 2 keine Freischaltung: Q hackt, sät und gießt
+  await aimCell(A, grass);
+  const hint8 = await A.page.evaluate((w) => { const el = document.querySelector(`${w} [data-glim-hint]`); return el && !el.hidden ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }, WIN);
+  t.check('mit der Hacke in der Hand nennt der Hinweis am Gras „Hacken“', /Hacken/.test(hint8) && (await dbg(A, (d) => d.use()))?.kind === 'farm.till', hint8);
+  const energy0 = (await dbg(A, (d) => d.energy())).value;
+  await press(A, 'KeyQ');
+  const tilled8 = await storyIs(A, (s, key) => s.fields.includes(key), grass.join(','));
+  const tilled8B = await storyIs(B, (s, key) => s.fields.includes(key), grass.join(','));
+  t.check('Q hackt das Gras zu Ackerboden, auf beiden Geräten, und kostet Kraft', !!tilled8 && !!tilled8B && (await block(B, grass)) === 'block.soil' && (await dbg(A, (d) => d.energy())).value < energy0, `Kraft ${energy0} → ${(await dbg(A, (d) => d.energy())).value}`);
+  await aimCell(A, grass);
+  await press(A, 'KeyQ');
+  const sown8 = await storyIs(B, (s, key) => s.sown.includes(key), grass.join(','));
+  t.check('Q sät Möhren aus der Leiste, B sieht das besäte Beet', !!sown8 && (await block(A, grass)) === 'block.soil_sown' && (await seedsOf(A)) === 5, `Saat übrig: ${await seedsOf(A)}`);
+  const hof8 = await Promise.all([A, B].map((p) => p.page.evaluate((w) => {
+    const v = (sel) => { const el = document.querySelector(`${w} ${sel}`); return el && !el.hidden ? el.textContent.replace(/\s+/g, ' ').trim() : null; };
+    return { energy: v('[data-glim-energy]'), coins: v('[data-glim-coins]'), date: v('[data-glim-date]') };
+  }, WIN)));
+  t.check('beide lesen Kraft, Münzen und Datum des Hofs', hof8.every((h) => h.energy !== null && /100/.test(h.coins || '') && /1\. Frühling, Jahr 1/.test(h.date || '')), j(hof8));
+  t.check('beide Geräte stehen auf demselben Stand', !!(await sameLive(A, B)));
   await shot(A, '8-gewoehnliche-welt-A');
 } catch (err) {
   if (!(err instanceof Stop)) {
