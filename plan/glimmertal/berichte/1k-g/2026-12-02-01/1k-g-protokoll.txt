@@ -1,0 +1,23 @@
+# node --test plan/glimmertal/tests/unit/1k-g.test.mjs   (2026-12-02 15:37, v26.13.1)
+✔ Kapitel: Form nach 10.4, tief eingefroren, bei jedem Laden identisch (1.072541ms)
+✔ Kapitel: Texte warm und knapp, höchstens 120 Zeichen, ohne Tastennamen, Rollentexte für faden und holen (0.450042ms)
+✔ validateChapter: fadenprobe besteht, mit und ohne validatePlace, und kommt als dasselbe Objekt zurück (0.713166ms)
+✔ validateChapter: kaputte Kapitel nennen Feld und Grund (1.485208ms)
+✔ withChapter: Schritt nach jedem Eintrag der Folge wie erwartet, in derselben Revision, nie zurück (9.99075ms)
+✔ withChapter: reguläre Welt ohne story-Datensatz läuft unverändert durch (0.47275ms)
+✔ withChapter: mehrere Schritte in einem Zug, flush bleibt, Ablehnungen und Ergebnisse ohne Wechsel sind dieselben Objekte (0.332667ms)
+✔ withChapter: Sicht danach – Blöcke der Gruppe überlagern die Welt, value null entfernt, hasItem any und both (0.205709ms)
+✔ chapterView: Formen wie views in den Prüfdaten, Rolle aus dem aktiven Faden (0.30325ms)
+✔ Ort hofprobe: besteht validatePlace in Normalform, Anker und Bündel an den Stellen aus 10.4 (0.136334ms)
+✔ Echte Welt: Bündel in der Nische auf festem Boden, ohne Faden dunkel, Griffweite von saatgut (21.998167ms)
+✔ Echte Welt: vom Anker licht reicht die Sichtlinie auf die Ostseite des Bündels, der Faden beleuchtet es (0.80175ms)
+✔ Echte Welt: am Anker beet liegen mindestens sechs hackbare Grasfelder mit Luft darüber (0.801833ms)
+✔ Echte Welt: vom Startplatz über den Hofweg in den Stollen bis zur Nische begehbar (11.732542ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.083584
