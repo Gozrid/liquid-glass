@@ -1,0 +1,22 @@
+✔ Stile: jeder neue Block hat seinen Stil (Kennung ohne block.), jeder Stil ist bekannt (0.48175ms)
+✔ Stile: alle Blöcke paarweise unterscheidbar (oben und seitlich, Mittel, Streuung, Deckung) (2.566583ms)
+✔ Stile: mehrseitige Blöcke haben oben eine eigene Kachel, Zaun hat Lücken, Laub ist dicht genug (3.962625ms)
+✔ seasonOf: Gras 1, Laub 2, sonst 0; packMesh legt die Art in die oberen Bits des Leuchtbytes (0.313583ms)
+✔ mesh: block.water erzeugt keine Flächen, das Bett darunter bleibt sichtbar; Zaun und Laub im undurchsichtigen Netz (3.551417ms)
+✔ Wasser: Höhe nach Stufe, freie Zelle mit Oberseite und vier Seiten, keine Unterseite, von außen gegen den Uhrzeigersinn (0.916792ms)
+✔ Wasser: fallendes Wasser als volle Wand, ebene Stufen ohne Lücke, Ränder über Teilstückgrenzen deckungsgleich (0.503709ms)
+✔ Pflanzen: 16 Arten, je Stufe verschieden, Keim klein, reif mit Frucht in cropColor, Arten untereinander verschieden (2.969625ms)
+✔ Pflanzen: tot grau und geknickt, unbekannte Art neutral, Felder gegossen dunkler (1.732375ms)
+✔ Tiere: vier Arten verschieden, Zeichen bei ready, Laufen bewegt die Beine, im Stand nickt der Kopf (3.415667ms)
+✔ Arbeit an Stationen: in Arbeit Dampfwölkchen, fertig ein Zeichen; propParts verteilt, Unbekanntes ergibt nichts (0.330584ms)
+✔ Ruhe: Figur liegt auf dem Bett, Kopf am Kissen (−z), Decke, „Zzz“; ohne rest unverändert (0.914542ms)
+✔ Werkzeug: Hacke und Kanne in der Farbe der Stufe, Beutel für andere Gegenstände bleibt (0.72675ms)
+✔ Wetter: Sonne wie bisher, Regen und Gewitter mit Teilchen, Schnee, Nebel rückt heran, Blitz fest aus der Zeit (1.265291ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.680375

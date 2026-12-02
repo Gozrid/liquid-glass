@@ -10,14 +10,32 @@
 //     Positionen relativ zum Teilstück (0…16). Jede Fläche ist ein Viereck aus vier Ecken, Dreiecke (0,1,2) und (0,2,3),
 //     von außen gegen den Uhrzeigersinn. Licht je Ecke: oberes Halbbyte Himmel, unteres lokal (je 0–15).
 //   faces = { opaque, transparent, total } – Blockflächen vor dem Zusammenfassen (Prüfzahlen).
-// materialsFrom(blocks) → { count, clear: Uint8Array(65536) }   übertragbar, Nachricht init des Workers
+// materialsFrom(blocks) → { count, clear, skip, cut: Uint8Array(65536) }   übertragbar, Nachricht init des Workers
+//   clear  durchsichtig: Nachbarflächen bleiben sichtbar (BlockDef.transparent)
+//   skip   erzeugt selbst keine Flächen: Wasser (Stil oder Kennung 'water', technik.md 11.9). Alles Wasser kommt über
+//          renderer.setWater, die Flächen dahinter (Bachbett, Ufer) bleiben sichtbar.
+//   cut    Ausschnitt: durchsichtig für die Nachbarn, die eigenen Flächen landen aber im Teilnetz `opaque` und schreiben Tiefe
+//          (Zaun mit Lücken, Laub). Der Renderer verwirft dort Texel mit Deckkraft unter 0,5.
 // padIndex(x, y, z) → Index im 18³-Feld · SIZE = 16 · PAD = 18
 //
-// Regeln: Luft (Index 0) wird nie gezeichnet. Eine Fläche ist sichtbar, wenn der Nachbar durchsichtig ist und nicht derselbe
-// Block (Glas an Glas entfällt). Unbekannte Indizes gelten als undurchsichtig. Durchsichtige Blöcke landen im Teilnetz
-// `transparent`. Ecklicht: Mittel aus der Zelle vor der Fläche und ihren freien Nachbarn an dieser Ecke, abgedunkelt nach
-// der Zahl verdeckender Nachbarn (Umgebungsverdeckung). Zusammenfassen nur bei gleichem Material und gleichem Licht an allen
-// vier Ecken – so bleibt das Bild genau gleich.
+// Regeln: Luft (Index 0) und skip werden nie gezeichnet. Eine Fläche ist sichtbar, wenn der Nachbar durchsichtig ist und nicht
+// derselbe Block (Glas an Glas entfällt). Unbekannte Indizes gelten als undurchsichtig. Durchsichtige Blöcke landen im Teilnetz
+// `transparent`, Ausschnitte (cut) im Teilnetz `opaque`. Ecklicht: Mittel aus der Zelle vor der Fläche und ihren freien
+// Nachbarn an dieser Ecke, abgedunkelt nach der Zahl verdeckender Nachbarn (Umgebungsverdeckung). Zusammenfassen nur bei
+// gleichem Material und gleichem Licht an allen vier Ecken – so bleibt das Bild genau gleich.
+//
+// Wasserflächen (technik.md 11.4, 11.9):
+// buildWater(cells, chunkPos, { levelOf, lightOf } = {}) → { data: Uint8Array(16·V), quads, faces: { top, side }, cells }
+//   cells    water.cells([cx,cy,cz]) = [{ pos: [x,y,z] Welt, level 1…8 }…]; andere Einträge werden übergangen
+//   levelOf(x, y, z) → Stufe 0…8 in der ganzen Welt (auch Nachbarstücke); fehlt es, gelten nur die Zellen dieses Stücks
+//   lightOf(x, y, z) → Licht der Zelle (Himmel · 16 + lokal); fehlt es, volles Himmelslicht
+//   Je Ecke 16 Bytes: x, y, z als Float32 relativ zum Teilstück, dann Fläche (0…5 wie im Blocknetz), Licht, Merkmale
+//   (1 Oberfläche: wogt, 2 fallendes Wasser), Stufe. Vierecke wie im Blocknetz (0,1,2, 0,2,3), von außen gegen den Uhrzeigersinn.
+//   Höhe einer Zelle: waterHeight(level) = 0,06 + 0,105 · level (Stufe 8 fast voll, Stufe 1 flach). Zellen mit Wasser darüber
+//   (fallendes Wasser) reichen bis 1. Jede obere Ecke ist das Mittel der Wasserzellen, die sie teilen; so stoßen Nachbarn ohne
+//   Lücke aneinander, auch über Teilstückgrenzen. Seitenflächen schließen jede Stufe zum Nachbarn (Luft, Block oder niedrigeres
+//   Wasser) von dessen Kante bis zur eigenen. Oben gibt es eine Fläche, wenn darüber kein Wasser steht, unten keine.
+// waterHeight(level) · WATER_STRIDE = 16
 
 export const SIZE = 16;
 export const PAD = 18;
@@ -30,15 +48,24 @@ const ORD_NEG = [0, 3, 2, 1];
 export const padIndex = (x, y, z) => (x + 1) + PAD * ((z + 1) + PAD * (y + 1));
 
 const cache = new WeakMap();
-/** Materialtabelle für die Flächenwahl: clear[i] = 1 heißt durchsichtig (Nachbarflächen bleiben sichtbar). */
+const NONE = new Uint8Array(65536);
+const styleName = (def) => String(def?.style || String(def?.id || '').replace(/^block\./, ''));
+/** Materialtabelle für die Flächenwahl. Siehe Kopfkommentar. */
 export function materialsFrom(blocks) {
   if (blocks && blocks.clear instanceof Uint8Array) return blocks;
   if (blocks && typeof blocks === 'object' && cache.has(blocks)) return cache.get(blocks);
   const list = blocks?.list || [];
   const clear = new Uint8Array(65536);
+  const skip = new Uint8Array(65536);
+  const cut = new Uint8Array(65536);
   clear[0] = 1;                                     // Luft
-  list.forEach((def, i) => { if (def?.transparent) clear[i] = 1; });
-  const out = { count: list.length, clear };
+  list.forEach((def, i) => {
+    if (def?.transparent) clear[i] = 1;
+    const style = styleName(def);
+    if (i > 0 && style === 'water') skip[i] = 1;
+    if (def?.transparent && (style === 'fence' || style === 'leaves')) cut[i] = 1;
+  });
+  const out = { count: list.length, clear, skip, cut };
   if (blocks && typeof blocks === 'object') cache.set(blocks, out);
   return out;
 }
@@ -80,7 +107,10 @@ export function buildMesh(input, materials, { merge = true } = {}) {
   const { blocks, light } = input;
   if (!blocks || blocks.length !== PAD * PAD * PAD) throw new Error(`mesh: blocks braucht ${PAD ** 3} Einträge`);
   const lit = light && light.length === blocks.length ? light : new Uint8Array(blocks.length).fill(0xf0);   // ohne Licht: volles Himmelslicht
-  const { clear } = materialsFrom(materials);
+  const m = materialsFrom(materials);
+  const clear = m.clear;
+  const skip = m.skip instanceof Uint8Array ? m.skip : NONE;
+  const cut = m.cut instanceof Uint8Array ? m.cut : NONE;
   const out = [sink(), sink()];                    // 0 undurchsichtig, 1 durchsichtig
   const mask = new Int32Array(SIZE * SIZE);        // zusammenfassbare Flächen einer Schicht: (Material << 8 | Licht) + 1
   const c = [0, 0, 0];
@@ -138,10 +168,10 @@ export function buildMesh(input, materials, { merge = true } = {}) {
             const A = blocks[p];
             const m = j * SIZE + i;
             mask[m] = 0;
-            if (A === 0) continue;
+            if (A === 0 || skip[A]) continue;
             const B = blocks[p + step];
             if (!clear[B] || B === A) continue;
-            const pass = clear[A] ? 1 : 0;
+            const pass = clear[A] && !cut[A] ? 1 : 0;
             const s = out[pass];
             s.faces += 1;
             const F = p + step;
@@ -173,7 +203,7 @@ export function buildMesh(input, materials, { merge = true } = {}) {
             for (let y = 0; y < hgt; y += 1) mask.fill(0, (j + y) * SIZE + i, (j + y) * SIZE + i + wdt);
             const mat = (key - 1) >>> 8, l = (key - 1) & 255;
             flat[0] = flat[1] = flat[2] = flat[3] = l;
-            emit(out[clear[mat] ? 1 : 0], a, u, v, sign, plane, i, j, i + wdt, j + hgt, mat, flat);
+            emit(out[clear[mat] && !cut[mat] ? 1 : 0], a, u, v, sign, plane, i, j, i + wdt, j + hgt, mat, flat);
             i += wdt;
           }
         }
@@ -190,4 +220,110 @@ export function buildMesh(input, materials, { merge = true } = {}) {
     transparent,
     faces: { opaque: opaque.faces, transparent: transparent.faces, total: opaque.faces + transparent.faces },
   };
+}
+
+// ---------- Wasserflächen ----------
+export const WATER_STRIDE = 16;
+/** Höhe der Wasserfläche über dem Zellboden nach Stufe (1…8). */
+export const waterHeight = (level) => 0.06 + 0.105 * Math.max(0, Math.min(8, level));
+// Seiten in Achsenreihenfolge: [Achse, Richtung, Flächenkennung wie im Blocknetz (0 +x, 1 −x, 4 +z, 5 −z)]
+const WATER_SIDES = [[0, 1, 0], [0, -1, 1], [2, 1, 4], [2, -1, 5]];
+
+/** Wasserflächen eines Teilstücks. Siehe Kopfkommentar. */
+export function buildWater(cells, chunkPos, { levelOf = null, lightOf = null } = {}) {
+  const [ox, oy, oz] = (chunkPos || [0, 0, 0]).map((v) => (v | 0) * SIZE);
+  const own = new Map();
+  const list = [];
+  for (const c of Array.isArray(cells) ? cells : []) {
+    const p = c?.pos;
+    const level = Number(c?.level);
+    if (!Array.isArray(p) || p.length !== 3 || !p.every(Number.isInteger) || !(level >= 1)) continue;
+    const key = `${p[0]},${p[1]},${p[2]}`;
+    if (own.has(key)) continue;
+    own.set(key, Math.min(8, level));
+    list.push(p);
+  }
+  const lvl = levelOf || ((x, y, z) => own.get(`${x},${y},${z}`) || 0);
+  // Höhe einer Wasserzelle für ihre Nachbarn: mit Wasser darüber voll, sonst nach Stufe; 0 ohne Wasser
+  const fill = (x, y, z) => {
+    const l = lvl(x, y, z);
+    if (!(l > 0)) return 0;
+    return lvl(x, y + 1, z) > 0 ? 1 : waterHeight(l);
+  };
+  // obere Ecke (x, z ganzzahlige Eckpunkte) einer Zelle in Schicht y: Mittel der Wasserzellen, die sie teilen
+  const corner = (cx, y, cz) => {
+    let s = 0, n = 0;
+    for (const [dx, dz] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) {
+      const h = fill(cx + dx, y, cz + dz);
+      if (h > 0) { s += h; n += 1; }
+    }
+    return n ? s / n : 0;
+  };
+  // Ecken einer Zelle: [x0z0, x1z0, x1z1, x0z1]; Zellen mit Wasser darüber reichen überall bis 1
+  const tops = (x, y, z) => {
+    if (!(lvl(x, y, z) > 0)) return [0, 0, 0, 0];
+    if (lvl(x, y + 1, z) > 0) return [1, 1, 1, 1];
+    return [corner(x, y, z), corner(x + 1, y, z), corner(x + 1, y, z + 1), corner(x, y, z + 1)];
+  };
+
+  let cap = Math.max(16, list.length * 8);
+  let data = new Uint8Array(cap * WATER_STRIDE);
+  let f32 = new Float32Array(data.buffer);
+  let quads = 0, top = 0, side = 0;
+  const vert = (vi, x, y, z, face, light, flags, level) => {
+    const o = vi * WATER_STRIDE;
+    f32[o / 4] = x; f32[o / 4 + 1] = y; f32[o / 4 + 2] = z;
+    data[o + 12] = face; data[o + 13] = light; data[o + 14] = flags; data[o + 15] = level;
+  };
+  const quad = (pts, face, light, flags, level) => {
+    if ((quads + 1) * 4 > cap) {
+      cap *= 2;
+      const next = new Uint8Array(cap * WATER_STRIDE);
+      next.set(data);
+      data = next; f32 = new Float32Array(data.buffer);
+    }
+    for (let k = 0; k < 4; k += 1) {
+      const [x, y, z, surf] = pts[k];
+      vert(quads * 4 + k, x, y, z, face, light, flags | (surf ? 1 : 0), level);
+    }
+    quads += 1;
+  };
+  for (const [x, y, z] of list) {
+    const level = own.get(`${x},${y},${z}`);
+    const lx = x - ox, ly = y - oy, lz = z - oz;
+    const light = lightOf ? (lightOf(x, y, z) & 255) : 0xf0;
+    const fall = lvl(x, y + 1, z) > 0;
+    const h = tops(x, y, z);
+    const flags = fall ? 2 : 0;
+    const surf = (v) => v < 0.999;
+    if (!fall) {
+      // oben: Ecken x0z0, x0z1, x1z1, x1z0 (von oben gegen den Uhrzeigersinn)
+      quad([[lx, ly + h[0], lz, surf(h[0])], [lx, ly + h[3], lz + 1, surf(h[3])], [lx + 1, ly + h[2], lz + 1, surf(h[2])], [lx + 1, ly + h[1], lz, surf(h[1])]], 2, light, flags, level);
+      top += 1;
+    }
+    for (const [axis, dir, face] of WATER_SIDES) {
+      const nx = x + (axis === 0 ? dir : 0), nz = z + (axis === 2 ? dir : 0);
+      const n = tops(nx, y, nz);
+      // gemeinsame Kante: eigene Ecken a0, a1 und die gegenüberliegenden Ecken des Nachbarn n0, n1 (gleiche Punkte)
+      let a0, a1, b0, b1, p0, p1;
+      if (axis === 0) {
+        const xe = dir > 0 ? lx + 1 : lx;
+        if (dir > 0) { a0 = h[1]; a1 = h[2]; b0 = n[0]; b1 = n[3]; } else { a0 = h[0]; a1 = h[3]; b0 = n[1]; b1 = n[2]; }
+        p0 = [xe, lz]; p1 = [xe, lz + 1];
+      } else {
+        const ze = dir > 0 ? lz + 1 : lz;
+        if (dir > 0) { a0 = h[3]; a1 = h[2]; b0 = n[0]; b1 = n[1]; } else { a0 = h[0]; a1 = h[1]; b0 = n[3]; b1 = n[2]; }
+        p0 = [lx, ze]; p1 = [lx + 1, ze];
+      }
+      if (!(a0 > b0 + 1e-4 || a1 > b1 + 1e-4)) continue;
+      const lo0 = Math.min(a0, b0), lo1 = Math.min(a1, b1);
+      const P = (p, yy, s) => [p[0], ly + yy, p[1], s];
+      const q = [P(p0, lo0, false), P(p1, lo1, false), P(p1, a1, surf(a1)), P(p0, a0, surf(a0))];
+      // von außen gegen den Uhrzeigersinn: so liegt q für −x und +z, für +x und −z gespiegelt
+      const ccw = axis === 0 ? dir < 0 : dir > 0;
+      quad(ccw ? q : [q[1], q[0], q[3], q[2]], face, light, flags, level);
+      side += 1;
+    }
+  }
+  return { data: data.slice(0, quads * 4 * WATER_STRIDE), quads, faces: { top, side }, cells: list.length };
 }
