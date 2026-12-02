@@ -40,7 +40,7 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 0D-N · Verbindung | `0d-n/` | `glimmer/0d-n` | 8003 | läuft seit 02.12.2026 |
 | 0B-U · Bedienung | `0b-u/` | `glimmer/0b-u` | 8004 | läuft seit 02.12.2026 |
 | 0B-S · Spielregeln | `0b-s/` | `glimmer/0b-s` | 8005 | läuft seit 02.12.2026 |
-| 0C-P · Editorablage | `0c-p/` | `glimmer/0c-p` | 8006 | läuft seit 02.12.2026 |
+| 0C-P · Editorablage | `0c-p/` | `glimmer/0c-p` | 8006 | geliefert und zusammengeführt am 02.12.2026, Lauf mit echtem `validatePlace` offen |
 | 0C-B · Baumeister, Stufe 1 | `0c-b/` | `glimmer/0c-b` | 8007 | läuft seit 02.12.2026 |
 
 - [x] Idee und Eckdaten abgestimmt (02.12.2026)

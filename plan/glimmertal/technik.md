@@ -338,11 +338,16 @@ Am Computer fängt ein Klick in die Fläche den Mauszeiger ein. Linke Taste baut
 ### 8.8 · Speicher und Baumeister
 
 ```text
-save/db.js      openDb({ name = 'fableos-glimmer' }) → Promise<{ tx(stores, mode, fn) → Promise, close() }>
-save/drafts.js  createDrafts({ db, validatePlace, blocks }) → { loadDraft(placeId), putDraft(place), listDrafts(), deleteDraft(placeId) }
+save/db.js      openDb({ name = 'fableos-glimmer', upgrades, onVersionChange }) → Promise<{ version, stores, closed, tx, close() }>
+                tx(stores, mode, fn, { durability = 'strict' }) → Promise      löst erst nach `complete` mit dem Rückgabewert von fn
+                fn(t): t = { get, getAll, getAllKeys, count, put, add, delete, clear } je (store, …) → Promise, dazu t.abort()
+                UPGRADES[v] hebt das Schema von Fassung v auf v+1: nur anhängen. Fehler: GlimmerDbError mit `code`.
+save/drafts.js  createDrafts({ db, validatePlace, blocks }) → { loadDraft, putDraft, listDrafts, deleteDraft }
+                putDraft(place) → { placeId, savedAt } · loadDraft(placeId) → PlaceV1 oder null
+                listDrafts() → [{ placeId, savedAt }…] · deleteDraft(placeId) → boolean · Fehler: DraftError mit `code`, `field`, `reason`
 place-format.js validatePlace(value, blocks) → PlaceV1      unabhängige, normalisierte Kopie; Fehler tragen field und reason
 builder/draft.js createDraft(place) → { apply(change), undo(), redo(), canUndo, canRedo, toPlace() }
 change = { cells?: [{ pos: [x,y,z] lokal, blockId oder null }…], anchors?: [{ id, kind, pos oder null }…] }
 ```
 
-`blockId: null` entfernt die Zelle (der Untergrund erscheint wieder), `'block.air'` setzt eine ausdrückliche Luftzelle. `toPlace()` sortiert Zellen nach y, z, x und Anker nach ID. `loadDraft` liefert `null`, wenn es keinen Entwurf gibt.
+`blockId: null` entfernt die Zelle (der Untergrund erscheint wieder), `'block.air'` setzt eine ausdrückliche Luftzelle. `toPlace()` sortiert Zellen nach y, z, x und Anker nach ID. `loadDraft` liefert `null`, wenn es keinen Entwurf gibt. Die Ablage speichert die normalisierte Form von `validatePlace` und prüft sie beim Laden erneut. Die Normalisierung muss deshalb bei wiederholter Anwendung dasselbe Ergebnis liefern. Innerhalb von `fn` nur auf Anfragen der Transaktion warten, sonst endet sie vorzeitig (`tx_inactive`).

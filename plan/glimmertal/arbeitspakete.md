@@ -13,7 +13,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [ ] 0B-R · Darstellung (R)
 - [ ] 0B-U · Bedienung (U)
 - [ ] 0B-S · Spielregeln (S)
-- [ ] 0C-P · Editorablage (P)
+- [ ] 0C-P · Editorablage (P) · geliefert 02.12.2026, Commit `d9c3a53`, zusammengeführt in `e02cd93` · [Übergabe](berichte/0c-p/2026-12-02-02/BERICHT.md) · [Integrationslauf](berichte/0c-p/2026-12-02-03/BERICHT.md) · Haken nach dem Lauf mit `validatePlace` aus 0C-B
 - [ ] 0C-B · Baumeister (B) · Stufe 1 Datenmodell
 - [ ] 0C-B · Baumeister (B) · Stufe 2 Editor und Rundgang
 - [ ] 0D-N · Verbindung (N)

@@ -95,6 +95,7 @@ export default [
     features: ['Vorabfassung: Startmenü', 'Folgt: Hof begehen, Blöcke setzen und abbauen', 'Folgt: Baumeister für handgebaute Orte', 'Folgt: zu zweit über Einladungscodes, direkt von Gerät zu Gerät'],
     privacy: [],
     // Jede ausgelieferte Datei unter store/apps/glimmer/ steht hier (auch Worker und später geladene Inhalte).
-    parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/ui/start.js'],
+    parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/ui/start.js',
+      'glimmer/save/db.js', 'glimmer/save/drafts.js'],
   },
 ];
