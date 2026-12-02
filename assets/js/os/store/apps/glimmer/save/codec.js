@@ -1,5 +1,6 @@
 // codec.js — Glimmertal: Weltdokument (Zwischenstand, technik.md 8.4 und 9.1) prüfen, als Datei schreiben und lesen.
-// Rein: importiert versions.js, state.js und migrations.js, kein DOM. Läuft im Browser, im Worker und in Node. Eigentümer: P.
+// Rein: importiert versions.js, state.js, migrations.js und content/items.js, kein DOM. Läuft im Browser, im Worker und in
+// Node. Eigentümer: P. Vertrag: technik.md 9.2 und 11.10.
 // Dieselbe Hülle gilt für den Datei-Export und den vollständigen Abgleich (technik.md 9.2). Die Figurenzuordnung eines
 // Profils gehört nie hinein, sie steht im Weltdatensatz von world-store.js.
 //
@@ -20,11 +21,15 @@
 // Revision, Orte (validatePlace; Feld `places[i].place.<Feld des Orts>`, Grund aus PlaceError), Blockänderungen (ganze
 // Zahlen in den Grenzen, bekannte Blockkennung, jede Position einmal), genau zwei Figuren mit Platz 1 und 2, Uhr,
 // Datensätze (Sammlung → ID → Wert ungleich null; inventory und world.info in der Form aus 9.1 und 9.7), lastActions.
-// Die übrigen Sammlungen der Phase 1 (look, gesture, ghost) prüfen ihre Regeln; hier gilt nur die allgemeine Form.
+// Inventare (Posten und Leiste) tragen nur Kennungen, die knownItem (content/items.js) mit der übergebenen Blocktabelle
+// kennt, sonst unknown_item; es gibt keine feste Liste im Codec. world.info.content ist wahlfrei, eine ganze Zahl von 1 bis
+// CONTENT (migrations.js), größer ergibt too_new (diese App kennt den Inhaltsstand nicht), alles andere bad_record.
+// Die übrigen Sammlungen (look, gesture, ghost, die Hofdaten der Phase 2) prüfen ihre Regeln; hier gilt nur die allgemeine Form.
 
 import { VERSIONS, SUPPORTED } from '../versions.js';
 import { canonicalJson } from '../state.js';
-import { WorldError, migrateWorld } from './migrations.js';
+import { WorldError, migrateWorld, CONTENT } from './migrations.js';
+import { knownItem } from '../content/items.js';
 
 export { WorldError };
 
@@ -36,7 +41,7 @@ export const WORLD_REASONS = Object.freeze([
   'bad_json', 'not_world_file', 'not_object', 'format_mismatch', 'unsupported_format', 'too_new', 'bad_migration',
   'unsupported_generator', 'missing_field', 'unknown_field', 'bad_id', 'bad_seed', 'bad_bounds', 'bad_rev',
   'bad_place', 'duplicate_place', 'bad_edit', 'out_of_bounds', 'unknown_block', 'duplicate_pos',
-  'actor_count', 'bad_actor', 'bad_clock', 'bad_records', 'bad_record', 'bad_last_action',
+  'actor_count', 'bad_actor', 'bad_clock', 'bad_records', 'bad_record', 'bad_last_action', 'unknown_item',
 ]);
 
 const FIELDS = ['format', 'generator', 'worldId', 'seed', 'bounds', 'rev', 'places', 'blockEdits', 'actors', 'clock', 'records', 'lastActions'];
@@ -155,11 +160,16 @@ export function validateWorld(value, { blocks, validatePlace } = {}) {
     if (!isObj(coll)) fail(`records.${name}`, 'bad_records', 'Sammlung muss ein Objekt { ID: Wert } sein');
     for (const [id, v] of Object.entries(coll)) if (v === null) fail(`records.${name}.${id}`, 'bad_record', 'leerer Datensatz (null)');
   }
-  for (const [id, inv] of Object.entries(cp.records.inventory ?? {})) checkInventory(inv, `records.inventory.${id}`);
+  for (const [id, inv] of Object.entries(cp.records.inventory ?? {})) checkInventory(inv, `records.inventory.${id}`, blocks);
   if (cp.records.world?.info !== undefined) {
     const { info } = cp.records.world;
     if (!isObj(info) || typeof info.name !== 'string' || info.name.length < 1 || info.name.length > NAME_MAX) {
       fail('records.world.info', 'bad_record', `Weltname muss 1 bis ${NAME_MAX} Zeichen lang sein`);
+    }
+    if (info.content !== undefined) {
+      const c = info.content;
+      if (isInt(c) && c > CONTENT) fail('records.world.info.content', 'too_new', `Inhaltsstand ${c} ist neuer als ${CONTENT}. Bitte Glimmertal aktualisieren.`, { theirs: c });
+      if (!isInt(c) || c < 1) fail('records.world.info.content', 'bad_record', `Inhaltsstand muss eine ganze Zahl von 1 bis ${CONTENT} sein`);
     }
   }
 
@@ -175,11 +185,16 @@ export function validateWorld(value, { blocks, validatePlace } = {}) {
   return cp;
 }
 
-/** Inventar aus 9.7: { items: { [itemId]: anzahl ≥ 0 }, bar?: [itemId oder null × 9] }. */
-function checkInventory(inv, field) {
+/** Inventar aus 9.7: { items: { [itemId]: anzahl ≥ 0 }, bar?: [itemId oder null × 9] }, Kennungen aus knownItem. */
+function checkInventory(inv, field, blocks) {
   if (!isObj(inv) || !isObj(inv.items) || !Object.keys(inv).every((k) => k === 'items' || k === 'bar')) fail(field, 'bad_record', 'Inventar muss { items, bar? } sein');
-  for (const [item, n] of Object.entries(inv.items)) if (!isInt(n) || n < 0) fail(`${field}.items.${item}`, 'bad_record', 'Anzahl muss eine ganze Zahl ≥ 0 sein');
+  const unknown = (f, id) => fail(f, 'unknown_item', `unbekannter Gegenstand ${JSON.stringify(id)}`, { itemId: id });
+  for (const [item, n] of Object.entries(inv.items)) {
+    if (!isInt(n) || n < 0) fail(`${field}.items.${item}`, 'bad_record', 'Anzahl muss eine ganze Zahl ≥ 0 sein');
+    if (!knownItem(blocks, item)) unknown(`${field}.items.${item}`, item);
+  }
   if (inv.bar !== undefined && (!Array.isArray(inv.bar) || inv.bar.length !== BAR_SLOTS || !inv.bar.every((b) => b === null || typeof b === 'string'))) {
     fail(`${field}.bar`, 'bad_record', `Leiste muss ${BAR_SLOTS} Plätze aus Kennung oder null haben`);
   }
+  inv.bar?.forEach((b, i) => { if (b !== null && !knownItem(blocks, b)) unknown(`${field}.bar[${i}]`, b); });
 }
