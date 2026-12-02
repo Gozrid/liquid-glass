@@ -20,6 +20,22 @@
 //             durch Wände), [{ pos: Zelle, kind: 'lit', slot }] (goldener Schimmer), [{ pos: Punkt, kind: 'goal' }] (Ziel des Schritts)
 //     lights  [{ pos: [x,y,z], radius, strength 0…1 }] – höchstens MAX_LIGHTS Punktlichter, die nächsten zur Kamera zuerst.
 //             Wände verdecken sie nicht. Sie beleuchten Blöcke und Figuren.
+//   draw({ …, props, weather, season, skyOpen })   Hof (technik.md 11.9); fehlen alle vier, zeichnet draw wie in Phase 1
+//     props   [{ kind: 'field', pos, wet } | { kind: 'crop', pos, id, stage 0…3, dead } | { kind: 'animal', id, pos, yaw, mood,
+//             ready, key? } | { kind: 'job', pos, ready }] – Teile aus actors.js (propParts), instanziert gezeichnet; Pflanzen
+//             bleiben auf der GPU, solange sich Zelle, Art, Stufe, tot und Licht nicht ändern. key (wahlfrei) ordnet ein Tier
+//             über Bilder hinweg zu (Laufen aus der Ortsänderung), sonst das nächste Tier derselben Art.
+//     weather { kind: 'sun' | 'rain' | 'storm' | 'snow' | 'fog', strength 0…1 } – Look aus sky.js weatherLook: Himmel und Dunst
+//             grauer, Sichtweite kürzer, Regen und Schnee als Teilchen um die Kamera (an der Welt verankert), Gewitter mit
+//             Aufhellen (flashAt). Das Licht aus sky bleibt maßgeblich.
+//     season  'spring' | 'summer' | 'autumn' | 'winter' – färbt die grünen Texel von Gras und Laub (seasonOf), Frühling mit
+//             Blüten, Winter mit Schnee auf Gras und Laub. Fehlt es, bleiben die Kacheln unverändert.
+//     skyOpen (x, y, z) → bool (wahlfrei, wie world.skyTop): Teilchen nur unter freiem Himmel; fehlt es, überall.
+//     actors[i].rest { bed: [x,y,z] } liegende Figur auf dem Bett; actors[i].held mit Werkzeug: Hacke oder Kanne in der Stufenfarbe.
+//   setWater([cx,cy,cz], cells | null)   Wasserflächen eines Teilstücks aus water.cells ([{ pos, level }], 11.4); null entfernt
+//             sie. Netz aus mesh.js buildWater (Nachbarn über Teilstückgrenzen eingerechnet), durchscheinend nach den festen
+//             Flächen gezeichnet, mit Tiefentest, ohne Tiefe zu schreiben, Wellen im Shader. Licht aus dem eingereichten
+//             Lichtfeld. dropChunk lässt Wasser stehen; die Sitzung entfernt es mit setWater(pos, null).
 //   Helligkeit einer Fläche: das Größte aus Himmelslicht · sky.light (getönt mit sky.tint), lokalem Licht (warm), den
 //   Punktlichtern (warm) und minLight. Lokales Licht l = Wert/15 und Punktlicht f = 1 − Abstand/Radius wirken als l·(2 − l):
 //   nah fast voll, nach außen weich auslaufend, eine Laterne und ein gleich weit reichendes Punktlicht leuchten also gleich.
@@ -35,7 +51,8 @@
 //   lightAt(x, y, z) → { sky, local } (0–15) aus dem zuletzt eingereichten Lichtfeld; ohne Teilstück { sky: 15, local: 0 }
 //   resize(width, height, dpr = 1)   CSS-Größe und Pixeldichte → Größe der Zeichenfläche
 //   stats() → { chunks, pendingJobs, triangles, frameMs, mode, queued, inFlight, discarded, meshed, gpu: { buffers, vaos,
-//               textures, programs }, gpuBytes, cpuBytes, contextLosses, disposed }
+//               textures, programs }, gpuBytes, cpuBytes, contextLosses, disposed, water: { chunks, meshes, cells, quads },
+//               props, particles, weather }
 //   dispose()             beendet Worker und offene Aufträge, gibt alle GPU-Ressourcen frei; wiederholter Aufruf ist harmlos.
 //   mode() → 'worker' | 'main' | 'off'   ·   meshOf([cx,cy,cz]) → { jobId, faces, quads: { opaque, transparent } } oder null
 //
@@ -46,13 +63,17 @@
 // Kontextverlust: die gepackten Netze bleiben im Hauptspeicher und werden nach der Wiederherstellung neu hochgeladen.
 //
 // GPU-Format je Ecke 8 Bytes: x, y, z (0…16), Normale (0…5), Licht (Himmel·16 + lokal), eigenes Leuchten (0–15), Texturebene (u16).
-// Ein gemeinsamer Indexpuffer beschreibt alle Vierecke (0,1,2, 0,2,3). packMesh(teilnetz, layerOf, count, glow?) ist für
-// Prüfungen exportiert (glow aus glowOf(blocks), fehlt es: 0). MAX_LIGHTS = 4.
+// Ein gemeinsamer Indexpuffer beschreibt alle Vierecke (0,1,2, 0,2,3). packMesh(teilnetz, layerOf, count, glow?, season?) ist für
+// Prüfungen exportiert (glow aus glowOf(blocks), fehlt es: 0; season aus seasonOf(blocks) legt die Art 1 Gras, 2 Laub in die
+// oberen vier Bits des Leuchtbytes). MAX_LIGHTS = 4. SEASONS = ['spring', 'summer', 'autumn', 'winter'].
+// Programme, Puffer und VAOs für Hof, Wasser und Wetter entstehen erst beim ersten Gebrauch: ohne sie bleiben die Zählerstände
+// der Phase 1.
 
-import { buildMesh, materialsFrom, padIndex, SIZE } from './mesh.js';
-import { buildAtlas, kindOf, glowOf } from './atlas.js';
+import { buildMesh, materialsFrom, padIndex, SIZE, buildWater, WATER_STRIDE } from './mesh.js';
+import { buildAtlas, kindOf, glowOf, seasonOf } from './atlas.js';
 import { perspective, viewMatrix, mul, forward, right } from './camera.js';
-import { createBoxLayer, markParts } from './actors.js';
+import { createBoxLayer, markParts, INSTANCE_FLOATS } from './actors.js';
+import { weatherLook, weatherColor } from './sky.js';
 
 export const MAX_LIGHTS = 4;
 
@@ -63,8 +84,10 @@ const STRIDE = 8;
 const PER_CHUNK = 2;                                    // gleichzeitige Aufträge je Teilstück beim Worker
 const keyOf = (p) => `${p[0] | 0},${p[1] | 0},${p[2] | 0}`;
 
-/** Teilnetz aus buildMesh → 8 Bytes je Ecke für die GPU. */
-export function packMesh(sub, layerOf, count, glow = null) {
+export const SEASONS = Object.freeze(['spring', 'summer', 'autumn', 'winter']);
+
+/** Teilnetz aus buildMesh → 8 Bytes je Ecke für die GPU. season (seasonOf) setzt die oberen vier Bits des Leuchtbytes. */
+export function packMesh(sub, layerOf, count, glow = null, season = null) {
   const verts = sub.quads * 4;
   const out = new Uint8Array(verts * STRIDE);
   const { positions: p, normals: n, material: m, light: l } = sub;
@@ -76,7 +99,7 @@ export function packMesh(sub, layerOf, count, glow = null) {
     out[o] = p[i]; out[o + 1] = p[i + 1]; out[o + 2] = p[i + 2];
     out[o + 3] = nx > 0 ? 0 : nx < 0 ? 1 : ny > 0 ? 2 : ny < 0 ? 3 : nz > 0 ? 4 : 5;
     out[o + 4] = l[v];
-    out[o + 5] = glow && mat < count ? glow[mat] : 0;
+    out[o + 5] = (glow && mat < count ? glow[mat] : 0) | (season && mat < count ? season[mat] << 4 : 0);
     out[o + 6] = layer & 255; out[o + 7] = layer >> 8;
   }
   return out;
@@ -90,7 +113,7 @@ layout(location=3) in uint aLayer;
 layout(location=4) in uint aGlow;
 uniform mat4 uViewProj;
 uniform vec3 uOrigin;
-out vec2 vUV; flat out float vLayer; out float vSky; out float vLoc; flat out float vShade; flat out float vGlow; flat out vec3 vN; out vec3 vWorld;
+out vec2 vUV; flat out float vLayer; out float vSky; out float vLoc; flat out float vShade; flat out float vGlow; flat out vec3 vN; out vec3 vWorld; flat out float vKind;
 const vec3 N[6] = vec3[6](vec3(1.0, 0.0, 0.0), vec3(-1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, -1.0, 0.0), vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, -1.0));
 const float SHADE[6] = float[6](0.84, 0.84, 1.0, 0.58, 0.72, 0.72);
 void main() {
@@ -103,7 +126,8 @@ void main() {
   vSky = float(aLight >> 4u) / 15.0;
   vLoc = float(aLight & 15u) / 15.0;
   vShade = SHADE[k];
-  vGlow = float(aGlow) / 15.0;
+  vGlow = float(aGlow & 15u) / 15.0;
+  vKind = float(aGlow >> 4u);
   vN = n;
   vWorld = w;
   gl_Position = uViewProj * vec4(w, 1.0);
@@ -111,17 +135,53 @@ void main() {
 const FS = `#version 300 es
 precision highp float;
 precision mediump sampler2DArray;
-in vec2 vUV; flat in float vLayer; in float vSky; in float vLoc; flat in float vShade; flat in float vGlow; flat in vec3 vN; in vec3 vWorld;
+in vec2 vUV; flat in float vLayer; in float vSky; in float vLoc; flat in float vShade; flat in float vGlow; flat in vec3 vN; in vec3 vWorld; flat in float vKind;
 uniform sampler2DArray uTex;
 uniform vec3 uFog, uEye, uSkyC;
 uniform float uMin, uFogNear, uFogFar, uFogMax, uOpaque;
+uniform int uSeason;
 uniform vec4 uLP[4];
 uniform float uLS[4];
 uniform int uLN;
 out vec4 o;
 const vec3 WARM = vec3(1.0, 0.84, 0.6);
+float hash2(vec2 p) { p = fract(p * vec2(0.1031, 0.103)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+// Jahreszeit (11.9): färbt nur grüne Texel von Gras (vKind 1) und Laub (vKind 2); Erde am Grasrand bleibt, wie sie ist
+vec3 seasonal(vec3 c) {
+  float green = smoothstep(0.04, 0.14, c.g - max(c.r, c.b));
+  if (green <= 0.0) return c;
+  float l = dot(c, vec3(0.3, 0.59, 0.11));
+  bool top = vN.y > 0.5, grass = vKind < 1.5;
+  vec3 s = c;
+  if (uSeason == 0) {
+    s = c * vec3(1.04, 1.07, 0.88);
+    if (grass && top) {
+      float h = hash2(floor(vWorld.xz * 16.0));
+      if (h > 0.972) s = h > 0.988 ? vec3(1.0, 0.97, 0.9) : vec3(1.0, 0.86, 0.3);
+    }
+  } else if (uSeason == 1) {
+    s = c * vec3(0.84, 0.97, 0.66);
+  } else if (uSeason == 2) {
+    if (grass) {
+      // goldenes, noch leicht grünes Gras mit welken Flecken (je halber Block)
+      float h = hash2(floor(vWorld.xz * 2.0));
+      s = mix(c * vec3(1.0, 0.95, 0.75), vec3(l * 1.38, l * 1.16, l * 0.55), 0.42 + 0.3 * h);
+    }
+    else {
+      float h = hash2(floor(vWorld.xz) + floor(vWorld.y) * 7.13);
+      s = h < 0.4 ? vec3(l * 1.95, l * 0.95, l * 0.34) : h < 0.75 ? vec3(l * 1.75, l * 1.42, l * 0.38) : vec3(l * 1.9, l * 0.62, l * 0.36);
+    }
+  } else if (uSeason == 3) {
+    vec3 snow = vec3(0.9, 0.93, 0.98) * (0.9 + 0.3 * l);
+    if (grass) s = snow;
+    else s = top ? mix(vec3(l * 0.78, l * 1.02, l * 0.92), snow, 0.65) : vec3(l * 0.78, l * 1.02, l * 0.92);
+  }
+  return mix(c, s, green);
+}
 void main() {
   vec4 c = texture(uTex, vec3(vUV, vLayer));
+  if (uOpaque > 0.5 && c.a < 0.5) discard;          // Ausschnitt (Zaunlücken); undurchsichtige Kacheln haben überall 255
+  if (uSeason >= 0 && vKind > 0.5) c.rgb = seasonal(c.rgb);
   float a = mix(c.a, 1.0, uOpaque);
   if (a < 0.02) discard;
   float dist = distance(vWorld, uEye);
@@ -140,6 +200,70 @@ void main() {
   float f = smoothstep(uFogNear, uFogFar, dist) * uFogMax;
   vec3 fog = uFog * mix(0.15, 1.0, max(vSky, max(vLoc, vGlow)));
   o = vec4(mix(col, fog, f), a);
+}`;
+// Wasser (11.9): durchscheinend, Oberfläche wogt, Kräuseln mit der Zeit, fallendes Wasser als Wand mit Streifen nach unten
+const WVS = `#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in uvec4 aInfo;
+uniform mat4 uViewProj;
+uniform vec3 uOrigin;
+uniform float uTime;
+out vec3 vWorld; out float vSky; out float vLoc; flat out vec3 vN; flat out float vFall;
+const vec3 N[6] = vec3[6](vec3(1.0, 0.0, 0.0), vec3(-1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, -1.0, 0.0), vec3(0.0, 0.0, 1.0), vec3(0.0, 0.0, -1.0));
+void main() {
+  vec3 w = uOrigin + aPos;
+  if ((aInfo.z & 1u) != 0u) w.y += 0.018 * sin(w.x * 1.9 + uTime * 1.7) * cos(w.z * 1.6 - uTime * 1.3);
+  vWorld = w;
+  vSky = float(aInfo.y >> 4u) / 15.0;
+  vLoc = float(aInfo.y & 15u) / 15.0;
+  vN = N[int(aInfo.x)];
+  vFall = (aInfo.z & 2u) != 0u ? 1.0 : 0.0;
+  gl_Position = uViewProj * vec4(w, 1.0);
+}`;
+const WFS = `#version 300 es
+precision highp float;
+in vec3 vWorld; in float vSky; in float vLoc; flat in vec3 vN; flat in float vFall;
+uniform vec3 uWater, uFog, uEye, uSkyC, uSunDir;
+uniform float uMin, uFogNear, uFogFar, uFogMax, uTime, uSun;
+uniform vec4 uLP[4];
+uniform float uLS[4];
+uniform int uLN;
+out vec4 o;
+const vec3 WARM = vec3(1.0, 0.84, 0.6);
+void main() {
+  float t = uTime;
+  vec3 v = normalize(uEye - vWorld);
+  float ripple;
+  if (vN.y > 0.5) {
+    ripple = (sin(vWorld.x * 3.1 + t * 1.3 + sin(vWorld.z * 2.3 - t * 0.9) * 1.4) * 0.5 + 0.5)
+           * (sin(vWorld.z * 2.7 + t * 1.1 + sin(vWorld.x * 1.9 + t * 0.6)) * 0.5 + 0.5);
+  } else {
+    float along = vN.x != 0.0 ? vWorld.z : vWorld.x;
+    float speed = vFall > 0.5 ? 11.0 : 2.4;
+    ripple = (sin(vWorld.y * 6.0 + t * speed + sin(along * 5.0) * 2.0) * 0.5 + 0.5) * (0.6 + 0.4 * (sin(along * 9.0 + 1.7) * 0.5 + 0.5));
+  }
+  vec3 col = uWater * (0.84 + 0.32 * ripple);
+  float dist = distance(vWorld, uEye);
+  vec3 light = max(uSkyC * vSky, WARM * (vLoc * (2.0 - vLoc)));
+  light = max(light, vec3(uMin * mix(1.0, 0.55, smoothstep(8.0, 30.0, dist))));
+  for (int i = 0; i < 4; i++) {
+    if (i >= uLN) break;
+    vec3 d = uLP[i].xyz - vWorld;
+    float len = length(d);
+    float f = clamp(1.0 - len / uLP[i].w, 0.0, 1.0);
+    light = max(light, WARM * (uLS[i] * f * (2.0 - f)));
+  }
+  vec3 c = col * light * (vN.y > 0.5 ? 1.0 : 0.84);
+  if (vN.y > 0.5 && uSun > 0.0) {
+    vec3 r = reflect(-v, vN);
+    c += vec3(1.0, 0.95, 0.8) * pow(max(dot(r, uSunDir), 0.0), 48.0) * 0.55 * uSun * vSky;
+  }
+  if (vFall > 0.5) c = mix(c, vec3(0.9, 0.95, 1.0) * light, smoothstep(0.8, 1.0, ripple) * 0.55);
+  float fres = 1.0 - abs(dot(v, vN));
+  float a = (vN.y > 0.5 ? 0.56 : 0.5) + 0.3 * fres * fres + vFall * 0.14;
+  float f = smoothstep(uFogNear, uFogFar, dist) * uFogMax;
+  vec3 fog = uFog * mix(0.15, 1.0, max(vSky, vLoc));
+  o = vec4(mix(c, fog, f), mix(a, 1.0, f));
 }`;
 // Himmel: ein bildschirmfüllendes Dreieck, die Blickrichtung je Pixel aus der Kamerabasis
 const SKY_VS = `#version 300 es
@@ -199,7 +323,10 @@ export function createRenderer(canvas, {
   const materials = materialsFrom(blocks);
   const atlas = buildAtlas(blocks);
   const glow = glowOf(blocks);
+  const seasonKinds = seasonOf(blocks);
   const count = blocks.list.length;
+  const waterDef = blocks.list[blocks.index?.['block.water']] || null;
+  const waterColor = (waterDef?.color || [72, 132, 200]).map((v) => v / 255);
 
   // ---------- Zustand ----------
   const chunks = new Map();          // key → { pos, origin, ticket, jobId, shown, faces, cpu: { opaque, transparent }, gpu, quads, light }
@@ -222,6 +349,12 @@ export function createRenderer(canvas, {
   // ---------- GPU-Grundausstattung ----------
   let g = null;                      // { prog, u, sky: { prog, u }, tex, ibo }
   let boxes = null;
+  // Wasser (11.9): Zellen je Teilstück aus setWater, Stufen weltweit für die Nachbarschaft, Netze im Hauptspeicher und auf der GPU
+  const water = new Map();           // key → { pos, origin, cells, cpu, quads, faces, gpu, dirty, dist }
+  const levels = new Map();          // Zahlschlüssel der Zelle → Stufe
+  let wprog = null;                  // Wasserprogramm, erst mit dem ersten Wasser angelegt
+  let rainBuf = null;                // Instanzdaten der Wetterteilchen
+  const last = { weather: 'sun', particles: 0, props: 0, crops: 0, animals: 0, flash: 0 };
 
   function program(vsSrc, fsSrc, names) {
     const sh = (type, src) => {
@@ -244,7 +377,7 @@ export function createRenderer(canvas, {
   }
 
   function initGL() {
-    const { prog, u } = program(VS, FS, ['uViewProj', 'uOrigin', 'uSkyC', 'uMin', 'uTex', 'uFog', 'uEye', 'uFogNear', 'uFogFar', 'uFogMax', 'uOpaque', 'uLP', 'uLS', 'uLN']);
+    const { prog, u } = program(VS, FS, ['uViewProj', 'uOrigin', 'uSkyC', 'uMin', 'uTex', 'uFog', 'uEye', 'uFogNear', 'uFogFar', 'uFogMax', 'uOpaque', 'uLP', 'uLS', 'uLN', 'uSeason']);
     const sky = program(SKY_VS, SKY_FS, ['uRight', 'uUp', 'uFwd', 'uTan', 'uHorizon', 'uZenith', 'uSunDir', 'uMoonDir', 'uSun', 'uMoon', 'uStars', 'uTime']);
 
     const tex = gl.createTexture();
@@ -314,12 +447,77 @@ export function createRenderer(canvas, {
     c.gpu = { opaque: upload(c.cpu.opaque, c.quads.opaque), transparent: upload(c.cpu.transparent, c.quads.transparent) };
   }
 
+  // ---------- Wasser ----------
+  const cellKey = (x, y, z) => ((x + 32768) * 65536 + (y + 32768)) * 65536 + (z + 32768);
+  const levelOf = (x, y, z) => levels.get(cellKey(x, y, z)) || 0;
+  function uploadWater(w) {
+    if (w.gpu) { freePart(w.gpu); w.gpu = null; }
+    if (!w.cpu || !w.quads || lost || disposed || !g) return;
+    const vao = gl.createVertexArray();
+    const vbo = gl.createBuffer();
+    gpu.vaos += 1; gpu.buffers += 1;
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, w.cpu, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, WATER_STRIDE, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribIPointer(1, 4, gl.UNSIGNED_BYTE, WATER_STRIDE, 12);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.ibo);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    gpuBytes += w.cpu.byteLength;
+    w.gpu = { vao, vbo, quads: w.quads, bytes: w.cpu.byteLength };
+  }
+  function rebuildWater(w) {
+    const r = buildWater(w.cells, w.pos, { levelOf, lightOf: rawLight });
+    if (w.cpu) cpuBytes -= w.cpu.byteLength;
+    w.cpu = r.quads ? r.data : null;
+    if (w.cpu) cpuBytes += w.cpu.byteLength;
+    w.quads = r.quads;
+    w.faces = r.faces;
+    w.dirty = false;
+    uploadWater(w);
+  }
+  function markWater(pos) {
+    for (const [dx, dy, dz] of [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+      const w = water.get(keyOf([pos[0] + dx, pos[1] + dy, pos[2] + dz]));
+      if (w) w.dirty = true;
+    }
+  }
+  function dropWater(key) {
+    const w = water.get(key);
+    if (!w) return;
+    for (const c of w.cells) levels.delete(cellKey(c.pos[0], c.pos[1], c.pos[2]));
+    if (w.gpu) { freePart(w.gpu); w.gpu = null; }
+    if (w.cpu) cpuBytes -= w.cpu.byteLength;
+    water.delete(key);
+  }
+  function setWater(chunkPos, cells) {
+    if (disposed || !Array.isArray(chunkPos) || chunkPos.length !== 3) return;
+    const pos = [chunkPos[0] | 0, chunkPos[1] | 0, chunkPos[2] | 0];
+    const key = keyOf(pos);
+    dropWater(key);
+    const list = [];
+    const seen = new Set();
+    for (const c of Array.isArray(cells) ? cells : []) {
+      const p = c?.pos;
+      const level = Number(c?.level);
+      if (!Array.isArray(p) || p.length !== 3 || !p.every(Number.isInteger) || !(level >= 1)) continue;
+      const k = cellKey(p[0], p[1], p[2]);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      list.push({ pos: [p[0], p[1], p[2]], level: Math.min(8, level) });
+      levels.set(k, Math.min(8, level));
+    }
+    if (list.length) water.set(key, { pos, origin: [pos[0] * SIZE, pos[1] * SIZE, pos[2] * SIZE], cells: list, cpu: null, quads: 0, faces: null, gpu: null, dirty: true, dist: 0 });
+    markWater(pos);
+  }
+
   // ---------- Ergebnisse übernehmen ----------
   function deliver(job, r) {
     const c = chunks.get(job.key);
     if (disposed || !c || c.ticket !== job.ticket) { count$.discarded += 1; return; }
-    const opaque = packMesh(r.opaque, atlas.layerOf, count, glow);
-    const transparent = packMesh(r.transparent, atlas.layerOf, count, glow);
+    const opaque = packMesh(r.opaque, atlas.layerOf, count, glow, seasonKinds);
+    const transparent = packMesh(r.transparent, atlas.layerOf, count, glow, seasonKinds);
     if (c.cpu) cpuBytes -= c.cpu.opaque.byteLength + c.cpu.transparent.byteLength;
     c.cpu = { opaque, transparent };
     cpuBytes += opaque.byteLength + transparent.byteLength;
@@ -432,7 +630,9 @@ export function createRenderer(canvas, {
     lost = true;
     count$.contextLosses += 1;
     for (const c of chunks.values()) freeChunkGpu(c);
+    for (const w of water.values()) { if (w.gpu) freePart(w.gpu); w.gpu = null; }
     g = null;
+    wprog = null;
     boxes?.lose();
     gpu.buffers = gpu.vaos = gpu.textures = gpu.programs = 0;
     gpuBytes = 0;
@@ -443,6 +643,7 @@ export function createRenderer(canvas, {
     try {
       initGL();
       for (const c of chunks.values()) uploadChunk(c);
+      for (const w of water.values()) uploadWater(w);
     } catch (err) {
       console.error('[glimmer] Grafik ließ sich nicht wiederherstellen', err);
     }
@@ -456,7 +657,7 @@ export function createRenderer(canvas, {
   const frame = {
     viewProj: null, eye: [0, 0, 0], fog: [0.6, 0.78, 0.95], fogNear: fogFar * 0.45, fogFar, fogMax: 0.92, skyLight: 1, minLight,
     amb: [1, 1, 1], ambAt: null, lights: new Float32Array(MAX_LIGHTS * 4), strengths: new Float32Array(MAX_LIGHTS), lightCount: 0,
-    blocks, later: [], view: null,
+    blocks, later: [], view: null, skyC: [1, 1, 1], rawAt: null,
   };
   const WARM = [1, 0.84, 0.6];
   let skyC = [1, 1, 1];
@@ -512,7 +713,7 @@ export function createRenderer(canvas, {
     frame.lightCount = n;
   }
 
-  function drawSky(sky, cam, w, h, now) {
+  function drawSky(sky, cam, w, h, now, look = null) {
     const su = g.sky.u;
     const fov = cam.fovY || 1.2;
     const t = Math.tan(fov / 2);
@@ -520,16 +721,18 @@ export function createRenderer(canvas, {
     const f = forward(yaw, pitch), r = right(yaw);
     const up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
     const horizon = frame.fog;
-    const zenith = Array.isArray(sky?.zenith) ? sky.zenith : [horizon[0] * 0.72, horizon[1] * 0.84, horizon[2] * 0.97];
+    let zenith = Array.isArray(sky?.zenith) ? sky.zenith : [horizon[0] * 0.72, horizon[1] * 0.84, horizon[2] * 0.97];
+    if (look) zenith = weatherColor(zenith, look);
+    const clear = look ? 1 - look.grey * 0.95 : 1;     // bedeckt: Sonne, Mond und Sterne verblassen
     gl.useProgram(g.sky.prog);
     gl.uniform3fv(su.uRight, r); gl.uniform3fv(su.uUp, up); gl.uniform3fv(su.uFwd, f);
     gl.uniform2f(su.uTan, t * (w / h), t);
     gl.uniform3fv(su.uHorizon, horizon); gl.uniform3fv(su.uZenith, zenith);
     gl.uniform3fv(su.uSunDir, Array.isArray(sky?.sun) ? sky.sun : [0, 1, 0]);
     gl.uniform3fv(su.uMoonDir, Array.isArray(sky?.moon) ? sky.moon : [0, 1, 0]);
-    gl.uniform1f(su.uSun, Array.isArray(sky?.sun) ? 1 : 0);
-    gl.uniform1f(su.uMoon, Array.isArray(sky?.moon) ? 1 : 0);
-    gl.uniform1f(su.uStars, Number.isFinite(sky?.stars) ? Math.max(0, Math.min(1, sky.stars)) : 0);
+    gl.uniform1f(su.uSun, Array.isArray(sky?.sun) ? clear : 0);
+    gl.uniform1f(su.uMoon, Array.isArray(sky?.moon) ? clear : 0);
+    gl.uniform1f(su.uStars, Number.isFinite(sky?.stars) ? Math.max(0, Math.min(1, sky.stars)) * clear : 0);
     gl.uniform1f(su.uTime, now % 3600);
     gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
     gl.bindVertexArray(null);
@@ -551,16 +754,112 @@ export function createRenderer(canvas, {
     }
   }
 
-  function draw({ camera, actors = [], sky, time, marks = [], lights } = {}) {
+  // ---------- Wetterteilchen (11.9) ----------
+  const ih = (i, k) => {
+    let h = Math.imul(i ^ Math.imul(k + 1, 0x27d4eb2d), 0x9e3779b1);
+    h ^= h >>> 15; h = Math.imul(h, 0x85ebca77); h ^= h >>> 13;
+    return (h >>> 0) / 4294967296;
+  };
+  const wrap = (v, lo, span) => lo + ((((v - lo) % span) + span) % span);
+  /** Regen oder Schnee um die Kamera: an der Welt verankert (die Kamera läuft hindurch), nur wo skyOpen den Himmel frei meldet. */
+  function particles(look, cam, now, skyOpen) {
+    const snow = look.snow > 0;
+    const n = snow ? look.snow : look.rain;
+    const R = snow ? 12 : 14, H = snow ? 16 : 20;
+    if (!rainBuf || rainBuf.length < n * INSTANCE_FLOATS) rainBuf = new Float32Array(n * INSTANCE_FLOATS);
+    const e = cam.eye;
+    const open = typeof skyOpen === 'function' ? skyOpen : null;
+    const color = snow ? [0.96, 0.97, 1] : [0.7, 0.78, 0.92];
+    const alpha = snow ? 0.92 : 0.38;
+    const glowF = snow ? 0.35 : 0.25;
+    const lean = snow ? 0 : 0.14;                                   // Regen fällt leicht schräg
+    let k = 0;
+    for (let i = 0; i < n; i += 1) {
+      const speed = snow ? 1.1 + ih(i, 4) * 0.8 : 13 + ih(i, 4) * 5;
+      let x = wrap(ih(i, 1) * 2 * R, e[0] - R, 2 * R);
+      let z = wrap(ih(i, 2) * 2 * R, e[2] - R, 2 * R);
+      const y = wrap(ih(i, 3) * H - now * speed, e[1] - H * 0.45, H);
+      if (snow) { x += Math.sin(now * 1.1 + i) * 0.35; z += Math.cos(now * 0.9 + i * 1.3) * 0.35; }
+      const dx = x - e[0], dy = y - e[1], dz = z - e[2];
+      if (dx * dx + dy * dy + dz * dz < 0.8) continue;
+      if (open && !open(Math.floor(x), Math.floor(y), Math.floor(z))) continue;
+      const o = k * INSTANCE_FLOATS;
+      const m = rainBuf;
+      m.fill(0, o, o + 16);
+      if (snow) {
+        const s = 0.05 + ih(i, 5) * 0.035;
+        m[o] = s; m[o + 5] = s; m[o + 10] = s;
+      } else {
+        const sx = 0.018, sy = 0.42 + ih(i, 5) * 0.2;
+        m[o] = sx; m[o + 4] = lean * sy; m[o + 5] = sy; m[o + 10] = sx;
+      }
+      m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
+      m[o + 16] = color[0]; m[o + 17] = color[1]; m[o + 18] = color[2]; m[o + 19] = alpha;
+      m[o + 20] = 1; m[o + 21] = 0; m[o + 22] = glowF; m[o + 23] = 0;
+      k += 1;
+    }
+    return { data: rainBuf, count: k };
+  }
+
+  // ---------- Wasser zeichnen ----------
+  function drawWater(vp, e, now, sky, look) {
+    for (const w of water.values()) if (w.dirty) rebuildWater(w); else if (!w.gpu && w.cpu) uploadWater(w);
+    const list = [];
+    for (const w of water.values()) {
+      if (!w.gpu || !inView(w.origin)) continue;
+      const dx = w.origin[0] + 8 - e[0], dy = w.origin[1] + 8 - e[1], dz = w.origin[2] + 8 - e[2];
+      w.dist = dx * dx + dy * dy + dz * dz;
+      list.push(w);
+    }
+    if (!list.length) return 0;
+    if (!wprog) wprog = program(WVS, WFS, ['uViewProj', 'uOrigin', 'uTime', 'uWater', 'uFog', 'uEye', 'uSkyC', 'uSunDir', 'uMin', 'uFogNear', 'uFogFar', 'uFogMax', 'uSun', 'uLP', 'uLS', 'uLN']);
+    list.sort((a, b) => b.dist - a.dist);
+    const u = wprog.u;
+    gl.useProgram(wprog.prog);
+    gl.uniformMatrix4fv(u.uViewProj, false, vp);
+    gl.uniform1f(u.uTime, now % 3600);
+    gl.uniform3fv(u.uWater, waterColor);
+    gl.uniform3fv(u.uFog, frame.fog);
+    gl.uniform3fv(u.uEye, e);
+    gl.uniform3fv(u.uSkyC, skyC);
+    gl.uniform3fv(u.uSunDir, Array.isArray(sky?.sun) ? sky.sun : [0, 1, 0]);
+    gl.uniform1f(u.uSun, Array.isArray(sky?.sun) ? 1 - (look?.grey || 0) : 0);
+    gl.uniform1f(u.uMin, minLight);
+    gl.uniform1f(u.uFogNear, frame.fogNear);
+    gl.uniform1f(u.uFogFar, frame.fogFar);
+    gl.uniform1f(u.uFogMax, frame.fogMax);
+    gl.uniform4fv(u.uLP, frame.lights);
+    gl.uniform1fv(u.uLS, frame.strengths);
+    gl.uniform1i(u.uLN, frame.lightCount);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    let tris = 0;
+    for (const w of list) {
+      gl.uniform3f(u.uOrigin, w.origin[0], w.origin[1], w.origin[2]);
+      gl.bindVertexArray(w.gpu.vao);
+      gl.drawElements(gl.TRIANGLES, w.gpu.quads * 6, gl.UNSIGNED_INT, 0);
+      tris += w.gpu.quads * 2;
+    }
+    gl.bindVertexArray(null);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    return tris;
+  }
+
+  function draw({ camera, actors = [], sky, time, marks = [], lights, props, weather, season, skyOpen } = {}) {
     if (disposed || lost || !g) return;
     const t0 = performance.now();
     const cam = camera || { eye: [0, 2, 0], yaw: 0, pitch: 0, fovY: 1.2 };
-    const color = sky?.color || [0.62, 0.8, 0.95];
-    const skyLight = Number.isFinite(sky?.light) ? Math.max(0, Math.min(1, sky.light)) : 1;
-    const tint = Array.isArray(sky?.tint) ? sky.tint : [1, 1, 1];
-    skyC = [tint[0] * skyLight, tint[1] * skyLight, tint[2] * skyLight];
     const w = canvas.width || 1, h = canvas.height || 1;
     const now = Number.isFinite(time) ? time : performance.now() / 1000;
+    // Wetter (11.9): ohne weather genau wie bisher
+    const look = weather && typeof weather === 'object' ? weatherLook(weather, { time: now, fogFar }) : null;
+    const color = look ? weatherColor(sky?.color || [0.62, 0.8, 0.95], look) : sky?.color || [0.62, 0.8, 0.95];
+    const skyLight = Number.isFinite(sky?.light) ? Math.max(0, Math.min(1, sky.light)) * (look ? look.dim : 1) : (look ? look.dim : 1);
+    const tint = Array.isArray(sky?.tint) ? sky.tint : [1, 1, 1];
+    skyC = [tint[0] * skyLight, tint[1] * skyLight, tint[2] * skyLight];
+    if (look?.flash) skyC = skyC.map((v, i) => Math.min(1.3, v + look.flash * [0.6, 0.64, 0.75][i]));
+    const seasonIdx = SEASONS.indexOf(season);
+    last.weather = look ? look.kind : 'sun';
+    last.flash = look ? look.flash : 0;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
@@ -574,14 +873,19 @@ export function createRenderer(canvas, {
     const vp = mul(proj, viewMatrix(cam.eye, cam.yaw || 0, cam.pitch || 0));
     extractPlanes(vp);
     frame.viewProj = vp; frame.eye = cam.eye; frame.fog = color; frame.skyLight = skyLight;
+    frame.fogNear = look ? look.near : fogFar * 0.45;
+    frame.fogFar = look ? look.far : fogFar;
+    frame.fogMax = look ? look.fogMax : 0.92;
     frame.amb = [0, 1, 2].map((i) => Math.max(skyC[i], minLight));
     frame.ambAt = ambAt;
+    frame.skyC = skyC;
+    frame.rawAt = rawLight;
     frame.later.length = 0;
     frame.view = { eye: cam.eye, yaw: cam.yaw || 0, pitch: cam.pitch || 0, fovY: cam.fovY || 1.2, aspect: w / h };
     pickLights(lights, cam.eye);
 
     // 0 · Himmel
-    drawSky(sky, cam, w, h, now);
+    drawSky(sky, cam, w, h, now, look);
 
     visible.length = 0;
     const e = cam.eye;
@@ -606,12 +910,13 @@ export function createRenderer(canvas, {
       gl.uniform3fv(u.uFog, color);
       gl.uniform3fv(u.uEye, e);
       gl.uniform1f(u.uFogNear, frame.fogNear);
-      gl.uniform1f(u.uFogFar, fogFar);
+      gl.uniform1f(u.uFogFar, frame.fogFar);
       gl.uniform1f(u.uFogMax, frame.fogMax);
       gl.uniform1f(u.uOpaque, opaque ? 1 : 0);
       gl.uniform4fv(u.uLP, frame.lights);
       gl.uniform1fv(u.uLS, frame.strengths);
       gl.uniform1i(u.uLN, frame.lightCount);
+      gl.uniform1i(u.uSeason, seasonIdx);
     };
     const part = (c, p) => {
       gl.uniform3f(u.uOrigin, c.origin[0], c.origin[1], c.origin[2]);
@@ -620,7 +925,7 @@ export function createRenderer(canvas, {
       tris += p.quads * 2;
     };
 
-    // 1 · undurchsichtig, nah → fern
+    // 1 · undurchsichtig, nah → fern (Ausschnitte wie Zaun und Laub schreiben hier Tiefe)
     begin(true);
     for (const c of visible) if (c.gpu.opaque) part(c, c.gpu.opaque);
     gl.bindVertexArray(null);
@@ -635,6 +940,15 @@ export function createRenderer(canvas, {
       }
     }
     if (solid.length) tris += boxes.drawBoxes(solid, frame);
+    // 2a · Hof: Pflanzen, Tiere und Stationen in wenigen Instanzaufrufen; Durchscheinendes und Leuchten folgen in 4
+    let pr = null;
+    if (Array.isArray(props) && props.length) {
+      pr = boxes.drawProps(props, frame, now);
+      tris += pr.tris;
+    }
+    last.props = Array.isArray(props) ? props.length : 0;
+    // 2b · Wasser nach den festen Flächen, mit Tiefentest, ohne Tiefe zu schreiben, fern → nah
+    if (water.size) tris += drawWater(vp, e, now, sky, look);
 
     // 3 · durchsichtig, fern → nah, ohne Tiefe zu schreiben
     let any = false;
@@ -652,14 +966,20 @@ export function createRenderer(canvas, {
     gl.bindVertexArray(null);
 
     // 4 · durchscheinende Marken mit Tiefentest, additives Leuchten mit Tiefentest, danach Leuchtpunkte durch Wände
-    if (frame.later.length) {
+    const propSoft = pr?.soft?.count ? pr.soft : null, propGlow = pr?.glow?.count ? pr.glow : null;
+    const rain = look && (look.rain || look.snow) ? particles(look, cam, now, skyOpen) : null;
+    last.particles = rain ? rain.count : 0;
+    if (frame.later.length || propSoft || propGlow || rain?.count) {
       const soft = [], glow = [], xray = [];
       for (const p of frame.later) (p.xray ? xray : p.add ? glow : soft).push(p);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       if (soft.length) tris += boxes.drawBoxes(soft, frame);
-      if (glow.length) {
+      if (propSoft) tris += boxes.drawInstances('soft', propSoft.data, propSoft.count, frame);
+      if (rain?.count) tris += boxes.drawInstances('weather', rain.data, rain.count, frame);
+      if (glow.length || propGlow) {
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-        tris += boxes.drawBoxes(glow, frame, { add: true });
+        if (glow.length) tris += boxes.drawBoxes(glow, frame, { add: true });
+        if (propGlow) tris += boxes.drawInstances('glow', propGlow.data, propGlow.count, frame, { add: true });
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       }
       if (xray.length) {
@@ -682,6 +1002,12 @@ export function createRenderer(canvas, {
     if (captures.length) takeCaptures();
   }
 
+  function waterStats() {
+    let cells = 0, quads = 0, meshes = 0;
+    for (const w of water.values()) { cells += w.cells.length; quads += w.quads; if (w.gpu) meshes += 1; }
+    return { chunks: water.size, meshes, cells, quads };
+  }
+
   // ---------- Schnittstelle ----------
   return {
     submitChunk(input) {
@@ -700,6 +1026,7 @@ export function createRenderer(canvas, {
       if (c.light) cpuBytes -= c.light.byteLength;
       c.light = light;                                 // Lichtfeld für Figuren; der Worker erhält eine Kopie
       cpuBytes += light.byteLength;
+      if (water.has(key)) water.get(key).dirty = true; // Wasser übernimmt das Licht seiner Zellen
       queue.set(key, { key, ticket: c.ticket, chunkPos: pos, jobId: input.jobId, blocks: new Uint16Array(input.blocks), light });
       pump();
     },
@@ -715,6 +1042,7 @@ export function createRenderer(canvas, {
       chunks.delete(key);
     },
     draw,
+    setWater,
     capture({ maxWidth = 1600 } = {}) {
       if (disposed) return Promise.reject(new Error('renderer: freigegeben'));
       return new Promise((resolve, reject) => captures.push({ maxWidth: Number(maxWidth) > 0 ? Number(maxWidth) : 1600, resolve, reject }));
@@ -735,6 +1063,7 @@ export function createRenderer(canvas, {
         chunks: meshes, pendingJobs: queue.size + inFlight.size, triangles: count$.triangles, frameMs: count$.frameMs,
         mode, why, queued: queue.size, inFlight: inFlight.size, discarded: count$.discarded, meshed: count$.meshed, errors: count$.errors,
         gpu: { ...gpu, boxes: boxes ? boxes.objects() : 0 }, gpuBytes, cpuBytes, contextLosses: count$.contextLosses, disposed,
+        water: waterStats(), props: last.props, particles: last.particles, weather: last.weather,
       };
     },
     mode: () => mode,
@@ -758,11 +1087,17 @@ export function createRenderer(canvas, {
       inFlight.clear();
       for (const c of chunks.values()) freeChunkGpu(c);
       chunks.clear();
+      for (const w of water.values()) { if (w.gpu) freePart(w.gpu); w.gpu = null; }
+      water.clear();
+      levels.clear();
       cpuBytes = 0;
       if (g && !lost) {
         gl.deleteProgram(g.prog); gl.deleteProgram(g.sky.prog); gl.deleteTexture(g.tex); gl.deleteBuffer(g.ibo);
+        if (wprog) gl.deleteProgram(wprog.prog);
       }
       g = null;
+      wprog = null;
+      rainBuf = null;
       gpu.programs = gpu.textures = 0;
       gpu.buffers = Math.max(0, gpu.buffers - 1);
       gpuBytes = 0;

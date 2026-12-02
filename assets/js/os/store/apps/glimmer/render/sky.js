@@ -12,6 +12,8 @@
 // NIGHT_LIGHT   kleinster Wert von light: der unbeleuchtete Hofweg bleibt im Mondlicht erkennbar
 // SUNRISE, SUNSET   Minuten, zu denen die Sonne den Horizont kreuzt (05:30 und 20:30)
 //
+// Wetter (11.9): weatherLook, weatherColor, flashAt, WEATHER_KINDS – siehe Abschnitt am Ende der Datei.
+//
 // Weiche Übergänge: Stützpunkte für Nacht, Morgengrauen, Morgen, Tag, Abend und Dämmerung, dazwischen glatt gemischt.
 // Die Sonne geht im Osten (+X) auf und im Westen (−X) unter, der Mond folgt nachts derselben Bahn etwas flacher.
 
@@ -71,4 +73,49 @@ export function skyAt(minute) {
     tint: mix3(a.tint, b.tint, t),
     minute: m,
   };
+}
+
+// ---------- Wetter (technik.md 11.9) ----------
+// WEATHER_KINDS = ['sun', 'rain', 'storm', 'snow', 'fog']
+// weatherLook(weather, { time = 0, fogFar = 112 }) → { kind, strength, grey, dim, far, near, fogMax, flash, rain, snow }
+//   weather  { kind, strength: 0…1 } aus draw; fehlt es oder ist die Art unbekannt: Sonne (wie bisher)
+//   grey     0…1 wie stark Himmel und Dunst zur gleich hellen Graufarbe gehen (bedeckt), Sonne, Mond und Sterne verblassen mit
+//   dim      Faktor auf das Himmelslicht (Regen 0,82, Gewitter 0,7 bei voller Stärke): das Licht aus sky bleibt maßgeblich
+//   far, near, fogMax   Dunst: Nebel rückt bis 34 Blöcke heran (ab 4 Blöcken), Regen und Schnee auf gut die Hälfte bis zwei Drittel
+//   flash    0…1 Aufhellen bei Gewitter: in jedem Abschnitt von 6 s mit fester Wahrscheinlichkeit ein Doppelblitz (aus time)
+//   rain, snow   Zahl der Teilchen um die Kamera
+export const WEATHER_KINDS = Object.freeze(['sun', 'rain', 'storm', 'snow', 'fog']);
+const hash1 = (n) => { let h = Math.imul((n | 0) ^ 0x9e3779b9, 2654435761); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+
+/** Aufhellen eines Gewitters zur Zeit t (Sekunden), 0…1. */
+export function flashAt(t) {
+  const slot = Math.floor(t / 6);
+  if (hash1(slot * 3 + 1) > 0.5) return 0;
+  const start = slot * 6 + hash1(slot * 3 + 2) * 5;
+  const d = t - start;
+  if (d < 0 || d > 0.7) return 0;
+  return Math.max(Math.exp(-d * 16), d > 0.2 ? 0.75 * Math.exp(-(d - 0.2) * 9) : 0);
+}
+
+export function weatherLook(weather, { time = 0, fogFar = 112 } = {}) {
+  const kind = WEATHER_KINDS.includes(weather?.kind) ? weather.kind : 'sun';
+  const s = kind === 'sun' ? 0 : Number.isFinite(weather?.strength) ? Math.max(0, Math.min(1, weather.strength)) : 1;
+  const base = { kind, strength: s, grey: 0, dim: 1, far: fogFar, near: fogFar * 0.45, fogMax: 0.92, flash: 0, rain: 0, snow: 0 };
+  const lerp2 = (a, b) => a + (b - a) * s;
+  switch (kind) {
+    case 'rain': return { ...base, grey: 0.55 * s, dim: lerp2(1, 0.82), far: lerp2(fogFar, fogFar * 0.6), near: lerp2(fogFar * 0.45, fogFar * 0.15), rain: Math.round(900 * s) };
+    case 'storm': return { ...base, grey: 0.75 * s, dim: lerp2(1, 0.7), far: lerp2(fogFar, fogFar * 0.5), near: lerp2(fogFar * 0.45, fogFar * 0.1), rain: Math.round(1300 * s), flash: flashAt(time) * s };
+    case 'snow': return { ...base, grey: 0.45 * s, dim: lerp2(1, 0.92), far: lerp2(fogFar, fogFar * 0.6), near: lerp2(fogFar * 0.45, fogFar * 0.12), snow: Math.round(900 * s) };
+    case 'fog': return { ...base, grey: 0.7 * s, dim: lerp2(1, 0.9), far: lerp2(fogFar, 34), near: lerp2(fogFar * 0.45, 4), fogMax: lerp2(0.92, 1) };
+    default: return base;
+  }
+}
+
+/** Farbe unter Wetter: zur gleich hellen Graufarbe (leicht bläulich) gezogen, bei Blitz aufgehellt. */
+export function weatherColor(c, look) {
+  const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const grey = [l * 0.97 + 0.01, l * 1.0 + 0.01, l * 1.06 + 0.01];
+  const m = [0, 1, 2].map((i) => c[i] + (grey[i] - c[i]) * (look?.grey || 0));
+  const f = look?.flash || 0;
+  return f > 0 ? m.map((v, i) => v + ([0.8, 0.84, 0.95][i] - v) * f * 0.7) : m;
 }
