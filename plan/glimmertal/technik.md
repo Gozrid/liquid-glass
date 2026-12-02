@@ -602,7 +602,7 @@ render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), se
 
 - **Licht an der eigenen Figur.** Radius 6, Stärke 0,45 (`OWN_GLOW` in `play.js`) statt 4,5 und 0,3. Mit den alten Werten blieben Boden und Wand des Stollens in Griffweite unter der geforderten Helligkeit. Nachts liegt dadurch ein schwacher warmer Schein um die eigene Figur.
 - **Verborgene eigene Figur.** `actors[i].hidden: true` heißt: Die Figur wird nicht gezeichnet, zählt aber weiter für Gesten und Umarmungen. `play.js` setzt es für die eigene Figur in der Ich-Sicht und in der Schulterkamera, sobald das Auge der Kamera näher als `SELF_HIDE = 1,2` Blöcke am Kopf steht (Wand im Rücken). Die eigene `look`-Geste zeigt dann eine `beacon`-Marke am Ziel.
-- **Prüfhaken.** `play.debug.view()` liefert Auge, Blickrichtung und Art der Kamera des letzten Bilds, `play.debug.scene()` Himmel, Punktlichter und die Kennungen der gezeichneten Figuren. Beide gibt es nur mit `?glimmer-debug` im Adressfeld.
+- **Prüfhaken.** `play.debug.view()` liefert die Kamera des letzten Bilds (`{ eye, yaw, pitch, fovY }`), `play.debug.scene()` Himmel, Punktlichter und die Kennungen der gezeichneten Figuren. Prüfungen erreichen beide über `root._glimmer.session.play.debug`.
 - **Messwerte.** Im Stollen erreicht das Himmelslicht den Südgang bis z 7. Die Lichtprobe misst deshalb im Westgang. `minLight` lässt dort nur knappen Abstand zur Forderung (1,30 gegen 1,25).
 
 ### 9.5 · Figuren
