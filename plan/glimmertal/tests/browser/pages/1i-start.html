@@ -27,10 +27,10 @@ window.glim = {
   DEFAULT_WORLD_NAME, WORLD_NAME_MAX,
   calls: () => calls.splice(0),
   pending: () => calls.length,
-  /** mode 'plain': ohne Weltliste wie in Phase 0. Sonst mit Liste (worlds = null oder Array). */
-  mount(mode, worlds = null) {
+  /** mode 'plain': ohne Weltliste wie in Phase 0. Sonst mit Liste (worlds = null oder Array). probe: mit dem Weg „Hofprobe“. */
+  mount(mode, worlds = null, { probe = false } = {}) {
     off?.();
-    const ways = { onOpen: log('open'), onJoin: log('join'), onBuild: log('build'), stage: { label: 'Prüfung', note: 'Startmenü' } };
+    const ways = { onOpen: log('open'), onJoin: log('join'), onBuild: log('build'), ...(probe ? { onProbe: log('probe') } : {}), stage: { label: 'Prüfung', note: 'Startmenü' } };
     off = mode === 'plain' ? mountStart(root, ways)
       : mountStart(root, { ...ways, worlds, onNew: log('new'), onWorld: log('world'), onRemove: log('remove'), onExport: log('export'), onImport: log('import') });
   },

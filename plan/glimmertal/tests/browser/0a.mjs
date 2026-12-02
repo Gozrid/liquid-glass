@@ -24,7 +24,7 @@ try {
 
   const first = await inApp(p.page, (x) => ({ state: x?.session.state, ways: [...document.querySelectorAll('.glim-start-list button')].map((b) => [b.dataset.way, b.disabled]) }));
   t.check('Startmenü ist offen (Zustand menu)', first.state === 'menu', JSON.stringify(first));
-  t.check('Startmenü zeigt die drei Wege', first.ways.map((w) => w[0]).join() === 'open,join,build');
+  t.check('Startmenü zeigt die vier Wege (seit 1K mit der Hofprobe)', first.ways.map((w) => w[0]).join() === 'open,probe,join,build');
   const title = await p.page.textContent('.win[data-app="glimmer"] .glim-start h1');
   t.check('Titel „Glimmertal“', title.trim() === 'Glimmertal');
 

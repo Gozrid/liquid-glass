@@ -2,7 +2,7 @@
 // Rein: keine Importe, läuft im Browser und in Node (braucht nur crypto.subtle). Eigentümer: Integration (I).
 // Ab Phase 1 übernimmt save/codec.js das Dateiformat und save/world-store.js die Dauerhaltung; die Formen bleiben gleich.
 //
-// newWorld({ seed?, generator, bounds, places, startItems, tick?, name?, bar?, looks?, test? }) → Checkpoint (technik.md 8.4
+// newWorld({ seed?, generator, bounds, places, startItems, tick?, name?, bar?, looks?, test?, records? }) → Checkpoint (technik.md 8.4
 //                                            und 9.1), Revision 0, zwei Figuren an spawn.1/spawn.2. name, bar und looks legen die
 //                                            Datensätze der Phase 1 an (Weltname, Leiste, Aussehen je Platz), tick die Startzeit.
 //                                            test: true kennzeichnet eine Testwelt des Baumeisters an ihrer Welt-ID.
@@ -26,7 +26,7 @@ const token = (prefix) => {
 };
 
 /** Legt eine neue Welt an. places = [{ origin, place }…]; der erste Ort mit spawn.1 und spawn.2 bestimmt die Startplätze. */
-export function newWorld({ seed = crypto.getRandomValues(new Uint32Array(1))[0], generator, bounds, places, startItems = {}, tick = 0, name = null, bar = null, looks = null, test = false }) {
+export function newWorld({ seed = crypto.getRandomValues(new Uint32Array(1))[0], generator, bounds, places, startItems = {}, tick = 0, name = null, bar = null, looks = null, test = false, records: extra = null }) {
   const home = places.find(({ place }) => ['spawn.1', 'spawn.2'].every((id) => place.anchors.some((a) => a.id === id)));
   if (!home) throw new Error('Kein Ort mit den Ankern spawn.1 und spawn.2');
   const spot = (id) => {
@@ -42,7 +42,8 @@ export function newWorld({ seed = crypto.getRandomValues(new Uint32Array(1))[0],
     inventory[id] = bar ? { items: { ...startItems }, bar: [...bar] } : { items: { ...startItems } };
     if (looks?.[i + 1]) look[id] = { ...looks[i + 1] };
   });
-  const records = { inventory };
+  // extra: zusätzliche Sammlungen der neuen Welt (Kapitel, Freischaltungen), unverändert übernommen (technik.md 10.1)
+  const records = { ...(extra ? JSON.parse(JSON.stringify(extra)) : {}), inventory };
   if (looks) records.look = look;
   if (name) records.world = { info: { name: String(name) } };
   return {

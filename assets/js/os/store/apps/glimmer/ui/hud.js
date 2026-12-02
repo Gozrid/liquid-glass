@@ -1,12 +1,16 @@
 // hud.js — Glimmertal: Fadenkreuz, Schnellleiste, Meldungen, wartende Aktion, Zielanzeige, Uhr, Vorschlagsart, Sicherungsstand
-// und das Inventar. Eigentümer: Bedienung (U). Vertrag: technik.md 8.6, 9.10.
+// Schrittanzeige und das Inventar. Eigentümer: Bedienung (U). Vertrag: technik.md 8.6, 9.10, 10.5.
 //
 // mountHud(root, { blocks, onSlot? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
-//                                          setClock(uhr | null), setMode({ suggest }), setSave(state), dispose }
+//                                          setClock(uhr | null), setMode({ suggest }), setSave(state), setStep(view | null), dispose }
 //   blocks  = Blocktabelle { list, index } (8.2); Farbfelder aus blocks.list[n].color
 //   slots   = [{ blockId, count } | null …] höchstens 9, active = Platz 0…8; count: null = unbegrenzt (Baumeister), ohne Zahl.
 //             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0.
+//             blockId darf auch eine Kennung aus ITEMS sein (content/items.js, 10.5): Name und Farbe aus itemDef, runde Marke
+//             statt Würfelfeld, Platz mit data-kind="item" (Blöcke: data-kind="block").
 //   ziel    = { hit, adjacent, mode: 'break' | 'place', blockId? } – zeigt, welche Zelle die nächste Aktion trifft; null = neutral
+//             ziel.verb (wahlfrei, seit 1K): eigenes Verb der Zielanzeige statt „Abbauen“/„Setzen“, z. B. 'Benutzen' bei einem
+//             Block, der sich nicht abbauen, aber benutzen lässt; '' zeigt nur den Namen. Am Element steht es als data-verb.
 //   setStatus(text) zeigt eine kurze Meldung (Ablehnungskennungen aus 8.4 werden übersetzt, '' blendet aus)
 //   setPending(true) zeigt eine gesendete, noch nicht bestätigte Aktion
 //   onSlot(n)  optional: Tippen/Klicken auf einen Platz der Leiste (gleiche Bedeutung wie onAction('slot', n) aus input.js)
@@ -14,9 +18,17 @@
 //   setMode({ suggest })   zeigt die Vorschlagsart deutlich an: Hinweis oben links, Fadenkreuz und Zielanzeige in Hellblau
 //   setSave(state)  'saving' wird gesichert · 'local' auf diesem Gerät gesichert · 'both' auf beiden Geräten gesichert · 'error'
 //                   · 'idle' (oder Unbekanntes) blendet aus
+//   setStep(view)   Schritt eines Kapitels (View aus chapterView, 10.4) oben links unter Uhr und Sicherungsstand: Zähler, Titel,
+//                   Text und daneben die passende Bedienung (stepControl), am Computer mit Taste, bei Touch mit Flächenname.
+//                   Kennung [data-glim-step] mit data-step = view.id, data-role = view.role oder '', data-control, data-final.
+//                   Gleiche view noch einmal (auch als neues Objekt) ändert nichts am DOM, darf also je Bild gerufen werden.
+//                   Ein neuer Schritt hebt sich kurz hervor (data-fresh), ein Rollenwechsel tauscht nur den Text.
+//                   final: zeigt den Abschluss und blendet nach STEP_FADE ms aus (data-gone, hidden). null entfernt die Anzeige.
 //   dispose()  entfernt alle Elemente und Zeitgeber, mehrfach aufrufbar
 // targetMarks(ziel, mode = ziel.mode) → [{ pos, kind: 'hit' | 'adjacent' }]   rein: marks für renderer.draw (8.5)
 // reasonText(code) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · SAVE_TEXT
+// stepControl(view) → 'thread' | 'use' | 'both' | null   rein: Bedienung neben dem Schritt (view.control, sonst nach role)
+// slotDef(blocks, id) → { id, name, color, kind: 'block' | 'item' } | null   rein: Block (außer Luft) oder Gegenstand aus ITEMS
 //
 // mountInventory(root, { blocks, onBar(bar), onClose }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
 //   inventory = { items: { [itemId]: anzahl }, bar?: [itemId | null × 9] } (9.7). Fehlt bar oder ist sie ungültig, gilt fullBar().
@@ -37,6 +49,8 @@
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
+import { itemDef } from '../content/items.js';
+import { KEYS } from './input.js';
 
 /** Aus Ziel und Modus die Rahmen für den Renderer: Abbauen markiert den Treffer, Setzen die leere Nachbarzelle. */
 export function targetMarks(ziel, mode = ziel?.mode) {
@@ -61,6 +75,12 @@ export const REASONS = {
   invalid: 'Das passt so nicht.',
   too_many: 'Schon sehr viele Vorschläge – nimm erst welche an.',
   no_ghost: 'Hier ist kein Vorschlag.',
+  locked: 'Das geht hier noch nicht – starte die Hofprobe im Startmenü.',
+  no_sight: 'Etwas steht im Weg – such dir freie Sicht aufs Ziel.',
+  not_lit: 'Zu dunkel – erst muss jemand mit dem Faden hinleuchten.',
+  own_thread: 'Du leuchtest selbst – die andere greift zu, während du hältst.',
+  not_tillable: 'Hier geht kein Beet – such freies Gras ohne etwas darauf.',
+  not_soil: 'Säen geht nur auf Ackerboden – grab erst Gras um.',
 };
 export const reasonText = (code) => REASONS[code] || String(code ?? '');
 
@@ -71,6 +91,34 @@ export const SAVE_TEXT = {
   both: 'Auf beiden Geräten gesichert',
   error: 'Sichern fehlgeschlagen',
 };
+
+/** Was in einem Platz liegt: Block der Tabelle (außer Luft) oder Gegenstand aus ITEMS → { id, name, color, kind } oder null. */
+export function slotDef(blocks, id) {
+  if (typeof id !== 'string' || !id) return null;
+  const n = blocks?.index?.[id];
+  const b = Number.isInteger(n) && n > 0 ? blocks.list?.[n] : null;
+  if (b) return { id, name: b.name, color: b.color, kind: 'block' };
+  const item = itemDef(id);
+  return item ? { id, name: item.name, color: item.color, kind: 'item' } : null;
+}
+
+// ---------- Schrittanzeige (rein) ----------
+/** Nach dieser Zeit blendet der Abschluss eines Kapitels aus (ms). */
+export const STEP_FADE = 12000;
+const CONTROLS = ['thread', 'use', 'both'];
+/**
+ * Bedienung neben dem Schritt: view.control, wenn die Schrittfolge sie nennt ('thread' · 'use' · 'both' · null), sonst nach
+ * Rolle: Halterin ('light') Faden, die andere ('fetch') Benutzen, ohne aktiven Faden beides. Abschluss: keine.
+ */
+export function stepControl(view) {
+  if (!view || view.final) return null;
+  if (Object.hasOwn(view, 'control')) return CONTROLS.includes(view.control) ? view.control : null;
+  return view.role === 'light' ? 'thread' : view.role === 'fetch' ? 'use' : 'both';
+}
+const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control'];
+const sameStep = (a, b) => !!a && !!b && STEP_FIELDS.every((f) => (a[f] ?? null) === (b[f] ?? null));
+const keyName = (act) => String(KEYS[act] || '').replace(/^Key/, '');
+const CONTROL_NAME = { thread: 'Faden', use: 'Benutzen' };
 
 // ---------- Leiste ordnen (rein) ----------
 const BAR = 9;
@@ -154,7 +202,7 @@ function arrowFocus(box, key) {
 const OUT = '0 0 0 1px rgba(0, 0, 0, .55)';
 style('glimmer-hud', `
 .glim-hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; container-type: size; color: #fff;
-  font: 500 13px/1.25 system-ui, -apple-system, sans-serif; --slot: clamp(34px, 7.2cqw, 52px); }
+  font: 500 13px/1.25 system-ui, -apple-system, sans-serif; --slot: clamp(34px, min(7.2cqw, 9.5cqh), 52px); }
 .glim-hud-cross { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; opacity: .78; }
 .glim-hud-cross::before, .glim-hud-cross::after { content: ''; position: absolute; left: 50%; top: 50%; background: #fff; box-shadow: ${OUT}, 0 0 4px rgba(0, 0, 0, .5); border-radius: 1px; }
 .glim-hud-cross::before { width: 18px; height: 2px; margin: -1px 0 0 -9px; }
@@ -188,6 +236,11 @@ style('glimmer-hud', `
 .glim-hud-slot.is-active { transform: translateY(-3px); background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 2px #fff, 0 0 0 1.5px rgba(0, 0, 0, .6), 0 0 14px rgba(255, 226, 166, .55); }
 .glim-hud-swatch { position: absolute; inset: 22%; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35);
   background-image: linear-gradient(160deg, rgba(255, 255, 255, .32), transparent 46%, rgba(0, 0, 0, .28)); }
+.glim-hud-swatch.is-item, .glim-inv-sw.is-item { border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .4), 0 0 0 1.5px rgba(255, 255, 255, .5);
+  background-image: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .55) 0 12%, transparent 13%),
+    radial-gradient(circle at 62% 58%, rgba(60, 30, 0, .45) 0 7%, transparent 8%), radial-gradient(circle at 40% 66%, rgba(60, 30, 0, .45) 0 7%, transparent 8%),
+    radial-gradient(circle at 66% 34%, rgba(60, 30, 0, .45) 0 7%, transparent 8%), radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, .3)); }
+.glim-hud-swatch.is-item { inset: 25%; }
 .glim-hud-slot.is-empty .glim-hud-swatch { opacity: .32; }
 .glim-hud-count { position: absolute; right: 3px; bottom: 1px; font-size: 11px; font-weight: 700; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
 .glim-hud-key { position: absolute; left: 4px; top: 2px; font-size: 9px; opacity: .7; text-shadow: 0 0 2px #000; }
@@ -200,7 +253,7 @@ style('glimmer-hud', `
 .glim-hud.is-suggest .glim-hud-aim { box-shadow: inset 0 0 0 1.5px #9fd4ff; }
 .glim-hud.is-suggest .glim-hud-aim em { color: #cfe9ff; }
 .glim-hud-info { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(12px + env(safe-area-inset-top, 0px));
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 46%; }
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: calc(50% - 40px); }
 .glim-hud-pill { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 13px; background: rgba(10, 16, 26, .66);
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22), 0 4px 14px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); white-space: nowrap; }
@@ -221,6 +274,34 @@ style('glimmer-hud', `
 .glim-hud-save[data-state="both"] i { margin-right: 7px; }
 .glim-hud-save[data-state="error"] { background: rgba(120, 30, 20, .78); }
 .glim-hud-save[data-state="error"] i { background: #ff8a7a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.glim-hud-step { box-sizing: border-box; width: min(320px, calc(50cqw - 40px)); display: flex; flex-direction: column; gap: 3px; padding: 8px 12px 10px;
+  border-radius: 14px; border-left: 3px solid #f3c76b; background: rgba(10, 16, 26, .74); white-space: normal; overflow-wrap: break-word;
+  box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22), 0 4px 16px rgba(0, 0, 0, .35); text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: opacity .6s, transform .6s; }
+.glim-hud-step[hidden] { display: none; }
+.glim-hud-step header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.glim-hud-step-count { font-size: 11.5px; font-weight: 650; letter-spacing: .03em; color: #ffe2a6; }
+.glim-hud-step-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.glim-hud-step-text { margin: 0; font-size: 13px; line-height: 1.32; color: rgba(255, 255, 255, .9); }
+.glim-hud-step-do { display: flex; flex-wrap: wrap; gap: 4px; }
+.glim-hud-step-ctl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 9px; font-size: 12px; font-weight: 650;
+  background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); white-space: nowrap; }
+.glim-hud-step-ctl kbd { min-width: 18px; padding: 0 4px; border-radius: 5px; box-sizing: border-box; text-align: center; font: 700 11.5px/18px system-ui, sans-serif;
+  color: #1b2a36; background: #f6f1e4; box-shadow: 0 1.5px 0 rgba(0, 0, 0, .55); text-shadow: none; }
+.glim-hud-step-ctl i { display: none; width: 14px; height: 14px; margin: 2px 0 2px 2px; border-radius: 50%; border: 2px solid var(--ring, #fff);
+  background: rgba(14, 22, 34, .5); box-sizing: border-box; }
+.glim-hud-step-ctl[data-act="thread"] { --ring: #ffcf5a; }
+.glim-hud-step-ctl[data-act="use"] { --ring: #e6c2ff; }
+@media (hover: none), (pointer: coarse) { .glim-hud-step-ctl kbd { display: none; } .glim-hud-step-ctl i { display: block; } }
+.glim-input:has(> .glim-touch) .glim-hud-step-ctl kbd { display: none; }
+.glim-input:has(> .glim-touch) .glim-hud-step-ctl i { display: block; }
+.glim-hud-step[data-fresh] { animation: glim-hud-fresh 2.2s ease-out; }
+@keyframes glim-hud-fresh { 0% { transform: translateX(-10px); box-shadow: 0 0 0 2px #ffe2a6, 0 0 26px rgba(255, 214, 110, .9); background: rgba(70, 52, 18, .9); }
+  60% { transform: none; box-shadow: 0 0 0 2px rgba(255, 226, 166, .8), 0 0 20px rgba(255, 214, 110, .6); } }
+.glim-hud-step[data-final="true"] { border-left-color: #a6ec9a; }
+.glim-hud-step[data-final="true"] .glim-hud-step-count { color: #c8f5bf; }
+.glim-hud-step[data-gone] { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .glim-hud-step[data-fresh] { animation: none; box-shadow: 0 0 0 2px #ffe2a6; } .glim-hud-step { transition: none; } }
 
 .glim-inv { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 16px; box-sizing: border-box;
   background: rgba(6, 10, 18, .5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: #f6f1e4;
@@ -249,6 +330,8 @@ style('glimmer-hud', `
 .glim-inv-empty { padding: 14px; border-radius: 14px; background: rgba(0, 0, 0, .2); text-align: center; }
 .glim-inv-sw { flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--c, transparent); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35);
   background-image: linear-gradient(160deg, rgba(255, 255, 255, .32), transparent 46%, rgba(0, 0, 0, .28)); }
+.glim-inv-items .glim-inv-sw.is-item { width: 30px; height: 30px; margin: 2px; }
+.glim-inv-bar button .glim-inv-sw.is-item { width: 50%; height: 50%; }
 .glim-inv-bar { display: grid; grid-template-columns: repeat(9, minmax(44px, 1fr)); gap: 6px; }
 .glim-inv-bar button { position: relative; aspect-ratio: 1; padding: 0; border-radius: 12px; display: grid; place-items: center; }
 .glim-inv-bar button .glim-inv-sw { width: 58%; height: 58%; }
@@ -263,7 +346,7 @@ style('glimmer-hud', `
 const rgb = (c) => (Array.isArray(c) ? `rgb(${c[0]} ${c[1]} ${c[2]})` : 'transparent');
 
 export function mountHud(root, { blocks, onSlot = null } = {}) {
-  const def = (id) => blocks?.list?.[blocks.index?.[id]] || null;
+  const def = (id) => slotDef(blocks, id);
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
   let gone = false;
@@ -286,6 +369,7 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
   const saveText = h('span');
   const save = h('div.glim-hud-pill.glim-hud-save', { hidden: true, role: 'status', 'aria-live': 'polite', dataset: { state: 'idle' } }, h('i'), saveText);
   const info = h('div.glim-hud-info', clock, mode, save);
+  let step = null;             // { el, view, timer, fresh }
   let suggest = false;
   const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, cross, aim, info, status, name, bar);
   root.append(el);
@@ -307,9 +391,51 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
     if (mode === 'break') what = def(target.blockId)?.name || '';
     else if (suggest) what = def(slots[active]?.blockId)?.name || '';
     else { const s = slots[active]; what = s && (s.count === null || s.count > 0) ? def(s.blockId)?.name || '' : 'kein Material'; }
-    const verb = suggest ? (mode === 'break' ? 'Vorschlag entfernen' : 'Vorschlagen') : mode === 'break' ? 'Abbauen' : 'Setzen';
-    aim.replaceChildren(verb, what ? ' · ' : '', what ? h('em', what) : '');
+    // Ein Gegenstand ohne Block (Saat) wird nicht gesetzt, sondern benutzt (10.7)
+    const item = mode === 'place' && !suggest && def(slots[active]?.blockId)?.kind === 'item';
+    const own = !suggest && typeof target.verb === 'string';                 // die Sitzung nennt das Verb selbst (ziel.verb)
+    const verb = own ? target.verb : suggest ? (mode === 'break' ? 'Vorschlag entfernen' : 'Vorschlagen') : mode === 'break' ? 'Abbauen' : item ? 'Benutzen' : 'Setzen';
+    aim.replaceChildren(verb, verb && what ? ' · ' : '', what ? h('em', what) : '');
+    aim.dataset.verb = verb;
     aim.classList.add('is-on');
+  }
+  function dropStep() {
+    if (!step) return;
+    for (const t of [step.timer, step.fresh]) { clearTimeout(t); timers.delete(t); }
+    step.el?.remove();
+    step = null;
+  }
+  /** Schrittanzeige zeichnen; fresh: neuer Schritt (hervorheben, beim Abschluss Ausblenden planen). */
+  function drawStep(fresh) {
+    const v = step.view;
+    const ctl = stepControl(v);
+    const chip = (act) => h('span.glim-hud-step-ctl', { dataset: { act } },
+      h('kbd', { dataset: { dev: 'key' }, title: `Taste ${keyName(act)}` }, keyName(act)), h('i', { dataset: { dev: 'touch' }, 'aria-hidden': 'true' }),
+      h('span', CONTROL_NAME[act]));
+    const count = v.final ? `${v.chapterName || 'Kapitel'} geschafft` : `Schritt ${v.index} von ${v.count}`;
+    const doEl = ctl ? h('span.glim-hud-step-do', { 'aria-label': `Bedienung: ${ctl === 'both' ? 'Faden oder Benutzen' : CONTROL_NAME[ctl]}` },
+      ...(ctl === 'both' ? ['thread', 'use'] : [ctl]).map(chip)) : null;
+    let el = step.el;
+    if (!el) { el = step.el = h('section.glim-hud-step', { role: 'status', 'aria-live': 'polite' }); info.append(el); }
+    el.setAttribute('aria-label', `${v.chapterName || 'Kapitel'}: ${count}`);
+    Object.assign(el.dataset, { glimStep: '', step: String(v.id ?? ''), role: v.role || '', control: ctl || '', final: String(!!v.final), chapter: String(v.chapterId ?? '') });
+    el.replaceChildren(h('header', h('span.glim-hud-step-count', count), doEl), h('b.glim-hud-step-title', String(v.title ?? '')),
+      v.text ? h('p.glim-hud-step-text', String(v.text)) : '');
+    if (!fresh) return;                                       // Rollenwechsel: nur der Inhalt, keine neue Hervorhebung
+    delete el.dataset.gone;
+    el.hidden = false;
+    delete el.dataset.fresh;
+    void el.offsetWidth;                                      // Hervorhebung neu starten
+    el.dataset.fresh = '';
+    const s = step;
+    s.fresh = later(() => { delete el.dataset.fresh; }, 2400);
+    if (v.final) {
+      s.timer = later(() => {
+        s.faded = true;
+        el.dataset.gone = '';
+        s.timer = later(() => { if (s.faded) el.hidden = true; }, 700);
+      }, STEP_FADE);
+    }
   }
   function showName() {
     const s = slots[active];
@@ -335,12 +461,12 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
         const free = !!s && s.count === null;          // unbegrenzt: keine Zahl, nie leer
         const count = s ? s.count | 0 : 0;
         return h('button.glim-hud-slot', {
-          type: 'button', tabIndex: -1, dataset: { slot: i, block: s?.blockId || '' },
+          type: 'button', tabIndex: -1, dataset: { slot: i, block: s?.blockId || '', kind: d?.kind || '' },
           class: [i === active ? 'is-active' : '', !s || (!free && count <= 0) ? 'is-empty' : ''].filter(Boolean).join(' '),
           'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${count}`) : 'leer'}`, 'aria-pressed': String(i === active),
         },
         h('span.glim-hud-key', String(i + 1)),
-        d ? h('span.glim-hud-swatch', { style: { '--c': rgb(d.color) } }) : null,
+        d ? h('span.glim-hud-swatch', { class: d.kind === 'item' ? 'is-item' : '', style: { '--c': rgb(d.color) } }) : null,
         d && !free ? h('span.glim-hud-count', String(count)) : null);
       }));
       if (moved || before !== slots[active]?.blockId) showName();
@@ -389,6 +515,20 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
       save.dataset.state = text ? state : 'idle';
       saveText.textContent = text || '';
     },
+    setStep(view) {
+      if (gone) return;
+      if (!view || typeof view !== 'object') { dropStep(); return; }
+      if (step && sameStep(step.view, view)) return;          // je Bild gerufen: gleiche Sicht ändert nichts
+      const fresh = !step || step.view.chapterId !== view.chapterId || step.view.id !== view.id;
+      if (!step) { step = { el: null, view: null, timer: 0, fresh: 0, faded: false }; }
+      if (fresh) {
+        for (const t of [step.timer, step.fresh]) { clearTimeout(t); timers.delete(t); }
+        step.faded = false;
+      }
+      // Kopie der Felder; control nur, wenn die view es nennt (sonst gilt die Rolle, stepControl)
+      step.view = STEP_FIELDS.reduce((o, f) => (f !== 'control' || Object.hasOwn(view, f) ? ((o[f] = view[f] ?? null), o) : o), {});
+      drawStep(fresh);
+    },
     dispose() {
       if (gone) return;
       gone = true;
@@ -402,7 +542,7 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
 
 export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {} } = {}) {
   const order = blocks?.index || {};
-  const def = (id) => blocks?.list?.[order[id]] || null;
+  const def = (id) => slotDef(blocks, id);
   const nameOf = (id) => def(id)?.name || id;
   let gone = false;
   let shown = false;
@@ -425,7 +565,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   const el = h('div.glim-inv', { hidden: true, dataset: { glimUi: '', view: 'inventory', open: 'false', sel: '' } }, box);
   root.append(el);
 
-  const swatch = (id) => h('span.glim-inv-sw', { style: { '--c': rgb(def(id)?.color) } });
+  const swatch = (id) => { const d = def(id); return h('span.glim-inv-sw', { class: d?.kind === 'item' ? 'is-item' : '', dataset: { kind: d?.kind || '' }, style: { '--c': rgb(d?.color) } }); };
   const keyOf = (b) => (b?.dataset.act === 'item' ? `item:${b.dataset.item}` : b?.dataset.act === 'slot' ? `slot:${b.dataset.slot}` : b?.dataset.act || '');
   function render() {
     const focused = el.contains(document.activeElement) ? keyOf(document.activeElement) : '';

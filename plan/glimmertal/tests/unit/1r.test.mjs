@@ -293,7 +293,8 @@ test('Laterne: eigene, helle Kachel; Leuchten steht im Packformat', () => {
 // ---------- Modulgrenzen ----------
 test('render/: nur relative Importe, nur reine Inhalte, Worker nur mit mesh.js, Kopfkommentare', () => {
   const dir = path.join(APPS, 'glimmer/render');
-  const allowed = new Set(['../content/looks.js', '../content/gestures.js', '../content/blocks.js']);
+  // 1K-R: ../content/items.js (reine Tabelle) für die Farbe gehaltener Gegenstände (technik.md 10.6)
+  const allowed = new Set(['../content/looks.js', '../content/gestures.js', '../content/blocks.js', '../content/items.js']);
   for (const name of fs.readdirSync(dir).filter((n) => n.endsWith('.js'))) {
     const src = fs.readFileSync(path.join(dir, name), 'utf8');
     assert.match(src.split('\n')[0], new RegExp(`^// ${name.replace('.', '\\.')} — Glimmertal`), `${name}: Kopfkommentar`);

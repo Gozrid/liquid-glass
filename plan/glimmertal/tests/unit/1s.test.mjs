@@ -542,7 +542,9 @@ test('Gleichstand: actions-v2 läuft auf Gastgeberin, Gastgerät und applyDeltas
     }
     await t.same(s.name);
   }
-  assert.deepEqual([...kinds].filter((k) => k !== 'ghost.paint').sort(), Object.keys(baseRules).sort(), 'jede Art aus baseRules kommt vor');
+  // Die Arten der Hofprobe (thread.*, seit 1K in baseRules) prüft unit/1k-s.test.mjs mit eigener Folge.
+  const phase1 = Object.keys(baseRules).filter((k) => !k.startsWith('thread.')).sort();
+  assert.deepEqual([...kinds].filter((k) => k !== 'ghost.paint').sort(), phase1, 'jede Art der Phase 1 aus baseRules kommt vor');
   for (const why of ['invalid', 'no_ghost', 'occupied', 'out_of_reach', 'unknown_kind', 'stale_action']) assert.ok(reasons.has(why), why);
   assert.equal(repeats, 2, 'zwei Wiederholungen');
   const end = t.host.sim.readState();
@@ -556,10 +558,12 @@ test('Gleichstand: actions-v2 läuft auf Gastgeberin, Gastgerät und applyDeltas
 });
 
 test('Regeln und Gründe: neue Arten in baseRules, Gründe angehängt, nie actors oder clock, Reinheit von clock.js und building.js', () => {
+  // Phase 1 und die seit 1K angehängten Arten des Fadens (technik.md 10.3, geprüft in unit/1k-s.test.mjs)
   assert.deepEqual(Object.keys(baseRules).sort(), ['block.remove', 'block.set', 'gesture.show', 'gesture.stop', 'ghost.accept', 'ghost.clear',
-    'ghost.remove', 'ghost.set', 'inventory.bar', 'look.set']);
+    'ghost.remove', 'ghost.set', 'inventory.bar', 'look.set', 'thread.hold', 'thread.release']);
   assert.ok(Object.isFrozen(baseRules));
-  assert.deepEqual(A.REASONS, ['unknown_actor', 'unknown_kind', 'stale_action', 'out_of_bounds', 'out_of_reach', 'occupied', 'blocked_by_actor',
+  // Die Gründe der Phase 1 stehen unverändert vorn, 1K hängt an (technik.md 10.3, geprüft in unit/1k-s.test.mjs).
+  assert.deepEqual(A.REASONS.slice(0, 13), ['unknown_actor', 'unknown_kind', 'stale_action', 'out_of_bounds', 'out_of_reach', 'occupied', 'blocked_by_actor',
     'no_material', 'nothing_there', 'not_breakable', 'invalid', 'too_many', 'no_ghost']);
   for (const name of ['AIR', 'isCell', 'inReach', 'actorInCell', 'checkTarget', 'blockDef', 'hasFields']) assert.equal(A[name], B[name], name);
   assert.equal(B.GHOST_LIMIT, 64);

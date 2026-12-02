@@ -8,6 +8,7 @@
 //           Stelle (ruckfrei) und folgt nach dem Heranrücken unabhängig von der Bildrate. Ohne dt wechselt sie sofort (wie 0B-R).
 //   'first'    Auge 1,62 über dem Fußpunkt, Blick wie die Figur.
 //   'shoulder' hinter und rechts über der Figur; rückt mit raycast vor Wänden sofort heran und gleitet danach weich zurück.
+//              Das Auge hält seitlich, nach oben und nach unten mindestens CLEAR Abstand zu Wänden (1K: enger Stollen).
 //   converge   false: die Schulterkamera blickt parallel zur Figur (Fadenkreuz auf dem Kamerastrahl, so zielt play.js bisher).
 //              true:  sie blickt auf den Punkt, den der Blickstrahl vom Auge der Figur trifft (raycast, sonst `focus` Blöcke
 //              voraus). Dann liegt unter dem Fadenkreuz in beiden Arten derselbe Zielblock wie bei aimFrom.
@@ -18,6 +19,8 @@
 
 export const EYE = 1.62;
 export const MODES = Object.freeze(['shoulder', 'first']);
+/** Mindestabstand des Auges der Schulterkamera zu Wänden seitlich, oben und unten. */
+export const CLEAR = 0.3;
 
 /** Blickrichtung nach technik.md 8.1: yaw = 0 schaut nach −Z, positives yaw dreht nach links. */
 export const forward = (yaw, pitch = 0) => [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
@@ -68,6 +71,16 @@ export function createCamera({ mode = 'shoulder', fovY = 1.2, distance = 3.2, si
     }
     back = want < back ? want : back + (want - back) * ease(0.15, 9.75);
     const eye = [pivot[0] + b[0] * back, pivot[1] + b[1] * back, pivot[2] + b[2] * back];
+    // Abstand quer zur Blickrichtung: Der Strahl nach hinten hält nur entlang seiner Richtung Abstand. Streift er eine Wand
+    // im flachen Winkel (enger Gang, Blick schräg), läge das Auge sonst dicht an ihr und die nahe Bildebene schnitte hindurch.
+    if (raycast) {
+      for (const d of [r, [-r[0], 0, -r[2]], [0, 1, 0], [0, -1, 0]]) {
+        const hit = raycast(eye, d, CLEAR);
+        if (!hit || !Number.isFinite(hit.distance) || hit.distance >= CLEAR) continue;
+        const push = CLEAR - hit.distance;
+        eye[0] -= d[0] * push; eye[1] -= d[1] * push; eye[2] -= d[2] * push;
+      }
+    }
     if (!converge) return { eye, yaw, pitch };
 
     // Blick auf den Punkt, den der Strahl vom Auge der Figur trifft

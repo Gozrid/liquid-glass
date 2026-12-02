@@ -22,12 +22,22 @@
 //
 // Phase 1 (technik.md 9.4 bis 9.10): Die Datensätze inventory, look, gesture und ghost spiegelt die Partie aus den Deltas.
 // Uhrzeit und Himmel folgen dem Schritt der Simulation. Was eine Figur in der Hand hält, reist mit `move` und `pose`.
+//
+// Hofprobe 1K (technik.md 10.7): Die Regeln sind `withChapter({ ...baseRules, ...farmRules }, Kapitel)`. Die Datensätze thread,
+// field, story und ability spiegelt die Partie wie die der Phase 1. Auslöser `thread` hält den Glimmerfaden auf den Blickpunkt
+// oder löst ihn, `use` wirkt nach dem Zielblock (Saatgut nehmen, Gras hacken, säen). Je Bild gehen aktive Fäden, ihr Punktlicht,
+// beleuchtetes Saatgut und das Ziel des Schritts an die Darstellung, der Schritt ans HUD.
 
-import { blockTable, WORLD, startBar } from './content/catalog.js';
+import { blockTable, WORLD, startBar, CHAPTERS, chapterOf } from './content/catalog.js';
 import { gestureDef, gestureActive } from './content/gestures.js';
+import { itemDef } from './content/items.js';
+import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/thread.js';
+import { SEED_SOURCES, cropOfSeed } from './content/farm.js';
 import { createWorld } from './world/chunks.js';
-import { moveBody, BODY } from './world/collision.js';
+import { moveBody, BODY, raycast } from './world/collision.js';
 import { createSimulation, baseRules } from './sim/actions.js';
+import { farmRules } from './sim/farm.js';
+import { withChapter, chapterView } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE } from './sim/clock.js';
@@ -49,7 +59,10 @@ const OWN_GLOW = { radius: 6, strength: 0.45 };
 const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußpunkt
 const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
-const MIRRORED = ['inventory', 'look', 'gesture', 'ghost'];
+const MIRRORED = ['inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'ability'];
+const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
+/** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
+const RULES = Object.values(CHAPTERS).reduce((rules, chapter) => withChapter(rules, chapter), { ...baseRules, ...farmRules });
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
 
@@ -64,7 +77,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const meta = { seed: checkpoint.seed, generator: checkpoint.generator, bounds: checkpoint.bounds };
   const world = createWorld({ meta, places: checkpoint.places, blocks, edits: checkpoint.blockEdits });
   const config = { ...WORLD.config };
-  const sim = createSimulation({ world, state: checkpoint, rules: baseRules, config, physics: { moveBody, BODY }, blocks });
+  const sim = createSimulation({ world, state: checkpoint, rules: RULES, config, physics: { moveBody, BODY, raycast }, blocks });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
 
@@ -94,6 +107,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let frames = 0;
   let shooting = false;
   let shown = null;               // Kamera, Himmel und Punktlichter des letzten Bilds (Prüfhaken view, scene)
+  let litKey = '';                // für welche Fäden die Marken des beleuchteten Saatguts gelten ('' = neu bilden)
+  let litMarks = [];
+  let stepView = null;            // Schritt der Hofprobe, wie ihn das HUD zuletzt erhielt
+  let stepKey = '';
+  let holding = false;            // die eigene Figur hält einen aktiven Faden
 
   // Stände der Figuren: prev/cur für die Gastgeberin (Zwischenbild im Schritt), Puffer mit Empfangszeit für das Gastgerät
   const poseOf = (a, held = null) => ({ pos: [...a.pos], yaw: a.yaw, pitch: a.pitch, held });
@@ -105,7 +123,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const slots = Object.fromEntries(Object.entries(checkpoint.actors).map(([id, a]) => [id, a.slot]));
 
   // ---------- Datensätze der Phase 1: Spiegel des bestätigten Stands ----------
-  const rec = { inventory: {}, look: {}, gesture: {}, ghost: {} };
+  const rec = Object.fromEntries(MIRRORED.map((name) => [name, {}]));
   let ghostCount = 0;
   function loadRecords(state) {
     for (const name of MIRRORED) rec[name] = plain(state.records?.[name] || {});
@@ -121,6 +139,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     if (touched.has('ghost')) ghostCount = Object.keys(rec.ghost).length;
     if (touched.has('inventory')) paintSlots();
+    if (delta.blocks?.length || touched.has('thread')) litKey = '';
     return touched;
   }
   loadRecords(checkpoint);
@@ -141,6 +160,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     offInput?.setSlot(slot);
     paintSlots();
   }
+  /** Ein Platz der Leiste trägt einen Block oder einen Gegenstand aus content/items.js (das Feld heißt in beiden Fällen blockId). */
+  const isItem = (id) => !defOf(id) && !!itemDef(id);
   /** Was die eigene Figur gerade in der Hand hält: der gewählte Platz, solange davon etwas da ist. */
   const heldOwn = () => { const s = hotbar()[slot]; return s && s.count > 0 ? s.blockId : null; };
 
@@ -254,8 +275,45 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (next) request(next.kind, next.payload);
   }
   const othersGhosts = () => Object.values(rec.ghost).filter((g) => g.by !== actorId).length;
+  /** Eigener Faden, solange die Figur noch an seinem Fußpunkt steht. */
+  const ownThread = () => { const t = rec.thread[actorId]; return t && threadActive(t, cur[actorId]?.pos) ? t : null; };
+  /** Auslöser „Faden“: einen aktiven eigenen Faden lösen, sonst auf den Punkt im Blick halten (technik.md 10.7). */
+  function threadAct() {
+    if (!rec.ability.thread) { hud.setStatus('locked'); return; }
+    if (ownThread()) { request('thread.release', {}); return; }
+    const point = gazePoint(THREAD_RANGE);
+    if (!point) { hud.setStatus('Der Faden braucht ein Ziel in Sicht, höchstens 16 Blöcke entfernt.'); return; }
+    request('thread.hold', { target: point });
+  }
+  /** Die Saat für das nächste Feld: der gewählte Platz, wenn er Saat trägt, sonst die erste Saat im Bestand. */
+  function seedInHand() {
+    const items = inventory().items || {};
+    const picked = hotbar()[slot];
+    if (picked && picked.count > 0 && cropOfSeed(picked.blockId)) return picked.blockId;
+    return Object.keys(items).sort().find((id) => items[id] > 0 && cropOfSeed(id)) || null;
+  }
+  /** Auslöser „Benutzen“: wirkt nach dem Zielblock (technik.md 10.7). */
+  /** Tut „Benutzen“ an diesem Ziel etwas? Die Taste gibt es nur mit der Freischaltung des Hofs (attachInput off). */
+  const usable = (t) => !!rec.ability.farm && (!!SEED_SOURCES[t.blockId] || t.blockId === 'block.soil');
+  function useAct() {
+    if (!target) { hud.setStatus('Dafür brauchst du etwas in Griffweite im Blick.'); return; }
+    const pos = [...target.hit];
+    if (SEED_SOURCES[target.blockId]) { request('seed.take', { pos }); return; }
+    if (target.blockId === 'block.grass') { request('farm.till', { pos }); return; }
+    if (target.blockId === 'block.soil') {
+      const itemId = seedInHand();
+      if (!itemId) { hud.setStatus(rec.ability.farm ? 'no_material' : 'locked'); return; }
+      request('farm.sow', { pos, itemId });
+      return;
+    }
+    hud.setStatus(target.blockId === 'block.soil_sown' ? 'Hier ist schon gesät.' : 'Hier gibt es nichts zu benutzen.');
+  }
   function act(name) {
     if (viewOpen()) return;
+    if (name === 'thread') { threadAct(); return; }
+    if (name === 'use') { useAct(); return; }
+    // Ein Gegenstand ohne Block lässt sich nicht setzen: „Setzen“ benutzt ihn stattdessen.
+    if (name === 'place' && isItem(hotbar()[slot]?.blockId)) { useAct(); return; }
     if (name === 'accept') {
       if (ghostTarget) request('ghost.accept', { pos: [...ghostTarget] });
       else if (othersGhosts()) request('ghost.accept', { all: true });
@@ -316,7 +374,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       else if (name === 'suggest') { if (running) setSuggest(!suggest); }
       else act(name);
     },
-  }, { slots: 9 });
+  }, { slots: 9, off: [...(rec.ability.thread ? [] : ['thread']), ...(rec.ability.farm ? [] : ['use'])] });
 
   // ---------- Nachrichten ----------
   function receive(channel, m) {
@@ -341,7 +399,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       case 'move':
         if (host && m.seq > remote.seq) {
           Object.assign(remote, { right: m.axes?.right || 0, forward: m.axes?.forward || 0, jump: !!m.axes?.jump, yaw: m.yaw, pitch: m.pitch,
-            held: typeof m.held === 'string' && defOf(m.held) ? m.held : null, seq: m.seq, at: performance.now() });
+            held: typeof m.held === 'string' && (defOf(m.held) || itemDef(m.held)) ? m.held : null, seq: m.seq, at: performance.now() });
         }
         return true;
       case 'pose':
@@ -413,12 +471,59 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const canPlace = !!hit.adjacent && near(hit.adjacent) && world.inBounds(...hit.adjacent);
     return { hit: hit.hit, adjacent: hit.adjacent, blockId: hit.blockId, canPlace };
   }
-  /** Punkt, auf den die Figur schaut: der erste Block im Blick bis LOOK_RANGE, sonst null. */
-  function gazePoint() {
+  /** Punkt, auf den die Figur schaut: der Treffpunkt auf dem ersten Block im Blick bis `range`, sonst null. */
+  function gazePoint(range = LOOK_RANGE) {
     if (!gaze) return null;
-    const far = stage.raycast(gaze.eye, gaze.dir, LOOK_RANGE);
+    const far = stage.raycast(gaze.eye, gaze.dir, range);
     if (!far) return null;
     return [gaze.eye[0] + gaze.dir[0] * far.distance, gaze.eye[1] + gaze.dir[1] * far.distance, gaze.eye[2] + gaze.dir[2] * far.distance];
+  }
+
+  // ---------- Hofprobe: Faden, beleuchtetes Saatgut, Schritt (technik.md 10.7) ----------
+  const chapter = chapterOf(checkpoint);
+  /** Ziel je Schritt: der Anker seines Orts in Weltkoordinaten, als Punkt über der Zelle. */
+  const goals = {};
+  for (const step of chapter?.steps || []) {
+    if (!step.mark) continue;
+    const placed = checkpoint.places.find((p) => p.place.id === step.mark.placeId);
+    const anchor = placed?.place.anchors?.find((a) => a.id === step.mark.anchorId);
+    if (anchor) goals[step.id] = anchor.pos.map((v, i) => v + placed.origin[i] + GOAL_LIFT[i]);
+  }
+  const stepsById = Object.fromEntries((chapter?.steps || []).map((step) => [step.id, step]));
+  /**
+   * Welche Bedienung das HUD neben dem Schritt nennt (view.control, technik.md 10.5): nach der Bedingung des Schritts. Ein Schritt,
+   * der auf einen Faden wartet, nennt den Faden, einer, der Felder zählt, das Benutzen. Wo es um einen Gegenstand geht, entscheidet
+   * die Rolle: Die Halterin hält, die andere greift zu, ohne Faden braucht es beides.
+   */
+  function controlOf(view) {
+    const op = stepsById[view.id]?.when?.op;
+    if (!op) return null;
+    if (op === 'threadOn') return 'thread';
+    if (op === 'count') return 'use';
+    return view.role === 'light' ? 'thread' : view.role === 'fetch' ? 'use' : 'both';
+  }
+  const viewFor = (poses) => {
+    const view = chapter ? chapterView(chapter, { records: rec, actors: poses }, actorId) : null;
+    return view ? { ...view, control: controlOf(view) } : null;
+  };
+  /** Ein beim Öffnen schon abgeschlossenes Kapitel zeigt das HUD nicht mehr. */
+  const storyDone = !!viewFor(cur)?.final;
+  /** Aktive Fäden [{ id, target }], nach Figur sortiert. Bildet nebenbei die Marken für beleuchtetes Saatgut neu, wenn sich Fäden oder Blöcke geändert haben. */
+  function threadsAt(poses) {
+    const active = [];
+    for (const id of Object.keys(rec.thread).sort()) {
+      const t = rec.thread[id];
+      if (poses[id] && threadActive(t, poses[id].pos)) active.push({ id, target: t.target });
+    }
+    const key = active.map((a) => `${a.id}:${a.target.join(',')}`).join('|') || '-';
+    if (key !== litKey) {
+      litKey = key;
+      litMarks = [];
+      for (const a of active) {
+        for (const c of litCells(a.target)) if (SEED_SOURCES[world.getBlock(c[0], c[1], c[2])]) litMarks.push({ pos: c, kind: 'lit', slot: slots[a.id] });
+      }
+    }
+    return active;
   }
 
   // ---------- Uhr und Himmel ----------
@@ -472,7 +577,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (running) target = aim(me); else { target = null; ghostTarget = null; }
     let ziel = null;
     if (suggest && aimMode === 'break') ziel = ghostTarget ? { hit: ghostTarget, adjacent: null, mode: 'break' } : null;
-    else if (target) ziel = { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' };
+    else if (target) {
+      ziel = { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' };
+      // Was sich nicht abbauen lässt, zeigt nicht „Abbauen“: „Benutzen“, wenn Q hier etwas tut, sonst nur den Namen
+      if (ziel.mode === 'break' && world.blocks.list[world.blocks.index[target.blockId]]?.breakable === false) ziel.verb = usable(target) ? 'Benutzen' : '';
+    }
     hud.setTarget(ziel);
 
     const mineHeld = heldOwn();
@@ -483,20 +592,32 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
       hidden: id === actorId && hideSelf,
     }));
+    // Aktive Fäden: Band an der Figur (auch an der verborgenen eigenen), Punktlicht am Ziel, Schimmer um beleuchtetes Saatgut
+    const threads = threadsAt(poses);
+    for (const t of threads) { const a = actors.find((x) => x.id === t.id); if (a) a.thread = { target: t.target }; }
     // Punktlichter: ein schwaches an der eigenen Figur, dazu jedes leuchtende Material in einer Hand
     const lights = [{ pos: [me.pos[0], me.pos[1] + HAND, me.pos[2]], ...OWN_GLOW }];
     for (const [id, p] of Object.entries(poses)) {
       const glow = defOf(heldOf(id, p))?.light || 0;
       if (glow > 0) lights.push({ pos: [p.pos[0], p.pos[1] + HAND, p.pos[2]], radius: glow, strength: 1 });
     }
+    for (const t of threads) lights.push({ pos: t.target, ...THREAD_LIGHT });
     const marks = targetMarks(ziel);
     for (const g of Object.values(rec.ghost)) marks.push({ pos: g.pos, kind: 'ghost', blockId: g.blockId, mine: g.by === actorId });
     // Den Leuchtpunkt einer gezeichneten Figur setzt die Darstellung selbst. Ist die eigene Figur ausgeblendet, setzt ihn die Partie.
     const own = hideSelf ? gestureOf(actorId, me.pos) : null;
     if (own?.kind === 'look' && own.target) marks.push({ pos: own.target, kind: 'beacon', slot: slots[actorId] });
+    marks.push(...litMarks);
+    // Schritt der Hofprobe: Text ans HUD, Leuchtpunkt über dem Ziel, Zustand des eigenen Fadens an die Touch-Fläche
+    const story = storyDone ? null : viewFor(poses);
+    if (story && !story.final && goals[story.id]) marks.push({ pos: goals[story.id], kind: 'goal' });
+    const key = story ? JSON.stringify(story) : '';
+    if (key !== stepKey) { stepKey = key; stepView = story; hud.setStep?.(story); }
+    const mine = threads.some((t) => t.id === actorId);
+    if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
     const sky = skyAt(clockNow());
     stage.draw({ actors, marks, sky, lights, time: now / 1000 });
-    shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id) };
+    shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id), threads, marks: marks.map((m) => ({ kind: m.kind, pos: m.pos })) };
     frames += 1;
   }
   raf = requestAnimationFrame(frame);
@@ -531,6 +652,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       waiting.length = 0;
       hud.setPending(false);
       loadRecords(state);
+      litKey = '';
       paintSlots();
     },
     setSave(kind) { if (!disposed) hud.setSave(kind); },
@@ -559,6 +681,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       bar: () => hotbar().map((s) => (s ? s.blockId : null)),
       held: () => ({ [actorId]: heldOwn(), [otherId]: (host ? remote.held : cur[otherId]?.held) ?? null }),
       records: () => plain(rec),
+      /** Hofprobe: Schritt im HUD (View oder null), eigener aktiver Faden, Ziele der Schritte. */
+      step: () => (stepView ? plain(stepView) : null),
+      thread: () => { const t = ownThread(); return t ? plain(t) : null; },
+      goals: () => plain(goals),
+      chapter: () => chapter?.id ?? null,
       block: (x, y, z) => world.getBlock(x, y, z),
       light: (x, y, z) => world.lightAt(x, y, z),
       rev: () => sim.readState().rev,

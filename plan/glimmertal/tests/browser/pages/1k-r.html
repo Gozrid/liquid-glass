@@ -1,0 +1,314 @@
+<!doctype html>
+<!-- 1K-R · Darstellung der Hofprobe — Paket-Testseite. Lädt die Produktionsmodule über relative Pfade; gesteuert von browser/1k-r.mjs.
+     Die Lichtwerte der Szenen erzeugt die Seite selbst wie in 1r.html (Himmelslicht spaltenweise, lokales Licht als Ausbreitung).
+     window.T bietet: create(opts, which), build(welt), placeWorld(place), nicheWorld(), stylesWorld(), shot(szene, punkte),
+     grab(szene), diff(a, b, rechteck), project(p, kamera), measure(opts), glLive(). ?base=1 lädt zusätzlich den Renderer des
+     Basisstands aus .lokal/base-render-1k/ (für den Zeitvergleich). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1K-R Testseite</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; background: #1d2128; color: #ddd; font: 13px system-ui, sans-serif; }
+  #c { display: block; width: 800px; height: 500px; }
+  #state { position: absolute; left: 8px; top: 8px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="state">lädt …</div>
+<script type="module">
+const R = '../../../../../assets/js/os/store/apps/glimmer/';
+const { createRenderer } = await import(`${R}render/renderer.js`);
+const { createCamera, perspective, viewMatrix, mul, forward } = await import(`${R}render/camera.js`);
+const { threadStart } = await import(`${R}render/actors.js`);
+const { padIndex } = await import(`${R}render/mesh.js`);
+const { skyAt } = await import(`${R}render/sky.js`);
+const { createBlocks } = await import(`${R}content/blocks.js`);
+const { THREAD_LIGHT, litCells } = await import(`${R}content/thread.js`);
+const { raycast } = await import(`${R}world/collision.js`);
+const base = new URLSearchParams(location.search).has('base') ? await import('../../../.lokal/base-render-1k/renderer.js') : null;
+
+const blocks = createBlocks();
+const I = blocks.index;
+const canvas = document.getElementById('c');
+
+// ---------- GPU-Objekte unabhängig zählen ----------
+const ATTR = { antialias: true, alpha: false, depth: true, stencil: false, preserveDrawingBuffer: false };
+const gl = canvas.getContext('webgl2', ATTR);
+const live = { buffers: 0, vaos: 0, textures: 0, programs: 0, shaders: 0 };
+const wrap = (make, kill, field) => {
+  const mk = gl[make].bind(gl), kl = gl[kill].bind(gl);
+  gl[make] = (...a) => { const o = mk(...a); if (o) live[field] += 1; return o; };
+  gl[kill] = (o) => { if (o && !gl.isContextLost()) live[field] -= 1; return kl(o); };
+};
+wrap('createBuffer', 'deleteBuffer', 'buffers');
+wrap('createVertexArray', 'deleteVertexArray', 'vaos');
+wrap('createTexture', 'deleteTexture', 'textures');
+wrap('createProgram', 'deleteProgram', 'programs');
+wrap('createShader', 'deleteShader', 'shaders');
+
+// ---------- Welt aus Zellen ----------
+function makeWorld() {
+  const cells = new Map();
+  const key = (x, y, z) => `${x},${y},${z}`;
+  const w = {
+    cells, top: 30, skyOpen: true,
+    set(x, y, z, id) { if (id === 'block.air' || id == null) cells.delete(key(x, y, z)); else cells.set(key(x, y, z), I[id]); },
+    fill(a, b, id) { for (let y = a[1]; y <= b[1]; y++) for (let z = a[2]; z <= b[2]; z++) for (let x = a[0]; x <= b[0]; x++) w.set(x, y, z, id); },
+    index: (x, y, z) => cells.get(key(x, y, z)) || 0,
+    blocks, getIndex: (x, y, z) => cells.get(key(x, y, z)) || 0,
+    sky: null, local: null,
+    light() {
+      w.local = new Map();
+      const queue = [];
+      for (const [k, i] of cells) if (blocks.list[i].light > 0) { w.local.set(k, blocks.list[i].light); queue.push([k.split(',').map(Number), blocks.list[i].light]); }
+      while (queue.length) {
+        const [p, v] = queue.shift();
+        if (v <= 1) continue;
+        for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+          const q = [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+          const i = w.index(...q);
+          if (i && !blocks.list[i].lightThrough) continue;
+          const k = key(...q);
+          if ((w.local.get(k) || 0) >= v - 1) continue;
+          w.local.set(k, v - 1);
+          queue.push([q, v - 1]);
+        }
+      }
+    },
+    meshInput(chunkPos, jobId) {
+      const b = new Uint16Array(18 ** 3), light = new Uint8Array(18 ** 3);
+      const [cx, cy, cz] = chunkPos.map((v) => v * 16);
+      for (let y = -1; y <= 16; y++) for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) {
+        const i = padIndex(x, y, z);
+        b[i] = w.index(cx + x, cy + y, cz + z);
+        light[i] = w.local.get(key(cx + x, cy + y, cz + z)) || 0;
+      }
+      for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) {
+        let open = w.skyOpen;
+        for (let y = w.top; y >= cy - 1; y--) {
+          const i = w.index(cx + x, y, cz + z);
+          if (i && !blocks.list[i].lightThrough) open = false;
+          if (y <= cy + 16) { const pi = padIndex(x, y - cy, z); if (open) light[pi] |= 0xf0; }
+        }
+      }
+      return { chunkPos, jobId, blocks: b, light };
+    },
+  };
+  return w;
+}
+
+// ---------- Szenen ----------
+/** Testort der Prüfdaten (place aus hofprobe-v1.json) am Ursprung, darum eine Wiese. */
+function placeWorld(place) {
+  const w = makeWorld();
+  w.fill([-8, -2, -8], [24, -1, 14], 'block.stone');
+  w.fill([-8, 0, -8], [24, 0, 14], 'block.grass');
+  for (const [from, to, id] of place.boxes) w.fill(from, to, id);
+  return w;
+}
+/** Dunkle Nische: Steinberg x 0…16, y 0…8, z 0…12, Gang x 2…14, y 1…3, z 5…7; Bündel bei [2,1,6] an der Westwand. Kein
+ *  Himmelslicht im Gang, keine Laterne. */
+function nicheWorld() {
+  const w = makeWorld();
+  w.top = 40;
+  w.fill([0, 0, 0], [16, 8, 12], 'block.stone');
+  w.fill([2, 1, 5], [15, 3, 7], 'block.air');
+  w.set(2, 1, 6, 'block.seeds');
+  return w;
+}
+/** Stilreihe: Gras, Ackerboden, Beet, Bündel, Stein, Planke je als 2×2-Feld (Oberkante y = 1) auf Steinboden. */
+const STYLE_ROW = ['block.grass', 'block.soil', 'block.soil_sown', 'block.seeds', 'block.stone', 'block.plank'];
+function stylesWorld() {
+  const w = makeWorld();
+  w.fill([-12, -1, -12], [16, -1, 8], 'block.stone');
+  w.fill([-12, 0, -12], [16, 0, 8], 'block.grass');
+  STYLE_ROW.forEach((id, i) => w.fill([-6 + i * 2, 0, -2], [-5 + i * 2, 0, -1], id));
+  return w;
+}
+/** Beet vorher/nachher: drei Beete 3 × 4 nebeneinander (Gras, Ackerboden, besät) mit Plankenrand in einer Wiese. */
+function bedWorld() {
+  const w = makeWorld();
+  w.fill([-14, -1, -14], [14, -1, 8], 'block.stone');
+  w.fill([-14, 0, -14], [14, 0, 8], 'block.grass');
+  w.fill([-6, 0, -5], [6, 0, 0], 'block.plank');
+  w.fill([-5, 0, -4], [-3, 0, -1], 'block.grass');
+  w.fill([-1, 0, -4], [1, 0, -1], 'block.soil');
+  w.fill([3, 0, -4], [5, 0, -1], 'block.soil_sown');
+  return w;
+}
+
+let jobSeq = 0;
+let world = null;
+function build(w) {
+  world = w;
+  w.light();
+  for (const c of T.shown || []) T.r.dropChunk(c);
+  T.shown = [];
+  const ks = new Set();
+  for (const k of w.cells.keys()) {
+    const [x, y, z] = k.split(',').map(Number);
+    for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) for (const dz of [-1, 0, 1]) ks.add(`${Math.floor((x + dx) / 16)},${Math.floor((y + dy) / 16)},${Math.floor((z + dz) / 16)}`);
+  }
+  for (const k of ks) { const c = k.split(',').map(Number); T.shown.push(c); T.r.submitChunk(w.meshInput(c, ++jobSeq)); }
+  return T.shown.length;
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitIdle(timeout = 8000) {
+  const t0 = performance.now();
+  while (T.r.stats().pendingJobs > 0) { if (performance.now() - t0 > timeout) return false; await sleep(10); }
+  return true;
+}
+
+// ---------- Bildprobe ----------
+const probe = document.createElement('canvas');
+const p2d = probe.getContext('2d', { willReadFrequently: true });
+function project(p, cam = T.cam) {
+  const w = canvas.width, h = canvas.height;
+  const vp = mul(perspective(cam.fovY || 1.2, w / h, 0.05, 168), viewMatrix(cam.eye, cam.yaw || 0, cam.pitch || 0));
+  const x = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12];
+  const y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
+  const ww = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+  return ww > 0 ? [(x / ww * 0.5 + 0.5) * w, (1 - (y / ww * 0.5 + 0.5)) * h] : null;
+}
+function grab(scene) {
+  return new Promise((resolve) => requestAnimationFrame(() => {
+    T.r.draw(scene);
+    probe.width = canvas.width; probe.height = canvas.height;
+    p2d.drawImage(canvas, 0, 0);
+    resolve({ px: p2d.getImageData(0, 0, probe.width, probe.height).data, w: probe.width, h: probe.height });
+  }));
+}
+function meanAt(img, x, y, r = 4) {
+  const s = [0, 0, 0];
+  let n = 0;
+  for (let j = Math.round(y) - r; j <= Math.round(y) + r; j++) for (let i = Math.round(x) - r; i <= Math.round(x) + r; i++) {
+    if (i < 0 || j < 0 || i >= img.w || j >= img.h) continue;
+    const o = (j * img.w + i) * 4;
+    s[0] += img.px[o]; s[1] += img.px[o + 1]; s[2] += img.px[o + 2]; n++;
+  }
+  return s.map((v) => Math.round(v / Math.max(1, n)));
+}
+/** Mittelwert und Streuung der Helligkeit in einem Rechteck. */
+function region(img, [x0, y0, x1, y1]) {
+  const s = [0, 0, 0];
+  let n = 0, l1 = 0, l2 = 0;
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(img.h, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(img.w, Math.ceil(x1)); x++) {
+    const o = (y * img.w + x) * 4;
+    const l = luma([img.px[o], img.px[o + 1], img.px[o + 2]]);
+    s[0] += img.px[o]; s[1] += img.px[o + 1]; s[2] += img.px[o + 2]; l1 += l; l2 += l * l; n++;
+  }
+  const mean = s.map((v) => v / Math.max(1, n));
+  const m = l1 / Math.max(1, n);
+  return { rgb: mean.map(Math.round), luma: m, std: Math.sqrt(Math.max(0, l2 / Math.max(1, n) - m * m)), n };
+}
+const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+async function shot(scene, points = {}, r = 4) {
+  T.cam = scene.camera;
+  const img = await grab(scene);
+  const out = {};
+  for (const [name, p] of Object.entries(points)) {
+    const at = project(p, scene.camera);
+    const rgb = at ? meanAt(img, at[0], at[1], r) : null;
+    out[name] = { at, rgb, luma: rgb ? luma(rgb) : null };
+  }
+  out.$ = { stats: T.r.stats() };
+  T.img = img;
+  return out;
+}
+function diff(a, b, [x0, y0, x1, y1] = [0, 0, a.w, a.h], tol = 30) {
+  let n = 0, d = 0;
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(a.h, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(a.w, Math.ceil(x1)); x++) {
+    const o = (y * a.w + x) * 4;
+    n++;
+    if (Math.abs(a.px[o] - b.px[o]) + Math.abs(a.px[o + 1] - b.px[o + 1]) + Math.abs(a.px[o + 2] - b.px[o + 2]) > tol) d++;
+  }
+  return d / Math.max(1, n);
+}
+/** Anteil abweichender Pixel in kleinen Fenstern an Punkten einer Weltstrecke (s = Anteile von a nach b). */
+function along(a, b, img1, img2, cam, ss, r = 3, tol = 40) {
+  return ss.map((s) => {
+    const p = [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * s);
+    const at = project(p, cam);
+    if (!at || at[0] < 0 || at[1] < 0 || at[0] >= img1.w || at[1] >= img1.h) return { s, at, d: null };
+    return { s, at, d: diff(img1, img2, [at[0] - r, at[1] - r, at[0] + r + 1, at[1] + r + 1], tol) };
+  });
+}
+
+/** Veränderte Pixel jenseits des Bildpunkts b in Richtung a→b, mehr als margin px dahinter → { count, max } */
+function beyond(img1, img2, a, b, margin = 40, tol = 40) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const dx = (b[0] - a[0]) / len, dy = (b[1] - a[1]) / len;
+  let count = 0, max = 0;
+  for (let y = 0; y < img1.h; y++) for (let x = 0; x < img1.w; x++) {
+    const o = (y * img1.w + x) * 4;
+    if (Math.abs(img1.px[o] - img2.px[o]) + Math.abs(img1.px[o + 1] - img2.px[o + 1]) + Math.abs(img1.px[o + 2] - img2.px[o + 2]) <= tol) continue;
+    const t = (x - b[0]) * dx + (y - b[1]) * dy;
+    if (t > max) max = t;
+    if (t > margin) count++;
+  }
+  return { count, max };
+}
+
+const T = window.T = {
+  r: null, blocks, live, shown: [], cam: null, img: null, base: !!base, THREAD_LIGHT, STYLE_ROW,
+  skyAt, forward, createCamera, threadStart, litCells, placeWorld, nicheWorld, stylesWorld, bedWorld, build, waitIdle, sleep, shot, grab, diff, along, beyond,
+  meanAt, region, project, luma,
+  create(opts = {}, which = 'neu') {
+    const make = which === 'basis' ? base.createRenderer : createRenderer;
+    T.r?.dispose();
+    T.r = make(canvas, { blocks, ...opts });
+    T.r.resize(800, 500, 1);
+    T.shown = [];
+    return T.r.stats();
+  },
+  ray(o, d, m) { return raycast(world, o, d, m); },
+  glLive: () => ({ ...live }),
+  /** Zeitmessung: Hügelgelände wie in 1R (12 × 3 × 12 Teilstücke), dann frames Bilder mit der Szene scene(k). */
+  async measure({ which = 'neu', frames = 150, scene }) {
+    T.create({}, which);
+    const terrain = (x, y, z) => {
+      const h = Math.floor(22 + 9 * Math.sin(x * 0.07) * Math.cos(z * 0.05) + 4 * Math.sin((x + z) * 0.15) + 2 * Math.cos(x * 0.31 - z * 0.23));
+      if (y > h) return 0;
+      return y === h ? 1 : y > h - 3 && (x * 31 + z * 17) % 7 === 0 ? 3 : 2;
+    };
+    for (let cy = 0; cy < 3; cy++) for (let cz = -6; cz < 6; cz++) for (let cx = -6; cx < 6; cx++) {
+      const b = new Uint16Array(18 ** 3), light = new Uint8Array(18 ** 3);
+      for (let y = -1; y <= 16; y++) for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) b[padIndex(x, y, z)] = terrain(cx * 16 + x, cy * 16 + y, cz * 16 + z);
+      for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) {
+        let open = true;
+        for (let y = 16; y >= -1; y--) { const i = padIndex(x, y, z); if (b[i]) open = false; light[i] = open ? 0xf0 : 0; }
+      }
+      T.r.submitChunk({ chunkPos: [cx, cy, cz], jobId: ++jobSeq, blocks: b, light });
+    }
+    await waitIdle(20000);
+    const cpu = [], sync = [];
+    const px = new Uint8Array(4);
+    for (let k = 0; k < frames; k++) {
+      await new Promise((res) => requestAnimationFrame(() => {
+        const s = scene(k);
+        const t0 = performance.now();
+        T.r.draw(s);
+        const t1 = performance.now();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        const t2 = performance.now();
+        cpu.push(t1 - t0); sync.push(t2 - t0);
+        res();
+      }));
+    }
+    const st = T.r.stats();
+    T.r.dispose();
+    const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const p95 = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length * 0.95)];
+    const tail = (xs) => xs.slice(20);
+    return { which, chunks: st.chunks, triangles: st.triangles, cpuAvg: avg(tail(cpu)), cpuP95: p95(tail(cpu)), syncAvg: avg(tail(sync)), syncP95: p95(tail(sync)) };
+  },
+};
+document.getElementById('state').remove();
+window.ready = true;
+</script>
+</body>
+</html>

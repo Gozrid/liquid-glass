@@ -99,12 +99,13 @@ try {
   t.check('A: Lobby wartet auf Antwort, Zustand im Klartext', /Wartet auf Antwort/.test(s0.statusText), s0.statusText);
   await shot(A, '1-gastgeberin-wartet.png');
   const invA = await copyOut(A, 'invite');
-  t.check('A: Einladungscode einzeilig mit Präfix, Art und ID', /^GLIM2-E-[a-z0-9]{8}-[dj][A-Za-z0-9_-]+=$/.test(invA), `${invA.length} Zeichen`);
+  const PROTO = await A.page.evaluate(() => window.lab.versions.protocol);                // Präfix der Codes: GLIM<Protokoll>-
+  t.check('A: Einladungscode einzeilig mit Präfix, Art und ID', new RegExp(`^GLIM${PROTO}-E-[a-z0-9]{8}-[dj][A-Za-z0-9_-]+=$`).test(invA), `${invA.length} Zeichen`);
   metrics.inviteLength = invA.length;
   await pasteIn(B, invA);
   await lobbyIs(B, ['waiting']);
   const ansB = await copyOut(B, 'answer');
-  t.check('B: Antwortcode einzeilig, gleiche Einladungs-ID', ansB.startsWith(`GLIM2-A-${invA.split('-')[2]}-`) && ansB.endsWith('='), `${ansB.length} Zeichen`);
+  t.check('B: Antwortcode einzeilig, gleiche Einladungs-ID', ansB.startsWith(`GLIM${PROTO}-A-${invA.split('-')[2]}-`) && ansB.endsWith('='), `${ansB.length} Zeichen`);
   metrics.answerLength = ansB.length;
   const sb = await st(B);
   t.check('B: Lobby wartet auf die Gastgeberin, Zustand im Klartext', /Wartet auf die Gastgeberin/.test(sb.statusText), sb.statusText);
@@ -184,7 +185,7 @@ try {
   const gcases = [
     ['fremder Code', 'SZ1-dAbCdEfGh=', 'foreign'],
     ['Antwort statt Einladung', ansB, 'kind'],
-    ['Code einer anderen Fassung', invC.replace(/^GLIM2-/, 'GLIM9-'), 'version'],
+    ['Code einer anderen Fassung', invC.replace(/^GLIM\d+-/, 'GLIM9-'), 'version'],
   ];
   for (const [label, code, want] of gcases) {
     const r = await codeError(D, 'invite', code, 'join', want);

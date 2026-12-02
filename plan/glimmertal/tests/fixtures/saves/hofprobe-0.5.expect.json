@@ -1,0 +1,32 @@
+{
+  "file": "hofprobe-0.5.glimmertal.world",
+  "format": 1,
+  "generator": 1,
+  "worldId": "w-452o2h4u4s5b6x",
+  "rev": 19,
+  "name": "Hofprobe",
+  "blockEdits": 7,
+  "actors": [
+    "p-1m224b044q1o5w",
+    "p-5d4x6k1q010q52"
+  ],
+  "records": [
+    "ability",
+    "field",
+    "inventory",
+    "look",
+    "story",
+    "thread",
+    "world"
+  ],
+  "story": {
+    "done": [
+      "faden",
+      "holen",
+      "beet",
+      "saeen"
+    ],
+    "step": "frei"
+  },
+  "hash": "72a505511a9c5a382969b815f056d7e75a8938643810c1d05a204948e0b09a87"
+}

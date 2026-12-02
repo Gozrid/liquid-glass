@@ -1,0 +1,32 @@
+# 1K-S · Protokoll der reinen Prüfungen · 2026-12-02 15:34 · Node v26.13.1 · Branch glimmer/1k-s
+
+$ node --test plan/glimmertal/tests/unit/1k-s.test.mjs
+✔ Folge der Hofprobe bis „a hält wieder“: Ergebnisse, Revisionen und Fadendatensätze wie in den Prüfdaten (11.735375ms)
+✔ Gesperrt: ohne ability.thread lehnt thread.hold mit locked ab (und farm.till im Ersatz ohne ability.farm) (2.536166ms)
+✔ thread.hold: Prüfreihenfolge, Nutzdaten, Sichtlinie mit dem echten Blickstrahl, eigener Faden wird ersetzt (1.844042ms)
+✔ flush: der Faden trägt Uhr und Fußpunkt des laufenden Stands, dieselbe Revision bestätigt sie für actors und clock (1.203042ms)
+✔ thread.release: entfernt den eigenen Faden, ohne Faden angenommen ohne Änderung, Nutzdaten nur {} (1.411083ms)
+✔ Pause und Neuladen ändern den Faden nicht; ein später gesetzter Block unterbricht ihn nicht; Weggehen lässt ihn erlöschen (4.221708ms)
+✔ Fehlt physics.raycast, wirft thread.hold und nichts ändert sich; andere Arten laufen weiter (0.7265ms)
+✔ Leiste und Setzen: inventory.bar nimmt Gegenstände aus ITEMS, block.set mit Saat bleibt no_material (5.062292ms)
+✔ Registrierung und Gründe wie 10.3, Reinheit von sim/thread.js (0.775834ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150.2985
+
+$ node --test plan/glimmertal/tests/unit/0b-s.test.mjs plan/glimmertal/tests/unit/1s.test.mjs
+ℹ tests 26
+ℹ pass 26
+ℹ fail 0
+
+$ node --test plan/glimmertal/tests/unit/
+✖ Katalog: Eintrag unter Spiele, parts nennt genau die ausgelieferten Dateien (5.552791ms)
+ℹ tests 241
+ℹ pass 240
+ℹ fail 1
+✖ Katalog: Eintrag unter Spiele, parts nennt genau die ausgelieferten Dateien (5.552791ms)
