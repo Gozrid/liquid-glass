@@ -1,11 +1,12 @@
-// input.js — Glimmertal: Maus, Tastatur und Touch in Absichten übersetzen. Eigentümer: Bedienung (U). Vertrag: technik.md 8.6, 9.10.
+// input.js — Glimmertal: Maus, Tastatur und Touch in Absichten übersetzen. Eigentümer: Bedienung (U). Vertrag: technik.md 8.6, 9.10, 10.5.
 //
 // attachInput(surface, { onMove, onLook, onAction }, optionen?) → dispose
 //   onMove({ right, forward, jump })   bei jeder Änderung; Achsen −1…1 relativ zum Blick (Diagonale auf Länge 1 begrenzt).
 //                                      Fokusverlust setzt zurück und meldet einmal { right: 0, forward: 0, jump: false }.
 //   onLook({ dyaw, dpitch })           Radiant; nach rechts schauen = negatives dyaw (8.1), nach oben = positives dpitch.
 //   onAction(name, detail)             'break' · 'place' · 'slot' (detail = Platz 0…8) · 'camera' · 'menu' – je Betätigung genau einmal.
-//                                      Ohne editor zusätzlich (9.10): 'gesture' · 'inventory' · 'photo' · 'suggest' · 'accept'.
+//                                      Ohne editor zusätzlich (9.10): 'gesture' · 'inventory' · 'photo' · 'suggest' · 'accept',
+//                                      dazu (10.5, Hofprobe): 'use' (Benutzen) · 'thread' (Faden halten oder loslassen).
 //   optionen = { touch: 'auto' | true | false   Touch-Flächen (auto: grobes Zeigegerät oder erste Berührung; true erzwingt, z. B. für Prüfungen)
 //                lock: true                     Klick fängt den Mauszeiger ein; ohne Einfangen dreht Ziehen mit gedrückter Taste
 //                menuOnUnlock: true             Verlust des eingefangenen Zeigers (Esc im Browser) meldet 'menu'
@@ -19,6 +20,7 @@
 //   dispose.setSlot(n)   gleicht den aktiven Platz ab (Ausgang für das Mausrad), dispose.release() gibt den Zeiger ohne 'menu' frei,
 //   dispose.touch        true, solange die Touch-Flächen angezeigt werden.
 //   dispose.setSuggest(on)  zeigt an der Fläche „Vorschlag“, ob die Vorschlagsart an ist (die Sitzung führt den Zustand).
+//   dispose.setThread(on)   zeigt an der Fläche „Faden“, ob die eigene Figur einen Faden hält (die Sitzung führt den Zustand).
 //
 // Belegung: KEYS (unten). Elemente mit [data-glim-ui] (etwa die Schnellleiste des HUD) gehören nicht zur Spielfläche:
 // Klicks und Berührungen dort lösen nichts aus. Maus läuft über Maus-Ereignisse, Touch über Pointer-Ereignisse der Touch-Ebene;
@@ -26,9 +28,10 @@
 // Editorbelegung: EDITOR_KEYS (unten). Zurücknehmen/Wiederholen richten sich nach dem Zeichen der Taste (e.key), damit Strg/Cmd+Z
 // auf QWERTZ und QWERTY dieselbe beschriftete Taste ist. Touch: eigene Flächen für Zurücknehmen, Wiederholen, Art, Hoch, Runter.
 //
-// Touch (9.10): rechts unten Springen, Abbauen, Setzen und im Bogen darum Kamera, Annehmen und Vorschlag; links unten Inventar und
-// Geste; Menü oben rechts. Alle Flächen ≥ 44 × 44 CSS-Pixel, Abstand zu den sicheren Rändern (env(safe-area-inset-*)). Wird die
-// Fläche so schmal, dass die Leiste des HUD unter die Daumenflächen reicht (Hochformat), rücken alle unteren Flächen über die Leiste.
+// Touch (9.10): rechts unten Springen, Abbauen, Setzen und im Bogen darum Kamera, Annehmen und Vorschlag, eine Reihe höher
+// Benutzen (über Kamera) und Faden (über Annehmen); links unten Inventar und Geste; Menü oben rechts. Alle Flächen ≥ 44 × 44
+// CSS-Pixel, Abstand zu den sicheren Rändern (env(safe-area-inset-*)). Reicht die Leiste des HUD (Breite wie in hud.js) unter die
+// Daumenflächen (Hochformat), rücken alle unteren Flächen über die Leiste (--lift, aus den Maßen berechnet).
 // Eine Fläche löst beim Loslassen aus. Zieht der Finger weiter als TAP_SLOP, wird daraus Blickdrehen und es entsteht keine
 // Aktion – so baut niemand versehentlich, wer den Blick auf einer Fläche ansetzt. Gehaltene Flächen (Springen, Hoch, Runter)
 // wirken sofort. Fokus auf einer Fläche mit [data-glim-ui][data-view] (Inventar, Gestenrad, Figuren-Editor) lässt alles
@@ -49,9 +52,11 @@ export const KEYS = {
   photo: 'KeyP',
   suggest: 'KeyF',
   accept: 'KeyR',
+  use: 'KeyQ',
+  thread: 'KeyT',
 };
-/** Auslöser aus technik.md 9.10: nur ohne editor, einzeln abschaltbar über optionen.off. */
-export const PLAY_ACTIONS = Object.freeze(['gesture', 'inventory', 'photo', 'suggest', 'accept']);
+/** Auslöser aus technik.md 9.10 und 10.5: nur ohne editor, einzeln abschaltbar über optionen.off. */
+export const PLAY_ACTIONS = Object.freeze(['gesture', 'inventory', 'photo', 'suggest', 'accept', 'use', 'thread']);
 
 /** Zusätzliche Belegung mit der Option editor: true. */
 export const EDITOR_KEYS = {
@@ -75,6 +80,7 @@ style('glimmer-input', `
 .glim-input { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .glim-touch { position: absolute; inset: 0; z-index: 4; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent; container-type: size; --tb: clamp(62px, 13cqmin, 92px); --ts: clamp(54px, 7.4cqmin, 60px);
+  --bar: calc(9 * clamp(34px, min(7.2cqw, 9.5cqh), 52px) + 42px);
   --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
 .glim-touch-stick { position: absolute; width: ${STICK * 2}px; height: ${STICK * 2}px; margin: -${STICK}px 0 0 -${STICK}px; border-radius: 50%; pointer-events: none;
   border: 2px solid rgba(255, 255, 255, .55); background: rgba(12, 18, 28, .22); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(0, 0, 0, .25);
@@ -86,7 +92,9 @@ style('glimmer-input', `
   width: var(--tb); height: var(--tb); border: 2px solid rgba(255, 255, 255, .7); color: #fff; font: 600 11px/1.1 system-ui, sans-serif; letter-spacing: .01em;
   background: rgba(14, 22, 34, .5); box-shadow: 0 2px 10px rgba(0, 0, 0, .4); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); touch-action: none;
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: transform .08s, background .08s;
-  --lift: 0px; --R: calc(18px + var(--sr)); --L: calc(18px + var(--sl)); --B: calc(22px + var(--sb) + var(--lift)); }
+  --R: calc(18px + var(--sr)); --L: calc(18px + var(--sl)); --B: calc(22px + var(--sb) + var(--lift));
+  /* Leiste (Breite --bar wie .glim-hud-bar) reicht rechts bis unter Kamera bzw. Benutzen → alle unteren Flächen 86 px höher */
+  --lift: clamp(0px, (50cqw + var(--bar) / 2 + 8px - (100cqw - var(--R) - var(--tb) * 2.32 - 14px - var(--ts))) * 100, 86px); }
 .glim-touch-btn svg { width: calc(var(--tb) * .36); height: calc(var(--tb) * .36); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
   filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .7)); }
 .glim-touch-btn.is-down { transform: scale(.92); background: rgba(255, 255, 255, .34); }
@@ -104,6 +112,13 @@ style('glimmer-input', `
   border-color: #ffe2a6; }
 .glim-touch-btn[data-act="suggest"] { right: calc(var(--R) + (var(--tb) - var(--ts)) / 2); bottom: calc(var(--B) + var(--tb) * 2.18 + 14px); border-color: #9fd4ff; border-style: dashed; }
 .glim-touch-btn[data-act="suggest"].is-on { background: rgba(110, 180, 255, .55); border-style: solid; box-shadow: 0 0 0 2px rgba(10, 16, 26, .55), 0 0 16px rgba(159, 212, 255, .7); }
+.glim-touch-btn[data-act="use"] { right: calc(var(--R) + var(--tb) * 2.32 + 14px); bottom: calc(var(--B) + var(--tb) * 1.18 + (var(--tb) - var(--ts)) / 2);
+  border-color: #e6c2ff; }
+.glim-touch-btn[data-act="thread"] { right: calc(var(--R) + var(--tb) * 1.32 + (var(--tb) - var(--ts)) / 2); bottom: calc(var(--B) + var(--tb) * 2.18 + 14px);
+  border-color: #ffcf5a; }
+/* hält die eigene Figur: dunkles Gold mit hellem Rand und Schein – helle Schrift bleibt auf hellem Himmel lesbar */
+.glim-touch-btn[data-act="thread"].is-on { background: rgba(122, 84, 6, .82); color: #fff4cf; border-color: #ffe08a; border-width: 2.5px;
+  box-shadow: 0 0 0 2px rgba(26, 18, 6, .55), 0 0 18px rgba(255, 207, 90, .9); }
 .glim-touch-btn[data-act="inventory"] { left: var(--L); bottom: var(--B); }
 .glim-touch-btn[data-act="gesture"] { left: var(--L); bottom: calc(var(--B) + var(--ts) + 14px); }
 .glim-touch-btn[data-act="up"] { right: var(--R); bottom: var(--B); width: calc(var(--tb) * .9); height: calc(var(--tb) * .9); }
@@ -111,7 +126,6 @@ style('glimmer-input', `
 .glim-touch-btn[data-act="mode"] { right: calc(120px + var(--sr)); }
 .glim-touch-btn[data-act="redo"] { right: calc(174px + var(--sr)); }
 .glim-touch-btn[data-act="undo"] { right: calc(228px + var(--sr)); }
-@container (max-width: 1130px) { .glim-touch-btn { --lift: 86px; } }
 `);
 
 const ICONS = {
@@ -129,10 +143,12 @@ const ICONS = {
   inventory: '<path d="M5.5 9h13l-1 11h-11z"/><path d="M9 9V7.5a3 3 0 0 1 6 0V9"/><path d="M9.5 13.5h5"/>',
   suggest: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" stroke-dasharray="2.6 2.4"/><path d="M12 9.2v5.6M9.2 12h5.6"/>',
   accept: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" opacity=".6"/><path d="M8.4 12.3l2.5 2.5 4.8-5"/>',
+  use: '<path d="M9 12.5V5.8a1.6 1.6 0 0 1 3.2 0v5.4"/><path d="M12.2 10.6a1.6 1.6 0 0 1 3.2 0v1.2"/><path d="M15.4 11.4a1.6 1.6 0 0 1 3.2 0v3.2A6 6 0 0 1 12.6 20.6h-.7a5.4 5.4 0 0 1-4.5-2.4L5.2 14.9a1.6 1.6 0 0 1 2.6-1.8L9 14.6"/>',
+  thread: '<path d="M4.5 19.5c2.6-.6 3.2-3.8 5.6-4.6 2.3-.8 3.2 1.6 5.1.2 1.7-1.3.9-4.3 1.6-5.6"/><circle cx="17.6" cy="6.2" r="2.4"/><path d="M17.6 1.6v1.2M22.2 6.2H21M14.2 6.2H13M20.9 2.9l-.8.8M14.3 2.9l.8.8"/>',
 };
 const LABELS = { break: 'Abbauen', place: 'Setzen', jump: 'Springen', camera: 'Kamera wechseln', menu: 'Menü',
   up: 'Hoch', down: 'Runter', undo: 'Zurücknehmen', redo: 'Wiederholen', mode: 'Art wechseln',
-  gesture: 'Geste', inventory: 'Inventar', suggest: 'Vorschlag', accept: 'Annehmen' };
+  gesture: 'Geste', inventory: 'Inventar', suggest: 'Vorschlag', accept: 'Annehmen', use: 'Benutzen', thread: 'Faden' };
 const SHORT = { camera: 'Kamera' };      // Beschriftung auf kleinen Flächen, wo der volle Name nicht passt
 const HOLD = { jump: true, up: true, down: true };      // Touch-Flächen, die gehalten werden (Achse statt Aktion)
 
@@ -376,10 +392,10 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
       h('span', { html: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[act]}</svg>`, style: { display: 'contents' } }),
       size === 'small' ? null : h('span', SHORT[act] || LABELS[act]));
   }
-  let suggestOn = false;
-  const paintSuggest = () => {
-    const b = layer?.querySelector('.glim-touch-btn[data-act="suggest"]');
-    if (b) { b.classList.toggle('is-on', suggestOn); b.setAttribute('aria-pressed', String(suggestOn)); }
+  const toggles = { suggest: false, thread: false };     // Zustand, den die Sitzung an den Flächen anzeigen lässt
+  const paint = (act) => {
+    const b = layer?.querySelector(`.glim-touch-btn[data-act="${act}"]`);
+    if (b) { b.classList.toggle('is-on', toggles[act]); b.setAttribute('aria-pressed', String(toggles[act])); }
   };
   const tap = new Map();       // pointerId → { btn, x, y }: Fläche gedrückt, löst beim Loslassen aus
   function showTouch() {
@@ -391,10 +407,12 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     layer = h('div.glim-touch', { dataset: { glimTouch: '', mode: editor ? 'editor' : 'play' } }, stickEl, button('break'), button('place'),
       ...(editor
         ? [button('up'), button('down'), button('undo', 'small'), button('redo', 'small'), button('mode', 'small'), button('camera', 'small')]
-        : [button('jump'), button('camera', 'mid'), ...own('accept'), ...own('suggest'), ...own('inventory'), ...own('gesture')]),
+        : [button('jump'), button('camera', 'mid'), ...own('accept'), ...own('suggest'), ...own('use'), ...own('thread'),
+          ...own('inventory'), ...own('gesture')]),
       button('menu', 'small'));
     surface.append(layer);
-    paintSuggest();
+    paint('suggest');
+    paint('thread');
     const lon = (type, fn, o) => on(layer, type, fn, o);
     lon('pointerdown', (e) => {
       if (e.pointerType === 'mouse') return;                 // Maus läuft über die Maus-Ereignisse der Fläche
@@ -480,7 +498,8 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
   }
   dispose.setSlot = (n) => { if (Number.isInteger(n) && n >= 0 && n < opt.slots) slot = n; };
   dispose.release = () => { if (!gone && locked()) { quiet = true; document.exitPointerLock(); } };
-  dispose.setSuggest = (on) => { suggestOn = !!on; paintSuggest(); };
+  dispose.setSuggest = (on) => { toggles.suggest = !!on; paint('suggest'); };
+  dispose.setThread = (on) => { toggles.thread = !!on; paint('thread'); };
   Object.defineProperty(dispose, 'touch', { get: () => !!layer });
   return dispose;
 }

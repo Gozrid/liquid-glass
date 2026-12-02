@@ -58,6 +58,7 @@ test('Herkunft: nur relative Importe ausgelieferter Module, nichts aus plan/, ke
   const allowed = [
     path.join(APPS, '../../../core/util.js'), path.join(APPS, '../../kit.js'), path.join(APPS, '../../vfs.js'),
     path.join(root, 'content/looks.js'), path.join(root, 'content/gestures.js'), path.join(root, 'content/blocks.js'),
+    path.join(root, 'content/items.js'),                 // seit 1K: hud.js nimmt Name und Farbe von Gegenständen aus itemDef (10.5)
     ...UI.map((f) => path.join(root, f)),
   ].map((p) => path.resolve(p));
   for (const rel of UI) {
@@ -75,7 +76,8 @@ test('Herkunft: nur relative Importe ausgelieferter Module, nichts aus plan/, ke
 });
 
 test('Tasten: neue Auslöser nach Lage, ohne Überschneidung mit der bisherigen und der Editorbelegung', () => {
-  const { KEYS, EDITOR_KEYS, PLAY_ACTIONS } = input;
+  const { KEYS, EDITOR_KEYS } = input;
+  const PLAY_ACTIONS = input.PLAY_ACTIONS.slice(0, 5);    // die Auslöser aus 1U; 1K hängt 'use' und 'thread' an (1k-u.test.mjs)
   assert.deepEqual(PLAY_ACTIONS, ['gesture', 'inventory', 'photo', 'suggest', 'accept']);
   assert.deepEqual(PLAY_ACTIONS.map((a) => KEYS[a]), ['KeyG', 'KeyE', 'KeyP', 'KeyF', 'KeyR']);
   const taken = new Set([...Object.keys(KEYS.move), KEYS.jump, KEYS.camera, KEYS.menu, 'KeyB', 'ShiftLeft', 'Tab', 'KeyZ', 'KeyY']);

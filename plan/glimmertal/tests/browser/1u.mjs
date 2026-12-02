@@ -85,7 +85,7 @@ try {
       const keys = await page.evaluate(() => ({ keys: glim.KEYS, extra: glim.PLAY_ACTIONS }));
       t.check('A KEYS nennt die neuen Tasten (nach Lage), PLAY_ACTIONS die fünf Auslöser',
         keys.keys.gesture === 'KeyG' && keys.keys.inventory === 'KeyE' && keys.keys.photo === 'KeyP' && keys.keys.suggest === 'KeyF' && keys.keys.accept === 'KeyR'
-        && J(keys.extra) === J(NEW.map((x) => x[1])), J(keys));
+        && J(keys.extra.slice(0, 5)) === J(NEW.map((x) => x[1])), J(keys));      // 1K hängt use und thread an (browser/1k-u.mjs)
       await page.evaluate(() => glim.detach());
 
       // Editor: keine neuen Auslöser, B bleibt Art
@@ -468,7 +468,7 @@ try {
       });
       const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
       const acts = Object.keys(lay.btns);
-      const want = ['break', 'place', 'jump', 'camera', 'accept', 'suggest', 'inventory', 'gesture', 'menu'];
+      const want = ['break', 'place', 'jump', 'camera', 'accept', 'suggest', 'use', 'thread', 'inventory', 'gesture', 'menu'];   // use, thread seit 1K
       t.check(`${P}Flächen für Geste, Inventar, Vorschlag, Annehmen, Kamera neben Abbauen, Setzen, Springen, Menü`, want.every((x) => acts.includes(x)) && acts.length === want.length, J(acts));
       const small = acts.filter((x) => lay.btns[x].w < 44 || lay.btns[x].h < 44);
       t.check(`${P}alle Flächen ≥ 44 × 44 CSS-Pixel`, small.length === 0, J(Object.fromEntries(acts.map((x) => [x, `${Math.round(lay.btns[x].w)}×${Math.round(lay.btns[x].h)}`]))));
