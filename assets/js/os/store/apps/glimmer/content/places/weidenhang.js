@@ -192,7 +192,8 @@ CRAG.forEach((row, i) => row.forEach((h, j) => {
   const x = -16 + j, z = -16 + i;
   for (let k = 1; k <= h; k++) wput(x, G + k, z, k === h && h >= 3 ? GRASS : STONE);
 }));
-for (const p of [[-12, F, -14], [-11, F, -15], [-13, F + 1, -14], [-14, F, -12], [-13, F, -13], [-15, F + 1, -12]]) wput(...p, ORE);
+// Zehn frei liegende Erze reichen für einen Herd, ein Fass und die erste Kupferhacke.
+for (const p of [[-16, F + 1, -12], [-16, F + 2, -13], [-10, F, -16], [-12, F + 2, -16], [-12, F, -14], [-11, F, -15], [-13, F + 1, -14], [-14, F, -12], [-13, F, -13], [-15, F + 1, -12]]) wput(...p, ORE);
 for (const [x, z] of [[-13, -12], [-12, -13], [-12, -12], [-11, -14], [-11, -13], [-10, -15], [-10, -14]]) wput(x, G, z, GRAVEL);
 for (const [x, z] of [[-11, -12], [-12, -11], [-10, -13], [-13, -11]]) wput(x, G, z, COBBLE);
 wput(-11, F, -12, COBBLE);                                  // loser Brocken vor der Kante

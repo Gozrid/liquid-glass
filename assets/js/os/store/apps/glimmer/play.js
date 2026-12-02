@@ -827,7 +827,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const flow = water.step(WATER_BUDGET);
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
-    if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day }); propsDay = day; }
+    if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day, weather: date?.weather }); propsDay = day; }
     const lastPose = buffer[buffer.length - 1];
     const part = host ? (running ? Math.min(1, acc / TICK) : 0) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
     const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];

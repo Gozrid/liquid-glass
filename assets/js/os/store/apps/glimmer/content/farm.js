@@ -186,6 +186,8 @@ export const WEATHER_ODDS = freeze({
   winter: freeze({ sun: 45, snow: 35, fog: 20 }),
 });
 
+export const wetsFields = (weather) => weather === 'rain' || weather === 'storm';
+
 /** Wetter eines Spieltags, nur aus seed und day. */
 export function weatherOf(seed, day) {
   if (!Number.isSafeInteger(day) || day < 1) throw new RangeError(`weatherOf: ungültiger Tag ${day}`);

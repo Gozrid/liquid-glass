@@ -20,12 +20,12 @@
 //       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
 //   clearOf(target, records) → { kind: 'farm.clear', payload, verb } oder null     „Abbauen“ auf leerem Ackerboden
 //   hintOf(use) → String                                     Text für hud.setHint
-//   propsOf({ records, today }) → [prop…]                    Felder, Pflanzen und laufende Aufträge für renderer.draw (11.9)
+//   propsOf({ records, today, weather }) → [prop…]                    Felder, Pflanzen und laufende Aufträge für renderer.draw (11.9)
 //   animalProps({ records, tick }) → [prop…]                 Tiere an ihrem Ort zur Uhr tick (ändert sich je Bild)
 //   dateOf({ day, seed }) → { day, season, dayOfSeason, year, weather }            für hud.setDate und die Darstellung
 //   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1
 
-import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, stageOf, animalPose, weatherOf } from './content/farm.js';
+import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, stageOf, animalPose, weatherOf, wetsFields } from './content/farm.js';
 import { itemDef } from './content/items.js';
 import { stationOf, toolOf } from './content/recipes.js';
 import { calendarOf } from './sim/clock.js';
@@ -128,12 +128,12 @@ export function clearOf(target, records = {}) {
 
 export const hintOf = (use) => (use && use.verb ? (use.what ? `${use.verb} · ${use.what}` : use.verb) : '');
 
-export function propsOf({ records = {}, today = 0 } = {}) {
+export function propsOf({ records = {}, today = 0, weather = 'sun' } = {}) {
   const props = [];
   for (const k of Object.keys(records.field || {}).sort()) {
     const f = records.field[k];
     if (!Array.isArray(f?.pos)) continue;
-    props.push({ kind: 'field', pos: f.pos, wet: f.wet === today });
+    props.push({ kind: 'field', pos: f.pos, wet: f.wet === today || wetsFields(weather) });
     if (!f.crop) continue;
     const def = CROP_BY_ID.get(f.crop.id);
     const stage = def ? stageOf(def, f.crop.days || 0) : f.crop.ripe ? 3 : 1;

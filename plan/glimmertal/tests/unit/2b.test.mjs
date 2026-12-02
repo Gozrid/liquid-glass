@@ -338,7 +338,7 @@ test('Stall: Trog in der Mitte der Weide, im Umkreis von 4 Blöcken frei, Zaun r
 test('Steinbruch: Kupfererz liegt frei, Felsnase auf dem Plateau', () => {
   const w = world2();
   const ore = [...H2].filter(([, b]) => b === 'block.ore_copper').map(([k]) => k.split(',').map(Number));
-  assert.ok(ore.length >= 4, `${ore.length} Erzzellen`);
+  assert.ok(ore.length >= 10, `${ore.length} Erzzellen`);
   for (const [x, y, z] of ore) {
     const open = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1]].some(([dx, dy, dz]) => w.getBlock(x + dx, y + dy, z + dz) === 'block.air');
     assert.ok(open, `Erz ${x},${y},${z} liegt frei`);

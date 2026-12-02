@@ -789,6 +789,11 @@ function playYear() {
   const inSeason = (c, d) => c.seasons.includes(seasonOf(d));
   const canRipen = (c, d) => { for (let x = d + 1; x <= d + c.days; x++) if (!inSeason(c, x)) return false; return true; };
   const water = (actor, pos) => {
+    const day = t.rec('calendar', 'main')?.day ?? 1;
+    if (['rain', 'storm'].includes(weatherOf(WORLD_SEED, day))) {
+      assert.equal(t.reason(actor, 'farm.water', { pos }), 'not_needed');
+      return;
+    }
     if (!((t.rec('can', actor)?.water ?? 0) >= 1)) t.ok(actor, 'can.fill', { pos: WATER_CELL });
     t.ok(actor, 'farm.water', { pos });
   };

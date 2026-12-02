@@ -55,7 +55,7 @@ import { eyeOf } from './movement.js';
 import { lightersOf } from '../content/thread.js';
 import { toolOf } from '../content/recipes.js';
 import {
-  cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, animalPose,
+  cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
   FEED, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVE_RADIUS, MOOD_MAX, MOOD_START,
 } from '../content/farm.js';
 
@@ -63,7 +63,6 @@ const GRASS = 'block.grass', DIRT = 'block.dirt', SOIL = 'block.soil', SOWN = 'b
 const WATER = 'block.water', TROUGH = 'block.trough', HIVE = 'block.hive';
 const HAND_ENERGY = 5;              // Hacken ohne Hacke (11.3)
 const PICK_ENERGY = 1;              // Ernten
-const WET_WEATHER = new Set(['rain', 'storm']);
 const WATER_NEAR = 3;
 const INVALID = Object.freeze({ reject: 'invalid' });
 
@@ -170,9 +169,10 @@ export const farmRules = Object.freeze({
     if (!field || (ground !== SOIL && ground !== SOWN)) return { reject: 'not_soil' };
     const can = toolOf(inventoryOf(ctx.state, actorId), 'can');
     if (!can) return { reject: 'no_tool' };
+    const day = today(ctx);
+    if (wetsFields(weatherOf(ctx.state.seed, day))) return { reject: 'not_needed' };
     const water = recordsOf(ctx, 'can')[actorId]?.water ?? 0;
     if (!(water >= 1)) return { reject: 'no_water' };
-    const day = today(ctx);
     if (field.wet === day) return { reject: 'not_needed' };
     const energy = spend(ctx.state, actorId, can.energy);
     if (!energy) return { reject: 'no_energy' };
@@ -337,7 +337,7 @@ function settleDay(ctx, d) {
   const records = ctx.state.records ?? {};
   const before = d - 1;
   const weather = before >= 1 ? weatherOf(ctx.state.seed, before) : 'sun';
-  const rained = WET_WEATHER.has(weather);
+  const rained = wetsFields(weather);
   const season = seasonOf(d);
   const prevSeason = before >= 1 ? seasonOf(before) : season;
   const water = waterOf(ctx);
