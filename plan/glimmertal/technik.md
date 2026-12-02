@@ -588,6 +588,16 @@ render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), se
 - **Figuren.** Der Renderer zeichnet aus dem `Look`: drei Körperformen, acht Frisuren, fünf Oberteile, Farben aus den Listen. Jede Geste aus `GESTURES` hat eine erkennbare Haltung, `look` zeigt am `target` einen Leuchtpunkt.
 - **Kameras.** Schulterkamera und Ich-Sicht treffen denselben Zielblock (`play.js` zielt vom Auge). R hält beide Arten ruckfrei, auch beim Wechsel.
 
+**Ergänzungen aus 1R** (geliefert, rückwärtsverträglich):
+
+- **Zielen.** `createCamera({ mode, converge = false, focus = 24, blend = 0.3 })` und `aimFrom(pose, raycast, reach = 5) → { origin, direction, hit }` in `render/camera.js`. Mit `converge: true` blickt die Schulterkamera auf den Punkt, den der Strahl vom Auge trifft, ohne Treffer `focus` Blöcke voraus. Dann liegt in beiden Arten derselbe Zielblock unter dem Fadenkreuz. Bühne (`converge`) und Partie (`aimFrom`) stellen gemeinsam um.
+- **Wechsel der Kamera.** `camera.update(pose, raycast, dt)`: mit `dt` (Sekunden seit dem letzten Bild) gleitet der Wechsel der Art in `blend` Sekunden, ohne `dt` wechselt sie sofort.
+- **Himmel.** `skyAt` liefert zusätzlich `zenith`, `tint` und `minute`, dazu `SUNRISE = 330` und `SUNSET = 1230`, `NIGHT_LIGHT = 0.4`. Fehlen `sun`, `moon` und `stars`, zeichnet der Renderer nur den Verlauf aus `color`.
+- **Auslegung der Helligkeit.** `minLight` gilt voll bis 8 Blöcke vor der Kamera und sinkt bis 30 Blöcke auf 55 %. Lokales Licht und Punktlicht wirken als `x·(2 − x)` statt linear, Himmelslicht bleibt linear. Flächen ohne jedes Licht nehmen nur 15 % der Dunstfarbe an. Es zählen die vier Punktlichter, die der Kamera am nächsten sind.
+- **Lichtfeld lesen.** `renderer.lightAt(x, y, z) → { sky, local }`. Figuren erhalten ihr Umgebungslicht daraus.
+- **Gesten und Marken.** Den Leuchtpunkt einer `look`-Geste zeichnet der Renderer aus der Geste der Figur. Eine eigene `beacon`-Marke braucht es nur für Ziele ohne gezeichnete Figur. Die Partnerin einer Umarmung muss in `actors` stehen. `mountFigure` kennt zusätzlich `setGesture`.
+- **Aufnahme.** `capture()` hängt sich an das nächste `draw()` und löst nach diesem Bild auf.
+
 ### 9.5 · Figuren
 
 `content/looks.js` [I] hält die Auswahltabellen. `Look = { body, skin, hair, hairColor, eyes, top, topColor, bottomColor }`: Formen als Kennung, Farben als Nummer in der gleichnamigen Liste. `validateLook(value)` liefert die geprüfte Kopie oder wirft `LookError { field, reason }`. Die Tabellen wachsen nur am Ende. `look.set { look }` prüft mit `validateLook` und schreibt `look[actorId]`. Beide Geräte zeichnen die Figur aus dem Stand, sie überlebt Neustart und Rollentausch.
