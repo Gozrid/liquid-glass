@@ -2,10 +2,17 @@
 // Rein: keine Importe, läuft im Browser und in Node (braucht nur crypto.subtle). Eigentümer: Integration (I).
 // Ab Phase 1 übernimmt save/codec.js das Dateiformat und save/world-store.js die Dauerhaltung; die Formen bleiben gleich.
 //
-// newWorld({ seed?, generator, bounds, places, startItems }) → Checkpoint (technik.md 8.4), Revision 0, zwei Figuren an spawn.1/spawn.2
+// newWorld({ seed?, generator, bounds, places, startItems, tick?, name?, bar?, looks? }) → Checkpoint (technik.md 8.4 und 9.1),
+//                                            Revision 0, zwei Figuren an spawn.1/spawn.2. name, bar und looks legen die
+//                                            Datensätze der Phase 1 an (Weltname, Leiste, Aussehen je Platz), tick die Startzeit.
+// worldName(checkpoint) → String             Name der Welt aus records.world.info, sonst 'Glimmertal'
 // canonicalJson(value) → String              Objektschlüssel sortiert, Felder in gegebener Reihenfolge
 // hashState(checkpoint) → Promise<String>    SHA-256 (hex) über canonicalJson
 // headOf(checkpoint) → Promise<Head>         { worldId, rev, hash }
+// applyDelta(checkpoint, delta) → Checkpoint  rein: der Stand eine Revision weiter (technik.md Abschnitt 2). Dieselbe Folge von
+//                                            Deltas ergibt denselben Stand wie die Simulation (sim/actions.js) – Journal und
+//                                            Abgleich spielen damit Änderungen ohne Welt und Regeln nach. Wirft bei einer Lücke.
+// applyDeltas(checkpoint, deltas) → Checkpoint  dasselbe für eine lückenlose Folge; kopiert den Stand nur einmal
 // createVolatileStore({ actorId? }) → Speicher für den Abgleich (technik.md 8.7), hält den Stand nur im Arbeitsspeicher:
 //   { head(), actorId(), bind(actorId), put(checkpoint) → Promise<Head>, exportState(), importState(checkpoint), hash(checkpoint), peek() }
 
@@ -17,7 +24,7 @@ const token = (prefix) => {
 };
 
 /** Legt eine neue Welt an. places = [{ origin, place }…]; der erste Ort mit spawn.1 und spawn.2 bestimmt die Startplätze. */
-export function newWorld({ seed = crypto.getRandomValues(new Uint32Array(1))[0], generator, bounds, places, startItems = {} }) {
+export function newWorld({ seed = crypto.getRandomValues(new Uint32Array(1))[0], generator, bounds, places, startItems = {}, tick = 0, name = null, bar = null, looks = null }) {
   const home = places.find(({ place }) => ['spawn.1', 'spawn.2'].every((id) => place.anchors.some((a) => a.id === id)));
   if (!home) throw new Error('Kein Ort mit den Ankern spawn.1 und spawn.2');
   const spot = (id) => {
@@ -27,10 +34,15 @@ export function newWorld({ seed = crypto.getRandomValues(new Uint32Array(1))[0],
   const ids = [token('p'), token('p')];
   const actors = {};
   const inventory = {};
+  const look = {};
   ids.forEach((id, i) => {
     actors[id] = { id, slot: i + 1, pos: spot(`spawn.${i + 1}`), yaw: 0, pitch: 0 };
-    inventory[id] = { items: { ...startItems } };
+    inventory[id] = bar ? { items: { ...startItems }, bar: [...bar] } : { items: { ...startItems } };
+    if (looks?.[i + 1]) look[id] = { ...looks[i + 1] };
   });
+  const records = { inventory };
+  if (looks) records.look = look;
+  if (name) records.world = { info: { name: String(name) } };
   return {
     format: 1, generator, worldId: token('w'), seed: seed >>> 0,
     bounds: { min: [...bounds.min], max: [...bounds.max] },
@@ -38,11 +50,13 @@ export function newWorld({ seed = crypto.getRandomValues(new Uint32Array(1))[0],
     places: places.map(({ origin, place }) => ({ origin: [...origin], place: JSON.parse(JSON.stringify(place)) })),
     blockEdits: [],
     actors,
-    clock: { tick: 0 },
-    records: { inventory },
+    clock: { tick },
+    records,
     lastActions: {},
   };
 }
+
+export const worldName = (checkpoint) => checkpoint?.records?.world?.info?.name || 'Glimmertal';
 
 export function canonicalJson(value) {
   if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
@@ -58,6 +72,42 @@ export async function hashState(checkpoint) {
   for (const b of digest) hex += b.toString(16).padStart(2, '0');
   return hex;
 }
+
+const FIELDS = ['actors', 'lastActions'];      // Sammlungen, die gleichnamige Felder des Zwischenstands ersetzen
+const plain = (v) => JSON.parse(JSON.stringify(v));
+
+/** Wendet ein Delta auf `next` an und verändert es. Prüft Welt und Anschluss der Revision. */
+function fold(next, delta) {
+  if (!delta || delta.worldId !== next.worldId) throw new Error('Delta gehört zu einer anderen Welt');
+  if (delta.prevRev !== next.rev || delta.rev !== next.rev + 1) throw new Error(`Delta ${delta.prevRev} → ${delta.rev} passt nicht auf Revision ${next.rev}`);
+  if (delta.blocks?.length) {
+    const byPos = new Map(next.blockEdits.map((e) => [e.pos.join(','), e]));
+    for (const e of delta.blocks) { const pos = e.pos.map((n) => n + 0); byPos.set(pos.join(','), { pos, blockId: e.blockId }); }   // n + 0: aus −0 wird 0
+    next.blockEdits = [...byPos.values()].sort((a, b) => a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2] || a.pos[0] - b.pos[0]);
+  }
+  for (const r of delta.records || []) {
+    const value = r.value === null ? null : plain(r.value);
+    if (r.collection === 'clock') { next.clock = value; continue; }
+    const map = FIELDS.includes(r.collection) ? next[r.collection] : (next.records[r.collection] ??= {});
+    if (value === null) delete map[r.id]; else map[r.id] = value;
+    if (!FIELDS.includes(r.collection) && !Object.keys(map).length) delete next.records[r.collection];
+  }
+  next.rev = delta.rev;
+}
+
+/**
+ * Wendet eine lückenlose Folge von Deltas auf einen Zwischenstand an und liefert den neuen Stand als unabhängige Kopie.
+ * blockEdits hält die letzte Änderung je Position, sortiert nach y, z, x. `clock` (ID world) ersetzt die Uhr,
+ * `actors` und `lastActions` die gleichnamigen Felder, jede andere Sammlung landet in records[collection][id].
+ * value null entfernt den Datensatz, eine leere Sammlung entfällt. Wirft bei fremder Welt oder einer Lücke.
+ */
+export function applyDeltas(checkpoint, deltas) {
+  const next = plain(checkpoint);
+  for (const delta of deltas) fold(next, delta);
+  return next;
+}
+
+export const applyDelta = (checkpoint, delta) => applyDeltas(checkpoint, [delta]);
 
 export const headOf = async (checkpoint) => ({ worldId: checkpoint.worldId, rev: checkpoint.rev, hash: await hashState(checkpoint) });
 

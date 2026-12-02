@@ -31,6 +31,8 @@ assets/js/os/store/
         │   ├── mesh-worker.js        Nachrichtenadapter für mesh.js
         │   ├── atlas.js              erzeugte Materialtexturen
         │   ├── camera.js             Schulterkamera und Ich-Sicht
+        │   ├── sky.js                Himmelsfarbe, Sonne, Mond und Lichtstärke je Uhrzeit (ab 1R)
+        │   ├── figure.js             Figurenvorschau auf eigener Zeichenfläche (ab 1R)
         │   └── actors.js             Figuren, Tiere, Bewohner und Gesten zeichnen
         ├── sim/
         │   ├── actions.js        [S] Befehle ordnen, prüfen, einmalig anwenden
@@ -73,12 +75,15 @@ assets/js/os/store/
         │   └── music.js              generative Musik für Orte und Tageszeiten
         └── content/
             ├── catalog.js        [I] ausgelieferte Definitionen zusammenstellen
+            ├── looks.js          [I] Auswahltabellen für das Aussehen der Figuren
+            ├── gestures.js       [I] Gestentabelle
             ├── blocks.js         [W] stabile Blockkennungen und Materialeigenschaften
             ├── farm.js           [F] Pflanzen, Tiere und Jahreszeiten
             ├── recipes.js        [K] Gegenstände, Rezepte und Preise
             ├── people/           [D] je eine Datei pro Person, z. B. hedda.js
             ├── places/               lokale Koordinaten und benannte Spielorte
             │   ├── weidenhang.js [B]
+            │   ├── stollen.js    [I] Probestollen am Hofplateau für die Lichtprobe (ab 1I)
             │   ├── lindhain.js   [B]
             │   ├── altwald.js    [G]
             │   ├── spiegelsee.js [SEE]
@@ -450,3 +455,201 @@ Festlegungen aus der Lieferung 0C-B Stufe 2 und ihrem Anschluss (02.12.2026):
 - **Offen.** Beim Schließen des Fensters mit ungesicherten Änderungen fragt noch niemand nach. Der Export lädt eine Datei aufs Gerät (`download` aus `os/kit.js`). Ein Werkzeug „Ersetzen“ und die rechteckige Auswahl folgen mit 2B.
 
 `blockId: null` entfernt die Zelle (der Untergrund erscheint wieder), `'block.air'` setzt eine ausdrückliche Luftzelle. `toPlace()` sortiert Zellen nach y, z, x und Anker nach ID. `loadDraft` liefert `null`, wenn es keinen Entwurf gibt. Die Ablage speichert die normalisierte Form von `validatePlace` und prüft sie beim Laden erneut. Die Normalisierung muss deshalb bei wiederholter Anwendung dasselbe Ergebnis liefern. Innerhalb von `fn` nur auf Anfragen der Transaktion warten, sonst endet sie vorzeitig (`tx_inactive`).
+
+## 9 · Festlegungen der Integration für Phase 1
+
+Stand 02.12.2026. Diese Angaben machen die Verträge aus den Abschnitten 2 bis 7 für Phase 1 eindeutig. Sie gelten ab dem Basis-Commit der Phase 1 für alle Pakete. Abschnitt 8 gilt weiter, soweit hier nichts anderes steht. Wer eine Abweichung braucht, meldet sie nach [Punkt 5 des Auftragsplans](arbeitspakete.md). Bereits im Basis-Commit enthalten sind `content/looks.js`, `content/gestures.js`, das Feld `light` samt `block.lantern` in der Blocktabelle, `applyDelta` und `applyDeltas` in `state.js`, der [Speicherersatz](tests/fixtures/memory-store.mjs) und die [Prüfreihe des Speichervertrags](tests/fixtures/store-contract.mjs).
+
+### 9.1 · Fassungen, Datensätze und Aktionsarten
+
+- **Fassungen.** Das Weltformat bleibt 1: Welten der Phase 0 wurden nie dauerhaft gespeichert, Phase 1 schreibt die erste dauerhafte Fassung. Der Generator bleibt 1. Mit der Lieferung 1N hebt die Integration `VERSIONS.protocol` auf 2 und unterstützt nur noch 2.
+- **Zwischenstand.** Die Felder aus 8.4 bleiben. Alles Neue liegt in `records`:
+
+```text
+records.world.info          = { name }                                      Weltname, 1 bis 40 Zeichen
+records.inventory[actorId]  = { items: { [itemId]: anzahl }, bar?: [itemId oder null × 9] }      9.7
+records.look[actorId]       = Look                                          9.5
+records.gesture[actorId]    = { kind, tick, pos, target?, with? }           9.6
+records.ghost['x,y,z']      = { pos: [x,y,z], blockId, by: actorId }        9.8
+```
+
+- **Regeln schreiben nie in die Sammlung `actors`.** Ein Datensatz dort ersetzt die laufende Figur samt Position. Was zu einer Figur gehört, bekommt eine eigene Sammlung mit der Figuren-ID als Schlüssel.
+- **Rein nachspielen.** `state.js` exportiert `applyDelta(checkpoint, delta)` und `applyDeltas(checkpoint, deltas)`. Beide liefern denselben Stand wie die Simulation (`unit/0e-welt.test.mjs` hält das fest). Speicher und Abgleich bilden damit Stände ohne Welt und Regeln. `newWorld({ …, tick, name, bar, looks })` legt die neuen Datensätze an, `worldName(checkpoint)` liest den Namen.
+- **Aktionsarten der Phase 1.** S registriert sie in `baseRules`. Die Nutzdaten prüft jede Regel vollständig, bevor sie etwas liefert.
+
+```text
+block.set { pos, blockId } · block.remove { pos }            wie 8.4; liegt auf der Zelle ein Bauvorschlag, entfernt block.set ihn in derselben Revision
+inventory.bar { bar }                                         9.7
+look.set { look }                                             9.5
+gesture.show { kind, target? } · gesture.stop {}              9.6
+ghost.set { pos, blockId } · ghost.remove { pos } · ghost.accept { pos } oder { all: true } · ghost.clear {}      9.8
+```
+
+- **Neue Ablehnungsgründe**, an `REASONS` angehängt: `invalid` (Nutzdaten bestehen die Prüfung nicht), `too_many`, `no_ghost`. U ergänzt die Meldungen in `reasonText`.
+
+### 9.2 · Weltspeicher (1P)
+
+```text
+save/db.js          UPGRADES um Fassung 2: worlds, snapshots, events. Schlüssel und Indizes legt P fest, drafts bleibt unverändert.
+save/codec.js       encodeWorld(checkpoint) → Text · decodeWorld(text, { blocks, validatePlace }) → Checkpoint
+                    validateWorld(value, { blocks, validatePlace }) → geprüfte, unabhängige Kopie · WorldError { field, reason }
+                    WORLD_FILE = 'glimmertal.world' · Hülle { "type": "glimmertal.world", "format": 1, "world": Checkpoint }
+save/migrations.js  migrateWorld(state, target = VERSIONS.world) → Kopie in der Zielfassung · MIGRATIONS[v] hebt Format v auf v+1
+save/world-store.js createWorldLibrary({ db, applyDeltas, hashState, validate, now?, flushEvery = 2000, compactAfter = 400, keepRevs = 2000 }) → library
+                    StoreError { code }: exists · no_world · in_use · gap · wrong_world · unknown_head · conflict · invalid_file · write · closed
+
+library.list()                     → Promise<[{ worldId, name, head, rev, confirmed, savedAt, actorId }…]>     zuletzt gesicherte zuerst
+library.create(checkpoint, { actorId }) → Promise<store>      neue Welt dieses Profils; gibt es sie schon: exists
+library.open(worldId)              → Promise<store oder null>  Kopf liegt danach an der letzten gesicherten Revision
+library.guest()                    → store                     leer; use() oder importState() füllt ihn
+library.remove(worldId)            → Promise<boolean>
+library.copy(worldId, { name? })   → Promise<Listeneintrag>    unabhängige Welt mit neuer Welt-ID
+library.exportWorld(worldId)       → Promise<Text>             encodeWorld des Stands an der letzten Revision, ohne Figurenbindung
+library.importWorld(text, { replace = false }) → Promise<Listeneintrag>      geprüft über decodeWorld; actorId null
+library.close()
+
+store.head() → Head oder null       Kopf des letzten Schnappschusses · store.actorId() · store.bind(actorId)   Figur dieses Profils, dauerhaft
+store.hash(checkpoint) → Promise<String> · store.peek() → letzter Schnappschuss oder null (ohne Warten)
+store.use(worldId)       → Promise<Head oder null>     Gastspeicher an eine vorhandene Welt dieses Profils binden
+store.put(checkpoint)    → Promise<Head>               Schnappschuss des eigenen Spiels
+store.importState(checkpoint, { ancestors = [] }) → Promise<Head>     vollständig empfangener Stand samt Vorgängerbelegen der Absenderin
+store.exportState()      → Promise<Checkpoint>         der Stand zu head()
+store.append(delta)                                    merkt ein Delta fürs Journal vor, wirft bei gap oder wrong_world sofort
+store.flush()            → Promise<void>               löst erst auf, wenn alles Vorgemerkte dauerhaft steht
+store.importDeltas(deltas) → Promise<Head>             lückenlose Folge einspielen, Schnappschuss an ihrem Ende
+store.ancestors(limit = 32) → Promise<[{ rev, hash }…]>     belegte Vorgänger, neueste zuerst, der Kopf an erster Stelle
+store.hashAt(rev)        → Promise<String oder null>   Fingerabdruck dieses Verlaufs an einer Revision
+store.deltas(from, to)   → Promise<[Delta…] oder null> die Revisionen from+1 bis to, null wenn nicht lückenlos vorhanden
+store.confirm(head)      → Promise<void>               gemeinsam bestätigter Kopf (muss belegt sein, sonst unknown_head) · store.confirmed()
+store.fork({ name? })    → Promise<Listeneintrag>      den eigenen Stand als unabhängige Welt bewahren, bevor ein abweichender ihn ersetzt
+store.status() → { worldId, rev, pending, error } · store.watch(fn) → abmelden · store.close()
+```
+
+- **Maßgeblich ist die Prüfreihe.** [`store-contract.mjs`](tests/fixtures/store-contract.mjs) beschreibt das Verhalten in Fällen. Der Speicherersatz besteht sie (`unit/1i-basis.test.mjs`), der echte Speicher muss sie im Browser auf IndexedDB bestehen. `rev` in `status()` und im Listeneintrag ist die letzte vorgemerkte Revision, `head()` der letzte Schnappschuss. Es gilt immer `store.hash(await store.exportState()) === store.head().hash`.
+- **`put` und der Verlauf.** Liegt der Schnappschuss am Ende des Journals, bleibt der Verlauf lückenlos. Liegt er dahinter, beginnt das Journal neu und die Vorgänger bleiben. Liegt er davor, beginnt der ganze Verlauf mit ihm neu.
+- **Schreiben.** Vorgemerkte Deltas schreibt der Speicher alle `flushEvery` Millisekunden in einer kurzen Transaktion. Nach `compactAfter` Deltas seit dem letzten Schnappschuss legt er selbst einen an. `hashAt` und `deltas` müssen für die letzten `keepRevs` Revisionen gelingen, solange der Verlauf dort lückenlos ist. Älteres darf er verwerfen. Der gemeinsam bestätigte Stand und die Vorgängerbelege bleiben.
+- **Gleichzeitige Fenster.** Jede Schreibtransaktion prüft, ob die letzte gespeicherte Revision der Welt noch die erwartete ist. Wenn nicht, schreibt sie nichts, wirft `conflict` und `status().error` nennt den Grund. Ein abgebrochener oder fehlgeschlagener Schreibvorgang lässt den letzten vollständigen Stand ladbar.
+- **Profil und Datei.** Die Figurenzuordnung (`actorId`) steht im Weltdatensatz des Profils und nie im Weltdokument. `exportWorld` und `importWorld` verwenden dieselbe Hülle wie ein vollständiger Abgleich. `validate` ist die Prüfung eines fremden Stands, die Sitzung übergibt `(cp) => validateWorld(cp, { blocks, validatePlace })`.
+- **Musterwelt.** P legt unter `tests/fixtures/saves/` eine Welt im Format 1 samt erwartetem Fingerabdruck ab. Jede spätere Fassung muss sie laden.
+
+### 9.3 · Licht (1W)
+
+```text
+BlockDef.light           0…15 eigenes Leuchten, fehlt es: 0 · block.lantern (Index 4) leuchtet mit 14, ist fest und lichtundurchlässig
+world/light.js           reine Ausbreitung, Schnittstelle legt W fest
+world.meshInput(…).light oberes Halbbyte Himmelslicht, unteres lokales Licht, beide ausgebreitet (Form wie 8.3)
+world.lightAt(x, y, z) → { sky: 0…15, local: 0…15 }
+world.applyChanges(edits) → alle Teilstücke, deren Blöcke oder Licht sich geändert haben können
+```
+
+- **Himmelslicht.** Jede lichtdurchlässige Zelle mit freier Sicht nach oben hat 15. Von dort fällt es mit einem Verlust von 1 je Schritt in die sechs Nachbarn, soweit sie lichtdurchlässig sind. Außerhalb der Weltgrenzen liegt Luft mit Himmelslicht 15.
+- **Lokales Licht.** Eine Zelle mit leuchtendem Block hat dessen Wert. Von dort breitet es sich mit einem Verlust von 1 je Schritt durch lichtdurchlässige Zellen aus. Lichtundurchlässige Zellen ohne eigenes Leuchten haben 0 und 0.
+- **Bestimmtheit.** Der Wert einer Zelle hängt nur von den Blöcken im Umkreis von 15 Schritten ab. Ladereihenfolge, Verdrängung aus dem Speicher und die Reihenfolge der Änderungen dürfen ihn nicht ändern. Eine Prüfung vergleicht verschiedene Reihenfolgen.
+- **Grenzen.** Eine Lampe oder ein Dach an einer Teilstückgrenze ändert die Felder auf beiden Seiten. `applyChanges` meldet alle betroffenen Teilstücke, die Sitzung reicht die geladenen neu ein.
+- **Aufwand.** Phase 0 braucht für alle 576 `meshInput` der Hofwelt zusammen rund 0,25 s. Zielwert mit Licht: höchstens 1,2 s, eine Blockänderung samt neuer Felder der betroffenen Teilstücke höchstens 30 ms. Der Bericht nennt die Messwerte.
+- **Testhöhle.** W legt `tests/fixtures/place-cave-v1.json` ab: ein Gang mit Biegung, der eine Teilstückgrenze kreuzt, tief genug für Himmelslicht 0. Den Probestollen der ausgelieferten Welt (`content/places/stollen.js`) baut die Integration in 1I.
+
+### 9.4 · Uhr, Himmel und Darstellung (1S, 1R)
+
+```text
+sim/clock.js [S]    TICKS_PER_MINUTE = 14 · DAY_START = 360 (06:00) · DAY_MINUTES = 1200 (bis 02:00) · DAY_TICKS = 16800
+                    timeOf(tick) → { day (ab 1), minute (360…1559 seit Mitternacht des Tagesbeginns), hour, min, label 'HH:MM', phase 0…1 }
+                    tickAt(day, hour, min = 0) → tick
+simulation.setClock(tick)      stellt die Uhr vor, nie zurück. Wirkt mit dem nächsten Schritt, flush() überführt sie in eine Revision.
+
+render/sky.js [R]   skyAt(minute) → { color: [r,g,b], light: 0…1, sun: [x,y,z] oder null, moon: [x,y,z] oder null, stars: 0…1 }
+                    minute = Uhrzeit in Spielminuten seit Mitternacht (0…1440, Bruchteile erlaubt) · NIGHT_LIGHT = kleinster Wert von light
+renderer.draw({ camera, actors, sky, time, marks, lights })
+  actors = [{ id, slot, pos, yaw, pitch, look?, held?, gesture? }…]
+           look     Look (9.5); fehlt es, gilt DEFAULT_LOOKS[slot]
+           held     Blockkennung in der Hand oder null
+           gesture  { kind, age (Sekunden seit Beginn), target?, with? } oder null (9.6)
+  lights = [{ pos: [x,y,z], radius, strength 0…1 }…]      höchstens MAX_LIGHTS = 4 Punktlichter, Wände verdecken sie nicht
+  marks  zusätzlich { pos, kind: 'ghost', blockId, mine } (durchscheinender Block) und { pos, kind: 'beacon', slot } (Leuchtpunkt, durch Wände sichtbar)
+renderer.capture({ maxWidth = 1600 }) → Promise<Blob>      PNG des nächsten Bilds
+render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), setGesture(kind oder null), dispose }      Vorschau im Figuren-Editor
+```
+
+- **Uhr.** Tick 0 ist Tag 1 um 06:00. Ein Spieltag dauert 16 800 Schritte, bei 20 Schritten je Sekunde 14 Minuten. Nach 02:00 folgt 06:00 des nächsten Tags, Schlaf und Energie bringt Phase 2. Die Zeit läuft nur in `step`, eine Pause hält sie an. Das Gastgerät liest sie aus `pose.tick`.
+- **Helligkeit einer Fläche.** Das Größte aus Himmelslicht mal `sky.light`, lokalem Licht, den Punktlichtern und `minLight`. `sky.light` fällt nachts nicht unter `NIGHT_LIGHT`, damit der unbeleuchtete Hofweg erkennbar bleibt.
+- **Punktlichter.** Die Sitzung liefert sie: ein schwaches Licht an der eigenen Figur (Radius 4,5, Stärke 0,3), damit in der Tiefe Boden und Wand in Griffweite erkennbar sind, und je Figur mit leuchtendem Block in der Hand ein Licht mit dem Radius `BlockDef.light` und Stärke 1. Was eine Figur hält, kommt über `move.held` und `pose.actors[id].held`.
+- **Figuren.** Der Renderer zeichnet aus dem `Look`: drei Körperformen, acht Frisuren, fünf Oberteile, Farben aus den Listen. Jede Geste aus `GESTURES` hat eine erkennbare Haltung, `look` zeigt am `target` einen Leuchtpunkt.
+- **Kameras.** Schulterkamera und Ich-Sicht treffen denselben Zielblock (`play.js` zielt vom Auge). R hält beide Arten ruckfrei, auch beim Wechsel.
+
+### 9.5 · Figuren
+
+`content/looks.js` [I] hält die Auswahltabellen. `Look = { body, skin, hair, hairColor, eyes, top, topColor, bottomColor }`: Formen als Kennung, Farben als Nummer in der gleichnamigen Liste. `validateLook(value)` liefert die geprüfte Kopie oder wirft `LookError { field, reason }`. Die Tabellen wachsen nur am Ende. `look.set { look }` prüft mit `validateLook` und schreibt `look[actorId]`. Beide Geräte zeichnen die Figur aus dem Stand, sie überlebt Neustart und Rollentausch.
+
+### 9.6 · Gesten
+
+`content/gestures.js` [I] hält `GESTURES`, `gestureDef(id)` und `gestureActive(record, tick, pos)`. Sim, Darstellung und Bedienung fragen dieselbe Funktion.
+
+- `gesture.show { kind, target? }` schreibt `gesture[actorId] = { kind, tick, pos, target?, with? }`. `tick` ist der Stand der Uhr, `pos` der Fußpunkt der Figur. `target` (`[x,y,z]`, Gleitkomma, höchstens 64 Blöcke entfernt) gehört nur zu Gesten mit `target: true`.
+- **Umarmen.** Zeigt die andere Figur seit höchstens `HUG_WINDOW` Schritten ebenfalls `hug` und stehen beide höchstens `HUG_DISTANCE` auseinander, schreibt die Regel beide Datensätze mit `with` (ID der anderen) und demselben `tick`. Sonst bleibt es ein Angebot ohne `with`.
+- `gesture.stop {}` entfernt den Datensatz. Eine gehaltene Geste endet für alle Betrachter auch ohne Aktion, sobald sich die Figur weiter als `HOLD_RADIUS` bewegt.
+
+### 9.7 · Inventar und Leiste
+
+`Inventory = { items: { [itemId]: anzahl }, bar?: [itemId oder null × 9] }`. In Phase 1 sind alle Gegenstände Blöcke. `normalize` behält eine gültige `bar` (neun Plätze, jede Kennung höchstens einmal) und lässt sie sonst weg. `sim/inventory.js` exportiert zusätzlich `barOf(inv, fallback)` für neun Plätze. `inventory.bar { bar }` ordnet die Leiste. Ein Platz darf einen Gegenstand mit Menge 0 zeigen. Schreibt `block.remove` einen Block gut, der noch auf keinem Platz liegt, kommt er auf den ersten freien. Neue Welten starten mit dem Material aus `WORLD.startItems` und, sobald 1W und 1S integriert sind, mit vier Laternen.
+
+### 9.8 · Bauvorschläge
+
+`sim/building.js` [S] liefert die Regeln, `GHOST_LIMIT = 64` je Figur.
+
+- `ghost.set { pos, blockId }`: Zelle in den Grenzen, in Reichweite und leer, `blockId` ein fester Block. Kein Material nötig. Ein eigener Vorschlag an derselben Stelle wird ersetzt, ein fremder ergibt `occupied`, der 65. `too_many`.
+- `ghost.remove { pos }`: jede der beiden darf jeden Vorschlag entfernen. Ohne Vorschlag `no_ghost`.
+- `ghost.accept { pos }`: prüft wie `block.set` (Reichweite, frei, keine Figur, Material der Annehmenden). Block, Material und der entfernte Vorschlag teilen eine Revision.
+- `ghost.accept { all: true }`: alle Vorschläge der anderen Figur in einer Revision, ohne Reichweitenprüfung. Das Material muss für alle reichen (`no_material`), steht eine Figur in einer der Zellen: `blocked_by_actor`. Ist eine Zelle inzwischen belegt, verschwindet nur der Vorschlag.
+- `ghost.clear {}` entfernt die eigenen Vorschläge.
+
+### 9.9 · Abgleich, Wiederaufnahme und gemeinsames Sichern (1N)
+
+```text
+createSync({ peer, store, versions, onReady, onPause, onChoice, onSaveAt, onSaved, partBytes, retries, heartbeat = 2000, silence = 7000 })
+sync.begin(role) · sync.receive(channel, message) · sync.connection(state) · sync.status · sync.dispose()      wie 8.7
+sync.choose(pick)                  'host' | 'guest': Wahl dieses Geräts bei auseinandergelaufenen Ständen
+sync.save(head) → Promise<Head>    nach dem eigenen Schreiben: sendet saveAt und saved, löst auf, sobald die Gegenseite denselben Kopf quittiert
+onReady({ role, head, actorId, how, received })      how: 'same' | 'delta' | 'full' | 'chosen' · received: dieses Gerät hat einen Stand übernommen
+onChoice({ role, mine: Head, theirs: Head, picked: { mine, theirs } })      erneut bei jeder Änderung der Wahl
+onSaveAt(head) → Promise<Head>     die Gegenseite fordert die Sicherung: die Sitzung schreibt (store.put) und liefert ihren Kopf
+onSaved({ head })                  beide Quittungen für denselben Kopf liegen vor (auf dem Gerät, das nicht save() gerufen hat)
+ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, names?, onPick(pick), onBack }) → { update(info), dispose }
+              Fläche mit data-state="choice", Knöpfe data-act="pick-host" | "pick-guest" | "back"
+```
+
+- **Speicher.** Der Abgleich liest und schreibt über den Speicher aus 9.2. Bis 1P integriert ist, prüft N gegen den [Speicherersatz](tests/fixtures/memory-store.mjs), danach wiederholt die Integration mit IndexedDB.
+- **Welt finden.** Das Gastgerät kennt die Welt erst aus dem `hello` der Gastgeberin. Hat sein Speicher noch keinen Kopf, bindet der Abgleich ihn mit `store.use(worldId)`. Danach tauschen beide `history { head, ancestors }`.
+- **Wer vorne liegt, belegt es.** Gleiche Köpfe: sofort `ready`. Sonst gilt ein Gerät als Nachfolger, wenn `store.hashAt(andere.rev)` den Fingerabdruck der anderen ergibt oder ihr Kopf in den eigenen Vorgängern steht. Das höhere `rev` allein beweist nichts. Der Nachfolger überträgt: die fehlenden Deltas, wenn `store.deltas` sie hat, sonst den vollständigen Stand samt `ancestors`. Das gilt in beide Richtungen: eröffnet das Profil mit dem älteren Stand, erhält es den neueren und bleibt Gastgeberin.
+- **Empfangen.** Deltas gehen an `store.importDeltas`, ein vollständiger Stand an `store.importState(cp, { ancestors })`. Länge und Fingerabdruck prüfen wie bisher. Passt der Kopf nach eingespielten Deltas nicht, einmal den vollständigen Stand anfordern, danach `mismatch`.
+- **Auseinandergelaufen.** Beide haben die Welt, keiner ist Nachfolger: beide erhalten `onChoice`. Jede wählt mit `sync.choose`. Erst wenn beide dasselbe gewählt haben, bewahrt das unterlegene Gerät seinen Stand mit `store.fork()` und übernimmt den gewählten vollständig. Unterschiedliche Wahlen bleiben sichtbar, bis sie sich einigen.
+- **Gemeinsam sichern.** Die Gastgeberin hält die Partie an, schreibt (`store.put`) und ruft `sync.save(head)`. Das Gastgerät schreibt in `onSaveAt` und quittiert. Jede Seite ruft nach beiden Quittungen `store.confirm(head)` und zeigt „Auf beiden Geräten gesichert“. Frist 10 s, danach lehnt `save` mit `save_timeout` ab, bei abweichendem Kopf mit `save_mismatch`.
+- **Herzschlag.** Im Zustand `ready` sendet der Abgleich alle `heartbeat` Millisekunden `ping { t }` über den schnellen Kanal, die Gegenseite antwortet mit `pong { t }`. Nach `silence` Millisekunden ohne jede Nachricht meldet er `onPause({ reason: 'closed', silent: true })`. Ein eigener Aussetzer (angehaltener Tab) zählt nicht als Stille der Gegenseite.
+- **Nachrichten.** Die genaue Folge legt N fest und beschreibt sie im Kopf von `net/protocol.js`. Neue Arten: `choose`, `ping`, `pong`. `syncBegin` nennt die Art der Übertragung. Große Stände (Prüfung mit mindestens 1 MiB) laufen in Teilen mit Rückstau, eine unterbrochene Übertragung beginnt nach dem Wiederverbinden neu.
+
+### 9.10 · Bedienung (1U)
+
+```text
+attachInput    zusätzliche Auslöser onAction('gesture' | 'inventory' | 'photo' | 'suggest' | 'accept')
+               Tasten nach Lage: G Geste, E Inventar, P Foto, F Vorschlagsart an/aus, R Vorschlag annehmen
+               Touch: eigene Flächen für Geste, Inventar, Vorschlagsart, Annehmen und Kamerawechsel
+mountHud       zusätzlich setClock({ label, day, night }) · setMode({ suggest }) · setSave('idle' | 'saving' | 'local' | 'both' | 'error')
+ui/hud.js      mountInventory(root, { blocks, onBar(bar), onClose }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
+ui/avatar.js   mountAvatar(root, { look, slot, figure, onSave(look), onCancel }) → { dispose, debug }
+                 figure = (canvas, { look, slot }) → { setLook, dispose } aus render/figure.js; fehlt es, zeigt der Editor Farbfelder
+               mountGestureWheel(root, { gestures = GESTURES, onPick(kind), onClose }) → { open(), close(), isOpen(), dispose }
+ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schreibt über vfs nach Bilder/Glimmertal/
+```
+
+- **Flächen.** Rad, Inventar und Figuren-Editor tragen `data-glim-ui` und `data-view` (`gestures`, `inventory`, `avatar`). Solange eine offen ist, gibt die Sitzung den Zeiger frei (`dispose.release()`) und löst keine Bauaktion aus. Esc schließt die oberste.
+- **Vorschlagsart.** Solange sie an ist, erzeugt „Setzen“ einen Bauvorschlag und „Abbauen“ entfernt den Vorschlag im Ziel. „Annehmen“ übernimmt den Vorschlag im Ziel, ohne Ziel alle der anderen. Die Sitzung übersetzt das in die Aktionen aus 9.8.
+- **Touch.** Alle Flächen mindestens 44 × 44 CSS-Pixel, mit Daumen erreichbar, bei 1180 × 820 CSS-Pixeln (iPad Air quer) und 820 × 1180 (hoch) ohne Überdeckung von Leiste und Fadenkreuz. Die Geräteprobe auf dem iPad folgt mit 0T.
+- **Foto.** `photo` nimmt das nächste Bild ohne HUD (`renderer.capture`) und speichert es über `savePhoto`. Die Fotos-App von fableOS öffnet die Datei.
+
+### 9.11 · Aufgaben der Integration (1I)
+
+- `session.js`: Weltliste im Startmenü (neue Welt mit Namen, öffnen, löschen, Datei-Export und -Import), Speicher aus 9.2 anstelle des flüchtigen, Journal bei jedem Delta, Schnappschuss bei Pause und Verlassen, „Gemeinsam sichern“ im Spielmenü, Wahl bei auseinandergelaufenen Ständen, Figuren-Editor im Spielmenü.
+- `play.js`: Uhr, Himmel, Punktlichter, Gesten, Inventar, Vorschlagsart, Foto, Aussehen und gehaltener Block der anderen Figur.
+- `content/catalog.js`: Laternen im Startmaterial, Probestollen als zweiter Ort. `versions.js`: Protokoll 2, Ausbaustufe.
+- `catalog/spiele.js`: `parts` und Fassung je Lieferung.
+- 1B: Anschluss von `save/backup.js` an Export und Einspielen in `assets/js/os/apps/settings.js`.
+- Prüftore: Lichtprobe, Abnahme über zwei Tage mit vertauschten Rollen, Systemsicherung (Spielplan Abschnitt 7).

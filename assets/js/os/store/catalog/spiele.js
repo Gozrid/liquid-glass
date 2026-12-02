@@ -99,7 +99,7 @@ export default [
       'glimmer/net/protocol.js', 'glimmer/net/invite.js', 'glimmer/net/peer.js', 'glimmer/net/sync.js',
       'glimmer/save/db.js', 'glimmer/save/drafts.js',
       'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/builder/editor.js', 'glimmer/content/places/weidenhang.js',
-      'glimmer/content/blocks.js', 'glimmer/content/catalog.js',
+      'glimmer/content/blocks.js', 'glimmer/content/catalog.js', 'glimmer/content/looks.js', 'glimmer/content/gestures.js',
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/chunks.js', 'glimmer/world/collision.js',
       'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js',
       'glimmer/render/mesh.js', 'glimmer/render/mesh-worker.js', 'glimmer/render/atlas.js', 'glimmer/render/actors.js',

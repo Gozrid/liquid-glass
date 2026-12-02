@@ -29,12 +29,13 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 
 **Phase 1 · Fundament**
 
-- [ ] 1P · Welt dauerhaft speichern
-- [ ] 1N · Dauerhafte Wiederaufnahme
-- [ ] 1W · Lichtausbreitung
-- [ ] 1R · Grafik und Kameras
-- [ ] 1U · Figuren und Oberfläche
-- [ ] 1S · Zeit und Spielzustand
+- [x] Verträge und gemeinsame Bausteine der Phase 1 (I) · 02.12.2026 · [Bericht](berichte/1i/2026-12-02-01/BERICHT.md) · [technik.md, Abschnitt 9](technik.md) · Aussehen, Gesten, Leuchten in der Blocktabelle, `applyDeltas`, Speicherersatz und Prüfreihe des Speichervertrags · 116 reine Prüfungen
+- [ ] 1P · Welt dauerhaft speichern · *läuft* · Arbeitskopie `1p/`, Port 8001
+- [ ] 1N · Dauerhafte Wiederaufnahme · *läuft* · Arbeitskopie `1n/`, Port 8002
+- [ ] 1W · Lichtausbreitung · *läuft* · Arbeitskopie `1w/`, Port 8003
+- [ ] 1R · Grafik und Kameras · *läuft* · Arbeitskopie `1r/`, Port 8004
+- [ ] 1U · Figuren und Oberfläche · *läuft* · Arbeitskopie `1u/`, Port 8005
+- [ ] 1S · Zeit und Spielzustand · *läuft* · Arbeitskopie `1s/`, Port 8006
 - [ ] 1B · fableOS-Sicherung
 - [ ] 1I · Integration und Abnahme der Phase 1 (I)
 - [ ] 1K · Erster gemeinsamer Spielabend · lokaler Store-Test beider Rollen

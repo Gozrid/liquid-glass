@@ -63,10 +63,12 @@ node plan/glimmertal/tests/browser/0e-offline.mjs                             # 
 ```text
 lib.mjs                        Serverprüfung, stumme Browser, Kontexte und Profile, fableOS bedienen, Berichtsordner, Zähler
 fixtures/index.mjs             Prüfdaten in Node laden: testBlocks, edgePlace, actionsScript, checkpointFor
-fixtures/blocks-v1.json        Testpalette: block.air, block.grass, block.stone, block.plank
+fixtures/blocks-v1.json        Testpalette: block.air, block.grass, block.stone, block.plank (mit Feld light)
 fixtures/place-edge-v1.json    Ort über zwei Teilstücke mit Anker door, dazu Prüfwelten und erwartete Werte
 fixtures/actions-v1.json       konkurrierende und wiederholte Bauwünsche mit erwarteten Ergebnissen
 fixtures/transport.mjs         steuerbarer Testtransport mit der Schnittstelle von net/peer.js
+fixtures/memory-store.mjs      Speicherersatz mit der Schnittstelle von save/world-store.js (technik.md 9.2)
+fixtures/store-contract.mjs    Prüfreihe des Speichervertrags, läuft in Node und im Browser gegen Ersatz und echten Speicher
 fixtures/saves/, backups/      ab Phase 1: Musterwelten je Speicherformat und fableOS-Sicherungen
 unit/<paket>.test.mjs          reine Funktionen, Serialisierung, deterministische Regeln (node --test)
 browser/<paket>.mjs            Prüfungen mit echter App oder Paket-Testseite

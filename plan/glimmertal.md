@@ -23,7 +23,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** Phase 1 vergeben. Phase 0 ist lokal abgenommen (Store-Fassung 0.3), offen bleibt nur die Geräteprobe 0T. Vor dem Vergeben legt die Integration die Verträge der Phase 1 in [technik.md](glimmertal/technik.md) fest (dauerhafter Speicher, Licht, Uhr und Himmel, Figuren, Gesten, Inventar, Bauvorschläge) und nimmt sie in den Basis-Commit auf. Danach starten 1P, 1N, 1W, 1R, 1U und 1S gleichzeitig in eigenen Arbeitskopien, 1B folgt auf 1P.
+**Nächster Umsetzungsauftrag:** Lieferungen der Phase 1 zusammenführen. Die Verträge stehen in [technik.md, Abschnitt 9](glimmertal/technik.md). 1P, 1N, 1W, 1R, 1U und 1S laufen gleichzeitig in eigenen Arbeitskopien (Tabelle unten). Jede Lieferung einzeln prüfen, zusammenführen, `parts` ergänzen, mit den echten Nachbarn auf Port 8000 wiederholen und im Paketstand abhaken. 1B folgt auf 1P. Danach schließt 1I alles an Sitzung und Partie an (technik.md 9.11) und fährt die drei Prüftore der Phase 1.
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
@@ -35,18 +35,18 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 
 **Integrationsadresse:** `http://127.0.0.1:8000/os.html` wie in Abschnitt 9.4. Am 02.12.2026 war Port 8000 zunächst durch einen anderen lokalen Server des Nutzers belegt, die Läufe von 0A liefen deshalb auf 8020. Der Nutzer hat den anderen Server am selben Tag gestoppt. Seitdem läuft die Integration auf 8000, und ab 0E entstehen alle Testprofile an diesem Ursprung.
 
-**Laufende Pakete** (Subagents mit Opus 5.5). Die Branches zweigen vom Commit „Glimmertal 0A: frische Arbeitskopie geprüft, erste Welle vergeben“ ab, `git merge-base main glimmer/<paket>` nennt ihn.
+**Laufende Pakete** (Subagents mit Opus 5.5). Die Branches der Phase 1 zweigen vom Commit „Glimmertal Phase 1: Verträge und gemeinsame Bausteine“ ab, `git merge-base main glimmer/<paket>` nennt ihn. Die Arbeitskopien der Phase 0 sind entfernt, ihre Branches `glimmer/0…` bleiben.
 
 | Paket | Arbeitskopie unter `plan/glimmertal/.lokal/worktrees/` | Branch | Port | Stand |
 | --- | --- | --- | --- | --- |
-| 0B-W · Welt | `0b-w/` | `glimmer/0b-w` | 8001 | abgehakt am 02.12.2026 |
-| 0B-R · Darstellung | `0b-r/` | `glimmer/0b-r` | 8002 | abgehakt am 02.12.2026 |
-| 0D-N · Verbindung | `0d-n/` | `glimmer/0d-n` | 8003 | abgehakt am 02.12.2026 |
-| 0B-U · Bedienung | `0b-u/` | `glimmer/0b-u` | 8004 | abgehakt am 02.12.2026 |
-| 0B-S · Spielregeln | `0b-s/` | `glimmer/0b-s` | 8005 | abgehakt am 02.12.2026 |
-| 0C-P · Editorablage | `0c-p/` | `glimmer/0c-p` | 8006 | abgehakt am 02.12.2026 |
-| 0C-B · Baumeister, Stufe 1 | `0c-b/` | `glimmer/0c-b` | 8007 | abgehakt am 02.12.2026 |
-| 0C-B · Baumeister, Stufe 2 (Editor und Rundgang) | `0c-b2/` | `glimmer/0c-b2` | 8001 | abgehakt am 02.12.2026 |
+| 1P · Welt dauerhaft speichern | `1p/` | `glimmer/1p` | 8001 | läuft seit 02.12.2026 |
+| 1N · Dauerhafte Wiederaufnahme | `1n/` | `glimmer/1n` | 8002 | läuft seit 02.12.2026 |
+| 1W · Lichtausbreitung | `1w/` | `glimmer/1w` | 8003 | läuft seit 02.12.2026 |
+| 1R · Grafik und Kameras | `1r/` | `glimmer/1r` | 8004 | läuft seit 02.12.2026 |
+| 1U · Figuren und Oberfläche | `1u/` | `glimmer/1u` | 8005 | läuft seit 02.12.2026 |
+| 1S · Zeit und Spielzustand | `1s/` | `glimmer/1s` | 8006 | läuft seit 02.12.2026 |
+
+Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 
 - [x] Idee und Eckdaten abgestimmt (02.12.2026)
 - [x] Konzept freigegeben, offene Fragen beantwortet (02.12.2026)

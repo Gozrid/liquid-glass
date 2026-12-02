@@ -91,7 +91,7 @@ try {
   t.check('Werkzeugleiste vollständig, alle Ziele ≥ 44 px, als data-glim-ui gekennzeichnet',
     ['undo', 'redo', 'mode', 'anchor', 'save', 'export', 'import', 'reset', 'test', 'back'].every((k) => open.bar.some((x) => x.act === k))
       && open.bar.every((x) => x.w >= 44 && x.h >= 44 && x.ui), J(open.bar.map((x) => `${x.act}:${x.w}x${x.h}`)));
-  t.check('Palette: alle festen Blöcke ohne Mengenzahl', J(open.slots) === J(['block.grass', 'block.stone', 'block.plank']), J(open.slots));
+  t.check('Palette: alle festen Blöcke ohne Mengenzahl', J(open.slots) === J(['block.grass', 'block.stone', 'block.plank', 'block.lantern']), J(open.slots));
   t.check('Zurücknehmen und Wiederholen deaktiviert, solange nichts ansteht', open.undoOff && open.redoOff);
 
   // --- Hofweg versetzen über den Bedienweg ---

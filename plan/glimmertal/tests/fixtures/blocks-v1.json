@@ -2,9 +2,9 @@
   "format": 1,
   "about": "Testpalette aus 0A: die vier Blöcke der ersten Bauprobe in Laufzeitreihenfolge (Index = Position, block.air = 0). content/blocks.js (W) liefert dieselben vier Einträge in derselben Reihenfolge und Form.",
   "blocks": [
-    { "id": "block.air", "name": "Luft", "solid": false, "transparent": true, "lightThrough": true, "breakable": false, "color": null },
-    { "id": "block.grass", "name": "Gras", "solid": true, "transparent": false, "lightThrough": false, "breakable": true, "color": [96, 168, 82] },
-    { "id": "block.stone", "name": "Stein", "solid": true, "transparent": false, "lightThrough": false, "breakable": true, "color": [132, 136, 142] },
-    { "id": "block.plank", "name": "Holzplanke", "solid": true, "transparent": false, "lightThrough": false, "breakable": true, "color": [186, 140, 86] }
+    { "id": "block.air", "name": "Luft", "solid": false, "transparent": true, "lightThrough": true, "breakable": false, "light": 0, "color": null },
+    { "id": "block.grass", "name": "Gras", "solid": true, "transparent": false, "lightThrough": false, "breakable": true, "light": 0, "color": [96, 168, 82] },
+    { "id": "block.stone", "name": "Stein", "solid": true, "transparent": false, "lightThrough": false, "breakable": true, "light": 0, "color": [132, 136, 142] },
+    { "id": "block.plank", "name": "Holzplanke", "solid": true, "transparent": false, "lightThrough": false, "breakable": true, "light": 0, "color": [186, 140, 86] }
   ]
 }

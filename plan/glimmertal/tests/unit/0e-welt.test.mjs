@@ -16,7 +16,7 @@ const { createSimulation } = await import(mod('glimmer/sim/actions.js'));
 const M = await import(mod('glimmer/sim/movement.js'));
 const F = await import(mod('glimmer/place-format.js'));
 const { default: weidenhang, WEIDENHANG_ORIGIN } = await import(mod('glimmer/content/places/weidenhang.js'));
-const { newWorld, hashState, assertCheckpoint } = await import(mod('glimmer/state.js'));
+const { newWorld, hashState, assertCheckpoint, applyDelta } = await import(mod('glimmer/state.js'));
 const { buildMesh, materialsFrom } = await import(mod('glimmer/render/mesh.js'));
 const { chunksIn } = await import(mod('glimmer/world/coords.js'));
 
@@ -95,6 +95,7 @@ test('Aktionsfolge actions-v1 mit echter Welt und echter Kollision, Gast folgt �
   const guestState = wire(start);
   const guestWorld = worldOf(guestState, blocks);
   const guest = createSimulation({ world: guestWorld, state: guestState, config: script.config, physics, blocks });
+  let folded = wire(start);                       // derselbe Verlauf ohne Welt und Regeln: state.applyDelta
   for (const step of script.steps) {
     const out = host.submitAction(wire(step.action));
     const e = step.expect;
@@ -107,6 +108,11 @@ test('Aktionsfolge actions-v1 mit echter Welt und echter Kollision, Gast folgt �
       assert.deepEqual(out.delta.blocks, e.blocks, step.name);
       const got = guest.applyDelta(wire(out.delta));
       assert.equal(got.applied, true, step.name);
+      const before = JSON.stringify(folded);
+      const after = applyDelta(folded, wire(out.delta));
+      assert.equal(JSON.stringify(folded), before, 'applyDelta ändert den übergebenen Stand nicht');
+      folded = after;
+      assert.equal(await hashState(folded), await hashState(host.readState()), `${step.name}: applyDelta ergibt denselben Fingerabdruck`);
       assert.deepEqual(got.chunks, out.chunks, `${step.name}: dieselben Teilstücke`);
       if (e.blocks.length) assert.ok(out.chunks.length >= 1, 'geänderte Teilstücke gemeldet');
     }
@@ -119,6 +125,13 @@ test('Aktionsfolge actions-v1 mit echter Welt und echter Kollision, Gast folgt �
   assert.deepEqual(h.blockEdits, script.final.blocks, 'Rückkehr zu Luft bleibt als Änderung stehen');
   assert.deepEqual(g, h);
   assert.equal(await hashState(g), await hashState(h));
+  assert.deepEqual(folded, h, 'applyDelta über alle Deltas ergibt den Stand der Simulation');
+  assert.throws(() => applyDelta(folded, { worldId: h.worldId, prevRev: h.rev + 1, rev: h.rev + 2, cause: 'x', blocks: [], records: [] }), /passt nicht/);
+  assert.throws(() => applyDelta(folded, { worldId: 'w-fremd', prevRev: h.rev, rev: h.rev + 1, cause: 'x', blocks: [], records: [] }), /anderen Welt/);
+  // auch ein Zwischenstand aus flush() (Uhr und Figuren) lässt sich so nachspielen
+  host.step(0.05, {});
+  const flushed = host.flush();
+  if (flushed) assert.equal(await hashState(applyDelta(folded, wire(flushed))), await hashState(host.readState()), 'flush über applyDelta');
   // ein Gerät, das mit diesem Stand neu beginnt, sieht dieselbe Welt
   const again = worldOf(wire(h), blocks);
   for (const [x, y, z] of [[15, 0, 0], [16, 0, 0], [16, 1, 0], [17, 0, 0]]) assert.equal(again.getBlock(x, y, z), guestWorld.getBlock(x, y, z));
