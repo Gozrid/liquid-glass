@@ -1,0 +1,54 @@
+"""Lokale Prüfreihe für Phase 2, Aufruf und Umgebung siehe README.md."""
+import argparse
+from contextlib import nullcontext
+import datetime
+import fcntl
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import time
+
+tests = Path(__file__).resolve().parent
+root = tests.parents[2]
+gates = [
+    'unit', '0e', '1i-abnahme', '1k', '0a', '0b-r', '0b-u', '0c-b', '0c-p',
+    '0d-n', '0e-ablage', '0e-offline', '1b', '1i-start', '1i-licht', '1i-sicherung',
+    '1k-r', '1k-u', '1n', '1n-idb', '1p', '1r', '1u', '2b', '2r', '2t', '2u',
+    '2u-symbole', '2i-wasser', '2i-hof',
+]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('lauf', help='Neue Laufkennung unter berichte/2i/')
+parser.add_argument('pruefungen', nargs='*', help='Standard: alle Prüftore')
+args = parser.parse_args()
+selected = args.pruefungen or gates
+if args.lauf in {'.', '..'} or Path(args.lauf).name != args.lauf or any(g not in gates for g in selected):
+    parser.error('Ungültige Laufkennung oder unbekannte Prüfung')
+report = tests.parent / 'berichte' / '2i' / args.lauf
+report.mkdir(parents=True, exist_ok=False)
+env = dict(os.environ, GLIMMER_ROOT=str(root))
+results = {
+    'start': datetime.datetime.now().astimezone().isoformat(),
+    'system': platform.platform(), 'node': subprocess.check_output(['node', '-v'], text=True).strip(),
+    'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
+    'url': env.get('GLIMMER_URL', 'http://127.0.0.1:8000'), 'pruefungen': {},
+}
+for gate in selected:
+    script = '1n' if gate == '1n-idb' else gate
+    cmd = ['node', '--test', 'plan/glimmertal/tests/unit/'] if gate == 'unit' else [
+        'node', 'plan/glimmertal/tests/browser/' + script + '.mjs']
+    proc_env = env | ({'GLIMMER_STORE': 'idb'} if gate == '1n-idb' else {})
+    with (nullcontext() if gate == 'unit' else open('/tmp/glimmertal-browser-2i.lock', 'a')) as lock:
+        if lock is not None:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        print(f'{gate} läuft', flush=True)
+        started = time.monotonic()
+        result = subprocess.run(cmd, cwd=root, env=proc_env, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True)
+    (report / (gate + '.txt')).write_text(result.stdout.replace(str(Path.home()), '~'))
+    results['pruefungen'][gate] = {'aufruf': cmd, 'exit': result.returncode,
+                                   'sekunden': round(time.monotonic() - started, 1)}
+    (report / 'messwerte.json').write_text(json.dumps(results, ensure_ascii=False, indent=2) + '\n')
+    print(f'{gate} Exit {result.returncode}', flush=True)
+raise SystemExit(any(v['exit'] for v in results['pruefungen'].values()))

@@ -1288,3 +1288,8 @@ Festgehalten am 02.12.2026 beim Anschluss aller neun Lieferungen. Wo dieser Absc
 - **Hof Fassung 2** (B): Ort 48 × 24 × 48, 1271 Zellen, zehn Anker. Das Wasser des Bachs liegt auf y 19, sein Bett ist der Stein des Plateaus. Die Versandkiste steht bei (-4, 20, -5).
 - **Baumeister.** Zusätzliches Werkzeug „Bis oben“ (H) für die Flächenauswahl. Das Werkzeug „Ersetzen“ aus 8.9 bleibt offen.
 - **Bienen.** `farmSystem` findet Bienenstöcke nur in den Änderungen der Spielerinnen (`world.edits()`). Ein Stock, den ein Ort mitbringt, gäbe keinen Honig. Hof Fassung 2 enthält keinen.
+
+### 11.15 · Befunde aus der lokalen Abnahme von Phase 2
+
+- Der Steinbruch der neuen Hofvorlage enthält zehn frei liegende Kupfererzblöcke. Fünf Barren reichen für einen Kochherd, ein Fass und eine Kupferhacke. Bereits gespeicherte Ortsvorlagen bestimmen ihre Blöcke weiterhin selbst.
+- Bei Regen und Gewitter zeigt die Partie auch frisch gehackte Felder nass. Die Gießregel meldet `not_needed` und schont Kraft und Kannenfüllung. Die Tagesabrechnung nutzt weiterhin das Wetter des Vortags für das Pflanzenwachstum.

@@ -23,7 +23,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** Phase 2 abnehmen (2I). Stand 02.12.2026: 1K ist im Hauptstand und lokal abgenommen, Store-Fassung 0.5 mit Protokoll 3. Die Rückmeldung der Spielerinnen zu 1K steht aus und braucht einen Spielabend, die Umsetzung läuft lokal weiter. Phase 2 entsteht auf dem Branch `glimmer/2` (Arbeitskopie `plan/glimmertal/.lokal/worktrees/2`, Port 8011): Alle neun Pakete (2S, 2F, 2FW, 2K, 2T, 2B, 2U, 2R, 2P) sind dort zusammengeführt und abgehakt, die Partie ist verdrahtet (`play.js`, `stage.js`, `session.js`, `hof.js`), Protokoll 4 und Store-Fassung 0.6 sind gesetzt, 446 reine Prüfungen grün, der Stand nach der Zusammenführung steht in technik.md 11.14. Verteilt und in Arbeit sind die drei Prüftore der Abnahme: 2I-J (`unit/2i-jahr.test.mjs`), 2I-W (`browser/2i-wasser.mjs`, Port 8012) und 2I-H (`browser/2i-hof.mjs`, Port 8013), Aufträge unter `plan/glimmertal/auftraege/phase-2/`, Basis `dba652e`. Nächste Schritte: die bestehenden Browserprüfungen an Hof Fassung 2 und Fassung 0.6 anpassen (Teil 8 von `browser/1k.mjs`), die drei Prüftore zusammenführen und ihre Befunde beheben, alles auf Port 8011 prüfen, `glimmer/2` mit `--no-ff` in den Hauptstand führen, auf Port 8000 wiederholen, Bericht `berichte/2i/` schreiben, Phase 2 hier und im Paketstand abhaken, Arbeitskopien der Phase 2 entfernen. Ein Push und die öffentliche Veröffentlichung benötigen einen ausdrücklichen Auftrag des Nutzers.
+**Nächster Umsetzungsauftrag:** Die lokale Abnahme des Hofs (2I) abschließen. Auf `glimmer/2` sind alle neun Hof-Pakete und das deterministische [Hofjahr](glimmertal/berichte/2i-jahr/2026-12-02-01/BERICHT.md) integriert. Die Store-Fassung 0.6 nutzt Protokoll 4. In der Prüfreihe auf Port 8011 bestehen die Koop-Bauprobe, die Speicherabnahme über zwei Tage und die Hofprobe. Die Sol-Subagenten prüfen den Bachgraben, das Hofleben im Browser und die Gegenstandssymbole. Nach den verbleibenden Prüftoren folgt die Zusammenführung in den Hauptstand und die Wiederholung auf Port 8000. Die Pakete und Befunde stehen im [Paketstand](glimmertal/arbeitspakete.md).
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
@@ -43,7 +43,7 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 
 **Integrationsadresse:** `http://127.0.0.1:8000/os.html` wie in Abschnitt 9.4. Am 02.12.2026 war Port 8000 zunächst durch einen anderen lokalen Server des Nutzers belegt, die Läufe von 0A liefen deshalb auf 8020. Der Nutzer hat den anderen Server am selben Tag gestoppt. Seitdem läuft die Integration auf 8000, und ab 0E entstehen alle Testprofile an diesem Ursprung.
 
-**Laufende Pakete** (Subagents mit Opus 5.5). Die Arbeitskopien der Phasen 0 und 1 und der Hofprobe sind entfernt, ihre Branches `glimmer/0…` und `glimmer/1…` bleiben. Die Branches der Phase 2 zweigen von `07f567d` ab und werden in `glimmer/2` zusammengeführt.
+**Arbeitspakete.** Die ersten Lieferungen entstanden mit Opus 5.5, die fortgesetzte Abnahme der Phase 2 mit Sol-Subagenten. Die Arbeitskopien der Phasen 0 und 1 und der Hofprobe sind entfernt, ihre Branches `glimmer/0…` und `glimmer/1…` bleiben. Die Branches der Phase 2 zweigen von `07f567d` ab und werden in `glimmer/2` zusammengeführt.
 
 | Paket | Arbeitskopie unter `plan/glimmertal/.lokal/worktrees/` | Branch | Port | Stand |
 | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 2B · Hofbauplan | `2b/` | `glimmer/2b` | 8007 | geliefert am 02.12.2026 (`9d536d6`) und in `glimmer/2` zusammengeführt (`d02ffc8`) |
 | 2U · Bedienung des Hofs | `2u/` | `glimmer/2u` | 8008 | geliefert am 02.12.2026 (`16f75eb`) und in `glimmer/2` zusammengeführt (`bdeb11c`) |
 | 2R · Darstellung des Hofs | `2r/` | `glimmer/2r` | 8009 | geliefert am 02.12.2026 (`9e35cf6`) und in `glimmer/2` zusammengeführt (`60f3f95`) |
-| 2I-J · Prüftor Hofjahr (rein) | `2i-jahr/` | `glimmer/2i-jahr` | – | verteilt am 02.12.2026 ab `dba652e`, läuft |
+| 2I-J · Prüftor Hofjahr (rein) | `2i-jahr/` | `glimmer/2i-jahr` | – | geliefert und integriert am 02.12.2026, [Jahresprüfung](glimmertal/berichte/2i-jahr/2026-12-02-01/BERICHT.md) |
 | 2I-W · Prüftor Wasserprobe | `2i-wasser/` | `glimmer/2i-wasser` | 8012 | verteilt am 02.12.2026 ab `dba652e`, läuft |
 | 2I-H · Prüftor Hof im Browser | `2i-hof/` | `glimmer/2i-hof` | 8013 | verteilt am 02.12.2026 ab `dba652e`, läuft |
 

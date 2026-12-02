@@ -247,7 +247,11 @@ try {
   part(2, 'Bauen: setzen, abbauen, Laterne, Leiste, Bauvorschlag, Geste');
   // ====================================================================
   const inv0 = { a: await items(A), b: await items(B) };
-  t.check('Startmaterial: 48 Planken, 24 Steine, 12 Gras, 4 Laternen', canon(inv0.a) === canon({ 'block.plank': 48, 'block.stone': 24, 'block.grass': 12, 'block.lantern': 4 }) && canon(inv0.b) === canon(inv0.a), j(inv0.a));
+  const startItems = {
+    'block.plank': 48, 'block.stone': 24, 'block.grass': 12, 'block.lantern': 4,
+    'item.tool.hoe.wood': 1, 'item.tool.can.wood': 1, 'item.seed.carrot': 6,
+  };
+  t.check('beide erhalten das Startmaterial für Bau und Hof', canon(inv0.a) === canon(startItems) && canon(inv0.b) === canon(inv0.a), j(inv0.a));
   // 2a · A setzt mit der rechten Maustaste eine Planke auf die Wiese im Süden
   await A.page.keyboard.press('Digit1');
   const aim1 = await aimAt(A, Math.PI + 0.35, -0.72);
@@ -288,6 +292,10 @@ try {
   t.check('A: Material nimmt ab (45 Planken, 23 Steine, 3 Laternen)', inv2['block.plank'] === 45 && inv2['block.stone'] === 23 && inv2['block.lantern'] === 3, j(inv2));
   await A.page.keyboard.press('Digit1');
   // 2e · Leiste über das Inventar umbelegen: Gras auf Platz 6
+  const beforeSwap = await dbg(A, (d) => d.bar());
+  const swapped = [...beforeSwap];
+  const grassSlot = beforeSwap.indexOf('block.grass');
+  [swapped[grassSlot], swapped[5]] = [beforeSwap[5], beforeSwap[grassSlot]];
   await A.page.keyboard.press('KeyE');
   const INV = `${WIN} [data-view="inventory"]`;
   const invOpen = await A.page.waitForSelector(`${INV}[data-open="true"]`, { timeout: 4000 }).then(() => true, () => false);
@@ -298,7 +306,7 @@ try {
   const barA = await until(A, (d) => (d.bar()[5] === 'block.grass' ? d.bar() : null));
   const barAatB = await until(B, (d, id) => (d.records().inventory[id]?.bar?.[5] === 'block.grass' ? d.records().inventory[id].bar : null), W.actor.a);
   const hudBar = await A.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-hud-slot`)].map((s) => s.dataset.block || null), WIN);
-  t.check('E öffnet das Inventar, Gras auf Platz 6 gelegt, Leiste und HUD folgen', invOpen && j(barA) === j(['block.plank', 'block.stone', null, 'block.lantern', null, 'block.grass', null, null, null]) && j(hudBar) === j(barA), j(barA));
+  t.check('E öffnet das Inventar, Gras auf Platz 6 gelegt, Leiste und HUD folgen', invOpen && j(barA) === j(swapped) && j(hudBar) === j(barA), j(barA));
   t.check('B führt die neue Leiste von A im Stand', j(barAatB) === j(barA));
   // 2f · Bauvorschlag: B schlägt in der Vorschlagsart einen Stein vor, A nimmt ihn mit R an
   await B.page.keyboard.press('Digit2');
@@ -500,7 +508,7 @@ try {
   t.check('die Laterne steht und leuchtet', !!W.lantern && (await dbg(A, (d, p) => d.block(...p), W.lantern)) === 'block.lantern' && (await dbg(A, (d, p) => d.light(...p).local, W.lantern)) === 14);
   t.check('beide Aussehen sind da', canon(v6a.look) === canon(W.looks) && canon(v6b.look) === canon(W.looks) && matches(v6b.look[W.actor.a], LOOK_A) && matches(v6a.look[W.actor.b], LOOK_B));
   t.check('beide Inventare und Leisten sind da', canon(v6a.inventory) === canon(want.inventory) && canon(v6b.inventory) === canon(want.inventory)
-    && j(await dbg(A, (d) => d.bar())) === j(['block.plank', 'block.stone', null, 'block.lantern', null, 'block.grass', null, null, null]), j(v6a.inventory[W.actor.a]));
+    && j(await dbg(A, (d) => d.bar())) === j(swapped), j(v6a.inventory[W.actor.a]));
   const lost = W.day1.lastTickA - want.clock;
   t.check('die Uhr beginnt dort, wo der letzte gesicherte Stand sie hatte', tick6.stored === want.clock && tick6.b >= want.clock && tick6.b <= want.clock + 20 && lost >= 0 && lost <= 30 * 20 + 40,
     `Tag 2 beginnt bei Schritt ${want.clock} (${tick6.b} beim ersten Lesen); zuletzt sichtbar bei A am Vortag: ${W.day1.lastTickA} (${W.day1.clockLabel}), mit dem harten Schließen verloren ${lost} Schritte = ${(lost / 20).toFixed(1)} s`);
@@ -744,7 +752,6 @@ try {
   helpers.push(hN);
   const cN = await connect(N, hN);
   t.check('ohne Speicher: „Welt öffnen“ lädt ein, eine Mitspielerin tritt bei, beide spielen', cN.ok, `${cN.ms} ms`);
-  await N.page.click(way('build')).catch(() => {});
   keep(N);
   await N.close();
   await hN.close();
