@@ -1,0 +1,21 @@
+✔ CONTENT und contentOf: ohne Angabe 1, sonst die ganze Zahl aus world.info (2.161042ms)
+✔ upgradeContent an world-v1: eine Änderung content.2 mit Ausstattung, Geld, Energie, Kalender, Patches und info.content (12.505084ms)
+✔ Zwei Geräte heben getrennt: dieselbe Änderung, derselbe Fingerabdruck, auch bei anderer Schlüssel- und Zellenreihenfolge (4.489333ms)
+✔ Heute, volle Energie, Platz 1 nach slot, Inventar ohne Leiste, Welt ohne Namen (1.9545ms)
+✔ Ablehnungen: unbekannte Blöcke in from und to, falsche Zellen, unbekannte Gegenstände, fehlende Eingaben (1.971167ms)
+✔ validateWorld: info.content 1 bis CONTENT, größer too_new, sonst bad_record; Gegenstände aus knownItem (7.122792ms)
+✔ Musterwelten der Phase 1 laden weiter und heben sich mit erwartetem Fingerabdruck (world-v1, backup-v1, Start der Hofprobe) (22.51975ms)
+✔ Weitere Weltdateien in fixtures/saves (z. B. eine abgeschlossene Hofprobe) laden und heben sich gültig (3.137917ms)
+✔ Musterwelt world-v2: Inhaltsstand 2, erwarteter Fingerabdruck, bytegleich wieder geschrieben, nichts mehr zu heben (1.688084ms)
+✔ Journal: die Änderung content.2 geht wie jede andere ins Journal, nach dem Öffnen gleicher Stand (6.7975ms)
+✔ fableOS-Sicherung: Welten auf Inhaltsstand 2 sichern, prüfen und einspielen, unverändert und mit gleichem Fingerabdruck (14.35975ms)
+✔ Echte Ausstattung WORLD.kit: jede ältere Musterwelt und eine Hofprobe-Welt wie openProbe heben sich gültig (3.422666ms)
+✔ migrations.js und codec.js: nur Module aus glimmer/, rein (keine Wanduhr, kein Zufall, kein DOM) (0.728709ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 218.23925

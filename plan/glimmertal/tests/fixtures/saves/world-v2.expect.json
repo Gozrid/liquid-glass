@@ -1,0 +1,275 @@
+{
+  "file": "world-v2.glimmertal.world",
+  "format": 1,
+  "generator": 1,
+  "worldId": "w-muster0000v1a",
+  "rev": 46,
+  "name": "Musterhof",
+  "content": 2,
+  "blockEdits": 48,
+  "actors": [
+    "p-mustera00001",
+    "p-musterb00002"
+  ],
+  "records": [
+    "calendar",
+    "energy",
+    "farmday",
+    "field",
+    "gesture",
+    "ghost",
+    "inventory",
+    "ledger",
+    "look",
+    "purse",
+    "tradeday",
+    "world"
+  ],
+  "hash": "a1b6148a9f7300aafbe68684dcbf6cd0f5c739e970cbfd2833dc0b5d685a75e3",
+  "upgrade": {
+    "from": "world-v1",
+    "rev": 41,
+    "cause": "content.2",
+    "blocks": [
+      {
+        "pos": [
+          17,
+          18,
+          0
+        ],
+        "blockId": "block.gravel"
+      },
+      {
+        "pos": [
+          17,
+          18,
+          1
+        ],
+        "blockId": "block.gravel"
+      },
+      {
+        "pos": [
+          17,
+          18,
+          2
+        ],
+        "blockId": "block.gravel"
+      },
+      {
+        "pos": [
+          16,
+          19,
+          0
+        ],
+        "blockId": "block.sand"
+      },
+      {
+        "pos": [
+          17,
+          19,
+          0
+        ],
+        "blockId": "block.water"
+      },
+      {
+        "pos": [
+          15,
+          19,
+          1
+        ],
+        "blockId": "block.gravel"
+      },
+      {
+        "pos": [
+          16,
+          19,
+          1
+        ],
+        "blockId": "block.dirt"
+      },
+      {
+        "pos": [
+          17,
+          19,
+          1
+        ],
+        "blockId": "block.water"
+      },
+      {
+        "pos": [
+          16,
+          19,
+          2
+        ],
+        "blockId": "block.sand"
+      },
+      {
+        "pos": [
+          17,
+          19,
+          2
+        ],
+        "blockId": "block.water"
+      }
+    ],
+    "hash": "184ffab6d78cef3e0abf29d9b54294862aff1d7f8e57171af3c47b3624112a64"
+  },
+  "lift": {
+    "kit": {
+      "each": {
+        "item.tool.hoe.wood": 1,
+        "item.tool.can.wood": 1,
+        "item.seed.carrot": 6
+      },
+      "shared": {
+        "block.bed": 2,
+        "block.crate": 1,
+        "block.workbench": 1,
+        "block.trough": 1
+      },
+      "coins": 100
+    },
+    "patches": [
+      {
+        "id": "hof-test",
+        "cells": [
+          {
+            "pos": [
+              17,
+              18,
+              0
+            ],
+            "from": "block.stone",
+            "to": "block.gravel"
+          },
+          {
+            "pos": [
+              17,
+              18,
+              1
+            ],
+            "from": "block.stone",
+            "to": "block.gravel"
+          },
+          {
+            "pos": [
+              17,
+              18,
+              2
+            ],
+            "from": "block.stone",
+            "to": "block.gravel"
+          },
+          {
+            "pos": [
+              17,
+              19,
+              0
+            ],
+            "from": "block.grass",
+            "to": "block.water"
+          },
+          {
+            "pos": [
+              17,
+              19,
+              1
+            ],
+            "from": "block.grass",
+            "to": "block.water"
+          },
+          {
+            "pos": [
+              17,
+              19,
+              2
+            ],
+            "from": "block.grass",
+            "to": "block.water"
+          },
+          {
+            "pos": [
+              16,
+              19,
+              0
+            ],
+            "from": "block.grass",
+            "to": "block.sand"
+          },
+          {
+            "pos": [
+              16,
+              19,
+              1
+            ],
+            "from": "block.grass",
+            "to": "block.sand"
+          },
+          {
+            "pos": [
+              16,
+              19,
+              2
+            ],
+            "from": "block.grass",
+            "to": "block.sand"
+          },
+          {
+            "pos": [
+              15,
+              19,
+              1
+            ],
+            "from": "block.stone",
+            "to": "block.gravel"
+          },
+          {
+            "pos": [
+              -6,
+              19,
+              3
+            ],
+            "from": "block.grass",
+            "to": "block.water"
+          }
+        ]
+      },
+      {
+        "id": "hof-test-2",
+        "cells": [
+          {
+            "pos": [
+              16,
+              19,
+              1
+            ],
+            "from": "block.sand",
+            "to": "block.dirt"
+          }
+        ]
+      }
+    ],
+    "worlds": {
+      "world-v1": {
+        "rev": 41,
+        "blocks": 10,
+        "hash": "184ffab6d78cef3e0abf29d9b54294862aff1d7f8e57171af3c47b3624112a64"
+      },
+      "backup-v1/w-muster0000v1a": {
+        "rev": 53,
+        "blocks": 10,
+        "hash": "df8bdc63fad46fd3824d9764f5ef63210949bbecf0a9e35fa2537387c3b854ad"
+      },
+      "backup-v1/w-musterwiese0b": {
+        "rev": 16,
+        "blocks": 9,
+        "hash": "07a52fb9c26aba26153e5fc2324e2256b9be93df94c00bc788393da99aefd1dc"
+      },
+      "hofprobe-v1/start": {
+        "rev": 1,
+        "blocks": 0,
+        "hash": "3fc5e43793fa8cccfe49b2b0eabe38d55ca65c96102f2b29f7b53161e0ab83ff"
+      }
+    }
+  }
+}
