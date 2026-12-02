@@ -718,3 +718,174 @@ BackupError.code not_section · too_new · bad_world · bad_history · bad_actor
 - **Strenge.** Unbekannte Felder in Abschnitt, Weltdatensatz, Stand, Journaleintrag und Entwurf werden abgelehnt. Journaleinträge vor `from` bleiben erlaubt, Einträge hinter `rev` nicht. `field` nennt die Stelle im Abschnitt (`worlds[1].head`, `snapshots[3].state.blockEdits[0].blockId`), `reason` eine feste Kennung, `message` ist ein ganzer Satz für die Nutzerin.
 - **Der Export schreibt nie.** Eine Datenbank älterer Fassung liest er in ihrer Fassung. Ein leerer Abschnitt legt im frischen Profil keine Datenbank an.
 - **Mustersicherung.** `tests/fixtures/saves/backup-v1.json` mit erwarteten Fingerabdrücken. Jede spätere Fassung muss sie laden.
+
+## 10 · Festlegungen der Integration für 1K (Hofprobe)
+
+Stand 02.12.2026. Diese Angaben machen Abschnitt 6 („Hofprobe“) für G, S, F, U und R eindeutig. Sie gelten ab dem Basis-Commit von 1K. Abschnitte 8 und 9 gelten weiter, soweit hier nichts anderes steht. Abweichungen nach [Punkt 5 des Auftragsplans](arbeitspakete.md). Prüfdaten: [`hofprobe-v1.json`](tests/fixtures/hofprobe-v1.json), geladen über `hofprobe()`, `probePlace()` und `hofprobeCheckpoint()` aus `tests/fixtures/index.mjs`.
+
+### 10.1 · Basis-Commit, Dateien und Fassungen
+
+I legt vor der Verteilung im Basis-Commit an (wie in 9 die Gesten): die drei Blöcke, `content/items.js`, `content/thread.js` und `newWorld({ …, records })`. So importieren alle Rollen von Anfang an dieselben Kennungen und Prüffunktionen.
+
+```text
+content/blocks.js [W, Basis I]   angehängt, Index 5 bis 7, alle solid, nicht transparent, nicht lichtdurchlässig, breakable: false, light 0
+  block.soil       'Ackerboden'     color [112,78,52]    style 'soil'
+  block.soil_sown  'Besätes Beet'   color [96,70,48]     style 'sown'
+  block.seeds      'Saatgutbündel'  color [196,168,110]  style 'seeds'
+  BlockDef.style   wahlfrei, Stilname für render/atlas.js. createBlocks übernimmt ihn unverändert.
+content/items.js [I]    ITEMS = [{ id: 'item.seed.carrot', name: 'Möhrensaat', color: [226,146,64] }]   nur anhängen
+                        itemDef(id) → Definition oder null · knownItem(blocks, id) → Block außer Luft oder Eintrag aus ITEMS
+content/thread.js [I]   THREAD_RANGE = 16 (Auge bis Zielpunkt) · THREAD_SLACK = 1 · THREAD_GLOW = 2.5 · SIGHT_SLACK = 0.5
+                        THREAD_LIGHT = { radius: 6, strength: 1 }
+                        threadActive(record, pos) → boolean         Fußpunkt pos höchstens THREAD_SLACK von record.pos
+                        litCells(target) → [[x,y,z]…]               Zellen, deren Mitte höchstens THREAD_GLOW vom Zielpunkt liegt, nach y, z, x
+                        lightsCell(record, pos, cell) → boolean     threadActive und cell in litCells(record.target)
+                        lightersOf(records, actors, cell) → [actorId…]   sortiert: Figuren, deren aktiver Faden die Zelle beleuchtet
+state.js [I]            newWorld({ …, records })                    zusätzliche Sammlungen der neuen Welt, unverändert übernommen
+```
+
+- **Neue Dateien je Rolle.** S: `sim/thread.js`. F: `sim/farm.js`, `content/farm.js`. G: `content/chapters/fadenprobe.js`, `sim/story.js`. U und R arbeiten in ihren bestehenden Dateien. I trägt `sim/thread.js [S]`, `content/items.js [I]` und `content/thread.js [I]` in den Baum aus Abschnitt 1 ein.
+- **Fassungen.** `VERSIONS.protocol` steigt auf 3, `SUPPORTED.protocol` ist nur 3. Ein Gerät ohne die neuen Blöcke würde Deltas und Stände der Hofprobe erst tief im Abgleich mit `unknown_block` verwerfen, die Fassung im `hello` zeigt stattdessen den Update-Hinweis aus 8.7. Weltformat und Generator bleiben 1, `app` wird 0.5, `STAGE.id` wird `'1K'`.
+
+### 10.2 · Datensätze
+
+```text
+records.ability[abilityId] = { from: chapterId }                    'thread', 'farm'; in 1K schreibt nur die Sitzung beim Anlegen
+records.thread[actorId]    = { target: [x,y,z], pos: [x,y,z], tick }       S: thread.hold, thread.release
+records.field['x,y,z']     = { pos: [x,y,z], tilled: tick, crop?: { id, sown: tick, by: actorId } }      F: farm.till, farm.sow
+records.story[chapterId]   = { step: stepId, done: [stepId…] }      G über withChapter, angelegt von der Sitzung
+records.inventory[actorId].items['item.seed.carrot']                 F: seed.take gibt, farm.sow nimmt
+```
+
+- **Codec.** `validateWorld` verlangt für Sammlungen außer `inventory` und `world.info` nur die allgemeine Form, die neuen Datensätze bestehen. Blockänderungen und Orte prüft es gegen die Blocktabelle der Sitzung, die die neuen Blöcke enthält. `save/codec.js` bleibt unverändert, P hat in 1K nichts zu tun. Eine ältere App lehnt eine Hofprobe-Welt beim Import mit `unknown_block` ab.
+- **Rollen ohne Datensatz.** Wer einen aktiven Faden hält, ist die Lichthalterin, die andere holt. Es gibt keine feste Zuordnung, beide Rollen sind in jedem Schritt frei wählbar und tauschbar.
+
+### 10.3 · Aktionen und Regeln
+
+Jede Regel prüft in der genannten Reihenfolge und liefert genau die genannte Gruppe in einer Revision. Ablehnungsgründe hängt S an `REASONS` an: `locked`, `no_sight`, `not_lit`, `own_thread`, `not_tillable`, `not_soil`.
+
+```text
+thread.hold { target: [x,y,z] Gleitkomma }   [S, sim/thread.js]
+  invalid · locked (kein records.ability.thread) · out_of_reach (Auge bis target > THREAD_RANGE)
+  · no_sight (Abstand d > SIGHT_SLACK und ctx.physics.raycast(ctx.world, Auge, Richtung, d − SIGHT_SLACK) trifft)
+  → records thread[actorId] = { target, pos: Fußpunkt, tick: Uhr }, flush: true. Ein eigener Faden wird ersetzt.
+thread.release {}                            [S]  → entfernt thread[actorId]; ohne Faden angenommen ohne Änderung
+seed.take { pos }                            [F, sim/farm.js]
+  invalid · out_of_bounds, out_of_reach (checkTarget) · nothing_there (Block ist keine Quelle aus SEED_SOURCES)
+  · not_lit (lightersOf leer) · own_thread (lightersOf enthält nur die eigene Figur)
+  → blocks [{ pos, 'block.air' }]; records inventory der Nehmenden und der ersten anderen Figur aus lightersOf, je + each,
+    über give und toBar, nach Figuren-ID sortiert
+farm.till { pos }                            [F]
+  invalid · locked (kein records.ability.farm) · checkTarget · not_tillable (kein block.grass oder Zelle darüber nicht Luft)
+  → blocks [{ pos, 'block.soil' }]; records field[pos] = { pos, tilled: Uhr }
+farm.sow { pos, itemId }                     [F]
+  invalid (itemId ist keine Saat aus CROPS) · locked · checkTarget · not_soil (kein block.soil oder kein field-Datensatz)
+  · no_material
+  → blocks [{ pos, 'block.soil_sown' }]; records field[pos] mit crop = { id, sown: Uhr, by }, inventory der Säenden
+content/farm.js [F]  CROPS = [{ id: 'crop.carrot', name: 'Möhre', seed: 'item.seed.carrot' }] · cropOfSeed(itemId) → crop oder null
+                     SEED_SOURCES = { 'block.seeds': { itemId: 'item.seed.carrot', each: 3 } }
+sim/thread.js [S]    threadRules = { 'thread.hold', 'thread.release' }
+sim/farm.js [F]      farmRules = { 'seed.take', 'farm.till', 'farm.sow' }
+```
+
+- **Beleuchtet** heißt: `lightsCell` ist wahr. Der Faden hat keine Laufzeit. Er wirkt, solange die Halterin höchstens `THREAD_SLACK` vom gespeicherten Fußpunkt steht, Blick und Kamera sind frei. Weiter weg ist er für alle Geräte ohne Aktion erloschen, der Datensatz bleibt bis `thread.release` oder zum nächsten `thread.hold`. Die Sichtlinie prüft nur `thread.hold`, ein später gesetzter Block unterbricht ihn nicht.
+- **Pause, Trennung, Laden.** Nichts davon ändert den Faden: die Uhr steht, der Datensatz bleibt, nach Wiederverbinden, Gastgeberwechsel oder Neustart gilt er weiter, solange die Halterin am Platz steht. `flush: true` sorgt dafür, dass `pos` im Datensatz und `actors[id].pos` derselben Revision übereinstimmen.
+- **Genau einmal.** Nach `seed.take` ist das Bündel Luft, ein zweiter Griff ergibt `nothing_there`. Die drei neuen Blöcke sind nicht abbaubar (`block.remove` → `not_breakable`), das Bündel landet nie als Block im Inventar. Saat lässt sich nicht setzen (`block.set` → `no_material`) und nicht ablegen.
+- **Gemeinsam säen.** Keine Aktion verlangt zwei Figuren gleichzeitig. Das Bündel teilt sich: Nehmende und Halterin erhalten je drei Samen. Der Schritt „säen“ braucht sechs besäte Felder, also säen beide. So braucht es keine Übergabe-Aktion und keinen Zeitabgleich zweier Eingaben.
+- **Registrierung.** S nimmt `threadRules` in `baseRules` auf und ändert dafür nur `sim/actions.js`. F exportiert `farmRules` und importiert Hilfen aus `sim/actions.js`, `sim/inventory.js` und `content/thread.js`. Die Integration setzt in `play.js` zusammen: `withChapter({ ...baseRules, ...farmRules }, fadenprobe)`. Keine Datei hat zwei Eigentümer.
+- **S außerdem.** `inventory.bar` akzeptiert jede Kennung mit `knownItem(blocks, id)`. `physics` enthält ab 1K `raycast` aus `world/collision.js`, die Sitzung übergibt ihn. Fehlt er, wirft `thread.hold` wie eine fehlerhafte Regel (8.4). Bestehende Prüfungen 0b-s und 1s bleiben grün.
+
+### 10.4 · Schrittfolge (G)
+
+```text
+content/chapters/fadenprobe.js [G]   default: Chapter (tief eingefroren) · HOFPROBE_ORIGIN = [-10, 13, 1]
+Chapter = { id: 'fadenprobe', format: 1, name: 'Hofprobe', world, steps: [Step…] }
+world   = { name: 'Hofprobe', seed: 20261203, places: [{ origin: HOFPROBE_ORIGIN, place: PlaceV1 'hofprobe' }],
+            startItems: { 'block.plank': 48, 'block.stone': 24, 'block.grass': 12, 'block.lantern': 4 }, abilities: ['thread', 'farm'] }
+Step    = { id, title, text: { both, light?, fetch? }, when: Cond oder null, next: stepId oder null, mark?: { placeId, anchorId } }
+Cond    = { op: 'threadOn', blockId }                          ein aktiver Faden beleuchtet eine Zelle mit diesem Block
+        | { op: 'hasItem', itemId, min = 1, who: 'any' | 'both' }
+        | { op: 'count', collection, has?, min }               so viele Datensätze, wahlweise nur mit gesetztem Feld has
+sim/story.js [G]  STORY_OPS = ['threadOn', 'hasItem', 'count']
+                  validateChapter(chapter, { blocks }) → chapter       ChapterError { field, reason }: IDs, Folgen, Operationen, Verweise
+                  withChapter(rules, chapter) → rules
+                  chapterView(chapter, { records, actors }, actorId) → View oder null
+View    = { chapterId, chapterName, id, index (ab 1), count, title, text, role: 'light' | 'fetch' | null, final }
+```
+
+| id | Titel | `when` | `mark` |
+| --- | --- | --- | --- |
+| `faden` | Fadenlicht halten | `threadOn block.seeds` | `hofprobe/saatgut` |
+| `holen` | Saatgut holen | `hasItem item.seed.carrot, who: 'both'` | `hofprobe/saatgut` |
+| `beet` | Beet vorbereiten | `count field, min 6` | `hofprobe/beet` |
+| `saeen` | Säen | `count field, has 'crop', min 6` | `hofprobe/beet` |
+| `frei` | Freies Bauen | `null` (Ende) | keins |
+
+- **Ort `hofprobe`.** Größe `[23,8,12]`, Palette `[block.air, block.seeds]`, eine Zelle: das Bündel bei Welt `[4,13,12]` an der Westwand der Nische. Anker, alle `path`: `saatgut` `[5,13,12]`, `licht` `[12,13,11]` im Westgang, `beet` `[-10,20,1]` auf dem Beet von Weidenhang. Das Beet sind dessen 30 Grasfelder x −12…−8, y 19, z −1…4. Die Nische hat ohne Faden Himmels- und lokales Licht 0. Vom Anker `licht` reicht die Sichtlinie auf die Ostseite des Bündels (7,7 Blöcke).
+- **Texte.** Deutsch, je höchstens 120 Zeichen, ohne Tastennamen. `light` und `fetch` gibt es für `faden` und `holen`. `both` steht in jedem Schritt und gilt, wenn kein Faden aktiv ist (für `holen`: „Das Licht ist erloschen …“).
+- **withChapter.** Ist `records.story[chapter.id]` nicht vorhanden oder steht es auf einem Schritt mit `when: null`, reicht es Regeln unverändert durch, ebenso jede Ablehnung. Nach einer angenommenen Gruppe bildet es die Sicht danach: Datensätze der Gruppe ersetzen die bestehenden, ihre Blöcke überlagern `ctx.world.getBlock`, Figuren aus `ctx.state.actors`. Es prüft den aktuellen Schritt, rückt bei Erfolg zu `next` vor und wiederholt das, bis ein Schritt nicht erfüllt oder das Ende erreicht ist. Bei einer Änderung hängt es `{ collection: 'story', id, value: { step, done } }` an dieselbe Gruppe, `flush` bleibt erhalten. Ein Schritt fällt nie zurück.
+- **chapterView.** `role` ist `'light'`, wenn die eigene Figur einen aktiven Faden hat, `'fetch'`, wenn die andere einen hat, sonst `null`. `text` ist `text[role]`, ersatzweise `text.both`. `final` ist wahr bei `when: null`. Ohne Datensatz in `story`: `null`.
+- **Teilmenge.** Das Format ist die Teilmenge aus Abschnitt 6: Schritte mit ID, Bedingung (`when`) und Folge (`next`). Zustimmungen (`agree`) und Folgen mit Operationen (`then`) bringt Phase 4. `validateChapter` lehnt sie in 1K mit `unsupported` ab.
+
+### 10.5 · Bedienung (U)
+
+```text
+attachInput    zusätzliche Auslöser onAction('use' | 'thread'), an PLAY_ACTIONS angehängt, über off abschaltbar
+               Tasten nach Lage: Q Benutzen, T Faden · Touch: Flächen „Benutzen“ und „Faden“ nach den Regeln aus 9.10
+               dispose.setThread(on)   zeigt an der Fläche „Faden“, ob die eigene Figur hält (die Sitzung führt den Zustand)
+mountHud       zusätzlich setStep(view oder null)     view aus chapterView (10.4); gleiche view zweimal ändert nichts
+               Kennung [data-glim-step] mit data-step = view.id und data-role = view.role oder ''
+               Neben dem Text die passende Bedienung je Gerät: role 'light' Faden, sonst Benutzen
+               final: zeigt den Abschluss und blendet nach 12 s aus. Ein neuer Schritt hebt sich kurz hervor.
+reasonText     Meldungen für locked, no_sight, not_lit, own_thread, not_tillable, not_soil
+Leiste, Inventar  Plätze dürfen Kennungen aus ITEMS tragen (Feldname bleibt blockId): Name und Farbe aus itemDef
+```
+
+### 10.6 · Darstellung (R)
+
+```text
+renderer.draw({ camera, actors, sky, time, marks, lights })        wie 9.4, dazu
+  actors[i].thread  { target: [x,y,z] } oder fehlt                  nur aktive Fäden, auch bei hidden: true
+  actors[i].held    darf eine Kennung aus ITEMS sein                kleiner Beutel in itemDef(id).color
+  marks  zusätzlich { pos: [x,y,z] Zelle, kind: 'lit', slot }      beleuchtetes Saatgut: goldener Schimmer um die Zelle
+                    { pos: [x,y,z] Punkt, kind: 'goal' }           Ziel des Schritts: ruhiger Leuchtpunkt, durch Wände sichtbar
+  lights je aktivem Faden { pos: target, ...THREAD_LIGHT }          liefert play.js
+render/atlas.js    styleOf(def): def.style vor der Namensregel · neue Stile 'soil' (Furchen), 'sown' (Furchen mit Saatpunkten),
+                   'seeds' (Sackleinen mit Körnern)
+render/actors.js   actorParts mit actor.thread: Arm zum Ziel wie bei 'look', Lichtband von der Hand zum Ziel (Farbe des Platzes,
+                   leicht wellend mit time), kleiner Glanz am Ziel · markParts für 'lit' und 'goal'
+```
+
+- Das Lichtband hat Tiefentest, verborgene Figuren (Ich-Sicht) zeichnen nur das Band. Der Faden ändert kein Blocklicht. Er beleuchtet über das Punktlicht.
+
+### 10.7 · Integration (I)
+
+- **Katalog.** `content/catalog.js`: `CHAPTERS = { fadenprobe }`, `chapterOf(checkpoint) → Chapter oder null` (erstes Kapitel mit Datensatz in `story`). Eine reine Prüfung ruft `validateChapter` für jedes Kapitel.
+- **Sitzung.** `session.js` `openProbe()`: `newWorld` mit `seed` und `name` des Kapitels, `places: [...worldPlaces(), ...chapter.world.places]`, `startItems` des Kapitels, `startBar()`, `DEFAULT_LOOKS` und `records = { story: { fadenprobe: { step: 'faden', done: [] } }, ability: { thread, farm } }`, dann `library.create` und Lobby wie bei `createWorld`. Jeder Klick legt eine neue Welt an, bestehende öffnet die Weltliste.
+- **Startmenü.** `ui/start.js`: `mountStart(…, { onProbe })`, Weg `[data-way="probe"]` „Hofprobe“ mit einem Satz Erklärung.
+- **Partie.** `play.js`: Regeln wie in 10.3, `physics: { moveBody, BODY, raycast }`, `MIRRORED` um `thread`, `field`, `story`, `ability`. `off` enthält `thread` ohne `ability.thread` und `use` ohne `ability.farm`. Auslöser `thread`: eigener aktiver Faden → `thread.release`, sonst `thread.hold` auf den Blickpunkt bis `THREAD_RANGE`. Auslöser `use` nach Zielblock: `block.seeds` → `seed.take`, `block.grass` → `farm.till`, `block.soil` → `farm.sow` mit der gewählten oder ersten Saat. `place` mit einem Gegenstand ohne Block wirkt wie `use`. Je Bild: `actors[i].thread`, Punktlichter, `lit` für Zellen aus `litCells` mit `block.seeds`, `goal` über dem Anker des Schritts (Anker `[x,y,z]` → `[x + 0.5, y + 1.2, z + 0.5]`), `hud.setStep(chapterView(…))`, `dispose.setThread`. Ist das Kapitel beim Öffnen schon abgeschlossen, erhält das HUD `null`. `move.held` und die Leiste lassen Kennungen aus `ITEMS` zu.
+- **Fassungen.** `versions.js` wie 10.1, `catalog/spiele.js` Fassung 0.5 und `parts` mit allen neuen Dateien. `browser/0d-n.mjs` und `unit/1n.test.mjs` auf `GLIM3-` bzw. Protokoll 3 nachziehen.
+
+### 10.8 · Prüfdaten und Prüftore
+
+Die Folge in `hofprobe-v1.json` gilt mit echter Welt, Kollision und Blickstrahl und setzt die Blöcke aus 10.1 voraus. Ihre Geometrie ist mit `world/chunks.js` und `raycast` nachgerechnet. Jede Rolle startet mit dem Basis-Commit und Ersatz für fehlende Nachbarn.
+
+- **S** (`unit/1k-s.test.mjs`): Einträge bis „a hält wieder“ samt `locked`. Bis zur Integration ersetzt ein Stück `seed.take` und `farm.till`, das den in der Folge erwarteten Grund liefert. Abnahme: Ergebnisse, Revisionen und Datensätze `thread` stimmen, `flush` gleicht `pos` und `actors`, Registrierung und `REASONS` wie 10.3, 0b-s und 1s bleiben grün.
+- **F** (`unit/1k-f.test.mjs`): die ganze Folge, `thread.hold` und `thread.release` ersetzt durch zwei Zeilen, die `threadRecord` schreiben bzw. entfernen. Abnahme: Blöcke, Bestände und `field` nach jedem Eintrag wie erwartet, Saat und Beet teilen jede Revision, das Bündel wirkt genau einmal.
+- **G** (`unit/1k-g.test.mjs`): `withChapter` über kleine Ersatzregeln mit den Gruppen aus 10.3, `step` nach jedem Eintrag der Folge wie erwartet. Dazu `validateChapter` für `fadenprobe`, der Ort besteht `validatePlace`, und in der echten Welt aus `worldPlaces()` plus Ort reicht die Sichtlinie von `licht` zum Bündel. Abnahme: Schritte rücken in derselben Revision vor, nie zurück, `chapterView` liefert die Formen aus `views`.
+- **U** (`unit/1k-u.test.mjs`, Testseite): `use` und `thread` per Taste und Touch genau einmal, `setStep` für alle `views` mit Kennungen, neue `reasonText`, Saat in Leiste und Inventar. Abnahme: wie 1U, Flächen ohne Überdeckung bei 1180 × 820 und 820 × 1180.
+- **R** (`unit/1k-r.test.mjs`, Testseite): drei unterscheidbare Stile, `actorParts` mit `thread` liefert Band und Arm, `markParts` für `lit` und `goal`, die Szene aus `draw` in einem echten Fenster. Abnahme: Bündel im Dunkel nur mit Faden erkennbar, Band in beiden Kameraarten sichtbar, keine neuen GPU-Lecks.
+- **I** (`browser/1k.mjs` über den Store, zwei Profile): die Hofprobe mit jeder Rolle einmal durchspielen. Beim Aufnehmen des Saatguts trennen, neu verbinden, Saat genau einmal je Figur. Rollen tauschen, Beet und Schritt nach Gastgeberwechsel und nach Neustart prüfen, Hash beider Profile gleich.
+
+### 10.9 · Übernahme in Phase 2 und Phase 4
+
+Phase 2 erweitert `content/farm.js` und `sim/farm.js`: weitere `CROPS`, Wachstum, Gießen und Ernte als neue Felder im selben Datensatz `field['x,y,z']`. `block.soil_sown` bleibt die Stufe nach dem Säen. Dann fällt die Prüfung auf `ability.farm` in `sim/farm.js` weg und jede Welt kann anbauen. Phase 4 schreibt mit der Prologoperation `unlockAbility` den Datensatz `ability.thread = { from: 'prolog' }` und lässt `thread.hold` unverändert. 4S erweitert `sim/thread.js` um weitere Wirkungen des Fadens. `sim/story.js` wächst zum Story-Interpreter mit `agree` und `then` auf demselben Datensatz `story[chapterId]`. Bestehende Hofprobe-Welten bleiben ohne Migration gültig.
+
+### 10.10 · Offene Entscheidungen
+
+- **Saatgut teilen.** Gewählt: drei Samen für jede, damit „gemeinsam säen“ ohne Übergabe-Aktion gilt. Alternative: alles an die Holende und eine Aktion `item.give`. Empfehlung: Teilung, beim Spielabend beobachten.
+- **Pflanze.** `crop.carrot` und `item.seed.carrot` sind ab Auslieferung dauerhaft. Empfehlung: Möhre, eine Pflanze, die Phase 2 ohnehin führt.
+- **Anbau in regulären Welten.** In 1K gesperrt (`ability.farm`), damit niemand dort unabbaubaren Ackerboden anlegt. Empfehlung: so lassen, Phase 2 hebt die Sperre auf und bringt das Zurückverwandeln von Ackerboden.
+- **Protokoll 3.** Empfehlung: anheben wie in 10.1, sonst sehen Geräte verschiedener Fassung Fehler statt Update-Hinweis.
+- **Baumeister-Palette.** Sie zeigt alle festen Blöcke, also auch Bündel und Ackerboden. Empfehlung: in 1K unverändert lassen, B filtert nicht abbaubare Blöcke mit 2B.
+- **Musterwelt.** Empfehlung: Nach der Abnahme legt I eine abgeschlossene Hofprobe unter `tests/fixtures/saves/` ab, jede spätere Fassung muss sie laden.
