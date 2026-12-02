@@ -1,0 +1,32 @@
+Lauf 2026-12-02 · Node v26.13.1 · Arbeitskopie glimmer/2t
+
+$ node --test plan/glimmertal/tests/unit/2t.test.mjs
+✔ SOUNDS: Mindestumfang in fester Reihenfolge, ohne Doppelte, Dauerklänge rain und water (0.760208ms)
+✔ Rezepte: jeder Klang rechnet sich bestimmt, ist hörbar, kurz, weich und ohne Knacken an den Rändern (407.5125ms)
+✔ soundOf: jede Aktionsart aus 8 bis 11 mit Art als zweitem Parameter, Klang liegt in SOUNDS (0.194167ms)
+✔ soundOf: Systemrevisionen, Tierstimmen, Unbekanntes (0.084625ms)
+✔ kindOfDelta und soundOfDelta: fremde Aktionen aus dem Inhalt der Revision (Formen aus technik.md 9 bis 11) (0.404833ms)
+✔ ohne Kontext (Node): alles zählt, es entsteht keine Stimme, resume() liefert false (0.37875ms)
+✔ kein Kontext vor resume(): übergebener Kontext und Lieferfunktion bleiben unberührt, bis resume() kommt (10.822417ms)
+✔ eigener Kontext: resume() legt ihn an, dispose() schließt ihn (200.263125ms)
+✔ Lautstärke 0: zählt weiter, es entsteht keine Stimme (2.931ms)
+✔ Stimmenbegrenzung: höchstens 16, die älteste leise Stimme weicht und blendet aus (90.900417ms)
+✔ Dauerklänge weichen nie, gain stellt die Stärke, 0 beendet (19.084ms)
+✔ Ort und Entfernung: Stärke fällt mit dem Abstand, ab 24 Blöcken still, Seite folgt dem Blick (21.906541ms)
+✔ Musik: eigener Stil je Jahreszeit, Stimmung nachts leiser und spärlicher, bei Regen zurückhaltend (0.183709ms)
+✔ Partitur: bestimmt aus dem Startwert, Tonvorrat der Jahreszeit, keine Schleife, sie wandert (2.424583ms)
+✔ Musik ohne Kontext: setScene rechnet Stück und Stimmung, kein Ton, stats zählt (0.128625ms)
+✔ Musik im Ersatzkontext: plant voraus, höchstens 16 Stimmen, Szenenwechsel blendet über zwei Sekunden (728.702458ms)
+✔ Musik: Zeitgeber nur mit timers, dispose räumt ihn ab (185.114791ms)
+✔ renderNote: jede Klangfarbe hörbar, ohne Übersteuern, Fläche so lang wie verlangt (153.703917ms)
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0
+
+$ node --test plan/glimmertal/tests/unit/
+ℹ tests 307
+ℹ pass 306
+ℹ fail 1
+einzige Ablehnung: 0a „Katalog: Eintrag unter Spiele, parts nennt genau die ausgelieferten Dateien“, es fehlen genau:
+  -   'glimmer/audio/music.js',
+  -   'glimmer/audio/sounds.js',
