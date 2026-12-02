@@ -337,8 +337,8 @@ test('Registrierung und Gründe wie 10.3, Reinheit von sim/thread.js', () => {
   assert.ok(Object.isFrozen(TR.threadRules) && Object.isFrozen(baseRules));
   for (const kind of Object.keys(TR.threadRules)) assert.equal(baseRules[kind], TR.threadRules[kind], kind);
   for (const kind of ['seed.take', 'farm.till', 'farm.sow']) assert.equal(Object.hasOwn(baseRules, kind), false, `${kind} bringt F`);
-  assert.deepEqual(REASONS.slice(13), ['locked', 'no_sight', 'not_lit', 'own_thread', 'not_tillable', 'not_soil']);
-  assert.equal(REASONS.length, 19);
+  assert.deepEqual(REASONS.slice(13, 19), ['locked', 'no_sight', 'not_lit', 'own_thread', 'not_tillable', 'not_soil']);
+  assert.ok(REASONS.length >= 19, 'Phase 2 hängt weitere Gründe an (technik.md 11.2, unit/2s.test.mjs)');
   assert.equal(new Set(REASONS).size, REASONS.length);
   assert.ok(Object.isFrozen(REASONS));
   for (const s of [...hofprobe().steps, ...hofprobe().locked]) if (s.expect?.reason) assert.ok(REASONS.includes(s.expect.reason), s.expect.reason);

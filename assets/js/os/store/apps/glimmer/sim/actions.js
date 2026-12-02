@@ -5,13 +5,17 @@
 // und lastActions teilen eine Revision. Das Gastgerät spielt dieselben Deltas über denselben Weg ein; nach derselben
 // Folge liefern beide Seiten denselben readState().
 //
-// createSimulation({ world, state, rules = baseRules, config, physics, blocks = world.blocks })
+// createSimulation({ world, state, rules = baseRules, config, physics, blocks = world.blocks, systems = [], water = null })
 //   → { step, submitAction, applyDelta, flush, setClock, readState }
 //   world   Schnittstelle aus 8.3 (getBlock, getIndex, inBounds, applyChanges, edits); spiegelt state.blockEdits schon wider
-//   state   Checkpoint (8.4), wird kopiert · config = { reach: 5, tickRate: 20 }
+//   state   Checkpoint (8.4), wird kopiert · config = { reach: 5, tickRate: 20, systemBudget: 4 }
 //   physics = { moveBody, BODY, raycast } aus world/collision.js; raycast braucht nur thread.hold (technik.md 10.3)
 //   blocks  Blocktabelle { list, index } (8.2) – Zusatz zu 8.4, ersatzweise world.blocks
-// step(dt, inputs) → { tick, actors }               bewegt die Figuren und die Uhr (laufender Stand), erzeugt keine Revision
+//   systems [System…] (technik.md 11.2), Reihenfolge wie übergeben · water  Wasser aus sim/water.js (11.4) oder null
+// step(dt, inputs) → { tick, actors, deltas }       bewegt die Figuren und die Uhr (laufender Stand), fragt danach die Systeme.
+//                                                   deltas = [{ delta, chunks }…]: Revisionen der Systeme in dieser Reihenfolge,
+//                                                   ohne Systeme oder ohne Fälliges []. Die Sitzung sendet und sichert sie wie
+//                                                   die Revision einer Aktion.
 // submitAction(action) → { result, delta, chunks }  delta null bei Wiederholung, überholter ID oder unbekannter Figur
 // applyDelta(delta) → { applied, gap, chunks }      nur prevRev === lokale Revision wirkt; Lücke ändert nichts
 // flush() → delta oder null                         Uhr und Figurenstände als Revision (cause 'sim.flush')
@@ -20,13 +24,25 @@
 //                                                   gestellte Uhr oder keine ganze Zahl: RangeError
 // readState() → Checkpoint                          bestätigter Stand: unabhängige Kopie, Schlüssel sortiert
 //
-// rules = { [kind]: (ctx, action) → { blocks?, records?, flush? } | { reject: grund } }
+// rules = { [kind]: (ctx, action) → { blocks?, records?, flush?, clock? } | { reject: grund } }
 //   flush: true   dieselbe Revision trägt vor den Datensätzen der Regel auch Uhr und Figurenstände des laufenden Stands
 //                 (wie flush()). So stimmen Datensätze mit tick und pos (Gesten) mit dem bestätigten Stand überein.
+//   clock: tick   stellt die Uhr in derselben Revision auf tick (technik.md 11.2), der Datensatz clock steht vorn. Gleich der
+//                 laufenden Uhr ist erlaubt, kleiner oder keine ganze Zahl wirft wie eine fehlerhafte Regel: nichts ändert sich.
 //   Regeln schreiben nie in actors, clock oder lastActions; ein solcher Datensatz wirft, nichts ändert sich.
-// ctx   = { world, blocks, state (nur lesen, Figuren und Uhr im laufenden Stand), actor, config, physics }
+// ctx   = { world, blocks, state (nur lesen, Figuren und Uhr im laufenden Stand), actor, config, physics, water }
+//
+// Systeme (technik.md 11.2): System = { id, run(ctx) → { blocks?, records?, clock? } oder null }, ctx wie bei Regeln ohne actor.
+//   Nur step() fragt sie, also nur die Gastgeberin, nach der Bewegung und in der übergebenen Reihenfolge, jedes höchstens
+//   einmal je Schritt. Jede Gruppe wird eine eigene Revision mit cause 'sys.<id>', vorn Uhr und Figurenstände wie flush().
+//   Ein späteres System sieht im selben Schritt schon die Revisionen der früheren. Höchstens config.systemBudget Revisionen
+//   je Schritt; ist das Budget erschöpft, fragt step() die übrigen erst im nächsten Schritt. null, undefined oder eine leere
+//   Gruppe ergeben keine Revision. Wirft ein System oder liefert es eine fehlerhafte Gruppe (falsche Form, actors, clock oder
+//   lastActions in records, clock kleiner als die laufende Uhr), ändert sich nichts, die Revision fehlt in deltas, step()
+//   läuft weiter und console.error meldet den Fehler (einmal je System, wieder erst nach einem fehlerfreien Lauf).
 // baseRules (eingefroren): block.set, block.remove, ghost.set, ghost.remove, ghost.accept, ghost.clear (sim/building.js),
-//   inventory.bar (hier), look.set, gesture.show, gesture.stop (sim/clock.js), thread.hold, thread.release (sim/thread.js).
+//   inventory.bar (hier), look.set, gesture.show, gesture.stop (sim/clock.js), thread.hold, thread.release (sim/thread.js),
+//   rest.start, rest.stop (sim/clock.js, technik.md 11.2).
 //   Nutzdaten, Prüfreihenfolge: die Regeln dort. inventory.bar nimmt jede Kennung mit knownItem(blocks, id) an (10.3):
 //   Blöcke außer Luft und Gegenstände aus content/items.js. block.set bleibt auf Blöcke beschränkt, ein Gegenstand ohne
 //   Block ergibt dort no_material (nach occupied und blocked_by_actor, sim/building.js).
@@ -35,15 +51,17 @@
 import { stepActor, MAX_DT } from './movement.js';
 import { inventoryOf, inventoryRecord, isBar } from './inventory.js';
 import { isCell, hasFields, buildingRules } from './building.js';
-import { figureRules } from './clock.js';
+import { figureRules, restRules } from './clock.js';
 import { threadRules, knownItem } from './thread.js';
 
 export { AIR, isCell, inReach, actorInCell, checkTarget, blockDef, hasFields } from './building.js';
-/** Feste Ablehnungsgründe (technik.md 8.4, 9.1, 10.3), nur anhängen. Die Prüfreihenfolge legt jede Regel fest. */
+/** Feste Ablehnungsgründe (technik.md 8.4, 9.1, 10.3, 11.2), nur anhängen. Die Prüfreihenfolge legt jede Regel fest. */
 export const REASONS = Object.freeze(['unknown_actor', 'unknown_kind', 'stale_action', 'out_of_bounds', 'out_of_reach',
   'occupied', 'blocked_by_actor', 'no_material', 'nothing_there', 'not_breakable', 'invalid', 'too_many', 'no_ghost',
-  'locked', 'no_sight', 'not_lit', 'own_thread', 'not_tillable', 'not_soil']);
-const DEFAULTS = { reach: 5, tickRate: 20 };
+  'locked', 'no_sight', 'not_lit', 'own_thread', 'not_tillable', 'not_soil',
+  'too_early', 'no_energy', 'no_tool', 'no_water', 'not_needed', 'not_ripe', 'wrong_season', 'not_ready', 'no_room',
+  'no_station', 'unknown_recipe', 'no_coins', 'not_for_sale', 'full']);
+const DEFAULTS = { reach: 5, tickRate: 20, systemBudget: 4 };
 const FIELDS = ['actors', 'lastActions'];        // Sammlungen, die gleichnamige Felder des Zwischenstands ersetzen
 const SIM_ONLY = ['actors', 'clock', 'lastActions'];   // schreibt allein die Simulation, nie eine Regel
 
@@ -77,16 +95,20 @@ export const baseRules = Object.freeze({
   },
   ...figureRules,
   ...threadRules,
+  ...restRules,
 });
 
 // ---------------------------------------------------------------------------
 // Simulation
 // ---------------------------------------------------------------------------
-export function createSimulation({ world, state, rules = baseRules, config = {}, physics, blocks = world?.blocks } = {}) {
+export function createSimulation({ world, state, rules = baseRules, config = {}, physics, blocks = world?.blocks, systems = [], water = null } = {}) {
   if (!world || !state) throw new TypeError('createSimulation: world und state sind nötig');
   if (typeof physics?.moveBody !== 'function' || !physics.BODY) throw new TypeError('createSimulation: physics = { moveBody, BODY } fehlt');
   if (!blocks?.list || !blocks?.index) throw new TypeError('createSimulation: Blocktabelle fehlt (blocks oder world.blocks)');
-  const cfg = Object.freeze({ ...DEFAULTS, ...config });
+  const cfg = Object.freeze({ ...DEFAULTS, ...config, systemBudget: config?.systemBudget ?? DEFAULTS.systemBudget });
+  if (!Number.isSafeInteger(cfg.systemBudget) || cfg.systemBudget < 0) throw new RangeError('createSimulation: config.systemBudget muss eine ganze Zahl ab 0 sein');
+  const sysList = checkSystems(systems ?? []);
+  const sysFailing = new Set();                  // Systeme, deren Fehler schon gemeldet ist (gegen Meldungsfluten je Schritt)
 
   // Bestätigter Stand (nur Deltas ändern ihn). blockEdits liest readState() aus der Welt.
   const S = canon(state);
@@ -149,6 +171,29 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     return { worldId: S.worldId, prevRev: S.rev, rev: S.rev + 1, cause, blocks: blockList, records };
   }
 
+  /** Laufender Stand für Regeln und Systeme: bestätigte Datensätze, Figuren und Uhr zwischen den Revisionen. */
+  const running = () => ({ ...S, actors: live.actors, clock: { ...S.clock, tick: live.tick } });
+
+  /** clock aus einem Regel- oder Systemergebnis: null ohne Angabe, sonst ein Schritt ab der laufenden Uhr. */
+  function clockOf(out, who) {
+    if (out.clock === undefined) return null;
+    if (!Number.isSafeInteger(out.clock) || out.clock < live.tick) throw new RangeError(`${who}: clock ${out.clock} stellt die Uhr nicht vor (steht auf ${live.tick})`);
+    return out.clock;
+  }
+
+  /** Geprüfte Gruppe einer Regel oder eines Systems → { blocks, records } für die Revision, Uhr und Figuren vorn. */
+  function groupOf(out, who, flushAll) {
+    if (!out || typeof out !== 'object' || Array.isArray(out)) throw new TypeError(`${who}: Ergebnis muss ein Objekt sein`);
+    const blockList = out.blocks ?? [], records = out.records ?? [];
+    checkBlocks(blockList);
+    checkRecords(records, true);
+    const clock = clockOf(out, who);
+    let head = [];
+    if (flushAll) head = liveRecords(clock ?? live.tick);
+    else if (clock !== null && clock !== S.clock.tick) head = [clockRecord(clock)];
+    return { blocks: blockList, records: [...head, ...records] };
+  }
+
   // ---- Gastgeberin: Aktionen ----
   function submitAction(action) {
     const { actorId, actionId, kind, payload } = action ?? {};
@@ -174,17 +219,11 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     if (typeof rule !== 'function') return reject('unknown_kind');
     if (!fresh) return none('stale_action');
 
-    const ctx = {
-      world, blocks, config: cfg, physics,
-      state: { ...S, actors: live.actors, clock: { ...S.clock, tick: live.tick } },
-      actor: live.actors[actorId],
-    };
+    const ctx = { world, blocks, config: cfg, physics, water, state: running(), actor: live.actors[actorId] };
     const out = rule(ctx, { actorId, actionId, kind, payload: payload ?? {} }) ?? {};
     if (out.reject) return reject(String(out.reject));
-    const blockList = out.blocks ?? [], records = out.records ?? [];
-    checkBlocks(blockList);
-    checkRecords(records, true);
-    return record(true, null, blockList, out.flush === true ? [...liveRecords(), ...records] : records);
+    const group = groupOf(out, `Regel ${kind}`, out.flush === true);
+    return record(true, null, group.blocks, group.records);
   }
 
   // ---- Gast: bestätigte Änderungen einspielen ----
@@ -208,7 +247,33 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     }
     live.tick = clockTarget !== null && clockTarget > live.tick ? clockTarget : live.tick + 1;
     clockTarget = null;
-    return { tick: live.tick, actors: canon(live.actors) };
+    const deltas = runSystems();
+    return { tick: live.tick, actors: canon(live.actors), deltas };
+  }
+
+  /** Systeme nach der Bewegung: je System höchstens eine Revision, zusammen höchstens config.systemBudget. */
+  function runSystems() {
+    const deltas = [];
+    for (const sys of sysList) {
+      if (deltas.length >= cfg.systemBudget) break;
+      try {
+        const out = sys.run({ world, blocks, config: cfg, physics, water, state: running() });
+        if (out !== null && out !== undefined) {
+          const group = groupOf(out, `System ${sys.id}`, true);
+          // Eine leere Gruppe ({} oder nur clock ohne Wirkung) ergibt keine Revision.
+          if (group.blocks.length || out.records?.length || (out.clock !== undefined && group.records.length)) {
+            const delta = canon(newDelta(`sys.${sys.id}`, group.blocks, group.records));
+            const chunks = commit(delta);
+            deltas.push({ delta: canon(delta), chunks });
+          }
+        }
+        sysFailing.delete(sys.id);
+      } catch (err) {
+        if (!sysFailing.has(sys.id)) console.error(`[glimmer] System ${sys.id} übersprungen, nichts geändert:`, err);
+        sysFailing.add(sys.id);
+      }
+    }
+    return deltas;
   }
 
   function setClock(tick) {
@@ -217,10 +282,12 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     clockTarget = tick;
   }
 
+  const clockRecord = (tick) => ({ collection: 'clock', id: 'world', value: { ...S.clock, tick } });
+
   /** Uhr und Figuren, soweit der laufende Stand vom bestätigten abweicht, als Datensätze in fester Reihenfolge. */
-  function liveRecords() {
+  function liveRecords(tick = live.tick) {
     const records = [];
-    if (live.tick !== S.clock.tick) records.push({ collection: 'clock', id: 'world', value: { ...S.clock, tick: live.tick } });
+    if (tick !== S.clock.tick) records.push(clockRecord(tick));
     for (const id of Object.keys(live.actors).sort()) {
       if (!same(live.actors[id], S.actors[id])) records.push({ collection: 'actors', id, value: live.actors[id] });
     }
@@ -238,4 +305,16 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
   const readState = () => canon({ ...S, blockEdits: world.edits() });
 
   return { step, submitAction, applyDelta, flush, setClock, readState };
+}
+
+/** Systeme prüfen: Liste aus { id, run } mit eindeutiger, nicht leerer id. → eingefrorene Kopie der Liste */
+function checkSystems(systems) {
+  if (!Array.isArray(systems)) throw new TypeError('createSimulation: systems muss eine Liste sein');
+  const seen = new Set();
+  for (const sys of systems) {
+    if (typeof sys?.id !== 'string' || !sys.id || typeof sys.run !== 'function') throw new TypeError('createSimulation: System braucht id und run(ctx)');
+    if (seen.has(sys.id)) throw new TypeError(`createSimulation: System ${sys.id} doppelt`);
+    seen.add(sys.id);
+  }
+  return Object.freeze([...systems]);
 }

@@ -1,0 +1,29 @@
+Aufruf: node --test plan/glimmertal/tests/unit/2s.test.mjs (aus der Arbeitskopie glimmer/2s)
+Node v26.13.1 · 2026-12-02T18:44:46Z
+
+✔ Systeme: Reihenfolge, je Schritt höchstens einmal, Budget 4, cause sys.<id> und Uhr samt Figuren voran
+✔ Systeme: Fehler ändern nichts, halten die Simulation nicht an und erscheinen in console.error
+✔ clock im Ergebnis: Regel und System stellen die Uhr in derselben Revision vor, nie zurück
+✔ ctx.water: Regeln und Systeme erhalten das übergebene Wasser, sonst null
+✔ Ruhe: rest.start prüft in Vertragsreihenfolge, zu früh und belegtes Bett, rest.stop
+✔ Ruhe beider Figuren beendet den Tag in einer Revision, der Morgen kommt mit dem nächsten Schritt
+✔ Energie am Morgen: vor 00:00, nach 00:00, nicht im Bett um 02:00, Energie 0
+✔ Ältere Welt ohne calendar: daySystem schreibt nur den heutigen Tag
+✔ Folge über drei Tage mit setClock: Kalender, Ruhe, Energie, Gleichstand mit dem Gastgerät
+✔ Registrierung: Ruhe in baseRules, Gründe aus 11.2 in Vertragsreihenfolge angehängt, daySystem eingefroren
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.050542
+
+Aufruf: node --test plan/glimmertal/tests/unit/   (nur die Summe)
+ℹ tests 299
+ℹ pass 299
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
