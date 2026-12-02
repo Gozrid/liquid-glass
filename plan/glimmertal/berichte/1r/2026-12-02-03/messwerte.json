@@ -1,0 +1,1045 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "root": "~/Projekte/Privat/Fable5_2Test",
+  "basis": "632239e",
+  "when": "2026-12-02T18:06:15.441Z",
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+  "nachtweg": {
+    "night": {
+      "weg": {
+        "at": [
+          400,
+          205.8180971175143
+        ],
+        "rgb": [
+          33,
+          39,
+          52
+        ],
+        "luma": 38.663
+      },
+      "wiese": {
+        "at": [
+          129.42134127915511,
+          205.8180971175143
+        ],
+        "rgb": [
+          24,
+          49,
+          31
+        ],
+        "luma": 42.3854
+      },
+      "wegFern": {
+        "at": [
+          400,
+          168.6079821351928
+        ],
+        "rgb": [
+          32,
+          38,
+          51
+        ],
+        "luma": 37.663000000000004
+      },
+      "wieseFern": {
+        "at": [
+          237.04148773132414,
+          168.6079821351928
+        ],
+        "rgb": [
+          25,
+          50,
+          31
+        ],
+        "luma": 43.313199999999995
+      },
+      "$": {
+        "black": 0,
+        "center": [
+          34,
+          41,
+          54
+        ],
+        "stats": {
+          "chunks": 32,
+          "pendingJobs": 0,
+          "triangles": 447,
+          "frameMs": 0.3999999985098839,
+          "mode": "worker",
+          "why": "",
+          "queued": 0,
+          "inFlight": 0,
+          "discarded": 0,
+          "meshed": 32,
+          "errors": 0,
+          "gpu": {
+            "buffers": 33,
+            "vaos": 32,
+            "textures": 1,
+            "programs": 2,
+            "boxes": 4
+          },
+          "gpuBytes": 605696,
+          "cpuBytes": 195328,
+          "contextLosses": 0,
+          "disposed": false
+        }
+      }
+    },
+    "day": {
+      "weg": {
+        "at": [
+          400,
+          205.8180971175143
+        ],
+        "rgb": [
+          120,
+          124,
+          129
+        ],
+        "luma": 123.5106
+      },
+      "wiese": {
+        "at": [
+          129.42134127915511,
+          205.8180971175143
+        ],
+        "rgb": [
+          90,
+          157,
+          77
+        ],
+        "luma": 136.97979999999998
+      },
+      "wegFern": {
+        "at": [
+          400,
+          168.6079821351928
+        ],
+        "rgb": [
+          118,
+          122,
+          127
+        ],
+        "luma": 121.51059999999998
+      },
+      "wieseFern": {
+        "at": [
+          237.04148773132414,
+          168.6079821351928
+        ],
+        "rgb": [
+          91,
+          159,
+          78
+        ],
+        "luma": 138.695
+      },
+      "$": {
+        "black": 0,
+        "center": [
+          127,
+          131,
+          137
+        ],
+        "stats": {
+          "chunks": 32,
+          "pendingJobs": 0,
+          "triangles": 447,
+          "frameMs": 0.36999999880790707,
+          "mode": "worker",
+          "why": "",
+          "queued": 0,
+          "inFlight": 0,
+          "discarded": 0,
+          "meshed": 32,
+          "errors": 0,
+          "gpu": {
+            "buffers": 33,
+            "vaos": 32,
+            "textures": 1,
+            "programs": 2,
+            "boxes": 4
+          },
+          "gpuBytes": 605696,
+          "cpuBytes": 195328,
+          "contextLosses": 0,
+          "disposed": false
+        }
+      }
+    },
+    "sun": [
+      255,
+      247,
+      219
+    ],
+    "moon": [
+      212,
+      214,
+      224
+    ],
+    "starsNight": 524,
+    "starsOff": 0
+  },
+  "hoehle": {
+    "skyAtFigure": {
+      "sky": 0,
+      "local": 0
+    },
+    "leer": {
+      "boden": {
+        "at": [
+          400,
+          396.16978662486434
+        ],
+        "rgb": [
+          19,
+          20,
+          21
+        ],
+        "luma": 19.8596
+      },
+      "wand": {
+        "at": [
+          96.91130122168552,
+          268.18214594343846
+        ],
+        "rgb": [
+          16,
+          17,
+          17
+        ],
+        "luma": 16.787399999999998
+      },
+      "biegung": {
+        "at": [
+          400,
+          160.18133095321053
+        ],
+        "rgb": [
+          14,
+          14,
+          15
+        ],
+        "luma": 14.072199999999999
+      },
+      "biegungLinks": {
+        "at": [
+          365.57707435658875,
+          201.77913158550115
+        ],
+        "rgb": [
+          19,
+          20,
+          21
+        ],
+        "luma": 19.8596
+      },
+      "$": {
+        "black": 0,
+        "center": [
+          20,
+          20,
+          21
+        ],
+        "stats": {
+          "chunks": 27,
+          "pendingJobs": 0,
+          "triangles": 337,
+          "frameMs": 0.2851941681111396,
+          "mode": "worker",
+          "why": "",
+          "queued": 0,
+          "inFlight": 0,
+          "discarded": 0,
+          "meshed": 59,
+          "errors": 0,
+          "gpu": {
+            "buffers": 13,
+            "vaos": 12,
+            "textures": 1,
+            "programs": 2,
+            "boxes": 4
+          },
+          "gpuBytes": 602688,
+          "cpuBytes": 163160,
+          "contextLosses": 0,
+          "disposed": false
+        }
+      }
+    },
+    "schwach": {
+      "boden": {
+        "at": [
+          400,
+          396.16978662486434
+        ],
+        "rgb": [
+          23,
+          20,
+          21
+        ],
+        "luma": 20.71
+      },
+      "wand": {
+        "at": [
+          96.91130122168552,
+          268.18214594343846
+        ],
+        "rgb": [
+          20,
+          18,
+          17
+        ],
+        "luma": 18.352999999999998
+      },
+      "biegung": {
+        "at": [
+          400,
+          160.18133095321053
+        ],
+        "rgb": [
+          14,
+          14,
+          15
+        ],
+        "luma": 14.072199999999999
+      },
+      "biegungLinks": {
+        "at": [
+          365.57707435658875,
+          201.77913158550115
+        ],
+        "rgb": [
+          19,
+          20,
+          21
+        ],
+        "luma": 19.8596
+      },
+      "$": {
+        "black": 0,
+        "center": [
+          20,
+          20,
+          21
+        ],
+        "stats": {
+          "chunks": 27,
+          "pendingJobs": 0,
+          "triangles": 337,
+          "frameMs": 0.26667475144903724,
+          "mode": "worker",
+          "why": "",
+          "queued": 0,
+          "inFlight": 0,
+          "discarded": 0,
+          "meshed": 59,
+          "errors": 0,
+          "gpu": {
+            "buffers": 13,
+            "vaos": 12,
+            "textures": 1,
+            "programs": 2,
+            "boxes": 4
+          },
+          "gpuBytes": 602688,
+          "cpuBytes": 163160,
+          "contextLosses": 0,
+          "disposed": false
+        }
+      }
+    },
+    "punkt": {
+      "boden": {
+        "at": [
+          400,
+          396.16978662486434
+        ],
+        "rgb": [
+          103,
+          89,
+          66
+        ],
+        "luma": 90.3158
+      },
+      "wand": {
+        "at": [
+          96.91130122168552,
+          268.18214594343846
+        ],
+        "rgb": [
+          89,
+          77,
+          58
+        ],
+        "luma": 78.1794
+      },
+      "biegung": {
+        "at": [
+          400,
+          160.18133095321053
+        ],
+        "rgb": [
+          40,
+          35,
+          26
+        ],
+        "luma": 35.4132
+      },
+      "biegungLinks": {
+        "at": [
+          365.57707435658875,
+          201.77913158550115
+        ],
+        "rgb": [
+          51,
+          44,
+          33
+        ],
+        "luma": 44.694
+      },
+      "$": {
+        "black": 0,
+        "center": [
+          83,
+          71,
+          53
+        ],
+        "stats": {
+          "chunks": 27,
+          "pendingJobs": 0,
+          "triangles": 337,
+          "frameMs": 0.2600072758570987,
+          "mode": "worker",
+          "why": "",
+          "queued": 0,
+          "inFlight": 0,
+          "discarded": 0,
+          "meshed": 59,
+          "errors": 0,
+          "gpu": {
+            "buffers": 13,
+            "vaos": 12,
+            "textures": 1,
+            "programs": 2,
+            "boxes": 4
+          },
+          "gpuBytes": 602688,
+          "cpuBytes": 163160,
+          "contextLosses": 0,
+          "disposed": false
+        }
+      }
+    },
+    "laterneFeld": {
+      "sky": 0,
+      "local": 4
+    },
+    "laterne": {
+      "boden": {
+        "at": [
+          400,
+          396.16978662486434
+        ],
+        "rgb": [
+          110,
+          96,
+          71
+        ],
+        "luma": 97.17139999999999
+      },
+      "wand": {
+        "at": [
+          96.91130122168552,
+          268.18214594343846
+        ],
+        "rgb": [
+          88,
+          76,
+          57
+        ],
+        "luma": 77.17939999999999
+      },
+      "biegung": {
+        "at": [
+          400,
+          160.18133095321053
+        ],
+        "rgb": [
+          27,
+          23,
+          17
+        ],
+        "luma": 23.4172
+      },
+      "biegungLinks": {
+        "at": [
+          365.57707435658875,
+          201.77913158550115
+        ],
+        "rgb": [
+          41,
+          35,
+          26
+        ],
+        "luma": 35.6258
+      },
+      "$": {
+        "black": 0,
+        "center": [
+          94,
+          82,
+          61
+        ],
+        "stats": {
+          "chunks": 27,
+          "pendingJobs": 0,
+          "triangles": 859,
+          "frameMs": 0.23400654827138884,
+          "mode": "worker",
+          "why": "",
+          "queued": 0,
+          "inFlight": 0,
+          "discarded": 0,
+          "meshed": 86,
+          "errors": 0,
+          "gpu": {
+            "buffers": 13,
+            "vaos": 12,
+            "textures": 1,
+            "programs": 2,
+            "boxes": 4
+          },
+          "gpuBytes": 611040,
+          "cpuBytes": 171512,
+          "contextLosses": 0,
+          "disposed": false
+        }
+      }
+    }
+  },
+  "kameras": {
+    "hit": [
+      -1,
+      3,
+      -6
+    ],
+    "modes": {
+      "first": {
+        "cell": [
+          -1,
+          3,
+          -6
+        ],
+        "at": [
+          399.999999927696,
+          250.0000107707605
+        ],
+        "center": [
+          98,
+          74,
+          45
+        ],
+        "eye": [
+          0.5,
+          2.62,
+          0.5
+        ]
+      },
+      "shoulder": {
+        "cell": [
+          -1,
+          3,
+          -6
+        ],
+        "at": [
+          399.99999792949285,
+          249.99999943038998
+        ],
+        "center": [
+          108,
+          81,
+          49
+        ],
+        "eye": [
+          1.8189011512763056,
+          2.536920936675458,
+          3.4421506053233286
+        ]
+      },
+      "legacy": {
+        "cell": [
+          -1,
+          3,
+          -6
+        ],
+        "at": [
+          377.3710180865717,
+          262.2543218071664
+        ],
+        "center": [
+          120,
+          91,
+          55
+        ],
+        "eye": [
+          1.8189011512763056,
+          2.536920936675458,
+          3.4421506053233286
+        ]
+      }
+    }
+  },
+  "figuren": {
+    "nah": 0.745654800632029,
+    "fern": 0.748702742772424,
+    "gesten": {
+      "wave": 0.056319829748422895,
+      "heart": 0.10351903929467204,
+      "thumbs": 0.03625446530364065,
+      "come": 0.051056471840085126,
+      "look": 0.041574827088242,
+      "laugh": 0.11911910009880672,
+      "sit": 0.2911948012464848,
+      "dance": 0.20736110055483772,
+      "hug": 0.11645891920650604
+    },
+    "umarmung": {
+      "haltung": 0.36833025756238463,
+      "partnerinFehlt": 0,
+      "partnerinSichtbar": 0.76718055918474
+    }
+  },
+  "marken": {
+    "base": {
+      "mine": {
+        "at": [
+          278.1188813398023,
+          264.62377686187966
+        ],
+        "rgb": [
+          81,
+          83,
+          87
+        ],
+        "luma": 82.8636
+      },
+      "theirs": {
+        "at": [
+          521.8811186601977,
+          264.62377686187966
+        ],
+        "rgb": [
+          93,
+          96,
+          100
+        ],
+        "luma": 95.651
+      },
+      "beacon": {
+        "at": [
+          400,
+          195.04304813248385
+        ],
+        "rgb": [
+          89,
+          91,
+          95
+        ],
+        "luma": 90.86359999999999
+      },
+      "$": {
+        "black": 0,
+        "center": [
+          89,
+          92,
+          96
+        ],
+        "stats": {
+          "chunks": 24,
+          "pendingJobs": 0,
+          "triangles": 377,
+          "frameMs": 0.23856966380487105,
+          "mode": "worker",
+          "why": "",
+          "queued": 0,
+          "inFlight": 0,
+          "discarded": 0,
+          "meshed": 263,
+          "errors": 0,
+          "gpu": {
+            "buffers": 19,
+            "vaos": 18,
+            "textures": 1,
+            "programs": 2,
+            "boxes": 4
+          },
+          "gpuBytes": 605024,
+          "cpuBytes": 148000,
+          "contextLosses": 0,
+          "disposed": false
+        }
+      }
+    },
+    "ghosts": {
+      "mine": {
+        "at": [
+          278.1188813398023,
+          264.62377686187966
+        ],
+        "rgb": [
+          121,
+          103,
+          81
+        ],
+        "luma": 105.2384
+      },
+      "theirs": {
+        "at": [
+          521.8811186601977,
+          264.62377686187966
+        ],
+        "rgb": [
+          117,
+          105,
+          91
+        ],
+        "luma": 106.54039999999999
+      },
+      "beacon": {
+        "at": [
+          400,
+          195.04304813248385
+        ],
+        "rgb": [
+          89,
+          91,
+          95
+        ],
+        "luma": 90.86359999999999
+      },
+      "$": {
+        "black": 0,
+        "center": [
+          89,
+          92,
+          96
+        ],
+        "stats": {
+          "chunks": 24,
+          "pendingJobs": 0,
+          "triangles": 833,
+          "frameMs": 0.2447126978714188,
+          "mode": "worker",
+          "why": "",
+          "queued": 0,
+          "inFlight": 0,
+          "discarded": 0,
+          "meshed": 263,
+          "errors": 0,
+          "gpu": {
+            "buffers": 19,
+            "vaos": 18,
+            "textures": 1,
+            "programs": 2,
+            "boxes": 4
+          },
+          "gpuBytes": 605024,
+          "cpuBytes": 148000,
+          "contextLosses": 0,
+          "disposed": false
+        }
+      }
+    },
+    "beacon": {
+      "mine": {
+        "at": [
+          278.1188813398023,
+          264.62377686187966
+        ],
+        "rgb": [
+          84,
+          86,
+          90
+        ],
+        "luma": 85.8636
+      },
+      "theirs": {
+        "at": [
+          521.8811186601977,
+          264.62377686187966
+        ],
+        "rgb": [
+          93,
+          96,
+          100
+        ],
+        "luma": 95.651
+      },
+      "beacon": {
+        "at": [
+          400,
+          195.04304813248385
+        ],
+        "rgb": [
+          250,
+          213,
+          206
+        ],
+        "luma": 220.36079999999998
+      },
+      "$": {
+        "black": 0,
+        "center": [
+          89,
+          92,
+          96
+        ],
+        "stats": {
+          "chunks": 24,
+          "pendingJobs": 0,
+          "triangles": 425,
+          "frameMs": 0.22721728570798294,
+          "mode": "worker",
+          "why": "",
+          "queued": 0,
+          "inFlight": 0,
+          "discarded": 0,
+          "meshed": 263,
+          "errors": 0,
+          "gpu": {
+            "buffers": 19,
+            "vaos": 18,
+            "textures": 1,
+            "programs": 2,
+            "boxes": 4
+          },
+          "gpuBytes": 605024,
+          "cpuBytes": 148000,
+          "contextLosses": 0,
+          "disposed": false
+        }
+      }
+    },
+    "solid": {
+      "mine": {
+        "at": [
+          278.1188813398023,
+          264.62377686187966
+        ],
+        "rgb": [
+          119,
+          90,
+          55
+        ],
+        "luma": 93.6384
+      },
+      "theirs": {
+        "at": [
+          521.8811186601977,
+          264.62377686187966
+        ],
+        "rgb": [
+          93,
+          96,
+          100
+        ],
+        "luma": 95.651
+      },
+      "beacon": {
+        "at": [
+          400,
+          195.04304813248385
+        ],
+        "rgb": [
+          89,
+          91,
+          95
+        ],
+        "luma": 90.86359999999999
+      },
+      "$": {
+        "black": 0,
+        "center": [
+          89,
+          92,
+          96
+        ],
+        "stats": {
+          "chunks": 24,
+          "pendingJobs": 0,
+          "triangles": 407,
+          "frameMs": 0.21449555728619626,
+          "mode": "worker",
+          "why": "",
+          "queued": 0,
+          "inFlight": 0,
+          "discarded": 0,
+          "meshed": 287,
+          "errors": 0,
+          "gpu": {
+            "buffers": 19,
+            "vaos": 18,
+            "textures": 1,
+            "programs": 2,
+            "boxes": 4
+          },
+          "gpuBytes": 605504,
+          "cpuBytes": 148480,
+          "contextLosses": 0,
+          "disposed": false
+        }
+      }
+    },
+    "swapped": 0.27601456815816855,
+    "caps": [
+      {
+        "type": "image/png",
+        "size": 161185,
+        "w": 800,
+        "h": 500
+      },
+      {
+        "type": "image/png",
+        "size": 99455,
+        "w": 400,
+        "h": 250
+      }
+    ],
+    "canvas": [
+      800,
+      500
+    ],
+    "fig": {
+      "before": {
+        "buffers": 0,
+        "vaos": 0,
+        "textures": 0,
+        "programs": 0,
+        "shaders": 0
+      },
+      "during": {
+        "buffers": 2,
+        "vaos": 1,
+        "textures": 0,
+        "programs": 1,
+        "shaders": 0
+      },
+      "after": {
+        "buffers": 0,
+        "vaos": 0,
+        "textures": 0,
+        "programs": 0,
+        "shaders": 0
+      },
+      "cover": 0.14224431818181818,
+      "lookDiff": 0.19792613636363637,
+      "gestureDiff": 0.1047159090909091,
+      "size": [
+        160,
+        220
+      ]
+    }
+  },
+  "kontext": {
+    "loss": {
+      "during": {
+        "chunks": 27,
+        "pendingJobs": 0,
+        "triangles": 1255,
+        "frameMs": 0.22756726165204752,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 314,
+        "errors": 0,
+        "gpu": {
+          "buffers": 0,
+          "vaos": 0,
+          "textures": 0,
+          "programs": 0,
+          "boxes": 0
+        },
+        "gpuBytes": 0,
+        "cpuBytes": 171512,
+        "contextLosses": 1,
+        "disposed": false
+      },
+      "threw": null,
+      "after": {
+        "chunks": 27,
+        "pendingJobs": 0,
+        "triangles": 1255,
+        "frameMs": 0.22756726165204752,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 314,
+        "errors": 0,
+        "gpu": {
+          "buffers": 13,
+          "vaos": 12,
+          "textures": 1,
+          "programs": 2,
+          "boxes": 4
+        },
+        "gpuBytes": 611040,
+        "cpuBytes": 171512,
+        "contextLosses": 1,
+        "disposed": false
+      },
+      "live": {
+        "buffers": 15,
+        "vaos": 13,
+        "textures": 1,
+        "programs": 3,
+        "shaders": 0
+      }
+    },
+    "diff": 0
+  },
+  "zeichenzeit": [
+    {
+      "which": "basis",
+      "chunks": 432,
+      "triangles": 100082,
+      "cpuAvg": 0.5707692308494678,
+      "cpuP95": 0.8000000044703484,
+      "syncAvg": 4.74153846181356,
+      "syncP95": 5.899999998509884
+    },
+    {
+      "which": "neu",
+      "chunks": 432,
+      "triangles": 100083,
+      "cpuAvg": 0.6899999999656127,
+      "cpuP95": 1,
+      "syncAvg": 5.302307692112831,
+      "syncP95": 6.600000001490116
+    },
+    {
+      "which": "neu, alle neuen Angaben",
+      "chunks": 432,
+      "triangles": 101079,
+      "cpuAvg": 0.6069230771981753,
+      "cpuP95": 1.2000000029802322,
+      "syncAvg": 4.53153846172186,
+      "syncP95": 6.899999998509884
+    },
+    {
+      "which": "basis (Wiederholung)",
+      "chunks": 432,
+      "triangles": 100082,
+      "cpuAvg": 0.6338461541785644,
+      "cpuP95": 0.8999999985098839,
+      "syncAvg": 4.758461538587625,
+      "syncP95": 5.700000002980232
+    }
+  ]
+}

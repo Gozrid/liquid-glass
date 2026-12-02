@@ -3,11 +3,15 @@
 // Die Lieferungen von S (sim/thread.js), F (sim/farm.js) und G (sim/story.js, content/chapters/fadenprobe.js) laufen hier
 // zum ersten Mal miteinander: dieselbe Zusammensetzung wie in play.js, ohne Ersatzregeln, über die ganze Folge aus
 // hofprobe-v1.json. Dazu der Kapitelkatalog (CHAPTERS, chapterOf, chapterWorld) und die Welt, die die Sitzung daraus anlegt.
+// Am Ende die Musterwelt fixtures/saves/hofprobe-0.5.glimmertal.world: die abgeschlossene Hofprobe aus dem Prüftor
+// browser/1k.mjs. Jede spätere Fassung muss sie laden und weiterspielen können (technik.md 10.10 und 10.11).
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { mod } from '../lib.mjs';
-import { hofprobe, hofprobeCheckpoint } from '../fixtures/index.mjs';
+import { FIXTURES, hofprobe, hofprobeCheckpoint } from '../fixtures/index.mjs';
 
 const { blockTable, worldPlaces, WORLD, CHAPTERS, chapterOf, chapterWorld, startBar } = await import(mod('glimmer/content/catalog.js'));
 const { validateChapter, withChapter, chapterView } = await import(mod('glimmer/sim/story.js'));
@@ -18,7 +22,7 @@ const { eyeOf } = await import(mod('glimmer/sim/movement.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
 const { moveBody, BODY, raycast } = await import(mod('glimmer/world/collision.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
-const { newWorld, applyDeltas, hashState } = await import(mod('glimmer/state.js'));
+const { newWorld, applyDeltas, hashState, worldName } = await import(mod('glimmer/state.js'));
 const { validateWorld, encodeWorld, decodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { DEFAULT_LOOKS } = await import(mod('glimmer/content/looks.js'));
 const { SEED_SOURCES, cropOfSeed } = await import(mod('glimmer/content/farm.js'));
@@ -210,3 +214,40 @@ test('Sicht je Figur: die Rolle folgt dem aktiven Faden, beide lesen denselben S
   assert.deepEqual([view('a').role, view('b').role], [null, null]);
   assert.equal(view('a').text, view('b').text);
 });
+
+// ---------- Musterwelt ----------
+test('Musterwelt hofprobe-0.5: lädt, besteht die Prüfung, hat den erwarteten Fingerabdruck und spielt weiter', async () => {
+  const expect = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'saves/hofprobe-0.5.expect.json'), 'utf8'));
+  const text = fs.readFileSync(path.join(FIXTURES, 'saves', expect.file), 'utf8');
+  const world = decodeWorld(text, { blocks, validatePlace });
+  assert.equal(await hashState(world), expect.hash);
+  assert.deepEqual([world.format, world.generator, world.worldId, world.rev, worldName(world), world.blockEdits.length], [expect.format, expect.generator, expect.worldId, expect.rev, expect.name, expect.blockEdits]);
+  assert.deepEqual(Object.keys(world.actors), expect.actors);
+  assert.deepEqual(Object.keys(world.records), expect.records);
+  assert.equal(encodeWorld(world), text, 'Rundlauf ergibt dieselbe Datei');
+
+  // Inhalt: Kapitel abgeschlossen, sechs gesäte Felder, das Bündel ist genommen, beide dürfen Faden und Hof
+  assert.equal(chapterOf(world), CHAPTERS.fadenprobe);
+  assert.deepEqual(world.records.story.fadenprobe, expect.story);
+  assert.deepEqual(world.records.ability, { farm: { from: 'fadenprobe' }, thread: { from: 'fadenprobe' } });
+  const fields = Object.values(world.records.field);
+  assert.equal(fields.length, 6);
+  assert.ok(fields.every((f) => f.crop?.id === 'crop.carrot' && world.actors[f.crop.by]), 'jedes Feld ist von einer der beiden gesät');
+  assert.deepEqual(new Set(fields.map((f) => f.crop.by)).size, 2, 'beide haben gesät');
+  for (const id of expect.actors) {
+    const view = chapterView(CHAPTERS.fadenprobe, { records: world.records, actors: world.actors }, id);
+    assert.deepEqual([view.id, view.final], ['frei', true], id);
+    assert.equal(inventoryOf(world, id).items['item.seed.carrot'] ?? 0, 0, 'alle Samen sind in der Erde');
+  }
+
+  // Die Fassung spielt die Welt weiter: Welt und Simulation entstehen aus der Datei, ein Block lässt sich setzen
+  const grid = createWorld({ meta: { seed: world.seed, generator: world.generator, bounds: world.bounds }, places: world.places, blocks, edits: world.blockEdits });
+  for (const f of fields) assert.equal(grid.getBlock(...f.pos), 'block.soil_sown', f.pos.join());
+  const sim = createSimulation({ world: grid, state: wire(world), rules: playRules(), config: hofprobe().config, physics, blocks });
+  assert.equal(await hashState(sim.readState()), expect.hash, 'die Simulation liest denselben Stand');
+  const [a] = expect.actors;
+  const out = sim.submitAction({ actorId: a, actionId: (world.lastActions[a]?.actionId ?? 0) + 1, kind: 'thread.release', payload: {} });
+  assert.equal(out.result.accepted, true, `der Faden lässt sich auch nach dem Abschluss lösen (${out.result.reason})`);
+  if (out.delta) assert.equal(out.delta.rev, expect.rev + 1);
+});
+

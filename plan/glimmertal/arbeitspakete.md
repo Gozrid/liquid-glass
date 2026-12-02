@@ -37,13 +37,21 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [x] 1U · Figuren und Oberfläche (U) · 02.12.2026 · Commit `85b5cea` · [Bericht](berichte/1u/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-05/BERICHT.md), 153 reine Prüfungen, Bedienung 130, Eingabe 75, Baumeister 84, Koop 75 · Touch auf dem iPad offen (0T)
 - [x] 1S · Zeit und Spielzustand (S) · 02.12.2026 · Commit `587bce1` · [Bericht](berichte/1s/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-03/BERICHT.md), 128 reine Prüfungen, Koop 75 von 75 · Anschluss an die Partie in 1I
 - [x] 1B · fableOS-Sicherung (P) · 02.12.2026 · Commit `264b0c1` · [Bericht](berichte/1b/2026-12-02-01/BERICHT.md) · zusammengeführt und wiederholt: [Lauf](berichte/1i/2026-12-02-09/BERICHT.md), 226 reine Prüfungen, Sicherung 43, Weltspeicher 58, Editorablage 64 · Anschluss in den Systemeinstellungen und Prüftor Systemsicherung in 1I
-- [ ] 1I · Integration und Abnahme der Phase 1 (I)
+- [x] 1I · Integration und Abnahme der Phase 1 (I) · 02.12.2026 · zusammengeführt in `9a30ba1` · Store-Fassung 0.4 · lokal abgenommen im [Lauf](berichte/1i/2026-12-02-10/BERICHT.md): 226 reine Prüfungen, 1017 Prüfpunkte im Browser über 19 Prüfungen auf Port 8000 · Geräteabnahme in 0T offen
   - [x] Probestollen als zweiter Ort, Startmenü mit Weltliste · 02.12.2026 · Commit `998cfe4` · [Lauf](berichte/1i/2026-12-02-02/BERICHT.md) · 117 reine Prüfungen, Startmenü 24, Store-Einstieg 17, Koop 75
-  - [ ] Weltspeicher, Abgleich, Licht, Darstellung, Bedienung und Regeln an Sitzung und Partie anschließen (technik.md 9.11)
-  - [ ] Prüftor Lichtprobe
-  - [ ] Prüftor Abnahme über zwei Tage mit vertauschten Rollen
-  - [ ] Prüftor Systemsicherung
+  - [x] Weltspeicher, Abgleich, Licht, Darstellung, Bedienung und Regeln an Sitzung und Partie anschließen (technik.md 9.11), dazu die fableOS-Sicherung in den Systemeinstellungen · 02.12.2026 · zusammengeführt in `9a30ba1` · [Lauf](berichte/1i/2026-12-02-10/BERICHT.md)
+  - [x] Prüftor Lichtprobe · 02.12.2026 · Commit `9c81add` · [Bericht](berichte/1i-licht/2026-12-02-01/BERICHT.md) · auf Port 8000 wiederholt: 79 von 79, [Protokoll](berichte/1i-licht/2026-12-02-02/protokoll.txt)
+  - [x] Prüftor Abnahme über zwei Tage mit vertauschten Rollen · 02.12.2026 · Commit `2106151` · [Bericht](berichte/1i-abnahme/2026-12-02-01/BERICHT.md) · auf Port 8000 wiederholt: 92 von 92, [Protokoll](berichte/1i-abnahme/2026-12-02-02/protokoll.txt)
+  - [x] Prüftor Systemsicherung · 02.12.2026 · Commit `f2fd222` · [Bericht](berichte/1i-sicherung/2026-12-02-01/BERICHT.md) · auf Port 8000 wiederholt: 67 von 67, [Protokoll](berichte/1i-sicherung/2026-12-02-02/protokoll.txt)
 - [ ] 1K · Erster gemeinsamer Spielabend · lokaler Store-Test beider Rollen
+  - [ ] Vertrag der Hofprobe (I) · technik.md Abschnitt 10 · fertig auf Branch `glimmer/1k` (Commit `4287ec2`), kommt mit der Integration von 1K in den Hauptstand
+  - [ ] Gemeinsame Bausteine (I) · Blöcke Ackerboden, Beet, Saatgutbündel, `content/items.js`, `content/thread.js`, Prüfdaten `tests/fixtures/hofprobe-v1.json` · fertig auf Branch `glimmer/1k` (Commit `5ba56cb`), 232 reine Prüfungen
+  - [ ] 1K-G · Weltvorlage und Schrittfolge (G) · Branch `glimmer/1k-g` · läuft seit 02.12.2026
+  - [ ] 1K-S · Fadenaktion (S) · Branch `glimmer/1k-s` · geliefert am 02.12.2026 (Commit `aadb79d`), Zusammenführung offen
+  - [ ] 1K-F · Saatgut- und Beetregel (F) · Branch `glimmer/1k-f` · geliefert am 02.12.2026 (Commit `0f243e5`), Zusammenführung offen
+  - [ ] 1K-U · Bedienung der Hofprobe (U) · Branch `glimmer/1k-u` · läuft seit 02.12.2026
+  - [ ] 1K-R · Darstellung der Hofprobe (R) · Branch `glimmer/1k-r` · läuft seit 02.12.2026
+  - [ ] Hofprobe im Startmenü, Protokoll 3, Store-Fassung 0.5 und Prüftor `browser/1k.mjs` (I, technik.md 10.7)
 - [ ] 1K · Rückmeldung der Spielerinnen und Entscheidung für Phase 2
 
 **Phase 2 · Hof**

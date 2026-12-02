@@ -57,6 +57,24 @@ export async function connect(host, guest) {
 }
 export const head = (p) => ses(p, (s) => s.net?.head || null);
 export const sameHead = (a, b) => !!a && !!b && a.worldId === b.worldId && a.rev === b.rev && a.hash === b.hash;
+/**
+ * Laufender Stand der Partie auf diesem Gerät: Welt, Revision und Fingerabdruck des bestätigten Stands der Simulation.
+ * head() nennt dagegen den Kopf des letzten Abgleichs oder Schnappschusses und bleibt während des Spielens stehen.
+ */
+export const liveHead = (p) => ses(p, async (s) => {
+  const st = s.play?.debug?.sim.readState();
+  return st && s.net?.store ? { worldId: st.worldId, rev: st.rev, hash: await s.net.store.hash(st) } : null;
+});
+/** Wartet, bis beide Geräte denselben laufenden Stand tragen (das Gastgerät folgt mit kurzer Verzögerung). → Kopf oder null */
+export async function sameLive(a, b, timeout = 6000) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const [ha, hb] = [await liveHead(a), await liveHead(b)];
+    if (sameHead(ha, hb)) return ha;
+    if (Date.now() > end) return null;
+    await new Promise((r) => setTimeout(r, 120));
+  }
+}
 export const loaded = (p) => until(p, (d) => { const s = d.stats(); return s.queued === 0 && s.pendingJobs === 0 && s.chunks > 100 ? s : null; }, null, 25000);
 
 // ---------- Gehen mit echten Tasten ----------

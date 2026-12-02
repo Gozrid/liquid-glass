@@ -1,0 +1,87 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/1i-licht.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test
+Node v26.13.1
+
+OK   A und B: Glimmertal aus dem Store geladen und geöffnet
+OK   A legt die Welt „Lichtprobe“ an, B tritt bei, beide spielen — 229 ms
+OK   gleicher Stand nach dem Abgleich
+OK   beide: Welt aufgebaut (Worker, alle Teilstücke) — 576 Teilstücke, 19285 Dreiecke
+OK   Hofweg, Tor und Probestollen liegen in der Welt — block.stone,block.stone,block.plank,block.air,block.stone,block.air
+     Grafik: ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+OK   B geht als Gast mit der W-Taste aus dem Bild (Gastgeberin rechnet) — 2275 ms, bei 4.35, 20.00, -3.47
+OK   Uhr auf Mitternacht gestellt: Partie zeigt Tag 1, 00:0x — 00:00
+OK   HUD zeigt Uhrzeit, Tag und Nacht (Mondsymbol) — 00:00Tag 1 · Nacht, 00:00 Uhr, Tag 1
+OK   P1 vor der Haustür (path.start): A geht mit der W-Taste dorthin und steht auf dem Weg — 1.1 s, 0 Sprünge, bei -1.52, 20.00, -4.22, darunter block.stone
+OK   P1: Messpunkte auf Weg und Wiese im Bild, nicht von Figuren verdeckt — Ich-Sicht 2/3/4/6 Blöcke voraus, Schulter 2/3/4/6; verdeckt: keiner
+OK   P1: Weg und Wiese nachts unterscheidbar (Farbabstand ≥ 15, Ich-Sicht bis 6 Blöcke) — 2: Weg (40, 37, 50) / Wiese (25, 49, 30) ΔE 27.2 · 3: Weg (32, 37, 50) / Wiese (24, 49, 30) ΔE 24.5 · 4: Weg (31, 36, 48) / Wiese (24, 48, 30) ΔE 23 · 6: Weg (31, 37, 50) / Wiese (24, 48, 30) ΔE 23.8
+OK   P1: auch weiter voraus und in der Schulterkamera unterscheidbar (Farbabstand ≥ 10) — 2:27.2 3:24.5 4:23 6:23.8 2:26.5 3:23.2 4:22.3 6:22.6
+OK   P1: nichts ist schwarz (Weg und Wiese Helligkeit ≥ 15, < 0,5 % fast schwarze Pixel) — Helligkeit min 34.6, schwarz 0.00 / 0.00 %
+OK   P1: Himmel zeigt Nacht (skyAt: Sterne, Mond, keine Sonne, Licht 0,4) und Sterne im Bild — 00:05: 135 Sternpixel nachts, 0 mittags
+OK   P1: mittags an denselben Punkten mindestens doppelt so hell, Weg und Wiese weiter unterscheidbar — 12:00 Tag 2: Verhältnis Mittag/Nacht 3.1 3.2 3.2 3.2 3.1 3.2 3.2 3.2
+OK   P1: Schulterkamera dicht am Kopf: eigene Figur ausgeblendet — Kamera 0.88 vom Kopf, Figur ausgeblendet
+OK   P1: HUD nachts mit Mond, mittags ohne — 00:05Tag 1 → 12:02Tag 2
+OK   P2 am Wegknick: A geht mit der W-Taste dorthin und steht auf dem Weg — 1.6 s, 0 Sprünge, bei -1.50, 20.00, 1.37, darunter block.stone
+OK   P2: Messpunkte auf Weg und Wiese im Bild, nicht von Figuren verdeckt — Ich-Sicht 2/3/4/6/8/11 Blöcke voraus, Schulter 11; verdeckt: weg2 weg3 wieseL3 weg4 wieseL4 weg6 wieseL6 weg8 wieseL8
+OK   P2: Weg und Wiese nachts unterscheidbar (Farbabstand ≥ 15, Ich-Sicht bis 6 Blöcke) — 2: Weg (38, 38, 51) / Wiese (24, 49, 30) ΔE 27.1 · 3: Weg (31, 37, 50) / Wiese (24, 48, 30) ΔE 24 · 4: Weg (30, 36, 48) / Wiese (23, 47, 29) ΔE 22.8 · 6: Weg (32, 38, 51) / Wiese (24, 49, 31) ΔE 24.2
+OK   P2: auch weiter voraus und in der Schulterkamera unterscheidbar (Farbabstand ≥ 10) — 2:27.1 3:24 4:22.8 6:24.2 8:25.8 11:25.8 11:24.3
+OK   P2: nichts ist schwarz (Weg und Wiese Helligkeit ≥ 15, < 0,5 % fast schwarze Pixel) — Helligkeit min 35.6, schwarz 0.00 / 0.00 %
+OK   P2: Himmel zeigt Nacht (skyAt: Sterne, Mond, keine Sonne, Licht 0,4) und Sterne im Bild — 00:05: 176 Sternpixel nachts, 0 mittags
+OK   P2: mittags an denselben Punkten mindestens doppelt so hell, Weg und Wiese weiter unterscheidbar — 12:00 Tag 3: Verhältnis Mittag/Nacht 3.1 3.2 3.2 3.2 3.2 3.2 3.2
+OK   P2: Schulterkamera frei: eigene Figur im Bild — Kamera 3.35 vom Kopf, Figur gezeichnet
+OK   P2: HUD nachts mit Mond, mittags ohne — 00:05Tag 2 → 12:02Tag 3
+OK   P3 Wegmitte: A geht mit der W-Taste dorthin und steht auf dem Weg — 2.1 s, 0 Sprünge, bei 6.24, 20.00, 1.50, darunter block.stone
+OK   P3: Messpunkte auf Weg und Wiese im Bild, nicht von Figuren verdeckt — Ich-Sicht 2/3/4/6/8/11 Blöcke voraus, Schulter 11; verdeckt: weg2 weg3 wieseL3 weg4 wieseL4 weg6 wieseL6 weg8 wieseL8
+OK   P3: Weg und Wiese nachts unterscheidbar (Farbabstand ≥ 15, Ich-Sicht bis 6 Blöcke) — 2: Weg (36, 38, 51) / Wiese (24, 49, 30) ΔE 26.1 · 3: Weg (31, 37, 50) / Wiese (24, 48, 30) ΔE 24 · 4: Weg (31, 37, 50) / Wiese (24, 48, 30) ΔE 24 · 6: Weg (33, 38, 51) / Wiese (24, 49, 31) ΔE 24.8
+OK   P3: auch weiter voraus und in der Schulterkamera unterscheidbar (Farbabstand ≥ 10) — 2:26.1 3:24 4:24 6:24.8 8:25.2 11:22.9 11:26
+OK   P3: nichts ist schwarz (Weg und Wiese Helligkeit ≥ 15, < 0,5 % fast schwarze Pixel) — Helligkeit min 35.9, schwarz 0.00 / 0.00 %
+OK   P3: Himmel zeigt Nacht (skyAt: Sterne, Mond, keine Sonne, Licht 0,4) und Sterne im Bild — 00:06: 166 Sternpixel nachts, 0 mittags
+OK   P3: mittags an denselben Punkten mindestens doppelt so hell, Weg und Wiese weiter unterscheidbar — 12:00 Tag 4: Verhältnis Mittag/Nacht 3.1 3.2 3.2 3.2 3.2 3.2 3.2
+OK   P3: Schulterkamera frei: eigene Figur im Bild — Kamera 3.35 vom Kopf, Figur gezeichnet
+OK   P3: HUD nachts mit Mond, mittags ohne — 00:06Tag 3 → 12:02Tag 4
+OK   P4 Wegende (path.end) vor dem Stollentor: A geht mit der W-Taste dorthin und steht auf dem Weg — 2.4 s, 0 Sprünge, bei 15.27, 20.00, 1.50, darunter block.stone
+OK   P4: Messpunkte auf Weg und Wiese im Bild, nicht von Figuren verdeckt — Ich-Sicht 2 Blöcke voraus, Schulter ; verdeckt: weg2 wieseL3 wieseL4 wieseL6 wieseL8
+OK   P4: Weg und Wiese nachts unterscheidbar (Farbabstand ≥ 15, Ich-Sicht bis 6 Blöcke) — 2: Weg (37, 38, 51) / Wiese (23, 44, 28) ΔE 27.3
+OK   P4: auch weiter voraus und in der Schulterkamera unterscheidbar (Farbabstand ≥ 10) — 2:27.3
+OK   P4: nichts ist schwarz (Weg und Wiese Helligkeit ≥ 15, < 0,5 % fast schwarze Pixel) — Helligkeit min 38.4, schwarz 0.00 / 0.00 %
+OK   P4: Himmel zeigt Nacht (skyAt: Sterne, Mond, keine Sonne, Licht 0,4) und Sterne im Bild — 00:07: 162 Sternpixel nachts, 0 mittags
+OK   P4: mittags an denselben Punkten mindestens doppelt so hell, Weg und Wiese weiter unterscheidbar — 12:00 Tag 5: Verhältnis Mittag/Nacht 3.1
+OK   P4: Schulterkamera frei: eigene Figur im Bild — Kamera 3.35 vom Kopf, Figur gezeichnet
+OK   P4: HUD nachts mit Mond, mittags ohne — 00:07Tag 4 → 12:03Tag 5
+OK   A geht durch das Tor die Treppe hinab in den Südgang (W-Taste) — 5.9 s, 0 Sprünge, bei 26.00, 13.00, 9.31
+OK   Südgang ab z 9: Lichtfeld meldet an der Figur und bis zur Biegung { sky: 0, local: 0 } — Füße {"sky":0,"local":0}, Kopf {"sky":0,"local":0}
+     Himmelslicht im Südgang am Fuß der Treppe: z 3: 5/4, z 5: 3/2, z 7: 1/0, z 8: 0/0
+OK   T1: Zielrahmen liegt in Ich-Sicht und Schulterkamera um das Fadenkreuz (derselbe Block) — Block 25,13,13, Rahmen 550,258,672,388 / 550,279,615,356, Mitte 550,313
+OK   T1 Südgang, Ich-Sicht: Boden und Wände in Griffweite heller als Schwarz (Helligkeit ≥ 12) — boden1 36.5 · boden2 28.6 · wandO 31.4 · wandW 32.6 · wandS 22.1
+OK   T1 Südgang, Schulterkamera: dasselbe, soweit nicht von der Figur verdeckt — wandW 34.1
+OK   A geht um die Biegung in den Westgang über die Teilstückgrenze x 16 — 16.55, 13.00, 11.50
+OK   Westgang und Biegung: Lichtfeld überall { sky: 0, local: 0 } — []
+OK   T2 ohne Laterne: Boden und Wand in Griffweite (2 bis 4 Blöcke) erkennbar, Helligkeit ≥ 12 — boden3 29 (33, 29, 22) · boden4 20 (22, 20, 20) · wandN 19.2 (22, 19, 15) · wandS 19.8 (23, 20, 15)
+OK   T2 ohne Laterne: Griffweite deutlich heller als die Tiefe (≥ 1,25-fach und ≥ 4 Stufen) — Griffweite 22, Biegung 16.9
+OK   T2 ohne Laterne: Boden und Wand voneinander unterscheidbar (Farbabstand ≥ 4) — Boden/Wand ΔE 16.2 und 5.3
+OK   T2 ohne Laterne: die Biegung 9 bis 11 Blöcke voraus ist dunkel (Helligkeit ≤ 22, nicht schwarz) — Biegung 16.9
+OK   T2: Licht steht still (drei Bilder, Schwankung an der Biegung ≤ 1,5) — 0
+OK   T2 Schulterkamera ohne Laterne: Biegung im Bild und dunkel — Biegung 16, verdeckt: boden3 wandN biegungWand
+OK   Taste 4 wählt die Laterne, sie leuchtet in der Hand (Punktlicht Radius 14) — {"pos":[16.549875787809466,14.15,11.501085667005357],"radius":14,"strength":1}
+OK   Laterne in der Hand: Biegung deutlich heller (≥ 2-fach und ≥ +15) — 16.9 → 39.7
+OK   Laterne in der Hand: auch in der Schulterkamera heller (≥ 1,8-fach) — 16 → 39.2
+OK   Laterne in der Hand: Licht steht still (Schwankung ≤ 1,5) — 0
+OK   A zielt an die Decke: Zielblock und freie Zelle darunter in Reichweite — {"hit":[20,16,11],"adjacent":[20,15,11],"blockId":"block.stone","canPlace":true}
+OK   Rechtsklick setzt die Laterne, Material nimmt ab, B sieht sie — Laternen 4 → 3
+OK   gesetzte Laterne: Lichtfeld an der Biegung meldet lokales Licht > 0 (A und B gleich) — {"boden":{"sky":0,"local":7},"ecke":{"sky":0,"local":5},"wand":{"sky":0,"local":7}}
+OK   gesetzte Laterne (Planke in der Hand): Biegung im Bild sichtbar heller (≥ 1,5-fach und ≥ +10) — 16.9 → 57.1, Punktlichter 1
+OK   gesetzte Laterne: auch in der Schulterkamera — 16 → 55.6
+OK   Laterne abgebaut (Linksklick): zurück im Material, Lichtfeld an der Biegung wieder 0 — Laternen 4, Feld {"sky":0,"local":0}
+OK   nach dem Abbauen ist die Biegung wieder dunkel (wie vorher ±2) — 16.9 / 16.9
+OK   B geht als Gast den Weg durch das Tor bis neben A in den Westgang — 16.5 s, 0 Sprünge, bei 16.77, 13.00, 12.50
+OK   A: B steht neben A außerhalb des Bilds, Biegung dunkel wie vorher (±3) — 16.9
+OK   A erfährt, dass B die Laterne hält, und zeichnet ihr Licht an B — {"pos":[16.771719923873512,14.15,12.497784994229502],"radius":14,"strength":1}
+OK   Laterne in der Hand von B: Biegung im Bild von A deutlich heller (≥ 2-fach und ≥ +15) — 16.9 → 41.6
+OK   Licht von B steht im Bild von A still (Schwankung ≤ 1,5) — 0
+OK   B sieht im eigenen Bild (Ich-Sicht) die Biegung hell — Ich 42, Schulter von der Figur verdeckt
+OK   B setzt ihre Laterne per Rechtsklick an die Decke, beide sehen sie, B hat eine weniger
+OK   Lichtfeld an der Biegung auf beiden Geräten gleich und > 0 — {"boden":{"sky":0,"local":6},"ecke":{"sky":0,"local":6},"wand":{"sky":0,"local":6}}
+OK   gesetzte Laterne von B leuchtet im Bild von A (≥ 1,5-fach, keine Hand-Laterne) — 16.9 → 56
+OK   … und im Bild von B (Ich-Sicht) — Ich 56.5, Schulter von der Figur verdeckt
+OK   beide Stände haben denselben Fingerabdruck (Revision und Hash des bestätigten Stands) — Rev 6, e4ee0ae6662a22a7…
+Konsole: nichts Unerwartetes
+== 79 bestanden, 0 fehlgeschlagen
