@@ -72,12 +72,27 @@ export default {
     };
 
     // ---------- Sicherung ----------
-    const exportBackup = () => {
+    // App-Daten außerhalb von Dateibaum und localStorage (eigene IndexedDB einer Store-App) reisen als Abschnitt
+    // data.appData[id] mit. Jedes Modul liefert exportProfileBackup(), checkProfileBackup(section) und
+    // restoreProfileBackup(section). Es wird erst beim Sichern oder Einspielen geladen.
+    const APP_DATA = [{
+      id: 'glimmer', name: 'Glimmertal', load: () => import('../store/apps/glimmer/save/backup.js'),
+      count: (list) => `${list.worlds.length} ${list.worlds.length === 1 ? 'Welt' : 'Welten'} und ${list.drafts.length} ${list.drafts.length === 1 ? 'Baumeister-Entwurf' : 'Baumeister-Entwürfe'}`,
+      empty: (list) => !list.worlds.length && !list.drafts.length,
+    }];
+    const warn = (title, body) => sys.notify({ title, body, icon: 'close', force: true });
+    const exportBackup = async () => {
       const local = {};
       try { for (const k of Object.keys(localStorage)) if (k.startsWith('fableos.')) local[k] = localStorage.getItem(k); } catch { /* ohne localStorage */ }
-      const data = { app: 'fableOS', version: sys.version, date: new Date().toISOString(), fs: vfs.dump(), local };
+      const appData = {};
+      const missing = [];
+      for (const app of APP_DATA) {
+        try { appData[app.id] = await (await app.load()).exportProfileBackup(); } catch { missing.push(app.name); }
+      }
+      const data = { app: 'fableOS', version: sys.version, date: new Date().toISOString(), fs: vfs.dump(), local, appData };
       download(`fableOS-Sicherung-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data), 'application/json');
       toast(win, 'Sicherung wurde geladen');
+      if (missing.length) warn('Sicherung unvollständig', `Die Daten von ${missing.join(', ')} ließen sich nicht lesen und fehlen in dieser Sicherung.`);
     };
     const importBackup = async () => {
       const [file] = await importFiles({ accept: '.json,application/json', as: 'text' });
@@ -85,11 +100,41 @@ export default {
       let data;
       try { data = JSON.parse(file.data); } catch { data = null; }
       if (data?.app !== 'fableOS' || data.fs?.t !== 'd') { sys.notify({ title: 'Keine fableOS-Sicherung', body: file.name, icon: 'close', force: true }); return; }
+      // App-Daten zuerst nur prüfen: ein beschädigter Abschnitt bricht ab, bevor sich irgendetwas ändert.
+      const plans = [];
+      const notes = [];
+      for (const app of APP_DATA) {
+        const section = data.appData?.[app.id];
+        let mod = null;
+        try { mod = await app.load(); } catch { mod = null; }
+        if (section === undefined) {            // ältere Sicherung ohne diesen Abschnitt: der Bestand der App bleibt
+          try {
+            const now = mod && await mod.checkProfileBackup(await mod.exportProfileBackup());
+            if (now && !app.empty(now)) notes.push(`Diese Sicherung enthält keine ${app.name}-Daten: ${app.count(now)} auf diesem Gerät bleiben unverändert.`);
+          } catch { /* ohne lesbaren Bestand gibt es nichts zu erwähnen */ }
+          continue;
+        }
+        if (!mod) { warn('Sicherung nicht eingespielt', `Die ${app.name}-Daten der Sicherung lassen sich gerade nicht prüfen (${app.name} ist nicht geladen und das Netz fehlt). Es wurde nichts geändert.`); return; }
+        try {
+          const list = await mod.checkProfileBackup(section);
+          plans.push({ app, mod, section });
+          notes.push(`${app.name}: ${app.count(list)} aus der Sicherung ersetzen den Bestand dieses Geräts.`);
+        } catch (err) {
+          warn('Sicherung beschädigt', `Der Abschnitt „${app.name}“ ist nicht lesbar${err?.message ? ` (${err.message})` : ''}. Es wurde nichts geändert.`);
+          return;
+        }
+      }
       const yes = await confirmSheet(win, {
         title: 'Sicherung einspielen?', ok: 'Einspielen', danger: true,
-        text: `Stand vom ${new Date(data.date).toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })}. Alle jetzigen Dateien, Einstellungen und App-Daten werden ersetzt; danach startet fableOS neu.`,
+        text: `Stand vom ${new Date(data.date).toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })}. Alle jetzigen Dateien, Einstellungen und App-Daten werden ersetzt; danach startet fableOS neu.${notes.length ? ` ${notes.join(' ')}` : ''}`,
       });
       if (!yes) return;
+      for (const { app, mod, section } of plans) {
+        try { await mod.restoreProfileBackup(section); } catch (err) {
+          warn('Sicherung nicht eingespielt', `${app.name} ließ sich nicht einspielen${err?.message ? ` (${err.message})` : ''}. Dateien und Einstellungen wurden nicht verändert.`);
+          return;
+        }
+      }
       try {
         for (const k of Object.keys(localStorage)) if (k.startsWith('fableos.')) localStorage.removeItem(k);
         for (const [k, v] of Object.entries(data.local || {})) if (k.startsWith('fableos.') && typeof v === 'string') localStorage.setItem(k, v);
