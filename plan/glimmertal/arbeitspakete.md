@@ -34,7 +34,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [ ] 1N · Dauerhafte Wiederaufnahme · *läuft* · Arbeitskopie `1n/`, Port 8002
 - [x] 1W · Lichtausbreitung (W) · 02.12.2026 · Commit `86ad11b` · [Bericht](berichte/1w/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-04/BERICHT.md), 145 reine Prüfungen, Darstellung 36 von 36, Koop 75 von 75 · Probestollen im echten Licht geprüft
 - [ ] 1R · Grafik und Kameras · *läuft* · Arbeitskopie `1r/`, Port 8004
-- [ ] 1U · Figuren und Oberfläche · *läuft* · Arbeitskopie `1u/`, Port 8005
+- [x] 1U · Figuren und Oberfläche (U) · 02.12.2026 · Commit `85b5cea` · [Bericht](berichte/1u/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-05/BERICHT.md), 153 reine Prüfungen, Bedienung 130, Eingabe 75, Baumeister 84, Koop 75 · Touch auf dem iPad offen (0T)
 - [x] 1S · Zeit und Spielzustand (S) · 02.12.2026 · Commit `587bce1` · [Bericht](berichte/1s/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-03/BERICHT.md), 128 reine Prüfungen, Koop 75 von 75 · Anschluss an die Partie in 1I
 - [ ] 1B · fableOS-Sicherung
 - [ ] 1I · Integration und Abnahme der Phase 1 (I)
