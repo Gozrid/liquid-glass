@@ -23,13 +23,15 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** 0E abschließen. Der Koop-Durchlauf über den Store ist bestanden (Hof begehen, zu zweit bauen, trennen und wieder beitreten, Rollen tauschen, Offline-Start mit Worker). Offen: die Lieferung 0C-B Stufe 2 integrieren (Branch `glimmer/0c-b2`), den Baumeister in `session.js` anschließen (`features.build`, `openDb`, Entwürfe, Testwelt, Vertrag in technik.md 8.9) und `browser/0e.mjs` um den Weg „Hofweg im Baumeister versetzen → sichern → App neu öffnen → Testwelt → B tritt bei und sieht den Weg“ erweitern. Danach 0C und 0E abhaken und Phase 1 vergeben.
+**Nächster Umsetzungsauftrag:** Phase 1 vergeben. Phase 0 ist lokal abgenommen (Store-Fassung 0.3), offen bleibt nur die Geräteprobe 0T. Vor dem Vergeben legt die Integration die Verträge der Phase 1 in [technik.md](glimmertal/technik.md) fest (dauerhafter Speicher, Licht, Uhr und Himmel, Figuren, Gesten, Inventar, Bauvorschläge) und nimmt sie in den Basis-Commit auf. Danach starten 1P, 1N, 1W, 1R, 1U und 1S gleichzeitig in eigenen Arbeitskopien, 1B folgt auf 1P.
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
 **Zuletzt geprüfter Integrationsstand:** 0A, Commit `0dc7a00`, Store-Fassung 0.1, Läufe [0a/2026-12-02-01](glimmertal/berichte/0a/2026-12-02-01/BERICHT.md) und [0a/2026-12-02-02](glimmertal/berichte/0a/2026-12-02-02/BERICHT.md) (frische Arbeitskopie). Die App lässt sich im frischen Profil aus dem lokalen Store laden und öffnet das Startmenü. Dazu sind Editorablage (0C-P) und Ortsformat mit Entwurf und Hof Weidenhang (0C-B Stufe 1) zusammengeführt und gemeinsam geprüft: Lauf [0e/2026-12-02-01](glimmertal/berichte/0e/2026-12-02-01/BERICHT.md). Welt (0B-W) und Spielregeln (0B-S) sind zusammengeführt und laufen mit dem Hof und der echten Kollision: Lauf [0e/2026-12-02-02](glimmertal/berichte/0e/2026-12-02-02/BERICHT.md), 65 reine Prüfungen.
 
-**Stand am 02.12.2026 nach dem Koop-Durchlauf:** Store-Fassung 0.2 mit allen Lieferungen der ersten Welle (W, R, U, S, N, P, B Stufe 1), dazu `stage.js`, `play.js` und `session.js` der Integration. Zwei getrennte Chrome-Profile laden das Spiel aus dem lokalen Store, verbinden sich über die Lobby, laufen, setzen und bauen ab, auch an einer Teilstückgrenze und gleichzeitig auf dieselbe Zelle. Trennen, Wiederbeitritt und Rollentausch sind geprüft: Lauf [0e/2026-12-02-03](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md), 59 Prüfpunkte und 97 reine Prüfungen. Der Start ohne Server mit Worker aus dem Cache: Lauf [0e/2026-12-02-04](glimmertal/berichte/0e/2026-12-02-04/BERICHT.md). Die Welt lebt bis zum Schließen der Gastgeberin, der Baumeister ist im Startmenü noch aus.
+**Stand am 02.12.2026 nach dem Koop-Durchlauf:** Store-Fassung 0.2 mit allen Lieferungen der ersten Welle (W, R, U, S, N, P, B Stufe 1), dazu `stage.js`, `play.js` und `session.js` der Integration. Zwei getrennte Chrome-Profile laden das Spiel aus dem lokalen Store, verbinden sich über die Lobby, laufen, setzen und bauen ab, auch an einer Teilstückgrenze und gleichzeitig auf dieselbe Zelle. Trennen, Wiederbeitritt und Rollentausch sind geprüft: Lauf [0e/2026-12-02-03](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md), 59 Prüfpunkte und 97 reine Prüfungen. Der Start ohne Server mit Worker aus dem Cache: Lauf [0e/2026-12-02-04](glimmertal/berichte/0e/2026-12-02-04/BERICHT.md).
+
+**Stand am 02.12.2026 nach der Abnahme von 0E:** Store-Fassung 0.3 mit Baumeister (0C-B Stufe 2, Merge `98e40c6`). Im Startmenü öffnet „Baumeister“ den Editor für den Hof Weidenhang. Der Entwurf lässt sich sichern, überlebt den Neustart des Browsers und wird über „Testwelt“ zur Koop-Welt, die das zweite Profil über den Abgleich erhält. Abnahmelauf [0e/2026-12-02-05](glimmertal/berichte/0e/2026-12-02-05/BERICHT.md) mit 75 Prüfpunkten, 100 reine Prüfungen, Offline-Start [0e/2026-12-02-06](glimmertal/berichte/0e/2026-12-02-06/BERICHT.md). Welten leben bis zum Schließen der Gastgeberin, dauerhaftes Speichern bringt Phase 1.
 
 **Integrationsadresse:** `http://127.0.0.1:8000/os.html` wie in Abschnitt 9.4. Am 02.12.2026 war Port 8000 zunächst durch einen anderen lokalen Server des Nutzers belegt, die Läufe von 0A liefen deshalb auf 8020. Der Nutzer hat den anderen Server am selben Tag gestoppt. Seitdem läuft die Integration auf 8000, und ab 0E entstehen alle Testprofile an diesem Ursprung.
 
@@ -44,7 +46,7 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 0B-S · Spielregeln | `0b-s/` | `glimmer/0b-s` | 8005 | abgehakt am 02.12.2026 |
 | 0C-P · Editorablage | `0c-p/` | `glimmer/0c-p` | 8006 | abgehakt am 02.12.2026 |
 | 0C-B · Baumeister, Stufe 1 | `0c-b/` | `glimmer/0c-b` | 8007 | abgehakt am 02.12.2026 |
-| 0C-B · Baumeister, Stufe 2 (Editor und Rundgang) | `0c-b2/` | `glimmer/0c-b2` | 8001 | läuft seit 02.12.2026, Basis „Glimmertal 0E: Vertrag für Spielfläche und Editor“ |
+| 0C-B · Baumeister, Stufe 2 (Editor und Rundgang) | `0c-b2/` | `glimmer/0c-b2` | 8001 | abgehakt am 02.12.2026 |
 
 - [x] Idee und Eckdaten abgestimmt (02.12.2026)
 - [x] Konzept freigegeben, offene Fragen beantwortet (02.12.2026)
@@ -54,12 +56,12 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 - [x] Technische Umsetzung besprochen, einschließlich Wasser, Baumeister und Lichtstimmung
 - [x] Bauplan ausgearbeitet mit Modulverträgen, Arbeitspaketen, lokalen Arbeitskopien und Abnahmetests
 - [x] Planprüfung eingearbeitet und [Entscheidungen, Belege und offene Abnahmen](glimmertal/berichte/2026-12-02-planpruefung.md) abgelegt (02.12.2026)
-- [ ] Phase 0 · Machbarkeit
+- [x] Phase 0 · Machbarkeit · lokal abgenommen am 02.12.2026, [Abnahmelauf](glimmertal/berichte/0e/2026-12-02-05/BERICHT.md). Die Geräteprobe 0T bleibt offen.
   - [x] 0A · Store und Prüfbasis (02.12.2026)
   - [x] 0B · Hofplatz begehen (W, R, U, S) · Pakete geliefert und einzeln geprüft (02.12.2026), gemeinsamer Rundgang in 0E
-  - [ ] 0C · Hof direkt ändern (B, P)
+  - [x] 0C · Hof direkt ändern (B, P) · Ablage, Ortsformat und Editor geliefert und geprüft (02.12.2026)
   - [x] 0D · Geräte verbinden (N) · geliefert und geprüft (02.12.2026), Gerätetest in 0T
-  - [ ] 0E · Zusammenspiel prüfen · Koop-Durchlauf, Rollentausch und Offline-Start bestanden (02.12.2026), offen ist der im Baumeister geänderte Hof
+  - [x] 0E · Zusammenspiel prüfen · Koop-Durchlauf, geänderter Hof, Rollentausch und Offline-Start bestanden (02.12.2026)
 - [ ] Gerätetest 0T · iPad Air und zwei Internetanschlüsse, ausstehend bis zum freigegebenen Gerätetermin
 - [ ] Phase 1 · Fundament
 - [ ] 1K · Erster gemeinsamer Spielabend am Hof, vor dem Ausbau von Hof und Dorf
@@ -218,7 +220,7 @@ Jede Phase endet mit etwas Spielbarem. Hier steht, was die Spielerinnen ausprobi
 ### Phase 0 · Machbarkeit
 - **Ziel:** klären, ob eine 3D-Blockwelt mit zwei Spielerinnen im Browser von fableOS flüssig läuft, auch auf dem Tablet.
 - [x] **Erster lokaler Meilenstein.** (0A, 02.12.2026) Sobald das Paket ein App-Fenster öffnen kann, lässt es sich im lokalen Store unter „Spiele“ finden, installieren und starten. Der Katalogeintrag nennt den jeweils testbaren Umfang.
-- [ ] **Erster Ortsentwurf.** Sobald die Blockwelt bearbeitbar ist, steht im Startmenü „Baumeister“ bereit. Auf dem Hofplatz lassen sich mit einem Profil Blöcke setzen, entfernen, rückgängig machen und dauerhaft als Entwurf speichern.
+- [x] **Erster Ortsentwurf.** (0C und 0E, 02.12.2026, [Lauf](glimmertal/berichte/0e/2026-12-02-05/BERICHT.md)) Sobald die Blockwelt bearbeitbar ist, steht im Startmenü „Baumeister“ bereit. Auf dem Hofplatz lassen sich mit einem Profil Blöcke setzen, entfernen, rückgängig machen und dauerhaft als Entwurf speichern.
 - [x] **Lokaler Spieltest.** (0E, 02.12.2026, [Lauf](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md)) In zwei getrennten Chrome-Profilen auf demselben Rechner eine Partie eröffnen, per Antwortcode verbinden, laufen, abbauen und setzen. In einem zweiten Durchlauf eröffnet das andere Profil die Partie.
 - [ ] **Geräteprobe 0T.** Der kleine Hof aus 0E reicht für den ersten Test auf Desktop-Chrome und iPad Air (2022). Sobald ein Gerätetermin freigegeben ist, hat diese Probe Vorrang vor weiterem Inhaltsausbau. Bis dahin läuft die lokale Arbeit weiter und die Gerätefrage bleibt offen. Ablauf und Messziele stehen in Abschnitt 9.4.
 
@@ -341,7 +343,7 @@ Der lokale Testserver bindet sich an die Loopback-Adresse des Rechners (`python3
 | Schritt | Woran wir ihn erkennen | Stand |
 | --- | --- | --- |
 | Aus dem lokalen Store starten | In einem frischen Profil Glimmertal unter „Spiele“ finden, „Laden“ wählen und über „Öffnen“ starten. Sobald der Mesh-Worker zum Paket gehört, den Start aus dem Offline-Cache mit Worker prüfen. | ✅ 0A am 02.12.2026, [Lauf](glimmertal/berichte/0a/2026-12-02-01/BERICHT.md). ✅ Offline-Start mit Worker am 02.12.2026, [Lauf](glimmertal/berichte/0e/2026-12-02-04/BERICHT.md). |
-| Einen Ort direkt ändern | Im Baumeister allein den Hofweg um einen Block versetzen, rückgängig machen und wiederholen. Entwurf sichern, App schließen und neu öffnen. Der Weg liegt an der gespeicherten Stelle. Beim Anlegen einer Koop-Testwelt aus dem Entwurf sehen beide lokalen Profile denselben Weg. | offen |
+| Einen Ort direkt ändern | Im Baumeister allein den Hofweg um einen Block versetzen, rückgängig machen und wiederholen. Entwurf sichern, App schließen und neu öffnen. Der Weg liegt an der gespeicherten Stelle. Beim Anlegen einer Koop-Testwelt aus dem Entwurf sehen beide lokalen Profile denselben Weg. | ✅ lokal am 02.12.2026, [Lauf](glimmertal/berichte/0e/2026-12-02-05/BERICHT.md) |
 | Zu zweit bauen | Beide Chrome-Profile installieren das Paket aus demselben lokalen Store und verbinden sich über die Lobby. Beide Figuren können laufen, abbauen und setzen. Ein Test an einer Teilstückgrenze prüft das sichtbare Ergebnis in beiden Fenstern. | ✅ lokal am 02.12.2026, [Lauf](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md). Beide Gastgeberrollen geprüft. |
 | Unterbrechung überstehen | Während des Bauens die Verbindung trennen. Die Uhr hält an. Nach dem Wiederverbinden stimmen gesetzte Blöcke und Materialmengen überein. Phase 1 erweitert den Test um dauerhaftes Speichern, Export/Import und den Start am Folgetag mit vertauschten Rollen. | ✅ lokal am 02.12.2026 für Phase 0 (Fenster geschlossen und Verbindung getrennt), [Lauf](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md). Erweiterung in Phase 1 offen. |
 | Geräteprobe 0T am kleinen Hof | Desktop-Chrome und iPad Air (2022) mit Safari nutzen zwei verschiedene Internetanschlüsse und einen für beide erreichbaren HTTPS-Teststand. Beide eröffnen je einmal, wechseln für die Codes zum Messenger und messen die Zeit bis beide Figuren steuerbar sind (Ziel unter einer Minute). Je zehn Minuten laufen, getrennte Gebiete laden und auf dem iPad gezielt an einer Blockkante bauen. Zeit, Fehlversuche, Bildzeiten und Nachladeruckler festhalten. Messziele sind 60 Bilder/s am Desktop und 30 auf dem iPad. Scheitert die Direktverbindung, zeigen beide Lobbys den Fehlschlag und ermöglichen einen neuen Versuch. | offen, wartet auf Gerätetermin |
@@ -374,9 +376,9 @@ Der folgende Überblick gruppiert die Lieferungen. Eine Zeile im [Auftragsplan](
 | --- | --- | --- | --- |
 | 0A · App öffnen | Integration und Store | Ein frisches Profil kann das Paket im lokalen Store installieren und das Startmenü öffnen. Derselbe Basisstand enthält die Prüfdaten für alle folgenden Pakete in der Arbeitsumgebung. | ✅ 02.12.2026 |
 | 0B · Hofplatz begehen | 0B-W Welt, 0B-R Renderer, 0B-U Bedienung, 0B-S Simulation | Die vier Bereiche beginnen nach 0A unabhängig mit den vereinbarten Schnittstellen. Zusammen liefern sie dieselbe begehbare Welt, Figur und Zielauswahl. | ✅ 02.12.2026, gemeinsamer Rundgang im [Lauf 0e/2026-12-02-03](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md) |
-| 0C · Hof direkt ändern | 0C-B Baumeister, 0C-P Entwurfsablage | Entwurfsmodell und lokaler Speicher können parallel beginnen. Für die Abnahme verwendet der Rundgang den echten Renderer und die gespeicherte Ortsfassung. | Stufe 1 und Ablage ✅ 02.12.2026, Stufe 2 (Editor und Rundgang) läuft |
+| 0C · Hof direkt ändern | 0C-B Baumeister, 0C-P Entwurfsablage | Entwurfsmodell und lokaler Speicher können parallel beginnen. Für die Abnahme verwendet der Rundgang den echten Renderer und die gespeicherte Ortsfassung. | ✅ 02.12.2026, [Integrationslauf](glimmertal/berichte/0c-b/2026-12-02-03/BERICHT.md) |
 | 0D · Geräte verbinden | 0D-N WebRTC, Lobby und Abgleich | Zwei Profile können schon vor der 3D-Integration Einladung und Antwort austauschen. Die Spielaktionen liefert 0B-S. | ✅ 02.12.2026 |
-| 0E · Zusammenspiel prüfen | Integration der Lieferungen und lokaler Store-Test | Beide Profile starten aus dem Store. Profil B betritt den von A geänderten Hof, beide setzen gleichzeitig Blöcke und wechseln für den zweiten Durchlauf die Gastgeberrolle. | Koop-Durchlauf mit Rollentausch ✅ 02.12.2026, [Lauf](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md). Offen: der von A im Baumeister geänderte Hof. |
+| 0E · Zusammenspiel prüfen | Integration der Lieferungen und lokaler Store-Test | Beide Profile starten aus dem Store. Profil B betritt den von A geänderten Hof, beide setzen gleichzeitig Blöcke und wechseln für den zweiten Durchlauf die Gastgeberrolle. | ✅ lokal am 02.12.2026, [Abnahmelauf](glimmertal/berichte/0e/2026-12-02-05/BERICHT.md) |
 | 0T · Geräteprobe | Erster freigegebener Gerätetermin nach 0E | Direktverbindung, Rückkehr aus dem Messenger, Touch und Bildzeiten sind für beide Gastgeberrollen auf dem vorgesehenen Gerätepaar protokolliert. | offen |
 
 ### Phasen 1 bis 7

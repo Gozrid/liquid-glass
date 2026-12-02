@@ -86,19 +86,19 @@ export default [
     name: 'Glimmertal',
     tagline: 'Zu zweit ein Tal wieder zum Leuchten bringen',
     category: 'Spiele',
-    version: '0.2',            // gleich VERSIONS.app in store/apps/glimmer/versions.js
+    version: '0.3',            // gleich VERSIONS.app in store/apps/glimmer/versions.js
     colors: ['#ffd27a', '#2f7d6b'],
     // geteilter Glimmstein
     glyph: svg('<path d="M11.300 3.200 6.500 8.800l4.800 11.600zM12.700 3.200l4.800 5.600-4.800 11.600z"/><path d="M6.500 8.800h4.800M12.700 8.800h4.800"/><path d="M3.200 5.200l1.400 1M20.800 5.200l-1.400 1"/>'),
     keywords: 'glimmertal glimmer koop zu zweit blockwelt bauen hof farm dorf abenteuer geschichte mehrspieler',
-    description: 'Ein Koop-Spiel für genau zwei: Nach einer Bruchlandung übernehmt ihr einen verwilderten Hof in einem Tal, dessen Licht erlischt – und baut euch eine Welt aus Blöcken. Vorabfassung 0.2: Eine von euch öffnet die Welt, die andere tritt über einen Einladungscode bei. Dann lauft ihr gemeinsam über den Hof Weidenhang, setzt Blöcke und baut sie ab. Speichern, Baumeister und die Geschichte kommen mit den nächsten Updates dazu.',
-    features: ['Hof Weidenhang begehen, Blöcke setzen und abbauen', 'Zu zweit über Einladungscodes, direkt von Gerät zu Gerät', 'Maus und Tastatur oder Touch', 'Folgt: Baumeister für handgebaute Orte', 'Folgt: Welt dauerhaft speichern'],
+    description: 'Ein Koop-Spiel für genau zwei: Nach einer Bruchlandung übernehmt ihr einen verwilderten Hof in einem Tal, dessen Licht erlischt – und baut euch eine Welt aus Blöcken. Vorabfassung 0.3: Eine von euch öffnet die Welt, die andere tritt über einen Einladungscode bei. Dann lauft ihr gemeinsam über den Hof Weidenhang, setzt Blöcke und baut sie ab. Im Baumeister lässt sich der Hof allein umbauen, als Entwurf sichern und als Testwelt zu zweit ausprobieren. Welten bleiben bis zum Schließen bestehen, das dauerhafte Speichern und die Geschichte kommen mit den nächsten Fassungen.',
+    features: ['Hof Weidenhang begehen, Blöcke setzen und abbauen', 'Zu zweit über Einladungscodes, direkt von Gerät zu Gerät', 'Maus und Tastatur oder Touch', 'Baumeister: Hof umbauen, Entwurf sichern, exportieren und als Testwelt öffnen', 'Folgt: Welt dauerhaft speichern'],
     privacy: [],
     // Jede ausgelieferte Datei unter store/apps/glimmer/ steht hier (auch Worker und später geladene Inhalte).
     parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/stage.js', 'glimmer/play.js', 'glimmer/ui/start.js', 'glimmer/ui/input.js', 'glimmer/ui/hud.js', 'glimmer/ui/lobby.js',
       'glimmer/net/protocol.js', 'glimmer/net/invite.js', 'glimmer/net/peer.js', 'glimmer/net/sync.js',
       'glimmer/save/db.js', 'glimmer/save/drafts.js',
-      'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/content/places/weidenhang.js',
+      'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/builder/editor.js', 'glimmer/content/places/weidenhang.js',
       'glimmer/content/blocks.js', 'glimmer/content/catalog.js',
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/chunks.js', 'glimmer/world/collision.js',
       'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js',

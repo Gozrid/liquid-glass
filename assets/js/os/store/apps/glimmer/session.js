@@ -6,9 +6,13 @@
 // Asynchrone Rückmeldungen prüfen `alive(token)` bzw. gehören zu einem Verbindungsversuch (`net.id`): Zusagen eines früheren
 // Zweigs, eines früheren Beitritts oder eines geschlossenen Fensters verfallen.
 //
-// createSession({ win, root, args }) → { state, features, play, net, on(fn) → abmelden, close() }
+// createSession({ win, root, args }) → { state, features, play, net, editor, on(fn) → abmelden, close() }
 // Prüfhaken: root._glimmer = { session } (setzt glimmer.js). session.play ist die laufende Partie (play.debug), session.net
-// der aktuelle Verbindungsversuch ({ role, peer, sync, store, head }).
+// der aktuelle Verbindungsversuch ({ role, peer, sync, store, head }), session.editor der offene Baumeister (editor.debug).
+//
+// Baumeister: Die Datenbank `fableos-glimmer` öffnet sich beim ersten Betreten einmal je Fenster und schließt mit ihm. Der
+// Editor arbeitet allein in einer eigenen Welt mit festem Startwert. „Testwelt anlegen“ öffnet daraus eine neue Koop-Welt
+// mit derselben Landschaft, in der der Entwurf den mitgelieferten Ort ersetzt.
 
 import { h } from '../../../../core/util.js';
 import { style } from '../../../kit.js';
@@ -16,7 +20,11 @@ import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
 import { mountLobby, describePause } from './ui/lobby.js';
 import { newWorld, createVolatileStore } from './state.js';
-import { WORLD, worldPlaces } from './content/catalog.js';
+import { WORLD, PLACES, blockTable, worldPlaces } from './content/catalog.js';
+import { validatePlace } from './place-format.js';
+import { openDb } from './save/db.js';
+import { createDrafts } from './save/drafts.js';
+import { mountEditor } from './builder/editor.js';
 import { createPeer } from './net/peer.js';
 import { createSync } from './net/sync.js';
 import { createPlay } from './play.js';
@@ -52,6 +60,11 @@ const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 /** Lokale Prüfungen verbinden sich ohne Hilfe; über das Internet hilft wie bei Sperrzone ein öffentlicher STUN-Dienst. */
 const ICE = LOCAL ? [] : [{ urls: 'stun:stun.l.google.com:19302' }];
 
+/** Landschaft des Baumeisters und der daraus angelegten Testwelten. */
+const EDITOR_SEED = 20261202;
+/** Welcher mitgelieferte Ort im Baumeister liegt. Phase 3 ergänzt Lindhain und eine Auswahl im Startmenü. */
+const EDITOR_PLACE = 'weidenhang';
+
 const PAUSE_TEXT = {
   closed: 'Die Verbindung ist getrennt. Die Welt hält an, bis ihr wieder verbunden seid.',
   failed: 'Die Verbindung kam nicht zustande.',
@@ -73,6 +86,8 @@ export function createSession({ win, root, args = {} }) {
   let leave = null;              // Aufräumen der sichtbaren Ansicht
   let net = null;                // { id, role, store, peer, sync, play, head }
   let attempts = 0;
+  let editor = null;             // offener Baumeister
+  let db = null;                 // Promise der Datenbank dieses Fensters
   const listeners = new Set();
 
   const stage = h('div.glim-stage');     // die Partie
@@ -80,7 +95,7 @@ export function createSession({ win, root, args = {} }) {
   root.append(stage, over);
 
   // Welche Wege das Startmenü anbietet – die Integration schaltet sie mit jeder Lieferung frei.
-  const features = { open: true, join: true, build: false };
+  const features = { open: true, join: true, build: true };
 
   const alive = (t) => state !== 'closed' && t === token;
 
@@ -124,15 +139,66 @@ export function createSession({ win, root, args = {} }) {
     enter('menu', () => mountStart(over, {
       onOpen: features.open ? () => openWorld() : null,
       onJoin: features.join ? () => joinWorld() : null,
-      onBuild: features.build ? () => {} : null,
+      onBuild: features.build ? () => openBuilder() : null,
       stage: STAGE,
     }));
   }
 
-  /** Gastgeberin: neue Welt anlegen (overrides ersetzt mitgelieferte Orte durch Entwürfe) und zur Lobby. */
-  async function openWorld(overrides = {}) {
+  // ---------- Baumeister ----------
+  /** Eine Verbindung zur Datenbank je Fenster. Hebt ein anderes Fenster die Fassung an, öffnet der nächste Zugriff neu. */
+  function database() {
+    if (!db) {
+      const opening = openDb({ onVersionChange: () => { if (db === opening) db = null; if (state === 'builder') builderLost(); } });
+      db = opening;
+      opening.catch(() => { if (db === opening) db = null; });
+    }
+    return db;
+  }
+  function builderLost() {
+    enter('menu', () => panel(over, {
+      title: 'Glimmertal wurde aktualisiert',
+      text: 'Ein anderes Fenster hat den Speicher auf eine neuere Fassung gehoben. Schließe dieses Fenster und öffne Glimmertal neu.',
+      buttons: [{ id: 'menu', label: 'Zum Startmenü', primary: true, run: () => showMenu() }],
+    }));
+  }
+  /** Startmenü → Baumeister: allein, ohne Verbindung. Ohne Speicher im Browser gibt es eine Meldung statt des Editors. */
+  async function openBuilder() {
+    if (state !== 'menu') return;
     const t = token;
-    const checkpoint = newWorld({ generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), startItems: WORLD.startItems });
+    let drafts;
+    const blocks = blockTable();
+    try {
+      drafts = createDrafts({ db: await database(), validatePlace, blocks });
+    } catch (err) {
+      console.warn('[glimmer] Speicher für den Baumeister', err);
+      if (!alive(t)) return;
+      enter('menu', () => panel(over, {
+        title: 'Der Baumeister braucht Speicher',
+        text: err?.code === 'blocked' ? 'Ein anderes Fenster hält den Speicher von Glimmertal noch offen. Schließe es und versuche es erneut.'
+          : 'Der Speicher dieses Browsers ist nicht erreichbar. Im privaten Modus lassen sich Entwürfe nicht sichern.',
+        buttons: [{ id: 'menu', label: 'Zum Startmenü', primary: true, run: () => showMenu() }],
+      }));
+      return;
+    }
+    if (!alive(t)) return;
+    const shipped = PLACES[EDITOR_PLACE];
+    const origin = WORLD.places.find((p) => p.placeId === EDITOR_PLACE).origin;
+    enter('builder', () => {
+      const ed = mountEditor(stage, {
+        blocks, shipped, origin, drafts,
+        meta: { seed: EDITOR_SEED, generator: WORLD.generator, bounds: WORLD.bounds },
+        onBack: () => { if (editor === ed) showMenu(); },
+        onTestWorld: (place) => { if (editor === ed) openWorld({ [place.id]: place }, { seed: EDITOR_SEED }); },
+      });
+      editor = ed;
+      return () => { if (editor === ed) editor = null; ed.dispose(); };
+    });
+  }
+
+  /** Gastgeberin: neue Welt anlegen (overrides ersetzt mitgelieferte Orte durch Entwürfe) und zur Lobby. */
+  async function openWorld(overrides = {}, { seed } = {}) {
+    const t = token;
+    const checkpoint = newWorld({ seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), startItems: WORLD.startItems });
     const store = createVolatileStore({ actorId: Object.keys(checkpoint.actors)[0] });
     await store.put(checkpoint);
     if (!alive(t)) return;
@@ -257,17 +323,22 @@ export function createSession({ win, root, args = {} }) {
     get state() { return state; },
     get play() { return net?.play || null; },
     get net() { return net; },
+    get editor() { return editor; },
     features,
     versions: VERSIONS,
     alive,
     openWorld,
     joinWorld,
+    openBuilder,
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     /** Beendet jeden Zweig: erst keine neue Arbeit mehr annehmen, dann Partie, Abgleich und Verbindung freigeben. */
     close() {
       if (state === 'closed') return;
       enter('closed');
       dropNet();
+      const held = db;
+      db = null;
+      held?.then((d) => d.close(), () => {});
       listeners.clear();
       stage.remove();
       over.remove();

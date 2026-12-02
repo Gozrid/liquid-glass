@@ -15,16 +15,16 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [x] 0B-S · Spielregeln (S) · 02.12.2026 · Commit `ab10c4e`, zusammengeführt in `b034f46` · [Übergabe](berichte/0b-s/2026-12-02-01/BERICHT.md) · [Integrationslauf](berichte/0e/2026-12-02-02/BERICHT.md)
 - [x] 0C-P · Editorablage (P) · 02.12.2026 · Commit `d9c3a53`, zusammengeführt in `e02cd93` · [Übergabe](berichte/0c-p/2026-12-02-02/BERICHT.md) · [Integrationslauf](berichte/0c-p/2026-12-02-03/BERICHT.md) · [Lauf mit echter Ortsprüfung](berichte/0e/2026-12-02-01/BERICHT.md)
 - [x] 0C-B · Baumeister (B) · Stufe 1 Datenmodell · 02.12.2026 · Commit `e704b76`, zusammengeführt in `269c3ba` · [Übergabe](berichte/0c-b/2026-12-02-01/BERICHT.md) · [Integrationslauf](berichte/0e/2026-12-02-01/BERICHT.md)
-- [ ] 0C-B · Baumeister (B) · Stufe 2 Editor und Rundgang
+- [x] 0C-B · Baumeister (B) · Stufe 2 Editor und Rundgang · 02.12.2026 · Commit `93cae1a`, zusammengeführt in `98e40c6` · [Übergabe](berichte/0c-b/2026-12-02-02/BERICHT.md) · [Integrationslauf](berichte/0c-b/2026-12-02-03/BERICHT.md)
 - [x] 0D-N · Verbindung (N) · 02.12.2026 · Commit `a8c676e`, zusammengeführt in `212e0e3` · [Übergabe](berichte/0d-n/2026-12-02-02/BERICHT.md) · [Integrationslauf](berichte/0d-n/2026-12-02-03/BERICHT.md)
-- [ ] 0E · Integration und Koop (I)
-  - [x] Hof begehen und bauen (W + R + U + S) · 02.12.2026 · Store-Fassung 0.2 · [Lauf](berichte/0e/2026-12-02-03/BERICHT.md)
-  - [ ] Hofentwurf sichern und öffnen (B + P) · wartet auf 0C-B Stufe 2
+- [x] 0E · Integration und Koop (I) · 02.12.2026 · Store-Fassung 0.3 · lokal abgenommen im [Abnahmelauf](berichte/0e/2026-12-02-05/BERICHT.md), Geräteabnahme in 0T offen
+  - [x] Hof begehen und bauen (W + R + U + S) · 02.12.2026 · [Lauf](berichte/0e/2026-12-02-03/BERICHT.md)
+  - [x] Hofentwurf sichern und öffnen (B + P) · 02.12.2026 · über den Store mit Neustart des Browsers · [Lauf](berichte/0e/2026-12-02-05/BERICHT.md)
   - [x] Zu zweit bauen (N) · 02.12.2026 · mit Teilstückgrenze, Trennen und Wiederbeitritt · [Lauf](berichte/0e/2026-12-02-03/BERICHT.md)
-  - [ ] Geänderten Hof im Koop prüfen, Rollen tauschen, Offline-Start mit Worker
-    - [x] Rollen tauschen · 02.12.2026 · [Lauf](berichte/0e/2026-12-02-03/BERICHT.md)
-    - [x] Offline-Start mit Worker · 02.12.2026 · [Lauf](berichte/0e/2026-12-02-04/BERICHT.md)
-    - [ ] Geänderten Hof im Koop prüfen · wartet auf 0C-B Stufe 2
+  - [x] Geänderten Hof im Koop prüfen, Rollen tauschen, Offline-Start mit Worker · 02.12.2026
+    - [x] Rollen tauschen · [Lauf](berichte/0e/2026-12-02-03/BERICHT.md)
+    - [x] Offline-Start mit Worker · [Lauf](berichte/0e/2026-12-02-04/BERICHT.md), wiederholt mit Fassung 0.3 im [Lauf](berichte/0e/2026-12-02-06/BERICHT.md)
+    - [x] Geänderten Hof im Koop prüfen · [Lauf](berichte/0e/2026-12-02-05/BERICHT.md)
 - [ ] 0T · Frühe Geräteprobe (I) · wartet auf einen freigegebenen Gerätetermin
 
 **Phase 1 · Fundament**

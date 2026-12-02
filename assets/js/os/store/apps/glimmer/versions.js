@@ -2,7 +2,7 @@
 // Rein: keine Importe, läuft im Browser, im Worker und in Node. Eigentümer: Integration (I).
 
 /** Was diese Fassung selbst schreibt und spricht. `app` steht genauso im Store-Katalog (catalog/spiele.js). */
-export const VERSIONS = Object.freeze({ app: '0.2', protocol: 1, world: 1, place: 1, generator: 1 });
+export const VERSIONS = Object.freeze({ app: '0.3', protocol: 1, world: 1, place: 1, generator: 1 });
 
 /** Was diese Fassung lesen kann. Generator 0 ist die leere Prüfwelt (nur Luft), Generator 1 das Tal mit Hofplateau. */
 export const SUPPORTED = Object.freeze({
@@ -13,7 +13,7 @@ export const SUPPORTED = Object.freeze({
 });
 
 /** Ausbaustufe im lokalen Store: steuert, welche Wege das Startmenü anbietet. */
-export const STAGE = Object.freeze({ id: '0E', label: 'Vorabfassung · Phase 0', note: 'Hof begehen und zu zweit bauen. Die Welt bleibt bis zum Schließen bestehen, Speichern und Baumeister folgen.' });
+export const STAGE = Object.freeze({ id: '0E', label: 'Vorabfassung · Phase 0', note: 'Hof begehen, zu zweit bauen und im Baumeister umbauen. Welten bleiben bis zum Schließen bestehen, Entwürfe des Baumeisters sind gesichert.' });
 
 /**
  * Prüft die Angaben einer Gegenstelle (Nachricht `hello`: protocol, format, generator).

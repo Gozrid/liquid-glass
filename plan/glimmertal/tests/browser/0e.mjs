@@ -1,13 +1,14 @@
 // 0E · Zusammenspiel im lokalen Store — zwei Profile mit eigenem Speicher, beide gehen den Weg einer Spielerin:
 //   GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/0e.mjs
 // App Store → Spiele → Glimmertal → „Laden“ → „Öffnen“, dann Einladung und Antwort über die Lobby.
-// Teile: Store und Start · Verbinden · Zu zweit bauen · Hof begehen · Trennen und wieder beitreten · Rollen tauschen.
+// Teile: Store und Start · Verbinden · Zu zweit bauen · Hof begehen · Trennen und wieder beitreten · Rollen tauschen ·
+// Hof im Baumeister ändern und zu zweit betreten.
 // Jeder Teil schreibt seine Ergebnisse ins Protokoll des Laufs. Der Offline-Start mit Worker ist eine eigene Prüfung
 // (0e-offline.mjs), weil sie ihren Server beendet.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, WHERE, assertServer, openProfile, desktop, storeInstall, closeApp, runDir, tally, sleep } from '../lib.mjs';
+import { BASE, ROOT, WHERE, assertServer, openProfile, desktop, storeInstall, closeApp, runDir, tally, sleep, catalogEntry } from '../lib.mjs';
 
 await assertServer();
 const run = runDir('0e');
@@ -70,6 +71,27 @@ async function hold(p, key, ms) {
   await p.page.keyboard.up(key);
 }
 const shot = (p, name) => p.shot(path.join(run.dir, name));
+// ---------- Baumeister ----------
+const ED = `${WIN} .glim-play[data-view="builder"]`;
+/** fn(debug, arg) in der Seite; debug = Prüfhaken des offenen Baumeisters. null, wenn keiner offen ist. */
+const ed = (p, fn, arg) => p.page.evaluate(([src, a]) => {
+  const d = document.querySelector('.win[data-app="glimmer"] .glim')?._glimmer?.session?.editor?.debug;
+  return d ? new Function('d', 'arg', `return (${src})(d, arg)`)(d, a) : null;
+}, [fn.toString(), arg]);
+const edReady = (p) => p.page.waitForSelector(`${ED}[data-state="ready"]`, { timeout: 20000 }).then(() => true, () => false);
+const edState = (p) => p.page.evaluate((sel) => { const e = document.querySelector(`${sel} .glim-ed-state`); return e ? { state: e.dataset.state, text: e.textContent } : null; }, ED);
+/** In der Bauart von schräg oben auf die Mitte einer Weltzelle zielen. → Ziel des Editors */
+async function edAim(p, cell, off = [0.3, 4, 2.5]) {
+  await ed(p, (d, [c, o]) => {
+    const pose = d.pose();
+    const eyeUp = pose.eye[1] - pose.pos[1];
+    const eye = [c[0] + 0.5 + o[0], c[1] + 0.5 + o[1], c[2] + 0.5 + o[2]];
+    const v = [c[0] + 0.5 - eye[0], c[1] + 0.5 - eye[1], c[2] + 0.5 - eye[2]];
+    d.setPose({ pos: [eye[0], eye[1] - eyeUp, eye[2]], yaw: Math.atan2(-v[0], -v[2]), pitch: Math.asin(v[1] / Math.hypot(v[0], v[1], v[2])) });
+  }, [cell, off]);
+  await frames(p, 3);
+  return ed(p, (d) => d.target());
+}
 
 let A = await openProfile('0e-a', { fresh: true, tag: 'A: ' });
 let B = await openProfile('0e-b', { fresh: true, tag: 'B: ' });
@@ -86,9 +108,10 @@ try {
   t.check('A und B: Glimmertal im frischen Profil aus dem Store geladen und geöffnet', freshA && freshB);
   t.check('beide: Startmenü offen', (await state(A)) === 'menu' && (await state(B)) === 'menu');
   const menu = await A.page.evaluate((w) => Object.fromEntries([...document.querySelectorAll(`${w} [data-way]`)].map((b) => [b.dataset.way, !b.disabled])), WIN);
-  t.check('Startmenü bietet „Welt öffnen“ und „Beitreten“ an', menu.open === true && menu.join === true, JSON.stringify(menu));
+  t.check('Startmenü bietet „Welt öffnen“, „Beitreten“ und „Baumeister“ an', menu.open === true && menu.join === true && menu.build === true, JSON.stringify(menu));
   const version = await ses(A, (s) => s.versions.app);
-  t.check('App-Fassung der Sitzung entspricht dem Katalog', version === '0.2', version);
+  const entry = await catalogEntry();
+  t.check('App-Fassung der Sitzung entspricht dem Katalog', !!version && version === entry.version, version);
   await shot(A, '1-startmenue.png');
 
   // ====================================================================
@@ -348,6 +371,100 @@ try {
   t.check('B läuft als Gastgeberin, A sieht die Bewegung', bEnd[2] > bz0 + 0.8 && near(bEnd, await dbg(A, (d) => d.other().pos), 0.05), `z ${bz0.toFixed(2)} → ${bEnd[2].toFixed(2)}`);
   await frames(B, 4);
   await shot(B, '6-rollentausch-B.png');
+  keep(A); keep(B);
+
+  // ====================================================================
+  // 7 · Hof im Baumeister ändern, sichern, neu öffnen und zu zweit betreten
+  // ====================================================================
+  await A.page.keyboard.press('Escape');
+  await A.page.waitForSelector(panelBtn('menu'), { timeout: 5000 });
+  await A.page.click(panelBtn('menu'));
+  await stateIs(B, 'paused', 15000);
+  await B.page.click(panelBtn('menu'));
+  t.check('beide zurück im Startmenü', await stateIs(A, 'menu') && await stateIs(B, 'menu'));
+
+  await A.page.click(way('build'));
+  t.check('A: „Baumeister“ öffnet den Editor mit dem Hof Weidenhang', await stateIs(A, 'builder') && await edReady(A));
+  const origin = await ed(A, (d) => d.origin);
+  const W = (local) => [origin[0] + local[0], origin[1] + local[1], origin[2] + local[2]];
+  const FROM = [14, 0, 12];                      // Wegstück des Hofwegs (lokal)
+  const TO = [15, 0, 12];                        // eine Zelle weiter östlich
+  const cells = (p) => ed(p, (d, [a, b]) => ({ from: d.cell(...a), to: d.cell(...b), dirty: d.dirty() }), [FROM, TO]);
+  const start7 = { ...(await cells(A)), world: await ed(A, (d, [a, b]) => [d.block(...a), d.block(...b)], [W(FROM), W(TO)]), pill: await edState(A) };
+  t.check('Ausgangslage: mitgelieferter Hof, Weg bei [14,0,12], daneben Wiese, nichts geändert', start7.from === 'block.stone' && start7.to === null && !start7.dirty
+    && start7.world.join() === 'block.stone,block.grass' && start7.pill.state === 'clean', JSON.stringify(start7));
+
+  // Hofweg um einen Block versetzen: Wegstück abbauen, Wiese daneben abbauen, Stein in die Lücke setzen
+  let tg = await edAim(A, W(FROM));
+  const step1 = tg?.hit?.join() === W(FROM).join() && await ed(A, (d) => d.act('break'));
+  tg = await edAim(A, W(TO));
+  const step2 = tg?.hit?.join() === W(TO).join() && await ed(A, (d) => d.act('break'));
+  const below = [W(TO)[0], W(TO)[1] - 1, W(TO)[2]];
+  await ed(A, (d) => d.pick('block.stone'));
+  tg = await edAim(A, below, [0.1, 4, 0.3]);
+  const step3 = tg?.hit?.join() === below.join() && tg?.adjacent?.join() === W(TO).join() && await ed(A, (d) => d.act('place'));
+  const moved = await cells(A);
+  t.check('A versetzt den Hofweg über Zielen, Abbauen und Setzen', !!step1 && !!step2 && !!step3 && moved.from === null && moved.to === 'block.stone' && moved.dirty, JSON.stringify(moved));
+  t.check('Anzeige „geändert“', (await edState(A)).text === 'geändert');
+  await A.page.click(`${ED} [data-act="undo"]`);
+  await frames(A, 2);
+  const undone = await cells(A);
+  t.check('Zurücknehmen über die Leiste: der Stein ist wieder weg', undone.to === 'block.air', JSON.stringify(undone));
+  await A.page.keyboard.press('Control+Shift+KeyZ');
+  await frames(A, 2);
+  const redone = await cells(A);
+  t.check('Wiederholen über die Tastatur: der Weg liegt wieder an der neuen Stelle', redone.from === null && redone.to === 'block.stone', JSON.stringify(redone));
+  await frames(A, 3);
+  await shot(A, '7-baumeister-weg-versetzt.png');
+  await A.page.click(`${ED} [data-act="save"]`);
+  const savedPill = await A.page.waitForSelector(`${ED} .glim-ed-state[data-state="saved"]`, { timeout: 10000 }).then(() => true, () => false);
+  t.check('„Sichern“ meldet „Gesichert“', savedPill && (await edState(A)).text === 'Gesichert');
+  await A.page.click(`${ED} [data-act="back"]`);
+  const leftEditor = await stateIs(A, 'menu');
+  const residue = await A.page.evaluate((w) => ({ play: document.querySelectorAll(`${w} .glim-play`).length, canvas: document.querySelectorAll(`${w} canvas`).length, editor: !!document.querySelector(`${w} .glim`)._glimmer.session.editor }), WIN);
+  t.check('„Menü“ führt ohne Nachfrage zurück, der Editor ist abgeräumt', leftEditor && residue.play === 0 && residue.canvas === 0 && !residue.editor, JSON.stringify(residue));
+
+  // Browser von A wirklich schließen und das Profil neu öffnen
+  keep(A);
+  await A.close();
+  A = await openProfile('0e-a', { tag: 'A: ' });
+  await desktop(A.page);
+  const reopened = await storeInstall(A.page);
+  await A.page.click(way('build'));
+  const againReady = await stateIs(A, 'builder') && await edReady(A);
+  const kept = { ...(await cells(A)), pill: await edState(A), world: await ed(A, (d, [a, b]) => [d.block(...a), d.block(...b)], [W(FROM), W(TO)]) };
+  t.check('nach Neustart des Browsers: der Editor lädt den gesicherten Entwurf, der Weg liegt an der neuen Stelle', reopened === false && againReady
+    && kept.from === null && kept.to === 'block.stone' && !kept.dirty && kept.pill.state === 'saved' && kept.world.join() === 'block.grass,block.stone', JSON.stringify(kept));
+
+  // Testwelt aus dem Entwurf: A lädt ein, B tritt mit eigenem Speicher bei
+  await A.page.click(`${ED} [data-act="test"]`);
+  t.check('„Testwelt“ öffnet die Lobby, A lädt ein', await stateIs(A, 'lobby'));
+  await B.page.click(way('join'));
+  const test7 = await connect(A, B);
+  metrics.testWorld = test7;
+  t.check('B tritt der Testwelt bei, beide spielen mit gleichem Stand', test7.ok && sameHead(await head(A), await head(B)), `${test7.ms} ms`);
+  await loaded(A);
+  await loaded(B);
+  const seeA = await dbg(A, (d, [a, b]) => [d.block(...a), d.block(...b), d.block(-2, 19, -5)], [W(FROM), W(TO)]);
+  const seeB = await dbg(B, (d, [a, b]) => [d.block(...a), d.block(...b), d.block(-2, 19, -5)], [W(FROM), W(TO)]);
+  t.check('A sieht den versetzten Weg in der Testwelt', seeA.join() === 'block.grass,block.stone,block.stone', seeA.join());
+  t.check('B sieht denselben versetzten Weg', seeB.join() === seeA.join(), seeB.join());
+  const inStore = await ses(B, (s, [a, b]) => {
+    const place = s.net.store.peek().places[0].place;
+    const at = (c) => { const hit = place.cells.find((x) => x[0] === c[0] && x[1] === c[1] && x[2] === c[2]); return hit ? place.palette[hit[3]] : null; };
+    return { id: place.id, from: at(a), to: at(b) };
+  }, [FROM, TO]);
+  t.check('B hat die Ortsfassung des Entwurfs über den Abgleich erhalten (eigener Speicher)', inStore?.id === 'weidenhang' && inStore.from === null && inStore.to === 'block.stone', JSON.stringify(inStore));
+  const onPath = [W(TO)[0], W(TO)[1] + 1, W(TO)[2]];
+  await dbg(B, (d, pos) => d.request('block.set', { pos, blockId: 'block.plank' }), onPath);
+  const built7 = await until(A, (d, pos) => d.block(...pos) === 'block.plank', onPath);
+  t.check('B setzt eine Planke auf das versetzte Wegstück, A sieht sie', !!built7);
+  await dbg(A, (d) => d.look(0.35, -0.75));
+  await dbg(B, (d) => d.look(-0.2, -0.8));
+  await frames(A, 5);
+  await frames(B, 5);
+  await shot(A, '7-testwelt-A.png');
+  await shot(B, '7-testwelt-B.png');
   keep(A); keep(B);
 } catch (err) {
   t.check(`Lauf ohne Abbruch: ${String(err?.message || err).split('\n')[0]}`, false, (err?.stack || '').split('\n').slice(1, 3).join(' | '));

@@ -11,13 +11,13 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, assertServer, launch, openContext, runDir, tally, closeAll } from '../lib.mjs';
+import { BASE, ROOT, WHERE, assertServer, launch, openContext, runDir, tally, closeAll } from '../lib.mjs';
 
 await assertServer();
 const run = runDir('0b-r');
 const t = tally();
 const logs = [];
-const metrics = { base: BASE, root: ROOT, when: new Date().toISOString() };
+const metrics = { base: BASE, root: WHERE, when: new Date().toISOString() };
 const browser = await launch();
 const A = await openContext(browser, { width: 820, height: 520 });
 const { page } = A;

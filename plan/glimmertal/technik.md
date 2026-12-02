@@ -199,7 +199,7 @@ Die Zusammensetzung bleibt in `session.js`. Subagents können diese Exporte mit 
 | S | `createSimulation({world,state,rules}) → {step,submitAction,applyDelta,readState}` | `step(dt,inputs)` läuft auf der Gastgeberin. `submitAction(action)` liefert `{result,delta}`, bei Ablehnung entfällt die fachliche Änderung. `applyDelta(delta)` spielt den Übergang auf dem Gast ein. `readState()` liefert den Stand eines abgeschlossenen Schritts. Die Sitzungssteuerung übernimmt Versand und Sicherung. |
 | W | `createWorld({meta,places,blocks})`, `raycast` und `moveBody` aus Abschnitt 3 | Simulation und Baumeister erhalten verschiedene Instanzen. `blocks` enthält die geordnete Laufzeitpalette und die Zuordnung zur stabilen Inhaltskennung. `meta` umfasst `seed,generator,bounds`. Weltgrenzen sind halboffen als `{min:[x,y,z],max:[x,y,z]}` angegeben. |
 | R | `renderer.submitChunk(input)`, `renderer.draw({camera,actors,sky,time})` | Die Sitzung sortiert sichtbare Chunks nach Entfernung und reicht `meshInput` für geänderte Teilstücke ein. Der Renderer besitzt Worker, Materialpuffer und die Liste eingereichter Auftragsnummern. |
-| B | `validatePlace(value,blocks) → place`, `createDraft(place) → {apply,undo,redo,toPlace}`, `mountBuilder(root,{place,world,renderer,loadDraft,putDraft,onTestWorld}) → dispose` | Ungültige Dokumente liefern einen Fehler mit Feld und Grund. `toPlace()` gibt eine unabhängige Kopie zurück. `onTestWorld(place)` übergibt den gewählten Entwurf an die Sitzung. |
+| B | `validatePlace(value,blocks) → place`, `createDraft(place) → {apply,undo,redo,toPlace}`, `mountEditor(root,{blocks,shipped,origin,drafts,meta,onBack,onTestWorld}) → {dispose,debug}` (8.9) | Ungültige Dokumente liefern einen Fehler mit Feld und Grund. `toPlace()` gibt eine unabhängige Kopie zurück. `onTestWorld(place)` übergibt den gewählten Entwurf an die Sitzung. |
 | N | `mountLobby(root,{peer,onConnected,onBack}) → dispose`, `createSync({peer,store,onReady,onPause}) → {begin,dispose}` | Die Lobby betreut den Codeaustausch. Sobald beide Kanäle offen sind, übernimmt die Sitzung Peer und Synchronisation. Das Entfernen der Lobbyansicht lässt den übergebenen Peer offen. |
 | P | Speicheraufrufe aus Abschnitt 5 als Promises | In Phase 0 verwendet die Integration für einen laufenden Koop-Test einen flüchtigen Weltstand und dauerhafte Editorentwürfe. Ab Phase 1 stellt der IndexedDB-Speicher dieselbe Sitzung nach einem Neustart wieder her. |
 | I | `mountStart(root,{onOpen,onJoin,onBuild}) → dispose` | Nur bereits integrierte Wege sind im lokalen Store-Stand anwählbar. Aus dem Spiel oder Editor führt der Rückweg wieder ins Startmenü. |
@@ -320,6 +320,7 @@ draw({ camera, actors, sky, time, marks })
   actors = [{ id, slot, pos, yaw, pitch }…]               die eigene Figur fehlt in der Ich-Sicht
   sky    = { color: [r,g,b] 0–1, light: 0–1 }
   marks  = [{ pos: [x,y,z], kind: 'hit' | 'adjacent' }…]  Zielvorschau als Rahmen um die Zelle
+           [{ pos, kind: 'anchor', anchorKind: 'spawn' | 'door' | 'path', active? }…]  Ankerfähnchen im Baumeister (Farben: ANCHOR_COLORS aus render/actors.js)
 resize(width, height, dpr)
 stats() → { chunks, pendingJobs, triangles, frameMs, mode, queued, inFlight, discarded, meshed, gpu, gpuBytes, cpuBytes, contextLosses, disposed }
 mode() → 'worker' | 'main' | 'off'      meshOf([cx,cy,cz]) → { jobId, faces, quads } oder null
@@ -344,11 +345,12 @@ attachInput(surface, { onMove, onLook, onAction }, optionen?) → dispose
 onMove({ right, forward, jump })       bei Fokusverlust { right: 0, forward: 0, jump: false }
 onLook({ dyaw, dpitch })               Radiant, Empfindlichkeit schon eingerechnet
 onAction(name, detail)                 'break' · 'place' · 'slot' (detail = Platz 0…8) · 'camera' · 'menu'
-optionen = { touch: 'auto' | true | false, lock: true, menuOnUnlock: true, mouseSpeed, touchSpeed, slots: 9 }
+optionen = { touch: 'auto' | true | false, lock: true, menuOnUnlock: true, mouseSpeed, touchSpeed, slots: 9, editor: false }
+           editor: true (Baumeister)  zusätzlich onAction('undo' | 'redo' | 'mode') und onMove({ right, forward, jump, up }) mit up −1…1
 dispose.setSlot(n) · dispose.release()  gibt den Zeiger ohne 'menu' frei · dispose.touch  wahr, solange die Touch-Flächen stehen
 
 mountHud(root, { blocks, onSlot? }) → { setSlots(slots, active), setTarget(ziel oder null), setStatus(text), setPending(boolean), dispose }
-slots = [{ blockId, count } oder null…]      höchstens 9
+slots = [{ blockId, count } oder null…]      höchstens 9, count: null = unbegrenzt (Baumeister, ohne Zahl)
 ziel  = { hit, adjacent, mode: 'break' | 'place', blockId? }
 targetMarks(ziel, mode?) → [{ pos, kind: 'hit' | 'adjacent' }]     marks für renderer.draw
 reasonText(code) → Meldung zu einer Ablehnungskennung aus 8.4 · REASONS · KEYS (aus ui/input.js)
@@ -363,6 +365,7 @@ Festlegungen aus der Lieferung 0B-U (02.12.2026):
 - **Platzwahl.** `onAction('slot', n)` und `onSlot(n)` des HUD gehen in der Sitzung auf denselben Weg. Er ruft `hud.setSlots(…, n)` und `dispose.setSlot(n)`.
 - **Ebenen.** Die Touch-Ebene hat z-index 4, das HUD z-index 5. Beide hängen in derselben Fläche. Elemente mit `data-glim-ui` gehören nicht zur Spielfläche, Eingaben dort lösen keine Aktion aus.
 - **Anhängen.** Die Sitzung hängt `attachInput` nur im Zustand `playing` an und entscheidet, welche Art (`break` oder `place`) die Zielanzeige zeigt.
+- **Editorbelegung (0C-B Stufe 2, 02.12.2026).** `EDITOR_KEYS`: Strg/Cmd+Z nimmt zurück, Umschalt+Strg/Cmd+Z oder Strg/Cmd+Y wiederholt, B wechselt die Art, bei eingefangenem Zeiger auch Tab. Leertaste hebt, Umschalt links senkt. Zurücknehmen und Wiederholen richten sich nach dem Zeichen der Taste, damit Z auf QWERTZ und QWERTY dieselbe beschriftete Taste ist. Die Touch-Ebene zeigt im Editor Hoch, Runter, Zurücknehmen, Wiederholen und Art statt Springen. Leertaste, Eingabe und Tab auf einem Element mit `data-glim-ui` gehören dem Element.
 
 ### 8.7 · Verbindung
 
@@ -396,7 +399,7 @@ save/drafts.js  createDrafts({ db, validatePlace, blocks }) → { loadDraft, put
 place-format.js validatePlace(value, blocks) → PlaceV1      unabhängige, normalisierte Kopie; Fehler: PlaceError { field, reason, blockId?, theirs? }
                 encodePlace(place) → Text · decodePlace(text, blocks) → PlaceV1 · PLACE_FILE = 'glimmertal.place'
                 ANCHOR_KINDS = ['spawn', 'door', 'path'] · MAX_EXTENT = 256 · REASONS
-                placeToWorld(pos, origin) · worldToPlace(pos, origin) · placeCells(place, origin) · placeAnchors(place, origin)
+                placeToWorld(origin, pos) · worldToPlace(origin, pos) · placeCells(place, origin) · placeAnchors(place, origin)
 builder/draft.js createDraft(place, blocks?) → { apply(change), undo(), redo(), toPlace(), markSaved(), blockAt(pos),
                                                 canUndo, canRedo, dirty, id, size }      HISTORY_LIMIT = 500
                 apply/undo/redo → { changed, cells: [{ pos, before, after }], anchors: [{ id, before, after }] }
@@ -411,7 +414,7 @@ Festlegungen aus der Lieferung 0C-B, Stufe 1 (02.12.2026):
 - **Exportdatei.** `encodePlace` schreibt die Hülle `{ "type": "glimmertal.place", "format": 1, "place": PlaceV1 }`. `decodePlace` liest die Hülle und ein bloßes PlaceV1. Ein Weltdokument lässt sich so nicht mit einer Ortsdatei verwechseln.
 - **Anker.** Ein Anker bezeichnet die Zelle, in der eine Figur mit den Füßen steht, auch bei `path`. Erlaubt sind nur die Arten aus `ANCHOR_KINDS`. Ein Paket, das eine neue Art braucht, meldet sie an B. B hängt sie an, die Integration trägt sie hier nach.
 - **Ursprung des Hofs.** `WEIDENHANG_ORIGIN` bleibt bei der Ortsdatei. `content/catalog.js` verwendet diesen Export, statt die Zahl zu wiederholen.
-- **Für 0C-B Stufe 2 entschieden (02.12.2026).** Der Renderer zeichnet `marks` mit `kind: 'anchor'` und `anchorKind`. Die Bedienung meldet mit der Option `editor: true` zusätzlich `onAction('undo' | 'redo' | 'mode')` und eine senkrechte Achse `up` in `onMove`. Ohne die Option bleibt alles wie in 8.5 und 8.6. Paket B setzt beide Erweiterungen mit Stufe 2 um.
+- **Für 0C-B Stufe 2 entschieden (02.12.2026).** Der Renderer zeichnet `marks` mit `kind: 'anchor'` und `anchorKind`. Die Bedienung meldet mit der Option `editor: true` zusätzlich `onAction('undo' | 'redo' | 'mode')` und eine senkrechte Achse `up` in `onMove`. Ohne die Option bleibt alles wie in 8.5 und 8.6. Paket B hat beide Erweiterungen mit Stufe 2 geliefert (Commit `93cae1a`), die Einzelheiten stehen jetzt in 8.5 und 8.6.
 
 ### 8.9 · Spielfläche und Baumeister-Editor
 
@@ -435,5 +438,15 @@ builder/editor.js   mountEditor(root, { blocks, shipped, origin, drafts, meta, o
 - **Zwei Arten.** `build` ist freies Fliegen ohne Kollision mit senkrechter Achse. `walk` ist der Rundgang mit `stepActor`, `moveBody` und `BODY` wie in der Partie. In beiden lässt sich setzen und abbauen.
 - **Abbauen im Editor.** Liegt an der Zelle ein Eintrag des Bauplans, entfernt Abbauen ihn (`blockId: null`), der Untergrund erscheint wieder. Liegt dort nur Untergrund, setzt Abbauen eine ausdrückliche Luftzelle. Zellen außerhalb der Ortsgröße bleiben unverändert und der Editor meldet das.
 - **Sichern.** „Entwurf sichern“ zeigt „Gesichert“ erst nach dem aufgelösten `putDraft` und ruft dann `markSaved()`. Export und Import nutzen `encodePlace` und `decodePlace`. Ein Fehler beim Import zeigt `err.message`, der Entwurf bleibt stehen.
+
+Festlegungen aus der Lieferung 0C-B Stufe 2 und ihrem Anschluss (02.12.2026):
+
+- **Fläche und Leiste.** Der Editor zeichnet in `.glim-play[data-view="builder"]` mit `data-state` (`loading`, `ready`) und `data-mode` (`build`, `walk`). Die Werkzeugleiste `.glim-ed-bar` trägt Knöpfe mit `data-act`: `undo`, `redo`, `mode`, `anchor`, `save`, `export`, `import`, `reset`, `test`, `back`, in der Nachfrage `ask-cancel`, `ask-discard`, `ask-save`. Die Ankerwahl ist `select[data-field="anchor"]`. Der Zustand steht in `.glim-ed-state[data-state]`: `loading`, `clean`, `dirty`, `saving`, `saved`.
+- **Maße.** `REACH = 8` (Auge bis Zellmitte), `FLY_SPEED = 8`. Der Rundgang beginnt auf festem Grund unter der Kamera, sonst am Anker `spawn.1`. Die Bauart rechnet je Bild, der Rundgang nutzt `stepActor` mit dem verstrichenen Zeitraum.
+- **Ein Schritt.** Zurücksetzen und Import ersetzen den ganzen Entwurf als einen zurücknehmbaren Schritt. Ein Import mit fremder Orts-ID oder anderer Größe wird abgelehnt.
+- **Palette.** Alle festen Blöcke der Blocktabelle, im HUD ohne Zahl (`count: null`).
+- **Sitzung.** `session.openBuilder()` öffnet die Datenbank einmal je Fenster (`openDb`), legt die Ablage an und hängt den Editor in die Ebene der Partie. Die Sitzung räumt den Editor ab: bei „Menü“ (`onBack`), bei „Testwelt“ (`onTestWorld`) und beim Schließen des Fensters. Die Datenbank schließt mit dem Fenster. Ohne erreichbaren Speicher zeigt die Sitzung eine Meldung statt des Editors. `session.editor` ist der offene Editor (Prüfhaken `editor.debug`).
+- **Landschaft.** Editor und Testwelt verwenden denselben festen Startwert (`EDITOR_SEED` in `session.js`). Die Testwelt entsteht über `openWorld({ [place.id]: place }, { seed })`, der Entwurf ersetzt darin den mitgelieferten Ort. Das zweite Profil erhält ihn über den Abgleich.
+- **Offen.** Beim Schließen des Fensters mit ungesicherten Änderungen fragt noch niemand nach. Der Export lädt eine Datei aufs Gerät (`download` aus `os/kit.js`). Ein Werkzeug „Ersetzen“ und die rechteckige Auswahl folgen mit 2B.
 
 `blockId: null` entfernt die Zelle (der Untergrund erscheint wieder), `'block.air'` setzt eine ausdrückliche Luftzelle. `toPlace()` sortiert Zellen nach y, z, x und Anker nach ID. `loadDraft` liefert `null`, wenn es keinen Entwurf gibt. Die Ablage speichert die normalisierte Form von `validatePlace` und prüft sie beim Laden erneut. Die Normalisierung muss deshalb bei wiederholter Anwendung dasselbe Ergebnis liefern. Innerhalb von `fn` nur auf Anfragen der Transaktion warten, sonst endet sie vorzeitig (`tx_inactive`).
