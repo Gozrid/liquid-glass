@@ -1,0 +1,31 @@
+✔ Modul: rein, ohne Importe, Konstanten und Schnittstelle nach 11.4 (1.149958ms)
+✔ ebener Auslauf: Quelle 8, je Zelle eine Stufe weniger, endet nach WATER_REACH Zellen (36.964959ms)
+✔ Gefälle: Graben mit Stufen, an jeder Kante Fall mit 8, danach wieder sieben Zellen Auslauf (19.385333ms)
+✔ Fall über eine Kante: Säule mit 8 bis zum Boden, dort neuer Auslauf (29.440375ms)
+✔ zwei Quellen: jede Zelle trägt das Höhere, eine entfernt lässt die andere unberührt (27.562291ms)
+✔ Öffnen und Verschließen: Pfropfen im Graben, dahinter danach wieder trocken (9.246125ms)
+✔ Quelle entfernen: alles Wasser verschwindet, leere Teilstücke werden gemeldet und vergessen (0.705ms)
+✔ Zurückgehen: Becken hinter einem verschlossenen Zulauf trocknet vollständig, nichts stützt sich gegenseitig (24.366292ms)
+✔ Stützen: auf einer Quelle ruht Wasser, auf Auslauf nicht; Glas trägt wie Stein; Luft unter dem Rand der Welt trägt nicht (1.425ms)
+✔ Weltgrenze: nichts fließt hinaus, Rand und Ecke wie im Inneren gekappt (1.114291ms)
+✔ levelAt, near und cells: Formen der Aufrufe, Sortierung, Übereinstimmung (1.280417ms)
+✔ Budget und Speicher: step bearbeitet höchstens budget Zellen, gemerkt wird nur Wasser (1.408ms)
+✔ gleicher Ruhestand für jede Reihenfolge und Stückelung, nach und nach wie frisch (fest gesät) (895.399458ms)
+✔ hash: Fingerabdruck des Stands, unabhängig von Arbeitsreihenfolge, empfindlich für jede Stufe (1.046708ms)
+✔ echte Welt: Graben im Hof über die Teilstückgrenze öffnen und verschließen, gleicher hash in jeder Reihenfolge (235.840584ms)
+✔ sourcesOf: Quellen aus Ortsauflagen und Änderungen, nur wo die Welt wirklich Wasser hat (12.8565ms)
+✔ Messwerte: 60 Zellen langer Graben in Ersatzwelt und echter Welt (Zellen je ms, Schritte bis Ruhestand) (132.906375ms)
+ℹ Ersatzwelt · Anlegen: 1 Schritte bei budget 256, 249 Zellauswertungen, Median 0.232 ms, 1075 Zellen/ms (68 Wasserzellen)
+ℹ Ersatzwelt · Verschließen: 3 Schritte bei budget 256, 561 Zellauswertungen, Median 0.331 ms, 1695 Zellen/ms (1 Wasserzellen)
+ℹ Ersatzwelt · Öffnen: 1 Schritte bei budget 256, 249 Zellauswertungen, Median 0.152 ms, 1634 Zellen/ms (68 Wasserzellen)
+ℹ echte Welt · Anlegen: 1 Schritte bei budget 256, 249 Zellauswertungen, Median 0.077 ms, 3218 Zellen/ms (68 Wasserzellen)
+ℹ echte Welt · Verschließen: 3 Schritte bei budget 256, 561 Zellauswertungen, Median 0.166 ms, 3376 Zellen/ms (1 Wasserzellen)
+ℹ echte Welt · Öffnen: 1 Schritte bei budget 256, 249 Zellauswertungen, Median 0.078 ms, 3192 Zellen/ms (68 Wasserzellen)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1575.476042
