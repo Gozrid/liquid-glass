@@ -32,7 +32,7 @@ import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE } from './sim/clock.js';
 import { skyAt } from './render/sky.js';
-import { aimFrom } from './render/camera.js';
+import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
 import { attachInput } from './ui/input.js';
@@ -43,8 +43,11 @@ import { savePhoto } from './ui/photo.js';
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
 const MOVE_EVERY = 1000 / 30;   // ms zwischen zwei Bewegungsmeldungen des Gastgeräts
 const STALE_INPUT = 500;        // ms ohne Bewegungsmeldung, nach denen die andere Figur stehen bleibt
-const OWN_GLOW = { radius: 4.5, strength: 0.3 };      // schwaches Licht an der eigenen Figur (technik.md 9.4)
+// Schwaches Licht an der eigenen Figur (technik.md 9.4). Mit 4,5/0,3 lag es schon ab zwei Blöcken unter minLight des Renderers
+// (0,16): Boden und Wand in Griffweite waren in der Tiefe nicht heller als die Biegung zehn Blöcke voraus (Lichtprobe 1I).
+const OWN_GLOW = { radius: 6, strength: 0.45 };
 const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußpunkt
+const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const MIRRORED = ['inventory', 'look', 'gesture', 'ghost'];
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
@@ -90,6 +93,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let suggest = false;            // Vorschlagsart (technik.md 9.10)
   let frames = 0;
   let shooting = false;
+  let shown = null;               // Kamera, Himmel und Punktlichter des letzten Bilds (Prüfhaken view, scene)
 
   // Stände der Figuren: prev/cur für die Gastgeberin (Zwischenbild im Schritt), Puffer mit Empfangszeit für das Gastgerät
   const poseOf = (a, held = null) => ({ pos: [...a.pos], yaw: a.yaw, pitch: a.pitch, held });
@@ -461,7 +465,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const me = poses[actorId];
     if (!me) return;
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
-    stage.look(pose, dt);
+    const view = stage.look(pose, dt);
+    // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
+    // füllt der Kopf ein Drittel des Bilds (Lichtprobe 1I, Standplatz vor der Haustür)
+    const hideSelf = camera.mode === 'first' || (!!view && Math.hypot(view.eye[0] - me.pos[0], view.eye[1] - me.pos[1] - EYE, view.eye[2] - me.pos[2]) < SELF_HIDE);
     if (running) target = aim(me); else { target = null; ghostTarget = null; }
     let ziel = null;
     if (suggest && aimMode === 'break') ziel = ghostTarget ? { hit: ghostTarget, adjacent: null, mode: 'break' } : null;
@@ -470,11 +477,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
     const mineHeld = heldOwn();
     const heldOf = (id, p) => (id === actorId ? mineHeld : p.held ?? null);
-    // In der Ich-Sicht bleibt die eigene Figur in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
+    // Die ausgeblendete eigene Figur bleibt in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
     const actors = Object.entries(poses).map(([id, p]) => ({
       id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
       look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
-      hidden: id === actorId && camera.mode === 'first',
+      hidden: id === actorId && hideSelf,
     }));
     // Punktlichter: ein schwaches an der eigenen Figur, dazu jedes leuchtende Material in einer Hand
     const lights = [{ pos: [me.pos[0], me.pos[1] + HAND, me.pos[2]], ...OWN_GLOW }];
@@ -484,10 +491,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     const marks = targetMarks(ziel);
     for (const g of Object.values(rec.ghost)) marks.push({ pos: g.pos, kind: 'ghost', blockId: g.blockId, mine: g.by === actorId });
-    // Den Leuchtpunkt einer gezeichneten Figur setzt die Darstellung selbst. In der Ich-Sicht fehlt die eigene Figur im Bild.
-    const own = camera.mode === 'first' ? gestureOf(actorId, me.pos) : null;
+    // Den Leuchtpunkt einer gezeichneten Figur setzt die Darstellung selbst. Ist die eigene Figur ausgeblendet, setzt ihn die Partie.
+    const own = hideSelf ? gestureOf(actorId, me.pos) : null;
     if (own?.kind === 'look' && own.target) marks.push({ pos: own.target, kind: 'beacon', slot: slots[actorId] });
-    stage.draw({ actors, marks, sky: skyAt(clockNow()), lights, time: now / 1000 });
+    const sky = skyAt(clockNow());
+    stage.draw({ actors, marks, sky, lights, time: now / 1000 });
+    shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id) };
     frames += 1;
   }
   raf = requestAnimationFrame(frame);
@@ -561,6 +570,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       lastResult: () => (lastResult ? { ...lastResult } : null),
       running: () => running,
       frames: () => frames,
+      /** Kamera des letzten Bilds { eye, yaw, pitch, fovY }: damit projiziert eine Prüfung Weltpunkte ins Bild. */
+      view: () => (shown?.view ? plain(shown.view) : null),
+      /** Was das letzte Bild gezeichnet hat: Himmel (skyAt), Punktlichter und die Kennungen der gezeichneten Figuren. */
+      scene: () => (shown ? plain(shown) : null),
       stats: () => stage.stats(),
     },
     dispose() {
