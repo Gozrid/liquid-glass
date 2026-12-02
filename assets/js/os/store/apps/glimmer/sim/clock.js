@@ -13,6 +13,12 @@
 //                                          derselbe Schritt wie 06:00 des nächsten Tags. 02:01 bis 05:59 und andere
 //                                          ungültige Angaben werfen RangeError.
 //
+// Kalender und Energie (technik.md 11.2)
+//   SEASONS · SEASON_DAYS = 14 · YEAR_DAYS = 56 · calendarOf(day) → { year, season, seasonIndex, dayOfSeason, dayOfYear }
+//   dayOf(state) → Spieltag der laufenden Uhr
+//   ENERGY_MAX = 100 · BED_FROM = 1080 · LATE_FROM = 1440
+//   energyOf(state, actorId) → { value, max } · spend(state, actorId, n) → Datensatz oder null · restore(state, actorId, n) → Datensatz
+//
 // Regeln (technik.md 9.5, 9.6): figureRules = { 'look.set', 'gesture.show', 'gesture.stop' }
 //   look.set { look }               validateLook, schreibt look[actorId]
 //   gesture.show { kind, target? }  schreibt gesture[actorId] = { kind, tick, pos, target?, with? } mit Uhr und Fußpunkt des
@@ -54,6 +60,53 @@ export function tickAt(day, hour, min = 0) {
   if (minute < DAY_START) minute += MIDNIGHT;
   if (!ok || minute > DAY_START + DAY_MINUTES) throw new RangeError(`tickAt: keine Spielzeit Tag ${day} ${hour}:${min}`);
   return (day - 1) * DAY_TICKS + (minute - DAY_START) * TICKS_PER_MINUTE;
+}
+
+// ---------------------------------------------------------------------------
+// Kalender und Energie (technik.md 11.2). Die Integration hat diese reinen Hilfen mit dem Basis-Commit der Phase 2 angelegt,
+// damit F und K von Anfang an dagegen bauen. S ergänzt Ruhe (rest.start, rest.stop) und die Tagesabrechnung (daySystem).
+// ---------------------------------------------------------------------------
+
+export const SEASONS = Object.freeze(['spring', 'summer', 'autumn', 'winter']);
+export const SEASON_DAYS = 14;
+export const YEAR_DAYS = SEASONS.length * SEASON_DAYS;
+
+/** Kalender zu einem Spieltag (ab 1): Tag 1 ist der 1. Frühling im Jahr 1. */
+export function calendarOf(day) {
+  if (!Number.isSafeInteger(day) || day < 1) throw new RangeError(`calendarOf: ungültiger Tag ${day}`);
+  const n = day - 1;
+  const dayOfYear = (n % YEAR_DAYS) + 1;
+  const seasonIndex = Math.floor((dayOfYear - 1) / SEASON_DAYS);
+  return { year: Math.floor(n / YEAR_DAYS) + 1, season: SEASONS[seasonIndex], seasonIndex, dayOfSeason: ((dayOfYear - 1) % SEASON_DAYS) + 1, dayOfYear };
+}
+
+/** Der Spieltag des Stands (laufende Uhr). */
+export const dayOf = (state) => timeOf(state?.clock?.tick ?? 0).day;
+
+export const ENERGY_MAX = 100;
+export const BED_FROM = 1080;      // 18:00, ab dann nimmt das Bett eine Figur auf
+export const LATE_FROM = 1440;     // 00:00, wer danach ins Bett geht, startet mit weniger Energie
+
+/** Energie einer Figur. Ohne Datensatz ist sie voll. */
+export function energyOf(state, actorId) {
+  const e = state?.records?.energy?.[actorId];
+  const max = Number.isFinite(e?.max) && e.max > 0 ? e.max : ENERGY_MAX;
+  const value = Number.isFinite(e?.value) ? Math.max(0, Math.min(max, e.value)) : max;
+  return { value, max };
+}
+const energyRecord = (actorId, value, max) => ({ collection: 'energy', id: actorId, value: { value, max } });
+
+/** Kraft abziehen: → Datensatz für dieselbe Gruppe oder null, wenn die Energie nicht reicht (Regel lehnt mit no_energy ab). */
+export function spend(state, actorId, n) {
+  const e = energyOf(state, actorId);
+  if (!(n >= 0) || e.value < n) return null;
+  return energyRecord(actorId, e.value - n, e.max);
+}
+
+/** Energie auffüllen, höchstens bis max. → Datensatz */
+export function restore(state, actorId, n) {
+  const e = energyOf(state, actorId);
+  return energyRecord(actorId, Math.min(e.max, e.value + Math.max(0, Number(n) || 0)), e.max);
 }
 
 // ---------------------------------------------------------------------------

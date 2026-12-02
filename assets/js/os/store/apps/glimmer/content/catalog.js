@@ -3,6 +3,7 @@
 // blockTable() → blocks ({ list, index })      Blocktabelle aller ausgelieferten Blöcke
 // PLACES                                        mitgelieferte Orte nach Orts-ID: der Hof Weidenhang und der Probestollen am Ende des Hofwegs
 // WORLD                                         Vorlage einer neuen Welt: Generator, Grenzen, Ortsanker, Startmaterial, Regelwerte
+//                                               und kit = { each, shared, coins }: Ausstattung des Hofs (technik.md 11.11)
 // worldPlaces(overrides?) → [{ origin, place }] Ortsliste einer neuen Welt; overrides = { [placeId]: PlaceV1 } ersetzt einen
 //                                               mitgelieferten Ort durch einen Entwurf aus dem Baumeister
 // HOTBAR                                        Reihenfolge der Blöcke in der Schnellleiste
@@ -31,6 +32,13 @@ export const WORLD = Object.freeze({
   ]),
   startItems: Object.freeze({ 'block.plank': 48, 'block.stone': 24, 'block.grass': 12, 'block.lantern': 4 }),
   config: Object.freeze({ reach: 5, tickRate: 20 }),
+  // Ausstattung des Hofs (technik.md 11.11): each je Figur, shared für die Figur auf Platz 1, coins gemeinsam.
+  // Neue Welten erhalten each und coins, ältere Welten beim Heben auf Inhaltsstand 2 alles (11.10).
+  kit: Object.freeze({
+    each: Object.freeze({ 'item.tool.hoe.wood': 1, 'item.tool.can.wood': 1, 'item.seed.carrot': 6 }),
+    shared: Object.freeze({ 'block.bed': 2, 'block.crate': 1, 'block.workbench': 1, 'block.trough': 1 }),
+    coins: 100,
+  }),
 });
 
 export const HOTBAR = Object.freeze(['block.plank', 'block.stone', 'block.grass', 'block.lantern']);

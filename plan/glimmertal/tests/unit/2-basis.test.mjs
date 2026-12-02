@@ -69,3 +69,43 @@ test('Werkzeuge: zwei Arten in vier Stufen, toolOf nimmt das beste', () => {
   assert.equal(R.toolOf({ items: { 'item.tool.can.wood': 1, 'item.tool.can.iron': 1, 'item.tool.hoe.glimmer': 1 } }, 'can').id, 'item.tool.can.iron');
   assert.equal(R.toolOf({ items: { 'item.tool.hoe.copper': 0, 'item.tool.hoe.wood': 2 } }, 'hoe').id, 'item.tool.hoe.wood');
 });
+
+const C = await import(mod('glimmer/sim/clock.js'));
+const { WORLD, blockTable } = await import(mod('glimmer/content/catalog.js'));
+
+test('Kalender: vier Jahreszeiten zu 14 Tagen, Tag 1 ist der 1. Frühling im Jahr 1', () => {
+  assert.deepEqual(C.SEASONS, ['spring', 'summer', 'autumn', 'winter']);
+  assert.equal(C.YEAR_DAYS, 56);
+  assert.deepEqual(C.calendarOf(1), { year: 1, season: 'spring', seasonIndex: 0, dayOfSeason: 1, dayOfYear: 1 });
+  assert.deepEqual(C.calendarOf(14), { year: 1, season: 'spring', seasonIndex: 0, dayOfSeason: 14, dayOfYear: 14 });
+  assert.deepEqual(C.calendarOf(15), { year: 1, season: 'summer', seasonIndex: 1, dayOfSeason: 1, dayOfYear: 15 });
+  assert.deepEqual(C.calendarOf(56), { year: 1, season: 'winter', seasonIndex: 3, dayOfSeason: 14, dayOfYear: 56 });
+  assert.deepEqual(C.calendarOf(57), { year: 2, season: 'spring', seasonIndex: 0, dayOfSeason: 1, dayOfYear: 1 });
+  assert.throws(() => C.calendarOf(0), RangeError);
+  assert.equal(C.dayOf({ clock: { tick: C.tickAt(3, 9) } }), 3);
+});
+
+test('Energie: ohne Datensatz voll, spend lehnt bei zu wenig ab, restore füllt bis max', () => {
+  const state = { records: { energy: { a: { value: 4, max: 100 } } } };
+  assert.deepEqual(C.energyOf(state, 'a'), { value: 4, max: 100 });
+  assert.deepEqual(C.energyOf(state, 'b'), { value: 100, max: 100 });
+  assert.deepEqual(C.energyOf({}, 'a'), { value: 100, max: 100 });
+  assert.deepEqual(C.spend(state, 'a', 3), { collection: 'energy', id: 'a', value: { value: 1, max: 100 } });
+  assert.equal(C.spend(state, 'a', 5), null);
+  assert.deepEqual(C.spend(state, 'b', 100).value, { value: 0, max: 100 });
+  assert.deepEqual(C.restore(state, 'a', 30).value, { value: 34, max: 100 });
+  assert.deepEqual(C.restore(state, 'a', 500).value, { value: 100, max: 100 });
+  assert.deepEqual(state.records.energy.a, { value: 4, max: 100 }, 'die Eingabe bleibt unverändert');
+});
+
+test('Ausstattung des Hofs: alles darin ist ein bekannter Block oder Gegenstand', () => {
+  const blocks = blockTable();
+  for (const group of [WORLD.kit.each, WORLD.kit.shared]) {
+    for (const [id, n] of Object.entries(group)) {
+      assert.ok(I.knownItem(blocks, id), id);
+      assert.ok(Number.isInteger(n) && n > 0, id);
+    }
+  }
+  assert.equal(WORLD.kit.coins, 100);
+  assert.ok(R.toolOf({ items: WORLD.kit.each }, 'hoe') && R.toolOf({ items: WORLD.kit.each }, 'can'));
+});

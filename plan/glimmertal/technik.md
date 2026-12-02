@@ -953,6 +953,7 @@ Regel- und Systemergebnis   zusätzlich clock: tick                  stellt die 
 sim/clock.js [S]
   SEASONS = ['spring','summer','autumn','winter'] · SEASON_DAYS = 14 · YEAR_DAYS = 56
   calendarOf(day) → { year (ab 1), season, seasonIndex 0…3, dayOfSeason 1…14, dayOfYear 1…56 }
+  dayOf(state) → Spieltag der laufenden Uhr                         „heute“ in allen Regeln und Systemen
   ENERGY_MAX = 100 · BED_FROM = 1080 (18:00) · LATE_FROM = 1440 (00:00)
   energyOf(state, actorId) → { value, max }                         ohne Datensatz { value: 100, max: 100 }
   spend(state, actorId, n) → { collection: 'energy', id, value } oder null (zu wenig)
@@ -968,7 +969,7 @@ records.rest[actorId]      = { bed: [x,y,z], tick }
 - **Kalender.** Tag 1 ist der 1. Frühling im Jahr 1. `calendarOf` ist rein.
 - **`rest.start { pos }`.** `invalid` · `out_of_bounds`, `out_of_reach` (`checkTarget`) · `nothing_there` (kein `block.bed`) · `too_early` (vor 18:00) · `occupied` (die andere Figur ruht in diesem Bett). Schreibt `rest[actorId]` mit `flush: true`. Ruht danach auch die andere Figur, stellt dieselbe Revision die Uhr auf 06:00 des nächsten Tags (`clock`). `rest.stop {}` entfernt den Datensatz, ohne Datensatz angenommen ohne Änderung.
 - **`daySystem`.** Ist `timeOf(tick).day` größer als `calendar.main.day`: eine Revision mit `calendar.main = { day: heute }`, der Energie jeder Figur und ohne `rest`-Datensätze. Energie am Morgen: 100, wer vor 00:00 im Bett lag. 90, wer danach ins Bett ging. 60, wer um 02:00 nicht im Bett lag. Höchstens 50, wessen Energie am Tagesende 0 war. Gegenstände gehen nie verloren. Fehlt `calendar.main` (ältere Welt), schreibt das System nur den heutigen Tag.
-- **Energie.** Regeln, die Kraft kosten, rufen `spend` und lehnen bei `null` mit `no_energy` ab. Der Datensatz gehört in dieselbe Gruppe.
+- **Energie.** Regeln, die Kraft kosten, rufen `spend` und lehnen bei `null` mit `no_energy` ab. Der Datensatz gehört in dieselbe Gruppe. Kalender- und Energiehilfen (`calendarOf`, `dayOf`, `energyOf`, `spend`, `restore` samt Konstanten) liegen schon im Basis-Commit, damit F und K dagegen bauen. S ergänzt Ruhe, Tagesabrechnung, Systeme und die Gründe.
 - **Neue Ablehnungsgründe** in `REASONS`, angehängt in dieser Reihenfolge: `too_early`, `no_energy`, `no_tool`, `no_water`, `not_needed`, `not_ripe`, `wrong_season`, `not_ready`, `no_room`, `no_station`, `unknown_recipe`, `no_coins`, `not_for_sale`, `full`.
 - Bestehende Prüfungen bleiben grün. `step` ohne Systeme liefert `deltas: []`.
 
