@@ -1,0 +1,49 @@
+     Grafik: ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+OK   MAX_LIGHTS = 4 exportiert
+     Nachtweg weg: Nacht (33, 39, 52) · Tag (120, 124, 129)
+     Nachtweg wiese: Nacht (24, 49, 31) · Tag (90, 157, 77)
+OK   Nachtweg: Weg und Wiese sind nachts nicht schwarz — Helligkeit 38.7 / 42.4 von 255
+OK   Nachtweg: Weg und Wiese nachts unterscheidbar (nah und 11 Blöcke voraus) — Farbabstand 24.9 / fern 24.4
+OK   Nachtweg: am Tag deutlich heller (mindestens doppelt) — Weg 39 → 124, Wiese 42 → 137
+OK   Nachtweg: Himmel nachts dunkel, kaum schwarze Pixel — 0.00 % schwarz
+OK   Himmel: Sonne mittags und Mond um 23 Uhr in ihrer Richtung sichtbar — Sonne (255, 247, 219), Mond (212, 214, 224)
+OK   Himmel: Sterne in der Nacht — 524 helle Pixel mit Sternen, 0 ohne
+     Höhle leer: Boden 19.9, Wand 16.8, Biegung 14.1 (Helligkeit 0–255)
+     Höhle schwach: Boden 20.7, Wand 18.4, Biegung 14.1 (Helligkeit 0–255)
+     Höhle punkt: Boden 90.3, Wand 78.2, Biegung 35.4 (Helligkeit 0–255)
+     Höhle laterne: Boden 97.2, Wand 77.2, Biegung 23.4 (Helligkeit 0–255)
+OK   Höhle: Himmelslicht 0 an der Figur — {"sky":0,"local":0}
+OK   Höhle ohne Laterne: Boden und Wand in Griffweite heben sich vom Schwarz ab — schwaches Figurenlicht 20.7 / 18.4, nur minLight 19.9 / 16.8
+OK   Höhle ohne Laterne: Fernes dunkler als die Griffweite — Biegung 14.1 < Boden 20.7
+OK   Höhle mit Punktlicht (14, 1): Biegung in 10,5 Blöcken messbar heller — 14.1 → 35.4
+OK   Höhle mit gesetzter Laterne: lokales Licht reicht bis zur Biegung, sie ist messbar heller — Feld an der Biegung 4, 14.1 → 23.4
+OK   Höhle: Licht warm getönt (Rot über Blau) — Boden (103, 89, 66), Biegung (27, 23, 17)
+OK   Kameras first: Kamerastrahl trifft denselben Zielblock -1,3,-6 — [-1,3,-6]
+OK   Kameras first: Zielpunkt liegt unter dem Fadenkreuz, dort ist der Zielblock (Holz) zu sehen — 0.00 px von der Mitte, Farbe (98, 74, 45)
+OK   Kameras shoulder: Kamerastrahl trifft denselben Zielblock -1,3,-6 — [-1,3,-6]
+OK   Kameras shoulder: Zielpunkt liegt unter dem Fadenkreuz, dort ist der Zielblock (Holz) zu sehen — 0.00 px von der Mitte, Farbe (108, 81, 49)
+     ohne converge (0B-R): Kamerastrahl trifft [-1,3,-6], Zielpunkt 25.7 px neben der Mitte
+OK   Figuren: zwei verschieden gestaltete Figuren im Bild unterscheidbar, auch aus zehn Blöcken — abweichende Pixel in der Figur: nah 75 %, aus 10 Blöcken 75 %
+OK   Gesten: jede verändert das Bild der Figur — wave 6 %, heart 10 %, thumbs 4 %, come 5 %, look 4 %, laugh 12 %, sit 29 %, dance 21 %, hug 12 % (schwächste: thumbs)
+OK   Umarmung mit verborgener Partnerin (Ich-Sicht): sie wird nicht gezeichnet, die Arme schließen sich trotzdem — Haltung gegenüber dem bloßen Angebot 37 %, Platz der Partnerin verborgen 0.0 % / sichtbar 77 % abweichend
+     Bauvorschlag: Wand (81, 83, 87), Vorschlag (121, 103, 81), gesetzte Planke (119, 90, 55)
+OK   Marken: Bauvorschlag durchscheinend (weder Wand noch fester Block, Farbe dazwischen) — Abstand zur Wand 45, zur Planke 29, Wand–Planke 50
+OK   Marken: eigener und fremder Vorschlag unterscheidbar — 27.6 % der Pixel verschieden
+OK   Marken: Leuchtpunkt hinter der Wand sichtbar (Farbe des Platzes 1) — Wand (89, 91, 95) → (250, 213, 206)
+OK   Aufnahme: PNG in Größe der Zeichenfläche — 800×500, 161185 Bytes
+OK   Aufnahme: höchstens maxWidth breit, Seitenverhältnis bleibt — 400×250
+OK   Vorschau: mountFigure zeichnet eine Figur — 14.2 % der Fläche, 1 Programm
+OK   Vorschau: setLook und setGesture ändern das Bild — Aussehen 19.8 %, Geste 10.5 %
+OK   Vorschau: dispose räumt auf (keine lebenden GPU-Objekte, zweimal harmlos) — {"buffers":0,"vaos":0,"textures":0,"programs":0,"shaders":0}
+OK   Kontextverlust: Verlust und Wiederherstellung, Zeichnen währenddessen wirft nicht
+OK   Kontextverlust: Programme (Blöcke, Himmel, Figuren) und Textur neu angelegt, Bild wie vorher — Programme 2 + Figuren, lebend 3, Bildabweichung 0.00 %
+     Zeichenzeit basis: draw() ⌀ 0.412 ms (p95 0.700), mit GPU-Abschluss ⌀ 3.920 ms (p95 5.600), 432 Teilstücke, 100082 Dreiecke
+     Zeichenzeit neu: draw() ⌀ 0.405 ms (p95 0.900), mit GPU-Abschluss ⌀ 3.846 ms (p95 6.100), 432 Teilstücke, 100083 Dreiecke
+     Zeichenzeit neu, alle neuen Angaben: draw() ⌀ 0.501 ms (p95 1.200), mit GPU-Abschluss ⌀ 4.032 ms (p95 6.600), 432 Teilstücke, 101079 Dreiecke
+     Zeichenzeit basis (Wiederholung): draw() ⌀ 0.563 ms (p95 0.900), mit GPU-Abschluss ⌀ 4.320 ms (p95 5.900), 432 Teilstücke, 100082 Dreiecke
+OK   Zeichenzeit: nach dem Laden unter 4 ms CPU je Bild, auch mit allen neuen Angaben — 0.41 / 0.40 / 0.50 / 0.56
+OK   Zeichenzeit: gleiche Dreieckszahl wie der Basisstand plus Himmel — 100082 → 100083
+OK   dispose: alle GPU-Objekte gelöscht (Zählung der Testseite) — {"buffers":0,"vaos":0,"textures":0,"programs":0,"shaders":0}
+Konsole: nichts Unerwartetes
+== 33 bestanden, 0 fehlgeschlagen
+Bericht: plan/glimmertal/berichte/1r/2026-12-02-03
