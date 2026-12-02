@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Glimmertal · Verbindungsprobe</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1a28; font: 14px/1.4 -apple-system, system-ui, sans-serif; color: #f6f1e4; }
+  #app { display: flex; flex-direction: column; height: 100%; }
+  #root { flex: 1; min-height: 0; display: flex; }
+  #sync { padding: 8px 14px; background: #0b1420; font-size: 13px; color: #cfd8de; }
+</style>
+</head>
+<body>
+<div id="app"><div id="root"></div><div id="sync">Abgleich: –</div></div>
+<script type="module">
+// Testseite für 0D-N: Lobby, echter Peer (iceServers: []) und Abgleich mit einem flüchtigen Speicher – wie die Sitzung sie
+// verdrahtet. Gesteuert von browser/0d-n.mjs über window.lab.
+import { createPeer } from '../../../../../assets/js/os/store/apps/glimmer/net/peer.js';
+import { createSync } from '../../../../../assets/js/os/store/apps/glimmer/net/sync.js';
+import { mountLobby } from '../../../../../assets/js/os/store/apps/glimmer/ui/lobby.js';
+import * as versions from '../../../../../assets/js/os/store/apps/glimmer/versions.js';
+
+const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
+async function sha(cp) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(canon(cp))));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function memoryStore(checkpoint, actorId) {
+  let state = checkpoint ? structuredClone(checkpoint) : null;
+  let head = state ? { worldId: state.worldId, rev: state.rev, hash: await sha(state) } : null;
+  let me = actorId ?? null;
+  return {
+    head: () => (head ? { ...head } : null),
+    actorId: () => me,
+    setActorId: (id) => { me = id; },
+    exportState: async () => structuredClone(state),
+    importState: async (cp) => { state = structuredClone(cp); head = { worldId: cp.worldId, rev: cp.rev, hash: await sha(cp) }; return { ...head }; },
+    hash: sha,
+  };
+}
+/** Andere Fassung vortäuschen: { protocol: 2 } spricht und versteht nur Protokoll 2. */
+function fakeVersions(over) {
+  if (!over) return versions;
+  const VERSIONS = { ...versions.VERSIONS, ...over };
+  const SUPPORTED = { ...versions.SUPPORTED, protocol: [VERSIONS.protocol] };
+  const compatible = (t) => {
+    for (const [field, key] of [['protocol', 'protocol'], ['format', 'world'], ['generator', 'generator']]) {
+      if (!SUPPORTED[key].includes(t?.[field])) return { ok: false, field, mine: [...SUPPORTED[key]], theirs: t?.[field] ?? null };
+    }
+    return { ok: true };
+  };
+  return { VERSIONS, SUPPORTED, compatible };
+}
+
+const root = document.getElementById('root');
+const syncLine = document.getElementById('sync');
+const lab = { log: [] };
+let cur = null;
+
+function wire({ role, timeouts = {}, versionsOverride = null }) {
+  const s = { role, ready: [], pauses: [], got: [], states: [], marks: { mount: Date.now() } };
+  s.peer = createPeer({
+    iceServers: [],
+    timeouts,
+    onMessage: (ch, m) => { if (!s.sync.receive(ch, m)) s.got.push({ ch, m }); },
+    onState: (st, info) => { s.states.push(st); s.sync.connection(st); if (st === 'closed' || st === 'failed') s.marks[st] = Date.now(); },
+  });
+  s.sync = createSync({
+    peer: s.peer, store: lab.store, versions: fakeVersions(versionsOverride),
+    onReady: (r) => { s.ready.push(r); lab.store.setActorId(r.actorId); s.marks.ready = Date.now(); syncLine.textContent = `Abgleich: bereit · Figur ${r.actorId} · Revision ${r.head.rev} · ${r.head.hash.slice(0, 12)}…`; },
+    onPause: (p) => {
+      s.pauses.push(p);
+      syncLine.textContent = `Abgleich: angehalten (${p.reason})`;
+      if (p.reason !== 'closed') { s.lobby.notice(p); s.peer.close(); }
+    },
+  });
+  s.lobby = mountLobby(root, {
+    peer: s.peer, role,
+    onConnected: () => { s.marks.open = Date.now(); syncLine.textContent = 'Abgleich: läuft …'; s.sync.begin(role); },
+    onBack: () => { s.back = (s.back || 0) + 1; },
+  });
+  return s;
+}
+
+lab.start = async ({ role, checkpoint = null, actorId = null, timeouts = {}, versionsOverride = null, keepStore = false }) => {
+  lab.stop();
+  if (!keepStore || !lab.store) lab.store = await memoryStore(checkpoint, actorId);
+  syncLine.textContent = 'Abgleich: –';
+  cur = wire({ role, timeouts, versionsOverride });
+  return true;
+};
+lab.stop = () => {
+  if (!cur) return;
+  cur.lobby();
+  cur.sync.dispose();
+  cur.peer.close();
+  cur = null;
+};
+lab.send = (channel, message) => cur.peer.send(channel, message);
+lab.status = () => {
+  const el = document.querySelector('.glim-lobby');
+  return {
+    lobby: el?.dataset.state ?? null, error: el?.dataset.error ?? null, alert: el?.querySelector('.glim-lobby-alert:not([hidden]) p')?.textContent ?? '',
+    statusText: el?.querySelector('.glim-lobby-status span')?.textContent ?? '',
+    peer: cur?.peer.state, failure: cur?.peer.failure, sync: cur?.sync.status, ready: cur?.ready, pauses: cur?.pauses, got: cur?.got,
+    states: cur?.states, marks: cur?.marks, head: lab.store?.head(), actorId: lab.store?.actorId(),
+  };
+};
+window.lab = lab;
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
