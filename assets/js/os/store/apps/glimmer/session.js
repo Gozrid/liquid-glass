@@ -15,6 +15,8 @@
 // ins Journal. Ein Schnappschuss entsteht bei Pause, beim Verlassen und beim gemeinsamen Sichern. Die Gastgeberin überführt
 // alle 30 Sekunden Uhr und Figuren in eine Revision. Ohne Speicher im Browser (privater Modus) bleibt der Weg der Phase 0:
 // eine Welt, die bis zum Schließen besteht.
+// Hofprobe (technik.md 10.7): „Hofprobe“ im Startmenü legt bei jeder Wahl eine neue Welt aus dem Kapitel `fadenprobe` an
+// (feste Landschaft, Saatgut in der Nische, Datensätze story und ability). Eine begonnene steht danach in der Weltliste.
 //
 // Baumeister: Die Datenbank `fableos-glimmer` öffnet sich beim ersten Zugriff einmal je Fenster und schließt mit ihm. Der
 // Editor arbeitet allein in einer eigenen Welt mit festem Startwert. „Testwelt anlegen“ öffnet daraus eine neue Koop-Welt
@@ -26,7 +28,7 @@ import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
 import { mountLobby, mountChoice, describePause } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
-import { WORLD, PLACES, blockTable, worldPlaces, startBar } from './content/catalog.js';
+import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, startBar, chapterWorld } from './content/catalog.js';
 import { DEFAULT_LOOKS } from './content/looks.js';
 import { validatePlace } from './place-format.js';
 import { openDb } from './save/db.js';
@@ -246,6 +248,7 @@ export function createSession({ win, root, args = {} }) {
         stage: STAGE,
         worlds: null,
         onNew: features.open ? (name) => createWorld(name) : null,
+        onProbe: features.open ? () => openProbe() : null,
         onWorld: features.open ? (worldId) => openWorld(worldId) : null,
         onRemove: (worldId) => removeWorld(worldId),
         onExport: (worldId) => exportWorld(worldId),
@@ -263,6 +266,7 @@ export function createSession({ win, root, args = {} }) {
     enter('menu', () => {
       const view = mountStart(over, {
         onOpen: features.open ? () => openVolatile() : null,
+        onProbe: features.open ? () => openProbe({ volatile: true }) : null,
         onJoin: features.join ? () => joinWorld() : null,
         onBuild: features.build ? () => openBuilder() : null,
         stage: { label: STAGE.label, note: storeText(err, 'Der Speicher dieses Browsers ist nicht erreichbar. Welten bleiben nur bis zum Schließen bestehen.') },
@@ -308,6 +312,28 @@ export function createSession({ win, root, args = {} }) {
     } catch (err) {
       console.warn('[glimmer] Welt anlegen', err);
       say(t, storeText(err, 'Die Welt ließ sich nicht anlegen.'), 'error');
+    }
+  }
+  /** Zwischenstand einer neuen Welt aus einem Kapitel: seine Landschaft, seine Orte nach den mitgelieferten, seine Datensätze. */
+  const chapterStart = (chapter) => newWorld({
+    generator: WORLD.generator, bounds: WORLD.bounds, ...chapterWorld(chapter), bar: startBar(), looks: DEFAULT_LOOKS,
+  });
+  /** Startmenü → Hofprobe: jede Wahl legt eine neue Welt an. volatile: ohne Speicher, sie besteht bis zum Schließen. */
+  async function openProbe({ volatile = false } = {}) {
+    if (state !== 'menu') return;
+    const t = token;
+    try {
+      const checkpoint = chapterStart(CHAPTERS.fadenprobe);
+      let store;
+      if (volatile) {
+        store = createVolatileStore({ actorId: firstActor(checkpoint) });
+        await store.put(checkpoint);
+      } else store = await (await library()).create(checkpoint, { actorId: firstActor(checkpoint) });
+      if (!alive(t)) { store.close?.(); return; }
+      host(store);
+    } catch (err) {
+      console.warn('[glimmer] Hofprobe anlegen', err);
+      say(t, storeText(err, 'Die Hofprobe ließ sich nicht anlegen.'), 'error');
     }
   }
   /** Startmenü → gespeicherte Welt öffnen und einladen. */
@@ -660,6 +686,7 @@ export function createSession({ win, root, args = {} }) {
     alive,
     library,
     createWorld,
+    openProbe,
     openWorld,
     joinWorld,
     openBuilder,
