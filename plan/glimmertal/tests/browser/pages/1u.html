@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1U · Figuren und Oberfläche</title>
+<link rel="icon" href="data:,">
+<!-- Testseite für 1U: lädt ui/input.js, ui/hud.js und ui/avatar.js aus dieser Arbeitskopie in ein nachgebildetes fableOS-Fenster
+     (.win[data-app="glimmer"] mit is-focused) und hängt die Teile selbst zusammen. Gesteuert von browser/1u.mjs über window.glim.
+     Die Ersatzvorschau für den Figuren-Editor hat die Form von mountFigure aus render/figure.js (Paket 1R). -->
+<style>
+html, body { margin: 0; height: 100%; background: #1a1a1a; font: 13px system-ui, sans-serif; }
+.win { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.win-title { height: 28px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #2b2f36; color: #ddd; }
+.win-body { position: relative; flex: 1; display: flex; min-height: 0; }
+.glim { position: relative; flex: 1; display: flex; min-width: 0; }
+#stage { flex: 1; overflow: hidden; position: relative; }
+body[data-scene="hell"] #stage { background: linear-gradient(#bfe2ff, #eef5f7 54%, #a9d68f 55%, #7fb866); }
+body[data-scene="dunkel"] #stage { background: linear-gradient(#04070f, #121d30 54%, #1a2617 55%, #0b120a); }
+</style>
+<script>
+// Lauscher zählen, damit die Prüfung sieht, was dispose() übrig lässt (wie 0b-u.html, nur window und document).
+(() => {
+  const reg = [];
+  const add = EventTarget.prototype.addEventListener;
+  const rem = EventTarget.prototype.removeEventListener;
+  const cap = (o) => (typeof o === 'boolean' ? o : !!(o && o.capture));
+  EventTarget.prototype.addEventListener = function (type, fn, o) {
+    if ((this === window || this === document) && fn && !reg.some((r) => r.t === this && r.type === type && r.fn === fn && r.c === cap(o))) reg.push({ t: this, type, fn, c: cap(o) });
+    return add.call(this, type, fn, o);
+  };
+  EventTarget.prototype.removeEventListener = function (type, fn, o) {
+    const i = reg.findIndex((r) => r.t === this && r.type === type && r.fn === fn && r.c === cap(o));
+    if (i >= 0) reg.splice(i, 1);
+    return rem.call(this, type, fn, o);
+  };
+  window.__probe = () => reg.map((r) => `${r.t === window ? 'window' : 'document'}:${r.type}${r.c ? ':capture' : ''}`).sort();
+})();
+</script>
+</head>
+<body data-scene="hell">
+<div class="win is-focused" data-app="glimmer">
+  <div class="win-title">Glimmertal · Prüfseite 1U</div>
+  <div class="win-body"><div class="glim"><div id="stage"></div></div></div>
+</div>
+<script type="module">
+import { attachInput, KEYS, PLAY_ACTIONS } from '../../../../../assets/js/os/store/apps/glimmer/ui/input.js';
+import { mountHud, mountInventory, reasonText, fullBar } from '../../../../../assets/js/os/store/apps/glimmer/ui/hud.js';
+import { mountAvatar, mountGestureWheel, randomLook } from '../../../../../assets/js/os/store/apps/glimmer/ui/avatar.js';
+import { createBlocks } from '../../../../../assets/js/os/store/apps/glimmer/content/blocks.js';
+import { LOOKS, validateLook, colorOf } from '../../../../../assets/js/os/store/apps/glimmer/content/looks.js';
+import { GESTURES } from '../../../../../assets/js/os/store/apps/glimmer/content/gestures.js';
+
+const stage = document.getElementById('stage');
+const blocks = createBlocks();
+const log = [];
+let input = null;
+let hud = null;
+let inv = null;
+let avatar = null;
+let wheel = null;
+const figureCalls = { mounted: 0, setLook: [], disposed: 0 };
+
+/** Ersatz für mountFigure (render/figure.js): zeichnet eine Blockfigur in 2D und merkt sich jeden Aufruf. */
+function fakeFigure(canvas, { look, slot }) {
+  figureCalls.mounted += 1;
+  figureCalls.slot = slot;
+  const draw = (l) => {
+    const r = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(r.width));
+    canvas.height = Math.max(1, Math.round(r.height));
+    const c = canvas.getContext('2d');
+    const col = (list, n) => `rgb(${colorOf(list, n).map((v) => Math.round(v * 255)).join(' ')})`;
+    const w = canvas.width;
+    const hgt = canvas.height;
+    const k = Math.min(w, hgt) / 300;
+    const bw = { schmal: 0.8, mittel: 1, kraeftig: 1.25 }[l.body] || 1;
+    c.clearRect(0, 0, w, hgt);
+    c.save();
+    c.translate(w / 2, hgt / 2 + 10 * k);
+    c.fillStyle = col('bottomColor', l.bottomColor); c.fillRect(-36 * k * bw, 40 * k, 30 * k * bw, 80 * k); c.fillRect(6 * k * bw, 40 * k, 30 * k * bw, 80 * k);
+    c.fillStyle = col('topColor', l.topColor); c.fillRect(-44 * k * bw, -50 * k, 88 * k * bw, 95 * k);
+    c.fillStyle = col('skin', l.skin); c.fillRect(-36 * k, -132 * k, 72 * k, 74 * k);
+    c.fillStyle = col('eyes', l.eyes); c.fillRect(-20 * k, -104 * k, 10 * k, 12 * k); c.fillRect(10 * k, -104 * k, 10 * k, 12 * k);
+    if (l.hair !== 'glatze') { c.fillStyle = col('hairColor', l.hairColor); c.fillRect(-40 * k, -142 * k, 80 * k, l.hair === 'lang' ? 40 * k : 22 * k); }
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = `${12 * k}px system-ui`; c.textAlign = 'center';
+    c.fillText(`Ersatzvorschau (1R) · ${l.body} · ${l.hair} · ${l.top}`, 0, 140 * k);
+    c.restore();
+  };
+  requestAnimationFrame(() => draw(look));
+  return {
+    setLook(l) { figureCalls.setLook.push({ ...l }); draw(l); },
+    dispose() { figureCalls.disposed += 1; },
+  };
+}
+
+window.glim = {
+  KEYS, PLAY_ACTIONS, GESTURES, LOOKS, blocks, log, stage, figureCalls, reasonText, fullBar, randomLook,
+  attach(opts = {}) {
+    log.length = 0;
+    input = attachInput(stage, {
+      onMove: (m) => log.push(['move', m]),
+      onLook: (l) => log.push(['look', l]),
+      onAction: (name, detail) => log.push(['action', name, detail ?? null]),
+    }, opts);
+    return { touch: input.touch };
+  },
+  detach() { input?.(); input = null; },
+  get input() { return input; },
+  mountHud(withPick = true) { hud = mountHud(stage, { blocks, onSlot: withPick ? (n) => log.push(['hudSlot', n]) : null }); return true; },
+  get hud() { return hud; },
+  mountInventory() {
+    inv = mountInventory(stage, { blocks, onBar: (bar) => log.push(['bar', bar]), onClose: () => log.push(['invClose']) });
+    return true;
+  },
+  get inv() { return inv; },
+  mountAvatar({ withFigure = false, look = null, slot = 1 } = {}) {
+    figureCalls.mounted = 0; figureCalls.setLook = []; figureCalls.disposed = 0;
+    avatar = mountAvatar(stage, {
+      look, slot, figure: withFigure ? fakeFigure : null,
+      onSave: (l) => log.push(['save', l]), onCancel: () => log.push(['cancel']),
+    });
+    return true;
+  },
+  get avatar() { return avatar; },
+  validLook(l) { try { return JSON.stringify(validateLook(l)) === JSON.stringify(l); } catch { return false; } },
+  mountWheel() {
+    wheel = mountGestureWheel(stage, { onPick: (kind) => log.push(['pick', kind]), onClose: () => log.push(['wheelClose']) });
+    return true;
+  },
+  get wheel() { return wheel; },
+  take() { return log.splice(0); },
+  probe: () => window.__probe(),
+};
+window.glimReady = true;
+</script>
+</body>
+</html>

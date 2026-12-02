@@ -1,0 +1,210 @@
+✖ Katalog: Eintrag unter Spiele, parts nennt genau die ausgelieferten Dateien (7.7445ms)
+✔ Fassungen: Katalogversion gleich VERSIONS.app, Verträglichkeit der Gegenstelle (3.157375ms)
+✔ Testpalette: die vier Beispielblöcke, Luft hat Index 0 (0.7255ms)
+✔ Testort: Form PlaceV1, Anker landet im Nachbarstück (0.751083ms)
+✔ Aktionsfolge: in sich stimmig (Zähler, Material, Revisionen) (2.763458ms)
+✔ Testtransport: geordnet zustellen, anhalten, trennen, verspätete Bewegungsmeldung (1.59075ms)
+✔ Einzelblock hat sechs Außenflächen (5.007958ms)
+✔ zwei undurchsichtige Nachbarn haben zusammen zehn Flächen (3.484125ms)
+✔ Testort über die Teilstückgrenze: Teilstück 0 fünf, Teilstück 1 neun, zusammen 14 (6.723417ms)
+✔ Form und Typen der Ausgabefelder (1.464917ms)
+✔ nur Luft ergibt keine Flächen; unbekannte Indizes gelten als undurchsichtig (0.74725ms)
+✔ durchsichtiger Block neben undurchsichtigem (0.670042ms)
+✔ Zusammenfassen: eine volle Plankenlage ergibt sechs Vierecke, gezählt werden 576 Blockflächen (3.577875ms)
+✔ Ecklicht: Himmel oben, Schatten darunter, Verdeckung in Ecken (1.612458ms)
+✔ GPU-Packformat: 8 Bytes je Ecke mit Texturebene je Flächenart (3.249209ms)
+✔ Texturstapel: Gras hat drei Kacheln, die anderen eine, gleiche Eingabe gleiche Pixel (0.609792ms)
+✔ Kamera: Ich-Sicht am Auge, Schulter dahinter, rückt vor Wänden heran (0.205709ms)
+✔ Figuren: zwei Plätze mit eigener Farbe, aus Quadern, ausgerichtet nach yaw (1.888333ms)
+✔ Inventar: Entnehmen und Gutschreiben als reine Funktionen, nie negativ, leere Posten entfallen (0.975583ms)
+✔ Aktionsfolge actions-v1: jeder Schritt gegen expect, Endstand gegen final (3.423916ms)
+✔ Dieselbe Aktion zweimal: angenommene und abgelehnte Wiederholung ohne Delta und ohne Material (0.457875ms)
+✔ Zwei Figuren auf dasselbe Ziel: genau eine verbraucht Material, die andere erhält occupied (0.365833ms)
+✔ Unerreichbares Ziel und Weltgrenze: Reihenfolge out_of_bounds vor out_of_reach, Reichweite vom Auge zur Zellmitte (0.418791ms)
+✔ Setzen in die Zelle einer Figur: blocked_by_actor für fremde und eigene Zelle, kein Material verbraucht (0.320125ms)
+✔ Fehlendes Material, unbekannter Block, Abbau: nothing_there, not_breakable, unbekannte Art und Figur (0.582417ms)
+✔ Gast spielt alle Deltas ein und liefert denselben readState; doppeltes Delta und Lücke (1.249584ms)
+✔ readState: unabhängige Kopie, Schlüssel sortiert, blockEdits wie world.edits() (0.414416ms)
+✔ Bewegung: Stillstand ohne Eingabe, Gehen, Fallen über die Kante, Springen; keine Revision (2.650458ms)
+✔ Reichweite folgt der laufenden Position: nach dem Gehen ist ein vorher fernes Ziel erreichbar (0.579333ms)
+✔ flush: null ohne Änderung, sonst Uhr und Figuren in einer Revision; der Gast zieht gleich (0.643334ms)
+✔ Zusätzliche Regel in rules: Block und Datensatz in einer Revision, eigene Ablehnung, Fehler ändert nichts (0.921041ms)
+✔ Aufbau: world.blocks als Ersatz für blocks, Fehler ohne physics, Prüfstand bleibt unberührt (3.021334ms)
+✔ Reinheit: sim/ importiert nichts außerhalb von sim/ und nutzt kein DOM (1.355667ms)
+✔ Reine Module: in Node geladen, nur relative Importe innerhalb von glimmer/, Generator ohne Fließkommafunktionen (1.966166ms)
+✔ Blockpalette: erste vier Einträge gleich blocks-v1.json, index, Prüfung der Definitionen (1.796666ms)
+✔ Koordinaten: Teilstückgrenzen bei −1/0 und 15/16, lokaler Index, chunksIn (0.203125ms)
+✔ Generator 0: nur Luft; Generator 1: Höhen 12…40, Gras oben, Stein darunter, unbekannte Fassung wirft (12.049417ms)
+✔ Generator 1: deterministisch, unabhängig von der Reihenfolge, Startwert wirkt, festgeschriebener Stand (34.55ms)
+✔ Hofplateau: im Umkreis 28 oberste feste Zelle y = 19 (Gras), Figur steht auf 20, Angleichung bis 44 (4.005667ms)
+✔ Prüfwelt void: Blöcke, Anker in Weltkoordinaten, Teilstücke, Raycast und Stand auf der Planke (expect.void) (0.802833ms)
+✔ Raycast: Grenzschritte über −1/0 und 15/16, schräge Strahlen, Start in einem Block, außerhalb der Welt Luft (0.391625ms)
+✔ Ort im Gelände (Generator 1): ausdrückliche Luftzelle räumt frei, fehlende Zelle lässt Gras, Licht folgt (1.987875ms)
+✔ Abfragereihenfolge: Änderung vor Ort vor Generator, spätere Orte überdecken frühere (0.280542ms)
+✔ Änderungen: betroffene Teilstücke samt Rand- und Lichtnachbarn, alles oder nichts (1.485333ms)
+✔ edits(): letzte Änderung je Position, sortiert nach y, dann z, dann x (0.246542ms)
+✔ setPlaces: ersetzt Ortsauflagen, liefert betroffene Teilstücke, Anker wandern, Änderungen bleiben vorn (0.227834ms)
+✔ Weltgrenzen: Abfragen außerhalb Luft, Kollision seitlich und unten fest, oben offen (0.142208ms)
+✔ Mesh-Eingabe: 18³ mit Nachbarrand über 15/16, Lichtspalte, Flächenzahl wie expect.void.faces (1.381292ms)
+✔ Gleiche Welt bei umgekehrter Ladereihenfolge und knappem Zwischenspeicher (1439.801083ms)
+✔ Messung: alle Teilstücke der Phase-0-Grenzen erzeugen und als Mesh-Eingabe lesen (310.472583ms)
+ℹ generateChunk: 576 Teilstücke, Median 7.0 ms (min 6.8, max 7.2) aus 5 Läufen
+ℹ createWorld: 576 Teilstücke zusammensetzen 7.1 ms, alle meshInput 266.8 ms
+✔ validatePlace: Testort aus den Prüfdaten besteht, normalisierte und unabhängige Kopie (1.025875ms)
+✔ validatePlace: je Prüfregel ein Fall mit erwartetem field (1.654333ms)
+✔ Export/Import: Testort und Weidenhang kommen tief gleich zurück, samt Ankern und Luftzellen (5.128166ms)
+✔ Import: kaputtes JSON, fremde Datei, fremde Fassung und unbekannter Block sind benannt; der Entwurf bleibt nutzbar (5.401875ms)
+✔ Entwurf: Hofweg um einen Block versetzen, zurücknehmen, wiederholen – der Bauplan stimmt nach jedem Schritt (3.933458ms)
+✔ Entwurf: Wirkungslose Änderung, Verlauf, Luftzelle, Palette und unabhängige Kopie (0.47475ms)
+✔ Entwurf: ungültige Änderungen werden abgelehnt, der Entwurf bleibt unverändert (0.380042ms)
+✔ Entwurf ohne Blocktabelle: Ausgangskennungen bekannt, neue nur nach Schreibweise (0.181042ms)
+✔ Helfer: Ortszelle ↔ Weltposition, Anker und Zellen in Weltkoordinaten (0.249459ms)
+✔ Weidenhang: besteht die Prüfung, passt in [32,16,32], bei jedem Laden identisch (2.37375ms)
+✔ Weidenhang: fünf Anker, Startplätze und Tür frei, Weg durchgehend, Tür vom Spawn erreichbar (6.008875ms)
+✔ Reinheit: Module laden ohne DOM und importieren nur innerhalb von glimmer/ (2.263875ms)
+✔ Ankermarken: je Ankerart eine eigene Farbe, dazu ein dunkler Saum (2.765917ms)
+✔ Zielrahmen unverändert: zwölf Leisten, weiß für hit, gelb für adjacent (0.164ms)
+✔ Editor: Modulgrenzen und Kopfkommentar (2.161083ms)
+✔ db.js: lädt in Node, Fassung 1 legt drafts an, ohne IndexedDB → unavailable (0.86575ms)
+✔ putDraft prüft zuerst, speichert die normalisierte Kopie und meldet { placeId, savedAt } (0.633833ms)
+✔ ungültiger Ort: DraftError invalid_place mit field/reason, keine Transaktion (0.241791ms)
+✔ loadDraft: null ohne Entwurf, unabhängige Kopie, ungültig gewordener Entwurf → invalid_draft und bleibt liegen (0.506834ms)
+✔ deleteDraft: true, dann false; Fehler der Datenbank werden durchgereicht (0.807667ms)
+✔ Protokoll: jede Art aus 8.7 ist bekannt und einem Kanal zugeordnet (1.95575ms)
+✔ Protokoll: gültige Nachrichten bestehen, auf dem falschen Kanal nicht (2.019125ms)
+✔ Protokoll: fehlerhafte Nachrichten nennen Fehler und Feld (0.172917ms)
+✔ Protokoll: hello trägt die Fassungen aus versions.js (0.108ms)
+✔ Codes: Einladung und Antwort hin und zurück, einzeilig, mit Präfix, Fassung, Art und ID (55.483333ms)
+✔ Codes: fehlerhafte, fremde, vertauschte und unpassende Codes liefern benannte Fehler (9.988ms)
+✔ Teilung: Stücke ≤ 12 KiB UTF-8, an Zeichengrenzen, verlustfrei (3.166208ms)
+✔ Figuren: Gastgeberin aus hello, Gast behält freie Figur, sonst die andere (0.301791ms)
+✔ Abgleich: neuer Gast (head null) erhält den Zwischenstand in Teilen und übernimmt die andere Figur (13.742375ms)
+✔ Abgleich: gleicher Kopf – keine Übertragung, Gast behält seine Figur (0.951584ms)
+✔ Abgleich: anderer Kopf – der Gast erhält den Stand der Gastgeberin (7.57175ms)
+✔ Abgleich: Trennung mitten in der Teilübertragung, dann neu beginnen (9.856625ms)
+✔ Abgleich: beschädigter Teil fällt am Fingerabdruck auf, die Übertragung wird wiederholt (33.169041ms)
+✔ Abgleich: verspätete Rückmeldung eines früheren Durchlaufs verfällt (10.951541ms)
+✔ Abgleich: unverträgliche Fassung – beide zurück zur Lobby mit benanntem Grund (3.118917ms)
+✔ Abgleich: nur eine Seite erkennt die Unverträglichkeit – die andere erfährt den Grund über bye (1.643166ms)
+✔ Abgleich: onReady erst nach beidseitiger Bestätigung (240.892875ms)
+✔ Abgleich: receive verbraucht nur Abgleichnachrichten; dispose ist wiederholbar (0.615333ms)
+✔ Blocktabelle: ausgelieferte Palette beginnt wie die Testpalette (0.92375ms)
+✔ Hof Weidenhang besteht die Ortsprüfung mit der ausgelieferten Blocktabelle (2.737083ms)
+✔ Welt mit Hof: Stichproben aus der Übergabe von B und Anker in Weltkoordinaten (5.10375ms)
+✔ Neue Welt: beide Figuren stehen frei auf festem Grund an spawn.1 und spawn.2 (0.789166ms)
+✔ Aktionsfolge actions-v1 mit echter Welt und echter Kollision, Gast folgt über Deltas (8.236ms)
+✔ Bewegung mit echter Kollision: fallen, stehen, Wand, Stufe, kein Durchtunneln (2.0555ms)
+✔ Sprung auf eine Stufe und Blickstrahl auf den gesetzten Block (1.284291ms)
+✔ Randtest Welt und Darstellung: meshInput der echten Welt ergibt in buildMesh die erwarteten Flächen (25.911042ms)
+✔ Hofwelt: jedes Teilstück der Phase-0-Grenzen lässt sich zu einem Netz rechnen (341.464541ms)
+✔ newWorld: Revision 0, zwei Figuren an den Startplätzen, Material je Figur (4.398291ms)
+✔ kanonische Form und Fingerabdruck: unabhängig von der Schlüsselreihenfolge, empfindlich für jede Änderung (20.371417ms)
+✔ flüchtiger Speicher: Kopf, unabhängige Kopien, Figurenzuordnung (7.398666ms)
+✔ Aussehen: Vorgaben sind gültig und entsprechen den Figuren der Phase 0 (1.134084ms)
+✔ Aussehen: Prüfung nennt Feld und Grund (0.379625ms)
+✔ Aussehen: Tabellen sind eingefroren, Kennungen eindeutig (0.504583ms)
+✔ Gesten: Tabelle, Dauer und gehaltene Gesten (0.14675ms)
+✔ Blocktabelle: Leuchten je Block, Laterne an fünfter Stelle (2.040583ms)
+✔ Weltanlage: Name, Leiste, Aussehen und Startzeit als Datensätze (4.716334ms)
+✔ applyDeltas: Folge am Stück gleich Schritt für Schritt, Eingabe bleibt unverändert (8.57175ms)
+✔ Speichervertrag (Ersatz): anlegen, auflisten, doppelt anlegen (9.008709ms)
+✔ Speichervertrag (Ersatz): Journal überlebt den Neustart, gleicher Fingerabdruck (2.79775ms)
+✔ Speichervertrag (Ersatz): Vorgänger, hashAt und deltas (4.259583ms)
+✔ Speichervertrag (Ersatz): Lücke und fremde Welt beim Vormerken (0.772209ms)
+✔ Speichervertrag (Ersatz): put vor dem Ende beginnt den Verlauf neu, put dahinter lässt die Vorgänger stehen (2.879416ms)
+✔ Speichervertrag (Ersatz): Gastprofil: leer, vollständiger Stand, Deltas, Bindung der Figur (7.029083ms)
+✔ Speichervertrag (Ersatz): gemeinsam bestätigter Kopf (7.107292ms)
+✔ Speichervertrag (Ersatz): eigene Kopie bewahren (fork) und Welt löschen (3.067625ms)
+✔ Speichervertrag (Ersatz): Datei-Rundlauf zwischen zwei Profilen (8.128041ms)
+✔ Herkunft: nur relative Importe ausgelieferter Module, nichts aus plan/, keine Benutzerpfade (1.335083ms)
+✔ Tasten: neue Auslöser nach Lage, ohne Überschneidung mit der bisherigen und der Editorbelegung (0.333084ms)
+✔ Meldungen: neue Ablehnungsgründe und Sicherungsstände (0.118084ms)
+✔ Leiste: fullBar übernimmt nur gültige Leisten, sonst Tabellenfolge (0.395708ms)
+✔ Leiste: legen, tauschen, leeren halten neun Plätze und jede Kennung höchstens einmal (3.895458ms)
+✔ Figuren: randomLook liefert immer Gültiges und erreicht jede Auswahl (11.653292ms)
+✔ Gesten: jede Geste hat ein Zeichen, das Rad zeigt höchstens neun mit Ziffer (0.109459ms)
+✔ Foto: Name mit Datum und Uhrzeit, Ablage unter Bilder/Glimmertal, keine Kollisionen (3.222875ms)
+ℹ tests 124
+ℹ suites 0
+ℹ pass 123
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2096.981542
+
+✖ failing tests:
+
+test at plan/glimmertal/tests/unit/0a.test.mjs:12:1
+✖ Katalog: Eintrag unter Spiele, parts nennt genau die ausgelieferten Dateien (7.7445ms)
+  AssertionError [ERR_ASSERTION]: parts und Dateien unter store/apps/glimmer/ weichen ab
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'glimmer/builder/draft.js',
+      'glimmer/builder/editor.js',
+      'glimmer/content/blocks.js',
+      'glimmer/content/catalog.js',
+  ...
+      'glimmer/state.js',
+  -   'glimmer/ui/avatar.js',
+      'glimmer/ui/hud.js',
+      'glimmer/ui/input.js',
+      'glimmer/ui/lobby.js',
+  -   'glimmer/ui/photo.js',
+      'glimmer/ui/start.js',
+      'glimmer/versions.js',
+      'glimmer/world/chunks.js',
+      'glimmer/world/collision.js',
+      'glimmer/world/coords.js',
+  
+      at TestContext.<anonymous> (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/1u/plan/glimmertal/tests/unit/0a.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'glimmer/builder/draft.js',             'glimmer/builder/editor.js',
+      'glimmer/content/blocks.js',            'glimmer/content/catalog.js',
+      'glimmer/content/gestures.js',          'glimmer/content/looks.js',
+      'glimmer/content/places/weidenhang.js', 'glimmer/net/invite.js',
+      'glimmer/net/peer.js',                  'glimmer/net/protocol.js',
+      'glimmer/net/sync.js',                  'glimmer/place-format.js',
+      'glimmer/play.js',                      'glimmer/render/actors.js',
+      'glimmer/render/atlas.js',              'glimmer/render/camera.js',
+      'glimmer/render/mesh-worker.js',        'glimmer/render/mesh.js',
+      'glimmer/render/renderer.js',           'glimmer/save/db.js',
+      'glimmer/save/drafts.js',               'glimmer/session.js',
+      'glimmer/sim/actions.js',               'glimmer/sim/inventory.js',
+      'glimmer/sim/movement.js',              'glimmer/stage.js',
+      'glimmer/state.js',                     'glimmer/ui/hud.js',
+      'glimmer/ui/input.js',                  'glimmer/ui/lobby.js',
+      'glimmer/ui/start.js',                  'glimmer/versions.js',
+      'glimmer/world/chunks.js',              'glimmer/world/collision.js',
+      'glimmer/world/coords.js',              'glimmer/world/terrain.js'
+    ],
+    expected: [
+      'glimmer/builder/draft.js',             'glimmer/builder/editor.js',
+      'glimmer/content/blocks.js',            'glimmer/content/catalog.js',
+      'glimmer/content/gestures.js',          'glimmer/content/looks.js',
+      'glimmer/content/places/weidenhang.js', 'glimmer/net/invite.js',
+      'glimmer/net/peer.js',                  'glimmer/net/protocol.js',
+      'glimmer/net/sync.js',                  'glimmer/place-format.js',
+      'glimmer/play.js',                      'glimmer/render/actors.js',
+      'glimmer/render/atlas.js',              'glimmer/render/camera.js',
+      'glimmer/render/mesh-worker.js',        'glimmer/render/mesh.js',
+      'glimmer/render/renderer.js',           'glimmer/save/db.js',
+      'glimmer/save/drafts.js',               'glimmer/session.js',
+      'glimmer/sim/actions.js',               'glimmer/sim/inventory.js',
+      'glimmer/sim/movement.js',              'glimmer/stage.js',
+      'glimmer/state.js',                     'glimmer/ui/avatar.js',
+      'glimmer/ui/hud.js',                    'glimmer/ui/input.js',
+      'glimmer/ui/lobby.js',                  'glimmer/ui/photo.js',
+      'glimmer/ui/start.js',                  'glimmer/versions.js',
+      'glimmer/world/chunks.js',              'glimmer/world/collision.js',
+      'glimmer/world/coords.js',              'glimmer/world/terrain.js'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
