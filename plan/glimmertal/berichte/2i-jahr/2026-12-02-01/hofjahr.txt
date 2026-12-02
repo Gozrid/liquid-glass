@@ -1,0 +1,14 @@
+✔ Zwei Figuren spielen das Hofjahr zweimal und nach Dateiunterbrechung sowie Gastgeberwechsel gleich (8152.174125ms)
+ℹ {"hash":"88553184ec0f651dbb39e15b95143686d153d3b8c060427a874645300842ab91","water":"w62-a82a4966","reports":{"spring":{"nights":14,"orders":414,"earned":370,"harvests":22,"animalUnits":1},"summer":{"nights":14,"orders":300,"earned":476,"harvests":19,"animalUnits":6,"honey":1},"autumn":{"nights":14,"orders":880,"earned":1006,"harvests":15,"animalUnits":32},"winter":{"nights":14,"orders":825,"earned":1805,"harvests":2,"animalUnits":63}},"picked":{"crop.carrot":12,"crop.lettuce":2,"crop.marigold":4,"crop.mint":18,"crop.potato":1,"crop.strawberry":2,"crop.wheat":4,"crop.sunflower":1,"crop.corn":2,"crop.tomato":2,"crop.beet":1,"crop.leek":1,"crop.cabbage":2,"crop.pumpkin":4,"crop.lambs_lettuce":1,"crop.kale":1},"products":{"item.egg":63,"item.honey":1,"item.milk.goat":18,"item.wool":8,"item.milk.cow":13},"yieldCount":63,"spent":2419,"earned":3657,"finalCoins":1338,"revisions":801,"bytes":498870,"largest":2907,"actions":630,"rejections":{"no_energy":1,"wrong_season":1,"not_ready":1},"toolResult":[3,2]}
+✔ Ältere Musterwelt hofprobe-0.5.glimmertal.world heben und drei Tage weiterspielen (60.747875ms)
+ℹ {"lift":"90532f082c0efca66a57cda1159bf463a4c7d75f5b8e308d45dac1df22badb0b","end":"44123d813629592edce8bc7d9ce624c6087e1336de78a1f464da3b4554860f5d","revisions":23,"patchedBlocks":105}
+✔ Ältere Musterwelt world-v1.glimmertal.world heben und drei Tage weiterspielen (49.511959ms)
+ℹ {"lift":"56b1613c5c76b60355bf1e5e6d374a372488c9b8a92fa6aa85c1e99a4b1d2bb1","end":"b662e80fc7df45346e0237041425c673921f6c371a9a61c47113b852adccacb0","revisions":23,"patchedBlocks":105}
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8411.910542
