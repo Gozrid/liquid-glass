@@ -1,0 +1,334 @@
+<!doctype html>
+<!-- 1R · Grafik und Kameras — Paket-Testseite. Lädt die Produktionsmodule über relative Pfade; gesteuert von browser/1r.mjs.
+     Die Lichtwerte der Szenen erzeugt die Seite selbst (Himmelslicht spaltenweise, lokales Licht als Ausbreitung um
+     Laternen mit −1 je Schritt), wie es world.meshInput mit 1W liefern wird.
+     window.T bietet: create(opts), build(szene), shot(szene) → Bildprobe, sample(punkte), aim(pose), figureMount(), loseContext(),
+     measure(opts). ?base=1 lädt zusätzlich den Renderer des Basisstands aus .lokal/base-render/ (für den Zeitvergleich). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1R Testseite</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; background: #1d2128; color: #ddd; font: 13px system-ui, sans-serif; }
+  #c { display: block; width: 800px; height: 500px; }
+  #f { position: absolute; left: 820px; top: 0; width: 160px; height: 220px; background: #e9e4da; }
+  #state { position: absolute; left: 8px; top: 8px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="f" width="160" height="220"></canvas>
+<div id="state">lädt …</div>
+<script type="module">
+const R = '../../../../../assets/js/os/store/apps/glimmer/';
+const { createRenderer, MAX_LIGHTS } = await import(`${R}render/renderer.js`);
+const { createCamera, aimFrom, perspective, viewMatrix, mul, forward } = await import(`${R}render/camera.js`);
+const { padIndex } = await import(`${R}render/mesh.js`);
+const { skyAt } = await import(`${R}render/sky.js`);
+const { mountFigure } = await import(`${R}render/figure.js`);
+const { createBlocks } = await import(`${R}content/blocks.js`);
+const { raycast } = await import(`${R}world/collision.js`);
+const base = new URLSearchParams(location.search).has('base') ? await import('../../../.lokal/base-render/renderer.js') : null;
+
+const blocks = createBlocks();
+const I = blocks.index;
+const canvas = document.getElementById('c');
+const fcanvas = document.getElementById('f');
+
+// ---------- GPU-Objekte unabhängig zählen (Hauptfläche und Vorschau) ----------
+const ATTR = { antialias: true, alpha: false, depth: true, stencil: false, preserveDrawingBuffer: false };
+function counted(gl) {
+  const live = { buffers: 0, vaos: 0, textures: 0, programs: 0, shaders: 0 };
+  const wrap = (make, kill, field) => {
+    const mk = gl[make].bind(gl), kl = gl[kill].bind(gl);
+    gl[make] = (...a) => { const o = mk(...a); if (o) live[field] += 1; return o; };
+    gl[kill] = (o) => { if (o && !gl.isContextLost()) live[field] -= 1; return kl(o); };
+  };
+  wrap('createBuffer', 'deleteBuffer', 'buffers');
+  wrap('createVertexArray', 'deleteVertexArray', 'vaos');
+  wrap('createTexture', 'deleteTexture', 'textures');
+  wrap('createProgram', 'deleteProgram', 'programs');
+  wrap('createShader', 'deleteShader', 'shaders');
+  gl.canvas.addEventListener('webglcontextlost', () => { for (const k in live) live[k] = 0; });
+  return live;
+}
+const gl = canvas.getContext('webgl2', ATTR);
+const live = counted(gl);
+const fgl = fcanvas.getContext('webgl2', { antialias: true, alpha: true, depth: true, stencil: false, preserveDrawingBuffer: false });
+const flive = counted(fgl);
+
+// ---------- Welt aus Zellen: Blöcke, Himmelslicht je Spalte, lokales Licht als Ausbreitung ----------
+function makeWorld() {
+  const cells = new Map();
+  const key = (x, y, z) => `${x},${y},${z}`;
+  const w = {
+    cells, top: 30, skyOpen: true,
+    set(x, y, z, id) { if (id === 'block.air' || id == null) cells.delete(key(x, y, z)); else cells.set(key(x, y, z), I[id]); },
+    fill(a, b, id) { for (let y = a[1]; y <= b[1]; y++) for (let z = a[2]; z <= b[2]; z++) for (let x = a[0]; x <= b[0]; x++) w.set(x, y, z, id); },
+    index: (x, y, z) => cells.get(key(x, y, z)) || 0,
+    blocks, getIndex: (x, y, z) => cells.get(key(x, y, z)) || 0,
+    sky: null, local: null,
+    /** Himmelslicht: 15 über der obersten lichtundurchlässigen Zelle der Spalte (bis y = top), sonst 0. Lokal: Ausbreitung. */
+    light() {
+      w.sky = new Map();
+      w.local = new Map();
+      const lamps = [];
+      for (const [k, i] of cells) if (blocks.list[i].light > 0) lamps.push([k.split(',').map(Number), blocks.list[i].light]);
+      const queue = [];
+      for (const [p, v] of lamps) { w.local.set(key(...p), v); queue.push([p, v]); }
+      while (queue.length) {
+        const [p, v] = queue.shift();
+        if (v <= 1) continue;
+        for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+          const q = [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+          const i = w.index(...q);
+          if (i && !blocks.list[i].lightThrough) continue;
+          const k = key(...q);
+          if ((w.local.get(k) || 0) >= v - 1) continue;
+          w.local.set(k, v - 1);
+          queue.push([q, v - 1]);
+        }
+      }
+    },
+    meshInput(chunkPos, jobId) {
+      const b = new Uint16Array(18 ** 3), light = new Uint8Array(18 ** 3);
+      const [cx, cy, cz] = chunkPos.map((v) => v * 16);
+      for (let y = -1; y <= 16; y++) for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) {
+        const i = padIndex(x, y, z);
+        b[i] = w.index(cx + x, cy + y, cz + z);
+        light[i] = w.local.get(key(cx + x, cy + y, cz + z)) || 0;
+      }
+      for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) {
+        let open = w.skyOpen;
+        for (let y = w.top; y >= cy - 1; y--) {
+          const i = w.index(cx + x, y, cz + z);
+          if (i && !blocks.list[i].lightThrough) open = false;
+          if (y <= cy + 16) { const pi = padIndex(x, y - cy, z); if (open) light[pi] |= 0xf0; }
+        }
+      }
+      return { chunkPos, jobId, blocks: b, light };
+    },
+  };
+  return w;
+}
+
+// ---------- Szenen ----------
+/** Nachtweg: Wiese (Gras, Oberkante y = 1) mit Steinweg x −1…1 nach −Z, Biegung nach +X bei z −14…−12. */
+function pathWorld() {
+  const w = makeWorld();
+  w.fill([-24, -2, -40], [24, 0, 10], 'block.grass');
+  w.fill([-24, -2, -40], [24, -1, 10], 'block.stone');
+  w.fill([-1, 0, -14], [1, 0, 10], 'block.stone');
+  w.fill([1, 0, -14], [20, 0, -12], 'block.stone');
+  return w;
+}
+/** Höhle: Steinberg x −16…12, y 0…16, z −20…8; Gang x −1…1, y 5…7 von z 7 bis −8, Biegung nach −X bei z −8…−6. Kein Himmelslicht. */
+function caveWorld(lantern = false) {
+  const w = makeWorld();
+  w.top = 40;
+  w.fill([-16, 0, -20], [12, 16, 8], 'block.stone');
+  w.fill([-1, 5, -8], [1, 7, 8], 'block.air');
+  w.fill([-12, 5, -8], [1, 7, -6], 'block.air');
+  if (lantern) w.set(2, 5, 1, 'block.lantern');                   // Laterne in einer Nische der rechten Wand neben der Figur
+  return w;
+}
+/** Wand für Zielstrahl, Marken und Leuchtpunkt: Steinwand z = −6 vor einer Wiese. */
+function wallWorld() {
+  const w = makeWorld();
+  w.fill([-16, -1, -20], [16, 0, 10], 'block.grass');
+  w.fill([-8, 1, -6], [8, 8, -6], 'block.stone');
+  return w;
+}
+/** Figurenbühne: Wiese, sonst nichts. */
+function stageWorld() {
+  const w = makeWorld();
+  w.fill([-20, -1, -20], [20, 0, 10], 'block.grass');
+  return w;
+}
+
+let jobSeq = 0;
+let world = null;
+function build(w) {
+  world = w;
+  w.light();
+  for (const c of T.shown || []) T.r.dropChunk(c);
+  T.shown = [];
+  const ks = new Set();
+  for (const k of w.cells.keys()) {
+    const [x, y, z] = k.split(',').map(Number);
+    for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) for (const dz of [-1, 0, 1]) ks.add(`${Math.floor((x + dx) / 16)},${Math.floor((y + dy) / 16)},${Math.floor((z + dz) / 16)}`);
+  }
+  for (const k of ks) { const c = k.split(',').map(Number); T.shown.push(c); T.r.submitChunk(w.meshInput(c, ++jobSeq)); }
+  return T.shown.length;
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitIdle(timeout = 8000) {
+  const t0 = performance.now();
+  while (T.r.stats().pendingJobs > 0) { if (performance.now() - t0 > timeout) return false; await sleep(10); }
+  return true;
+}
+
+// ---------- Bildprobe innerhalb eines requestAnimationFrame ----------
+const probe = document.createElement('canvas');
+const p2d = probe.getContext('2d', { willReadFrequently: true });
+let lastVP = null;
+function project(p, cam = T.cam) {
+  const w = canvas.width, h = canvas.height;
+  const vp = mul(perspective(cam.fovY || 1.2, w / h, 0.05, 168), viewMatrix(cam.eye, cam.yaw || 0, cam.pitch || 0));
+  const x = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12];
+  const y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
+  const ww = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+  return ww > 0 ? [(x / ww * 0.5 + 0.5) * w, (1 - (y / ww * 0.5 + 0.5)) * h] : null;
+}
+/** Zeichnet die Szene und liest das Bild. → { px, w, h, cam } */
+function grab(scene) {
+  return new Promise((resolve) => requestAnimationFrame(() => {
+    T.r.draw(scene);
+    probe.width = canvas.width; probe.height = canvas.height;
+    p2d.drawImage(canvas, 0, 0);
+    resolve({ px: p2d.getImageData(0, 0, probe.width, probe.height).data, w: probe.width, h: probe.height });
+  }));
+}
+/** Mittelwert der Farbe in einem Fenster (2r+1)² um ein Pixel. */
+function meanAt(img, x, y, r = 4) {
+  const s = [0, 0, 0];
+  let n = 0;
+  for (let j = Math.round(y) - r; j <= Math.round(y) + r; j++) for (let i = Math.round(x) - r; i <= Math.round(x) + r; i++) {
+    if (i < 0 || j < 0 || i >= img.w || j >= img.h) continue;
+    const o = (j * img.w + i) * 4;
+    s[0] += img.px[o]; s[1] += img.px[o + 1]; s[2] += img.px[o + 2]; n++;
+  }
+  return s.map((v) => Math.round(v / Math.max(1, n)));
+}
+const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+/** Szene zeichnen, Weltpunkte projizieren und dort messen. points = { name: [x,y,z] } → { name: { rgb, luma, at } } */
+async function shot(scene, points = {}, r = 4) {
+  T.cam = scene.camera;
+  const img = await grab(scene);
+  const out = {};
+  for (const [name, p] of Object.entries(points)) {
+    const at = project(p, scene.camera);
+    const rgb = at ? meanAt(img, at[0], at[1], r) : null;
+    out[name] = { at, rgb, luma: rgb ? luma(rgb) : null };
+  }
+  let dark = 0;
+  for (let i = 0; i < img.px.length; i += 4) if (img.px[i] + img.px[i + 1] + img.px[i + 2] < 6) dark++;
+  out.$ = { black: dark / (img.px.length / 4), center: meanAt(img, img.w / 2, img.h / 2, 1), stats: T.r.stats() };
+  T.img = img;
+  return out;
+}
+/** Anteil der Pixel, die sich zwischen zwei Bildern in einem Rechteck deutlich unterscheiden. */
+function diff(a, b, [x0, y0, x1, y1] = [0, 0, a.w, a.h], tol = 30) {
+  let n = 0, d = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const o = (y * a.w + x) * 4;
+    n++;
+    if (Math.abs(a.px[o] - b.px[o]) + Math.abs(a.px[o + 1] - b.px[o + 1]) + Math.abs(a.px[o + 2] - b.px[o + 2]) > tol) d++;
+  }
+  return d / Math.max(1, n);
+}
+
+const T = window.T = {
+  r: null, blocks, live, flive, shown: [], cam: null, img: null, MAX_LIGHTS, base: !!base,
+  skyAt, forward, aimFrom, createCamera, pathWorld, caveWorld, wallWorld, stageWorld, build, waitIdle, sleep, shot, grab, diff, meanAt, project, luma,
+  create(opts = {}, which = 'neu') {
+    const make = which === 'basis' ? base.createRenderer : createRenderer;
+    T.r?.dispose();
+    T.r = make(canvas, { blocks, ...opts });
+    T.r.resize(800, 500, 1);
+    T.shown = [];
+    return T.r.stats();
+  },
+  /** Zielstrahl in der aktuellen Welt. */
+  aim(pose, reach = 5) { return aimFrom(pose, (o, d, m) => raycast(world, o, d, m), reach); },
+  ray(o, d, m) { return raycast(world, o, d, m); },
+  glLive: () => ({ ...live }),
+  fLive: () => ({ ...flive }),
+  /** Figurenvorschau anlegen, ein paar Bilder laufen lassen, Pixel lesen, mit Aussehen und Geste wechseln, freigeben. */
+  async figure(look2, gesture) {
+    const before = { ...flive };
+    const f = mountFigure(fcanvas, { look: null, slot: 1 });
+    const read = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => {
+      const c = document.createElement('canvas');
+      c.width = fcanvas.width; c.height = fcanvas.height;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(fcanvas, 0, 0);
+      res({ px: x.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height });
+    })));
+    await sleep(200);
+    const a = await read();
+    const during = { ...flive };
+    f.setLook(look2);
+    await sleep(120);
+    const b = await read();
+    f.setGesture(gesture);
+    await sleep(700);
+    const g = await read();
+    const opaque = (img) => { let n = 0; for (let i = 3; i < img.px.length; i += 4) if (img.px[i] > 200) n++; return n / (img.px.length / 4); };
+    f.dispose();
+    f.dispose();
+    await sleep(100);
+    return { before, during, after: { ...flive }, cover: opaque(a), lookDiff: diff(a, b), gestureDiff: diff(b, g), size: [fcanvas.width, fcanvas.height] };
+  },
+  async loseContext(scene) {
+    const ext = gl.getExtension('WEBGL_lose_context');
+    const lostP = new Promise((r) => canvas.addEventListener('webglcontextlost', r, { once: true }));
+    ext.loseContext();
+    if (await Promise.race([lostP.then(() => true), sleep(3000).then(() => false)]) === false) return { error: 'kein webglcontextlost' };
+    await sleep(20);
+    const during = T.r.stats();
+    let threw = null;
+    try { T.r.draw(scene); } catch (err) { threw = String(err); }
+    const restoredP = new Promise((r) => canvas.addEventListener('webglcontextrestored', r, { once: true }));
+    ext.restoreContext();
+    if (await Promise.race([restoredP.then(() => true), sleep(3000).then(() => false)]) === false) return { during, threw, error: 'kein webglcontextrestored' };
+    await sleep(0);
+    return { during, threw, after: T.r.stats(), live: { ...live } };
+  },
+  /** Zeitmessung: Hügelgelände wie in 0B-R (12 × 3 × 12 Teilstücke), dann frames Bilder mit der Szene scene(k). */
+  async measure({ which = 'neu', frames = 150, scene }) {
+    T.create({}, which);
+    const terrain = (x, y, z) => {
+      const h = Math.floor(22 + 9 * Math.sin(x * 0.07) * Math.cos(z * 0.05) + 4 * Math.sin((x + z) * 0.15) + 2 * Math.cos(x * 0.31 - z * 0.23));
+      if (y > h) return 0;
+      return y === h ? 1 : y > h - 3 && (x * 31 + z * 17) % 7 === 0 ? 3 : 2;
+    };
+    for (let cy = 0; cy < 3; cy++) for (let cz = -6; cz < 6; cz++) for (let cx = -6; cx < 6; cx++) {
+      const b = new Uint16Array(18 ** 3), light = new Uint8Array(18 ** 3);
+      for (let y = -1; y <= 16; y++) for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) b[padIndex(x, y, z)] = terrain(cx * 16 + x, cy * 16 + y, cz * 16 + z);
+      for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) {
+        let open = true;
+        for (let y = 16; y >= -1; y--) { const i = padIndex(x, y, z); if (b[i]) open = false; light[i] = open ? 0xf0 : 0; }
+      }
+      T.r.submitChunk({ chunkPos: [cx, cy, cz], jobId: ++jobSeq, blocks: b, light });
+    }
+    await waitIdle(20000);
+    const cpu = [], sync = [];
+    const px = new Uint8Array(4);
+    for (let k = 0; k < frames; k++) {
+      await new Promise((res) => requestAnimationFrame(() => {
+        const s = scene(k);
+        const t0 = performance.now();
+        T.r.draw(s);
+        const t1 = performance.now();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);       // wartet, bis die GPU das Bild fertig hat
+        const t2 = performance.now();
+        cpu.push(t1 - t0); sync.push(t2 - t0);
+        res();
+      }));
+    }
+    const st = T.r.stats();
+    T.r.dispose();
+    const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const p95 = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length * 0.95)];
+    const tail = (xs) => xs.slice(20);
+    return { which, chunks: st.chunks, triangles: st.triangles, cpuAvg: avg(tail(cpu)), cpuP95: p95(tail(cpu)), syncAvg: avg(tail(sync)), syncP95: p95(tail(sync)) };
+  },
+};
+document.getElementById('state').remove();
+window.ready = true;
+</script>
+</body>
+</html>
