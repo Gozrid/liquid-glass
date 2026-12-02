@@ -293,6 +293,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     return Object.keys(items).sort().find((id) => items[id] > 0 && cropOfSeed(id)) || null;
   }
   /** Auslöser „Benutzen“: wirkt nach dem Zielblock (technik.md 10.7). */
+  /** Tut „Benutzen“ an diesem Ziel etwas? Die Taste gibt es nur mit der Freischaltung des Hofs (attachInput off). */
+  const usable = (t) => !!rec.ability.farm && (!!SEED_SOURCES[t.blockId] || t.blockId === 'block.soil');
   function useAct() {
     if (!target) { hud.setStatus('Dafür brauchst du etwas in Griffweite im Blick.'); return; }
     const pos = [...target.hit];
@@ -575,7 +577,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (running) target = aim(me); else { target = null; ghostTarget = null; }
     let ziel = null;
     if (suggest && aimMode === 'break') ziel = ghostTarget ? { hit: ghostTarget, adjacent: null, mode: 'break' } : null;
-    else if (target) ziel = { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' };
+    else if (target) {
+      ziel = { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' };
+      // Was sich nicht abbauen lässt, zeigt nicht „Abbauen“: „Benutzen“, wenn Q hier etwas tut, sonst nur den Namen
+      if (ziel.mode === 'break' && world.blocks.list[world.blocks.index[target.blockId]]?.breakable === false) ziel.verb = usable(target) ? 'Benutzen' : '';
+    }
     hud.setTarget(ziel);
 
     const mineHeld = heldOwn();

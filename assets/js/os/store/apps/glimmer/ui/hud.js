@@ -9,6 +9,8 @@
 //             blockId darf auch eine Kennung aus ITEMS sein (content/items.js, 10.5): Name und Farbe aus itemDef, runde Marke
 //             statt Würfelfeld, Platz mit data-kind="item" (Blöcke: data-kind="block").
 //   ziel    = { hit, adjacent, mode: 'break' | 'place', blockId? } – zeigt, welche Zelle die nächste Aktion trifft; null = neutral
+//             ziel.verb (wahlfrei, seit 1K): eigenes Verb der Zielanzeige statt „Abbauen“/„Setzen“, z. B. 'Benutzen' bei einem
+//             Block, der sich nicht abbauen, aber benutzen lässt; '' zeigt nur den Namen. Am Element steht es als data-verb.
 //   setStatus(text) zeigt eine kurze Meldung (Ablehnungskennungen aus 8.4 werden übersetzt, '' blendet aus)
 //   setPending(true) zeigt eine gesendete, noch nicht bestätigte Aktion
 //   onSlot(n)  optional: Tippen/Klicken auf einen Platz der Leiste (gleiche Bedeutung wie onAction('slot', n) aus input.js)
@@ -391,8 +393,10 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
     else { const s = slots[active]; what = s && (s.count === null || s.count > 0) ? def(s.blockId)?.name || '' : 'kein Material'; }
     // Ein Gegenstand ohne Block (Saat) wird nicht gesetzt, sondern benutzt (10.7)
     const item = mode === 'place' && !suggest && def(slots[active]?.blockId)?.kind === 'item';
-    const verb = suggest ? (mode === 'break' ? 'Vorschlag entfernen' : 'Vorschlagen') : mode === 'break' ? 'Abbauen' : item ? 'Benutzen' : 'Setzen';
-    aim.replaceChildren(verb, what ? ' · ' : '', what ? h('em', what) : '');
+    const own = !suggest && typeof target.verb === 'string';                 // die Sitzung nennt das Verb selbst (ziel.verb)
+    const verb = own ? target.verb : suggest ? (mode === 'break' ? 'Vorschlag entfernen' : 'Vorschlagen') : mode === 'break' ? 'Abbauen' : item ? 'Benutzen' : 'Setzen';
+    aim.replaceChildren(verb, verb && what ? ' · ' : '', what ? h('em', what) : '');
+    aim.dataset.verb = verb;
     aim.classList.add('is-on');
   }
   function dropStep() {
