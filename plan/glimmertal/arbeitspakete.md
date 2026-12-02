@@ -1,0 +1,117 @@
+# Glimmertal · Arbeitsaufträge für parallele Umsetzung
+
+Ein Arbeitsauftrag besteht aus einer Tabellenzeile, dem zugehörigen Schnittstellenabschnitt und dem Prüftor. Die Hauptsitzung übernimmt die Integration (I). Die übrigen Zeilen lassen sich einzeln an Subagents geben. Der Nutzer testet zunächst ausschließlich auf seinem Rechner. [Paketbaum und Schnittstellen](technik.md) · [Spielziele und Abnahme](../glimmertal.md)
+
+## 1 · Verteilen und zusammenführen
+
+1. **Startstand herstellen.** I übernimmt zuerst 0A, macht den lokalen Store-Einstieg benutzbar und nennt den lokalen Basis-Commit sowie die Pfade zum Prüfordner und zum Testort. Der Basis-Commit enthält die aktuelle Planung. Eine Arbeitskopie von einem älteren Stand kennt sonst diese Verträge nicht.
+2. **Schreibbereich vergeben.** Jeder Auftrag unten besitzt bestimmte Dateien. Pfade beziehen sich auf `assets/js/os/store/apps/glimmer/`, sofern kein anderer Ausgangspunkt genannt ist. Der Baum in `technik.md` ordnet jede Produktionsdatei einem Eigentümer zu. Nur I schreibt den Spiele-Katalog, `glimmer.js`, `session.js`, `versions.js` und `content/catalog.js`. S besitzt `sim/actions.js`. Fachpakete liefern Funktionen und Aktionsarten an diese beiden Stellen. Die Integration registriert sie beim Zusammensetzen. Neue Quelldateien erscheinen im Übergabebericht mit ihrem relativen `parts`-Pfad.
+3. **Arbeitskopien trennen.** Pro gleichzeitig aktivem Auftrag einen lokalen Branch `glimmer/<paket>` und eine Arbeitskopie `.claude/worktrees/glimmer-<paket>/` vom angegebenen Basis-Commit anlegen. Paketnamen dafür kleinschreiben, etwa `glimmer/0b-w`. Port 8000 gehört zur Integration. Jeder gleichzeitig laufende Testserver bekommt einen eigenen freien Port ab 8001 und bindet an `127.0.0.1`. Wer einen Nachfolger braucht, integriert den benötigten Vorgänger oder bekommt den neuen gemeinsamen Basis-Commit.
+4. **Gegen die Schnittstelle entwickeln.** Ein Paket darf seine isolierte Prüfung beginnen, sobald seine Zeile startet. Fehlt das Nachbarpaket, verwendet der Test einen kleinen Ersatz mit der festgelegten Schnittstelle. Dafür liegen der Hofweg-Testort, ein Paar Beispielaktionen und ein steuerbarer Testtransport im Prüfordner. Die Produktivdateien importieren ausschließlich ausgelieferte Module. Das Prüftor benennt, wann der Zusammenschluss gegen die echten Nachbarn fällig ist.
+5. **Änderung eines Vertrags.** Der Lieferant meldet I die konkrete Signatur, ein Datenbeispiel, den Anlass und die betroffenen Nachbarpakete. I aktualisiert Spezifikation und Prüfdaten zusammen und gibt den neuen Basisstand weiter. Unabhängige Arbeit läuft weiter. Bei Konflikten in einer gemeinsam benötigten Datei führt deren Eigentümer die Änderung zusammen.
+6. **Übergabe.** Jedes Paket meldet Basis- und Ergebnis-Commit, geänderte Dateien, neue Exporte und `parts`, genaue Testaufrufe und Ergebnisse sowie offene Integrationsfälle. I übernimmt den lokalen Commit, verbindet die Module und wiederholt die betreffenden Prüfungen auf dem integrierten Stand. Beim nächsten Store-Test Version und Offline-Bestand gemeinsam prüfen. Alle Branches und Zusammenführungen bleiben lokal.
+
+**Startauftrag zum Kopieren**
+
+> Übernimm Paket **<ID>** aus diesem Dokument am lokalen Basis-Commit **<SHA>**. Lies den Eintrag, den Paketbaum und die darin genannten Verträge. Bearbeite die zugewiesenen Dateien in **<Arbeitskopie>**, prüfe mit **<Testwurzel und Port>** und liefere die Übergabe aus Punkt 6. Melde nötige Änderungen an gemeinsam genutzten Schnittstellen mit einem Beispiel an die Integration. Ziel ist das Prüftor deiner Zeile.
+
+## 2 · Prüfumgebung auf dem gemeinsamen Rechner
+
+Die Wurzel `.claude/` ist bereits von Git ausgenommen. Eine neue Arbeitskopie bekommt die vorhandenen Browserwerkzeuge und Testdateien daher nicht durch einen Checkout. 0A richtet im **Hauptcheckout** einen Prüfordner `.claude/glimmer-tests/` ein. Alle Aufträge verwenden dessen absoluten Pfad. Jeder schreibt in seine eigenen Testdateien und nach `out/<paket>/`. Die Tests laden Produktionscode aus der **zu prüfenden Arbeitskopie**, die Browser den Server dieser Kopie. I pflegt den gemeinsamen Unterbau. [Bestehende stumme Browserprüfungen](../klangschmiede.md)
+
+```text
+.claude/glimmer-tests/
+  lib.mjs                         Serveradresse, stumme Browserkontexte, Fehlerprotokoll
+  fixtures/place-edge-v1.json      Ort über zwei Teilstücke mit benanntem Eingang
+  fixtures/actions-v1.json         konkurrierende und wiederholte Bauwünsche
+  fixtures/transport.mjs           Zustellung, Abbruch, erneute Zustellung im Test steuerbar
+  fixtures/saves/                  ab Phase 1 je ausgelieferter Speicherfassung ein Beispiel
+  unit/<paket>.test.mjs            pure Funktionen, Serialisierung, deterministische Regeln
+  browser/<paket>.mjs              lokale Prüfungen mit echter App oder Paket-Testseite
+  out/<paket>/                     Prüfergebnis, Messwerte, bei Sichtprüfungen Bildschirmfoto
+```
+
+Vorgesehener Aufruf aus der jeweiligen Arbeitskopie (Beispiel für 0B-W). `GLIMMER_TESTS` ist der bei der Zuteilung mitgegebene absolute Prüfordner im Hauptcheckout.
+
+```sh
+export GLIMMER_ROOT="$PWD"
+export GLIMMER_URL=http://127.0.0.1:8001
+node --test "$GLIMMER_TESTS/unit/0b-w.test.mjs"
+```
+
+Der Browserlauf erfolgt entsprechend mit `node "$GLIMMER_TESTS/browser/0e.mjs"` gegen den bereits laufenden Integrationsserver. `lib.mjs` nutzt die lokal vorhandenen Playwright-Werkzeuge wie bei der Klangschmiede. Das Testprogramm setzt die Testwelt und Eingaben fest, sammelt Konsolenfehler und schaltet Audio stumm. A und B laufen in zwei Browserkontexten mit getrennten Speichern. Bei Neustartprüfungen werden die beiden Profile tatsächlich wieder geöffnet. Für den lokalen Store-Test gehen beide über `os.html` und die Store-Oberfläche. Ein einzelnes Paket darf die eigene Testseite oder `?dev=glimmer` nutzen.
+
+## 3 · Phase 0 im Detail
+
+**Erste Verteilung nach 0A.** Bei drei freien Subagents zuerst **0B-W** (Welt), **0B-R** (Darstellung) und **0D-N** (Verbindung) vergeben. Alle drei können anhand desselben Testorts unabhängig liefern. Bei weiteren Slots sind auch 0B-U, 0B-S, 0C-P und der Datenanteil von 0C-B startfähig. Wenn ein Slot frei wird, zuerst die noch fehlenden Lieferungen für den sichtbaren Hof und den Baumeister besetzen. I integriert währenddessen lauffähige Teilergebnisse.
+
+| Paket | Start / echte Nachbarn für die Abnahme | Schreibbereich und Lieferung | Prüftor |
+| --- | --- | --- | --- |
+| 0A · Store und Prüfbasis (I) | Erster Auftrag | `../glimmer.js`, `session.js`, `versions.js`, `ui/start.js`, `../../catalog/spiele.js` (genauer Pfad siehe Baum), gemeinsamer Testunterbau. Lokalen Eintrag und benutzbares Startfenster anlegen. | Im frischen Profil laden, öffnen, schließen und erneut öffnen. `registry.files('glimmer')` entspricht allen ausgelieferten App-Dateien. Die vier Beispielblöcke sind als Testpalette verfügbar. |
+| 0B-W · Welt (W) | Start nach 0A, isoliert abnehmbar | `content/blocks.js`, `world/coords.js`, `world/terrain.js`, `world/chunks.js`, `world/collision.js`. Liefert Blockpalette, deterministische Welt, Raycast, Körperkollision und Mesh-Eingabe. | `unit/0b-w.test.mjs` prüft Chunkgrenzen bei −1/0 und 15/16, gleiche Welt bei umgekehrter Ladereihenfolge, Luftzelle im Bauplan und betroffene Nachbarchunks bei Änderung. |
+| 0B-R · Darstellung (R) | Start nach 0A mit Testfeldern, echte Randszene mit 0B-W | `render/renderer.js`, `render/mesh.js`, `render/mesh-worker.js`, `render/atlas.js`, `render/camera.js`, `render/actors.js`. Erst sichtbare Flächen und zwei einfache Figuren, dann Worker und Kamera verbinden. | Einzelblock hat sechs Außenflächen, zwei opake Nachbarn zusammen zehn, auch über die Chunkgrenze. Alte Worker-Antwort nach neuer Änderung verwerfen. Ein echtes Browserfenster zeichnet die Randszene und gibt beim Schließen Ressourcen frei. |
+| 0B-U · Bedienung (U) | Start nach 0A, sichtbarer Bauvorgang mit W und R | `ui/input.js`, `ui/hud.js`. Zielvorschau, Bewegungsachsen, getrennte Auslöser fürs Abbauen und Setzen, einfache Touch-Flächen für die Machbarkeitsprobe. | Gedrückte Bewegung endet bei Fokusverlust. Eine Betätigung erzeugt genau eine Aktion. Beim Blick auf den Testort markiert Abbauen den Treffer, Setzen die Nachbarzelle. |
+| 0B-S · Spielregeln (S) | Start nach 0A, abschließende Prüfung mit Kollision aus 0B-W | `sim/actions.js`, `sim/movement.js`, `sim/inventory.js`. Minimalbestand und Bewegungszustand für zwei Figuren. | Dieselbe Aktion zweimal senden, zwei Figuren auf dasselbe Ziel setzen lassen, unerreichbares Ziel versuchen. In allen Fällen stimmen verbrauchtes Material, bestätigte Revision und Blockbestand. |
+| 0C-P · Editorablage (P) | Start nach 0A, Speicherprobe im Editor mit 0C-B | `save/db.js`, `save/drafts.js`. Ein Ortsentwurf lässt sich atomar unter seiner Orts-ID ersetzen und lesen. | Speichern, Datenbank schließen, neu öffnen. Absichtlicher Transaktionsabbruch beim Ersetzen lässt die vorherige Fassung ladbar. |
+| 0C-B · Baumeister (B) | Datenmodell ab 0A, Rundgang mit W, R, U und P | `place-format.js`, `builder/draft.js`, `builder/editor.js`, `content/places/weidenhang.js`. Reines `validatePlace` für alle Verbraucher, Palette, Setzen/Entfernen, Undo/Redo, Entwurf sichern, Rundgang und Übergabe des Entwurfs an eine Testwelt. | Hofweg versetzen, zurücknehmen, wiederholen, speichern und neu öffnen. Export/Import des Bauplans erhält Anker und explizite Luftzellen. Der erste reale Rundgang nutzt denselben Renderer und dieselbe Kollision wie die Partie. |
+| 0D-N · Verbindung (N) | Ab 0A unabhängig von der 3D-Welt | `net/invite.js`, `net/peer.js`, `net/protocol.js`, `net/sync.js`, `ui/lobby.js`. Zweierverbindung, erste Begrüßung und Abgleich einer flüchtigen Welt inklusive ausgewähltem Ortsentwurf. | Zwei lokale Browserprofile tauschen echte Einladung und Antwort aus. Rollen tauschen, Verbindung abbrechen, neue Einladung verwenden. Falsche Antwort, dritte Verbindung und inkompatible Version ergeben einen verständlichen Zustand in der Lobby. |
+| 0E · Integration und Koop (I) | Store und Zweierverbindung nach A+N, begehbarer Hof nach W+R+U+S, Baumeister nach B+P sowie W+R+U. Endabnahme nach allen Paketen | `session.js`, `ui/start.js`, `content/catalog.js`, Katalog und `browser/0e.mjs`. Die Lieferungen schrittweise in den lokalen Store aufnehmen. | Profil A versetzt den Hofweg. B tritt mit eigenem Speicher bei und sieht ihn. Gleichzeitig setzen, trennen, wieder beitreten und Rollen tauschen. App und Worker aus dem Offline-Cache starten. Ergebnisse pro Teilschritt protokollieren. |
+
+Beim Feature-Zusammenschluss meldet jeder Lieferant seine echte Exportliste. Ein Agent für 0B-R kann seinen isolierten Mesh-Test abschließen, während W noch liefert. Den gemeinsamen Randtest übernimmt I erst mit beiden Ergebnis-Commits. Dasselbe Verfahren gilt für Editor/Speicher und Netzwerk/Simulation.
+
+```mermaid
+flowchart LR
+    A["0A · Store und Prüfdaten"] --> W["0B-W · Welt"]
+    A --> R["0B-R · Renderer"]
+    A --> U["0B-U · Bedienung"]
+    A --> S["0B-S · Simulation"]
+    A --> B["0C-B · Baumeister"]
+    A --> P["0C-P · Entwurfsablage"]
+    A --> N["0D-N · Verbindung"]
+    W & R & U & S --> Hof["Hof begehen und bauen"]
+    Hof & B & P --> Editor["Hofentwurf sichern und öffnen"]
+    Hof & N --> Koop["Zu zweit bauen"]
+    Editor & Koop --> E["0E · Geänderten Hof im Koop prüfen"]
+```
+
+## 4 · Phasen 1 bis 7 verteilen
+
+Jede Gruppe startet mit dem integrierten Vorphasenstand. Innerhalb einer Phase dürfen die Zeilen mit getrennten Schreibbereichen gleichzeitig beginnen. Die dritte Spalte bezeichnet den Zeitpunkt, ab dem ein echter gemeinsamer Lauf sinnvoll ist. **I** besitzt in jeder Phase den Anschluss an Sitzung, Inhaltskatalog und Store sowie den Enddurchlauf aus Abschnitt 11 des Spielplans.
+
+| Auftrag | Exklusiver Schreibbereich und Ergebnis | Abhängigkeit und Abnahme |
+| --- | --- | --- |
+| 1P · Welt dauerhaft speichern | `save/db.js`, `save/world-store.js`, `save/codec.js`, `save/migrations.js`. Export, Import, Vergleich paralleler Schreibvorgänge, geprüfte Sicherung. | Auf Phase 0 aufsetzen. Nach Neustart identischer Hash. Abgebrochener oder konkurrierender Schreibvorgang zerstört den letzten Stand nicht. Musterwelt im Prüfordner hinterlegen. |
+| 1N · Dauerhafte Wiederaufnahme | `net/sync.js`, `net/protocol.js`, `ui/lobby.js`. Vergleich der Historie, Quittungen und vollständige Übertragung großer Zwischenstände. | Zuerst Speicherersatz, anschließend 1P. Älteres Profil eröffnet, erhält den neueren Stand und wird Gastgeberin. Divergierende Stände und Unterbrechung einer Teilübertragung nachstellen. |
+| 1W · Lichtausbreitung | `world/light.js`, `world/chunks.js`. Sonnenzugang, lokales Licht und Aktualisierung über Grenzen. | 0B-W. In der Testhöhle eine Lampe setzen und entfernen, Dach öffnen und schließen. Jeweils die erwartete Änderung auf beiden Seiten einer Chunkgrenze prüfen. |
+| 1R · Grafik und Kameras | `render/`. Lichtwerte, Tag und Nacht, zwei Kameraarten, gestaltete Figuren und Gesten darstellen. | Schnittstelle aus 1W, später echte Lichtprobe. Hofweg nachts ablaufen. Tiefe Höhle ohne und mit Laterne vergleichen. Beide Kameras treffen denselben Zielblock. |
+| 1U · Figuren und Oberfläche | `ui/input.js`, `ui/hud.js`, `ui/avatar.js`, `ui/photo.js`. Touch, Editor, Gestenrad, Aufnahme. | Mit 1R und 1S in der Sitzung prüfen. Beide Profile sehen und behalten die gestaltete Figur. Touch-Probe vorerst lokal simulieren, später auf dem iPad wiederholen. Foto in fableOS öffnen. |
+| 1S · Zeit und Spielzustand | `sim/clock.js`, `sim/actions.js`, `sim/inventory.js`, `sim/movement.js`, `sim/building.js`. Gemeinsame Zeit, Inventare, Gesten und Geisterblöcke. | Mit 1N/P: Pause stoppt Zeit und Fortschritt, Rollenwechsel erhält beide Inventare, eine angenommene Bauvorlage verbraucht einmal Material. |
+| 2F · Hofleben | `sim/farm.js`, `content/farm.js`. Felder, Jahreszeiten, Wetterfolgen, Tiere und Hofereignisse. | Uhr aus 1S. Festes Testjahr mit Regen, Ernte, Futter und vier Saisonwechseln durchlaufen. |
+| 2FW · Wasser | `sim/water.js`. Quellen, Gefälle, begrenzte horizontale Ausbreitung und Rückgang. | Beginnt parallel zu 2F. Graben über einen Rand öffnen, verschließen, speichern und wieder laden. Beide Profile haben denselben Wasserlauf. |
+| 2K · Herstellen und Verkaufen | `sim/crafting.js`, `sim/trade.js`, `content/recipes.js`. Handwerk, Kochen, Werkzeugstufen und nächtlicher Versand. | Nutzt feste Inhalts-IDs aus der Phasenübergabe. Mit 2F und 1S Ernte verarbeiten und verkaufen, Erlös einmal gutschreiben. |
+| 2T · Hofklang | `audio/sounds.js`, `audio/music.js`. Ereignistöne und Musik aus Code. | Ereignisse anfangs aus Prüfdaten. Im integrierten Spiel löst eine bestätigte Aktion genau einen Klang je Gerät aus. Automatische Läufe bleiben stumm. |
+| 2B · Hofbauplan | `content/places/weidenhang.js`, `builder/editor.js`, `builder/draft.js`. Vollständiger Hof, Flächenauswahl und Versetzen samt Ankern. | Parallel zur Simulation. Im Frühstand eine eigene Testwelt bewahren und eine neue mit dem vollständigen Hof anlegen. |
+| 3D · Dorfbewohner und Alltag | `sim/village.js`, `content/people/`. Zwölf Personen mit Tageszielen, Handelsschnittstelle, Freundschaft und Nebenaufträgen. | 3B liefert Ankernamen zu Phasenbeginn. Alle Tagesrouten und gemeinsamer Ruf werden mit dem ausgelieferten Ort geprüft. |
+| 3B · Lindhain | `content/places/lindhain.js` sowie bei Bedarf `builder/`. Gebäude und begehbare Routen anlegen. | Parallel zu 3D. Eingang samt Haus versetzen, Ortsentwurf im Koop laden, Bewohner erreicht den versetzten Eingang. |
+| 3K · Dorfläden | `sim/trade.js` und `content/recipes.js` um Sortiment und Freischaltungen ergänzen. | Stabile Personen- und Waren-IDs mit D abstimmen. Ein gleichzeitiger Kauf darf das gemeinsame Guthaben nur entsprechend den erfolgreichen Käufen belasten. |
+| 4G · Prolog, Altwald und Kapitelregeln | `sim/story.js`, `sim/encounters.js`, `content/chapters/{prolog,altwald}.js`, `content/places/altwald.js`. Datenoperationen, kooperative Rätsel, Formstab-Freischaltung, friedlicher Wächter. | Spielbare Beispiele und feste IDs zu Phasenbeginn an 4U, 4S, 4P. Abweichende Entscheidungen, Unterbrechung und doppelte Zustimmung dürfen nur einen Abschluss erzeugen. |
+| 4U · Tagebuch und Karte | `ui/journal.js`, `ui/hud.js`. Gemeinsamen Stand lesen, Einzelwahl absenden, Wiederholung beim Start anbieten. | Mit Prüfdaten beginnen, mit 4G prüfen. Beide Spielerinnen sehen die jeweils andere Wahl und können sich einigen. |
+| 4S · Glimmerfaden und Formstab | `sim/building.js`, `sim/actions.js`. Ziele beider Figuren und Linien-/Flächenbau prüfen und atomar anwenden. | Mit 4G: vor Freischaltung ablehnen, nach Freischaltung Reichweite und gesamten Materialbedarf vor dem ersten Block prüfen. |
+| 4P · Bestehende Höfe migrieren | `save/migrations.js` und alte Spielstände im Prüfordner. Neue Kapitelanker, Ersatzplatz und Prolog einmalig einfügen. | Mit Ortsdaten aus 4G einen selbst bebauten Altstand zweimal laden. Stall, Inventar und Figurennamen bleiben erhalten. |
+| 5SEE · Spiegelsee | `content/places/spiegelsee.js`, `content/chapters/spiegelsee.js`. See, Schleusenrätsel und Erwerb der Wasserform. | Parallel zu BERG/MOOR gegen Kapitelformat aus Phase 4. Schleuse von beiden Seiten bedienen und die erworbene Quelle am Hof setzen. |
+| 5BERG · Kammgebirge | `content/places/kammgebirge.js`, `content/chapters/kammgebirge.js`. Mine, Halle und Steinruf. | Wände und Licht der Mine im echten Renderer prüfen. Gelände nach dem gemeinsamen Wächter heben und senken, danach mit vertauschten Rollen laden. |
+| 5MOOR · Dämmermoor | `content/places/daemmermoor.js`, `content/chapters/daemmermoor.js`. Nebel, Wächterin und Lichtsaat. | Friedliche und reguläre Lösung führen zum selben Abschluss. Am Hof gesetzte Lichtsaat bleibt nach Wiederaufnahme wirksam. |
+| 5G · Neue Kapiteloperationen | `sim/story.js`, `sim/encounters.js`. Ergänzt die von SEE, BERG und MOOR benötigten Kapitelbedingungen und Rätseloperationen. | Die drei Gebiete liefern ihre kleinsten Prüfszenen zu Beginn. Für jede Szene prüfen, dass friedliche und reguläre Lösung dieselbe Gabe freischalten. |
+| 5S · Gaben anwenden | `sim/building.js`, `sim/actions.js`. Zielwahl und atomare Bauaktionen für Wasserform, Steinruf und Lichtsaat. | Von jedem Gebiet ein Beispiel am Hof durchspielen. Vor der Freischaltung ablehnen, danach auch über eine Teilstückgrenze korrekt anwenden. |
+| 5F · Quellen und Pflanzenwirkung | `sim/water.js`, `sim/farm.js`. Gesetzte Quellen und die Wirkung der Lichtsaat auf Pflanzen berechnen. | Mit 5S eine Quelle und eine Lichtsaat am Hof setzen. Nach Gastgeberwechsel stimmen Wasserlauf und Wachstumsfortschritt überein. |
+| 6FIN · Himmelsinseln und Finale | `content/places/himmelsinseln.js`, `content/chapters/finale.js`. Ballon, finale Kooperation, Rückkehr zum Hof. | Nach Phase 5, parallel zu 6D und 6S. Beide Spielweisen bis zum Abspann und in die fortgesetzte Partie durchlaufen. |
+| 6D · Folgejahr | `content/chapters/folgejahr.js`, `content/people/`, `sim/village.js`. Feste des Folgejahrs, freigeschaltete Nebengeschichten und Tagesabläufe. | Abschlussereignis mit FIN vereinbaren. Nach Gastgeberwechsel sind Feste und bereits abgeschlossene Geschichten korrekt vermerkt. |
+| 6S · Freies Formen | `sim/building.js`, `sim/actions.js`. Blaupausen kopieren und spiegeln, große Bauaktionen in begrenzten Gruppen darstellen. | Mit dem Kapitelabschluss freischalten. Eine umfangreiche Änderung bleibt für Inventar, Speichern und Wiederholen eine fachliche Aktion. |
+| 7Q · Abnahme | Eigenes lokales Prüfpaket sowie Protokoll und Messwerte. | Kontrollierter Store-Update-Lauf von jeder Musterfassung zur Vollversion, beide Gastgeberrollen, Unterbrechung, Offline-Start und ganzer Spielverlauf. Reale Geräte separat als gemessen oder ausstehend kennzeichnen. |
+| 7I · Vollversion im lokalen Store | I führt Fehlerkorrekturen der Eigentümer zusammen und pflegt `catalog/spiele.js` und `README.md`. | Abnahme von 7Q auf dem lokalen Gesamtstand wiederholen. Eine externe Veröffentlichung ist eine spätere Nutzerentscheidung. |
+
+**Zusätzliche Integrationslieferungen.** In den Phasen 2–6 liefert U die Bedienung der neu hinzukommenden Werkzeuge, Verkäufe und Kapitel über seine UI-Dateien. R zeichnet neue Wesen, Werkzeuge, Gewässer oder Effekte über seine Renderdateien. In den Phasen mit neuen Bestandsänderungen übernimmt S die Registrierung in `sim/actions.js`, soweit sie noch in keinem S-Auftrag der Phase enthalten ist. Änderungen an zusätzlichen Kapiteloperationen liegen bei G, neue versionsgebundene Inhaltsmigrationen bei P. I vergibt diese Ergänzungen mit dem konkreten Anwendungsfall an die jeweiligen Eigentümer. Ein Beispiel für Phase 2 ist „Rezept auswählen → kochen → beide sehen die geänderten Zutaten“. Die Abnahme verwendet die Spieloberfläche und die [Spielziele der jeweiligen Phase](../glimmertal.md).
+
+## 5 · Wann ein Paket fertig ist
+
+Der Einzelbericht benennt den letzten tatsächlich ausgeführten Test und seine Umgebung. Für das integrierte Prüftor lädt I die App wie eine Spielerin aus dem lokalen Store und prüft das Zusammenspiel der echten Module. Ein Protokoll mit Ersatztransport belegt die Ordnung der Nachrichten. Der getrennte Durchlauf mit einer echten WebRTC-Verbindung zwischen zwei Browserprofilen belegt den Codeaustausch, Abbruch und Wiederanlauf. Nach Phase 0 hält I fest, welche Zielwerte auf dem Rechner erreicht wurden und welche Messung auf dem iPad Air noch aussteht.
