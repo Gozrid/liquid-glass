@@ -158,7 +158,7 @@ test('codec: validateWorld prüft jedes Feld', () => {
   bad((c) => { c.rev = 1.5; }, 'rev', 'bad_rev');
   bad((c) => { c.places = {}; }, 'places', 'bad_place');
   bad((c) => { c.places[0].origin = [0, 0]; }, 'places[0].origin', 'bad_place');
-  bad((c) => { c.places.push(structuredClone(c.places[0])); }, 'places[1].place.id', 'duplicate_place');
+  bad((c) => { c.places.push(structuredClone(c.places[0])); }, `places[${cp.places.length}].place.id`, 'duplicate_place');   // die Welt hat Hof und Stollen
   bad((c) => { c.places[0].place.format = 2; }, 'places[0].place.format', 'unsupported_format');
   bad((c) => { c.blockEdits[0].pos = [0.5, 1, 2]; }, 'blockEdits[0]', 'bad_edit');
   bad((c) => { c.blockEdits[0].extra = 1; }, 'blockEdits[0]', 'bad_edit');
