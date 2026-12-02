@@ -23,7 +23,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** 0E, Teilschritt „Hof begehen und bauen“: `play.js` und `session.js` aus `plan/glimmertal/.lokal/entwurf-0e/` in den Hauptstand holen und an die echten Exporte anpassen. Danach 0C-B Stufe 2 (Editor und Rundgang) vergeben.
+**Nächster Umsetzungsauftrag:** 0E. Partie und Sitzung sind verdrahtet (Store-Fassung 0.2). Offen: `browser/0e.mjs` mit zwei Profilen über den Store (Hof begehen, zu zweit bauen, trennen und wieder beitreten, Rollen tauschen, Offline-Start mit Worker). Danach die Lieferung 0C-B Stufe 2 integrieren und den Baumeister in `session.js` anschließen (`features.build`, `openDb`, Entwürfe, Testwelt).
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
@@ -41,7 +41,8 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 0B-U · Bedienung | `0b-u/` | `glimmer/0b-u` | 8004 | abgehakt am 02.12.2026 |
 | 0B-S · Spielregeln | `0b-s/` | `glimmer/0b-s` | 8005 | abgehakt am 02.12.2026 |
 | 0C-P · Editorablage | `0c-p/` | `glimmer/0c-p` | 8006 | abgehakt am 02.12.2026 |
-| 0C-B · Baumeister, Stufe 1 | `0c-b/` | `glimmer/0c-b` | 8007 | abgehakt am 02.12.2026, Stufe 2 folgt nach W, R und U |
+| 0C-B · Baumeister, Stufe 1 | `0c-b/` | `glimmer/0c-b` | 8007 | abgehakt am 02.12.2026 |
+| 0C-B · Baumeister, Stufe 2 (Editor und Rundgang) | `0c-b2/` | `glimmer/0c-b2` | 8001 | läuft seit 02.12.2026, Basis „Glimmertal 0E: Vertrag für Spielfläche und Editor“ |
 
 - [x] Idee und Eckdaten abgestimmt (02.12.2026)
 - [x] Konzept freigegeben, offene Fragen beantwortet (02.12.2026)

@@ -16,7 +16,8 @@ assets/js/os/store/
         ├── session.js            [I] Sitzungszustände und Verdrahtung
         ├── versions.js           [I] unterstützte Protokoll-, Welt- und Ortsformate
         ├── state.js              [I] Zwischenstand anlegen, kanonische Form, Fingerabdruck, flüchtiger Speicher (bis 1P)
-        ├── play.js               [I] laufende Partie: Bildschleife, Teilstücke nachladen, Eingabe zu Aktionen, Nachrichten
+        ├── stage.js              [I] Spielfläche: Zeichenfläche, Renderer, Kamera, Teilstücke nachladen (Partie und Baumeister)
+        ├── play.js               [I] laufende Partie: Bildschleife, Eingabe zu Aktionen, Nachrichten
         ├── place-format.js       [B] reine Ortsprüfung für Editor, Generator und Datei-Import
         ├── world/                [W] Daten und Abfragen der Blockwelt
         │   ├── coords.js             Weltgrenzen, Teilstücke, lokale Indizes
@@ -410,6 +411,29 @@ Festlegungen aus der Lieferung 0C-B, Stufe 1 (02.12.2026):
 - **Exportdatei.** `encodePlace` schreibt die Hülle `{ "type": "glimmertal.place", "format": 1, "place": PlaceV1 }`. `decodePlace` liest die Hülle und ein bloßes PlaceV1. Ein Weltdokument lässt sich so nicht mit einer Ortsdatei verwechseln.
 - **Anker.** Ein Anker bezeichnet die Zelle, in der eine Figur mit den Füßen steht, auch bei `path`. Erlaubt sind nur die Arten aus `ANCHOR_KINDS`. Ein Paket, das eine neue Art braucht, meldet sie an B. B hängt sie an, die Integration trägt sie hier nach.
 - **Ursprung des Hofs.** `WEIDENHANG_ORIGIN` bleibt bei der Ortsdatei. `content/catalog.js` verwendet diesen Export, statt die Zahl zu wiederholen.
-- **Offen für 0C-B Stufe 2.** Ankeranzeige im Renderer (`marks` mit `kind: 'anchor'` und `anchorKind`) und Editorauslöser in der Bedienung (`onAction('undo' | 'redo' | 'mode')`, senkrechte Achse für freies Bauen). Beides wird mit den Lieferungen 0B-R und 0B-U entschieden.
+- **Für 0C-B Stufe 2 entschieden (02.12.2026).** Der Renderer zeichnet `marks` mit `kind: 'anchor'` und `anchorKind`. Die Bedienung meldet mit der Option `editor: true` zusätzlich `onAction('undo' | 'redo' | 'mode')` und eine senkrechte Achse `up` in `onMove`. Ohne die Option bleibt alles wie in 8.5 und 8.6. Paket B setzt beide Erweiterungen mit Stufe 2 um.
+
+### 8.9 · Spielfläche und Baumeister-Editor
+
+```text
+stage.js [I]        createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', label, dataset }) → stage
+                    stage.el · stage.canvas · stage.renderer · stage.camera
+                    stage.look(pose) → camera · stage.draw({ actors, marks, sky, time }) · stage.frame({ pose, … }) → camera
+                    stage.dirty(chunks) · stage.raycast(origin, direction, max) · stage.stats() · stage.dispose()
+builder/editor.js   mountEditor(root, { blocks, shipped, origin, drafts, meta, onBack, onTestWorld }) → { dispose, debug }
+  root              Ebene der Sitzung unter Menü und Lobby. Der Editor legt darin über createStage seine Fläche an.
+  shipped           mitgelieferter Ort (PlaceV1): Ausgangspunkt ohne gesicherten Entwurf und Ziel von „Zurücksetzen“
+  origin            Ursprung des Orts in der Editorwelt, für den Hof WEIDENHANG_ORIGIN
+  drafts            Ablage aus createDrafts({ db, validatePlace, blocks })
+  meta              { seed, generator, bounds } der Editorwelt
+  onBack()          zurück ins Startmenü; der Editor fragt bei ungesicherten Änderungen vorher nach
+  onTestWorld(place)   „Testwelt mit diesem Entwurf anlegen“: die Sitzung öffnet damit eine neue Welt
+```
+
+- **Spielfläche.** Partie und Editor zeichnen über `stage.js`. Die Fläche `.glim-play` trägt Zeichenfläche, Touch-Ebene und HUD. `look` führt die Kamera nach und lädt Teilstücke um sie herum, `dirty` reicht geänderte Teilstücke neu ein.
+- **Eigene Weltkopie.** Der Editor hält eine Welt aus `createWorld` mit genau einem Ort. Jede Änderung am Entwurf geht über `draft.apply`, danach `world.setPlaces` und `stage.dirty`.
+- **Zwei Arten.** `build` ist freies Fliegen ohne Kollision mit senkrechter Achse. `walk` ist der Rundgang mit `stepActor`, `moveBody` und `BODY` wie in der Partie. In beiden lässt sich setzen und abbauen.
+- **Abbauen im Editor.** Liegt an der Zelle ein Eintrag des Bauplans, entfernt Abbauen ihn (`blockId: null`), der Untergrund erscheint wieder. Liegt dort nur Untergrund, setzt Abbauen eine ausdrückliche Luftzelle. Zellen außerhalb der Ortsgröße bleiben unverändert und der Editor meldet das.
+- **Sichern.** „Entwurf sichern“ zeigt „Gesichert“ erst nach dem aufgelösten `putDraft` und ruft dann `markSaved()`. Export und Import nutzen `encodePlace` und `decodePlace`. Ein Fehler beim Import zeigt `err.message`, der Entwurf bleibt stehen.
 
 `blockId: null` entfernt die Zelle (der Untergrund erscheint wieder), `'block.air'` setzt eine ausdrückliche Luftzelle. `toPlace()` sortiert Zellen nach y, z, x und Anker nach ID. `loadDraft` liefert `null`, wenn es keinen Entwurf gibt. Die Ablage speichert die normalisierte Form von `validatePlace` und prüft sie beim Laden erneut. Die Normalisierung muss deshalb bei wiederholter Anwendung dasselbe Ergebnis liefern. Innerhalb von `fn` nur auf Anfragen der Transaktion warten, sonst endet sie vorzeitig (`tx_inactive`).
