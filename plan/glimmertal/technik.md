@@ -52,6 +52,7 @@ assets/js/os/store/
         │   ├── drafts.js             Entwürfe des Baumeisters
         │   ├── world-store.js        Weltköpfe, Zwischenstände, Änderungsjournal
         │   ├── codec.js              validiertes Dateiformat und Zustandsfingerabdruck
+        │   ├── backup.js             vollständigen Profilbestand für die fableOS-Sicherung lesen und einspielen
         │   └── migrations.js         Speicherfassungen und neue Kapitel einfügen
         ├── builder/              [B] Ortseditor
         │   ├── draft.js              Ortsformat, Prüfung und rücknehmbare Änderungen
@@ -82,6 +83,7 @@ assets/js/os/store/
             │   ├── daemmermoor.js [MOOR]
             │   └── himmelsinseln.js [FIN]
             └── chapters/             Ziele, Dialoge, Rätsel und Freischaltungen
+                ├── fadenprobe.js [G] Hofprobe als eigene Testwelt ab 1K
                 ├── prolog.js     [G]
                 ├── altwald.js    [G]
                 ├── spiegelsee.js [SEE]
@@ -90,6 +92,8 @@ assets/js/os/store/
                 ├── finale.js     [FIN]
                 └── folgejahr.js  [D]
 ```
+
+Außerhalb des App-Pakets betreut I für 1B den Anschluss in `assets/js/os/apps/settings.js`. Die projektbegleitenden Quellen, Prüfdaten und Ergebnisse folgen der [Ablage im Planordner](../README.md). Jede Arbeitskopie verwendet ihre eigene Fassung von `plan/glimmertal/tests/`; Übergaben und Laufbelege werden mit der Lieferung übernommen.
 
 **Importregeln.** `session.js` erzeugt die Instanzen pro Fenster und verbindet sie über Funktionsparameter. `content/` enthält Daten. `world/` und die Rechenregeln in `sim/` dürfen reine Daten und Funktionen importieren. Sie sind in Node ohne DOM, WebGL, IndexedDB und Netz ladbar. `mesh-worker.js` importiert nur die reine Mesh-Berechnung und deren reine Abhängigkeiten. UI, Netzwerk und Renderer liefern Eingaben oder lesen Zustand über ihre Schnittstellen. Das Schreiben des gemeinsamen Spielzustands erfolgt in der Simulation. Der Baumeister besitzt eine eigene bearbeitbare Weltkopie. Der lokale Testunterbau liegt außerhalb des auszuliefernden Pakets.
 
@@ -140,6 +144,8 @@ Die Materialtabelle für Mesh-Aufträge wird beim Worker-Start einmal per `init 
 
 **Transport.** `createPeer({iceServers,onMessage,onState})` in `peer.js` liefert `createInvite() → Promise<string>`, `join(invite) → Promise<string>`, `acceptAnswer(answer) → Promise<void>`, `send(channel,message)` und `close()`. Beide Kanäle müssen offen sein, bevor `hello` ausgetauscht wird. Manuelle Angebote und Antworten enthalten die gesammelten ICE-Kandidaten, einen Glimmertal-Präfix, Version, Art und Einladungs-ID. Eine Antwort passt nur zur zugehörigen offenen Einladung. Lokale Prüfungen verwenden `iceServers: []` und die beiden Browserprofile auf demselben Rechner.
 
+Für 0T verwendet die Lobby den im Spielplan vorgesehenen STUN-Dienst und misst vom Öffnen der Welt bis zur Steuerbarkeit beider Figuren. Bei abgelaufener Einladung oder gescheitertem Verbindungsaufbau nennt sie den erreichten Schritt, beendet den Versuch und bietet eine neue Einladung an. Nach dem Wechsel von Safari zum Messenger und zurück verwendet die Lobby den noch gültigen Versuch oder zeigt den nötigen Neustart an. Der Bericht hält beide Gastgeberrollen, Netztyp, Browserversion, Touch-Bauprobe, Verbindungszeit und Bildzeiten fest.
+
 | Kanal | Nachrichten und Felder | Verarbeitung |
 | --- | --- | --- |
 | Zuverlässig, geordnet | `hello {protocol,format,generator,actorId,head}`, `ready {head}` | Ein neues Gastprofil meldet `head: null`. Beim ersten Anlegen die zweite Figur binden, bei Rückkehr ihren gespeicherten Platz prüfen. Eine fremde Welt wird als eigener lokaler Spielstand aufgenommen. Beide müssen denselben Anfangsstand bestätigen. Unverträgliche Versionen führen zurück zur Lobby mit Update-Hinweis. |
@@ -162,6 +168,11 @@ Das Ablehnungsergebnis einer erstmals geprüften Aktion wird ebenfalls replizier
 | `loadWorld(worldId)` | Aktiven vollständigen Zwischenstand lesen und lückenlose neuere Deltas anwenden. Liefert `{head,state}` oder `null`. |
 | `saveWorld(expectedHead,state,deltas)` | Aktuellen Kopf innerhalb der Schreibtransaktion prüfen, Daten und neuen Kopf zusammen übernehmen. Bei konkurrierendem Tab Konflikt zurückmelden. |
 | `encodeWorld(state)`, `decodeWorld(bytes)`, `migrateWorld(state,targetVersion)` | Dasselbe versionierte Weltdokument für Datei und Vollabgleich verwenden. Fremde Versionen, fehlende Anker und ungültige Paletten vor Übernahme melden. Export über fableOS-Dialog bzw. Download, Import über Dateiauswahl. |
+| `exportProfileBackup()`, `restoreProfileBackup(section)` | `save/backup.js` liefert bzw. prüft den versionierten Abschnitt `appData.glimmer` der fableOS-Sicherung. Ein Abschnitt kann auch einen leeren Profilbestand abbilden. |
+
+**Systemsicherung (1B).** Der bisherige [Export der Systemeinstellungen](../../assets/js/os/apps/settings.js) umfasst den Dateibaum und die fableOS-Schlüssel aus `localStorage`. I ergänzt Export und Einspielen um den Glimmertal-Abschnitt. P liest alle Welten, aktiven und gemeinsam bestätigten Köpfe, benötigten Zwischenstände, Vorgänger und Deltas, die profilbezogene Figurenzuordnung sowie alle Editorentwürfe in einem konsistenten Lesevorgang. Sicherung und Wiederherstellung funktionieren bei geschlossenem Spielfenster. Der Einzelweltexport behält den bisherigen Vertrag ohne Profilbindung.
+
+Beim Einspielen zuerst Abschnittsversion, Weltköpfe samt Historie, Figurenverweise und Ortsformate prüfen. Erst nach erfolgreicher Prüfung den Glimmertal-Bestand in einer Schreibtransaktion ersetzen, vor der Erfolgsmeldung deren Abschluss abwarten. Gleichzeitige Schreibvorgänge aus dem Spiel müssen als Konflikt erkannt werden. Bei einem Fehler bleiben die bisherigen Glimmertal-Daten ladbar. Ältere fableOS-Sicherungen ohne Glimmertal-Abschnitt spielen die bisherigen Systemdaten ein und lassen einen vorhandenen Glimmertal-Bestand bestehen. Die Systemeinstellungen weisen darauf hin. Ein frisches Profil kann den Abschnitt vor dem ersten Start des Spiels einspielen.
 
 **Wiederanlauf.** `head.hash` ist SHA-256 über die kanonisch serialisierte Welt an dieser Revision (UTF-8, Objektschlüssel sortiert, räumliche Einträge in festgelegter Koordinatenreihenfolge, stabile Personenreihenfolge). Lokale UI-Einstellungen, Geräte-ID und Meshergebnisse bleiben außerhalb. Die Verbindungspartner vergleichen Köpfe und gespeicherte Vorgängerbelege. Der höhere Zähler allein beweist keine Abstammung. Bei passender Historie übernimmt auch eine Gastgeberin mit älterer Kopie den neueren Stand. Bei einer Verzweigung beide Kopien sichern und den gewählten Ausgangsstand auf beide übertragen. Gemeinsames Sichern ist erfolgreich, wenn beide die eingefrorene Revision dauerhaft geschrieben und bestätigt haben. Weltuhr, Positionen und persistente Regeln werden dafür auf einen konsistenten Simulationsschritt eingefroren.
 
@@ -169,6 +180,8 @@ Das Ablehnungsergebnis einer erstmals geprüften Aktion wird ebenfalls replizier
 
 ## 6 · Fachregeln für spätere Pakete
 
+- **Hofprobe (1K).** `content/chapters/fadenprobe.js` definiert eine eigene Testwelt mit Hof, Nische und Beet. Der kleine Regelsatz führt durch „Fadenlicht halten“, „Saatgut holen“, „Beet vorbereiten“ und „säen“. Nur die jeweils andere Figur kann das beleuchtete Saatgut aufnehmen. Beim Säen werden Saatgut und Beet in einer Revision geändert. Beide Rollen sind frei wählbar. Im regulären Spiel gelten die Freischaltungen des Prologs. Phase 2 übernimmt die Pflanzregel und Phase 4 die Fadenmechanik.
+- **Story-Stein und Bauwerke (4G/4S/4U).** Kapitelorte adressieren den Story-Stein über `placeId/anchorId`. „Hierher rufen“ im Tagebuch enthält diesen Schlüssel und den gewählten Platz. Die Gastgeberin prüft beim zweiten Einverständnis erneut den startbereiten Schritt und die gemeinsame Zielposition (freier Standplatz auf festem Boden in Reichweite beider Figuren). Eine bestätigte Aktion speichert den neuen Ankerort als Weltänderung, die Darstellung entfernt den Marker am alten Platz. Nur der Startstein wandert. Die folgende Kapitelzustimmung ist eine eigene Aktion. Selbst gebaute Übergänge sind begehbar. Der Story-Interpreter prüft fachliche Voraussetzungen wie die reparierte Brücke auch dann, wenn beide Figuren schon am anderen Ufer stehen.
 - **Bauen, Pflanzen, Handel.** Eine Regel erhält den lesbaren Simulationszustand und liefert eine atomare Gruppe `blocks/records` oder eine begründete Ablehnung. Das gilt auch für Ernte samt Inventar, Kauf samt Geld und Mehrblockbau samt Material. Nur eine Komponente schreibt die Revision. Persistente Zufallsentscheidungen stammen aus dem Weltstartwert und dem gespeicherten Zufallszustand oder aus einem stabilen Ereignisschlüssel.
 - **Wasser.** Quellen und bauliche Hindernisse sind dauerhaft. Die Gastgeberin bearbeitet beim Ändern die betroffenen Zellen mit begrenzter Arbeit pro Simulationsschritt, auch über Chunkgrenzen. Wasser fließt bevorzugt abwärts. Auf ebenem Grund verbraucht jeder Schritt Reichweite. Verschließen eines Grabens muss die Versorgung dahinter neu bewerten. Nach einem Laden entstehen Flusszellen wieder aus Gelände, Quellen und Schleusenzuständen. Das Messpaar aus Phase 2 umfasst Öffnen **und** Verschließen.
 - **Inhalte.** Personen- und Kapitelmodule exportieren reine Definitionen mit stabiler `id` und verweisen auf Orte durch `placeId/anchorId`. Kapitel bestehen aus Schritten mit eindeutiger ID, Bedingungen, benötigten Zustimmungen und Folgen. Beispiele sind `bothAt`, `bothAgree`, `hasItem`, `unlockAbility` und `openPassage`. Der Story-Interpreter prüft erlaubte Operationen und verbucht Schrittwechsel und Belohnung in derselben Revision. Vor dem Einhängen eines Kapitels im Katalog alle Verweise einschließlich friedlicher Alternative auflösen.

@@ -9,6 +9,8 @@ Für die Umsetzung gehören zwei Detailpläne dazu.
 - [Ordnerstruktur, Datenformate und Modul-APIs](glimmertal/technik.md) legt den Dateibaum des Spiels, die öffentlichen Funktionen und den Weg einer Änderung von der Eingabe bis zum gespeicherten Stand fest.
 - [Arbeitsaufträge für Subagents](glimmertal/arbeitspakete.md) enthält den Schreibbereich jedes Auftrags, mögliche Parallelstarts, Prüffälle, lokale Testpfade und die Übergabe an die Integration.
 
+Für alle Arbeitsdaten gilt die [Ablage im Planordner](README.md). Der [Prüfbericht vom 02.12.2026](glimmertal/berichte/2026-12-02-planpruefung.md) hält die fünf Änderungen an diesem Plan fest.
+
 ## Arbeitsanweisung für den Hauptagenten
 
 Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du verantwortest den lokal installierbaren Gesamtstand und die Abnahme. Die Paket-IDs unten sind dieselben wie im Auftragsplan.
@@ -17,7 +19,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 2. **Arbeit verteilen.** Nach 0A vergibst du bei drei freien Subagents **0B-W** (Blockwelt), **0B-R** (Renderer) und **0D-N** (Verbindung) parallel. Gib jedem Paket-ID, Basis-Commit, erlaubte Dateien, eigene Arbeitskopie, Testpfad, Port und Abnahmekriterium mit. Sobald ein Platz frei wird, vergib den nächsten unabhängigen Auftrag für Hof oder Baumeister. [Paketaufträge und Vorlage](glimmertal/arbeitspakete.md)
 3. **Gemeinsame Dateien und Schnittstellen pflegen.** Du führst den Spiele-Katalog mit `parts`, den App-Einstieg, das Startmenü, die Sitzungssteuerung, die Versionsangaben und den Inhaltskatalog zusammen. Ändert sich eine Schnittstelle, aktualisiere Vertrag und Prüfdaten und teile den betroffenen Subagents denselben neuen Stand mit. [Dateizuständigkeiten und Modulverträge](glimmertal/technik.md)
 4. **Lieferungen einzeln integrieren.** Prüfe den Diff und den Testbericht jedes Ergebnis-Commits. Führe die Lieferung lokal zusammen und wiederhole die relevanten Tests mit den echten Nachbarmodulen. Bei einem Fehler erhält der zuständige Subagent den reproduzierbaren Fall zur Korrektur. Für **0E** prüfst du selbst im lokalen Store auf Port 8000, ob zwei getrennte Chrome-Profile den im Baumeister geänderten Hof betreten und gemeinsam bauen können.
-5. **Fortschritt für die nächste Sitzung festhalten.** Pflege unter „Stand“ die laufenden Paket-IDs und Zuständigkeiten, den zuletzt geprüften Integrations-Commit mit Testergebnis und den nächsten freien Auftrag. Hake eine Phase nach ihrer Abnahme ab und kennzeichne ausstehende Gerätetests ausdrücklich. Derzeit erfolgen die Tests ausschließlich auf diesem Rechner. Ein Push und die öffentliche Veröffentlichung benötigen einen ausdrücklichen Auftrag des Nutzers.
+5. **Fortschritt für die nächste Sitzung festhalten.** Pflege unter „Stand“ die laufenden Paket-IDs, Zuständigkeiten, den zuletzt geprüften Integrationsstand und den nächsten freien Auftrag. Verlinke die Übergaben und Laufberichte unter `plan/glimmertal/`. Jeder Eintrag nennt Ergebnis und offene Arbeit. Lokale Abnahme, Beobachtungen der Spielerinnen und Messungen auf den Zielgeräten erhalten getrennte Einträge. Derzeit erfolgen die Tests ausschließlich auf diesem Rechner. Ein Push und die öffentliche Veröffentlichung benötigen einen ausdrücklichen Auftrag des Nutzers.
 
 ## Stand
 
@@ -30,8 +32,11 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 - [x] Erste startbare Fassung in Phase 0 im lokalen App Store anbieten. Vorerst ausschließlich auf dem eigenen Rechner testen.
 - [x] Technische Umsetzung besprochen, einschließlich Wasser, Baumeister und Lichtstimmung
 - [x] Bauplan ausgearbeitet mit Modulverträgen, Arbeitspaketen, lokalen Arbeitskopien und Abnahmetests
+- [x] Planprüfung eingearbeitet und [Entscheidungen, Belege und offene Abnahmen](glimmertal/berichte/2026-12-02-planpruefung.md) abgelegt (02.12.2026)
 - [ ] Phase 0 · Machbarkeit
+- [ ] Gerätetest 0T · iPad Air und zwei Internetanschlüsse, ausstehend bis zum freigegebenen Gerätetermin
 - [ ] Phase 1 · Fundament
+- [ ] 1K · Erster gemeinsamer Spielabend am Hof, vor dem Ausbau von Hof und Dorf
 - [ ] Phase 2 · Hof
 - [ ] Phase 3 · Dorf
 - [ ] Phase 4 · Prolog und Kapitel 1
@@ -98,6 +103,7 @@ Jedes Kapitel gehört zu einer Gegend und einer Jahreszeit (die Gegend bleibt au
 ### Wie man die Geschichte spielt
 
 - Ein **Story-Stein** (Leuchtsymbol in der Welt und Eintrag im Tagebuch) zeigt, wo es weitergeht. Ein Kapitel startet erst, wenn **beide** davorstehen und zustimmen. Nichts drängt, nichts läuft ab.
+- Ist der Zugang zum nächsten Story-Stein verbaut, können beide über das Tagebuch „Story-Stein hierher rufen“ wählen. Sie bestimmen gemeinsam einen freien Platz in ihrer Reichweite. Der Stein des startbereiten Kapitels zieht dorthin. Anschließend stimmen beide wie gewohnt dem Kapitelstart zu. Ihre Gebäude bleiben erhalten.
 - Manche Kapitel brauchen etwas vom Hof oder aus dem Dorf (eine reparierte Brücke, Proviant, Licht für die Mine). Das verbindet Alltag und Geschichte, ohne sie an Tageszahlen zu binden.
 - **Gemeinsame Entscheidungen:** Jede wählt für sich. Sind die Wahlen gleich, geht es weiter; sonst sieht jede die Wahl der anderen, und die beiden einigen sich.
 - **Tagebuch** mit allem, was bisher geschah, „Wo waren wir?“ beim Start und eine Karte mit Markierungen – auch nach Pausen von Wochen.
@@ -170,7 +176,7 @@ Ein Editor für Körperform, Hautton, Frisur, Haarfarbe, Augen, Kleidung und Far
 - Eine **endliche Welt** mit klaren Grenzen (Größe: Abschnitt 9).
 - **Handgebaut:** Lindhain, der Hof Weidenhang, die Schreine, das versunkene Dorf, die Former-Halle, der Moorturm, der Leuchtbaum und die Himmelsinseln.
 - **Erzeugt:** die Wildnis dazwischen (Wälder, Wiesen, Berge, Höhlen, Seen) aus einem Startwert je Spielstand, mit weichen Übergängen zu den gebauten Orten.
-- Gegenden öffnen sich durch die Geschichte (eingestürzte Brücke, Nebelwand, Wasserfall), nicht durch unsichtbare Wände.
+- Reparierte Brücken, gelichteter Nebel und geöffnete Wasserwege erschließen reguläre Wege. Wer sich früher über eine Schlucht baut, darf das andere Ufer erkunden. Erst die erfüllten Kapitelbedingungen und die gemeinsame Zustimmung schalten den nächsten Geschichtsschritt und seine Gabe frei.
 
 ## 6 · Zusammen spielen – aus Sicht der Spielerinnen
 
@@ -188,17 +194,24 @@ Jede Phase endet mit etwas Spielbarem. Hier steht, was die Spielerinnen ausprobi
 - **Erster lokaler Meilenstein.** Sobald das Paket ein App-Fenster öffnen kann, lässt es sich im lokalen Store unter „Spiele“ finden, installieren und starten. Der Katalogeintrag nennt den jeweils testbaren Umfang.
 - **Erster Ortsentwurf.** Sobald die Blockwelt bearbeitbar ist, steht im Startmenü „Baumeister“ bereit. Auf dem Hofplatz lassen sich mit einem Profil Blöcke setzen, entfernen, rückgängig machen und dauerhaft als Entwurf speichern.
 - **Lokaler Spieltest.** In zwei getrennten Chrome-Profilen auf demselben Rechner eine Partie eröffnen, per Antwortcode verbinden, laufen, abbauen und setzen. In einem zweiten Durchlauf eröffnet das andere Profil die Partie.
-- **Spätere Geräteabnahme.** Desktop-Chrome und iPad Air (2022) bauen gemeinsam in derselben Welt, mit beiden Geräten einmal in der Gastgeberrolle. Der lokale Store-Eintrag ist zu diesem Zeitpunkt bereits nutzbar.
+- **Geräteprobe 0T.** Der kleine Hof aus 0E reicht für den ersten Test auf Desktop-Chrome und iPad Air (2022). Sobald ein Gerätetermin freigegeben ist, hat diese Probe Vorrang vor weiterem Inhaltsausbau. Bis dahin läuft die lokale Arbeit weiter und die Gerätefrage bleibt offen. Ablauf und Messziele stehen in Abschnitt 9.4.
 
 ### Phase 1 · Fundament
 - **Inhalt:** Welterzeugung, Speichern auf beiden Geräten, Kamera-Modi, Touch-Steuerung, Inventar, Figuren-Editor, Gesten, Licht und Tag-Nacht-Wechsel.
 - **Lichtprobe.** Nachts vom Hofhaus bis zum Bach gehen und dabei dem unbeleuchteten Weg folgen. In einer tiefen Testhöhle sind ohne Laterne Boden und Wand in Griffweite erkennbar. Mit Laterne wird auch die nächste Wegbiegung sichtbar.
 - **Abnahme:** Ein Spiel anlegen, Figuren gestalten, bauen, beenden – am nächsten Tag öffnet die andere die Welt, und alles ist da.
+- **Systemsicherung.** Eine fableOS-Sicherung mit gemeinsamem Hof und einem separat gesicherten Baumeister-Entwurf in ein frisches Profil einspielen. Den Entwurf öffnen, als dieselbe Figur wieder beitreten und den Hof mit vertauschten Gastgeberrollen fortsetzen.
+
+### 1K · Erster gemeinsamer Spielabend
+
+Nach Phase 1 und vor dem Ausbau des Hofjahrs öffnet das Paar im Startmenü die „Hofprobe“ als eigene Testwelt. Eine Spielerin hält mit dem Glimmerfaden Licht auf eine Nische. Die andere holt dort Saatgut. Zurück am Hof bereiten sie ein Beet vor und säen gemeinsam. Danach steht der Hof zum freien Bauen offen. Die offizielle Bruchlandung und die Gaben der Hauptgeschichte behalten ihre eigenen Freischaltungen.
+
+Der lokale Store-Test prüft beide Rollen, einmaligen Saatgutverbrauch und das Beet nach erneutem Laden. Beim ersten Durchlauf mit zwei Spielerinnen hält I fest, was jede selbst getan hat, wo eine warten oder nachfragen musste und was die beiden danach aus eigenem Antrieb tun. Aus ihren Beobachtungen folgt eine konkrete Entscheidung für Phase 2. Solange nur die Browserprofile verfügbar sind, steht die Rückmeldung der Spielerinnen als offen im Plan.
 
 ### Phase 2 · Hof
 - **Inhalt:** Zeit und Energie, Jahreszeiten und Wetter, Felder, Werkzeuge, Handwerk, Tiere, Kochen, Verkauf; Klänge und Musik des Hofs.
 - **Wasserprobe am Hof:** Eine Spielerin öffnet am Bach einen Graben mit Gefälle und einem langen ebenen Auslauf. Auf beiden Geräten nimmt das Wasser denselben Weg und endet am selben Block. Am nächsten Tag eröffnet die andere Spielerin die Welt und der Graben führt wieder genauso weit Wasser.
-- **Abnahme:** Ein Spieljahr Hofalltag zu zweit ist möglich und macht Spaß. **Ab hier spielen die beiden richtig zusammen.**
+- **Abnahme:** Das Paar kann nach der Hofprobe ein ganzes Spieljahr mit Anbau, Tieren, Küche und Verkauf verbringen.
 
 ### Phase 3 · Dorf
 - **Inhalt:** Lindhain gebaut, die zwölf Bewohner mit Tagesablauf, Gespräche, Freundschaft, Läden, Aufträge, Feste.
@@ -208,6 +221,7 @@ Jede Phase endet mit etwas Spielbarem. Hier steht, was die Spielerinnen ausprobi
 ### Phase 4 · Prolog und Kapitel 1
 - **Inhalt:** Bruchlandung, Glimmerfaden, Altwald, erster Schrein, Kampf und erster Wächter, Tagebuch, gemeinsame Entscheidungen, Formstab.
 - **Abnahme:** Ein neues Spiel beginnt mit der Bruchlandung; das erste Kapitel ist ein runder Abend zu zweit. Bestehende Spielstände aus Phase 1–3 bekommen den Prolog nachgereicht.
+- **Bauprobe am Schrein.** Den Story-Stein einmauern, gemeinsam an einen erreichbaren Platz rufen und von dort ins Kapitel starten. In einem zweiten Lauf vor der Brückenreparatur hinüberbauen. Erst nach den regulären Voraussetzungen und dem Wächter erhalten beide den Formstab, auch nach erneutem Beitritt genau einmal.
 
 ### Phase 5 · Kapitel 2–4
 - **Inhalt:** Spiegelsee, Kammgebirge mit Tiefminen, Dämmermoor; je Gegend Rätsel für zwei, ein Wächter und eine Former-Gabe.
@@ -219,7 +233,7 @@ Jede Phase endet mit etwas Spielbarem. Hier steht, was die Spielerinnen ausprobi
 
 ### Phase 7 · Abnahme der Vollversion
 - **Inhalt:** Durchspielen mit Desktop-Chrome und iPad Air (2022), ergänzender Kurztest in Desktop-Firefox, Feinschliff, Texte, Katalogeintrag für die Vollversion, Datenschutz-Angaben, README.
-- **Abnahme:** Die vollständige Geschichte lässt sich über die im Store installierte Fassung durchspielen. Vorhandene Spielstände lassen sich mit der Vollversion öffnen.
+- **Abnahme:** Die vollständige Geschichte lässt sich über die im Store installierte Fassung auf dem Zielgerätepaar durchspielen. Vorhandene Spielstände lassen sich mit der Vollversion öffnen. Bis zum Gerätedurchlauf trägt der Stand die Kennzeichnung „lokal geprüft, Geräteabnahme offen“.
 
 ## 8 · Inhaltsumfang (Richtwerte)
 
@@ -289,6 +303,7 @@ Für die laufende Partie und das Speichern sieht der Bauplan folgende Aufteilung
 - **Dauerhafter Zustand.** Jede Welt erhält eine Welt-ID, zwei feste Figuren-IDs, Startwert, Generatorfassung, Speicherformat-Version und eine fortlaufende Revision. Gespeichert werden die von den Spielerinnen veränderten Blöcke sowie Figuren, Inventare, Hof, Uhr und Geschichte. Erzeugte Geometrie kann jedes Gerät neu berechnen. Die Generatorfassung umfasst auch die handgebauten Orte, damit ein Update das Gelände unter einem bestehenden Hof reproduzieren kann.
 - **Gemeinsam sichern.** Während des Spiels schreiben beide Geräte regelmäßig einen Zwischenstand. „Auf beiden Geräten gesichert“ erscheint erst, wenn beide dieselbe Revision dauerhaft geschrieben und bestätigt haben. Bei Verbindungsverlust pausiert die Simulation. Beim Wiedereinstieg vergleichen die Geräte Welt-ID, Revision und Fingerabdruck des Standes. Öffnet die Spielerin mit dem älteren Stand, erhält sie die fehlenden Änderungen oder einen vollständigen Stand vor dem Weiterlaufen. Bei auseinanderlaufenden Verläufen bleiben beide Kopien erhalten und die Spielerinnen wählen gemeinsam den Ausgangsstand. Export und Import als Datei gehören zu Phase 1.
 - **Updates.** Kennungen für Blöcke, Gegenstände und Kapitel bleiben über Versionen stabil. Eine Migration schreibt zuerst eine neue Kopie und prüft sie vor dem Umschalten. Ein aufbewahrter Spielstand jeder veröffentlichten Fassung dient als Testfall. Besonders wichtig ist das Update auf Phase 4, das den Prolog in eine bereits bewirtschaftete Welt einfügt.
+- **fableOS-Sicherung.** Ab Phase 1 nimmt „Einstellungen → Sicherung → Exportieren“ alle lokalen Welten, ihre Wiederaufnahmedaten, die Figurenzuordnung dieses Profils und alle Baumeister-Entwürfe mit. „Einspielen“ stellt sie auch in einem frischen Profil wieder her. Der einzelne Weltexport im Spiel bleibt zwischen den beiden Spielerinnen austauschbar. [Speichervertrag in Abschnitt 5](glimmertal/technik.md)
 
 ### 9.4 · Erster spielbarer Nachweis
 
@@ -300,10 +315,10 @@ Der lokale Testserver bindet sich an die Loopback-Adresse des Rechners (`python3
 | Einen Ort direkt ändern | Im Baumeister allein den Hofweg um einen Block versetzen, rückgängig machen und wiederholen. Entwurf sichern, App schließen und neu öffnen. Der Weg liegt an der gespeicherten Stelle. Beim Anlegen einer Koop-Testwelt aus dem Entwurf sehen beide lokalen Profile denselben Weg. |
 | Zu zweit bauen | Beide Chrome-Profile installieren das Paket aus demselben lokalen Store und verbinden sich über die Lobby. Beide Figuren können laufen, abbauen und setzen. Ein Test an einer Teilstückgrenze prüft das sichtbare Ergebnis in beiden Fenstern. |
 | Unterbrechung überstehen | Während des Bauens die Verbindung trennen. Die Uhr hält an. Nach dem Wiederverbinden stimmen gesetzte Blöcke und Materialmengen überein. Phase 1 erweitert den Test um dauerhaftes Speichern, Export/Import und den Start am Folgetag mit vertauschten Rollen. |
-| Später auf den Zielgeräten spielen | Desktop-Chrome und iPad Air (2022) bilden das verbindliche Testpaar für die Geräteabnahme. Auf dem iPad ist Safari als Testbrowser vorgesehen. Je zehn Minuten mit wechselnder Gastgeberrolle laufen und bauen, auch in zwei verschiedenen Gegenden. Vorgeschlagene Messziele sind 60 Bilder/s am Desktop und 30 auf dem iPad. Zusätzlich Ruckler beim Nachladen protokollieren. |
+| Geräteprobe 0T am kleinen Hof | Desktop-Chrome und iPad Air (2022) mit Safari nutzen zwei verschiedene Internetanschlüsse und einen für beide erreichbaren HTTPS-Teststand. Beide eröffnen je einmal, wechseln für die Codes zum Messenger und messen die Zeit bis beide Figuren steuerbar sind (Ziel unter einer Minute). Je zehn Minuten laufen, getrennte Gebiete laden und auf dem iPad gezielt an einer Blockkante bauen. Zeit, Fehlversuche, Bildzeiten und Nachladeruckler festhalten. Messziele sind 60 Bilder/s am Desktop und 30 auf dem iPad. Scheitert die Direktverbindung, zeigen beide Lobbys den Fehlschlag und ermöglichen einen neuen Versuch. |
 | Desktop-Firefox ausprobieren | Ergänzend starten, beitreten und einen Block setzen. Für die Freigabe zählt der Durchlauf auf dem verbindlichen Testpaar. |
 
-Automatische Prüfungen laufen stumm unter `.claude/glimmer-tests/`. Die Browserprofile haben getrennte Speicher und tauschen die Codes über die Lobby aus. Der Ablauf auf echten Geräten prüft zusätzlich Touch, App-Wechsel beim Teilen der Einladung und die Internetverbindung.
+Automatische Prüfungen laufen stumm aus `plan/glimmertal/tests/`. Beide Browserprofile haben getrennte Speicher und tauschen die Codes über die Lobby aus. Jeder Lauf erhält unter `plan/glimmertal/berichte/<paket>/<lauf>/` seinen Bericht samt Messdaten und Belegen. Der Status von 0T nennt den letzten Versuch, das Ergebnis und gegebenenfalls den offenen Fehler.
 
 ## 10 · Modulverträge
 
@@ -333,6 +348,7 @@ Der folgende Überblick gruppiert die Lieferungen. Eine Zeile im [Auftragsplan](
 | 0C · Hof direkt ändern | 0C-B Baumeister, 0C-P Entwurfsablage | Entwurfsmodell und lokaler Speicher können parallel beginnen. Für die Abnahme verwendet der Rundgang den echten Renderer und die gespeicherte Ortsfassung. |
 | 0D · Geräte verbinden | 0D-N WebRTC, Lobby und Abgleich | Zwei Profile können schon vor der 3D-Integration Einladung und Antwort austauschen. Die Spielaktionen liefert 0B-S. |
 | 0E · Zusammenspiel prüfen | Integration der Lieferungen und lokaler Store-Test | Beide Profile starten aus dem Store. Profil B betritt den von A geänderten Hof, beide setzen gleichzeitig Blöcke und wechseln für den zweiten Durchlauf die Gastgeberrolle. |
+| 0T · Geräteprobe | Erster freigegebener Gerätetermin nach 0E | Direktverbindung, Rückkehr aus dem Messenger, Touch und Bildzeiten sind für beide Gastgeberrollen auf dem vorgesehenen Gerätepaar protokolliert. |
 
 ### Phasen 1 bis 7
 
@@ -341,15 +357,17 @@ Jede Phase setzt auf der lokal geprüften Vorphase auf. Die Angaben zu Dateien b
 | Phase und Arbeitspakete | Module und Lieferumfang | Technische Abnahme |
 | --- | --- | --- |
 | 1 · Dauerhafte Welt und Bedienung | `save/` und `net/` ergänzen Speichern, Export/Import und Wiederaufnahme. `world/`, `render/` und `ui/` ergänzen Licht, Kameras, Touch, Figuren-Editor und Gesten. `sim/` führt Uhr und Inventare. | Gemeinsames Sichern, Gastgeberwechsel mit älterer Kopie, fehlgeschlagener Schreibvorgang und Datei-Rundlauf. Hofweg und Höhlenbiegung bestehen die Lichtprobe aus Abschnitt 7. |
+| 1B · fableOS-Sicherung | P liefert die Sicherungsdaten, I verbindet sie mit Export und Einspielen in den Systemeinstellungen. | Zwei Welten und ein Entwurf über die Systemeinstellungen auf ein frisches Profil übertragen und eine Welt mit der bisherigen Partnerin weiterspielen. |
+| 1K · Erster gemeinsamer Spielabend | Kleine Testwelt mit Faden, Saatgut und einem Beet. | Beide Rollen im lokalen Store spielen, sichern und wieder öffnen. Die Rückmeldung der Spielerinnen zum gemeinsamen Abend gesondert auswerten. |
 | 2 · Hof und Wasser | `sim/` führt Felder, Tiere, Energie, Handwerk, Küche, Verkauf und Wasser. `content/` liefert Pflanzen, Tiere und Rezepte, `audio/` erzeugt die ersten Hofklänge. | Vier Jahreszeiten im beschleunigten Test. Gemeinsame Ernte und Verkauf werden je einmal verbucht. Ein gespeicherter Wasserlauf über eine Teilstückgrenze ist nach Gastgeberwechsel identisch. |
 | 3 · Dorf und Bewohner | `content/places/` und `content/people/` liefern Lindhain, Tagesabläufe und Gespräche. `sim/` ergänzt Ruf, Aufträge und Handel. Der Baumeister kann Gebäude samt benannten Punkten verschieben. | Alle zwölf Bewohner erreichen ihre vorgesehenen Tagesziele. Eine verschobene Haustür bleibt als Ziel erreichbar. Gemeinsam erworbener Ruf stimmt in beiden Profilen überein. |
 | 4 · Prolog und Altwald | `content/chapters/`, `sim/` und `ui/` verbinden Story-Stein, Glimmerfaden, Wächter, Tagebuch und Formstab. Die Migration trägt die neuen Kapitelorte und Auslöser in ältere Welten ein. | Frische Welt und bereits bebauter Hof aus Phase 2 durchlaufen den Prolog. Ein selbst gebauter Stall bleibt erhalten. Der Wurzelwächter ist auch als friedliches Rätsel abschließbar. |
 | 5 · Spiegelsee, Gebirge, Moor | Je Gegend ein Ort und ein Kapitelmodul. Die Spielregeln ergänzen Schleusen, Steinruf und Lichtsaat. Beide Spielweisen verwenden dieselben Fortschrittskennungen. | Jede Gabe im zugehörigen Kapitel erhalten, am Hof einsetzen und nach erneutem Laden weiterverwenden. Bei „Friedlich“ lassen sich alle drei Kapitel gemeinsam abschließen. |
 | 6 · Finale und Folgejahr | Himmelsinseln und Finale in `content/`, Blaupausen im Spiel in `sim/` und `ui/` sowie Feste und Nebengeschichten für das Folgejahr. | Ein Bauwerk kopieren und spiegeln. Nach dem Abspann die Gastgeberrolle wechseln, Hof und Himmelsinseln besuchen und ein Fest auslösen. |
-| 7 · Vollversion | Paketdateien und Katalogversion abgleichen, Bestandsspielstände prüfen, Store-Texte und README fertigstellen. | Installieren und aktualisieren über den lokalen Store. Die vollständige Geschichte bleibt nach einem Update spielbar. Ein Fehlerprotokoll führt den späteren Gerätetest auf Desktop-Chrome und dem iPad Air sowie den optionalen Firefox-Test getrennt auf. |
+| 7 · Vollversion | Paketdateien und Katalogversion abgleichen, Bestandsspielstände prüfen, Store-Texte und README fertigstellen. | Über den lokalen Store installieren und aktualisieren. Die vollständige Geschichte bleibt nach einem Update spielbar. Die Vollabnahme umfasst den Durchlauf auf Desktop-Chrome und dem iPad Air. Der Firefox-Kurztest ist optional. |
 
 ### Lokale Arbeitskopien und Messungen
 
-- **Integration.** Der Hauptarbeitsstand enthält den Plan, den zusammengeführten Katalog und die lokal installierbare App auf Port 8000. Falls Pakete gleichzeitig bearbeitet werden, bekommt jedes eine lokale Arbeitskopie unter `.claude/worktrees/glimmer-<paket>/`, einen Branch `glimmer/<paket>` und einen freien Loopback-Port ab 8001. Auch Ergebnisse aus getrennten Arbeitskopien werden abschließend gemeinsam auf Port 8000 geprüft, damit Browserprofile den gleichen Ursprung für ihre Spielstände behalten. Die Veröffentlichung erfolgt ausschließlich auf gesonderten Wunsch.
+- **Integration.** Der Hauptarbeitsstand enthält den Plan, den zusammengeführten Katalog und die lokal installierbare App auf Port 8000. Falls Pakete gleichzeitig bearbeitet werden, bekommt jedes eine Arbeitskopie unter `plan/glimmertal/.lokal/worktrees/<paket>/`, einen Branch `glimmer/<paket>` und einen freien Loopback-Port ab 8001. Die laufenden Testprofile liegen unter `plan/glimmertal/.lokal/profile/`. Prüfdaten, Berichte und Nachweise gelangen mit dem jeweiligen Paket in den gemeinsamen Planordner. Die Integration prüft auf Port 8000, damit Browserprofile den gleichen Ursprung für ihre Spielstände behalten. Die Veröffentlichung erfolgt ausschließlich auf gesonderten Wunsch.
 - **Messung.** Eine wiederholbare Runde führt bei festem Startwert vom Hof durch eine Teilstückgrenze in die Testhöhle und zurück. Beide Profile bauen unterwegs und erkunden zeitweise verschiedene Gebiete. Pro Durchlauf Bildzeiten, Nachladeruckler, offene Mesh-Aufträge, Sichtweite und Gastgeberrolle festhalten. Die Werte 60 Bilder/s am Desktop und 30 auf dem iPad sind erste Messziele. Den iPad-Durchlauf erst bei der späteren Geräteabnahme erfassen.
 - **Leistungsabhängige Werte.** Sichtweite, maximale aktive Teilstücke, Laternenreichweite und Ausbreitung von Wasser werden an dieser Runde abgestimmt. Alte Welten behalten die gespeicherte Generatorfassung. Für neue Kapitel werden bereits bei den ersten Welten eigene Ankerflächen vorgesehen. Hat ein Paar dort gebaut, ergänzt die Migration die neue Kapitelstruktur an einem freien Ersatzplatz und aktualisiert die benannten Ziele gemeinsam.
