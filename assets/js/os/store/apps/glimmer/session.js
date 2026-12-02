@@ -225,7 +225,7 @@ export function createSession({ win, root, args = {} }) {
     try { n.play?.dispose(); } catch (err) { console.error('[glimmer] Partie', err); }
     n.play = null;
     net = null;
-    settling = kept.then(() => { try { n.store.close?.(); } catch (err) { console.error('[glimmer] Speicher', err); } });
+    settling = kept.then(() => n.store.close?.()).catch((err) => { console.error('[glimmer] Speicher', err); });
   }
 
   // ---------- Startmenü ----------
@@ -504,6 +504,7 @@ export function createSession({ win, root, args = {} }) {
     enter('syncing', () => {
       const view = mountChoice(over, {
         ...info,
+        names: { mine: worldName(n.store.peek?.() || null) },
         onPick: (pick) => { if (n === net) n.sync?.choose(pick); },
         onBack: () => { if (n === net) showMenu(); },
       });
@@ -550,7 +551,7 @@ export function createSession({ win, root, args = {} }) {
     const again = net.role === 'host' ? 'Neue Einladung' : 'Erneut beitreten';
     enter('paused', () => panel(over, {
       title: net.play ? 'Die Welt hält an' : 'Keine Verbindung',
-      text: PAUSE_TEXT[reason] || describePause(info || { reason }, net.role),
+      text: info?.silent ? describePause(info, net.role) : PAUSE_TEXT[reason] || describePause(info || { reason }, net.role),
       buttons: [
         { id: 'again', label: again, primary: true, run: () => toLobby() },
         { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
@@ -573,8 +574,9 @@ export function createSession({ win, root, args = {} }) {
     try {
       local = await n.store.put(n.play.snapshot());
       n.head = local;
-      await n.sync.save(local);
-      await n.store.confirm?.(local);
+      await n.store.flush?.();
+      const both = await n.sync.save(local);
+      await n.store.confirm?.(both || local);
       ok = true;
     } catch (err) {
       console.warn('[glimmer] Gemeinsam sichern', err);
@@ -592,6 +594,7 @@ export function createSession({ win, root, args = {} }) {
     const n = net;
     showSave('saving');
     const head = n.play ? await n.store.put(n.play.snapshot()) : n.store.head();
+    await n.store.flush?.();
     n.head = head;
     return head;
   }
@@ -674,7 +677,7 @@ export function createSession({ win, root, args = {} }) {
       const books = lib;
       db = null;
       lib = null;
-      settling.then(() => books?.then((l) => l.close(), () => {})).then(() => held?.then((d) => d.close(), () => {}));
+      settling.then(() => books?.then((l) => l.close(), () => {})).catch(() => {}).then(() => held?.then((d) => d.close(), () => {}));
       listeners.clear();
       stage.remove();
       over.remove();

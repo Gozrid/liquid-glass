@@ -42,6 +42,12 @@ const frames = (p, n = 3) => p.page.evaluate((k) => new Promise((r) => { const s
 const area = (f) => `${WIN} .glim-lobby textarea[data-field="${f}"]`;
 const btn = (a) => `${WIN} .glim-lobby button[data-act="${a}"]`;
 const way = (w) => `${WIN} [data-way="${w}"]`;
+/** Startmenü: neue Welt mit Namen anlegen, weiter zur Lobby. */
+async function newWorld(p, name) {
+  await p.page.click(way('open'));
+  await p.page.fill(`${WIN} [data-field="world-name"]`, name);
+  await p.page.click(`${WIN} [data-act="create"]`);
+}
 const panelBtn = (a) => `${WIN} .glim-panel button[data-act="${a}"]`;
 async function code(p, f) {
   await p.page.waitForFunction((sel) => /=\s*$/.test(document.querySelector(sel)?.value || ''), area(f), { timeout: 20000 });
@@ -108,7 +114,7 @@ try {
   t.check('A und B: Glimmertal im frischen Profil aus dem Store geladen und geöffnet', freshA && freshB);
   t.check('beide: Startmenü offen', (await state(A)) === 'menu' && (await state(B)) === 'menu');
   const menu = await A.page.evaluate((w) => Object.fromEntries([...document.querySelectorAll(`${w} [data-way]`)].map((b) => [b.dataset.way, !b.disabled])), WIN);
-  t.check('Startmenü bietet „Welt öffnen“, „Beitreten“ und „Baumeister“ an', menu.open === true && menu.join === true && menu.build === true, JSON.stringify(menu));
+  t.check('Startmenü bietet „Neue Welt“, „Beitreten“ und „Baumeister“ an', menu.open === true && menu.join === true && menu.build === true, JSON.stringify(menu));
   const version = await ses(A, (s) => s.versions.app);
   const entry = await catalogEntry();
   t.check('App-Fassung der Sitzung entspricht dem Katalog', !!version && version === entry.version, version);
@@ -117,7 +123,7 @@ try {
   // ====================================================================
   // 2 · Verbinden: A öffnet, B tritt ohne eigenen Spielstand bei
   // ====================================================================
-  await A.page.click(way('open'));
+  await newWorld(A, 'Probehof');
   await B.page.click(way('join'));
   t.check('A und B: Lobby offen', await stateIs(A, 'lobby') && await stateIs(B, 'lobby'));
   const first = await connect(A, B);
@@ -342,7 +348,7 @@ try {
   await stateIs(B, 'paused', 15000);
   await B.page.click(panelBtn('menu'));
   t.check('B: zurück im Startmenü', await stateIs(B, 'menu'));
-  await B.page.click(way('open'));
+  await newWorld(B, 'Zweiter Hof');
   await A.page.click(way('join'));
   const swap = await connect(B, A);
   metrics.swap = swap;

@@ -1,10 +1,13 @@
 // stage.js — Glimmertal: Spielfläche mit Zeichenfläche, Renderer, Kamera und Nachladen der Teilstücke. Eigentümer: Integration (I).
 // Partie (play.js) und Baumeister (builder/editor.js) zeichnen damit dieselbe Welt auf dieselbe Weise.
 //
-// createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', label, dataset }) → stage
+// createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, label, dataset }) → stage
+//   converge: true lässt die Schulterkamera auf den Punkt blicken, den der Blickstrahl der Figur trifft (render/camera.js).
+//   Wer so zeichnet, zielt mit aimFrom aus camera.js.
 //   stage.el                Fläche `.glim-play`: hier hängen Eingabe (attachInput) und HUD (mountHud)
 //   stage.canvas, stage.renderer, stage.camera
-//   stage.look(pose) → camera     Kamera aus der Haltung der eigenen Figur (pose = { pos, yaw, pitch }), Teilstücke um die
+//   stage.look(pose, dt?) → camera   Kamera aus der Haltung der eigenen Figur (pose = { pos, yaw, pitch }; mit dt in Sekunden
+//                           gleitet der Wechsel der Kameraart), Teilstücke um die
 //                           Kamera nachladen und außerhalb der Sichtweite freigeben. Einmal je Bild, vor draw.
 //   stage.draw({ actors, marks, sky, time, lights })   zeichnet mit der Kamera aus look (sky wie render/sky.js, lights wie technik.md 9.4)
 //   stage.frame({ pose, actors, marks, sky, time, lights }) → camera     look und draw in einem Aufruf
@@ -32,12 +35,12 @@ style('glimmer-stage', `
 export const SKY = Object.freeze({ color: Object.freeze([0.62, 0.78, 0.91]), light: 1, sun: null, moon: null, stars: 0 });
 const key = (c) => `${c[0]},${c[1]},${c[2]}`;
 
-export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', label = 'Spielwelt', dataset = {} }) {
+export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, label = 'Spielwelt', dataset = {} }) {
   const canvas = h('canvas', { tabIndex: 0, 'aria-label': label });
   const el = h('div.glim-play', { dataset }, canvas);
   root.append(el);
   const renderer = createRenderer(canvas, { blocks, fogFar: (view + 1) * CHUNK });
-  const camera = createCamera({ mode });
+  const camera = createCamera({ mode, converge });
   const ray = (o, d, max) => raycast(world, o, d, max);
   let disposed = false;
 
@@ -76,9 +79,9 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
   }
 
   let cam = null;
-  function look(pose) {
+  function look(pose, dt) {
     if (disposed) return null;
-    cam = camera.update(pose, ray);
+    cam = camera.update(pose, ray, dt);
     const c = chunkOf(Math.floor(cam.eye[0]), Math.floor(cam.eye[1]), Math.floor(cam.eye[2]));
     if (!centre || c[0] !== centre[0] || c[1] !== centre[1] || c[2] !== centre[2]) retarget(c);
     for (let i = 0; i < perFrame && queue.length; i++) submit(queue.shift());

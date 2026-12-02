@@ -28,10 +28,11 @@ import { gestureDef, gestureActive } from './content/gestures.js';
 import { createWorld } from './world/chunks.js';
 import { moveBody, BODY } from './world/collision.js';
 import { createSimulation, baseRules } from './sim/actions.js';
-import { eyeOf, lookDir, PITCH_LIMIT } from './sim/movement.js';
+import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE } from './sim/clock.js';
 import { skyAt } from './render/sky.js';
+import { aimFrom } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
 import { attachInput } from './ui/input.js';
@@ -44,6 +45,7 @@ const MOVE_EVERY = 1000 / 30;   // ms zwischen zwei Bewegungsmeldungen des Gastg
 const STALE_INPUT = 500;        // ms ohne Bewegungsmeldung, nach denen die andere Figur stehen bleibt
 const OWN_GLOW = { radius: 4.5, strength: 0.3 };      // schwaches Licht an der eigenen Figur (technik.md 9.4)
 const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußpunkt
+const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const MIRRORED = ['inventory', 'look', 'gesture', 'ghost'];
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
@@ -64,7 +66,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
 
   // ---------- Fläche ----------
-  const stage = createStage({ root, blocks, world, dataset: { view: 'play', role } });
+  const stage = createStage({ root, blocks, world, converge: true, dataset: { view: 'play', role } });
   const { el, camera } = stage;
   const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n) });
 
@@ -83,7 +85,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let slot = 0;
   let target = null;              // Zielblock
   let ghostTarget = null;         // Bauvorschlag im Blick (Zelle)
-  let aimPoint = null;            // Punkt, auf den „Schau hier!“ zeigt
+  let gaze = null;                // letzter Zielstrahl { eye, dir }
   let aimMode = 'break';          // welche Zelle die Zielanzeige rahmt: die zuletzt benutzte Art
   let suggest = false;            // Vorschlagsart (technik.md 9.10)
   let frames = 0;
@@ -191,8 +193,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (views.wheel.isOpen()) views.wheel.close();
     const payload = { kind };
     if (def.target) {
-      if (!aimPoint) { hud.setStatus('Dafür brauchst du ein Ziel im Blick.'); return; }
-      payload.target = [...aimPoint];
+      const point = gazePoint();
+      if (!point) { hud.setStatus('Dafür brauchst du ein Ziel im Blick.'); return; }
+      payload.target = point;
     }
     request('gesture.show', payload);
   }
@@ -277,6 +280,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function setSuggest(on) {
     suggest = !!on;
     hud.setMode({ suggest });
+    offInput?.setSuggest?.(suggest);
   }
   /** Nächstes Bild ohne HUD als PNG nach Bilder/Glimmertal/ (technik.md 9.10). */
   async function photo() {
@@ -382,44 +386,35 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     return cur;
   }
   /**
-   * Zielblock im Blick: Strahl vom Auge der Figur, Reichweite bis zur Zellmitte (technik.md 8.1). In der Schulterkamera liegt
-   * das Fadenkreuz auf dem Kamerastrahl. Deshalb zuerst den Punkt unter dem Fadenkreuz suchen und dann vom Auge dorthin zielen.
-   * Setzt target, ghostTarget und aimPoint.
+   * Zielblock im Blick: Strahl vom Auge der Figur, Reichweite bis zur Zellmitte (technik.md 8.1). Die Schulterkamera blickt
+   * auf denselben Punkt (converge in stage.js), unter dem Fadenkreuz liegt also in beiden Arten derselbe Block.
+   * Setzt ghostTarget und gaze, liefert den Zielblock oder null.
    */
-  function aim(me, cam) {
-    const eye = eyeOf(me.pos, BODY);
-    const dir = lookDir(look.yaw, look.pitch);
-    let toward = dir;
-    if (cam && camera.mode !== 'first') {
-      // Der Kamerastrahl beginnt auf Höhe der Figur, damit nichts zwischen Kamera und Figur zum Ziel wird.
-      const t0 = Math.max(0, (eye[0] - cam.eye[0]) * dir[0] + (eye[1] - cam.eye[1]) * dir[1] + (eye[2] - cam.eye[2]) * dir[2]);
-      const from = [cam.eye[0] + dir[0] * t0, cam.eye[1] + dir[1] * t0, cam.eye[2] + dir[2] * t0];
-      const far = config.reach + 2;
-      const seen = stage.raycast(from, dir, far);
-      if (!seen || seen.distance > 0) {
-        const d = seen ? seen.distance + 0.01 : far;            // ein Stück in den Block hinein: derselbe Block wird getroffen
-        const v = [from[0] + dir[0] * d - eye[0], from[1] + dir[1] * d - eye[1], from[2] + dir[2] * d - eye[2]];
-        if (Math.hypot(v[0], v[1], v[2]) > 1e-6) toward = v;
-      }
-    }
-    const len = Math.hypot(toward[0], toward[1], toward[2]) || 1;
-    const unit = [toward[0] / len, toward[1] / len, toward[2] / len];
-    const hit = stage.raycast(eye, toward, config.reach + 1);
+  function aim(me) {
+    const ray = aimFrom({ pos: me.pos, yaw: look.yaw, pitch: look.pitch }, stage.raycast, config.reach);
+    const { origin: eye, direction: dir, hit } = ray;
+    gaze = { eye, dir };
     const near = (c) => Math.hypot(c[0] + 0.5 - eye[0], c[1] + 0.5 - eye[1], c[2] + 0.5 - eye[2]) <= config.reach;
-    const free = hit ? hit.distance : config.reach + 1;          // so weit reicht der Blick durch Luft
-    aimPoint = [eye[0] + unit[0] * free, eye[1] + unit[1] * free, eye[2] + unit[2] * free];
     // Bauvorschlag im Blick: die erste Zelle mit Vorschlag auf dem Weg bis zum Zielblock
     ghostTarget = null;
     if (ghostCount) {
+      const free = hit ? hit.distance : config.reach + 1;
       for (let d = 0; d <= free; d += 0.08) {
-        const c = [Math.floor(eye[0] + unit[0] * d), Math.floor(eye[1] + unit[1] * d), Math.floor(eye[2] + unit[2] * d)];
+        const c = [Math.floor(eye[0] + dir[0] * d), Math.floor(eye[1] + dir[1] * d), Math.floor(eye[2] + dir[2] * d)];
         if (rec.ghost[cellKey(c)]) { if (near(c)) ghostTarget = c; break; }
       }
     }
-    if (!hit || !near(hit.hit)) return null;
+    if (!hit) return null;
     // adjacent fehlt, wenn der Strahl schon im Block beginnt: dann lässt sich dort nichts setzen
     const canPlace = !!hit.adjacent && near(hit.adjacent) && world.inBounds(...hit.adjacent);
     return { hit: hit.hit, adjacent: hit.adjacent, blockId: hit.blockId, canPlace };
+  }
+  /** Punkt, auf den die Figur schaut: der erste Block im Blick bis LOOK_RANGE, sonst null. */
+  function gazePoint() {
+    if (!gaze) return null;
+    const far = stage.raycast(gaze.eye, gaze.dir, LOOK_RANGE);
+    if (!far) return null;
+    return [gaze.eye[0] + gaze.dir[0] * far.distance, gaze.eye[1] + gaze.dir[1] * far.distance, gaze.eye[2] + gaze.dir[2] * far.distance];
   }
 
   // ---------- Uhr und Himmel ----------
@@ -466,8 +461,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const me = poses[actorId];
     if (!me) return;
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
-    const cam = stage.look(pose);
-    if (running) target = aim(me, cam); else { target = null; ghostTarget = null; aimPoint = null; }
+    stage.look(pose, dt);
+    if (running) target = aim(me); else { target = null; ghostTarget = null; }
     let ziel = null;
     if (suggest && aimMode === 'break') ziel = ghostTarget ? { hit: ghostTarget, adjacent: null, mode: 'break' } : null;
     else if (target) ziel = { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' };
@@ -489,7 +484,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     const marks = targetMarks(ziel);
     for (const g of Object.values(rec.ghost)) marks.push({ pos: g.pos, kind: 'ghost', blockId: g.blockId, mine: g.by === actorId });
-    for (const a of actors) if (a.gesture?.kind === 'look' && a.gesture.target) marks.push({ pos: a.gesture.target, kind: 'beacon', slot: a.slot });
+    // Den Leuchtpunkt einer gezeichneten Figur setzt die Darstellung selbst. In der Ich-Sicht fehlt die eigene Figur im Bild.
     const own = camera.mode === 'first' ? gestureOf(actorId, me.pos) : null;
     if (own?.kind === 'look' && own.target) marks.push({ pos: own.target, kind: 'beacon', slot: slots[actorId] });
     stage.draw({ actors, marks, sky: skyAt(clockNow()), lights, time: now / 1000 });
