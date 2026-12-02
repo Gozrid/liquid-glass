@@ -1,0 +1,304 @@
+// lobby.js — Glimmertal: Einladung, Antwort und Verbindungszustand. Eigentümer: N.
+//
+// mountLobby(root, { peer, role, onConnected, onBack, notice }) → dispose
+//   role 'host': Einladung erzeugen (sofort beim Öffnen), Code zeigen, kopieren oder teilen, Antwortcode einfügen, verbinden.
+//   role 'guest': Einladungscode einfügen, Antwortcode zeigen, kopieren oder teilen, auf die Gastgeberin warten.
+//   onConnected(peer) sobald beide Kanäle offen sind. onBack() führt zurück ins Startmenü. dispose() lässt den Peer offen.
+// Zusätze (im Übergabebericht genannt):
+//   notice = Grund aus sync.onPause ({ reason, update, … }) oder { message } – die Lobby öffnet dann mit dieser Meldung samt
+//   „Neue Einladung“ und erzeugt keine Einladung von selbst. dispose.notice(info) zeigt eine solche Meldung nachträglich.
+//   describePause(info, role) → verständlicher Text zu einem Grund aus sync.onPause.
+// Zustand für Prüfungen am Wurzelelement: data-state = idle · preparing · waiting · connecting · open · error,
+// data-error = Fehlercode der letzten Meldung. Textfelder data-field="invite" | "answer", Knöpfe data-act.
+
+import { h } from '../../../../../core/util.js';
+import { style } from '../../../../kit.js';
+import { peekCode } from '../net/invite.js';
+
+style('glimmer-lobby', `
+.glim-lobby { display: flex; justify-content: center; flex: 1; min-height: 0; overflow: auto; padding: 22px 18px 28px; color: #f6f1e4;
+  background: radial-gradient(70% 40% at 50% 0%, rgba(255, 214, 130, .22), transparent 70%), linear-gradient(180deg, #14233a 0%, #1b3344 55%, #1d3f3a 100%); }
+.glim-lobby-box { display: flex; flex-direction: column; gap: 14px; width: min(560px, 100%); }
+.glim-lobby-head { display: flex; align-items: center; gap: 10px; }
+.glim-lobby-head h2 { margin: 0; flex: 1; font-size: 24px; font-weight: 700; }
+.glim-lobby button { min-height: 48px; padding: 10px 18px; border: .5px solid rgba(255, 232, 180, .32); border-radius: 14px; background: rgba(255, 244, 214, .12);
+  color: inherit; font: inherit; font-size: 16px; font-weight: 600; touch-action: manipulation; transition: background .2s, transform .15s; }
+.glim-lobby button:not(:disabled):hover { background: rgba(255, 244, 214, .22); }
+.glim-lobby button:not(:disabled):active { transform: scale(.98); }
+.glim-lobby button:disabled { opacity: .45; }
+.glim-lobby button:focus-visible, .glim-lobby textarea:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
+.glim-lobby button.main { background: #f3c76b; color: #1b2a36; border-color: #f3c76b; }
+.glim-lobby button.main:not(:disabled):hover { background: #ffd98a; }
+.glim-lobby-status { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(0, 0, 0, .22); font-size: 15px; line-height: 1.4; }
+.glim-lobby-status i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #9fb3c0; }
+.glim-lobby[data-state="waiting"] .glim-lobby-status i, .glim-lobby[data-state="preparing"] .glim-lobby-status i { background: #f3c76b; animation: glim-pulse 1.4s ease-in-out infinite; }
+.glim-lobby[data-state="connecting"] .glim-lobby-status i { background: #7cc6ff; animation: glim-pulse .8s ease-in-out infinite; }
+.glim-lobby[data-state="open"] .glim-lobby-status i { background: #6fdc9a; }
+.glim-lobby[data-state="error"] .glim-lobby-status i { background: #ff8a7a; }
+@keyframes glim-pulse { 50% { opacity: .35; } }
+.glim-lobby-alert { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; border: .5px solid rgba(255, 150, 130, .55); background: rgba(120, 30, 20, .38); }
+.glim-lobby-alert p { margin: 0; font-size: 15px; line-height: 1.45; }
+.glim-lobby-alert button { align-self: flex-start; }
+.glim-lobby-step { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: rgba(255, 244, 214, .07); }
+.glim-lobby-step[hidden], .glim-lobby-alert[hidden] { display: none; }
+.glim-lobby-step label { font-size: 15px; font-weight: 600; }
+.glim-lobby-step small { font-size: 13px; color: rgba(246, 241, 228, .7); }
+.glim-lobby textarea { width: 100%; min-height: 92px; box-sizing: border-box; padding: 10px 12px; resize: vertical; border: .5px solid rgba(255, 232, 180, .3); border-radius: 12px;
+  background: rgba(0, 0, 0, .28); color: #fdf8ea; font: 16px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+.glim-lobby textarea[readonly] { color: #ffe2a6; }
+.glim-lobby-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.glim-lobby-row button { flex: 1 1 140px; }
+`);
+
+const PAUSE_TEXT = {
+  closed: { host: 'Die Verbindung ist abgebrochen. Erstelle eine neue Einladung, um weiterzuspielen.', guest: 'Die Verbindung ist abgebrochen. Bitte um eine neue Einladung, um weiterzuspielen.' },
+  transfer: 'Der Spielstand kam nicht vollständig an. Versucht es mit einer neuen Einladung noch einmal.',
+  mismatch: 'Eure Spielstände stimmen nach dem Abgleich nicht überein. Versucht es mit einer neuen Einladung noch einmal.',
+  no_world: 'Die Gastgeberin hat keine Welt geöffnet.',
+  store: 'Der Spielstand ließ sich auf diesem Gerät nicht lesen oder speichern.',
+};
+/** Verständlicher Text zu einem Grund aus sync.onPause. */
+export function describePause(info = {}, role = 'host') {
+  if (info.message) return info.message;
+  if (info.reason === 'version') {
+    return info.update === 'self'
+      ? 'Eure Glimmertal-Fassungen passen nicht zusammen. Aktualisiere Glimmertal im App Store und versucht es dann noch einmal.'
+      : 'Eure Glimmertal-Fassungen passen nicht zusammen. Deine Mitspielerin muss Glimmertal im App Store aktualisieren, dann versucht ihr es noch einmal.';
+  }
+  const t = PAUSE_TEXT[info.reason];
+  if (t) return typeof t === 'string' ? t : t[role] || t.host;
+  return 'Die Verbindung wurde unterbrochen. Versucht es mit einer neuen Einladung noch einmal.';
+}
+
+const STATUS = {
+  host: {
+    idle: 'Noch keine Einladung.',
+    preparing: 'Einladung wird vorbereitet …',
+    waiting: 'Wartet auf Antwort. Schick den Einladungscode an deine Mitspielerin und füge dann ihren Antwortcode ein.',
+  },
+  guest: {
+    idle: 'Füge den Einladungscode der Gastgeberin ein.',
+    preparing: 'Antwortcode wird vorbereitet …',
+    waiting: 'Wartet auf die Gastgeberin. Schick ihr den Antwortcode – sie fügt ihn bei sich ein.',
+  },
+  connecting: 'Verbindet …',
+  open: 'Verbunden.',
+  error: 'Nicht verbunden.',
+};
+
+export function mountLobby(root, { peer, role = 'host', onConnected = null, onBack = null, notice = null } = {}) {
+  if (role !== 'host' && role !== 'guest') throw new TypeError(`Rolle: host oder guest, nicht ${role}`);
+  const host = role === 'host';
+  let gone = false;
+  let view = 'idle';
+  let tries = 0;
+  let wasOpen = false;
+  const timers = new Set();
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!gone) fn(); }, ms); timers.add(t); };
+  const call = (fn, ...args) => { try { fn?.(...args); } catch (err) { console.error('[glimmer/lobby]', err); } };
+
+  // ---------- Bausteine ----------
+  function field(name, readOnly, label) {
+    const el = h('textarea', { rows: 4, readOnly, spellcheck: false, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', 'aria-label': label, dataset: { field: name } });
+    el.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
+    if (readOnly) el.addEventListener('focus', () => el.select());
+    return el;
+  }
+  const button = (act, label, onclick, cls = '') => h(`button${cls ? `.${cls}` : ''}`, { type: 'button', dataset: { act }, onclick: () => { if (!gone) onclick(); } }, label);
+  function flash(btn, text) {
+    const old = btn.dataset.label || btn.textContent;
+    btn.dataset.label = old;
+    btn.textContent = text;
+    later(() => { btn.textContent = old; }, 1800);
+  }
+  async function copy(area, btn) {
+    const text = area.value;
+    if (!text) return;
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch { /* Zwischenablage gesperrt */ }
+    if (gone) return;
+    if (!ok) { area.focus(); area.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } }
+    flash(btn, ok ? 'Kopiert ✓' : 'Markiert – jetzt kopieren');
+  }
+  async function share(area) {
+    try { await navigator.share({ text: area.value }); } catch { /* abgebrochen */ }
+  }
+  async function paste(area, then, btn) {
+    let text = '';
+    try { text = (await navigator.clipboard.readText()) || ''; } catch { /* nicht erlaubt: Textfeld verwenden */ }
+    if (gone) return;
+    if (text.trim()) { area.value = text.trim(); then(); return; }
+    area.focus();
+    flash(btn, 'Ins Feld tippen und „Einfügen“ wählen');
+  }
+  // Einfügen direkt ins Feld: sobald ein Glimmertal-Code darin steht, geht es von selbst weiter.
+  function autoGo(area, then) {
+    area.addEventListener('paste', () => later(() => { if (peekCode(area.value)) then(); }, 0));
+  }
+  const codeRow = (area) => {
+    const copyBtn = button('copy', 'Code kopieren', () => copy(area, copyBtn), 'main');
+    const shareBtn = typeof navigator !== 'undefined' && typeof navigator.share === 'function' ? button('share', 'Teilen …', () => share(area)) : null;
+    return h('div.glim-lobby-row', copyBtn, shareBtn);
+  };
+
+  // ---------- Ansicht ----------
+  const dot = h('i');
+  const statusText = h('span');
+  const status = h('p.glim-lobby-status', { role: 'status', 'aria-live': 'polite' }, dot, statusText);
+  const alertText = h('p');
+  const alert = h('div.glim-lobby-alert', { role: 'alert', hidden: true }, alertText, button('new', 'Neue Einladung', () => fresh(), 'main'));
+
+  const inviteArea = field('invite', host, host ? 'Einladungscode' : 'Einladungscode einfügen');
+  const answerArea = field('answer', !host, host ? 'Antwortcode einfügen' : 'Antwortcode');
+  let step1;
+  let step2;
+  let goBtn;
+  if (host) {
+    goBtn = button('connect', 'Verbinden', () => connect(), 'main');
+    const pasteBtn = button('paste', 'Einfügen', () => paste(answerArea, connect, pasteBtn));
+    step1 = h('section.glim-lobby-step', h('label', '1 · Einladungscode an deine Mitspielerin schicken'), inviteArea, codeRow(inviteArea),
+      h('small', 'Per Messenger, Mail oder wie ihr mögt. Der Code gilt nur für diese eine Verbindung.'));
+    step2 = h('section.glim-lobby-step', h('label', '2 · Antwortcode hier einfügen'), answerArea, h('div.glim-lobby-row', pasteBtn, goBtn));
+    autoGo(answerArea, connect);
+  } else {
+    goBtn = button('join', 'Beitreten', () => joinNow(), 'main');
+    const pasteBtn = button('paste', 'Einfügen', () => paste(inviteArea, joinNow, pasteBtn));
+    step1 = h('section.glim-lobby-step', h('label', '1 · Einladungscode der Gastgeberin einfügen'), inviteArea, h('div.glim-lobby-row', pasteBtn, goBtn));
+    step2 = h('section.glim-lobby-step', { hidden: true }, h('label', '2 · Antwortcode an die Gastgeberin zurückschicken'), answerArea, codeRow(answerArea));
+    autoGo(inviteArea, joinNow);
+  }
+  const el = h('div.glim-lobby', { dataset: { view: 'lobby', role, state: 'idle' } },
+    h('div.glim-lobby-box',
+      h('div.glim-lobby-head',
+        onBack ? button('back', '‹ Zurück', () => call(onBack)) : null,
+        h('h2', host ? 'Welt öffnen · Einladen' : 'Beitreten')),
+      status, alert, step1, step2));
+  root.append(el);
+
+  function show(next) {
+    view = next;
+    el.dataset.state = next;
+    statusText.textContent = (STATUS[role][next]) || STATUS[next] || '';
+    const busy = next === 'connecting' || next === 'open' || next === 'preparing';
+    goBtn.disabled = host ? next !== 'waiting' && next !== 'open' : busy || next === 'waiting';
+    if (!host) inviteArea.readOnly = busy || next === 'waiting';
+    // Nach einem Abbruch ist der alte Code verbraucht: nur Meldung und „Neue Einladung“ zeigen.
+    if (next === 'error') { inviteArea.value = host ? '' : inviteArea.value; answerArea.value = ''; }
+    step1.hidden = next === 'error';
+    step2.hidden = next === 'error' || (!host && !answerArea.value);
+  }
+  // kind: 'code' (falscher Code, Versuch läuft weiter) · 'failure' (Versuch beendet) · 'notice' (Grund aus dem Abgleich)
+  let alertKind = null;
+  function warn(message, code = 'notice', kind = 'failure') {
+    alertText.textContent = message;
+    alert.hidden = false;
+    alertKind = kind;
+    el.dataset.error = code;
+  }
+  function unwarn() {
+    alert.hidden = true;
+    alertKind = null;
+    alertText.textContent = '';
+    delete el.dataset.error;
+  }
+  function failed(info) {
+    show('error');
+    warn(info?.message || 'Die Verbindung kam nicht zustande. Erstelle eine neue Einladung.', info?.code || 'failed');
+  }
+
+  // ---------- Abläufe ----------
+  async function newInvite() {
+    const mine = ++tries;
+    unwarn();
+    inviteArea.value = '';
+    answerArea.value = '';
+    show('preparing');
+    try {
+      const code = await peer.createInvite();
+      if (gone || mine !== tries) return;
+      inviteArea.value = code;
+      show('waiting');
+    } catch (err) {
+      if (gone || mine !== tries || err?.code === 'aborted') return;
+      failed(err);
+    }
+  }
+  async function connect() {
+    if (view !== 'waiting' && view !== 'connecting' && view !== 'open') return;
+    unwarn();
+    try {
+      await peer.acceptAnswer(answerArea.value);
+    } catch (err) {
+      if (gone || err?.code === 'aborted') return;
+      if (peer.state === 'failed') failed(peer.failure || err);
+      else warn(err.message, err.code || 'failed', 'code');
+    }
+  }
+  async function joinNow() {
+    if (view === 'preparing' || view === 'waiting' || view === 'connecting' || view === 'open') return;
+    const mine = ++tries;
+    unwarn();
+    const text = inviteArea.value;
+    show('preparing');
+    try {
+      const code = await peer.join(text);
+      if (gone || mine !== tries) return;
+      answerArea.value = code;
+      show(peer.state === 'joining' ? 'waiting' : view);
+    } catch (err) {
+      if (gone || mine !== tries || err?.code === 'aborted') return;
+      if (peer.state === 'failed') failed(peer.failure || err);
+      else { show('idle'); warn(err.message, err.code || 'failed', 'code'); }
+    }
+  }
+  function fresh() {
+    unwarn();
+    if (host) { newInvite(); return; }
+    tries += 1;
+    if (peer.state !== 'idle' && peer.state !== 'closed') peer.close();
+    inviteArea.value = '';
+    answerArea.value = '';
+    show('idle');
+    inviteArea.focus({ preventScroll: true });
+  }
+
+  // ---------- Zustände des Peers ----------
+  const unwatch = peer.watch?.((state, info) => {
+    if (gone) return;
+    if (state === 'inviting' || state === 'joining') wasOpen = false;
+    else if (state === 'connecting') show('connecting');
+    else if (state === 'open') {
+      show('open');
+      unwarn();
+      if (!wasOpen) { wasOpen = true; call(onConnected, peer); }
+    } else if (state === 'failed') failed(info || peer.failure);
+    else if (state === 'closed') {
+      const had = wasOpen;
+      wasOpen = false;
+      if (view === 'open' || view === 'connecting' || view === 'waiting') show('error');
+      if (had && alertKind !== 'notice') warn(describePause({ reason: 'closed' }, role), 'closed');
+    }
+  }) || (() => {});
+
+  // Anfangszustand: laufenden Versuch übernehmen, sonst (Gastgeberin) sofort einladen
+  const info = peer.info || { state: peer.state };
+  if (notice) { show('error'); warn(describePause(notice, role), notice.reason || 'notice', 'notice'); }
+  else if (info.state === 'open') { wasOpen = true; show('open'); }
+  else if (info.state === 'connecting') show('connecting');
+  else if (host && info.state === 'inviting' && info.role === 'host' && info.code) { inviteArea.value = info.code; show('waiting'); }
+  else if (!host && info.state === 'joining' && info.role === 'guest' && info.code) { answerArea.value = info.code; show('waiting'); }
+  else if (info.state === 'failed' && info.failure) failed(info.failure);
+  else if (host) newInvite();
+  else { show('idle'); inviteArea.focus({ preventScroll: true }); }
+
+  function dispose() {
+    if (gone) return;
+    gone = true;
+    unwatch();
+    for (const t of timers) clearTimeout(t);
+    timers.clear();
+    el.remove();
+  }
+  dispose.notice = (why) => { if (!gone) { show('error'); warn(describePause(why, role), why?.reason || 'notice', 'notice'); } };
+  return dispose;
+}
