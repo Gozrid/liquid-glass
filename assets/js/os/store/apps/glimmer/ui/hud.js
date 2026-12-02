@@ -1,8 +1,10 @@
 // hud.js — Glimmertal: Fadenkreuz, Schnellleiste, Meldungen, wartende Aktion, Zielanzeige, Uhr, Vorschlagsart, Sicherungsstand
-// Schrittanzeige und das Inventar. Eigentümer: Bedienung (U). Vertrag: technik.md 8.6, 9.10, 10.5.
+// Schrittanzeige, Energie, Münzen, Datum, Hinweis, Morgen, Ruhe und das Inventar. Eigentümer: Bedienung (U). Vertrag: technik.md 8.6, 9.10, 10.5, 11.8.
 //
-// mountHud(root, { blocks, onSlot? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
-//                                          setClock(uhr | null), setMode({ suggest }), setSave(state), setStep(view | null), dispose }
+// mountHud(root, { blocks, onSlot?, onWake?, items? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
+//                                          setClock(uhr | null), setMode({ suggest }), setSave(state), setStep(view | null),
+//                                          setEnergy(e | null), setCoins(n | null), setDate(d | null), setHint(hint | null),
+//                                          showSummary(morgen | null) → close, setRest(ruhe | null), dispose }
 //   blocks  = Blocktabelle { list, index } (8.2); Farbfelder aus blocks.list[n].color
 //   slots   = [{ blockId, count } | null …] höchstens 9, active = Platz 0…8; count: null = unbegrenzt (Baumeister), ohne Zahl.
 //             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0.
@@ -24,15 +26,41 @@
 //                   Gleiche view noch einmal (auch als neues Objekt) ändert nichts am DOM, darf also je Bild gerufen werden.
 //                   Ein neuer Schritt hebt sich kurz hervor (data-fresh), ein Rollenwechsel tauscht nur den Text.
 //                   final: zeigt den Abschluss und blendet nach STEP_FADE ms aus (data-gone, hidden). null entfernt die Anzeige.
+//   Phase 2 (11.8). Jede Anzeige trägt eine eigene Kennung mit den Werten als data-Attributen; gleiche Werte noch einmal ändern
+//   nichts am DOM (alles darf je Bild gerufen werden). null blendet die Anzeige aus.
+//   setEnergy({ value, max })   Balken mit Zahl bei der Uhr, unter LOW_ENERGY deutlich rot · [data-glim-energy] data-value, data-max, data-low
+//   setCoins(n)                 gemeinsames Geld bei der Uhr · [data-glim-coins] data-value
+//   setDate({ season, dayOfSeason, year, weather })   „3. Frühling, Jahr 1“ und Wetter mit Zeichen und Namen neben der Uhr
+//                               · [data-glim-date] data-season, data-day, data-year, data-weather. Die Uhr zeigt dann kein „Tag n“.
+//   setHint({ text, control: 'use' | 'break' | 'place' })   kurzer Satz am Fadenkreuz: was die Taste jetzt tut, am Computer mit
+//                               Taste („Q Gießen“), bei Touch mit dem Namen der Fläche („Benutzen · Gießen“). Ersetzt die Zielanzeige,
+//                               solange er gesetzt ist · [data-glim-hint] data-control, data-text
+//   showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note? })   Morgenkarte: Tag und Datum, Wetter, was
+//                               verkauft wurde und der Erlös, Energie (Zahl oder { value, max }) mit Hinweis. note: Kennung aus
+//                               SUMMARY_NOTES ('late' · 'awake' · 'exhausted') oder eigener Satz. Schließt sich nach SUMMARY_TIME ms
+//                               selbst oder auf Klick, Tipp oder Taste (die Taste wird verbraucht) · [data-glim-ui][data-view="summary"]
+//                               [data-glim-summary] data-day, data-earned, data-energy, data-weather, data-note. → close()
+//   setRest({ self, other })    self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
+//                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
+//                               beendet. Nur other: kleiner Hinweis bei der Uhr, dass die andere schon liegt.
+//                               · [data-glim-rest] data-self, data-other; Knopf [data-glim-ui] data-act="wake"
+//   onWake()   optional: „Aufstehen“ gedrückt (die Sitzung sendet rest.stop)
+//   items      optional: (id) → ItemDef, Vorgabe itemDef aus content/items.js (Prüfungen reichen hier Ersatz für fehlende Nachbarn)
 //   dispose()  entfernt alle Elemente und Zeitgeber, mehrfach aufrufbar
 // targetMarks(ziel, mode = ziel.mode) → [{ pos, kind: 'hit' | 'adjacent' }]   rein: marks für renderer.draw (8.5)
+// Reine Hilfen (11.8): SEASON_NAME · WEATHER_NAME · dateText(d) → '3. Frühling, Jahr 1' · energyView(e) → { value, max, ratio, low }
+//   · LOW_ENERGY = 20 · HINT_NAME · hintKey(control) → 'Q' | 'Linksklick' | 'Rechtsklick' · SUMMARY_NOTES · noteText(note)
+//   · SUMMARY_TIME · thingDef(blocks, id, items?) → { id, name, color, kind, type, sell?, buy?, energy? } | null
+//   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) (auch für ui/panels.js)
 // reasonText(code) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · SAVE_TEXT
 // stepControl(view) → 'thread' | 'use' | 'both' | null   rein: Bedienung neben dem Schritt (view.control, sonst nach role)
 // slotDef(blocks, id) → { id, name, color, kind: 'block' | 'item' } | null   rein: Block (außer Luft) oder Gegenstand aus ITEMS
 //
-// mountInventory(root, { blocks, onBar(bar), onClose }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
+// mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), items? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
 //   inventory = { items: { [itemId]: anzahl }, bar?: [itemId | null × 9] } (9.7). Fehlt bar oder ist sie ungültig, gilt fullBar().
-//   Zeigt alle Gegenstände mit Menge und die neun Plätze. Ordnen: Gegenstand wählen, dann Platz (oder umgekehrt); zwei Plätze
+//   Zeigt alle Gegenstände mit Menge, nach Art gruppiert (ITEM_GROUPS, Überschriften ab zwei Gruppen), und die neun Plätze.
+//   Ist ein Gericht ('food') gewählt, steht unten „Essen“ (data-act="use", data-item): meldet onUse(itemId) (11.8).
+//   Ordnen: Gegenstand wählen, dann Platz (oder umgekehrt); zwei Plätze
 //   nacheinander tauschen; „Platz leeren“ nimmt den gewählten Platz frei. Am Computer legen die Ziffern 1–9 den gewählten oder
 //   fokussierten Gegenstand auf den Platz. Jede Änderung meldet onBar(bar) mit allen neun Plätzen (jede Kennung höchstens
 //   einmal) und zeigt sie sofort; update(inventory) übernimmt den bestätigten Stand. Esc, E, „Fertig“ oder ein Tipp neben die
@@ -70,7 +98,7 @@ export const REASONS = {
   occupied: 'Da ist schon etwas.',
   blocked_by_actor: 'Da steht jemand.',
   no_material: 'Kein Material mehr.',
-  nothing_there: 'Da ist nichts zum Abbauen.',
+  nothing_there: 'Da ist nichts.',                  // seit Phase 2 auch Bett, Kiste, Trog, Tier, Lieferung (11.3, 11.5)
   not_breakable: 'Das lässt sich nicht abbauen.',
   invalid: 'Das passt so nicht.',
   too_many: 'Schon sehr viele Vorschläge – nimm erst welche an.',
@@ -81,8 +109,81 @@ export const REASONS = {
   own_thread: 'Du leuchtest selbst – die andere greift zu, während du hältst.',
   not_tillable: 'Hier geht kein Beet – such freies Gras ohne etwas darauf.',
   not_soil: 'Säen geht nur auf Ackerboden – grab erst Gras um.',
+  // Phase 2 (11.2), in der Reihenfolge der Simulation
+  too_early: 'Schlafen geht erst ab 18 Uhr.',
+  no_energy: 'Dafür fehlt dir die Kraft – iss etwas oder schlaf dich aus.',
+  no_tool: 'Dafür brauchst du erst das passende Werkzeug.',
+  no_water: 'Kein Wasser da – füll die Kanne am Bach.',
+  not_needed: 'Nicht nötig – das ist heute schon erledigt.',
+  not_ripe: 'Noch nicht reif – gieß weiter und hab Geduld.',
+  wrong_season: 'Das wächst in dieser Jahreszeit nicht.',
+  not_ready: 'Noch nicht so weit – schau morgen wieder.',
+  no_room: 'Hier ist kein Platz mehr frei.',
+  no_station: 'Dafür brauchst du die passende Werkstatt.',
+  unknown_recipe: 'Dieses Rezept kennt ihr noch nicht.',
+  no_coins: 'Dafür reicht euer Geld nicht.',
+  not_for_sale: 'Das lässt sich hier nicht handeln.',
+  full: 'Schon voll – mehr passt gerade nicht.',
 };
 export const reasonText = (code) => REASONS[code] || String(code ?? '');
+
+// ---------- Hof: Kalender, Energie, Hinweis, Morgen (rein, 11.8) ----------
+export const SEASON_NAME = Object.freeze({ spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' });
+export const WEATHER_NAME = Object.freeze({ sun: 'Sonnig', rain: 'Regen', storm: 'Gewitter', snow: 'Schnee', fog: 'Nebel' });
+const posInt = (n) => Number.isSafeInteger(n) && n >= 1;
+/** Datum als kurzer Text: '3. Frühling, Jahr 1'; ohne gültige Angaben ''. */
+export function dateText(d) {
+  if (!d || !Object.hasOwn(SEASON_NAME, d.season) || !posInt(d.dayOfSeason)) return '';
+  return `${d.dayOfSeason}. ${SEASON_NAME[d.season]}${posInt(d.year) ? `, Jahr ${d.year}` : ''}`;
+}
+/** Unter diesem Wert ist die Energie deutlich markiert. */
+export const LOW_ENERGY = 20;
+/** Energie für die Anzeige: { value, max } oder eine Zahl (max 100) → { value, max, ratio 0…1, low } oder null. */
+export function energyView(e) {
+  const raw = typeof e === 'number' ? { value: e, max: 100 } : e;
+  if (!raw || !Number.isFinite(raw.value)) return null;
+  const max = Number.isFinite(raw.max) && raw.max > 0 ? Math.round(raw.max) : 100;
+  const value = Math.max(0, Math.min(max, Math.round(raw.value)));
+  return { value, max, ratio: value / max, low: value < LOW_ENERGY };
+}
+/** Bedienung des Hinweises am Fadenkreuz: Name der Touch-Fläche. */
+export const HINT_NAME = Object.freeze({ use: 'Benutzen', break: 'Abbauen', place: 'Setzen' });
+/** Taste bzw. Maustaste am Computer: use → 'Q' (KEYS.use), break → 'Linksklick', place → 'Rechtsklick', sonst ''. */
+export const hintKey = (control) => (control === 'use' ? keyName('use') : control === 'break' ? 'Linksklick' : control === 'place' ? 'Rechtsklick' : '');
+/** Hinweise auf der Morgenkarte, wenn die Energie niedriger ist (daySystem, 11.2). */
+export const SUMMARY_NOTES = Object.freeze({
+  late: 'Spät ins Bett gegangen – heute etwas weniger Kraft.',
+  awake: 'Die Nacht durchgemacht – heute geht es müde los.',
+  exhausted: 'Gestern ganz erschöpft – gönn dir heute etwas Ruhe.',
+});
+export const noteText = (note) => (typeof note !== 'string' ? '' : SUMMARY_NOTES[note] || note);
+/** So lange bleibt die Morgenkarte ohne Eingabe stehen (ms). */
+export const SUMMARY_TIME = 12000;
+
+// ---------- Dinge im Inventar (rein) ----------
+/** Block der Tabelle (außer Luft) oder Gegenstand → { id, name, color, kind: 'block' | 'item', type, sell?, buy?, energy? } oder null.
+ *  type: 'block' oder die Art des Gegenstands (ITEM_KINDS). items: Nachschlagen der Gegenstände, Vorgabe itemDef. */
+export function thingDef(blocks, id, items = itemDef) {
+  if (typeof id !== 'string' || !id) return null;
+  const n = blocks?.index?.[id];
+  const b = Number.isInteger(n) && n > 0 ? blocks.list?.[n] : null;
+  if (b) return { id, name: b.name, color: b.color, kind: 'block', type: 'block' };
+  const item = typeof items === 'function' ? items(id) : null;
+  if (!item) return null;
+  const out = { id, name: item.name || id, color: item.color, kind: 'item', type: item.kind || 'item' };
+  for (const k of ['sell', 'buy', 'energy']) if (Number.isFinite(item[k])) out[k] = item[k];
+  return out;
+}
+/** Gruppen des Inventars in dieser Reihenfolge (Blöcke, dann die Arten aus ITEM_KINDS). */
+export const ITEM_GROUPS = Object.freeze([['block', 'Blöcke'], ['seed', 'Saat'], ['crop', 'Ernte'], ['product', 'Tierprodukte'], ['feed', 'Futter'],
+  ['animal', 'Tiere'], ['tool', 'Werkzeuge'], ['material', 'Material'], ['food', 'Gerichte']].map(([type, name]) => Object.freeze({ type, name })));
+/** Kennungen nach Art gruppieren, Reihenfolge innerhalb einer Gruppe bleibt. Unbekanntes landet unter „Sonstiges“. */
+export function groupIds(ids, defOf) {
+  const out = ITEM_GROUPS.map((g) => ({ type: g.type, name: g.name, ids: [] }));
+  const rest = { type: 'other', name: 'Sonstiges', ids: [] };
+  for (const id of ids) (out.find((g) => g.type === defOf(id)?.type) || rest).ids.push(id);
+  return [...out, rest].filter((g) => g.ids.length);
+}
 
 /** Sicherungsstand (setSave) als kurze Zeile. */
 export const SAVE_TEXT = {
@@ -175,7 +276,7 @@ export function panelKeys(el, onKey) {
   };
 }
 /** Pfeiltasten: Fokus zum nächsten Bedienelement in dieser Richtung (nach Lage auf dem Bildschirm). */
-function arrowFocus(box, key) {
+export function arrowFocus(box, key) {
   const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
   if (!dir) return false;
   const all = [...box.querySelectorAll('button:not(:disabled)')];
@@ -303,6 +404,119 @@ style('glimmer-hud', `
 .glim-hud-step[data-gone] { opacity: 0; transform: translateY(-6px); }
 @media (prefers-reduced-motion: reduce) { .glim-hud-step[data-fresh] { animation: none; box-shadow: 0 0 0 2px #ffe2a6; } .glim-hud-step { transition: none; } }
 
+/* ---------- Hof (11.8): Datum, Energie, Münzen, Hinweis, Ruhe, Morgen ---------- */
+.glim-hud-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; max-width: 100%; }
+.glim-hud-row:not(:has(> :not([hidden]))) { display: none; }
+.glim-hud-ico { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .65)); }
+.glim-hud.has-date .glim-hud-clock span { display: none; }
+.glim-hud-date { gap: 7px; border-left: 3px solid var(--season, #fff); padding-left: 9px; }
+.glim-hud-date b { font-size: 13px; font-weight: 650; }
+.glim-hud-date span { font-size: 12px; color: rgba(255, 255, 255, .8); }
+.glim-hud-date .glim-hud-ico { color: var(--wx, #fff); }
+.glim-hud-date[data-season="spring"] { --season: #a6ec9a; } .glim-hud-date[data-season="summer"] { --season: #ffd36b; }
+.glim-hud-date[data-season="autumn"] { --season: #ffb27a; } .glim-hud-date[data-season="winter"] { --season: #bfe3ff; }
+.glim-hud-date[data-weather="sun"] { --wx: #ffd36b; } .glim-hud-date[data-weather="rain"] { --wx: #9fd4ff; } .glim-hud-date[data-weather="storm"] { --wx: #d9c6ff; }
+.glim-hud-date[data-weather="snow"] { --wx: #eef6ff; } .glim-hud-date[data-weather="fog"] { --wx: #cfd8dc; }
+.glim-hud-energy { gap: 7px; }
+.glim-hud-energy .glim-hud-ico { color: #ffe08a; fill: currentColor; stroke: none; }
+.glim-hud-meter { position: relative; flex: none; width: 64px; height: 8px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, .16);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); }
+.glim-hud-meter > span { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--e, 1) * 100%); border-radius: inherit;
+  background: linear-gradient(90deg, #7fd06e, #c8f08a); transition: width .4s; }
+.glim-hud-energy b, .glim-hud-coins b { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.glim-hud-energy[data-low="true"] { background: rgba(112, 26, 18, .86); box-shadow: 0 0 0 1.5px #ff8a7a, 0 0 14px rgba(255, 110, 90, .6); animation: glim-hud-low 1.6s ease-in-out infinite; }
+.glim-hud-energy[data-low="true"] .glim-hud-meter > span, .glim-sum-energy[data-low="true"] .glim-hud-meter > span { background: #ff7a66; }
+.glim-hud-energy[data-low="true"] b { color: #ffd6cf; }
+@keyframes glim-hud-low { 50% { box-shadow: 0 0 0 1.5px #ff8a7a, 0 0 3px rgba(255, 110, 90, .25); } }
+.glim-hud-coin { flex: none; width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), inset 0 0 0 1.5px rgba(150, 100, 20, .7);
+  background: radial-gradient(circle at 36% 30%, #fff4c8 0 16%, #f6cf72 17% 58%, #c8923a 59%); }
+.glim-hud-wait .glim-hud-ico { color: #f4ecc8; }
+.glim-hud-hint { position: absolute; left: 50%; top: calc(50% + 26px); transform: translateX(-50%); display: flex; align-items: center; gap: 7px;
+  max-width: min(86cqw, 380px); box-sizing: border-box; padding: 3px 12px 3px 4px; border-radius: 12px; background: rgba(10, 16, 26, .7);
+  box-shadow: 0 0 0 .5px rgba(255, 255, 255, .24), 0 3px 12px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); font-size: 13px; }
+.glim-hud-hint[hidden] { display: none; }
+.glim-hud-hint b { font-weight: 650; overflow-wrap: anywhere; }
+.glim-hud-hint kbd { flex: none; min-width: 22px; padding: 0 6px; border-radius: 6px; box-sizing: border-box; text-align: center; font: 700 12px/21px system-ui, sans-serif;
+  color: #1b2a36; background: #f6f1e4; box-shadow: 0 1.5px 0 rgba(0, 0, 0, .55); text-shadow: none; white-space: nowrap; }
+.glim-hud-hint-ctl { flex: none; display: none; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 9px; font-size: 12px; font-weight: 650;
+  background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); white-space: nowrap; }
+.glim-hud-hint-ctl i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--ring, #fff); background: rgba(14, 22, 34, .5); box-sizing: border-box; }
+.glim-hud-hint[data-control="use"] { --ring: #e6c2ff; } .glim-hud-hint[data-control="break"] { --ring: #ffb48a; } .glim-hud-hint[data-control="place"] { --ring: #a6ec9a; }
+@media (hover: none), (pointer: coarse) { .glim-hud-hint kbd { display: none; } .glim-hud-hint-ctl { display: inline-flex; } }
+.glim-input:has(> .glim-touch) .glim-hud-hint kbd { display: none; }
+.glim-input:has(> .glim-touch) .glim-hud-hint-ctl { display: inline-flex; }
+.glim-hud-hint .glim-hud-hint-ctl[hidden], .glim-hud-hint kbd[hidden] { display: none; }
+/* Schmale Fläche: die Meldung weicht Uhr, Datum und Energie aus. Bis 899 px rechts oben (bei Touch unter dem Menü), bis 599 px
+   in der rechten Hälfte über dem Fadenkreuz, wo zwischen Anzeigen oben und Touch-Flächen unten Platz ist. */
+@container (max-width: 899px) {
+  .glim-hud-status { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); max-width: calc(50cqw - 20px); transform: translateY(-6px); text-align: right; }
+  .glim-hud-status.is-on { transform: none; }
+  .glim-input:has(> .glim-touch) .glim-hud-status { top: calc(66px + env(safe-area-inset-top, 0px)); }
+}
+@container (max-width: 599px) {
+  .glim-hud-status, .glim-input:has(> .glim-touch) .glim-hud-status { top: auto; bottom: calc(50% + 34px); max-width: calc(50cqw - 26px); }
+  .glim-hud-info { max-width: calc(100cqw - 82px); }
+  .glim-hud.is-resting .glim-hud-status { visibility: hidden; }        /* dort steht die Karte „Gute Nacht“ */
+}
+.glim-hud.is-resting .glim-hud-cross, .glim-hud.is-resting .glim-hud-aim, .glim-hud.is-resting .glim-hud-hint, .glim-hud.is-resting .glim-hud-step,
+  .glim-hud.is-resting .glim-hud-name { visibility: hidden; }
+.glim-rest { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 42%, rgba(10, 16, 40, .5), rgba(3, 6, 18, .86)); animation: glim-hud-fade .7s ease-out; }
+.glim-rest[hidden] { display: none; }
+@keyframes glim-hud-fade { from { opacity: 0; } }
+/* Karte bei 40 % der Höhe: zwischen den Anzeigen oben links und den Touch-Flächen unten */
+.glim-rest-card { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 10px;
+  width: min(340px, calc(100% - 32px)); box-sizing: border-box; padding: 16px 20px 18px;
+  border-radius: 22px; text-align: center; background: linear-gradient(180deg, rgba(26, 32, 66, .92), rgba(20, 42, 58, .92));
+  box-shadow: 0 0 0 .5px rgba(200, 210, 255, .3), 0 18px 50px rgba(0, 0, 0, .5); }
+.glim-rest-card .glim-hud-ico { width: 40px; height: 40px; color: #f4ecc8; fill: rgba(244, 236, 200, .18); filter: drop-shadow(0 0 10px rgba(244, 236, 200, .55)); }
+.glim-rest-card h2 { margin: 0; font-size: 24px; font-weight: 700; color: #f6f1e4; }
+.glim-rest-card p { margin: 0; font-size: 13.5px; line-height: 1.4; color: rgba(246, 241, 228, .86); }
+.glim-rest-who { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.glim-rest-who span { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 9px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.glim-rest-who i { width: 10px; height: 10px; border-radius: 50%; background: #6f7c94; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4); }
+.glim-rest-who [data-in="true"] i { background: #a6ec9a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 0 8px rgba(166, 236, 154, .8); }
+@container (max-height: 560px) { .glim-rest-card { top: 50%; gap: 6px; padding: 10px 16px 12px; } .glim-rest-card .glim-hud-ico { display: none; } .glim-rest-card h2 { font-size: 20px; } }
+.glim-rest-card button { pointer-events: auto; min-width: 44px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: #f3c76b; color: #1b2a36;
+  font: 700 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 12px rgba(0, 0, 0, .3); }
+.glim-rest-card button:hover { background: #ffd98a; }
+.glim-rest-card button:focus-visible { outline: 2.5px solid #ffe2a6; outline-offset: 2px; }
+.glim-sum { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; box-sizing: border-box; pointer-events: auto; cursor: pointer;
+  background: rgba(6, 10, 18, .38); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); color: #f6f1e4; animation: glim-hud-fade .5s ease-out;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.glim-sum[hidden] { display: none; }
+.glim-sum-card { display: flex; flex-direction: column; gap: 12px; width: min(400px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; padding: 18px 20px 16px;
+  border-radius: 22px; border: .5px solid rgba(255, 232, 180, .3); box-shadow: 0 18px 60px rgba(0, 0, 0, .5); text-shadow: none; cursor: default;
+  background: radial-gradient(80% 45% at 50% 0%, rgba(255, 214, 130, .3), transparent 70%), linear-gradient(180deg, rgba(30, 46, 72, .97), rgba(29, 63, 58, .97)); }
+.glim-sum-head { display: flex; align-items: center; gap: 12px; }
+.glim-sum-head .glim-hud-ico { width: 38px; height: 38px; color: #ffd36b; filter: drop-shadow(0 0 10px rgba(255, 211, 107, .6)); }
+.glim-sum-head h2 { margin: 0; font-size: 22px; font-weight: 700; }
+.glim-sum-head p { margin: 2px 0 0; font-size: 13.5px; color: rgba(246, 241, 228, .8); }
+.glim-sum section { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, .18); }
+.glim-sum h3 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(246, 241, 228, .68); }
+.glim-sum p { margin: 0; font-size: 13.5px; line-height: 1.4; }
+.glim-sum-wx { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.glim-sum-wx .glim-hud-ico { width: 22px; height: 22px; color: var(--wx, #fff); }
+.glim-sum-wx[data-weather="sun"] { --wx: #ffd36b; } .glim-sum-wx[data-weather="rain"] { --wx: #9fd4ff; } .glim-sum-wx[data-weather="storm"] { --wx: #d9c6ff; }
+.glim-sum-wx[data-weather="snow"] { --wx: #eef6ff; } .glim-sum-wx[data-weather="fog"] { --wx: #cfd8dc; }
+.glim-sum-sold { display: flex; flex-wrap: wrap; gap: 6px; }
+.glim-sum-sold > span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 11px; font-size: 13px; background: rgba(255, 255, 255, .08); }
+.glim-sum-sw { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--c, transparent); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35);
+  background-image: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .5) 0 14%, transparent 15%); }
+.glim-sum-sw.is-block { border-radius: 4px; }
+.glim-sum-earned { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; color: #ffe2a6; }
+.glim-sum-energy { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; }
+.glim-sum-energy .glim-hud-ico { color: #ffe08a; fill: currentColor; stroke: none; }
+.glim-sum-energy .glim-hud-meter { width: auto; flex: 1; height: 10px; border-radius: 5px; }
+.glim-sum-note { color: #ffe2a6; }
+.glim-sum button { align-self: flex-end; min-width: 44px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 14px; background: #f3c76b; color: #1b2a36;
+  font: 700 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
+.glim-sum button:hover { background: #ffd98a; }
+.glim-sum button:focus-visible { outline: 2.5px solid #ffe2a6; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .glim-hud-energy[data-low="true"] { animation: none; } .glim-rest, .glim-sum { animation: none; } .glim-hud-meter > span { transition: none; } }
+
 .glim-inv { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 16px; box-sizing: border-box;
   background: rgba(6, 10, 18, .5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: #f6f1e4;
   font: 500 14px/1.35 system-ui, -apple-system, sans-serif; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
@@ -341,11 +555,46 @@ style('glimmer-hud', `
 .glim-inv button.is-sel { background: rgba(255, 226, 166, .3); box-shadow: inset 0 0 0 2.5px #ffe2a6, 0 0 14px rgba(255, 226, 166, .45); }
 .glim-inv-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .glim-inv-foot button { padding: 0 16px; }
+.glim-inv-box:has(> .glim-inv-scroll) { overflow: hidden; }
+.glim-inv-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 3px; margin: -3px; overscroll-behavior: contain; }
+.glim-inv-foot { flex: none; }
+.glim-inv { container-type: size; }
+.glim-inv-items .glim-inv-name { overflow: visible; overflow-wrap: anywhere; }
+/* schmal (Handy hoch): engere Fläche, Leiste in zwei Reihen, damit jeder Platz ≥ 44 px bleibt und nichts abgeschnitten wird */
+@container (max-width: 520px) {
+  .glim-inv-box { padding: 14px; }
+  .glim-inv-items { gap: 6px; }
+  .glim-inv-items button { gap: 8px; padding: 7px 8px 7px 7px; }
+  .glim-inv-items .glim-inv-sw { width: 28px; height: 28px; }
+  .glim-inv-items .glim-inv-sw.is-item { width: 24px; height: 24px; }
+  .glim-inv-bar { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
+}
+.glim-inv-group { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(246, 241, 228, .62); }
+.glim-inv-group:first-child { margin-top: 0; }
+.glim-inv button.eat { margin-right: auto; background: rgba(166, 236, 154, .2); border-color: rgba(166, 236, 154, .62); }
+.glim-inv button.eat:not(:disabled):hover { background: rgba(166, 236, 154, .32); }
+.glim-inv button.eat small { font-size: 12.5px; font-weight: 500; color: rgba(246, 241, 228, .8); }
+.glim-inv button[hidden] { display: none; }
 `);
 
 const rgb = (c) => (Array.isArray(c) ? `rgb(${c[0]} ${c[1]} ${c[2]})` : 'transparent');
 
-export function mountHud(root, { blocks, onSlot = null } = {}) {
+/** Zeichen ohne Bilddateien: kleine Linienbilder (viewBox 24). */
+const CLOUD = '<path d="M7.4 16h9.4a3.4 3.4 0 0 0 .4-6.8 5.1 5.1 0 0 0-9.8 1.2A2.8 2.8 0 0 0 7.4 16z"/>';
+export const ICONS = Object.freeze({
+  sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"/>',
+  rain: `${CLOUD}<path d="M9 18.6l-1 2.2M12.6 18.6l-1 2.2M16.2 18.6l-1 2.2"/>`,
+  storm: `${CLOUD}<path d="M12.8 16.4l-2.2 3.2h3l-2 3"/>`,
+  snow: `${CLOUD}<path d="M9 19.4v.1M12.4 21.2v.1M15.8 19.4v.1" stroke-width="2.8"/>`,
+  fog: '<path d="M4 8.5h13M7 12.5h13M4 16.5h13"/>',
+  energy: '<path d="M13.4 2.4 5.6 13.4h5.6l-1 8.2 8.2-11.2h-5.7z"/>',
+  moon: '<path d="M19.6 14.6A8 8 0 1 1 9.4 4.4a6.4 6.4 0 0 0 10.2 10.2z"/>',
+});
+const icon = (name, label = '') => h('span', { style: { display: 'contents' },
+  html: `<svg class="glim-hud-ico" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${ICONS[name] || ''}</svg>` });
+const de = (n) => Math.round(n).toLocaleString('de-DE');
+
+export function mountHud(root, { blocks, onSlot = null, onWake = null, items = itemDef } = {}) {
   const def = (id) => slotDef(blocks, id);
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
@@ -368,10 +617,30 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
   const mode = h('div.glim-hud-pill.glim-hud-mode', { hidden: true, role: 'status' }, h('b', 'Vorschlagsart an'), h('span', 'Setzen schlägt vor, Annehmen baut'));
   const saveText = h('span');
   const save = h('div.glim-hud-pill.glim-hud-save', { hidden: true, role: 'status', 'aria-live': 'polite', dataset: { state: 'idle' } }, h('i'), saveText);
-  const info = h('div.glim-hud-info', clock, mode, save);
+  // Hof (11.8): Datum und Wetter neben der Uhr, darunter Energie und Münzen
+  const dateIcon = h('span', { style: { display: 'contents' } });
+  const dateMain = h('b');
+  const dateWx = h('span');
+  const date = h('div.glim-hud-pill.glim-hud-date', { hidden: true, dataset: { glimDate: '', season: '', day: '', year: '', weather: '' } }, dateIcon, dateMain, dateWx);
+  const meter = h('span');
+  const energyNum = h('b');
+  const energy = h('div.glim-hud-pill.glim-hud-energy', { hidden: true, role: 'meter', 'aria-valuemin': '0', dataset: { glimEnergy: '', value: '', max: '', low: 'false' } },
+    icon('energy'), h('span.glim-hud-meter', meter), energyNum);
+  const coinsNum = h('b');
+  const coins = h('div.glim-hud-pill.glim-hud-coins', { hidden: true, dataset: { glimCoins: '', value: '' } }, h('span.glim-hud-coin', { 'aria-hidden': 'true' }), coinsNum);
+  const wait = h('div.glim-hud-pill.glim-hud-wait', { hidden: true, role: 'status' }, icon('moon'), h('span', 'Die andere liegt schon im Bett'));
+  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, date), h('div.glim-hud-row', energy, coins), wait, mode, save);
+  const hintKbd = h('kbd');
+  const hintCtl = h('span.glim-hud-hint-ctl', h('i', { 'aria-hidden': 'true' }), h('span'));
+  const hintText = h('b');
+  const hint = h('div.glim-hud-hint', { hidden: true, role: 'status', dataset: { glimHint: '', control: '', text: '' } }, hintKbd, hintCtl, hintText);
+  const rest = h('div.glim-rest', { hidden: true, dataset: { glimRest: '', self: 'false', other: 'false' } });
   let step = null;             // { el, view, timer, fresh }
   let suggest = false;
-  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, cross, aim, info, status, name, bar);
+  let hintNow = null;          // { text, control }
+  let shown = { energy: null, coins: null, date: null, rest: null };   // zuletzt gezeichnete Werte (je Bild gerufen: nichts doppelt)
+  let summary = null;          // { el, release, timer }
+  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, cross, aim, hint, info, status, name, bar);
   root.append(el);
   const pick = (e) => {
     const b = e.target.closest('.glim-hud-slot');
@@ -397,7 +666,71 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
     const verb = own ? target.verb : suggest ? (mode === 'break' ? 'Vorschlag entfernen' : 'Vorschlagen') : mode === 'break' ? 'Abbauen' : item ? 'Benutzen' : 'Setzen';
     aim.replaceChildren(verb, verb && what ? ' · ' : '', what ? h('em', what) : '');
     aim.dataset.verb = verb;
-    aim.classList.add('is-on');
+    aim.classList.toggle('is-on', !hintNow);                 // ein gesetzter Hinweis ersetzt die Zielanzeige (11.8)
+  }
+  function drawRest(r) {
+    const self = !!r?.self;
+    const other = !!r?.other;
+    rest.dataset.self = String(self);
+    rest.dataset.other = String(other);
+    el.classList.toggle('is-resting', self);
+    wait.hidden = self || !other;
+    if (!self) { rest.hidden = true; rest.replaceChildren(); return; }
+    const wake = h('button', { type: 'button', dataset: { glimUi: '', act: 'wake' }, tabIndex: -1 }, 'Aufstehen');
+    wake.addEventListener('mousedown', (e) => e.preventDefault());        // kein Fokus: Tasten bleiben beim Spiel
+    wake.addEventListener('click', (e) => { e.preventDefault(); if (!gone && typeof onWake === 'function') onWake(); });
+    const who = (label, on) => h('span', { dataset: { in: String(on) } }, h('i', { 'aria-hidden': 'true' }), `${label}: ${on ? 'liegt' : 'noch wach'}`);
+    rest.replaceChildren(h('div.glim-rest-card', { role: 'status', 'aria-live': 'polite' },
+      icon('moon'), h('h2', 'Gute Nacht'),
+      h('div.glim-rest-who', who('Du', true), who('Die andere', other)),
+      h('p', other ? 'Ihr liegt beide – gleich wird es Morgen.' : 'Sobald die andere auch liegt, beginnt der neue Tag.'),
+      wake));
+    rest.hidden = false;
+  }
+  function closeSummary() {
+    if (!summary) return;
+    const s = summary;
+    summary = null;
+    s.release?.();
+    clearTimeout(s.timer);
+    timers.delete(s.timer);
+    if (s.el.contains(document.activeElement)) document.activeElement.blur();
+    s.el.remove();
+  }
+  function openSummary(m) {
+    closeSummary();
+    const d = (id) => thingDef(blocks, id, items);
+    const cal = m.date && typeof m.date === 'object' ? m.date : null;
+    const when = [Number.isFinite(m.day) ? `Tag ${m.day}` : '', dateText(cal)].filter(Boolean).join(' · ');
+    const wx = Object.hasOwn(WEATHER_NAME, m.weather) ? m.weather : (Object.hasOwn(WEATHER_NAME, cal?.weather) ? cal.weather : '');
+    const sold = (Array.isArray(m.sold) ? m.sold : []).filter((s) => s && typeof s.itemId === 'string' && Number(s.n) > 0);
+    const earned = Number.isFinite(m.earned) ? Math.max(0, Math.round(m.earned)) : 0;
+    const en = energyView(m.energy);
+    const note = noteText(m.note);
+    const done = h('button', { type: 'button', dataset: { act: 'close' } }, 'Los geht’s');
+    const card = h('div.glim-sum-card', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Guten Morgen' },
+      h('div.glim-sum-head', icon('sun'), h('div', h('h2', 'Guten Morgen!'), when ? h('p', when) : null)),
+      wx ? h('div.glim-sum-wx', { dataset: { weather: wx } }, icon(wx), `Heute: ${WEATHER_NAME[wx]}`) : null,
+      h('section.glim-sum-trade', h('h3', 'Versandkiste'),
+        sold.length ? h('div.glim-sum-sold', ...sold.map((s) => {
+          const x = d(s.itemId);
+          return h('span', { dataset: { item: s.itemId, n: String(s.n) } }, h('span.glim-sum-sw', { class: x?.kind === 'block' ? 'is-block' : '', style: { '--c': rgb(x?.color) } }),
+            `${de(s.n)} × ${x?.name || s.itemId}`);
+        })) : h('p', 'Gestern lag nichts in der Kiste.'),
+        sold.length || earned ? h('div.glim-sum-earned', h('span.glim-hud-coin', { 'aria-hidden': 'true' }), `${de(earned)} Münzen verdient`) : null),
+      en ? h('section', h('h3', 'Energie'),
+        h('div.glim-sum-energy', { dataset: { low: String(en.low) } }, icon('energy'), h('span.glim-hud-meter', h('span', { style: { '--e': String(en.ratio) } })), `${en.value} von ${en.max}`),
+        note ? h('p.glim-sum-note', note) : null) : (note ? h('p.glim-sum-note', note) : null),
+      done);
+    const box = h('div.glim-sum', { dataset: { glimUi: '', view: 'summary', glimSummary: '', open: 'true', day: Number.isFinite(m.day) ? String(m.day) : '',
+      earned: String(earned), energy: en ? String(en.value) : '', weather: wx, note: typeof m.note === 'string' ? m.note : '' } }, card);
+    box.addEventListener('click', (e) => { e.preventDefault(); closeSummary(); });      // Klick oder Tipp irgendwo schließt
+    el.append(box);
+    const s = { el: box, release: null, timer: 0 };
+    summary = s;
+    s.release = panelKeys(box, () => { closeSummary(); return true; });   // jede Taste schließt und wird verbraucht
+    s.timer = later(() => { if (summary === s) closeSummary(); }, SUMMARY_TIME);
+    return closeSummary;
   }
   function dropStep() {
     if (!step) return;
@@ -529,8 +862,82 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
       step.view = STEP_FIELDS.reduce((o, f) => (f !== 'control' || Object.hasOwn(view, f) ? ((o[f] = view[f] ?? null), o) : o), {});
       drawStep(fresh);
     },
+    setEnergy(e) {
+      if (gone) return;
+      const v = energyView(e);
+      const key = v ? `${v.value}/${v.max}` : null;
+      if (key === shown.energy) return;
+      shown.energy = key;
+      energy.hidden = !v;
+      if (!v) { Object.assign(energy.dataset, { value: '', max: '', low: 'false' }); return; }
+      Object.assign(energy.dataset, { value: String(v.value), max: String(v.max), low: String(v.low) });
+      meter.style.setProperty('--e', String(v.ratio));
+      energyNum.textContent = String(v.value);
+      energy.setAttribute('aria-valuemax', String(v.max));
+      energy.setAttribute('aria-valuenow', String(v.value));
+      energy.setAttribute('aria-label', `Energie ${v.value} von ${v.max}${v.low ? ', fast leer' : ''}`);
+    },
+    setCoins(n) {
+      if (gone) return;
+      const v = Number.isFinite(n) ? Math.max(0, Math.round(n)) : null;
+      if (v === shown.coins) return;
+      shown.coins = v;
+      coins.hidden = v === null;
+      coins.dataset.value = v === null ? '' : String(v);
+      if (v === null) return;
+      coinsNum.textContent = de(v);
+      coins.setAttribute('aria-label', `${de(v)} Münzen`);
+    },
+    setDate(d) {
+      if (gone) return;
+      const text = dateText(d);
+      const wx = Object.hasOwn(WEATHER_NAME, d?.weather) ? d.weather : '';
+      const key = text ? `${text}|${wx}` : null;
+      if (key === shown.date) return;
+      shown.date = key;
+      date.hidden = !text;
+      el.classList.toggle('has-date', !!text);
+      if (!text) { Object.assign(date.dataset, { season: '', day: '', year: '', weather: '' }); return; }
+      Object.assign(date.dataset, { season: d.season, day: String(d.dayOfSeason), year: posInt(d.year) ? String(d.year) : '', weather: wx });
+      dateIcon.replaceChildren(...(wx ? [icon(wx, WEATHER_NAME[wx])] : []));
+      dateMain.textContent = text;
+      dateWx.textContent = wx ? WEATHER_NAME[wx] : '';
+      date.setAttribute('aria-label', `${text}${wx ? `, ${WEATHER_NAME[wx]}` : ''}`);
+    },
+    setHint(x) {
+      if (gone) return;
+      const text = typeof x?.text === 'string' ? x.text.trim() : '';
+      const control = Object.hasOwn(HINT_NAME, x?.control) ? x.control : '';
+      const next = text ? { text, control } : null;
+      if ((next?.text ?? null) === (hintNow?.text ?? null) && (next?.control ?? null) === (hintNow?.control ?? null)) return;
+      hintNow = next;
+      hint.hidden = !next;
+      Object.assign(hint.dataset, { control: next?.control || '', text: next?.text || '' });
+      if (next) {
+        hintKbd.textContent = hintKey(control);
+        hintKbd.hidden = !control;
+        hintCtl.hidden = !control;
+        hintCtl.lastChild.textContent = control ? HINT_NAME[control] : '';
+        hintText.textContent = text;
+        hint.setAttribute('aria-label', control ? `${HINT_NAME[control]} (${hintKey(control)}): ${text}` : text);
+      }
+      drawTarget();
+    },
+    showSummary(m) {
+      if (gone) return () => {};
+      if (!m || typeof m !== 'object') { closeSummary(); return () => {}; }
+      return openSummary(m);
+    },
+    setRest(r) {
+      if (gone) return;
+      const key = r && (r.self || r.other) ? `${!!r.self}/${!!r.other}` : null;
+      if (key === shown.rest) return;
+      shown.rest = key;
+      drawRest(key ? r : null);
+    },
     dispose() {
       if (gone) return;
+      closeSummary();
       gone = true;
       for (const t of timers) clearTimeout(t);
       timers.clear();
@@ -540,9 +947,9 @@ export function mountHud(root, { blocks, onSlot = null } = {}) {
   };
 }
 
-export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {} } = {}) {
+export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, items: lookup = itemDef } = {}) {
   const order = blocks?.index || {};
-  const def = (id) => slotDef(blocks, id);
+  const def = (id) => thingDef(blocks, id, lookup);
   const nameOf = (id) => def(id)?.name || id;
   let gone = false;
   let shown = false;
@@ -555,13 +962,15 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   const list = h('div.glim-inv-items', { role: 'group', 'aria-label': 'Gegenstände' });
   const slots = h('div.glim-inv-bar', { role: 'group', 'aria-label': 'Leiste' });
   const clear = h('button', { type: 'button', dataset: { act: 'clear' }, disabled: true }, 'Platz leeren');
+  const eat = h('button.eat', { type: 'button', hidden: true, dataset: { act: 'use', item: '' } });
   const box = h('div.glim-inv-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Inventar' },
     h('div.glim-inv-head', h('h2', 'Inventar'), h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×')),
-    h('p', 'Wähle einen Gegenstand und dann einen Platz der Leiste. Zwei Plätze nacheinander tauschen. Am Computer gehen auch die Ziffern 1–9.'),
-    list,
-    h('h3', 'Leiste'),
-    slots,
-    h('div.glim-inv-foot', clear, h('button.main', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
+    h('div.glim-inv-scroll',                                 // rollt bei vielen Gegenständen, Kopf und Fuß bleiben stehen
+      h('p', 'Wähle einen Gegenstand und dann einen Platz der Leiste. Zwei Plätze nacheinander tauschen. Am Computer gehen auch die Ziffern 1–9.'),
+      list,
+      h('h3', 'Leiste'),
+      slots),
+    h('div.glim-inv-foot', eat, clear, h('button.main', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
   const el = h('div.glim-inv', { hidden: true, dataset: { glimUi: '', view: 'inventory', open: 'false', sel: '' } }, box);
   root.append(el);
 
@@ -571,7 +980,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     const focused = el.contains(document.activeElement) ? keyOf(document.activeElement) : '';
     const ids = [...new Set([...Object.keys(items), ...bar.filter(Boolean)])]
       .sort((a, b) => (order[a] ?? 1e9) - (order[b] ?? 1e9) || (a < b ? -1 : a > b ? 1 : 0));
-    list.replaceChildren(...(ids.length ? ids.map((id) => {
+    const button = (id) => {
       const n = items[id] | 0;
       const at = bar.indexOf(id);
       const on = sel?.kind === 'item' && sel.id === id;
@@ -579,7 +988,17 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
         type: 'button', dataset: { act: 'item', item: id }, class: on ? 'is-sel' : '', 'aria-pressed': String(on),
         'aria-label': `${nameOf(id)}, ${n} Stück${at >= 0 ? `, auf Platz ${at + 1}` : ''}`,
       }, swatch(id), h('span.glim-inv-name', nameOf(id), h('small', `${n} Stück${at >= 0 ? ` · Platz ${at + 1}` : ''}`)));
-    }) : [h('div.glim-inv-empty', 'Noch nichts gesammelt.')]));
+    };
+    const groups = groupIds(ids, def);
+    list.replaceChildren(...(!ids.length ? [h('div.glim-inv-empty', 'Noch nichts gesammelt.')]
+      : groups.length < 2 ? ids.map(button)                  // eine Art: ohne Überschrift wie bisher
+        : groups.flatMap((g) => [h('h4.glim-inv-group', { dataset: { group: g.type } }, g.name), ...g.ids.map(button)])));
+    const food = sel?.kind === 'item' ? def(sel.id) : null;
+    const canEat = typeof onUse === 'function' && food?.type === 'food';
+    eat.hidden = !canEat;
+    eat.dataset.item = canEat ? sel.id : '';
+    eat.disabled = canEat && !((items[sel.id] | 0) > 0);
+    eat.replaceChildren(...(canEat ? ['Essen', food.energy ? h('small', ` +${food.energy} Energie`) : ''] : []));
     slots.replaceChildren(...bar.map((id, i) => {
       const on = sel?.kind === 'slot' && sel.index === i;
       const n = id ? items[id] | 0 : 0;
@@ -604,6 +1023,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     const act = b.dataset.act;
     if (act === 'close' || act === 'done') { hide(true); return; }
     if (act === 'clear') { if (sel?.kind === 'slot') commit(clearBar(bar, sel.index)); return; }
+    if (act === 'use') { if (!b.disabled && b.dataset.item && typeof onUse === 'function') call(onUse, b.dataset.item); return; }
     if (act === 'item') {
       const id = b.dataset.item;
       if (sel?.kind === 'slot') { commit(placeOnBar(bar, id, sel.index)); return; }
