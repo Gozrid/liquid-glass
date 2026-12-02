@@ -5,7 +5,9 @@
 //   layerOf[n·3 + KIND.side | top | bottom] nennt die Ebene im Texturstapel; Gras hat oben, seitlich und unten eigene Kacheln.
 //   Ebene 0 ist die neutrale Ersatzkachel (Luft und unbekannte Blöcke).
 // KIND = { side: 0, top: 1, bottom: 2 } · kindOf(ny) → Art aus der y-Komponente der Flächennormale
-// styleOf(def) → 'grass' | 'stone' | 'wood' | 'glass' | 'water' | 'dirt' | 'sand' | 'leaves' | 'plain'
+// styleOf(def) → 'lantern' | 'grass' | 'stone' | 'wood' | 'glass' | 'water' | 'dirt' | 'sand' | 'leaves' | 'plain'
+//   Blöcke mit eigenem Leuchten (def.light > 0) ohne passenden Namen zeichnen ebenfalls als Laterne.
+// glowOf(blocks) → Uint8Array(n): eigenes Leuchten je Laufzeitindex (0–15). Solche Flächen dunkelt der Renderer nicht ab.
 //
 // Texturkoordinaten entstehen im Renderer aus Flächennormale und Weltposition: Seiten (−z·nx bzw. x·nz, −y), oben/unten (x, z).
 // Der Renderer lädt die Kacheln als TEXTURE_2D_ARRAY mit Wiederholung und Mipmaps.
@@ -19,10 +21,18 @@ const DIRT = [134, 96, 67];
 /** Stil einer Blockdefinition aus ihrer Kennung (block.grass → grass); unbekannte Kennungen zeichnen schlicht. */
 export function styleOf(def) {
   const id = String(def?.id || '').toLowerCase();
-  const pick = [['grass', /gras/], ['stone', /stone|stein|rock|cobble/], ['wood', /plank|wood|holz|log|board/], ['glass', /glass|glas/],
+  const pick = [['lantern', /lantern|latern|lamp/], ['grass', /gras/], ['stone', /stone|stein|rock|cobble/], ['wood', /plank|wood|holz|log|board/], ['glass', /glass|glas/],
     ['water', /water|wasser/], ['dirt', /dirt|erde|soil/], ['sand', /sand/], ['leaves', /leaf|leaves|laub/]];
   for (const [style, re] of pick) if (re.test(id)) return style;
-  return 'plain';
+  return def?.light > 0 ? 'lantern' : 'plain';
+}
+
+/** Eigenes Leuchten je Laufzeitindex. Siehe Kopfkommentar. */
+export function glowOf(blocks) {
+  const list = blocks?.list || [];
+  const out = new Uint8Array(Math.max(1, list.length));
+  list.forEach((def, n) => { out[n] = Math.max(0, Math.min(15, Number(def?.light) | 0)); });
+  return out;
 }
 
 // kleiner fester Zufall aus der Kennung
@@ -155,6 +165,23 @@ const painters = {
   leaves(size, c, r) {
     const t = tile(size);
     for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) { const v = r(); t.set(x, y, c, v < 0.18 ? 0.62 : 0.86 + v * 0.24); }
+    return t.px;
+  },
+  // Laterne: dunkler Rahmen mit Querstreben, dahinter warmes Licht, zur Mitte heller
+  lantern(size, c, r) {
+    const t = tile(size);
+    const frame = [92, 62, 40];
+    const mid = (size - 1) / 2;
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        const edge = x < 2 || y < 2 || x >= size - 2 || y >= size - 2;
+        const bar = x === Math.floor(mid) || x === Math.ceil(mid) || y === Math.floor(mid) || y === Math.ceil(mid);
+        if (edge) { t.set(x, y, frame, (x + y) % 5 === 0 ? 0.8 : 0.96 + r() * 0.08); continue; }
+        if (bar) { t.set(x, y, frame, 1.12); continue; }
+        const d = Math.hypot(x - mid, y - mid) / mid;
+        t.set(x, y, c, 1.18 - d * 0.32 + (r() - 0.5) * 0.04);
+      }
+    }
     return t.px;
   },
 };
