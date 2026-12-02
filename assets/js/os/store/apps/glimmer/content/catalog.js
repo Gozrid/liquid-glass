@@ -6,6 +6,7 @@
 // worldPlaces(overrides?) → [{ origin, place }] Ortsliste einer neuen Welt; overrides = { [placeId]: PlaceV1 } ersetzt einen
 //                                               mitgelieferten Ort durch einen Entwurf aus dem Baumeister
 // HOTBAR                                        Reihenfolge der Blöcke in der Schnellleiste
+// startBar() → [itemId oder null × 9]          Leiste einer neuen Figur (technik.md 9.7)
 
 import { BLOCKS, createBlocks } from './blocks.js';
 import weidenhang, { WEIDENHANG_ORIGIN } from './places/weidenhang.js';
@@ -22,11 +23,13 @@ export const WORLD = Object.freeze({
     Object.freeze({ placeId: 'weidenhang', origin: Object.freeze([...WEIDENHANG_ORIGIN]) }),
     Object.freeze({ placeId: 'stollen', origin: Object.freeze([...STOLLEN_ORIGIN]) }),
   ]),
-  startItems: Object.freeze({ 'block.plank': 48, 'block.stone': 24, 'block.grass': 12 }),
+  startItems: Object.freeze({ 'block.plank': 48, 'block.stone': 24, 'block.grass': 12, 'block.lantern': 4 }),
   config: Object.freeze({ reach: 5, tickRate: 20 }),
 });
 
-export const HOTBAR = Object.freeze(['block.plank', 'block.stone', 'block.grass']);
+export const HOTBAR = Object.freeze(['block.plank', 'block.stone', 'block.grass', 'block.lantern']);
+
+export const startBar = () => Array.from({ length: 9 }, (_, i) => HOTBAR[i] ?? null);
 
 export function worldPlaces(overrides = {}) {
   return WORLD.places.map(({ placeId, origin }) => {

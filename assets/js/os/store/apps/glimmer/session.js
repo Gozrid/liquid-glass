@@ -6,24 +6,33 @@
 // Asynchrone Rückmeldungen prüfen `alive(token)` bzw. gehören zu einem Verbindungsversuch (`net.id`): Zusagen eines früheren
 // Zweigs, eines früheren Beitritts oder eines geschlossenen Fensters verfallen.
 //
-// createSession({ win, root, args }) → { state, features, play, net, editor, on(fn) → abmelden, close() }
+// createSession({ win, root, args }) → { state, features, play, net, editor, library(), on(fn) → abmelden, close() }
 // Prüfhaken: root._glimmer = { session } (setzt glimmer.js). session.play ist die laufende Partie (play.debug), session.net
-// der aktuelle Verbindungsversuch ({ role, peer, sync, store, head }), session.editor der offene Baumeister (editor.debug).
+// der aktuelle Verbindungsversuch ({ role, peer, sync, store, head }), session.editor der offene Baumeister (editor.debug),
+// session.library() die Weltbibliothek dieses Profils, session.saveTogether() das gemeinsame Sichern.
 //
-// Baumeister: Die Datenbank `fableos-glimmer` öffnet sich beim ersten Betreten einmal je Fenster und schließt mit ihm. Der
+// Welten (technik.md 9.2 und 9.11): Das Startmenü zeigt die Welten dieses Profils. Eine geöffnete Welt schreibt jede Revision
+// ins Journal. Ein Schnappschuss entsteht bei Pause, beim Verlassen und beim gemeinsamen Sichern. Die Gastgeberin überführt
+// alle 30 Sekunden Uhr und Figuren in eine Revision. Ohne Speicher im Browser (privater Modus) bleibt der Weg der Phase 0:
+// eine Welt, die bis zum Schließen besteht.
+//
+// Baumeister: Die Datenbank `fableos-glimmer` öffnet sich beim ersten Zugriff einmal je Fenster und schließt mit ihm. Der
 // Editor arbeitet allein in einer eigenen Welt mit festem Startwert. „Testwelt anlegen“ öffnet daraus eine neue Koop-Welt
-// mit derselben Landschaft, in der der Entwurf den mitgelieferten Ort ersetzt.
+// mit derselben Landschaft, in der der Entwurf den mitgelieferten Ort ersetzt. Je Gerät bleibt nur die jüngste Testwelt.
 
 import { h } from '../../../../core/util.js';
-import { style } from '../../../kit.js';
+import { style, download } from '../../../kit.js';
 import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
-import { mountLobby, describePause } from './ui/lobby.js';
-import { newWorld, createVolatileStore } from './state.js';
-import { WORLD, PLACES, blockTable, worldPlaces } from './content/catalog.js';
+import { mountLobby, mountChoice, describePause } from './ui/lobby.js';
+import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
+import { WORLD, PLACES, blockTable, worldPlaces, startBar } from './content/catalog.js';
+import { DEFAULT_LOOKS } from './content/looks.js';
 import { validatePlace } from './place-format.js';
 import { openDb } from './save/db.js';
 import { createDrafts } from './save/drafts.js';
+import { createWorldLibrary } from './save/world-store.js';
+import { validateWorld, WORLD_FILE } from './save/codec.js';
 import { mountEditor } from './builder/editor.js';
 import { createPeer } from './net/peer.js';
 import { createSync } from './net/sync.js';
@@ -51,7 +60,7 @@ const NEXT = {
   syncing: ['playing', 'lobby', 'paused', 'menu', 'closed'],
   playing: ['paused', 'lobby', 'saving', 'menu', 'closed'],
   paused: ['lobby', 'syncing', 'menu', 'closed'],
-  saving: ['playing', 'menu', 'closed'],
+  saving: ['playing', 'paused', 'lobby', 'menu', 'closed'],
   builder: ['menu', 'lobby', 'closed'],
   closed: [],
 };
@@ -64,12 +73,29 @@ const ICE = LOCAL ? [] : [{ urls: 'stun:stun.l.google.com:19302' }];
 const EDITOR_SEED = 20261202;
 /** Welcher mitgelieferte Ort im Baumeister liegt. Phase 3 ergänzt Lindhain und eine Auswahl im Startmenü. */
 const EDITOR_PLACE = 'weidenhang';
+/** So oft überführt die Gastgeberin Uhr und Figuren in eine Revision (Millisekunden). */
+const KEEP_EVERY = 30000;
 
 const PAUSE_TEXT = {
   closed: 'Die Verbindung ist getrennt. Die Welt hält an, bis ihr wieder verbunden seid.',
   failed: 'Die Verbindung kam nicht zustande.',
   gap: 'Es fehlen Änderungen der anderen Seite. Verbindet euch neu, dann wird der Stand abgeglichen.',
 };
+const STORE_TEXT = {
+  exists: 'Diese Welt gibt es auf diesem Gerät schon. Lösche sie zuerst, wenn du den Stand aus der Datei laden möchtest.',
+  invalid_file: 'Die Datei ist keine Glimmertal-Welt oder beschädigt.',
+  no_world: 'Diese Welt gibt es auf diesem Gerät nicht mehr.',
+  conflict: 'Ein anderes Fenster hat diese Welt gerade geändert. Schließe es und versuche es erneut.',
+  blocked: 'Ein anderes Fenster hält den Speicher von Glimmertal noch offen. Schließe es und versuche es erneut.',
+};
+const storeText = (err, fallback) => STORE_TEXT[err?.code] || fallback;
+const SAVE_TEXT = {
+  save_timeout: 'Die andere Seite hat nicht rechtzeitig geantwortet. Der Stand ist auf diesem Gerät gesichert.',
+  save_mismatch: 'Die Stände stimmen nicht überein. Verbindet euch neu, dann wird abgeglichen.',
+};
+
+const fileName = (name) => `${String(name).replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-') || 'welt'}.${WORLD_FILE}`;
+const firstActor = (checkpoint) => Object.values(checkpoint.actors).sort((a, b) => a.slot - b.slot)[0].id;
 
 function panel(over, { title, text, buttons = [] }) {
   const el = h('div.glim-panel', { dataset: { view: 'panel' } }, h('div.glim-panel-box',
@@ -84,11 +110,14 @@ export function createSession({ win, root, args = {} }) {
   let state = null;
   let token = 0;                 // wächst mit jedem Zustandswechsel
   let leave = null;              // Aufräumen der sichtbaren Ansicht
-  let net = null;                // { id, role, store, peer, sync, play, head }
+  let net = null;                // { id, role, store, peer, sync, play, head, choice, saved, healing }
   let attempts = 0;
   let editor = null;             // offener Baumeister
   let db = null;                 // Promise der Datenbank dieses Fensters
+  let lib = null;                // Promise der Weltbibliothek dieses Fensters
+  let settling = Promise.resolve();      // letzter Schnappschuss beim Verlassen einer Welt
   const listeners = new Set();
+  const blocks = blockTable();
 
   const stage = h('div.glim-stage');     // die Partie
   const over = h('div.glim-over');       // Startmenü, Lobby, Abgleich, Pause
@@ -118,6 +147,28 @@ export function createSession({ win, root, args = {} }) {
     return true;
   }
 
+  // ---------- Speicher ----------
+  /** Eine Verbindung zur Datenbank je Fenster. Hebt ein anderes Fenster die Fassung an, öffnet der nächste Zugriff neu. */
+  function database() {
+    if (!db) {
+      const opening = openDb({ onVersionChange: () => { if (db === opening) { db = null; lib = null; } if (state === 'builder') builderLost(); } });
+      db = opening;
+      opening.catch(() => { if (db === opening) db = null; });
+    }
+    return db;
+  }
+  /** Die Weltbibliothek dieses Profils. Lehnt ab, wenn der Browser keinen Speicher bietet. */
+  function library() {
+    if (!lib) {
+      const opening = database().then((d) => createWorldLibrary({
+        db: d, applyDeltas, hashState, validate: (cp) => validateWorld(cp, { blocks, validatePlace }),
+      }));
+      lib = opening;
+      opening.catch(() => { if (lib === opening) lib = null; });
+    }
+    return lib;
+  }
+
   // ---------- Verbindung und Partie ----------
   function dropLink() {
     if (!net) return;
@@ -127,33 +178,228 @@ export function createSession({ win, root, args = {} }) {
     try { sync?.dispose(); } catch (err) { console.error('[glimmer] Abgleich', err); }
     try { peer?.close(); } catch (err) { console.error('[glimmer] Verbindung', err); }
   }
+  /**
+   * Schnappschuss der laufenden Partie in den Speicher. Die Gastgeberin überführt vorher Uhr und Figuren in eine Revision.
+   * → Promise<Head oder null>; ein Fehler steht in der Sicherungsanzeige.
+   */
+  function keep(n = net, { broadcast = true } = {}) {
+    if (!n?.play) return Promise.resolve(null);
+    let checkpoint;
+    try { checkpoint = n.play.snapshot({ broadcast }); } catch (err) { console.error('[glimmer] Schnappschuss', err); return Promise.resolve(null); }
+    return n.store.put(checkpoint).then((head) => {
+      n.head = head;
+      if (n === net && n.saved !== 'both') showSave('local');
+      return head;
+    }, (err) => { storeTrouble(n, err); return null; });
+  }
+  function showSave(kind) {
+    if (!net) return;
+    net.saved = kind;
+    net.play?.setSave(kind);
+  }
+  function storeTrouble(n, err) {
+    console.warn('[glimmer] Speicher', err);
+    if (n !== net) return;
+    showSave('error');
+    n.play?.notify(storeText(err, 'Der Stand ließ sich nicht sichern.'));
+  }
+  /** Jede Revision dieses Geräts geht ins Journal. Schließt sie nicht an, beginnt der Verlauf mit einem Schnappschuss neu. */
+  function journal(n, delta) {
+    if (n !== net || n.healing || typeof n.store.append !== 'function') return;
+    try {
+      n.store.append(delta);
+      if (n.saved !== 'idle') showSave('idle');
+    } catch (err) {
+      console.warn('[glimmer] Journal', err);
+      n.healing = true;
+      Promise.resolve().then(() => keep(n, { broadcast: false })).finally(() => { n.healing = false; });
+    }
+  }
+  /** Verlässt die Welt: letzter Schnappschuss, dann Partie, Abgleich und Verbindung freigeben. */
   function dropNet() {
     if (!net) return;
+    const n = net;
+    const kept = n.play && state !== 'closed' ? keep(n) : n.play ? keep(n, { broadcast: false }) : Promise.resolve(null);
     dropLink();
-    try { net.play?.dispose(); } catch (err) { console.error('[glimmer] Partie', err); }
+    try { n.offWatch?.(); } catch (err) { console.error('[glimmer] Speicher', err); }
+    try { n.play?.dispose(); } catch (err) { console.error('[glimmer] Partie', err); }
+    n.play = null;
     net = null;
+    settling = kept.then(() => { try { n.store.close?.(); } catch (err) { console.error('[glimmer] Speicher', err); } });
   }
 
-  function showMenu() {
+  // ---------- Startmenü ----------
+  const rowOf = (w) => ({
+    worldId: w.worldId, name: w.name, savedAt: w.savedAt,
+    shared: !!w.confirmed && w.confirmed.hash === w.head?.hash && w.rev === w.head?.rev,
+  });
+  let menu = null;
+  /** note = { text, kind } erscheint unter der Liste. */
+  function showMenu(note = null) {
     dropNet();
-    enter('menu', () => mountStart(over, {
-      onOpen: features.open ? () => openWorld() : null,
-      onJoin: features.join ? () => joinWorld() : null,
-      onBuild: features.build ? () => openBuilder() : null,
-      stage: STAGE,
-    }));
+    enter('menu', (t) => {
+      const view = mountStart(over, {
+        onJoin: features.join ? () => joinWorld() : null,
+        onBuild: features.build ? () => openBuilder() : null,
+        stage: STAGE,
+        worlds: null,
+        onNew: features.open ? (name) => createWorld(name) : null,
+        onWorld: features.open ? (worldId) => openWorld(worldId) : null,
+        onRemove: (worldId) => removeWorld(worldId),
+        onExport: (worldId) => exportWorld(worldId),
+        onImport: (text) => importWorld(text),
+      });
+      menu = view;
+      if (note) view.notice(note.text, note.kind);
+      listWorlds(t);
+      return () => { if (menu === view) menu = null; view(); };
+    });
+  }
+  /** Ohne Speicher: das Startmenü der Phase 0 mit einer Welt, die bis zum Schließen besteht. */
+  function showPlainMenu(err) {
+    console.warn('[glimmer] Speicher für Welten', err);
+    enter('menu', () => {
+      const view = mountStart(over, {
+        onOpen: features.open ? () => openVolatile() : null,
+        onJoin: features.join ? () => joinWorld() : null,
+        onBuild: features.build ? () => openBuilder() : null,
+        stage: { label: STAGE.label, note: storeText(err, 'Der Speicher dieses Browsers ist nicht erreichbar. Welten bleiben nur bis zum Schließen bestehen.') },
+      });
+      return view;
+    });
+  }
+  async function listWorlds(t = token) {
+    let list;
+    try {
+      await settling;
+      list = await (await library()).list();
+    } catch (err) {
+      if (alive(t)) showPlainMenu(err);
+      return;
+    }
+    if (alive(t) && menu) menu.setWorlds(list.map(rowOf));
+  }
+  const say = (t, text, kind = 'info') => { if (alive(t) && menu) menu.notice(text, kind); };
+
+  /** Gastgeberin: Speicher steht, weiter zur Lobby. */
+  function host(store) {
+    net = { id: 0, role: 'host', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', healing: false, offWatch: null };
+    watch(net);
+    toLobby();
+  }
+  function watch(n) {
+    if (typeof n.store.watch !== 'function') return;
+    n.offWatch = n.store.watch((status) => { if (status?.error) storeTrouble(n, status.error); });
+  }
+  /** Startmenü → neue Welt mit Namen. */
+  async function createWorld(name) {
+    if (state !== 'menu') return;
+    const t = token;
+    try {
+      const checkpoint = newWorld({
+        generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(), startItems: WORLD.startItems,
+        name, bar: startBar(), looks: DEFAULT_LOOKS,
+      });
+      const store = await (await library()).create(checkpoint, { actorId: firstActor(checkpoint) });
+      if (!alive(t)) { store.close?.(); return; }
+      host(store);
+    } catch (err) {
+      console.warn('[glimmer] Welt anlegen', err);
+      say(t, storeText(err, 'Die Welt ließ sich nicht anlegen.'), 'error');
+    }
+  }
+  /** Startmenü → gespeicherte Welt öffnen und einladen. */
+  async function openWorld(worldId) {
+    if (state !== 'menu') return;
+    const t = token;
+    try {
+      const store = await (await library()).open(worldId);
+      if (!alive(t)) { store?.close?.(); return; }
+      if (!store) { say(t, STORE_TEXT.no_world, 'error'); listWorlds(t); return; }
+      // Eine Welt aus einer Datei gehört noch keiner Figur: wer sie eröffnet, spielt die erste.
+      if (!store.actorId()) store.bind(firstActor(store.peek()));
+      host(store);
+    } catch (err) {
+      console.warn('[glimmer] Welt öffnen', err);
+      say(t, storeText(err, 'Die Welt ließ sich nicht öffnen.'), 'error');
+    }
+  }
+  async function removeWorld(worldId) {
+    const t = token;
+    try { await (await library()).remove(worldId); } catch (err) { say(t, storeText(err, 'Die Welt ließ sich nicht löschen.'), 'error'); }
+    listWorlds(t);
+  }
+  async function exportWorld(worldId) {
+    const t = token;
+    try {
+      const l = await library();
+      const text = await l.exportWorld(worldId);
+      const name = (await l.list()).find((w) => w.worldId === worldId)?.name || 'Glimmertal';
+      download(fileName(name), text, 'application/json');
+      say(t, `„${name}“ liegt als Datei bei deinen Downloads.`);
+    } catch (err) {
+      console.warn('[glimmer] Welt als Datei', err);
+      say(t, storeText(err, 'Die Welt ließ sich nicht als Datei sichern.'), 'error');
+    }
+  }
+  async function importWorld(text) {
+    const t = token;
+    try {
+      const info = await (await library()).importWorld(text);
+      say(t, `„${info.name}“ ist geladen.`);
+    } catch (err) {
+      console.warn('[glimmer] Welt aus Datei', err);
+      say(t, storeText(err, STORE_TEXT.invalid_file), 'error');
+    }
+    listWorlds(t);
+  }
+  /** Ohne Speicher: neue Welt, die bis zum Schließen besteht. */
+  async function openVolatile(overrides = {}, { seed, name = null } = {}) {
+    const t = token;
+    const checkpoint = newWorld({
+      seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), startItems: WORLD.startItems,
+      name, bar: startBar(), looks: DEFAULT_LOOKS,
+    });
+    const store = createVolatileStore({ actorId: firstActor(checkpoint) });
+    await store.put(checkpoint);
+    if (!alive(t)) return;
+    host(store);
+  }
+  /** Baumeister → Testwelt: wie eine neue Welt, aber je Gerät bleibt nur die jüngste. */
+  async function openTestWorld(overrides, { seed, name }) {
+    const t = token;
+    let l;
+    try { l = await library(); } catch { return openVolatile(overrides, { seed, name }); }
+    try {
+      await pruneTests(l, null);
+      const checkpoint = newWorld({
+        seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), startItems: WORLD.startItems,
+        name, bar: startBar(), looks: DEFAULT_LOOKS, test: true,
+      });
+      const store = await l.create(checkpoint, { actorId: firstActor(checkpoint) });
+      if (!alive(t)) { store.close?.(); return; }
+      host(store);
+    } catch (err) {
+      console.warn('[glimmer] Testwelt', err);
+      if (alive(t)) openVolatile(overrides, { seed, name });
+    }
+  }
+  /** Entfernt ältere Testwelten dieses Geräts, `keepId` bleibt. */
+  async function pruneTests(l, keepId) {
+    for (const w of await l.list()) if (isTestWorld(w.worldId) && w.worldId !== keepId) await l.remove(w.worldId);
+  }
+  async function joinWorld() {
+    if (state !== 'menu') return;
+    const t = token;
+    let store;
+    try { store = (await library()).guest(); } catch (err) { console.warn('[glimmer] Speicher für Welten', err); store = createVolatileStore(); }
+    if (!alive(t)) { store.close?.(); return; }
+    net = { id: 0, role: 'guest', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', healing: false, offWatch: null };
+    watch(net);
+    toLobby();
   }
 
   // ---------- Baumeister ----------
-  /** Eine Verbindung zur Datenbank je Fenster. Hebt ein anderes Fenster die Fassung an, öffnet der nächste Zugriff neu. */
-  function database() {
-    if (!db) {
-      const opening = openDb({ onVersionChange: () => { if (db === opening) db = null; if (state === 'builder') builderLost(); } });
-      db = opening;
-      opening.catch(() => { if (db === opening) db = null; });
-    }
-    return db;
-  }
   function builderLost() {
     enter('menu', () => panel(over, {
       title: 'Glimmertal wurde aktualisiert',
@@ -166,7 +412,6 @@ export function createSession({ win, root, args = {} }) {
     if (state !== 'menu') return;
     const t = token;
     let drafts;
-    const blocks = blockTable();
     try {
       drafts = createDrafts({ db: await database(), validatePlace, blocks });
     } catch (err) {
@@ -174,7 +419,7 @@ export function createSession({ win, root, args = {} }) {
       if (!alive(t)) return;
       enter('menu', () => panel(over, {
         title: 'Der Baumeister braucht Speicher',
-        text: err?.code === 'blocked' ? 'Ein anderes Fenster hält den Speicher von Glimmertal noch offen. Schließe es und versuche es erneut.'
+        text: err?.code === 'blocked' ? STORE_TEXT.blocked
           : 'Der Speicher dieses Browsers ist nicht erreichbar. Im privaten Modus lassen sich Entwürfe nicht sichern.',
         buttons: [{ id: 'menu', label: 'Zum Startmenü', primary: true, run: () => showMenu() }],
       }));
@@ -188,26 +433,11 @@ export function createSession({ win, root, args = {} }) {
         blocks, shipped, origin, drafts,
         meta: { seed: EDITOR_SEED, generator: WORLD.generator, bounds: WORLD.bounds },
         onBack: () => { if (editor === ed) showMenu(); },
-        onTestWorld: (place) => { if (editor === ed) openWorld({ [place.id]: place }, { seed: EDITOR_SEED }); },
+        onTestWorld: (place) => { if (editor === ed) openTestWorld({ [place.id]: place }, { seed: EDITOR_SEED, name: 'Testwelt aus dem Baumeister' }); },
       });
       editor = ed;
       return () => { if (editor === ed) editor = null; ed.dispose(); };
     });
-  }
-
-  /** Gastgeberin: neue Welt anlegen (overrides ersetzt mitgelieferte Orte durch Entwürfe) und zur Lobby. */
-  async function openWorld(overrides = {}, { seed } = {}) {
-    const t = token;
-    const checkpoint = newWorld({ seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), startItems: WORLD.startItems });
-    const store = createVolatileStore({ actorId: Object.keys(checkpoint.actors)[0] });
-    await store.put(checkpoint);
-    if (!alive(t)) return;
-    net = { id: 0, role: 'host', store, peer: null, sync: null, play: null, head: null };
-    toLobby();
-  }
-  function joinWorld() {
-    net = { id: 0, role: 'guest', store: createVolatileStore(), peer: null, sync: null, play: null, head: null };
-    toLobby();
   }
 
   /**
@@ -220,6 +450,7 @@ export function createSession({ win, root, args = {} }) {
     const id = ++attempts;
     net.id = id;
     const mine = () => net && net.id === id && state !== 'closed';
+    const live = () => state === 'playing' || state === 'syncing' || state === 'saving';
     const peer = createPeer({
       iceServers: ICE,
       onMessage(channel, message) {
@@ -230,14 +461,18 @@ export function createSession({ win, root, args = {} }) {
       onState(s) {
         if (!mine()) return;
         net.sync?.connection(s);
-        if ((s === 'closed' || s === 'failed') && (state === 'playing' || state === 'syncing')) pause(s);
+        if ((s === 'closed' || s === 'failed') && live()) pause(s);
       },
     });
     net.peer = peer;
     net.sync = createSync({
       peer, store: net.store,
       onReady: (info) => { if (mine()) ready(info); },
-      onPause: (info) => { if (mine() && (state === 'playing' || state === 'syncing')) pause(info?.reason || 'closed', info); },
+      onPause: (info) => { if (mine() && live()) pause(info?.reason || 'closed', info); },
+      onChoice: (info) => { if (mine()) choice(info); },
+      onSaveAt: (head) => (mine() ? saveAt(head) : Promise.reject(new Error('Sitzung beendet'))),
+      onSaved: (info) => { if (mine()) saved(info?.head); },
+      onSaveAsk: () => { if (mine()) saveTogether(); },
     });
     enter('lobby', () => mountLobby(over, {
       peer, role: net.role, notice,
@@ -261,6 +496,22 @@ export function createSession({ win, root, args = {} }) {
     net.sync.begin(net.role);
   }
 
+  /** Auseinandergelaufene Stände: beide wählen, welcher bleibt (technik.md 9.9). */
+  function choice(info) {
+    if (!net || state !== 'syncing') return;
+    if (net.choice) { net.choice.update(info); return; }
+    const n = net;
+    enter('syncing', () => {
+      const view = mountChoice(over, {
+        ...info,
+        onPick: (pick) => { if (n === net) n.sync?.choose(pick); },
+        onBack: () => { if (n === net) showMenu(); },
+      });
+      n.choice = view;
+      return () => { if (n.choice === view) n.choice = null; view.dispose(); };
+    });
+  }
+
   async function ready({ head, actorId }) {
     const id = net.id;
     net.store.bind(actorId);
@@ -268,17 +519,22 @@ export function createSession({ win, root, args = {} }) {
     if (!net || net.id !== id || state !== 'syncing') return;
     // Hat der Abgleich einen anderen Stand gebracht als den der laufenden Partie, entsteht sie daraus neu.
     if (net.play && net.head?.hash !== head.hash) { net.play.dispose(); net.play = null; }
-    if (!net.play) {
-      net.play = createPlay({
-        root: stage, role: net.role, actorId, checkpoint,
-        send: (channel, message) => (net?.peer ? net.peer.send(channel, message) : false),
-        onGap: () => { if (net?.play && state === 'playing') pause('gap'); },
-        onMenu: () => { if (net && state === 'playing') gameMenu(); },
+    const n = net;
+    if (!n.play) {
+      n.play = createPlay({
+        root: stage, role: n.role, actorId, checkpoint,
+        send: (channel, message) => (n === net && n.peer ? n.peer.send(channel, message) : false),
+        onGap: () => { if (n === net && n.play && state === 'playing') pause('gap'); },
+        onMenu: () => { if (n === net && state === 'playing') gameMenu(); },
+        onDelta: (delta) => journal(n, delta),
       });
-    } else net.play.resync();
-    net.head = head;
+    } else n.play.resync();
+    n.head = head;
+    const both = n.store.confirmed?.();
+    showSave(both && both.hash === head.hash ? 'both' : 'idle');
     enter('playing');
-    net.play.setRunning(true);
+    n.play.setRunning(true);
+    if (isTestWorld(head.worldId)) library().then((l) => pruneTests(l, head.worldId)).catch(() => {});
   }
 
   /**
@@ -288,6 +544,7 @@ export function createSession({ win, root, args = {} }) {
   function pause(reason, info = null) {
     if (!net || state === 'paused' || state === 'closed') return;
     net.play?.setRunning(false);
+    if (net.play && reason !== 'gap' && reason !== 'store') keep(net, { broadcast: false });
     if (!(reason in PAUSE_TEXT)) { toLobby(info || { reason }); return; }
     dropLink();
     const again = net.role === 'host' ? 'Neue Einladung' : 'Erneut beitreten';
@@ -301,21 +558,90 @@ export function createSession({ win, root, args = {} }) {
     }));
   }
 
+  // ---------- Gemeinsam sichern (technik.md 9.9) ----------
+  /** Gastgeberin: Partie anhalten, schreiben, die Gegenseite schreiben lassen, beide Quittungen abwarten. */
+  async function saveTogether() {
+    if (!net?.play || !net.sync || net.role !== 'host' || state !== 'playing') return false;
+    const n = net;
+    const id = n.id;
+    enter('saving');
+    n.play.setRunning(false);
+    showSave('saving');
+    let ok = false;
+    let why = null;
+    let local = null;
+    try {
+      local = await n.store.put(n.play.snapshot());
+      n.head = local;
+      await n.sync.save(local);
+      await n.store.confirm?.(local);
+      ok = true;
+    } catch (err) {
+      console.warn('[glimmer] Gemeinsam sichern', err);
+      why = err?.reason || err?.code || err?.message || null;
+    }
+    if (n !== net || n.id !== id || state !== 'saving') return ok;
+    enter('playing');
+    n.play.setRunning(true);
+    showSave(ok ? 'both' : local ? 'local' : 'error');
+    n.play.notify(ok ? 'Auf beiden Geräten gesichert.' : SAVE_TEXT[why] || (local ? 'Nur auf diesem Gerät gesichert.' : 'Der Stand ließ sich nicht sichern.'));
+    return ok;
+  }
+  /** Die Gegenseite sichert gemeinsam: den eigenen Stand schreiben und den Kopf melden. */
+  async function saveAt() {
+    const n = net;
+    showSave('saving');
+    const head = n.play ? await n.store.put(n.play.snapshot()) : n.store.head();
+    n.head = head;
+    return head;
+  }
+  async function saved(head) {
+    const n = net;
+    try {
+      if (head) await n.store.confirm?.(head);
+      if (n !== net) return;
+      showSave('both');
+      n.play?.notify('Auf beiden Geräten gesichert.');
+    } catch (err) { storeTrouble(n, err); }
+  }
+  /** Spielmenü: das Gastgerät bittet die Gastgeberin, die Gastgeberin sichert selbst. */
+  function askSave() {
+    if (!net?.play || state !== 'playing') return;
+    if (net.role === 'host') { saveTogether(); return; }
+    const sent = net.sync?.askSave?.();
+    net.play.notify(sent ? 'Sicherung angefragt …' : 'Gerade lässt sich nicht sichern.');
+  }
+
   /** Esc in der Partie: kleines Menü über der weiterlaufenden Welt. */
   function gameMenu() {
-    if (leave) return;
+    if (leave || !net) return;
     let off = null;
     const closeMenu = () => { off?.(); if (leave === closeMenu) leave = null; };
     off = panel(over, {
-      title: 'Glimmertal',
+      title: worldName(net.store.peek?.() || null),
       text: 'Die Welt läuft weiter, solange ihr verbunden seid.',
       buttons: [
         { id: 'resume', label: 'Weiter', primary: true, run: closeMenu },
+        { id: 'save', label: 'Gemeinsam sichern', run: () => { closeMenu(); askSave(); } },
+        { id: 'avatar', label: 'Figur gestalten', run: () => { closeMenu(); net?.play?.openAvatar(); } },
         { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
       ],
     });
     leave = closeMenu;
   }
+
+  // Die Gastgeberin überführt regelmäßig Uhr und Figuren in eine Revision: so gehen bei einem Absturz höchstens Sekunden verloren.
+  const keeper = setInterval(() => {
+    if (state !== 'playing' || net?.role !== 'host' || !net.play) return;
+    try { net.play.snapshot(); } catch (err) { console.error('[glimmer] Zwischenstand', err); }
+  }, KEEP_EVERY);
+  /** Verlässt die Spielerin den Tab, steht alles Vorgemerkte dauerhaft. */
+  const onHide = () => {
+    if (document.visibilityState !== 'hidden' || !net?.play) return;
+    if (state === 'playing' && net.role === 'host') { try { net.play.snapshot(); } catch (err) { console.error('[glimmer] Zwischenstand', err); } }
+    net.store.flush?.().catch((err) => storeTrouble(net, err));
+  };
+  document.addEventListener('visibilitychange', onHide);
 
   showMenu();
 
@@ -327,18 +653,28 @@ export function createSession({ win, root, args = {} }) {
     features,
     versions: VERSIONS,
     alive,
+    library,
+    createWorld,
     openWorld,
     joinWorld,
     openBuilder,
+    saveTogether,
+    askSave,
+    /** Löst auf, sobald der letzte Schnappschuss einer verlassenen Welt steht. */
+    settled: () => settling,
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     /** Beendet jeden Zweig: erst keine neue Arbeit mehr annehmen, dann Partie, Abgleich und Verbindung freigeben. */
     close() {
       if (state === 'closed') return;
       enter('closed');
+      clearInterval(keeper);
+      document.removeEventListener('visibilitychange', onHide);
       dropNet();
       const held = db;
+      const books = lib;
       db = null;
-      held?.then((d) => d.close(), () => {});
+      lib = null;
+      settling.then(() => books?.then((l) => l.close(), () => {})).then(() => held?.then((d) => d.close(), () => {}));
       listeners.clear();
       stage.remove();
       over.remove();
