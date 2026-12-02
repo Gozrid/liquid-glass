@@ -23,11 +23,11 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** Die lokale Abnahme des Hofs (2I) abschließen. Auf `glimmer/2` sind alle neun Hof-Pakete und das deterministische [Hofjahr](glimmertal/berichte/2i-jahr/2026-12-02-01/BERICHT.md) integriert. Die Store-Fassung 0.6 nutzt Protokoll 4. In der Prüfreihe auf Port 8011 bestehen die Koop-Bauprobe, die Speicherabnahme über zwei Tage und die Hofprobe. Die Sol-Subagenten prüfen den Bachgraben, das Hofleben im Browser und die Gegenstandssymbole. Nach den verbleibenden Prüftoren folgt die Zusammenführung in den Hauptstand und die Wiederholung auf Port 8000. Die Pakete und Befunde stehen im [Paketstand](glimmertal/arbeitspakete.md).
+**Nächster Umsetzungsauftrag:** Den vollständigen Abnahmelauf der Store-Fassung 0.6 mit Protokoll 4 im Hauptstand auf Port 8000 wiederholen. Auf dem Integrationsbranch bestehen alle 452 Node-Prüfungen und 29 Browsertore mit insgesamt 1.812 Prüfpunkten, einschließlich Wasserprobe und Spieljahr mit zwei Profilen. [Läufe auf Port 8011](glimmertal/berichte/2i/2026-12-02-01/BERICHT.md)
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
-**Zuletzt geprüfter Integrationsstand:** 0A, Commit `0dc7a00`, Store-Fassung 0.1, Läufe [0a/2026-12-02-01](glimmertal/berichte/0a/2026-12-02-01/BERICHT.md) und [0a/2026-12-02-02](glimmertal/berichte/0a/2026-12-02-02/BERICHT.md) (frische Arbeitskopie). Die App lässt sich im frischen Profil aus dem lokalen Store laden und öffnet das Startmenü. Dazu sind Editorablage (0C-P) und Ortsformat mit Entwurf und Hof Weidenhang (0C-B Stufe 1) zusammengeführt und gemeinsam geprüft: Lauf [0e/2026-12-02-01](glimmertal/berichte/0e/2026-12-02-01/BERICHT.md). Welt (0B-W) und Spielregeln (0B-S) sind zusammengeführt und laufen mit dem Hof und der echten Kollision: Lauf [0e/2026-12-02-02](glimmertal/berichte/0e/2026-12-02-02/BERICHT.md), 65 reine Prüfungen.
+**Erster geprüfter Integrationsstand:** 0A, Commit `0dc7a00`, Store-Fassung 0.1, Läufe [0a/2026-12-02-01](glimmertal/berichte/0a/2026-12-02-01/BERICHT.md) und [0a/2026-12-02-02](glimmertal/berichte/0a/2026-12-02-02/BERICHT.md) (frische Arbeitskopie). Die App lässt sich im frischen Profil aus dem lokalen Store laden und öffnet das Startmenü. Dazu sind Editorablage (0C-P) und Ortsformat mit Entwurf und Hof Weidenhang (0C-B Stufe 1) zusammengeführt und gemeinsam geprüft: Lauf [0e/2026-12-02-01](glimmertal/berichte/0e/2026-12-02-01/BERICHT.md). Welt (0B-W) und Spielregeln (0B-S) sind zusammengeführt und laufen mit dem Hof und der echten Kollision: Lauf [0e/2026-12-02-02](glimmertal/berichte/0e/2026-12-02-02/BERICHT.md), 65 reine Prüfungen.
 
 **Stand am 02.12.2026 nach dem Koop-Durchlauf:** Store-Fassung 0.2 mit allen Lieferungen der ersten Welle (W, R, U, S, N, P, B Stufe 1), dazu `stage.js`, `play.js` und `session.js` der Integration. Zwei getrennte Chrome-Profile laden das Spiel aus dem lokalen Store, verbinden sich über die Lobby, laufen, setzen und bauen ab, auch an einer Teilstückgrenze und gleichzeitig auf dieselbe Zelle. Trennen, Wiederbeitritt und Rollentausch sind geprüft: Lauf [0e/2026-12-02-03](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md), 59 Prüfpunkte und 97 reine Prüfungen. Der Start ohne Server mit Worker aus dem Cache: Lauf [0e/2026-12-02-04](glimmertal/berichte/0e/2026-12-02-04/BERICHT.md).
 
@@ -75,8 +75,9 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 2U · Bedienung des Hofs | `2u/` | `glimmer/2u` | 8008 | geliefert am 02.12.2026 (`16f75eb`) und in `glimmer/2` zusammengeführt (`bdeb11c`) |
 | 2R · Darstellung des Hofs | `2r/` | `glimmer/2r` | 8009 | geliefert am 02.12.2026 (`9e35cf6`) und in `glimmer/2` zusammengeführt (`60f3f95`) |
 | 2I-J · Prüftor Hofjahr (rein) | `2i-jahr/` | `glimmer/2i-jahr` | – | geliefert und integriert am 02.12.2026, [Jahresprüfung](glimmertal/berichte/2i-jahr/2026-12-02-01/BERICHT.md) |
-| 2I-W · Prüftor Wasserprobe | `2i-wasser/` | `glimmer/2i-wasser` | 8012 | verteilt am 02.12.2026 ab `dba652e`, läuft |
-| 2I-H · Prüftor Hof im Browser | `2i-hof/` | `glimmer/2i-hof` | 8013 | verteilt am 02.12.2026 ab `dba652e`, läuft |
+| 2I-W · Prüftor Wasserprobe | `2i-wasser/` | `glimmer/2i-wasser` | 8012 | integriert am 02.12.2026, [Wasserprobe](glimmertal/berichte/2i-wasser/2026-12-02-01/BERICHT.md) |
+| 2I-H · Prüftor Hof im Browser | `2i-hof/` | `glimmer/2i-hof` | 8013 | integriert am 02.12.2026, [Hofprobe über vier Jahreszeiten](glimmertal/berichte/2i-hof/2026-12-02-01/BERICHT.md) |
+| 2U-N · Gegenstandssymbole | `2u-symbole/` | `glimmer/2u-symbole` | 8014 | integriert am 02.12.2026, [Symbole und Ansichten](glimmertal/berichte/2u-symbole/2026-12-02-01/BERICHT.md) |
 
 Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 

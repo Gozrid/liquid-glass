@@ -11,7 +11,7 @@ await assertServer();
 const run = runDir('2i-hof');
 const t = tally();
 const started = performance.now();
-const { tickAt } = await import(mod('glimmer/sim/clock.js'));
+const { tickAt, timeOf } = await import(mod('glimmer/sim/clock.js'));
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
 const { itemDef } = await import(mod('glimmer/content/items.js'));
 const { animalPose, weatherOf } = await import(mod('glimmer/content/farm.js'));
@@ -66,6 +66,9 @@ async function join(label, startGuest = true) {
 }
 async function clock(day, hour) {
   const tick = tickAt(day, hour);
+  const current = await dbg(host, d => d.tick());
+  // Die Regenprobe kann denselben Mittag wie die Saisonprobe treffen.
+  if (current >= tick && timeOf(current).day === day) return;
   await dbg(host, (d, next) => d.setClock(next), tick);
   if (!await until(host, (d, next) => d.tick() >= next, tick)) throw new Error('Uhr blieb stehen');
 }
@@ -409,6 +412,10 @@ try {
     await tomorrow(rainDay);
     await Promise.all([A, B].map(dismiss));
     await aim(A, field);
+    const target = await until(A, (d, key) => d.target()?.hit.join() === key &&
+      d.use()?.kind !== 'farm.water', field.join());
+    const hint = await hud(A, 'hint');
+    t.check('nasser Acker im Fadenkreuz bietet kein Gießen an', !!target && !/Gießen/.test(hint?.text || ''), j(hint));
     const rain = await Promise.all([A, B].map((p) => dbg(p, (d, key) => {
       const scene = d.scene();
       return { wet: scene.props.find((q) => q.kind === 'field' && q.pos.join() === key)?.wet,

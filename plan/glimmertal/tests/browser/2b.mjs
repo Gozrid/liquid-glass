@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, PLAN, MUTE, assertServer, launch, openContext, openProfile, closeAll, desktop, storeInstall, runDir, tally, sleep, mod } from '../lib.mjs';
-import { WIN, dbg, ses, until, frames, way, stateIs, newWorld, connect, head, sameHead, loaded } from './1i-licht-mess.mjs';
+import { WIN, dbg, ses, until, frames, way, stateIs, newWorld, connect, head, sameHead, sameLive, loaded } from './1i-licht-mess.mjs';
 
 await assertServer();
 const run = runDir('2b');
@@ -432,14 +432,16 @@ try {
   await openFromList(A, SAMPLE.worldId);
   const c1 = await join(A, B);
   t.check('A eröffnet die Musterwelt, B tritt bei', c1.ok, `${c1.ms} ms`);
-  const peek1 = await ses(A, (s) => { const cp = s.net.store.peek(); return { places: cp.places.map((x) => ({ origin: x.origin, id: x.place.id, cells: x.place.cells.length, anchors: x.place.anchors.map((a) => a.id) })), hash: s.net.store.head().hash }; });
-  t.check('gespeicherter Ort bleibt Fassung 1 (680 Zellen, fünf Anker, gleicher Fingerabdruck)',
-    peek1.places.length === 1 && peek1.places[0].cells === V1.cells.length && J(peek1.places[0].anchors) === J(V1.anchors.map((a) => a.id)) && peek1.hash === SAMPLE.hash, J(peek1));
+  const place1 = await dbg(A, (d) => d.sim.readState().places);
+  t.check('der gespeicherte Ortsbauplan bleibt bytegleich in Fassung 1',
+    place1.length === 1 && J(place1[0].place.cells) === J(V1.cells) && J(place1[0].place.anchors) === J(V1.anchors));
+  t.check('beide Geräte erhalten den gehobenen Inhalt mit gleichem laufendem Fingerabdruck',
+    (await dbg(A, (d) => d.sim.readState().records.world.info.content)) === 2 && !!(await sameLive(A, B)));
   for (const [p, who] of [[A, 'A'], [B, 'B']]) {
     const v = await hofView(p, [...BROOK, ...FURNITURE, HOUSE_CORNER]);
     const brook = v.cells.slice(0, BROOK.length);
     const furn = v.cells.slice(BROOK.length, BROOK.length + FURNITURE.length);
-    t.check(`${who}: Hof Fassung 1 – kein Bach, keine neuen Möbel, Haus steht`, brook.every((b) => b === 'block.grass') && furn.every((b) => b === 'block.air' || b === 'block.grass' || b === 'block.stone') && !furn.includes('block.bed') && v.cells.at(-1) === 'block.stone', J(v.cells));
+    t.check(`${who}: alter Hof mit nachgetragenem Bach, ursprünglichem Haus und Möbelbestand`, brook.every((b) => b === 'block.water') && furn.every((b) => b === 'block.air' || b === 'block.grass' || b === 'block.stone') && !furn.includes('block.bed') && v.cells.at(-1) === 'block.stone', J(v.cells));
     t.check(`${who}: nur die fünf Anker der Fassung 1`, J(v.anchors) === J(V1_ANCHORS), J(v.anchors));
   }
   t.check('gleicher Stand auf beiden Geräten', sameHead(await head(A), await head(B)), J(await head(A)));
@@ -469,12 +471,12 @@ try {
   t.note(`Uhr: ${J(time0)}`);
   await views(A, 'k2-tag-A');
   await shot(B, 'k2-tag-B');
-  const night = tickAt(Math.max(1, time0.day) + 1, 0, 30);
+  const night = tickAt(time0.day, 0, 30);
   await dbg(A, (d, k) => d.setClock(k), night);
   const want = timeOf(night);
   const nightOk = await until(A, (d, w) => { const x = d.time(); return x.day === w.day && Math.abs(x.minute - w.minute) <= 3 ? x : null; }, want, 8000);
-  await until(B, (d, w) => { const x = d.time(); return x.day === w.day ? x : null; }, want, 8000);
-  t.check('Uhr auf Mitternacht gestellt (Gastgeberin), beide sehen die Nacht', !!nightOk, J(nightOk));
+  const guestNight = await until(B, (d, w) => { const x = d.time(); return x.day === w.day && Math.abs(x.minute - w.minute) <= 3 ? x : null; }, want, 8000);
+  t.check('Uhr auf Mitternacht gestellt (Gastgeberin), beide sehen die Nacht', !!nightOk && !!guestNight, J({ nightOk, guestNight }));
   await views(A, 'k2-nacht-A');
   await shot(B, 'k2-nacht-B');
   t.check('beide zurück im Startmenü', (await toMenu(B)) && (await toMenu(A)));
@@ -540,7 +542,7 @@ try {
   t.check('A eröffnet die Musterwelt erneut, B tritt bei', c4.ok, `${c4.ms} ms`);
   for (const [p, who] of [[A, 'A'], [B, 'B']]) {
     const v = await hofView(p, [...BROOK, HOUSE_CORNER, [-5, 20, -11]]);
-    t.check(`${who}: weiter Fassung 1 (kein Wasser, Haus an alter Stelle, kein Bett, fünf Anker)`, v.cells.slice(0, BROOK.length).every((b) => b === 'block.grass') && v.cells.at(-2) === 'block.stone' && v.cells.at(-1) !== 'block.bed' && J(v.anchors) === J(V1_ANCHORS), J(v));
+    t.check(`${who}: beim Wiederöffnen weiter Bach, Haus an alter Stelle und fünf Anker des alten Hofs`, v.cells.slice(0, BROOK.length).every((b) => b === 'block.water') && v.cells.at(-2) === 'block.stone' && v.cells.at(-1) !== 'block.bed' && J(v.anchors) === J(V1_ANCHORS), J(v));
   }
   t.check('gleicher Stand auf beiden Geräten', sameHead(await head(A), await head(B)));
   await toMenu(B);
