@@ -1,0 +1,27 @@
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test, Adresse http://127.0.0.1:8000
+OK   drei Wege, keine Liste
+OK   jeder Weg meldet sich einmal
+OK   lädt: Hinweis statt Liste
+OK   leer: Hinweis auf neue Welt und Beitritt
+OK   zwei Welten in der gegebenen Reihenfolge mit Name und Sicherungsstand — [{"id":"w-eins","name":"Unser Hof","sub":"Gesichert 02.12.2026, 14:30 · auf beiden Geräten gesichert","shared":true},{"id":"w-zwei","name":"Testwelt mit einem ziemlich langen Namen, der gekürzt wird","sub":"Gesichert 01.12.2026, 10:05 · nur auf diesem Gerät","shared":false}]
+OK   der Weg heißt jetzt „Neue Welt“
+OK   Öffnen und Datei melden die Welt
+OK   Rückfrage nennt die Welt, noch nichts gemeldet
+OK   „Behalten“ stellt die Zeile wieder her
+OK   „Löschen“ meldet die Welt einmal
+OK   nach dem Löschen steht eine Welt in der Liste
+OK   Formular ist anfangs zu
+OK   Formular mit Vorgabename im Fokus, der Weg weicht — {"value":"Unser Hof","focus":"world-name","def":"Unser Hof"}
+OK   Eingabe legt mit dem Vorgabenamen an
+OK   Name ohne Leerraum am Rand
+OK   leerer Name fällt auf die Vorgabe zurück
+OK   Länge begrenzt, Abbrechen schließt ohne Meldung
+OK   Datei wird gelesen und mit Namen gemeldet — [["import","{\"type\":\"glimmertal.world\",\"format\":1,\"world\":{}}","beispiel.glimmertal.world"]]
+OK   Meldung erscheint als Fehler
+OK   leere Meldung blendet aus
+OK   alle sichtbaren Knöpfe sind mindestens 40 Pixel hoch und 44 breit — [["open-world",71,40],["export-world",59,40],["remove-world",80,40],["open",420,48],["join",420,48],["build",420,48],["import-world",156,40]]
+OK   lange Namen sprengen die Zeile nicht
+OK   auf schmaler Fläche ohne waagerechtes Rollen
+OK   dispose räumt alles ab, auch doppelt
+Konsole: nichts Unerwartetes
+== 24 bestanden, 0 fehlgeschlagen

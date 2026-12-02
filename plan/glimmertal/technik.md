@@ -547,7 +547,7 @@ world.applyChanges(edits) → alle Teilstücke, deren Blöcke oder Licht sich ge
 - **Bestimmtheit.** Der Wert einer Zelle hängt nur von den Blöcken im Umkreis von 15 Schritten ab. Ladereihenfolge, Verdrängung aus dem Speicher und die Reihenfolge der Änderungen dürfen ihn nicht ändern. Eine Prüfung vergleicht verschiedene Reihenfolgen.
 - **Grenzen.** Eine Lampe oder ein Dach an einer Teilstückgrenze ändert die Felder auf beiden Seiten. `applyChanges` meldet alle betroffenen Teilstücke, die Sitzung reicht die geladenen neu ein.
 - **Aufwand.** Phase 0 braucht für alle 576 `meshInput` der Hofwelt zusammen rund 0,25 s. Zielwert mit Licht: höchstens 1,2 s, eine Blockänderung samt neuer Felder der betroffenen Teilstücke höchstens 30 ms. Der Bericht nennt die Messwerte.
-- **Testhöhle.** W legt `tests/fixtures/place-cave-v1.json` ab: ein Gang mit Biegung, der eine Teilstückgrenze kreuzt, tief genug für Himmelslicht 0. Den Probestollen der ausgelieferten Welt (`content/places/stollen.js`) baut die Integration in 1I.
+- **Testhöhle.** W legt `tests/fixtures/place-cave-v1.json` ab: ein Gang mit Biegung, der eine Teilstückgrenze kreuzt, tief genug für Himmelslicht 0. Der Probestollen der ausgelieferten Welt ist `content/places/stollen.js` (Orts-ID `stollen`, Ursprung `STOLLEN_ORIGIN = [4, 13, 0]`): Vom Ende des Hofwegs führen sieben Stufen nach Osten hinab, der Südgang biegt bei z 11 nach Westen, kreuzt die Teilstückgrenze bei x 16 und endet in einer Nische unter dem Hof. Anker `eingang`, `biegung`, `nische`.
 
 ### 9.4 · Uhr, Himmel und Darstellung (1S, 1R)
 
@@ -605,14 +605,16 @@ render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), se
 ### 9.9 · Abgleich, Wiederaufnahme und gemeinsames Sichern (1N)
 
 ```text
-createSync({ peer, store, versions, onReady, onPause, onChoice, onSaveAt, onSaved, partBytes, retries, heartbeat = 2000, silence = 7000 })
+createSync({ peer, store, versions, onReady, onPause, onChoice, onSaveAt, onSaved, onSaveAsk, partBytes, retries, heartbeat = 2000, silence = 7000 })
 sync.begin(role) · sync.receive(channel, message) · sync.connection(state) · sync.status · sync.dispose()      wie 8.7
 sync.choose(pick)                  'host' | 'guest': Wahl dieses Geräts bei auseinandergelaufenen Ständen
 sync.save(head) → Promise<Head>    nach dem eigenen Schreiben: sendet saveAt und saved, löst auf, sobald die Gegenseite denselben Kopf quittiert
+sync.askSave() → boolean           Gastgerät: bittet die Gastgeberin mit saveAsk um das gemeinsame Sichern
 onReady({ role, head, actorId, how, received })      how: 'same' | 'delta' | 'full' | 'chosen' · received: dieses Gerät hat einen Stand übernommen
 onChoice({ role, mine: Head, theirs: Head, picked: { mine, theirs } })      erneut bei jeder Änderung der Wahl
 onSaveAt(head) → Promise<Head>     die Gegenseite fordert die Sicherung: die Sitzung schreibt (store.put) und liefert ihren Kopf
 onSaved({ head })                  beide Quittungen für denselben Kopf liegen vor (auf dem Gerät, das nicht save() gerufen hat)
+onSaveAsk()                        Gastgeberin: das Gastgerät bittet um das gemeinsame Sichern
 ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, names?, onPick(pick), onBack }) → { update(info), dispose }
               Fläche mit data-state="choice", Knöpfe data-act="pick-host" | "pick-guest" | "back"
 ```
@@ -624,7 +626,7 @@ ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, names?, onPick(pic
 - **Auseinandergelaufen.** Beide haben die Welt, keiner ist Nachfolger: beide erhalten `onChoice`. Jede wählt mit `sync.choose`. Erst wenn beide dasselbe gewählt haben, bewahrt das unterlegene Gerät seinen Stand mit `store.fork()` und übernimmt den gewählten vollständig. Unterschiedliche Wahlen bleiben sichtbar, bis sie sich einigen.
 - **Gemeinsam sichern.** Die Gastgeberin hält die Partie an, schreibt (`store.put`) und ruft `sync.save(head)`. Das Gastgerät schreibt in `onSaveAt` und quittiert. Jede Seite ruft nach beiden Quittungen `store.confirm(head)` und zeigt „Auf beiden Geräten gesichert“. Frist 10 s, danach lehnt `save` mit `save_timeout` ab, bei abweichendem Kopf mit `save_mismatch`.
 - **Herzschlag.** Im Zustand `ready` sendet der Abgleich alle `heartbeat` Millisekunden `ping { t }` über den schnellen Kanal, die Gegenseite antwortet mit `pong { t }`. Nach `silence` Millisekunden ohne jede Nachricht meldet er `onPause({ reason: 'closed', silent: true })`. Ein eigener Aussetzer (angehaltener Tab) zählt nicht als Stille der Gegenseite.
-- **Nachrichten.** Die genaue Folge legt N fest und beschreibt sie im Kopf von `net/protocol.js`. Neue Arten: `choose`, `ping`, `pong`. `syncBegin` nennt die Art der Übertragung. Große Stände (Prüfung mit mindestens 1 MiB) laufen in Teilen mit Rückstau, eine unterbrochene Übertragung beginnt nach dem Wiederverbinden neu.
+- **Nachrichten.** Die genaue Folge legt N fest und beschreibt sie im Kopf von `net/protocol.js`. Neue Arten: `choose`, `saveAsk`, `ping`, `pong`. `syncBegin` nennt die Art der Übertragung. Große Stände (Prüfung mit mindestens 1 MiB) laufen in Teilen mit Rückstau, eine unterbrochene Übertragung beginnt nach dem Wiederverbinden neu.
 
 ### 9.10 · Bedienung (1U)
 
@@ -647,9 +649,10 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 
 ### 9.11 · Aufgaben der Integration (1I)
 
+- `ui/start.js`: `mountStart(root, { onOpen, onJoin, onBuild, stage, worlds, onNew(name), onWorld(worldId), onRemove(worldId), onExport(worldId), onImport(text, name) }) → dispose` mit `dispose.setWorlds(list)` und `dispose.notice(text, kind)`. `worlds = [{ worldId, name, savedAt, shared }…]`, `null` heißt „lädt noch“. Ohne `worlds` verhält sich das Menü wie in Phase 0. Kennungen stehen im Kopf der Datei.
 - `session.js`: Weltliste im Startmenü (neue Welt mit Namen, öffnen, löschen, Datei-Export und -Import), Speicher aus 9.2 anstelle des flüchtigen, Journal bei jedem Delta, Schnappschuss bei Pause und Verlassen, „Gemeinsam sichern“ im Spielmenü, Wahl bei auseinandergelaufenen Ständen, Figuren-Editor im Spielmenü.
 - `play.js`: Uhr, Himmel, Punktlichter, Gesten, Inventar, Vorschlagsart, Foto, Aussehen und gehaltener Block der anderen Figur.
-- `content/catalog.js`: Laternen im Startmaterial, Probestollen als zweiter Ort. `versions.js`: Protokoll 2, Ausbaustufe.
+- `content/catalog.js`: Laternen im Startmaterial, Probestollen als zweiter Ort (seit 02.12.2026 enthalten). `versions.js`: Protokoll 2, Ausbaustufe.
 - `catalog/spiele.js`: `parts` und Fassung je Lieferung.
 - 1B: Anschluss von `save/backup.js` an Export und Einspielen in `assets/js/os/apps/settings.js`.
 - Prüftore: Lichtprobe, Abnahme über zwei Tage mit vertauschten Rollen, Systemsicherung (Spielplan Abschnitt 7).

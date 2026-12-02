@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1I · Startmenü</title>
+<link rel="icon" href="data:,">
+<!-- Testseite für das Startmenü: lädt ui/start.js aus dieser Arbeitskopie in ein nachgebildetes fableOS-Fenster.
+     Gesteuert von browser/1i-start.mjs über window.glim. -->
+<style>
+html, body { margin: 0; height: 100%; background: #1a1a1a; font: 13px system-ui, sans-serif; }
+.win { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.win-body { position: relative; flex: 1; display: flex; min-height: 0; }
+.glim { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+</style>
+</head>
+<body>
+<div class="win is-focused" data-app="glimmer"><div class="win-body"><div class="glim" id="root"></div></div></div>
+<script type="module">
+import { mountStart, DEFAULT_WORLD_NAME, WORLD_NAME_MAX } from '/assets/js/os/store/apps/glimmer/ui/start.js';
+
+const root = document.getElementById('root');
+const calls = [];
+let off = null;
+const log = (name) => (...args) => calls.push([name, ...args]);
+window.glim = {
+  DEFAULT_WORLD_NAME, WORLD_NAME_MAX,
+  calls: () => calls.splice(0),
+  pending: () => calls.length,
+  /** mode 'plain': ohne Weltliste wie in Phase 0. Sonst mit Liste (worlds = null oder Array). */
+  mount(mode, worlds = null) {
+    off?.();
+    const ways = { onOpen: log('open'), onJoin: log('join'), onBuild: log('build'), stage: { label: 'Prüfung', note: 'Startmenü' } };
+    off = mode === 'plain' ? mountStart(root, ways)
+      : mountStart(root, { ...ways, worlds, onNew: log('new'), onWorld: log('world'), onRemove: log('remove'), onExport: log('export'), onImport: log('import') });
+  },
+  setWorlds: (list) => off.setWorlds(list),
+  notice: (text, kind) => off.notice(text, kind),
+  dispose() { off?.(); off = null; },
+  left: () => root.childElementCount,
+};
+window.glimReady = true;
+</script>
+</body>
+</html>

@@ -46,7 +46,7 @@ test('Hof Weidenhang besteht die Ortsprüfung mit der ausgelieferten Blocktabell
   const blocks = C.blockTable();
   const clean = F.validatePlace(weidenhang, blocks);
   assert.deepEqual(F.validatePlace(clean, blocks), clean);
-  assert.deepEqual(C.WORLD.places, [{ placeId: 'weidenhang', origin: WEIDENHANG_ORIGIN }]);
+  assert.deepEqual(C.WORLD.places[0], { placeId: 'weidenhang', origin: WEIDENHANG_ORIGIN }, 'der Hof ist der erste Ort der Welt');
   assert.deepEqual(C.worldPlaces()[0].place, wire(weidenhang));
 });
 
@@ -57,7 +57,7 @@ test('Welt mit Hof: Stichproben aus der Übergabe von B und Anker in Weltkoordin
   assert.equal(world.getBlock(-3, 19, -3), 'block.grass', 'Wiese am Startplatz');
   assert.equal(world.getBlock(-6, 20, -12), 'block.stone', 'Hausecke');
   const want = F.placeAnchors(weidenhang, WEIDENHANG_ORIGIN);
-  const got = world.anchors();
+  const got = world.anchors().filter((a) => a.placeId === 'weidenhang');     // der Probestollen bringt eigene Anker mit (unit/1i-basis)
   assert.equal(got.length, want.length);
   for (const a of want) {
     const hit = got.find((g) => g.id === a.id);

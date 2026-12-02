@@ -1,0 +1,117 @@
+// 1I · Startmenü mit Weltliste — Browserprüfung der Integration:
+//   GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/1i-start.mjs
+// Testseite browser/pages/1i-start.html lädt ui/start.js dieser Arbeitskopie in ein nachgebildetes fableOS-Fenster.
+// Geprüft: Verhalten ohne Weltliste wie in Phase 0, Liste (lädt, leer, gefüllt), öffnen, Datei sichern, löschen mit Rückfrage,
+// neue Welt mit Namen, Welt aus Datei, Meldung, Aufräumen, Maße der Knöpfe für Touch.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { BASE, WHERE, assertServer, launch, openContext, runDir, tally, closeAll } from '../lib.mjs';
+
+const PAGE = `${BASE}/plan/glimmertal/tests/browser/pages/1i-start.html`;
+const J = JSON.stringify;
+
+await assertServer();
+const { dir, id } = runDir('1i');
+const t = tally();
+const browser = await launch();
+const A = await openContext(browser, { width: 820, height: 1180 });
+const { page } = A;
+await page.goto(PAGE);
+await page.waitForFunction(() => window.glimReady === true);
+const calls = () => page.evaluate(() => window.glim.calls());
+const sel = (s) => `#root ${s}`;
+
+try {
+  console.log(`\n== 1 Ohne Weltliste: wie in Phase 0`);
+  await page.evaluate(() => window.glim.mount('plain'));
+  t.check('drei Wege, keine Liste', J(await page.$$eval(sel('[data-way]'), (b) => b.map((x) => [x.dataset.way, x.disabled]))) === J([['open', false], ['join', false], ['build', false]])
+    && !(await page.isVisible(sel('.glim-worlds'))));
+  await page.click(sel('[data-way="open"]'));
+  await page.click(sel('[data-way="join"]'));
+  await page.click(sel('[data-way="build"]'));
+  t.check('jeder Weg meldet sich einmal', J(await calls()) === J([['open'], ['join'], ['build']]));
+
+  console.log(`\n== 2 Weltliste`);
+  await page.evaluate(() => window.glim.mount('list', null));
+  t.check('lädt: Hinweis statt Liste', (await page.textContent(sel('.glim-worlds'))).includes('werden geladen'));
+  await page.evaluate(() => window.glim.setWorlds([]));
+  t.check('leer: Hinweis auf neue Welt und Beitritt', (await page.textContent(sel('.glim-world-empty'))).includes('Noch keine Welt'));
+  const worlds = [
+    { worldId: 'w-eins', name: 'Unser Hof', savedAt: Date.UTC(2026, 11, 2, 13, 30), shared: true },
+    { worldId: 'w-zwei', name: 'Testwelt mit einem ziemlich langen Namen, der gekürzt wird', savedAt: Date.UTC(2026, 11, 1, 9, 5), shared: false },
+  ];
+  await page.evaluate((w) => window.glim.setWorlds(w), worlds);
+  const rows = await page.$$eval(sel('.glim-world'), (els) => els.map((el) => ({ id: el.dataset.world, name: el.querySelector('b').textContent, sub: [...el.querySelectorAll('small')].map((x) => x.textContent).join(' · '), shared: el.querySelector('[data-where]').dataset.where === 'both' })));
+  t.check('zwei Welten in der gegebenen Reihenfolge mit Name und Sicherungsstand', rows.length === 2 && rows[0].id === 'w-eins' && rows[0].name === 'Unser Hof'
+    && rows[0].sub.includes('auf beiden Geräten') && rows[0].shared && rows[1].sub.includes('auf diesem Gerät') && !rows[1].shared && rows[0].sub.includes('2026'), J(rows));
+  t.check('der Weg heißt jetzt „Neue Welt“', (await page.textContent(sel('[data-way="open"] span'))) === 'Neue Welt');
+  await page.click(sel('[data-world="w-zwei"] [data-act="open-world"]'));
+  await page.click(sel('[data-world="w-eins"] [data-act="export-world"]'));
+  t.check('Öffnen und Datei melden die Welt', J(await calls()) === J([['world', 'w-zwei'], ['export', 'w-eins']]));
+  await A.shot(path.join(dir, '1-weltliste.png'));
+
+  console.log(`\n== 3 Löschen mit Rückfrage`);
+  await page.click(sel('[data-world="w-zwei"] [data-act="remove-world"]'));
+  t.check('Rückfrage nennt die Welt, noch nichts gemeldet', (await page.textContent(sel('[data-world="w-zwei"] b'))).includes('löschen?') && (await calls()).length === 0);
+  await page.click(sel('[data-world="w-zwei"] [data-act="remove-no"]'));
+  t.check('„Behalten“ stellt die Zeile wieder her', (await page.isVisible(sel('[data-world="w-zwei"] [data-act="open-world"]'))) && (await calls()).length === 0);
+  await page.click(sel('[data-world="w-zwei"] [data-act="remove-world"]'));
+  await page.click(sel('[data-world="w-zwei"] [data-act="remove-yes"]'));
+  t.check('„Löschen“ meldet die Welt einmal', J(await calls()) === J([['remove', 'w-zwei']]));
+  await page.evaluate((w) => window.glim.setWorlds(w), worlds.slice(0, 1));
+  t.check('nach dem Löschen steht eine Welt in der Liste', (await page.$$(sel('.glim-world'))).length === 1);
+
+  console.log(`\n== 4 Neue Welt`);
+  t.check('Formular ist anfangs zu', !(await page.isVisible(sel('.glim-new'))));
+  await page.click(sel('[data-way="open"]'));
+  const form = await page.evaluate(() => ({ value: document.querySelector('#root [data-field="world-name"]').value, focus: document.activeElement?.dataset?.field, def: window.glim.DEFAULT_WORLD_NAME }));
+  t.check('Formular mit Vorgabename im Fokus, der Weg weicht', form.value === form.def && form.focus === 'world-name' && !(await page.isVisible(sel('[data-way="open"]'))), J(form));
+  await page.keyboard.press('Enter');
+  t.check('Eingabe legt mit dem Vorgabenamen an', J(await calls()) === J([['new', 'Unser Hof']]) && !(await page.isVisible(sel('.glim-new'))));
+  await page.click(sel('[data-way="open"]'));
+  await page.fill(sel('[data-field="world-name"]'), '   Lindenhof  ');
+  await page.click(sel('[data-act="create"]'));
+  t.check('Name ohne Leerraum am Rand', J(await calls()) === J([['new', 'Lindenhof']]));
+  await page.click(sel('[data-way="open"]'));
+  await page.fill(sel('[data-field="world-name"]'), '   ');
+  await page.click(sel('[data-act="create"]'));
+  t.check('leerer Name fällt auf die Vorgabe zurück', J(await calls()) === J([['new', 'Unser Hof']]));
+  await page.click(sel('[data-way="open"]'));
+  const max = await page.evaluate(() => { const f = document.querySelector('#root [data-field="world-name"]'); return [f.maxLength, window.glim.WORLD_NAME_MAX]; });
+  await page.click(sel('[data-act="create-cancel"]'));
+  t.check('Länge begrenzt, Abbrechen schließt ohne Meldung', max[0] === max[1] && max[1] === 40 && (await calls()).length === 0 && (await page.isVisible(sel('[data-way="open"]'))));
+
+  console.log(`\n== 5 Welt aus Datei und Meldung`);
+  const tmp = path.join(dir, 'beispiel.glimmertal.world');
+  fs.writeFileSync(tmp, '{"type":"glimmertal.world","format":1,"world":{}}');
+  await page.setInputFiles(sel('[data-field="world-file"]'), tmp);
+  await page.waitForFunction(() => window.glim.pending() > 0, null, { timeout: 5000 }).catch(() => {});
+  const imp = await calls();
+  t.check('Datei wird gelesen und mit Namen gemeldet', imp.length === 1 && imp[0][0] === 'import' && imp[0][1].includes('glimmertal.world') && imp[0][2] === 'beispiel.glimmertal.world', J(imp));
+  fs.rmSync(tmp);
+  await page.evaluate(() => window.glim.notice('Diese Datei ist keine Glimmertal-Welt.', 'error'));
+  t.check('Meldung erscheint als Fehler', (await page.textContent(sel('.glim-start-note'))) === 'Diese Datei ist keine Glimmertal-Welt.' && (await page.getAttribute(sel('.glim-start-note'), 'data-kind')) === 'error');
+  await page.evaluate(() => window.glim.notice(''));
+  t.check('leere Meldung blendet aus', !(await page.isVisible(sel('.glim-start-note'))));
+
+  console.log(`\n== 6 Maße und Aufräumen`);
+  const sizes = await page.$$eval(sel('button'), (bs) => bs.filter((b) => b.offsetParent).map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.way || b.dataset.act, Math.round(r.width), Math.round(r.height)]; }));
+  t.check('alle sichtbaren Knöpfe sind mindestens 40 Pixel hoch und 44 breit', sizes.length >= 6 && sizes.every((s) => s[2] >= 40 && s[1] >= 44), J(sizes));
+  const over = await page.evaluate(() => { const b = document.querySelector('#root .glim-start-box').getBoundingClientRect(); return [...document.querySelectorAll('#root .glim-world')].every((w) => { const r = w.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1; }); });
+  t.check('lange Namen sprengen die Zeile nicht', over);
+  await page.setViewportSize({ width: 390, height: 700 });
+  const narrow = await page.evaluate(() => document.querySelector('#root .glim-start').scrollWidth <= document.querySelector('#root .glim-start').clientWidth + 1);
+  t.check('auf schmaler Fläche ohne waagerechtes Rollen', narrow);
+  await A.shot(path.join(dir, '2-schmal.png'));
+  await page.evaluate(() => { window.glim.dispose(); window.glim.dispose(); });
+  t.check('dispose räumt alles ab, auch doppelt', (await page.evaluate(() => window.glim.left())) === 0);
+} catch (err) {
+  t.check(`Lauf ohne Abbruch: ${err?.message || err}`, false);
+} finally {
+  await closeAll(browser);
+}
+const failed = t.done(A.logs);
+fs.writeFileSync(path.join(dir, 'protokoll.txt'), `Arbeitskopie ${WHERE}, Adresse ${BASE}\n${t.lines.join('\n')}\n`);
+console.log(`Lauf ${id}: ${path.relative(process.cwd(), dir)}`);
+process.exit(failed ? 1 : 0);

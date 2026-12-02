@@ -132,3 +132,43 @@ const env = {
   hashState: S.hashState,
 };
 for (const c of storeCases(env)) test(`Speichervertrag (Ersatz): ${c.name}`, () => c.run());
+
+// ---------- Probestollen ----------
+test('Probestollen: gültiger Ort im Fels, vom Hofweg bis zur Nische begehbar, ohne Himmel über den Gängen', async () => {
+  const { default: stollen, STOLLEN_ORIGIN } = await import(mod('glimmer/content/places/stollen.js'));
+  const { default: hof, WEIDENHANG_ORIGIN } = await import(mod('glimmer/content/places/weidenhang.js'));
+  const { validatePlace, placeAnchors } = await import(mod('glimmer/place-format.js'));
+  const { createWorld } = await import(mod('glimmer/world/chunks.js'));
+  const { solidAt } = await import(mod('glimmer/world/collision.js'));
+  const blocks = createBlocks();
+  assert.deepEqual(validatePlace(stollen, blocks), JSON.parse(JSON.stringify(stollen)), 'der Bauplan ist schon in geprüfter Form');
+  assert.deepEqual(WORLD.places.map((p) => p.placeId), ['weidenhang', 'stollen']);
+  assert.deepEqual(worldPlaces()[1].origin, [...STOLLEN_ORIGIN]);
+
+  const meta = { seed: 20261202, generator: WORLD.generator, bounds: WORLD.bounds };
+  const bare = createWorld({ meta, places: [{ origin: [...WEIDENHANG_ORIGIN], place: hof }], blocks });
+  const world = createWorld({ meta, places: worldPlaces(), blocks });
+  const hofCells = new Set(hof.cells.map(([x, y, z]) => [x + WEIDENHANG_ORIGIN[0], y + WEIDENHANG_ORIGIN[1], z + WEIDENHANG_ORIGIN[2]].join(',')));
+  for (const [x, y, z, p] of stollen.cells) {
+    const w = [x + STOLLEN_ORIGIN[0], y + STOLLEN_ORIGIN[1], z + STOLLEN_ORIGIN[2]];
+    assert.ok(!hofCells.has(w.join(',')), `Zelle ${w} gehört schon zum Hof`);
+    if (stollen.palette[p] === 'block.air') assert.notEqual(bare.getBlock(...w), 'block.air', `Luftzelle ${w} räumt nichts frei`);
+  }
+  // begehbar: Füße und Kopf frei, fester Boden, Stufen von einer Zelle
+  const stand = (x, y, z) => !solidAt(world, x, y, z) && !solidAt(world, x, y + 1, z) && solidAt(world, x, y - 1, z);
+  const anchors = Object.fromEntries(placeAnchors(stollen, STOLLEN_ORIGIN).map((a) => [a.id, a.pos]));
+  const start = [15, 20, 1];                               // Ende des Hofwegs
+  assert.ok(stand(...start) && stand(...anchors.eingang) && stand(...anchors.biegung) && stand(...anchors.nische));
+  const seen = new Set([start.join(',')]);
+  const queue = [start];
+  while (queue.length) {
+    const [x, y, z] = queue.shift();
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const dy of [0, 1, -1]) {
+      const c = [x + dx, y + dy, z + dz];
+      if (Math.abs(c[0]) > 40 || Math.abs(c[2]) > 40 || !stand(...c) || (dy === 1 && solidAt(world, x, y + 2, z))) continue;
+      if (!seen.has(c.join(','))) { seen.add(c.join(',')); queue.push(c); }
+    }
+  }
+  for (const id of ['eingang', 'biegung', 'nische']) assert.ok(seen.has(anchors[id].join(',')), `${id} ist vom Hofweg aus erreichbar`);
+  for (const [x, z] of [[25, 8], [26, 12], [16, 11], [6, 11]]) assert.equal(world.skyTop(x, z), 19, `über dem Gang bei ${x},${z} liegt die Plateaudecke`);
+});
