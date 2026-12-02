@@ -1,8 +1,10 @@
-// clock.js — Glimmertal: Uhr und Kalender, dazu die Regeln für Zustände einer Figur (Aussehen, Gesten). Eigentümer: S.
+// clock.js — Glimmertal: Uhr, Kalender, Energie, Ruhe und Tagesabrechnung, dazu die Regeln für Zustände einer Figur
+// (Aussehen, Gesten). Eigentümer: S. Vertrag: technik.md 9.4, 9.5, 9.6 und 11.2.
 //
 // Rein: importiert Nachbarn aus sim/ und die Datentabellen content/gestures.js und content/looks.js. Läuft in Node.
-// Die Uhr zählt Simulationsschritte (clock.tick im Zwischenstand). Sie läuft nur in simulation.step, eine Pause hält sie an.
-// simulation.setClock(tick) stellt sie vor (sim/actions.js). Phase 2 ergänzt hier Schlaf und Energie.
+// Keine Zufallszahlen, keine Wanduhr. Die Uhr zählt Simulationsschritte (clock.tick im Zwischenstand). Sie läuft nur in
+// simulation.step, eine Pause hält sie an. simulation.setClock(tick) stellt sie vor, ebenso clock im Ergebnis einer Regel
+// oder eines Systems (sim/actions.js).
 //
 // Uhr (technik.md 9.4)
 //   TICKS_PER_MINUTE = 14 · DAY_START = 360 (06:00) · DAY_MINUTES = 1200 (bis 02:00) · DAY_TICKS = 16800
@@ -19,6 +21,24 @@
 //   ENERGY_MAX = 100 · BED_FROM = 1080 · LATE_FROM = 1440
 //   energyOf(state, actorId) → { value, max } · spend(state, actorId, n) → Datensatz oder null · restore(state, actorId, n) → Datensatz
 //
+// Ruhe und Tagesabrechnung (technik.md 11.2)
+//   records.rest[actorId] = { bed: [x,y,z], tick } · records.calendar.main = { day } · records.energy[actorId] = { value, max }
+//   restRules = { 'rest.start', 'rest.stop' }   (eingefroren, in baseRules)
+//     rest.start { pos }   Prüfreihenfolge: invalid (Nutzdaten nicht genau { pos } mit ganzzahliger Zelle) · out_of_bounds,
+//                          out_of_reach (checkTarget) · nothing_there (kein block.bed) · too_early (Uhr vor 18:00, BED_FROM)
+//                          · occupied (eine andere Figur ruht in diesem Bett)
+//                          → rest[actorId] = { bed, tick: Uhr } mit flush: true. Liegt sie schon in diesem Bett, bleibt tick.
+//                          Ruhen danach alle Figuren, stellt dieselbe Revision die Uhr auf 06:00 des nächsten Tags (clock).
+//     rest.stop {}         invalid (Nutzdaten nicht {}) · entfernt rest[actorId]; ohne Datensatz angenommen ohne Änderung
+//   daySystem = { id: 'day', run(ctx) }   (eingefroren)
+//     null, solange dayOf(state) nicht größer als calendar.main.day ist. Sonst eine Gruppe: calendar.main = { day: heute },
+//     energy jeder Figur nach morningEnergy, alle rest-Datensätze entfernt, Inventare unberührt. Fehlt calendar.main (ältere
+//     Welt) oder trägt es keinen ganzzahligen Tag, schreibt es nur calendar.main = { day: heute }.
+//   MORNING = { early: 100, late: 90, awake: 60, empty: 50 }
+//   morningEnergy(state, actorId) → { value, max }   Energie am Morgen: early, wer vor 00:00 (LATE_FROM) ins Bett ging,
+//                          late, wer danach ging, awake, wer beim Tageswechsel nicht im Bett lag. War die Energie am Tagesende 0:
+//                          höchstens empty. Nie mehr als max.
+//
 // Regeln (technik.md 9.5, 9.6): figureRules = { 'look.set', 'gesture.show', 'gesture.stop' }
 //   look.set { look }               validateLook, schreibt look[actorId]
 //   gesture.show { kind, target? }  schreibt gesture[actorId] = { kind, tick, pos, target?, with? } mit Uhr und Fußpunkt des
@@ -32,7 +52,7 @@
 import { gestureDef, HUG_WINDOW, HUG_DISTANCE } from '../content/gestures.js';
 import { validateLook, LookError } from '../content/looks.js';
 import { eyeOf } from './movement.js';
-import { hasFields } from './building.js';
+import { hasFields, isCell, checkTarget } from './building.js';
 
 export const TICKS_PER_MINUTE = 14;
 export const DAY_START = 360;
@@ -108,6 +128,71 @@ export function restore(state, actorId, n) {
   const e = energyOf(state, actorId);
   return energyRecord(actorId, Math.min(e.max, e.value + Math.max(0, Number(n) || 0)), e.max);
 }
+
+// ---------------------------------------------------------------------------
+// Ruhe und Tagesabrechnung (technik.md 11.2)
+// ---------------------------------------------------------------------------
+export const MORNING = Object.freeze({ early: 100, late: 90, awake: 60, empty: 50 });
+const BED = 'block.bed';
+const restRecord = (id, value) => ({ collection: 'rest', id, value });
+const sameCell = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === 3 && a.every((v, i) => v === b[i]);
+
+/** Energie einer Figur am Morgen nach der Nacht, die gerade endet (liest rest und energy des Stands vor der Abrechnung). */
+export function morningEnergy(state, actorId) {
+  const { value, max } = energyOf(state, actorId);
+  const rest = state?.records?.rest?.[actorId];
+  let next = MORNING.awake;
+  if (rest) next = Number.isSafeInteger(rest.tick) && rest.tick >= 0 && timeOf(rest.tick).minute < LATE_FROM ? MORNING.early : MORNING.late;
+  if (value === 0) next = Math.min(next, MORNING.empty);
+  return { value: Math.min(max, next), max };
+}
+
+export const restRules = Object.freeze({
+  'rest.start'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, ['pos']) || !isCell(payload.pos)) return { reject: 'invalid' };
+    const pos = payload.pos;
+    const why = checkTarget(ctx, pos);
+    if (why) return { reject: why };
+    if (ctx.world.getBlock(...pos) !== BED) return { reject: 'nothing_there' };
+    const now = ctx.state.clock.tick;
+    const time = timeOf(now);
+    if (time.minute < BED_FROM) return { reject: 'too_early' };
+    const rest = ctx.state.records.rest ?? {};
+    const ids = Object.keys(ctx.state.actors).sort();
+    if (ids.some((id) => id !== actorId && sameCell(rest[id]?.bed, pos))) return { reject: 'occupied' };
+
+    const own = rest[actorId];
+    const value = { bed: [...pos], tick: own && sameCell(own.bed, pos) && Number.isSafeInteger(own.tick) ? own.tick : now };
+    const out = { records: [restRecord(actorId, value)], flush: true };
+    // Ruhen danach alle: Tagesende in derselben Revision, 06:00 des nächsten Tags (derselbe Schritt wie 02:00).
+    if (ids.every((id) => id === actorId || Object.hasOwn(rest, id))) out.clock = time.day * DAY_TICKS;
+    return out;
+  },
+  'rest.stop'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, [])) return { reject: 'invalid' };
+    return Object.hasOwn(ctx.state.records.rest ?? {}, actorId) ? { records: [restRecord(actorId, null)] } : {};
+  },
+});
+
+/** Tagesabrechnung am Morgen: Kalender, Energie, Ruhe. Prüft billig am Datensatz calendar.main. */
+export const daySystem = Object.freeze({
+  id: 'day',
+  run(ctx) {
+    const state = ctx.state;
+    const today = dayOf(state);
+    const last = state.records?.calendar?.main?.day;
+    const known = Number.isSafeInteger(last);
+    if (known && today <= last) return null;
+    const records = [{ collection: 'calendar', id: 'main', value: { day: today } }];
+    if (!known) return { records };
+    for (const id of Object.keys(state.actors).sort()) {
+      const e = morningEnergy(state, id);
+      records.push(energyRecord(id, e.value, e.max));
+    }
+    for (const id of Object.keys(state.records.rest ?? {}).sort()) records.push(restRecord(id, null));
+    return { records };
+  },
+});
 
 // ---------------------------------------------------------------------------
 // Regeln für Aussehen und Gesten
