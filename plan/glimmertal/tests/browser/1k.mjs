@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, openProfile, desktop, storeInstall, runDir, tally, sleep } from '../lib.mjs';
-import { WIN, dbg, ses, until, frames, way, stateIs, newWorld, connect, head, sameHead, loaded, walkTo, walkPath } from './1i-licht-mess.mjs';
+import { WIN, dbg, ses, until, frames, way, stateIs, newWorld, connect, head, sameHead, liveHead, sameLive, loaded, walkTo, walkPath } from './1i-licht-mess.mjs';
 
 await assertServer();
 const run = runDir('1k');
@@ -182,6 +182,16 @@ async function work(pairs) {
   }
   return missed;
 }
+/** Verb und Text der Zielanzeige am Fadenkreuz. */
+const aimLabel = (p) => p.page.evaluate((w) => { const el = document.querySelector(`${w} .glim-hud-aim.is-on`); return el ? { verb: el.dataset.verb ?? null, text: el.textContent } : null; }, WIN);
+/** Kleinster Abstand des Kameraauges zu einer festen Zelle entlang der sechs Achsen, geprüft bis `reach`. */
+const eyeClear = (p, reach = 0.25) => dbg(p, (d, r) => {
+  const eye = d.view()?.eye;
+  if (!eye) return null;
+  const solid = (x, y, z) => d.block(Math.floor(x), Math.floor(y), Math.floor(z)) !== 'block.air';
+  const tight = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].filter(([x, y, z]) => solid(eye[0] + x * r, eye[1] + y * r, eye[2] + z * r));
+  return { eye, inside: solid(...eye), tight };
+}, reach);
 const posText = (pos) => (pos ? pos.map((v) => v.toFixed(2)).join(', ') : '–');
 
 const PA = '1k-a';
@@ -206,6 +216,7 @@ try {
   await A.page.click(way('probe'));
   await B.page.click(way('join'));
   t.check('A lädt ein, B öffnet „Beitreten“', await stateIs(A, 'lobby') && await stateIs(B, 'lobby'));
+  await A.page.waitForFunction((sel) => /=\s*$/.test(document.querySelector(sel)?.value || ''), area('invite'), { timeout: 20000 }).catch(() => {});
   const invite = await A.page.inputValue(area('invite')).catch(() => '');
   const c1 = await connect(A, B);
   metrics.sync.first = c1.ms;
@@ -240,6 +251,8 @@ try {
   // B greift ohne Licht zu
   const tb = await aimPoint(B, SEEDS_FACE);
   t.check('B hat das Bündel in Griffweite im Blick', tb?.blockId === 'block.seeds' && tb.hit.join() === SEEDS.join(), j(tb));
+  const lbl = await aimLabel(B);
+  t.check('die Zielanzeige sagt am Bündel „Benutzen“, nicht „Abbauen“', lbl?.verb === 'Benutzen' && /Saatgutbündel/.test(lbl.text), j(lbl));
   await press(B, 'KeyQ');
   await until(B, (d) => !d.pending(), null, 4000);
   const early = { status: await hudStatus(B), last: await dbg(B, (d) => d.lastResult()) };
@@ -258,6 +271,9 @@ try {
   t.check('beide Bilder zeichnen As Faden, sein Licht und den Schimmer um das Bündel', [sc2.a, sc2.b].every((s) => s?.threads?.length === 1 && s.threads[0].id === W.a && hasMark(s, 'lit', SEEDS)), j(sc2.b?.marks));
   const h2 = { a: await hudStep(A), b: await hudStep(B) };
   t.check('HUD: A liest die Rolle Licht (Bedienung Faden), B die Rolle Holen (Bedienung Benutzen)', h2.a?.step === 'holen' && h2.a.role === 'light' && h2.a.control === 'thread' && h2.b?.step === 'holen' && h2.b.role === 'fetch' && h2.b.control === 'use' && h2.a.text !== h2.b.text, `${j(h2.a)} / ${j(h2.b)}`);
+  await frames(A, 20);
+  const clear = await eyeClear(A);
+  t.check('As Schulterkamera hält im engen Gang Abstand zur Wand (kein Blick durch den Fels)', !!clear && !clear.inside && clear.tight.length === 0, j(clear));
   await shot(A, '2-faden-A');
   await shot(B, '2-faden-B');
   // A geht einen Schritt weg: der Faden erlischt ohne Aktion, kommt A zurück, gilt er wieder
@@ -288,7 +304,7 @@ try {
   await B.page.click(panelBtn('again'));
   const c3 = await connect(A, B);
   metrics.sync.reconnect = c3.ms;
-  t.check('neu verbunden, beide spielen, gleicher Stand', c3.ok && sameHead(await head(A), await head(B)), `${c3.ms} ms`);
+  t.check('neu verbunden, beide spielen, gleicher Stand', c3.ok && sameHead(await head(A), await head(B)) && !!(await sameLive(A, B)), `${c3.ms} ms`);
   await frames(A, 6); await frames(B, 6);
   t.check('der Faden hat Trennung und Abgleich überstanden: A hält weiter', (await dbg(A, (d) => !!d.thread())) === true && (await scene(B)).threads.length === 1);
   if ((await block(A, SEEDS)) === 'block.seeds') {
@@ -348,7 +364,7 @@ try {
   await leftClick(A);
   await until(A, (d) => !d.pending(), null, 3000);
   t.check('ein besätes Feld lässt sich nicht abbauen', (await dbg(A, (d) => d.lastResult()))?.reason === 'not_breakable' && (await block(A, BEET.west.cells[0])) === 'block.soil_sown');
-  t.check('gleicher Fingerabdruck auf beiden Geräten', sameHead(await head(A), await head(B)), j(await head(A)));
+  t.check('gleicher laufender Fingerabdruck auf beiden Geräten', !!(await sameLive(A, B)), j([await liveHead(A), await liveHead(B)]));
   W.endOne = await story(A);
   until_(4);
 
@@ -377,7 +393,7 @@ try {
   t.check('die Welt zeigt die sechs besäten Felder, das Bündel bleibt weg', beds5.every((b) => b === 'block.soil_sown') && (await block(B, SEEDS)) === 'block.air');
   await frames(A, 6); await frames(B, 6);
   t.check('eine abgeschlossene Hofprobe zeigt beim Öffnen keinen Schritt mehr', (await hudStep(A)) === null && (await hudStep(B)) === null);
-  t.check('gleicher Fingerabdruck auf beiden Geräten', sameHead(await head(A), await head(B)));
+  t.check('gleicher laufender Fingerabdruck auf beiden Geräten', !!(await sameLive(A, B)), j([await liveHead(A), await liveHead(B)]));
   await shot(B, '5-nach-neustart-B');
   t.check('beide zurück im Startmenü', (await toMenu(A)) && (await toMenu(B)));
   await Promise.all([ses(A, (s) => s.settled()), ses(B, (s) => s.settled())]);
@@ -407,6 +423,17 @@ try {
   // Die Halterin selbst kommt nicht ans Saatgut: sie müsste ihren Platz verlassen
   await aimPoint(A, SEEDS_FACE);
   await shot(A, '6-licht-von-B-im-Bild-von-A');
+  // Diesmal reißt die Verbindung, bevor der Griff die Gastgeberin erreicht: Er darf nicht verloren scheinen und nicht doppelt zählen
+  await ses(A, (s) => { s.net.peer.close(); s.play.debug.act('use'); });
+  const paused6 = (await Promise.all([stateIs(A, 'paused', 15000), stateIs(B, 'paused', 15000)])).every(Boolean);
+  t.check('A greift zu, die Verbindung ist schon weg: beide halten an, das Bündel liegt noch', paused6 && (await block(B, SEEDS)) === 'block.seeds' && Object.values((await story(B)).seeds).every((n) => n === 0));
+  await B.page.click(panelBtn('again'));
+  await A.page.click(panelBtn('again'));
+  const c6b = await connect(B, A);
+  await frames(A, 6); await frames(B, 6);
+  const after6 = await story(B);
+  t.check('neu verbunden: der verlorene Griff wirkt nicht nach, B hält weiter', c6b.ok && sameHead(await head(A), await head(B)) && (await block(A, SEEDS)) === 'block.seeds' && Object.values(after6.seeds).every((n) => n === 0) && (await scene(A)).threads.length === 1, `${c6b.ms} ms, ${j(after6.seeds)}`);
+  await aimPoint(A, SEEDS_FACE);
   await press(A, 'KeyQ');
   const took6 = await storyIs(B, (s) => s.step === 'beet');
   t.check('A nimmt das Saatgut: je drei Samen, Schritt „beet“', !!took6 && j(Object.values(took6.seeds)) === j([3, 3]) && (await seedsOf(A)) === 3 && (await seedsOf(B)) === 3, took6 ? j(took6.seeds) : j(await story(B)));
@@ -451,10 +478,9 @@ try {
   const missSow7 = await work([[A, BEET.west], [B, BEET.east]]);
   const end7 = await storyIs(B, (s) => s.sown.length === 6 && s.step === 'frei', null, 10000);
   t.check('beide säen: Abschluss der zweiten Hofprobe', !missSow7.length && !!end7 && (await hudStep(A))?.final === 'true' && (await hudStep(B))?.final === 'true', end7 ? '' : j(await story(B)));
-  t.check('gleicher Fingerabdruck auf beiden Geräten', sameHead(await head(A), await head(B)), j(await head(A)));
+  t.check('gleicher laufender Fingerabdruck auf beiden Geräten', !!(await sameLive(A, B)), j([await liveHead(A), await liveHead(B)]));
   await shot(B, '7-abschluss-B');
-  // Musterwelt für spätere Fassungen: die abgeschlossene zweite Hofprobe als Datei
-  W.sample = await ses(A, async (s) => (await s.library()).exportWorld(s.net.head.worldId));
+  W.end = await liveHead(A);
   until_(7);
 
   // ====================================================================
@@ -463,6 +489,11 @@ try {
   t.check('beide zurück im Startmenü', (await toMenu(B)) && (await toMenu(A)));
   await Promise.all([ses(A, (s) => s.settled()), ses(B, (s) => s.settled())]);
   await menuReady(A);
+  // Musterwelt für spätere Fassungen: die abgeschlossene zweite Hofprobe als Datei. Erst nach dem Verlassen, denn das
+  // Journal schreibt verzögert, und exportWorld liest den gespeicherten Stand.
+  W.sample = await ses(A, async (s, id) => (await s.library()).exportWorld(id), W.two);
+  const sample = JSON.parse(W.sample).world;
+  t.check('die Datei der abgeschlossenen Hofprobe trägt den Endstand (dazu die Revision vom Verlassen)', sample.worldId === W.two && sample.rev >= W.end.rev && sample.rev <= W.end.rev + 2 && sample.records.story?.fadenprobe?.step === 'frei' && Object.values(sample.records.field).filter((f) => f.crop).length === 6, `Revision ${sample.rev}, Endstand ${W.end.rev}`);
   await newWorld(A, 'Ohne Probe');
   await B.page.click(way('join'));
   const c8 = await connect(A, B);
