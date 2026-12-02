@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>1B · fableOS-Sicherung</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<p id="status">lädt …</p>
+<script type="module">
+// Testseite für 1B: lädt save/backup.js und zum Anlegen und Nachlesen save/db.js, save/world-store.js, save/drafts.js,
+// save/codec.js, state.js, die echte Blocktabelle und validatePlace über relative Pfade, dazu sampleDeltas aus der Prüfreihe.
+// Haken für browser/1b.mjs: window.T = { B, openDb, library, drafts, fresh, dumpDb, dbNames, err, … }
+const app = '../../../../../assets/js/os/store/apps/glimmer/';
+const B = await import(`${app}save/backup.js`);
+const { openDb, DB_NAME } = await import(`${app}save/db.js`);
+const { createDrafts } = await import(`${app}save/drafts.js`);
+const { createWorldLibrary } = await import(`${app}save/world-store.js`);
+const codec = await import(`${app}save/codec.js`);
+const S = await import(`${app}state.js`);
+const { WORLD, PLACES, worldPlaces, blockTable } = await import(`${app}content/catalog.js`);
+const { DEFAULT_LOOKS } = await import(`${app}content/looks.js`);
+const { validatePlace } = await import(`${app}place-format.js`);
+const { sampleDeltas } = await import('../../fixtures/store-contract.mjs');
+
+const blocks = blockTable();
+const validate = (cp) => codec.validateWorld(cp, { blocks, validatePlace });
+const { applyDeltas, hashState } = S;
+const fresh = (name) => S.newWorld({ generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(), startItems: { ...WORLD.startItems }, name,
+  bar: ['block.plank', 'block.stone', 'block.grass', null, null, null, null, null, null], looks: DEFAULT_LOOKS });
+
+/** Bibliothek auf einer eigenen Verbindung zur Datenbank `name` (Vorgabe: die echte fableos-glimmer). → { db, lib } */
+async function library(name = DB_NAME, extra = {}) {
+  const db = await openDb({ name });
+  return { db, lib: createWorldLibrary({ db, applyDeltas, hashState, validate, flushEvery: 60000, ...extra }) };
+}
+const drafts = (db) => createDrafts({ db, validatePlace, blocks });
+/** Inhalt aller vier Speicher als Text (Schlüsselreihenfolge): Vergleich „bytegleich“. */
+const dumpDb = async (db) => JSON.stringify(await db.tx(['worlds', 'snapshots', 'events', 'drafts'], 'readonly', (t) => Promise.all(['worlds', 'snapshots', 'events', 'drafts'].map((s) => t.getAll(s)))));
+const dbNames = async () => (await indexedDB.databases()).map((d) => d.name).sort();
+const drop = (name) => new Promise((res, rej) => { const r = indexedDB.deleteDatabase(name); r.onsuccess = () => res(true); r.onerror = () => rej(r.error); r.onblocked = () => {}; });
+/** Wartet ein Promise ab und liefert den Fehler als einfaches Objekt (oder null bei Erfolg). */
+async function err(p) {
+  try { await p; return null; } catch (e) {
+    return { name: e?.name, code: e?.code ?? null, message: e?.message, field: e?.field ?? null, reason: e?.reason ?? null, worldId: e?.worldId ?? null, placeId: e?.placeId ?? null, cause: e?.cause?.code ?? e?.cause?.name ?? null };
+  }
+}
+
+window.T = { B, openDb, DB_NAME, createWorldLibrary, createDrafts, S, codec, WORLD, PLACES, blocks, validate, validatePlace, applyDeltas, hashState,
+  fresh, sampleDeltas, library, drafts, dumpDb, dbNames, drop, err };
+document.getElementById('status').textContent = 'bereit';
+window.__ready = true;
+</script>
+</body>
+</html>
