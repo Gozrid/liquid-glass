@@ -54,7 +54,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
   - [x] Hofprobe im Startmenü, Protokoll 3, Store-Fassung 0.5 und Prüftor `browser/1k.mjs` (I, technik.md 10.7) · 02.12.2026 · Commits `0044602`, `bb7fe2c`, `64983a2`, `0178942`, `447442d` · auf Port 8000: 76 von 76, [Protokoll](berichte/1k/2026-12-02-01/protokoll.txt)
   - [x] Musterwelt `tests/fixtures/saves/hofprobe-0.5.glimmertal.world` (abgeschlossene Hofprobe, Revision 19) mit Erwartung und Prüfung in `unit/1k-i.test.mjs` · 02.12.2026 · Commit `447442d`
   - [x] Korrektur nach der Abnahme: Die Figur des Gastgeräts blieb stehen, wenn nur das Gastgerät neu lud und wieder beitrat (alter Bewegungszähler bei der Gastgeberin). Behoben in `play.js` (`resync()`), neue Einzelprüfung in `browser/0e.mjs` · 02.12.2026 · [Bericht](berichte/0e/2026-12-02-22/BERICHT.md) · 0e 76, 1k 76, 1i-abnahme 92, 1i-licht 79, 1n 27 auf Port 8000
-- [ ] 1K · Rückmeldung der Spielerinnen und Entscheidung für Phase 2 · braucht einen Spielabend der beiden Spielerinnen. Die Umsetzung von Phase 2 läuft lokal weiter (technik.md 11.13), ihre Festlegungen können sich mit der Rückmeldung ändern.
+- [ ] 1K · Rückmeldung der Spielerinnen und Entscheidung für Phase 2 · braucht einen Spielabend der beiden Spielerinnen. Phase 2 ist lokal abgenommen. Die Rückmeldung kann noch Änderungen an der Hofprobe und am Ausbau des Hofs ergeben (technik.md 11.13).
 
 **Phase 2 · Hof**
 
@@ -68,15 +68,15 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [x] 2U · Bedienung des Hofs (U) · technik.md 11.8 · 02.12.2026 · Commit `16f75eb`, zusammengeführt als `bdeb11c` · [Bericht](berichte/2u/2026-12-02-01/BERICHT.md) · Energie, Geld, Datum, Hinweis, Morgenkarte, Ruhe, Tafeln für Herstellen und Versandkiste, 11 eigene Prüfungen, Browserprüfung 154 · [Auftrag](auftraege/phase-2/2u.md)
 - [x] 2R · Darstellung des Hofs (R) · technik.md 11.9 · 02.12.2026 · Commit `9e35cf6`, zusammengeführt als `60f3f95` · [Bericht](berichte/2r/2026-12-02-01/BERICHT.md) · Stile der 26 Hofblöcke, Felder und 16 Pflanzen in vier Stufen, vier Tierarten, Wasser über `setWater`, Wetter und Jahreszeiten, 14 eigene Prüfungen, Browserprüfung 39, Zeichenzeit mit ganzem Hof 0,5 ms · [Auftrag](auftraege/phase-2/2r.md)
 - [x] 2P · Inhaltsstand und Musterwelten (P) · technik.md 11.10 · 02.12.2026 · Commit `a0ee7ab`, zusammengeführt als `30ef3a9` · [Bericht](berichte/2p/2026-12-02-01/BERICHT.md) · 13 eigene Prüfungen, 303 reine Prüfungen zusammen · [Auftrag](auftraege/phase-2/2p.md)
-- [ ] 2I · Integration und Abnahme der Phase 2 (I) · technik.md 11.11, Stand nach der Zusammenführung in 11.14
+- [x] 2I · Integration und Abnahme der Phase 2 (I) · technik.md 11.11, Stand nach der Zusammenführung in 11.14
   - [x] Anschluss an Sitzung und Partie, Protokoll 4, Store-Fassung 0.6 · 02.12.2026 · Commits `4528bea` (`hof.js`, Fassungen, Katalog), `b7e08fc` (Verdrahtung in `play.js`, `session.js`, `stage.js`), `08c0ead` (Hofbauplan angeschlossen), `1ca3dda` (technik.md 11.14) auf `glimmer/2` · im Browser erprobt: Hacken, Säen, Gießen, Kanne am Bach, Graben, Kiste, Werkbank, Schlaf und Morgenkarte, Klang, Lautstärke, gleicher Fingerabdruck auf beiden Geräten · 446 reine Prüfungen
   - [x] Bestehende Koop-, Speicher- und Hofprobe an die neue Hofvorlage und Startausstattung angepasst, 02.12.2026 auf Port 8011 bestanden. [0E · 76 Punkte](berichte/0e/2026-12-02-24/protokoll.txt), [1I · 92 Punkte](berichte/1i-abnahme/2026-12-02-06/protokoll.txt), [1K · 82 Punkte](berichte/1k/2026-12-02-04/protokoll.txt).
   - [x] 2U-N · Symbole der Gegenstände (`ui/item-icons.js`, Leiste, Inventar, Tafeln) · integriert am 02.12.2026, Lieferung `60e50fb`, 70 Gegenstände, 25 Browserprüfpunkte. [Lauf](berichte/2u-symbole/2026-12-02-01/BERICHT.md)
-  - **Fortsetzung am 02.12.2026.** Drei Sol-Subagenten übernehmen die Prüftore 2I-W, 2I-H und 2I-J. Die Integration beginnt die Gegenstandssymbole, nach dem Jahreslauf übernimmt der Sol-Subagent von 2I-J deren Prüfung.
+  - **Fortsetzung am 02.12.2026.** Drei Sol-Subagenten bearbeiteten die Prüftore 2I-W, 2I-H und 2I-J. Nach dem Jahreslauf prüfte der Subagent von 2I-J auch die Gegenstandssymbole der Integration.
   - [x] 2I-W · Prüftor Wasserprobe (`browser/2i-wasser.mjs`) · integriert am 02.12.2026, Lieferung `555d755`, zweimal 36 Prüfpunkte, mit Wasserlauf über die Teilstückgrenze. [Lauf](berichte/2i-wasser/2026-12-02-01/BERICHT.md)
   - [x] 2I-H · Prüftor Hof im Browser, integriert am 02.12.2026, Lieferung `57cac46`. Zweimal 184 Prüfpunkte, einschließlich erneutem Laden, Gastgeberwechsel und Übernahme eines alten Hofs. [Lauf](berichte/2i-hof/2026-12-02-01/BERICHT.md)
   - [x] 2I-J · Prüftor Hofjahr ohne Browser (`unit/2i-jahr.test.mjs`), integriert am 02.12.2026, Lieferung `166e918`. Vier Jahresläufe mit je 801 Revisionen, allen 16 Pflanzen und vier Tierarten. [Lauf](berichte/2i-jahr/2026-12-02-01/BERICHT.md) · [Auftrag](auftraege/phase-2/2i-jahr.md)
-  - [ ] Abnahme: alle Prüfungen auf Port 8011, Zusammenführung in den Hauptstand, Wiederholung auf Port 8000, Bericht `berichte/2i/`
+  - [x] Lokale Abnahme am 02.12.2026. Port 8011 mit 452 Node-Prüfungen und 1.812 Browserprüfpunkten, Merge `9e950f7`, Port 8000 mit 452 Node-Prüfungen und 1.813 Browserprüfpunkten. [Abnahmebericht](berichte/2i/2026-12-02-07/BERICHT.md)
 
 **Phase 3 · Dorf**
 

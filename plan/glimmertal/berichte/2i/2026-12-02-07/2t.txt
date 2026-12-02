@@ -1,0 +1,51 @@
+OK   Vor resume(): kein AudioContext, stats zählt (coins 1), running false
+OK   resume() legt je Modul genau einen AudioContext an, beide laufen — {"sounds":true,"music":true}
+OK   Klang block.set — Spitze -9 dBFS, rms (hörbarer Teil) -23.7 dBFS, Einsatz 0.0001 s, hörbar 0.213 s
+OK   Klang block.remove — Spitze -9 dBFS, rms (hörbarer Teil) -26.8 dBFS, Einsatz 0.0004 s, hörbar 0.306 s
+OK   Klang farm.till — Spitze -9 dBFS, rms (hörbarer Teil) -22.2 dBFS, Einsatz 0.0004 s, hörbar 0.237 s
+OK   Klang farm.sow — Spitze -10.5 dBFS, rms (hörbarer Teil) -31 dBFS, Einsatz 0.0015 s, hörbar 0.342 s
+OK   Klang farm.water — Spitze -9 dBFS, rms (hörbarer Teil) -24.1 dBFS, Einsatz 0.0013 s, hörbar 0.599 s
+OK   Klang farm.harvest — Spitze -9 dBFS, rms (hörbarer Teil) -21.7 dBFS, Einsatz 0.0003 s, hörbar 0.151 s
+OK   Klang can.fill — Spitze -9 dBFS, rms (hörbarer Teil) -22.1 dBFS, Einsatz 0.0011 s, hörbar 0.495 s
+OK   Klang animal.chicken — Spitze -11 dBFS, rms (hörbarer Teil) -17.7 dBFS, Einsatz 0.0003 s, hörbar 0.285 s
+OK   Klang animal.goat — Spitze -11 dBFS, rms (hörbarer Teil) -20 dBFS, Einsatz 0.0008 s, hörbar 0.497 s
+OK   Klang animal.cow — Spitze -9.9 dBFS, rms (hörbarer Teil) -18.6 dBFS, Einsatz 0.0019 s, hörbar 0.848 s
+OK   Klang animal.sheep — Spitze -11 dBFS, rms (hörbarer Teil) -20.3 dBFS, Einsatz 0.0009 s, hörbar 0.598 s
+OK   Klang animal.feed — Spitze -9 dBFS, rms (hörbarer Teil) -26.4 dBFS, Einsatz 0.0007 s, hörbar 0.356 s
+OK   Klang hive.collect — Spitze -9 dBFS, rms (hörbarer Teil) -21.6 dBFS, Einsatz 0.0012 s, hörbar 0.618 s
+OK   Klang craft.make — Spitze -9 dBFS, rms (hörbarer Teil) -25.1 dBFS, Einsatz 0.0001 s, hörbar 0.647 s
+OK   Klang food.eat — Spitze -9 dBFS, rms (hörbarer Teil) -24.5 dBFS, Einsatz 0.0006 s, hörbar 0.401 s
+OK   Klang ship.put — Spitze -9 dBFS, rms (hörbarer Teil) -23.4 dBFS, Einsatz 0.0006 s, hörbar 0.352 s
+OK   Klang coins — Spitze -9.9 dBFS, rms (hörbarer Teil) -23.3 dBFS, Einsatz 0.0001 s, hörbar 0.618 s
+OK   Klang rest — Spitze -10.5 dBFS, rms (hörbarer Teil) -20.4 dBFS, Einsatz 0.0008 s, hörbar 1.116 s
+OK   Klang morning — Spitze -9 dBFS, rms (hörbarer Teil) -20.4 dBFS, Einsatz 0.0005 s, hörbar 0.848 s
+OK   Klang thread.hold — Spitze -9 dBFS, rms (hörbarer Teil) -21.3 dBFS, Einsatz 0.0015 s, hörbar 0.8 s
+OK   Klang thread.release — Spitze -9 dBFS, rms (hörbarer Teil) -21.9 dBFS, Einsatz 0.0007 s, hörbar 0.544 s
+OK   Klang gesture — Spitze -9 dBFS, rms (hörbarer Teil) -20.4 dBFS, Einsatz 0.0003 s, hörbar 0.465 s
+OK   Klang reject — Spitze -10.5 dBFS, rms (hörbarer Teil) -21 dBFS, Einsatz 0.0004 s, hörbar 0.265 s
+OK   Klang ui.tap — Spitze -13.5 dBFS, rms (hörbarer Teil) -25.5 dBFS, Einsatz 0.0003 s, hörbar 0.046 s
+OK   Klang step — Spitze -14.1 dBFS, rms (hörbarer Teil) -25.8 dBFS, Einsatz 0.0006 s, hörbar 0.094 s
+OK   Klang rain — Spitze -11.2 dBFS, rms (hörbarer Teil) -23.7 dBFS, Einsatz 0.0041 s, hörbar 3 s, klingt 100 %
+OK   Klang water — Spitze -11.2 dBFS, rms (hörbarer Teil) -24.7 dBFS, Einsatz 0.0058 s, hörbar 3 s, klingt 100 %
+OK   Ort: Kuh sechs Blöcke rechts klingt rechts — Balance 18.5 dB
+OK   Ort: Kuh sechs Blöcke links klingt links — Balance -18.5 dB
+OK   Ort: Blick nach −X, Kuh bei −Z klingt rechts — Balance 18.5 dB
+OK   Ort: zwölf Blöcke entfernt deutlich leiser als zwei — -21.4 → -31.9 dBFS
+OK   Ort: 30 Blöcke entfernt still, aber gezählt
+OK   Gedränge: höchstens 16 Stimmen, der Rest weicht — 50 Klänge, 16 Stimmen, 34 verdrängt
+OK   Gedränge: kein Übersteuern (Begrenzer höchstens 0,98) — Spitze -0.2 dBFS
+OK   Musik spring: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — Spitze -12.7 dBFS, rms -26.9 dBFS, klingt 99 %, Stimmen bis 8, 19 Töne
+OK   Musik spring: blendet ein (erste Sekunde leiser als die vierte) — -38.2 → -25.6 dBFS
+OK   Musik summer: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — Spitze -12.9 dBFS, rms -28.4 dBFS, klingt 99 %, Stimmen bis 8, 18 Töne
+OK   Musik summer: blendet ein (erste Sekunde leiser als die vierte) — -39.7 → -29.5 dBFS
+OK   Musik autumn: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — Spitze -13 dBFS, rms -27.2 dBFS, klingt 99 %, Stimmen bis 9, 22 Töne
+OK   Musik autumn: blendet ein (erste Sekunde leiser als die vierte) — -34.4 → -26 dBFS
+OK   Musik winter: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — Spitze -12.9 dBFS, rms -28.1 dBFS, klingt 99 %, Stimmen bis 9, 16 Töne
+OK   Musik winter: blendet ein (erste Sekunde leiser als die vierte) — -36.9 → -31.1 dBFS
+OK   Musik nachts leiser und spärlicher — rms -26.9 → -33.7 dBFS, Töne 19 → 12
+OK   Musik bei Regen zurückhaltend — rms -26.9 → -32.1 dBFS, Töne 19 → 16
+OK   Szenenwechsel: neues Stück, altes blendet aus
+OK   Szenenwechsel: keine Lücke und kein Sprung (je Sekunde über −45 dBFS, Nachbarn höchstens 9 dB auseinander) — -38.2 / -26.4 / -29.1 / -25.6 / -24.4 / -29.9 / -26.3 / -31 / -26.8 / -31.1 / -26.1 / -27.3 / -27.1 / -31.4
+Konsole: nichts Unerwartetes
+== 48 bestanden, 0 fehlgeschlagen
+Bericht: plan/glimmertal/berichte/2t/2026-12-02-03

@@ -1,0 +1,28 @@
+{
+  "abschnitte": {
+    "Start": 0,
+    "Erster Tag": 6,
+    "Versandkiste und Bestellung": 8,
+    "Schlaf, Lieferung und falsche Jahreszeit": 28,
+    "Wachstum am Tag 4": 36,
+    "Wachstum am Tag 6": 43,
+    "Ernte und Erlös": 58,
+    "Hand, Werkbank, Kochherd und Essen": 63
+  },
+  "verbindungen": {
+    "neue Welt über Lobbycodes verbunden": 255
+  },
+  "bilder": {
+    "01-feld": 0.20884666624164808,
+    "03-bestellung": 0.22980027073827425,
+    "02-noch-wach": 0.28609929540185536,
+    "04-morgenkarte": 0.242311332848702,
+    "05-pflanzen-tag-4": 0.22564089051350764,
+    "05-pflanzen-tag-6": 0.37237590240509705,
+    "06-erloes": 0.3837788623342564,
+    "07-kochherd": 0.30459250767310386,
+    "abbruch-a": 0.24452601662478665,
+    "abbruch-b": 0.2323322326942546
+  },
+  "laufzeitMs": 105475
+}

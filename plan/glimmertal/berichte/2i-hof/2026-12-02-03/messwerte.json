@@ -1,0 +1,53 @@
+{
+  "abschnitte": {
+    "Start": 0,
+    "Erster Tag": 6,
+    "Versandkiste und Bestellung": 8,
+    "Schlaf, Lieferung und falsche Jahreszeit": 28,
+    "Wachstum am Tag 4": 35,
+    "Wachstum am Tag 6": 41,
+    "Ernte und Erlös": 56,
+    "Hand, Werkbank, Kochherd und Essen": 61,
+    "Huhn im Stall": 74,
+    "Regen": 84,
+    "Sommer": 93,
+    "Jahreszeit autumn 1": 109,
+    "Jahreszeit winter 1": 125,
+    "Jahreszeit spring 2": 141,
+    "Gast-Neuladen": 142,
+    "Versand und Lieferung vor Gastgeberwechsel": 147,
+    "Gastgeber-Neuladen": 148,
+    "Gastgeberwechsel": 152,
+    "Musterwelt gehoben": 41,
+    "Musterwelt erneut geöffnet": 42,
+    "Tag mit Feld und Schlaf in älterer Welt": 51
+  },
+  "verbindungen": {
+    "neue Welt über Lobbycodes verbunden": 225,
+    "Gast nach Neuladen wieder verbunden": 144,
+    "Gastgeberin nach Neuladen aus ihrer Sicherung verbunden": 147,
+    "B eröffnet ihre eigene Kopie": 141,
+    "Musterwelt über Weltdatei geöffnet": 125,
+    "gehobene Musterwelt erneut geöffnet": 136
+  },
+  "bilder": {
+    "01-feld": 0.20941842899469582,
+    "03-bestellung": 0.21962678802481383,
+    "02-noch-wach": 0.27767839482825385,
+    "04-morgenkarte": 0.33720281102193733,
+    "05-pflanzen-tag-4": 0.23584965595997956,
+    "05-pflanzen-tag-6": 0.20207009550472044,
+    "06-erloes": 0.2038385480353776,
+    "07-kochherd": 0.21759667528930143,
+    "08-huhn": 0.253759012080206,
+    "09-wach-am-morgen": 0.300162020058012,
+    "10-regen": 0.3188017616952876,
+    "11-fruehling": 0.23261538295623124,
+    "12-sommer": 0.23532863633251885,
+    "13-jahreszeit-29": 0.20010368202746562,
+    "13-jahreszeit-43": 0.19487146950982462,
+    "13-jahreszeit-57": 0.1891391001898357,
+    "14-musterwelt": 0.29575036615540506
+  },
+  "laufzeitMs": 132297
+}

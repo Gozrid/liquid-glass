@@ -23,7 +23,9 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** Den vollständigen Abnahmelauf der Store-Fassung 0.6 mit Protokoll 4 im Hauptstand auf Port 8000 wiederholen. Auf dem Integrationsbranch bestehen alle 452 Node-Prüfungen und 29 Browsertore mit insgesamt 1.812 Prüfpunkten, einschließlich Wasserprobe und Spieljahr mit zwei Profilen. [Läufe auf Port 8011](glimmertal/berichte/2i/2026-12-02-01/BERICHT.md)
+**Nächster Umsetzungsauftrag:** Phase 3 · Dorf beginnen. Für 3B (Lindhain) und 3D (zwölf Dorfbewohner und Alltag) zuerst die Anker für Eingänge und Tagesziele abstimmen. Für 3K (Dorfläden) Personen- und Warenkennungen festlegen. [Paketaufträge](glimmertal/arbeitspakete.md)
+
+**Zuletzt geprüfter Integrationsstand:** Phase 2 · Hof ist am 02.12.2026 lokal abgenommen. Glimmertal 0.6 mit Protokoll 4 ist mit Merge `9e950f7` im Hauptstand. Auf Port 8000 bestehen alle 452 Node-Prüfungen und 29 Browsertore mit 1.813 Prüfpunkten. Zwei getrennte Profile bewirtschaften den Hof bis zum zweiten Frühling. Ihre Spielstände und der Wasserlauf stimmen auch nach dem Wechsel der Gastgeberin überein. Offen sind der Spielabend mit den Spielerinnen zu 1K und der Gerätetest 0T. [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md) · [Integration auf Port 8011](glimmertal/berichte/2i/2026-12-02-01/BERICHT.md)
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
@@ -37,13 +39,13 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 
 **Stand am 02.12.2026 nach der Abnahme von Phase 1:** Store-Fassung 0.4, Merge `9a30ba1`. Welten liegen dauerhaft auf beiden Geräten, das Startmenü führt eine Weltliste, die Partie hat Uhr, Himmel, Licht, Gesten, Inventar, Bauvorschläge, Figuren-Editor und Foto, und die fableOS-Sicherung nimmt Glimmertal mit. Die drei Prüftore des Spielplans sind über den Store mit zwei Profilen bestanden: Lichtprobe 79, Abnahme über zwei Tage 92, Systemsicherung 67 Prüfpunkte. Dazu 226 reine Prüfungen und 16 weitere Browserprüfungen, zusammen 1017 Prüfpunkte: [Lauf](glimmertal/berichte/1i/2026-12-02-10/BERICHT.md). Seit diesem Tag starten die Prüfungen Chromium mit echten lokalen Adressen für WebRTC, weil der Rechner die mDNS-Namen nicht mehr auflöste.
 
-**Stand am 02.12.2026 nach der Abnahme von 1K:** Store-Fassung 0.5 mit Protokoll 3, Merge `605af9d`. Im Startmenü öffnet „Hofprobe“ eine eigene Testwelt: Eine Figur hält den Glimmerfaden auf die Nische im Stollen, die andere holt das Saatgut, danach hacken und säen beide sechs Felder. Das Prüftor spielt beide Rollen über den Store mit zwei Profilen, trennt beim Zugreifen, wechselt mitten im Schritt die Gastgeberin und lädt die abgeschlossene Welt neu: 76 von 76. Dazu 283 reine Prüfungen und 21 weitere Browserprüfungen, zusammen 1231 Prüfpunkte: [Lauf](glimmertal/berichte/1k/2026-12-02-01/BERICHT.md). Die abgeschlossene Hofprobe liegt als Musterwelt unter `tests/fixtures/saves/`. Offen ist die Rückmeldung der Spielerinnen. Phase 2 läuft seitdem auf `glimmer/2`, der Vertrag steht in [technik.md, Abschnitt 11](glimmertal/technik.md).
+**Stand am 02.12.2026 nach der Abnahme von 1K:** Store-Fassung 0.5 mit Protokoll 3, Merge `605af9d`. Im Startmenü öffnet „Hofprobe“ eine eigene Testwelt: Eine Figur hält den Glimmerfaden auf die Nische im Stollen, die andere holt das Saatgut, danach hacken und säen beide sechs Felder. Das Prüftor spielt beide Rollen über den Store mit zwei Profilen, trennt beim Zugreifen, wechselt mitten im Schritt die Gastgeberin und lädt die abgeschlossene Welt neu: 76 von 76. Dazu 283 reine Prüfungen und 21 weitere Browserprüfungen, zusammen 1231 Prüfpunkte: [Lauf](glimmertal/berichte/1k/2026-12-02-01/BERICHT.md). Die abgeschlossene Hofprobe liegt als Musterwelt unter `tests/fixtures/saves/`. Offen ist die Rückmeldung der Spielerinnen. Damit begann Phase 2 auf `glimmer/2`. Der Vertrag steht in [technik.md, Abschnitt 11](glimmertal/technik.md).
 
 **Korrektur am 02.12.2026 nach der Abnahme von 1K:** Lud nur das Gastgerät neu und trat wieder bei, blieb seine Figur bei der Gastgeberin stehen, bis der neue Bewegungszähler den alten überholt hatte. Behoben in `play.js`, mit neuer Einzelprüfung in `browser/0e.mjs` und wiederholten Prüftoren: [Bericht](glimmertal/berichte/0e/2026-12-02-22/BERICHT.md).
 
 **Integrationsadresse:** `http://127.0.0.1:8000/os.html` wie in Abschnitt 9.4. Am 02.12.2026 war Port 8000 zunächst durch einen anderen lokalen Server des Nutzers belegt, die Läufe von 0A liefen deshalb auf 8020. Der Nutzer hat den anderen Server am selben Tag gestoppt. Seitdem läuft die Integration auf 8000, und ab 0E entstehen alle Testprofile an diesem Ursprung.
 
-**Arbeitspakete.** Die ersten Lieferungen entstanden mit Opus 5.5, die fortgesetzte Abnahme der Phase 2 mit Sol-Subagenten. Die Arbeitskopien der Phasen 0 und 1 und der Hofprobe sind entfernt, ihre Branches `glimmer/0…` und `glimmer/1…` bleiben. Die Branches der Phase 2 zweigen von `07f567d` ab und werden in `glimmer/2` zusammengeführt.
+**Arbeitspakete.** Die ersten Lieferungen entstanden mit Opus 5.5, die fortgesetzte Abnahme der Phase 2 mit drei Sol-Subagenten. Die Paketbranches und Nachweise der Phasen 0 bis 2 sind lokal erhalten. Die zugehörigen Arbeitskopien sind entfernt.
 
 | Paket | Arbeitskopie unter `plan/glimmertal/.lokal/worktrees/` | Branch | Port | Stand |
 | --- | --- | --- | --- | --- |
@@ -64,20 +66,20 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 1I · Anschluss an Sitzung und Partie | entfernt | `glimmer/1i` | 8007 | Integration selbst, zusammengeführt am 02.12.2026 (`9a30ba1`), [Lauf](glimmertal/berichte/1i/2026-12-02-10/BERICHT.md) |
 | 1U · Figuren und Oberfläche | entfernt | `glimmer/1u` | 8005 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-05/BERICHT.md) |
 | 1S · Zeit und Spielzustand | entfernt | `glimmer/1s` | 8006 | geliefert und zusammengeführt am 02.12.2026, [Lauf](glimmertal/berichte/1i/2026-12-02-03/BERICHT.md) |
-| 2I · Vertrag, Bausteine und Integration der Phase 2 | `2/` | `glimmer/2` | 8011 | Integration selbst: technik.md Abschnitt 11, Bausteine, Basis `07f567d`. Alle neun Pakete zusammengeführt, Partie verdrahtet, Fassung 0.6 mit Protokoll 4, 446 reine Prüfungen. Abnahme läuft. |
-| 2P · Inhaltsstand und Musterwelten | `2p/` | `glimmer/2p` | 8010 | geliefert am 02.12.2026 (`a0ee7ab`) und in `glimmer/2` zusammengeführt (`30ef3a9`) |
-| 2K · Herstellen und Verkaufen | `2k/` | `glimmer/2k` | 8005 | geliefert am 02.12.2026 (`8c0b4e8`) und in `glimmer/2` zusammengeführt (`c12947d`) |
-| 2FW · Wasser | `2fw/` | `glimmer/2fw` | 8003 | geliefert am 02.12.2026 (`05be8f5`) und in `glimmer/2` zusammengeführt (`c05c0e0`) |
-| 2S · Systeme, Kalender, Schlaf und Energie | `2s/` | `glimmer/2s` | 8001 | geliefert am 02.12.2026 (`32901bc`) und in `glimmer/2` zusammengeführt (`d51f375`) |
-| 2T · Hofklang | `2t/` | `glimmer/2t` | 8006 | geliefert am 02.12.2026 (`a2c4e19`) und in `glimmer/2` zusammengeführt (`5d850b2`) |
-| 2F · Hofleben | `2f/` | `glimmer/2f` | 8002 | geliefert am 02.12.2026 (`5bd1c43`) und in `glimmer/2` zusammengeführt (`6d6bd91`) |
-| 2B · Hofbauplan | `2b/` | `glimmer/2b` | 8007 | geliefert am 02.12.2026 (`9d536d6`) und in `glimmer/2` zusammengeführt (`d02ffc8`) |
-| 2U · Bedienung des Hofs | `2u/` | `glimmer/2u` | 8008 | geliefert am 02.12.2026 (`16f75eb`) und in `glimmer/2` zusammengeführt (`bdeb11c`) |
-| 2R · Darstellung des Hofs | `2r/` | `glimmer/2r` | 8009 | geliefert am 02.12.2026 (`9e35cf6`) und in `glimmer/2` zusammengeführt (`60f3f95`) |
-| 2I-J · Prüftor Hofjahr (rein) | `2i-jahr/` | `glimmer/2i-jahr` | – | geliefert und integriert am 02.12.2026, [Jahresprüfung](glimmertal/berichte/2i-jahr/2026-12-02-01/BERICHT.md) |
-| 2I-W · Prüftor Wasserprobe | `2i-wasser/` | `glimmer/2i-wasser` | 8012 | integriert am 02.12.2026, [Wasserprobe](glimmertal/berichte/2i-wasser/2026-12-02-01/BERICHT.md) |
-| 2I-H · Prüftor Hof im Browser | `2i-hof/` | `glimmer/2i-hof` | 8013 | integriert am 02.12.2026, [Hofprobe über vier Jahreszeiten](glimmertal/berichte/2i-hof/2026-12-02-01/BERICHT.md) |
-| 2U-N · Gegenstandssymbole | `2u-symbole/` | `glimmer/2u-symbole` | 8014 | integriert am 02.12.2026, [Symbole und Ansichten](glimmertal/berichte/2u-symbole/2026-12-02-01/BERICHT.md) |
+| 2I · Vertrag, Bausteine und Integration der Phase 2 | entfernt | `glimmer/2` | 8011 | zusammengeführt als `9e950f7`, lokal abgenommen am 02.12.2026. [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md) |
+| 2P · Inhaltsstand und Musterwelten | entfernt | `glimmer/2p` | 8010 | geliefert am 02.12.2026 (`a0ee7ab`) und in `glimmer/2` zusammengeführt (`30ef3a9`) |
+| 2K · Herstellen und Verkaufen | entfernt | `glimmer/2k` | 8005 | geliefert am 02.12.2026 (`8c0b4e8`) und in `glimmer/2` zusammengeführt (`c12947d`) |
+| 2FW · Wasser | entfernt | `glimmer/2fw` | 8003 | geliefert am 02.12.2026 (`05be8f5`) und in `glimmer/2` zusammengeführt (`c05c0e0`) |
+| 2S · Systeme, Kalender, Schlaf und Energie | entfernt | `glimmer/2s` | 8001 | geliefert am 02.12.2026 (`32901bc`) und in `glimmer/2` zusammengeführt (`d51f375`) |
+| 2T · Hofklang | entfernt | `glimmer/2t` | 8006 | geliefert am 02.12.2026 (`a2c4e19`) und in `glimmer/2` zusammengeführt (`5d850b2`) |
+| 2F · Hofleben | entfernt | `glimmer/2f` | 8002 | geliefert am 02.12.2026 (`5bd1c43`) und in `glimmer/2` zusammengeführt (`6d6bd91`) |
+| 2B · Hofbauplan | entfernt | `glimmer/2b` | 8007 | geliefert am 02.12.2026 (`9d536d6`) und in `glimmer/2` zusammengeführt (`d02ffc8`) |
+| 2U · Bedienung des Hofs | entfernt | `glimmer/2u` | 8008 | geliefert am 02.12.2026 (`16f75eb`) und in `glimmer/2` zusammengeführt (`bdeb11c`) |
+| 2R · Darstellung des Hofs | entfernt | `glimmer/2r` | 8009 | geliefert am 02.12.2026 (`9e35cf6`) und in `glimmer/2` zusammengeführt (`60f3f95`) |
+| 2I-J · Prüftor Hofjahr (rein) | entfernt | `glimmer/2i-jahr` | – | geliefert und integriert am 02.12.2026, [Jahresprüfung](glimmertal/berichte/2i-jahr/2026-12-02-01/BERICHT.md) |
+| 2I-W · Prüftor Wasserprobe | entfernt | `glimmer/2i-wasser` | 8012 | integriert am 02.12.2026, [Wasserprobe](glimmertal/berichte/2i-wasser/2026-12-02-01/BERICHT.md) |
+| 2I-H · Prüftor Hof im Browser | entfernt | `glimmer/2i-hof` | 8013 | integriert am 02.12.2026, [Hofprobe über vier Jahreszeiten](glimmertal/berichte/2i-hof/2026-12-02-01/BERICHT.md) |
+| 2U-N · Gegenstandssymbole | entfernt | `glimmer/2u-symbole` | 8014 | integriert am 02.12.2026, [Symbole und Ansichten](glimmertal/berichte/2u-symbole/2026-12-02-01/BERICHT.md) |
 
 Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 
@@ -98,7 +100,7 @@ Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 - [ ] Gerätetest 0T · iPad Air und zwei Internetanschlüsse, ausstehend bis zum freigegebenen Gerätetermin
 - [x] Phase 1 · Fundament · lokal abgenommen am 02.12.2026, [Abnahmelauf](glimmertal/berichte/1i/2026-12-02-10/BERICHT.md). Die Geräteprobe 0T bleibt offen.
 - [ ] 1K · Erster gemeinsamer Spielabend am Hof, vor dem Ausbau von Hof und Dorf · lokaler Store-Test beider Rollen bestanden am 02.12.2026, [Abnahmelauf](glimmertal/berichte/1k/2026-12-02-01/BERICHT.md). Offen bleibt die Rückmeldung der Spielerinnen.
-- [ ] Phase 2 · Hof · in Arbeit seit 02.12.2026 auf `glimmer/2`, Stand im [Paketstand](glimmertal/arbeitspakete.md)
+- [x] Phase 2 · Hof · lokal abgenommen am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md)
 - [ ] Phase 3 · Dorf
 - [ ] Phase 4 · Prolog und Kapitel 1
 - [ ] Phase 5 · Kapitel 2–4
@@ -274,8 +276,8 @@ Der lokale Store-Test prüft beide Rollen, einmaligen Saatgutverbrauch und das B
 
 ### Phase 2 · Hof
 - **Inhalt:** Zeit und Energie, Jahreszeiten und Wetter, Felder, Werkzeuge, Handwerk, Tiere, Kochen, Verkauf; Klänge und Musik des Hofs.
-- [ ] **Wasserprobe am Hof:** Eine Spielerin öffnet am Bach einen Graben mit Gefälle und einem langen ebenen Auslauf. Auf beiden Geräten nimmt das Wasser denselben Weg und endet am selben Block. Am nächsten Tag eröffnet die andere Spielerin die Welt und der Graben führt wieder genauso weit Wasser.
-- [ ] **Abnahme:** Das Paar kann nach der Hofprobe ein ganzes Spieljahr mit Anbau, Tieren, Küche und Verkauf verbringen.
+- [x] **Wasserprobe am Hof:** Eine Spielerin öffnet am Bach einen Graben mit Gefälle und einem langen ebenen Auslauf. Auf beiden Geräten nimmt das Wasser denselben Weg und endet am selben Block. Am nächsten Tag eröffnet die andere Spielerin die Welt und der Graben führt wieder genauso weit Wasser. Lokal am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md).
+- [x] **Abnahme:** Das Paar kann nach der Hofprobe ein ganzes Spieljahr mit Anbau, Tieren, Küche und Verkauf verbringen. Lokal mit zwei Profilen geprüft am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md).
 
 ### Phase 3 · Dorf
 - **Inhalt:** Lindhain gebaut, die zwölf Bewohner mit Tagesablauf, Gespräche, Freundschaft, Läden, Aufträge, Feste.
@@ -379,6 +381,7 @@ Der lokale Testserver bindet sich an die Loopback-Adresse des Rechners (`python3
 | Einen Ort direkt ändern | Im Baumeister allein den Hofweg um einen Block versetzen, rückgängig machen und wiederholen. Entwurf sichern, App schließen und neu öffnen. Der Weg liegt an der gespeicherten Stelle. Beim Anlegen einer Koop-Testwelt aus dem Entwurf sehen beide lokalen Profile denselben Weg. | ✅ lokal am 02.12.2026, [Lauf](glimmertal/berichte/0e/2026-12-02-05/BERICHT.md) |
 | Zu zweit bauen | Beide Chrome-Profile installieren das Paket aus demselben lokalen Store und verbinden sich über die Lobby. Beide Figuren können laufen, abbauen und setzen. Ein Test an einer Teilstückgrenze prüft das sichtbare Ergebnis in beiden Fenstern. | ✅ lokal am 02.12.2026, [Lauf](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md). Beide Gastgeberrollen geprüft. |
 | Unterbrechung überstehen | Während des Bauens die Verbindung trennen. Die Uhr hält an. Nach dem Wiederverbinden stimmen gesetzte Blöcke und Materialmengen überein. Phase 1 erweitert den Test um dauerhaftes Speichern, Export/Import und den Start am Folgetag mit vertauschten Rollen. | ✅ lokal am 02.12.2026 für Phase 0 (Fenster geschlossen und Verbindung getrennt), [Lauf](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md). ✅ Erweiterung der Phase 1 lokal am 02.12.2026: dauerhaftes Speichern, Export und Import, Start am Folgetag mit vertauschten Rollen, [Lauf](glimmertal/berichte/1i/2026-12-02-10/BERICHT.md). |
+| Hof und Wasser über den Store | Eine neue Welt gemeinsam bewirtschaften, den Bach umlenken und den Hof aus dem anderen Profil wieder eröffnen. | ✅ lokal am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md) |
 | Geräteprobe 0T am kleinen Hof | Desktop-Chrome und iPad Air (2022) mit Safari nutzen zwei verschiedene Internetanschlüsse und einen für beide erreichbaren HTTPS-Teststand. Beide eröffnen je einmal, wechseln für die Codes zum Messenger und messen die Zeit bis beide Figuren steuerbar sind (Ziel unter einer Minute). Je zehn Minuten laufen, getrennte Gebiete laden und auf dem iPad gezielt an einer Blockkante bauen. Zeit, Fehlversuche, Bildzeiten und Nachladeruckler festhalten. Messziele sind 60 Bilder/s am Desktop und 30 auf dem iPad. Scheitert die Direktverbindung, zeigen beide Lobbys den Fehlschlag und ermöglichen einen neuen Versuch. | offen, wartet auf Gerätetermin |
 | Desktop-Firefox ausprobieren | Ergänzend starten, beitreten und einen Block setzen. Für die Freigabe zählt der Durchlauf auf dem verbindlichen Testpaar. | offen |
 
@@ -423,7 +426,7 @@ Jede Phase setzt auf der lokal geprüften Vorphase auf. Die Angaben zu Dateien b
 | 1 · Dauerhafte Welt und Bedienung | `save/` und `net/` ergänzen Speichern, Export/Import und Wiederaufnahme. `world/`, `render/` und `ui/` ergänzen Licht, Kameras, Touch, Figuren-Editor und Gesten. `sim/` führt Uhr und Inventare. | Gemeinsames Sichern, Gastgeberwechsel mit älterer Kopie, fehlgeschlagener Schreibvorgang und Datei-Rundlauf. Hofweg und Höhlenbiegung bestehen die Lichtprobe aus Abschnitt 7. |
 | 1B · fableOS-Sicherung | P liefert die Sicherungsdaten, I verbindet sie mit Export und Einspielen in den Systemeinstellungen. | Zwei Welten und ein Entwurf über die Systemeinstellungen auf ein frisches Profil übertragen und eine Welt mit der bisherigen Partnerin weiterspielen. |
 | 1K · Erster gemeinsamer Spielabend | Kleine Testwelt mit Faden, Saatgut und einem Beet. | Beide Rollen im lokalen Store spielen, sichern und wieder öffnen. Die Rückmeldung der Spielerinnen zum gemeinsamen Abend gesondert auswerten. |
-| 2 · Hof und Wasser | `sim/` führt Felder, Tiere, Energie, Handwerk, Küche, Verkauf und Wasser. `content/` liefert Pflanzen, Tiere und Rezepte, `audio/` erzeugt die ersten Hofklänge. | Vier Jahreszeiten im beschleunigten Test. Gemeinsame Ernte und Verkauf werden je einmal verbucht. Ein gespeicherter Wasserlauf über eine Teilstückgrenze ist nach Gastgeberwechsel identisch. |
+| 2 · Hof und Wasser | `sim/` führt Felder, Tiere, Energie, Handwerk, Küche, Verkauf und Wasser. `content/` liefert Pflanzen, Tiere und Rezepte, `audio/` erzeugt die ersten Hofklänge. | Vier Jahreszeiten im beschleunigten Test. Gemeinsame Ernte und Verkauf werden je einmal verbucht. Ein gespeicherter Wasserlauf über eine Teilstückgrenze ist nach Gastgeberwechsel identisch. ✅ lokal am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md) |
 | 3 · Dorf und Bewohner | `content/places/` und `content/people/` liefern Lindhain, Tagesabläufe und Gespräche. `sim/` ergänzt Ruf, Aufträge und Handel. Der Baumeister kann Gebäude samt benannten Punkten verschieben. | Alle zwölf Bewohner erreichen ihre vorgesehenen Tagesziele. Eine verschobene Haustür bleibt als Ziel erreichbar. Gemeinsam erworbener Ruf stimmt in beiden Profilen überein. |
 | 4 · Prolog und Altwald | `content/chapters/`, `sim/` und `ui/` verbinden Story-Stein, Glimmerfaden, Wächter, Tagebuch und Formstab. Die Migration trägt die neuen Kapitelorte und Auslöser in ältere Welten ein. | Frische Welt und bereits bebauter Hof aus Phase 2 durchlaufen den Prolog. Ein selbst gebauter Stall bleibt erhalten. Der Wurzelwächter ist auch als friedliches Rätsel abschließbar. |
 | 5 · Spiegelsee, Gebirge, Moor | Je Gegend ein Ort und ein Kapitelmodul. Die Spielregeln ergänzen Schleusen, Steinruf und Lichtsaat. Beide Spielweisen verwenden dieselben Fortschrittskennungen. | Jede Gabe im zugehörigen Kapitel erhalten, am Hof einsetzen und nach erneutem Laden weiterverwenden. Bei „Friedlich“ lassen sich alle drei Kapitel gemeinsam abschließen. |

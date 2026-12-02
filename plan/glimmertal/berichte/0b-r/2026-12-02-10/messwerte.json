@@ -1,0 +1,332 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "root": "~/Projekte/Privat/Fable5_2Test",
+  "when": "2026-12-02T20:38:41.628Z",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "gl": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "maxLayers": 2048
+  },
+  "edgeFrame": {
+    "total": 400000,
+    "geometry": 223735,
+    "sky": 176265,
+    "teal": 195863,
+    "green": 0,
+    "coral": 1829,
+    "wood": 14224,
+    "grey": 299,
+    "white": 535,
+    "yellow": 866,
+    "other": 10119,
+    "center": [
+      141,
+      183,
+      217
+    ],
+    "stats": {
+      "chunks": 2,
+      "pendingJobs": 0,
+      "triangles": 671,
+      "frameMs": 1.3000000044703484,
+      "mode": "worker",
+      "why": "",
+      "queued": 0,
+      "inFlight": 0,
+      "discarded": 0,
+      "meshed": 2,
+      "errors": 0,
+      "gpu": {
+        "buffers": 3,
+        "vaos": 2,
+        "textures": 1,
+        "programs": 2,
+        "boxes": 4
+      },
+      "gpuBytes": 596320,
+      "cpuBytes": 12016,
+      "contextLosses": 0,
+      "disposed": false,
+      "water": {
+        "chunks": 0,
+        "meshes": 0,
+        "cells": 0,
+        "quads": 0
+      },
+      "props": 0,
+      "particles": 0,
+      "weather": "sun"
+    }
+  },
+  "order": {
+    "stone": {
+      "total": 400000,
+      "geometry": 223735,
+      "sky": 176265,
+      "teal": 195863,
+      "green": 0,
+      "coral": 1829,
+      "wood": 2336,
+      "grey": 12101,
+      "white": 535,
+      "yellow": 865,
+      "other": 10206,
+      "center": [
+        141,
+        183,
+        217
+      ],
+      "stats": {
+        "chunks": 2,
+        "pendingJobs": 0,
+        "triangles": 671,
+        "frameMs": 0.30000000447034836,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 2,
+        "errors": 0,
+        "gpu": {
+          "buffers": 3,
+          "vaos": 2,
+          "textures": 1,
+          "programs": 2,
+          "boxes": 4
+        },
+        "gpuBytes": 596320,
+        "cpuBytes": 12016,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 0,
+          "meshes": 0,
+          "cells": 0,
+          "quads": 0
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun"
+      }
+    },
+    "final": {
+      "total": 400000,
+      "geometry": 223735,
+      "sky": 176265,
+      "teal": 195890,
+      "green": 5871,
+      "coral": 1829,
+      "wood": 7641,
+      "grey": 268,
+      "white": 535,
+      "yellow": 865,
+      "other": 10836,
+      "center": [
+        141,
+        183,
+        217
+      ],
+      "stats": {
+        "chunks": 2,
+        "pendingJobs": 0,
+        "triangles": 671,
+        "frameMs": 0.3000000037252903,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 2,
+        "meshed": 4,
+        "errors": 0,
+        "gpu": {
+          "buffers": 3,
+          "vaos": 2,
+          "textures": 1,
+          "programs": 2,
+          "boxes": 4
+        },
+        "gpuBytes": 596320,
+        "cpuBytes": 12016,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 0,
+          "meshes": 0,
+          "cells": 0,
+          "quads": 0
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun"
+      }
+    },
+    "discarded": 2
+  },
+  "stress": {
+    "worker": {
+      "chunksSubmitted": 432,
+      "buildInputsMs": 80.39999999850988,
+      "submitMs": 1,
+      "meshAllMs": 74.60000000149012,
+      "framesWhileLoading": 6,
+      "pendingMax": 432,
+      "pendingFirstFrame": 432,
+      "pendingTimeline": [
+        432,
+        110,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loading": {
+        "dtAvg": 9.48333333308498,
+        "dtMax": 17.600000001490116,
+        "drawAvg": 0.15000000099341074
+      },
+      "settled": {
+        "dtAvg": 16.666666666666668,
+        "dtP95": 18.299999997019768,
+        "drawAvg": 0.2600000000869234,
+        "drawP95": 0.4000000059604645,
+        "trianglesAvg": 97202.41666666667
+      },
+      "stats": {
+        "chunks": 432,
+        "pendingJobs": 0,
+        "triangles": 99587,
+        "frameMs": 0.2984011441909553,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 432,
+        "errors": 0,
+        "gpu": {
+          "buffers": 247,
+          "vaos": 246,
+          "textures": 1,
+          "programs": 2,
+          "boxes": 4
+        },
+        "gpuBytes": 2870944,
+        "cpuBytes": 4794400,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 0,
+          "meshes": 0,
+          "cells": 0,
+          "quads": 0
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun"
+      }
+    },
+    "main": {
+      "chunksSubmitted": 432,
+      "buildInputsMs": 65.39999999850988,
+      "submitMs": 1.1000000014901161,
+      "meshAllMs": 82.19999999552965,
+      "framesWhileLoading": 6,
+      "pendingMax": 432,
+      "pendingFirstFrame": 432,
+      "pendingTimeline": [
+        432,
+        121,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loading": {
+        "dtAvg": 10.033333332588276,
+        "dtMax": 18.299999997019768,
+        "drawAvg": 0.11666666592160861
+      },
+      "settled": {
+        "dtAvg": 16.664166666691504,
+        "dtP95": 18,
+        "drawAvg": 0.21833333348234493,
+        "drawP95": 0.30000000447034836,
+        "trianglesAvg": 97202.41666666667
+      },
+      "stats": {
+        "chunks": 432,
+        "pendingJobs": 0,
+        "triangles": 99587,
+        "frameMs": 0.2773772236415344,
+        "mode": "main",
+        "why": "Worker absichtlich gesperrt",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 432,
+        "errors": 0,
+        "gpu": {
+          "buffers": 247,
+          "vaos": 246,
+          "textures": 1,
+          "programs": 2,
+          "boxes": 4
+        },
+        "gpuBytes": 2870944,
+        "cpuBytes": 4794400,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 0,
+          "meshes": 0,
+          "cells": 0,
+          "quads": 0
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun"
+      }
+    }
+  }
+}

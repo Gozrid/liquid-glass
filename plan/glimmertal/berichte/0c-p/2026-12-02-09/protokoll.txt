@@ -1,0 +1,71 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/0c-p.mjs
+Testseite: http://127.0.0.1:8000/plan/glimmertal/tests/browser/pages/0c-p.html
+Profil: plan/glimmertal/.lokal/profile/0c-p
+Node v26.13.1 · 2026-12-02T20:39:32.885Z
+
+OK   A1 openDb: Datenbank fableos-glimmer, Fassung 1, Speicher drafts — ["fableos-glimmer",1,["drafts"]]
+OK   A1 loadDraft ohne Entwurf → null
+OK   A1 putDraft → { placeId, savedAt } — {"placeId":"test.edge","savedAt":1796243971412}
+OK   A1 close() mehrfach aufrufbar
+OK   A1 tx nach close → GlimmerDbError closed — Die Datenbank ist geschlossen.
+OK   A1 loadDraft nach close → closed
+OK   A1 neu geöffnet: Entwurf ist da und gleich
+OK   A1 loadDraft liefert eine unabhängige Kopie
+OK   A1 listDrafts nennt Orts-ID und Speicherzeitpunkt — [{"placeId":"test.edge","savedAt":1796243971412}]
+OK   A2 ersetzt: geänderte Fassung wird geladen
+OK   A2 ersetzt unter derselben Orts-ID (ein Eintrag, neuer Zeitpunkt) — [{"placeId":"test.edge","savedAt":1796243971422}]
+OK   A3 innerhalb der Transaktion war die neue Fassung geschrieben
+OK   A3 Abbruch (fn wirft nach dem Schreiben): putDraft scheitert — Error/null: Absichtlicher Abbruch
+OK   A3 Abbruch (fn wirft nach dem Schreiben): vorherige Fassung ladbar
+OK   A3 Abbruch (t.abort() nach dem Schreiben): putDraft scheitert — GlimmerDbError/aborted: Transaktion abgebrochen, nichts übernommen (auf Wunsch).
+OK   A3 Abbruch (t.abort() nach dem Schreiben): vorherige Fassung ladbar
+OK   A3 Abbruch (gescheiterte Anfrage (add auf vorhandenen Schlüssel)): putDraft scheitert — GlimmerDbError/aborted/ConstraintError: add auf „drafts“ gescheitert, Transaktion abgebrochen, nichts übernommen (ConstraintError: Key already exists in the object store.).
+OK   A3 Abbruch (gescheiterte Anfrage (add auf vorhandenen Schlüssel)): vorherige Fassung ladbar
+OK   A3 fn wirft → der Fehler von fn kommt an
+OK   A3 t.abort() → GlimmerDbError aborted
+OK   A3 gescheiterte Anfrage → aborted mit ConstraintError
+OK   A3 Speicherzeitpunkt unverändert — [{"placeId":"test.edge","savedAt":1796243971422}]
+OK   A4 unbekannter Block → invalid_place, field palette[1], reason unknown_block — Der Ort lässt sich nicht sichern (palette[1]: unknown_block). Der bisherige Entwurf bleibt erhalten.
+OK   A4 Palette ohne Luft vorn → field palette
+OK   A4 Format 2 → field format
+OK   A4 ungültige Orts-ID → field id
+OK   A4 kein Ort → invalid_place
+OK   A4 bisheriger Entwurf bleibt unverändert
+OK   A5 ungültig gewordener Entwurf → invalid_draft mit placeId, field, reason — Der gesicherte Entwurf „test.kaputt“ ist nicht mehr gültig (palette[1]: unknown_block). Er bleibt unverändert gespeichert.
+OK   A5 Entwurf unter fremder Orts-ID → invalid_draft, field id, reason mismatch — Der gesicherte Entwurf unter „test.falsch“ trägt die Orts-ID „test.edge“. Er bleibt unverändert gespeichert.
+OK   A5 beide Datensätze bleiben unverändert liegen
+OK   A5 listDrafts nennt sie, deleteDraft räumt sie weg — ["test.edge","test.falsch","test.kaputt"]
+OK   A6 zwei Entwürfe: listDrafts nennt beide, nach Orts-ID sortiert — [{"placeId":"test.edge","savedAt":1796243971422},{"placeId":"test.zwei","savedAt":1796243971434}]
+OK   A6 beide laden unabhängig voneinander
+OK   A6 deleteDraft → true, zweites Mal false, danach null
+OK   A6 der andere Entwurf bleibt
+OK   A6 unbekannte Orts-ID → null
+OK   A6 leere bzw. falsche Orts-ID → DraftError bad_id
+OK   A7 tx liefert den Rückgabewert von fn nach complete
+OK   A7 fn wirft nach zwei Schreibvorgängen → Fehler von fn
+OK   A7 fn wirft synchron → Fehler von fn
+OK   A7 ungültiger Schlüssel, von fn geschluckt → trotzdem bad_request und Abbruch — put auf „drafts“ ist nicht möglich (DataError: Failed to execute 'put' on 'IDBObjectStore': Evaluating the object store's key path did not yield a value.).
+OK   A7 fn wartet auf Fremdes → tx_inactive — Die Transaktion wurde beendet, bevor fn fertig war: fn hat auf etwas außerhalb der Transaktion gewartet. Bis dahin gestellte Anfragen sind übernommen.
+OK   A7 unbekannter Speicher → bad_request
+OK   A7 Schreiben in readonly → bad_request
+OK   A7 abgebrochene Transaktionen haben nichts übernommen — [false,false,false,false,false,false]
+OK   A8 gescheitertes Upgrade → upgrade_failed — Die Glimmertal-Datenbank ließ sich nicht auf Fassung 2 anheben (Error: Testfehler im Upgrade). Der bisherige Stand bleibt erhalten.
+OK   A8 nach gescheitertem Upgrade: Fassung 1 samt Entwurf unverändert — ["drafts"]
+OK   A8 Fassung 2 angehängt: worlds, snapshots, events neu, Entwurf aus Fassung 1 bleibt — ["drafts","events","snapshots","worlds"]
+OK   A8 Datenbank neuer als die App → too_new — Die gespeicherten Glimmertal-Daten stammen von einer neueren Fassung (diese App kennt Fassung 1). Bitte Glimmertal aktualisieren.
+OK   A8 leere Upgrade-Liste → bad_request
+OK   A9 versionchange: alte Verbindung schließt sich, onVersionChange meldet 1 → 2 — [{"oldVersion":1,"newVersion":2}]
+OK   A9 versionchange: tx der alten Verbindung → version_change — Ein anderes Fenster hat die Glimmertal-Datenbank auf eine neuere Fassung umgestellt. Bitte Glimmertal neu öffnen.
+OK   A9 blockierte Öffnung → blocked nach der Wartezeit — 302 ms · Glimmertal ist in einem anderen Fenster noch mit einer älteren Fassung geöffnet. Bitte dort schließen und erneut versuchen.
+OK   A9 nach Schließen der fremden Verbindung öffnet Fassung 2 — null
+OK   A9 fehlendes IndexedDB → unavailable — IndexedDB steht hier nicht zur Verfügung (gesperrt oder privater Modus). Entwürfe und Welten lassen sich nicht sichern.
+OK   B gesichert im dauerhaften Profil — {"placeId":"test.edge","savedAt":1796243972422}
+OK   B Browser geschlossen, Profilordner bleibt — plan/glimmertal/.lokal/profile/0c-p
+OK   B nach Neustart des Browsers: Entwurf ist da und gleich
+OK   B nach Neustart: Speicherzeitpunkt erhalten — [{"placeId":"test.edge","savedAt":1796243972422}]
+OK   C beide Seiten lesen denselben Stand
+OK   C Seite 1 schreibt → Seite 2 lädt beim nächsten Mal die neue Fassung — [{"placeId":"test.edge","savedAt":1796243972821}]
+OK   C Seite 2 schreibt → Seite 1 lädt die neue Fassung
+OK   C beide Verbindungen blieben dabei offen — [null,null]
+Konsole: nichts Unerwartetes
+== 64 bestanden, 0 fehlgeschlagen

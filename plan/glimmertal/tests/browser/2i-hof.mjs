@@ -139,7 +139,10 @@ async function sleepBoth(day, detail = false) {
   if (detail) {
     await shared(host, guest);
     const waiting = B.page.locator(WIN + ' .glim-hud-wait');
-    await waiting.waitFor({ timeout: 5000 });
+    await Promise.all([
+      A.page.locator(WIN + ' [data-glim-rest][data-self="true"][data-other="false"]').waitFor({ timeout: 5000 }),
+      waiting.waitFor({ timeout: 5000 }),
+    ]);
     const a = await hud(A, 'rest');
     const b = await waiting.textContent();
     t.check('beide sehen liegt und noch wach', a?.self === 'true' && a.other === 'false' && /liegt/.test(b), j([a, b]));
@@ -377,11 +380,18 @@ try {
       const pos = animalPose(animal, tick).pos;
       await face(p, [pos[0], pos[1] + 0.45, pos[2]]);
       await frames(p, 2);
-      return dbg(p, (d) => d.sight().animal);
+      return { pos, seen: await dbg(p, (d) => d.sight().animal) === animal.id };
     };
-    if (await look() === animal.id) return;
-    await go(p, [12.4, -10.6]);
-    await look();
+    let target = await look();
+    if (target.seen) return;
+    // Zur Tierseite um den massiven Trog laufen, auch wenn das Huhn hinter ihm steht.
+    const side = target.pos[0] < 13.5 ? 11.8 : 15.2;
+    for (const z of [-8.8, -10.5, -12.2]) {
+      await go(p, [side, z]);
+      target = await look();
+      if (target.seen) return;
+    }
+    throw new Error('Huhn am Trog außer Sicht: ' + j(target.pos));
   };
   await aimAnimal(A);
   await action(A, null, 'animal.pet', 'Streicheln', 'animal.chicken');
