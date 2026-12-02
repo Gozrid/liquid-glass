@@ -2,18 +2,18 @@
 // Rein: keine Importe, läuft im Browser, im Worker und in Node. Eigentümer: Integration (I).
 
 /** Was diese Fassung selbst schreibt und spricht. `app` steht genauso im Store-Katalog (catalog/spiele.js). */
-export const VERSIONS = Object.freeze({ app: '0.5', protocol: 3, world: 1, place: 1, generator: 1 });
+export const VERSIONS = Object.freeze({ app: '0.6', protocol: 4, world: 1, place: 1, generator: 1 });
 
 /** Was diese Fassung lesen kann. Generator 0 ist die leere Prüfwelt (nur Luft), Generator 1 das Tal mit Hofplateau. */
 export const SUPPORTED = Object.freeze({
-  protocol: Object.freeze([3]),
+  protocol: Object.freeze([4]),
   world: Object.freeze([1]),
   place: Object.freeze([1]),
   generator: Object.freeze([0, 1]),
 });
 
 /** Ausbaustufe im lokalen Store: steuert, welche Wege das Startmenü anbietet. */
-export const STAGE = Object.freeze({ id: '1K', label: 'Vorabfassung · Hofprobe', note: 'Neu: die Hofprobe, ein kurzer Abend zu zweit mit Fadenlicht, Saatgut und dem ersten Beet. Welten bleiben auf beiden Geräten erhalten.' });
+export const STAGE = Object.freeze({ id: '2', label: 'Vorabfassung · Hof', note: 'Neu: der Hof lebt. Felder, Jahreszeiten und Wetter, Tiere und Bienen, Wasser in Gräben, Herstellen, Kochen und die Versandkiste. Ältere Welten erhalten den Hof beim ersten Öffnen.' });
 
 /**
  * Prüft die Angaben einer Gegenstelle (Nachricht `hello`: protocol, format, generator).

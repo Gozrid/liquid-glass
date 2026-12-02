@@ -1,0 +1,24 @@
+{
+  "origin": {
+    "exportMs": 1.7,
+    "bytes": 83598
+  },
+  "restoreFreshMs": 9.8,
+  "big": {
+    "edits": 20300,
+    "rev": 400,
+    "export": 12.5,
+    "stringify": 1.6,
+    "bytes": 1978555,
+    "records": {
+      "worlds": 1,
+      "snapshots": 2,
+      "full": 2,
+      "events": 400
+    },
+    "check": 58.2,
+    "hashOk": true,
+    "restore": 77.2,
+    "restoredOk": true
+  }
+}

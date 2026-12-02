@@ -1,0 +1,17 @@
+{
+  "start": "2026-12-02T21:19:28.678119+01:00",
+  "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "node": "v26.13.1",
+  "commit": "3a9ab518aee51dd630ddfd98033e8798f61dfb22",
+  "url": "http://127.0.0.1:8011",
+  "pruefungen": {
+    "0e-ablage": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0e-ablage.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 1.5
+    }
+  }
+}

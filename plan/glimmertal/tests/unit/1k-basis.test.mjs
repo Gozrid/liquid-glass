@@ -36,7 +36,7 @@ test('Blöcke: Ackerboden, besätes Beet und Saatgutbündel hängen am Ende, nic
 
 test('Gegenstände: Tabelle, itemDef und knownItem', () => {
   const blocks = B.createBlocks();
-  assert.deepEqual(I.ITEMS.map((i) => i.id), ['item.seed.carrot']);
+  assert.equal(I.ITEMS[0].id, 'item.seed.carrot', 'die Möhrensaat aus 1K bleibt der erste Eintrag (seit Phase 2 aus content/farm.js)');
   assert.equal(I.itemDef('item.seed.carrot').name, 'Möhrensaat');
   assert.equal(I.itemDef('item.unbekannt'), null);
   assert.equal(I.knownItem(blocks, 'block.plank').id, 'block.plank');

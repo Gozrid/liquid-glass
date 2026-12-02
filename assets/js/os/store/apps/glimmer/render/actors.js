@@ -48,6 +48,22 @@
 //   GL-Zustand; Mischung und Tiefe wählt der Aufrufer. frame.view ({ eye, yaw, pitch, fovY, aspect }) reicht drawActors an
 //   actorParts weiter, damit das Band einer verborgenen Figur unten rechts im Bild beginnt. lose() vergisst die Handles nach einem Kontextverlust, restore(gl) legt
 //   sie neu an. objects() zählt lebende GPU-Objekte (für Prüfungen).
+//   drawProps(props, frame, now) → { tris, soft, glow }   Hof (11.9) instanziert: Pflanzen in einem Aufruf (zwischengespeichert),
+//   übrige Teile in einem zweiten; soft und glow legt der Aufrufer später durchscheinend bzw. additiv nach.
+//   drawInstances(name, data, count, frame, { add, upload })   Instanzdaten aus packParts zeichnen (auch Wetterteilchen).
+//   Instanzprogramm, VAO und Puffer entstehen beim ersten Gebrauch.
+// Hof (technik.md 11.9), alle rein:
+// actorParts mit actor.rest = { bed: [x,y,z] }: liegende Figur, Kopf auf dem Kissen (−z), Decke, Atmen, „Zzz“.
+//   actor.held mit Werkzeug (ITEMS kind 'tool'): Hacke oder Gießkanne, Metall in itemDef(id).color. toolKind(id) → 'hoe' | 'can' | null
+// propParts(prop, { time, walk, phase }) → Teile                             je Art wie unten
+// fieldParts({ pos, wet }) → Teile                                           gegossen: dunkle Schicht auf dem Feld, sonst nichts
+// cropParts({ pos, id, stage, dead }) → Teile    Wuchsform aus CROP_LOOK; Stufe 0 Keim, 1 jung, 2 groß, 3 reif mit Frucht oder
+//   Blüte in cropColor(id) (itemDef('item.crop.<n>').color, sonst CROP_LOOK); tot grau und geknickt; unbekannte Art neutral.
+// CROP_LOOK = { <name>: { form, leaf, fruit } } (16 Arten) · cropColor(id) → [r,g,b]
+// animalParts({ id, pos, yaw, mood, ready }, { walk 0…1, phase, time }) → Teile   Huhn, Ziege, Kuh, Schaf; walk schwingt die Beine,
+//   im Stand nickt der Kopf, ready setzt ein Zeichen mit dem Erzeugnis darüber. animalKind(id) → 'chicken' | … | null
+// jobParts({ pos, ready }, { time }) → Teile                                 in Arbeit: kleine Dampfwölkchen, fertig: Zeichen
+// INSTANCE_FLOATS = 24 · packParts(parts, light, out?, at?) → Float32Array (ab at, wächst bei Bedarf)   je Teil Matrix, RGBA, [Himmel, lokal, Leuchten, 0]
 
 import { mul } from './camera.js';
 import { LOOKS, DEFAULT_LOOKS, colorOf } from '../content/looks.js';
@@ -283,6 +299,8 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
     return threadParts(threadStart(v), thread, slotColor(actor.slot), { time, eye: eye || v.eye });
   }
   const st = styleOf(actor);
+  // ruhende Figur (11.9): liegt auf dem Bett, ohne Geste und ohne Gegenstand
+  if (point3(actor?.rest?.bed)) return restParts(actor, st, actor.rest.bed, { time, blocks });
   const { col } = st;
   const B = BODIES[st.body];
   const p = actor?.pos || [0, 0, 0];
@@ -386,7 +404,9 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
 
   // gehaltener Gegenstand aus ITEMS: kleiner Beutel mit abgebundenem Hals und heller Schnur
   const item = holding ? itemDef(actor.held) : null;
-  if (item) {
+  const tool = item ? toolKind(actor.held) : null;
+  if (tool) toolParts(rightArm, tool, rgb01(item.color), box);
+  else if (item) {
     const c = [item.color[0] / 255, item.color[1] / 255, item.color[2] / 255];
     box(chain(rightArm, translate(0, -0.82, -0.07)), [0.21, 0.19, 0.2], c);
     box(chain(rightArm, translate(0, -0.71, -0.07)), [0.11, 0.05, 0.11], shade(c, 0.72));
@@ -630,6 +650,512 @@ export function markParts(mark, { blocks = null, time = 0, eye = null } = {}) {
   return parts;
 }
 
+// ---------- Hof: Werkzeug in der Hand, ruhende Figur (technik.md 11.9) ----------
+const IRON_GREY = [0.62, 0.64, 0.68];
+const HANDLE = [0.56, 0.4, 0.24];
+const BED_COLOR = [0.77, 0.36, 0.39];
+const rgb01 = (c) => [c[0] / 255, c[1] / 255, c[2] / 255];
+
+/** Art eines Werkzeugs aus seiner Kennung: 'hoe', 'can' oder null. */
+export function toolKind(id) {
+  if (typeof id !== 'string' || itemDef(id)?.kind !== 'tool') return null;
+  return id.startsWith('item.tool.hoe.') ? 'hoe' : id.startsWith('item.tool.can.') ? 'can' : null;
+}
+
+/** Werkzeug in der rechten Hand (Armraum der Figur): kleine Hacke bzw. Kanne in der Farbe ihrer Stufe. */
+function toolParts(hand, kind, color, box) {
+  if (kind === 'hoe') {
+    const grip = chain(hand, translate(0, -0.66, -0.04), rotX(-0.95));
+    box(chain(grip, translate(0, 0, -0.26)), [0.05, 0.05, 0.92], HANDLE);
+    box(chain(grip, translate(0, 0, 0.17)), [0.06, 0.06, 0.06], shade(HANDLE, 0.8));
+    box(chain(grip, translate(0, -0.06, -0.7)), [0.08, 0.16, 0.08], shade(color, 0.8));
+    box(chain(grip, translate(0, -0.16, -0.66)), [0.24, 0.16, 0.035], color);
+    box(chain(grip, translate(0, -0.235, -0.655)), [0.25, 0.025, 0.04], shade(color, 1.18));
+    return;
+  }
+  // Gießkanne: Körper unter der Hand, Bügel in der Hand, Tülle nach vorn mit Brause
+  const body = chain(hand, translate(0, -0.86, -0.04));
+  box(body, [0.2, 0.2, 0.26], color);
+  box(chain(body, translate(0, 0.105, 0)), [0.21, 0.02, 0.27], shade(color, 1.15));
+  box(chain(body, translate(0, 0.16, 0.02)), [0.04, 0.04, 0.2], shade(color, 0.75));
+  box(chain(body, translate(0, 0.13, -0.08)), [0.035, 0.08, 0.035], shade(color, 0.75));
+  box(chain(body, translate(0, 0.13, 0.12)), [0.035, 0.08, 0.035], shade(color, 0.75));
+  box(chain(body, translate(0, 0.02, -0.2), rotX(0.7), translate(0, 0, -0.08)), [0.045, 0.045, 0.22], shade(color, 0.9));
+  box(chain(body, translate(0, 0.12, -0.33)), [0.09, 0.09, 0.04], shade(color, 1.2));
+}
+
+/** Ruhende Figur: Kopf auf dem Kissen (−z), Oberkörper und Arme auf der Decke, darunter die Beine, leises Atmen, „Zzz“. */
+function restParts(actor, st, bed, { time = 0, blocks = null } = {}) {
+  const { col } = st;
+  const B = BODIES[st.body];
+  const [bx, by, bz] = bed;
+  const x = bx + 0.5, top = by + 1;
+  const parts = [];
+  const box = (m, size, color, glow = 0) => parts.push({ m: chain(m, scale(size[0], size[1], size[2])), color, glow });
+  const at = (px, py, pz) => translate(x + px, top + py, bz + pz);
+  const idx = blocks?.index?.['block.bed'];
+  const bedC = idx !== undefined && blocks.list[idx]?.color ? rgb01(blocks.list[idx].color) : BED_COLOR;
+  const breath = 1 + 0.06 * Math.sin(time * 1.6);
+  // Oberkörper und Schultern in der Farbe des Oberteils
+  box(at(0, 0.11 * breath, 0.6), [B.torso[0] * 0.92, 0.22 * breath, 0.3], col.top);
+  // Decke über Bauch und Beinen, mit umgeschlagenem Rand, Füße heben sie am Ende leicht an
+  box(at(0, 0.1 * breath, 0.8), [0.86, 0.2 * breath, 0.42], bedC);
+  box(at(0, 0.2 * breath + 0.012, 0.6), [0.88, 0.03, 0.06], CREAM);
+  box(at(0, 0.13, 0.95), [0.56, 0.26, 0.1], shade(bedC, 0.92));
+  // Arme auf der Decke
+  for (const sx of [-1, 1]) {
+    box(at(sx * (B.torso[0] * 0.46 + 0.05), 0.2 * breath + 0.03, 0.66), [B.arm, B.arm * 0.8, 0.34], col.top);
+    box(at(sx * (B.torso[0] * 0.46 + 0.05), 0.2 * breath + 0.03, 0.86), [B.arm * 0.9, B.arm * 0.75, 0.08], col.skin);
+  }
+  // Kopf: Scheitel zum Kissen, Gesicht nach oben (lokal y → −z, vorn → oben)
+  const head = chain(translate(x, top + 0.25, bz + 0.47), rotX(-Math.PI / 2), rotY(Math.PI));
+  const hb = (px, py, pz, size, color) => box(chain(head, translate(px, py, pz)), size, color);
+  hb(0, 0.21, 0, [0.42, 0.42, 0.42], col.skin);
+  // geschlossene Augen: schmale Striche, ruhiger Mund
+  hb(-0.09, 0.25, -0.212, [0.08, 0.025, 0.02], col.eyes);
+  hb(0.09, 0.25, -0.212, [0.08, 0.025, 0.02], col.eyes);
+  hb(0, 0.12, -0.212, [0.1, 0.025, 0.02], MOUTH);
+  hairParts(st.hair, col, hb);
+  // „Zzz“: drei kleine Z steigen über dem Kopf auf und verblassen
+  for (let k = 0; k < 3; k += 1) {
+    const rise = ((time * 0.35 + k / 3) % 1 + 1) % 1;
+    const s = 0.07 + rise * 0.06;
+    const zm = chain(translate(x + 0.18 + rise * 0.25, top + 0.55 + rise * 0.7, bz + 0.3), rotY(0.4), scale(s, s, s));
+    const a = 0.85 * Math.sin(Math.PI * rise);
+    for (const [px, py, sx2, sy2, rz] of [[0, 0.5, 1, 0.22, 0], [0, -0.5, 1, 0.22, 0], [0, 0, 1.25, 0.2, 0.78]]) {
+      parts.push({ m: chain(zm, translate(px, py, 0), rotZ(rz), scale(sx2, sy2, 0.2)), color: [0.88, 0.92, 1], glow: 1, alpha: a });
+    }
+  }
+  return parts;
+}
+
+// ---------- Hof: Felder, Pflanzen, Tiere, Arbeit an Stationen (technik.md 11.9) ----------
+const GREY_DEAD = [0.46, 0.42, 0.36];
+/** Aussehen der 16 Arten aus 11.3: Wuchsform, Blattfarbe, Ersatzfarbe der Ernte (gilt, solange itemDef sie nicht kennt). */
+export const CROP_LOOK = Object.freeze({
+  'crop.carrot': { form: 'root', leaf: [0.38, 0.7, 0.26], fruit: [0.93, 0.52, 0.17] },
+  'crop.lettuce': { form: 'rosette', leaf: [0.5, 0.78, 0.32], fruit: [0.64, 0.88, 0.42] },
+  'crop.potato': { form: 'bush', leaf: [0.28, 0.54, 0.24], fruit: [0.76, 0.6, 0.38], bloom: [0.97, 0.95, 0.99] },
+  'crop.strawberry': { form: 'berry', leaf: [0.3, 0.6, 0.28], fruit: [0.9, 0.16, 0.2] },
+  'crop.marigold': { form: 'flower', leaf: [0.34, 0.6, 0.28], fruit: [0.99, 0.62, 0.1] },
+  'crop.tomato': { form: 'stake', leaf: [0.3, 0.58, 0.26], fruit: [0.9, 0.2, 0.14] },
+  'crop.corn': { form: 'corn', leaf: [0.44, 0.72, 0.3], fruit: [0.98, 0.84, 0.28] },
+  'crop.wheat': { form: 'grain', leaf: [0.5, 0.72, 0.32], fruit: [0.9, 0.75, 0.38] },
+  'crop.sunflower': { form: 'sunflower', leaf: [0.34, 0.62, 0.26], fruit: [0.99, 0.82, 0.14] },
+  'crop.pumpkin': { form: 'vine', leaf: [0.3, 0.58, 0.26], fruit: [0.95, 0.52, 0.1] },
+  'crop.beet': { form: 'root', leaf: [0.32, 0.52, 0.28], stem: [0.68, 0.16, 0.28], fruit: [0.56, 0.1, 0.24] },
+  'crop.leek': { form: 'leek', leaf: [0.36, 0.6, 0.5], fruit: [0.9, 0.94, 0.82] },
+  'crop.cabbage': { form: 'head', leaf: [0.38, 0.6, 0.5], fruit: [0.62, 0.8, 0.62] },
+  'crop.lambs_lettuce': { form: 'tuft', leaf: [0.24, 0.48, 0.22], fruit: [0.32, 0.62, 0.28] },
+  'crop.kale': { form: 'kale', leaf: [0.2, 0.42, 0.3], fruit: [0.34, 0.3, 0.48] },
+  'crop.mint': { form: 'herb', leaf: [0.34, 0.7, 0.4], fruit: [0.52, 0.84, 0.54], bloom: [0.74, 0.62, 0.92] },
+});
+const NEUTRAL_CROP = Object.freeze({ form: 'neutral', leaf: [0.44, 0.64, 0.36], fruit: [0.86, 0.84, 0.6] });
+
+/** Farbe der Ernte: itemDef('item.crop.<n>').color, sonst die eigene Ersatzfarbe (0–1). */
+export function cropColor(id) {
+  const name = typeof id === 'string' && id.startsWith('crop.') ? id.slice(5) : null;
+  const item = name ? itemDef(`item.crop.${name}`) : null;
+  if (item?.color) return rgb01(item.color);
+  return (CROP_LOOK[id] || NEUTRAL_CROP).fruit;
+}
+/** kleiner fester Zufall aus ganzen Zahlen (0…1) */
+const cellHash = (x, y, z, k = 0) => {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 2147483647) ^ Math.imul(k + 1, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+
+/** Teile einer Pflanze auf dem Feld (Fuß in der Mitte der Feldoberkante). Siehe Kopfkommentar. */
+export function cropParts(prop) {
+  const p = prop?.pos;
+  if (!point3(p)) return [];
+  const look = CROP_LOOK[prop.id] || NEUTRAL_CROP;
+  const stage = clamp(Math.round(Number(prop.stage) || 0), 0, 3);
+  const dead = !!prop.dead;
+  const fruit = cropColor(prop.id);
+  const turn = Math.floor(cellHash(p[0], p[1], p[2]) * 4) * (Math.PI / 2) + (cellHash(p[0], p[1], p[2], 1) - 0.5) * 0.5;
+  let base = chain(translate(p[0] + 0.5, p[1] + 1, p[2] + 0.5), rotY(turn));
+  if (dead) base = chain(base, rotZ(0.55), scale(1, 0.72, 1));                     // tot: geknickt und eingesunken
+  const parts = [];
+  const tint = (c) => (dead ? mix(c, GREY_DEAD, 0.85) : c);
+  const B = (m, size, color) => parts.push({ m: chain(base, m, scale(size[0], size[1], size[2])), color: tint(color), glow: 0 });
+  const at = (x, y, z, ...more) => chain(translate(x, y, z), ...more);
+  const leaf = look.leaf;
+  const dark = shade(leaf, 0.78);
+  const k = stage;                                  // 1 Jungpflanze, 2 groß, 3 reif
+  // Blätterkranz: n Blätter der Länge len, um tilt nach außen geneigt, auf Höhe y
+  const ring = (n, len, wide, tilt, y = 0, color = leaf, off = 0) => {
+    for (let i = 0; i < n; i += 1) {
+      const a = off + (i / n) * Math.PI * 2;
+      B(at(0, y, 0, rotY(a), rotX(-tilt), translate(0, len / 2, 0)), [wide, len, 0.025], i % 2 ? color : shade(color, 0.86));
+    }
+  };
+
+  if (stage === 0) {
+    // Keim: je Wuchsform erkennbar, aber klein
+    const thin = ['grain', 'corn', 'leek'].includes(look.form);
+    if (thin) {
+      for (const [x, z, h] of [[-0.05, 0, 0.13], [0.04, 0.03, 0.1], [0, -0.05, 0.08]]) B(at(x, h / 2, z), [0.022, h, 0.022], leaf);
+    } else {
+      B(at(0, 0.04, 0), [0.025, 0.08, 0.025], dark);
+      const w = look.form === 'root' ? [0.04, 0.012, 0.11] : look.form === 'vine' || look.form === 'sunflower' ? [0.11, 0.014, 0.08] : [0.08, 0.014, 0.06];
+      B(at(0.05, 0.085, 0, rotZ(-0.35)), w, leaf);
+      B(at(-0.05, 0.085, 0, rotZ(0.35)), w, shade(leaf, 0.9));
+    }
+    return parts;
+  }
+
+  switch (look.form) {
+    case 'root': {
+      const stem = look.stem || leaf;
+      ring(3 + 2 * k, 0.16 + 0.11 * k, 0.05, 0.3, 0, stem);
+      ring(3 + k, 0.1 + 0.08 * k, 0.09, 0.55, 0.1 + 0.04 * k, leaf, 0.4);
+      if (k === 3) {
+        B(at(0, 0.03, 0), [0.17, 0.09, 0.17], fruit);
+        B(at(0, 0.075, 0), [0.12, 0.03, 0.12], shade(fruit, 1.15));
+      }
+      break;
+    }
+    case 'rosette': {
+      ring(4 + k, 0.12 + 0.05 * k, 0.14 + 0.05 * k, 1.05, 0, leaf);
+      if (k >= 2) B(at(0, 0.08 * k, 0), [0.14 * k, 0.12 * k, 0.14 * k], shade(leaf, 1.08));
+      if (k === 3) { B(at(0, 0.18, 0), [0.38, 0.3, 0.38], fruit); B(at(0, 0.34, 0), [0.26, 0.05, 0.26], shade(fruit, 1.12)); }
+      break;
+    }
+    case 'tuft': {
+      for (let i = 0; i < 4 + 2 * k; i += 1) {
+        const a = i * 2.4, r = 0.05 + 0.04 * (i % 3);
+        B(at(Math.cos(a) * r, 0.03, Math.sin(a) * r, rotY(a), rotX(-0.9), translate(0, 0.05 + 0.02 * k, 0)), [0.07, 0.1 + 0.04 * k, 0.02], i % 2 ? leaf : dark);
+      }
+      if (k === 3) B(at(0, 0.07, 0), [0.24, 0.1, 0.24], fruit);
+      break;
+    }
+    case 'head': {
+      ring(5, 0.12 + 0.09 * k, 0.18 + 0.06 * k, 1.2, 0, leaf);
+      if (k >= 2) B(at(0, 0.1, 0), [0.2, 0.18, 0.2], shade(leaf, 1.1));
+      if (k === 3) {
+        B(at(0, 0.21, 0), [0.46, 0.4, 0.46], fruit);
+        B(at(0, 0.21, 0), [0.48, 0.05, 0.12], shade(fruit, 0.82));
+        B(at(0, 0.21, 0), [0.12, 0.05, 0.48], shade(fruit, 0.82));
+      }
+      break;
+    }
+    case 'kale': {
+      const h = 0.2 + 0.18 * k;
+      B(at(0, h / 2, 0), [0.05, h, 0.05], dark);
+      const c = k === 3 ? fruit : leaf;
+      for (let i = 0; i < 3 + k; i += 1) {
+        const a = i * 1.9;
+        B(at(0, 0.08 + i * h / (4 + k), 0, rotY(a), rotX(-0.45), translate(0, 0.1 + 0.04 * k, 0)), [0.16, 0.2 + 0.05 * k, 0.03], i % 2 ? c : shade(c, 0.85));
+        if (k >= 2) B(at(0, 0.08 + i * h / (4 + k), 0, rotY(a), rotX(-0.45), translate(0, 0.2 + 0.09 * k, 0)), [0.2, 0.05, 0.05], shade(c, 1.15));
+      }
+      break;
+    }
+    case 'bush': {
+      const r = 0.1 + 0.05 * k;
+      for (let i = 0; i < 4 + 2 * k; i += 1) {
+        const a = i * 2.39, h = 0.06 + (i % 3) * 0.06 * k;
+        B(at(Math.cos(a) * r, h, Math.sin(a) * r, rotY(a)), [0.13 + 0.03 * k, 0.1 + 0.03 * k, 0.13], i % 2 ? leaf : dark);
+      }
+      if (k === 3) {
+        for (const [x, z] of [[0.08, 0.06], [-0.1, -0.02], [0.02, -0.12]]) {
+          B(at(x, 0.42, z), [0.07, 0.04, 0.07], look.bloom || [1, 1, 1]);
+          B(at(x, 0.445, z), [0.03, 0.02, 0.03], [0.98, 0.84, 0.3]);
+        }
+        for (const [x, z] of [[0.22, 0.12], [-0.2, 0.18], [0.12, -0.24]]) B(at(x, 0.04, z), [0.14, 0.1, 0.12], fruit);
+      }
+      break;
+    }
+    case 'berry': {
+      for (let i = 0; i < 3 + k; i += 1) {
+        const a = i * 2.1;
+        B(at(0, 0.02, 0, rotY(a), rotX(-1.0), translate(0, 0.09 + 0.03 * k, 0)), [0.13, 0.16 + 0.04 * k, 0.02], i % 2 ? leaf : dark);
+      }
+      if (k >= 2) B(at(0.12, 0.16, 0.05), [0.05, 0.02, 0.05], [1, 1, 1]);
+      if (k === 3) {
+        for (const [x, z] of [[0.2, 0.05], [-0.16, 0.14], [0.04, -0.21], [-0.1, -0.12]]) {
+          B(at(x, 0.05, z), [0.09, 0.1, 0.09], fruit);
+          B(at(x, 0.105, z), [0.05, 0.02, 0.05], dark);
+        }
+      }
+      break;
+    }
+    case 'herb': {
+      for (let i = 0; i < 2 + k; i += 1) {
+        const x = (i % 2 ? 1 : -1) * 0.07 * (i > 1 ? 1.6 : 1), z = (i % 3 - 1) * 0.08, h = 0.14 + 0.09 * k;
+        B(at(x, h / 2, z), [0.025, h, 0.025], dark);
+        for (let j = 1; j <= 1 + k; j += 1) B(at(x, h * j / (2 + k), z, rotY(j * 1.57)), [0.16, 0.02, 0.07], k === 3 ? fruit : leaf);
+        if (k === 3) B(at(x, h + 0.04, z), [0.04, 0.09, 0.04], look.bloom || fruit);
+      }
+      break;
+    }
+    case 'flower': {
+      const h = 0.12 + 0.1 * k;
+      B(at(0, h / 2, 0), [0.03, h, 0.03], dark);
+      ring(4, 0.08 + 0.03 * k, 0.07, 1.0, 0.02, leaf);
+      if (k >= 2) B(at(0, h, 0), [0.07, 0.07, 0.07], shade(leaf, 1.1));
+      if (k === 3) {
+        for (let i = 0; i < 4; i += 1) B(at(0, h + 0.03, 0, rotY(i * Math.PI / 4)), [0.26, 0.04, 0.09], fruit);
+        B(at(0, h + 0.05, 0), [0.1, 0.05, 0.1], shade(fruit, 0.72));
+      }
+      break;
+    }
+    case 'sunflower': {
+      const h = [0, 0.36, 0.8, 1.35][k];
+      B(at(0, h / 2, 0), [0.06, h, 0.06], dark);
+      for (let i = 0; i < 1 + k; i += 1) B(at(0, h * (0.25 + 0.2 * i), 0, rotY(i * 2.2), translate(0, 0, 0.12)), [0.22, 0.03, 0.2], leaf);
+      if (k === 3) {
+        const head = at(0, h + 0.05, 0.05, rotX(-0.35));
+        B(chain(head, translate(0, 0, 0.02)), [0.46, 0.46, 0.06], fruit);
+        B(chain(head, rotZ(Math.PI / 4), translate(0, 0, 0.022)), [0.4, 0.4, 0.06], shade(fruit, 0.92));
+        B(chain(head, translate(0, 0, 0.055)), [0.24, 0.24, 0.05], [0.4, 0.26, 0.12]);
+        B(chain(head, translate(0, 0, -0.02)), [0.3, 0.3, 0.04], dark);
+      } else if (k === 2) B(at(0, h + 0.04, 0), [0.14, 0.1, 0.14], leaf);
+      break;
+    }
+    case 'stake': {
+      B(at(0.14, 0.5, 0.12), [0.04, 1.0, 0.04], [0.6, 0.44, 0.26]);
+      const h = 0.25 + 0.22 * k;
+      B(at(0, h / 2, 0), [0.04, h, 0.04], dark);
+      for (let i = 0; i < 2 + 2 * k; i += 1) B(at(0, 0.08 + i * h / (2 + 2 * k), 0, rotY(i * 2.3), translate(0, 0, 0.09)), [0.16, 0.03, 0.14], i % 2 ? leaf : dark);
+      if (k === 3) for (const [x, y, z] of [[0.1, 0.3, -0.06], [-0.09, 0.45, 0.07], [0.05, 0.62, 0.1], [-0.07, 0.2, -0.1]]) B(at(x, y, z), [0.13, 0.12, 0.13], fruit);
+      break;
+    }
+    case 'corn': {
+      const h = [0, 0.45, 0.95, 1.5][k];
+      B(at(0, h / 2, 0), [0.07, h, 0.07], leaf);
+      for (let i = 0; i < 2 + k; i += 1) B(at(0, h * (0.2 + 0.22 * i), 0, rotY(i * 2.5), rotX(-0.9), translate(0, 0.16 + 0.04 * k, 0)), [0.07, 0.34 + 0.06 * k, 0.02], i % 2 ? leaf : dark);
+      if (k === 3) {
+        B(at(0.06, h * 0.55, 0, rotZ(-0.3)), [0.11, 0.28, 0.11], fruit);
+        B(at(0.06, h * 0.55 - 0.04, 0.02, rotZ(-0.3)), [0.12, 0.2, 0.08], leaf);
+        for (let i = 0; i < 3; i += 1) B(at(0, h + 0.08, 0, rotY(i), rotZ(0.4)), [0.02, 0.18, 0.02], [0.78, 0.62, 0.3]);
+      }
+      break;
+    }
+    case 'grain': {
+      const h = [0, 0.26, 0.52, 0.78][k];
+      const c = k === 3 ? mix(leaf, fruit, 0.8) : leaf;
+      for (let i = 0; i < 9; i += 1) {
+        const x = ((i % 3) - 1) * 0.22 + (cellHash(i, p[0], p[2]) - 0.5) * 0.08, z = (Math.floor(i / 3) - 1) * 0.22 + (cellHash(p[2], i, p[0]) - 0.5) * 0.08;
+        const hh = h * (0.85 + 0.3 * cellHash(i, p[2], p[0], 2));
+        B(at(x, hh / 2, z, rotZ((i % 3 - 1) * 0.06)), [0.025, hh, 0.025], c);
+        if (k === 3) B(at(x, hh + 0.06, z), [0.05, 0.14, 0.05], fruit);
+      }
+      break;
+    }
+    case 'vine': {
+      for (let i = 0; i < 2 + k; i += 1) B(at(0, 0.04 + 0.02 * (i % 2), 0, rotY(i * 1.9), translate(0, 0, 0.12 + 0.05 * k)), [0.2 + 0.05 * k, 0.04, 0.2 + 0.04 * k], i % 2 ? leaf : dark);
+      B(at(0, 0.03, 0, rotY(0.6)), [0.04, 0.04, 0.5 + 0.1 * k], dark);
+      if (k === 2) B(at(0.1, 0.09, -0.1), [0.08, 0.06, 0.08], [1, 0.84, 0.24]);
+      if (k === 3) {
+        B(at(-0.04, 0.18, 0.04), [0.52, 0.36, 0.52], fruit);
+        for (const [x, z, sx, sz] of [[0, 0.04, 0.53, 0.06], [-0.04, 0, 0.06, 0.53]]) B(at(x - 0.04, 0.18, z + 0.0), [sx, 0.34, sz], shade(fruit, 0.84));
+        B(at(-0.04, 0.4, 0.04), [0.05, 0.1, 0.05], [0.4, 0.5, 0.24]);
+      }
+      break;
+    }
+    case 'leek': {
+      for (const x of [-0.18, 0, 0.18]) {
+        const h = 0.08 + 0.07 * k;
+        B(at(x, h / 2, 0), [0.05 + 0.025 * k, h, 0.05 + 0.025 * k], k === 3 ? fruit : mix(fruit, leaf, 0.5));
+        B(at(x, h + 0.1 * k, 0, rotZ(0.25)), [0.06, 0.2 * k, 0.02], leaf);
+        B(at(x, h + 0.09 * k, 0, rotZ(-0.3)), [0.06, 0.18 * k, 0.02], shade(leaf, 0.85));
+      }
+      break;
+    }
+    default: {
+      const h = 0.1 + 0.1 * k;
+      B(at(0, h / 2, 0), [0.035, h, 0.035], dark);
+      ring(2 + k, 0.08 + 0.04 * k, 0.08, 0.9, h * 0.4, leaf);
+      if (k === 3) B(at(0, h + 0.04, 0), [0.1, 0.1, 0.1], fruit);
+    }
+  }
+  return parts;
+}
+
+/** Gegossenes Feld: dunkle, leicht bläuliche Schicht knapp über der Oberkante (durchscheinend). Trockene Felder: nichts. */
+export function fieldParts(prop) {
+  const p = prop?.pos;
+  if (!point3(p) || !prop.wet) return [];
+  return [{ m: chain(translate(p[0] + 0.5, p[1] + 1.003, p[2] + 0.5), scale(1, 0.004, 1)), color: [0.1, 0.08, 0.1], glow: 0, alpha: 0.5 }];
+}
+
+const PRODUCT = Object.freeze({ chicken: 'item.egg', goat: 'item.milk.goat', cow: 'item.milk.cow', sheep: 'item.wool' });
+const PRODUCT_COLOR = Object.freeze({ chicken: [0.98, 0.93, 0.82], goat: [0.98, 0.98, 0.95], cow: [0.98, 0.98, 0.95], sheep: [0.96, 0.92, 0.82] });
+const SIGN = [1, 0.8, 0.28];
+
+/** Zeichen über einem Tier oder einer Station: goldener Stein mit innerem Punkt, wippt und dreht sich langsam, Hof leuchtet. */
+function signParts(x, y, z, inner, time) {
+  const bob = 0.05 * Math.sin(time * 2.4);
+  const g = chain(translate(x, y + bob, z), rotY(time * 0.9));
+  const gem = (s, color, more = {}) => ({ m: chain(g, rotX(0.6155), rotZ(Math.PI / 4), scale(s, s, s)), color, glow: 1, ...more });
+  return [
+    gem(0.2, SIGN),
+    { m: chain(g, translate(0, 0, 0), scale(0.11, 0.11, 0.22)), color: inner, glow: 1 },
+    { m: chain(translate(x, y - 0.2 + bob, z), scale(0.04, 0.16, 0.04)), color: SIGN, glow: 1 },
+    gem(0.4, SIGN, { alpha: 0.18, add: true }),
+  ];
+}
+
+/** Maße und Farben der vier Tierarten (Fußpunkt auf dem Boden, vorn −Z). */
+const ANIMAL_LOOK = Object.freeze({
+  chicken: { h: 0.62, body: [0.97, 0.95, 0.9] },
+  goat: { h: 1.15, body: [0.86, 0.78, 0.66] },
+  cow: { h: 1.5, body: [0.95, 0.94, 0.91] },
+  sheep: { h: 1.15, body: [0.96, 0.94, 0.87] },
+});
+/** Art eines Tiers aus 'animal.<art>' (unbekannt: null). */
+export const animalKind = (id) => {
+  const k = typeof id === 'string' && id.startsWith('animal.') ? id.slice(7) : null;
+  return k && ANIMAL_LOOK[k] ? k : null;
+};
+
+/** Teile eines Tiers. walk 0…1 (Laufen), phase treibt die Beine, time das Nicken im Stand und das Zeichen. */
+export function animalParts(prop, { walk = 0, phase = 0, time = 0 } = {}) {
+  const p = prop?.pos;
+  if (!point3(p)) return [];
+  const kind = animalKind(prop.id);
+  const mood = clamp(Number(prop.mood ?? 3), 0, 5);
+  const seed = cellHash(Math.round(p[0] * 4), Math.round(p[2] * 4), kind ? kind.length : 0);
+  const w = clamp(walk, 0, 1);
+  const swing = Math.sin(phase) * 0.55 * w;
+  const bob = Math.abs(Math.sin(phase)) * 0.035 * w;
+  // Nicken im Stand: kurze Pickbewegungen (Huhn) bzw. ruhiges Grasen; fröhliche Tiere hüpfen ab und zu, traurige lassen den Kopf hängen
+  const t = time + seed * 20;
+  const graze = kind === 'chicken' ? Math.max(0, Math.sin(t * 3.1)) ** 6 * 0.9 : Math.max(0, Math.sin(t * 0.7)) ** 4 * 0.55;
+  const nod = (1 - w) * graze + (mood <= 1 ? 0.25 : 0);
+  const hop = mood >= 4 ? (1 - w) * Math.max(0, Math.sin(t * 1.3)) ** 12 * 0.08 : 0;
+  const root = chain(translate(p[0], p[1] + bob + hop, p[2]), rotY(Number(prop.yaw) || 0));
+  const parts = [];
+  const box = (m, size, color) => parts.push({ m: chain(root, m, scale(size[0], size[1], size[2])), color, glow: 0 });
+  const at = (x, y, z, ...more) => chain(translate(x, y, z), ...more);
+  const leg = (x, y, z, a, size, color) => box(at(x, y, z, rotX(a), translate(0, -size[1] / 2, 0)), size, color);
+  const EYE = [0.08, 0.07, 0.09];
+  const look = ANIMAL_LOOK[kind] || { h: 0.9, body: [0.82, 0.76, 0.66] };
+  const head = (x, y, z) => chain(translate(x, y, z), rotX(-nod));
+
+  if (kind === 'chicken') {
+    const legC = [0.95, 0.66, 0.2];
+    leg(-0.07, 0.2, 0, swing, [0.04, 0.2, 0.04], legC);
+    leg(0.07, 0.2, 0, -swing, [0.04, 0.2, 0.04], legC);
+    for (const sx of [-1, 1]) box(at(sx * 0.07, 0.01, -0.04), [0.07, 0.02, 0.1], legC);
+    box(at(0, 0.32, 0.02), [0.3, 0.24, 0.38], look.body);
+    box(at(0, 0.42, 0.22, rotX(0.5)), [0.18, 0.18, 0.08], shade(look.body, 0.9));
+    for (const sx of [-1, 1]) box(at(sx * 0.16, 0.33, 0.04), [0.03, 0.14, 0.22], shade(look.body, 0.88));
+    const h = head(0, 0.42, -0.14);
+    box(chain(h, translate(0, 0.1, -0.04)), [0.17, 0.2, 0.17], look.body);
+    box(chain(h, translate(0, 0.08, -0.16)), [0.06, 0.05, 0.08], [0.98, 0.7, 0.2]);
+    box(chain(h, translate(0, 0.22, -0.04)), [0.04, 0.08, 0.12], [0.88, 0.18, 0.18]);
+    box(chain(h, translate(0, 0.02, -0.13)), [0.04, 0.06, 0.03], [0.88, 0.18, 0.18]);
+    for (const sx of [-1, 1]) box(chain(h, translate(sx * 0.087, 0.13, -0.08)), [0.01, 0.035, 0.035], EYE);
+  } else if (kind === 'goat' || kind === 'sheep' || kind === 'cow') {
+    const cow = kind === 'cow', sheep = kind === 'sheep';
+    const s = cow ? 1.25 : 1;
+    const legH = (sheep ? 0.36 : 0.44) * s, bodyY = legH + (cow ? 0.3 : 0.2) * s;
+    const legC = sheep ? [0.28, 0.25, 0.24] : cow ? shade(look.body, 0.92) : shade(look.body, 0.8);
+    const lx = (cow ? 0.2 : 0.13), lz = (cow ? 0.36 : 0.24) * s;
+    leg(-lx, legH, -lz, swing, [0.1 * s, legH, 0.1 * s], legC);
+    leg(lx, legH, -lz, -swing, [0.1 * s, legH, 0.1 * s], legC);
+    leg(-lx, legH, lz, -swing, [0.1 * s, legH, 0.1 * s], legC);
+    leg(lx, legH, lz, swing, [0.1 * s, legH, 0.1 * s], legC);
+    if (cow) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(at(sx * lx, 0.02, sz * lz), [0.13, 0.05, 0.13], [0.24, 0.2, 0.18]);
+    const body = sheep ? [0.56, 0.5, 0.78] : cow ? [0.62, 0.6, 1.12] : [0.38, 0.38, 0.72];
+    box(at(0, bodyY, 0), body, look.body);
+    if (sheep) {
+      for (const [x, y, z] of [[0, 0.24, -0.22], [0, 0.26, 0.16], [-0.27, 0.06, 0], [0.27, 0.06, 0], [0, 0.04, 0.38]]) box(at(x, bodyY + y, z), [x ? 0.08 : 0.42, 0.12, x ? 0.5 : 0.3], shade(look.body, 1.03));
+    }
+    if (cow) {
+      const SPOT = [0.16, 0.14, 0.14];
+      box(at(0.312, bodyY + 0.06, -0.12), [0.01, 0.3, 0.36], SPOT);
+      box(at(-0.312, bodyY - 0.04, 0.22), [0.01, 0.26, 0.3], SPOT);
+      box(at(0.1, bodyY + 0.302, 0.3), [0.28, 0.01, 0.26], SPOT);
+      box(at(0, bodyY - 0.33, 0.28), [0.2, 0.1, 0.2], [0.96, 0.7, 0.72]);
+    }
+    if (kind === 'goat') box(at(0, bodyY + 0.2, 0), [0.1, 0.03, 0.62], shade(look.body, 0.72));
+    // Schwanz
+    box(at(0, bodyY + (sheep ? 0.05 : 0.12), body[2] / 2 + 0.03, rotX(cow ? -0.25 : 0.7)), [0.06, cow ? 0.42 : 0.14, 0.05], sheep ? look.body : shade(look.body, 0.8));
+    // Hals und Kopf
+    const neckY = bodyY + (cow ? 0.16 : 0.2), headZ = -body[2] / 2 - (cow ? 0.12 : 0.08);
+    box(at(0, neckY, headZ + 0.08), [cow ? 0.3 : 0.18, cow ? 0.32 : 0.28, 0.2], sheep ? shade(look.body, 0.95) : look.body);
+    const h = head(0, neckY + 0.1, headZ);
+    const hs = cow ? [0.36, 0.36, 0.38] : sheep ? [0.24, 0.26, 0.28] : [0.22, 0.24, 0.32];
+    const faceC = sheep ? [0.3, 0.27, 0.25] : look.body;
+    box(chain(h, translate(0, 0.04, -hs[2] / 2)), hs, faceC);
+    if (cow) {
+      box(chain(h, translate(0, -0.06, -hs[2] - 0.02)), [0.3, 0.16, 0.08], [0.94, 0.68, 0.7]);
+      for (const sx of [-1, 1]) box(chain(h, translate(sx * 0.07, -0.05, -hs[2] - 0.065)), [0.04, 0.04, 0.01], [0.4, 0.24, 0.26]);
+      for (const sx of [-1, 1]) box(chain(h, translate(sx * 0.2, 0.24, -0.12), rotZ(-sx * 0.5)), [0.05, 0.14, 0.05], [0.96, 0.92, 0.8]);
+    }
+    if (sheep) box(chain(h, translate(0, 0.18, -0.12)), [0.28, 0.1, 0.2], look.body);
+    if (kind === 'goat') {
+      for (const sx of [-1, 1]) box(chain(h, translate(sx * 0.06, 0.22, -0.06), rotX(0.6)), [0.04, 0.18, 0.04], [0.6, 0.58, 0.54]);
+      box(chain(h, translate(0, -0.13, -0.24)), [0.06, 0.12, 0.05], shade(look.body, 0.7));
+    }
+    // Ohren seitlich, Augen vorn mit hellem Glanz
+    for (const sx of [-1, 1]) box(chain(h, translate(sx * (hs[0] / 2 + 0.06), 0.1, -0.1), rotZ(sx * (0.3 + nod * 0.4))), [0.12, 0.04, 0.07], sheep ? faceC : shade(look.body, 0.85));
+    for (const sx of [-1, 1]) {
+      box(chain(h, translate(sx * (hs[0] / 2 - 0.05), 0.1, -hs[2] - 0.005)), [0.045, 0.05, 0.01], EYE);
+      box(chain(h, translate(sx * (hs[0] / 2 - 0.04), 0.115, -hs[2] - 0.011)), [0.015, 0.015, 0.005], [1, 1, 1]);
+    }
+  } else {
+    // unbekanntes Tier: freundlicher neutraler Vierbeiner
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) leg(sx * 0.12, 0.3, sz * 0.2, sx * sz > 0 ? swing : -swing, [0.08, 0.3, 0.08], shade(look.body, 0.8));
+    box(at(0, 0.45, 0), [0.34, 0.3, 0.6], look.body);
+    const h = head(0, 0.62, -0.34);
+    box(chain(h, translate(0, 0.04, -0.1)), [0.24, 0.22, 0.24], look.body);
+    for (const sx of [-1, 1]) box(chain(h, translate(sx * 0.07, 0.08, -0.225)), [0.04, 0.04, 0.01], EYE);
+  }
+  if (prop.ready) {
+    const item = kind ? itemDef(PRODUCT[kind]) : null;
+    parts.push(...signParts(p[0], p[1] + look.h + 0.3, p[2], item?.color ? rgb01(item.color) : PRODUCT_COLOR[kind] || [1, 1, 1], time));
+  }
+  return parts;
+}
+
+/** Arbeit an einer Station: in Arbeit steigen sanfte Dampfwölkchen auf, fertig steht ein Zeichen darüber. */
+export function jobParts(prop, { time = 0 } = {}) {
+  const p = prop?.pos;
+  if (!point3(p)) return [];
+  const x = p[0] + 0.5, y = p[1] + 1, z = p[2] + 0.5;
+  if (prop.ready) return signParts(x, y + 0.55, z, [1, 1, 1], time);
+  const parts = [];
+  for (let k = 0; k < 3; k += 1) {
+    const rise = ((time * 0.3 + k / 3) % 1 + 1) % 1;
+    const s = 0.08 + rise * 0.14;
+    parts.push({ m: chain(translate(x + Math.sin(time + k * 2) * 0.12, y + 0.05 + rise * 0.8, z + Math.cos(time * 0.8 + k) * 0.1), rotY(k + time * 0.4), scale(s, s, s)), color: [0.96, 0.96, 0.94], glow: 0.4, alpha: 0.55 * Math.sin(Math.PI * rise) });
+  }
+  return parts;
+}
+
+/** Teile eines Eintrags aus props (technik.md 11.9). motion = { walk, phase } für Tiere. Unbekannte Arten: keine Teile. */
+export function propParts(prop, { time = 0, walk = 0, phase = 0 } = {}) {
+  switch (prop?.kind) {
+    case 'field': return fieldParts(prop);
+    case 'crop': return cropParts(prop);
+    case 'animal': return animalParts(prop, { walk, phase, time });
+    case 'job': return jobParts(prop, { time });
+    default: return [];
+  }
+}
+
+/** Teile in Instanzdaten: je Teil 24 Zahlen (Matrix, Farbe und Deckkraft, Himmels- und lokales Licht 0…1, Leuchten, 0). */
+export const INSTANCE_FLOATS = 24;
+export function packParts(parts, light = 0xf0, out = null, at = 0) {
+  const need = (at + parts.length) * INSTANCE_FLOATS;
+  let buf = out;
+  if (!buf || buf.length < need) { buf = new Float32Array(Math.max(need, (buf?.length || 0) * 2, 24 * 64)); if (out) buf.set(out.subarray(0, at * INSTANCE_FLOATS)); }
+  const sky = (light >> 4) / 15, loc = (light & 15) / 15;
+  let o = at * INSTANCE_FLOATS;
+  for (const part of parts) {
+    buf.set(part.m, o);
+    buf[o + 16] = part.color[0]; buf[o + 17] = part.color[1]; buf[o + 18] = part.color[2]; buf[o + 19] = part.alpha ?? 1;
+    buf[o + 20] = sky; buf[o + 21] = loc; buf[o + 22] = part.glow || 0; buf[o + 23] = 0;
+    o += INSTANCE_FLOATS;
+  }
+  return buf;
+}
+
 // ---------- Zeichenschicht ----------
 const VS = `#version 300 es
 layout(location=0) in vec3 aPos;
@@ -670,6 +1196,54 @@ void main() {
   o = uAdd > 0.5 ? vec4(c, uAlpha * (1.0 - f)) : vec4(mix(c, uFog, f), uAlpha);
 }`;
 
+// Instanzen: viele Quader in einem Zeichenaufruf. Je Instanz Matrix (4 × vec4), Farbe mit Deckkraft, [Himmel, lokal, Leuchten, 0].
+const IVS = `#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNor;
+layout(location=2) in vec4 aM0;
+layout(location=3) in vec4 aM1;
+layout(location=4) in vec4 aM2;
+layout(location=5) in vec4 aM3;
+layout(location=6) in vec4 aColor;
+layout(location=7) in vec4 aInfo;
+uniform mat4 uViewProj;
+out vec3 vNor; out vec3 vWorld; out vec4 vColor; out vec4 vInfo;
+void main() {
+  mat4 m = mat4(aM0, aM1, aM2, aM3);
+  vec4 w = m * vec4(aPos, 1.0);
+  vWorld = w.xyz;
+  vNor = normalize(mat3(m) * aNor);
+  vColor = aColor; vInfo = aInfo;
+  gl_Position = uViewProj * w;
+}`;
+const IFS = `#version 300 es
+precision mediump float;
+in vec3 vNor; in vec3 vWorld; in vec4 vColor; in vec4 vInfo;
+uniform vec3 uFog, uEye, uSkyC;
+uniform float uFogNear, uFogFar, uFogMax, uAdd, uMin;
+uniform vec4 uLP[4];
+uniform float uLS[4];
+uniform int uLN;
+out vec4 o;
+const vec3 WARM = vec3(1.0, 0.84, 0.6);
+void main() {
+  vec3 n = normalize(vNor);
+  float shade = 0.62 + 0.38 * max(dot(n, normalize(vec3(0.35, 1.0, 0.55))), 0.0) + 0.08 * n.y;
+  float loc = vInfo.y;
+  vec3 light = max(max(uSkyC * vInfo.x, WARM * (loc * (2.0 - loc))), vec3(uMin));
+  for (int i = 0; i < 4; i++) {
+    if (i >= uLN) break;
+    vec3 d = uLP[i].xyz - vWorld;
+    float len = length(d);
+    float f = clamp(1.0 - len / uLP[i].w, 0.0, 1.0);
+    float lam = 0.7 + 0.3 * max(dot(n, d / max(len, 0.001)), 0.0);
+    light = max(light, WARM * (uLS[i] * f * (2.0 - f) * lam));
+  }
+  vec3 c = mix(vColor.rgb * shade * light, vColor.rgb, vInfo.z);
+  float f = smoothstep(uFogNear, uFogFar, distance(vWorld, uEye)) * uFogMax;
+  o = uAdd > 0.5 ? vec4(c, vColor.a * (1.0 - f)) : vec4(mix(c, uFog, f), vColor.a);
+}`;
+
 // Einheitswürfel −0,5…0,5 mit Flächennormalen: 24 Ecken, 36 Indizes
 function cube() {
   const pos = [], nor = [], idx = [];
@@ -697,6 +1271,12 @@ export function createBoxLayer(gl) {
   let live = 0;
   const motion = new Map();             // id → { x, z, t, phase, speed }
   const geo = cube();
+  // Hof (11.9): Instanzen erst bei Bedarf anlegen, damit bisherige Aufrufer dieselben GPU-Objekte behalten
+  let inst = null;                      // { prog, vao, u, bufs: Map(name → { buf, bytes }) }
+  const herd = new Map();               // Tiere: Schlüssel → { kind, x, z, t, phase, walk }
+  let herdSeq = 0;
+  const crops = { sig: null, count: 0, data: null, cache: new Map(), dirty: true };
+  let solidBuf = null, softBuf = null, glowBuf = null;
 
   function build(ctx) {
     gl = ctx;
@@ -734,6 +1314,45 @@ export function createBoxLayer(gl) {
   }
   build(gl);
 
+  /** Instanzprogramm und -VAO; Würfel und Indizes teilt es mit der Figurenschicht. */
+  function buildInst() {
+    const sh = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`Instanz-Shader: ${gl.getShaderInfoLog(s)}`);
+      return s;
+    };
+    const prog = gl.createProgram();
+    const vs = sh(gl.VERTEX_SHADER, IVS), fs = sh(gl.FRAGMENT_SHADER, IFS);
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs); gl.deleteShader(fs);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(`Instanz-Programm: ${gl.getProgramInfoLog(prog)}`);
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, g.vbo);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+    for (let l = 2; l <= 7; l += 1) { gl.enableVertexAttribArray(l); gl.vertexAttribDivisor(l, 1); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.ibo);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    const u = {};
+    for (const name of ['uViewProj', 'uFog', 'uEye', 'uSkyC', 'uMin', 'uFogNear', 'uFogFar', 'uFogMax', 'uLP', 'uLS', 'uLN', 'uAdd']) u[name] = gl.getUniformLocation(prog, name);
+    inst = { prog, vao, u, bufs: new Map() };
+    crops.dirty = true;
+  }
+  const instObjects = () => (inst ? 2 + inst.bufs.size : 0);
+  function freeInst() {
+    if (!inst) return;
+    try {
+      gl.deleteProgram(inst.prog); gl.deleteVertexArray(inst.vao);
+      for (const b of inst.bufs.values()) gl.deleteBuffer(b.buf);
+    } catch { /* Kontext schon fort */ }
+    inst = null;
+  }
+
   function begin(frame) {
     gl.useProgram(g.prog);
     gl.bindVertexArray(g.vao);
@@ -758,6 +1377,124 @@ export function createBoxLayer(gl) {
       gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);
     }
     return parts.length * 12;
+  }
+
+  /** count Instanzen aus data (INSTANCE_FLOATS je Instanz) zeichnen; upload: false nimmt den Pufferinhalt vom letzten Mal. */
+  function drawInstances(name, data, count, frame, { add = false, upload = true } = {}) {
+    if (!g || !count) return 0;
+    if (!inst) buildInst();
+    let b = inst.bufs.get(name);
+    if (!b) { b = { buf: gl.createBuffer(), bytes: 0 }; inst.bufs.set(name, b); upload = true; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.buf);
+    if (upload) {
+      const view = data.subarray(0, count * INSTANCE_FLOATS);
+      if (view.byteLength > b.bytes) { gl.bufferData(gl.ARRAY_BUFFER, view, gl.DYNAMIC_DRAW); b.bytes = view.byteLength; } else gl.bufferSubData(gl.ARRAY_BUFFER, 0, view);
+    }
+    const u = inst.u;
+    gl.useProgram(inst.prog);
+    gl.bindVertexArray(inst.vao);
+    for (let l = 2; l <= 7; l += 1) gl.vertexAttribPointer(l, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, (l - 2) * 16);
+    gl.uniformMatrix4fv(u.uViewProj, false, frame.viewProj);
+    gl.uniform3fv(u.uFog, frame.fog);
+    gl.uniform3fv(u.uEye, frame.eye);
+    gl.uniform3fv(u.uSkyC, frame.skyC || frame.amb || [1, 1, 1]);
+    gl.uniform1f(u.uMin, frame.minLight ?? 0);
+    gl.uniform1f(u.uFogNear, frame.fogNear);
+    gl.uniform1f(u.uFogFar, frame.fogFar);
+    gl.uniform1f(u.uFogMax, frame.fogMax);
+    gl.uniform4fv(u.uLP, frame.lights || NO_LIGHTS);
+    gl.uniform1fv(u.uLS, frame.strengths || NO_STRENGTH);
+    gl.uniform1i(u.uLN, frame.lightCount | 0);
+    gl.uniform1f(u.uAdd, add ? 1 : 0);
+    gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0, count);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    return count * 12;
+  }
+
+  /** Laufbewegung eines Tiers aus der Ortsänderung: Schlüssel key, sonst nächstes Tier derselben Art vom letzten Bild. */
+  function herdState(prop, kind, now, taken) {
+    let id = prop.key !== undefined && prop.key !== null ? `k:${prop.key}` : null;
+    if (!id) {
+      let best = null, bd = 2.5;
+      for (const [k, st] of herd) {
+        if (taken.has(k) || st.kind !== kind || k.startsWith('k:')) continue;
+        const d = Math.hypot(st.x - prop.pos[0], st.z - prop.pos[2]);
+        if (d < bd) { bd = d; best = k; }
+      }
+      id = best || `n:${herdSeq += 1}`;
+    }
+    taken.add(id);
+    let st = herd.get(id);
+    if (!st) { st = { kind, x: prop.pos[0], z: prop.pos[2], t: now, phase: 0, walk: 0 }; herd.set(id, st); }
+    const dt = Math.min(0.25, Math.max(0, now - st.t));
+    if (dt > 0) {
+      const v = Math.hypot(prop.pos[0] - st.x, prop.pos[2] - st.z) / dt;
+      st.walk += (Math.min(1, v / 0.8) - st.walk) * Math.min(1, dt * 8);
+      st.phase += dt * (2 + Math.min(v, 4) * 6);
+      st.x = prop.pos[0]; st.z = prop.pos[2]; st.t = now;
+    }
+    return st;
+  }
+
+  /** Hof: props zeichnen (feste Teile sofort, Pflanzen aus dem Zwischenspeicher). → { tris, soft, glow } für später. */
+  function drawProps(props, frame, now) {
+    const out = { tris: 0, soft: { data: null, count: 0 }, glow: { data: null, count: 0 } };
+    if (!g || !Array.isArray(props) || !props.length) return out;
+    const raw = typeof frame.rawAt === 'function' ? frame.rawAt : () => 0xf0;
+    const keys = [];
+    const cropList = [];
+    let n = 0, ns = 0, ng = 0;
+    const taken = new Set();
+    const sort = (parts, light) => {
+      const solid = [], soft = [], glow = [];
+      for (const p of parts) ((p.add ? glow : (p.alpha ?? 1) < 1 ? soft : solid)).push(p);
+      if (solid.length) { solidBuf = packParts(solid, light, solidBuf, n); n += solid.length; }
+      if (soft.length) { softBuf = packParts(soft, light, softBuf, ns); ns += soft.length; }
+      if (glow.length) { glowBuf = packParts(glow, light, glowBuf, ng); ng += glow.length; }
+    };
+    for (const prop of props) {
+      const p = prop?.pos;
+      if (!point3(p)) continue;
+      if (prop.kind === 'crop') {
+        const light = raw(Math.floor(p[0]), Math.floor(p[1]) + 1, Math.floor(p[2]));
+        const key = `${p[0]},${p[1]},${p[2]}|${prop.id}|${prop.stage | 0}|${prop.dead ? 1 : 0}|${light}`;
+        keys.push(key);
+        cropList.push([key, prop, light]);
+      } else if (prop.kind === 'animal') {
+        const kind = animalKind(prop.id) || String(prop.id);
+        const st = herdState(prop, kind, now, taken);
+        sort(animalParts(prop, { walk: st.walk, phase: st.phase, time: now }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.5), Math.floor(p[2])));
+      } else if (prop.kind === 'field' || prop.kind === 'job') {
+        sort(propParts(prop, { time: now }), raw(Math.floor(p[0]), Math.floor(p[1]) + 1, Math.floor(p[2])));
+      }
+    }
+    for (const k of herd.keys()) if (!taken.has(k)) herd.delete(k);
+    // Pflanzen: nur neu packen und hochladen, wenn sich die Liste geändert hat
+    const sig = keys.join(';');
+    let upload = false;
+    if (sig !== crops.sig || crops.dirty) {
+      if (crops.cache.size > 4096) crops.cache.clear();
+      let total = 0;
+      const chunks = cropList.map(([key, prop, light]) => {
+        let d = crops.cache.get(key);
+        if (!d) { const parts = cropParts(prop); d = { data: packParts(parts, light).slice(0, parts.length * INSTANCE_FLOATS), count: parts.length }; crops.cache.set(key, d); }
+        total += d.count;
+        return d;
+      });
+      if (!crops.data || crops.data.length < total * INSTANCE_FLOATS) crops.data = new Float32Array(Math.max(total * INSTANCE_FLOATS, 24 * 256));
+      let o = 0;
+      for (const d of chunks) { crops.data.set(d.data, o); o += d.data.length; }
+      crops.count = total;
+      crops.sig = sig;
+      crops.dirty = false;
+      upload = true;
+    }
+    if (crops.count) out.tris += drawInstances('crops', crops.data, crops.count, frame, { upload });
+    if (n) out.tris += drawInstances('props', solidBuf, n, frame);
+    out.soft = { data: softBuf, count: ns };
+    out.glow = { data: glowBuf, count: ng };
+    return out;
   }
 
   return {
@@ -790,7 +1527,9 @@ export function createBoxLayer(gl) {
         for (const part of parts) {
           if ((part.alpha ?? 1) < 1 || part.xray || part.add) { if (frame.later) frame.later.push(part); } else solid.push(part);
         }
-        gl.uniform3fv(g.u.uAmb, frame.ambAt ? frame.ambAt(a.pos) : frame.amb || [1, 1, 1]);
+        // ruhende Figur: Licht auf dem Bett statt am Fußpunkt
+        const ambPos = point3(a.rest?.bed) ? [a.rest.bed[0] + 0.5, a.rest.bed[1] + 0.6, a.rest.bed[2] + 0.5] : a.pos;
+        gl.uniform3fv(g.u.uAmb, frame.ambAt ? frame.ambAt(ambPos) : frame.amb || [1, 1, 1]);
         tris += each(frame.later ? solid : parts);
       }
       for (const id of motion.keys()) if (!seen.has(id)) motion.delete(id);
@@ -806,9 +1545,12 @@ export function createBoxLayer(gl) {
       gl.bindVertexArray(null);
       return tris;
     },
-    restore(ctx) { g = null; live = 0; build(ctx); },
-    lose() { g = null; live = 0; },
+    drawInstances,
+    drawProps,
+    restore(ctx) { g = null; inst = null; live = 0; build(ctx); crops.dirty = true; },
+    lose() { g = null; inst = null; live = 0; crops.dirty = true; },
     dispose() {
+      freeInst();
       if (!g) return;
       try {
         gl.deleteProgram(g.prog); gl.deleteVertexArray(g.vao); gl.deleteBuffer(g.vbo); gl.deleteBuffer(g.ibo);
@@ -816,7 +1558,9 @@ export function createBoxLayer(gl) {
       g = null;
       live = 0;
       motion.clear();
+      herd.clear();
+      crops.cache.clear();
     },
-    objects: () => live,
+    objects: () => live + instObjects(),
   };
 }

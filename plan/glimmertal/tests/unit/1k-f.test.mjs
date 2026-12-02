@@ -1,5 +1,8 @@
 // 1K-F · Saatgut- und Beetregel — reine Prüfungen in Node:  node --test plan/glimmertal/tests/unit/1k-f.test.mjs
 // Vertrag: technik.md 10.2, 10.3, 10.8 „F“. Prüfdaten: hofprobe-v1.json (hofprobe, hofprobeCheckpoint).
+// Ab Phase 2 (11.3, Paket 2F): farm.till und farm.sow brauchen keine Freischaltung mehr, farm.till kostet Kraft (Datensatz
+// energy in derselben Revision), weitere Regeln und Pflanzen kommen dazu. Diese Prüfung hält davon fest, was die Hofprobe
+// berührt. Alles Weitere prüft unit/2f.test.mjs.
 //
 // Echte Module: content/blocks.js, content/items.js, content/thread.js, content/farm.js, world/chunks.js,
 // world/collision.js (moveBody, BODY, raycast), sim/* samt sim/farm.js, state.js. Regeln { ...baseRules, ...farmRules }.
@@ -148,7 +151,7 @@ function checkGroup(action, delta, state) {
     assert.deepEqual(coll, [...ids.map((id) => `inventory/${id}`), `lastActions/${actorId}`], 'beide Inventare nach ID, dann lastActions');
   } else if (kind === 'farm.till') {
     assert.deepEqual(delta.blocks, [{ pos: payload.pos, blockId: 'block.soil' }]);
-    assert.deepEqual(coll, [`field/${key(payload.pos)}`, `lastActions/${actorId}`]);
+    assert.deepEqual(coll, [`field/${key(payload.pos)}`, `energy/${actorId}`, `lastActions/${actorId}`], 'ab Phase 2 kostet Hacken Kraft (11.3)');
   } else if (kind === 'farm.sow') {
     assert.deepEqual(delta.blocks, [{ pos: payload.pos, blockId: 'block.soil_sown' }], 'Block in derselben Revision');
     assert.deepEqual(coll, [`field/${key(payload.pos)}`, `inventory/${actorId}`, `lastActions/${actorId}`], 'Feld und Inventar in derselben Revision');
@@ -195,7 +198,9 @@ const indexOf = (fix, name) => fix.steps.findIndex((s) => s.name.startsWith(name
 // Prüfungen
 // ---------------------------------------------------------------------------
 test('content/farm.js: Möhre, Saat und Quelle, eingefroren, Kennungen passen zu Blöcken und Gegenständen', () => {
-  assert.deepEqual(wire(CF.CROPS), [{ id: 'crop.carrot', name: 'Möhre', seed: SEED }]);
+  // Phase 2 hängt Pflanzen an und erweitert die Einträge (11.3): die Möhre bleibt die erste mit derselben Kennung und Saat
+  const { id, name, seed } = CF.CROPS[0];
+  assert.deepEqual({ id, name, seed }, { id: 'crop.carrot', name: 'Möhre', seed: SEED });
   assert.deepEqual(wire(CF.SEED_SOURCES), { 'block.seeds': { itemId: SEED, each: 3 } });
   assert.ok(Object.isFrozen(CF.CROPS) && CF.CROPS.every(Object.isFrozen));
   assert.ok(Object.isFrozen(CF.SEED_SOURCES) && Object.values(CF.SEED_SOURCES).every(Object.isFrozen));
@@ -212,7 +217,8 @@ test('content/farm.js: Möhre, Saat und Quelle, eingefroren, Kennungen passen zu
 });
 
 test('sim/farm.js: Regelarten, rein, nur Importe aus sim/ und content/', () => {
-  assert.deepEqual(Object.keys(farmRules).sort(), ['farm.sow', 'farm.till', 'seed.take']);
+  assert.deepEqual(Object.keys(farmRules).sort(), ['animal.collect', 'animal.feed', 'animal.pet', 'animal.place', 'can.fill',
+    'farm.clear', 'farm.harvest', 'farm.sow', 'farm.till', 'farm.water', 'hive.collect', 'seed.take']);   // ab Phase 2 (11.3)
   assert.ok(Object.isFrozen(farmRules));
   for (const k of Object.keys(farmRules)) assert.equal(Object.hasOwn(baseRules, k), false, `${k} kollidiert nicht mit baseRules`);
   const dir = path.join(APPS, 'glimmer');
@@ -316,18 +322,21 @@ test('Nur die andere Figur nimmt: own_thread, Rollen tauschbar, zwei Halterinnen
   assert.equal(take(t, 'b', 1).reason, 'not_lit');
 });
 
-test('Gesperrt ohne Freischaltung (Prüfdaten locked) und Prüfreihenfolge invalid vor locked vor checkTarget', () => {
+test('Ohne Freischaltung (Prüfdaten locked): ab Phase 2 nur der Faden gesperrt, Hacken und Säen frei, Prüfreihenfolge ohne locked', () => {
   const fix = hofprobe();
   const cp = hofprobeCheckpoint(fix, { locked: true });
   const log = [];
   const t = runAll(fix, cp, fix.locked, log);
-  assert.equal(t.same('locked').records.story, undefined, 'reguläre Welt ohne story');
+  const s = t.same('locked');
+  assert.equal(s.records.story, undefined, 'reguläre Welt ohne story');
+  assert.deepEqual(s.records.field, { '1,0,1': { pos: [1, 0, 1], tilled: 0 } }, 'Hacken geht ohne Freischaltung (11.3)');
+  assert.deepEqual(s.records.energy.b, { value: 95, max: 100 }, 'von Hand kostet Hacken 5');
   let id = 10;
   const res = (actorId, kind, payload) => { const r = t.act({ actorId, actionId: ++id, kind, payload }).result; return r.reason ?? 'ok'; };
-  assert.equal(res('b', 'farm.sow', { pos: [1, 0, 1], itemId: SEED }), 'locked');
-  assert.equal(res('b', 'farm.till', { pos: [0, -1, 0] }), 'locked', 'locked vor out_of_bounds');
-  assert.equal(res('b', 'farm.till', { pos: [1, 0] }), 'invalid', 'invalid vor locked');
-  assert.equal(res('b', 'farm.sow', { pos: [1, 0, 1], itemId: PLANK }), 'invalid', 'keine Saat: invalid vor locked');
+  assert.equal(res('b', 'farm.sow', { pos: [1, 0, 1], itemId: SEED }), 'no_material', 'Säen ohne Freischaltung, nur ohne Saat');
+  assert.equal(res('b', 'farm.till', { pos: [0, -1, 0] }), 'out_of_bounds');
+  assert.equal(res('b', 'farm.till', { pos: [1, 0] }), 'invalid');
+  assert.equal(res('b', 'farm.sow', { pos: [1, 0, 1], itemId: PLANK }), 'invalid', 'keine Saat: invalid');
   // seed.take kennt keine Sperre: ohne Faden (thread.hold ist locked) bleibt das Bündel dunkel
   t.place({ b: [13.5, 1, 3.5] });
   assert.equal(res('b', 'seed.take', { pos: BUNDLE }), 'not_lit');

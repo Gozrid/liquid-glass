@@ -69,6 +69,7 @@ assets/js/os/store/
         │   ├── input.js          [U] Maus, Tastatur und Touch in Absichten übersetzen
         │   ├── hud.js            [U] Werkzeug, Schnellleiste, Energie und Meldungen
         │   ├── avatar.js         [U] Figuren-Editor und Gestenrad
+        │   ├── panels.js         [U] Tafeln für Herstellen, Versandkiste und Bestellung (ab Phase 2)
         │   ├── journal.js        [U] Tagebuch, Karte und Kapitelentscheidungen
         │   └── photo.js          [U] Aufnahme auf Wunsch nach fableOS „Bilder“ schreiben
         ├── audio/                [T] erzeugte Klänge und Musik
@@ -927,3 +928,371 @@ Geliefert am 02.12.2026. Alles ist rückwärtsverträglich, soweit nichts andere
 - **Prüftor (I).** `browser/1k.mjs` trennt beim Aufnehmen des Saatguts zweimal: einmal gleich nach dem Senden (ob die Aktion noch ankommt, hängt vom Zeitpunkt ab, beide Ausgänge sind geprüft) und einmal vor dem Senden (das Bündel bleibt, nach dem Neuverbinden gibt es die Saat genau einmal). `HOF_BIS=<n>` beendet den Lauf nach Teil n. Während des Spielens vergleicht das Tor den laufenden Stand beider Geräte (`liveHead` und `sameLive` in `browser/1i-licht-mess.mjs`: Welt, Revision und Fingerabdruck aus `sim.readState()`). `head` nennt nur den Kopf des letzten Abgleichs oder Schnappschusses und taugt direkt nach dem Verbinden.
 - **Musterwelt (I).** `tests/fixtures/saves/hofprobe-0.5.glimmertal.world` ist die abgeschlossene zweite Hofprobe aus dem Prüftor (Format 1, Protokoll 3, Datensätze `ability`, `field`, `story`, `thread` neben den bekannten). `unit/1k-i.test.mjs` lädt sie, prüft sie mit den Blöcken und Gegenständen der Fassung und vergleicht den Fingerabdruck aus `hofprobe-0.5.expect.json`. Das Journal schreibt verzögert (`flushEvery`), deshalb exportiert das Prüftor erst nach dem Verlassen der Welt.
 
+## 11 · Festlegungen der Integration für Phase 2 (Hof)
+
+Stand 02.12.2026. Diese Angaben machen den Hof aus Abschnitt 4 des Spielplans für S, F, FW, K, T, B, U, R und P eindeutig. Sie gelten ab dem Basis-Commit von Phase 2. Abschnitte 8 bis 10 gelten weiter, soweit hier nichts anderes steht. Abweichungen nach [Punkt 5 des Auftragsplans](arbeitspakete.md): Wer vom Vertrag abweichen muss, liefert die Abweichung mit Begründung im Bericht, rückwärtsverträglich, und ändert keine fremde Datei.
+
+### 11.1 · Basis-Commit, Dateien und Fassungen
+
+I legt vor der Verteilung an: die neuen Blöcke, die Zusammenstellung der Gegenstände, die Werkzeugtabelle und die Gerüste der neuen Dateien. So importieren alle Rollen von Anfang an dieselben Kennungen.
+
+```text
+content/blocks.js [W, Basis I]   angehängt ab Index 8. Ohne Angabe: solid, nicht transparent, nicht lichtdurchlässig, breakable, light 0.
+  block.water      'Wasser'        nicht solid, transparent, lichtdurchlässig, nicht abbaubar · style 'water'   dauerhafte Quelle (11.4)
+  block.dirt 'Erde' · block.sand 'Sand' · block.gravel 'Kies' · block.log 'Stamm' · block.cobble 'Bruchstein'
+  block.brick 'Ziegel' · block.roof 'Dachziegel' · block.thatch 'Stroh' · block.hay 'Heuballen'
+  block.leaves 'Laub' (transparent, lichtdurchlässig) · block.glass 'Glas' (transparent, lichtdurchlässig) · block.fence 'Zaun' (transparent)
+  block.ore_copper 'Kupfererz' · block.ore_iron 'Eisenerz'
+  block.bed 'Bett' · block.crate 'Versandkiste' · block.trough 'Futtertrog' · block.hive 'Bienenstock' · block.table 'Tisch'
+  block.workbench 'Werkbank' · block.oven 'Ofen' (light 6) · block.stove 'Kochherd' · block.forge 'Schmiede' (light 8)
+  block.loom 'Webstuhl' · block.barrel 'Fass'
+  style ist der Teil der Kennung nach 'block.' (z. B. 'ore_copper'). Reihenfolge wie hier, Index 8 bis 33.
+content/items.js [I]    ITEMS = [...BASE_ITEMS, ...FARM_ITEMS (content/farm.js), ...GOODS (content/recipes.js)]
+  ItemDef = { id, name, color: [r,g,b], kind, sell?: Münzen, buy?: Münzen, energy?: Zahl (nur food) }
+  kind    'seed' | 'crop' | 'product' | 'feed' | 'animal' | 'tool' | 'material' | 'food'
+  itemDef(id), knownItem(blocks, id) wie 10.1. Kennungen sind eindeutig über alle drei Listen, jede Liste wächst nur am Ende.
+content/recipes.js [K, Basis I]  TOOLS und toolOf (11.5), GOODS mit den acht Werkzeugen. K ergänzt alles Weitere.
+content/farm.js [F]     FARM_ITEMS beginnt mit 'item.seed.carrot' (bestehende Kennung). F ergänzt alles Weitere.
+```
+
+- **Neue Dateien je Rolle.** FW: `sim/water.js`. K: `sim/crafting.js`, `sim/trade.js`. T: `audio/sounds.js`, `audio/music.js`. U: `ui/panels.js` (I trägt sie in den Baum aus Abschnitt 1 ein). Alle anderen arbeiten in ihren bestehenden Dateien.
+- **Fassungen.** `VERSIONS.protocol` steigt mit der Zusammenführung auf 4 (neue Blöcke und Gegenstände), `SUPPORTED.protocol` ist nur 4. Weltformat und Generator bleiben 1. `app` wird 0.6, `STAGE.id` wird `'2'`. Der Inhaltsstand einer Welt steht in `records.world.info.content` (11.10).
+- **Keine Zufallszahlen und keine Wanduhr in Regeln und Systemen.** Was zufällig wirken soll, kommt aus dem Weltstartwert `seed`, dem Tag und einer stabilen Kennung (z. B. `weatherOf`).
+
+### 11.2 · Systeme, Kalender, Schlaf und Energie (S)
+
+```text
+createSimulation({ …, systems = [], water = null })                 Zusatz zu 8.4
+  System = { id, run(ctx) → { blocks?, records?, clock? } oder null }
+  ctx    = { world, blocks, state (laufender Stand), config, physics, water }      Regeln erhalten dasselbe ctx samt actor
+  step(dt, inputs) → { tick, actors, deltas: [{ delta, chunks }…] }
+  config.systemBudget = 4                                           höchstens so viele System-Revisionen je Schritt
+Regel- und Systemergebnis   zusätzlich clock: tick                  stellt die Uhr in derselben Revision vor (nie zurück, sonst wirft die Simulation)
+sim/clock.js [S]
+  SEASONS = ['spring','summer','autumn','winter'] · SEASON_DAYS = 14 · YEAR_DAYS = 56
+  calendarOf(day) → { year (ab 1), season, seasonIndex 0…3, dayOfSeason 1…14, dayOfYear 1…56 }
+  dayOf(state) → Spieltag der laufenden Uhr                         „heute“ in allen Regeln und Systemen
+  ENERGY_MAX = 100 · BED_FROM = 1080 (18:00) · LATE_FROM = 1440 (00:00)
+  energyOf(state, actorId) → { value, max }                         ohne Datensatz { value: 100, max: 100 }
+  spend(state, actorId, n) → { collection: 'energy', id, value } oder null (zu wenig)
+  restore(state, actorId, n) → { collection: 'energy', id, value }  höchstens bis max
+  restRules = { 'rest.start', 'rest.stop' }                         in baseRules
+  daySystem                                                         System 'day'
+records.calendar.main      = { day }                                letzter abgerechneter Tag
+records.energy[actorId]    = { value, max }
+records.rest[actorId]      = { bed: [x,y,z], tick }
+```
+
+- **Systeme** laufen nur in `step`, also nur auf der Gastgeberin, nach der Bewegung und in der übergebenen Reihenfolge. Jedes System wird je Schritt höchstens einmal gefragt. Liefert es eine Gruppe, entsteht daraus eine eigene Revision mit `cause: 'sys.<id>'`. Sie trägt wie `flush: true` zuerst Uhr und Figurenstände. `step` reicht diese Revisionen in `deltas` zurück, die Sitzung sendet und sichert sie wie die einer Aktion. Ein System liefert `null`, wenn nichts fällig ist, und prüft das billig an einem Datensatz. Das Gastgerät fragt nie ein System.
+- **Kalender.** Tag 1 ist der 1. Frühling im Jahr 1. `calendarOf` ist rein.
+- **`rest.start { pos }`.** `invalid` · `out_of_bounds`, `out_of_reach` (`checkTarget`) · `nothing_there` (kein `block.bed`) · `too_early` (vor 18:00) · `occupied` (die andere Figur ruht in diesem Bett). Schreibt `rest[actorId]` mit `flush: true`. Ruht danach auch die andere Figur, stellt dieselbe Revision die Uhr auf 06:00 des nächsten Tags (`clock`). `rest.stop {}` entfernt den Datensatz, ohne Datensatz angenommen ohne Änderung.
+- **`daySystem`.** Ist `timeOf(tick).day` größer als `calendar.main.day`: eine Revision mit `calendar.main = { day: heute }`, der Energie jeder Figur und ohne `rest`-Datensätze. Energie am Morgen: 100, wer vor 00:00 im Bett lag. 90, wer danach ins Bett ging. 60, wer um 02:00 nicht im Bett lag. Höchstens 50, wessen Energie am Tagesende 0 war. Gegenstände gehen nie verloren. Fehlt `calendar.main` (ältere Welt), schreibt das System nur den heutigen Tag.
+- **Energie.** Regeln, die Kraft kosten, rufen `spend` und lehnen bei `null` mit `no_energy` ab. Der Datensatz gehört in dieselbe Gruppe. Kalender- und Energiehilfen (`calendarOf`, `dayOf`, `energyOf`, `spend`, `restore` samt Konstanten) liegen schon im Basis-Commit, damit F und K dagegen bauen. S ergänzt Ruhe, Tagesabrechnung, Systeme und die Gründe.
+- **Neue Ablehnungsgründe** in `REASONS`, angehängt in dieser Reihenfolge: `too_early`, `no_energy`, `no_tool`, `no_water`, `not_needed`, `not_ripe`, `wrong_season`, `not_ready`, `no_room`, `no_station`, `unknown_recipe`, `no_coins`, `not_for_sale`, `full`.
+- Bestehende Prüfungen bleiben grün. `step` ohne Systeme liefert `deltas: []`.
+
+### 11.3 · Hofleben (F)
+
+```text
+content/farm.js [F]
+  CROPS[i]   = { id, name, seed, produce, kind: 'vegetable' | 'fruit' | 'grain' | 'flower' | 'herb', seasons: [season…],
+                 days (Wachstumstage bis reif), regrow?: Tage bis zur nächsten Ernte, yield: Stück je Ernte }
+  STAGES = 4 · stageOf(crop, days) → 0…3          3 = reif
+  FARM_ITEMS = [ItemDef…]                          Saat, Ernte, Tierprodukte, Futter, Tiere
+  ANIMALS    = [{ id, name, item, product, every: Tage, eats: Stück Futter je Tag, roam: Radius }]
+  WEATHER = ['sun','rain','storm','snow','fog'] · weatherOf(seed, day) → Wetter         rein
+  animalPose(animal, tick) → { pos: [x,y,z], yaw }                                     rein, für alle Geräte gleich
+  TROUGH_MAX = 20 · TROUGH_ANIMALS = 4 · HIVE_EVERY = 4 · HIVE_FLOWERS = 3 · HIVE_RADIUS = 5
+sim/farm.js [F]   farmRules (11.3) · farmSystem (System 'farm')
+records.field['x,y,z']   = { pos, tilled: tick, wet?: day, crop?: { id, sown: tick, by, days: Zahl, ripe?: true, dead?: true } }
+records.can[actorId]     = { water: 0…Füllmenge }
+records.animal[id]       = { id, kind, home: [x,y,z], born: day, fed?: day, since: Zahl (gefütterte Tage seit der letzten Gabe), mood: 0…5, ready?: true, petted?: day }
+records.trough['x,y,z']  = { pos, feed: Stück }
+records.hive['x,y,z']    = { pos, since: Zahl, ready?: true }
+records.farmday.main     = { day }                 letzter vom Hof abgerechneter Tag
+```
+
+**Pflanzen** (Kennungen fest, Werte legt F fest): `crop.<n>`, Saat `item.seed.<n>`, Ernte `item.crop.<n>` für
+Frühling `carrot` Möhre, `lettuce` Salat, `potato` Kartoffel, `strawberry` Erdbeere (trägt erneut), `marigold` Ringelblume (Blume, auch Sommer) ·
+Sommer `tomato` Tomate (trägt erneut), `corn` Mais, `wheat` Weizen (Getreide), `sunflower` Sonnenblume (Blume) ·
+Herbst `pumpkin` Kürbis, `beet` Rübe, `leek` Lauch, `cabbage` Kohl ·
+Winter `lambs_lettuce` Feldsalat, `kale` Grünkohl · Frühling bis Herbst `mint` Minze (Kraut, trägt erneut).
+`crop.carrot` behält `seed: 'item.seed.carrot'`. Wachstum 3 bis 8 Tage, so dass jede Pflanze in ihrer Jahreszeit mindestens einmal reift.
+
+**Tiere:** `animal.chicken` Huhn (`item.egg`, täglich), `animal.goat` Ziege (`item.milk.goat`, alle 2 Tage), `animal.cow` Kuh (`item.milk.cow`, täglich, frisst doppelt), `animal.sheep` Schaf (`item.wool`, alle 4 Tage). Bienen leben im `block.hive` und geben `item.honey`. Futter: `item.feed`. Tiere als Gegenstand: `item.animal.<art>`. Jede Saat und jedes Tier trägt `buy`, jede Ernte und jedes Tierprodukt `sell`.
+
+```text
+seed.take { pos }                     unverändert (10.3)
+farm.till { pos }                     invalid · checkTarget · not_tillable (kein block.grass und kein block.dirt, oder Zelle darüber nicht Luft) · no_energy
+                                      Kraft: Hacke aus toolOf(inventory, 'hoe').energy, ohne Hacke 5. Keine Freischaltung mehr nötig.
+                                      → blocks block.soil, field[pos], energy
+farm.sow { pos, itemId }              wie 10.3 ohne locked, dazu wrong_season (heutige Jahreszeit nicht in crop.seasons) vor no_material
+                                      → crop = { id, sown, by, days: 0 }
+farm.water { pos }                    invalid · checkTarget · not_soil (kein Feld) · no_tool (keine Kanne) · no_water (Kanne leer)
+                                      · not_needed (wet ist heute) · no_energy (Kraft 1)   → field.wet = heute, can − 1, energy
+can.fill { pos }                      invalid · checkTarget · no_tool · no_water (weder block.water noch ctx.water.levelAt(pos) > 0)
+                                      → can.water = toolOf(inventory, 'can').power
+farm.harvest { pos }                  invalid · checkTarget · not_soil (kein Feld mit Pflanze) · not_ripe · no_energy (Kraft 1)
+                                      reif: Ernte ins Inventar (give, toBar). Trägt sie erneut: days = crop.days − regrow, ripe entfällt.
+                                      Sonst und bei dead (ohne Ernte, ohne Kraft): Pflanze weg, Block wieder block.soil.
+farm.clear { pos }                    invalid · checkTarget · not_soil (kein Feld oder Feld mit Pflanze)   → Feld weg, Block block.grass
+animal.place { pos, itemId }          invalid · checkTarget · nothing_there (kein block.trough) · no_material · no_room (schon 4 Tiere an diesem Trog)
+                                      → animal['a' + (state.rev + 1)] = { id, kind, home: pos, born: heute, since: 0, mood: 3 }, inventory
+animal.feed { pos }                   invalid · checkTarget · nothing_there · no_material (kein item.feed) · full (Trog voll)
+                                      → trough.feed + so viel wie passt und vorhanden, inventory
+animal.pet { id }                     invalid · nothing_there (kein Tier) · out_of_reach (Auge bis animalPose(…).pos) · not_needed (heute schon)   → mood + 1, petted
+animal.collect { id }                 invalid · nothing_there · out_of_reach · not_ready   → Produkt ins Inventar (Laune 5: zwei Stück), ready entfällt, since 0
+hive.collect { pos }                  invalid · checkTarget · nothing_there (kein block.hive) · not_ready   → item.honey, ready entfällt, since 0
+```
+
+- **`farmSystem`.** Ist `farmday.main.day` kleiner als `calendar.main.day`, rechnet es genau einen Tag ab (den Morgen von `d = farmday.day + 1`) und liefert eine Revision. Fehlt `farmday.main`, schreibt es nur den heutigen Tag. Für den Morgen von `d` zählt der Vortag `d − 1`:
+  - **Felder.** Eine Pflanze wächst um einen Tag, wenn sie am Vortag Wasser hatte: `wet === d − 1`, Regen oder Gewitter am Vortag, oder `ctx.water.near(pos, 3)` nach `ctx.water.settle()`. Ab `days ≥ crop.days` ist sie `ripe`. Gehört die Jahreszeit von `d` nicht zu `crop.seasons`, wird sie `dead`. Der Block bleibt `block.soil_sown`.
+  - **Tiere.** Liegt im Trog `home` genug Futter (und steht dort ein `block.trough`), frisst das Tier: `fed = d`, `since + 1`, bei `since ≥ every` wird es `ready`. Sonst sinkt `mood` um 1 (nie unter 0). Tiere am selben Trog fressen in der Reihenfolge ihrer Kennung.
+  - **Bienen.** `since + 1`, wenn am Vortag kein Winter und kein Gewitter war und im Umkreis `HIVE_RADIUS` mindestens `HIVE_FLOWERS` Blumen ab Stufe 2 stehen. Bei `since ≥ HIVE_EVERY`: `ready`. Ein neu gesetzter Bienenstock erhält seinen Datensatz mit der ersten Abrechnung.
+- **Wetter.** `weatherOf` hängt nur von `seed` und `day` ab. Schnee gibt es nur im Winter, Regen und Gewitter nur außerhalb des Winters, je Jahreszeit mindestens zwei Regentage. Der erste Tag einer Welt ist sonnig.
+- **Tiere im Bild.** `animalPose` läuft ruhig um `home` (höchstens `roam` Blöcke, auf der Höhe von `home`), `tick` ist die Uhr. Es prüft keine Blöcke: Zäune sind Gestaltung.
+- **Abgebaute Einrichtung.** Fehlt der Trog, hungern seine Tiere, bis dort wieder einer steht. Datensätze von Feldern, Trögen und Stöcken ohne passenden Block räumt `farmSystem` bei der Tagesabrechnung ab.
+
+### 11.4 · Wasser (FW)
+
+```text
+sim/water.js [FW]   WATER_SOURCE = 8 · WATER_REACH = 7
+createWater({ world, blocks, sources: [[x,y,z]…] }) → water
+  water.levelAt(x, y, z) → 0…8             8: Quelle oder fallendes Wasser · 7…1: Auslauf auf ebenem Grund · 0: trocken
+  water.near(pos, r = 3) → boolean         Wasser in einer Zelle mit |dx| ≤ r, |dz| ≤ r und |dy| ≤ 1
+  water.changed(cells oder null)           Zellen, deren Block sich geändert hat; null: alles neu aus sources
+  water.step(budget = 256) → { done, chunks: [[cx,cy,cz]…] }      höchstens budget Zellen, Teilstücke mit geändertem Wasser
+  water.settle(max = 500000) → boolean     bis zum Ruhestand rechnen (Laden, Tagesabrechnung, Prüfungen); false: abgebrochen
+  water.cells([cx,cy,cz]) → [{ pos: [x,y,z], level }…]            Wasser eines Teilstücks, sortiert nach y, z, x
+  water.hash() → String                    Fingerabdruck des Ruhestands
+```
+
+- **Quellen** sind Zellen mit `block.water`. Sie stehen in Orten und Blockänderungen und sind damit dauerhaft. Die Sitzung übergibt beim Anlegen alle Quellen und meldet danach jede Blockänderung über `changed`.
+- **Fließen.** Wasser steht nur in Zellen mit `block.air`. Unter einer Wasserzelle mit Luft darunter fällt es mit Stufe 8 weiter. Eine Wasserzelle der Stufe `L`, die auf einer festen Zelle oder auf einer Quelle ruht, gibt an jede waagrechte Nachbarzelle aus Luft die Stufe `L − 1` ab, wenn die mindestens 1 ist. Eine Quelle zählt als Stufe 8. Jede Zelle trägt die höchste Stufe, die sie so erreicht. Der Ruhestand ist damit eindeutig und hängt nicht von der Reihenfolge der Arbeit ab.
+- **Zurückgehen.** Wird ein Graben verschlossen oder eine Quelle entfernt, bewertet `changed` die Zellen dahinter neu. Nach `settle` steht dasselbe Wasser wie nach einem frischen `createWater` mit denselben Blöcken.
+- **Abgeleitet, nicht gespeichert.** Auslauf und Fall stehen in keinem Datensatz. Gastgeberin und Gast rechnen jeweils selbst, nach dem Laden entsteht alles neu. Regeln der Gastgeberin lesen Wasser nur über `ctx.water`.
+- **Grenzen.** Außerhalb der Weltgrenzen fließt nichts. Teilstückgrenzen spielen für das Ergebnis keine Rolle.
+- Abnahme: Graben mit Gefälle und ebenem Auslauf über eine Teilstückgrenze öffnen und verschließen, in beliebiger Arbeitsreihenfolge und Stückelung derselbe `hash`. Arbeit je `step` bleibt unter `budget`.
+
+### 11.5 · Herstellen und Verkaufen (K)
+
+```text
+content/recipes.js [K, Basis I]
+  TOOLS   = [{ id, kind: 'hoe' | 'can', tier: 'wood' | 'copper' | 'iron' | 'glimmer', energy, power }]        Basis I
+            item.tool.hoe.<tier>   energy 3 · 2 · 2 · 1      power (Felder je Schlag) 1 · 1 · 1 · 1
+            item.tool.can.<tier>   energy 1                  power (Füllmenge) 10 · 20 · 40 · 80
+  toolOf(inventory, kind) → bestes Werkzeug dieser Art im Inventar oder null                                Basis I
+  GOODS    = [ItemDef…]              Werkzeuge ('tool'), Material ('material'), Gerichte ('food' mit energy)
+  STATIONS = { [blockId]: { id, name } }     workbench, oven, stove, forge, loom, barrel
+  RECIPES  = [{ id, name, station: Stations-ID oder null (von Hand), in: { [itemId]: n }, out: { [itemId]: n }, days?: n }]
+  recipesAt(stationId oder null) → [Recipe…]
+  CATALOG  = [itemId…]               bestellbare Waren, alle mit buy
+sim/crafting.js [K]  craftRules = { 'craft.make', 'craft.start', 'craft.collect', 'food.eat' }
+sim/trade.js [K]     tradeRules = { 'ship.put', 'ship.take', 'order.place', 'order.collect' } · tradeSystem (System 'trade')
+records.purse.main     = { coins }              gemeinsames Geld
+records.shipping.main  = { items }              liegt in der Versandkiste, wird nachts verkauft
+records.order.main     = { items }              bestellt, kommt am nächsten Morgen
+records.delivery.main  = { items }              angekommen, liegt in der Kiste bereit
+records.ledger.main    = { day, sold: { [itemId]: n }, earned }      Abrechnung des letzten Verkaufs
+records.tradeday.main  = { day }
+records.station['x,y,z'] = { pos, recipeId, ready: day }
+records.meal[actorId]  = { tick, day, shared?: day }
+```
+
+```text
+craft.make { recipeId, pos?, count = 1 }   invalid · unknown_recipe (auch Rezepte mit days) · no_station (Rezept braucht eine Station:
+                                           pos fehlt, checkTarget scheitert oder dort steht nicht ihr Block) · no_material
+                                           → inventory (alles aus in weg, alles aus out dazu, mal count 1…20)
+craft.start { pos, recipeId }              nur Rezepte mit days: invalid · unknown_recipe · no_station · occupied (dort läuft schon etwas) · no_material
+                                           → station[pos] = { pos, recipeId, ready: heute + days }, inventory
+craft.collect { pos }                      invalid · no_station · nothing_there (kein Auftrag) · not_ready   → inventory, station[pos] entfällt
+food.eat { itemId }                        invalid (kein 'food') · no_material · full (Energie ist voll)
+                                           → restore(energy), inventory, meal[actorId]. Hat die andere Figur vor höchstens 600 Schritten
+                                             gegessen und steht höchstens 4 Blöcke entfernt, erhalten beide einmal am Tag 5 Energie dazu (shared).
+ship.put { pos, itemId, count }            invalid · checkTarget · nothing_there (kein block.crate) · not_for_sale (kein sell) · no_material
+ship.take { pos, itemId, count }           … · no_material (liegt nicht in der Kiste)
+order.place { pos, itemId, count }         … · not_for_sale (nicht in CATALOG) · no_coins   → purse − buy · count, order + count
+order.collect { pos }                      … · nothing_there (keine Lieferung)   → alles aus delivery ins Inventar der Figur
+```
+
+- **`tradeSystem`.** Ist `tradeday.main.day` kleiner als `calendar.main.day`: eine Revision für den Morgen. Alles aus `shipping` ist verkauft (`purse + Σ sell · n`, `ledger`), `order` wandert nach `delivery`, `tradeday` steht auf heute. So wird jeder Erlös genau einmal gutgeschrieben. Fehlt `tradeday.main`, schreibt es nur den heutigen Tag.
+- **Umfang.** Mindestens 30 Rezepte, darunter 16 Gerichte (jedes aus Ernte oder Tierprodukten des Hofs, mit `energy` und `sell`), Barren aus `block.ore_copper` und `block.ore_iron` im Ofen, Werkzeuge der Stufen Kupfer und Eisen an der Schmiede, Stoff aus `item.wool` am Webstuhl, `item.feed` aus Getreide von Hand, die Stationen und Einrichtungsblöcke selbst an der Werkbank oder von Hand (die Werkbank von Hand). Glimmer-Werkzeuge stehen in `TOOLS`, ihr Rezept folgt mit der Geschichte.
+- **Kennungen der Zutaten** aus 11.1 und 11.3. Braucht K eine Kennung von F, die dort nicht steht, nimmt es eine aus der Pflichtliste.
+- **Werkzeuge** wirken aus dem Inventar, sie müssen nicht in der Hand liegen. Sie nutzen sich nicht ab.
+
+### 11.6 · Klang (T)
+
+```text
+audio/sounds.js [T]   SOUNDS = [name…]
+  createSounds({ context? }) → { resume(), play(name, { pos?, gain? }), setListener(pos, yaw), setVolume(0…1), stats(), dispose() }
+  soundOf(cause) → name oder null          Klang zu delta.cause, z. B. 'farm.till'
+audio/music.js [T]
+  createMusic({ context? }) → { resume(), setScene({ place, season, weather, night }), setVolume(0…1), stats(), dispose() }
+  stats() → { running, played: { [name]: n }, voices }  bzw.  { running, scene, voices }
+```
+
+- Alles entsteht aus Code (Oszillatoren, Rauschen, Hüllkurven), es gibt keine Klangdateien. Der Audiokontext entsteht erst mit `resume()` nach einer Nutzereingabe. Ohne Kontext, vor `resume()` und bei Lautstärke 0 zählt `stats()` weiter, es entsteht kein Ton.
+- **Mindestumfang** `SOUNDS`: `block.set`, `block.remove`, `farm.till`, `farm.sow`, `farm.water`, `farm.harvest`, `can.fill`, `animal.chicken`, `animal.goat`, `animal.cow`, `animal.sheep`, `animal.feed`, `hive.collect`, `craft.make`, `food.eat`, `ship.put`, `coins`, `rest`, `morning`, `thread.hold`, `thread.release`, `gesture`, `reject`, `ui.tap`, `step`, `rain`, `water`. `soundOf` kennt jede Aktionsart aus 8 bis 11.
+- **Ort.** `pos` und die Hörposition bestimmen Lautstärke und Seite, weiter als 24 Blöcke ist ein Klang still. `rain` und `water` sind Dauerklänge: `play(name, { gain })` stellt ihre Stärke, 0 beendet sie.
+- **Musik.** Ruhige, erzeugte Stücke für den Hof, je Jahreszeit eine eigene Färbung, nachts leiser und spärlicher, bei Regen zurückhaltend. Übergänge blenden.
+- Prüfungen laufen stumm: Sie lesen `stats()`. Höchstens 16 Stimmen gleichzeitig.
+
+### 11.7 · Hofbauplan und Baumeister (B)
+
+- **Hof Weidenhang, Fassung 2.** Dieselbe Orts-ID, derselbe Ursprung `[-16,19,-16]`, Größe höchstens `[48,24,48]`. Hofhaus, Hofweg, Beet, Startplätze und alles, worauf die Prüfungen der Phasen 0 und 1 und der Hofprobe stehen, bleibt Zelle für Zelle, wo es ist: `browser/1i-licht.mjs`, `1i-abnahme.mjs`, `1k.mjs` und die Sichtlinie der Hofprobe bleiben grün. Der Stollen am Ende des Hofwegs gehört I und bleibt unberührt.
+- **Neu:** zwei Betten im Hofhaus, Versandkiste am Hofweg, Werkbank, Kochherd und Tisch, ein Stall mit Trog und Zaun, ein Bach aus `block.water` mit festem Bett (er führt nicht durch den Stollen und nicht über Beet und Hofweg), daran eine Stelle, an der sich ein Graben zum Beet öffnen lässt, ein kleiner Steinbruch mit `block.ore_copper`, Bäume aus Stamm und Laub. Anker zusätzlich: `bed.1`, `bed.2`, `crate`, `trough`, `brook` (begehbare Stelle am Bach), alle Art `path`.
+- **Ältere Welten** tragen ihren Hof im Spielstand. `content/places/weidenhang.js` exportiert dafür `HOF_PATCHES = [{ id: 'hof-2', cells: [{ pos: [x,y,z] Welt, from: blockId, to: blockId }…] }]`: der Bach und sein Bett als Änderungen gegenüber Fassung 1. P wendet sie nur dort an, wo noch `from` steht (11.10).
+- **Baumeister.** Flächenauswahl (Quader aus zwei Ecken), Versetzen der Auswahl samt ihrer Anker, rücknehmbar in einem Schritt. Die Palette zeigt keine Blöcke, die im Spiel nicht setzbar sind (`block.soil`, `block.soil_sown`, `block.seeds`). `block.water` bleibt in der Palette.
+- Abnahme: eine Testwelt aus Fassung 1 bewahren, eine neue mit dem vollständigen Hof anlegen. Haus samt Ankern versetzen, im Koop laden.
+
+### 11.8 · Bedienung (U)
+
+```text
+mountHud       zusätzlich setEnergy({ value, max } oder null) · setCoins(n oder null)
+               setDate({ season, dayOfSeason, year, weather } oder null)       neben der Uhr, mit Namen und Zeichen
+               setHint({ text, control: 'use' | 'break' | 'place' } oder null) kurzer Hinweis am Fadenkreuz: was die Taste jetzt tut
+               showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note? }) → schließt sich selbst oder auf Eingabe
+               setRest({ self, other } oder null)                              Ruhe-Anzeige: „Gute Nacht“, wer schon liegt, Aufstehen
+ui/panels.js [U]
+  mountPanels(root, { blocks, onAct(kind, payload), onClose }) → { openCraft(data), openCrate(data), update(data), close(), isOpen(), dispose }
+    openCraft({ station: { id, name, pos } oder null, recipes: [Recipe…], inventory, job?: { recipeId, ready, today } })
+    openCrate({ pos, inventory, shipping, delivery, order, catalog: [itemId…], coins })
+    onAct      'craft.make' { recipeId, pos?, count } · 'craft.start' · 'craft.collect' · 'ship.put' · 'ship.take' · 'order.place' · 'order.collect'
+mountInventory zusätzlich onUse(itemId): „Essen“ bei Gerichten. Gegenstände nach Art gruppiert, mit Menge.
+reasonText     Meldungen für alle Gründe aus 11.2
+```
+
+- **Flächen.** Jede Fläche trägt `[data-glim-ui][data-view]`, Bedienelemente `data-act` und die Kennung des Gegenstands oder Rezepts als `data-item` bzw. `data-recipe`. Nicht Herstellbares ist erkennbar gesperrt und sagt, was fehlt. `update(data)` übernimmt den bestätigten Stand, ohne die Auswahl zu verlieren. Esc und „Fertig“ schließen.
+- **Anzeige.** Energie als Balken mit Zahl, unter 20 deutlich. Münzen, Datum („3. Frühling, Jahr 1“) und Wetter stehen bei der Uhr. Alle neuen Anzeigen tragen eigene Kennungen `data-glim-energy`, `-coins`, `-date`, `-hint`, `-summary`, `-rest` mit den Werten als `data-`Attributen.
+- **Touch.** „Benutzen“ ist immer da. Alle Flächen der Tafeln mindestens 44 × 44 CSS-Pixel, bedienbar bei 1180 × 820 und 820 × 1180 und bei 390 × 844.
+- `off` in `attachInput` bleibt. Neue Auslöser gibt es nicht: Q tut je nach Ziel das Passende, die Sitzung entscheidet (11.11).
+
+### 11.9 · Darstellung (R)
+
+```text
+renderer.draw({ camera, actors, sky, time, marks, lights, props, weather, season })       Zusatz zu 9.4 und 10.6
+  props   = [{ kind: 'field', pos: Zelle des Felds, wet }                             jedes Feld, gegossen dunkler
+             | { kind: 'crop', pos: Zelle des Felds, id: cropId, stage: 0…3, dead }  Pflanze auf dem Feld
+             | { kind: 'animal', id: 'animal.…', pos: [x,y,z], yaw, mood, ready }
+             | { kind: 'job', pos: Zelle der Station, ready }…]                      Fass in Arbeit oder fertig
+  weather = { kind: 'sun' | 'rain' | 'storm' | 'snow' | 'fog', strength: 0…1 }
+  season  = 'spring' | 'summer' | 'autumn' | 'winter'
+  actors[i].rest    { bed: [x,y,z] } oder fehlt        liegende Figur auf dem Bett
+  actors[i].held    Werkzeuge ('tool') als kleines Werkzeug in der Hand
+renderer.setWater([cx,cy,cz], cells oder null)        Wasserflächen eines Teilstücks aus water.cells (11.4), null entfernt sie
+render/atlas.js    ein Stil je neuem Block (Stilname = Kennung ohne 'block.')
+render/mesh.js     block.water erzeugt keine Flächen: alles Wasser kommt über setWater
+```
+
+- **Pflanzen** stehen auf dem Feld und sind je Art und Stufe unterscheidbar: Keim, Jungpflanze, groß, reif mit sichtbarer Frucht oder Blüte. Gegossene Felder sind dunkler, tote Pflanzen grau und geknickt. Unbekannte Arten erhalten eine neutrale Pflanze.
+- **Tiere** als freundliche Blockfiguren je Art, mit Laufbewegung aus der Ortsänderung, Kopfnicken im Stand und einem Zeichen bei `ready`.
+- **Wasser** durchscheinend, mit leichter Bewegung, die Höhe der Fläche folgt der Stufe, fallendes Wasser als Wand. Figuren und Gelände dahinter bleiben sichtbar.
+- **Wetter und Jahreszeit.** Regen und Schnee als Teilchen um die Kamera, nur unter freiem Himmel, Nebel über die Dunstfarbe, Gewitter mit gelegentlichem Aufhellen. Gras und Laub färben sich je Jahreszeit, im Winter liegt Schnee auf Gras. Das Licht aus `sky` bleibt maßgeblich.
+- **Maß.** 200 Pflanzen, 12 Tiere und 600 Wasserzellen im Bild ohne spürbaren Einbruch gegenüber 1K (Messwerte im Bericht), keine neuen GPU-Lecks, Kontextverlust wie bisher.
+
+### 11.10 · Speicher und Inhaltsstand (P)
+
+```text
+save/migrations.js [P]   CONTENT = 2
+  contentOf(state) → Zahl                          records.world.info.content, ohne Angabe 1
+  upgradeContent(state, { patches, kit, getBlock }) → Delta oder null        rein und deterministisch, null: nichts zu tun
+    patches  = HOF_PATCHES (11.7) · kit = WORLD.kit aus content/catalog.js (11.11)
+    getBlock = (x, y, z) → blockId               Block der Welt dieses Stands, von der Sitzung übergeben
+records.world.info = { name, content?: Zahl }
+```
+
+- **Inhaltsstand 2.** `upgradeContent` liefert für einen Stand mit `content < 2` genau eine Änderung (`prevRev: rev`, `rev: rev + 1`, `cause: 'content.2'`): Ausstattung je Figur und gemeinsame Ausstattung aus `kit` ins Inventar (mit `toBar`), `purse` mit `kit.coins`, `energy` je Figur, `calendar`, `farmday` und `tradeday` auf den heutigen Tag (`timeOf(clock.tick).day`), die Zellen aus `patches`, an denen `getBlock` noch `from` liefert, und `info.content = 2`. `applyDelta` aus `state.js` bildet daraus den neuen Stand. Zwei Geräte, die denselben Stand getrennt heben, erhalten denselben Fingerabdruck. `save/migrations.js` darf dafür reine Module aus `sim/` und `content/` lesen.
+- **Anschluss.** `library.open` und der Import liefern den Stand wie gespeichert. Die Sitzung hebt ihn vor dem Eröffnen und schreibt die Änderung ins Journal wie jede andere (11.11). Der Abgleich aus 9.9 behandelt die Revision wie jede andere.
+- **Prüfen.** `validateWorld` nimmt `info.content` an (ganze Zahl von 1 bis `CONTENT`, größer: `too_new`). Inventare dürfen alle Kennungen aus `knownItem` tragen.
+- **Musterwelten.** Die Welt aus 1P, die Sicherung aus 1B und die abgeschlossene Hofprobe aus 1K laden und heben sich mit erwartetem Fingerabdruck. P legt eine Musterwelt mit Inhaltsstand 2 ab.
+
+### 11.11 · Integration (I)
+
+- **Katalog.** `WORLD.kit = { each: { [itemId]: n }, shared: { [itemId]: n }, coins }`: je Figur Holzhacke, Holzkanne und sechs Möhrensaat, gemeinsam (im Inventar der Figur auf Platz 1) zwei Betten, Versandkiste, Werkbank und Futtertrog, 100 Münzen. Neue Welten beginnen mit Hof Fassung 2 und Inhaltsstand 2: Betten, Kiste und Werkbank stehen schon, das Inventar bekommt nur `each`, dazu `purse`, `energy`, `calendar`, `farmday` und `tradeday`. Auch eine neue Hofprobe beginnt so.
+- **Partie.** `play.js` setzt zusammen: Regeln `{ ...baseRules, ...farmRules, ...craftRules, ...tradeRules }` mit den Kapiteln, Systeme `[daySystem, farmSystem, tradeSystem]`, je Gerät ein `createWater`. Es sendet und sichert `step().deltas`, meldet Blockänderungen an `water.changed`, ruft je Bild `water.step` und reicht geänderte Teilstücke an `renderer.setWater`.
+- **Benutzen (Q)** nach Ziel, in dieser Reihenfolge: Tier im Blick (`ready`: `animal.collect`, sonst `animal.pet`) · Wasser im Blickstrahl innerhalb der Reichweite: `can.fill` · `block.bed`: `rest.start` · `block.crate`: Kistentafel · Station: Herstelltafel · `block.trough`: mit Tier in der Hand `animal.place`, sonst `animal.feed` · `block.hive`: `hive.collect` · `block.seeds`: `seed.take` · `block.grass`, `block.dirt`: `farm.till` · `block.soil`: mit Saat in der Hand `farm.sow` · `block.soil_sown`: reif oder tot `farm.harvest`, sonst `farm.water` · Gericht in der Hand ohne Ziel: `food.eat`. Abbauen auf `block.soil`: `farm.clear`. `hud.setHint` nennt vorab, was Q tun wird.
+- **Anzeige und Klang.** HUD aus `energy`, `purse`, `calendar` und `weatherOf`. Morgens `showSummary` aus `ledger`. Jede bestätigte Revision mit `soundOf(cause)` spielt genau einen Klang je Gerät am Ort der Figur, Ablehnungen der eigenen Aktion `reject`. Lautstärke für Klang und Musik im Spielmenü, gemerkt je Gerät.
+- **Ruhe.** Mit `rest[actorId]` hält die Sitzung die eigene Figur an, jede Bewegung sendet `rest.stop`.
+- **Fassungen.** Wie 11.1, `catalog/spiele.js` Fassung 0.6 und `parts` mit allen neuen Dateien.
+- **Hofprobe.** Hacken braucht keine Freischaltung mehr. Teil 8 von `browser/1k.mjs` (gewöhnliche Welt lehnt `farm.till` ab) passt die Integration an: Dort bleibt nur der Faden gesperrt.
+
+### 11.12 · Prüftore
+
+Jede Rolle startet mit dem Basis-Commit und Ersatz für fehlende Nachbarn. Eigene Prüfungen: `unit/2<rolle>.test.mjs`, für U und R dazu `browser/2<rolle>.mjs` mit eigener Seite. Alle bisherigen Prüfungen bleiben grün.
+
+- **S:** Systeme (Reihenfolge, Budget, `deltas`, Gast ohne Systeme), `clock` in Ergebnissen, Kalender, Ruhe beider Figuren beendet den Tag in einer Revision, Energie am Morgen in allen vier Fällen.
+- **F:** ein festes Testjahr über 56 Tage mit Ersatz für Systeme, Wasser und Werkzeuge: jede Pflanze reift in ihrer Jahreszeit, stirbt beim Wechsel, Regen gießt, Tiere geben nach Futter, Bienen nach Blumen, vier Saisonwechsel.
+- **FW:** Abnahme aus 11.4, dazu Messwerte für einen 60 Zellen langen Graben.
+- **K:** jedes Rezept herstellbar aus dem, was der Hof hergibt, Ernte verarbeiten und verkaufen, Erlös genau einmal, gleichzeitiger Kauf belastet das Geld nur nach Erfolg.
+- **T:** jeder Name aus `SOUNDS` spielt stumm und zählt, Stimmenbegrenzung, Musik wechselt die Szene, kein Kontext vor `resume()`.
+- **B:** 11.7, dazu `validatePlace` für Fassung 2 und die Prüfungen, die auf festen Koordinaten des Hofs stehen.
+- **U:** Tafeln und Anzeigen mit Maus, Tastatur und Touch in drei Fenstergrößen, jede Aktion genau einmal.
+- **R:** alle Stile unterscheidbar, Pflanzenstufen, Tiere, Wasser, Wetter im echten Fenster, Messwerte aus 11.9.
+- **P:** 11.10 mit allen Musterwelten.
+- **I** über den Store mit zwei Profilen: `browser/2i-wasser.mjs` (Wasserprobe des Spielplans: Graben am Bach öffnen, gleiches Ende auf beiden Geräten, verschließen, Neustart mit Gastgeberwechsel) und `browser/2i-hof.mjs` (ein gerafftes Spieljahr: säen, gießen, ernten, Tiere, kochen, verkaufen und bestellen, schlafen, Saisonwechsel, Unterbrechung, Gastgeberwechsel, gleicher Fingerabdruck), dazu `unit/2i-jahr.test.mjs` mit den echten Regeln aller Rollen.
+
+### 11.13 · Entscheidungen der Integration
+
+Entschieden am 02.12.2026 mit dem Basis-Commit von Phase 2. Die Rückmeldung der Spielerinnen zur Hofprobe steht noch aus (Spielplan 1K). Sie kann diese Punkte ändern.
+
+- **Wasser ist abgeleitet.** Nur Quellen sind Blöcke. Auslauf und Fall rechnet jedes Gerät selbst (Abschnitt 6).
+- **Tageswechsel als System.** Wachstum, Tiere und Verkauf rechnet die Gastgeberin am Morgen in je einer Revision ab. Nichts davon hängt an einer Aktion der Spielerinnen.
+- **Werkzeuge wirken aus dem Inventar** und sparen Kraft. Hacken geht auch von Hand, damit die Hofprobe und ältere Welten ohne Werkzeug spielbar bleiben.
+- **Inventar ohne Platzgrenze.** Eine Truhe bringt Phase 3 als Einrichtung, nicht als Notwendigkeit.
+- **Tiere kommen per Bestellung** über die Versandkiste, solange es Lindhain nicht gibt. Phase 3 verlegt den Kauf in die Läden.
+- **Tiere laufen nur im Bild.** Ihr Ort ist eine reine Funktion der Uhr, es gibt keine Wegsuche und keinen Abgleich.
+- **Erze und Stufen.** Kupfer liegt im Steinbruch des Hofs, Eisen folgt mit dem Kammgebirge. Die Tabellen kennen alle vier Stufen.
+- **Ältere Welten** behalten ihren Hof und erhalten Bach, Ausstattung und Münzen über den Inhaltsstand 2.
+
+### 11.14 · Stand nach der Zusammenführung (2I)
+
+Festgehalten am 02.12.2026 beim Anschluss aller neun Lieferungen. Wo dieser Abschnitt von 11.1 bis 11.11 abweicht, gilt er.
+
+**Heben älterer Welten (zu 11.10, 11.11)**
+
+- Die Sitzung hebt nicht vor dem Eröffnen. `play.js` trägt bei der Gastgeberin ein eigenes System `content` vor den anderen (`[contentSystem, daySystem, farmSystem, tradeSystem]`). Es ruft `upgradeContent(state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock, blocks })` und liefert die Änderung als erste Revision der Partie (`cause: 'sys.content'`). So läuft sie durch Journal, Abgleich und Gastgerät wie jede andere, und ein Gastgerät hebt nie selbst.
+- Neue Welten beginnen über `worldStart()` aus `content/catalog.js` mit Inhaltsstand 2: nur `kit.each` je Figur, dazu `purse`, `energy`, `calendar`, `farmday` und `tradeday`. `kit.shared` (zwei Betten, Versandkiste, Werkbank, Futtertrog) bekommen nur gehobene Welten, weil ihr gespeicherter Hof Fassung 1 bleibt.
+- `HOF_PATCHES` trägt nur den Bach samt Ufern (105 Zellen). Die neuen Anker von Fassung 2 (`bed.1`, `bed.2`, `crate`, `trough`, `brook`) bekommt eine gehobene Welt nicht. Nichts im Spiel liest sie bisher.
+
+**Benutzen (zu 11.11)**
+
+- Die Auswahl steht in `hof.js` (`useOf`, `clearOf`, `hintOf`), rein und mit `unit/2i-hof.test.mjs` gegen die Regeln aller Rollen geprüft. `play.js` fragt sie je Bild für den Hinweis und beim Tastendruck.
+- `useOf` liefert `{ kind, payload, verb, what? }`, `{ panel: 'crate' | 'craft', pos, … }`, `{ none: true }` (hier gibt es heute nichts mehr zu tun, zum Beispiel ein schon gestreicheltes Tier: kein Hinweis, die Taste tut nichts) oder `null`.
+- Ohne Ziel öffnet die Taste „Benutzen“ das Herstellen von Hand (`recipesAt(null)`). „Setzen“ mit einem Gegenstand in der Hand benutzt ihn am Ziel, öffnet aber nie die Tafel.
+- Wer im Bett liegt, handelt nicht. Jede Bewegung sendet `rest.stop`, der Knopf „Aufstehen“ auch.
+- Der Hinweis nennt „Hacken“ nur mit Saat oder Werkzeug in der Hand, sonst stünde er über jedem Stück Wiese.
+- Wasserquellen sind Blöcke und lassen sich anvisieren: Q an einer Quelle oder an fließendem Wasser im Blickstrahl füllt die Kanne.
+
+**Sitzung**
+
+- **Frühe Nachrichten.** Verlässliche Nachrichten, die während des Abgleichs eintreffen, hält `session.js` zurück und spielt sie nach `ready()` in ihrer Reihenfolge ein. Sonst ginge die erste Revision der Gastgeberin (das Heben) auf dem Gastgerät verloren.
+- **Neu geladenes Gegenüber.** `play.resync()` setzt die Zähler für Bewegung und Stände des Gegenübers zurück. Ohne das bliebe die Figur eines neu geladenen Gastgeräts so lange stehen, wie die vorige Sitzung gedauert hat (Korrektur an 0.5, Bericht `berichte/0e/2026-12-02-22`).
+- **Lautstärke.** Das Spielmenü bietet für Klang und Musik die Stufen aus, leise, mittel und laut (0, 0.25, 0.5, 0.8). `play.audio({ sound, music })` merkt sie je Gerät unter `glimmer.audio`. Vorgabe: Klang 0.8, Musik 0.5.
+
+**Klang (zu 11.6, 11.11)**
+
+- Klang und Musik teilen sich einen `AudioContext`, den `play.js` mit der ersten Eingabe anlegt.
+- Eine Revision spielt höchstens einen Klang: `soundOfDelta(delta, kind)`. `sys.trade` bleibt stumm, die Münzen klingen mit der Morgenkarte, wenn es einen Erlös gab. Eine abgelehnte Aktion klingt nur bei der Handelnden (`reject`).
+- Schritte, Regen und das Rauschen von Wasser in der Nähe kommen aus dem Bild, nicht aus Revisionen.
+
+**Spielfläche und Bild (zu 11.9)**
+
+- `stage.draw` reicht `props`, `weather`, `season` und `skyOpen(x, y, z)` (freier Himmel über der Zelle, aus `world.skyTop`) an den Renderer. Regen und Schnee fallen nur dort.
+- `stage.setWater(pos, cells)` merkt sich das Wasser je Teilstück, zeigt es nur an Teilstücken in Sicht und reicht es nach jedem neu eingereichten Teilstück wieder ein.
+- `block.water` zeichnet der Renderer nicht mehr als Block. Im Baumeister rechnet keine Simulation: `createStage({ stillWater: true })` liest dort die Wasserzellen der Welt selbst und zeigt jede als volles, stehendes Wasser.
+- Tiere laufen im Bild durch Blöcke, ihr Ort ist eine reine Funktion der Uhr (11.13). Als Werkzeug in der Hand zeigt das Bild nur Hacke und Kanne.
+
+**Inhalte**
+
+- **Preise.** Beim Zusammenführen von F und K sind vier Werte aus `content/recipes.js` an die Erntepreise angeglichen, damit Verarbeiten nie weniger bringt als die Zutaten: Stoff 170, Tomatensuppe 80 Münzen und 26 Kraft, Kartoffelpuffer 22, Rübeneintopf 34, Sauerkraut 36 Kraft.
+- **Hof Fassung 2** (B): Ort 48 × 24 × 48, 1271 Zellen, zehn Anker. Das Wasser des Bachs liegt auf y 19, sein Bett ist der Stein des Plateaus. Die Versandkiste steht bei (-4, 20, -5).
+- **Baumeister.** Zusätzliches Werkzeug „Bis oben“ (H) für die Flächenauswahl. Das Werkzeug „Ersetzen“ aus 8.9 bleibt offen.
+- **Bienen.** `farmSystem` findet Bienenstöcke nur in den Änderungen der Spielerinnen (`world.edits()`). Ein Stock, den ein Ort mitbringt, gäbe keinen Honig. Hof Fassung 2 enthält keinen.
+
+### 11.15 · Befunde aus der lokalen Abnahme von Phase 2
+
+- Der Steinbruch der neuen Hofvorlage enthält zehn frei liegende Kupfererzblöcke. Fünf Barren reichen für einen Kochherd, ein Fass und eine Kupferhacke. Bereits gespeicherte Ortsvorlagen bestimmen ihre Blöcke weiterhin selbst.
+- Bei Regen und Gewitter zeigt die Partie auch frisch gehackte Felder nass. Die Gießregel meldet `not_needed` und schont Kraft und Kannenfüllung. Die Tagesabrechnung nutzt weiterhin das Wetter des Vortags für das Pflanzenwachstum.
+- Bei Aktionsrevisionen sendet die Gastgeberin das optionale Feld `delta.kind` im Live-Protokoll. So spielt auch die andere Figur beim Herstellen mit reiner Inventaränderung den passenden Klang. Das Gastgerät trennt dieses Anzeigefeld vor dem Einspielen und Journalschreiben vom Delta.
+- Im Fadenkreuz erscheint „Gießen“ nur bei trockenem Boden. Bei nassem Boden bleiben Säen, Ernten und Abräumen verfügbar, sofern der Feldzustand dies zulässt.
+- In Schnellleiste, Inventar, Morgenkarte und Hoftafeln zeigt `ui/item-icons.js` die Art eines Gegenstands mit einer eigenen Form. Ein Korn auf jeder Saatpackung trägt die Farbe ihrer Ernte.

@@ -58,12 +58,25 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 
 **Phase 2 · Hof**
 
-- [ ] 2F · Hofleben
-- [ ] 2FW · Wasser
-- [ ] 2K · Herstellen und Verkaufen
-- [ ] 2T · Hofklang
-- [ ] 2B · Hofbauplan
-- [ ] 2I · Integration und Abnahme der Phase 2 (I)
+- [x] Vertrag und gemeinsame Bausteine der Phase 2 (I) · 02.12.2026 · Commits `3a8cb01`, `82c799a`, `1f548bd`, Basis der Pakete `07f567d` (Branch `glimmer/2`) · [technik.md, Abschnitt 11](technik.md) · Blöcke des Hofs, zusammengestellte Gegenstände, Werkzeugtabelle, Kalender- und Energiehilfen, Startausstattung, [neun Aufträge](auftraege/phase-2/)
+- [x] 2S · Systeme, Kalender, Schlaf und Energie (S) · technik.md 11.2 · 02.12.2026 · Commit `32901bc`, zusammengeführt als `d51f375` · [Bericht](berichte/2s/2026-12-02-01/BERICHT.md) · 10 eigene Prüfungen, 354 reine Prüfungen zusammen · [Auftrag](auftraege/phase-2/2s.md)
+- [x] 2F · Hofleben (F) · technik.md 11.3 · 02.12.2026 · Commit `5bd1c43`, zusammengeführt als `6d6bd91` · [Bericht](berichte/2f/2026-12-02-01/BERICHT.md) · 16 Pflanzen, 4 Tiere, Bienen, Wetter, 12 Regeln und die Tagesabrechnung, 21 eigene Prüfungen mit festem Testjahr · bei der Zusammenführung die Gerichte von 2K an die Erntepreise angeglichen (`68d56dd`) · [Auftrag](auftraege/phase-2/2f.md)
+- [x] 2FW · Wasser (FW) · technik.md 11.4 · 02.12.2026 · Commit `05be8f5`, zusammengeführt als `c05c0e0` · [Bericht](berichte/2fw/2026-12-02-01/BERICHT.md) · 17 eigene Prüfungen, Messwerte für den 60-Zellen-Graben · [Auftrag](auftraege/phase-2/2fw.md)
+- [x] 2K · Herstellen und Verkaufen (K) · technik.md 11.5 · 02.12.2026 · Commit `8c0b4e8`, zusammengeführt als `c12947d` · [Bericht](berichte/2k/2026-12-02-01/BERICHT.md) · 45 Rezepte, 16 Gerichte, 23 eigene Prüfungen · [Auftrag](auftraege/phase-2/2k.md)
+- [x] 2T · Hofklang (T) · technik.md 11.6 · 02.12.2026 · Commit `a2c4e19`, zusammengeführt als `5d850b2` · [Bericht](berichte/2t/2026-12-02-01/BERICHT.md) · 27 Klänge und Musik je Ort und Jahreszeit aus Code, 18 eigene Prüfungen, Browserprüfung 48 (stumm) · angehört hat die Klänge noch niemand · [Auftrag](auftraege/phase-2/2t.md)
+- [x] 2B · Hofbauplan (B) · technik.md 11.7 · 02.12.2026 · Commit `9d536d6`, zusammengeführt als `d02ffc8` · [Bericht](berichte/2b/2026-12-02-01/BERICHT.md) · Hof Fassung 2 (Bach mit 54 Quellen, Betten, Kochherd, Versandkiste, Werkbank, Stall mit Weide und Trog, Steinbruch, Bäume, zehn Anker), `HOF_PATCHES` mit 105 Zellen für ältere Welten, Flächenauswahl und Versetzen im Baumeister, Palette in Seiten, 15 eigene Prüfungen, Browserprüfung 85 · bei der Zusammenführung: stehendes Wasser im Baumeister über `stillWater` der Spielfläche, Quellenprüfung von 2FW an den Bach angepasst · [Auftrag](auftraege/phase-2/2b.md)
+- [x] 2U · Bedienung des Hofs (U) · technik.md 11.8 · 02.12.2026 · Commit `16f75eb`, zusammengeführt als `bdeb11c` · [Bericht](berichte/2u/2026-12-02-01/BERICHT.md) · Energie, Geld, Datum, Hinweis, Morgenkarte, Ruhe, Tafeln für Herstellen und Versandkiste, 11 eigene Prüfungen, Browserprüfung 154 · [Auftrag](auftraege/phase-2/2u.md)
+- [x] 2R · Darstellung des Hofs (R) · technik.md 11.9 · 02.12.2026 · Commit `9e35cf6`, zusammengeführt als `60f3f95` · [Bericht](berichte/2r/2026-12-02-01/BERICHT.md) · Stile der 26 Hofblöcke, Felder und 16 Pflanzen in vier Stufen, vier Tierarten, Wasser über `setWater`, Wetter und Jahreszeiten, 14 eigene Prüfungen, Browserprüfung 39, Zeichenzeit mit ganzem Hof 0,5 ms · [Auftrag](auftraege/phase-2/2r.md)
+- [x] 2P · Inhaltsstand und Musterwelten (P) · technik.md 11.10 · 02.12.2026 · Commit `a0ee7ab`, zusammengeführt als `30ef3a9` · [Bericht](berichte/2p/2026-12-02-01/BERICHT.md) · 13 eigene Prüfungen, 303 reine Prüfungen zusammen · [Auftrag](auftraege/phase-2/2p.md)
+- [ ] 2I · Integration und Abnahme der Phase 2 (I) · technik.md 11.11, Stand nach der Zusammenführung in 11.14
+  - [x] Anschluss an Sitzung und Partie, Protokoll 4, Store-Fassung 0.6 · 02.12.2026 · Commits `4528bea` (`hof.js`, Fassungen, Katalog), `b7e08fc` (Verdrahtung in `play.js`, `session.js`, `stage.js`), `08c0ead` (Hofbauplan angeschlossen), `1ca3dda` (technik.md 11.14) auf `glimmer/2` · im Browser erprobt: Hacken, Säen, Gießen, Kanne am Bach, Graben, Kiste, Werkbank, Schlaf und Morgenkarte, Klang, Lautstärke, gleicher Fingerabdruck auf beiden Geräten · 446 reine Prüfungen
+  - [x] Bestehende Koop-, Speicher- und Hofprobe an die neue Hofvorlage und Startausstattung angepasst, 02.12.2026 auf Port 8011 bestanden. [0E · 76 Punkte](berichte/0e/2026-12-02-24/protokoll.txt), [1I · 92 Punkte](berichte/1i-abnahme/2026-12-02-06/protokoll.txt), [1K · 82 Punkte](berichte/1k/2026-12-02-04/protokoll.txt).
+  - [x] 2U-N · Symbole der Gegenstände (`ui/item-icons.js`, Leiste, Inventar, Tafeln) · integriert am 02.12.2026, Lieferung `60e50fb`, 70 Gegenstände, 25 Browserprüfpunkte. [Lauf](berichte/2u-symbole/2026-12-02-01/BERICHT.md)
+  - **Fortsetzung am 02.12.2026.** Drei Sol-Subagenten übernehmen die Prüftore 2I-W, 2I-H und 2I-J. Die Integration beginnt die Gegenstandssymbole, nach dem Jahreslauf übernimmt der Sol-Subagent von 2I-J deren Prüfung.
+  - [x] 2I-W · Prüftor Wasserprobe (`browser/2i-wasser.mjs`) · integriert am 02.12.2026, Lieferung `555d755`, zweimal 36 Prüfpunkte, mit Wasserlauf über die Teilstückgrenze. [Lauf](berichte/2i-wasser/2026-12-02-01/BERICHT.md)
+  - [x] 2I-H · Prüftor Hof im Browser, integriert am 02.12.2026, Lieferung `57cac46`. Zweimal 184 Prüfpunkte, einschließlich erneutem Laden, Gastgeberwechsel und Übernahme eines alten Hofs. [Lauf](berichte/2i-hof/2026-12-02-01/BERICHT.md)
+  - [x] 2I-J · Prüftor Hofjahr ohne Browser (`unit/2i-jahr.test.mjs`), integriert am 02.12.2026, Lieferung `166e918`. Vier Jahresläufe mit je 801 Revisionen, allen 16 Pflanzen und vier Tierarten. [Lauf](berichte/2i-jahr/2026-12-02-01/BERICHT.md) · [Auftrag](auftraege/phase-2/2i-jahr.md)
+  - [ ] Abnahme: alle Prüfungen auf Port 8011, Zusammenführung in den Hauptstand, Wiederholung auf Port 8000, Bericht `berichte/2i/`
 
 **Phase 3 · Dorf**
 

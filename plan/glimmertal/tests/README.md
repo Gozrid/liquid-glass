@@ -58,6 +58,17 @@ node plan/glimmertal/tests/browser/0e-offline.mjs                             # 
 | `HEADED=1` | Browser sichtbar starten. |
 | `GLIMMER_TON=1` | Ton einschalten. Alle Läufe sind sonst stumm. |
 
+## Abnahme der Phase 2
+
+Vom Wurzelverzeichnis der geprüften Arbeitskopie führt dieser Aufruf die Node-Prüfungen und alle Browserprüfungen nacheinander aus. Der lokale HTTP-Server muss laufen. In einer Nebenarbeitskopie kann `GLIMMER_PLAYWRIGHT` auf das installierte Paket im Hauptverzeichnis zeigen.
+
+```sh
+GLIMMER_URL=http://127.0.0.1:8011 python3 plan/glimmertal/tests/phase2-pruefen.py JJJJ-MM-TT-01
+GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/phase2-pruefen.py JJJJ-MM-TT-02
+```
+
+Eine neue Laufkennung angeben. Dahinter lassen sich einzelne Prüfungen auswählen, etwa `unit 2i-wasser 2i-hof`. Jeder Lauf sammelt Aufrufe, Dauer, Ausgaben und Exitcodes unter `berichte/2i/<Laufkennung>/`. Die Browserprogramme schreiben Fotos und Messwerte zusätzlich unter ihrer Paketkennung. Eine gemeinsame Dateisperre lässt die Browserprüfungen der Arbeitskopien nacheinander laufen. `1n-idb` prüft die Wiederaufnahme mit IndexedDB, `0e-offline` startet seinen eigenen Server auf Port 8019.
+
 ## Aufbau
 
 ```text

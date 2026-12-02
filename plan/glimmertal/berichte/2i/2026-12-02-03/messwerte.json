@@ -1,0 +1,42 @@
+{
+  "start": "2026-12-02T21:11:33.194750+01:00",
+  "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "node": "v26.13.1",
+  "commit": "2fbe788e014013ae8cc5e61ae7c99041a78eacb0",
+  "url": "http://127.0.0.1:8011",
+  "pruefungen": {
+    "unit": {
+      "aufruf": [
+        "node",
+        "--test",
+        "plan/glimmertal/tests/unit/"
+      ],
+      "exit": 0,
+      "sekunden": 9.3
+    },
+    "0a": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0a.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 11.3
+    },
+    "2u-symbole": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2u-symbole.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 8.1
+    },
+    "2i-wasser": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2i-wasser.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 81.6
+    }
+  }
+}

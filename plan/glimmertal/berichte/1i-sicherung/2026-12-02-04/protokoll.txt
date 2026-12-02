@@ -1,0 +1,97 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/2 GLIMMER_URL=http://127.0.0.1:8011 node plan/glimmertal/tests/browser/1i-sicherung.mjs
+Node v26.13.1 · 2026-12-02T20:25:25.808Z
+
+OK   1 A eröffnet „Gemeinsamer Hof“, B tritt über die Lobby bei — 223 ms
+OK   1 beide bauen: A setzt eine Planke, B einen Stein, beide sehen beides
+OK   1 „Gemeinsam sichern“ im Spielmenü gelingt, beide haben denselben bestätigten Kopf — 55 ms · „Auf beiden Geräten gesichert.“ · rev 3
+OK   1 A und B spielen verschiedene Figuren — p-5g6x2t53200u4j / p-512h4c141d0a4r
+OK   1 beide verlassen die Welt über „Zum Startmenü“
+OK   1 A legt allein „Eigene Wiese“ an (Lobby) und kehrt ins Startmenü zurück
+OK   1 A ändert im Baumeister den Hofweg (Wegstück abgebaut) und sichert den Entwurf — Zelle [14,0,12]: null
+OK   1 A hat zwei Welten, der Hof gehört der Figur von A, die Wiese der ersten Figur — Eigene Wiese: rev 0, Kopf 0, bestätigt –, a5bacb9d0c · Gemeinsamer Hof: rev 4, Kopf 4, bestätigt 3, ed507f3c0c
+OK   1 B hat den Hof mit der eigenen Figur und demselben bestätigten Kopf — B: rev 4 ed507f3c0c · A: rev 4 ed507f3c0c
+     Weltliste A: Eigene Wiese (local), Gemeinsamer Hof (later)
+OK   1 Weltliste von A: der gemeinsame Hof gilt als gemeinsam gesichert, die Wiese als „nur auf diesem Gerät“ — [{"worldId":"w-73290r1t6i5c6v","name":"Eigene Wiese","where":"local"},{"worldId":"w-496n203f3p542e","name":"Gemeinsamer Hof","where":"later"}]
+OK   2 „Exportieren“ lädt eine Datei, Meldung „Sicherung wurde geladen“, keine Warnung — fableOS-Sicherung-2026-12-02.json · 122578 Bytes · 89 ms · []
+OK   2 Datei enthält wie bisher Dateibaum und Einstellungen (fableos.settings, fableos.apps mit Glimmertal)
+OK   2 appData.glimmer: Fassung 1, beide Welten mit Kopf, rev, bestätigtem Kopf und Figur wie bei A — 2 Welten, 4 Stände, 4 Journaleinträge, 1 Entwürfe
+OK   2 appData.glimmer: der Entwurf weidenhang wie im Baumeister gesichert
+OK   3 C hat Glimmertal nie geöffnet: nicht installiert, keine Datenbank fableos-glimmer — {"installed":false,"dbs":["fableos"]}
+OK   3 „Einspielen …“ → Dialog „Sicherung einspielen?“ mit „Einspielen“ und „Abbrechen“ — 65 ms bis zum Dialog
+     Dialog: „Stand vom 2. Dezember 2026 um 21:24. Alle jetzigen Dateien, Einstellungen und App-Daten werden ersetzt; danach startet fableOS neu. Glimmertal: Aus der Sicherung kommen 2 Welten (Eigene Wiese, Gemeinsamer Hof) und 1 Baumeister-Entwurf.“
+OK   3 der Dialog nennt beide Welten und den Entwurf, auf C wird nichts ersetzt
+OK   3 nach dem Neustart: Einstellungen und Apps wie in der Sicherung, Glimmertal ist installiert — 398 ms vom Bestätigen bis zum Dock
+OK   3 Dateibaum wie in der Sicherung
+OK   3 es öffnen sich die Fenster aus der Sicherung, nicht die der verworfenen Sitzung (Notizen) — offen: ["settings","store"], Sicherung: ["settings","store"]
+OK   3 Glimmertal öffnet ohne erneutes Laden im Store (Installation reist mit)
+OK   3 Weltliste von C: beide Welten, gleiche Kennzeichnung „gemeinsam gesichert“ wie bei A — Eigene Wiese (local), Gemeinsamer Hof (later)
+OK   3 gleiche Fingerabdrücke, Revisionen, bestätigte Köpfe, Figurenzuordnung, Aussehen und Inventar wie bei A — Eigene Wiese rev 0 a5bacb9d0c · Gemeinsamer Hof rev 4 ed507f3c0c
+OK   3 der Baumeister öffnet den Entwurf mit der Änderung (Wegstück fehlt, „Gesichert“) — {"state":"saved","text":"Gesichert"}
+OK   4 B eröffnet den gemeinsamen Hof, C tritt bei — 227 ms
+OK   4 Abgleich: gleicher Kopf oder nur Fehlendes übertragen (how same oder delta, kein full) — how same/same · rev 4
+OK   4 Rollen vertauscht: B ist Gastgeberin mit der eigenen Figur, C Gast — host/guest
+OK   4 C spielt die Figur von A: gleiche actorId, gleiches Aussehen, gleiches Inventar — p-5g6x2t53200u4j · {"block.grass":12,"block.lantern":4,"block.plank":47,"block.stone":24,"item.seed.carrot":6,"item.tool.can.wood":1,"item.tool.hoe.wood":1}
+OK   4 C sieht Planke und Stein aus Schritt 1 — block.plank,block.stone
+OK   4 beide bauen weiter: C setzt eine Planke, B baut den Stein ab, beide sehen es
+OK   4 B sichert gemeinsam: gelingt, Köpfe und bestätigte Köpfe gleich — 62 ms · rev 7 11690d955c
+OK   7 mit laufendem Spiel: Dialog nennt, was aus der Sicherung kommt und was es auf C ersetzt
+     Dialog bei offenem Spiel: „Stand vom 2. Dezember 2026 um 21:24. Alle jetzigen Dateien, Einstellungen und App-Daten werden ersetzt; danach startet fableOS neu. Glimmertal: Aus der Sicherung kommen 2 Welten (Eigene Wiese, Gemeinsamer Hof) und 1 Baumeister-Entwurf. Sie ersetzen auf diesem Gerät: 2 Welten (Eigene Wiese, Gemeinsamer Hof) und 1 Baumeister-Entwurf.“
+OK   7 das alte Fenster schreibt nach dem Einspielen noch: flush und put → conflict — {"pendingBefore":1,"stamps":[7,8],"pendingAtRestore":1,"flush":"conflict","put":"conflict"}
+OK   7 der Neustart schließt das Spiel (Fenster wie in der Sicherung) — ["settings","store"]
+OK   7 danach gilt der eingespielte Stand: Fingerabdrücke und Revisionen wie bei A, nicht der laufende Stand — Spiel lief auf rev 8 (11690d955c …), jetzt 4
+     Meldungen des alten Fensters beim Neustart: C: warning: [glimmer] Speicher {code: conflict, message: Ein anderes Fenster hat die Welt „Gemeinsamer Hof“…de nichts geschrieben, bitte die | C: warning: [glimmer] Speicher {code: conflict, message: Ein anderes Fenster hat die Welt „Gemeinsamer Hof“…de nichts geschrieben, bitte die
+OK   7 B bemerkt den Abbruch und hält an
+     Dialog: „Stand vom 20. November 2026 um 10:30. Alle jetzigen Dateien, Einstellungen und App-Daten werden ersetzt; danach startet fableOS neu. Ausnahme Glimmertal: Die Sicherung enthält keine Glimmertal-Daten, auf diesem Gerät bleibt erhalten: 1 Welt (Gemeinsamer Hof). Glimmertal ist in der Sicherung nicht installiert – lade es danach im App Store, dann ist alles wieder da.“
+OK   5 Dialog weist darauf hin: keine Glimmertal-Daten, der Hof bleibt, Glimmertal danach aus dem Store laden
+OK   5 Systemdaten ersetzt: Dateibaum und Einstellungen aus der alten Sicherung — 402 ms
+OK   5 Glimmertal-Bestand bytegleich (Rohdaten der Datenbank) — 68903 Zeichen
+     Glimmertal nach dem Einspielen installiert: false (die alte Sicherung stammt von vor Glimmertal)
+OK   5 nach erneutem Laden im Store: der Hof ist da, Stand wie vor dem Einspielen — Gemeinsamer Hof rev 9
+OK   6 Ausgangslage A: Hof, Wiese und Entwurf vorhanden
+OK   6 falscher Fingerabdruck: kein Dialog, Meldung „Sicherung nicht eingespielt“, nichts geändert — „Die Glimmertal-Daten darin sind beschädigt. Es wurde nichts geändert. Der Verlauf der Welt „Musterwiese“ ist beschädigt: Der Stand bei Revision 10 hat einen anderen Fingerabdruck (64ecc5a1… statt 254846d8…).“
+OK   6 fehlender Stand am Kopf: kein Dialog, Meldung „Sicherung nicht eingespielt“, nichts geändert — „Die Glimmertal-Daten darin sind beschädigt. Es wurde nichts geändert. Der Verlauf der Welt „Musterwiese“ ist beschädigt: Der vollständige Stand am Kopf (Revision 10) fehlt.“
+OK   6 kein Glimmertal-Abschnitt (app): kein Dialog, Meldung „Sicherung nicht eingespielt“, nichts geändert — „Die Glimmertal-Daten darin sind beschädigt. Es wurde nichts geändert. Der Abschnitt gehört nicht zu Glimmertal (app "notizen").“
+OK   6 Abschnitt ist null: kein Dialog, Meldung „Sicherung nicht eingespielt“, nichts geändert — „Die Glimmertal-Daten darin sind beschädigt. Es wurde nichts geändert. Der Glimmertal-Abschnitt der Sicherung fehlt oder ist kein Objekt.“
+OK   6 neuere Fassung (version 2): kein Dialog, Meldung „Sicherung nicht eingespielt“, nichts geändert — „Es wurde nichts geändert. Die Sicherung stammt von einer neueren Glimmertal-Fassung (Abschnitt 2, lesbar bis 1). Bitte zuerst Glimmertal aktualisieren.“
+OK   6 neuere Speicherfassung (db 3): kein Dialog, Meldung „Sicherung nicht eingespielt“, nichts geändert — „Es wurde nichts geändert. Die Sicherung stammt von einer neueren Glimmertal-Fassung (Speicherfassung 3, lesbar bis 2). Bitte zuerst Glimmertal aktualisieren.“
+OK   6 unbekannte Figur: kein Dialog, Meldung „Sicherung nicht eingespielt“, nichts geändert — „Die Glimmertal-Daten darin sind beschädigt. Es wurde nichts geändert. Die Figurenzuordnung der Welt „Musterhof“ nennt eine Figur, die es in der Welt nicht gibt („p-fremdefigur01“).“
+OK   6 ungültiger Entwurf: kein Dialog, Meldung „Sicherung nicht eingespielt“, nichts geändert — „Die Glimmertal-Daten darin sind beschädigt. Es wurde nichts geändert. Der Entwurf „muster.stollen“ ist ungültig (palette[0]: air_first).“
+OK   6 keine fableOS-Sicherung: kein Dialog, Meldung „Keine fableOS-Sicherung“, nichts geändert — „„beschaedigt-9.json“ lässt sich nicht einspielen. Es wurde nichts geändert.“
+OK   6 kein JSON: kein Dialog, Meldung „Keine fableOS-Sicherung“, nichts geändert — „„beschaedigt-10.json“ lässt sich nicht einspielen. Es wurde nichts geändert.“
+     Dialog der unbeschädigten Mustersicherung: „Stand vom 20. November 2026 um 10:30. Alle jetzigen Dateien, Einstellungen und App-Daten werden ersetzt; danach startet fableOS neu. Glimmertal: Aus der Sicherung kommen 2 Welten (Musterhof, Musterwiese) und 1 Baumeister-Entwurf. Sie ersetzen auf diesem Gerät: 2 Welten (Eigene Wiese, Gemeinsamer Hof) und 1 Baumeister-Entwurf.“
+OK   6 Gegenprobe: die unbeschädigte Mustersicherung öffnet den Dialog mit Musterhof und Musterwiese
+OK   6 „Abbrechen“ im Dialog ändert nichts — nichts
+OK   6 je abgelehntem Abschnitt eine Zeile mit Code, Feld und Grund in der Konsole — A: warning: [Sicherung] glimmer: bad_history · snapshots[2].hash · hash_mismatch · Welt w-musterwiese0b | A: warning: [Sicherung] glimmer: bad_history · worlds[1].head · missing_state · Welt w-musterwiese0b
+OK   8 D (nie Glimmertal geöffnet): Sicherung entsteht ohne Warnung — 17113 Bytes · 59 ms
+OK   8 Abschnitt glimmer ist leer (keine Welten, Stände, Einträge, Entwürfe) — {"app":"glimmer","version":1,"db":2,"date":"…","worlds":[],"snapshots":[],"events":[],"drafts":[]}
+OK   8 keine leere Datenbank angelegt — ["fableos"]
+     Dialog in D (ohne Glimmertal): „Stand vom 2. Dezember 2026 um 21:25. Alle jetzigen Dateien, Einstellungen und App-Daten werden ersetzt; danach startet fableOS neu.“
+OK   8 D spielt die eigene Sicherung ein: der Dialog erwähnt Glimmertal nicht
+OK   8 auch das Prüfen beim Einspielen legt keine Datenbank an
+     Dialog: „Stand vom 2. Dezember 2026 um 21:25. Alle jetzigen Dateien, Einstellungen und App-Daten werden ersetzt; danach startet fableOS neu. Glimmertal: In der Sicherung gibt es keine Welten oder Entwürfe. Deshalb wird auf diesem Gerät gelöscht: 2 Welten (Eigene Wiese, Gemeinsamer Hof) und 1 Baumeister-Entwurf.“
+OK   8 A: Dialog kündigt an, dass die Welten und der Entwurf dieses Geräts gelöscht werden
+OK   8 nach dem Neustart wie angekündigt: Glimmertal-Bestand leer, Dateibaum aus der Sicherung von D — 393 ms
+OK   8 Glimmertal danach (D hatte es nicht installiert, also neu aus dem Store): leere Weltliste — installiert nach Neustart: false
+OK   M Mustersicherung über die Einstellungen in D: Glimmertal kommt installiert mit, Fingerabdrücke wie erwartet — Musterhof rev 52 ee41fb7e5c · Musterwiese rev 15 46ec571db1
+OK   M der Entwurf muster.stollen ist da
+OK   N E ohne Glimmertal: Sicherung entsteht ohne Warnung und ohne Glimmertal-Abschnitt — []
+OK   N Sicherung mit Abschnitt, Modul nicht erreichbar: kein Dialog, Meldung, nichts geändert — „Die Glimmertal-Daten darin lassen sich gerade nicht prüfen, weil Glimmertal nicht geladen werden kann. Es wurde nichts geändert.“
+OK   N ist Glimmertal installiert, aber nicht erreichbar: Sicherung entsteht, Warnung „Sicherung unvollständig“ — [{"title":"Sicherung unvollständig","body":"Glimmertal-Daten sind nicht enthalten, weil Glimmertal gerade nicht geladen werden kann."}]
+     erwartete Konsolenmeldungen (Schritte 6, 7, N; einzeln im Protokoll): 13
+Konsole: nichts Unerwartetes
+== 67 bestanden, 0 fehlgeschlagen
+
+Erwartete Konsolenmeldungen:
+7 C: warning: [glimmer] Speicher {code: conflict, message: Ein anderes Fenster hat die Welt „Gemeinsamer Hof“…de nichts geschrieben, bitte die Welt neu öffnen.}
+7 C: warning: [glimmer] Speicher {code: conflict, message: Ein anderes Fenster hat die Welt „Gemeinsamer Hof“…de nichts geschrieben, bitte die Welt neu öffnen.}
+6 A: warning: [Sicherung] glimmer: bad_history · snapshots[2].hash · hash_mismatch · Welt w-musterwiese0b
+6 A: warning: [Sicherung] glimmer: bad_history · worlds[1].head · missing_state · Welt w-musterwiese0b
+6 A: warning: [Sicherung] glimmer: not_section · app · not_glimmer
+6 A: warning: [Sicherung] glimmer: not_section · section · not_object
+6 A: warning: [Sicherung] glimmer: too_new · version · too_new
+6 A: warning: [Sicherung] glimmer: too_new · db · too_new
+6 A: warning: [Sicherung] glimmer: bad_actor · worlds[0].actorId · unknown_actor · Welt w-muster0000v1a
+6 A: warning: [Sicherung] glimmer: bad_place · drafts[0].place.palette[0] · air_first · Ort muster.stollen
+N E: error: Failed to load resource: net::ERR_FAILED
+N E: error: Failed to load resource: net::ERR_FAILED
+N E: error: Failed to load resource: net::ERR_FAILED

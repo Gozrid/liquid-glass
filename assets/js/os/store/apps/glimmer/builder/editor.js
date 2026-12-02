@@ -1,5 +1,6 @@
-// editor.js — Glimmertal-Baumeister: Ort bearbeiten, frei bauen, Rundgang, sichern, Export/Import. Eigentümer: Baumeister (B).
-// Vertrag: technik.md 8.9. Zeichnet über die gemeinsame Spielfläche (stage.js) mit demselben Renderer und derselben Kollision
+// editor.js — Glimmertal-Baumeister: Ort bearbeiten, frei bauen, Rundgang, Flächen versetzen, sichern, Export/Import.
+// Eigentümer: Baumeister (B). Vertrag: technik.md 8.9 und 11.7. Exporte: mountEditor, REACH, FLY_SPEED, EDITOR_MODES,
+// ANCHOR_NAMES, PAGE_SIZE, SELECT_KEYS, editorPalette. Zeichnet über die gemeinsame Spielfläche (stage.js) mit demselben Renderer und derselben Kollision
 // wie die Partie. Kennt weder Sitzung noch Netz: Ablage, Welt-Metadaten und Rückwege kommen als Parameter.
 //
 // mountEditor(root, { blocks, shipped, origin, drafts, meta, onBack, onTestWorld }) → { dispose, debug }
@@ -20,13 +21,21 @@
 // (Rundgang: stepActor + moveBody + BODY, Schulterkamera mit sichtbarer Figur, V wechselt die Kamera). In beiden lässt sich
 // setzen und abbauen, Reichweite REACH (Auge bis Zellmitte).
 // Abbauen: Zelle des Bauplans → entfernen (Untergrund erscheint), nur Untergrund → ausdrückliche Luftzelle. Außerhalb der
-// Ortsgröße ändert sich nichts, der Editor meldet es. Setzen schreibt den gewählten Block der Palette (alle festen Blöcke).
+// Ortsgröße ändert sich nichts, der Editor meldet es. Setzen schreibt den gewählten Block der Palette.
+// Palette (11.7): alle Blöcke, die sich im Spiel setzen lassen (abbaubar), dazu block.water; ohne Luft, block.soil,
+// block.soil_sown und block.seeds. Die Schnellleiste zeigt sie in Seiten zu PAGE_SIZE (Knöpfe ‹ › oder Taste N).
 // Anker: alle als Marken (kind 'anchor'); „Anker hierher“ versetzt den gewählten auf die Zelle über dem Zielblock.
+// Flächenauswahl (11.7): Werkzeug „Auswahl“ (Knopf oder F). Dann setzt Abbauen (Linksklick, Touch „Abbauen“, Q oder „Ecke 1“)
+// die erste und Setzen (Rechtsklick, Touch „Setzen“, E oder „Ecke 2“) die zweite Ecke am Zielblock. Der Quader lässt sich
+// bis zum höchsten Block über seiner Grundfläche erweitern („Bis oben“ oder H: so umfasst eine Auswahl am Boden ein ganzes
+// Haus samt Dach), in der Vorschau verschieben (Pfeile der Auswahlleiste oder I J K L waagrecht relativ zum Blick, U hoch, O runter) und mit
+// „Versetzen“ (Eingabetaste) samt seiner Anker als EIN zurücknehmbarer Schritt versetzen (moveChange aus draft.js). Die
+// Auswahl wandert mit. X oder „Aufheben“ verwirft sie. Marken: Ecken der Auswahl weiß, Ecken des Ziels gelb, Anker im Ziel.
 
 import { h } from '../../../../../core/util.js';
 import { style, download } from '../../../../kit.js';
 import { validatePlace, encodePlace, decodePlace, PLACE_FILE, inSize, placeToWorld, worldToPlace, posKey } from '../place-format.js';
-import { createDraft } from './draft.js';
+import { createDraft, boxOf, boxCells, inBox, moveChange } from './draft.js';
 import { createWorld } from '../world/chunks.js';
 import { moveBody, solidAt, BODY } from '../world/collision.js';
 import { stepActor, eyeOf, lookDir, forwardOf, rightOf, bodyOverlapsCell, PITCH_LIMIT, MAX_DT } from '../sim/movement.js';
@@ -40,11 +49,25 @@ export const REACH = 8;
 export const FLY_SPEED = 8;
 export const EDITOR_MODES = Object.freeze(['build', 'walk']);
 export const ANCHOR_NAMES = Object.freeze({ spawn: 'Startplatz', door: 'Tür', path: 'Weg' });
+/** Plätze je Seite der Palette (eine Schnellleiste). */
+export const PAGE_SIZE = 9;
+/** Tasten der Flächenauswahl und der Palette (KeyboardEvent.code), zusätzlich zu EDITOR_KEYS aus ui/input.js. */
+export const SELECT_KEYS = Object.freeze({
+  tool: 'KeyF', cornerA: 'KeyQ', cornerB: 'KeyE', top: 'KeyH', clear: 'KeyX', move: 'Enter, NumpadEnter',
+  fwd: 'KeyI', back: 'KeyK', left: 'KeyJ', right: 'KeyL', up: 'KeyU', down: 'KeyO', page: 'KeyN',
+});
+const KEY_ACT = {
+  KeyF: 'select', KeyQ: 'sel-a', KeyE: 'sel-b', KeyH: 'sel-top', KeyX: 'sel-clear', Enter: 'sel-move', NumpadEnter: 'sel-move',
+  KeyI: 'sel-fwd', KeyK: 'sel-back', KeyJ: 'sel-left', KeyL: 'sel-right', KeyU: 'sel-up', KeyO: 'sel-down', KeyN: 'page-next',
+};
+/** Blöcke der Palette in Tabellenfolge: setzbar (abbaubar) oder Wasser, ohne Luft (11.7). */
+export const editorPalette = (blocks) => blocks.list.filter((d) => d.id !== AIR && (d.breakable || d.id === WATER)).map((d) => d.id);
 
 const PHYSICS = { moveBody, BODY };
 const ME = 'baumeister';
 const MSG_MS = 6000;
 const AIR = 'block.air';
+const WATER = 'block.water';
 
 const ICONS = {
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
@@ -57,6 +80,20 @@ const ICONS = {
   reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/>',
   test: '<path d="M7 4h10"/><path d="M9 4v6l-5 9a1 1 0 0 0 1 1.5h14a1 1 0 0 0 1-1.5l-5-9V4"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  select: '<path d="M4 8V4h4"/><path d="M16 4h4v4"/><path d="M20 16v4h-4"/><path d="M8 20H4v-4"/><path d="M9 9h6v6H9z"/>',
+  'sel-a': '<path d="M5 19V5h14"/><circle cx="5" cy="5" r="2"/>',
+  'sel-b': '<path d="M19 5v14H5"/><circle cx="19" cy="19" r="2"/>',
+  'sel-top': '<path d="M5 20h14"/><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/>',
+  'sel-left': '<path d="M14 6l-6 6 6 6"/>',
+  'sel-right': '<path d="M10 6l6 6-6 6"/>',
+  'sel-fwd': '<path d="M6 14l6-6 6 6"/>',
+  'sel-back': '<path d="M6 10l6 6 6-6"/>',
+  'sel-up': '<path d="M12 19V5"/><path d="M7 10l5-5 5 5"/>',
+  'sel-down': '<path d="M12 5v14"/><path d="M7 14l5 5 5-5"/>',
+  'sel-move': '<path d="M5 12h14"/><path d="M15 8l4 4-4 4"/><path d="M5 6v12"/>',
+  'sel-clear': '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
+  'page-prev': '<path d="M14 6l-6 6 6 6"/>',
+  'page-next': '<path d="M10 6l6 6-6 6"/>',
 };
 
 style('glimmer-editor', `
@@ -85,7 +122,16 @@ style('glimmer-editor', `
 .glim-ed-state[data-state="dirty"] { background: #ffd27a; color: #2a1d00; text-shadow: none; }
 .glim-ed-state[data-state="saved"] { background: rgba(120, 210, 110, .55); }
 .glim-ed-state[data-state="saving"] { background: rgba(255, 255, 255, .25); }
-.glim-ed-msg { position: absolute; left: 8px; top: calc(var(--glim-ed-bar, 60px) + 14px); max-width: min(92%, 520px); padding: 8px 12px; border-radius: 12px;
+.glim-ed-btn[data-act="select"][aria-pressed="true"] { background: rgba(255, 214, 120, .5); }
+.glim-ed-page { min-width: 74px; justify-content: center; }
+.glim-ed-selbar { position: absolute; left: 8px; top: calc(var(--glim-ed-bar, 60px) + 14px); max-width: calc(100% - 16px); display: flex;
+  flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(40, 30, 6, .74);
+  box-shadow: 0 0 0 1px rgba(255, 214, 120, .55), 0 4px 18px rgba(0, 0, 0, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.glim-ed-selbar[hidden] { display: none; }
+.glim-play:has(.glim-touch) .glim-ed-selbar { max-width: calc(100% - 300px); }
+.glim-ed-selinfo { padding: 0 8px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+.glim-ed-btn[data-act="sel-move"] { background: rgba(255, 214, 120, .42); }
+.glim-ed-msg { position: absolute; left: 8px; top: calc(var(--glim-ed-bar, 60px) + var(--glim-ed-sel, 0px) + 14px); max-width: min(92%, 520px); padding: 8px 12px; border-radius: 12px;
   background: rgba(10, 16, 26, .78); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22), 0 4px 18px rgba(0, 0, 0, .35); text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
   opacity: 0; transition: opacity .2s; pointer-events: none; }
 .glim-ed-msg.is-on { opacity: 1; }
@@ -100,7 +146,7 @@ style('glimmer-editor', `
 .glim-ed-card b { display: block; font-size: 16px; margin-bottom: 6px; }
 .glim-ed-card p { margin: 0 0 14px; line-height: 1.4; }
 .glim-ed-card div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-@container (max-width: 980px) { .glim-ed-btn:not([data-act="mode"]) span { display: none; } .glim-ed-sel { max-width: 124px; } .glim-ed-help { display: none; } }
+@container (max-width: 980px) { .glim-ed-btn:not([data-act="mode"]):not([data-act="sel-move"]) span { display: none; } .glim-ed-sel { max-width: 124px; } .glim-ed-help { display: none; } }
 @media (prefers-reduced-motion: reduce) { .glim-ed-btn, .glim-ed-msg { transition: none; } }
 `);
 
@@ -109,11 +155,12 @@ const icon = (name) => h('span', { html: `<svg viewBox="0 0 24 24" aria-hidden="
 
 export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBack = () => {}, onTestWorld = () => {} }) {
   const at = [origin[0], origin[1], origin[2]];
-  const palette = blocks.list.filter((d) => d.solid && d.id !== AIR).map((d) => d.id);
+  const palette = editorPalette(blocks);
+  const pages = Math.max(1, Math.ceil(palette.length / PAGE_SIZE));
   let draft = createDraft(shipped, blocks);
   const placesOf = () => [{ origin: [...at], place: draft.toPlace() }];
   const world = createWorld({ meta, places: placesOf(), blocks });
-  const stage = createStage({ root, blocks, world, mode: 'first', label: 'Baumeister: Ort bearbeiten', dataset: { view: 'builder' } });
+  const stage = createStage({ root, blocks, world, mode: 'first', stillWater: true, label: 'Baumeister: Ort bearbeiten', dataset: { view: 'builder' } });
   const { el, camera } = stage;
   el.dataset.state = 'loading';
   el.dataset.mode = 'build';
@@ -131,7 +178,8 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   const axes = { right: 0, forward: 0, up: 0, jump: false };
   let pos = [0, 0, 0];                     // Fußpunkt; in der Bauart liegt das Auge BODY.eye darüber
   let motion = { vel: [0, 0, 0], onGround: false };
-  let slot = Math.max(0, palette.indexOf('block.stone'));
+  let page = 0;                            // Seite der Palette in der Schnellleiste
+  let slot = Math.max(0, palette.indexOf('block.stone'));             // Platz auf der Seite
   let target = null;
   let aimMode = 'break';
   let selected = 'spawn.1';
@@ -139,6 +187,10 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   let saving = null;
   let lastMsg = { text: '', kind: '', n: 0 };      // n zählt die Meldungen (für Prüfungen)
   let anchorMarks = [];
+  let tool = 'build';                      // 'build' · 'select' (Flächenauswahl)
+  let sel = null;                          // { a, b } lokale Ecken; b fehlt, solange nur eine gesetzt ist
+  let shift = [0, 0, 0];                   // Versatz der Vorschau
+  let selMarks = [];
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
 
@@ -155,16 +207,39 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     reset: btn('reset', 'Zurücksetzen', 'Auf den mitgelieferten Ort zurücksetzen (zurücknehmbar)'),
     test: btn('test', 'Testwelt', 'Testwelt mit diesem Entwurf anlegen'),
     back: btn('back', 'Menü', 'Zurück zum Startmenü'),
+    select: btn('select', 'Auswahl', 'Fläche auswählen und versetzen (F)'),
+    pagePrev: btn('page-prev', '', 'Vorige Blockseite'),
+    pageNext: btn('page-next', '', 'Nächste Blockseite (N)'),
   };
+  b.select.setAttribute('aria-pressed', 'false');
+  const pagePill = h('span.glim-ed-pill.glim-ed-page', { dataset: { page: '1' }, title: 'Seite der Palette' }, 'Blöcke 1/1');
+  const sb = {
+    a: btn('sel-a', 'Ecke 1', 'Erste Ecke am Zielblock setzen (Q, Abbauen)'),
+    b: btn('sel-b', 'Ecke 2', 'Zweite Ecke am Zielblock setzen (E, Setzen)'),
+    top: btn('sel-top', 'Bis oben', 'Auswahl bis zum höchsten Block darüber erweitern (H)'),
+    left: btn('sel-left', '', 'Auswahl nach links schieben (J)'),
+    fwd: btn('sel-fwd', '', 'Auswahl nach vorn schieben (I)'),
+    back: btn('sel-back', '', 'Auswahl nach hinten schieben (K)'),
+    right: btn('sel-right', '', 'Auswahl nach rechts schieben (L)'),
+    up: btn('sel-up', 'Hoch', 'Auswahl nach oben schieben (U)'),
+    down: btn('sel-down', 'Runter', 'Auswahl nach unten schieben (O)'),
+    move: btn('sel-move', 'Versetzen', 'Auswahl samt Ankern an die Vorschau versetzen (Eingabetaste)'),
+    clear: btn('sel-clear', 'Aufheben', 'Auswahl aufheben (X)'),
+  };
+  const selInfo = h('span.glim-ed-selinfo', { role: 'status', 'aria-live': 'polite', dataset: { size: '', shift: '0,0,0' } }, '');
   const statePill = h('span.glim-ed-pill.glim-ed-state', { role: 'status', 'aria-live': 'polite', dataset: { state: 'loading' } }, 'lädt …');
   const anchorSel = h('select.glim-ed-sel', { dataset: { field: 'anchor' }, 'aria-label': 'Anker wählen', title: 'Anker wählen' });
   const file = h('input', { type: 'file', accept: `.place,.json,application/json,text/plain`, hidden: true, tabIndex: -1, dataset: { field: 'import' } });
   const sep = () => h('span.glim-ed-sep', { 'aria-hidden': 'true' });
   const bar = h('div.glim-ed-bar', { role: 'toolbar', 'aria-label': 'Baumeister' },
-    b.undo, b.redo, sep(), b.mode, sep(), anchorSel, b.anchor, sep(), b.save, statePill, b.export, b.import, b.reset, b.test, sep(), b.back, file);
+    b.undo, b.redo, sep(), b.mode, b.select, sep(), anchorSel, b.anchor, sep(), b.pagePrev, pagePill, b.pageNext, sep(),
+    b.save, statePill, b.export, b.import, b.reset, b.test, sep(), b.back, file);
+  const selBar = h('div.glim-ed-selbar', { role: 'toolbar', 'aria-label': 'Auswahl', hidden: true },
+    selInfo, sb.a, sb.b, sb.top, sep(), sb.left, sb.fwd, sb.back, sb.right, sb.up, sb.down, sep(), sb.move, sb.clear);
   const msg = h('div.glim-ed-msg', { role: 'status', 'aria-live': 'polite' });
   const help = h('div.glim-ed-help', { html: 'Klick links <kbd>abbauen</kbd>, rechts <kbd>setzen</kbd> · <kbd>WASD</kbd> bewegen · '
-    + '<kbd>Leertaste</kbd>/<kbd>Umschalt</kbd> hoch/runter · <kbd>B</kbd> Bauen/Rundgang · <kbd>1–9</kbd> Block · <kbd>Esc</kbd> Zeiger frei' });
+    + '<kbd>Leertaste</kbd>/<kbd>Umschalt</kbd> hoch/runter · <kbd>B</kbd> Bauen/Rundgang · <kbd>1–9</kbd> Block · <kbd>N</kbd> Blockseite · '
+    + '<kbd>F</kbd> Auswahl: <kbd>Q</kbd>/<kbd>E</kbd> Ecken, <kbd>H</kbd> bis oben, <kbd>I J K L U O</kbd> schieben, <kbd>Eingabe</kbd> versetzen · <kbd>Esc</kbd> Zeiger frei' });
   const askText = h('p');
   const ask = h('div.glim-ed-ask', { hidden: true, role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'Ungesicherte Änderungen' },
     h('div.glim-ed-card', h('b', 'Ungesicherte Änderungen'), askText,
@@ -172,12 +247,17 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
         h('button.glim-ed-btn', { type: 'button', dataset: { act: 'ask-cancel' } }, 'Weiterbauen'),
         h('button.glim-ed-btn', { type: 'button', dataset: { act: 'ask-discard' } }, 'Verwerfen'),
         h('button.glim-ed-btn', { type: 'button', dataset: { act: 'ask-save' } }, 'Sichern und zurück'))));
-  const ui = h('div.glim-ed', { dataset: { glimUi: '' } }, bar, msg, help, ask);
+  const ui = h('div.glim-ed', { dataset: { glimUi: '' } }, bar, selBar, msg, help, ask);
   el.append(ui);
-  const placeBar = () => { if (!disposed) ui.style.setProperty('--glim-ed-bar', `${Math.round(bar.offsetHeight)}px`); };
+  const placeBar = () => {
+    if (disposed) return;
+    ui.style.setProperty('--glim-ed-bar', `${Math.round(bar.offsetHeight)}px`);
+    ui.style.setProperty('--glim-ed-sel', selBar.hidden ? '0px' : `${Math.round(selBar.offsetHeight) + 6}px`);
+  };
   placeBar();
   const barObserver = new ResizeObserver(placeBar);
   barObserver.observe(bar);
+  barObserver.observe(selBar);
 
   ui.addEventListener('click', (e) => {
     const t = e.target.closest?.('[data-act]');
@@ -207,6 +287,15 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
       case 'reset': return reset();
       case 'test': return testWorld();
       case 'back': return back();
+      case 'select': return setTool(tool === 'select' ? 'build' : 'select');
+      case 'sel-a': return corner('a');
+      case 'sel-b': return corner('b');
+      case 'sel-top': return toTop();
+      case 'sel-left': case 'sel-right': case 'sel-fwd': case 'sel-back': case 'sel-up': case 'sel-down': return nudge(act.slice(4));
+      case 'sel-move': return moveSelection();
+      case 'sel-clear': return clearSelection(true);
+      case 'page-prev': return setPage(page - 1);
+      case 'page-next': return setPage(page + 1);
       case 'ask-cancel': hideAsk(); return null;
       case 'ask-discard': hideAsk(); onBack(); return null;
       case 'ask-save':
@@ -241,10 +330,16 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     statePill.textContent = STATE_TEXT[st];
     b.undo.disabled = !ready || !draft.canUndo;
     b.redo.disabled = !ready || !draft.canRedo;
-    for (const k of ['anchor', 'save', 'export', 'import', 'reset', 'test', 'mode']) b[k].disabled = !ready;
+    for (const k of ['anchor', 'save', 'export', 'import', 'reset', 'test', 'mode', 'select']) b[k].disabled = !ready;
     b.save.disabled = !ready || !!saving;
     b.mode.dataset.mode = mode;
     b.mode.lastChild.textContent = mode === 'build' ? 'Bauen' : 'Rundgang';
+    b.select.setAttribute('aria-pressed', String(tool === 'select'));
+    el.dataset.tool = tool;
+    pagePill.dataset.page = String(page + 1);
+    pagePill.textContent = `Blöcke ${page + 1}/${pages}`;
+    b.pagePrev.disabled = b.pageNext.disabled = pages < 2;
+    refreshSel();
   }
   function refreshAnchors() {
     const list = draft.toPlace().anchors;
@@ -259,12 +354,22 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   }
 
   // ---------- Palette ----------
-  const slots = () => palette.slice(0, 9).map((blockId) => ({ blockId, count: null }));
+  const pageList = () => palette.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+  const slots = () => pageList().map((blockId) => ({ blockId, count: null }));
+  const current = () => pageList()[slot] ?? palette[0];
   function pickSlot(n) {
-    const len = Math.min(9, palette.length);
+    const len = Math.max(1, pageList().length);
     slot = ((Number(n) || 0) % len + len) % len;
     offInput?.setSlot(slot);
     hud.setSlots(slots(), slot);
+  }
+  /** Seite der Palette wechseln (ringsum). Der Platz bleibt, soweit die Seite ihn hat. → Seite (0-basiert) */
+  function setPage(n) {
+    page = ((Number(n) || 0) % pages + pages) % pages;
+    pickSlot(Math.min(slot, pageList().length - 1));
+    refreshBar();
+    say(`Blöcke ${page + 1}/${pages}: ${pageList().map((id) => blocks.list[blocks.index[id]]?.name || id).join(', ')}`);
+    return page;
   }
 
   // ---------- Änderungen ----------
@@ -296,7 +401,7 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     const local = worldToPlace(at, cell);
     if (!inSize(draft.size, local)) { outside(); return false; }
     if (mode === 'walk' && bodyOverlapsCell(pos, cell, BODY)) { say('Da stehst du gerade selbst.'); return false; }
-    return change({ cells: [{ pos: local, blockId: palette[slot] }] });
+    return change({ cells: [{ pos: local, blockId: current() }] });
   }
   function anchorAt(hit) {
     const a = selected ? draft.anchor(selected) : null;
@@ -311,6 +416,7 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   function act_(name) {
     if (name === 'break' || name === 'place') aimMode = name;
     if (!ready) { say('Der Entwurf wird noch geladen …'); return false; }
+    if (tool === 'select' && (name === 'break' || name === 'place')) return corner(name === 'break' ? 'a' : 'b');
     if (!target) { if (name === 'anchor') say('Zuerst einen Block anvisieren.'); return false; }
     if (name === 'break') return breakAt(target.hit);
     if (name === 'place') return target.adjacent ? placeAt(target.adjacent) : (say('Hier lässt sich nichts setzen.'), false);
@@ -345,6 +451,140 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     const done = replaceWith(validatePlace(shipped, blocks));
     say(done ? 'Auf den mitgelieferten Ort zurückgesetzt. „Zurücknehmen“ holt den vorigen Stand zurück.' : 'Der Entwurf entspricht schon dem mitgelieferten Ort.');
     return done;
+  }
+
+  // ---------- Flächenauswahl und Versetzen (technik.md 11.7) ----------
+  const addV = (p, d) => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+  const selBox = () => (sel ? boxOf(sel.a, sel.b || sel.a) : null);
+  const zero = (v) => v[0] === 0 && v[1] === 0 && v[2] === 0;
+  function setTool(next) {
+    if (next !== 'build' && next !== 'select') return tool;
+    if (next === tool) return tool;
+    tool = next;
+    if (tool === 'build') clearSelection(false);
+    aimMode = 'break';
+    refreshBar();
+    placeBar();
+    say(tool === 'select'
+      ? 'Auswahl: Abbauen setzt Ecke 1, Setzen Ecke 2. Dann schieben und „Versetzen“.'
+      : 'Bauen: Abbauen und Setzen wirken wieder auf Blöcke.');
+    return tool;
+  }
+  /** Ecke 'a' oder 'b' auf den Zielblock legen. → true, wenn sich die Auswahl geändert hat */
+  function corner(which) {
+    if (!ready) { say('Der Entwurf wird noch geladen …'); return false; }
+    if (tool !== 'select') setTool('select');
+    if (!target) { say('Zuerst einen Block anvisieren.'); return false; }
+    const local = worldToPlace(at, target.hit);
+    if (!inSize(draft.size, local)) { outside(); return false; }
+    if (!sel) sel = { a: local, b: null };
+    else if (which === 'a') sel = { a: local, b: sel.b };
+    else sel = { a: sel.a, b: local };
+    shift = [0, 0, 0];
+    refreshSel();
+    const box = selBox();
+    say(`Ecke ${which === 'a' ? 1 : 2} bei ${local.join(', ')} · Auswahl ${dims(box)} (${boxCells(box)} Zellen).`);
+    return true;
+  }
+  const dims = (box) => [0, 1, 2].map((i) => box.max[i] - box.min[i] + 1).join(' × ');
+  /** Richtung der Vorschau relativ zum Blick, auf die nächste Achse gerundet. */
+  function axisOf(dir) {
+    if (dir === 'up') return [0, 1, 0];
+    if (dir === 'down') return [0, -1, 0];
+    const v = dir === 'fwd' || dir === 'back' ? forwardOf(look.yaw) : rightOf(look.yaw);
+    const s = dir === 'back' || dir === 'left' ? -1 : 1;
+    return Math.abs(v[0]) >= Math.abs(v[2]) ? [Math.sign(v[0]) * s, 0, 0] : [0, 0, Math.sign(v[2]) * s];
+  }
+  /** Auswahl nach oben bis zum höchsten Block des Entwurfs über ihrer Grundfläche erweitern. → true, wenn sie gewachsen ist */
+  function toTop() {
+    if (!ready) return false;
+    const box = selBox();
+    if (!box) { say('Erst eine Fläche auswählen: Ecke 1 und Ecke 2 setzen.'); return false; }
+    let top = box.max[1];
+    for (let y = draft.size[1] - 1; y > top; y--) {
+      let hit = false;
+      for (let x = box.min[0]; x <= box.max[0] && !hit; x++) for (let z = box.min[2]; z <= box.max[2] && !hit; z++) hit = draft.blockAt([x, y, z]) !== null;
+      if (hit) { top = y; break; }
+    }
+    if (top === box.max[1]) { say('Über der Auswahl liegt kein Block mehr.'); return false; }
+    sel = { a: [...box.min], b: [box.max[0], top, box.max[2]] };
+    shift = [0, 0, 0];
+    refreshSel();
+    const next = selBox();
+    say(`Auswahl reicht bis Höhe ${top}: ${dims(next)} (${boxCells(next)} Zellen).`);
+    return true;
+  }
+  /** Vorschau um einen Block schieben. → true, wenn sie sich bewegt hat */
+  function nudge(dir) {
+    if (!ready) return false;
+    const box = selBox();
+    if (!box) { say('Erst eine Fläche auswählen: Ecke 1 und Ecke 2 setzen.'); return false; }
+    const next = addV(shift, axisOf(dir));
+    const size = draft.size;
+    if (!inSize(size, addV(box.min, next)) || !inSize(size, addV(box.max, next))) {
+      say(`Weiter geht es nicht: Das Ziel ragt aus dem Ort „${draft.id}“ (${size.join(' × ')}).`);
+      return false;
+    }
+    shift = next;
+    refreshSel();
+    return true;
+  }
+  /** Auswahl samt Ankern an die Vorschau versetzen: ein Schritt. → true, wenn sich der Entwurf geändert hat */
+  function moveSelection() {
+    if (!ready) return false;
+    const box = selBox();
+    if (!box) { say('Erst eine Fläche auswählen: Ecke 1 und Ecke 2 setzen.'); return false; }
+    if (zero(shift)) { say('Die Vorschau steht noch an derselben Stelle: erst schieben, dann versetzen.'); return false; }
+    let c;
+    try { c = moveChange(draft, box, shift); } catch (err) { say(err?.message || String(err), 'error'); return false; }
+    const moved = c.anchors.map((a) => a.id);
+    const done = change(c);
+    if (!done) { if (!c.cells.length && !c.anchors.length) say('An der Vorschau sieht schon alles genauso aus.'); return false; }
+    const by = shift;
+    sel = { a: addV(sel.a, by), b: addV(sel.b || sel.a, by) };
+    shift = [0, 0, 0];
+    refreshSel();
+    say(`Versetzt um ${by.join(', ')}: ${c.cells.length} Zellen${moved.length ? `, Anker ${moved.join(', ')}` : ''}. „Zurücknehmen“ holt alles in einem Schritt zurück.`);
+    return true;
+  }
+  function clearSelection(tell) {
+    const had = !!sel;
+    sel = null;
+    shift = [0, 0, 0];
+    refreshSel();
+    if (tell) say(had ? 'Auswahl aufgehoben.' : 'Es gibt keine Auswahl.');
+    return had;
+  }
+  /** Leiste, Kennungen und Marken der Auswahl nachziehen. */
+  function refreshSel() {
+    const box = selBox();
+    const show = tool === 'select';
+    if (selBar.hidden === show) { selBar.hidden = !show; placeBar(); }
+    selInfo.dataset.size = box ? dims(box).replaceAll(' × ', 'x') : '';
+    selInfo.dataset.shift = shift.join(',');
+    selInfo.textContent = !box ? 'Ecke 1 und 2 setzen' : `${dims(box)}${zero(shift) ? '' : ` · Versatz ${shift.join(', ')}`}`;
+    for (const k of ['top', 'left', 'fwd', 'back', 'right', 'up', 'down', 'clear']) sb[k].disabled = !ready || !box;
+    sb.move.disabled = !ready || !box || zero(shift);
+    sb.a.disabled = sb.b.disabled = !ready;
+    el.dataset.selection = box ? `${box.min.join(',')}:${box.max.join(',')}` : '';
+    selMarks = [];
+    if (!show || !box) return;
+    const frames = (bx, kind) => {
+      const seen = new Set();
+      for (const x of [bx.min[0], bx.max[0]]) for (const y of [bx.min[1], bx.max[1]]) for (const z of [bx.min[2], bx.max[2]]) {
+        const k = `${x},${y},${z}`;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        selMarks.push({ pos: placeToWorld(at, [x, y, z]), kind });
+      }
+    };
+    frames(box, 'hit');
+    if (!zero(shift)) {
+      frames({ min: addV(box.min, shift), max: addV(box.max, shift) }, 'adjacent');
+      for (const a of draft.anchors()) {
+        if (inBox(box, a.pos)) selMarks.push({ pos: placeToWorld(at, addV(a.pos, shift)), kind: 'anchor', anchorKind: a.kind, active: false });
+      }
+    }
   }
 
   // ---------- Sichern, Export, Import, Testwelt, Rückweg ----------
@@ -543,8 +783,27 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
       else if (name === 'mode') setMode(mode === 'build' ? 'walk' : 'build');
       else if (name === 'break' || name === 'place') act_(name);
     },
-  }, { editor: true, slots: Math.min(9, palette.length) });
+  }, { editor: true, slots: Math.min(PAGE_SIZE, palette.length) });
   pickSlot(slot);
+
+  // Tasten der Flächenauswahl und der Palette. input.js belegt sie im Editor nicht (technik.md 8.6, 9.10). Gelauscht wird an
+  // der Spielfläche: Die Tasten wirken, solange der Fokus in ihr liegt (Zeichenfläche oder Leiste), wie nach jedem Klick.
+  const keyActive = (e) => {
+    if (disposed || !ready || !ask.hidden || e.metaKey || e.ctrlKey || e.altKey) return false;
+    const t = e.target;
+    if (t?.closest?.('input, select, textarea, [contenteditable=""], [contenteditable="true"]')) return false;
+    if (ui.contains(t) && (e.code === 'Enter' || e.code === 'NumpadEnter')) return false;   // Eingabe gehört dem Knopf
+    return true;
+  };
+  const onKey = (e) => {
+    const act = KEY_ACT[e.code];
+    if (!act || !keyActive(e)) return;
+    if (act === 'sel-move' && tool !== 'select') return;
+    e.preventDefault();
+    if (e.repeat && !/^sel-(left|right|fwd|back|up|down)$/.test(act)) return;
+    command(act);
+  };
+  el.addEventListener('keydown', onKey);
 
   // ---------- Bildschleife ----------
   function frame(now) {
@@ -557,10 +816,11 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     if (dt > 0) { if (mode === 'build') fly(dt); else walk(dt); }
     const cam = stage.look({ pos, yaw: look.yaw, pitch: look.pitch });
     target = ready ? aim(cam) : null;
-    const ziel = target ? { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' } : null;
+    const ziel = target ? { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: tool !== 'select' && aimMode === 'place' && target.canPlace ? 'place' : 'break' } : null;
+    if (ziel && tool === 'select') ziel.verb = 'Ecke';
     hud.setTarget(ziel);
     const actors = mode === 'walk' && camera.mode !== 'first' ? [{ id: ME, slot: 1, pos, yaw: look.yaw, pitch: look.pitch }] : [];
-    stage.draw({ actors, marks: [...targetMarks(ziel), ...anchorMarks], time: now / 1000 });
+    stage.draw({ actors, marks: [...targetMarks(ziel), ...anchorMarks, ...selMarks], time: now / 1000 });
     frames += 1;
   }
 
@@ -608,6 +868,7 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     if (disposed) return;
     disposed = true;
     cancelAnimationFrame(raf);
+    el.removeEventListener('keydown', onKey);
     try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
     offInput = null;
     try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
@@ -634,8 +895,26 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     setPose({ pos: p = pos, yaw = look.yaw, pitch = look.pitch } = {}) { pos = [p[0], p[1], p[2]]; look.yaw = yaw; look.pitch = clamp(pitch, -PITCH_LIMIT, PITCH_LIMIT); motion = { vel: [0, 0, 0], onGround: false }; },
     target: () => (target ? { ...target, hit: [...target.hit], adjacent: target.adjacent && [...target.adjacent] } : null),
     act: act_,
-    pick(blockId) { const i = palette.indexOf(blockId); if (i >= 0) pickSlot(i); return palette[slot]; },
-    selected: () => palette[slot],
+    pick(blockId) {
+      const i = palette.indexOf(blockId);
+      if (i >= 0) { page = Math.floor(i / PAGE_SIZE); pickSlot(i % PAGE_SIZE); refreshBar(); }
+      return current();
+    },
+    selected: () => current(),
+    page: () => page,
+    setPage,
+    tool: () => tool,
+    setTool,
+    corner,
+    toTop,
+    nudge,
+    moveSelection,
+    clearSelection: () => clearSelection(true),
+    selection: () => {
+      const box = selBox();
+      return { tool, a: sel?.a ? [...sel.a] : null, b: sel?.b ? [...sel.b] : null, box: box && { min: [...box.min], max: [...box.max] }, shift: [...shift] };
+    },
+    selMarks: () => selMarks.map((m) => ({ ...m, pos: [...m.pos] })),
     selectAnchor(id) { selected = id; refreshAnchors(); return selected; },
     anchor: () => selected,
     anchorMarks: () => anchorMarks.map((m) => ({ ...m, pos: [...m.pos] })),

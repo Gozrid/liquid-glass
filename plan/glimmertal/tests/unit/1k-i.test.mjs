@@ -76,19 +76,29 @@ test('Kapitelwelt: was die Sitzung für die Hofprobe anlegt, besteht den Codec u
   const chapter = CHAPTERS.fadenprobe;
   const args = chapterWorld(chapter);
   assert.deepEqual(args.places.map((p) => p.place.id), ['weidenhang', 'stollen', 'hofprobe'], 'der Ort der Hofprobe liegt nach dem Stollen');
-  assert.deepEqual(args.records, { story: { fadenprobe: { step: 'faden', done: [] } }, ability: { thread: { from: 'fadenprobe' }, farm: { from: 'fadenprobe' } } });
+  // Seit Phase 2 beginnt auch die Hofprobe auf Inhaltsstand 2 (technik.md 11.11): Münzen, Tagesdatensätze, Werkzeug je Figur.
+  // Die Saat gehört nicht zur Ausstattung, sie liegt im Bündel und soll geholt werden.
+  const day = { main: { day: 1 } };
+  assert.deepEqual(args.records, {
+    purse: { main: { coins: WORLD.kit.coins } }, calendar: day, farmday: day, tradeday: day,
+    story: { fadenprobe: { step: 'faden', done: [] } }, ability: { thread: { from: 'fadenprobe' }, farm: { from: 'fadenprobe' } },
+  });
+  const tools = { 'item.tool.hoe.wood': 1, 'item.tool.can.wood': 1 };
+  assert.deepEqual(args.startItems, { ...chapter.world.startItems, ...tools });
+  assert.deepEqual(args.bar, [...startBar().slice(0, 4), ...Object.keys(tools), null, null, null]);
+  assert.equal(args.content, WORLD.content);
   assert.notEqual(args.places[2].place, chapter.world.places[0].place, 'Kopie, nicht das eingefrorene Kapitel');
-  const cp = newWorld({ generator: WORLD.generator, bounds: WORLD.bounds, ...args, bar: startBar(), looks: DEFAULT_LOOKS });
+  const cp = newWorld({ generator: WORLD.generator, bounds: WORLD.bounds, ...args, looks: DEFAULT_LOOKS });
   assert.equal(cp.seed, chapter.world.seed);
-  assert.equal(cp.records.world.info.name, 'Hofprobe');
+  assert.deepEqual(cp.records.world.info, { name: 'Hofprobe', content: WORLD.content });
   const checked = validateWorld(cp, { blocks, validatePlace });
   assert.equal(await hashState(checked), await hashState(cp), 'schon kanonisch');
   assert.deepEqual(decodeWorld(encodeWorld(cp), { blocks, validatePlace }), checked, 'Datei-Export und Abgleich tragen die Hofprobe');
   assert.equal(chapterOf(cp), chapter);
-  for (const a of Object.values(cp.actors)) assert.deepEqual(inventoryOf(cp, a.id).items, chapter.world.startItems);
+  for (const a of Object.values(cp.actors)) assert.deepEqual(inventoryOf(cp, a.id).items, args.startItems);
 
   // Zwei Welten aus demselben Kapitel: gleiche Landschaft, verschiedene Kennung
-  const again = newWorld({ generator: WORLD.generator, bounds: WORLD.bounds, ...chapterWorld(chapter), bar: startBar(), looks: DEFAULT_LOOKS });
+  const again = newWorld({ generator: WORLD.generator, bounds: WORLD.bounds, ...chapterWorld(chapter), looks: DEFAULT_LOOKS });
   assert.notEqual(again.worldId, cp.worldId);
   assert.deepEqual(again.places, cp.places);
 
@@ -182,7 +192,7 @@ test('Ganze Folge mit den echten Regeln von S, F und G: Ergebnis, Revision, Schr
   assert.deepEqual([more.result.accepted, more.result.reason, more.result.rev], [false, 'not_tillable', 31]);
 });
 
-test('Reguläre Welt: Faden und Hof bleiben gesperrt, kein story-Datensatz entsteht', () => {
+test('Reguläre Welt: der Faden bleibt gesperrt, Hacken geht ab Phase 2 ohne Freischaltung (11.3), kein story-Datensatz entsteht', () => {
   const fix = hofprobe();
   const t = pair(hofprobeCheckpoint(fix, { locked: true }), fix.config);
   let ran = 0;
@@ -197,7 +207,8 @@ test('Reguläre Welt: Faden und Hof bleiben gesperrt, kein story-Datensatz entst
   const s = t.host.sim.readState();
   assert.equal(s.records.story, undefined);
   assert.equal(s.records.thread, undefined);
-  assert.equal(s.records.field, undefined);
+  assert.deepEqual(s.records.field, { '1,0,1': { pos: [1, 0, 1], tilled: 0 } }, 'ab Phase 2: Hacken ohne Freischaltung (11.3)');
+  assert.equal(t.host.world.getBlock(1, 0, 1), 'block.soil');
   assert.equal(chapterView(CHAPTERS.fadenprobe, { records: s.records, actors: s.actors }, 'a'), null);
 });
 

@@ -85,13 +85,14 @@ try {
   t.check('Editor öffnet mit dem Hof (ohne Entwurf: mitgelieferter Ort, Bauart)', open.state === 'clean' && open.mode === 'build' && open.same, `${open.state}, ${open.mode}`);
   t.check('Welt ist aufgebaut (stage.stats: Teilstücke, Dreiecke, keine offenen Aufträge)', open.chunks > 50 && open.tris > 1000, `${open.chunks} Teilstücke`);
   t.check('Hof steht in der Welt: Tür frei, Wegstart Stein, Hausecke Stein', open.door === 'block.air' && open.pathStart === 'block.stone' && open.corner === 'block.stone');
-  t.check('alle fünf Anker der Welt sind als Marken (kind anchor) mit Ankerart vorhanden',
-    open.marks.length === 5 && open.anchors.every((x, i) => { const [id, kind, p] = x.split(':'); return open.marks.includes(`anchor:${kind}:${p}`) && id; }),
+  t.check('alle zehn Anker der Welt (Hof Fassung 2, 2B) sind als Marken (kind anchor) mit Ankerart vorhanden',
+    open.marks.length === 10 && open.anchors.every((x, i) => { const [id, kind, p] = x.split(':'); return open.marks.includes(`anchor:${kind}:${p}`) && id; }),
     open.marks.join(' · '));
   t.check('Werkzeugleiste vollständig, alle Ziele ≥ 44 px, als data-glim-ui gekennzeichnet',
     ['undo', 'redo', 'mode', 'anchor', 'save', 'export', 'import', 'reset', 'test', 'back'].every((k) => open.bar.some((x) => x.act === k))
       && open.bar.every((x) => x.w >= 44 && x.h >= 44 && x.ui), J(open.bar.map((x) => `${x.act}:${x.w}x${x.h}`)));
-  t.check('Palette: alle festen Blöcke ohne Mengenzahl', J(open.slots) === J(['block.grass', 'block.stone', 'block.plank', 'block.lantern', 'block.soil', 'block.soil_sown', 'block.seeds']), J(open.slots));
+  // 2B (technik.md 11.7): Palette ohne die nicht setzbaren Blöcke, mit Wasser, in Seiten zu neun; hier die erste Seite
+  t.check('Palette: erste Seite der setzbaren Blöcke ohne Mengenzahl', J(open.slots) === J(['block.grass', 'block.stone', 'block.plank', 'block.lantern', 'block.water', 'block.dirt', 'block.sand', 'block.gravel', 'block.log']), J(open.slots));
   t.check('Zurücknehmen und Wiederholen deaktiviert, solange nichts ansteht', open.undoOff && open.redoOff);
 
   // --- Hofweg versetzen über den Bedienweg ---

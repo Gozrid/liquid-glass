@@ -27,7 +27,8 @@ const SEED = 'item.seed.carrot';
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 // ---------------------------------------------------------------------------
-// Ersatzregeln mit den Gruppen aus technik.md 10.3 (bis zur Integration von S und F)
+// Ersatzregeln mit den Gruppen aus technik.md 10.3 (bis zur Integration von S und F). Ab Phase 2 (11.3) brauchen
+// farm.till und farm.sow keine Freischaltung mehr, die Ersatzregeln folgen dem (Prüfdaten locked).
 // ---------------------------------------------------------------------------
 const INVALID = { reject: 'invalid' };
 const point = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
@@ -61,7 +62,6 @@ const ersatz = {
   },
   'farm.till'(ctx, { payload }) {
     if (!hasFields(payload, ['pos']) || !isCell(payload.pos)) return INVALID;
-    if (!ctx.state.records.ability?.farm) return { reject: 'locked' };
     const far = checkTarget(ctx, payload.pos);
     if (far) return { reject: far };
     const [x, y, z] = payload.pos;
@@ -70,7 +70,6 @@ const ersatz = {
   },
   'farm.sow'(ctx, { actorId, payload }) {
     if (!hasFields(payload, ['pos', 'itemId']) || !isCell(payload.pos) || payload.itemId !== SEED) return INVALID;
-    if (!ctx.state.records.ability?.farm) return { reject: 'locked' };
     const far = checkTarget(ctx, payload.pos);
     if (far) return { reject: far };
     const key = payload.pos.join(',');

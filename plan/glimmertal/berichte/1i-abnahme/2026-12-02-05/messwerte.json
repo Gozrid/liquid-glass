@@ -1,0 +1,120 @@
+{
+  "base": "http://127.0.0.1:8011",
+  "when": "2026-12-02T19:33:27.317Z",
+  "open": {
+    "day2B": 497,
+    "day2LoadMs": 3161,
+    "day3B": 179,
+    "olderA": 190,
+    "importedC": 348
+  },
+  "sync": {
+    "day1": {
+      "ms": 255,
+      "how": "full"
+    },
+    "pauseDetectMs": 1,
+    "reconnect": {
+      "ms": 147,
+      "how": "delta",
+      "transfer": {
+        "dir": "in",
+        "mode": "delta",
+        "bytes": 564,
+        "parts": 1,
+        "done": 1,
+        "ms": 3
+      }
+    },
+    "day2": {
+      "ms": 260,
+      "howA": "delta",
+      "howB": "delta",
+      "transfer": {
+        "dir": "in",
+        "mode": "delta",
+        "bytes": 631,
+        "parts": 1,
+        "done": 1,
+        "ms": 4
+      }
+    },
+    "olderOpens": {
+      "ms": 149,
+      "howA": "delta",
+      "transfer": {
+        "dir": "in",
+        "mode": "delta",
+        "bytes": 1074,
+        "parts": 1,
+        "done": 1,
+        "ms": 3
+      }
+    },
+    "choiceShownMs": 134,
+    "chosen": {
+      "ms": 308,
+      "howA": "chosen",
+      "howB": "chosen",
+      "transfer": {
+        "dir": "in",
+        "mode": "full",
+        "bytes": 21660,
+        "parts": 2,
+        "done": 2,
+        "ms": 6
+      }
+    }
+  },
+  "save": {
+    "host": 76,
+    "guestAsk": 211,
+    "day2": 68
+  },
+  "db": {
+    "afterDay2": {
+      "a": {
+        "version": 2,
+        "stores": {
+          "worlds": {
+            "count": 1,
+            "bytes": 564
+          },
+          "snapshots": {
+            "count": 7,
+            "bytes": 43388,
+            "full": 2
+          },
+          "events": {
+            "count": 22,
+            "bytes": 12175
+          }
+        },
+        "bytes": 56127,
+        "usage": 3535339
+      },
+      "b": {
+        "version": 2,
+        "stores": {
+          "worlds": {
+            "count": 1,
+            "bytes": 649
+          },
+          "snapshots": {
+            "count": 8,
+            "bytes": 65085,
+            "full": 3
+          },
+          "events": {
+            "count": 23,
+            "bytes": 12376
+          }
+        },
+        "bytes": 78110,
+        "usage": 3598727
+      }
+    },
+    "exportBytes": 21708
+  },
+  "totalSeconds": 114
+}

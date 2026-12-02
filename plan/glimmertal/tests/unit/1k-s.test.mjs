@@ -2,7 +2,8 @@
 // thread.hold und thread.release (technik.md 10.3) mit echter Welt, Kollision und Blickstrahl auf dem Testort der
 // Hofprobe (hofprobe-v1.json). Die Folge läuft bis „a hält wieder“ samt der gesperrten Fälle (10.8 „S“).
 // seed.take und farm.till (F) ersetzt bis zur Integration ein kleines Stück, das den in der Folge erwarteten Grund aus
-// denselben Prüffunktionen ableitet (checkTarget, lightersOf, ability.farm). Den Schritt in records.story prüft G.
+// denselben Prüffunktionen ableitet (checkTarget, lightersOf). Ab Phase 2 (11.3) hackt farm.till ohne Freischaltung,
+// der Ersatz nimmt Gras dann an wie die echte Regel (Prüfdaten locked). Den Schritt in records.story prüft G.
 // Jede Revision läuft auf drei Wegen: Gastgeberin, Gastgerät (applyDelta der Simulation) und reines Nachspielen
 // (applyDelta aus state.js). Alle drei müssen danach denselben Fingerabdruck haben.
 
@@ -42,8 +43,11 @@ const farmStub = {
     if (lighters.every((id) => id === actorId)) return { reject: 'own_thread' };
     return { reject: 'stub_accepts_nothing' };                 // die Annahme liefert erst F
   },
-  'farm.till'(ctx) {
-    return ctx.state.records.ability?.farm ? { reject: 'stub_accepts_nothing' } : { reject: 'locked' };
+  'farm.till'(ctx, { payload }) {                             // ab Phase 2 ohne Freischaltung (11.3)
+    const why = checkTarget(ctx, payload?.pos);
+    if (why) return { reject: why };
+    if (ctx.world.getBlock(...payload.pos) !== 'block.grass') return { reject: 'not_tillable' };
+    return { blocks: [{ pos: [...payload.pos], blockId: 'block.soil' }], records: [{ collection: 'field', id: payload.pos.join(','), value: { pos: [...payload.pos], tilled: ctx.state.clock.tick } }] };
   },
 };
 const RULES = Object.freeze({ ...baseRules, ...farmStub });
@@ -162,7 +166,7 @@ test('Folge der Hofprobe bis „a hält wieder“: Ergebnisse, Revisionen und Fa
   assert.deepEqual(applyDeltas(hofprobeCheckpoint(fix), t.deltas).records, end.records, 'applyDeltas in einem Zug');
 });
 
-test('Gesperrt: ohne ability.thread lehnt thread.hold mit locked ab (und farm.till im Ersatz ohne ability.farm)', async () => {
+test('Gesperrt: ohne ability.thread lehnt thread.hold mit locked ab (farm.till geht ab Phase 2 ohne Freischaltung)', async () => {
   const fix = hofprobe();
   const { t, ran } = await runScript(hofprobeCheckpoint(fix, { locked: true }), fix.locked);
   assert.equal(ran, 2);
@@ -337,8 +341,8 @@ test('Registrierung und Gründe wie 10.3, Reinheit von sim/thread.js', () => {
   assert.ok(Object.isFrozen(TR.threadRules) && Object.isFrozen(baseRules));
   for (const kind of Object.keys(TR.threadRules)) assert.equal(baseRules[kind], TR.threadRules[kind], kind);
   for (const kind of ['seed.take', 'farm.till', 'farm.sow']) assert.equal(Object.hasOwn(baseRules, kind), false, `${kind} bringt F`);
-  assert.deepEqual(REASONS.slice(13), ['locked', 'no_sight', 'not_lit', 'own_thread', 'not_tillable', 'not_soil']);
-  assert.equal(REASONS.length, 19);
+  assert.deepEqual(REASONS.slice(13, 19), ['locked', 'no_sight', 'not_lit', 'own_thread', 'not_tillable', 'not_soil']);
+  assert.ok(REASONS.length >= 19, 'Phase 2 hängt weitere Gründe an (technik.md 11.2, unit/2s.test.mjs)');
   assert.equal(new Set(REASONS).size, REASONS.length);
   assert.ok(Object.isFrozen(REASONS));
   for (const s of [...hofprobe().steps, ...hofprobe().locked]) if (s.expect?.reason) assert.ok(REASONS.includes(s.expect.reason), s.expect.reason);

@@ -151,8 +151,9 @@ try {
   // ====================================================================
   // 3 · Zu zweit bauen
   // ====================================================================
-  // 3a · A zielt auf den Boden vor sich und setzt eine Planke (Bedienweg: Zielen + Aktion)
-  await dbg(A, (d) => d.look(0.6, -0.7));
+  // 3a · A zielt auf den Boden vor sich und setzt eine Planke (Bedienweg: Zielen + Aktion). Der Blick geht nach Südwesten
+  // auf die Wiese: Im Nordwesten steht seit Hof Fassung 2 die Versandkiste.
+  await dbg(A, (d) => d.look(2.6, -0.7));
   await frames(A, 4);
   const aim = await dbg(A, (d) => d.target());
   t.check('A: Blick auf den Boden trifft einen Block, die Zelle darüber ist frei', !!aim && aim.canPlace && aim.adjacent[1] === aim.hit[1] + 1, JSON.stringify(aim));

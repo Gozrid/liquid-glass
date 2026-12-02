@@ -1,0 +1,38 @@
+OK   Beide Profile laden Glimmertal im Store
+OK   A eröffnet, B tritt über Codes bei — 244 ms
+OK   Bach: erwartete Wasserstufen auf beiden Geräten — erwartet [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] / A [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] / B [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+OK   Bach: Wasserhash und laufender Fingerabdruck gleich — w54-a60d0b18 / w54-a60d0b18 · 63111103ca43e26674d5544c41abf7ffdaae8f6cb1ac6246df9b4dc7481a203d
+OK   54 Bachquellen, Wasserflächen und Bachklang in beiden Profilen — [{"water":{"hash":"w54-a60d0b18","cells":54,"sources":54,"chunks":3,"queued":0,"work":154},"mesh":{"chunks":3,"meshes":3,"cells":54,"quads":112},"sound":{"count":1,"loop":0.35}},{"water":{"hash":"w54-a60d0b18","cells":54,"sources":54,"chunks":3,"queued":0,"work":154},"mesh":{"chunks":3,"meshes":3,"cells":54,"quads":112},"sound":{"count":1,"loop":0.35}}]
+OK   Ebener Anfang: erwartete Wasserstufen auf beiden Geräten — erwartet [7,6,5,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] / A [7,6,5,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] / B [7,6,5,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+OK   Ebener Anfang: Wasserhash und laufender Fingerabdruck gleich — w58-5505bb38 / w58-5505bb38 · 47bd44934126f1c1c9daf74527f8782be6462cb36a3cbf58ef1808a0cfec89c7
+OK   Gefälle: erwartete Wasserstufen auf beiden Geräten — erwartet [7,6,5,4,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] / A [7,6,5,4,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] / B [7,6,5,4,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+OK   Gefälle: Wasserhash und laufender Fingerabdruck gleich — w59-a3831e07 / w59-a3831e07 · c8c2cfcf46a67a58cd9d5413e5cb717980273371d260d5119e74b0b641e1895f
+OK   Langer Auslauf: erwartete Wasserstufen auf beiden Geräten — erwartet [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0] / A [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0] / B [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0]
+OK   Langer Auslauf: Wasserhash und laufender Fingerabdruck gleich — w66-256fe268 / w66-256fe268 · d7a3e604f18723be8fa096171b2180398e2ddfd35f4b94413b385899baf85c70
+OK   Letzte nasse Zelle bei −17, danach zwei frei ausgegrabene trockene Zellen — Gastgerät nach letztem Mausklick in 48 ms im Ruhestand
+OK   Seitenarm des Gasts: erwartete Wasserstufen auf beiden Geräten — erwartet [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3] / A [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3] / B [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3]
+OK   Seitenarm des Gasts: Wasserhash und laufender Fingerabdruck gleich — w68-f021b528 / w68-f021b528 · f3c8ce1da0dbd63bd74379232392d1aa7febbd9451c2280d475841cbad684989
+OK   Seitenarm hat den Wasserfingerabdruck geändert
+OK   Beide Felder besät und ohne Kanne, zu Beginn gleich weit — [{"crop":{"by":"p-0g6e010n673x1b","id":"crop.carrot","sown":524},"pos":[-13,19,7],"tilled":522},{"crop":{"by":"p-0g6e010n673x1b","id":"crop.carrot","sown":601},"pos":[-10,19,0],"tilled":599}]
+OK   Verschlossen: erwartete Wasserstufen auf beiden Geräten — erwartet [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] / A [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] / B [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+OK   Verschlossen: Wasserhash und laufender Fingerabdruck gleich — w54-a60d0b18 / w54-a60d0b18 · 30d1b0df56635ff3b5a1fa15652849b3285acd9ab24db71dee8972c71e704d59
+OK   Verschließen stellt den ursprünglichen Bachhash wieder her — w54-a60d0b18 / w54-a60d0b18
+OK   Wieder offen: erwartete Wasserstufen auf beiden Geräten — erwartet [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3] / A [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3] / B [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3]
+OK   Wieder offen: Wasserhash und laufender Fingerabdruck gleich — w68-f021b528 / w68-f021b528 · cf83f736ef2ca4706623a307823cc0b5f56fbe6a903b019cb891a7cee04e5697
+OK   Erneutes Öffnen stellt Hauptgraben samt Seitenarm wieder her
+OK   Gemeinsam gesichert vor Neuladen
+OK   Nach Neuladen: erwartete Wasserstufen auf beiden Geräten — erwartet [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3] / A [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3] / B [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3]
+OK   Nach Neuladen: Wasserhash und laufender Fingerabdruck gleich — w68-f021b528 / w68-f021b528 · b4d83ee963d037913015df373574bc263716ba4aae8a433c03154199ceb62f98
+OK   Neuladen bewahrt das Wasser — 145 ms Verbindungszeit
+OK   Gast kann unmittelbar nach dem Beitritt laufen
+OK   Beide schlafen, beide sehen die Morgenkarte von Tag 2
+OK   Der Graben bewässert über Nacht nur das nahe Feld — [[{"crop":{"by":"p-0g6e010n673x1b","days":1,"id":"crop.carrot","sown":524},"pos":[-13,19,7],"tilled":522},{"crop":{"by":"p-0g6e010n673x1b","id":"crop.carrot","sown":601},"pos":[-10,19,0],"tilled":599}],[{"crop":{"by":"p-0g6e010n673x1b","days":1,"id":"crop.carrot","sown":524},"pos":[-13,19,7],"tilled":522},{"crop":{"by":"p-0g6e010n673x1b","id":"crop.carrot","sown":601},"pos":[-10,19,0],"tilled":599}]]
+OK   Tag 2 gemeinsam gesichert
+OK   B eröffnet ihre Weltkopie, A tritt bei — 159 ms
+OK   Andere Gastgeberin an Tag 2: erwartete Wasserstufen auf beiden Geräten — erwartet [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3] / A [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3] / B [7,6,5,4,8,7,6,5,4,3,2,1,0,0,0,0,0,0,0,0,0,0,0,4,3]
+OK   Andere Gastgeberin an Tag 2: Wasserhash und laufender Fingerabdruck gleich — w68-f021b528 / w68-f021b528 · fb0c7d6e2e6a5804257291d71c6118839ee99a5ed8ed1f168cee644ee861bb2a
+OK   Nach Gastgeberwechsel ist das Wasser bis zum selben Block erhalten
+OK   Beide laufenden Stände am Ende gleich
+OK   Lauf unter sechs Minuten — 75.5 s
+Konsole: nichts Unerwartetes
+== 36 bestanden, 0 fehlgeschlagen

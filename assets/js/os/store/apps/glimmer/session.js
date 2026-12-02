@@ -28,7 +28,7 @@ import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
 import { mountLobby, mountChoice, describePause } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
-import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, startBar, chapterWorld } from './content/catalog.js';
+import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld } from './content/catalog.js';
 import { DEFAULT_LOOKS } from './content/looks.js';
 import { validatePlace } from './place-format.js';
 import { openDb } from './save/db.js';
@@ -98,6 +98,9 @@ const SAVE_TEXT = {
 
 const fileName = (name) => `${String(name).replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-') || 'welt'}.${WORLD_FILE}`;
 const firstActor = (checkpoint) => Object.values(checkpoint.actors).sort((a, b) => a.slot - b.slot)[0].id;
+
+/** Lautstärkestufen im Spielmenü. */
+const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, label: 'leise' }, { value: 0.5, label: 'mittel' }, { value: 0.8, label: 'laut' }]);
 
 function panel(over, { title, text, buttons = [] }) {
   const el = h('div.glim-panel', { dataset: { view: 'panel' } }, h('div.glim-panel-box',
@@ -303,8 +306,7 @@ export function createSession({ win, root, args = {} }) {
     const t = token;
     try {
       const checkpoint = newWorld({
-        generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(), startItems: WORLD.startItems,
-        name, bar: startBar(), looks: DEFAULT_LOOKS,
+        generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(), ...worldStart(), name, looks: DEFAULT_LOOKS,
       });
       const store = await (await library()).create(checkpoint, { actorId: firstActor(checkpoint) });
       if (!alive(t)) { store.close?.(); return; }
@@ -316,7 +318,7 @@ export function createSession({ win, root, args = {} }) {
   }
   /** Zwischenstand einer neuen Welt aus einem Kapitel: seine Landschaft, seine Orte nach den mitgelieferten, seine Datensätze. */
   const chapterStart = (chapter) => newWorld({
-    generator: WORLD.generator, bounds: WORLD.bounds, ...chapterWorld(chapter), bar: startBar(), looks: DEFAULT_LOOKS,
+    generator: WORLD.generator, bounds: WORLD.bounds, ...chapterWorld(chapter), looks: DEFAULT_LOOKS,
   });
   /** Startmenü → Hofprobe: jede Wahl legt eine neue Welt an. volatile: ohne Speicher, sie besteht bis zum Schließen. */
   async function openProbe({ volatile = false } = {}) {
@@ -385,8 +387,7 @@ export function createSession({ win, root, args = {} }) {
   async function openVolatile(overrides = {}, { seed, name = null } = {}) {
     const t = token;
     const checkpoint = newWorld({
-      seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), startItems: WORLD.startItems,
-      name, bar: startBar(), looks: DEFAULT_LOOKS,
+      seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), ...worldStart(), name, looks: DEFAULT_LOOKS,
     });
     const store = createVolatileStore({ actorId: firstActor(checkpoint) });
     await store.put(checkpoint);
@@ -401,8 +402,8 @@ export function createSession({ win, root, args = {} }) {
     try {
       await pruneTests(l, null);
       const checkpoint = newWorld({
-        seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), startItems: WORLD.startItems,
-        name, bar: startBar(), looks: DEFAULT_LOOKS, test: true,
+        seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), ...worldStart(), name, looks: DEFAULT_LOOKS,
+        test: true,
       });
       const store = await l.create(checkpoint, { actorId: firstActor(checkpoint) });
       if (!alive(t)) { store.close?.(); return; }
@@ -484,6 +485,9 @@ export function createSession({ win, root, args = {} }) {
       onMessage(channel, message) {
         if (!mine()) return;
         if (net.sync?.receive(channel, message)) return;
+        // Zwischen dem Ende des Abgleichs und der fertigen Partie darf nichts verloren gehen: Die Gastgeberin schickt ihre
+        // ersten Revisionen (Inhaltsstand, Morgen), während das Gastgerät seinen Stand noch liest. ready() spielt sie ein.
+        if (state === 'syncing' && channel === 'reliable') { (net.early ||= []).push([channel, message]); return; }
         net.play?.receive(channel, message);
       },
       onState(s) {
@@ -513,6 +517,7 @@ export function createSession({ win, root, args = {} }) {
   async function startSync() {
     const id = net.id;
     enter('syncing', () => panel(over, { title: 'Spielstände werden abgeglichen', text: 'Gleich geht es los.' }));
+    net.early = null;
     try {
       if (net.play) net.head = await net.store.put(net.play.snapshot({ broadcast: false }));
     } catch (err) {
@@ -562,6 +567,10 @@ export function createSession({ win, root, args = {} }) {
     const both = n.store.confirmed?.();
     showSave(both && both.hash === head.hash ? 'both' : 'idle');
     enter('playing');
+    // Was seit dem Ende des Abgleichs ankam, in seiner Reihenfolge einspielen (Älteres als der Stand verwirft die Partie selbst)
+    const early = n.early || [];
+    n.early = null;
+    for (const [channel, message] of early) { try { n.play.receive(channel, message); } catch (err) { console.error('[glimmer] Nachricht', err); } }
     n.play.setRunning(true);
     if (isTestWorld(head.worldId)) library().then((l) => pruneTests(l, head.worldId)).catch(() => {});
   }
@@ -643,11 +652,18 @@ export function createSession({ win, root, args = {} }) {
     net.play.notify(sent ? 'Sicherung angefragt …' : 'Gerade lässt sich nicht sichern.');
   }
 
-  /** Esc in der Partie: kleines Menü über der weiterlaufenden Welt. */
-  function gameMenu() {
+  /** Esc in der Partie: kleines Menü über der weiterlaufenden Welt. focus: Kennung des Knopfs, der den Fokus erhält. */
+  function gameMenu(focus = null) {
     if (leave || !net) return;
     let off = null;
     const closeMenu = () => { off?.(); if (leave === closeMenu) leave = null; };
+    // Lautstärke je Gerät: ein Druck stellt die nächste Stufe, nach „laut“ folgt „aus“ (technik.md 11.11)
+    const audio = net.play?.audio() || null;
+    const volume = (id, name) => {
+      const now = VOLUME_STEPS.reduce((best, s) => (Math.abs(s.value - audio[id]) < Math.abs(best.value - audio[id]) ? s : best));
+      const next = VOLUME_STEPS[(VOLUME_STEPS.indexOf(now) + 1) % VOLUME_STEPS.length];
+      return { id, label: `${name}: ${now.label}`, run: () => { net?.play?.audio({ [id]: next.value }); closeMenu(); gameMenu(id); } };
+    };
     off = panel(over, {
       title: worldName(net.store.peek?.() || null),
       text: 'Die Welt läuft weiter, solange ihr verbunden seid.',
@@ -655,9 +671,11 @@ export function createSession({ win, root, args = {} }) {
         { id: 'resume', label: 'Weiter', primary: true, run: closeMenu },
         { id: 'save', label: 'Gemeinsam sichern', run: () => { closeMenu(); askSave(); } },
         { id: 'avatar', label: 'Figur gestalten', run: () => { closeMenu(); net?.play?.openAvatar(); } },
+        ...(audio ? [volume('sound', 'Klang'), volume('music', 'Musik')] : []),
         { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
       ],
     });
+    if (focus) over.querySelector(`.glim-panel button[data-act="${focus}"]`)?.focus({ preventScroll: true });
     leave = closeMenu;
   }
 

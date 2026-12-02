@@ -1,21 +1,41 @@
 // atlas.js — Glimmertal: erzeugte Materialtexturen. Eigentümer: Darstellung (R). Rein: keine Importe, in Node ladbar.
+// Vertrag: technik.md 8.5, 10.6 und 11.9.
 //
 // buildAtlas(blocks, { size = 16 }) → { size, layers, pixels: Uint8Array(size·size·4·layers), layerOf: Uint16Array(n·3) }
-//   Je Block kleine Pixelkacheln, abgeleitet aus blocks.list[n].color und der Blockkennung (gleiche Eingabe → gleiche Pixel).
-//   layerOf[n·3 + KIND.side | top | bottom] nennt die Ebene im Texturstapel; Gras und das Saatgutbündel haben oben, seitlich
-//   und unten eigene Kacheln, Ackerboden und Beet oben und seitlich (unten wie seitlich).
-//   Ebene 0 ist die neutrale Ersatzkachel (Luft und unbekannte Blöcke).
+//   Je Block kleine Pixelkacheln, abgeleitet aus blocks.list[n].color und dem Stil (gleiche Eingabe → gleiche Pixel).
+//   layerOf[n·3 + KIND.side | top | bottom] nennt die Ebene im Texturstapel. Ebene 0 ist die neutrale Ersatzkachel (Luft und
+//   unbekannte Blöcke). Neue Kacheln hängen hinten an: Ebenen und Pixel der bisherigen Blöcke bleiben, wie sie waren.
 // KIND = { side: 0, top: 1, bottom: 2 } · kindOf(ny) → Art aus der y-Komponente der Flächennormale
-// styleOf(def) → 'lantern' | 'grass' | 'stone' | 'wood' | 'glass' | 'water' | 'dirt' | 'sand' | 'leaves' | 'soil' | 'sown' | 'seeds'
-//                 | 'plain'
+// STYLES  alle Stilnamen mit eigener Kachel (Menge)
+// styleOf(def) → Stilname aus STYLES
 //   Ein bekannter Stilname in def.style (technik.md 10.1) gilt vor der Namensregel, ein unbekannter wird übergangen.
-//   Blöcke mit eigenem Leuchten (def.light > 0) ohne passenden Namen zeichnen ebenfalls als Laterne.
-//   soil   Ackerboden: Furchen in Querrichtung, oben dunkle Rinnen zwischen hellen Kämmen, seitlich krümelige Erde
-//   sown   besätes Beet: dieselben Furchen dunkler und feucht, in jeder Rinne helle Saatkörner in regelmäßigen Abständen
-//   seeds  Saatgutbündel: Sackleinen mit Webmuster und Schnürung, oben die offene Mündung voller goldener Körner
+//   Namensregel ohne def.style: lantern, grass, stone, wood, glass, water, dirt, sand, leaves, sonst plain. Blöcke mit eigenem
+//   Leuchten (def.light > 0) ohne passenden Namen zeichnen als Laterne.
+//   Bis 1K: lantern, grass, stone, wood, glass, water, dirt, sand, leaves, soil (Furchen), sown (Furchen mit Saatpunkten),
+//   seeds (Sackleinen mit Körnern), plain.
+//   Hof (11.9), Stilname = Kennung ohne 'block.'; „eigene Kacheln“ heißt oben, seitlich und unten verschieden:
+//     sand        feine Körner mit Rippeln          gravel   Kiesel mit dunklen Fugen       cobble  runde Steine in dunklem Mörtel
+//     log         seitlich Rinde, oben Jahresringe  brick    versetzte Ziegel, heller Mörtel roof    Dachziegel in Reihen mit Schattenkante
+//     thatch      Strohhalme mit Bindung            hay      oben Halmenden, seitlich Halme mit zwei Schnüren
+//     leaves      Blattbüschel                      glass    Rahmen mit Glanz, durchscheinend
+//     fence       Pfosten und zwei Latten, Lücken mit Deckkraft 0 (Ausschnitt), oben nur der Rand
+//     ore_copper  Stein mit Kupfer- und Grünspan-Einsprengseln     ore_iron   Stein mit rostbraunen Einsprengseln
+//     bed         oben Kissen und gesteppte Decke (Kissen bei −z), seitlich Decke, Laken und Holzgestell, unten Holz
+//     crate       Versandkiste: oben Deckel mit Band und Zettel, seitlich Bretter im Rahmen mit Band
+//     trough      oben Rand und Futter, seitlich Bretter mit Eisenbändern
+//     hive        seitlich Strohringe mit Flugloch und Bienen, oben Brettdach
+//     table       oben Tischplatte, seitlich Zarge und Beine mit Schatten darunter, unten Schatten
+//     workbench   oben Platte mit Hammer und Säge, seitlich Schublade und Beine
+//     oven        seitlich Ziegel mit glühender Öffnung (Glut), oben Kamin    stove   oben vier Platten (eine heiß), seitlich Ofentür
+//     forge       oben Glut im Steinrand, seitlich Stein mit glühendem Schlitz
+//     loom        seitlich Rahmen mit Kettfäden und gewebtem Band, oben Baum
+//     barrel      seitlich Dauben mit zwei Reifen, oben und unten runder Deckel
 // glowOf(blocks) → Uint8Array(n): eigenes Leuchten je Laufzeitindex (0–15). Solche Flächen dunkelt der Renderer nicht ab.
+// seasonOf(blocks) → Uint8Array(n): Jahreszeitenart je Laufzeitindex: 1 Gras (Farbe je Jahreszeit, im Winter Schnee),
+//   2 Laub (Farbe je Jahreszeit), 0 sonst. Der Renderer färbt damit nur grüne Texel (technik.md 11.9).
 //
 // Texturkoordinaten entstehen im Renderer aus Flächennormale und Weltposition: Seiten (−z·nx bzw. x·nz, −y), oben/unten (x, z).
+// Zeile 0 einer Seitenkachel liegt oben am Block, Zeile 0 einer Deckelkachel bei −z.
 // Der Renderer lädt die Kacheln als TEXTURE_2D_ARRAY mit Wiederholung und Mipmaps.
 
 export const TILE = 16;
@@ -25,7 +45,9 @@ export const kindOf = (ny) => (ny > 0 ? KIND.top : ny < 0 ? KIND.bottom : KIND.s
 const DIRT = [134, 96, 67];
 
 /** Stile mit eigener Kachel; def.style darf einen davon nennen. */
-const STYLES = new Set(['lantern', 'grass', 'stone', 'wood', 'glass', 'water', 'dirt', 'sand', 'leaves', 'soil', 'sown', 'seeds', 'plain']);
+export const STYLES = new Set(['lantern', 'grass', 'stone', 'wood', 'glass', 'water', 'dirt', 'sand', 'leaves', 'soil', 'sown', 'seeds', 'plain',
+  'gravel', 'log', 'cobble', 'brick', 'roof', 'thatch', 'hay', 'fence', 'ore_copper', 'ore_iron', 'bed', 'crate', 'trough', 'hive', 'table',
+  'workbench', 'oven', 'stove', 'forge', 'loom', 'barrel']);
 
 /** Stil einer Blockdefinition: def.style, sonst aus der Kennung (block.grass → grass); unbekannte Kennungen zeichnen schlicht. */
 export function styleOf(def) {
@@ -42,6 +64,14 @@ export function glowOf(blocks) {
   const list = blocks?.list || [];
   const out = new Uint8Array(Math.max(1, list.length));
   list.forEach((def, n) => { out[n] = Math.max(0, Math.min(15, Number(def?.light) | 0)); });
+  return out;
+}
+
+/** Jahreszeitenart je Laufzeitindex. Siehe Kopfkommentar. */
+export function seasonOf(blocks) {
+  const list = blocks?.list || [];
+  const out = new Uint8Array(Math.max(1, list.length));
+  list.forEach((def, n) => { if (n > 0 && def) { const st = styleOf(def); out[n] = st === 'grass' ? 1 : st === 'leaves' ? 2 : 0; } });
   return out;
 }
 
@@ -299,15 +329,492 @@ const painters = {
     return t.px;
   },
 };
-painters.sand = painters.dirt;
 const GRAIN = [[232, 176, 84], [218, 150, 62], [240, 196, 108], [206, 136, 58]];
+
+// ---------- Hof (technik.md 11.9): Kacheln auf einem 16er-Raster, für andere Größen hochgerechnet ----------
+const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const sh = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
+const WOOD = [150, 106, 66];
+const SHADOW = [46, 36, 30];
+const IRON = [76, 78, 86];
+const CREAM = [240, 234, 220];
+
+/** Zeichenfläche 16 × 16: set(x, y, rgb, f, alpha), get(x, y) → [r,g,b,a]; out(size) rechnet auf size hoch. */
+function grid16() {
+  const cells = Array.from({ length: 256 }, () => [128, 128, 128, 255]);
+  const g = {
+    set(x, y, rgb, f = 1, alpha = 255) {
+      if (x < 0 || y < 0 || x > 15 || y > 15) return;
+      cells[y * 16 + x] = [rgb[0] * f, rgb[1] * f, rgb[2] * f, alpha];
+    },
+    get: (x, y) => cells[(((y % 16) + 16) % 16) * 16 + (((x % 16) + 16) % 16)],
+    each(fn) { for (let y = 0; y < 16; y += 1) for (let x = 0; x < 16; x += 1) fn(x, y); },
+    rect(x0, y0, x1, y1, fn) { for (let y = y0; y <= y1; y += 1) for (let x = x0; x <= x1; x += 1) fn(x, y); },
+    out(size) {
+      const t = tile(size);
+      for (let y = 0; y < size; y += 1) {
+        for (let x = 0; x < size; x += 1) {
+          const c = cells[Math.floor(y * 16 / size) * 16 + Math.floor(x * 16 / size)];
+          t.set(x, y, c, 1, c[3]);
+        }
+      }
+      return t.px;
+    },
+  };
+  return g;
+}
+/** Zellmuster (kachelbar): nächster und zweitnächster Punkt je Texel → { id, d1, d2 } */
+function cells16(r, n) {
+  const pts = Array.from({ length: n }, () => [r() * 16, r() * 16]);
+  return (x, y) => {
+    let d1 = Infinity, d2 = Infinity, id = 0;
+    pts.forEach(([px, py], k) => {
+      for (const ox of [-16, 0, 16]) {
+        for (const oy of [-16, 0, 16]) {
+          const d = Math.hypot(x + 0.5 - px - ox, y + 0.5 - py - oy);
+          if (d < d1) { d2 = d1; d1 = d; id = k; } else if (d < d2) d2 = d;
+        }
+      }
+    });
+    return { id, d1, d2 };
+  };
+}
+/** waagrechte Bretter (Höhe h): Fugen dunkel, je Brett eigener Ton, leichte Maserung */
+function planks(g, r, c, { h = 4, y0 = 0, y1 = 15, x0 = 0, x1 = 15, light = 1 } = {}) {
+  const tones = Array.from({ length: 8 }, () => 0.92 + r() * 0.14);
+  g.rect(x0, y0, x1, y1, (x, y) => {
+    const k = Math.floor((y - y0) / h);
+    const seam = (y - y0) % h === h - 1;
+    g.set(x, y, c, light * (seam ? 0.66 : tones[k % 8] + Math.sin(x * 0.9 + k * 3) * 0.035 + (r() - 0.5) * 0.05));
+  });
+}
+
+Object.assign(painters, {
+  sand(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const v = r();
+      const ripple = 1 + 0.045 * Math.sin((x + y * 0.5) * 1.3);
+      g.set(x, y, c, ripple * (v < 0.07 ? 0.84 : v > 0.95 ? 1.1 : 0.95 + r() * 0.08));
+    });
+    return g.out(size);
+  },
+  gravel(size, c, r) {
+    const g = grid16();
+    const cell = cells16(r, 15);
+    const tones = Array.from({ length: 15 }, () => [sh(c, 0.72), sh(c, 0.92), sh(c, 1.12), [156, 132, 108], [112, 108, 104]][Math.floor(r() * 5)]);
+    g.each((x, y) => {
+      const { id, d1, d2 } = cell(x, y);
+      g.set(x, y, d2 - d1 < 0.8 ? [62, 58, 56] : tones[id], d2 - d1 < 0.8 ? 1 : 1.1 - d1 * 0.05);
+    });
+    return g.out(size);
+  },
+  cobble(size, c, r) {
+    const g = grid16();
+    const cell = cells16(r, 6);
+    const tones = Array.from({ length: 6 }, () => 0.84 + r() * 0.3);
+    g.each((x, y) => {
+      const { id, d1, d2 } = cell(x, y);
+      if (d2 - d1 < 1.1) g.set(x, y, [70, 68, 68], 0.9 + r() * 0.15);
+      else g.set(x, y, c, tones[id] * (1.12 - d1 * 0.045) + (r() - 0.5) * 0.06);
+    });
+    return g.out(size);
+  },
+  logSide(size, c, r) {
+    const g = grid16();
+    const cols = Array.from({ length: 16 }, () => (r() < 0.22 ? 0.62 : 0.86 + r() * 0.2));
+    g.each((x, y) => g.set(x, y, c, cols[x] * (0.95 + r() * 0.1) * (1 + 0.05 * Math.sin(y * 0.8 + x * 2))));
+    g.rect(9, 6, 11, 8, (x, y) => g.set(x, y, c, x === 10 && y === 7 ? 0.5 : 0.7));     // Astloch
+    return g.out(size);
+  },
+  logTop(size, c, r) {
+    const g = grid16();
+    const core = mixc(c, [214, 172, 112], 0.75);
+    g.each((x, y) => {
+      const d = Math.hypot(x - 7.5, y - 7.5);
+      if (d > 6.9) { g.set(x, y, c, 0.72 + r() * 0.12); return; }
+      if (d > 6.0) { g.set(x, y, c, 0.95); return; }
+      const ring = Math.floor(d * 0.9) % 2 ? 0.86 : 1.02;
+      g.set(x, y, core, ring * (0.96 + r() * 0.06) * (d < 1.2 ? 0.75 : 1));
+    });
+    return g.out(size);
+  },
+  brick(size, c, r) {
+    const g = grid16();
+    const MORTAR = [208, 198, 184];
+    const tone = new Map();
+    g.each((x, y) => {
+      const k = Math.floor(y / 4);
+      const off = (k % 2) * 4;
+      const j = Math.floor(((x + off) % 16) / 8);
+      if (y % 4 === 3 || (x + off) % 8 === 0) { g.set(x, y, MORTAR, 0.92 + r() * 0.1); return; }
+      const key = `${k},${j}`;
+      if (!tone.has(key)) tone.set(key, 0.86 + r() * 0.24);
+      g.set(x, y, c, tone.get(key) * (0.95 + r() * 0.08) * (y % 4 === 0 ? 1.08 : 1));
+    });
+    return g.out(size);
+  },
+  roof(size, c, r) {
+    const g = grid16();
+    const ROW = [1.14, 1.04, 0.92, 0.58];
+    const tone = new Map();
+    g.each((x, y) => {
+      const k = Math.floor(y / 4);
+      const off = (k % 2) * 2;
+      const j = Math.floor(((x + off) % 16) / 4);
+      const key = `${k},${j}`;
+      if (!tone.has(key)) tone.set(key, 0.9 + r() * 0.18);
+      const edge = (x + off) % 4 === 3 ? 0.78 : 1;
+      g.set(x, y, c, ROW[y % 4] * tone.get(key) * edge * (0.97 + r() * 0.05));
+    });
+    return g.out(size);
+  },
+  thatch(size, c, r) {
+    const g = grid16();
+    const cols = Array.from({ length: 16 }, () => 0.66 + r() * 0.36);
+    g.each((x, y) => {
+      if (y === 6 || y === 14) { g.set(x, y, [104, 82, 46], 0.9 + r() * 0.15); return; }
+      const tip = (y === 7 || y === 15) && r() < 0.5 ? 0.7 : 1;
+      g.set(x, y, c, cols[(x + Math.floor(y / 8)) % 16] * tip * (0.92 + r() * 0.1));
+    });
+    return g.out(size);
+  },
+  hayTop(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const a = Math.atan2(y - 7.5, x - 7.5), d = Math.hypot(x - 7.5, y - 7.5);
+      const v = r();
+      g.set(x, y, c, (1.02 + 0.09 * Math.sin(a * 3 + d * 1.4)) * (v < 0.1 ? 0.78 : 0.96 + r() * 0.1));
+    });
+    return g.out(size);
+  },
+  haySide(size, c, r) {
+    const g = grid16();
+    const rows = Array.from({ length: 16 }, () => 0.94 + r() * 0.16);
+    const TWINE = [148, 92, 52];
+    g.each((x, y) => {
+      if (x === 3 || x === 4 || x === 11 || x === 12) { g.set(x, y, TWINE, (x === 3 || x === 11 ? 1.1 : 0.86) + (r() - 0.5) * 0.08); return; }
+      g.set(x, y, c, rows[y] * (0.95 + r() * 0.1) * (r() < 0.06 ? 0.8 : 1));
+    });
+    return g.out(size);
+  },
+  leaves(size, c, r) {
+    const g = grid16();
+    const b = blotches(r, 16, 4);
+    g.each((x, y) => {
+      const v = r();
+      g.set(x, y, c, v < 0.14 ? 0.52 : v > 0.94 ? 1.22 : 0.72 + b(x, y) * 0.42);
+    });
+    return g.out(size);
+  },
+  fenceSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => g.set(x, y, c, 1, 0));
+    const post = (x0) => g.rect(x0, 0, x0 + 2, 15, (x, y) => g.set(x, y, c, (y === 0 ? 1.2 : x === x0 ? 1.1 : x === x0 + 2 ? 0.78 : 0.96) + (r() - 0.5) * 0.06));
+    for (const y0 of [3, 10]) g.rect(3, y0, 12, y0 + 2, (x, y) => g.set(x, y, c, (y === y0 ? 1.12 : y === y0 + 2 ? 0.74 : 0.95) + (r() - 0.5) * 0.06));
+    post(0); post(13);
+    return g.out(size);
+  },
+  fenceTop(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const ring = x < 2 || y < 2 || x > 13 || y > 13;
+      g.set(x, y, c, ring ? 1.1 + (r() - 0.5) * 0.08 : 1, ring ? 255 : 0);
+    });
+    return g.out(size);
+  },
+  ore(size, c, r, style) {
+    const g = grid16();
+    const base = style === 'ore_iron' ? [100, 100, 106] : mixc([124, 124, 128], c, 0.35);
+    const stone = painters.stone(16, base, r);
+    g.each((x, y) => { const i = (y * 16 + x) * 4; g.set(x, y, [stone[i], stone[i + 1], stone[i + 2]]); });
+    const pal = style === 'ore_copper' ? { main: [226, 128, 62], alt: [96, 178, 140], hi: [255, 196, 138] }
+      : style === 'ore_iron' ? { main: [218, 176, 146], alt: [156, 84, 60], hi: [246, 222, 200] }
+        : { main: sh(c, 1.3), alt: sh(c, 0.8), hi: sh(c, 1.6) };
+    for (let k = 0; k < 12; k += 1) {
+      const x = Math.floor(r() * 15), y = Math.floor(r() * 15);
+      const col = r() < 0.3 ? pal.alt : pal.main;
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [1, 2]]) if (r() < 0.85) g.set(x + dx, y + dy, col, 0.9 + r() * 0.15);
+      g.set(x, y, pal.hi);
+      g.set(x + 1, y + 1, col, 0.62);
+    }
+    return g.out(size);
+  },
+  // Bett: Kissen oben bei −z (Zeilen 0–4), darunter Laken und die gesteppte Decke
+  bedTop(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      if (y <= 4) { g.set(x, y, [226, 222, 212], 0.96 + r() * 0.05); return; }
+      if (y === 5) { g.set(x, y, CREAM, 1.02); return; }
+      const quilt = (((x >> 2) + ((y - 6) >> 2)) & 1) ? 1.07 : 0.92;
+      const stitch = x % 4 === 0 || (y - 6) % 4 === 0 ? 0.86 : 1;
+      g.set(x, y, c, (x === 0 || x === 15 ? 0.8 : 1) * quilt * stitch * (0.97 + r() * 0.05));
+    });
+    g.rect(2, 1, 13, 4, (x, y) => {
+      const edge = x === 2 || x === 13 || y === 1;
+      g.set(x, y, [246, 244, 236], edge ? 0.86 : y === 4 ? 0.88 : 1.0 + (r() - 0.5) * 0.03);
+    });
+    return g.out(size);
+  },
+  bedSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      if (y <= 2) { g.set(x, y, c, y === 2 ? 0.7 : 1 + (r() - 0.5) * 0.06); return; }
+      if (y <= 4) { g.set(x, y, CREAM, y === 4 ? 0.82 : 0.98); return; }
+      if (y <= 11) { g.set(x, y, WOOD, (y === 5 ? 1.15 : y === 11 ? 0.72 : 0.96) + Math.sin(x * 0.8 + y) * 0.04 + (r() - 0.5) * 0.05); return; }
+      const leg = x <= 2 || x >= 13;
+      g.set(x, y, leg ? WOOD : SHADOW, leg ? (x === 0 || x === 13 ? 1 : 0.8) : 1 + (y - 12) * 0.06);
+    });
+    return g.out(size);
+  },
+  woodDark(size, c, r) {
+    const g = grid16();
+    planks(g, r, sh(mixc(c, WOOD, 0.5), 0.7));
+    return g.out(size);
+  },
+  crateSide(size, c, r) {
+    const g = grid16();
+    planks(g, r, c, { h: 3 });
+    g.each((x, y) => { if (x < 2 || y < 2 || x > 13 || y > 13) g.set(x, y, c, (x === 0 || y === 0 ? 0.8 : 0.66) + (r() - 0.5) * 0.05); });
+    g.rect(7, 0, 8, 15, (x, y) => g.set(x, y, [178, 58, 46], x === 7 ? 1.08 : 0.86));
+    return g.out(size);
+  },
+  crateTop(size, c, r) {
+    const g = grid16();
+    planks(g, r, c, { h: 4, light: 1.1 });
+    g.each((x, y) => { if (x < 1 || y < 1 || x > 14 || y > 14) g.set(x, y, c, 0.66); });
+    g.rect(7, 0, 8, 15, (x, y) => g.set(x, y, [178, 58, 46], x === 7 ? 1.08 : 0.86));
+    g.rect(2, 9, 5, 13, (x, y) => g.set(x, y, CREAM, y === 10 || y === 12 ? (x > 2 && x < 5 ? 0.45 : 1) : 1));
+    return g.out(size);
+  },
+  troughTop(size, c, r) {
+    const g = grid16();
+    const FEED = [210, 180, 96];
+    g.each((x, y) => {
+      if (x < 2 || y < 2 || x > 13 || y > 13) { g.set(x, y, c, (x === 0 || y === 0 ? 1.18 : 1.02) + (r() - 0.5) * 0.06); return; }
+      if (x === 2 || y === 2) { g.set(x, y, c, 0.5); return; }
+      const v = r();
+      g.set(x, y, FEED, v < 0.15 ? 0.66 : 0.9 + r() * 0.2);
+    });
+    return g.out(size);
+  },
+  troughSide(size, c, r) {
+    const g = grid16();
+    planks(g, r, c, { h: 4, y0: 1 });
+    g.rect(0, 0, 15, 0, (x, y) => g.set(x, y, c, 1.2));
+    g.rect(0, 1, 15, 15, (x, y) => { if (x === 2 || x === 13) g.set(x, y, [128, 132, 140], 1 + (r() - 0.5) * 0.1); });
+    return g.out(size);
+  },
+  hiveSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const band = Math.floor(y / 3);
+      g.set(x, y, c, (y % 3 === 2 ? 0.7 : band % 2 ? 1.06 : 0.92) * (0.96 + r() * 0.08) * (0.9 + 0.1 * Math.sin(Math.PI * (x + 0.5) / 16)));
+    });
+    g.rect(6, 11, 9, 13, (x, y) => g.set(x, y, [52, 36, 20], y === 11 ? 0.8 : 1));
+    g.rect(5, 14, 10, 14, (x, y) => g.set(x, y, WOOD, 1.1));
+    for (const [x, y] of [[3, 9], [12, 8], [10, 5]]) { g.set(x, y, [30, 26, 20]); g.set(x + 1, y, [250, 206, 60]); }
+    return g.out(size);
+  },
+  hiveTop(size, c, r) {
+    const g = grid16();
+    planks(g, r, [140, 98, 62], { h: 4 });
+    g.rect(7, 0, 8, 15, (x, y) => g.set(x, y, [140, 98, 62], x === 7 ? 1.2 : 0.7));
+    return g.out(size);
+  },
+  tableTop(size, c, r) {
+    const g = grid16();
+    planks(g, r, mixc(c, [214, 170, 112], 0.4), { h: 4, light: 1.04 });
+    g.each((x, y) => { if (x === 0 || y === 0 || x === 15 || y === 15) g.set(x, y, c, 0.8); });
+    return g.out(size);
+  },
+  tableSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      if (y <= 2) { g.set(x, y, c, y === 0 ? 1.16 : y === 2 ? 0.74 : 1 + (r() - 0.5) * 0.06); return; }
+      const leg = x <= 2 || x >= 13;
+      if (leg) { g.set(x, y, c, x === 0 || x === 13 ? 1.06 : 0.88); return; }
+      g.set(x, y, SHADOW, 0.9 + (y - 3) * 0.04);
+    });
+    return g.out(size);
+  },
+  tableBottom(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const leg = (x <= 2 || x >= 13) && (y <= 2 || y >= 13);
+      g.set(x, y, leg ? c : SHADOW, leg ? 0.9 : 1 + (r() - 0.5) * 0.08);
+    });
+    return g.out(size);
+  },
+  benchTop(size, c, r) {
+    const g = grid16();
+    planks(g, r, c, { h: 5, light: 1.08 });
+    g.each((x, y) => { if (x === 0 || y === 0 || x === 15 || y === 15) g.set(x, y, c, 0.7); });
+    for (let k = 0; k < 5; k += 1) g.set(3 + k, 12 - k, [116, 78, 46]);                      // Hammerstiel
+    g.rect(6, 5, 9, 6, (x, y) => g.set(x, y, [150, 154, 162], y === 5 ? 1.15 : 0.9));        // Hammerkopf
+    g.rect(9, 9, 13, 11, (x, y) => g.set(x, y, [200, 204, 212], y === 9 ? 1.1 : 1));         // Sägeblatt
+    for (let x = 9; x <= 13; x += 2) g.set(x, 12, [120, 124, 132]);
+    g.rect(13, 8, 14, 12, (x, y) => g.set(x, y, [176, 70, 50]));                              // Griff
+    return g.out(size);
+  },
+  benchSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      if (y <= 3) { g.set(x, y, c, y === 0 ? 1.18 : y === 3 ? 0.66 : 1.02 + (r() - 0.5) * 0.06); return; }
+      if (x <= 1 || x >= 14) { g.set(x, y, c, x === 0 || x === 14 ? 1 : 0.82); return; }
+      if (y >= 12 && y <= 13) { g.set(x, y, c, y === 12 ? 1.04 : 0.72); return; }
+      g.set(x, y, SHADOW, 1.1);
+    });
+    g.rect(4, 5, 11, 9, (x, y) => g.set(x, y, c, x === 4 || y === 5 ? 1.1 : x === 11 || y === 9 ? 0.7 : 0.96));
+    g.rect(7, 7, 8, 7, (x, y) => g.set(x, y, [214, 176, 84]));
+    return g.out(size);
+  },
+  stoneBase(size, c, r) {
+    return painters.stone(size, sh(c, 0.85), r);
+  },
+  ovenSide(size, c, r) {
+    const g = grid16();
+    const MORTAR = [96, 86, 82];
+    g.each((x, y) => {
+      const k = Math.floor(y / 4), off = (k % 2) * 3;
+      g.set(x, y, y % 4 === 3 || (x + off) % 6 === 0 ? MORTAR : c, (0.92 + r() * 0.14) * (y % 4 === 0 ? 1.06 : 1));
+    });
+    g.rect(3, 6, 12, 14, (x, y) => {
+      if ((y === 6 && (x === 3 || x === 12)) || (y === 6 && (x === 4 || x === 11) && false)) return;
+      const rim = x === 3 || x === 12 || y === 6 || y === 14;
+      if (rim) { g.set(x, y, [44, 32, 30]); return; }
+      const d = Math.hypot((x - 7.5) / 4.5, (y - 13) / 6.5);
+      g.set(x, y, mixc([255, 214, 110], [214, 80, 36], Math.min(1, d)), 1);
+    });
+    for (const x of [5, 7, 8, 10]) g.set(x, 13, [255, 244, 180]);
+    return g.out(size);
+  },
+  ovenTop(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const d = Math.hypot(x - 7.5, y - 7.5);
+      if (d < 2.6) { g.set(x, y, [30, 24, 24], 1); return; }
+      if (d < 3.6) { g.set(x, y, c, 0.66); return; }
+      const k = Math.floor(y / 4), off = (k % 2) * 3;
+      g.set(x, y, y % 4 === 3 || (x + off) % 6 === 0 ? [96, 86, 82] : c, 0.92 + r() * 0.14);
+    });
+    return g.out(size);
+  },
+  stoveTop(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => g.set(x, y, c, (x === 0 || y === 0 || x === 15 || y === 15 ? 1.2 : 0.88) + (r() - 0.5) * 0.05));
+    for (const [cx, cy, hot] of [[4, 4, false], [11, 4, false], [4, 11, false], [11, 11, true]]) {
+      g.rect(cx - 3, cy - 3, cx + 3, cy + 3, (x, y) => {
+        const d = Math.hypot(x - cx, y - cy);
+        if (d > 3.2) return;
+        if (d > 2.3) g.set(x, y, [38, 40, 44]);
+        else g.set(x, y, hot ? [236, 96, 52] : [92, 94, 102], hot ? 1 - d * 0.08 : d < 1 ? 1.2 : 1);
+      });
+    }
+    return g.out(size);
+  },
+  stoveSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => g.set(x, y, c, (y <= 1 ? 1.2 : y >= 14 ? 0.6 : 0.9) + (r() - 0.5) * 0.05));
+    g.rect(2, 3, 13, 12, (x, y) => g.set(x, y, [56, 58, 64], x === 2 || y === 3 ? 1.2 : x === 13 || y === 12 ? 0.8 : 1));
+    g.rect(4, 5, 11, 8, (x, y) => g.set(x, y, mixc([255, 196, 96], [210, 92, 44], (y - 5) / 3), 1));
+    g.rect(5, 10, 10, 10, (x, y) => g.set(x, y, [216, 176, 84], 1.05));
+    return g.out(size);
+  },
+  ironBottom(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => g.set(x, y, c, 0.6 + r() * 0.08));
+    return g.out(size);
+  },
+  forgeTop(size, c, r) {
+    const g = grid16();
+    const b = blotches(r, 16, 4);
+    g.each((x, y) => {
+      if (x < 3 || y < 3 || x > 12 || y > 12) { g.set(x, y, c, 1.12 + (r() - 0.5) * 0.14); return; }
+      const v = r();
+      if (v < 0.22) { g.set(x, y, [44, 38, 38], 1); return; }
+      g.set(x, y, mixc([255, 86, 30], [255, 222, 110], b(x, y)), 1);
+    });
+    return g.out(size);
+  },
+  forgeSide(size, c, r) {
+    const g = grid16();
+    const cell = cells16(r, 5);
+    g.each((x, y) => {
+      const { d1, d2 } = cell(x, y);
+      g.set(x, y, d2 - d1 < 1 ? [52, 50, 52] : c, d2 - d1 < 1 ? 1 : 1.08 - d1 * 0.03 + (r() - 0.5) * 0.08);
+    });
+    g.rect(3, 5, 12, 8, (x, y) => {
+      const rim = y === 5 || y === 8 || x === 3 || x === 12;
+      g.set(x, y, rim ? [36, 30, 30] : mixc([255, 230, 130], [240, 96, 40], Math.abs(y - 6.5) / 1.5), 1);
+    });
+    return g.out(size);
+  },
+  loomSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const frame = x <= 1 || x >= 14 || y <= 1 || y >= 14;
+      if (frame) { g.set(x, y, c, (x === 0 || y === 0 ? 1.12 : 0.86) + (r() - 0.5) * 0.06); return; }
+      if (y === 5) { g.set(x, y, c, 0.9); return; }
+      if (y >= 8 && y <= 12) {
+        const band = [[206, 72, 70], CREAM, [72, 112, 196], CREAM, [206, 72, 70]][y - 8];
+        g.set(x, y, band, x % 2 ? 0.9 : 1.04);
+        return;
+      }
+      g.set(x, y, x % 2 ? [236, 228, 210] : [70, 54, 42], x % 2 ? 0.96 : 1);
+    });
+    return g.out(size);
+  },
+  loomTop(size, c, r) {
+    const g = grid16();
+    planks(g, r, c, { h: 8 });
+    g.rect(2, 6, 13, 9, (x, y) => g.set(x, y, x % 2 ? [236, 228, 210] : [72, 112, 196], 0.96));
+    return g.out(size);
+  },
+  barrelSide(size, c, r) {
+    const g = grid16();
+    const tones = Array.from({ length: 8 }, (_, k) => (k % 2 ? 1.05 : 0.93) + (r() - 0.5) * 0.06);
+    g.each((x, y) => {
+      if (y === 2 || y === 3 || y === 12 || y === 13) { g.set(x, y, IRON, y === 2 || y === 12 ? 1.3 : 0.9); return; }
+      const bulge = 0.8 + 0.2 * Math.sin(Math.PI * (x + 0.5) / 16);
+      g.set(x, y, c, (x % 2 === 1 ? 0.72 : tones[x >> 1]) * bulge * (0.97 + r() * 0.05));
+    });
+    return g.out(size);
+  },
+  barrelTop(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const d = Math.hypot(x - 7.5, y - 7.5);
+      if (d > 7.4) { g.set(x, y, [44, 32, 26]); return; }
+      if (d > 6.2) { g.set(x, y, IRON, 1.1); return; }
+      g.set(x, y, c, (y % 3 === 2 ? 0.76 : 1.12) + (r() - 0.5) * 0.06);
+    });
+    return g.out(size);
+  },
+});
 
 /** Stile mit eigenen Kacheln je Flächenart: Name des Malers für oben, seitlich und unten. */
 const FACES = {
   soil: { top: 'soilTop', side: 'soilSide', bottom: 'soilSide' },
   sown: { top: 'sownTop', side: 'soilSide', bottom: 'soilSide' },
   seeds: { top: 'seedsTop', side: 'seedsSide', bottom: 'burlap' },
+  log: { top: 'logTop', side: 'logSide', bottom: 'logTop' },
+  hay: { top: 'hayTop', side: 'haySide', bottom: 'hayTop' },
+  fence: { top: 'fenceTop', side: 'fenceSide', bottom: 'fenceTop' },
+  bed: { top: 'bedTop', side: 'bedSide', bottom: 'woodDark' },
+  crate: { top: 'crateTop', side: 'crateSide', bottom: 'woodDark' },
+  trough: { top: 'troughTop', side: 'troughSide', bottom: 'woodDark' },
+  hive: { top: 'hiveTop', side: 'hiveSide', bottom: 'woodDark' },
+  table: { top: 'tableTop', side: 'tableSide', bottom: 'tableBottom' },
+  workbench: { top: 'benchTop', side: 'benchSide', bottom: 'woodDark' },
+  oven: { top: 'ovenTop', side: 'ovenSide', bottom: 'stoneBase' },
+  stove: { top: 'stoveTop', side: 'stoveSide', bottom: 'ironBottom' },
+  forge: { top: 'forgeTop', side: 'forgeSide', bottom: 'stoneBase' },
+  loom: { top: 'loomTop', side: 'loomSide', bottom: 'woodDark' },
+  barrel: { top: 'barrelTop', side: 'barrelSide', bottom: 'barrelTop' },
 };
+/** Stile mit einer Kachel für alle Flächen, deren Maler anders heißt als der Stil. */
+const SINGLE = { ore_copper: 'ore', ore_iron: 'ore' };
 
 /** Texturstapel für die Blocktabelle. Siehe Kopfkommentar. */
 export function buildAtlas(blocks, { size = TILE } = {}) {
@@ -328,12 +835,13 @@ export function buildAtlas(blocks, { size = TILE } = {}) {
     }
     if (FACES[style]) {
       const f = FACES[style];
-      layerOf[n * 3 + KIND.top] = add(painters[f.top](size, c, rng(seed)));
-      layerOf[n * 3 + KIND.side] = add(painters[f.side](size, c, rng(seed + 1)));
-      layerOf[n * 3 + KIND.bottom] = f.bottom === f.side ? layerOf[n * 3 + KIND.side] : add(painters[f.bottom](size, c, rng(seed + 2)));
+      layerOf[n * 3 + KIND.top] = add(painters[f.top](size, c, rng(seed), style));
+      layerOf[n * 3 + KIND.side] = add(painters[f.side](size, c, rng(seed + 1), style));
+      layerOf[n * 3 + KIND.bottom] = f.bottom === f.side ? layerOf[n * 3 + KIND.side] : f.bottom === f.top ? layerOf[n * 3 + KIND.top]
+        : add(painters[f.bottom](size, c, rng(seed + 2), style));
       return;
     }
-    const layer = add(painters[style](size, c, rng(seed)));
+    const layer = add(painters[SINGLE[style] || style](size, c, rng(seed), style));
     layerOf[n * 3] = layerOf[n * 3 + 1] = layerOf[n * 3 + 2] = layer;
   });
   const pixels = new Uint8Array(size * size * 4 * tiles.length);

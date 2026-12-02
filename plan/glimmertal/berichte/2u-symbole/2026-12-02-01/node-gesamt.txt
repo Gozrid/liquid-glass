@@ -1,0 +1,9 @@
+✔ Tafeln: jobState, shipValue und Texte (8.3175ms)
+ℹ tests 449
+ℹ suites 0
+ℹ pass 449
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3554.153541

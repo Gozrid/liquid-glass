@@ -1,0 +1,11 @@
+v26.13.1
+Darwin arm64
+✔ Tafeln: jobState, shipValue und Texte (10.584166ms)
+ℹ tests 449
+ℹ suites 0
+ℹ pass 449
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9279.221625

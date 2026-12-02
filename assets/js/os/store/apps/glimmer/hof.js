@@ -1,0 +1,166 @@
+// hof.js — Glimmertal: was „Benutzen“ am Hof tut und was der Hof im Bild zeigt. Eigentümer: Integration (I).
+// Vertrag: technik.md 11.11 (Benutzen nach Ziel), 11.9 (props der Darstellung), 11.8 (Datum und Hinweis im HUD).
+//
+// Rein: importiert nur aus content/ und sim/, kennt weder DOM noch Sitzung, nutzt weder Zufall noch Wanduhr. play.js ruft
+// diese Funktionen je Bild mit dem bestätigten Stand auf. Die Regeln der Gastgeberin bleiben maßgeblich: Hier steht nur,
+// welche Aktion die Taste auslöst und was das HUD vorab dazu sagt.
+//
+//   animalAt({ eye, dir, limit, animals, tick }) → Tier-Datensatz oder null
+//       Tier im Blick: das nächste Tier, dessen Körper der Blickstrahl (dir normiert) innerhalb von limit trifft.
+//   waterAt({ eye, dir, limit, world, water }) → Zelle [x,y,z] oder null
+//       erstes Wasser im Blickstrahl innerhalb von limit: eine Quelle (block.water) oder abgeleitetes Wasser (water.levelAt).
+//   useOf({ target, animal, waterCell, held, seed, inventory, records, actorId, today, weather }) → Use oder null
+//       Was „Benutzen“ jetzt tut, in der Reihenfolge aus 11.11. target = { hit, blockId } oder null, held = Kennung in der
+//       Hand, seed = Saat für das nächste Feld (Hand, sonst erste im Bestand), records = bestätigte Datensätze, today = Spieltag.
+//       Use = { kind, payload, verb, what? }                 Aktion für request(kind, payload)
+//           | { panel: 'crate', pos, verb }                  Kistentafel öffnen
+//           | { panel: 'craft', pos, station, verb }         Herstelltafel an der Station öffnen
+//           | { none: true }                                 hier gibt es heute nichts mehr zu tun (Tier schon gestreichelt)
+//       verb und what sind die Worte für den Hinweis am Fadenkreuz („Gießen“, „Säen · Möhrensaat“).
+//       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
+//   clearOf(target, records) → { kind: 'farm.clear', payload, verb } oder null     „Abbauen“ auf leerem Ackerboden
+//   hintOf(use) → String                                     Text für hud.setHint
+//   propsOf({ records, today, weather }) → [prop…]                    Felder, Pflanzen und laufende Aufträge für renderer.draw (11.9)
+//   animalProps({ records, tick }) → [prop…]                 Tiere an ihrem Ort zur Uhr tick (ändert sich je Bild)
+//   dateOf({ day, seed }) → { day, season, dayOfSeason, year, weather }            für hud.setDate und die Darstellung
+//   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1
+
+import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, stageOf, animalPose, weatherOf, wetsFields } from './content/farm.js';
+import { itemDef } from './content/items.js';
+import { stationOf, toolOf } from './content/recipes.js';
+import { calendarOf } from './sim/clock.js';
+
+export const ANIMAL_RADIUS = 0.7;
+export const ANIMAL_LIFT = 0.45;
+export const RAY_STEP = 0.1;
+
+const key = (c) => `${c[0]},${c[1]},${c[2]}`;
+const CROP_BY_ID = new Map(CROPS.map((crop) => [crop.id, crop]));
+const ANIMAL_BY_ID = new Map(ANIMALS.map((a) => [a.id, a]));
+const nameOf = (id) => itemDef(id)?.name || '';
+
+export function animalAt({ eye, dir, limit, animals, tick }) {
+  let best = null;
+  let bestT = Infinity;
+  for (const id of Object.keys(animals || {}).sort()) {
+    const a = animals[id];
+    let pose;
+    try { pose = animalPose(a, tick); } catch { continue; }
+    if (!pose?.pos) continue;
+    const c = [pose.pos[0] - eye[0], pose.pos[1] + ANIMAL_LIFT - eye[1], pose.pos[2] - eye[2]];
+    const t = c[0] * dir[0] + c[1] * dir[1] + c[2] * dir[2];
+    if (t <= 0 || t > limit + ANIMAL_RADIUS || t >= bestT) continue;
+    const d2 = c[0] * c[0] + c[1] * c[1] + c[2] * c[2] - t * t;
+    if (d2 > ANIMAL_RADIUS * ANIMAL_RADIUS) continue;
+    best = a;
+    bestT = t;
+  }
+  return best;
+}
+
+export function waterAt({ eye, dir, limit, world, water }) {
+  let last = '';
+  for (let d = 0; d <= limit; d += RAY_STEP) {
+    const c = [Math.floor(eye[0] + dir[0] * d), Math.floor(eye[1] + dir[1] * d), Math.floor(eye[2] + dir[2] * d)];
+    const k = key(c);
+    if (k === last) continue;
+    last = k;
+    if (world.getBlock(c[0], c[1], c[2]) === 'block.water' || (water && water.levelAt(c[0], c[1], c[2]) > 0)) return c;
+  }
+  return null;
+}
+
+/** Fasst die Kanne der Figur noch Wasser? Ohne Kanne nein: dann lohnt der Griff zum Wasser nicht. */
+function canTakesWater(inventory, records, actorId) {
+  const can = toolOf(inventory, 'can');
+  if (!can) return false;
+  return (records.can?.[actorId]?.water ?? 0) < can.power;
+}
+
+export function useOf({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun' } = {}) {
+  // 1 · Tier im Blick
+  if (animal) {
+    const def = ANIMAL_BY_ID.get(animal.kind);
+    if (animal.ready) return { kind: 'animal.collect', payload: { id: animal.id }, verb: 'Einsammeln', what: nameOf(def?.product) };
+    if (today !== null && animal.petted === today) return { none: true };
+    return { kind: 'animal.pet', payload: { id: animal.id }, verb: 'Streicheln', what: def?.name || '' };
+  }
+  // 2 · Wasser im Blickstrahl, solange die Kanne noch etwas fasst
+  if (waterCell && canTakesWater(inventory, records, actorId)) return { kind: 'can.fill', payload: { pos: [...waterCell] }, verb: 'Kanne füllen' };
+
+  const heldDef = held ? itemDef(held) : null;
+  if (target) {
+    const pos = [...target.hit];
+    const id = target.blockId;
+    if (id === 'block.water' && canTakesWater(inventory, records, actorId)) return { kind: 'can.fill', payload: { pos }, verb: 'Kanne füllen' };
+    if (id === 'block.bed') return { kind: 'rest.start', payload: { pos }, verb: 'Schlafen' };
+    if (id === 'block.crate') return { panel: 'crate', pos, verb: 'Kiste öffnen' };
+    const station = stationOf(id);
+    if (station) return { panel: 'craft', pos, station, verb: 'Herstellen', what: station.name };
+    if (id === 'block.trough') {
+      if (heldDef?.kind === 'animal') return { kind: 'animal.place', payload: { pos, itemId: held }, verb: 'Einsetzen', what: heldDef.name };
+      return { kind: 'animal.feed', payload: { pos }, verb: 'Füttern' };
+    }
+    if (id === 'block.hive') return { kind: 'hive.collect', payload: { pos }, verb: 'Honig ernten' };
+    if (SEED_SOURCES[id]) return { kind: 'seed.take', payload: { pos }, verb: 'Saat nehmen' };
+    if (id === 'block.grass' || id === 'block.dirt') return { kind: 'farm.till', payload: { pos }, verb: 'Hacken' };
+    if (id === 'block.soil' && seed && cropOfSeed(seed)) {
+      return { kind: 'farm.sow', payload: { pos, itemId: seed }, verb: 'Säen', what: nameOf(seed) };
+    }
+    if (id === 'block.soil_sown') {
+      const crop = records.field?.[key(pos)]?.crop;
+      if (crop?.dead) return { kind: 'farm.harvest', payload: { pos }, verb: 'Abräumen' };
+      if (crop?.ripe) return { kind: 'farm.harvest', payload: { pos }, verb: 'Ernten', what: nameOf(CROP_BY_ID.get(crop.id)?.produce) };
+    }
+    if (id === 'block.soil' || id === 'block.soil_sown') {
+      if (wetsFields(weather) || records.field?.[key(pos)]?.wet === today) return { none: true };
+      return { kind: 'farm.water', payload: { pos }, verb: 'Gießen' };
+    }
+  }
+  // 12 · Gericht in der Hand, kein Ziel, an dem die Taste etwas anderes täte
+  if (heldDef?.kind === 'food') return { kind: 'food.eat', payload: { itemId: held }, verb: 'Essen', what: heldDef.name };
+  return null;
+}
+
+export function clearOf(target, records = {}) {
+  if (!target || target.blockId !== 'block.soil') return null;
+  if (records.field?.[key(target.hit)]?.crop) return null;
+  return { kind: 'farm.clear', payload: { pos: [...target.hit] }, verb: 'Einebnen' };
+}
+
+export const hintOf = (use) => (use && use.verb ? (use.what ? `${use.verb} · ${use.what}` : use.verb) : '');
+
+export function propsOf({ records = {}, today = 0, weather = 'sun' } = {}) {
+  const props = [];
+  for (const k of Object.keys(records.field || {}).sort()) {
+    const f = records.field[k];
+    if (!Array.isArray(f?.pos)) continue;
+    props.push({ kind: 'field', pos: f.pos, wet: f.wet === today || wetsFields(weather) });
+    if (!f.crop) continue;
+    const def = CROP_BY_ID.get(f.crop.id);
+    const stage = def ? stageOf(def, f.crop.days || 0) : f.crop.ripe ? 3 : 1;
+    props.push({ kind: 'crop', pos: f.pos, id: f.crop.id, stage: f.crop.ripe ? 3 : Math.min(stage, 3), dead: !!f.crop.dead });
+  }
+  for (const k of Object.keys(records.station || {}).sort()) {
+    const s = records.station[k];
+    if (Array.isArray(s?.pos)) props.push({ kind: 'job', pos: s.pos, ready: s.ready <= today });
+  }
+  return props;
+}
+
+export function animalProps({ records = {}, tick = 0 } = {}) {
+  const props = [];
+  for (const id of Object.keys(records.animal || {}).sort()) {
+    const a = records.animal[id];
+    let pose;
+    try { pose = animalPose(a, tick); } catch { continue; }
+    if (!pose?.pos) continue;
+    props.push({ kind: 'animal', id: a.kind, key: a.id, pos: pose.pos, yaw: pose.yaw || 0, mood: a.mood ?? 0, ready: !!a.ready });
+  }
+  return props;
+}
+
+export function dateOf({ day, seed }) {
+  const { season, dayOfSeason, year } = calendarOf(day);
+  return { day, season, dayOfSeason, year, weather: weatherOf(seed, day) };
+}

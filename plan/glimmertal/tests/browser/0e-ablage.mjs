@@ -37,7 +37,7 @@ try {
   t.check('frisches Profil: kein Entwurf vorhanden', first.before === null);
   t.check('Weidenhang gesichert und gleich wieder geladen', first.equal && first.saved.placeId === 'weidenhang', `${first.cells} Zellen`);
   t.check('gespeicherte Form ist normalisiert (erneute Prüfung ändert nichts)', first.idem);
-  t.check('alle fünf Anker erhalten', first.anchors.join() === 'door,path.end,path.start,spawn.1,spawn.2', first.anchors.join());
+  t.check('alle zehn Anker des Hofs bleiben im Entwurf erhalten', first.anchors.join() === 'bed.1,bed.2,brook,crate,door,path.end,path.start,spawn.1,spawn.2,trough', first.anchors.join());
   t.check('listDrafts nennt den Hof', first.list.length === 1 && first.list[0].placeId === 'weidenhang');
 
   // Hofweg um einen Block versetzen: das zweite Wegstück wandert eine Zelle nach Osten
