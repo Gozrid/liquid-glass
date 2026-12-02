@@ -42,7 +42,7 @@ import { recipesAt, CATALOG } from './content/recipes.js';
 import { gestureDef, gestureActive } from './content/gestures.js';
 import { itemDef } from './content/items.js';
 import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/thread.js';
-import { SEED_SOURCES, cropOfSeed } from './content/farm.js';
+import { SEED_SOURCES, cropOfSeed, weatherOf } from './content/farm.js';
 import { createWorld } from './world/chunks.js';
 import { moveBody, BODY, raycast } from './world/collision.js';
 import { createSimulation, baseRules } from './sim/actions.js';
@@ -458,9 +458,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
   function useNow() {
+    const day = today();
     return useOf({
       target, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(),
-      inventory: inventory(), records: rec, actorId, today: today(),
+      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day),
     });
   }
   /** Auslöser „Benutzen“: wirkt nach dem Ziel. Ohne Ziel öffnet er das Herstellen von Hand. */

@@ -96,7 +96,7 @@ export function soundOf(cause, kind, detail) {
 }
 
 /**
- * Aktionsart aus dem Inhalt einer Revision (für Aktionen der anderen Figur: das Gastgerät kennt deren Art nicht, cause trägt sie nicht).
+ * Aktionsart aus dem Inhalt einer Revision, falls die Live-Nachricht keine Aktionsart mitliefert.
  * Liest nur die Sammlungen und Blöcke des Deltas, keine Welt. null: nicht eindeutig oder abgelehnt (nur lastActions).
  * Tieraktionen ergeben 'animal.pet'; das Tier steht dann in detail (records.animal[id].kind) für soundOf.
  */

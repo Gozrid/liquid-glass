@@ -9,7 +9,7 @@
 //       Tier im Blick: das nächste Tier, dessen Körper der Blickstrahl (dir normiert) innerhalb von limit trifft.
 //   waterAt({ eye, dir, limit, world, water }) → Zelle [x,y,z] oder null
 //       erstes Wasser im Blickstrahl innerhalb von limit: eine Quelle (block.water) oder abgeleitetes Wasser (water.levelAt).
-//   useOf({ target, animal, waterCell, held, seed, inventory, records, actorId, today }) → Use oder null
+//   useOf({ target, animal, waterCell, held, seed, inventory, records, actorId, today, weather }) → Use oder null
 //       Was „Benutzen“ jetzt tut, in der Reihenfolge aus 11.11. target = { hit, blockId } oder null, held = Kennung in der
 //       Hand, seed = Saat für das nächste Feld (Hand, sonst erste im Bestand), records = bestätigte Datensätze, today = Spieltag.
 //       Use = { kind, payload, verb, what? }                 Aktion für request(kind, payload)
@@ -77,7 +77,7 @@ function canTakesWater(inventory, records, actorId) {
   return (records.can?.[actorId]?.water ?? 0) < can.power;
 }
 
-export function useOf({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null } = {}) {
+export function useOf({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun' } = {}) {
   // 1 · Tier im Blick
   if (animal) {
     const def = ANIMAL_BY_ID.get(animal.kind);
@@ -104,14 +104,16 @@ export function useOf({ target = null, animal = null, waterCell = null, held = n
     if (id === 'block.hive') return { kind: 'hive.collect', payload: { pos }, verb: 'Honig ernten' };
     if (SEED_SOURCES[id]) return { kind: 'seed.take', payload: { pos }, verb: 'Saat nehmen' };
     if (id === 'block.grass' || id === 'block.dirt') return { kind: 'farm.till', payload: { pos }, verb: 'Hacken' };
-    if (id === 'block.soil') {
-      if (seed && cropOfSeed(seed)) return { kind: 'farm.sow', payload: { pos, itemId: seed }, verb: 'Säen', what: nameOf(seed) };
-      return { kind: 'farm.water', payload: { pos }, verb: 'Gießen' };
+    if (id === 'block.soil' && seed && cropOfSeed(seed)) {
+      return { kind: 'farm.sow', payload: { pos, itemId: seed }, verb: 'Säen', what: nameOf(seed) };
     }
     if (id === 'block.soil_sown') {
       const crop = records.field?.[key(pos)]?.crop;
       if (crop?.dead) return { kind: 'farm.harvest', payload: { pos }, verb: 'Abräumen' };
       if (crop?.ripe) return { kind: 'farm.harvest', payload: { pos }, verb: 'Ernten', what: nameOf(CROP_BY_ID.get(crop.id)?.produce) };
+    }
+    if (id === 'block.soil' || id === 'block.soil_sown') {
+      if (wetsFields(weather) || records.field?.[key(pos)]?.wet === today) return { none: true };
       return { kind: 'farm.water', payload: { pos }, verb: 'Gießen' };
     }
   }

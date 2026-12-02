@@ -79,6 +79,9 @@ test('Feld: hacken, säen, gießen, ernten, abräumen', () => {
   assert.deepEqual(use({ target: at('block.soil'), seed: 'item.seed.lettuce' }), { kind: 'farm.sow', payload: { pos: POS, itemId: 'item.seed.lettuce' }, verb: 'Säen', what: 'Salatsaat' });
   assert.equal(use({ target: at('block.soil'), seed: 'block.plank' }).kind, 'farm.water', 'was keine Saat ist, wird nicht gesät');
   assert.deepEqual(use({ target: at('block.soil') }), { kind: 'farm.water', payload: { pos: POS }, verb: 'Gießen' });
+  assert.deepEqual(use({ target: at('block.soil_sown'), weather: 'rain' }), { none: true });
+  assert.deepEqual(use({ target: at('block.soil'), today: 2, records: { field: { [key]: { wet: 2 } } } }), { none: true });
+  assert.equal(use({ target: at('block.soil'), weather: 'storm', seed: 'item.seed.carrot' }).kind, 'farm.sow');
   const sown = (crop) => use({ target: at('block.soil_sown'), seed: 'item.seed.carrot', records: { field: { [key]: { pos: POS, tilled: 0, crop } } } });
   assert.equal(sown({ id: 'crop.carrot', sown: 1, by: 'a' }).kind, 'farm.water');
   assert.deepEqual(sown({ id: 'crop.carrot', sown: 1, by: 'a', days: 4, ripe: true }), { kind: 'farm.harvest', payload: { pos: POS }, verb: 'Ernten', what: 'Möhre' });
