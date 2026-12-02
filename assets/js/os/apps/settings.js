@@ -77,22 +77,28 @@ export default {
     // restoreProfileBackup(section). Es wird erst beim Sichern oder Einspielen geladen.
     const APP_DATA = [{
       id: 'glimmer', name: 'Glimmertal', load: () => import('../store/apps/glimmer/save/backup.js'),
-      count: (list) => `${list.worlds.length} ${list.worlds.length === 1 ? 'Welt' : 'Welten'} und ${list.drafts.length} ${list.drafts.length === 1 ? 'Baumeister-Entwurf' : 'Baumeister-Entwürfe'}`,
+      // list = Ergebnis von checkProfileBackup: { worlds: [{ name, … }…], drafts: [placeId…] }
       empty: (list) => !list.worlds.length && !list.drafts.length,
+      count: (list) => {
+        const w = list.worlds.length, d = list.drafts.length;
+        const names = list.worlds.slice(0, 3).map((x) => x.name).join(', ') + (w > 3 ? ' …' : '');
+        return `${w} ${w === 1 ? 'Welt' : 'Welten'}${w ? ` (${names})` : ''} und ${d} ${d === 1 ? 'Baumeister-Entwurf' : 'Baumeister-Entwürfe'}`;
+      },
     }];
     const warn = (title, body) => sys.notify({ title, body, icon: 'close', force: true });
+    const why = (err) => (err?.name === 'BackupError' && err.message ? ` ${err.message}` : '');
     const exportBackup = async () => {
       const local = {};
       try { for (const k of Object.keys(localStorage)) if (k.startsWith('fableos.')) local[k] = localStorage.getItem(k); } catch { /* ohne localStorage */ }
       const appData = {};
       const missing = [];
       for (const app of APP_DATA) {
-        try { appData[app.id] = await (await app.load()).exportProfileBackup(); } catch { missing.push(app.name); }
+        try { appData[app.id] = await (await app.load()).exportProfileBackup(); } catch (err) { missing.push(`${app.name}-Daten sind nicht enthalten.${why(err)}`); }
       }
       const data = { app: 'fableOS', version: sys.version, date: new Date().toISOString(), fs: vfs.dump(), local, appData };
       download(`fableOS-Sicherung-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data), 'application/json');
       toast(win, 'Sicherung wurde geladen');
-      if (missing.length) warn('Sicherung unvollständig', `Die Daten von ${missing.join(', ')} ließen sich nicht lesen und fehlen in dieser Sicherung.`);
+      if (missing.length) warn('Sicherung unvollständig', missing.join(' '));
     };
     const importBackup = async () => {
       const [file] = await importFiles({ accept: '.json,application/json', as: 'text' });
@@ -110,17 +116,17 @@ export default {
         if (section === undefined) {            // ältere Sicherung ohne diesen Abschnitt: der Bestand der App bleibt
           try {
             const now = mod && await mod.checkProfileBackup(await mod.exportProfileBackup());
-            if (now && !app.empty(now)) notes.push(`Diese Sicherung enthält keine ${app.name}-Daten: ${app.count(now)} auf diesem Gerät bleiben unverändert.`);
+            if (now && !app.empty(now)) notes.push(`Diese Sicherung enthält keine ${app.name}-Daten. Auf diesem Gerät bleiben ${app.count(now)} erhalten.`);
           } catch { /* ohne lesbaren Bestand gibt es nichts zu erwähnen */ }
           continue;
         }
-        if (!mod) { warn('Sicherung nicht eingespielt', `Die ${app.name}-Daten der Sicherung lassen sich gerade nicht prüfen (${app.name} ist nicht geladen und das Netz fehlt). Es wurde nichts geändert.`); return; }
+        if (!mod) { warn('Sicherung nicht eingespielt', `Die ${app.name}-Daten der Sicherung lassen sich gerade nicht prüfen, weil ${app.name} nicht geladen werden kann. Es wurde nichts geändert.`); return; }
         try {
           const list = await mod.checkProfileBackup(section);
           plans.push({ app, mod, section });
-          notes.push(`${app.name}: ${app.count(list)} aus der Sicherung ersetzen den Bestand dieses Geräts.`);
+          notes.push(app.empty(list) ? `${app.name}: Die Sicherung enthält keine Welten und Entwürfe. Vorhandene auf diesem Gerät werden entfernt.` : `${app.name}: ${app.count(list)} aus der Sicherung ersetzen den Bestand dieses Geräts.`);
         } catch (err) {
-          warn('Sicherung beschädigt', `Der Abschnitt „${app.name}“ ist nicht lesbar${err?.message ? ` (${err.message})` : ''}. Es wurde nichts geändert.`);
+          warn(err?.code === 'too_new' ? `Sicherung ist neuer als ${app.name}` : `${app.name}-Daten in der Sicherung sind beschädigt`, `${why(err).trim() || 'Der Abschnitt ist nicht lesbar.'} Es wurde nichts geändert.`);
           return;
         }
       }
@@ -131,7 +137,7 @@ export default {
       if (!yes) return;
       for (const { app, mod, section } of plans) {
         try { await mod.restoreProfileBackup(section); } catch (err) {
-          warn('Sicherung nicht eingespielt', `${app.name} ließ sich nicht einspielen${err?.message ? ` (${err.message})` : ''}. Dateien und Einstellungen wurden nicht verändert.`);
+          warn(err?.code === 'conflict' ? `${app.name} ist in einem anderen Fenster geöffnet` : 'Sicherung nicht eingespielt', `${why(err).trim() || `${app.name} ließ sich nicht einspielen.`} Dateien und Einstellungen wurden nicht verändert.`);
           return;
         }
       }
