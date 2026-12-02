@@ -1,0 +1,287 @@
+{
+  "base": "http://127.0.0.1:8003",
+  "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/1w",
+  "when": "2026-12-02T13:35:01.284Z",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "gl": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "maxLayers": 2048
+  },
+  "edgeFrame": {
+    "total": 400000,
+    "geometry": 22850,
+    "sky": 377150,
+    "teal": 2105,
+    "green": 0,
+    "coral": 1829,
+    "wood": 14224,
+    "grey": 301,
+    "white": 535,
+    "yellow": 866,
+    "other": 2990,
+    "center": [
+      158,
+      204,
+      242
+    ],
+    "stats": {
+      "chunks": 2,
+      "pendingJobs": 0,
+      "triangles": 670,
+      "frameMs": 0.5999999977648258,
+      "mode": "worker",
+      "why": "",
+      "queued": 0,
+      "inFlight": 0,
+      "discarded": 0,
+      "meshed": 2,
+      "errors": 0,
+      "gpu": {
+        "buffers": 3,
+        "vaos": 2,
+        "textures": 1,
+        "programs": 1,
+        "boxes": 4
+      },
+      "gpuBytes": 596320,
+      "cpuBytes": 352,
+      "contextLosses": 0,
+      "disposed": false
+    }
+  },
+  "order": {
+    "stone": {
+      "total": 400000,
+      "geometry": 22850,
+      "sky": 377150,
+      "teal": 2105,
+      "green": 0,
+      "coral": 1829,
+      "wood": 2336,
+      "grey": 12083,
+      "white": 535,
+      "yellow": 865,
+      "other": 3097,
+      "center": [
+        158,
+        204,
+        242
+      ],
+      "stats": {
+        "chunks": 2,
+        "pendingJobs": 0,
+        "triangles": 670,
+        "frameMs": 0.10000000149011612,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 2,
+        "errors": 0,
+        "gpu": {
+          "buffers": 3,
+          "vaos": 2,
+          "textures": 1,
+          "programs": 1,
+          "boxes": 4
+        },
+        "gpuBytes": 596320,
+        "cpuBytes": 352,
+        "contextLosses": 0,
+        "disposed": false
+      }
+    },
+    "final": {
+      "total": 400000,
+      "geometry": 22850,
+      "sky": 377150,
+      "teal": 2147,
+      "green": 5870,
+      "coral": 1829,
+      "wood": 7641,
+      "grey": 273,
+      "white": 535,
+      "yellow": 865,
+      "other": 3690,
+      "center": [
+        158,
+        204,
+        242
+      ],
+      "stats": {
+        "chunks": 2,
+        "pendingJobs": 0,
+        "triangles": 670,
+        "frameMs": 0.11000000163912774,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 2,
+        "meshed": 4,
+        "errors": 0,
+        "gpu": {
+          "buffers": 3,
+          "vaos": 2,
+          "textures": 1,
+          "programs": 1,
+          "boxes": 4
+        },
+        "gpuBytes": 596320,
+        "cpuBytes": 352,
+        "contextLosses": 0,
+        "disposed": false
+      }
+    },
+    "discarded": 2
+  },
+  "stress": {
+    "worker": {
+      "chunksSubmitted": 432,
+      "buildInputsMs": 68.10000000149012,
+      "submitMs": 1.3999999985098839,
+      "meshAllMs": 83.89999999850988,
+      "framesWhileLoading": 6,
+      "pendingMax": 432,
+      "pendingFirstFrame": 432,
+      "pendingTimeline": [
+        432,
+        56,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loading": {
+        "dtAvg": 11.033333333209157,
+        "dtMax": 17.199999999254942,
+        "drawAvg": 0.15000000037252903
+      },
+      "settled": {
+        "dtAvg": 16.66583333335196,
+        "dtP95": 17.399999998509884,
+        "drawAvg": 0.19916666662320495,
+        "drawP95": 0.30000000074505806,
+        "trianglesAvg": 97201.41666666667
+      },
+      "stats": {
+        "chunks": 432,
+        "pendingJobs": 0,
+        "triangles": 99586,
+        "frameMs": 0.2642284772616162,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 432,
+        "errors": 0,
+        "gpu": {
+          "buffers": 247,
+          "vaos": 246,
+          "textures": 1,
+          "programs": 1,
+          "boxes": 4
+        },
+        "gpuBytes": 2870944,
+        "cpuBytes": 2274976,
+        "contextLosses": 0,
+        "disposed": false
+      }
+    },
+    "main": {
+      "chunksSubmitted": 432,
+      "buildInputsMs": 69.09999999776483,
+      "submitMs": 1.300000000745058,
+      "meshAllMs": 90.90000000223517,
+      "framesWhileLoading": 7,
+      "pendingMax": 432,
+      "pendingFirstFrame": 432,
+      "pendingTimeline": [
+        432,
+        122,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loading": {
+        "dtAvg": 10.400000000106436,
+        "dtMax": 17.799999997019768,
+        "drawAvg": 0.11428571439215116
+      },
+      "settled": {
+        "dtAvg": 16.669166666672876,
+        "dtP95": 17.399999998509884,
+        "drawAvg": 0.29500000008071464,
+        "drawP95": 0.6999999992549419,
+        "trianglesAvg": 97197.45
+      },
+      "stats": {
+        "chunks": 432,
+        "pendingJobs": 0,
+        "triangles": 99422,
+        "frameMs": 0.1790827296914788,
+        "mode": "main",
+        "why": "Worker absichtlich gesperrt",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 432,
+        "errors": 0,
+        "gpu": {
+          "buffers": 247,
+          "vaos": 246,
+          "textures": 1,
+          "programs": 1,
+          "boxes": 4
+        },
+        "gpuBytes": 2870944,
+        "cpuBytes": 2274976,
+        "contextLosses": 0,
+        "disposed": false
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
-// chunks.js — Glimmertal: Blockwelt aus Generator, Ortsauflagen und Spieleränderungen (Paket W, technik.md 3 und 8.3)
+// chunks.js — Glimmertal: Blockwelt aus Generator, Ortsauflagen und Spieleränderungen mit Licht (Paket W, technik.md 3, 8.3, 9.3)
 //
-// Rein: importiert nur coords.js und terrain.js. Läuft im Browser, im Worker und in Node.
+// Rein: importiert nur coords.js, terrain.js und light.js. Läuft im Browser, im Worker und in Node.
 //
 //   createWorld({ meta, places = [], blocks, edits = [], cache = 1024 }) → world
 //     meta   = { seed, generator, bounds: { min, max } }      halboffene Weltgrenzen
@@ -11,11 +11,13 @@
 //   world.getBlock(x,y,z)   → blockId              außerhalb der Grenzen 'block.air'
 //   world.getIndex(x,y,z)   → Laufzeitindex        ganze Zahlen; für heiße Schleifen
 //   world.inBounds(x,y,z)   → boolean
-//   world.applyChanges(edits) → [[cx,cy,cz]…]      prüft alle Einträge vor dem Anwenden; betroffene Teilstücke samt Rand- und Lichtnachbarn
-//   world.setPlaces(places) → [[cx,cy,cz]…]        ersetzt alle Ortsauflagen; betroffene Teilstücke
+//   world.applyChanges(edits) → [[cx,cy,cz]…]      prüft alle Einträge vor dem Anwenden; genau die Teilstücke, deren
+//                                                  Mesh-Feld (mit Rand) einen geänderten Block oder ein geändertes Licht enthält
+//   world.setPlaces(places) → [[cx,cy,cz]…]        ersetzt alle Ortsauflagen; betroffene Teilstücke wie applyChanges
 //   world.edits()           → [{ pos, blockId }…]  letzte Änderung je Position, sortiert nach y, z, x
 //   world.anchors()         → [{ placeId, id, kind, pos }…]   Weltkoordinaten, in Platzierungsreihenfolge
 //   world.meshInput([cx,cy,cz], jobId) → { chunkPos, jobId, blocks: Uint16Array(5832), light: Uint8Array(5832) }
+//   world.lightAt(x,y,z)    → { sky: 0…15, local: 0…15 }
 //   world.skyTop(x,z)       → oberste lichtundurchlässige Zelle der Spalte oder null
 //   world.stats()           → { cached, generated, cache, edits, placeCells }
 //   world.meta, world.blocks, world.bounds
@@ -23,15 +25,23 @@
 // Abfragereihenfolge je Zelle: Spieleränderung → Ort (spätere vor früheren) → Generator. Eine ausdrückliche
 // Luftzelle im Ort räumt den Untergrund frei, eine fehlende Zelle lässt ihn stehen. Änderungen und Orte liegen
 // dauerhaft als Auflagen je Teilstück vor. Nur das zusammengesetzte Ergebnis wird verdrängt und bei Bedarf neu gebaut.
-// Licht der Phase 0: spaltenweise Himmelslicht 15 oberhalb der obersten lichtundurchlässigen Zelle, sonst 0,
-// lokales Licht 0. Teilstücke außerhalb der Grenzen gibt es nicht; das Mesh-Feld liest dort Luft mit Himmelslicht.
+//
+// Licht (technik.md 9.3, Verfahren in light.js): Jedes Feld wird aus den Blöcken im Umkreis von RANGE und den
+// Spaltenhöhen neu bestimmt, nie aus früheren Feldern. Ladereihenfolge, Verdrängung und Reihenfolge der Änderungen
+// ändern es daher nicht, und der Rand eines Felds gleicht dem Inneren des Nachbarn. Die Spaltenhöhen bleiben im
+// Speicher (2 Byte je Spalte), leuchtende Blöcke aus Orten und Änderungen stehen in einem Verzeichnis je Teilstück,
+// damit der schnelle Weg (keine verdeckte durchlässige Zelle, keine Quelle in Reichweite) ohne Suche entscheidet.
+// Der Generator erzeugt keine leuchtenden Blöcke. Außerhalb der Grenzen liegt Luft mit Himmelslicht 15.
+// Änderungen: Blöcke und Spaltenhöhen vorher merken, ändern, dann das Licht im Umkreis RANGE um jede geänderte Zelle
+// und jeden Spaltenabschnitt mit verändertem Himmelszugang vorher und nachher rechnen und Zelle für Zelle vergleichen.
 
 import { CHUNK, MESH, MESH_CELLS, chunkOf, chunkRange, localIndex } from './coords.js';
 import { generateChunk } from './terrain.js';
+import { RANGE, NO_TOP, createLight, lightTables } from './light.js';
 
-const NONE = -32768;       // Spalte ohne lichtundurchlässige Zelle
+const NONE = NO_TOP;       // Spalte ohne lichtundurchlässige Zelle
 const UNKNOWN = 32767;     // Spaltenwert noch nicht berechnet
-const SKY = 15 << 4;       // oberes Halbbyte: Himmelslicht
+const PIECE = 48;          // größte Kantenlänge eines Vergleichsquaders (begrenzt den Arbeitsspeicher)
 
 export function createWorld({ meta, places = [], blocks, edits = [], cache = 1024 }) {
   const { min, max } = meta.bounds;
@@ -42,7 +52,8 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
   if (!(nx > 0 && ny > 0 && nz > 0)) throw new Error('Weltgrenzen leer');
   const limit = Math.max(1, cache | 0);
   const list = blocks.list;
-  const opaque = Uint8Array.from(list, (b) => (b.lightThrough ? 0 : 1));
+  const { pass: PASS, glow: GLOW } = lightTables(blocks);
+  const W = maxX - minX, D = maxZ - minZ;
 
   const slotOf = (cx, cy, cz) => {
     const ix = cx - gx0, iy = cy - gy0, iz = cz - gz0;
@@ -50,11 +61,15 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
   };
   const posOfSlot = (slot) => [gx0 + (slot % nx), gy0 + Math.floor(slot / (nx * nz)), gz0 + (Math.floor(slot / nx) % nz)];
   const inside = (x, y, z) => x >= minX && x < maxX && y >= minY && y < maxY && z >= minZ && z < maxZ;
+  const cellKey = (x, y, z) => (x - minX) + W * ((z - minZ) + D * (y - minY));
+  const colKey = (x, z) => (x - minX) + W * (z - minZ);
 
   // Auflagen je Teilstück: Map(slot → Map(lokaler Index → Laufzeitindex)).
   let placeLayer = new Map();
   const editLayer = new Map();
   let placed = [];          // Anker in Weltkoordinaten, beim Platzieren festgehalten
+  // Wirksame leuchtende Blöcke aus Orten und Änderungen: Map(slot → Map(lokaler Index → Leuchtstärke)).
+  let glowLayer = new Map();
 
   // Zusammengesetzte Teilstücke mit Verdrängung (Map hält die Benutzungsreihenfolge).
   const composed = new Array(nx * ny * nz).fill(null);
@@ -62,7 +77,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
   let lastSlot = -1, lastArr = null, generated = 0;
 
   // Spaltenhöhen für das Himmelslicht, je Teilstückspalte 16×16 Werte.
-  const tops = new Map();
+  const tops = new Array(nx * nz).fill(null);
 
   function compose(slot) {
     const arr = generateChunk(meta, posOfSlot(slot), blocks);
@@ -103,11 +118,31 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
     return arr[(x & 15) + CHUNK * ((z & 15) + CHUNK * (y & 15))];
   }
 
+  /**
+   * Blöcke eines Quaders nach out[off + x + ox·(z + oz·y)] kopieren, je Teilstück ein Zugriff. Außerhalb der
+   * Teilstücke bleibt out unberührt (Aufrufer füllt mit Luft vor); Zellen außerhalb der Grenzen sind im Teilstück Luft.
+   */
+  function readBox(x0, y0, z0, sx, sy, sz, out, ox = sx, oz = sz, off = 0) {
+    const x1 = x0 + sx - 1, y1 = y0 + sy - 1, z1 = z0 + sz - 1;
+    for (let cy = y0 >> 4; cy <= y1 >> 4; cy++) for (let cz = z0 >> 4; cz <= z1 >> 4; cz++) for (let cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+      const slot = slotOf(cx, cy, cz);
+      if (slot < 0) continue;
+      const arr = chunkAt(slot);
+      const ax0 = Math.max(x0, cx * CHUNK), ax1 = Math.min(x1, cx * CHUNK + 15);
+      const ay0 = Math.max(y0, cy * CHUNK), ay1 = Math.min(y1, cy * CHUNK + 15);
+      const az0 = Math.max(z0, cz * CHUNK), az1 = Math.min(z1, cz * CHUNK + 15);
+      const len = ax1 - ax0 + 1;
+      for (let y = ay0; y <= ay1; y++) for (let z = az0; z <= az1; z++) {
+        const s = (ax0 & 15) + CHUNK * ((z & 15) + CHUNK * (y & 15));
+        const d = off + (ax0 - x0) + ox * ((z - z0) + oz * (y - y0));
+        for (let k = 0; k < len; k++) out[d + k] = arr[s + k];
+      }
+    }
+  }
+
   function columnTops(x, z) {
-    const key = (x >> 4) + ',' + (z >> 4);
-    let t = tops.get(key);
-    if (!t) { t = new Int16Array(CHUNK * CHUNK).fill(UNKNOWN); tops.set(key, t); }
-    return t;
+    const c = ((x >> 4) - gx0) + nx * ((z >> 4) - gz0);
+    return tops[c] || (tops[c] = new Int16Array(CHUNK * CHUNK).fill(UNKNOWN));
   }
 
   /** Oberste lichtundurchlässige Zelle oder NONE; außerhalb der Grenzen NONE. */
@@ -116,8 +151,49 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
     const t = columnTops(x, z), i = (x & 15) + CHUNK * (z & 15);
     if (t[i] !== UNKNOWN) return t[i];
     let y = maxY - 1;
-    while (y >= minY && !opaque[getIndex(x, y, z)]) y--;
+    while (y >= minY && PASS[getIndex(x, y, z)]) y--;
     return (t[i] = y >= minY ? y : NONE);
+  }
+
+  /** Liegt ein leuchtender Block aus Orten oder Änderungen so nah, dass er den Quader erreicht? */
+  function emitterNear(x0, y0, z0, x1, y1, z1) {
+    if (!glowLayer.size) return false;
+    for (let cy = (y0 - RANGE) >> 4; cy <= (y1 + RANGE) >> 4; cy++) for (let cz = (z0 - RANGE) >> 4; cz <= (z1 + RANGE) >> 4; cz++) {
+      for (let cx = (x0 - RANGE) >> 4; cx <= (x1 + RANGE) >> 4; cx++) {
+        const m = glowLayer.get(slotOf(cx, cy, cz));
+        if (!m) continue;
+        for (const [li, g] of m) {
+          const x = cx * CHUNK + (li & 15), y = cy * CHUNK + (li >> 8), z = cz * CHUNK + ((li >> 4) & 15);
+          if (Math.max(x0 - x, x - x1, y0 - y, y - y1, z0 - z, z - z1) < g) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  const now = { readBox, top, emitterNear };
+  const solver = createLight(blocks, minY);
+
+  function setGlow(slot, li, idx) {
+    const g = GLOW[idx];
+    let m = glowLayer.get(slot);
+    if (g) {
+      if (!m) glowLayer.set(slot, (m = new Map()));
+      m.set(li, g);
+    } else if (m) {
+      m.delete(li);
+      if (!m.size) glowLayer.delete(slot);
+    }
+  }
+
+  /** Verzeichnis der Leuchtblöcke aus den Auflagen neu aufbauen (Änderung vor Ort). */
+  function rebuildGlow() {
+    glowLayer = new Map();
+    for (const [slot, m] of placeLayer) {
+      const e = editLayer.get(slot);
+      for (const [li, v] of m) if (GLOW[v] && !e?.has(li)) setGlow(slot, li, v);
+    }
+    for (const [slot, m] of editLayer) for (const [li, v] of m) if (GLOW[v]) setGlow(slot, li, v);
   }
 
   function resolvePlaces(list) {
@@ -149,33 +225,117 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
     return { layer, cells, kept };
   }
 
+  /** Quader [x0,y0,z0, x1,y1,z1] (einschließlich) in Stücke von höchstens PIECE Zellen je Achse teilen. */
+  function* pieces([x0, y0, z0, x1, y1, z1]) {
+    for (let y = y0; y <= y1; y += PIECE) for (let z = z0; z <= z1; z += PIECE) for (let x = x0; x <= x1; x += PIECE) {
+      yield [x, y, z, Math.min(x1, x + PIECE - 1), Math.min(y1, y + PIECE - 1), Math.min(z1, z + PIECE - 1)];
+    }
+  }
+
+  /** Überlappende oder anstoßende Quader zusammenfassen, bis keine mehr überlappen. */
+  function merge(boxes) {
+    const out = [...boxes];
+    for (let again = true; again;) {
+      again = false;
+      for (let i = 0; i < out.length && !again; i++) for (let j = i + 1; j < out.length; j++) {
+        const a = out[i], b = out[j];
+        if (a[0] > b[3] + 1 || b[0] > a[3] + 1 || a[1] > b[4] + 1 || b[1] > a[4] + 1 || a[2] > b[5] + 1 || b[2] > a[5] + 1) continue;
+        out[i] = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])];
+        out.splice(j, 1);
+        again = true;
+        break;
+      }
+    }
+    return out;
+  }
+
   /**
-   * Gemeinsamer Ablauf für Änderungen: Spaltenhöhen vorher merken, ändern, nachher vergleichen.
-   * Betroffen sind alle Teilstücke, deren Mesh-Feld eine geänderte Zelle oder geändertes Licht enthält.
+   * Gemeinsamer Ablauf für Änderungen an den Zellen `cells` (Kandidaten, Doppelte erlaubt): Blöcke und Spaltenhöhen
+   * vorher merken, ändern, Licht im Umkreis vorher und nachher vergleichen (siehe Kopfkommentar).
+   * Betroffen sind genau die Teilstücke, deren Mesh-Feld eine geänderte Zelle oder geändertes Licht enthält.
    */
   function mutate(cells, change) {
+    const old = new Map();
     const cols = new Map();
-    for (const [x, , z] of cells) {
-      const key = x + ',' + z;
-      if (!cols.has(key)) cols.set(key, [x, z, top(x, z)]);
+    for (const [x, y, z] of cells) {
+      const k = cellKey(x, y, z);
+      if (old.has(k)) continue;
+      old.set(k, [x, y, z, getIndex(x, y, z)]);
+      const c = colKey(x, z);
+      if (!cols.has(c)) cols.set(c, [x, z, top(x, z)]);
     }
     change();
     for (const [x, z] of cols.values()) columnTops(x, z)[(x & 15) + CHUNK * (z & 15)] = UNKNOWN;
+
     const hit = new Set();
-    const add = (xr, yr, zr) => {
-      for (let cy = yr[0]; cy <= yr[1]; cy++) for (let cz = zr[0]; cz <= zr[1]; cz++) for (let cx = xr[0]; cx <= xr[1]; cx++) {
+    const touch = (x, y, z) => {
+      const [ax, bx] = chunkRange(x, x), [ay, by] = chunkRange(y, y), [az, bz] = chunkRange(z, z);
+      for (let cy = ay; cy <= by; cy++) for (let cz = az; cz <= bz; cz++) for (let cx = ax; cx <= bx; cx++) {
         const slot = slotOf(cx, cy, cz);
         if (slot >= 0) hit.add(slot);
       }
     };
-    for (const [x, y, z] of cells) add(chunkRange(x, x), chunkRange(y, y), chunkRange(z, z));
-    for (const [x, z, before] of cols.values()) {
-      const after = top(x, z);
-      if (after === before) continue;
-      const lo = Math.max(Math.min(before, after) + 1, minY - 1), hi = Math.max(before, after);
-      add(chunkRange(x, x), chunkRange(lo, hi), chunkRange(z, z));
+    // Keime je Teilstück als umfassender Quader: geänderte Zellen und Spaltenabschnitte mit neuem Himmelszugang.
+    const seeds = new Map();
+    const seed = (x0, y0, z0, x1, y1, z1) => {
+      const s = slotOf(x0 >> 4, y0 >> 4, z0 >> 4), b = seeds.get(s);
+      if (!b) { seeds.set(s, [x0, y0, z0, x1, y1, z1]); return; }
+      b[0] = Math.min(b[0], x0); b[1] = Math.min(b[1], y0); b[2] = Math.min(b[2], z0);
+      b[3] = Math.max(b[3], x1); b[4] = Math.max(b[4], y1); b[5] = Math.max(b[5], z1);
+    };
+    const undo = [];
+    for (const entry of old.values()) {
+      const [x, y, z, was] = entry;
+      if (getIndex(x, y, z) === was) continue;
+      undo.push(entry);
+      touch(x, y, z);
+      seed(x, y, z, x, y, z);
     }
-    return [...hit].sort((a, b) => a - b).map(posOfSlot);
+    if (!undo.length) return [];
+    const before = new Map();
+    for (const [c, [x, z, was]] of cols) {
+      const is = top(x, z);
+      if (is === was) continue;
+      before.set(c, was);
+      seed(x, Math.max(Math.min(was, is) + 1, minY), z, x, Math.max(was, is), z);
+    }
+
+    // Sicht auf den Stand vor der Änderung: alte Blöcke, alte Spaltenhöhen, alte Lichtquellen zusätzlich.
+    const lamps = undo.filter((u) => GLOW[u[3]]);
+    const then = {
+      readBox(x0, y0, z0, sx, sy, sz, out, ox = sx, oz = sz, off = 0) {
+        readBox(x0, y0, z0, sx, sy, sz, out, ox, oz, off);
+        for (const [x, y, z, was] of undo) {
+          const dx = x - x0, dy = y - y0, dz = z - z0;
+          if (dx >= 0 && dy >= 0 && dz >= 0 && dx < sx && dy < sy && dz < sz) out[off + dx + ox * (dz + oz * dy)] = was;
+        }
+      },
+      top(x, z) {
+        if (x < minX || x >= maxX || z < minZ || z >= maxZ) return NONE;
+        const was = before.get(colKey(x, z));
+        return was === undefined ? top(x, z) : was;
+      },
+      emitterNear(x0, y0, z0, x1, y1, z1) {
+        if (emitterNear(x0, y0, z0, x1, y1, z1)) return true;
+        for (const [x, y, z, was] of lamps) if (Math.max(x0 - x, x - x1, y0 - y, y - y1, z0 - z, z - z1) < GLOW[was]) return true;
+        return false;
+      },
+    };
+
+    const grown = [...seeds.values()].map((b) => [b[0] - RANGE, b[1] - RANGE, b[2] - RANGE, b[3] + RANGE, b[4] + RANGE, b[5] + RANGE]);
+    for (const area of merge(grown)) {
+      for (const [x0, y0, z0, x1, y1, z1] of pieces(area)) {
+        const sx = x1 - x0 + 1, sy = y1 - y0 + 1, sz = z1 - z0 + 1;
+        const a = solver.box(then, x0, y0, z0, sx, sy, sz);
+        const b = solver.box(now, x0, y0, z0, sx, sy, sz);
+        for (let i = 0; i < a.length; i++) {
+          if (a[i] === b[i]) continue;
+          const x = i % sx, z = Math.floor(i / sx) % sz, y = Math.floor(i / (sx * sz));
+          touch(x0 + x, y0 + y, z0 + z);
+        }
+      }
+    }
+    return [...hit].sort((p, q) => p - q).map(posOfSlot);
   }
 
   /** Prüft alle Einträge, bevor einer wirkt → [[x,y,z,index]…]. */
@@ -195,6 +355,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
       let m = editLayer.get(slot);
       if (!m) editLayer.set(slot, (m = new Map()));
       m.set(li, idx);
+      setGlow(slot, li, idx);
       if (composed[slot]) composed[slot][li] = idx;
     }
   }
@@ -216,6 +377,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
       for (const slot of resolved.layer.keys()) drop(slot);
       placeLayer = resolved.layer;
       placed = resolved.kept;
+      rebuildGlow();
     });
   }
 
@@ -232,22 +394,16 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
 
   function meshInput(chunkPos, jobId) {
     const [cx, cy, cz] = chunkPos;
-    const out = new Uint16Array(MESH_CELLS), light = new Uint8Array(MESH_CELLS);
     const x0 = cx * CHUNK - 1, y0 = cy * CHUNK - 1, z0 = cz * CHUNK - 1;
-    const colTop = new Int32Array(MESH * MESH);
-    for (let z = 0; z < MESH; z++) for (let x = 0; x < MESH; x++) colTop[x + MESH * z] = top(x0 + x, z0 + z);
-    let i = 0;
-    for (let y = 0; y < MESH; y++) {
-      const wy = y0 + y;
-      for (let z = 0; z < MESH; z++) {
-        const wz = z0 + z;
-        for (let x = 0; x < MESH; x++, i++) {
-          out[i] = getIndex(x0 + x, wy, wz);
-          light[i] = wy > colTop[x + MESH * z] ? SKY : 0;
-        }
-      }
-    }
+    const out = new Uint16Array(MESH_CELLS);
+    readBox(x0, y0, z0, MESH, MESH, MESH, out);
+    const light = solver.box(now, x0, y0, z0, MESH, MESH, MESH, out);
     return { chunkPos: [cx, cy, cz], jobId, blocks: out, light };
+  }
+
+  function lightAt(x, y, z) {
+    const v = solver.box(now, x, y, z, 1, 1, 1)[0];
+    return { sky: v >> 4, local: v & 15 };
   }
 
   // Anfangsstand: Orte und Änderungen aus dem Zwischenstand, ohne Rückgabe betroffener Teilstücke.
@@ -256,6 +412,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
     placeLayer = resolved.layer;
     placed = resolved.kept;
     writeEdits(checkEdits(edits));
+    rebuildGlow();
   }
 
   return {
@@ -268,6 +425,7 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
     edits: editList,
     anchors,
     meshInput,
+    lightAt,
     skyTop: (x, z) => { const t = top(x, z); return t === NONE ? null : t; },
     stats: () => ({ cached: lru.size, generated, cache: limit, edits: [...editLayer.values()].reduce((n, m) => n + m.size, 0), placeCells: [...placeLayer.values()].reduce((n, m) => n + m.size, 0) }),
   };

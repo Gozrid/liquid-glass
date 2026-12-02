@@ -1,0 +1,15 @@
+$ node vergleich-basis.mjs <Basisstand 632239e>
+scratchpad/base fresh 247.8 ms, warm 235.3 ms
+scratchpad/base fresh 269.4 ms, warm 244.9 ms
+scratchpad/base fresh 251.4 ms, warm 242.5 ms
+
+$ node vergleich-basis.mjs <diese Lieferung>
+apps/glimmer fresh 50.9 ms, warm 12.6 ms
+apps/glimmer fresh 52.5 ms, warm 11.6 ms
+apps/glimmer fresh 49.6 ms, warm 11.7 ms
+
+$ node haertefall.mjs <diese Lieferung>
+Härtefall 10176 Änderungen (576 Laternen, Tunnelnetz): alle 576 meshInput 309.7 ms
+Härtefall 10176 Änderungen (576 Laternen, Tunnelnetz): alle 576 meshInput 316.9 ms
+Härtefall 10176 Änderungen (576 Laternen, Tunnelnetz): alle 576 meshInput 320.7 ms
+Blockänderung im Härtefall: Median 3.73 ms, max 11.54 ms, bis 4 Teilstücke
