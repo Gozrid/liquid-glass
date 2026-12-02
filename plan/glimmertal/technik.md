@@ -1243,3 +1243,48 @@ Entschieden am 02.12.2026 mit dem Basis-Commit von Phase 2. Die Rückmeldung der
 - **Tiere laufen nur im Bild.** Ihr Ort ist eine reine Funktion der Uhr, es gibt keine Wegsuche und keinen Abgleich.
 - **Erze und Stufen.** Kupfer liegt im Steinbruch des Hofs, Eisen folgt mit dem Kammgebirge. Die Tabellen kennen alle vier Stufen.
 - **Ältere Welten** behalten ihren Hof und erhalten Bach, Ausstattung und Münzen über den Inhaltsstand 2.
+
+### 11.14 · Stand nach der Zusammenführung (2I)
+
+Festgehalten am 02.12.2026 beim Anschluss aller neun Lieferungen. Wo dieser Abschnitt von 11.1 bis 11.11 abweicht, gilt er.
+
+**Heben älterer Welten (zu 11.10, 11.11)**
+
+- Die Sitzung hebt nicht vor dem Eröffnen. `play.js` trägt bei der Gastgeberin ein eigenes System `content` vor den anderen (`[contentSystem, daySystem, farmSystem, tradeSystem]`). Es ruft `upgradeContent(state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock, blocks })` und liefert die Änderung als erste Revision der Partie (`cause: 'sys.content'`). So läuft sie durch Journal, Abgleich und Gastgerät wie jede andere, und ein Gastgerät hebt nie selbst.
+- Neue Welten beginnen über `worldStart()` aus `content/catalog.js` mit Inhaltsstand 2: nur `kit.each` je Figur, dazu `purse`, `energy`, `calendar`, `farmday` und `tradeday`. `kit.shared` (zwei Betten, Versandkiste, Werkbank, Futtertrog) bekommen nur gehobene Welten, weil ihr gespeicherter Hof Fassung 1 bleibt.
+- `HOF_PATCHES` trägt nur den Bach samt Ufern (105 Zellen). Die neuen Anker von Fassung 2 (`bed.1`, `bed.2`, `crate`, `trough`, `brook`) bekommt eine gehobene Welt nicht. Nichts im Spiel liest sie bisher.
+
+**Benutzen (zu 11.11)**
+
+- Die Auswahl steht in `hof.js` (`useOf`, `clearOf`, `hintOf`), rein und mit `unit/2i-hof.test.mjs` gegen die Regeln aller Rollen geprüft. `play.js` fragt sie je Bild für den Hinweis und beim Tastendruck.
+- `useOf` liefert `{ kind, payload, verb, what? }`, `{ panel: 'crate' | 'craft', pos, … }`, `{ none: true }` (hier gibt es heute nichts mehr zu tun, zum Beispiel ein schon gestreicheltes Tier: kein Hinweis, die Taste tut nichts) oder `null`.
+- Ohne Ziel öffnet die Taste „Benutzen“ das Herstellen von Hand (`recipesAt(null)`). „Setzen“ mit einem Gegenstand in der Hand benutzt ihn am Ziel, öffnet aber nie die Tafel.
+- Wer im Bett liegt, handelt nicht. Jede Bewegung sendet `rest.stop`, der Knopf „Aufstehen“ auch.
+- Der Hinweis nennt „Hacken“ nur mit Saat oder Werkzeug in der Hand, sonst stünde er über jedem Stück Wiese.
+- Wasserquellen sind Blöcke und lassen sich anvisieren: Q an einer Quelle oder an fließendem Wasser im Blickstrahl füllt die Kanne.
+
+**Sitzung**
+
+- **Frühe Nachrichten.** Verlässliche Nachrichten, die während des Abgleichs eintreffen, hält `session.js` zurück und spielt sie nach `ready()` in ihrer Reihenfolge ein. Sonst ginge die erste Revision der Gastgeberin (das Heben) auf dem Gastgerät verloren.
+- **Neu geladenes Gegenüber.** `play.resync()` setzt die Zähler für Bewegung und Stände des Gegenübers zurück. Ohne das bliebe die Figur eines neu geladenen Gastgeräts so lange stehen, wie die vorige Sitzung gedauert hat (Korrektur an 0.5, Bericht `berichte/0e/2026-12-02-22`).
+- **Lautstärke.** Das Spielmenü bietet für Klang und Musik die Stufen aus, leise, mittel und laut (0, 0.25, 0.5, 0.8). `play.audio({ sound, music })` merkt sie je Gerät unter `glimmer.audio`. Vorgabe: Klang 0.8, Musik 0.5.
+
+**Klang (zu 11.6, 11.11)**
+
+- Klang und Musik teilen sich einen `AudioContext`, den `play.js` mit der ersten Eingabe anlegt.
+- Eine Revision spielt höchstens einen Klang: `soundOfDelta(delta, kind)`. `sys.trade` bleibt stumm, die Münzen klingen mit der Morgenkarte, wenn es einen Erlös gab. Eine abgelehnte Aktion klingt nur bei der Handelnden (`reject`).
+- Schritte, Regen und das Rauschen von Wasser in der Nähe kommen aus dem Bild, nicht aus Revisionen.
+
+**Spielfläche und Bild (zu 11.9)**
+
+- `stage.draw` reicht `props`, `weather`, `season` und `skyOpen(x, y, z)` (freier Himmel über der Zelle, aus `world.skyTop`) an den Renderer. Regen und Schnee fallen nur dort.
+- `stage.setWater(pos, cells)` merkt sich das Wasser je Teilstück, zeigt es nur an Teilstücken in Sicht und reicht es nach jedem neu eingereichten Teilstück wieder ein.
+- `block.water` zeichnet der Renderer nicht mehr als Block. Im Baumeister rechnet keine Simulation: `createStage({ stillWater: true })` liest dort die Wasserzellen der Welt selbst und zeigt jede als volles, stehendes Wasser.
+- Tiere laufen im Bild durch Blöcke, ihr Ort ist eine reine Funktion der Uhr (11.13). Als Werkzeug in der Hand zeigt das Bild nur Hacke und Kanne.
+
+**Inhalte**
+
+- **Preise.** Beim Zusammenführen von F und K sind vier Werte aus `content/recipes.js` an die Erntepreise angeglichen, damit Verarbeiten nie weniger bringt als die Zutaten: Stoff 170, Tomatensuppe 80 Münzen und 26 Kraft, Kartoffelpuffer 22, Rübeneintopf 34, Sauerkraut 36 Kraft.
+- **Hof Fassung 2** (B): Ort 48 × 24 × 48, 1271 Zellen, zehn Anker. Das Wasser des Bachs liegt auf y 19, sein Bett ist der Stein des Plateaus. Die Versandkiste steht bei (-4, 20, -5).
+- **Baumeister.** Zusätzliches Werkzeug „Bis oben“ (H) für die Flächenauswahl. Das Werkzeug „Ersetzen“ aus 8.9 bleibt offen.
+- **Bienen.** `farmSystem` findet Bienenstöcke nur in den Änderungen der Spielerinnen (`world.edits()`). Ein Stock, den ein Ort mitbringt, gäbe keinen Honig. Hof Fassung 2 enthält keinen.
