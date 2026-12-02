@@ -38,6 +38,11 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [ ] 1S · Zeit und Spielzustand · *läuft* · Arbeitskopie `1s/`, Port 8006
 - [ ] 1B · fableOS-Sicherung
 - [ ] 1I · Integration und Abnahme der Phase 1 (I)
+  - [x] Probestollen als zweiter Ort, Startmenü mit Weltliste · 02.12.2026 · Commit `998cfe4` · [Lauf](berichte/1i/2026-12-02-02/BERICHT.md) · 117 reine Prüfungen, Startmenü 24, Store-Einstieg 17, Koop 75
+  - [ ] Weltspeicher, Abgleich, Licht, Darstellung, Bedienung und Regeln an Sitzung und Partie anschließen (technik.md 9.11)
+  - [ ] Prüftor Lichtprobe
+  - [ ] Prüftor Abnahme über zwei Tage mit vertauschten Rollen
+  - [ ] Prüftor Systemsicherung
 - [ ] 1K · Erster gemeinsamer Spielabend · lokaler Store-Test beider Rollen
 - [ ] 1K · Rückmeldung der Spielerinnen und Entscheidung für Phase 2
 
