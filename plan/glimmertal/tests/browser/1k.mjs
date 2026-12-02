@@ -211,7 +211,7 @@ try {
   const ways = await A.page.$$eval(`${WIN} [data-way]`, (b) => b.map((x) => [x.dataset.way, x.disabled, x.querySelector('span').textContent]));
   t.check('Startmenü bietet „Hofprobe“ zwischen „Neue Welt“ und „Beitreten“ an', j(ways.map((w) => w[0])) === j(['open', 'probe', 'join', 'build']) && ways[1][1] === false && ways[1][2] === 'Hofprobe', j(ways));
   const versions = await ses(A, (s) => s.versions);
-  t.check('Fassung 0.5 mit Protokoll 3', versions.app === '0.5' && versions.protocol === 3, j(versions));
+  t.check('Fassung 0.6 mit Protokoll 4', versions.app === '0.6' && versions.protocol === 4, j(versions));
   await shot(A, '1-startmenue-A');
   await A.page.click(way('probe'));
   await B.page.click(way('join'));
@@ -220,7 +220,7 @@ try {
   const invite = await A.page.inputValue(area('invite')).catch(() => '');
   const c1 = await connect(A, B);
   metrics.sync.first = c1.ms;
-  t.check('Codes getauscht (Präfix GLIM3-), beide spielen', c1.ok && /^GLIM3-E-/.test(invite), `${c1.ms} ms`);
+  t.check('Codes getauscht (Präfix GLIM4-), beide spielen', c1.ok && /^GLIM4-E-/.test(invite), `${c1.ms} ms`);
   t.check('gleicher Stand nach dem Abgleich', sameHead(await head(A), await head(B)), j(await head(A)));
   await loaded(A); await loaded(B);
   const s1 = { a: await story(A), b: await story(B) };
