@@ -84,7 +84,8 @@ const { WORLD, worldPlaces } = await import(mod('glimmer/content/catalog.js'));
 
 test('Blocktabelle: Leuchten je Block, Laterne an fünfter Stelle', () => {
   const blocks = createBlocks();
-  assert.deepEqual(blocks.list.map((b) => [b.id, b.light]), [['block.air', 0], ['block.grass', 0], ['block.stone', 0], ['block.plank', 0], ['block.lantern', 14]]);
+  assert.deepEqual(blocks.list.slice(0, 5).map((b) => [b.id, b.light]), [['block.air', 0], ['block.grass', 0], ['block.stone', 0], ['block.plank', 0], ['block.lantern', 14]]);
+  assert.ok(blocks.list.slice(5).every((b) => b.light === 0), 'nur die Laterne leuchtet');
   assert.equal(createBlocks([{ ...BLOCKS[0] }, { id: 'x', name: 'X', solid: true, transparent: false, lightThrough: false, breakable: true, color: null }]).list[1].light, 0, 'fehlendes light gilt als 0');
   assert.equal(createBlocks([{ ...BLOCKS[0] }, { ...BLOCKS[4], light: 99 }]).list[1].light, 15, 'light bleibt in 0…15');
 });

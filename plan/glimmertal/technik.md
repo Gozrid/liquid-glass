@@ -46,7 +46,8 @@ assets/js/os/store/
         │   ├── village.js        [D] Tagesabläufe, Wege, Ruf und Aufträge
         │   ├── story.js          [G] Kapitelbedingungen, Entscheidungen und Gaben
         │   ├── encounters.js     [G] Wächter, kooperative Rätsel, friedliche Variante
-        │   └── building.js       [S] Bauvorschläge, Mehrblockaktionen und Blaupausen
+        │   ├── building.js       [S] Bauvorschläge, Mehrblockaktionen und Blaupausen
+        │   └── thread.js         [S] Glimmerfaden halten und loslassen (ab 1K)
         ├── net/                  [N] Verbindung, Nachrichten, Abgleich
         │   ├── peer.js               WebRTC-Verbindung und Kanäle besitzen
         │   ├── invite.js             Angebot und Antwort codieren und lesen
@@ -77,6 +78,8 @@ assets/js/os/store/
             ├── catalog.js        [I] ausgelieferte Definitionen zusammenstellen
             ├── looks.js          [I] Auswahltabellen für das Aussehen der Figuren
             ├── gestures.js       [I] Gestentabelle
+            ├── items.js          [I] Gegenstände, die keine Blöcke sind (ab 1K)
+            ├── thread.js         [I] Maße und Prüffunktionen des Glimmerfadens (ab 1K)
             ├── blocks.js         [W] stabile Blockkennungen und Materialeigenschaften
             ├── farm.js           [F] Pflanzen, Tiere und Jahreszeiten
             ├── recipes.js        [K] Gegenstände, Rezepte und Preise
@@ -881,11 +884,14 @@ Die Folge in `hofprobe-v1.json` gilt mit echter Welt, Kollision und Blickstrahl 
 
 Phase 2 erweitert `content/farm.js` und `sim/farm.js`: weitere `CROPS`, Wachstum, Gießen und Ernte als neue Felder im selben Datensatz `field['x,y,z']`. `block.soil_sown` bleibt die Stufe nach dem Säen. Dann fällt die Prüfung auf `ability.farm` in `sim/farm.js` weg und jede Welt kann anbauen. Phase 4 schreibt mit der Prologoperation `unlockAbility` den Datensatz `ability.thread = { from: 'prolog' }` und lässt `thread.hold` unverändert. 4S erweitert `sim/thread.js` um weitere Wirkungen des Fadens. `sim/story.js` wächst zum Story-Interpreter mit `agree` und `then` auf demselben Datensatz `story[chapterId]`. Bestehende Hofprobe-Welten bleiben ohne Migration gültig.
 
-### 10.10 · Offene Entscheidungen
+### 10.10 · Entscheidungen der Integration
 
-- **Saatgut teilen.** Gewählt: drei Samen für jede, damit „gemeinsam säen“ ohne Übergabe-Aktion gilt. Alternative: alles an die Holende und eine Aktion `item.give`. Empfehlung: Teilung, beim Spielabend beobachten.
-- **Pflanze.** `crop.carrot` und `item.seed.carrot` sind ab Auslieferung dauerhaft. Empfehlung: Möhre, eine Pflanze, die Phase 2 ohnehin führt.
-- **Anbau in regulären Welten.** In 1K gesperrt (`ability.farm`), damit niemand dort unabbaubaren Ackerboden anlegt. Empfehlung: so lassen, Phase 2 hebt die Sperre auf und bringt das Zurückverwandeln von Ackerboden.
-- **Protokoll 3.** Empfehlung: anheben wie in 10.1, sonst sehen Geräte verschiedener Fassung Fehler statt Update-Hinweis.
-- **Baumeister-Palette.** Sie zeigt alle festen Blöcke, also auch Bündel und Ackerboden. Empfehlung: in 1K unverändert lassen, B filtert nicht abbaubare Blöcke mit 2B.
-- **Musterwelt.** Empfehlung: Nach der Abnahme legt I eine abgeschlossene Hofprobe unter `tests/fixtures/saves/` ab, jede spätere Fassung muss sie laden.
+Entschieden am 02.12.2026 mit dem Basis-Commit von 1K:
+
+- **Saatgut teilen.** Nehmende und Halterin erhalten je drei Samen. So gilt „gemeinsam säen“ ohne Übergabe-Aktion. Der Spielabend zeigt, ob das trägt.
+- **Pflanze.** Möhre: `crop.carrot` und `item.seed.carrot` sind ab Auslieferung dauerhaft.
+- **Anbau in regulären Welten** bleibt in 1K gesperrt (`ability.farm`), damit niemand dort unabbaubaren Ackerboden anlegt. Phase 2 hebt die Sperre auf und bringt das Zurückverwandeln.
+- **Protokoll 3** mit der Zusammenführung von 1K, wie in 10.1. Die Bausteine des Basis-Commits ändern die Fassung noch nicht.
+- **Baumeister-Palette** zeigt alle festen Blöcke, also auch Bündel und Ackerboden. Das bleibt in 1K so, B filtert mit 2B.
+- **Hofprobe im Startmenü** legt bei jedem Klick eine neue Welt mit dem Namen „Hofprobe“ an. Eine begonnene steht in der Weltliste, der Erklärsatz am Knopf sagt das.
+- **Musterwelt.** Nach der Abnahme legt I eine abgeschlossene Hofprobe unter `tests/fixtures/saves/` ab. Jede spätere Fassung muss sie laden.
