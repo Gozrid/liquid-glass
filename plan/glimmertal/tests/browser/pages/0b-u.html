@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0B-U · Bedienung</title>
+<link rel="icon" href="data:,">
+<!-- Testseite für 0B-U: lädt ui/input.js und ui/hud.js aus dieser Arbeitskopie und bildet ein fableOS-Fenster nach
+     (.win[data-app="glimmer"] mit is-focused). Gesteuert von browser/0b-u.mjs über window.glim. -->
+<style>
+html, body { margin: 0; height: 100%; background: #1a1a1a; font: 13px system-ui, sans-serif; }
+.win { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.win-title { height: 28px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #2b2f36; color: #ddd; }
+.win-title input { height: 18px; font: inherit; }
+.win-body { position: relative; flex: 1; display: flex; min-height: 0; }
+.glim { position: relative; flex: 1; display: flex; min-width: 0; }
+#stage { flex: 1; overflow: hidden; }
+body[data-scene="hell"] #stage { background: linear-gradient(#bfe2ff, #eef5f7 54%, #a9d68f 55%, #7fb866); }
+body[data-scene="dunkel"] #stage { background: linear-gradient(#04070f, #121d30 54%, #1a2617 55%, #0b120a); }
+</style>
+<script>
+// Lauscher und Beobachter mitzählen, damit die Prüfung sieht, was dispose() übrig lässt.
+(() => {
+  const reg = [];
+  const add = EventTarget.prototype.addEventListener;
+  const rem = EventTarget.prototype.removeEventListener;
+  const cap = (o) => (typeof o === 'boolean' ? o : !!(o && o.capture));
+  const name = (t) => (t === window ? 'window' : t === document ? 'document' : t.nodeType === 1 ? `${t.tagName.toLowerCase()}.${[...t.classList].join('.')}` : String(t));
+  EventTarget.prototype.addEventListener = function (type, fn, o) {
+    if (fn && !reg.some((r) => r.t === this && r.type === type && r.fn === fn && r.c === cap(o))) reg.push({ t: this, type, fn, c: cap(o) });
+    return add.call(this, type, fn, o);
+  };
+  EventTarget.prototype.removeEventListener = function (type, fn, o) {
+    const i = reg.findIndex((r) => r.t === this && r.type === type && r.fn === fn && r.c === cap(o));
+    if (i >= 0) reg.splice(i, 1);
+    return rem.call(this, type, fn, o);
+  };
+  let observers = 0;
+  const obs = MutationObserver.prototype.observe;
+  const dis = MutationObserver.prototype.disconnect;
+  MutationObserver.prototype.observe = function (...a) { if (!this.__on) { this.__on = true; observers += 1; } return obs.apply(this, a); };
+  MutationObserver.prototype.disconnect = function () { if (this.__on) { this.__on = false; observers -= 1; } return dis.call(this); };
+  window.__probe = () => ({ listeners: reg.map((r) => `${name(r.t)}:${r.type}`), observers });
+})();
+</script>
+</head>
+<body data-scene="hell">
+<div class="win is-focused" data-app="glimmer">
+  <div class="win-title">Glimmertal · Prüfseite <input id="feld" placeholder="Eingabefeld"></div>
+  <div class="win-body"><div class="glim"><div id="stage"></div></div></div>
+</div>
+<script type="module">
+import { attachInput, KEYS } from '../../../../../assets/js/os/store/apps/glimmer/ui/input.js';
+import { mountHud, targetMarks, reasonText } from '../../../../../assets/js/os/store/apps/glimmer/ui/hud.js';
+
+const stage = document.getElementById('stage');
+const log = [];
+let dispose = null;
+let hud = null;
+window.glim = {
+  KEYS, targetMarks, reasonText, log, stage,
+  attach(opts = {}) {
+    log.length = 0;
+    dispose = attachInput(stage, {
+      onMove: (m) => log.push(['move', m]),
+      onLook: (l) => log.push(['look', l]),
+      onAction: (name, detail) => log.push(['action', name, detail ?? null]),
+    }, opts);
+    return { touch: dispose.touch };
+  },
+  dispose() { dispose?.(); },
+  get input() { return dispose; },
+  mountHud(blocks, withPick = true) {
+    hud = mountHud(stage, { blocks, onSlot: withPick ? (n) => log.push(['hudSlot', n]) : null });
+    return true;
+  },
+  get hud() { return hud; },
+  take() { return log.splice(0); },
+  probe: () => window.__probe(),
+};
+window.glimReady = true;
+</script>
+</body>
+</html>
