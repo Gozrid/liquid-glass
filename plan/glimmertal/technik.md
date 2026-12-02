@@ -533,6 +533,17 @@ store.status() → { worldId, rev, pending, error } · store.watch(fn) → abmel
 - **Profil und Datei.** Die Figurenzuordnung (`actorId`) steht im Weltdatensatz des Profils und nie im Weltdokument. `exportWorld` und `importWorld` verwenden dieselbe Hülle wie ein vollständiger Abgleich. `validate` ist die Prüfung eines fremden Stands, die Sitzung übergibt `(cp) => validateWorld(cp, { blocks, validatePlace })`.
 - **Musterwelt.** P legt unter `tests/fixtures/saves/` eine Welt im Format 1 samt erwartetem Fingerabdruck ab. Jede spätere Fassung muss sie laden.
 
+**Ergänzungen aus 1P** (geliefert, rückwärtsverträglich):
+
+- **Ablage.** Datenbank `fableos-glimmer`, Fassung 2, ohne Indizes. `worlds` mit Schlüssel `worldId` und Datensatz `{ worldId, name, actorId, head, rev, from, kept, confirmed, savedAt, stamp }`. `snapshots` mit Schlüssel `[worldId, rev, hash]` und `{ worldId, rev, hash, state }`, `state: null` ist ein bloßer Vorgängerbeleg. `events` mit Schlüssel `[worldId, rev]` und `{ worldId, rev, delta }`. Ab `from` ist das Journal lückenlos, bei `from` liegt ein vollständiger Stand. Bereich einer Welt: `IDBKeyRange.bound([worldId], [worldId, []])`.
+- **Konflikt.** `stamp` zählt die Schreibvorgänge einer Welt. Jede Schreibtransaktion vergleicht ihn mit dem Stand dieses Fensters, nicht nur die Revision. `open` und `use` schreiben einen Schnappschuss, wenn der Kopf hinter dem Journal liegt.
+- **Schließen.** `store.close()` und `library.close()` liefern ein Promise, das auflöst, wenn Vorgemerktes geschrieben ist. Die Sitzung wartet darauf, bevor sie die Datenbank schließt.
+- **Fehler.** `status().error` ist `null` oder `{ code, message }`, `watch(fn)` ruft `fn(status())` bei jeder Änderung. `StoreError invalid_file` trägt `field` und `reason` des `WorldError`. `write` steht auch für gescheitertes Lesen, `closed` auch nach `version_change` und `connection_lost`.
+- **Prüfung fremder Stände.** `importState`, `importWorld` und `importDeltas` prüfen mit `validate`, bevor sie schreiben. `validateWorld` verlangt genau die Felder aus 8.4 und lehnt unbekannte ab: Figuren haben genau `id, slot, pos, yaw, pitch` (`ACTOR_FIELDS` in `save/codec.js`). Welt-IDs folgen `/^[A-Za-z0-9_-]{1,64}$/`, Namen haben 1 bis 40 Zeichen.
+- **Datei.** `decodeWorld(text, { validate })` nimmt statt `{ blocks, validatePlace }` auch eine fertige Prüffunktion. `encodeWorld` schreibt eine Zeile mit sortierten Schlüsseln, gleicher Stand ergibt gleichen Text. `WorldError` trägt `code` (= `reason`), `WORLD_REASONS` listet die Gründe.
+- **Kopien.** `copy` und `fork` vergeben eine neue Welt-ID und den Namen „… (Kopie)“, gekürzt auf 40 Zeichen.
+- **`applyDeltas`** (`state.js`) baut die Tabelle der Blockänderungen einmal je Folge. Verdichtung, Öffnen mit Journal, `hashAt` und `importDeltas` hängen daran.
+
 ### 9.3 · Licht (1W)
 
 ```text
