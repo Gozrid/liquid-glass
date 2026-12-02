@@ -5,7 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, assertServer, openProfile, desktop, storeInstall, closeApp, inApp, inRegistry, shippedParts, runDir, tally } from '../lib.mjs';
+import { BASE, ROOT, WHERE, assertServer, openProfile, desktop, storeInstall, closeApp, inApp, inRegistry, shippedParts, runDir, tally } from '../lib.mjs';
 
 await assertServer();
 const run = runDir('0a');
@@ -84,6 +84,6 @@ try {
 }
 
 const failed = t.done(logs);
-fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Aufruf: GLIMMER_URL=${BASE} node plan/glimmertal/tests/browser/0a.mjs\nArbeitskopie: ${ROOT}\nNode ${process.version}\n\n${t.lines.join('\n')}\n`);
+fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Aufruf: GLIMMER_URL=${BASE} node plan/glimmertal/tests/browser/0a.mjs\nArbeitskopie: ${WHERE}\nNode ${process.version}\n\n${t.lines.join('\n')}\n`);
 console.log(`Lauf ${run.id}: ${path.relative(ROOT, run.dir)}`);
 process.exit(failed ? 1 : 0);

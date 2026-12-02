@@ -10,6 +10,7 @@
 // Playwright wird erst in launch()/openProfile() geladen – reine Node-Prüfungen können die übrigen Helfer ohne Installation nutzen.
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -18,6 +19,8 @@ export const ROOT = path.resolve(process.env.GLIMMER_ROOT || path.join(DIR, '../
 export const BASE = (process.env.GLIMMER_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
 export const APPS = path.join(ROOT, 'assets/js/os/store/apps');
 export const PLAN = path.join(ROOT, 'plan/glimmertal');
+/** Arbeitskopie für Protokolle: ohne den Heimatordner, damit eingecheckte Berichte keinen Kontonamen tragen. */
+export const WHERE = ROOT.startsWith(os.homedir()) ? `~${ROOT.slice(os.homedir().length)}` : ROOT;
 export const TON = process.env.GLIMMER_TON === '1';
 export const GPU = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

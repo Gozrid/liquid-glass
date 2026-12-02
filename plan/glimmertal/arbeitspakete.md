@@ -13,8 +13,8 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [ ] 0B-R · Darstellung (R)
 - [ ] 0B-U · Bedienung (U)
 - [ ] 0B-S · Spielregeln (S)
-- [ ] 0C-P · Editorablage (P) · geliefert 02.12.2026, Commit `d9c3a53`, zusammengeführt in `e02cd93` · [Übergabe](berichte/0c-p/2026-12-02-02/BERICHT.md) · [Integrationslauf](berichte/0c-p/2026-12-02-03/BERICHT.md) · Haken nach dem Lauf mit `validatePlace` aus 0C-B
-- [ ] 0C-B · Baumeister (B) · Stufe 1 Datenmodell
+- [x] 0C-P · Editorablage (P) · 02.12.2026 · Commit `d9c3a53`, zusammengeführt in `e02cd93` · [Übergabe](berichte/0c-p/2026-12-02-02/BERICHT.md) · [Integrationslauf](berichte/0c-p/2026-12-02-03/BERICHT.md) · [Lauf mit echter Ortsprüfung](berichte/0e/2026-12-02-01/BERICHT.md)
+- [x] 0C-B · Baumeister (B) · Stufe 1 Datenmodell · 02.12.2026 · Commit `e704b76`, zusammengeführt in `269c3ba` · [Übergabe](berichte/0c-b/2026-12-02-01/BERICHT.md) · [Integrationslauf](berichte/0e/2026-12-02-01/BERICHT.md)
 - [ ] 0C-B · Baumeister (B) · Stufe 2 Editor und Rundgang
 - [ ] 0D-N · Verbindung (N)
 - [ ] 0E · Integration und Koop (I)

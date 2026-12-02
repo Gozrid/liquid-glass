@@ -345,9 +345,24 @@ save/db.js      openDb({ name = 'fableos-glimmer', upgrades, onVersionChange }) 
 save/drafts.js  createDrafts({ db, validatePlace, blocks }) → { loadDraft, putDraft, listDrafts, deleteDraft }
                 putDraft(place) → { placeId, savedAt } · loadDraft(placeId) → PlaceV1 oder null
                 listDrafts() → [{ placeId, savedAt }…] · deleteDraft(placeId) → boolean · Fehler: DraftError mit `code`, `field`, `reason`
-place-format.js validatePlace(value, blocks) → PlaceV1      unabhängige, normalisierte Kopie; Fehler tragen field und reason
-builder/draft.js createDraft(place) → { apply(change), undo(), redo(), canUndo, canRedo, toPlace() }
+place-format.js validatePlace(value, blocks) → PlaceV1      unabhängige, normalisierte Kopie; Fehler: PlaceError { field, reason, blockId?, theirs? }
+                encodePlace(place) → Text · decodePlace(text, blocks) → PlaceV1 · PLACE_FILE = 'glimmertal.place'
+                ANCHOR_KINDS = ['spawn', 'door', 'path'] · MAX_EXTENT = 256 · REASONS
+                placeToWorld(pos, origin) · worldToPlace(pos, origin) · placeCells(place, origin) · placeAnchors(place, origin)
+builder/draft.js createDraft(place, blocks?) → { apply(change), undo(), redo(), toPlace(), markSaved(), blockAt(pos),
+                                                canUndo, canRedo, dirty, id, size }      HISTORY_LIMIT = 500
+                apply/undo/redo → { changed, cells: [{ pos, before, after }], anchors: [{ id, before, after }] }
 change = { cells?: [{ pos: [x,y,z] lokal, blockId oder null }…], anchors?: [{ id, kind, pos oder null }…] }
+content/places/weidenhang.js   default: PlaceV1 (eingefroren) · WEIDENHANG_ORIGIN = [-16, 19, -16]
 ```
+
+Festlegungen aus der Lieferung 0C-B, Stufe 1 (02.12.2026):
+
+- **Blocktabelle im Entwurf.** `createDraft(place, createBlocks())` lehnt unbekannte Blockkennungen schon beim Setzen ab. Ohne Tabelle prüft erst `validatePlace`. Ungültige Änderungen werfen `PlaceError`, der Entwurf bleibt unverändert.
+- **Zustand des Entwurfs.** `canUndo`, `canRedo` und `dirty` sind Eigenschaften. `markSaved()` ruft der Editor erst nach dem aufgelösten `putDraft`.
+- **Exportdatei.** `encodePlace` schreibt die Hülle `{ "type": "glimmertal.place", "format": 1, "place": PlaceV1 }`. `decodePlace` liest die Hülle und ein bloßes PlaceV1. Ein Weltdokument lässt sich so nicht mit einer Ortsdatei verwechseln.
+- **Anker.** Ein Anker bezeichnet die Zelle, in der eine Figur mit den Füßen steht, auch bei `path`. Erlaubt sind nur die Arten aus `ANCHOR_KINDS`. Ein Paket, das eine neue Art braucht, meldet sie an B. B hängt sie an, die Integration trägt sie hier nach.
+- **Ursprung des Hofs.** `WEIDENHANG_ORIGIN` bleibt bei der Ortsdatei. `content/catalog.js` verwendet diesen Export, statt die Zahl zu wiederholen.
+- **Offen für 0C-B Stufe 2.** Ankeranzeige im Renderer (`marks` mit `kind: 'anchor'` und `anchorKind`) und Editorauslöser in der Bedienung (`onAction('undo' | 'redo' | 'mode')`, senkrechte Achse für freies Bauen). Beides wird mit den Lieferungen 0B-R und 0B-U entschieden.
 
 `blockId: null` entfernt die Zelle (der Untergrund erscheint wieder), `'block.air'` setzt eine ausdrückliche Luftzelle. `toPlace()` sortiert Zellen nach y, z, x und Anker nach ID. `loadDraft` liefert `null`, wenn es keinen Entwurf gibt. Die Ablage speichert die normalisierte Form von `validatePlace` und prüft sie beim Laden erneut. Die Normalisierung muss deshalb bei wiederholter Anwendung dasselbe Ergebnis liefern. Innerhalb von `fn` nur auf Anfragen der Transaktion warten, sonst endet sie vorzeitig (`tx_inactive`).

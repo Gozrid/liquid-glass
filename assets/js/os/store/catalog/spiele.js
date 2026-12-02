@@ -96,6 +96,7 @@ export default [
     privacy: [],
     // Jede ausgelieferte Datei unter store/apps/glimmer/ steht hier (auch Worker und später geladene Inhalte).
     parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/ui/start.js',
-      'glimmer/save/db.js', 'glimmer/save/drafts.js'],
+      'glimmer/save/db.js', 'glimmer/save/drafts.js',
+      'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/content/places/weidenhang.js'],
   },
 ];

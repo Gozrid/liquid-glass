@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>0E · Entwurf und Ablage</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<p id="status">lädt …</p>
+<script type="module">
+// Testseite der Integration: echte Ortsprüfung (0C-B) + echte Ablage (0C-P) + Hof Weidenhang, ohne Ersatzmodule.
+// Die Blocktabelle kommt aus content/blocks.js, sobald 0B-W zusammengeführt ist, bis dahin aus der Testpalette.
+// Haken für browser/0e-ablage.mjs: window.T
+const app = '../../../../../assets/js/os/store/apps/glimmer/';
+const { openDb } = await import(`${app}save/db.js`);
+const { createDrafts } = await import(`${app}save/drafts.js`);
+const format = await import(`${app}place-format.js`);
+const { createDraft } = await import(`${app}builder/draft.js`);
+const weidenhang = (await import(`${app}content/places/weidenhang.js`)).default;
+
+let blocks;
+let blockSource;
+try {
+  blocks = (await import(`${app}content/blocks.js`)).createBlocks();
+  blockSource = 'content/blocks.js';
+} catch {
+  const list = (await (await fetch(new URL('../../fixtures/blocks-v1.json', import.meta.url), { cache: 'no-store' })).json()).blocks;
+  blocks = { list, index: Object.fromEntries(list.map((d, i) => [d.id, i])) };
+  blockSource = 'fixtures/blocks-v1.json';
+}
+
+async function err(p) {
+  try { await (typeof p === 'function' ? p() : p); return null; } catch (e) {
+    return { name: e?.name, code: e?.code ?? null, message: e?.message, field: e?.field ?? null, reason: e?.reason ?? null, blockId: e?.blockId ?? e?.cause?.blockId ?? null };
+  }
+}
+let db = null;
+let drafts = null;
+const open = async () => { db = await openDb(); drafts = createDrafts({ db, validatePlace: format.validatePlace, blocks }); return db.version; };
+const close = () => { db?.close(); db = null; drafts = null; };
+const plain = (v) => JSON.parse(JSON.stringify(v));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+window.T = { format, createDraft, weidenhang, blocks, blockSource, err, open, close, plain, same, get drafts() { return drafts; } };
+document.getElementById('status').textContent = 'bereit';
+window.__ready = true;
+</script>
+</body>
+</html>

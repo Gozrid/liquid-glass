@@ -1,5 +1,5 @@
 Aufruf: GLIMMER_URL=http://127.0.0.1:8008 node plan/glimmertal/tests/browser/0a.mjs
-Arbeitskopie: /Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/0a-frisch
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/0a-frisch
 Node v26.13.1
 
 OK   frisches Profil: Glimmertal ist nicht installiert

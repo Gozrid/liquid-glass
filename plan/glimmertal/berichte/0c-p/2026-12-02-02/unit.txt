@@ -1,4 +1,4 @@
-Aufruf: GLIMMER_ROOT=/Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/0c-p node --test plan/glimmertal/tests/unit/0c-p.test.mjs
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/0c-p node --test plan/glimmertal/tests/unit/0c-p.test.mjs
 Node v26.13.1
 
 ✔ db.js: lädt in Node, Fassung 1 legt drafts an, ohne IndexedDB → unavailable (0.692917ms)

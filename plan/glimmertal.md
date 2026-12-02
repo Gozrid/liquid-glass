@@ -27,7 +27,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
-**Zuletzt geprüfter Integrationsstand:** 0A, Commit `0dc7a00`, Store-Fassung 0.1, Läufe [0a/2026-12-02-01](glimmertal/berichte/0a/2026-12-02-01/BERICHT.md) und [0a/2026-12-02-02](glimmertal/berichte/0a/2026-12-02-02/BERICHT.md) (frische Arbeitskopie). Die App lässt sich im frischen Profil aus dem lokalen Store laden und öffnet das Startmenü.
+**Zuletzt geprüfter Integrationsstand:** 0A, Commit `0dc7a00`, Store-Fassung 0.1, Läufe [0a/2026-12-02-01](glimmertal/berichte/0a/2026-12-02-01/BERICHT.md) und [0a/2026-12-02-02](glimmertal/berichte/0a/2026-12-02-02/BERICHT.md) (frische Arbeitskopie). Die App lässt sich im frischen Profil aus dem lokalen Store laden und öffnet das Startmenü. Dazu sind Editorablage (0C-P) und Ortsformat mit Entwurf und Hof Weidenhang (0C-B Stufe 1) zusammengeführt und gemeinsam geprüft: Lauf [0e/2026-12-02-01](glimmertal/berichte/0e/2026-12-02-01/BERICHT.md).
 
 **Integrationsadresse:** `http://127.0.0.1:8000/os.html` wie in Abschnitt 9.4. Am 02.12.2026 war Port 8000 zunächst durch einen anderen lokalen Server des Nutzers belegt, die Läufe von 0A liefen deshalb auf 8020. Der Nutzer hat den anderen Server am selben Tag gestoppt. Seitdem läuft die Integration auf 8000, und ab 0E entstehen alle Testprofile an diesem Ursprung.
 
@@ -40,8 +40,8 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 0D-N · Verbindung | `0d-n/` | `glimmer/0d-n` | 8003 | läuft seit 02.12.2026 |
 | 0B-U · Bedienung | `0b-u/` | `glimmer/0b-u` | 8004 | läuft seit 02.12.2026 |
 | 0B-S · Spielregeln | `0b-s/` | `glimmer/0b-s` | 8005 | läuft seit 02.12.2026 |
-| 0C-P · Editorablage | `0c-p/` | `glimmer/0c-p` | 8006 | geliefert und zusammengeführt am 02.12.2026, Lauf mit echtem `validatePlace` offen |
-| 0C-B · Baumeister, Stufe 1 | `0c-b/` | `glimmer/0c-b` | 8007 | läuft seit 02.12.2026 |
+| 0C-P · Editorablage | `0c-p/` | `glimmer/0c-p` | 8006 | abgehakt am 02.12.2026 |
+| 0C-B · Baumeister, Stufe 1 | `0c-b/` | `glimmer/0c-b` | 8007 | abgehakt am 02.12.2026, Stufe 2 folgt nach W, R und U |
 
 - [x] Idee und Eckdaten abgestimmt (02.12.2026)
 - [x] Konzept freigegeben, offene Fragen beantwortet (02.12.2026)

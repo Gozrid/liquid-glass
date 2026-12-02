@@ -1,0 +1,29 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/0e-ablage.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test
+Node v26.13.1
+
+     Blocktabelle aus fixtures/blocks-v1.json
+OK   frisches Profil: kein Entwurf vorhanden
+OK   Weidenhang gesichert und gleich wieder geladen — 680 Zellen
+OK   gespeicherte Form ist normalisiert (erneute Prüfung ändert nichts)
+OK   alle fünf Anker erhalten — door,path.end,path.start,spawn.1,spawn.2
+OK   listDrafts nennt den Hof
+OK   Ausgangslage: Wegstück liegt bei [14,0,12], daneben ist Wiese — {"from":"block.stone","to":null}
+OK   Hofweg versetzt (zwei Zellen geändert)
+OK   zurückgenommen: Bauplan wie zuvor
+OK   wiederholt: Bauplan wie nach dem Versetzen
+OK   „geändert“-Merker: vor dem Sichern gesetzt, danach gelöscht
+OK   nach Neustart des Profils: der gesicherte Entwurf ist da und gleich
+OK   nach Neustart: der Weg liegt an der versetzten Stelle — [null,"block.stone"]
+OK   Import mit unbekanntem Block wird abgelehnt und nennt die Kennung — Ort ungültig · palette[4]: unbekannte Blockkennung „block.glimmerstein“
+OK   Sichern eines ungültigen Orts wird abgelehnt (invalid_place) — {"name":"DraftError","code":"invalid_place","message":"Der Ort lässt sich nicht sichern (palette[4]: unknown_block). Der bisherige Entwurf bleibt erhalten.","field":"palette[4]","reason":"unknown_block","blockId":"block.glimmerstein"}
+OK   der bisherige Entwurf bleibt danach ladbar und unverändert
+OK   zweites Profil beginnt ohne Entwurf
+OK   Export aus A, Import in B: derselbe Bauplan
+OK   Eingang (Anker door) stimmt überein
+OK   ausdrückliche Luftzellen bleiben erhalten — 154
+--- unerwartete Konsolenmeldungen (3) ---
+A: error: Failed to load resource: the server responded with a status of 404 (File not found)
+A2: error: Failed to load resource: the server responded with a status of 404 (File not found)
+B: error: Failed to load resource: the server responded with a status of 404 (File not found)
+== 19 bestanden, 0 fehlgeschlagen, 3 unerwartete Konsolenmeldungen

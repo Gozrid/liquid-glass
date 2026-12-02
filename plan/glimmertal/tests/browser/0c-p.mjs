@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
-import { BASE, ROOT, PLAN, assertServer, launch, openContext, openProfile, closeAll, runDir, tally } from '../lib.mjs';
+import { BASE, ROOT, WHERE, PLAN, assertServer, launch, openContext, openProfile, closeAll, runDir, tally } from '../lib.mjs';
 import { edgePlace } from '../fixtures/index.mjs';
 
 await assertServer();
@@ -376,6 +376,6 @@ try {
 }
 
 const failed = t.done(logs);
-fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Aufruf: GLIMMER_ROOT=${ROOT} GLIMMER_URL=${BASE} node plan/glimmertal/tests/browser/0c-p.mjs\nTestseite: ${PAGE}\nProfil: ${path.relative(ROOT, profileDir)}\nNode ${process.version} · ${new Date().toISOString()}\n\n${t.lines.join('\n')}\n`);
+fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Aufruf: GLIMMER_ROOT=${WHERE} GLIMMER_URL=${BASE} node plan/glimmertal/tests/browser/0c-p.mjs\nTestseite: ${PAGE}\nProfil: ${path.relative(ROOT, profileDir)}\nNode ${process.version} · ${new Date().toISOString()}\n\n${t.lines.join('\n')}\n`);
 console.log(`Lauf ${run.id}: ${path.relative(ROOT, run.dir)}`);
 process.exit(failed ? 1 : 0);
