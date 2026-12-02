@@ -93,9 +93,10 @@ test('Protokoll: jede Art aus 8.7 ist bekannt und einem Kanal zugeordnet', () =>
   for (const t of ['hello', 'ready', 'action', 'delta', 'result', 'history', 'request', 'syncBegin', 'syncPart', 'syncEnd', 'saveAt', 'saved', 'move', 'pose']) {
     assert.ok(protocol.TYPES.includes(t), t);
   }
-  assert.equal(protocol.channelOf('move'), 'fast');
-  assert.equal(protocol.channelOf('pose'), 'fast');
-  for (const t of protocol.TYPES.filter((x) => x !== 'move' && x !== 'pose')) assert.equal(protocol.channelOf(t), 'reliable', t);
+  // 1N: ping und pong (Herzschlag) laufen ebenfalls 체ber den schnellen Kanal
+  const FAST = ['move', 'pose', 'ping', 'pong'];
+  for (const t of FAST) assert.equal(protocol.channelOf(t), 'fast', t);
+  for (const t of protocol.TYPES.filter((x) => !FAST.includes(x))) assert.equal(protocol.channelOf(t), 'reliable', t);
   assert.equal(protocol.channelOf('nope'), null);
   assert.equal(protocol.channelOf('constructor'), null);
 });
@@ -216,8 +217,9 @@ test('Abgleich: neuer Gast (head null) erh채lt den Zwischenstand in Teilen und �
   await until(() => h.of('host', 'ready').length && h.of('guest', 'ready').length);
   const [hr] = h.of('host', 'ready');
   const [gr] = h.of('guest', 'ready');
-  assert.deepEqual(hr, { role: 'host', head: hostStore.head(), actorId: 'a' });
-  assert.deepEqual(gr, { role: 'guest', head: hostStore.head(), actorId: 'b' });
+  // 1N: onReady nennt zus채tzlich, wie abgeglichen wurde und ob dieses Ger채t einen Stand 체bernommen hat
+  assert.deepEqual(hr, { role: 'host', head: hostStore.head(), actorId: 'a', how: 'full', received: false });
+  assert.deepEqual(gr, { role: 'guest', head: hostStore.head(), actorId: 'b', how: 'full', received: true });
   assert.deepEqual(guestStore.head(), hostStore.head());
   assert.deepEqual(guestStore.state, cp);
   const begin = h.sent('syncBegin')[0].message;

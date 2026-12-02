@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Glimmertal · Wiederaufnahme</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1a28; font: 14px/1.4 -apple-system, system-ui, sans-serif; color: #f6f1e4; }
+  #app { display: flex; flex-direction: column; height: 100%; }
+  #root { flex: 1; min-height: 0; display: flex; }
+  #sync { padding: 8px 14px; background: #0b1420; font-size: 13px; color: #cfd8de; }
+</style>
+</head>
+<body>
+<div id="app"><div id="root"></div><div id="sync">Abgleich: –</div></div>
+<script type="module">
+// Testseite für 1N: Lobby, echter Peer (iceServers: []) und Abgleich über den Verlauf mit dem Speicherersatz – ein Seitenaufruf
+// ist ein Profil mit eigener Weltbibliothek. Verdrahtet wie die Sitzung nach 9.9: onChoice → mountChoice, onSaveAt schreibt,
+// onSaved und das Ende von save() bestätigen den Kopf. Gesteuert von browser/1n.mjs über window.lab.
+import { createPeer } from '../../../../../assets/js/os/store/apps/glimmer/net/peer.js';
+import { createSync } from '../../../../../assets/js/os/store/apps/glimmer/net/sync.js';
+import { mountLobby, mountChoice } from '../../../../../assets/js/os/store/apps/glimmer/ui/lobby.js';
+import { applyDeltas, hashState, worldName } from '../../../../../assets/js/os/store/apps/glimmer/state.js';
+import { createMemoryProfile, createMemoryLibrary } from '../../fixtures/memory-store.mjs';
+import { sampleDeltas } from '../../fixtures/store-contract.mjs';
+
+const root = document.getElementById('root');
+const syncLine = document.getElementById('sync');
+const profile = createMemoryProfile();
+const lib = createMemoryLibrary({ profile, applyDeltas, hashState });
+const lab = {};
+let cur = null;
+
+/** Abweichender Zweig: n Deltas ab der Revision des Stands mit anderem Inhalt als sampleDeltas. */
+function branch(cp, n, from) {
+  const actorId = Object.keys(cp.actors)[1];
+  return Array.from({ length: n }, (_, i) => ({
+    worldId: cp.worldId, prevRev: from + i, rev: from + i + 1, cause: { actorId, actionId: 500 + i },
+    blocks: [{ pos: [2 + i, 21, -2], blockId: 'block.stone' }], records: [{ collection: 'note', id: `zweig${i}`, value: { text: `Zweig ${i}` } }],
+  }));
+}
+
+/** Welt in dieses Profil legen: Ausgangsstand, gemeinsame Deltas und wahlweise ein eigener Zweig. */
+lab.seed = async ({ checkpoint, common = 0, fork = 0, actorId }) => {
+  const store = await lib.create(checkpoint, { actorId });
+  const base = sampleDeltas(checkpoint, common);
+  for (const d of [...base, ...branch(checkpoint, fork, common)]) store.append(d);
+  await store.flush();
+  const opened = await lib.open(checkpoint.worldId);
+  return opened.head();
+};
+lab.list = () => lib.list();
+
+function wire({ role, store, heartbeat, silence, cutAt }) {
+  const s = { role, ready: [], pauses: [], choices: [], saved: [], asks: 0, marks: { mount: Date.now() }, store, choice: null };
+  s.peer = createPeer({
+    iceServers: [],
+    onMessage: (ch, m) => {
+      if (!s.sync.receive(ch, m)) return;
+      const t = s.sync.status.transfer;
+      if (cutAt && t?.dir === 'in' && t.done >= cutAt && !s.cut) { s.cut = t.done; s.peer.close(); }
+    },
+    onState: (st) => { s.sync.connection(st); if (st === 'closed' || st === 'failed') s.marks[st] = Date.now(); },
+  });
+  const extra = {};
+  if (heartbeat) extra.heartbeat = heartbeat;
+  if (silence) extra.silence = silence;
+  s.sync = createSync({
+    peer: s.peer, store: s.store, ...extra,
+    onReady: (r) => {
+      s.ready.push(r);
+      s.store.bind(r.actorId);
+      s.marks.ready = Date.now();
+      if (s.choice) { s.choice.dispose(); s.choice = null; s.lobbyEl().style.display = ''; }
+      syncLine.textContent = `Abgleich: bereit · ${r.how}${r.received ? ' · übernommen' : ''} · Revision ${r.head.rev} · ${r.head.hash.slice(0, 12)}…`;
+    },
+    onPause: (p) => {
+      s.pauses.push(p);
+      if (p.silent) s.marks.silent = Date.now();
+      syncLine.textContent = `Abgleich: angehalten (${p.reason}${p.silent ? ', Stille' : ''})`;
+      if (p.reason !== 'closed') { s.lobby.notice(p); s.peer.close(); }
+    },
+    onChoice: (c) => {
+      s.choices.push(c);
+      const names = { mine: worldName(s.store.peek()), theirs: null };
+      if (!s.choice) {
+        s.lobbyEl().style.display = 'none';           // wie die Sitzung: die Wahl ersetzt die Lobby
+        s.choice = mountChoice(root, { ...c, names, onPick: (pick) => s.sync.choose(pick), onBack: () => { s.back = (s.back || 0) + 1; } });
+      } else s.choice.update({ ...c, names });
+    },
+    onSaveAt: async (head) => { s.marks.saveAt = Date.now(); return s.store.put(await s.store.exportState()); },
+    onSaved: async ({ head }) => { await s.store.confirm(head); s.saved.push(head); s.marks.saved = Date.now(); syncLine.textContent = `Auf beiden Geräten gesichert · Revision ${head.rev}`; },
+    onSaveAsk: () => { s.asks += 1; lab.save(); },
+  });
+  s.lobby = mountLobby(root, {
+    peer: s.peer, role,
+    onConnected: () => { s.marks.open = Date.now(); syncLine.textContent = 'Abgleich: läuft …'; s.sync.begin(role); },
+    onBack: () => {},
+  });
+  s.lobbyEl = () => root.querySelector('.glim-lobby[data-view="lobby"]');
+  return s;
+}
+
+lab.start = async ({ role, worldId = null, heartbeat = 0, silence = 0, cutAt = 0 }) => {
+  lab.stop();
+  const store = role === 'host' ? await lib.open(worldId) : lib.guest();
+  cur = wire({ role, store, heartbeat, silence, cutAt });
+  syncLine.textContent = 'Abgleich: –';
+  return true;
+};
+lab.stop = () => {
+  if (!cur) return;
+  cur.lobby();
+  cur.choice?.dispose();
+  cur.sync.dispose();
+  cur.peer.close();
+  cur = null;
+};
+/** Gemeinsam sichern wie die Gastgeberin: eigenen Stand schreiben, save(), danach bestätigen. */
+lab.save = async () => {
+  const s = cur;
+  const t0 = performance.now();
+  try {
+    const head = await s.store.put(await s.store.exportState());
+    const got = await s.sync.save(head);
+    await s.store.confirm(got);
+    s.saved.push(got);
+    syncLine.textContent = `Auf beiden Geräten gesichert · Revision ${got.rev}`;
+    return { ok: true, head: got, ms: Math.round(performance.now() - t0) };
+  } catch (err) { return { ok: false, code: err?.code || String(err) }; }
+};
+lab.askSave = () => cur.sync.askSave();
+lab.status = () => {
+  const el = cur?.lobbyEl();
+  const ch = root.querySelector('.glim-lobby[data-view="choice"]');
+  return {
+    lobby: el?.dataset.state ?? null, error: el?.dataset.error ?? null,
+    choice: ch ? { state: ch.dataset.state, picked: ch.dataset.picked, theirPick: ch.dataset.theirPick, agreed: ch.dataset.agreed === '1', status: ch.querySelector('.glim-lobby-status span')?.textContent, outcome: ch.querySelectorAll('.glim-lobby-intro')[1]?.textContent, cards: [...ch.querySelectorAll('.glim-choice-card')].map((c) => ({ side: c.dataset.side, title: c.querySelector('h3').textContent, detail: c.querySelector('p').textContent, who: c.querySelector('.glim-choice-who').textContent })) } : null,
+    peer: cur?.peer.state, sync: cur?.sync.status, ready: cur?.ready, pauses: cur?.pauses, choices: cur?.choices.length, saved: cur?.saved, asks: cur?.asks,
+    marks: cur?.marks, cut: cur?.cut ?? null, head: cur?.store.head() ?? null, confirmed: cur?.store.confirmed?.() ?? null,
+  };
+};
+window.lab = lab;
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

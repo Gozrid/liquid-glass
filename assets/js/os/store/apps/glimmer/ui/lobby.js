@@ -7,9 +7,17 @@
 // Zusätze (im Übergabebericht genannt):
 //   notice = Grund aus sync.onPause ({ reason, update, … }) oder { message } – die Lobby öffnet dann mit dieser Meldung samt
 //   „Neue Einladung“ und erzeugt keine Einladung von selbst. dispose.notice(info) zeigt eine solche Meldung nachträglich.
-//   describePause(info, role) → verständlicher Text zu einem Grund aus sync.onPause.
+//   describePause(info, role) → verständlicher Text zu einem Grund aus sync.onPause (auch diverged und Stille).
 // Zustand für Prüfungen am Wurzelelement: data-state = idle · preparing · waiting · connecting · open · error,
 // data-error = Fehlercode der letzten Meldung. Textfelder data-field="invite" | "answer", Knöpfe data-act.
+//
+// mountChoice(root, { role, mine, theirs, picked, agreed?, names?, onPick(pick), onBack }) → { update(info), dispose }
+//   Wahl bei auseinandergelaufenen Ständen (technik.md 9.9). mine/theirs sind die Köpfe aus sync.onChoice, picked =
+//   { mine, theirs } mit 'host' | 'guest' | null, names = { mine?, theirs? } Weltnamen. update(info) nimmt jedes weitere
+//   onChoice entgegen. onPick('host' | 'guest') geht an sync.choose. Fläche mit data-view="choice", data-state="choice",
+//   data-picked (eigene Wahl), data-their-pick, data-agreed="1" nach der Einigung. Knöpfe data-act="pick-host" | "pick-guest"
+//   | "back". Eine Karte je Stand (data-side="host" | "guest") nennt, wessen Stand es ist, Revision und Namen und wer ihn gewählt
+//   hat. Der nicht gewählte Stand bleibt auf dem Gerät, das ihn hatte, als Kopie in der Weltliste erhalten.
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
@@ -48,6 +56,17 @@ style('glimmer-lobby', `
 .glim-lobby textarea[readonly] { color: #ffe2a6; }
 .glim-lobby-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .glim-lobby-row button { flex: 1 1 140px; }
+.glim-lobby-intro { margin: 0; font-size: 15px; line-height: 1.45; color: rgba(246, 241, 228, .88); }
+.glim-choice-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.glim-choice-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; border: 1.5px solid rgba(255, 232, 180, .16); background: rgba(255, 244, 214, .07); }
+.glim-choice-card[data-mine-pick="1"] { border-color: #f3c76b; background: rgba(243, 199, 107, .14); }
+.glim-choice-card h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.glim-choice-card p { margin: 0; font-size: 14px; line-height: 1.4; color: rgba(246, 241, 228, .8); }
+.glim-choice-card .glim-choice-who { min-height: 20px; font-size: 13.5px; font-weight: 600; color: #ffe2a6; }
+.glim-choice-card button { margin-top: auto; }
+.glim-lobby[data-view="choice"] .glim-lobby-status i { background: #f3c76b; }
+.glim-lobby[data-view="choice"][data-agreed="1"] .glim-lobby-status i { background: #6fdc9a; animation: glim-pulse 1.4s ease-in-out infinite; }
+.glim-lobby[data-view="choice"][data-differ="1"] .glim-lobby-status i { background: #ff8a7a; }
 `);
 
 const PAUSE_TEXT = {
@@ -56,10 +75,16 @@ const PAUSE_TEXT = {
   mismatch: 'Eure Spielstände stimmen nach dem Abgleich nicht überein. Versucht es mit einer neuen Einladung noch einmal.',
   no_world: 'Die Gastgeberin hat keine Welt geöffnet.',
   store: 'Der Spielstand ließ sich auf diesem Gerät nicht lesen oder speichern.',
+  diverged: 'Ihr habt beide in dieser Welt weitergespielt, ohne verbunden zu sein. Die beiden Stände lassen sich hier nicht zusammenführen. Öffnet die Welt mit dem Stand, mit dem ihr weiterspielen wollt, oder ladet über eine neue Einladung erneut ein.',
+};
+const SILENT = {
+  host: 'Von deiner Mitspielerin kam einige Sekunden lang nichts mehr an. Vielleicht ist ihr Gerät eingeschlafen oder das Netz weg. Erstelle eine neue Einladung, um weiterzuspielen.',
+  guest: 'Von der Gastgeberin kam einige Sekunden lang nichts mehr an. Vielleicht ist ihr Gerät eingeschlafen oder das Netz weg. Bitte um eine neue Einladung, um weiterzuspielen.',
 };
 /** Verständlicher Text zu einem Grund aus sync.onPause. */
 export function describePause(info = {}, role = 'host') {
   if (info.message) return info.message;
+  if (info.reason === 'closed' && info.silent) return SILENT[role] || SILENT.host;
   if (info.reason === 'version') {
     return info.update === 'self'
       ? 'Eure Glimmertal-Fassungen passen nicht zusammen. Aktualisiere Glimmertal im App Store und versucht es dann noch einmal.'
@@ -301,4 +326,92 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
   }
   dispose.notice = (why) => { if (!gone) { show('error'); warn(describePause(why, role), why?.reason || 'notice', 'notice'); } };
   return dispose;
+}
+
+// ---------- Wahl bei auseinandergelaufenen Ständen ----------
+const CARD_TITLE = {
+  mine: { host: 'Dein Stand (Gastgeberin)', guest: 'Dein Stand (Gast)' },
+  theirs: { host: 'Stand der Gastgeberin', guest: 'Stand deiner Mitspielerin (Gast)' },
+};
+
+export function mountChoice(root, { role = 'host', mine, theirs, picked = { mine: null, theirs: null }, agreed = false, names = {}, onPick = null, onBack = null } = {}) {
+  if (role !== 'host' && role !== 'guest') throw new TypeError(`Rolle: host oder guest, nicht ${role}`);
+  let gone = false;
+  let info = { mine, theirs, picked, agreed, names };
+  const call = (fn, ...args) => { try { fn?.(...args); } catch (err) { console.error('[glimmer/lobby]', err); } };
+  const button = (act, label, onclick, cls = '') => h(`button${cls ? `.${cls}` : ''}`, { type: 'button', dataset: { act }, onclick: () => { if (!gone) onclick(); } }, label);
+
+  const statusText = h('span');
+  const status = h('p.glim-lobby-status', { role: 'status', 'aria-live': 'polite' }, h('i'), statusText);
+  const outcome = h('p.glim-lobby-intro');
+  const cards = {};
+  for (const side of ['host', 'guest']) {
+    const title = h('h3');
+    const detail = h('p');
+    const who = h('p.glim-choice-who');
+    const pick = button(`pick-${side}`, 'Diesen Stand nehmen', () => call(onPick, side), 'main');
+    cards[side] = { el: h('section.glim-choice-card', { dataset: { side } }, title, detail, who, pick), title, detail, who, pick };
+  }
+  const el = h('div.glim-lobby', { dataset: { view: 'choice', role, state: 'choice' } },
+    h('div.glim-lobby-box',
+      h('div.glim-lobby-head',
+        onBack ? button('back', '‹ Zurück', () => call(onBack)) : null,
+        h('h2', 'Zwei verschiedene Stände')),
+      h('p.glim-lobby-intro', 'Ihr habt beide in dieser Welt weitergespielt, ohne miteinander verbunden zu sein. Wählt gemeinsam, mit welchem Stand ihr weiterspielt. Der andere Stand geht nicht verloren: Er bleibt auf dem Gerät, das ihn hatte, als Kopie in der Weltliste erhalten.'),
+      status,
+      h('div.glim-choice-cards', cards.host.el, cards.guest.el),
+      outcome));
+  root.append(el);
+
+  function describe(head, name) {
+    if (!head) return 'Noch kein Stand.';
+    return `${name ? `„${name}“ · ` : ''}Revision ${head.rev}`;
+  }
+  function render() {
+    const p = info.picked || {};
+    const nm = info.names || {};
+    el.dataset.picked = p.mine || '';
+    el.dataset.theirPick = p.theirs || '';
+    if (info.agreed) el.dataset.agreed = '1'; else delete el.dataset.agreed;
+    const differ = !!(p.mine && p.theirs && p.mine !== p.theirs);
+    if (differ) el.dataset.differ = '1'; else delete el.dataset.differ;
+    const locked = info.agreed || (p.mine && p.mine === p.theirs);
+    for (const side of ['host', 'guest']) {
+      const own = side === role;
+      const c = cards[side];
+      c.title.textContent = CARD_TITLE[own ? 'mine' : 'theirs'][side];
+      c.detail.textContent = describe(own ? info.mine : info.theirs, own ? nm.mine : nm.theirs);
+      const byMe = p.mine === side;
+      const byThem = p.theirs === side;
+      c.who.textContent = byMe && byThem ? 'Ihr habt beide diesen Stand gewählt.' : byMe ? 'Du hast diesen Stand gewählt.' : byThem ? 'Deine Mitspielerin hat diesen Stand gewählt.' : '';
+      c.el.dataset.minePick = byMe ? '1' : '0';
+      c.pick.disabled = !!locked || byMe;
+    }
+    let line;
+    if (info.agreed) line = 'Ihr habt euch geeinigt. Der gewählte Stand wird übertragen …';
+    else if (p.mine && p.mine === p.theirs) line = 'Ihr habt denselben Stand gewählt. Einen Moment …';
+    else if (differ) line = 'Ihr habt verschiedene Stände gewählt. Einigt euch auf einen – jede kann ihre Wahl noch ändern.';
+    else if (p.mine) line = 'Du hast gewählt. Warte, bis deine Mitspielerin auch gewählt hat.';
+    else if (p.theirs) line = 'Deine Mitspielerin hat gewählt. Wähle du auch.';
+    else line = 'Wählt beide denselben Stand.';
+    statusText.textContent = line;
+    const chosen = p.mine && p.mine === p.theirs ? p.mine : null;
+    if (!chosen) outcome.textContent = '';
+    else if (chosen === role) outcome.textContent = 'Ihr spielt mit deinem Stand weiter. Deine Mitspielerin behält ihren bisherigen Stand als Kopie in ihrer Weltliste.';
+    else outcome.textContent = `Ihr spielt mit dem Stand ${role === 'host' ? 'deiner Mitspielerin' : 'der Gastgeberin'} weiter. Dein bisheriger Stand (${describe(info.mine, nm.mine)}) bleibt als Kopie in deiner Weltliste erhalten.`;
+  }
+  render();
+
+  return {
+    update(next = {}) {
+      if (gone) return;
+      info = { ...info, ...next, names: next.names || info.names };
+      render();
+    },
+    dispose() {
+      if (gone) return;
+      gone = true;
+      el.remove();
+    },
+  };
 }
