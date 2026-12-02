@@ -229,10 +229,12 @@ export function createSession({ win, root, args = {} }) {
   }
 
   // ---------- Startmenü ----------
-  const rowOf = (w) => ({
-    worldId: w.worldId, name: w.name, savedAt: w.savedAt,
-    shared: !!w.confirmed && w.confirmed.hash === w.head?.hash && w.rev === w.head?.rev,
-  });
+  // shared: der jetzige Stand ist der gemeinsam bestätigte. sharedBefore: es gibt einen gemeinsam bestätigten Stand, danach
+  // ging es weiter – schon das Verlassen nach „Gemeinsam sichern“ überführt Uhr und Figuren in eine neue Revision.
+  const rowOf = (w) => {
+    const shared = !!w.confirmed && w.confirmed.hash === w.head?.hash && w.rev === w.head?.rev;
+    return { worldId: w.worldId, name: w.name, savedAt: w.savedAt, shared, sharedBefore: !shared && !!w.confirmed };
+  };
   let menu = null;
   /** note = { text, kind } erscheint unter der Liste. */
   function showMenu(note = null) {

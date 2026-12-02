@@ -4,7 +4,9 @@
 //   Ein Weg ist nur anwählbar, wenn sein Rückruf übergeben wurde – so zeigt der lokale Store-Stand genau das, was schon
 //   zusammengeführt ist. stage = { label, note } beschreibt die Ausbaustufe unter den Knöpfen.
 //   Ohne `worlds` öffnet „Welt öffnen“ sofort eine neue Welt (onOpen). Mit `worlds` zeigt das Menü die Welten dieses Profils:
-//     worlds = null (lädt noch) oder [{ worldId, name, savedAt, shared }…]   shared: der Stand ist auf beiden Geräten gesichert
+//     worlds = null (lädt noch) oder [{ worldId, name, savedAt, shared, sharedBefore? }…]   shared: der Stand ist auf beiden
+//     Geräten gesichert · sharedBefore: ein früherer Stand ist es, danach ging es weiter. Anzeige [data-where="both" |
+//     "earlier" | "local"].
 //     onWorld(worldId)         Welt öffnen und einladen
 //     onNew(name)              neue Welt anlegen (Name 1 bis 40 Zeichen, Vorgabe „Unser Hof“)
 //     onRemove(worldId)        nach Rückfrage · onExport(worldId) · onImport(text, dateiname)
@@ -78,7 +80,8 @@ export const DEFAULT_WORLD_NAME = 'Unser Hof';
 export const WORLD_NAME_MAX = 40;
 
 const when = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-const savedText = (w) => (Number.isFinite(w.savedAt) ? `Gesichert ${when.format(new Date(w.savedAt))}` : 'Noch nicht gesichert');
+const WHERE_TEXT = { both: 'auf beiden Geräten gesichert', earlier: 'zuletzt gemeinsam gesichert', local: 'nur auf diesem Gerät' };
+const savedText = (w) =>(Number.isFinite(w.savedAt) ? `Gesichert ${when.format(new Date(w.savedAt))}` : 'Noch nicht gesichert');
 
 export function mountStart(root, {
   onOpen = null, onJoin = null, onBuild = null, stage = null,
@@ -126,9 +129,10 @@ export function mountStart(root, {
         h('button.danger', { type: 'button', dataset: { act: 'remove-yes' }, onclick: () => { asking = null; run(onRemove, w.worldId); } }, 'Löschen'),
         h('button', { type: 'button', dataset: { act: 'remove-no' }, onclick: () => { asking = null; paint(); } }, 'Behalten'));
     }
+    const where = w.shared ? 'both' : w.sharedBefore ? 'earlier' : 'local';
     return h('div.glim-world', { dataset: { world: w.worldId } },
       h('div.glim-world-text', h('b', w.name), h('small', savedText(w)),
-        h('small', { class: w.shared ? 'shared' : '', dataset: { where: w.shared ? 'both' : 'local' } }, w.shared ? 'auf beiden Geräten gesichert' : 'nur auf diesem Gerät')),
+        h('small', { class: where === 'local' ? '' : 'shared', dataset: { where } }, WHERE_TEXT[where])),
       h('button.primary', { type: 'button', disabled: !onWorld, dataset: { act: 'open-world' }, onclick: () => run(onWorld, w.worldId) }, 'Öffnen'),
       onExport ? h('button.quiet', { type: 'button', title: 'Als Datei sichern', 'aria-label': `${w.name} als Datei sichern`, dataset: { act: 'export-world' }, onclick: () => run(onExport, w.worldId) }, 'Datei') : null,
       onRemove ? h('button.quiet', { type: 'button', title: 'Welt löschen', 'aria-label': `${w.name} löschen`, dataset: { act: 'remove-world' }, onclick: () => { asking = w.worldId; paint(); } }, 'Löschen') : null);

@@ -71,6 +71,7 @@ fixtures/memory-store.mjs      Speicherersatz mit der Schnittstelle von save/wor
 fixtures/store-contract.mjs    Prüfreihe des Speichervertrags, läuft in Node und im Browser gegen Ersatz und echten Speicher
 fixtures/fake-db.mjs           Ersatz-Datenbank für Node mit der tx-Schnittstelle aus save/db.js, Fassung 2 (1B)
 fixtures/saves/                ab Phase 1: Musterwelten je Speicherformat (world-v1) und fableOS-Sicherungen (backup-v1)
+fixtures/backups/              kleine fableOS-Sicherungen für das Prüftor Systemsicherung: alt-ohne-abschnitt.json, mit-abschnitt.json (make.mjs)
 unit/<paket>.test.mjs          reine Funktionen, Serialisierung, deterministische Regeln (node --test)
 browser/<paket>.mjs            Prüfungen mit echter App oder Paket-Testseite
 browser/pages/<paket>.html     Paket-Testseite, die Produktionsmodule über relative Pfade lädt
