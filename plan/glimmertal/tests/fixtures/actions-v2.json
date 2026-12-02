@@ -1,0 +1,230 @@
+{
+  "about": "Phase-1-Aktionen (technik.md 9.1, 9.4 bis 9.8) auf der leeren Prüfwelt aus place-edge-v1.json (worlds.void) mit dem Testort bei [15,0,0], Figuren wie in actions-v1.json. Jeder Eintrag ist genau eins von: action (submitAction, expect nennt Ergebnis, Revision des Ergebnisses, Weltrevision danach und ob ein Delta entsteht), move (n Schritte step(1/20, inputs)), setClock (simulation.setClock) oder flush (simulation.flush). Look-Werte stammen aus content/looks.js, Gesten aus content/gestures.js.",
+  "world": "void",
+  "config": {"reach": 5},
+  "actors": {
+    "a": {"id": "a", "slot": 1, "pos": [15.5, 1, 0.5], "yaw": -1.5707963267948966, "pitch": 0},
+    "b": {"id": "b", "slot": 2, "pos": [17.5, 1, 0.5], "yaw": 1.5707963267948966, "pitch": 0}
+  },
+  "inventory": {
+    "a": {"items": {"block.plank": 4, "block.stone": 1}, "bar": ["block.plank", null, null, null, null, null, null, null, null]},
+    "b": {"items": {"block.plank": 4, "block.stone": 2}}
+  },
+  "steps": [
+    {
+      "name": "a wählt ein Aussehen",
+      "action": {"actorId": "a", "actionId": 1, "kind": "look.set", "payload": {"look": {"body": "schmal", "skin": 2, "hair": "zopf", "hairColor": 4, "eyes": 2, "top": "kleid", "topColor": 5, "bottomColor": 3}}},
+      "expect": {"accepted": true, "reason": null, "rev": 1, "worldRev": 1, "delta": true}
+    },
+    {
+      "name": "b schickt eine unbekannte Hautfarbe",
+      "action": {"actorId": "b", "actionId": 1, "kind": "look.set", "payload": {"look": {"body": "schmal", "skin": 99, "hair": "zopf", "hairColor": 4, "eyes": 2, "top": "kleid", "topColor": 5, "bottomColor": 3}}},
+      "expect": {"accepted": false, "reason": "invalid", "rev": 2, "worldRev": 2, "delta": true}
+    },
+    {
+      "name": "b schickt ein zusätzliches Feld",
+      "action": {"actorId": "b", "actionId": 2, "kind": "look.set", "payload": {"look": {"body": "schmal", "skin": 2, "hair": "zopf", "hairColor": 4, "eyes": 2, "top": "kleid", "topColor": 5, "bottomColor": 3}, "extra": 1}},
+      "expect": {"accepted": false, "reason": "invalid", "rev": 3, "worldRev": 3, "delta": true}
+    },
+    {
+      "name": "a ordnet die Leiste: Planke auf Platz 2",
+      "action": {"actorId": "a", "actionId": 2, "kind": "inventory.bar", "payload": {"bar": [null, "block.plank", null, null, null, null, null, null, null]}},
+      "expect": {"accepted": true, "reason": null, "rev": 4, "worldRev": 4, "delta": true}
+    },
+    {
+      "name": "b legt dieselbe Planke zweimal auf die Leiste",
+      "action": {"actorId": "b", "actionId": 3, "kind": "inventory.bar", "payload": {"bar": ["block.plank", "block.plank", null, null, null, null, null, null, null]}},
+      "expect": {"accepted": false, "reason": "invalid", "rev": 5, "worldRev": 5, "delta": true}
+    },
+    {
+      "name": "b legt sich eine Leiste an, Laterne mit Menge 0",
+      "action": {"actorId": "b", "actionId": 4, "kind": "inventory.bar", "payload": {"bar": ["block.plank", "block.stone", "block.lantern", null, null, null, null, null, null]}},
+      "expect": {"accepted": true, "reason": null, "rev": 6, "worldRev": 6, "delta": true}
+    },
+    {
+      "name": "a winkt",
+      "action": {"actorId": "a", "actionId": 3, "kind": "gesture.show", "payload": {"kind": "wave"}},
+      "expect": {"accepted": true, "reason": null, "rev": 7, "worldRev": 7, "delta": true}
+    },
+    {"name": "zehn Schritte ohne Eingabe", "move": {"n": 10, "inputs": {}}},
+    {
+      "name": "a bietet eine Umarmung an",
+      "action": {"actorId": "a", "actionId": 4, "kind": "gesture.show", "payload": {"kind": "hug"}},
+      "expect": {"accepted": true, "reason": null, "rev": 8, "worldRev": 8, "delta": true}
+    },
+    {"name": "fünf Schritte ohne Eingabe", "move": {"n": 5, "inputs": {}}},
+    {
+      "name": "b umarmt zurück: gemeinsame Geste",
+      "action": {"actorId": "b", "actionId": 5, "kind": "gesture.show", "payload": {"kind": "hug"}},
+      "expect": {"accepted": true, "reason": null, "rev": 9, "worldRev": 9, "delta": true}
+    },
+    {
+      "name": "b wiederholt dieselbe Aktion",
+      "action": {"actorId": "b", "actionId": 5, "kind": "gesture.show", "payload": {"kind": "hug"}},
+      "expect": {"accepted": true, "reason": null, "rev": 9, "worldRev": 9, "delta": false}
+    },
+    {
+      "name": "a zeigt auf die Mitte",
+      "action": {"actorId": "a", "actionId": 5, "kind": "gesture.show", "payload": {"kind": "look", "target": [16.5, 1.5, 0.5]}},
+      "expect": {"accepted": true, "reason": null, "rev": 10, "worldRev": 10, "delta": true}
+    },
+    {
+      "name": "b winkt mit Zielpunkt",
+      "action": {"actorId": "b", "actionId": 6, "kind": "gesture.show", "payload": {"kind": "wave", "target": [16.5, 1.5, 0.5]}},
+      "expect": {"accepted": false, "reason": "invalid", "rev": 11, "worldRev": 11, "delta": true}
+    },
+    {
+      "name": "a zeigt zu weit weg",
+      "action": {"actorId": "a", "actionId": 6, "kind": "gesture.show", "payload": {"kind": "look", "target": [15.5, 2.62, 70]}},
+      "expect": {"accepted": false, "reason": "out_of_reach", "rev": 12, "worldRev": 12, "delta": true}
+    },
+    {
+      "name": "a zeigt eine unbekannte Geste",
+      "action": {"actorId": "a", "actionId": 7, "kind": "gesture.show", "payload": {"kind": "fly"}},
+      "expect": {"accepted": false, "reason": "invalid", "rev": 13, "worldRev": 13, "delta": true}
+    },
+    {
+      "name": "a beendet die Geste",
+      "action": {"actorId": "a", "actionId": 8, "kind": "gesture.stop", "payload": {}},
+      "expect": {"accepted": true, "reason": null, "rev": 14, "worldRev": 14, "delta": true}
+    },
+    {
+      "name": "a schlägt eine Planke in der Mitte vor",
+      "action": {"actorId": "a", "actionId": 9, "kind": "ghost.set", "payload": {"pos": [16, 1, 0], "blockId": "block.plank"}},
+      "expect": {"accepted": true, "reason": null, "rev": 15, "worldRev": 15, "delta": true}
+    },
+    {
+      "name": "b will an dieselbe Stelle Stein vorschlagen",
+      "action": {"actorId": "b", "actionId": 7, "kind": "ghost.set", "payload": {"pos": [16, 1, 0], "blockId": "block.stone"}},
+      "expect": {"accepted": false, "reason": "occupied", "rev": 16, "worldRev": 16, "delta": true}
+    },
+    {
+      "name": "a schlägt Stein darüber vor",
+      "action": {"actorId": "a", "actionId": 10, "kind": "ghost.set", "payload": {"pos": [16, 2, 0], "blockId": "block.stone"}},
+      "expect": {"accepted": true, "reason": null, "rev": 17, "worldRev": 17, "delta": true}
+    },
+    {
+      "name": "a schlägt in eine Planke des Orts vor",
+      "action": {"actorId": "a", "actionId": 11, "kind": "ghost.set", "payload": {"pos": [16, 0, 0], "blockId": "block.plank"}},
+      "expect": {"accepted": false, "reason": "occupied", "rev": 18, "worldRev": 18, "delta": true}
+    },
+    {
+      "name": "a schlägt Luft vor",
+      "action": {"actorId": "a", "actionId": 12, "kind": "ghost.set", "payload": {"pos": [16, 1, 1], "blockId": "block.air"}},
+      "expect": {"accepted": false, "reason": "invalid", "rev": 19, "worldRev": 19, "delta": true}
+    },
+    {
+      "name": "b nimmt die Planke an",
+      "action": {"actorId": "b", "actionId": 8, "kind": "ghost.accept", "payload": {"pos": [16, 1, 0]}},
+      "expect": {"accepted": true, "reason": null, "rev": 20, "worldRev": 20, "delta": true}
+    },
+    {
+      "name": "b wiederholt die Annahme",
+      "action": {"actorId": "b", "actionId": 8, "kind": "ghost.accept", "payload": {"pos": [16, 1, 0]}},
+      "expect": {"accepted": true, "reason": null, "rev": 20, "worldRev": 20, "delta": false}
+    },
+    {
+      "name": "b entfernt den angenommenen Vorschlag",
+      "action": {"actorId": "b", "actionId": 9, "kind": "ghost.remove", "payload": {"pos": [16, 1, 0]}},
+      "expect": {"accepted": false, "reason": "no_ghost", "rev": 21, "worldRev": 21, "delta": true}
+    },
+    {
+      "name": "a schlägt eine Planke oben vor",
+      "action": {"actorId": "a", "actionId": 13, "kind": "ghost.set", "payload": {"pos": [16, 3, 0], "blockId": "block.plank"}},
+      "expect": {"accepted": true, "reason": null, "rev": 22, "worldRev": 22, "delta": true}
+    },
+    {
+      "name": "b setzt dort selbst eine Planke: der Vorschlag verschwindet",
+      "action": {"actorId": "b", "actionId": 10, "kind": "block.set", "payload": {"pos": [16, 3, 0], "blockId": "block.plank"}},
+      "expect": {"accepted": true, "reason": null, "rev": 23, "worldRev": 23, "delta": true}
+    },
+    {
+      "name": "a schlägt eine Planke über sich vor",
+      "action": {"actorId": "a", "actionId": 14, "kind": "ghost.set", "payload": {"pos": [15, 3, 0], "blockId": "block.plank"}},
+      "expect": {"accepted": true, "reason": null, "rev": 24, "worldRev": 24, "delta": true}
+    },
+    {
+      "name": "b nimmt alle Vorschläge von a an",
+      "action": {"actorId": "b", "actionId": 11, "kind": "ghost.accept", "payload": {"all": true}},
+      "expect": {"accepted": true, "reason": null, "rev": 25, "worldRev": 25, "delta": true}
+    },
+    {
+      "name": "b nimmt noch einmal alle an",
+      "action": {"actorId": "b", "actionId": 12, "kind": "ghost.accept", "payload": {"all": true}},
+      "expect": {"accepted": false, "reason": "no_ghost", "rev": 26, "worldRev": 26, "delta": true}
+    },
+    {
+      "name": "a räumt ohne eigene Vorschläge",
+      "action": {"actorId": "a", "actionId": 15, "kind": "ghost.clear", "payload": {}},
+      "expect": {"accepted": false, "reason": "no_ghost", "rev": 27, "worldRev": 27, "delta": true}
+    },
+    {
+      "name": "a schlägt Stein links vor",
+      "action": {"actorId": "a", "actionId": 16, "kind": "ghost.set", "payload": {"pos": [14, 1, 0], "blockId": "block.stone"}},
+      "expect": {"accepted": true, "reason": null, "rev": 28, "worldRev": 28, "delta": true}
+    },
+    {
+      "name": "a schlägt Stein darüber vor",
+      "action": {"actorId": "a", "actionId": 17, "kind": "ghost.set", "payload": {"pos": [14, 2, 0], "blockId": "block.stone"}},
+      "expect": {"accepted": true, "reason": null, "rev": 29, "worldRev": 29, "delta": true}
+    },
+    {
+      "name": "a räumt ihre Vorschläge",
+      "action": {"actorId": "a", "actionId": 18, "kind": "ghost.clear", "payload": {}},
+      "expect": {"accepted": true, "reason": null, "rev": 30, "worldRev": 30, "delta": true}
+    },
+    {
+      "name": "a baut den Stein ab: er kommt auf den ersten freien Platz",
+      "action": {"actorId": "a", "actionId": 19, "kind": "block.remove", "payload": {"pos": [16, 2, 0]}},
+      "expect": {"accepted": true, "reason": null, "rev": 31, "worldRev": 31, "delta": true}
+    },
+    {
+      "name": "b schickt eine unbekannte Art",
+      "action": {"actorId": "b", "actionId": 13, "kind": "ghost.paint", "payload": {}},
+      "expect": {"accepted": false, "reason": "unknown_kind", "rev": 32, "worldRev": 32, "delta": true}
+    },
+    {
+      "name": "a schickt eine überholte ID",
+      "action": {"actorId": "a", "actionId": 2, "kind": "look.set", "payload": {"look": {"body": "schmal", "skin": 2, "hair": "zopf", "hairColor": 4, "eyes": 2, "top": "kleid", "topColor": 5, "bottomColor": 3}}},
+      "expect": {"accepted": false, "reason": "stale_action", "rev": null, "worldRev": 32, "delta": false}
+    },
+    {
+      "name": "a schickt all: false",
+      "action": {"actorId": "a", "actionId": 20, "kind": "ghost.accept", "payload": {"all": false}},
+      "expect": {"accepted": false, "reason": "invalid", "rev": 33, "worldRev": 33, "delta": true}
+    },
+    {"name": "die Uhr springt auf Tag 1, 12:00", "setClock": 5040},
+    {"name": "ein Schritt: die Uhr steht auf 12:00", "move": {"n": 1, "inputs": {}}},
+    {"name": "Uhr in eine Revision überführen", "flush": true},
+    {
+      "name": "a setzt sich",
+      "action": {"actorId": "a", "actionId": 21, "kind": "gesture.show", "payload": {"kind": "sit"}},
+      "expect": {"accepted": true, "reason": null, "rev": 35, "worldRev": 35, "delta": true}
+    },
+    {"name": "a geht drei Schritte nach -X", "move": {"n": 3, "inputs": {"a": {"right": 0, "forward": 1, "jump": false, "yaw": 1.5707963267948966, "pitch": 0}}}},
+    {"name": "Uhr und Figur in eine Revision überführen", "flush": true},
+    {
+      "name": "b zeigt ein Herz",
+      "action": {"actorId": "b", "actionId": 14, "kind": "gesture.show", "payload": {"kind": "heart"}},
+      "expect": {"accepted": true, "reason": null, "rev": 37, "worldRev": 37, "delta": true}
+    }
+  ],
+  "final": {
+    "rev": 37,
+    "clock": {"tick": 5043},
+    "records": {
+      "gesture": {
+        "a": {"kind": "sit", "pos": [15.5, 1, 0.5], "tick": 5040},
+        "b": {"kind": "heart", "pos": [17.5, 1, 0.5], "tick": 5043}
+      },
+      "inventory": {
+        "a": {"bar": ["block.stone", "block.plank", null, null, null, null, null, null, null], "items": {"block.plank": 4, "block.stone": 2}},
+        "b": {"bar": ["block.plank", "block.stone", "block.lantern", null, null, null, null, null, null], "items": {"block.plank": 1, "block.stone": 1}}
+      },
+      "look": {
+        "a": {"body": "schmal", "bottomColor": 3, "eyes": 2, "hair": "zopf", "hairColor": 4, "skin": 2, "top": "kleid", "topColor": 5}
+      }
+    },
+    "blocks": [{"blockId": "block.plank", "pos": [16, 1, 0]}, {"blockId": "block.air", "pos": [16, 2, 0]}, {"blockId": "block.plank", "pos": [15, 3, 0]}, {"blockId": "block.plank", "pos": [16, 3, 0]}]
+  }
+}
