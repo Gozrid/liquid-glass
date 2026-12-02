@@ -10,6 +10,14 @@
 //     draft.toPlace() → PlaceV1          unabhängige, normalisierte Kopie; besteht validatePlace
 //     draft.dirty · draft.markSaved()    „seit dem letzten Sichern geändert“; Rücknahme bis zum gesicherten Stand ⇒ sauber
 //     draft.id · draft.size · draft.blockAt(pos) → blockId | null · draft.anchor(id) → { id, kind, pos } | null
+//     draft.anchors() → [{ id, kind, pos }…]   alle Anker nach ID (seit 2B)
+//   boxOf(a, b = a) → { min, max }     Quader aus zwei Ecken (beide eingeschlossen), lokal (seit 2B, technik.md 11.7)
+//   boxCells(box) → Zahl               Zellen im Quader
+//   inBox(box, pos) → boolean
+//   moveChange(draft, box, offset) → change      Auswahl samt Ankern um offset [dx,dy,dz] versetzen, als EIN Schritt für
+//     draft.apply. Danach zeigt der Zielquader genau, was im Quellquader lag: jede Zelle des Quellquaders wandert mit, auch
+//     „keine Zelle“ (dort erscheint im Ziel der Untergrund). Was vom Quellquader nicht überdeckt wird, verliert seine Zelle.
+//     Anker im Quellquader wandern mit. Ragt das Ziel aus der Ortsgröße, wirft es PlaceError (field 'offset', out_of_size).
 //   result = { changed, cells: [{ pos, before, after }…], anchors: [{ id, before, after }…] }
 //     Zellen: before/after = blockId oder null (keine Zelle, Untergrund) · Anker: { kind, pos } oder null
 //     Genau diese Stellen muss der Editor in seiner Weltkopie nachziehen.
@@ -25,6 +33,42 @@ import { validatePlace, PlaceError, ANCHOR_KINDS, comparePos, posKey, inSize, is
 
 /** Höchstzahl rücknehmbarer Schritte. */
 export const HISTORY_LIMIT = 500;
+
+/** Quader aus zwei Ecken (lokal, beide eingeschlossen). */
+export function boxOf(a, b = a) {
+  return {
+    min: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2])],
+    max: [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.max(a[2], b[2])],
+  };
+}
+export const boxCells = (box) => (box.max[0] - box.min[0] + 1) * (box.max[1] - box.min[1] + 1) * (box.max[2] - box.min[2] + 1);
+export const inBox = (box, p) => p[0] >= box.min[0] && p[0] <= box.max[0] && p[1] >= box.min[1] && p[1] <= box.max[1]
+  && p[2] >= box.min[2] && p[2] <= box.max[2];
+
+/** Änderung, die den Quader `box` samt seiner Anker um `offset` versetzt (siehe Kopf). Ohne Versatz: leere Änderung. */
+export function moveChange(draft, box, offset) {
+  const ok = (p) => Array.isArray(p) && p.length === 3 && p.every(isInt);
+  if (!box || !ok(box.min) || !ok(box.max) || box.min.some((v, i) => v > box.max[i])) fail('box', 'bad_change', 'Auswahl muss { min, max } aus ganzen Zahlen sein');
+  if (!ok(offset)) fail('offset', 'bad_change', 'Versatz muss [dx,dy,dz] aus ganzen Zahlen sein');
+  const size = draft.size;
+  for (const c of [box.min, box.max]) if (!inSize(size, c)) fail('box', 'out_of_size', `Auswahl bei ${posKey(c)} liegt außerhalb der Größe ${size.join('×')}`);
+  const to = (p) => [p[0] + offset[0], p[1] + offset[1], p[2] + offset[2]];
+  for (const c of [box.min, box.max]) if (!inSize(size, to(c))) fail('offset', 'out_of_size', `Ziel bei ${posKey(to(c))} liegt außerhalb der Größe ${size.join('×')}`);
+  if (offset.every((v) => v === 0)) return { cells: [], anchors: [] };
+  const next = new Map();                                   // 'x,y,z' → { pos, blockId | null }
+  const { min, max } = box;
+  for (let y = min[1]; y <= max[1]; y++) for (let z = min[2]; z <= max[2]; z++) for (let x = min[0]; x <= max[0]; x++) {
+    const key = posKey([x, y, z]);
+    if (!next.has(key)) next.set(key, { pos: [x, y, z], blockId: null });
+  }
+  for (let y = min[1]; y <= max[1]; y++) for (let z = min[2]; z <= max[2]; z++) for (let x = min[0]; x <= max[0]; x++) {
+    const dest = to([x, y, z]);
+    next.set(posKey(dest), { pos: dest, blockId: draft.blockAt([x, y, z]) });
+  }
+  const cells = [...next.values()].filter((c) => draft.blockAt(c.pos) !== c.blockId).sort((a, b) => comparePos(a.pos, b.pos));
+  const anchors = draft.anchors().filter((a) => inBox(box, a.pos)).map((a) => ({ id: a.id, kind: a.kind, pos: to(a.pos) }));
+  return { cells, anchors };
+}
 
 const BLOCK_ID = /^block\.[a-z0-9_-]+(\.[a-z0-9_-]+)*$/;
 const isInt = (v) => Number.isInteger(v);
@@ -134,6 +178,9 @@ export function createDraft(place, blocks) {
     anchor(anchorId) {
       const a = anchors.get(anchorId);
       return a ? { id: anchorId, kind: a.kind, pos: [...a.pos] } : null;
+    },
+    anchors() {
+      return [...anchors.keys()].sort().map((aid) => ({ id: aid, kind: anchors.get(aid).kind, pos: [...anchors.get(aid).pos] }));
     },
 
     apply(change) {

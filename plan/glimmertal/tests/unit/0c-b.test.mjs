@@ -6,13 +6,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { APPS, mod } from '../lib.mjs';
-import { testBlocks, edgePlace } from '../fixtures/index.mjs';
+import { testBlocks, edgePlace, loadJson } from '../fixtures/index.mjs';
 
 const PF = await import(mod('glimmer/place-format.js'));
 const { createDraft } = await import(mod('glimmer/builder/draft.js'));
 const HOF = await import(mod('glimmer/content/places/weidenhang.js'));
 const { validatePlace, encodePlace, decodePlace, PlaceError, placeToWorld, worldToPlace, placeAnchors, placeCells } = PF;
-const weidenhang = HOF.default;
+// Ab Phase 2 (2B, technik.md 11.7) liefert weidenhang.js Fassung 2 mit Blöcken aus 11.1. Die Prüfungen des Datenmodells
+// laufen weiter mit Fassung 1 (Prüfdatei) und der Testpalette, die Hofprüfungen unten mit der ausgelieferten Blocktabelle.
+const weidenhang = loadJson('places/weidenhang-v1.json');
+const hof2 = HOF.default;
+const { createBlocks } = await import(mod('glimmer/content/blocks.js'));
+const realBlocks = createBlocks();
 
 const blocks = testBlocks();
 const key = (p) => p.slice(0, 3).join(',');
@@ -326,11 +331,12 @@ test('Helfer: Ortszelle ↔ Weltposition, Anker und Zellen in Weltkoordinaten', 
 // ---------------------------------------------------------------------------
 // Weidenhang
 // ---------------------------------------------------------------------------
-const W = validatePlace(weidenhang, blocks);
+const W = validatePlace(hof2, realBlocks);
 const WM = cellMap(W);
+const SOLID2 = new Set(realBlocks.list.filter((b) => b.solid).map((b) => b.id));
 const at = (x, y, z) => WM.get(`${x},${y},${z}`) ?? null;      // null = keine Zelle (Gelände)
 /** Fest im Ort? Fehlende Zellen ab y = 1 sind auf dem Hofplateau Luft, auf y = 0 die Grasdecke. */
-const solidAt = (x, y, z) => { const b = at(x, y, z); return b === null ? y <= 0 : SOLID.has(b); };
+const solidAt = (x, y, z) => { const b = at(x, y, z); return b === null ? y <= 0 : SOLID2.has(b); };
 /** Freies Bodenfeld: fester Grund auf y = 0, Fuß- und Kopfhöhe (y = 1, 2) frei. */
 const standable = (x, z) => x >= 0 && z >= 0 && x < W.size[0] && z < W.size[2] && solidAt(x, 0, z) && !solidAt(x, 1, z) && !solidAt(x, 2, z);
 const anchor = (id) => W.anchors.find((a) => a.id === id);
@@ -349,26 +355,25 @@ function bfs(from, ok) {
   return seen;
 }
 
-test('Weidenhang: besteht die Prüfung, passt in [32,16,32], bei jedem Laden identisch', async () => {
+test('Weidenhang: besteht die Prüfung, passt in [48,24,48], bei jedem Laden identisch', async () => {
   assert.equal(W.id, 'weidenhang');
-  assert.ok(W.size.every((n, i) => n <= [32, 16, 32][i]), `Größe ${W.size}`);
+  assert.ok(W.size.every((n, i) => n <= [48, 24, 48][i]), `Größe ${W.size}`);
   assert.deepEqual(HOF.WEIDENHANG_ORIGIN, [-16, 19, -16]);
-  assert.deepEqual(validatePlace(weidenhang, blocks), W);
-  assert.deepEqual(weidenhang.cells, W.cells, 'Modul liefert schon die Normalform');
-  assert.ok(Object.isFrozen(weidenhang) && Object.isFrozen(weidenhang.cells[0]), 'Ortsdaten sind eingefroren');
+  assert.deepEqual(validatePlace(hof2, realBlocks), W);
+  assert.deepEqual(hof2.cells, W.cells, 'Modul liefert schon die Normalform');
+  assert.ok(Object.isFrozen(hof2) && Object.isFrozen(hof2.cells[0]), 'Ortsdaten sind eingefroren');
   const again = (await import(`${mod('glimmer/content/places/weidenhang.js')}?neu=1`)).default;
-  assert.notEqual(again, weidenhang);
-  assert.deepEqual(again, weidenhang, 'neu ausgewertetes Modul liefert denselben Ort');
-  assert.ok(W.palette.every((b) => ['block.air', 'block.grass', 'block.stone', 'block.plank'].includes(b)));
-  // Alles innerhalb der Plateau-Fläche (Umkreis 28 um 0,0) beim Ursprung
+  assert.notEqual(again, hof2);
+  assert.deepEqual(again, hof2, 'neu ausgewertetes Modul liefert denselben Ort');
+  assert.ok(W.palette.every((b) => Object.hasOwn(realBlocks.index, b)));
+  // Alle Zellen liegen auf der Plateau-Fläche (Umkreis 28 um 0,0) beim Ursprung
   const o = HOF.WEIDENHANG_ORIGIN;
-  for (const [x, z] of [[0, 0], [W.size[0], 0], [0, W.size[2]], [W.size[0], W.size[2]]]) {
-    assert.ok(Math.hypot(o[0] + x, o[2] + z) <= 28, 'Ecke liegt auf dem Hofplateau');
-  }
+  for (const [x, , z] of W.cells) assert.ok(Math.hypot(o[0] + x, o[2] + z) <= 28, `Zelle ${x},${z} liegt auf dem Hofplateau`);
 });
 
-test('Weidenhang: fünf Anker, Startplätze und Tür frei, Weg durchgehend, Tür vom Spawn erreichbar', () => {
-  assert.deepEqual(W.anchors.map((a) => [a.id, a.kind]), [['door', 'door'], ['path.end', 'path'], ['path.start', 'path'], ['spawn.1', 'spawn'], ['spawn.2', 'spawn']]);
+test('Weidenhang: zehn Anker, Startplätze und Tür frei, Weg durchgehend, Tür vom Spawn erreichbar', () => {
+  assert.deepEqual(W.anchors.map((a) => [a.id, a.kind]), [['bed.1', 'path'], ['bed.2', 'path'], ['brook', 'path'], ['crate', 'path'], ['door', 'door'],
+    ['path.end', 'path'], ['path.start', 'path'], ['spawn.1', 'spawn'], ['spawn.2', 'spawn'], ['trough', 'path']]);
 
   const s1 = anchor('spawn.1').pos, s2 = anchor('spawn.2').pos, door = anchor('door').pos;
   for (const p of [s1, s2]) {
@@ -402,7 +407,7 @@ test('Weidenhang: fünf Anker, Startplätze und Tür frei, Weg durchgehend, Tür
   const way = bfs([ps[0], ps[2]], isPath);
   assert.ok(way.has(`${pe[0]},${pe[2]}`), 'Weg durchgehend');
   assert.equal(way.size, W.cells.filter((c) => c[1] === 0 && W.palette[c[3]] === 'block.stone').length, 'alle Wegsteine gehören zum Weg');
-  assert.ok(pe[0] === 0 || pe[2] === 0 || pe[0] === W.size[0] - 1 || pe[2] === W.size[2] - 1, 'Weg endet am Rand');
+  assert.equal(pe[0], 31, 'Weg endet am Rand von Fassung 1, dort beginnt der Zugang zum Stollen');
   assert.equal(Math.abs(ps[0] - door[0]) + Math.abs(ps[2] - door[2]), 1, 'Weg beginnt an der Haustür');
 
   // Erreichbarkeit über freie Bodenfelder
