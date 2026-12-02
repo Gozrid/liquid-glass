@@ -8,7 +8,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 
 **Phase 0 · Machbarkeit**
 
-- [x] 0A · Store und Prüfbasis (I) · [Bericht](berichte/0a/2026-12-02-01/BERICHT.md)
+- [x] 0A · Store und Prüfbasis (I) · 02.12.2026 · Commit `0dc7a00` · [Bericht](berichte/0a/2026-12-02-01/BERICHT.md) · [Aufbau aus frischer Arbeitskopie](berichte/0a/2026-12-02-02/BERICHT.md)
 - [ ] 0B-W · Welt (W)
 - [ ] 0B-R · Darstellung (R)
 - [ ] 0B-U · Bedienung (U)
