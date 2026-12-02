@@ -1,0 +1,21 @@
+{
+  "file": "world-v1.glimmertal.world",
+  "format": 1,
+  "generator": 1,
+  "worldId": "w-muster0000v1a",
+  "rev": 40,
+  "name": "Musterhof",
+  "blockEdits": 36,
+  "actors": [
+    "p-mustera00001",
+    "p-musterb00002"
+  ],
+  "records": [
+    "gesture",
+    "ghost",
+    "inventory",
+    "look",
+    "world"
+  ],
+  "hash": "8cd0669b4da2fff96c5a8b20a1218e2b1df0052ef63de1d8a794fd5400f92162"
+}

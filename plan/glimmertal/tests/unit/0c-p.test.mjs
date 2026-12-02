@@ -48,7 +48,7 @@ function fakeDb() {
 
 test('db.js: lädt in Node, Fassung 1 legt drafts an, ohne IndexedDB → unavailable', async () => {
   assert.equal(DB_NAME, 'fableos-glimmer');
-  assert.equal(UPGRADES.length, 1);
+  assert.ok(UPGRADES.length >= 1, 'Fassung 1 bleibt der erste Schritt; Fassung 2 (1P) prüft unit/1p.test.mjs');
   const created = [];
   UPGRADES[0]({ createObjectStore: (name, opts) => created.push([name, opts]) });
   assert.deepEqual(created, [['drafts', { keyPath: 'placeId' }]]);

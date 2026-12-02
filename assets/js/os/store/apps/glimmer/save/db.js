@@ -4,7 +4,9 @@
 // openDb({ name = 'fableos-glimmer', upgrades = UPGRADES, blockedWait = 3000, onVersionChange } = {})
 //   → Promise<{ name, version, stores, closed, tx(stores, mode, fn, { durability }) → Promise, close() }>
 //   Schemafassung = upgrades.length. UPGRADES[v] hebt von Fassung v auf v+1 an – nur anhängen, nie ändern.
-//   Fassung 1: `drafts` (Schlüssel placeId). Phase 1 hängt Fassung 2 an: `worlds`, `snapshots`, `events`.
+//   Fassung 1: `drafts` (Schlüssel placeId).
+//   Fassung 2: `worlds` (Schlüssel worldId), `snapshots` (Schlüssel [worldId, rev, hash]), `events` (Schlüssel
+//   [worldId, rev]), ohne Indizes. Datensätze und Bereiche je Welt beschreibt world-store.js.
 //
 // tx(stores, mode, fn): fn(t) läuft in einer Transaktion über stores (Name oder Liste), mode 'readonly' | 'readwrite'.
 //   Löst erst nach `complete` auf, mit dem Rückgabewert von fn. Wirft fn, scheitert eine Anfrage oder ruft fn t.abort(),
@@ -31,6 +33,12 @@ export const DB_NAME = 'fableos-glimmer';
 export const UPGRADES = Object.freeze([
   // Fassung 1 · Editorablage (0C-P)
   (db) => { db.createObjectStore('drafts', { keyPath: 'placeId' }); },
+  // Fassung 2 · Weltspeicher (1P)
+  (db) => {
+    db.createObjectStore('worlds', { keyPath: 'worldId' });
+    db.createObjectStore('snapshots', { keyPath: ['worldId', 'rev', 'hash'] });
+    db.createObjectStore('events', { keyPath: ['worldId', 'rev'] });
+  },
 ]);
 
 export class GlimmerDbError extends Error {
