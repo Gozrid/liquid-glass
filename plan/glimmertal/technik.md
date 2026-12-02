@@ -473,9 +473,10 @@ records.gesture[actorId]    = { kind, tick, pos, target?, with? }           9.6
 records.ghost['x,y,z']      = { pos: [x,y,z], blockId, by: actorId }        9.8
 ```
 
-- **Regeln schreiben nie in die Sammlung `actors`.** Ein Datensatz dort ersetzt die laufende Figur samt Position. Was zu einer Figur gehört, bekommt eine eigene Sammlung mit der Figuren-ID als Schlüssel.
+- **Regeln schreiben nie in die Sammlungen `actors`, `clock` und `lastActions`.** Ein Datensatz in `actors` ersetzt die laufende Figur samt Position, die Uhr ändern nur `step`, `setClock` und `flush`. Die Simulation wirft bei einem solchen Datensatz, nichts ändert sich. Was zu einer Figur gehört, bekommt eine eigene Sammlung mit der Figuren-ID als Schlüssel.
+- **Regelergebnis `flush: true`** (seit 1S). Eine Regel liefert `{ blocks?, records?, flush? }`. Mit `flush: true` stellt die Simulation den Datensätzen der Regel die von `flush()` voran: `clock/world` und jede Figur, deren laufender Stand vom bestätigten abweicht. Nur `gesture.show` nutzt das. So gilt in der Revision einer Geste auf beiden Geräten `clock.tick === gesture.tick` und `actors[id].pos` gleich `gesture.pos`. Die Form des Deltas bleibt gleich.
 - **Rein nachspielen.** `state.js` exportiert `applyDelta(checkpoint, delta)` und `applyDeltas(checkpoint, deltas)`. Beide liefern denselben Stand wie die Simulation (`unit/0e-welt.test.mjs` hält das fest). Speicher und Abgleich bilden damit Stände ohne Welt und Regeln. `newWorld({ …, tick, name, bar, looks })` legt die neuen Datensätze an, `worldName(checkpoint)` liest den Namen.
-- **Aktionsarten der Phase 1.** S registriert sie in `baseRules`. Die Nutzdaten prüft jede Regel vollständig, bevor sie etwas liefert.
+- **Aktionsarten der Phase 1.** S registriert sie in `baseRules`. Die Nutzdaten prüft jede Regel vollständig, bevor sie etwas liefert. Die Regeln für Bauen und Vorschläge samt den Hilfen für Regeln liegen in `sim/building.js`, die für Aussehen und Gesten in `sim/clock.js`. `sim/actions.js` reicht die Hilfen unter den Namen aus 8.4 weiter. Nutzdaten, Prüfreihenfolge und geschriebene Datensätze je Art: [Bericht 1S](berichte/1s/2026-12-02-01/BERICHT.md).
 
 ```text
 block.set { pos, blockId } · block.remove { pos }            wie 8.4; liegt auf der Zelle ein Bauvorschlag, entfernt block.set ihn in derselben Revision
@@ -570,7 +571,7 @@ renderer.capture({ maxWidth = 1600 }) → Promise<Blob>      PNG des nächsten B
 render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), setGesture(kind oder null), dispose }      Vorschau im Figuren-Editor
 ```
 
-- **Uhr.** Tick 0 ist Tag 1 um 06:00. Ein Spieltag dauert 16 800 Schritte, bei 20 Schritten je Sekunde 14 Minuten. Nach 02:00 folgt 06:00 des nächsten Tags, Schlaf und Energie bringt Phase 2. Die Zeit läuft nur in `step`, eine Pause hält sie an. Das Gastgerät liest sie aus `pose.tick`.
+- **Uhr.** Tick 0 ist Tag 1 um 06:00. Ein Spieltag dauert 16 800 Schritte, bei 20 Schritten je Sekunde 14 Minuten. Nach 02:00 folgt 06:00 des nächsten Tags, Schlaf und Energie bringt Phase 2. Die Zeit läuft nur in `step`, eine Pause hält sie an. Das Gastgerät liest sie aus `pose.tick`. `timeOf` liefert `hour` 0…23 und `minute` 360…1559. `tickAt(d, 2)` ist gleich `tickAt(d + 1, 6)`, 02:01 bis 05:59 werfen. `setClock` wirkt erst mit dem nächsten `step`: ein `flush()` davor enthält den gestellten Wert nicht.
 - **Helligkeit einer Fläche.** Das Größte aus Himmelslicht mal `sky.light`, lokalem Licht, den Punktlichtern und `minLight`. `sky.light` fällt nachts nicht unter `NIGHT_LIGHT`, damit der unbeleuchtete Hofweg erkennbar bleibt.
 - **Punktlichter.** Die Sitzung liefert sie: ein schwaches Licht an der eigenen Figur (Radius 4,5, Stärke 0,3), damit in der Tiefe Boden und Wand in Griffweite erkennbar sind, und je Figur mit leuchtendem Block in der Hand ein Licht mit dem Radius `BlockDef.light` und Stärke 1. Was eine Figur hält, kommt über `move.held` und `pose.actors[id].held`.
 - **Figuren.** Der Renderer zeichnet aus dem `Look`: drei Körperformen, acht Frisuren, fünf Oberteile, Farben aus den Listen. Jede Geste aus `GESTURES` hat eine erkennbare Haltung, `look` zeigt am `target` einen Leuchtpunkt.
@@ -586,11 +587,12 @@ render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), se
 
 - `gesture.show { kind, target? }` schreibt `gesture[actorId] = { kind, tick, pos, target?, with? }`. `tick` ist der Stand der Uhr, `pos` der Fußpunkt der Figur. `target` (`[x,y,z]`, Gleitkomma, höchstens 64 Blöcke entfernt) gehört nur zu Gesten mit `target: true`.
 - **Umarmen.** Zeigt die andere Figur seit höchstens `HUG_WINDOW` Schritten ebenfalls `hug` und stehen beide höchstens `HUG_DISTANCE` auseinander, schreibt die Regel beide Datensätze mit `with` (ID der anderen) und demselben `tick`. Sonst bleibt es ein Angebot ohne `with`.
-- `gesture.stop {}` entfernt den Datensatz. Eine gehaltene Geste endet für alle Betrachter auch ohne Aktion, sobald sich die Figur weiter als `HOLD_RADIUS` bewegt.
+- `gesture.stop {}` entfernt den Datensatz, ohne Geste wird die Aktion angenommen und ändert nichts. Eine gehaltene Geste endet für alle Betrachter auch ohne Aktion, sobald sich die Figur weiter als `HOLD_RADIUS` bewegt.
+- Der Zielpunkt wird vom Auge der Figur gemessen (`TARGET_RANGE = 64`), weiter entfernt: `out_of_reach`. Darstellung und Bedienung prüfen `gestureActive` mit der laufenden Uhr und dem laufenden Fußpunkt.
 
 ### 9.7 · Inventar und Leiste
 
-`Inventory = { items: { [itemId]: anzahl }, bar?: [itemId oder null × 9] }`. In Phase 1 sind alle Gegenstände Blöcke. `normalize` behält eine gültige `bar` (neun Plätze, jede Kennung höchstens einmal) und lässt sie sonst weg. `sim/inventory.js` exportiert zusätzlich `barOf(inv, fallback)` für neun Plätze. `inventory.bar { bar }` ordnet die Leiste. Ein Platz darf einen Gegenstand mit Menge 0 zeigen. Schreibt `block.remove` einen Block gut, der noch auf keinem Platz liegt, kommt er auf den ersten freien. Neue Welten starten mit dem Material aus `WORLD.startItems` und, sobald 1W und 1S integriert sind, mit vier Laternen.
+`Inventory = { items: { [itemId]: anzahl }, bar?: [itemId oder null × 9] }`. In Phase 1 sind alle Gegenstände Blöcke. `normalize` behält eine gültige `bar` (neun Plätze, jede Kennung höchstens einmal) und lässt sie sonst weg. `sim/inventory.js` exportiert zusätzlich `BAR_SLOTS`, `isBar(bar)`, `barOf(inv, fallback)` für neun Plätze (die gültige Leiste, sonst `fallback` platzweise) und `toBar(inv, itemId)` (auf den ersten freien Platz, wenn der Gegenstand noch auf keinem liegt). `inventory.bar { bar }` ordnet die Leiste. Ein Platz darf einen Gegenstand mit Menge 0 zeigen. Schreibt `block.remove` einen Block gut, der noch auf keinem Platz liegt, kommt er auf den ersten freien. Neue Welten starten mit dem Material aus `WORLD.startItems` und, sobald 1W und 1S integriert sind, mit vier Laternen.
 
 ### 9.8 · Bauvorschläge
 
@@ -600,7 +602,7 @@ render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), se
 - `ghost.remove { pos }`: jede der beiden darf jeden Vorschlag entfernen. Ohne Vorschlag `no_ghost`.
 - `ghost.accept { pos }`: prüft wie `block.set` (Reichweite, frei, keine Figur, Material der Annehmenden). Block, Material und der entfernte Vorschlag teilen eine Revision.
 - `ghost.accept { all: true }`: alle Vorschläge der anderen Figur in einer Revision, ohne Reichweitenprüfung. Das Material muss für alle reichen (`no_material`), steht eine Figur in einer der Zellen: `blocked_by_actor`. Ist eine Zelle inzwischen belegt, verschwindet nur der Vorschlag.
-- `ghost.clear {}` entfernt die eigenen Vorschläge.
+- `ghost.clear {}` entfernt die eigenen Vorschläge, ohne eigene: `no_ghost`. Auch eigene Vorschläge lassen sich mit `ghost.accept { pos }` einzeln annehmen.
 
 ### 9.9 · Abgleich, Wiederaufnahme und gemeinsames Sichern (1N)
 

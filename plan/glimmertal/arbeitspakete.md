@@ -35,7 +35,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [ ] 1W · Lichtausbreitung · *läuft* · Arbeitskopie `1w/`, Port 8003
 - [ ] 1R · Grafik und Kameras · *läuft* · Arbeitskopie `1r/`, Port 8004
 - [ ] 1U · Figuren und Oberfläche · *läuft* · Arbeitskopie `1u/`, Port 8005
-- [ ] 1S · Zeit und Spielzustand · *läuft* · Arbeitskopie `1s/`, Port 8006
+- [x] 1S · Zeit und Spielzustand (S) · 02.12.2026 · Commit `587bce1` · [Bericht](berichte/1s/2026-12-02-01/BERICHT.md) · zusammengeführt und mit den echten Nachbarn wiederholt: [Lauf](berichte/1i/2026-12-02-03/BERICHT.md), 128 reine Prüfungen, Koop 75 von 75 · Anschluss an die Partie in 1I
 - [ ] 1B · fableOS-Sicherung
 - [ ] 1I · Integration und Abnahme der Phase 1 (I)
   - [x] Probestollen als zweiter Ort, Startmenü mit Weltliste · 02.12.2026 · Commit `998cfe4` · [Lauf](berichte/1i/2026-12-02-02/BERICHT.md) · 117 reine Prüfungen, Startmenü 24, Store-Einstieg 17, Koop 75
