@@ -431,8 +431,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const t = timeOf(lastTick);
     if (t.label !== clockLabel) {
       clockLabel = t.label;
-      const hour = Math.floor(minute / 60) % 24;
-      hud.setClock({ label: t.label, day: t.day, night: hour >= 21 || hour < 6 });
+      hud.setClock({ label: t.label, day: t.day, night: t.hour >= 21 || t.hour < 6 });
     }
     return minute % 1440;
   }

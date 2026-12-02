@@ -80,14 +80,16 @@ export async function hashState(checkpoint) {
 const FIELDS = ['actors', 'lastActions'];      // Sammlungen, die gleichnamige Felder des Zwischenstands ersetzen
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
-/** Wendet ein Delta auf `next` an und verändert es. Prüft Welt und Anschluss der Revision. */
-function fold(next, delta) {
+/**
+ * Wendet ein Delta auf `next` an und verändert es. Prüft Welt und Anschluss der Revision. Blockänderungen landen in der
+ * Positionstabelle aus `table()`; der Aufrufer schreibt sie am Ende der Folge sortiert nach next.blockEdits zurück.
+ */
+function fold(next, delta, table) {
   if (!delta || delta.worldId !== next.worldId) throw new Error('Delta gehört zu einer anderen Welt');
   if (delta.prevRev !== next.rev || delta.rev !== next.rev + 1) throw new Error(`Delta ${delta.prevRev} → ${delta.rev} passt nicht auf Revision ${next.rev}`);
   if (delta.blocks?.length) {
-    const byPos = new Map(next.blockEdits.map((e) => [e.pos.join(','), e]));
+    const byPos = table();
     for (const e of delta.blocks) { const pos = e.pos.map((n) => n + 0); byPos.set(pos.join(','), { pos, blockId: e.blockId }); }   // n + 0: aus −0 wird 0
-    next.blockEdits = [...byPos.values()].sort((a, b) => a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2] || a.pos[0] - b.pos[0]);
   }
   for (const r of delta.records || []) {
     const value = r.value === null ? null : plain(r.value);
@@ -104,10 +106,14 @@ function fold(next, delta) {
  * blockEdits hält die letzte Änderung je Position, sortiert nach y, z, x. `clock` (ID world) ersetzt die Uhr,
  * `actors` und `lastActions` die gleichnamigen Felder, jede andere Sammlung landet in records[collection][id].
  * value null entfernt den Datensatz, eine leere Sammlung entfällt. Wirft bei fremder Welt oder einer Lücke.
+ * Die Positionstabelle entsteht einmal je Folge und wird einmal sortiert: auch lange Journale großer Welten bleiben schnell.
  */
 export function applyDeltas(checkpoint, deltas) {
   const next = plain(checkpoint);
-  for (const delta of deltas) fold(next, delta);
+  let byPos = null;
+  const table = () => (byPos ??= new Map(next.blockEdits.map((e) => [e.pos.join(','), e])));
+  for (const delta of deltas) fold(next, delta, table);
+  if (byPos) next.blockEdits = [...byPos.values()].sort((a, b) => a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2] || a.pos[0] - b.pos[0]);
   return next;
 }
 
