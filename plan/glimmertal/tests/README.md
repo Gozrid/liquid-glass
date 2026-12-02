@@ -1,0 +1,92 @@
+# Glimmertal · Prüfumgebung
+
+Gemeinsamer Unterbau für alle Pakete. Die Seite selbst braucht keine Abhängigkeiten. Die Prüfungen brauchen Node und für Browserläufe Playwright. [Auftragsplan](../arbeitspakete.md) · [Verträge und Festlegungen](../technik.md) · [Ablage im Planordner](../../README.md)
+
+## Einrichten ab frischem Checkout
+
+Geprüft mit Node 26.13.1, Python 3.15.2, Playwright 1.65.1 (Chromium-Build 1255) auf macOS.
+
+```sh
+cd plan/glimmertal/tests
+npm ci                      # installiert genau die Fassung aus package-lock.json nach node_modules/ (von Git ignoriert)
+npx playwright install chromium   # lädt den passenden Browser, falls er unter ~/Library/Caches/ms-playwright/ noch fehlt
+```
+
+Liegt der Browser schon im Cache, genügt `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci`. Reine Node-Prüfungen unter `unit/` laufen ohne Installation.
+
+## Server
+
+Jede Arbeitskopie braucht ihren eigenen Server, der genau diese Kopie ausliefert. Im Hintergrund starten, in dieser Form:
+
+```sh
+python3 -m http.server <port> --bind 127.0.0.1 --directory <Wurzel der Arbeitskopie>
+```
+
+- Integration (Hauptarbeitsstand): Port 8000 laut Plan. Am 02.12.2026 war 8000 durch einen anderen lokalen Server des Nutzers belegt, die Integration läuft seitdem auf **Port 8020**. Jeder Laufbericht nennt die verwendete Adresse.
+- Pakete in eigenen Arbeitskopien: je ein freier Port ab 8001, vergeben von der Integration.
+
+`lib.mjs` prüft vor jedem Browserlauf, dass unter `GLIMMER_URL` wirklich die Arbeitskopie aus `GLIMMER_ROOT` ausgeliefert wird.
+
+## Aufrufe
+
+Vom Wurzelverzeichnis der jeweiligen Arbeitskopie:
+
+```sh
+export GLIMMER_ROOT="$PWD"
+export GLIMMER_URL=http://127.0.0.1:8001          # Port der eigenen Arbeitskopie
+
+node --test plan/glimmertal/tests/unit/0b-w.test.mjs     # reine Prüfungen eines Pakets
+node --test plan/glimmertal/tests/unit/                  # alle reinen Prüfungen
+node plan/glimmertal/tests/browser/0a.mjs                # Browserprüfung, legt berichte/0a/<lauf>/ an
+```
+
+| Variable | Bedeutung |
+| --- | --- |
+| `GLIMMER_ROOT` | Wurzel der Arbeitskopie, deren Code geprüft wird. Vorgabe: die Kopie, in der `lib.mjs` liegt. |
+| `GLIMMER_URL` | Adresse des Servers dieser Arbeitskopie. Vorgabe `http://127.0.0.1:8000`. |
+| `GLIMMER_PLAYWRIGHT` | Ordner eines installierten `playwright`-Pakets, falls `tests/node_modules` fehlt. |
+| `HEADED=1` | Browser sichtbar starten. |
+| `GLIMMER_TON=1` | Ton einschalten. Alle Läufe sind sonst stumm. |
+
+## Aufbau
+
+```text
+lib.mjs                        Serverprüfung, stumme Browser, Kontexte und Profile, fableOS bedienen, Berichtsordner, Zähler
+fixtures/index.mjs             Prüfdaten in Node laden: testBlocks, edgePlace, actionsScript, checkpointFor
+fixtures/blocks-v1.json        Testpalette: block.air, block.grass, block.stone, block.plank
+fixtures/place-edge-v1.json    Ort über zwei Teilstücke mit Anker door, dazu Prüfwelten und erwartete Werte
+fixtures/actions-v1.json       konkurrierende und wiederholte Bauwünsche mit erwarteten Ergebnissen
+fixtures/transport.mjs         steuerbarer Testtransport mit der Schnittstelle von net/peer.js
+fixtures/saves/, backups/      ab Phase 1: Musterwelten je Speicherformat und fableOS-Sicherungen
+unit/<paket>.test.mjs          reine Funktionen, Serialisierung, deterministische Regeln (node --test)
+browser/<paket>.mjs            Prüfungen mit echter App oder Paket-Testseite
+browser/pages/<paket>.html     Paket-Testseite, die Produktionsmodule über relative Pfade lädt
+../berichte/<paket>/<lauf>/    BERICHT.md, Protokoll, Messwerte, Sichtbelege (Laufkennung JJJJ-MM-TT-NN)
+../.lokal/                     Arbeitskopien und Browserprofile, von Git ignoriert
+```
+
+## Unterbau in `lib.mjs`
+
+- `assertServer()` bricht mit Startanleitung ab, wenn der Server fehlt oder eine andere Kopie ausliefert.
+- `launch()` startet Chromium stumm und mit WebGL 2 ohne Fenster. `openContext(browser, { tag })` liefert einen frischen Kontext mit leerem Speicher. Zwei Kontexte sind zwei getrennte Spielerinnen.
+- `openProfile(name, { fresh })` öffnet ein dauerhaftes Profil unter `.lokal/profile/<name>/`. Für Neustartprüfungen das Profil schließen und mit demselben Namen wieder öffnen.
+- `desktop(page)` öffnet fableOS. `storeInstall(page)` geht den Weg einer Spielerin: App Store → Spiele → Glimmertal → „Laden“ → „Öffnen“. `devApp(page)` öffnet die App direkt für Paketprüfungen. `closeApp(page)` schließt das Fenster.
+- `inApp(page, fn, arg)` führt `fn(haken, arg)` in der Seite aus. `haken` ist `_glimmer` des offenen Fensters (`{ session, … }`). `inRegistry(page, fn, arg)` greift auf die Registry von fableOS zu.
+- `shippedParts()` und `catalogEntry()` vergleichen die Dateien unter `store/apps/glimmer/` mit `parts` im Katalog.
+- `runDir(paket)` legt den Berichtsordner des Laufs an. `tally()` zählt Prüfungen und wertet gesammelte Konsolenmeldungen aus.
+- `mod('glimmer/versions.js')` liefert die Adresse eines App-Moduls für `import()` in Node.
+
+## Regeln für alle Läufe
+
+- **Stumm.** `launch` und `openProfile` starten mit `--mute-audio` und hängen `MUTE` als Init-Skript ein. Wer einen Kontext von Hand anlegt, ruft `ctx.addInitScript(MUTE)` selbst auf.
+- **Getrennte Speicher.** A und B sind zwei Kontexte oder zwei Profile. Codes wandern über die Lobby von einem zum anderen.
+- **Belege aufbewahren.** Jeder Lauf schreibt Aufruf, Umgebung, Ergebnis und Belege in seinen Berichtsordner und wird mit der Lieferung eingecheckt.
+- **Reine Module.** `world/`, die Rechenregeln in `sim/`, `render/mesh.js`, `place-format.js`, `builder/draft.js`, `net/protocol.js` und `versions.js` müssen sich in Node ohne DOM laden lassen.
+
+## Gelerntes aus früheren Vorhaben
+
+- Der Testtreiber hält jede Seite künstlich sichtbar. `document.hidden` und angehaltene Bildschleifen lassen sich damit nicht prüfen.
+- Das Bild einer WebGL-Fläche lässt sich nur innerhalb eines `requestAnimationFrame` auslesen.
+- WebRTC zwischen zwei Chromium-Kontexten auf demselben Rechner funktioniert mit `iceServers: []`. Das WebKit des Testtreibers findet keine Verbindungswege.
+- In zsh bricht ein Dateimuster ohne Treffer die ganze `&&`-Kette ab. Muster in Anführungszeichen setzen.
+- Ein offenes App-Fenster kann den Store verdecken. `storeInstall` holt den Store deshalb nach vorn.

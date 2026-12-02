@@ -1,0 +1,59 @@
+{
+  "about": "Konkurrierende und wiederholte Bauwünsche (technik.md, Abschnitte 4 und 7). Welt: die leere Prüfwelt aus place-edge-v1.json (worlds.void) mit dem Testort bei [15,0,0]. Figur a steht auf der Planke bei x = 15, Figur b auf der Planke bei x = 17, beide blicken zur Mitte. Die Schritte laufen in dieser Reihenfolge durch submitAction; `expect` nennt Ergebnis, Weltrevision danach und ob ein Delta entsteht.",
+  "world": "void",
+  "config": { "reach": 5 },
+  "actors": {
+    "a": { "id": "a", "slot": 1, "pos": [15.5, 1, 0.5], "yaw": -1.5707963267948966, "pitch": 0 },
+    "b": { "id": "b", "slot": 2, "pos": [17.5, 1, 0.5], "yaw": 1.5707963267948966, "pitch": 0 }
+  },
+  "inventory": {
+    "a": { "items": { "block.plank": 4 } },
+    "b": { "items": { "block.plank": 4 } }
+  },
+  "steps": [
+    {
+      "name": "a setzt eine Planke in die Mitte",
+      "action": { "actorId": "a", "actionId": 1, "kind": "block.set", "payload": { "pos": [16, 1, 0], "blockId": "block.plank" } },
+      "expect": { "accepted": true, "reason": null, "rev": 1, "worldRev": 1, "delta": true, "blocks": [{ "pos": [16, 1, 0], "blockId": "block.plank" }] }
+    },
+    {
+      "name": "b will denselben Platz – abgelehnt, die Ablehnung wird als eigene Revision festgehalten",
+      "action": { "actorId": "b", "actionId": 1, "kind": "block.set", "payload": { "pos": [16, 1, 0], "blockId": "block.plank" } },
+      "expect": { "accepted": false, "reason": "occupied", "rev": 2, "worldRev": 2, "delta": true, "blocks": [] }
+    },
+    {
+      "name": "a sendet die erfolgreiche Aktion noch einmal – dasselbe Ergebnis, kein weiteres Material, kein Delta",
+      "action": { "actorId": "a", "actionId": 1, "kind": "block.set", "payload": { "pos": [16, 1, 0], "blockId": "block.plank" } },
+      "expect": { "accepted": true, "reason": null, "rev": 1, "worldRev": 2, "delta": false, "blocks": [] }
+    },
+    {
+      "name": "a zielt auf einen unerreichbaren Platz",
+      "action": { "actorId": "a", "actionId": 2, "kind": "block.set", "payload": { "pos": [40, 1, 0], "blockId": "block.plank" } },
+      "expect": { "accepted": false, "reason": "out_of_reach", "rev": 3, "worldRev": 3, "delta": true, "blocks": [] }
+    },
+    {
+      "name": "b zielt unter die Weltgrenze",
+      "action": { "actorId": "b", "actionId": 2, "kind": "block.set", "payload": { "pos": [16, -1, 0], "blockId": "block.plank" } },
+      "expect": { "accepted": false, "reason": "out_of_bounds", "rev": 4, "worldRev": 4, "delta": true, "blocks": [] }
+    },
+    {
+      "name": "b baut die Planke in der Mitte ab und erhält sie",
+      "action": { "actorId": "b", "actionId": 3, "kind": "block.remove", "payload": { "pos": [16, 1, 0] } },
+      "expect": { "accepted": true, "reason": null, "rev": 5, "worldRev": 5, "delta": true, "blocks": [{ "pos": [16, 1, 0], "blockId": "block.air" }] }
+    },
+    {
+      "name": "a sendet eine längst überholte Aktions-ID – keine Änderung, kein Delta",
+      "action": { "actorId": "a", "actionId": 1, "kind": "block.set", "payload": { "pos": [16, 1, 0], "blockId": "block.plank" } },
+      "expect": { "accepted": false, "reason": "stale_action", "rev": null, "worldRev": 5, "delta": false, "blocks": [] }
+    }
+  ],
+  "final": {
+    "rev": 5,
+    "inventory": { "a": { "items": { "block.plank": 3 } }, "b": { "items": { "block.plank": 5 } } },
+    "lastActions": {
+      "a": { "actionId": 2, "accepted": false, "reason": "out_of_reach", "rev": 3 },
+      "b": { "actionId": 3, "accepted": true, "reason": null, "rev": 5 }
+    },
+    "blocks": [{ "pos": [16, 1, 0], "blockId": "block.air" }]
+  }
+}

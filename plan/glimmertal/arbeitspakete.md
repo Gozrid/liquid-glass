@@ -2,6 +2,88 @@
 
 Ein Arbeitsauftrag besteht aus einer Tabellenzeile, dem zugehörigen Schnittstellenabschnitt und dem Prüftor. Die Hauptsitzung übernimmt die Integration (I). Die übrigen Zeilen lassen sich einzeln an Subagents geben. Der Nutzer testet zunächst ausschließlich auf seinem Rechner. [Paketbaum und Schnittstellen](technik.md) · [Spielziele und Abnahme](../glimmertal.md)
 
+## 0 · Paketstand
+
+Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Commit vor, die Integration hat sie zusammengeführt und das Prüftor mit den echten Nachbarn wiederholt. Hinter dem Haken stehen Ergebnis-Commit und Bericht. Ein Paket in Arbeit trägt `[ ]` und den Vermerk *läuft* mit Arbeitskopie und Port. Wer die Arbeit fortsetzt, beginnt beim ersten offenen Eintrag und liest dessen letzten Bericht.
+
+**Phase 0 · Machbarkeit**
+
+- [x] 0A · Store und Prüfbasis (I) · [Bericht](berichte/0a/2026-12-02-01/BERICHT.md)
+- [ ] 0B-W · Welt (W)
+- [ ] 0B-R · Darstellung (R)
+- [ ] 0B-U · Bedienung (U)
+- [ ] 0B-S · Spielregeln (S)
+- [ ] 0C-P · Editorablage (P)
+- [ ] 0C-B · Baumeister (B) · Stufe 1 Datenmodell
+- [ ] 0C-B · Baumeister (B) · Stufe 2 Editor und Rundgang
+- [ ] 0D-N · Verbindung (N)
+- [ ] 0E · Integration und Koop (I)
+  - [ ] Hof begehen und bauen (W + R + U + S)
+  - [ ] Hofentwurf sichern und öffnen (B + P)
+  - [ ] Zu zweit bauen (N)
+  - [ ] Geänderten Hof im Koop prüfen, Rollen tauschen, Offline-Start mit Worker
+- [ ] 0T · Frühe Geräteprobe (I) · wartet auf einen freigegebenen Gerätetermin
+
+**Phase 1 · Fundament**
+
+- [ ] 1P · Welt dauerhaft speichern
+- [ ] 1N · Dauerhafte Wiederaufnahme
+- [ ] 1W · Lichtausbreitung
+- [ ] 1R · Grafik und Kameras
+- [ ] 1U · Figuren und Oberfläche
+- [ ] 1S · Zeit und Spielzustand
+- [ ] 1B · fableOS-Sicherung
+- [ ] 1I · Integration und Abnahme der Phase 1 (I)
+- [ ] 1K · Erster gemeinsamer Spielabend · lokaler Store-Test beider Rollen
+- [ ] 1K · Rückmeldung der Spielerinnen und Entscheidung für Phase 2
+
+**Phase 2 · Hof**
+
+- [ ] 2F · Hofleben
+- [ ] 2FW · Wasser
+- [ ] 2K · Herstellen und Verkaufen
+- [ ] 2T · Hofklang
+- [ ] 2B · Hofbauplan
+- [ ] 2I · Integration und Abnahme der Phase 2 (I)
+
+**Phase 3 · Dorf**
+
+- [ ] 3D · Dorfbewohner und Alltag
+- [ ] 3B · Lindhain
+- [ ] 3K · Dorfläden
+- [ ] 3I · Integration und Abnahme der Phase 3 (I)
+
+**Phase 4 · Prolog und Kapitel 1**
+
+- [ ] 4G · Prolog, Altwald und Kapitelregeln
+- [ ] 4U · Tagebuch und Karte
+- [ ] 4S · Glimmerfaden und Formstab
+- [ ] 4P · Bestehende Höfe migrieren
+- [ ] 4I · Freies Bauen am ersten Schrein, Integration und Abnahme der Phase 4 (I)
+
+**Phase 5 · Kapitel 2–4**
+
+- [ ] 5SEE · Spiegelsee
+- [ ] 5BERG · Kammgebirge
+- [ ] 5MOOR · Dämmermoor
+- [ ] 5G · Neue Kapiteloperationen
+- [ ] 5S · Gaben anwenden
+- [ ] 5F · Quellen und Pflanzenwirkung
+- [ ] 5I · Integration und Abnahme der Phase 5 (I)
+
+**Phase 6 · Finale und danach**
+
+- [ ] 6FIN · Himmelsinseln und Finale
+- [ ] 6D · Folgejahr
+- [ ] 6S · Freies Formen
+- [ ] 6I · Integration und Abnahme der Phase 6 (I)
+
+**Phase 7 · Abnahme der Vollversion**
+
+- [ ] 7Q · Abnahme
+- [ ] 7I · Vollversion im lokalen Store
+- [ ] Geräteabnahme auf Desktop-Chrome und iPad Air
+
 ## 1 · Verteilen und zusammenführen
 
 1. **Startstand herstellen.** I übernimmt zuerst 0A, macht den lokalen Store-Einstieg benutzbar und nennt den lokalen Basis-Commit sowie die Pfade zum Prüfordner und zum Testort. Der Basis-Commit enthält die aktuelle Planung. Eine Arbeitskopie von einem älteren Stand kennt sonst diese Verträge nicht.

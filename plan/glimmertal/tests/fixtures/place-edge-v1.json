@@ -1,0 +1,42 @@
+{
+  "about": "Prüfbeispiel für alle Pakete (technik.md, Abschnitt 2): ein Ort über zwei Teilstücke mit benanntem Eingang. Ursprung [15,0,0]: die drei Bodenplanken liegen bei x = 15 (Teilstück 0), 16 und 17 (Teilstück 1). Der Anker door landet bei [16,1,0]. Die Zelle [0,1,0] ist eine ausdrückliche Luftzelle (räumt den Untergrund frei), [1,1,0] und [2,1,0] fehlen (Untergrund bleibt).",
+  "origin": [15, 0, 0],
+  "place": {
+    "format": 1,
+    "id": "test.edge",
+    "size": [3, 2, 1],
+    "palette": ["block.air", "block.plank"],
+    "cells": [[0, 0, 0, 1], [1, 0, 0, 1], [2, 0, 0, 1], [0, 1, 0, 0]],
+    "anchors": [{ "id": "door", "kind": "door", "pos": [1, 1, 0] }]
+  },
+  "worlds": {
+    "void": { "seed": 20261202, "generator": 0, "bounds": { "min": [-32, 0, -32], "max": [48, 32, 48] } },
+    "hof": { "seed": 20261202, "generator": 1, "bounds": { "min": [-96, 0, -96], "max": [96, 64, 96] } }
+  },
+  "expect": {
+    "void": {
+      "about": "Leere Prüfwelt (Generator 0, nur Luft): drei Planken in einer Reihe über die Grenze 15/16.",
+      "blocks": [
+        { "pos": [14, 0, 0], "blockId": "block.air" },
+        { "pos": [15, 0, 0], "blockId": "block.plank" },
+        { "pos": [16, 0, 0], "blockId": "block.plank" },
+        { "pos": [17, 0, 0], "blockId": "block.plank" },
+        { "pos": [18, 0, 0], "blockId": "block.air" },
+        { "pos": [15, 1, 0], "blockId": "block.air" },
+        { "pos": [16, 1, 0], "blockId": "block.air" }
+      ],
+      "anchor": { "id": "door", "world": [16, 1, 0], "chunk": [1, 0, 0] },
+      "chunks": { "floor15": [0, 0, 0], "floor16": [1, 0, 0] },
+      "faces": { "total": 14, "chunk0": 5, "chunk1": 9 },
+      "raycast": {
+        "about": "Blick von oben senkrecht auf die mittlere Planke: Treffer ist die Planke, Nachbarzelle die Luft darüber (Platz des Ankers).",
+        "origin": [16.5, 3.5, 0.5],
+        "direction": [0, -1, 0],
+        "maxDistance": 5,
+        "hit": [16, 0, 0],
+        "adjacent": [16, 1, 0]
+      },
+      "stand": { "about": "Fußpunkt einer Figur auf der mittleren Planke.", "pos": [16.5, 1, 0.5] }
+    }
+  }
+}

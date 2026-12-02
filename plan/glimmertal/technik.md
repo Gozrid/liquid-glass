@@ -202,3 +202,143 @@ Die Zusammensetzung bleibt in `session.js`. Subagents können diese Exporte mit 
 | I | `mountStart(root,{onOpen,onJoin,onBuild}) → dispose` | Nur bereits integrierte Wege sind im lokalen Store-Stand anwählbar. Aus dem Spiel oder Editor führt der Rückweg wieder ins Startmenü. |
 
 Für die erste Bauprobe reichen `block.air`, `block.grass`, `block.stone` und `block.plank`. Bei `block.set` setzt die Gastgeberin den Zielblock nur, wenn er leer, erreichbar und frei von Figuren ist und Material vorhanden ist. Bei `block.remove` muss das Ziel erreichbar und abbaubar sein. Ungültige oder außerhalb der Welt liegende Positionen liefern ein abgelehntes Ergebnis. R und U testen die Vorschau gegen dieselben Beispielkoordinaten, S den Materialverbrauch gegen denselben Bauwunsch.
+
+## 8 · Festlegungen der Integration aus 0A
+
+Stand 02.12.2026. Diese Angaben machen die Verträge aus den Abschnitten 2 bis 7 für die erste Umsetzung eindeutig, damit parallel arbeitende Pakete dieselben Formen verwenden. Die Prüfdaten unter [`tests/fixtures/`](tests/README.md) haben genau diese Formen. Wer eine Abweichung braucht, meldet sie nach [Punkt 5 des Auftragsplans](arbeitspakete.md). Eigene Zusatzfunktionen sind erlaubt, solange die hier genannten Namen und Formen gelten. Der Übergabebericht nennt sie.
+
+### 8.1 · Achsen, Blick und Maße
+
+- Rechtshändig, Y nach oben. Eine Zelle `[x,y,z]` füllt den Würfel von `[x,y,z]` bis `[x+1,y+1,z+1]`.
+- `yaw` dreht um Y, `pitch` hebt den Blick, beide in Radiant. Blickrichtung `[-sin(yaw)·cos(pitch), sin(pitch), -cos(yaw)·cos(pitch)]`. Bei `yaw = 0` zeigt der Blick nach −Z, positives `yaw` dreht nach links (gegen den Uhrzeigersinn von oben). `pitch` liegt in ±1,55.
+- Bewegungsachsen `right` und `forward` liegen in −1…1 relativ zum Blick. Vorwärts ist `[-sin(yaw), 0, -cos(yaw)]`, rechts `[cos(yaw), 0, -sin(yaw)]`.
+- Figur: Fußpunkt `pos`, Körper als stehender Quader mit halber Breite 0,3 und Höhe 1,8, Auge 1,62 über dem Fußpunkt. `world/collision.js` exportiert `BODY = { radius: 0.3, height: 1.8, eye: 1.62 }`.
+- Der Zielstrahl beginnt in beiden Kameraarten am Auge der Figur und folgt ihrer Blickrichtung. Reichweite `reach = 5` Blockkanten, gemessen vom Auge zur Mitte der Zielzelle. Vorschau und Gastgeberin erhalten denselben Wert von der Sitzung.
+
+### 8.2 · Blocktabelle
+
+`content/blocks.js` [W] exportiert `BLOCKS` (Liste der Definitionen in Laufzeitreihenfolge, nur anhängen) und `createBlocks(defs = BLOCKS) → blocks`.
+
+```text
+BlockDef = { id, name, solid, transparent, lightThrough, breakable, color: [r,g,b] 0–255 oder null }
+blocks   = { list: [BlockDef…], index: { [id]: n } }        reine Daten, an den Worker übertragbar
+```
+
+`solid` kollidiert. `transparent` lässt Nachbarflächen sichtbar (Luft, später Glas und Wasser). `lightThrough` lässt Licht durch. Luft (`index 0`) wird nie gezeichnet. Die ersten vier Einträge sind `block.air`, `block.grass`, `block.stone`, `block.plank` wie in [`blocks-v1.json`](tests/fixtures/blocks-v1.json).
+
+### 8.3 · Welt
+
+```text
+createWorld({ meta, places, blocks, edits = [] }) → world
+meta   = { seed: uint32, generator: 0 | 1, bounds: { min: [x,y,z], max: [x,y,z] } }      halboffen
+places = [{ origin: [x,y,z], place: PlaceV1 }…]            Platzierungsreihenfolge, spätere überdecken frühere
+edits  = [BlockEdit…]                                       Spieleränderungen aus dem Zwischenstand
+
+world.getBlock(x,y,z)  → blockId (String)                   außerhalb der Grenzen 'block.air'
+world.getIndex(x,y,z)  → Laufzeitindex                      für heiße Schleifen
+world.inBounds(x,y,z)  → boolean
+world.applyChanges(edits) → [[cx,cy,cz]…]                   betroffene Teilstücke, bei Randblöcken samt Nachbarn
+world.setPlaces(places)   → [[cx,cy,cz]…]                   ersetzt die Ortsauflagen (Baumeister), liefert betroffene Teilstücke
+world.edits()          → [BlockEdit…]                       letzte Änderung je Position, sortiert nach y, dann z, dann x
+world.meshInput([cx,cy,cz], jobId) → { chunkPos, jobId, blocks: Uint16Array(5832), light: Uint8Array(5832) }
+world.anchors()        → [{ placeId, id, kind, pos: [x,y,z] in Weltkoordinaten }…]
+```
+
+- Index im Mesh-Feld mit Rand: `(x+1) + 18·((z+1) + 18·(y+1))` für lokale `x,y,z` von −1 bis 16.
+- `world/coords.js` exportiert `CHUNK = 16`, `chunkOf(x,y,z)`, `localIndex(x,y,z)` und `chunksIn(bounds)`.
+- `generateChunk(meta, chunkPos, blocks) → Uint16Array(4096)` erhält die Blocktabelle als dritten Parameter und schreibt Laufzeitindizes.
+- **Generator 0** ist die leere Prüfwelt (nur Luft). **Generator 1** ist das Tal: Höhen zwischen y = 12 und y = 40, Gras oben, Stein darunter. Um die Weltmitte liegt das Hofplateau. Im Umkreis von 28 Blöcken um `(x,z) = (0,0)` ist die oberste feste Zelle y = 19, eine Figur steht dort auf y = 20. Bis zum Umkreis 44 gleicht sich das Gelände an.
+- Weltgrenzen der Phase 0: `min [-96,0,-96]`, `max [96,64,96]`. Die Kollision behandelt den Raum seitlich und unterhalb der Grenzen als fest, oberhalb als offen.
+- Phase 0 füllt `light` spaltenweise: Himmelslicht 15 oberhalb der obersten lichtundurchlässigen Zelle, sonst 0, lokales Licht 0. Die Ausbreitung kommt mit 1W. Der Renderer zeichnet mit einem Mindestlicht, damit beschattete Flächen erkennbar bleiben.
+- Ankerarten der Phase 0: `spawn`, `door`, `path`. Der Hof Weidenhang (`content/places/weidenhang.js`, Orts-ID `weidenhang`) ist höchstens `[32,16,32]` groß, liegt mit dem Ursprung bei `[-16,19,-16]` und enthält die Anker `spawn.1` und `spawn.2`. Seine unterste Lage (lokal y = 0) ersetzt die Grasdecke des Plateaus.
+
+```text
+raycast(world, origin, direction, maxDistance) → { hit: [x,y,z], adjacent: [x,y,z], normal: [nx,ny,nz], distance, blockId } oder null
+moveBody(world, body, velocity, dt) → { pos, vel, onGround }
+body = { pos: [x,y,z], onGround }       velocity = gewünschte Geschwindigkeit dieses Schritts einschließlich Fallen
+```
+
+Der Blickstrahl trifft die erste Zelle, die nicht Luft ist. `moveBody` löst die Achsen einzeln auf, setzt blockierte Anteile in `vel` auf 0 und liefert ein neues Objekt.
+
+### 8.4 · Zwischenstand, Regeln und Simulation
+
+```text
+Checkpoint = {
+  format: 1, generator, worldId, seed, bounds, rev,
+  places:      [{ origin, place }…],
+  blockEdits:  [BlockEdit…],                               sortiert wie world.edits()
+  actors:      { [actorId]: { id, slot: 1 | 2, pos, yaw, pitch } },
+  clock:       { tick },
+  records:     { inventory: { [actorId]: { items: { [blockId]: anzahl } } } },
+  lastActions: { [actorId]: { actionId, accepted, reason, rev } }
+}
+
+createSimulation({ world, state, rules, config }) → { step, submitAction, applyDelta, flush, readState }
+config = { reach: 5, tickRate: 20 }
+rules  = { [kind]: (ctx, action) → { blocks?: [BlockEdit…], records?: [{ collection, id, value }…] } oder { reject: grund } }
+ctx    = { world, blocks, state (nur lesen), actor, config }
+
+step(dt, inputs) → { tick, actors }                        inputs = { [actorId]: { right, forward, jump, yaw, pitch } }
+submitAction(action) → { result, delta, chunks }           delta ist null bei einer Wiederholung oder überholten ID
+result = { actorId, actionId, accepted, reason, rev }
+applyDelta(delta) → { applied, gap, chunks }               rev ≤ lokal: applied false · Lücke: gap true, nichts ändert sich
+flush() → delta oder null                                  überführt Uhr und Figurenstände in eine Revision (cause 'sim.flush')
+readState() → Checkpoint                                   unabhängige Kopie in kanonischer Reihenfolge
+```
+
+- Die Simulation wendet bestätigte Blockänderungen selbst über `world.applyChanges` an und reicht die betroffenen Teilstücke in `chunks` weiter.
+- `sim/actions.js` [S] exportiert `createSimulation` und `baseRules` mit `block.set` und `block.remove`. `block.set` verbraucht ein Stück des gesetzten Blocks, `block.remove` schreibt den abgebauten Block gut.
+- Ablehnungsgründe als feste Kennungen: `unknown_actor`, `unknown_kind`, `stale_action`, `out_of_bounds`, `out_of_reach`, `occupied`, `blocked_by_actor`, `no_material`, `nothing_there`, `not_breakable`. Die Prüfung läuft in dieser Reihenfolge, soweit zutreffend.
+- Eine erstmals abgelehnte Aktion erzeugt ein Delta, das nur `lastActions` ändert. Eine wiederholte ID liefert das gespeicherte Ergebnis ohne Delta. Eine ältere ID liefert `stale_action` mit `rev: null` ohne Delta. Die Folge in [`actions-v1.json`](tests/fixtures/actions-v1.json) hält die erwarteten Ergebnisse fest.
+- Die Sitzung legt eine neue Welt an: Welt-ID, zwei Figuren an `spawn.1` und `spawn.2`, Startmaterial. Die Gastgeberin spielt die Figur aus ihrem `hello`, das Gastprofil ohne Zuordnung übernimmt die andere.
+
+### 8.5 · Darstellung
+
+```text
+createRenderer(canvas, { blocks }) → { submitChunk, dropChunk, draw, resize, stats, dispose }
+submitChunk(input)                   input = world.meshInput(chunkPos, jobId)
+dropChunk([cx,cy,cz])
+draw({ camera, actors, sky, time, marks })
+  camera = { eye: [x,y,z], yaw, pitch, fovY }             aus render/camera.js
+  actors = [{ id, slot, pos, yaw, pitch }…]               die eigene Figur fehlt in der Ich-Sicht
+  sky    = { color: [r,g,b] 0–1, light: 0–1 }
+  marks  = [{ pos: [x,y,z], kind: 'hit' | 'adjacent' }…]  Zielvorschau als Rahmen um die Zelle
+resize(width, height, dpr)
+stats() → { chunks, pendingJobs, triangles, frameMs }
+```
+
+`render/camera.js` exportiert `createCamera({ mode }) → { mode, setMode, update(pose, raycast?) → camera }` mit den Arten `shoulder` (Vorgabe) und `first`. Die Schulterkamera rückt vor Wänden an die Figur heran, wenn sie eine `raycast`-Funktion erhält.
+
+### 8.6 · Bedienung
+
+```text
+attachInput(surface, { onMove, onLook, onAction }) → dispose
+onMove({ right, forward, jump })       bei Fokusverlust { right: 0, forward: 0, jump: false }
+onLook({ dyaw, dpitch })               Radiant, Empfindlichkeit schon eingerechnet
+onAction(name, detail)                 'break' · 'place' · 'slot' (detail = Platz 0…8) · 'camera' · 'menu'
+
+mountHud(root, { blocks }) → { setSlots(slots, active), setTarget(ziel oder null), setStatus(text), setPending(boolean), dispose }
+slots = [{ blockId, count }…]
+```
+
+Am Computer fängt ein Klick in die Fläche den Mauszeiger ein. Linke Taste baut ab, rechte setzt. Auf Touch-Geräten bewegt der linke Daumen, der rechte dreht den Blick, zwei getrennte Flächen bauen ab und setzen.
+
+### 8.7 · Verbindung
+
+- Kanäle heißen `'reliable'` und `'fast'`. Jede Nachricht ist ein Objekt mit dem Feld `type` (`hello`, `ready`, `action`, `delta`, `result`, `history`, `request`, `syncBegin`, `syncPart`, `syncEnd`, `saveAt`, `saved`, `move`, `pose`).
+- `createPeer({ iceServers, onMessage, onState })`: `onMessage(channel, message)`, `onState(state)` mit `idle`, `inviting`, `joining`, `connecting`, `open`, `closed`, `failed`. Der [Testtransport](tests/fixtures/transport.mjs) bildet `send`, `close`, `onMessage` und `onState` nach.
+- `mountLobby(root, { peer, role, onConnected, onBack }) → dispose` mit `role: 'host' | 'guest'`.
+- `createSync({ peer, store, versions, onReady, onPause }) → { begin(role), receive(channel, message) → boolean, dispose }`. Die Sitzung besitzt den Peer und reicht jede Nachricht zuerst an `receive`. `true` heißt verbraucht. `onReady({ role, head, actorId })` nennt die eigene Figur, `onPause({ reason })` meldet Verbindungsverlust oder eine Lücke.
+- Der Abgleich liest und schreibt über `store = { head() → Head oder null, actorId() → String oder null, exportState() → Promise<Checkpoint>, importState(checkpoint) → Promise<Head>, hash(checkpoint) → Promise<String> }`. In Phase 0 stellt die Sitzung dafür einen flüchtigen Speicher, ab Phase 1 der IndexedDB-Speicher. `protocol.js` importiert die Fassungen aus `versions.js`.
+
+### 8.8 · Speicher und Baumeister
+
+```text
+save/db.js      openDb({ name = 'fableos-glimmer' }) → Promise<{ tx(stores, mode, fn) → Promise, close() }>
+save/drafts.js  createDrafts({ db, validatePlace, blocks }) → { loadDraft(placeId), putDraft(place), listDrafts(), deleteDraft(placeId) }
+place-format.js validatePlace(value, blocks) → PlaceV1      unabhängige, normalisierte Kopie; Fehler tragen field und reason
+builder/draft.js createDraft(place) → { apply(change), undo(), redo(), canUndo, canRedo, toPlace() }
+change = { cells?: [{ pos: [x,y,z] lokal, blockId oder null }…], anchors?: [{ id, kind, pos oder null }…] }
+```
+
+`blockId: null` entfernt die Zelle (der Untergrund erscheint wieder), `'block.air'` setzt eine ausdrückliche Luftzelle. `toPlace()` sortiert Zellen nach y, z, x und Anker nach ID. `loadDraft` liefert `null`, wenn es keinen Entwurf gibt.

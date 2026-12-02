@@ -81,4 +81,20 @@ export default [
     features: ['Team-Deathmatch, Frei für alle und Herrschaft', 'Karten „Frachthof“ und „Oase“ mit Innenräumen, Treppen und Dächern', 'Sieben Waffen mit Rückstoß, Kimme und Korn, Zielfernrohr', 'Bots in drei Schwierigkeitsstufen', 'Mehrspieler über Einladungscodes für bis zu acht Spieler', 'Radar, Abschussserien, Punktetafel, Laufbahn mit Rängen', 'Alles im Code erzeugt: Grafik, Karten und Klang'],
     privacy: ['Mehrspieler: Verbindung direkt zwischen den Geräten (WebRTC)', 'Beim Eröffnen oder Beitreten hilft stun.l.google.com, die Geräte zu finden'],
   },
+  {
+    id: 'glimmer',
+    name: 'Glimmertal',
+    tagline: 'Zu zweit ein Tal wieder zum Leuchten bringen',
+    category: 'Spiele',
+    version: '0.1',            // gleich VERSIONS.app in store/apps/glimmer/versions.js
+    colors: ['#ffd27a', '#2f7d6b'],
+    // geteilter Glimmstein
+    glyph: svg('<path d="M11.300 3.200 6.500 8.800l4.800 11.600zM12.700 3.200l4.800 5.600-4.800 11.600z"/><path d="M6.500 8.800h4.800M12.700 8.800h4.800"/><path d="M3.200 5.200l1.400 1M20.800 5.200l-1.400 1"/>'),
+    keywords: 'glimmertal glimmer koop zu zweit blockwelt bauen hof farm dorf abenteuer geschichte mehrspieler',
+    description: 'Ein Koop-Spiel für genau zwei: Nach einer Bruchlandung übernehmt ihr einen verwilderten Hof in einem Tal, dessen Licht erlischt – und baut euch eine Welt aus Blöcken. Vorabfassung 0.1: Diese Fassung öffnet das Startmenü. Blockwelt, Baumeister und das gemeinsame Bauen kommen mit den nächsten Updates dazu.',
+    features: ['Vorabfassung: Startmenü', 'Folgt: Hof begehen, Blöcke setzen und abbauen', 'Folgt: Baumeister für handgebaute Orte', 'Folgt: zu zweit über Einladungscodes, direkt von Gerät zu Gerät'],
+    privacy: [],
+    // Jede ausgelieferte Datei unter store/apps/glimmer/ steht hier (auch Worker und später geladene Inhalte).
+    parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/ui/start.js'],
+  },
 ];

@@ -1,0 +1,13 @@
+{
+  "name": "glimmertal-tests",
+  "private": true,
+  "type": "module",
+  "description": "Prüfwerkzeuge für Glimmertal. Die Seite selbst braucht keine Abhängigkeiten.",
+  "scripts": {
+    "unit": "node --test unit/",
+    "browsers": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  }
+}
