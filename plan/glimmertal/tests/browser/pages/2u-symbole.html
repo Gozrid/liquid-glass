@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glimmertal · Gegenstandssymbole</title><link rel="icon" href="data:,">
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #e8dfcc; font: 14px system-ui; }
+#blatt { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 1px; }
+figure { margin: 0; background: #f7f2e7; color: #24211d; padding: 5px 8px; }
+figcaption { font-weight: 600; margin-bottom: 4px; }
+.reihe { display: inline-flex; gap: 3px; align-items: center; padding: 2px 6px; }
+.dunkel { background: #17212c; border-radius: 6px; }
+#stage { position: fixed; inset: 0; overflow: hidden; background: #567060; }
+</style></head>
+<body><main id="blatt"></main><div id="stage" class="win is-focused" data-app="glimmer" hidden></div>
+<script type="module">
+import { ITEMS } from '../../../../../assets/js/os/store/apps/glimmer/content/items.js';
+import { RECIPES } from '../../../../../assets/js/os/store/apps/glimmer/content/recipes.js';
+import { createBlocks } from '../../../../../assets/js/os/store/apps/glimmer/content/blocks.js';
+import { itemSvg } from '../../../../../assets/js/os/store/apps/glimmer/ui/item-icons.js';
+import { mountHud, mountInventory } from '../../../../../assets/js/os/store/apps/glimmer/ui/hud.js';
+import { mountPanels } from '../../../../../assets/js/os/store/apps/glimmer/ui/panels.js';
+
+const sheet = document.querySelector('#blatt');
+for (const item of ITEMS) {
+  const fig = document.createElement('figure');
+  const label = document.createElement('figcaption');
+  label.textContent = item.name;
+  fig.append(label);
+  fig.style.setProperty('--c', 'rgb(' + item.color.join(' ') + ')');
+  for (const theme of ['hell','dunkel']) {
+    const row = document.createElement('div');
+    row.className = 'reihe ' + theme;
+    for (const size of [18, 30, 44]) {
+      const holder = document.createElement('span');
+      holder.style.cssText = 'width:' + size + 'px;height:' + size + 'px';
+      holder.innerHTML = itemSvg(item);
+      row.append(holder);
+    }
+    fig.append(row);
+  }
+  sheet.append(fig);
+}
+
+const root = document.querySelector('#stage');
+const blocks = createBlocks();
+const hud = mountHud(root, { blocks });
+const inv = mountInventory(root, { blocks });
+const panels = mountPanels(root, { blocks });
+const bar = ['block.grass','item.tool.hoe.wood','item.tool.can.wood','item.seed.carrot','item.crop.carrot','item.egg','item.animal.chicken','item.feed','item.food.carrot_soup'];
+const inventory = { bar, items: Object.fromEntries([...bar, 'item.ingot.copper'].map(id => [id, 3])) };
+hud.setSlots(bar.map(blockId => ({ blockId, count: 3 })), 1);
+
+let dismiss = null;
+window.showView = (view) => {
+  sheet.hidden = true;
+  sheet.style.display = 'none';
+  root.hidden = false;
+  inv.close();
+  panels.close();
+  dismiss?.();
+  if (view === 'inventory') inv.open(inventory);
+  if (view === 'craft') panels.openCraft({ inventory, station: { id: 'stove', name:'Kochherd', pos:[0,1,0] }, recipes: RECIPES.filter(r => r.station === 'stove') });
+  if (view === 'crate') panels.openCrate({ inventory, pos:[0,1,1], catalog: [], coins:100, shipping:{items:{}}, order:{items:{}}, delivery:{items:{}} });
+  if (view === 'summary') dismiss = hud.showSummary({ day:2, date:{season:'spring',dayOfSeason:2,year:1}, weather:'sun', earned:10, sold:[{itemId:'item.egg',n:1}], energy:{value:100,max:100} });
+};
+</script></body></html>

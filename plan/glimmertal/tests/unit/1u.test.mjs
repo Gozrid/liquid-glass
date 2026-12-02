@@ -59,6 +59,7 @@ test('Herkunft: nur relative Importe ausgelieferter Module, nichts aus plan/, ke
     path.join(APPS, '../../../core/util.js'), path.join(APPS, '../../kit.js'), path.join(APPS, '../../vfs.js'),
     path.join(root, 'content/looks.js'), path.join(root, 'content/gestures.js'), path.join(root, 'content/blocks.js'),
     path.join(root, 'content/items.js'),                 // seit 1K: hud.js nimmt Name und Farbe von Gegenständen aus itemDef (10.5)
+    path.join(root, 'ui/item-icons.js'),                 // seit 2U-N: gemeinsame Gegenstandssymbole (11.14)
     ...UI.map((f) => path.join(root, f)),
   ].map((p) => path.resolve(p));
   for (const rel of UI) {

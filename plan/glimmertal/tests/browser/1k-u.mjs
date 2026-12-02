@@ -238,12 +238,12 @@ try {
         const sw = b.querySelector('.glim-hud-swatch');
         const cs = sw && getComputedStyle(sw);
         return { kind: b.dataset.kind, block: b.dataset.block, label: b.getAttribute('aria-label'), count: b.querySelector('.glim-hud-count')?.textContent ?? null,
-          item: sw?.classList.contains('is-item'), radius: cs?.borderRadius, color: cs?.backgroundColor, w: Math.round(sw?.getBoundingClientRect().width || 0) };
+          item: sw?.classList.contains('is-item'), radius: cs?.borderRadius, color: sw?.querySelector('svg') && getComputedStyle(sw.querySelector('svg')).color, w: Math.round(sw?.getBoundingClientRect().width || 0) };
       }));
       let sv = await slotView();
       const nameShown = await page.evaluate(() => (document.querySelector('.glim-hud-name.is-on') ? document.querySelector('.glim-hud-name').textContent : ''));
-      t.check('B Leiste: Saat als runde Marke in Möhrenfarbe mit Menge, Name aus itemDef',
-        sv[0].kind === 'item' && sv[0].item && sv[0].radius === '50%' && sv[0].color === 'rgb(226, 146, 64)' && sv[0].count === '3' && sv[0].label === '1: Möhrensaat, 3' && nameShown === 'Möhrensaat', J({ sv: sv[0], nameShown }));
+      t.check('B Leiste: Saat als Symbol in Möhrenfarbe mit Menge, Name aus itemDef',
+        sv[0].kind === 'item' && sv[0].item && sv[0].color === 'rgb(226, 146, 64)' && sv[0].count === '3' && sv[0].label === '1: Möhrensaat, 3' && nameShown === 'Möhrensaat', J({ sv: sv[0], nameShown }));
       t.check('B Leiste: Blöcke bleiben eckige Farbfelder (auch das Saatgutbündel)', sv[1].kind === 'block' && !sv[1].item && sv[1].radius === '4px' && sv[2].kind === 'block' && sv[2].label === '3: Saatgutbündel, 1', J(sv.slice(1)));
       await page.evaluate(() => glim.hud.setTarget({ hit: [-10, 19, 1], adjacent: [-10, 20, 1], mode: 'place' }));
       let aim = await page.evaluate(() => document.querySelector('.glim-hud-aim').textContent);
@@ -268,13 +268,13 @@ try {
         const b = el.querySelector(`[data-act="item"][data-item="${id}"]`);
         const sw = b?.querySelector('.glim-inv-sw');
         return { name: b?.querySelector('.glim-inv-name')?.firstChild?.textContent, small: b?.querySelector('small')?.textContent, label: b?.getAttribute('aria-label'),
-          kind: sw?.dataset.kind, radius: sw && getComputedStyle(sw).borderRadius, color: sw && getComputedStyle(sw).backgroundColor,
+          kind: sw?.dataset.kind, radius: sw && getComputedStyle(sw).borderRadius, color: sw?.querySelector('svg') && getComputedStyle(sw.querySelector('svg')).color,
           order: [...el.querySelectorAll('[data-act="item"]')].map((x) => x.dataset.item),
           bar: [...el.querySelectorAll('[data-act="slot"]')].map((x) => (x.querySelector('.glim-inv-sw') ? `${x.querySelector('.glim-inv-sw').dataset.kind}:${x.getAttribute('aria-label')}` : null)) };
       }, SEED);
       let iv = await invView();
-      t.check('B Inventar: Möhrensaat mit Menge, runde Marke in Möhrenfarbe, nach den Blöcken',
-        iv.name === 'Möhrensaat' && iv.small === '3 Stück' && iv.kind === 'item' && iv.radius === '50%' && iv.color === 'rgb(226, 146, 64)' && iv.order.at(-1) === SEED, J(iv));
+      t.check('B Inventar: Möhrensaat mit Menge, Symbol in Möhrenfarbe, nach den Blöcken',
+        iv.name === 'Möhrensaat' && iv.small === '3 Stück' && iv.kind === 'item' && iv.color === 'rgb(226, 146, 64)' && iv.order.at(-1) === SEED, J(iv));
       await page.click(`.glim-inv [data-act="item"][data-item="${SEED}"]`);
       await page.click('.glim-inv [data-act="slot"][data-slot="2"]');
       ev = await take(page);
