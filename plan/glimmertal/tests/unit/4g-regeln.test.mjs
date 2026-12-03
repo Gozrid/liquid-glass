@@ -126,22 +126,43 @@ test('Prolog: je Figur eine Wahl, gemeinsamer Faden und Hedda-Auftrag als Voraus
   assert.equal(run.view().id, 'start');
 });
 
+test('Blickstrahl verwendet Blockdistanz auch mit einem unnormierten Zielvektor', () => {
+  const world = testWorld([{ pos: [2, 3, 0], blockId: STONE }]);
+  assert.equal(raycast(world, [0.5, 3.5, 0.5], [10, 0, 0], 1.49), null);
+  const hit = raycast(world, [0.5, 3.5, 0.5], [10, 0, 0], 1.5);
+  assert.deepEqual(hit.hit, [2, 3, 0]);
+  assert.equal(hit.distance, 1.5);
+});
+
 test('Eingemauerter Stein: Versetzung und Start stimmen beide für sich ab', () => {
   const wall = [-1, 3, 0];
   const target = [0, 3, -2];
-  const run = play({ begun: 'frei' });
+  const alternate = [0, 3, -3];
+  const floor = [0, 2, -2];
+  const head = [0, 4, -2];
+  const run = play({ begun: 'frei', edits: [
+    { pos: floor, blockId: STONE }, { pos: [0, 2, -3], blockId: STONE },
+  ] });
   run.vote('b', 'altwald', 'start', 'start');
   run.reopen((state) => { state.blockEdits.push({ pos: wall, blockId: STONE }); });
   assert.equal(reason(run.vote('a', 'altwald', 'start', 'start')), 'no_sight');
   run.reopen((state) => { state.actors.a.pos = [-1.5, 2, -2.5]; });
   assert.equal(reason(run.vote('a', 'altwald', 'start', 'relocate', { target })), null);
-  run.vote('b', 'altwald', 'start', 'relocate', { target: [0, 3, -3] });
+  run.vote('b', 'altwald', 'start', 'relocate', { target: alternate });
   assert.deepEqual(run.view().mark, marks.start);
-  assert.deepEqual(run.view().votes.relocate, { a: target, b: [0, 3, -3] });
+  assert.deepEqual(run.view().votes.relocate, { a: target, b: alternate });
   run.reopen((state) => { state.blockEdits.push({ pos: target, blockId: STONE }); });
   assert.equal(reason(run.vote('b', 'altwald', 'start', 'relocate', { target })), 'occupied');
   run.reopen((state) => {
-    state.blockEdits = state.blockEdits.filter((e) => e.pos.join() !== target.join());
+    state.blockEdits = state.blockEdits.filter((e) => e.pos.join() !== target.join() && e.pos.join() !== floor.join());
+  });
+  assert.equal(reason(run.vote('b', 'altwald', 'start', 'relocate', { target })), 'not_ready');
+  assert.deepEqual(run.view().mark, marks.start);
+  run.reopen((state) => { state.blockEdits.push({ pos: floor, blockId: STONE }, { pos: head, blockId: STONE }); });
+  assert.equal(reason(run.vote('b', 'altwald', 'start', 'relocate', { target })), 'occupied');
+  assert.deepEqual(run.view().mark, marks.start);
+  run.reopen((state) => {
+    state.blockEdits = state.blockEdits.filter((e) => e.pos.join() !== head.join());
     state.actors.a.pos = [-10.5, 2, 0.5];
   });
   assert.equal(reason(run.vote('b', 'altwald', 'start', 'relocate', { target })), 'out_of_reach');

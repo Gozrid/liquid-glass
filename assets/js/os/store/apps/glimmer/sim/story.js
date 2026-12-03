@@ -422,7 +422,15 @@ function available(ctx, ids, pos, purpose) {
     const reason = reachGoal(ctx, ctx.state.actors[id], pos, free);
     if (reason) return { reject: reason };
   }
-  if (purpose === 'relocate' && actorInCell(ctx, pos)) return { reject: 'blocked_by_actor' };
+  if (purpose === 'relocate') {
+    const [x, y, z] = pos;
+    const floor = [x, y - 1, z];
+    const head = [x, y + 1, z];
+    if (!ctx.world.inBounds(...floor) || !ctx.world.inBounds(...head)) return { reject: 'out_of_bounds' };
+    if (!blockDef(ctx, ctx.world.getBlock(...floor))?.solid) return NOT_READY;
+    if (ctx.world.getBlock(...head) !== AIR) return { reject: 'occupied' };
+    if (actorInCell(ctx, pos) || actorInCell(ctx, head)) return { reject: 'blocked_by_actor' };
+  }
   return null;
 }
 
