@@ -174,9 +174,51 @@ export const recipesAt = (stationId) => AT.get(stationId ?? null) || NONE;
 const CROP_NAMES = ['carrot', 'lettuce', 'potato', 'strawberry', 'marigold', 'tomato', 'corn', 'wheat', 'sunflower',
   'pumpkin', 'beet', 'leek', 'cabbage', 'lambs_lettuce', 'kale', 'mint'];
 
-/** Bestellbar über die Versandkiste (11.13: Tiere kommen per Bestellung). Preise stehen an der Definition (buy). Nur anhängen. */
+const seed = (name) => `item.seed.${name}`;
+const animal = (name) => `item.animal.${name}`;
+const ANIMAL_GOODS = freeze(['chicken', 'goat', 'cow', 'sheep'].map(animal));
+
+/** Alter Bestellkatalog der Versandkiste. */
 export const CATALOG = freeze([
-  ...CROP_NAMES.map((n) => `item.seed.${n}`),
+  ...CROP_NAMES.map(seed),
   FEED,
-  ...['chicken', 'goat', 'cow', 'sheep'].map((n) => `item.animal.${n}`),
+  ...ANIMAL_GOODS,
 ]);
+
+/** Angebote ohne eigenen Preis verwenden buy bzw. sell aus itemDef. Ruf ist der gemeinsame Ruf bei dieser Person. */
+const offer = (itemId, price, requiredReputation = 0) => freeze({ itemId, price, requiredReputation });
+const offers = (ids) => ids.map((id) => offer(id));
+const shop = (name, greeting, buy, sell) => freeze({ name, greeting, buy: freeze(buy), sell: freeze(sell) });
+
+export const SHOPS = freeze({
+  brannik: shop('Branniks Schmiede', 'Zeigt mir eure Hacke. Am Schliff sehe ich, wie viel Stein euer Feld hat.', [
+    offer('item.tool.hoe.copper', 180), offer('item.tool.can.copper', 220),
+    offer('item.tool.hoe.iron', 330, 6), offer('item.tool.can.iron', 420, 6),
+  ], offers([COPPER, IRON])),
+  lotte: shop('Lottes Backstube', 'Das Maisbrot ist noch warm. Den Rand teile ich am liebsten.', [
+    offer(F('corn_bread'), 120), offer(F('strawberry_cake'), 130), offer(F('leek_pie'), 215, 4),
+  ], offers([C('wheat'), C('strawberry'), FLOUR, EGG])),
+  ole: shop('Oles Anleger', 'Die Tränken sind gefüllt. Habt ihr auf dem Hof schon einen Stall gebaut?', [
+    offer(animal('chicken')), offer(animal('goat')), offer(animal('cow')), offer(animal('sheep')), offer(FEED),
+  ], offers([EGG, GOAT, COW, WOOL])),
+  rosweth: shop('Rosweths Gärtnerei', 'Die Minze lasse ich bis zum Frost stehen. Dann duftet der Weg bis zur Tür.', [
+    ...offers(CROP_NAMES.filter((name) => name !== 'mint').map(seed)), offer(seed('mint'), undefined, 4),
+  ], offers(CROP_NAMES.map(C))),
+  anselm: shop('Anselms Imkerei', 'Heute tragen sie Pollen vom Waldrand heim. Seht ihr die gelben Höschen?', [
+    offer(HONEY, 65), offer(F('honey_milk'), 115, 3),
+  ], offers([C('marigold'), C('sunflower')])),
+  gerda: shop('Zum Kupferkessel', 'Setzt euch an den Herd. Für frierende Hände habe ich immer eine Tasse frei.', [
+    offer(F('carrot_soup'), 75), offer(F('herb_tea'), 65), offer(F('beet_stew'), 140, 4),
+  ], offers([C('carrot'), C('beet'), C('mint'), COW, HONEY])),
+  jorin: shop('Jorins Forsthütte', 'Nehmt Planken vom unteren Stapel. Das Holz oben muss noch trocknen.', [
+    offer('block.log', 8), offer(PLANK, 4), offer('block.fence', 9),
+  ], offers([CLOTH])),
+  selma: shop('Selmas Kartenstube', 'Ich zeichne den Wald bei Lampenlicht. Auf den alten Karten fehlen die Bachläufe.', [
+    offer('block.lantern', 95), offer('block.glass', 20),
+  ], offers([HONEY])),
+  fabius: shop('Fabius’ Reisewaren', 'Mit meinem Wagen komme ich nur bei Gelegenheit nach Lindhain. Seht in die hintere Lade.', [
+    offer(CLOTH, 210), offer(IRON, 80, 5), offer('block.ore_iron', 35, 5),
+  ], offers([CLOTH, IRON, F('leek_pie')])),
+});
+
+export const shopOf = (personId) => Object.hasOwn(SHOPS, personId) ? SHOPS[personId] : null;

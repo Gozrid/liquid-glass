@@ -2,7 +2,7 @@
 // Vertrag: technik.md 11.5, dazu 8.4 (Regelform) und 11.2 (Systeme).
 //
 // Rein: importiert nur aus sim/ und content/, kennt weder Sitzung noch Darstellung, nutzt weder Zufall noch Wanduhr.
-// Preise kommen immer aus der Definition des Gegenstands (itemDef(id).sell und .buy aus content/items.js).
+// Dorfläden dürfen einen eigenen Angebotspreis setzen. Versand und Bestellungen nutzen immer itemDef.
 // Jede Regel prüft vollständig in der Reihenfolge des Vertrags und liefert genau eine Gruppe ({ records }) oder
 // { reject: grund }. Die Gastgeberin ordnet gleichzeitige Aktionen nacheinander: Eine Bestellung sieht immer das Geld
 // nach allen früheren, ein Kauf ohne Deckung ändert nichts.
@@ -16,7 +16,8 @@
 //   records.tradeday.main  = { day }                                     letzter abgerechneter Tag
 //   Lesen: records.calendar.main = { day } (daySystem, S) ist „heute“ für tradeSystem.
 //
-// tradeRules = { 'ship.put', 'ship.take', 'order.place', 'order.collect' }   eingefroren
+// Neue Tiere werden in Welten mit Lindhain im Dorf gekauft. Offene Bestellungen und Lieferungen gelten weiter.
+// shop.buy und shop.sell { personId, itemId, count } → Inventar und gemeinsame Kasse in einer Revision.
 //   gemeinsam: invalid (Felder, pos keine ganze Zelle, itemId kein String, count keine ganze Zahl 1…MAX_COUNT)
 //              · out_of_bounds, out_of_reach (checkTarget) · nothing_there (an pos steht kein block.crate)
 //   ship.put { pos, itemId, count }    … · not_for_sale (kein sell) · no_material   → inventory, shipping + count
@@ -36,14 +37,18 @@
 
 import { checkTarget, hasFields, isCell } from './actions.js';
 import { inventoryOf, take, give, toBar, countOf, inventoryRecord } from './inventory.js';
-import { CATALOG } from '../content/recipes.js';
+import { CATALOG, shopOf } from '../content/recipes.js';
 import { itemDef } from '../content/items.js';
 
 export const MAX_COUNT = 999;
 export const CRATE = 'block.crate';
 
 const INVALID = Object.freeze({ reject: 'invalid' });
-const IN_CATALOG = new Set(CATALOG);
+const hasVillage = (village) => typeof village?.personAt === 'function';
+const availableByOrder = (village, id) => !hasVillage(village) || itemDef(id)?.kind !== 'animal';
+
+/** Anzeige der Versandkiste. Altwelt ohne Lindhain: kompletter Katalog. */
+export const orderCatalog = (village) => CATALOG.filter((id) => availableByOrder(village, id));
 const price = (id, kind) => {
   const v = itemDef(id)?.[kind];
   return Number.isSafeInteger(v) && v > 0 ? v : 0;
@@ -76,6 +81,69 @@ function checkCrate(ctx, payload, fields) {
 
 const GOODS_FIELDS = ['itemId', 'count'];
 
+function shopAccess(ctx, personId) {
+  const village = ctx.config.village;
+  const person = hasVillage(village) ? village.personAt(personId, ctx.state.clock.tick) : null;
+  if (!person || person.id !== personId) return 'nothing_there';
+  const pos = person.pos;
+  if (!Array.isArray(pos) || pos.length !== 3 || ![...pos].every(Number.isFinite)
+    || !ctx.world.inBounds(...pos.map(Math.floor))) return 'out_of_bounds';
+  const [x, y, z] = ctx.actor.pos;
+  return Math.hypot(pos[0] - x, pos[1] - y, pos[2] - z) <= ctx.config.reach
+    ? null : 'out_of_reach';
+}
+
+function shopOffers(ctx, personId, shop, kind) {
+  const saved = recordsOf(ctx).villageReputation?.[personId]?.value;
+  const reputation = Number.isSafeInteger(saved) && saved > 0 ? saved : 0;
+  return shop[kind].map(({ itemId, price: listed, requiredReputation }) => ({
+    itemId, price: listed ?? price(itemId, kind), requiredReputation, locked: reputation < requiredReputation,
+  })).filter((offer) => offer.price > 0);
+}
+
+/** Live-Ansicht für beide Profile. Regeln prüfen Zugang und jede Freischaltung bei der Aktion erneut. */
+export function shopView(ctx, personId) {
+  const shop = shopOf(personId);
+  if (!shop) return null;
+  return { personId, name: shop.name, greeting: shop.greeting, closed: shopAccess(ctx, personId),
+    buy: shopOffers(ctx, personId, shop, 'buy'), sell: shopOffers(ctx, personId, shop, 'sell') };
+}
+
+function shopTransaction(ctx, { actorId, payload }, kind) {
+  if (!hasFields(payload, ['personId', ...GOODS_FIELDS]) || typeof payload.personId !== 'string' || !payload.personId
+    || typeof payload.itemId !== 'string' || !payload.itemId || !Number.isSafeInteger(payload.count)
+    || payload.count < 1 || payload.count > MAX_COUNT) return INVALID;
+
+  const { personId, itemId, count } = payload;
+  const shop = shopOf(personId);
+  if (!shop) return { reject: 'nothing_there' };
+  const closed = shopAccess(ctx, personId);
+  if (closed) return { reject: closed };
+  const offer = shopOffers(ctx, personId, shop, kind).find((entry) => entry.itemId === itemId);
+  if (!offer) return { reject: 'not_for_sale' };
+  if (offer.locked) return { reject: 'locked' };
+
+  const inv = inventoryOf(ctx.state, actorId);
+  const coins = coinsOf(recordsOf(ctx));
+  const price = offer.price * count;
+  if (kind === 'buy') {
+    if (coins < price) return { reject: 'no_coins' };
+    if (!Number.isSafeInteger(countOf(inv, itemId) + count)) return { reject: 'full' };
+    const next = toBar(give(inv, itemId, count), itemId);
+    return { records: [inventoryRecord(actorId, next), purseRecord(coins - price)] };
+  }
+
+  const next = take(inv, itemId, count);
+  if (!next) return { reject: 'no_material' };
+  if (!Number.isSafeInteger(coins + price)) return { reject: 'full' };
+  return { records: [inventoryRecord(actorId, next), purseRecord(coins + price)] };
+}
+
+export const shopRules = Object.freeze({
+  'shop.buy'(ctx, action) { return shopTransaction(ctx, action, 'buy'); },
+  'shop.sell'(ctx, action) { return shopTransaction(ctx, action, 'sell'); },
+});
+
 export const tradeRules = Object.freeze({
   /** Etwas in die Versandkiste legen. Verkauft wird es am nächsten Morgen. */
   'ship.put'(ctx, { actorId, payload }) {
@@ -105,7 +173,7 @@ export const tradeRules = Object.freeze({
     const why = checkCrate(ctx, payload, GOODS_FIELDS);
     if (why) return why === 'invalid' ? INVALID : { reject: why };
     const { itemId, count } = payload;
-    const buy = IN_CATALOG.has(itemId) ? price(itemId, 'buy') : 0;
+    const buy = CATALOG.includes(itemId) && availableByOrder(ctx.config.village, itemId) ? price(itemId, 'buy') : 0;
     if (!buy) return { reject: 'not_for_sale' };
     const records = recordsOf(ctx);
     const coins = coinsOf(records);
