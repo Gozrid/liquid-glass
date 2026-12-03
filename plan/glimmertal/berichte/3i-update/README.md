@@ -1,0 +1,18 @@
+# 3I · Store-Update 0.6 auf 0.7 · 3. Dezember 2026
+
+Der Test verwendet unter derselben Loopback-Adresse zwei unveränderliche Git-Snapshots. Chromium öffnet die beiden Testprofile zunächst mit `beebe47` (0.6). Die Installation, das Anlegen der Welt und das Setzen einer Planke erfolgen über Store, Lobby und bestätigte Spielaktion. Danach liefert derselbe Port den neueren Snapshot. Beide Profile aktualisieren Glimmertal im Store. Der Test vergleicht Store-Dateiliste und SHA-256 aller Paketdateien im Cache Storage mit dem ausgelieferten Snapshot. Er beendet den HTTP-Server, startet Chromium erneut und öffnet dieselbe Welt zu zweit weiter. Weltkennung, Saatwert, Blockänderung, gespeicherte Orte und Dorfanker werden auf beiden Geräten geprüft.
+
+Aufruf aus der Prüfarbeitskopie mit installiertem Playwright. Standardport 8037, überschreibbar über `GLIMMER_UPDATE_PORT`.
+
+```sh
+node plan/glimmertal/tests/browser/3i-update.mjs <freigegebener-0.7-Commit>
+```
+
+Der lokale Snapshotserver fordert HTTP-Revalidierung an. Das beschleunigt den Wechsel des ausgelieferten Store-Katalogs. Die Store-Installation, Cache Storage, der Service Worker und der Browser-Neustart verwenden den normalen Produktpfad.
+
+| Lauf | Ergebnis |
+| --- | --- |
+| [01](2026-12-03-01/protokoll.txt) | Phase-2-Ausgangswelt bestätigt. Chromium hielt den alten HTTP-Katalog nach dem Snapshotwechsel. |
+| [02](2026-12-03-02/protokoll.txt) | Die sichtbare fableOS-Suche mit Neustart übernahm den neuen Katalog unter den Cache-Vorgaben des einfachen Python-Testservers zu diesem Zeitpunkt nicht. |
+| [03](2026-12-03-03/protokoll.txt) | Gegen `6f373de` lief das Store-Update nach der HTTP-Revalidierung durch. 69 Paketdateien je Profil wurden bytegenau bestätigt. Beide Mesh-Worker und die ursprüngliche Koop-Welt starteten offline. Die zusätzliche Dorfprüfung las noch die gespeicherten Orte. Die korrigierte Prüfung liest die im laufenden Spiel eingeblendeten Dorfanker und vergleicht die gespeicherten Orte weiterhin mit 0.6. |
+| [04](2026-12-03-04/protokoll.txt) | **21/21 bestanden** von `beebe47` auf den Paketcommit `f436d0f` einschließlich Gemeinschaftstruhen. 69 Paketdateien je Profil waren bytegenau. Die alte Welt war nach dem Offline-Neustart zu zweit spielbar. Die gespeicherten Orte und die Planke blieben erhalten. Beide Profile sahen die Dorfanker. |

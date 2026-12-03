@@ -1,0 +1,30 @@
+{
+  "node": "v26.13.1",
+  "url": "http://127.0.0.1:8037",
+  "old": {
+    "sha": "beebe47e8770357db26652acf76b9120209f98ba",
+    "cache": {
+      "files": 65,
+      "catalogMatches": true,
+      "failures": []
+    },
+    "world": {
+      "id": "w-5j6r1m726c036s",
+      "rev": 1,
+      "blockAt": [
+        -2,
+        20,
+        -4
+      ],
+      "blockId": "block.plank",
+      "placeKeys": [
+        "weidenhang",
+        "stollen"
+      ]
+    }
+  },
+  "updated": {
+    "sha": "0b6152d354368215335b3ceaa71ee4a00d72f139"
+  },
+  "offline": null
+}
