@@ -137,3 +137,14 @@ browser/pages/<paket>.html     Paket-Testseite, die Produktionsmodule über rela
 - Chromium nennt lokale Adressen in WebRTC als mDNS-Namen (`….local`). Am Abend des 02.12.2026 löste dieser Rechner sie nicht mehr auf: Jede Prüfung mit zwei Profilen blieb 20 Sekunden in der Lobby, auch am unveränderten Hauptstand, und selbst zwei Verbindungen in einer Seite kamen nicht zustande. `lib.mjs` startet Chromium deshalb mit `--disable-features=WebRtcHideLocalIpsWithMdns` (echte lokale Adressen). `GLIMMER_MDNS=1` prüft mit Chromiums Vorgabe. Ob zwei echte Geräte im selben Netz einander über mDNS finden, gehört zur Geräteprobe 0T.
 - In zsh bricht ein Dateimuster ohne Treffer die ganze `&&`-Kette ab. Muster in Anführungszeichen setzen.
 - Ein offenes App-Fenster kann den Store verdecken. `storeInstall` holt den Store deshalb nach vorn.
+
+## Prolog und Altwald
+
+Die Paket-Prüfszene für zwei Figuren ist unter `http://127.0.0.1:8000/plan/glimmertal/tests/browser/pages/4g.html` spielbar. Die Ortswahl verkürzt Wege für die Kapitelprüfung. Die Store-Abnahme eröffnet über `os.html` eine reguläre Partie mit eigener Welt und zwei Profilen.
+
+```sh
+env -u HEADED python3 plan/glimmertal/tests/phase2-pruefen.py --phase 4 JJJJ-MM-TT-01 unit 4g 4u 4p 4i
+env -u HEADED node plan/glimmertal/tests/browser/3i-update.mjs e139002 8970878
+```
+
+Der erste Aufruf prüft beide Wächterpfade in der Szene, Tagebuch und Karte, das Öffnen und Spielen bebauter Alt-Höfe sowie die neue Partie über WebRTC. Der zweite installiert 0.7.1 und aktualisiert auf 0.8. Für den Offline-Neustart beendet der Treiber seinen eigenen Server auf Port 8037. [Bedienung der Prüfszene](../berichte/4g-szene/README.md)

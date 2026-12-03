@@ -1,0 +1,11 @@
+OK   Store-Welt startet für beide in der Bruchlandung
+OK   Karte zeigt den Startstein und Gast liest die Wahl der ersten Figur
+OK   Heddas echter Auftrag öffnet nach beider Wahl den Altwald
+OK   Gemeinsame Versetzung speichert den neuen Marker
+OK   Versetzung zählt für keine Startzustimmung
+FAIL Lauf ohne Abbruch — locator.click: Timeout 9000ms exceeded.
+Call log:
+[2m  - waiting for locator('.win[data-app="glimmer"] .glim-panel [data-act="menu"]')[22m
+
+Konsole: nichts Unerwartetes
+== 5 bestanden, 1 fehlgeschlagen

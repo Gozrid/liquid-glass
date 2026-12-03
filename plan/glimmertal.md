@@ -1,6 +1,6 @@
 # Plan: Glimmertal – ein Koop-Spiel für zwei
 
-Stand 03.12.2026 · Spielstand auf `main` bei `68659d0` · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
+Stand 03.12.2026 · Spielstand auf `main` bei `e139002` · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
 
 Idee, Geschichte, Spielsysteme und Phasen sind abgestimmt. Abschnitt 9 beschreibt das App-Paket und die lokalen Spieltests, Abschnitt 10 die Schnittstellen zwischen den Modulen. Abschnitt 11 ordnet die Umsetzung in Arbeitspakete. Die Einstellungen für Sichtweite, Lichtreichweite und Bildrate werden am spielbaren Prototyp geprüft.
 
@@ -25,9 +25,11 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag · 4G.** Für Bruchlandung und Altwald die Kapitelkennungen, den versetzbaren Story-Stein und die Bedingungen für die gemeinsame Freischaltung des Formstabs festlegen. Mit einer spielbaren Prüfszene können 4U das Tagebuch, 4S die Bauaktionen und 4P den Prolog für bestehende Höfe anschließen. Für 4P liegt ein echter 0.7-Hof mit abgeschlossenem Dorfauftrag und zwei selbst gebauten Truhen bereit. [Paketaufträge für Phase 4](glimmertal/arbeitspakete.md) · [Musterwelt und erwarteter Stand](glimmertal/berichte/3i-musterwelt/2026-12-03-01/README.md)
+**Nächste Umsetzungsaufträge · 5SEE, 5BERG und 5MOOR.** Die drei Gebietspakete können mit der gemeinsamen 0.8-Musterwelt beginnen. Pro Gebiet zuerst eine kleine spielbare Szene für Schleuse, Mine oder Lichtung mit stabilen Orts- und Kapitelkennungen liefern. 5G schließt die Kapiteloperationen an, 5S und 5F verbinden die neuen Gaben mit Bauen, Wasser und Hof. [Paketaufträge](glimmertal/arbeitspakete.md) · [Musterwelt mit Formstab](glimmertal/berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world)
 
-**Zuletzt geprüfter Integrationsstand · 3UI.** Store-Fassung 0.7.1 mit Protokoll 5 ist lokal abgenommen. Zwei Profile haben den gespeicherten Lindhain-Hof über den Store geöffnet, die Holzhacke gewählt, mit Hedda gesprochen und im Baumeister eine Planke gesetzt. Die Werkbank zeigt den freigespielten Truhenbauplan. Das Update von 0.7 auf 0.7.1 erhielt den bebauten Hof auch beim Offline-Neustart. [Abnahme mit Bildschirmfotos](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md)
+**Zuletzt geprüfter Spielstand · Phase 4.** Glimmertal 0.8 mit Protokoll 6 und Inhaltsstand 3 ist lokal über den Store spielbar. Zwei Profile haben den eingemauerten Story-Stein versetzt, die Gastgeberrolle nach einer einzelnen Startzustimmung gewechselt, die Schlucht vorzeitig überbaut und den Schrein mit dem Glimmerfaden aktiviert. Nach dem friedlichen Wächterrätsel erhielten beide gemeinsam den Formstab. Auch der alte Stall-Hof durchlief den Prolog. Die Geräteprobe 0T und die Rückmeldung der Spielerinnen stehen aus. [Abnahme der Phase 4](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md) · [Kapitel- und Speichervertrag](glimmertal/technik.md#13--bruchlandung-und-altwald-03122026)
+
+**Abnahme von 3UI.** Store-Fassung 0.7.1 mit Protokoll 5 ist lokal abgenommen. Zwei Profile haben den gespeicherten Lindhain-Hof über den Store geöffnet, die Holzhacke gewählt, mit Hedda gesprochen und im Baumeister eine Planke gesetzt. Die Werkbank zeigt den freigespielten Truhenbauplan. Das Update von 0.7 auf 0.7.1 erhielt den bebauten Hof auch beim Offline-Neustart. [Abnahme mit Bildschirmfotos](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md)
 
 **Abnahme der Phase 3.** Glimmertal 0.7 mit Protokoll 5 ist auf dem lokalen `main` integriert. Zwei Store-Profile haben in Lindhain Heddas versetztes Haus besucht, im Dorf eingekauft, gemeinsam gefeiert und einen Auftrag erfüllt. Den erworbenen Truhenbauplan und den Truheninhalt konnten beide nach dem Gastgeberwechsel weiterverwenden. Das Store-Update erhält alte Höfe einschließlich eigener Bauten. Die Rückmeldung der Spielerinnen zu 1K und die Geräteprobe 0T stehen aus. [Lokale Abnahme vom 03.12.2026](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md) · [Store-Update von 0.6](glimmertal/berichte/3i-update/README.md)
 
@@ -96,6 +98,9 @@ In Phase 3 lieferten drei Sol-Subagenten Dorfplan, Bewohner und Handel. Sie prü
 | 3I · Dorfabnahme und Store-Update | `3`, `3i-fest` und Hauptarbeitskopie | `glimmer/3`, `glimmer/3i-dorf`, `glimmer/3i-fest` | 8000, 8002, 8037 | `61c83bd` · 477 Modultests, 33 Browsertore und kontrolliertes Store-Update. [Abnahme](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md) |
 | 3I · Musterwelt für 4P | `3b` nach 3M | `glimmer/3i-musterwelt` | 8000 | `0620734` · [Store-Export mit zwei Truhen](glimmertal/berichte/3i-musterwelt/2026-12-03-01/README.md) |
 | 3UI · Pixelgrafik | Hauptarbeitskopie | `main` | 8000 | `68659d0` · Store 0.7.1 am Desktop und mit simuliertem Touch geprüft. [Abnahme](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md) |
+| 4G · Kapitel, Ort und Prüfszene | `4g-inhalt`, `4g-regeln`, `4g-szene`, Abschluss in `4u` | `glimmer/4g-inhalt`, `glimmer/4g-regeln`, `glimmer/4g-szene`, `glimmer/4u` | 8012–8015 | Drei Sol-Subagenten, integriert am 03.12.2026. [Waldlichtung](glimmertal/berichte/4g-inhalt/2026-12-03-01/README.md) · [Beide Wächterwege](glimmertal/berichte/4g-szene/2026-12-03-05/protokoll.txt) |
+| 4U, 4S, 4P · Tagebuch, Formstab, Migration | `4u`, `4s`, `4p` | `glimmer/4u`, `glimmer/4s`, `glimmer/4p` | 8015–8017 | Drei Sol-Subagenten, integriert am 03.12.2026. [Paketstand und Lieferungen](glimmertal/arbeitspakete.md) |
+| 4I · Store und Koop-Abnahme | `4i-store` und Hauptarbeitskopie | `glimmer/4i-store`, `main` | 8000, 8037 | Spielstand `e139002`, Protokoll 6. [Lokale Abnahme](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md) |
 
 Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 
@@ -119,7 +124,7 @@ Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 - [x] Phase 2 · Hof · lokal abgenommen am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md)
 - [x] Phase 3 · Dorf · lokal abgenommen am 03.12.2026. [Abnahmelauf](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md)
 - [x] 3UI · Pixelgrafik für die Spieloberfläche · lokal abgenommen am 03.12.2026. [Abnahmelauf](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md)
-- [ ] Phase 4 · Prolog und Kapitel 1
+- [x] Phase 4 · Prolog und Kapitel 1 · lokal abgenommen am 03.12.2026. [Prüfbericht](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md)
 - [ ] Phase 5 · Kapitel 2–4
 - [ ] Phase 6 · Finale und danach
 - [ ] Phase 7 · Abnahme der Vollversion
@@ -311,8 +316,9 @@ Im Spielfenster geben die Blöcke von Hof und Dorf den Stil vor. Tafeln und Scha
 
 ### Phase 4 · Prolog und Kapitel 1
 - **Inhalt:** Bruchlandung, Glimmerfaden, Altwald, erster Schrein, Kampf und erster Wächter, Tagebuch, gemeinsame Entscheidungen, Formstab.
-- [ ] **Abnahme:** Ein neues Spiel beginnt mit der Bruchlandung; das erste Kapitel ist ein runder Abend zu zweit. Bestehende Spielstände aus Phase 1–3 bekommen den Prolog nachgereicht.
-- [ ] **Bauprobe am Schrein.** Den Story-Stein einmauern, gemeinsam an einen erreichbaren Platz rufen und von dort ins Kapitel starten. In einem zweiten Lauf vor der Brückenreparatur hinüberbauen. Erst nach den regulären Voraussetzungen und dem Wächter erhalten beide den Formstab, auch nach erneutem Beitritt genau einmal.
+- [x] **Technische Abnahme am 03.12.2026.** Eine neue Store-Welt beginnt mit der Bruchlandung. Zwei Profile spielten bis zur gemeinsamen Annahme der ersten Former-Gabe. In einem bebauten Alt-Hof schlossen beide den nachgereichten Prolog ab. Die Rückmeldung zur Länge und Spielbarkeit eines gemeinsamen Abends steht aus. [Store-Durchlauf](glimmertal/berichte/4i-store/2026-12-03-04/protokoll.txt) · [Bestandshöfe](glimmertal/berichte/4p/2026-12-03-03-main/BERICHT.md)
+- [x] **Bauprobe am Schrein am 03.12.2026.** Versetzter Stein, ausstehende Einzelwahl und eigene Bauten blieben nach dem Rollenwechsel erhalten. Ein eigener Übergang ließ sich vor der Reparatur begehen. Schrein, Wächter und gemeinsame Gabe wurden in Kapitelreihenfolge ausgelöst. [Lokale Abnahme mit Bildern](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md)
+
 
 ### Phase 5 · Kapitel 2–4
 - **Inhalt:** Spiegelsee, Kammgebirge mit Tiefminen, Dämmermoor; je Gegend Rätsel für zwei, ein Wächter und eine Former-Gabe.
@@ -410,6 +416,7 @@ Der lokale Testserver bindet sich an die Loopback-Adresse des Rechners (`python3
 | Lindhain über den Store | Einer versetzten Haustür folgen, bei Rosweth einkaufen, auf dem Marktplatz feiern, einen Auftrag gemeinsam erfüllen und eine Truhe mit der anderen Figur nutzen. | ✅ lokal mit beiden Gastgeberrollen am 03.12.2026. [Abnahmelauf](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md) |
 | 3UI · Pixeloberfläche über den Store | Einen 0.7-Hof eröffnen, mit zweitem Profil beitreten, Werkzeug wählen, mit Hedda reden und im Baumeister eine Planke setzen. | ✅ Lokal am 03.12.2026 mit Maus, Tastatur und simuliertem Tablet. [Bilder und Messwerte](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md) |
 | Bestehenden Hof auf 0.7 aktualisieren | Beide Profile aktualisieren Glimmertal im Store. Nach einem Offline-Neustart ist die selbst gesetzte Planke im alten Hof erhalten und Lindhain erreichbar. | ✅ lokal am 03.12.2026, 21 Prüfpunkte und 69 geprüfte Paketdateien je Profil. [Store-Update](glimmertal/berichte/3i-update/2026-12-03-05/protokoll.txt) |
+| Bruchlandung und Altwald über den Store | Vom Landeplatz bis zum Schrein spielen, den Stein rufen und nach dem Rollenwechsel gemeinsam mit dem Formstab bauen. | ✅ Lokal am 03.12.2026. [Zwei Rollenwechsel](glimmertal/berichte/4i-store/2026-12-03-04/protokoll.txt) · [Update von 0.7.1 und Offline-Start](glimmertal/berichte/3i-update/2026-12-03-07/protokoll.txt) |
 | Geräteprobe 0T am kleinen Hof | Desktop-Chrome und iPad Air (2022) mit Safari nutzen zwei verschiedene Internetanschlüsse und einen für beide erreichbaren HTTPS-Teststand. Beide eröffnen je einmal, wechseln für die Codes zum Messenger und messen die Zeit bis beide Figuren steuerbar sind (Ziel unter einer Minute). Je zehn Minuten laufen, getrennte Gebiete laden und auf dem iPad gezielt an einer Blockkante bauen. Zeit, Fehlversuche, Bildzeiten und Nachladeruckler festhalten. Messziele sind 60 Bilder/s am Desktop und 30 auf dem iPad. Scheitert die Direktverbindung, zeigen beide Lobbys den Fehlschlag und ermöglichen einen neuen Versuch. | offen, wartet auf Gerätetermin |
 | Desktop-Firefox ausprobieren | Ergänzend starten, beitreten und einen Block setzen. Für die Freigabe zählt der Durchlauf auf dem verbindlichen Testpaar. | offen |
 
@@ -457,7 +464,7 @@ Jede Phase setzt auf der lokal geprüften Vorphase auf. Die Angaben zu Dateien b
 | 2 · Hof und Wasser | `sim/` führt Felder, Tiere, Energie, Handwerk, Küche, Verkauf und Wasser. `content/` liefert Pflanzen, Tiere und Rezepte, `audio/` erzeugt die ersten Hofklänge. | Vier Jahreszeiten im beschleunigten Test. Gemeinsame Ernte und Verkauf werden je einmal verbucht. Ein gespeicherter Wasserlauf über eine Teilstückgrenze ist nach Gastgeberwechsel identisch. ✅ lokal am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md) |
 | 3 · Dorf und Bewohner | `content/places/` und `content/people/` liefern Lindhain, Tagesabläufe und Gespräche. `sim/` ergänzt Ruf, Aufträge und Handel. Der Baumeister kann Gebäude samt benannten Punkten verschieben. | ✅ Alle zwölf Tageswege, die verschobene Haustür und der gemeinsame Ruf sind lokal am 03.12.2026 geprüft. [Abnahme mit zwei Profilen](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md) |
 | 3UI · Pixelgrafik für die Spieloberfläche | Gemeinsame Pixelrahmen, Symbole und Auswahlzustände für Menüs, Spielanzeigen und Baumeister. | ✅ Lokal am 03.12.2026 mit Tastatur, Maus und simuliertem Touch abgenommen. [Store-Durchlauf](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md) |
-| 4 · Prolog und Altwald | `content/chapters/`, `sim/` und `ui/` verbinden Story-Stein, Glimmerfaden, Wächter, Tagebuch und Formstab. Die Migration trägt die neuen Kapitelorte und Auslöser in ältere Welten ein. | Frische Welt und bereits bebauter Hof aus Phase 2 durchlaufen den Prolog. Ein selbst gebauter Stall bleibt erhalten. Der Wurzelwächter ist auch als friedliches Rätsel abschließbar. |
+| 4 · Prolog und Altwald | `content/chapters/`, `sim/` und `ui/` verbinden Story-Stein, Glimmerfaden, Wächter, Tagebuch und Formstab. Die Migration trägt die neuen Kapitelorte und Auslöser in ältere Welten ein. | Frische Welt und bereits bebauter Hof aus Phase 2 durchlaufen den Prolog. Ein selbst gebauter Stall bleibt erhalten. Der Wurzelwächter ist auch als friedliches Rätsel abschließbar. ✅ Lokal am 03.12.2026. [Phase 4](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md) |
 | 5 · Spiegelsee, Gebirge, Moor | Je Gegend ein Ort und ein Kapitelmodul. Die Spielregeln ergänzen Schleusen, Steinruf und Lichtsaat. Beide Spielweisen verwenden dieselben Fortschrittskennungen. | Jede Gabe im zugehörigen Kapitel erhalten, am Hof einsetzen und nach erneutem Laden weiterverwenden. Bei „Friedlich“ lassen sich alle drei Kapitel gemeinsam abschließen. |
 | 6 · Finale und Folgejahr | Himmelsinseln und Finale in `content/`, Blaupausen im Spiel in `sim/` und `ui/` sowie Feste und Nebengeschichten für das Folgejahr. | Ein Bauwerk kopieren und spiegeln. Nach dem Abspann die Gastgeberrolle wechseln, Hof und Himmelsinseln besuchen und ein Fest auslösen. |
 | 7 · Vollversion | Paketdateien und Katalogversion abgleichen, Bestandsspielstände prüfen, Store-Texte und README fertigstellen. | Über den lokalen Store installieren und aktualisieren. Die vollständige Geschichte bleibt nach einem Update spielbar. Die Vollabnahme umfasst den Durchlauf auf Desktop-Chrome und dem iPad Air. Der Firefox-Kurztest ist optional. |

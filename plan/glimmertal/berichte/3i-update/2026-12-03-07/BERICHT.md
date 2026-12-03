@@ -1,0 +1,3 @@
+# 4I · Store-Update und gemeinsamer Offline-Neustart
+
+Am 03.12.2026 installierten zwei lokale Chromium-Profile zuerst 0.7.1 aus `8970878` und anschließend 0.8 aus `e139002`. Das Update über den Store lud in jedem Profil alle 77 Paketdateien bytegenau in den Cache. Nach Abschalten des Prüfservers konnten beide Profile die alte Welt wieder zusammen öffnen. Weltkennung, Saatwert und selbst gesetzte Planke waren erhalten. Beide Renderer verwendeten den Mesh-Worker. Alle 21 Prüfpunkte bestanden. [Befehl und Protokoll](protokoll.txt) · [Revisionen und Cachevergleich](messwerte.json) · [Offline-Partie](03-welt-in-0.8-offline.png)

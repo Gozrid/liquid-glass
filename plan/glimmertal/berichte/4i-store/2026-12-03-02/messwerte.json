@@ -1,0 +1,99 @@
+{
+  "address": "http://127.0.0.1:8000",
+  "checkout": "~/Projekte/Privat/Fable5_2Test",
+  "node": "v26.13.1",
+  "platform": "darwin",
+  "connections": [
+    348
+  ],
+  "saved": [],
+  "chromium": "159.0.8154.6",
+  "error": "AssertionError [ERR_ASSERTION]: relocate\n+ actual - expected\n\n+ 'blocked_by_actor'\n- null\n\n    at vote (file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/tests/browser/4i.mjs:94:10)\n    at async file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/tests/browser/4i.mjs:251:3",
+  "abbruch": [
+    {
+      "role": "host",
+      "saved": "idle",
+      "state": "playing",
+      "actor": {
+        "pos": [
+          -21.49991460182281,
+          20,
+          3.2891164732844222
+        ],
+        "yaw": 0.0001082199900127381,
+        "pitch": -1.1199327965675747,
+        "held": "block.stone"
+      },
+      "story": {
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "altwald": {
+          "step": "start",
+          "done": []
+        }
+      },
+      "target": {
+        "hit": [
+          -22,
+          19,
+          2
+        ],
+        "adjacent": [
+          -22,
+          20,
+          2
+        ],
+        "blockId": "block.gravel",
+        "canPlace": true
+      },
+      "result": {
+        "actionId": 8,
+        "accepted": false,
+        "reason": "blocked_by_actor",
+        "rev": 14
+      }
+    },
+    {
+      "role": "guest",
+      "saved": "idle",
+      "state": "playing",
+      "actor": {
+        "pos": [
+          -23.498688495762508,
+          20,
+          1.3534412171202712
+        ],
+        "yaw": 3.132644235721815,
+        "pitch": 0,
+        "held": "block.plank"
+      },
+      "story": {
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "altwald": {
+          "step": "start",
+          "done": []
+        }
+      },
+      "target": null,
+      "result": {
+        "actionId": 3,
+        "accepted": true,
+        "reason": null,
+        "rev": 9
+      }
+    }
+  ]
+}

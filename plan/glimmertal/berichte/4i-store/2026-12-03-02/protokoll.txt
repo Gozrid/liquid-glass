@@ -1,0 +1,11 @@
+OK   Store-Welt startet für beide in der Bruchlandung
+OK   Karte zeigt den Startstein und Gast liest die Wahl der ersten Figur
+OK   Heddas echter Auftrag öffnet nach beider Wahl den Altwald
+FAIL Lauf ohne Abbruch — relocate
++ actual - expected
+
++ 'blocked_by_actor'
+- null
+
+Konsole: nichts Unerwartetes
+== 3 bestanden, 1 fehlgeschlagen

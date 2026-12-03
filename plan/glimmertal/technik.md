@@ -1327,3 +1327,26 @@ Heddas abgeschlossener Auftrag oder gemeinsamer Ruf 3 bei ihr schaltet `recipe.c
 Store-Fassung 0.7.1 verwendet Protokoll 5 und Weltformat 1. Das Startbild entsteht einmal beim Öffnen. Die Blockvorschauen in Schnellleiste, Baumeister und Inventar verwenden die Ober- und Seitenkacheln aus `render/atlas.js`. Die UI erzeugt jeden Würfel beim ersten Anzeigen des Materials und verwendet ihn anschließend wieder.
 
 Für Tagebuch und Karte aus 4U stehen innerhalb von `.glim` die Holztafel `.glim-board` und das vertiefte Feld `.glim-inset` zur Verfügung. Bedienelemente in der Tafel bekommen dieselben Materialkanten und denselben Tastaturfokus wie das Inventar. `--lit` bezeichnet den zweifarbigen Glimmerrahmen für die Auswahl. `ui/pixels.js` liefert die Bedienzeichen. Für ein Inventarbild setzen die Ansichten `swatchStyle(def)` auf den Bildträger und verwenden `itemSvg(def)` als Inhalt. [Lokale Store-Prüfung](tests/browser/3ui.mjs)
+
+## 13 · Bruchlandung und Altwald (03.12.2026)
+
+Store-Fassung 0.8 verwendet Protokoll 6, Weltformat 1 und Inhaltsstand 3. `storyWorld()` liefert die Vorlage eines neuen regulären Hofs. `STORY_CHAPTERS` ordnet die Kapitel `prolog` und `altwald`. Die Hofprobe verwendet weiterhin ihre eigene Vorlage und Kapitelfassung 1.
+
+| Gespeicherte Daten | Bedeutung |
+| --- | --- |
+| `story[chapterId].step`, `done` | Aktueller Schritt und abgeschlossene Schritte. `frei` beendet das jeweilige Kapitel. Erst der abgeschlossene Prolog öffnet den Altwald. |
+| `story[chapterId].votes[purpose][actorId]` | Einzelne Zustimmung, gewählte Rätselantwort oder vorgeschlagene absolute Rufzelle. Die zweite übereinstimmende Wahl prüft Voraussetzungen und Reichweite erneut. |
+| `story[chapterId].stone` | Gemeinsam versetzter Startstein in Weltkoordinaten. Beim Abschluss des Rufs werden die bisherigen Start- und Rufstimmen verworfen. |
+| `storySettings.main.peaceful`, `story[chapterId].encounter` | Gemeinsame Spielweise sowie Treffer und zuletzt handelnde Figur. |
+| `ability.thread`, `ability.formstab` | Eine Freischaltung je Welt mit Herkunftskapitel in `from`. Beide Figuren können die Gabe nutzen. |
+| `storyPlace.altwald` | Bei einem nachgerüsteten Hof der Ursprung der Ortsauflage sowie Ersatzpositionen für fehlende Prologanker. Die bisherigen Ortsbaupläne bleiben im Zwischenstand. |
+
+Die Simulation nutzt `withStory(rules, chapters, { anchor })`. `anchor(placeId, anchorId)` liefert eine absolute Zelle. `storyView(chapters, state, actorId, { anchor })` liefert den aktuellen Schritt, seine wirksame Marke, Wahlstände und Wächterfortschritt. Das Tagebuch zeigt daraus Kapitel, Karte und Verlauf. Beim Laden eines fortgeschrittenen Stands öffnet der erste Aufruf den Verlauf. Eine Welt ohne offenen Schritt kann beide Gaben und frühere Erlebnisse weiterhin im Tagebuch lesen.
+
+- `story.agree {chapterId, stepId, purpose, target?, choice?}` führt Start, Ruf, Schritt und friedliche Rätselwahl aus. Beim Ruf muss die Zelle mit freiem Kopfraum auf festem Boden liegen und für beide erreichbar sein. Eine Zustimmung zum Kapitelstart ist anschließend separat erforderlich.
+- `story.strike {chapterId, stepId}` zählt beim Wurzelwächter abwechselnde Treffer. `story.peaceful {enabled}` schaltet die gemeinsame Spielweise auch während des Kapitels um.
+- Die Brückenreparatur kostet je fünf Planken und ergänzt die fehlenden Zellen. Ein vorhandener fester Übergang bleibt stehen. Am Schrein muss ein aktiver Faden die Marke bis zur zweiten Zustimmung beleuchten. Nach dem Wächter nehmen beide den Formstab an.
+- `form.place {from, to, blockId}` baut aus dem Bestand der handelnden Figur. Beide Eckzellen beschreiben eine achsenparallele Linie oder Fläche. Alle Zielzellen, Körperüberschneidungen und der gesamte Materialbedarf werden vor dem Setzen geprüft. Vorschläge, Blockänderungen und Verbrauch teilen eine Revision.
+- Für alte Höfe berechnet `storyPlacement(checkpoint)` den Standort vor dem ersten Takt auf beiden Geräten. Die Gastgeberin übernimmt das Ergebnis einmalig mit `upgradeContent` ins Journal. Eigene Blöcke, ausdrücklich entfernte Zellen und gespeicherte Ortsflächen haben Vorrang. Fehlt im ganzen Weltbereich Platz, bleibt der Hof auf Inhaltsstand 2 weiter spielbar.
+
+[Kapitelregeln](berichte/4g-regeln/2026-12-03-01/BERICHT.md) · [Standplatzprüfung](berichte/4g-regeln/2026-12-03-02/BERICHT.md) · [Schrein](berichte/4g-schrein/2026-12-03-01/README.md) · [Bauregeln](berichte/4s/2026-12-03-01/BERICHT.md) · [Alt-Höfe](berichte/4p/README.md)

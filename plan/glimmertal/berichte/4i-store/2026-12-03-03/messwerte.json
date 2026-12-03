@@ -1,0 +1,125 @@
+{
+  "address": "http://127.0.0.1:8000",
+  "checkout": "~/Projekte/Privat/Fable5_2Test",
+  "node": "v26.13.1",
+  "platform": "darwin",
+  "connections": [
+    343
+  ],
+  "saved": [
+    {
+      "worldId": "w-1g121m312c2s4r",
+      "rev": 17,
+      "hash": "a99f3fa5534f19c33e6ebe3b4fe8d29ae9fa2bda60144000c4b02ccac73257e7"
+    }
+  ],
+  "chromium": "159.0.8154.6",
+  "error": "locator.click: Timeout 9000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.win[data-app=\"glimmer\"] .glim-panel [data-act=\"menu\"]')\u001b[22m\n\n    at toMenu (/Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/4i-store/plan/glimmertal/tests/browser/2i-hof-hilfen.mjs:68:39)\n    at async reopenInReverse (/Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/4i-store/plan/glimmertal/tests/browser/4i.mjs:59:3)\n    at async file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/4i-store/plan/glimmertal/tests/browser/4i.mjs:262:3",
+  "abbruch": [
+    {
+      "role": "host",
+      "saved": "both",
+      "state": "playing",
+      "actor": {
+        "pos": [
+          -21.499963244046842,
+          20,
+          4.364066582918836
+        ],
+        "yaw": 0.000019718154646190056,
+        "pitch": -0.7185083708944835,
+        "held": "block.stone"
+      },
+      "story": {
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "altwald": {
+          "done": [],
+          "step": "start",
+          "stone": [
+            -22,
+            20,
+            2
+          ],
+          "votes": {
+            "start": {
+              "p-6p6l6h3e4b5e2e": true
+            }
+          }
+        }
+      },
+      "target": {
+        "hit": [
+          -22,
+          19,
+          2
+        ],
+        "adjacent": [
+          -22,
+          20,
+          2
+        ],
+        "blockId": "block.gravel",
+        "canPlace": true
+      },
+      "result": {
+        "actionId": 9,
+        "accepted": true,
+        "reason": null,
+        "rev": 16
+      }
+    },
+    {
+      "role": "guest",
+      "saved": "both",
+      "state": "playing",
+      "actor": {
+        "pos": [
+          -23.49869139118022,
+          20,
+          1.3533414380090982
+        ],
+        "yaw": 3.1326700644509056,
+        "pitch": 0,
+        "held": "block.plank"
+      },
+      "story": {
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "altwald": {
+          "done": [],
+          "step": "start",
+          "stone": [
+            -22,
+            20,
+            2
+          ],
+          "votes": {
+            "start": {
+              "p-6p6l6h3e4b5e2e": true
+            }
+          }
+        }
+      },
+      "target": null,
+      "result": {
+        "actionId": 4,
+        "accepted": true,
+        "reason": null,
+        "rev": 15
+      }
+    }
+  ]
+}

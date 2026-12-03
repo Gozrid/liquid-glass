@@ -1,0 +1,107 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/1k.mjs
+Profile: plan/glimmertal/.lokal/profile/1k-a, 1k-b (dauerhaft)
+Node v26.13.1 · 2026-12-03T17:55:31.086Z · 141 s
+
+     
+     == 1 · Hofprobe 1: A wählt „Hofprobe“, B tritt bei  (1.5 s)
+OK   A und B: Glimmertal im frischen Profil aus dem Store geladen
+OK   Startmenü bietet „Hofprobe“ zwischen „Neue Welt“ und „Beitreten“ an — [["open",false,"Neue Welt"],["probe",false,"Hofprobe"],["join",false,"Beitreten"],["build",false,"Baumeister"]]
+OK   Fassung 0.8 mit Protokoll 6 — {"app":"0.8","protocol":6,"world":1,"place":1,"generator":1}
+OK   A lädt ein, B öffnet „Beitreten“
+OK   Codes getauscht (Präfix GLIM6-E-), beide spielen — 313 ms
+OK   gleicher Stand nach dem Abgleich — {"worldId":"w-6z1o4q175l6m2h","rev":0,"hash":"ac3773128a28695d135b065db990bafa5ecfcd1d6bf43a9d8101c9b6df702d67"}
+OK   beide: Schritt „faden“, Faden und Hof freigeschaltet, noch keine Saat — {"rev":0,"step":"faden","done":[],"thread":{},"fields":[],"sown":[],"seeds":{"p-035s443y4w6k4j":0,"p-2y0251725q3s21":0},"ability":["farm","thread"],"actorId":"p-035s443y4w6k4j","otherId":"p-2y0251725q3s21","role":"host"}
+OK   die Welt heißt „Hofprobe“ und trägt das Saatgut in der Nische
+OK   HUD beider: Schritt 1 „Fadenlicht halten“ ohne Rolle, Bedienung „Faden“ — {"step":"faden","role":"","control":"thread","final":"false","text":"Schritt 1 von 5TFadenFadenlicht haltenHinten im Stollen liegt Saatgut in einer dunklen Nische. Eine von euch spannt den Glimmerfaden und bringt Licht hinein."}
+OK   Ziel des Schritts leuchtet über dem Anker vor dem Saatgut — [{"kind":"hit","pos":[-3,21,-6]},{"kind":"goal","pos":[5.5,14.2,12.5]}]
+     
+     == 2 · A hält das Fadenlicht, B greift zu  (13.4 s)
+OK   A geht mit der W-Taste zum Anker „licht“ im Westgang — 15631 ms, bei 12.63, 13.00, 11.50
+OK   B geht als Gast durch den Stollen bis vor das Saatgut — 22761 ms, bei 5.48, 13.00, 12.50
+OK   die Nische ist ohne Faden dunkel (Lichtfeld 0/0) — {"sky":0,"local":0}
+OK   B hat das Bündel in Griffweite im Blick — {"hit":[4,13,12],"adjacent":[5,13,12],"blockId":"block.seeds","canPlace":true}
+OK   am Bündel nennt der Hinweis, was „Benutzen“ tut, statt „Abbauen“ anzubieten — {"hintB":{"control":"use","text":"Saat nehmen"},"lbl":null}
+OK   ohne Licht bleibt das Bündel liegen: B liest, dass es Fadenlicht braucht — {"status":"Zu dunkel – erst muss jemand mit dem Faden hinleuchten.","last":{"actionId":1,"accepted":false,"reason":"not_lit","rev":2}}
+     Meldung: „Zu dunkel – erst muss jemand mit dem Faden hinleuchten.“
+OK   A drückt T: der Faden steht, der Schritt rückt in derselben Revision auf „holen“, auch bei B — rev 3, Ziel 5.00, 13.50, 12.50
+OK   der Faden zielt auf die Ostseite des Bündels, Fußpunkt ist As Standplatz — 5.00, 13.50, 12.50
+OK   beide Bilder zeichnen As Faden, sein Licht und den Schimmer um das Bündel — [{"kind":"hit","pos":[4,13,12]},{"kind":"lit","pos":[4,13,12]},{"kind":"goal","pos":[5.5,14.2,12.5]}]
+OK   HUD: A liest die Rolle Licht (Bedienung Faden), B die Rolle Holen (Bedienung Benutzen) — {"step":"holen","role":"light","control":"thread","final":"false","text":"Schritt 2 von 5TFadenSaatgut holenBleib, wo du bist, und lass das Licht auf dem Bündel. Greifen kann es jetzt nur die andere."} / {"step":"holen","role":"fetch","control":"use","final":"false","text":"Schritt 2 von 5QBenutzenSaatgut holenDie Nische leuchtet. Geh hin und nimm das Saatgut, es reicht für euch beide."}
+OK   As Schulterkamera hält im engen Gang Abstand zur Wand (kein Blick durch den Fels) — {"eye":[14.225282804251064,15.154736675725374,11.297459749068892],"inside":false,"tight":[]}
+OK   A geht weg: der Faden erlischt auf beiden Geräten ohne Aktion, B liest „Das Licht ist erloschen“ — {"step":"holen","role":"","control":"both","final":"false","text":"Schritt 2 von 5TFadenQBenutzenSaatgut holenDas Licht ist erloschen. Haltet den Faden wieder auf das Bündel, dann kann die andere es greifen."}
+OK   ohne aktives Licht greift B wieder ins Leere
+OK   A steht wieder am Platz: der Faden gilt weiter, ohne neu zu drücken
+     
+     == 3 · B nimmt das Saatgut, die Verbindung reißt dabei ab  (39.3 s)
+OK   B greift zu und die Verbindung reißt im selben Zug ab: beide halten an
+     bei der Gastgeberin angekommen: ja, das Bündel ist schon vergeben (rev 6)
+OK   neu verbunden, beide spielen, gleicher Stand — 212 ms
+OK   der Faden hat Trennung und Abgleich überstanden: A hält weiter
+OK   Saat genau einmal je Figur: beide haben drei Samen, das Bündel ist weg, Schritt „beet“ — {"p-035s443y4w6k4j":3,"p-2y0251725q3s21":3}
+OK   ein zweiter Griff bringt nichts mehr (nothing_there) — {"actionId":4,"accepted":false,"reason":"nothing_there","rev":7} {"p-035s443y4w6k4j":3,"p-2y0251725q3s21":3}
+OK   die Saat liegt bei beiden in der Leiste — ["block.plank","block.stone","block.grass","block.lantern","item.tool.hoe.wood","item.tool.can.wood","item.seed.carrot",null,null]
+OK   HUD beider: Schritt 3 „Beet vorbereiten“ mit Bedienung Benutzen — {"step":"beet","role":"light","control":"use","final":"false","text":"Schritt 3 von 5QBenutzenBeet vorbereitenZurück zum Hof! Lockert im Beet gemeinsam sechs Grasfelder zu frischem Ackerboden."} / {"step":"beet","role":"fetch","control":"use","final":"false","text":"Schritt 3 von 5QBenutzenBeet vorbereitenZurück zum Hof! Lockert im Beet gemeinsam sechs Grasfelder zu frischem Ackerboden."}
+OK   das Ziel des Schritts leuchtet jetzt über dem Beet
+     
+     == 4 · gemeinsam das Beet vorbereiten und säen  (40.2 s)
+OK   A löst den Faden mit T
+OK   A geht zurück, die Treppe hinauf und auf das Beet — 17251 ms, bei -10.42, 20.00, 0.52
+OK   B geht als Gast denselben Weg auf das Beet — 22460 ms, bei -9.32, 20.00, 2.46
+OK   jede hackt drei Grasfelder mit Q: sechs Felder Ackerboden, Schritt „saeen“ auf beiden Geräten — -11,19,1 | -12,19,0 | -12,19,2 | -8,19,1 | -8,19,3 | -9,19,4
+OK   B sieht alle sechs Felder als Ackerboden — ["block.soil","block.soil","block.soil","block.soil","block.soil","block.soil"]
+OK   jede sät ihre drei Samen mit Q: sechs besäte Felder, Schritt „frei“ — {"p-035s443y4w6k4j":0,"p-2y0251725q3s21":0}
+OK   alle Samen sind verbraucht, bei beiden
+OK   A sieht alle sechs Felder als besätes Beet — ["block.soil_sown","block.soil_sown","block.soil_sown","block.soil_sown","block.soil_sown","block.soil_sown"]
+OK   HUD beider: Abschluss der Hofprobe, kein Ziel mehr im Bild — {"step":"frei","role":"","control":"","final":"true","text":"Hofprobe geschafftFreies BauenGeschafft, euer erstes Beet ist bestellt! Jetzt gehört der Hof euch beiden. Baut, was euch Freude macht."}
+     Abschlusstext: „Hofprobe geschafftFreies BauenGeschafft, euer erstes Beet ist bestellt! Jetzt gehört der Hof euch beiden. Baut, was euch Freude macht.“
+OK   ein besätes Feld lässt sich nicht abbauen
+OK   gleicher laufender Fingerabdruck auf beiden Geräten — [{"worldId":"w-6z1o4q175l6m2h","rev":21,"hash":"00cdaa6a2c2c9fa923ab7217c748ed86281ad068d662fa42132fce9dd793440c"},{"worldId":"w-6z1o4q175l6m2h","rev":21,"hash":"00cdaa6a2c2c9fa923ab7217c748ed86281ad068d662fa42132fce9dd793440c"}]
+     
+     == 5 · Neustart beider Browser, B eröffnet die Welt  (66.3 s)
+OK   beide zurück im Startmenü (erst das Gastgerät, dann die Gastgeberin)
+OK   beide Profile: Glimmertal ist noch installiert
+OK   die Hofprobe steht in beiden Weltlisten — [{"worldId":"w-6z1o4q175l6m2h","name":"Hofprobe","where":"local"}]
+OK   B eröffnet, A tritt bei: Rollen der Geräte vertauscht — 275 ms
+OK   Beet und Schritt haben Neustart und Gastgeberwechsel überstanden — 6 Felder, Schritt frei
+OK   die Welt zeigt die sechs besäten Felder, das Bündel bleibt weg
+OK   eine abgeschlossene Hofprobe zeigt beim Öffnen keinen Schritt mehr
+OK   gleicher laufender Fingerabdruck auf beiden Geräten — [{"worldId":"w-6z1o4q175l6m2h","rev":22,"hash":"ac6267af3b79277669b3039fec5c88333375d331763949c9ba51a9195a565319"},{"worldId":"w-6z1o4q175l6m2h","rev":22,"hash":"ac6267af3b79277669b3039fec5c88333375d331763949c9ba51a9195a565319"}]
+OK   beide zurück im Startmenü
+     
+     == 6 · Hofprobe 2 mit vertauschten Rollen: B hält das Licht, A holt  (74.7 s)
+OK   B wählt „Hofprobe“: eine neue Welt, A tritt bei — 184 ms
+OK   die neue Hofprobe beginnt von vorn: Schritt „faden“, Saatgut liegt in der Nische, Beet ist Gras
+OK   B geht zum Anker „licht“, A als Gast vor das Saatgut — B 15689 ms, A 22936 ms
+OK   B hält das Fadenlicht: A liest die Rolle Holen, B die Rolle Licht — {"step":"holen","role":"fetch","control":"use","final":"false","text":"Schritt 2 von 5QBenutzenSaatgut holenDie Nische leuchtet. Geh hin und nimm das Saatgut, es reicht für euch beide."} / {"step":"holen","role":"light","control":"thread","final":"false","text":"Schritt 2 von 5TFadenSaatgut holenBleib, wo du bist, und lass das Licht auf dem Bündel. Greifen kann es jetzt nur die andere."}
+OK   A greift zu, die Verbindung ist schon weg: beide halten an, das Bündel liegt noch
+OK   neu verbunden: der verlorene Griff wirkt nicht nach, B hält weiter — 188 ms, {"p-2r4d6h2h641u5m":0,"p-4o265p542u494f":0}
+OK   A nimmt das Saatgut: je drei Samen, Schritt „beet“ — {"p-2r4d6h2h641u5m":3,"p-4o265p542u494f":3}
+OK   beide gehen zurück auf das Beet (der Faden von B erlischt unterwegs von selbst) — A 22702 ms, B 16925 ms
+OK   jede hackt ein Feld: zwei von sechs, der Schritt bleibt „beet“ — -12,19,0 | -8,19,1
+     
+     == 7 · mitten im Schritt: Neustart, A eröffnet, zu Ende spielen  (125.5 s)
+OK   beide zurück im Startmenü
+OK   A sieht beide Hofproben in der Weltliste — [{"worldId":"w-6t5k5z1c1p714p","name":"Hofprobe","where":"local"},{"worldId":"w-6z1o4q175l6m2h","name":"Hofprobe","where":"local"}]
+OK   A eröffnet die zweite Hofprobe, B tritt bei (Gastgeberwechsel mitten im Schritt) — 279 ms
+OK   Schritt „beet“, zwei Felder, je drei Samen: alles ist da — {"rev":7,"step":"beet","done":["faden","holen"],"thread":{"p-4o265p542u494f":{"pos":[12.670379086932503,13,11.50173577081775],"target":[5.000000000000001,13.5,12.500000000000002],"tick":524}},"fields":["-12,19,0","-8,19,1"],"sown":[],"seeds":{"p-2r4d6h2h641u5m":3,"p-4o265p542u494f":3},"ability":["farm","thread"],"actorId":"p-2r4d6h2h641u5m","otherId":"p-4o265p542u494f","role":"host"}
+OK   HUD beider: wieder Schritt 3 „Beet vorbereiten“ — {"step":"beet","role":"","control":"use","final":"false","text":"Schritt 3 von 5QBenutzenBeet vorbereitenZurück zum Hof! Lockert im Beet gemeinsam sechs Grasfelder zu frischem Ackerboden."}
+OK   beide stehen noch auf dem Beet
+OK   die restlichen vier Felder: Schritt „saeen“
+OK   beide säen: Abschluss der zweiten Hofprobe
+OK   gleicher laufender Fingerabdruck auf beiden Geräten — [{"worldId":"w-6t5k5z1c1p714p","rev":17,"hash":"38d3cbc1c8b356a96f9ecb3bd62f60b0c5c9c7cf9533d40f0ff8353171ad2be8"},{"worldId":"w-6t5k5z1c1p714p","rev":17,"hash":"38d3cbc1c8b356a96f9ecb3bd62f60b0c5c9c7cf9533d40f0ff8353171ad2be8"}]
+     
+     == 8 · gewöhnliche Welt: der Faden bleibt gesperrt, der Hof ist offen  (136.5 s)
+OK   beide zurück im Startmenü
+OK   die Datei der abgeschlossenen Hofprobe trägt den Endstand (dazu die Revision vom Verlassen) — Revision 18, Endstand 17
+OK   A legt eine gewöhnliche Welt an, B tritt bei — 220 ms
+OK   Startausstattung des Hofs in der Leiste: Holzhacke, Kanne und Möhrensaat — ["block.plank","block.stone","block.grass","block.lantern","item.tool.hoe.wood","item.tool.can.wood","item.seed.carrot",null,null]
+OK   ohne Freischaltung tut T nichts: kein Faden, keine Aktion — {"grass":[-4,19,-1],"target":{"hit":[-4,19,-1],"adjacent":[-4,20,-1],"blockId":"block.grass","canPlace":true},"ability":[]}
+OK   gewöhnliche Welt zeigt beiden den Prolog am Landeplatz — [{"step":"bruchlandung","role":"","control":"","final":"false","text":"Schritt 1 von 4Eine ungeplante LandungEuer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an."},{"step":"bruchlandung","role":"","control":"","final":"false","text":"Schritt 1 von 4Eine ungeplante LandungEuer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an."}]
+OK   auch die Regel selbst lehnt den Faden ab (locked) — {"actionId":1,"accepted":false,"reason":"locked","rev":1}
+OK   mit der Hacke in der Hand nennt der Hinweis am Gras „Hacken“ — QBenutzenHacken
+OK   Q hackt das Gras zu Ackerboden, auf beiden Geräten, und kostet Kraft — Kraft 100 → 97
+OK   Q sät Möhren aus der Leiste, B sieht das besäte Beet — Saat übrig: 5
+OK   beide lesen Kraft, Münzen und Datum des Hofs — [{"energy":"97","coins":"100","date":"1. Frühling, Jahr 1Sonnig"},{"energy":"100","coins":"100","date":"1. Frühling, Jahr 1Sonnig"}]
+OK   beide Geräte stehen auf demselben Stand
+Konsole: nichts Unerwartetes
+== 82 bestanden, 0 fehlgeschlagen

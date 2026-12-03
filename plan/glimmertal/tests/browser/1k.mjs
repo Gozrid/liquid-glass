@@ -514,7 +514,8 @@ try {
   await sleep(300);
   const afterT = await story(A);
   t.check('ohne Freischaltung tut T nichts: kein Faden, keine Aktion', s8.ability.length === 0 && s8.step === null && j(await dbg(A, (d) => d.lastResult())) === last8 && j(afterT.thread) === '{}' && t8?.blockId === 'block.grass', j({ grass, target: t8, ability: s8.ability }));
-  t.check('keine Schrittanzeige in einer gewöhnlichen Welt', (await hudStep(A)) === null && (await hudStep(B)) === null);
+  const starts = await Promise.all([hudStep(A), hudStep(B)]);
+  t.check('gewöhnliche Welt zeigt beiden den Prolog am Landeplatz', starts.every((v) => v?.step === 'bruchlandung' && v.final === 'false'), j(starts));
   const direct = await dbg(A, (d, target) => d.request('thread.hold', { target }), [grass[0] + 0.5, grass[1] + 1, grass[2] + 0.5]);
   await until(A, (d) => !d.pending(), null, 3000);
   t.check('auch die Regel selbst lehnt den Faden ab (locked)', direct === true && (await dbg(A, (d) => d.lastResult()))?.reason === 'locked', j(await dbg(A, (d) => d.lastResult())));

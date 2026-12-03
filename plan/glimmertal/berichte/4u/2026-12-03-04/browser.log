@@ -1,0 +1,13 @@
+OK   Desktop · HUD-Ziel hat mindestens 44 × 44 Pixel
+OK   Desktop · fremde und eigene Zustimmung getrennt
+OK   Desktop · Zustimmung und beide Rufaktionen übergeben die erwarteten Weltaktionen
+OK   Desktop · Karte zeigt den versetzten Stein, beide Figuren und den Wald
+OK   Desktop · Dialog liegt ohne horizontalen Überlauf im Fenster
+OK   Desktop · der Wächter zeigt Trefferzahl und Zug
+--- unerwartete Konsolenmeldungen (1) ---
+locator.innerText: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[aria-label="Eure Antworten"] [data-who="self"]')[22m
+
+    at /Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/tests/browser/4u.mjs:104:82
+== 6 bestanden, 0 fehlgeschlagen, 1 unerwartete Konsolenmeldungen

@@ -1,0 +1,3 @@
+# 4I · Rufziel im Körper der ersten Figur
+
+Der Lauf am 03.12.2026 erreichte nach Heddas Auftrag den Altwald. Beim Ruf des Steins ragte der Körper der ersten Figur in die gewählte Zielzelle. Die Gastgeberin lehnte die Versetzung mit `blocked_by_actor` ab. Der Prüftreiber wählt seit dem nächsten Lauf einen weiter entfernten Standplatz. Aufruf aus der Hauptkopie mit `env -u HEADED node plan/glimmertal/tests/browser/4i.mjs`, Port 8000, Node 26.13.1, Chromium 159.0.8154.6 auf macOS arm64. [Protokoll](protokoll.txt) · [Figurenpositionen](messwerte.json) · [Bestandene Wiederholung](../2026-12-03-04/BERICHT.md)

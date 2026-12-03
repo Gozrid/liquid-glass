@@ -1,0 +1,17 @@
+{
+  "start": "2026-12-03T18:53:09.530063+01:00",
+  "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "node": "v26.13.1",
+  "commit": "f74e1f39445a9561faae32d8cbf781af483ad4a0",
+  "url": "http://127.0.0.1:8000",
+  "pruefungen": {
+    "1k": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1k.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 141.5
+    }
+  }
+}

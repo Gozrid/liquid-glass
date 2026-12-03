@@ -93,11 +93,11 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 
 **Phase 4 · Prolog und Kapitel 1**
 
-- [ ] 4G · Prolog, Altwald und Kapitelregeln · nächster freier Auftrag
-- [ ] 4U · Tagebuch und Karte
-- [ ] 4S · Glimmerfaden und Formstab
-- [ ] 4P · Bestehende Höfe migrieren
-- [ ] 4I · Freies Bauen am ersten Schrein, Integration und Abnahme der Phase 4 (I)
+- [x] 4G · Prolog, Altwald und Kapitelregeln · 03.12.2026 · `cecaf98`, `1c6b01b`, `e8e095a`, `48a06b4`, `b2765f1`. [Prüfszene](berichte/4g-szene/README.md) · [Faden am Schrein](berichte/4g-schrein/2026-12-03-01/README.md)
+- [x] 4U · Tagebuch und Karte · 03.12.2026 · `0c7de11`, `dd39178`. [Desktop und Touch](berichte/4u/2026-12-03-05/BERICHT.md)
+- [x] 4S · Glimmerfaden und Formstab · 03.12.2026 · `ec94abb`. [Linien, Flächen und Materialverbrauch](berichte/4s/2026-12-03-01/BERICHT.md)
+- [x] 4P · Bestehende Höfe migrieren · 03.12.2026 · `388eba8`, `4962356`. [Store-Prüfung mit Stall und Truhen](berichte/4p/2026-12-03-03-main/BERICHT.md)
+- [x] 4I · Freies Bauen am ersten Schrein, Integration und lokale Abnahme · 03.12.2026 · Spielfassung `e139002`. [Abnahme und Musterwelt](berichte/4i/2026-12-03-02/BERICHT.md)
 
 **Phase 5 · Kapitel 2–4**
 

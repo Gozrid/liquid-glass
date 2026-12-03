@@ -1,0 +1,3 @@
+# 4G · Bruchlandung und beide Wächterwege
+
+Am 03.12.2026 bestand die lokale Zwei-Figuren-Szene auf Port 8000 alle 38 Prüfpunkte. Beide Wege führten über den Prolog und Heddas Auftrag zur Brücke. Am Schrein wurde die Zustimmung ohne aktives Fadenlicht abgelehnt. Nach dem Rätsel oder den abwechselnden Treffern stand genau eine gemeinsame Formstab-Freischaltung im Weltstand. Die Ortswahl der Prüfszene verkürzt die Laufwege. Der Store- und Rollenwechselnachweis verwendet zwei getrennte Profile. [Aufruf und Umgebung](protokoll.txt) · [Beide Spielstände](messwerte.json) · [Abweichende Antworten](friedlich-abweichende-wahl.png) · [Überquerung](abwechselnd-eigener-uebergang.png) · [Store-Abnahme](../../4i-store/2026-12-03-04/BERICHT.md)

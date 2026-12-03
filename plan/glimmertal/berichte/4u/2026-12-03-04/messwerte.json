@@ -1,0 +1,20 @@
+{
+  "platform": "darwin arm64",
+  "node": "v26.13.1",
+  "browser": "159.0.8154.6",
+  "screens": [
+    {
+      "mode": "Desktop",
+      "width": 1024,
+      "height": 720,
+      "button": [
+        107.9375,
+        44
+      ],
+      "dialog": [
+        660,
+        672
+      ]
+    }
+  ]
+}
