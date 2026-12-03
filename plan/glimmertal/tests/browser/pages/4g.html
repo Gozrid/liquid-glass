@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/assets/icons/icon-192.png">
+  <title>Glimmertal · Bruchlandung und Altwald</title>
+  <style>
+    :root { font: 16px/1.5 system-ui, sans-serif; color: #e8edd9; background: #18251e; }
+    body { margin: 0 auto; padding: 1.4rem; max-width: 69rem; }
+    header, .toolbar, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+    header { justify-content: space-between; }
+    h1 { margin: 0; font: bold clamp(1.7rem, 4vw, 2.8rem) Georgia, serif; }
+    h2, p { margin: 0 0 .45rem; }
+    button, select { font: inherit; color: inherit; background: #304836; border: 1px solid #6f896d; border-radius: .25rem; padding: .3rem .6rem; }
+    button { cursor: pointer; }
+    button:hover { background: #425f46; }
+    :focus-visible { outline: 3px solid #f1c970; outline-offset: 3px; }
+    .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: .8rem; }
+    article, .overview { border: 1px solid #6f896d; background: #223429; padding: .8rem; border-radius: .3rem; }
+    article:first-child h3 { color: #f1c970; }
+    article:last-child h3 { color: #a7e7e1; }
+    article h3 { margin: 0; }
+    .overview { margin: .8rem 0; display: grid; gap: .5rem; }
+    canvas { width: 100%; max-height: 325px; aspect-ratio: 2; object-fit: contain; background: #15241b; image-rendering: pixelated; }
+    small, .muted { color: #c1ceb7; }
+    output { display: block; min-height: 1.5em; margin-top: .65rem; }
+    .actions { margin-top: .45rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bruchlandung und Altwald</h1>
+    <div class="toolbar">
+      <label><input id="peaceful" type="checkbox" checked> Friedlich</label>
+      <button id="restart">Neu beginnen</button>
+      <button id="resume">Unterbrechen und laden</button>
+    </div>
+  </header>
+  <section class="overview" aria-labelledby="objective">
+    <div>
+      <small id="chapter">Glimmertal · Prüfszene</small>
+      <h2 id="objective">Kapitel werden geladen …</h2>
+      <p id="ability"></p>
+    </div>
+    <canvas id="map" width="640" height="320" aria-label="Gelände und Positionen der beiden Figuren"></canvas>
+    <div class="toolbar">
+      <label>Ortsansicht <select id="station"></select></label>
+      <button id="set-target">Freies Rufziel wählen</button>
+      <label><input id="floor" type="checkbox"> Bauziel auf Bodenhöhe</label>
+      <small id="target"></small>
+    </div>
+    <small>Wählt eine Ortsansicht und setzt jede Figur einzeln dorthin. Die Pfeile bewegen sie mit Kollision in der angezeigten Welt. Per Klick auf die Karte wählt ihr ein Ruf- oder Bauziel.</small>
+  </section>
+  <section class="roles" id="roles" aria-label="Die beiden Figuren"></section>
+  <output id="result" aria-live="polite"></output>
+  <script type="module" src="./4g.js"></script>
+</body>
+</html>

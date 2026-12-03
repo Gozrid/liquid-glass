@@ -1,0 +1,38 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8014 node plan/glimmertal/tests/browser/4g.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/4g-szene · HEAD 8970878
+Node v26.13.1 · darwin arm64 · Chromium 159.0.8154.6 headless
+OK   friedlich · Startet am Landeplatz
+OK   friedlich · Nach Zustimmung beider erscheint der Glimmerfaden
+OK   friedlich · Faden ist gemeinsam freigeschaltet
+OK   friedlich · Echter Dorfauftrag abgeschlossen
+OK   friedlich · Prolog abgeschlossen und Altwald freigegeben
+FAIL friedlich · Lauf — Figur 2 · story.agree · abgelehnt (no_sight) · Revision 13
+
+'false' !== 'true'
+
+     AssertionError [ERR_ASSERTION]: Figur 2 · story.agree · abgelehnt (no_sight) · Revision 13
+
+'false' !== 'true'
+
+    at accepted (file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/4g-szene/plan/glimmertal/tests/browser/4g.mjs:32:12)
+    at async both (file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/4g-szene/plan/glimmertal/tests/browser/4g.mjs:47:5)
+    at async play (file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/4g-szene/plan/glimmertal/tests/browser/4g.mjs:83:7)
+    at async file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/4g-szene/plan/glimmertal/tests/browser/4g.mjs:147:11
+OK   abwechselnd · Startet am Landeplatz
+OK   abwechselnd · Nach Zustimmung beider erscheint der Glimmerfaden
+OK   abwechselnd · Faden ist gemeinsam freigeschaltet
+OK   abwechselnd · Echter Dorfauftrag abgeschlossen
+OK   abwechselnd · Prolog abgeschlossen und Altwald freigegeben
+OK   abwechselnd · Brückenreparatur ist das nächste Ziel
+OK   abwechselnd · Vorzeitiger Schreinbesuch gibt den Formstab nicht frei
+OK   abwechselnd · Brücke hergestellt, Schrein ist das nächste Ziel
+OK   abwechselnd · Planken erschienen in der Brückenlücke
+OK   abwechselnd · Wurzelwächter erreicht
+OK   abwechselnd · Nur der Wächterabschluss öffnet die gemeinsame Annahme
+OK   abwechselnd · Einzelne Zustimmung gibt den Formstab nicht frei
+OK   abwechselnd · Formstab ist gemeinsam freigegeben
+OK   abwechselnd · Wiederholte Zustimmung erzeugt keine neue Revision
+OK   abwechselnd · Gabe erscheint genau einmal im Kapitelabschluss
+OK   abwechselnd · Neuladen nach Freigabe ergibt denselben Stand
+Konsole: nichts Unerwartetes
+== 21 bestanden, 1 fehlgeschlagen
