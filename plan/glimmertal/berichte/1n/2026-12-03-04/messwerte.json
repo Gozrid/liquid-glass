@@ -1,0 +1,35 @@
+{
+  "olderHost": {
+    "openToReadyMs": 5,
+    "transfer": {
+      "dir": "in",
+      "mode": "delta",
+      "bytes": 2169,
+      "parts": 1,
+      "done": 1,
+      "ms": 1
+    }
+  },
+  "save": {
+    "ms": 2
+  },
+  "big": {
+    "bytes": 1056990,
+    "parts": 87,
+    "receiveMs": 71,
+    "openToReadyMs": 85,
+    "cutAfterParts": 30,
+    "mibPerS": 14.2
+  },
+  "choice": {
+    "hostRev": 6,
+    "guestRev": 5,
+    "copy": "Unser Hof (Kopie)"
+  },
+  "heartbeat": {
+    "silentDetectMs": 6702,
+    "stallMs": 11000,
+    "heartbeat": 2000,
+    "silence": 7000
+  }
+}

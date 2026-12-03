@@ -80,10 +80,12 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 
 **Phase 3 · Dorf**
 
-- [ ] 3D · Dorfbewohner und Alltag
-- [ ] 3B · Lindhain
-- [ ] 3K · Dorfläden
-- [ ] 3I · Integration und Abnahme der Phase 3 (I)
+- [x] 3D · Dorfbewohner und Alltag · 03.12.2026 · `a41add1` und `6822855` · Tageswege, Freundschaft, Aufträge und vier saisonale Feste. [Tageswege](berichte/3d/2026-12-03-02/BERICHT.md) · [Festplatz und gemeinsamer Auftrag](berichte/3i-fest/2026-12-03-05/BERICHT.md)
+- [x] 3B · Lindhain · 03.12.2026 · `379f488` · Zwölf Wohnplätze, Markt, Arbeitsplätze und Anschluss an den Hof. [Ortsprüfung](berichte/3b/2026-12-03-01/README.md) · [Versetztes Haus im Koop](berichte/3i/2026-12-03-05/3i-dorf.txt)
+- [x] 3K · Dorfläden · 03.12.2026 · `f593d95` · Neun Sortimente, gemeinsamer Geldbeutel, Angebote nach Ruf und Tierkauf bei Ole. [Handelsregeln](berichte/3k/uebergabe.md) · [Hofjahr mit Tierkauf](berichte/3i-hof/2026-12-03-02/BERICHT.md)
+- [x] 3U · Dorf-Dialog · 03.12.2026 · `a87d708` · Gespräch, Geschenk, Auftrag, Laden und Fest per Tastatur und Touch bedienen. [Übergabe und Bildschirmfotos](berichte/3u/uebergabe.md)
+- [x] 3M · Gemeinschaftstruhe · 03.12.2026 · `f436d0f` · Bauplan bei Hedda freischalten, zwei Ortsfächer getrennt nutzen, gefüllte Truhe gegen Abbau schützen. [Regeln und Koop-Prüfungen](berichte/3m/README.md)
+- [x] 3I · Integration und Abnahme · 03.12.2026 · `61c83bd` · Lokaler Store 0.7 mit Protokoll 5, Editor-Entwürfen und älteren Höfen. [Abnahme auf Port 8000](berichte/3i/2026-12-03-05/BERICHT.md) · [Update und Offline-Wiederaufnahme](berichte/3i-update/2026-12-03-05/protokoll.txt)
 
 **Phase 4 · Prolog und Kapitel 1**
 

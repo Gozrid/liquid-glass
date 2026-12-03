@@ -1,0 +1,23 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/0a.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test
+Node v26.13.1
+
+OK   frisches Profil: Glimmertal ist nicht installiert
+OK   im Store unter „Spiele“ gefunden, über „Laden“ installiert und mit „Öffnen“ gestartet
+OK   Startmenü ist offen (Zustand menu) — {"state":"menu","ways":[["open",false],["probe",false],["join",false],["build",false]]}
+OK   Startmenü zeigt die vier Wege (seit 1K mit der Hofprobe)
+OK   Titel „Glimmertal“
+OK   registry.files('glimmer') entspricht allen ausgelieferten App-Dateien — 69 Dateien
+OK   alle App-Dateien liegen im Offline-Cache
+OK   installierte Version entspricht dem Katalog — 0.7
+OK   Größe im Store ist die Summe aller Dateien — 1135622 / 1135622 Bytes
+OK   nach dem Schließen: Sitzung beendet (closed) — closed
+OK   nach dem Schließen: keine Ansicht bleibt im Dokument — 0
+OK   erneut geöffnet, ohne neu zu laden
+OK   zweites Öffnen: neue Sitzung im Zustand menu — {"state":"menu","same":false,"wins":1}
+OK   singleton: es gibt genau ein Fenster
+OK   nach Neustart des Profils: Glimmertal ist noch installiert
+OK   nach Neustart: über „Öffnen“ gestartet
+OK   nach Neustart: Startmenü offen — menu
+Konsole: nichts Unerwartetes
+== 17 bestanden, 0 fehlgeschlagen

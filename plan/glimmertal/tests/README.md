@@ -69,6 +69,17 @@ GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/phase2-pruefen.p
 
 Eine neue Laufkennung angeben. Dahinter lassen sich einzelne Prüfungen auswählen, etwa `unit 2i-wasser 2i-hof`. Jeder Lauf sammelt Aufrufe, Dauer, Ausgaben und Exitcodes unter `berichte/2i/<Laufkennung>/`. Die Browserprogramme schreiben Fotos und Messwerte zusätzlich unter ihrer Paketkennung. Eine gemeinsame Dateisperre lässt die Browserprüfungen der Arbeitskopien nacheinander laufen. `1n-idb` prüft die Wiederaufnahme mit IndexedDB, `0e-offline` startet seinen eigenen Server auf Port 8019.
 
+## Prüfreihe für Phase 3
+
+Für Phase 3 führt derselbe Treiber die bisherigen Browsertore und die vier neuen Prüfungen aus. Der folgende Aufruf wählt den Dorf-Rundgang mit Gastgeberwechsel, das Blütenfest, die Gemeinschaftstruhe und die Bedienprüfung für Desktop und Touch. Ohne die einzelnen Prüfungsnamen läuft die gesamte Reihe samt Hofjahr, Wasser und Modultests. Jeder Aufruf braucht eine freie Laufkennung unter `berichte/3i/`.
+
+```sh
+python3 plan/glimmertal/tests/phase2-pruefen.py --phase 3 JJJJ-MM-TT-01 3i-dorf 3i-fest 3m 3u
+node plan/glimmertal/tests/browser/3i-update.mjs 61c83bd
+```
+
+Der zweite Aufruf installiert zuerst die Fassung 0.6 aus `beebe47` und dann die angegebene 0.7-Fassung. Dafür startet das Programm seinen eigenen Server auf Port 8037 und beendet ihn vor dem Offline-Neustart. [Abnahme und Belege](../berichte/3i/2026-12-03-05/BERICHT.md) · [Wiederholung des Updates](../berichte/3i-update/README.md)
+
 ## Aufbau
 
 ```text

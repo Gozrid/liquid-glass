@@ -1,0 +1,121 @@
+
+     == 1 · Tag 1: A legt eine Welt an, B tritt bei, beide gestalten ihre Figur  (0.8 s)
+OK   A und B: Glimmertal im frischen Profil aus dem Store geladen
+OK   A: Startmenü mit leerer Weltliste
+OK   A lädt ein, B öffnet „Beitreten“
+OK   Codes getauscht, beide spielen — 278 ms
+OK   gleicher Stand (Welt, Revision, Fingerabdruck) — {"worldId":"w-484020544s6w1o","rev":0,"hash":"427ec82c633cb00228f74b41afb78fa98f0767fdac036f91a0a0eaff036050ac"}
+OK   A ist Gastgeberin, B Gast, zwei verschiedene Figuren — {"a":"p-4r574e0r051r22","b":"p-65352m5m45356y"}
+OK   beide: Welt aufgebaut
+OK   B: Weltname im Spielmenü
+OK   A: Figuren-Editor aus dem Spielmenü, Vorschau figure, Auswahl angezeigt — {"body":"schmal","skin":"0","hair":"zopf","hairColor":"4","eyes":"0","top":"kleid","topColor":"5","bottomColor":"9"}
+OK   A: „Speichern“ schließt den Editor
+OK   B: Figuren-Editor aus dem Spielmenü, Vorschau figure, Auswahl angezeigt — {"body":"kraeftig","skin":"1","hair":"locken","hairColor":"7","eyes":"0","top":"latzhose","topColor":"2","bottomColor":"3"}
+OK   B: „Speichern“ schließt den Editor
+OK   A sieht das Aussehen von B (Datensatz) — {"body":"kraeftig","bottomColor":3,"eyes":0,"hair":"locken","hairColor":7,"skin":1,"top":"latzhose","topColor":2}
+OK   B sieht das Aussehen von A (Datensatz) — {"body":"schmal","bottomColor":9,"eyes":0,"hair":"zopf","hairColor":4,"skin":0,"top":"kleid","topColor":5}
+OK   beide Geräte führen dieselben Aussehen
+
+     == 2 · Bauen: setzen, abbauen, Laterne, Leiste, Bauvorschlag, Geste  (14.1 s)
+OK   beide erhalten das Startmaterial für Bau und Hof — {"block.plank":48,"block.stone":24,"block.grass":12,"block.lantern":4,"item.tool.hoe.wood":1,"item.tool.can.wood":1,"item.seed.carrot":6}
+OK   A setzt eine Planke mit der rechten Maustaste, B sieht sie — -2,20,-1
+OK   A: eine Planke weniger
+OK   B zielt auf die Planke und baut sie ab, bei beiden ist die Zelle frei — -2,20,-1
+OK   B hat die Planke erhalten (49)
+OK   A setzt zwei Planken und einen Stein — -2,20,-1 · -4,20,-1 · -3,20,-1
+OK   Taste 4 wählt die Laterne, A setzt sie, B sieht sie leuchten — -1,20,-2 · Licht darüber {"sky":15,"local":13}
+OK   A: Material nimmt ab (45 Planken, 23 Steine, 3 Laternen) — {"block.grass":12,"block.lantern":3,"block.plank":45,"block.stone":23,"item.seed.carrot":6,"item.tool.can.wood":1,"item.tool.hoe.wood":1}
+OK   E öffnet das Inventar, Gras auf Platz 6 gelegt, Leiste und HUD folgen — ["block.plank","block.stone","item.tool.can.wood","block.lantern","item.tool.hoe.wood","block.grass","item.seed.carrot",null,null]
+OK   B führt die neue Leiste von A im Stand
+OK   F schaltet bei B die Vorschlagsart ein, rechte Maustaste schlägt einen Stein vor, A sieht ihn — -1,21,-2 {"blockId":"block.stone","by":"p-65352m5m45356y","pos":[-1,21,-2]}
+OK   der Vorschlag kostet B kein Material
+OK   A nimmt mit R an: der Stein steht bei beiden, der Vorschlag ist weg
+OK   Regel 9.8: das Material der Annehmenden (A) sinkt genau um einen Stein, B unverändert — A 23 → 22, B 24 → 24
+OK   ein zweites R ändert nichts („kein Vorschlag“) — Hier ist kein Vorschlag.
+OK   G öffnet das Gestenrad, A winkt, B sieht die Geste
+OK   beide Geräte haben denselben Stand — rev 12 / 12
+
+     == 3 · Unterbrechung während des Bauens  (16.3 s)
+OK   Verbindung getrennt, während B baut: beide halten an — 9 ms
+OK   die Uhr steht auf beiden Geräten (Schritt und Anzeige) — A 143 06:10, B 143 06:10
+OK   in der Pause geht kein Bauwunsch durch, der Stand bleibt — rev 14
+OK   B liest, dass die Welt anhält, und kann erneut beitreten — Die Welt hält anDie Verbindung ist getrennt. Die Welt hält an, bis ihr wieder ve
+OK   neu verbunden, beide spielen — 180 ms, Übertragung zu B: delta
+OK   nach dem Wiederverbinden: gleicher Fingerabdruck — {"worldId":"w-484020544s6w1o","rev":14,"hash":"ef9c5c210eb67dfb18bd98e02159f71daaf64e95e872034c82b4d61e6c5e45d2"}
+OK   Blöcke stimmen überein — 5 Blockänderungen
+OK   Materialmengen beider Figuren stimmen überein
+OK   die Planke aus dem Augenblick der Trennung: gilt sie, hat B genau eine weniger, sonst keine — nicht angekommen, B 49 → 49
+OK   die Uhr läuft dort weiter, wo sie stand — angehalten 143, nach 7.9 s Pause weiter bei 143, 1 s später 226
+
+     == 4 · Gemeinsam sichern  (24.3 s)
+OK   „Gemeinsam sichern“ im Spielmenü von A: beide HUDs zeigen „Auf beiden Geräten gesichert“ — 102 ms
+OK   die Weltliste beider Profile führt die Welt als gemeinsam gesichert — rev 15 / 15
+OK   die Partie läuft nach dem Sichern weiter
+OK   nach einer neuen Revision zeigt das HUD den gemeinsamen Stand nicht mehr
+OK   „Gemeinsam sichern“ vom Gastgerät erbeten: beide gesichert, neuer gemeinsamer Kopf — 229 ms, Meldung „Sicherung angefragt …“, rev 17
+
+     == 5 · weiterbauen ohne Sichern, A hart schließen, B danach  (25.1 s)
+OK   A setzt einen Stein, danach B ihr Gras: beide sehen alles, nicht gemeinsam gesichert — -2,20,-2 · -2,20,-3 (block.grass)
+OK   A: Browser hart geschlossen — 68 ms
+OK   B bemerkt den Abbruch und hält an — 69 ms
+OK   B: Fenster geschlossen, Browser beendet
+
+     == 6 · Tag 2: Browser neu, B öffnet und lädt ein, A tritt bei  (29.6 s)
+OK   beide Profile: Glimmertal ist noch installiert
+OK   die Welt steht in beiden Weltlisten — [{"worldId":"w-484020544s6w1o","name":"Wiesenhof am Bach","where":"later","text":"Wiesenhof am BachGesichert 03.12.2026, 09:16gemeinsam gesichert, danach hier weitergespielt"}]
+     Stand vor dem Abgleich: A rev 17 (Journal 18), B rev 19; A hatte zuletzt rev 19 gesehen, B 19
+OK   B öffnet die Welt aus ihrer Liste und lädt ein — 500 ms bis zur Einladung
+OK   A tritt bei, beide spielen, Rollen vertauscht — 297 ms
+OK   wer den älteren Stand hatte, hat den neueren erhalten — älter: A, how A delta / B delta, delta 631 Bytes in 16 ms
+OK   gleicher Fingerabdruck auf beiden — {"worldId":"w-484020544s6w1o","rev":19,"hash":"c5781f35f59c8d87b9a9c0817f3d3f2021c3557fc3cc05220404e77f402dac66"}
+OK   jede spielt dieselbe Figur wie am Vortag — {"a":"p-4r574e0r051r22","b":"p-65352m5m45356y"}
+OK   alle Blöcke sind da, auch die nach dem letzten Sichern — 7 Blockänderungen, davon 7 gezielt geprüft
+OK   die Laterne steht und leuchtet
+OK   beide Aussehen sind da
+OK   beide Inventare und Leisten sind da — {"bar":["block.plank","block.stone","item.tool.can.wood","block.lantern","item.tool.hoe.wood","block.grass","item.seed.carrot",null,null],"items":{"block.grass":12,"block.lantern":3,"block.plank":45,"block.stone":21,"item.seed.carrot":6,"item.tool.can.wood":1,"item.tool.hoe.wood":1}}
+OK   die Uhr beginnt dort, wo der letzte gesicherte Stand sie hatte — Tag 2 beginnt bei Schritt 239 (239 beim ersten Lesen); zuletzt sichtbar bei A am Vortag: 294 (06:21), mit dem harten Schließen verloren 55 Schritte = 2.8 s
+OK   und läuft weiter, auf beiden Geräten — 239 → 324 (A 324)
+
+     == 7 · weiterbauen mit vertauschten Rollen, gemeinsam sichern, beenden  (39.2 s)
+OK   A baut als Gast, B als Gastgeberin, jede sieht es — -4,20,-4 · 0,20,-4
+OK   B sichert als Gastgeberin gemeinsam, beide HUDs zeigen es — 105 ms
+OK   A beendet über das Spielmenü, B hält an und geht ins Startmenü
+     Weltliste nach dem Beenden: A „Wiesenhof am BachGesichert 03.12.2026, 09:16auf beiden Geräten gesichert“ (both), B „Wiesenhof am BachGesichert 03.12.2026, 09:16gemeinsam gesichert, danach hier weitergespielt“ (later)
+OK   Weltliste nach gemeinsamem Sichern und Beenden: gemeinsam gesichert (danach höchstens die Uhr weiter) — A both, B later
+
+     == 8 · das Profil mit dem älteren Stand eröffnet  (42.2 s)
+OK   B öffnet die Welt, ein Hilfsgerät tritt bei (ohne die andere läuft keine Welt) — 275 ms
+OK   B baut weiter — -2,21,-3
+OK   jetzt hat A nachweislich den älteren Stand — A rev 22, B rev 25
+OK   A eröffnet, erhält den neueren Stand und bleibt Gastgeberin — how delta, delta 1074 Bytes, 187 ms
+OK   gleicher Fingerabdruck, die Planke von B steht bei A
+OK   jede spielt weiter ihre eigene Figur
+
+     == 9 · auseinandergelaufene Stände  (52.5 s)
+OK   A und B spielen getrennt (je mit einem Hilfsgerät) und bauen je einen Block — A Stein -4,20,-2, B Planke 0,20,-2
+OK   beim Verbinden erscheint die Wahl auf beiden Geräten — 132 ms · „Wiesenhof am Bach“ · Revision 28 | Revision 28
+OK   verschiedene Wahlen bleiben auf beiden Geräten sichtbar — Ihr habt verschiedene Stände gewählt. Einigt euch auf einen – jede kann ihre Wahl noch ändern. · Deine Mitspielerin hat diesen Stand gewählt. / Du hast diesen Stand gewählt.
+OK   nach der Einigung spielen beide den gewählten Stand (den von A) — how B chosen
+OK   die unterlegene Kopie steht als eigene Welt in der Liste von B — „Wiesenhof am Bach (Kopie)“ rev 28 (vorher bei B rev 28)
+OK   A hat keine Kopie bekommen
+OK   B sieht im Startmenü beide Welten, der Name der Kopie ist ganz zu lesen — Wiesenhof am Bach · Wiesenhof am Bach (Kopie)
+OK   die Kopie öffnet mit dem Stand von B: eigene Welt-ID, Planke von B, kein Stein von A — rev 28
+
+     == 10 · Datei: Export, Import im frischen Profil, kaputte Datei  (71.9 s)
+OK   A sichert die Welt als Datei — Wiesenhof-am-Bach.glimmertal.world, 210205 Bytes, „„Wiesenhof am Bach“ liegt als Datei bei deinen Downloads.“
+OK   die Meldung steht sichtbar im Fenster (ohne Rollen)
+OK   C: eine kaputte Datei wird mit verständlicher Meldung abgelehnt, nichts ändert sich — „Die Datei ist keine Glimmertal-Welt oder beschädigt.“
+OK   C: ein frisches Profil lädt die Datei, die Welt steht in der Liste — „„Wiesenhof am Bach“ ist geladen.“
+OK   C öffnet sie mit gleichem Fingerabdruck wie bei A — rev 29 57426e43321ed8ae…
+OK   C spielt die importierte Welt mit einem Hilfsgerät: Blöcke wie in der Datei, Laterne und Stein von A sind da — 11 Blockänderungen
+
+     == 11 · Welt löschen, Speicher nicht verfügbar  (86.9 s)
+OK   Löschen fragt nach und entfernt die Welt aus der Liste — „Wiesenhof am Bach“ löschen?Die Welt verschwindet nur von diesem Gerät.LöschenBehalten
+OK   … und aus der Datenbank (Welt, Schnappschüsse, Journal) — vorher {"worlds":1,"snapshots":2,"events":1}, nachher {"worlds":0,"snapshots":0,"events":0}
+OK   Speicher gesperrt: das Startmenü erklärt es und bietet das Spiel ohne Speichern an — Vorabfassung · Lindhain · Der Speicher dieses Browsers ist nicht erreichbar. Welten bleiben nur bis zum Schließen bestehen. · open:Welt öffnen:an, probe:Hofprobe:an, join:Beitreten:an, build:Baumeister:an
+OK   ohne Speicher: „Welt öffnen“ lädt ein, eine Mitspielerin tritt bei, beide spielen — 214 ms
+     erwartete Warnung (1×): kaputte Datei: die Sitzung meldet den abgelehnten Import als Warnung
+     erwartete Warnung (1×): gesperrter Speicher: die Sitzung meldet den Rückfall als Warnung
+Konsole: nichts Unerwartetes
+== 92 bestanden, 0 fehlgeschlagen
+Lauf 2026-12-03-02: plan/glimmertal/berichte/1i-abnahme/2026-12-03-02

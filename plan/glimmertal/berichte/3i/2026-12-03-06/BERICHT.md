@@ -1,0 +1,5 @@
+# Wiederholung der bestehenden Browserprüfungen
+
+Am 03.12.2026 bestanden alle 22 ausgewählten Browsertore auf dem gemeinsamen 0.7-Spielstand mit 1.295 Prüfpunkten. Die Reihe umfasst unter anderem das Bauen und Sichern zu zweit, die Hofprobe, den Baumeister, die Beleuchtung, Systemsicherung und Wiederaufnahme sowie Darstellung, Klang und Bedienung. Die übrigen elf Browsertore stehen in Lauf 05. Zusammen decken beide Läufe alle 33 Browsertore der Prüfreihe für Phase 3 ab. [Gesamtabnahme und Aufrufe](../2026-12-03-05/BERICHT.md)
+
+Der lokale Store lief auf Port 8000, die Arbeitskopie stand bei `7ed8a4a` mit produktgleichen Dateien zu `61c83bd`. Jeder Lauf verwendete die vorgesehenen getrennten Testprofile oder Browserkontexte. Der Testrechner verwendete macOS 27.2.1 (arm64), Node 26.13.1 und Chromium 159.0.8154.6 über Playwright 1.65.1. Die Messdatei enthält für jedes Tor den Aufruf, die Dauer und den Exitcode. [Messwerte](messwerte.json) · [Hofprobe](1k.txt) · [Systemsicherung](1i-sicherung.txt)

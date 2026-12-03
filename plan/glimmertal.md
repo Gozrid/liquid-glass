@@ -1,6 +1,6 @@
 # Plan: Glimmertal – ein Koop-Spiel für zwei
 
-Stand: 02.12.2026 · Basis: Branch `main`, Commit `5c2b00e` · App-Kennung: `glimmer` · Anzeigename: „Glimmertal“ · Rubrik im App Store: Spiele
+Stand 03.12.2026 · Spielstand auf `main` bei `61c83bd` · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
 
 Idee, Geschichte, Spielsysteme und Phasen sind abgestimmt. Abschnitt 9 beschreibt das App-Paket und die lokalen Spieltests, Abschnitt 10 die Schnittstellen zwischen den Modulen. Abschnitt 11 ordnet die Umsetzung in Arbeitspakete. Die Einstellungen für Sichtweite, Lichtreichweite und Bildrate werden am spielbaren Prototyp geprüft.
 
@@ -23,9 +23,11 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächster Umsetzungsauftrag:** Phase 3 · Dorf beginnen. Für 3B (Lindhain) und 3D (zwölf Dorfbewohner und Alltag) zuerst die Anker für Eingänge und Tagesziele abstimmen. Für 3K (Dorfläden) Personen- und Warenkennungen festlegen. [Paketaufträge](glimmertal/arbeitspakete.md)
+**Nächster Umsetzungsauftrag · 4G.** Für Bruchlandung und Altwald die Kapitelkennungen, den versetzbaren Story-Stein und die Bedingungen für die gemeinsame Freischaltung des Formstabs festlegen. Mit einer spielbaren Prüfszene können 4U das Tagebuch, 4S die Bauaktionen und 4P den Prolog für bestehende Höfe anschließen. Für 4P liegt ein echter 0.7-Hof mit abgeschlossenem Dorfauftrag und zwei selbst gebauten Truhen bereit. [Paketaufträge für Phase 4](glimmertal/arbeitspakete.md) · [Musterwelt und erwarteter Stand](glimmertal/berichte/3i-musterwelt/2026-12-03-01/README.md)
 
-**Zuletzt geprüfter Integrationsstand:** Phase 2 · Hof ist am 02.12.2026 lokal abgenommen. Glimmertal 0.6 mit Protokoll 4 ist mit Merge `9e950f7` im Hauptstand. Auf Port 8000 bestehen alle 452 Node-Prüfungen und 29 Browsertore mit 1.813 Prüfpunkten. Zwei getrennte Profile bewirtschaften den Hof bis zum zweiten Frühling. Ihre Spielstände und der Wasserlauf stimmen auch nach dem Wechsel der Gastgeberin überein. Offen sind der Spielabend mit den Spielerinnen zu 1K und der Gerätetest 0T. [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md) · [Integration auf Port 8011](glimmertal/berichte/2i/2026-12-02-01/BERICHT.md)
+**Zuletzt geprüfter Integrationsstand · Phase 3.** Glimmertal 0.7 mit Protokoll 5 ist auf dem lokalen `main` integriert. Zwei Store-Profile haben in Lindhain Heddas versetztes Haus besucht, im Dorf eingekauft, gemeinsam gefeiert und einen Auftrag erfüllt. Den erworbenen Truhenbauplan und den Truheninhalt konnten beide nach dem Gastgeberwechsel weiterverwenden. Das Store-Update erhält alte Höfe einschließlich eigener Bauten. Die Rückmeldung der Spielerinnen zu 1K und die Geräteprobe 0T stehen aus. [Lokale Abnahme vom 03.12.2026](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md) · [Store-Update von 0.6](glimmertal/berichte/3i-update/README.md)
+
+**Abnahme der Phase 2.** Glimmertal 0.6 mit Protokoll 4 ist mit Merge `9e950f7` am 02.12.2026 in den Hauptstand eingegangen. Auf Port 8000 bestanden alle 452 Node-Prüfungen und 29 Browsertore mit 1.813 Prüfpunkten. Zwei getrennte Profile bewirtschafteten den Hof bis zum zweiten Frühling. Ihre Spielstände und der Wasserlauf stimmten auch nach dem Wechsel der Gastgeberin überein. [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md) · [Integration auf Port 8011](glimmertal/berichte/2i/2026-12-02-01/BERICHT.md)
 
 Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder spielbare Nachweis unten in Abschnitt 7 und 9.4. Wer fortsetzt, liest zuerst diesen Abschnitt und den Paketstand.
 
@@ -46,6 +48,8 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 **Integrationsadresse:** `http://127.0.0.1:8000/os.html` wie in Abschnitt 9.4. Am 02.12.2026 war Port 8000 zunächst durch einen anderen lokalen Server des Nutzers belegt, die Läufe von 0A liefen deshalb auf 8020. Der Nutzer hat den anderen Server am selben Tag gestoppt. Seitdem läuft die Integration auf 8000, und ab 0E entstehen alle Testprofile an diesem Ursprung.
 
 **Arbeitspakete.** Die ersten Lieferungen entstanden mit Opus 5.5, die fortgesetzte Abnahme der Phase 2 mit drei Sol-Subagenten. Die Paketbranches und Nachweise der Phasen 0 bis 2 sind lokal erhalten. Die zugehörigen Arbeitskopien sind entfernt.
+
+In Phase 3 lieferten drei Sol-Subagenten Dorfplan, Bewohner und Handel. Sie prüften anschließend Fest, Gemeinschaftstruhe und Store-Update. Die Integration verband die Lieferungen mit Welt, Baumeister und Spieloberfläche.
 
 | Paket | Arbeitskopie unter `plan/glimmertal/.lokal/worktrees/` | Branch | Port | Stand |
 | --- | --- | --- | --- | --- |
@@ -80,6 +84,13 @@ Jedes Paket wird im [Paketstand](glimmertal/arbeitspakete.md) abgehakt, jeder sp
 | 2I-W · Prüftor Wasserprobe | entfernt | `glimmer/2i-wasser` | 8012 | integriert am 02.12.2026, [Wasserprobe](glimmertal/berichte/2i-wasser/2026-12-02-01/BERICHT.md) |
 | 2I-H · Prüftor Hof im Browser | entfernt | `glimmer/2i-hof` | 8013 | integriert am 02.12.2026, [Hofprobe über vier Jahreszeiten](glimmertal/berichte/2i-hof/2026-12-02-01/BERICHT.md) |
 | 2U-N · Gegenstandssymbole | entfernt | `glimmer/2u-symbole` | 8014 | integriert am 02.12.2026, [Symbole und Ansichten](glimmertal/berichte/2u-symbole/2026-12-02-01/BERICHT.md) |
+| 3B · Lindhain | `3b`, anschließend für 3M genutzt | `glimmer/3b` | 8001 | `379f488` · [Ortsprüfung](glimmertal/berichte/3b/2026-12-03-01/README.md) |
+| 3D · Dorfbewohner und Alltag | `3d` | `glimmer/3d` | 8002 | `a41add1` · [Tageswege](glimmertal/berichte/3d/2026-12-03-02/BERICHT.md) |
+| 3K · Dorfläden | `3k` | `glimmer/3k` | 8003 | `f593d95` · [Sortimente und gemeinsame Kasse](glimmertal/berichte/3k/uebergabe.md) |
+| 3U · Dorf-Dialog | `3k`, für 3U mitgenutzt | `glimmer/3k` | 8003 | `a87d708` · [Desktop und Touch](glimmertal/berichte/3u/uebergabe.md) |
+| 3M · Gemeinschaftstruhe | `3b` | `glimmer/3m` | 8001 | `f436d0f` · [Bauplan und Truheninhalt](glimmertal/berichte/3m/README.md) |
+| 3I · Dorfabnahme und Store-Update | `3`, `3i-fest` und Hauptarbeitskopie | `glimmer/3`, `glimmer/3i-dorf`, `glimmer/3i-fest` | 8000, 8002, 8037 | `61c83bd` · 477 Modultests, 33 Browsertore und kontrolliertes Store-Update. [Abnahme](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md) |
+| 3I · Musterwelt für 4P | `3b` nach 3M | `glimmer/3i-musterwelt` | 8000 | `0620734` · [Store-Export mit zwei Truhen](glimmertal/berichte/3i-musterwelt/2026-12-03-01/README.md) |
 
 Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 
@@ -101,7 +112,7 @@ Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 - [x] Phase 1 · Fundament · lokal abgenommen am 02.12.2026, [Abnahmelauf](glimmertal/berichte/1i/2026-12-02-10/BERICHT.md). Die Geräteprobe 0T bleibt offen.
 - [ ] 1K · Erster gemeinsamer Spielabend am Hof, vor dem Ausbau von Hof und Dorf · lokaler Store-Test beider Rollen bestanden am 02.12.2026, [Abnahmelauf](glimmertal/berichte/1k/2026-12-02-01/BERICHT.md). Offen bleibt die Rückmeldung der Spielerinnen.
 - [x] Phase 2 · Hof · lokal abgenommen am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md)
-- [ ] Phase 3 · Dorf
+- [x] Phase 3 · Dorf · lokal abgenommen am 03.12.2026. [Abnahmelauf](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md)
 - [ ] Phase 4 · Prolog und Kapitel 1
 - [ ] Phase 5 · Kapitel 2–4
 - [ ] Phase 6 · Finale und danach
@@ -280,9 +291,10 @@ Der lokale Store-Test prüft beide Rollen, einmaligen Saatgutverbrauch und das B
 - [x] **Abnahme:** Das Paar kann nach der Hofprobe ein ganzes Spieljahr mit Anbau, Tieren, Küche und Verkauf verbringen. Lokal mit zwei Profilen geprüft am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md).
 
 ### Phase 3 · Dorf
-- **Inhalt:** Lindhain gebaut, die zwölf Bewohner mit Tagesablauf, Gespräche, Freundschaft, Läden, Aufträge, Feste.
-- [ ] **Baumeister in Lindhain.** Ein Haus samt Eingang versetzen, den Ort ablaufen und im lokalen Testspiel prüfen, ob die Bewohner den neuen Eingang finden.
-- [ ] **Abnahme:** Das Dorf lebt; jede Person hat einen Charakter und etwas zu erzählen.
+
+- **Inhalt.** Lindhain hat zwölf Bewohner mit Tagesablauf, Gesprächen, Freundschaft und Aufträgen sowie neun Läden und vier saisonale Feste.
+- [x] **Baumeister in Lindhain.** Heddas Haus ließ sich um 15 Blöcke versetzen und im Rundgang durch den neuen Eingang betreten. Im Koop fanden beide Profile Hedda abends vor dieser Tür. Lokal geprüft am 03.12.2026. [Dorf im Koop](glimmertal/berichte/3i/2026-12-03-05/3i-dorf.txt)
+- [x] **Dorfleben.** Alle zwölf Bewohner haben eigene Gespräche, Vorlieben und Aufträge. Am Blütenfest sprachen die Spielerfiguren mit Hedda und Fabius, erhielten gemeinsam Ruf und übergaben Heddas Auftrag profilübergreifend. Lokal geprüft am 03.12.2026. [Fest und Auftrag](glimmertal/berichte/3i/2026-12-03-05/3i-fest.txt) · [Gemeinschaftstruhe](glimmertal/berichte/3m/README.md)
 
 ### Phase 4 · Prolog und Kapitel 1
 - **Inhalt:** Bruchlandung, Glimmerfaden, Altwald, erster Schrein, Kampf und erster Wächter, Tagebuch, gemeinsame Entscheidungen, Formstab.
@@ -353,7 +365,7 @@ Die Fließregeln, der Baumeister und die Lichtstimmung sind abgestimmt. Für ihr
 
 #### Baumeister-Modus
 
-Im Startmenü der lokal installierten App führt **Baumeister → Hof Weidenhang → Bearbeiten** direkt in die 3D-Ansicht. Der Editor lässt sich allein benutzen. Über die Blockpalette kannst du einen Weg verlegen, ein Beet vergrößern oder den Bachlauf umgraben. Mit „Rundgang“ läufst du durch deinen Entwurf und kannst an derselben Stelle weiterbauen. Sobald Lindhain und weitere Orte hinzukommen, erscheinen sie in derselben Ortsauswahl.
+Im Startmenü der lokal installierten App öffnet **Baumeister** die Ortsauswahl mit **Hof Weidenhang** und **Dorf Lindhain**. Der ausgewählte Ort öffnet sich im 3D-Editor. Über die Blockpalette kannst du allein einen Weg verlegen, ein Beet vergrößern oder den Bachlauf umgraben. Mit „Rundgang“ läufst du durch deinen Entwurf und kannst an derselben Stelle weiterbauen. „Testwelt“ öffnet den gewählten Entwurf für beide Spielerinnen.
 
 - **Werkzeuge.** Die erste Fassung bietet Blöcke setzen, entfernen und Änderungen rückgängig machen oder wiederholen. Für Gebäude kommt eine rechteckige Auswahl hinzu. Beim Verschieben eines Hauses wandern die enthaltenen benannten Punkte wie Türen und Eingänge mit.
 - **Sichern.** „Entwurf sichern“ speichert den Bauplan lokal in IndexedDB. Beim nächsten Öffnen lädt der Editor den gesicherten Stand. Export und Import als versionierte JSON-Datei machen den Entwurf zwischen lokalen Profilen übertragbar und erlauben die spätere Übernahme in die mitgelieferten Ortsdaten.
@@ -382,6 +394,8 @@ Der lokale Testserver bindet sich an die Loopback-Adresse des Rechners (`python3
 | Zu zweit bauen | Beide Chrome-Profile installieren das Paket aus demselben lokalen Store und verbinden sich über die Lobby. Beide Figuren können laufen, abbauen und setzen. Ein Test an einer Teilstückgrenze prüft das sichtbare Ergebnis in beiden Fenstern. | ✅ lokal am 02.12.2026, [Lauf](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md). Beide Gastgeberrollen geprüft. |
 | Unterbrechung überstehen | Während des Bauens die Verbindung trennen. Die Uhr hält an. Nach dem Wiederverbinden stimmen gesetzte Blöcke und Materialmengen überein. Phase 1 erweitert den Test um dauerhaftes Speichern, Export/Import und den Start am Folgetag mit vertauschten Rollen. | ✅ lokal am 02.12.2026 für Phase 0 (Fenster geschlossen und Verbindung getrennt), [Lauf](glimmertal/berichte/0e/2026-12-02-03/BERICHT.md). ✅ Erweiterung der Phase 1 lokal am 02.12.2026: dauerhaftes Speichern, Export und Import, Start am Folgetag mit vertauschten Rollen, [Lauf](glimmertal/berichte/1i/2026-12-02-10/BERICHT.md). |
 | Hof und Wasser über den Store | Eine neue Welt gemeinsam bewirtschaften, den Bach umlenken und den Hof aus dem anderen Profil wieder eröffnen. | ✅ lokal am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md) |
+| Lindhain über den Store | Einer versetzten Haustür folgen, bei Rosweth einkaufen, auf dem Marktplatz feiern, einen Auftrag gemeinsam erfüllen und eine Truhe mit der anderen Figur nutzen. | ✅ lokal mit beiden Gastgeberrollen am 03.12.2026. [Abnahmelauf](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md) |
+| Bestehenden Hof auf 0.7 aktualisieren | Beide Profile aktualisieren Glimmertal im Store. Nach einem Offline-Neustart ist die selbst gesetzte Planke im alten Hof erhalten und Lindhain erreichbar. | ✅ lokal am 03.12.2026, 21 Prüfpunkte und 69 geprüfte Paketdateien je Profil. [Store-Update](glimmertal/berichte/3i-update/2026-12-03-05/protokoll.txt) |
 | Geräteprobe 0T am kleinen Hof | Desktop-Chrome und iPad Air (2022) mit Safari nutzen zwei verschiedene Internetanschlüsse und einen für beide erreichbaren HTTPS-Teststand. Beide eröffnen je einmal, wechseln für die Codes zum Messenger und messen die Zeit bis beide Figuren steuerbar sind (Ziel unter einer Minute). Je zehn Minuten laufen, getrennte Gebiete laden und auf dem iPad gezielt an einer Blockkante bauen. Zeit, Fehlversuche, Bildzeiten und Nachladeruckler festhalten. Messziele sind 60 Bilder/s am Desktop und 30 auf dem iPad. Scheitert die Direktverbindung, zeigen beide Lobbys den Fehlschlag und ermöglichen einen neuen Versuch. | offen, wartet auf Gerätetermin |
 | Desktop-Firefox ausprobieren | Ergänzend starten, beitreten und einen Block setzen. Für die Freigabe zählt der Durchlauf auf dem verbindlichen Testpaar. | offen |
 
@@ -427,7 +441,7 @@ Jede Phase setzt auf der lokal geprüften Vorphase auf. Die Angaben zu Dateien b
 | 1B · fableOS-Sicherung | P liefert die Sicherungsdaten, I verbindet sie mit Export und Einspielen in den Systemeinstellungen. | Zwei Welten und ein Entwurf über die Systemeinstellungen auf ein frisches Profil übertragen und eine Welt mit der bisherigen Partnerin weiterspielen. |
 | 1K · Erster gemeinsamer Spielabend | Kleine Testwelt mit Faden, Saatgut und einem Beet. | Beide Rollen im lokalen Store spielen, sichern und wieder öffnen. Die Rückmeldung der Spielerinnen zum gemeinsamen Abend gesondert auswerten. |
 | 2 · Hof und Wasser | `sim/` führt Felder, Tiere, Energie, Handwerk, Küche, Verkauf und Wasser. `content/` liefert Pflanzen, Tiere und Rezepte, `audio/` erzeugt die ersten Hofklänge. | Vier Jahreszeiten im beschleunigten Test. Gemeinsame Ernte und Verkauf werden je einmal verbucht. Ein gespeicherter Wasserlauf über eine Teilstückgrenze ist nach Gastgeberwechsel identisch. ✅ lokal am 02.12.2026, [Abnahmelauf](glimmertal/berichte/2i/2026-12-02-07/BERICHT.md) |
-| 3 · Dorf und Bewohner | `content/places/` und `content/people/` liefern Lindhain, Tagesabläufe und Gespräche. `sim/` ergänzt Ruf, Aufträge und Handel. Der Baumeister kann Gebäude samt benannten Punkten verschieben. | Alle zwölf Bewohner erreichen ihre vorgesehenen Tagesziele. Eine verschobene Haustür bleibt als Ziel erreichbar. Gemeinsam erworbener Ruf stimmt in beiden Profilen überein. |
+| 3 · Dorf und Bewohner | `content/places/` und `content/people/` liefern Lindhain, Tagesabläufe und Gespräche. `sim/` ergänzt Ruf, Aufträge und Handel. Der Baumeister kann Gebäude samt benannten Punkten verschieben. | ✅ Alle zwölf Tageswege, die verschobene Haustür und der gemeinsame Ruf sind lokal am 03.12.2026 geprüft. [Abnahme mit zwei Profilen](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md) |
 | 4 · Prolog und Altwald | `content/chapters/`, `sim/` und `ui/` verbinden Story-Stein, Glimmerfaden, Wächter, Tagebuch und Formstab. Die Migration trägt die neuen Kapitelorte und Auslöser in ältere Welten ein. | Frische Welt und bereits bebauter Hof aus Phase 2 durchlaufen den Prolog. Ein selbst gebauter Stall bleibt erhalten. Der Wurzelwächter ist auch als friedliches Rätsel abschließbar. |
 | 5 · Spiegelsee, Gebirge, Moor | Je Gegend ein Ort und ein Kapitelmodul. Die Spielregeln ergänzen Schleusen, Steinruf und Lichtsaat. Beide Spielweisen verwenden dieselben Fortschrittskennungen. | Jede Gabe im zugehörigen Kapitel erhalten, am Hof einsetzen und nach erneutem Laden weiterverwenden. Bei „Friedlich“ lassen sich alle drei Kapitel gemeinsam abschließen. |
 | 6 · Finale und Folgejahr | Himmelsinseln und Finale in `content/`, Blaupausen im Spiel in `sim/` und `ui/` sowie Feste und Nebengeschichten für das Folgejahr. | Ein Bauwerk kopieren und spiegeln. Nach dem Abspann die Gastgeberrolle wechseln, Hof und Himmelsinseln besuchen und ein Fest auslösen. |

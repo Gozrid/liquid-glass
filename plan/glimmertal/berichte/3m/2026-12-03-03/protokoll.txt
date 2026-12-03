@@ -1,0 +1,11 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/3m.mjs
+Profile: 3m-a, 3m-b (dauerhaft, frisch angelegt)
+Node v26.13.1 · 2026-12-03T08:14:53.659Z · 56 s
+OK   Werkbank zeigt den gesperrten Bauplan und beide Wege zur Freischaltung
+OK   Heddas abgeschlossener Auftrag schaltet den Bauplan in beiden Profilen frei
+OK   An der Werkbank entstehen zwei Gemeinschaftstruhen für zwölf Planken
+OK   Die zweite Truhe ist leer und eine belegte Truhe lässt sich nicht abbauen
+OK   Der Gast entnimmt die eingelagerte Möhrensaat und beide sehen den Rest
+OK   Beim Rollenwechsel bleiben getrennte Truheninhalte, Inventar und Bauplan erhalten
+Konsole: nichts Unerwartetes
+== 6 bestanden, 0 fehlgeschlagen
