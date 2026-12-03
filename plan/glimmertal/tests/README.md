@@ -80,6 +80,15 @@ node plan/glimmertal/tests/browser/3i-update.mjs 61c83bd
 
 Der zweite Aufruf installiert zuerst die Fassung 0.6 aus `beebe47` und dann die angegebene 0.7-Fassung. Dafür startet das Programm seinen eigenen Server auf Port 8037 und beendet ihn vor dem Offline-Neustart. [Abnahme und Belege](../berichte/3i/2026-12-03-05/BERICHT.md) · [Wiederholung des Updates](../berichte/3i-update/README.md)
 
+## Pixeloberfläche 3UI
+
+```sh
+node plan/glimmertal/tests/browser/3ui.mjs
+node plan/glimmertal/tests/browser/3ui.mjs --hochformat
+```
+
+Der lokale Store auf Port 8000 installiert die App in zwei frische Prüfprofile. Der Lauf lädt den [Hofexport aus 0.7](fixtures/saves/lindhain-0.7.glimmertal.world), verbindet die Profile und bedient Baumeister, Inventar und Dorfgespräch. Desktop und simuliertes Tablet erhalten eigene Bilder und Messwerte unter `berichte/3ui/<Laufkennung>/`. Die Option `--hochformat` dreht die simulierte Tablet-Fläche von 1180 × 820 auf 820 × 1180 CSS-Pixel. Die Phase-3-Prüfreihe enthält den Durchlauf im Querformat.
+
 ## Aufbau
 
 ```text

@@ -65,6 +65,9 @@ assets/js/os/store/
         │   └── editor.js             Palette, Auswahl, Platzieren und Rundgang
         ├── ui/
         │   ├── start.js          [I] Welt öffnen, beitreten, Baumeister starten
+        │   ├── theme.js          [I] gemeinsame Rahmen und Auswahlzustände
+        │   ├── pixels.js         [I] Pixelraster für Werkzeug- und Bedienzeichen
+        │   ├── valley.js         [I] Titelbild und Titelschrift
         │   ├── lobby.js          [N] Einladung, Antwort und Verbindungszustand
         │   ├── input.js          [U] Maus, Tastatur und Touch in Absichten übersetzen
         │   ├── hud.js            [U] Werkzeug, Schnellleiste, Energie und Meldungen
@@ -1318,3 +1321,9 @@ Am Festtag bleiben die Mitte des Marktplatzes und ein Ring von einer Zelle für 
 ### Gemeinschaftstruhe
 
 Heddas abgeschlossener Auftrag oder gemeinsamer Ruf 3 bei ihr schaltet `recipe.chest` für beide frei. Das Rezept verbraucht sechs Planken an der Werkbank. Eine platzierte Truhe verwendet `block.chest` am Ende der Palette. `chest.put` und `chest.take` schreiben das Inventar der handelnden Figur und das Fach in derselben Revision. `records.chest["x,y,z"]` enthält die Gegenstände genau dieser Truhe. Die letzte Entnahme entfernt den Eintrag. Direkter Abbau und bestätigte Bauvorschläge prüfen vor einer Änderung, ob das Fach leer ist. [Herstellung, Einlagerung und Rollenwechsel](berichte/3m/README.md)
+
+### 3UI · Pixeloberfläche (03.12.2026)
+
+Store-Fassung 0.7.1 verwendet Protokoll 5 und Weltformat 1. Das Startbild entsteht einmal beim Öffnen. Die Blockvorschauen in Schnellleiste, Baumeister und Inventar verwenden die Ober- und Seitenkacheln aus `render/atlas.js`. Die UI erzeugt jeden Würfel beim ersten Anzeigen des Materials und verwendet ihn anschließend wieder.
+
+Für Tagebuch und Karte aus 4U stehen innerhalb von `.glim` die Holztafel `.glim-board` und das vertiefte Feld `.glim-inset` zur Verfügung. Bedienelemente in der Tafel bekommen dieselben Materialkanten und denselben Tastaturfokus wie das Inventar. `--lit` bezeichnet den zweifarbigen Glimmerrahmen für die Auswahl. `ui/pixels.js` liefert die Bedienzeichen. Für ein Inventarbild setzen die Ansichten `swatchStyle(def)` auf den Bildträger und verwenden `itemSvg(def)` als Inhalt. [Lokale Store-Prüfung](tests/browser/3ui.mjs)

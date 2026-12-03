@@ -37,6 +37,7 @@
 // wirken sofort. Fokus auf einer Fläche mit [data-glim-ui][data-view] (Inventar, Gestenrad, Figuren-Editor) lässt alles
 // Gehaltene los.
 
+import { controlSvg } from './pixels.js';
 import { h, coarse } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 
@@ -103,7 +104,7 @@ style('glimmer-input', `
 .glim-touch-btn[data-act="jump"] { right: var(--R); bottom: var(--B); width: calc(var(--tb) * .9); height: calc(var(--tb) * .9); }
 .glim-touch-btn.small { width: 46px; height: 46px; top: calc(12px + var(--st)); font-size: 0; }
 .glim-touch-btn.small svg { width: 24px; height: 24px; }
-.glim-touch-btn.mid { width: var(--ts); height: var(--ts); font-size: 9px; letter-spacing: 0; font-weight: 650; gap: 1px; border-width: 1.5px; }
+.glim-touch-btn.mid { width: var(--ts); height: var(--ts); font-size: 10px; letter-spacing: 0; font-weight: 650; gap: 1px; border-width: 1.5px; }
 .glim-touch-btn.mid svg { width: calc(var(--ts) * .4); height: calc(var(--ts) * .4); }
 .glim-touch-btn[data-act="menu"] { right: calc(12px + var(--sr)); }
 .glim-touch-btn[data-act="camera"] { right: calc(66px + var(--sr)); }
@@ -128,24 +129,6 @@ style('glimmer-input', `
 .glim-touch-btn[data-act="undo"] { right: calc(228px + var(--sr)); }
 `);
 
-const ICONS = {
-  break: '<path d="M5 19 14 10"/><path d="M9.5 5.5c3-2 7-2 9.5.5-1.5-.4-3.6 0-5 1.2L17 10.3c1.2-1.4 1.6-3.5 1.2-5"/><path d="M12 8l4 4"/>',
-  place: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
-  jump: '<path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6" opacity=".55"/>',
-  camera: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
-  menu: '<path d="M5 7h14M5 12h14M5 17h14"/>',
-  up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
-  down: '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>',
-  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
-  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
-  mode: '<path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/>',
-  gesture: '<circle cx="12" cy="12" r="8.5"/><path d="M8.3 14.2c1 1.4 2.3 2.1 3.7 2.1s2.7-.7 3.7-2.1"/><path d="M9 9.6v.4M15 9.6v.4"/>',
-  inventory: '<path d="M5.5 9h13l-1 11h-11z"/><path d="M9 9V7.5a3 3 0 0 1 6 0V9"/><path d="M9.5 13.5h5"/>',
-  suggest: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" stroke-dasharray="2.6 2.4"/><path d="M12 9.2v5.6M9.2 12h5.6"/>',
-  accept: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z" opacity=".6"/><path d="M8.4 12.3l2.5 2.5 4.8-5"/>',
-  use: '<path d="M9 12.5V5.8a1.6 1.6 0 0 1 3.2 0v5.4"/><path d="M12.2 10.6a1.6 1.6 0 0 1 3.2 0v1.2"/><path d="M15.4 11.4a1.6 1.6 0 0 1 3.2 0v3.2A6 6 0 0 1 12.6 20.6h-.7a5.4 5.4 0 0 1-4.5-2.4L5.2 14.9a1.6 1.6 0 0 1 2.6-1.8L9 14.6"/>',
-  thread: '<path d="M4.5 19.5c2.6-.6 3.2-3.8 5.6-4.6 2.3-.8 3.2 1.6 5.1.2 1.7-1.3.9-4.3 1.6-5.6"/><circle cx="17.6" cy="6.2" r="2.4"/><path d="M17.6 1.6v1.2M22.2 6.2H21M14.2 6.2H13M20.9 2.9l-.8.8M14.3 2.9l.8.8"/>',
-};
 const LABELS = { break: 'Abbauen', place: 'Setzen', jump: 'Springen', camera: 'Kamera wechseln', menu: 'Menü',
   up: 'Hoch', down: 'Runter', undo: 'Zurücknehmen', redo: 'Wiederholen', mode: 'Art wechseln',
   gesture: 'Geste', inventory: 'Inventar', suggest: 'Vorschlag', accept: 'Annehmen', use: 'Benutzen', thread: 'Faden' };
@@ -389,7 +372,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
   /** size: '' groß · 'mid' mittel mit kurzer Beschriftung · 'small' nur Zeichen */
   function button(act, size = '') {
     return h('button.glim-touch-btn', { type: 'button', tabIndex: -1, dataset: { act }, 'aria-label': LABELS[act], class: size },
-      h('span', { html: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[act]}</svg>`, style: { display: 'contents' } }),
+      h('span', { html: controlSvg(act), style: { display: 'contents' } }),
       size === 'small' ? null : h('span', SHORT[act] || LABELS[act]));
   }
   const toggles = { suggest: false, thread: false };     // Zustand, den die Sitzung an den Flächen anzeigen lässt

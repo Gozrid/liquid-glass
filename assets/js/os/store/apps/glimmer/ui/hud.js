@@ -77,7 +77,8 @@
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
-import { itemSvg } from './item-icons.js';
+import { controlPath } from './pixels.js';
+import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { KEYS } from './input.js';
 
@@ -578,21 +579,12 @@ style('glimmer-hud', `
 .glim-inv button[hidden] { display: none; }
 `);
 
-const rgb = (c) => (Array.isArray(c) ? `rgb(${c[0]} ${c[1]} ${c[2]})` : 'transparent');
 
-/** Zeichen ohne Bilddateien: kleine Linienbilder (viewBox 24). */
-const CLOUD = '<path d="M7.4 16h9.4a3.4 3.4 0 0 0 .4-6.8 5.1 5.1 0 0 0-9.8 1.2A2.8 2.8 0 0 0 7.4 16z"/>';
-export const ICONS = Object.freeze({
-  sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"/>',
-  rain: `${CLOUD}<path d="M9 18.6l-1 2.2M12.6 18.6l-1 2.2M16.2 18.6l-1 2.2"/>`,
-  storm: `${CLOUD}<path d="M12.8 16.4l-2.2 3.2h3l-2 3"/>`,
-  snow: `${CLOUD}<path d="M9 19.4v.1M12.4 21.2v.1M15.8 19.4v.1" stroke-width="2.8"/>`,
-  fog: '<path d="M4 8.5h13M7 12.5h13M4 16.5h13"/>',
-  energy: '<path d="M13.4 2.4 5.6 13.4h5.6l-1 8.2 8.2-11.2h-5.7z"/>',
-  moon: '<path d="M19.6 14.6A8 8 0 1 1 9.4 4.4a6.4 6.4 0 0 0 10.2 10.2z"/>',
-});
+export const ICONS = Object.freeze(Object.fromEntries(
+  ['sun', 'rain', 'storm', 'snow', 'fog', 'energy', 'moon'].map((name) => [name, controlPath(name)])
+));
 const icon = (name, label = '') => h('span', { style: { display: 'contents' },
-  html: `<svg class="glim-hud-ico" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${ICONS[name] || ''}</svg>` });
+  html: `<svg class="glim-hud-ico" viewBox="-1 -1 10 10" shape-rendering="crispEdges" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${ICONS[name] || ''}</svg>` });
 const de = (n) => Math.round(n).toLocaleString('de-DE');
 
 export function mountHud(root, { blocks, onSlot = null, onWake = null, items = itemDef } = {}) {
@@ -715,7 +707,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, items = i
       h('section.glim-sum-trade', h('h3', 'Versandkiste'),
         sold.length ? h('div.glim-sum-sold', ...sold.map((s) => {
           const x = d(s.itemId);
-          return h('span', { dataset: { item: s.itemId, n: String(s.n) } }, h('span.glim-sum-sw', { class: x?.kind === 'block' ? 'is-block' : '', html: itemSvg(x), style: { '--c': rgb(x?.color) } }),
+          return h('span', { dataset: { item: s.itemId, n: String(s.n) } }, h('span.glim-sum-sw', { class: x?.kind === 'block' ? 'is-block' : '', html: itemSvg(x), style: swatchStyle(x) }),
             `${de(s.n)} × ${x?.name || s.itemId}`);
         })) : h('p', 'Gestern lag nichts in der Kiste.'),
         sold.length || earned ? h('div.glim-sum-earned', h('span.glim-hud-coin', { 'aria-hidden': 'true' }), `${de(earned)} Münzen verdient`) : null),
@@ -800,7 +792,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, items = i
           'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${count}`) : 'leer'}`, 'aria-pressed': String(i === active),
         },
         h('span.glim-hud-key', String(i + 1)),
-        d ? h('span.glim-hud-swatch', { class: d.kind === 'item' ? 'is-item' : '', html: itemSvg(d), style: { '--c': rgb(d.color) } }) : null,
+        d ? h('span.glim-hud-swatch', { class: d.kind === 'item' ? 'is-item' : '', html: itemSvg(d), style: swatchStyle(d) }) : null,
         d && !free ? h('span.glim-hud-count', String(count)) : null);
       }));
       if (moved || before !== slots[active]?.blockId) showName();
@@ -975,7 +967,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   const el = h('div.glim-inv', { hidden: true, dataset: { glimUi: '', view: 'inventory', open: 'false', sel: '' } }, box);
   root.append(el);
 
-  const swatch = (id) => { const d = def(id); return h('span.glim-inv-sw', { class: d?.kind === 'item' ? 'is-item' : '', dataset: { kind: d?.kind || '' }, html: itemSvg(d), style: { '--c': rgb(d?.color) } }); };
+  const swatch = (id) => { const d = def(id); return h('span.glim-inv-sw', { class: d?.kind === 'item' ? 'is-item' : '', dataset: { kind: d?.kind || '' }, html: itemSvg(d), style: swatchStyle(d) }); };
   const keyOf = (b) => (b?.dataset.act === 'item' ? `item:${b.dataset.item}` : b?.dataset.act === 'slot' ? `slot:${b.dataset.slot}` : b?.dataset.act || '');
   function render() {
     const focused = el.contains(document.activeElement) ? keyOf(document.activeElement) : '';

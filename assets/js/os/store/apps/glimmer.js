@@ -7,9 +7,10 @@
 import { h } from '../../../core/util.js';
 import { style } from '../../kit.js';
 import { createSession } from './glimmer/session.js';
+import './glimmer/ui/theme.js';
 
 style('glimmer', `
-.glim { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: #14233a; }
+.glim { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
 `);
 
 export default {

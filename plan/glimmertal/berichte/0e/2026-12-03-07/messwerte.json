@@ -1,0 +1,78 @@
+{
+  "base": "http://127.0.0.1:8019",
+  "when": "2026-12-03T10:16:52.507Z",
+  "shellMs": 970,
+  "connect": {
+    "ok": true,
+    "ms": 303
+  },
+  "statsA": {
+    "chunks": 576,
+    "pendingJobs": 0,
+    "triangles": 32009,
+    "frameMs": 0.3212977002166819,
+    "mode": "worker",
+    "why": "",
+    "queued": 0,
+    "inFlight": 0,
+    "discarded": 0,
+    "meshed": 576,
+    "errors": 0,
+    "gpu": {
+      "buffers": 327,
+      "vaos": 326,
+      "textures": 1,
+      "programs": 3,
+      "boxes": 4
+    },
+    "gpuBytes": 1662048,
+    "cpuBytes": 4362848,
+    "contextLosses": 0,
+    "disposed": false,
+    "water": {
+      "chunks": 4,
+      "meshes": 4,
+      "cells": 55,
+      "quads": 117
+    },
+    "props": 0,
+    "particles": 0,
+    "weather": "sun",
+    "shown": 576
+  },
+  "statsB": {
+    "chunks": 576,
+    "pendingJobs": 0,
+    "triangles": 34493,
+    "frameMs": 0.30642160327946877,
+    "mode": "worker",
+    "why": "",
+    "queued": 0,
+    "inFlight": 0,
+    "discarded": 0,
+    "meshed": 576,
+    "errors": 0,
+    "gpu": {
+      "buffers": 327,
+      "vaos": 326,
+      "textures": 1,
+      "programs": 3,
+      "boxes": 4
+    },
+    "gpuBytes": 1662048,
+    "cpuBytes": 4362848,
+    "contextLosses": 0,
+    "disposed": false,
+    "water": {
+      "chunks": 4,
+      "meshes": 4,
+      "cells": 55,
+      "quads": 117
+    },
+    "props": 0,
+    "particles": 0,
+    "weather": "sun",
+    "shown": 576
+  },
+  "refusedFetches": 1
+}

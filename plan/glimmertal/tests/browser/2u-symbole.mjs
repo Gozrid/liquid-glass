@@ -50,7 +50,7 @@ try {
           const slots = page.locator('.glim-hud-slot');
           checks.check('Gras als Block, daneben verschiedene Werkzeuge',
             await slots.nth(0).locator('svg').count() === 0 &&
-            await slots.nth(1).locator('path').getAttribute('d') !== await slots.nth(2).locator('path').getAttribute('d'));
+            await slots.nth(1).locator('path').first().getAttribute('d') !== await slots.nth(2).locator('path').first().getAttribute('d'));
           const bar = await page.locator(scope).boundingBox();
           checks.check('Schnellleiste mit neun Plätzen passt vollständig ins Fenster',
             await slots.count() === 9 && !!bar && bar.x >= 0 && bar.y >= 0 && bar.x + bar.width <= width && bar.y + bar.height <= height);

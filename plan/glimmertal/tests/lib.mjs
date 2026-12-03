@@ -159,8 +159,8 @@ async function prepare(ctx, { init = null } = {}) {
  * Ein frischer Kontext (leerer Speicher) im gestarteten Browser. → { ctx, page, logs, shot(file), close() }
  * tag kennzeichnet die Konsolenmeldungen dieses Kontexts, z. B. 'A: '.
  */
-export async function openContext(browser, { width = 1280, height = 800, tag = '', init = null } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+export async function openContext(browser, { width = 1280, height = 800, hasTouch = false, tag = '', init = null } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch });
   await prepare(ctx, { init });
   const page = await ctx.newPage();
   const logs = [];
@@ -172,13 +172,13 @@ export async function openContext(browser, { width = 1280, height = 800, tag = '
  * Ein dauerhaftes Testprofil unter plan/glimmertal/.lokal/profile/<name>/ – für Prüfungen, die den Browser wirklich schließen
  * und wieder öffnen. fresh: true leert das Profil vorher. → { ctx, page, logs, shot(file), close() }
  */
-export async function openProfile(name, { fresh = false, width = 1280, height = 800, tag = `${name}: `, init = null, headless = !process.env.HEADED, args = [] } = {}) {
+export async function openProfile(name, { fresh = false, width = 1280, height = 800, hasTouch = false, tag = `${name}: `, init = null, headless = !process.env.HEADED, args = [] } = {}) {
   const { chromium } = await playwright();
   const dir = path.join(PLAN, '.lokal/profile', name);
   if (fresh) fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   const ctx = await chromium.launchPersistentContext(dir, {
-    executablePath: chromium.executablePath(), headless, args: launchArgs(args), viewport: { width, height }, deviceScaleFactor: 1,
+    executablePath: chromium.executablePath(), headless, args: launchArgs(args), viewport: { width, height }, deviceScaleFactor: 1, hasTouch,
   });
   await prepare(ctx, { init });
   const page = ctx.pages()[0] || await ctx.newPage();

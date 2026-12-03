@@ -32,6 +32,7 @@
 // „Versetzen“ (Eingabetaste) samt seiner Anker als EIN zurücknehmbarer Schritt versetzen (moveChange aus draft.js). Die
 // Auswahl wandert mit. X oder „Aufheben“ verwirft sie. Marken: Ecken der Auswahl weiß, Ecken des Ziels gelb, Anker im Ziel.
 
+import { controlSvg } from '../ui/pixels.js';
 import { h } from '../../../../../core/util.js';
 import { style, download } from '../../../../kit.js';
 import { validatePlace, encodePlace, decodePlace, PLACE_FILE, inSize, placeToWorld, worldToPlace, posKey } from '../place-format.js';
@@ -69,32 +70,6 @@ const MSG_MS = 6000;
 const AIR = 'block.air';
 const WATER = 'block.water';
 
-const ICONS = {
-  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
-  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
-  mode: '<path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/>',
-  anchor: '<path d="M6 21V4"/><path d="M6 4h11l-2.5 3.5L17 11H6"/>',
-  save: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/>',
-  export: '<path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M5 15v5h14v-5"/>',
-  import: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 15v5h14v-5"/>',
-  reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/>',
-  test: '<path d="M7 4h10"/><path d="M9 4v6l-5 9a1 1 0 0 0 1 1.5h14a1 1 0 0 0 1-1.5l-5-9V4"/>',
-  back: '<path d="M15 5l-7 7 7 7"/>',
-  select: '<path d="M4 8V4h4"/><path d="M16 4h4v4"/><path d="M20 16v4h-4"/><path d="M8 20H4v-4"/><path d="M9 9h6v6H9z"/>',
-  'sel-a': '<path d="M5 19V5h14"/><circle cx="5" cy="5" r="2"/>',
-  'sel-b': '<path d="M19 5v14H5"/><circle cx="19" cy="19" r="2"/>',
-  'sel-top': '<path d="M5 20h14"/><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/>',
-  'sel-left': '<path d="M14 6l-6 6 6 6"/>',
-  'sel-right': '<path d="M10 6l6 6-6 6"/>',
-  'sel-fwd': '<path d="M6 14l6-6 6 6"/>',
-  'sel-back': '<path d="M6 10l6 6 6-6"/>',
-  'sel-up': '<path d="M12 19V5"/><path d="M7 10l5-5 5 5"/>',
-  'sel-down': '<path d="M12 5v14"/><path d="M7 14l5 5 5-5"/>',
-  'sel-move': '<path d="M5 12h14"/><path d="M15 8l4 4-4 4"/><path d="M5 6v12"/>',
-  'sel-clear': '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
-  'page-prev': '<path d="M14 6l-6 6 6 6"/>',
-  'page-next': '<path d="M10 6l6 6-6 6"/>',
-};
 
 style('glimmer-editor', `
 .glim-ed { position: absolute; inset: 0; z-index: 6; pointer-events: none; container-type: inline-size; color: #fff; font: 500 13px/1.25 system-ui, -apple-system, sans-serif; }
@@ -151,7 +126,7 @@ style('glimmer-editor', `
 `);
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-const icon = (name) => h('span', { html: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`, style: { display: 'contents' } });
+const icon = (name) => h('span', { html: controlSvg(name), style: { display: 'contents' } });
 
 export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBack = () => {}, onTestWorld = () => {} }) {
   const at = [origin[0], origin[1], origin[2]];

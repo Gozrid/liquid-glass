@@ -24,7 +24,7 @@ parser.add_argument('lauf', help='Neue Laufkennung unter berichte/<Phase>i/')
 parser.add_argument('pruefungen', nargs='*', help='Standard: alle Prüftore')
 args = parser.parse_args()
 if args.phase == '3':
-    gates.extend(['3i-dorf', '3i-fest', '3m', '3u'])
+    gates.extend(['3i-dorf', '3i-fest', '3m', '3u', '3ui'])
 selected = args.pruefungen or gates
 if args.lauf in {'.', '..'} or Path(args.lauf).name != args.lauf or any(g not in gates for g in selected):
     parser.error('Ungültige Laufkennung oder unbekannte Prüfung')

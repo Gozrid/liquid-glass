@@ -35,7 +35,7 @@
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
-import { itemSvg } from './item-icons.js';
+import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { thingDef, panelKeys, arrowFocus } from './hud.js';
 
@@ -163,7 +163,6 @@ style('glimmer-panels', `
 @media (prefers-reduced-motion: reduce) { .glim-pan button { transition: none; } }
 `);
 
-const rgb = (c) => (Array.isArray(c) ? `rgb(${c[0]} ${c[1]} ${c[2]})` : 'transparent');
 const TABS = [['sell', 'Verkaufen'], ['order', 'Bestellen'], ['collect', 'Abholen']];
 
 export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}, items = itemDef } = {}) {
@@ -184,7 +183,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   const el = h('div.glim-pan', { hidden: true, dataset: { glimUi: '', view: '', open: 'false', tab: '', sel: '', count: '' } }, box);
   root.append(el);
 
-  const sw = (id, sm = false) => { const d = defOf(id); return h('span.glim-pan-sw', { class: [d.kind === 'block' ? 'is-block' : '', sm ? 'sm' : ''].filter(Boolean).join(' '), html: itemSvg(d), style: { '--c': rgb(d.color) } }); };
+  const sw = (id, sm = false) => { const d = defOf(id); return h('span.glim-pan-sw', { class: [d.kind === 'block' ? 'is-block' : '', sm ? 'sm' : ''].filter(Boolean).join(' '), html: itemSvg(d), style: swatchStyle(d) }); };
   const chip = (id, text, cls = '') => h('span', { class: cls, dataset: { item: id } }, sw(id, true), text);
   const keyOf = (b) => (b ? [b.dataset.act, b.dataset.area || '', b.dataset.item || b.dataset.recipe || b.dataset.tab || ''].join(':') : '');
 

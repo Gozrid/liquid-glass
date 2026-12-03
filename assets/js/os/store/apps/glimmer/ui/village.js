@@ -3,10 +3,15 @@
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { arrowFocus, panelKeys, thingDef } from './hud.js';
-import { itemSvg } from './item-icons.js';
+import { itemSvg, swatchStyle } from './item-icons.js';
+import { personDef } from '../content/people/index.js';
+import { LOOKS } from '../content/looks.js';
 import { coinsText } from './panels.js';
 
 style('glimmer-village-panel', `
+.glim-village-face { display: grid; width: 52px; height: 52px; padding: 3px; flex: none; align-items: end;
+  background: #455e51; box-shadow: inset 2px 2px #8a9b79, inset -2px -2px #293e33; }
+.glim-village-face[hidden] { display: none; }
 .glim-village .glim-pan-box { width: min(620px, 100%); }
 .glim-village .glim-pan-head { flex-wrap: wrap; }
 .glim-village .glim-pan-head h2 { flex: 1 1 8rem; }
@@ -29,14 +34,30 @@ const CLOSED_TEXT = Object.freeze({
   out_of_reach: 'Geht näher heran, um zu handeln.',
 });
 
+// Das Porträt verwendet Frisur und Farben der Figur, die am Dorfweg steht.
+function portrait(look) {
+  const part = (d, field) => `<path d="${d}" fill="rgb(${LOOKS[field][look[field]].join(' ')})"/>`;
+  const hair = {
+    lang: 'M3 5h10v8h-2V7H5v6H3z', bob: 'M3 4h10v6h-2V6H5v4H3z',
+    dutt: 'M7 1h4v3H7z', zopf: 'M11 5h2v8h-2z', locken: 'M3 4h10v3h-2V6H8v1H6V6H3z',
+    kappe: 'M3 4h11v2H3z',
+  };
+  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">`
+    + part('M2 14h2v-2h8v2h2v2H2z', 'topColor')
+    + part('M7 10h3v3H7zM4 4h8v6h-1v1H5v-1H4z', 'skin')
+    + (look.hair === 'glatze' ? '' : part('M4 3h7v1h1v2H7V5H5v2H4z' + (hair[look.hair] || ''), 'hairColor'))
+    + part('M6 7h1v1H6zM10 7h1v1h-1z', 'eyes') + '</svg>';
+}
+
 export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = () => {} } = {}) {
   const title = h('h2');
+  const face = h('span.glim-village-face', { hidden: true, 'aria-hidden': 'true' });
   const purse = h('span.glim-pan-purse');
   const closeButton = h('button', { type: 'button', 'aria-label': 'Dorf-Dialog schließen', dataset: { act: 'close' } }, '×');
   const body = h('div.glim-pan-body');
   const notice = h('p.glim-village-status', { role: 'status' });
   const box = h('div.glim-pan-box', { role: 'dialog', 'aria-modal': 'true' },
-    h('header.glim-pan-head', {}, title, purse, closeButton), body, notice);
+    h('header.glim-pan-head', {}, face, title, purse, closeButton), body, notice);
   const el = h('div.glim-pan.glim-village', { hidden: true, dataset: { glimUi: '', view: 'village', open: 'false' } }, box);
   root.append(el);
 
@@ -92,7 +113,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       : buying && !affordable ? 'Zu wenig Münzen'
         : buying ? '' : `${itemCount(itemId)} im Inventar`;
     const def = defOf(itemId);
-    const icon = def ? h('span.glim-pan-sw', { 'aria-hidden': 'true', html: itemSvg(def) }) : null;
+    const icon = def ? h('span.glim-pan-sw', { 'aria-hidden': 'true', html: itemSvg(def), style: swatchStyle(def) }) : null;
     return button([
       icon,
       h('span.glim-village-offer', {}, h('b', {}, itemName(itemId)), h('span', {}, coinsText(price)),
@@ -136,6 +157,12 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const scrollTop = body.scrollTop;
 
     const label = conversation?.name || festival?.name || 'Lindhain';
+    if (face.dataset.person !== (conversation?.id || '')) {
+      const look = personDef(conversation?.id)?.look;
+      face.dataset.person = conversation?.id || '';
+      face.hidden = !look;
+      face.innerHTML = look ? portrait(look) : '';
+    }
     title.textContent = label;
     box.setAttribute('aria-label', label);
     purse.textContent = coinsText(data.coins ?? 0);

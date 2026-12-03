@@ -11,7 +11,7 @@ figcaption { font-weight: 600; margin-bottom: 4px; }
 .dunkel { background: #17212c; border-radius: 6px; }
 #stage { position: fixed; inset: 0; overflow: hidden; background: #567060; }
 </style></head>
-<body><main id="blatt"></main><div id="stage" class="win is-focused" data-app="glimmer" hidden></div>
+<body><main id="blatt"></main><div id="stage" class="win is-focused glim" data-app="glimmer" hidden></div>
 <script type="module">
 import { ITEMS } from '../../../../../assets/js/os/store/apps/glimmer/content/items.js';
 import { RECIPES } from '../../../../../assets/js/os/store/apps/glimmer/content/recipes.js';
@@ -19,6 +19,7 @@ import { createBlocks } from '../../../../../assets/js/os/store/apps/glimmer/con
 import { itemSvg } from '../../../../../assets/js/os/store/apps/glimmer/ui/item-icons.js';
 import { mountHud, mountInventory } from '../../../../../assets/js/os/store/apps/glimmer/ui/hud.js';
 import { mountPanels } from '../../../../../assets/js/os/store/apps/glimmer/ui/panels.js';
+import '/assets/js/os/store/apps/glimmer/ui/theme.js';
 
 const sheet = document.querySelector('#blatt');
 for (const item of ITEMS) {

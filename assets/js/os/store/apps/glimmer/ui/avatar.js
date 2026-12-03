@@ -20,12 +20,13 @@
 //   Fläche [data-glim-ui][data-view="gestures"], Knöpfe data-act="gesture" mit data-kind, Mitte data-act="close".
 //
 // randomLook(rand = Math.random) → Look   rein: gleichverteilt aus den Tabellen, geprüft
-// GESTURE_SIGNS   Zeichen je Gestenkennung (Text), unbekannte Gesten zeigen ihren Anfangsbuchstaben
+// GESTURE_SIGNS   Pixelzeichen je Gestenkennung (SVG), unbekannte Gesten zeigen ihren Anfangsbuchstaben
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { LOOKS, LOOK_FIELDS, defaultLook, validateLook, sameLook } from '../content/looks.js';
 import { GESTURES } from '../content/gestures.js';
+import { controlSvg } from './pixels.js';
 import { panelKeys } from './hud.js';
 
 /** Abschnitte des Editors in LOOK_FIELDS-Reihenfolge: Formen als Wahlknöpfe, Farben als große Farbfelder. */
@@ -36,9 +37,7 @@ const PARTS = [
 const FORMS = new Set(['body', 'hair', 'top']);
 const COLOR_NAMES = { skin: 'Hautton', hairColor: 'Haarfarbe', eyes: 'Augenfarbe', topColor: 'Farbe oben', bottomColor: 'Farbe unten' };
 
-export const GESTURE_SIGNS = Object.freeze({
-  wave: '👋', heart: '💖', thumbs: '👍', come: '👣', look: '👀', laugh: '😄', sit: '🪑', dance: '💃', hug: '🤗',
-});
+export const GESTURE_SIGNS = Object.freeze(Object.fromEntries(GESTURES.map(({ id }) => [id, controlSvg(id)])));
 
 export function randomLook(rand = Math.random) {
   const any = (n) => Math.min(n - 1, Math.floor(rand() * n));
@@ -56,7 +55,7 @@ const FOCUS = 'outline: 2.5px solid #ffe2a6; outline-offset: 2px;';
 style('glimmer-avatar', `
 .glim-av { position: absolute; inset: 0; z-index: 9; display: flex; overflow: auto; color: #f6f1e4; font: 500 14px/1.35 system-ui, -apple-system, sans-serif;
   background: radial-gradient(60% 40% at 30% 10%, rgba(255, 214, 130, .24), transparent 70%), linear-gradient(180deg, #14233a 0%, #1b3344 55%, #1d3f3a 100%);
-  touch-action: manipulation; -webkit-user-select: none; user-select: none; container-type: inline-size; }
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; container-type: size; }
 .glim-av-in { display: grid; grid-template-columns: minmax(220px, 36%) 1fr; gap: 18px; width: 100%; max-width: 1040px; margin: 0 auto; box-sizing: border-box;
   padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px)); }
 .glim-av-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 0; align-self: start; }
@@ -102,6 +101,12 @@ style('glimmer-avatar', `
 .glim-av-foot button { flex: 1 1 120px; padding: 0 18px; }
 .glim-av-foot button.main { background: #f3c76b; color: #1b2a36; border-color: #f3c76b; }
 .glim-av-foot button.main:not(:disabled):hover { background: #ffd98a; }
+@container (min-width: 701px) {
+  .glim-av-in { height: 100%; }
+  .glim-av-side, .glim-av-main { min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .glim-av-stage { flex: none; max-height: 47cqh; }
+  .glim-av-main { padding: 3px; margin: -3px; }
+}
 @container (max-width: 700px) {
   .glim-av-in { grid-template-columns: 1fr; }
   .glim-av-side { position: static; }
@@ -117,7 +122,7 @@ style('glimmer-avatar', `
 .glim-wheel-ring button { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   width: 84px; height: 84px; margin: -42px 0 0 -42px; padding: 0; border-radius: 50%; border: .5px solid rgba(255, 232, 180, .32); background: rgba(255, 244, 214, .12);
   color: inherit; font: inherit; transform: rotate(var(--a)) translateY(calc(min(420px, 92cqmin) * -.36)) rotate(calc(-1 * var(--a))); transition: background .15s, box-shadow .15s; }
-.glim-wheel-ring button span { font-size: 30px; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif; }
+.glim-wheel-ring button span { width: 28px; height: 28px; color: #ffda86; }
 .glim-wheel-ring button small { font-size: 11.5px; font-weight: 600; max-width: 80px; text-align: center; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 .glim-wheel-ring button i { position: absolute; right: 6px; top: 4px; font-size: 10px; font-style: normal; opacity: .6; }
 .glim-wheel-ring button:hover, .glim-wheel-ring button:focus-visible { background: rgba(255, 226, 166, .3); box-shadow: inset 0 0 0 2.5px #ffe2a6, 0 0 16px rgba(255, 226, 166, .5); }
@@ -269,7 +274,7 @@ export function mountGestureWheel(root, { gestures = GESTURES, onPick = () => {}
   const keys = list.map((g, i) => h('button', {
     type: 'button', dataset: { act: 'gesture', kind: g.id }, 'aria-label': `${g.name}${i < 9 ? ` (${i + 1})` : ''}`,
     style: { '--a': `${(360 / list.length) * i}deg` },
-  }, h('span', { 'aria-hidden': 'true' }, GESTURE_SIGNS[g.id] || g.name.slice(0, 1)), h('small', g.name), i < 9 ? h('i', String(i + 1)) : null));
+  }, h('span', { 'aria-hidden': 'true', html: GESTURE_SIGNS[g.id] }, GESTURE_SIGNS[g.id] ? null : g.name.slice(0, 1)), h('small', g.name), i < 9 ? h('i', String(i + 1)) : null));
   const mid = h('button.mid', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Ohne Geste schließen' }, h('b', 'Gesten'), h('small', 'Esc schließt'));
   const ring = h('div.glim-wheel-ring', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Gestenrad' }, mid, keys);
   const el = h('div.glim-wheel', { hidden: true, dataset: { glimUi: '', view: 'gestures', open: 'false' } }, ring);

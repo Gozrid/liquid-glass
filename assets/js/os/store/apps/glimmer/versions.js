@@ -2,7 +2,7 @@
 // Rein: keine Importe, läuft im Browser, im Worker und in Node. Eigentümer: Integration (I).
 
 /** Was diese Fassung selbst schreibt und spricht. `app` steht genauso im Store-Katalog (catalog/spiele.js). */
-export const VERSIONS = Object.freeze({ app: '0.7', protocol: 5, world: 1, place: 1, generator: 1 });
+export const VERSIONS = Object.freeze({ app: '0.7.1', protocol: 5, world: 1, place: 1, generator: 1 });
 
 /** Was diese Fassung lesen kann. Generator 0 ist die leere Prüfwelt (nur Luft), Generator 1 das Tal mit Hofplateau. */
 export const SUPPORTED = Object.freeze({

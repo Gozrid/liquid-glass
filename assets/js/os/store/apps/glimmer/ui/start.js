@@ -19,57 +19,63 @@
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 
-style('glimmer-start', `
-.glim-start { position: relative; display: grid; place-items: center; flex: 1; min-height: 0; overflow: auto; padding: 28px 20px;
-  background:
-    radial-gradient(60% 46% at 50% 30%, rgba(255, 214, 130, .34), transparent 70%),
-    radial-gradient(90% 60% at 50% 110%, rgba(48, 132, 108, .55), transparent 72%),
-    linear-gradient(180deg, #14233a 0%, #1b3344 46%, #1d3f3a 100%);
-  color: #f6f1e4; }
-.glim-start-box { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(420px, 100%); text-align: center; }
-.glim-stone { width: 74px; height: 74px; filter: drop-shadow(0 0 18px rgba(255, 210, 120, .75)); }
-.glim-stone path { fill: none; stroke: #ffe2a6; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
-.glim-stone .fill { fill: rgba(255, 214, 130, .28); }
-.glim-start h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: .01em; text-shadow: 0 2px 22px rgba(255, 205, 110, .5); }
-.glim-start p { margin: 0; max-width: 34ch; font-size: 13.5px; line-height: 1.45; color: rgba(246, 241, 228, .78); }
-.glim-start-list { display: flex; flex-direction: column; gap: 9px; width: 100%; margin-top: 8px; }
-.glim-start-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 9px 16px;
-  border: .5px solid rgba(255, 232, 180, .3); border-radius: 14px; background: rgba(255, 244, 214, .12); color: inherit; font: inherit; font-size: 15px; font-weight: 600; text-align: left;
-  transition: background .2s, transform .2s; }
-.glim-start-list button small { font-size: 11.5px; font-weight: 500; color: rgba(246, 241, 228, .66); text-align: right; }
-.glim-start-list button:not(:disabled):hover { background: rgba(255, 244, 214, .22); transform: translateY(-1px); }
-.glim-start-list button:not(:disabled):active { transform: scale(.985); }
-.glim-start-list button:disabled { opacity: .5; }
-.glim-start-list button:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
-.glim-start-stage { margin-top: 6px; font-size: 11.5px; color: rgba(246, 241, 228, .6); }
-.glim-worlds { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 4px; text-align: left; }
-.glim-worlds h2 { margin: 6px 2px 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(246, 241, 228, .62); }
-.glim-world { display: flex; align-items: center; gap: 8px; padding: 9px 10px 9px 14px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 14px; background: rgba(255, 244, 214, .1); }
-.glim-world-text { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px; }
-.glim-world-text b { font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-.glim-world-text small { font-size: 11.5px; color: rgba(246, 241, 228, .66); }
-.glim-world-text small.shared { color: #bfe6c8; }
-.glim-world button, .glim-new button, .glim-start-more button { min-height: 40px; padding: 6px 12px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 11px; background: rgba(255, 244, 214, .12); color: inherit; font: inherit; font-size: 13.5px; font-weight: 600; }
-.glim-world button.primary, .glim-new button.primary { background: #ffd27a; border-color: #ffd27a; color: #2a2210; }
-.glim-world button.quiet, .glim-start-more button { font-weight: 500; color: rgba(246, 241, 228, .82); }
-.glim-world button.danger { background: #e9866f; border-color: #e9866f; color: #2a1410; }
-.glim-world button:hover, .glim-new button:hover, .glim-start-more button:hover { filter: brightness(1.12); }
-.glim-world button:focus-visible, .glim-new button:focus-visible, .glim-new input:focus-visible, .glim-start-more button:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
-.glim-world-empty { margin: 0; padding: 10px 14px; border: .5px dashed rgba(255, 232, 180, .3); border-radius: 14px; font-size: 13px; color: rgba(246, 241, 228, .7); }
-.glim-new { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; padding: 10px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 14px; background: rgba(255, 244, 214, .1); }
-.glim-new input { flex: 1 1 150px; min-width: 0; min-height: 40px; padding: 6px 12px; border: .5px solid rgba(255, 232, 180, .4); border-radius: 11px; background: rgba(10, 18, 30, .5); color: inherit; font: inherit; font-size: 15px; }
-.glim-start-more { display: flex; justify-content: center; width: 100%; }
-.glim-start-note { margin: 0; font-size: 12.5px; color: #ffe2a6; }
-.glim-start-note[data-kind="error"] { color: #ffb4a2; }
-.glim-start-note:empty { display: none; }
-.glim-start [hidden] { display: none !important; }
-.glim-start-stage b { color: rgba(255, 226, 166, .9); font-weight: 600; }
-`);
+import { controlSvg } from './pixels.js';
+import { titleMark, valleyPicture } from './valley.js';
 
-const STONE = `<svg class="glim-stone" viewBox="0 0 24 24" aria-hidden="true">
-<path class="fill" d="M11.300 3.200 6.500 8.800l4.800 11.600z"/><path class="fill" d="M12.700 3.200l4.800 5.600-4.800 11.600z"/>
-<path d="M11.300 3.200 6.500 8.800l4.800 11.600zM12.700 3.200l4.800 5.600-4.800 11.600z"/><path d="M6.500 8.800h4.800M12.700 8.800h4.800"/>
-<path d="M3.200 5.200l1.400 1M20.800 5.200l-1.400 1M2.600 12.500h1.600M19.800 12.500h1.600"/></svg>`;
+style('glimmer-start', `
+.glim-start { position: relative; flex: 1; min-height: 0; overflow: auto; container: glim-start / inline-size;
+  background: #192923; color: #fff3d8; }
+.glim-start-box { height: 100%; min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(370px, 46%); }
+.glim-start-cover { position: relative; isolation: isolate; overflow: hidden; min-height: 0; background: #243b41;
+  display: flex; flex-direction: column; justify-content: space-between; padding: clamp(24px, 4cqw, 54px); }
+.glim-valley { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 63%; image-rendering: pixelated; }
+.glim-cover-head { display: grid; justify-items: start; gap: 12px; }
+.glim-cover-head > i { display: block; width: 38px; color: #ffce77; filter: drop-shadow(2px 2px #735c44); }
+.glim-cover-head svg { display: block; width: 100%; }
+.glim-start h1 { width: min(94%, 370px); position: relative; margin: 0; }
+.glim-start h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.glim-start p { margin: 0; }
+.glim-cover-head p { max-width: 34ch; font: 16px/1.5 Georgia, serif; color: #fff1d2; text-shadow: 0 1px 2px #152b30; }
+.glim-start-stage { max-width: 42ch; padding: 10px 12px; border-left: 3px solid #d5ad6c; background: #192d29ed;
+  color: #dfdfc9; font-size: 13px; line-height: 1.45; }
+.glim-start-stage b { display: block; margin-bottom: 3px; color: #f7d599; font: bold 13px/1.4 ui-monospace, monospace; }
+.glim-start-menu { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; align-items: stretch;
+  gap: 14px; padding: clamp(18px, 2.8cqw, 38px); border-left: 4px solid #826646;
+  background: repeating-linear-gradient(0deg,#27322c 0 2px,#2a352e 2px 44px,#2c382f 44px 46px); }
+.glim-start-list, .glim-worlds { display: grid; gap: 9px; }
+.glim-start h2 { margin: 0; color: #ebcb92; font: bold 13px/1.4 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .1em; }
+.glim-start button, .glim-start input { color: inherit; font: inherit; }
+.glim-start button { min-width: 44px; min-height: 44px; padding: 6px 12px; touch-action: manipulation; }
+.glim-start-list button { display: grid; grid-template-columns: 35px 1fr auto; grid-template-rows: auto auto; column-gap: 12px;
+  min-height: 55px; padding: 8px 14px; align-content: center; text-align: left; }
+.glim-start-list button i { grid-row: 1 / 3; align-self: center; width: 30px; color: #efc584; }
+.glim-start-list button i svg { display: block; width: 100%; }
+.glim-start-list button span { grid-column: 2; font-size: 16px; font-weight: 700; }
+.glim-start-list button small { grid-column: 2; font-size: 13px; color: #e6decb; }
+.glim-start-list button::after { content: ''; grid-area: 1 / 3 / 3 / 4; width: 6px; height: 6px; align-self: center;
+  border-top: 2px solid #d8c29b; border-right: 2px solid #d8c29b; transform: rotate(45deg); }
+.glim-world { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px; }
+.glim-world-text { display: flex; flex-direction: column; width: 100%; min-width: 0; margin-bottom: 3px; }
+.glim-world-text b { font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.glim-world-text small { font-size: 12px; line-height: 1.4; color: #d7d9c6; }
+.glim-world-text small.shared { color: #bdd9ad; }
+.glim-world-empty { padding: 12px; font-size: 14px; line-height: 1.4; }
+.glim-new { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; }
+.glim-new input { flex: 1 1 100%; width: 0; min-height: 44px; padding: 6px 12px; }
+.glim-start-more { display: flex; justify-content: start; }
+.glim-start-note { font-size: 14px; color: #ffe2a6; }
+.glim-start-note[data-kind="error"] { color: #ffb4a2; }
+.glim-start-note:empty, .glim-start [hidden] { display: none !important; }
+@container glim-start (max-width: 720px) {
+  .glim-start-box { height: auto; display: flex; flex-direction: column; }
+  .glim-start-cover { min-height: 190px; padding: 18px 22px; gap: 12px; }
+  .glim-cover-head { gap: 6px; } .glim-cover-head > i { display: none; }
+  .glim-start h1 { width: 210px; }
+  .glim-cover-head p { font-size: 14px; background: #1b3233de; padding: 3px 6px; }
+  .glim-start-stage { max-width: 48ch; font-size: 12px; }
+  .glim-start-menu { flex: 1; border-left: 0; border-top: 4px solid #826646; }
+}
+`);
 
 const WAYS = [
   ['open', 'Welt öffnen', 'Du lädst ein, die andere tritt bei'],
@@ -101,7 +107,7 @@ export function mountStart(root, {
     if (id === 'probe' && typeof fn !== 'function') return null;      // die Hofprobe gibt es nur, wenn die Sitzung sie anbietet
     const [text, sub] = labels[id] || [label, hint];
     return h('button', { type: 'button', disabled: typeof fn !== 'function', dataset: { way: id }, onclick: () => run(fn) },
-      h('span', text), h('small', typeof fn === 'function' ? sub : 'folgt'));
+      h('i', { 'aria-hidden': 'true', html: controlSvg(id) }), h('span', text), h('small', typeof fn === 'function' ? sub : 'folgt'));
   }));
 
   // ---------- neue Welt ----------
@@ -173,15 +179,13 @@ export function mountStart(root, {
 
   const el = h('div.glim-start', { dataset: { view: 'start' } },
     h('div.glim-start-box',
-      h('div', { html: STONE }),
-      h('h1', 'Glimmertal'),
-      h('p', 'Ein Tal, dessen Licht erlischt – und zwei, die es gemeinsam wieder zum Leuchten bringen.'),
-      rows,
-      list,
-      library ? form : null,
-      more,
-      note,
-      stage ? h('div.glim-start-stage', h('b', stage.label), stage.note ? ` · ${stage.note}` : '') : null));
+      h('div.glim-start-cover', valleyPicture(),
+        h('div.glim-cover-head',
+          h('i', { 'aria-hidden': 'true', html: controlSvg('crystal') }),
+          h('h1', h('span', 'Glimmertal'), h('i', { html: titleMark() })),
+          h('p', 'Ein Tal, dessen Licht erlischt – und zwei, die es gemeinsam wieder zum Leuchten bringen.')),
+        stage ? h('div.glim-start-stage', h('b', stage.label), stage.note) : null),
+      h('div.glim-start-menu', rows, list, library ? form : null, more, note)));
   root.append(el);
   (el.querySelector('[data-act="open-world"]:not(:disabled)') || list.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
 
