@@ -26,7 +26,7 @@
 //
 // View = { chapterId, chapterName, id, index (ab 1), count, title, text, role: 'light' | 'fetch' | null, final }
 
-import { threadActive, litCells } from '../content/thread.js';
+import { threadActive, litCells, lightsCell } from '../content/thread.js';
 import { knownItem } from '../content/items.js';
 import { AIR, actorInCell, blockDef, checkTarget, hasFields, isCell } from './building.js';
 import { eyeOf } from './movement.js';
@@ -34,7 +34,7 @@ import { inventoryOf, inventoryRecord, take } from './inventory.js';
 import { checkEncounter, encounterView, strike } from './encounters.js';
 
 export const STORY_OPS = Object.freeze(['threadOn', 'hasItem', 'count']);
-const STORY_OPS_V2 = [...STORY_OPS, 'questDone'];
+const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark'];
 /** Freischaltungen, die eine Weltvorlage nennen darf (technik.md 10.2). Nur anhängen. */
 export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab']);
 /** Größte Länge eines Schritttexts in Zeichen. */
@@ -95,6 +95,8 @@ function checkCond(when, field, blocks, extended) {
     if (!knownItem(blocks, when.itemId)) fail(`${field}.itemId`, 'unknown_item', `unbekannter Gegenstand ${JSON.stringify(when.itemId ?? null)}`);
     if (when.min !== undefined && !(isInt(when.min) && when.min >= 1)) fail(`${field}.min`, 'bad_cond', 'min muss eine ganze Zahl ab 1 sein');
     if (!['any', 'both'].includes(when.who)) fail(`${field}.who`, 'bad_cond', "who muss 'any' oder 'both' sein");
+  } else if (when.op === 'threadAtMark') {
+    onlyFields(when, ['op'], field);
   } else if (when.op === 'questDone') {
     onlyFields(when, ['op', 'personId'], field);
     if (!isId(when.personId)) fail(`${field}.personId`, 'bad_cond', 'ungültige Personen-ID');
@@ -251,6 +253,9 @@ export function validateChapter(chapter, { blocks, validatePlace = null, places 
     if (last && step.when !== null) fail(`${field}.when`, 'bad_next', 'der letzte Schritt ist das Ende: when null');
     if (!last && step.next !== steps[i + 1].id) fail(`${field}.next`, 'bad_next', `die Folge ist linear: next muss „${steps[i + 1].id}“ sein`);
 
+    if (step.when?.op === 'threadAtMark' && !step.mark) {
+      fail(`${field}.mark`, 'bad_mark', 'threadAtMark braucht einen Anker');
+    }
     if (extended) checkAgreement(step, field, blocks);
     if (step.mark !== undefined) {
       const m = step.mark;
@@ -277,6 +282,10 @@ function holds(when, view, mark = null) {
       }
       return false;
     }
+    case 'threadAtMark':
+      return Boolean(view.records.ability?.thread) && Object.entries(view.records.thread ?? {}).some(
+        ([id, thread]) => lightsCell(thread, view.actors[id]?.pos, mark),
+      );
     case 'hasItem': {
       const min = when.min ?? 1;
       const ids = Object.keys(view.actors);
