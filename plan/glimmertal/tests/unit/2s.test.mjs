@@ -478,9 +478,8 @@ test('Registrierung: Ruhe in baseRules, Gründe aus 11.2 in Vertragsreihenfolge 
   assert.deepEqual(Object.keys(restRules), ['rest.start', 'rest.stop']);
   assert.ok(Object.isFrozen(restRules) && Object.isFrozen(baseRules));
   for (const kind of Object.keys(restRules)) assert.equal(baseRules[kind], restRules[kind], kind);
-  assert.deepEqual(REASONS.slice(19), ['too_early', 'no_energy', 'no_tool', 'no_water', 'not_needed', 'not_ripe', 'wrong_season', 'not_ready',
+  assert.deepEqual(REASONS.slice(19, 33), ['too_early', 'no_energy', 'no_tool', 'no_water', 'not_needed', 'not_ripe', 'wrong_season', 'not_ready',
     'no_room', 'no_station', 'unknown_recipe', 'no_coins', 'not_for_sale', 'full']);
-  assert.equal(REASONS.length, 33);
   assert.equal(new Set(REASONS).size, REASONS.length);
   assert.ok(Object.isFrozen(REASONS));
   assert.equal(daySystem.id, 'day');

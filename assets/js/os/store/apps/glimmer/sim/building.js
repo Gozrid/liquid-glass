@@ -18,7 +18,7 @@
 //   ghostKey(pos) → 'x,y,z'
 //   buildingRules = { 'block.set', 'block.remove', 'ghost.set', 'ghost.remove', 'ghost.accept', 'ghost.clear' }
 //     block.set { pos, blockId }     wie 8.4; ein Vorschlag auf der Zelle verschwindet in derselben Revision
-//     block.remove { pos }           wie 8.4; der gutgeschriebene Block kommt auf den ersten freien Platz der Leiste (9.7)
+//     block.remove { pos }           wie 8.4; belegte Gemeinschaftstruhe: chest_not_empty. Auf die Leiste nach 9.7.
 //     ghost.set { pos, blockId }     fester Block, Zelle in Grenzen, Reichweite und leer, kein Material nötig
 //     ghost.remove { pos }           jede Figur darf jeden Vorschlag entfernen
 //     ghost.accept { pos }           wie block.set mit dem Block des Vorschlags; Block, Material und Vorschlag in einer Revision
@@ -124,6 +124,9 @@ export const buildingRules = Object.freeze({
     const id = ctx.world.getBlock(...pos);
     if (id === AIR) return { reject: 'nothing_there' };
     if (!blockDef(ctx, id)?.breakable) return { reject: 'not_breakable' };
+    if (id === 'block.chest' && Object.keys(ctx.state.records.chest?.[ghostKey(pos)]?.items ?? {}).length) {
+      return { reject: 'chest_not_empty' };
+    }
     return {
       blocks: [{ pos: [...pos], blockId: AIR }],
       records: [inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), id, 1), id))],

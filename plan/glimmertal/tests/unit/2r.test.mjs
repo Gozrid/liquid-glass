@@ -42,8 +42,7 @@ const layer = (id, kind) => atlas.layerOf[N[id] * 3 + kind];
 const fdist = (a, b) => Math.hypot(a.mean[0] - b.mean[0], a.mean[1] - b.mean[1], a.mean[2] - b.mean[2]) + Math.abs(a.std - b.std) + 255 * Math.abs(a.cover - b.cover);
 
 test('Stile: jeder neue Block hat seinen Stil (Kennung ohne block.), jeder Stil ist bekannt', () => {
-  assert.equal(blocks.list.length, 34);
-  for (const id of NEW) {
+  for (const id of [...NEW, 'block.chest']) {
     const st = styleOf(blocks.list[N[id]]);
     assert.equal(st, id.slice(6), id);
     assert.ok(STYLES.has(st), `${st} in STYLES`);

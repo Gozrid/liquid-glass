@@ -47,7 +47,7 @@ const DIRT = [134, 96, 67];
 /** Stile mit eigener Kachel; def.style darf einen davon nennen. */
 export const STYLES = new Set(['lantern', 'grass', 'stone', 'wood', 'glass', 'water', 'dirt', 'sand', 'leaves', 'soil', 'sown', 'seeds', 'plain',
   'gravel', 'log', 'cobble', 'brick', 'roof', 'thatch', 'hay', 'fence', 'ore_copper', 'ore_iron', 'bed', 'crate', 'trough', 'hive', 'table',
-  'workbench', 'oven', 'stove', 'forge', 'loom', 'barrel']);
+  'workbench', 'oven', 'stove', 'forge', 'loom', 'barrel', 'chest']);
 
 /** Stil einer Blockdefinition: def.style, sonst aus der Kennung (block.grass → grass); unbekannte Kennungen zeichnen schlicht. */
 export function styleOf(def) {
@@ -587,6 +587,21 @@ Object.assign(painters, {
     g.rect(2, 9, 5, 13, (x, y) => g.set(x, y, CREAM, y === 10 || y === 12 ? (x > 2 && x < 5 ? 0.45 : 1) : 1));
     return g.out(size);
   },
+  chestSide(size, c, r) {
+    const g = grid16();
+    planks(g, r, c, { h: 4 });
+    const iron = [77, 82, 88];
+    for (const x of [1, 13]) g.rect(x, 0, x + 1, 15, (u, y) => g.set(u, y, iron, y % 6 === 1 ? 1.4 : 1));
+    g.rect(0, 5, 15, 5, (x, y) => g.set(x, y, iron, 0.63));
+    g.rect(6, 4, 9, 8, (x, y) => g.set(x, y, [199, 157, 70], x === 7 && y >= 6 ? 0.43 : 1));
+    return g.out(size);
+  },
+  chestTop(size, c, r) {
+    const g = grid16();
+    planks(g, r, c, { h: 4, light: 1.12 });
+    for (const x of [1, 13]) g.rect(x, 0, x + 1, 15, (u, y) => g.set(u, y, [85, 91, 94], y % 6 === 1 ? 1.35 : 1));
+    return g.out(size);
+  },
   troughTop(size, c, r) {
     const g = grid16();
     const FEED = [210, 180, 96];
@@ -803,6 +818,7 @@ const FACES = {
   fence: { top: 'fenceTop', side: 'fenceSide', bottom: 'fenceTop' },
   bed: { top: 'bedTop', side: 'bedSide', bottom: 'woodDark' },
   crate: { top: 'crateTop', side: 'crateSide', bottom: 'woodDark' },
+  chest: { top: 'chestTop', side: 'chestSide', bottom: 'woodDark' },
   trough: { top: 'troughTop', side: 'troughSide', bottom: 'woodDark' },
   hive: { top: 'hiveTop', side: 'hiveSide', bottom: 'woodDark' },
   table: { top: 'tableTop', side: 'tableSide', bottom: 'tableBottom' },

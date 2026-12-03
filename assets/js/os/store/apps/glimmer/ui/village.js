@@ -67,12 +67,13 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
           { personId, itemId: gift.itemId }, itemCount(gift.itemId) < 1) : null));
   }
 
-  function questCard(personId, quest) {
+  function questCard(personId, quest, blueprint) {
     const { request, reward, stage } = quest;
     const complete = stage === 'completed';
     return h('section.glim-village-card', {},
       h('h3', {}, quest.title),
       h('p', {}, complete ? (quest.done || 'Auftrag abgeschlossen.') : quest.text),
+      blueprint ? h('p.glim-village-details', {}, blueprint) : null,
       complete ? null : [
         request ? h('p.glim-village-details', {}, `Benötigt ${amountText(request)}`) : null,
         reward ? h('p.glim-village-details', {}, `Belohnung ${amountText(reward)}`) : null,
@@ -126,7 +127,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
 
   function render() {
     const { conversation, shop, festival } = data;
-    const next = JSON.stringify([view, conversation, shop, festival, data.festivalParticipated, data.items, data.coins]);
+    const next = JSON.stringify([view, conversation, shop, festival, data.blueprint, data.festivalParticipated, data.items, data.coins]);
     if (notice.textContent !== (data.notice || '')) notice.textContent = data.notice || '';
     if (next === signature) return;
     signature = next;
@@ -142,7 +143,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     body.replaceChildren(
       ...[
         conversation && conversationCard(conversation),
-        conversation?.quest && questCard(conversation.id, conversation.quest),
+        conversation?.quest && questCard(conversation.id, conversation.quest, data.blueprint),
         festival && festivalCard(festival),
         shop && shopCard(shop),
       ].filter(Boolean),

@@ -71,7 +71,9 @@ test('Meldungen: jeder Grund aus 11.2 als ein Satz, unterscheidbar, ohne Tastenn
     assert.doesNotMatch(t, /\b(Q|T|E|Taste|Klick)\b/, `${c}: ohne Tastennamen (gilt für Computer und Touch)`);
   }
   assert.equal(new Set(texts).size, NEW_REASONS.length, 'unterscheidbar');
-  assert.deepEqual(Object.keys(hud.REASONS).slice(-NEW_REASONS.length), NEW_REASONS, 'angehängt in der Reihenfolge aus 11.2');
+  const keys = Object.keys(hud.REASONS);
+  const start = keys.indexOf(NEW_REASONS[0]);
+  assert.deepEqual(keys.slice(start, start + NEW_REASONS.length), NEW_REASONS, 'Reihenfolge aus 11.2');
   for (const c of [...SIM_REASONS, ...NEW_REASONS]) assert.notEqual(hud.reasonText(c), c, `${c}: übersetzt`);
   assert.doesNotMatch(hud.reasonText('nothing_there'), /Abbauen/, 'nothing_there gilt seit Phase 2 auch für Bett, Kiste, Trog, Tier, Lieferung');
   assert.equal(hud.reasonText('out_of_reach'), 'Zu weit weg.', 'bisherige Meldungen bleiben');
