@@ -196,7 +196,7 @@ test('validateChapter: kaputte Kapitel nennen Feld und Grund', () => {
   // Kapitel und Weltvorlage
   assert.throws(() => Story.validateChapter(null, { blocks }), (e) => e.reason === 'not_object');
   fails((ch) => { ch.id = 'Faden Probe'; }, 'id', 'bad_id');
-  fails((ch) => { ch.format = 2; }, 'format', 'unsupported_format');
+  fails((ch) => { ch.format = 999; }, 'format', 'unsupported_format');
   fails((ch) => { ch.name = ''; }, 'name', 'bad_name');
   fails((ch) => { ch.extra = 1; }, 'extra', 'unknown_field');
   fails((ch) => { ch.world.seed = -1; }, 'world.seed', 'bad_world');

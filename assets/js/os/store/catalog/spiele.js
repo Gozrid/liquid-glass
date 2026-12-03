@@ -100,6 +100,7 @@ export default [
       'glimmer/save/db.js', 'glimmer/save/drafts.js', 'glimmer/save/codec.js', 'glimmer/save/migrations.js', 'glimmer/save/world-store.js', 'glimmer/save/backup.js',
       'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/builder/editor.js', 'glimmer/content/places/weidenhang.js', 'glimmer/content/places/stollen.js', 'glimmer/content/places/lindhain.js', 'glimmer/content/people/index.js',
       'glimmer/content/blocks.js', 'glimmer/content/catalog.js', 'glimmer/content/looks.js', 'glimmer/content/gestures.js', 'glimmer/content/items.js', 'glimmer/content/thread.js', 'glimmer/content/farm.js', 'glimmer/content/recipes.js', 'glimmer/content/chapters/fadenprobe.js',
+      'glimmer/content/chapters/prolog.js', 'glimmer/content/chapters/altwald.js', 'glimmer/content/places/altwald.js', 'glimmer/sim/encounters.js',
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/chunks.js', 'glimmer/world/light.js', 'glimmer/world/collision.js',
       'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js', 'glimmer/sim/clock.js', 'glimmer/sim/building.js', 'glimmer/sim/thread.js', 'glimmer/sim/farm.js', 'glimmer/sim/story.js',
       'glimmer/sim/water.js', 'glimmer/sim/crafting.js', 'glimmer/sim/trade.js', 'glimmer/sim/village.js',

@@ -27,6 +27,9 @@ import weidenhang, { WEIDENHANG_ORIGIN } from './places/weidenhang.js';
 import stollen, { STOLLEN_ORIGIN } from './places/stollen.js';
 import lindhain, { LINDHAIN_ORIGIN } from './places/lindhain.js';
 import fadenprobe from './chapters/fadenprobe.js';
+import prolog from './chapters/prolog.js';
+import altwaldChapter from './chapters/altwald.js';
+import altwald, { ALTWALD_ORIGIN } from './places/altwald.js';
 import { SEED_SOURCES } from './farm.js';
 import { timeOf } from '../sim/clock.js';
 
@@ -91,6 +94,21 @@ export function playablePlaces({ places, bounds, generator }) {
 }
 
 export const CHAPTERS = Object.freeze({ fadenprobe });
+
+/** Reihenfolge im Tagebuch. Die Hofprobe hat ihre eigene Welt und ihren eigenen Fortschritt. */
+export const STORY_CHAPTERS = Object.freeze({ prolog, altwald: altwaldChapter });
+
+export function storyWorld() {
+  const start = worldStart();
+  const story = Object.fromEntries(Object.values(STORY_CHAPTERS).map((chapter) => [
+    chapter.id, { step: chapter.steps[0].id, done: [] },
+  ]));
+  return {
+    ...start,
+    places: [...worldPlaces(), { origin: [...ALTWALD_ORIGIN], place: altwald }],
+    records: { ...start.records, story },
+  };
+}
 
 export function chapterOf(checkpoint) {
   const story = checkpoint?.records?.story;
