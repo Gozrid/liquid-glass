@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Spiegelsee · Prüfszene</title>
+<style>
+  body { margin: 24px auto; padding: 0 16px; max-width: 930px; background: #101f26; color: #eef4ed; font: 16px system-ui; }
+  main { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  canvas { width: min(100%, 450px); height: auto; background: #19313a; cursor: crosshair; }
+  #controls { flex: 1 1 320px; }
+  h1, h2, p { margin: 0 0 12px; }
+  fieldset { margin: 0 0 12px; border: 1px solid #6b8a8c; }
+  button, select { margin: 4px; padding: 6px 10px; font: inherit; }
+</style>
+<h1>Was der See vergisst</h1>
+<main>
+  <canvas id="map" width="450" height="522" aria-label="Ufer, Schleuse und Steg bis zum versunkenen Dorf"></canvas>
+  <section id="controls">
+    <h2 id="step"></h2>
+    <p id="text"></p>
+    <label>Figur auf der Karte <select id="slot"><option value="1">1</option><option value="2">2</option></select></label>
+    <p>Klickt auf ein Zielfeld in derselben Reihe oder Spalte. Die Figur läuft bis zum Feld oder zu einem Hindernis.</p>
+    <label><input id="peaceful" type="checkbox"> Friedlich spielen</label>
+    <p><output id="result" aria-live="polite"></output></p>
+    <div id="actions"></div>
+    <button id="resume">Spielstand neu laden</button>
+  </section>
+</main>
+<script type="module" src="./5see.js"></script>
+</html>

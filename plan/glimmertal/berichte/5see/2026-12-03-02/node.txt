@@ -1,0 +1,13 @@
+✔ Ortsdatei ist kanonisch; Ufer und Tore liegen richtig in der 0.8-Musterwelt (51.737333ms)
+✔ Der abgeschlossene Altwald ist Voraussetzung für den Kapitelstart (26.035625ms)
+✔ Zwei Zustimmungen auf derselben Seite genügen nicht; eine alte Zustimmung erfordert erneute Reichweite (95.235459ms)
+✔ Beide Uferhebel, offener Steg und gespeicherte Wasserform (friedlich) (181.203083ms)
+✔ Beide Uferhebel, offener Steg und gespeicherte Wasserform (abwechselnd) (170.821875ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 671.583167
