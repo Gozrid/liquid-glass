@@ -13,7 +13,7 @@
 //       Was „Benutzen“ jetzt tut, in der Reihenfolge aus 11.11. target = { hit, blockId } oder null, held = Kennung in der
 //       Hand, seed = Saat für das nächste Feld (Hand, sonst erste im Bestand), records = bestätigte Datensätze, today = Spieltag.
 //       Use = { kind, payload, verb, what? }                 Aktion für request(kind, payload)
-//           | { panel: 'crate', pos, verb }                  Kistentafel öffnen
+//           | { panel: 'crate' | 'chest', pos, verb }        Versandkiste oder Gemeinschaftstruhe öffnen
 //           | { panel: 'craft', pos, station, verb }         Herstelltafel an der Station öffnen
 //           | { none: true }                                 hier gibt es heute nichts mehr zu tun (Tier schon gestreichelt)
 //       verb und what sind die Worte für den Hinweis am Fadenkreuz („Gießen“, „Säen · Möhrensaat“).
@@ -27,6 +27,7 @@
 
 import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, stageOf, animalPose, weatherOf, wetsFields } from './content/farm.js';
 import { itemDef } from './content/items.js';
+import { CHEST_BLOCK } from './content/blocks.js';
 import { stationOf, toolOf } from './content/recipes.js';
 import { calendarOf } from './sim/clock.js';
 
@@ -94,6 +95,7 @@ export function useOf({ target = null, animal = null, waterCell = null, held = n
     const id = target.blockId;
     if (id === 'block.water' && canTakesWater(inventory, records, actorId)) return { kind: 'can.fill', payload: { pos }, verb: 'Kanne füllen' };
     if (id === 'block.bed') return { kind: 'rest.start', payload: { pos }, verb: 'Schlafen' };
+    if (id === CHEST_BLOCK) return { panel: 'chest', pos, verb: 'Truhe öffnen' };
     if (id === 'block.crate') return { panel: 'crate', pos, verb: 'Kiste öffnen' };
     const station = stationOf(id);
     if (station) return { panel: 'craft', pos, station, verb: 'Herstellen', what: station.name };

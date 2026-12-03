@@ -14,9 +14,8 @@ const HOF = ['water', 'dirt', 'sand', 'gravel', 'log', 'cobble', 'brick', 'roof'
 
 test('Blöcke des Hofs: Index 8 bis 33 in fester Reihenfolge, Stil gleich Kennung', () => {
   const blocks = B.createBlocks();
-  assert.equal(blocks.list.length, 34);
   assert.deepEqual(blocks.list.slice(0, 8).map((b) => b.id), ['block.air', 'block.grass', 'block.stone', 'block.plank', 'block.lantern', 'block.soil', 'block.soil_sown', 'block.seeds'], 'bestehende Indizes bleiben');
-  assert.deepEqual(blocks.list.slice(8).map((b) => b.id), HOF.map((n) => `block.${n}`));
+  assert.deepEqual(blocks.list.slice(8, 34).map((b) => b.id), HOF.map((n) => `block.${n}`));
   for (const name of HOF) {
     const def = blocks.list[blocks.index[`block.${name}`]];
     assert.equal(def.style, name, name);

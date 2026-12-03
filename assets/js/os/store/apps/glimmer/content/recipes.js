@@ -1,4 +1,4 @@
-// recipes.js — Glimmertal: Werkzeuge, Waren, Stationen, Rezepte und Bestellkatalog als stabile Tabellen. Rein, keine Importe,
+// recipes.js — Glimmertal: Werkzeuge, Waren, Stationen, Rezepte und Bestellkatalog als stabile Tabellen. Reine Daten und Abfragen,
 // in Node ladbar. Eigentümer: Herstellen und Verkaufen (K). Vertrag: technik.md 11.5. Die Integration hat mit dem Basis-Commit
 // der Phase 2 die Werkzeugtabelle angelegt, K ergänzt alles Weitere. Kennungen stehen in Spielständen (Inventare,
 // records.station[…].recipeId): Tabellen wachsen nur am Ende, keine Kennung wird umbenannt oder entfernt.
@@ -23,7 +23,20 @@
 // item.wool, item.honey, item.feed, Blöcke) oder eigene Einträge aus GOODS. Glimmer-Werkzeuge stehen in TOOLS, ihr Rezept
 // folgt mit der Geschichte. Eisenerz liegt noch nicht auf dem Hof, es folgt mit dem Kammgebirge (11.13).
 
+import { CHEST_BLOCK } from './blocks.js';
+
 const freeze = (v) => Object.freeze(v);
+const CHEST_RECIPE = 'recipe.chest';
+const CHEST_REPUTATION = 3;
+export const CHEST_PLAN_HINT = `Bauplan ab gemeinsamem Ruf ${CHEST_REPUTATION} bei Hedda oder nach ihrem Auftrag „Ein Platz für die Ernte“.`;
+
+export function chestPlanUnlocked(records) {
+  const reputation = records?.villageReputation?.hedda?.value;
+  return records?.villageQuest?.hedda?.stage === 'completed' ||
+    (Number.isSafeInteger(reputation) && reputation >= CHEST_REPUTATION);
+}
+
+export const recipeLock = (id, records) => id === CHEST_RECIPE && !chestPlanUnlocked(records) ? CHEST_PLAN_HINT : '';
 
 export const TIERS = freeze(['wood', 'copper', 'iron', 'glimmer']);
 
@@ -159,6 +172,7 @@ export const RECIPES = freeze([
   // Fass: mit Wartezeit (craft.start, craft.collect)
   recipe('food.sauerkraut', 'Sauerkraut', 'barrel', { [C('cabbage')]: 2 }, { [F('sauerkraut')]: 1 }, 3),
   recipe('food.goat_cheese', 'Ziegenkäse', 'barrel', { [GOAT]: 2 }, { [F('goat_cheese')]: 1 }, 4),
+  recipe('chest', 'Gemeinschaftstruhe', 'workbench', { [PLANK]: 6 }, { [CHEST_BLOCK]: 1 }),
 ]);
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));

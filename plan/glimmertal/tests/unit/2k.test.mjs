@@ -368,7 +368,7 @@ test('craft.make: count, von Hand mit beliebigem pos, neue Posten auf die Leiste
 
 test('jedes Rezept einmal herstellen: Zutaten genau verbraucht, Ergebnis genau erhalten', () => {
   for (const r of R.RECIPES) {
-    const h = host({ records: inventory({ ...r.in }), day: 3 });
+    const h = host({ records: { ...inventory({ ...r.in }), villageQuest: { hedda: { stage: 'completed', day: 1 } } }, day: 3 });
     const pos = r.station ? AT[r.station] : undefined;
     if (!r.days) {
       h.ok('a', 'craft.make', { recipeId: r.id, ...(pos ? { pos } : {}) });

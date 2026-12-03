@@ -173,10 +173,10 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   const buyOf = (id) => defOf(id).buy || 0;
   const call = (fn, ...args) => { try { fn(...args); } catch (err) { console.error('[glimmer/tafel]', err); } };
   let gone = false;
-  let view = null;              // 'craft' | 'crate' | null
+  let view = null;              // 'craft' | 'crate' | 'chest' | null
   let data = null;
   let tab = 'sell';
-  let sel = null;               // { area: 'recipe' | 'sell' | 'crate' | 'order', id }
+  let sel = null;               // { area: 'recipe' | 'sell' | 'crate' | 'order' | 'store' | 'stored', id }
   let count = 1;
   let release = null;
 
@@ -199,6 +199,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   const sellable = () => Object.entries(itemsOf(data?.inventory)).filter(([id]) => sellOf(id) > 0).map(([id, n]) => ({ id, n }));
   const catalog = () => (Array.isArray(data?.catalog) ? [...new Set(data.catalog.filter((id) => typeof id === 'string' && buyOf(id) > 0))] : []);
   const hasDelivery = () => Object.keys(itemsOf(data?.delivery)).length > 0;
+  const storageItems = (area) => itemsOf(area === 'stored' ? data?.chest : data?.inventory);
 
   /** Grenze der Anzahl für die Auswahl (0: geht nicht) und was sonst dazu gehört. */
   function selInfo() {
@@ -209,8 +210,12 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       const job = jobState(data?.job);
       const check = recipeCheck(r, data?.inventory);
       const max = r.days ? Math.min(1, check.max) : check.max;
-      const blocked = r.days && job ? 'Hier läuft schon etwas – erst entnehmen, dann neu ansetzen.' : '';
+      const blocked = r.locked || (r.days && job ? 'Hier läuft schon etwas – erst entnehmen, dann neu ansetzen.' : '');
       return { r, max: blocked ? 0 : max, missing: check.missing, blocked };
+    }
+    if (sel.area === 'store' || sel.area === 'stored') {
+      const have = storageItems(sel.area)[sel.id] ?? 0;
+      return { have, max: Math.min(have, data.transferMax) };
     }
     if (sel.area === 'sell') { const n = itemsOf(data?.inventory)[sel.id] || 0; return { have: n, max: sellOf(sel.id) > 0 ? n : 0 }; }
     if (sel.area === 'crate') { const n = itemsOf(data?.shipping)[sel.id] || 0; return { have: n, max: n }; }
@@ -224,7 +229,8 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   /** Auswahl noch gültig? Sonst fällt sie weg. Anzahl in 1…max. */
   function settle() {
     if (sel) {
-      const ok = sel.area === 'recipe' ? !!recipeOf(sel.id)
+      const ok = view === 'chest' ? storageItems(sel.area)[sel.id] > 0
+        : sel.area === 'recipe' ? !!recipeOf(sel.id)
         : sel.area === 'sell' ? sellable().some((x) => x.id === sel.id)
           : sel.area === 'crate' ? (itemsOf(data?.shipping)[sel.id] || 0) > 0
             : sel.area === 'order' ? catalog().includes(sel.id) : false;
@@ -278,9 +284,11 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
         const out = firstOut(r);
         const parts = Object.entries(r.in || {}).map(([id, n]) => h('span', { class: (have[id] || 0) >= n ? 'ok' : 'miss' }, `${nameOf(id)} ${have[id] || 0}/${n}`));
         const small = h('small', ...parts.flatMap((p, i) => (i ? [' · ', p] : [p])), r.days ? ` · ${daysText(r.days)}` : '');
-        return h('button', { type: 'button', dataset: { act: 'recipe', recipe: r.id, locked: String(check.max === 0) }, class: [on ? 'is-sel' : '', check.max === 0 ? 'is-locked' : ''].filter(Boolean).join(' '),
-          'aria-pressed': String(on), 'aria-label': `${recipeName(r)}${check.max === 0 ? `, es fehlen ${listText(check.missing, nameOf)}` : ''}` },
-        out ? sw(out) : null, h('span.glim-pan-name', recipeName(r), small));
+        const locked = !!r.locked || check.max === 0;
+        const reason = r.locked ? `. ${r.locked}` : locked ? `, es fehlen ${listText(check.missing, nameOf)}` : '';
+        return h('button', { type: 'button', dataset: { act: 'recipe', recipe: r.id, locked: String(locked) }, class: [on ? 'is-sel' : '', locked ? 'is-locked' : ''].filter(Boolean).join(' '),
+          'aria-pressed': String(on), 'aria-label': recipeName(r) + reason },
+        out ? sw(out) : null, h('span.glim-pan-name', recipeName(r), r.locked ? h('small', 'Bauplan fehlt') : small));
       })));
     }
     const info = selInfo();
@@ -367,11 +375,34 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       h('div.glim-pan-sel', { dataset: { area: info ? sel.area : '' } }, detail), foot('Verkauft wird nachts, Bestelltes kommt am Morgen.'));
   }
 
+  function drawChest() {
+    const list = (area, label, empty) => {
+      const items = Object.entries(storageItems(area));
+      return [h('h3', label), items.length
+        ? h('div.glim-pan-list', { role: 'group', 'aria-label': label }, ...items.map(([id, n]) => itemButton(area, id, `${de(n)} Stück`)))
+        : h('p.glim-pan-empty', empty)];
+    };
+    const info = selInfo();
+    const deposit = sel?.area === 'store';
+    const detail = info
+      ? [h('div.glim-pan-what', sw(sel.id), h('b', nameOf(sel.id))),
+        h('div.glim-pan-do', stepper(info.max),
+          h('button.main', { type: 'button', dataset: { act: deposit ? 'put' : 'take' }, disabled: !info.max }, deposit ? 'Einlagern' : 'Entnehmen'))]
+      : h('p', 'Wähle einen Gegenstand zum Einlagern oder Entnehmen.');
+    box.setAttribute('aria-label', 'Gemeinschaftstruhe');
+    box.replaceChildren(head('Gemeinschaftstruhe'),
+      h('div.glim-pan-body', ...list('stored', 'In dieser Truhe', 'Die Truhe ist leer.'),
+        ...list('store', 'Im Inventar', 'Dein Inventar ist leer.')),
+      h('div.glim-pan-sel', detail), foot('Ihr könnt beide auf diese Truhe zugreifen.'));
+  }
+
   function render() {
     if (!view) return;
     const focused = el.contains(document.activeElement) ? keyOf(document.activeElement) : '';
     settle();
-    if (view === 'craft') drawCraft(); else drawCrate();
+    if (view === 'craft') drawCraft();
+    else if (view === 'chest') drawChest();
+    else drawCrate();
     Object.assign(el.dataset, { view, tab: view === 'crate' ? tab : '', sel: sel ? `${sel.area}:${sel.id}` : '', count: sel ? String(count) : '' });
     if (focused) {
       const all = [...box.querySelectorAll('button')];
@@ -410,6 +441,11 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     }
     const pos = cratePos();
     if (!pos) return;
+    if (view === 'chest') {
+      const allowed = a === 'put' && sel?.area === 'store' || a === 'take' && sel?.area === 'stored';
+      if (allowed && info.max > 0) act(`chest.${a}`, { pos, itemId: sel.id, count: Math.min(count, info.max) });
+      return;
+    }
     if (a === 'put' && sel?.area === 'sell' && info.max > 0) act('ship.put', { pos, itemId: sel.id, count: Math.min(count, info.max) });
     else if (a === 'take' && sel?.area === 'crate' && info.max > 0) act('ship.take', { pos, itemId: sel.id, count: Math.min(count, info.max) });
     else if (a === 'order' && sel?.area === 'order' && info.max > 0) act('order.place', { pos, itemId: sel.id, count: Math.min(count, info.max) });
@@ -460,6 +496,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   return {
     openCraft(d) { show('craft', d); },
     openCrate(d) { show('crate', d); },
+    openChest(d) { show('chest', d); },
     update(d) {
       if (gone || !view || !d || typeof d !== 'object') return;
       data = { ...data, ...d };

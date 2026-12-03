@@ -1,0 +1,145 @@
+2026-12-03 08:24:02 CET
+Darwin 27.2.0 arm64
+v26.13.1
+42f8fe4
+✔ Inventar: Entnehmen und Gutschreiben als reine Funktionen, nie negativ, leere Posten entfallen (1.133084ms)
+✔ Aktionsfolge actions-v1: jeder Schritt gegen expect, Endstand gegen final (1.655667ms)
+✔ Dieselbe Aktion zweimal: angenommene und abgelehnte Wiederholung ohne Delta und ohne Material (0.568875ms)
+✔ Zwei Figuren auf dasselbe Ziel: genau eine verbraucht Material, die andere erhält occupied (0.372166ms)
+✔ Unerreichbares Ziel und Weltgrenze: Reihenfolge out_of_bounds vor out_of_reach, Reichweite vom Auge zur Zellmitte (0.652083ms)
+✔ Setzen in die Zelle einer Figur: blocked_by_actor für fremde und eigene Zelle, kein Material verbraucht (0.312375ms)
+✔ Fehlendes Material, unbekannter Block, Abbau: nothing_there, not_breakable, unbekannte Art und Figur (0.576292ms)
+✔ Gast spielt alle Deltas ein und liefert denselben readState; doppeltes Delta und Lücke (0.683167ms)
+✔ readState: unabhängige Kopie, Schlüssel sortiert, blockEdits wie world.edits() (0.342208ms)
+✔ Bewegung: Stillstand ohne Eingabe, Gehen, Fallen über die Kante, Springen; keine Revision (1.72475ms)
+✔ Reichweite folgt der laufenden Position: nach dem Gehen ist ein vorher fernes Ziel erreichbar (0.797292ms)
+✔ flush: null ohne Änderung, sonst Uhr und Figuren in einer Revision; der Gast zieht gleich (0.80375ms)
+✔ Zusätzliche Regel in rules: Block und Datensatz in einer Revision, eigene Ablehnung, Fehler ändert nichts (0.774166ms)
+✔ Aufbau: world.blocks als Ersatz für blocks, Fehler ohne physics, Prüfstand bleibt unberührt (0.785708ms)
+✔ Reinheit: sim/ importiert nichts außerhalb von sim/ und nutzt kein DOM (0.494584ms)
+✔ Tabellen: Werkzeuge wie im Basis-Commit, Kennungen eindeutig, mindestens 30 Rezepte (1.691125ms)
+✔ Stationen und recipesAt (0.241125ms)
+✔ Umfang aus 11.5: Barren, Werkzeuge, Stoff, Futter, Stationen und Einrichtung (0.135625ms)
+✔ 16 Gerichte aus Ernte und Tierprodukten: energy 15 bis 60, teurere Zutaten geben mehr (0.329792ms)
+✔ Herstellbarkeit: jedes Rezept aus dem, was der Hof hergibt (Eisenerz erst mit dem Kammgebirge) (0.188209ms)
+✔ CATALOG: Saat, Futter und Tiere von F, alle mit buy (0.098542ms)
+✔ craft.make: Ablehnungen in der Reihenfolge des Vertrags (2.677833ms)
+✔ craft.make: count, von Hand mit beliebigem pos, neue Posten auf die Leiste (2.593833ms)
+✔ jedes Rezept einmal herstellen: Zutaten genau verbraucht, Ergebnis genau erhalten (12.229375ms)
+✔ craft.start und craft.collect: Ablehnungen in Reihenfolge, Fass mit Wartezeit (2.070166ms)
+✔ craft.collect: Auftrag einer anderen Station an dieser Stelle ist nichts (0.414917ms)
+✔ food.eat: Ablehnungen in Reihenfolge, Energie und Mahlzeit (1.475125ms)
+✔ food.eat: höchstens bis max (0.33375ms)
+✔ gemeinsames Essen gibt beiden einmal am Tag den Bonus (2.460834ms)
+✔ gemeinsames Essen: höchstens 600 Schritte und 4 Blöcke (1.552084ms)
+✔ ship.put und ship.take: Ablehnungen in Reihenfolge, Kiste füllen und leeren (1.681917ms)
+✔ order.place: Ablehnungen in Reihenfolge (0.715708ms)
+✔ zwei Bestellungen nacheinander belasten das Geld nur nach Erfolg, auch von beiden Figuren gleichzeitig (1.146959ms)
+✔ tradeSystem: fällig nur, wenn tradeday hinter dem Kalender liegt (0.117834ms)
+✔ ältere Welt ohne tradeday: nur der heutige Tag, verkauft wird ab dem nächsten Morgen (1.155042ms)
+✔ Verkauf über Nacht schreibt den Erlös genau einmal gut, auch zweimal gefragt und nach übersprungenen Tagen (1.506709ms)
+✔ Lieferung am nächsten Morgen: Bestellung wandert in die Kiste, order.collect gibt alles der Abholenden (1.479167ms)
+✔ Regeln sind eingefroren und schreiben nur ihre Sammlungen (0.045958ms)
+✔ Herkunft: panels.js nur mit erlaubten Importen, Rezepte nur über Parameter; Köpfe nennen 11.8 (2.115ms)
+✖ Meldungen: jeder Grund aus 11.2 als ein Satz, unterscheidbar, ohne Tastennamen; alle Gründe der Simulation übersetzt (0.807292ms)
+✔ Datum: Jahreszeiten und Wetter mit Namen, dateText aus calendarOf (0.155333ms)
+✔ Energie: Zahl oder { value, max }, begrenzt, unter 20 deutlich (0.120959ms)
+✔ Hinweis: Taste am Computer, Flächenname bei Touch (0.073125ms)
+✔ Morgen: Hinweise zur Energie, eigener Satz bleibt, nach 12 s zu (0.071417ms)
+✔ Dinge: thingDef mit Art und Preisen, Blöcke vor Gegenständen, slotDef bleibt wie in 1K (0.260917ms)
+✔ Inventar: Gruppen nach Art in fester Reihenfolge, Reihenfolge innerhalb bleibt, Unbekanntes unter Sonstiges (0.186375ms)
+✔ Tafeln: itemsOf nimmt Datensatz oder Zuordnung, nur ganze Anzahlen über 0 (0.110792ms)
+✔ Tafeln: recipeCheck zählt, wie oft das Rezept geht (höchstens 20), und was für ein Stück fehlt (0.157958ms)
+✔ Tafeln: jobState, shipValue und Texte (9.351083ms)
+✔ PlaceV1 in Normalform, Weltgrenzen, genau 27 Anker und UTF-8-Teilung eines Zwischenstands (76.282584ms)
+ℹ 15819 Zellen, 299870 Bytes Ortsdatei, 208641 Bytes Zwischenstand in 17 Teilen
+✔ Vom Hof zu beiden Ankunftsplätzen und allen Tageszielen bei ebenerdiger Kollision (118.615416ms)
+ℹ Seed 0: Hof → Markt 46 Schritte
+ℹ Seed 1: Hof → Markt 46 Schritte
+ℹ Seed 20261203: Hof → Markt 46 Schritte
+ℹ Seed 987654321: Hof → Markt 46 Schritte
+ℹ Seed 4294967295: Hof → Markt 46 Schritte
+✔ Baumeister versetzt Heddas Haus samt Tür und Vorgarten; Welt liest die neue Tür (79.816958ms)
+ℹ Markt → versetzte Tür 5 Schritte, 379 geänderte Zellen
+✔ Zwölf unterschiedliche Gespräche, Aussehen, Geschenke und Aufträge mit gültigen Waren (0.606833ms)
+✔ Alle zwölf erreichen Haustür, Arbeitsplatz und Markt über durchgehende Wege im echten Lindhain (50.503167ms)
+✔ Baumeister versetzt Heddas Haus: Bewegung zur tatsächlich neu platzierten Tür (76.842667ms)
+✔ Eine neue Mauer sperrt das Ziel und nach dem Abbau kehrt der ursprüngliche Weg zurück (56.971292ms)
+✔ Vier jährliche Feste, mit zwölf Marktgästen und durchgehenden Wegen am Festtag (34.928667ms)
+✔ Zwei Figuren teilen Ruf, Geschenk und Auftrag; Gast, Wiederholung und gespeicherter Stand stimmen überein (97.737459ms)
+✔ Sortimente enthalten gültige Waren und den angezeigten Preis in jeder Handelsrichtung (1.513ms)
+✔ Zwei gleichzeitige Tierkäufe, Wiederholung, Gast und Speichern belasten das Geld genau einmal (1.862167ms)
+✔ Abwesenheit, Reichweite, ungültige Ortsdaten und verwaltete Dorfzeit (0.444875ms)
+✔ Gemeinsamer Ruf schaltet nur das richtige Sortiment frei und beide Profile sehen dieselben Angebote (0.259584ms)
+✔ Handel prüft Stückzahl, Angebot und eigenen Bestand serverseitig (0.715709ms)
+✔ Alte Tierbestellungen werden in Lindhain weiter ausgeliefert, Tierneukäufe erfolgen beim Händler (0.940333ms)
+✔ Bauplan fehlt in alten Welten und wird für beide über Heddas Ruf oder Auftrag freigeschaltet (2.547834ms)
+✔ Zwei Zellen, gemeinsame atomare Ein- und Auslagerung, konkurrierende Entnahmen und Weltrundlauf (27.17475ms)
+✔ Belegte Truhe bleibt gegen Abbauen, Überschreiben und Bauvorschläge geschützt, leere Truhe ist bewegbar (5.895291ms)
+✔ Host prüft Zielblock, Reichweite, Artikel, sichere Mengen und trennt Versandware (0.3615ms)
+ℹ tests 68
+ℹ suites 0
+ℹ pass 67
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 524.773334
+
+✖ failing tests:
+
+test at plan/glimmertal/tests/unit/2u.test.mjs:63:1
+✖ Meldungen: jeder Grund aus 11.2 als ein Satz, unterscheidbar, ohne Tastennamen; alle Gründe der Simulation übersetzt (0.807292ms)
+  AssertionError [ERR_ASSERTION]: angehängt in der Reihenfolge aus 11.2
+  + actual - expected
+  ... Skipped lines
+
+    [
+  -   'too_early',
+  -   'no_energy',
+  -   'no_tool',
+      'no_water',
+      'not_needed',
+      'not_ripe',
+      'wrong_season',
+      'not_ready',
+  ...
+      'unknown_recipe',
+  +   'recipe_locked',
+  +   'chest_not_empty',
+  +   'chest_full',
+      'no_coins',
+      'not_for_sale',
+      'full'
+    ]
+
+      at TestContext.<anonymous> (file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/3b/plan/glimmertal/tests/unit/2u.test.mjs:74:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'no_water',      'not_needed',
+      'not_ripe',      'wrong_season',
+      'not_ready',     'no_room',
+      'no_station',    'unknown_recipe',
+      'recipe_locked', 'chest_not_empty',
+      'chest_full',    'no_coins',
+      'not_for_sale',  'full'
+    ],
+    expected: [
+      'too_early',      'no_energy',
+      'no_tool',        'no_water',
+      'not_needed',     'not_ripe',
+      'wrong_season',   'not_ready',
+      'no_room',        'no_station',
+      'unknown_recipe', 'no_coins',
+      'not_for_sale',   'full'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

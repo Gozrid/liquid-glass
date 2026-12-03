@@ -33,12 +33,16 @@
 //   so wird jeder Erlös genau einmal gutgeschrieben. Fehlt tradeday.main (ältere Welt), nur tradeday = heute. Fehlt
 //   calendar.main, ist nichts fällig (null). Gegenstände ohne sell bleiben in der Kiste.
 //
+// chestRules = { 'chest.put', 'chest.take' }, beide mit { pos, itemId, count }.
+//   Die Truhe ist ein separates Fach je Zelle: records.chest['x,y,z'] = { items }.
+//   Beide Figuren teilen es. Die Entnahme des letzten Gegenstands löscht den Datensatz.
 // MAX_COUNT = 999 · CRATE = 'block.crate'
 
 import { checkTarget, hasFields, isCell } from './actions.js';
 import { inventoryOf, take, give, toBar, countOf, inventoryRecord } from './inventory.js';
 import { CATALOG, shopOf } from '../content/recipes.js';
-import { itemDef } from '../content/items.js';
+import { itemDef, knownItem } from '../content/items.js';
+import { CHEST_BLOCK } from '../content/blocks.js';
 
 export const MAX_COUNT = 999;
 export const CRATE = 'block.crate';
@@ -68,14 +72,14 @@ const bagOf = (records, collection) => bag(records[collection]?.main?.items);
 const bagRecord = (collection, items) => ({ collection, id: 'main', value: Object.keys(items).length ? { items: bag(items) } : null });
 const add = (items, id, n) => bag({ ...items, [id]: (items[id] ?? 0) + n });
 
-/** Gemeinsamer Anfang der Kistenregeln: Felder, Ziel, Kiste. → Grund oder null */
-function checkCrate(ctx, payload, fields) {
+/** Gemeinsamer Anfang der Kisten- und Truhenregeln: Felder, Ziel, Kiste. → Grund oder null */
+function checkContainer(ctx, payload, fields, blockId = CRATE) {
   if (!hasFields(payload, ['pos', ...fields]) || !isCell(payload.pos)) return 'invalid';
   if (fields.includes('itemId') && (typeof payload.itemId !== 'string' || !payload.itemId)) return 'invalid';
   if (fields.includes('count') && !(Number.isSafeInteger(payload.count) && payload.count >= 1 && payload.count <= MAX_COUNT)) return 'invalid';
   const why = checkTarget(ctx, payload.pos);
   if (why) return why;
-  if (ctx.world.getBlock(...payload.pos) !== CRATE) return 'nothing_there';
+  if (ctx.world.getBlock(...payload.pos) !== blockId) return 'nothing_there';
   return null;
 }
 
@@ -144,10 +148,38 @@ export const shopRules = Object.freeze({
   'shop.sell'(ctx, action) { return shopTransaction(ctx, action, 'sell'); },
 });
 
+/** Ein- und Auslagerung schreiben Inventar und Ortsfach in derselben Revision. */
+function moveChestItems(ctx, { actorId, payload }, deposit) {
+  const why = checkContainer(ctx, payload, GOODS_FIELDS, CHEST_BLOCK);
+  if (why) return { reject: why };
+  const { pos, itemId, count } = payload;
+  if (!knownItem(ctx.blocks, itemId)) return INVALID;
+  const id = pos.join(',');
+  const chest = { items: bag(recordsOf(ctx).chest?.[id]?.items) };
+  const inventory = inventoryOf(ctx.state, actorId);
+  const source = deposit ? inventory : chest;
+  const destination = deposit ? chest : inventory;
+  const left = take(source, itemId, count);
+  if (!left) return { reject: 'no_material' };
+  if (!Number.isSafeInteger(countOf(destination, itemId) + count)) return { reject: 'chest_full' };
+  const filled = give(destination, itemId, count);
+  const stored = deposit ? filled : left;
+  const actorItems = deposit ? left : toBar(filled, itemId);
+  return { records: [
+    inventoryRecord(actorId, actorItems),
+    { collection: 'chest', id, value: Object.keys(stored.items).length ? stored : null },
+  ] };
+}
+
+export const chestRules = Object.freeze({
+  'chest.put': (ctx, action) => moveChestItems(ctx, action, true),
+  'chest.take': (ctx, action) => moveChestItems(ctx, action, false),
+});
+
 export const tradeRules = Object.freeze({
   /** Etwas in die Versandkiste legen. Verkauft wird es am nächsten Morgen. */
   'ship.put'(ctx, { actorId, payload }) {
-    const why = checkCrate(ctx, payload, GOODS_FIELDS);
+    const why = checkContainer(ctx, payload, GOODS_FIELDS);
     if (why) return why === 'invalid' ? INVALID : { reject: why };
     const { itemId, count } = payload;
     if (!price(itemId, 'sell')) return { reject: 'not_for_sale' };
@@ -158,7 +190,7 @@ export const tradeRules = Object.freeze({
 
   /** Etwas aus der Versandkiste zurücknehmen, solange es noch nicht verkauft ist. */
   'ship.take'(ctx, { actorId, payload }) {
-    const why = checkCrate(ctx, payload, GOODS_FIELDS);
+    const why = checkContainer(ctx, payload, GOODS_FIELDS);
     if (why) return why === 'invalid' ? INVALID : { reject: why };
     const { itemId, count } = payload;
     const shipping = bagOf(recordsOf(ctx), 'shipping');
@@ -170,7 +202,7 @@ export const tradeRules = Object.freeze({
 
   /** Bestellen: das Geld geht sofort weg, die Ware kommt am nächsten Morgen in die Kiste. */
   'order.place'(ctx, { payload }) {
-    const why = checkCrate(ctx, payload, GOODS_FIELDS);
+    const why = checkContainer(ctx, payload, GOODS_FIELDS);
     if (why) return why === 'invalid' ? INVALID : { reject: why };
     const { itemId, count } = payload;
     const buy = CATALOG.includes(itemId) && availableByOrder(ctx.config.village, itemId) ? price(itemId, 'buy') : 0;
@@ -183,7 +215,7 @@ export const tradeRules = Object.freeze({
 
   /** Die angekommene Lieferung ganz ins eigene Inventar nehmen. */
   'order.collect'(ctx, { actorId, payload }) {
-    const why = checkCrate(ctx, payload, []);
+    const why = checkContainer(ctx, payload, []);
     if (why) return why === 'invalid' ? INVALID : { reject: why };
     const delivery = bagOf(recordsOf(ctx), 'delivery');
     const ids = Object.keys(delivery);

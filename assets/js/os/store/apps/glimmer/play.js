@@ -38,7 +38,8 @@
 import { store as prefs } from '../../../../core/util.js';
 import { blockTable, WORLD, startBar, CHAPTERS, chapterOf, playablePlaces } from './content/catalog.js';
 import { HOF_PATCHES } from './content/places/weidenhang.js';
-import { recipesAt } from './content/recipes.js';
+import { CHEST_BLOCK } from './content/blocks.js';
+import { CHEST_PLAN_HINT, chestPlanUnlocked, recipeLock, recipesAt } from './content/recipes.js';
 import { gestureDef, gestureActive } from './content/gestures.js';
 import { itemDef } from './content/items.js';
 import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/thread.js';
@@ -48,7 +49,7 @@ import { moveBody, BODY, raycast } from './world/collision.js';
 import { createSimulation, baseRules } from './sim/actions.js';
 import { farmRules, farmSystem } from './sim/farm.js';
 import { craftRules } from './sim/crafting.js';
-import { tradeRules, tradeSystem, shopRules, shopView, orderCatalog } from './sim/trade.js';
+import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
@@ -81,15 +82,15 @@ const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival'];
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'ability',
-  'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'shipping', 'order', 'delivery', 'ledger', 'meal'];
+  'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal'];
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
 const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5 });
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
-const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar'];
+const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar'];
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
-const RULES = Object.values(CHAPTERS).reduce((rules, chapter) => withChapter(rules, chapter), { ...baseRules, ...farmRules, ...craftRules, ...tradeRules, ...shopRules, ...villageRules });
+const RULES = Object.values(CHAPTERS).reduce((rules, chapter) => withChapter(rules, chapter), { ...baseRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules });
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
@@ -336,12 +337,19 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (panel.kind === 'village') {
       const state = { records: rec, clock: { tick: lastTick } };
       const festival = atFestival() ? villageFestival(lastTick) : null;
+      const conversation = villageConversation(state, panel.personId, actorId);
+      const blueprint = panel.personId === 'hedda' && conversation
+        ? (chestPlanUnlocked(rec) ? 'Bauplan für die Gemeinschaftstruhe freigeschaltet. Ihr baut sie an der Werkbank.' : CHEST_PLAN_HINT)
+        : '';
       return {
-        conversation: villageConversation(state, panel.personId, actorId), festival,
+        conversation, blueprint, festival,
         festivalParticipated: !!festival && rec.villageFestival[festival.id]?.year === calendarOf(today()).year,
         shop: shopView({ state, world, actor: cur[actorId], config }, panel.personId),
         items: inventory().items, coins: rec.purse.main?.coins ?? 0, notice: dialogNotice,
       };
+    }
+    if (panel.kind === 'chest') {
+      return { pos: [...panel.pos], inventory: plain(inventory()), chest: plain(rec.chest[cellKey(panel.pos)]?.items ?? {}), transferMax: STORAGE_MAX };
     }
     if (panel.kind === 'crate') {
       return {
@@ -350,7 +358,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       };
     }
     const station = panel.station ? { id: panel.station.id, name: panel.station.name, pos: [...panel.pos] } : null;
-    const data = { station, recipes: recipesAt(station ? station.id : null), inventory: plain(inventory()) };
+    const recipes = recipesAt(station ? station.id : null).map((recipe) => {
+      const locked = recipeLock(recipe.id, rec);
+      return locked ? { ...recipe, locked } : recipe;
+    });
+    const data = { station, recipes, inventory: plain(inventory()) };
     const job = station ? rec.station[cellKey(panel.pos)] : null;
     if (job) data.job = { recipeId: job.recipeId, ready: job.ready, today: today() };
     return data;
@@ -363,10 +375,16 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (next.kind === 'village') {
       dialogNotice = '';
       villagePanel.open(panelData());
-    } else if (next.kind === 'crate') panels.openCrate(panelData()); else panels.openCraft(panelData());
+    } else if (next.kind === 'chest') panels.openChest(panelData());
+    else if (next.kind === 'crate') panels.openCrate(panelData());
+    else panels.openCraft(panelData());
   }
   function refreshPanel() {
     if (panel && villagePanel.isOpen()) villagePanel.update(panelData());
+    if (panel?.kind === 'chest' && world.getBlock(...panel.pos) !== CHEST_BLOCK) {
+      panels.close();
+      panel = null;
+    }
     if (panel && panels.isOpen()) panels.update(panelData());
   }
 
@@ -536,6 +554,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!u) { if (idle) openPanel({ kind: 'craft', station: null, pos: null }); return; }
     if (u.none) return;
     if (u.panel === 'village') { openPanel({ kind: 'village', personId: u.personId }); return; }
+    if (u.panel === 'chest') { openPanel({ kind: 'chest', pos: u.pos }); return; }
     if (u.panel === 'crate') { openPanel({ kind: 'crate', pos: u.pos }); return; }
     if (u.panel === 'craft') { openPanel({ kind: 'craft', station: u.station, pos: u.pos }); return; }
     request(u.kind, u.payload);

@@ -11,6 +11,8 @@
 // Kachel in render/atlas.js (technik.md 10.1). Fehlt er, wählt die Darstellung nach der Kennung.
 // Luft hat immer den Index 0 und wird nie gezeichnet.
 
+export const CHEST_BLOCK = 'block.chest';
+
 export const BLOCKS = Object.freeze([
   { id: 'block.air', name: 'Luft', solid: false, transparent: true, lightThrough: true, breakable: false, light: 0, color: null },
   { id: 'block.grass', name: 'Gras', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [96, 168, 82] },
@@ -48,6 +50,7 @@ export const BLOCKS = Object.freeze([
   { id: 'block.forge', name: 'Schmiede', solid: true, transparent: false, lightThrough: false, breakable: true, light: 8, color: [84, 80, 84], style: 'forge' },
   { id: 'block.loom', name: 'Webstuhl', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [190, 160, 120], style: 'loom' },
   { id: 'block.barrel', name: 'Fass', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [138, 96, 60], style: 'barrel' },
+  { id: CHEST_BLOCK, name: 'Gemeinschaftstruhe', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [145, 105, 66], style: 'chest' },
 ].map((def) => Object.freeze({ ...def, color: def.color && Object.freeze(def.color) })));
 
 const FLAGS = ['solid', 'transparent', 'lightThrough', 'breakable'];
