@@ -358,10 +358,13 @@ try {
   const animalDay = await dbg(A, (d) => d.day());
   await clock(animalDay, 10);
   // Durch das Südtor und über den Marktplatz zu Oles Anleger.
+  const farmExit = [7.5, -4.1, 0.12];
+  const barnPass = [7.5, -17.5, 0.12];
   const gate = [6.5, -21.5, 0.18];
   const crossing = [6.5, -32.5, 0.18];
-  await go(A, [6.5, -4.1, 0.18], gate, crossing, [-14.25, -32.5]);
+  await go(A, farmExit, barnPass, gate, crossing, [-14.25, -32.5]);
   await face(A, [-15.5, 21, -33.5]);
+  await frames(A, 2);
   const handle = A.page.locator(WIN + ' [data-view="village"] [role="dialog"]');
   await A.page.keyboard.press('KeyQ');
   await handle.waitFor({ timeout: 5000 });
@@ -375,7 +378,7 @@ try {
     (await records(A)).purse.main.coins === spent && (await records(B)).purse.main.coins === spent &&
     !(await records(A)).order?.main?.items[hen]);
   await click(A, '[data-view="village"] [data-act="close"]');
-  await go(A, crossing, gate, [6.5, -4.1, 0.18]);
+  await go(A, crossing, gate, barnPass, farmExit);
   await enterHouse(A, [-3.5, -10.65]);
   await sleepBoth(animalDay);
   await Promise.all([A, B].map(dismiss));
