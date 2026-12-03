@@ -28,12 +28,13 @@ import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
 import { mountLobby, mountChoice, describePause } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
-import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld } from './content/catalog.js';
+import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
 import { DEFAULT_LOOKS } from './content/looks.js';
 import { validatePlace } from './place-format.js';
 import { openDb } from './save/db.js';
 import { createDrafts } from './save/drafts.js';
 import { createWorldLibrary } from './save/world-store.js';
+import { storyPlacement, storyStartRecords } from './save/migrations.js';
 import { validateWorld, WORLD_FILE } from './save/codec.js';
 import { mountEditor } from './builder/editor.js';
 import { createPeer } from './net/peer.js';
@@ -304,7 +305,7 @@ export function createSession({ win, root, args = {} }) {
     const t = token;
     try {
       const checkpoint = newWorld({
-        generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(), ...worldStart(), name, looks: DEFAULT_LOOKS,
+        generator: WORLD.generator, bounds: WORLD.bounds, ...storyWorld(), name, looks: DEFAULT_LOOKS,
       });
       const store = await (await library()).create(checkpoint, { actorId: firstActor(checkpoint) });
       if (!alive(t)) { store.close?.(); return; }
@@ -381,11 +382,21 @@ export function createSession({ win, root, args = {} }) {
     }
     listWorlds(t);
   }
+  /** Ein Entwurf kann Anker und Bauten versetzt haben. Finde den Kapitelplatz am fertigen Entwurf. */
+  function builderWorld(overrides, { seed, name, spawnPlace }) {
+    const world = newWorld({
+      generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), ...worldStart(),
+      seed, name, spawnPlace, test: true, looks: DEFAULT_LOOKS,
+    });
+    const placement = storyPlacement(world, { initialize: true });
+    if (placement) Object.assign(world.records, storyStartRecords(world, placement));
+    return world;
+  }
   /** Ohne Speicher: neue Welt, die bis zum Schließen besteht. */
   async function openVolatile(overrides = {}, { seed, name = null, spawnPlace } = {}) {
     const t = token;
-    const checkpoint = newWorld({
-      seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), spawnPlace, ...worldStart(), name, looks: DEFAULT_LOOKS,
+    const checkpoint = Object.keys(overrides).length ? builderWorld(overrides, { seed, name, spawnPlace }) : newWorld({
+      seed, generator: WORLD.generator, bounds: WORLD.bounds, ...storyWorld(), spawnPlace, name, looks: DEFAULT_LOOKS,
     });
     const store = createVolatileStore({ actorId: firstActor(checkpoint) });
     await store.put(checkpoint);
@@ -399,10 +410,7 @@ export function createSession({ win, root, args = {} }) {
     try { l = await library(); } catch { return openVolatile(overrides, { seed, name, spawnPlace }); }
     try {
       await pruneTests(l, null);
-      const checkpoint = newWorld({
-        seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), ...worldStart(), name, looks: DEFAULT_LOOKS,
-        test: true, spawnPlace,
-      });
+      const checkpoint = builderWorld(overrides, { seed, name, spawnPlace });
       const store = await l.create(checkpoint, { actorId: firstActor(checkpoint) });
       if (!alive(t)) { store.close?.(); return; }
       host(store);

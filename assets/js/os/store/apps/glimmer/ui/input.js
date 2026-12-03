@@ -144,6 +144,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
   const editor = opt.editor === true;
   const extra = new Set(editor ? [] : PLAY_ACTIONS.filter((a) => !(Array.isArray(opt.off) && opt.off.includes(a))));
   const keyAct = Object.fromEntries([...extra].map((a) => [KEYS[a], a]));
+  if (!editor && opt.journal) keyAct.KeyJ = 'journal';
   const win = surface.closest('.win');
   const offs = [];
   const on = (target, type, fn, o) => { target.addEventListener(type, fn, o); offs.push(() => target.removeEventListener(type, fn, o)); };

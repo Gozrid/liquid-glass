@@ -36,7 +36,8 @@
 // tut. Kiste und Stationen öffnen Tafeln (ui/panels.js), jede bestätigte Revision spielt ihren Klang (audio/).
 
 import { store as prefs } from '../../../../core/util.js';
-import { blockTable, WORLD, startBar, CHAPTERS, chapterOf, playablePlaces } from './content/catalog.js';
+import { blockTable, WORLD, startBar, CHAPTERS, STORY_CHAPTERS, chapterOf, playablePlaces } from './content/catalog.js';
+import altwald from './content/places/altwald.js';
 import { HOF_PATCHES } from './content/places/weidenhang.js';
 import { CHEST_BLOCK } from './content/blocks.js';
 import { CHEST_PLAN_HINT, chestPlanUnlocked, recipeLock, recipesAt } from './content/recipes.js';
@@ -46,14 +47,14 @@ import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/th
 import { SEED_SOURCES, cropOfSeed, weatherOf } from './content/farm.js';
 import { createWorld } from './world/chunks.js';
 import { moveBody, BODY, raycast } from './world/collision.js';
-import { createSimulation, baseRules } from './sim/actions.js';
+import { createSimulation, baseRules, formRules } from './sim/actions.js';
 import { farmRules, farmSystem, hiveSites } from './sim/farm.js';
 import { craftRules } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
-import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
-import { withChapter, chapterView } from './sim/story.js';
+import { CONTENT, contentOf, upgradeContent, storyPlacement } from './save/migrations.js';
+import { withStory, chapterView, storyView } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE, daySystem, calendarOf, MORNING } from './sim/clock.js';
@@ -66,6 +67,7 @@ import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText } from './ui/hud.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
+import { mountJournal } from './ui/journal.js';
 import { createSounds, soundOfDelta } from './audio/sounds.js';
 import { createMusic } from './audio/music.js';
 import { mountAvatar, mountGestureWheel } from './ui/avatar.js';
@@ -81,7 +83,7 @@ const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußp
 const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival'];
-const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'ability',
+const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
   'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal'];
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
@@ -90,7 +92,7 @@ const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der ei
 const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar'];
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
-const RULES = Object.values(CHAPTERS).reduce((rules, chapter) => withChapter(rules, chapter), { ...baseRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules });
+const RULES = { ...baseRules, ...formRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules };
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
@@ -125,24 +127,37 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const blocks = blockTable();
   const defOf = (blockId) => blocks.list[blocks.index[blockId]] || null;
   const meta = { seed: checkpoint.seed, generator: checkpoint.generator, bounds: checkpoint.bounds };
-  const places = playablePlaces(checkpoint);
+  const placement = storyPlacement(checkpoint);
+  const basePlaces = playablePlaces(checkpoint);
+  const places = placement && !basePlaces.some(({ place }) => place.id === altwald.id)
+    ? [...basePlaces, { origin: placement.origin, place: altwald }] : basePlaces;
   const world = createWorld({ meta, places, blocks, edits: checkpoint.blockEdits });
+  const anchors = world.anchors().filter((a) => world.inBounds(...a.pos));
+  for (const [key, pos] of Object.entries(placement?.anchors ?? {})) {
+    const [placeId, id] = key.split('/');
+    anchors.push({ placeId, id, pos });
+  }
+  const byAnchor = new Map(anchors.map((a) => [a.placeId + '/' + a.id, a.pos]));
+  const anchor = (placeId, id) => byAnchor.get(placeId + '/' + id) ?? null;
+  const hasStory = !!(placement || checkpoint.records.story?.prolog);
   const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places }) : null;
   const config = { ...WORLD.config, village, hives: hiveSites(places) };
   // Wasser ist abgeleitet: Jedes Gerät rechnet es aus den Quellen der Welt und hält es mit jeder Blockänderung aktuell.
   const water = createWater({ world, blocks, sources: sourcesOf({ world, places, edits: checkpoint.blockEdits }) });
   water.settle();
   /** Hebt eine ältere Welt als erste Revision der Partie auf den aktuellen Inhaltsstand (technik.md 11.10). */
+  let contentPending = contentOf(checkpoint) < CONTENT;
   const contentSystem = {
     id: 'content',
     run(ctx) {
-      if (contentOf(ctx.state) >= CONTENT) return null;
-      const lift = upgradeContent(ctx.state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks });
+      if (!contentPending) return null;
+      const lift = upgradeContent(ctx.state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks, placement });
+      contentPending = false;
       return lift ? { blocks: lift.blocks, records: lift.records } : null;
     },
   };
   const sim = createSimulation({
-    world, state: checkpoint, rules: RULES, config, physics: { moveBody, BODY, raycast }, blocks,
+    world, state: checkpoint, rules: withStory(RULES, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
     systems: host ? [contentSystem, daySystem, farmSystem, tradeSystem] : [], water,
   });
   const TICK = 1 / config.tickRate;
@@ -151,7 +166,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   // ---------- Fläche ----------
   const stage = createStage({ root, blocks, world, converge: true, dataset: { view: 'play', role } });
   const { el, camera } = stage;
-  const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n), onWake: () => wakeUp() });
+  const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n), onWake: () => wakeUp(), onJournal: hasStory ? openJournal : null });
 
   // ---------- Zustand ----------
   let disposed = false;
@@ -171,6 +186,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let gaze = null;                // letzter Zielstrahl { eye, dir }
   let aimMode = 'break';          // welche Zelle die Zielanzeige rahmt: die zuletzt benutzte Art
   let suggest = false;            // Vorschlagsart (technik.md 9.10)
+  let formActive = false;
+  let formStart = null;
+  let journalFeedback = '';
+  let offerRecap = checkpoint.rev > 0 && Object.values(checkpoint.records.story ?? {}).some((s) => s.done?.length);
   let frames = 0;
   let shooting = false;
   let shown = null;               // Kamera, Himmel und Punktlichter des letzten Bilds (Prüfhaken view, scene)
@@ -222,7 +241,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (touched.has('field') || touched.has('station')) fixedProps = null;
     if (!rec.rest[actorId]) stopAsked = false;
     if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
+    if (journal.isOpen() && ['story', 'ability', 'storySettings', 'inventory', 'villageQuest'].some((name) => touched.has(name))) refreshJournal();
     if (touched.has('ledger')) morning();
+    if (touched.has('ability') && delta.records.some((r) => r.collection === 'ability' && r.id === 'formstab')) {
+      hud.setStatus('Ihr habt den Formstab erhalten. Öffnet das Tagebuch, um damit zu bauen.');
+    }
     return touched;
   }
   loadRecords(checkpoint);
@@ -261,6 +284,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /** Schließt die oberste offene Fläche. → true, wenn eine offen war */
   function closeTop() {
+    if (journal.isOpen()) { journal.close(); return true; }
     if (closeAvatar()) return true;
     if (villagePanel.isOpen()) { villagePanel.close(); panel = null; return true; }
     if (panels.isOpen()) { panels.close(); return true; }
@@ -273,7 +297,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     while (closeTop()) any = true;
     return any;
   }
-  const viewOpen = () => !!avatar || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
+  const viewOpen = () => !!avatar || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
   function openInventory() {
     if (!running || views.inventory.isOpen()) { views.inventory.close(); return; }
     closeViews();
@@ -328,6 +352,35 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const villagePanel = mountVillagePanel(el, {
     blocks, onAct: (kind, payload) => request(kind, payload), onClose: () => { panel = null; },
   });
+  const journal = mountJournal(el, {
+    onAct(kind, payload) { journalFeedback = ''; request(kind, payload); },
+    onClose() { journal.close(); },
+    onForm() {
+      if (!rec.ability.formstab) return;
+      formActive = !formActive;
+      formStart = null;
+      if (formActive) setSuggest(false);
+      journal.close();
+    },
+  });
+  let journalTarget = null;
+  function journalData() {
+    return {
+      view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }),
+      chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, target: journalTarget, anchors,
+      feedback: journalFeedback, formActive, peaceful: !!rec.storySettings.main?.peaceful,
+    };
+  }
+  function refreshJournal() { journal.update(journalData()); }
+  function openJournal() {
+    if (!running || !hasStory || journal.isOpen()) return;
+    closeViews();
+    calm();
+    journalTarget = target?.adjacent ? [...target.adjacent] : null;
+    journalFeedback = '';
+    journal.open({ ...journalData(), recap: offerRecap });
+    offerRecap = false;
+  }
   let dialogNotice = '';
   let dialogTick = 0;
   const bagOf = (name) => plain(rec[name].main?.items || {});
@@ -498,7 +551,19 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       dialogNotice = result.accepted ? '' : result.reason === 'locked' ? 'Dafür braucht ihr mehr Ruf.' : reasonText(result.reason);
       refreshPanel();
     }
-    if (!result.accepted) { hud.setStatus(result.reason || 'unknown_kind'); sounds.play('reject'); }
+    if (journal.isOpen()) {
+      const step = storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor });
+      const condition = step && STORY_CHAPTERS[step.chapterId].steps.find((s) => s.id === step.id)?.when?.op;
+      const needs = {
+        questDone: 'Erfüllt zuerst Heddas Auftrag in Lindhain.',
+        hasItem: 'Für die Brücke braucht jede Figur fünf Holzplanken.',
+        threadAtMark: 'Eine Figur muss den Glimmerfaden am Tor halten, bis beide zugestimmt haben.',
+      };
+      journalFeedback = result.accepted ? '' : result.reason === 'locked' ? (needs[condition] || 'Dieser Kapitelschritt ist noch gesperrt.')
+        : result.reason === 'not_ready' ? 'Die andere Figur ist am Zug.' : reasonText(result.reason);
+      refreshJournal();
+    }
+    if (!result.accepted) { hud.setStatus(journal.isOpen() ? journalFeedback : result.reason || 'unknown_kind'); sounds.play('reject'); }
     const next = waiting.shift();
     if (next) request(next.kind, next.payload);
   }
@@ -507,7 +572,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const ownThread = () => { const t = rec.thread[actorId]; return t && threadActive(t, cur[actorId]?.pos) ? t : null; };
   /** Auslöser „Faden“: einen aktiven eigenen Faden lösen, sonst auf den Punkt im Blick halten (technik.md 10.7). */
   function threadAct() {
-    if (!rec.ability.thread) { hud.setStatus('locked'); return; }
+    if (!rec.ability.thread) { hud.setStatus(hasStory ? 'Den Glimmerfaden erhaltet ihr im Prolog auf Weidenhang.' : 'locked'); return; }
     if (ownThread()) { request('thread.release', {}); return; }
     const point = gazePoint(THREAD_RANGE);
     if (!point) { hud.setStatus('Der Faden braucht ein Ziel in Sicht, höchstens 16 Blöcke entfernt.'); return; }
@@ -573,6 +638,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     if (name !== 'break' && name !== 'place') return;
     aimMode = name;
+    if (formActive && name === 'place') {
+      const blockId = heldOwn();
+      if (!target?.canPlace || !blockId || !defOf(blockId)) { hud.setStatus('Wähle Baumaterial und ziele auf eine freie Zelle.'); return; }
+      if (!formStart) { formStart = [...target.adjacent]; return; }
+      request('form.place', { from: formStart, to: [...target.adjacent], blockId });
+      formStart = null;
+      return;
+    }
     if (suggest) {
       if (name === 'break') {
         if (ghostTarget) request('ghost.remove', { pos: [...ghostTarget] }); else hud.setStatus('no_ghost');
@@ -596,6 +669,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   function setSuggest(on) {
     suggest = !!on;
+    if (suggest) { formActive = false; formStart = null; }
     hud.setMode({ suggest });
     offInput?.setSuggest?.(suggest);
   }
@@ -622,6 +696,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     onAction(name, detail) {
       wake();
       if (name === 'menu') { if (!closeTop()) onMenu(); return; }
+      if (name === 'journal') { if (journal.isOpen()) journal.close(); else openJournal(); return; }
       if (name === 'slot') pickSlot(detail);
       else if (name === 'camera') camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder');
       else if (name === 'gesture') openWheel();
@@ -630,7 +705,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       else if (name === 'suggest') { if (running) setSuggest(!suggest); }
       else act(name);
     },
-  }, { slots: 9, off: rec.ability.thread ? [] : ['thread'] });
+  }, { slots: 9, journal: hasStory, off: hasStory || rec.ability.thread ? [] : ['thread'] });
 
   // ---------- Nachrichten ----------
   function receive(channel, m) {
@@ -873,8 +948,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Hinweis am Fadenkreuz: was „Benutzen“ jetzt tut. Hacken nennt er nur, wenn Saat oder Werkzeug in der Hand liegt:
     // sonst stünde er über jedem Stück Wiese.
     const heldKind = itemDef(heldOwn())?.kind;
-    const hint = use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
-    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: 'use' } : null); }
+    const hint = formActive ? (formStart ? 'Formstab · Zweite Ecke setzen' : 'Formstab · Erste Ecke setzen')
+      : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
+    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: formActive ? 'place' : 'use' } : null); }
 
     // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
     const hof = !!rec.calendar.main;
@@ -924,10 +1000,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (own?.kind === 'look' && own.target) marks.push({ pos: own.target, kind: 'beacon', slot: slots[actorId] });
     marks.push(...litMarks);
     // Schritt der Hofprobe: Text ans HUD, Leuchtpunkt über dem Ziel, Zustand des eigenen Fadens an die Touch-Fläche
-    const story = storyDone ? null : viewFor(poses);
-    if (story && !story.final && goals[story.id]) marks.push({ pos: goals[story.id], kind: 'goal' });
+    const story = hasStory ? storyView(STORY_CHAPTERS, { records: rec, actors: poses }, actorId, { anchor }) : storyDone ? null : viewFor(poses);
+    if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
+    else if (story && !story.final && goals[story.id]) marks.push({ pos: goals[story.id], kind: 'goal' });
+    if (formActive && formStart) marks.push({ pos: formStart, kind: 'adjacent' });
     const key = story ? JSON.stringify(story) : '';
-    if (key !== stepKey) { stepKey = key; stepView = story; hud.setStep?.(story); }
+    if (key !== stepKey) { stepKey = key; stepView = story; hud.setStep?.(hasStory && story ? { ...story, control: null } : story); }
+    if (journal.isOpen() && frames % 10 === 0) refreshJournal();
     const mine = threads.some((t) => t.id === actorId);
     if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
     const minute = clockNow();
@@ -1091,7 +1170,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
       offInput = null;
       el.removeEventListener('pointerdown', wake);
-      try { panels.dispose(); villagePanel.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
+      try { panels.dispose(); villagePanel.dispose(); journal.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
       try { sounds.dispose(); music.dispose(); audioContext?.close?.()?.catch?.(() => {}); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();

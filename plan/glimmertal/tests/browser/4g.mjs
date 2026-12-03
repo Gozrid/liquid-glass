@@ -121,6 +121,8 @@ async function play(peaceful) {
     if (!peaceful) expect('Eigene Steinblöcke bleiben bei der Reparatur erhalten',
       await page.evaluate(() => window.scene4g.block([-27, 19, 1])), 'block.stone');
     await travel();
+    await reject(2, 'step', 'locked');
+    await accepted(1, 'hold');
     await both('step');
     expect('Wurzelwächter erreicht', await step(), 'waechter');
     await travel();

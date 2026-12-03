@@ -26,7 +26,7 @@ const STATIONS = new Map();
 const selectedStation = () => STATIONS.get($('station').value);
 let sim, world, village, target, mapOrigin, action, resumeCount = 0;
 const anchor = (placeId, anchorId) => world.anchors().find((a) => a.placeId === placeId && a.id === anchorId)?.pos ?? null;
-const rules = withStory({ ...baseRules, ...farmRules, ...villageRules }, chapters, { anchor, peaceful });
+const rules = withStory({ ...baseRules, ...farmRules, ...villageRules }, chapters, { anchor });
 
 function setup(state) {
   world = createWorld({ meta: state, places: state.places, edits: state.blockEdits, blocks });
@@ -37,6 +37,7 @@ function setup(state) {
 function fresh() {
   setup(newWorld({
     ...template,
+    records: { ...template.records, storySettings: { main: { peaceful: true } } },
     generator: WORLD.generator,
     bounds: WORLD.bounds,
     seed: prolog.world.seed,
@@ -50,7 +51,7 @@ function roles(state) {
 }
 
 function view(state, actorId) {
-  return storyView(chapters, state, actorId, { anchor, peaceful });
+  return storyView(chapters, state, actorId, { anchor });
 }
 
 function syncStations(current, state) {
@@ -159,6 +160,7 @@ function render() {
   const state = sim.readState();
   const actors = roles(state);
   const current = view(state, actors[0].id);
+  $('peaceful').checked = !!state.records.storySettings?.main?.peaceful;
   syncStations(current, state);
   $('chapter').textContent = current?.chapterName ?? 'Kapitelstand';
   $('objective').textContent = current?.title ?? 'Kein offenes Kapitel';
@@ -239,7 +241,7 @@ function render() {
 }
 
 $('station').addEventListener('change', render);
-$('peaceful').addEventListener('change', render);
+$('peaceful').addEventListener('change', () => submit(roles(sim.readState())[0], 'story.peaceful', { enabled: peaceful() }));
 $('map').addEventListener('click', (event) => {
   const { left, top, width, height } = $('map').getBoundingClientRect();
   const scale = Math.min(width / 640, height / 320);
@@ -263,7 +265,7 @@ $('restart').addEventListener('click', () => {
   report('Neue Prüfwelt gestartet.');
 });
 $('resume').addEventListener('click', () => {
-  const save = { state: encodeWorld(sim.readState()), target, peaceful: peaceful(), count: resumeCount + 1 };
+  const save = { state: encodeWorld(sim.readState()), target, count: resumeCount + 1 };
   sessionStorage.setItem(STORAGE, JSON.stringify(save));
   location.reload();
 });
@@ -274,7 +276,6 @@ if (stored) {
   sessionStorage.removeItem(STORAGE);
   setup(decodeWorld(save.state, { blocks, validatePlace }));
   target = save.target;
-  $('peaceful').checked = save.peaceful;
   resumeCount = save.count;
   report('Bestätigter Stand wieder geladen · Unterbrechung ' + resumeCount);
 } else {

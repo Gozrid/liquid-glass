@@ -1,4 +1,4 @@
-"""Lokale Prüfreihe für die Hof- und Dorfphase, Aufruf und Umgebung siehe README.md."""
+"""Lokale Prüfreihe für Hof, Dorf und Altwald, Aufruf und Umgebung siehe README.md."""
 import argparse
 from contextlib import nullcontext
 import datetime
@@ -19,12 +19,14 @@ gates = [
     '2u-symbole', '2i-wasser', '2i-hof',
 ]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--phase', choices=['2', '3'], default='2', help='Phase und Zielordner der Nachweise')
+parser.add_argument('--phase', choices=['2', '3', '4'], default='2', help='Phase und Zielordner der Nachweise')
 parser.add_argument('lauf', help='Neue Laufkennung unter berichte/<Phase>i/')
 parser.add_argument('pruefungen', nargs='*', help='Standard: alle Prüftore')
 args = parser.parse_args()
-if args.phase == '3':
+if args.phase in {'3', '4'}:
     gates.extend(['3i-dorf', '3i-fest', '3m', '3u', '3ui'])
+if args.phase == '4':
+    gates.extend(['4g', '4u', '4p', '4i'])
 selected = args.pruefungen or gates
 if args.lauf in {'.', '..'} or Path(args.lauf).name != args.lauf or any(g not in gates for g in selected):
     parser.error('Ungültige Laufkennung oder unbekannte Prüfung')

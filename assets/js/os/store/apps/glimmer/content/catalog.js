@@ -54,7 +54,7 @@ export const WORLD = Object.freeze({
     shared: Object.freeze({ 'block.bed': 2, 'block.crate': 1, 'block.workbench': 1, 'block.trough': 1 }),
     coins: 100,
   }),
-  content: 2,
+  content: 3,
 });
 
 export const HOTBAR = Object.freeze(['block.plank', 'block.stone', 'block.grass', 'block.lantern']);

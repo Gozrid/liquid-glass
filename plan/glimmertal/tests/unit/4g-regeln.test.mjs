@@ -65,7 +65,8 @@ function play({ peaceful = false, begun = 'thread', altStep = 'start', edits = [
   state.records.story.prolog.step = begun;
   state.records.story.altwald.step = altStep;
   state.blockEdits = edits;
-  const rules = withStory(baseRules, chapters, { anchor, peaceful: () => peaceful });
+  state.records.storySettings = { main: { peaceful } };
+  const rules = withStory(baseRules, chapters, { anchor });
   let world, host, guest;
   function reopen(editState = () => {}) {
     const next = host ? JSON.parse(JSON.stringify(host.readState())) : state;
@@ -90,7 +91,7 @@ function play({ peaceful = false, begun = 'thread', altStep = 'start', edits = [
     strike: (actor) => send(actor, 'story.strike', { chapterId: 'altwald', stepId: 'waechter' }),
     state: () => host.readState(),
     block: (...pos) => world.getBlock(...pos),
-    view: () => storyView(chapters, host.readState(), 'b', { anchor, peaceful }),
+    view: () => storyView(chapters, host.readState(), 'b', { anchor }),
   };
 }
 
