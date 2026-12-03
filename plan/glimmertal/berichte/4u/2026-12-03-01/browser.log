@@ -1,0 +1,9 @@
+OK   Desktop · HUD-Ziel hat mindestens 44 × 44 Pixel
+OK   Desktop · fremde und eigene Zustimmung getrennt
+OK   Desktop · Zustimmung und beide Rufaktionen übergeben die erwarteten Weltaktionen
+FAIL Desktop · Karte zeigt den versetzten Stein, beide Figuren und den Wald
+--- unerwartete Konsolenmeldungen (1) ---
+AssertionError [ERR_ASSERTION]: Desktop · Karte zeigt den versetzten Stein, beide Figuren und den Wald
+    at check (./plan/glimmertal/tests/browser/4u.mjs:13:39)
+    at ./plan/glimmertal/tests/browser/4u.mjs:74:5
+== 3 bestanden, 1 fehlgeschlagen, 1 unerwartete Konsolenmeldungen

@@ -1,0 +1,36 @@
+✔ Herkunft: hud.js holt Gegenstände aus content/items.js, keine Benutzerpfade (0.803542ms)
+✔ Tasten: Q Benutzen, T Faden nach Lage, an PLAY_ACTIONS angehängt, ohne Überschneidung (0.328542ms)
+✔ Meldungen: locked, no_sight, not_lit, own_thread, not_tillable, not_soil als ein Satz, der sagt, was zu tun ist (0.155375ms)
+✔ Schritt: Bedienung je Rolle für alle views der Prüfdaten, Abschluss ohne, view.control hat Vorrang (0.244166ms)
+✔ Plätze: slotDef unterscheidet Block und Gegenstand, Name und Farbe aus der Tabelle bzw. itemDef (0.186833ms)
+✔ Leiste: fullBar, placeOnBar, swapBar, clearBar mit Saat (0.185417ms)
+✔ Herkunft: nur relative Importe ausgelieferter Module, nichts aus plan/, keine Benutzerpfade (1.473791ms)
+✔ Tasten: neue Auslöser nach Lage, ohne Überschneidung mit der bisherigen und der Editorbelegung (0.320125ms)
+✔ Meldungen: neue Ablehnungsgründe und Sicherungsstände (0.107833ms)
+✔ Leiste: fullBar übernimmt nur gültige Leisten, sonst Tabellenfolge (0.317958ms)
+✔ Leiste: legen, tauschen, leeren halten neun Plätze und jede Kennung höchstens einmal (1.963833ms)
+✔ Figuren: randomLook liefert immer Gültiges und erreicht jede Auswahl (4.984833ms)
+✔ Gesten: jede Geste hat ein Zeichen, das Rad zeigt höchstens neun mit Ziffer (0.1055ms)
+✔ Foto: Name mit Datum und Uhrzeit, Ablage unter Bilder/Glimmertal, keine Kollisionen (1.301208ms)
+✔ Herkunft: panels.js nur mit erlaubten Importen, Rezepte nur über Parameter; Köpfe nennen 11.8 (1.915666ms)
+✔ Meldungen: jeder Grund aus 11.2 als ein Satz, unterscheidbar, ohne Tastennamen; alle Gründe der Simulation übersetzt (0.259666ms)
+✔ Datum: Jahreszeiten und Wetter mit Namen, dateText aus calendarOf (0.141834ms)
+✔ Energie: Zahl oder { value, max }, begrenzt, unter 20 deutlich (0.117708ms)
+✔ Hinweis: Taste am Computer, Flächenname bei Touch (0.067791ms)
+✔ Morgen: Hinweise zur Energie, eigener Satz bleibt, nach 12 s zu (0.065667ms)
+✔ Dinge: thingDef mit Art und Preisen, Blöcke vor Gegenständen, slotDef bleibt wie in 1K (0.227125ms)
+✔ Inventar: Gruppen nach Art in fester Reihenfolge, Reihenfolge innerhalb bleibt, Unbekanntes unter Sonstiges (0.1895ms)
+✔ Tafeln: itemsOf nimmt Datensatz oder Zuordnung, nur ganze Anzahlen über 0 (0.102667ms)
+✔ Tafeln: recipeCheck zählt, wie oft das Rezept geht (höchstens 20), und was für ein Stück fehlt (0.156417ms)
+✔ Tafeln: jobState, shipValue und Texte (8.331ms)
+✔ Figuren auf der Karte übernehmen nach Rollenwechsel die passende Perspektive (0.565917ms)
+✔ Karte wählt den Eingang, zeigt den versetzten Stein und beide Rufvorschläge (0.200083ms)
+✔ Wiederholung folgt der Reihenfolge im Kapitel und enthält keine offenen Erlebnisse (0.124292ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.179333

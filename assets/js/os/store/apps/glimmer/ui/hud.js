@@ -1,7 +1,7 @@
 // hud.js — Glimmertal: Fadenkreuz, Schnellleiste, Meldungen, wartende Aktion, Zielanzeige, Uhr, Vorschlagsart, Sicherungsstand
 // Schrittanzeige, Energie, Münzen, Datum, Hinweis, Morgen, Ruhe und das Inventar. Eigentümer: Bedienung (U). Vertrag: technik.md 8.6, 9.10, 10.5, 11.8.
 //
-// mountHud(root, { blocks, onSlot?, onWake?, items? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
+// mountHud(root, { blocks, onSlot?, onWake?, onJournal?, items? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
 //                                          setClock(uhr | null), setMode({ suggest }), setSave(state), setStep(view | null),
 //                                          setEnergy(e | null), setCoins(n | null), setDate(d | null), setHint(hint | null),
 //                                          showSummary(morgen | null) → close, setRest(ruhe | null), dispose }
@@ -44,6 +44,7 @@
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
 //                               beendet. Nur other: kleiner Hinweis bei der Uhr, dass die andere schon liegt.
 //                               · [data-glim-rest] data-self, data-other; Knopf [data-glim-ui] data-act="wake"
+//   onJournal() optional: Tagebuch öffnen
 //   onWake()   optional: „Aufstehen“ gedrückt (die Sitzung sendet rest.stop)
 //   items      optional: (id) → ItemDef, Vorgabe itemDef aus content/items.js (Prüfungen reichen hier Ersatz für fehlende Nachbarn)
 //   dispose()  entfernt alle Elemente und Zeitgeber, mehrfach aufrufbar
@@ -357,6 +358,11 @@ style('glimmer-hud', `
 .glim-hud.is-suggest .glim-hud-aim em { color: #cfe9ff; }
 .glim-hud-info { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(12px + env(safe-area-inset-top, 0px));
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: calc(50% - 40px); }
+.glim .glim-hud-journal { pointer-events: auto; min-height: 44px; padding: 5px 13px; border: 2px solid #262c25;
+  border-radius: 0; color: var(--cream, #fff3d8); background: #49564a; box-shadow: inset 2px 2px #74816d, inset -2px -2px #324035;
+  font: 700 13px/1.1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.glim-hud-journal kbd { margin-left: 7px; color: #ffe3af; }
+@media (hover: none), (pointer: coarse) { .glim-hud-journal kbd { display: none; } }
 .glim-hud-pill { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 13px; background: rgba(10, 16, 26, .66);
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22), 0 4px 14px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); white-space: nowrap; }
@@ -587,7 +593,7 @@ const icon = (name, label = '') => h('span', { style: { display: 'contents' },
   html: `<svg class="glim-hud-ico" viewBox="-1 -1 10 10" shape-rendering="crispEdges" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${ICONS[name] || ''}</svg>` });
 const de = (n) => Math.round(n).toLocaleString('de-DE');
 
-export function mountHud(root, { blocks, onSlot = null, onWake = null, items = itemDef } = {}) {
+export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal = null, items = itemDef } = {}) {
   const def = (id) => thingDef(blocks, id, items);
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
@@ -622,7 +628,11 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, items = i
   const coinsNum = h('b');
   const coins = h('div.glim-hud-pill.glim-hud-coins', { hidden: true, dataset: { glimCoins: '', value: '' } }, h('span.glim-hud-coin', { 'aria-hidden': 'true' }), coinsNum);
   const wait = h('div.glim-hud-pill.glim-hud-wait', { hidden: true, role: 'status' }, icon('moon'), h('span', 'Die andere liegt schon im Bett'));
-  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, date), h('div.glim-hud-row', energy, coins), wait, mode, save);
+  const journal = typeof onJournal === 'function' ? h('button.glim-hud-journal', {
+    type: 'button', dataset: { glimUi: '', act: 'journal' }, 'aria-keyshortcuts': 'J',
+    onclick: () => { if (!gone) onJournal(); },
+  }, 'Tagebuch', h('kbd', { 'aria-hidden': 'true' }, 'J')) : null;
+  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, date), h('div.glim-hud-row', energy, coins), journal, wait, mode, save);
   const hintKbd = h('kbd');
   const hintCtl = h('span.glim-hud-hint-ctl', h('i', { 'aria-hidden': 'true' }), h('span'));
   const hintText = h('b');
