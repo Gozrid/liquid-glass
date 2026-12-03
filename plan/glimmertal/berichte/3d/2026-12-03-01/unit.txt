@@ -1,0 +1,14 @@
+✔ Zwölf unterschiedliche Gespräche, Aussehen, Geschenke und Aufträge mit gültigen Waren (0.41325ms)
+✔ Alle zwölf erreichen Haustür, Arbeitsplatz und Markt über durchgehende Wege im echten Lindhain (37.273625ms)
+✔ Baumeister versetzt Heddas Haus: Bewegung zur tatsächlich neu platzierten Tür (59.324625ms)
+✔ Eine neue Mauer sperrt das Ziel und nach dem Abbau kehrt der ursprüngliche Weg zurück (49.636167ms)
+✔ Vier jährliche Feste, mit zwölf Marktgästen und durchgehenden Wegen am Festtag (24.738125ms)
+✔ Zwei Figuren teilen Ruf, Geschenk und Auftrag; Gast, Wiederholung und gespeicherter Stand stimmen überein (84.151708ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.555417
