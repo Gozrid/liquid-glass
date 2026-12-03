@@ -59,6 +59,12 @@ function checkDay(world, village, day) {
       const [x, y, z] = floor(now);
       assert.ok(solidAt(world, x, y - 1, z), `${id} ohne Boden bei ${tick}`);
       assert.ok(!solidAt(world, x, y, z) && !solidAt(world, x, y + 1, z), `${id} kollidiert bei ${tick}`);
+      const { activity, yaw } = village.personAt(id, tick);
+      if (activity === 'walking') {
+        const next = village.personAt(id, tick + 1).pos;
+        const forward = -(next[0] - now[0]) * Math.sin(yaw) - (next[2] - now[2]) * Math.cos(yaw);
+        assert.ok(forward > 0, `${id} schaut beim Gehen entgegen der Laufrichtung`);
+      }
       previous = now;
     }
   }

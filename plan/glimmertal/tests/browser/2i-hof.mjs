@@ -1,4 +1,4 @@
-// 2I · Prüftor Hof: ein gerafftes Spieljahr zu zweit über den Store.
+// 3I · Prüftor Hof: ein gerafftes Spieljahr zu zweit über den Store, mit Tierkauf in Lindhain.
 // GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8013 node plan/glimmertal/tests/browser/2i-hof.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { WIN, dbg, until, frames, way, stateIs, newWorld, connect, probe } from 
 import { aim, face, go, slot, rev, records, audio, items, hud, invoke, change, toMenu, openSaved, shared, panel, click, board, tab, select } from './2i-hof-hilfen.mjs';
 
 await assertServer();
-const run = runDir('2i-hof');
+const run = runDir('3i-hof');
 const t = tally();
 const started = performance.now();
 const { tickAt, timeOf } = await import(mod('glimmer/sim/clock.js'));
@@ -173,8 +173,8 @@ async function leaveHouse(p) {
 }
 
 try {
-  A = await openProfile('2i-hof-a', { fresh: true });
-  B = await openProfile('2i-hof-b', { fresh: true });
+  A = await openProfile('3i-hof-a', { fresh: true });
+  B = await openProfile('3i-hof-b', { fresh: true });
   host = A;
   guest = B;
   await Promise.all([A, B].map((p) => desktop(p.page)));
@@ -182,8 +182,8 @@ try {
   t.check('beide Profile laden die App aus dem Store', installs.every(Boolean));
   await newWorld(A, 'Hofjahr im Prüftor');
   await join('neue Welt über Lobbycodes verbunden');
-  t.check('Store und Netz verwenden Fassung 0.6 und Protokoll 4',
-    VERSIONS.app === '0.6' && VERSIONS.protocol === 4 && (await catalogEntry())?.version === '0.6');
+  t.check('Store und Netz verwenden Fassung 0.7 und Protokoll 5',
+    VERSIONS.app === '0.7' && VERSIONS.protocol === 5 && (await catalogEntry())?.version === '0.7');
   const h = await shared(host, guest);
   worldId = h.worldId;
   await Promise.all([A, B].map((p) => until(p, (d) => d.scene() && d.stats().chunks > 0, null, 25000)));
@@ -352,11 +352,33 @@ try {
   await go(A, [7.5, -10.5, 0.1], [7.5, -4.0, 0.1], [-3.55, -3.2]);
   await invoke(A, crate, 'crate');
   const reserve = await dbg(A, (d) => d.coins());
-  await order(A, hen);
   await order(A, seed);
-  t.check('Tier und Möhrensaat sofort bezahlt', await dbg(A, (d) => d.coins()) === reserve - itemDef(hen).buy - itemDef(seed).buy);
+  t.check('Möhrensaat an der Kiste bezahlt', await dbg(A, (d) => d.coins()) === reserve - itemDef(seed).buy);
   await closeBoard(A);
   const animalDay = await dbg(A, (d) => d.day());
+  await clock(animalDay, 10);
+  // Durch das Südtor und über den Marktplatz zu Oles Anleger.
+  const farmExit = [7.5, -4.1, 0.12];
+  const barnPass = [7.5, -17.5, 0.12];
+  const gate = [6.5, -21.5, 0.18];
+  const crossing = [6.5, -32.5, 0.18];
+  await go(A, farmExit, barnPass, gate, crossing, [-14.25, -32.5]);
+  await face(A, [-15.5, 21, -33.5]);
+  await frames(A, 2);
+  const handle = A.page.locator(WIN + ' [data-view="village"] [role="dialog"]');
+  await A.page.keyboard.press('KeyQ');
+  await handle.waitFor({ timeout: 5000 });
+  t.check('Oles Laden zu Fuß über den Dorf-Dialog erreicht', /Oles Anleger/.test(await handle.textContent()));
+  await shot(A, '07-oles-anleger');
+  await change(A, () => click(A, '[data-view="village"] [data-key="shop.buy:' + hen + '"]'));
+  const purchase = await shared(host, guest);
+  const spent = reserve - itemDef(hen).buy - itemDef(seed).buy;
+  t.check('Huhn im Laden gekauft und sofort im Inventar, Kasse bei beiden gleich', purchase &&
+    await items(A, hen) === 1 && await items(B, hen) === 0 &&
+    (await records(A)).purse.main.coins === spent && (await records(B)).purse.main.coins === spent &&
+    !(await records(A)).order?.main?.items[hen]);
+  await click(A, '[data-view="village"] [data-act="close"]');
+  await go(A, crossing, gate, barnPass, farmExit);
   await enterHouse(A, [-3.5, -10.65]);
   await sleepBoth(animalDay);
   await Promise.all([A, B].map(dismiss));
@@ -365,7 +387,7 @@ try {
   await invoke(A, crate, 'crate');
   await tab(A, 'collect');
   await change(A, () => click(A, board('crate', 'pickup')));
-  t.check('Huhn und Saat am Morgen abgeholt', await items(A, hen) === 1 && await items(A, seed) === 1);
+  t.check('Möhrensaat am Morgen abgeholt, Huhn weiterhin im Inventar', await items(A, hen) === 1 && await items(A, seed) === 1);
   await closeBoard(A);
 
   await go(A, [13.5, -4.6, 0.12], [13.5, -7.5, 0.12], [13.5, -9]);
