@@ -1,0 +1,15 @@
+✔ Zwölf unterschiedliche Gespräche, Aussehen, Geschenke und Aufträge mit gültigen Waren (0.485083ms)
+✔ Alle zwölf erreichen Haustür, Arbeitsplatz und Markt über durchgehende Wege im echten Lindhain (51.542416ms)
+✔ Baumeister versetzt Heddas Haus: Bewegung zur tatsächlich neu platzierten Tür (73.559625ms)
+✔ Eine neue Mauer sperrt das Ziel und nach dem Abbau kehrt der ursprüngliche Weg zurück (60.2975ms)
+✔ Die Hofprobe enthält das Saatgutbündel ausschließlich in der Kapitelauflage (7.382208ms)
+✔ Vier jährliche Feste halten die Platzmitte frei und verteilen zwölf erreichbare Gäste mit Abstand (42.160541ms)
+✔ Zwei Figuren teilen Ruf, Geschenk und Auftrag; Gast, Wiederholung und gespeicherter Stand stimmen überein (103.552958ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 484.35025

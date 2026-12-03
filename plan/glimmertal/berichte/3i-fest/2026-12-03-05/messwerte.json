@@ -1,0 +1,42 @@
+{
+  "lobbyMs": 283,
+  "festRuf": {
+    "anselm": {
+      "value": 1
+    },
+    "brannik": {
+      "value": 1
+    },
+    "fabius": {
+      "value": 2
+    },
+    "gerda": {
+      "value": 1
+    },
+    "hedda": {
+      "value": 2
+    },
+    "jorin": {
+      "value": 1
+    },
+    "lotte": {
+      "value": 1
+    },
+    "mira": {
+      "value": 1
+    },
+    "ole": {
+      "value": 1
+    },
+    "pim": {
+      "value": 1
+    },
+    "rosweth": {
+      "value": 1
+    },
+    "selma": {
+      "value": 1
+    }
+  },
+  "sekunden": 33
+}

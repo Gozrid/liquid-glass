@@ -117,7 +117,7 @@ station('lotte',   37, 16, 'oven');
 station('ole',      5, 16, 'barrel');
 station('mira',    18,  4, 'table');
 station('pim',     24,  5, 'crate');
-station('rosweth',  6, 20, 'seeds', -1);
+station('rosweth',  6, 20, 'hay', -1);
 station('anselm',  11, 20, 'hive', -1);
 station('gerda',   14, 20, 'stove', -1);
 station('jorin',   33,  6, 'workbench');

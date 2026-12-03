@@ -83,21 +83,21 @@ try {
   await capture(A, '01-marktplatz');
   t.check('beide laufen vom Hof zu den Gästen auf dem Marktplatz', true);
 
-  await go(B, [3.7, -32.5]);
+  await go(B, [0.75, -31.5], [0.75, -29.6]);
   await openPanel(B, 'fabius');
   await action(B, 'village.talk');
   await closePanel(B);
   t.check('Gast spricht Fabius am Fest an', true);
 
-  await go(A, [0.00, -31.75, 0.13]);
+  await go(A, [0.45, -31.8, 0.16]);
   await openPanel(A, hedda);
   await action(A, 'village.talk');
   await action(A, 'village.quest.accept');
   await closePanel(A);
   t.check('Gastgeberin spricht Hedda an und übernimmt ihren Auftrag', true);
 
-  // Die Ecke der Bodenplatte bleibt neben Hedda anvisierbar.
-  await openPanel(A, null, [-0.07, 20, -32.06]);
+  // Die Platzmitte ist frei und lässt sich mittig über den Boden anvisieren.
+  await openPanel(A, null, [-0.5, 20, -32.5]);
   const festival = A.page.locator(WIN + ' ' + panel + ' [role="dialog"]');
   assert.equal(await festival.getAttribute('aria-label'), 'Blütenfest');
   const before = (await records(A)).villageReputation;
@@ -116,7 +116,11 @@ try {
   t.check('ein Mitfeiern schreibt allen zwölf Personen auf beiden Profilen genau einen Punkt gut', true);
   await closePanel(A);
 
-  await go(B, [2.8, -31.35], [0.00, -31.75, 0.13]);
+  await go(B, [0.45, -31.8, 0.16]);
+  await openPanel(B, null, [-0.5, 20, -32.5]);
+  assert.match(await B.page.locator(WIN + ' ' + panel).textContent(), /bereits mitgefeiert/);
+  await closePanel(B);
+  t.check('beide können die freie Platzmitte direkt anvisieren', true);
   await openPanel(B, hedda);
   const guestPanel = B.page.locator(WIN + ' ' + panel);
   assert.match(await guestPanel.textContent(), /bereits mitgefeiert/);
