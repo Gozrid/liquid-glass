@@ -1,0 +1,21 @@
+✔ Kapitel: Form nach 10.4, tief eingefroren, bei jedem Laden identisch (1.210583ms)
+✔ Kapitel: Texte warm und knapp, höchstens 120 Zeichen, ohne Tastennamen, Rollentexte für faden und holen (0.466583ms)
+✔ validateChapter: fadenprobe besteht, mit und ohne validatePlace, und kommt als dasselbe Objekt zurück (0.826917ms)
+✔ withChapter: Schritt nach jedem Eintrag der Folge wie erwartet, in derselben Revision, nie zurück (15.056416ms)
+✔ withChapter: reguläre Welt ohne story-Datensatz läuft unverändert durch (1.579083ms)
+✔ withChapter: mehrere Schritte in einem Zug, flush bleibt, Ablehnungen und Ergebnisse ohne Wechsel sind dieselben Objekte (2.065542ms)
+✔ withChapter: Sicht danach – Blöcke der Gruppe überlagern die Welt, value null entfernt, hasItem any und both (0.317292ms)
+✔ chapterView: Formen wie views in den Prüfdaten, Rolle aus dem aktiven Faden (0.485375ms)
+✔ Ort hofprobe: besteht validatePlace in Normalform, Anker und Bündel an den Stellen aus 10.4 (0.169875ms)
+✔ Echte Welt: Bündel in der Nische auf festem Boden, ohne Faden dunkel, Griffweite von saatgut (49.902125ms)
+✔ Echte Welt: vom Anker licht reicht die Sichtlinie auf die Ostseite des Bündels, der Faden beleuchtet es (7.159792ms)
+✔ Echte Welt: am Anker beet liegen mindestens sechs hackbare Grasfelder mit Luft darüber (6.288916ms)
+✔ Echte Welt: vom Startplatz über den Hofweg in den Stollen bis zur Nische begehbar (17.866625ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.240291

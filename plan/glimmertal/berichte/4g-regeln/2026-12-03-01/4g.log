@@ -1,0 +1,14 @@
+✔ Fassung 2 prüft Operationen, Ortsanker und Wächterdaten (1.18025ms)
+✔ Prolog: je Figur eine Wahl, gemeinsamer Faden und Hedda-Auftrag als Voraussetzung (1.9925ms)
+✔ Eingemauerter Stein: Versetzung und Start stimmen beide für sich ab (1.645083ms)
+✔ Brücke ist reguläre Voraussetzung, erhält Spielerblöcke und verbucht Kosten atomar (0.576125ms)
+✔ Wächter und einmalige Gabe (friedlich) (0.701458ms)
+✔ Wächter und einmalige Gabe (Kampf) (0.444166ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.268666
