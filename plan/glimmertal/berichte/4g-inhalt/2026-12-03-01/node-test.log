@@ -1,0 +1,14 @@
+✔ Altwald bleibt ein eigenständiger, kanonischer Ortsplan innerhalb der Weltgrenzen (23.255542ms)
+✔ Hofseite, Story-Stein und beide Wurzeln haben über mehrere Startwerte freie Standplätze (30.926916ms)
+✔ Die Schlucht stoppt selbst einen Sprung über die Brücke und lässt einen seitlichen Eigenbau zu (18.613042ms)
+✔ Das Schließen der neun Reparaturzellen ergibt einen durchgehend begehbaren Weg bis zum Wächter (12.053875ms)
+✔ Die Gerölltreppe führt mit sechs Sprüngen aus der Schlucht (3.277958ms)
+✔ Echte Orte lösen Kapitelfortschritt und Voraussetzungen über stabile Anker auf (3.858916ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.320917

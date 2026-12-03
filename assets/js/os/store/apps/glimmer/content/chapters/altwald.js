@@ -1,0 +1,77 @@
+// Das flüsternde Holz: gemeinsame Kapitelstationen und Gabe für den Altwald.
+import { ALTWALD_BRIDGE_OFFSETS } from '../places/altwald.js';
+
+const mark = (anchorId) => ({ placeId: 'altwald', anchorId });
+
+function freeze(value) {
+  if (value && typeof value === 'object') {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export default freeze({
+  format: 2,
+  id: 'altwald',
+  name: 'Das flüsternde Holz',
+  requires: 'prolog',
+  world: { name: 'Das flüsternde Holz', seed: 20261203, places: [], startItems: { 'block.plank': 48 }, abilities: [] },
+  steps: [
+    {
+      id: 'start',
+      title: 'Stille am Waldrand',
+      text: { both: 'Aus dem Altwald ist kein Vogelruf mehr zu hören. Trefft euch am Story-Stein und folgt der Spur.' },
+      mark: mark('story-stein'),
+      agree: 'start',
+      when: null,
+      next: 'bruecke',
+    },
+    {
+      id: 'bruecke',
+      title: 'Die gebrochene Brücke',
+      text: { both: 'Vor euch klafft die Schlucht. Bringt je fünf Planken zur alten Brücke und stimmt gemeinsam der Reparatur zu.' },
+      mark: mark('bruecke'),
+      agree: 'step',
+      when: { op: 'hasItem', itemId: 'block.plank', min: 5, who: 'both' },
+      then: [{ op: 'bridge', blockId: 'block.plank', offsets: ALTWALD_BRIDGE_OFFSETS, costPerActor: 5 }],
+      next: 'schrein',
+    },
+    {
+      id: 'schrein',
+      title: 'Der Schrein der Former',
+      text: { both: 'Jenseits der Brücke steht ein Tor der Former. Legt beide Hände auf den Stein und lauscht den Wurzeln.' },
+      mark: mark('schrein'),
+      agree: 'step',
+      when: null,
+      next: 'waechter',
+    },
+    {
+      id: 'waechter',
+      title: 'Der Wurzelwächter',
+      text: { both: 'Die Wurzeln greifen nach dem letzten Licht. Wechselt euch ab oder entscheidet gemeinsam, was die Wurzeln brauchen.' },
+      mark: mark('waechter'),
+      agree: 'encounter',
+      when: null,
+      encounter: { id: 'wurzelwaechter', hits: 2, choices: ['verbinden', 'trennen'], answer: 'verbinden' },
+      next: 'gabe',
+    },
+    {
+      id: 'gabe',
+      title: 'Die Gabe der Former',
+      text: { both: 'Der Wächter beruhigt sich. Nehmt beide den Formstab an. Damit könnt ihr Blöcke in Linien und Flächen setzen.' },
+      mark: mark('waechter'),
+      agree: 'step',
+      when: null,
+      then: [{ op: 'grant', abilityId: 'formstab' }],
+      next: 'frei',
+    },
+    {
+      id: 'frei',
+      title: 'Vogelrufe über der Lichtung',
+      text: { both: 'Der Altwald erwacht. Die Lichtung bleibt für euch offen. Probiert den Formstab am Hof oder hier im Wald aus.' },
+      when: null,
+      next: null,
+    },
+  ],
+});
