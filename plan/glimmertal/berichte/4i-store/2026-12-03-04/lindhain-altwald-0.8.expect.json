@@ -1,0 +1,99 @@
+{
+  "version": "0.8",
+  "worldId": "w-3m3g641k1d466g",
+  "rev": 36,
+  "hash": "1d5adbf2e389a2cf9d70317c2ed900604dec449a53aba127f6f502b98f55b363",
+  "story": {
+    "altwald": {
+      "done": [
+        "start",
+        "bruecke",
+        "schrein",
+        "waechter",
+        "gabe"
+      ],
+      "step": "frei",
+      "stone": [
+        -22,
+        20,
+        2
+      ]
+    },
+    "prolog": {
+      "done": [
+        "bruchlandung",
+        "glimmerfaden",
+        "ankunft"
+      ],
+      "step": "frei"
+    }
+  },
+  "ability": {
+    "formstab": {
+      "from": "altwald"
+    },
+    "thread": {
+      "from": "prolog"
+    }
+  },
+  "peaceful": true,
+  "hedda": "completed",
+  "edits": [
+    {
+      "blockId": "block.stone",
+      "pos": [
+        -28,
+        19,
+        1
+      ]
+    },
+    {
+      "blockId": "block.stone",
+      "pos": [
+        -27,
+        19,
+        1
+      ]
+    },
+    {
+      "blockId": "block.stone",
+      "pos": [
+        -26,
+        19,
+        1
+      ]
+    },
+    {
+      "blockId": "block.plank",
+      "pos": [
+        -38,
+        20,
+        -3
+      ]
+    },
+    {
+      "blockId": "block.plank",
+      "pos": [
+        -37,
+        20,
+        -3
+      ]
+    },
+    {
+      "blockId": "block.plank",
+      "pos": [
+        -36,
+        20,
+        -3
+      ]
+    },
+    {
+      "blockId": "block.stone",
+      "pos": [
+        -20,
+        20,
+        1
+      ]
+    }
+  ]
+}

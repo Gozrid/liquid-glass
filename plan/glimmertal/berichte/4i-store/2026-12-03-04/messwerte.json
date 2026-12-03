@@ -1,0 +1,40 @@
+{
+  "address": "http://127.0.0.1:8000",
+  "checkout": "~/Projekte/Privat/Fable5_2Test",
+  "node": "v26.13.1",
+  "platform": "darwin",
+  "connections": [
+    959,
+    200,
+    185
+  ],
+  "saved": [
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 17,
+      "hash": "3fc405b80a31842d3769e31978fbad5c28add90c03488d7c7bca9e280d987c18"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 18,
+      "hash": "b5a6dfa560e6bae41e1a12f33c7562026cbf97e48b331e65553e51fcd16d7369"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 36,
+      "hash": "1d5adbf2e389a2cf9d70317c2ed900604dec449a53aba127f6f502b98f55b363"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 37,
+      "hash": "e6e9da3c73e3569496eb0d377dffe2fb8aef8d11aad78fd46eed4e28ca8ce87f"
+    }
+  ],
+  "chromium": "159.0.8154.6",
+  "fixture": {
+    "filename": "lindhain-altwald-0.8.glimmertal.world",
+    "worldId": "w-3m3g641k1d466g",
+    "rev": 36,
+    "hash": "1d5adbf2e389a2cf9d70317c2ed900604dec449a53aba127f6f502b98f55b363"
+  }
+}
