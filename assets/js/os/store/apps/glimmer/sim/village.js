@@ -143,7 +143,7 @@ function sample(schedule, offset) {
   return {
     pos: from.map((value, i) => value + (to[i] - value) * Math.min(1, progress - n)),
     activity: 'walking',
-    yaw: Math.atan2(to[0] - from[0], to[2] - from[2]),
+    yaw: Math.atan2(from[0] - to[0], from[2] - to[2]),
   };
 }
 
