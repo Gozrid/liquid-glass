@@ -384,7 +384,7 @@ export function chapterView(chapter, { records, actors } = {}, actorId) {
 const sameCell = (a, b) => isCell(a) && isCell(b) && a.every((v, i) => v === b[i]);
 const resolved = (anchor, mark) => mark ? anchor(mark.placeId, mark.anchorId) : null;
 const markOf = (anchor, step, rec) => step.agree === 'start' && isCell(rec.stone) ? rec.stone : resolved(anchor, step.mark);
-const isPeaceful = (peaceful) => typeof peaceful === 'function' ? peaceful() : peaceful;
+const isPeaceful = (records) => records.storySettings?.main?.peaceful === true;
 const inProgress = (chapter, step) => chapter && step && step.next !== null;
 const storyRecord = (chapter, value) => ({ collection: 'story', id: chapter.id, value });
 const updateStory = (chapter, value) => ({ flush: true, records: [storyRecord(chapter, value)] });
@@ -474,15 +474,15 @@ function parseAgreement(payload) {
 }
 
 /**
- * Hostregeln für Phasen-4-Kapitel. anchor(placeId, anchorId) liefert die absolute Zelle, peaceful ist ein Boolean
- * oder ein Getter der aktuellen Spielweise. Bei räumlichen Aktionen braucht die Simulationsphysik raycast.
+ * Hostregeln für Phasen-4-Kapitel. anchor(placeId, anchorId) liefert die absolute Zelle. Die Welt speichert
+ * die Spielweise in storySettings.main. Bei räumlichen Aktionen braucht die Simulationsphysik raycast.
  * story.agree {chapterId, stepId, purpose, target? (relocate), choice? (riddle)}
  * story.strike {chapterId, stepId}
+ * story.peaceful {enabled}
  */
-export function withStory(rules, chapters, { anchor = () => null, peaceful = false } = {}) {
+export function withStory(rules, chapters, { anchor = () => null } = {}) {
   const list = Object.values(chapters);
   const modern = list.filter((chapter) => chapter.format === 2);
-  if (!modern.length) return list.reduce(withChapter, rules);
   const byId = new Map(modern.map((chapter) => [chapter.id, chapter]));
   const legacy = list.filter((chapter) => chapter.format === 1).reduce(withChapter, rules);
 
@@ -505,7 +505,7 @@ export function withStory(rules, chapters, { anchor = () => null, peaceful = fal
     const { purpose, choice, target } = payload;
     const expected = step.agree === 'encounter' ? 'riddle' : step.agree;
     if (purpose === 'relocate' ? expected !== 'start' : purpose !== expected) return LOCKED;
-    if (purpose === 'riddle' && !isPeaceful(peaceful)) return LOCKED;
+    if (purpose === 'riddle' && !isPeaceful(ctx.state.records)) return LOCKED;
     if (purpose === 'riddle' && !step.encounter.choices.includes(choice)) return INVALID;
     const pos = target ?? mark;
     const ownFailure = available(ctx, [actorId], pos, purpose);
@@ -527,7 +527,7 @@ export function withStory(rules, chapters, { anchor = () => null, peaceful = fal
   function attack(ctx, { actorId, payload }) {
     if (!hasFields(payload, ['chapterId', 'stepId'])) return INVALID;
     const active = current(ctx, payload);
-    if (!active || active.step.agree !== 'encounter' || isPeaceful(peaceful)) return LOCKED;
+    if (!active || active.step.agree !== 'encounter' || isPeaceful(ctx.state.records)) return LOCKED;
     const { chapter, step, rec, ids, mark } = active;
     const failure = available(ctx, ids, mark, 'strike');
     if (failure) return failure;
@@ -538,7 +538,7 @@ export function withStory(rules, chapters, { anchor = () => null, peaceful = fal
   }
 
   function advance(ctx, out) {
-    if (out.reject || !wellFormed(out)) return out;
+    if (!modern.length || out.reject || !wellFormed(out)) return out;
     const view = viewAfter(ctx, out);
     const changes = [];
     for (const chapter of modern) {
@@ -560,15 +560,21 @@ export function withStory(rules, chapters, { anchor = () => null, peaceful = fal
     return { ...out, flush: true, records: [...records, ...changes] };
   }
 
+  function setPeaceful(ctx, { payload }) {
+    if (!hasFields(payload, ['enabled']) || typeof payload.enabled !== 'boolean') return INVALID;
+    if (payload.enabled === ctx.state.records.storySettings?.main?.peaceful) return {};
+    return { records: [{ collection: 'storySettings', id: 'main', value: { peaceful: payload.enabled } }] };
+  }
+
   return Object.freeze(Object.fromEntries(
-    Object.entries({ ...legacy, 'story.agree': agree, 'story.strike': attack }).map(([kind, rule]) => [
+    Object.entries({ ...legacy, 'story.agree': agree, 'story.strike': attack, 'story.peaceful': setPeaceful }).map(([kind, rule]) => [
       kind, typeof rule === 'function' ? (ctx, action) => advance(ctx, rule(ctx, action) ?? {}) : rule,
     ]),
   ));
 }
 
 /** Aktueller Spielschritt und gemeinsame Wahlen für HUD und Tagebuch. */
-export function storyView(chapters, state = {}, actorId, { anchor = () => null, peaceful = false } = {}) {
+export function storyView(chapters, state = {}, actorId, { anchor = () => null } = {}) {
   const modern = Object.values(chapters).filter((chapter) => chapter.format === 2);
   const byId = new Map(modern.map((chapter) => [chapter.id, chapter]));
   const records = state.records ?? {};
@@ -581,7 +587,7 @@ export function storyView(chapters, state = {}, actorId, { anchor = () => null, 
       mark: isCell(mark) ? [...mark] : null,
       agree: step.agree ?? null,
       votes: structuredClone(rec.votes ?? {}),
-      peaceful: Boolean(isPeaceful(peaceful)),
+      peaceful: isPeaceful(records),
       encounter: encounterView(step.encounter, rec.encounter),
     };
   }

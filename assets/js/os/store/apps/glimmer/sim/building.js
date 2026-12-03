@@ -16,6 +16,8 @@
 // Bauvorschläge (technik.md 9.8): records.ghost['x,y,z'] = { pos: [x,y,z], blockId, by: actorId }
 //   GHOST_LIMIT = 64                              Vorschläge je Figur
 //   ghostKey(pos) → 'x,y,z'
+//   formRules = { 'form.place' }
+//     form.place { from, to, blockId }   Linie oder ebene Fläche, inklusive beider Eckzellen, mit gemeinsamer Gabe
 //   buildingRules = { 'block.set', 'block.remove', 'ghost.set', 'ghost.remove', 'ghost.accept', 'ghost.clear' }
 //     block.set { pos, blockId }     wie 8.4; ein Vorschlag auf der Zelle verschwindet in derselben Revision
 //     block.remove { pos }           wie 8.4; belegte Gemeinschaftstruhe: chest_not_empty. Auf die Leiste nach 9.7.
@@ -34,7 +36,8 @@ export const GHOST_LIMIT = 64;
 // ---------------------------------------------------------------------------
 // Hilfen für Regeln
 // ---------------------------------------------------------------------------
-export const isCell = (pos) => Array.isArray(pos) && pos.length === 3 && pos.every(Number.isSafeInteger);
+export const isCell = (pos) => Array.isArray(pos) && pos.length === 3 && Number.isSafeInteger(pos[0])
+  && Number.isSafeInteger(pos[1]) && Number.isSafeInteger(pos[2]);
 
 export function inReach(ctx, pos) {
   const eye = eyeOf(ctx.actor.pos, ctx.physics.BODY);
@@ -100,21 +103,62 @@ function acceptAll(ctx, actorId) {
   };
 }
 
+/** Gemeinsame Zielprüfung für das Setzen eines Blocks. */
+function placementRejection(ctx, pos) {
+  const why = checkTarget(ctx, pos);
+  if (why) return why;
+  if (ctx.world.getBlock(...pos) !== AIR) return 'occupied';
+  if (actorInCell(ctx, pos)) return 'blocked_by_actor';
+  return null;
+}
+
+function placements(ctx, actorId, cells, blockId) {
+  const left = blockId !== AIR && blockDef(ctx, blockId) ? take(inventoryOf(ctx.state, actorId), blockId, cells.length) : null;
+  if (!left) return { reject: 'no_material' };
+  const keys = cells.map(ghostKey).filter((key) => Object.hasOwn(ghostsOf(ctx), key));
+  return {
+    blocks: cells.map((pos) => ({ pos: [...pos], blockId })),
+    records: [inventoryRecord(actorId, left), ...keys.map(drop)],
+  };
+}
+
+export const formRules = Object.freeze({
+  'form.place'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, ['from', 'to', 'blockId']) || !isCell(payload.from) || !isCell(payload.to)
+      || typeof payload.blockId !== 'string') return INVALID;
+    if (!ctx.state.records.ability?.formstab) return { reject: 'locked' };
+    const { from, to, blockId } = payload;
+    const dimensions = from.filter((value, i) => value !== to[i]).length;
+    if (dimensions > 2) return INVALID;
+
+    // Die Eckprüfung begrenzt die Arbeit auf die Baureichweite, bevor das Raster entsteht.
+    const corners = checkTarget(ctx, from) ?? checkTarget(ctx, to);
+    if (corners) return { reject: corners };
+    const lo = from.map((value, i) => Math.min(value, to[i]));
+    const hi = from.map((value, i) => Math.max(value, to[i]));
+    const cells = [];
+    // Zähler sind relative Versätze, damit auch sehr große gültige Weltkoordinaten sicher bleiben.
+    for (let dy = 0; dy <= hi[1] - lo[1]; dy++) {
+      for (let dz = 0; dz <= hi[2] - lo[2]; dz++) {
+        for (let dx = 0; dx <= hi[0] - lo[0]; dx++) {
+          const pos = [lo[0] + dx, lo[1] + dy, lo[2] + dz];
+          const why = placementRejection(ctx, pos);
+          if (why) return { reject: why };
+          cells.push(pos);
+        }
+      }
+    }
+    return placements(ctx, actorId, cells, blockId);
+  },
+
+});
+
 export const buildingRules = Object.freeze({
   /** Setzen: Ziel leer und frei von Figuren, ein Stück des Blocks wird verbraucht, ein Vorschlag dort verschwindet. */
   'block.set'(ctx, { actorId, payload }) {
     const pos = payload?.pos, blockId = payload?.blockId;
-    const why = checkTarget(ctx, pos);
-    if (why) return { reject: why };
-    if (ctx.world.getBlock(...pos) !== AIR) return { reject: 'occupied' };
-    if (actorInCell(ctx, pos)) return { reject: 'blocked_by_actor' };
-    const left = blockId !== AIR && blockDef(ctx, blockId) ? take(inventoryOf(ctx.state, actorId), blockId, 1) : null;
-    if (!left) return { reject: 'no_material' };
-    const key = ghostKey(pos);
-    return {
-      blocks: [{ pos: [...pos], blockId }],
-      records: [inventoryRecord(actorId, left), ...(Object.hasOwn(ghostsOf(ctx), key) ? [drop(key)] : [])],
-    };
+    const why = placementRejection(ctx, pos);
+    return why ? { reject: why } : placements(ctx, actorId, [pos], blockId);
   },
   /** Abbauen: Ziel nicht Luft und abbaubar, der Block wird gutgeschrieben und liegt danach auf der Leiste, falls es eine gibt. */
   'block.remove'(ctx, { actorId, payload }) {
