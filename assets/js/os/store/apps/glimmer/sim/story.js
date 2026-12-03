@@ -1,8 +1,7 @@
 // story.js — Glimmertal: Kapitel prüfen, Schritte mit den Regeln vorrücken und für die Anzeige lesen. Eigentümer: Geschichte (G).
 //
-// Rein: importiert nur aus content/, kennt weder Sitzung noch Darstellung. Läuft im Browser und in Node. Vertrag: technik.md 10.4.
-// In 1K die Teilmenge aus Abschnitt 6: Schritte mit ID, Bedingung (when) und Folge (next). Zustimmungen (agree) und Folgen
-// mit Operationen (then) bringt Phase 4 auf demselben Datensatz story[chapterId].
+// Rein: kennt weder Sitzung noch Darstellung. Läuft im Browser und in Node.
+// Fassung 1 führt die Hofprobe fort. Fassung 2 ergänzt unabhängige Zustimmungen (agree) und atomare Folgen (then).
 //
 //   STORY_OPS = ['threadOn', 'hasItem', 'count']
 //   validateChapter(chapter, { blocks, validatePlace? }) → chapter       dasselbe Objekt, sonst ChapterError { field, reason }
@@ -29,16 +28,22 @@
 
 import { threadActive, litCells } from '../content/thread.js';
 import { knownItem } from '../content/items.js';
+import { AIR, actorInCell, blockDef, checkTarget, hasFields, isCell } from './building.js';
+import { eyeOf } from './movement.js';
+import { inventoryOf, inventoryRecord, take } from './inventory.js';
+import { checkEncounter, encounterView, strike } from './encounters.js';
 
 export const STORY_OPS = Object.freeze(['threadOn', 'hasItem', 'count']);
+const STORY_OPS_V2 = [...STORY_OPS, 'questDone'];
 /** Freischaltungen, die eine Weltvorlage nennen darf (technik.md 10.2). Nur anhängen. */
-export const ABILITIES = Object.freeze(['thread', 'farm']);
+export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab']);
 /** Größte Länge eines Schritttexts in Zeichen. */
 export const TEXT_MAX = 120;
 /** Größte Länge von Kapitelname und Schritttitel. */
 const TITLE_MAX = 40;
-/** Felder eines Schritts, die erst Phase 4 auswertet. */
 const LATER = ['agree', 'then'];
+const STEP_FIELDS = ['id', 'title', 'text', 'when', 'next', 'mark'];
+const AGREEMENTS = ['start', 'step', 'encounter'];
 
 /** Feste Ablehnungsgründe von validateChapter. */
 export const CHAPTER_REASONS = Object.freeze([
@@ -46,6 +51,7 @@ export const CHAPTER_REASONS = Object.freeze([
   'bad_world', 'bad_place', 'duplicate_place', 'bad_items', 'unknown_item', 'bad_abilities', 'unknown_ability',
   'bad_steps', 'duplicate_step', 'bad_title', 'bad_text', 'text_too_long',
   'bad_cond', 'unknown_op', 'unknown_block', 'unknown_step', 'bad_next', 'bad_mark', 'unknown_place', 'unknown_anchor',
+  'bad_agreement', 'bad_effect', 'bad_encounter', 'bad_requirement',
 ]);
 
 export class ChapterError extends Error {
@@ -76,9 +82,10 @@ function onlyFields(value, allowed, field) {
 // ---------------------------------------------------------------------------
 // Prüfen
 // ---------------------------------------------------------------------------
-function checkCond(when, field, blocks) {
+function checkCond(when, field, blocks, extended) {
   if (!isObj(when)) fail(field, 'bad_cond', 'Bedingung muss ein Objekt oder null sein');
-  if (!STORY_OPS.includes(when.op)) fail(`${field}.op`, 'unknown_op', `unbekannte Operation ${JSON.stringify(when.op ?? null)} (bekannt: ${STORY_OPS.join(', ')})`);
+  const ops = extended ? STORY_OPS_V2 : STORY_OPS;
+  if (!ops.includes(when.op)) fail(`${field}.op`, 'unknown_op', `unbekannte Operation ${JSON.stringify(when.op ?? null)} (bekannt: ${ops.join(', ')})`);
   if (when.op === 'threadOn') {
     onlyFields(when, ['op', 'blockId'], field);
     const n = typeof when.blockId === 'string' && Object.hasOwn(blocks.index, when.blockId) ? blocks.index[when.blockId] : -1;
@@ -88,6 +95,9 @@ function checkCond(when, field, blocks) {
     if (!knownItem(blocks, when.itemId)) fail(`${field}.itemId`, 'unknown_item', `unbekannter Gegenstand ${JSON.stringify(when.itemId ?? null)}`);
     if (when.min !== undefined && !(isInt(when.min) && when.min >= 1)) fail(`${field}.min`, 'bad_cond', 'min muss eine ganze Zahl ab 1 sein');
     if (!['any', 'both'].includes(when.who)) fail(`${field}.who`, 'bad_cond', "who muss 'any' oder 'both' sein");
+  } else if (when.op === 'questDone') {
+    onlyFields(when, ['op', 'personId'], field);
+    if (!isId(when.personId)) fail(`${field}.personId`, 'bad_cond', 'ungültige Personen-ID');
   } else {
     onlyFields(when, ['op', 'collection', 'has', 'min'], field);
     if (typeof when.collection !== 'string' || !COLLECTION.test(when.collection) || SIM_ONLY.includes(when.collection)) {
@@ -150,20 +160,70 @@ function checkWorld(world, { blocks, validatePlace }) {
   return anchors;
 }
 
+/** Prüft die zusätzlichen Schrittoperationen von Fassung 2. */
+function checkAgreement(step, field, blocks) {
+  if (step.agree !== undefined && (!AGREEMENTS.includes(step.agree) || !step.mark || step.next === null)) {
+    fail(`${field}.agree`, 'bad_agreement', 'eine Zustimmung braucht Art, Weiterführung und Zielanker');
+  }
+  if (step.agree === 'encounter') {
+    if (!checkEncounter(step.encounter)) fail(`${field}.encounter`, 'bad_encounter', 'ungültige Wächterdaten');
+  } else if (step.encounter !== undefined) {
+    fail(`${field}.encounter`, 'bad_encounter', 'Wächterdaten brauchen agree: encounter');
+  }
+  if (step.then === undefined) return;
+  if (!Array.isArray(step.then) || !step.then.length || !step.agree) {
+    fail(`${field}.then`, 'bad_effect', 'Folgen brauchen eine Zustimmung und eine nichtleere Liste');
+  }
+  const effects = new Set();
+  step.then.forEach((effect, i) => {
+    const at = `${field}.then[${i}]`;
+    if (!isObj(effect)) fail(at, 'bad_effect', 'Folge muss ein Objekt sein');
+    if (effect.op === 'grant') {
+      onlyFields(effect, ['op', 'abilityId'], at);
+      if (!ABILITIES.includes(effect.abilityId)) fail(`${at}.abilityId`, 'unknown_ability', 'unbekannte Gabe');
+    } else if (effect.op === 'bridge') {
+      onlyFields(effect, ['op', 'blockId', 'offsets', 'costPerActor'], at);
+      if (!blocks.list?.[blocks.index[effect.blockId]]?.solid) {
+        fail(`${at}.blockId`, 'unknown_block', 'Brückenblock muss ein bekannter fester Block sein');
+      }
+      if (!(isInt(effect.costPerActor) && effect.costPerActor > 0)) {
+        fail(`${at}.costPerActor`, 'bad_effect', 'Kosten pro Figur müssen eine positive ganze Zahl sein');
+      }
+      const offsets = effect.offsets;
+      if (!Array.isArray(offsets) || !offsets.length || !offsets.every(isCell)
+        || new Set(offsets.map((pos) => pos.join(','))).size !== offsets.length) {
+        fail(`${at}.offsets`, 'bad_effect', 'Brückenzellen brauchen eindeutige ganzzahlige Versätze');
+      }
+    } else {
+      fail(`${at}.op`, 'unknown_op', 'unbekannte Folge');
+    }
+    const key = effect.op === 'grant' ? `grant.${effect.abilityId}` : effect.op;
+    if (effects.has(key)) fail(at, 'bad_effect', 'Folge steht doppelt');
+    effects.add(key);
+  });
+}
+
 /**
  * Prüft ein Kapitel gegen die Blocktabelle: IDs, Folgen, Operationen und Verweise (Blöcke, Gegenstände, Orte, Anker).
  * Die Folge ist in 1K linear: Schritt i führt zu Schritt i + 1, der letzte hat when: null und next: null.
  * → dasselbe Kapitel. Wirft ChapterError { field, reason }.
  */
-export function validateChapter(chapter, { blocks, validatePlace = null } = {}) {
+export function validateChapter(chapter, { blocks, validatePlace = null, places = [] } = {}) {
   if (!blocks || !isObj(blocks.index)) throw new TypeError('validateChapter: blocks.index fehlt');
   if (validatePlace !== null && typeof validatePlace !== 'function') throw new TypeError('validateChapter: validatePlace muss eine Funktion sein');
   if (!isObj(chapter)) fail('chapter', 'not_object', 'kein Objekt');
-  onlyFields(chapter, ['id', 'format', 'name', 'world', 'steps'], '');
+  const extended = chapter.format === 2;
+  onlyFields(chapter, ['id', 'format', 'name', 'world', 'steps', ...(extended ? ['requires'] : [])], '');
   if (!isId(chapter.id)) fail('id', 'bad_id', 'Kapitel-ID fehlt oder ist ungültig (klein, Ziffern, . _ -)');
-  if (chapter.format !== 1) fail('format', 'unsupported_format', `Fassung ${JSON.stringify(chapter.format ?? null)} wird nicht unterstützt (lesbar: 1)`);
+  if (chapter.format !== 1 && !extended) fail('format', 'unsupported_format', `Fassung ${JSON.stringify(chapter.format ?? null)} wird nicht unterstützt (lesbar: 1, 2)`);
+  if (chapter.requires !== undefined && (!isId(chapter.requires) || chapter.requires === chapter.id)) {
+    fail('requires', 'bad_requirement', 'ungültiges vorausgesetztes Kapitel');
+  }
   if (!isName(chapter.name)) fail('name', 'bad_name', `Name muss 1 bis ${TITLE_MAX} Zeichen haben`);
   const anchors = checkWorld(chapter.world, { blocks, validatePlace });
+  if (extended) for (const { place } of places) {
+    if (!anchors.has(place.id)) anchors.set(place.id, new Set(place.anchors.map((a) => a.id)));
+  }
 
   const steps = chapter.steps;
   if (!Array.isArray(steps) || !steps.length) fail('steps', 'bad_steps', 'mindestens ein Schritt ist nötig');
@@ -177,20 +237,21 @@ export function validateChapter(chapter, { blocks, validatePlace = null } = {}) 
   });
   steps.forEach((step, i) => {
     const field = `steps[${i}]`;
-    for (const key of LATER) if (key in step) fail(`${field}.${key}`, 'unsupported', `${key} bringt erst Phase 4`);
-    onlyFields(step, ['id', 'title', 'text', 'when', 'next', 'mark'], field);
+    if (!extended) for (const key of LATER) if (key in step) fail(`${field}.${key}`, 'unsupported', `${key} braucht Kapitelfassung 2`);
+    onlyFields(step, extended ? [...STEP_FIELDS, ...LATER, 'encounter'] : STEP_FIELDS, field);
     if (!isName(step.title)) fail(`${field}.title`, 'bad_title', `Titel muss 1 bis ${TITLE_MAX} Zeichen haben`);
     if (!('when' in step)) fail(`${field}.when`, 'bad_cond', 'when fehlt (Bedingung oder null)');
-    if (step.when !== null) checkCond(step.when, `${field}.when`, blocks);
+    if (step.when !== null) checkCond(step.when, `${field}.when`, blocks, extended);
     checkText(step.text, `${field}.text`, step.when !== null);
 
     if (!('next' in step)) fail(`${field}.next`, 'bad_next', 'next fehlt (Schritt-ID oder null)');
     const last = i === steps.length - 1;
     if (step.next !== null && !ids.has(step.next)) fail(`${field}.next`, 'unknown_step', `Schritt ${JSON.stringify(step.next)} gibt es nicht`);
-    if (step.when === null && step.next !== null) fail(`${field}.next`, 'bad_next', 'ein Schritt ohne Bedingung ist das Ende und hat kein next');
+    if (step.when === null && !step.agree && step.next !== null) fail(`${field}.next`, 'bad_next', 'ein Schritt ohne Bedingung ist das Ende und hat kein next');
     if (last && step.when !== null) fail(`${field}.when`, 'bad_next', 'der letzte Schritt ist das Ende: when null');
     if (!last && step.next !== steps[i + 1].id) fail(`${field}.next`, 'bad_next', `die Folge ist linear: next muss „${steps[i + 1].id}“ sein`);
 
+    if (extended) checkAgreement(step, field, blocks);
     if (step.mark !== undefined) {
       const m = step.mark;
       if (!isObj(m)) fail(`${field}.mark`, 'bad_mark', 'mark muss { placeId, anchorId } sein');
@@ -206,13 +267,13 @@ export function validateChapter(chapter, { blocks, validatePlace = null } = {}) 
 // Bedingungen auswerten
 // ---------------------------------------------------------------------------
 /** view = { records, actors, getBlock(x,y,z) } */
-function holds(when, view) {
+function holds(when, view, mark = null) {
   switch (when.op) {
     case 'threadOn': {
       const threads = view.records.thread || {};
       for (const id of Object.keys(threads).sort()) {
         if (!threadActive(threads[id], view.actors[id]?.pos)) continue;
-        if (litCells(threads[id].target).some((c) => view.getBlock(c[0], c[1], c[2]) === when.blockId)) return true;
+        if (litCells(threads[id].target).some((c) => (!mark || sameCell(c, mark)) && view.getBlock(...c) === when.blockId)) return true;
       }
       return false;
     }
@@ -222,6 +283,8 @@ function holds(when, view) {
       const has = (id) => (view.records.inventory?.[id]?.items?.[when.itemId] ?? 0) >= min;
       return when.who === 'both' ? ids.length > 0 && ids.every(has) : ids.some(has);
     }
+    case 'questDone':
+      return view.records.villageQuest?.[when.personId]?.stage === 'completed';
     case 'count': {
       const values = Object.values(view.records[when.collection] || {});
       const n = when.has === undefined ? values.length : values.filter((v) => v?.[when.has] !== undefined && v[when.has] !== null).length;
@@ -267,7 +330,7 @@ export function withChapter(rules, chapter) {
     let step = byId.get(rec.step);
     const done = Array.isArray(rec.done) ? [...rec.done] : [];
     let moved = false;
-    for (let guard = 0; guard < byId.size && step && step.when !== null && holds(step.when, view); guard++) {
+    for (let guard = 0; guard < byId.size && step && !step.agree && step.when !== null && holds(step.when, view); guard++) {
       if (!done.includes(step.id)) done.push(step.id);
       moved = true;
       step = byId.get(step.next);
@@ -310,6 +373,217 @@ export function chapterView(chapter, { records, actors } = {}, actorId) {
     title: step.title,
     text: (role && step.text[role]) || step.text.both,
     role,
-    final: step.when === null,
+    final: step.next === null,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Fassung 2 · Entscheidungen, Startstein und gemeinsame Folgen
+// ---------------------------------------------------------------------------
+
+const sameCell = (a, b) => isCell(a) && isCell(b) && a.every((v, i) => v === b[i]);
+const resolved = (anchor, mark) => mark ? anchor(mark.placeId, mark.anchorId) : null;
+const markOf = (anchor, step, rec) => step.agree === 'start' && isCell(rec.stone) ? rec.stone : resolved(anchor, step.mark);
+const isPeaceful = (peaceful) => typeof peaceful === 'function' ? peaceful() : peaceful;
+const inProgress = (chapter, step) => chapter && step && step.next !== null;
+const storyRecord = (chapter, value) => ({ collection: 'story', id: chapter.id, value });
+const updateStory = (chapter, value) => ({ flush: true, records: [storyRecord(chapter, value)] });
+const INVALID = { reject: 'invalid' };
+const LOCKED = { reject: 'locked' };
+const NOT_READY = { reject: 'not_ready' };
+
+function canPlay(chapter, byId, records) {
+  if (!chapter.requires) return true;
+  const previous = byId.get(chapter.requires);
+  return !!previous && records.story?.[previous.id]?.step === previous.steps.at(-1).id;
+}
+
+function readStep(chapter, records) {
+  const rec = records.story?.[chapter.id];
+  return { rec, step: rec && chapter.steps.find((s) => s.id === rec.step) };
+}
+
+/** Entfernungs- und Sichtprüfung mit laufender Position, auch für eine frühere Zustimmung. */
+function reachGoal(ctx, actor, pos, free) {
+  const reason = checkTarget({ ...ctx, actor }, pos);
+  if (reason) return reason;
+  if (free && ctx.world.getBlock(...pos) !== AIR) return 'occupied';
+  const eye = eyeOf(actor.pos, ctx.physics.BODY);
+  const direction = pos.map((v, i) => v + 0.5 - eye[i]);
+  const distance = Math.hypot(...direction);
+  if (distance === 0) return null;
+  const hit = ctx.physics.raycast(ctx.world, eye, direction, distance);
+  return hit && !sameCell(hit.hit, pos) ? 'no_sight' : null;
+}
+
+function available(ctx, ids, pos, purpose) {
+  const free = purpose === 'relocate' || purpose === 'start';
+  for (const id of ids) {
+    const reason = reachGoal(ctx, ctx.state.actors[id], pos, free);
+    if (reason) return { reject: reason };
+  }
+  if (purpose === 'relocate' && actorInCell(ctx, pos)) return { reject: 'blocked_by_actor' };
+  return null;
+}
+
+function nextRecord(rec, step) {
+  const result = { step: step.next, done: [...new Set([...(rec.done ?? []), step.id])] };
+  if (isCell(rec.stone)) result.stone = rec.stone;
+  return result;
+}
+
+/** Baut die komplette Delta-Gruppe auf, bevor die Simulation Welt oder Fortschritt bestätigt. */
+function complete(ctx, chapter, step, rec, mark) {
+  const out = updateStory(chapter, nextRecord(rec, step));
+  for (const effect of step.then ?? []) {
+    if (effect.op === 'grant') {
+      if (!ctx.state.records.ability?.[effect.abilityId]) {
+        out.records.push({ collection: 'ability', id: effect.abilityId, value: { from: chapter.id } });
+      }
+    } else if (effect.op === 'bridge') {
+      const blocks = [];
+      for (const offset of effect.offsets) {
+        const pos = offset.map((v, i) => v + mark[i]);
+        if (!isCell(pos) || !ctx.world.inBounds(...pos)) return { reject: 'out_of_bounds' };
+        const before = ctx.world.getBlock(...pos);
+        if (blockDef(ctx, before)?.solid) continue;
+        if (before !== AIR) return { reject: 'occupied' };
+        if (actorInCell(ctx, pos)) return { reject: 'blocked_by_actor' };
+        blocks.push({ pos, blockId: effect.blockId });
+      }
+      for (const id of Object.keys(ctx.state.actors).sort()) {
+        const left = take(inventoryOf(ctx.state, id), effect.blockId, effect.costPerActor);
+        if (!left) return { reject: 'no_material' };
+        out.records.push(inventoryRecord(id, left));
+      }
+      out.blocks = blocks;
+    }
+  }
+  return out;
+}
+
+function parseAgreement(payload) {
+  const keys = ['chapterId', 'stepId', 'purpose'];
+  switch (payload?.purpose) {
+    case 'relocate': return hasFields(payload, [...keys, 'target']) && isCell(payload.target);
+    case 'riddle': return hasFields(payload, [...keys, 'choice']) && isId(payload.choice);
+    case 'start':
+    case 'step': return hasFields(payload, keys);
+    default: return false;
+  }
+}
+
+/**
+ * Hostregeln für Phasen-4-Kapitel. anchor(placeId, anchorId) liefert die absolute Zelle, peaceful ist ein Boolean
+ * oder ein Getter der aktuellen Spielweise. Bei räumlichen Aktionen braucht die Simulationsphysik raycast.
+ * story.agree {chapterId, stepId, purpose, target? (relocate), choice? (riddle)}
+ * story.strike {chapterId, stepId}
+ */
+export function withStory(rules, chapters, { anchor = () => null, peaceful = false } = {}) {
+  const list = Object.values(chapters);
+  const modern = list.filter((chapter) => chapter.format === 2);
+  if (!modern.length) return list.reduce(withChapter, rules);
+  const byId = new Map(modern.map((chapter) => [chapter.id, chapter]));
+  const legacy = list.filter((chapter) => chapter.format === 1).reduce(withChapter, rules);
+
+  function current(ctx, payload) {
+    const chapter = byId.get(payload.chapterId);
+    if (!chapter || !canPlay(chapter, byId, ctx.state.records)) return null;
+    const { rec, step } = readStep(chapter, ctx.state.records);
+    const ids = Object.keys(ctx.state.actors).sort();
+    if (!inProgress(chapter, step) || step.id !== payload.stepId || ids.length !== 2) return null;
+    const mark = markOf(anchor, step, rec);
+    if (step.when && ((step.mark && !isCell(mark)) || !holds(step.when, viewAfter(ctx, {}), mark))) return null;
+    return { chapter, step, rec, ids, mark };
+  }
+
+  function agree(ctx, { actorId, payload }) {
+    if (!parseAgreement(payload)) return INVALID;
+    const active = current(ctx, payload);
+    if (!active) return LOCKED;
+    const { chapter, step, rec, ids, mark } = active;
+    const { purpose, choice, target } = payload;
+    const expected = step.agree === 'encounter' ? 'riddle' : step.agree;
+    if (purpose === 'relocate' ? expected !== 'start' : purpose !== expected) return LOCKED;
+    if (purpose === 'riddle' && !isPeaceful(peaceful)) return LOCKED;
+    if (purpose === 'riddle' && !step.encounter.choices.includes(choice)) return INVALID;
+    const pos = target ?? mark;
+    const ownFailure = available(ctx, [actorId], pos, purpose);
+    if (ownFailure) return ownFailure;
+
+    const value = target ? [...target] : choice ?? true;
+    const previous = rec.votes?.[purpose] ?? {};
+    const votes = { ...previous, [actorId]: value };
+    const matched = ids.every((id) => target ? sameCell(votes[id], value) : votes[id] === value)
+      && (purpose !== 'riddle' || choice === step.encounter.answer);
+    if (!matched) return updateStory(chapter, { ...rec, votes: { ...rec.votes, [purpose]: votes } });
+
+    const sharedFailure = available(ctx, ids, pos, purpose);
+    if (sharedFailure) return sharedFailure;
+    if (purpose !== 'relocate') return complete(ctx, chapter, step, rec, mark);
+    return updateStory(chapter, { step: rec.step, done: rec.done, stone: [...target] });
+  }
+
+  function attack(ctx, { actorId, payload }) {
+    if (!hasFields(payload, ['chapterId', 'stepId'])) return INVALID;
+    const active = current(ctx, payload);
+    if (!active || active.step.agree !== 'encounter' || isPeaceful(peaceful)) return LOCKED;
+    const { chapter, step, rec, ids, mark } = active;
+    const failure = available(ctx, ids, mark, 'strike');
+    if (failure) return failure;
+    const result = strike(step.encounter, rec.encounter, actorId);
+    if (!result) return NOT_READY;
+    if (result.won) return complete(ctx, chapter, step, rec, mark);
+    return updateStory(chapter, { ...rec, encounter: { hits: result.hits, last: result.last } });
+  }
+
+  function advance(ctx, out) {
+    if (out.reject || !wellFormed(out)) return out;
+    const view = viewAfter(ctx, out);
+    const changes = [];
+    for (const chapter of modern) {
+      if (!canPlay(chapter, byId, view.records)) continue;
+      const { rec, step } = readStep(chapter, view.records);
+      let next = step;
+      let value = rec;
+      for (let count = 0; count < chapter.steps.length && inProgress(chapter, next) && !next.agree && next.when; count++) {
+        const mark = markOf(anchor, next, value);
+        if ((next.mark && !isCell(mark)) || !holds(next.when, view, mark)) break;
+        value = nextRecord(value, next);
+        next = chapter.steps.find((s) => s.id === value.step);
+      }
+      if (value !== rec) changes.push(storyRecord(chapter, value));
+    }
+    if (!changes.length) return out;
+    const changedIds = new Set(changes.map((record) => record.id));
+    const records = (out.records ?? []).filter((r) => r.collection !== 'story' || !changedIds.has(r.id));
+    return { ...out, flush: true, records: [...records, ...changes] };
+  }
+
+  return Object.freeze(Object.fromEntries(
+    Object.entries({ ...legacy, 'story.agree': agree, 'story.strike': attack }).map(([kind, rule]) => [
+      kind, typeof rule === 'function' ? (ctx, action) => advance(ctx, rule(ctx, action) ?? {}) : rule,
+    ]),
+  ));
+}
+
+/** Aktueller Spielschritt und gemeinsame Wahlen für HUD und Tagebuch. */
+export function storyView(chapters, state = {}, actorId, { anchor = () => null, peaceful = false } = {}) {
+  const modern = Object.values(chapters).filter((chapter) => chapter.format === 2);
+  const byId = new Map(modern.map((chapter) => [chapter.id, chapter]));
+  const records = state.records ?? {};
+  for (const chapter of modern) {
+    const { rec, step } = readStep(chapter, records);
+    if (!inProgress(chapter, step) || !canPlay(chapter, byId, records)) continue;
+    const mark = markOf(anchor, step, rec);
+    return {
+      ...chapterView(chapter, state, actorId),
+      mark: isCell(mark) ? [...mark] : null,
+      agree: step.agree ?? null,
+      votes: structuredClone(rec.votes ?? {}),
+      peaceful: Boolean(isPeaceful(peaceful)),
+      encounter: encounterView(step.encounter, rec.encounter),
+    };
+  }
+  return null;
 }
