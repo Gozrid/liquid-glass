@@ -1,6 +1,6 @@
 // migrations.js — Glimmertal: Weltdokumente älterer Formatfassungen auf die aktuelle heben, ältere Inhaltsstände nachrüsten.
 // Eigentümer: P. Vertrag: technik.md 5, 9.2 und 11.10.
-// Rein: importiert versions.js, state.js und reine Module aus sim/ und content/, kein DOM. Läuft im Browser, im Worker und
+// Rein: kann die Blockwelt lesen, kein DOM. Läuft im Browser, im Worker und
 // in Node. Keine Zufallszahlen, keine Wanduhr: dieselben Eingaben ergeben auf jedem Gerät dieselbe Änderung.
 //
 // Formatfassung (Aufbau des Weltdokuments)
@@ -10,30 +10,18 @@
 //       bestehende Schritte nie ändern. Für Format 1 gibt es noch keinen Schritt.
 //   WorldError { name: 'WorldError', field, reason, code (= reason), theirs?, blockId?, itemId? }   auch über codec.js exportiert
 //
-// Inhaltsstand (was eine Welt vom Spiel mitbekommen hat, technik.md 11.10)
-//   CONTENT = 2                   aktueller Inhaltsstand. Steht in records.world.info.content.
-//   contentOf(state) → Zahl       records.world.info.content, ohne (gültige) Angabe 1
-//   upgradeContent(state, { patches = [], kit, getBlock, blocks? }) → Delta oder null
-//       Rein und deterministisch. null: nichts zu tun (Inhaltsstand ≥ CONTENT). Sonst genau eine Änderung im Format Delta
-//       (technik.md 2) mit prevRev: rev, rev: rev + 1, cause: 'content.2'. applyDelta aus state.js bildet daraus den neuen
-//       Stand, die Sitzung schreibt sie ins Journal wie jede andere Revision. Inhalt:
-//         records  inventory je Figur: kit.each, für die Figur auf Platz 1 zusätzlich kit.shared, je Posten give und toBar
-//                  (sim/inventory.js) in der Reihenfolge des kit-Objekts, erst each, dann shared
-//                  purse.main = { coins: kit.coins } · energy je Figur voll ({ value: max, max }, energyOf aus sim/clock.js)
-//                  calendar.main, farmday.main, tradeday.main = { day: heute } (dayOf aus sim/clock.js)
-//                  world.info = { …bisherige Angaben, content: 2 }; ohne Weltnamen gilt worldName (state.js)
-//         blocks   jede Zelle aus patches, an der der Block der Welt noch `from` ist, wird `to`. Die Patches gelten der Reihe
-//                  nach: ein späterer sieht die Zellen der früheren schon geändert. Zellen außerhalb der Weltgrenzen und
-//                  Zellen mit from === to ändern nichts.
-//       Kanonisch: Blockänderungen nach y, z, x (wie world.edits()), Datensätze nach Sammlung und Kennung. Zwei Geräte, die
-//       denselben Stand mit denselben Eingaben heben, erhalten dieselbe Änderung und denselben Fingerabdruck.
-//       patches  = [{ id, cells: [{ pos: [x,y,z] Welt, from: blockId, to: blockId }…] }…]   HOF_PATCHES (technik.md 11.7)
-//       kit      = { each: { [itemId]: n }, shared: { [itemId]: n }, coins }               WORLD.kit (content/catalog.js)
-//       getBlock = (x, y, z) → blockId      Block der Welt dieses Stands (world/chunks.js), nur nötig, wenn patches Zellen haben
-//       blocks   = Laufzeitpalette (createBlocks), wahlfrei; Vorgabe ist die ausgelieferte Blocktabelle
-//       Wirft WorldError: unknown_block (Block in from oder to unbekannt), bad_edit (Zelle in falscher Form),
-//       unknown_item (Gegenstand im kit unbekannt, knownItem), bad_actor (keine Figur auf Platz 1). TypeError bei falscher
-//       Form von kit oder fehlendem getBlock.
+// Inhaltsstand (technik.md 11.10)
+//   CONTENT = 3 · contentOf(state) liest die Fassung, ohne Angabe 1.
+//   storyPlacement(state, { initialize = false }) → { origin, anchors } oder null für Sonderwelten oder fehlenden Platz.
+//       origin ist der Weltursprung von Altwald. anchors enthält freie Ersatzmarken unter
+//       'placeId/anchorId'. Den Resolver je Öffnen vor dem ersten Simulationstick aufrufen.
+//       initialize prüft einen frischen Baumeisterstand auf Inhalt 3 vor dem Eintragen seiner Kapitel.
+//   storyStartRecords(state, placement) → Sammlungen story und storyPlace für frische, geeignete Hofentwürfe.
+//   upgradeContent(state, { patches, kit, getBlock, blocks?, placement = storyPlacement(state), target = CONTENT })
+//       → genau ein Delta oder null. 1 → 2 ergänzt Ausstattung, Hofpatches und Tagesdaten.
+//       2 → 3 ergänzt Ortsdatensatz und Kapitelstarts. Beide Schritte können sich eine Revision teilen.
+//       Die vorhandenen Orte, Figuren und Spieleränderungen bleiben erhalten. Ohne Platz bleibt es bei 2.
+//       target = 2 reproduziert den gespeicherten Stand des früheren Hofaufstiegs.
 //
 // Gründe beim Heben: not_object (kein Objekt) · unsupported_format (unbekannte Fassung oder kein Weg zur Zielfassung) ·
 //   too_new (neuer als die Zielfassung, diese App ist zu alt) · bad_migration (ein Schritt lieferte nicht die nächste Fassung)
@@ -43,6 +31,12 @@ import { worldName } from '../state.js';
 import { createBlocks } from '../content/blocks.js';
 import { knownItem } from '../content/items.js';
 import { inventoryOf, give, toBar } from '../sim/inventory.js';
+import prolog from '../content/chapters/prolog.js';
+import altwaldChapter from '../content/chapters/altwald.js';
+import altwald, { ALTWALD_ORIGIN } from '../content/places/altwald.js';
+import { playablePlaces } from '../content/catalog.js';
+import { createWorld } from '../world/chunks.js';
+import { BODY } from '../world/collision.js';
 import { dayOf, energyOf } from '../sim/clock.js';
 
 /** Fehler eines Weltdokuments: `field` nennt die Stelle (`format`, `blockEdits[3].blockId`), `reason` eine feste Kennung. */
@@ -90,8 +84,8 @@ export function migrateWorld(state, target = VERSIONS.world, migrations = MIGRAT
 // Inhaltsstand (technik.md 11.10)
 // ---------------------------------------------------------------------------
 
-/** Aktueller Inhaltsstand: 2 = Hof (Phase 2). */
-export const CONTENT = 2;
+/** Aktueller Inhaltsstand: 2 = Hof, 3 = Bruchlandung und Altwald. */
+export const CONTENT = 3;
 
 /** Inhaltsstand eines Stands. Ohne gültige Angabe 1 (alle Welten vor Phase 2). */
 export function contentOf(state) {
@@ -124,6 +118,7 @@ function patchEdits(state, patches, getBlock, blocks) {
   const inBounds = (p) => p.every((n, i) => n >= min[i] && n < max[i]);
   const now = new Map();                                 // 'x,y,z' → { pos, blockId } nach den bisherigen Patches
   const changed = new Set();
+  const playerEdits = new Set((state.blockEdits ?? []).map(({ pos }) => pos.join(',')));
   patches.forEach((patch, i) => {
     if (!isObj(patch) || !Array.isArray(patch.cells)) throw new WorldError(`patches[${i}]`, 'bad_edit', 'Patch muss { id, cells: [...] } sein');
     patch.cells.forEach((cell, j) => {
@@ -138,6 +133,7 @@ function patchEdits(state, patches, getBlock, blocks) {
       if (!inBounds(pos) || cell.from === cell.to) return;
       if (typeof getBlock !== 'function') throw new TypeError('upgradeContent: getBlock fehlt');
       const key = pos.join(',');
+      if (playerEdits.has(key)) return;
       const current = now.has(key) ? now.get(key).blockId : getBlock(pos[0], pos[1], pos[2]);
       if (current !== cell.from) return;
       now.set(key, { pos, blockId: cell.to });
@@ -147,9 +143,116 @@ function patchEdits(state, patches, getBlock, blocks) {
   return [...changed].map((key) => now.get(key)).sort((a, b) => comparePos(a.pos, b.pos));
 }
 
-export function upgradeContent(state, { patches = [], kit, getBlock, blocks = shippedBlocks() } = {}) {
-  if (!isObj(state) || !isObj(state.actors) || !isObj(state.records) || !isObj(state.bounds)) throw new WorldError('world', 'not_object', 'kein Zwischenstand');
-  if (contentOf(state) >= CONTENT) return null;
+const chapters = [prolog, altwaldChapter];
+const placedBox = ({ origin, place }) => ({ min: origin, max: origin.map((n, i) => n + place.size[i]) });
+const fits = (box, bounds) => box.min.every((n, i) => n >= bounds.min[i] && box.max[i] <= bounds.max[i]);
+const intersects = (a, b) => a.min.every((n, i) => n < b.max[i] && b.min[i] < a.max[i]);
+const atCell = (pos) => ({ min: pos, max: pos.map((n) => n + 1) });
+const isCell = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isSafeInteger);
+const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
+
+/** Findet die nächstgelegene freie Ortsbox. Ein Wechsel der Höhe kommt nach allen freien Lagen auf der bevorzugten Höhe. */
+function findOrigin(state, places) {
+  const blockers = [
+    ...places.map(placedBox),
+    ...state.blockEdits.map(({ pos }) => atCell(pos)),
+    ...Object.values(state.actors).map(({ pos: [x, y, z] }) => ({
+      min: [Math.floor(x - BODY.radius), Math.floor(y), Math.floor(z - BODY.radius)],
+      max: [Math.ceil(x + BODY.radius), Math.ceil(y + BODY.height), Math.ceil(z + BODY.radius)],
+    })),
+  ];
+  const { bounds } = state;
+  const max = bounds.max.map((n, i) => n - altwald.size[i]);
+  if (max.some((n, i) => n < bounds.min[i])) return null;
+  const preferred = ALTWALD_ORIGIN.map((n, i) => clamp(n, bounds.min[i], max[i]));
+  const available = (origin) => {
+    const box = placedBox({ origin, place: altwald });
+    return !blockers.some((blocker) => intersects(box, blocker));
+  };
+  if (available(preferred)) return preferred;
+
+  // Die nächstgelegene freie Box berührt pro abweichender Achse eine Grenze oder den Rand eines Hindernisses.
+  // Deshalb genügen dessen beide Randpositionen und der bevorzugte Wert je Achse.
+  const axes = preferred.map((p, i) => [...new Set([p, ...blockers.flatMap((b) => [b.min[i] - altwald.size[i], b.max[i]])])]
+    .filter((n) => n >= bounds.min[i] && n <= max[i])
+    .sort((a, b) => Math.abs(a - p) - Math.abs(b - p) || a - b));
+  for (const y of axes[1]) {
+    let best = null;
+    let distance = Infinity;
+    for (const z of axes[2]) {
+      const dz = Math.abs(z - preferred[2]);
+      if (dz >= distance) break;
+      for (const x of axes[0]) {
+        const d = dz + Math.abs(x - preferred[0]);
+        if (d >= distance) break;
+        if (available([x, y, z])) {
+          best = [x, y, z];
+          distance = d;
+          break;
+        }
+      }
+    }
+    if (best) return best;
+  }
+  return null;
+}
+
+function fallbackAnchors(state, places, origin) {
+  const marks = prolog.steps.flatMap((step) => step.mark ? [step.mark] : []);
+  const anchorKey = (placeId, anchorId) => placeId + '/' + anchorId;
+  const available = new Map(places.flatMap(({ origin, place }) =>
+    place.anchors.map(({ id, pos }) => [anchorKey(place.id, id), pos.map((n, i) => n + origin[i])])));
+  const missing = marks.filter(({ placeId, anchorId }) => {
+    const pos = available.get(anchorKey(placeId, anchorId));
+    return !pos || !fits(atCell(pos), state.bounds);
+  });
+  if (!missing.length) return {};
+
+  const world = createWorld({ meta: state, places, blocks: shippedBlocks(), edits: state.blockEdits });
+  const solid = (pos) => shippedBlocks().list[world.getIndex(...pos)].solid;
+  const open = ([x, y, z]) => world.inBounds(x, y - 1, z) && world.inBounds(x, y + 1, z) &&
+    solid([x, y - 1, z]) && world.getIndex(x, y, z) === 0 && world.getIndex(x, y + 1, z) === 0;
+  const first = Object.values(state.actors).find((actor) => actor.slot === 1);
+  const entry = altwald.anchors.find((a) => a.id === 'eingang').pos.map((n, i) => n + origin[i]);
+  const offsets = [0, -1, 1, -2, 2, -3, 3, -4, 4];
+  return Object.fromEntries(missing.map(({ placeId, anchorId }) => {
+    const nearby = places.find(({ place }) => place.id === placeId);
+    const start = available.get(anchorKey(placeId, 'spawn.1')) ??
+      (nearby && nearby.place.anchors.length ? available.get(anchorKey(placeId, nearby.place.anchors[0].id)) : null) ??
+      first.pos.map(Math.floor);
+    for (const dy of offsets) for (const dz of offsets) for (const dx of offsets) {
+      const pos = [start[0] + dx, start[1] + dy, start[2] + dz];
+      if (open(pos)) return [anchorKey(placeId, anchorId), pos];
+    }
+    return [anchorKey(placeId, anchorId), entry];
+  }));
+}
+
+export function storyPlacement(state, { initialize = false } = {}) {
+  if (state.generator !== 1 || state.records.story?.fadenprobe ||
+      !state.places.some(({ place }) => place.id === 'weidenhang')) return null;
+  const places = playablePlaces(state);
+  const installed = places.find(({ place }) => place.id === altwald.id);
+  const saved = state.records.storyPlace?.altwald;
+  if (contentOf(state) >= 3 && isCell(saved?.origin) && isObj(saved.anchors) &&
+      Object.values(saved.anchors).every((pos) => isCell(pos) && fits(atCell(pos), state.bounds)) && fits(placedBox({ origin: saved.origin, place: altwald }), state.bounds)) {
+    return structuredClone(saved);
+  }
+  if (contentOf(state) >= 3 && !installed && !initialize) return null;
+  const origin = installed ? [...installed.origin] : findOrigin(state, places);
+  if (!origin) return null;
+  return { origin, anchors: fallbackAnchors(state, places, origin) };
+}
+
+export function storyStartRecords(state, placement) {
+  const story = { ...state.records.story };
+  for (const chapter of chapters) {
+    story[chapter.id] ??= { step: chapter.steps[0].id, done: [] };
+  }
+  return { story, storyPlace: { ...state.records.storyPlace, [altwald.id]: placement } };
+}
+
+function addFarm(state, { patches, kit, getBlock, blocks }) {
   if (!blocks || !isObj(blocks.index)) throw new TypeError('upgradeContent: blocks.index fehlt');
   if (!isObj(kit)) throw new TypeError('upgradeContent: kit fehlt');
   if (!Number.isSafeInteger(kit.coins) || kit.coins < 0) throw new TypeError('upgradeContent: kit.coins muss eine ganze Zahl ≥ 0 sein');
@@ -171,9 +274,28 @@ export function upgradeContent(state, { patches = [], kit, getBlock, blocks = sh
   }
   records.push({ collection: 'purse', id: 'main', value: { coins: kit.coins } });
   for (const collection of ['calendar', 'farmday', 'tradeday']) records.push({ collection, id: 'main', value: { day } });
-  const info = isObj(state.records.world?.info) ? state.records.world.info : {};
-  records.push({ collection: 'world', id: 'info', value: { ...JSON.parse(JSON.stringify(info)), name: worldName(state), content: CONTENT } });
-  records.sort(byCollectionAndId);
+  return { edits, records };
+}
 
-  return { worldId: state.worldId, prevRev: state.rev, rev: state.rev + 1, cause: `content.${CONTENT}`, blocks: edits, records };
+export function upgradeContent(state, { patches = [], kit, getBlock, blocks = shippedBlocks(), placement, target = CONTENT } = {}) {
+  if (!isObj(state) || !isObj(state.actors) || !isObj(state.records) || !isObj(state.bounds)) throw new WorldError('world', 'not_object', 'kein Zwischenstand');
+  const current = contentOf(state);
+  if (current >= target) return null;
+  const story = target >= 3 ? (placement === undefined ? storyPlacement(state) : placement) : null;
+  const next = story ? 3 : 2;
+  if (current >= next) return null;
+
+  const { edits, records } = current < 2 ? addFarm(state, { patches, kit, getBlock, blocks }) : { edits: [], records: [] };
+  if (story) {
+    const newRecords = storyStartRecords(state, story);
+    for (const [collection, values] of Object.entries(newRecords)) {
+      for (const [id, value] of Object.entries(values)) {
+        if (state.records[collection]?.[id] !== value) records.push({ collection, id, value });
+      }
+    }
+  }
+  const info = isObj(state.records.world?.info) ? state.records.world.info : {};
+  records.push({ collection: 'world', id: 'info', value: { ...JSON.parse(JSON.stringify(info)), name: worldName(state), content: next } });
+  records.sort(byCollectionAndId);
+  return { worldId: state.worldId, prevRev: state.rev, rev: state.rev + 1, cause: `content.${next}`, blocks: edits, records };
 }

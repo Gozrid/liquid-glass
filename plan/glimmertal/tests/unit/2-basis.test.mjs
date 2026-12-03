@@ -109,7 +109,7 @@ test('Ausstattung des Hofs: alles darin ist ein bekannter Block oder Gegenstand'
   assert.ok(R.toolOf({ items: WORLD.kit.each }, 'hoe') && R.toolOf({ items: WORLD.kit.each }, 'can'));
 });
 
-test('Neue Welt: beginnt auf Inhaltsstand 2 mit Ausstattung je Figur, Münzen und Tagesdatensätzen und braucht kein Heben', async () => {
+test('Neue Welt: beginnt auf aktuellem Inhaltsstand mit Ausstattung je Figur, Münzen und Tagesdatensätzen und braucht kein Heben', async () => {
   const C = await import(mod('glimmer/content/catalog.js'));
   const S = await import(mod('glimmer/state.js'));
   const M = await import(mod('glimmer/save/migrations.js'));
@@ -128,8 +128,8 @@ test('Neue Welt: beginnt auf Inhaltsstand 2 mit Ausstattung je Figur, Münzen un
   const blocks = C.blockTable();
   const cp = S.newWorld({ generator: C.WORLD.generator, bounds: C.WORLD.bounds, places: C.worldPlaces(), ...start, name: 'Neu' });
   K.validateWorld(cp, { blocks, validatePlace });
-  assert.deepEqual(cp.records.world.info, { name: 'Neu', content: 2 });
-  assert.equal(M.contentOf(cp), 2);
+  assert.deepEqual(cp.records.world.info, { name: 'Neu', content: M.CONTENT });
+  assert.equal(M.contentOf(cp), M.CONTENT);
   assert.equal(M.upgradeContent(cp, { patches: [], kit: C.WORLD.kit, getBlock: () => 'block.air' }), null, 'nichts zu heben');
   assert.equal(dayOf(cp), 1);
   for (const id of Object.keys(cp.actors)) {
@@ -138,6 +138,6 @@ test('Neue Welt: beginnt auf Inhaltsstand 2 mit Ausstattung je Figur, Münzen un
   }
   // Ohne Namen heißt eine Welt mit Inhaltsstand 'Glimmertal' (validateWorld verlangt einen Namen in info)
   const plainWorld = S.newWorld({ generator: C.WORLD.generator, bounds: C.WORLD.bounds, places: C.worldPlaces(), ...start });
-  assert.deepEqual(plainWorld.records.world.info, { name: 'Glimmertal', content: 2 });
+  assert.deepEqual(plainWorld.records.world.info, { name: 'Glimmertal', content: M.CONTENT });
   K.validateWorld(plainWorld, { blocks, validatePlace });
 });

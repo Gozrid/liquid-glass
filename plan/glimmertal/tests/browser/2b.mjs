@@ -436,7 +436,7 @@ try {
   t.check('der gespeicherte Ortsbauplan bleibt bytegleich in Fassung 1',
     place1.length === 1 && J(place1[0].place.cells) === J(V1.cells) && J(place1[0].place.anchors) === J(V1.anchors));
   t.check('beide Geräte erhalten den gehobenen Inhalt mit gleichem laufendem Fingerabdruck',
-    (await dbg(A, (d) => d.sim.readState().records.world.info.content)) === 2 && !!(await sameLive(A, B)));
+    (await dbg(A, (d) => d.sim.readState().records.world.info.content)) === 3 && !!(await sameLive(A, B)));
   for (const [p, who] of [[A, 'A'], [B, 'B']]) {
     const v = await hofView(p, [...BROOK, ...FURNITURE, HOUSE_CORNER]);
     const brook = v.cells.slice(0, BROOK.length);

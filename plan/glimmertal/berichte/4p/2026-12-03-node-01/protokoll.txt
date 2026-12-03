@@ -1,0 +1,5 @@
+Aufruf: node --test plan/glimmertal/tests/unit/4p.test.mjs
+Umgebung: macOS arm64 · Node v26.13.1 · Ausgangsstand d89460e mit 4P-Änderungen
+Vorlauf am 03.12.2026: 4 bestanden, 2 fehlgeschlagen.
+Der erste Test las exportState(), das den gespeicherten Schnappschuss vor dem Journal liefert. Der Wiederladetest liest den Export der Weltbibliothek einschließlich der Journalereignisse.
+Die erwartete Ersatzmarke path.start war im unveränderten 2er-Musterhof vorhanden. Der eigene Test verwendet einen Hofentwurf mit tatsächlich fehlender Marke.
