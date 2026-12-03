@@ -11,6 +11,8 @@ Für die Umsetzung gehören zwei Detailpläne dazu.
 
 Für alle Arbeitsdaten gilt die [Ablage im Planordner](README.md). Der [Prüfbericht vom 02.12.2026](glimmertal/berichte/2026-12-02-planpruefung.md) hält die fünf Änderungen an diesem Plan fest. Die [Prüfumgebung](glimmertal/tests/README.md) beschreibt Einrichtung, Server und Aufrufe.
 
+**Bei allen Glimmertal-Tests bleibt der Mauszeiger des Nutzers frei**, damit er parallel weiterarbeiten kann. Integration und Subagents führen lokale Browsertests mit Playwright in eigenen Testprofilen ohne sichtbares Fenster aus (`HEADED` ungesetzt). Klicks, Ziehen und Tasteneingaben gehen direkt an die Testseite. Benötigt eine manuelle Prüfung den echten Mauszeiger, bleibt sie bis zu einem mit dem Nutzer vereinbarten Termin offen. [Entscheidung vom 03.12.2026](glimmertal/berichte/2026-12-03-mauszeiger.md)
+
 ## Arbeitsanweisung für den Hauptagenten
 
 Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du verantwortest den lokal installierbaren Gesamtstand und die Abnahme. Die Paket-IDs unten sind dieselben wie im Auftragsplan.
