@@ -46,7 +46,7 @@ const DIRT = [134, 96, 67];
 
 /** Stile mit eigener Kachel; def.style darf einen davon nennen. */
 export const STYLES = new Set(['lantern', 'grass', 'stone', 'wood', 'glass', 'water', 'dirt', 'sand', 'leaves', 'soil', 'sown', 'seeds', 'plain',
-  'gravel', 'log', 'cobble', 'brick', 'roof', 'thatch', 'hay', 'fence', 'ore_copper', 'ore_iron', 'bed', 'crate', 'trough', 'hive', 'table',
+  'gravel', 'log', 'cobble', 'brick', 'roof', 'thatch', 'hay', 'fence', 'ore_copper', 'ore_iron', 'ore_glimmer', 'bed', 'crate', 'trough', 'hive', 'table',
   'workbench', 'oven', 'stove', 'forge', 'loom', 'barrel', 'chest']);
 
 /** Stil einer Blockdefinition: def.style, sonst aus der Kennung (block.grass → grass); unbekannte Kennungen zeichnen schlicht. */
@@ -830,7 +830,7 @@ const FACES = {
   barrel: { top: 'barrelTop', side: 'barrelSide', bottom: 'barrelTop' },
 };
 /** Stile mit einer Kachel für alle Flächen, deren Maler anders heißt als der Stil. */
-const SINGLE = { ore_copper: 'ore', ore_iron: 'ore' };
+const SINGLE = { ore_copper: 'ore', ore_iron: 'ore', ore_glimmer: 'ore' };
 
 /** Texturstapel für die Blocktabelle. Siehe Kopfkommentar. */
 export function buildAtlas(blocks, { size = TILE } = {}) {

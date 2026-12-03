@@ -1350,3 +1350,9 @@ Die Simulation nutzt `withStory(rules, chapters, { anchor })`. `anchor(placeId, 
 - Für alte Höfe berechnet `storyPlacement(checkpoint)` den Standort vor dem ersten Takt auf beiden Geräten. Die Gastgeberin übernimmt das Ergebnis einmalig mit `upgradeContent` ins Journal. Eigene Blöcke, ausdrücklich entfernte Zellen und gespeicherte Ortsflächen haben Vorrang. Fehlt im ganzen Weltbereich Platz, bleibt der Hof auf Inhaltsstand 2 weiter spielbar.
 
 [Kapitelregeln](berichte/4g-regeln/2026-12-03-01/BERICHT.md) · [Standplatzprüfung](berichte/4g-regeln/2026-12-03-02/BERICHT.md) · [Schrein](berichte/4g-schrein/2026-12-03-01/README.md) · [Bauregeln](berichte/4s/2026-12-03-01/BERICHT.md) · [Alt-Höfe](berichte/4p/README.md)
+
+## 14 · Spiegelsee, Kammgebirge und Dämmermoor (03.12.2026)
+
+Die Gebiete folgen auf den Altwald in der Reihenfolge `spiegelsee`, `kammgebirge`, `daemmermoor`. Jede Gegend liefert einen Bauplan im Ortsformat 1 und ein Kapitel im Format 2. Die gemeinsame [Musterwelt aus 0.8](berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world) hat den Formstab bereits erhalten.
+
+Ein Schritt mit `agree: 'stations'` nennt zwei verschiedene Anker in `mark` und `partnerMark`. Jede Figur sendet `story.agree {chapterId, stepId, purpose: 'stations', station: 'mark' | 'partnerMark'}`. Der erste Griff bleibt unter `story[chapterId].votes.stations[actorId]` gespeichert. Beim zweiten Griff prüft die Gastgeberin beide Figuren auf Sicht und Reichweite an ihrer jeweiligen Station. Ein Paar an verschiedenen Stationen löst gemeinsam die Folgen aus. `openPassage {blockId, offsets}` entfernt an den angegebenen Versätzen zum Hauptanker das dort noch vorhandene Gattermaterial. Der Übergang und seine Blockänderungen gehören zur selben Revision. Jede Begegnung bietet einen regulären und einen friedlichen Weg zur selben weltweiten Gabe.

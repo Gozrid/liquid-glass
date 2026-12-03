@@ -51,6 +51,8 @@ export const BLOCKS = Object.freeze([
   { id: 'block.loom', name: 'Webstuhl', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [190, 160, 120], style: 'loom' },
   { id: 'block.barrel', name: 'Fass', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [138, 96, 60], style: 'barrel' },
   { id: CHEST_BLOCK, name: 'Gemeinschaftstruhe', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [145, 105, 66], style: 'chest' },
+  { id: 'block.ore_glimmer', name: 'Glimmererz', solid: true, transparent: false, lightThrough: false, breakable: true, light: 5, color: [116, 178, 169], style: 'ore_glimmer' },
+  { id: 'block.lichtsaat', name: 'Lichtsaat', solid: true, transparent: false, lightThrough: false, breakable: false, light: 14, color: [187, 230, 150], style: 'seeds' },
 ].map((def) => Object.freeze({ ...def, color: def.color && Object.freeze(def.color) })));
 
 const FLAGS = ['solid', 'transparent', 'lightThrough', 'breakable'];

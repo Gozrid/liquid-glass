@@ -1,0 +1,16 @@
+✔ threadAtMark benötigt im Kapitelformat 2 einen Ortsanker und keine Blockkennung (1.189416ms)
+✔ Ohne erworbenen, aktiven Glimmerfaden am Tor ist keine Zustimmung möglich (21.984792ms)
+✔ Zustimmung beider Figuren braucht Fadenlicht bis zum Abschluss, auch nach umgebautem Tor (6.258292ms)
+✔ Formstab: Freischaltung, Reihe von rechts, Wand von oben und genau einmal je Aktion (20.787125ms)
+✔ Formstab: ein Fehler in der letzten Zelle ändert weder Vorgängerzellen noch Material oder Vorschläge (0.569792ms)
+✔ Formstab: Grundriss, Weltgrenze, Zellreichweite und Itemprüfung (3.057875ms)
+✔ Faden im regulären Spiel: Reichweite, Weltgrenze, Sicht und kooperatives Saatgut mit beiden Rollen (5.813542ms)
+✔ Friedlich ist die bestätigte Weltregel, auf Gast und bei neuer Gastgeberrolle (7.573291ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.58825

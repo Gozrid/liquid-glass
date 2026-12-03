@@ -36,14 +36,14 @@ import { checkEncounter, encounterView, strike } from './encounters.js';
 export const STORY_OPS = Object.freeze(['threadOn', 'hasItem', 'count']);
 const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark'];
 /** Freischaltungen, die eine Weltvorlage nennen darf (technik.md 10.2). Nur anhängen. */
-export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab']);
+export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab', 'wasserform', 'steinruf', 'lichtsaat']);
 /** Größte Länge eines Schritttexts in Zeichen. */
 export const TEXT_MAX = 120;
 /** Größte Länge von Kapitelname und Schritttitel. */
 const TITLE_MAX = 40;
 const LATER = ['agree', 'then'];
 const STEP_FIELDS = ['id', 'title', 'text', 'when', 'next', 'mark'];
-const AGREEMENTS = ['start', 'step', 'encounter'];
+const AGREEMENTS = ['start', 'step', 'encounter', 'stations'];
 
 /** Feste Ablehnungsgründe von validateChapter. */
 export const CHAPTER_REASONS = Object.freeze([
@@ -167,6 +167,12 @@ function checkAgreement(step, field, blocks) {
   if (step.agree !== undefined && (!AGREEMENTS.includes(step.agree) || !step.mark || step.next === null)) {
     fail(`${field}.agree`, 'bad_agreement', 'eine Zustimmung braucht Art, Weiterführung und Zielanker');
   }
+  if ((step.agree === 'stations') !== (step.partnerMark !== undefined)) {
+    fail(`${field}.partnerMark`, 'bad_mark', 'Zwei Stationen brauchen einen zweiten Zielanker');
+  }
+  if (step.agree === 'stations' && step.mark.placeId === step.partnerMark?.placeId && step.mark.anchorId === step.partnerMark?.anchorId) {
+    fail(`${field}.partnerMark`, 'bad_mark', 'beide Stationen müssen verschieden sein');
+  }
   if (step.agree === 'encounter') {
     if (!checkEncounter(step.encounter)) fail(`${field}.encounter`, 'bad_encounter', 'ungültige Wächterdaten');
   } else if (step.encounter !== undefined) {
@@ -183,18 +189,18 @@ function checkAgreement(step, field, blocks) {
     if (effect.op === 'grant') {
       onlyFields(effect, ['op', 'abilityId'], at);
       if (!ABILITIES.includes(effect.abilityId)) fail(`${at}.abilityId`, 'unknown_ability', 'unbekannte Gabe');
-    } else if (effect.op === 'bridge') {
-      onlyFields(effect, ['op', 'blockId', 'offsets', 'costPerActor'], at);
+    } else if (effect.op === 'bridge' || effect.op === 'openPassage') {
+      onlyFields(effect, ['op', 'blockId', 'offsets', ...(effect.op === 'bridge' ? ['costPerActor'] : [])], at);
       if (!blocks.list?.[blocks.index[effect.blockId]]?.solid) {
-        fail(`${at}.blockId`, 'unknown_block', 'Brückenblock muss ein bekannter fester Block sein');
+        fail(`${at}.blockId`, 'unknown_block', 'Material muss ein bekannter fester Block sein');
       }
-      if (!(isInt(effect.costPerActor) && effect.costPerActor > 0)) {
+      if (effect.op === 'bridge' && !(isInt(effect.costPerActor) && effect.costPerActor > 0)) {
         fail(`${at}.costPerActor`, 'bad_effect', 'Kosten pro Figur müssen eine positive ganze Zahl sein');
       }
       const offsets = effect.offsets;
       if (!Array.isArray(offsets) || !offsets.length || !offsets.every(isCell)
         || new Set(offsets.map((pos) => pos.join(','))).size !== offsets.length) {
-        fail(`${at}.offsets`, 'bad_effect', 'Brückenzellen brauchen eindeutige ganzzahlige Versätze');
+        fail(`${at}.offsets`, 'bad_effect', 'Zellen brauchen eindeutige ganzzahlige Versätze');
       }
     } else {
       fail(`${at}.op`, 'unknown_op', 'unbekannte Folge');
@@ -240,7 +246,7 @@ export function validateChapter(chapter, { blocks, validatePlace = null, places 
   steps.forEach((step, i) => {
     const field = `steps[${i}]`;
     if (!extended) for (const key of LATER) if (key in step) fail(`${field}.${key}`, 'unsupported', `${key} braucht Kapitelfassung 2`);
-    onlyFields(step, extended ? [...STEP_FIELDS, ...LATER, 'encounter'] : STEP_FIELDS, field);
+    onlyFields(step, extended ? [...STEP_FIELDS, ...LATER, 'encounter', 'partnerMark'] : STEP_FIELDS, field);
     if (!isName(step.title)) fail(`${field}.title`, 'bad_title', `Titel muss 1 bis ${TITLE_MAX} Zeichen haben`);
     if (!('when' in step)) fail(`${field}.when`, 'bad_cond', 'when fehlt (Bedingung oder null)');
     if (step.when !== null) checkCond(step.when, `${field}.when`, blocks, extended);
@@ -257,12 +263,13 @@ export function validateChapter(chapter, { blocks, validatePlace = null, places 
       fail(`${field}.mark`, 'bad_mark', 'threadAtMark braucht einen Anker');
     }
     if (extended) checkAgreement(step, field, blocks);
-    if (step.mark !== undefined) {
-      const m = step.mark;
-      if (!isObj(m)) fail(`${field}.mark`, 'bad_mark', 'mark muss { placeId, anchorId } sein');
-      onlyFields(m, ['placeId', 'anchorId'], `${field}.mark`);
-      if (!anchors.has(m.placeId)) fail(`${field}.mark.placeId`, 'unknown_place', `Ort ${JSON.stringify(m.placeId ?? null)} steht nicht in der Weltvorlage`);
-      if (!anchors.get(m.placeId).has(m.anchorId)) fail(`${field}.mark.anchorId`, 'unknown_anchor', `Ort „${m.placeId}“ hat keinen Anker ${JSON.stringify(m.anchorId ?? null)}`);
+    for (const key of ['mark', 'partnerMark']) {
+      const m = step[key];
+      if (m === undefined) continue;
+      if (!isObj(m)) fail(`${field}.${key}`, 'bad_mark', 'mark muss { placeId, anchorId } sein');
+      onlyFields(m, ['placeId', 'anchorId'], `${field}.${key}`);
+      if (!anchors.has(m.placeId)) fail(`${field}.${key}.placeId`, 'unknown_place', `Ort ${JSON.stringify(m.placeId ?? null)} steht nicht in der Weltvorlage`);
+      if (!anchors.get(m.placeId).has(m.anchorId)) fail(`${field}.${key}.anchorId`, 'unknown_anchor', `Ort „${m.placeId}“ hat keinen Anker ${JSON.stringify(m.anchorId ?? null)}`);
     }
   });
   return chapter;
@@ -457,6 +464,12 @@ function complete(ctx, chapter, step, rec, mark) {
       if (!ctx.state.records.ability?.[effect.abilityId]) {
         out.records.push({ collection: 'ability', id: effect.abilityId, value: { from: chapter.id } });
       }
+    } else if (effect.op === 'openPassage') {
+      for (const offset of effect.offsets) {
+        const pos = offset.map((n, i) => n + mark[i]);
+        if (!ctx.world.inBounds(...pos)) return { reject: 'out_of_bounds' };
+        if (ctx.world.getBlock(...pos) === effect.blockId) (out.blocks ??= []).push({ pos, blockId: AIR });
+      }
     } else if (effect.op === 'bridge') {
       const blocks = [];
       for (const offset of effect.offsets) {
@@ -473,7 +486,7 @@ function complete(ctx, chapter, step, rec, mark) {
         if (!left) return { reject: 'no_material' };
         out.records.push(inventoryRecord(id, left));
       }
-      out.blocks = blocks;
+      (out.blocks ??= []).push(...blocks);
     }
   }
   return out;
@@ -483,6 +496,7 @@ function parseAgreement(payload) {
   const keys = ['chapterId', 'stepId', 'purpose'];
   switch (payload?.purpose) {
     case 'relocate': return hasFields(payload, [...keys, 'target']) && isCell(payload.target);
+    case 'stations': return hasFields(payload, [...keys, 'station']) && ['mark', 'partnerMark'].includes(payload.station);
     case 'riddle': return hasFields(payload, [...keys, 'choice']) && isId(payload.choice);
     case 'start':
     case 'step': return hasFields(payload, keys);
@@ -524,6 +538,21 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     if (purpose === 'relocate' ? expected !== 'start' : purpose !== expected) return LOCKED;
     if (purpose === 'riddle' && !isPeaceful(ctx.state.records)) return LOCKED;
     if (purpose === 'riddle' && !step.encounter.choices.includes(choice)) return INVALID;
+    if (purpose === 'stations') {
+      const positions = { mark, partnerMark: resolved(anchor, step.partnerMark) };
+      if (!isCell(mark) || !isCell(positions.partnerMark) || sameCell(mark, positions.partnerMark)) return NOT_READY;
+      const station = payload.station;
+      const failure = available(ctx, [actorId], positions[station], purpose);
+      if (failure) return failure;
+      const other = ids.find((id) => id !== actorId);
+      const votes = { ...rec.votes?.stations, [actorId]: station };
+      if (votes[other] && votes[other] !== station) {
+        const otherFailure = available(ctx, [other], positions[votes[other]], purpose);
+        if (otherFailure) return otherFailure;
+        return complete(ctx, chapter, step, rec, mark);
+      }
+      return updateStory(chapter, { ...rec, votes: { ...rec.votes, stations: votes } });
+    }
     const pos = target ?? mark;
     const ownFailure = available(ctx, [actorId], pos, purpose);
     if (ownFailure) return ownFailure;
@@ -602,6 +631,7 @@ export function storyView(chapters, state = {}, actorId, { anchor = () => null }
     return {
       ...chapterView(chapter, state, actorId),
       mark: isCell(mark) ? [...mark] : null,
+      ...(step.partnerMark ? { partnerMark: resolved(anchor, step.partnerMark) } : {}),
       agree: step.agree ?? null,
       votes: structuredClone(rec.votes ?? {}),
       peaceful: isPeaceful(records),
