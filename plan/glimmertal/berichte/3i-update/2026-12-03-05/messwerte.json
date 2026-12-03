@@ -1,0 +1,197 @@
+{
+  "node": "v26.13.1",
+  "url": "http://127.0.0.1:8037",
+  "old": {
+    "sha": "beebe47e8770357db26652acf76b9120209f98ba",
+    "cache": {
+      "files": 65,
+      "catalogMatches": true,
+      "failures": []
+    },
+    "world": {
+      "id": "w-6j0669112r434w",
+      "rev": 1,
+      "blockAt": [
+        -2,
+        20,
+        -4
+      ],
+      "blockId": "block.plank",
+      "placeKeys": [
+        "weidenhang",
+        "stollen"
+      ]
+    }
+  },
+  "updated": {
+    "sha": "61c83bd227a12b2fd7173d32249cea2fa15bcb13",
+    "caches": [
+      {
+        "files": 69,
+        "catalogMatches": true,
+        "failures": []
+      },
+      {
+        "files": 69,
+        "catalogMatches": true,
+        "failures": []
+      }
+    ]
+  },
+  "offline": {
+    "link": {
+      "ok": true,
+      "ms": 257
+    },
+    "render": [
+      {
+        "chunks": 576,
+        "pendingJobs": 0,
+        "triangles": 33159,
+        "frameMs": 0.34659879868575627,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 576,
+        "errors": 0,
+        "gpu": {
+          "buffers": 306,
+          "vaos": 305,
+          "textures": 1,
+          "programs": 3,
+          "boxes": 4
+        },
+        "gpuBytes": 1726592,
+        "cpuBytes": 4427392,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 4,
+          "meshes": 4,
+          "cells": 55,
+          "quads": 117
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun",
+        "shown": 576
+      },
+      {
+        "chunks": 576,
+        "pendingJobs": 0,
+        "triangles": 35829,
+        "frameMs": 0.329232797943014,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 576,
+        "errors": 0,
+        "gpu": {
+          "buffers": 306,
+          "vaos": 305,
+          "textures": 1,
+          "programs": 3,
+          "boxes": 4
+        },
+        "gpuBytes": 1726592,
+        "cpuBytes": 4427392,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 4,
+          "meshes": 4,
+          "cells": 55,
+          "quads": 117
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun",
+        "shown": 576
+      }
+    ],
+    "worlds": [
+      {
+        "id": "w-6j0669112r434w",
+        "rev": 2,
+        "seed": 2008387638,
+        "block": "block.plank",
+        "savedPlaces": [
+          "weidenhang",
+          "stollen"
+        ],
+        "villageAnchors": [
+          "door.anselm",
+          "door.brannik",
+          "door.fabius",
+          "door.gerda",
+          "door.hedda",
+          "door.jorin",
+          "door.lotte",
+          "door.mira",
+          "door.ole",
+          "door.pim",
+          "door.rosweth",
+          "door.selma",
+          "market",
+          "spawn.1",
+          "spawn.2",
+          "work.anselm",
+          "work.brannik",
+          "work.fabius",
+          "work.gerda",
+          "work.hedda",
+          "work.jorin",
+          "work.lotte",
+          "work.mira",
+          "work.ole",
+          "work.pim",
+          "work.rosweth",
+          "work.selma"
+        ]
+      },
+      {
+        "id": "w-6j0669112r434w",
+        "rev": 2,
+        "seed": 2008387638,
+        "block": "block.plank",
+        "savedPlaces": [
+          "weidenhang",
+          "stollen"
+        ],
+        "villageAnchors": [
+          "door.anselm",
+          "door.brannik",
+          "door.fabius",
+          "door.gerda",
+          "door.hedda",
+          "door.jorin",
+          "door.lotte",
+          "door.mira",
+          "door.ole",
+          "door.pim",
+          "door.rosweth",
+          "door.selma",
+          "market",
+          "spawn.1",
+          "spawn.2",
+          "work.anselm",
+          "work.brannik",
+          "work.fabius",
+          "work.gerda",
+          "work.hedda",
+          "work.jorin",
+          "work.lotte",
+          "work.mira",
+          "work.ole",
+          "work.pim",
+          "work.rosweth",
+          "work.selma"
+        ]
+      }
+    ]
+  }
+}

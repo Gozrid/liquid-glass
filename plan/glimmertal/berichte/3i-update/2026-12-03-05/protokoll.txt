@@ -1,0 +1,27 @@
+GLIMMER_UPDATE_PORT=8037 node plan/glimmertal/tests/browser/3i-update.mjs 61c83bd227a12b2fd7173d32249cea2fa15bcb13
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/3k
+OK   Version 0.6 im leeren Profil aus dem lokalen Store installiert
+OK   Version 0.6 im leeren Profil aus dem lokalen Store installiert
+OK   0.6: Store-Dateiliste und alle Cache-Inhalte stimmen mit dem Ausgangsstand überein — {"files":65,"catalogMatches":true,"failures":[]}
+OK   0.6: neue Welt über die Lobby zu zweit eröffnet
+OK   0.6: erzeugte Welt enthält die bestätigte Änderung
+     Store vor der Suche: {"installed":"0.6","catalog":"0.7"}
+OK   Store lädt den Katalog 0.7, installierte Version bleibt bis zum App-Update 0.6 — {"installed":"0.6","catalog":"0.7"}
+OK   Store bietet installierter Version 0.6 das Update auf 0.7 an — {"installed":"0.6","catalog":"0.7"}
+     Store vor der Suche: {"installed":"0.6","catalog":"0.7"}
+OK   Store lädt den Katalog 0.7, installierte Version bleibt bis zum App-Update 0.6 — {"installed":"0.6","catalog":"0.7"}
+OK   Store bietet installierter Version 0.6 das Update auf 0.7 an — {"installed":"0.6","catalog":"0.7"}
+OK   0.7: alle Paketdateien sind in beiden Profilen offline bytegenau vorhanden — [{"files":69,"catalogMatches":true,"failures":[]},{"files":69,"catalogMatches":true,"failures":[]}]
+OK   Server ist vor dem Neustart vollständig beendet
+OK   0.7: offline aus installiertem Store-Eintrag gestartet
+OK   0.7: offline aus installiertem Store-Eintrag gestartet
+OK   0.7: vollständiger und bytegenauer Cache bleibt über den Offline-Neustart erhalten — {"files":69,"catalogMatches":true,"failures":[]}
+OK   0.7: Welt mit identischer Kennung und Name in der Weltliste
+OK   0.7: bereits gespeicherte Welt ohne Server zu zweit eröffnet
+OK   0.7: beide Renderer laden den Mesh-Worker ohne Server
+OK   0.7: alte Welt samt Saatwert und bestätigter Blockänderung erhalten — {"id":"w-6j0669112r434w","rev":2,"seed":2008387638,"block":"block.plank","savedPlaces":["weidenhang","stollen"],"villageAnchors":["door.anselm","door.brannik","door.fabius","door.gerda","door.hedda","door.jorin","door.lotte","door.mira","door.ole","door.pim","door.rosweth","door.selma","market","spawn.1","spawn.2","work.anselm","work.brannik","work.fabius","work.gerda","work.hedda","work.jorin","work.lotte","work.mira","work.ole","work.pim","work.rosweth","work.selma"]}
+OK   0.7: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten
+OK   0.7: alte Welt samt Saatwert und bestätigter Blockänderung erhalten — {"id":"w-6j0669112r434w","rev":2,"seed":2008387638,"block":"block.plank","savedPlaces":["weidenhang","stollen"],"villageAnchors":["door.anselm","door.brannik","door.fabius","door.gerda","door.hedda","door.jorin","door.lotte","door.mira","door.ole","door.pim","door.rosweth","door.selma","market","spawn.1","spawn.2","work.anselm","work.brannik","work.fabius","work.gerda","work.hedda","work.jorin","work.lotte","work.mira","work.ole","work.pim","work.rosweth","work.selma"]}
+OK   0.7: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten
+Konsole: nichts Unerwartetes
+== 21 bestanden, 0 fehlgeschlagen
