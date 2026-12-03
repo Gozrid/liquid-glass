@@ -73,8 +73,6 @@ const ICE = LOCAL ? [] : [{ urls: 'stun:stun.l.google.com:19302' }];
 
 /** Landschaft des Baumeisters und der daraus angelegten Testwelten. */
 const EDITOR_SEED = 20261202;
-/** Welcher mitgelieferte Ort im Baumeister liegt. Phase 3 ergänzt Lindhain und eine Auswahl im Startmenü. */
-const EDITOR_PLACE = 'weidenhang';
 /** So oft überführt die Gastgeberin Uhr und Figuren in eine Revision (Millisekunden). */
 const KEEP_EVERY = 30000;
 
@@ -247,7 +245,7 @@ export function createSession({ win, root, args = {} }) {
     enter('menu', (t) => {
       const view = mountStart(over, {
         onJoin: features.join ? () => joinWorld() : null,
-        onBuild: features.build ? () => openBuilder() : null,
+        onBuild: features.build ? chooseBuilderPlace : null,
         stage: STAGE,
         worlds: null,
         onNew: features.open ? (name) => createWorld(name) : null,
@@ -271,7 +269,7 @@ export function createSession({ win, root, args = {} }) {
         onOpen: features.open ? () => openVolatile() : null,
         onProbe: features.open ? () => openProbe({ volatile: true }) : null,
         onJoin: features.join ? () => joinWorld() : null,
-        onBuild: features.build ? () => openBuilder() : null,
+        onBuild: features.build ? chooseBuilderPlace : null,
         stage: { label: STAGE.label, note: storeText(err, 'Der Speicher dieses Browsers ist nicht erreichbar. Welten bleiben nur bis zum Schließen bestehen.') },
       });
       return view;
@@ -384,10 +382,10 @@ export function createSession({ win, root, args = {} }) {
     listWorlds(t);
   }
   /** Ohne Speicher: neue Welt, die bis zum Schließen besteht. */
-  async function openVolatile(overrides = {}, { seed, name = null } = {}) {
+  async function openVolatile(overrides = {}, { seed, name = null, spawnPlace } = {}) {
     const t = token;
     const checkpoint = newWorld({
-      seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), ...worldStart(), name, looks: DEFAULT_LOOKS,
+      seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), spawnPlace, ...worldStart(), name, looks: DEFAULT_LOOKS,
     });
     const store = createVolatileStore({ actorId: firstActor(checkpoint) });
     await store.put(checkpoint);
@@ -395,22 +393,22 @@ export function createSession({ win, root, args = {} }) {
     host(store);
   }
   /** Baumeister → Testwelt: wie eine neue Welt, aber je Gerät bleibt nur die jüngste. */
-  async function openTestWorld(overrides, { seed, name }) {
+  async function openTestWorld(overrides, { seed, name, spawnPlace }) {
     const t = token;
     let l;
-    try { l = await library(); } catch { return openVolatile(overrides, { seed, name }); }
+    try { l = await library(); } catch { return openVolatile(overrides, { seed, name, spawnPlace }); }
     try {
       await pruneTests(l, null);
       const checkpoint = newWorld({
         seed, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(overrides), ...worldStart(), name, looks: DEFAULT_LOOKS,
-        test: true,
+        test: true, spawnPlace,
       });
       const store = await l.create(checkpoint, { actorId: firstActor(checkpoint) });
       if (!alive(t)) { store.close?.(); return; }
       host(store);
     } catch (err) {
       console.warn('[glimmer] Testwelt', err);
-      if (alive(t)) openVolatile(overrides, { seed, name });
+      if (alive(t)) openVolatile(overrides, { seed, name, spawnPlace });
     }
   }
   /** Entfernt ältere Testwelten dieses Geräts, `keepId` bleibt. */
@@ -437,7 +435,17 @@ export function createSession({ win, root, args = {} }) {
     }));
   }
   /** Startmenü → Baumeister: allein, ohne Verbindung. Ohne Speicher im Browser gibt es eine Meldung statt des Editors. */
-  async function openBuilder() {
+  function chooseBuilderPlace() {
+    enter('menu', () => panel(over, {
+      title: 'Welchen Ort möchtest du bearbeiten?',
+      buttons: [
+        { id: 'weidenhang', label: 'Hof Weidenhang', run: () => openBuilder('weidenhang') },
+        { id: 'lindhain', label: 'Dorf Lindhain', run: () => openBuilder('lindhain') },
+        { id: 'menu', label: 'Zurück', run: () => showMenu() },
+      ],
+    }));
+  }
+  async function openBuilder(placeId) {
     if (state !== 'menu') return;
     const t = token;
     let drafts;
@@ -455,14 +463,14 @@ export function createSession({ win, root, args = {} }) {
       return;
     }
     if (!alive(t)) return;
-    const shipped = PLACES[EDITOR_PLACE];
-    const origin = WORLD.places.find((p) => p.placeId === EDITOR_PLACE).origin;
+    const shipped = PLACES[placeId];
+    const origin = WORLD.places.find((p) => p.placeId === placeId).origin;
     enter('builder', () => {
       const ed = mountEditor(stage, {
         blocks, shipped, origin, drafts,
         meta: { seed: EDITOR_SEED, generator: WORLD.generator, bounds: WORLD.bounds },
         onBack: () => { if (editor === ed) showMenu(); },
-        onTestWorld: (place) => { if (editor === ed) openTestWorld({ [place.id]: place }, { seed: EDITOR_SEED, name: 'Testwelt aus dem Baumeister' }); },
+        onTestWorld: (place) => { if (editor === ed) openTestWorld({ [place.id]: place }, { seed: EDITOR_SEED, name: 'Testwelt aus dem Baumeister', spawnPlace: place.id }); },
       });
       editor = ed;
       return () => { if (editor === ed) editor = null; ed.dispose(); };

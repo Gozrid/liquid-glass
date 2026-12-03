@@ -431,7 +431,8 @@ const FURNITURE = new Set(['block.bed', 'block.table', 'block.stove']);
 
 test('Hofwelt: offene Wiese 15, im Hofhaus weniger, aber nicht 0 neben Tür und Fenstern', (t) => {
   const world = hofWorld();
-  for (const p of [[20, 20, 20], [-30, 20, 25], [0, 40, 0], [10, 20, -20]]) assert.deepEqual(world.lightAt(...p), { sky: 15, local: 0 }, `Wiese ${p}`);
+  for (const p of [[20, 20, 20], [-30, 20, 25], [0, 40, 0], [-20, 20, 0]]) assert.deepEqual(world.lightAt(...p), { sky: 15, local: 0 }, `Wiese ${p}`);
+  assert.ok(world.lightAt(10, 20, -20).local > 0, 'Laterne am südlichen Dorftor');
   const inner = [];
   for (let y = HOUSE.y[0]; y <= HOUSE.y[1]; y++) for (let z = HOUSE.z[0]; z <= HOUSE.z[1]; z++) for (let x = HOUSE.x[0]; x <= HOUSE.x[1]; x++) {
     // Hof Fassung 2 (2B, technik.md 11.7): Betten, Tische und Kochherd stehen auf dem Boden des Innenraums

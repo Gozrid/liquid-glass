@@ -283,6 +283,8 @@ try {
   t.check('1 A legt allein „Eigene Wiese“ an (Lobby) und kehrt ins Startmenü zurück', lobbyA && await stateIs(A, 'menu'));
 
   await A.page.click(way('build'));
+
+  await A.page.click('.glim-panel [data-act="weidenhang"]');
   const edOk = await stateIs(A, 'builder') && await edReady(A);
   const origin = await ed(A, (d) => d.origin);
   const W = (l) => [origin[0] + l[0], origin[1] + l[1], origin[2] + l[2]];
@@ -366,6 +368,7 @@ try {
   t.check('3 gleiche Fingerabdrücke, Revisionen, bestätigte Köpfe, Figurenzuordnung, Aussehen und Inventar wie bei A', J(pick(factsC, keysF)) === J(pick(want.facts, keysF)),
     factsC.map((w) => `${w.name} rev ${w.rev} ${w.hash.slice(0, 10)}`).join(' · '));
   await C.page.click(way('build'));
+  await C.page.click('.glim-panel [data-act="weidenhang"]');
   const ed3 = await stateIs(C, 'builder') && await edReady(C);
   const draftC = await ed(C, (d) => JSON.stringify(d.draft.toPlace()));
   const cellC = await ed(C, (d, c) => d.cell(...c), FROM);

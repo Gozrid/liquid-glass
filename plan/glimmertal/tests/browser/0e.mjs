@@ -398,6 +398,8 @@ try {
   t.check('beide zurück im Startmenü', await stateIs(A, 'menu') && await stateIs(B, 'menu'));
 
   await A.page.click(way('build'));
+
+  await A.page.click('.glim-panel [data-act="weidenhang"]');
   t.check('A: „Baumeister“ öffnet den Editor mit dem Hof Weidenhang', await stateIs(A, 'builder') && await edReady(A));
   const origin = await ed(A, (d) => d.origin);
   const W = (local) => [origin[0] + local[0], origin[1] + local[1], origin[2] + local[2]];
@@ -445,6 +447,7 @@ try {
   await desktop(A.page);
   const reopened = await storeInstall(A.page);
   await A.page.click(way('build'));
+  await A.page.click('.glim-panel [data-act="weidenhang"]');
   const againReady = await stateIs(A, 'builder') && await edReady(A);
   const kept = { ...(await cells(A)), pill: await edState(A), world: await ed(A, (d, [a, b]) => [d.block(...a), d.block(...b)], [W(FROM), W(TO)]) };
   t.check('nach Neustart des Browsers: der Editor lädt den gesicherten Entwurf, der Weg liegt an der neuen Stelle', reopened === false && againReady

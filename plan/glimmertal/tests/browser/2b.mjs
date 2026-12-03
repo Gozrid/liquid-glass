@@ -487,6 +487,7 @@ try {
   // ===================================================================================================================
   await menuReady(A);
   await A.page.click(way('build'));
+  await A.page.click('.glim-panel [data-act="weidenhang"]');
   await stateIs(A, 'builder');
   await A.page.waitForFunction(() => document.querySelector('.win[data-app="glimmer"] .glim')?._glimmer?.session?.editor?.debug?.isReady(), null, { timeout: 20000 });
   await A.page.waitForFunction(() => { const s = document.querySelector('.win[data-app="glimmer"] .glim')._glimmer.session.editor.debug.stats(); return s.pendingJobs === 0 && s.queued === 0 && s.chunks > 0; }, null, { timeout: 30000 });

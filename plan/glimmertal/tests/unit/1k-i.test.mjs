@@ -75,7 +75,7 @@ test('Katalog: jedes Kapitel besteht validateChapter samt Ort, chapterOf findet 
 test('Kapitelwelt: was die Sitzung für die Hofprobe anlegt, besteht den Codec und trägt Saatgut, Schritt und Freischaltungen', async () => {
   const chapter = CHAPTERS.fadenprobe;
   const args = chapterWorld(chapter);
-  assert.deepEqual(args.places.map((p) => p.place.id), ['weidenhang', 'stollen', 'hofprobe'], 'der Ort der Hofprobe liegt nach dem Stollen');
+  assert.deepEqual(args.places.map((p) => p.place.id), ['weidenhang', 'stollen', 'lindhain', 'hofprobe'], 'der Ort der Hofprobe liegt nach dem Stollen');
   // Seit Phase 2 beginnt auch die Hofprobe auf Inhaltsstand 2 (technik.md 11.11): Münzen, Tagesdatensätze, Werkzeug je Figur.
   // Die Saat gehört nicht zur Ausstattung, sie liegt im Bündel und soll geholt werden.
   const day = { main: { day: 1 } };
@@ -87,7 +87,7 @@ test('Kapitelwelt: was die Sitzung für die Hofprobe anlegt, besteht den Codec u
   assert.deepEqual(args.startItems, { ...chapter.world.startItems, ...tools });
   assert.deepEqual(args.bar, [...startBar().slice(0, 4), ...Object.keys(tools), null, null, null]);
   assert.equal(args.content, WORLD.content);
-  assert.notEqual(args.places[2].place, chapter.world.places[0].place, 'Kopie, nicht das eingefrorene Kapitel');
+  assert.notEqual(args.places.at(-1).place, chapter.world.places[0].place, 'Kopie, nicht das eingefrorene Kapitel');
   const cp = newWorld({ generator: WORLD.generator, bounds: WORLD.bounds, ...args, looks: DEFAULT_LOOKS });
   assert.equal(cp.seed, chapter.world.seed);
   assert.deepEqual(cp.records.world.info, { name: 'Hofprobe', content: WORLD.content });

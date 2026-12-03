@@ -25,13 +25,14 @@
 import { BLOCKS, createBlocks } from './blocks.js';
 import weidenhang, { WEIDENHANG_ORIGIN } from './places/weidenhang.js';
 import stollen, { STOLLEN_ORIGIN } from './places/stollen.js';
+import lindhain, { LINDHAIN_ORIGIN } from './places/lindhain.js';
 import fadenprobe from './chapters/fadenprobe.js';
 import { SEED_SOURCES } from './farm.js';
 import { timeOf } from '../sim/clock.js';
 
 export const blockTable = () => createBlocks(BLOCKS);
 
-export const PLACES = Object.freeze({ weidenhang, stollen });
+export const PLACES = Object.freeze({ weidenhang, stollen, lindhain });
 
 export const WORLD = Object.freeze({
   generator: 1,
@@ -39,6 +40,7 @@ export const WORLD = Object.freeze({
   places: Object.freeze([
     Object.freeze({ placeId: 'weidenhang', origin: Object.freeze([...WEIDENHANG_ORIGIN]) }),
     Object.freeze({ placeId: 'stollen', origin: Object.freeze([...STOLLEN_ORIGIN]) }),
+    Object.freeze({ placeId: 'lindhain', origin: LINDHAIN_ORIGIN }),
   ]),
   startItems: Object.freeze({ 'block.plank': 48, 'block.stone': 24, 'block.grass': 12, 'block.lantern': 4 }),
   config: Object.freeze({ reach: 5, tickRate: 20 }),
@@ -78,6 +80,14 @@ export function worldPlaces(overrides = {}) {
     if (!place) throw new Error(`Ort „${placeId}“ fehlt im Katalog`);
     return { origin: [...origin], place: JSON.parse(JSON.stringify(place)) };
   });
+}
+
+/** Ältere Höfe behalten ihren gespeicherten Bauplan und ihre Revision. Der Dorfplan liegt wie Gelände unter den eigenen Blockänderungen. */
+export function playablePlaces({ places, bounds, generator }) {
+  if (generator !== WORLD.generator || !places.some(({ place }) => place.id === 'weidenhang') ||
+      places.some(({ place }) => place.id === 'lindhain')) return places;
+  const fits = LINDHAIN_ORIGIN.every((n, i) => n >= bounds.min[i] && n + lindhain.size[i] <= bounds.max[i]);
+  return fits ? [{ origin: LINDHAIN_ORIGIN, place: lindhain }, ...places] : places;
 }
 
 export const CHAPTERS = Object.freeze({ fadenprobe });

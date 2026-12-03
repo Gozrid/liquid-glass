@@ -28,8 +28,9 @@ const token = (prefix) => {
 };
 
 /** Legt eine neue Welt an. places = [{ origin, place }…]; der erste Ort mit spawn.1 und spawn.2 bestimmt die Startplätze. */
-export function newWorld({ seed = crypto.getRandomValues(new Uint32Array(1))[0], generator, bounds, places, startItems = {}, tick = 0, name = null, bar = null, looks = null, test = false, records: extra = null, content = null }) {
-  const home = places.find(({ place }) => ['spawn.1', 'spawn.2'].every((id) => place.anchors.some((a) => a.id === id)));
+export function newWorld({ seed = crypto.getRandomValues(new Uint32Array(1))[0], generator, bounds, places, spawnPlace, startItems = {}, tick = 0, name = null, bar = null, looks = null, test = false, records: extra = null, content = null }) {
+  const canSpawn = ({ place }) => ['spawn.1', 'spawn.2'].every((id) => place.anchors.some((a) => a.id === id));
+  const home = places.find((p) => p.place.id === spawnPlace && canSpawn(p)) || places.find(canSpawn);
   if (!home) throw new Error('Kein Ort mit den Ankern spawn.1 und spawn.2');
   const spot = (id) => {
     const a = home.place.anchors.find((x) => x.id === id);

@@ -37,7 +37,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   const notice = h('p.glim-village-status', { role: 'status' });
   const box = h('div.glim-pan-box', { role: 'dialog', 'aria-modal': 'true' },
     h('header.glim-pan-head', {}, title, purse, closeButton), body, notice);
-  const el = h('div.glim-pan.glim-village', { hidden: true, dataset: { glimUi: '', view: 'village' } }, box);
+  const el = h('div.glim-pan.glim-village', { hidden: true, dataset: { glimUi: '', view: 'village', open: 'false' } }, box);
   root.append(el);
 
   let data;
@@ -161,6 +161,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     release?.();
     release = undefined;
     el.hidden = true;
+    el.dataset.open = 'false';
     body.replaceChildren();
     notice.textContent = '';
     if (previousFocus?.isConnected && !el.contains(previousFocus)) previousFocus.focus({ preventScroll: true });
@@ -195,6 +196,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       view = 'buy';
       body.scrollTop = 0;
       el.hidden = false;
+      el.dataset.open = 'true';
       release ??= panelKeys(el, onKey);
       render();
       (body.querySelector('button:not(:disabled)') || closeButton).focus({ preventScroll: true });

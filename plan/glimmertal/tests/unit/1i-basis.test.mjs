@@ -144,7 +144,7 @@ test('Probestollen: gültiger Ort im Fels, vom Hofweg bis zur Nische begehbar, o
   const { solidAt } = await import(mod('glimmer/world/collision.js'));
   const blocks = createBlocks();
   assert.deepEqual(validatePlace(stollen, blocks), JSON.parse(JSON.stringify(stollen)), 'der Bauplan ist schon in geprüfter Form');
-  assert.deepEqual(WORLD.places.map((p) => p.placeId), ['weidenhang', 'stollen']);
+  assert.deepEqual(WORLD.places.map((p) => p.placeId), ['weidenhang', 'stollen', 'lindhain']);
   assert.deepEqual(worldPlaces()[1].origin, [...STOLLEN_ORIGIN]);
 
   const meta = { seed: 20261202, generator: WORLD.generator, bounds: WORLD.bounds };

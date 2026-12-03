@@ -36,9 +36,9 @@
 // tut. Kiste und Stationen öffnen Tafeln (ui/panels.js), jede bestätigte Revision spielt ihren Klang (audio/).
 
 import { store as prefs } from '../../../../core/util.js';
-import { blockTable, WORLD, startBar, CHAPTERS, chapterOf } from './content/catalog.js';
+import { blockTable, WORLD, startBar, CHAPTERS, chapterOf, playablePlaces } from './content/catalog.js';
 import { HOF_PATCHES } from './content/places/weidenhang.js';
-import { recipesAt, CATALOG } from './content/recipes.js';
+import { recipesAt } from './content/recipes.js';
 import { gestureDef, gestureActive } from './content/gestures.js';
 import { itemDef } from './content/items.js';
 import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/thread.js';
@@ -48,7 +48,8 @@ import { moveBody, BODY, raycast } from './world/collision.js';
 import { createSimulation, baseRules } from './sim/actions.js';
 import { farmRules, farmSystem } from './sim/farm.js';
 import { craftRules } from './sim/crafting.js';
-import { tradeRules, tradeSystem } from './sim/trade.js';
+import { tradeRules, tradeSystem, shopRules, shopView, orderCatalog } from './sim/trade.js';
+import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
 import { withChapter, chapterView } from './sim/story.js';
@@ -61,8 +62,9 @@ import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
 import { attachInput } from './ui/input.js';
-import { mountHud, targetMarks, mountInventory } from './ui/hud.js';
+import { mountHud, targetMarks, mountInventory, reasonText } from './ui/hud.js';
 import { mountPanels } from './ui/panels.js';
+import { mountVillagePanel } from './ui/village.js';
 import { createSounds, soundOfDelta } from './audio/sounds.js';
 import { createMusic } from './audio/music.js';
 import { mountAvatar, mountGestureWheel } from './ui/avatar.js';
@@ -77,16 +79,17 @@ const OWN_GLOW = { radius: 6, strength: 0.45 };
 const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußpunkt
 const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
-const MIRRORED = ['inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'ability',
+const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival'];
+const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'ability',
   'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'shipping', 'order', 'delivery', 'ledger', 'meal'];
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
 const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5 });
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
-const PANEL_TOUCH = ['inventory', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar'];
+const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar'];
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
-const RULES = Object.values(CHAPTERS).reduce((rules, chapter) => withChapter(rules, chapter), { ...baseRules, ...farmRules, ...craftRules, ...tradeRules });
+const RULES = Object.values(CHAPTERS).reduce((rules, chapter) => withChapter(rules, chapter), { ...baseRules, ...farmRules, ...craftRules, ...tradeRules, ...shopRules, ...villageRules });
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
@@ -95,15 +98,38 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const cellKey = (c) => `${c[0]},${c[1]},${c[2]}`;
 
+/** Erster Körper im Blickstrahl, höchstens bis zur Vorderseite des ersten getroffenen Blocks. */
+function personInSight(people, eye, dir, limit) {
+  let first = null;
+  for (const person of people) {
+    let near = 0, far = limit;
+    for (let i = 0; i < 3; i++) {
+      const lo = person.pos[i] - (i === 1 ? 0 : BODY.radius);
+      const hi = person.pos[i] + (i === 1 ? BODY.height : BODY.radius);
+      if (Math.abs(dir[i]) < 1e-8) {
+        if (eye[i] < lo || eye[i] > hi) { far = -1; break; }
+      } else {
+        const a = (lo - eye[i]) / dir[i], b = (hi - eye[i]) / dir[i];
+        near = Math.max(near, Math.min(a, b));
+        far = Math.min(far, Math.max(a, b));
+      }
+    }
+    if (near <= far && near < limit) { first = person; limit = near; }
+  }
+  return first;
+}
+
 export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, solo = false }) {
   const host = role === 'host';
   const blocks = blockTable();
   const defOf = (blockId) => blocks.list[blocks.index[blockId]] || null;
   const meta = { seed: checkpoint.seed, generator: checkpoint.generator, bounds: checkpoint.bounds };
-  const world = createWorld({ meta, places: checkpoint.places, blocks, edits: checkpoint.blockEdits });
-  const config = { ...WORLD.config };
+  const places = playablePlaces(checkpoint);
+  const world = createWorld({ meta, places, blocks, edits: checkpoint.blockEdits });
+  const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places }) : null;
+  const config = { ...WORLD.config, village };
   // Wasser ist abgeleitet: Jedes Gerät rechnet es aus den Quellen der Welt und hält es mit jeder Blockänderung aktuell.
-  const water = createWater({ world, blocks, sources: sourcesOf({ world, places: checkpoint.places, edits: checkpoint.blockEdits }) });
+  const water = createWater({ world, blocks, sources: sourcesOf({ world, places, edits: checkpoint.blockEdits }) });
   water.settle();
   /** Hebt eine ältere Welt als erste Revision der Partie auf den aktuellen Inhaltsstand (technik.md 11.10). */
   const contentSystem = {
@@ -154,6 +180,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let holding = false;            // die eigene Figur hält einen aktiven Faden
   let use = null;                 // was „Benutzen“ jetzt täte (hof.js useOf), je Bild neu
   let sight = { animal: null, waterCell: null };   // Tier und Wasser im Blick
+  let people = [];
   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
   let propsDay = -1;
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
@@ -190,7 +217,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (touched.has('ghost')) ghostCount = Object.keys(rec.ghost).length;
     if (touched.has('inventory')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
-    if (delta.blocks?.length) water.changed(delta.blocks);
+    if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
     if (!rec.rest[actorId]) stopAsked = false;
     if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
@@ -234,6 +261,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Schließt die oberste offene Fläche. → true, wenn eine offen war */
   function closeTop() {
     if (closeAvatar()) return true;
+    if (villagePanel.isOpen()) { villagePanel.close(); panel = null; return true; }
     if (panels.isOpen()) { panels.close(); return true; }
     if (views.wheel.isOpen()) { views.wheel.close(); return true; }
     if (views.inventory.isOpen()) { views.inventory.close(); return true; }
@@ -244,7 +272,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     while (closeTop()) any = true;
     return any;
   }
-  const viewOpen = () => !!avatar || panels.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
+  const viewOpen = () => !!avatar || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
   function openInventory() {
     if (!running || views.inventory.isOpen()) { views.inventory.close(); return; }
     closeViews();
@@ -296,14 +324,29 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     onAct: (kind, payload) => { request(kind, payload); },
     onClose: () => { panel = null; },
   });
+  const villagePanel = mountVillagePanel(el, {
+    blocks, onAct: (kind, payload) => request(kind, payload), onClose: () => { panel = null; },
+  });
+  let dialogNotice = '';
+  let dialogTick = 0;
   const bagOf = (name) => plain(rec[name].main?.items || {});
   const today = () => timeOf(lastTick).day;
   function panelData() {
     if (!panel) return null;
+    if (panel.kind === 'village') {
+      const state = { records: rec, clock: { tick: lastTick } };
+      const festival = atFestival() ? villageFestival(lastTick) : null;
+      return {
+        conversation: villageConversation(state, panel.personId, actorId), festival,
+        festivalParticipated: !!festival && rec.villageFestival[festival.id]?.year === calendarOf(today()).year,
+        shop: shopView({ state, world, actor: cur[actorId], config }, panel.personId),
+        items: inventory().items, coins: rec.purse.main?.coins ?? 0, notice: dialogNotice,
+      };
+    }
     if (panel.kind === 'crate') {
       return {
         pos: [...panel.pos], inventory: plain(inventory()), shipping: bagOf('shipping'), delivery: bagOf('delivery'), order: bagOf('order'),
-        catalog: [...CATALOG], coins: rec.purse.main?.coins ?? 0,
+        catalog: orderCatalog(village), coins: rec.purse.main?.coins ?? 0,
       };
     }
     const station = panel.station ? { id: panel.station.id, name: panel.station.name, pos: [...panel.pos] } : null;
@@ -317,9 +360,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     closeViews();
     calm();
     panel = next;
-    if (next.kind === 'crate') panels.openCrate(panelData()); else panels.openCraft(panelData());
+    if (next.kind === 'village') {
+      dialogNotice = '';
+      villagePanel.open(panelData());
+    } else if (next.kind === 'crate') panels.openCrate(panelData()); else panels.openCraft(panelData());
   }
   function refreshPanel() {
+    if (panel && villagePanel.isOpen()) villagePanel.update(panelData());
     if (panel && panels.isOpen()) panels.update(panelData());
   }
 
@@ -429,6 +476,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     lastResult = { actionId: result.actionId, accepted: !!result.accepted, reason: result.reason ?? null, rev: result.rev ?? null };
     pending = null;
     hud.setPending(false);
+    if (villagePanel.isOpen()) {
+      dialogNotice = result.accepted ? '' : result.reason === 'locked' ? 'Dafür braucht ihr mehr Ruf.' : reasonText(result.reason);
+      refreshPanel();
+    }
     if (!result.accepted) { hud.setStatus(result.reason || 'unknown_kind'); sounds.play('reject'); }
     const next = waiting.shift();
     if (next) request(next.kind, next.payload);
@@ -458,11 +509,25 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
   function useNow() {
+    if (sight.person) return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
+    if (target && atFestival()) {
+      const market = village.marketAt();
+      if (target.hit[0] === market[0] && target.hit[2] === market[2]) {
+        return { panel: 'village', personId: null, verb: 'Mitfeiern', what: villageFestival(lastTick).name };
+      }
+    }
     const day = today();
     return useOf({
       target, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(),
       inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day),
     });
+  }
+  function atFestival() {
+    if (!village || !villageFestival(lastTick)) return false;
+    const market = village.marketAt();
+    const pos = cur[actorId].pos;
+    return market && Math.hypot(market[0] + 0.5 - pos[0], market[1] + 0.5 - pos[1] - BODY.eye,
+      market[2] + 0.5 - pos[2]) <= config.reach;
   }
   /** Auslöser „Benutzen“: wirkt nach dem Ziel. Ohne Ziel öffnet er das Herstellen von Hand. */
   /** „Benutzen“. Ohne Ziel öffnet nur die Taste selbst das Herstellen von Hand (idle), nicht „Setzen“ mit einem Gegenstand. */
@@ -470,6 +535,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const u = useNow();
     if (!u) { if (idle) openPanel({ kind: 'craft', station: null, pos: null }); return; }
     if (u.none) return;
+    if (u.panel === 'village') { openPanel({ kind: 'village', personId: u.personId }); return; }
     if (u.panel === 'crate') { openPanel({ kind: 'crate', pos: u.pos }); return; }
     if (u.panel === 'craft') { openPanel({ kind: 'craft', station: u.station, pos: u.pos }); return; }
     request(u.kind, u.payload);
@@ -651,6 +717,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     const limit = hit ? Math.min(hit.distance, config.reach) : config.reach;
     sight = {
+      person: personInSight(people, eye, dir, limit),
       animal: animalAt({ eye, dir, limit, animals: rec.animal, tick: lastTick }),
       waterCell: waterAt({ eye, dir, limit, world, water }),
     };
@@ -762,6 +829,18 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
     // füllt der Kopf ein Drittel des Bilds (Lichtprobe 1I, Standplatz vor der Haustür)
     const hideSelf = camera.mode === 'first' || (!!view && Math.hypot(view.eye[0] - me.pos[0], view.eye[1] - me.pos[1] - EYE, view.eye[2] - me.pos[2]) < SELF_HIDE);
+    people = village?.peopleAt(lastTick) ?? [];
+    if (panel?.kind === 'village') {
+      const speaker = people.find((person) => person.id === panel.personId);
+      if (panel.personId ? !speaker || Math.hypot(...speaker.pos.map((v, i) => v - me.pos[i])) > config.reach : !atFestival()) {
+        villagePanel.close();
+        panel = null;
+      }
+      else if (lastTick !== dialogTick) {
+        if (villageFestival(lastTick)?.id !== villageFestival(dialogTick)?.id) refreshPanel();
+        dialogTick = lastTick;
+      }
+    }
     if (running) target = aim(me); else { target = null; ghostTarget = null; sight = { animal: null, waterCell: null }; }
     use = running && !viewOpen() && !rec.rest[actorId] ? useNow() : null;
     let ziel = null;
@@ -804,6 +883,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       hidden: id === actorId && hideSelf,
       ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}),
     }));
+    for (const person of people) {
+      if (Math.hypot(person.pos[0] - me.pos[0], person.pos[2] - me.pos[2]) <= 40) {
+        actors.push({ id: 'npc.' + person.id, pos: person.pos, yaw: person.yaw ?? 0, look: person.look });
+      }
+    }
     // Aktive Fäden: Band an der Figur (auch an der verborgenen eigenen), Punktlicht am Ziel, Schimmer um beleuchtetes Saatgut
     const threads = threadsAt(poses);
     for (const t of threads) { const a = actors.find((x) => x.id === t.id); if (a) a.thread = { target: t.target }; }
@@ -903,6 +987,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       stopAsked = false;
       hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
       water.changed(null);
+      village?.changed();
       refreshPanel();
     },
     setSave(kind) { if (!disposed) hud.setSave(kind); },
@@ -941,6 +1026,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       bar: () => hotbar().map((s) => (s ? s.blockId : null)),
       held: () => ({ [actorId]: heldOwn(), [otherId]: (host ? remote.held : cur[otherId]?.held) ?? null }),
       records: () => plain(rec),
+      people: () => plain(people),
       /** Hofprobe: Schritt im HUD (View oder null), eigener aktiver Faden, Ziele der Schritte. */
       step: () => (stepView ? plain(stepView) : null),
       /** Hof: was „Benutzen“ jetzt täte, Tier und Wasser im Blick, Wasserstand, Tag, Kraft, Münzen, Klang, offene Tafel. */
@@ -986,7 +1072,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
       offInput = null;
       el.removeEventListener('pointerdown', wake);
-      try { panels.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
+      try { panels.dispose(); villagePanel.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
       try { sounds.dispose(); music.dispose(); audioContext?.close?.()?.catch?.(() => {}); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();
