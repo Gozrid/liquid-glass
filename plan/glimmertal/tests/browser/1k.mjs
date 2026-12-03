@@ -220,7 +220,8 @@ try {
   const invite = await A.page.inputValue(area('invite')).catch(() => '');
   const c1 = await connect(A, B);
   metrics.sync.first = c1.ms;
-  t.check('Codes getauscht (Präfix GLIM4-), beide spielen', c1.ok && /^GLIM4-E-/.test(invite), `${c1.ms} ms`);
+  const invitePrefix = `GLIM${versions.protocol}-E-`;
+  t.check(`Codes getauscht (Präfix ${invitePrefix}), beide spielen`, c1.ok && invite.startsWith(invitePrefix), `${c1.ms} ms`);
   t.check('gleicher Stand nach dem Abgleich', sameHead(await head(A), await head(B)), j(await head(A)));
   await loaded(A); await loaded(B);
   const s1 = { a: await story(A), b: await story(B) };
