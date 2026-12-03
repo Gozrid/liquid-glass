@@ -1,0 +1,16 @@
+2026-12-03 09:21:55 CET
+Darwin 27.2.0 arm64
+v26.13.1
+61c83bd
+Export: Store 0.7 · http://127.0.0.1:8000 · Profil 3m-b · Welt wt-5r4j6q331j4y5h · Testwelt-aus-dem-Baumeister.glimmertal.world
+Aufruf: node --test plan/glimmertal/tests/unit/3i-musterwelt.test.mjs
+✔ Musterwelt Lindhain 0.7: Store-Export bleibt lesbar und enthält den gemeinsamen Auftrag und beide Truhen (34.948167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169.702125
+7e5dc547a33b996dd7e4ab0dbd2e88f91a742e1b5c6f3f36775697003e84a153  plan/glimmertal/tests/fixtures/saves/lindhain-0.7.glimmertal.world
