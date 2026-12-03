@@ -1,0 +1,11 @@
+✔ Gespeicherter Hof erhält Dorf und Tageswege auf beiden Geräten, eigene Bauten und Prüfsumme bleiben erhalten (56.1635ms)
+✔ Baumeister beginnt Testwelten an den eigenen Ortsankern, reguläre Welten am Hof (7.451208ms)
+✔ Anselms Bienenstock aus dem Ortsplan folgt der täglichen Hofabrechnung (35.598708ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 238.28175

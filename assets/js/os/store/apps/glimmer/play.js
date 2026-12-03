@@ -46,7 +46,7 @@ import { SEED_SOURCES, cropOfSeed, weatherOf } from './content/farm.js';
 import { createWorld } from './world/chunks.js';
 import { moveBody, BODY, raycast } from './world/collision.js';
 import { createSimulation, baseRules } from './sim/actions.js';
-import { farmRules, farmSystem } from './sim/farm.js';
+import { farmRules, farmSystem, hiveSites } from './sim/farm.js';
 import { craftRules } from './sim/crafting.js';
 import { tradeRules, tradeSystem, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
@@ -127,7 +127,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const places = playablePlaces(checkpoint);
   const world = createWorld({ meta, places, blocks, edits: checkpoint.blockEdits });
   const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places }) : null;
-  const config = { ...WORLD.config, village };
+  const config = { ...WORLD.config, village, hives: hiveSites(places) };
   // Wasser ist abgeleitet: Jedes Gerät rechnet es aus den Quellen der Welt und hält es mit jeder Blockänderung aktuell.
   const water = createWater({ world, blocks, sources: sourcesOf({ world, places, edits: checkpoint.blockEdits }) });
   water.settle();

@@ -1296,3 +1296,19 @@ Festgehalten am 02.12.2026 beim Anschluss aller neun Lieferungen. Wo dieser Absc
 - Bei Aktionsrevisionen sendet die Gastgeberin das optionale Feld `delta.kind` im Live-Protokoll. So spielt auch die andere Figur beim Herstellen mit reiner Inventaränderung den passenden Klang. Das Gastgerät trennt dieses Anzeigefeld vor dem Einspielen und Journalschreiben vom Delta.
 - Im Fadenkreuz erscheint „Gießen“ nur bei trockenem Boden. Bei nassem Boden bleiben Säen, Ernten und Abräumen verfügbar, sofern der Feldzustand dies zulässt.
 - In Schnellleiste, Inventar, Morgenkarte und Hoftafeln zeigt `ui/item-icons.js` die Art eines Gegenstands mit einer eigenen Form. Ein Korn auf jeder Saatpackung trägt die Farbe ihrer Ernte.
+
+## 12 · Lindhain in Phase 3
+
+### Ort, Entwürfe und ältere Höfe
+
+Lindhain liegt nördlich des Hofs bei Weltursprung `[-21,12,-51]`. Alle Türen, Arbeitsplätze und der Markt liegen auf Standhöhe 20. Der Baumeister lädt den ausgewählten Ort über seine ID. Seine Testwelt übernimmt beide Startplätze dieses Entwurfs. Reguläre Welten beginnen auf dem Hof. [Ortsprüfung](berichte/3b/2026-12-03-01/README.md)
+
+Neue Welten speichern die drei mitgelieferten Orte als PlaceV1. Ältere Höfe behalten ihren ursprünglichen Zwischenstand für den Netz- und Speicherabgleich. `playablePlaces(checkpoint)` legt den Dorfplan unter ihre vorhandenen Orte, sofern die Grenzen des Tals den ganzen Ort aufnehmen. Die Blockänderungen beider Spielerinnen werden zuletzt eingespielt. Mitgelieferte Bienenstöcke, darunter Anselms Stock, folgen denselben Blüten- und Wetterregeln wie selbst gebaute. [Integrationsprüfungen](tests/unit/3i.test.mjs)
+
+### Tageswege und gemeinsame Entscheidungen
+
+`createVillage({ world, places })` bestimmt die begehbaren Verbindungen von `door.<personId>` über `work.<personId>` zum `market` aus dem tatsächlichen Bauplan. `peopleAt(tick)` und `personAt(id, tick)` liefern zeitabhängige Weltpositionen. Beide Geräte leiten sie aus denselben Blockdaten und derselben Spieluhr ab. Bei Änderungen an einem begehbaren Standort werden die gespeicherten Wege neu berechnet. Fabius besucht das Dorf am 3., 8. und 12. Tag jeder Jahreszeit. Das Fest der jeweiligen Saison findet am 12. Tag zwischen 11 und 17 Uhr statt. [Bewohnerprüfung](tests/unit/3d.test.mjs)
+
+Die Gastgeberin wertet Gespräche, Geschenke, Aufträge, Festteilnahme und Handel als reguläre Aktionen aus. `villageReputation`, `villageDaily` und `villageQuest` sind nach Person indiziert. `villageTalk` hält die letzte Antwort pro Spielerfigur, `villageFestival` die letzte gemeinsame Teilnahme nach Festkennung. Beide dürfen denselben Auftrag bearbeiten. Für ein Gespräch und ein Geschenk pro Person und Tag lässt sich jeweils einmal Ruf verdienen. Beim Fest wird die Teilnahme einmal pro Jahr für das Paar verbucht. [Koop-Prüfung](berichte/3i-dorf/README.md)
+
+Im Spiel öffnet „Benutzen“ die Tafel der Person im Fadenkreuz. Der Strahl endet am nächsten Block. Die Tafel zeigt Gespräch, Geschenk und Auftrag sowie das Sortiment für die neun Personen mit einem Laden. `shop.buy` und `shop.sell` übernehmen Person, Warenkennung und Menge. Die Gastgeberin bestimmt Preis, Freischaltung, Reichweite, Kassen- und Inventarstand. Neue Tiere werden im Dorf gekauft. Frühere Bestellungen werden noch ausgeliefert. Die App verwendet Store-Version 0.7 mit Protokoll 5, Weltformat 1 und dem bestehenden Hof-Inhaltsstand 2. [Handelsvertrag und Nachweis](berichte/3k/uebergabe.md)

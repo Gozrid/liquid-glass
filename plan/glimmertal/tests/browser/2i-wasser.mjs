@@ -116,8 +116,8 @@ try {
   const bank = await stage('Bach', zeros(cells.length));
   const baseline = metrics.stages.Bach;
   const sourceStages = await Promise.all([A, B].map((p) => dbg(p, (d, c) => d.waterAt(...c), source)));
-  t.check('54 Bachquellen, Wasserflächen und Bachklang in beiden Profilen',
-    [baseline.a, baseline.b].every((s) => s.water.sources === 54 && s.mesh.quads > 0 && s.sound.count > 0 && s.sound.loop > 0)
+  t.check('54 Hofquellen und das Dorfbecken, Wasserflächen und Bachklang in beiden Profilen',
+    [baseline.a, baseline.b].every((s) => s.water.sources === 55 && s.mesh.quads > 0 && s.sound.count > 0 && s.sound.loop > 0)
     && j(sourceStages) === j([8, 8]), j([baseline.a, baseline.b].map(({ water, mesh, sound }) => ({ water, mesh, sound }))));
   await Promise.all([shot(A, '01-bach-A'), shot(B, '01-bach-B')]);
   await go(A, -8.5, 10.15, 0.22);

@@ -332,6 +332,18 @@ function flowersNear(fields, pos) {
 }
 
 /** Morgen von Tag d: Felder, Tiere, Tröge, Bienen. → Datensätze ohne farmday */
+export function hiveSites(places) {
+  const sites = [];
+  for (const { origin, place } of places) {
+    const hive = place.palette.indexOf(HIVE);
+    if (hive === -1) continue;
+    for (const [x, y, z, block] of place.cells) {
+      if (block === hive) sites.push([origin[0] + x, origin[1] + y, origin[2] + z]);
+    }
+  }
+  return sites;
+}
+
 function settleDay(ctx, d) {
   const out = [];
   const records = ctx.state.records ?? {};
@@ -396,9 +408,10 @@ function settleDay(ctx, d) {
     if (feed[key] !== (troughs[key].feed ?? 0)) out.push(rec('trough', key, { ...troughs[key], feed: feed[key] }));
   }
 
-  // Bienen: bekannte Stöcke und neu gesetzte aus den Blockänderungen
+  // Auch Stöcke aus Ortsbauplänen (z. B. Anselms Stand) arbeiten nach denselben Blütenregeln.
   const hives = records.hive ?? {};
   const placed = new Map();
+  for (const pos of ctx.config?.hives ?? []) placed.set(cellKey(pos), pos);
   for (const e of ctx.world.edits?.() ?? []) if (e.blockId === HIVE) placed.set(cellKey(e.pos), [...e.pos]);
   const keys = [...new Set([...Object.keys(hives), ...placed.keys()])].sort();
   const busy = prevSeason !== 'winter' && weather !== 'storm';

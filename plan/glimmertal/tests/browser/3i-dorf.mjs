@@ -165,6 +165,11 @@ try {
   await Promise.all([A, B].map((p) => p.page.locator(WIN + ' .glim-hud-save[data-state="both"]').waitFor({ timeout: 15000 })));
   const worldId = (await head(A)).worldId;
   t.check('Beide Profile bestätigen gemeinsames Sichern', true, worldId);
+  // Die Morgenkarte des Gasts verbraucht eine Taste, bis sie sich schließt.
+  await B.page.locator(WIN + ' [data-glim-summary]').waitFor({ state: 'hidden', timeout: 15000 });
+  await B.page.keyboard.press('Escape');
+  await B.page.locator(panel('resume')).click({ timeout: 5000 });
+  t.check('Gastgerät öffnet nach dem Sichern das Spielmenü und setzt die Partie fort', true);
   await Promise.all([ses(A, (s) => s.settled()), ses(B, (s) => s.settled())]);
   await Promise.all([A.page.reload(), B.page.reload()]);
   const reopened = await Promise.all([storeInstall(A.page), storeInstall(B.page)]);

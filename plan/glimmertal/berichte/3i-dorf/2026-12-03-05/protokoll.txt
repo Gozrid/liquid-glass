@@ -1,0 +1,14 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/3i-dorf.mjs
+Profile: 3i-dorf-a, 3i-dorf-b (dauerhaft, frisch angelegt)
+Node v26.13.1 · 2026-12-03T07:22:25.670Z · 28 s
+OK   Baumeister versetzt Heddas Parzelle und Haustür mit einem Schritt — 20, 8, 23
+OK   Rundgang geht ebenerdig durch die verschobene Haustür — [-0.5,20,-26.99181]
+OK   Zwei Store-Profile starten in Lindhain und sehen den versetzten Entwurf — {"worldId":"wt-1g4z1s344e4g26","rev":0,"hash":"fecdfa1297ade384f7d8aca84053394287eeca37a9a1bdeb01f109db46b03e8b"}
+OK   Hedda erreicht am Abend auf beiden Geräten die versetzte Haustür
+OK   Gespräch über Fadenkreuz und Tafel erhöht Heddas gemeinsamen Ruf auf 1
+OK   Rosweth verkauft eine Möhrensaat, beide Profile sehen dieselbe Kasse — 100 → 90
+OK   Beide Profile bestätigen gemeinsames Sichern — wt-1g4z1s344e4g26
+OK   Gastgerät öffnet nach dem Sichern das Spielmenü und setzt die Partie fort
+OK   Ruf, Gespräch, Einkauf und neues Haus bleiben beim Gastgeberwechsel erhalten
+Konsole: nichts Unerwartetes
+== 9 bestanden, 0 fehlgeschlagen
