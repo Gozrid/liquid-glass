@@ -7,7 +7,7 @@ import { mod } from '../lib.mjs';
 const load = (file) => import(mod(`glimmer/${file}`));
 const { default: lindhain, LINDHAIN_ORIGIN } = await import(process.env.GLIMMER_LINDHAIN
   ? pathToFileURL(path.resolve(process.env.GLIMMER_LINDHAIN)).href : mod('glimmer/content/places/lindhain.js'));
-const { WORLD, blockTable, worldPlaces, worldStart } = await load('content/catalog.js');
+const { WORLD, CHAPTERS, blockTable, chapterWorld, worldPlaces, worldStart } = await load('content/catalog.js');
 const { PEOPLE, FESTIVALS } = await load('content/people/index.js');
 const { knownItem } = await load('content/items.js');
 const { createVillage, villageFestival, villageReputation, villageConversation } = await load('sim/village.js');
@@ -104,15 +104,34 @@ test('Eine neue Mauer sperrt das Ziel und nach dem Abbau kehrt der ursprünglich
   assert.deepEqual(floor(village.personAt('hedda', tickAt(1, 10)).pos), work);
 });
 
-test('Vier jährliche Feste, mit zwölf Marktgästen und durchgehenden Wegen am Festtag', () => {
+test('Die Hofprobe enthält das Saatgutbündel ausschließlich in der Kapitelauflage', () => {
+  const chapter = CHAPTERS.fadenprobe;
+  const { places, seed } = chapterWorld(chapter);
+  const world = createWorld({ meta: { ...WORLD, seed }, places, blocks });
+  const bundles = places.flatMap(({ origin, place }) => place.cells
+    .filter(([, , , i]) => place.palette[i] === 'block.seeds')
+    .map(([x, y, z]) => ({ placeId: place.id, pos: [x + origin[0], y + origin[1], z + origin[2]] })));
+  const chapterPlace = chapter.world.places[0].place.id;
+  assert.deepEqual(bundles, [{ placeId: chapterPlace, pos: [4, 13, 12] }]);
+  assert.equal(world.getBlock(...bundles[0].pos), 'block.seeds');
+  assert.equal(world.getBlock(LINDHAIN_ORIGIN[0] + 6, LINDHAIN_ORIGIN[1] + 8, LINDHAIN_ORIGIN[2] + 20), 'block.hay');
+});
+
+test('Vier jährliche Feste halten die Platzmitte frei und verteilen zwölf erreichbare Gäste mit Abstand', () => {
   const { world, village } = setup();
   for (let i = 0; i < FESTIVALS.length; i++) {
     const day = i * 14 + 12;
     assert.equal(villageFestival(tickAt(day, 12)).id, FESTIVALS[i].id);
     assert.equal(villageFestival(tickAt(day + 56, 12)).id, FESTIVALS[i].id);
     assert.equal(villageFestival(tickAt(day, 17)), null);
-    assert.equal(village.peopleAt(tickAt(day, 12)).filter((p) => p.activity === 'festival').length, 12);
-    assert.equal(new Set(village.peopleAt(tickAt(day, 12)).map((p) => p.pos.join())).size, 12);
+    const guests = village.peopleAt(tickAt(day, 12)).filter((p) => p.activity === 'festival');
+    assert.equal(guests.length, 12);
+    const gap = ([x, , z], [u, , v]) => Math.max(Math.abs(x - u), Math.abs(z - v));
+    const market = village.marketAt();
+    assert.ok(guests.every(({ pos }) => gap(floor(pos), market) >= 2));
+    for (const [i, { pos, id }] of guests.entries()) {
+      assert.ok(guests.slice(i + 1).every((other) => gap(pos, other.pos) >= 2), `${id} hat eine freie Zelle Abstand`);
+    }
   }
   checkDay(world, village, 12);
 });
@@ -126,9 +145,9 @@ test('Zwei Figuren teilen Ruf, Geschenk und Auftrag; Gast, Wiederholung und gesp
   init.actors[a].pos = [...stand];
   init.actors[b].pos = [...stand];
   const options = { state: init, physics, rules: { ...baseRules, ...village.rules } };
-  const host = createSimulation({ ...options, world, config: { village, reach: 2 } });
+  const host = createSimulation({ ...options, world, config: { village, reach: 2.6 } });
   const other = setup();
-  const guest = createSimulation({ ...options, world: other.world, config: { village: other.village, reach: 2 } });
+  const guest = createSimulation({ ...options, world: other.world, config: { village: other.village, reach: 2.6 } });
   const actions = [];
   const deltas = [];
   const seq = { [a]: 0, [b]: 0 };
@@ -174,6 +193,6 @@ test('Zwei Figuren teilen Ruf, Geschenk und Auftrag; Gast, Wiederholung und gesp
   const loadedVillage = createVillage({ world: createWorld({ meta: saved, places: saved.places, edits: saved.blockEdits, blocks }), places: saved.places });
   assert.deepEqual(loadedVillage.peopleAt(saved.clock.tick), village.peopleAt(tick));
   const replay = setup();
-  const repeated = createSimulation({ ...options, world: replay.world, config: { village: replay.village, reach: 2 } });
+  const repeated = createSimulation({ ...options, world: replay.world, config: { village: replay.village, reach: 2.6 } });
   assert.deepEqual(actions.map((action) => repeated.submitAction(action).delta), deltas);
 });

@@ -54,8 +54,10 @@ function routeFrom(tree, cells, target) {
   return cellsInRoute.reverse().map((cell) => cells.get(keyOf(cell)));
 }
 
-function possibleVisits(cells, market) {
-  return [...cells.values()].filter(([x, , z]) => Math.max(Math.abs(x - market[0]), Math.abs(z - market[2])) <= 3)
+const gridDistance = ([x, , z], [a, , b]) => Math.max(Math.abs(x - a), Math.abs(z - b));
+
+function possibleVisits(cells, market, radius) {
+  return [...cells.values()].filter((cell) => gridDistance(cell, market) <= radius)
     .sort((a, b) => Math.hypot(a[0] - market[0], a[2] - market[2]) - Math.hypot(b[0] - market[0], b[2] - market[2])
       || a[2] - b[2] || a[0] - b[0]);
 }
@@ -75,8 +77,12 @@ function planRoutes(world, placed) {
     }
   }
 
-  const visits = possibleVisits(cells, market);
-  const reserved = new Set(PEOPLE.flatMap(({ id }) => [anchors.get(`work.${id}`), anchors.get(`door.${id}`)]).filter(Boolean).map(keyOf));
+  const visits = possibleVisits(cells, market, 3);
+  const anchorsInUse = PEOPLE.flatMap(({ id }) => [anchors.get(`work.${id}`), anchors.get(`door.${id}`)]).filter(Boolean).map(keyOf);
+  const reserved = new Set(anchorsInUse);
+  const festivalCandidates = possibleVisits(cells, market, 6).filter((cell) => gridDistance(cell, market) >= 2);
+  const festivalStands = [];
+  const festivalReserved = new Set(anchorsInUse);
   const routes = new Map();
   for (const person of PEOPLE) {
     const { id } = person;
@@ -93,7 +99,16 @@ function planRoutes(world, placed) {
     const visit = visits.find((cell) => !reserved.has(keyOf(cell)) && fromWork.has(keyOf(cell))) ?? station;
     reserved.add(keyOf(visit));
     const toMarket = routeFrom(fromWork, cells, visit);
-    routes.set(id, { home, station, visit, toWork, toMarket, toFestival: routeFrom(fromHome, cells, visit) });
+    // Die Platzmitte bleibt frei. Kleine oder verstellte Entwürfe dürfen den Abstand verkürzen.
+    const available = festivalCandidates.filter((cell) => !festivalReserved.has(keyOf(cell)) && fromHome.has(keyOf(cell)));
+    const festival = available.find((cell) => festivalStands.every((other) => gridDistance(other, cell) >= 2))
+      ?? available[0];
+    if (festival) {
+      festivalStands.push(festival);
+      festivalReserved.add(keyOf(festival));
+    }
+    const toFestival = festival ? routeFrom(fromHome, cells, festival) : null;
+    routes.set(id, { home, station, visit, toWork, toMarket, toFestival });
   }
   return { market, routes };
 }
@@ -104,12 +119,13 @@ const tickOfMinute = (minute) => (minute - DAY_START) * TICKS_PER_MINUTE;
 function itinerary(route, index, festival) {
   const { home, station, visit, toWork, toMarket, toFestival } = route;
   if (festival) {
+    if (!toFestival) return [{ at: 0, cell: home, activity: 'door' }];
     const arrival = tickOfMinute(FEST_FROM);
     const departure = tickOfMinute(FEST_TO) + index * 6;
     return [
       { at: 0, cell: home, activity: 'door' },
       { at: Math.max(0, arrival - (toFestival.length - 1) * TICKS_PER_CELL - index * 6), path: toFestival },
-      { at: arrival - index * 6, cell: visit, activity: 'festival' },
+      { at: arrival - index * 6, cell: toFestival.at(-1), activity: 'festival' },
       { at: departure, path: [...toFestival].reverse() },
       { at: departure + (toFestival.length - 1) * TICKS_PER_CELL, cell: home, activity: 'door' },
     ];
