@@ -1,0 +1,3 @@
+# 4P · Gesamter Node-Vorlauf · 03.12.2026
+
+`node --test plan/glimmertal/tests/unit/` lief auf einem temporär kombinierten Stand aus 69f7698, der noch unversionierten Verdrahtung der Partie und der Migration 388eba8. Node 26.13.1 auf macOS arm64 prüfte 502 Fälle. Zwei scheiterten. Im kombinierten Zwischenstand trugen Paketkatalog und Version unterschiedliche Nummern. Die historische Hofjahr-Prüfung verwendete den laufenden Simulationsstand statt eines vollständigen Checkpoints für die neue Platzsuche. Die Prüfunterlage `jahr.mjs` hebt für diesen historischen Lauf ausdrücklich auf Inhaltsstand 2. [Protokoll](protokoll.txt)

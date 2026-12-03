@@ -11,4 +11,6 @@ node --test plan/glimmertal/tests/unit/4p.test.mjs plan/glimmertal/tests/unit/2p
 GLIMMER_URL=http://127.0.0.1:8017 node plan/glimmertal/tests/browser/4p.mjs
 ```
 
-Der Browserlauf benötigt den [lokalen Server und Playwright](../../tests/README.md). Er öffnet den echten [0.7-Hof aus Lindhain](../../tests/fixtures/saves/lindhain-0.7.glimmertal.world) und einen [abgeleiteten 2er-Musterhof mit eigenem Stall](../../tests/fixtures/saves/4p-hof.mjs) jeweils zweimal mit zwei getrennten Profilen. Derselbe ältere Musterhof dient zur Prüfung der Sonderfälle in Node.
+Der Browserlauf benötigt den [lokalen Server und Playwright](../../tests/README.md). Er öffnet den echten [0.7-Hof aus Lindhain](../../tests/fixtures/saves/lindhain-0.7.glimmertal.world) und einen [abgeleiteten 2er-Musterhof mit eigenem Stall](../../tests/fixtures/saves/4p-hof.mjs) jeweils zweimal mit zwei getrennten Profilen. Im bebauten Hof spielt er anschließend die Bruchlandung bis zur Freigabe des Altwalds durch. Derselbe ältere Musterhof dient zur Prüfung der Sonderfälle in Node.
+
+[Store-Abnahme](2026-12-03-03-main/BERICHT.md) · [Gesamter Node-Lauf](2026-12-03-node-04/BERICHT.md)

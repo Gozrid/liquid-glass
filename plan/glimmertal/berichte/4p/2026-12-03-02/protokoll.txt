@@ -1,0 +1,13 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8017 node plan/glimmertal/tests/browser/4p.mjs
+Arbeitskopie /private/tmp/glimmertal-4p.6ycwtf · HEAD 388eba8
+Node v26.13.1 · darwin arm64 · Chromium 159.0.8154.6 headless
+FAIL Migration in der App — AssertionError [ERR_ASSERTION]: Inhalt 3 auf beiden Profilen
+    at file:///private/tmp/glimmertal-4p.6ycwtf/plan/glimmertal/tests/browser/4p.mjs:54:14
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at async Promise.all (index 0)
+    at async round (file:///private/tmp/glimmertal-4p.6ycwtf/plan/glimmertal/tests/browser/4p.mjs:52:5)
+    at async play (file:///private/tmp/glimmertal-4p.6ycwtf/plan/glimmertal/tests/browser/4p.mjs:74:17)
+    at async file:///private/tmp/glimmertal-4p.6ycwtf/plan/glimmertal/tests/browser/4p.mjs:98:35
+Konsole: nichts Unerwartetes
+== 0 bestanden, 1 fehlgeschlagen

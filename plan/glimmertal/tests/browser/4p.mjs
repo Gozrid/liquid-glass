@@ -5,12 +5,13 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { BASE, ROOT, WHERE, assertServer, desktop, mod, openProfile, runDir, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, sameLive, ses, stateIs, until, way } from './1i-licht-mess.mjs';
-import { openSaved } from './2i-hof-hilfen.mjs';
+import { go, openSaved } from './2i-hof-hilfen.mjs';
 import { lindhain07, load, legacyFarm } from '../fixtures/saves/4p-hof.mjs';
 
 await assertServer();
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { storyPlacement } = await import(mod('glimmer/save/migrations.js'));
+const { tickAt } = await import(mod('glimmer/sim/clock.js'));
 const run = runDir('4p');
 const checks = tally();
 const logs = [];
@@ -35,6 +36,49 @@ async function sample(profile, source) {
   }), source.blockEdits.map(({ pos }) => pos));
 }
 
+async function request(profile, kind, payload) {
+  const previous = await dbg(profile, (d) => d.lastResult()?.actionId ?? 0);
+  await dbg(profile, (d, [kind, payload]) => d.request(kind, payload), [kind, payload]);
+  const result = await until(profile, (d, previous) => {
+    const next = d.lastResult();
+    return next && next.actionId !== previous ? next : null;
+  }, previous);
+  assert.ok(result?.accepted, kind + ' · ' + JSON.stringify({ payload, result, pos: await dbg(profile, (d) => d.me().pos) }));
+}
+
+async function finishProlog(host, guest, source) {
+  const profiles = [host, guest];
+  const agree = async (stepId, purpose, next) => {
+    for (const profile of profiles) await request(profile, 'story.agree', { chapterId: 'prolog', stepId, purpose });
+    const target = await until(guest, (d, step) => d.sim.readState().records.story.prolog.step === step, next);
+    assert.ok(target, 'Prolog auf beiden Profilen bei ' + next);
+    assert.ok(await sameLive(host, guest));
+  };
+  await go(guest, [-3.5, .5], [-3.5, -2.5]);
+  await agree('bruchlandung', 'start', 'glimmerfaden');
+  await Promise.all(profiles.map((profile) => go(profile, [-.5, -2.5], [-.5, -4.5])));
+  await agree('glimmerfaden', 'step', 'ankunft');
+  assert.ok(await dbg(guest, (d) => d.sim.readState().records.ability.thread));
+
+  const market = [[3.5, -4.5], [3.5, -8.5], [5.5, -8.5], [5.5, -21.5], [-.5, -21.5], [-.5, -31.5]];
+  await Promise.all(profiles.map((profile) => go(profile, ...market)));
+  await dbg(host, (d, tick) => d.setClock(tick), tickAt(2, 19, 30));
+  await go(host, [-16.5, -31.5], [-16.5, -29.5]);
+  await request(host, 'village.quest.accept', { personId: 'hedda' });
+  await request(host, 'village.quest.complete', { personId: 'hedda' });
+  await go(host, [-16.5, -31.5], [-.5, -31.5]);
+  await agree('ankunft', 'step', 'frei');
+
+  const result = await sample(host, source);
+  assert.deepEqual(result.state.records.story.altwald, { step: 'start', done: [] });
+  assert.equal(result.state.records.villageQuest.hedda.stage, 'completed');
+  assert.deepEqual(result.state.records.figureNames, source.records.figureNames);
+  assert.deepEqual(result.blocks, source.blockEdits.map(({ blockId }) => blockId));
+  checks.check('stall · vollständiger Prolog mit Dorfauftrag schaltet Altwald frei, Stall und Figurennamen bleiben', true);
+  await host.shot(path.join(run.dir, 'stall-prolog-abgeschlossen.png'));
+  return { story: result.state.records.story, quest: result.state.records.villageQuest.hedda, revision: result.state.rev };
+}
+
 async function play({ id, text }, host, guest) {
   const source = load(text);
   await host.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({
@@ -47,10 +91,15 @@ async function play({ id, text }, host, guest) {
   };
   async function round() {
     await openSaved(host, source.worldId);
+    assert.ok(await stateIs(host, 'lobby'));
+    const beforePlay = await ses(host, async (s) => {
+      const state = await s.net.store.exportState();
+      return { revision: state.rev, content: state.records.world.info.content, placement: state.records.storyPlace?.altwald };
+    });
     await guest.page.click(way('join'));
     assert.ok((await connect(host, guest)).ok, id + ' · Koop verbunden');
     await Promise.all([host, guest].map(async (p) => {
-      const loaded = await until(p, (d) => d.records().world?.info?.content === 3);
+      const loaded = await until(p, (d) => d.sim.readState().records.world?.info?.content === 3);
       assert.ok(loaded, 'Inhalt 3 auf beiden Profilen');
     }));
     const head = await sameLive(host, guest);
@@ -68,7 +117,7 @@ async function play({ id, text }, host, guest) {
       assert.ok(anchors.some(({ id }) => id === 'story-stein'));
     }
     assert.deepEqual(a.anchors, b.anchors);
-    return { placements: a.state.records.storyPlace, content: a.state.records.world.info.content, head, anchors: a.anchors };
+    return { beforePlay, placements: a.state.records.storyPlace, content: a.state.records.world.info.content, head, anchors: a.anchors };
   }
 
   const first = await round();
@@ -77,11 +126,14 @@ async function play({ id, text }, host, guest) {
   await host.shot(path.join(run.dir, id + '-erstes-oeffnen.png'));
   await closePair();
   const second = await round();
-  assert.equal(second.head.rev, first.head.rev, id + ' · keine zweite Inhaltsrevision');
+  assert.equal(second.beforePlay.content, 3, id + ' · Inhalt bereits vor dem neuen Start gespeichert');
+  assert.deepEqual(second.beforePlay.placement, expectedPlacement);
+  assert.equal(second.head.rev, second.beforePlay.revision, id + ' · der neue Spielstart erzeugt keine Inhaltsrevision');
   assert.deepEqual(second.placements, first.placements);
   assert.deepEqual(second.anchors, first.anchors);
   checks.check(id + ' · erneutes Öffnen findet gespeicherten Altwald ohne zweite Inhaltsrevision', true);
   metrics[id] = { originalRevision: source.rev, first, second };
+  if (id === 'stall') metrics[id].afterProlog = await finishProlog(host, guest, source);
   await closePair();
 }
 
