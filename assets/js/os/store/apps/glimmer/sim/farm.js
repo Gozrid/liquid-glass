@@ -331,7 +331,7 @@ function flowersNear(fields, pos) {
   return n;
 }
 
-/** Morgen von Tag d: Felder, Tiere, Tröge, Bienen. → Datensätze ohne farmday */
+/** Weltzellen der Bienenstöcke aus den Ortsvorlagen, einmal beim Laden ermittelt. */
 export function hiveSites(places) {
   const sites = [];
   for (const { origin, place } of places) {
@@ -344,6 +344,7 @@ export function hiveSites(places) {
   return sites;
 }
 
+/** Morgen von Tag d: Felder, Tiere, Tröge, Bienen. → Datensätze ohne farmday */
 function settleDay(ctx, d) {
   const out = [];
   const records = ctx.state.records ?? {};
