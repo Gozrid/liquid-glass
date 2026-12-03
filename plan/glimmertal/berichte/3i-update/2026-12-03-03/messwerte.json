@@ -1,0 +1,139 @@
+{
+  "node": "v26.13.1",
+  "url": "http://127.0.0.1:8037",
+  "old": {
+    "sha": "beebe47e8770357db26652acf76b9120209f98ba",
+    "cache": {
+      "files": 65,
+      "catalogMatches": true,
+      "failures": []
+    },
+    "world": {
+      "id": "w-60352l6h6g721z",
+      "rev": 1,
+      "blockAt": [
+        -2,
+        20,
+        -4
+      ],
+      "blockId": "block.plank",
+      "placeKeys": [
+        "weidenhang",
+        "stollen"
+      ]
+    }
+  },
+  "updated": {
+    "sha": "6f373de72f9afcf0fd6d66515ff3a435cc0874b2",
+    "caches": [
+      {
+        "files": 69,
+        "catalogMatches": true,
+        "failures": []
+      },
+      {
+        "files": 69,
+        "catalogMatches": true,
+        "failures": []
+      }
+    ]
+  },
+  "offline": {
+    "link": {
+      "ok": true,
+      "ms": 264
+    },
+    "render": [
+      {
+        "chunks": 576,
+        "pendingJobs": 0,
+        "triangles": 33089,
+        "frameMs": 0.31742136392274845,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 576,
+        "errors": 0,
+        "gpu": {
+          "buffers": 324,
+          "vaos": 323,
+          "textures": 1,
+          "programs": 3,
+          "boxes": 4
+        },
+        "gpuBytes": 1718208,
+        "cpuBytes": 4422080,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 4,
+          "meshes": 4,
+          "cells": 55,
+          "quads": 117
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun",
+        "shown": 576
+      },
+      {
+        "chunks": 576,
+        "pendingJobs": 0,
+        "triangles": 35233,
+        "frameMs": 0.32596798797314747,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 576,
+        "errors": 0,
+        "gpu": {
+          "buffers": 324,
+          "vaos": 323,
+          "textures": 1,
+          "programs": 3,
+          "boxes": 4
+        },
+        "gpuBytes": 1718208,
+        "cpuBytes": 4422080,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 4,
+          "meshes": 4,
+          "cells": 55,
+          "quads": 117
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun",
+        "shown": 576
+      }
+    ],
+    "worlds": [
+      {
+        "id": "w-60352l6h6g721z",
+        "rev": 2,
+        "seed": 2944921209,
+        "block": "block.plank",
+        "places": [
+          "weidenhang",
+          "stollen"
+        ]
+      },
+      {
+        "id": "w-60352l6h6g721z",
+        "rev": 2,
+        "seed": 2944921209,
+        "block": "block.plank",
+        "places": [
+          "weidenhang",
+          "stollen"
+        ]
+      }
+    ]
+  }
+}

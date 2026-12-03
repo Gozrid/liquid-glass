@@ -1,0 +1,17 @@
+GLIMMER_UPDATE_PORT=8037 node plan/glimmertal/tests/browser/3i-update.mjs 0b6152d354368215335b3ceaa71ee4a00d72f139
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/3k
+OK   Version 0.6 im leeren Profil aus dem lokalen Store installiert
+OK   Version 0.6 im leeren Profil aus dem lokalen Store installiert
+OK   0.6: Store-Dateiliste und alle Cache-Inhalte stimmen mit dem Ausgangsstand überein — {"files":65,"catalogMatches":true,"failures":[]}
+OK   0.6: neue Welt über die Lobby zu zweit eröffnet
+OK   0.6: erzeugte Welt enthält die bestätigte Änderung
+     Store vor der Suche: {"installed":"0.6","catalog":"0.6"}
+FAIL Store lädt den Katalog 0.7, installierte Version bleibt bis zum App-Update 0.6
+FAIL Prüfung ohne Abbruch — locator.textContent: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.win[data-app="store"]').locator('.store-row').filter({ hasText: 'Glimmertal' })[22m
+
+    at update (/Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/3k/plan/glimmertal/tests/browser/3i-update.mjs:116:16)
+    at async file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/3k/plan/glimmertal/tests/browser/3i-update.mjs:170:33
+Konsole: nichts Unerwartetes
+== 5 bestanden, 2 fehlgeschlagen

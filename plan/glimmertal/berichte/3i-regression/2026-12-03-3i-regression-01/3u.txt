@@ -1,0 +1,5 @@
+v26.13.1
+Darwin arm64
+$ GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/3u.mjs
+Desktop: Aktionen, Mengen, Ruf, Fokus, Tastatur und Status geprüft.
+390 × 720: Dialog passt, Touch-Kauf und Schließen funktionieren, Entfernung aktualisiert. Keine Browserfehler.
