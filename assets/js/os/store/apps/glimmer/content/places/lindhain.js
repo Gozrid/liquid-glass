@@ -142,7 +142,10 @@ for (const [x, z] of [[9, 17], [33, 18], [39, 19], [19, 10]]) {
   put(x, FEET + 3, z, 'log');
   put(x, FEET + 5, z, 'leaves');
 }
-for (const [x, z] of [[7, 22], [8, 22], [8, 23]]) put(x, FEET, z, 'fence'); // Heddas Vorgarten
+// Zaun und Grenzsteine für Heddas Vorgarten. Die Grenzsteine markieren die
+// unteren Ecken der gesamten Parzelle einschließlich Dachüberstand.
+for (const [x, z] of [[7, 22], [8, 22], [8, 23]]) put(x, FEET, z, 'fence');
+for (const [x, z] of [[2, 22], [8, 28]]) put(x, FEET, z, 'cobble');
 for (const [x, z] of [[11, 21], [23, 16], [35, 18]]) {
   put(x, FEET, z, 'fence');
   put(x, FEET + 1, z, 'lantern');

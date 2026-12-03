@@ -1,0 +1,22 @@
+2026-12-03 08:07:38 CET
+Darwin 27.2.0 arm64
+v26.13.1
+f15b30a
+✔ PlaceV1 in Normalform, Weltgrenzen, genau 27 Anker und UTF-8-Teilung eines Zwischenstands (60.177791ms)
+ℹ 15819 Zellen, 299870 Bytes Ortsdatei, 208641 Bytes Zwischenstand in 17 Teilen
+✔ Vom Hof zu beiden Ankunftsplätzen und allen Tageszielen bei ebenerdiger Kollision (94.923292ms)
+ℹ Seed 0: Hof → Markt 46 Schritte
+ℹ Seed 1: Hof → Markt 46 Schritte
+ℹ Seed 20261203: Hof → Markt 46 Schritte
+ℹ Seed 987654321: Hof → Markt 46 Schritte
+ℹ Seed 4294967295: Hof → Markt 46 Schritte
+✔ Baumeister versetzt Heddas Haus samt Tür und Vorgarten; Welt liest die neue Tür (61.05175ms)
+ℹ Markt → versetzte Tür 5 Schritte, 379 geänderte Zellen
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 345.400375
