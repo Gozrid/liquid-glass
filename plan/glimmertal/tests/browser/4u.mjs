@@ -39,8 +39,13 @@ try {
       const anchor = (placeId, anchorId) => anchors.find(({ placeId: place, id }) => placeId === place && id === anchorId)?.pos;
       const data = { records: { story: { prolog: { step: 'frei', done: ['bruchlandung', 'glimmerfaden', 'ankunft'] },
         altwald: { step: 'start', done: [], stone: [-20, 20, 4], votes: { start: { b: true }, relocate: { b: [-20, 20, 3] } } } },
-        ability: { thread: { from: 'prolog' } } }, actorId: 'a', target: [-20, 20, 2], peaceful: false, actors, chapters, anchors };
-      const snapshot = () => ({ ...data, view: storyView(chapters, data, data.actorId, { anchor, peaceful: data.peaceful }) });
+        ability: { thread: { from: 'prolog' } }, storySettings: { main: { peaceful: false } } },
+        actorId: 'a', target: [-20, 20, 2], actors, chapters, anchors };
+      const snapshot = () => {
+        const { peaceful } = data.records.storySettings.main;
+        // Auf dem ursprünglichen 4U-Stand akzeptiert storyView die Spielweise noch als Option.
+        return { ...data, peaceful, view: storyView(chapters, data, data.actorId, { anchor, peaceful }) };
+      };
       const journal = mountJournal(root, { onAct: (kind, payload) => actions.push({ kind, payload }),
         onClose: () => { closes++; }, onForm: () => { forms++; journal.close(); } });
       const hud = mountHud(root, { blocks, onJournal: () => journal.open(snapshot()) });
@@ -95,7 +100,7 @@ try {
     ]);
     await page.evaluate(() => {
       const test = window.testJournal;
-      test.data.peaceful = true;
+      test.data.records.storySettings.main.peaceful = true;
       test.data.records.story.altwald.votes = { riddle: { a: 'trennen', b: 'verbinden' } };
       test.update();
     });
