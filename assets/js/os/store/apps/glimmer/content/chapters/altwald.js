@@ -40,16 +40,20 @@ export default freeze({
     {
       id: 'schrein',
       title: 'Der Schrein der Former',
-      text: { both: 'Jenseits der Brücke steht ein Tor der Former. Legt beide Hände auf den Stein und lauscht den Wurzeln.' },
+      text: {
+        both: 'Richtet den Glimmerfaden auf den Boden am Tor. Während eine den Faden hält, stimmt ihr beide am Schrein zu.',
+        light: 'Halte den Glimmerfaden auf den Boden am Tor, bis ihr beide am Schrein zugestimmt habt.',
+        fetch: 'Der Glimmerfaden muss den Boden am Tor erhellen. Stimmt beide am Schrein zu, solange das Licht dort leuchtet.',
+      },
       mark: mark('schrein'),
       agree: 'step',
-      when: null,
+      when: { op: 'threadAtMark' },
       next: 'waechter',
     },
     {
       id: 'waechter',
       title: 'Der Wurzelwächter',
-      text: { both: 'Die Wurzeln greifen nach dem letzten Licht. Wechselt euch ab oder entscheidet gemeinsam, was die Wurzeln brauchen.' },
+      text: { both: 'Licht fließt durch verwachsene Wurzeln und erlischt an einem Riss. Wechselt euch ab oder entscheidet gemeinsam.' },
       mark: mark('waechter'),
       agree: 'encounter',
       when: null,
