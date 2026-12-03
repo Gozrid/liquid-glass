@@ -1,0 +1,34 @@
+{
+  "abwechselnd": {
+    "revision": 21,
+    "tick": 5,
+    "finished": {
+      "altwald": {
+        "done": [
+          "start",
+          "bruecke",
+          "schrein",
+          "waechter",
+          "gabe"
+        ],
+        "step": "frei"
+      },
+      "prolog": {
+        "done": [
+          "bruchlandung",
+          "glimmerfaden",
+          "ankunft"
+        ],
+        "step": "frei"
+      }
+    },
+    "abilities": {
+      "formstab": {
+        "from": "altwald"
+      },
+      "thread": {
+        "from": "prolog"
+      }
+    }
+  }
+}
