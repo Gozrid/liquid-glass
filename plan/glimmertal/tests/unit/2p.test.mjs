@@ -21,6 +21,7 @@ const { DEFAULT_LOOKS } = await import(mod('glimmer/content/looks.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const C = await import(mod('glimmer/save/codec.js'));
 const M = await import(mod('glimmer/save/migrations.js'));
+const upgradeHof = (state, options = {}) => M.upgradeContent(state, { ...options, target: 2 });
 const B = await import(mod('glimmer/save/backup.js'));
 const { createWorldLibrary } = await import(mod('glimmer/save/world-store.js'));
 const { tickAt, ENERGY_MAX } = await import(mod('glimmer/sim/clock.js'));
@@ -35,7 +36,7 @@ const v2Expect = JSON.parse(saves('world-v2.expect.json'));
 const KIT = v2Expect.lift.kit;
 const libFor = (db) => createWorldLibrary({ db, applyDeltas: S.applyDeltas, hashState: S.hashState, validate, flushEvery: 60000 });
 const v1 = () => C.decodeWorld(saves('world-v1.glimmertal.world'), { validate });
-const lift = async (state, { patches = PATCHES, kit = KIT } = {}) => M.upgradeContent(state, { patches, kit, getBlock: (await worldOf(state)).getBlock });
+const lift = async (state, { patches = PATCHES, kit = KIT } = {}) => upgradeHof(state, { patches, kit, getBlock: (await worldOf(state)).getBlock });
 const comparePos = (a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0];
 const recordKey = (r) => `${r.collection}\u0000${r.id}`;
 const worldError = (reason, field) => (e) => {
@@ -50,7 +51,7 @@ const reversed = (v) => (Array.isArray(v) ? v.map(reversed) : v && typeof v === 
   ? Object.fromEntries(Object.keys(v).reverse().map((k) => [k, reversed(v[k])])) : v);
 
 test('CONTENT und contentOf: ohne Angabe 1, sonst die ganze Zahl aus world.info', () => {
-  assert.equal(M.CONTENT, 2);
+  assert.equal(M.CONTENT, 3);
   assert.equal(M.contentOf({}), 1);
   assert.equal(M.contentOf(null), 1);
   assert.equal(M.contentOf({ records: { world: { info: { name: 'A' } } } }), 1);
@@ -112,7 +113,7 @@ test('upgradeContent an world-v1: eine Änderung content.2 mit Ausstattung, Geld
   assert.equal(await S.hashState(next), v2Expect.lift.worlds['world-v1'].hash);
   assert.equal(await S.hashState(next), await S.hashState(S.applyDelta(state, delta)), 'validateWorld ändert den gehobenen Stand nicht');
   assert.equal(await lift(next), null, 'schon gehoben: null');
-  assert.equal(M.upgradeContent(next, { kit: KIT }), null, 'auch ohne getBlock und Patches');
+  assert.equal(upgradeHof(next, { kit: KIT }), null, 'auch ohne getBlock und Patches');
   const world = await worldOf(next);
   for (const z of [0, 1, 2]) assert.equal(world.getBlock(17, 19, z), 'block.water');
   assert.equal(world.getBlock(-6, 19, 3), 'block.air');
@@ -123,7 +124,7 @@ test('Zwei Geräte heben getrennt: dieselbe Änderung, derselbe Fingerabdruck, a
   const guest = reversed(wire(host));
   const shuffled = PATCHES.map((p) => ({ ...p, cells: [...p.cells].reverse() }));
   const d1 = await lift(host);
-  const d2 = M.upgradeContent(guest, { patches: shuffled, kit: wire(KIT), getBlock: (await worldOf(guest)).getBlock });
+  const d2 = upgradeHof(guest, { patches: shuffled, kit: wire(KIT), getBlock: (await worldOf(guest)).getBlock });
   assert.equal(JSON.stringify(d1), JSON.stringify(d2), 'Änderung Zeichen für Zeichen gleich');
   // Die Reihenfolge im kit-Objekt (dieselbe Tabelle auf beiden Geräten) legt nur fest, auf welchen Platz der Leiste ein
   // Posten kommt. Bestände, Blöcke und alle übrigen Datensätze hängen nicht davon ab.
@@ -148,7 +149,7 @@ test('Heute, volle Energie, Platz 1 nach slot, Inventar ohne Leiste, Welt ohne N
   s.records.energy = { [a]: { value: 12, max: 120 } };
   s.records.inventory[a] = { items: { 'block.plank': 2 } };   // ohne Leiste
   delete s.records.world;
-  const delta = M.upgradeContent(s, { kit: KIT });       // ohne Patches braucht es kein getBlock
+  const delta = upgradeHof(s, { kit: KIT });       // ohne Patches braucht es kein getBlock
   assert.deepEqual(delta.blocks, []);
   const rec = (collection, id) => delta.records.find((r) => r.collection === collection && r.id === id)?.value;
   for (const c of ['calendar', 'farmday', 'tradeday']) assert.deepEqual(rec(c, 'main'), { day: 17 }, c);
@@ -162,7 +163,7 @@ test('Heute, volle Energie, Platz 1 nach slot, Inventar ohne Leiste, Welt ohne N
   assert.equal(M.contentOf(next), 2);
   // Hofprobe-Welt mit Saat im Bestand: Saat addiert sich, Kapitel und Freischaltungen bleiben
   const probe = validate(hofprobeCheckpoint());
-  const dp = M.upgradeContent(probe, { kit: KIT });
+  const dp = upgradeHof(probe, { kit: KIT });
   const pa = dp.records.find((r) => r.collection === 'inventory' && r.id === 'a').value;
   assert.equal(pa.items['item.seed.carrot'], (probe.records.inventory.a.items['item.seed.carrot'] ?? 0) + 6);
   assert.ok(!dp.records.some((r) => ['story', 'ability', 'field', 'thread'].includes(r.collection)));
@@ -175,27 +176,27 @@ test('Ablehnungen: unbekannte Blöcke in from und to, falsche Zellen, unbekannte
   const s = v1();
   const getBlock = (await worldOf(s)).getBlock;
   const cell = (more) => [{ id: 'x', cells: [{ pos: [17, 19, 0], from: 'block.grass', to: 'block.water' }, { pos: [17, 19, 1], from: 'block.grass', to: 'block.water', ...more }] }];
-  assert.throws(() => M.upgradeContent(s, { patches: cell({ to: 'block.lava' }), kit: KIT, getBlock }), worldError('unknown_block', 'patches[0].cells[1].to'));
-  assert.throws(() => M.upgradeContent(s, { patches: cell({ from: 'block.moos' }), kit: KIT, getBlock }), worldError('unknown_block', 'patches[0].cells[1].from'));
-  assert.throws(() => M.upgradeContent(s, { patches: cell({ to: undefined }), kit: KIT, getBlock }), worldError('unknown_block', 'patches[0].cells[1].to'));
-  assert.throws(() => M.upgradeContent(s, { patches: cell({ pos: [17, 19.5, 1] }), kit: KIT, getBlock }), worldError('bad_edit', 'patches[0].cells[1]'));
-  assert.throws(() => M.upgradeContent(s, { patches: [{ id: 'x' }], kit: KIT, getBlock }), worldError('bad_edit', 'patches[0]'));
+  assert.throws(() => upgradeHof(s, { patches: cell({ to: 'block.lava' }), kit: KIT, getBlock }), worldError('unknown_block', 'patches[0].cells[1].to'));
+  assert.throws(() => upgradeHof(s, { patches: cell({ from: 'block.moos' }), kit: KIT, getBlock }), worldError('unknown_block', 'patches[0].cells[1].from'));
+  assert.throws(() => upgradeHof(s, { patches: cell({ to: undefined }), kit: KIT, getBlock }), worldError('unknown_block', 'patches[0].cells[1].to'));
+  assert.throws(() => upgradeHof(s, { patches: cell({ pos: [17, 19.5, 1] }), kit: KIT, getBlock }), worldError('bad_edit', 'patches[0].cells[1]'));
+  assert.throws(() => upgradeHof(s, { patches: [{ id: 'x' }], kit: KIT, getBlock }), worldError('bad_edit', 'patches[0]'));
   // die Testpalette kennt kein Wasser: unbekannt in der übergebenen Blocktabelle
   const small = { list: blocks.list.slice(0, 4), index: Object.fromEntries(blocks.list.slice(0, 4).map((d, i) => [d.id, i])) };
-  assert.throws(() => M.upgradeContent(s, { patches: cell({}), kit: { coins: 1 }, getBlock, blocks: small }), worldError('unknown_block', 'patches[0].cells[0].to'));
-  assert.throws(() => M.upgradeContent(s, { kit: { ...KIT, each: { 'item.gibtsnicht': 1 } } }), worldError('unknown_item', 'kit.each.item.gibtsnicht'));
-  assert.throws(() => M.upgradeContent(s, { kit: { ...KIT, shared: { 'block.air': 1 } } }), worldError('unknown_item', 'kit.shared.block.air'));
-  assert.throws(() => M.upgradeContent(s, { kit: { ...KIT, each: { 'block.plank': 0 } } }), TypeError);
-  assert.throws(() => M.upgradeContent(s, { kit: { ...KIT, coins: -1 } }), TypeError);
-  assert.throws(() => M.upgradeContent(s, {}), TypeError, 'kit fehlt');
-  assert.throws(() => M.upgradeContent(s, { patches: PATCHES, kit: KIT }), TypeError, 'getBlock fehlt');
-  assert.throws(() => M.upgradeContent(null, { kit: KIT }), worldError('not_object'));
+  assert.throws(() => upgradeHof(s, { patches: cell({}), kit: { coins: 1 }, getBlock, blocks: small }), worldError('unknown_block', 'patches[0].cells[0].to'));
+  assert.throws(() => upgradeHof(s, { kit: { ...KIT, each: { 'item.gibtsnicht': 1 } } }), worldError('unknown_item', 'kit.each.item.gibtsnicht'));
+  assert.throws(() => upgradeHof(s, { kit: { ...KIT, shared: { 'block.air': 1 } } }), worldError('unknown_item', 'kit.shared.block.air'));
+  assert.throws(() => upgradeHof(s, { kit: { ...KIT, each: { 'block.plank': 0 } } }), TypeError);
+  assert.throws(() => upgradeHof(s, { kit: { ...KIT, coins: -1 } }), TypeError);
+  assert.throws(() => upgradeHof(s, {}), TypeError, 'kit fehlt');
+  assert.throws(() => upgradeHof(s, { patches: PATCHES, kit: KIT }), TypeError, 'getBlock fehlt');
+  assert.throws(() => upgradeHof(null, { kit: KIT }), worldError('not_object'));
   const noFirst = wire(s);
   for (const a of Object.values(noFirst.actors)) a.slot = 2;
-  assert.throws(() => M.upgradeContent(noFirst, { kit: KIT }), worldError('bad_actor', 'actors'));
+  assert.throws(() => upgradeHof(noFirst, { kit: KIT }), worldError('bad_actor', 'actors'));
   // außerhalb der Grenzen und from === to ändern nichts
   const quiet = [{ id: 'q', cells: [{ pos: [500, 19, 0], from: 'block.air', to: 'block.water' }, { pos: [17, 19, 0], from: 'block.grass', to: 'block.grass' }] }];
-  assert.deepEqual(M.upgradeContent(s, { patches: quiet, kit: KIT, getBlock }).blocks, []);
+  assert.deepEqual(upgradeHof(s, { patches: quiet, kit: KIT, getBlock }).blocks, []);
   // abgelehnt heißt: nichts geändert
   assert.deepEqual(s, v1());
 });
@@ -205,13 +206,14 @@ test('validateWorld: info.content 1 bis CONTENT, größer too_new, sonst bad_rec
   const withContent = (c) => { const s = wire(base); s.records.world.info.content = c; return s; };
   assert.equal(validate(withContent(1)).records.world.info.content, 1);
   assert.equal(validate(withContent(2)).records.world.info.content, 2);
-  assert.throws(() => validate(withContent(3)), worldError('too_new', 'records.world.info.content'));
+  assert.equal(validate(withContent(3)).records.world.info.content, 3);
+  assert.throws(() => validate(withContent(4)), worldError('too_new', 'records.world.info.content'));
   for (const bad of [0, -2, 1.5, '2', null, true]) assert.throws(() => validate(withContent(bad)), worldError('bad_record', 'records.world.info.content'), String(bad));
   assert.ok(C.WORLD_REASONS.includes('unknown_item'));
   // Datei und Import: ein Stand mit neuerem Inhaltsstand wird als zu neu erkannt
-  assert.throws(() => C.decodeWorld(C.encodeWorld(withContent(3)), { blocks, validatePlace }), worldError('too_new'));
+  assert.throws(() => C.decodeWorld(C.encodeWorld(withContent(4)), { blocks, validatePlace }), worldError('too_new'));
   const lib = libFor(fakeDb(fakeData()));
-  await assert.rejects(lib.importWorld(C.encodeWorld(withContent(3))), (e) => e.code === 'invalid_file' && e.reason === 'too_new');
+  await assert.rejects(lib.importWorld(C.encodeWorld(withContent(4))), (e) => e.code === 'invalid_file' && e.reason === 'too_new');
   await lib.close();
 
   // Inventare: jede Kennung aus ITEMS und jeder Block außer Luft, in Posten und Leiste
@@ -323,7 +325,7 @@ test('fableOS-Sicherung: Welten auf Inhaltsstand 2 sichern, prüfen und einspiel
   const fresh = S.newWorld({ seed: 99, generator: WORLD.generator, bounds: WORLD.bounds, places: worldPlaces(), startItems: { ...WORLD.startItems }, name: 'Neuer Hof', tick: 0, bar: startBar(), looks: DEFAULT_LOOKS });
   const actor = Object.keys(fresh.actors).find((id) => fresh.actors[id].slot === 1);
   const store = await lib.create(fresh, { actorId: actor });
-  const up = M.upgradeContent(fresh, { patches: [], kit: WORLD.kit });
+  const up = upgradeHof(fresh, { patches: [], kit: WORLD.kit });
   store.append(up);
   const after = S.applyDelta(fresh, up);
   const play = { worldId: fresh.worldId, prevRev: 1, rev: 2, cause: { actorId: actor, actionId: 1 }, blocks: [],
@@ -362,7 +364,7 @@ test('Echte Ausstattung WORLD.kit: jede ältere Musterwelt und eine Hofprobe-Wel
   states.push(S.newWorld({ seed: probe.seed, generator: WORLD.generator, bounds: WORLD.bounds, places: probe.places, startItems: probe.startItems,
     name: probe.name, bar: startBar(), looks: DEFAULT_LOOKS, records: probe.records }));
   for (const s of states) {
-    const delta = M.upgradeContent(s, { patches: PATCHES, kit: WORLD.kit, getBlock: (await worldOf(s)).getBlock });
+    const delta = upgradeHof(s, { patches: PATCHES, kit: WORLD.kit, getBlock: (await worldOf(s)).getBlock });
     const next = validate(S.applyDelta(s, delta));
     assert.equal(M.contentOf(next), 2, S.worldName(s));
     assert.equal(next.records.purse.main.coins, WORLD.kit.coins);
@@ -377,7 +379,7 @@ test('migrations.js und codec.js: nur Module aus glimmer/, rein (keine Wanduhr, 
     for (const s of [...src.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1])) {
       assert.ok(s.startsWith('./') || s.startsWith('../'), `${file}: ${s}`);
       const url = new URL(s, mod(`glimmer/${file}`));
-      assert.match(url.pathname, /\/store\/apps\/glimmer\/(versions|state)\.js$|\/store\/apps\/glimmer\/(save|sim|content)\//, `${file}: ${s}`);
+      assert.match(url.pathname, /\/store\/apps\/glimmer\/(versions|state)\.js$|\/store\/apps\/glimmer\/(save|sim|content|world)\//, `${file}: ${s}`);
     }
     assert.ok(!/Math\.random|Date\.now|new Date|performance\.now|document\.|window\.|import\(/.test(code), file);
   }

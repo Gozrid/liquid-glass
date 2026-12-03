@@ -81,13 +81,13 @@ async function build() {
   const lifted = {};
   for (const [name, state] of Object.entries(legacy)) {
     const world = await worldOf(state);
-    const delta = M.upgradeContent(state, { patches: PATCHES, kit, getBlock: world.getBlock });
+    const delta = M.upgradeContent(state, { target: 2, patches: PATCHES, kit, getBlock: world.getBlock });
     lifted[name] = { rev: delta.rev, blocks: delta.blocks.length, hash: await S.hashState(validate(S.applyDelta(state, delta))) };
   }
 
   // Musterhof: heben, dann Hofleben in der Form der Phase 2
   const v1 = legacy['world-v1'];
-  const up = M.upgradeContent(v1, { patches: PATCHES, kit, getBlock: (await worldOf(v1)).getBlock });
+  const up = M.upgradeContent(v1, { target: 2, patches: PATCHES, kit, getBlock: (await worldOf(v1)).getBlock });
   let cp = S.applyDelta(v1, up);
   const [a, b] = Object.keys(cp.actors).sort();
   const world = await worldOf(cp);
@@ -126,7 +126,7 @@ async function build() {
     { collection: 'tradeday', id: 'main', value: { day: 2 } },
   ]);
   const final = validate(cp);
-  if (M.contentOf(final) !== 2 || M.upgradeContent(final, { patches: PATCHES, kit }) !== null) throw new Error('Musterwelt ist nicht auf Inhaltsstand 2');
+  if (M.contentOf(final) !== 2 || M.upgradeContent(final, { target: 2, patches: PATCHES, kit }) !== null) throw new Error('Musterwelt ist nicht auf Inhaltsstand 2');
 
   const text = C.encodeWorld(final);
   const expect = {

@@ -1,0 +1,28 @@
+✔ CONTENT und contentOf: ohne Angabe 1, sonst die ganze Zahl aus world.info (1.970166ms)
+✔ upgradeContent an world-v1: eine Änderung content.2 mit Ausstattung, Geld, Energie, Kalender, Patches und info.content (11.776375ms)
+✔ Zwei Geräte heben getrennt: dieselbe Änderung, derselbe Fingerabdruck, auch bei anderer Schlüssel- und Zellenreihenfolge (3.967958ms)
+✔ Heute, volle Energie, Platz 1 nach slot, Inventar ohne Leiste, Welt ohne Namen (2.089791ms)
+✔ Ablehnungen: unbekannte Blöcke in from und to, falsche Zellen, unbekannte Gegenstände, fehlende Eingaben (2.482625ms)
+✔ validateWorld: info.content 1 bis CONTENT, größer too_new, sonst bad_record; Gegenstände aus knownItem (6.615792ms)
+✔ Musterwelten der Phase 1 laden weiter und heben sich mit erwartetem Fingerabdruck (world-v1, backup-v1, Start der Hofprobe) (20.2925ms)
+✔ Weitere Weltdateien in fixtures/saves (z. B. eine abgeschlossene Hofprobe) laden und heben sich gültig (17.305875ms)
+✔ Musterwelt world-v2: Inhaltsstand 2, erwarteter Fingerabdruck, bytegleich wieder geschrieben, nichts mehr zu heben (1.226834ms)
+✔ Journal: die Änderung content.2 geht wie jede andere ins Journal, nach dem Öffnen gleicher Stand (5.476709ms)
+✔ fableOS-Sicherung: Welten auf Inhaltsstand 2 sichern, prüfen und einspielen, unverändert und mit gleichem Fingerabdruck (103.610458ms)
+✔ Echte Ausstattung WORLD.kit: jede ältere Musterwelt und eine Hofprobe-Welt wie openProbe heben sich gültig (15.592292ms)
+✔ migrations.js und codec.js: nur Module aus glimmer/, rein (keine Wanduhr, kein Zufall, kein DOM) (0.755958ms)
+✔ 0.7: echte Baumeisterwelt mit Dorferfolg, Truhen und Inventaren zweimal aus dem Journal laden (135.071542ms)
+✔ Altbau mit Stall und Luftänderung weicht auf einen freien Ortsursprung aus (9.773708ms)
+✔ Ein leerer Ortsumfang und eine explizite Luftzelle schützen jeweils den alten Standort (2.807625ms)
+✔ 1 → 3 gibt das Hofkit genau einmal und schützt auch explizite Änderungen auf Hofpatchzellen (5.771ms)
+✔ Ohne Platz bleibt Inhaltsstand 2, eine alte 1 erhält weiterhin das Hofkit (1.34025ms)
+✔ Sonderwelten bleiben eigenständig, frische Hofentwürfe nutzen dieselbe Ersatzsuche (8.991417ms)
+✔ Fehlende Kapitelmarke erhält einen freien Ersatzanker am bestehenden Hof (9.001958ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.649917
