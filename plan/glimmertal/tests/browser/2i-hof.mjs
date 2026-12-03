@@ -515,7 +515,7 @@ try {
   t.check('Lautstärke nach Neuladen wiedergefunden', await volume() === changedVolume);
   t.check('nach dem Neuladen blockiert keine alte Tafel die Eingabe', !await dbg(B, (d) => d.panel()));
   await invoke(B, crate, 'crate');
-  const reopenedCoins = await B.page.locator(WIN + ' .glim-pan-purse').getAttribute('data-coins');
+  const reopenedCoins = await B.page.locator(WIN + ' [data-view="crate"][data-open="true"] .glim-pan-purse').getAttribute('data-coins');
   t.check('erneut geöffnete Tafel zeigt die gemeinsame Kasse', Number(reopenedCoins) === await dbg(A, (d) => d.coins()));
   await closeBoard(B);
   const beforeMove = await dbg(A, (d) => d.other().pos);

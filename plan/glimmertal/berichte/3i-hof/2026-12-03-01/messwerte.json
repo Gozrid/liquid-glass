@@ -1,0 +1,44 @@
+{
+  "abschnitte": {
+    "Start": 0,
+    "Erster Tag": 6,
+    "Versandkiste und Bestellung": 8,
+    "Schlaf, Lieferung und falsche Jahreszeit": 28,
+    "Wachstum am Tag 4": 35,
+    "Wachstum am Tag 6": 41,
+    "Ernte und Erlös": 56,
+    "Hand, Werkbank, Kochherd und Essen": 61,
+    "Huhn im Stall": 75,
+    "Regen": 99,
+    "Sommer": 100,
+    "Jahreszeit autumn 1": 110,
+    "Jahreszeit winter 1": 126,
+    "Jahreszeit spring 2": 142
+  },
+  "verbindungen": {
+    "neue Welt über Lobbycodes verbunden": 282,
+    "Gast nach Neuladen wieder verbunden": 222
+  },
+  "bilder": {
+    "01-feld": 0.28710165813463606,
+    "03-bestellung": 0.3475159064516495,
+    "02-noch-wach": 0.4144580032972259,
+    "04-morgenkarte": 0.5176403535043458,
+    "05-pflanzen-tag-4": 0.3267351097795022,
+    "05-pflanzen-tag-6": 0.3326085937575895,
+    "06-erloes": 0.4963198430418633,
+    "07-kochherd": 0.4673711610451293,
+    "07-oles-anleger": 0.4329964467078307,
+    "08-huhn": 0.4794053227046422,
+    "09-wach-am-morgen": 0.5076364422516925,
+    "11-fruehling": 0.3747947920414537,
+    "12-sommer": 0.5231091674980721,
+    "10-regen": 0.47832333096796503,
+    "13-jahreszeit-29": 0.3332287658283,
+    "13-jahreszeit-43": 0.30663424890384766,
+    "13-jahreszeit-57": 0.5012856677459697,
+    "abbruch-a": 0.3733398846339716,
+    "abbruch-b": 1.6816039836064316
+  },
+  "laufzeitMs": 151405
+}
