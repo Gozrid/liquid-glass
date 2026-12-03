@@ -1,0 +1,21 @@
+{
+  "file": "lindhain-0.7.glimmertal.world",
+  "hash": "1f75238c2f2c6d98753214a13aef3ca3bcc89b8454234e14281578d038476b10",
+  "worldId": "wt-5r4j6q331j4y5h",
+  "name": "Testwelt aus dem Baumeister",
+  "format": 1,
+  "content": 2,
+  "rev": 10,
+  "hedda": {
+    "reputation": 4,
+    "quest": { "day": 1, "stage": "completed" }
+  },
+  "chests": [
+    { "pos": [10, 20, -42], "items": { "item.seed.carrot": 1 } },
+    { "pos": [12, 20, -42], "items": {} }
+  ],
+  "inventoryBySlot": {
+    "1": { "block.plank": 32, "item.seed.carrot": 4, "item.seed.potato": 3 },
+    "2": { "block.plank": 48, "item.seed.carrot": 7 }
+  }
+}
