@@ -46,6 +46,7 @@
 //   Nutzdaten, Prüfreihenfolge: die Regeln dort. inventory.bar nimmt jede Kennung mit knownItem(blocks, id) an (10.3):
 //   Blöcke außer Luft und Gegenstände aus content/items.js. block.set bleibt auf Blöcke beschränkt, ein Gegenstand ohne
 //   Block ergibt dort no_material (nach occupied und blocked_by_actor, sim/building.js).
+// formRules (eingefroren): form.place nach Freischaltung; die Partie ergänzt sie zu baseRules.
 // Hilfen für Regeln: isCell, inReach, actorInCell, checkTarget, blockDef, hasFields, AIR (aus sim/building.js), REASONS
 
 import { stepActor, MAX_DT } from './movement.js';
@@ -54,7 +55,7 @@ import { isCell, hasFields, buildingRules } from './building.js';
 import { figureRules, restRules } from './clock.js';
 import { threadRules, knownItem } from './thread.js';
 
-export { AIR, isCell, inReach, actorInCell, checkTarget, blockDef, hasFields } from './building.js';
+export { formRules, AIR, isCell, inReach, actorInCell, checkTarget, blockDef, hasFields } from './building.js';
 /** Feste Ablehnungsgründe (technik.md 8.4, 9.1, 10.3, 11.2), nur anhängen. Die Prüfreihenfolge legt jede Regel fest. */
 export const REASONS = Object.freeze(['unknown_actor', 'unknown_kind', 'stale_action', 'out_of_bounds', 'out_of_reach',
   'occupied', 'blocked_by_actor', 'no_material', 'nothing_there', 'not_breakable', 'invalid', 'too_many', 'no_ghost',

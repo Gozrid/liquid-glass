@@ -13,6 +13,7 @@
 //     invalid       Nutzdaten kein schlichtes Objekt mit genau target, target kein [x,y,z] endlicher Zahlen
 //     locked        kein records.ability.thread
 //     out_of_reach  Auge bis target > THREAD_RANGE
+//     out_of_bounds Zielzelle außerhalb der Welt
 //     no_sight      Abstand d > SIGHT_SLACK und ctx.physics.raycast(world, Auge, target − Auge, d − SIGHT_SLACK) trifft
 //     → thread[actorId] = { target, pos: Fußpunkt, tick: Uhr } mit flush: true (dieselbe Revision trägt Uhr und
 //       Figurenstände, also stimmen pos und actors[id].pos überein). Ein eigener Faden wird ersetzt.
@@ -29,7 +30,7 @@ import { hasFields } from './building.js';
 export { knownItem } from '../content/items.js';
 
 const INVALID = { reject: 'invalid' };
-const isPoint = (p) => Array.isArray(p) && p.length === 3 && p.every((v) => typeof v === 'number' && Number.isFinite(v));
+const isPoint = (p) => Array.isArray(p) && p.length === 3 && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Number.isFinite(p[2]);
 const threadRecord = (id, value) => ({ collection: 'thread', id, value });
 
 export const threadRules = Object.freeze({
@@ -44,6 +45,7 @@ export const threadRules = Object.freeze({
     const dir = [target[0] - eye[0], target[1] - eye[1], target[2] - eye[2]];
     const d = Math.hypot(...dir);
     if (d > THREAD_RANGE) return { reject: 'out_of_reach' };
+    if (!ctx.world.inBounds(...target.map(Math.floor))) return { reject: 'out_of_bounds' };
     if (d > SIGHT_SLACK && raycast(ctx.world, eye, dir, d - SIGHT_SLACK)) return { reject: 'no_sight' };
 
     const value = { target, pos: [...ctx.actor.pos], tick: ctx.state.clock.tick };

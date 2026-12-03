@@ -1,0 +1,12 @@
+# 4S · Formstab, Glimmerfaden und friedliche Spielweise · Lauf 2026-12-03-01
+
+Lokale Prüfung auf Darwin arm64 mit Node v26.13.1 gegen Basis `d89460e`. Die Tests verwenden echte Spielsimulationen samt Blockwelt und Blickstrahl. Ein zweites Simulationsobjekt übernimmt jede Revision. Beim simulierten Gastgeberwechsel öffnet es den replizierten und serialisierten Weltstand erneut.
+
+`node --test plan/glimmertal/tests/unit/{4s,0b-s,1s,1k-s}.test.mjs`: 40 Fälle bestanden. [Laufprotokoll](unit.log)
+
+- `formRules` aus `sim/actions.js` ergänzt die Partieregeln um `form.place { from, to, blockId }`. Zwei Eckzellen bestimmen eine Linie oder ein achsenparalleles Rechteck. Identische Ecken ergeben eine Zelle. Die Wirkrichtung der Eckauswahl ist beliebig. Der Host prüft die Gabe `ability.formstab`, beide Enden und jede einzelne Zielzelle nach den Regeln für normales Setzen. Die Figur, die die Aktion auslöst, stellt den gesamten Bestand. Blöcke, Bestand und entfernte Vorschläge teilen eine Revision.
+- Der Test setzt eine Dreierlinie von rechts und eine Sechserwand von oben. Für einen belegten Block oder eine Figur in der letzten Zelle sowie fehlenden Bestand bleiben die zuvor geprüften Zellen und Vorschläge erhalten. Auch ein Rechteck mit zwei erreichbaren Eckzellen scheitert, wenn eine der übrigen Ecken außerhalb der Reichweite liegt. Saatgut, Luft und unbekannte Kennungen werden abgelehnt. Wiederholung derselben Aktionsnummer kostet kein Material. Beide Figuren bauen nach der tatsächlich gemeinsam angenommenen Gabe.
+- `thread.hold` prüft zusätzlich die Weltgrenze des Zielpunkts. In der regulären Regelkombination beleuchtet eine Figur ein Saatbündel und die andere nimmt es. Beide erhalten Saatgut. Die Prüfung deckt Sichtblockade, Reichweite, Weltgrenze, eigenes Bündellicht und getauschte Rollen ab.
+- `story.peaceful { enabled }` bestätigt die gemeinsame Einstellung in `records.storySettings.main.peaceful`. Derselbe Wert steuert Wächterkampf, friedliche Rätselwahl und `storyView`. In alten Welten ohne den Datensatz gilt normaler Kampf. Der Test wechselt nach dem ersten Rätselvotum die Gastgeberrolle und schließt mit der zweiten Wahl ab.
+
+Die Integration ergänzt `formRules` in den Partieregeln und `storySettings` in den gespiegelten Datensätzen. Die Eingabe mit zwei Eckzellen und die Browserprüfung liegen in der Integration. Der frühere 4G-Prüfhaken für lokal gesetztes `peaceful` wird dort auf den bestätigten Weltdatensatz umgestellt.

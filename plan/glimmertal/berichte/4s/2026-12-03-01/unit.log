@@ -1,0 +1,48 @@
+✔ Inventar: Entnehmen und Gutschreiben als reine Funktionen, nie negativ, leere Posten entfallen (0.919334ms)
+✔ Aktionsfolge actions-v1: jeder Schritt gegen expect, Endstand gegen final (1.38675ms)
+✔ Dieselbe Aktion zweimal: angenommene und abgelehnte Wiederholung ohne Delta und ohne Material (0.383333ms)
+✔ Zwei Figuren auf dasselbe Ziel: genau eine verbraucht Material, die andere erhält occupied (0.317042ms)
+✔ Unerreichbares Ziel und Weltgrenze: Reihenfolge out_of_bounds vor out_of_reach, Reichweite vom Auge zur Zellmitte (0.622ms)
+✔ Setzen in die Zelle einer Figur: blocked_by_actor für fremde und eigene Zelle, kein Material verbraucht (0.367ms)
+✔ Fehlendes Material, unbekannter Block, Abbau: nothing_there, not_breakable, unbekannte Art und Figur (0.600834ms)
+✔ Gast spielt alle Deltas ein und liefert denselben readState; doppeltes Delta und Lücke (0.727083ms)
+✔ readState: unabhängige Kopie, Schlüssel sortiert, blockEdits wie world.edits() (0.35975ms)
+✔ Bewegung: Stillstand ohne Eingabe, Gehen, Fallen über die Kante, Springen; keine Revision (1.784625ms)
+✔ Reichweite folgt der laufenden Position: nach dem Gehen ist ein vorher fernes Ziel erreichbar (0.372334ms)
+✔ flush: null ohne Änderung, sonst Uhr und Figuren in einer Revision; der Gast zieht gleich (0.703875ms)
+✔ Zusätzliche Regel in rules: Block und Datensatz in einer Revision, eigene Ablehnung, Fehler ändert nichts (1.023542ms)
+✔ Aufbau: world.blocks als Ersatz für blocks, Fehler ohne physics, Prüfstand bleibt unberührt (0.579084ms)
+✔ Reinheit: sim/ importiert nichts außerhalb von sim/ und nutzt kein DOM (0.473166ms)
+✔ Folge der Hofprobe bis „a hält wieder“: Ergebnisse, Revisionen und Fadendatensätze wie in den Prüfdaten (15.203167ms)
+✔ Gesperrt: ohne ability.thread lehnt thread.hold mit locked ab (farm.till geht ab Phase 2 ohne Freischaltung) (8.371375ms)
+✔ thread.hold: Prüfreihenfolge, Nutzdaten, Sichtlinie mit dem echten Blickstrahl, eigener Faden wird ersetzt (2.949875ms)
+✔ flush: der Faden trägt Uhr und Fußpunkt des laufenden Stands, dieselbe Revision bestätigt sie für actors und clock (2.879666ms)
+✔ thread.release: entfernt den eigenen Faden, ohne Faden angenommen ohne Änderung, Nutzdaten nur {} (1.140834ms)
+✔ Pause und Neuladen ändern den Faden nicht; ein später gesetzter Block unterbricht ihn nicht; Weggehen lässt ihn erlöschen (3.958875ms)
+✔ Fehlt physics.raycast, wirft thread.hold und nichts ändert sich; andere Arten laufen weiter (1.295875ms)
+✔ Leiste und Setzen: inventory.bar nimmt Gegenstände aus ITEMS, block.set mit Saat bleibt no_material (4.069083ms)
+✔ Registrierung und Gründe wie 10.3, Reinheit von sim/thread.js (0.857583ms)
+✔ Uhr: Konstanten, timeOf an Tagesbeginn, Mitternacht, 01:59, 02:00 und Tageswechsel, tickAt als Umkehrung (1.832833ms)
+✔ Pause: ohne step vergeht keine Zeit; setClock stellt nur vor, wirkt mit dem nächsten Schritt, flush bringt die Uhr aufs Gastgerät (7.352792ms)
+✔ Inventar: normalize behält nur eine gültige Leiste, barOf liefert neun Plätze, ohne Leiste bleibt alles wie in Phase 0 (5.823917ms)
+✔ Inventar: inventory.bar ordnet die Leiste, ungültige Leisten ergeben invalid, Gutschrift auf den ersten freien Platz (6.898125ms)
+✔ Aussehen: look.set schreibt die geprüfte Kopie in look[actorId], ungültiges Aussehen ergibt invalid (1.442458ms)
+✔ Gesten: jede Geste, Zielpunkt nur wo erlaubt und in Reichweite, stop; Uhr und Fußpunkt stehen in derselben Revision (2.577417ms)
+✔ Umarmen: Angebot und gemeinsame Geste in beiden Reihenfolgen, außerhalb von Frist oder Abstand bleibt es ein Angebot (5.217125ms)
+✔ Bauvorschläge: Material genau einmal, einzeln und für alle, belegte Zelle, Figur in der Zelle, Grenze 64, fremder Vorschlag, clear, block.set (33.009042ms)
+✔ Rollenwechsel: zwei Inventare mit Leiste, Aussehen, Gesten und Vorschläge überstehen den Tausch, die nächste Aktion jeder Figur gilt (14.788958ms)
+✔ Gleichstand: actions-v2 läuft auf Gastgeberin, Gastgerät und applyDeltas; nach jedem Schritt derselbe Fingerabdruck (28.282791ms)
+✔ Regeln und Gründe: neue Arten in baseRules, Gründe angehängt, nie actors oder clock, Reinheit von clock.js und building.js (1.091458ms)
+✔ Formstab: Freischaltung, Reihe von rechts, Wand von oben und genau einmal je Aktion (22.55575ms)
+✔ Formstab: ein Fehler in der letzten Zelle ändert weder Vorgängerzellen noch Material oder Vorschläge (0.680208ms)
+✔ Formstab: Grundriss, Weltgrenze, Zellreichweite und Itemprüfung (3.734542ms)
+✔ Faden im regulären Spiel: Reichweite, Weltgrenze, Sicht und kooperatives Saatgut mit beiden Rollen (6.527417ms)
+✔ Friedlich ist die bestätigte Weltregel, auf Gast und bei neuer Gastgeberrolle (7.6645ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 259.026791
