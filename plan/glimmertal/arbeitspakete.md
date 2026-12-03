@@ -89,11 +89,11 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 
 **Zwischen Phase 3 und 4 · Spieloberfläche**
 
-- [ ] 3UI · Pixelgrafik für die bestehende Spieloberfläche · nächster Auftrag, lokale Abnahme vor 4G
+- [x] 3UI · Pixelgrafik für die bestehende Spieloberfläche · Integration, Store 0.7.1 in `68659d0` · lokal abgenommen am 03.12.2026. [Durchlauf und Bildschirmfotos](berichte/3ui/2026-12-03-03/BERICHT.md)
 
 **Phase 4 · Prolog und Kapitel 1**
 
-- [ ] 4G · Prolog, Altwald und Kapitelregeln
+- [ ] 4G · Prolog, Altwald und Kapitelregeln · nächster freier Auftrag
 - [ ] 4U · Tagebuch und Karte
 - [ ] 4S · Glimmerfaden und Formstab
 - [ ] 4P · Bestehende Höfe migrieren

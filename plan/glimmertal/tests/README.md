@@ -85,9 +85,10 @@ Der zweite Aufruf installiert zuerst die Fassung 0.6 aus `beebe47` und dann die 
 ```sh
 node plan/glimmertal/tests/browser/3ui.mjs
 node plan/glimmertal/tests/browser/3ui.mjs --hochformat
+node plan/glimmertal/tests/browser/3i-update.mjs 68659d0 714fd75
 ```
 
-Der lokale Store auf Port 8000 installiert die App in zwei frische Prüfprofile. Der Lauf lädt den [Hofexport aus 0.7](fixtures/saves/lindhain-0.7.glimmertal.world), verbindet die Profile und bedient Baumeister, Inventar und Dorfgespräch. Desktop und simuliertes Tablet erhalten eigene Bilder und Messwerte unter `berichte/3ui/<Laufkennung>/`. Die Option `--hochformat` dreht die simulierte Tablet-Fläche von 1180 × 820 auf 820 × 1180 CSS-Pixel. Die Phase-3-Prüfreihe enthält den Durchlauf im Querformat.
+Der lokale Store auf Port 8000 installiert die App in zwei frische Prüfprofile. Der Lauf lädt den [Hofexport aus 0.7](fixtures/saves/lindhain-0.7.glimmertal.world), verbindet die Profile und bedient Baumeister, Inventar und Dorfgespräch. Desktop und simuliertes Tablet erhalten eigene Bilder und Messwerte unter `berichte/3ui/<Laufkennung>/`. Die Option `--hochformat` dreht die simulierte Tablet-Fläche von 1180 × 820 auf 820 × 1180 CSS-Pixel. Die Phase-3-Prüfreihe enthält den Durchlauf im Querformat. Der dritte Aufruf spielt das Store-Update von 0.7 auf 0.7.1 an einem eigenen Ursprung durch und startet den bebauten Hof anschließend mit beiden Profilen offline.
 
 ## Aufbau
 

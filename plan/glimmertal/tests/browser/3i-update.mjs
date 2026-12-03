@@ -1,12 +1,13 @@
-// Glimmertal 3I · Echtes Store-Update 0.6 → 0.7 mit bestehender Koop-Welt.
+// Glimmertal · Store-Update mit bestehender Koop-Welt. Zweiter Commit optional (Vorgabe 0.6).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 
-const newRef = process.argv[2];
-if (!newRef) throw new Error('Aufruf: node plan/glimmertal/tests/browser/3i-update.mjs <Commit der Version 0.7>');
+const [newRef, oldRef = 'beebe47'] = process.argv.slice(2);
+if (!newRef) throw new Error('Aufruf: node plan/glimmertal/tests/browser/3i-update.mjs <Zielcommit> [Ausgangscommit]');
 const port = Number(process.env.GLIMMER_UPDATE_PORT || 8037);
 if (!Number.isSafeInteger(port) || port < 1024 || port > 65535) throw new Error('Ungültiger GLIMMER_UPDATE_PORT');
 process.env.GLIMMER_URL = `http://127.0.0.1:${port}`;
@@ -109,11 +110,11 @@ async function openUpdates(profile) {
   return store;
 }
 
-async function update(profile) {
+async function update(profile, from, to) {
   let store = await openUpdates(profile);
   const before = await info(profile);
   check.note(`Store vor der Suche: ${JSON.stringify(before)}`);
-  if (before.catalog !== '0.7') {
+  if (before.catalog !== to) {
     const system = store.locator('.store-row.is-sys');
     const restart = system.getByRole('button', { name: 'Neu starten', exact: true });
     if (!(await restart.isVisible())) await system.getByRole('button', { name: 'Suchen', exact: true }).click();
@@ -123,18 +124,18 @@ async function update(profile) {
     store = await openUpdates(profile);
   }
   const installed = await info(profile);
-  if (!check.check('Store lädt den Katalog 0.7, installierte Version bleibt bis zum App-Update 0.6',
-    installed.catalog === '0.7' && installed.installed === '0.6', JSON.stringify(installed))) {
+  if (!check.check(`Store lädt Katalog ${to}, installierte Fassung bleibt bis zum Update ${from}`,
+    installed.catalog === to && installed.installed === from, JSON.stringify(installed))) {
     throw new Error('Der Store hat den Katalogwechsel nicht übernommen');
   }
   const app = store.locator('.store-row').filter({ hasText: 'Glimmertal' });
-  check.check('Store bietet installierter Version 0.6 das Update auf 0.7 an',
-    (await app.textContent()).includes('Version 0.6 → 0.7'), JSON.stringify(installed));
+  check.check(`Store bietet installierter Version ${from} das Update auf ${to} an`,
+    (await app.textContent()).includes(`Version ${from} → ${to}`), JSON.stringify(installed));
   await app.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
-  await profile.page.waitForFunction(async () => {
+  await profile.page.waitForFunction(async (version) => {
     const { registry } = await import('/assets/js/os/registry.js');
-    return registry.info('glimmer')?.v === '0.7';
-  }, null, { timeout: 30000 });
+    return registry.info('glimmer')?.v === version;
+  }, to, { timeout: 30000 });
 }
 
 async function backToStart(profile) {
@@ -147,34 +148,36 @@ async function backToStart(profile) {
 
 let offline = false;
 try {
-  const old = checkout('beebe47');
+  const old = checkout(oldRef);
   const next = checkout(newRef);
-  metrics.old = { sha: old.sha };
-  metrics.updated = { sha: next.sha };
+  const versionOf = async (s) => (await import(pathToFileURL(path.join(s.dir, appPath, 'glimmer/versions.js')).href)).VERSIONS.app;
+  const from = await versionOf(old), to = await versionOf(next);
+  metrics.old = { sha: old.sha, version: from };
+  metrics.updated = { sha: next.sha, version: to };
   await serve(old);
   await openProfiles(true);
   for (const profile of active) {
-    check.check('Version 0.6 im leeren Profil aus dem lokalen Store installiert',
-      await storeInstall(profile.page) && (await info(profile)).installed === '0.6');
+    check.check(`Version ${from} im leeren Profil aus dem lokalen Store installiert`,
+      await storeInstall(profile.page) && (await info(profile)).installed === from);
   }
   let [a, b] = active;
   const oldCache = await cacheStatus(a, packageFiles(old));
   metrics.old.cache = oldCache;
-  check.check('0.6: Store-Dateiliste und alle Cache-Inhalte stimmen mit dem Ausgangsstand überein',
+  check.check(`${from}: Store-Dateiliste und alle Cache-Inhalte stimmen mit dem Ausgangsstand überein`,
     oldCache.catalogMatches && !oldCache.failures.length, JSON.stringify(oldCache));
   await a.page.click(way('open'));
   await a.page.fill(`${WIN} [data-field="world-name"]`, worldName);
   await a.page.click(`${WIN} [data-act="create"]`);
   await b.page.click(way('join'));
   const initialLink = await connect(a, b);
-  check.check('0.6: neue Welt über die Lobby zu zweit eröffnet', initialLink.ok);
+  check.check(`${from}: neue Welt über die Lobby zu zweit eröffnet`, initialLink.ok);
   await Promise.all([loaded(a), loaded(b)]);
   await dbg(b, (d, [pos, id]) => d.request('block.set', { pos, blockId: id }), [blockAt, blockId]);
   const edited = await until(a, (d, [pos, id]) => d.block(...pos) === id && d.sim.readState(), [blockAt, blockId]);
-  if (!edited) throw new Error('0.6: gesetzte Planke wurde nicht übernommen');
+  if (!edited) throw new Error(`${from}: gesetzte Planke wurde nicht übernommen`);
   metrics.old.world = { id: edited.worldId, rev: edited.rev, blockAt, blockId, placeKeys: edited.places.map((p) => p.place.id) };
-  check.check('0.6: erzeugte Welt enthält die bestätigte Änderung', edited.blockEdits.some((e) => e.blockId === blockId && e.pos.join() === blockAt.join()));
-  await a.shot(path.join(run.dir, '01-welt-in-0.6.png'));
+  check.check(`${from}: erzeugte Welt enthält die bestätigte Änderung`, edited.blockEdits.some((e) => e.blockId === blockId && e.pos.join() === blockAt.join()));
+  await a.shot(path.join(run.dir, `01-welt-in-${from}.png`));
   await backToStart(b);
   await backToStart(a);
   for (const profile of active) await closeApp(profile.page);
@@ -183,11 +186,11 @@ try {
   await stop();
   await serve(next);
   await openProfiles();
-  for (const profile of active) await update(profile);
+  for (const profile of active) await update(profile, from, to);
   [a, b] = active;
   const expected = packageFiles(next);
   metrics.updated.caches = await Promise.all(active.map((p) => cacheStatus(p, expected)));
-  check.check('0.7: alle Paketdateien sind in beiden Profilen offline bytegenau vorhanden',
+  check.check(`${to}: alle Paketdateien sind in beiden Profilen offline bytegenau vorhanden`,
     metrics.updated.caches.every((x) => x.catalogMatches && !x.failures.length), JSON.stringify(metrics.updated.caches));
   await a.shot(path.join(run.dir, '02-store-aktualisiert.png'));
   await closeProfiles();
@@ -198,21 +201,21 @@ try {
   await openProfiles();
   [a, b] = active;
   for (const profile of active) {
-    check.check('0.7: offline aus installiertem Store-Eintrag gestartet',
-      !(await storeInstall(profile.page)) && (await info(profile)).installed === '0.7');
+    check.check(`${to}: offline aus installiertem Store-Eintrag gestartet`,
+      !(await storeInstall(profile.page)) && (await info(profile)).installed === to);
   }
   const offlineCache = await cacheStatus(a, expected);
-  check.check('0.7: vollständiger und bytegenauer Cache bleibt über den Offline-Neustart erhalten',
+  check.check(`${to}: vollständiger und bytegenauer Cache bleibt über den Offline-Neustart erhalten`,
     offlineCache.catalogMatches && !offlineCache.failures.length, JSON.stringify(offlineCache));
   const saved = a.page.locator(`${WIN} .glim-world[data-world="${edited.worldId}"]`);
-  check.check('0.7: Welt mit identischer Kennung und Name in der Weltliste', (await saved.locator('b').textContent()) === worldName);
+  check.check(`${to}: Welt mit identischer Kennung und Name in der Weltliste`, (await saved.locator('b').textContent()) === worldName);
   await saved.locator('[data-act="open-world"]').click();
   await b.page.click(way('join'));
   const offlineLink = await connect(a, b);
-  check.check('0.7: bereits gespeicherte Welt ohne Server zu zweit eröffnet', offlineLink.ok);
+  check.check(`${to}: bereits gespeicherte Welt ohne Server zu zweit eröffnet`, offlineLink.ok);
   const render = await Promise.all([loaded(a), loaded(b)]);
   metrics.offline = { link: offlineLink, render, worlds: [] };
-  check.check('0.7: beide Renderer laden den Mesh-Worker ohne Server',
+  check.check(`${to}: beide Renderer laden den Mesh-Worker ohne Server`,
     render.every((r) => r?.mode === 'worker' && r.triangles > 1000));
   for (const profile of active) {
     const world = await dbg(profile, (d, pos) => {
@@ -224,12 +227,12 @@ try {
       };
     }, blockAt);
     metrics.offline.worlds.push(world);
-    check.check('0.7: alte Welt samt Saatwert und bestätigter Blockänderung erhalten',
+    check.check(`${to}: alte Welt samt Saatwert und bestätigter Blockänderung erhalten`,
       world?.id === edited.worldId && world.seed === edited.seed && world.rev >= edited.rev && world.block === blockId, JSON.stringify(world));
-    check.check('0.7: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten',
+    check.check(`${to}: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten`,
       world?.villageAnchors.includes('door.hedda') && JSON.stringify(world.savedPlaces) === JSON.stringify(metrics.old.world.placeKeys));
   }
-  await a.shot(path.join(run.dir, '03-welt-in-0.7-offline.png'));
+  await a.shot(path.join(run.dir, `03-welt-in-${to}-offline.png`));
 } catch (err) {
   check.check('Prüfung ohne Abbruch', false, err.stack || String(err));
   for (const [i, profile] of active.entries()) await profile.shot(path.join(run.dir, `abbruch-${i}.png`));
@@ -241,6 +244,6 @@ try {
 const failures = check.done(logs);
 fs.writeFileSync(path.join(run.dir, 'messwerte.json'), JSON.stringify(metrics, null, 2) + '\n');
 fs.writeFileSync(path.join(run.dir, 'protokoll.txt'),
-  `GLIMMER_UPDATE_PORT=${port} node plan/glimmertal/tests/browser/3i-update.mjs ${metrics.updated?.sha || newRef}\nArbeitskopie: ${WHERE}\n${check.lines.join('\n')}\n`);
+  `GLIMMER_UPDATE_PORT=${port} node plan/glimmertal/tests/browser/3i-update.mjs ${metrics.updated?.sha || newRef} ${metrics.old?.sha || oldRef}\nArbeitskopie: ${WHERE}\n${check.lines.join('\n')}\n`);
 console.log(`Lauf ${run.id}: ${path.relative(ROOT, run.dir)}`);
 process.exitCode = failures ? 1 : 0;

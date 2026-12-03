@@ -1,0 +1,3 @@
+# 3UI · Wiederholung nach den Korrekturen am 03.12.2026
+
+Alle vier Tore bestanden am Produktstand `68659d0`. Der Prüftreiber startete vor dem lokalen Commit und verzeichnet daher in den Messwerten den vorherigen Git-Kopf `714fd75`. Die 477 Modulprüfungen liefen durch. Die Figurenbedienung bestand mit 130, die Hofbedienung mit 154 und der Store-Rundgang mit 29 Prüfpunkten. Bei niedriger Energie bekommt die Tafel wieder ihren roten Hintergrund. Bei der Farbwahl ist die Figur weiter zu sehen. [Aufrufe und Exitcodes](messwerte.json) · [Warnzustand](2u.txt) · [Store-Abnahme](../../3ui/2026-12-03-03/BERICHT.md)
