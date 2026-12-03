@@ -1,0 +1,17 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/3b GLIMMER_URL=http://127.0.0.1:8001 node plan/glimmertal/tests/browser/3i-dorf.mjs
+Profile: 3i-dorf-a, 3i-dorf-b (dauerhaft, frisch angelegt)
+Node v26.13.1 · 2026-12-03T07:16:52.104Z · 21 s
+OK   Baumeister versetzt Heddas Parzelle und Haustür mit einem Schritt — 20, 8, 23
+OK   Rundgang geht ebenerdig durch die verschobene Haustür — [-0.5,20,-26.991810000000005]
+OK   Zwei Store-Profile starten in Lindhain und sehen den versetzten Entwurf — {"worldId":"wt-0o0x3k1u2r356s","rev":0,"hash":"a6066283a5a38bc4fb5c5c3405296debce6aa82e3e33954aefd45bc5bb991c75"}
+OK   Hedda erreicht am Abend auf beiden Geräten die versetzte Haustür
+OK   Gespräch über Fadenkreuz und Tafel erhöht Heddas gemeinsamen Ruf auf 1
+OK   Rosweth verkauft eine Möhrensaat, beide Profile sehen dieselbe Kasse — 100 → 90
+OK   Beide Profile bestätigen gemeinsames Sichern — wt-0o0x3k1u2r356s
+FAIL Durchlauf abgeschlossen — AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(reopened.every(Boolean))
+
+    at file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/3b/plan/glimmertal/tests/browser/3i-dorf.mjs:171:10
+Konsole: nichts Unerwartetes
+== 7 bestanden, 1 fehlgeschlagen
