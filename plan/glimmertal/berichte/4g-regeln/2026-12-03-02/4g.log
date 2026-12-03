@@ -1,0 +1,15 @@
+✔ Fassung 2 prüft Operationen, Ortsanker und Wächterdaten (1.128958ms)
+✔ Prolog: je Figur eine Wahl, gemeinsamer Faden und Hedda-Auftrag als Voraussetzung (1.922417ms)
+✔ Blickstrahl verwendet Blockdistanz auch mit einem unnormierten Zielvektor (0.078625ms)
+✔ Eingemauerter Stein: Versetzung und Start stimmen beide für sich ab (1.512917ms)
+✔ Brücke ist reguläre Voraussetzung, erhält Spielerblöcke und verbucht Kosten atomar (0.485125ms)
+✔ Wächter und einmalige Gabe (friedlich) (0.495875ms)
+✔ Wächter und einmalige Gabe (Kampf) (0.428917ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.265291
