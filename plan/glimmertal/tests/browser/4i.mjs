@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, desktop, inRegistry, openProfile, runDir, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, frames, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
-import { face, openSaved, panel, records, slot, toMenu } from './2i-hof-hilfen.mjs';
+import { face, openSaved, panel, records, slot } from './2i-hof-hilfen.mjs';
 
 await assertServer();
 const run = runDir('4i-store');
@@ -55,9 +55,20 @@ async function saved(host, other) {
   return current;
 }
 
+async function leaveToMenu(p) {
+  const menu = p.page.locator(panel('menu'));
+  for (let attempt = 0; attempt < 3 && !await menu.isVisible(); attempt++) {
+    if (await stateIs(p, 'playing', 300)) await p.page.keyboard.press('Escape');
+    // Die Eingabe entprellt Escape und Zeigerfreigabe 400 ms lang.
+    await menu.waitFor({ timeout: 500 }).catch(() => {});
+  }
+  await menu.click();
+  assert.ok(await stateIs(p, 'menu'));
+}
+
 async function reopenInReverse(host, guest, worldId) {
-  await toMenu(host);
-  await toMenu(guest);
+  await leaveToMenu(host);
+  await leaveToMenu(guest);
   await openSaved(guest, worldId);
   await pair(guest, host);
 }
@@ -109,6 +120,38 @@ async function mapMarker(p, pos) {
     [`${WIN} ${journal} .glim-journal-map [data-kind="goal"]`, pos.join(',')]);
   assert.equal(await pin.getAttribute('data-pos'), pos.join(','));
   await command(p, 'tab-chapter').click();
+}
+
+async function exportFixture(host, savedHead) {
+  const pack = await ses(host, async (s) => {
+    const store = s.net.store;
+    const checkpoint = await store.exportState();
+    const { encodeWorld } = await import(new URL('assets/js/os/store/apps/glimmer/save/codec.js', document.baseURI).href);
+    return { text: encodeWorld(checkpoint), checkpoint, hash: await store.hash(checkpoint) };
+  });
+  const { checkpoint, hash } = pack;
+  assert.equal(checkpoint.worldId, savedHead.worldId);
+  assert.equal(checkpoint.rev, savedHead.rev);
+  assert.equal(hash, savedHead.hash);
+  assert.deepEqual(checkpoint.records.ability.formstab, { from: 'altwald' });
+  assert.equal(checkpoint.records.story.altwald.step, 'frei');
+  const label = 'lindhain-altwald-0.8';
+  fs.writeFileSync(path.join(run.dir, label + '.glimmertal.world'), pack.text);
+  const expected = {
+    version: '0.8',
+    worldId: checkpoint.worldId,
+    rev: checkpoint.rev,
+    hash,
+    story: checkpoint.records.story,
+    ability: checkpoint.records.ability,
+    peaceful: checkpoint.records.storySettings.main.peaceful,
+    hedda: checkpoint.records.villageQuest.hedda.stage,
+    edits: checkpoint.blockEdits.filter(({ pos }) => pos.join() === stone.join()
+      || customBridge.some((cell) => cell.join() === pos.join())
+      || pos[0] >= form[0][0] && pos[0] <= form[1][0] && pos[1] === form[0][1] && pos[2] === form[0][2]),
+  };
+  fs.writeFileSync(path.join(run.dir, label + '.expect.json'), JSON.stringify(expected, null, 2) + '\n');
+  metrics.fixture = { filename: label + '.glimmertal.world', ...savedHead };
 }
 
 const posOfMark = (p, ids) => dbg(p, (d, [placeId, anchorId]) => {
@@ -246,7 +289,7 @@ try {
   assert.equal((await action(a, () => set(a))).accepted, true);
   await verifiedOnBoth(a, b, stone, wall);
   await vote(a, 'agree', { reason: 'occupied' });
-  await walk(a, [-21.5, 3.5]);
+  await walk(a, [-21.5, 4.5]);
   await adjacentFromGround(a, destination);
   await vote(a, 'relocate');
   await vote(b, 'relocate-other');
@@ -333,6 +376,7 @@ try {
   check('Zwei Setz-Eingaben bauen eine Dreierlinie und kosten drei Planken', await dbg(b, (d) => d.items()['block.plank']), material - 3);
   await shot(b, '03-formstab');
   const finished = await saved(b, a);
+  await exportFixture(b, finished);
   await reopenInReverse(b, a, worldId);
   check('Gabe und Bauten bleiben nach zweitem Rollentausch gespeichert', await resumed(a, b, finished));
   for (let x = form[0][0]; x <= form[1][0]; x++) await verifiedOnBoth(a, b, [x, 20, -3], plank);
