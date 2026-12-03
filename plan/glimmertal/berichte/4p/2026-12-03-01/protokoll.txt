@@ -1,0 +1,13 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8017 node plan/glimmertal/tests/browser/4p.mjs
+Arbeitskopie /private/tmp/glimmertal-4p.6ycwtf · HEAD 388eba8
+Node v26.13.1 · darwin arm64 · Chromium undefined headless
+FAIL Migration in der App — page.waitForSelector: Timeout 15000ms exceeded.
+Call log:
+  - waiting for locator('.win[data-app="glimmer"]') to be visible
+
+    at storeInstall (/private/tmp/glimmertal-4p.6ycwtf/plan/glimmertal/tests/lib.mjs:226:14)
+    at async file:///private/tmp/glimmertal-4p.6ycwtf/plan/glimmertal/tests/browser/4p.mjs:95:15
+--- unerwartete Konsolenmeldungen (2) ---
+4p-a: error: Failed to load resource: the server responded with a status of 404 (File not found)
+4p-a: error: [glimmer] TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:8017/assets/js/os/store/apps/glimmer.js
+== 0 bestanden, 1 fehlgeschlagen, 2 unerwartete Konsolenmeldungen

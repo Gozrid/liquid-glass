@@ -1,0 +1,10 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/4p.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test · HEAD 9e5abfc
+Node v26.13.1 · darwin arm64 · Chromium undefined headless
+FAIL Migration in der App — Error: Playwright fehlt. Einmalig: cd plan/glimmertal/tests && npm ci   (siehe README.md)
+    at playwright (file://[Arbeitskopie]/plan/glimmertal/.lokal/worktrees/4p/plan/glimmertal/tests/lib.mjs:104:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async openProfile (file://[Arbeitskopie]/plan/glimmertal/.lokal/worktrees/4p/plan/glimmertal/tests/lib.mjs:176:24)
+    at async file://[Arbeitskopie]/plan/glimmertal/.lokal/worktrees/4p/plan/glimmertal/tests/browser/4p.mjs:92:21
+Konsole: nichts Unerwartetes
+== 0 bestanden, 1 fehlgeschlagen

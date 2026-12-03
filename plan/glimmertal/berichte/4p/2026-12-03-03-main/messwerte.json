@@ -1,0 +1,421 @@
+{
+  "lindhain": {
+    "originalRevision": 10,
+    "first": {
+      "beforePlay": {
+        "revision": 10,
+        "content": 2
+      },
+      "placements": {
+        "altwald": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -11
+          ]
+        }
+      },
+      "content": 3,
+      "head": {
+        "worldId": "wt-5r4j6q331j4y5h",
+        "rev": 11,
+        "hash": "61777ca0d795bc951f909c7991663e4cf136b800c5746c99366f0c48f19d501b"
+      },
+      "anchors": [
+        {
+          "placeId": "altwald",
+          "id": "bruecke",
+          "kind": "path",
+          "pos": [
+            -23,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "eingang",
+          "kind": "door",
+          "pos": [
+            -17,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "schrein",
+          "kind": "door",
+          "pos": [
+            -34,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "story-stein",
+          "kind": "path",
+          "pos": [
+            -20,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "waechter",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-links",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            -1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-rechts",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            3
+          ]
+        }
+      ]
+    },
+    "second": {
+      "beforePlay": {
+        "revision": 12,
+        "content": 3,
+        "placement": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -11
+          ]
+        }
+      },
+      "placements": {
+        "altwald": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -11
+          ]
+        }
+      },
+      "content": 3,
+      "head": {
+        "worldId": "wt-5r4j6q331j4y5h",
+        "rev": 12,
+        "hash": "afaa12070f8bc23c060e6492c983f42be9cb21ca586d81fd18c685a4fee763ce"
+      },
+      "anchors": [
+        {
+          "placeId": "altwald",
+          "id": "bruecke",
+          "kind": "path",
+          "pos": [
+            -23,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "eingang",
+          "kind": "door",
+          "pos": [
+            -17,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "schrein",
+          "kind": "door",
+          "pos": [
+            -34,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "story-stein",
+          "kind": "path",
+          "pos": [
+            -20,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "waechter",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-links",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            -1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-rechts",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  "stall": {
+    "originalRevision": 46,
+    "first": {
+      "beforePlay": {
+        "revision": 46,
+        "content": 2
+      },
+      "placements": {
+        "altwald": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -5
+          ]
+        }
+      },
+      "content": 3,
+      "head": {
+        "worldId": "w-4pstall0000v2",
+        "rev": 47,
+        "hash": "755f2bf687647114a5d53610f053d3a708ebef46d0c04f2d43dca2f9e4721cc0"
+      },
+      "anchors": [
+        {
+          "placeId": "altwald",
+          "id": "bruecke",
+          "kind": "path",
+          "pos": [
+            -23,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "eingang",
+          "kind": "door",
+          "pos": [
+            -17,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "schrein",
+          "kind": "door",
+          "pos": [
+            -34,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "story-stein",
+          "kind": "path",
+          "pos": [
+            -20,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "waechter",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-links",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            5
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-rechts",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            9
+          ]
+        }
+      ]
+    },
+    "second": {
+      "beforePlay": {
+        "revision": 48,
+        "content": 3,
+        "placement": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -5
+          ]
+        }
+      },
+      "placements": {
+        "altwald": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -5
+          ]
+        }
+      },
+      "content": 3,
+      "head": {
+        "worldId": "w-4pstall0000v2",
+        "rev": 48,
+        "hash": "158ca23e653ee0536bc2e47b53230e459019e8ca1931a37d911a7ea4a3a266a8"
+      },
+      "anchors": [
+        {
+          "placeId": "altwald",
+          "id": "bruecke",
+          "kind": "path",
+          "pos": [
+            -23,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "eingang",
+          "kind": "door",
+          "pos": [
+            -17,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "schrein",
+          "kind": "door",
+          "pos": [
+            -34,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "story-stein",
+          "kind": "path",
+          "pos": [
+            -20,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "waechter",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-links",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            5
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-rechts",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            9
+          ]
+        }
+      ]
+    },
+    "afterProlog": {
+      "story": {
+        "altwald": {
+          "done": [],
+          "step": "start"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        }
+      },
+      "quest": {
+        "day": 2,
+        "stage": "completed"
+      },
+      "revision": 57
+    }
+  }
+}

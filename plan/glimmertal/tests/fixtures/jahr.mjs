@@ -65,8 +65,8 @@ function device(state, host, lift = false) {
   const content = {
     id: 'content',
     run(ctx) {
-      if (migration.contentOf(ctx.state) >= migration.CONTENT) return null;
-      const out = migration.upgradeContent(ctx.state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks });
+      if (migration.contentOf(ctx.state) >= 2) return null;
+      const out = migration.upgradeContent(ctx.state, { target: 2, patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks });
       return { blocks: out.blocks, records: out.records };
     },
   };
