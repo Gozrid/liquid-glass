@@ -1,0 +1,13 @@
+{
+  "address": "http://127.0.0.1:8000",
+  "checkout": "~/Projekte/Privat/Fable5_2Test",
+  "node": "v26.13.1",
+  "platform": "darwin",
+  "connections": [
+    382
+  ],
+  "walked": [],
+  "heads": [],
+  "chromium": "159.0.8154.6",
+  "error": "TypeError: Cannot read properties of undefined (reading 'step')\n    at file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/5see/plan/glimmertal/tests/browser/5i.mjs:260:75\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)"
+}
