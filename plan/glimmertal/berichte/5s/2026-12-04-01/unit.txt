@@ -1,0 +1,13 @@
+✔ 5S · jede Gabe bleibt ohne Freischaltung gesperrt (4.884042ms)
+✔ 5S · Gaben prüfen Grenzen, Reichweite, Belegung und Untergrund (4.810208ms)
+✔ 5S · Quelle und Steinruf teilen genau eine Zelländerung und lassen sich zurücknehmen (30.686542ms)
+✔ 5F · Wasser und Lichtsaat wirken über die Teilstückkante auch nach Export und Gastgeberwechsel (58.179917ms)
+✔ 5F · Lichtsaat beschleunigt trockene Felder bei Sonne nicht (13.548458ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 274.285917
