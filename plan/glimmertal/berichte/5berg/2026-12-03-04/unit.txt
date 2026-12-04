@@ -1,0 +1,12 @@
+✔ Orts- und Kapitelvertrag lösen alle Kammgebirgsanker auf (14.237084ms)
+✔ Mit echter Bewegung führt die Treppe hinunter und mit Sprüngen wieder hinaus (9.678291ms)
+✔ Friedlich: Erzabbau, getrennte Stationen und einmaliger Steinruf (80.210417ms)
+✔ Regulär: Erzabbau, getrennte Stationen und einmaliger Steinruf (65.465709ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 336.410083

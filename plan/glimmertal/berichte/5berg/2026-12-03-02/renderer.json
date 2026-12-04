@@ -1,0 +1,50 @@
+{
+  "address": "http://127.0.0.1:8002",
+  "node": "v26.13.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "chromium": "159.0.8154.6",
+  "entranceWalk": [
+    17.509999999999998,
+    20,
+    22.5
+  ],
+  "mine": [
+    67,
+    59,
+    44
+  ],
+  "wall": {
+    "hit": [
+      19,
+      14,
+      31
+    ],
+    "adjacent": [
+      20,
+      14,
+      31
+    ],
+    "normal": [
+      1,
+      0,
+      0
+    ],
+    "distance": 1.5,
+    "blockId": "block.ore_glimmer"
+  },
+  "tunnel": {
+    "sky": 0,
+    "local": 10
+  },
+  "rock": {
+    "sky": 0,
+    "local": 0
+  },
+  "fingerprintSource": {
+    "worldId": "w-3m3g641k1d466g",
+    "rev": 36
+  },
+  "error": "TypeError: metrics.wall.some is not a function\n    at file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/5berg/plan/glimmertal/tests/browser/5berg.mjs:57:26",
+  "console": []
+}
