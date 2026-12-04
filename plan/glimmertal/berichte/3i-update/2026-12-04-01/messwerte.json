@@ -1,0 +1,293 @@
+{
+  "node": "v26.13.1",
+  "url": "http://127.0.0.1:8037",
+  "old": {
+    "sha": "1928075c8ab533ebb2b0c10959aa36b788edaffb",
+    "version": "0.8",
+    "content": 3,
+    "cache": {
+      "files": 77,
+      "catalogMatches": true,
+      "failures": []
+    },
+    "world": {
+      "id": "w-4r061a031i1o0w",
+      "rev": 1,
+      "blockAt": [
+        -2,
+        20,
+        -4
+      ],
+      "blockId": "block.plank",
+      "content": 3,
+      "placeKeys": [
+        "weidenhang",
+        "stollen",
+        "lindhain",
+        "altwald"
+      ]
+    }
+  },
+  "updated": {
+    "sha": "8e3805ee13c89e0c1f725c73afaba38e9b5ccba0",
+    "version": "0.9",
+    "content": 4,
+    "expectedRegions": [
+      "spiegelsee",
+      "kammgebirge",
+      "daemmermoor"
+    ],
+    "caches": [
+      {
+        "files": 83,
+        "catalogMatches": true,
+        "failures": []
+      },
+      {
+        "files": 83,
+        "catalogMatches": true,
+        "failures": []
+      }
+    ]
+  },
+  "offline": {
+    "link": {
+      "ok": true,
+      "ms": 358
+    },
+    "render": [
+      {
+        "chunks": 576,
+        "pendingJobs": 0,
+        "triangles": 34289,
+        "frameMs": 0.37847253177797485,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 576,
+        "errors": 0,
+        "gpu": {
+          "buffers": 347,
+          "vaos": 346,
+          "textures": 1,
+          "programs": 3,
+          "boxes": 4
+        },
+        "gpuBytes": 2045472,
+        "cpuBytes": 4744224,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 14,
+          "meshes": 14,
+          "cells": 1300,
+          "quads": 1419
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun",
+        "shown": 576
+      },
+      {
+        "chunks": 576,
+        "pendingJobs": 0,
+        "triangles": 36511,
+        "frameMs": 0.3572033440531069,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 576,
+        "errors": 0,
+        "gpu": {
+          "buffers": 347,
+          "vaos": 346,
+          "textures": 1,
+          "programs": 3,
+          "boxes": 4
+        },
+        "gpuBytes": 2045472,
+        "cpuBytes": 4744224,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 14,
+          "meshes": 14,
+          "cells": 1300,
+          "quads": 1419
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun",
+        "shown": 576
+      }
+    ],
+    "worlds": [
+      {
+        "id": "w-4r061a031i1o0w",
+        "rev": 3,
+        "seed": 1596128745,
+        "content": 4,
+        "block": "block.plank",
+        "savedPlaces": [
+          "weidenhang",
+          "stollen",
+          "lindhain",
+          "altwald"
+        ],
+        "villageAnchors": [
+          "door.anselm",
+          "door.brannik",
+          "door.fabius",
+          "door.gerda",
+          "door.hedda",
+          "door.jorin",
+          "door.lotte",
+          "door.mira",
+          "door.ole",
+          "door.pim",
+          "door.rosweth",
+          "door.selma",
+          "market",
+          "spawn.1",
+          "spawn.2",
+          "work.anselm",
+          "work.brannik",
+          "work.fabius",
+          "work.gerda",
+          "work.hedda",
+          "work.jorin",
+          "work.lotte",
+          "work.mira",
+          "work.ole",
+          "work.pim",
+          "work.rosweth",
+          "work.selma"
+        ],
+        "anchoredPlaces": [
+          "altwald",
+          "daemmermoor",
+          "kammgebirge",
+          "lindhain",
+          "spiegelsee",
+          "stollen",
+          "weidenhang"
+        ],
+        "chapters": [
+          "altwald",
+          "daemmermoor",
+          "kammgebirge",
+          "prolog",
+          "spiegelsee"
+        ],
+        "storyPlace": {
+          "daemmermoor": {
+            "origin": [
+              -36,
+              12,
+              16
+            ]
+          },
+          "kammgebirge": {
+            "origin": [
+              13,
+              8,
+              32
+            ]
+          },
+          "spiegelsee": {
+            "origin": [
+              -12,
+              12,
+              32
+            ]
+          }
+        }
+      },
+      {
+        "id": "w-4r061a031i1o0w",
+        "rev": 3,
+        "seed": 1596128745,
+        "content": 4,
+        "block": "block.plank",
+        "savedPlaces": [
+          "weidenhang",
+          "stollen",
+          "lindhain",
+          "altwald"
+        ],
+        "villageAnchors": [
+          "door.anselm",
+          "door.brannik",
+          "door.fabius",
+          "door.gerda",
+          "door.hedda",
+          "door.jorin",
+          "door.lotte",
+          "door.mira",
+          "door.ole",
+          "door.pim",
+          "door.rosweth",
+          "door.selma",
+          "market",
+          "spawn.1",
+          "spawn.2",
+          "work.anselm",
+          "work.brannik",
+          "work.fabius",
+          "work.gerda",
+          "work.hedda",
+          "work.jorin",
+          "work.lotte",
+          "work.mira",
+          "work.ole",
+          "work.pim",
+          "work.rosweth",
+          "work.selma"
+        ],
+        "anchoredPlaces": [
+          "altwald",
+          "daemmermoor",
+          "kammgebirge",
+          "lindhain",
+          "spiegelsee",
+          "stollen",
+          "weidenhang"
+        ],
+        "chapters": [
+          "altwald",
+          "daemmermoor",
+          "kammgebirge",
+          "prolog",
+          "spiegelsee"
+        ],
+        "storyPlace": {
+          "daemmermoor": {
+            "origin": [
+              -36,
+              12,
+              16
+            ]
+          },
+          "kammgebirge": {
+            "origin": [
+              13,
+              8,
+              32
+            ]
+          },
+          "spiegelsee": {
+            "origin": [
+              -12,
+              12,
+              32
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

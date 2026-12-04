@@ -1,0 +1,32 @@
+GLIMMER_UPDATE_PORT=8037 node plan/glimmertal/tests/browser/3i-update.mjs 8e3805ee13c89e0c1f725c73afaba38e9b5ccba0 1928075c8ab533ebb2b0c10959aa36b788edaffb
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/5moor
+OK   Version 0.8 im leeren Profil aus dem lokalen Store installiert
+OK   Version 0.8 im leeren Profil aus dem lokalen Store installiert
+OK   0.8: Store-Dateiliste und alle Cache-Inhalte stimmen mit dem Ausgangsstand überein — {"files":77,"catalogMatches":true,"failures":[]}
+OK   0.8: neue Welt über die Lobby zu zweit eröffnet
+OK   0.8: neue Welt hat den Inhaltsstand des Ausgangspakets
+OK   0.8: erzeugte Welt enthält die bestätigte Änderung
+     Store vor der Suche: {"installed":"0.8","catalog":"0.9"}
+OK   Store lädt Katalog 0.9, installierte Fassung bleibt bis zum Update 0.8 — {"installed":"0.8","catalog":"0.9"}
+OK   Store bietet installierter Version 0.8 das Update auf 0.9 an — {"installed":"0.8","catalog":"0.9"}
+     Store vor der Suche: {"installed":"0.8","catalog":"0.9"}
+OK   Store lädt Katalog 0.9, installierte Fassung bleibt bis zum Update 0.8 — {"installed":"0.8","catalog":"0.9"}
+OK   Store bietet installierter Version 0.8 das Update auf 0.9 an — {"installed":"0.8","catalog":"0.9"}
+OK   0.9: alle Paketdateien sind in beiden Profilen offline bytegenau vorhanden — [{"files":83,"catalogMatches":true,"failures":[]},{"files":83,"catalogMatches":true,"failures":[]}]
+OK   Server ist vor dem Neustart vollständig beendet
+OK   0.9: offline aus installiertem Store-Eintrag gestartet
+OK   0.9: offline aus installiertem Store-Eintrag gestartet
+OK   0.9: vollständiger und bytegenauer Cache bleibt über den Offline-Neustart erhalten — {"files":83,"catalogMatches":true,"failures":[]}
+OK   0.9: Welt mit identischer Kennung und Name in der Weltliste
+OK   0.9: bereits gespeicherte Welt ohne Server zu zweit eröffnet
+OK   0.9: beide Renderer laden den Mesh-Worker ohne Server
+OK   0.9: alte Welt auf Inhaltsstand 4 gebracht
+OK   0.9: alle neuen Kapitel, Anker und Ortsursprünge liegen in der Offline-Partie vor
+OK   0.9: alte Welt samt Saatwert und bestätigter Blockänderung erhalten — {"id":"w-4r061a031i1o0w","rev":3,"seed":1596128745,"content":4,"block":"block.plank","savedPlaces":["weidenhang","stollen","lindhain","altwald"],"villageAnchors":["door.anselm","door.brannik","door.fabius","door.gerda","door.hedda","door.jorin","door.lotte","door.mira","door.ole","door.pim","door.rosweth","door.selma","market","spawn.1","spawn.2","work.anselm","work.brannik","work.fabius","work.gerda","work.hedda","work.jorin","work.lotte","work.mira","work.ole","work.pim","work.rosweth","work.selma"],"anchoredPlaces":["altwald","daemmermoor","kammgebirge","lindhain","spiegelsee","stollen","weidenhang"],"chapters":["altwald","daemmermoor","kammgebirge","prolog","spiegelsee"],"storyPlace":{"daemmermoor":{"origin":[-36,12,16]},"kammgebirge":{"origin":[13,8,32]},"spiegelsee":{"origin":[-12,12,32]}}}
+OK   0.9: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten
+OK   0.9: alte Welt auf Inhaltsstand 4 gebracht
+OK   0.9: alle neuen Kapitel, Anker und Ortsursprünge liegen in der Offline-Partie vor
+OK   0.9: alte Welt samt Saatwert und bestätigter Blockänderung erhalten — {"id":"w-4r061a031i1o0w","rev":3,"seed":1596128745,"content":4,"block":"block.plank","savedPlaces":["weidenhang","stollen","lindhain","altwald"],"villageAnchors":["door.anselm","door.brannik","door.fabius","door.gerda","door.hedda","door.jorin","door.lotte","door.mira","door.ole","door.pim","door.rosweth","door.selma","market","spawn.1","spawn.2","work.anselm","work.brannik","work.fabius","work.gerda","work.hedda","work.jorin","work.lotte","work.mira","work.ole","work.pim","work.rosweth","work.selma"],"anchoredPlaces":["altwald","daemmermoor","kammgebirge","lindhain","spiegelsee","stollen","weidenhang"],"chapters":["altwald","daemmermoor","kammgebirge","prolog","spiegelsee"],"storyPlace":{"daemmermoor":{"origin":[-36,12,16]},"kammgebirge":{"origin":[13,8,32]},"spiegelsee":{"origin":[-12,12,32]}}}
+OK   0.9: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten
+Konsole: nichts Unerwartetes
+== 26 bestanden, 0 fehlgeschlagen
