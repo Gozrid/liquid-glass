@@ -150,10 +150,15 @@ let offline = false;
 try {
   const old = checkout(oldRef);
   const next = checkout(newRef);
-  const versionOf = async (s) => (await import(pathToFileURL(path.join(s.dir, appPath, 'glimmer/versions.js')).href)).VERSIONS.app;
-  const from = await versionOf(old), to = await versionOf(next);
-  metrics.old = { sha: old.sha, version: from };
-  metrics.updated = { sha: next.sha, version: to };
+  const fromSnapshot = (snapshot, file) => import(pathToFileURL(path.join(snapshot.dir, appPath, 'glimmer', file)).href);
+  const oldVersion = await fromSnapshot(old, 'versions.js');
+  const nextVersion = await fromSnapshot(next, 'versions.js');
+  const from = oldVersion.VERSIONS.app, to = nextVersion.VERSIONS.app;
+  const oldCatalog = await fromSnapshot(old, 'content/catalog.js');
+  const nextCatalog = await fromSnapshot(next, 'content/catalog.js');
+  const expectedRegions = (nextCatalog.REGIONS ?? []).map(({ place }) => place.id);
+  metrics.old = { sha: old.sha, version: from, content: oldCatalog.WORLD.content };
+  metrics.updated = { sha: next.sha, version: to, content: nextCatalog.WORLD.content, expectedRegions };
   await serve(old);
   await openProfiles(true);
   for (const profile of active) {
@@ -175,7 +180,9 @@ try {
   await dbg(b, (d, [pos, id]) => d.request('block.set', { pos, blockId: id }), [blockAt, blockId]);
   const edited = await until(a, (d, [pos, id]) => d.block(...pos) === id && d.sim.readState(), [blockAt, blockId]);
   if (!edited) throw new Error(`${from}: gesetzte Planke wurde nicht übernommen`);
-  metrics.old.world = { id: edited.worldId, rev: edited.rev, blockAt, blockId, placeKeys: edited.places.map((p) => p.place.id) };
+  const content = edited.records.world?.info?.content;
+  metrics.old.world = { id: edited.worldId, rev: edited.rev, blockAt, blockId, content, placeKeys: edited.places.map((p) => p.place.id) };
+  check.check(`${from}: neue Welt hat den Inhaltsstand des Ausgangspakets`, content === metrics.old.content);
   check.check(`${from}: erzeugte Welt enthält die bestätigte Änderung`, edited.blockEdits.some((e) => e.blockId === blockId && e.pos.join() === blockAt.join()));
   await a.shot(path.join(run.dir, `01-welt-in-${from}.png`));
   await backToStart(b);
@@ -218,15 +225,25 @@ try {
   check.check(`${to}: beide Renderer laden den Mesh-Worker ohne Server`,
     render.every((r) => r?.mode === 'worker' && r.triangles > 1000));
   for (const profile of active) {
-    const world = await dbg(profile, (d, pos) => {
+    const world = await until(profile, (d, [pos, content]) => {
       const st = d.sim.readState();
+      if (st.records.world?.info?.content !== content) return null;
+      const anchors = d.world.anchors();
       return {
-        id: st.worldId, rev: st.rev, seed: st.seed, block: d.block(...pos),
+        id: st.worldId, rev: st.rev, seed: st.seed, content, block: d.block(...pos),
         savedPlaces: st.places.map(({ place }) => place.id),
-        villageAnchors: d.world.anchors().filter((anchor) => anchor.placeId === 'lindhain').map((anchor) => anchor.id),
+        villageAnchors: anchors.filter((anchor) => anchor.placeId === 'lindhain').map((anchor) => anchor.id),
+        anchoredPlaces: [...new Set(anchors.map(({ placeId }) => placeId))].sort(),
+        chapters: Object.keys(st.records.story ?? {}),
+        storyPlace: st.records.storyPlace ?? {},
       };
-    }, blockAt);
+    }, [blockAt, metrics.updated.content]);
     metrics.offline.worlds.push(world);
+    check.check(`${to}: alte Welt auf Inhaltsstand ${metrics.updated.content} gebracht`, world?.content === metrics.updated.content);
+    if (expectedRegions.length) {
+      check.check(`${to}: alle neuen Kapitel, Anker und Ortsursprünge liegen in der Offline-Partie vor`,
+        expectedRegions.every((id) => world?.chapters.includes(id) && world.anchoredPlaces.includes(id) && Array.isArray(world.storyPlace[id]?.origin)));
+    }
     check.check(`${to}: alte Welt samt Saatwert und bestätigter Blockänderung erhalten`,
       world?.id === edited.worldId && world.seed === edited.seed && world.rev >= edited.rev && world.block === blockId, JSON.stringify(world));
     check.check(`${to}: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten`,
