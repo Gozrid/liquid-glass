@@ -1,0 +1,14 @@
+Hauptarbeitskopie 14df8cf mit laufender 0.9-Integration. Node v26.13.1 · macOS arm64
+GLIMMER_ROOT=<Hauptarbeitskopie> node --test plan/glimmertal/tests/unit/5p.test.mjs
+✔ Bebauter 0.8-Hof findet beim Aktualisieren einen freien, gespeicherten See-Standort (289.911458ms)
+✔ Die Kapitel sind in Reihenfolge verfügbar und zeigen jeweils nur das nächste offene Gebiet (15.988708ms)
+✔ Die alte Hofprobe erhält weder Regionen noch Hauptkapitel (1.420542ms)
+✔ Neue Standardhöfe und Hofentwürfe erhalten vollständige Orts- und Kapitelaufstellungen (38.375791ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 524.8145
