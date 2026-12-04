@@ -344,6 +344,17 @@ export function hiveSites(places) {
   return sites;
 }
 
+// Lichtsaat wirkt bis zu drei Blöcke weit, auch jenseits der Teilstückgrenze.
+export function lightSeedNear(world, [x, y, z]) {
+  for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) {
+    if (dx * dx + dz * dz > 9) continue;
+    for (let dy = -1; dy <= 1; dy++) {
+      if (world.getBlock(x + dx, y + dy, z + dz) === 'block.lichtsaat') return true;
+    }
+  }
+  return false;
+}
+
 /** Morgen von Tag d: Felder, Tiere, Tröge, Bienen. → Datensätze ohne farmday */
 function settleDay(ctx, d) {
   const out = [];
@@ -375,7 +386,8 @@ function settleDay(ctx, d) {
     let next;
     if (!def.seasons.includes(season)) next = cropWith(crop, { dead: true, ripe: undefined });
     else if (!crop.ripe && (field.wet === before || rained || nearWater(field.pos))) {
-      const days = Math.min(def.days, (Number.isFinite(crop.days) ? crop.days : 0) + 1);
+      const growth = lightSeedNear(ctx.world, field.pos) ? 2 : 1;
+      const days = Math.min(def.days, (Number.isFinite(crop.days) ? crop.days : 0) + growth);
       next = cropWith(crop, { days, ripe: days >= def.days ? true : undefined });
     }
     if (next && !same(next, crop)) out.push(rec('field', key, { ...field, crop: next }));

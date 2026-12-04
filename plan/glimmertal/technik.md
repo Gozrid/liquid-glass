@@ -1356,3 +1356,13 @@ Die Simulation nutzt `withStory(rules, chapters, { anchor })`. `anchor(placeId, 
 Die Gebiete folgen auf den Altwald in der Reihenfolge `spiegelsee`, `kammgebirge`, `daemmermoor`. Jede Gegend liefert einen Bauplan im Ortsformat 1 und ein Kapitel im Format 2. Die gemeinsame [Musterwelt aus 0.8](berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world) hat den Formstab bereits erhalten.
 
 Ein Schritt mit `agree: 'stations'` nennt zwei verschiedene Anker in `mark` und `partnerMark`. Jede Figur sendet `story.agree {chapterId, stepId, purpose: 'stations', station: 'mark' | 'partnerMark'}`. Der erste Griff bleibt unter `story[chapterId].votes.stations[actorId]` gespeichert. Beim zweiten Griff prüft die Gastgeberin beide Figuren auf Sicht und Reichweite an ihrer jeweiligen Station. Ein Paar an verschiedenen Stationen löst gemeinsam die Folgen aus. `openPassage {blockId, offsets}` entfernt an den angegebenen Versätzen zum Hauptanker das dort noch vorhandene Gattermaterial. Der Übergang und seine Blockänderungen gehören zur selben Revision. Jede Begegnung bietet einen regulären und einen friedlichen Weg zur selben weltweiten Gabe.
+
+Im Store verwendet Fassung 0.9 Protokoll 7 und Inhaltsstand 4. In der Standardwelt liegen die Gebiete bei `[-12,12,32]`, `[13,8,32]` und `[-36,12,16]`. Die ersten beiden schließen an den Südrand des gesamten Hofbauplans an. Beim Aufwerten eines bebauten Hofs platziert die Gastgeberin die drei Ortsboxen gemeinsam. Vorhandene Ortsboxen, Spieleränderungen einschließlich Luft und die Figuren sind belegt. `records.storyPlace[gebiet].origin` hält den gewählten Platz dauerhaft fest. Für eine zu kleine Welt bleibt die bisherige Inhaltsstufe erhalten. Die Ortsblöcke stammen aus dem Store-Paket und eigene Änderungen aus der Weltdatei.
+
+Im Tagebuch wählt jede Figur ihre Gabe. Setzen und Abbauen lösen die beiden Werkzeugrichtungen aus. Die Gastgeberin prüft Freischaltung, Ziel, Höhe und Reichweite und bestätigt jeden Eingriff als einzelne Revision.
+
+| Aktion | Ziel und Wirkung |
+| --- | --- |
+| `gift.water {pos, mode}` | `source` setzt eine Quelle in eine freie Zelle. `stop` entfernt die anvisierte Quelle. Beide Geräte leiten den Fluss aus Gelände und Quellen ab. |
+| `gift.stone {pos, mode}` | `raise` hebt die oberste natürliche Geländezelle um einen Block. `lower` senkt die Oberfläche. Hauswände, Hofgeräte und bepflanzte Beete sind geschützt. |
+| `gift.light {pos, mode}` | `plant` setzt Lichtsaat auf Gras oder Erde, `lift` nimmt sie auf. Bewässerte Pflanzen im Umkreis von drei Blöcken wachsen am Morgen um zwei Wachstumsstufen bis zur Reife. |

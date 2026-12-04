@@ -10,7 +10,7 @@ import * as physics from '../../../../../assets/js/os/store/apps/glimmer/world/c
 import { createWorld } from '../../../../../assets/js/os/store/apps/glimmer/world/chunks.js';
 
 const { prolog, altwald } = STORY_CHAPTERS;
-const chapters = Object.values(STORY_CHAPTERS);
+const chapters = [prolog, altwald];
 const blocks = blockTable();
 const template = storyWorld();
 for (const chapter of chapters) validateChapter(chapter, { blocks, validatePlace, places: template.places });

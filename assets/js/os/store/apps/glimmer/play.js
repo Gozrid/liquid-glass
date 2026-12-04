@@ -47,13 +47,13 @@ import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/th
 import { SEED_SOURCES, cropOfSeed, weatherOf } from './content/farm.js';
 import { createWorld } from './world/chunks.js';
 import { moveBody, BODY, raycast } from './world/collision.js';
-import { createSimulation, baseRules, formRules } from './sim/actions.js';
+import { createSimulation, baseRules, formRules, giftRules } from './sim/actions.js';
 import { farmRules, farmSystem, hiveSites } from './sim/farm.js';
 import { craftRules } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
-import { CONTENT, contentOf, upgradeContent, storyPlacement } from './save/migrations.js';
+import { CONTENT, contentOf, upgradeContent, storyPlacement, regionPlacements } from './save/migrations.js';
 import { withStory, chapterView, storyView } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
@@ -90,9 +90,11 @@ const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je G
 const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5 });
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
 const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar'];
+const GIFT_HINTS = { wasserform: 'Wasserform · Quelle setzen / stoppen', steinruf: 'Steinruf · Gelände heben / senken',
+  lichtsaat: 'Lichtsaat · Auf Gras pflanzen / aufnehmen' };
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
-const RULES = { ...baseRules, ...formRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules };
+const RULES = { ...baseRules, ...formRules, ...giftRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules };
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
@@ -129,8 +131,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const meta = { seed: checkpoint.seed, generator: checkpoint.generator, bounds: checkpoint.bounds };
   const placement = storyPlacement(checkpoint);
   const basePlaces = playablePlaces(checkpoint);
-  const places = placement && !basePlaces.some(({ place }) => place.id === altwald.id)
+  const regions = regionPlacements(checkpoint, placement);
+  const withAltwald = placement && !basePlaces.some(({ place }) => place.id === altwald.id)
     ? [...basePlaces, { origin: placement.origin, place: altwald }] : basePlaces;
+  const places = [...withAltwald, ...regions.filter((region) => !withAltwald.some(({ place }) => place.id === region.place.id))];
+  const moor = regions.find(({ place }) => place.id === 'daemmermoor');
   const world = createWorld({ meta, places, blocks, edits: checkpoint.blockEdits });
   const anchors = world.anchors().filter((a) => world.inBounds(...a.pos));
   for (const [key, pos] of Object.entries(placement?.anchors ?? {})) {
@@ -151,7 +156,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     id: 'content',
     run(ctx) {
       if (!contentPending) return null;
-      const lift = upgradeContent(ctx.state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks, placement });
+      const lift = upgradeContent({ ...ctx.state, blockEdits: checkpoint.blockEdits }, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks, placement, regions });
       contentPending = false;
       return lift ? { blocks: lift.blocks, records: lift.records } : null;
     },
@@ -188,6 +193,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let suggest = false;            // Vorschlagsart (technik.md 9.10)
   let formActive = false;
   let formStart = null;
+  let gift = null;
   let journalFeedback = '';
   let offerRecap = checkpoint.rev > 0 && Object.values(checkpoint.records.story ?? {}).some((s) => s.done?.length);
   let frames = 0;
@@ -357,9 +363,18 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     onClose() { journal.close(); },
     onForm() {
       if (!rec.ability.formstab) return;
+      gift = null;
       formActive = !formActive;
       formStart = null;
       if (formActive) setSuggest(false);
+      journal.close();
+    },
+    onGift(id) {
+      if (!rec.ability[id]) return;
+      gift = gift === id ? null : id;
+      formActive = false;
+      formStart = null;
+      setSuggest(false);
       journal.close();
     },
   });
@@ -368,7 +383,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     return {
       view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }),
       chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, target: journalTarget, anchors,
-      feedback: journalFeedback, formActive, peaceful: !!rec.storySettings.main?.peaceful,
+      feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful,
     };
   }
   function refreshJournal() { journal.update(journalData()); }
@@ -556,7 +571,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       const condition = step && STORY_CHAPTERS[step.chapterId].steps.find((s) => s.id === step.id)?.when?.op;
       const needs = {
         questDone: 'Erfüllt zuerst Heddas Auftrag in Lindhain.',
-        hasItem: 'Für die Brücke braucht jede Figur fünf Holzplanken.',
+        hasItem: step?.chapterId === 'altwald' ? 'Für die Brücke braucht jede Figur fünf Holzplanken.' : step?.text,
         threadAtMark: 'Eine Figur muss den Glimmerfaden am Tor halten, bis beide zugestimmt haben.',
       };
       journalFeedback = result.accepted ? '' : result.reason === 'locked' ? (needs[condition] || 'Dieser Kapitelschritt ist noch gesperrt.')
@@ -628,6 +643,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (viewOpen() || rec.rest[actorId]) return;            // wer im Bett liegt, steht erst auf
     if (name === 'thread') { threadAct(); return; }
     if (name === 'use') { useAct(); return; }
+    if (gift && (name === 'place' || name === 'break')) {
+      if (!target) { hud.setStatus('Ziele auf die Stelle, an der die Gabe wirken soll.'); return; }
+      const add = name === 'place';
+      const [kind, mode] = gift === 'steinruf' ? ['gift.stone', add ? 'raise' : 'lower']
+        : gift === 'wasserform' ? ['gift.water', add ? 'source' : 'stop'] : ['gift.light', add ? 'plant' : 'lift'];
+      const pos = add && gift !== 'steinruf' ? target.adjacent : target.hit;
+      if (pos) request(kind, { pos, mode });
+      return;
+    }
     // Ein Gegenstand ohne Block lässt sich nicht setzen: „Setzen“ benutzt ihn stattdessen.
     if (name === 'place' && isItem(hotbar()[slot]?.blockId)) { useAct(false); return; }
     if (name === 'accept') {
@@ -669,7 +693,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   function setSuggest(on) {
     suggest = !!on;
-    if (suggest) { formActive = false; formStart = null; }
+    if (suggest) { gift = null; formActive = false; formStart = null; }
     hud.setMode({ suggest });
     offInput?.setSuggest?.(suggest);
   }
@@ -948,9 +972,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Hinweis am Fadenkreuz: was „Benutzen“ jetzt tut. Hacken nennt er nur, wenn Saat oder Werkzeug in der Hand liegt:
     // sonst stünde er über jedem Stück Wiese.
     const heldKind = itemDef(heldOwn())?.kind;
-    const hint = formActive ? (formStart ? 'Formstab · Zweite Ecke setzen' : 'Formstab · Erste Ecke setzen')
+    const hint = gift ? GIFT_HINTS[gift] : formActive ? (formStart ? 'Formstab · Zweite Ecke setzen' : 'Formstab · Erste Ecke setzen')
       : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
-    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: formActive ? 'place' : 'use' } : null); }
+    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: formActive || gift ? 'place' : 'use' } : null); }
 
     // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
     const hof = !!rec.calendar.main;
@@ -1003,6 +1027,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const story = hasStory ? storyView(STORY_CHAPTERS, { records: rec, actors: poses }, actorId, { anchor }) : storyDone ? null : viewFor(poses);
     if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     else if (story && !story.final && goals[story.id]) marks.push({ pos: goals[story.id], kind: 'goal' });
+    if (story?.partnerMark) marks.push({ pos: story.partnerMark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     if (formActive && formStart) marks.push({ pos: formStart, kind: 'adjacent' });
     const key = story ? JSON.stringify(story) : '';
     if (key !== stepKey) { stepKey = key; stepView = story; hud.setStep?.(hasStory && story ? { ...story, control: null } : story); }
@@ -1019,7 +1044,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const lastPose = buffer[buffer.length - 1];
     const part = host ? (running ? Math.min(1, acc / TICK) : 0) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
     const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];
-    const weather = date ? { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 } : null;
+    const moorFog = moor && !rec.story.daemmermoor?.done?.includes('moorlichter')
+      && me.pos.every((n, i) => n >= moor.origin[i] && n < moor.origin[i] + moor.place.size[i]);
+    const weather = moorFog ? { kind: 'fog', strength: 1 } : date ? { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 } : null;
     stage.draw({ actors, marks, sky, lights, time: now / 1000, props, weather, season: date ? date.season : null });
     shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id), threads, marks: marks.map((m) => ({ kind: m.kind, pos: m.pos })), props, weather, season: date ? date.season : null };
     // Klang: Hörposition, Schritte der eigenen Figur, Regen und Wasser als Dauerklang, Musik nach Ort und Zeit

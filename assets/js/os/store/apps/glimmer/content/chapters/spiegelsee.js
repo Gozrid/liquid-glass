@@ -30,7 +30,7 @@ export default freeze({
     {
       id: 'schleuse',
       title: 'Die Schleuse am Spiegelsee',
-      text: { both: 'Nehmt je einen Uferweg zu den Hebeln. Bestätigt an beiden Ufern, um das Gatter über dem Wasser zu öffnen.' },
+      text: { both: 'Nehmt je einen Uferweg zu den Hebeln. Öffnet gemeinsam das Schütz und leitet Wasser ins Ruinenbecken.' },
       mark: mark('schleuse-west'),
       partnerMark: mark('schleuse-ost'),
       agree: 'stations',

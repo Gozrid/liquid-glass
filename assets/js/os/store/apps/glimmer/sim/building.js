@@ -153,6 +153,51 @@ export const formRules = Object.freeze({
 
 });
 
+const TERRAIN = new Set(['block.grass', 'block.dirt', 'block.stone', 'block.sand', 'block.gravel']);
+const LIGHT_SEED = 'block.lichtsaat';
+
+/** Eine Gabe verändert genau eine Zelle. Auch ein dort liegender Bauvorschlag wird zusammen mit der Änderung bestätigt. */
+function giftEdit(ctx, pos, blockId) {
+  const key = ghostKey(pos);
+  return { flush: true, blocks: [{ pos: [...pos], blockId }], records: ghostsOf(ctx)[key] ? [drop(key)] : [] };
+}
+
+function giftAction(ability, modes, change) {
+  return (ctx, { payload }) => {
+    if (!hasFields(payload, ['pos', 'mode']) || !isCell(payload.pos) || !modes.includes(payload.mode)) return INVALID;
+    if (!ctx.state.records.ability?.[ability]) return { reject: 'locked' };
+    const { pos, mode } = payload;
+    const why = checkTarget(ctx, pos);
+    if (why) return { reject: why };
+    return change(ctx, pos, mode, ctx.world.getBlock(...pos));
+  };
+}
+
+export const giftRules = Object.freeze({
+  'gift.water': giftAction('wasserform', ['source', 'stop'], (ctx, pos, mode, before) => {
+    if (mode === 'stop') return before === 'block.water' ? giftEdit(ctx, pos, AIR) : { reject: 'no_water' };
+    const why = placementRejection(ctx, pos);
+    return why ? { reject: why } : giftEdit(ctx, pos, 'block.water');
+  }),
+  'gift.stone': giftAction('steinruf', ['raise', 'lower'], (ctx, pos, mode, before) => {
+    if (!TERRAIN.has(before)) return { reject: 'not_tillable' };
+    const above = [pos[0], pos[1] + 1, pos[2]];
+    if (!ctx.world.inBounds(...above)) return { reject: 'out_of_bounds' };
+    if (ctx.world.getBlock(...above) !== AIR) return { reject: 'occupied' };
+    if (mode === 'lower') return giftEdit(ctx, pos, AIR);
+    const why = placementRejection(ctx, above);
+    return why ? { reject: why } : giftEdit(ctx, above, before);
+  }),
+  'gift.light': giftAction('lichtsaat', ['plant', 'lift'], (ctx, pos, mode, before) => {
+    if (mode === 'lift') return before === LIGHT_SEED ? giftEdit(ctx, pos, AIR) : { reject: 'nothing_there' };
+    const why = placementRejection(ctx, pos);
+    if (why) return { reject: why };
+    const ground = ctx.world.getBlock(pos[0], pos[1] - 1, pos[2]);
+    if (ground !== 'block.grass' && ground !== 'block.dirt') return { reject: 'not_tillable' };
+    return giftEdit(ctx, pos, LIGHT_SEED);
+  }),
+});
+
 export const buildingRules = Object.freeze({
   /** Setzen: Ziel leer und frei von Figuren, ein Stück des Blocks wird verbraucht, ein Vorschlag dort verschwindet. */
   'block.set'(ctx, { actorId, payload }) {

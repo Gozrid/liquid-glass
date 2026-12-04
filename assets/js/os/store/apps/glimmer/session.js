@@ -34,7 +34,7 @@ import { validatePlace } from './place-format.js';
 import { openDb } from './save/db.js';
 import { createDrafts } from './save/drafts.js';
 import { createWorldLibrary } from './save/world-store.js';
-import { storyPlacement, storyStartRecords } from './save/migrations.js';
+import { storyPlacement, regionPlacements, storyStartRecords } from './save/migrations.js';
 import { validateWorld, WORLD_FILE } from './save/codec.js';
 import { mountEditor } from './builder/editor.js';
 import { createPeer } from './net/peer.js';
@@ -389,7 +389,11 @@ export function createSession({ win, root, args = {} }) {
       seed, name, spawnPlace, test: true, looks: DEFAULT_LOOKS,
     });
     const placement = storyPlacement(world, { initialize: true });
-    if (placement) Object.assign(world.records, storyStartRecords(world, placement));
+    if (placement) {
+      const regions = regionPlacements(world, placement);
+      Object.assign(world.records, storyStartRecords(world, placement, regions));
+      if (!regions.length) world.records.world.info.content = 3;
+    }
     return world;
   }
   /** Ohne Speicher: neue Welt, die bis zum Schließen besteht. */

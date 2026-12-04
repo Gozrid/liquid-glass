@@ -99,8 +99,8 @@ async function play({ id, text }, host, guest) {
     await guest.page.click(way('join'));
     assert.ok((await connect(host, guest)).ok, id + ' · Koop verbunden');
     await Promise.all([host, guest].map(async (p) => {
-      const loaded = await until(p, (d) => d.sim.readState().records.world?.info?.content === 3);
-      assert.ok(loaded, 'Inhalt 3 auf beiden Profilen');
+      const loaded = await until(p, (d) => d.sim.readState().records.world?.info?.content === 4);
+      assert.ok(loaded, 'Inhalt 4 auf beiden Profilen');
     }));
     const head = await sameLive(host, guest);
     assert.ok(head, id + ' · gleicher bestätigter Fingerabdruck');
@@ -126,7 +126,7 @@ async function play({ id, text }, host, guest) {
   await host.shot(path.join(run.dir, id + '-erstes-oeffnen.png'));
   await closePair();
   const second = await round();
-  assert.equal(second.beforePlay.content, 3, id + ' · Inhalt bereits vor dem neuen Start gespeichert');
+  assert.equal(second.beforePlay.content, 4, id + ' · Inhalt bereits vor dem neuen Start gespeichert');
   assert.deepEqual(second.beforePlay.placement, expectedPlacement);
   assert.equal(second.head.rev, second.beforePlay.revision, id + ' · der neue Spielstart erzeugt keine Inhaltsrevision');
   assert.deepEqual(second.placements, first.placements);

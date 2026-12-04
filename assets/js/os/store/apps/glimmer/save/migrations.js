@@ -11,7 +11,7 @@
 //   WorldError { name: 'WorldError', field, reason, code (= reason), theirs?, blockId?, itemId? }   auch über codec.js exportiert
 //
 // Inhaltsstand (technik.md 11.10)
-//   CONTENT = 3 · contentOf(state) liest die Fassung, ohne Angabe 1.
+//   CONTENT = 4 · contentOf(state) liest die Fassung, ohne Angabe 1.
 //   storyPlacement(state, { initialize = false }) → { origin, anchors } oder null für Sonderwelten oder fehlenden Platz.
 //       origin ist der Weltursprung von Altwald. anchors enthält freie Ersatzmarken unter
 //       'placeId/anchorId'. Den Resolver je Öffnen vor dem ersten Simulationstick aufrufen.
@@ -34,7 +34,7 @@ import { inventoryOf, give, toBar } from '../sim/inventory.js';
 import prolog from '../content/chapters/prolog.js';
 import altwaldChapter from '../content/chapters/altwald.js';
 import altwald, { ALTWALD_ORIGIN } from '../content/places/altwald.js';
-import { playablePlaces } from '../content/catalog.js';
+import { playablePlaces, REGIONS, STORY_CHAPTERS } from '../content/catalog.js';
 import { createWorld } from '../world/chunks.js';
 import { BODY } from '../world/collision.js';
 import { dayOf, energyOf } from '../sim/clock.js';
@@ -85,7 +85,7 @@ export function migrateWorld(state, target = VERSIONS.world, migrations = MIGRAT
 // ---------------------------------------------------------------------------
 
 /** Aktueller Inhaltsstand: 2 = Hof, 3 = Bruchlandung und Altwald. */
-export const CONTENT = 3;
+export const CONTENT = 4;
 
 /** Inhaltsstand eines Stands. Ohne gültige Angabe 1 (alle Welten vor Phase 2). */
 export function contentOf(state) {
@@ -152,7 +152,7 @@ const isCell = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isSaf
 const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
 
 /** Findet die nächstgelegene freie Ortsbox. Ein Wechsel der Höhe kommt nach allen freien Lagen auf der bevorzugten Höhe. */
-function findOrigin(state, places) {
+function findOrigin(state, places, place = altwald, preferredOrigin = ALTWALD_ORIGIN) {
   const blockers = [
     ...places.map(placedBox),
     ...state.blockEdits.map(({ pos }) => atCell(pos)),
@@ -162,18 +162,18 @@ function findOrigin(state, places) {
     })),
   ];
   const { bounds } = state;
-  const max = bounds.max.map((n, i) => n - altwald.size[i]);
+  const max = bounds.max.map((n, i) => n - place.size[i]);
   if (max.some((n, i) => n < bounds.min[i])) return null;
-  const preferred = ALTWALD_ORIGIN.map((n, i) => clamp(n, bounds.min[i], max[i]));
+  const preferred = preferredOrigin.map((n, i) => clamp(n, bounds.min[i], max[i]));
   const available = (origin) => {
-    const box = placedBox({ origin, place: altwald });
+    const box = placedBox({ origin, place });
     return !blockers.some((blocker) => intersects(box, blocker));
   };
   if (available(preferred)) return preferred;
 
   // Die nächstgelegene freie Box berührt pro abweichender Achse eine Grenze oder den Rand eines Hindernisses.
   // Deshalb genügen dessen beide Randpositionen und der bevorzugte Wert je Achse.
-  const axes = preferred.map((p, i) => [...new Set([p, ...blockers.flatMap((b) => [b.min[i] - altwald.size[i], b.max[i]])])]
+  const axes = preferred.map((p, i) => [...new Set([p, ...blockers.flatMap((b) => [b.min[i] - place.size[i], b.max[i]])])]
     .filter((n) => n >= bounds.min[i] && n <= max[i])
     .sort((a, b) => Math.abs(a - p) - Math.abs(b - p) || a - b));
   for (const y of axes[1]) {
@@ -244,12 +244,34 @@ export function storyPlacement(state, { initialize = false } = {}) {
   return { origin, anchors: fallbackAnchors(state, places, origin) };
 }
 
-export function storyStartRecords(state, placement) {
+/** Die drei Gebiete werden gemeinsam platziert. Gespeicherte Ursprünge bleiben auch nach späteren Umbauten fest. */
+export function regionPlacements(state, woodland) {
+  if (!woodland) return [];
+  const occupied = [...playablePlaces(state)];
+  if (!occupied.some(({ place }) => place.id === altwald.id)) occupied.push({ place: altwald, origin: woodland.origin });
+  const result = [];
+  for (const { place, origin: preferred } of REGIONS) {
+    const installed = occupied.find((entry) => entry.place.id === place.id);
+    const saved = state.records.storyPlace?.[place.id]?.origin;
+    let origin = installed?.origin;
+    if (!origin && isCell(saved) && fits(placedBox({ place, origin: saved }), state.bounds)) origin = saved;
+    if (!origin) origin = findOrigin(state, occupied, place, preferred);
+    if (!origin) return [];
+    const entry = installed ?? { place, origin: [...origin] };
+    if (!installed) occupied.push(entry);
+    result.push(entry);
+  }
+  return result;
+}
+
+export function storyStartRecords(state, placement, regions = []) {
   const story = { ...state.records.story };
-  for (const chapter of chapters) {
+  const storyPlace = { ...state.records.storyPlace, [altwald.id]: placement };
+  for (const { place, origin } of regions) storyPlace[place.id] ??= { origin: [...origin] };
+  for (const chapter of [...chapters, ...regions.map(({ place }) => STORY_CHAPTERS[place.id])]) {
     story[chapter.id] ??= { step: chapter.steps[0].id, done: [] };
   }
-  return { story, storyPlace: { ...state.records.storyPlace, [altwald.id]: placement } };
+  return { story, storyPlace };
 }
 
 function addFarm(state, { patches, kit, getBlock, blocks }) {
@@ -277,17 +299,21 @@ function addFarm(state, { patches, kit, getBlock, blocks }) {
   return { edits, records };
 }
 
-export function upgradeContent(state, { patches = [], kit, getBlock, blocks = shippedBlocks(), placement, target = CONTENT } = {}) {
+export function upgradeContent(state, { patches = [], kit, getBlock, blocks = shippedBlocks(), placement, regions, target = CONTENT } = {}) {
   if (!isObj(state) || !isObj(state.actors) || !isObj(state.records) || !isObj(state.bounds)) throw new WorldError('world', 'not_object', 'kein Zwischenstand');
   const current = contentOf(state);
   if (current >= target) return null;
   const story = target >= 3 ? (placement === undefined ? storyPlacement(state) : placement) : null;
-  const next = story ? 3 : 2;
+  const additions = target >= 4 ? (regions ?? regionPlacements(state, story)) : [];
+  const next = additions.length ? 4 : story ? 3 : 2;
   if (current >= next) return null;
 
   const { edits, records } = current < 2 ? addFarm(state, { patches, kit, getBlock, blocks }) : { edits: [], records: [] };
   if (story) {
-    const newRecords = storyStartRecords(state, story);
+    const newRecords = storyStartRecords(state, story, additions);
+    if (current >= 3 && !state.records.storyPlace?.altwald && state.places.some(({ place }) => place.id === altwald.id)) {
+      delete newRecords.storyPlace.altwald; // Der gespeicherte Altwald-Bauplan enthält seinen eigenen Ursprung.
+    }
     for (const [collection, values] of Object.entries(newRecords)) {
       for (const [id, value] of Object.entries(values)) {
         if (state.records[collection]?.[id] !== value) records.push({ collection, id, value });

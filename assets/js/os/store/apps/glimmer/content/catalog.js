@@ -30,6 +30,12 @@ import fadenprobe from './chapters/fadenprobe.js';
 import prolog from './chapters/prolog.js';
 import altwaldChapter from './chapters/altwald.js';
 import altwald, { ALTWALD_ORIGIN } from './places/altwald.js';
+import spiegelsee from './chapters/spiegelsee.js';
+import spiegelseePlace, { SPIEGELSEE_ORIGIN } from './places/spiegelsee.js';
+import kammgebirge from './chapters/kammgebirge.js';
+import kammgebirgePlace, { KAMMGEBIRGE_ORIGIN } from './places/kammgebirge.js';
+import daemmermoor from './chapters/daemmermoor.js';
+import daemmermoorPlace, { DAEMMERMOOR_ORIGIN } from './places/daemmermoor.js';
 import { SEED_SOURCES } from './farm.js';
 import { timeOf } from '../sim/clock.js';
 
@@ -54,7 +60,7 @@ export const WORLD = Object.freeze({
     shared: Object.freeze({ 'block.bed': 2, 'block.crate': 1, 'block.workbench': 1, 'block.trough': 1 }),
     coins: 100,
   }),
-  content: 3,
+  content: 4,
 });
 
 export const HOTBAR = Object.freeze(['block.plank', 'block.stone', 'block.grass', 'block.lantern']);
@@ -96,7 +102,15 @@ export function playablePlaces({ places, bounds, generator }) {
 export const CHAPTERS = Object.freeze({ fadenprobe });
 
 /** Reihenfolge im Tagebuch. Die Hofprobe hat ihre eigene Welt und ihren eigenen Fortschritt. */
-export const STORY_CHAPTERS = Object.freeze({ prolog, altwald: altwaldChapter });
+export const STORY_CHAPTERS = Object.freeze({ prolog, altwald: altwaldChapter, spiegelsee, kammgebirge, daemmermoor });
+
+// Die kurzen Paketszenen beginnen bei z=16. Im Tal endet der vollständige Hofbauplan bei z=32.
+const southOfFarm = (origin) => Object.freeze([origin[0], origin[1], WEIDENHANG_ORIGIN[2] + weidenhang.size[2]]);
+export const REGIONS = Object.freeze([
+  { origin: southOfFarm(SPIEGELSEE_ORIGIN), place: spiegelseePlace },
+  { origin: southOfFarm(KAMMGEBIRGE_ORIGIN), place: kammgebirgePlace },
+  { origin: DAEMMERMOOR_ORIGIN, place: daemmermoorPlace },
+].map(Object.freeze));
 
 export function storyWorld() {
   const start = worldStart();
@@ -106,7 +120,7 @@ export function storyWorld() {
   return {
     ...start,
     places: [...worldPlaces(), { origin: [...ALTWALD_ORIGIN], place: altwald }],
-    records: { ...start.records, story },
+    records: { ...start.records, story, storyPlace: Object.fromEntries(REGIONS.map(({ place, origin }) => [place.id, { origin: [...origin] }])) },
   };
 }
 

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, openProfile, runDir } from '../lib.mjs';
 
 await assertServer();
-const run = runDir('5berg', '2026-12-03');
+const run = runDir('5berg');
 const profile = await openProfile(`5berg-${run.id}`, { fresh: true, headless: true });
 const { page, logs } = profile;
 const metrics = { address: BASE, node: process.version, platform: process.platform, arch: process.arch, chromium: profile.ctx.browser().version() };

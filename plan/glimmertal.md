@@ -1,6 +1,6 @@
 # Plan: Glimmertal – ein Koop-Spiel für zwei
 
-Stand 03.12.2026 · Spielstand auf `main` bei `e139002` · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
+Stand 04.12.2026 · Lokale Integration von Glimmertal 0.9 auf `main` · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
 
 Idee, Geschichte, Spielsysteme und Phasen sind abgestimmt. Abschnitt 9 beschreibt das App-Paket und die lokalen Spieltests, Abschnitt 10 die Schnittstellen zwischen den Modulen. Abschnitt 11 ordnet die Umsetzung in Arbeitspakete. Die Einstellungen für Sichtweite, Lichtreichweite und Bildrate werden am spielbaren Prototyp geprüft.
 
@@ -25,7 +25,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Nächste Umsetzungsaufträge · 5SEE, 5BERG und 5MOOR.** Die drei Gebietspakete können mit der gemeinsamen 0.8-Musterwelt beginnen. Pro Gebiet zuerst eine kleine spielbare Szene für Schleuse, Mine oder Lichtung mit stabilen Orts- und Kapitelkennungen liefern. 5G schließt die Kapiteloperationen an, 5S und 5F verbinden die neuen Gaben mit Bauen, Wasser und Hof. [Paketaufträge](glimmertal/arbeitspakete.md) · [Musterwelt mit Formstab](glimmertal/berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world)
+**Phase 5 in der lokalen Store-Abnahme.** Drei Sol-Subagenten haben Spiegelsee, Kammgebirge und Dämmermoor geliefert. Die Kapitel bauen auf dem 0.8-Hof mit Formstab auf. Wasserform, Steinruf und Lichtsaat sind im Tagebuch wählbar. Die Integration prüft 5I über zwei Profile. [Paketstand](glimmertal/arbeitspakete.md) · [Kapitelschnittstellen](glimmertal/technik.md#14--spiegelsee-kammgebirge-und-dämmermoor-03122026) · [Migration](glimmertal/berichte/5p/2026-12-04-01/BERICHT.md)
 
 **Zuletzt geprüfter Spielstand · Phase 4.** Glimmertal 0.8 mit Protokoll 6 und Inhaltsstand 3 ist lokal über den Store spielbar. Zwei Profile haben den eingemauerten Story-Stein versetzt, die Gastgeberrolle nach einer einzelnen Startzustimmung gewechselt, die Schlucht vorzeitig überbaut und den Schrein mit dem Glimmerfaden aktiviert. Nach dem friedlichen Wächterrätsel erhielten beide gemeinsam den Formstab. Auch der alte Stall-Hof durchlief den Prolog. Die Geräteprobe 0T und die Rückmeldung der Spielerinnen stehen aus. [Abnahme der Phase 4](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md) · [Kapitel- und Speichervertrag](glimmertal/technik.md#13--bruchlandung-und-altwald-03122026)
 

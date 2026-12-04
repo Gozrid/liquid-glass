@@ -55,7 +55,7 @@ import { isCell, hasFields, buildingRules } from './building.js';
 import { figureRules, restRules } from './clock.js';
 import { threadRules, knownItem } from './thread.js';
 
-export { formRules, AIR, isCell, inReach, actorInCell, checkTarget, blockDef, hasFields } from './building.js';
+export { formRules, giftRules, AIR, isCell, inReach, actorInCell, checkTarget, blockDef, hasFields } from './building.js';
 /** Feste Ablehnungsgründe (technik.md 8.4, 9.1, 10.3, 11.2), nur anhängen. Die Prüfreihenfolge legt jede Regel fest. */
 export const REASONS = Object.freeze(['unknown_actor', 'unknown_kind', 'stale_action', 'out_of_bounds', 'out_of_reach',
   'occupied', 'blocked_by_actor', 'no_material', 'nothing_there', 'not_breakable', 'invalid', 'too_many', 'no_ghost',

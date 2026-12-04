@@ -7,6 +7,8 @@ const FEET = 20;
 const WEST_STATION = [-6, FEET, 28];
 const GATE_Z = 30;
 const gate = [-1, 0, 1].flatMap((x) => [20, 21].map((y) => [x, y, GATE_Z]));
+// Unter der östlichen Mauer hebt dieselbe Winde das Schütz. Dadurch speist die obere Kammer das Ruinenbecken.
+gate.push([3, 18, GATE_Z]);
 export const SPIEGELSEE_GATE_BLOCK = 'block.fence';
 export const SPIEGELSEE_GATE_OFFSETS = Object.freeze(gate.map((pos) =>
   Object.freeze(worldToPlace(WEST_STATION, pos))));

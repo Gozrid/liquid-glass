@@ -6,7 +6,7 @@ import { fakeData, fakeDb } from '../fixtures/fake-db.mjs';
 
 const { applyDelta, applyDeltas, hashState } = await import(mod('glimmer/state.js'));
 const { encodeWorld, validateWorld } = await import(mod('glimmer/save/codec.js'));
-const { upgradeContent, storyPlacement, storyStartRecords, contentOf } = await import(mod('glimmer/save/migrations.js'));
+const { upgradeContent: upgrade, storyPlacement, storyStartRecords, contentOf } = await import(mod('glimmer/save/migrations.js'));
 const { createWorldLibrary } = await import(mod('glimmer/save/world-store.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
 const { WORLD, playablePlaces, blockTable } = await import(mod('glimmer/content/catalog.js'));
@@ -14,6 +14,7 @@ const { HOF_PATCHES } = await import(mod('glimmer/content/places/weidenhang.js')
 const { default: altwald, ALTWALD_ORIGIN } = await import(mod('glimmer/content/places/altwald.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const blocks = blockTable();
+const upgradeContent = (state, options = {}) => upgrade(state, { ...options, target: 3 });
 const validate = (cp) => validateWorld(cp, { blocks, validatePlace });
 const initWorld = (state, places = playablePlaces(state)) => createWorld({ meta: state, places, edits: state.blockEdits, blocks });
 const journal = (data) => createWorldLibrary({ db: fakeDb(data), validate, applyDeltas, hashState, flushEvery: 60000 });

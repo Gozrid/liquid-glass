@@ -46,7 +46,7 @@ const DIRT = [134, 96, 67];
 
 /** Stile mit eigener Kachel; def.style darf einen davon nennen. */
 export const STYLES = new Set(['lantern', 'grass', 'stone', 'wood', 'glass', 'water', 'dirt', 'sand', 'leaves', 'soil', 'sown', 'seeds', 'plain',
-  'gravel', 'log', 'cobble', 'brick', 'roof', 'thatch', 'hay', 'fence', 'ore_copper', 'ore_iron', 'ore_glimmer', 'bed', 'crate', 'trough', 'hive', 'table',
+  'gravel', 'log', 'cobble', 'brick', 'roof', 'thatch', 'hay', 'fence', 'ore_copper', 'ore_iron', 'ore_glimmer', 'lichtsaat', 'bed', 'crate', 'trough', 'hive', 'table',
   'workbench', 'oven', 'stove', 'forge', 'loom', 'barrel', 'chest']);
 
 /** Stil einer Blockdefinition: def.style, sonst aus der Kennung (block.grass → grass); unbekannte Kennungen zeichnen schlicht. */
@@ -520,6 +520,15 @@ Object.assign(painters, {
     g.each((x, y) => {
       const ring = x < 2 || y < 2 || x > 13 || y > 13;
       g.set(x, y, c, ring ? 1.1 + (r() - 0.5) * 0.08 : 1, ring ? 255 : 0);
+    });
+    return g.out(size);
+  },
+  lichtsaat(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const petal = Math.min(Math.abs(x - 7), Math.abs(y - 7)) < 2 && Math.abs(x - 7) + Math.abs(y - 7) < 8;
+      const core = Math.abs(x - 7) + Math.abs(y - 7) <= 2;
+      g.set(x, y, core ? [255, 246, 165] : petal ? c : [56, 114, 88], 0.9 + r() * 0.15);
     });
     return g.out(size);
   },

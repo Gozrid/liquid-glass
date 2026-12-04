@@ -86,12 +86,12 @@ export default [
     name: 'Glimmertal',
     tagline: 'Zu zweit ein Tal wieder zum Leuchten bringen',
     category: 'Spiele',
-    version: '0.8',            // gleich VERSIONS.app in store/apps/glimmer/versions.js
+    version: '0.9',            // gleich VERSIONS.app in store/apps/glimmer/versions.js
     colors: ['#ffd27a', '#2f7d6b'],
     // geteilter Glimmstein
     glyph: svg('<path d="M11.300 3.200 6.500 8.800l4.800 11.600zM12.700 3.200l4.800 5.600-4.800 11.600z"/><path d="M6.500 8.800h4.800M12.700 8.800h4.800"/><path d="M3.200 5.200l1.400 1M20.800 5.200l-1.400 1"/>'),
     keywords: 'glimmertal glimmer koop zu zweit blockwelt bauen hof farm dorf abenteuer geschichte mehrspieler',
-    description: 'Ein Koop-Spiel für genau zwei: Nach einer Bruchlandung übernehmt ihr einen verwilderten Hof in einem Tal, dessen Licht erlischt – und baut euch eine Welt aus Blöcken. Im Altwald repariert ihr die Brücke zum Schrein der Former. Besänftigt den Wurzelwächter mit einem Rätsel oder tretet ihm gemeinsam entgegen. Mit dem Formstab baut ihr Linien und Flächen. Der Kiesweg führt vom Hof Weidenhang nach Lindhain. Dort begegnet ihr zwölf Bewohnern mit eigenen Tagesabläufen, helft bei Aufträgen und handelt mit euren gemeinsamen Münzen. In jeder Jahreszeit findet auf dem Marktplatz ein Fest statt. Euren Hof könnt ihr bewirtschaften, bebauen und gemeinsam sichern. Im Baumeister könnt ihr Hof und Dorf bearbeiten und eure Entwürfe zu zweit besuchen.',
+    description: 'Ein Koop-Spiel für genau zwei: Nach einer Bruchlandung übernehmt ihr einen verwilderten Hof in einem Tal, dessen Licht erlischt – und baut euch eine Welt aus Blöcken. Im Altwald repariert ihr die Brücke zum Schrein der Former. Besänftigt den Wurzelwächter mit einem Rätsel oder tretet ihm gemeinsam entgegen. Mit dem Formstab baut ihr Linien und Flächen. Öffnet am Spiegelsee die Schleuse, holt Glimmererz aus der Tiefmine und führt die Wächterin durch den Moornebel. Am Hof könnt ihr danach Quellen setzen, Gelände formen und Lichtsaat pflanzen. Der Kiesweg führt vom Hof Weidenhang nach Lindhain. Dort begegnet ihr zwölf Bewohnern mit eigenen Tagesabläufen, helft bei Aufträgen und handelt mit euren gemeinsamen Münzen. In jeder Jahreszeit findet auf dem Marktplatz ein Fest statt. Euren Hof könnt ihr bewirtschaften, bebauen und gemeinsam sichern. Im Baumeister könnt ihr Hof und Dorf bearbeiten und eure Entwürfe zu zweit besuchen.',
     features: ['Welten anlegen, dauerhaft speichern und als Datei weitergeben', 'Zu zweit über Einladungscodes, direkt von Gerät zu Gerät', 'Figuren gestalten, Gesten, Bauvorschläge und Fotos', 'Tag und Nacht, Laternen, Schulterkamera und Ich-Sicht', 'Maus und Tastatur oder Touch', 'Baumeister: Hof und Lindhain umbauen, Entwurf sichern, exportieren und als Testwelt öffnen', 'Hofprobe: Fadenlicht, Saatgut und das erste Beet zu zweit', 'Hofleben: Felder, Jahreszeiten, Wetter, Tiere, Bienen und Wasser', 'Herstellen, Kochen und Verkaufen über die Versandkiste', 'Klänge und Musik aus Code, Lautstärke im Spielmenü', 'Lindhain mit Gesprächen, Aufträgen, Dorfläden und vier Festen'],
     privacy: [],
     // Jede ausgelieferte Datei unter store/apps/glimmer/ steht hier (auch Worker und später geladene Inhalte).
@@ -101,6 +101,9 @@ export default [
       'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/builder/editor.js', 'glimmer/content/places/weidenhang.js', 'glimmer/content/places/stollen.js', 'glimmer/content/places/lindhain.js', 'glimmer/content/people/index.js',
       'glimmer/content/blocks.js', 'glimmer/content/catalog.js', 'glimmer/content/looks.js', 'glimmer/content/gestures.js', 'glimmer/content/items.js', 'glimmer/content/thread.js', 'glimmer/content/farm.js', 'glimmer/content/recipes.js', 'glimmer/content/chapters/fadenprobe.js',
       'glimmer/content/chapters/prolog.js', 'glimmer/content/chapters/altwald.js', 'glimmer/content/places/altwald.js', 'glimmer/sim/encounters.js',
+      'glimmer/content/chapters/spiegelsee.js', 'glimmer/content/places/spiegelsee.js',
+      'glimmer/content/chapters/kammgebirge.js', 'glimmer/content/places/kammgebirge.js',
+      'glimmer/content/chapters/daemmermoor.js', 'glimmer/content/places/daemmermoor.js',
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/chunks.js', 'glimmer/world/light.js', 'glimmer/world/collision.js',
       'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js', 'glimmer/sim/clock.js', 'glimmer/sim/building.js', 'glimmer/sim/thread.js', 'glimmer/sim/farm.js', 'glimmer/sim/story.js',
       'glimmer/sim/water.js', 'glimmer/sim/crafting.js', 'glimmer/sim/trade.js', 'glimmer/sim/village.js',

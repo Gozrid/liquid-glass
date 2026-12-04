@@ -182,8 +182,8 @@ try {
   t.check('beide Profile laden die App aus dem Store', installs.every(Boolean));
   await newWorld(A, 'Hofjahr im Prüftor');
   await join('neue Welt über Lobbycodes verbunden');
-  t.check('Store und Netz verwenden Fassung 0.8 und Protokoll 6',
-    VERSIONS.app === '0.8' && VERSIONS.protocol === 6 && (await catalogEntry())?.version === '0.8');
+  t.check('Store und Netz verwenden Fassung 0.9 und Protokoll 7',
+    VERSIONS.app === '0.9' && VERSIONS.protocol === 7 && (await catalogEntry())?.version === '0.9');
   const h = await shared(host, guest);
   worldId = h.worldId;
   await Promise.all([A, B].map((p) => until(p, (d) => d.scene() && d.stats().chunks > 0, null, 25000)));
@@ -582,9 +582,9 @@ try {
   await A.page.locator(WIN + ' [data-field="world-file"]').setInputFiles(path.join(PLAN, 'tests/fixtures/saves', sample.file));
   await openSaved(A, sample.worldId);
   await join('Musterwelt über Weltdatei geöffnet');
-  const content = await until(A, (d) => d.sim.readState().records.world.info.content === 3 && 3);
+  const content = await until(A, (d) => d.sim.readState().records.world.info.content === 4 && 4);
   const lift = await shared(host, guest);
-  t.check('ältere Welt einmal auf Inhalt 3 gehoben, mit Bach und Hofausstattung', content === 3 &&
+  t.check('ältere Welt einmal auf Inhalt 4 gehoben, mit Bach und Hofausstattung', content === 4 &&
     lift?.rev === sample.rev + 1 && await dbg(A, (d, cell) => d.block(...cell), brook) === 'block.water' &&
     await items(A, 'item.tool.hoe.wood') > 0 && await items(B, 'item.tool.can.wood') > 0, j({ lift, content }));
   await pair('Musterwelt gehoben');
@@ -595,7 +595,7 @@ try {
   await join('gehobene Musterwelt erneut geöffnet');
   const reopened = await shared(host, guest);
   t.check('zweites Öffnen lässt Inhalt, Startausstattung und Kasse der Musterwelt intakt',
-    !!reopened && await dbg(A, (d) => d.sim.readState().records.world.info.content) === 3 &&
+    !!reopened && await dbg(A, (d) => d.sim.readState().records.world.info.content) === 4 &&
     isDeepStrictEqual(await dbg(A, (d) => d.items()), importedKit) && await dbg(A, (d) => d.coins()) === 100,
     j({ erst: lift, wieder: reopened }));
   await pair('Musterwelt erneut geöffnet');

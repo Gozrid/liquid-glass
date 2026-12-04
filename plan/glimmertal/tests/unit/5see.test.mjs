@@ -7,6 +7,7 @@ import { SAMPLE, blocks, createLakeScene, prepareSample } from '../fixtures/5see
 const { default: place } = await import(mod('glimmer/content/places/spiegelsee.js'));
 const { default: chapter } = await import(mod('glimmer/content/chapters/spiegelsee.js'));
 const { encodePlace, decodePlace, validatePlace } = await import(mod('glimmer/place-format.js'));
+const { createWater, sourcesOf } = await import(mod('glimmer/sim/water.js'));
 const { solidAt } = await import(mod('glimmer/world/collision.js'));
 const sample = readFileSync(SAMPLE, 'utf8');
 const fresh = () => createLakeScene(prepareSample(sample));
@@ -36,10 +37,18 @@ function operate(scene) {
   assert.equal(scene.act(1, 'agree', { purpose: 'stations', station: 'partnerMark' }).result.reason, 'out_of_reach');
   agree(scene, 1, 'stations', { station: 'mark' });
   assert.equal(scene.view().id, 'schleuse');
-  assert.equal(scene.gates.filter((pos) => solidAt(scene.world, ...pos)).length, 6);
+  assert.ok(scene.gates.every((pos) => solidAt(scene.world, ...pos)));
+  const { world } = scene;
+  const water = createWater({ world, blocks, sources: sourcesOf({ world, places: scene.state().places, edits: scene.state().blockEdits }) });
+  water.settle();
+  assert.equal(water.levelAt(3, 18, 30), 0);
+  assert.equal(water.levelAt(3, 18, 31), 0);
   const delta = agree(scene, 2, 'stations', { station: 'partnerMark' });
   assert.equal(scene.view().id, 'waechter');
-  assert.equal(delta.blocks.length, 6);
+  assert.equal(delta.blocks.length, scene.gates.length);
+  water.changed(delta.blocks);
+  water.settle();
+  assert.ok(water.levelAt(3, 18, 31) > 0, 'Wasser steigt hinter dem Schütz im Ruinenbecken');
   assert.ok(delta.records.some(({ collection, id, value }) =>
     collection === 'story' && id === chapter.id && value.step === 'waechter'));
 }

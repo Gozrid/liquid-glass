@@ -51,7 +51,7 @@ const reversed = (v) => (Array.isArray(v) ? v.map(reversed) : v && typeof v === 
   ? Object.fromEntries(Object.keys(v).reverse().map((k) => [k, reversed(v[k])])) : v);
 
 test('CONTENT und contentOf: ohne Angabe 1, sonst die ganze Zahl aus world.info', () => {
-  assert.equal(M.CONTENT, 3);
+  assert.equal(M.CONTENT, 4);
   assert.equal(M.contentOf({}), 1);
   assert.equal(M.contentOf(null), 1);
   assert.equal(M.contentOf({ records: { world: { info: { name: 'A' } } } }), 1);
@@ -207,13 +207,13 @@ test('validateWorld: info.content 1 bis CONTENT, größer too_new, sonst bad_rec
   assert.equal(validate(withContent(1)).records.world.info.content, 1);
   assert.equal(validate(withContent(2)).records.world.info.content, 2);
   assert.equal(validate(withContent(3)).records.world.info.content, 3);
-  assert.throws(() => validate(withContent(4)), worldError('too_new', 'records.world.info.content'));
+  assert.throws(() => validate(withContent(M.CONTENT + 1)), worldError('too_new', 'records.world.info.content'));
   for (const bad of [0, -2, 1.5, '2', null, true]) assert.throws(() => validate(withContent(bad)), worldError('bad_record', 'records.world.info.content'), String(bad));
   assert.ok(C.WORLD_REASONS.includes('unknown_item'));
   // Datei und Import: ein Stand mit neuerem Inhaltsstand wird als zu neu erkannt
-  assert.throws(() => C.decodeWorld(C.encodeWorld(withContent(4)), { blocks, validatePlace }), worldError('too_new'));
+  assert.throws(() => C.decodeWorld(C.encodeWorld(withContent(M.CONTENT + 1)), { blocks, validatePlace }), worldError('too_new'));
   const lib = libFor(fakeDb(fakeData()));
-  await assert.rejects(lib.importWorld(C.encodeWorld(withContent(4))), (e) => e.code === 'invalid_file' && e.reason === 'too_new');
+  await assert.rejects(lib.importWorld(C.encodeWorld(withContent(M.CONTENT + 1))), (e) => e.code === 'invalid_file' && e.reason === 'too_new');
   await lib.close();
 
   // Inventare: jede Kennung aus ITEMS und jeder Block außer Luft, in Posten und Leiste

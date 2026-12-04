@@ -63,6 +63,9 @@ const SITES = {
   weidenhang: { name: 'Hof Weidenhang', anchor: 'door' },
   lindhain: { name: 'Dorf Lindhain', anchor: 'market' },
   altwald: { name: 'Altwald', anchor: 'eingang' },
+  spiegelsee: { name: 'Spiegelsee', anchor: 'eingang' },
+  kammgebirge: { name: 'Kammgebirge', anchor: 'eingang' },
+  daemmermoor: { name: 'Dämmermoor', anchor: 'eingang' },
   stollen: { name: 'Probestollen', anchor: 'eingang' },
 };
 
@@ -86,6 +89,7 @@ export function journalPins({ actors, actorId, anchors, view }) {
     }
   }
   const goal = hasPos(view?.mark) ? [{ id: 'goal', kind: 'goal', name: view.agree === 'start' ? 'Story-Stein' : view.title, pos: view.mark }] : [];
+  if (hasPos(view?.partnerMark)) goal.push({ id: 'partnerMark', kind: 'goal', name: 'Zweite Station', pos: view.partnerMark });
   const figures = journalActors(actors, actorId);
   const proposal = (view?.agree === 'start' ? figures : []).flatMap(({ id, name }) => {
     const pos = view.votes?.relocate?.[id];
@@ -130,7 +134,7 @@ function historyCard(history, opened, onToggle, recap) {
     }) : h('p', 'Eure abgeschlossenen Stationen erscheinen hier.'));
 }
 
-export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onForm = () => {} } = {}) {
+export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onForm = () => {}, onGift = () => {} } = {}) {
   const button = (text, key, props) => h('button', { type: 'button', dataset: { key }, ...props }, text);
   const body = h('div.glim-journal-body');
   const feedback = h('p.glim-journal-feedback', { role: 'status' });
@@ -185,11 +189,19 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
         purpose === 'start' ? 'Kapitel beginnen' : 'Zustimmen', 'agree', 'story.agree', { ...payload, purpose },
         { class: 'main', 'aria-pressed': String(values?.[data.actorId] === true) })));
     }
+    if (purpose === 'stations') {
+      const current = view.votes?.stations ?? {};
+      const titles = { mark: 'Erste Station', partnerMark: 'Zweite Station' };
+      common.append(votes(figures, Object.fromEntries(Object.entries(current).map(([id, station]) => [id, titles[station]]))),
+        h('div.glim-journal-actions', {}, Object.entries(titles).map(([station, name]) =>
+          act(`${name} bedienen · ${coords(view[station])}`, station, 'story.agree', { ...payload, purpose, station },
+            { 'aria-pressed': String(current[data.actorId] === station) }))));
+    }
     if (purpose === 'encounter' && view.encounter) {
       const fight = view.encounter;
       if (view.peaceful) {
         const values = view.votes?.riddle;
-        common.append(h('h4', 'Wie helft ihr den Wurzeln?'), votes(figures, values, 'Eure Antworten'),
+        common.append(h('h4', view.chapterId === 'altwald' ? 'Wie helft ihr den Wurzeln?' : 'Welche Antwort wählt ihr?'), votes(figures, values, 'Eure Antworten'),
           h('div.glim-journal-actions', {}, fight.choices.map((choice) => act(label(choice), `riddle-${choice}`, 'story.agree',
             { ...payload, purpose: 'riddle', choice }, { 'aria-pressed': String(values?.[data.actorId] === choice) }))));
       } else {
@@ -202,15 +214,19 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
   }
 
   function settings(abilities, peaceful, formActive) {
+    const gifts = { wasserform: 'Wasserform', steinruf: 'Steinruf', lichtsaat: 'Lichtsaat' };
     return h('section.glim-inset.glim-journal-card', {},
       h('div.glim-journal-progress', {}, h('h4', 'Spielweise'),
         act('Friedlich', 'peaceful', 'story.peaceful', { enabled: !peaceful },
           { role: 'switch', 'aria-checked': String(peaceful) })),
-      h('h4', 'Gaben'), h('ul.glim-journal-gifts', {}, [['thread', 'Glimmerfaden'], ['formstab', 'Formstab']].map(([id, name]) =>
+      h('h4', 'Gaben'), h('ul.glim-journal-gifts', {}, [['thread', 'Glimmerfaden'], ['formstab', 'Formstab'], ...Object.entries(gifts)].map(([id, name]) =>
         h('li', { dataset: { ability: id, unlocked: String(Boolean(abilities?.[id])) } }, name,
           h('b', abilities?.[id] ? 'Freigeschaltet' : 'Noch verborgen')))),
       abilities?.formstab ? h('div.glim-journal-actions', {}, button(formActive ? 'Formstab ablegen' : 'Formstab benutzen',
-        'formstab', { 'aria-pressed': String(Boolean(formActive)), onclick: () => onForm() })) : null);
+        'formstab', { 'aria-pressed': String(Boolean(formActive)), onclick: () => onForm() })) : null,
+      h('div.glim-journal-actions', {}, Object.entries(gifts).filter(([id]) => abilities?.[id]).map(([id, name]) =>
+        button(name + (data.gift === id ? ' ablegen' : ' benutzen'), id,
+          { 'aria-pressed': String(data.gift === id), onclick: () => onGift(id) }))));
   }
 
   function render() {
@@ -222,7 +238,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors }) : null;
     const history = page === 'history' ? journalHistory(chapters, records) : null;
     const figures = page === 'chapter' ? journalActors(actors, actorId).map(({ id, kind, name }) => ({ id, kind, name })) : null;
-    const next = JSON.stringify([page, pins, history, figures, page === 'chapter' && [view, target, peaceful, data.formActive, records?.ability]]);
+    const next = JSON.stringify([page, pins, history, figures, page === 'chapter' && [view, target, peaceful, data.formActive, data.gift, records?.ability]]);
     if (signature === next) return;
     signature = next;
     const focus = body.contains(document.activeElement) ? document.activeElement.dataset.key : null;
