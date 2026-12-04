@@ -1,0 +1,96 @@
+// Zwei Uferwege führen vom Hof zur Schleuse und der Steg zum versunkenen Dorf.
+import { comparePos, posKey, worldToPlace } from '../../place-format.js';
+
+export const SPIEGELSEE_ORIGIN = Object.freeze([-12, 12, 16]);
+const SIZE = Object.freeze([25, 16, 29]);
+const FEET = 20;
+const WEST_STATION = [-6, FEET, 28];
+const GATE_Z = 30;
+const gate = [-1, 0, 1].flatMap((x) => [20, 21].map((y) => [x, y, GATE_Z]));
+export const SPIEGELSEE_GATE_BLOCK = 'block.fence';
+export const SPIEGELSEE_GATE_OFFSETS = Object.freeze(gate.map((pos) =>
+  Object.freeze(worldToPlace(WEST_STATION, pos))));
+
+const grid = new Map();
+function put(x, y, z, blockId) {
+  const pos = worldToPlace(SPIEGELSEE_ORIGIN, [x, y, z]);
+  grid.set(posKey(pos), [...pos, blockId]);
+}
+function box([x0, y0, z0], [x1, y1, z1], material) {
+  for (let y = y0; y <= y1; y++) {
+    for (let z = z0; z <= z1; z++) {
+      for (let x = x0; x <= x1; x++) put(x, y, z, `block.${material}`);
+    }
+  }
+}
+
+box([-12, 12, 16], [12, 18, 44], 'stone');
+box([-12, 19, 16], [12, 19, 44], 'grass');
+box([-12, 20, 16], [12, 27, 44], 'air');
+box([-9, 19, 17], [9, 19, 20], 'gravel');
+for (const x of [-7, 5]) box([x, 19, 21], [x + 2, 19, 31], 'gravel');
+
+// Die Schleusenmauer hält die obere Kammer einen Block höher als das Ruinenbecken.
+box([-4, 15, 21], [4, 19, 29], 'air');
+box([-4, 17, 21], [4, 18, 29], 'water');
+box([-8, 14, 31], [8, 19, 42], 'air');
+box([-8, 15, 31], [8, 17, 42], 'water');
+box([-8, 19, 30], [8, 19, 30], 'cobble');
+box([-1, 19, 20], [1, 19, 41], 'plank');
+for (const z of [22, 27, 33, 39]) {
+  for (const x of [-1, 1]) box([x, 13, z], [x, 18, z], 'log');
+}
+
+for (const x of [-7, 7]) {
+  put(x, 20, 29, 'block.barrel');
+  put(x, 21, 29, 'block.lantern');
+}
+for (const x of [-2, 2]) box([x, 20, GATE_Z], [x, 23, GATE_Z], 'cobble');
+box([-2, 22, GATE_Z], [2, 23, GATE_Z], 'cobble');
+for (const [x, y, z] of gate) put(x, y, z, SPIEGELSEE_GATE_BLOCK);
+put(-2, 24, GATE_Z, 'block.lantern');
+put(2, 24, GATE_Z, 'block.lantern');
+put(2, 20, 18, 'block.barrel');
+put(2, 21, 18, 'block.lantern');
+
+// Das Wasser überdeckt die Fundamente und Fenster; der Glockenturm ragt daraus hervor.
+for (const x of [-7, 3]) {
+  box([x, 14, 34], [x + 4, 14, 38], 'cobble');
+  box([x, 15, 36], [x, 17, 38], 'brick');
+  box([x, 15, 38], [x + 4, 17, 38], 'brick');
+  box([x + 3, 17, 33], [x + 4, 17, 35], 'roof');
+}
+for (const x of [-3, 3]) {
+  box([x, 14, 40], [x, 24, 40], 'cobble');
+  put(x, 22, 39, 'block.lantern');
+}
+box([-3, 23, 40], [3, 24, 40], 'cobble');
+box([-2, 25, 40], [2, 25, 40], 'roof');
+put(0, 26, 40, 'block.roof');
+put(0, 22, 40, 'block.lantern');
+
+// Ufertreppen geben nach einem Sturz vom Steg einen Rückweg aus beiden Kammern.
+box([-4, 19, 24], [-4, 19, 26], 'cobble');
+box([8, 18, 39], [8, 18, 41], 'cobble');
+box([7, 17, 39], [7, 17, 41], 'cobble');
+
+const anchors = [
+  ['eingang', 'door', [0, FEET, 16]],
+  ['schleuse-ost', 'path', [6, FEET, 28]],
+  ['schleuse-west', 'path', WEST_STATION],
+  ['story-stein', 'path', [0, FEET, 19]],
+  ['waechter', 'path', [0, FEET, 38]],
+].map(([id, kind, pos]) => Object.freeze({ id, kind, pos: Object.freeze(worldToPlace(SPIEGELSEE_ORIGIN, pos)) }));
+
+const ordered = [...grid.values()].sort(comparePos);
+const palette = Object.freeze(['block.air', ...new Set(ordered.map((cell) => cell[3]).filter((id) => id !== 'block.air'))]);
+const indices = new Map(palette.map((id, i) => [id, i]));
+
+export default Object.freeze({
+  format: 1,
+  id: 'spiegelsee',
+  size: SIZE,
+  palette,
+  cells: Object.freeze(ordered.map(([x, y, z, id]) => Object.freeze([x, y, z, indices.get(id)]))),
+  anchors: Object.freeze(anchors),
+});

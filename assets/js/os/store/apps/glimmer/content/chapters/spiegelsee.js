@@ -1,0 +1,74 @@
+// Was der See vergisst: Oles Spur, zwei Bedienstellen und die Wasserform.
+import { SPIEGELSEE_GATE_BLOCK, SPIEGELSEE_GATE_OFFSETS } from '../places/spiegelsee.js';
+
+const mark = (anchorId) => ({ placeId: 'spiegelsee', anchorId });
+
+function freeze(value) {
+  if (value && typeof value === 'object') {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export default freeze({
+  format: 2,
+  id: 'spiegelsee',
+  name: 'Was der See vergisst',
+  requires: 'altwald',
+  world: { name: 'Was der See vergisst', seed: 20261203, places: [], startItems: {}, abilities: [] },
+  steps: [
+    {
+      id: 'start',
+      title: 'Oles Nachricht',
+      text: { both: 'Ole hat euch eine Nachricht hinterlassen: „Unter dem See läuten Glocken. Folgt meinem Steg zum versunkenen Dorf.“' },
+      mark: mark('story-stein'),
+      agree: 'start',
+      when: null,
+      next: 'schleuse',
+    },
+    {
+      id: 'schleuse',
+      title: 'Die Schleuse am Spiegelsee',
+      text: { both: 'Nehmt je einen Uferweg zu den Hebeln. Bestätigt an beiden Ufern, um das Gatter über dem Wasser zu öffnen.' },
+      mark: mark('schleuse-west'),
+      partnerMark: mark('schleuse-ost'),
+      agree: 'stations',
+      when: null,
+      then: [{ op: 'openPassage', blockId: SPIEGELSEE_GATE_BLOCK, offsets: SPIEGELSEE_GATE_OFFSETS }],
+      next: 'waechter',
+    },
+    {
+      id: 'waechter',
+      title: 'Der Schleusenwächter',
+      text: { both: 'Der Wächter fragt: „Wie schützt ihr das Dorf bei Hochwasser?“ Wechselt euch ab oder entscheidet gemeinsam.' },
+      mark: mark('waechter'),
+      agree: 'encounter',
+      when: null,
+      encounter: {
+        id: 'schleusenwaechter',
+        hits: 2,
+        choices: ['wasser-ableiten', 'wasser-stauen'],
+        answer: 'wasser-ableiten',
+      },
+      next: 'gabe',
+    },
+    {
+      id: 'gabe',
+      title: 'Wasserform',
+      text: { both: 'Die Glocke klingt bis zum Ufer. Nehmt beide die Wasserform an. Mit ihr könnt ihr am Hof eine Quelle setzen.' },
+      mark: mark('waechter'),
+      agree: 'step',
+      when: null,
+      then: [{ op: 'grant', abilityId: 'wasserform' }],
+      next: 'frei',
+    },
+    {
+      id: 'frei',
+      title: 'Die Glocke unter dem See',
+      text: { both: 'Das Dorf ruht wieder. Der Steg bleibt offen und die Wasserform kommt mit euch nach Hause.' },
+      when: null,
+      next: null,
+    },
+  ],
+});
