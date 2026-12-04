@@ -1,0 +1,68 @@
+// Nebel über dem Moor: zwei Moorlichter führen die verlorene Wächterin heim.
+import { DAEMMERMOOR_GATE_OFFSETS } from '../places/daemmermoor.js';
+
+const mark = (anchorId) => ({ placeId: 'daemmermoor', anchorId });
+function freeze(value) {
+  if (value && typeof value === 'object') {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export default freeze({
+  format: 2,
+  id: 'daemmermoor',
+  name: 'Nebel über dem Moor',
+  requires: 'kammgebirge',
+  world: { name: 'Nebel über dem Moor', seed: 20261203, places: [], startItems: {}, abilities: [] },
+  steps: [
+    {
+      id: 'start',
+      title: 'Rufe im Nebel',
+      text: { both: 'Hinter dem alten Steg ruft jemand. Beginnt beide am Story-Stein und folgt den Bohlenwegen zu den Moorlichtern.' },
+      mark: mark('story-stein'),
+      agree: 'start',
+      when: null,
+      next: 'moorlichter',
+    },
+    {
+      id: 'moorlichter',
+      title: 'Zwei Lichter am Torfbecken',
+      text: { both: 'Eine von euch geht ans westliche Licht, die andere ans östliche. Bestätigt an beiden Lichtern, um das Tor zu öffnen.' },
+      mark: mark('moorlicht-west'),
+      partnerMark: mark('moorlicht-ost'),
+      agree: 'stations',
+      when: null,
+      then: [{ op: 'openPassage', blockId: 'block.fence', offsets: DAEMMERMOOR_GATE_OFFSETS }],
+      next: 'waechterin',
+    },
+    {
+      id: 'waechterin',
+      title: 'Die verlorene Wächterin',
+      text: { both: 'Die Former-Wächterin irrt im Schatten. Löst ihn abwechselnd oder weist ihr mit beiden Lichtern den Heimweg.' },
+      mark: mark('waechterin'),
+      agree: 'encounter',
+      when: null,
+      encounter: { id: 'moorwaechterin', hits: 2, choices: ['heimleuchten', 'verbergen'], answer: 'heimleuchten' },
+      next: 'gabe',
+    },
+    {
+      id: 'gabe',
+      title: 'Die Lichtsaat',
+      text: { both: 'Die Wächterin findet heim. Nehmt beide die Lichtsaat an. Ihr Licht hält Schatten fern und hilft Pflanzen zu wachsen.' },
+      mark: mark('waechterin'),
+      agree: 'step',
+      when: null,
+      then: [{ op: 'grant', abilityId: 'lichtsaat' }],
+      next: 'frei',
+    },
+    {
+      id: 'frei',
+      title: 'Licht über dem Torf',
+      text: { both: 'Das Moor liegt still. Die Wächterin bleibt bei den Lichtern. Pflanzt ihre Lichtsaat am Hof.' },
+      when: null,
+      next: null,
+    },
+  ],
+});

@@ -1,0 +1,7 @@
+GLIMMER_URL=http://127.0.0.1:8003 node plan/glimmertal/tests/browser/5moor.mjs
+Node v26.13.1 · Chromium 159.0.8154.6 · Headless · je ein frischer Browserkontext
+Konsole: nichts Unerwartetes
+== 0 bestanden, 0 fehlgeschlagen
+Expected values to be strictly equal:
+
+undefined !== 'fog'

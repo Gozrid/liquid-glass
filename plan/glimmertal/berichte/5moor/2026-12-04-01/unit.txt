@@ -1,0 +1,12 @@
+✔ Bohlenwege verbinden das Hofplateau mit beiden Moorlichtern (30.826833ms)
+✔ Der abgeschlossene Vorgänger schaltet den Kapitelstart frei (54.480458ms)
+✔ Reguläre und friedliche Begegnung ergeben denselben gespeicherten Abschluss (690.334084ms)
+✔ Das Öffnen des Moortors erhält einen selbst gesetzten anderen Block (64.664209ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 996.212958
