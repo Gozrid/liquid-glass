@@ -1,0 +1,78 @@
+// Herz aus Stein: Glimmererz, Förderwinde und der Steinwächter.
+import { KAMMGEBIRGE_GATE } from '../places/kammgebirge.js';
+
+const mark = (anchorId) => ({ placeId: 'kammgebirge', anchorId });
+
+function freeze(value) {
+  if (value && typeof value === 'object') {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export default freeze({
+  format: 2,
+  id: 'kammgebirge',
+  name: 'Herz aus Stein',
+  requires: 'spiegelsee',
+  world: { name: 'Herz aus Stein', seed: 20261203, places: [], startItems: { 'block.lantern': 4 }, abilities: [] },
+  steps: [
+    {
+      id: 'start',
+      title: 'Branniks Auftrag',
+      text: { both: 'Brannik braucht Glimmererz für seine Schmiede. Trefft euch am Story-Stein vor der Tiefmine.' },
+      mark: mark('story-stein'),
+      agree: 'start',
+      when: null,
+      next: 'erzader',
+    },
+    {
+      id: 'erzader',
+      title: 'Die glitzernde Ader',
+      text: { both: 'Am Fuß der Treppe glitzert Glimmererz im Fels. Baut ein Stück ab und stimmt dann beide an der Ader zu.' },
+      mark: mark('erzader'),
+      agree: 'step',
+      when: { op: 'hasItem', itemId: 'block.ore_glimmer', min: 1, who: 'any' },
+      next: 'winde',
+    },
+    {
+      id: 'winde',
+      title: 'Winde und Gegengewicht',
+      text: { both: 'Eine bedient die Winde am Gatter, die andere löst das Gegengewicht am Gangknick. Stimmt an euren Stationen zu.' },
+      mark: mark('winde'),
+      partnerMark: mark('gegengewicht'),
+      agree: 'stations',
+      when: null,
+      then: [{ op: 'openPassage', blockId: 'block.log', offsets: KAMMGEBIRGE_GATE }],
+      next: 'waechter',
+    },
+    {
+      id: 'waechter',
+      title: 'Der Steinwächter',
+      text: { both: 'Ein schwerer Fels drückt auf das Herz des Wächters. Wechselt euch ab oder entscheidet gemeinsam über die Last.' },
+      mark: mark('waechter'),
+      agree: 'encounter',
+      when: null,
+      encounter: { id: 'steinwaechter', hits: 2, choices: ['belasten', 'entlasten'], answer: 'entlasten' },
+      next: 'gabe',
+    },
+    {
+      id: 'gabe',
+      title: 'Das Herz der Former',
+      text: { both: 'Der Steinwächter gibt den Steinruf frei. Nehmt beide an. Ihr könnt damit Gelände anheben und absenken.' },
+      mark: mark('waechter'),
+      agree: 'step',
+      when: null,
+      then: [{ op: 'grant', abilityId: 'steinruf' }],
+      next: 'frei',
+    },
+    {
+      id: 'frei',
+      title: 'Euer Weg zurück',
+      text: { both: 'Das Gatter bleibt offen. Nehmt Branniks Glimmererz mit und probiert den Steinruf unter freiem Himmel aus.' },
+      when: null,
+      next: null,
+    },
+  ],
+});

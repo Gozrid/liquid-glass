@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/assets/icons/icon-192.png">
+  <title>Glimmertal · Tiefmine</title>
+  <style>
+    body { font: 1rem system-ui; margin: 1rem; color: #eee3d1; background: #22232a; }
+    #mine { display: flex; height: min(65vh, 37rem); }
+    button { font: inherit; margin: .25rem .4rem .25rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Tiefmine im Kammgebirge</h1>
+  <p>WASD zum Gehen, Pfeile zum Schauen, Leertaste zum Springen.</p>
+  <div id="mine"></div>
+  <button id="restart">Zum Eingang</button>
+  <button id="gate" aria-pressed="false">Gatter für die Prüfung öffnen</button>
+  <output id="position" aria-live="off"></output>
+  <script type="module" src="./5berg.js"></script>
+</body>
+</html>

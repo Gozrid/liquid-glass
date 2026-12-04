@@ -1,0 +1,9 @@
+{
+  "address": "http://127.0.0.1:8002",
+  "node": "v26.13.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "chromium": "159.0.8154.6",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'worker' !== 'webgl2'\n\n    at file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/5berg/plan/glimmertal/tests/browser/5berg.mjs:35:10",
+  "console": []
+}
