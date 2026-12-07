@@ -1,15 +1,18 @@
-// sounds.js — Glimmertal: Ereignisklänge des Hofs, ganz aus Code. Eigentümer: T. Vertrag: technik.md 11.6 (dazu 11.11 „Anzeige und Klang“).
+// sounds.js — Glimmertal: Ereignisklänge, ganz aus Code. Eigentümer: T. Vertrag: technik.md 11.6 (dazu 11.11 „Anzeige und Klang“)
+// und 16.2 (Klänge für Dorf, Geschichte, Gaben, Wächter, Ballon, Blaupausen, Schatzkiste und Inschrift).
 //
 // Jeder Klang entsteht als kurzer Mono-Puffer aus dem Rechenkern core/forge.js (Oszillatoren, Rauschen, Filter, Hüllkurven, fester
 // Startwert je Name). Es gibt keine Klangdateien. Die Wiedergabe hängt je Stimme Quelle → Pegel → Seite an einen gemeinsamen Ausgang
 // (Lautstärke, weicher Begrenzer: unter 0,6 unverändert, Spitzen bis 0,98). Ohne Audiokontext (Node, vor resume(), Lautstärke 0) zählt alles weiter, es entsteht nur kein Ton.
 //
 // Exporte
-//   SOUNDS = [name…]                  feste Reihenfolge, wächst nur am Ende (Mindestumfang aus 11.6)
+//   SOUNDS = [name…]                  feste Reihenfolge, wächst nur am Ende (Mindestumfang aus 11.6, Anhang 7T aus 16.2)
 //   LOOPS = ['rain', 'water']         Dauerklänge: play(name, { gain }) stellt die Stärke, gain 0 beendet sie
 //   MAX_VOICES = 16 · NEAR = 2 · FAR = 24     Stimmen gleichzeitig · bis NEAR Blöcke volle Stärke · ab FAR still
-//   KIND_SOUND = { [Aktionsart]: name oder null }     jede Aktionsart aus technik.md 8 bis 11
-//   SYSTEM_SOUND = { [cause]: name oder null }        Revisionen ohne Figur: 'sys.day', 'sys.farm', 'sys.trade', 'sim.flush', 'content.2'
+//   KIND_SOUND = { [Aktionsart]: name oder null }     jede Aktionsart aus technik.md 8 bis 16
+//   SYSTEM_SOUND = { [cause]: name oder null }        Revisionen ohne Figur: 'sys.day', 'sys.farm', 'sys.trade', 'sys.content',
+//                                                     'sim.flush', 'content.2' … 'content.5'
+//   MILESTONES = ['story.gift', 'story.chapter', 'story.solve', 'story.step']   Klänge, die der Inhalt einer Revision wählt
 //   soundOf(cause, kind?, detail?) → name oder null
 //     cause   delta.cause. String: Systemrevision ('sys.day' → 'morning', 'sys.trade' → 'coins') oder eine Aktionsart ('farm.till').
 //             Objekt { actorId, actionId } (Aktion): Die Art steht nicht darin, deshalb nennt kind die Aktionsart.
@@ -18,7 +21,16 @@
 //             pet 'gesture', collect 'farm.harvest'.
 //   kindOfDelta(delta) → Aktionsart oder null       rein: Art einer fremden Aktion aus den Sammlungen und Blöcken des Deltas
 //             (das Gastgerät kennt die Art nicht). null bei Ablehnung (nur lastActions) oder wenn nichts eindeutig ist (nur inventory).
-//   soundOfDelta(delta, kind?) → name oder null      soundOf mit Art, sonst über kindOfDelta. Tierstimme aus records.animal.
+//             Mehrdeutige Inhalte (gleiche Sammlungen, gleiche Blöcke) ergeben die erste Art aus AMBIGUOUS.
+//   milestoneOf(delta) → 'story.gift' | 'story.chapter' | 'story.solve' | 'story.step' | null
+//             rein: Fortschritt der Geschichte allein aus dem Inhalt einer Aktionsrevision. Neue Freischaltung (ability) →
+//             story.gift · ein Kapitel erreicht 'frei' → story.chapter · ein Schritt rückt vor und öffnet einen Durchgang
+//             (Blöcke zu Luft, ohne Inventar) → story.solve · sonst ein vorgerückter Schritt → story.step, außer beim Fest
+//             (villageFestival in derselben Revision, Folgejahr 15.4: der Festklang bleibt). Eine abgeschlossene Nebengeschichte
+//             (sideStory[personId].step 'frei', 6D) → story.step. Systemrevisionen null.
+//   soundOfDelta(delta, kind?) → name oder null      Systemrevision: SYSTEM_SOUND. Sonst geht ein Meilenstein (milestoneOf) jeder
+//             Art vor, auch einer Hofaktion, die einen Kapitelschritt erfüllt. Danach soundOf mit Art, ohne Art über kindOfDelta.
+//             Tierstimme aus records.animal. Gastgeberin und Gastgerät mit derselben Art wählen so für dasselbe Delta denselben Klang.
 //   spatial(pos, listener, yaw) → { gain 0…1, pan −1…1, dist }      rein: Stärke und Seite aus Entfernung und Blickrichtung (8.1)
 //   renderSound(name, sampleRate = 48000) → Float32Array             rein und bestimmt: derselbe Name ergibt dieselben Werte
 //   createSounds({ context? }) → sounds
@@ -46,6 +58,11 @@ export const SOUNDS = Object.freeze([
   'animal.chicken', 'animal.goat', 'animal.cow', 'animal.sheep', 'animal.feed', 'hive.collect',
   'craft.make', 'food.eat', 'ship.put', 'coins', 'rest', 'morning', 'thread.hold', 'thread.release',
   'gesture', 'reject', 'ui.tap', 'step', 'rain', 'water',
+  // 7T · Dorf, Geschichte, Gaben, Ballon, Schatzkiste, Inschrift (technik.md 16.2)
+  'village.talk', 'shop.buy', 'village.gift', 'village.quest', 'village.festival',
+  'story.agree', 'story.step', 'story.chapter', 'story.gift', 'story.strike', 'story.solve',
+  'gift.form', 'gift.water', 'gift.stone', 'gift.light', 'blueprint.copy', 'blueprint.place',
+  'balloon', 'cache.open', 'lore.read',
 ]);
 export const LOOPS = Object.freeze(['rain', 'water']);
 export const MAX_VOICES = 16;
@@ -54,7 +71,7 @@ export const FAR = 24;
 
 const ANIMALS = ['chicken', 'goat', 'cow', 'sheep'];
 
-/** Aktionsart → Klang. Jede Art aus technik.md 8 bis 11. null: bewusst still. */
+/** Aktionsart → Klang. Jede Art aus technik.md 8 bis 16. null: bewusst still. */
 export const KIND_SOUND = Object.freeze({
   'block.set': 'block.set', 'block.remove': 'block.remove',                                   // 8.4
   'inventory.bar': 'ui.tap', 'look.set': 'ui.tap',                                            // 9.1
@@ -68,12 +85,41 @@ export const KIND_SOUND = Object.freeze({
   'hive.collect': 'hive.collect',
   'craft.make': 'craft.make', 'craft.start': 'craft.make', 'craft.collect': 'craft.make', 'food.eat': 'food.eat',   // 11.5
   'ship.put': 'ship.put', 'ship.take': 'ship.put', 'order.place': 'coins', 'order.collect': 'ship.put',
+  // 7T: Abschnitte 12 bis 16
+  'village.talk': 'village.talk', 'village.gift': 'village.gift', 'village.quest.accept': 'village.quest',   // 12 · Lindhain
+  'village.quest.complete': 'village.quest', 'village.festival': 'village.festival',
+  'shop.buy': 'shop.buy', 'shop.sell': 'coins', 'chest.put': 'ship.put', 'chest.take': 'ship.put',
+  'story.agree': 'story.agree', 'story.strike': 'story.strike', 'story.peaceful': 'ui.tap', 'form.place': 'gift.form',   // 13
+  'gift.water': 'gift.water', 'gift.stone': 'gift.stone', 'gift.light': 'gift.light',                         // 14
+  'story.travel': 'balloon', 'blueprint.copy': 'blueprint.copy', 'blueprint.place': 'blueprint.place', 'blueprint.remove': 'ui.tap',   // 15
+  'cache.open': 'cache.open', 'lore.read': 'lore.read',                                                       // 16.1
+  'village.side': 'village.quest',                                                                            // 15.4 (6D)
 });
 /** Revisionen ohne Figur (cause als String). */
 export const SYSTEM_SOUND = Object.freeze({
-  'sys.day': 'morning', 'sys.trade': 'coins', 'sys.farm': null, 'sim.flush': null, 'content.2': null,
+  'sys.day': 'morning', 'sys.trade': 'coins', 'sys.farm': null, 'sys.content': null, 'sim.flush': null,
+  'content.2': null, 'content.3': null, 'content.4': null, 'content.5': null,
 });
+/** Fortschritt der Geschichte, den der Inhalt einer Revision trägt (milestoneOf), in absteigendem Vorrang. */
+export const MILESTONES = Object.freeze(['story.gift', 'story.chapter', 'story.solve', 'story.step']);
+/**
+ * Inhalte, die mehrere Aktionsarten gleich schreiben. kindOfDelta liefert die erste Art. Die Gastgeberin reicht die Art mit der
+ * Live-Nachricht weiter (play.js: { type: 'delta', …, kind }), dann wählen beide Geräte denselben Klang.
+ */
+export const AMBIGUOUS = Object.freeze([
+  ['shop.buy', 'shop.sell'],                                  // Inventar und Kasse
+  ['chest.put', 'chest.take'],                                // Inventar und Fach (gleicher Klang)
+  ['gift.stone', 'gift.water', 'gift.light'],                 // eine Zelle wird Luft, ohne Inventar (lower, stop, lift)
+  ['form.place', 'blueprint.place'],                          // mehrere gleiche Blöcke aus dem Inventar
+  ['block.set', 'form.place'],                                // ein einzelner Block aus dem Inventar
+  ['ghost.accept', 'form.place', 'blueprint.place'],          // Blöcke und verschwundene Bauvorschläge
+  ['story.agree', 'story.strike'],                            // Kapitelschritt rückt vor (Sieg über den Wächter)
+]);
 const ANIMAL_KINDS = new Set(['animal.place', 'animal.pet', 'animal.collect']);
+const AIR = 'block.air';
+const TERRAIN = new Set(['block.grass', 'block.dirt', 'block.stone', 'block.sand', 'block.gravel']);
+/** Schrittkennung, mit der jedes Kapitel endet (technik.md 13). */
+const FINAL_STEP = 'frei';
 
 /** Tierart aus 'animal.cow', 'item.animal.cow', 'cow' oder { kind } → Klangname oder null. */
 function animalVoice(detail) {
@@ -127,13 +173,66 @@ export function kindOfDelta(delta) {
     if (blocks.some((b) => b?.blockId === 'block.soil') && !f.crop && !has('inventory')) return 'farm.till';
     return 'farm.harvest';
   }
-  if (blocks.length) return blocks.some((b) => b?.blockId === 'block.air') ? 'block.remove' : 'block.set';
+  // 7T: Abschnitte 12 bis 16
+  if (has('villageFestival')) return 'village.festival';
+  if (has('sideStory')) return 'village.side';
+  if (has('villageQuest')) return val('villageQuest')?.stage === 'completed' ? 'village.quest.complete' : 'village.quest.accept';
+  if (has('villageTalk')) return has('inventory') ? 'village.gift' : 'village.talk';
+  if (has('chest')) return 'chest.put';
+  if (has('cache')) return 'cache.open';
+  if (has('lore')) return 'lore.read';
+  if (has('blueprint')) return val('blueprint') ? 'blueprint.copy' : 'blueprint.remove';
+  if (has('purse') && has('inventory')) return 'shop.buy';
+  if (has('storySettings')) return 'story.peaceful';
+  if (has('story')) {
+    const s = recs.filter((r) => r?.collection === 'story').map((r) => r.value);
+    return s.some((v) => isObj(v?.encounter) && !advanced(v)) ? 'story.strike' : 'story.agree';
+  }
+  if (blocks.length) {
+    const ids = blocks.map((b) => b?.blockId);
+    if (!has('inventory')) {                                                  // Gaben: eine Zelle, kein Verbrauch
+      if (ids.includes('block.water')) return 'gift.water';
+      if (ids.includes('block.lichtsaat')) return 'gift.light';
+      if (ids.length === 1 && (TERRAIN.has(ids[0]) || ids[0] === AIR)) return 'gift.stone';
+    } else if (ids.length > 1 && !ids.includes(AIR)) return ids.every((id) => id === ids[0]) ? 'form.place' : 'blueprint.place';
+    return ids.includes(AIR) ? 'block.remove' : 'block.set';
+  }
+  // Ballon: nur Uhr und Figurenstände in einer Aktionsrevision (technik.md 15.1, move)
+  const own = recs.filter((r) => r && r.collection !== 'lastActions');
+  if (own.length && own.every((r) => r.collection === 'actors' || r.collection === 'clock') && own.some((r) => r.collection === 'actors')) return 'story.travel';
   return null;
 }
-/** Klang einer bestätigten Revision: mit bekannter Art wie soundOf, sonst aus dem Inhalt (kindOfDelta). */
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/**
+ * Kapiteldatensatz eines vorgerückten Schritts: ohne Wahl (votes) und ohne Treffer (encounter), mindestens ein erledigter Schritt,
+ * der aktuelle nicht darunter. Wahl, Treffer und das Versetzen des Startsteins (done noch leer) rücken nicht vor.
+ */
+function advanced(v) {
+  return isObj(v) && !isObj(v.votes) && !isObj(v.encounter) && typeof v.step === 'string'
+    && Array.isArray(v.done) && v.done.length > 0 && !v.done.includes(v.step);
+}
+
+export function milestoneOf(delta) {
+  if (!isObj(delta) || !isObj(delta.cause)) return null;
+  const recs = Array.isArray(delta.records) ? delta.records : [], blocks = Array.isArray(delta.blocks) ? delta.blocks : [];
+  if (recs.some((r) => r?.collection === 'lastActions' && r.value?.accepted === false)) return null;
+  if (recs.some((r) => r?.collection === 'ability' && isObj(r.value))) return 'story.gift';
+  const moved = recs.filter((r) => r?.collection === 'story' && advanced(r.value));
+  const side = recs.some((r) => r?.collection === 'sideStory' && r.value?.step === FINAL_STEP);
+  if (!moved.length) return side ? 'story.step' : null;
+  if (moved.some((r) => r.value.step === FINAL_STEP)) return 'story.chapter';
+  if (!recs.some((r) => r?.collection === 'inventory') && blocks.some((b) => b?.blockId === AIR)) return 'story.solve';
+  if (!side && recs.some((r) => r?.collection === 'villageFestival')) return null;     // Folgejahr-Fest: der Festklang bleibt
+  return 'story.step';
+}
+
+/** Klang einer bestätigten Revision: Meilenstein aus dem Inhalt, sonst mit bekannter Art wie soundOf, ohne Art über kindOfDelta. */
 export function soundOfDelta(delta, kind) {
   if (!delta || typeof delta !== 'object') return null;
   if (typeof delta.cause === 'string' && !Object.hasOwn(KIND_SOUND, delta.cause)) return soundOf(delta.cause);
+  const milestone = milestoneOf(delta);
+  if (milestone) return milestone;
   const k = typeof kind === 'string' ? kind : kindOfDelta(delta);
   const animal = (delta.records || []).find((r) => r?.collection === 'animal')?.value;
   return k ? soundOf({ kind: k }, k, animal) : null;
@@ -386,6 +485,198 @@ const RECIPES = {
       note(K, a, { f, f2: f * 1.5, at, dur: 0.05, attack: 0.003, tau: 0.014, gain: 0.1 + rnd() * 0.08 });
     }
     return loopify(K, K.lp(a, { f: 3000 }), X);
+  },
+
+  // ---------- 7T · Dorf ----------
+  'village.talk': (K) => {            // Gespräch: zwei gemurmelte Silben „hm-hm?“, die zweite fragt nach oben
+    const a = K.buf(0.5);
+    shaped(K, a, { f: 196, f2: 220, dur: 0.15, vib: 0.01, vibF: 7, pts: [[0, 0], [0.025, 1], [0.11, 0.7], [0.15, 0]], lp: 1000, formant: 650, fq: 2, gain: 0.5 });
+    shaped(K, a, { at: 0.2, f: 208, f2: 262, dur: 0.24, vib: 0.012, vibF: 6, pts: [[0, 0], [0.03, 1], [0.17, 0.65], [0.24, 0]], lp: 1100, formant: 720, fq: 2, gain: 0.5 });
+    return K.lp(a, { f: 2200 });
+  },
+  'shop.buy': (K, rnd) => {           // Kauf: zwei Münzen in die Hand, Beutel plumpst, das Ladenglöckchen
+    const a = K.buf(0.78);
+    knock(K, a, rnd, 0, [[1318, 150, 0.24], [1977, 70, 0.06]], { click: 0.05, clickLp: 3500 });
+    knock(K, a, rnd, 0.07, [[1480, 150, 0.22], [2220, 70, 0.05]], { click: 0.05, clickLp: 3500 });
+    hush(K, a, rnd, { at: 0.16, dur: 0.09, color: 'brown', lp: 520, attack: 0.004, tau: 0.03, gain: 0.4 });
+    K.modal(a, { at: 0.25, modes: [[988, 260, 0.3], [2470, 90, 0.05]] });
+    return K.lp(a, { f: 3800 });
+  },
+  'village.gift': (K, rnd) => {       // Geschenk: Papier raschelt, dann eine warme große Terz aufwärts
+    const a = K.buf(0.98);
+    hush(K, a, rnd, { dur: 0.18, color: 'pink', bp: 2200, q: 0.8, attack: 0.01, tau: 0.06, gain: 0.22 });
+    K.grains(a, rnd, { n: 10, t0: 0, t1: 0.16, f0: 1600, f1: 3200, d0: 0.003, d1: 0.008, q: 2, gain: 0.2 });
+    note(K, a, { f: hz(67), at: 0.18, dur: 0.75, attack: 0.012, tau: 0.28, gain: 0.35, over: 0.14 });
+    note(K, a, { f: hz(71), at: 0.33, dur: 0.62, attack: 0.012, tau: 0.28, gain: 0.35, over: 0.14 });
+    return K.lp(a, { f: 3200 });
+  },
+  'village.quest': (K, rnd) => {      // Auftrag: die Feder kratzt zweimal, drei Töne steigen um eine Quarte
+    const a = K.buf(1.02);
+    hush(K, a, rnd, { dur: 0.08, color: 'white', bp: 2800, q: 2, attack: 0.005, tau: 0.03, gain: 0.16 });
+    hush(K, a, rnd, { at: 0.1, dur: 0.07, color: 'white', bp: 3200, q: 2, attack: 0.005, tau: 0.025, gain: 0.13 });
+    [[0.2, 62], [0.34, 67], [0.48, 69]].forEach(([at, m]) => K.modal(a, { at, modes: [[hz(m), 380, 0.3], [hz(m) * 2, 150, 0.08], [hz(m) * 3, 70, 0.025]] }));
+    return K.lp(a, { f: 3400 });
+  },
+  'village.festival': (K, rnd) => {   // Fest: Schellenkranz, vier gezupfte Töne aufwärts und ein Schlussakkord
+    const a = K.buf(1.25);
+    for (const at of [0, 0.14, 0.28, 0.42]) hush(K, a, rnd, { at, dur: 0.08, color: 'white', bp: 3600, q: 1.4, attack: 0.002, tau: 0.03, gain: 0.12 });
+    [[0, 65], [0.1, 69], [0.2, 72], [0.3, 77]].forEach(([at, m]) => K.pluck(a, rnd, { at, f: hz(m), tau: 0.35, bright: 0.45, gain: 0.35 }));
+    for (const m of [65, 69, 72]) K.pluck(a, rnd, { at: 0.45, f: hz(m), tau: 0.55, bright: 0.35, gain: 0.3 });
+    return K.lp(a, { f: 3600 });
+  },
+
+  // ---------- 7T · Geschichte ----------
+  'story.agree': (K, rnd) => {        // Zustimmung: zwei Glimmerglocken im Quintabstand, leiser Schimmer
+    const a = K.buf(0.68);
+    K.modal(a, { modes: [[hz(76), 300, 0.3], [hz(76) * 2.01, 110, 0.06]] });
+    K.modal(a, { at: 0.06, modes: [[hz(83), 280, 0.26], [hz(83) * 2.01, 100, 0.05]] });
+    hush(K, a, rnd, { dur: 0.5, color: 'white', bp: 3000, q: 2, attack: 0.05, tau: 0.15, gain: 0.025 });
+    return K.lp(a, { f: 4000 });
+  },
+  'story.step': (K) => {              // Schritt erfüllt: schwebender Dreiklang in A-Dur steigt auf, oben eine helle Glocke
+    const a = K.buf(1.08);
+    [[69, 0], [73, 0.1], [76, 0.2]].forEach(([m, at]) => {
+      const b = K.buf(0.95 - at);
+      K.osc(b, { f: hz(m), gain: 1, vib: 0.004, vibF: 5.5 });
+      K.osc(b, { f: hz(m) * 2, gain: 0.12 });
+      K.env(b, [[0, 0.01], [0.03, 1], [0.35, 0.45], [0.95 - at, 0.01]]);
+      K.mix(a, b, { at, gain: 0.26 });
+    });
+    K.modal(a, { at: 0.32, modes: [[hz(81), 380, 0.22], [hz(81) * 2, 140, 0.05]] });
+    return K.lp(a, { f: 3600 });
+  },
+  'story.chapter': (K) => {           // Kapitel erfüllt: ein Akkord schwillt an, darüber fünf Glocken bis zur Oktave
+    const a = K.buf(1.3);
+    for (const m of [53, 60, 65, 69]) {
+      const b = K.buf(1.28);
+      K.osc(b, { f: hz(m) * 0.998, gain: 0.5 });
+      K.osc(b, { type: 'triangle', f: hz(m) * 1.002, gain: 0.35, phase: 0.4 });
+      K.env(b, [[0, 0.01], [0.3, 1], [0.9, 0.6], [1.28, 0.01]]);
+      K.mix(a, b, { gain: 0.12 });
+    }
+    [[0, 72], [0.12, 77], [0.24, 81], [0.36, 84], [0.48, 89]].forEach(([at, m]) => K.modal(a, { at, modes: [[hz(m), 420, 0.42], [hz(m) * 2.02, 140, 0.1]] }));
+    return K.lp(a, { f: 3600 });
+  },
+  'story.gift': (K, rnd) => {         // Gabe erhalten: Obertöne gleiten aufwärts, dann blüht ein heller Akkord mit Funkeln
+    const a = K.buf(1.3);
+    const b = K.buf(0.6);
+    K.osc(b, { f: 330, f2: 990, glide: 0.55, gain: 0.6 });
+    K.osc(b, { f: 660, f2: 1980, glide: 0.55, gain: 0.18 });
+    K.env(b, [[0, 0.01], [0.3, 1], [0.6, 0.01]]);
+    K.mix(a, b, { gain: 0.3 });
+    for (const m of [79, 83, 86, 91]) K.modal(a, { at: 0.5, modes: [[hz(m), 520, 0.16], [hz(m) * 2.01, 160, 0.03]] });
+    K.grains(a, rnd, { n: 14, t0: 0.5, t1: 1.1, f0: 2200, f1: 3600, d0: 0.004, d1: 0.01, q: 4, gain: 0.12 });
+    return K.lp(a, { f: 4000 });
+  },
+  'story.strike': (K, rnd) => {       // Wächtertreffer: dumpfer Holzschlag, der Wächter brummt tief zurück
+    const a = K.buf(0.56);
+    knock(K, a, rnd, 0, [[150, 60, 0.6], [340, 28, 0.3], [760, 10, 0.08]], { click: 0.18, clickLp: 1800 });
+    K.modal(a, { at: 0.03, modes: [[98, 260, 0.45], [264, 120, 0.15], [530, 50, 0.05]] });
+    hush(K, a, rnd, { dur: 0.12, color: 'brown', lp: 700, attack: 0.002, tau: 0.04, gain: 0.3 });
+    return K.lp(a, { f: 1800 });
+  },
+  'story.solve': (K, rnd) => {        // Rätsel gelöst: Stein mahlt zur Seite, es klickt, zwei helle Töne aufwärts
+    const a = K.buf(1.05);
+    const g = K.noise(K.buf(0.45), rnd, 'brown');
+    K.bp(g, { f: 320, q: 1.2 });
+    K.trem(g, { f: 14, depth: 0.5 });
+    K.env(g, [[0, 0.01], [0.1, 1], [0.35, 0.7], [0.45, 0.01]]);
+    K.mix(a, K.norm(g, 1), { gain: 0.4 });
+    knock(K, a, rnd, 0.46, [[620, 30, 0.3], [1400, 10, 0.08]], { click: 0.08 });
+    note(K, a, { f: hz(79), at: 0.55, dur: 0.48, attack: 0.006, tau: 0.2, gain: 0.32, over: 0.1 });
+    note(K, a, { f: hz(84), at: 0.66, dur: 0.38, attack: 0.006, tau: 0.18, gain: 0.32, over: 0.1 });
+    return K.lp(a, { f: 3600 });
+  },
+
+  // ---------- 7T · Gaben und Blaupausen ----------
+  'gift.form': (K, rnd) => {          // Formstab: vier weiche Klötze stapeln sich rasch aufwärts, ein Summen trägt sie
+    const a = K.buf(0.7);
+    [330, 392, 466, 554].forEach((f, i) => knock(K, a, rnd, i * 0.07, [[f, 55, 0.45], [f * 2.3, 22, 0.18]], { click: 0.08 }));
+    const b = K.buf(0.5);
+    K.osc(b, { f: 220, f2: 330, glide: 0.4, gain: 1, vib: 0.006, vibF: 9 });
+    K.env(b, [[0, 0.01], [0.15, 1], [0.5, 0.01]]);
+    K.mix(a, b, { gain: 0.12 });
+    return K.lp(a, { f: 2800 });
+  },
+  'gift.water': (K, rnd) => {         // Wasserform: Blasen steigen glucksend auf, dann ein kleiner Platscher
+    const a = K.buf(0.74);
+    for (let i = 0; i < 7; i++) {
+      const f = 300 + i * 70 + rnd() * 40;
+      note(K, a, { f, f2: f * 1.8, at: i * 0.055 + rnd() * 0.015, dur: 0.06, attack: 0.003, tau: 0.02, gain: 0.3 });
+    }
+    hush(K, a, rnd, { at: 0.42, dur: 0.3, color: 'pink', bp: 1400, q: 0.7, attack: 0.004, tau: 0.08, gain: 0.35 });
+    return K.lp(a, { f: 3000 });
+  },
+  'gift.stone': (K, rnd) => {         // Steinruf: tiefes Grollen aus dem Boden, Kiesel rieseln
+    const a = K.buf(0.82);
+    const r = K.noise(K.buf(0.8), rnd, 'brown');
+    K.lp(r, { f: 260 });
+    K.env(r, [[0, 0.01], [0.12, 1], [0.5, 0.5], [0.8, 0.01]]);
+    K.mix(a, K.norm(r, 1), { gain: 0.5 });
+    note(K, a, { f: 62, f2: 48, dur: 0.6, attack: 0.03, tau: 0.25, gain: 0.45 });
+    K.grains(a, rnd, { n: 10, t0: 0.15, t1: 0.65, f0: 600, f1: 1600, d0: 0.005, d1: 0.012, q: 2, gain: 0.22 });
+    return K.lp(a, { f: 1500 });
+  },
+  'gift.light': (K, rnd) => {         // Lichtsaat: ein Glühen steigt sanft auf, darüber feines Funkeln
+    const a = K.buf(0.86);
+    const b = K.buf(0.82);
+    K.osc(b, { f: 587, f2: 880, glide: 0.5, gain: 1, vib: 0.005, vibF: 6 });
+    K.osc(b, { f: 1174, f2: 1760, glide: 0.5, gain: 0.15 });
+    K.env(b, [[0, 0.01], [0.2, 1], [0.5, 0.6], [0.82, 0.01]]);
+    K.mix(a, b, { gain: 0.3 });
+    K.grains(a, rnd, { n: 16, t0: 0.08, t1: 0.7, f0: 2400, f1: 3600, d0: 0.003, d1: 0.008, q: 5, gain: 0.2 });
+    return K.lp(a, { f: 4200 });
+  },
+  'blueprint.copy': (K, rnd) => {     // Blaupause kopieren: ein Abtaster streicht hinauf, zwei Häkchen, Papier legt sich
+    const a = K.buf(0.72);
+    const s = K.noise(K.buf(0.42), rnd, 'pink');
+    K.bp(s, { f: 500, f2: 2600, q: 3 });
+    K.env(s, [[0, 0.01], [0.08, 1], [0.34, 0.8], [0.42, 0.01]]);
+    K.mix(a, K.norm(s, 1), { gain: 0.3 });
+    note(K, a, { f: 1320, at: 0.44, dur: 0.05, attack: 0.002, tau: 0.012, gain: 0.35 });
+    note(K, a, { f: 1760, at: 0.52, dur: 0.05, attack: 0.002, tau: 0.012, gain: 0.35 });
+    hush(K, a, rnd, { at: 0.58, dur: 0.1, color: 'pink', bp: 1800, q: 0.8, attack: 0.008, tau: 0.03, gain: 0.18 });
+    return K.lp(a, { f: 3600 });
+  },
+  'blueprint.place': (K, rnd) => {    // Blaupause setzen: sechs Klötze purzeln abwärts an ihren Platz, ein Glöckchen schließt
+    const a = K.buf(0.96);
+    [520, 470, 420, 370, 320, 280].forEach((f, i) => knock(K, a, rnd, i * 0.075, [[f, 45, 0.45], [f * 2.4, 18, 0.12]], { click: 0.08 }));
+    K.modal(a, { at: 0.5, modes: [[hz(79), 320, 0.25], [hz(79) * 2, 120, 0.05]] });
+    return K.lp(a, { f: 3000 });
+  },
+
+  // ---------- 7T · Ballon, Schatzkiste, Inschrift ----------
+  'balloon': (K, rnd) => {            // Ballonfahrt: der Brenner faucht auf, Wind, ein Ton hebt sich mit
+    const a = K.buf(1.3);
+    const r = K.noise(K.buf(1.25), rnd, 'pink');
+    K.lp(r, { f: 600, f2: 1100 });
+    K.env(r, [[0, 0.01], [0.25, 1], [0.6, 0.7], [1.25, 0.01]]);
+    K.mix(a, K.norm(r, 1), { gain: 0.42 });
+    const t = K.buf(1.1);
+    K.osc(t, { f: 196, f2: 294, glide: 1, gain: 1, vib: 0.004, vibF: 4 });
+    K.osc(t, { type: 'triangle', f: 392, f2: 588, glide: 1, gain: 0.2 });
+    K.env(t, [[0, 0.01], [0.4, 1], [1.1, 0.01]]);
+    K.mix(a, t, { at: 0.15, gain: 0.22 });
+    return K.lp(a, { f: 2400 });
+  },
+  'cache.open': (K, rnd) => {         // Schatzkiste: der Deckel knarrt auf, fällt zurück, darin klimpert es
+    const a = K.buf(1.02);
+    shaped(K, a, { f: 130, f2: 190, dur: 0.3, type: 'sawtooth', vib: 0.08, vibF: 22, pts: [[0, 0], [0.04, 0.8], [0.25, 0.6], [0.3, 0]], lp: 1100, formant: 800, fq: 3, gain: 0.3 });
+    knock(K, a, rnd, 0.32, [[150, 70, 0.5], [360, 30, 0.2]], { click: 0.08 });
+    [[0.42, 1568], [0.5, 2093], [0.57, 1865], [0.66, 2637]].forEach(([at, f]) => knock(K, a, rnd, at, [[f, 200, 0.18], [f * 1.5, 90, 0.05]], { click: 0.03, clickLp: 4000 }));
+    return K.lp(a, { f: 4000 });
+  },
+  'lore.read': (K, rnd) => {          // Inschrift: ein Hauch aus dem Stein, eine alte leere Quinte summt, eine ferne Glocke
+    const a = K.buf(1.12);
+    hush(K, a, rnd, { dur: 0.95, color: 'pink', bp: 1100, q: 1.2, attack: 0.25, tau: 0.4, gain: 0.18 });
+    const b = K.buf(1.08);
+    K.osc(b, { f: 110, gain: 0.6, vib: 0.003, vibF: 3 });
+    K.osc(b, { f: 165, gain: 0.45, vib: 0.003, vibF: 3.4 });
+    K.osc(b, { type: 'triangle', f: 220, gain: 0.2 });
+    K.env(b, [[0, 0.01], [0.3, 1], [0.75, 0.7], [1.08, 0.01]]);
+    K.mix(a, b, { gain: 0.35 });
+    K.modal(a, { at: 0.35, modes: [[hz(81), 500, 0.08], [hz(81) * 2.76, 150, 0.02]] });
+    return K.lp(a, { f: 2600 });
   },
 };
 /** Spitzenpegel je Klang nach dem Normieren: leise Bedienklänge, kräftigere Hofklänge, Dauerklänge darunter. */
