@@ -1414,7 +1414,7 @@ Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte trage
 
 **Stand nach der Lieferung 6FIN (`184eba3`).** [Bericht](berichte/6fin/2026-12-07-03/BERICHT.md)
 
-- Ort `himmelsinseln`: Ursprung `HIMMELSINSELN_ORIGIN = [22, 12, -60]`, Größe 48 × 52 × 44. Unten die Ballonwiese mit dem Talkorb (`korb-tal`), oben fünf Inseln ab y 34 mit Landekorb (`korb-inseln`), zwei Windharfen, Sturmplatz und Krone (`herz`). Neue Blöcke an den Indizes 38 bis 44: `block.cloud`, `block.skystone`, `block.storm`, `block.basket`, `block.envelope`, `block.crown_dim`, `block.crown_glow` (leuchtet mit 13).
+- Ort `himmelsinseln`: Ursprung `HIMMELSINSELN_ORIGIN = [22, 12, -60]`, Größe 48 × 52 × 44. Unten die Ballonwiese mit dem Talkorb (`korb-tal`), oben fünf Inseln ab y 34 mit Landekorb (`korb-inseln`), zwei Windharfen, Sturmplatz und Krone (`herz`). Neue Blöcke an den Indizes 37 bis 43: `block.cloud`, `block.skystone`, `block.storm`, `block.basket`, `block.envelope`, `block.crown_dim`, `block.crown_glow` (leuchtet mit 13).
 - `move` wie in 15.1. Nur Regeln dürfen es liefern, Systeme nicht. Die Partie zeichnet einen Sprung von mehr als acht Blöcken zwischen zwei Ständen ohne Gleiten (`POSE_JUMP` in `play.js`).
 - `story.travel` lehnt in dieser Reihenfolge ab: `invalid`, `locked` (Kapitel nicht spielbar oder `aufstieg` offen), `not_ready`, `out_of_reach` (handelnde Figur nicht am Korb oder die andere weiter als sechs Blöcke entfernt), `no_room`. Die erste Fahrt ist die gemeinsame Zustimmung im Schritt `aufstieg`.
 - `travelUse(chapters, cell, { records, anchor }) → Use | null` (`sim/story.js`) liefert für „Benutzen“ am Korb die Fahrt, im Schritt `aufstieg` die Zustimmung, sonst `{ none: true }`. `play.js` fragt sie vor `useOf`.
@@ -1520,6 +1520,16 @@ Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sin
 ### 16.10 · Stand nach der Lieferung 7T (`43b893e`)
 
 [Bericht](berichte/7t/2026-12-07-01/BERICHT.md). Zehn Szenen: `hof`, `lindhain`, `altwald`, `spiegelsee`, `kammgebirge`, `daemmermoor`, `himmelsinseln`, `hoehle`, `fest`, `abspann`. `sceneOf({ placeId, festival, cave, credits })` wählt die Szene, `placeAt(places, pos)` den Ort. `play.js` bestimmt sie alle zwanzig Bilder für die eigene Figur. Als Höhle gilt die Wildnis außerhalb aller Orte unter einer festen Decke mehr als fünf Blöcke über den Füßen. Zwanzig neue Klangnamen hängen an `SOUNDS`. `KIND_SOUND` kennt alle Aktionsarten der Abschnitte 12 bis 16, `milestoneOf(delta)` erkennt Schritt, Kapitel, Gabe und gelöstes Rätsel aus dem Delta. Ein Fortschritt der Geschichte geht vor den Klang der Aktion. Gehört hat die Klänge noch niemand.
+
+### 16.11 · Stand nach der Lieferung 7W (`44e72eb`)
+
+[Bericht](berichte/7w/2026-12-07-02/BERICHT.md). Generator 2 liegt in `world/features.js` und `world/terrain.js` (`GENERATORS = [0, 1, 2]`). Generator 0 und 1 liefern Zelle für Zelle dasselbe wie zuvor. Die Ortsflächen der Standardwelt samt der Grundfläche der Himmelsinseln stehen fest im Generator, unter den Inseln bleibt das Gelände bis y 33.
+
+- Blöcke hinter denen der Himmelsinseln: `block.former_stone`, `block.former_cache`, `block.former_cache_open`, `block.inscription` und sechs Wiesenpflanzen `block.wild_*`. Spielstände speichern Blockkennungen als Text, die Reihenfolge der Anhänge zwischen Paketen ist für sie unerheblich.
+- `sim/wild.js`: `wildRules` mit `cache.open { pos }` (Ablehnungen `invalid`, `out_of_bounds`, `out_of_reach`, `cache_open`, `nothing_there`, Datensatz `cache['x,y,z'] = { by, tick }`) und `lore.read { pos }` (Datensatz `lore[loreId] = { by, tick }`, schon gelesen wird ohne Datensatz angenommen). Hilfen `wildUse`, `cacheLoot`, `lootText`, `loreAt`, `loreText`, `loreJournal`. `content/lore.js` nennt 14 Inschriften und 10 Beutelisten.
+- `play.js` fragt `wildUse` bei „Benutzen“, meldet Beute und Inschrifttext am HUD (lange Meldungen bleiben länger stehen) und nimmt `generatedWater(meta)` zu den Wasserquellen. Die Wiesenpflanzen zeichnet der deckende Durchgang als Ausschnitt.
+- Neue Welten erhalten Generator 2 erst nach der Lieferung 6P, weil `storyPlacement` in `save/migrations.js` bisher nur Generator 1 annimmt.
+- Messung: Erzeugung 0,14 ms je Teilstück bei 192² (Generator 1: 0,02 ms), Rundgang im Browser ohne Bild über 50 ms. Die Grenzen neuer Welten bleiben bei 192 × 64 × 192. 384² ist rechnerisch möglich (5127 Wasserquellen beim Laden, 54 ms), braucht aber vorher einen Lauf mit zwei Geräten.
 
 ### 16.3 · Weitere Pakete
 

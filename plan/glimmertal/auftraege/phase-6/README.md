@@ -25,6 +25,8 @@ Pakete: [6FIN](6fin.md) · [6S](6s.md) · [6D](6d.md) · [6U](6u.md) · [6P](6p.
 
 ## Liefern
 
+- **Zwischenstände committen.** Committe jeden abgeschlossenen Teilschritt selbst auf deinem Branch (Regeln fertig und rein geprüft, Darstellung fertig, Browserlauf mit Belegen), nicht erst zur Lieferung. Die Integration committet ihre Schritte ebenso laufend.
+- **Laufordner bestehender Prüfungen.** Wiederholst du ein Tor, das nicht zu deinem Paket gehört (etwa `2u`, `4u`, `3ui`), benenne seinen Laufordner vor dem Commit in `<datum>-<paket>-<nr>` um (Beispiel `berichte/4u/2026-12-07-6u-01`). Die Prüfreihe der Integration vergibt dieselben laufenden Nummern, gleichnamige Ordner stoßen beim Zusammenführen zusammen.
 - Vor der Lieferung den aktuellen `main` in deinen Branch zusammenführen und die Prüfungen wiederholen.
 - Commit(s) auf deinem Branch mit Lieferung, Prüfungen, Prüfdaten, Belegen und Bericht. Nichts pushen, nichts veröffentlichen, kein Zugriff auf Dienste außerhalb dieses Rechners.
 - Kein eingecheckter Text enthält den absoluten Heimatpfad (`~` oder relative Pfade). Jeder ausgeführte Lauf behält seinen Ordner unter `plan/glimmertal/berichte/<paket>/<laufkennung>/`.
