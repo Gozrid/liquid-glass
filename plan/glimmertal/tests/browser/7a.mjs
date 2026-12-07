@@ -780,6 +780,7 @@ async function scene7b(A, B) {
   const status = await until(A, () => document.querySelector('.win[data-app="glimmer"] .glim-hud-status.is-on')?.textContent ?? null, null, 3000);
   const time = await dbg(A, (d) => d.time());
   checks.check('Uhr beim Benutzen: Zeit, Tag und Jahreszeit', /Uhr ablesen/.test(hint) && new RegExp(`^${time.label.slice(0, 3)}\\d\\d Uhr, \\S+ · Tag ${time.day} · \\d+\\. (Frühling|Sommer|Herbst|Winter), Jahr \\d+$`).test(status ?? ''), JSON.stringify({ hint, status }));
+  await sleep(400);                                         // Meldung erst ganz eingeblendet (Übergang der Deckkraft)
   await shot(A, 'uhr');
   // Nacht: die Kerze leuchtet auf beiden Geräten
   await dbg(A, async (d) => {
@@ -850,6 +851,13 @@ async function scene7g(A, B) {
   const [table] = await freeCells(A, 1);
   assert.ok(table, 'freie Zelle für den Tisch');
   await placeBlock(pair, A, 'block.table', table, 'Tisch gesetzt');
+  // Erst Nacht (Uhr vorgestellt, Prüfhilfe), dann essen: die Stärke hält vier Minuten, ein Sprung der Uhr danach ließe sie
+  // ablaufen. So zeigt das Bild das eigene Licht im Dunkeln.
+  await dbg(A, async (d) => {
+    const { clockFor, dayLengthOf } = await import(new URL('assets/js/os/store/apps/glimmer/sim/clock.js', document.baseURI).href);
+    d.setClock(clockFor(dayLengthOf(d.records())).tickAt(d.time().day, 22, 0));
+  });
+  for (const p of pair) assert.ok(await until(p, (d) => d.time().hour >= 22, null, 8000), 'Nacht');
   const eatAt = async (p, item, label) => {
     await hold(p, item);
     await face(p, [table[0] + 0.5, table[1] + 0.9, table[2] + 0.5]);
@@ -868,12 +876,6 @@ async function scene7g(A, B) {
   checks.check('gemeinsam am selben Tisch gegessen: beide bekommen den Bonus, auf beiden Geräten', meals.every(Boolean) && JSON.stringify(meals[0]) === JSON.stringify(meals[1]), JSON.stringify(meals[0]));
   const stamina = await dbg(B, (d) => d.records().buff?.[d.actorId]?.kind ?? null);
   checks.check('Stärke „Ausdauer“ bei der anderen', stamina === 'stamina', String(stamina));
-  // Nacht: das eigene Licht im Bild
-  await dbg(A, async (d) => {
-    const { clockFor, dayLengthOf } = await import(new URL('assets/js/os/store/apps/glimmer/sim/clock.js', document.baseURI).href);
-    d.setClock(clockFor(dayLengthOf(d.records())).tickAt(d.time().day, 22, 0));
-  });
-  for (const p of pair) assert.ok(await until(p, (d) => d.time().hour >= 22, null, 8000), 'Nacht');
   await face(B, (await dbg(A, (d) => d.me().pos)).map((v, i) => v + (i === 1 ? 1 : 0)));
   await frames(B, 6);
   await shot(B, 'licht-der-staerke-gast');
@@ -881,8 +883,13 @@ async function scene7g(A, B) {
   const lit = await Promise.all(pair.map((p) => until(p, (d, at) => d.lights().find((l) => l.radius === 12 && Math.hypot(l.pos[0] - at[0], l.pos[2] - at[2]) < 2) ?? null, aPos, 3000)));
   checks.check('Licht der Stärke an der Figur auf beiden Geräten (Punktlicht Reichweite 12 statt des schwachen eigenen Lichts)',
     lit.every((l) => l && l.strength === 0.9), JSON.stringify(lit));
-  const statusOn = await B.page.evaluate(() => !!document.querySelector('.win[data-app="glimmer"] .glim-hud-status.is-on'));
-  checks.check('die Meldung „fehlt die Kraft“ blendet nach kurzer Zeit aus', !statusOn, String(statusOn));
+  // Die Meldung steht je nach Länge gut drei Sekunden (ui/hud.js setStatus), die Szene ist bis hier oft schneller. Darum
+  // bis fünf Sekunden warten. Eine spätere andere Meldung darf stehen, es zählt der Text.
+  const statusB = await until(B, () => {
+    const text = document.querySelector('.win[data-app="glimmer"] .glim-hud-status.is-on')?.textContent?.trim() ?? '';
+    return /fehlt dir die Kraft/.test(text) ? null : text || '(keine Meldung)';
+  }, null, 5000);
+  checks.check('die Meldung „fehlt die Kraft“ blendet nach kurzer Zeit aus', !!statusB, String(statusB));
   metrics.buff7g = { pill, buffs, meals: meals[0] };
 }
 

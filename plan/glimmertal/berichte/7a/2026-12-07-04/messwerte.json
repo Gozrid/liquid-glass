@@ -1,0 +1,115 @@
+{
+  "address": "http://127.0.0.1:8042",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "scenes": [
+    "7b"
+  ],
+  "sounds": [
+    {
+      "label": "Herstellen workbench",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Werkbank gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen plaster.yellow",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen chair",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen clock",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen candle",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "gelber Putz gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Stuhl gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Kerze gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Uhr gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    }
+  ],
+  "steps": [
+    "Szene 7b"
+  ],
+  "chromium": "159.0.8154.6"
+}

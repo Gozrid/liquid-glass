@@ -1,0 +1,29 @@
+env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8042 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7a.mjs 7g 7m
+Node v26.14.0 · Chromium 159.0.8154.6 · ohne Fenster, stumm · zwei Store-Profile, echte Verbindung · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a
+     Szene 7g
+OK   ohne Kraft: Abbauen abgelehnt (no_energy), das HUD nennt den Grund, der Block bleibt auf beiden Geräten — {"res":{"actionId":30,"accepted":false,"reason":"no_energy","rev":83},"status":"Dafür fehlt dir die Kraft – iss etwas oder schlaf dich aus.","sameBlock":["block.gravel","block.gravel"]}
+OK   Tisch gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Tisch gesetzt: auf beiden Geräten gesetzt
+OK   Goldtee am Tisch: „Benutzen“ isst am Tisch (food.eat mit pos) — {"kind":"food.eat","payload":{"itemId":"item.food.golden_tea","pos":[-5,20,34]},"verb":"Essen","what":"Goldtee"}
+OK   Goldtee am Tisch: genau ein Klang je Gerät (food.eat) — [1,1]
+OK   Stärke „Eigenes Licht“ auf beiden Geräten — [{"kind":"light","until":18243},{"kind":"light","until":18243}]
+OK   HUD zeigt die laufende Stärke mit Restzeit — {"glimBuff":"","kind":"light","left":"240","text":"Eigenes Licht · 4:00"}
+OK   Kohlrouladen am selben Tisch: „Benutzen“ isst am Tisch (food.eat mit pos) — {"kind":"food.eat","payload":{"itemId":"item.food.cabbage_rolls","pos":[-5,20,34]},"verb":"Essen","what":"Kohlrouladen"}
+OK   Kohlrouladen am selben Tisch: genau ein Klang je Gerät (food.eat) — [1,1]
+OK   gemeinsam am selben Tisch gegessen: beide bekommen den Bonus, auf beiden Geräten — {"p-16262d0a0c5z4v":{"day":1,"shared":1,"table":"-5,20,34","tick":13443},"p-206w481k0m5m6s":{"day":1,"shared":1,"table":"-5,20,34","tick":13457}}
+OK   Stärke „Ausdauer“ bei der anderen — stamina
+OK   Licht der Stärke an der Figur auf beiden Geräten (Punktlicht Reichweite 12 statt des schwachen eigenen Lichts) — [{"pos":[-4.494004548102222,21.15,36.18399719919922],"radius":12,"strength":0.9},{"pos":[-4.494004548102222,21.15,36.18399719919922],"radius":12,"strength":0.9}]
+FAIL die Meldung „fehlt die Kraft“ blendet nach kurzer Zeit aus — true
+     Szene 7m
+OK   besuchte Flächen (mapSeen) auf beiden Geräten gleich — 96
+OK   Karte im Tagebuch mit Geländebild (Maler fertig)
+OK   Welt ohne Wildnis (Generator 1): kein Reiter „Inschriften“ — false
+OK   Markierung setzen: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   Markierung auf beiden Geräten — [{"by":"p-16262d0a0c5z4v","id":"m83","name":"Pilze am Bach","pos":[-15,20,3],"tick":6255}]
+OK   die andere sieht die Markierung in ihrer Liste — Eigene Markierungen1 von 16Tippe auf die Karte, um eine Stelle zu wählen, oder nimm deine Position.NameMarkierung setzenAn meiner Position1Pilze am Bach-15 / 20 / 334 Blöcke Richtung Norden · gesetzt von der anderen, Tag 1UmbenennenEntfernen
+OK   Markierung umbenennen: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   umbenannt auf beiden Geräten
+OK   Rezept der Freundschaft ohne Ruf gesperrt (Satz für die Werkbank) — Rezept ab gemeinsamem Ruf 7 bei Anselm.
+OK   Steinhälften leuchten nah beieinander auf beiden Geräten — [1,1]
+Konsole: nichts Unerwartetes
+== 22 bestanden, 1 fehlgeschlagen

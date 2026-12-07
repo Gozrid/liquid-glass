@@ -1,0 +1,18 @@
+env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8042 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7a.mjs 7g
+Node v26.14.0 · Chromium 159.0.8154.6 · ohne Fenster, stumm · zwei Store-Profile, echte Verbindung · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a
+     Szene 7g
+OK   ohne Kraft: Abbauen abgelehnt (no_energy), das HUD nennt den Grund, der Block bleibt auf beiden Geräten — {"res":{"actionId":30,"accepted":false,"reason":"no_energy","rev":83},"status":"Dafür fehlt dir die Kraft – iss etwas oder schlaf dich aus.","sameBlock":["block.gravel","block.gravel"]}
+OK   Tisch gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Tisch gesetzt: auf beiden Geräten gesetzt
+OK   Goldtee am Tisch: „Benutzen“ isst am Tisch (food.eat mit pos) — {"kind":"food.eat","payload":{"itemId":"item.food.golden_tea","pos":[-5,20,34]},"verb":"Essen","what":"Goldtee"}
+OK   Goldtee am Tisch: genau ein Klang je Gerät (food.eat) — [1,1]
+OK   Stärke „Eigenes Licht“ auf beiden Geräten — [{"kind":"light","until":18243},{"kind":"light","until":18243}]
+OK   HUD zeigt die laufende Stärke mit Restzeit — {"glimBuff":"","kind":"light","left":"240","text":"Eigenes Licht · 4:00"}
+OK   Kohlrouladen am selben Tisch: „Benutzen“ isst am Tisch (food.eat mit pos) — {"kind":"food.eat","payload":{"itemId":"item.food.cabbage_rolls","pos":[-5,20,34]},"verb":"Essen","what":"Kohlrouladen"}
+OK   Kohlrouladen am selben Tisch: genau ein Klang je Gerät (food.eat) — [1,1]
+OK   gemeinsam am selben Tisch gegessen: beide bekommen den Bonus, auf beiden Geräten — {"p-16262d0a0c5z4v":{"day":1,"shared":1,"table":"-5,20,34","tick":13443},"p-206w481k0m5m6s":{"day":1,"shared":1,"table":"-5,20,34","tick":13457}}
+OK   Stärke „Ausdauer“ bei der anderen — stamina
+OK   Licht der Stärke an der Figur auf beiden Geräten (Punktlicht Reichweite 12 statt des schwachen eigenen Lichts) — [{"pos":[-4.494397655438371,21.15,36.18663052121821],"radius":12,"strength":0.9},{"pos":[-4.494397655438371,21.15,36.18663052121821],"radius":12,"strength":0.9}]
+FAIL die Meldung „fehlt die Kraft“ blendet nach kurzer Zeit aus — {"status":"Dafür fehlt dir die Kraft – iss etwas oder schlaf dich aus.","last":{"r":{"actionId":32,"accepted":true,"reason":null,"rev":89},"e":{"max":100,"value":38},"f":{"mut":5,"fallen":false,"guardians":[],"creatures":[]},"held":null}}
+Konsole: nichts Unerwartetes
+== 12 bestanden, 1 fehlgeschlagen

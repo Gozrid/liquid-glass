@@ -1,0 +1,13 @@
+env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8042 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7a.mjs 7n
+Node v26.14.0 · Chromium 159.0.8154.6 · ohne Fenster, stumm · zwei Store-Profile, echte Verbindung · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a
+     Szene 7n
+OK   neue Welt mit Tageslänge 10 auf beiden Geräten — [10,10]
+OK   Uhr der Welt läuft auf beiden Geräten gleich und schneller als bei 14 (Spielminuten je Sekunde) — {"rate":["2.00","2.00"],"labels":["06:16","06:16"]}
+OK   beide geben sich Namen, beide Geräte kennen sie — [["Lena","Tom"],["Lena","Tom"]]
+OK   Name über der Partnerin: A sieht „Tom“, B sieht „Lena“ — ["Tom","Lena"]
+OK   gesperrtes Stück (Strickjacke) lässt sich nicht anziehen, der Editor nennt die Herkunft — {"before":"hemd","after":"hemd","lock":"locked","hintText":"Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle."}
+     Szene 7n-dorf
+OK   gekauftes Kleidungsstück (Weste) lässt sich anziehen, auf beiden Geräten — ["weste","weste"]
+OK   Dorfgespräch spricht die Figur mit Namen an (pim) — Lena! Ich kann bis zur anderen Seite vom Platz laufen, ohne eine Fuge zu treffen. Heute zähle ich Anläufe als Übung.
+Konsole: nichts Unerwartetes
+== 7 bestanden, 0 fehlgeschlagen
