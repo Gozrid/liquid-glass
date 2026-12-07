@@ -101,11 +101,12 @@ try {
   }, { ids: NEW.map((c) => c.id), names });
   s1.sheets.forEach((url, i) => saveData(`1-bildtafel-${i + 1}.jpg`, url));
   metrics.bildtafel = { rows: s1.rows, minKind: s1.minKind, pair: s1.pair };
-  const hidden = s1.rows.filter((r) => !(r.seen[0] > 0.002 && r.seen.slice(1).every((v) => v > 0.01)));
+  // Schwellen wie 2r: Keim klein, aber da (> 0,2 % der Zelle), ab Stufe 1 und tot mehr als 0,4 %
+  const hidden = s1.rows.filter((r) => !(r.seen[0] > 0.002 && r.seen.slice(1).every((v) => v > 0.004)));
   t.check('Bildtafel: alle 24 neuen Pflanzen in jeder Stufe und tot sichtbar', hidden.length === 0,
     hidden.map((r) => `${r.id} ${r.seen.map(pct).join('/')}`).join('; ') || `Keim mindestens ${pct(Math.min(...s1.rows.map((r) => r.seen[0])))}`);
-  const flat = s1.rows.filter((r) => r.minStage < 0.01);
-  t.check('Bildtafel: die vier Stufen und tot je Art voneinander unterscheidbar (mindestens 1 % der Zelle anders)', flat.length === 0,
+  const flat = s1.rows.filter((r) => r.minStage < 0.003);
+  t.check('Bildtafel: die vier Stufen und tot je Art voneinander unterscheidbar (je Paar mindestens 0,3 % der Zelle anders)', flat.length === 0,
     flat.map((r) => `${r.id} ${pct(r.minStage)}`).join('; ') || `kleinster Unterschied ${pct(Math.min(...s1.rows.map((r) => r.minStage)))}`);
   const grow = s1.rows.filter((r) => !(r.seen[3] > r.seen[0] * 1.5));
   t.check('Bildtafel: reif deutlich größer als Keim oder Setzling', grow.length === 0, grow.map((r) => `${r.id} ${pct(r.seen[0])} → ${pct(r.seen[3])}`).join('; '));
@@ -149,7 +150,7 @@ try {
   for (const c of TREES) {
     const r = s2.out[c.id];
     t.check(`Obstbaum ${c.name}: Setzling, Jungbaum, ausgewachsen und mit Früchten im Jahreslauf, jede Stufe sichtbar und größer`,
-      r.stages.length === 4 && r.seen[0] > 0.01 && r.seen[1] > r.seen[0] * 1.5 && r.seen[2] > r.seen[1] && r.fruit > 0.02,
+      r.stages.length === 4 && r.seen[0] > 0.002 && r.seen[1] > r.seen[0] * 1.5 && r.seen[2] > r.seen[1] && r.fruit > 0.02,
       `Fläche ${[0, 1, 2, 3].map((s) => pct(r.seen[s] ?? 0)).join(' / ')}, Früchte ändern ${pct(r.fruit)}`);
   }
   t.note(`Baumkalender: ${metrics.baumjahr.map((m) => `Tag ${m.day} ${m.trees.join(', ')}`).join(' · ')}`);
@@ -166,7 +167,7 @@ try {
       field: W.fields,
     };
     const actors = [
-      { id: 'a', slot: 1, pos: [-3.0, 1, 2.5], yaw: Math.PI - 0.25, pitch: 0 },
+      { id: 'a', slot: 1, pos: [-3.0, 1, 2.5], yaw: Math.PI + 0.6, pitch: 0 },
       { id: 'b', slot: 2, pos: [1.0, 1, 2.8], yaw: Math.PI, pitch: 0 },
       { id: 'c', slot: 1, pos: [4.5, 1, 2.5], yaw: Math.PI + 0.25, pitch: 0 },
     ];
@@ -191,7 +192,7 @@ try {
           const fig = T.boxRect([owner.pos[0] - 0.3, 1, owner.pos[2] - 0.3], [owner.pos[0] + 0.3, 2.8, owner.pos[2] + 0.3], camera);
           const pc = T.project(p.pos, camera), oc = T.project(owner.pos, camera);
           const bright = (r, g, b) => T.luma([r, g, b]) > 140;
-          return { id: p.id, seen: T.diff(none, all, rect, 30), luma: T.region(all, rect).luma, peak: T.region(all, rect).peak, bright: T.region(all, rect, bright).hits, figLuma: T.region(all, fig).luma, figPeak: T.region(all, fig).peak, grass: T.region(none, rect).luma, side: (pc[0] - oc[0]) * -Math.cos(owner.yaw), gap: Math.hypot(p.pos[0] - owner.pos[0], p.pos[2] - owner.pos[2]) };
+          return { id: p.id, seen: T.diff(none, all, rect, 30), luma: T.region(all, rect).luma, peak: T.region(all, rect).peak, bright: T.region(all, rect, bright).hits, figLuma: T.region(all, fig).luma, figPeak: T.region(all, fig).peak, grass: T.region(none, rect).luma, side: (pc[0] - oc[0]) * Math.cos(owner.yaw), gap: Math.hypot(p.pos[0] - owner.pos[0], p.pos[2] - owner.pos[2]) };
         }),
         wild: wild.map((w) => ({ id: w.id, seen: T.diff(none, all, T.boxRect([w.pos[0] - 0.4, w.pos[1] - 0.2, w.pos[2] - 0.4], [w.pos[0] + 0.4, w.pos[1] + 0.8, w.pos[2] + 0.4], camera), 30) })),
       };

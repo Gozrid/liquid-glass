@@ -767,7 +767,7 @@ export const CROP_LOOK_7F = Object.freeze({
   'crop.tulip': { form: 'cup', leaf: [0.36, 0.6, 0.38], fruit: [0.91, 0.24, 0.36] },
   'crop.chamomile': { form: 'daisy', leaf: [0.46, 0.66, 0.34], fruit: [0.98, 0.96, 0.84], center: [0.98, 0.8, 0.2], size: 0.1 },
   'crop.rhubarb': { form: 'stalks', leaf: [0.3, 0.56, 0.24], fruit: [0.81, 0.27, 0.34] },
-  'crop.cucumber': { form: 'trellis', leaf: [0.3, 0.58, 0.26], fruit: [0.33, 0.59, 0.27], bloom: [0.99, 0.86, 0.2] },
+  'crop.cucumber': { form: 'trellis', leaf: [0.3, 0.58, 0.26], fruit: [0.33, 0.59, 0.27], bloom: [0.99, 0.86, 0.2], big: true },
   'crop.pepper': { form: 'fruitbush', leaf: [0.26, 0.52, 0.24], fruit: [0.89, 0.19, 0.14], hang: true },
   'crop.blueberry': { form: 'fruitbush', leaf: [0.3, 0.5, 0.34], fruit: [0.27, 0.32, 0.67] },
   'crop.melon': { form: 'melon', leaf: [0.34, 0.6, 0.26], fruit: [0.47, 0.69, 0.36] },
@@ -826,12 +826,17 @@ const FORMS_7F = Object.freeze({
     B(at(0, h / 2, 0.14), [0.03, h, 0.03], dark);
     for (let i = 0; i < 2 + 2 * k; i += 1) {
       const y = 0.08 + i * h / (2 + 2 * k), x = (i % 2 ? 1 : -1) * (0.08 + 0.03 * (i % 3));
-      B(at(x, y, 0.12, rotY(i * 0.7)), [0.15, 0.1, 0.03], i % 2 ? leaf : dark);
+      if (look.big) B(at(x * 1.4, y, 0.1, rotY(i * 0.5), rotZ(0.785)), [0.17 + 0.02 * k, 0.17 + 0.02 * k, 0.025], i % 2 ? leaf : dark);   // Gurke: große Blätter
+      else B(at(x, y, 0.12, rotY(i * 0.7)), [0.15, 0.1, 0.03], i % 2 ? leaf : dark);
     }
     if (k === 3) {
       for (const [x, y] of [[-0.15, 0.62], [0.12, 0.48], [-0.05, 0.3], [0.18, 0.75]]) {
         if (look.pod) B(at(x, y, 0.08, rotZ(0.25)), [0.06, 0.17, 0.045], fruit);
-        else { B(at(x, y - 0.04, 0.08), [0.075, 0.24, 0.075], fruit); B(at(x, y - 0.1, 0.04), [0.02, 0.05, 0.02], shade(fruit, 1.3)); }
+        else {
+          B(at(x, y - 0.04, 0.04), [0.085, 0.26, 0.085], fruit);
+          B(at(x, y - 0.04, 0.0), [0.03, 0.2, 0.01], shade(fruit, 1.35));          // heller Streifen
+          B(at(x, y + 0.1, 0.04), [0.03, 0.04, 0.03], dark);
+        }
       }
       for (const [x, y] of [[0.05, 0.86], [-0.2, 0.42]]) B(at(x, y, 0.07), [0.07, 0.07, 0.03], look.bloom);
     }
@@ -1526,6 +1531,8 @@ export function petParts(prop, { walk = 0, phase = 0, time = 0 } = {}) {
     }
     box(at(0, 0.23, 0), [0.22, 0.17 * breathe, 0.34], look.body);
     box(at(0, 0.22, -0.16), [0.16, 0.13, 0.06], look.belly);
+    // Funkelflecken auf dem Rücken: am Tag golden, nachts leuchtend
+    for (const [x, z, s] of [[-0.05, -0.06, 0.05], [0.06, 0.04, 0.04], [-0.03, 0.12, 0.035]]) box(at(x, 0.315 * breathe, z, rotY(0.785)), [s, 0.012, s], look.glow, night ? 1 : 0.35);
     const head = at(0, 0.38, -0.19, rotX(sleep ? 0.35 : -0.05 * Math.sin(t * 0.9)));
     box(head, [0.25, 0.2, 0.2], look.body);
     box(chain(head, translate(0, -0.05, -0.12)), [0.11, 0.08, 0.08], look.belly);
@@ -1534,7 +1541,7 @@ export function petParts(prop, { walk = 0, phase = 0, time = 0 } = {}) {
     for (const sx of [-1, 1]) {
       const ear = chain(head, translate(sx * 0.075, 0.12, 0.01), rotZ(-sx * (0.15 + droop)));
       box(chain(ear, translate(0, 0.04, 0)), [0.075, 0.1, 0.045], look.body);
-      box(chain(ear, translate(0, 0.1, 0)), [0.06, 0.04, 0.046], look.dark, 0.05);
+      box(chain(ear, translate(0, 0.1, 0)), [0.06, 0.04, 0.046], night ? look.glow : look.dark, night ? 0.9 : 0.05);
       box(chain(ear, translate(0, 0.035, -0.024)), [0.04, 0.06, 0.005], look.belly);
     }
     face(head, 0.065, 0.025, 0.1);
@@ -1542,7 +1549,7 @@ export function petParts(prop, { walk = 0, phase = 0, time = 0 } = {}) {
     const tail = at(0, 0.26, 0.16, rotY(wag), rotX(0.95));
     box(chain(tail, translate(0, 0, 0.15)), [0.13, 0.13, 0.3], look.body);
     box(chain(tail, translate(0, 0, 0.33)), [0.14, 0.14, 0.09], look.glow, 1);
-    if (night) box(chain(tail, translate(0, 0, 0.33)), [0.32, 0.32, 0.3], look.glow, 1, { alpha: wild ? 0.32 : 0.2, add: true });
+    if (night) box(chain(tail, translate(0, 0, 0.33)), [0.28, 0.28, 0.26], look.glow, 1, { alpha: wild ? 0.26 : 0.16, add: true });
     top = 0.6;
   } else if (kind === 'pet.moth') {
     const flap = sleep ? 0.15 : Math.sin(t * (wild ? 10 : 8)) * 0.55 + 0.25;
@@ -1562,7 +1569,7 @@ export function petParts(prop, { walk = 0, phase = 0, time = 0 } = {}) {
       const wingH = at(sx * 0.04, 0.02, 0.08, rotZ(sx * flap * 0.8), translate(sx * 0.11, 0, 0));
       box(wingH, [0.2, 0.012, 0.15], shade(look.glow, 0.85), 0.45);
     }
-    if (night) box(at(0, 0, 0), [0.5, 0.36, 0.5], look.glow, 1, { alpha: wild ? 0.3 : 0.18, add: true });
+    if (night) box(at(0, 0, 0), [0.42, 0.26, 0.42], look.glow, 1, { alpha: wild ? 0.2 : 0.1, add: true });
     top = 0.25;
   } else {
     const breathe = 1 + 0.04 * Math.sin(t * 2);
@@ -1586,7 +1593,7 @@ export function petParts(prop, { walk = 0, phase = 0, time = 0 } = {}) {
     box(chain(head, translate(0, -0.01, -0.115)), [0.04, 0.03, 0.02], [0.86, 0.42, 0.5], 0.2);
     for (const sx of [-1, 1]) box(chain(head, translate(sx * 0.1, 0.07, 0.02)), [0.05, 0.05, 0.03], shade(look.belly, 0.85), glowBase);
     face(head, 0.05, 0.03, 0.06, 0.85);
-    if (night) box(at(0, 0.35, 0.1), [0.42, 0.18, 0.42], look.glow, 1, { alpha: wild ? 0.26 : 0.14, add: true });
+    if (night) box(at(0, 0.38, 0.1), [0.3, 0.12, 0.3], look.glow, 1, { alpha: wild ? 0.2 : 0.1, add: true });
     top = 0.5;
   }
   if (wild) {
