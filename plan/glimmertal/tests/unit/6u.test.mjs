@@ -272,14 +272,15 @@ test('Karte zeigt Himmelsinseln und Ballon, Verlauf zeigt Finale und Folgejahr',
   const anchors = [
     { placeId: 'weidenhang', id: 'door', pos: [0, 20, 0] },
     { placeId: 'weidenhang', id: 'ballon', pos: [6, 20, 2] },
-    { placeId: 'himmelsinseln', id: 'korb', pos: [40, 58, 40] },
-    { placeId: 'himmelsinseln', id: 'landeplatz', pos: [41, 58, 42] },
-    { placeId: 'himmelsinseln', id: 'krone', pos: [50, 62, 50] },
+    // Ankernamen des gelieferten Orts (6FIN): Talkorb auf der Ballonwiese, Landekorb auf den Inseln
+    { placeId: 'himmelsinseln', id: 'korb-tal', pos: [27, 20, -25] },
+    { placeId: 'himmelsinseln', id: 'korb-inseln', pos: [31, 45, -40] },
+    { placeId: 'himmelsinseln', id: 'herz', pos: [62, 54, -54] },
   ];
   const pins = journal.journalPins({ actors: {}, actorId: 'a', anchors, view: null });
   assert.deepEqual(pins.map(({ kind, name, pos }) => [kind, name, pos.join()]), [
-    ['place', 'Hof Weidenhang', '0,20,0'], ['sky', 'Himmelsinseln', '41,58,42'],
-    ['balloon', 'Ballon · Hof Weidenhang', '6,20,2'], ['balloon', 'Ballon · Himmelsinseln', '40,58,40'],
+    ['place', 'Hof Weidenhang', '0,20,0'], ['sky', 'Himmelsinseln', '31,45,-40'],
+    ['balloon', 'Ballon · Hof Weidenhang', '6,20,2'], ['balloon', 'Ballon · Himmelsinseln', '27,20,-25'],
   ]);
   const given = journal.journalPins({ actors: {}, actorId: 'a', anchors, view: null, balloon: [{ pos: [1, 2, 3] }] });
   assert.deepEqual(given.filter((p) => p.kind === 'balloon').map((p) => [p.name, p.pos.join()]), [['Ballon', '1,2,3']]);

@@ -60,7 +60,7 @@ async function setup(page) {
       actorId: 'a', actors: { a: { pos: [2.5, 20, 2.5] }, b: { pos: [4.5, 20, 3.5] } }, chapters,
       anchors: [{ placeId: 'weidenhang', id: 'door', pos: [0, 20, 0] }, { placeId: 'weidenhang', id: 'ballon', pos: [8, 20, 6] },
         { placeId: 'lindhain', id: 'market', pos: [-21, 20, -40] },
-        { placeId: 'himmelsinseln', id: 'korb', pos: [30, 58, -20] }, { placeId: 'himmelsinseln', id: 'landeplatz', pos: [32, 58, -18] }],
+        { placeId: 'himmelsinseln', id: 'korb-tal', pos: [27, 20, -25] }, { placeId: 'himmelsinseln', id: 'korb-inseln', pos: [31, 45, -40] }],
       records: { story, storySettings: { main: { peaceful: false } }, look: { a: DEFAULT_LOOKS[1], b: DEFAULT_LOOKS[2] },
         ability: { thread: { from: 'prolog' }, formstab: { from: 'altwald' } }, blueprint: {},
         inventory: { a: { items: { 'block.plank': 9, 'block.stone': 2 } } } },

@@ -103,7 +103,7 @@ const SITES = {
   spiegelsee: { name: 'Spiegelsee', anchor: 'eingang' },
   kammgebirge: { name: 'Kammgebirge', anchor: 'eingang' },
   daemmermoor: { name: 'Dämmermoor', anchor: 'eingang' },
-  himmelsinseln: { name: 'Himmelsinseln', anchor: 'landeplatz', kind: 'sky' },
+  himmelsinseln: { name: 'Himmelsinseln', anchor: 'korb-inseln', kind: 'sky' },
   stollen: { name: 'Probestollen', anchor: 'eingang' },
 };
 /** Anker, die den Ballon tragen (Kennung beginnt mit ballon oder korb). Die Partie kann die Orte auch selbst als balloon übergeben. */
