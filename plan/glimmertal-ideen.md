@@ -18,8 +18,11 @@ Wichtige Begegnungen mit Bewohnern laufen als kleine animierte Szene statt nur i
 - **Daten.** Szenen sind wie Dialoge und Kapitel JS-Datentabellen mit Schritten: Kamera, Bewegung, Geste, Text, Warten, Entscheidung. Alles entsteht im Code, ohne Bild- oder Tondateien.
 - **Geräte.** Auf Tablet und Handy bleibt der Text lesbar, ein Tippen führt weiter.
 
+**Entschieden am 07.12.2026**
+
+- Ist eine Spielerin beim Start einer Szene weit weg, wird sie an den Ort der Szene teleportiert.
+- Gesehene Szenen lassen sich im Tagebuch wiederholen.
+
 **Offene Fragen**
 
 - Mit welchen Szenen fangen wir an, etwa Heddas Empfang in der Bruchlandung oder der Wurzelwächter?
-- Was passiert, wenn eine Spielerin weit weg ist: wird sie herangeholt, wartet die Szene oder sieht sie nur eine?
-- Lassen sich gesehene Szenen im Tagebuch wiederholen?
