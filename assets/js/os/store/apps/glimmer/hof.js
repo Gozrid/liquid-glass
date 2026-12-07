@@ -22,14 +22,20 @@
 //   hintOf(use) → String                                     Text für hud.setHint
 //   propsOf({ records, today, weather }) → [prop…]                    Felder, Pflanzen und laufende Aufträge für renderer.draw (11.9)
 //   animalProps({ records, tick }) → [prop…]                 Tiere an ihrem Ort zur Uhr tick (ändert sich je Bild)
+//   shadowsAtNight(records, minute) → Boolean                Nacht 21:00–6:00, Bruchlandung erledigt, „Friedlich“ aus
+//   shadowPropsOf({ records, world, hof }) → [{ kind: 'shadow', pos }…]   bis zu SHADOW_MAX Schatten über freien Hofbeeten
+//       Reine Darstellung (5F-Schatten): beide Geräte leiten die Liste aus records.field und der Blockwelt ab. Beete in
+//       Schlüsselreihenfolge, nur in der Ortsbox hof = { origin, place: { size } }, Boden block.soil oder block.soil_sown mit
+//       Luft darüber, ohne Lichtsaat im Wirkradius (lightSeedNear) und mindestens SHADOW_GAP Blöcke vom vorigen Schatten.
 //   dateOf({ day, seed }) → { day, season, dayOfSeason, year, weather }            für hud.setDate und die Darstellung
-//   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1
+//   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1 · SHADOW_MAX = 3 · SHADOW_GAP = 3
 
 import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, stageOf, animalPose, weatherOf, wetsFields } from './content/farm.js';
 import { itemDef } from './content/items.js';
 import { CHEST_BLOCK } from './content/blocks.js';
 import { stationOf, toolOf } from './content/recipes.js';
 import { calendarOf } from './sim/clock.js';
+import { lightSeedNear } from './sim/farm.js';
 
 export const ANIMAL_RADIUS = 0.7;
 export const ANIMAL_LIFT = 0.45;
@@ -148,6 +154,35 @@ export function propsOf({ records = {}, today = 0, weather = 'sun' } = {}) {
     if (Array.isArray(s?.pos)) props.push({ kind: 'job', pos: s.pos, ready: s.ready <= today });
   }
   return props;
+}
+
+export const SHADOW_MAX = 3;
+export const SHADOW_GAP = 3;
+const NIGHT_FROM = 21 * 60, NIGHT_TO = 6 * 60;
+
+export function shadowsAtNight(records = {}, minute = 0) {
+  return (minute >= NIGHT_FROM || minute < NIGHT_TO)
+    && !!records.story?.prolog?.done?.includes('bruchlandung')
+    && records.storySettings?.main?.peaceful !== true;
+}
+
+/** Höchstens SHADOW_MAX auseinanderliegende, freie Hofbeete ohne Lichtsaat im Wirkradius. Gleiche Eingaben, gleiche Liste. */
+export function shadowPropsOf({ records = {}, world, hof } = {}) {
+  if (!world || !Array.isArray(hof?.origin) || !Array.isArray(hof?.place?.size)) return [];
+  const { origin, place: { size } } = hof;
+  const shadows = [];
+  for (const id of Object.keys(records.field ?? {}).sort()) {
+    const pos = records.field[id]?.pos;
+    if (!Array.isArray(pos) || pos.length !== 3 || !pos.every((n, i) => Number.isInteger(n) && n >= origin[i] && n < origin[i] + size[i])) continue;
+    const [x, y, z] = pos;
+    if (shadows.some(({ pos: p }) => Math.hypot(p[0] - x, p[2] - z) < SHADOW_GAP)) continue;
+    const ground = world.getBlock(x, y, z);
+    if ((ground !== 'block.soil' && ground !== 'block.soil_sown') || world.getBlock(x, y + 1, z) !== 'block.air') continue;
+    if (lightSeedNear(world, pos)) continue;
+    shadows.push({ kind: 'shadow', pos: [x, y, z] });
+    if (shadows.length === SHADOW_MAX) break;
+  }
+  return shadows;
 }
 
 export function animalProps({ records = {}, tick = 0 } = {}) {
