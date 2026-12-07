@@ -19,6 +19,9 @@
 // gültiges, anderes Aussehen. Jede Auswahl ruft figure.setLook mit dem neuen Aussehen.
 // Fläche [data-glim-ui][data-view="avatar"], Gruppen role="radiogroup" mit data-field (Feld aus LOOK_FIELDS), Wahlknöpfe mit
 // data-value; Knöpfe data-act: random · cancel · save. Tastatur: Tab von Gruppe zu Gruppe, Pfeile wählen in der Gruppe, Esc bricht ab.
+// Aufbau (7U-Editor): .glim-av-side hält oben .glim-av-intro (Titel, Name, Vorschau) und unten .glim-av-dock (Hinweis und Knöpfe).
+// Die Knöpfe und der ganze Hinweis bleiben in jeder Fenstergröße ohne Rollen sichtbar, die Auswahl rollt in ihrem Bereich.
+// Fokusfolge: Name, Zufall, Abbrechen, Speichern, dann je Gruppe der gewählte Knopf.
 //
 // mountGestureWheel(root, { gestures = GESTURES, onPick(kind), onClose }) → { open(), close(), isOpen(), dispose }
 //   Zeigt die Gesten im Kreis mit Namen und Zeichen. Wahl mit Maus, Touch, Pfeiltasten und Eingabe oder Ziffern 1–9. Nach der
@@ -110,7 +113,8 @@ style('glimmer-avatar', `
   touch-action: manipulation; -webkit-user-select: none; user-select: none; container-type: size; }
 .glim-av-in { display: grid; grid-template-columns: minmax(220px, 36%) 1fr; gap: 18px; width: 100%; max-width: 1040px; margin: 0 auto; box-sizing: border-box;
   padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px)); }
-.glim-av-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 0; align-self: start; }
+.glim-av-side, .glim-av-intro, .glim-av-dock { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.glim-av-dock { gap: 8px; }
 .glim-av-side h2 { margin: 0; font-size: 24px; font-weight: 700; }
 .glim-av-side p { margin: 0; font-size: 13.5px; color: rgba(246, 241, 228, .75); }
 .glim-av-stage { position: relative; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; background: radial-gradient(70% 55% at 50% 38%, rgba(255, 236, 196, .3), transparent 72%), rgba(0, 0, 0, .22);
@@ -176,19 +180,33 @@ style('glimmer-avatar', `
   box-shadow: 0 0 0 1px rgba(255, 226, 166, .45); }
 .glim-nametag[hidden] { display: none; }
 .glim-av-foot { display: flex; flex-wrap: wrap; gap: 8px; }
-.glim-av-foot button { flex: 1 1 120px; padding: 0 18px; }
+.glim-av-foot button { flex: 1 1 0; min-width: min-content; padding: 0 10px; }
 .glim-av-foot button.main { background: #f3c76b; color: #1b2a36; border-color: #f3c76b; }
 .glim-av-foot button.main:not(:disabled):hover { background: #ffd98a; }
+/* 7U-Editor: Hinweis und Fußzeile (.glim-av-dock) bleiben stehen, nur die Auswahl rollt. Breit: zwei Spalten, links rollt der
+   obere Teil (Vorschau schrumpft zuerst), rechts die Auswahl. Schmal: alles rollt in einer Spalte, die Fußzeile haftet unten. */
 @container (min-width: 701px) {
-  .glim-av-in { height: 100%; }
-  .glim-av-side, .glim-av-main { min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-  .glim-av-stage { flex: none; max-height: 47cqh; }
-  .glim-av-main { padding: 3px; margin: -3px; }
+  .glim-av-in { height: 100%; grid-template-rows: minmax(0, 1fr); }
+  .glim-av-side { min-height: 0; }
+  .glim-av-intro, .glim-av-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px; margin: -3px; }
+  .glim-av-intro { flex: 1 1 auto; }
+  .glim-av-dock { flex: none; }
+  .glim-av-stage { flex: 0 1 auto; min-height: 96px; max-height: 47cqh; }
+}
+@container (min-width: 701px) and (max-height: 460px) {
+  .glim-av-in { gap: 14px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .glim-av-side, .glim-av-intro { gap: 8px; }
 }
 @container (max-width: 700px) {
-  .glim-av-in { grid-template-columns: 1fr; }
-  .glim-av-side { position: static; }
-  .glim-av-stage { aspect-ratio: auto; height: 260px; }
+  .glim-av { scroll-padding-bottom: 136px; }
+  .glim-av-in { display: flex; flex-direction: column; align-self: flex-start; gap: 14px; min-height: 100%; padding-bottom: 0; }
+  .glim-av-side { display: contents; }
+  .glim-av-intro, .glim-av-main { flex: none; }
+  .glim-av-main { order: 1; }
+  .glim-av-dock { order: 2; position: sticky; bottom: 0; z-index: 1; margin: auto calc(-18px - env(safe-area-inset-right, 0px)) 0 calc(-18px - env(safe-area-inset-left, 0px));
+    padding: 10px calc(18px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
+    background: #1b3344; box-shadow: 0 -1px rgba(255, 232, 180, .3), 0 -8px 18px rgba(0, 0, 0, .25); }
+  .glim-av-stage { aspect-ratio: auto; height: clamp(160px, 40cqh, 260px); }
 }
 
 .glim-wheel { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(6, 10, 18, .42);
@@ -347,12 +365,12 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
   const el = h('div.glim-av', { dataset: { glimUi: '', view: 'avatar' }, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Figur gestalten' },
     h('div.glim-av-in',
       h('div.glim-av-side',
-        h('h2', 'Deine Figur'),
-        h('div.glim-av-name', h('label', { for: 'glim-av-name' }, 'Name'), nameInput, nameNote),
-        stage,
-        h('p', 'So sieht dich deine Mitspielerin im Tal.'),
-        hint,
-        h('div.glim-av-foot', btn('random', 'Zufall'), btn('cancel', 'Abbrechen'), saveButton)),
+        h('div.glim-av-intro',
+          h('h2', 'Deine Figur'),
+          h('div.glim-av-name', h('label', { for: 'glim-av-name' }, 'Name'), nameInput, nameNote),
+          stage,
+          h('p', 'So sieht dich deine Mitspielerin im Tal.')),
+        h('div.glim-av-dock', hint, h('div.glim-av-foot', btn('random', 'Zufall'), btn('cancel', 'Abbrechen'), saveButton))),
       h('div.glim-av-main', groups.map((g) => g.group))));
   root.append(el);
   readName();

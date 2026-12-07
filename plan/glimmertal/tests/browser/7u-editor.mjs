@@ -151,8 +151,18 @@ const measureEditor = (p) => p.page.evaluate(([win, GEO]) => {
   }).map((e) => e.className + ' ' + e.scrollWidth + '>' + e.clientWidth);
   const small = [...av.querySelectorAll('button, input')].map((b) => ({ b, r: box(b) })).filter(({ r }) => r.w < 44 || r.h < 44)
     .map(({ b, r }) => (b.dataset.act || b.dataset.value || b.dataset.field) + ' ' + Math.round(r.w) + '×' + Math.round(r.h));
+  // Namensfeld beim Öffnen ganz sichtbar und zuoberst; Titel, Name und Vorschau überdecken sich nicht mit der Auswahl
+  const name = av.querySelector('input[data-field="name"]');
+  const nameBox = box(name);
+  const parts = [...av.querySelector('.glim-av-side').children].filter((e) => !e.matches('.glim-av-dock')).flatMap((e) => (getComputedStyle(e).display === 'contents' ? [...e.children] : [e]));
+  const main = box(av.querySelector('.glim-av-main'));
+  const overlap = parts.flatMap((e) => [...e.children, e]).filter((e) => !e.matches('.glim-av-dock, .glim-av-dock *')).map((e) => ({ e, r: box(e) }))
+    .filter(({ r }) => r.w > 0 && r.h > 0 && Math.min(r.r, main.r) - Math.max(r.l, main.l) > 1 && Math.min(r.b, main.b) - Math.max(r.t, main.t) > 1)
+    .map(({ e }) => e.className || e.tagName);
   return {
     editor: round(box(av)), window: round(box(document.querySelector(win + ' .glim'))), foot,
+    name: { ...round(nameBox), shown: inside(nameBox, clip(name)), top: onTop(name, nameBox) }, overlap,
+    stage: round(box(av.querySelector('.glim-av-stage'))),
     hint: { text: hint.textContent, scrollHeight: hint.scrollHeight, clientHeight: hint.clientHeight, ...round(box(hint)), lines },
     scrollers, wide, small, layout: getComputedStyle(av.querySelector('.glim-av-in')).gridTemplateColumns,
   };
@@ -223,6 +233,8 @@ async function editorAt(p, size) {
   m.start = await measureEditor(p);
   const footOk = (x) => x.foot.every((b) => b.shown && b.top && b.w >= 44 && b.h >= 44);
   t.check(`${P}Zufall, Abbrechen, Speichern ganz sichtbar und zuoberst, ohne Rollen`, footOk(m.start), J(m.start.foot));
+  t.check(`${P}Namensfeld beim Öffnen ganz sichtbar und zuoberst, nichts überdeckt die Auswahl`, m.start.name.shown && m.start.name.top && m.start.overlap.length === 0,
+    J({ name: m.start.name, overlap: m.start.overlap }));
   await shot(p, size, 'editor');
   // Tipp auf das gesperrte Stück: Playwright rollt es in den Blick, wie eine Spielerin es tut
   const lockedBtn = `${AV} [data-field="top"] [data-value="strickjacke"]`;

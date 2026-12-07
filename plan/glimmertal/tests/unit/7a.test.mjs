@@ -332,7 +332,9 @@ test('7B · Gliederung: Inventar mit Blockgruppen, Herstelltafel mit Gruppenreih
   assert.match(HUD, /h\('h5\.glim-inv-sub', \{ dataset: \{ blockGroup: p\.id \} \}, p\.name\)/);
   assert.match(PANELS, /dataset: \{ act: 'group', group: g\.id \}, 'aria-pressed'/);
   assert.match(PANELS, /export const CRAFT_GROUP_MIN = 12;/);
-  assert.match(PANELS, /\.glim-pan-groups \{ flex: none; display: flex; flex-wrap: wrap;/, 'Reihe bricht um: kein waagrechter Überlauf');
+  // 7U-Editor: Raster gleich breiter Felder statt flex-wrap; es bricht weiter um, die Mindestbreite ist auf die Reihe begrenzt
+  assert.match(PANELS, /\.glim-pan-groups \{ flex: none; display: grid; grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, [\d.]+em\), 1fr\)\);/,
+    'Reihe bricht um: kein waagrechter Überlauf, gleich breite Felder');
   assert.match(EDITOR, /groupIds\(palette, blocks\)\.flatMap/);
   // Werkbank: Rezepte verteilen sich auf mehrere Gruppen, also erscheint die Reihe
   const R = await import(mod('glimmer/content/recipes.js'));
