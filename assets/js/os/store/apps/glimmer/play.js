@@ -48,6 +48,7 @@ import { SEED_SOURCES, cropOfSeed, weatherOf } from './content/farm.js';
 import { createWorld } from './world/chunks.js';
 import { moveBody, BODY, raycast } from './world/collision.js';
 import { createSimulation, baseRules, formRules, giftRules } from './sim/actions.js';
+import { blueprintRules } from './sim/building.js';
 import { farmRules, farmSystem, hiveSites } from './sim/farm.js';
 import { craftRules } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
@@ -82,7 +83,7 @@ const OWN_GLOW = { radius: 6, strength: 0.45 };
 const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußpunkt
 const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
-const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival'];
+const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'sideStory'];
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
   'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal'];
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
@@ -94,7 +95,7 @@ const GIFT_HINTS = { wasserform: 'Wasserform · Quelle setzen / stoppen', steinr
   lichtsaat: 'Lichtsaat · Auf Gras pflanzen / aufnehmen' };
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
-const RULES = { ...baseRules, ...formRules, ...giftRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules };
+const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules };
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
@@ -146,7 +147,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const byAnchor = new Map(anchors.map((a) => [a.placeId + '/' + a.id, a.pos]));
   const anchor = (placeId, id) => byAnchor.get(placeId + '/' + id) ?? null;
   const hasStory = !!(placement || checkpoint.records.story?.prolog);
-  const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places }) : null;
+  const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places, records: () => rec }) : null;
   const config = { ...WORLD.config, village, hives: hiveSites(places) };
   // Wasser ist abgeleitet: Jedes Gerät rechnet es aus den Quellen der Welt und hält es mit jeder Blockänderung aktuell.
   const water = createWater({ world, blocks, sources: sourcesOf({ world, places, edits: checkpoint.blockEdits }) });
@@ -407,7 +408,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!panel) return null;
     if (panel.kind === 'village') {
       const state = { records: rec, clock: { tick: lastTick } };
-      const festival = atFestival() ? villageFestival(lastTick) : null;
+      const festival = atFestival() ? villageFestival(lastTick, rec) : null;
       const conversation = villageConversation(state, panel.personId, actorId);
       const blueprint = panel.personId === 'hedda' && conversation
         ? (chestPlanUnlocked(rec) ? 'Bauplan für die Gemeinschaftstruhe freigeschaltet. Ihr baut sie an der Werkbank.' : CHEST_PLAN_HINT)
@@ -614,7 +615,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (target && atFestival()) {
       const market = village.marketAt();
       if (target.hit[0] === market[0] && target.hit[2] === market[2]) {
-        return { panel: 'village', personId: null, verb: 'Mitfeiern', what: villageFestival(lastTick).name };
+        return { panel: 'village', personId: null, verb: 'Mitfeiern', what: villageFestival(lastTick, rec).name };
       }
     }
     const day = today();
@@ -624,7 +625,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     });
   }
   function atFestival() {
-    if (!village || !villageFestival(lastTick)) return false;
+    if (!village || !villageFestival(lastTick, rec)) return false;
     const market = village.marketAt();
     const pos = cur[actorId].pos;
     return market && Math.hypot(market[0] + 0.5 - pos[0], market[1] + 0.5 - pos[1] - BODY.eye,
@@ -958,7 +959,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         panel = null;
       }
       else if (lastTick !== dialogTick) {
-        if (villageFestival(lastTick)?.id !== villageFestival(dialogTick)?.id) refreshPanel();
+        if (villageFestival(lastTick, rec)?.id !== villageFestival(dialogTick, rec)?.id) refreshPanel();
         dialogTick = lastTick;
       }
     }
