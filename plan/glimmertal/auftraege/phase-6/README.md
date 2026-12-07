@@ -2,7 +2,7 @@
 
 Du übernimmst ein Arbeitspaket des Spiels „Glimmertal“: ein Koop-3D-Blockspiel für genau zwei, gebaut als mehrteilige fableOS-Store-App ohne Framework, ohne Build, ohne Bild- und Klangdateien. Alles Sichtbare und Hörbare entsteht aus Code. Die Integration (I, die Hauptsitzung) führt deine Lieferung zusammen. Arbeite selbständig bis zum Prüftor deines Pakets.
 
-Pakete: [6FIN](6fin.md) · [6S](6s.md) · [6D](6d.md) · [6U](6u.md) · [6P](6p.md)
+Pakete: [6FIN](6fin.md) · [6S](6s.md) · [6D](6d.md) · [6U](6u.md) · [6P](6p.md) · [6I-Store](6i-store.md)
 
 ## Rahmen für alle Pakete
 
