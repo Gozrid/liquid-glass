@@ -653,7 +653,9 @@ try {
   const last = await save(b, a);
   await leave(a);
   await leave(b);
-  // Wie beim Rollenwechsel: beim Verlassen schreibt jedes Gerät noch einen Schnappschuss, beide tragen denselben Kopf
+  // Wie beim Rollenwechsel schreibt jedes Gerät beim Verlassen noch einen Schnappschuss. Hier geht der Gast A zuerst: die
+  // Gastgeberin B überführt danach Uhr und Figuren in eine Revision, die A nicht mehr erreicht. A hält dann den gemeinsam
+  // gesicherten Kopf, B einen darauf folgenden; beim nächsten Beitritt gleicht der Abgleich das aus.
   const kept = await both([a, b], (p) => shelved(p, worldId));
   const [download] = await Promise.all([b.page.waitForEvent('download', { timeout: 30000 }),
     node(b, `.glim-world[data-world="${worldId}"] [data-act="export-world"]`).click()]);
@@ -662,8 +664,9 @@ try {
   const text = fs.readFileSync(exported, 'utf8');
   const state = decodeWorld(text, codec);
   const hash = await hashState(state);
-  check('Musterwelt 0.95 · Export aus dem Startmenü trägt den Kopf, den beide Geräte nach dem gemeinsamen Sichern und Verlassen halten',
-    kept.every((h) => h && h.rev === state.rev && h.hash === hash) && state.rev >= last.rev && state.worldId === worldId,
+  check('Musterwelt 0.95 · Export aus dem Startmenü trägt Bs Kopf nach dem gemeinsamen Sichern und Verlassen, A hält den gesicherten oder denselben',
+    kept[1]?.rev === state.rev && kept[1]?.hash === hash && state.worldId === worldId && state.rev >= last.rev
+    && [last, kept[1]].some((h) => h.rev === kept[0]?.rev && h.hash === kept[0]?.hash),
     `gemeinsam gesichert ${last.rev}/${last.hash.slice(0, 12)}, A ${kept[0]?.rev}/${kept[0]?.hash?.slice(0, 12)}, B ${kept[1]?.rev}/${kept[1]?.hash?.slice(0, 12)}, `
     + `Datei ${state.rev}/${hash.slice(0, 12)}`);
   const expect = {
