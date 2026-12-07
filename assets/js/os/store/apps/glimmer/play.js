@@ -869,6 +869,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   // Ein Gericht mit Stärke schreibt records.buff (gespiegelt). Tempo wirkt in der Simulation der Gastgeberin (sim/actions.js),
   // Ausdauer in den Regeln (Graben, Hacken, Gießen), Licht als Punktlicht an der Figur (frame), die Anzeige mit Restzeit im HUD.
   // Essen am Tisch: hof.js nennt den Tisch im Blick (food.eat mit pos). Ohne Kraft lehnt block.remove mit no_energy ab (HUD).
+  let lastLights = [];             // Punktlichter des letzten Bilds (Prüfhaken lights)
   function buffFrame() {
     const b = buffOf(rec, actorId, lastTick);
     hud.setBuff(b ? { kind: b.kind, name: BUFF_NAME[b.kind] ?? '', left: (b.until - lastTick) / 20 } : null);
@@ -896,6 +897,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const story = storyPlace(placeAt(places, (poses[actorId] ?? poses[ids[0]]).pos));
     return { stone: stoneGlow({ distance, story }) };
   }
+  let lastStone = {};             // Leuchten der Steinhälften im letzten Bild (Prüfhaken stone)
 
   function act(name) {
     if (viewOpen() || rec.rest[actorId]) return;            // wer im Bett liegt, steht erst auf
@@ -1290,6 +1292,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const heldOf = (id, p) => (id === actorId ? mineHeld : p.held ?? null);
     // Die ausgeblendete eigene Figur bleibt in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
     const stone = stoneOf(poses);
+    lastStone = stone;
     const actors = Object.entries(poses).map(([id, p]) => ({
       id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
       look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
@@ -1319,6 +1322,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (glow) lights.push({ pos: [p.pos[0], p.pos[1] + HAND, p.pos[2]], ...glow });
     }
     for (const t of threads) lights.push({ pos: t.target, ...THREAD_LIGHT });
+    lastLights = lights;
     const marks = targetMarks(ziel);
     for (const g of Object.values(rec.ghost)) marks.push({ pos: g.pos, kind: 'ghost', blockId: g.blockId, mine: g.by === actorId });
     // Den Leuchtpunkt einer gezeichneten Figur setzt die Darstellung selbst. Ist die eigene Figur ausgeblendet, setzt ihn die Partie.
@@ -1510,6 +1514,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       chapter: () => chapter?.id ?? null,
       block: (x, y, z) => world.getBlock(x, y, z),
       light: (x, y, z) => world.lightAt(x, y, z),
+      lights: () => lastLights.map((l) => ({ pos: [...l.pos], radius: l.radius, strength: l.strength })),   // 7G
+      stone: () => lastStone.stone ?? null,                    // 7M
       rev: () => sim.readState().rev,
       tick: () => lastTick,
       time: () => worldClock().timeOf(lastTick),

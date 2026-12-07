@@ -22,7 +22,7 @@ import { board, click, face, hud, openSaved, select } from './2i-hof-hilfen.mjs'
 
 await assertServer();
 const wanted = process.argv.slice(2).filter((a) => /^7[a-z]$/.test(a));
-const scenes = new Set(wanted.length ? wanted : ['7k', '7f', '7n', '7b']);
+const scenes = new Set(wanted.length ? wanted : ['7k', '7f', '7n', '7b', '7g', '7m']);
 const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
 const run = runDir('7a', day);
 const checks = tally();
@@ -827,6 +827,123 @@ async function scene7b(A, B) {
 }
 
 // =====================================================================================================================
+// 7G · Küche, Werkzeug, Vorkommen
+// Prüfhilfen: Goldtee (Licht) und Kohlrouladen (Ausdauer) und ein Tisch im Gepäck, beide Figuren ohne Kraft (sonst Küche, Feld
+// und ein langer Tag).
+const KIT_7G = { 'item.food.golden_tea': 1, 'item.food.cabbage_rolls': 1, 'block.table': 1 };
+async function scene7g(A, B) {
+  const pair = [A, B];
+  await Promise.all(pair.map((p, i) => walk(p, MEADOW[i])));
+  // Ohne Kraft: Abbauen lehnt ab, das HUD sagt warum
+  const ground = await dbg(B, (d) => { const [x, y, z] = d.me().pos.map(Math.floor); return [x + 2, y - 1, z]; });
+  await face(B, [ground[0] + 0.5, ground[1] + 0.99, ground[2] + 0.5]);
+  assert.ok(await until(B, (d, c) => d.target()?.hit?.join() === c.join(), ground), 'Ziel zum Abbauen');
+  const before = await dbg(B, (d) => d.lastResult()?.actionId ?? -1);
+  await canvas(B).click();
+  const res = await until(B, (d, prev) => { const r = d.lastResult(); return r && r.actionId !== prev ? r : null; }, before, 4000);
+  const status = await until(B, () => document.querySelector('.win[data-app="glimmer"] .glim-hud-status.is-on')?.textContent?.trim() || null, null, 2000);
+  const sameBlock = await Promise.all(pair.map((p) => dbg(p, (d, c) => d.block(...c), ground)));
+  checks.check('ohne Kraft: Abbauen abgelehnt (no_energy), das HUD nennt den Grund, der Block bleibt auf beiden Geräten',
+    res?.accepted === false && res.reason === 'no_energy' && /Kraft/.test(status ?? '') && sameBlock[0] === sameBlock[1] && sameBlock[0] !== 'block.air',
+    JSON.stringify({ res, status, sameBlock }));
+  // Tisch setzen, Goldtee am Tisch (Licht), Kohlrouladen am selben Tisch (Ausdauer, gemeinsam gegessen)
+  const [table] = await freeCells(A, 1);
+  assert.ok(table, 'freie Zelle für den Tisch');
+  await placeBlock(pair, A, 'block.table', table, 'Tisch gesetzt');
+  const eatAt = async (p, item, label) => {
+    await hold(p, item);
+    await face(p, [table[0] + 0.5, table[1] + 0.9, table[2] + 0.5]);
+    const u = await until(p, (d, c) => { const x = d.use(); return x?.kind === 'food.eat' && x.payload?.pos?.join() === c.join() ? x : null; }, table, 3000);
+    checks.check(`${label}: „Benutzen“ isst am Tisch (food.eat mit pos)`, !!u, JSON.stringify(u ?? await dbg(p, (d) => d.use())));
+    await oneSound(pair, 'food.eat', () => confirmed(p, () => p.page.keyboard.press('KeyQ')), label);
+  };
+  await eatAt(A, 'item.food.golden_tea', 'Goldtee am Tisch');
+  const me = await dbg(A, (d) => d.actorId);
+  const buffs = await Promise.all(pair.map((p) => until(p, (d, id) => d.records().buff?.[id] ?? null, me, 4000)));
+  checks.check('Stärke „Eigenes Licht“ auf beiden Geräten', buffs.every((b) => b?.kind === 'light') && buffs[0].until === buffs[1].until, JSON.stringify(buffs));
+  const pill = await until(A, () => { const e = document.querySelector('.win[data-app="glimmer"] [data-glim-buff]'); return e && !e.hidden ? { ...e.dataset, text: e.textContent.trim() } : null; }, null, 3000);
+  checks.check('HUD zeigt die laufende Stärke mit Restzeit', pill?.kind === 'light' && /^Eigenes Licht · \d+:\d\d$/.test(pill.text), JSON.stringify(pill));
+  await eatAt(B, 'item.food.cabbage_rolls', 'Kohlrouladen am selben Tisch');
+  const meals = await Promise.all(pair.map((p) => until(p, (d) => { const m = d.records().meal ?? {}; const v = Object.values(m); return v.length === 2 && v.every((x) => Number.isSafeInteger(x.shared)) ? m : null; }, null, 4000)));
+  checks.check('gemeinsam am selben Tisch gegessen: beide bekommen den Bonus, auf beiden Geräten', meals.every(Boolean) && JSON.stringify(meals[0]) === JSON.stringify(meals[1]), JSON.stringify(meals[0]));
+  const stamina = await dbg(B, (d) => d.records().buff?.[d.actorId]?.kind ?? null);
+  checks.check('Stärke „Ausdauer“ bei der anderen', stamina === 'stamina', String(stamina));
+  // Nacht: das eigene Licht im Bild
+  await dbg(A, async (d) => {
+    const { clockFor, dayLengthOf } = await import(new URL('assets/js/os/store/apps/glimmer/sim/clock.js', document.baseURI).href);
+    d.setClock(clockFor(dayLengthOf(d.records())).tickAt(d.time().day, 22, 0));
+  });
+  for (const p of pair) assert.ok(await until(p, (d) => d.time().hour >= 22, null, 8000), 'Nacht');
+  await face(B, (await dbg(A, (d) => d.me().pos)).map((v, i) => v + (i === 1 ? 1 : 0)));
+  await frames(B, 6);
+  await shot(B, 'licht-der-staerke-gast');
+  const aPos = await dbg(A, (d) => d.me().pos);
+  const lit = await Promise.all(pair.map((p) => until(p, (d, at) => d.lights().find((l) => l.radius === 12 && Math.hypot(l.pos[0] - at[0], l.pos[2] - at[2]) < 2) ?? null, aPos, 3000)));
+  checks.check('Licht der Stärke an der Figur auf beiden Geräten (Punktlicht Reichweite 12 statt des schwachen eigenen Lichts)',
+    lit.every((l) => l && l.strength === 0.9), JSON.stringify(lit));
+  const statusOn = await B.page.evaluate(() => !!document.querySelector('.win[data-app="glimmer"] .glim-hud-status.is-on'));
+  checks.check('die Meldung „fehlt die Kraft“ blendet nach kurzer Zeit aus', !statusOn, String(statusOn));
+  metrics.buff7g = { pill, buffs, meals: meals[0] };
+}
+
+// =====================================================================================================================
+// 7M · Karte und Geschichte
+async function scene7m(A, B) {
+  const pair = [A, B];
+  await Promise.all(pair.map((p, i) => walk(p, MEADOW[i])));
+  const seen = await Promise.all(pair.map((p) => until(p, (d) => d.records().mapSeen?.main ?? null, null, 6000)));
+  checks.check('besuchte Flächen (mapSeen) auf beiden Geräten gleich', seen.every(Boolean) && JSON.stringify(seen[0]) === JSON.stringify(seen[1]), String(seen[0]?.ground?.length));
+  // Tagebuch, Karte: Bild fertig, Stelle wählen, markieren
+  await A.page.keyboard.press('KeyJ');
+  await node(A, journal).waitFor();
+  await command(A, 'tab-map').click();
+  const ready = await A.page.waitForFunction((w) => document.querySelector(`${w} .glim-journal-frame`) && !document.querySelector(`${w} [data-view="map-pending"]`), WIN, { timeout: 20000 }).then(() => true, () => false);
+  checks.check('Karte im Tagebuch mit Geländebild (Maler fertig)', ready);
+  const lore = await command(A, 'tab-lore').isVisible();
+  checks.check('Welt ohne Wildnis (Generator 1): kein Reiter „Inschriften“', lore === false, String(lore));
+  await shot(A, 'karte');
+  const frame = A.page.locator(`${WIN} .glim-journal-frame`);
+  const box = await frame.boundingBox();
+  await A.page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.5);
+  const name = command(A, 'map-mark-name');
+  await name.fill('Pilze am Bach');
+  await oneSound(pair, 'ui.tap', () => confirmed(A, () => command(A, 'map-mark').click()), 'Markierung setzen');
+  const marks = await Promise.all(pair.map((p) => until(p, (d) => { const m = Object.values(d.records().mapMark ?? {}); return m.length ? m : null; }, null, 4000)));
+  checks.check('Markierung auf beiden Geräten', marks.every((m) => m?.length === 1 && m[0].name === 'Pilze am Bach'), JSON.stringify(marks[0]));
+  await shot(A, 'markierung');
+  await command(A, 'close').click();
+  // Die andere sieht sie im Tagebuch
+  await B.page.keyboard.press('KeyJ');
+  await node(B, journal).waitFor();
+  await command(B, 'tab-map').click();
+  const listB = await until(B, (d, w) => document.querySelector(`${w} [data-view="marks"]`)?.textContent ?? null, WIN, 4000);
+  checks.check('die andere sieht die Markierung in ihrer Liste', /Pilze am Bach/.test(listB ?? ''), listB ?? '');
+  await shot(B, 'markierung-gast');
+  // Umbenennen bei der anderen
+  const id = marks[0][0].id;
+  await command(B, `map-rename-${id}`).click();
+  await command(B, 'map-rename-name').fill('Steinpilze');
+  await oneSound(pair, 'ui.tap', () => confirmed(B, () => command(B, 'map-rename-save').click()), 'Markierung umbenennen');
+  const renamed = await Promise.all(pair.map((p) => until(p, (d, i) => d.records().mapMark?.[i]?.name === 'Steinpilze', id, 4000)));
+  checks.check('umbenannt auf beiden Geräten', renamed.every(Boolean));
+  await command(B, 'close').click();
+  // Rezeptsperre der Freundschaft: Honigmilch an der Werkbank gesperrt (Anselm hat noch keinen Ruf)
+  const locked = await dbg(A, async (d) => {
+    const { friendRecipeLock } = await import(new URL('assets/js/os/store/apps/glimmer/sim/village.js', document.baseURI).href);
+    return friendRecipeLock('recipe.food.honey_milk', d.records());
+  });
+  checks.check('Rezept der Freundschaft ohne Ruf gesperrt (Satz für die Werkbank)', /Ruf/.test(locked), locked);
+  const stones = await Promise.all(pair.map((p) => until(p, (d) => d.stone(), null, 3000)));
+  checks.check('Steinhälften leuchten nah beieinander auf beiden Geräten', stones.every((v) => v > 0.5 && v <= 1) && stones[0] === stones[1], JSON.stringify(stones));
+  const bPos = await dbg(B, (d) => d.me().pos);
+  await dbg(B, (d) => d.look(0, 0));
+  await face(A, [bPos[0], bPos[1] + 1.2, bPos[2]]);
+  await frames(A, 6);
+  await shot(A, 'steinhaelften');
+  metrics.map7m = { seenBytes: seen[0]?.ground?.length ?? 0, marks: marks[0] };
+}
+
+// =====================================================================================================================
 const closedLogs = [];
 /** Je Szene ein frisches Paar Store-Profile (die vorigen schließen, ihre Konsole bleibt im Protokoll). */
 async function freshPair(tag, { touchB = false } = {}) {
@@ -861,6 +978,21 @@ try {
     for (const inv of Object.values(file.world.records.inventory)) for (const [id, n] of Object.entries(KIT_7B)) inv.items[id] = (inv.items[id] || 0) + n;
     await start(A, B, JSON.stringify(file), file.world.worldId);
     await scene7b(A, B);
+  }
+  if (scenes.has('7g')) {
+    const [A, B] = await freshPair('7g');
+    const file = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
+    // Prüfhilfen: Gerichte mit Stärke und ein Tisch im Gepäck, beide Figuren ohne Kraft
+    for (const inv of Object.values(file.world.records.inventory)) for (const [id, n] of Object.entries(KIT_7G)) inv.items[id] = (inv.items[id] || 0) + n;
+    file.world.records.energy = Object.fromEntries(Object.keys(file.world.records.inventory).map((id) => [id, { value: 0, max: 100 }]));
+    await start(A, B, JSON.stringify(file), file.world.worldId);
+    await scene7g(A, B);
+  }
+  if (scenes.has('7m')) {
+    const [A, B] = await freshPair('7m');
+    const file = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
+    await start(A, B, JSON.stringify(file), file.world.worldId);
+    await scene7m(A, B);
   }
   if (scenes.has('7f')) {
     const [A, B] = await freshPair('7f');
