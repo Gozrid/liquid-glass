@@ -15,6 +15,7 @@
 //       Use = { kind, payload, verb, what? }                 Aktion für request(kind, payload)
 //           | { panel: 'crate' | 'chest', pos, verb }        Versandkiste oder Gemeinschaftstruhe öffnen
 //           | { panel: 'craft', pos, station, verb }         Herstelltafel an der Station öffnen
+//           | { panel: 'clock', pos, verb }                  Uhr ablesen (7B, Anzeige in play.js)
 //           | { none: true }                                 hier gibt es heute nichts mehr zu tun (Tier schon gestreichelt)
 //       verb und what sind die Worte für den Hinweis am Fadenkreuz („Gießen“, „Säen · Möhrensaat“).
 //       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
@@ -32,7 +33,7 @@
 
 import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, stageOf, animalPose, weatherOf, wetsFields } from './content/farm.js';
 import { itemDef } from './content/items.js';
-import { CHEST_BLOCK } from './content/blocks.js';
+import { CHEST_BLOCK, isClock } from './content/blocks.js';
 import { stationOf, toolOf } from './content/recipes.js';
 import { calendarOf } from './sim/clock.js';
 import { lightSeedNear } from './sim/farm.js';
@@ -103,6 +104,7 @@ export function useOf({ target = null, animal = null, waterCell = null, held = n
     if (id === 'block.bed') return { kind: 'rest.start', payload: { pos }, verb: 'Schlafen' };
     if (id === CHEST_BLOCK) return { panel: 'chest', pos, verb: 'Truhe öffnen' };
     if (id === 'block.crate') return { panel: 'crate', pos, verb: 'Kiste öffnen' };
+    if (isClock(id)) return { panel: 'clock', pos, verb: 'Uhr ablesen' };          // 7B: Zeit, Tag und Jahreszeit (play.js · readClock)
     const station = stationOf(id);
     if (station) return { panel: 'craft', pos, station, verb: 'Herstellen', what: station.name };
     if (id === 'block.trough') {

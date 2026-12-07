@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { registerHooks } from 'node:module';
 import { APPS, mod } from '../lib.mjs';
 import { placed, fallState, scene, bySlot } from '../browser/pages/7k-fixture.mjs';
 
@@ -227,4 +228,97 @@ test('7F · Säen, Düngen, Glimmerwesen gewinnen, streicheln, Mitbringsel: ein 
     { collection: 'pet', id: a.id, value: { kind: 'pet.fox', mood: 4, since: 1, petted: 2 } }] };
   assert.equal(S.kindOfDelta(collect), 'pet.collect');
   assert.equal(oneSound(collect, 'pet.collect'), 'farm.harvest');
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// 7N · Namen, Kleidung, Tageslänge und 7B · Baustoffe und Möbel (Bericht 7N „Für die Integration“, Bericht 7B „Offene Punkte“)
+// ---------------------------------------------------------------------------------------------------------------------------
+// ui/hud.js und builder/editor.js laden in Node nur mit Ersatz für util.js und kit.js (wie unit/2u.test.mjs)
+const stub = (src) => `data:text/javascript,${encodeURIComponent(src)}`;
+const STUBS = {
+  '/assets/js/core/util.js': stub(`export const h = () => { throw new Error('kein DOM'); };
+    export const coarse = { matches: false, addEventListener() {} };`),
+  '/assets/js/os/kit.js': stub('export const style = () => {}; export const download = () => {};'),
+};
+registerHooks({
+  resolve(specifier, context, next) {
+    const out = next(specifier, context);
+    for (const [end, url] of Object.entries(STUBS)) if (out.url.endsWith(end)) return { url, format: 'module', shortCircuit: true };
+    return out;
+  },
+});
+const HUD = fs.readFileSync(path.join(APPS, 'glimmer/ui/hud.js'), 'utf8');
+const PANELS = fs.readFileSync(path.join(APPS, 'glimmer/ui/panels.js'), 'utf8');
+const EDITOR = fs.readFileSync(path.join(APPS, 'glimmer/builder/editor.js'), 'utf8');
+
+test('7N · play.js: Uhr der Welt statt fester Tageslänge, Namensschild, Editor mit Datensätzen, Namen im Abspann', () => {
+  assert.match(PLAY, /const worldClock = \(\) => clockFor\(dayLengthOf\(rec\)\);/);
+  assert.doesNotMatch(PLAY, /\b(DAY_TICKS|TICKS_PER_MINUTE|DAY_START)\b/, 'keine feste Tageslänge mehr in der Partie');
+  assert.doesNotMatch(PLAY, /(^|[^.\w])timeOf\(/m, 'Zeit nur über die Uhr der Welt');
+  assert.match(PLAY, /clock\.minuteAt\(lastTick, part\)/, 'Himmel nach der Uhr der Welt');
+  assert.match(PLAY, /createVillage\(\{ world, places, records: \(\) => rec \}\)/, 'Dorf liest die Tageslänge aus den Datensätzen');
+  assert.match(PLAY, /const nameTag = mountNameTag\(el\);/);
+  assert.match(PLAY, /nameTag\.set\(name, xy\)/);
+  assert.match(PLAY, /nameTag\.dispose\(\)/);
+  assert.match(PLAY, /records: plain\(rec\), inventory: plain\(inventory\(\)\)/, 'Figuren-Editor kennt Freischaltungen');
+  assert.match(PLAY, /names: Object\.fromEntries\(Object\.keys\(rec\.look\)\.map\(\(id\) => \[id, nameOf\(rec\.look\[id\]\)\]\)\)/);
+  assert.match(PLAY, /addressText\(fest\.description, playerNames\(state, actorId\)\)/);
+});
+
+test('7N · Ablehnung „locked“ beim Anziehen hat einen eigenen Satz, REASONS unverändert', async () => {
+  const hud = await import(mod('glimmer/ui/hud.js'));
+  assert.equal(hud.reasonText('locked', 'look.set'), 'Dieses Stück habt ihr noch nicht.');
+  assert.equal(hud.reasonText('locked'), hud.REASONS.locked, 'ohne Aktion der allgemeine Satz');
+});
+
+test('7N · Uhr der Welt: bei Tageslänge 10 läuft sie schneller als bei 14, Gastgeberin und Gast lesen dieselbe Länge', async () => {
+  const C = await import(mod('glimmer/sim/clock.js'));
+  const rec10 = { world: { info: { dayLength: 10 } } };
+  const c10 = C.clockFor(C.dayLengthOf(rec10));
+  const c14 = C.clockFor(C.dayLengthOf({}));
+  assert.equal(c10.dayLength, 10);
+  assert.equal(c14.dayLength, 14);
+  const tick = 6000;
+  assert.ok(c10.minuteAt(tick) > c14.minuteAt(tick), 'mehr Spielminuten je Schritt');
+  assert.equal(c10.timeOf(c10.tickAt(2, 9, 30)).label, '09:30');
+  assert.equal(c10.timeOf(c10.tickAt(2, 9, 30)).day, 2);
+});
+
+test('7B · Uhr bei „Benutzen“: hof.js öffnet panel clock, play.js zeigt Zeit, Tag und Jahreszeit nach der Uhr der Welt', async () => {
+  const { useOf } = await import(mod('glimmer/hof.js'));
+  const { clockReading, calendarOf } = { ...(await import(mod('glimmer/content/blocks.js'))), ...(await import(mod('glimmer/sim/clock.js'))) };
+  const u = useOf({ target: { hit: [1, 2, 3], blockId: 'block.clock' }, records: {} });
+  assert.deepEqual(u, { panel: 'clock', pos: [1, 2, 3], verb: 'Uhr ablesen' });
+  assert.match(PLAY, /if \(u\.panel === 'clock'\) \{ readClock\(\); return; \}/);
+  assert.match(PLAY, /const t = worldClock\(\)\.timeOf\(lastTick\);\s+hud\.setStatus\(clockReading\(\{ \.\.\.t, \.\.\.calendarOf\(t\.day\) \}\)\.text\);/);
+  const C = await import(mod('glimmer/sim/clock.js'));
+  const t = C.clockFor(10).timeOf(C.clockFor(10).tickAt(16, 21, 5));
+  assert.equal(clockReading({ ...t, ...calendarOf(t.day) }).text, '21:05 Uhr, Abend · Tag 16 · 2. Sommer, Jahr 1');
+});
+
+test('7B · Gliederung: Inventar mit Blockgruppen, Herstelltafel mit Gruppenreihe, Baumeister-Palette in Seiten je Gruppe', async () => {
+  const B = await import(mod('glimmer/content/blocks.js'));
+  const hud = await import(mod('glimmer/ui/hud.js'));
+  // hud.js reicht die Gruppen weiter, panels.js bleibt bei seinen erlaubten Importen (2u)
+  assert.equal(hud.blockGroupOf, B.groupOf);
+  assert.equal(hud.blockGroups, B.groupIds);
+  assert.equal(hud.BLOCK_GROUPS, B.BLOCK_GROUPS);
+  assert.match(HUD, /h\('h5\.glim-inv-sub', \{ dataset: \{ blockGroup: p\.id \} \}, p\.name\)/);
+  assert.match(PANELS, /dataset: \{ act: 'group', group: g\.id \}, 'aria-pressed'/);
+  assert.match(PANELS, /export const CRAFT_GROUP_MIN = 12;/);
+  assert.match(PANELS, /\.glim-pan-groups \{ flex: none; display: flex; flex-wrap: wrap;/, 'Reihe bricht um: kein waagrechter Überlauf');
+  assert.match(EDITOR, /groupIds\(palette, blocks\)\.flatMap/);
+  // Werkbank: Rezepte verteilen sich auf mehrere Gruppen, also erscheint die Reihe
+  const R = await import(mod('glimmer/content/recipes.js'));
+  const blocks = B.createBlocks();
+  const bench = R.recipesAt('workbench');
+  assert.ok(bench.length >= 60, `${bench.length} Rezepte an der Werkbank`);
+  const groups = new Set(bench.map((r) => { const id = Object.keys(r.out)[0]; return id in blocks.index ? B.groupOf(id) : 'item'; }));
+  assert.ok(groups.size >= 3, [...groups].join(', '));
+  // Palette des Baumeisters: jede Seite gehört zu genau einer Gruppe, zusammen genau die Palette
+  const { editorPalette, PAGE_SIZE } = await import(mod('glimmer/builder/editor.js'));
+  const palette = editorPalette(blocks);
+  const pages = B.groupIds(palette, blocks).flatMap((g) => Array.from({ length: Math.ceil(g.ids.length / PAGE_SIZE) }, (_, i) => g.ids.slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE)));
+  assert.deepEqual(pages.flat().sort(), [...palette].sort());
+  assert.ok(pages.every((p) => p.length <= PAGE_SIZE && new Set(p.map((id) => B.groupOf(id))).size === 1));
 });

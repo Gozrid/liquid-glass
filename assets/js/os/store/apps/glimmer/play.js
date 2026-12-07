@@ -58,7 +58,7 @@ import { CONTENT, contentOf, upgradeContent, storyPlacement, regionPlacements } 
 import { withStory, chapterView, storyView, travelUse } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
-import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE, daySystem, calendarOf, MORNING } from './sim/clock.js';
+import { daySystem, calendarOf, MORNING } from './sim/clock.js';
 import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
@@ -85,6 +85,14 @@ import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './conten
 // 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
 import { farmExtraRules, petProps, wildPetProps, petAt, farmUseOf } from './sim/farm.js';
 import { sowSeasons, finaleDone } from './content/farm.js';
+// 7N · Namen, Kleidung, Tageslänge
+import { clockFor, dayLengthOf } from './sim/clock.js';
+import { nameOf } from './content/looks.js';
+import { mountNameTag, screenOf } from './ui/avatar.js';
+import { playerNames } from './sim/village.js';
+import { addressText } from './content/people/index.js';
+// 7B · Baustoffe und Möbel
+import { clockReading } from './content/blocks.js';
 
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
 const POSE_JUMP = 8;            // Blöcke zwischen zwei Ständen, ab denen eine Figur als versetzt gilt (Ballonfahrt)
@@ -356,6 +364,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const mine = rec.look[actorId] || null;
     avatar = mountAvatar(el, {
       look: mine ? plain(mine) : undefined, slot: slots[actorId], figure: mountFigure,
+      records: plain(rec), inventory: plain(inventory()),          // 7N: freigeschaltete Kleidung
       onSave: (next) => { closeAvatar(); request('look.set', { look: next }); },
       onCancel: () => closeAvatar(),
     });
@@ -403,6 +412,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const credits = mountCredits(el, { onAct: (kind, payload) => request(kind, payload) });
   const creditsFor = () => creditsData({
     view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }), chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur,
+    names: Object.fromEntries(Object.keys(rec.look).map((id) => [id, nameOf(rec.look[id])])),   // 7N: Namen aus dem bestätigten Datensatz
   });
   const valleyBasket = anchor('himmelsinseln', 'korb-tal');
   const journal = mountJournal(el, {
@@ -449,12 +459,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let dialogNotice = '';
   let dialogTick = 0;
   const bagOf = (name) => plain(rec[name].main?.items || {});
-  const today = () => timeOf(lastTick).day;
+  // 7N: Uhr der Welt aus ihrer Tageslänge (10, 14 oder 20 Minuten), nicht die feste Länge der Hofprobe
+  const worldClock = () => clockFor(dayLengthOf(rec));
+  const today = () => worldClock().timeOf(lastTick).day;
   function panelData() {
     if (!panel) return null;
     if (panel.kind === 'village') {
       const state = { records: rec, clock: { tick: lastTick } };
-      const festival = atFestival() ? villageFestival(lastTick, rec) : null;
+      const fest = atFestival() ? villageFestival(lastTick, rec) : null;
+      const festival = fest && { ...fest, description: addressText(fest.description, playerNames(state, actorId)) };   // 7N: Anrede
       const conversation = villageConversation(state, panel.personId, actorId);
       const blueprint = panel.personId === 'hedda' && conversation
         ? (chestPlanUnlocked(rec) ? 'Bauplan für die Gemeinschaftstruhe freigeschaltet. Ihr baut sie an der Werkbank.' : CHEST_PLAN_HINT)
@@ -712,6 +725,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (u.panel === 'chest') { openPanel({ kind: 'chest', pos: u.pos }); return; }
     if (u.panel === 'crate') { openPanel({ kind: 'crate', pos: u.pos }); return; }
     if (u.panel === 'craft') { openPanel({ kind: 'craft', station: u.station, pos: u.pos }); return; }
+    if (u.panel === 'clock') { readClock(); return; }        // 7B
     request(u.kind, u.payload);
   }
   // ---------- 7K · Gefahr und Kampf (technik.md 16.8) ----------
@@ -796,6 +810,31 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const figures = Object.entries(poses).map(([id, p]) => ({ id, pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw,
       ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}) }));
     return [...petProps({ records: rec, actors: figures, tick: lastTick }), ...wildPetProps({ records: rec, tick: lastTick })];
+  }
+
+  // ---------- 7N · Namen, Kleidung, Tageslänge ----------
+  // Uhr: worldClock (bei today) liest die Tageslänge aus records.world.info. Kleidung: Figuren-Editor mit Datensätzen und Gepäck
+  // (openAvatar). Namen: Schild über der Partnerin (je Bild), Abspann (creditsFor) und Anrede am Fest (panelData).
+  const nameTag = mountNameTag(el);
+  const TAG_HEIGHT = 2.2;         // Blöcke über dem Fußpunkt
+  function nameTagFrame(view, poses) {
+    const p = poses[otherId];
+    const name = nameOf(rec.look[otherId]);
+    if (!p || !name || !view || viewOpen()) { nameTag.set('', null); return; }
+    const head = [p.pos[0], p.pos[1] + TAG_HEIGHT, p.pos[2]];
+    const d = head.map((v, i) => v - view.eye[i]);
+    const far = Math.hypot(...d);
+    // Hinter einer Wand bleibt das Schild verborgen
+    const hit = far > 0.01 ? stage.raycast(view.eye, d.map((v) => v / far), far) : null;
+    const xy = hit && hit.distance < far - 0.6 ? null : screenOf(view, head, el.clientWidth, el.clientHeight);
+    nameTag.set(name, xy);
+  }
+
+  // ---------- 7B · Baustoffe und Möbel ----------
+  // Die Uhr als Block: „Benutzen“ (hof.js · useOf, panel 'clock') zeigt Zeit, Tag und Jahreszeit nach der Uhr der Welt.
+  function readClock() {
+    const t = worldClock().timeOf(lastTick);
+    hud.setStatus(clockReading({ ...t, ...calendarOf(t.day) }).text);
   }
 
   function act(name) {
@@ -1090,8 +1129,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Uhrzeit in Spielminuten seit Mitternacht (Bruchteile für einen gleitenden Himmel) und Anzeige im HUD. */
   function clockNow() {
     const part = host && running ? Math.min(1, acc / TICK) : 0;
-    const minute = DAY_START + ((lastTick % DAY_TICKS) + part) / TICKS_PER_MINUTE;
-    const t = timeOf(lastTick);
+    const clock = worldClock();                                // 7N: Tageslänge der Welt
+    const minute = clock.minuteAt(lastTick, part);
+    const t = clock.timeOf(lastTick);
     if (t.label !== clockLabel) {
       clockLabel = t.label;
       hud.setClock({ label: t.label, day: t.day, night: t.hour >= 21 || t.hour < 6 });
@@ -1171,7 +1211,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
     // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
     const hof = !!rec.calendar.main;
-    const day = timeOf(lastTick).day;
+    const day = today();
     const date = hof ? dateOf({ day, seed: checkpoint.seed }) : null;
     const energy = rec.energy[actorId] || { value: 100, max: 100 };
     const energyKey = hof ? `${energy.value}/${energy.max}` : '';
@@ -1260,6 +1300,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const weather = moorFog ? { kind: 'fog', strength: 1 } : date ? { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 } : null;
     stage.draw({ actors, marks, sky, lights, time: now / 1000, props, weather, season: date ? date.season : null });
     shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id), threads, marks: marks.map((m) => ({ kind: m.kind, pos: m.pos })), props, weather, season: date ? date.season : null };
+    nameTagFrame(view, poses);                               // 7N: Name über der Partnerin
     // Klang: Hörposition, Schritte der eigenen Figur, Regen und Wasser als Dauerklang, Musik nach Ort und Zeit
     sounds.setListener(me.pos, look.yaw);
     const moved = lastOwn ? Math.hypot(me.pos[0] - lastOwn[0], me.pos[2] - lastOwn[2]) : 0;
@@ -1388,8 +1429,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       water: () => ({ hash: water.hash(), ...water.stats() }),
       waterAt: (x, y, z) => water.levelAt(x, y, z),
       settleWater: () => water.settle(),
-      day: () => timeOf(lastTick).day,
-      date: () => dateOf({ day: timeOf(lastTick).day, seed: checkpoint.seed }),
+      day: () => today(),
+      date: () => dateOf({ day: today(), seed: checkpoint.seed }),
       energy: () => plain(rec.energy[actorId] || { value: 100, max: 100 }),
       coins: () => rec.purse.main?.coins ?? null,
       audio: () => ({ volume: { ...volume }, awake, sounds: sounds.stats(), music: music.stats() }),
@@ -1402,7 +1443,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       light: (x, y, z) => world.lightAt(x, y, z),
       rev: () => sim.readState().rev,
       tick: () => lastTick,
-      time: () => timeOf(lastTick),
+      time: () => worldClock().timeOf(lastTick),
+      dayLength: () => dayLengthOf(rec),                       // 7N
       /** Gastgeberin: Uhr vorstellen (nie zurück), wirkt mit dem nächsten Schritt. */
       setClock: (tick) => { if (host) sim.setClock(tick); },
       pending: () => !!pending,
@@ -1425,7 +1467,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
       offInput = null;
       el.removeEventListener('pointerdown', wake);
-      try { panels.dispose(); villagePanel.dispose(); journal.dispose(); credits.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
+      try { panels.dispose(); villagePanel.dispose(); journal.dispose(); credits.dispose(); nameTag.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
       try { sounds.dispose(); music.dispose(); audioContext?.close?.()?.catch?.(() => {}); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();

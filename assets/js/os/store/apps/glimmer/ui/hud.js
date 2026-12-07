@@ -104,6 +104,7 @@ import { style } from '../../../../kit.js';
 import { controlPath } from './pixels.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
+import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS } from './input.js';
 
 /** Aus Ziel und Modus die Rahmen für den Renderer: Abbauen markiert den Treffer, Setzen die leere Nachbarzelle. */
@@ -206,6 +207,8 @@ export const ACTION_REASONS = Object.freeze({
     not_needed: 'Du stehst ja schon.',
     no_room: 'Zu Hause ist gerade kein Platz frei.',
   }),
+  // 7A · 7N Namen und Kleidung: gesperrtes Stück im Figuren-Editor
+  'look.set': Object.freeze({ locked: 'Dieses Stück habt ihr noch nicht.' }),
 });
 /** Deutscher Satz zu einer Ablehnung; mit kind gelten zuerst die Sätze dieser Aktion (ACTION_REASONS). */
 export const reasonText = (code, kind = null) => (kind && ACTION_REASONS[kind]?.[code]) || REASONS[code] || String(code ?? '');
@@ -267,6 +270,9 @@ export function groupIds(ids, defOf) {
   for (const id of ids) (out.find((g) => g.type === defOf(id)?.type) || rest).ids.push(id);
   return [...out, rest].filter((g) => g.ids.length);
 }
+
+/** 7A · 7B: Blockgruppen (Natur, Baustoff, Farbe, Möbel, Licht) für Inventar und Tafeln; ui/panels.js liest sie über hud.js. */
+export { BLOCK_GROUPS, blockGroupOf, blockGroups };
 
 /** Sicherungsstand (setSave) als kurze Zeile. */
 export const SAVE_TEXT = {
@@ -930,6 +936,7 @@ style('glimmer-hud', `
   .glim-inv-items .glim-inv-sw.is-item { width: 24px; height: 24px; }
   .glim-inv-bar { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
 }
+.glim-inv-sub { grid-column: 1 / -1; margin: 2px 0 -3px; font-size: 12px; font-weight: 600; color: rgba(255, 226, 166, .78); }
 .glim-inv-group { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(246, 241, 228, .62); }
 .glim-inv-group:first-child { margin-top: 0; }
 .glim-inv button.eat { margin-right: auto; background: rgba(166, 236, 154, .2); border-color: rgba(166, 236, 154, .62); }
@@ -1465,9 +1472,15 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       }, swatch(id), h('span.glim-inv-name', nameOf(id), h('small', `${n} Stück${at >= 0 ? ` · Platz ${at + 1}` : ''}`)));
     };
     const groups = groupIds(ids, def);
+    // 7A · 7B: Blöcke zusätzlich nach Blockgruppe (Natur, Baustoff, Farbe, Möbel, Licht), Zwischenüberschrift ab zwei Gruppen
+    const blockPart = (g) => {
+      if (g.type !== 'block') return g.ids.map(button);
+      const parts = blockGroups(g.ids, blocks);
+      return parts.length < 2 ? g.ids.map(button) : parts.flatMap((p) => [h('h5.glim-inv-sub', { dataset: { blockGroup: p.id } }, p.name), ...p.ids.map(button)]);
+    };
     list.replaceChildren(...(!ids.length ? [h('div.glim-inv-empty', 'Noch nichts gesammelt.')]
-      : groups.length < 2 ? ids.map(button)                  // eine Art: ohne Überschrift wie bisher
-        : groups.flatMap((g) => [h('h4.glim-inv-group', { dataset: { group: g.type } }, g.name), ...g.ids.map(button)])));
+      : groups.length < 2 ? blockPart(groups[0])              // eine Art: ohne Überschrift wie bisher
+        : groups.flatMap((g) => [h('h4.glim-inv-group', { dataset: { group: g.type } }, g.name), ...blockPart(g)])));
     const food = sel?.kind === 'item' ? def(sel.id) : null;
     const canEat = typeof onUse === 'function' && food?.type === 'food';
     eat.hidden = !canEat;
