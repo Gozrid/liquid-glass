@@ -445,11 +445,8 @@ async function freeform(pair) {
 // ---------- Dorf ----------
 const villagePanel = '[data-view="village"]:not([hidden])';
 async function openVillage(p, personId, cell) {
-  if (personId) {
-    const person = await dbg(p, (d, id) => d.people().find((e) => e.id === id), personId);
-    assert.ok(person, `${personId} ist da`);
-    await lookAt(p, [person.pos[0], person.pos[1] + 1.2, person.pos[2]]);
-  } else await festivalSpot(p, cell);
+  if (personId) await personSpot(p, personId);
+  else await festivalSpot(p, cell);
   const target = await wait(p, (d, id) => d.use()?.panel === 'village' && (d.use().personId ?? null) === id, personId ?? null, 8000);
   assert.ok(target, `Dialogziel ${personId ?? 'Fest'}: ${JSON.stringify(await dbg(p, (d) => ({ use: d.use(), pos: d.me().pos })))}`);
   await p.page.keyboard.press('KeyQ');
@@ -472,6 +469,20 @@ async function festivalSpot(p, market) {
     tried.push([dx, dz, await dbg(p, (d) => d.use()?.what ?? null)]);
   }
   throw new Error(`Marktblock nicht frei im Blick: ${JSON.stringify(tried)}`);
+}
+/** Zur Person gehen, bis sie frei im Blick ist (beim Fest stehen andere Gäste dicht um den Markt). */
+async function personSpot(p, personId) {
+  const tried = [];
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const person = await dbg(p, (d, id) => d.people().find((e) => e.id === id), personId);
+    assert.ok(person, `${personId} ist da`);
+    if (attempt) await stride(p, person.pos, { near: attempt < 3 ? 1.5 : 2.5, log: metrics.walked }).catch((e) => tried.push(e.message));
+    const now = await dbg(p, (d, id) => d.people().find((e) => e.id === id), personId);
+    await lookAt(p, [now.pos[0], now.pos[1] + 1.2, now.pos[2]]);
+    if (await wait(p, (d, id) => d.use()?.personId === id, personId, 2000)) return;
+    tried.push(await dbg(p, (d) => d.use()?.what ?? null));
+  }
+  throw new Error(`${personId} nicht frei im Blick: ${JSON.stringify(tried)}`);
 }
 const closeVillage = async (p) => {
   await node(p, `${villagePanel} [data-act="close"]`).click();
