@@ -173,6 +173,8 @@ export const RECIPES = freeze([
   recipe('food.sauerkraut', 'Sauerkraut', 'barrel', { [C('cabbage')]: 2 }, { [F('sauerkraut')]: 1 }, 3),
   recipe('food.goat_cheese', 'Ziegenkäse', 'barrel', { [GOAT]: 2 }, { [F('goat_cheese')]: 1 }, 4),
   recipe('chest', 'Gemeinschaftstruhe', 'workbench', { [PLANK]: 6 }, { [CHEST_BLOCK]: 1 }),
+  // 7B · Baustoffe und Möbel: Färben, Baustoffe, Möbel und Lampen (decorRecipes am Dateiende)
+  ...decorRecipes(),
 ]);
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
@@ -236,3 +238,78 @@ export const SHOPS = freeze({
 });
 
 export const shopOf = (personId) => Object.hasOwn(SHOPS, personId) ? SHOPS[personId] : null;
+
+// ---------------------------------------------------------------------------
+// 7B · Baustoffe und Möbel (technik.md 16.7)
+// decorRecipes() → [Recipe…]   steht in RECIPES hinter der Truhe; Funktionsdeklaration, damit sie beim Aufbau von RECIPES schon
+//   bereitsteht. Jede Zutat kommt aus Ernte, Tierprodukten, Stein, Erde, Sand, Stamm oder Kupfererz und deren Rezepten,
+//   ist also in jeder Welt erreichbar (Prüfung in unit/7b.test.mjs).
+// Färben: 4 × Grundstoff + 1 × Farbstoff (DYES aus content/blocks.js: Blume, Ernte oder Kupfererz) → 4 × gefärbte Art an der
+//   Station der Familie (COLOR_FAMILIES): Wolle am Webstuhl, Putz und Schindeln an der Werkbank. Rezept-ID recipe.<familie>.<farbe>,
+//   Name wie der gefärbte Block („Rote Wolle“).
+// ---------------------------------------------------------------------------
+import { BLOCKS as DECOR_BLOCKS, DYES as DECOR_DYES, COLOR_FAMILIES as DECOR_FAMILIES } from './blocks.js';
+
+function decorRecipes() {
+  const B = (n) => `block.${n}`;
+  const LOG = 'block.log', STONE = 'block.stone', DIRT = 'block.dirt', SAND = 'block.sand', GLASS = 'block.glass';
+  const ORE = 'block.ore_copper', BRICK = 'block.brick';
+  const CANDLE = B('candle'), CLAY = B('clay'), PLASTER = B('plaster'), WOOL_BLOCK = B('wool'), SHINGLE = B('shingle');
+  const nameOf = (id) => DECOR_BLOCKS.find((def) => def.id === id)?.name || id;
+  return [
+    // Grundstoffe der Farbfamilien
+    recipe('wool', 'Weiße Wolle', 'loom', { [WOOL]: 2 }, { [WOOL_BLOCK]: 1 }),
+    recipe('plaster', 'Kalkputz', 'oven', { [SAND]: 1, [STONE]: 1 }, { [PLASTER]: 2 }),
+    recipe('shingle', 'Holzschindeln', 'workbench', { [PLANK]: 2 }, { [SHINGLE]: 4 }),
+    // Färben: Familie für Familie, Farben in der Reihenfolge von DYES
+    ...DECOR_FAMILIES.flatMap((f) => DECOR_DYES.map((d) => recipe(`${f.id}.${d.id}`, nameOf(`${f.base}_${d.id}`), f.station,
+      { [f.base]: 4, [d.source]: 1 }, { [`${f.base}_${d.id}`]: 4 }))),
+    // Baustoffe
+    recipe('plank_dark', 'Dunkle Diele', 'workbench', { [PLANK]: 4, [DIRT]: 1 }, { [B('plank_dark')]: 4 }),
+    recipe('plank_light', 'Helle Diele', 'workbench', { [PLANK]: 4, [SAND]: 1 }, { [B('plank_light')]: 4 }),
+    recipe('parquet', 'Parkett', 'workbench', { [B('plank_dark')]: 2, [B('plank_light')]: 2 }, { [B('parquet')]: 4 }),
+    recipe('beam', 'Holzbalken', 'workbench', { [LOG]: 1 }, { [B('beam')]: 2 }),
+    recipe('timber', 'Fachwerk', 'workbench', { [PLASTER]: 2, [B('beam')]: 1 }, { [B('timber')]: 2 }),
+    recipe('slate', 'Schieferdach', 'workbench', { [STONE]: 2, [CLAY]: 1 }, { [B('slate')]: 3 }),
+    recipe('copper_roof', 'Kupferdach', 'forge', { [COPPER]: 1 }, { [B('copper_roof')]: 4 }),
+    recipe('stone_brick', 'Steinquader', 'workbench', { [STONE]: 4 }, { [B('stone_brick')]: 4 }),
+    recipe('paving', 'Pflaster', 'workbench', { [COBBLE]: 4 }, { [B('paving')]: 4 }),
+    recipe('flagstone', 'Steinplatten', 'workbench', { [STONE]: 2 }, { [B('flagstone')]: 2 }),
+    recipe('sandstone', 'Sandstein', 'oven', { [SAND]: 2, [CLAY]: 1 }, { [B('sandstone')]: 2 }),
+    recipe('tiles', 'Fliesen', 'oven', { [CLAY]: 2, [ORE]: 1 }, { [B('tiles')]: 4 }),
+    recipe('casement', 'Sprossenfenster', 'workbench', { [GLASS]: 1, [PLANK]: 1 }, { [B('casement')]: 1 }),
+    recipe('glass_lead', 'Butzenglas', 'workbench', { [GLASS]: 2, [COPPER]: 1 }, { [B('glass_lead')]: 2 }),
+    recipe('stained', 'Buntglas', 'workbench', { [GLASS]: 4, [C('sunflower')]: 1, [C('tomato')]: 1, [ORE]: 1 }, { [B('stained')]: 4 }),
+    recipe('lattice', 'Rankgitter', 'workbench', { [PLANK]: 2 }, { [B('lattice')]: 3 }),
+    recipe('cobble_moss', 'Moosiger Bruchstein', null, { [COBBLE]: 1, [B('moss')]: 1 }, { [B('cobble_moss')]: 2 }),
+    // Natur
+    recipe('clay', 'Lehm', null, { [DIRT]: 1, [SAND]: 1 }, { [CLAY]: 2 }),
+    recipe('moss', 'Moos', null, { [DIRT]: 2, [C('lambs_lettuce')]: 1 }, { [B('moss')]: 2 }),
+    recipe('pebbles', 'Kiesel', 'workbench', { [COBBLE]: 2 }, { [B('pebbles')]: 4 }),
+    recipe('mulch', 'Rindenmulch', 'workbench', { [LOG]: 1 }, { [B('mulch')]: 4 }),
+    // Möbel
+    recipe('chair', 'Stuhl', 'workbench', { [PLANK]: 3 }, { [B('chair')]: 1 }),
+    recipe('stool', 'Hocker', 'workbench', { [PLANK]: 2 }, { [B('stool')]: 1 }),
+    recipe('settle', 'Sitzbank', 'workbench', { [PLANK]: 5 }, { [B('settle')]: 2 }),
+    recipe('armchair', 'Sessel', 'workbench', { [PLANK]: 2, [B('wool_red')]: 2 }, { [B('armchair')]: 1 }),
+    recipe('shelf', 'Bücherregal', 'workbench', { [PLANK]: 4, [CLOTH]: 1 }, { [B('shelf')]: 1 }),
+    recipe('cupboard', 'Schrank', 'workbench', { [PLANK]: 6, [COPPER]: 1 }, { [B('cupboard')]: 1 }),
+    recipe('dresser', 'Kommode', 'workbench', { [PLANK]: 5, [COPPER]: 1 }, { [B('dresser')]: 1 }),
+    recipe('clock', 'Pendeluhr', 'workbench', { [PLANK]: 4, [GLASS]: 1, [COPPER]: 2 }, { [B('clock')]: 1 }),
+    recipe('painting', 'Gemälde', 'workbench', { [PLANK]: 2, [CLOTH]: 1, [C('sunflower')]: 1, [C('kale')]: 1 }, { [B('painting')]: 1 }),
+    recipe('tapestry', 'Wandteppich', 'loom', { [CLOTH]: 2, [C('beet')]: 1 }, { [B('tapestry')]: 1 }),
+    recipe('mirror', 'Spiegel', 'workbench', { [GLASS]: 1, [PLANK]: 1, [COPPER]: 1 }, { [B('mirror')]: 1 }),
+    recipe('flowerpot', 'Topfpflanze', 'workbench', { [CLAY]: 1, [DIRT]: 1, [C('mint')]: 1 }, { [B('flowerpot')]: 1 }),
+    recipe('planter', 'Blumenkasten', 'workbench', { [PLANK]: 2, [DIRT]: 1, [C('marigold')]: 2 }, { [B('planter')]: 1 }),
+    recipe('tiled_stove', 'Kachelofen', 'workbench', { [B('tiles')]: 6, [COBBLE]: 2 }, { [B('tiled_stove')]: 1 }),
+    // Licht
+    recipe('candle', 'Kerzen', 'workbench', { [HONEY]: 1 }, { [CANDLE]: 2 }),
+    recipe('lampion', 'Lampion', 'workbench', { [CLOTH]: 1, [C('tomato')]: 1, [CANDLE]: 1 }, { [B('lampion')]: 1 }),
+    recipe('torch', 'Fackeln', null, { [PLANK]: 1, 'block.thatch': 1 }, { [B('torch')]: 4 }),
+    recipe('floor_lamp', 'Stehlampe', 'workbench', { [COPPER]: 1, [CLOTH]: 1, [CANDLE]: 1 }, { [B('floor_lamp')]: 1 }),
+    recipe('star', 'Sternlaterne', 'workbench', { [GLASS]: 1, [CANDLE]: 1, [C('sunflower')]: 1 }, { [B('star')]: 1 }),
+    recipe('fireplace', 'Kamin', 'workbench', { [COBBLE]: 6, [BRICK]: 2 }, { [B('fireplace')]: 1 }),
+    recipe('chandelier', 'Kronleuchter', 'forge', { [COPPER]: 2, [CANDLE]: 4 }, { [B('chandelier')]: 1 }),
+    recipe('lamp_post', 'Laternenpfahl', 'forge', { [COPPER]: 2, [GLASS]: 1, [LOG]: 1 }, { [B('lamp_post')]: 1 }),
+  ];
+}

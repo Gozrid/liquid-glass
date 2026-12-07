@@ -374,9 +374,9 @@ test('Ausgelassene Blöcke folgen aus der Blocktabelle', () => {
 // Messwert: größte erlaubte Blaupause (Auswahl 16 × 16 × 16, BLUEPRINT_CELLS Blöcke) in der Ecke der Standardwelt
 // ---------------------------------------------------------------------------
 test('Messwert: Prüfung und Anwendung der größten erlaubten Blaupause', async (t) => {
-  const LONG = 'block.ore_glimmer';                 // längste kopierbare Kennung der Blocktabelle
-  const longest = blocks.list.filter((d) => !blueprintSkips(blocks).has(d.id)).reduce((m, d) => Math.max(m, d.id.length), 0);
-  assert.equal(LONG.length, longest);
+  // längste kopierbare Kennung der Blocktabelle (bis 6FIN block.ore_glimmer, seit 7B länger, etwa block.shingle_orange)
+  const LONG = blocks.list.filter((d) => !blueprintSkips(blocks).has(d.id)).reduce((m, d) => (d.id.length > m.length ? d.id : m), '');
+  assert.ok(LONG.length >= 'block.ore_glimmer'.length);
   const lo = [-96, 40, -96];
   const shapes = {
     // Schachbrett: jede zweite Zelle, die ungünstigste Form für Licht und Teilstücke

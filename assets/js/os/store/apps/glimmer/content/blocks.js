@@ -61,6 +61,85 @@ export const BLOCKS = Object.freeze([
   { id: 'block.envelope', name: 'Ballonhülle', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [204, 70, 62], style: 'envelope' },
   { id: 'block.crown_dim', name: 'Schlafendes Kronenlaub', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [78, 74, 118], style: 'crown_dim' },
   { id: 'block.crown_glow', name: 'Leuchtlaub', solid: true, transparent: false, lightThrough: false, breakable: false, light: 13, color: [255, 214, 120], style: 'crown_glow' },
+  // 7B · Baustoffe und Möbel (technik.md 16.7): decor(id, name, color, group, form, light), Stil = Kennung ohne 'block.'.
+  // Farben: je Familie der Grundstoff, dann die neun Farbstoffe in der Reihenfolge von DYES.
+  decor('block.wool', 'Weiße Wolle', [238, 232, 218], 'color'),
+  decor('block.wool_yellow', 'Gelbe Wolle', [236, 196, 70], 'color'),
+  decor('block.wool_orange', 'Orange Wolle', [228, 130, 52], 'color'),
+  decor('block.wool_red', 'Rote Wolle', [196, 62, 56], 'color'),
+  decor('block.wool_pink', 'Rosa Wolle', [234, 146, 168], 'color'),
+  decor('block.wool_purple', 'Violette Wolle', [128, 82, 154], 'color'),
+  decor('block.wool_blue', 'Blaue Wolle', [64, 104, 180], 'color'),
+  decor('block.wool_mint', 'Minzgrüne Wolle', [92, 186, 168], 'color'),
+  decor('block.wool_green', 'Grüne Wolle', [86, 146, 66], 'color'),
+  decor('block.wool_brown', 'Braune Wolle', [124, 84, 56], 'color'),
+  decor('block.plaster', 'Kalkputz', [226, 220, 204], 'color'),
+  decor('block.plaster_yellow', 'Gelber Putz', [234, 218, 126], 'color'),
+  decor('block.plaster_orange', 'Oranger Putz', [236, 164, 106], 'color'),
+  decor('block.plaster_red', 'Roter Putz', [196, 98, 82], 'color'),
+  decor('block.plaster_pink', 'Rosa Putz', [238, 172, 198], 'color'),
+  decor('block.plaster_purple', 'Violetter Putz', [178, 156, 192], 'color'),
+  decor('block.plaster_blue', 'Blauer Putz', [150, 176, 210], 'color'),
+  decor('block.plaster_mint', 'Minzgrüner Putz', [150, 208, 206], 'color'),
+  decor('block.plaster_green', 'Grüner Putz', [178, 200, 112], 'color'),
+  decor('block.plaster_brown', 'Brauner Putz', [182, 150, 114], 'color'),
+  decor('block.shingle', 'Holzschindeln', [152, 142, 126], 'color'),
+  decor('block.shingle_yellow', 'Gelbe Schindeln', [198, 160, 58], 'color'),
+  decor('block.shingle_orange', 'Orange Schindeln', [192, 104, 46], 'color'),
+  decor('block.shingle_red', 'Rote Schindeln', [148, 52, 46], 'color'),
+  decor('block.shingle_pink', 'Rosa Schindeln', [216, 130, 156], 'color'),
+  decor('block.shingle_purple', 'Violette Schindeln', [100, 66, 126], 'color'),
+  decor('block.shingle_blue', 'Blaue Schindeln', [54, 82, 138], 'color'),
+  decor('block.shingle_mint', 'Minzgrüne Schindeln', [72, 164, 162], 'color'),
+  decor('block.shingle_green', 'Grüne Schindeln', [82, 116, 46], 'color'),
+  decor('block.shingle_brown', 'Braune Schindeln', [96, 60, 40], 'color'),
+  // Baustoffe
+  decor('block.plank_dark', 'Dunkle Diele', [112, 76, 50], 'build'),
+  decor('block.plank_light', 'Helle Diele', [216, 184, 134], 'build'),
+  decor('block.parquet', 'Parkett', [184, 132, 80], 'build'),
+  decor('block.beam', 'Holzbalken', [92, 64, 42], 'build'),
+  decor('block.timber', 'Fachwerk', [228, 220, 200], 'build'),
+  decor('block.slate', 'Schieferdach', [80, 90, 108], 'build'),
+  decor('block.copper_roof', 'Kupferdach', [84, 158, 136], 'build'),
+  decor('block.stone_brick', 'Steinquader', [154, 150, 142], 'build'),
+  decor('block.paving', 'Pflaster', [142, 126, 112], 'build'),
+  decor('block.flagstone', 'Steinplatten', [170, 162, 148], 'build'),
+  decor('block.sandstone', 'Sandstein', [214, 188, 138], 'build'),
+  decor('block.tiles', 'Fliesen', [232, 226, 208], 'build'),
+  decor('block.casement', 'Sprossenfenster', [190, 222, 232], 'build', 'glass'),
+  decor('block.glass_lead', 'Butzenglas', [206, 226, 196], 'build', 'glass'),
+  decor('block.stained', 'Buntglas', [204, 150, 140], 'build', 'glass'),
+  decor('block.lattice', 'Rankgitter', [176, 132, 84], 'build', 'cut'),
+  decor('block.cobble_moss', 'Moosiger Bruchstein', [108, 118, 96], 'build'),
+  // Natur
+  decor('block.clay', 'Lehm', [158, 118, 86], 'nature'),
+  decor('block.moss', 'Moos', [88, 132, 60], 'nature'),
+  decor('block.pebbles', 'Kiesel', [176, 170, 160], 'nature'),
+  decor('block.mulch', 'Rindenmulch', [84, 52, 36], 'nature'),
+  // Möbel (block.table bleibt der Tisch, seine Funktion liefert 7G)
+  decor('block.chair', 'Stuhl', [170, 124, 76], 'furniture', 'cut'),
+  decor('block.stool', 'Hocker', [184, 140, 90], 'furniture', 'cut'),
+  decor('block.settle', 'Sitzbank', [150, 108, 68], 'furniture', 'cut'),
+  decor('block.armchair', 'Sessel', [150, 56, 62], 'furniture', 'cut'),
+  decor('block.shelf', 'Bücherregal', [128, 90, 58], 'furniture'),
+  decor('block.cupboard', 'Schrank', [150, 104, 66], 'furniture'),
+  decor('block.dresser', 'Kommode', [168, 118, 74], 'furniture'),
+  decor('block.clock', 'Pendeluhr', [116, 74, 46], 'furniture'),
+  decor('block.painting', 'Gemälde', [196, 160, 96], 'furniture'),
+  decor('block.tapestry', 'Wandteppich', [150, 60, 70], 'furniture'),
+  decor('block.mirror', 'Spiegel', [196, 206, 214], 'furniture'),
+  decor('block.flowerpot', 'Topfpflanze', [184, 98, 66], 'furniture', 'cut'),
+  decor('block.planter', 'Blumenkasten', [140, 100, 64], 'furniture', 'cut'),
+  decor('block.tiled_stove', 'Kachelofen', [92, 140, 120], 'furniture', 'solid', 6),
+  // Licht: eigene Reichweite über light (world/light.js, technik.md 9.3)
+  decor('block.candle', 'Kerze', [246, 232, 200], 'light', 'cut', 8),
+  decor('block.lampion', 'Lampion', [222, 84, 58], 'light', 'cut', 10),
+  decor('block.torch', 'Fackel', [140, 96, 58], 'light', 'cut', 11),
+  decor('block.floor_lamp', 'Stehlampe', [240, 214, 160], 'light', 'cut', 12),
+  decor('block.star', 'Sternlaterne', [255, 222, 120], 'light', 'cut', 12),
+  decor('block.fireplace', 'Kamin', [120, 116, 112], 'light', 'solid', 13),
+  decor('block.chandelier', 'Kronleuchter', [200, 150, 80], 'light', 'cut', 14),
+  decor('block.lamp_post', 'Laternenpfahl', [60, 62, 66], 'light', 'cut', 15),
 ].map((def) => Object.freeze({ ...def, color: def.color && Object.freeze(def.color) })));
 
 const FLAGS = ['solid', 'transparent', 'lightThrough', 'breakable'];
@@ -88,4 +167,108 @@ export function createBlocks(defs = BLOCKS) {
     list.push(out);
   }
   return { list, index };
+}
+
+// ---------------------------------------------------------------------------
+// 7B · Baustoffe und Möbel (technik.md 16.7): Blockform, Farbstoffe, Gruppen der Leiste und die Uhr. Rein, ohne Importe.
+//
+// decor(id, name, color, group, form = 'solid', light = 0) → BlockDef mit style (Kennung ohne 'block.') und group
+//   (nur für die Einträge oben)
+//   form 'solid'  fest, undurchsichtig, lässt kein Licht durch (Wände, Schränke, Kamin)
+//        'glass'  fest, durchsichtig, lässt Licht durch, Flächen im durchscheinenden Teilnetz (Fenster)
+//        'cut'    fest, durchsichtig, lässt Licht durch, Ausschnitt wie der Zaun (render/mesh.js CUT_STYLES): Stuhl, Lampen
+// DYES                 [{ id, name, source }…]   Farbstoff = Blume, Ernte oder Erz aus dem Spiel (source ist eine Kennung)
+// COLOR_FAMILIES       [{ id, base, station }…]   Grundstoff je Familie; die gefärbte Art heißt `${base}_${dye.id}`
+//   Regel: 4 × Grundstoff + 1 × Farbstoff → 4 × gefärbte Art an der Station der Familie (content/recipes.js, 7B-Block).
+// dyedBlock(base, dyeId) → Kennung der gefärbten Art oder null
+// BLOCK_GROUPS         [{ id, name }…]   'nature' Natur · 'build' Baustoff · 'color' Farbe · 'furniture' Möbel · 'light' Licht
+// groupOf(defOrId) → Gruppen-ID. Reihenfolge: def.group (BLOCKS oder übergebene Definition), Zuordnung der Blöcke vor 7B,
+//   sonst 'light' bei eigenem Leuchten und 'nature' für alles Übrige (neue Blöcke anderer Pakete ohne group).
+// groupIds(ids, blocks?) → [{ id, name, ids }…]   Kennungen nach Gruppe in der Reihenfolge von BLOCK_GROUPS, innerhalb einer
+//   Gruppe wie übergeben; leere Gruppen entfallen. blocks (Laufzeitpalette) hilft bei Blöcken, die nicht in BLOCKS stehen.
+// CLOCK_BLOCK = 'block.clock' · isClock(blockId) → boolean
+// clockReading({ label, hour, day, season, dayOfSeason, year }) → { time, part, day, season, dayOfSeason, year, text }
+//   Anzeige der Uhr bei „Benutzen“. Eingaben aus timeOf(tick) und calendarOf(day) (sim/clock.js), damit eine andere
+//   Tageslänge (7N) nichts an der Uhr ändert. part: 'Morgen' · 'Vormittag' · 'Mittag' · 'Nachmittag' · 'Abend' · 'Nacht'.
+// ---------------------------------------------------------------------------
+
+/** Definition eines 7B-Blocks (Funktionsdeklaration: steht schon beim Aufbau von BLOCKS bereit). */
+function decor(id, name, color, group, form = 'solid', light = 0) {
+  const see = form === 'glass' || form === 'cut';
+  return { id, name, solid: true, transparent: see, lightThrough: see, breakable: true, light, color, style: id.slice(6), group };
+}
+
+export const DYES = Object.freeze([
+  ['yellow', 'Gelb', 'item.crop.sunflower'],
+  ['orange', 'Orange', 'item.crop.marigold'],
+  ['red', 'Rot', 'item.crop.tomato'],
+  ['pink', 'Rosa', 'item.crop.strawberry'],
+  ['purple', 'Violett', 'item.crop.beet'],
+  ['blue', 'Blau', 'block.ore_copper'],
+  ['mint', 'Minzgrün', 'item.crop.mint'],
+  ['green', 'Grün', 'item.crop.kale'],
+  ['brown', 'Braun', 'block.dirt'],
+].map(([id, name, source]) => Object.freeze({ id, name, source })));
+
+export const COLOR_FAMILIES = Object.freeze([
+  ['wool', 'block.wool', 'loom'],
+  ['plaster', 'block.plaster', 'workbench'],
+  ['shingle', 'block.shingle', 'workbench'],
+].map(([id, base, station]) => Object.freeze({ id, base, station })));
+
+export function dyedBlock(base, dyeId) {
+  if (!COLOR_FAMILIES.some((f) => f.base === base) || !DYES.some((d) => d.id === dyeId)) return null;
+  return `${base}_${dyeId}`;
+}
+
+export const BLOCK_GROUPS = Object.freeze([
+  ['nature', 'Natur'], ['build', 'Baustoff'], ['color', 'Farbe'], ['furniture', 'Möbel'], ['light', 'Licht'],
+].map(([id, name]) => Object.freeze({ id, name })));
+
+const GROUP_IDS = new Set(BLOCK_GROUPS.map((g) => g.id));
+/** Blöcke vor 7B, die nicht nach der Grundregel ('nature', Leuchten 'light') einsortiert werden. */
+const BASE_GROUP = Object.freeze({
+  'block.plank': 'build', 'block.cobble': 'build', 'block.brick': 'build', 'block.roof': 'build', 'block.thatch': 'build',
+  'block.hay': 'build', 'block.glass': 'build', 'block.fence': 'build', 'block.basket': 'build', 'block.envelope': 'build',
+  'block.lantern': 'light',
+  'block.bed': 'furniture', 'block.crate': 'furniture', 'block.trough': 'furniture', 'block.hive': 'furniture',
+  'block.table': 'furniture', 'block.workbench': 'furniture', 'block.oven': 'furniture', 'block.stove': 'furniture',
+  'block.forge': 'furniture', 'block.loom': 'furniture', 'block.barrel': 'furniture', 'block.chest': 'furniture',
+  'block.ore_glimmer': 'nature', 'block.lichtsaat': 'nature', 'block.crown_glow': 'nature',
+});
+const DEF_BY_ID = new Map(BLOCKS.map((def) => [def.id, def]));
+
+export function groupOf(defOrId) {
+  const id = typeof defOrId === 'string' ? defOrId : defOrId?.id;
+  const def = DEF_BY_ID.get(id) || (typeof defOrId === 'object' ? defOrId : null);
+  if (GROUP_IDS.has(def?.group)) return def.group;
+  if (typeof id === 'string' && Object.hasOwn(BASE_GROUP, id)) return BASE_GROUP[id];
+  return def?.light > 0 ? 'light' : 'nature';
+}
+
+export function groupIds(ids, blocks = null) {
+  const out = BLOCK_GROUPS.map((g) => ({ id: g.id, name: g.name, ids: [] }));
+  for (const id of ids || []) {
+    const def = DEF_BY_ID.get(id) || blocks?.list?.[blocks?.index?.[id]] || id;
+    out.find((g) => g.id === groupOf(def)).ids.push(id);
+  }
+  return out.filter((g) => g.ids.length);
+}
+
+export const CLOCK_BLOCK = 'block.clock';
+export const isClock = (blockId) => blockId === CLOCK_BLOCK;
+
+const SEASON_TEXT = Object.freeze({ spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' });
+const dayPart = (hour) => (hour >= 5 && hour < 10 ? 'Morgen' : hour >= 10 && hour < 12 ? 'Vormittag' : hour >= 12 && hour < 14 ? 'Mittag'
+  : hour >= 14 && hour < 18 ? 'Nachmittag' : hour >= 18 && hour < 22 ? 'Abend' : 'Nacht');
+
+export function clockReading({ label, hour, day, season, dayOfSeason, year } = {}) {
+  const h = Number.isInteger(hour) ? hour : Number.parseInt(String(label || '').slice(0, 2), 10);
+  const time = typeof label === 'string' && /^\d\d:\d\d$/.test(label) ? label : '--:--';
+  const part = Number.isInteger(h) ? dayPart(h) : '';
+  const seasonName = SEASON_TEXT[season] || '';
+  const date = seasonName && Number.isInteger(dayOfSeason) ? `${dayOfSeason}. ${seasonName}${Number.isInteger(year) ? `, Jahr ${year}` : ''}` : '';
+  const text = [`${time} Uhr${part ? `, ${part}` : ''}`, Number.isInteger(day) ? `Tag ${day}` : '', date].filter(Boolean).join(' · ');
+  return { time, part, day: Number.isInteger(day) ? day : null, season: seasonName ? season : null, dayOfSeason: Number.isInteger(dayOfSeason) ? dayOfSeason : null,
+    year: Number.isInteger(year) ? year : null, text };
 }

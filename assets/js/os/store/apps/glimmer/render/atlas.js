@@ -965,3 +965,663 @@ export function buildAtlas(blocks, { size = TILE } = {}) {
   tiles.forEach((px, i) => pixels.set(px, i * size * size * 4));
   return { size, layers: tiles.length, pixels, layerOf };
 }
+
+// ---------------------------------------------------------------------------
+// 7B · Baustoffe und Möbel (technik.md 16.7): Stilname = Kennung ohne 'block.'. Alle Kacheln auf dem 16er-Raster.
+//   Farbfamilien (eine Kachel, Farbe aus def.color, so bleibt jede Farbe eine eigene Kachel). Jede Farbe hat ihren eigenen
+//   Stilnamen (wool_red, plaster_blue, …), gezeichnet vom Maler der Familie; DYE_SUFFIXES nennt die Farben wie DYES in blocks.js:
+//     wool        Strickmaschen in senkrechten Reihen          plaster  glatter Putz mit feinen Körnern und Kellenspuren
+//     shingle     Holzschindeln in versetzten Reihen mit Schattenkante
+//   Baustoffe (eine Kachel, beam oben und unten Hirnholz):
+//     plank_dark, plank_light  Dielen mit versetzten Stößen und Nägeln     parquet  Würfelparkett aus hellen und dunklen Stäben
+//     beam        seitlich Längsmaserung mit Fasen, oben Hirnholz         timber   Kalkputz in dunklem Balkenrahmen mit Strebe
+//     slate       Schieferschuppen                     copper_roof  Stehfalz mit Grünspan       stone_brick  große Quader
+//     paving      kleine Pflastersteine                flagstone    große flache Platten        sandstone    Sandsteinlagen
+//     tiles       Fliesen mit blauem Muster            casement     Holzrahmen mit Sprossenkreuz, durchscheinend
+//     glass_lead  runde Butzen in Blei, durchscheinend stained      farbige Scheiben in Blei, durchscheinend
+//     lattice     Rautengitter, Lücken mit Deckkraft 0 (Ausschnitt)   cobble_moss  Bruchstein mit Moospolstern
+//   Natur: clay Lehm mit Trockenrissen · moss oben Moospolster, seitlich Moos über Erde · pebbles runde Kiesel · mulch Rindenstücke
+//   Möbel (oben, seitlich, unten wie oben; Ausschnitt heißt: Lücken mit Deckkraft 0, render/mesh.js CUT_STYLES):
+//     chair       oben Sitzkissen mit Lehne bei −z, seitlich Zarge und Beine (Ausschnitt)
+//     stool       oben runder Sitz, seitlich Sitzkante und gespreizte Beine (Ausschnitt)
+//     settle      oben zwei lange Sitzbretter, seitlich Zarge, Beine und Querstrebe (Ausschnitt)
+//     armchair    oben Polster mit Armlehnen und Rückenlehne, seitlich Polster mit Knöpfen und Holzfüßen (Ausschnitt)
+//     shelf       seitlich Fächer mit bunten Buchrücken      cupboard  zwei Türen mit Füllung und Knäufen
+//     dresser     drei Schubladen mit Kupfergriffen          clock     seitlich Zifferblatt und Pendel hinter Glas
+//     painting    seitlich Landschaft im Goldrahmen           tapestry  gewebtes Rautenmuster mit Borten (eine Kachel)
+//     mirror      seitlich Spiegelglas mit Glanzstreifen      tiled_stove  grüne Kacheln mit Messingtür (leuchtet 6)
+//     flowerpot   Tontopf mit Minzbusch (Ausschnitt)          planter  Kasten mit Ringelblumen (Ausschnitt)
+//   Licht (Ausschnitt außer fireplace): candle Kerze im Halter · lampion Papierlaterne mit Rippen · torch Fackel
+//     floor_lamp Schirm, Stange und Fuß · star achtzackige Sternlaterne (eine Kachel) · fireplace Steinkamin mit Feuer
+//     chandelier Kronleuchter mit Kette und Kerzen · lamp_post Laternenkopf über dem Pfahl
+// ---------------------------------------------------------------------------
+const NONE7 = [0, 0, 0];
+const BRASS = [214, 176, 84];
+const DARK_WOOD = [92, 64, 42];
+const FLAME = [[255, 246, 196], [255, 214, 104], [246, 146, 52]];
+/** Maler aus einer Zeichenfunktion auf grid16: fn(g, c, r). clear: alle Zellen zuerst mit Deckkraft 0. */
+const draw16 = (fn, clear = false) => (size, c, r) => {
+  const g = grid16();
+  if (clear) g.each((x, y) => g.set(x, y, NONE7, 1, 0));
+  fn(g, c, r);
+  return g.out(size);
+};
+/** Waagrechte Bretter mit versetzten Stößen; je Brett eigener Ton und ein Stoß an anderer Stelle. */
+function boards(g, r, c, { h = 4, nails = false, light = 1 } = {}) {
+  for (let k = 0; k * h < 16; k += 1) {
+    const tone = (0.9 + r() * 0.16) * light;
+    const joint = (k * 5 + Math.floor(r() * 4)) % 16;
+    g.rect(0, k * h, 15, Math.min(15, k * h + h - 1), (x, y) => {
+      const seam = y === k * h + h - 1;
+      const grain = Math.sin(x * 0.7 + k * 2.3 + Math.sin(x * 0.21 + k) * 2) * 0.05;
+      g.set(x, y, c, seam ? 0.62 : x === joint ? 0.68 : tone + grain + (r() - 0.5) * 0.05);
+    });
+    if (nails) for (const x of [(joint + 2) % 16, (joint + 14) % 16]) g.set(x, k * h + 1, [64, 58, 54], 1);
+  }
+}
+/** Flamme (Tropfenform) um die Mitte cx (auch zwischen zwei Spalten, etwa 7.5) mit Spitze in Zeile y0 über `rows` Zeilen. */
+function flame(g, cx, y0, rows, half = 2) {
+  for (let y = 0; y < rows; y += 1) {
+    const w = half * Math.sin(Math.PI * (y + 1) / (rows + 0.6));
+    const left = Math.min(Math.round(cx - 0.5), Math.ceil(cx - w - 0.5)), right = Math.max(Math.round(cx - 0.5), Math.floor(cx + w - 0.5));
+    for (let x = left; x <= right; x += 1) {
+      const edge = (x === left || x === right) && right - left >= 2;
+      g.set(x, y0 + y, FLAME[edge ? 2 : y > rows / 2 ? 1 : 0], 1);
+    }
+  }
+}
+const disc = (x, y, cx, cy, rad) => Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= rad;
+
+Object.assign(painters, {
+  // ---------- Farbfamilien ----------
+  wool: draw16((g, c, r) => {
+    const K = [[1.1, 0.93, 0.93, 1.1], [1.02, 1.08, 1.08, 1.02], [0.95, 1.01, 1.01, 0.95], [0.8, 0.9, 0.9, 0.8]];
+    g.each((x, y) => {
+      const v = r();
+      g.set(x, y, c, K[y % 4][x % 4] * (v > 0.96 ? 1.08 : v < 0.04 ? 0.9 : 0.98 + r() * 0.04));
+    });
+  }),
+  plaster: draw16((g, c, r) => {
+    const b = blotches(r, 16, 4);
+    g.each((x, y) => {
+      const v = r();
+      const trowel = 0.025 * Math.sin((x * 0.8 + y * 0.35) + Math.sin(y * 0.5) * 2);
+      g.set(x, y, c, (0.95 + b(x, y) * 0.07 + trowel) * (v < 0.05 ? 0.92 : v > 0.97 ? 1.05 : 1));
+    });
+  }),
+  shingle: draw16((g, c, r) => {
+    const ROW = [0.74, 1.08, 1.0, 0.92];                                     // oben Schatten der Reihe darüber
+    for (let k = 0; k < 4; k += 1) {
+      const off = (k % 2) * 2;
+      const tones = Array.from({ length: 4 }, () => 0.86 + r() * 0.2);
+      g.rect(0, k * 4, 15, k * 4 + 3, (x, y) => {
+        const v = y - k * 4, u = (x + off) % 4, piece = Math.floor(((x + off) % 16) / 4);
+        const gap = u === 0 && v > 0 ? 0.72 : 1;
+        const round = v === 3 && (u === 0 || u === 3) ? 0.8 : 1;
+        const grain = u === 2 && (y + piece) % 3 === 0 ? 0.9 : 1;
+        g.set(x, y, c, ROW[v] * tones[piece] * gap * round * grain * (0.97 + r() * 0.05));
+      });
+    }
+  }),
+  // ---------- Baustoffe ----------
+  boards: draw16((g, c, r) => boards(g, r, c, { h: 4, nails: true })),
+  parquet: draw16((g, c, r) => {
+    const light = mixc(c, [222, 186, 132], 0.55), dark = mixc(c, [110, 74, 48], 0.5);
+    g.each((x, y) => {
+      const qx = x >> 3, qy = y >> 3, along = (qx + qy) % 2 === 0;
+      const lane = along ? (y % 8) >> 1 : (x % 8) >> 1;
+      const pos = along ? x % 8 : y % 8;
+      const seam = along ? y % 2 === 1 : x % 2 === 1;
+      const col = (lane + qx + qy) % 2 ? light : dark;
+      g.set(x, y, col, (seam ? 0.84 : 1) * (pos === 0 ? 0.8 : 1) * (0.95 + r() * 0.08));
+    });
+  }),
+  beamSide: draw16((g, c, r) => {
+    const cols = Array.from({ length: 16 }, () => 0.9 + r() * 0.14);
+    g.each((x, y) => {
+      const edge = x === 0 ? 1.18 : x === 1 ? 1.06 : x === 15 ? 0.66 : x === 14 ? 0.82 : 1;
+      const line = (x === 5 || x === 10) && (y + x) % 7 !== 0 ? 0.82 : 1;
+      g.set(x, y, c, cols[x] * edge * line * (0.97 + r() * 0.05));
+    });
+  }),
+  beamTop: draw16((g, c, r) => {
+    const core = mixc(c, [190, 150, 104], 0.5);
+    g.each((x, y) => {
+      if (x === 0 || y === 0 || x === 15 || y === 15) { g.set(x, y, c, 0.78); return; }
+      const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)) + 0.4 * Math.hypot(x - 7.5, y - 7.5);
+      g.set(x, y, core, (Math.floor(d * 0.8) % 2 ? 0.86 : 1.0) * (0.95 + r() * 0.08));
+    });
+    g.set(7, 8, core, 0.6);
+  }),
+  timber: draw16((g, c, r) => {
+    const b = blotches(r, 16, 4);
+    g.each((x, y) => g.set(x, y, c, 0.95 + b(x, y) * 0.07 + (r() - 0.5) * 0.04));
+    const beam = (x, y, edge) => g.set(x, y, DARK_WOOD, (edge ? 0.8 : 1) * (0.92 + r() * 0.12));
+    g.each((x, y) => {
+      if (y <= 1 || y >= 14 || x <= 1 || x >= 14) beam(x, y, y === 1 || x === 1);
+      else if (Math.abs((x + y) - 15) <= 1) beam(x, y, x + y === 16);
+    });
+  }),
+  slate: draw16((g, c, r) => {
+    const tone = new Map();
+    g.each((x, y) => {
+      const k = y >> 2, off = (k % 2) * 4, u = (x + off) % 8, v = y % 4;
+      const key = `${k},${Math.floor(((x + off) % 16) / 8)}`;
+      if (!tone.has(key)) tone.set(key, 0.84 + r() * 0.24);
+      const gap = u === 0 || (v === 3 && (u === 1 || u === 7));
+      g.set(x, y, c, gap ? 0.55 : (v === 0 ? 1.1 : v === 3 ? 0.82 : 1) * tone.get(key) * (0.96 + r() * 0.06));
+    });
+  }),
+  copper_roof: draw16((g, c, r) => {
+    const b = blotches(r, 16, 4);
+    const COPPER = [196, 124, 84];
+    g.each((x, y) => {
+      const u = x % 4;
+      const base = b(x, y) > 0.72 ? mixc(c, COPPER, 0.55) : c;
+      g.set(x, y, base, (u === 0 ? 1.22 : u === 1 ? 0.72 : 1) * (0.94 + r() * 0.1));
+    });
+  }),
+  stone_brick: draw16((g, c, r) => {
+    const MORTAR = [178, 172, 162];
+    const tone = new Map();
+    g.each((x, y) => {
+      const k = y >> 3, off = (k % 2) * 4, u = (x + off) % 8, v = y % 8;
+      if (u === 0 || v === 7) { g.set(x, y, MORTAR, 0.94 + r() * 0.08); return; }
+      const key = `${k},${Math.floor(((x + off) % 16) / 8)}`;
+      if (!tone.has(key)) tone.set(key, 0.86 + r() * 0.2);
+      const bevel = v === 0 || u === 1 ? 1.1 : v === 6 || u === 7 ? 0.84 : 1;
+      g.set(x, y, c, tone.get(key) * bevel * (0.94 + r() * 0.1));
+    });
+  }),
+  paving: draw16((g, c, r) => {
+    const JOINT = [70, 68, 66];
+    const tone = new Map();
+    g.each((x, y) => {
+      const k = y >> 2, off = (k % 2) * 2, u = (x + off) % 4, v = y % 4;
+      if (u === 0 || v === 0) { g.set(x, y, JOINT, 0.9 + r() * 0.15); return; }
+      const key = `${k},${Math.floor(((x + off) % 16) / 4)}`;
+      if (!tone.has(key)) tone.set(key, 0.82 + r() * 0.3);
+      const round = (u === 1 || u === 3) && (v === 1 || v === 3) ? 0.86 : 1;
+      g.set(x, y, c, tone.get(key) * round * (v === 1 ? 1.08 : 1) * (0.95 + r() * 0.08));
+    });
+  }),
+  flagstone: draw16((g, c, r) => {
+    const cell = cells16(r, 5);
+    const tones = Array.from({ length: 5 }, () => 0.86 + r() * 0.22);
+    g.each((x, y) => {
+      const { id, d1, d2 } = cell(x, y);
+      if (d2 - d1 < 0.9) { g.set(x, y, [104, 98, 90], 0.95 + r() * 0.1); return; }
+      g.set(x, y, c, tones[id] * (d2 - d1 < 1.9 ? 1.06 : 1) * (0.95 + r() * 0.08));
+    });
+  }),
+  sandstone: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const course = y >> 3, joint = y % 8 === 7 || (x + (course % 2) * 8) % 16 === 0;
+      const strata = 1 + 0.06 * Math.sin(y * 1.9 + Math.sin(x * 0.4) * 0.8);
+      g.set(x, y, c, joint ? 0.78 : strata * (y % 8 === 0 ? 1.08 : 1) * (0.94 + r() * 0.1));
+    });
+  }),
+  tiles: draw16((g, c, r) => {
+    const BLUE = [62, 98, 170], GROUT = [196, 192, 182];
+    g.each((x, y) => {
+      const u = x % 8, v = y % 8;
+      if (u === 0 || v === 0) { g.set(x, y, GROUT, 0.96 + r() * 0.06); return; }
+      const du = Math.abs(u - 4), dv = Math.abs(v - 4);
+      const motif = (du + dv === 2) || (du === 0 && dv === 0) || ((u === 1 || u === 7) && (v === 1 || v === 7));
+      g.set(x, y, motif ? BLUE : c, motif ? 0.95 + r() * 0.1 : (u === 1 || v === 1 ? 1.06 : 1) * (0.97 + r() * 0.04));
+    });
+  }),
+  casement: draw16((g, c, r) => {
+    const FRAME = [150, 106, 66];
+    g.each((x, y) => {
+      const frame = x <= 1 || y <= 1 || x >= 14 || y >= 14 || x === 7 || x === 8 || y === 7 || y === 8;
+      if (frame) { g.set(x, y, FRAME, (x === 0 || y === 0 || x === 7 || y === 7 ? 1.12 : 0.9) + (r() - 0.5) * 0.06); return; }
+      const u = x % 7, v = y % 7;
+      const glint = u + v === 6 || u + v === 7;
+      g.set(x, y, c, glint ? 1.25 : 1.04, glint ? 150 : 72);
+    });
+  }),
+  glass_lead: draw16((g, c, r) => {
+    const LEAD = [74, 76, 80];
+    g.each((x, y) => {
+      const u = x % 8, v = y % 8, d = Math.hypot(u - 3.5, v - 3.5);
+      if (u === 0 || v === 0 || (d > 3.1 && d < 3.9)) { g.set(x, y, LEAD, 1 + (r() - 0.5) * 0.1); return; }
+      if (d >= 3.9) { g.set(x, y, mixc(c, [236, 226, 170], 0.3), 0.98, 96); return; }
+      g.set(x, y, c, d < 1.2 ? 1.2 : 1.02 - d * 0.03, d < 1.2 ? 170 : 110);
+    });
+  }),
+  stained: draw16((g, c, r) => {
+    const cell = cells16(r, 7);
+    const GLASS = [[224, 60, 52], [250, 204, 64], [60, 110, 210], [80, 176, 84], [168, 76, 186], [244, 140, 44], [80, 196, 210]];
+    g.each((x, y) => {
+      const { id, d1, d2 } = cell(x, y);
+      if (d2 - d1 < 0.9) { g.set(x, y, [60, 60, 64], 1); return; }
+      g.set(x, y, GLASS[id % GLASS.length], 1.05 - d1 * 0.02, 170);
+    });
+  }),
+  lattice: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const a = (x + y) % 8 < 2, b = (x - y + 16) % 8 < 2;
+      if (!a && !b) return;
+      const over = a && b ? ((x >> 3) + (y >> 3)) % 2 === 0 : a;
+      g.set(x, y, c, (over ? 1.08 : 0.84) * ((x + y) % 8 === 0 || (x - y + 16) % 8 === 0 ? 1.06 : 0.94) + (r() - 0.5) * 0.06);
+    });
+  }, true),
+  cobble_moss: draw16((g, c, r) => {
+    const cell = cells16(r, 6);
+    const tones = Array.from({ length: 6 }, () => 0.84 + r() * 0.3);
+    const b = blotches(r, 16, 4);
+    const STONE7 = [120, 120, 124], MOSS = [92, 138, 60];
+    g.each((x, y) => {
+      const { id, d1, d2 } = cell(x, y);
+      const moss = b(x, y) > 0.46 + (y / 16) * 0.12;
+      if (d2 - d1 < 1.1) g.set(x, y, moss ? sh(MOSS, 0.7) : [70, 68, 68], 0.9 + r() * 0.15);
+      else if (moss) g.set(x, y, MOSS, 0.84 + r() * 0.28);
+      else g.set(x, y, mixc(STONE7, c, 0.3), tones[id] * (1.12 - d1 * 0.045) + (r() - 0.5) * 0.06);
+    });
+  }),
+  // ---------- Natur ----------
+  clay: draw16((g, c, r) => {
+    const cell = cells16(r, 7);
+    const b = blotches(r, 16, 3);
+    g.each((x, y) => {
+      const { d1, d2 } = cell(x, y);
+      if (d2 - d1 < 0.45) { g.set(x, y, c, 0.7); return; }
+      const v = r();
+      g.set(x, y, c, (0.92 + b(x, y) * 0.12) * (v > 0.97 ? 1.18 : v < 0.03 ? 0.82 : 1));
+    });
+  }),
+  mossTop: draw16((g, c, r) => {
+    const b = blotches(r, 16, 4);
+    g.each((x, y) => {
+      const v = r();
+      g.set(x, y, v > 0.93 ? mixc(c, [190, 210, 110], 0.5) : c, (0.8 + b(x, y) * 0.34) * (v < 0.1 ? 0.8 : 1));
+    });
+  }),
+  mossSide: draw16((g, c, r) => {
+    g.each((x, y) => { const v = r(); g.set(x, y, DIRT, v < 0.08 ? 0.72 : v > 0.94 ? 1.14 : 0.88 + r() * 0.16); });
+    for (let x = 0; x < 16; x += 1) {
+      const depth = 4 + (r() < 0.5 ? 1 : 0) + (r() < 0.3 ? 2 : 0);
+      for (let y = 0; y < depth; y += 1) g.set(x, y, c, y === depth - 1 ? 0.7 : 0.86 + r() * 0.24);
+    }
+  }),
+  pebbles: draw16((g, c, r) => {
+    const cell = cells16(r, 13);
+    const tones = Array.from({ length: 13 }, () => [c, mixc(c, [214, 196, 164], 0.5), mixc(c, [130, 134, 140], 0.5)][Math.floor(r() * 3)]);
+    g.each((x, y) => {
+      const { id, d1, d2 } = cell(x, y);
+      if (d2 - d1 < 0.7) { g.set(x, y, [96, 90, 84], 0.9 + r() * 0.1); return; }
+      g.set(x, y, tones[id], 1.18 - d1 * 0.1);
+    });
+  }),
+  mulch: draw16((g, c, r) => {
+    g.each((x, y) => g.set(x, y, c, 0.55 + r() * 0.12));
+    for (let k = 0; k < 34; k += 1) {
+      const x = Math.floor(r() * 16), y = Math.floor(r() * 16), len = 2 + Math.floor(r() * 3);
+      const dir = [[1, 0], [0, 1], [1, 1], [1, -1]][Math.floor(r() * 4)];
+      const tone = 0.85 + r() * 0.4;
+      for (let i = 0; i < len; i += 1) g.set((x + dir[0] * i) & 15, (y + dir[1] * i + 16) & 15, c, tone * (i === 0 ? 1.1 : 1));
+    }
+  }),
+  // ---------- Möbel ----------
+  chairTop: draw16((g, c, r) => {
+    const CUSHION = [86, 132, 92];
+    planks(g, r, c, { h: 4 });
+    g.rect(1, 4, 14, 14, (x, y) => g.set(x, y, CUSHION, (x === 1 || y === 4 ? 1.12 : x === 14 || y === 14 ? 0.78 : 1) * (((x + y) % 5 === 0) ? 0.9 : 1) * (0.97 + r() * 0.05)));
+    g.rect(0, 0, 15, 3, (x, y) => g.set(x, y, sh(c, 0.82), y === 0 ? 1.2 : y === 3 ? 0.7 : 1));
+  }),
+  chairSide: draw16((g, c, r) => {
+    const CUSHION = [86, 132, 92];
+    g.rect(0, 0, 15, 3, (x, y) => g.set(x, y, y === 0 ? CUSHION : c, y === 1 ? 1.14 : y === 3 ? 0.72 : 1 + (r() - 0.5) * 0.06));
+    for (const x0 of [1, 13]) g.rect(x0, 4, x0 + 1, 15, (x, y) => g.set(x, y, c, x === x0 ? 1.06 : 0.82));
+    g.rect(3, 10, 12, 10, (x, y) => g.set(x, y, c, 0.9));
+  }, true),
+  stoolTop: draw16((g, c, r) => {
+    g.each((x, y) => {
+      if (!disc(x, y, 8, 8, 7.6)) return;
+      const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 8);
+      g.set(x, y, c, (d > 6.6 ? 0.78 : y % 4 === 3 ? 0.86 : 1.06) * (0.96 + r() * 0.06));
+    });
+  }, true),
+  stoolSide: draw16((g, c, r) => {
+    g.rect(1, 0, 14, 2, (x, y) => g.set(x, y, c, y === 0 ? 1.16 : y === 2 ? 0.72 : 1 + (r() - 0.5) * 0.06));
+    for (let y = 3; y < 16; y += 1) {
+      const spread = Math.floor((y - 3) / 5);
+      for (const x0 of [3 - spread, 7, 12 + spread]) { g.set(x0, y, c, 1.04); g.set(x0 + 1, y, c, 0.8); }
+    }
+    g.rect(4, 11, 11, 11, (x, y) => g.set(x, y, c, 0.88));
+  }, true),
+  settleTop: draw16((g, c, r) => {
+    g.each((x, y) => {
+      if (y === 0 || y === 15) return;
+      const seam = y === 7 || y === 8;
+      g.set(x, y, c, seam ? 0.58 : (y === 1 || y === 9 ? 1.14 : 1) * (0.94 + 0.05 * Math.sin(x * 0.8 + y) + r() * 0.06));
+    });
+  }, true),
+  settleSide: draw16((g, c, r) => {
+    g.rect(0, 0, 15, 3, (x, y) => g.set(x, y, c, y === 0 ? 1.18 : y === 3 ? 0.7 : 1 + (r() - 0.5) * 0.06));
+    for (const x0 of [1, 13]) g.rect(x0, 4, x0 + 1, 15, (x, y) => g.set(x, y, c, x === x0 ? 1.04 : 0.8));
+    g.rect(3, 9, 12, 10, (x, y) => g.set(x, y, c, y === 9 ? 1.02 : 0.78));
+  }, true),
+  armchairTop: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const arm = x <= 2 || x >= 13, back = y <= 3;
+      const tuft = !arm && !back && (x % 4 === 2 && y % 4 === 2) ? 0.72 : 1;
+      g.set(x, y, c, (arm || back ? 0.8 : 1.06) * (x === 3 || x === 12 || y === 4 ? 0.82 : 1) * tuft * (0.96 + r() * 0.06));
+    });
+  }),
+  armchairSide: draw16((g, c, r) => {
+    g.rect(0, 0, 15, 12, (x, y) => {
+      const pipe = y === 0 || y === 6 ? 1.16 : y === 12 ? 0.66 : 1;
+      const button = (y === 3 || y === 9) && x % 5 === 2 ? 0.7 : 1;
+      g.set(x, y, c, pipe * button * (0.95 + r() * 0.07));
+    });
+    for (const x0 of [1, 12]) g.rect(x0, 13, x0 + 2, 15, (x, y) => g.set(x, y, DARK_WOOD, x === x0 ? 1.2 : 0.9));
+  }, true),
+  shelfTop: draw16((g, c, r) => boards(g, r, c, { h: 8, light: 1.08 })),
+  shelfSide: draw16((g, c, r) => {
+    const BOOKS = [[164, 58, 52], [62, 92, 150], [86, 128, 70], [196, 156, 70], [120, 70, 120], [218, 206, 176], [70, 60, 52]];
+    g.each((x, y) => {
+      const frame = x === 0 || x === 15 || y === 0 || y === 5 || y === 10 || y === 15;
+      g.set(x, y, frame ? c : [48, 34, 24], frame ? (y === 0 || y === 5 || y === 10 ? 1.12 : 0.86) : 1);
+    });
+    for (const y0 of [1, 6, 11]) {
+      for (let x = 1; x < 15;) {
+        const w = r() < 0.6 ? 1 : 2, top = y0 + (r() < 0.4 ? 1 : 0), col = BOOKS[Math.floor(r() * BOOKS.length)];
+        if (r() < 0.1) { x += 1; continue; }
+        for (let k = 0; k < w && x + k < 15; k += 1) g.rect(x + k, top, x + k, y0 + 3, (u, v) => g.set(u, v, col, (k === 0 ? 1.08 : 0.88) * (v === top + 1 ? 1.2 : 1)));
+        x += w;
+      }
+    }
+  }),
+  cupboardTop: draw16((g, c, r) => boards(g, r, c, { h: 8, light: 1.04 })),
+  cupboardSide: draw16((g, c, r) => {
+    g.each((x, y) => g.set(x, y, c, (x === 0 || y === 0 ? 1.12 : x === 15 || y === 15 ? 0.7 : 1) * (0.96 + r() * 0.06)));
+    for (const [x0, x1] of [[1, 7], [8, 14]]) {
+      g.rect(x0, 1, x1, 14, (x, y) => g.set(x, y, c, x === x0 || y === 1 ? 1.08 : x === x1 || y === 14 ? 0.72 : 0.98));
+      g.rect(x0 + 2, 3, x1 - 2, 12, (x, y) => g.set(x, y, c, x === x0 + 2 || y === 3 ? 0.8 : x === x1 - 2 || y === 12 ? 1.1 : 0.94));
+    }
+    g.rect(7, 0, 8, 15, (x, y) => { if (x === 7) g.set(x, y, c, 0.5); });
+    for (const x of [6, 9]) { g.set(x, 7, BRASS, 1.15); g.set(x, 8, BRASS, 0.85); }
+  }),
+  dresserTop: draw16((g, c, r) => {
+    boards(g, r, c, { h: 8, light: 1.08 });
+    g.rect(4, 4, 11, 11, (x, y) => { if (disc(x, y, 8, 8, 4)) g.set(x, y, CREAM, (x + y) % 2 ? 0.92 : 1.02); });
+  }),
+  dresserSide: draw16((g, c, r) => {
+    g.each((x, y) => g.set(x, y, c, (x === 0 || x === 15 ? 0.8 : 1) * (0.96 + r() * 0.06)));
+    for (const y0 of [1, 6, 11]) {
+      g.rect(1, y0, 14, y0 + 3, (x, y) => g.set(x, y, c, y === y0 ? 1.12 : y === y0 + 3 ? 0.66 : 1.0 + (r() - 0.5) * 0.06));
+      for (const x of [4, 11]) { g.set(x, y0 + 1, [196, 124, 84], 1.2); g.set(x + 1, y0 + 1, [196, 124, 84], 0.9); g.set(x, y0 + 2, [196, 124, 84], 0.7); }
+    }
+  }),
+  clockTop: draw16((g, c, r) => {
+    g.each((x, y) => g.set(x, y, c, (x <= 1 || y <= 1 || x >= 14 || y >= 14 ? 1.14 : 0.92) * (0.95 + r() * 0.08)));
+    g.rect(6, 6, 9, 9, (x, y) => g.set(x, y, BRASS, x === 6 || y === 6 ? 1.15 : 0.9));
+  }),
+  clockSide: draw16((g, c, r) => {
+    g.each((x, y) => g.set(x, y, c, (x <= 1 || x >= 14 ? 0.82 : 1) * (y === 0 ? 1.2 : 1) * (0.95 + r() * 0.07)));
+    g.each((x, y) => {
+      const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 5);
+      if (d > 4.6) return;
+      if (d > 3.8) { g.set(x, y, BRASS, 1.05); return; }
+      g.set(x, y, CREAM, 1.02);
+    });
+    for (const [x, y] of [[7, 1], [8, 1], [4, 5], [11, 4], [7, 8], [8, 8]]) g.set(x, y, [60, 46, 36], 1);
+    for (const [x, y] of [[7, 3], [7, 4], [8, 4], [9, 4], [10, 4]]) g.set(x, y, [40, 32, 28], 1);
+    g.rect(5, 10, 10, 15, (x, y) => g.set(x, y, [40, 30, 24], x === 5 || x === 10 || y === 10 ? 0.7 : 1));
+    g.rect(7, 10, 8, 13, (x, y) => g.set(x, y, BRASS, x === 7 ? 1 : 0.8));
+    g.rect(6, 13, 9, 14, (x, y) => g.set(x, y, BRASS, y === 13 ? 1.2 : 0.95));
+  }),
+  paintingTop: draw16((g, c, r) => g.each((x, y) => g.set(x, y, c, (y % 4 === 0 ? 1.15 : 0.95) * (0.95 + r() * 0.08)))),
+  paintingSide: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const frame = x <= 1 || y <= 1 || x >= 14 || y >= 14;
+      if (frame) { g.set(x, y, c, (x === 0 || y === 0 ? 1.18 : x === 15 || y === 15 ? 0.7 : 1) * (0.95 + r() * 0.08)); return; }
+      const hill = 9 + Math.round(1.6 * Math.sin(x * 0.55 + 0.8)), near = 11 + Math.round(1.2 * Math.sin(x * 0.8 + 2.4));
+      const col = y >= near ? [86, 140, 70] : y >= hill ? [130, 176, 112] : mixc([170, 210, 236], [236, 226, 196], (y - 2) / 7);
+      g.set(x, y, col, 0.97 + r() * 0.05);
+    });
+    g.rect(10, 3, 12, 5, (x, y) => g.set(x, y, [252, 222, 120], x === 10 && y === 3 ? 0.9 : 1));
+    g.set(5, 9, [196, 74, 60]); g.set(6, 9, [196, 74, 60]); g.set(5, 10, CREAM); g.set(6, 10, CREAM);
+    g.set(2, 2, c, 0.62); g.set(13, 2, c, 0.62); g.set(2, 13, c, 0.62); g.set(13, 13, c, 0.62);
+  }),
+  tapestry: draw16((g, c, r) => {
+    const LIGHT = [236, 214, 170], DEEP = [52, 66, 112];
+    g.each((x, y) => {
+      if (y <= 1 || y >= 14) { g.set(x, y, DEEP, (x % 2 ? 0.9 : 1.06)); return; }
+      const d = Math.abs(x - 7.5) + Math.abs(((y - 2) % 12) - 5.5);
+      const col = d < 2 ? LIGHT : d < 3.2 ? DEEP : d > 6.2 && d < 7.4 ? LIGHT : c;
+      g.set(x, y, col, (x % 2 === y % 2 ? 1.04 : 0.92) * (0.97 + r() * 0.04));
+    });
+  }),
+  mirrorTop: draw16((g, c, r) => planks(g, r, DARK_WOOD, { h: 4 })),
+  mirrorSide: draw16((g, c, r) => {
+    g.each((x, y) => {
+      if (x <= 1 || y <= 1 || x >= 14 || y >= 14) { g.set(x, y, DARK_WOOD, (x === 0 || y === 0 ? 1.25 : 0.9) * (0.95 + r() * 0.08)); return; }
+      const glint = (x + y) % 11 === 3 || (x + y) % 11 === 4;
+      g.set(x, y, mixc(c, [120, 140, 160], (y - 2) / 22), glint ? 1.22 : 1.0 - (x - 2) * 0.006);
+    });
+  }),
+  flowerpotTop: draw16((g, c, r) => {
+    const LEAF = [96, 158, 96];
+    g.each((x, y) => {
+      const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 8) + (r() - 0.5) * 1.4;
+      if (d > 6.8) return;
+      const v = r();
+      g.set(x, y, LEAF, (v < 0.2 ? 0.66 : v > 0.9 ? 1.25 : 0.9 + r() * 0.15) * (1.1 - d * 0.03));
+    });
+  }, true),
+  flowerpotSide: draw16((g, c, r) => {
+    const LEAF = [96, 158, 96];
+    g.each((x, y) => {
+      if (y >= 9) {
+        const inset = y === 9 ? 2 : 3 + Math.floor((y - 10) / 3);
+        if (x < inset || x > 15 - inset) return;
+        g.set(x, y, c, (y === 9 ? 1.18 : y === 10 ? 0.7 : 1) * (x === inset ? 1.1 : x === 15 - inset ? 0.78 : 1) * (0.96 + r() * 0.06));
+        return;
+      }
+      const d = Math.hypot((x + 0.5 - 8) / 6.4, (y + 0.5 - 5.2) / 4.8) + (r() - 0.5) * 0.25;
+      if (d > 1) return;
+      const v = r();
+      g.set(x, y, LEAF, (v < 0.22 ? 0.64 : v > 0.9 ? 1.25 : 0.9 + r() * 0.14) * (y > 7 ? 0.8 : 1));
+    });
+  }, true),
+  planterTop: draw16((g, c, r) => {
+    const BLOOM = [[242, 168, 52], [250, 206, 72], [232, 120, 40]];
+    g.each((x, y) => {
+      if (x <= 1 || y <= 1 || x >= 14 || y >= 14) { g.set(x, y, c, (x === 0 || y === 0 ? 1.12 : 0.9)); return; }
+      const v = r();
+      g.set(x, y, v < 0.35 ? [84, 138, 64] : [96, 70, 48], 0.85 + r() * 0.2);
+    });
+    for (const [x, y] of [[4, 4], [9, 3], [12, 7], [6, 9], [3, 11], [10, 11], [7, 6]]) {
+      const col = BLOOM[(x + y) % 3];
+      g.set(x, y, [120, 70, 30]); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.set(x + dx, y + dy, col, 1);
+    }
+  }),
+  planterSide: draw16((g, c, r) => {
+    const BLOOM = [[242, 168, 52], [250, 206, 72], [232, 120, 40]];
+    g.rect(0, 8, 15, 15, (x, y) => g.set(x, y, c, (y === 8 ? 1.16 : y === 15 ? 0.7 : (y - 8) % 4 === 3 ? 0.76 : 1) * (0.95 + r() * 0.07)));
+    for (let x = 1; x < 15; x += 1) {
+      const h = 3 + Math.floor(r() * 4);
+      for (let y = 8 - h; y < 8; y += 1) if ((x + y) % 2 === 0 || y > 5) g.set(x, y, [84, 140, 62], 0.85 + r() * 0.25);
+    }
+    for (const x of [2, 5, 8, 11, 13]) {
+      const y = 1 + Math.floor(r() * 3), col = BLOOM[x % 3];
+      g.set(x, y, [120, 70, 30]); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.set(x + dx, y + dy, col, 1);
+    }
+  }, true),
+  stoveTileTop: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const rim = x === 0 || y === 0 || x === 15 || y === 15;
+      g.set(x, y, rim ? CREAM : c, rim ? 0.92 : (x % 8 === 1 || y % 8 === 1 ? 1.14 : x % 8 === 0 || y % 8 === 0 ? 0.7 : 1) * (0.95 + r() * 0.06));
+    });
+  }),
+  stoveTileSide: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const u = x % 4, v = y % 4;
+      if (y >= 14) { g.set(x, y, [120, 116, 112], 0.9 + r() * 0.12); return; }
+      g.set(x, y, c, (u === 0 || v === 0 ? 1.18 : u === 3 || v === 3 ? 0.72 : 1) * (0.95 + r() * 0.07));
+    });
+    g.rect(5, 8, 10, 12, (x, y) => g.set(x, y, BRASS, x === 5 || y === 8 ? 1.2 : x === 10 || y === 12 ? 0.75 : 0.95));
+    g.rect(6, 10, 9, 10, (x, y) => g.set(x, y, [255, 150, 60], 1));
+  }),
+  // ---------- Licht ----------
+  candleTop: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 8);
+      if (d <= 2.2) g.set(x, y, c, 1.06);
+      else if (d <= 5.6) g.set(x, y, BRASS, d > 4.6 ? 1.15 : 0.9);
+    });
+    g.set(7, 7, FLAME[1]); g.set(8, 8, FLAME[0]); g.set(7, 8, FLAME[2]); g.set(8, 7, FLAME[1]);
+  }, true),
+  candleSide: draw16((g, c, r) => {
+    g.rect(3, 14, 12, 15, (x, y) => g.set(x, y, BRASS, y === 14 ? 1.2 : 0.85));
+    g.rect(5, 13, 10, 13, (x, y) => g.set(x, y, BRASS, 1));
+    g.rect(6, 6, 9, 12, (x, y) => g.set(x, y, c, (x === 6 ? 1.06 : x === 9 ? 0.84 : 1) * (y === 6 ? 1.06 : 1)));
+    g.set(9, 7, c, 0.92); g.set(9, 8, c, 0.92);
+    g.set(7, 5, [60, 46, 36]); g.set(8, 5, [60, 46, 36]);
+    flame(g, 7.5, 0, 5, 2);
+  }, true),
+  lampionTop: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 8);
+      if (d > 7.4) return;
+      g.set(x, y, d < 2 ? [60, 46, 36] : c, d < 2 ? 1 : (Math.round(d) % 3 === 0 ? 0.82 : 1.06) * (1.15 - d * 0.03));
+    });
+  }, true),
+  lampionSide: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const e = Math.hypot((x + 0.5 - 8) / 7.4, (y + 0.5 - 8.3) / 6.6);
+      if (y <= 1 && x >= 5 && x <= 10) { g.set(x, y, [60, 46, 36], y === 0 ? 0.8 : 1); return; }
+      if (y >= 15 && x >= 6 && x <= 9) { g.set(x, y, [60, 46, 36], 1); return; }
+      if (e > 1 || y < 2 || y > 14) return;
+      g.set(x, y, mixc(c, [255, 214, 140], Math.max(0, 0.55 - e * 0.55)), (y % 3 === 1 ? 0.8 : 1.06) * (0.97 + r() * 0.04));
+    });
+  }, true),
+  torchTop: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 8);
+      if (d <= 1.6) g.set(x, y, FLAME[0]);
+      else if (d <= 2.8) g.set(x, y, FLAME[1 + (r() < 0.4 ? 1 : 0)]);
+    });
+  }, true),
+  torchSide: draw16((g, c, r) => {
+    g.rect(7, 7, 8, 15, (x, y) => g.set(x, y, c, (x === 7 ? 1.08 : 0.82) * (0.95 + r() * 0.08)));
+    g.rect(6, 6, 9, 7, (x, y) => g.set(x, y, [70, 50, 34], y === 6 ? 1.1 : 0.9));
+    flame(g, 7.5, 0, 6, 2);
+  }, true),
+  floorLampTop: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 8);
+      if (d > 6.4) return;
+      g.set(x, y, d < 2.4 ? [255, 244, 200] : c, d < 2.4 ? 1 : d > 5.4 ? 0.82 : 1.02 + (r() - 0.5) * 0.05);
+    });
+  }, true),
+  floorLampSide: draw16((g, c, r) => {
+    for (let y = 0; y <= 6; y += 1) {
+      const half = 4 + Math.floor(y / 2.5);
+      for (let x = 8 - half; x < 8 + half; x += 1) g.set(x, y, c, (y === 6 ? 1.12 : y === 0 ? 0.86 : 1) * ((x - 8 + half) % 3 === 0 ? 0.9 : 1.02));
+    }
+    g.rect(7, 7, 8, 13, (x, y) => g.set(x, y, BRASS, x === 7 ? 1.1 : 0.82));
+    g.rect(4, 14, 11, 15, (x, y) => g.set(x, y, sh(BRASS, 0.7), y === 14 ? 1.2 : 0.9));
+  }, true),
+  star: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const dx = x + 0.5 - 8, dy = y + 0.5 - 8.4, d = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
+      const k = Math.cos(4 * th);
+      const reach = 2.4 + 5.2 * Math.max(0, k) ** 3 + 3.4 * Math.max(0, -k) ** 3;
+      if (d > reach) return;
+      g.set(x, y, mixc(c, [255, 250, 220], Math.max(0, 0.7 - d * 0.12)), d > reach - 1 ? 0.84 : 1.04);
+    });
+    g.set(7, 0, [60, 46, 36]); g.set(8, 0, [60, 46, 36]);
+  }, true),
+  fireplaceTop: draw16((g, c, r) => {
+    const cell = cells16(r, 5);
+    g.each((x, y) => {
+      if (x >= 5 && x <= 10 && y >= 5 && y <= 10) { g.set(x, y, [30, 26, 26], x === 5 || y === 5 ? 1.4 : 1); return; }
+      const { d1, d2 } = cell(x, y);
+      g.set(x, y, d2 - d1 < 1 ? [72, 70, 70] : c, d2 - d1 < 1 ? 1 : 1.1 - d1 * 0.03 + (r() - 0.5) * 0.08);
+    });
+  }),
+  fireplaceSide: draw16((g, c, r) => {
+    const cell = cells16(r, 6);
+    g.each((x, y) => {
+      const { d1, d2 } = cell(x, y);
+      g.set(x, y, d2 - d1 < 1 ? [72, 70, 70] : c, d2 - d1 < 1 ? 1 : 1.1 - d1 * 0.03 + (r() - 0.5) * 0.08);
+    });
+    g.rect(0, 3, 15, 4, (x, y) => g.set(x, y, DARK_WOOD, y === 3 ? 1.25 : 0.85));
+    g.each((x, y) => {
+      if (y < 7 || x < 3 || x > 12) return;
+      const arch = y >= 9 || Math.hypot(x + 0.5 - 8, (y - 9) * 1.6) < 5.2;
+      if (!arch) return;
+      const rim = x === 3 || x === 12 || (y < 9 && Math.hypot(x + 0.5 - 8, (y - 9) * 1.6) > 4.2);
+      g.set(x, y, rim ? [56, 52, 52] : [26, 20, 20], 1);
+    });
+    for (const [x0, rows] of [[6, 5], [9, 4], [7.5, 6]]) flame(g, x0, 15 - rows - 1, rows, 1.6);
+    g.rect(4, 15, 11, 15, (x, y) => g.set(x, y, [110, 72, 44], x % 3 === 0 ? 0.7 : 1));
+  }),
+  chandelierTop: draw16((g, c, r) => {
+    g.each((x, y) => {
+      const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 8);
+      if ((d > 5.2 && d < 6.6) || d < 1.6) g.set(x, y, c, d < 1.6 ? 0.9 : 1.08);
+    });
+    for (const [x, y] of [[8, 2], [8, 13], [2, 8], [13, 8]]) { g.set(x, y, FLAME[0]); g.set(x - 1, y, FLAME[1]); }
+  }, true),
+  chandelierSide: draw16((g, c, r) => {
+    g.rect(7, 0, 8, 3, (x, y) => g.set(x, y, [70, 66, 60], (y % 2 ? 0.8 : 1.15)));
+    g.rect(1, 9, 14, 10, (x, y) => g.set(x, y, c, y === 9 ? 1.2 : 0.82));
+    g.rect(6, 11, 9, 12, (x, y) => g.set(x, y, c, y === 11 ? 1.05 : 0.85));
+    g.rect(7, 13, 8, 13, (x, y) => g.set(x, y, c, 0.9));
+    g.rect(7, 4, 8, 8, (x, y) => g.set(x, y, c, x === 7 ? 1.1 : 0.85));
+    for (const x0 of [2, 12]) {
+      g.rect(x0, 6, x0 + 1, 8, (x, y) => g.set(x, y, CREAM, x === x0 ? 1.04 : 0.86));
+      flame(g, x0 + 0.5, 2, 4, 1);
+    }
+  }, true),
+  lampPostTop: draw16((g, c, r) => {
+    g.rect(3, 3, 12, 12, (x, y) => g.set(x, y, c, x === 3 || y === 3 ? 1.3 : x === 12 || y === 12 ? 0.8 : 1));
+    g.rect(7, 7, 8, 8, (x, y) => g.set(x, y, c, 1.6));
+  }, true),
+  lampPostSide: draw16((g, c, r) => {
+    g.rect(3, 0, 12, 1, (x, y) => g.set(x, y, c, y === 0 ? 1.3 : 1));
+    g.rect(4, 2, 11, 6, (x, y) => {
+      const bar = x === 4 || x === 11;
+      g.set(x, y, bar ? c : mixc([255, 226, 140], [255, 250, 220], Math.max(0, 1 - Math.hypot(x + 0.5 - 8, y - 4) / 3)), bar ? 1.1 : 1);
+    });
+    g.rect(4, 7, 11, 7, (x, y) => g.set(x, y, c, 0.9));
+    g.rect(6, 8, 9, 15, (x, y) => g.set(x, y, c, (x === 6 ? 1.35 : x === 9 ? 0.8 : 1.05) * (y === 8 ? 1.2 : 1)));
+  }, true),
+});
+
+Object.assign(FACES, {
+  beam: { top: 'beamTop', side: 'beamSide', bottom: 'beamTop' },
+  moss: { top: 'mossTop', side: 'mossSide', bottom: 'mossSide' },
+  chair: { top: 'chairTop', side: 'chairSide', bottom: 'chairSide' },
+  stool: { top: 'stoolTop', side: 'stoolSide', bottom: 'stoolTop' },
+  settle: { top: 'settleTop', side: 'settleSide', bottom: 'settleTop' },
+  armchair: { top: 'armchairTop', side: 'armchairSide', bottom: 'armchairSide' },
+  shelf: { top: 'shelfTop', side: 'shelfSide', bottom: 'shelfTop' },
+  cupboard: { top: 'cupboardTop', side: 'cupboardSide', bottom: 'cupboardTop' },
+  dresser: { top: 'dresserTop', side: 'dresserSide', bottom: 'dresserSide' },
+  clock: { top: 'clockTop', side: 'clockSide', bottom: 'clockTop' },
+  painting: { top: 'paintingTop', side: 'paintingSide', bottom: 'paintingTop' },
+  mirror: { top: 'mirrorTop', side: 'mirrorSide', bottom: 'mirrorTop' },
+  flowerpot: { top: 'flowerpotTop', side: 'flowerpotSide', bottom: 'flowerpotTop' },
+  planter: { top: 'planterTop', side: 'planterSide', bottom: 'planterSide' },
+  tiled_stove: { top: 'stoveTileTop', side: 'stoveTileSide', bottom: 'stoveTileTop' },
+  candle: { top: 'candleTop', side: 'candleSide', bottom: 'candleTop' },
+  lampion: { top: 'lampionTop', side: 'lampionSide', bottom: 'lampionTop' },
+  torch: { top: 'torchTop', side: 'torchSide', bottom: 'torchTop' },
+  floor_lamp: { top: 'floorLampTop', side: 'floorLampSide', bottom: 'floorLampTop' },
+  fireplace: { top: 'fireplaceTop', side: 'fireplaceSide', bottom: 'fireplaceTop' },
+  chandelier: { top: 'chandelierTop', side: 'chandelierSide', bottom: 'chandelierTop' },
+  lamp_post: { top: 'lampPostTop', side: 'lampPostSide', bottom: 'lampPostTop' },
+});
+/** Farben der Familien wie DYES in content/blocks.js (Prüfung in unit/7b.test.mjs). */
+export const DYE_SUFFIXES = Object.freeze(['yellow', 'orange', 'red', 'pink', 'purple', 'blue', 'mint', 'green', 'brown']);
+Object.assign(SINGLE, { plank_dark: 'boards', plank_light: 'boards' });
+for (const family of ['wool', 'plaster', 'shingle']) for (const dye of DYE_SUFFIXES) { SINGLE[`${family}_${dye}`] = family; STYLES.add(`${family}_${dye}`); }
+for (const style of ['wool', 'plaster', 'shingle', 'plank_dark', 'plank_light', 'parquet', 'beam', 'timber', 'slate', 'copper_roof',
+  'stone_brick', 'paving', 'flagstone', 'sandstone', 'tiles', 'casement', 'glass_lead', 'stained', 'lattice', 'cobble_moss',
+  'clay', 'moss', 'pebbles', 'mulch', ...Object.keys(FACES).filter((s) => !STYLES.has(s)), 'tapestry', 'star']) STYLES.add(style);
