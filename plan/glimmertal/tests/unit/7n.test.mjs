@@ -36,11 +36,18 @@ const TICK_RATE = WORLD.config.tickRate;
 // Tageslänge
 // ---------------------------------------------------------------------------
 test('Tageslänge 14: Uhr, Kalender, Tageswege, Feste und drei Hofnächte wie am Basis-Commit', async () => {
-  const base = JSON.parse(readFileSync(join(PLAN, 'tests/fixtures/uhr-vergleich-basis.json'), 'utf8'));
+  // uhr-vergleich-basis.json: Basis-Commit 75abb99 vor der ersten Änderung. uhr-vergleich-int.json: Integrationsstand 48998d0
+  // ohne 7N, aufgenommen vor dem Zusammenführen. Uhr, Kalender, Wege und Feste sind in beiden gleich; die Hofnächte haben sich
+  // durch die Integration (Inhalt, Protokoll) geändert und werden gegen den Integrationsstand verglichen.
+  const read = (name) => JSON.parse(readFileSync(join(PLAN, `tests/fixtures/${name}`), 'utf8'));
+  const base = read('uhr-vergleich-basis.json');
+  const int = read('uhr-vergleich-int.json');
+  const { hof: _, ...clockPart } = base;
   const plain = await snapshot();
-  assert.deepEqual(plain, base, 'Aufruf wie am Basis-Commit');
+  assert.deepEqual(plain, int, 'Aufruf wie am Integrationsstand');
+  assert.deepEqual({ ...plain, hof: undefined }, { ...clockPart, hof: undefined }, 'Uhr, Kalender, Wege, Feste wie am Basis-Commit');
   const explicit = await snapshot({ dayLength: 14 });
-  assert.deepEqual({ ...explicit, dayLength: null }, base, 'Tageslänge 14 ausdrücklich');
+  assert.deepEqual({ ...explicit, dayLength: null }, int, 'Tageslänge 14 ausdrücklich');
   // minuteAt entspricht der bisherigen Himmelsrechnung in play.js
   const c = clockFor(14);
   for (const t of [0, 1, 16799, 16800, 123457]) for (const part of [0, 0.25, 0.999]) {

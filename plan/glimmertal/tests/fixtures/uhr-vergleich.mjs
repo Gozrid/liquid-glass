@@ -5,7 +5,10 @@
 // snapshot({ dayLength }) ruft ohne dayLength genau die Schnittstellen des Basis-Commits 75abb99 auf (timeOf(tick),
 // tickAt(d, h, m), createVillage({ world, places }), villageFestival(tick, records)). Mit dayLength reicht es die Tageslänge
 // ausdrücklich durch (Schnittstelle ab 7N). Die Datei fixtures/uhr-vergleich-basis.json wurde vor der ersten Änderung am
-// Basis-Commit aufgenommen; unit/7n.test.mjs vergleicht beide Aufrufarten mit 14 Minuten dagegen.
+// Basis-Commit aufgenommen; fixtures/uhr-vergleich-int.json am Integrationsstand 48998d0 ohne 7N (vor dem Zusammenführen,
+// dort ändern sich nur die Hofnächte). unit/7n.test.mjs vergleicht beide Aufrufarten mit 14 Minuten dagegen.
+// Aufnahme an einem anderen Stand: dessen Teile mit `git archive` in einen leeren Ordner legen, diese Datei dazukopieren und
+// dort mit GLIMMER_ROOT=<Ordner> aufrufen.
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { mod } from '../lib.mjs';
