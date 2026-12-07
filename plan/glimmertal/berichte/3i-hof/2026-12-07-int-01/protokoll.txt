@@ -1,0 +1,192 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/int GLIMMER_URL=http://127.0.0.1:8040 node plan/glimmertal/tests/browser/2i-hof.mjs
+Node v26.14.0 · darwin arm64 · 2026-12-07T15:02:43.986Z
+OK   beide Profile laden die App aus dem Store
+OK   neue Welt über Lobbycodes verbunden — 381 ms
+OK   Store und Netz verwenden Fassung 0.95 und Protokoll 8
+OK   Hacke, Kanne und sechs Möhrensaat in Inventar und Leiste — {"items":{"block.plank":48,"block.stone":24,"block.grass":12,"block.lantern":4,"item.tool.hoe.wood":1,"item.tool.can.wood":1,"item.seed.carrot":6},"bar":["block.plank","block.stone","block.grass","block.lantern","item.tool.hoe.wood","item.tool.can.wood","item.seed.carrot",null,null]}
+OK   Hacke, Kanne und sechs Möhrensaat in Inventar und Leiste — {"items":{"block.plank":48,"block.stone":24,"block.grass":12,"block.lantern":4,"item.tool.hoe.wood":1,"item.tool.can.wood":1,"item.seed.carrot":6},"bar":["block.plank","block.stone","block.grass","block.lantern","item.tool.hoe.wood","item.tool.can.wood","item.seed.carrot",null,null]}
+OK   Start · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":0,"hash":"fa629667d476978562c55606dc609c079ae3b68155ccf562e3fce970f36d6238"}
+OK   Start · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"1. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"1","year":"1","weather":"sun"},"coins":{"text":"100","glimCoins":"","value":"100"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100},{"date":{"text":"1. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"1","year":"1","weather":"sun"},"coins":{"text":"100","glimCoins":"","value":"100"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100}]
+OK   Ablehnung too_early mit lesbarem Hinweis und lokalem Klang — {"result":{"actionId":1,"accepted":false,"reason":"too_early","rev":1,"hint":"Schlafen"},"message":"Schlafen geht erst ab 18 Uhr.","before":[0,0],"after":[1,0]}
+OK   farm.till · Eingabe und Hinweis — {"actionId":2,"accepted":true,"reason":null,"rev":2,"hint":"Hacken"}
+OK   farm.till · Klang auf beiden einmal — {"counts":[0,0],"after":[1,1],"sound":"farm.till"}
+OK   Hacken kostet drei Kraft
+OK   farm.sow · Eingabe und Hinweis — {"actionId":3,"accepted":true,"reason":null,"rev":3,"hint":"Säen · Möhrensaat"}
+OK   farm.sow · Klang auf beiden einmal — {"counts":[0,0],"after":[1,1],"sound":"farm.sow"}
+OK   Ablehnung no_water mit lesbarem Hinweis und lokalem Klang — {"result":{"actionId":4,"accepted":false,"reason":"no_water","rev":4,"hint":"Gießen"},"message":"Kein Wasser da – füll die Kanne am Bach.","before":[1,0],"after":[2,0]}
+OK   can.fill · Eingabe und Hinweis — {"actionId":5,"accepted":true,"reason":null,"rev":5,"hint":"Kanne füllen"}
+OK   can.fill · Klang auf beiden einmal — {"counts":[0,0],"after":[1,1],"sound":"can.fill"}
+OK   Kanne nimmt zehn Einheiten auf
+OK   farm.water · Eingabe und Hinweis — {"actionId":6,"accepted":true,"reason":null,"rev":6,"hint":"Gießen"}
+OK   farm.water · Klang auf beiden einmal — {"counts":[0,0],"after":[1,1],"sound":"farm.water"}
+OK   Gießen verbraucht eine Einheit
+OK   Erster Tag · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":6,"hash":"060973b31af7f53bf3603d14e755b2542ec1132329172a1ea544c522ed560711"}
+OK   Erster Tag · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"1. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"1","year":"1","weather":"sun"},"coins":{"text":"100","glimCoins":"","value":"100"},"energy":{"text":"96","glimEnergy":"","value":"96","max":"100","low":"false"},"expected":96},{"date":{"text":"1. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"1","year":"1","weather":"sun"},"coins":{"text":"100","glimCoins":"","value":"100"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100}]
+OK   Felder und Pflanzen auf beiden Geräten gleich gezeichnet — [{"kind":"field","pos":[-9,19,0],"wet":true},{"kind":"crop","pos":[-9,19,0],"id":"crop.carrot","stage":0,"dead":false}]
+OK   beide Bestellungen werden genau einmal übernommen — [2,1]
+OK   beide offenen Tafeln zeigen den unmittelbar abgebuchten Betrag — ["90","90"]
+OK   Versandkiste und Bestellung · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":8,"hash":"ef147df96435f2a699c2624824df2971ecf889eb25fe35a7512555af3171d15f"}
+OK   Versandkiste und Bestellung · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"1. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"1","year":"1","weather":"sun"},"coins":{"text":"90","glimCoins":"","value":"90"},"energy":{"text":"96","glimEnergy":"","value":"96","max":"100","low":"false"},"expected":96},{"date":{"text":"1. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"1","year":"1","weather":"sun"},"coins":{"text":"90","glimCoins":"","value":"90"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100}]
+OK   rest.start · Eingabe und Hinweis — {"actionId":8,"accepted":true,"reason":null,"rev":9,"hint":"Schlafen"}
+OK   rest.start · Klang auf beiden einmal — {"counts":[0,0],"after":[1,1],"sound":"rest"}
+OK   beide sehen liegt und noch wach — [{"text":"Gute NachtDu: liegtDie andere: noch wachSobald die andere auch liegt, beginnt der neue Tag.Aufstehen","glimRest":"","self":"true","other":"false"},"Die andere liegt schon im Bett"]
+OK   Aufstehen erzeugt eine Revision
+OK   rest.start · Eingabe und Hinweis — {"actionId":10,"accepted":true,"reason":null,"rev":11,"hint":"Schlafen"}
+OK   rest.start · Klang auf beiden einmal — {"counts":[1,1],"after":[2,2],"sound":"rest"}
+OK   zweites Bett stellt die Uhr in derselben Revision vor — {"actionId":2,"accepted":true,"reason":null,"rev":12,"hint":"Schlafen"}
+OK   ein Morgenklang auf beiden Geräten — [1,1]
+OK   beide Morgenkarten zeigen Tag, Wetter, Erlös und volle Kraft — [{"text":"Guten Morgen!Tag 2 · 2. Frühling, Jahr 1Heute: RegenVersandkisteGestern lag nichts in der Kiste.Energie100 von 100Los geht’s","glimUi":"","view":"summary","glimSummary":"","open":"true","day":"2","earned":"0","energy":"100","weather":"rain","note":""},{"text":"Guten Morgen!Tag 2 · 2. Frühling, Jahr 1Heute: RegenVersandkisteGestern lag nichts in der Kiste.Energie100 von 100Los geht’s","glimUi":"","view":"summary","glimSummary":"","open":"true","day":"2","earned":"0","energy":"100","weather":"rain","note":""}]
+OK   Morgenlieferung wird genau einmal abgeholt
+OK   farm.till · Eingabe und Hinweis — {"actionId":12,"accepted":true,"reason":null,"rev":18,"hint":"Hacken"}
+OK   farm.till · Klang auf beiden einmal — {"counts":[1,1],"after":[2,2],"sound":"farm.till"}
+OK   Ablehnung wrong_season mit lesbarem Hinweis und lokalem Klang — {"result":{"actionId":13,"accepted":false,"reason":"wrong_season","rev":19,"hint":"Säen · Weizensaat"},"message":"Das wächst in dieser Jahreszeit nicht.","before":[2,0],"after":[3,0]}
+OK   farm.sow · Eingabe und Hinweis — {"actionId":14,"accepted":true,"reason":null,"rev":20,"hint":"Säen · Möhrensaat"}
+OK   farm.sow · Klang auf beiden einmal — {"counts":[1,1],"after":[2,2],"sound":"farm.sow"}
+OK   farm.till · Eingabe und Hinweis — {"actionId":15,"accepted":true,"reason":null,"rev":21,"hint":"Hacken"}
+OK   farm.sow · Eingabe und Hinweis — {"actionId":16,"accepted":true,"reason":null,"rev":22,"hint":"Säen · Möhrensaat"}
+OK   farm.till · Eingabe und Hinweis — {"actionId":17,"accepted":true,"reason":null,"rev":23,"hint":"Hacken"}
+OK   farm.sow · Eingabe und Hinweis — {"actionId":18,"accepted":true,"reason":null,"rev":24,"hint":"Säen · Möhrensaat"}
+OK   farm.till · Eingabe und Hinweis — {"actionId":19,"accepted":true,"reason":null,"rev":25,"hint":"Hacken"}
+OK   farm.sow · Eingabe und Hinweis — {"actionId":20,"accepted":true,"reason":null,"rev":26,"hint":"Säen · Möhrensaat"}
+OK   farm.till · Eingabe und Hinweis — {"actionId":21,"accepted":true,"reason":null,"rev":27,"hint":"Hacken"}
+OK   farm.sow · Eingabe und Hinweis — {"actionId":22,"accepted":true,"reason":null,"rev":28,"hint":"Säen · Möhrensaat"}
+OK   Schlaf, Lieferung und falsche Jahreszeit · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":28,"hash":"d6bd4bd14a602452b56debed57bfc9080335ce874b2dceda6f75bb85fd1c88ae"}
+OK   Schlaf, Lieferung und falsche Jahreszeit · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"2. Frühling, Jahr 1Regen","glimDate":"","season":"spring","day":"2","year":"1","weather":"rain"},"coins":{"text":"90","glimCoins":"","value":"90"},"energy":{"text":"85","glimEnergy":"","value":"85","max":"100","low":"false"},"expected":85},{"date":{"text":"2. Frühling, Jahr 1Regen","glimDate":"","season":"spring","day":"2","year":"1","weather":"rain"},"coins":{"text":"90","glimCoins":"","value":"90"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100}]
+OK   farm.water · Eingabe und Hinweis — {"actionId":23,"accepted":true,"reason":null,"rev":32,"hint":"Gießen"}
+OK   Felder und Pflanzen auf beiden Geräten gleich gezeichnet — [{"kind":"field","pos":[-10,19,9],"wet":false},{"kind":"crop","pos":[-10,19,9],"id":"crop.carrot","stage":0,"dead":false},{"kind":"field","pos":[-11,19,9],"wet":false},{"kind":"crop","pos":[-11,19,9],"id":"crop.carrot","stage":0,"dead":false},{"kind":"field","pos":[-12,19,9],"wet":false},{"kind":"crop","pos":[-12,19,9],"id":"crop.carrot","stage":0,"dead":false},{"kind":"field","pos":[-8,19,9],"wet":false},{"kind":"crop","pos":[-8,19,9],"id":"crop.carrot","stage":0,"dead":false},{"kind":"field","pos":[-9,19,0],"wet":true},{"kind":"crop","pos":[-9,19,0],"id":"crop.carrot","stage":1,"dead":false},{"kind":"field","pos":[-9,19,9],"wet":false},{"kind":"crop","pos":[-9,19,9],"id":"crop.carrot","stage":0,"dead":false}]
+OK   Wachstumsstufe am Bach · Tag 3
+OK   farm.water · Eingabe und Hinweis — {"actionId":24,"accepted":true,"reason":null,"rev":36,"hint":"Gießen"}
+OK   Felder und Pflanzen auf beiden Geräten gleich gezeichnet — [{"kind":"field","pos":[-10,19,9],"wet":false},{"kind":"crop","pos":[-10,19,9],"id":"crop.carrot","stage":1,"dead":false},{"kind":"field","pos":[-11,19,9],"wet":false},{"kind":"crop","pos":[-11,19,9],"id":"crop.carrot","stage":1,"dead":false},{"kind":"field","pos":[-12,19,9],"wet":false},{"kind":"crop","pos":[-12,19,9],"id":"crop.carrot","stage":1,"dead":false},{"kind":"field","pos":[-8,19,9],"wet":false},{"kind":"crop","pos":[-8,19,9],"id":"crop.carrot","stage":1,"dead":false},{"kind":"field","pos":[-9,19,0],"wet":true},{"kind":"crop","pos":[-9,19,0],"id":"crop.carrot","stage":2,"dead":false},{"kind":"field","pos":[-9,19,9],"wet":false},{"kind":"crop","pos":[-9,19,9],"id":"crop.carrot","stage":1,"dead":false}]
+OK   Wachstumsstufe am Bach · Tag 4
+OK   Wachstum am Tag 4 · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":36,"hash":"8c8e4b5b545af9c32c1d9c94899249ec75dd481d5c58df3f0b1c4f7035f4ce37"}
+OK   Wachstum am Tag 4 · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"4. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"4","year":"1","weather":"sun"},"coins":{"text":"90","glimCoins":"","value":"90"},"energy":{"text":"59","glimEnergy":"","value":"59","max":"100","low":"false"},"expected":59},{"date":{"text":"4. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"4","year":"1","weather":"sun"},"coins":{"text":"90","glimCoins":"","value":"90"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   Felder und Pflanzen auf beiden Geräten gleich gezeichnet — [{"kind":"field","pos":[-10,19,9],"wet":false},{"kind":"crop","pos":[-10,19,9],"id":"crop.carrot","stage":2,"dead":false},{"kind":"field","pos":[-11,19,9],"wet":false},{"kind":"crop","pos":[-11,19,9],"id":"crop.carrot","stage":2,"dead":false},{"kind":"field","pos":[-12,19,9],"wet":false},{"kind":"crop","pos":[-12,19,9],"id":"crop.carrot","stage":2,"dead":false},{"kind":"field","pos":[-8,19,9],"wet":false},{"kind":"crop","pos":[-8,19,9],"id":"crop.carrot","stage":2,"dead":false},{"kind":"field","pos":[-9,19,0],"wet":false},{"kind":"crop","pos":[-9,19,0],"id":"crop.carrot","stage":3,"dead":false},{"kind":"field","pos":[-9,19,9],"wet":false},{"kind":"crop","pos":[-9,19,9],"id":"crop.carrot","stage":2,"dead":false}]
+OK   Wachstumsstufe am Bach · Tag 5
+OK   Felder und Pflanzen auf beiden Geräten gleich gezeichnet — [{"kind":"field","pos":[-10,19,9],"wet":true},{"kind":"crop","pos":[-10,19,9],"id":"crop.carrot","stage":3,"dead":false},{"kind":"field","pos":[-11,19,9],"wet":true},{"kind":"crop","pos":[-11,19,9],"id":"crop.carrot","stage":3,"dead":false},{"kind":"field","pos":[-12,19,9],"wet":true},{"kind":"crop","pos":[-12,19,9],"id":"crop.carrot","stage":3,"dead":false},{"kind":"field","pos":[-8,19,9],"wet":true},{"kind":"crop","pos":[-8,19,9],"id":"crop.carrot","stage":3,"dead":false},{"kind":"field","pos":[-9,19,0],"wet":true},{"kind":"crop","pos":[-9,19,0],"id":"crop.carrot","stage":3,"dead":false},{"kind":"field","pos":[-9,19,9],"wet":true},{"kind":"crop","pos":[-9,19,9],"id":"crop.carrot","stage":3,"dead":false}]
+OK   Wachstumsstufe am Bach · Tag 6
+OK   Wachstum am Tag 6 · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":42,"hash":"725a0dfcade95a19fa809c689b216b92452bb18fc3436df592fda58a3d51f40d"}
+OK   Wachstum am Tag 6 · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"6. Frühling, Jahr 1Regen","glimDate":"","season":"spring","day":"6","year":"1","weather":"rain"},"coins":{"text":"90","glimCoins":"","value":"90"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60},{"date":{"text":"6. Frühling, Jahr 1Regen","glimDate":"","season":"spring","day":"6","year":"1","weather":"rain"},"coins":{"text":"90","glimCoins":"","value":"90"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   farm.harvest · Eingabe und Hinweis — {"actionId":25,"accepted":true,"reason":null,"rev":43,"hint":"Ernten · Möhre"}
+OK   farm.harvest · Klang auf beiden einmal — {"counts":[0,0],"after":[1,1],"sound":"farm.harvest"}
+OK   farm.harvest · Eingabe und Hinweis — {"actionId":26,"accepted":true,"reason":null,"rev":44,"hint":"Ernten · Möhre"}
+OK   farm.harvest · Klang auf beiden einmal — {"counts":[1,1],"after":[2,2],"sound":"farm.harvest"}
+OK   farm.harvest · Eingabe und Hinweis — {"actionId":27,"accepted":true,"reason":null,"rev":45,"hint":"Ernten · Möhre"}
+OK   farm.harvest · Klang auf beiden einmal — {"counts":[2,2],"after":[3,3],"sound":"farm.harvest"}
+OK   farm.harvest · Eingabe und Hinweis — {"actionId":28,"accepted":true,"reason":null,"rev":46,"hint":"Ernten · Möhre"}
+OK   farm.harvest · Klang auf beiden einmal — {"counts":[3,3],"after":[4,4],"sound":"farm.harvest"}
+OK   farm.harvest · Eingabe und Hinweis — {"actionId":29,"accepted":true,"reason":null,"rev":47,"hint":"Ernten · Möhre"}
+OK   farm.harvest · Klang auf beiden einmal — {"counts":[4,4],"after":[5,5],"sound":"farm.harvest"}
+OK   farm.harvest · Eingabe und Hinweis — {"actionId":30,"accepted":true,"reason":null,"rev":48,"hint":"Ernten · Möhre"}
+OK   farm.harvest · Klang auf beiden einmal — {"counts":[5,5],"after":[6,6],"sound":"farm.harvest"}
+OK   sechs Möhren im Inventar
+OK   vier Möhren in die Kiste legen
+OK   eine Möhre zurücknehmen
+OK   eine Möhre wieder hineinlegen
+OK   rest.start · Eingabe und Hinweis — {"actionId":34,"accepted":true,"reason":null,"rev":53,"hint":"Schlafen"}
+OK   rest.start · Klang auf beiden einmal — {"counts":[3,3],"after":[4,4],"sound":"rest"}
+OK   zweites Bett stellt die Uhr in derselben Revision vor — {"actionId":3,"accepted":true,"reason":null,"rev":54,"hint":"Schlafen"}
+OK   ein Morgenklang auf beiden Geräten — [6,6]
+OK   beide Morgenkarten zeigen Tag, Wetter, Erlös und volle Kraft — [{"text":"Guten Morgen!Tag 7 · 7. Frühling, Jahr 1Heute: RegenVersandkiste4 × Möhre80 Münzen verdientEnergie100 von 100Los geht’s","glimUi":"","view":"summary","glimSummary":"","open":"true","day":"7","earned":"80","energy":"100","weather":"rain","note":""},{"text":"Guten Morgen!Tag 7 · 7. Frühling, Jahr 1Heute: RegenVersandkiste4 × Möhre80 Münzen verdientEnergie100 von 100Los geht’s","glimUi":"","view":"summary","glimSummary":"","open":"true","day":"7","earned":"80","energy":"100","weather":"rain","note":""}]
+OK   Morgenkarte und Kasse buchen den Erlös genau einmal
+OK   Ernte und Erlös · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":57,"hash":"571cd04273a460e6799c42c1dd6e9a46fab27e357500a4ba39ee34e43ed9ff22"}
+OK   Ernte und Erlös · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"7. Frühling, Jahr 1Regen","glimDate":"","season":"spring","day":"7","year":"1","weather":"rain"},"coins":{"text":"170","glimCoins":"","value":"170"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100},{"date":{"text":"7. Frühling, Jahr 1Regen","glimDate":"","season":"spring","day":"7","year":"1","weather":"rain"},"coins":{"text":"170","glimCoins":"","value":"170"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100}]
+OK   food.carrot_soup · Herstellklang auf beiden einmal — {"before":[0,0],"after":[1,1]}
+OK   Möhrensuppe am Kochherd hergestellt
+OK   farm.till · Eingabe und Hinweis — {"actionId":36,"accepted":true,"reason":null,"rev":59,"hint":"Hacken"}
+OK   Möhrensuppe essen gibt Kraft
+OK   workbench · Herstellklang auf beiden einmal — {"before":[1,1],"after":[2,2]}
+OK   von Hand eine Werkbank herstellen
+OK   fence · Herstellklang auf beiden einmal — {"before":[2,2],"after":[3,3]}
+OK   an der Werkbank Zaun herstellen
+OK   Hand, Werkbank, Kochherd und Essen · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":62,"hash":"1d18daddf477db744f2dec04fddf4c2becd5eb9f90bcfbb49ac208f0a56369d0"}
+OK   Hand, Werkbank, Kochherd und Essen · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"7. Frühling, Jahr 1Regen","glimDate":"","season":"spring","day":"7","year":"1","weather":"rain"},"coins":{"text":"170","glimCoins":"","value":"170"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100},{"date":{"text":"7. Frühling, Jahr 1Regen","glimDate":"","season":"spring","day":"7","year":"1","weather":"rain"},"coins":{"text":"170","glimCoins":"","value":"170"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100}]
+OK   Möhrensaat an der Kiste bezahlt
+OK   Oles Laden zu Fuß über den Dorf-Dialog erreicht
+OK   Huhn im Laden gekauft und sofort im Inventar, Kasse bei beiden gleich
+OK   rest.start · Eingabe und Hinweis — {"actionId":42,"accepted":true,"reason":null,"rev":66,"hint":"Schlafen"}
+OK   rest.start · Klang auf beiden einmal — {"counts":[5,5],"after":[6,6],"sound":"rest"}
+OK   zweites Bett stellt die Uhr in derselben Revision vor — {"actionId":4,"accepted":true,"reason":null,"rev":67,"hint":"Schlafen"}
+OK   ein Morgenklang auf beiden Geräten — [7,7]
+OK   beide Morgenkarten zeigen Tag, Wetter, Erlös und volle Kraft — [{"text":"Guten Morgen!Tag 8 · 8. Frühling, Jahr 1Heute: GewitterVersandkisteGestern lag nichts in der Kiste.Energie100 von 100Los geht’s","glimUi":"","view":"summary","glimSummary":"","open":"true","day":"8","earned":"0","energy":"100","weather":"storm","note":""},{"text":"Guten Morgen!Tag 8 · 8. Frühling, Jahr 1Heute: GewitterVersandkisteGestern lag nichts in der Kiste.Energie100 von 100Los geht’s","glimUi":"","view":"summary","glimSummary":"","open":"true","day":"8","earned":"0","energy":"100","weather":"storm","note":""}]
+OK   Möhrensaat am Morgen abgeholt, Huhn weiterhin im Inventar
+OK   animal.place · Eingabe und Hinweis — {"actionId":45,"accepted":true,"reason":null,"rev":74,"hint":"Einsetzen · Huhn"}
+OK   animal.place · Klang auf beiden einmal — {"counts":[0,0],"after":[1,1],"sound":"animal.chicken"}
+OK   animal.feed · Eingabe und Hinweis — {"actionId":46,"accepted":true,"reason":null,"rev":75,"hint":"Füttern"}
+OK   animal.feed · Klang auf beiden einmal — {"counts":[0,0],"after":[1,1],"sound":"animal.feed"}
+OK   animal.pet · Eingabe und Hinweis — {"actionId":47,"accepted":true,"reason":null,"rev":76,"hint":"Streicheln · Huhn"}
+OK   animal.pet · Klang auf beiden einmal — {"counts":[1,1],"after":[2,2],"sound":"animal.chicken"}
+OK   beide Geräte zeichnen dasselbe Tier am Trog — [{"kind":"animal","id":"animal.chicken","key":"a74","pos":[13.5,20,-11.5],"yaw":1.5707963267948966,"mood":4,"ready":false},{"kind":"animal","id":"animal.chicken","key":"a74","pos":[13.5,20,-11.5],"yaw":1.5707963267948966,"mood":4,"ready":false}]
+OK   Huhn im Stall · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":76,"hash":"5339b9e0335d8921a1e7e8b212658429e801446c94566662cfeb55f386726d1b"}
+OK   Huhn im Stall · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"8. Frühling, Jahr 1Gewitter","glimDate":"","season":"spring","day":"8","year":"1","weather":"storm"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100},{"date":{"text":"8. Frühling, Jahr 1Gewitter","glimDate":"","season":"spring","day":"8","year":"1","weather":"storm"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100}]
+OK   rest.start · Eingabe und Hinweis — {"actionId":5,"accepted":true,"reason":null,"rev":77,"hint":"Schlafen"}
+OK   rest.start · Klang auf beiden einmal — {"counts":[7,7],"after":[8,8],"sound":"rest"}
+OK   wach durch die Nacht · 60 Kraft und eigener Hinweis — {"awake":{"text":"Guten Morgen!Tag 9 · 9. Frühling, Jahr 1Heute: GewitterVersandkisteGestern lag nichts in der Kiste.Energie60 von 100Die Nacht durchgemacht – heute geht es müde los.Los geht’s","glimUi":"","view":"summary","glimSummary":"","open":"true","day":"9","earned":"0","energy":"60","weather":"storm","note":"awake"},"rested":{"text":"Guten Morgen!Tag 9 · 9. Frühling, Jahr 1Heute: GewitterVersandkisteGestern lag nichts in der Kiste.Energie100 von 100Los geht’s","glimUi":"","view":"summary","glimSummary":"","open":"true","day":"9","earned":"0","energy":"100","weather":"storm","note":""}}
+OK   animal.collect · Eingabe und Hinweis — {"actionId":48,"accepted":true,"reason":null,"rev":81,"hint":"Einsammeln · Ei"}
+OK   animal.collect · Klang auf beiden einmal — {"counts":[2,2],"after":[3,3],"sound":"animal.chicken"}
+OK   Ei im Inventar
+OK   farm.sow · Eingabe und Hinweis — {"actionId":49,"accepted":true,"reason":null,"rev":82,"hint":"Säen · Möhrensaat"}
+OK   farm.sow · Klang auf beiden einmal — {"counts":[6,6],"after":[7,7],"sound":"farm.sow"}
+OK   nasser Acker im Fadenkreuz bietet kein Gießen an — null
+OK   Regen im Bild und in der Musikszene sowie als Dauerschleife — [{"wet":true,"weather":{"kind":"rain","strength":1},"particles":559,"loop":0.5,"music":{"place":"hof","season":"spring","weather":"rain","night":false}},{"wet":true,"weather":{"kind":"rain","strength":1},"particles":614,"loop":0.5,"music":{"place":"hof","season":"spring","weather":"rain","night":false}}]
+OK   Regen macht das Feld ohne Kanne nass — [{"wet":true,"weather":{"kind":"rain","strength":1},"particles":559,"loop":0.5,"music":{"place":"hof","season":"spring","weather":"rain","night":false}},{"wet":true,"weather":{"kind":"rain","strength":1},"particles":614,"loop":0.5,"music":{"place":"hof","season":"spring","weather":"rain","night":false}}]
+OK   Regen · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":87,"hash":"6da7056d61ad24194550b25fcd54dfb06ece1377d7674d8cc36efd4279bcf907"}
+OK   Regen · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"12. Frühling, Jahr 1Regen","glimDate":"","season":"spring","day":"12","year":"1","weather":"rain"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60},{"date":{"text":"12. Frühling, Jahr 1Regen","glimDate":"","season":"spring","day":"12","year":"1","weather":"rain"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   Bildprobe registriert einen anderen Landschaftston im Sommer — {"springColor":[76.1,137.3,55],"summerColor":[52.3,106.2,35.2]}
+OK   15. Tag ist 1. Sommer und Musikszene wechselt — {"spring":{"place":"hof","season":"spring","weather":"rain","night":false},"summer":{"place":"hof","season":"summer","weather":"storm","night":false}}
+OK   Frühlingsmöhre stirbt im Sommer
+OK   Felder und Pflanzen auf beiden Geräten gleich gezeichnet — [{"kind":"field","pos":[-10,19,9],"wet":true},{"kind":"field","pos":[-11,19,9],"wet":true},{"kind":"field","pos":[-12,19,9],"wet":true},{"kind":"field","pos":[-8,19,9],"wet":true},{"kind":"field","pos":[-9,19,0],"wet":true},{"kind":"crop","pos":[-9,19,0],"id":"crop.carrot","stage":2,"dead":true},{"kind":"field","pos":[-9,19,2],"wet":true},{"kind":"field","pos":[-9,19,9],"wet":true}]
+OK   farm.harvest · Eingabe und Hinweis — {"actionId":50,"accepted":true,"reason":null,"rev":95,"hint":"Abräumen"}
+OK   farm.harvest · Klang auf beiden einmal — {"counts":[6,6],"after":[7,7],"sound":"farm.harvest"}
+OK   Abräumen lässt leeren Acker zurück
+OK   Sommer · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":95,"hash":"cff653d2f594079e76b41932dad4907d36465c350fb0a8b1516e3c96a68ef33b"}
+OK   Sommer · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"1. Sommer, Jahr 1Gewitter","glimDate":"","season":"summer","day":"1","year":"1","weather":"storm"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60},{"date":{"text":"1. Sommer, Jahr 1Gewitter","glimDate":"","season":"summer","day":"1","year":"1","weather":"storm"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   Jahresgrenze · Tag 29 — {"text":"1. Herbst, Jahr 1Regen","glimDate":"","season":"autumn","day":"1","year":"1","weather":"rain"}
+OK   Jahreszeit autumn 1 · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":111,"hash":"921b40f30818bad451d83975f2114f5e627d586c89547cd15e0defc084d09f48"}
+OK   Jahreszeit autumn 1 · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"1. Herbst, Jahr 1Regen","glimDate":"","season":"autumn","day":"1","year":"1","weather":"rain"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60},{"date":{"text":"1. Herbst, Jahr 1Regen","glimDate":"","season":"autumn","day":"1","year":"1","weather":"rain"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   Jahresgrenze · Tag 43 — {"text":"1. Winter, Jahr 1Sonnig","glimDate":"","season":"winter","day":"1","year":"1","weather":"sun"}
+OK   Jahreszeit winter 1 · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":127,"hash":"69e2d1208ec27a7f9b30f550c0e99a544b60e7ea278c04bbb05011774fb0a2c2"}
+OK   Jahreszeit winter 1 · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"1. Winter, Jahr 1Sonnig","glimDate":"","season":"winter","day":"1","year":"1","weather":"sun"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60},{"date":{"text":"1. Winter, Jahr 1Sonnig","glimDate":"","season":"winter","day":"1","year":"1","weather":"sun"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   Jahresgrenze · Tag 57 — {"text":"1. Frühling, Jahr 2Nebel","glimDate":"","season":"spring","day":"1","year":"2","weather":"fog"}
+OK   Jahreszeit spring 2 · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":143,"hash":"e97e52639557b2a497a7fc1731c04f1e1dd3e1a6277a976ca47004a889ed4686"}
+OK   Jahreszeit spring 2 · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"1. Frühling, Jahr 2Nebel","glimDate":"","season":"spring","day":"1","year":"2","weather":"fog"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60},{"date":{"text":"1. Frühling, Jahr 2Nebel","glimDate":"","season":"spring","day":"1","year":"2","weather":"fog"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   Lautstärke im Spielmenü geändert — {"previousVolume":0.8,"changedVolume":0}
+OK   Gast-Neuladen hält die Partie auf A an
+OK   Gast nach Neuladen wieder verbunden — 286 ms
+OK   Lautstärke nach Neuladen wiedergefunden
+OK   nach dem Neuladen blockiert keine alte Tafel die Eingabe
+OK   erneut geöffnete Tafel zeigt die gemeinsame Kasse
+OK   Bewegung des wieder beigetretenen Gasts erreicht A
+OK   Gast-Neuladen · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":144,"hash":"a99e9f716221c131ed75d6d99f07e818335c7c65523b45cbb0ef5e582c721ffc"}
+OK   Gast-Neuladen · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"1. Frühling, Jahr 2Nebel","glimDate":"","season":"spring","day":"1","year":"2","weather":"fog"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60},{"date":{"text":"1. Frühling, Jahr 2Nebel","glimDate":"","season":"spring","day":"1","year":"2","weather":"fog"},"coins":{"text":"10","glimCoins":"","value":"10"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   Versand und Lieferung vor Gastgeberwechsel · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":149,"hash":"3ec8548305a9f80e2899e71bb53b91a65b4731d4388743df3a85d5757ff45686"}
+OK   Versand und Lieferung vor Gastgeberwechsel · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"2. Frühling, Jahr 2Nebel","glimDate":"","season":"spring","day":"2","year":"2","weather":"fog"},"coins":{"text":"5","glimCoins":"","value":"5"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60},{"date":{"text":"2. Frühling, Jahr 2Nebel","glimDate":"","season":"spring","day":"2","year":"2","weather":"fog"},"coins":{"text":"5","glimCoins":"","value":"5"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   beide Geräte bestätigen gemeinsames Sichern
+OK   Neuladen der Gastgeberin hält den Gast an
+OK   Gastgeberin nach Neuladen aus ihrer Sicherung verbunden — 245 ms
+OK   Gastgeber-Neuladen · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":150,"hash":"cec52599103e20f9e1f308c813dafc63374c8cd22e72f29cdbbe032139662c6b"}
+OK   Gastgeber-Neuladen · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"2. Frühling, Jahr 2Nebel","glimDate":"","season":"spring","day":"2","year":"2","weather":"fog"},"coins":{"text":"5","glimCoins":"","value":"5"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60},{"date":{"text":"2. Frühling, Jahr 2Nebel","glimDate":"","season":"spring","day":"2","year":"2","weather":"fog"},"coins":{"text":"5","glimCoins":"","value":"5"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   B eröffnet ihre eigene Kopie — 229 ms
+OK   Datum, Felder, Tiere, Kasse, Kiste und Lieferung beim Wechsel erhalten
+OK   neue Gastgeberin verkauft das Ei einmal und bewahrt die Lieferung
+OK   Gastgeberwechsel · gleicher Stand — {"worldId":"w-4k0x5f503n4u2m","rev":154,"hash":"ef1479ba5d603b3be053ef51281252d5d9f9948298d24b30444a4651530fc203"}
+OK   Gastgeberwechsel · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"3. Frühling, Jahr 2Sonnig","glimDate":"","season":"spring","day":"3","year":"2","weather":"sun"},"coins":{"text":"15","glimCoins":"","value":"15"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60},{"date":{"text":"3. Frühling, Jahr 2Sonnig","glimDate":"","season":"spring","day":"3","year":"2","weather":"sun"},"coins":{"text":"15","glimCoins":"","value":"15"},"energy":{"text":"60","glimEnergy":"","value":"60","max":"100","low":"false"},"expected":60}]
+OK   Musterwelt über Weltdatei geöffnet — 162 ms
+OK   ältere Welt einmal auf Inhalt 5 gehoben, mit Bach und Hofausstattung — {"lift":{"worldId":"w-muster0000v1a","rev":41,"hash":"4959ca931a130f12e10f63b76db1e2b35507bbc5745779f72ae015ec24306e67"},"content":5}
+OK   Musterwelt gehoben · gleicher Stand — {"worldId":"w-muster0000v1a","rev":41,"hash":"4959ca931a130f12e10f63b76db1e2b35507bbc5745779f72ae015ec24306e67"}
+OK   Musterwelt gehoben · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"1. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"1","year":"1","weather":"sun"},"coins":{"text":"100","glimCoins":"","value":"100"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100},{"date":{"text":"1. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"1","year":"1","weather":"sun"},"coins":{"text":"100","glimCoins":"","value":"100"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100}]
+OK   gehobene Musterwelt erneut geöffnet — 159 ms
+OK   zweites Öffnen lässt Inhalt, Startausstattung und Kasse der Musterwelt intakt — {"erst":{"worldId":"w-muster0000v1a","rev":41,"hash":"4959ca931a130f12e10f63b76db1e2b35507bbc5745779f72ae015ec24306e67"},"wieder":{"worldId":"w-muster0000v1a","rev":42,"hash":"da51424736c5f0251eaf35f37530ac078c5dda49f9db0e37cdfae1d9b8d88cee"}}
+OK   Musterwelt erneut geöffnet · gleicher Stand — {"worldId":"w-muster0000v1a","rev":42,"hash":"da51424736c5f0251eaf35f37530ac078c5dda49f9db0e37cdfae1d9b8d88cee"}
+OK   Musterwelt erneut geöffnet · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"1. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"1","year":"1","weather":"sun"},"coins":{"text":"100","glimCoins":"","value":"100"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100},{"date":{"text":"1. Frühling, Jahr 1Sonnig","glimDate":"","season":"spring","day":"1","year":"1","weather":"sun"},"coins":{"text":"100","glimCoins":"","value":"100"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100}]
+OK   farm.till · Eingabe und Hinweis — {"actionId":21,"accepted":true,"reason":null,"rev":43,"hint":"Hacken"}
+OK   farm.sow · Eingabe und Hinweis — {"actionId":22,"accepted":true,"reason":null,"rev":44,"hint":"Säen · Möhrensaat"}
+OK   mitgeliefertes Bett aufgestellt
+OK   mitgeliefertes Bett aufgestellt
+OK   rest.start · Eingabe und Hinweis — {"actionId":25,"accepted":true,"reason":null,"rev":47,"hint":"Schlafen"}
+OK   rest.start · Klang auf beiden einmal — {"counts":[0,0],"after":[1,1],"sound":"rest"}
+OK   rest.start · Eingabe und Hinweis — {"actionId":20,"accepted":true,"reason":null,"rev":48,"hint":"Schlafen"}
+OK   rest.start · Klang auf beiden einmal — {"counts":[1,1],"after":[2,2],"sound":"rest"}
+OK   Tag mit Feld und Schlaf in älterer Welt · gleicher Stand — {"worldId":"w-muster0000v1a","rev":51,"hash":"a8f9e3c504fbe14485ca5eaf2627f4bf2803f8c0f35009aceafab68eeaf858ba"}
+OK   Tag mit Feld und Schlaf in älterer Welt · Datum, Wetter, Münzen und Kraft im HUD — [{"date":{"text":"2. Frühling, Jahr 1Nebel","glimDate":"","season":"spring","day":"2","year":"1","weather":"fog"},"coins":{"text":"100","glimCoins":"","value":"100"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100},{"date":{"text":"2. Frühling, Jahr 1Nebel","glimDate":"","season":"spring","day":"2","year":"1","weather":"fog"},"coins":{"text":"100","glimCoins":"","value":"100"},"energy":{"text":"100","glimEnergy":"","value":"100","max":"100","low":"false"},"expected":100}]
+Konsole: nichts Unerwartetes
+== 188 bestanden, 0 fehlgeschlagen

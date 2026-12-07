@@ -17,3 +17,13 @@ Der lokale Snapshotserver fordert HTTP-Revalidierung an. Das beschleunigt den We
 | [03](2026-12-03-03/protokoll.txt) | Gegen `6f373de` lief das Store-Update nach der HTTP-Revalidierung durch. 69 Paketdateien je Profil wurden bytegenau bestätigt. Beide Mesh-Worker und die ursprüngliche Koop-Welt starteten offline. Die zusätzliche Dorfprüfung las noch die gespeicherten Orte. Die korrigierte Prüfung liest die im laufenden Spiel eingeblendeten Dorfanker und vergleicht die gespeicherten Orte weiterhin mit 0.6. |
 | [04](2026-12-03-04/protokoll.txt) | **21/21 bestanden** von `beebe47` auf den Paketcommit `f436d0f` einschließlich Gemeinschaftstruhen. 69 Paketdateien je Profil waren bytegenau. Die alte Welt war nach dem Offline-Neustart zu zweit spielbar. Die gespeicherten Orte und die Planke blieben erhalten. Beide Profile sahen die Dorfanker. |
 | [05](2026-12-03-05/protokoll.txt) | **21/21 bestanden** von `beebe47` auf den endgültig integrierten Stand `61c83bd` auf Port 8037. Beide Profile hatten alle 69 Paketdateien bytegenau im Cache und öffneten dieselbe Welt offline gemeinsam. Die Planke, die gespeicherten Orte und die Dorfanker wurden bestätigt. [Messwerte](2026-12-03-05/messwerte.json) · [Offline-Bild](2026-12-03-05/03-welt-in-0.7-offline.png) |
+
+## Store-Update 0.9 auf 0.95 · 7. Dezember 2026
+
+Ausgangsstand ist `48256ef` (0.9). Aufruf mit beiden Commits: `node plan/glimmertal/tests/browser/3i-update.mjs <0.95-Commit> 48256ef`.
+
+| Lauf | Ergebnis |
+| --- | --- |
+| [6i-01](2026-12-07-6i-01/protokoll.txt) | 25/26 auf `43c5b85`. In Profil B lag direkt nach dem Update eine abweichende `glimmer/audio/music.js` im Cache. Nach dem Offline-Neustart stimmten alle 91 Dateien. Ursache nicht gefunden. |
+| [int-01](2026-12-07-int-01/protokoll.txt) | **26/26 bestanden** auf `4858b48`. |
+| [int-02](2026-12-07-int-02/protokoll.txt) | **26/26 bestanden** auf den abgenommenen Stand `68fb482`. 91 Paketdateien je Profil bytegenau, die 0.9-Welt öffnet offline zu zweit auf Inhaltsstand 5. |

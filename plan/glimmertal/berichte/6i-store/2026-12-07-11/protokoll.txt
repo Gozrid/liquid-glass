@@ -1,0 +1,17 @@
+Aufruf: env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8036 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/6i.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i · HEAD 42b89ec
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 kopflos, stumm, zwei frische Profile
+OK   Store · A: installiert 0.95, 91 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: installiert 0.95, 91 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Finale im Kampf · Ballon, Fahrt, Harfen, vier Treffer abwechselnd, Krone, Herz, Abspann je Gerät einmal, Wiedersehen im Tagebuch — Revision 100
+OK   Finale friedlich · 0.9-Musterwelt auf Inhaltsstand 5, alle Schritte über Benutzen, Zustimmen, Faden und Abspann — Revision 99
+OK   Beide Wege enden mit denselben Fortschrittskennungen — {"done":["start","ballon","aufstieg","inseln","krone","vereint","gabe","abspann"],"step":"frei"}
+OK   Freies Formen · Bauwerk kopiert, als Blaupause gespeichert, gedreht und gespiegelt gesetzt, Zellen und Material auf beiden Geräten, Löschen fragt nach — bp108 bei 22,20,5
+OK   Rollenwechsel · gleicher Fingerabdruck auf beiden Geräten, B öffnet ihn als Gastgeberin, Kapitel folgejahr läuft, Blaupause da — gemeinsam gesichert 110/ef6876bd6f0d, nach dem Verlassen A 111/1e5f3bd2ff35 · B 111/1e5f3bd2ff35, geöffnet 111/1e5f3bd2ff35, laufend 111
+OK   Rollenwechsel · beide besuchen den Hof und fahren mit dem Ballon zu den Himmelsinseln und zurück
+OK   Folgejahr · Blütenfest des Folgejahrs, gemeinsame Gabe, Heddas Nebengeschichte einen Schritt weiter, Musik wechselt zum Fest — Musik lindhain,lindhain → fest,fest, Gabe {"item.seed.strawberry":3}
+OK   Musterwelt 0.95 · Export aus dem Startmenü trägt Bs Kopf nach dem gemeinsamen Sichern und Verlassen, A hält den gesicherten oder denselben — gemeinsam gesichert 130/ee5b13d19ac2, A 130/ee5b13d19ac2, B 131/59cc152a994a, Datei 131/59cc152a994a
+OK   Neue Welt · Generator 2, Inhaltsstand 5, beide am Hof, Prolog beginnt — w-4v3r4l4c20565o Startwert 977006934
+FAIL Ziel 0,20,-79 nicht im Bild: {"hit":{"hit":[1,21,-79],"adjacent":[1,21,-78],"blockId":"block.former_stone","canPlace":true},"pos":[1.641816190717738,20,-77.49077540051181]}
+Konsole: nichts Unerwartetes
+== 11 bestanden, 1 fehlgeschlagen

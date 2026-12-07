@@ -1,6 +1,6 @@
 # Plan: Glimmertal – ein Koop-Spiel für zwei
 
-Stand 04.12.2026 · Lokale Integration von Glimmertal 0.9 auf `main` · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
+Stand 07.12.2026 · Lokale Integration von Glimmertal 0.95 auf `main` · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
 
 Idee, Geschichte, Spielsysteme und Phasen sind abgestimmt. Abschnitt 9 beschreibt das App-Paket und die lokalen Spieltests, Abschnitt 10 die Schnittstellen zwischen den Modulen. Abschnitt 11 ordnet die Umsetzung in Arbeitspakete. Die Einstellungen für Sichtweite, Lichtreichweite und Bildrate werden am spielbaren Prototyp geprüft.
 
@@ -29,11 +29,13 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 **Stand am 07.12.2026, Umsetzung mit Opus-Subagents.** [Paketstand](glimmertal/arbeitspakete.md) · [Vertrag der Phase 6](glimmertal/technik.md#15--himmelsinseln-finale-und-folgejahr-07122026) · [Vertrag der Phase 7](glimmertal/technik.md#16--feinschliff-zur-vollversion-07122026) · Aufträge [Phase 6](glimmertal/auftraege/phase-6/README.md) und [Phase 7](glimmertal/auftraege/phase-7/README.md)
 
-- **`main`:** Store-Fassung 0.9. Phase 5 ist lokal abgenommen. Der Planstand (diese Datei, Paketstand, Aufträge, Berichte, Vertrag) wird auf `main` gepflegt und von dort in die Integrationszweige übernommen. Der Spielcode der Phasen 6 und 7 liegt noch nicht in `main`.
-- **`glimmer/int`** (Arbeitskopie `plan/glimmertal/.lokal/worktrees/int`, Port 8040): Fassung 0.95, Protokoll 8, Inhaltsstand 5, neue Welten mit Generator 2. Alle Pakete der Phase 6 (6FIN, 6D, 6S, 6U, 6P) sowie 7T und 7W sind an die Partie angeschlossen. Für die Abnahme der Phase 6 fehlen: die Prüfreihe `phase2-pruefen.py --phase 6` (läuft, Lauf `berichte/6i/2026-12-07-01`), das Store-Prüftor 6I-Store mit Musterwelt 0.95 (läuft, Arbeitskopie `6i`, Port 8036), das Offline-Update 0.9 → 0.95, der Abnahmebericht und das Zusammenführen nach `main`.
-- **`glimmer/int-next`** (Arbeitskopie `int-next`): zusätzlich alle sechs weiteren Pakete der Phase 7 zusammengeführt (7K, 7F, 7N, 7B, 7G, 7M), 739 von 739 reinen Prüfungen grün. In der echten Partie sind sie noch nicht spielbar. Den Anschluss an Partie, HUD und Klang mit Zwei-Profil-Prüfung übernimmt 7A (Arbeitskopie `7a`, Port 8042).
-- **Danach:** 7Q (Abnahme der Vollversion, [Auftrag](glimmertal/auftraege/phase-7/7q.md)) und 7I (Katalogeintrag 1.0, Store-Texte, README, Datenschutzangaben: außerhalb des lokalen Rechners hilft `stun.l.google.com` beim Verbinden, das gehört in die Angaben).
+- **`main`** (`76ebfad`, Port 8000): Store-Fassung 0.95, Protokoll 8, Inhaltsstand 5, neue Geschichtswelten mit Generator 2. Phase 6 ist lokal abgenommen. Der Planstand (diese Datei, Paketstand, Aufträge, Berichte, Vertrag) wird auf `main` gepflegt und von dort in die Integrationszweige übernommen. Der Spielcode der Phase 7 liegt noch nicht in `main`, ausgenommen 7W und 7T.
+- **`glimmer/int`** (Arbeitskopie `plan/glimmertal/.lokal/worktrees/int`, Port 8040): Abnahmestand der Fassung 0.95, vollständig in `main` enthalten.
+- **`glimmer/int-next`** (Arbeitskopie `int-next`, Port 8043): Fassung 0.95 und zusätzlich alle sechs weiteren Pakete der Phase 7 zusammengeführt (7K, 7F, 7N, 7B, 7G, 7M). In der echten Partie sind sie noch nicht spielbar. Den Anschluss an Partie, HUD und Klang mit Zwei-Profil-Prüfung übernimmt 7A (Arbeitskopie `7a`, Branch `glimmer/7a`, Port 8042). **7A ist nicht fertig:** Der erste Subagent wurde am 07.12.2026 gegen 15:53 Uhr ohne Übergabe beendet, ein neuer setzt die Arbeit seit dem Abend des 07.12.2026 fort ([Fortsetzungsauftrag](glimmertal/auftraege/phase-7/7a-fortsetzung.md)). Auf dem Branch liegen bis `91a263b` alle sechs Pakete angeschlossen mit grünen reinen Prüfungen, die Szenen 7K (23 von 23) und 7F (28 von 28) liefen im Browser grün, die Szenen 7N und 7B sind geschrieben. Der letzte, ungeprüfte Zwischenstand ist als `b7ef5d6` gesichert (Prüfhaken in `play.js`, Szenen 7G und 7M in `browser/7a.mjs`, `browser/2b.mjs`). Es fehlen die Browser-Läufe der Szenen 7N, 7B, 7G und 7M, der Bericht und die Übergabe.
+- **Danach:** 7A abschließen (siehe oben), dann 7Q (Abnahme der Vollversion mit durchgehendem Lauf, [Auftrag](glimmertal/auftraege/phase-7/7q.md)) und 7I (Katalogeintrag 1.0, Store-Texte, README). Die Datenschutzangabe zu WebRTC und `stun.l.google.com` steht seit 0.95 im Store-Eintrag.
 - **Offen und nicht Teil der lokalen Arbeit:** Geräteprobe 0T und Geräteabnahme auf Desktop-Chrome und iPad Air, Rückmeldung der Spielerinnen (1K), Hörprobe aller Klänge.
+
+**Phase 6 lokal abgenommen am 07.12.2026** auf `68fb482` (Store 0.95, Protokoll 8, Inhaltsstand 5). Der Ballon hinter dem Hof trägt zu den Himmelsinseln, das Finale endet friedlich oder im Kampf mit dem Abspann. Danach laufen das Folgejahr mit Festen und zwölf Nebengeschichten und das Freie Formen mit Blaupausen. Neue Welten entstehen mit der Wildnis (Generator 2). Die ganze Prüfreihe mit 49 Toren ist grün, das Offline-Update 0.9 → 0.95 hält die alte Welt. [Abnahmebericht](glimmertal/berichte/6i/2026-12-07-04/BERICHT.md) · [Vertrag](glimmertal/technik.md#15--himmelsinseln-finale-und-folgejahr-07122026)
 
 **Phase 5 lokal abgenommen am 07.12.2026** auf `main` `48256ef` (Store 0.9, Protokoll 7, Inhaltsstand 4). Spiegelsee, Kammgebirge und Dämmermoor bauen auf dem 0.8-Hof mit Formstab auf. Wasserform, Steinruf und Lichtsaat sind im Tagebuch wählbar. [Abnahmebericht](glimmertal/berichte/5i/2026-12-07-07/BERICHT.md) [Paketstand](glimmertal/arbeitspakete.md) · [Kapitelschnittstellen](glimmertal/technik.md#14--spiegelsee-kammgebirge-und-dämmermoor-03122026) · [Migration](glimmertal/berichte/5p/2026-12-04-01/BERICHT.md)
 
@@ -136,7 +138,7 @@ Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 - [x] 3UI · Pixelgrafik für die Spieloberfläche · lokal abgenommen am 03.12.2026. [Abnahmelauf](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md)
 - [x] Phase 4 · Prolog und Kapitel 1 · lokal abgenommen am 03.12.2026. [Prüfbericht](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md)
 - [x] Phase 5 · Kapitel 2–4 · lokal abgenommen am 07.12.2026. [Abnahmelauf](glimmertal/berichte/5i/2026-12-07-07/BERICHT.md)
-- [ ] Phase 6 · Finale und danach · alle fünf Pakete geliefert und angeschlossen (07.12.2026, Fassung 0.95 auf `glimmer/int`), lokale Abnahme läuft. [Paketstand](glimmertal/arbeitspakete.md)
+- [x] Phase 6 · Finale und danach · lokal abgenommen am 07.12.2026. [Abnahmelauf](glimmertal/berichte/6i/2026-12-07-04/BERICHT.md)
 - [ ] Phase 7 · Abnahme der Vollversion · alle acht Pakete sind geliefert und zusammengeführt (07.12.2026), offen sind der Anschluss 7A, die Abnahme 7Q und die Vollversion 7I
 
 ---
@@ -336,7 +338,7 @@ Im Spielfenster geben die Blöcke von Hof und Dorf den Stil vor. Tafeln und Scha
 
 ### Phase 6 · Finale und danach
 - **Inhalt:** Ballon, Himmelsinseln, Finale, Abspann, Spiel nach dem Abspann, Nebengeschichten der Bewohner.
-- [ ] **Abnahme:** Die ganze Geschichte ist von der Bruchlandung bis zum Leuchtbaum spielbar, und danach gibt es weiter etwas zu tun.
+- [x] **Abnahme:** Die ganze Geschichte ist von der Bruchlandung bis zum Leuchtbaum spielbar, und danach gibt es weiter etwas zu tun. Lokal am 07.12.2026: zwei Store-Profile spielen das Finale friedlich und im Kampf bis zum Abspann, wechseln danach die Gastgeberrolle, feiern das Blütenfest des Folgejahrs und setzen eine Blaupause. Belegt ist die Geschichte in Etappen (`4i`, `5i`, `6i`), der durchgehende Lauf in einer Partie gehört zu 7Q. [Abnahme](glimmertal/berichte/6i/2026-12-07-04/BERICHT.md)
 
 ### Phase 7 · Abnahme der Vollversion
 - **Inhalt:** Durchspielen mit Desktop-Chrome und iPad Air (2022), ergänzender Kurztest in Desktop-Firefox, Feinschliff, Texte, Katalogeintrag für die Vollversion, Datenschutz-Angaben, README.
@@ -476,7 +478,7 @@ Jede Phase setzt auf der lokal geprüften Vorphase auf. Die Angaben zu Dateien b
 | 3UI · Pixelgrafik für die Spieloberfläche | Gemeinsame Pixelrahmen, Symbole und Auswahlzustände für Menüs, Spielanzeigen und Baumeister. | ✅ Lokal am 03.12.2026 mit Tastatur, Maus und simuliertem Touch abgenommen. [Store-Durchlauf](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md) |
 | 4 · Prolog und Altwald | `content/chapters/`, `sim/` und `ui/` verbinden Story-Stein, Glimmerfaden, Wächter, Tagebuch und Formstab. Die Migration trägt die neuen Kapitelorte und Auslöser in ältere Welten ein. | Frische Welt und bereits bebauter Hof aus Phase 2 durchlaufen den Prolog. Ein selbst gebauter Stall bleibt erhalten. Der Wurzelwächter ist auch als friedliches Rätsel abschließbar. ✅ Lokal am 03.12.2026. [Phase 4](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md) |
 | 5 · Spiegelsee, Gebirge, Moor | Je Gegend ein Ort und ein Kapitelmodul. Die Spielregeln ergänzen Schleusen, Steinruf und Lichtsaat. Beide Spielweisen verwenden dieselben Fortschrittskennungen. | Jede Gabe im zugehörigen Kapitel erhalten, am Hof einsetzen und nach erneutem Laden weiterverwenden. Bei „Friedlich“ lassen sich alle drei Kapitel gemeinsam abschließen. ✅ Lokal am 07.12.2026. [Phase 5](glimmertal/berichte/5i/2026-12-07-07/BERICHT.md) |
-| 6 · Finale und Folgejahr | Himmelsinseln und Finale in `content/`, Blaupausen im Spiel in `sim/` und `ui/` sowie Feste und Nebengeschichten für das Folgejahr. | Ein Bauwerk kopieren und spiegeln. Nach dem Abspann die Gastgeberrolle wechseln, Hof und Himmelsinseln besuchen und ein Fest auslösen. |
+| 6 · Finale und Folgejahr | Himmelsinseln und Finale in `content/`, Blaupausen im Spiel in `sim/` und `ui/` sowie Feste und Nebengeschichten für das Folgejahr. | Ein Bauwerk kopieren und spiegeln. Nach dem Abspann die Gastgeberrolle wechseln, Hof und Himmelsinseln besuchen und ein Fest auslösen. ✅ Lokal am 07.12.2026. [Phase 6](glimmertal/berichte/6i/2026-12-07-04/BERICHT.md) |
 | 7 · Vollversion | Paketdateien und Katalogversion abgleichen, Bestandsspielstände prüfen, Store-Texte und README fertigstellen. | Über den lokalen Store installieren und aktualisieren. Die vollständige Geschichte bleibt nach einem Update spielbar. Die Vollabnahme umfasst den Durchlauf auf Desktop-Chrome und dem iPad Air. Der Firefox-Kurztest ist optional. |
 
 ### Lokale Arbeitskopien und Messungen

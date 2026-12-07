@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, openProfile, desktop, storeInstall, runDir, tally, sleep, mod } from '../lib.mjs';
-import { WIN, dbg, until, frames, way, newWorld, connect, head, sameHead, loaded, walkTo, walkPath, probe, figBox, dist3, hudClock } from './1i-licht-mess.mjs';
+import { WIN, dbg, until, frames, way, newWorld, connect, head, sameHead, loaded, walkTo, walkPath, probe, figBox, goalBox, dist3, hudClock } from './1i-licht-mess.mjs';
 
 const { tickAt, timeOf } = await import(mod('glimmer/sim/clock.js'));
 const { weatherOf } = await import(mod('glimmer/content/farm.js'));
@@ -59,8 +59,13 @@ const figures = (p) => dbg(p, (d) => {
   const all = { [d.actorId]: d.me().pos, [d.otherId]: d.other()?.pos };
   return s.actors.map((id) => all[id]).filter(Boolean);
 });
+/** Leuchtende Schrittziele der Geschichte im Bild, mit dem Auge der Kamera (ihre Größe hängt am Abstand). */
+const goals = (p) => dbg(p, (d) => {
+  const s = d.scene();
+  return (s.marks || []).filter((m) => m.kind === 'goal').map((m) => ({ pos: m.pos, eye: s.view.eye }));
+});
 async function look(p, points, opt = {}) {
-  const boxes = (await figures(p)).map(figBox);
+  const boxes = [...(await figures(p)).map(figBox), ...(await goals(p)).map(goalBox)];
   return probe(p, points, { ...opt, boxes });
 }
 /** Uhr der Gastgeberin vorstellen und warten, bis die Partie die neue Zeit zeigt. */
@@ -223,7 +228,7 @@ try {
     // In der Schulterkamera steht die eigene Figur vor dem Weg: sichtbar bleibt er erst über ihrem Kopf (ab etwa 8 Blöcken).
     // Vor dem Haus (P1, Kamera rückt an die Wand) und vor dem Tor (P4, Weg endet nach zwei Platten) gibt es dort keinen Weg.
     const wantS = st.id === 'P2' || st.id === 'P3' ? 1 : 0;
-    t.check(`${st.id}: Messpunkte auf Weg und Wiese im Bild, nicht von Figuren verdeckt`, F.length >= 1 && S.length >= wantS,
+    t.check(`${st.id}: Messpunkte auf Weg und Wiese im Bild, nicht von Figuren oder Schrittzielen verdeckt`, F.length >= 1 && S.length >= wantS,
       `Ich-Sicht ${F.map((p) => p.k).join('/')} Blöcke voraus, Schulter ${S.map((p) => p.k).join('/')}; verdeckt: ${res.modes.shoulder.hiddenPoints.join(' ') || 'keiner'}`);
     t.check(`${st.id}: Weg und Wiese nachts unterscheidbar (Farbabstand ≥ 15, Ich-Sicht bis 6 Blöcke)`, near.length >= 1 && near.every((p) => p.dE >= 15),
       near.map((p) => `${p.k}: Weg ${fmt(p.weg)} / Wiese ${fmt(p.wiese)} ΔE ${p.dE}`).join(' · '));
