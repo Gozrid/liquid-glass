@@ -705,6 +705,7 @@ try {
     assert.ok(pos.every((q) => q && Math.hypot(q[0] - hof[0], q[2] - hof[2]) < 20), `beide am Hof: ${JSON.stringify(pos)}`);
   }
   check('Neue Welt · Generator 2, Inhaltsstand 5, beide am Hof, Prolog beginnt', true, `${fresh.worldId} Startwert ${meta.seed}`);
+  await settled(a);
   await shot(a, '08-neue-welt');
   const ruin = await a.page.evaluate(async (meta) => {
     const { wildSites } = await import('/assets/js/os/store/apps/glimmer/world/terrain.js');
@@ -754,6 +755,7 @@ try {
   }
   check('Neue Welt · nach Sichern und erneutem Öffnen bleiben Kiste, Beute und Inschrift', true);
   metrics.stations.wildnis = { worldId: fresh.worldId, seed: meta.seed, ruin, loot, loreId, found, reading };
+  await settled(b);
   await shot(b, '08-wieder-offen');
 } catch (error) {
   if (!error.planned) {
