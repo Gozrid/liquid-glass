@@ -1,0 +1,167 @@
+{
+  "address": "http://127.0.0.1:8031",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "connections": [
+    327,
+    192
+  ],
+  "saved": [
+    {
+      "worldId": "w-526h3q47035v38",
+      "rev": 17,
+      "hash": "08a95b499b25408021db8c04c099e9ce7de58e7b65c2e9b8bae1cba4e89bda9c"
+    },
+    {
+      "worldId": "w-526h3q47035v38",
+      "rev": 18,
+      "hash": "9b4a09aafa2f9553982b797d308196c6d0df38d04095b33e83372ad78792b141"
+    }
+  ],
+  "chromium": "159.0.8154.6",
+  "error": "AssertionError [ERR_ASSERTION]: agree\n\n'locked' !== null\n\n    at vote (file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g/plan/glimmertal/tests/browser/4i.mjs:105:10)\n    at async file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g/plan/glimmertal/tests/browser/4i.mjs:346:3",
+  "abbruch": [
+    {
+      "role": "guest",
+      "saved": "idle",
+      "state": "playing",
+      "actor": {
+        "pos": [
+          -33.32274706488368,
+          20,
+          1.4999998616302392
+        ],
+        "yaw": 2.966161861123801,
+        "pitch": -1.024415578644981,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke"
+          ],
+          "step": "schrein",
+          "stone": [
+            -22,
+            20,
+            2
+          ]
+        },
+        "daemmermoor": {
+          "done": [],
+          "step": "start"
+        },
+        "finale": {
+          "done": [],
+          "step": "start"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [],
+          "step": "start"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [],
+          "step": "start"
+        }
+      },
+      "target": {
+        "hit": [
+          -34,
+          19,
+          2
+        ],
+        "adjacent": [
+          -34,
+          20,
+          2
+        ],
+        "blockId": "block.cobble",
+        "canPlace": true
+      },
+      "result": {
+        "actionId": 14,
+        "accepted": true,
+        "reason": null,
+        "rev": 26
+      }
+    },
+    {
+      "role": "host",
+      "saved": "idle",
+      "state": "playing",
+      "actor": {
+        "pos": [
+          -33.390220206126294,
+          20,
+          1.4999503315074212
+        ],
+        "yaw": 1.5712487642375015,
+        "pitch": 0,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke"
+          ],
+          "step": "schrein",
+          "stone": [
+            -22,
+            20,
+            2
+          ]
+        },
+        "daemmermoor": {
+          "done": [],
+          "step": "start"
+        },
+        "finale": {
+          "done": [],
+          "step": "start"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [],
+          "step": "start"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [],
+          "step": "start"
+        }
+      },
+      "target": null,
+      "result": {
+        "actionId": 8,
+        "accepted": false,
+        "reason": "locked",
+        "rev": 27
+      }
+    }
+  ]
+}
