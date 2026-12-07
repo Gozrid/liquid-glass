@@ -93,8 +93,10 @@ async function cacheStatus(profile, expected) {
     for (const [file, expectedHash] of files) {
       const match = await cache.match(`${root}/${file}`);
       if (!match) { failures.push(`fehlt: ${file}`); continue; }
-      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await match.arrayBuffer()));
-      if ([...hash].map((n) => n.toString(16).padStart(2, '0')).join('') !== expectedHash) failures.push(`falscher Inhalt: ${file}`);
+      const body = await match.arrayBuffer();
+      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', body))].map((n) => n.toString(16).padStart(2, '0')).join('');
+      // Abweichender Inhalt mit Fingerabdruck und Länge, damit sich ein alter Stand von einem abgebrochenen Schreiben unterscheiden lässt
+      if (hash !== expectedHash) failures.push(`falscher Inhalt: ${file} (sha256 ${hash.slice(0, 12)}, ${body.byteLength} Byte)`);
     }
     return failures;
   }, [`${BASE}/${appPath}`, expected]);
