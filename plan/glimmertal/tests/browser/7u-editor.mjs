@@ -18,7 +18,8 @@
 //            Mitte und Ecken), vor und nach dem Tipp auf ein gesperrtes Stück (Strickjacke, Playwright rollt es dabei in den
 //            Blick wie eine Spielerin). Der Hinweis dazu ist ganz lesbar: scrollHeight ≤ clientHeight, jede Textzeile liegt im
 //            sichtbaren Bereich und zuoberst. Kein waagrechter Überlauf, alle Ziele ≥ 44 × 44. „Speichern“ per Klick oder Tipp an
-//            der gemessenen Stelle (ohne Rollen) meldet das Aussehen ohne das gesperrte Stück.
+//            der gemessenen Stelle (ohne Rollen) meldet das Aussehen ohne das gesperrte Stück. Dazu die Weste im Gepäck: wählbar,
+//            ihr Hinweis (der längste) ganz lesbar, Fußzeile weiter sichtbar; gespeichert wird sie.
 //   Werkbank Gruppenreihe: alle Knöpfe ≥ 44 × 44, Beschriftung nicht abgeschnitten, kein Knopf breiter als die halbe Reihe, solange
 //            zwei Knöpfe nebeneinander Platz hätten, kein waagrechter Überlauf der Tafel. Antippen einer Gruppe filtert.
 //   Am Computer zusätzlich: Fokusfolge mit Tab (Name, Zufall, Abbrechen, Speichern, dann je Gruppe der gewählte Knopf), Pfeile
@@ -45,8 +46,10 @@ const ACTOR = Object.keys(world.records.inventory)[0];
 const KIT_7B = { 'block.plaster': 4, 'item.crop.sunflower': 1, 'item.honey': 1, 'block.glass': 1, 'item.ingot.copper': 2 };
 const inventory = { items: { ...world.records.inventory[ACTOR].items } };
 for (const [id, n] of Object.entries(KIT_7B)) inventory.items[id] = (inventory.items[id] || 0) + n;
+// Editor: eigenes Inventar der Musterwelt und die Weste im Gepäck (wie 7a, Szene 7N im Dorf); sie trägt den längsten Hinweis
+const EDITOR_INV = { items: { ...world.records.inventory[ACTOR].items, 'item.wear.weste': 1 } };
 // Basisstand a61018f: gesperrte Stücke mit diesen Datensätzen und Fokusfolge des Editors
-const LOCKED = ['top.weste', 'top.strickjacke', 'top.mantel', 'top.kittel', 'top.umhang', 'top.tracht',
+const LOCKED = ['top.strickjacke', 'top.mantel', 'top.kittel', 'top.umhang', 'top.tracht',
   'topColor.12', 'topColor.13', 'topColor.14', 'topColor.15', 'bottomColor.12', 'bottomColor.13', 'bottomColor.14', 'bottomColor.15',
   'extra.strohhut', 'extra.halstuch'];
 const TAB_ORDER = ['name', 'random', 'cancel', 'save', 'body', 'skin', 'hair', 'hairColor', 'eyes', 'top', 'topColor', 'bottomColor', 'extra'];
@@ -202,6 +205,9 @@ const measureGroups = (p) => p.page.evaluate(([win, GEO]) => {
     clipped: buttons.filter((b) => b.clipped).map((b) => b.group),
     overflow: boxEl.scrollWidth > boxEl.clientWidth + 1 || row.scrollWidth > row.clientWidth + 1,
     pressed: pan.dataset.group,
+    // nur zur Auskunft (nicht Teil des Tors): sichtbarer Anteil der Reihe beim Öffnen, Höhe der rollenden Liste
+    rowVisible: Math.round(Math.max(0, Math.min(rowBox.b, clip(row).b) - Math.max(rowBox.t, clip(row).t)) / rowBox.h * 100),
+    bodyHeight: Math.round(pan.querySelector('.glim-pan-body').clientHeight),
   };
   `);
   return fn(win);
@@ -224,7 +230,7 @@ const AV = `${WIN} .glim-av`;
 async function editorAt(p, size) {
   const P = `${size.label} · Editor: `;
   const m = { };
-  await mount(p, 'avatar', { records: world.records, actor: ACTOR, inventory: world.records.inventory[ACTOR] });
+  await mount(p, 'avatar', { records: world.records, actor: ACTOR, inventory: EDITOR_INV });
   await p.page.waitForSelector(AV);
   await sleep(300);
   const locked = await p.page.evaluate(() => window.__u7.view.debug.locked);
@@ -251,15 +257,25 @@ async function editorAt(p, size) {
   t.check(`${P}alle Ziele ≥ 44 × 44`, m.locked.small.length === 0, J(m.locked.small));
   await shot(p, size, 'editor-gesperrt');
   if (!size.touch) await keyboardEditor(p, P);
+  // Weste im Gepäck: wählbar, der längste Hinweis (Gepäck) ganz lesbar
+  const westeBtn = `${AV} [data-field="top"] [data-value="weste"]`;
+  if (size.touch) await p.page.tap(westeBtn); else await p.page.click(westeBtn);
+  await sleep(250);
+  const look2 = await p.page.evaluate(() => window.__u7.view.debug.look);
+  m.carried = await measureEditor(p);
+  const c = m.carried.hint;
+  t.check(`${P}Weste aus dem Gepäck gewählt, langer Hinweis ganz lesbar, Fußzeile ganz sichtbar`,
+    look2.top === 'weste' && /^Weste liegt in deinem Gepäck\. Mit „Speichern“ ziehst du es an/.test(c.text) && c.scrollHeight <= c.clientHeight + 1
+    && c.lines.length >= 1 && c.lines.every((l) => l.shown && l.top) && footOk(m.carried), J({ top: look2.top, lines: c.lines.length, hint: c, foot: m.carried.foot }));
+  await shot(p, size, 'editor-gepaeck');
   // Speichern an der gemessenen Stelle, ohne zu rollen
   await events(p);
-  await press(p, size, m.locked.foot.find((b) => b.act === 'save'));
+  await press(p, size, m.carried.foot.find((b) => b.act === 'save'));
   await sleep(200);
   const ev = await events(p);
   const gone = !(await p.page.$(AV));
-  const want = await p.page.evaluate(() => window.__u7.view?.debug?.look ?? null);
-  t.check(`${P}${size.touch ? 'Tipp' : 'Klick'} auf „Speichern“ meldet das Aussehen ohne das gesperrte Stück und schließt`,
-    ev.length === 1 && ev[0][0] === 'save' && ev[0][1].top === look0.top && J(ev[0][1]) === J(look1) && gone, J({ ev, gone, want }));
+  t.check(`${P}${size.touch ? 'Tipp' : 'Klick'} auf „Speichern“ meldet das gewählte Aussehen (Weste, nicht die gesperrte Strickjacke) und schließt`,
+    ev.length === 1 && ev[0][0] === 'save' && J(ev[0][1]) === J({ ...look1, top: 'weste' }) && gone, J({ ev, gone }));
   await unmount(p);
   return m;
 }
@@ -289,7 +305,7 @@ async function keyboardEditor(p, P) {
   await sleep(200);
   const ev = await events(p);
   t.check(`${P}Esc bricht ab`, J(ev) === J([['cancel']]) && !(await p.page.$(AV)), J(ev));
-  await mount(p, 'avatar', { records: world.records, actor: ACTOR, inventory: world.records.inventory[ACTOR] });
+  await mount(p, 'avatar', { records: world.records, actor: ACTOR, inventory: EDITOR_INV });
   await p.page.waitForSelector(AV);
   await p.page.click(`${AV} [data-field="top"] [data-value="strickjacke"]`, { force: true });
   await sleep(200);
@@ -311,6 +327,7 @@ async function craftAt(p, size) {
   t.check(`${P}Gruppenknöpfe ≥ 44 × 44, Beschriftung ganz`, g.small.length === 0 && g.clipped.length === 0, J({ small: g.small, clipped: g.clipped }));
   t.check(`${P}kein Gruppenknopf breiter als die halbe Reihe (zwei passen nebeneinander: ${g.twoFit})`, g.wide.length === 0, J({ wide: g.wide, lines: g.lines, inner: g.inner }));
   t.check(`${P}kein waagrechter Überlauf`, !g.overflow);
+  t.note(`${P}Zeilen ${J(g.lines)}, Reihe zu ${g.rowVisible} % im Blick, rollende Liste ${g.bodyHeight} px hoch (Auskunft)`);
   await shot(p, size, 'werkbank');
   if (!size.touch) {
     await p.page.focus(`${board} [data-act="group"][data-group="all"]`);
