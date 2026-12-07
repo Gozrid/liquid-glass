@@ -241,7 +241,8 @@ try {
     s3.res.tag.pets.every((p) => p.side > 10), s3.res.tag.pets.map((p) => `${p.id.slice(4)} ${p.side.toFixed(0)} px`).join(', '));
   const nightPets = s3.res.nacht.pets;
   const dayPets = s3.res.tag.pets;
-  t.check('Wesen (nacht): leuchten aus der dunklen Wiese, heller als ihre Figur', nightPets.every((p) => p.peak > Math.max(p.figPeak, p.grass) * 1.5 && p.bright >= 15 && p.luma > p.grass),
+  // Die Figurfläche enthält von vorn oft das Wesen selbst; verglichen wird daher mit der Wiese an derselben Stelle ohne Wesen.
+  t.check('Wesen (nacht): leuchten aus der dunklen Wiese (Spitze mindestens dreifach, mindestens 15 helle Pixel)', nightPets.every((p) => p.peak > p.grass * 3 && p.bright >= 15 && p.luma > p.grass),
     nightPets.map((p) => `${p.id.slice(4)} Spitze ${p.peak.toFixed(0)}, ${p.bright} helle Pixel, Mittel ${p.luma.toFixed(0)}; Figur Spitze ${p.figPeak.toFixed(0)}, Wiese ${p.grass.toFixed(0)}`).join('; '));
   t.note(`am Tag: ${dayPets.map((p) => `${p.id.slice(4)} Mittel ${p.luma.toFixed(0)}, Wiese ${p.grass.toFixed(0)}`).join('; ')}`);
   t.check('Wilde Wesen: nachts über den reifen Glimmerpflanzen, am Tag keine', s3.res.tag.wild.length === 0 && s3.res.nacht.wild.length === 3 && s3.res.nacht.wild.every((w) => w.seen > 0.05),
