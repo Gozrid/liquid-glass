@@ -121,6 +121,17 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [ ] 6P · Bestehende Welten auf Inhaltsstand 5 · nach 6FIN · Port 8027 · [Auftrag](auftraege/phase-6/6p.md)
 - [ ] 6I · Integration und Abnahme der Phase 6 (I)
 
+**Phase 7 · Feinschliff zur Vollversion** · [Soll-Ist-Abgleich vom 07.12.2026](berichte/2026-12-07-soll-ist.md) · [Vertrag](technik.md#16--feinschliff-zur-vollversion-07122026) · [Aufträge](auftraege/phase-7/README.md)
+
+- [ ] 7W · Wildnis: Generator 2 mit Wäldern, Seen, Höhlen, Erzen, Ruinen, Schatzkisten und Inschriften · *läuft* seit 07.12.2026 · Arbeitskopie `7w`, Port 8028 · [Auftrag](auftraege/phase-7/7w.md)
+- [ ] 7T · Klang und Musik je Ort, Klänge für Dorf, Geschichte und Gaben · *läuft* seit 07.12.2026 · Arbeitskopie `7t`, Port 8029 · [Auftrag](auftraege/phase-7/7t.md)
+- [ ] 7F · Pflanzen und Glimmerwesen · nach 5F-Schatten
+- [ ] 7G · Küche, Werkzeug und Vorkommen · nach 6S
+- [ ] 7B · Baustoffe und Möbel · nach 6FIN
+- [ ] 7K · Gefahr und Kampf · nach 6FIN und 5F-Schatten
+- [ ] 7N · Namen, Kleidung, Tageslänge · nach 6D
+- [ ] 7M · Karte und Geschichte · nach 6U
+
 **Phase 7 · Abnahme der Vollversion**
 
 - [ ] 7Q · Abnahme
