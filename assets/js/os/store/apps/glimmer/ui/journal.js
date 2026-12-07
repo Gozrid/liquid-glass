@@ -1,7 +1,23 @@
-// Das Tagebuch zeigt bestätigten Weltstand. Änderungen laufen über die gewöhnlichen Spielaktionen.
+// Das Tagebuch zeigt bestätigten Weltstand. Änderungen laufen über die gewöhnlichen Spielaktionen. Eigentümer: Bedienung (U).
+//
+// mountJournal(root, { onAct, onClose, onForm, onGift, onFreeform?, onCredits?, blocks?, items?, helpers? })
+//   → { open(data), update(data), close(), isOpen(), dispose() }
+//   data = { view, chapters, records, actorId, actors, target, anchors, feedback, formActive, gift, peaceful, recap?,
+//            page? ('chapter' | 'map' | 'history' | 'blueprints'), freeform? (Hand aus ui/hud.js), balloon? ([{ pos, placeId? }]) }
+//   Seiten: Kapitel, Karte, Verlauf und ab ability.freiform „Blaupausen“ (15.5): zwei Ecken benennen und speichern
+//   (onAct('blueprint.copy', { from, to, name })), Liste mit Größe, Blockzahl und Bedarf gegen records.inventory[actorId],
+//   Vorlage wählen, drehen und spiegeln mit Draufsicht, löschen mit Rückfrage (onAct('blueprint.remove', { id })).
+//   onFreeform(event) meldet Ereignisse für freeformNext: { type: 'copy', hold: true } · { type: 'copy' } · { type: 'pick', id }
+//   · { type: 'turn' } · { type: 'mirror', axis } · { type: 'hold' }. hold: Gabe in die Hand nehmen und das Tagebuch schließen.
+//   onCredits() Abspann zeigen: beim Schritt finale/abspann statt „Zustimmen“, nach dem Finale als „Abspann wiedersehen“.
+//   helpers = { blueprintCells, blueprintNeed } aus sim/building.js; ohne blueprintCells keine Draufsicht.
+// Rein: journalActors · journalPins (Orte, Himmelsinseln kind 'sky', Ballon kind 'balloon') · journalHistory · CREDITS_STEP
+//   · isCreditsStep(view) · creditsSeen(records)
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
-import { arrowFocus, panelKeys } from './hud.js';
+import { arrowFocus, panelKeys, freeformHand, copyCheck, copyPayload, cleanName, blueprintName, blueprintRows, blueprintShape,
+  sizeText, turnText, thingDef, COPY_PROBLEMS, FREEFORM_LIMITS } from './hud.js';
+import { itemDef } from '../content/items.js';
 
 style('glimmer-journal', `
 .glim-journal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center;
@@ -50,9 +66,30 @@ style('glimmer-journal', `
 .glim-journal-pin[data-kind="goal"] { width: 13px; height: 13px; background: #ffd467; transform: rotate(45deg); box-shadow: 0 0 0 1px #ffe4a0, 0 0 12px #f7bd4d; }
 .glim-journal-map .glim-journal-pin[data-kind="goal"] { transform: translate(-50%, -50%) rotate(45deg); }
 .glim-journal-pin[data-kind="proposal"] { background: transparent; border: 2px solid #d5bdff; }
+.glim-journal-pin[data-kind="sky"] { width: 14px; height: 9px; background: #eef7ff; border: 1px solid #6f8fb3; box-shadow: 0 0 0 1px #1b2c3a, 0 0 9px #cfe8ff; }
+.glim-journal-pin[data-kind="balloon"] { width: 10px; height: 13px; background: linear-gradient(#e8695a 0 55%, transparent 55% 75%, #8a5a2e 75%);
+  border: 0; box-shadow: none; }
 .glim-journal-memory { padding: 8px 0 4px 1.4em; display: grid; gap: 8px; }
 .glim-journal details summary { min-height: 44px; padding-block: 10px; box-sizing: border-box; font-weight: 700; cursor: pointer; }
 .glim-journal details summary:focus-visible { outline: 2px solid #fff4bf; }
+.glim-journal nav button[hidden] { display: none; }
+.glim-journal label { display: grid; gap: 4px; font-weight: 700; }
+.glim-journal input[type="text"] { min-height: 44px; box-sizing: border-box; width: 100%; padding: 6px 10px; font: inherit; }
+.glim-journal input[type="text"]:focus-visible { outline: 3px solid #fff4bf; outline-offset: -5px; }
+.glim-journal-prints { list-style: none; padding: 0; display: grid; gap: 8px; }
+.glim-journal-prints > li { display: grid; gap: 6px; padding: 8px 10px; background: #182b236b; border-left: 3px solid #81947c; }
+.glim-journal-prints > li[data-selected="true"] { border-color: #e3c180; }
+.glim-journal-prints > li[data-ready="false"] .glim-journal-ready { color: #ffc9a8; }
+.glim-journal-print-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
+.glim-journal-print-head h4 { overflow-wrap: anywhere; }
+.glim-journal-need { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 13px; }
+.glim-journal-need li { padding: 2px 7px; background: #24352e; border: 1px solid #4b5d4f; }
+.glim-journal-need li[data-missing="true"] { border-color: #e1866b; color: #ffd6c6; }
+.glim-journal-ask { color: #ffd298; font-weight: 700; }
+.glim-journal-shape { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.glim-journal-shape svg { flex: none; width: clamp(96px, 30cqw, 150px); height: auto; max-height: 150px; image-rendering: pixelated;
+  background: #24352e; border: 2px solid #1e3125; box-shadow: inset 0 0 0 1px #76906f; }
+.glim-journal-shape p { flex: 1 1 140px; }
 `);
 
 const same = (a, b) => a && b && a.every((value, i) => value === b[i]);
@@ -66,8 +103,11 @@ const SITES = {
   spiegelsee: { name: 'Spiegelsee', anchor: 'eingang' },
   kammgebirge: { name: 'Kammgebirge', anchor: 'eingang' },
   daemmermoor: { name: 'Dämmermoor', anchor: 'eingang' },
+  himmelsinseln: { name: 'Himmelsinseln', anchor: 'korb-inseln', kind: 'sky' },
   stollen: { name: 'Probestollen', anchor: 'eingang' },
 };
+/** Anker, die den Ballon tragen (Kennung beginnt mit ballon oder korb). Die Partie kann die Orte auch selbst als balloon übergeben. */
+const BALLOON = /^(ballon|korb)/;
 
 export function journalActors(actors, actorId) {
   return Object.entries(actors ?? {}).map(([id, actor]) => ({
@@ -78,16 +118,25 @@ export function journalActors(actors, actorId) {
   })).sort((a, b) => Number(b.id === actorId) - Number(a.id === actorId));
 }
 
-/** Der aktuell gültige Marker kommt aus dem Interpreter, auch nach einem Ruf an eine neue Stelle. */
-export function journalPins({ actors, actorId, anchors, view }) {
+/**
+ * Der aktuell gültige Marker kommt aus dem Interpreter, auch nach einem Ruf an eine neue Stelle.
+ * Orte: ein Stecknadel je Ort (Himmelsinseln mit kind 'sky'). Ballon: je Ort ein Pin kind 'balloon' am ersten Anker
+ * ballon… oder korb… (genau 'ballon' bevorzugt); balloon = [{ pos, placeId? }] ersetzt diese Ableitung.
+ */
+export function journalPins({ actors, actorId, anchors, view, balloon = null }) {
   const sites = new Map();
+  const balloons = new Map();
   for (const { placeId, id, pos } of anchors ?? []) {
     if (!hasPos(pos)) continue;
     const site = SITES[placeId];
     if (!sites.has(placeId) || id === site?.anchor) {
-      sites.set(placeId, { id: placeId, kind: 'place', name: site?.name ?? label(placeId), pos });
+      sites.set(placeId, { id: placeId, kind: site?.kind ?? 'place', name: site?.name ?? label(placeId), pos });
     }
+    if (!balloon && BALLOON.test(id) && (!balloons.has(placeId) || id === 'ballon')) balloons.set(placeId, pos);
   }
+  const ships = (balloon ?? [...balloons].map(([placeId, pos]) => ({ placeId, pos }))).filter((b) => hasPos(b?.pos));
+  const ballonPins = ships.map(({ placeId, pos }, i) => ({ id: `balloon-${placeId ?? i}`, kind: 'balloon',
+    name: ships.length > 1 && placeId ? `Ballon · ${SITES[placeId]?.name ?? label(placeId)}` : 'Ballon', pos }));
   const goal = hasPos(view?.mark) ? [{ id: 'goal', kind: 'goal', name: view.agree === 'start' ? 'Story-Stein' : view.title, pos: view.mark }] : [];
   if (hasPos(view?.partnerMark)) goal.push({ id: 'partnerMark', kind: 'goal', name: 'Zweite Station', pos: view.partnerMark });
   const figures = journalActors(actors, actorId);
@@ -95,7 +144,7 @@ export function journalPins({ actors, actorId, anchors, view }) {
     const pos = view.votes?.relocate?.[id];
     return hasPos(pos) ? [{ id, kind: 'proposal', name: `${name} · Rufziel`, pos }] : [];
   });
-  return [...sites.values(), ...figures.filter(({ pos }) => pos), ...goal, ...proposal];
+  return [...sites.values(), ...ballonPins, ...figures.filter(({ pos }) => pos), ...goal, ...proposal];
 }
 
 export function journalHistory(chapters, records) {
@@ -134,12 +183,19 @@ function historyCard(history, opened, onToggle, recap) {
     }) : h('p', 'Eure abgeschlossenen Stationen erscheinen hier.'));
 }
 
-export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onForm = () => {}, onGift = () => {} } = {}) {
+/** Der Abspann gehört zu diesem Schritt (15.2). */
+export const CREDITS_STEP = Object.freeze({ chapterId: 'finale', stepId: 'abspann' });
+export const isCreditsStep = (view) => view?.chapterId === CREDITS_STEP.chapterId && view?.id === CREDITS_STEP.stepId;
+/** Der Abspann ist beendet (story.finale.done enthält abspann): das Tagebuch bietet ihn zum Wiedersehen an. */
+export const creditsSeen = (records) => Boolean(records?.story?.[CREDITS_STEP.chapterId]?.done?.includes(CREDITS_STEP.stepId));
+
+export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onForm = () => {}, onGift = () => {}, onFreeform = () => {},
+  onCredits = () => {}, blocks = null, items = itemDef, helpers = {} } = {}) {
   const button = (text, key, props) => h('button', { type: 'button', dataset: { key }, ...props }, text);
   const body = h('div.glim-journal-body');
   const feedback = h('p.glim-journal-feedback', { role: 'status' });
   const closeButton = button('×', 'close', { 'aria-label': 'Tagebuch schließen', onclick: () => close(true) });
-  const tabs = new Map([['chapter', 'Kapitel'], ['map', 'Karte'], ['history', 'Verlauf']].map(([key, name]) => [
+  const tabs = new Map([['chapter', 'Kapitel'], ['map', 'Karte'], ['history', 'Verlauf'], ['blueprints', 'Blaupausen']].map(([key, name]) => [
     key, button(name, `tab-${key}`, { onclick: () => select(key) }),
   ]));
   const dialog = h('div.glim-board.glim-journal-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tagebuch' },
@@ -155,6 +211,8 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
   let signature;
   let disposed = false;
   let recap = false;
+  let confirming = null;         // Blaupause, deren Löschen gerade nachgefragt wird
+  let draft = { key: '', name: '' };   // Name der neuen Blaupause, je Eckenpaar
   const opened = new Set();
   const isOpen = () => !el.hidden;
 
@@ -183,6 +241,16 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const purpose = view.agree;
     const common = h('section.glim-inset.glim-journal-card', {},
       h('h3', view.title), h('p.glim-journal-caption', view.chapterName), h('p', view.text));
+    if (isCreditsStep(view)) {
+      const values = view.votes?.[purpose || 'step'];
+      const own = values?.[data.actorId] === true;
+      common.append(votes(figures, values),
+        h('p.glim-journal-small', own ? 'Du hast den Abspann gesehen. Sobald die andere ihn auch beendet, geht es weiter.'
+          : 'Schaut euch den Abspann an. Am Ende oder beim Überspringen stimmst du dem Abschluss zu.'),
+        h('div.glim-journal-actions', {}, button(own ? 'Abspann noch einmal ansehen' : 'Abspann ansehen', 'credits',
+          { class: 'main', onclick: () => onCredits() })));
+      return common;
+    }
     if (purpose === 'start' || purpose === 'step') {
       const values = view.votes?.[purpose];
       common.append(votes(figures, values), h('div.glim-journal-actions', {}, act(
@@ -214,7 +282,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
   }
 
   function settings(abilities, peaceful, formActive) {
-    const gifts = { wasserform: 'Wasserform', steinruf: 'Steinruf', lichtsaat: 'Lichtsaat' };
+    const gifts = { wasserform: 'Wasserform', steinruf: 'Steinruf', lichtsaat: 'Lichtsaat', freiform: 'Freies Formen' };
     return h('section.glim-inset.glim-journal-card', {},
       h('div.glim-journal-progress', {}, h('h4', 'Spielweise'),
         act('Friedlich', 'peaceful', 'story.peaceful', { enabled: !peaceful },
@@ -226,7 +294,109 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
         'formstab', { 'aria-pressed': String(Boolean(formActive)), onclick: () => onForm() })) : null,
       h('div.glim-journal-actions', {}, Object.entries(gifts).filter(([id]) => abilities?.[id]).map(([id, name]) =>
         button(name + (data.gift === id ? ' ablegen' : ' benutzen'), id,
-          { 'aria-pressed': String(data.gift === id), onclick: () => onGift(id) }))));
+          { 'aria-pressed': String(data.gift === id), onclick: () => onGift(id) }))),
+      creditsSeen(data.records) ? h('div.glim-journal-actions', {}, button('Abspann wiedersehen', 'credits', { onclick: () => onCredits() })) : null);
+  }
+
+  /** Seite „Blaupausen“ (15.5): neue Blaupause benennen, Liste mit Bedarf, Vorlage umformen und in die Hand nehmen. */
+  function blueprintPage() {
+    const records = data.records ?? {};
+    const prints = records.blueprint ?? {};
+    const inventory = records.inventory?.[data.actorId] ?? { items: {} };
+    const hand = freeformHand(data.freeform);
+    const rows = blueprintRows(prints, inventory, helpers.blueprintNeed);
+    const count = rows.length;
+    const nameOf = (id) => thingDef(blocks, id, items)?.name ?? label(String(id).replace(/^(block|item)\./, ''));
+    const free = (text, key, event, props) => button(text, key, { onclick: () => onFreeform(event), ...props });
+    const intro = h('section.glim-inset.glim-journal-card', {},
+      h('div.glim-journal-progress', {}, h('h3', 'Freies Formen'), h('span.glim-journal-small', `${count} von ${FREEFORM_LIMITS.blueprints} Blaupausen`)),
+      h('p.glim-journal-small', 'Markiere mit Setzen zwei Ecken eines Bauwerks und gib ihm einen Namen. Eine Blaupause setzt ihr später gedreht oder gespiegelt aus eurem eigenen Material neu.'),
+      h('div.glim-journal-actions', {}, free(hand.mode === 'copy' && hand.corners.length ? 'Ecken neu markieren' : 'Ecken markieren', 'bp-mark',
+        { type: 'copy', hold: true }, { disabled: count >= FREEFORM_LIMITS.blueprints })),
+      count >= FREEFORM_LIMITS.blueprints ? h('p.glim-journal-small', COPY_PROBLEMS.full) : null);
+    const cards = [intro];
+
+    if (hand.mode === 'copy' && hand.corners.length === 2) {
+      const check = copyCheck({ hand, blueprints: prints });
+      const key = hand.corners.map((c) => c.join(',')).join('|');
+      if (draft.key !== key) draft = { key, name: blueprintName(prints) };
+      const save = button('Speichern', 'bp-save', { class: 'main', onclick: () => {
+        const payload = copyPayload(hand, draft.name);
+        if (payload && check.ok) onAct('blueprint.copy', payload);
+      } });
+      const input = h('input', { type: 'text', maxLength: FREEFORM_LIMITS.name, value: draft.name, dataset: { key: 'bp-name' }, autocomplete: 'off',
+        spellcheck: false, oninput: (event) => { draft.name = event.target.value; save.disabled = !check.ok || !cleanName(draft.name); } });
+      save.disabled = !check.ok || !cleanName(draft.name);
+      input.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !save.disabled) { event.preventDefault(); save.click(); } });
+      cards.push(h('section.glim-inset.glim-journal-card', { dataset: { view: 'bp-new' } }, h('h4', 'Neue Blaupause'),
+        h('p.glim-journal-small', `Von ${coords(hand.corners[0])} bis ${coords(hand.corners[1])} · ${sizeText(check.size)}`),
+        check.ok ? null : h('p.glim-journal-ask', COPY_PROBLEMS[check.reason]),
+        h('label', {}, 'Name', input),
+        h('div.glim-journal-actions', {}, save, free('Verwerfen', 'bp-discard', { type: 'copy' }))));
+    }
+
+    const chosen = hand.mode === 'place' ? prints[hand.id] : null;
+    if (chosen) {
+      const row = rows.find(({ id }) => id === hand.id);
+      const shape = blueprintShape(chosen, hand, helpers.blueprintCells);
+      const size = shape?.size ?? row?.size;
+      cards.push(h('section.glim-inset.glim-journal-card', { dataset: { view: 'bp-shape', id: hand.id, turn: String(hand.turn), mirror: hand.mirror ?? '' } },
+        h('h4', `Vorlage: ${row?.name ?? hand.id}`),
+        h('div.glim-journal-shape', {}, shapeSvg(shape),
+          h('p.glim-journal-small', `${sizeText(size)} Blöcke Platz · ${turnText(hand.turn, hand.mirror) || 'wie kopiert'}. `,
+            'Die markierte Ecke kommt an die Zelle, auf die du zielst. Norden ist oben.')),
+        h('div.glim-journal-actions', {},
+          free('Drehen ↻', 'bp-turn', { type: 'turn' }),
+          ...[[null, 'Nicht spiegeln'], ['x', 'An X spiegeln'], ['z', 'An Z spiegeln']].map(([axis, text]) =>
+            free(text, `bp-mirror-${axis ?? 'none'}`, { type: 'mirror', axis }, { 'aria-pressed': String(hand.mirror === axis) }))),
+        row && !row.ready ? h('p.glim-journal-ask', 'Dir fehlt noch Material, siehe Liste.') : null,
+        h('div.glim-journal-actions', {}, free('Zum Setzen in die Hand nehmen', 'bp-hold', { type: 'hold' }, { class: 'main' }))));
+    }
+
+    cards.push(h('section.glim-inset.glim-journal-card', {}, h('h4', 'Eure Blaupausen'),
+      rows.length ? h('ul.glim-journal-prints', {}, rows.map((row) => {
+        const selected = hand.mode === 'place' && hand.id === row.id;
+        const ask = confirming === row.id;
+        return h('li', { dataset: { id: row.id, selected: String(selected), ready: String(row.ready) } },
+          h('div.glim-journal-print-head', {}, h('h4', row.name), h('span.glim-journal-small', `${sizeText(row.size)} · ${row.blocks} Blöcke`)),
+          h('ul.glim-journal-need', { 'aria-label': `Bedarf für ${row.name}` }, row.need.map((n) => h('li', { dataset: { item: n.id, missing: String(n.missing > 0) } },
+            `${nameOf(n.id)} ${n.need} · ${n.have} da`))),
+          h('p.glim-journal-small.glim-journal-ready', row.ready ? 'Dein Bestand reicht.' : `Es fehlen ${row.need.filter((n) => n.missing).map((n) => `${n.missing} × ${nameOf(n.id)}`).join(', ')}.`),
+          ask ? h('p.glim-journal-ask', `„${row.name}“ wirklich löschen? Das gilt für euch beide.`) : null,
+          h('div.glim-journal-actions', {}, ask ? [
+            button('Ja, löschen', `bp-remove-${row.id}`, { onclick: () => { confirming = null; onAct('blueprint.remove', { id: row.id }); } }),
+            button('Behalten', `bp-keep-${row.id}`, { class: 'main', onclick: () => { confirming = null; signature = null; render(); } }),
+          ] : [
+            free(selected ? 'Gewählt' : 'Wählen', `bp-pick-${row.id}`, { type: 'pick', id: row.id }, { 'aria-pressed': String(selected) }),
+            button('Löschen', `bp-delete-${row.id}`, { onclick: () => { confirming = row.id; signature = null; render(); } }),
+          ]));
+      })) : h('p', 'Noch keine Blaupausen. Markiert zuerst zwei Ecken eines Bauwerks.')));
+    return cards;
+  }
+
+  /** Draufsicht der umgeformten Vorlage: je Säule die Farbe des obersten Blocks, die kleinste Ecke markiert. */
+  function shapeSvg(shape) {
+    if (!shape) return h('p.glim-journal-small', 'Vorschau nicht verfügbar.');
+    const [w, , d] = shape.size;
+    const top = new Map();
+    for (const [x, y, z, blockId] of shape.cells) {
+      const k = `${x},${z}`;
+      if (!top.has(k) || top.get(k)[0] < y) top.set(k, [y, blockId]);
+    }
+    const color = (id) => {
+      const c = thingDef(blocks, id, items)?.color;
+      return Array.isArray(c) ? `rgb(${c.join(',')})` : typeof c === 'string' ? c : '#a9b3a0';
+    };
+    const rects = [...top].map(([k, [y, id]]) => {
+      const [x, z] = k.split(',');
+      return `<rect x="${x}" y="${z}" width="1" height="1" fill="${color(id)}" opacity="${0.72 + 0.28 * (y + 1) / shape.size[1]}"/>`;
+    }).join('');
+    const svg = h('span', { style: { display: 'contents' }, html: `<svg viewBox="-0.5 -0.5 ${w + 1} ${d + 1}" shape-rendering="crispEdges" role="img" `
+      + `aria-label="Draufsicht ${w} mal ${d}">${rects}<rect x="-0.35" y="-0.35" width="0.7" height="0.7" fill="#ffd467" stroke="#3b2a10" stroke-width="0.12"/></svg>` });
+    const el = svg.firstChild;
+    el.dataset.size = shape.size.join(',');
+    el.dataset.cells = shape.cells.map((c) => c.join(',')).join(' ');
+    return svg;
   }
 
   function render() {
@@ -234,29 +404,43 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const peaceful = view?.peaceful ?? data.peaceful ?? false;
     const message = data.feedback || '';
     if (feedback.textContent !== message) feedback.textContent = message;
+    const unlocked = Boolean(records?.ability?.freiform);
+    const printsTab = tabs.get('blueprints');
+    printsTab.hidden = !unlocked;
+    printsTab.disabled = !unlocked;
+    if (page === 'blueprints' && !unlocked) page = 'chapter';
     for (const [key, tab] of tabs) tab.setAttribute('aria-pressed', String(page === key));
-    const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors }) : null;
+    const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors, balloon: data.balloon ?? null }) : null;
     const history = page === 'history' ? journalHistory(chapters, records) : null;
     const figures = page === 'chapter' ? journalActors(actors, actorId).map(({ id, kind, name }) => ({ id, kind, name })) : null;
-    const next = JSON.stringify([page, pins, history, figures, page === 'chapter' && [view, target, peaceful, data.formActive, data.gift, records?.ability]]);
+    const prints = page === 'blueprints' ? [records?.blueprint, records?.inventory?.[actorId], data.freeform, confirming] : null;
+    const next = JSON.stringify([page, pins, history, figures, prints, page === 'chapter' && [view, target, peaceful, data.formActive, data.gift, records?.ability,
+      creditsSeen(records)], page === 'history' && creditsSeen(records)]);
     if (signature === next) return;
     signature = next;
-    const focus = body.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    const active = body.contains(document.activeElement) ? document.activeElement : null;
+    const focus = active?.dataset.key ?? null;
+    const caret = active?.tagName === 'INPUT' ? [active.selectionStart, active.selectionEnd] : null;
     const scroll = body.scrollTop;
     const content = page === 'map' ? mapCard(pins)
-      : page === 'history' ? historyCard(history, opened, (id, on) => on ? opened.add(id) : opened.delete(id), recap)
+      : page === 'blueprints' ? blueprintPage()
+      : page === 'history' ? [historyCard(history, opened, (id, on) => on ? opened.add(id) : opened.delete(id), recap),
+        creditsSeen(records) ? h('section.glim-inset.glim-journal-card', {}, h('h4', 'Abspann'),
+          h('div.glim-journal-actions', {}, button('Abspann wiedersehen', 'credits-history', { onclick: () => onCredits() }))) : null]
       : [view ? progression(view, figures, target) : h('section.glim-inset.glim-journal-card', {}, h('h3', 'Kein offenes Kapitel')),
         settings(records?.ability, peaceful, data.formActive)];
     body.replaceChildren(...[content].flat(2));
     if (focus) {
       const match = [...body.querySelectorAll('[data-key]')].find((item) => item.dataset.key === focus && !item.disabled);
       (match ?? tabs.get(page)).focus({ preventScroll: true });
+      if (match && caret) match.setSelectionRange(...caret);
     }
     body.scrollTop = scroll;
   }
 
   function select(key) {
     page = key;
+    confirming = null;
     body.scrollTop = 0;
     render();
   }
@@ -278,7 +462,8 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     if (isOpen()) { render(); return; }
     previousFocus = document.activeElement;
     recap = Boolean(data.recap);
-    page = recap ? 'history' : 'chapter';
+    page = recap ? 'history' : tabs.has(data.page) ? data.page : 'chapter';
+    confirming = null;
     if (recap) journalHistory(data.chapters, data.records).forEach(({ id }) => opened.add(id));
     el.hidden = false;
     el.dataset.open = 'true';
@@ -288,8 +473,8 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     tabs.get(page).focus();
     release = panelKeys(el, (event) => {
       if (event.key === 'Escape') { close(true); return true; }
-      if (event.key !== 'Tab') return arrowFocus(dialog, event.key);
-      const focusable = [...dialog.querySelectorAll('button:not(:disabled), summary')];
+      if (event.key !== 'Tab') return event.target?.tagName === 'INPUT' ? false : arrowFocus(dialog, event.key);
+      const focusable = [...dialog.querySelectorAll('button:not(:disabled), summary, input')];
       const first = focusable[0];
       const last = focusable.at(-1);
       const current = document.activeElement;

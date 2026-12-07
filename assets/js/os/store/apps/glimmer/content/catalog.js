@@ -36,6 +36,9 @@ import kammgebirge from './chapters/kammgebirge.js';
 import kammgebirgePlace, { KAMMGEBIRGE_ORIGIN } from './places/kammgebirge.js';
 import daemmermoor from './chapters/daemmermoor.js';
 import daemmermoorPlace, { DAEMMERMOOR_ORIGIN } from './places/daemmermoor.js';
+import finale from './chapters/finale.js';
+import himmelsinseln, { HIMMELSINSELN_ORIGIN } from './places/himmelsinseln.js';
+import folgejahr from './chapters/folgejahr.js';
 import { SEED_SOURCES } from './farm.js';
 import { timeOf } from '../sim/clock.js';
 
@@ -102,7 +105,7 @@ export function playablePlaces({ places, bounds, generator }) {
 export const CHAPTERS = Object.freeze({ fadenprobe });
 
 /** Reihenfolge im Tagebuch. Die Hofprobe hat ihre eigene Welt und ihren eigenen Fortschritt. */
-export const STORY_CHAPTERS = Object.freeze({ prolog, altwald: altwaldChapter, spiegelsee, kammgebirge, daemmermoor });
+export const STORY_CHAPTERS = Object.freeze({ prolog, altwald: altwaldChapter, spiegelsee, kammgebirge, daemmermoor, finale, folgejahr });
 
 // Die kurzen Paketszenen beginnen bei z=16. Im Tal endet der vollständige Hofbauplan bei z=32.
 const southOfFarm = (origin) => Object.freeze([origin[0], origin[1], WEIDENHANG_ORIGIN[2] + weidenhang.size[2]]);
@@ -110,6 +113,8 @@ export const REGIONS = Object.freeze([
   { origin: southOfFarm(SPIEGELSEE_ORIGIN), place: spiegelseePlace },
   { origin: southOfFarm(KAMMGEBIRGE_ORIGIN), place: kammgebirgePlace },
   { origin: DAEMMERMOOR_ORIGIN, place: daemmermoorPlace },
+  // Phase 6: Ballonwiese und Himmelsinseln behalten ihren eigenen Ursprung nordöstlich des Hofs (technik.md 15.2).
+  { origin: HIMMELSINSELN_ORIGIN, place: himmelsinseln },
 ].map(Object.freeze));
 
 export function storyWorld() {

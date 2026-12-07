@@ -88,7 +88,8 @@ test('Rezepte: jeder Klang rechnet sich bestimmt, ist hörbar, kurz, weich und o
 
 // ---------- soundOf ----------
 test('soundOf: jede Aktionsart aus 8 bis 11 mit Art als zweitem Parameter, Klang liegt in SOUNDS', () => {
-  assert.deepEqual(Object.keys(S.KIND_SOUND).sort(), Object.keys(KINDS).sort(), 'Tabelle deckt genau die Aktionsarten aus 8 bis 11');
+  // 7T hängt die Arten aus 12 bis 16 an (geprüft in 7t.test.mjs): hier nur, dass jede Art aus 8 bis 11 ihren Eintrag behält.
+  assert.deepEqual(Object.keys(KINDS).filter((k) => !Object.hasOwn(S.KIND_SOUND, k)), [], 'Tabelle deckt jede Aktionsart aus 8 bis 11');
   for (const [kind, expect] of Object.entries(KINDS)) {
     assert.equal(S.soundOf({ actorId: 'a', actionId: 7 }, kind), expect, kind);
     assert.equal(S.soundOf(kind), expect, `${kind} als String`);

@@ -1412,6 +1412,16 @@ Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte trage
 
 `story.finale.done` enthält nach dem Abschluss `abspann`. Daran erkennen Folgejahr, Darstellung und Bedienung das beendete Finale. Neue Blöcke des Orts hängt G an `content/blocks.js` an und ergänzt ihre Kacheln in `render/atlas.js`.
 
+**Stand nach der Lieferung 6FIN (`184eba3`).** [Bericht](berichte/6fin/2026-12-07-03/BERICHT.md)
+
+- Ort `himmelsinseln`: Ursprung `HIMMELSINSELN_ORIGIN = [22, 12, -60]`, Größe 48 × 52 × 44. Unten die Ballonwiese mit dem Talkorb (`korb-tal`), oben fünf Inseln ab y 34 mit Landekorb (`korb-inseln`), zwei Windharfen, Sturmplatz und Krone (`herz`). Neue Blöcke an den Indizes 38 bis 44: `block.cloud`, `block.skystone`, `block.storm`, `block.basket`, `block.envelope`, `block.crown_dim`, `block.crown_glow` (leuchtet mit 13).
+- `move` wie in 15.1. Nur Regeln dürfen es liefern, Systeme nicht. Die Partie zeichnet einen Sprung von mehr als acht Blöcken zwischen zwei Ständen ohne Gleiten (`POSE_JUMP` in `play.js`).
+- `story.travel` lehnt in dieser Reihenfolge ab: `invalid`, `locked` (Kapitel nicht spielbar oder `aufstieg` offen), `not_ready`, `out_of_reach` (handelnde Figur nicht am Korb oder die andere weiter als sechs Blöcke entfernt), `no_room`. Die erste Fahrt ist die gemeinsame Zustimmung im Schritt `aufstieg`.
+- `travelUse(chapters, cell, { records, anchor }) → Use | null` (`sim/story.js`) liefert für „Benutzen“ am Korb die Fahrt, im Schritt `aufstieg` die Zustimmung, sonst `{ none: true }`. `play.js` fragt sie vor `useOf`.
+- `sim/story.js` kennt zusätzlich die Bedingung `bothAtMark` und die Folgen `spend`, `swap` und `travel`. Der Ballon verlangt zwei Stoff (eine Figur trägt beide) und drei Planken je Figur.
+- Der Ballon steht auf einer eigenen Wiese im Ort und nicht am Prolog-Anker, damit Hofweg und eigene Bauten frei bleiben. `abspann` wird am Anker `herz` bestätigt.
+- Der Schritt `vereint` schreibt 273 Blockänderungen in einer Revision (rund 13,7 KB).
+
 ### 15.3 · Freies Formen (S)
 
 `sim/building.js` exportiert `blueprintRules`. Die Partie ergänzt sie wie `formRules`. Alle drei Aktionen verlangen `ability.freiform`.
@@ -1438,6 +1448,14 @@ Nach dem Abspann beginnt `folgejahr`. `story.folgejahr` hält wie jedes Kapitel 
 ### 15.5 · Bedienung (U)
 
 `ui/journal.js` und `ui/hud.js`: Die Gabe `freiform` ist im Tagebuch wählbar. Mit ihr markiert die Figur zwei Ecken und speichert eine Blaupause. Eine Liste zeigt die Blaupausen mit Größe und Materialbedarf. Vor dem Setzen lässt sich die Vorlage drehen und spiegeln, die Zielzellen erscheinen als Vorschau. Beim Schritt `abspann` zeigt die Bedienung den Abspann und sendet am Ende die Zustimmung. Das Tagebuch bietet ihn danach zum Wiedersehen an. Die Karte zeigt die Himmelsinseln.
+
+**Stand nach der Lieferung 6U (`07878cc`).** [Bericht](berichte/6u/2026-12-07-07/BERICHT.md)
+
+- Hand der Gabe in `play.js`: `{ mode: 'copy', corners: [Zelle…] }` oder `{ mode: 'place', id, turn: 0–3, mirror: null | 'x' | 'z' }`. `freeformNext(hand, event)` (`ui/hud.js`) führt sie rein fort, Ereignisse `copy`, `corner`, `pick`, `turn`, `mirror`, `result`, `sync`.
+- „Setzen“ wählt im Kopiermodus eine Ecke am anvisierten Block, nach der zweiten Ecke öffnet sich die Tagebuchseite „Blaupausen“ zum Benennen. Im Vorlagenmodus sendet „Setzen“ `blueprint.place` mit der anvisierten freien Zelle als kleinster Ecke. „Abbauen“ verwirft die Ecken.
+- `hud.setFreeform(view)` zeigt die Zeile der Gabe, `freeformMarks` liefert die Vorschau (über 384 Zellen nur Hülle und Eckrahmen). `reasonText(code, kind)` und `hud.setStatus(text, kind)` kennen eigene Sätze für die drei Blaupausen-Aktionen.
+- `ui/credits.js` · `mountCredits(root, { onAct })`: Der Abspann öffnet sich einmal je Partie am Schritt `finale/abspann` und sendet am Ende genau eine Zustimmung. Im Tagebuch steht „Abspann ansehen“, nach dem Finale „Abspann wiedersehen“. Die Figuren heißen „Du“ und „Die andere“, bis 7N Namen liefert (`creditsData({ names })`).
+- Karte: Himmelsinseln am Anker `korb-inseln`, Ballon am Anker `korb-tal` (reicht `play.js` als `balloon` herein).
 
 ### 15.6 · Bestehende Welten (P)
 
@@ -1480,6 +1498,28 @@ Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleibe
 ### 16.5 · Küche, Werkzeug und Vorkommen (7G)
 
 Gerichte wachsen auf etwa 40. `buff[actorId] = { kind, until }` hält eine Stärke auf Zeit (Tempo, eigenes Licht, Ausdauer), `buffOf(records, actorId, tick)` liest sie. Der Essensbonus gilt am gemeinsamen Tisch. Die Glimmerstufe der Werkzeuge wird erreichbar, Spitzhacke und Axt kommen hinzu. Das Abbauen gewachsener Blöcke kostet Kraft nach Block und Werkzeugstufe, selbst gesetzte Baustoffe bleiben frei. Die Läden führen Erz, Barren und Stammholz, damit jede Werkzeugstufe auch in Welten mit Generator 1 erreichbar ist.
+
+### 16.6 · Namen, Kleidung und Tageslänge (7N)
+
+Der Name einer Figur gehört zu ihrem Aussehen und reist mit dem Spielstand. Dorftexte sprechen die Spielerinnen damit an und bleiben ohne Namen grammatisch richtig. Zusätzliche Kleidung öffnet sich über Laden, Webstuhl und Kapitelabschlüsse, der Stand liegt in einem gemeinsamen Datensatz der Welt. Die Tageslänge (10, 14 oder 20 Minuten je Spieltag) wird beim Anlegen einer Welt gewählt und steht im Spielstand. 14 verhält sich wie bisher.
+
+**Stand nach der Lieferung 6D (`49cba83`).** `village.side { personId, stepId }` führt den aktuellen Schritt einer Nebengeschichte aus, ein veralteter `stepId` wird mit `not_needed` abgelehnt. Der Abschluss steht als `sideStory[personId] = { step: 'frei', done, reward }`. `village.festival` vermerkt nach dem Finale `fest.<jahreszeit>` und gibt beiden die gemeinsame Gabe. Kapitel `folgejahr` hat die Schritte `jahr`, `geschichten`, `frei`. Hedda, Mira und Pim wechseln nach dem Abspann Tagesziele. [Bericht](berichte/6d/2026-12-07-02/BERICHT.md)
+
+### 16.7 · Baustoffe und Möbel (7B)
+
+Die Blocktabelle wächst am Ende auf etwa 120 Arten. Farben entstehen aus Grundstoff und Farbstoff. Die Uhr ist ein Block mit Anzeige bei „Benutzen“. Neue Lampen leuchten über `world/light.js`. Die Gruppen der Leiste (Natur, Baustoff, Farbe, Möbel, Licht) stehen als Daten bei den Blöcken.
+
+### 16.8 · Gefahr und Kampf (7K)
+
+Schatten und Wesen entstehen auf der Gastgeberseite bestimmt aus Spieluhr und Weltzustand und reisen als gemeinsamer Zustand zum Gastgerät. Licht hält sie fern. Wer fällt, wacht über das Ergebnisfeld `move` (15.1) zu Hause auf und verliert Kraft, nie Gegenstände. Die Partnerin kann vorher mit dem Faden wiederbeleben. Wächter stehen zusätzlich als Figur in der Welt, der Weg über das Tagebuch und alle Fortschrittskennungen bleiben gültig. Bei „Friedlich“ gibt es weder Schatten noch Wesen.
+
+### 16.9 · Karte und Geschichte (7M)
+
+Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sind gemeinsamer Zustand mit Obergrenze (Regeln in `sim/map.js`). Die Steinhälften leuchten nach Abstand und Ort. Gelesene Inschriften stehen im Tagebuch. Freundschaftsstufen schalten je Person Rezept, Ware oder Hofhilfe frei.
+
+### 16.10 · Stand nach der Lieferung 7T (`43b893e`)
+
+[Bericht](berichte/7t/2026-12-07-01/BERICHT.md). Zehn Szenen: `hof`, `lindhain`, `altwald`, `spiegelsee`, `kammgebirge`, `daemmermoor`, `himmelsinseln`, `hoehle`, `fest`, `abspann`. `sceneOf({ placeId, festival, cave, credits })` wählt die Szene, `placeAt(places, pos)` den Ort. `play.js` bestimmt sie alle zwanzig Bilder für die eigene Figur. Als Höhle gilt die Wildnis außerhalb aller Orte unter einer festen Decke mehr als fünf Blöcke über den Füßen. Zwanzig neue Klangnamen hängen an `SOUNDS`. `KIND_SOUND` kennt alle Aktionsarten der Abschnitte 12 bis 16, `milestoneOf(delta)` erkennt Schritt, Kapitel, Gabe und gelöstes Rätsel aus dem Delta. Ein Fortschritt der Geschichte geht vor den Klang der Aktion. Gehört hat die Klänge noch niemand.
 
 ### 16.3 · Weitere Pakete
 
