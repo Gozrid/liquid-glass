@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/icons/icon-192.png">
+<title>Karte und Geschichte</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #3c5a46; }
+  .glim { position: relative; display: block; width: 100vw; height: 100dvh; overflow: hidden; }
+  #stage { position: absolute; inset: 0; display: none; }
+  #stage[data-on="true"] { display: block; }
+  #stage .glim-play, #stage canvas { width: 100%; height: 100%; display: block; }
+</style>
+<main class="glim"><div id="stage"></div></main>
+<script type="module" src="./7m.mjs"></script>
+</html>

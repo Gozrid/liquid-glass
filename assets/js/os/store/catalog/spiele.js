@@ -104,7 +104,7 @@ export default [
       'glimmer/content/chapters/spiegelsee.js', 'glimmer/content/places/spiegelsee.js',
       'glimmer/content/chapters/kammgebirge.js', 'glimmer/content/places/kammgebirge.js',
       'glimmer/content/chapters/daemmermoor.js', 'glimmer/content/chapters/folgejahr.js', 'glimmer/content/places/daemmermoor.js',
-      'glimmer/content/chapters/finale.js', 'glimmer/content/places/himmelsinseln.js', 'glimmer/sim/wild.js', 'glimmer/content/lore.js', 'glimmer/content/creatures.js', 'glimmer/sim/creatures.js',
+      'glimmer/content/chapters/finale.js', 'glimmer/content/places/himmelsinseln.js', 'glimmer/sim/wild.js', 'glimmer/content/lore.js', 'glimmer/content/creatures.js', 'glimmer/sim/creatures.js', 'glimmer/sim/map.js', 'glimmer/content/people/unlocks.js',
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/features.js', 'glimmer/world/chunks.js', 'glimmer/world/light.js', 'glimmer/world/collision.js',
       'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js', 'glimmer/sim/clock.js', 'glimmer/sim/building.js', 'glimmer/sim/thread.js', 'glimmer/sim/farm.js', 'glimmer/sim/story.js',
       'glimmer/sim/water.js', 'glimmer/sim/crafting.js', 'glimmer/sim/trade.js', 'glimmer/sim/village.js',
