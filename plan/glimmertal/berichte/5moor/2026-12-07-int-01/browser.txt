@@ -1,0 +1,7 @@
+GLIMMER_URL=http://127.0.0.1:8040 node plan/glimmertal/tests/browser/5moor.mjs
+Node v26.14.0 · Chromium 159.0.8154.6 · Headless · je ein frischer Browserkontext
+OK   regular · Nebelansicht, zwei Stationen, Gatter, Wächterin, Wiederaufnahme und Lichtsaat
+OK   peaceful · Nebelansicht, zwei Stationen, Gatter, Wächterin, Wiederaufnahme und Lichtsaat
+OK   Identischer Abschluss beider Spielweisen
+Konsole: nichts Unerwartetes
+== 3 bestanden, 0 fehlgeschlagen

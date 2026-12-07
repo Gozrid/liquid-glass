@@ -1,0 +1,8 @@
+--- unerwartete Konsolenmeldungen (1) ---
+page.evaluate: TypeError: hud.setFreeform is not a function
+    at paint (eval at evaluate (:370:30), <anonymous>:54:11)
+    at eval (eval at evaluate (:370:30), <anonymous>:97:5)
+    at async <anonymous>:381:23
+    at setup (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6u/plan/glimmertal/tests/browser/6u.mjs:19:14)
+    at ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6u/plan/glimmertal/tests/browser/6u.mjs:127:11
+== 0 bestanden, 0 fehlgeschlagen, 1 unerwartete Konsolenmeldungen

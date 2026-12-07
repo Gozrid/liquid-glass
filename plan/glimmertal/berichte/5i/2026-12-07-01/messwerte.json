@@ -1,0 +1,346 @@
+{
+  "start": "2026-12-07T09:25:31.045020+01:00",
+  "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "node": "v26.14.0",
+  "commit": "482faeb8e447a4f4b122d4b7a3d74c77b7a780f7",
+  "url": "http://127.0.0.1:8000",
+  "pruefungen": {
+    "unit": {
+      "aufruf": [
+        "node",
+        "--test",
+        "plan/glimmertal/tests/unit/"
+      ],
+      "exit": 0,
+      "sekunden": 24.8
+    },
+    "0e": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0e.mjs"
+      ],
+      "exit": 1,
+      "sekunden": 43.6
+    },
+    "1i-abnahme": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1i-abnahme.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 99.5
+    },
+    "1k": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1k.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 142.5
+    },
+    "0a": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0a.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 11.5
+    },
+    "0b-r": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0b-r.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 6.2
+    },
+    "0b-u": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0b-u.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 19.9
+    },
+    "0c-b": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0c-b.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 23.8
+    },
+    "0c-p": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0c-p.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 2.0
+    },
+    "0d-n": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0d-n.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 24.5
+    },
+    "0e-ablage": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0e-ablage.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 1.7
+    },
+    "0e-offline": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0e-offline.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 18.2
+    },
+    "1b": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1b.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 3.3
+    },
+    "1i-start": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1i-start.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 1.4
+    },
+    "1i-licht": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1i-licht.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 98.4
+    },
+    "1i-sicherung": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1i-sicherung.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 68.4
+    },
+    "1k-r": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1k-r.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 19.7
+    },
+    "1k-u": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1k-u.mjs"
+      ],
+      "exit": 1,
+      "sekunden": 28.3
+    },
+    "1n": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1n.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 23.0
+    },
+    "1n-idb": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1n.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 23.4
+    },
+    "1p": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1p.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 3.2
+    },
+    "1r": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1r.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 14.4
+    },
+    "1u": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1u.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 24.3
+    },
+    "2b": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2b.mjs"
+      ],
+      "exit": 1,
+      "sekunden": 46.8
+    },
+    "2r": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2r.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 25.7
+    },
+    "2t": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2t.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 4.4
+    },
+    "2u": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2u.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 50.1
+    },
+    "2u-symbole": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2u-symbole.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 8.3
+    },
+    "2i-wasser": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2i-wasser.mjs"
+      ],
+      "exit": 1,
+      "sekunden": 81.8
+    },
+    "2i-hof": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2i-hof.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 169.3
+    },
+    "3i-dorf": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/3i-dorf.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 34.0
+    },
+    "3i-fest": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/3i-fest.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 39.1
+    },
+    "3m": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/3m.mjs"
+      ],
+      "exit": 1,
+      "sekunden": 54.1
+    },
+    "3u": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/3u.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 2.0
+    },
+    "3ui": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/3ui.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 58.1
+    },
+    "4g": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/4g.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 17.8
+    },
+    "4u": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/4u.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 2.8
+    },
+    "4p": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/4p.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 51.7
+    },
+    "4i": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/4i.mjs"
+      ],
+      "exit": 1,
+      "sekunden": 136.3
+    },
+    "5see": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/5see.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 8.4
+    },
+    "5berg": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/5berg.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 10.7
+    },
+    "5moor": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/5moor.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 9.8
+    }
+  }
+}
