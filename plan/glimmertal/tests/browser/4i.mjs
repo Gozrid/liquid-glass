@@ -29,7 +29,7 @@ async function setup(name) {
   profile.page.setDefaultTimeout(9000);
   await desktop(profile.page);
   assert.ok(await storeInstall(profile.page));
-  assert.equal(await inRegistry(profile.page, (r) => r.info('glimmer').v), '0.9');
+  assert.equal(await inRegistry(profile.page, (r) => r.info('glimmer').v), '0.95');
   metrics.chromium = profile.ctx.browser().version();
   return profile;
 }
@@ -136,10 +136,10 @@ async function exportFixture(host, savedHead) {
   assert.equal(hash, savedHead.hash);
   assert.deepEqual(checkpoint.records.ability.formstab, { from: 'altwald' });
   assert.equal(checkpoint.records.story.altwald.step, 'frei');
-  const label = 'lindhain-altwald-0.9';
+  const label = 'lindhain-altwald-0.95';
   fs.writeFileSync(path.join(run.dir, label + '.glimmertal.world'), pack.text);
   const expected = {
-    version: '0.9',
+    version: '0.95',
     worldId: checkpoint.worldId,
     rev: checkpoint.rev,
     hash,
