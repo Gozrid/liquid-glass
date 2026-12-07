@@ -1,0 +1,125 @@
+// Über den Wolken: Mit dem geflickten Ballon zur Krone des Leuchtbaums. Eigentümer: Geschichte (G). Vertrag: technik.md 15.
+//
+// Reparaturbedarf des Ballons (Schritt ballon): zwei Stoff zusammen (Webstuhl am Hof aus Wolle oder bei Fabius im Dorf) und
+// je drei Holzplanken. Der Stoff flickt die vier Risse der Hülle, die Planken schließen die drei Lücken im Korb.
+// Fahrt: travel nennt beide Enden. Ab dem Abschluss von aufstieg fahren beide mit story.travel beliebig oft hin und zurück.
+import { BALLOON_REPAIR, BASKET, CROWN_LEAVES, STORM_WALL_A, STORM_WALL_B } from '../places/himmelsinseln.js';
+
+const mark = (anchorId) => ({ placeId: 'himmelsinseln', anchorId });
+
+function freeze(value) {
+  if (value && typeof value === 'object') {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export default freeze({
+  format: 2,
+  id: 'finale',
+  name: 'Über den Wolken',
+  requires: 'daemmermoor',
+  world: { name: 'Über den Wolken', seed: 20261207, places: [], startItems: {}, abilities: [] },
+  travel: {
+    after: 'aufstieg',
+    basket: { min: [...BASKET.min], max: [...BASKET.max] },
+    ends: {
+      tal: { placeId: 'himmelsinseln', anchorId: 'korb-tal', name: 'Ballonwiese am Hof' },
+      himmelsinseln: { placeId: 'himmelsinseln', anchorId: 'korb-inseln', name: 'Himmelsinseln' },
+    },
+  },
+  steps: [
+    {
+      id: 'start',
+      title: 'Der Ballon hinter dem Hof',
+      text: { both: 'Hedda hat euren Ballon auf die Wiese hinter dem Hof bringen lassen. Trefft euch am Story-Stein daneben.' },
+      mark: mark('story-stein'),
+      agree: 'start',
+      when: null,
+      next: 'ballon',
+    },
+    {
+      id: 'ballon',
+      title: 'Flicken für Hülle und Korb',
+      text: { both: 'Die Hülle ist gerissen, der Korb hat Lücken. Bringt zwei Stoff und je drei Planken mit und stimmt am Korb zu.' },
+      mark: mark('korb-tal'),
+      agree: 'step',
+      when: { op: 'hasItem', itemId: 'item.cloth', min: 2, who: 'any' },
+      then: [
+        { op: 'spend', itemId: 'item.cloth', count: 2 },
+        { op: 'swap', blockId: 'block.air', to: 'block.envelope', offsets: BALLOON_REPAIR.tears },
+        { op: 'bridge', blockId: 'block.plank', offsets: BALLOON_REPAIR.gaps, costPerActor: 3 },
+      ],
+      next: 'aufstieg',
+    },
+    {
+      id: 'aufstieg',
+      title: 'Über die Wolken',
+      text: { both: 'Steigt beide in den Korb. Wenn ihr zustimmt, trägt euch der Ballon hinauf zu den Himmelsinseln.' },
+      mark: mark('korb-tal'),
+      agree: 'step',
+      when: { op: 'bothAtMark', radius: 2 },
+      then: [{ op: 'travel', mark: mark('korb-inseln') }],
+      next: 'inseln',
+    },
+    {
+      id: 'inseln',
+      title: 'Zwei Windharfen',
+      text: { both: 'Auf den Nebeninseln stehen Windharfen. Spielt beide zugleich, dann treibt der Wind die Sturmwand vom Steg.' },
+      mark: mark('harfe-nord'),
+      partnerMark: mark('harfe-sued'),
+      agree: 'stations',
+      when: null,
+      then: [{ op: 'openPassage', blockId: 'block.storm', offsets: STORM_WALL_A }],
+      next: 'krone',
+    },
+    {
+      id: 'krone',
+      title: 'Der Sturmwächter',
+      text: { both: 'Der letzte Wächter hält die Krone im Sturm. Löst seine Knoten abwechselnd oder zeigt ihm, dass ihr zusammensteht.' },
+      mark: mark('waechter'),
+      agree: 'encounter',
+      when: null,
+      encounter: { id: 'sturmwaechter', hits: 4, choices: ['zusammenstehen', 'vorauseilen'], answer: 'zusammenstehen' },
+      then: [{ op: 'openPassage', blockId: 'block.storm', offsets: STORM_WALL_B }],
+      next: 'vereint',
+    },
+    {
+      id: 'vereint',
+      title: 'Ein Stein aus zwei Hälften',
+      text: { both: 'Spannt den Glimmerfaden zum Herz der Krone und stimmt beide zu. Dann werden eure Steinhälften wieder eins.' },
+      mark: mark('herz'),
+      agree: 'step',
+      when: { op: 'threadAtMark' },
+      then: [{ op: 'swap', blockId: 'block.crown_dim', to: 'block.crown_glow', offsets: CROWN_LEAVES }],
+      next: 'gabe',
+    },
+    {
+      id: 'gabe',
+      title: 'Freies Formen',
+      text: { both: 'Die Krone leuchtet. Nehmt beide das Freie Formen an: Ihr könnt ganze Bauwerke kopieren, drehen und spiegeln.' },
+      mark: mark('herz'),
+      agree: 'step',
+      when: null,
+      then: [{ op: 'grant', abilityId: 'freiform' }],
+      next: 'abspann',
+    },
+    {
+      id: 'abspann',
+      title: 'Das Tal leuchtet',
+      text: { both: 'Seht gemeinsam zu, wie das Licht durch die Wurzeln ins Tal zurückfließt. Bestätigt danach beide den Abspann.' },
+      mark: mark('herz'),
+      agree: 'step',
+      when: null,
+      next: 'frei',
+    },
+    {
+      id: 'frei',
+      title: 'Über den Wolken zu Hause',
+      text: { both: 'Das Tal leuchtet wieder. Der Ballon fährt euch jederzeit zwischen der Wiese am Hof und den Himmelsinseln.' },
+      when: null,
+      next: null,
+    },
+  ],
+});

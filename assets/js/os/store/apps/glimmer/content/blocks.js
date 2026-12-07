@@ -53,6 +53,14 @@ export const BLOCKS = Object.freeze([
   { id: CHEST_BLOCK, name: 'Gemeinschaftstruhe', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [145, 105, 66], style: 'chest' },
   { id: 'block.ore_glimmer', name: 'Glimmererz', solid: true, transparent: false, lightThrough: false, breakable: true, light: 5, color: [116, 178, 169], style: 'ore_glimmer' },
   { id: 'block.lichtsaat', name: 'Lichtsaat', solid: true, transparent: false, lightThrough: false, breakable: false, light: 14, color: [187, 230, 150], style: 'lichtsaat' },
+  // Phase 6 · Himmelsinseln (technik.md 15.2): Inseln, Ballon, Sturmwand und die Krone des Leuchtbaums
+  { id: 'block.cloud', name: 'Wolke', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [236, 241, 248], style: 'cloud' },
+  { id: 'block.skystone', name: 'Himmelsstein', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [150, 168, 204], style: 'skystone' },
+  { id: 'block.storm', name: 'Sturmwolke', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [74, 80, 104], style: 'storm' },
+  { id: 'block.basket', name: 'Ballonkorb', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [184, 132, 66], style: 'basket' },
+  { id: 'block.envelope', name: 'Ballonhülle', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [204, 70, 62], style: 'envelope' },
+  { id: 'block.crown_dim', name: 'Schlafendes Kronenlaub', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [78, 74, 118], style: 'crown_dim' },
+  { id: 'block.crown_glow', name: 'Leuchtlaub', solid: true, transparent: false, lightThrough: false, breakable: false, light: 13, color: [255, 214, 120], style: 'crown_glow' },
 ].map((def) => Object.freeze({ ...def, color: def.color && Object.freeze(def.color) })));
 
 const FLAGS = ['solid', 'transparent', 'lightThrough', 'breakable'];

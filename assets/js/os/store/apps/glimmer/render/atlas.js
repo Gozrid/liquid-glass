@@ -30,6 +30,11 @@
 //     forge       oben Glut im Steinrand, seitlich Stein mit glühendem Schlitz
 //     loom        seitlich Rahmen mit Kettfäden und gewebtem Band, oben Baum
 //     barrel      seitlich Dauben mit zwei Reifen, oben und unten runder Deckel
+//   Himmelsinseln (15.2), Stilname = Kennung ohne 'block.':
+//     cloud       weiche weiße Bäusche mit bläulichem Schatten         skystone  blasser Blaustein mit hellen Glimmeradern
+//     storm       dunkle Wirbel mit einer fahlen Blitzspur             envelope  rote Bahn mit cremefarbenem Streifen und Naht
+//     basket      Korbgeflecht seitlich mit Rand oben, oben Rand und Bodengeflecht, unten Holz
+//     crown_dim   dichtes violettgraues Kronenlaub                     crown_glow  goldenes Leuchtlaub mit hellen Funken
 // glowOf(blocks) → Uint8Array(n): eigenes Leuchten je Laufzeitindex (0–15). Solche Flächen dunkelt der Renderer nicht ab.
 // seasonOf(blocks) → Uint8Array(n): Jahreszeitenart je Laufzeitindex: 1 Gras (Farbe je Jahreszeit, im Winter Schnee),
 //   2 Laub (Farbe je Jahreszeit), 0 sonst. Der Renderer färbt damit nur grüne Texel (technik.md 11.9).
@@ -47,7 +52,8 @@ const DIRT = [134, 96, 67];
 /** Stile mit eigener Kachel; def.style darf einen davon nennen. */
 export const STYLES = new Set(['lantern', 'grass', 'stone', 'wood', 'glass', 'water', 'dirt', 'sand', 'leaves', 'soil', 'sown', 'seeds', 'plain',
   'gravel', 'log', 'cobble', 'brick', 'roof', 'thatch', 'hay', 'fence', 'ore_copper', 'ore_iron', 'ore_glimmer', 'lichtsaat', 'bed', 'crate', 'trough', 'hive', 'table',
-  'workbench', 'oven', 'stove', 'forge', 'loom', 'barrel', 'chest']);
+  'workbench', 'oven', 'stove', 'forge', 'loom', 'barrel', 'chest',
+  'cloud', 'skystone', 'storm', 'basket', 'envelope', 'crown_dim', 'crown_glow']);
 
 /** Stil einer Blockdefinition: def.style, sonst aus der Kennung (block.grass → grass); unbekannte Kennungen zeichnen schlicht. */
 export function styleOf(def) {
@@ -523,6 +529,91 @@ Object.assign(painters, {
     });
     return g.out(size);
   },
+  cloud(size, c, r) {
+    const g = grid16();
+    const b = blotches(r, 16, 4);
+    const SHADE = [196, 210, 232];
+    g.each((x, y) => {
+      const v = b(x, y);
+      g.set(x, y, v < 0.38 ? SHADE : c, v > 0.72 ? 1.04 : v < 0.38 ? 0.98 + (r() - 0.5) * 0.04 : 0.97 + (r() - 0.5) * 0.03);
+    });
+    return g.out(size);
+  },
+  skystone(size, c, r) {
+    const g = grid16();
+    const base = painters.stone(16, c, r);
+    g.each((x, y) => { const i = (y * 16 + x) * 4; g.set(x, y, [base[i], base[i + 1], base[i + 2]]); });
+    const VEIN = [226, 240, 255];
+    let x = Math.floor(r() * 16);
+    for (let y = 0; y < 16; y += 1) {
+      x = (x + (r() < 0.5 ? 1 : 15)) % 16;
+      g.set(x, y, VEIN, 1);
+      if (r() < 0.3) g.set((x + 1) % 16, y, VEIN, 0.85);
+    }
+    for (let k = 0; k < 5; k += 1) g.set(Math.floor(r() * 16), Math.floor(r() * 16), [255, 246, 190], 1);
+    return g.out(size);
+  },
+  storm(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const swirl = Math.sin(x * 0.55 + Math.sin(y * 0.45) * 2.4) * 0.14;
+      g.set(x, y, c, 0.86 + swirl + (r() - 0.5) * 0.1);
+    });
+    const BOLT = [236, 228, 150];
+    let x = 4 + Math.floor(r() * 3);
+    for (let y = 1; y < 15; y += 1) {
+      g.set(x, y, BOLT, y % 5 === 0 ? 1.08 : 0.94);
+      if (y % 4 === 1) { x += 2; g.set(x - 1, y, BOLT, 0.9); }
+    }
+    return g.out(size);
+  },
+  envelope(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      if (x <= 2) { g.set(x, y, CREAM, (x === 2 ? 0.86 : 1) * (0.97 + r() * 0.04)); return; }
+      g.set(x, y, c, (x === 3 || y === 15 ? 0.78 : 1) * (0.95 + r() * 0.06));
+    });
+    return g.out(size);
+  },
+  basketSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      if (y <= 1) { g.set(x, y, c, y === 0 ? 1.18 : 0.72); return; }
+      const over = ((x >> 1) + (y >> 1)) & 1;
+      g.set(x, y, c, (over ? 1.08 : 0.74) * ((x + y) & 1 ? 0.95 : 1.02) + (r() - 0.5) * 0.05);
+    });
+    return g.out(size);
+  },
+  basketTop(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => {
+      const rim = x <= 1 || y <= 1 || x >= 14 || y >= 14;
+      if (rim) { g.set(x, y, c, (x === 0 || y === 0 ? 1.22 : 1.02) + (r() - 0.5) * 0.05); return; }
+      const ring = Math.round(Math.hypot(x - 7.5, y - 7.5)) % 2;
+      g.set(x, y, c, (ring ? 0.62 : 0.5) + (r() - 0.5) * 0.05);
+    });
+    return g.out(size);
+  },
+  crownDim(size, c, r) {
+    const g = grid16();
+    const b = blotches(r, 16, 4);
+    g.each((x, y) => {
+      const v = r();
+      g.set(x, y, c, v < 0.12 ? 0.6 : v > 0.95 ? 1.25 : 0.8 + b(x, y) * 0.35);
+    });
+    return g.out(size);
+  },
+  crownGlow(size, c, r) {
+    const g = grid16();
+    const b = blotches(r, 16, 4);
+    const SPARK = [255, 250, 220];
+    g.each((x, y) => {
+      const v = r();
+      if (v > 0.93) { g.set(x, y, SPARK, 1); return; }
+      g.set(x, y, c, v < 0.1 ? 0.72 : 0.86 + b(x, y) * 0.2);
+    });
+    return g.out(size);
+  },
   lichtsaat(size, c, r) {
     const g = grid16();
     g.each((x, y) => {
@@ -837,9 +928,10 @@ const FACES = {
   forge: { top: 'forgeTop', side: 'forgeSide', bottom: 'stoneBase' },
   loom: { top: 'loomTop', side: 'loomSide', bottom: 'woodDark' },
   barrel: { top: 'barrelTop', side: 'barrelSide', bottom: 'barrelTop' },
+  basket: { top: 'basketTop', side: 'basketSide', bottom: 'woodDark' },
 };
 /** Stile mit einer Kachel für alle Flächen, deren Maler anders heißt als der Stil. */
-const SINGLE = { ore_copper: 'ore', ore_iron: 'ore', ore_glimmer: 'ore' };
+const SINGLE = { ore_copper: 'ore', ore_iron: 'ore', ore_glimmer: 'ore', crown_dim: 'crownDim', crown_glow: 'crownGlow' };
 
 /** Texturstapel für die Blocktabelle. Siehe Kopfkommentar. */
 export function buildAtlas(blocks, { size = TILE } = {}) {
