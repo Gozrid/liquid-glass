@@ -52,7 +52,7 @@
 import { COMBAT, CREATURES, creatureDef, weaponDef, CARRY_LIGHT, FUNKE } from '../content/creatures.js';
 import { hasFields } from './building.js';
 import { eyeOf } from './movement.js';
-import { energyOf, spend, timeOf } from './clock.js';
+import { energyOf, spend, timeOf, dayLengthOf } from './clock.js';
 import { countOf, give, inventoryOf, inventoryRecord } from './inventory.js';
 import { travelCells } from './story.js';
 
@@ -264,7 +264,7 @@ function senses(ctx) {
     }
     return null;
   };
-  const minute = timeOf(tick).minute;
+  const minute = timeOf(tick, dayLengthOf(records)).minute;
   return { records, tick, actors, local, solid, litByCarry, litByWorld, cave, ground, night: minute >= C.NIGHT_FROM };
 }
 

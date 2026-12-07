@@ -73,7 +73,7 @@
 
 import { AIR, isCell, checkTarget, hasFields } from './actions.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
-import { spend, dayOf, calendarOf, timeOf } from './clock.js';
+import { spend, dayOf, calendarOf, timeOf, dayLengthOf } from './clock.js';
 import { eyeOf } from './movement.js';
 import { lightersOf } from '../content/thread.js';
 import { toolOf } from '../content/recipes.js';
@@ -368,7 +368,7 @@ export const farmExtraRules = Object.freeze({
     const why = checkTarget(ctx, pos);
     if (why) return { reject: why };
     if (!finaleDone(ctx.state.records)) return { reject: 'locked' };
-    if (!isNight(ctx.state.clock.tick)) return { reject: 'not_now' };
+    if (!isNight(ctx.state.clock.tick, dayLengthOf(ctx.state))) return { reject: 'not_now' };
     const kind = wildKindAt(fieldOf(ctx, pos), blockAt(ctx, pos));
     if (!kind) return { reject: 'nothing_there' };
     if (recordsOf(ctx, 'pet')[actorId]) return { reject: 'not_needed' };
@@ -420,8 +420,8 @@ export const PET_REACH = 1.2;          // so weit steht das Wesen höchstens neb
 export const WILD_MAX = 6;             // höchstens so viele wilde Glimmerwesen im Bild
 export const PET_RADIUS = 0.55;        // Trefferkugel für den Blick (petAt)
 
-/** Nacht im Sinne der Glimmerwesen: ab 21:00 bis zum Ende des Spieltags. */
-export const isNight = (tick) => Number.isFinite(tick) && tick >= 0 && timeOf(tick).minute >= NIGHT_FROM;
+/** Nacht im Sinne der Glimmerwesen: ab 21:00 bis zum Ende des Spieltags. dayLength: Tageslänge der Welt (7N, Vorgabe 14). */
+export const isNight = (tick, dayLength) => Number.isFinite(tick) && tick >= 0 && timeOf(tick, dayLength).minute >= NIGHT_FROM;
 
 /** Lässt sich die Pflanze düngen? Lebend, nicht reif, noch ohne Dünger, ein Baum nur solange er wächst. */
 function fertilizable(crop) {
@@ -472,14 +472,14 @@ export function petProps({ records = {}, actors = [], tick = 0 } = {}) {
       ? { pos: [bed[0] + 0.5, bed[1] + (def.fly ? 1.1 : 0.56), bed[2] + 0.8], yaw: Math.PI }
       : petPose(owner, tick, def.id);
     props.push({ kind: 'pet', id: def.id, key: id, owner: id, pos: pose.pos, yaw: pose.yaw,
-      mood: Number.isFinite(p.mood) ? p.mood : PET_MOOD_START, gift: !!p.gift, sleep: Array.isArray(bed), night: isNight(tick) });
+      mood: Number.isFinite(p.mood) ? p.mood : PET_MOOD_START, gift: !!p.gift, sleep: Array.isArray(bed), night: isNight(tick, dayLengthOf(records)) });
   }
   return props;
 }
 
 /** Wilde Glimmerwesen nachts nach dem Finale über reifen Glimmerpflanzen (Schlüsselreihenfolge, höchstens WILD_MAX). */
 export function wildPetProps({ records = {}, tick = 0 } = {}) {
-  if (!finaleDone(records) || !isNight(tick)) return [];
+  if (!finaleDone(records) || !isNight(tick, dayLengthOf(records))) return [];
   const out = [];
   for (const k of sortedKeys(records.field ?? {})) {
     const f = records.field[k];
@@ -518,8 +518,8 @@ const nameOf = (id) => itemDef(id)?.name ?? '';
  * anbieten), Feld mit Dünger in der Hand (Düngen), Feld mit reifer Glimmerpflanze und Glimmerbeere in der Hand (Anbieten).
  */
 export function farmUseOf({ target = null, pet = null, held = null, records = {}, actorId = null, tick = 0 } = {}) {
-  const day = timeOf(Number.isFinite(tick) && tick >= 0 ? tick : 0).day;
-  const adopt = (pos, kind) => (finaleDone(records) && isNight(tick) && !records.pet?.[actorId] && held === GLIMMER_FRUIT && kind
+  const day = timeOf(Number.isFinite(tick) && tick >= 0 ? tick : 0, dayLengthOf(records)).day;
+  const adopt = (pos, kind) => (finaleDone(records) && isNight(tick, dayLengthOf(records)) && !records.pet?.[actorId] && held === GLIMMER_FRUIT && kind
     ? { kind: 'pet.adopt', payload: { pos: [...pos] }, verb: 'Anbieten', what: `${nameOf(GLIMMER_FRUIT)} für ${kind.name}` } : null);
   if (pet && !pet.wild) {
     const own = records.pet?.[pet.owner];

@@ -322,3 +322,39 @@ test('7B · Gliederung: Inventar mit Blockgruppen, Herstelltafel mit Gruppenreih
   assert.deepEqual(pages.flat().sort(), [...palette].sort());
   assert.ok(pages.every((p) => p.length <= PAGE_SIZE && new Set(p.map((id) => B.groupOf(id))).size === 1));
 });
+
+test('7N × 7F/7K · Nacht nach der Tageslänge der Welt: Glimmerwesen und Schatten um 22 Uhr auch bei 10 und 20 Minuten', async () => {
+  const C = await import(mod('glimmer/sim/clock.js'));
+  const F = await import(mod('glimmer/sim/farm.js'));
+  const FINALE = { step: 'frei', done: ['start', 'ballon', 'aufstieg', 'inseln', 'krone', 'vereint', 'gabe', 'abspann'] };
+  for (const dayLength of [10, 14, 20]) {
+    const clock = C.clockFor(dayLength);
+    const night = clock.tickAt(1, 22, 0);
+    const noon = clock.tickAt(1, 13, 0);
+    const world = { info: { name: 'Glimmertal', dayLength } };
+    // 7F: wildes Wesen über einer reifen Glimmerpflanze, Anbieten mit der Glimmerbeere
+    const records = { world, story: { finale: FINALE }, pet: {},
+      field: { '0,19,0': { pos: [0, 19, 0], tilled: 0, crop: { id: 'crop.glimmerberry', sown: 0, by: 'a', days: 6, ripe: true } } } };
+    const wild = F.wildPetProps({ records, tick: night });
+    assert.equal(wild.length, 1, `wildes Wesen nachts bei ${dayLength}`);
+    assert.equal(F.wildPetProps({ records, tick: noon }).length, 0, `kein wildes Wesen mittags bei ${dayLength}`);
+    const use = F.farmUseOf({ pet: wild[0], held: 'item.crop.glimmerberry', records, actorId: 'a', tick: night });
+    assert.equal(use?.kind, 'pet.adopt', `Anbieten nachts bei ${dayLength}`);
+    // 7K: nachts außerhalb des Hofs entstehen Schatten (Systeme der Gastgeberin)
+    const state = placed({ hour: 12 });
+    state.records.world = { ...(state.records.world ?? {}), info: { ...(state.records.world?.info ?? {}), dayLength } };
+    state.clock.tick = night;
+    const run = party(state);
+    run.steps(COMBAT.THINK * 6 + 1);
+    const born = run.seen.some(({ delta }) => delta.records.some((r) => r.collection === 'creature' && r.value?.kind === 'schatten'));
+    assert.ok(born, `Schatten entstehen nachts bei ${dayLength}`);
+  }
+  // 7F: pet.adopt lehnt nachts bei 10 nicht mit not_now ab
+  const state = placed({ hour: 12, kit: KIT_7F });
+  state.records.world = { ...(state.records.world ?? {}), info: { ...(state.records.world?.info ?? {}), dayLength: 10 } };
+  state.clock.tick = C.clockFor(10).tickAt(1, 22, 0);
+  state.records.story.finale = FINALE;
+  const run = party7f(state);
+  const out = run.act(0, 'pet.adopt', { pos: bySlot(state)[0].pos.map(Math.floor).map((v, i) => (i === 1 ? v - 1 : v)) });
+  assert.notEqual(out.result.reason, 'not_now', 'nachts bei Tageslänge 10');
+});
