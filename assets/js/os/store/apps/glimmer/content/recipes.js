@@ -91,6 +91,7 @@ export const GOODS = freeze([
   food('lambs_lettuce_egg', 'Feldsalat mit Ei', [120, 172, 82], 20, 60),
   food('honey_milk', 'Honigmilch', [246, 226, 168], 32, 95),
   food('goat_cheese', 'Ziegenkäse', [246, 240, 220], 26, 85),
+  ...wearGoods(),                                                            // 7N · Kleidung (Block am Dateiende)
 ]);
 
 /** Stationen sind Blöcke aus 11.1. Die Werkbank stellt man von Hand her, alle anderen an der Werkbank. */
@@ -173,6 +174,7 @@ export const RECIPES = freeze([
   recipe('food.sauerkraut', 'Sauerkraut', 'barrel', { [C('cabbage')]: 2 }, { [F('sauerkraut')]: 1 }, 3),
   recipe('food.goat_cheese', 'Ziegenkäse', 'barrel', { [GOAT]: 2 }, { [F('goat_cheese')]: 1 }, 4),
   recipe('chest', 'Gemeinschaftstruhe', 'workbench', { [PLANK]: 6 }, { [CHEST_BLOCK]: 1 }),
+  ...wearRecipes(),                                                          // 7N · Kleidung am Webstuhl (Block am Dateiende)
 ]);
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
@@ -216,7 +218,7 @@ export const SHOPS = freeze({
     offer(animal('chicken')), offer(animal('goat')), offer(animal('cow')), offer(animal('sheep')), offer(FEED),
   ], offers([EGG, GOAT, COW, WOOL])),
   rosweth: shop('Rosweths Gärtnerei', 'Die Minze lasse ich bis zum Frost stehen. Dann duftet der Weg bis zur Tür.', [
-    ...offers(CROP_NAMES.filter((name) => name !== 'mint').map(seed)), offer(seed('mint'), undefined, 4),
+    ...offers(CROP_NAMES.filter((name) => name !== 'mint').map(seed)), offer(seed('mint'), undefined, 4), ...wearOffers('rosweth'),
   ], offers(CROP_NAMES.map(C))),
   anselm: shop('Anselms Imkerei', 'Heute tragen sie Pollen vom Waldrand heim. Seht ihr die gelben Höschen?', [
     offer(HONEY, 65), offer(F('honey_milk'), 115, 3),
@@ -231,8 +233,52 @@ export const SHOPS = freeze({
     offer('block.lantern', 95), offer('block.glass', 20),
   ], offers([HONEY])),
   fabius: shop('Fabius’ Reisewaren', 'Mit meinem Wagen komme ich nur bei Gelegenheit nach Lindhain. Seht in die hintere Lade.', [
-    offer(CLOTH, 210), offer(IRON, 80, 5), offer('block.ore_iron', 35, 5),
+    offer(CLOTH, 210), offer(IRON, 80, 5), offer('block.ore_iron', 35, 5), ...wearOffers('fabius'),
   ], offers([CLOTH, IRON, F('leek_pie')])),
 });
 
 export const shopOf = (personId) => Object.hasOwn(SHOPS, personId) ? SHOPS[personId] : null;
+
+// ---------------------------------------------------------------------------
+// 7N · Kleidung (technik.md 16.6). Gegenstände item.wear.<id> für den Kleiderschrank aus content/looks.js (WARDROBE): Laden und
+// Webstuhl geben das Stück, look.set öffnet es beim ersten Anziehen für die ganze Welt. Andenken der Kapitel sind keine
+// Gegenstände. Die drei Funktionen stehen hier am Ende und werden oben in GOODS, RECIPES und SHOPS (Fabius, Rosweth) eingehängt.
+// ---------------------------------------------------------------------------
+function wearGoods() {
+  const wear = (id, name, color) => good(`item.wear.${id}`, name, color, 'material');  // ohne sell: zum Anziehen, nicht zum Verkauf
+  return [
+    wear('weste', 'Weste', [150, 104, 70]),
+    wear('strohhut', 'Strohhut', [230, 199, 115]),
+    wear('glimmerblau', 'Farbe Glimmerblau', [95, 208, 232]),
+    wear('strickjacke', 'Strickjacke', [196, 170, 140]),
+    wear('mantel', 'Mantel', [112, 92, 78]),
+    wear('kittel', 'Kittel', [200, 190, 160]),
+    wear('halstuch', 'Halstuch', [209, 71, 61]),
+    wear('sonnengelb', 'Farbe Sonnengelb', [232, 163, 23]),
+    wear('ruebenrot', 'Farbe Rübenrot', [158, 42, 74]),
+    wear('kohlgruen', 'Farbe Kohlgrün', [53, 87, 74]),
+  ];
+}
+
+function wearRecipes() {
+  const W = (id) => `item.wear.${id}`;
+  const SUN = C('sunflower'), BEET = C('beet'), KALE = C('kale');
+  return [
+    recipe('wear.strickjacke', 'Strickjacke', 'loom', { [WOOL]: 3 }, { [W('strickjacke')]: 1 }),
+    recipe('wear.mantel', 'Mantel', 'loom', { [CLOTH]: 3 }, { [W('mantel')]: 1 }),
+    recipe('wear.kittel', 'Kittel', 'loom', { [CLOTH]: 2 }, { [W('kittel')]: 1 }),
+    recipe('wear.halstuch', 'Halstuch', 'loom', { [CLOTH]: 1 }, { [W('halstuch')]: 1 }),
+    recipe('wear.sonnengelb', 'Farbe Sonnengelb', 'loom', { [CLOTH]: 1, [SUN]: 2 }, { [W('sonnengelb')]: 1 }),
+    recipe('wear.ruebenrot', 'Farbe Rübenrot', 'loom', { [CLOTH]: 1, [BEET]: 2 }, { [W('ruebenrot')]: 1 }),
+    recipe('wear.kohlgruen', 'Farbe Kohlgrün', 'loom', { [CLOTH]: 1, [KALE]: 2 }, { [W('kohlgruen')]: 1 }),
+  ];
+}
+
+function wearOffers(personId) {
+  const W = (id) => `item.wear.${id}`;
+  const list = {
+    fabius: [offer(W('weste'), 240), offer(W('glimmerblau'), 180)],
+    rosweth: [offer(W('strohhut'), 90)],
+  };
+  return list[personId] ?? [];
+}

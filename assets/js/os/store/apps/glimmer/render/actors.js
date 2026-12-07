@@ -7,7 +7,8 @@
 //           sichtbar, add: leuchtet additiv (Lichtband, Schimmer; mit Tiefentest, schreibt keine Tiefe)
 //   actor = { id, slot, pos, yaw, pitch, look?, held?, gesture?, thread?, hidden? } (technik.md 9.4, 10.6). Fußpunkt pos,
 //           Vorderseite bei yaw = 0 nach −Z.
-//   look    Look aus content/looks.js: Körperform (schmal, mittel, kraeftig), Frisur (acht), Oberteil (fünf), Farben über colorOf.
+//   look    Look aus content/looks.js: Körperform (schmal, mittel, kraeftig), Frisur (acht), Oberteil (elf), Farben über colorOf,
+//           Zubehör extra (7N: Strohhut, Halstuch, Fliegerbrille, Blattkranz, Muschelkette, Grubenlampe, Moorlicht).
 //           Fehlt es, gilt DEFAULT_LOOKS[slot]; das ergibt genau die Figuren der Phase 0. Unbekannte Werte fallen auf die Vorgabe.
 //   held    Blockkennung: kleiner Block in der rechten Hand (Farbe aus blocks, leuchtende Blöcke leuchten).
 //           Kennung aus ITEMS (content/items.js): kleiner zugebundener Beutel in itemDef(id).color.
@@ -110,13 +111,14 @@ const pick = (list, n, fallback) => (Number.isInteger(n) && n >= 0 && n < LOOKS[
 function styleOf(actor) {
   const base = DEFAULT_LOOKS[actor?.slot] || null;
   const look = actor?.look && typeof actor.look === 'object' ? actor.look : base;
-  if (!look) return { body: 'mittel', hair: 'kurz', top: 'hemd', col: OTHER };
+  if (!look) return { body: 'mittel', hair: 'kurz', top: 'hemd', extra: 'ohne', col: OTHER };
   const fb = base ? {
     skin: colorOf('skin', base.skin), hair: colorOf('hairColor', base.hairColor), eyes: colorOf('eyes', base.eyes),
     top: colorOf('topColor', base.topColor), bottom: colorOf('bottomColor', base.bottomColor),
   } : OTHER;
   return {
     body: known('body', look.body, 'mittel'), hair: known('hair', look.hair, 'kurz'), top: known('top', look.top, 'hemd'),
+    extra: known('extra', look.extra, 'ohne'),
     col: {
       skin: pick('skin', look.skin, fb.skin), hair: pick('hairColor', look.hairColor, fb.hair), eyes: pick('eyes', look.eyes, fb.eyes),
       top: pick('topColor', look.topColor, fb.top), bottom: pick('bottomColor', look.bottomColor, fb.bottom),
@@ -379,20 +381,23 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
       box(chain(upper, translate(sx * W * 0.3, 0.88, front)), [0.11, 0.08, 0.02], shade(col.top, 0.78));
     }
     box(chain(upper, translate(0, 0.74, 0)), [W + 0.04, 0.07, T + 0.04], shade(col.top, 0.85));
+  } else {
+    topParts(top, { upper, box, W, H, T, front, col });
   }
 
-  // Arme mit Händen; kurze Ärmel bei Latzhose und Kleid
-  const short = top === 'latzhose' || top === 'kleid';
+  // Arme mit Händen; kurze Ärmel bei Latzhose, Kleid und Festtracht. Weste und Tracht zeigen helle Hemdärmel.
+  const short = top === 'latzhose' || top === 'kleid' || top === 'tracht';
+  const sleeve = top === 'weste' ? CREAM : top === 'tracht' ? CREAM : col.top;
   const armAt = (side, a, b) => chain(upper, translate(side * B.shoulder, 1.33, 0), rotX(a), rotZ(side * b));
   const arm = (side, a, b) => {
     const at = armAt(side, a, b);
     const aw = B.arm;
     if (short) {
-      box(chain(at, translate(0, -0.13, 0)), [aw + 0.01, 0.27, aw + 0.03], col.top);
+      box(chain(at, translate(0, -0.13, 0)), [aw + (top === 'tracht' ? 0.05 : 0.01), 0.27, aw + (top === 'tracht' ? 0.07 : 0.03)], sleeve);
       box(chain(at, translate(0, -0.42, 0)), [aw * 0.9, 0.33, aw * 0.95 + 0.02], col.skin);
     } else {
-      box(chain(at, translate(0, -0.27, 0)), [aw, 0.6, aw + 0.02], col.top);
-      if (top === 'pulli' || top === 'jacke') box(chain(at, translate(0, -0.52, 0)), [aw + 0.02, 0.07, aw + 0.04], shade(col.top, 0.8));
+      box(chain(at, translate(0, -0.27, 0)), [aw, 0.6, aw + 0.02], sleeve);
+      if (top === 'pulli' || top === 'jacke' || top === 'strickjacke' || top === 'mantel') box(chain(at, translate(0, -0.52, 0)), [aw + 0.02, 0.07, aw + 0.04], shade(col.top, 0.8));
     }
     box(chain(at, translate(0, -0.6, 0)), [aw - 0.01, 0.1, aw + 0.01], col.skin);
     return at;
@@ -443,6 +448,7 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
     hb(0.08, 0.13, -0.212, [0.03, 0.03, 0.02], MOUTH);
   }
   hairParts(st.hair, col, hb);
+  if (st.extra !== 'ohne') extraParts(st.extra, { head, upper, box, W, T, front, col });
 
   // Herz über dem Kopf
   if (want.heart && k > 0) {
@@ -458,6 +464,100 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
   // Leuchtpunkt am Ziel von „Schau hier!“
   if (g?.kind === 'look' && Array.isArray(g.target)) parts.push(...beaconParts(g.target, col.top, { time, eye }));
   return parts;
+}
+
+// ---------- Kleidung aus 7N ----------
+const WEAR_GOLD = [1, 0.84, 0.42];
+const STRAW = [0.9, 0.78, 0.45];
+const LEATHER = [0.45, 0.3, 0.2];
+
+/** Oberteile ab 7N über dem Rumpf (der Rumpf in col.top ist schon gezeichnet). */
+function topParts(top, { upper, box, W, H, T, front, col }) {
+  const at = (x, y, z) => chain(upper, translate(x, y, z));
+  switch (top) {
+    case 'weste':                                                            // Weste über hellem Hemd: Hemdstreifen, Knöpfe
+      box(at(0, 1.08, front), [0.16, 0.6, 0.02], CREAM);
+      for (const y of [0.92, 1.04, 1.16]) box(at(0.1, y, front - 0.006), [0.04, 0.04, 0.02], shade(col.top, 0.6));
+      box(at(0, 1.36, 0), [W * 0.62, 0.06, T + 0.02], CREAM);
+      return;
+    case 'strickjacke':                                                      // Rippen, Knopfleiste, Bündchen
+      for (const y of [0.9, 1.02, 1.14, 1.26]) box(at(0, y, 0), [W + 0.02, 0.025, T + 0.02], shade(col.top, 0.86));
+      box(at(0, 1.05, front - 0.004), [0.06, 0.6, 0.02], shade(col.top, 0.7));
+      box(at(0, 0.78, 0), [W + 0.05, 0.08, T + 0.05], shade(col.top, 0.8));
+      return;
+    case 'mantel':                                                           // langer Mantel bis zum Knie, Kragen, Gürtel
+      box(at(0, 0.56, 0), [W + 0.08, 0.46, T + 0.08], col.top);
+      box(at(0, 0.78, 0), [W + 0.1, 0.07, T + 0.1], shade(col.top, 0.62));
+      box(at(0, 0.78, front - 0.05), [0.09, 0.08, 0.02], WEAR_GOLD);
+      box(at(0, 1.37, 0.01), [W * 0.8, 0.1, T + 0.06], shade(col.top, 0.82));
+      box(at(0, 0.56, front - 0.044), [0.03, 0.46, 0.02], shade(col.top, 0.7));
+      return;
+    case 'kittel':                                                           // Arbeitskittel mit Schürzentasche
+      box(at(0, 0.66, 0), [W + 0.06, 0.26, T + 0.06], col.top);
+      box(at(0, 0.84, front - 0.03), [W * 0.6, 0.2, 0.02], shade(col.top, 1.18));
+      box(at(0, 0.9, front - 0.036), [W * 0.62, 0.02, 0.02], shade(col.top, 0.7));
+      box(at(0, 1.3, front), [0.22, 0.14, 0.02], shade(col.top, 0.85));
+      return;
+    case 'umhang':                                                           // Glimmerumhang: Cape im Rücken, leuchtender Saum
+      box(at(0, 0.82, T / 2 + 0.03), [W + 0.16, 0.92, 0.04], col.top);
+      box(at(0, 0.38, T / 2 + 0.03), [W + 0.18, 0.05, 0.05], WEAR_GOLD, 1);
+      for (const sx of [-1, 1]) box(at(sx * (W / 2 + 0.06), 1.3, 0), [0.1, 0.1, T + 0.08], col.top);
+      box(at(0, 1.34, front - 0.01), [0.1, 0.1, 0.03], WEAR_GOLD, 1);
+      return;
+    case 'tracht':                                                           // Festtracht: Mieder, weiter Rock mit Borte, Schürze
+      box(at(0, 0.6, 0), [W + 0.2, 0.36, T + 0.2], col.top);
+      box(at(0, 0.45, 0), [W + 0.22, 0.06, T + 0.22], shade(col.top, 0.62));
+      box(at(0, 0.64, front - 0.1), [W * 0.5, 0.3, 0.02], CREAM);
+      box(at(0, 1.2, front), [W * 0.4, 0.26, 0.02], CREAM);
+      for (const y of [1.1, 1.2, 1.3]) box(at(0, y, front - 0.006), [W * 0.44, 0.02, 0.02], shade(col.top, 0.55));
+      return;
+    default:
+  }
+}
+
+/** Zubehör ab 7N am Kopf (Kopfmitte y = 0,21, vorn ist −Z) oder am Oberkörper. */
+function extraParts(kind, { head, upper, box, W, T, front, col }) {
+  const hb = (x, y, z, size, color, glow = 0) => box(chain(head, translate(x, y, z)), size, color, glow);
+  const ub = (x, y, z, size, color, glow = 0) => box(chain(upper, translate(x, y, z)), size, color, glow);
+  switch (kind) {
+    case 'strohhut':
+      hb(0, 0.44, 0.02, [0.7, 0.03, 0.7], STRAW);
+      hb(0, 0.52, 0.02, [0.44, 0.14, 0.44], STRAW);
+      hb(0, 0.475, 0.02, [0.45, 0.04, 0.45], [0.78, 0.28, 0.26]);
+      return;
+    case 'halstuch':
+      ub(0, 1.36, 0, [W * 0.66, 0.07, T + 0.04], [0.82, 0.28, 0.24]);
+      ub(0, 1.27, front - 0.012, [0.14, 0.12, 0.02], [0.82, 0.28, 0.24]);
+      return;
+    case 'fliegerbrille':
+      hb(0, 0.34, 0.02, [0.46, 0.05, 0.46], LEATHER);
+      for (const sx of [-1, 1]) {
+        hb(sx * 0.09, 0.34, -0.225, [0.13, 0.11, 0.03], [0.72, 0.56, 0.3]);
+        hb(sx * 0.09, 0.34, -0.237, [0.09, 0.07, 0.02], [0.55, 0.82, 0.92]);
+      }
+      return;
+    case 'blattkranz':
+      for (const [x, z] of [[-0.2, -0.16], [0, -0.22], [0.2, -0.16], [-0.23, 0.05], [0.23, 0.05], [-0.16, 0.2], [0.16, 0.2], [0, 0.23]]) {
+        hb(x, 0.43, z, [0.11, 0.06, 0.11], [0.36, 0.62, 0.3]);
+      }
+      hb(0.12, 0.47, -0.2, [0.06, 0.05, 0.06], [0.95, 0.85, 0.4]);
+      return;
+    case 'muschelkette':
+      for (const [x, y] of [[-0.14, 1.33], [-0.09, 1.27], [0, 1.24], [0.09, 1.27], [0.14, 1.33]]) {
+        ub(x, y, front - 0.01, [0.05, 0.05, 0.02], x === 0 ? [0.98, 0.8, 0.82] : [0.97, 0.94, 0.86]);
+      }
+      return;
+    case 'grubenlampe':
+      hb(0, 0.36, 0.02, [0.46, 0.05, 0.46], LEATHER);
+      hb(0, 0.37, -0.245, [0.12, 0.1, 0.06], [0.5, 0.5, 0.52]);
+      hb(0, 0.37, -0.28, [0.08, 0.06, 0.02], [1, 0.92, 0.6], 1);
+      return;
+    case 'moorlicht':
+      ub(-W * 0.24, 1.22, front - 0.012, [0.08, 0.08, 0.02], [0.45, 0.32, 0.2]);
+      ub(-W * 0.24, 1.22, front - 0.024, [0.05, 0.05, 0.02], [0.55, 1, 0.86], 1);
+      return;
+    default:
+  }
 }
 
 /** Frisuren im Kopfraum (Kopf 0,42 groß, Mitte bei y = 0,21, vorn ist −Z). */
