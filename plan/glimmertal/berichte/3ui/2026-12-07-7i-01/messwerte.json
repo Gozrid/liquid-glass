@@ -1,0 +1,160 @@
+{
+  "aufruf": "node plan/glimmertal/tests/browser/3ui.mjs",
+  "adresse": "http://127.0.0.1:8043",
+  "node": "v26.14.0",
+  "plattform": "darwin arm64",
+  "profile": {
+    "desktop": {
+      "width": 1440,
+      "height": 900,
+      "hasTouch": false,
+      "version": "1.0",
+      "chromium": "159.0.8154.6"
+    },
+    "tablet": {
+      "width": 1180,
+      "height": 820,
+      "hasTouch": true,
+      "version": "1.0",
+      "chromium": "159.0.8154.6"
+    }
+  },
+  "messungen": [
+    {
+      "profil": "desktop",
+      "selector": ".glim-hud-slot[data-block=\"block.plank\"]",
+      "breite": 52,
+      "hoehe": 52,
+      "text": "1: Holzplanke",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(116, 129, 109) 2px 2px 0px 0px inset, rgb(50, 64, 53) -2px -2px 0px 0px inset",
+      "schrift": "13px",
+      "ueberlauf": false
+    },
+    {
+      "profil": "desktop",
+      "selector": "[data-way=\"build\"]",
+      "breite": 440.40625,
+      "hoehe": 60.578125,
+      "text": "BaumeisterOrte allein bearbeiten und ablaufen",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(116, 129, 109) 2px 2px 0px 0px inset, rgb(50, 64, 53) -2px -2px 0px 0px inset",
+      "schrift": "14px",
+      "ueberlauf": false
+    },
+    {
+      "profil": "tablet",
+      "selector": ".glim-hud-slot[data-block=\"block.plank\"]",
+      "breite": 52,
+      "hoehe": 52,
+      "text": "1: Holzplanke",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(116, 129, 109) 2px 2px 0px 0px inset, rgb(50, 64, 53) -2px -2px 0px 0px inset",
+      "schrift": "13px",
+      "ueberlauf": false
+    },
+    {
+      "profil": "tablet",
+      "selector": ".glim-touch-btn[data-act=\"place\"]",
+      "breite": 83.96875,
+      "hoehe": 83.96875,
+      "text": "Setzen",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(116, 129, 109) 2px 2px 0px 0px inset, rgb(50, 64, 53) -2px -2px 0px 0px inset",
+      "schrift": "11px",
+      "ueberlauf": false
+    },
+    {
+      "profil": "tablet",
+      "selector": "[data-way=\"build\"]",
+      "breite": 440.40625,
+      "hoehe": 60.578125,
+      "text": "BaumeisterOrte allein bearbeiten und ablaufen",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(116, 129, 109) 2px 2px 0px 0px inset, rgb(50, 64, 53) -2px -2px 0px 0px inset",
+      "schrift": "14px",
+      "ueberlauf": false
+    },
+    {
+      "profil": "desktop",
+      "selector": "[data-view=\"inventory\"][data-open=\"true\"] [data-act=\"item\"][data-item=\"item.tool.hoe.wood\"]",
+      "breite": 174,
+      "hoehe": 58,
+      "text": "Holzhacke, 1 Stück, auf Platz 5",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(116, 129, 109) 2px 2px 0px 0px inset, rgb(50, 64, 53) -2px -2px 0px 0px inset",
+      "schrift": "14px",
+      "ueberlauf": false
+    },
+    {
+      "profil": "desktop",
+      "selector": ".glim-hud-slot[data-slot=\"8\"][data-block=\"item.tool.hoe.wood\"]",
+      "breite": 52,
+      "hoehe": 52,
+      "text": "9: Holzhacke, 1",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(255, 218, 134) 0px 0px 0px 3px inset, rgb(97, 72, 46) 0px 0px 0px 5px inset, rgb(35, 43, 37) 0px 0px 0px 2px",
+      "schrift": "13px",
+      "ueberlauf": false
+    },
+    {
+      "profil": "tablet",
+      "selector": "[data-view=\"inventory\"][data-open=\"true\"] [data-act=\"item\"][data-item=\"item.tool.hoe.wood\"]",
+      "breite": 174,
+      "hoehe": 58,
+      "text": "Holzhacke, 1 Stück, auf Platz 5",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(116, 129, 109) 2px 2px 0px 0px inset, rgb(50, 64, 53) -2px -2px 0px 0px inset",
+      "schrift": "14px",
+      "ueberlauf": false
+    },
+    {
+      "profil": "tablet",
+      "selector": ".glim-hud-slot[data-slot=\"8\"][data-block=\"item.tool.hoe.wood\"]",
+      "breite": 52,
+      "hoehe": 52,
+      "text": "9: Holzhacke, 1",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(255, 218, 134) 0px 0px 0px 3px inset, rgb(97, 72, 46) 0px 0px 0px 5px inset, rgb(35, 43, 37) 0px 0px 0px 2px",
+      "schrift": "13px",
+      "ueberlauf": false
+    },
+    {
+      "profil": "desktop",
+      "selector": "[data-view=\"village\"]:not([hidden]) [data-key=\"village.talk:\"]",
+      "breite": 70.625,
+      "hoehe": 44,
+      "text": "Reden",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(246, 219, 163) 2px 2px 0px 0px inset, rgb(171, 130, 81) -2px -2px 0px 0px inset",
+      "schrift": "14px",
+      "ueberlauf": false
+    },
+    {
+      "profil": "tablet",
+      "selector": "[data-view=\"village\"]:not([hidden]) [data-key=\"village.talk:\"]",
+      "breite": 70.625,
+      "hoehe": 44,
+      "text": "Reden",
+      "erreichbar": true,
+      "rahmen": "0px",
+      "schatten": "rgb(246, 219, 163) 2px 2px 0px 0px inset, rgb(171, 130, 81) -2px -2px 0px 0px inset",
+      "schrift": "14px",
+      "ueberlauf": false
+    }
+  ],
+  "verbindung": {
+    "ok": true,
+    "ms": 355
+  }
+}
