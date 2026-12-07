@@ -1128,13 +1128,40 @@ export function jobParts(prop, { time = 0 } = {}) {
   return parts;
 }
 
-/** Teile eines Eintrags aus props (technik.md 11.9). motion = { walk, phase } für Tiere. Unbekannte Arten: keine Teile. */
-export function propParts(prop, { time = 0, walk = 0, phase = 0 } = {}) {
+/** Schatten über einem freien Beet (5F-Schatten): durchscheinende Silhouette, schwebt knapp über dem Boden und wendet sich der
+ *  Kamera zu. Alle Teile haben alpha < 1 und landen in der Kastenlage im Durchscheinend-Durchgang (mit Tiefentest, ohne Tiefe
+ *  zu schreiben), die Augen zuletzt. */
+function shadowParts(prop, time, eye) {
+  if (!point3(prop.pos)) return [];
+  const [x, y, z] = prop.pos;
+  const phase = time * 1.8 + x * 0.41 + z * 0.63;
+  const cx = x + 0.5 + Math.sin(phase * 0.73) * 0.16;
+  const cz = z + 0.5 + Math.cos(phase * 0.91) * 0.14;
+  const yaw = eye ? Math.atan2(eye[0] - cx, eye[2] - cz) : 0;
+  const root = chain(translate(cx, y + 1.45 + Math.sin(phase) * 0.11, cz), rotY(yaw));   // Rumpf bleibt über der Bodenkante y + 1
+  const box = (dx, dy, dz, w, h, d, color, glow, alpha) => ({
+    m: chain(root, translate(dx, dy, dz), scale(w, h, d)), color, glow, alpha,
+  });
+  const body = [0.09, 0.065, 0.16];
+  const eyes = [0.65, 0.47, 0.87];
+  return [
+    box(0, 0, 0, 0.58, 0.57, 0.43, body, 0.22, 0.83),
+    box(0, 0.28, 0, 0.43, 0.28, 0.35, body, 0.24, 0.89),
+    box(-0.25, -0.07, 0.02, 0.22, 0.31, 0.29, body, 0.14, 0.5),
+    box(0.25, -0.07, -0.02, 0.22, 0.31, 0.29, body, 0.14, 0.5),
+    box(-0.12, 0.22, 0.225, 0.055, 0.065, 0.018, eyes, 0.65, 0.85),
+    box(0.12, 0.22, 0.225, 0.055, 0.065, 0.018, eyes, 0.65, 0.85),
+  ];
+}
+
+/** Teile eines Eintrags aus props (technik.md 11.9). motion = { walk, phase } für Tiere, eye = Kameraort für Schatten. Unbekannte Arten: keine Teile. */
+export function propParts(prop, { time = 0, walk = 0, phase = 0, eye = null } = {}) {
   switch (prop?.kind) {
     case 'field': return fieldParts(prop);
     case 'crop': return cropParts(prop);
     case 'animal': return animalParts(prop, { walk, phase, time });
     case 'job': return jobParts(prop, { time });
+    case 'shadow': return shadowParts(prop, time, eye);
     default: return [];
   }
 }
@@ -1465,8 +1492,8 @@ export function createBoxLayer(gl) {
         const kind = animalKind(prop.id) || String(prop.id);
         const st = herdState(prop, kind, now, taken);
         sort(animalParts(prop, { walk: st.walk, phase: st.phase, time: now }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.5), Math.floor(p[2])));
-      } else if (prop.kind === 'field' || prop.kind === 'job') {
-        sort(propParts(prop, { time: now }), raw(Math.floor(p[0]), Math.floor(p[1]) + 1, Math.floor(p[2])));
+      } else if (prop.kind === 'field' || prop.kind === 'job' || prop.kind === 'shadow') {
+        sort(propParts(prop, { time: now, eye: frame.eye }), raw(Math.floor(p[0]), Math.floor(p[1]) + 1, Math.floor(p[2])));
       }
     }
     for (const k of herd.keys()) if (!taken.has(k)) herd.delete(k);

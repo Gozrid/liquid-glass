@@ -1,0 +1,155 @@
+diff --git a/assets/js/os/store/apps/glimmer/hof.js b/assets/js/os/store/apps/glimmer/hof.js
+index d97f5fa..80b5c0e 100644
+--- a/assets/js/os/store/apps/glimmer/hof.js
++++ b/assets/js/os/store/apps/glimmer/hof.js
+@@ -30,6 +30,7 @@ import { itemDef } from './content/items.js';
+ import { CHEST_BLOCK } from './content/blocks.js';
+ import { stationOf, toolOf } from './content/recipes.js';
+ import { calendarOf } from './sim/clock.js';
++import { lightSeedNear } from './sim/farm.js';
+ 
+ export const ANIMAL_RADIUS = 0.7;
+ export const ANIMAL_LIFT = 0.45;
+@@ -150,6 +151,31 @@ export function propsOf({ records = {}, today = 0, weather = 'sun' } = {}) {
+   return props;
+ }
+ 
++export function shadowsAtNight(records, minute) {
++  return (minute >= 21 * 60 || minute < 6 * 60)
++    && !!records.story?.prolog?.done?.includes('bruchlandung')
++    && !records.storySettings?.main?.peaceful;
++}
++
++/** Höchstens drei auseinanderliegende, ungeschützte Beete auf dem Hof. */
++export function shadowPropsOf({ records, world, hof }) {
++  if (!hof) return [];
++  const { origin, place: { size } } = hof;
++  const shadows = [];
++  for (const id of Object.keys(records.field ?? {}).sort()) {
++    const pos = records.field[id].pos;
++    if (!pos || !pos.every((n, i) => n >= origin[i] && n < origin[i] + size[i])) continue;
++    const [x, y, z] = pos;
++    if (shadows.some(({ pos: p }) => Math.hypot(p[0] - x, p[2] - z) < 3)) continue;
++    const ground = world.getBlock(x, y, z);
++    if ((ground !== 'block.soil' && ground !== 'block.soil_sown') || world.getBlock(x, y + 1, z) !== 'block.air') continue;
++    if (lightSeedNear(world, pos)) continue;
++    shadows.push({ kind: 'shadow', pos });
++    if (shadows.length === 3) break;
++  }
++  return shadows;
++}
++
+ export function animalProps({ records = {}, tick = 0 } = {}) {
+   const props = [];
+   for (const id of Object.keys(records.animal || {}).sort()) {
+diff --git a/assets/js/os/store/apps/glimmer/play.js b/assets/js/os/store/apps/glimmer/play.js
+index 56f95cd..0e9c558 100644
+--- a/assets/js/os/store/apps/glimmer/play.js
++++ b/assets/js/os/store/apps/glimmer/play.js
+@@ -58,7 +58,7 @@ import { withStory, chapterView, storyView } from './sim/story.js';
+ import { PITCH_LIMIT } from './sim/movement.js';
+ import { barOf } from './sim/inventory.js';
+ import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE, daySystem, calendarOf, MORNING } from './sim/clock.js';
+-import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, dateOf } from './hof.js';
++import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+ import { skyAt } from './render/sky.js';
+ import { aimFrom, EYE } from './render/camera.js';
+ import { mountFigure } from './render/figure.js';
+@@ -135,6 +135,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
+   const withAltwald = placement && !basePlaces.some(({ place }) => place.id === altwald.id)
+     ? [...basePlaces, { origin: placement.origin, place: altwald }] : basePlaces;
+   const places = [...withAltwald, ...regions.filter((region) => !withAltwald.some(({ place }) => place.id === region.place.id))];
++  const hof = places.find(({ place }) => place.id === 'weidenhang');
+   const moor = regions.find(({ place }) => place.id === 'daemmermoor');
+   const world = createWorld({ meta, places, blocks, edits: checkpoint.blockEdits });
+   const anchors = world.anchors().filter((a) => world.inBounds(...a.pos));
+@@ -209,6 +210,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
+   let people = [];
+   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
+   let propsDay = -1;
++  let shadowProps = null;
+   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
+   let stopAsked = false;          // rest.stop ist unterwegs
+   let morningEnergy = null;       // Kraft der eigenen Figur direkt nach dem Wecken (für die Morgenkarte)
+@@ -245,6 +247,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
+     if (delta.blocks?.length || touched.has('thread')) litKey = '';
+     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
+     if (touched.has('field') || touched.has('station')) fixedProps = null;
++    if (touched.has('field') || delta.blocks?.length) shadowProps = null;
+     if (!rec.rest[actorId]) stopAsked = false;
+     if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
+     if (journal.isOpen() && ['story', 'ability', 'storySettings', 'inventory', 'villageQuest'].some((name) => touched.has(name))) refreshJournal();
+@@ -1044,6 +1047,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
+     const lastPose = buffer[buffer.length - 1];
+     const part = host ? (running ? Math.min(1, acc / TICK) : 0) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
+     const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];
++    if (shadowsAtNight(rec, minute)) {
++      shadowProps ??= shadowPropsOf({ records: rec, world, hof });
++      props.push(...shadowProps);
++    }
+     const moorFog = moor && !rec.story.daemmermoor?.done?.includes('moorlichter')
+       && me.pos.every((n, i) => n >= moor.origin[i] && n < moor.origin[i] + moor.place.size[i]);
+     const weather = moorFog ? { kind: 'fog', strength: 1 } : date ? { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 } : null;
+@@ -1109,6 +1116,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
+       poseTick = -1;
+       buffer.length = 0;
+       fixedProps = null;
++      shadowProps = null;
+       stopAsked = false;
+       hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
+       water.changed(null);
+diff --git a/assets/js/os/store/apps/glimmer/render/actors.js b/assets/js/os/store/apps/glimmer/render/actors.js
+index 8167e8c..ef2dfad 100644
+--- a/assets/js/os/store/apps/glimmer/render/actors.js
++++ b/assets/js/os/store/apps/glimmer/render/actors.js
+@@ -1128,13 +1128,38 @@ export function jobParts(prop, { time = 0 } = {}) {
+   return parts;
+ }
+ 
++/** Die durchscheinende Silhouette bleibt dicht über dem Beet und wendet sich der Kamera zu. */
++function shadowParts(prop, time, eye) {
++  if (!point3(prop.pos)) return [];
++  const [x, y, z] = prop.pos;
++  const phase = time * 1.8 + x * 0.41 + z * 0.63;
++  const cx = x + 0.5 + Math.sin(phase * 0.73) * 0.16;
++  const cz = z + 0.5 + Math.cos(phase * 0.91) * 0.14;
++  const yaw = eye ? Math.atan2(eye[0] - cx, eye[2] - cz) : 0;
++  const root = chain(translate(cx, y + 1.36 + Math.sin(phase) * 0.11, cz), rotY(yaw));
++  const box = (dx, dy, dz, w, h, d, color, glow, alpha) => ({
++    m: chain(root, translate(dx, dy, dz), scale(w, h, d)), color, glow, alpha,
++  });
++  const body = [0.09, 0.065, 0.16];
++  const eyes = [0.65, 0.47, 0.87];
++  return [
++    box(0, 0, 0, 0.58, 0.57, 0.43, body, 0.22, 0.83),
++    box(0, 0.28, 0, 0.43, 0.28, 0.35, body, 0.24, 0.89),
++    box(-0.25, -0.07, 0.02, 0.22, 0.31, 0.29, body, 0.14, 0.5),
++    box(0.25, -0.07, -0.02, 0.22, 0.31, 0.29, body, 0.14, 0.5),
++    box(-0.12, 0.22, 0.225, 0.055, 0.065, 0.018, eyes, 0.65, 0.85),
++    box(0.12, 0.22, 0.225, 0.055, 0.065, 0.018, eyes, 0.65, 0.85),
++  ];
++}
++
+ /** Teile eines Eintrags aus props (technik.md 11.9). motion = { walk, phase } für Tiere. Unbekannte Arten: keine Teile. */
+-export function propParts(prop, { time = 0, walk = 0, phase = 0 } = {}) {
++export function propParts(prop, { time = 0, walk = 0, phase = 0, eye = null } = {}) {
+   switch (prop?.kind) {
+     case 'field': return fieldParts(prop);
+     case 'crop': return cropParts(prop);
+     case 'animal': return animalParts(prop, { walk, phase, time });
+     case 'job': return jobParts(prop, { time });
++    case 'shadow': return shadowParts(prop, time, eye);
+     default: return [];
+   }
+ }
+@@ -1465,8 +1490,8 @@ export function createBoxLayer(gl) {
+         const kind = animalKind(prop.id) || String(prop.id);
+         const st = herdState(prop, kind, now, taken);
+         sort(animalParts(prop, { walk: st.walk, phase: st.phase, time: now }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.5), Math.floor(p[2])));
+-      } else if (prop.kind === 'field' || prop.kind === 'job') {
+-        sort(propParts(prop, { time: now }), raw(Math.floor(p[0]), Math.floor(p[1]) + 1, Math.floor(p[2])));
++      } else if (prop.kind === 'field' || prop.kind === 'job' || prop.kind === 'shadow') {
++        sort(propParts(prop, { time: now, eye: frame.eye }), raw(Math.floor(p[0]), Math.floor(p[1]) + 1, Math.floor(p[2])));
+       }
+     }
+     for (const k of herd.keys()) if (!taken.has(k)) herd.delete(k);

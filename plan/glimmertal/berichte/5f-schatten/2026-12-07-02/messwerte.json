@@ -1,0 +1,185 @@
+{
+  "address": "http://127.0.0.1:8022",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/5berg",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "chromium": "159.0.8154.6",
+  "pixels": {
+    "size": [
+      900,
+      650
+    ],
+    "violet": {
+      "tag": 0,
+      "nacht": 0,
+      "friedlich": 0,
+      "lichtsaat": 0,
+      "aufgenommen": 0
+    },
+    "abweichendGegenNacht": {
+      "friedlich": {
+        "pixels": 0,
+        "box": null
+      },
+      "lichtsaat": {
+        "pixels": 306048,
+        "box": [
+          0,
+          10,
+          899,
+          649
+        ]
+      }
+    }
+  },
+  "zeichenzeit": {
+    "bilder": 120,
+    "runden": 3,
+    "rounds": [
+      {
+        "mit": {
+          "frames": 120,
+          "shadows": [
+            0
+          ],
+          "cpu": {
+            "median": 0.4,
+            "p90": 0.8,
+            "mean": 0.458
+          },
+          "gpu": {
+            "median": 0.4,
+            "p90": 0.8,
+            "mean": 0.466
+          },
+          "triangles": 34143
+        },
+        "ohne": {
+          "frames": 120,
+          "shadows": [
+            0
+          ],
+          "cpu": {
+            "median": 0.3,
+            "p90": 0.8,
+            "mean": 0.365
+          },
+          "gpu": {
+            "median": 0.3,
+            "p90": 0.8,
+            "mean": 0.37
+          },
+          "triangles": 34143
+        }
+      },
+      {
+        "mit": {
+          "frames": 120,
+          "shadows": [
+            0
+          ],
+          "cpu": {
+            "median": 0.2,
+            "p90": 0.3,
+            "mean": 0.206
+          },
+          "gpu": {
+            "median": 0.2,
+            "p90": 0.3,
+            "mean": 0.212
+          },
+          "triangles": 34143
+        },
+        "ohne": {
+          "frames": 120,
+          "shadows": [
+            0
+          ],
+          "cpu": {
+            "median": 0.2,
+            "p90": 0.3,
+            "mean": 0.192
+          },
+          "gpu": {
+            "median": 0.2,
+            "p90": 0.3,
+            "mean": 0.199
+          },
+          "triangles": 34143
+        }
+      },
+      {
+        "mit": {
+          "frames": 120,
+          "shadows": [
+            0
+          ],
+          "cpu": {
+            "median": 0.2,
+            "p90": 0.3,
+            "mean": 0.193
+          },
+          "gpu": {
+            "median": 0.2,
+            "p90": 0.3,
+            "mean": 0.197
+          },
+          "triangles": 34143
+        },
+        "ohne": {
+          "frames": 120,
+          "shadows": [
+            0
+          ],
+          "cpu": {
+            "median": 0.2,
+            "p90": 0.3,
+            "mean": 0.213
+          },
+          "gpu": {
+            "median": 0.2,
+            "p90": 0.3,
+            "mean": 0.214
+          },
+          "triangles": 34143
+        }
+      }
+    ],
+    "cpuMedianMs": {
+      "mit": 0.2,
+      "ohne": 0.2
+    },
+    "gpuMedianMs": {
+      "mit": 0.2,
+      "ohne": 0.2
+    }
+  },
+  "zweiProfile": {
+    "verbindungMs": 328,
+    "roles": [
+      "host",
+      "guest"
+    ],
+    "ersteListe": [
+      [],
+      []
+    ],
+    "kopf": {
+      "worldId": "w-06395h2g5x732c",
+      "rev": 5,
+      "hash": "f485b2c2e5045b0f6a68a72e04f9172d1202377af211664144a8381b2f64d69a"
+    },
+    "welt": "schattennacht.glimmertal.world"
+  },
+  "konsole": {
+    "meldungen": 0,
+    "verschiedene": 0,
+    "beispiele": []
+  },
+  "ergebnis": {
+    "bestanden": 14,
+    "fehlgeschlagen": 13,
+    "fehler": 13
+  }
+}
