@@ -1541,6 +1541,15 @@ Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sin
 
 **Fassung 1.0 (07.12.2026, `e964b26`).** `VERSIONS = { app: '1.0', protocol: 9, world: 1, place: 1, generator: 2 }`, lesbar sind Protokoll 9 und Generator 0 bis 2. Ein Gerät mit 0.95 und eines mit 1.0 lehnen einander am Protokoll ab, weil 1.0 neue Regeln, Sammlungen, Blöcke und Gegenstände spricht. Weltformat und Inhaltsstand 5 bleiben, eine Migration bestehender Welten ist nicht vorgesehen. Den Nachweis mit den Musterwelten aller Fassungen liefert 7Q. `STAGE.id` ist `'7'`, das Startmenü nennt die Fassung „Vollversion“. Einladungscodes beginnen mit `GLIM9-`.
 
+### 16.13 · Stand nach der Abnahme 7Q, Vollversion auf `main`
+
+[Bericht 7Q](berichte/7q/2026-12-07-22/BERICHT.md), zusammengeführt in `fc9ff94`, seit `655a49b` auf `main`.
+
+- **Tageslänge beim Lesen der Uhr.** Seit 7N hat jede Welt ihre Tageslänge (10, 14 oder 20 Minuten). Wer aus einem Schritt Tag oder Uhrzeit liest, nimmt `timeOf(tick, dayLengthOf(records))` oder `clockFor(dayLengthOf(records))`. Ein Aufruf `timeOf(tick)` ohne Tageslänge rechnet mit 14 und ist nur für neue Welten bei Schritt 0 richtig (`worldStart` in `content/catalog.js`). Diese Fehlerklasse trat dreimal auf: `sim/farm.js` und `sim/creatures.js` (behoben in 7A), `ui/journal.js` (behoben in 7Q, `recordDay(tick, records)`).
+- **Musterwelt der Vollversion.** `tests/fixtures/saves/glimmertal-vollversion-1.0.glimmertal.world` ist die erste Musterwelt mit Generator 2, Tageslänge 20, Karte, Markierung und Blöcken der Phase 7. Ihre `.expect.json` nennt `generator` und `dayLength`. Die reinen Prüfungen `7b`, `7m`, `7n` und `7w` lesen die Erwartung von dort, ohne Angabe gelten Generator 1 und Tageslänge 14.
+- **Unterbrechung.** Die Welt hält an, solange die Verbindung getrennt ist. Ein Alleingang der Gastgeberin ist nicht vorgesehen. Das Tor `7q` prüft deshalb, dass nach einer Unterbrechung nichts doppelt und nichts verloren ist: der Gast geht nach der ersten Zustimmung, die Gastgeberin schließt ohne gemeinsames Sichern.
+- **Prüfreihe.** `phase2-pruefen.py --phase 7` führt 59 Tore, am Ende `7a`, `7u-editor` und `7q`. Ein ganzer Lauf dauert knapp eine Stunde, `7q` allein knapp zehn Minuten.
+
 ### 16.3 · Weitere Pakete
 
 | Paket | Inhalt | Start |

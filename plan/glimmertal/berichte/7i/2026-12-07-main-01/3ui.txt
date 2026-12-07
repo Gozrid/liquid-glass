@@ -1,0 +1,32 @@
+OK   desktop · Store-Paket 1.0 installiert
+OK   desktop · .glim-hud-slot[data-block="block.plank"]
+OK   desktop · Planke aus der Palette an der Zielzelle gesetzt — -2, 20, -4
+OK   desktop · [data-way="build"]
+OK   desktop · Tab zeigt den Fokus im Spiel — {"id":"probe","sichtbar":true,"rahmen":"solid","breite":"3px"}
+OK   tablet · Store-Paket 1.0 installiert
+OK   tablet · .glim-hud-slot[data-block="block.plank"]
+OK   tablet · .glim-touch-btn[data-act="place"]
+OK   tablet · Planke aus der Palette an der Zielzelle gesetzt — -2, 20, -4
+OK   tablet · [data-way="build"]
+OK   tablet · Tab zeigt den Fokus im Spiel — {"id":"probe","sichtbar":true,"rahmen":"solid","breite":"3px"}
+OK   Beide Profile spielen im gespeicherten Hof
+OK   desktop · alter Auftrag und beide Truhen nach dem Beitritt erhalten
+OK   desktop · [data-view="inventory"][data-open="true"] [data-act="item"][data-item="item.tool.hoe.wood"]
+OK   desktop · Hacke im Inventar gewählt
+OK   desktop · .glim-hud-slot[data-slot="8"][data-block="item.tool.hoe.wood"]
+OK   desktop · Hacke aktiv, ausgewählter Platz mit Glimmerrahmen
+OK   tablet · alter Auftrag und beide Truhen nach dem Beitritt erhalten
+OK   tablet · [data-view="inventory"][data-open="true"] [data-act="item"][data-item="item.tool.hoe.wood"]
+OK   tablet · Hacke im Inventar gewählt
+OK   tablet · .glim-hud-slot[data-slot="8"][data-block="item.tool.hoe.wood"]
+OK   tablet · Hacke aktiv, ausgewählter Platz mit Glimmerrahmen
+OK   Werkbank zeigt den freigespielten Truhenbauplan
+OK   Tablet · Kleidung in der Figurenansicht gewählt
+OK   Tablet · Figur beim Wechsel der Kleidungsfarbe im Bild
+OK   desktop · [data-view="village"]:not([hidden]) [data-key="village.talk:"]
+OK   desktop · Heddas Gespräch mit ihrem Porträt geöffnet
+OK   tablet · [data-view="village"]:not([hidden]) [data-key="village.talk:"]
+OK   tablet · Heddas Gespräch mit ihrem Porträt geöffnet
+Konsole: nichts Unerwartetes
+== 29 bestanden, 0 fehlgeschlagen
+~/Projekte/Privat/Fable5_2Test/plan/glimmertal/berichte/3ui/2026-12-07-main-01
