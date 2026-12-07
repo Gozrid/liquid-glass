@@ -20,7 +20,7 @@
     }
   ],
   "chromium": "159.0.8154.6",
-  "error": "AssertionError [ERR_ASSERTION]: agree\n\n'locked' !== null\n\n    at vote (file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g/plan/glimmertal/tests/browser/4i.mjs:105:10)\n    at async file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g/plan/glimmertal/tests/browser/4i.mjs:346:3",
+  "error": "AssertionError [ERR_ASSERTION]: agree\n\n'locked' !== null\n\n    at vote (plan/glimmertal/tests/browser/4i.mjs:105:10)\n    at async plan/glimmertal/tests/browser/4i.mjs:346:3",
   "abbruch": [
     {
       "role": "guest",
