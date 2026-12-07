@@ -1,7 +1,8 @@
 // hud.js — Glimmertal: Fadenkreuz, Schnellleiste, Meldungen, wartende Aktion, Zielanzeige, Uhr, Vorschlagsart, Sicherungsstand
-// Schrittanzeige, Energie, Münzen, Datum, Hinweis, Morgen, Ruhe und das Inventar. Eigentümer: Bedienung (U). Vertrag: technik.md 8.6, 9.10, 10.5, 11.8.
+// Schrittanzeige, Energie, Münzen, Datum, Hinweis, Morgen, Ruhe, Freies Formen und das Inventar. Eigentümer: Bedienung (U).
+// Vertrag: technik.md 8.6, 9.10, 10.5, 11.8, 15.5.
 //
-// mountHud(root, { blocks, onSlot?, onWake?, onJournal?, items? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
+// mountHud(root, { blocks, onSlot?, onWake?, onJournal?, onFreeform?, items? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
 //                                          setClock(uhr | null), setMode({ suggest }), setSave(state), setStep(view | null),
 //                                          setEnergy(e | null), setCoins(n | null), setDate(d | null), setHint(hint | null),
 //                                          showSummary(morgen | null) → close, setRest(ruhe | null), dispose }
@@ -44,6 +45,13 @@
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
 //                               beendet. Nur other: kleiner Hinweis bei der Uhr, dass die andere schon liegt.
 //                               · [data-glim-rest] data-self, data-other; Knopf [data-glim-ui] data-act="wake"
+//   setFreeform(view | null)    Freies Formen (15.5): Zeile unter „Tagebuch“ mit Zustand und Knöpfen (≥ 48 × 48, ohne Fokus).
+//                               view aus freeformView(). Kopieren: Kopieren (ab einer Ecke), Vorlagen, Ablegen; Setzen: Drehen,
+//                               Spiegeln, Vorlagen, Kopieren, Ablegen. Knopf meldet onFreeform({ type: 'turn' | 'mirror' | 'journal'
+//                               | 'copy' | 'drop' }) · [data-glim-freeform] data-mode, data-id, data-turn, data-mirror, data-corners,
+//                               data-ready, data-problem; Knöpfe data-act turn · mirror · list · copy · drop. null blendet aus.
+//   setStatus(text, kind?)      mit kind (z. B. 'blueprint.place') gelten zuerst die Sätze aus ACTION_REASONS
+//   onFreeform(event) optional: Bedienimpuls der Zeile Freies Formen, Bedeutung wie bei freeformNext
 //   onJournal() optional: Tagebuch öffnen
 //   onWake()   optional: „Aufstehen“ gedrückt (die Sitzung sendet rest.stop)
 //   items      optional: (id) → ItemDef, Vorgabe itemDef aus content/items.js (Prüfungen reichen hier Ersatz für fehlende Nachbarn)
@@ -53,7 +61,15 @@
 //   · LOW_ENERGY = 20 · HINT_NAME · hintKey(control) → 'Q' | 'Linksklick' | 'Rechtsklick' · SUMMARY_NOTES · noteText(note)
 //   · SUMMARY_TIME · thingDef(blocks, id, items?) → { id, name, color, kind, type, sell?, buy?, energy? } | null
 //   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) (auch für ui/panels.js)
-// reasonText(code) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · SAVE_TEXT
+// reasonText(code, kind?) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · ACTION_REASONS · SAVE_TEXT
+// Freies Formen (15.3, 15.5), rein. Hand = { mode: 'copy', corners: [Zelle…] } | { mode: 'place', id, turn 0–3, mirror null|'x'|'z' }
+//   freeformHand(hand) → Hand · freeformNext(hand, event) → Hand (Ereignisse im Kommentar der Funktion)
+//   copyCheck({ hand, blueprints, getBlock?, skips? }) → { ok, reason, from, to, size, blocks } · COPY_PROBLEMS[reason] → Satz
+//   copyPayload(hand, name) → { from, to, name } | null · placePayload(hand, origin) → { id, origin, turn, mirror } | null
+//   freeformMarks({ hand, blueprints, aim, blueprintCells, limit? }) → marks für renderer.draw · freeformView({ hand, blueprints,
+//   inventory, aim?, helpers }) → Anzeige für setFreeform · blueprintRows(blueprints, inventory, blueprintNeed?) · needRows
+//   · blueprintShape · selectionBox · cleanName · blueprintName · sizeText · turnText · FREEFORM_LIMITS · PREVIEW_MAX
+//   blueprintCells und blueprintNeed kommen aus sim/building.js (6S) und werden als Parameter hereingereicht.
 // stepControl(view) → 'thread' | 'use' | 'both' | null   rein: Bedienung neben dem Schritt (view.control, sonst nach role)
 // slotDef(blocks, id) → { id, name, color, kind: 'block' | 'item' } | null   rein: Block (außer Luft) oder Gegenstand aus ITEMS
 //
@@ -131,7 +147,30 @@ export const REASONS = {
   chest_not_empty: 'Leert zuerst die Gemeinschaftstruhe.',
   chest_full: 'Dort passen keine weiteren Stück dieser Ware hinein.',
 };
-export const reasonText = (code) => REASONS[code] || String(code ?? '');
+/** Eigene Sätze je Aktion (15.3): gleiche Kennung, andere Bedeutung als bei Bauvorschlägen oder der Hofprobe. */
+const BLUEPRINT_COMMON = {
+  too_many: 'Zu viele Blöcke für eine Blaupause – höchstens 2048.',
+  full: 'Schon zwölf Blaupausen – löscht erst eine im Tagebuch.',
+  locked: 'Freies Formen erhaltet ihr erst an der Krone des Leuchtbaums.',
+  nothing_there: 'Diese Blaupause gibt es nicht mehr.',
+  occupied: 'Im Bauplatz steht schon etwas – das Bauwerk braucht freie Luft.',
+  blocked_by_actor: 'Jemand steht im Bauplatz – tretet kurz zur Seite.',
+  no_material: 'Dir fehlt Material für das ganze Bauwerk – sieh im Tagebuch nach, was fehlt.',
+  out_of_reach: 'Zu weit weg – geh näher an den Bauplatz heran.',
+  out_of_bounds: 'Das Bauwerk ragt über den Rand des Tals.',
+  invalid: 'Diese Blaupause passt so nicht.',
+};
+export const ACTION_REASONS = Object.freeze({
+  'blueprint.copy': Object.freeze({ ...BLUEPRINT_COMMON,
+    nothing_there: 'Zwischen den Ecken steht nichts, was sich kopieren lässt.',
+    out_of_reach: 'Geh näher an das Bauwerk heran, das du kopieren willst.',
+    out_of_bounds: 'Eine Ecke liegt außerhalb des Tals.',
+    invalid: 'Höchstens 16 Blöcke je Kante und ein Name mit 1 bis 24 Zeichen.' }),
+  'blueprint.place': Object.freeze({ ...BLUEPRINT_COMMON }),
+  'blueprint.remove': Object.freeze({ ...BLUEPRINT_COMMON }),
+});
+/** Deutscher Satz zu einer Ablehnung; mit kind gelten zuerst die Sätze dieser Aktion (ACTION_REASONS). */
+export const reasonText = (code, kind = null) => (kind && ACTION_REASONS[kind]?.[code]) || REASONS[code] || String(code ?? '');
 
 // ---------- Hof: Kalender, Energie, Hinweis, Morgen (rein, 11.8) ----------
 export const SEASON_NAME = Object.freeze({ spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' });
@@ -256,6 +295,269 @@ export function clearBar(bar, slot) {
   const out = bar.slice(0, BAR);
   out[slot] = null;
   return out;
+}
+
+// ---------- Freies Formen (rein, technik.md 15.3 und 15.5) ----------
+/** Grenzen aus sim/building.js (BLUEPRINT_LIMIT, BLUEPRINT_EDGE, BLUEPRINT_NAME, BLUEPRINT_CELLS), hier gespiegelt für Vorabprüfungen. */
+export const FREEFORM_LIMITS = Object.freeze({ blueprints: 12, edge: 16, name: 24, cells: 2048 });
+/** So viele Zellen zeigt die Vorschau höchstens als Geisterblöcke (sichtbare Hülle, gleichmäßig ausgedünnt). */
+export const PREVIEW_MAX = 384;
+export const MIRROR_NAME = Object.freeze({ x: 'an X gespiegelt', z: 'an Z gespiegelt' });
+const MIRRORS = [null, 'x', 'z'];
+const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
+const cellOf = (p) => (Array.isArray(p) && p.length === 3 && p.every(Number.isSafeInteger) ? [p[0], p[1], p[2]] : null);
+
+/** Hand der Gabe normalisieren: { mode: 'copy', corners: [Zelle…] (0–2) } oder { mode: 'place', id, turn 0–3, mirror null|'x'|'z' }. */
+export function freeformHand(hand) {
+  if (hand?.mode === 'place' && typeof hand.id === 'string' && hand.id) {
+    return { mode: 'place', id: hand.id, turn: [0, 1, 2, 3].includes(hand.turn) ? hand.turn : 0, mirror: MIRRORS.includes(hand.mirror) ? hand.mirror : null };
+  }
+  const corners = Array.isArray(hand?.corners) ? hand.corners.map(cellOf).filter(Boolean).slice(0, 2) : [];
+  return { mode: 'copy', corners };
+}
+
+/**
+ * Nächster Stand der Hand nach einem Bedienimpuls (rein, die Partie hält den Stand):
+ *   { type: 'copy' }                  Kopieren beginnen, Ecken leer
+ *   { type: 'corner', pos }           Ecke markieren (Kopieren); eine dritte beginnt neu mit dieser Zelle
+ *   { type: 'pick', id }              Vorlage wählen (Setzen); dieselbe Vorlage behält Drehung und Spiegelung
+ *   { type: 'turn', by = 1 }          Vierteldrehung weiter (Setzen)
+ *   { type: 'mirror', axis? }         axis 'x' | 'z' | null setzt (gleiche Achse noch einmal: aus), ohne axis reihum aus → x → z → aus
+ *   { type: 'result', kind, payload, accepted }   bestätigte Kopie leert die Ecken, gelöschte gewählte Vorlage → Kopieren
+ *   { type: 'sync', blueprints }      gewählte Vorlage gibt es nicht mehr → Kopieren
+ *   alles andere ('hold', 'journal', 'drop' …) → unverändert
+ */
+export function freeformNext(hand, event = {}) {
+  const now = freeformHand(hand);
+  switch (event?.type) {
+    case 'copy': return { mode: 'copy', corners: [] };
+    case 'corner': {
+      const pos = cellOf(event.pos);
+      if (!pos) return now;
+      const corners = now.mode === 'copy' && now.corners.length < 2 ? [...now.corners, pos] : [pos];
+      return { mode: 'copy', corners };
+    }
+    case 'pick':
+      if (typeof event.id !== 'string' || !event.id) return now;
+      return now.mode === 'place' && now.id === event.id ? now : { mode: 'place', id: event.id, turn: 0, mirror: null };
+    case 'turn':
+      if (now.mode !== 'place') return now;
+      return { ...now, turn: (((now.turn + (Number.isSafeInteger(event.by) ? event.by : 1)) % 4) + 4) % 4 };
+    case 'mirror': {
+      if (now.mode !== 'place') return now;
+      if (Object.hasOwn(event, 'axis')) {
+        const axis = MIRRORS.includes(event.axis) ? event.axis : null;
+        return { ...now, mirror: axis === now.mirror ? null : axis };
+      }
+      return { ...now, mirror: MIRRORS[(MIRRORS.indexOf(now.mirror) + 1) % MIRRORS.length] };
+    }
+    case 'result':
+      if (!event.accepted) return now;
+      if (event.kind === 'blueprint.copy' && now.mode === 'copy') return { mode: 'copy', corners: [] };
+      if (event.kind === 'blueprint.remove' && now.mode === 'place' && event.payload?.id === now.id) return { mode: 'copy', corners: [] };
+      return now;
+    case 'sync':
+      return now.mode === 'place' && !event.blueprints?.[now.id] ? { mode: 'copy', corners: [] } : now;
+    default: return now;
+  }
+}
+
+/** Achsenparalleler Quader zwischen zwei Zellen → { min, max, size: [w, h, d] } oder null. */
+export function selectionBox(a, b) {
+  const p = cellOf(a);
+  const q = cellOf(b);
+  if (!p || !q) return null;
+  const min = p.map((v, i) => Math.min(v, q[i]));
+  const max = p.map((v, i) => Math.max(v, q[i]));
+  return { min, max, size: max.map((v, i) => v - min[i] + 1) };
+}
+
+/** Name einer Blaupause wie sim/building.js: Rand entfernt, 1 bis 24 Zeichen, keine Steuerzeichen → Name oder null. */
+export function cleanName(name) {
+  if (typeof name !== 'string' || CONTROL_CHARS.test(name)) return null;
+  const out = name.trim();
+  return out.length >= 1 && [...out].length <= FREEFORM_LIMITS.name ? out : null;
+}
+
+/** Vorschlag für den Namen der nächsten Blaupause: „Bauwerk n“ mit der kleinsten freien Zahl. */
+export function blueprintName(blueprints) {
+  const used = new Set(Object.values(blueprints ?? {}).map((b) => b?.name));
+  let n = Object.keys(blueprints ?? {}).length + 1;
+  while (used.has(`Bauwerk ${n}`)) n++;
+  return `Bauwerk ${n}`;
+}
+
+/**
+ * Vorabprüfung einer Kopie, bevor sie gesendet wird: { ok, reason, from, to, size, blocks }.
+ * reason: 'corners' (noch keine zwei Ecken) · 'full' (schon 12) · 'edge' (Kante über 16) · 'empty' (nichts zu kopieren)
+ * · 'too_many' (über 2048 Blöcke) · null. getBlock(x, y, z) → blockId und skips (Set oder Funktion, blueprintSkips aus
+ * sim/building.js) sind wahlfrei; ohne getBlock bleibt blocks null und 'empty'/'too_many' entscheidet erst die Regel.
+ */
+export function copyCheck({ hand, blueprints, getBlock = null, skips = null } = {}) {
+  const now = freeformHand(hand);
+  const box = now.corners.length === 2 ? selectionBox(now.corners[0], now.corners[1]) : null;
+  const base = { from: box ? now.corners[0] : null, to: box ? now.corners[1] : null, size: box?.size ?? null, blocks: null };
+  if (!box) return { ...base, ok: false, reason: 'corners' };
+  if (Object.keys(blueprints ?? {}).length >= FREEFORM_LIMITS.blueprints) return { ...base, ok: false, reason: 'full' };
+  if (box.size.some((n) => n > FREEFORM_LIMITS.edge)) return { ...base, ok: false, reason: 'edge' };
+  if (typeof getBlock === 'function') {
+    const skip = typeof skips === 'function' ? skips : (id) => id === 'block.air' || !!skips?.has?.(id);
+    let blocks = 0;
+    for (let y = box.min[1]; y <= box.max[1]; y++) {
+      for (let z = box.min[2]; z <= box.max[2]; z++) {
+        for (let x = box.min[0]; x <= box.max[0]; x++) if (!skip(getBlock(x, y, z))) blocks++;
+      }
+    }
+    base.blocks = blocks;
+    if (!blocks) return { ...base, ok: false, reason: 'empty' };
+    if (blocks > FREEFORM_LIMITS.cells) return { ...base, ok: false, reason: 'too_many' };
+  }
+  return { ...base, ok: true, reason: null };
+}
+/** Sätze zu den Gründen aus copyCheck. */
+export const COPY_PROBLEMS = Object.freeze({
+  corners: 'Markiere zuerst zwei Ecken.',
+  full: 'Ihr habt schon zwölf Blaupausen. Löscht erst eine.',
+  edge: 'Höchstens 16 Blöcke je Kante. Wählt eine kleinere Ecke.',
+  empty: 'Zwischen den Ecken steht nichts, was sich kopieren lässt.',
+  too_many: 'Das sind mehr als 2048 Blöcke. Wählt einen kleineren Ausschnitt.',
+});
+
+/** Nutzdaten für blueprint.copy oder null (zwei Ecken, gültiger Name). */
+export function copyPayload(hand, name) {
+  const now = freeformHand(hand);
+  const clean = cleanName(name);
+  if (now.corners.length !== 2 || !clean) return null;
+  return { from: [...now.corners[0]], to: [...now.corners[1]], name: clean };
+}
+/** Nutzdaten für blueprint.place oder null. origin: kleinste Ecke nach der Umformung, die Partie nimmt die anvisierte freie Zelle. */
+export function placePayload(hand, origin) {
+  const now = freeformHand(hand);
+  const at = cellOf(origin);
+  if (now.mode !== 'place' || !at) return null;
+  return { id: now.id, origin: at, turn: now.turn, mirror: now.mirror };
+}
+
+const shapes = new WeakMap();      // blueprintCells → WeakMap(Blaupause → Map('turn|mirror' → { size, cells, shell }))
+/** Umgeformte Zellen mit sichtbarer Hülle, je Blaupause und Umformung einmal berechnet. Fehlerhafte Daten → null. */
+export function blueprintShape(blueprint, hand, blueprintCells) {
+  if (typeof blueprintCells !== 'function' || !blueprint || typeof blueprint !== 'object') return null;
+  const now = freeformHand(hand);
+  const turn = now.mode === 'place' ? now.turn : 0;
+  const mirror = now.mode === 'place' ? now.mirror : null;
+  if (!shapes.has(blueprintCells)) shapes.set(blueprintCells, new WeakMap());
+  const byPrint = shapes.get(blueprintCells);
+  if (!byPrint.has(blueprint)) byPrint.set(blueprint, new Map());
+  const cache = byPrint.get(blueprint);
+  const key = `${turn}|${mirror}`;
+  if (!cache.has(key)) {
+    let out = null;
+    try {
+      const { size, cells } = blueprintCells(blueprint, { turn, mirror });
+      const filled = new Set(cells.map(([x, y, z]) => `${x},${y},${z}`));
+      const open = ([x, y, z]) => [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]
+        .some(([a, b, c]) => !filled.has(`${x + a},${y + b},${z + c}`));
+      out = { size: [...size], cells, shell: cells.filter(open) };
+    } catch { out = null; }
+    cache.set(key, out);
+  }
+  return cache.get(key);
+}
+
+/**
+ * Marken für renderer.draw: Kopieren zeigt die markierten Ecken ('hit') und die acht Ecken des Quaders zur anvisierten Zelle
+ * ('adjacent'); Setzen zeigt die umgeformten Zielzellen ab aim.adjacent als eigene Geisterblöcke
+ * { pos, kind: 'ghost', blockId, mine: true, preview: true }. Über limit Zellen nur die gleichmäßig ausgedünnte Hülle und dazu
+ * die acht Ecken des Bauplatzes. aim = { hit, adjacent } wie das Ziel der Partie.
+ */
+export function freeformMarks({ hand, blueprints, aim = null, blueprintCells = null, limit = PREVIEW_MAX } = {}) {
+  const now = freeformHand(hand);
+  const corners = (box) => box ? [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) =>
+    [i ? box.max[0] : box.min[0], j ? box.max[1] : box.min[1], k ? box.max[2] : box.min[2]]))) : [];
+  if (now.mode === 'copy') {
+    const marks = now.corners.map((pos) => ({ pos: [...pos], kind: 'hit' }));
+    const end = now.corners.length === 2 ? now.corners[1] : now.corners.length === 1 ? cellOf(aim?.hit) : null;
+    const box = end ? selectionBox(now.corners[0], end) : null;
+    if (box && box.size.some((n) => n > 1)) {
+      const seen = new Set(marks.map(({ pos }) => pos.join(',')));
+      for (const pos of corners(box)) if (!seen.has(pos.join(','))) { seen.add(pos.join(',')); marks.push({ pos, kind: 'adjacent' }); }
+    }
+    return marks;
+  }
+  const origin = cellOf(aim?.adjacent);
+  const shape = origin ? blueprintShape(blueprints?.[now.id], now, blueprintCells) : null;
+  if (!shape) return [];
+  const all = shape.cells.length <= limit;
+  const pick = all ? shape.cells : shape.shell.length <= limit ? shape.shell
+    : Array.from({ length: limit }, (_, i) => shape.shell[Math.floor(i * shape.shell.length / limit)]);
+  const marks = pick.map(([x, y, z, blockId]) => ({ pos: [origin[0] + x, origin[1] + y, origin[2] + z], kind: 'ghost', blockId, mine: true, preview: true }));
+  if (!all) {
+    const box = { min: origin, max: origin.map((v, i) => v + shape.size[i] - 1) };
+    for (const pos of corners(box)) marks.push({ pos, kind: 'adjacent' });
+  }
+  return marks;
+}
+
+/** Bedarf gegen Bestand: [{ id, need, have, missing }] in der Reihenfolge von blueprintNeed. inventory = { items }. */
+export function needRows(blueprint, inventory, blueprintNeed = null) {
+  let need = {};
+  try {
+    need = typeof blueprintNeed === 'function' ? blueprintNeed(blueprint) ?? {}
+      : (blueprint?.cells ?? []).reduce((o, c) => ((o[c[3]] = (o[c[3]] ?? 0) + 1), o), {});
+  } catch { need = {}; }
+  const items = inventory?.items ?? {};
+  return Object.entries(need).map(([id, n]) => {
+    const have = Number.isFinite(items[id]) ? items[id] : 0;
+    return { id, need: n, have, missing: Math.max(0, n - have) };
+  });
+}
+
+/** Liste der Blaupausen für Tagebuch und HUD, älteste zuerst: [{ id, name, size, blocks, need, ready, by, tick }]. */
+export function blueprintRows(blueprints, inventory, blueprintNeed = null) {
+  return Object.values(blueprints ?? {}).filter((b) => b && typeof b.id === 'string')
+    .sort((a, b) => (a.tick ?? 0) - (b.tick ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .map((b) => {
+      const need = needRows(b, inventory, blueprintNeed);
+      return { id: b.id, name: String(b.name ?? b.id), size: Array.isArray(b.size) ? [...b.size] : null, blocks: Array.isArray(b.cells) ? b.cells.length : 0,
+        need, ready: need.every((r) => r.missing === 0), by: b.by ?? null, tick: b.tick ?? null };
+    });
+}
+
+/** Größe als Text: „5 × 4 × 6“ (Breite × Höhe × Tiefe). */
+export const sizeText = (size) => (Array.isArray(size) && size.length === 3 ? size.join(' × ') : '');
+/** Umformung als Text: „90° gedreht · an X gespiegelt“, ohne Umformung ''. */
+export function turnText(turn = 0, mirror = null) {
+  return [turn ? `${turn * 90}° gedreht` : '', MIRROR_NAME[mirror] ?? ''].filter(Boolean).join(' · ');
+}
+
+/**
+ * Anzeige der Gabe am HUD (hud.setFreeform): rein aus Hand, Blaupausen und Bestand.
+ *   Kopieren → { mode: 'copy', corners: 0–2, size (Quader zur zweiten oder anvisierten Ecke) | null, problem: Grund aus copyCheck | null, text }
+ *   Setzen   → { mode: 'place', id, name, size (nach Umformung), turn, mirror, blocks, missing: [{ id, n }], ready, text }
+ * helpers = { blueprintCells, blueprintNeed } aus sim/building.js (Parameter, damit Prüfungen Ersatz hereinreichen).
+ */
+export function freeformView({ hand, blueprints, inventory, aim = null, helpers = {} } = {}) {
+  const now = freeformHand(hand);
+  if (now.mode === 'place' && blueprints?.[now.id]) {
+    const bp = blueprints[now.id];
+    const shape = blueprintShape(bp, now, helpers.blueprintCells);
+    const size = shape?.size ?? (Array.isArray(bp.size) ? (now.turn % 2 ? [bp.size[2], bp.size[1], bp.size[0]] : [...bp.size]) : null);
+    const need = needRows(bp, inventory, helpers.blueprintNeed);
+    const missing = need.filter((r) => r.missing > 0).map(({ id, missing: n }) => ({ id, n }));
+    const name = String(bp.name ?? bp.id);
+    return { mode: 'place', id: now.id, name, size, turn: now.turn, mirror: now.mirror, blocks: Array.isArray(bp.cells) ? bp.cells.length : 0,
+      missing, ready: !missing.length, text: [name, sizeText(size), turnText(now.turn, now.mirror)].filter(Boolean).join(' · ') };
+  }
+  const corners = now.mode === 'copy' ? now.corners : [];
+  const end = corners.length === 2 ? corners[1] : corners.length === 1 ? cellOf(aim?.hit) : null;
+  const size = end ? selectionBox(corners[0], end).size : null;
+  const check = corners.length === 2 ? copyCheck({ hand: now, blueprints }) : null;
+  const problem = check && !check.ok ? check.reason : size && size.some((n) => n > FREEFORM_LIMITS.edge) ? 'edge'
+    : Object.keys(blueprints ?? {}).length >= FREEFORM_LIMITS.blueprints ? 'full' : null;
+  const text = corners.length === 0 ? 'Kopieren · erste Ecke setzen'
+    : corners.length === 1 ? `Kopieren · zweite Ecke setzen${size ? ` · ${sizeText(size)}` : ''}`
+      : `Kopieren · ${sizeText(size)} · Namen im Tagebuch vergeben`;
+  return { mode: 'copy', corners: corners.length, size, problem, text };
 }
 
 // ---------- Tastenführung offener Flächen ----------
@@ -586,6 +888,30 @@ style('glimmer-hud', `
 `);
 
 
+const FORM_EVENTS = { turn: () => ({ type: 'turn' }), mirror: () => ({ type: 'mirror' }), list: () => ({ type: 'journal' }),
+  copy: () => ({ type: 'copy' }), drop: () => ({ type: 'drop' }) };
+const FORM_ICONS = { turn: 'redo', mirror: 'mode', list: 'menu', copy: 'select', drop: 'clear' };
+const FORM_LABELS = { turn: ['Drehen', 'Vorlage eine Vierteldrehung drehen'], mirror: ['Spiegeln', 'Vorlage spiegeln: aus, an X, an Z'],
+  list: ['Vorlagen', 'Blaupausen im Tagebuch öffnen'], copy: ['Kopieren', 'Zwei neue Ecken zum Kopieren markieren'], drop: ['Ablegen', 'Freies Formen ablegen'] };
+
+style('glimmer-hud-freeform', `
+.glim-hud-form { flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 8px; white-space: normal; max-width: 100%; box-sizing: border-box;
+  border-left: 3px solid #b7e3ff; pointer-events: auto; }
+.glim-hud-form[hidden] { display: none; }
+.glim-hud-form-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.glim-hud-form-head b { font-size: 13px; color: #d9f0ff; }
+.glim-hud-form-text { font-size: 12px; color: rgba(255, 255, 255, .88); overflow-wrap: anywhere; }
+.glim-hud-form-note { font-size: 12px; color: #ffc9a8; }
+.glim-hud-form-note[hidden] { display: none; }
+.glim-hud-form-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+.glim .glim-hud-form-btns button { display: grid; place-items: center; align-content: center; gap: 1px; min-width: 48px; min-height: 48px; padding: 3px 4px;
+  border: 2px solid #262c25; border-radius: 0; color: var(--cream, #fff3d8); background: #49564a; box-shadow: inset 2px 2px #74816d, inset -2px -2px #324035;
+  font: 650 9.5px/1.05 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.glim .glim-hud-form-btns button[aria-pressed="true"] { box-shadow: var(--lit); }
+.glim-hud-form-btns svg { width: 18px; height: 18px; }
+.glim-hud-form-btns small { font-size: inherit; }
+`);
+
 export const ICONS = Object.freeze(Object.fromEntries(
   ['sun', 'rain', 'storm', 'snow', 'fog', 'energy', 'moon'].map((name) => [name, controlPath(name)])
 ));
@@ -593,7 +919,7 @@ const icon = (name, label = '') => h('span', { style: { display: 'contents' },
   html: `<svg class="glim-hud-ico" viewBox="-1 -1 10 10" shape-rendering="crispEdges" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${ICONS[name] || ''}</svg>` });
 const de = (n) => Math.round(n).toLocaleString('de-DE');
 
-export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal = null, items = itemDef } = {}) {
+export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal = null, onFreeform = null, items = itemDef } = {}) {
   const def = (id) => thingDef(blocks, id, items);
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
@@ -632,13 +958,27 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     type: 'button', dataset: { glimUi: '', act: 'journal' }, 'aria-keyshortcuts': 'J',
     onclick: () => { if (!gone) onJournal(); },
   }, 'Tagebuch', h('kbd', { 'aria-hidden': 'true' }, 'J')) : null;
-  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, date), h('div.glim-hud-row', energy, coins), journal, wait, mode, save);
+  // Freies Formen (15.5): Zeile mit Zustand und Bedienknöpfen, nur mit Zeiger oder Touch; Tastatur über das Tagebuch
+  const formText = h('span.glim-hud-form-text');
+  const formNote = h('span.glim-hud-form-note');
+  const formBtns = h('div.glim-hud-form-btns', { role: 'toolbar', 'aria-label': 'Freies Formen' });
+  const form = h('section.glim-hud-pill.glim-hud-form', { hidden: true, dataset: { glimUi: '', glimFreeform: '', mode: '' }, 'aria-label': 'Freies Formen' },
+    h('div.glim-hud-form-head', h('b', 'Freies Formen'), formText), formNote, formBtns);
+  formBtns.addEventListener('mousedown', (e) => e.preventDefault());       // kein Fokus: Tasten bleiben beim Spiel
+  formBtns.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-act]');
+    if (!b || gone || typeof onFreeform !== 'function') return;
+    e.preventDefault();
+    onFreeform(FORM_EVENTS[b.dataset.act]());
+  });
+  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, date), h('div.glim-hud-row', energy, coins), journal, form, wait, mode, save);
   const hintKbd = h('kbd');
   const hintCtl = h('span.glim-hud-hint-ctl', h('i', { 'aria-hidden': 'true' }), h('span'));
   const hintText = h('b');
   const hint = h('div.glim-hud-hint', { hidden: true, role: 'status', dataset: { glimHint: '', control: '', text: '' } }, hintKbd, hintCtl, hintText);
   const rest = h('div.glim-rest', { hidden: true, dataset: { glimRest: '', self: 'false', other: 'false' } });
   let step = null;             // { el, view, timer, fresh }
+  let formKey = null;
   let suggest = false;
   let hintNow = null;          // { text, control }
   let shown = { energy: null, coins: null, date: null, rest: null };   // zuletzt gezeichnete Werte (je Bild gerufen: nichts doppelt)
@@ -813,9 +1153,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       target = ziel && (ziel.mode === 'break' || ziel.mode === 'place') ? { ...ziel } : null;
       drawTarget();
     },
-    setStatus(text) {
+    setStatus(text, kind = null) {
       if (gone) return;
-      const msg = reasonText(text);
+      const msg = reasonText(text, kind);
       clearTimeout(statusTimer);
       timers.delete(statusTimer);
       if (!msg) { status.classList.remove('is-on'); return; }
@@ -925,6 +1265,29 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
         hint.setAttribute('aria-label', control ? `${HINT_NAME[control]} (${hintKey(control)}): ${text}` : text);
       }
       drawTarget();
+    },
+    setFreeform(view) {
+      if (gone) return;
+      const v = view && (view.mode === 'copy' || view.mode === 'place') ? view : null;
+      const key = v ? JSON.stringify(v) : null;
+      if (key === formKey) return;
+      formKey = key;
+      form.hidden = !v;
+      form.dataset.mode = v?.mode || '';
+      if (!v) { formBtns.replaceChildren(); return; }
+      Object.assign(form.dataset, { id: v.id || '', turn: String(v.turn ?? ''), mirror: v.mirror || '', corners: String(v.corners ?? ''),
+        ready: String(v.mode === 'place' ? !!v.ready : true), problem: v.problem || '' });
+      formText.textContent = v.text || '';
+      const missing = v.mode === 'place' && v.missing?.length
+        ? `Es fehlen ${v.missing.map(({ id, n }) => `${n} × ${def(id)?.name || id}`).join(', ')}` : '';
+      formNote.textContent = missing || (v.problem ? COPY_PROBLEMS[v.problem] || '' : '');
+      formNote.hidden = !formNote.textContent;
+      const acts = v.mode === 'place' ? ['turn', 'mirror', 'list', 'copy', 'drop'] : [...(v.corners ? ['copy'] : []), 'list', 'drop'];
+      formBtns.replaceChildren(...acts.map((act) => h('button', {
+        type: 'button', tabIndex: -1, dataset: { act }, 'aria-label': FORM_LABELS[act][1],
+        'aria-pressed': act === 'mirror' ? String(!!v.mirror) : null,
+      }, h('span', { style: { display: 'contents' }, html: `<svg viewBox="-1 -1 10 10" shape-rendering="crispEdges" aria-hidden="true">${controlPath(FORM_ICONS[act])}</svg>` }),
+      h('small', FORM_LABELS[act][0]))));
     },
     showSummary(m) {
       if (gone) return () => {};
