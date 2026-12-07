@@ -1,0 +1,222 @@
+{
+  "address": "http://127.0.0.1:8022",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/5berg",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "chromium": "159.0.8154.6",
+  "pixels": {
+    "size": [
+      900,
+      650
+    ],
+    "violet": {
+      "tag": [
+        0,
+        0,
+        0
+      ],
+      "nacht": [
+        138,
+        218,
+        150
+      ],
+      "friedlich": [
+        0,
+        0,
+        0
+      ],
+      "lichtsaat": [
+        147,
+        0,
+        173
+      ],
+      "aufgenommen": [
+        144,
+        216,
+        151
+      ]
+    },
+    "abweichendGegenNacht": {
+      "friedlich": {
+        "pixels": 23390,
+        "box": [
+          66,
+          263,
+          841,
+          422
+        ]
+      },
+      "lichtsaat": {
+        "pixels": 302704,
+        "box": [
+          0,
+          3,
+          899,
+          649
+        ]
+      }
+    }
+  },
+  "zeichenzeit": {
+    "bilder": 120,
+    "runden": 3,
+    "rounds": [
+      {
+        "mit": {
+          "frames": 120,
+          "shadows": [
+            3
+          ],
+          "cpu": {
+            "median": 0.3,
+            "p90": 0.8,
+            "mean": 0.35
+          },
+          "gpu": {
+            "median": 0.3,
+            "p90": 0.8,
+            "mean": 0.356
+          },
+          "triangles": 34359
+        },
+        "ohne": {
+          "frames": 120,
+          "shadows": [
+            0
+          ],
+          "cpu": {
+            "median": 0.3,
+            "p90": 0.8,
+            "mean": 0.401
+          },
+          "gpu": {
+            "median": 0.3,
+            "p90": 0.8,
+            "mean": 0.412
+          },
+          "triangles": 34143
+        }
+      },
+      {
+        "mit": {
+          "frames": 120,
+          "shadows": [
+            3
+          ],
+          "cpu": {
+            "median": 0.3,
+            "p90": 0.9,
+            "mean": 0.456
+          },
+          "gpu": {
+            "median": 0.3,
+            "p90": 0.9,
+            "mean": 0.464
+          },
+          "triangles": 34359
+        },
+        "ohne": {
+          "frames": 120,
+          "shadows": [
+            0
+          ],
+          "cpu": {
+            "median": 0.3,
+            "p90": 0.8,
+            "mean": 0.399
+          },
+          "gpu": {
+            "median": 0.3,
+            "p90": 0.8,
+            "mean": 0.406
+          },
+          "triangles": 34143
+        }
+      },
+      {
+        "mit": {
+          "frames": 120,
+          "shadows": [
+            3
+          ],
+          "cpu": {
+            "median": 0.3,
+            "p90": 0.8,
+            "mean": 0.358
+          },
+          "gpu": {
+            "median": 0.3,
+            "p90": 0.8,
+            "mean": 0.362
+          },
+          "triangles": 34359
+        },
+        "ohne": {
+          "frames": 120,
+          "shadows": [
+            0
+          ],
+          "cpu": {
+            "median": 0.2,
+            "p90": 0.4,
+            "mean": 0.283
+          },
+          "gpu": {
+            "median": 0.2,
+            "p90": 0.4,
+            "mean": 0.288
+          },
+          "triangles": 34143
+        }
+      }
+    ],
+    "cpuMedianMs": {
+      "mit": 0.3,
+      "ohne": 0.3
+    },
+    "gpuMedianMs": {
+      "mit": 0.3,
+      "ohne": 0.3
+    }
+  },
+  "zweiProfile": {
+    "verbindungMs": 345,
+    "roles": [
+      "host",
+      "guest"
+    ],
+    "ersteListe": [
+      [
+        "-11,19,6",
+        "-14,19,5",
+        "-8,19,5"
+      ],
+      [
+        "-11,19,6",
+        "-14,19,5",
+        "-8,19,5"
+      ]
+    ],
+    "kopf": {
+      "worldId": "w-660l111a20596q",
+      "rev": 4,
+      "hash": "f82bc18cbc60f2f72be1b46431a95898f492f810b570778d24c88626bf00bcc2"
+    },
+    "welt": {
+      "name": "schattennacht.glimmertal.world",
+      "worldId": "w-660l111a20596q",
+      "bytes": 379504
+    }
+  },
+  "konsole": {
+    "meldungen": 0,
+    "verschiedene": 0,
+    "beispiele": []
+  },
+  "ergebnis": {
+    "bestanden": 28,
+    "fehlgeschlagen": 0,
+    "fehler": 0
+  }
+}

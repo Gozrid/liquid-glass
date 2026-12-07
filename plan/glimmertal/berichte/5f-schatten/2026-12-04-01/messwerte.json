@@ -1,0 +1,18 @@
+{
+  "address": "http://127.0.0.1:8002",
+  "node": "v26.13.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "chromium": "159.0.8154.6",
+  "error": "TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.",
+  "console": {
+    "verdichtet": "07.12.2026 (5F-Schatten): Die Originaldatei hatte 614031 Bytes, davon 606600 Bytes in 1800 gleichlautenden Konsoleneinträgen. Hier jede Meldung einmal mit Anzahl.",
+    "meldungen": 1800,
+    "verschiedene": [
+      {
+        "anzahl": 1800,
+        "text": "5f-schatten-2026-12-04-01: pageerror: Cannot read properties of undefined (reading 'size')\nTypeError: Cannot read properties of undefined (reading 'size')\n    at shadowPropsOf (http://127.0.0.1:8002/assets/js/os/store/apps/glimmer/hof.js:163:28)\n    at frame (http://127.0.0.1:8002/assets/js/os/store/apps/glimmer/play.js:1051:23)"
+      }
+    ]
+  }
+}

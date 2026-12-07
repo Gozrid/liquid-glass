@@ -58,7 +58,7 @@ import { withStory, chapterView, storyView } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE, daySystem, calendarOf, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, dateOf } from './hof.js';
+import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -135,6 +135,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const withAltwald = placement && !basePlaces.some(({ place }) => place.id === altwald.id)
     ? [...basePlaces, { origin: placement.origin, place: altwald }] : basePlaces;
   const places = [...withAltwald, ...regions.filter((region) => !withAltwald.some(({ place }) => place.id === region.place.id))];
+  const farmPlace = places.find(({ place }) => place.id === 'weidenhang');   // Ortsbox des Hofs für die Schatten (hof.js)
   const moor = regions.find(({ place }) => place.id === 'daemmermoor');
   const world = createWorld({ meta, places, blocks, edits: checkpoint.blockEdits });
   const anchors = world.anchors().filter((a) => world.inBounds(...a.pos));
@@ -209,6 +210,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let people = [];
   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
   let propsDay = -1;
+  let shadowProps = null;
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
   let stopAsked = false;          // rest.stop ist unterwegs
   let morningEnergy = null;       // Kraft der eigenen Figur direkt nach dem Wecken (für die Morgenkarte)
@@ -245,6 +247,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
+    if (touched.has('field') || delta.blocks?.length) shadowProps = null;
     if (!rec.rest[actorId]) stopAsked = false;
     if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
     if (journal.isOpen() && ['story', 'ability', 'storySettings', 'inventory', 'villageQuest'].some((name) => touched.has(name))) refreshJournal();
@@ -1044,6 +1047,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const lastPose = buffer[buffer.length - 1];
     const part = host ? (running ? Math.min(1, acc / TICK) : 0) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
     const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];
+    if (shadowsAtNight(rec, minute)) {
+      shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });
+      props.push(...shadowProps);
+    }
     const moorFog = moor && !rec.story.daemmermoor?.done?.includes('moorlichter')
       && me.pos.every((n, i) => n >= moor.origin[i] && n < moor.origin[i] + moor.place.size[i]);
     const weather = moorFog ? { kind: 'fog', strength: 1 } : date ? { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 } : null;
@@ -1109,6 +1116,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       poseTick = -1;
       buffer.length = 0;
       fixedProps = null;
+      shadowProps = null;
       stopAsked = false;
       hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
       water.changed(null);

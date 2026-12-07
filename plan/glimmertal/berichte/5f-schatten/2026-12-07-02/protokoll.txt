@@ -1,0 +1,29 @@
+OK   WebGL 2 zeichnet die Hofszene
+OK   Tag (12:00): kein Schatten über den drei Beeten — Schatten über []
+FAIL Nacht (22:00): je ein Schatten über allen drei freien Beeten — Schatten über []
+OK   „Friedlich“: kein Schatten — Schatten über []
+FAIL „Friedlich“ aus: die drei Schatten sind zurück — Schatten über []
+FAIL Lichtsaat bei -10,20,8: Schatten über -11,19,6 verschwindet, die fernen bleiben — Schatten über []
+FAIL Lichtsaat aufgenommen: Schatten über -11,19,6 kehrt zurück — Schatten über []
+FAIL Pixelmaß: nachts mit Schatten deutlich mehr violette Pixel als bei „Friedlich“ und am Tag — {"tag":0,"nacht":0,"friedlich":0,"lichtsaat":0,"aufgenommen":0}
+FAIL Pixelmaß: „Friedlich“ ändert gegenüber der Schattennacht eine sichtbare Fläche — {"pixels":0,"box":null}
+OK   Pixelmaß: Lichtsaat ändert weniger als „Friedlich“ (nur ein Schatten fort, dazu der Lichtblock) — {"pixels":306048,"box":[0,10,899,649]}
+OK   Messrunde 1: Schatten aus — Schatten über []
+FAIL Messrunde 1: Schatten wieder an — Schatten über []
+OK   Messrunde 2: Schatten aus — Schatten über []
+FAIL Messrunde 2: Schatten wieder an — Schatten über []
+OK   Messrunde 3: Schatten aus — Schatten über []
+FAIL Messrunde 3: Schatten wieder an — Schatten über []
+FAIL Zeichenzeit gemessen: drei Schatten in jedem Bild der Messung mit, keiner ohne — {"cpu":{"mit":0.2,"ohne":0.2},"gpu":{"mit":0.2,"ohne":0.2}}
+OK   Zwei Profile verbinden sich über die Lobby — 328 ms
+OK   Rollen: A Gastgeberin, B Gast — host,guest
+FAIL Nacht nach der Verbindung: beide Profile zeigen dieselben drei Schattenzellen in derselben Reihenfolge — A [] · B []
+OK   Gastgeberin setzt Lichtsaat — {"actionId":1,"accepted":true,"reason":null,"rev":2}
+FAIL Lichtsaat der Gastgeberin: Schatten über -11,19,6 verschwindet auf beiden Profilen — A [] · B []
+OK   Gastgeberin nimmt Lichtsaat auf — {"actionId":2,"accepted":true,"reason":null,"rev":3}
+FAIL Lichtsaat aufgenommen: beide Profile zeigen wieder dieselben drei Schatten — A [] · B []
+OK   Gast schaltet „Friedlich“ ein — {"actionId":1,"accepted":true,"reason":null,"rev":5}
+OK   „Friedlich“ vom Gast: kein Schatten auf beiden Profilen — A [] · B []
+OK   Beide Profile tragen am Ende denselben Stand — {"worldId":"w-06395h2g5x732c","rev":5,"hash":"f485b2c2e5045b0f6a68a72e04f9172d1202377af211664144a8381b2f64d69a"}
+Konsole: nichts Unerwartetes
+== 14 bestanden, 13 fehlgeschlagen
