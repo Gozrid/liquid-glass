@@ -12,7 +12,8 @@
 // debug.look aus, die Uhr für das Fest stellt debug.setClock der Gastgeberin vor (wie 3i-fest). Wege, Aktionen, Tagebuch,
 // Abspann, Dorf-Dialog, Sichern, Export und Einladung laufen über die Bedienung (Tasten, Mausklicks, Knöpfe).
 //
-// Nur für die Entwicklung: GLIMMER_6I_OHNE_KAMPF=1 lässt Station 3 aus, GLIMMER_6I_BIS=<n> endet nach Station n.
+// Nur für die Entwicklung: GLIMMER_6I_OHNE_KAMPF=1 lässt Station 3 aus, GLIMMER_6I_BIS=<n> endet nach Station n,
+// GLIMMER_6I_AB=8 geht nach dem Store gleich zur neuen Welt.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { BASE, PLAN, ROOT, WHERE, assertServer, desktop, inRegistry, mod, openProfile, runDir, shippedParts, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, newWorld, sameLive, ses, stateIs, way } from './1i-licht-mess.mjs';
 import { openSaved, panel, records } from './2i-hof-hilfen.mjs';
-import { aimCell, chooseGift, closeJournal, command, confirmed, creditsSeen, journal, journalAction, lookAt, node, openJournal,
+import { aimCell, approach, chooseGift, closeJournal, command, confirmed, creditsSeen, journal, journalAction, lookAt, node, openJournal,
   statusText, stride, useAt, wait, watchCredits } from './6i-hilfen.mjs';
 
 await assertServer();
@@ -46,6 +47,7 @@ const portable = (text) => String(text).replaceAll(os.homedir(), '~');
 const metrics = { address: BASE, checkout: WHERE, node: process.version, platform: `${os.platform()} ${os.arch()}`, connections: [], walked: [],
   heads: [], stations: {} };
 const until = Number(process.env.GLIMMER_6I_BIS || 9);
+const from = Number(process.env.GLIMMER_6I_AB || 1);
 const shots = [];
 const shot = async (p, label) => { await p.shot(path.join(run.dir, label + '.png')); shots.push(label + '.png'); };
 const check = (name, value, extra = '') => {
@@ -517,6 +519,7 @@ try {
   metrics.stations.store = { version: '0.95', files: shippedParts().length + 1 };
   await shot(a, '01-store');
 
+  if (from <= 7) { // Stationen 2 bis 7 hängen aneinander; Station 8 beginnt mit einer neuen Welt
   // 3 · Finale im Kampf (eigene Welt)
   if (!process.env.GLIMMER_6I_OHNE_KAMPF) {
     await importWorld(a, '6i-kampf.glimmertal.world', fight.text);
@@ -690,6 +693,8 @@ try {
   metrics.stations.musterwelt = { saved: last, kept, rev: state.rev, hash };
   if (until < 8) throw Object.assign(new Error('Ende nach Station ' + until), { planned: true });
 
+  }
+
   // 8 · Neue Welt mit Generator 2: Hof, Prolog, Schatzkiste und Inschrift
   await newWorld(a, '6I – Neue Wildnis');
   await pair(a, b);
@@ -714,8 +719,8 @@ try {
   }, meta);
   const aKey = await dbg(a, (d) => d.actorId);
   const lootBefore = await inventoryOf(a, aKey);
-  await stride(a, center(ruin.cache), { near: 2.2, log: metrics.walked });
-  await useAt(a, ruin.cache, 'cache.open');
+  const atCache = await approach(a, ruin.cache, { log: metrics.walked });
+  await useAt(a, ruin.cache, 'cache.open', atCache.point);
   const found = await statusText(a);
   assert.match(found, /^Gefunden: /);
   await shot(a, '08-schatzkiste');
@@ -726,7 +731,8 @@ try {
     const items = await inventoryOf(p, aKey);
     for (const [id, n] of loot) assert.equal(items[id] ?? 0, (lootBefore[id] ?? 0) + n, `Beute ${id}`);
   }
-  await useAt(a, ruin.inscription, 'lore.read');
+  const atStone = await approach(a, ruin.inscription, { log: metrics.walked });
+  await useAt(a, ruin.inscription, 'lore.read', atStone.point);
   const reading = await statusText(a);
   const loreId = loreAt(meta.seed, ruin.inscription, 2);
   const box = await a.page.evaluate((w) => {

@@ -131,6 +131,31 @@ export async function aimCell(p, cell, point = [cell[0] + 0.5, cell[1] + 0.5, ce
   if (!hit) throw new Error(`Ziel ${cell} nicht im Bild: ${JSON.stringify(await dbg(p, (d) => ({ hit: d.target(), pos: d.me().pos })))}`);
 }
 
+/**
+ * Sucht einen Platz neben einer Zelle, von dem aus das gezeichnete Bild sie trifft (Mauern einer Ruine verdecken je nach
+ * Weltstartwert eine Seite). Probiert die Nachbarspalten im Abstand 1 bis 2, die nächsten zuerst, und je Platz die Oberseite
+ * und die zugewandte Seite der Zelle. → { spot, point } Wirft, wenn kein Platz taugt.
+ */
+export async function approach(p, cell, { log = null } = {}) {
+  const me = await dbg(p, (d) => d.me().pos);
+  const spots = [];
+  for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) if (dx || dz) spots.push([dx, dz]);
+  spots.sort((u, v) => (Math.hypot(...u) - Math.hypot(...v))
+    || (Math.hypot(cell[0] + u[0] + 0.5 - me[0], cell[2] + u[1] + 0.5 - me[2]) - Math.hypot(cell[0] + v[0] + 0.5 - me[0], cell[2] + v[1] + 0.5 - me[2])));
+  const tried = [];
+  for (const [dx, dz] of spots) {
+    const way = await stride(p, [cell[0] + dx + 0.5, cell[1], cell[2] + dz + 0.5], { near: 0.5, log }).catch(() => null);
+    if (!way) continue;
+    const side = [cell[0] + 0.5 + Math.sign(dx) * 0.45, cell[1] + 0.5, cell[2] + 0.5 + Math.sign(dz) * 0.45];
+    for (const point of [[cell[0] + 0.5, cell[1] + 0.95, cell[2] + 0.5], side]) {
+      await lookAt(p, point);
+      if (await wait(p, (d, c) => d.target()?.hit?.join() === c.join(), cell, 1500)) return { spot: [dx, dz], point };
+    }
+    tried.push([dx, dz, await dbg(p, (d) => d.target()?.hit ?? null)]);
+  }
+  throw new Error(`Kein Platz mit freiem Blick auf ${cell}: ${JSON.stringify(tried)}`);
+}
+
 /** Wartet auf das Ergebnis der eigenen Aktion, die input auslöst. → Ergebnis */
 export async function confirmed(p, input, { accept = true } = {}) {
   const previous = await dbg(p, (d) => d.lastResult()?.actionId ?? -1);
