@@ -1,0 +1,59 @@
+{
+  "dayLength": null,
+  "constants": {
+    "TICKS_PER_MINUTE": 14,
+    "DAY_START": 360,
+    "DAY_MINUTES": 1200,
+    "DAY_TICKS": 16800
+  },
+  "timeOf": {
+    "n": 31026,
+    "sha256": "3b8eaa35de05424926d9c91b2c33e1565fb353cbc3384b1c8bb4ed0e548c2507"
+  },
+  "tickAt": {
+    "n": 4320,
+    "sha256": "5f788c1c03fbd916a2424522994feb7eecac2da3230672f379b68366e2ddb5d8"
+  },
+  "calendarOf": {
+    "n": 200,
+    "sha256": "41f9a206c899e1d0d27f3f813f00eaebd610369539d1751a0f734fe359683e73"
+  },
+  "village": {
+    "n": 21600,
+    "sha256": "0e21e3c6fe99584482c789ae64ef1f222ac075160385e190de057965aba09f03"
+  },
+  "festival": {
+    "n": 7840,
+    "sha256": "4311128f385dc1e26ad46843136b2e21a9c39460f2239a7d78ffbbc85a886910"
+  },
+  "hof": {
+    "tick": 50800,
+    "revisions": 16,
+    "hashes": [
+      {
+        "hash": "60668f865c16eed8ac87b2ea1caf5b9031462c498202261e98e81ede1ad45c6b",
+        "water": "w55-3032689b"
+      },
+      {
+        "hash": "34b6255ede04801754f7c1649a3a141acd79f76da283aca6ed2c255f51d11de4",
+        "water": "w55-3032689b"
+      },
+      {
+        "hash": "04580758fa46246d74be468119facd661da2f489bd06c54cbe87740d0a4925d9",
+        "water": "w55-3032689b"
+      },
+      {
+        "hash": "ef0ad1af7bbb996f022e48a1351400311cf14fb71bc5f6e34a7ffd7d034104d0",
+        "water": "w55-3032689b"
+      },
+      {
+        "hash": "acc16214fe46344b2a59649a28d505e53794c4b33492ad5b659de43bdeb1078e",
+        "water": "w55-3032689b"
+      },
+      {
+        "hash": "642aea0c5aa0fd8d1e50aefff5c533f5f078fa81013b2055b8c5497bb0aae1dd",
+        "water": "w55-3032689b"
+      }
+    ]
+  }
+}
