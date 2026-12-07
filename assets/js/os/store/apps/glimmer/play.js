@@ -106,6 +106,7 @@ const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'sideStory'];
 const COMBAT_RECORDS = ['creature', 'fight'];   // 7K: Wesen und Kampfstand der Figuren
+const PET_STEP = 0.05;           // 7F: Blöcke Weg, ab denen ein Glimmerwesen die Richtung seiner Figur übernimmt
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
   'blueprint', 'cache', 'lore', 'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal',
   'world',                            // 7N: world.info trägt die Tageslänge (Uhr der Welt auf beiden Geräten)
@@ -807,8 +808,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   // Glimmerwesen folgen ihrer Figur als Darstellung (sim/farm.js · petProps), wilde stehen nachts nach dem Finale über reifen
   // Glimmerpflanzen. „Benutzen“ fragt farmUseOf vor hof.js · useOf (useNow), Regeln farmExtraRules.
   let pets = [];                  // Glimmerwesen im Bild, je Bild neu
+  // Ein Wesen steht rechts hinter seiner Figur (petPose). Drehte es mit jedem Blick mit, bliebe es immer im Rücken, und die
+  // eigene Figur könnte es nie ansehen (Mitbringsel nehmen, streicheln). Seine Richtung folgt deshalb nur dem Weg der Figur:
+  // Steht sie, bleibt das Wesen, wo es ist, und sie kann sich zu ihm umdrehen.
+  const petHeading = new Map();   // Figur → { pos, yaw } beim letzten Schritt
+  function petYaw(id, pos, yaw) {
+    const last = petHeading.get(id);
+    if (!last || Math.hypot(pos[0] - last.pos[0], pos[2] - last.pos[2]) > PET_STEP) { petHeading.set(id, { pos: [...pos], yaw }); return yaw; }
+    return last.yaw;
+  }
   function petsAt(poses) {
-    const figures = Object.entries(poses).map(([id, p]) => ({ id, pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw,
+    const figures = Object.entries(poses).map(([id, p]) => ({ id, pos: p.pos, yaw: petYaw(id, p.pos, id === actorId ? look.yaw : p.yaw),
       ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}) }));
     return [...petProps({ records: rec, actors: figures, tick: lastTick }), ...wildPetProps({ records: rec, tick: lastTick })];
   }

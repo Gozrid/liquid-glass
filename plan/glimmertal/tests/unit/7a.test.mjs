@@ -191,6 +191,29 @@ test('7F · play.js: farmExtraRules, Sammlung pet, farmUseOf vor useOf, Saat nac
   assert.match(PLAY, /sowSeasons\(cropOfSeed\(id\)\)\.includes\(season\)/);
 });
 
+test('7F · das eigene Glimmerwesen lässt sich ansehen: seine Richtung folgt dem Weg der Figur, nicht ihrem Blick', async () => {
+  const { petPose } = await import(mod('glimmer/content/farm.js'));
+  const { petAt } = await import(mod('glimmer/sim/farm.js'));
+  // Mit dem Blick als Richtung steht das Wesen stets im Rücken: kein Blick der eigenen Figur trifft es (Fehler im Browser gefunden)
+  const owner = [0, 20, 0];
+  const eye = [0, 21.62, 0];
+  const ray = (yaw, pitch) => [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
+  let hits = 0;
+  for (let k = 0; k < 72; k++) {
+    const yaw = (k / 72) * 2 * Math.PI;
+    const pet = { id: 'pet.fox', pos: petPose({ pos: owner, yaw }, 100, 'pet.fox').pos };
+    for (let p = -12; p <= 0; p++) if (petAt({ eye, dir: ray(yaw, p / 8), limit: 5, pets: [pet] })) hits += 1;
+  }
+  assert.equal(hits, 0, 'mit dem Blick mitgedreht: nie im Blick');
+  // Bleibt die Richtung stehen (Figur steht), trifft der Blick zum Wesen hin
+  const still = petPose({ pos: owner, yaw: 0 }, 100, 'pet.fox').pos;
+  const dx = still[0] - eye[0], dy = still[1] + 0.3 - eye[1], dz = still[2] - eye[2];
+  const toward = [Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz))];
+  assert.ok(petAt({ eye, dir: ray(...toward), limit: 5, pets: [{ id: 'pet.fox', pos: still }] }), 'stehendes Wesen im Blick');
+  assert.match(PLAY, /yaw: petYaw\(id, p\.pos, id === actorId \? look\.yaw : p\.yaw\)/, 'Partie: Richtung des Wesens nach dem Weg');
+  assert.match(PLAY, /const PET_STEP = /);
+});
+
 test('7F · Säen, Düngen, Glimmerwesen gewinnen, streicheln, Mitbringsel: ein Klang, auf beiden Geräten gleich', () => {
   const state = placed({ hour: 22, kit: KIT_7F });
   state.records.story.finale = { step: 'frei', done: ['start', 'ballon', 'aufstieg', 'inseln', 'krone', 'vereint', 'gabe', 'abspann'] };
