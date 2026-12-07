@@ -1,0 +1,32 @@
+GLIMMER_UPDATE_PORT=8041 node plan/glimmertal/tests/browser/3i-update.mjs a61018f8b5fbda08428716fefd204ed4f42f735e 48256eff1d3e2fa5455f631ee4c6c8dfdc3ab5e5
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q
+OK   Version 0.9 im leeren Profil aus dem lokalen Store installiert
+OK   Version 0.9 im leeren Profil aus dem lokalen Store installiert
+OK   0.9: Store-Dateiliste und alle Cache-Inhalte stimmen mit dem Ausgangsstand überein — {"files":83,"catalogMatches":true,"failures":[]}
+OK   0.9: neue Welt über die Lobby zu zweit eröffnet
+OK   0.9: neue Welt hat den Inhaltsstand des Ausgangspakets
+OK   0.9: erzeugte Welt enthält die bestätigte Änderung
+     Store vor der Suche: {"installed":"0.9","catalog":"1.0"}
+OK   Store lädt Katalog 1.0, installierte Fassung bleibt bis zum Update 0.9 — {"installed":"0.9","catalog":"1.0"}
+OK   Store bietet installierter Version 0.9 das Update auf 1.0 an — {"installed":"0.9","catalog":"1.0"}
+     Store vor der Suche: {"installed":"0.9","catalog":"1.0"}
+OK   Store lädt Katalog 1.0, installierte Fassung bleibt bis zum Update 0.9 — {"installed":"0.9","catalog":"1.0"}
+OK   Store bietet installierter Version 0.9 das Update auf 1.0 an — {"installed":"0.9","catalog":"1.0"}
+OK   1.0: alle Paketdateien sind in beiden Profilen offline bytegenau vorhanden — [{"files":95,"catalogMatches":true,"failures":[]},{"files":95,"catalogMatches":true,"failures":[]}]
+OK   Server ist vor dem Neustart vollständig beendet
+OK   1.0: offline aus installiertem Store-Eintrag gestartet
+OK   1.0: offline aus installiertem Store-Eintrag gestartet
+OK   1.0: vollständiger und bytegenauer Cache bleibt in beiden Profilen über den Offline-Neustart erhalten — [{"files":95,"catalogMatches":true,"failures":[]},{"files":95,"catalogMatches":true,"failures":[]}]
+OK   1.0: Welt mit identischer Kennung und Name in der Weltliste
+OK   1.0: bereits gespeicherte Welt ohne Server zu zweit eröffnet
+OK   1.0: beide Renderer laden den Mesh-Worker ohne Server
+OK   1.0: alte Welt auf Inhaltsstand 5 gebracht
+OK   1.0: alle neuen Kapitel, Anker und Ortsursprünge liegen in der Offline-Partie vor — ["altwald","daemmermoor","finale","folgejahr","kammgebirge","prolog","spiegelsee"]
+OK   1.0: alte Welt samt Saatwert und bestätigter Blockänderung erhalten — {"id":"w-082q6v1g29333e","rev":5,"seed":4182041483,"content":5,"block":"block.plank","savedPlaces":["weidenhang","stollen","lindhain","altwald"],"villageAnchors":["door.anselm","door.brannik","door.fabius","door.gerda","door.hedda","door.jorin","door.lotte","door.mira","door.ole","door.pim","door.rosweth","door.selma","market","spawn.1","spawn.2","work.anselm","work.brannik","work.fabius","work.gerda","work.hedda","work.jorin","work.lotte","work.mira","work.ole","work.pim","work.rosweth","work.selma"],"anchoredPlaces":["altwald","daemmermoor","himmelsinseln","kammgebirge","lindhain","spiegelsee","stollen","weidenhang"],"chapters":["altwald","daemmermoor","finale","folgejahr","kammgebirge","prolog","spiegelsee"],"storyPlace":{"daemmermoor":{"origin":[-36,12,16]},"himmelsinseln":{"origin":[22,12,-60]},"kammgebirge":{"origin":[13,8,32]},"spiegelsee":{"origin":[-12,12,32]}}}
+OK   1.0: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten
+OK   1.0: alte Welt auf Inhaltsstand 5 gebracht
+OK   1.0: alle neuen Kapitel, Anker und Ortsursprünge liegen in der Offline-Partie vor — ["altwald","daemmermoor","finale","folgejahr","kammgebirge","prolog","spiegelsee"]
+OK   1.0: alte Welt samt Saatwert und bestätigter Blockänderung erhalten — {"id":"w-082q6v1g29333e","rev":5,"seed":4182041483,"content":5,"block":"block.plank","savedPlaces":["weidenhang","stollen","lindhain","altwald"],"villageAnchors":["door.anselm","door.brannik","door.fabius","door.gerda","door.hedda","door.jorin","door.lotte","door.mira","door.ole","door.pim","door.rosweth","door.selma","market","spawn.1","spawn.2","work.anselm","work.brannik","work.fabius","work.gerda","work.hedda","work.jorin","work.lotte","work.mira","work.ole","work.pim","work.rosweth","work.selma"],"anchoredPlaces":["altwald","daemmermoor","himmelsinseln","kammgebirge","lindhain","spiegelsee","stollen","weidenhang"],"chapters":["altwald","daemmermoor","finale","folgejahr","kammgebirge","prolog","spiegelsee"],"storyPlace":{"daemmermoor":{"origin":[-36,12,16]},"himmelsinseln":{"origin":[22,12,-60]},"kammgebirge":{"origin":[13,8,32]},"spiegelsee":{"origin":[-12,12,32]}}}
+OK   1.0: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten
+Konsole: nichts Unerwartetes
+== 26 bestanden, 0 fehlgeschlagen
