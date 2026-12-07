@@ -1,0 +1,12 @@
+Aufruf: env -u HEADED GLIMMER_7Q_PORT=8041 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7q.mjs (Stationen wechsel2 bis fest)
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD bb38e86 · Glimmertal 1.0
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 ohne Fenster, stumm, zwei frische Store-Profile · Dauer 11 s
+OK   Store · A: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+     Entwicklung: Beginn bei wechsel2 mit 11-finale.glimmertal.world (Revision 135)
+     — Station wechsel2
+OK   Rollenwechsel wechsel2 · B öffnet als Gastgeberin denselben Fingerabdruck, Figuren gebunden, Kapitel, Gaben, Inventare und Bauten gleich — gesichert 136/09612c5ece9c, A 137/92971b6690b1, B 137/92971b6690b1, geöffnet 137, laufend 137, Bauten 31/31,31
+     — Station formen
+FAIL Weg nach 30.5,45,-39.5: {"error":"kein Weg","start":[-25,20,29],"goal":[30,45,-40],"seen":35695} · eben: kein Weg nach 30.5,45,-39.5
+Konsole: nichts Unerwartetes
+== 3 bestanden, 1 fehlgeschlagen

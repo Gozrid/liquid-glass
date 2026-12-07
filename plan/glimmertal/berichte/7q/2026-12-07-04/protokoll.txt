@@ -1,0 +1,11 @@
+Aufruf: env -u HEADED GLIMMER_7Q_PORT=8041 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7q.mjs (Stationen fest bis offline)
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD bb38e86 · Glimmertal 1.0
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 ohne Fenster, stumm, zwei frische Store-Profile · Dauer 10 s
+OK   Store · A: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+     Entwicklung: Beginn bei fest mit 13-formen.glimmertal.world (Revision 176)
+     — Station fest
+OK   Kleidung · nach dem Abspann trägt Tom den Glimmerumhang, beide Geräte sehen ihn
+FAIL Weg nach -0.5,20,-32.5: {"error":"kein Weg","start":[62,53,-50],"goal":[-1,20,-33],"seen":634} · eben: kein Weg nach -0.5,20,-32.5
+Konsole: nichts Unerwartetes
+== 3 bestanden, 1 fehlgeschlagen

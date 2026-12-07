@@ -1,0 +1,224 @@
+{
+  "address": "http://127.0.0.1:8041",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "version": {
+    "app": "1.0",
+    "protocol": 9,
+    "world": 1,
+    "place": 1,
+    "generator": 2
+  },
+  "from": "fest",
+  "until": "offline",
+  "connections": [
+    390
+  ],
+  "heads": [],
+  "walked": [],
+  "music": {},
+  "stations": {
+    "store": {
+      "version": "1.0",
+      "files": 95
+    }
+  },
+  "seconds": {
+    "gesamt": 10
+  },
+  "helpers": [],
+  "chromium": "159.0.8154.6",
+  "error": "Error: Weg nach -0.5,20,-32.5: {\"error\":\"kein Weg\",\"start\":[62,53,-50],\"goal\":[-1,20,-33],\"seen\":634} · eben: kein Weg nach -0.5,20,-32.5\n    at go (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q-hilfen.mjs:115:13)\n    at async Promise.all (index 0)\n    at async stationFest (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:897:3)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:1252:5",
+  "abbruch": [
+    {
+      "state": "playing",
+      "role": "host",
+      "saved": "idle",
+      "me": {
+        "pos": [
+          62.499799170945884,
+          53,
+          -49.41998979119445
+        ],
+        "yaw": 1.57077913030073,
+        "pitch": -0.30977409957660107,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "daemmermoor": {
+          "done": [
+            "start",
+            "moorlichter",
+            "waechterin",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [
+            "start",
+            "erzader",
+            "winde",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [
+            "start",
+            "schleuse",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        }
+      },
+      "use": null,
+      "last": null,
+      "time": {
+        "day": 5,
+        "minute": 725,
+        "hour": 12,
+        "min": 5,
+        "label": "12:05",
+        "phase": 0.3042916666666667
+      }
+    },
+    {
+      "state": "playing",
+      "role": "guest",
+      "saved": "idle",
+      "me": {
+        "pos": [
+          61.50004424569208,
+          53,
+          -49.420006983474195
+        ],
+        "yaw": 0.0005531193782417799,
+        "pitch": 0,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "daemmermoor": {
+          "done": [
+            "start",
+            "moorlichter",
+            "waechterin",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [
+            "start",
+            "erzader",
+            "winde",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [
+            "start",
+            "schleuse",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        }
+      },
+      "use": null,
+      "last": {
+        "actionId": 32,
+        "accepted": true,
+        "reason": null,
+        "rev": 177
+      },
+      "time": {
+        "day": 5,
+        "minute": 725,
+        "hour": 12,
+        "min": 5,
+        "label": "12:05",
+        "phase": 0.3042916666666667
+      }
+    }
+  ],
+  "shots": [
+    "01-store.png",
+    "15-glimmerumhang.png"
+  ]
+}

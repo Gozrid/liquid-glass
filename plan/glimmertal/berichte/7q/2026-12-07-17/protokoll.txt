@@ -1,0 +1,32 @@
+Aufruf: env -u HEADED GLIMMER_7Q_PORT=8041 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7q.mjs (Stationen formen bis offline)
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD bb38e86 · Glimmertal 1.0
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 ohne Fenster, stumm, zwei frische Store-Profile · Dauer 282 s
+OK   Store · A: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+     Entwicklung: Beginn bei formen mit 12-wechsel2.glimmertal.world (Revision 179)
+     — Station formen
+OK   Freies Formen · Bauwerk kopiert, „Schuppen“ gedreht und gespiegelt gesetzt, Zellen und Material auf beiden Geräten — bp188 bei 22,20,5
+     — Station fest
+OK   Kleidung · nach dem Abspann trägt Tom den Glimmerumhang, beide Geräte sehen ihn
+     Prüfhilfe: Uhr der Gastgeberin auf Tag 12, 12 Uhr vorgestellt (Blütenfest)
+OK   Anrede · Pims Gruß im Dorfgespräch nennt die Sprecherin (Tom) beim Namen — Tom! Ich kann bis zur anderen Seite vom Platz laufen, ohne eine Fuge zu treffen. Heute zähle ich Anläufe als Übung.
+OK   Anrede am Fest · Pim nennt beide beim Namen, die Sprecherin (Tom) zuerst — Ich habe allen erzählt, dass ihr, Tom und Lena, über den Wolken wart. Jetzt wollen alle wissen: Schaukeln die Inseln?
+OK   Folgejahr · Blütenfest gefeiert, beide gleich beschenkt, Heddas Nebengeschichte einen Schritt weiter, Musik wechselt vom Dorf zum Fest — {"gifts":[{"item.seed.strawberry":3},{"item.seed.strawberry":3}],"music":[["lindhain","lindhain"],["fest","fest"]]}
+     — Station wildnis
+OK   Wildnis · Schatzkiste der Ruine geöffnet, Beute auf beiden Geräten — Gefunden: Honigmilch ×1 · Kupferbarren ×1
+OK   Wildnis · Inschrift gelesen, die andere findet sie im Tagebuch unter „Inschriften“ — Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. Wir setzte · Am Anfang war das Tal nu
+OK   Karte · Geländebild im Tagebuch, besuchte Flächen auf beiden gleich, Markierung „Ruine mit Kiste“ auf beiden — [["Ruine mit Kiste"],["Ruine mit Kiste"]]
+     — Station moebel
+OK   Möbel · Werkbank von Hand gesetzt, Gruppe „Möbel“, Stuhl hergestellt und gesetzt, auf beiden Geräten — all, nature, build, color, furniture, light, item
+     — Station wesen
+     Prüfhilfe: Uhr von Morgen zu Morgen vorgestellt, bis die Glimmerbeere reif ist
+     Tag 13: wächst 2 · nass
+     Tag 14: wächst 4 · gegossen
+OK   Glimmerwesen · nachts wartet ein wildes Glimmerwesen über der reifen Glimmerbeere, auf beiden Geräten — ["pet.fox","pet.fox"]
+OK   Glimmerwesen · Lena nimmt es mit der Glimmerbeere auf, es gehört ihr auf beiden Geräten — {"kind":"pet.fox","mood":3,"since":15}
+OK   Glimmerwesen · Lena legt sich ins Bett, ihr Glimmerwesen schläft mit, auf beiden Geräten — [true,true]
+     — Station nacht
+OK   Nacht bei „Friedlich“ · 20 Sekunden auf der dunklen Wiese, kein Wesen auf beiden Geräten — [0,0]
+FAIL Nacht ohne „Friedlich“ · ein Schatten erscheint auf beiden Geräten — [null,null]
+Konsole: nichts Unerwartetes
+== 15 bestanden, 1 fehlgeschlagen

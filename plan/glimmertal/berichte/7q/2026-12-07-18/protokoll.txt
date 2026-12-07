@@ -1,0 +1,19 @@
+Aufruf: env -u HEADED GLIMMER_7Q_PORT=8041 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7q.mjs (Stationen nacht bis offline)
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD bb38e86 · Glimmertal 1.0
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 ohne Fenster, stumm, zwei frische Store-Profile · Dauer 97 s
+OK   Store · A: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+     Entwicklung: Beginn bei nacht mit 17-wesen.glimmertal.world (Revision 244)
+     — Station nacht
+OK   Nacht bei „Friedlich“ · 20 Sekunden auf der dunklen Wiese, kein Wesen auf beiden Geräten — [0,0]
+OK   Nacht ohne „Friedlich“ · ein Schatten erscheint auf beiden Geräten — ["schatten.355760.1","schatten.355760.1"]
+OK   „Friedlich“ lässt den Schatten vergehen
+     — Station offline
+OK   Musterwelt 1.0 · Export über „Datei“ im Startmenü trägt den Kopf der Gastgeberin nach dem gemeinsamen Sichern — gesichert 259, Bibliothek 260/259, Datei 260
+OK   Offline · Server beendet
+OK   Offline · A startet Glimmertal aus dem installierten Store-Eintrag
+OK   Offline · B startet Glimmertal aus dem installierten Store-Eintrag
+OK   Offline · beide öffnen die Welt zu zweit ohne Server, Mesh-Worker läuft, der Verlauf zeigt jedes Kapitel und das Finale als abgeschlossen — {"rev":260,"finale":"frei","counted":[6,6]}
+OK   Figuren · jede Figur bleibt über alle Stationen an ihr Gerät gebunden — []
+Konsole: nichts Unerwartetes
+== 11 bestanden, 0 fehlgeschlagen

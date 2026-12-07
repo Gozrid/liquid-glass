@@ -1,0 +1,1126 @@
+{
+  "address": "http://127.0.0.1:8039",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "worlds": {
+    "drei-gaben": {
+      "sourceRev": 77,
+      "expected": {
+        "origin": [
+          22,
+          12,
+          -60
+        ],
+        "regions": {
+          "spiegelsee": [
+            -12,
+            12,
+            32
+          ],
+          "kammgebirge": [
+            13,
+            8,
+            32
+          ],
+          "daemmermoor": [
+            -36,
+            12,
+            16
+          ],
+          "himmelsinseln": [
+            22,
+            12,
+            -60
+          ]
+        }
+      },
+      "first": {
+        "beforePlay": {
+          "rev": 77,
+          "content": 4,
+          "origin": null
+        },
+        "head": {
+          "worldId": "w-3m3g641k1d466g",
+          "rev": 80,
+          "hash": "4f764f715d66128f61a8d6ea236825a3cc899e7c834f8bbd1264127523faae44"
+        },
+        "host": {
+          "role": "host",
+          "rev": 80,
+          "content": 5,
+          "origin": [
+            22,
+            12,
+            -60
+          ],
+          "regions": {
+            "daemmermoor": [
+              -36,
+              12,
+              16
+            ],
+            "himmelsinseln": [
+              22,
+              12,
+              -60
+            ],
+            "kammgebirge": [
+              13,
+              8,
+              32
+            ],
+            "spiegelsee": [
+              -12,
+              12,
+              32
+            ]
+          },
+          "story": {
+            "altwald": "frei",
+            "daemmermoor": "frei",
+            "finale": "start",
+            "folgejahr": "jahr",
+            "kammgebirge": "frei",
+            "prolog": "frei",
+            "spiegelsee": "frei"
+          },
+          "anchors": [
+            [
+              "eingang",
+              [
+                23,
+                20,
+                -17
+              ]
+            ],
+            [
+              "harfe-nord",
+              [
+                48,
+                48,
+                -54
+              ]
+            ],
+            [
+              "harfe-sued",
+              [
+                48,
+                48,
+                -26
+              ]
+            ],
+            [
+              "herz",
+              [
+                62,
+                54,
+                -54
+              ]
+            ],
+            [
+              "korb-inseln",
+              [
+                31,
+                45,
+                -40
+              ]
+            ],
+            [
+              "korb-tal",
+              [
+                27,
+                20,
+                -25
+              ]
+            ],
+            [
+              "kronenplatz",
+              [
+                62,
+                53,
+                -50
+              ]
+            ],
+            [
+              "story-stein",
+              [
+                23,
+                20,
+                -21
+              ]
+            ],
+            [
+              "waechter",
+              [
+                61,
+                49,
+                -40
+              ]
+            ]
+          ],
+          "basket": [
+            "block.basket",
+            "block.air"
+          ]
+        },
+        "guest": {
+          "role": "guest",
+          "rev": 80,
+          "content": 5,
+          "origin": [
+            22,
+            12,
+            -60
+          ],
+          "regions": {
+            "daemmermoor": [
+              -36,
+              12,
+              16
+            ],
+            "himmelsinseln": [
+              22,
+              12,
+              -60
+            ],
+            "kammgebirge": [
+              13,
+              8,
+              32
+            ],
+            "spiegelsee": [
+              -12,
+              12,
+              32
+            ]
+          },
+          "story": {
+            "altwald": "frei",
+            "daemmermoor": "frei",
+            "finale": "start",
+            "folgejahr": "jahr",
+            "kammgebirge": "frei",
+            "prolog": "frei",
+            "spiegelsee": "frei"
+          },
+          "anchors": [
+            [
+              "eingang",
+              [
+                23,
+                20,
+                -17
+              ]
+            ],
+            [
+              "harfe-nord",
+              [
+                48,
+                48,
+                -54
+              ]
+            ],
+            [
+              "harfe-sued",
+              [
+                48,
+                48,
+                -26
+              ]
+            ],
+            [
+              "herz",
+              [
+                62,
+                54,
+                -54
+              ]
+            ],
+            [
+              "korb-inseln",
+              [
+                31,
+                45,
+                -40
+              ]
+            ],
+            [
+              "korb-tal",
+              [
+                27,
+                20,
+                -25
+              ]
+            ],
+            [
+              "kronenplatz",
+              [
+                62,
+                53,
+                -50
+              ]
+            ],
+            [
+              "story-stein",
+              [
+                23,
+                20,
+                -21
+              ]
+            ],
+            [
+              "waechter",
+              [
+                61,
+                49,
+                -40
+              ]
+            ]
+          ],
+          "basket": [
+            "block.basket",
+            "block.air"
+          ]
+        },
+        "connectMs": 351,
+        "changed": [
+          "friendHelp.main",
+          "mapSeen.main",
+          "story.finale",
+          "story.folgejahr",
+          "storyPlace.himmelsinseln",
+          "world.info"
+        ],
+        "causes": [
+          "sys.content",
+          "sys.map",
+          "sys.friendship"
+        ]
+      },
+      "second": {
+        "beforePlay": {
+          "rev": 81,
+          "content": 5,
+          "origin": [
+            22,
+            12,
+            -60
+          ]
+        },
+        "head": {
+          "worldId": "w-3m3g641k1d466g",
+          "rev": 82,
+          "hash": "e56b38f4ff6bdbbd7de649a8e3727c10d23dce37c92d05222fa4651783e782b8"
+        },
+        "host": {
+          "role": "host",
+          "rev": 82,
+          "content": 5,
+          "origin": [
+            22,
+            12,
+            -60
+          ],
+          "regions": {
+            "daemmermoor": [
+              -36,
+              12,
+              16
+            ],
+            "himmelsinseln": [
+              22,
+              12,
+              -60
+            ],
+            "kammgebirge": [
+              13,
+              8,
+              32
+            ],
+            "spiegelsee": [
+              -12,
+              12,
+              32
+            ]
+          },
+          "story": {
+            "altwald": "frei",
+            "daemmermoor": "frei",
+            "finale": "start",
+            "folgejahr": "jahr",
+            "kammgebirge": "frei",
+            "prolog": "frei",
+            "spiegelsee": "frei"
+          },
+          "anchors": [
+            [
+              "eingang",
+              [
+                23,
+                20,
+                -17
+              ]
+            ],
+            [
+              "harfe-nord",
+              [
+                48,
+                48,
+                -54
+              ]
+            ],
+            [
+              "harfe-sued",
+              [
+                48,
+                48,
+                -26
+              ]
+            ],
+            [
+              "herz",
+              [
+                62,
+                54,
+                -54
+              ]
+            ],
+            [
+              "korb-inseln",
+              [
+                31,
+                45,
+                -40
+              ]
+            ],
+            [
+              "korb-tal",
+              [
+                27,
+                20,
+                -25
+              ]
+            ],
+            [
+              "kronenplatz",
+              [
+                62,
+                53,
+                -50
+              ]
+            ],
+            [
+              "story-stein",
+              [
+                23,
+                20,
+                -21
+              ]
+            ],
+            [
+              "waechter",
+              [
+                61,
+                49,
+                -40
+              ]
+            ]
+          ],
+          "basket": [
+            "block.basket",
+            "block.air"
+          ]
+        },
+        "guest": {
+          "role": "guest",
+          "rev": 82,
+          "content": 5,
+          "origin": [
+            22,
+            12,
+            -60
+          ],
+          "regions": {
+            "daemmermoor": [
+              -36,
+              12,
+              16
+            ],
+            "himmelsinseln": [
+              22,
+              12,
+              -60
+            ],
+            "kammgebirge": [
+              13,
+              8,
+              32
+            ],
+            "spiegelsee": [
+              -12,
+              12,
+              32
+            ]
+          },
+          "story": {
+            "altwald": "frei",
+            "daemmermoor": "frei",
+            "finale": "start",
+            "folgejahr": "jahr",
+            "kammgebirge": "frei",
+            "prolog": "frei",
+            "spiegelsee": "frei"
+          },
+          "anchors": [
+            [
+              "eingang",
+              [
+                23,
+                20,
+                -17
+              ]
+            ],
+            [
+              "harfe-nord",
+              [
+                48,
+                48,
+                -54
+              ]
+            ],
+            [
+              "harfe-sued",
+              [
+                48,
+                48,
+                -26
+              ]
+            ],
+            [
+              "herz",
+              [
+                62,
+                54,
+                -54
+              ]
+            ],
+            [
+              "korb-inseln",
+              [
+                31,
+                45,
+                -40
+              ]
+            ],
+            [
+              "korb-tal",
+              [
+                27,
+                20,
+                -25
+              ]
+            ],
+            [
+              "kronenplatz",
+              [
+                62,
+                53,
+                -50
+              ]
+            ],
+            [
+              "story-stein",
+              [
+                23,
+                20,
+                -21
+              ]
+            ],
+            [
+              "waechter",
+              [
+                61,
+                49,
+                -40
+              ]
+            ]
+          ],
+          "basket": [
+            "block.basket",
+            "block.air"
+          ]
+        },
+        "connectMs": 233,
+        "changed": [],
+        "causes": [
+          "sim.flush"
+        ]
+      },
+      "exported": {
+        "hash": "e56b38f4ff6bdbbd7de649a8e3727c10d23dce37c92d05222fa4651783e782b8"
+      }
+    },
+    "turm": {
+      "sourceRev": 77,
+      "expected": {
+        "origin": [
+          46,
+          12,
+          -60
+        ],
+        "regions": {
+          "spiegelsee": [
+            -12,
+            12,
+            32
+          ],
+          "kammgebirge": [
+            13,
+            8,
+            32
+          ],
+          "daemmermoor": [
+            -36,
+            12,
+            16
+          ],
+          "himmelsinseln": [
+            46,
+            12,
+            -60
+          ]
+        }
+      },
+      "first": {
+        "beforePlay": {
+          "rev": 77,
+          "content": 4,
+          "origin": null
+        },
+        "head": {
+          "worldId": "w-6pturm00000001",
+          "rev": 80,
+          "hash": "8be41251ef09c2d0f87ed1d7eba098bc71fa9dd68aba129357d97db574242f49"
+        },
+        "host": {
+          "role": "host",
+          "rev": 80,
+          "content": 5,
+          "origin": [
+            46,
+            12,
+            -60
+          ],
+          "regions": {
+            "daemmermoor": [
+              -36,
+              12,
+              16
+            ],
+            "himmelsinseln": [
+              46,
+              12,
+              -60
+            ],
+            "kammgebirge": [
+              13,
+              8,
+              32
+            ],
+            "spiegelsee": [
+              -12,
+              12,
+              32
+            ]
+          },
+          "story": {
+            "altwald": "frei",
+            "daemmermoor": "frei",
+            "finale": "start",
+            "folgejahr": "jahr",
+            "kammgebirge": "frei",
+            "prolog": "frei",
+            "spiegelsee": "frei"
+          },
+          "anchors": [
+            [
+              "eingang",
+              [
+                47,
+                20,
+                -17
+              ]
+            ],
+            [
+              "harfe-nord",
+              [
+                72,
+                48,
+                -54
+              ]
+            ],
+            [
+              "harfe-sued",
+              [
+                72,
+                48,
+                -26
+              ]
+            ],
+            [
+              "herz",
+              [
+                86,
+                54,
+                -54
+              ]
+            ],
+            [
+              "korb-inseln",
+              [
+                55,
+                45,
+                -40
+              ]
+            ],
+            [
+              "korb-tal",
+              [
+                51,
+                20,
+                -25
+              ]
+            ],
+            [
+              "kronenplatz",
+              [
+                86,
+                53,
+                -50
+              ]
+            ],
+            [
+              "story-stein",
+              [
+                47,
+                20,
+                -21
+              ]
+            ],
+            [
+              "waechter",
+              [
+                85,
+                49,
+                -40
+              ]
+            ]
+          ],
+          "basket": [
+            "block.basket",
+            "block.air"
+          ]
+        },
+        "guest": {
+          "role": "guest",
+          "rev": 80,
+          "content": 5,
+          "origin": [
+            46,
+            12,
+            -60
+          ],
+          "regions": {
+            "daemmermoor": [
+              -36,
+              12,
+              16
+            ],
+            "himmelsinseln": [
+              46,
+              12,
+              -60
+            ],
+            "kammgebirge": [
+              13,
+              8,
+              32
+            ],
+            "spiegelsee": [
+              -12,
+              12,
+              32
+            ]
+          },
+          "story": {
+            "altwald": "frei",
+            "daemmermoor": "frei",
+            "finale": "start",
+            "folgejahr": "jahr",
+            "kammgebirge": "frei",
+            "prolog": "frei",
+            "spiegelsee": "frei"
+          },
+          "anchors": [
+            [
+              "eingang",
+              [
+                47,
+                20,
+                -17
+              ]
+            ],
+            [
+              "harfe-nord",
+              [
+                72,
+                48,
+                -54
+              ]
+            ],
+            [
+              "harfe-sued",
+              [
+                72,
+                48,
+                -26
+              ]
+            ],
+            [
+              "herz",
+              [
+                86,
+                54,
+                -54
+              ]
+            ],
+            [
+              "korb-inseln",
+              [
+                55,
+                45,
+                -40
+              ]
+            ],
+            [
+              "korb-tal",
+              [
+                51,
+                20,
+                -25
+              ]
+            ],
+            [
+              "kronenplatz",
+              [
+                86,
+                53,
+                -50
+              ]
+            ],
+            [
+              "story-stein",
+              [
+                47,
+                20,
+                -21
+              ]
+            ],
+            [
+              "waechter",
+              [
+                85,
+                49,
+                -40
+              ]
+            ]
+          ],
+          "basket": [
+            "block.basket",
+            "block.air"
+          ]
+        },
+        "connectMs": 223,
+        "changed": [
+          "friendHelp.main",
+          "mapSeen.main",
+          "story.finale",
+          "story.folgejahr",
+          "storyPlace.himmelsinseln",
+          "world.info"
+        ],
+        "causes": [
+          "sys.content",
+          "sys.map",
+          "sys.friendship"
+        ]
+      },
+      "second": {
+        "beforePlay": {
+          "rev": 81,
+          "content": 5,
+          "origin": [
+            46,
+            12,
+            -60
+          ]
+        },
+        "head": {
+          "worldId": "w-6pturm00000001",
+          "rev": 82,
+          "hash": "db999389f5cebac08a3ac55a7371d06966871a0d70f5b5faefb90338cec1f21f"
+        },
+        "host": {
+          "role": "host",
+          "rev": 82,
+          "content": 5,
+          "origin": [
+            46,
+            12,
+            -60
+          ],
+          "regions": {
+            "daemmermoor": [
+              -36,
+              12,
+              16
+            ],
+            "himmelsinseln": [
+              46,
+              12,
+              -60
+            ],
+            "kammgebirge": [
+              13,
+              8,
+              32
+            ],
+            "spiegelsee": [
+              -12,
+              12,
+              32
+            ]
+          },
+          "story": {
+            "altwald": "frei",
+            "daemmermoor": "frei",
+            "finale": "start",
+            "folgejahr": "jahr",
+            "kammgebirge": "frei",
+            "prolog": "frei",
+            "spiegelsee": "frei"
+          },
+          "anchors": [
+            [
+              "eingang",
+              [
+                47,
+                20,
+                -17
+              ]
+            ],
+            [
+              "harfe-nord",
+              [
+                72,
+                48,
+                -54
+              ]
+            ],
+            [
+              "harfe-sued",
+              [
+                72,
+                48,
+                -26
+              ]
+            ],
+            [
+              "herz",
+              [
+                86,
+                54,
+                -54
+              ]
+            ],
+            [
+              "korb-inseln",
+              [
+                55,
+                45,
+                -40
+              ]
+            ],
+            [
+              "korb-tal",
+              [
+                51,
+                20,
+                -25
+              ]
+            ],
+            [
+              "kronenplatz",
+              [
+                86,
+                53,
+                -50
+              ]
+            ],
+            [
+              "story-stein",
+              [
+                47,
+                20,
+                -21
+              ]
+            ],
+            [
+              "waechter",
+              [
+                85,
+                49,
+                -40
+              ]
+            ]
+          ],
+          "basket": [
+            "block.basket",
+            "block.air"
+          ]
+        },
+        "guest": {
+          "role": "guest",
+          "rev": 82,
+          "content": 5,
+          "origin": [
+            46,
+            12,
+            -60
+          ],
+          "regions": {
+            "daemmermoor": [
+              -36,
+              12,
+              16
+            ],
+            "himmelsinseln": [
+              46,
+              12,
+              -60
+            ],
+            "kammgebirge": [
+              13,
+              8,
+              32
+            ],
+            "spiegelsee": [
+              -12,
+              12,
+              32
+            ]
+          },
+          "story": {
+            "altwald": "frei",
+            "daemmermoor": "frei",
+            "finale": "start",
+            "folgejahr": "jahr",
+            "kammgebirge": "frei",
+            "prolog": "frei",
+            "spiegelsee": "frei"
+          },
+          "anchors": [
+            [
+              "eingang",
+              [
+                47,
+                20,
+                -17
+              ]
+            ],
+            [
+              "harfe-nord",
+              [
+                72,
+                48,
+                -54
+              ]
+            ],
+            [
+              "harfe-sued",
+              [
+                72,
+                48,
+                -26
+              ]
+            ],
+            [
+              "herz",
+              [
+                86,
+                54,
+                -54
+              ]
+            ],
+            [
+              "korb-inseln",
+              [
+                55,
+                45,
+                -40
+              ]
+            ],
+            [
+              "korb-tal",
+              [
+                51,
+                20,
+                -25
+              ]
+            ],
+            [
+              "kronenplatz",
+              [
+                86,
+                53,
+                -50
+              ]
+            ],
+            [
+              "story-stein",
+              [
+                47,
+                20,
+                -21
+              ]
+            ],
+            [
+              "waechter",
+              [
+                85,
+                49,
+                -40
+              ]
+            ]
+          ],
+          "basket": [
+            "block.basket",
+            "block.air"
+          ]
+        },
+        "connectMs": 192,
+        "changed": [],
+        "causes": [
+          "sim.flush"
+        ]
+      },
+      "exported": {
+        "hash": "db999389f5cebac08a3ac55a7371d06966871a0d70f5b5faefb90338cec1f21f"
+      }
+    }
+  },
+  "store": "1.0",
+  "chromium": "159.0.8154.6"
+}

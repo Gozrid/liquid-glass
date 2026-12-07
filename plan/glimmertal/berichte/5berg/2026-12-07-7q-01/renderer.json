@@ -1,0 +1,77 @@
+{
+  "address": "http://127.0.0.1:8039",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "chromium": "159.0.8154.6",
+  "entranceWalk": [
+    17.509999999999998,
+    20,
+    22.5
+  ],
+  "mine": [
+    67,
+    59,
+    44
+  ],
+  "wallRgb": [
+    112,
+    122,
+    107
+  ],
+  "wall": {
+    "hit": [
+      19,
+      14,
+      31
+    ],
+    "adjacent": [
+      20,
+      14,
+      31
+    ],
+    "normal": [
+      1,
+      0,
+      0
+    ],
+    "distance": 1.5,
+    "blockId": "block.ore_glimmer"
+  },
+  "tunnel": {
+    "sky": 0,
+    "local": 10
+  },
+  "rock": {
+    "sky": 0,
+    "local": 0
+  },
+  "fingerprintSource": {
+    "worldId": "w-3m3g641k1d466g",
+    "rev": 36
+  },
+  "withoutNearestLamp": {
+    "sky": 0,
+    "local": 8
+  },
+  "wallRgbWithoutNearestLamp": [
+    102,
+    113,
+    101
+  ],
+  "withNearestLamp": {
+    "sky": 0,
+    "local": 11
+  },
+  "closed": [
+    73,
+    46,
+    21
+  ],
+  "hall": [
+    80,
+    67,
+    50
+  ],
+  "console": []
+}

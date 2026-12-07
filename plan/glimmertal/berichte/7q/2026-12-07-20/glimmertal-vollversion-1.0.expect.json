@@ -1,0 +1,193 @@
+{
+  "file": "glimmertal-vollversion-1.0.glimmertal.world",
+  "made": "browser/7q.mjs, Lauf 2026-12-07-20: neue Welt (Generator 2, Tageslänge 20) von der Bruchlandung bis ins Folgejahr mit Lena und Tom, über „Datei“ exportiert",
+  "version": "1.0",
+  "worldId": "w-334j4b6x004u21",
+  "rev": 269,
+  "hash": "254c8574afaa2e3a206133ad9d9fb97d09eb9cdba4d553e5e30caef0fb3eb103",
+  "content": 5,
+  "generator": 2,
+  "dayLength": 20,
+  "story": {
+    "altwald": {
+      "done": [
+        "start",
+        "bruecke",
+        "schrein",
+        "waechter",
+        "gabe"
+      ],
+      "step": "frei"
+    },
+    "daemmermoor": {
+      "done": [
+        "start",
+        "moorlichter",
+        "waechterin",
+        "gabe"
+      ],
+      "step": "frei"
+    },
+    "finale": {
+      "done": [
+        "start",
+        "ballon",
+        "aufstieg",
+        "inseln",
+        "krone",
+        "vereint",
+        "gabe",
+        "abspann"
+      ],
+      "step": "frei"
+    },
+    "folgejahr": {
+      "done": [
+        "fest.spring"
+      ],
+      "step": "jahr"
+    },
+    "kammgebirge": {
+      "done": [
+        "start",
+        "erzader",
+        "winde",
+        "waechter",
+        "gabe"
+      ],
+      "step": "frei"
+    },
+    "prolog": {
+      "done": [
+        "bruchlandung",
+        "glimmerfaden",
+        "ankunft"
+      ],
+      "step": "frei"
+    },
+    "spiegelsee": {
+      "done": [
+        "start",
+        "schleuse",
+        "waechter",
+        "gabe"
+      ],
+      "step": "frei"
+    }
+  },
+  "storySettings": {
+    "main": {
+      "peaceful": true
+    }
+  },
+  "ability": {
+    "formstab": {
+      "from": "altwald"
+    },
+    "freiform": {
+      "from": "finale"
+    },
+    "lichtsaat": {
+      "from": "daemmermoor"
+    },
+    "steinruf": {
+      "from": "kammgebirge"
+    },
+    "thread": {
+      "from": "prolog"
+    },
+    "wasserform": {
+      "from": "spiegelsee"
+    }
+  },
+  "names": {
+    "p-0a52511c1a2a3m": "Tom",
+    "p-1i3c5z2e5q586s": "Lena"
+  },
+  "blueprint": {
+    "bp186": {
+      "by": "p-1i3c5z2e5q586s",
+      "cells": [
+        [
+          0,
+          0,
+          0,
+          "block.plank"
+        ],
+        [
+          1,
+          0,
+          0,
+          "block.plank"
+        ],
+        [
+          2,
+          0,
+          0,
+          "block.plank"
+        ],
+        [
+          0,
+          0,
+          1,
+          "block.stone"
+        ],
+        [
+          2,
+          1,
+          0,
+          "block.stone"
+        ]
+      ],
+      "id": "bp186",
+      "name": "Schuppen",
+      "size": [
+        3,
+        2,
+        2
+      ],
+      "tick": 103695
+    }
+  },
+  "sideStory": {
+    "hedda": {
+      "done": [
+        "chronik"
+      ],
+      "step": "holz"
+    }
+  },
+  "villageFestival": {
+    "blossom": {
+      "day": 12,
+      "year": 1
+    }
+  },
+  "pet": {
+    "p-1i3c5z2e5q586s": {
+      "kind": "pet.fox",
+      "mood": 3,
+      "since": 15
+    }
+  },
+  "lore": [
+    "inschrift.01"
+  ],
+  "cache": [
+    "-1,23,-80"
+  ],
+  "mapMark": {
+    "m214": {
+      "by": "p-1i3c5z2e5q586s",
+      "id": "m214",
+      "name": "Ruine mit Kiste",
+      "pos": [
+        16,
+        24,
+        -13
+      ],
+      "tick": 271998
+    }
+  },
+  "blockEdits": 355
+}

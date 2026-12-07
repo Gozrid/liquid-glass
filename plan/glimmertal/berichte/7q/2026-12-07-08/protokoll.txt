@@ -1,0 +1,20 @@
+Aufruf: env -u HEADED GLIMMER_7Q_PORT=8041 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7q.mjs (Stationen finale bis offline)
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD bb38e86 · Glimmertal 1.0
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 ohne Fenster, stumm, zwei frische Store-Profile · Dauer 168 s
+OK   Store · A: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+     Entwicklung: Beginn bei finale mit 10-material.glimmertal.world (Revision 135)
+     — Station finale
+OK   Finale · Ballon mit zwei Stoff und je drei Planken geflickt — [0,0]
+OK   Abspann · auf beiden Geräten genau einmal, Seite der Figuren nennt „Lena“ und „Tom“, Musik des Abspanns — {"pages":["title","station-prolog","station-altwald","station-spiegelsee","station-kammgebirge","station-daemmermoor","station-finale","figures","people","thanks"],"counted":[["true"],["true"]],"figures":"Ihr beide Zwei Hälften eines Steins, ein Faden dazwischen. Lena Tom Zurück Weiter Überspringen"}
+OK   Finale · Ballon, Fahrt, Harfen, friedlicher Sturmwächter, Faden zum Herz, Krone, Freies Formen, Folgejahr beginnt, Musik der Himmelsinseln — {"done":["start","ballon","aufstieg","inseln","krone","vereint","gabe","abspann"],"step":"frei"}
+     — Station wechsel2
+OK   Rollenwechsel wechsel2 · B öffnet als Gastgeberin denselben Fingerabdruck, Figuren gebunden, Kapitel, Gaben, Inventare und Bauten gleich — gesichert 178/e71c8b6c8ef9, A 179/cc917957bc44, B 179/cc917957bc44, geöffnet 179, laufend 179, Bauten 341/341,341
+     — Station formen
+OK   Freies Formen · Bauwerk kopiert, „Schuppen“ gedreht und gespiegelt gesetzt, Zellen und Material auf beiden Geräten — bp188 bei 1,20,-19
+     — Station fest
+OK   Kleidung · nach dem Abspann trägt Tom den Glimmerumhang, beide Geräte sehen ihn
+     Prüfhilfe: Uhr der Gastgeberin auf Tag 12, 12 Uhr vorgestellt (Blütenfest)
+FAIL Anrede am Fest · Pim nennt beide beim Namen, die Sprecherin (Tom) zuerst — (kein Festsatz)
+Konsole: nichts Unerwartetes
+== 8 bestanden, 1 fehlgeschlagen

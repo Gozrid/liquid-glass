@@ -1,0 +1,21 @@
+Aufruf: env -u HEADED GLIMMER_7Q_PORT=8041 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7q.mjs (Stationen spiegelsee bis material)
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD d2740c0 · Glimmertal 1.0
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 ohne Fenster, stumm, zwei frische Store-Profile · Dauer 130 s
+OK   Store · A: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+     Entwicklung: Beginn bei spiegelsee mit 06-wechsel1.glimmertal.world (Revision 76)
+     — Station spiegelsee
+OK   Unterbrechung · Gast schließt die App nach der ersten Zustimmung, die Welt der Gastgeberin hält an (Uhr steht) — Takt 100050 → 100050
+OK   Unterbrechung · nach dem Neubeitritt steht die erste Zustimmung noch, erst die zweite gibt die Gabe, genau einmal — {"votes":{"step":{"p-5c5z1g6z174e6o":true}},"ability":["formstab","thread","wasserform"]}
+OK   Was der See vergisst · Start, beide Stationen, Gatter, friedlicher Wächter, wasserform genau einmal für beide, Musik des Orts — {"got":[{"gift":{"from":"spiegelsee"},"gabe":1},{"gift":{"from":"spiegelsee"},"gabe":1}],"music":["spiegelsee","spiegelsee"]}
+     — Station kammgebirge
+OK   Herz aus Stein · Start, beide Stationen, Gatter, friedlicher Wächter, steinruf genau einmal für beide, Musik des Orts — {"got":[{"gift":{"from":"kammgebirge"},"gabe":1},{"gift":{"from":"kammgebirge"},"gabe":1}],"music":["kammgebirge","kammgebirge"]}
+     — Station moor
+OK   Gastgeberin schließt ohne Sichern · der Gast hält an und behält seinen letzten Stand (laufender Kopf, nicht älter als der gemeinsame) — {"live":[127,"0556075d1b97"],"guest":[127,"0556075d1b97"],"kept":[127,"0556075d1b97"]}
+OK   Gastgeberin schließt ohne Sichern · Abgleich bringt beide zusammen, Kapitel, Antwort, Gaben und Gepäck weder doppelt noch verloren — {"hostShelf":[128,"772e2cb55688"],"live":127,"again":128,"story":{"done":["start","moorlichter"],"step":"waechterin","votes":{"riddle":{"p-5c5z1g6z174e6o":"heimleuchten"}}}}
+OK   Nebel über dem Moor · Start, beide Stationen, Gatter, friedlicher Wächter, lichtsaat genau einmal für beide, Musik des Orts — {"got":[{"gift":{"from":"daemmermoor"},"gabe":1},{"gift":{"from":"daemmermoor"},"gabe":1}],"music":["daemmermoor","daemmermoor"]}
+     — Station material
+     Prüfhilfe: Lena erhält 2 × item.cloth, 1 × item.seed.glimmerberry, 1 × item.crop.glimmerberry, 2 × item.fertilizer (Welt in beiden Bibliotheken ersetzt, Revision 133)
+OK   Prüfhilfe Material · gleiche Datei in beiden Bibliotheken, Gastgeberin öffnet, beide sehen das Gepäck — [{"worldId":"w-2n1r48443f1f62","rev":133,"hash":"1f1e62e5425086bc0792a3ee2f0c5e3421477eafdbafec859aaee898e2d60d9a"},{"worldId":"w-2n1r48443f1f62","rev":133,"hash":"1f1e62e5425086bc0792a3ee2f0c5e3421477eafdbafec859aaee898e2d60d9a"}]
+Konsole: nichts Unerwartetes
+== 10 bestanden, 0 fehlgeschlagen

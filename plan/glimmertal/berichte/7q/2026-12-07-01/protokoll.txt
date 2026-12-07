@@ -1,0 +1,29 @@
+Aufruf: env -u HEADED GLIMMER_7Q_PORT=8041 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7q.mjs (Stationen welt bis wechsel1)
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD d2740c0 · Glimmertal 1.0
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 ohne Fenster, stumm, zwei frische Store-Profile · Dauer 112 s
+OK   Store · A: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+     — Station welt
+OK   Neue Welt aus dem Startmenü · Generator 2, Inhaltsstand 5, Tageslänge 20 auf beiden Geräten, beide am Hof, Bruchlandung beginnt — {"meta":{"seed":3587849325,"generator":2},"facts":[{"generator":2,"content":5,"length":20,"prolog":"bruchlandung","home":true},{"generator":2,"content":5,"length":20,"prolog":"bruchlandung","home":true}]}
+OK   Tageslänge 20 · Uhr läuft auf beiden Geräten mit etwa 1,0 Spielminuten je Sekunde (langsamer als 1,43 bei 14) — 1.00 / 1.00
+OK   Namen · „Lena“ und „Tom“ im Figuren-Editor, jedes Gerät zeigt den Namen der anderen über ihrer Figur — {"names":[["Lena","Tom"],["Lena","Tom"]],"tags":["Tom","Lena"]}
+     — Station prolog
+OK   Musik je Ort · Hof und Lindhain klingen auf beiden Geräten nach ihrem Ort — {"prolog-hof":["hof","hof"],"prolog-dorf":["lindhain","lindhain"]}
+OK   Prolog · Bruchlandung, Glimmerfaden, Heddas Auftrag und Ankunft über Tagebuch und Gespräch, auf beiden Geräten — {"done":["bruchlandung","glimmerfaden","ankunft"],"step":"frei"}
+OK   Kleidung · nach dem Prolog trägt Lena die Fliegerbrille, beide Geräte sehen sie
+     — Station beet
+OK   Beet · zwei Möhren gehackt, gesät und gegossen, auf beiden Geräten — [["crop.carrot","crop.carrot"],["crop.carrot","crop.carrot"]]
+     Prüfhilfe: Uhr der Gastgeberin von Morgen zu Morgen vorgestellt (Möhren wachsen vier Tage)
+     Tag 2: wächst 1, wächst 1 · gegossen, gegossen
+     Tag 3: wächst 2, wächst 2 · gegossen, gegossen
+     Tag 4: wächst 3, wächst 3 · gegossen, gegossen
+OK   Beet · Möhren am Morgen von Tag 5 reif und geerntet — 0 → 2
+OK   Küche · Möhrensaft von Hand hergestellt (zwei Möhren) — 1
+OK   Stärke „Flinke Füße“ · Möhrensaft getrunken, Stärke auf beiden Geräten, HUD mit Restzeit, Lena läuft schneller — {"pill":"Flinke Füße · 2:30","speed":{"slowA":4.299999999999997,"slowB":4.30000000000005,"fastA":5.590000000000001,"fastB":4.300000000000068}}
+     — Station altwald
+OK   Altwald · Brücke mit je fünf Planken repariert — 44,48 → 39,43
+OK   Altwald · Stein, Brücke, Schrein mit gehaltenem Faden, friedlicher Wurzelwächter, Formstab für beide, Musik des Altwalds — [{"from":"altwald"},{"from":"altwald"}]
+     — Station wechsel1
+OK   Rollenwechsel wechsel1 · B öffnet als Gastgeberin denselben Fingerabdruck, Figuren gebunden, Kapitel, Gaben, Inventare und Bauten gleich — gesichert 74/e12773c68009, A 76/039560bb8768, B 76/039560bb8768, geöffnet 76, laufend 77, Bauten 11/11,11
+Konsole: nichts Unerwartetes
+== 15 bestanden, 0 fehlgeschlagen

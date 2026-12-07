@@ -1,0 +1,593 @@
+{
+  "address": "http://127.0.0.1:8041",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "version": {
+    "app": "1.0",
+    "protocol": 9,
+    "world": 1,
+    "place": 1,
+    "generator": 2
+  },
+  "from": "formen",
+  "until": "offline",
+  "connections": [
+    367
+  ],
+  "heads": [],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        30.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        30.506785761080224,
+        45,
+        -39.61762134354824
+      ],
+      "points": 29,
+      "ms": 17051
+    },
+    {
+      "role": "guest",
+      "goal": [
+        32.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        32.50444857325348,
+        45,
+        -39.601180482740155
+      ],
+      "points": 29,
+      "ms": 33219
+    },
+    {
+      "role": "host",
+      "goal": [
+        19.5,
+        20,
+        8.5
+      ],
+      "pos": [
+        19.515076343074792,
+        20,
+        8.460308131788361
+      ],
+      "points": 9,
+      "ms": 12371
+    },
+    {
+      "role": "guest",
+      "goal": [
+        16.5,
+        20,
+        8.5
+      ],
+      "pos": [
+        16.49999547125417,
+        20,
+        8.318749922118291
+      ],
+      "points": 20,
+      "ms": 27893
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5002486695659606,
+        20,
+        -30.229120793155552
+      ],
+      "points": 9,
+      "ms": 13600
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5000406050767848,
+        20,
+        -30.44941008395365
+      ],
+      "points": 9,
+      "ms": 18109
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -3.5,
+        20,
+        -30.5
+      ],
+      "pos": [
+        -3.294643270495294,
+        20,
+        -30.496536959892598
+      ],
+      "points": 1,
+      "ms": 1768
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        0.4530759404568353,
+        20,
+        -32.393467620243335
+      ],
+      "points": 1,
+      "ms": 962
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -1.5,
+        20,
+        -34.5
+      ],
+      "pos": [
+        -1.5189797755783614,
+        20,
+        -34.33308708403804
+      ],
+      "points": 2,
+      "ms": 2635
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        21,
+        -73.5
+      ],
+      "pos": [
+        0.40287195635402073,
+        21.58,
+        -73.50882209567872
+      ],
+      "points": 21,
+      "ms": 18982
+    },
+    {
+      "role": "host",
+      "goal": [
+        2.5,
+        22,
+        -72.5
+      ],
+      "pos": [
+        2.340352675587738,
+        21,
+        -72.57679824265908
+      ],
+      "points": 1,
+      "ms": 773
+    },
+    {
+      "role": "host",
+      "goal": [
+        1.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        3.4999999791145893,
+        20,
+        -0.765000001156418
+      ],
+      "points": 27,
+      "ms": 24141
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        13.5
+      ],
+      "pos": [
+        -0.4784056995641021,
+        20,
+        13.220279344915147
+      ],
+      "points": 4,
+      "ms": 4928
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        10.5
+      ],
+      "pos": [
+        0.46754925283834936,
+        20,
+        10.59022340862306
+      ],
+      "points": 1,
+      "ms": 882
+    },
+    {
+      "role": "host",
+      "goal": [
+        -4.5,
+        20,
+        -7.5
+      ],
+      "pos": [
+        -4.500006413864862,
+        20,
+        -7.279999677790781
+      ],
+      "points": 5,
+      "ms": 5780
+    },
+    {
+      "role": "host",
+      "goal": [
+        20.5,
+        20,
+        6.5
+      ],
+      "pos": [
+        19.515073992455694,
+        20.58,
+        6.380308130375124
+      ],
+      "points": 11,
+      "ms": 10400
+    },
+    {
+      "role": "guest",
+      "goal": [
+        20.5,
+        20,
+        6.5
+      ],
+      "pos": [
+        19.21947159613971,
+        20,
+        4.49297189759016
+      ],
+      "points": 11,
+      "ms": 22413
+    }
+  ],
+  "music": {
+    "vor-dem-fest": [
+      "lindhain",
+      "lindhain"
+    ],
+    "fest": [
+      "fest",
+      "fest"
+    ]
+  },
+  "stations": {
+    "store": {
+      "version": "1.0",
+      "files": 95
+    },
+    "formen": {
+      "site": [
+        18,
+        20,
+        5
+      ],
+      "id": "bp188",
+      "origin": [
+        22,
+        20,
+        5
+      ],
+      "cells": 5
+    },
+    "fest": {
+      "day": 5,
+      "gifts": [
+        {
+          "item.seed.strawberry": 3
+        },
+        {
+          "item.seed.strawberry": 3
+        }
+      ],
+      "talk": "Ich habe allen erzählt, dass ihr, Tom und Lena, über den Wolken wart. Jetzt wollen alle wissen: Schaukeln die Inseln?"
+    },
+    "wildnis": {
+      "ruin": {
+        "x": 2,
+        "z": -75,
+        "cache": [
+          0,
+          21,
+          -75
+        ],
+        "inscription": [
+          3,
+          22,
+          -73
+        ]
+      },
+      "loot": [
+        [
+          "item.food.honey_milk",
+          1
+        ],
+        [
+          "item.ingot.copper",
+          1
+        ]
+      ],
+      "loreId": "inschrift.01",
+      "found": "Gefunden: Honigmilch ×1 · Kupferbarren ×1",
+      "reading": "Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. Wir setzten den ersten Block, und der Nebel wich ein Stück. So begann das Formen.“"
+    },
+    "wesen": {
+      "cell": [
+        0,
+        19,
+        8
+      ],
+      "ripeDay": 15,
+      "pet": {
+        "kind": "pet.fox",
+        "mood": 3,
+        "since": 15
+      },
+      "bed": [
+        -5,
+        20,
+        -9
+      ]
+    }
+  },
+  "seconds": {
+    "formen": 63,
+    "fest": 26,
+    "wildnis": 21,
+    "moebel": 25,
+    "wesen": 21,
+    "gesamt": 282
+  },
+  "helpers": [
+    "Uhr der Gastgeberin auf Tag 12, 12 Uhr vorgestellt (Blütenfest)",
+    "Uhr von Morgen zu Morgen vorgestellt, bis die Glimmerbeere reif ist"
+  ],
+  "bindingChanges": [],
+  "chromium": "159.0.8154.6",
+  "error": "Error: Nacht ohne „Friedlich“ · ein Schatten erscheint auf beiden Geräten — [null,null]\n    at check (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:66:35)\n    at stationNacht (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:1166:3)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:1272:5",
+  "abbruch": [
+    {
+      "state": "playing",
+      "role": "host",
+      "saved": "idle",
+      "me": {
+        "pos": [
+          19.515073992455694,
+          20,
+          6.380308130375124
+        ],
+        "yaw": 3.0163122411099073,
+        "pitch": 0,
+        "held": null
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "daemmermoor": {
+          "done": [
+            "start",
+            "moorlichter",
+            "waechterin",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [
+            "fest.spring"
+          ],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [
+            "start",
+            "erzader",
+            "winde",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [
+            "start",
+            "schleuse",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        }
+      },
+      "use": null,
+      "last": {
+        "actionId": 80,
+        "accepted": true,
+        "reason": null,
+        "rev": 244
+      },
+      "time": {
+        "day": 15,
+        "minute": 1386,
+        "hour": 23,
+        "min": 6,
+        "label": "23:06",
+        "phase": 0.855
+      }
+    },
+    {
+      "state": "playing",
+      "role": "guest",
+      "saved": "idle",
+      "me": {
+        "pos": [
+          19.21947159613971,
+          20,
+          4.49297189759016
+        ],
+        "yaw": -1.595844173835474,
+        "pitch": 0,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "daemmermoor": {
+          "done": [
+            "start",
+            "moorlichter",
+            "waechterin",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [
+            "fest.spring"
+          ],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [
+            "start",
+            "erzader",
+            "winde",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [
+            "start",
+            "schleuse",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        }
+      },
+      "use": null,
+      "last": {
+        "actionId": 36,
+        "accepted": true,
+        "reason": null,
+        "rev": 247
+      },
+      "time": {
+        "day": 15,
+        "minute": 1386,
+        "hour": 23,
+        "min": 6,
+        "label": "23:06",
+        "phase": 0.855
+      }
+    }
+  ],
+  "shots": [
+    "01-store.png",
+    "14-freies-formen.png",
+    "15-glimmerumhang.png",
+    "15-fest-pim.png",
+    "15-fest.png",
+    "16-schatzkiste.png",
+    "16-inschrift.png",
+    "16-tagebuch-inschriften.png",
+    "16-karte.png",
+    "17-werkbank.png",
+    "17-stuhl.png",
+    "18-wildes-glimmerwesen.png",
+    "18-glimmerwesen-schlaeft.png",
+    "19-nacht-schatten.png",
+    "19-nacht-schatten-gast.png"
+  ]
+}

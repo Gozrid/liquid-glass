@@ -1,0 +1,248 @@
+{
+  "address": "http://127.0.0.1:8041",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "version": {
+    "app": "1.0",
+    "protocol": 9,
+    "world": 1,
+    "place": 1,
+    "generator": 2
+  },
+  "from": "wechsel2",
+  "until": "offline",
+  "connections": [
+    371,
+    196
+  ],
+  "heads": [
+    {
+      "worldId": "w-2n1r48443f1f62",
+      "rev": 134,
+      "hash": "e40795e96fd2f51ef9e750173d33363e12e43920728e623490625b2fb87a0925"
+    },
+    {
+      "worldId": "w-2n1r48443f1f62",
+      "rev": 135,
+      "hash": "1dc46e8200fd3d1ecee26194636eba2986e443a73831e0e7db3d7d79cef4952b"
+    }
+  ],
+  "walked": [],
+  "music": {},
+  "stations": {
+    "store": {
+      "version": "1.0",
+      "files": 95
+    },
+    "wechsel2": {
+      "head": {
+        "worldId": "w-2n1r48443f1f62",
+        "rev": 134,
+        "hash": "e40795e96fd2f51ef9e750173d33363e12e43920728e623490625b2fb87a0925"
+      },
+      "shelf": [
+        {
+          "rev": 135,
+          "hash": "1dc46e8200fd3d1ecee26194636eba2986e443a73831e0e7db3d7d79cef4952b",
+          "confirmed": {
+            "rev": 134,
+            "hash": "e40795e96fd2f51ef9e750173d33363e12e43920728e623490625b2fb87a0925"
+          }
+        },
+        {
+          "rev": 135,
+          "hash": "1dc46e8200fd3d1ecee26194636eba2986e443a73831e0e7db3d7d79cef4952b",
+          "confirmed": {
+            "rev": 134,
+            "hash": "e40795e96fd2f51ef9e750173d33363e12e43920728e623490625b2fb87a0925"
+          }
+        }
+      ],
+      "stored": {
+        "rev": 135,
+        "hash": "1dc46e8200fd3d1ecee26194636eba2986e443a73831e0e7db3d7d79cef4952b"
+      },
+      "resumed": {
+        "worldId": "w-2n1r48443f1f62",
+        "rev": 135,
+        "hash": "1dc46e8200fd3d1ecee26194636eba2986e443a73831e0e7db3d7d79cef4952b"
+      },
+      "host": "B"
+    }
+  },
+  "seconds": {
+    "wechsel2": 1,
+    "gesamt": 11
+  },
+  "helpers": [],
+  "chromium": "159.0.8154.6",
+  "error": "Error: Weg nach 30.5,45,-39.5: {\"error\":\"kein Weg\",\"start\":[-24,20,29],\"goal\":[30,45,-40],\"seen\":35838} · eben: kein Weg nach 30.5,45,-39.5\n    at go (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q-hilfen.mjs:115:13)\n    at async Promise.all (index 0)\n    at async intoBasket (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:694:3)\n    at async stationFormen (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:827:3)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:1254:5",
+  "abbruch": [
+    {
+      "state": "playing",
+      "role": "guest",
+      "saved": "idle",
+      "me": {
+        "pos": [
+          -24.509868058369733,
+          20,
+          29.265822498253847
+        ],
+        "yaw": -3.099478344739572,
+        "pitch": 0,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "daemmermoor": {
+          "done": [
+            "start",
+            "moorlichter",
+            "waechterin",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "finale": {
+          "done": [],
+          "step": "start"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [
+            "start",
+            "erzader",
+            "winde",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [
+            "start",
+            "schleuse",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        }
+      },
+      "use": null,
+      "last": null,
+      "time": {
+        "day": 5,
+        "minute": 638,
+        "hour": 10,
+        "min": 38,
+        "label": "10:38",
+        "phase": 0.23220833333333332
+      }
+    },
+    {
+      "state": "playing",
+      "role": "host",
+      "saved": "idle",
+      "me": {
+        "pos": [
+          -23.483137773549096,
+          20,
+          29.272282701285462
+        ],
+        "yaw": 3.0676786047652027,
+        "pitch": 0,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "daemmermoor": {
+          "done": [
+            "start",
+            "moorlichter",
+            "waechterin",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "finale": {
+          "done": [],
+          "step": "start"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [
+            "start",
+            "erzader",
+            "winde",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [
+            "start",
+            "schleuse",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        }
+      },
+      "use": null,
+      "last": null,
+      "time": {
+        "day": 5,
+        "minute": 638,
+        "hour": 10,
+        "min": 38,
+        "label": "10:38",
+        "phase": 0.23220833333333332
+      }
+    }
+  ],
+  "shots": [
+    "01-store.png"
+  ]
+}

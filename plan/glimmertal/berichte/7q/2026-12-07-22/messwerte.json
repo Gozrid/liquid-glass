@@ -1,0 +1,1580 @@
+{
+  "address": "http://127.0.0.1:8041",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "version": {
+    "app": "1.0",
+    "protocol": 9,
+    "world": 1,
+    "place": 1,
+    "generator": 2
+  },
+  "from": "store",
+  "until": "offline",
+  "connections": [
+    381,
+    139,
+    181,
+    214,
+    229,
+    227,
+    158,
+    142,
+    206,
+    206,
+    194,
+    235,
+    260,
+    172,
+    178,
+    345
+  ],
+  "heads": [
+    {
+      "worldId": "w-675j606m614w4x",
+      "rev": 264,
+      "hash": "3201603b5cb6d494baaa279a3040bf8d8a4a705fc92b3de0a1abd2c4c709756b"
+    },
+    {
+      "worldId": "w-452o2h4u4s5b6x",
+      "rev": 22,
+      "hash": "7f8867cb4ff9ff7061b41148f1121b235e49cfd3742fe6a4d010475bb714698f"
+    },
+    {
+      "worldId": "wt-5r4j6q331j4y5h",
+      "rev": 13,
+      "hash": "22e1d5c20eb4d7487a659a15967ddd3daf20ca989e21ea10cb715b7bea5ca3b9"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 80,
+      "hash": "4f764f715d66128f61a8d6ea236825a3cc899e7c834f8bbd1264127523faae44"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 82,
+      "hash": "c09cc64f6555e0a546b72cc7bc532c3caf4c2d922a07b6379f00a46d3cf51c44"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 134,
+      "hash": "ba3ab5ad4d03e63e02cb22416bdb63f52d4996960928305132912e9b958226a1"
+    },
+    {
+      "worldId": "w-muster0000v1a",
+      "rev": 43,
+      "hash": "c5fac05ed38224c55f0d89a9fc1ef2455f0229da1166507d32d1310182747d0f"
+    },
+    {
+      "worldId": "w-muster0000v1a",
+      "rev": 49,
+      "hash": "c79c045dc0cf09187383380cefb9aca6ca7da39f54d1920fe5996534d573e9c2"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 39,
+      "hash": "ba6e1c874d6fcbaa5f8eea31b8f1d28673fc155dafc5a995e5334c59b09ef81b"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 2,
+      "hash": "5007ba112e3e65267d027bf1069481e17fc01a1e1bbca818325af844ebe298c7"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 75,
+      "hash": "d7d944ca6538b9d28aee9a507995c837306d378f9ddc4847878e5aa9a947d4ac"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 77,
+      "hash": "aea74f8f0618ddb68869ab08b7ae72b98eec3a020e199deb7f9ddd14adccfe26"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 96,
+      "hash": "105d8165a5aff34fcd4ef6ed8c459b333064571bbfa70ba3303afb2be04c4ced"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 128,
+      "hash": "b35d08554f5353691cb9e8c773d64a3aa6bfead86591a9f5d8e50e67577fdd62"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 129,
+      "hash": "050f46ba7834a2de03b77d82de00ff7bb3fdf624164854bbe7667e2b1b2f7c9f"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 133,
+      "hash": "ece9355a3c4da26c8830341b50ae80c579f5954516f08bf9ceb8bb5ef33604a3"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 134,
+      "hash": "826074572bb1baa1b162cc1e859ed511cacbe5ceae316870ca64061684fc8a78"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 176,
+      "hash": "96f9e129559ec7020451744e5908ab1b553b705f9eea978c9225b9c1e8f1d5d3"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 177,
+      "hash": "48937c3142a2ab68cee313676cdc24cf5a54ad05e5bb9c502727bbf26fc48d49"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 268,
+      "hash": "30ad82e134c76b4b3c0c1ce3e917fac0fc214178371563b8c3f0e43b15686e83"
+    },
+    {
+      "worldId": "w-4k4r071z391d6k",
+      "rev": 269,
+      "hash": "6111d0ab3366f744e0407055d7e1a99611d4ae18e1df7e292c64a87f9ea8c3c5"
+    }
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        -1.5,
+        20,
+        -4.5
+      ],
+      "pos": [
+        -1.5878322522693544,
+        20,
+        -3.4121677477306456
+      ],
+      "points": 1,
+      "ms": 702
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -1.5,
+        20,
+        -4.5
+      ],
+      "pos": [
+        -0.5,
+        20,
+        -3.5749999999999993
+      ],
+      "points": 1,
+      "ms": 966
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5002464492637488,
+        20,
+        -30.230051989604622
+      ],
+      "points": 9,
+      "ms": 10132
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        0.4996641453143211,
+        20,
+        -30.231887825066803
+      ],
+      "points": 9,
+      "ms": 13979
+    },
+    {
+      "role": "host",
+      "goal": [
+        -15.5,
+        20,
+        -28.5
+      ],
+      "pos": [
+        -15.487357499937167,
+        20,
+        -28.58571186691189
+      ],
+      "points": 10,
+      "ms": 6370
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        0.4996641453143211,
+        20,
+        -30.231887825066803
+      ],
+      "points": 0,
+      "ms": 1
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5374698238268152,
+        20,
+        -30.206173877811523
+      ],
+      "points": 6,
+      "ms": 5524
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        0.5
+      ],
+      "pos": [
+        2.577535403777302,
+        20,
+        -1.7597436512486189
+      ],
+      "points": 8,
+      "ms": 9073
+    },
+    {
+      "role": "host",
+      "goal": [
+        -3.5,
+        20,
+        12.5
+      ],
+      "pos": [
+        -3.4075238393987126,
+        20,
+        12.283022844555301
+      ],
+      "points": 1,
+      "ms": 3807
+    },
+    {
+      "role": "host",
+      "goal": [
+        -3.5,
+        20,
+        9.5
+      ],
+      "pos": [
+        -3.493206529955729,
+        20,
+        9.704446012940831
+      ],
+      "points": 1,
+      "ms": 832
+    },
+    {
+      "role": "host",
+      "goal": [
+        -19.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        -19.505378881164955,
+        20,
+        0.5544854677244119
+      ],
+      "points": 2,
+      "ms": 3384
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -19.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        -18.493753298419666,
+        20,
+        0.4792892281440536
+      ],
+      "points": 9,
+      "ms": 17885
+    },
+    {
+      "role": "host",
+      "goal": [
+        -22.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        -21.461149343975386,
+        20,
+        0.5010612522573399
+      ],
+      "points": 1,
+      "ms": 773
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -22.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        -20.42865020281219,
+        20,
+        0.4992634458312825
+      ],
+      "points": 1,
+      "ms": 1539
+    },
+    {
+      "role": "host",
+      "goal": [
+        -33.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        -33.47964929727853,
+        20,
+        0.5000017939610532
+      ],
+      "points": 1,
+      "ms": 2759
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -33.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        -32.25365018079968,
+        20,
+        0.4999849685420982
+      ],
+      "points": 1,
+      "ms": 3888
+    },
+    {
+      "role": "host",
+      "goal": [
+        -37.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        -37.39264929727811,
+        20,
+        0.5000000479020349
+      ],
+      "points": 1,
+      "ms": 1120
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -37.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        -36.338650180774096,
+        20,
+        0.4999994288452158
+      ],
+      "points": 1,
+      "ms": 1711
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        35.5
+      ],
+      "pos": [
+        0.500047375037076,
+        20,
+        34.27999938895267
+      ],
+      "points": 12,
+      "ms": 18291
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        35.5
+      ],
+      "pos": [
+        -0.49988226144896925,
+        20,
+        34.215498863133305
+      ],
+      "points": 12,
+      "ms": 19879
+    },
+    {
+      "role": "host",
+      "goal": [
+        -5.5,
+        20,
+        44.5
+      ],
+      "pos": [
+        -5.492006022294552,
+        20,
+        44.31644549528691
+      ],
+      "points": 2,
+      "ms": 3947
+    },
+    {
+      "role": "guest",
+      "goal": [
+        6.5,
+        20,
+        44.5
+      ],
+      "pos": [
+        6.50181919940921,
+        20,
+        44.34722110078664
+      ],
+      "points": 3,
+      "ms": 4517
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        1.5049640507356095,
+        20,
+        53.30284027137818
+      ],
+      "points": 3,
+      "ms": 6859
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        0.4959599317161487,
+        20,
+        53.28961391632477
+      ],
+      "points": 3,
+      "ms": 7813
+    },
+    {
+      "role": "guest",
+      "goal": [
+        17.5,
+        20,
+        38.5
+      ],
+      "pos": [
+        16.281551665529594,
+        20,
+        37.38863225927461
+      ],
+      "points": 5,
+      "ms": 9446
+    },
+    {
+      "role": "host",
+      "goal": [
+        17.5,
+        20,
+        38.5
+      ],
+      "pos": [
+        17.221712732318828,
+        20,
+        37.417408769737136
+      ],
+      "points": 5,
+      "ms": 9466
+    },
+    {
+      "role": "host",
+      "goal": [
+        21.5,
+        13,
+        48.5
+      ],
+      "pos": [
+        21.499999996182254,
+        13,
+        48.35963090054813
+      ],
+      "points": 10,
+      "ms": 6278
+    },
+    {
+      "role": "guest",
+      "goal": [
+        21.5,
+        13,
+        48.5
+      ],
+      "pos": [
+        20.5000000000024,
+        13,
+        47.44899999999605
+      ],
+      "points": 9,
+      "ms": 10202
+    },
+    {
+      "role": "guest",
+      "goal": [
+        22.5,
+        13,
+        48.5
+      ],
+      "pos": [
+        22.479342246751443,
+        13,
+        48.48914435066783
+      ],
+      "points": 1,
+      "ms": 1172
+    },
+    {
+      "role": "host",
+      "goal": [
+        29.5,
+        13,
+        49.5
+      ],
+      "pos": [
+        29.375390753022778,
+        13,
+        49.482237433163625
+      ],
+      "points": 1,
+      "ms": 2261
+    },
+    {
+      "role": "host",
+      "goal": [
+        29.5,
+        13,
+        56.5
+      ],
+      "pos": [
+        29.495568583493768,
+        13,
+        55.285993310960635
+      ],
+      "points": 1,
+      "ms": 1604
+    },
+    {
+      "role": "guest",
+      "goal": [
+        29.5,
+        13,
+        56.5
+      ],
+      "pos": [
+        28.50089467355068,
+        13,
+        55.37664304478758
+      ],
+      "points": 2,
+      "ms": 3726
+    },
+    {
+      "role": "host",
+      "goal": [
+        -17.5,
+        20,
+        19.5
+      ],
+      "pos": [
+        -17.499233202972675,
+        20,
+        20.678604676348094
+      ],
+      "points": 16,
+      "ms": 22988
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -17.5,
+        20,
+        19.5
+      ],
+      "pos": [
+        -16.45461636327468,
+        20,
+        20.73483238460842
+      ],
+      "points": 17,
+      "ms": 27178
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -19.5,
+        20,
+        24.5
+      ],
+      "pos": [
+        -19.48527098792391,
+        20,
+        24.36107716984629
+      ],
+      "points": 2,
+      "ms": 2380
+    },
+    {
+      "role": "host",
+      "goal": [
+        -30.5,
+        20,
+        24.5
+      ],
+      "pos": [
+        -30.464810791948388,
+        20,
+        24.336057002441983
+      ],
+      "points": 3,
+      "ms": 4388
+    },
+    {
+      "role": "host",
+      "goal": [
+        -24.5,
+        20,
+        30.5
+      ],
+      "pos": [
+        -24.508232057594537,
+        20,
+        29.420947172689836
+      ],
+      "points": 3,
+      "ms": 2919
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -24.5,
+        20,
+        30.5
+      ],
+      "pos": [
+        -23.564708422839388,
+        20,
+        29.48174629522718
+      ],
+      "points": 3,
+      "ms": 3126
+    },
+    {
+      "role": "guest",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.500000609344415,
+        20,
+        -19.346499951602325
+      ],
+      "points": 10,
+      "ms": 24445
+    },
+    {
+      "role": "host",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.50000012595718,
+        20,
+        -19.324999995752478
+      ],
+      "points": 10,
+      "ms": 25055
+    },
+    {
+      "role": "host",
+      "goal": [
+        26.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        26.500312888689297,
+        20,
+        -24.479080862551847
+      ],
+      "points": 4,
+      "ms": 2789
+    },
+    {
+      "role": "guest",
+      "goal": [
+        28.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        28.496927582475085,
+        20,
+        -24.253957195387656
+      ],
+      "points": 4,
+      "ms": 5532
+    },
+    {
+      "role": "host",
+      "goal": [
+        48.5,
+        48,
+        -53.5
+      ],
+      "pos": [
+        48.500064507008936,
+        48,
+        -53.36497466988236
+      ],
+      "points": 11,
+      "ms": 9422
+    },
+    {
+      "role": "guest",
+      "goal": [
+        48.5,
+        48,
+        -25.5
+      ],
+      "pos": [
+        48.50001188407476,
+        48,
+        -25.63500305953592
+      ],
+      "points": 11,
+      "ms": 16608
+    },
+    {
+      "role": "host",
+      "goal": [
+        61.5,
+        49,
+        -39.5
+      ],
+      "pos": [
+        61.310326166938694,
+        49,
+        -39.54827899168482
+      ],
+      "points": 16,
+      "ms": 9770
+    },
+    {
+      "role": "guest",
+      "goal": [
+        60.5,
+        49,
+        -38.5
+      ],
+      "pos": [
+        60.354341303177605,
+        49,
+        -38.4998327152845
+      ],
+      "points": 17,
+      "ms": 20648
+    },
+    {
+      "role": "host",
+      "goal": [
+        62.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        62.499801800232056,
+        53,
+        -49.204998454255765
+      ],
+      "points": 6,
+      "ms": 4093
+    },
+    {
+      "role": "guest",
+      "goal": [
+        61.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        61.499427072079314,
+        53,
+        -49.20508620717658
+      ],
+      "points": 7,
+      "ms": 8680
+    },
+    {
+      "role": "host",
+      "goal": [
+        30.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        30.51107155952204,
+        45,
+        -39.78747186509271
+      ],
+      "points": 29,
+      "ms": 17257
+    },
+    {
+      "role": "guest",
+      "goal": [
+        32.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        32.50778700391731,
+        45,
+        -39.59561420222805
+      ],
+      "points": 29,
+      "ms": 34490
+    },
+    {
+      "role": "host",
+      "goal": [
+        -1.5,
+        20,
+        -15.5
+      ],
+      "pos": [
+        -1.500008654838983,
+        20,
+        -15.502040695684748
+      ],
+      "points": 12,
+      "ms": 12355
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -4.5,
+        20,
+        -15.5
+      ],
+      "pos": [
+        -4.500039099958296,
+        20,
+        -15.709270387114291
+      ],
+      "points": 12,
+      "ms": 18882
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5000021835691507,
+        20,
+        -30.23499685776011
+      ],
+      "points": 7,
+      "ms": 5960
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5002225267972347,
+        20,
+        -30.27090756053226
+      ],
+      "points": 8,
+      "ms": 10835
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -3.5,
+        20,
+        -30.5
+      ],
+      "pos": [
+        -3.2871073012775023,
+        20,
+        -30.483741424778707
+      ],
+      "points": 1,
+      "ms": 1445
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        0.4551954261973206,
+        20,
+        -32.39851772114378
+      ],
+      "points": 1,
+      "ms": 939
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -1.5,
+        20,
+        -34.5
+      ],
+      "pos": [
+        -1.5062705651083108,
+        20,
+        -34.30284099427558
+      ],
+      "points": 2,
+      "ms": 2566
+    },
+    {
+      "role": "host",
+      "goal": [
+        4.5,
+        24,
+        -75.5
+      ],
+      "pos": [
+        4.499999999998844,
+        24,
+        -75.28000000000004
+      ],
+      "points": 31,
+      "ms": 28561
+    },
+    {
+      "role": "host",
+      "goal": [
+        1.5,
+        25,
+        -77.5
+      ],
+      "pos": [
+        1.5096192602983964,
+        24,
+        -77.40875409582566
+      ],
+      "points": 2,
+      "ms": 1731
+    },
+    {
+      "role": "host",
+      "goal": [
+        1.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        3.5000002547440237,
+        20,
+        -0.765000013342076
+      ],
+      "points": 42,
+      "ms": 37873
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        13.5
+      ],
+      "pos": [
+        -0.47257804569070483,
+        20,
+        13.204127674770735
+      ],
+      "points": 4,
+      "ms": 4937
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        10.5
+      ],
+      "pos": [
+        0.4005965410610591,
+        20,
+        10.776378482401203
+      ],
+      "points": 1,
+      "ms": 873
+    },
+    {
+      "role": "host",
+      "goal": [
+        -4.5,
+        20,
+        -7.5
+      ],
+      "pos": [
+        -4.500118439815659,
+        20,
+        -7.279845309182794
+      ],
+      "points": 5,
+      "ms": 5712
+    },
+    {
+      "role": "host",
+      "goal": [
+        48.5,
+        22,
+        8.5
+      ],
+      "pos": [
+        48.50023452649205,
+        22,
+        7.419534251955004
+      ],
+      "points": 17,
+      "ms": 19714
+    },
+    {
+      "role": "guest",
+      "goal": [
+        48.5,
+        22,
+        8.5
+      ],
+      "pos": [
+        47.50000000001194,
+        22,
+        6.309999999999996
+      ],
+      "points": 25,
+      "ms": 41784
+    }
+  ],
+  "music": {
+    "prolog-hof": [
+      "hof",
+      "hof"
+    ],
+    "prolog-dorf": [
+      "lindhain",
+      "lindhain"
+    ],
+    "altwald": [
+      "altwald",
+      "altwald"
+    ],
+    "spiegelsee": [
+      "spiegelsee",
+      "spiegelsee"
+    ],
+    "kammgebirge": [
+      "kammgebirge",
+      "kammgebirge"
+    ],
+    "daemmermoor": [
+      "daemmermoor",
+      "daemmermoor"
+    ],
+    "himmelsinseln": [
+      "himmelsinseln",
+      "himmelsinseln"
+    ],
+    "abspann": [
+      "abspann",
+      "abspann"
+    ],
+    "vor-dem-fest": [
+      "lindhain",
+      "lindhain"
+    ],
+    "fest": [
+      "fest",
+      "fest"
+    ]
+  },
+  "stations": {
+    "store": {
+      "version": "1.0",
+      "files": 95
+    },
+    "muster": [
+      {
+        "file": "tests/fixtures/saves/glimmertal-vollversion-1.0.glimmertal.world",
+        "worldId": "w-675j606m614w4x",
+        "rev": 264,
+        "opened": 264,
+        "edits": 355,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/hofprobe-0.5.glimmertal.world",
+        "worldId": "w-452o2h4u4s5b6x",
+        "rev": 19,
+        "opened": 22,
+        "edits": 7,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/lindhain-0.7.glimmertal.world",
+        "worldId": "wt-5r4j6q331j4y5h",
+        "rev": 10,
+        "opened": 13,
+        "edits": 2,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/lindhain-drei-gaben-0.9.glimmertal.world",
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 77,
+        "opened": 80,
+        "edits": 39,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/lindhain-drei-gaben-inhalt5.glimmertal.world",
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 80,
+        "opened": 82,
+        "edits": 39,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/lindhain-nach-dem-abspann-0.95.glimmertal.world",
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 132,
+        "opened": 134,
+        "edits": 359,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/world-v1.glimmertal.world",
+        "worldId": "w-muster0000v1a",
+        "rev": 40,
+        "opened": 43,
+        "edits": 36,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/world-v2.glimmertal.world",
+        "worldId": "w-muster0000v1a",
+        "rev": 46,
+        "opened": 49,
+        "edits": 48,
+        "ok": true
+      },
+      {
+        "file": "berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world",
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 36,
+        "opened": 39,
+        "edits": 13,
+        "ok": true
+      }
+    ],
+    "welt": {
+      "worldId": "w-4k4r071z391d6k",
+      "seed": 3019345108,
+      "generator": 2,
+      "rate": [
+        0.9996126500979009,
+        0.9996376313588187
+      ],
+      "actors": {
+        "A": "p-3m025r0d1r293z",
+        "B": "p-1y3k6g152v4f0n"
+      }
+    },
+    "beet": {
+      "site": {
+        "stand": [
+          -3.5,
+          20,
+          9.5
+        ],
+        "cells": [
+          [
+            -4,
+            19,
+            7
+          ],
+          [
+            -2,
+            19,
+            9
+          ]
+        ]
+      },
+      "ripeDay": 5,
+      "juice": 1,
+      "buffs": [
+        {
+          "kind": "speed",
+          "until": 101491
+        },
+        {
+          "kind": "speed",
+          "until": 101491
+        }
+      ],
+      "pill": {
+        "glimBuff": "",
+        "kind": "speed",
+        "left": "150",
+        "text": "Flinke Füße · 2:30"
+      },
+      "speed": {
+        "slowA": 4.299999999999997,
+        "slowB": 4.300000000000003,
+        "fastA": 5.590000000000001,
+        "fastB": 4.299999999999993
+      }
+    },
+    "wechsel1": {
+      "head": {
+        "worldId": "w-4k4r071z391d6k",
+        "rev": 75,
+        "hash": "d7d944ca6538b9d28aee9a507995c837306d378f9ddc4847878e5aa9a947d4ac"
+      },
+      "shelf": [
+        {
+          "rev": 76,
+          "hash": "95ba36aa5eb6943fe317f2c904da5240e2b149ace18e49e0eafd6e2d7ff8cea5",
+          "confirmed": {
+            "rev": 75,
+            "hash": "d7d944ca6538b9d28aee9a507995c837306d378f9ddc4847878e5aa9a947d4ac"
+          }
+        },
+        {
+          "rev": 76,
+          "hash": "95ba36aa5eb6943fe317f2c904da5240e2b149ace18e49e0eafd6e2d7ff8cea5",
+          "confirmed": {
+            "rev": 75,
+            "hash": "d7d944ca6538b9d28aee9a507995c837306d378f9ddc4847878e5aa9a947d4ac"
+          }
+        }
+      ],
+      "stored": {
+        "rev": 76,
+        "hash": "95ba36aa5eb6943fe317f2c904da5240e2b149ace18e49e0eafd6e2d7ff8cea5"
+      },
+      "resumed": {
+        "worldId": "w-4k4r071z391d6k",
+        "rev": 77,
+        "hash": "aea74f8f0618ddb68869ab08b7ae72b98eec3a020e199deb7f9ddd14adccfe26"
+      },
+      "host": "B"
+    },
+    "unterbrechung": {
+      "chapter": "spiegelsee",
+      "tick": [
+        99781,
+        99781
+      ]
+    },
+    "gastgeberinWeg": {
+      "live": {
+        "worldId": "w-4k4r071z391d6k",
+        "rev": 128,
+        "hash": "b35d08554f5353691cb9e8c773d64a3aa6bfead86591a9f5d8e50e67577fdd62"
+      },
+      "kept": {
+        "rev": 128,
+        "hash": "b35d08554f5353691cb9e8c773d64a3aa6bfead86591a9f5d8e50e67577fdd62",
+        "confirmed": {
+          "rev": 75,
+          "hash": "d7d944ca6538b9d28aee9a507995c837306d378f9ddc4847878e5aa9a947d4ac"
+        }
+      },
+      "hostShelf": {
+        "rev": 129,
+        "hash": "050f46ba7834a2de03b77d82de00ff7bb3fdf624164854bbe7667e2b1b2f7c9f",
+        "confirmed": {
+          "rev": 75,
+          "hash": "d7d944ca6538b9d28aee9a507995c837306d378f9ddc4847878e5aa9a947d4ac"
+        }
+      },
+      "again": {
+        "worldId": "w-4k4r071z391d6k",
+        "rev": 129,
+        "hash": "050f46ba7834a2de03b77d82de00ff7bb3fdf624164854bbe7667e2b1b2f7c9f"
+      }
+    },
+    "wechsel2": {
+      "head": {
+        "worldId": "w-4k4r071z391d6k",
+        "rev": 176,
+        "hash": "96f9e129559ec7020451744e5908ab1b553b705f9eea978c9225b9c1e8f1d5d3"
+      },
+      "shelf": [
+        {
+          "rev": 177,
+          "hash": "48937c3142a2ab68cee313676cdc24cf5a54ad05e5bb9c502727bbf26fc48d49",
+          "confirmed": {
+            "rev": 176,
+            "hash": "96f9e129559ec7020451744e5908ab1b553b705f9eea978c9225b9c1e8f1d5d3"
+          }
+        },
+        {
+          "rev": 177,
+          "hash": "48937c3142a2ab68cee313676cdc24cf5a54ad05e5bb9c502727bbf26fc48d49",
+          "confirmed": {
+            "rev": 176,
+            "hash": "96f9e129559ec7020451744e5908ab1b553b705f9eea978c9225b9c1e8f1d5d3"
+          }
+        }
+      ],
+      "stored": {
+        "rev": 177,
+        "hash": "48937c3142a2ab68cee313676cdc24cf5a54ad05e5bb9c502727bbf26fc48d49"
+      },
+      "resumed": {
+        "worldId": "w-4k4r071z391d6k",
+        "rev": 177,
+        "hash": "48937c3142a2ab68cee313676cdc24cf5a54ad05e5bb9c502727bbf26fc48d49"
+      },
+      "host": "A"
+    },
+    "formen": {
+      "site": [
+        -3,
+        20,
+        -19
+      ],
+      "id": "bp185",
+      "origin": [
+        1,
+        20,
+        -19
+      ],
+      "cells": 5
+    },
+    "fest": {
+      "day": 5,
+      "gifts": [
+        {
+          "item.seed.strawberry": 3
+        },
+        {
+          "item.seed.strawberry": 3
+        }
+      ],
+      "talk": "Ich habe allen erzählt, dass ihr, Tom und Lena, über den Wolken wart. Jetzt wollen alle wissen: Schaukeln die Inseln?"
+    },
+    "wildnis": {
+      "ruin": {
+        "x": 2,
+        "z": -77,
+        "cache": [
+          4,
+          24,
+          -77
+        ],
+        "inscription": [
+          1,
+          25,
+          -79
+        ]
+      },
+      "loot": [
+        [
+          "item.ingot.iron",
+          2
+        ]
+      ],
+      "loreId": "inschrift.01",
+      "found": "Gefunden: Eisenbarren ×2",
+      "reading": "Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. Wir setzten den ersten Block, und der Nebel wich ein Stück. So begann das Formen.“"
+    },
+    "wesen": {
+      "cell": [
+        0,
+        19,
+        8
+      ],
+      "ripeDay": 15,
+      "pet": {
+        "kind": "pet.fox",
+        "mood": 3,
+        "since": 15
+      },
+      "bed": [
+        -5,
+        20,
+        -9
+      ]
+    },
+    "musterwelt": {
+      "rev": 269,
+      "hash": "6111d0ab3366f744e0407055d7e1a99611d4ae18e1df7e292c64a87f9ea8c3c5",
+      "kept": [
+        {
+          "rev": 269,
+          "hash": "6111d0ab3366f744e0407055d7e1a99611d4ae18e1df7e292c64a87f9ea8c3c5",
+          "confirmed": {
+            "rev": 268,
+            "hash": "30ad82e134c76b4b3c0c1ce3e917fac0fc214178371563b8c3f0e43b15686e83"
+          }
+        },
+        {
+          "rev": 268,
+          "hash": "30ad82e134c76b4b3c0c1ce3e917fac0fc214178371563b8c3f0e43b15686e83",
+          "confirmed": {
+            "rev": 268,
+            "hash": "30ad82e134c76b4b3c0c1ce3e917fac0fc214178371563b8c3f0e43b15686e83"
+          }
+        }
+      ]
+    },
+    "offline": {
+      "head": {
+        "worldId": "w-4k4r071z391d6k",
+        "rev": 269,
+        "hash": "6111d0ab3366f744e0407055d7e1a99611d4ae18e1df7e292c64a87f9ea8c3c5"
+      },
+      "render": [
+        "worker",
+        "worker"
+      ]
+    }
+  },
+  "seconds": {
+    "store": 6,
+    "muster": 36,
+    "welt": 9,
+    "prolog": 30,
+    "beet": 25,
+    "altwald": 27,
+    "wechsel1": 2,
+    "spiegelsee": 38,
+    "kammgebirge": 27,
+    "moor": 40,
+    "material": 1,
+    "finale": 82,
+    "wechsel2": 2,
+    "formen": 56,
+    "fest": 18,
+    "wildnis": 31,
+    "moebel": 39,
+    "wesen": 21,
+    "nacht": 106,
+    "offline": 9,
+    "gesamt": 607
+  },
+  "helpers": [
+    "Uhr der Gastgeberin von Morgen zu Morgen vorgestellt (Möhren wachsen vier Tage)",
+    "Lena erhält 2 × item.cloth, 1 × item.seed.glimmerberry, 1 × item.crop.glimmerberry, 2 × item.fertilizer (Welt in beiden Bibliotheken ersetzt, Revision 134)",
+    "Uhr der Gastgeberin auf Tag 12, 12 Uhr vorgestellt (Blütenfest)",
+    "Uhr von Morgen zu Morgen vorgestellt, bis die Glimmerbeere reif ist"
+  ],
+  "bindingChanges": [],
+  "chromium": "159.0.8154.6",
+  "shots": [
+    "01-store.png",
+    "02-muster-glimmertal-vollversion-1.0.png",
+    "02-muster-hofprobe-0.5.png",
+    "02-muster-lindhain-0.7.png",
+    "02-muster-lindhain-drei-gaben-0.9.png",
+    "02-muster-lindhain-drei-gaben-inhalt5.png",
+    "02-muster-lindhain-nach-dem-abspann-0.95.png",
+    "02-muster-world-v1.png",
+    "02-muster-world-v2.png",
+    "02-muster-lindhain-altwald-0.8.png",
+    "03-neue-welt.png",
+    "04-hedda.png",
+    "04-fliegerbrille.png",
+    "05-beet.png",
+    "05-flinke-fuesse.png",
+    "06-schrein-faden.png",
+    "06-altwald-frei.png",
+    "08-unterbrechung-gastgeberin.png",
+    "08-spiegelsee.png",
+    "09-erzader.png",
+    "09-kammgebirge.png",
+    "10-gastgeberin-weg.png",
+    "10-daemmermoor.png",
+    "12-ballonwiese.png",
+    "12-landekorb.png",
+    "12-krone.png",
+    "12-abspann-namen.png",
+    "14-freies-formen.png",
+    "15-glimmerumhang.png",
+    "15-fest-pim.png",
+    "15-fest.png",
+    "16-schatzkiste.png",
+    "16-inschrift.png",
+    "16-tagebuch-inschriften.png",
+    "16-karte.png",
+    "17-werkbank.png",
+    "17-stuhl.png",
+    "18-wildes-glimmerwesen.png",
+    "18-glimmerwesen-schlaeft.png",
+    "19-nacht-schatten.png",
+    "19-nacht-schatten-gast.png",
+    "20-offline-verlauf.png",
+    "20-offline.png"
+  ]
+}

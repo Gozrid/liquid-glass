@@ -450,7 +450,11 @@ test('Musterwelten laden unverändert und ihre Figuren sind gültig', () => {
   for (const name of files) {
     const text = readFileSync(join(dir, name), 'utf8');
     const cp = codec.decodeWorld(text, codecOptions);
-    assert.equal(dayLengthOf(cp), 14, name);
+    // Die Musterwelt der Vollversion (7Q) hat Tageslänge 20 und nennt das in ihrer .expect.json, alle älteren 14
+    const expectFile = join(dir, name.replace(/\.glimmertal\.world$/, '.expect.json'));
+    let expected = 14;
+    try { expected = JSON.parse(readFileSync(expectFile, 'utf8')).dayLength ?? 14; } catch { /* ohne .expect.json: 14 */ }
+    assert.equal(dayLengthOf(cp), expected, name);
     for (const [id, look] of Object.entries(cp.records.look ?? {})) {
       assert.deepEqual(validateLook(look), look, `${name}: ${id}`);
       assert.deepEqual(lockedKeys(look, cp.records), [], `${name}: ${id}`);

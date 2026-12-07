@@ -1,0 +1,16 @@
+Aufruf: env -u HEADED GLIMMER_7Q_PORT=8041 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7q.mjs (Stationen formen bis fest)
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD bb38e86 · Glimmertal 1.0
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 ohne Fenster, stumm, zwei frische Store-Profile · Dauer 97 s
+OK   Store · A: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+     Entwicklung: Beginn bei formen mit 12-wechsel2.glimmertal.world (Revision 179)
+     — Station formen
+OK   Freies Formen · Bauwerk kopiert, „Schuppen“ gedreht und gespiegelt gesetzt, Zellen und Material auf beiden Geräten — bp188 bei 22,20,5
+     — Station fest
+OK   Kleidung · nach dem Abspann trägt Tom den Glimmerumhang, beide Geräte sehen ihn
+     Prüfhilfe: Uhr der Gastgeberin auf Tag 12, 12 Uhr vorgestellt (Blütenfest)
+OK   Anrede · Pims Gruß im Dorfgespräch nennt die Sprecherin (Tom) beim Namen — Tom! Ich kann bis zur anderen Seite vom Platz laufen, ohne eine Fuge zu treffen. Heute zähle ich Anläufe als Übung.
+OK   Anrede am Fest · Pim nennt beide beim Namen, die Sprecherin (Tom) zuerst — Ich habe allen erzählt, dass ihr, Tom und Lena, über den Wolken wart. Jetzt wollen alle wissen: Schaukeln die Inseln?
+OK   Folgejahr · Blütenfest gefeiert, beide gleich beschenkt, Heddas Nebengeschichte einen Schritt weiter, Musik wechselt vom Dorf zum Fest — {"gifts":[{"item.seed.strawberry":3},{"item.seed.strawberry":3}],"music":[["lindhain","lindhain"],["fest","fest"]]}
+Konsole: nichts Unerwartetes
+== 7 bestanden, 0 fehlgeschlagen

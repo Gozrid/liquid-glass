@@ -402,7 +402,10 @@ test('Musterwelten: alle gespeicherten Welten tragen Generator 1 und laden unver
   assert.ok(files.length >= 3);
   for (const f of files) {
     const s = decodeWorld(fs.readFileSync(path.join(dir, f), 'utf8'), { validate: (cp) => cp });
-    assert.equal(s.generator, 1, f);
+    // Die Musterwelt der Vollversion (7Q) ist mit Generator 2 angelegt und nennt das in ihrer .expect.json
+    const expectFile = path.join(dir, f.replace(/\.glimmertal\.world$/, '.expect.json'));
+    const expected = fs.existsSync(expectFile) ? JSON.parse(fs.readFileSync(expectFile, 'utf8')).generator ?? 1 : 1;
+    assert.equal(s.generator, expected, f);
     assert.equal(WORLD.generator, 1, 'Integration stellt neue Welten erst beim Zusammenführen um');
   }
 });

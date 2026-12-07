@@ -1,0 +1,118 @@
+{
+  "address": "http://127.0.0.1:8041",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "version": {
+    "app": "1.0",
+    "protocol": 9,
+    "world": 1,
+    "place": 1,
+    "generator": 2
+  },
+  "from": "nacht",
+  "until": "offline",
+  "connections": [
+    367,
+    367
+  ],
+  "heads": [
+    {
+      "worldId": "w-4i472n2g4a344w",
+      "rev": 259,
+      "hash": "c63773c938f25cf81626a9756c3636a1554fa808f5a8e2f223dc83a2cd73d4e3"
+    },
+    {
+      "worldId": "w-4i472n2g4a344w",
+      "rev": 260,
+      "hash": "1e4967b8455781d53c7bd035333a4a01a6b226760251118fa2ceb22c1d46f4e9"
+    }
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        48.5,
+        22,
+        8.5
+      ],
+      "pos": [
+        48.434833111627825,
+        22,
+        7.421327695481363
+      ],
+      "points": 11,
+      "ms": 19746
+    },
+    {
+      "role": "guest",
+      "goal": [
+        48.5,
+        22,
+        8.5
+      ],
+      "pos": [
+        47.499997612726446,
+        22,
+        6.2142564632103054
+      ],
+      "points": 19,
+      "ms": 35839
+    }
+  ],
+  "music": {},
+  "stations": {
+    "store": {
+      "version": "1.0",
+      "files": 95
+    },
+    "musterwelt": {
+      "rev": 260,
+      "hash": "1e4967b8455781d53c7bd035333a4a01a6b226760251118fa2ceb22c1d46f4e9",
+      "kept": [
+        {
+          "rev": 260,
+          "hash": "1e4967b8455781d53c7bd035333a4a01a6b226760251118fa2ceb22c1d46f4e9",
+          "confirmed": {
+            "rev": 259,
+            "hash": "c63773c938f25cf81626a9756c3636a1554fa808f5a8e2f223dc83a2cd73d4e3"
+          }
+        },
+        {
+          "rev": 259,
+          "hash": "c63773c938f25cf81626a9756c3636a1554fa808f5a8e2f223dc83a2cd73d4e3",
+          "confirmed": {
+            "rev": 259,
+            "hash": "c63773c938f25cf81626a9756c3636a1554fa808f5a8e2f223dc83a2cd73d4e3"
+          }
+        }
+      ]
+    },
+    "offline": {
+      "head": {
+        "worldId": "w-4i472n2g4a344w",
+        "rev": 260,
+        "hash": "1e4967b8455781d53c7bd035333a4a01a6b226760251118fa2ceb22c1d46f4e9"
+      },
+      "render": [
+        "worker",
+        "worker"
+      ]
+    }
+  },
+  "seconds": {
+    "nacht": 78,
+    "offline": 10,
+    "gesamt": 97
+  },
+  "helpers": [],
+  "bindingChanges": [],
+  "chromium": "159.0.8154.6",
+  "shots": [
+    "01-store.png",
+    "19-nacht-schatten.png",
+    "19-nacht-schatten-gast.png",
+    "20-offline-verlauf.png",
+    "20-offline.png"
+  ]
+}

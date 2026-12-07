@@ -37,7 +37,7 @@ import { style } from '../../../../kit.js';
 import { controlSvg } from './pixels.js';
 import { MAP_HALO, TILE, createMapSurface, mapGrid, mapMarks, mapPixels, seenOf, tilesToFill, MARK_NAME, cleanMarkName } from '../sim/map.js';
 import { friendHelps, friendNext, friendUnlocked, friendView, markLimit } from '../sim/village.js';
-import { timeOf } from '../sim/clock.js';
+import { dayLengthOf, timeOf } from '../sim/clock.js';
 import { arrowFocus, panelKeys, freeformHand, copyCheck, copyPayload, cleanName, blueprintName, blueprintRows, blueprintShape,
   sizeText, turnText, thingDef, COPY_PROBLEMS, FREEFORM_LIMITS } from './hud.js';
 import { itemDef } from '../content/items.js';
@@ -209,6 +209,9 @@ export function journalHistory(chapters, records) {
     return steps.length ? [{ id: chapter.id, name: chapter.name, complete, steps }] : [];
   });
 }
+
+/** Spieltag eines Datensatzes (Inschrift gelesen, Markierung gesetzt) nach der Tageslänge der Welt (7N), nicht der festen 14. */
+export const recordDay = (tick, records) => timeOf(tick, dayLengthOf(records)).day;
 
 /** Inschriften in der Reihenfolge der Vorgeschichte: gelesen mit Text, ungelesen als Lücke (7W liefert lore, technik.md 16.1). */
 export function journalLore(lore, records) {
@@ -702,7 +705,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
         }
         return h('li', { dataset: { id: m.id, n: String(m.n) } },
           h('div.glim-journal-print-head', {}, h('h4', {}, h('b', String(m.n)), m.name), h('small', coords(m.pos))),
-          h('p.glim-journal-small', `${compass(me?.pos, m.pos)} · gesetzt ${who(m.by)}, Tag ${timeOf(m.tick ?? 0).day}`), actions);
+          h('p.glim-journal-small', `${compass(me?.pos, m.pos)} · gesetzt ${who(m.by)}, Tag ${recordDay(m.tick ?? 0, data.records)}`), actions);
       })) : h('p.glim-journal-small', 'Noch keine eigenen Markierungen. Merkt euch Fundorte, schöne Plätze oder halbfertige Bauten.'));
   }
 
@@ -746,7 +749,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       h('p.glim-journal-small', 'In Ruinen erzählen alte Steine, wie das Tal entstand. Was ihr gelesen habt, steht hier in der Reihenfolge der Geschichte.'),
       h('ol.glim-journal-lore', {}, entries.map((e) => h('li', { dataset: { id: e.id, read: String(e.read) } },
         e.read ? [h('h4', `${e.n} · ${e.title}`), h('p', e.text),
-          h('small.glim-journal-small', `Gelesen ${e.by === data.actorId ? 'von dir' : 'von der anderen'}${Number.isSafeInteger(e.tick) ? `, Tag ${timeOf(e.tick).day}` : ''}`)]
+          h('small.glim-journal-small', `Gelesen ${e.by === data.actorId ? 'von dir' : 'von der anderen'}${Number.isSafeInteger(e.tick) ? `, Tag ${recordDay(e.tick, data.records)}` : ''}`)]
           : [h('h4', `${e.n} · ${titles ? `„${e.title}“` : 'Noch nicht gefunden'}`),
             h('small.glim-journal-small', titles ? 'Mira kennt den Titel. Die Inschrift selbst müsst ihr noch finden.' : 'Eine Lücke in der Geschichte. Vielleicht in einer Ruine der Former?')]))));
   }
