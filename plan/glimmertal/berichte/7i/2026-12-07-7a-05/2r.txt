@@ -1,0 +1,49 @@
+     Grafik: ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+OK   Stile: alle 125 Blöcke gerendert
+OK   Stile: im Bild paarweise unterscheidbar (Mittelfarbe und Streuung) — kleinster Abstand 6.5 (block.lattice / block.stool)
+OK   Pflanzen: alle 16 Arten in jeder Stufe und tot sichtbar (Keim klein, aber da)
+OK   Pflanzen: reif deutlich größer als der Keim, groß größer als Keim — carrot 0/2/4/6 · lettuce 0/3/8/13 · potato 0/6/15/18 · strawberry 0/2/4/5 · marigold 0/1/2/4 · tomato 0/6/8/10 · corn 0/3/8/10 · wheat 0/3/6/13 · sunflower 1/3/8/10 · pumpkin 1/7/15/21 · beet 0/2/4/6 · leek 0/3/10/8 · cabbage 0/5/12/18 · lambs_lettuce 0/2/3/4 · kale 0/3/10/12 · mint 0/3/5/6
+OK   Felder: gegossen dunkler, trocken unverändert — Helligkeit gegossen 82 → 55, trocken 0.0 % verändert
+OK   Pflanzen: 80 Pflanzen und 40 Felder in wenigen instanzierten Zeichenaufrufen — 2 instanzierte Aufrufe mit 758 Quadern, 16 übrige Aufrufe
+OK   Tiere: Huhn, Ziege, Kuh und Schaf sichtbar — chicken 10.3 %, goat 36.1 %, cow 73.1 %, sheep 44.5 %
+OK   Tiere: Zeichen über dem Tier bei ready — 0→267, 0→295, 117→518, 0→645
+OK   Tiere: Laufen aus der Ortsänderung sieht anders aus als Stehen — 29.9 % der Fläche verschieden
+OK   Tiere: Kopfnicken im Stand — größte Abweichung 3.0 %
+OK   Wasser: alle Zellen aus setWater gesetzt, Netze gebaut, setWater(null) entfernt sie — 87 Zellen, 4 Teilstücke, 155 Vierecke, danach 0
+OK   Wasser: Bach sichtbar und bläulich — 47.9 % verändert, Farbe 138,129,110 → 102,114,124
+OK   Wasser: Fall über die Kante als Wand sichtbar — 87.0 % verändert, Farbe 82,111,142
+OK   Wasser: Gelände dahinter sichtbar (Planke unter Wasser bleibt warm braun) — Planke 125,94,58 → 115,106,94
+OK   Wasser: Figur im Wasser sichtbar — 62.8 % der Figurfläche
+OK   Wasser: bewegt sich leicht — 35.3 % der Bachfläche ändern sich in 1,3 s
+OK   Wetter: Regen und Schnee als Teilchen, Sonne und Nebel ohne — {"sun":0,"rain":900,"snow":900,"fog":0,"insideAll":900,"insideOpen":626,"insideNone":0}
+OK   Wetter: unter dem Dach keine Teilchen (skyOpen), ohne skyOpen überall — im Haus: ohne skyOpen 900, mit 626, nirgends frei 0
+OK   Wetter: im Innenraum regnet es nicht ins Bild — 0.0 % des Raums ändern sich zwischen zwei Zeitpunkten
+OK   Wetter: Regen macht den Himmel grauer — Sättigung 83 → 47, 91.2 % verändert
+OK   Wetter: Schneeflocken weiß im Bild — weiße Pixel 199 → 823
+OK   Wetter: Nebel nimmt dem Hof in der Ferne den Kontrast — Streuung 41.1 → 21.5
+OK   Wetter: Gewitter hellt auf — t=54.60: 177, t=3.00: 131
+OK   Wetter: das Licht aus sky bleibt maßgeblich (Regen bei Nacht dunkler als am Tag) — 32 / 134
+OK   Jahreszeiten: Gras und Laub färben sich je Jahreszeit verschieden — kleinster Abstand 52.8; Gras 99,172,70 | 76,154,51 | 141,151,66 | 241,249,255
+OK   Jahreszeiten: im Winter Schnee auf Gras (hell, kaum bunt) — 241,249,255
+OK   Jahreszeiten: Herbstlaub wärmer als Sommerlaub — 52,109,45 → 159,94,42
+     ohne season: Gras 91,159,77, Laub 60,112,61; Weg (kein Gras) im Winter 129,92,65 gegen Sommer 128,92,64
+OK   Ruhe: Figur liegt auf dem Bett (Kopf sichtbar), nicht aufrecht — Bett 31.1 % verändert, 119 Hautpixel; Kopfhöhe stehend 47.5 %, liegend 0.0 %
+OK   Werkzeug: Hacke und Kanne in der Hand sichtbar und verschieden — Hacke 3.6 %, Kanne 3.6 %, untereinander 2.5 %
+OK   Bisherige Aufrufer: dasselbe Bild wie der Basisstand (ohne props, weather, season, Wasser, neue Blöcke) — 0.0 % der Pixel überhaupt verschieden, 0.0 % um mehr als 8
+OK   weather { kind: sun } zeichnet wie ohne Wetter — 0.0 % um mehr als 8 verschieden
+     Zeichenzeit basis: draw() ⌀ 0.299 ms (p95 0.400), mit GPU-Abschluss ⌀ 3.118 ms (p95 3.700), 432 Teilstücke, 100203 Dreiecke
+     Zeichenzeit neu: draw() ⌀ 0.311 ms (p95 0.400), mit GPU-Abschluss ⌀ 3.153 ms (p95 3.600), 432 Teilstücke, 100203 Dreiecke
+     Zeichenzeit neu, Hof: 200 Pflanzen, 12 Tiere, 600 Wasserzellen: draw() ⌀ 0.480 ms (p95 0.600), mit GPU-Abschluss ⌀ 3.493 ms (p95 4.000), 432 Teilstücke, 128623 Dreiecke, Wasser 600 Zellen / 1784 Vierecke
+     Zeichenzeit neu, Hof mit Regen und Jahreszeit: draw() ⌀ 0.571 ms (p95 0.800), mit GPU-Abschluss ⌀ 3.691 ms (p95 4.300), 432 Teilstücke, 139423 Dreiecke, Wasser 600 Zellen / 1784 Vierecke
+     Zeichenzeit basis (Wiederholung): draw() ⌀ 0.348 ms (p95 0.500), mit GPU-Abschluss ⌀ 3.412 ms (p95 4.100), 432 Teilstücke, 100203 Dreiecke
+OK   Zeichenzeit: Hof mit 200 Pflanzen, 12 Tieren, 600 Wasserzellen unter 4 ms CPU je Bild — 0.48 / 0.57
+OK   Zeichenzeit: Hof mit GPU-Abschluss unter 16 ms je Bild — 3.49 / 3.69
+OK   Zeichenzeit: Wasser im Hof gezählt — 600 / 600
+OK   Zeichenzeit: bisherige Szene mit gleicher Dreieckszahl wie der Basisstand — 100203 → 100203
+OK   GPU: keine neuen Objekte über 400 Bilder mit Pflanzen, Tieren, Wasser, Wetterwechsel, Jahreszeiten, Ruhe — vorher {"buffers":47,"vaos":41,"textures":1,"programs":5,"shaders":0} 843392 Bytes, nachher {"buffers":47,"vaos":41,"textures":1,"programs":5,"shaders":0} 843392 Bytes
+OK   GPU: dispose räumt alles ab (Zählung der Testseite) — {"buffers":0,"vaos":0,"textures":0,"programs":0,"shaders":0}
+OK   Kontextverlust: Verlust und Wiederherstellung, Zeichnen währenddessen wirft nicht
+OK   Kontextverlust: dieselben GPU-Objekte wie vorher, Wasser wieder da, Bild wie vorher — vorher {"buffers":40,"vaos":39,"textures":1,"programs":3,"boxes":11}, gleich nach der Wiederherstellung {"buffers":40,"vaos":39,"textures":1,"programs":2,"boxes":4}, nach zwei Bildern {"buffers":40,"vaos":39,"textures":1,"programs":3,"boxes":11}, Wasser 6 → 6, Bildabweichung 0.0 %
+Konsole: nichts Unerwartetes
+== 39 bestanden, 0 fehlgeschlagen
+Bericht: plan/glimmertal/berichte/2r/2026-12-07-7a-03

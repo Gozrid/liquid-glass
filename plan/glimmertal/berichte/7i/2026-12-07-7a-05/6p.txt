@@ -1,0 +1,6 @@
+OK   drei-gaben · erster Start mit A als Gastgeberin: Stand 5, Inseln bei 22,12,-60 auf beiden Geräten, Gast aus Stand 4 abgeleitet (Revision 77 → 80: sys.content,sys.map,sys.friendship, geändert: friendHelp.main, mapSeen.main, story.finale, story.folgejahr, storyPlace.himmelsinseln, world.info)
+OK   drei-gaben · Rollentausch (B Gastgeberin): gespeicherter Ort, keine neue Inhaltsrevision (Revision 81 → 82: sim.flush, geändert: nichts)
+OK   turm · erster Start mit A als Gastgeberin: Stand 5, Inseln bei 46,12,-60 auf beiden Geräten, Gast aus Stand 4 abgeleitet (Revision 77 → 80: sys.content,sys.map,sys.friendship, geändert: friendHelp.main, mapSeen.main, story.finale, story.folgejahr, storyPlace.himmelsinseln, world.info)
+OK   turm · Rollentausch (B Gastgeberin): gespeicherter Ort, keine neue Inhaltsrevision (Revision 81 → 82: sim.flush, geändert: nichts)
+Konsole: nichts Unerwartetes
+== 4 bestanden, 0 fehlgeschlagen
