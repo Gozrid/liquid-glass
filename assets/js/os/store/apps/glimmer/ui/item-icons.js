@@ -117,3 +117,18 @@ export function swatchStyle(def) {
   if (!tile) return { '--c': color };
   return { '--c': color, background: `transparent ${tile} center / contain no-repeat`, boxShadow: 'none', borderRadius: '0', imageRendering: 'pixelated' };
 }
+
+// 7F · Pflanzen und Glimmerwesen (technik.md 16.4): eigene Umrisse für Obst, Glimmerfrüchte und Dünger. Nur angehängt; die
+// Setzlinge der Obstbäume bleiben Saattütchen mit dem Korn in der Farbe ihrer Frucht.
+Object.assign(shapes, {
+  cherry:     '....**.. ...*..*. ..*....* .##...*. #+##.##. ####+### .##.#### .....##.',
+  apple:      '....*... ...*.**. .##*###. #+###### #+###### ######## .######. ..##.##.',
+  pear:       '....*... ...*.... ...##... ..#+##.. .#+####. .######. .######. ..####..',
+  glimmer:    '...*.... ...*.... *.###.*. .#+###.. *#+###*. .#####.. *.###.*. ...*....',
+  fertilizer: '..*..*.. ...**... ..####.. .#+####. #+###### ###**### ##*##*## .######.',
+});
+for (const [id, shape] of [
+  ['item.crop.cherry', 'cherry'], ['item.crop.apple', 'apple'], ['item.crop.pear', 'pear'],
+  ['item.crop.glimmerberry', 'glimmer'], ['item.crop.starlily', 'glimmer'], ['item.crop.moonherb', 'glimmer'],
+  ['item.fertilizer', 'fertilizer'],
+]) byId.set(id, shape);

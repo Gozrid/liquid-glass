@@ -24,6 +24,7 @@
 // folgt mit der Geschichte. Eisenerz liegt noch nicht auf dem Hof, es folgt mit dem Kammgebirge (11.13).
 
 import { CHEST_BLOCK } from './blocks.js';
+import { CROPS as FARM_CROPS, FARM_ITEMS, FERTILIZER as FERTILIZER_7F, sowSeasons } from './farm.js';   // 7F
 
 const freeze = (v) => Object.freeze(v);
 const CHEST_RECIPE = 'recipe.chest';
@@ -91,6 +92,8 @@ export const GOODS = freeze([
   food('lambs_lettuce_egg', 'Feldsalat mit Ei', [120, 172, 82], 20, 60),
   food('honey_milk', 'Honigmilch', [246, 226, 168], 32, 95),
   food('goat_cheese', 'Ziegenkäse', [246, 240, 220], 26, 85),
+  // 7F · Dünger (Wirkung: sim/farm.js · farm.fertilize), bei Rosweth und von Hand
+  good(FERTILIZER_7F, 'Dünger', [122, 94, 62], 'material', { buy: 12 }),
 ]);
 
 /** Stationen sind Blöcke aus 11.1. Die Werkbank stellt man von Hand her, alle anderen an der Werkbank. */
@@ -173,6 +176,8 @@ export const RECIPES = freeze([
   recipe('food.sauerkraut', 'Sauerkraut', 'barrel', { [C('cabbage')]: 2 }, { [F('sauerkraut')]: 1 }, 3),
   recipe('food.goat_cheese', 'Ziegenkäse', 'barrel', { [GOAT]: 2 }, { [F('goat_cheese')]: 1 }, 4),
   recipe('chest', 'Gemeinschaftstruhe', 'workbench', { [PLANK]: 6 }, { [CHEST_BLOCK]: 1 }),
+  // 7F · Dünger von Hand: zwei Erde und ein Futter ergeben zwei Dünger (Wirkung: sim/farm.js · farm.fertilize)
+  recipe('fertilizer', 'Dünger', null, { 'block.dirt': 2, [FEED]: 1 }, { [FERTILIZER_7F]: 2 }),
 ]);
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
@@ -201,6 +206,28 @@ export const CATALOG = freeze([
 
 /** Angebote ohne eigenen Preis verwenden buy bzw. sell aus itemDef. Ruf ist der gemeinsame Ruf bei dieser Person. */
 const offer = (itemId, price, requiredReputation = 0) => freeze({ itemId, price, requiredReputation });
+
+// ---------- 7F · Saatgut und Dünger (Pflanzen und Glimmerwesen, technik.md 16.4) ----------
+// Neue Saat bei Rosweth nur in den Jahreszeiten, in denen sie sich säen lässt (seasons), teurere erst mit Ruf. Seltenes bei
+// Fabius: Obstbaumsetzlinge ab Ruf 3 (seasons: Frühling bis Herbst) und Glimmersaat erst nach dem Finale (finale: true).
+// Zusatzfelder seasons und finale wertet offerOpen(offer, records, day) aus content/farm.js aus. sim/trade.js · shopOffers
+// blendet ein Angebot aus, solange offerOpen false liefert (Anschluss durch 7G/I). Die Versandkiste (CATALOG) bleibt bei
+// den 16 Saaten aus 11.3.
+const farmOffer = (itemId, requiredReputation, more = {}) => freeze({ itemId, price: undefined, requiredReputation, ...more });
+const NEW_CROPS_7F = FARM_CROPS.slice(16);
+const seedRep7F = (buy) => (buy <= 15 ? 0 : buy <= 25 ? 2 : 3);
+const SEED_OFFERS_7F = freeze({
+  rosweth: freeze([
+    ...NEW_CROPS_7F.filter((c) => !c.tree && !c.glimmer)
+      .map((c) => farmOffer(c.seed, seedRep7F(FARM_ITEMS.find((i) => i.id === c.seed).buy), { seasons: freeze([...sowSeasons(c)]) })),
+    farmOffer(FERTILIZER_7F, 0),
+  ]),
+  fabius: freeze([
+    ...NEW_CROPS_7F.filter((c) => c.tree).map((c) => farmOffer(c.seed, 3, { seasons: freeze([...sowSeasons(c)]) })),
+    ...NEW_CROPS_7F.filter((c) => c.glimmer).map((c) => farmOffer(c.seed, 0, { finale: true })),
+  ]),
+});
+// ---------- Ende 7F ----------
 const offers = (ids) => ids.map((id) => offer(id));
 const shop = (name, greeting, buy, sell) => freeze({ name, greeting, buy: freeze(buy), sell: freeze(sell) });
 
@@ -217,6 +244,7 @@ export const SHOPS = freeze({
   ], offers([EGG, GOAT, COW, WOOL])),
   rosweth: shop('Rosweths Gärtnerei', 'Die Minze lasse ich bis zum Frost stehen. Dann duftet der Weg bis zur Tür.', [
     ...offers(CROP_NAMES.filter((name) => name !== 'mint').map(seed)), offer(seed('mint'), undefined, 4),
+    ...SEED_OFFERS_7F.rosweth,
   ], offers(CROP_NAMES.map(C))),
   anselm: shop('Anselms Imkerei', 'Heute tragen sie Pollen vom Waldrand heim. Seht ihr die gelben Höschen?', [
     offer(HONEY, 65), offer(F('honey_milk'), 115, 3),
@@ -232,6 +260,7 @@ export const SHOPS = freeze({
   ], offers([HONEY])),
   fabius: shop('Fabius’ Reisewaren', 'Mit meinem Wagen komme ich nur bei Gelegenheit nach Lindhain. Seht in die hintere Lade.', [
     offer(CLOTH, 210), offer(IRON, 80, 5), offer('block.ore_iron', 35, 5),
+    ...SEED_OFFERS_7F.fabius,
   ], offers([CLOTH, IRON, F('leek_pie')])),
 });
 

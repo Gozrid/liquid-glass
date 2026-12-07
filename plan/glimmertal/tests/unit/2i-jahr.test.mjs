@@ -9,7 +9,9 @@ import { FIXTURES } from '../fixtures/index.mjs';
 import { Hofpaar, startWorld, groundAround, nearBlock, catalog, clock, codec, codecOptions, crops, itemDef, migration } from '../fixtures/jahr.mjs';
 
 const { dateOf } = await import(mod('glimmer/hof.js'));
-const { ANIMALS, CROPS, FEED, HONEY, weatherOf } = crops;
+const { ANIMALS, FEED, HONEY, weatherOf } = crops;
+// Das Hofjahr pflanzt die 16 Pflanzen aus 11.3. Die von 7F angehängten (Bäume, Glimmerpflanzen) prüft unit/7f.test.mjs.
+const CROPS = crops.CROPS.slice(0, 16);
 const { calendarOf, dayOf, energyOf } = clock;
 const crop = (id) => crops.cropById(`crop.${id}`);
 const key = (pos) => pos.join(',');

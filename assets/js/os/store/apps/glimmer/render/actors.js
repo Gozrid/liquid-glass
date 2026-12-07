@@ -63,6 +63,13 @@
 // animalParts({ id, pos, yaw, mood, ready }, { walk 0…1, phase, time }) → Teile   Huhn, Ziege, Kuh, Schaf; walk schwingt die Beine,
 //   im Stand nickt der Kopf, ready setzt ein Zeichen mit dem Erzeugnis darüber. animalKind(id) → 'chicken' | … | null
 // jobParts({ pos, ready }, { time }) → Teile                                 in Arbeit: kleine Dampfwölkchen, fertig: Zeichen
+// 7F (technik.md 16.4):
+// CROP_LOOK_7F = { <crop.n>: { form, leaf, fruit, … } } (24 angehängte Arten: Gemüse, Blumen, Kräuter, Obstbäume, Glimmerpflanzen)
+//   cropParts nimmt CROP_LOOK, dann CROP_LOOK_7F, sonst neutral. Bäume (form 'tree'): Setzling, Jungbaum, ausgewachsen,
+//   Stufe 3 mit Früchten; bis etwa 2,3 Blöcke hoch über dem Feld. Glimmerpflanzen leuchten (glow) ab dem Keim.
+// petParts({ id: 'pet.fox' | 'pet.moth' | 'pet.hedgehog', pos, yaw, mood, gift, wild, sleep }, { walk, phase, time }) → Teile
+//   Glimmerwesen (PET_LOOK). props-Eintrag { kind: 'pet', key, … }: drawProps führt es weich nach (Ort und Drehung) und leitet
+//   das Laufen aus der Bewegung ab. Der Hof um das Wesen ist additiv (glow), der Rest fest.
 // INSTANCE_FLOATS = 24 · packParts(parts, light, out?, at?) → Float32Array (ab at, wächst bei Bedarf)   je Teil Matrix, RGBA, [Himmel, lokal, Leuchten, 0]
 
 import { mul } from './camera.js';
@@ -752,13 +759,317 @@ export const CROP_LOOK = Object.freeze({
 });
 const NEUTRAL_CROP = Object.freeze({ form: 'neutral', leaf: [0.44, 0.64, 0.36], fruit: [0.86, 0.84, 0.6] });
 
+/** 7F (technik.md 16.4): Aussehen der 24 angehängten Arten. Eigene Wuchsformen in FORMS_7F, Pastinake und Salbei nutzen
+ *  'root' und 'herb'. Bäume ragen über die Feldzelle hinaus (bis etwa 2,3 Blöcke hoch), Glimmerpflanzen leuchten. */
+export const CROP_LOOK_7F = Object.freeze({
+  'crop.radish': { form: 'bulb', leaf: [0.4, 0.68, 0.3], fruit: [0.84, 0.2, 0.3] },
+  'crop.pea': { form: 'trellis', leaf: [0.42, 0.7, 0.32], fruit: [0.5, 0.75, 0.33], bloom: [0.98, 0.98, 0.96], pod: true },
+  'crop.tulip': { form: 'cup', leaf: [0.36, 0.6, 0.38], fruit: [0.91, 0.24, 0.36] },
+  'crop.chamomile': { form: 'daisy', leaf: [0.46, 0.66, 0.34], fruit: [0.98, 0.96, 0.84], center: [0.98, 0.8, 0.2], size: 0.1 },
+  'crop.rhubarb': { form: 'stalks', leaf: [0.3, 0.56, 0.24], fruit: [0.81, 0.27, 0.34] },
+  'crop.cucumber': { form: 'trellis', leaf: [0.3, 0.58, 0.26], fruit: [0.33, 0.59, 0.27], bloom: [0.99, 0.86, 0.2] },
+  'crop.pepper': { form: 'fruitbush', leaf: [0.26, 0.52, 0.24], fruit: [0.89, 0.19, 0.14], hang: true },
+  'crop.blueberry': { form: 'fruitbush', leaf: [0.3, 0.5, 0.34], fruit: [0.27, 0.32, 0.67] },
+  'crop.melon': { form: 'melon', leaf: [0.34, 0.6, 0.26], fruit: [0.47, 0.69, 0.36] },
+  'crop.lavender': { form: 'spike', leaf: [0.52, 0.62, 0.52], fruit: [0.59, 0.44, 0.84] },
+  'crop.onion': { form: 'bulb', leaf: [0.4, 0.64, 0.42], fruit: [0.84, 0.63, 0.33], tall: true },
+  'crop.parsnip': { form: 'root', leaf: [0.5, 0.72, 0.36], stem: [0.62, 0.74, 0.44], fruit: [0.93, 0.88, 0.71] },
+  'crop.aster': { form: 'daisy', leaf: [0.32, 0.56, 0.3], fruit: [0.67, 0.38, 0.82], center: [0.99, 0.84, 0.3], size: 0.16 },
+  'crop.sage': { form: 'herb', leaf: [0.56, 0.66, 0.56], fruit: [0.59, 0.69, 0.59], bloom: [0.52, 0.44, 0.86] },
+  'crop.spinach': { form: 'leafy', leaf: [0.22, 0.46, 0.22], fruit: [0.19, 0.47, 0.22] },
+  'crop.brussels': { form: 'sprouts', leaf: [0.32, 0.56, 0.36], fruit: [0.43, 0.63, 0.31] },
+  'crop.snowdrop': { form: 'bell', leaf: [0.36, 0.58, 0.46], fruit: [0.96, 0.97, 0.99] },
+  'crop.thyme': { form: 'cushion', leaf: [0.4, 0.52, 0.36], fruit: [0.69, 0.47, 0.63] },
+  'crop.cherry': { form: 'tree', leaf: [0.22, 0.5, 0.24], bark: [0.42, 0.26, 0.2], fruit: [0.77, 0.11, 0.19], shape: 'pair' },
+  'crop.pear': { form: 'tree', leaf: [0.4, 0.6, 0.3], bark: [0.5, 0.4, 0.3], fruit: [0.84, 0.78, 0.36], shape: 'long' },
+  'crop.apple': { form: 'tree', leaf: [0.3, 0.58, 0.26], bark: [0.46, 0.32, 0.22], fruit: [0.83, 0.22, 0.17], shape: 'round' },
+  'crop.glimmerberry': { form: 'glimmerbush', leaf: [0.16, 0.42, 0.44], fruit: [1, 0.78, 0.38] },
+  'crop.starlily': { form: 'star', leaf: [0.28, 0.5, 0.56], fruit: [0.59, 0.84, 1] },
+  'crop.moonherb': { form: 'moon', leaf: [0.6, 0.66, 0.78], fruit: [0.75, 0.77, 0.98] },
+});
+
+const lookOf = (id) => CROP_LOOK[id] || CROP_LOOK_7F[id] || NEUTRAL_CROP;
+
 /** Farbe der Ernte: itemDef('item.crop.<n>').color, sonst die eigene Ersatzfarbe (0–1). */
 export function cropColor(id) {
   const name = typeof id === 'string' && id.startsWith('crop.') ? id.slice(5) : null;
   const item = name ? itemDef(`item.crop.${name}`) : null;
   if (item?.color) return rgb01(item.color);
-  return (CROP_LOOK[id] || NEUTRAL_CROP).fruit;
+  return lookOf(id).fruit;
 }
+
+const WOOD = [0.6, 0.44, 0.26];
+const sprout = ({ B, at, leaf, dark }, w = [0.08, 0.014, 0.06]) => {
+  B(at(0, 0.04, 0), [0.025, 0.08, 0.025], dark);
+  B(at(0.05, 0.085, 0, rotZ(-0.35)), w, leaf);
+  B(at(-0.05, 0.085, 0, rotZ(0.35)), w, shade(leaf, 0.9));
+};
+/** Wuchsformen der 7F-Arten. c = { B, G, at, ring, look, k, fruit, leaf, dark, p }, Fuß in der Mitte der Feldoberkante. */
+const FORMS_7F = Object.freeze({
+  bulb(c) {
+    const { B, at, look, k, fruit, leaf, dark } = c;
+    if (k === 0) return sprout(c, look.tall ? [0.02, 0.06, 0.02] : undefined);
+    const tall = look.tall ? 1.7 : 1;
+    for (let i = 0; i < 2 + k; i += 1) {
+      const a = i * 2.4, h = (0.1 + 0.08 * k) * tall;
+      B(at(0, 0.02, 0, rotY(a), rotX(-(look.tall ? 0.12 : 0.45)), translate(0, h / 2, 0)), look.tall ? [0.03, h, 0.03] : [0.08, h, 0.02], i % 2 ? leaf : dark);
+    }
+    if (k >= 2) B(at(0, 0.03, 0), [0.07 + 0.03 * k, 0.05, 0.07 + 0.03 * k], mix(fruit, leaf, k === 3 ? 0 : 0.5));
+    if (k === 3) { B(at(0, 0.07, 0), [0.2, 0.15, 0.2], fruit); B(at(0, 0.15, 0), [0.11, 0.04, 0.11], shade(fruit, 1.12)); }
+  },
+  trellis(c) {
+    const { B, at, look, k, fruit, leaf, dark } = c;
+    if (k === 0) return sprout(c);
+    for (const x of [-0.26, 0.26]) B(at(x, 0.46, 0.18), [0.035, 0.92, 0.035], WOOD);
+    for (const y of [0.32, 0.62, 0.9]) B(at(0, y, 0.18), [0.56, 0.025, 0.025], WOOD);
+    const h = 0.2 + 0.24 * k;
+    B(at(0, h / 2, 0.14), [0.03, h, 0.03], dark);
+    for (let i = 0; i < 2 + 2 * k; i += 1) {
+      const y = 0.08 + i * h / (2 + 2 * k), x = (i % 2 ? 1 : -1) * (0.08 + 0.03 * (i % 3));
+      B(at(x, y, 0.12, rotY(i * 0.7)), [0.15, 0.1, 0.03], i % 2 ? leaf : dark);
+    }
+    if (k === 3) {
+      for (const [x, y] of [[-0.15, 0.62], [0.12, 0.48], [-0.05, 0.3], [0.18, 0.75]]) {
+        if (look.pod) B(at(x, y, 0.08, rotZ(0.25)), [0.06, 0.17, 0.045], fruit);
+        else { B(at(x, y - 0.04, 0.08), [0.075, 0.24, 0.075], fruit); B(at(x, y - 0.1, 0.04), [0.02, 0.05, 0.02], shade(fruit, 1.3)); }
+      }
+      for (const [x, y] of [[0.05, 0.86], [-0.2, 0.42]]) B(at(x, y, 0.07), [0.07, 0.07, 0.03], look.bloom);
+    }
+  },
+  cup(c) {
+    const { B, at, k, fruit, leaf, dark } = c;
+    if (k === 0) return sprout(c, [0.05, 0.016, 0.1]);
+    const h = 0.14 + 0.12 * k;
+    B(at(0, h / 2, 0), [0.03, h, 0.03], dark);
+    for (const s of [-1, 1]) B(at(0, 0.01, 0, rotY(s > 0 ? 0.4 : 3.5), rotX(-0.25), translate(0, 0.08 + 0.04 * k, 0)), [0.09, 0.16 + 0.08 * k, 0.025], leaf);
+    if (k === 2) B(at(0, h + 0.04, 0), [0.07, 0.1, 0.07], shade(leaf, 1.12));
+    if (k === 3) {
+      B(at(0, h + 0.07, 0), [0.13, 0.14, 0.13], fruit);
+      for (let i = 0; i < 4; i += 1) B(at(0, h + 0.07, 0, rotY(i * Math.PI / 2), translate(0, 0.02, 0.07), rotX(-0.25)), [0.12, 0.16, 0.03], i % 2 ? fruit : shade(fruit, 0.86));
+    }
+  },
+  daisy(c) {
+    const { B, at, look, k, fruit, leaf, dark, p } = c;
+    if (k === 0) return sprout(c);
+    const n = 2 + 2 * k;
+    for (let i = 0; i < n; i += 1) {
+      const a = i * 2.4, r = 0.05 + 0.07 * (i % 3) * (k / 3);
+      const h = (0.12 + 0.09 * k) * (0.8 + 0.4 * cellHash(p[0], i, p[2], 4));
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      B(at(x, h / 2, z), [0.02, h, 0.02], dark);
+      B(at(x, h * 0.4, z, rotY(a)), [0.1, 0.015, 0.035], leaf);
+      if (k === 2 && i % 2 === 0) B(at(x, h + 0.02, z), [0.05, 0.05, 0.05], shade(leaf, 1.15));
+      if (k === 3 && i % 2 === 0) {
+        const s = look.size;
+        B(at(x, h + 0.01, z, rotY(a)), [s * 2, 0.02, s * 0.7], fruit);
+        B(at(x, h + 0.012, z, rotY(a + Math.PI / 2)), [s * 2, 0.02, s * 0.7], fruit);
+        B(at(x, h + 0.03, z), [s * 0.7, 0.035, s * 0.7], look.center);
+      }
+    }
+  },
+  stalks(c) {
+    const { B, at, k, fruit, leaf, dark } = c;
+    if (k === 0) return sprout(c, [0.1, 0.014, 0.08]);
+    for (let i = 0; i < 2 + k; i += 1) {
+      const a = i * 2.2, len = 0.16 + 0.1 * k;
+      const stalk = at(0, 0.01, 0, rotY(a), rotX(-0.5));
+      B(chain(stalk, translate(0, len / 2, 0)), [0.035 + 0.01 * k, len, 0.035 + 0.01 * k], k === 3 ? fruit : mix(fruit, leaf, 0.55));
+      B(chain(stalk, translate(0, len, 0), rotX(-0.6)), [0.2 + 0.07 * k, 0.025, 0.17 + 0.06 * k], i % 2 ? leaf : dark);
+    }
+  },
+  fruitbush(c) {
+    const { B, at, look, k, fruit, leaf, dark } = c;
+    if (k === 0) return sprout(c);
+    const r = 0.08 + 0.05 * k;
+    for (let i = 0; i < 4 + 2 * k; i += 1) {
+      const a = i * 2.39, h = 0.08 + 0.08 * k * ((i % 3) / 2 + 0.3);
+      B(at(Math.cos(a) * r, h, Math.sin(a) * r, rotY(a)), [0.12 + 0.03 * k, 0.1 + 0.02 * k, 0.12], i % 2 ? leaf : dark);
+    }
+    B(at(0, 0.06 * k, 0), [0.06, 0.12 * k, 0.06], dark);
+    if (k === 3) {
+      if (look.hang) {
+        for (const [x, z, y] of [[0.16, 0.05, 0.22], [-0.14, 0.12, 0.2], [0.02, -0.17, 0.26], [-0.1, -0.08, 0.34]]) {
+          B(at(x, y, z), [0.1, 0.16, 0.1], fruit);
+          B(at(x, y + 0.095, z), [0.03, 0.04, 0.03], dark);
+        }
+      } else {
+        for (let i = 0; i < 10; i += 1) {
+          const a = i * 2.1, rr = 0.12 + 0.07 * (i % 2);
+          B(at(Math.cos(a) * rr, 0.16 + 0.08 * (i % 3), Math.sin(a) * rr), [0.06, 0.06, 0.06], fruit);
+        }
+      }
+    }
+  },
+  melon(c) {
+    const { B, at, k, fruit, leaf, dark } = c;
+    if (k === 0) return sprout(c, [0.11, 0.014, 0.08]);
+    for (let i = 0; i < 2 + k; i += 1) B(at(0, 0.03, 0, rotY(i * 2.1 + 0.3), translate(0, 0, 0.14 + 0.05 * k)), [0.18 + 0.05 * k, 0.04, 0.17 + 0.04 * k], i % 2 ? leaf : dark);
+    B(at(0, 0.025, 0, rotY(-0.5)), [0.035, 0.035, 0.45 + 0.1 * k], dark);
+    if (k === 2) B(at(0.08, 0.06, -0.08), [0.12, 0.1, 0.16], shade(fruit, 0.8));
+    if (k === 3) {
+      B(at(0.02, 0.15, 0.02, rotY(0.5)), [0.38, 0.3, 0.52], fruit);
+      for (const x of [-0.12, 0, 0.12]) B(at(0.02, 0.15, 0.02, rotY(0.5), translate(x, 0, 0)), [0.035, 0.31, 0.53], shade(fruit, 0.66));
+      B(at(0.02, 0.31, 0.02), [0.04, 0.06, 0.04], [0.42, 0.5, 0.24]);
+    }
+  },
+  spike(c) {
+    const { B, at, k, fruit, leaf, dark, p } = c;
+    if (k === 0) return sprout(c, [0.03, 0.012, 0.09]);
+    for (let i = 0; i < 4 + 2 * k; i += 1) {
+      const a = i * 2.4, r = 0.03 + 0.05 * (i % 3) * k / 3;
+      const h = (0.14 + 0.1 * k) * (0.8 + 0.4 * cellHash(i, p[0], p[2], 5));
+      const tilt = (i % 3 - 1) * 0.18;
+      const m = at(Math.cos(a) * r, 0, Math.sin(a) * r, rotY(a), rotZ(tilt));
+      B(chain(m, translate(0, h / 2, 0)), [0.018, h, 0.018], i % 2 ? leaf : dark);
+      if (k >= 2) B(chain(m, translate(0, h + 0.05, 0)), [0.035, 0.1 + 0.03 * k, 0.035], k === 3 ? fruit : mix(fruit, leaf, 0.6));
+    }
+  },
+  leafy(c) {
+    const { B, at, k, fruit, leaf, dark } = c;
+    if (k === 0) return sprout(c, [0.06, 0.014, 0.08]);
+    const col = k === 3 ? fruit : leaf;
+    for (let i = 0; i < 4 + 2 * k; i += 1) {
+      const a = i * 2.4, len = 0.12 + 0.06 * k;
+      B(at(0, 0.01, 0, rotY(a), rotX(-(1.0 - 0.1 * (i % 3))), translate(0, len / 2, 0)), [0.12 + 0.03 * k, len, 0.022], i % 2 ? col : shade(col, 0.82));
+    }
+    if (k >= 2) B(at(0, 0.03, 0), [0.1, 0.06, 0.1], dark);
+  },
+  sprouts(c) {
+    const { B, at, ring, k, fruit, leaf, dark } = c;
+    if (k === 0) return sprout(c);
+    const h = 0.18 + 0.2 * k;
+    B(at(0, h / 2, 0), [0.055, h, 0.055], mix(leaf, [0.8, 0.8, 0.7], 0.3));
+    ring(3 + k, 0.12 + 0.05 * k, 0.12, 0.7, h - 0.02, leaf);
+    if (k >= 2) {
+      for (let i = 0; i < 2 + 2 * k; i += 1) {
+        const a = i * 2.4, y = 0.08 + (i / (2 + 2 * k)) * (h - 0.15);
+        B(at(Math.cos(a) * 0.05, y, Math.sin(a) * 0.05), [0.065, 0.065, 0.065], k === 3 ? fruit : dark);
+      }
+    }
+  },
+  bell(c) {
+    const { B, at, k, fruit, leaf, dark } = c;
+    if (k === 0) return sprout(c, [0.025, 0.012, 0.08]);
+    for (let i = 0; i < 1 + k; i += 1) {
+      const a = i * 2.3 + 0.4, h = 0.1 + 0.07 * k;
+      const x = Math.cos(a) * 0.07, z = Math.sin(a) * 0.07;
+      B(at(x, h / 2, z), [0.018, h, 0.018], dark);
+      B(at(x * 1.3, 0.05 + 0.02 * k, z * 1.3, rotY(-a), rotZ(0.2)), [0.03, 0.1 + 0.04 * k, 0.012], leaf);
+      if (k >= 2) {
+        const tip = at(x, h, z, rotY(-a), rotZ(-0.9), translate(0, 0.04, 0));
+        B(tip, [0.014, 0.08, 0.014], dark);
+        if (k === 3) {
+          B(chain(tip, translate(0, 0.04, 0), rotZ(-0.6), translate(0, -0.06, 0)), [0.07, 0.09, 0.07], fruit);
+          B(chain(tip, translate(0, 0.04, 0), rotZ(-0.6), translate(0, -0.01, 0)), [0.03, 0.03, 0.03], [0.36, 0.7, 0.34]);
+        }
+      }
+    }
+  },
+  cushion(c) {
+    const { B, at, k, fruit, leaf, dark, p } = c;
+    if (k === 0) return sprout(c, [0.05, 0.012, 0.04]);
+    const r = 0.08 + 0.06 * k;
+    for (let i = 0; i < 5 + 4 * k; i += 1) {
+      const a = i * 2.39, rr = r * Math.sqrt((i + 0.5) / (5 + 4 * k));
+      const h = (0.05 + 0.035 * k) * (1 - rr / (r * 1.6)) * (0.8 + 0.4 * cellHash(i, p[2], p[0], 6));
+      B(at(Math.cos(a) * rr, h / 2, Math.sin(a) * rr), [0.07, h, 0.07], i % 2 ? leaf : dark);
+      if (k === 3 && i % 2 === 0) B(at(Math.cos(a) * rr, h + 0.012, Math.sin(a) * rr), [0.035, 0.025, 0.035], fruit);
+    }
+  },
+  tree(c) {
+    const { B, at, look, k, fruit, leaf } = c;
+    const bark = look.bark;
+    const crown = (y, w, h, col) => B(at(0, y, 0), [w, h, w], col);
+    if (k === 0) {
+      B(at(0, 0.24, 0), [0.04, 0.48, 0.04], bark);
+      B(at(0.12, 0.25, 0.1), [0.025, 0.5, 0.025], WOOD);                     // Stützpfahl
+      for (let i = 0; i < 4; i += 1) B(at(0, 0.4 + 0.04 * i, 0, rotY(i * 1.6), rotX(-0.7), translate(0, 0.06, 0)), [0.09, 0.12, 0.02], i % 2 ? leaf : shade(leaf, 0.85));
+      return;
+    }
+    const trunk = k === 1 ? 0.85 : 1.25;
+    const tw = k === 1 ? 0.08 : 0.15;
+    B(at(0, trunk / 2, 0), [tw, trunk, tw], bark);
+    B(at(0, 0.04, 0), [tw * 1.6, 0.08, tw * 1.6], shade(bark, 0.85));
+    if (k === 1) {
+      B(at(0.12, 0.7, 0, rotZ(-0.7)), [0.035, 0.3, 0.035], bark);
+      crown(trunk + 0.12, 0.5, 0.42, leaf);
+      for (const [x, z] of [[0.24, 0], [-0.2, 0.08], [0, -0.22]]) B(at(x, trunk + 0.02, z), [0.24, 0.22, 0.24], shade(leaf, 0.86));
+      return;
+    }
+    B(at(0.18, 1.05, 0.05, rotZ(-0.75)), [0.07, 0.5, 0.07], bark);
+    B(at(-0.16, 1.1, -0.06, rotZ(0.7)), [0.07, 0.45, 0.07], bark);
+    crown(trunk + 0.42, 0.92, 0.72, leaf);
+    crown(trunk + 0.86, 0.6, 0.36, shade(leaf, 1.08));
+    for (const [x, z, s] of [[0.42, 0.05, 0.5], [-0.42, -0.05, 0.5], [0.04, 0.42, 0.48], [-0.04, -0.42, 0.48]]) {
+      B(at(x, trunk + 0.3, z), [s, s * 0.9, s], shade(leaf, 0.84));
+    }
+    if (k === 3) {
+      const spots = [[0.5, 0.2, 0.18], [-0.5, 0.12, -0.2], [0.2, 0.05, 0.52], [-0.18, 0.25, -0.5], [0.47, 0.4, -0.12],
+        [-0.46, 0.45, 0.15], [0.12, 0.58, 0.47], [-0.1, 0.62, -0.46], [0.34, 0.7, 0.3], [-0.32, 0.12, 0.38], [0.36, 0.0, -0.4], [0, 1.05, 0.31]];
+      for (const [x, y, z] of spots) {
+        const at2 = (dx, dy, dz) => at(x + dx, trunk + y + dy, z + dz);
+        if (look.shape === 'pair') {
+          B(at2(0, 0.04, 0), [0.015, 0.09, 0.015], [0.36, 0.5, 0.2]);
+          B(at2(-0.045, -0.03, 0), [0.075, 0.075, 0.075], fruit);
+          B(at2(0.045, -0.04, 0.02), [0.075, 0.075, 0.075], shade(fruit, 0.9));
+        } else if (look.shape === 'long') {
+          B(at2(0, -0.04, 0), [0.11, 0.15, 0.11], fruit);
+          B(at2(0, 0.06, 0), [0.07, 0.07, 0.07], shade(fruit, 0.94));
+        } else {
+          B(at2(0, -0.03, 0), [0.14, 0.13, 0.14], fruit);
+          B(at2(0.03, 0.02, 0.06), [0.04, 0.04, 0.02], shade(fruit, 1.25));
+        }
+      }
+    }
+  },
+  glimmerbush(c) {
+    const { B, G, at, k, fruit, leaf, dark } = c;
+    if (k === 0) { sprout(c); G(at(0, 0.1, 0), [0.03, 0.03, 0.03], fruit, 0.6); return; }
+    const r = 0.07 + 0.05 * k;
+    for (let i = 0; i < 3 + 2 * k; i += 1) {
+      const a = i * 2.39, h = 0.06 + 0.07 * k * ((i % 3) / 2 + 0.4);
+      B(at(Math.cos(a) * r, h, Math.sin(a) * r, rotY(a), rotZ(0.3)), [0.1 + 0.03 * k, 0.12, 0.04], i % 2 ? leaf : dark);
+    }
+    B(at(0, 0.05 * k, 0), [0.05, 0.1 * k, 0.05], dark);
+    const n = k === 3 ? 9 : k === 2 ? 4 : 2;
+    for (let i = 0; i < n; i += 1) {
+      const a = i * 2.2 + 0.5, rr = 0.1 + 0.08 * (i % 2);
+      const s = k === 3 ? 0.075 : 0.04;
+      G(at(Math.cos(a) * rr, 0.12 + 0.07 * (i % 3) + 0.03 * k, Math.sin(a) * rr, rotY(a), rotX(0.6155), rotZ(Math.PI / 4)), [s, s, s], k === 3 ? fruit : mix(fruit, leaf, 0.5), k === 3 ? 1 : 0.5);
+    }
+    if (k === 3) G(at(0, 0.42, 0, rotY(0.7)), [0.035, 0.12, 0.035], [1, 0.95, 0.8], 1);
+  },
+  star(c) {
+    const { B, G, at, k, fruit, leaf, dark } = c;
+    if (k === 0) { sprout(c, [0.03, 0.012, 0.1]); G(at(0, 0.09, 0), [0.025, 0.025, 0.025], fruit, 0.6); return; }
+    const h = 0.14 + 0.14 * k;
+    B(at(0, h / 2, 0), [0.03, h, 0.03], dark);
+    for (let i = 0; i < 3 + k; i += 1) B(at(0, 0.01, 0, rotY(i * 1.9), rotX(-0.4), translate(0, 0.08 + 0.05 * k, 0)), [0.035, 0.16 + 0.1 * k, 0.015], leaf);
+    if (k === 1) G(at(0, h + 0.02, 0), [0.04, 0.06, 0.04], mix(fruit, leaf, 0.4), 0.5);
+    if (k === 2) G(at(0, h + 0.05, 0), [0.07, 0.12, 0.07], mix(fruit, leaf, 0.4), 0.5);
+    if (k === 3) {
+      for (let i = 0; i < 5; i += 1) G(at(0, h + 0.03, 0, rotY(i * Math.PI * 2 / 5), rotX(-0.35), translate(0, 0, 0.12)), [0.07, 0.025, 0.24], fruit, 1);
+      G(at(0, h + 0.06, 0), [0.07, 0.07, 0.07], [1, 1, 0.92], 1);
+    }
+  },
+  moon(c) {
+    const { B, G, at, k, fruit, leaf, dark } = c;
+    if (k === 0) { sprout(c); G(at(0, 0.11, 0), [0.025, 0.025, 0.025], fruit, 0.6); return; }
+    for (let i = 0; i < 3 + 2 * k; i += 1) {
+      const a = i * 2.4, len = 0.12 + 0.07 * k;
+      const m = at(0, 0.01, 0, rotY(a), rotX(-(0.55 + 0.12 * (i % 3))));
+      B(chain(m, translate(0, len / 2, 0)), [0.08 + 0.02 * k, len, 0.02], i % 2 ? leaf : dark);
+      if (k >= 2 && i % 2 === 0) {
+        const tip = chain(m, translate(0, len, 0));
+        if (k === 3) {
+          G(chain(tip, translate(0.03, 0.03, 0)), [0.03, 0.1, 0.03], fruit, 1);
+          G(chain(tip, translate(-0.02, 0.07, 0)), [0.07, 0.03, 0.03], fruit, 1);
+        } else G(tip, [0.035, 0.035, 0.035], fruit, 0.5);
+      }
+    }
+    if (k === 1) G(at(0, 0.12, 0), [0.03, 0.03, 0.03], fruit, 0.5);
+  },
+});
 /** kleiner fester Zufall aus ganzen Zahlen (0…1) */
 const cellHash = (x, y, z, k = 0) => {
   let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 2147483647) ^ Math.imul(k + 1, 1274126177);
@@ -770,7 +1081,7 @@ const cellHash = (x, y, z, k = 0) => {
 export function cropParts(prop) {
   const p = prop?.pos;
   if (!point3(p)) return [];
-  const look = CROP_LOOK[prop.id] || NEUTRAL_CROP;
+  const look = lookOf(prop.id);
   const stage = clamp(Math.round(Number(prop.stage) || 0), 0, 3);
   const dead = !!prop.dead;
   const fruit = cropColor(prop.id);
@@ -791,6 +1102,13 @@ export function cropParts(prop) {
       B(at(0, y, 0, rotY(a), rotX(-tilt), translate(0, len / 2, 0)), [wide, len, 0.025], i % 2 ? color : shade(color, 0.86));
     }
   };
+  // 7F: eigene Wuchsformen der angehängten Arten (alle Stufen), leuchtende Teile mit G (tot ohne Leuchten)
+  const form7 = FORMS_7F[look.form];
+  if (form7) {
+    const G = (m, size, color, glow = 0.9) => parts.push({ m: chain(base, m, scale(size[0], size[1], size[2])), color: tint(color), glow: dead ? 0 : glow });
+    form7({ B, G, at, ring, look, k, fruit, leaf, dark, p });
+    return parts;
+  }
 
   if (stage === 0) {
     // Keim: je Wuchsform erkennbar, aber klein
@@ -1154,6 +1472,134 @@ function shadowParts(prop, time, eye) {
   ];
 }
 
+// ---------- 7F · Glimmerwesen (technik.md 16.4) ----------
+/** Farben der drei Glimmerwesen: Fell oder Körper, Bauch und Gesicht, Leuchten. Unbekannte Art: Funkelfuchs. */
+export const PET_LOOK = Object.freeze({
+  'pet.fox': { body: [0.96, 0.56, 0.22], belly: [1, 0.93, 0.82], glow: [1, 0.86, 0.46], dark: [0.36, 0.2, 0.14], h: 0.62 },
+  'pet.moth': { body: [0.72, 0.66, 0.96], belly: [1, 0.98, 0.96], glow: [0.62, 0.86, 1], dark: [0.24, 0.2, 0.4], h: 0.4 },
+  'pet.hedgehog': { body: [0.46, 0.6, 0.3], belly: [0.98, 0.9, 0.76], glow: [0.5, 1, 0.86], dark: [0.3, 0.24, 0.16], h: 0.42 },
+});
+const BLUSH = [1, 0.58, 0.66];
+const EYE_DARK = [0.08, 0.06, 0.1];
+
+/**
+ * Teile eines Glimmerwesens: prop = { id: 'pet.<art>', pos, yaw, mood, gift, wild, sleep, night }. walk 0…1 und phase treiben die
+ * Beine (Fuchs, Igel) bzw. das Flattern, time das Atmen, Schwanzwedeln und Leuchten. Fußpunkt pos (fliegende Arten: Mitte des
+ * Körpers), vorn −Z. Große Augen mit Glanz und rosige Wangen; wilde Wesen schimmern stärker und tragen Funken; gift setzt ein
+ * Zeichen darüber, sleep schließt die Augen. Leuchtende Teile haben glow; nachts (night oder wild) schimmert der Körper
+ * stärker und ein weicher additiver Hof (add, alpha) kommt dazu, am Tag fehlt der Hof.
+ */
+export function petParts(prop, { walk = 0, phase = 0, time = 0 } = {}) {
+  const p = prop?.pos;
+  if (!point3(p)) return [];
+  const kind = PET_LOOK[prop.id] ? prop.id : 'pet.fox';
+  const look = PET_LOOK[kind];
+  const mood = clamp(Number(prop.mood ?? 3), 0, 5);
+  const w = clamp(walk, 0, 1);
+  const sleep = !!prop.sleep;
+  const wild = !!prop.wild;
+  const night = wild || !!prop.night;                                    // nachts schimmert das Wesen, der Hof nur dann
+  const glowBase = wild ? 0.35 : night ? 0.28 : 0.12;
+  const t = time + (p[0] * 0.37 + p[2] * 0.21);
+  const hop = !sleep && mood >= 4 ? (1 - w) * Math.max(0, Math.sin(t * 1.7)) ** 10 * 0.09 : 0;
+  const root = chain(translate(p[0], p[1] + hop, p[2]), rotY(Number(prop.yaw) || 0));
+  const parts = [];
+  const box = (m, size, color, glow = glowBase, more = {}) => parts.push({ m: chain(root, m, scale(size[0], size[1], size[2])), color, glow, ...more });
+  const at = (x, y, z, ...more) => chain(translate(x, y, z), ...more);
+  const swing = Math.sin(phase) * 0.6 * w;
+  /** Augen mit Glanz (oder geschlossen), Wangen, an der Vorderseite eines Kopfs der halben Tiefe hz bei Abstand dx. */
+  const face = (head, dx, y, hz, s = 1) => {
+    for (const sx of [-1, 1]) {
+      if (sleep) box(chain(head, translate(sx * dx, y, -hz - 0.004)), [0.055 * s, 0.014, 0.01], EYE_DARK, 0);
+      else {
+        box(chain(head, translate(sx * dx, y, -hz - 0.004)), [0.05 * s, 0.065 * s, 0.01], EYE_DARK, 0);
+        box(chain(head, translate(sx * dx - 0.012 * s, y + 0.018 * s, -hz - 0.009)), [0.02 * s, 0.02 * s, 0.006], [1, 1, 1], 1);
+      }
+      box(chain(head, translate(sx * (dx + 0.04 * s), y - 0.045 * s, -hz - 0.004)), [0.035 * s, 0.018 * s, 0.008], BLUSH, 0.3);
+    }
+  };
+  let top = look.h;
+  if (kind === 'pet.fox') {
+    const breathe = 1 + 0.03 * Math.sin(t * 2.2);
+    for (const [sx, sz, s] of [[-1, -1, swing], [1, -1, -swing], [-1, 1, -swing], [1, 1, swing]]) {
+      box(at(sx * 0.075, 0.14, sz * 0.12, rotX(s), translate(0, -0.07, 0)), [0.06, 0.14, 0.06], look.dark, 0.05);
+    }
+    box(at(0, 0.23, 0), [0.22, 0.17 * breathe, 0.34], look.body);
+    box(at(0, 0.22, -0.16), [0.16, 0.13, 0.06], look.belly);
+    const head = at(0, 0.38, -0.19, rotX(sleep ? 0.35 : -0.05 * Math.sin(t * 0.9)));
+    box(head, [0.25, 0.2, 0.2], look.body);
+    box(chain(head, translate(0, -0.05, -0.12)), [0.11, 0.08, 0.08], look.belly);
+    box(chain(head, translate(0, -0.03, -0.165)), [0.04, 0.03, 0.02], look.dark, 0);
+    const droop = mood <= 1 ? 0.5 : 0;
+    for (const sx of [-1, 1]) {
+      const ear = chain(head, translate(sx * 0.075, 0.12, 0.01), rotZ(-sx * (0.15 + droop)));
+      box(chain(ear, translate(0, 0.04, 0)), [0.075, 0.1, 0.045], look.body);
+      box(chain(ear, translate(0, 0.1, 0)), [0.06, 0.04, 0.046], look.dark, 0.05);
+      box(chain(ear, translate(0, 0.035, -0.024)), [0.04, 0.06, 0.005], look.belly);
+    }
+    face(head, 0.065, 0.025, 0.1);
+    const wag = Math.sin(t * (mood >= 3 ? 3.2 : 1.2)) * (sleep ? 0.1 : 0.45);
+    const tail = at(0, 0.26, 0.16, rotY(wag), rotX(0.95));
+    box(chain(tail, translate(0, 0, 0.15)), [0.13, 0.13, 0.3], look.body);
+    box(chain(tail, translate(0, 0, 0.33)), [0.14, 0.14, 0.09], look.glow, 1);
+    if (night) box(chain(tail, translate(0, 0, 0.33)), [0.32, 0.32, 0.3], look.glow, 1, { alpha: wild ? 0.32 : 0.2, add: true });
+    top = 0.6;
+  } else if (kind === 'pet.moth') {
+    const flap = sleep ? 0.15 : Math.sin(t * (wild ? 10 : 8)) * 0.55 + 0.25;
+    box(at(0, 0, 0.03), [0.1, 0.1, 0.22], look.body, glowBase + 0.2);
+    box(at(0, 0.01, -0.09), [0.15, 0.12, 0.08], look.belly, glowBase + 0.1);
+    const head = at(0, 0.03, -0.16);
+    box(head, [0.14, 0.13, 0.1], look.body, glowBase + 0.2);
+    face(head, 0.04, 0.01, 0.05, 0.75);
+    for (const sx of [-1, 1]) {
+      const ant = chain(head, translate(sx * 0.03, 0.06, -0.01), rotZ(-sx * 0.35), rotX(-0.4));
+      box(chain(ant, translate(0, 0.07, 0)), [0.012, 0.14, 0.012], look.dark, 0.1);
+      box(chain(ant, translate(0, 0.15, 0)), [0.035, 0.035, 0.035], look.glow, 1);
+      // Flügel: vorn groß, hinten klein, schlagen um die Körperachse
+      const wingF = at(sx * 0.04, 0.03, -0.03, rotZ(sx * flap), translate(sx * 0.15, 0, 0));
+      box(wingF, [0.28, 0.014, 0.2], look.glow, 0.55, {});
+      box(chain(wingF, translate(sx * 0.04, 0.009, 0.01)), [0.09, 0.006, 0.08], [1, 1, 1], 0.9);
+      const wingH = at(sx * 0.04, 0.02, 0.08, rotZ(sx * flap * 0.8), translate(sx * 0.11, 0, 0));
+      box(wingH, [0.2, 0.012, 0.15], shade(look.glow, 0.85), 0.45);
+    }
+    if (night) box(at(0, 0, 0), [0.5, 0.36, 0.5], look.glow, 1, { alpha: wild ? 0.3 : 0.18, add: true });
+    top = 0.25;
+  } else {
+    const breathe = 1 + 0.04 * Math.sin(t * 2);
+    for (const [sx, sz, s] of [[-1, -1, swing], [1, -1, -swing], [-1, 1, -swing], [1, 1, swing]]) {
+      box(at(sx * 0.09, 0.05, sz * 0.1, rotX(s), translate(0, -0.03, 0)), [0.06, 0.06, 0.07], look.dark, 0.05);
+    }
+    box(at(0, 0.15, 0.02), [0.3, 0.2 * breathe, 0.34], look.belly, glowBase);
+    // Moosrücken mit Stacheln, darauf winzige leuchtende Pilze
+    box(at(0, 0.21, 0.05), [0.32, 0.18 * breathe, 0.32], look.body, glowBase);
+    for (let i = 0; i < 9; i += 1) {
+      const a = (i % 3 - 1) * 0.1, b = Math.floor(i / 3) * 0.1 - 0.03;
+      box(at(a, 0.3 + 0.02 * (1 - Math.abs(i % 3 - 1)), b + 0.05, rotX(0.7)), [0.05, 0.1, 0.05], shade(look.body, i % 2 ? 0.8 : 1.1), glowBase);
+    }
+    for (const [x, z, s] of [[0.08, 0.1, 1], [-0.09, 0.0, 0.8], [0.02, 0.2, 0.7]]) {
+      box(at(x, 0.36 + 0.02 * s, z), [0.025, 0.06 * s, 0.025], look.belly, 0.4);
+      box(at(x, 0.4 + 0.03 * s, z), [0.08 * s, 0.035 * s, 0.08 * s], look.glow, 1);
+    }
+    const head = at(0, 0.15, -0.17, rotX(sleep ? 0.3 : 0.05 * Math.sin(t * 1.1)));
+    box(head, [0.2, 0.16, 0.12], look.belly, glowBase);
+    box(chain(head, translate(0, -0.02, -0.08)), [0.08, 0.07, 0.06], look.belly, glowBase);
+    box(chain(head, translate(0, -0.01, -0.115)), [0.04, 0.03, 0.02], [0.86, 0.42, 0.5], 0.2);
+    for (const sx of [-1, 1]) box(chain(head, translate(sx * 0.1, 0.07, 0.02)), [0.05, 0.05, 0.03], shade(look.belly, 0.85), glowBase);
+    face(head, 0.05, 0.03, 0.06, 0.85);
+    if (night) box(at(0, 0.35, 0.1), [0.42, 0.18, 0.42], look.glow, 1, { alpha: wild ? 0.26 : 0.14, add: true });
+    top = 0.5;
+  }
+  if (wild) {
+    // Funken, die langsam um das Wesen kreisen
+    for (let i = 0; i < 4; i += 1) {
+      const a = t * 1.3 + i * Math.PI / 2, y = top * 0.6 + 0.12 * Math.sin(t * 2 + i);
+      parts.push({ m: chain(translate(p[0] + Math.cos(a) * 0.38, p[1] + y, p[2] + Math.sin(a) * 0.38), rotY(a), scale(0.04, 0.04, 0.04)), color: look.glow, glow: 1 });
+    }
+  }
+  if (prop.gift) parts.push(...signParts(p[0], p[1] + top + 0.35, p[2], look.glow, time));
+  return parts;
+}
+
 /** Teile eines Eintrags aus props (technik.md 11.9). motion = { walk, phase } für Tiere, eye = Kameraort für Schatten. Unbekannte Arten: keine Teile. */
 export function propParts(prop, { time = 0, walk = 0, phase = 0, eye = null } = {}) {
   switch (prop?.kind) {
@@ -1162,6 +1608,7 @@ export function propParts(prop, { time = 0, walk = 0, phase = 0, eye = null } = 
     case 'animal': return animalParts(prop, { walk, phase, time });
     case 'job': return jobParts(prop, { time });
     case 'shadow': return shadowParts(prop, time, eye);
+    case 'pet': return petParts(prop, { walk, phase, time });          // 7F
     default: return [];
   }
 }
@@ -1302,6 +1749,7 @@ export function createBoxLayer(gl) {
   let inst = null;                      // { prog, vao, u, bufs: Map(name → { buf, bytes }) }
   const herd = new Map();               // Tiere: Schlüssel → { kind, x, z, t, phase, walk }
   let herdSeq = 0;
+  const pets = new Map();               // 7F · Glimmerwesen: Schlüssel → { x, y, z, yaw, t, phase, walk } (weich nachgeführt)
   const crops = { sig: null, count: 0, data: null, cache: new Map(), dirty: true };
   let solidBuf = null, softBuf = null, glowBuf = null;
 
@@ -1464,6 +1912,29 @@ export function createBoxLayer(gl) {
     return st;
   }
 
+  /** 7F · Glimmerwesen folgen ihrem Ziel weich (Abstand und Drehung klingen in rund 0,2 s ab), Laufen aus der Bewegung. */
+  function petState(prop, now, taken) {
+    const id = `p:${prop.key ?? prop.id}`;
+    taken.add(id);
+    let st = pets.get(id);
+    if (!st) { st = { x: prop.pos[0], y: prop.pos[1], z: prop.pos[2], yaw: Number(prop.yaw) || 0, t: now, phase: 0, walk: 0 }; pets.set(id, st); }
+    const dt = Math.min(0.25, Math.max(0, now - st.t));
+    st.t = now;
+    const far = Math.hypot(prop.pos[0] - st.x, prop.pos[2] - st.z) > 6;            // Ortswechsel: springen statt gleiten
+    const k = far ? 1 : 1 - Math.exp(-dt * 5);
+    const ox = st.x, oz = st.z;
+    st.x += (prop.pos[0] - st.x) * k; st.y += (prop.pos[1] - st.y) * k; st.z += (prop.pos[2] - st.z) * k;
+    let dy = (Number(prop.yaw) || 0) - st.yaw;
+    dy -= Math.round(dy / (2 * Math.PI)) * 2 * Math.PI;
+    st.yaw += dy * (far ? 1 : 1 - Math.exp(-dt * 6));
+    if (dt > 0) {
+      const v = far ? 0 : Math.hypot(st.x - ox, st.z - oz) / dt;
+      st.walk += (Math.min(1, v / 0.9) - st.walk) * Math.min(1, dt * 8);
+      st.phase += dt * (2 + Math.min(v, 5) * 7);
+    }
+    return st;
+  }
+
   /** Hof: props zeichnen (feste Teile sofort, Pflanzen aus dem Zwischenspeicher). → { tris, soft, glow } für später. */
   function drawProps(props, frame, now) {
     const out = { tris: 0, soft: { data: null, count: 0 }, glow: { data: null, count: 0 } };
@@ -1492,11 +1963,16 @@ export function createBoxLayer(gl) {
         const kind = animalKind(prop.id) || String(prop.id);
         const st = herdState(prop, kind, now, taken);
         sort(animalParts(prop, { walk: st.walk, phase: st.phase, time: now }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.5), Math.floor(p[2])));
+      } else if (prop.kind === 'pet') {                                           // 7F
+        const st = petState(prop, now, taken);
+        const shown = { ...prop, pos: [st.x, st.y, st.z], yaw: st.yaw };
+        sort(petParts(shown, { walk: st.walk, phase: st.phase, time: now }), raw(Math.floor(st.x), Math.floor(st.y + 0.3), Math.floor(st.z)));
       } else if (prop.kind === 'field' || prop.kind === 'job' || prop.kind === 'shadow') {
         sort(propParts(prop, { time: now, eye: frame.eye }), raw(Math.floor(p[0]), Math.floor(p[1]) + 1, Math.floor(p[2])));
       }
     }
     for (const k of herd.keys()) if (!taken.has(k)) herd.delete(k);
+    for (const k of pets.keys()) if (!taken.has(k)) pets.delete(k);
     // Pflanzen: nur neu packen und hochladen, wenn sich die Liste geändert hat
     const sig = keys.join(';');
     let upload = false;
@@ -1586,6 +2062,7 @@ export function createBoxLayer(gl) {
       live = 0;
       motion.clear();
       herd.clear();
+      pets.clear();
       crops.cache.clear();
     },
     objects: () => live + instObjects(),
