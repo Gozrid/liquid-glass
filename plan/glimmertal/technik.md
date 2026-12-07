@@ -1366,3 +1366,79 @@ Im Tagebuch wählt jede Figur ihre Gabe. Setzen und Abbauen lösen die beiden We
 | `gift.water {pos, mode}` | `source` setzt eine Quelle in eine freie Zelle. `stop` entfernt die anvisierte Quelle. Beide Geräte leiten den Fluss aus Gelände und Quellen ab. |
 | `gift.stone {pos, mode}` | `raise` hebt die oberste natürliche Geländezelle um einen Block. `lower` senkt die Oberfläche. Hauswände, Hofgeräte und bepflanzte Beete sind geschützt. |
 | `gift.light {pos, mode}` | `plant` setzt Lichtsaat auf Gras oder Erde, `lift` nimmt sie auf. Bewässerte Pflanzen im Umkreis von drei Blöcken wachsen am Morgen um zwei Wachstumsstufen bis zur Reife. |
+
+## 15 · Himmelsinseln, Finale und Folgejahr (07.12.2026)
+
+Vertrag der Phase 6. Die Pakete beginnen am integrierten Stand 0.9. Die Store-Abnahme 5I läuft parallel zu Ende. Jedes Paket führt vor seiner Lieferung den dann aktuellen `main` zusammen. [Aufträge](auftraege/phase-6/README.md)
+
+**Fassungen.** Die Store-Fassung der Phase 6 heißt `0.95`, Protokoll 8, Inhaltsstand 5, Weltformat 1. Die Fassung `0.95` liegt bei jedem Vergleichsverfahren (Text, Kommazahl, Abschnitte) über `0.9` und unter der Vollversion `1.0`. Die Integration stellt die Fassungen beim Zusammenführen um. Pakete ändern `versions.js` nicht.
+
+**Kennungen.** Bestehende Kennungen bleiben, neue werden angehängt.
+
+| Kennung | Bedeutung |
+| --- | --- |
+| Kapitel `finale` | „Über den Wolken“, `requires: 'daemmermoor'`, Kapitelformat 2 |
+| Ort `himmelsinseln` | Ortsformat 1, liegt in der Standardwelt hoch über dem Tal innerhalb der Weltgrenzen (y bis 64) |
+| Freischaltung `ability.freiform` | Gabe des Finales, `from: 'finale'`, für beide Figuren |
+| Kapitel `folgejahr` | „Ein Jahr danach“, `requires: 'finale'` |
+| Sammlung `blueprint` | Blaupausen der Welt (15.3) |
+| Sammlung `sideStory` | Stand der Nebengeschichten je Person (15.4) |
+
+### 15.1 · Ortswechsel (G)
+
+Die Simulation bewegt Figuren bisher nur über Eingaben. Für den Ballon erhält das Regelergebnis in `sim/actions.js` ein Feld `move: { [actorId]: [x, y, z] }`. Es setzt die genannten Figuren in derselben Revision auf diese Fußposition und nimmt ihnen die Geschwindigkeit. Die Revision trägt Uhr und Figurenstände wie bei `flush: true`. Unbekannte Figur, Position außerhalb der Weltgrenzen oder ein Körper, der nach den Blockänderungen derselben Regel in festem Material steht, gelten als fehlerhafte Regel: nichts ändert sich. Das Gastgerät übernimmt den Ortswechsel über dasselbe Delta.
+
+- Kapitelfolge `{ op: 'travel', mark }` in `then` versetzt beide Figuren auf freie Standzellen am genannten Anker. Die Wahl der beiden Zellen ist auf beiden Geräten dieselbe.
+- Wiederholbare Fahrt: `story.travel { chapterId: 'finale', to: 'himmelsinseln' | 'tal' }`. Sie verlangt den reparierten Ballon, die handelnde Figur am Korb des jeweiligen Endes und die andere Figur in ihrer Nähe. Beide reisen gemeinsam, in einer Revision. Nach dem Finale bleibt die Fahrt in beide Richtungen offen.
+- G liefert eine reine Hilfe, mit der die Partie erkennt, ob die anvisierte Zelle zum Korb gehört und wohin die Fahrt führt. Die Integration schließt sie in `play.js` an „Benutzen“ an und setzt die eigene Figur nach einem Ortswechsel neu auf.
+
+### 15.2 · Finale (G)
+
+Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte tragen diese Kennungen in dieser Reihenfolge. G legt Texte, Anker und Rätseldetails fest.
+
+| Schritt | Inhalt |
+| --- | --- |
+| `start` | Story-Stein am Ballon, Zustimmung beider |
+| `ballon` | Reparatur mit Dingen vom Hof und aus dem Dorf über vorhandene Bedingungen (`hasItem`), die verlangten Gegenstände sind im Spiel herstellbar oder käuflich |
+| `aufstieg` | Beide im Korb, Zustimmung, `travel` zu den Inseln |
+| `inseln` | Rätsel für zwei mit `agree: 'stations'`, öffnet den Weg zur Krone |
+| `krone` | Fünfter Wächter als Begegnung mit regulärem und friedlichem Weg |
+| `vereint` | Beide Steinhälften werden eins: Zustimmung beider bei aktivem Faden an der Marke |
+| `gabe` | `grant` der Gabe `freiform` |
+| `abspann` | Beide bestätigen den Abspann (`agree: 'step'`). Die Bedienung zeigt ihn beim Erreichen dieses Schritts |
+| `frei` | Das Tal leuchtet wieder, Ballonfahrt bleibt offen |
+
+`story.finale.done` enthält nach dem Abschluss `abspann`. Daran erkennen Folgejahr, Darstellung und Bedienung das beendete Finale. Neue Blöcke des Orts hängt G an `content/blocks.js` an und ergänzt ihre Kacheln in `render/atlas.js`.
+
+### 15.3 · Freies Formen (S)
+
+`sim/building.js` exportiert `blueprintRules`. Die Partie ergänzt sie wie `formRules`. Alle drei Aktionen verlangen `ability.freiform`.
+
+| Aktion | Wirkung |
+| --- | --- |
+| `blueprint.copy { from, to, name }` | Liest den achsenparallelen Quader zwischen beiden Eckzellen (Kantenlänge höchstens 16) und speichert `blueprint[id] = { id, name, size: [w, h, d], cells: [[dx, dy, dz, blockId]…], by, tick }`. Luft wird nicht gespeichert. Blöcke mit eigenem Zustand oder Ortsbindung (etwa Truhen mit Inhalt, Betten, Hofgeräte, Beete, Quellen, Story-Marken) bleiben aus. Die Welt ändert sich nicht. Höchstens 12 Blaupausen je Welt, `name` höchstens 24 Zeichen. |
+| `blueprint.place { id, origin, turn, mirror }` | `turn` 0 bis 3 dreht in Vierteldrehungen um die Hochachse, `mirror` ist `null`, `'x'` oder `'z'` und wirkt vor der Drehung. `origin` ist die Zelle der kleinsten Ecke nach der Umformung und liegt in Reichweite. Alle Zielzellen müssen in den Grenzen liegen, Luft sein und frei von Figuren. Der gesamte Materialbedarf kommt aus dem Bestand der handelnden Figur und wird vor dem ersten Block geprüft. Blöcke, Verbrauch und betroffene Bauvorschläge teilen eine Revision. |
+| `blueprint.remove { id }` | Löscht die Blaupause. |
+
+Reine Hilfe `blueprintCells(blueprint, { turn, mirror }) → { size, cells }` für Vorschau und Regel. Feste Ablehnungsgründe stehen im Kopfkommentar. Eine große Platzierung bleibt für Inventar, Speichern und Wiederholen eine Aktion.
+
+### 15.4 · Folgejahr (D)
+
+Nach dem Abspann beginnt `folgejahr`. `story.folgejahr` hält wie jedes Kapitel `step` und `done`.
+
+- **Feste.** Die vier Feste erhalten nach dem Finale eine eigene Fassung mit neuen Gesprächen und einer gemeinsamen Gabe. Ein besuchtes Fest steht einmalig als `fest.<jahreszeit>` in `story.folgejahr.done`.
+- **Nebengeschichten.** Jede der zwölf Personen erhält eine Nebengeschichte in zwei bis drei Schritten, freigeschaltet durch den gemeinsamen Ruf und das beendete Finale. Stand unter `sideStory[personId] = { step, done }`. Der Abschluss gibt eine Belohnung genau einmal.
+- **Tagesabläufe.** Nach dem Finale dürfen Tagesziele einzelner Personen wechseln. Die Wege bleiben mit dem ausgelieferten Ort begehbar.
+- D ergänzt die Gesprächsauswahl in `ui/village.js` um Nebengeschichte und Folgejahr-Fest.
+
+### 15.5 · Bedienung (U)
+
+`ui/journal.js` und `ui/hud.js`: Die Gabe `freiform` ist im Tagebuch wählbar. Mit ihr markiert die Figur zwei Ecken und speichert eine Blaupause. Eine Liste zeigt die Blaupausen mit Größe und Materialbedarf. Vor dem Setzen lässt sich die Vorlage drehen und spiegeln, die Zielzellen erscheinen als Vorschau. Beim Schritt `abspann` zeigt die Bedienung den Abspann und sendet am Ende die Zustimmung. Das Tagebuch bietet ihn danach zum Wiedersehen an. Die Karte zeigt die Himmelsinseln.
+
+### 15.6 · Bestehende Welten (P)
+
+Inhaltsstand 5 trägt `storyPlace.himmelsinseln.origin` sowie die Kapitelstarts `finale` und `folgejahr` in bestehende Welten ein. Eigene Blöcke im Zielbereich, auch ausdrücklich entfernte, haben Vorrang. Die Gastgeberin wählt dann einen freien Ersatzplatz. Ohne Platz bleibt die Welt auf Inhaltsstand 4 spielbar. Musterwelten jeder Store-Fassung bleiben ladbar.
+
+### 15.7 · Integration (I)
+
+Die Integration registriert Ort und Kapitel in `content/catalog.js`, ergänzt `blueprintRules` und die Ballonfahrt in `play.js`, stellt Fassungen und Katalog um und prüft über den Store mit zwei Profilen: Finale in beiden Spielweisen, ein Bauwerk kopieren und gespiegelt setzen, nach dem Abspann die Gastgeberrolle wechseln, Hof und Himmelsinseln besuchen und ein Fest auslösen.

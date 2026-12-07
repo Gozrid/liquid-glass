@@ -107,13 +107,18 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [ ] 5G · Neue Kapiteloperationen
 - [ ] 5S · Gaben anwenden
 - [ ] 5F · Quellen und Pflanzenwirkung
-- [ ] 5I · Integration und Abnahme der Phase 5 (I)
+- [ ] 5I · Integration und Abnahme der Phase 5 (I) · *läuft* · Store 0.9 in `8e3805e`, Update 0.8 → 0.9 offline in `9fcb32c`, [erste Läufe](berichte/5i/2026-12-04-01/BERICHT.md)
+  - [ ] 5I-Store · Prüftor `browser/5i.mjs` und Musterwelt 0.9 · *läuft* seit 07.12.2026 · Arbeitskopie `5see`, Port 8021 · [dritter Lauf endete nach drei Kapiteln am Tagebuch](berichte/5i-store/2026-12-04-03/protokoll.txt)
+  - [ ] 5F-Schatten · Schatten über ungeschützten Beeten, die Lichtsaat fernhält · *läuft* seit 07.12.2026 · Arbeitskopie `5berg`, Port 8022
+  - [ ] Gesamte Prüfreihe der Phase 5 auf Port 8000 und Abnahmebericht
 
-**Phase 6 · Finale und danach**
+**Phase 6 · Finale und danach** · [Vertrag](technik.md#15--himmelsinseln-finale-und-folgejahr-07122026) · [Aufträge](auftraege/phase-6/README.md)
 
-- [ ] 6FIN · Himmelsinseln und Finale
-- [ ] 6D · Folgejahr
-- [ ] 6S · Freies Formen
+- [ ] 6FIN · Himmelsinseln und Finale · *läuft* seit 07.12.2026 · Arbeitskopie `6fin`, Port 8023 · [Auftrag](auftraege/phase-6/6fin.md)
+- [ ] 6D · Folgejahr · *läuft* seit 07.12.2026 · Arbeitskopie `6d`, Port 8025 · [Auftrag](auftraege/phase-6/6d.md)
+- [ ] 6S · Freies Formen · *läuft* seit 07.12.2026 · Arbeitskopie `6s`, Port 8024 · [Auftrag](auftraege/phase-6/6s.md)
+- [ ] 6U · Bedienung für Freies Formen und Abspann · Port 8026 · [Auftrag](auftraege/phase-6/6u.md)
+- [ ] 6P · Bestehende Welten auf Inhaltsstand 5 · nach 6FIN · Port 8027 · [Auftrag](auftraege/phase-6/6p.md)
 - [ ] 6I · Integration und Abnahme der Phase 6 (I)
 
 **Phase 7 · Abnahme der Vollversion**
