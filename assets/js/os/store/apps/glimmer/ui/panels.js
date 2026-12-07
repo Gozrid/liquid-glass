@@ -29,7 +29,8 @@
 // pickup · close · done) und data-recipe, data-item, data-area, data-tab bzw. data-group. Alle Flächen mindestens 44 × 44 CSS-Pixel.
 // Gliederung (7A · 7B): Ab CRAFT_GROUP_MIN Rezepten aus mindestens zwei Gruppen zeigt die Herstelltafel über der Liste eine
 // umbrechende Reihe „Alle · Natur · Baustoff · Farbe · Möbel · Licht · Gegenstände“ (Gruppe des ersten Ergebnisses, blockGroupOf aus
-// ui/hud.js) und zeigt nur die Rezepte der gewählten Gruppe. Wurzel data-group = gewählte Gruppe ('' ohne Gliederung).
+// ui/hud.js) und zeigt nur die Rezepte der gewählten Gruppe. Wurzel data-group = gewählte Gruppe ('' ohne Gliederung). Die Reihe
+// ist ein Raster gleich breiter Felder (7U-Editor), kein Knopf steht allein über die ganze Breite.
 // Tasten (solange die Tafel oben liegt, panelKeys aus hud.js): Esc schließt, Pfeiltasten wandern, + und − ändern die Anzahl,
 // Eingabe und Leertaste drücken das fokussierte Element.
 //
@@ -118,8 +119,11 @@ style('glimmer-panels', `
 .glim-pan-tabs button[data-tab="collect"] { color: #c8f5bf; }
 .glim-pan-tabs button[data-tab="collect"] b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 5px; padding: 0 5px; box-sizing: border-box;
   border-radius: 10px; background: #a6ec9a; color: #17301a; font-size: 12px; }
-.glim-pan-groups { flex: none; display: flex; flex-wrap: wrap; gap: 6px; }
-.glim-pan-groups button { flex: 1 1 auto; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+/* 7U-Editor: gleich breite Felder in Zeilen, so viele nebeneinander wie die längste Beschriftung erlaubt (kein Knopf allein über die
+   ganze Breite). Wird es doch zu eng, rückt die Zahl unter den Namen. */
+.glim-pan-groups { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5em), 1fr)); gap: 6px; }
+.glim-pan-groups button { min-width: 0; padding: 0 10px; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px;
+  overflow-wrap: anywhere; }
 .glim-pan-groups button small { font-size: 11.5px; font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
 .glim-pan-groups button[aria-pressed="true"] { background: rgba(255, 226, 166, .3); box-shadow: inset 0 0 0 2.5px #ffe2a6; }
 .glim-pan-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 196px), 1fr)); gap: 8px; }
@@ -167,6 +171,14 @@ style('glimmer-panels', `
 .glim-pan-foot button { padding: 0 18px; }
 @container (max-width: 520px) { .glim-pan-box { padding: 14px; gap: 9px; } .glim-pan-head h2 { font-size: 20px; } .glim-pan-foot p { display: none; } }
 @container (max-height: 640px) { .glim-pan-box { gap: 8px; padding-top: 12px; padding-bottom: 12px; } .glim-pan-list button { min-height: 50px; } }
+/* Wenig Höhe (Handy quer): nicht nur die Liste, sondern die ganze Tafel rollt; der Kopf mit dem Schließen-Knopf bleibt oben stehen. */
+@container (max-height: 480px) {
+  /* 100cqh ist die Innenhöhe von .glim-pan (ohne deren 16 px Rand oben und unten): die Tafel nutzt bis auf 4 px die ganze Höhe */
+  .glim-pan-box { max-height: calc(100cqh + 24px); overflow: hidden auto; overscroll-behavior: contain; scroll-padding-top: 66px; padding-top: 0; }
+  .glim-pan-head { position: sticky; top: 0; z-index: 2; padding-top: 6px; background: #14233a; }
+  .glim-pan-head h2 { font-size: 19px; }
+  .glim-pan-body { flex: none; overflow: visible; }
+}
 @media (prefers-reduced-motion: reduce) { .glim-pan button { transition: none; } }
 `);
 

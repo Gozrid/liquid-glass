@@ -1,0 +1,32 @@
+Lauf 2026-12-07-7u-01 (vom Tor als 2026-12-07-04 angelegt) · http://127.0.0.1:8044 · 2026-12-07T19:12:59.933Z
+node plan/glimmertal/tests/browser/7b.mjs
+OK   Neue Arten: 73 nach dem letzten Block des Basisstands, alle mit Gruppe — 73 neu, 127 insgesamt
+     Grafik: ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+     Atlas alt: 44 Blöcke, 78 Ebenen à 16², 79872 B, Aufbau 2.1 ms, Renderer bis zum ersten Bild 16.5 ms
+     Atlas vor 7B (mit 7W): 54 Blöcke, 100 Ebenen, 102400 B, Aufbau 2.1 ms, Renderer bis zum ersten Bild 15.3 ms
+     Atlas neu: 127 Blöcke, 195 Ebenen à 16², 199680 B, Aufbau 5 ms, Renderer bis zum ersten Bild 13.8 ms
+OK   Atlas: Ebenen der neuen Palette unter MAX_ARRAY_TEXTURE_LAYERS — 195 von 2048 (WebGL-2-Mindestwert 256)
+OK   Atlas: alte Palette unverändert 78 Ebenen — 78
+OK   Anlaufzeit des Renderers mit der neuen Palette unter 1 s — 13.8 ms
+OK   Musterwand: alle 73 Arten bei Tag sichtbar (über 5 % der Fläche anders als die leere Wand) — kleinster Anteil 0.19 (torch)
+OK   Musterwand: alle 73 Arten nachts sichtbar
+OK   Farben wool: bei Tag paarweise unterscheidbar (gerenderte Mittelfarbe, ΔE ≥ 10) — kleinster Abstand 19.3 (wool_purple/wool_blue)
+OK   Farben wool: nachts im Laternenlicht unterscheidbar (ΔE ≥ 6) — kleinster Abstand 15.6 (wool_mint/wool_green)
+OK   Farben plaster: bei Tag paarweise unterscheidbar (gerenderte Mittelfarbe, ΔE ≥ 10) — kleinster Abstand 12.8 (plaster_purple/plaster_blue)
+OK   Farben plaster: nachts im Laternenlicht unterscheidbar (ΔE ≥ 6) — kleinster Abstand 13.9 (plaster_purple/plaster_blue)
+OK   Farben shingle: bei Tag paarweise unterscheidbar (gerenderte Mittelfarbe, ΔE ≥ 10) — kleinster Abstand 13.6 (shingle_purple/shingle_blue)
+OK   Farben shingle: nachts im Laternenlicht unterscheidbar (ΔE ≥ 6) — kleinster Abstand 15.4 (shingle_purple/shingle_blue)
+     Nachts kleinster Abstand (ΔE + Streuung) über alle übrigen Paare: 3.1 (lattice/stool)
+OK   Musterwand: alle neuen Lampen leuchten nachts selbst (helle Texel oder Helligkeit wie bei Tag) — tiled_stove 0 %, candle 7 %, lampion 0 %, torch 1 %, floor_lamp 21 %, star 31 %, fireplace 6 %, chandelier 7 %, lamp_post 19 %
+     Lichtbahnen (Wert → sichtbar beleuchtete Bodenfelder vor dem Nachthimmel): tiled_stove 6→4, candle 8→6, lampion 10→8, torch 11→9, floor_lamp 12→10, star 12→10, fireplace 13→11, chandelier 14→12, lamp_post 15→13, lantern 14→12
+OK   Lichtbahnen: Lichtfeld der Welt hat L − Abstand vor jeder Lampe
+OK   Lichtbahnen: jede neue Lampe reicht im Bild so weit wie ihr Wert (gegenüber der Laterne, ±1 Feld) — Laterne 14→12, Abstand Wert − sichtbar 2
+OK   Uhr: Anzeige bei Tag wie clockReading aus timeOf und calendarOf — Pendeluhr: 14:20 Uhr, Nachmittag · Tag 3 · 3. Frühling, Jahr 1
+OK   Uhr: Anzeige nachts wie clockReading — Pendeluhr: 23:00 Uhr, Nacht · Tag 3 · 3. Frühling, Jahr 1
+OK   Zimmer: Leuchten erhellen das Zimmer nachts (mittlere Helligkeit mit / ohne Leuchten ≥ 1,15) — 89.5 / 32.5 = 2.76
+OK   Gruppen der Leiste: alle neuen Arten in Natur, Baustoff, Farbe, Möbel, Licht — Natur 4, Baustoff 17, Farbe 30, Möbel 14, Licht 8
+OK   Symbole: auch die 10 Blöcke anderer Pakete vor 7B (7W) haben Würfelsymbole aus dem Atlas — former_stone, former_cache, former_cache_open, inscription, wild_poppy, wild_bluebell, wild_daisy, wild_thyme, wild_sorrel, wild_fern
+OK   Symbole: jede neue Art hat ein Würfelsymbol aus dem Atlas und einen Namen
+OK   Symbole: alle verschieden — 83 von 83
+Konsole: nichts Unerwartetes
+== 22 bestanden, 0 fehlgeschlagen
