@@ -20,6 +20,8 @@ const { farmRules } = await import(mod('glimmer/sim/farm.js'));
 const { craftRules } = await import(mod('glimmer/sim/crafting.js'));
 const { tradeRules, shopRules, chestRules } = await import(mod('glimmer/sim/trade.js'));
 const { villageRules } = await import(mod('glimmer/sim/village.js'));
+const { blueprintRules } = await import(mod('glimmer/sim/building.js'));
+const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 const { withStory } = await import(mod('glimmer/sim/story.js'));
 const { blockTable } = await import(mod('glimmer/content/catalog.js'));
 const physics = await import(mod('glimmer/world/collision.js'));
@@ -99,8 +101,10 @@ test('Zählen ohne Kontext: jeder neue Name zählt in stats(), keiner klingt', (
 
 // ---------- Zuordnung ----------
 test('KIND_SOUND: jede Aktionsart der Regelmodule und aus 12 bis 16 hat eine Zuordnung, jeder Klang liegt in SOUNDS', () => {
-  const rules = withStory({ ...A.baseRules, ...A.formRules, ...A.giftRules, ...farmRules, ...craftRules, ...tradeRules, ...shopRules,
-    ...chestRules, ...villageRules }, {});
+  // seit der Integration mit den echten Regeln der Phase 6: Blaupausen (6S), Nebengeschichten (6D) und Ballonfahrt (6FIN)
+  const rules = withStory({ ...A.baseRules, ...A.formRules, ...A.giftRules, ...blueprintRules, ...farmRules, ...craftRules, ...tradeRules,
+    ...shopRules, ...chestRules, ...villageRules }, STORY_CHAPTERS);
+  for (const kind of ['blueprint.copy', 'blueprint.place', 'blueprint.remove', 'village.side', 'story.travel']) assert.ok(Object.hasOwn(rules, kind), `Regel ${kind} fehlt`);
   for (const kind of Object.keys(rules)) assert.ok(Object.hasOwn(S.KIND_SOUND, kind), `Regel ${kind} ohne Eintrag`);
   for (const [kind, name] of Object.entries(KINDS_7T)) {
     assert.equal(S.KIND_SOUND[kind], name, kind);

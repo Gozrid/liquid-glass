@@ -70,7 +70,7 @@ import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
 import { mountJournal } from './ui/journal.js';
 import { createSounds, soundOfDelta } from './audio/sounds.js';
-import { createMusic } from './audio/music.js';
+import { createMusic, sceneOf, placeAt } from './audio/music.js';
 import { mountAvatar, mountGestureWheel } from './ui/avatar.js';
 import { savePhoto } from './ui/photo.js';
 
@@ -218,6 +218,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let morningEnergy = null;       // Kraft der eigenen Figur direkt nach dem Wecken (für die Morgenkarte)
   let stepClock = 0;
   let waterSound = 0;
+  let musicPlace = 'hof';         // Szene des Musikstücks am Ort der eigenen Figur (audio/music.js · sceneOf)
   let lastOwn = null;             // Ort der eigenen Figur im letzten Bild (Schrittklang)
 
   // Stände der Figuren: prev/cur für die Gastgeberin (Zwischenbild im Schritt), Puffer mit Empfangszeit für das Gastgerät
@@ -1077,10 +1078,18 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (near !== waterSound) { waterSound = near; sounds.play('water', { gain: near ? 0.35 : 0 }); }
     }
     const night = minute >= 1260 || minute < 360;
-    const sceneKey = date ? `${date.season}:${date.weather}:${night ? 1 : 0}` : '-';
+    if (frames % 20 === 0) {
+      // Höhle: in der Wildnis außerhalb aller Orte, mit fester Decke deutlich über dem Kopf. Stollen und Mine nennt sceneOf selbst.
+      const placeId = placeAt(places, me.pos);
+      const top = placeId === null ? world.skyTop(Math.floor(me.pos[0]), Math.floor(me.pos[2])) : null;
+      musicPlace = sceneOf({
+        placeId, festival: !!(village && villageFestival(lastTick, rec)), cave: top !== null && top > me.pos[1] + 5, credits: false,
+      });
+    }
+    const sceneKey = date ? `${musicPlace}:${date.season}:${date.weather}:${night ? 1 : 0}` : musicPlace;
     if (sceneKey !== hudKey.scene) {
       hudKey.scene = sceneKey;
-      music.setScene({ place: 'hof', season: date ? date.season : 'spring', weather: date ? date.weather : 'sun', night });
+      music.setScene({ place: musicPlace, season: date ? date.season : 'spring', weather: date ? date.weather : 'sun', night });
       const wet = date?.weather === 'storm' ? 0.8 : date?.weather === 'rain' ? 0.5 : 0;
       sounds.play('rain', { gain: wet });
     }
