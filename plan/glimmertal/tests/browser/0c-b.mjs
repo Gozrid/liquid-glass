@@ -91,8 +91,10 @@ try {
   t.check('Werkzeugleiste vollständig, alle Ziele ≥ 44 px, als data-glim-ui gekennzeichnet',
     ['undo', 'redo', 'mode', 'anchor', 'save', 'export', 'import', 'reset', 'test', 'back'].every((k) => open.bar.some((x) => x.act === k))
       && open.bar.every((x) => x.w >= 44 && x.h >= 44 && x.ui), J(open.bar.map((x) => `${x.act}:${x.w}x${x.h}`)));
-  // 2B (technik.md 11.7): Palette ohne die nicht setzbaren Blöcke, mit Wasser, in Seiten zu neun; hier die erste Seite
-  t.check('Palette: erste Seite der setzbaren Blöcke ohne Mengenzahl', J(open.slots) === J(['block.grass', 'block.stone', 'block.plank', 'block.lantern', 'block.water', 'block.dirt', 'block.sand', 'block.gravel', 'block.log']), J(open.slots));
+  // 2B (technik.md 11.7): Palette ohne die nicht setzbaren Blöcke, mit Wasser, in Seiten zu neun; hier die erste Seite.
+  // 7A · 7B: Die Seiten folgen den Blockgruppen (Natur, Baustoff, Farbe, Möbel, Licht). Der Editor öffnet auf der Seite mit
+  // Stein, das ist die erste der Gruppe Natur: Planke und Laterne stehen jetzt unter Baustoff und Licht.
+  t.check('Palette: erste Seite der setzbaren Blöcke ohne Mengenzahl', J(open.slots) === J(['block.grass', 'block.stone', 'block.water', 'block.dirt', 'block.sand', 'block.gravel', 'block.log', 'block.leaves', 'block.ore_copper']), J(open.slots));
   t.check('Zurücknehmen und Wiederholen deaktiviert, solange nichts ansteht', open.undoOff && open.redoOff);
 
   // --- Hofweg versetzen über den Bedienweg ---

@@ -89,15 +89,17 @@ try {
   const form = await page.evaluate(() => ({ value: document.querySelector('#root [data-field="world-name"]').value, focus: document.activeElement?.dataset?.field, def: window.glim.DEFAULT_WORLD_NAME }));
   t.check('Formular mit Vorgabename im Fokus, der Weg weicht', form.value === form.def && form.focus === 'world-name' && !(await page.isVisible(sel('[data-way="open"]'))), J(form));
   await page.keyboard.press('Enter');
-  t.check('Eingabe legt mit dem Vorgabenamen an', J(await calls()) === J([['new', 'Unser Hof']]) && !(await page.isVisible(sel('.glim-new'))));
+  // 7N: onNew erhält als zweite Angabe die gewählte Tageslänge, ohne Wahl die Vorgabe 14 (ui/start.js · onNew(name, { dayLength }))
+  const DAY = { dayLength: 14 };
+  t.check('Eingabe legt mit dem Vorgabenamen an', J(await calls()) === J([['new', 'Unser Hof', DAY]]) && !(await page.isVisible(sel('.glim-new'))));
   await page.click(sel('[data-way="open"]'));
   await page.fill(sel('[data-field="world-name"]'), '   Lindenhof  ');
   await page.click(sel('[data-act="create"]'));
-  t.check('Name ohne Leerraum am Rand', J(await calls()) === J([['new', 'Lindenhof']]));
+  t.check('Name ohne Leerraum am Rand', J(await calls()) === J([['new', 'Lindenhof', DAY]]));
   await page.click(sel('[data-way="open"]'));
   await page.fill(sel('[data-field="world-name"]'), '   ');
   await page.click(sel('[data-act="create"]'));
-  t.check('leerer Name fällt auf die Vorgabe zurück', J(await calls()) === J([['new', 'Unser Hof']]));
+  t.check('leerer Name fällt auf die Vorgabe zurück', J(await calls()) === J([['new', 'Unser Hof', DAY]]));
   await page.click(sel('[data-way="open"]'));
   const max = await page.evaluate(() => { const f = document.querySelector('#root [data-field="world-name"]'); return [f.maxLength, window.glim.WORLD_NAME_MAX]; });
   await page.click(sel('[data-act="create-cancel"]'));

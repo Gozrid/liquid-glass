@@ -120,19 +120,25 @@ async function play({ id, text }, host, guest) {
     return { beforePlay, placements: a.state.records.storyPlace, content: a.state.records.world.info.content, head, anchors: a.anchors };
   }
 
+  // 7A: Neben der Hebung (sys.content) schreiben die Systeme der Phase 7 schon in den ersten Schritten (sys.map vermerkt
+  // besuchte Flächen, sys.creature, sys.friendship). Die Ursachen aller Revisionen stehen im Journal der Gastgeberin.
+  const LATER = ['sys.map', 'sys.creature', 'sys.friendship'];
+  const causesOf = (from, to) => ses(host, async (s, [a, b]) => (await s.net.store.deltas(a, b))?.map((x) => (typeof x.cause === 'string' ? x.cause : x.cause?.kind ?? 'aktion')) ?? null, [from, to]);
   const first = await round();
-  assert.equal(first.head.rev, source.rev + 1, id + ' · einmalige Inhaltsrevision');
+  const firstCauses = await causesOf(source.rev, first.head.rev);
+  assert.ok(firstCauses?.[0] === 'sys.content' && firstCauses.slice(1).every((c) => LATER.includes(c)), id + ' · einmalige Inhaltsrevision ' + JSON.stringify(firstCauses));
   checks.check(id + ' · gleicher Altwald auf beiden Profilen, Hofbestände erhalten', true);
   await host.shot(path.join(run.dir, id + '-erstes-oeffnen.png'));
   await closePair();
   const second = await round();
   assert.equal(second.beforePlay.content, 5, id + ' · Inhalt bereits vor dem neuen Start gespeichert');
   assert.deepEqual(second.beforePlay.placement, expectedPlacement);
-  assert.equal(second.head.rev, second.beforePlay.revision, id + ' · der neue Spielstart erzeugt keine Inhaltsrevision');
+  const secondCauses = await causesOf(second.beforePlay.revision, second.head.rev);
+  assert.ok(Array.isArray(secondCauses) && secondCauses.every((c) => LATER.includes(c)), id + ' · der neue Spielstart erzeugt keine Inhaltsrevision ' + JSON.stringify(secondCauses));
   assert.deepEqual(second.placements, first.placements);
   assert.deepEqual(second.anchors, first.anchors);
   checks.check(id + ' · erneutes Öffnen findet gespeicherten Altwald ohne zweite Inhaltsrevision', true);
-  metrics[id] = { originalRevision: source.rev, first, second };
+  metrics[id] = { originalRevision: source.rev, first, second, firstCauses, secondCauses };
   if (id === 'stall') metrics[id].afterProlog = await finishProlog(host, guest, source);
   await closePair();
 }
