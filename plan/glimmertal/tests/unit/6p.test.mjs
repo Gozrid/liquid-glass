@@ -339,3 +339,38 @@ test('Musterwelt Inhaltsstand 5: die gehobene 0.9-Welt liegt eingefroren unter f
   for (const key of ['story', 'storyPlace', 'ability', 'world', 'inventory', 'figureNames']) assert.deepEqual(saved.records[key], pure.records[key], key);
   assert.deepEqual(saved.blockEdits, source.blockEdits);
 });
+
+// 7W liefert Generator 2 (Wildnis) für neue Welten. Am Basis-Commit kennt world/terrain.js nur 0 und 1: Die Prüfung nutzt
+// deshalb Zustände, deren Platzwahl kein Gelände liest (alle Prologanker vorhanden, Ortsboxen und Spieleränderungen genügen).
+// Lindhain steht hier im gespeicherten Ortsplan (Baumeisterwelt 0.7): playablePlaces ergänzt das Dorf bisher nur für
+// Generator 1 (WORLD.generator), offener Punkt für die Integration.
+test('Generator 2 erhält Altwald, Gebiete und Himmelsinseln wie Generator 1, Generator 0 bleibt ohne Kapitel', () => {
+  const valley = load(lindhain07);
+  assert.ok(valley.places.some(({ place }) => place.id === 'lindhain'));
+  const wild = { ...structuredClone(valley), generator: 2 };
+  const flat = { ...structuredClone(valley), generator: 0 };
+  const placement = storyPlacement(valley);
+  assert.ok(placement);
+  assert.deepEqual(storyPlacement(wild), placement, 'gleiche Ersatzsuche ohne Geländezugriff');
+  assert.equal(storyPlacement(flat), null);
+  assert.deepEqual(regionPlacements(flat, storyPlacement(flat)), []);
+  assert.equal(upgradeContent(flat), null, 'Generator 0 auf Inhaltsstand 2: nichts zu heben');
+  const regions = regionPlacements(wild, storyPlacement(wild));
+  assert.deepEqual(regions.map(({ place }) => place.id), [...STAND4, 'himmelsinseln']);
+  const delta = upgradeContent(wild, { placement: storyPlacement(wild), regions });
+  assert.equal(delta.cause, 'content.5');
+  const after = applyDelta(wild, delta);
+  assert.equal(contentOf(after), 5);
+  assert.equal(after.generator, 2);
+  assert.deepEqual(after.records.story.finale, { step: 'start', done: [] });
+  assert.deepEqual(after.records.storyPlace.himmelsinseln, { origin: regions.at(-1).origin });
+  assert.deepEqual(after.blockEdits, wild.blockEdits);
+  assert.equal(upgradeContent(after), null);
+  // Ein Turm im Quader wirkt bei Generator 2 genauso.
+  const towered = structuredClone(wild);
+  towered.blockEdits.push(...tower);
+  const moved = regionPlacements(towered, storyPlacement(towered)).at(-1);
+  assert.equal(moved.place.id, 'himmelsinseln');
+  assert.notDeepEqual(moved.origin, HIMMELSINSELN_ORIGIN);
+  assert.ok(tower.every(({ pos }) => !inside(moved, pos)));
+});

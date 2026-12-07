@@ -15,6 +15,7 @@
 //   Stand 2 Hof · 3 Bruchlandung und Altwald (prolog, altwald) · 4 Spiegelsee, Kammgebirge, Dämmermoor (je ein gleichnamiges
 //   Kapitel) · 5 Himmelsinseln mit den Kapiteln finale und folgejahr. CONTENT_STEPS nennt Gebiete und Kapitel der Stände ab 4.
 //   storyPlacement(state, { initialize = false }) → { origin, anchors } oder null für Sonderwelten oder fehlenden Platz.
+//       Nur für Generator 1 und 2 mit dem Hof Weidenhang, nie für Generator 0 oder die Hofprobe.
 //       origin ist der Weltursprung von Altwald. anchors enthält freie Ersatzmarken unter
 //       'placeId/anchorId'. Den Resolver je Öffnen vor dem ersten Simulationstick aufrufen.
 //       initialize prüft einen frischen Baumeisterstand auf Inhalt 3 vor dem Eintragen seiner Kapitel.
@@ -111,6 +112,8 @@ export const CONTENT_STEPS = Object.freeze([
   Object.freeze({ content: 4, regions: Object.freeze(['spiegelsee', 'kammgebirge', 'daemmermoor']), chapters: Object.freeze(['spiegelsee', 'kammgebirge', 'daemmermoor']) }),
   Object.freeze({ content: 5, regions: Object.freeze(['himmelsinseln']), chapters: Object.freeze(['finale', 'folgejahr']) }),
 ]);
+/** Geländefassungen mit Tal, Hof und Geschichte: 1 (Tal) und 2 (Wildnis, 7W). Generator 0 (flach) bleibt ohne Kapitel. */
+const STORY_GENERATORS = new Set([1, 2]);
 /** Gebiete, die beim Ausweichen ihre Höhe behalten. */
 const KEEP_HEIGHT = new Set(['himmelsinseln']);
 
@@ -260,7 +263,7 @@ function fallbackAnchors(state, places, origin) {
 }
 
 export function storyPlacement(state, { initialize = false } = {}) {
-  if (state.generator !== 1 || state.records.story?.fadenprobe ||
+  if (!STORY_GENERATORS.has(state.generator) || state.records.story?.fadenprobe ||
       !state.places.some(({ place }) => place.id === 'weidenhang')) return null;
   const places = playablePlaces(state);
   const installed = places.find(({ place }) => place.id === altwald.id);
