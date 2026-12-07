@@ -31,6 +31,7 @@ const { WORLD, worldPlaces } = await import(mod('glimmer/content/catalog.js'));
 const { createSimulation, baseRules } = await import(mod('glimmer/sim/actions.js'));
 const C = await import(mod('glimmer/sim/crafting.js'));
 const M = await import(mod('glimmer/sim/movement.js'));
+const B = await import(mod('glimmer/sim/building.js'));
 const { tickAt, energyOf, timeOf } = await import(mod('glimmer/sim/clock.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
 const { moveBody, BODY, raycast } = await import(mod('glimmer/world/collision.js'));
@@ -295,9 +296,14 @@ test('block.remove: gewachsene Blöcke kosten Kraft nach Tabelle, mit jedem Werk
 test('block.remove: selbst gesetzte Blöcke bleiben frei, auch an einer gegrabenen Stelle', () => {
   const stone = NATURAL['block.stone'];
   const h = host({ records: { inventory: inv('a', { 'block.stone': 2, 'block.ore_glimmer': 1 }), energy: energy(50) } });
+  const price = (pos) => B.digEnergy({ world: h.world, state: h.state() }, 'a', pos);
+  assert.equal(price(stone), 2);
+  assert.equal(price(NATURAL['block.plank']), 0);
+  assert.equal(price([0, 5, 0]), 0, 'Luft');
   h.ok('a', 'block.remove', { pos: stone });
   assert.equal(h.energy('a'), 50 - 2);
   h.ok('a', 'block.set', { pos: stone, blockId: 'block.stone' });
+  assert.equal(price(stone), 0, 'selbst gesetzt');
   h.ok('a', 'block.remove', { pos: stone });
   assert.equal(h.energy('a'), 48, 'wieder gesetzter Stein ist frei');
   const free = [4, 1, 5];

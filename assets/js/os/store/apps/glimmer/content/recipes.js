@@ -31,6 +31,8 @@
 // DISHES                   [{ id, name, color, energy, sell, station, input, buff, days }…]   Gerichtstabelle 7G, nur anhängen
 // DIG                      { [blockId]: { tool: 'pick' | 'axe', cost: [Hand, Holz, Kupfer, Eisen, Glimmer] } }   gewachsene Blöcke
 // digCost(blockId, inventory, stamina = false) → Kraft für das Abbauen oder 0 (Block steht nicht in DIG)
+// effort(cost, stamina) → cost, mit Ausdauer die Hälfte auf Viertel abgerundet · STAMINA_FACTOR = 0.5
+// BUFF_NAME                { speed: 'Flinke Füße', light: 'Eigenes Licht', stamina: 'Ausdauer' }
 //                          bestes Werkzeug der passenden Art aus dem Inventar, mit Ausdauer die Hälfte (auf Viertel abgerundet)
 // RECIPES                  + Glimmerbarren an der Schmiede, Glimmerhacke und -kanne, Spitzhacke und Axt aller Stufen,
 //                          Planken aus Stammholz an der Werkbank, 24 Gerichte
@@ -90,6 +92,8 @@ const food = (id, name, color, energy, sell) => good(`item.food.${id}`, name, co
 // Stärke [kind, Schritte] oder null, days (nur Fass). Regeln für die Werte: Zutaten nur aus Ernte, Tierprodukten oder
 // daraus Hergestelltem. energy liegt bei etwa 0,38 · Zutatenwert + 6 (Zutatenwert = Σ sell), sell bei etwa 1,4 · Zutatenwert.
 export const BUFF_KINDS = freeze(['speed', 'light', 'stamina']);
+/** Anzeigenamen der Stärken (HUD, Tafeln). */
+export const BUFF_NAME = freeze({ speed: 'Flinke Füße', light: 'Eigenes Licht', stamina: 'Ausdauer' });
 
 /** Die Stärke einer Figur zur Uhr tick: { kind, until } oder null (keine, unbekannte Art oder abgelaufen, tick >= until). */
 export function buffOf(records, actorId, tick) {
@@ -357,6 +361,8 @@ export const DIG = freeze({
 });
 /** Ausdauer halbiert die Kraft fürs Abbauen, auf Viertel abgerundet. */
 export const STAMINA_FACTOR = 0.5;
+/** Kraft mit Ausdauer: die Hälfte, auf Viertel abgerundet. Auch für Hacke und Kanne in sim/farm.js gedacht (Anschluss 7F/I). */
+export const effort = (cost, stamina) => (stamina ? Math.floor(cost * STAMINA_FACTOR * 4) / 4 : cost);
 
 /** Kraft für das Abbauen eines gewachsenen Blocks mit dem besten passenden Werkzeug aus dem Inventar. 0, wenn der Block frei ist. */
 export function digCost(blockId, inventory, stamina = false) {
@@ -364,5 +370,5 @@ export function digCost(blockId, inventory, stamina = false) {
   if (!row) return 0;
   const tool = toolOf(inventory, row.tool);
   const cost = row.cost[tool ? TIERS.indexOf(tool.tier) + 1 : 0];
-  return stamina ? Math.floor(cost * STAMINA_FACTOR * 4) / 4 : cost;
+  return effort(cost, stamina);
 }
