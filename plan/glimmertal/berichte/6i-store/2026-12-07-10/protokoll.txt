@@ -1,0 +1,11 @@
+Aufruf: env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8036 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/6i.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i · HEAD 65c34aa
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 kopflos, stumm, zwei frische Profile
+OK   Store · A: installiert 0.95, 91 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: installiert 0.95, 91 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Finale im Kampf · Ballon, Fahrt, Harfen, vier Treffer abwechselnd, Krone, Herz, Abspann je Gerät einmal, Wiedersehen im Tagebuch — Revision 100
+OK   Finale friedlich · 0.9-Musterwelt auf Inhaltsstand 5, alle Schritte über Benutzen, Zustimmen, Faden und Abspann — Revision 99
+OK   Beide Wege enden mit denselben Fortschrittskennungen — {"done":["start","ballon","aufstieg","inseln","krone","vereint","gabe","abspann"],"step":"frei"}
+     Ende nach Station 3
+Konsole: nichts Unerwartetes
+== 5 bestanden, 0 fehlgeschlagen
