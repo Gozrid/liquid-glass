@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>7N · Namen, Kleidung und Tageslänge</title>
+<link rel="icon" href="data:,">
+<!-- Testseite für 7N: lädt ui/avatar.js, ui/village.js, ui/start.js, render/figure.js und die Regeln aus dieser Arbeitskopie in ein
+     nachgebildetes fableOS-Fenster und hängt sie selbst zusammen (play.js gehört der Integration). Gesteuert von browser/7n.mjs
+     über window.glim:
+       avatar({ records, inventory, look })   Figuren-Editor mit Vorschau aus render/figure.js; Speichern läuft durch die echte
+                                              Regel look.set (sim/clock.js) gegen die Datensätze der Seite → glim.result
+       village(personId, names)               Dorf-Dialog mit villageConversation (Anrede) und dem Laden von Fabius
+       start(worlds)                          Startmenü mit Weltliste; „Anlegen“ meldet onNew(name, { dayLength }) → glim.calls
+       nametag(name)                          Figur der Partnerin mit Namensschild darüber (mountNameTag)
+       gallery()                              neue Oberteile und Zubehör nebeneinander (je eine Vorschau) -->
+<style>
+html, body { margin: 0; height: 100%; background: #1a1a1a; font: 13px system-ui, sans-serif; }
+.win { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.win-title { height: 28px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #2b2f36; color: #ddd; }
+.win-body { position: relative; flex: 1; display: flex; min-height: 0; }
+.glim { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#stage { flex: 1; overflow: auto; position: relative; background: linear-gradient(#bfe2ff, #eef5f7 54%, #a9d68f 55%, #7fb866); }
+.n7-figure { position: absolute; left: 50%; top: 50%; width: 220px; height: 300px; transform: translate(-50%, -40%); }
+.n7-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 10px; }
+.n7-gallery figure { margin: 0; display: grid; justify-items: center; background: rgba(0,0,0,.18); border-radius: 10px; padding: 6px; color: #10202a; }
+.n7-gallery canvas { width: 140px; height: 180px; }
+.n7-gallery figcaption { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="win is-focused" data-app="glimmer">
+  <div class="win-title">Glimmertal · Prüfseite 7N</div>
+  <div class="win-body"><div class="glim" id="root"><div id="stage"></div></div></div>
+</div>
+<script type="module">
+const G = '/assets/js/os/store/apps/glimmer/';
+const { mountAvatar, mountNameTag, screenOf } = await import(`${G}ui/avatar.js`);
+const { mountVillagePanel } = await import(`${G}ui/village.js`);
+const { mountStart } = await import(`${G}ui/start.js`);
+const { mountFigure } = await import(`${G}render/figure.js`);
+const { createBlocks } = await import(`${G}content/blocks.js`);
+const { figureRules } = await import(`${G}sim/clock.js`);
+const { villageConversation } = await import(`${G}sim/village.js`);
+const { shopView } = await import(`${G}sim/trade.js`);
+const { DEFAULT_LOOKS, LOOKS, BASE_COUNT, openKeys } = await import(`${G}content/looks.js`);
+await import(`${G}ui/theme.js`);
+
+const stage = document.getElementById('stage');
+const root = document.getElementById('root');
+const blocks = createBlocks();
+const clone = (v) => JSON.parse(JSON.stringify(v));
+let off = [];
+function clear() {
+  for (const fn of off.splice(0)) { try { fn(); } catch (err) { console.error(err); } }
+  stage.replaceChildren();
+}
+
+const glim = window.glim = {
+  calls: [],
+  actions: [],
+  records: null,
+  result: null,
+  editor: null,
+  /** Figuren-Editor für Figur a. records: Datensätze der Welt (look, wardrobe, story, inventory). */
+  avatar({ records = {}, inventory = null, look = null } = {}) {
+    clear();
+    glim.records = clone({ look: {}, inventory: {}, wardrobe: {}, story: {}, ...records });
+    if (inventory) glim.records.inventory.a = clone(inventory);
+    glim.result = null;
+    const ed = mountAvatar(stage, {
+      look: look ?? glim.records.look.a ?? DEFAULT_LOOKS[1], slot: 1, figure: mountFigure,
+      records: clone(glim.records), inventory: glim.records.inventory.a ?? null,
+      onSave: (next) => {
+        const out = figureRules['look.set']({ state: { records: glim.records } }, { actorId: 'a', payload: { look: next } });
+        for (const r of out.records || []) glim.records[r.collection] = { ...glim.records[r.collection], [r.id]: r.value };
+        glim.result = { look: next, reject: out.reject ?? null, written: (out.records || []).map((r) => `${r.collection}.${r.id}`), open: [...openKeys(glim.records)].sort() };
+      },
+      onCancel: () => { glim.result = { cancel: true }; },
+    });
+    glim.editor = ed;
+    off.push(() => ed.dispose());
+    return { preview: ed.debug.preview, locked: ed.debug.locked };
+  },
+  debug: () => (glim.editor ? { look: glim.editor.debug.look, locked: glim.editor.debug.locked, nameError: glim.editor.debug.nameError, preview: glim.editor.debug.preview } : null),
+  /** Dorf-Dialog: Gespräch mit Anrede für Figur a, dazu der Laden von Fabius. names = { a, b } */
+  village(personId, names = {}, { records = {}, talk = null } = {}) {
+    clear();
+    const look = {};
+    for (const [id, slot] of [['a', 1], ['b', 2]]) look[id] = { ...DEFAULT_LOOKS[slot], ...(names[id] ? { name: names[id] } : {}) };
+    const state = { actors: { a: {}, b: {} }, clock: { tick: 0 }, records: { look, villageTalk: talk ? { a: talk } : {}, villageQuest: {}, villageReputation: {}, ...records } };
+    const conversation = villageConversation(state, personId, 'a');
+    const ctx = { state: { clock: { tick: 0 }, records: state.records }, world: { inBounds: () => true }, actor: { pos: [1, 1, 1] },
+      config: { reach: 5, village: { personAt: (id) => ({ id, pos: [2, 1, 1] }) } } };
+    const panel = mountVillagePanel(root, { blocks, onAct: (kind, payload) => glim.actions.push([kind, payload]), onClose: () => glim.actions.push(['close']) });
+    off.push(() => panel.dispose());
+    panel.open({ conversation, shop: shopView(ctx, personId), items: { 'item.crop.carrot': 2 }, coins: 400, records: state.records });
+    return conversation;
+  },
+  /** Startmenü mit Weltliste; onNew meldet (name, { dayLength }). */
+  start(worlds = []) {
+    clear();
+    const log = (name) => (...args) => glim.calls.push([name, ...clone(args)]);
+    const dispose = mountStart(stage, { onJoin: log('join'), onBuild: log('build'), worlds, onNew: log('new'), onWorld: log('world'),
+      onRemove: log('remove'), onExport: log('export'), onImport: log('import'), stage: { label: 'Prüfung', note: '7N' } });
+    off.push(() => dispose());
+  },
+  /** Figur der Partnerin mit Namensschild: Schild über dem Kopf der Vorschau, Lage über screenOf geprüft. */
+  nametag(name, look = { ...DEFAULT_LOOKS[2], top: 'umhang', extra: 'blattkranz' }) {
+    clear();
+    const canvas = document.createElement('canvas');
+    canvas.className = 'n7-figure';
+    stage.append(canvas);
+    const fig = mountFigure(canvas, { look, slot: 2 });
+    const tag = mountNameTag(stage);
+    off.push(() => fig.dispose(), () => tag.dispose());
+    const r = canvas.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    tag.set(name, [r.left - s.left + r.width / 2, r.top - s.top + 6]);
+    // screenOf: ein Punkt vor der Kamera liegt in der Bildmitte, einer dahinter gibt null
+    const view = { eye: [0, 2, 5], yaw: 0, pitch: 0, fovY: 1.2 };
+    return { centre: screenOf(view, [0, 2, 0], 800, 600), behind: screenOf(view, [0, 2, 10], 800, 600) };
+  },
+  /** Alle neuen Oberteile und Zubehörteile auf eigenen Vorschauen. */
+  gallery() {
+    clear();
+    const grid = document.createElement('div');
+    grid.className = 'n7-gallery';
+    stage.append(grid);
+    const tops = LOOKS.top.slice(BASE_COUNT.top).map((t) => [t.name, { top: t.id }]);
+    const extras = LOOKS.extra.slice(BASE_COUNT.extra).map((e) => [e.name, { extra: e.id }]);
+    for (const [label, part] of [...tops, ...extras]) {
+      const fig = document.createElement('figure');
+      const canvas = document.createElement('canvas');
+      const cap = document.createElement('figcaption');
+      cap.textContent = label;
+      fig.append(canvas, cap);
+      grid.append(fig);
+      const f = mountFigure(canvas, { look: { ...DEFAULT_LOOKS[1], topColor: 15, ...part }, slot: 1 });
+      off.push(() => f.dispose());
+    }
+    return tops.length + extras.length;
+  },
+};
+window.glimReady = true;
+</script>
+</body>
+</html>

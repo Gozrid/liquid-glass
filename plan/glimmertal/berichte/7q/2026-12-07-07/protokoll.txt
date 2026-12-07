@@ -1,0 +1,55 @@
+Aufruf: env -u HEADED GLIMMER_7Q_PORT=8041 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7q.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD bb38e86 · Glimmertal 1.0
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 ohne Fenster, stumm, zwei frische Store-Profile · Dauer 332 s
+     — Station store
+OK   Store · A: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+     — Station muster
+OK   Musterwelt hofprobe-0.5.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 2 (Hofprobe: höchstens der Hof, keine Geschichte), 7 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[2,2],"rev":[19,22],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-0.7.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 2 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[10,13],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-drei-gaben-0.9.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 39 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[77,80],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-drei-gaben-inhalt5.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 39 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[80,82],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-nach-dem-abspann-0.95.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 359 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[132,134],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt world-v1.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 36 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[40,43],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt world-v2.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 48 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[46,49],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-altwald-0.8.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 13 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[36,39],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+     — Station welt
+OK   Neue Welt aus dem Startmenü · Generator 2, Inhaltsstand 5, Tageslänge 20 auf beiden Geräten, beide am Hof, Bruchlandung beginnt — {"meta":{"seed":2852256823,"generator":2},"facts":[{"generator":2,"content":5,"length":20,"prolog":"bruchlandung","home":true},{"generator":2,"content":5,"length":20,"prolog":"bruchlandung","home":true}]}
+OK   Tageslänge 20 · Uhr läuft auf beiden Geräten mit etwa 1,0 Spielminuten je Sekunde (langsamer als 1,43 bei 14) — 1.00 / 1.00
+OK   Namen · „Lena“ und „Tom“ im Figuren-Editor, jedes Gerät zeigt den Namen der anderen über ihrer Figur — {"names":[["Lena","Tom"],["Lena","Tom"]],"tags":["Tom","Lena"]}
+     — Station prolog
+OK   Musik je Ort · Hof und Lindhain klingen auf beiden Geräten nach ihrem Ort — {"prolog-hof":["hof","hof"],"prolog-dorf":["lindhain","lindhain"]}
+OK   Prolog · Bruchlandung, Glimmerfaden, Heddas Auftrag und Ankunft über Tagebuch und Gespräch, auf beiden Geräten — {"done":["bruchlandung","glimmerfaden","ankunft"],"step":"frei"}
+OK   Kleidung · nach dem Prolog trägt Lena die Fliegerbrille, beide Geräte sehen sie
+     — Station beet
+OK   Beet · zwei Möhren gehackt, gesät und gegossen, auf beiden Geräten — [["crop.carrot","crop.carrot"],["crop.carrot","crop.carrot"]]
+     Prüfhilfe: Uhr der Gastgeberin von Morgen zu Morgen vorgestellt (Möhren wachsen vier Tage)
+     Tag 2: wächst 1, wächst 1 · nass, nass
+     Tag 3: wächst 2, wächst 2 · gegossen, gegossen
+     Tag 4: wächst 3, wächst 3 · gegossen, gegossen
+OK   Beet · Möhren am Morgen von Tag 5 reif und geerntet — 0 → 2
+OK   Küche · Möhrensaft von Hand hergestellt (zwei Möhren) — 1
+OK   Stärke „Flinke Füße“ · Möhrensaft getrunken, Stärke auf beiden Geräten, HUD mit Restzeit, Lena läuft schneller — {"pill":"Flinke Füße · 2:30","speed":{"slowA":4.299999999999997,"slowB":4.30000000000005,"fastA":5.590000000000001,"fastB":4.300000000000068}}
+     — Station altwald
+OK   Altwald · Brücke mit je fünf Planken repariert — 44,48 → 39,43
+OK   Altwald · Stein, Brücke, Schrein mit gehaltenem Faden, friedlicher Wurzelwächter, Formstab für beide, Musik des Altwalds — [{"from":"altwald"},{"from":"altwald"}]
+     — Station wechsel1
+OK   Rollenwechsel wechsel1 · B öffnet als Gastgeberin denselben Fingerabdruck, Figuren gebunden, Kapitel, Gaben, Inventare und Bauten gleich — gesichert 77/12a95d8e1d66, A 78/0acd69e357c1, B 78/0acd69e357c1, geöffnet 78, laufend 79, Bauten 11/11,11
+     — Station spiegelsee
+OK   Unterbrechung · Gast schließt die App nach der ersten Zustimmung, die Welt der Gastgeberin hält an (Uhr steht) — Takt 99858 → 99858
+OK   Unterbrechung · nach dem Neubeitritt steht die erste Zustimmung noch, erst die zweite gibt die Gabe, genau einmal — {"votes":{"step":{"p-4x4o1j6l3d661w":true}},"ability":["formstab","thread","wasserform"]}
+OK   Was der See vergisst · Start, beide Stationen, Gatter, friedlicher Wächter, wasserform genau einmal für beide, Musik des Orts — {"got":[{"gift":{"from":"spiegelsee"},"gabe":1},{"gift":{"from":"spiegelsee"},"gabe":1}],"music":["spiegelsee","spiegelsee"]}
+     — Station kammgebirge
+OK   Herz aus Stein · Start, beide Stationen, Gatter, friedlicher Wächter, steinruf genau einmal für beide, Musik des Orts — {"got":[{"gift":{"from":"kammgebirge"},"gabe":1},{"gift":{"from":"kammgebirge"},"gabe":1}],"music":["kammgebirge","kammgebirge"]}
+     — Station moor
+OK   Gastgeberin schließt ohne Sichern · der Gast hält an und behält seinen letzten Stand (laufender Kopf, nicht älter als der gemeinsame) — {"live":[129,"67f0f1851b36"],"guest":[129,"67f0f1851b36"],"kept":[129,"67f0f1851b36"],"confirmedBefore":77}
+OK   Gastgeberin schließt ohne Sichern · Abgleich bringt beide zusammen, Kapitel, Antwort, Gaben und Gepäck weder doppelt noch verloren — {"hostShelf":[130,"d35906a967b8"],"live":129,"again":130,"story":{"done":["start","moorlichter"],"step":"waechterin","votes":{"riddle":{"p-4x4o1j6l3d661w":"heimleuchten"}}}}
+OK   Nebel über dem Moor · Start, beide Stationen, Gatter, friedlicher Wächter, lichtsaat genau einmal für beide, Musik des Orts — {"got":[{"gift":{"from":"daemmermoor"},"gabe":1},{"gift":{"from":"daemmermoor"},"gabe":1}],"music":["daemmermoor","daemmermoor"]}
+     — Station material
+     Prüfhilfe: Lena erhält 2 × item.cloth, 1 × item.seed.glimmerberry, 1 × item.crop.glimmerberry, 2 × item.fertilizer (Welt in beiden Bibliotheken ersetzt, Revision 135)
+OK   Prüfhilfe Material · gleiche Datei in beiden Bibliotheken, Gastgeberin öffnet, beide sehen das Gepäck — [{"worldId":"w-4i472n2g4a344w","rev":135,"hash":"15d4d15ef4258b35d4996a4e6220e55d3b0d7a92653a223b9f82255a14714bc6"},{"worldId":"w-4i472n2g4a344w","rev":135,"hash":"15d4d15ef4258b35d4996a4e6220e55d3b0d7a92653a223b9f82255a14714bc6"}]
+     — Station finale
+OK   Finale · Ballon mit zwei Stoff und je drei Planken geflickt — [0,0]
+FAIL Abspann · auf beiden Geräten genau einmal, Seite der Figuren nennt „Lena“ und „Tom“, Musik des Abspanns — {"pages":["title","station-prolog","station-altwald","station-spiegelsee","station-kammgebirge","station-daemmermoor","station-finale","figures","people","thanks"],"counted":[[],[]],"figures":"Ihr beide Zwei Hälften eines Steins, ein Faden dazwischen. Tom Lena Zurück Weiter Überspringen"}
+Konsole: nichts Unerwartetes
+== 32 bestanden, 1 fehlgeschlagen

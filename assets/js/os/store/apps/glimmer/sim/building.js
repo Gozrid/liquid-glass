@@ -1,6 +1,6 @@
 // building.js — Glimmertal: Regeln fürs Bauen und für Bauvorschläge, dazu die gemeinsamen Prüfhilfen aller Regeln. Eigentümer: S.
 //
-// Rein: importiert nur Nachbarn aus sim/. Welt, Blocktabelle und Kollision kommen über ctx (technik.md 8.4).
+// Rein: importiert nur Nachbarn aus sim/ und (7G) die reine Tabelle content/recipes.js. Welt, Blocktabelle und Kollision kommen über ctx (technik.md 8.4).
 // sim/actions.js übernimmt buildingRules in baseRules und reicht die Hilfen unter ihrem Vertragsnamen weiter.
 // Jede Regel liefert { blocks?, records? } als eine Revision oder { reject: grund } und schreibt nie in actors oder clock.
 //
@@ -21,6 +21,12 @@
 //   buildingRules = { 'block.set', 'block.remove', 'ghost.set', 'ghost.remove', 'ghost.accept', 'ghost.clear' }
 //     block.set { pos, blockId }     wie 8.4; ein Vorschlag auf der Zelle verschwindet in derselben Revision
 //     block.remove { pos }           wie 8.4; belegte Gemeinschaftstruhe: chest_not_empty. Auf die Leiste nach 9.7.
+//                                    7G (technik.md 16.5): danach no_energy. Ein gewachsener Block aus DIG (content/recipes.js),
+//                                    der nicht aus einer Spieleränderung stammt, kostet digCost mit dem besten Werkzeug aus dem
+//                                    Inventar, mit Stärke 'stamina' die Hälfte. Der Energiedatensatz gehört in dieselbe Revision.
+//                                    Selbst gesetzte Blöcke (world.edits(), auch über Gaben oder Blaupausen), Baustoffe und Möbel
+//                                    bleiben frei. Ohne Kraft ändert sich nichts.
+//   digEnergy({ world, state }, actorId, pos) → Kraft, die block.remove dort kosten würde (7G, auch für Hinweise)
 //     ghost.set { pos, blockId }     fester Block, Zelle in Grenzen, Reichweite und leer, kein Material nötig
 //     ghost.remove { pos }           jede Figur darf jeden Vorschlag entfernen
 //     ghost.accept { pos }           wie block.set mit dem Block des Vorschlags; Block, Material und Vorschlag in einer Revision
@@ -62,6 +68,8 @@
 
 import { eyeOf, bodyOverlapsCell } from './movement.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
+import { spend } from './clock.js';                                   // 7G: Kraft fürs Abbauen
+import { buffOf, digCost } from '../content/recipes.js';              // 7G: Tabelle und Stärke, reine Daten
 
 export const AIR = 'block.air';
 export const GHOST_LIMIT = 64;
@@ -400,6 +408,24 @@ export const blueprintRules = Object.freeze({
   },
 });
 
+/** 7G: Stammt der Block an pos aus einer Spieleränderung (block.set, Bauvorschlag, Gabe, Blaupause)? Ohne edits(): nein. */
+function placedCell(world, pos) {
+  if (typeof world.edits !== 'function') return false;
+  const [x, y, z] = pos;
+  return world.edits().some(({ pos: p }) => p[0] === x && p[1] === y && p[2] === z);
+}
+
+/**
+ * 7G: Kraft, die block.remove an pos für actorId kostet. 0 für Luft, Baustoffe, Möbel und selbst gesetzte Blöcke.
+ * ctx = { world, state } genügt (auch für Hinweise in der Bedienung). Uhr für die Stärke: state.clock.tick.
+ */
+export function digEnergy({ world, state }, actorId, pos) {
+  const id = world.getBlock(...pos);
+  const stamina = buffOf(state.records, actorId, state.clock.tick)?.kind === 'stamina';
+  const cost = digCost(id, inventoryOf(state, actorId), stamina);
+  return cost > 0 && !placedCell(world, pos) ? cost : 0;
+}
+
 export const buildingRules = Object.freeze({
   /** Setzen: Ziel leer und frei von Figuren, ein Stück des Blocks wird verbraucht, ein Vorschlag dort verschwindet. */
   'block.set'(ctx, { actorId, payload }) {
@@ -418,10 +444,15 @@ export const buildingRules = Object.freeze({
     if (id === 'block.chest' && Object.keys(ctx.state.records.chest?.[ghostKey(pos)]?.items ?? {}).length) {
       return { reject: 'chest_not_empty' };
     }
-    return {
-      blocks: [{ pos: [...pos], blockId: AIR }],
-      records: [inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), id, 1), id))],
-    };
+    const records = [inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), id, 1), id))];
+    // 7G · Graben kostet Kraft: nur gewachsene Blöcke, die keine Figur gesetzt hat
+    const cost = digEnergy(ctx, actorId, pos);
+    if (cost > 0) {
+      const energy = spend(ctx.state, actorId, cost);
+      if (!energy) return { reject: 'no_energy' };
+      records.push(energy);
+    }
+    return { blocks: [{ pos: [...pos], blockId: AIR }], records };
   },
   'ghost.set'(ctx, { actorId, payload }) {
     if (!hasFields(payload, ['pos', 'blockId']) || !isCell(payload.pos) || !blockDef(ctx, payload.blockId)?.solid) return INVALID;

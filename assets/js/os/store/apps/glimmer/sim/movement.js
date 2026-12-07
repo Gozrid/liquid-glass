@@ -11,10 +11,15 @@
 // lookDir(yaw, pitch), forwardOf(yaw), rightOf(yaw) → [x,y,z]
 // eyeOf(pos, BODY) → [x,y,z]
 // bodyOverlapsCell(pos, cell, BODY) → boolean          Körperquader schneidet die Zelle; bloße Berührung zählt nicht
-// stepActor(world, physics, actor, motion, input, dt) → { actor, motion }
+// stepActor(world, physics, actor, motion, input, dt, tempo = 1) → { actor, motion }
 //   actor  = { id, slot, pos, yaw, pitch }             Form aus dem Zwischenstand, wird nicht verändert
 //   motion = { vel: [x,y,z], onGround }                flüchtig, gehört nicht in den Zwischenstand
 //   input  = { right, forward, jump, yaw, pitch }      fehlt sie, steht die Figur still und behält ihren Blick
+//   tempo  = Faktor auf WALK_SPEED (7G), auf 1…TEMPO_MAX begrenzt, alles andere zählt als 1. Sprung und Fall bleiben.
+// 7G · Stärke 'speed' eines Gerichts (technik.md 16.5): TEMPO_BUFF = 1.3 · TEMPO_MAX = 2
+// tempoOf(records, actorId, tick) → TEMPO_BUFF, solange records.buff[actorId] = { kind: 'speed', until } mit tick < until, sonst 1.
+//   Dieselbe Bedingung wie buffOf (content/recipes.js), hier ohne Import, damit das Modul frei von Abhängigkeiten bleibt.
+//   Die Gastgeberin rechnet die Bewegung beider Figuren, das Gastgerät erhält die Stände: beide sehen dasselbe Tempo.
 
 export const WALK_SPEED = 4.3;
 export const JUMP_SPEED = 9;          // bei 20 Schritten/s rund 1,23 Blöcke Sprunghöhe: eine Stufe ist erreichbar
@@ -22,6 +27,15 @@ export const GRAVITY = 28;
 export const MAX_FALL = 40;
 export const PITCH_LIMIT = 1.55;
 export const MAX_DT = 0.1;            // längere Schritte kürzen, damit die Kollision nicht durchtunnelt
+
+export const TEMPO_BUFF = 1.3;
+export const TEMPO_MAX = 2;
+
+/** 7G: Tempofaktor einer Figur aus ihrer Stärke (records.buff), 1 ohne Stärke 'speed' oder nach until. */
+export function tempoOf(records, actorId, tick) {
+  const buff = typeof actorId === 'string' && records?.buff && Object.hasOwn(records.buff, actorId) ? records.buff[actorId] : null;
+  return buff?.kind === 'speed' && Number.isSafeInteger(buff.until) && tick < buff.until ? TEMPO_BUFF : 1;
+}
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -48,7 +62,7 @@ export function bodyOverlapsCell(pos, [x, y, z], BODY) {
  * Einen Schritt für eine Figur rechnen. Waagrecht folgt die Geschwindigkeit direkt der Eingabe (kein Nachrutschen),
  * senkrecht wirkt die Schwerkraft; ein Sprung startet nur vom Boden. moveBody löst Blöcke auf und meldet onGround.
  */
-export function stepActor(world, physics, actor, motion, input, dt) {
+export function stepActor(world, physics, actor, motion, input, dt, tempo = 1) {
   const inp = input ?? {};
   const yaw = Number.isFinite(inp.yaw) ? wrapYaw(inp.yaw) : actor.yaw;
   const pitch = Number.isFinite(inp.pitch) ? clamp(inp.pitch, -PITCH_LIMIT, PITCH_LIMIT) : actor.pitch;
@@ -57,8 +71,9 @@ export function stepActor(world, physics, actor, motion, input, dt) {
   if (len > 1) { right /= len; forward /= len; }
 
   const f = forwardOf(yaw), r = rightOf(yaw);
-  const vx = (f[0] * forward + r[0] * right) * WALK_SPEED;
-  const vz = (f[2] * forward + r[2] * right) * WALK_SPEED;
+  const speed = WALK_SPEED * (Number.isFinite(tempo) && tempo > 1 ? Math.min(tempo, TEMPO_MAX) : 1);
+  const vx = (f[0] * forward + r[0] * right) * speed;
+  const vz = (f[2] * forward + r[2] * right) * speed;
   let vy = motion.onGround ? (inp.jump ? JUMP_SPEED : 0) : motion.vel[1];
   vy = Math.max(vy - GRAVITY * dt, -MAX_FALL);
 

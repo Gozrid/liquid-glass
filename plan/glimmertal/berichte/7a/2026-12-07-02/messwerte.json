@@ -1,0 +1,334 @@
+{
+  "address": "http://127.0.0.1:8042",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "scenes": [
+    "7f"
+  ],
+  "sounds": [
+    {
+      "label": "Kanne füllen („Kanne füllen“)",
+      "names": [
+        "can.fill"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Hacken („Hacken“)",
+      "names": [
+        "farm.till"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Hacken („Hacken“)",
+      "names": [
+        "farm.till"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Hacken („Hacken“)",
+      "names": [
+        "farm.till"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Radieschen säen („Säen · Radieschensaat“)",
+      "names": [
+        "farm.sow"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Kirschsetzling setzen („Säen · Kirschsetzling“)",
+      "names": [
+        "farm.sow"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Glimmerbeere säen („Säen · Glimmerbeersaat“)",
+      "names": [
+        "farm.sow"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Radieschen düngen („Düngen · Radieschen“)",
+      "names": [
+        "farm.fertilize"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Glimmerbeere düngen („Düngen · Glimmerbeere“)",
+      "names": [
+        "farm.fertilize"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Gießen („Gießen“)",
+      "names": [
+        "farm.water"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Gießen („Gießen“)",
+      "names": [
+        "farm.water"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Gießen („Gießen“)",
+      "names": [
+        "farm.water"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Radieschen ernten („Ernten · Radieschen“)",
+      "names": [
+        "farm.harvest"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Gießen („Gießen“)",
+      "names": [
+        "farm.water"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Gießen („Gießen“)",
+      "names": [
+        "farm.water"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Glimmerwesen aufnehmen („Anbieten · Glimmerbeere für Funkelfuchs“)",
+      "names": [
+        "pet.adopt"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Glimmerwesen streicheln (die andere) („Streicheln · Funkelfuchs“)",
+      "names": [
+        "pet.pet"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Mitbringsel nehmen („Mitbringsel nehmen · Rhabarbersaat“)",
+      "names": [
+        "farm.harvest"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    }
+  ],
+  "steps": [
+    "Szene 7f",
+    "Gießen -8,19,37: heute schon nass (Feld nass am Tag 1)",
+    "Gießen -8,19,41: heute schon nass (Feld nass am Tag 1)",
+    "Gießen -10,19,39: heute schon nass (Feld nass am Tag 1)",
+    "Gießen -8,19,37: {\"u\":{\"kind\":\"farm.sow\",\"payload\":{\"pos\":[-8,19,37],\"itemId\":\"item.seed.carrot\"},\"verb\":\"Säen\",\"what\":\"Möhrensaat\"},\"hit\":[-8,19,37]}"
+  ],
+  "chromium": "159.0.8154.6",
+  "beds": {
+    "radishCell": [
+      -8,
+      19,
+      37
+    ],
+    "treeCell": [
+      -8,
+      19,
+      41
+    ],
+    "glowCell": [
+      -10,
+      19,
+      39
+    ]
+  },
+  "played7f": [
+    {
+      "block.set": 0,
+      "block.remove": 0,
+      "farm.till": 3,
+      "farm.sow": 3,
+      "farm.water": 5,
+      "farm.harvest": 2,
+      "can.fill": 1,
+      "animal.chicken": 0,
+      "animal.goat": 0,
+      "animal.cow": 0,
+      "animal.sheep": 0,
+      "animal.feed": 0,
+      "hive.collect": 0,
+      "craft.make": 0,
+      "food.eat": 0,
+      "ship.put": 0,
+      "coins": 0,
+      "rest": 0,
+      "morning": 4,
+      "thread.hold": 0,
+      "thread.release": 0,
+      "gesture": 0,
+      "reject": 0,
+      "ui.tap": 5,
+      "step": 24,
+      "rain": 1,
+      "water": 1,
+      "village.talk": 0,
+      "shop.buy": 0,
+      "village.gift": 0,
+      "village.quest": 0,
+      "village.festival": 0,
+      "story.agree": 0,
+      "story.step": 0,
+      "story.chapter": 0,
+      "story.gift": 0,
+      "story.strike": 0,
+      "story.solve": 0,
+      "gift.form": 0,
+      "gift.water": 0,
+      "gift.stone": 0,
+      "gift.light": 0,
+      "blueprint.copy": 0,
+      "blueprint.place": 0,
+      "balloon": 0,
+      "cache.open": 0,
+      "lore.read": 0,
+      "combat.hit": 0,
+      "combat.dispel": 0,
+      "combat.touch": 0,
+      "combat.fall": 0,
+      "combat.revive": 0,
+      "combat.wake": 0,
+      "farm.fertilize": 2,
+      "pet.adopt": 1,
+      "pet.pet": 1
+    },
+    {
+      "block.set": 0,
+      "block.remove": 0,
+      "farm.till": 3,
+      "farm.sow": 3,
+      "farm.water": 5,
+      "farm.harvest": 2,
+      "can.fill": 1,
+      "animal.chicken": 0,
+      "animal.goat": 0,
+      "animal.cow": 0,
+      "animal.sheep": 0,
+      "animal.feed": 0,
+      "hive.collect": 0,
+      "craft.make": 0,
+      "food.eat": 0,
+      "ship.put": 0,
+      "coins": 0,
+      "rest": 0,
+      "morning": 4,
+      "thread.hold": 0,
+      "thread.release": 0,
+      "gesture": 0,
+      "reject": 0,
+      "ui.tap": 5,
+      "step": 26,
+      "rain": 1,
+      "water": 1,
+      "village.talk": 0,
+      "shop.buy": 0,
+      "village.gift": 0,
+      "village.quest": 0,
+      "village.festival": 0,
+      "story.agree": 0,
+      "story.step": 0,
+      "story.chapter": 0,
+      "story.gift": 0,
+      "story.strike": 0,
+      "story.solve": 0,
+      "gift.form": 0,
+      "gift.water": 0,
+      "gift.stone": 0,
+      "gift.light": 0,
+      "blueprint.copy": 0,
+      "blueprint.place": 0,
+      "balloon": 0,
+      "cache.open": 0,
+      "lore.read": 0,
+      "combat.hit": 0,
+      "combat.dispel": 0,
+      "combat.touch": 0,
+      "combat.fall": 0,
+      "combat.revive": 0,
+      "combat.wake": 0,
+      "farm.fertilize": 2,
+      "pet.adopt": 1,
+      "pet.pet": 1
+    }
+  ]
+}

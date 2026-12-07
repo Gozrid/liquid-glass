@@ -274,16 +274,25 @@ try {
       const fields = await page.evaluate(() => Object.fromEntries(Object.entries(glim.LOOKS).map(([k, v]) => [k, v.length])));
       const av = () => page.evaluate(() => ({ look: glim.avatar.debug.look, preview: glim.avatar.debug.preview, changed: glim.avatar.debug.changed,
         open: !!document.querySelector('.glim-av[data-glim-ui][data-view="avatar"]') }));
-      /** Wählt in jeder Gruppe eine andere Möglichkeit → Liste der Fehler */
+      /**
+       * Wählt in jeder Gruppe eine andere Möglichkeit → Liste der Fehler. 7N: Zubehör (extra) ist wahlfrei, „ohne“ und ein
+       * fehlendes Feld sind gleich. Ohne Datensätze der Welt sind alle Stücke außer „ohne“ gesperrt (Garderobe, 7N): Diese
+       * Gruppe bietet dann nichts anderes zum Wählen und muss ihre übrigen Knöpfe als gesperrt zeigen.
+       */
       async function everyField() {
         const bad = [];
         for (const field of Object.keys(fields)) {
           const cur = (await av()).look[field];
           const val = await page.evaluate(([f, c]) => {
             const opts = [...document.querySelectorAll(`.glim-av [data-field="${f}"] [role="radio"]`)];
-            const b = opts.find((o) => o.dataset.value !== String(c));
+            const b = opts.find((o) => o.dataset.value !== String(c ?? (f === 'extra' ? 'ohne' : c)) && o.dataset.lock !== 'locked');
             return b ? b.dataset.value : null;
           }, [field, cur]);
+          if (val === null && field === 'extra') {
+            const locks = await page.evaluate(() => [...document.querySelectorAll('.glim-av [data-field="extra"] [role="radio"]')].map((o) => `${o.dataset.value}:${o.dataset.lock ?? ''}`));
+            if (!locks.every((x) => x.startsWith('ohne:') || x.endsWith(':locked'))) bad.push(`extra: freie Stücke ohne Datensätze ${locks.join(' ')}`);
+            continue;
+          }
           await page.click(`.glim-av [data-field="${field}"] [role="radio"][data-value="${val}"]`);
           const now = (await av()).look[field];
           if (String(now) !== val) bad.push(`${field}: ${cur} → ${now} (erwartet ${val})`);
@@ -293,8 +302,10 @@ try {
       await page.evaluate(() => glim.mountAvatar({ withFigure: false, slot: 2 }));
       let a = await av();
       const groups = await page.evaluate(() => [...document.querySelectorAll('.glim-av [role="radiogroup"]')].map((g) => `${g.dataset.field}:${g.children.length}`));
-      t.check('E ohne figure: Vorschau aus Farbfeldern, Vorgabe des Platzes 2, alle acht Gruppen aus LOOKS',
-        a.preview === 'swatches' && a.open && a.look.skin === 1 && a.look.topColor === 1 && J(groups) === J(Object.entries(fields).map(([k, n]) => `${k}:${n}`).sort((x, y) => ['body', 'skin', 'hair', 'hairColor', 'eyes', 'top', 'topColor', 'bottomColor'].indexOf(x.split(':')[0]) - ['body', 'skin', 'hair', 'hairColor', 'eyes', 'top', 'topColor', 'bottomColor'].indexOf(y.split(':')[0]))), J({ a, groups }));
+      // 7N: neunte Gruppe Zubehör (extra) hinter den acht Pflichtfeldern
+      const ORDER = ['body', 'skin', 'hair', 'hairColor', 'eyes', 'top', 'topColor', 'bottomColor', 'extra'];
+      t.check('E ohne figure: Vorschau aus Farbfeldern, Vorgabe des Platzes 2, alle Gruppen aus LOOKS (acht Pflichtfelder und Zubehör)',
+        a.preview === 'swatches' && a.open && a.look.skin === 1 && a.look.topColor === 1 && J(groups) === J(Object.entries(fields).map(([k, n]) => `${k}:${n}`).sort((x, y) => ORDER.indexOf(x.split(':')[0]) - ORDER.indexOf(y.split(':')[0]))), J({ a, groups }));
       const swatchSize = await page.evaluate(() => { const r = document.querySelector('.glim-av [data-field="skin"] [role="radio"]').getBoundingClientRect(); return [r.width, r.height]; });
       t.check('E große Farbfelder (≥ 48 px)', swatchSize[0] >= 48 && swatchSize[1] >= 48, J(swatchSize));
       let bad = await everyField();

@@ -35,6 +35,7 @@ import { openDb } from './save/db.js';
 import { createDrafts } from './save/drafts.js';
 import { createWorldLibrary } from './save/world-store.js';
 import { storyPlacement, regionPlacements, storyStartRecords, contentFor } from './save/migrations.js';
+import { applyDayLength, DEFAULT_DAY_LENGTH } from './sim/clock.js';
 import { validateWorld, WORLD_FILE } from './save/codec.js';
 import { mountEditor } from './builder/editor.js';
 import { createPeer } from './net/peer.js';
@@ -249,7 +250,7 @@ export function createSession({ win, root, args = {} }) {
         onBuild: features.build ? chooseBuilderPlace : null,
         stage: STAGE,
         worlds: null,
-        onNew: features.open ? (name) => createWorld(name) : null,
+        onNew: features.open ? (name, opts) => createWorld(name, opts) : null,
         onProbe: features.open ? () => openProbe() : null,
         onWorld: features.open ? (worldId) => openWorld(worldId) : null,
         onRemove: (worldId) => removeWorld(worldId),
@@ -300,13 +301,14 @@ export function createSession({ win, root, args = {} }) {
     n.offWatch = n.store.watch((status) => { if (status?.error) storeTrouble(n, status.error); });
   }
   /** Startmenü → neue Welt mit Namen. */
-  async function createWorld(name) {
+  async function createWorld(name, { dayLength } = {}) {
     if (state !== 'menu') return;
     const t = token;
     try {
-      const checkpoint = newWorld({
+      // Die Tageslänge wählt das Startmenü (7N). Kapitel-, Baumeister- und Prüfwelten bleiben beim Standard.
+      const checkpoint = applyDayLength(newWorld({
         generator: WORLD.storyGenerator, bounds: WORLD.bounds, ...storyWorld(), name, looks: DEFAULT_LOOKS,
-      });
+      }), dayLength ?? DEFAULT_DAY_LENGTH);
       const store = await (await library()).create(checkpoint, { actorId: firstActor(checkpoint) });
       if (!alive(t)) { store.close?.(); return; }
       host(store);

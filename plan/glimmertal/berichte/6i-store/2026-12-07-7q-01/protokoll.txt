@@ -1,0 +1,18 @@
+Aufruf: env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8039 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/6i.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD 1d023e7
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 kopflos, stumm, zwei frische Profile
+OK   Store · A: installiert 1.0, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: installiert 1.0, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Finale im Kampf · Ballon, Fahrt, Harfen, vier Treffer abwechselnd, Krone, Herz, Abspann je Gerät einmal, Wiedersehen im Tagebuch — Revision 146
+OK   Finale friedlich · 0.9-Musterwelt auf Inhaltsstand 5, alle Schritte über Benutzen, Zustimmen, Faden und Abspann — Revision 120
+OK   Beide Wege enden mit denselben Fortschrittskennungen — {"done":["start","ballon","aufstieg","inseln","krone","vereint","gabe","abspann"],"step":"frei"}
+OK   Freies Formen · Bauwerk kopiert, als Blaupause gespeichert, gedreht und gespiegelt gesetzt, Zellen und Material auf beiden Geräten, Löschen fragt nach — bp129 bei 22,20,5
+OK   Rollenwechsel · gleicher Fingerabdruck auf beiden Geräten, B öffnet ihn als Gastgeberin, Kapitel folgejahr läuft, Blaupause da — gemeinsam gesichert 131/006fb2cc9d08, nach dem Verlassen A 132/934c03dd4002 · B 132/934c03dd4002, geöffnet 132/934c03dd4002, laufend 132
+OK   Rollenwechsel · beide besuchen den Hof und fahren mit dem Ballon zu den Himmelsinseln und zurück
+OK   Folgejahr · Blütenfest des Folgejahrs, gemeinsame Gabe, Heddas Nebengeschichte einen Schritt weiter, Musik wechselt zum Fest — Musik lindhain,lindhain → fest,fest, Gabe {"item.seed.strawberry":3}
+OK   Musterwelt 1.0 · Export aus dem Startmenü trägt Bs Kopf nach dem gemeinsamen Sichern und Verlassen, A hält den gesicherten oder denselben — gemeinsam gesichert 152/478c29eb6e63, A 152/478c29eb6e63, B 152/478c29eb6e63, Datei 152/478c29eb6e63
+OK   Neue Welt · Generator 2, Inhaltsstand 5, beide am Hof, Prolog beginnt — w-230x230q294q0e Startwert 751191731
+OK   Neue Welt · Schatzkiste der Wildnis geöffnet und Inschrift gelesen, Beute und Datensätze auf beiden Geräten, Meldungen lesbar — Gefunden: Laterne ×3 · Sonnenblumenkerne ×4 · Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. …
+OK   Neue Welt · nach Sichern und erneutem Öffnen bleiben Kiste, Beute und Inschrift
+Konsole: nichts Unerwartetes
+== 13 bestanden, 0 fehlgeschlagen

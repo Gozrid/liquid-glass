@@ -9,7 +9,9 @@ import { FIXTURES } from '../fixtures/index.mjs';
 import { Hofpaar, startWorld, groundAround, nearBlock, catalog, clock, codec, codecOptions, crops, itemDef, migration } from '../fixtures/jahr.mjs';
 
 const { dateOf } = await import(mod('glimmer/hof.js'));
-const { ANIMALS, CROPS, FEED, HONEY, weatherOf } = crops;
+const { ANIMALS, FEED, HONEY, weatherOf } = crops;
+// Das Hofjahr pflanzt die 16 Pflanzen aus 11.3. Die von 7F angehängten (Bäume, Glimmerpflanzen) prüft unit/7f.test.mjs.
+const CROPS = crops.CROPS.slice(0, 16);
 const { calendarOf, dayOf, energyOf } = clock;
 const crop = (id) => crops.cropById(`crop.${id}`);
 const key = (pos) => pos.join(',');
@@ -298,7 +300,12 @@ async function year(state, { fileDay, swapDay } = {}) {
     if (day === 12) {
       craft('food.spring_salad', null);
       craft('food.spring_salad', null, 1, b);
-      const together = pair.anchor('spawn.1');
+      // 7G (technik.md 16.5): Der Bonus gilt nur am selben Tisch. Beide essen am Esstisch im Hofhaus statt am Startplatz.
+      const table = nearBlock(pair, 'block.table', pair.anchor('spawn.1'));
+      const together = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => [table[0] + dx, table[1], table[2] + dz])
+        .find((pos) => pair.block(pos) === 'block.air' && pair.block([pos[0], pos[1] + 1, pos[2]]) === 'block.air'
+          && pair.block([pos[0], pos[1] - 1, pos[2]]) !== 'block.air');
+      assert.ok(together, 'freier Platz am Tisch');
       for (const who of [a, b]) {
         while (energyOf(pair.state, who).value > 70) openField(who, pickGround(dry));
         pair.route(who, (pos) => Math.hypot(pos[0] - together[0] - 0.5, pos[2] - together[2] - 0.5) < 0.6 && Math.abs(pos[1] - together[1]) < 0.05);

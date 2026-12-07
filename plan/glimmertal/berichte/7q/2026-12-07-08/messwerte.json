@@ -1,0 +1,584 @@
+{
+  "address": "http://127.0.0.1:8041",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "version": {
+    "app": "1.0",
+    "protocol": 9,
+    "world": 1,
+    "place": 1,
+    "generator": 2
+  },
+  "from": "finale",
+  "until": "offline",
+  "connections": [
+    367,
+    216
+  ],
+  "heads": [
+    {
+      "worldId": "w-4i472n2g4a344w",
+      "rev": 178,
+      "hash": "e71c8b6c8ef9fbb288af406e2007722ad3455feffa679f6df62db054c06f5622"
+    },
+    {
+      "worldId": "w-4i472n2g4a344w",
+      "rev": 179,
+      "hash": "cc917957bc44ed1eb1cffe8921c1c1e7d6fa7dac492ff2c32b82aaa59b00c7df"
+    }
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.499999696502204,
+        20,
+        -19.369474986696396
+      ],
+      "points": 10,
+      "ms": 22111
+    },
+    {
+      "role": "guest",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.500000508627515,
+        20,
+        -19.51873560578429
+      ],
+      "points": 10,
+      "ms": 30896
+    },
+    {
+      "role": "host",
+      "goal": [
+        26.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        26.50342131125991,
+        20,
+        -24.26626783831431
+      ],
+      "points": 4,
+      "ms": 2532
+    },
+    {
+      "role": "guest",
+      "goal": [
+        28.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        28.505379892348945,
+        20,
+        -24.414021431362055
+      ],
+      "points": 4,
+      "ms": 5399
+    },
+    {
+      "role": "host",
+      "goal": [
+        48.5,
+        48,
+        -53.5
+      ],
+      "pos": [
+        48.500061271881776,
+        48,
+        -53.36482839840904
+      ],
+      "points": 11,
+      "ms": 9605
+    },
+    {
+      "role": "guest",
+      "goal": [
+        48.5,
+        48,
+        -25.5
+      ],
+      "pos": [
+        48.500095820899205,
+        48,
+        -25.635029404649508
+      ],
+      "points": 11,
+      "ms": 16208
+    },
+    {
+      "role": "host",
+      "goal": [
+        61.5,
+        49,
+        -39.5
+      ],
+      "pos": [
+        61.31020873476871,
+        49,
+        -39.54832777398418
+      ],
+      "points": 16,
+      "ms": 9741
+    },
+    {
+      "role": "guest",
+      "goal": [
+        60.5,
+        49,
+        -38.5
+      ],
+      "pos": [
+        60.35413769647172,
+        49,
+        -38.49923107485544
+      ],
+      "points": 17,
+      "ms": 19001
+    },
+    {
+      "role": "host",
+      "goal": [
+        62.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        62.49976880784759,
+        53,
+        -49.2049978967678
+      ],
+      "points": 6,
+      "ms": 4081
+    },
+    {
+      "role": "guest",
+      "goal": [
+        61.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        61.49451906237104,
+        53,
+        -49.204895112808416
+      ],
+      "points": 7,
+      "ms": 7914
+    },
+    {
+      "role": "host",
+      "goal": [
+        30.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        30.506785761080227,
+        45,
+        -39.61762134354824
+      ],
+      "points": 29,
+      "ms": 17815
+    },
+    {
+      "role": "guest",
+      "goal": [
+        32.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        32.50594190601832,
+        45,
+        -39.78229220618764
+      ],
+      "points": 29,
+      "ms": 30793
+    },
+    {
+      "role": "host",
+      "goal": [
+        -1.5,
+        20,
+        -15.5
+      ],
+      "pos": [
+        -1.5009204878282822,
+        20,
+        -15.717038762096053
+      ],
+      "points": 12,
+      "ms": 12184
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -4.5,
+        20,
+        -15.5
+      ],
+      "pos": [
+        -4.500575169357293,
+        20,
+        -15.707608019746786
+      ],
+      "points": 12,
+      "ms": 19265
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5000127041994062,
+        20,
+        -30.39947933810626
+      ],
+      "points": 7,
+      "ms": 5554
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5000468923470315,
+        20,
+        -30.234958155671922
+      ],
+      "points": 8,
+      "ms": 11067
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -3.5,
+        20,
+        -30.5
+      ],
+      "pos": [
+        -3.2842021705645763,
+        20,
+        -30.480934550420255
+      ],
+      "points": 1,
+      "ms": 1414
+    }
+  ],
+  "music": {
+    "himmelsinseln": [
+      "himmelsinseln",
+      "himmelsinseln"
+    ],
+    "abspann": [
+      "abspann",
+      "abspann"
+    ],
+    "vor-dem-fest": [
+      "lindhain",
+      "lindhain"
+    ],
+    "fest": [
+      "fest",
+      "fest"
+    ]
+  },
+  "stations": {
+    "store": {
+      "version": "1.0",
+      "files": 95
+    },
+    "wechsel2": {
+      "head": {
+        "worldId": "w-4i472n2g4a344w",
+        "rev": 178,
+        "hash": "e71c8b6c8ef9fbb288af406e2007722ad3455feffa679f6df62db054c06f5622"
+      },
+      "shelf": [
+        {
+          "rev": 179,
+          "hash": "cc917957bc44ed1eb1cffe8921c1c1e7d6fa7dac492ff2c32b82aaa59b00c7df",
+          "confirmed": {
+            "rev": 178,
+            "hash": "e71c8b6c8ef9fbb288af406e2007722ad3455feffa679f6df62db054c06f5622"
+          }
+        },
+        {
+          "rev": 179,
+          "hash": "cc917957bc44ed1eb1cffe8921c1c1e7d6fa7dac492ff2c32b82aaa59b00c7df",
+          "confirmed": {
+            "rev": 178,
+            "hash": "e71c8b6c8ef9fbb288af406e2007722ad3455feffa679f6df62db054c06f5622"
+          }
+        }
+      ],
+      "stored": {
+        "rev": 179,
+        "hash": "cc917957bc44ed1eb1cffe8921c1c1e7d6fa7dac492ff2c32b82aaa59b00c7df"
+      },
+      "resumed": {
+        "worldId": "w-4i472n2g4a344w",
+        "rev": 179,
+        "hash": "cc917957bc44ed1eb1cffe8921c1c1e7d6fa7dac492ff2c32b82aaa59b00c7df"
+      },
+      "host": "B"
+    },
+    "formen": {
+      "site": [
+        -3,
+        20,
+        -19
+      ],
+      "id": "bp188",
+      "origin": [
+        1,
+        20,
+        -19
+      ],
+      "cells": 5
+    }
+  },
+  "seconds": {
+    "finale": 85,
+    "wechsel2": 2,
+    "formen": 52,
+    "gesamt": 168
+  },
+  "helpers": [
+    "Uhr der Gastgeberin auf Tag 12, 12 Uhr vorgestellt (Blütenfest)"
+  ],
+  "chromium": "159.0.8154.6",
+  "error": "Error: Anrede am Fest · Pim nennt beide beim Namen, die Sprecherin (Tom) zuerst — (kein Festsatz)\n    at check (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:66:35)\n    at stationFest (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:918:3)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:1259:5",
+  "abbruch": [
+    {
+      "state": "playing",
+      "role": "guest",
+      "saved": "idle",
+      "me": {
+        "pos": [
+          -3.2842021705645763,
+          20,
+          -30.480934550420255
+        ],
+        "yaw": -1.546489208941692,
+        "pitch": -0.5853892874580015,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "daemmermoor": {
+          "done": [
+            "start",
+            "moorlichter",
+            "waechterin",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [
+            "start",
+            "erzader",
+            "winde",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [
+            "start",
+            "schleuse",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        }
+      },
+      "use": {
+        "panel": "village",
+        "personId": "pim",
+        "verb": "Ansprechen",
+        "what": "Pim"
+      },
+      "last": {
+        "actionId": 52,
+        "accepted": true,
+        "reason": null,
+        "rev": 202
+      },
+      "time": {
+        "day": 12,
+        "minute": 729,
+        "hour": 12,
+        "min": 9,
+        "label": "12:09",
+        "phase": 0.30754166666666666
+      }
+    },
+    {
+      "state": "playing",
+      "role": "host",
+      "saved": "idle",
+      "me": {
+        "pos": [
+          -0.5000127041994062,
+          20,
+          -30.39947933810626
+        ],
+        "yaw": -0.00012638396026413745,
+        "pitch": 0,
+        "held": "block.stone"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "daemmermoor": {
+          "done": [
+            "start",
+            "moorlichter",
+            "waechterin",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [
+            "start",
+            "erzader",
+            "winde",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [
+            "start",
+            "schleuse",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        }
+      },
+      "use": {
+        "panel": "village",
+        "personId": "ole",
+        "verb": "Ansprechen",
+        "what": "Ole"
+      },
+      "last": {
+        "actionId": 41,
+        "accepted": true,
+        "reason": null,
+        "rev": 190
+      },
+      "time": {
+        "day": 12,
+        "minute": 729,
+        "hour": 12,
+        "min": 9,
+        "label": "12:09",
+        "phase": 0.30754166666666666
+      }
+    }
+  ],
+  "shots": [
+    "01-store.png",
+    "12-ballonwiese.png",
+    "12-landekorb.png",
+    "12-krone.png",
+    "12-abspann-namen.png",
+    "14-freies-formen.png",
+    "15-glimmerumhang.png",
+    "15-fest-pim.png"
+  ]
+}

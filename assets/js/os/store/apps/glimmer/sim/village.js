@@ -1,18 +1,28 @@
 // village.js — Glimmertal: Lindhain mit Tageswegen, Gesprächen, Aufträgen, Festen und dem Jahr nach dem Finale. Eigentümer: Dorf (D).
 // Rein: läuft auf der Gastgeberin, im Gast und in Node. Vertrag: technik.md 12 und 15.4.
 //
-// createVillage({ world, places, records? }) → { personAt(id, tick, records?), peopleAt(tick, records?), changed(blocks?),
-//                                                marketAt(), rules }
+// createVillage({ world, places, records?, dayLength? }) → { personAt(id, tick, records?), peopleAt(tick, records?),
+//                                                changed(blocks?), marketAt(), rules }
 //   records       wahlfrei: () → aktuelle Datensätze (state.records). Nach dem Finale wechseln einzelne Tagesziele
 //                 (ROUTINES_AFTER). personAt und peopleAt lesen den Stand aus ihrem dritten bzw. zweiten Argument, sonst aus
 //                 diesem Zugriff, sonst gilt der Stand vor dem Finale. Die Regeln reichen immer ctx.state.records herein.
-// villageFestival(tick, records?) → Fest oder null       mit records nach dem Finale die Fassung des Folgejahrs:
+//   dayLength     wahlfrei (7N): 10, 14 oder 20. Fehlt sie, gilt die Tageslänge der gelesenen Datensätze (dayLengthOf aus
+//                 sim/clock.js, records.world.info.dayLength), sonst 14. Abfahrt, Mittag, Feierabend und Fest liegen auf
+//                 festen Uhrzeiten der Spieluhr, die Bewohner gehen in jeder Tageslänge gleich schnell (TICKS_PER_CELL je
+//                 Zelle). Bei 10 Minuten beginnt der Rückweg vom Markt frühestens, wenn der Hinweg geschafft ist.
+// villageFestival(tick, records?, dayLength?) → Fest oder null   mit records nach dem Finale die Fassung des Folgejahrs:
 //                                                       { ...Fest, name, description, after: { marker, gift, visited } }
+//                                                       dayLength fehlt: Tageslänge aus records, sonst 14
 // finaleDone(records) → boolean                          story.finale.done enthält 'abspann'
 // villageSideStory(state, personId) → SideView oder null  vor dem Finale und für Unbekannte null
 //   SideView = { id, personId, title, stage: 'locked' | 'active' | 'completed', requiredReputation, reward, count,
 //                index (ab 1), step: { id, kind, text, label?, request? } oder null, text }
 // villageConversation(state, id, actorId) → { …, side: SideView oder null }
+//   Alle Texte der Sicht sind mit den Namen der Figuren ausgefüllt (7N, addressText aus content/people): text, gift.text,
+//   quest.text, quest.done, side.text, side.step.text. Angesprochen wird actorId, die andere Figur ist die Partnerin.
+// playerNames(state, actorId) → { self, other }   Namen aus look[actorId].name und dem Aussehen der anderen Figur, sonst ''
+// Datensätze und Regeln halten die Texte unverändert mit Platzhaltern (villageTalk.text). Wer sie anzeigt, füllt sie mit
+// addressText(text, playerNames(state, actorId)).
 // villageRules: village.talk, village.gift, village.quest.accept, village.quest.complete, village.festival und
 //   village.side { personId, stepId }: führt den aktuellen Schritt der Nebengeschichte aus (talk, bring, together).
 //   Ablehnungen: invalid, nothing_there, out_of_reach (auch: die andere Figur fehlt beim gemeinsamen Gang), locked (vor dem
@@ -22,11 +32,11 @@
 //   sideStory[personId] = { step, done: [Schritt…] }, abgeschlossen { step: SIDE_END, done, reward: { itemId, count, by, day } }
 //   story.folgejahr.done erhält beim ersten Besuch je Fest 'fest.<jahreszeit>', beide Figuren die gemeinsame Gabe.
 
-import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, personDef, sideStoryOf } from '../content/people/index.js';
+import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, personDef, sideStoryOf } from '../content/people/index.js';
 import folgejahr from '../content/chapters/folgejahr.js';
 import { solidAt } from '../world/collision.js';
 import { checkTarget, hasFields } from './building.js';
-import { calendarOf, DAY_START, DAY_TICKS, timeOf, TICKS_PER_MINUTE } from './clock.js';
+import { calendarOf, clockFor, DAY_START, dayLengthOf, DEFAULT_DAY_LENGTH, timeOf } from './clock.js';
 import { give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
 
 const PLACE_ID = 'lindhain';
@@ -51,9 +61,9 @@ export const finaleDone = (records) => doneOf(records?.story?.finale).includes('
 
 const festVisited = (records, after) => doneOf(records?.story?.folgejahr).includes(after.marker);
 
-export function villageFestival(tick, records) {
+export function villageFestival(tick, records, dayLength = dayLengthOf(records)) {
   if (!Number.isSafeInteger(tick) || tick < 0) return null;
-  const { day, minute } = timeOf(tick);
+  const { day, minute } = timeOf(tick, dayLength);
   const event = minute >= FEST_FROM && minute < FEST_TO ? festivalOn(day) : null;
   if (!event || !finaleDone(records)) return event;
   const after = FESTIVALS_AFTER[event.season];
@@ -171,10 +181,10 @@ function planRoutes(world, placed) {
   return { market, routes };
 }
 
-const tickOfMinute = (minute) => (minute - DAY_START) * TICKS_PER_MINUTE;
-
 // Um 11 Uhr beginnt das Fest. Die Gäste brechen früh genug auf, um vorher anzukommen.
-function itinerary(route, index, festival) {
+function itinerary(route, index, festival, clock) {
+  const perMinute = clock.ticksPerMinute;
+  const tickOfMinute = (minute) => (minute - DAY_START) * perMinute;
   const { home, station, visit, toWork, toMarket, toFestival } = route;
   if (festival) {
     if (!toFestival) return [{ at: 0, cell: home, activity: 'door' }];
@@ -190,7 +200,9 @@ function itinerary(route, index, festival) {
   }
   const depart = tickOfMinute(7 * 60 + index * 3);
   const lunch = tickOfMinute(12 * 60 + index * 7);
-  const back = lunch + 34 * TICKS_PER_MINUTE;
+  // Kürzere Tage: der Rückweg beginnt erst, wenn der Hinweg zum Markt geschafft ist (bei 14 und 20 reicht die Mittagspause).
+  const pause = 34 * perMinute;
+  const back = lunch + (perMinute < DEFAULT_DAY_LENGTH ? Math.max(pause, (toMarket.length - 1) * TICKS_PER_CELL + 4 * perMinute) : pause);
   const evening = tickOfMinute(18 * 60 + index * 3);
   const job = toWork ?? [home];
   const traveling = (at, path, cell, activity) => [
@@ -222,7 +234,7 @@ function sample(schedule, offset) {
 }
 
 /** Ein Dienst je Welt. Nach Blockdeltas changed(blocks) aufrufen, nach Ortsersatz changed(). */
-export function createVillage({ world, places, records: current = null }) {
+export function createVillage({ world, places, records: current = null, dayLength = null }) {
   const placed = places?.find(({ place }) => place.id === PLACE_ID);
   const schedules = new Map();
   let plan;
@@ -248,16 +260,17 @@ export function createVillage({ world, places, records: current = null }) {
     if (!Number.isSafeInteger(tick) || tick < 0) return null;
     const person = personDef(id);
     if (!person) return null;
-    const { day } = timeOf(tick);
+    const clock = clockFor(dayLength ?? dayLengthOf(records));
+    const { day } = clock.timeOf(tick);
     if (id === 'fabius' && !FABIUS_DAYS.includes(calendarOf(day).dayOfSeason)) return null;
     const route = ensurePlan()?.routes.get(id);
     if (!route) return null;
     const festival = festivalOn(day);
     const after = Boolean(route.after) && finaleDone(records);
-    const key = `${id}:${Boolean(festival)}:${after}`;
-    if (!schedules.has(key)) schedules.set(key, itinerary(after ? { ...route, ...route.after } : route, PEOPLE.indexOf(person), festival));
+    const key = `${id}:${Boolean(festival)}:${after}:${clock.dayLength}`;
+    if (!schedules.has(key)) schedules.set(key, itinerary(after ? { ...route, ...route.after } : route, PEOPLE.indexOf(person), festival, clock));
     const { name, role, look } = person;
-    return { id, name, role, look, ...sample(schedules.get(key), tick % DAY_TICKS) };
+    return { id, name, role, look, ...sample(schedules.get(key), tick % clock.dayTicks) };
   }
 
   const peopleAt = (tick, records = recordsNow()) => PEOPLE.map(({ id }) => personAt(id, tick, records)).filter(Boolean);
@@ -294,15 +307,31 @@ export function villageSideStory(state, personId) {
   return { ...base, stage: 'active', index: index + 1, step: sideStep(steps[index]), text: steps[index].text };
 }
 
+/** Namen für die Anrede: die angesprochene Figur und die andere Figur der Welt. Ohne Namen leere Zeichenfolgen. */
+export function playerNames(state, actorId) {
+  const looks = state?.records?.look ?? {};
+  const nameOf = (id) => (typeof looks[id]?.name === 'string' ? looks[id].name : '');
+  const ids = Object.keys(state?.actors ?? looks).sort();
+  const other = ids.find((id) => id !== actorId) ?? null;
+  return { self: nameOf(actorId), other: other ? nameOf(other) : '' };
+}
+
 export function villageConversation(state, id, actorId) {
   const person = personDef(id);
   if (!person) return null;
   const { name, role, gift, quest, greeting, familiar } = person;
+  const names = playerNames(state, actorId);
+  const fill = (text) => (typeof text === 'string' ? addressText(text, names) : text);
   const reputation = villageReputation(state, id);
   const stage = state?.records?.villageQuest?.[id]?.stage ?? 'available';
   const recent = state?.records?.villageTalk?.[actorId];
   const text = recent?.personId === id ? recent.text : reputation >= 3 ? familiar : greeting;
-  return { id, name, role, text, gift, quest: { ...quest, stage }, reputation, side: villageSideStory(state, id) };
+  const side = villageSideStory(state, id);
+  return {
+    id, name, role, text: fill(text), gift: { ...gift, text: fill(gift.text) },
+    quest: { ...quest, text: fill(quest.text), done: fill(quest.done), stage }, reputation,
+    side: side && { ...side, text: fill(side.text), step: side.step && { ...side.step, text: fill(side.step.text) } },
+  };
 }
 
 const record = (collection, id, value) => ({ collection, id, value });
@@ -320,7 +349,7 @@ function withPerson(fields, run) {
     const cell = target.pos.map(Math.floor);
     const problem = checkTarget(ctx, cell);
     if (problem) return { reject: problem };
-    const { day } = timeOf(tick);
+    const { day } = timeOf(tick, dayLengthOf(ctx.state));
     const records = run({ ctx, cell, state: ctx.state, actorId, payload, person, tick, day });
     return Array.isArray(records) ? { records, flush: true } : records;
   };
@@ -407,7 +436,7 @@ export const villageRules = Object.freeze({
     if (!market || !walkable(ctx.world, market)) return { reject: 'nothing_there' };
     const problem = checkTarget(ctx, market);
     if (problem) return { reject: problem };
-    const { day } = timeOf(tick);
+    const { day } = timeOf(tick, dayLengthOf(ctx.state));
     const { year } = calendarOf(day);
     const yearDone = records.villageFestival?.[event.id]?.year === year;
     const gift = event.after && !event.after.visited;
@@ -428,5 +457,129 @@ export const villageRules = Object.freeze({
       }
     }
     return { records: out, flush: true };
+  },
+});
+
+// ---------------------------------------------------------------------------
+// Freundschaft (7M, technik.md 16.9). Daten: content/people/unlocks.js. Eigener Block, eine Aufrufstelle: die Partie hängt
+// friendshipSystem nach tradeSystem an die Systeme der Gastgeberin. Alles Übrige sind reine Abfragen für Regeln und Ansichten.
+//
+// friendUnlocked(records, unlockId) → boolean       Ruf bei der Person ≥ unlock.reputation. Ruf sinkt nie: einmal wirksam, bleibt es.
+// friendView(records) → [{ personId, name, role, reputation, unlocks: [{ …Unlock, unlocked, missing }], next: Unlock+missing | null }]
+//                                                   Dorftagebuch in der Reihenfolge von PEOPLE; missing = fehlende Herzen (Ruf)
+// friendNext(records, n = 3) → [Unlock+{ missing, name }]   die n nächsten Freischaltungen über alle Personen (wenigste Herzen zuerst)
+// friendNews(before, after) → [Unlock]              zwischen zwei Ständen neu wirksam gewordene Freischaltungen (für eine Meldung)
+// friendRecipeLock(recipeId, records) → '' | Hinweis  Rezeptsperre der Freundschaft (ohne die Truhe, die sperrt recipeLock selbst)
+// friendHelps(records, help) → [Unlock]             wirksame Hilfen einer Art, je Person nur die höchste Stufe
+// markLimit(records) → 16 oder 32                   eigene Markierungen auf der Karte (Selma, Stufe 2)
+// friendshipSystem = { id: 'friendship', run(ctx) }  Morgenhilfen. friendHelp.main = { day }: Tag der letzten Hilfe. Fehlt der
+//   Datensatz (ältere Welt), nur friendHelp = heute. Sonst einmal je neuem Tag (calendar.main.day) eine Gruppe: Geschenke in
+//   delivery.main (Versandkiste, order.collect), Beete gießen (field.wet = heute, nicht bei Regen), Tröge füllen. Übersprungene Tage
+//   geben nichts nach. Ohne calendar.main nichts.
+import { FRIEND_UNLOCKS, MARK_LIMIT } from '../content/people/unlocks.js';
+import { CROPS, TROUGH_MAX, weatherOf, wetsFields } from '../content/farm.js';
+
+const friendRep = (records, personId) => villageReputation({ records }, personId);
+
+export function friendUnlocked(records, unlockId) {
+  const unlock = FRIEND_UNLOCKS.find(({ id }) => id === unlockId);
+  return Boolean(unlock) && friendRep(records, unlock.personId) >= unlock.reputation;
+}
+
+export function friendView(records) {
+  return PEOPLE.map(({ id, name, role }) => {
+    const reputation = friendRep(records, id);
+    const unlocks = FRIEND_UNLOCKS.filter((u) => u.personId === id)
+      .map((u) => ({ ...u, unlocked: reputation >= u.reputation, missing: Math.max(0, u.reputation - reputation) }));
+    return { personId: id, name, role, reputation, unlocks, next: unlocks.find((u) => !u.unlocked) ?? null };
+  });
+}
+
+export function friendNext(records, n = 3) {
+  return friendView(records).flatMap(({ name, next }) => (next ? [{ ...next, name }] : []))
+    .sort((a, b) => a.missing - b.missing || PEOPLE.findIndex((p) => p.id === a.personId) - PEOPLE.findIndex((p) => p.id === b.personId))
+    .slice(0, n);
+}
+
+export const friendNews = (before, after) => FRIEND_UNLOCKS.filter((u) =>
+  friendRep(before, u.personId) < u.reputation && friendRep(after, u.personId) >= u.reputation);
+
+export function friendRecipeLock(recipeId, records) {
+  const unlock = FRIEND_UNLOCKS.find((u) => u.kind === 'recipe' && !u.existing && u.recipes.includes(recipeId));
+  if (!unlock || friendRep(records, unlock.personId) >= unlock.reputation) return '';
+  return `Rezept ab gemeinsamem Ruf ${unlock.reputation} bei ${personDef(unlock.personId).name}.`;
+}
+
+export function friendHelps(records, help) {
+  const best = new Map();
+  for (const u of FRIEND_UNLOCKS) {
+    if (u.kind === 'help' && u.help === help && friendRep(records, u.personId) >= u.reputation) best.set(u.personId, u);
+  }
+  return [...best.values()];
+}
+
+export const markLimit = (records) => friendHelps(records, 'marks').reduce((n, u) => Math.max(n, u.limit), MARK_LIMIT);
+
+/** Geschenk eines Morgens: Gegenstände oder Saat der Jahreszeit, nach Plan der Person (ganzzahlig, für beide Geräte gleich). */
+function giftOf(unlock, day) {
+  const { seasonIndex, season, dayOfSeason } = calendarOf(day);
+  if (unlock.visit) return dayOfSeason === FABIUS_DAYS[0] + 1 ? unlock.items : null;
+  const offset = PEOPLE.findIndex((p) => p.id === unlock.personId);
+  if ((day + offset) % unlock.every !== 0) return null;
+  if (!unlock.seeds) return unlock.items;
+  const seeds = CROPS.filter((c) => c.seasons.includes(season));
+  if (!seeds.length) return null;
+  return { [seeds[(Math.floor(day / unlock.every) + seasonIndex) % seeds.length].seed]: unlock.seeds };
+}
+
+const bagSorted = (items) => Object.fromEntries(Object.keys(items).sort()
+  .filter((k) => Number.isSafeInteger(items[k]) && items[k] > 0).map((k) => [k, items[k]]));
+
+export const friendshipSystem = Object.freeze({
+  id: 'friendship',
+  run(ctx) {
+    const records = ctx?.state?.records ?? {};
+    const today = records.calendar?.main?.day;
+    if (!Number.isSafeInteger(today)) return null;
+    const last = records.friendHelp?.main?.day;
+    const mark = record('friendHelp', 'main', { day: today });
+    if (!Number.isSafeInteger(last)) return { records: [mark] };
+    if (last >= today) return null;
+    const out = [];
+    // Geschenke in die Versandkiste
+    let delivery = { ...(isObj(records.delivery?.main?.items) ? records.delivery.main.items : {}) };
+    let given = false;
+    for (const unlock of friendHelps(records, 'gift')) {
+      const items = giftOf(unlock, today);
+      for (const [itemId, n] of Object.entries(items ?? {})) {
+        delivery[itemId] = (Number.isSafeInteger(delivery[itemId]) ? delivery[itemId] : 0) + n;
+        given = true;
+      }
+    }
+    if (given) out.push(record('delivery', 'main', { items: bagSorted(delivery) }));
+    // Beete gießen (Rosweth): bepflanzt, nicht reif, nicht tot, heute trocken, auf besätem Beet
+    const beds = friendHelps(records, 'water').reduce((n, u) => n + u.beds, 0);
+    if (beds > 0 && !wetsFields(weatherOf(ctx.state.seed, today))) {
+      const fields = records.field ?? {};
+      const dry = Object.keys(fields).sort().filter((k) => {
+        const f = fields[k];
+        return f?.crop && !f.crop.ripe && !f.crop.dead && f.wet !== today && Array.isArray(f.pos)
+          && ctx.world.getBlock(...f.pos) === 'block.soil_sown';
+      }).slice(0, beds);
+      for (const k of dry) out.push(record('field', k, { ...fields[k], wet: today }));
+    }
+    // Tröge füllen (Ole): die höchste Stufe bestimmt, wie oft
+    for (const unlock of friendHelps(records, 'feed')) {
+      if (today % unlock.every !== 0) continue;
+      const troughs = records.trough ?? {};
+      for (const k of Object.keys(troughs).sort()) {
+        const t = troughs[k];
+        const feed = Number.isSafeInteger(t?.feed) ? t.feed : 0;
+        if (!Array.isArray(t?.pos) || feed >= TROUGH_MAX || ctx.world.getBlock(...t.pos) !== 'block.trough') continue;
+        out.push(record('trough', k, { ...t, feed: Math.min(TROUGH_MAX, feed + unlock.feed) }));
+      }
+    }
+    out.push(mark);
+    return { records: out };
   },
 });

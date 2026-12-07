@@ -1,17 +1,27 @@
 // avatar.js — Glimmertal: Figuren-Editor und Gestenrad. Eigentümer: Bedienung (U). Vertrag: technik.md 9.5, 9.6, 9.10.
 //
-// mountAvatar(root, { look, slot, figure, onSave(look), onCancel }) → { dispose, debug }
+// mountAvatar(root, { look, slot, figure, onSave(look), onCancel, records, inventory }) → { dispose, debug }
 //   look     Ausgangsaussehen (Look, 9.5); fehlt es oder ist es ungültig, gilt defaultLook(slot)
+//   records  (7N) Datensätze der Welt (state.records) für den Kleiderschrank: offen ist, was openKeys(records) nennt. Fehlt es,
+//            ist nur offen, was es von Anfang an gibt oder das Ausgangsaussehen schon trägt.
+//   inventory (7N) eigenes Inventar ({ items }): ein Stück, das darin liegt, ist wählbar ('carried'); look.set öffnet es dann.
+//   Namensfeld [data-field="name"] (7N): höchstens NAME_MAX Zeichen, geprüft mit cleanName; ein ungültiger Name hält
+//   „Speichern“ auf und zeigt den Grund unter dem Feld (.glim-av-name-note). Gesperrte Wahlknöpfe tragen data-lock="locked"
+//   und aria-disabled="true" und lassen sich nicht wählen; ein Tipp darauf zeigt in .glim-av-hint, woher das Stück kommt.
+//   Jede Gruppe mit gesperrten Stücken listet sie mit Herkunft ([data-locks]). Stücke im Gepäck tragen data-lock="carried".
 //   slot     Platz der Figur (1 oder 2), für Vorgabe und Vorschau
 //   figure   (canvas, { look, slot }) → { setLook(look), dispose }   Vorschau aus render/figure.js (mountFigure). Fehlt es oder
 //            scheitert es, zeigt der Editor eine einfache Figur aus Farbfeldern.
 //   onSave(look)   „Speichern“: das mit validateLook geprüfte Aussehen · onCancel()   „Abbrechen“ oder Esc, meldet kein Aussehen
 //   Nach Speichern oder Abbrechen räumt sich der Editor selbst ab, dispose() bleibt gefahrlos.
-//   debug    { look (Kopie des aktuellen Stands), preview: 'figure' | 'swatches', changed }   für Prüfungen
+//   debug    { look (Kopie des aktuellen Stands), preview: 'figure' | 'swatches', changed, locked: [Schlüssel…], nameError }
 // Auswahl: Körperform, Hautton, Frisur, Haarfarbe, Augen, Oberteil, Farbe oben, Farbe unten aus LOOKS; „Zufall“ würfelt ein
 // gültiges, anderes Aussehen. Jede Auswahl ruft figure.setLook mit dem neuen Aussehen.
 // Fläche [data-glim-ui][data-view="avatar"], Gruppen role="radiogroup" mit data-field (Feld aus LOOK_FIELDS), Wahlknöpfe mit
 // data-value; Knöpfe data-act: random · cancel · save. Tastatur: Tab von Gruppe zu Gruppe, Pfeile wählen in der Gruppe, Esc bricht ab.
+// Aufbau (7U-Editor): .glim-av-side hält oben .glim-av-intro (Titel, Name, Vorschau) und unten .glim-av-dock (Hinweis und Knöpfe).
+// Die Knöpfe und der ganze Hinweis bleiben in jeder Fenstergröße ohne Rollen sichtbar, die Auswahl rollt in ihrem Bereich.
+// Fokusfolge: Name, Zufall, Abbrechen, Speichern, dann je Gruppe der gewählte Knopf.
 //
 // mountGestureWheel(root, { gestures = GESTURES, onPick(kind), onClose }) → { open(), close(), isOpen(), dispose }
 //   Zeigt die Gesten im Kreis mit Namen und Zeichen. Wahl mit Maus, Touch, Pfeiltasten und Eingabe oder Ziffern 1–9. Nach der
@@ -19,12 +29,19 @@
 //   Wahl und melden onClose(); close() schließt ohne Meldung.
 //   Fläche [data-glim-ui][data-view="gestures"], Knöpfe data-act="gesture" mit data-kind, Mitte data-act="close".
 //
-// randomLook(rand = Math.random) → Look   rein: gleichverteilt aus den Tabellen, geprüft
+// randomLook(rand = Math.random, allowed = null) → Look   rein: gleichverteilt aus den Tabellen, geprüft; allowed(field, value)
+//                  → boolean beschränkt die Wahl (Kleiderschrank). Zubehör und Name würfelt es nicht.
+//
+// mountNameTag(root) → { set(name, xy), dispose }   (7N) Name über der Figur der Partnerin: ein Schild in [data-view="nametag"],
+//   set(name, [x, y]) setzt es an die Bildschirmstelle (CSS-Pixel relativ zu root), set(name, null) oder ein leerer Name blendet
+//   es aus. Lässt Zeigereingaben durch.
+// screenOf(view, point, width, height) → [x, y] oder null   rein: Weltpunkt in CSS-Pixel einer Fläche width × height für die
+//   Kamera view = { eye, yaw, pitch, fovY } (renderer, play.debug.view). null hinter der Kamera oder außerhalb des Bilds.
 // GESTURE_SIGNS   Pixelzeichen je Gestenkennung (SVG), unbekannte Gesten zeigen ihren Anfangsbuchstaben
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
-import { LOOKS, LOOK_FIELDS, defaultLook, validateLook, sameLook } from '../content/looks.js';
+import { LOOKS, LOOK_FIELDS, NAME_MAX, defaultLook, validateLook, sameLook, cleanName, lockKey, openKeys, pieceOf, wardrobeState } from '../content/looks.js';
 import { GESTURES } from '../content/gestures.js';
 import { controlSvg } from './pixels.js';
 import { panelKeys } from './hud.js';
@@ -32,21 +49,59 @@ import { panelKeys } from './hud.js';
 /** Abschnitte des Editors in LOOK_FIELDS-Reihenfolge: Formen als Wahlknöpfe, Farben als große Farbfelder. */
 const PARTS = [
   ['body', 'Körperform'], ['skin', 'Hautton'], ['hair', 'Frisur'], ['hairColor', 'Haarfarbe'],
-  ['eyes', 'Augen'], ['top', 'Oberteil'], ['topColor', 'Farbe oben'], ['bottomColor', 'Farbe unten'],
+  ['eyes', 'Augen'], ['top', 'Oberteil'], ['topColor', 'Farbe oben'], ['bottomColor', 'Farbe unten'], ['extra', 'Zubehör'],
 ];
-const FORMS = new Set(['body', 'hair', 'top']);
+const FORMS = new Set(['body', 'hair', 'top', 'extra']);
+const LOCK_SVG = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h4v1h1v2h1v4H0V4h1V2h1zm1 1v2h2V2z" fill="currentColor"/></svg>';
 const COLOR_NAMES = { skin: 'Hautton', hairColor: 'Haarfarbe', eyes: 'Augenfarbe', topColor: 'Farbe oben', bottomColor: 'Farbe unten' };
 
 export const GESTURE_SIGNS = Object.freeze(Object.fromEntries(GESTURES.map(({ id }) => [id, controlSvg(id)])));
 
-export function randomLook(rand = Math.random) {
+export function randomLook(rand = Math.random, allowed = null) {
   const any = (n) => Math.min(n - 1, Math.floor(rand() * n));
   const out = {};
   for (const field of LOOK_FIELDS) {
-    const list = LOOKS[field];
-    out[field] = FORMS.has(field) ? list[any(list.length)].id : any(list.length);
+    const values = LOOKS[field].map((entry, i) => (FORMS.has(field) ? entry.id : i))
+      .filter((value) => typeof allowed !== 'function' || allowed(field, value));
+    out[field] = values[any(values.length)];
   }
   return validateLook(out);
+}
+
+/** Weltpunkt → CSS-Pixel einer Fläche für die Kamera { eye, yaw, pitch, fovY }. */
+export function screenOf(view, point, width, height) {
+  if (!view || !Array.isArray(point) || !(width > 0) || !(height > 0)) return null;
+  // Blickrichtung wie render/camera.js (technik.md 8.1): yaw = 0 schaut nach −Z, positives yaw dreht nach links
+  const yaw = view.yaw || 0, pitch = view.pitch || 0;
+  const f = [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
+  const r = [Math.cos(yaw), 0, -Math.sin(yaw)];
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  const d = [0, 1, 2].map((i) => point[i] - view.eye[i]);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const z = dot(d, f);
+  if (!(z > 0.05)) return null;
+  const t = Math.tan((view.fovY || 1.2) / 2);
+  const nx = dot(d, r) / (z * t * (width / height));
+  const ny = dot(d, u) / (z * t);
+  if (Math.abs(nx) > 1.05 || Math.abs(ny) > 1.05) return null;
+  return [(nx + 1) / 2 * width, (1 - ny) / 2 * height];
+}
+
+export function mountNameTag(root) {
+  const el = h('div.glim-nametag', { hidden: true, 'aria-hidden': 'true', dataset: { view: 'nametag' } });
+  root.append(el);
+  let gone = false;
+  return {
+    set(name, xy) {
+      if (gone) return;
+      const show = typeof name === 'string' && name && Array.isArray(xy);
+      el.hidden = !show;
+      if (!show) return;
+      if (el.textContent !== name) el.textContent = name;
+      el.style.transform = `translate(${Math.round(xy[0])}px, ${Math.round(xy[1])}px) translate(-50%, -100%)`;
+    },
+    dispose() { if (!gone) { gone = true; el.remove(); } },
+  };
 }
 
 const css = (c) => `rgb(${c[0]} ${c[1]} ${c[2]})`;
@@ -58,7 +113,8 @@ style('glimmer-avatar', `
   touch-action: manipulation; -webkit-user-select: none; user-select: none; container-type: size; }
 .glim-av-in { display: grid; grid-template-columns: minmax(220px, 36%) 1fr; gap: 18px; width: 100%; max-width: 1040px; margin: 0 auto; box-sizing: border-box;
   padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px)); }
-.glim-av-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 0; align-self: start; }
+.glim-av-side, .glim-av-intro, .glim-av-dock { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.glim-av-dock { gap: 8px; }
 .glim-av-side h2 { margin: 0; font-size: 24px; font-weight: 700; }
 .glim-av-side p { margin: 0; font-size: 13.5px; color: rgba(246, 241, 228, .75); }
 .glim-av-stage { position: relative; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; background: radial-gradient(70% 55% at 50% 38%, rgba(255, 236, 196, .3), transparent 72%), rgba(0, 0, 0, .22);
@@ -80,7 +136,11 @@ style('glimmer-avatar', `
 .glim-av-doll[data-top="kleid"] .glim-av-top { height: 120px; border-radius: 12px 12px 22px 22px; }
 .glim-av-doll[data-top="kleid"] .glim-av-legs span { height: 38px; }
 .glim-av-doll[data-top="latzhose"] .glim-av-top { background-image: linear-gradient(transparent 38%, var(--legs) 38%) !important; }
-.glim-av-doll[data-top="jacke"] .glim-av-top { background-image: linear-gradient(90deg, transparent 48%, rgba(0, 0, 0, .28) 48% 52%, transparent 52%); }
+.glim-av-doll[data-top="jacke"] .glim-av-top, .glim-av-doll[data-top="strickjacke"] .glim-av-top { background-image: linear-gradient(90deg, transparent 48%, rgba(0, 0, 0, .28) 48% 52%, transparent 52%); }
+.glim-av-doll[data-top="weste"] .glim-av-top { background-image: linear-gradient(90deg, transparent 42%, #f5f0e0 42% 58%, transparent 58%); }
+.glim-av-doll[data-top="mantel"] .glim-av-top, .glim-av-doll[data-top="kittel"] .glim-av-top, .glim-av-doll[data-top="tracht"] .glim-av-top { height: 116px; border-radius: 12px 12px 8px 8px; }
+.glim-av-doll[data-top="mantel"] .glim-av-legs span, .glim-av-doll[data-top="kittel"] .glim-av-legs span, .glim-av-doll[data-top="tracht"] .glim-av-legs span { height: 42px; }
+.glim-av-doll[data-top="umhang"] .glim-av-top { box-shadow: 0 0 0 6px rgba(255, 214, 120, .55), inset 0 0 0 1.5px rgba(0, 0, 0, .25); }
 .glim-av-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .glim-av-group { display: flex; flex-direction: column; gap: 7px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 244, 214, .07); }
 .glim-av-group > b { font-size: 14px; font-weight: 600; }
@@ -97,20 +157,56 @@ style('glimmer-avatar', `
 .glim-av-opts button.swatch:not(:disabled):hover { background: var(--c); filter: brightness(1.08); }
 .glim-av-opts button[aria-checked="true"].form { background: #f3c76b; color: #1b2a36; border-color: #f3c76b; }
 .glim-av-opts button[aria-checked="true"].swatch { border-color: #fff; box-shadow: 0 0 0 3px #f3c76b, 0 0 14px rgba(255, 214, 130, .7); transform: scale(1.06); }
+.glim-av-name { display: flex; flex-direction: column; gap: 5px; }
+.glim-av-name label { font-size: 13px; font-weight: 600; }
+.glim-av-name input { min-height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: .5px solid rgba(255, 232, 180, .45);
+  background: rgba(0, 0, 0, .28); color: inherit; font: 600 17px/1.2 system-ui, -apple-system, sans-serif; -webkit-user-select: text; user-select: text; }
+.glim-av-name input:focus-visible { ${FOCUS} }
+.glim-av-name input[aria-invalid="true"] { border-color: #ffb4a2; }
+.glim-av-name small { min-height: 1.3em; font-size: 12.5px; color: rgba(246, 241, 228, .7); }
+.glim-av-name small[data-kind="error"] { color: #ffb4a2; }
+.glim-av-opts button[data-lock] { position: relative; }
+.glim-av-opts button[data-lock="locked"] { opacity: .5; border-style: dashed; }
+.glim-av-opts button[data-lock="locked"].swatch { filter: saturate(.45); }
+.glim-av-opts button[data-lock] .glim-av-lock { position: absolute; right: -4px; top: -4px; width: 18px; height: 18px; padding: 2px; box-sizing: border-box;
+  border-radius: 6px; background: #1b2a36; color: #f3c76b; box-shadow: 0 0 0 1px rgba(255, 232, 180, .5); }
+.glim-av-opts button[data-lock="carried"] .glim-av-lock { color: #8fe0a0; }
+.glim-av-opts button .glim-av-lock svg { display: block; width: 100%; height: 100%; }
+.glim-av-locks { font-size: 12.5px; line-height: 1.4; color: rgba(246, 241, 228, .72); }
+.glim-av-locks b { color: #f3c76b; font-weight: 600; }
+.glim-av-hint { min-height: 1.35em; font-size: 13px; color: #ffe2a6; }
+.glim-nametag { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; padding: 3px 8px; border-radius: 8px; white-space: nowrap;
+  background: rgba(20, 30, 40, .72); color: #fff3d8; font: 700 13px/1.2 system-ui, -apple-system, sans-serif; text-shadow: 0 1px 1px #000;
+  box-shadow: 0 0 0 1px rgba(255, 226, 166, .45); }
+.glim-nametag[hidden] { display: none; }
 .glim-av-foot { display: flex; flex-wrap: wrap; gap: 8px; }
-.glim-av-foot button { flex: 1 1 120px; padding: 0 18px; }
+.glim-av-foot button { flex: 1 1 0; min-width: min-content; padding: 0 10px; }
 .glim-av-foot button.main { background: #f3c76b; color: #1b2a36; border-color: #f3c76b; }
 .glim-av-foot button.main:not(:disabled):hover { background: #ffd98a; }
+/* 7U-Editor: Hinweis und Fußzeile (.glim-av-dock) bleiben stehen, nur die Auswahl rollt. Breit: zwei Spalten, links rollt der
+   obere Teil (Vorschau schrumpft zuerst), rechts die Auswahl. Schmal: alles rollt in einer Spalte, die Fußzeile haftet unten. */
 @container (min-width: 701px) {
-  .glim-av-in { height: 100%; }
-  .glim-av-side, .glim-av-main { min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-  .glim-av-stage { flex: none; max-height: 47cqh; }
-  .glim-av-main { padding: 3px; margin: -3px; }
+  .glim-av-in { height: 100%; grid-template-rows: minmax(0, 1fr); }
+  .glim-av-side { min-height: 0; }
+  .glim-av-intro, .glim-av-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px; margin: -3px; }
+  .glim-av-intro { flex: 1 1 auto; }
+  .glim-av-dock { flex: none; }
+  .glim-av-stage { flex: 0 1 auto; min-height: 96px; max-height: 47cqh; }
+}
+@container (min-width: 701px) and (max-height: 460px) {
+  .glim-av-in { gap: 14px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .glim-av-side, .glim-av-intro { gap: 8px; }
 }
 @container (max-width: 700px) {
-  .glim-av-in { grid-template-columns: 1fr; }
-  .glim-av-side { position: static; }
-  .glim-av-stage { aspect-ratio: auto; height: 260px; }
+  .glim-av { scroll-padding-bottom: 136px; }
+  .glim-av-in { display: flex; flex-direction: column; align-self: flex-start; gap: 14px; min-height: 100%; padding-bottom: 0; }
+  .glim-av-side { display: contents; }
+  .glim-av-intro, .glim-av-main { flex: none; }
+  .glim-av-main { order: 1; }
+  .glim-av-dock { order: 2; position: sticky; bottom: 0; z-index: 1; margin: auto calc(-18px - env(safe-area-inset-right, 0px)) 0 calc(-18px - env(safe-area-inset-left, 0px));
+    padding: 10px calc(18px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
+    background: #1b3344; box-shadow: 0 -1px rgba(255, 232, 180, .3), 0 -8px 18px rgba(0, 0, 0, .25); }
+  .glim-av-stage { aspect-ratio: auto; height: clamp(160px, 40cqh, 260px); }
 }
 
 .glim-wheel { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(6, 10, 18, .42);
@@ -134,13 +230,26 @@ style('glimmer-avatar', `
 @media (hover: none), (pointer: coarse) { .glim-wheel-ring button i { display: none; } }
 `);
 
-export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave = () => {}, onCancel = () => {} } = {}) {
+export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave = () => {}, onCancel = () => {}, records = null, inventory = null } = {}) {
   let cur;
   try { cur = validateLook(look); } catch { cur = defaultLook(slot); }
   const start = { ...cur };
   let gone = false;
   let preview = null;
+  let nameError = '';
   const call = (fn, ...args) => { try { fn(...args); } catch (err) { console.error('[glimmer/figur]', err); } };
+
+  // ---------- Kleiderschrank (7N) ----------
+  // Ohne Datensätze der Welt bleibt offen, was die Figur schon trägt: ein gespeichertes Aussehen war bei der Wahl erlaubt.
+  const worn = new Set(['top', 'topColor', 'bottomColor', 'extra'].map((f) => lockKey(f, start[f] ?? 'ohne')).filter(Boolean));
+  const open = records ? openKeys(records) : new Set();
+  const stateOf = (field, value) => {
+    const key = lockKey(field, value);
+    if (!key) return 'free';
+    if (worn.has(key) || open.has(key)) return 'open';
+    return wardrobeState(key, records ?? {}, inventory);
+  };
+  const usable = (field, value) => stateOf(field, value) !== 'locked';
 
   // ---------- Vorschau ----------
   const stage = h('div.glim-av-stage', { 'aria-hidden': 'true' });
@@ -164,26 +273,63 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
     doll.children[2].style.backgroundColor = c('topColor');
   }
 
+  // ---------- Name ----------
+  const nameInput = h('input', {
+    type: 'text', id: 'glim-av-name', value: cur.name || '', maxLength: NAME_MAX * 2, autocomplete: 'off', spellcheck: false,
+    enterKeyHint: 'done', placeholder: 'Wie heißt du?', dataset: { field: 'name' }, 'aria-describedby': 'glim-av-name-note',
+  });
+  const nameNote = h('small.glim-av-name-note', { id: 'glim-av-name-note', role: 'status' });
+  const NAME_HINT = `Bis ${NAME_MAX} Zeichen. Die Leute in Lindhain sprechen dich damit an.`;
+  function readName() {
+    try {
+      const name = cleanName(nameInput.value);
+      nameError = '';
+      const next = { ...cur };
+      if (name) next.name = name; else delete next.name;
+      cur = next;
+    } catch (err) {
+      nameError = err?.message || 'Der Name ist ungültig.';
+    }
+    nameInput.setAttribute('aria-invalid', String(!!nameError));
+    nameNote.textContent = nameError || NAME_HINT;
+    nameNote.dataset.kind = nameError ? 'error' : 'info';
+    saveButton.disabled = !!nameError;
+  }
+  nameInput.addEventListener('input', readName);
+  nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); nameInput.blur(); } });
+
   // ---------- Auswahl ----------
+  const hint = h('p.glim-av-hint', { role: 'status' });
   const groups = PARTS.map(([field, label]) => {
     const form = FORMS.has(field);
     const opts = LOOKS[field].map((entry, i) => {
       const value = form ? entry.id : i;
+      const lock = stateOf(field, value);
+      const piece = pieceOf(lockKey(field, value));
+      const title = lock === 'free' || lock === 'open' ? null : lock === 'carried'
+        ? `${piece.name}: liegt in deinem Gepäck` : `${piece.name}: ${piece.hint}`;
+      const tag = form ? entry.name : `${COLOR_NAMES[field]} ${i + 1}`;
       return h(`button.${form ? 'form' : 'swatch'}`, {
-        type: 'button', role: 'radio', dataset: { value: String(value) },
-        'aria-label': form ? entry.name : `${COLOR_NAMES[field]} ${i + 1}`, style: form ? null : { '--c': css(entry) },
-      }, form ? entry.name : null);
+        type: 'button', role: 'radio', dataset: { value: String(value), ...(title ? { lock } : {}) },
+        'aria-disabled': lock === 'locked' ? 'true' : null, title,
+        'aria-label': title ? `${tag}, ${title}` : tag, style: form ? null : { '--c': css(entry) },
+      }, form ? entry.name : null, title ? h('span.glim-av-lock', { html: LOCK_SVG }) : null);
     });
+    const locked = [...new Set(LOOKS[field].map((entry, i) => pieceOf(lockKey(field, form ? entry.id : i)))
+      .filter((p, i) => p && stateOf(field, form ? LOOKS[field][i].id : i) === 'locked'))];
     const name = h('small');
+    const list = locked.length ? h('p.glim-av-locks', { dataset: { locks: field } },
+      locked.flatMap((p, i) => [i ? ' · ' : '', h('b', p.name), ` ${p.hint}`])) : null;
     const group = h('div.glim-av-group', h('b', label, name),
-      h('div.glim-av-opts', { role: 'radiogroup', 'aria-label': label, dataset: { field } }, opts));
+      h('div.glim-av-opts', { role: 'radiogroup', 'aria-label': label, dataset: { field } }, opts), list);
     return { field, form, opts, name, group };
   });
+  const valueOf = (g) => (g.field === 'extra' ? cur.extra ?? 'ohne' : cur[g.field]);
   /** Auswahl und Vorschau nachziehen; die Vorschau hat das Ausgangsaussehen schon beim Einhängen erhalten. */
   function paint(push = true) {
     for (const g of groups) {
       for (const b of g.opts) {
-        const on = b.dataset.value === String(cur[g.field]);
+        const on = b.dataset.value === String(valueOf(g));
         b.setAttribute('aria-checked', String(on));
         b.tabIndex = on ? 0 : -1;               // eine Tab-Station je Gruppe, Pfeile wählen darin
       }
@@ -194,31 +340,46 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
   }
   function set(field, raw) {
     const value = FORMS.has(field) ? raw : Number(raw);
-    if (cur[field] === value) return;
-    cur = validateLook({ ...cur, [field]: value });
+    const lock = stateOf(field, value);
+    const piece = pieceOf(lockKey(field, value));
+    if (lock === 'locked') { hint.textContent = `${piece.name} ist noch nicht freigeschaltet. ${piece.hint}.`; return false; }
+    hint.textContent = lock === 'carried' ? `${piece.name} liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.` : '';
+    if (valueOf({ field }) === value) return true;
+    const next = { ...cur, [field]: value };
+    if (field === 'extra' && value === 'ohne') delete next.extra;
+    cur = validateLook(next);
     paint();
+    return true;
   }
   function shuffle() {
-    let next = randomLook();
-    for (let i = 0; i < 8 && sameLook(next, cur); i++) next = randomLook();
+    const keep = { ...(cur.extra ? { extra: cur.extra } : {}), ...(cur.name ? { name: cur.name } : {}) };
+    let next = validateLook({ ...randomLook(Math.random, usable), ...keep });
+    for (let i = 0; i < 8 && sameLook(next, cur); i++) next = validateLook({ ...randomLook(Math.random, usable), ...keep });
     cur = next;
+    hint.textContent = '';
     paint();
   }
 
   const btn = (act, label, cls = '') => h(`button${cls ? `.${cls}` : ''}`, { type: 'button', dataset: { act } }, label);
+  const saveButton = btn('save', 'Speichern', 'main');
   const el = h('div.glim-av', { dataset: { glimUi: '', view: 'avatar' }, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Figur gestalten' },
     h('div.glim-av-in',
       h('div.glim-av-side',
-        h('h2', 'Deine Figur'),
-        stage,
-        h('p', 'So sieht dich deine Mitspielerin im Tal.'),
-        h('div.glim-av-foot', btn('random', 'Zufall'), btn('cancel', 'Abbrechen'), btn('save', 'Speichern', 'main'))),
+        h('div.glim-av-intro',
+          h('h2', 'Deine Figur'),
+          h('div.glim-av-name', h('label', { for: 'glim-av-name' }, 'Name'), nameInput, nameNote),
+          stage,
+          h('p', 'So sieht dich deine Mitspielerin im Tal.')),
+        h('div.glim-av-dock', hint, h('div.glim-av-foot', btn('random', 'Zufall'), btn('cancel', 'Abbrechen'), saveButton))),
       h('div.glim-av-main', groups.map((g) => g.group))));
   root.append(el);
+  readName();
   paint(false);
 
   function finish(saved) {
     if (gone) return;
+    if (saved) readName();
+    if (saved && nameError) { nameInput.focus(); return; }
     const out = saved ? validateLook(cur) : null;
     dispose();
     if (saved) call(onSave, out); else call(onCancel);
@@ -239,9 +400,14 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
     const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
     if (!step) return false;
     const opts = [...b.parentElement.children];
-    const next = opts[(opts.indexOf(b) + step + opts.length) % opts.length];
-    set(b.parentElement.dataset.field, next.dataset.value);
-    next.focus();
+    const field = b.parentElement.dataset.field;
+    // gesperrte Stücke überspringen
+    let i = opts.indexOf(b);
+    for (let n = 0; n < opts.length; n++) {
+      i = (i + step + opts.length) % opts.length;
+      if (opts[i].dataset.lock !== 'locked') break;
+    }
+    if (set(field, opts[i].dataset.value)) opts[i].focus();
     return true;
   }
   const release = panelKeys(el, onKey);
@@ -261,6 +427,8 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
       get look() { return { ...cur }; },
       get preview() { return stage.querySelector('canvas') ? 'figure' : 'swatches'; },
       get changed() { return !sameLook(cur, start); },
+      get locked() { return groups.flatMap((g) => g.opts.filter((b) => b.dataset.lock === 'locked').map((b) => lockKey(g.field, g.form ? b.dataset.value : Number(b.dataset.value)))); },
+      get nameError() { return nameError; },
     },
   };
 }

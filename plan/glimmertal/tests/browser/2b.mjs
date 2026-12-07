@@ -140,10 +140,11 @@ try {
     exp = await expected(page);
     const pal = await ev(page, () => {
       const want = T.blocks.list.filter((d) => d.id !== 'block.air' && (d.breakable || d.id === 'block.water')).map((d) => d.id);
-      return { want, palette: [...T.d.palette], page: T.d.page(), pill: document.querySelector('.glim-ed-page')?.textContent };
+      // 7A: Seiten je Blockgruppe (7B), pageIds = Blöcke je Seite in Gruppenfolge
+      return { want, palette: [...T.d.palette], page: T.d.page(), pill: document.querySelector('.glim-ed-page')?.textContent, pageIds: T.d.pageIds() };
     });
     const pages = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < pal.pageIds.length + 1; i++) {      // 7A: mit 7B mehr als sechs Seiten
       const p = await ev(page, () => ({ page: T.d.page(), pill: document.querySelector('.glim-ed-page').textContent, slots: [...document.querySelectorAll('.glim-hud-slot')].map((s) => s.dataset.block).filter(Boolean) }));
       if (pages.some((q) => q.page === p.page)) break;
       pages.push(p);
@@ -151,10 +152,10 @@ try {
       await raf(page);
     }
     const shown = pages.flatMap((p) => p.slots);
-    const n = Math.ceil(pal.want.length / 9);
+    const n = pal.pageIds.length;                              // 7A: Seiten je Gruppe statt ceil(Anzahl / 9)
     t.check('Palette = alle setzbaren Blöcke der Tabelle und block.water, in Tabellenfolge', J(pal.palette) === J(pal.want), `${pal.palette.length} Blöcke`);
     t.check('ohne block.soil, block.soil_sown, block.seeds und Luft; mit block.water', !['block.soil', 'block.soil_sown', 'block.seeds', 'block.air'].some((b) => pal.palette.includes(b)) && pal.palette.includes('block.water'));
-    t.check(`Leiste „‹ ›“ blättert durch ${n} Seiten zu neun, jede Seite zeigt ihre Blöcke`, pages.length === n && J(shown) === J(pal.want) && pages.every((p, i) => p.pill === `Blöcke ${i + 1}/${n}`), J(pages.map((p) => `${p.pill}:${p.slots.length}`)));
+    t.check(`Leiste „‹ ›“ blättert durch ${n} Seiten zu höchstens neun (je Blockgruppe), jede Seite zeigt ihre Blöcke`, pages.length === n && J(shown) === J(pal.pageIds.flat()) && J([...shown].sort()) === J([...pal.want].sort()) && pages.every((p, i) => p.pill === `Blöcke ${i + 1}/${n}`), J(pages.map((p) => `${p.pill}:${p.slots.length}`)));
     await ev(page, () => { T.d.setPage(0); T.d.stage.canvas.focus(); });
     await page.keyboard.press('KeyN');
     await raf(page);

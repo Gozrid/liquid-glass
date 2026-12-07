@@ -1,0 +1,174 @@
+env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8039 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7u-editor.mjs
+Node v26.14.0 · ohne Fenster, stumm · ein Store-Profil · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q
+     Desktop 1280 × 800: Spielfläche im Fenster 1100 × 626
+OK   Desktop 1280 × 800 · Editor: gesperrte Stücke wie im Basisstand (15) — ["top.strickjacke","top.mantel","top.kittel","top.umhang","top.tracht","topColor.12","topColor.13","topColor.14","topColor.15","bottomColor.12","bottomColor.13","bottomColor.14","bottomColor.15","extra.strohhut","extra.halstuch"]
+OK   Desktop 1280 × 800 · Editor: Zufall, Abbrechen, Speichern ganz sichtbar und zuoberst, ohne Rollen — [{"act":"random","l":110,"t":644,"r":225.1,"b":692,"w":115.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":233.1,"t":644,"r":348.3,"b":692,"w":115.2,"h":48,"shown":true,"top":true},{"act":"save","l":356.3,"t":644,"r":471.4,"b":692,"w":115.1,"h":48,"shown":true,"top":true}]
+OK   Desktop 1280 × 800 · Editor: Namensfeld beim Öffnen ganz sichtbar und zuoberst, nichts überdeckt die Auswahl — {"name":{"l":110,"t":164.4,"r":471.4,"b":212.4,"w":361.4,"h":48,"shown":true,"top":true},"overlap":[]}
+OK   Desktop 1280 × 800 · Editor: gesperrtes Stück nicht gewählt, Hinweis nennt die Herkunft — {"top":"hemd","hint":"Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle."}
+OK   Desktop 1280 × 800 · Editor: Hinweis ganz lesbar (scrollHeight ≤ clientHeight, jede Zeile sichtbar und zuoberst) — {"scrollHeight":36,"clientHeight":36,"lines":[{"l":110,"t":600.6,"r":446.8,"b":616.6,"shown":true,"top":true},{"l":110,"t":618.8,"r":149.3,"b":634.8,"shown":true,"top":true}]}
+OK   Desktop 1280 × 800 · Editor: nach dem Tipp: Fußzeile weiter ganz sichtbar und zuoberst — [{"act":"random","l":110,"t":644,"r":225.1,"b":692,"w":115.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":233.1,"t":644,"r":348.3,"b":692,"w":115.2,"h":48,"shown":true,"top":true},{"act":"save","l":356.3,"t":644,"r":471.4,"b":692,"w":115.1,"h":48,"shown":true,"top":true}]
+OK   Desktop 1280 × 800 · Editor: kein waagrechter Überlauf — []
+OK   Desktop 1280 × 800 · Editor: alle Ziele ≥ 44 × 44 — []
+OK   Desktop 1280 × 800 · Editor: Fokusfolge mit Tab wie im Basisstand — ["name","random","cancel","save","body","skin","hair","hairColor","eyes","top","topColor","bottomColor","extra"]
+OK   Desktop 1280 × 800 · Editor: Pfeile wählen in der Gruppe und halten den Fokus — {"b0":"mittel","b1":{"body":"kraeftig","focus":"kraeftig"},"b2":"mittel"}
+OK   Desktop 1280 × 800 · Editor: Esc bricht ab — [["cancel"]]
+OK   Desktop 1280 × 800 · Editor: Weste aus dem Gepäck gewählt, langer Hinweis ganz lesbar, Fußzeile ganz sichtbar — {"top":"weste","lines":2,"hint":{"text":"Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.","scrollHeight":36,"clientHeight":36,"l":110,"t":599.6,"r":471.4,"b":636,"w":361.4,"h":36.4,"lines":[{"l":110,"t":600.6,"r":470.1,"b":616.6,"shown":true,"top":true},{"l":110,"t":618.8,"r":345.7,"b":634.8,"shown":true,"top":true}]},"foot":[{"act":"random","l":110,"t":644,"r":225.1,"b":692,"w":115.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":233.1,"t":644,"r":348.3,"b":692,"w":115.2,"h":48,"shown":true,"top":true},{"act":"save","l":356.3,"t":644,"r":471.4,"b":692,"w":115.1,"h":48,"shown":true,"top":true}]}
+OK   Desktop 1280 × 800 · Editor: Klick auf „Speichern“ meldet das gewählte Aussehen (Weste, nicht die gesperrte Strickjacke) und schließt — {"ev":[["save",{"body":"mittel","skin":0,"hair":"kurz","hairColor":0,"eyes":0,"top":"weste","topColor":0,"bottomColor":0}]],"gone":true}
+OK   Desktop 1280 × 800 · Werkbank: sieben Gruppen in fester Folge, „Licht“ gewählt filtert die Rezepte — {"groups":["all","nature","build","color","furniture","light","item"],"pressed":"light","n":6}
+OK   Desktop 1280 × 800 · Werkbank: Gruppenknöpfe ≥ 44 × 44, Beschriftung ganz — {"small":[],"clipped":[]}
+OK   Desktop 1280 × 800 · Werkbank: kein Gruppenknopf breiter als die halbe Reihe (zwei passen nebeneinander: true) — {"wide":[],"lines":[["all","nature","build","color"],["furniture","light","item"]],"inner":618}
+OK   Desktop 1280 × 800 · Werkbank: kein waagrechter Überlauf
+     Desktop 1280 × 800 · Werkbank: Zeilen [["all","nature","build","color"],["furniture","light","item"]], Reihe zu 100 % im Blick, rollende Liste 287 px hoch (Auskunft)
+OK   Desktop 1280 × 800 · Werkbank: Tab durch die Gruppen in ihrer Folge — ["all","nature","build","color","furniture","light","item"]
+OK   Desktop 1280 × 800 · Werkbank: Pfeil rechts von „Alle“ zu „Natur“, Eingabe wählt — {"next":"nature","now":"nature"}
+OK   Desktop 1280 × 800 · Werkbank: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: Gruppe „Alle“, Gruppe „Gegenstände“, Rezept „Kerzen“, „+“, „Herstellen“, „Fertig“ — []
+OK   Desktop 1280 × 800 · Werkbank: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   Desktop 1280 × 800 · Werkbank: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [575,575]
+OK   Desktop 1280 × 800 · Werkbank: Klick auf „Herstellen“ meldet craft.make für Kerzen — [["craft.make",{"recipeId":"recipe.candle","pos":[0,20,0],"count":1}]]
+OK   Desktop 1280 × 800 · Versandkiste: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: Bereich „Bestellen“, erste Ware, „+“, „Bestellen“, „Fertig“ — []
+OK   Desktop 1280 × 800 · Versandkiste: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   Desktop 1280 × 800 · Versandkiste: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [588,588]
+OK   Desktop 1280 × 800 · Versandkiste: Klick auf „Bestellen“ meldet order.place — [["order.place",{"pos":[0,20,0],"itemId":"item.seed.carrot","count":1}]]
+OK   Desktop 1280 × 800 · Gemeinschaftstruhe: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: erstes Stück der Truhe, letztes Stück im Inventar, „Entnehmen“, „Fertig“ — []
+OK   Desktop 1280 × 800 · Gemeinschaftstruhe: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   Desktop 1280 × 800 · Gemeinschaftstruhe: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [588,588]
+OK   Desktop 1280 × 800 · Gemeinschaftstruhe: Klick auf „Entnehmen“ meldet chest.take — [["chest.take",{"pos":[0,20,0],"itemId":"block.grass","count":1}]]
+OK   Desktop 1280 × 800 · Dorf-Dialog mit Laden: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: „Reden“, Bereich „Kaufen“, letzte Ware, „Mitfeiern“ — []
+OK   Desktop 1280 × 800 · Dorf-Dialog mit Laden: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   Desktop 1280 × 800 · Dorf-Dialog mit Laden: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [588,588]
+OK   Desktop 1280 × 800 · Dorf-Dialog mit Laden: Klick auf „Reden“ meldet village.talk — [["village.talk",{"personId":"rosweth"}]]
+OK   Desktop 1280 × 800 · Werkbank: Gruppenreihe und Liste wie in Teil 1 (Zeilen, Breiten, Lage, Listenhöhe 287 px) — {"lines":[["all","nature","build","color"],["furniture","light","item"]],"w":[150,150,150,150,150,150,150],"t":[214.6,214.6,214.6,214.6,264.6,264.6,264.6],"bodyHeight":287}
+     iPad Air quer 1180 × 820, Fenster: Spielfläche im Fenster 1100 × 626
+OK   iPad Air quer 1180 × 820, Fenster · Editor: gesperrte Stücke wie im Basisstand (15) — ["top.strickjacke","top.mantel","top.kittel","top.umhang","top.tracht","topColor.12","topColor.13","topColor.14","topColor.15","bottomColor.12","bottomColor.13","bottomColor.14","bottomColor.15","extra.strohhut","extra.halstuch"]
+OK   iPad Air quer 1180 × 820, Fenster · Editor: Zufall, Abbrechen, Speichern ganz sichtbar und zuoberst, ohne Rollen — [{"act":"random","l":110,"t":644,"r":225.1,"b":692,"w":115.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":233.1,"t":644,"r":348.3,"b":692,"w":115.2,"h":48,"shown":true,"top":true},{"act":"save","l":356.3,"t":644,"r":471.4,"b":692,"w":115.1,"h":48,"shown":true,"top":true}]
+OK   iPad Air quer 1180 × 820, Fenster · Editor: Namensfeld beim Öffnen ganz sichtbar und zuoberst, nichts überdeckt die Auswahl — {"name":{"l":110,"t":164.4,"r":471.4,"b":212.4,"w":361.4,"h":48,"shown":true,"top":true},"overlap":[]}
+OK   iPad Air quer 1180 × 820, Fenster · Editor: gesperrtes Stück nicht gewählt, Hinweis nennt die Herkunft — {"top":"hemd","hint":"Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle."}
+OK   iPad Air quer 1180 × 820, Fenster · Editor: Hinweis ganz lesbar (scrollHeight ≤ clientHeight, jede Zeile sichtbar und zuoberst) — {"scrollHeight":36,"clientHeight":36,"lines":[{"l":110,"t":600.6,"r":446.8,"b":616.6,"shown":true,"top":true},{"l":110,"t":618.8,"r":149.3,"b":634.8,"shown":true,"top":true}]}
+OK   iPad Air quer 1180 × 820, Fenster · Editor: nach dem Tipp: Fußzeile weiter ganz sichtbar und zuoberst — [{"act":"random","l":110,"t":644,"r":225.1,"b":692,"w":115.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":233.1,"t":644,"r":348.3,"b":692,"w":115.2,"h":48,"shown":true,"top":true},{"act":"save","l":356.3,"t":644,"r":471.4,"b":692,"w":115.1,"h":48,"shown":true,"top":true}]
+OK   iPad Air quer 1180 × 820, Fenster · Editor: kein waagrechter Überlauf — []
+OK   iPad Air quer 1180 × 820, Fenster · Editor: alle Ziele ≥ 44 × 44 — []
+OK   iPad Air quer 1180 × 820, Fenster · Editor: Weste aus dem Gepäck gewählt, langer Hinweis ganz lesbar, Fußzeile ganz sichtbar — {"top":"weste","lines":2,"hint":{"text":"Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.","scrollHeight":36,"clientHeight":36,"l":110,"t":599.6,"r":471.4,"b":636,"w":361.4,"h":36.4,"lines":[{"l":110,"t":600.6,"r":470.1,"b":616.6,"shown":true,"top":true},{"l":110,"t":618.8,"r":345.7,"b":634.8,"shown":true,"top":true}]},"foot":[{"act":"random","l":110,"t":644,"r":225.1,"b":692,"w":115.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":233.1,"t":644,"r":348.3,"b":692,"w":115.2,"h":48,"shown":true,"top":true},{"act":"save","l":356.3,"t":644,"r":471.4,"b":692,"w":115.1,"h":48,"shown":true,"top":true}]}
+OK   iPad Air quer 1180 × 820, Fenster · Editor: Tipp auf „Speichern“ meldet das gewählte Aussehen (Weste, nicht die gesperrte Strickjacke) und schließt — {"ev":[["save",{"body":"mittel","skin":0,"hair":"kurz","hairColor":0,"eyes":0,"top":"weste","topColor":0,"bottomColor":0}]],"gone":true}
+OK   iPad Air quer 1180 × 820, Fenster · Werkbank: sieben Gruppen in fester Folge, „Licht“ gewählt filtert die Rezepte — {"groups":["all","nature","build","color","furniture","light","item"],"pressed":"light","n":6}
+OK   iPad Air quer 1180 × 820, Fenster · Werkbank: Gruppenknöpfe ≥ 44 × 44, Beschriftung ganz — {"small":[],"clipped":[]}
+OK   iPad Air quer 1180 × 820, Fenster · Werkbank: kein Gruppenknopf breiter als die halbe Reihe (zwei passen nebeneinander: true) — {"wide":[],"lines":[["all","nature","build","color"],["furniture","light","item"]],"inner":618}
+OK   iPad Air quer 1180 × 820, Fenster · Werkbank: kein waagrechter Überlauf
+     iPad Air quer 1180 × 820, Fenster · Werkbank: Zeilen [["all","nature","build","color"],["furniture","light","item"]], Reihe zu 100 % im Blick, rollende Liste 287 px hoch (Auskunft)
+OK   iPad Air quer 1180 × 820, Fenster · Werkbank: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: Gruppe „Alle“, Gruppe „Gegenstände“, Rezept „Kerzen“, „+“, „Herstellen“, „Fertig“ — []
+OK   iPad Air quer 1180 × 820, Fenster · Werkbank: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   iPad Air quer 1180 × 820, Fenster · Werkbank: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [575,575]
+OK   iPad Air quer 1180 × 820, Fenster · Werkbank: Tipp auf „Herstellen“ meldet craft.make für Kerzen — [["craft.make",{"recipeId":"recipe.candle","pos":[0,20,0],"count":1}]]
+OK   iPad Air quer 1180 × 820, Fenster · Versandkiste: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: Bereich „Bestellen“, erste Ware, „+“, „Bestellen“, „Fertig“ — []
+OK   iPad Air quer 1180 × 820, Fenster · Versandkiste: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   iPad Air quer 1180 × 820, Fenster · Versandkiste: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [588,588]
+OK   iPad Air quer 1180 × 820, Fenster · Versandkiste: Tipp auf „Bestellen“ meldet order.place — [["order.place",{"pos":[0,20,0],"itemId":"item.seed.carrot","count":1}]]
+OK   iPad Air quer 1180 × 820, Fenster · Gemeinschaftstruhe: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: erstes Stück der Truhe, letztes Stück im Inventar, „Entnehmen“, „Fertig“ — []
+OK   iPad Air quer 1180 × 820, Fenster · Gemeinschaftstruhe: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   iPad Air quer 1180 × 820, Fenster · Gemeinschaftstruhe: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [588,588]
+OK   iPad Air quer 1180 × 820, Fenster · Gemeinschaftstruhe: Tipp auf „Entnehmen“ meldet chest.take — [["chest.take",{"pos":[0,20,0],"itemId":"block.grass","count":1}]]
+OK   iPad Air quer 1180 × 820, Fenster · Dorf-Dialog mit Laden: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: „Reden“, Bereich „Kaufen“, letzte Ware, „Mitfeiern“ — []
+OK   iPad Air quer 1180 × 820, Fenster · Dorf-Dialog mit Laden: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   iPad Air quer 1180 × 820, Fenster · Dorf-Dialog mit Laden: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [588,588]
+OK   iPad Air quer 1180 × 820, Fenster · Dorf-Dialog mit Laden: Tipp auf „Reden“ meldet village.talk — [["village.talk",{"personId":"rosweth"}]]
+OK   iPad Air quer 1180 × 820, Fenster · Werkbank: Gruppenreihe und Liste wie in Teil 1 (Zeilen, Breiten, Lage, Listenhöhe 287 px) — {"lines":[["all","nature","build","color"],["furniture","light","item"]],"w":[150,150,150,150,150,150,150],"t":[214.6,214.6,214.6,214.6,264.6,264.6,264.6],"bodyHeight":287}
+     iPad Air quer 1180 × 820, maximiert: Spielfläche im Fenster 1168 × 650
+OK   iPad Air quer 1180 × 820, maximiert · Editor: gesperrte Stücke wie im Basisstand (15) — ["top.strickjacke","top.mantel","top.kittel","top.umhang","top.tracht","topColor.12","topColor.13","topColor.14","topColor.15","bottomColor.12","bottomColor.13","bottomColor.14","bottomColor.15","extra.strohhut","extra.halstuch"]
+OK   iPad Air quer 1180 × 820, maximiert · Editor: Zufall, Abbrechen, Speichern ganz sichtbar und zuoberst, ohne Rollen — [{"act":"random","l":88,"t":666,"r":203.1,"b":714,"w":115.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":211.1,"t":666,"r":326.3,"b":714,"w":115.2,"h":48,"shown":true,"top":true},{"act":"save","l":334.3,"t":666,"r":449.4,"b":714,"w":115.1,"h":48,"shown":true,"top":true}]
+OK   iPad Air quer 1180 × 820, maximiert · Editor: Namensfeld beim Öffnen ganz sichtbar und zuoberst, nichts überdeckt die Auswahl — {"name":{"l":88,"t":162.4,"r":449.4,"b":210.4,"w":361.4,"h":48,"shown":true,"top":true},"overlap":[]}
+OK   iPad Air quer 1180 × 820, maximiert · Editor: gesperrtes Stück nicht gewählt, Hinweis nennt die Herkunft — {"top":"hemd","hint":"Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle."}
+OK   iPad Air quer 1180 × 820, maximiert · Editor: Hinweis ganz lesbar (scrollHeight ≤ clientHeight, jede Zeile sichtbar und zuoberst) — {"scrollHeight":36,"clientHeight":36,"lines":[{"l":88,"t":622.6,"r":424.8,"b":638.6,"shown":true,"top":true},{"l":88,"t":640.8,"r":127.3,"b":656.8,"shown":true,"top":true}]}
+OK   iPad Air quer 1180 × 820, maximiert · Editor: nach dem Tipp: Fußzeile weiter ganz sichtbar und zuoberst — [{"act":"random","l":88,"t":666,"r":203.1,"b":714,"w":115.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":211.1,"t":666,"r":326.3,"b":714,"w":115.2,"h":48,"shown":true,"top":true},{"act":"save","l":334.3,"t":666,"r":449.4,"b":714,"w":115.1,"h":48,"shown":true,"top":true}]
+OK   iPad Air quer 1180 × 820, maximiert · Editor: kein waagrechter Überlauf — []
+OK   iPad Air quer 1180 × 820, maximiert · Editor: alle Ziele ≥ 44 × 44 — []
+OK   iPad Air quer 1180 × 820, maximiert · Editor: Weste aus dem Gepäck gewählt, langer Hinweis ganz lesbar, Fußzeile ganz sichtbar — {"top":"weste","lines":2,"hint":{"text":"Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.","scrollHeight":36,"clientHeight":36,"l":88,"t":621.6,"r":449.4,"b":658,"w":361.4,"h":36.4,"lines":[{"l":88,"t":622.6,"r":448.1,"b":638.6,"shown":true,"top":true},{"l":88,"t":640.8,"r":323.7,"b":656.8,"shown":true,"top":true}]},"foot":[{"act":"random","l":88,"t":666,"r":203.1,"b":714,"w":115.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":211.1,"t":666,"r":326.3,"b":714,"w":115.2,"h":48,"shown":true,"top":true},{"act":"save","l":334.3,"t":666,"r":449.4,"b":714,"w":115.1,"h":48,"shown":true,"top":true}]}
+OK   iPad Air quer 1180 × 820, maximiert · Editor: Tipp auf „Speichern“ meldet das gewählte Aussehen (Weste, nicht die gesperrte Strickjacke) und schließt — {"ev":[["save",{"body":"mittel","skin":0,"hair":"kurz","hairColor":0,"eyes":0,"top":"weste","topColor":0,"bottomColor":0}]],"gone":true}
+OK   iPad Air quer 1180 × 820, maximiert · Werkbank: sieben Gruppen in fester Folge, „Licht“ gewählt filtert die Rezepte — {"groups":["all","nature","build","color","furniture","light","item"],"pressed":"light","n":6}
+OK   iPad Air quer 1180 × 820, maximiert · Werkbank: Gruppenknöpfe ≥ 44 × 44, Beschriftung ganz — {"small":[],"clipped":[]}
+OK   iPad Air quer 1180 × 820, maximiert · Werkbank: kein Gruppenknopf breiter als die halbe Reihe (zwei passen nebeneinander: true) — {"wide":[],"lines":[["all","nature","build","color"],["furniture","light","item"]],"inner":618}
+OK   iPad Air quer 1180 × 820, maximiert · Werkbank: kein waagrechter Überlauf
+     iPad Air quer 1180 × 820, maximiert · Werkbank: Zeilen [["all","nature","build","color"],["furniture","light","item"]], Reihe zu 100 % im Blick, rollende Liste 287 px hoch (Auskunft)
+OK   iPad Air quer 1180 × 820, maximiert · Werkbank: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: Gruppe „Alle“, Gruppe „Gegenstände“, Rezept „Kerzen“, „+“, „Herstellen“, „Fertig“ — []
+OK   iPad Air quer 1180 × 820, maximiert · Werkbank: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   iPad Air quer 1180 × 820, maximiert · Werkbank: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [575,575]
+OK   iPad Air quer 1180 × 820, maximiert · Werkbank: Tipp auf „Herstellen“ meldet craft.make für Kerzen — [["craft.make",{"recipeId":"recipe.candle","pos":[0,20,0],"count":1}]]
+OK   iPad Air quer 1180 × 820, maximiert · Versandkiste: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: Bereich „Bestellen“, erste Ware, „+“, „Bestellen“, „Fertig“ — []
+OK   iPad Air quer 1180 × 820, maximiert · Versandkiste: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   iPad Air quer 1180 × 820, maximiert · Versandkiste: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [612,612]
+OK   iPad Air quer 1180 × 820, maximiert · Versandkiste: Tipp auf „Bestellen“ meldet order.place — [["order.place",{"pos":[0,20,0],"itemId":"item.seed.carrot","count":1}]]
+OK   iPad Air quer 1180 × 820, maximiert · Gemeinschaftstruhe: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: erstes Stück der Truhe, letztes Stück im Inventar, „Entnehmen“, „Fertig“ — []
+OK   iPad Air quer 1180 × 820, maximiert · Gemeinschaftstruhe: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   iPad Air quer 1180 × 820, maximiert · Gemeinschaftstruhe: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [612,612]
+OK   iPad Air quer 1180 × 820, maximiert · Gemeinschaftstruhe: Tipp auf „Entnehmen“ meldet chest.take — [["chest.take",{"pos":[0,20,0],"itemId":"block.grass","count":1}]]
+OK   iPad Air quer 1180 × 820, maximiert · Dorf-Dialog mit Laden: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: „Reden“, Bereich „Kaufen“, letzte Ware, „Mitfeiern“ — []
+OK   iPad Air quer 1180 × 820, maximiert · Dorf-Dialog mit Laden: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   iPad Air quer 1180 × 820, maximiert · Dorf-Dialog mit Laden: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [612,612]
+OK   iPad Air quer 1180 × 820, maximiert · Dorf-Dialog mit Laden: Tipp auf „Reden“ meldet village.talk — [["village.talk",{"personId":"rosweth"}]]
+OK   iPad Air quer 1180 × 820, maximiert · Werkbank: Gruppenreihe und Liste wie in Teil 1 (Zeilen, Breiten, Lage, Listenhöhe 287 px) — {"lines":[["all","nature","build","color"],["furniture","light","item"]],"w":[150,150,150,150,150,150,150],"t":[224.6,224.6,224.6,224.6,274.6,274.6,274.6],"bodyHeight":287}
+     Handy hochkant 390 × 844: Spielfläche im Fenster 378 × 682
+OK   Handy hochkant 390 × 844 · Editor: gesperrte Stücke wie im Basisstand (15) — ["top.strickjacke","top.mantel","top.kittel","top.umhang","top.tracht","topColor.12","topColor.13","topColor.14","topColor.15","bottomColor.12","bottomColor.13","bottomColor.14","bottomColor.15","extra.strohhut","extra.halstuch"]
+OK   Handy hochkant 390 × 844 · Editor: Zufall, Abbrechen, Speichern ganz sichtbar und zuoberst, ohne Rollen — [{"act":"random","l":24,"t":704,"r":132.7,"b":752,"w":108.7,"h":48,"shown":true,"top":true},{"act":"cancel","l":140.7,"t":704,"r":249.3,"b":752,"w":108.7,"h":48,"shown":true,"top":true},{"act":"save","l":257.3,"t":704,"r":366,"b":752,"w":108.7,"h":48,"shown":true,"top":true}]
+OK   Handy hochkant 390 × 844 · Editor: Namensfeld beim Öffnen ganz sichtbar und zuoberst, nichts überdeckt die Auswahl — {"name":{"l":24,"t":162.4,"r":366,"b":210.4,"w":342,"h":48,"shown":true,"top":true},"overlap":[]}
+OK   Handy hochkant 390 × 844 · Editor: gesperrtes Stück nicht gewählt, Hinweis nennt die Herkunft — {"top":"hemd","hint":"Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle."}
+OK   Handy hochkant 390 × 844 · Editor: Hinweis ganz lesbar (scrollHeight ≤ clientHeight, jede Zeile sichtbar und zuoberst) — {"scrollHeight":36,"clientHeight":36,"lines":[{"l":24,"t":660.6,"r":360.8,"b":676.6,"shown":true,"top":true},{"l":24,"t":678.8,"r":63.3,"b":694.8,"shown":true,"top":true}]}
+OK   Handy hochkant 390 × 844 · Editor: nach dem Tipp: Fußzeile weiter ganz sichtbar und zuoberst — [{"act":"random","l":24,"t":704,"r":132.7,"b":752,"w":108.7,"h":48,"shown":true,"top":true},{"act":"cancel","l":140.7,"t":704,"r":249.3,"b":752,"w":108.7,"h":48,"shown":true,"top":true},{"act":"save","l":257.3,"t":704,"r":366,"b":752,"w":108.7,"h":48,"shown":true,"top":true}]
+OK   Handy hochkant 390 × 844 · Editor: kein waagrechter Überlauf — []
+OK   Handy hochkant 390 × 844 · Editor: alle Ziele ≥ 44 × 44 — []
+OK   Handy hochkant 390 × 844 · Editor: Weste aus dem Gepäck gewählt, langer Hinweis ganz lesbar, Fußzeile ganz sichtbar — {"top":"weste","lines":2,"hint":{"text":"Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.","scrollHeight":36,"clientHeight":36,"l":24,"t":659.6,"r":366,"b":696,"w":342,"h":36.4,"lines":[{"l":24,"t":660.6,"r":364.2,"b":676.6,"shown":true,"top":true},{"l":24,"t":678.8,"r":279.6,"b":694.8,"shown":true,"top":true}]},"foot":[{"act":"random","l":24,"t":704,"r":132.7,"b":752,"w":108.7,"h":48,"shown":true,"top":true},{"act":"cancel","l":140.7,"t":704,"r":249.3,"b":752,"w":108.7,"h":48,"shown":true,"top":true},{"act":"save","l":257.3,"t":704,"r":366,"b":752,"w":108.7,"h":48,"shown":true,"top":true}]}
+OK   Handy hochkant 390 × 844 · Editor: Tipp auf „Speichern“ meldet das gewählte Aussehen (Weste, nicht die gesperrte Strickjacke) und schließt — {"ev":[["save",{"body":"mittel","skin":0,"hair":"kurz","hairColor":0,"eyes":0,"top":"weste","topColor":0,"bottomColor":0}]],"gone":true}
+OK   Handy hochkant 390 × 844 · Werkbank: sieben Gruppen in fester Folge, „Licht“ gewählt filtert die Rezepte — {"groups":["all","nature","build","color","furniture","light","item"],"pressed":"light","n":6}
+OK   Handy hochkant 390 × 844 · Werkbank: Gruppenknöpfe ≥ 44 × 44, Beschriftung ganz — {"small":[],"clipped":[]}
+OK   Handy hochkant 390 × 844 · Werkbank: kein Gruppenknopf breiter als die halbe Reihe (zwei passen nebeneinander: true) — {"wide":[],"lines":[["all","nature"],["build","color"],["furniture","light"],["item"]],"inner":312}
+OK   Handy hochkant 390 × 844 · Werkbank: kein waagrechter Überlauf
+     Handy hochkant 390 × 844 · Werkbank: Zeilen [["all","nature"],["build","color"],["furniture","light"],["item"]], Reihe zu 100 % im Blick, rollende Liste 298 px hoch (Auskunft)
+OK   Handy hochkant 390 × 844 · Werkbank: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: Gruppe „Alle“, Gruppe „Gegenstände“, Rezept „Kerzen“, „+“, „Herstellen“, „Fertig“ — []
+OK   Handy hochkant 390 × 844 · Werkbank: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   Handy hochkant 390 × 844 · Werkbank: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [644,644]
+OK   Handy hochkant 390 × 844 · Werkbank: Tipp auf „Herstellen“ meldet craft.make für Kerzen — [["craft.make",{"recipeId":"recipe.candle","pos":[0,20,0],"count":1}]]
+OK   Handy hochkant 390 × 844 · Versandkiste: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: Bereich „Bestellen“, erste Ware, „+“, „Bestellen“, „Fertig“ — []
+OK   Handy hochkant 390 × 844 · Versandkiste: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   Handy hochkant 390 × 844 · Versandkiste: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [644,644]
+OK   Handy hochkant 390 × 844 · Versandkiste: Tipp auf „Bestellen“ meldet order.place — [["order.place",{"pos":[0,20,0],"itemId":"item.seed.carrot","count":1}]]
+OK   Handy hochkant 390 × 844 · Gemeinschaftstruhe: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: erstes Stück der Truhe, letztes Stück im Inventar, „Entnehmen“, „Fertig“ — []
+OK   Handy hochkant 390 × 844 · Gemeinschaftstruhe: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   Handy hochkant 390 × 844 · Gemeinschaftstruhe: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [644,644]
+OK   Handy hochkant 390 × 844 · Gemeinschaftstruhe: Tipp auf „Entnehmen“ meldet chest.take — [["chest.take",{"pos":[0,20,0],"itemId":"block.grass","count":1}]]
+OK   Handy hochkant 390 × 844 · Dorf-Dialog mit Laden: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: „Reden“, Bereich „Kaufen“, letzte Ware, „Mitfeiern“ — []
+OK   Handy hochkant 390 × 844 · Dorf-Dialog mit Laden: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+OK   Handy hochkant 390 × 844 · Dorf-Dialog mit Laden: Tafel rollt nicht als Ganzes (Darstellung wie bisher) — [644,644]
+OK   Handy hochkant 390 × 844 · Dorf-Dialog mit Laden: Tipp auf „Reden“ meldet village.talk — [["village.talk",{"personId":"rosweth"}]]
+OK   Handy hochkant 390 × 844 · Werkbank: Gruppenreihe und Liste wie in Teil 1 (Zeilen, Breiten, Lage, Listenhöhe 298 px) — {"lines":[["all","nature"],["build","color"],["furniture","light"],["item"]],"w":[153,153,153,153,153,153,153],"t":[208.9,208.9,258.9,258.9,308.9,308.9,358.9],"bodyHeight":298}
+     Handy quer 844 × 390: Spielfläche im Fenster 832 × 220
+OK   Handy quer 844 × 390 · Editor: gesperrte Stücke wie im Basisstand (15) — ["top.strickjacke","top.mantel","top.kittel","top.umhang","top.tracht","topColor.12","topColor.13","topColor.14","topColor.15","bottomColor.12","bottomColor.13","bottomColor.14","bottomColor.15","extra.strohhut","extra.halstuch"]
+OK   Handy quer 844 × 390 · Editor: Zufall, Abbrechen, Speichern ganz sichtbar und zuoberst, ohne Rollen — [{"act":"random","l":24,"t":244,"r":104.1,"b":292,"w":80.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":112.1,"t":244,"r":210.1,"b":292,"w":98,"h":48,"shown":true,"top":true},{"act":"save","l":218.1,"t":244,"r":310.5,"b":292,"w":92.4,"h":48,"shown":true,"top":true}]
+OK   Handy quer 844 × 390 · Editor: Namensfeld beim Öffnen ganz sichtbar und zuoberst, nichts überdeckt die Auswahl — {"name":{"l":24,"t":150.4,"r":310.5,"b":198.4,"w":286.5,"h":48,"shown":true,"top":true},"overlap":[]}
+OK   Handy quer 844 × 390 · Editor: gesperrtes Stück nicht gewählt, Hinweis nennt die Herkunft — {"top":"hemd","hint":"Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle."}
+OK   Handy quer 844 × 390 · Editor: Hinweis ganz lesbar (scrollHeight ≤ clientHeight, jede Zeile sichtbar und zuoberst) — {"scrollHeight":36,"clientHeight":36,"lines":[{"l":24,"t":200.6,"r":280.9,"b":216.6,"shown":true,"top":true},{"l":24,"t":218.8,"r":143.2,"b":234.8,"shown":true,"top":true}]}
+OK   Handy quer 844 × 390 · Editor: nach dem Tipp: Fußzeile weiter ganz sichtbar und zuoberst — [{"act":"random","l":24,"t":244,"r":104.1,"b":292,"w":80.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":112.1,"t":244,"r":210.1,"b":292,"w":98,"h":48,"shown":true,"top":true},{"act":"save","l":218.1,"t":244,"r":310.5,"b":292,"w":92.4,"h":48,"shown":true,"top":true}]
+OK   Handy quer 844 × 390 · Editor: kein waagrechter Überlauf — []
+OK   Handy quer 844 × 390 · Editor: alle Ziele ≥ 44 × 44 — []
+OK   Handy quer 844 × 390 · Editor: Weste aus dem Gepäck gewählt, langer Hinweis ganz lesbar, Fußzeile ganz sichtbar — {"top":"weste","lines":3,"hint":{"text":"Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.","scrollHeight":55,"clientHeight":55,"l":24,"t":181.3,"r":310.5,"b":236,"w":286.5,"h":54.7,"lines":[{"l":24,"t":182.3,"r":241.2,"b":198.3,"shown":true,"top":true},{"l":24,"t":200.6,"r":299.7,"b":216.6,"shown":true,"top":true},{"l":24,"t":218.8,"r":123.3,"b":234.8,"shown":true,"top":true}]},"foot":[{"act":"random","l":24,"t":244,"r":104.1,"b":292,"w":80.1,"h":48,"shown":true,"top":true},{"act":"cancel","l":112.1,"t":244,"r":210.1,"b":292,"w":98,"h":48,"shown":true,"top":true},{"act":"save","l":218.1,"t":244,"r":310.5,"b":292,"w":92.4,"h":48,"shown":true,"top":true}]}
+OK   Handy quer 844 × 390 · Editor: Tipp auf „Speichern“ meldet das gewählte Aussehen (Weste, nicht die gesperrte Strickjacke) und schließt — {"ev":[["save",{"body":"mittel","skin":0,"hair":"kurz","hairColor":0,"eyes":0,"top":"weste","topColor":0,"bottomColor":0}]],"gone":true}
+OK   Handy quer 844 × 390 · Werkbank: sieben Gruppen in fester Folge, „Licht“ gewählt filtert die Rezepte — {"groups":["all","nature","build","color","furniture","light","item"],"pressed":"light","n":6}
+OK   Handy quer 844 × 390 · Werkbank: Gruppenknöpfe ≥ 44 × 44, Beschriftung ganz — {"small":[],"clipped":[]}
+OK   Handy quer 844 × 390 · Werkbank: kein Gruppenknopf breiter als die halbe Reihe (zwei passen nebeneinander: true) — {"wide":[],"lines":[["all","nature","build","color"],["furniture","light","item"]],"inner":618}
+OK   Handy quer 844 × 390 · Werkbank: kein waagrechter Überlauf
+     Handy quer 844 × 390 · Werkbank: Zeilen [["all","nature","build","color"],["furniture","light","item"]], Reihe zu 100 % im Blick, rollende Liste 287 px hoch (Auskunft)
+OK   Handy quer 844 × 390 · Werkbank: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: Gruppe „Alle“, Gruppe „Gegenstände“, Rezept „Kerzen“, „+“, „Herstellen“, „Fertig“ — []
+OK   Handy quer 844 × 390 · Werkbank: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+     Handy quer 844 × 390 · Werkbank: ganze Tafel rollt: true ([569,206]), Liste 287 px
+OK   Handy quer 844 × 390 · Werkbank: Tipp auf „Herstellen“ meldet craft.make für Kerzen — [["craft.make",{"recipeId":"recipe.candle","pos":[0,20,0],"count":1}]]
+OK   Handy quer 844 × 390 · Versandkiste: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: Bereich „Bestellen“, erste Ware, „+“, „Bestellen“, „Fertig“ — []
+OK   Handy quer 844 × 390 · Versandkiste: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+     Handy quer 844 × 390 · Versandkiste: ganze Tafel rollt: true ([682,206]), Liste 375 px
+OK   Handy quer 844 × 390 · Versandkiste: Tipp auf „Bestellen“ meldet order.place — [["order.place",{"pos":[0,20,0],"itemId":"item.seed.carrot","count":1}]]
+OK   Handy quer 844 × 390 · Gemeinschaftstruhe: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: erstes Stück der Truhe, letztes Stück im Inventar, „Entnehmen“, „Fertig“ — []
+OK   Handy quer 844 × 390 · Gemeinschaftstruhe: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+     Handy quer 844 × 390 · Gemeinschaftstruhe: ganze Tafel rollt: true ([736,206]), Liste 494 px
+OK   Handy quer 844 × 390 · Gemeinschaftstruhe: Tipp auf „Entnehmen“ meldet chest.take — [["chest.take",{"pos":[0,20,0],"itemId":"block.grass","count":1}]]
+OK   Handy quer 844 × 390 · Dorf-Dialog mit Laden: erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: „Reden“, Bereich „Kaufen“, letzte Ware, „Mitfeiern“ — []
+OK   Handy quer 844 × 390 · Dorf-Dialog mit Laden: kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44 — {"wide":[],"small":[]}
+     Handy quer 844 × 390 · Dorf-Dialog mit Laden: ganze Tafel rollt: true ([1389,206]), Liste 1305 px
+OK   Handy quer 844 × 390 · Dorf-Dialog mit Laden: Tipp auf „Reden“ meldet village.talk — [["village.talk",{"personId":"rosweth"}]]
+     Bildschirmfotos (28): desktop-editor.jpg, desktop-editor-gesperrt.jpg, desktop-editor-gepaeck.jpg, desktop-werkbank.jpg, desktop-werkbank-unten.jpg, desktop-versandkiste-unten.jpg, desktop-truhe-unten.jpg, desktop-dorf-unten.jpg, ipad-fenster-editor.jpg, ipad-fenster-editor-gesperrt.jpg, ipad-fenster-editor-gepaeck.jpg, ipad-fenster-werkbank.jpg, ipad-max-editor.jpg, ipad-max-editor-gesperrt.jpg, ipad-max-editor-gepaeck.jpg, ipad-max-werkbank.jpg, handy-hoch-editor.jpg, handy-hoch-editor-gesperrt.jpg, handy-hoch-editor-gepaeck.jpg, handy-hoch-werkbank.jpg, handy-quer-editor.jpg, handy-quer-editor-gesperrt.jpg, handy-quer-editor-gepaeck.jpg, handy-quer-werkbank.jpg, handy-quer-werkbank-unten.jpg, handy-quer-versandkiste-unten.jpg, handy-quer-truhe-unten.jpg, handy-quer-dorf-unten.jpg
+Konsole: nichts Unerwartetes
+== 155 bestanden, 0 fehlgeschlagen

@@ -1,0 +1,9 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8042 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/6p.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a · HEAD 24d784f (mit ungesicherten Änderungen möglich)
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 headless, stumm
+OK   drei-gaben · erster Start mit A als Gastgeberin: Stand 5, Inseln bei 22,12,-60 auf beiden Geräten, Gast aus Stand 4 abgeleitet (Revision 77 → 80: sys.content,sys.map,sys.friendship, geändert: friendHelp.main, mapSeen.main, story.finale, story.folgejahr, storyPlace.himmelsinseln, world.info)
+OK   drei-gaben · Rollentausch (B Gastgeberin): gespeicherter Ort, keine neue Inhaltsrevision (Revision 81 → 82: sim.flush, geändert: nichts)
+OK   turm · erster Start mit A als Gastgeberin: Stand 5, Inseln bei 46,12,-60 auf beiden Geräten, Gast aus Stand 4 abgeleitet (Revision 77 → 80: sys.content,sys.map,sys.friendship, geändert: friendHelp.main, mapSeen.main, story.finale, story.folgejahr, storyPlace.himmelsinseln, world.info)
+OK   turm · Rollentausch (B Gastgeberin): gespeicherter Ort, keine neue Inhaltsrevision (Revision 81 → 82: sim.flush, geändert: nichts)
+Konsole: nichts Unerwartetes
+== 4 bestanden, 0 fehlgeschlagen

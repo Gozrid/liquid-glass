@@ -1,0 +1,37 @@
+env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8042 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7a.mjs 7f
+Node v26.14.0 · Chromium 159.0.8154.6 · ohne Fenster, stumm · zwei Store-Profile, echte Verbindung · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a
+     Szene 7f
+OK   Kanne füllen („Kanne füllen“): genau ein Klang je Gerät (can.fill) — [1,1]
+OK   Hacken („Hacken“): genau ein Klang je Gerät (farm.till) — [1,1]
+OK   Hacken („Hacken“): genau ein Klang je Gerät (farm.till) — [1,1]
+OK   Hacken („Hacken“): genau ein Klang je Gerät (farm.till) — [1,1]
+OK   Radieschen säen („Säen · Radieschensaat“): genau ein Klang je Gerät (farm.sow) — [1,1]
+OK   Kirschsetzling setzen („Säen · Kirschsetzling“): genau ein Klang je Gerät (farm.sow) — [1,1]
+OK   Glimmerbeere säen („Säen · Glimmerbeersaat“): genau ein Klang je Gerät (farm.sow) — [1,1]
+OK   Radieschen düngen („Düngen · Radieschen“): genau ein Klang je Gerät (farm.fertilize) — [1,1]
+OK   Glimmerbeere düngen („Düngen · Glimmerbeere“): genau ein Klang je Gerät (farm.fertilize) — [1,1]
+OK   Gießen („Gießen“): genau ein Klang je Gerät (farm.water) — [1,1]
+OK   Gießen („Gießen“): genau ein Klang je Gerät (farm.water) — [1,1]
+OK   Gießen („Gießen“): genau ein Klang je Gerät (farm.water) — [1,1]
+OK   Radieschen, Kirschsetzling und Glimmerbeere gesät, Radieschen und Glimmerbeere gedüngt, auf beiden Geräten — [["crop.radish","crop.cherry","crop.glimmerberry"],["crop.radish","crop.cherry","crop.glimmerberry"]]
+     Gießen -8,19,37: heute schon nass (Feld nass am Tag 1)
+     Gießen -8,19,41: heute schon nass (Feld nass am Tag 1)
+     Gießen -10,19,39: heute schon nass (Feld nass am Tag 1)
+OK   Radieschen ernten („Ernten · Radieschen“): genau ein Klang je Gerät (farm.harvest) — [1,1]
+OK   Radieschen am Morgen von Tag 3 reif und geerntet — 0 → 1
+     Gießen -8,19,37: {"u":{"kind":"farm.sow","payload":{"pos":[-8,19,37],"itemId":"item.seed.carrot"},"verb":"Säen","what":"Möhrensaat"},"hit":[-8,19,37]}
+OK   Gießen („Gießen“): genau ein Klang je Gerät (farm.water) — [1,1]
+OK   Gießen („Gießen“): genau ein Klang je Gerät (farm.water) — [1,1]
+OK   Radieschen (neue Pflanze) gesät, gedüngt und geerntet
+OK   Kirschsetzling wächst auf beiden Geräten — {"by":"p-16262d0a0c5z4v","days":3,"id":"crop.cherry","sown":6692}
+OK   Glimmerbeere nach dem Finale reif — {"by":"p-16262d0a0c5z4v","days":6,"fertilized":true,"id":"crop.glimmerberry","ripe":true,"sown":6705}
+OK   nachts wartet ein wildes Glimmerwesen über der Glimmerbeere, auf beiden Geräten — [{"id":"pet.fox","key":"wild:-10,19,39"},{"id":"pet.fox","key":"wild:-10,19,39"}]
+OK   Glimmerwesen aufnehmen („Anbieten · Glimmerbeere für Funkelfuchs“): genau ein Klang je Gerät (pet.adopt) — [1,1]
+OK   das Glimmerwesen gehört der Figur und folgt ihr, auf beiden Geräten — [{"kind":"pet.fox","mood":3,"since":4},{"kind":"pet.fox","mood":3,"since":4}]
+OK   Glimmerwesen streicheln (die andere) („Streicheln · Funkelfuchs“): genau ein Klang je Gerät (pet.pet) — [1,1]
+OK   Streicheln hebt die Laune, auf beiden Geräten — [{"kind":"pet.fox","mood":4,"petted":4,"since":4},{"kind":"pet.fox","mood":4,"petted":4,"since":4}]
+OK   Mitbringsel nehmen („Mitbringsel nehmen · Rhabarbersaat“): genau ein Klang je Gerät (farm.harvest) — [1,1]
+OK   Mitbringsel am Morgen von Tag 5 genommen (item.seed.rhubarb × 2) — 0 → 2
+OK   ein Mitbringsel liegt bereit und lässt sich nehmen
+Konsole: nichts Unerwartetes
+== 28 bestanden, 0 fehlgeschlagen

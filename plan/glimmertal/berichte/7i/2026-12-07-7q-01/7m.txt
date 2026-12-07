@@ -1,0 +1,67 @@
+OK   Desktop · Gast und Gastgeberin starten gleich
+OK   Desktop · Rundgang: besuchte Flächen als ein Datensatz, Gast gleich Gastgeberin — 42 Revisionen sys.map (15179 Bytes), mapSeen 232 Bytes, 1068 Bewegungen, 0 übersprungen
+OK   Desktop · besuchte Flächen bleiben klein
+OK   Desktop · Karte geöffnet, Bild schon fertig (beim Gehen gezeichnet) — Öffnen 19.1 ms, 33 ms bis zum nächsten Bild (erstes Öffnen überhaupt, Kapitelseite: 6.8 ms; danach chapter 2.1, map 2.1, village 4.5, map 3.3 ms)
+OK   Desktop · Kartenbild nach dem Laden fertig — 76 ms bis fertig, 48 Kacheln, 6 Scheiben, längste Scheibe 4.7 ms, längste Pause zwischen Bildern 18 ms
+OK   Desktop · Öffnen des Tagebuchs ohne Ruckeln, auch während der Maler noch rechnet — 3.6 ms bis offen, 27 ms bis zum nächsten Bild
+OK   Desktop · fertiges Bild: Hinweis „wird noch gezeichnet“ verschwindet
+OK   Desktop · Tagebuch zeigt genau die gerechneten Pixel seines Ausschnitts
+OK   Desktop · Kartenbild auf beiden Geräten gleich — a50e3b2c
+OK   Desktop · Tippen auf die Karte wählt eine Stelle
+OK   Desktop · Tippen im Namensfeld bleibt im Feld
+OK   Desktop · map.mark angenommen
+OK   Desktop · zweites Profil sieht die Markierung auf der Karte und in der Liste
+OK   Desktop · Umbenennen vom Gast kommt bei beiden an
+OK   Desktop · Entfernen fragt nach
+OK   Desktop · „Behalten“ lässt sie stehen
+OK   Desktop · entfernt bei beiden
+OK   Desktop · Ausblick nennt die nächsten Freischaltungen — Lindhain Gespräche, Geschenke und Aufträge bringen Herzen. Sie zählen für euch beide, und was ihr freischaltet, bleibt. Als Nächstes Noch 1 Herz bei Hedda bis: 
+OK   Desktop · Selma 1 vor der Stufe gesperrt
+OK   Desktop · Selma 1 bei genau Ruf 4 freigeschaltet
+OK   Desktop · Höhenlinien erscheinen auf der Karte
+OK   Desktop · Inschriften in der Reihenfolge der Geschichte, drei gelesen
+OK   Desktop · ungelesene als Lücke ohne Titel
+OK   Desktop · mit Mira zeigt die Lücke den Titel
+OK   Desktop · Inschriften und Dorf passen in die Breite
+OK   Desktop · Stand nach allem gleich
+OK   Desktop · nach Speichern und Laden beim anderen Gerät: Markierung und Flächen da
+OK   Desktop · Steinhälften: Stärke fällt mit dem Abstand, Geschichte heller — nah-geschichte 1.00, nah 0.60, mittel 0.31, fern 0.00
+OK   Touch hochkant · Gast und Gastgeberin starten gleich
+OK   Touch hochkant · Rundgang: besuchte Flächen als ein Datensatz, Gast gleich Gastgeberin — 42 Revisionen sys.map (15179 Bytes), mapSeen 232 Bytes, 1068 Bewegungen, 0 übersprungen
+OK   Touch hochkant · besuchte Flächen bleiben klein
+OK   Touch hochkant · Karte geöffnet, Bild schon fertig (beim Gehen gezeichnet) — Öffnen 18.8 ms, 34 ms bis zum nächsten Bild (erstes Öffnen überhaupt, Kapitelseite: 6.8 ms; danach chapter 2.1, map 2.2, village 4.9, map 3.8 ms)
+OK   Touch hochkant · Kartenbild nach dem Laden fertig — 81 ms bis fertig, 48 Kacheln, 6 Scheiben, längste Scheibe 3.6 ms, längste Pause zwischen Bildern 18 ms
+OK   Touch hochkant · Öffnen des Tagebuchs ohne Ruckeln, auch während der Maler noch rechnet — 3.9 ms bis offen, 27 ms bis zum nächsten Bild
+OK   Touch hochkant · fertiges Bild: Hinweis „wird noch gezeichnet“ verschwindet
+OK   Touch hochkant · Tagebuch zeigt genau die gerechneten Pixel seines Ausschnitts
+OK   Touch hochkant · Kartenbild auf beiden Geräten gleich — a50e3b2c
+OK   Touch hochkant · Tippen auf die Karte wählt eine Stelle
+OK   Touch hochkant · Tippen im Namensfeld bleibt im Feld
+OK   Touch hochkant · map.mark angenommen
+OK   Touch hochkant · zweites Profil sieht die Markierung auf der Karte und in der Liste
+OK   Touch hochkant · Umbenennen vom Gast kommt bei beiden an
+OK   Touch hochkant · Entfernen fragt nach
+OK   Touch hochkant · „Behalten“ lässt sie stehen
+OK   Touch hochkant · entfernt bei beiden
+OK   Touch hochkant · Ausblick nennt die nächsten Freischaltungen — Lindhain Gespräche, Geschenke und Aufträge bringen Herzen. Sie zählen für euch beide, und was ihr freischaltet, bleibt. Als Nächstes Noch 1 Herz bei Hedda bis: 
+OK   Touch hochkant · Selma 1 vor der Stufe gesperrt
+OK   Touch hochkant · Selma 1 bei genau Ruf 4 freigeschaltet
+OK   Touch hochkant · Höhenlinien erscheinen auf der Karte
+OK   Touch hochkant · Inschriften in der Reihenfolge der Geschichte, drei gelesen
+OK   Touch hochkant · ungelesene als Lücke ohne Titel
+OK   Touch hochkant · mit Mira zeigt die Lücke den Titel
+OK   Touch hochkant · Inschriften und Dorf passen in die Breite
+OK   Touch hochkant · Stand nach allem gleich
+OK   Touch hochkant · nach Speichern und Laden beim anderen Gerät: Markierung und Flächen da
+OK   Tablet quer, CPU vierfach gedrosselt · Gast und Gastgeberin starten gleich
+OK   Tablet quer, CPU vierfach gedrosselt · Rundgang: besuchte Flächen als ein Datensatz, Gast gleich Gastgeberin — 42 Revisionen sys.map (15179 Bytes), mapSeen 232 Bytes, 1068 Bewegungen, 0 übersprungen
+OK   Tablet quer, CPU vierfach gedrosselt · besuchte Flächen bleiben klein
+OK   Tablet quer, CPU vierfach gedrosselt · Karte geöffnet, Bild schon fertig (beim Gehen gezeichnet) — Öffnen 73.7 ms, 79 ms bis zum nächsten Bild (erstes Öffnen überhaupt, Kapitelseite: 28.0 ms; danach chapter 13.7, map 9.6, village 17.1, map 12.5 ms)
+OK   Tablet quer, CPU vierfach gedrosselt · Kartenbild nach dem Laden fertig — 234 ms bis fertig, 48 Kacheln, 16 Scheiben, längste Scheibe 7.1 ms, längste Pause zwischen Bildern 20 ms
+OK   Tablet quer, CPU vierfach gedrosselt · Öffnen des Tagebuchs ohne Ruckeln, auch während der Maler noch rechnet — 9.4 ms bis offen, 23 ms bis zum nächsten Bild
+OK   Tablet quer, CPU vierfach gedrosselt · fertiges Bild: Hinweis „wird noch gezeichnet“ verschwindet
+OK   Tablet quer, CPU vierfach gedrosselt · Tagebuch zeigt genau die gerechneten Pixel seines Ausschnitts
+OK   Tablet quer, CPU vierfach gedrosselt · Kartenbild auf beiden Geräten gleich — a50e3b2c
+Konsole: nichts Unerwartetes
+== 64 bestanden, 0 fehlgeschlagen
+2026-12-07-7q-01

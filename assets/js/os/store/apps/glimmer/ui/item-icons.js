@@ -117,3 +117,40 @@ export function swatchStyle(def) {
   if (!tile) return { '--c': color };
   return { '--c': color, background: `transparent ${tile} center / contain no-repeat`, boxShadow: 'none', borderRadius: '0', imageRendering: 'pixelated' };
 }
+
+// 7K · Gefahr und Kampf (technik.md 16.8): Waffen und Glimmerfunke. Nur angehängt: eigene Formen, Zuordnung über die Kennung.
+Object.assign(shapes, {
+  staff:   '......++ .....+#+ ....##.. ...##... ..##.... .##..... ##...... #.......',
+  sword:   '......+# .....+#. ....+#.. .*.+#... ..*#.... ..**.... .*..*... *.......',
+  sling:   '#......# #*....*# .#*..*#. ..#**#.. ...##... ...##... ...##... ...##...',
+  glimmerlantern: '...**... ..*..*.. .######. .#++++#. .#+##+#. .#++++#. .######. ..****..',
+  funke:   '...+.... ...#.... ..+#+... +######+ ..+#+... ...#.... ...+.... ........',
+});
+for (const [id, shape] of [['item.weapon.staff', 'staff'], ['item.weapon.sword.copper', 'sword'],
+  ['item.weapon.sling', 'sling'], ['item.weapon.lantern', 'glimmerlantern'], ['item.glimmer.funke', 'funke']]) byId.set(id, shape);
+// 7F · Pflanzen und Glimmerwesen (technik.md 16.4): eigene Umrisse für Obst, Glimmerfrüchte und Dünger. Nur angehängt; die
+// Setzlinge der Obstbäume bleiben Saattütchen mit dem Korn in der Farbe ihrer Frucht.
+Object.assign(shapes, {
+  cherry:     '....**.. ...*..*. ..*....* .##...*. #+##.##. ####+### .##.#### .....##.',
+  apple:      '....*... ...*.**. .##*###. #+###### #+###### ######## .######. ..##.##.',
+  pear:       '....*... ...*.... ...##... ..#+##.. .#+####. .######. .######. ..####..',
+  glimmer:    '...*.... ...*.... *.###.*. .#+###.. *#+###*. .#####.. *.###.*. ...*....',
+  fertilizer: '..*..*.. ...**... ..####.. .#+####. #+###### ###**### ##*##*## .######.',
+});
+for (const [id, shape] of [
+  ['item.crop.cherry', 'cherry'], ['item.crop.apple', 'apple'], ['item.crop.pear', 'pear'],
+  ['item.crop.glimmerberry', 'glimmer'], ['item.crop.starlily', 'glimmer'], ['item.crop.moonherb', 'glimmer'],
+  ['item.fertilizer', 'fertilizer'],
+]) byId.set(id, shape);
+
+// 7G · Spitzhacke, Axt und Becher für Getränke. Nur angehängt: neue Formen und Zuordnungen nach Kennung.
+Object.assign(shapes, {
+  pick: '.+####+. ##.##.## #..##..# ...##... ...##... ...*#... ...*#... ...**...',
+  axe:  '.++##... +####.#. #####.#. .+###.#. ......#. ......#. ......*. ......*.',
+  cup:  '........ .+####.. .+####** .#####.* .#####** .#####.. ..###... .#####..',
+});
+for (const tier of ['wood', 'copper', 'iron', 'glimmer']) {
+  byId.set(`item.tool.pick.${tier}`, 'pick');
+  byId.set(`item.tool.axe.${tier}`, 'axe');
+}
+for (const id of ['mint_tea', 'golden_tea', 'carrot_juice', 'strawberry_milk', 'mint_lemonade']) byId.set(`item.food.${id}`, 'cup');

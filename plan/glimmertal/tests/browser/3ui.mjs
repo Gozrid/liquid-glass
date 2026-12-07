@@ -46,6 +46,9 @@ async function builder(p) {
   await activate(p, '.glim-panel [data-act="weidenhang"]');
   await find(p, '.glim-ed').waitFor();
   await p.page.waitForFunction(() => document.querySelector('.glim')._glimmer.session.editor?.debug.isReady());
+  // 7A · 7B: Die Palette ist nach Blockgruppen in Seiten geteilt. Die Planke steht auf der ersten Seite der Gruppe Baustoff,
+  // die Auswahl „Gruppe“ neben den Seitenknöpfen springt dorthin.
+  await find(p, '.glim-ed-sel[data-field="group"]').selectOption('build');
   const tool = '.glim-hud-slot[data-block="block.plank"]';
   await measure(p, tool);
   await activate(p, tool);
@@ -120,7 +123,7 @@ try {
     assert.ok(await storeInstall(p.page));
     const version = await inRegistry(p.page, (r) => r.info('glimmer').v);
     metrics.profile[name] = { width, height, hasTouch: touch, version, chromium: p.ctx.browser().version() };
-    check(name + ' · Store-Paket 0.95 installiert', version === '0.95');
+    check(name + ' · Store-Paket 1.0 installiert', version === '1.0');
     assert.equal(await p.page.evaluate(() => matchMedia('(pointer:coarse)').matches), touch);
     await p.page.mouse.move(0, 0);
     await p.page.locator('#notes .note').first().waitFor({ state: 'hidden', timeout: 15000 });

@@ -25,8 +25,12 @@
 //   onClose()      Esc, „Fertig“, × oder ein Tipp neben die Tafel
 //
 // Wurzel [data-glim-ui][data-view="craft" | "crate"] mit data-open, data-tab, data-sel ('<bereich>:<kennung>' · ''), data-count.
-// Bedienelemente tragen data-act (recipe · item · tab · less · more · max · make · start · collect · put · take · order · pickup ·
-// close · done) und data-recipe, data-item, data-area bzw. data-tab. Alle Flächen mindestens 44 × 44 CSS-Pixel.
+// Bedienelemente tragen data-act (recipe · item · tab · group · less · more · max · make · start · collect · put · take · order ·
+// pickup · close · done) und data-recipe, data-item, data-area, data-tab bzw. data-group. Alle Flächen mindestens 44 × 44 CSS-Pixel.
+// Gliederung (7A · 7B): Ab CRAFT_GROUP_MIN Rezepten aus mindestens zwei Gruppen zeigt die Herstelltafel über der Liste eine
+// umbrechende Reihe „Alle · Natur · Baustoff · Farbe · Möbel · Licht · Gegenstände“ (Gruppe des ersten Ergebnisses, blockGroupOf aus
+// ui/hud.js) und zeigt nur die Rezepte der gewählten Gruppe. Wurzel data-group = gewählte Gruppe ('' ohne Gliederung). Die Reihe
+// ist ein Raster gleich breiter Felder (7U-Editor), kein Knopf steht allein über die ganze Breite.
 // Tasten (solange die Tafel oben liegt, panelKeys aus hud.js): Esc schließt, Pfeiltasten wandern, + und − ändern die Anzahl,
 // Eingabe und Leertaste drücken das fokussierte Element.
 //
@@ -37,7 +41,7 @@ import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
-import { thingDef, panelKeys, arrowFocus } from './hud.js';
+import { thingDef, panelKeys, arrowFocus, BLOCK_GROUPS, blockGroupOf } from './hud.js';
 
 // ---------- rein ----------
 export const COUNT_MAX = 20;
@@ -115,6 +119,13 @@ style('glimmer-panels', `
 .glim-pan-tabs button[data-tab="collect"] { color: #c8f5bf; }
 .glim-pan-tabs button[data-tab="collect"] b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 5px; padding: 0 5px; box-sizing: border-box;
   border-radius: 10px; background: #a6ec9a; color: #17301a; font-size: 12px; }
+/* 7U-Editor: gleich breite Felder in Zeilen, so viele nebeneinander wie die längste Beschriftung erlaubt (kein Knopf allein über die
+   ganze Breite). Wird es doch zu eng, rückt die Zahl unter den Namen. */
+.glim-pan-groups { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5em), 1fr)); gap: 6px; }
+.glim-pan-groups button { min-width: 0; padding: 0 10px; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px;
+  overflow-wrap: anywhere; }
+.glim-pan-groups button small { font-size: 11.5px; font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
+.glim-pan-groups button[aria-pressed="true"] { background: rgba(255, 226, 166, .3); box-shadow: inset 0 0 0 2.5px #ffe2a6; }
 .glim-pan-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 196px), 1fr)); gap: 8px; }
 .glim-pan-list button { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 7px 11px 7px 9px; text-align: left; }
 .glim-pan-list button.is-sel { background: rgba(255, 226, 166, .3); box-shadow: inset 0 0 0 2.5px #ffe2a6, 0 0 14px rgba(255, 226, 166, .45); }
@@ -160,10 +171,21 @@ style('glimmer-panels', `
 .glim-pan-foot button { padding: 0 18px; }
 @container (max-width: 520px) { .glim-pan-box { padding: 14px; gap: 9px; } .glim-pan-head h2 { font-size: 20px; } .glim-pan-foot p { display: none; } }
 @container (max-height: 640px) { .glim-pan-box { gap: 8px; padding-top: 12px; padding-bottom: 12px; } .glim-pan-list button { min-height: 50px; } }
+/* Wenig Höhe (Handy quer): nicht nur die Liste, sondern die ganze Tafel rollt; der Kopf mit dem Schließen-Knopf bleibt oben stehen. */
+@container (max-height: 480px) {
+  /* 100cqh ist die Innenhöhe von .glim-pan (ohne deren 16 px Rand oben und unten): die Tafel nutzt bis auf 4 px die ganze Höhe */
+  .glim-pan-box { max-height: calc(100cqh + 24px); overflow: hidden auto; overscroll-behavior: contain; scroll-padding-top: 66px; padding-top: 0; }
+  .glim-pan-head { position: sticky; top: 0; z-index: 2; padding-top: 6px; background: #14233a; }
+  .glim-pan-head h2 { font-size: 19px; }
+  .glim-pan-body { flex: none; overflow: visible; }
+}
 @media (prefers-reduced-motion: reduce) { .glim-pan button { transition: none; } }
 `);
 
 const TABS = [['sell', 'Verkaufen'], ['order', 'Bestellen'], ['collect', 'Abholen']];
+/** 7B: Gliederung der Herstelltafel ab so vielen Rezepten; Gruppen der Blöcke, dazu Gegenstände. */
+export const CRAFT_GROUP_MIN = 12;
+const CRAFT_GROUPS = Object.freeze([...BLOCK_GROUPS.map((g) => ({ id: g.id, name: g.name })), { id: 'item', name: 'Gegenstände' }]);
 
 export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}, items = itemDef } = {}) {
   const defOf = (id) => thingDef(blocks, id, items) || { id, name: id, color: null, kind: 'item', type: 'item' };
@@ -178,6 +200,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   let sel = null;               // { area: 'recipe' | 'sell' | 'crate' | 'order' | 'store' | 'stored', id }
   let count = 1;
   let release = null;
+  let group = 'all';            // 7B: gewählte Rezeptgruppe der Herstelltafel
 
   const box = h('div.glim-pan-box', { role: 'dialog', 'aria-modal': 'true' });
   const el = h('div.glim-pan', { hidden: true, dataset: { glimUi: '', view: '', open: 'false', tab: '', sel: '', count: '' } }, box);
@@ -185,13 +208,14 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
 
   const sw = (id, sm = false) => { const d = defOf(id); return h('span.glim-pan-sw', { class: [d.kind === 'block' ? 'is-block' : '', sm ? 'sm' : ''].filter(Boolean).join(' '), html: itemSvg(d), style: swatchStyle(d) }); };
   const chip = (id, text, cls = '') => h('span', { class: cls, dataset: { item: id } }, sw(id, true), text);
-  const keyOf = (b) => (b ? [b.dataset.act, b.dataset.area || '', b.dataset.item || b.dataset.recipe || b.dataset.tab || ''].join(':') : '');
+  const keyOf = (b) => (b ? [b.dataset.act, b.dataset.area || '', b.dataset.item || b.dataset.recipe || b.dataset.tab || b.dataset.group || ''].join(':') : '');
 
   // ---------- Daten der offenen Tafel ----------
   const recipes = () => (Array.isArray(data?.recipes) ? data.recipes.filter((r) => r && typeof r.id === 'string') : []);
   const recipeOf = (id) => recipes().find((r) => r.id === id) || null;
   const firstOut = (r) => Object.keys(r?.out || {})[0] || null;
   const recipeName = (r) => r?.name || nameOf(firstOut(r)) || r?.id || '';
+  const recipeGroup = (r) => { const id = firstOut(r); return id && defOf(id).kind === 'block' ? blockGroupOf(id) : 'item'; };
   const stationPos = () => (Array.isArray(data?.station?.pos) ? data.station.pos.slice(0, 3) : null);
   const cratePos = () => (Array.isArray(data?.pos) ? data.pos.slice(0, 3) : null);
   const coins = () => (Number.isFinite(data?.coins) ? Math.max(0, Math.floor(data.coins)) : 0);
@@ -274,9 +298,20 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
         h('button.main', { type: 'button', dataset: { act: 'collect' }, disabled: !job.ready }, 'Entnehmen')));
     }
     body.push(h('h3', 'Rezepte'));
+    // 7B: Gliederung nach der Gruppe des Ergebnisses, sobald die Liste lang wird
+    const groupsHere = CRAFT_GROUPS.filter((g) => list.some((r) => recipeGroup(r) === g.id));
+    const grouped = list.length >= CRAFT_GROUP_MIN && groupsHere.length >= 2;
+    if (!grouped || (group !== 'all' && !groupsHere.some((g) => g.id === group))) group = 'all';
+    el.dataset.group = grouped ? group : '';
+    const shownList = grouped && group !== 'all' ? list.filter((r) => recipeGroup(r) === group) : list;
+    if (grouped) {
+      body.push(h('div.glim-pan-groups', { role: 'group', 'aria-label': 'Rezeptgruppen' }, ...[{ id: 'all', name: 'Alle' }, ...groupsHere].map((g) =>
+        h('button', { type: 'button', dataset: { act: 'group', group: g.id }, 'aria-pressed': String(group === g.id) },
+          g.name, h('small', String(g.id === 'all' ? list.length : list.filter((r) => recipeGroup(r) === g.id).length))))));
+    }
     if (!list.length) body.push(h('p.glim-pan-empty', 'Hier gibt es noch keine Rezepte.'));
     else {
-      body.push(h('div.glim-pan-list', { role: 'group', 'aria-label': 'Rezepte' }, ...list.map((r) => {
+      body.push(h('div.glim-pan-list', { role: 'group', 'aria-label': 'Rezepte' }, ...shownList.map((r) => {
         const check = recipeCheck(r, data?.inventory);
         const have = itemsOf(data?.inventory);
         const on = sel?.area === 'recipe' && sel.id === r.id;
@@ -417,6 +452,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     const info = selInfo();
     if (a === 'close' || a === 'done') { hide(true); return; }
     if (a === 'tab') { if (b.dataset.tab !== tab) { tab = b.dataset.tab; sel = null; count = 1; render(); } return; }
+    if (a === 'group') { if (b.dataset.group !== group) { group = b.dataset.group; render(); } return; }
     if (a === 'recipe' || a === 'item') {
       const next = { area: a === 'recipe' ? 'recipe' : b.dataset.area, id: a === 'recipe' ? b.dataset.recipe : b.dataset.item };
       const same = sel && sel.area === next.area && sel.id === next.id;
@@ -477,6 +513,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   function show(kind, next) {
     if (gone) return;
     const fresh = view !== kind;
+    if (fresh || next?.station?.id !== data?.station?.id) group = 'all';   // 7B: andere Tafel, wieder alle Rezepte
     view = kind;
     data = { ...(next || {}) };
     sel = null;

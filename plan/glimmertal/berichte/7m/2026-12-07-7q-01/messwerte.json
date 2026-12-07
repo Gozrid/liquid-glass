@@ -1,0 +1,207 @@
+{
+  "platform": "darwin arm64",
+  "node": "v26.14.0",
+  "browser": "159.0.8154.6",
+  "rounds": [
+    {
+      "mode": "Desktop",
+      "width": 1024,
+      "height": 720,
+      "tour": {
+        "ms": 1063.3000000044703,
+        "moves": 1068,
+        "skipped": 0,
+        "systems": 43,
+        "mapRevisions": 42,
+        "mapBytes": 15179,
+        "seenBytes": 232
+      },
+      "openFirstChapter": {
+        "sync": 6.799999997019768,
+        "frame": 9.899999998509884
+      },
+      "openAgain": [
+        [
+          "chapter",
+          2.100000001490116
+        ],
+        [
+          "map",
+          2.100000001490116
+        ],
+        [
+          "village",
+          4.5
+        ],
+        [
+          "map",
+          3.2999999970197678
+        ]
+      ],
+      "openWarm": {
+        "sync": 19.099999994039536,
+        "frame": 32.599999994039536
+      },
+      "reloadMs": 11.299999997019768,
+      "open": {
+        "sync": 3.600000001490116,
+        "frame": 26.80000000447035
+      },
+      "draw": {
+        "waited": 45.900000005960464,
+        "ready": true,
+        "frames": 3,
+        "worstGap": 17.600000001490116,
+        "tiles": 48,
+        "filled": 48,
+        "pending": 0,
+        "rows": 0,
+        "ms": 75.70000000298023,
+        "slices": 6,
+        "worst": 4.699999995529652
+      },
+      "stones": [
+        {
+          "name": "nah-geschichte",
+          "gap": 1.4,
+          "story": true,
+          "glow": 1
+        },
+        {
+          "name": "nah",
+          "gap": 1.4,
+          "story": false,
+          "glow": 0.6
+        },
+        {
+          "name": "mittel",
+          "gap": 9,
+          "story": false,
+          "glow": 0.30612244897959184
+        },
+        {
+          "name": "fern",
+          "gap": 26,
+          "story": false,
+          "glow": 0
+        }
+      ]
+    },
+    {
+      "mode": "Touch hochkant",
+      "width": 390,
+      "height": 740,
+      "tour": {
+        "ms": 1068.5,
+        "moves": 1068,
+        "skipped": 0,
+        "systems": 43,
+        "mapRevisions": 42,
+        "mapBytes": 15179,
+        "seenBytes": 232
+      },
+      "openFirstChapter": {
+        "sync": 6.800000004470348,
+        "frame": 14.900000005960464
+      },
+      "openAgain": [
+        [
+          "chapter",
+          2.100000001490116
+        ],
+        [
+          "map",
+          2.1999999955296516
+        ],
+        [
+          "village",
+          4.9000000059604645
+        ],
+        [
+          "map",
+          3.8000000044703484
+        ]
+      ],
+      "openWarm": {
+        "sync": 18.80000000447035,
+        "frame": 34.20000000298023
+      },
+      "reloadMs": 11.799999997019768,
+      "open": {
+        "sync": 3.899999998509884,
+        "frame": 26.899999998509884
+      },
+      "draw": {
+        "waited": 50.899999998509884,
+        "ready": true,
+        "frames": 3,
+        "worstGap": 18.19999999552965,
+        "tiles": 48,
+        "filled": 48,
+        "pending": 0,
+        "rows": 0,
+        "ms": 80.5,
+        "slices": 6,
+        "worst": 3.5999999940395355
+      }
+    },
+    {
+      "mode": "Tablet quer, CPU vierfach gedrosselt",
+      "width": 1024,
+      "height": 768,
+      "tour": {
+        "ms": 4506.5,
+        "moves": 1068,
+        "skipped": 0,
+        "systems": 43,
+        "mapRevisions": 42,
+        "mapBytes": 15179,
+        "seenBytes": 232
+      },
+      "openFirstChapter": {
+        "sync": 28,
+        "frame": 31
+      },
+      "openAgain": [
+        [
+          "chapter",
+          13.700000002980232
+        ],
+        [
+          "map",
+          9.600000001490116
+        ],
+        [
+          "village",
+          17.100000001490116
+        ],
+        [
+          "map",
+          12.5
+        ]
+      ],
+      "openWarm": {
+        "sync": 73.70000000298023,
+        "frame": 79.10000000149012
+      },
+      "reloadMs": 40.899999998509884,
+      "open": {
+        "sync": 9.399999998509884,
+        "frame": 22.5
+      },
+      "draw": {
+        "waited": 210.39999999850988,
+        "ready": true,
+        "frames": 13,
+        "worstGap": 20.19999999552965,
+        "tiles": 48,
+        "filled": 48,
+        "pending": 0,
+        "rows": 0,
+        "ms": 234.29999999701977,
+        "slices": 16,
+        "worst": 7.100000001490116
+      }
+    }
+  ]
+}

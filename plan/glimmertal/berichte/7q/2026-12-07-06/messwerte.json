@@ -1,0 +1,410 @@
+{
+  "address": "http://127.0.0.1:8041",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "version": {
+    "app": "1.0",
+    "protocol": 9,
+    "world": 1,
+    "place": 1,
+    "generator": 2
+  },
+  "from": "store",
+  "until": "offline",
+  "connections": [
+    265,
+    205,
+    222,
+    220,
+    665,
+    167,
+    156,
+    645,
+    235
+  ],
+  "heads": [
+    {
+      "worldId": "w-452o2h4u4s5b6x",
+      "rev": 22,
+      "hash": "7f8867cb4ff9ff7061b41148f1121b235e49cfd3742fe6a4d010475bb714698f"
+    },
+    {
+      "worldId": "wt-5r4j6q331j4y5h",
+      "rev": 13,
+      "hash": "22e1d5c20eb4d7487a659a15967ddd3daf20ca989e21ea10cb715b7bea5ca3b9"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 80,
+      "hash": "4f764f715d66128f61a8d6ea236825a3cc899e7c834f8bbd1264127523faae44"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 82,
+      "hash": "c09cc64f6555e0a546b72cc7bc532c3caf4c2d922a07b6379f00a46d3cf51c44"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 134,
+      "hash": "ba3ab5ad4d03e63e02cb22416bdb63f52d4996960928305132912e9b958226a1"
+    },
+    {
+      "worldId": "w-muster0000v1a",
+      "rev": 43,
+      "hash": "c5fac05ed38224c55f0d89a9fc1ef2455f0229da1166507d32d1310182747d0f"
+    },
+    {
+      "worldId": "w-muster0000v1a",
+      "rev": 49,
+      "hash": "c79c045dc0cf09187383380cefb9aca6ca7da39f54d1920fe5996534d573e9c2"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 39,
+      "hash": "ba6e1c874d6fcbaa5f8eea31b8f1d28673fc155dafc5a995e5334c59b09ef81b"
+    },
+    {
+      "worldId": "w-3m0h1e0c401l6a",
+      "rev": 2,
+      "hash": "ebb7d08374eb0131961ce475dbed653a70dbfff3894e70b634ad8c206313ac03"
+    }
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        -1.5,
+        20,
+        -4.5
+      ],
+      "pos": [
+        -1.5878322522693544,
+        20,
+        -3.4121677477306456
+      ],
+      "points": 1,
+      "ms": 522
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -1.5,
+        20,
+        -4.5
+      ],
+      "pos": [
+        -0.5,
+        20,
+        -3.3599999999999994
+      ],
+      "points": 1,
+      "ms": 965
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5002464492637488,
+        20,
+        -30.230051989604622
+      ],
+      "points": 9,
+      "ms": 10130
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        0.4999369909177885,
+        20,
+        -30.233007333927052
+      ],
+      "points": 9,
+      "ms": 15050
+    },
+    {
+      "role": "host",
+      "goal": [
+        -15.5,
+        20,
+        -28.5
+      ],
+      "pos": [
+        -15.487357523210315,
+        20,
+        -28.585711701909066
+      ],
+      "points": 10,
+      "ms": 6926
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        0.4999369909177885,
+        20,
+        -30.233007333927052
+      ],
+      "points": 0,
+      "ms": 2
+    }
+  ],
+  "music": {
+    "prolog-hof": [
+      "hof",
+      "hof"
+    ],
+    "prolog-dorf": [
+      "lindhain",
+      "lindhain"
+    ]
+  },
+  "stations": {
+    "store": {
+      "version": "1.0",
+      "files": 95
+    },
+    "muster": [
+      {
+        "file": "tests/fixtures/saves/hofprobe-0.5.glimmertal.world",
+        "worldId": "w-452o2h4u4s5b6x",
+        "rev": 19,
+        "opened": 22,
+        "edits": 7,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/lindhain-0.7.glimmertal.world",
+        "worldId": "wt-5r4j6q331j4y5h",
+        "rev": 10,
+        "opened": 13,
+        "edits": 2,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/lindhain-drei-gaben-0.9.glimmertal.world",
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 77,
+        "opened": 80,
+        "edits": 39,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/lindhain-drei-gaben-inhalt5.glimmertal.world",
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 80,
+        "opened": 82,
+        "edits": 39,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/lindhain-nach-dem-abspann-0.95.glimmertal.world",
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 132,
+        "opened": 134,
+        "edits": 359,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/world-v1.glimmertal.world",
+        "worldId": "w-muster0000v1a",
+        "rev": 40,
+        "opened": 43,
+        "edits": 36,
+        "ok": true
+      },
+      {
+        "file": "tests/fixtures/saves/world-v2.glimmertal.world",
+        "worldId": "w-muster0000v1a",
+        "rev": 46,
+        "opened": 49,
+        "edits": 48,
+        "ok": true
+      },
+      {
+        "file": "berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world",
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 36,
+        "opened": 39,
+        "edits": 13,
+        "ok": true
+      }
+    ],
+    "welt": {
+      "worldId": "w-3m0h1e0c401l6a",
+      "seed": 234350543,
+      "generator": 2,
+      "rate": [
+        0.9996376313588187,
+        0.9990883318975157
+      ],
+      "actors": {
+        "A": "p-2e10591v3p595c",
+        "B": "p-13621h440x2x4h"
+      }
+    }
+  },
+  "seconds": {
+    "store": 6,
+    "muster": 33,
+    "welt": 9,
+    "gesamt": 146
+  },
+  "helpers": [],
+  "chromium": "159.0.8154.6",
+  "error": "Error: Weg nach -0.5,20,-32.5 endet bei -13.87010645823376,21.199999999999996,-28.50601007198331 (Wegpunkt -12.5,21,-28.5) · eben: Weg zu -13.5,20,-29.5 endet bei -13.87010645823376,21.199999999999996,-28.50601007198331\n    at go (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q-hilfen.mjs:115:13)\n    at async Promise.all (index 0)\n    at async meet (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:243:3)\n    at async stationProlog (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:290:3)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:1254:5",
+  "abbruch": [
+    {
+      "state": "paused",
+      "role": "host",
+      "saved": "local",
+      "me": {
+        "pos": [
+          -13.87010645823376,
+          21.199999999999996,
+          -28.50601007198331
+        ],
+        "yaw": -0.3564403322137617,
+        "pitch": 0,
+        "held": "block.plank"
+      },
+      "story": {
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden"
+          ],
+          "step": "ankunft"
+        },
+        "altwald": {
+          "step": "start",
+          "done": []
+        },
+        "spiegelsee": {
+          "step": "start",
+          "done": []
+        },
+        "kammgebirge": {
+          "step": "start",
+          "done": []
+        },
+        "daemmermoor": {
+          "step": "start",
+          "done": []
+        },
+        "finale": {
+          "step": "start",
+          "done": []
+        },
+        "folgejahr": {
+          "step": "jahr",
+          "done": []
+        }
+      },
+      "use": null,
+      "last": {
+        "actionId": 5,
+        "accepted": true,
+        "reason": null,
+        "rev": 11
+      },
+      "time": {
+        "day": 1,
+        "minute": 393,
+        "hour": 6,
+        "min": 33,
+        "label": "06:33",
+        "phase": 0.02775
+      }
+    },
+    {
+      "state": "paused",
+      "role": "guest",
+      "saved": "local",
+      "me": {
+        "pos": [
+          0.4999369909177885,
+          20,
+          -30.233007333927052
+        ],
+        "yaw": -0.00023599554987226577,
+        "pitch": 0,
+        "held": "block.plank"
+      },
+      "story": {
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden"
+          ],
+          "step": "ankunft"
+        },
+        "altwald": {
+          "step": "start",
+          "done": []
+        },
+        "spiegelsee": {
+          "step": "start",
+          "done": []
+        },
+        "kammgebirge": {
+          "step": "start",
+          "done": []
+        },
+        "daemmermoor": {
+          "step": "start",
+          "done": []
+        },
+        "finale": {
+          "step": "start",
+          "done": []
+        },
+        "folgejahr": {
+          "step": "jahr",
+          "done": []
+        }
+      },
+      "use": null,
+      "last": {
+        "actionId": 3,
+        "accepted": true,
+        "reason": null,
+        "rev": 8
+      },
+      "time": {
+        "day": 1,
+        "minute": 386,
+        "hour": 6,
+        "min": 26,
+        "label": "06:26",
+        "phase": 0.021958333333333333
+      }
+    }
+  ],
+  "shots": [
+    "01-store.png",
+    "02-muster-hofprobe-0.5.png",
+    "02-muster-lindhain-0.7.png",
+    "02-muster-lindhain-drei-gaben-0.9.png",
+    "02-muster-lindhain-drei-gaben-inhalt5.png",
+    "02-muster-lindhain-nach-dem-abspann-0.95.png",
+    "02-muster-world-v1.png",
+    "02-muster-world-v2.png",
+    "02-muster-lindhain-altwald-0.8.png",
+    "03-neue-welt.png",
+    "04-hedda.png"
+  ]
+}

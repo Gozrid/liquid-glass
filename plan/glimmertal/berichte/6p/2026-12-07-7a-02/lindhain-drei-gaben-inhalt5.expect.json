@@ -1,0 +1,28 @@
+{
+  "file": "lindhain-drei-gaben-inhalt5.glimmertal.world",
+  "from": "lindhain-drei-gaben-0.9.glimmertal.world",
+  "made": "browser/6p.mjs, Lauf 2026-12-07-05: im Store (Fassung 0.95, Inhaltsstand 5) mit A gehoben, gemeinsam gesichert, mit B als Gastgeberin geöffnet und exportiert",
+  "worldId": "w-3m3g641k1d466g",
+  "rev": 82,
+  "hash": "e56b38f4ff6bdbbd7de649a8e3727c10d23dce37c92d05222fa4651783e782b8",
+  "content": 5,
+  "storyPlace": {
+    "himmelsinseln": {
+      "origin": [
+        22,
+        12,
+        -60
+      ]
+    }
+  },
+  "chapters": [
+    "altwald",
+    "daemmermoor",
+    "finale",
+    "folgejahr",
+    "kammgebirge",
+    "prolog",
+    "spiegelsee"
+  ],
+  "liftedHash": "882654a4039a68f007e1655d7021aeebdd6526b3f4f724666c1936b68cc65a11"
+}

@@ -6,13 +6,18 @@
 //                       Aktion village.side { personId, stepId }.
 //   festival.after      Fassung des Folgejahrs aus villageFestival(tick, records): Name, Gabe und Vermerk. Das Fest gilt als
 //                       besucht, wenn festivalParticipated gesetzt und die Gabe des Folgejahrs vergeben ist.
+//   conversation        Texte kommen mit Anrede gefüllt aus villageConversation (7N). Ein Text, der doch noch Anredestellen
+//                       trägt (etwa ein Festtext), wird hier ohne Namen gefüllt, damit nie Platzhalter zu sehen sind.
+//   Kleidung (7N)       Angebote item.wear.<id> (Kleiderschrank in content/looks.js) tragen den Hinweis, dass man sie im
+//                       Figuren-Editor anzieht; ein Stück, das die Welt schon geöffnet hat, sagt das ([data-wear]).
+//   data.records        wahlfrei: Datensätze der Welt, damit der Laden geöffnete Kleidung erkennt.
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { arrowFocus, panelKeys, thingDef } from './hud.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
-import { personDef } from '../content/people/index.js';
-import { LOOKS } from '../content/looks.js';
+import { addressText, personDef } from '../content/people/index.js';
+import { LOOKS, openKeys, pieceOfItem } from '../content/looks.js';
 import { coinsText } from './panels.js';
 
 style('glimmer-village-panel', `
@@ -86,9 +91,9 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   const itemName = (id) => defOf(id)?.name || id;
   const itemCount = (id) => data.items?.[id] || 0;
   const amountText = ({ itemId, count }) => `${count} × ${itemName(itemId)}`;
-  const button = (label, kind, payload, disabled = false, main = false) => h('button', {
+  const button = (label, kind, payload, disabled = false, main = false, wear = null) => h('button', {
     type: 'button', disabled, class: main ? 'main' : '',
-    dataset: { key: [kind, payload.itemId || ''].join(':') },
+    dataset: { key: [kind, payload.itemId || ''].join(':'), ...(wear ? { wear } : {}) },
     onclick: () => onAct(kind, payload),
   }, label);
 
@@ -96,7 +101,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const { id: personId, role, text, gift, reputation } = conversation;
     return h('section.glim-village-card', {},
       h('p.glim-village-details', {}, [role, `Gemeinsamer Ruf ${reputation}`].filter(Boolean).join(' · ')),
-      h('p', {}, text),
+      h('p', { dataset: { talk: personId } }, addressText(text)),
       h('div.glim-village-actions', {},
         button('Reden', 'village.talk', { personId }, false, true),
         gift?.itemId ? button(`${itemName(gift.itemId)} schenken`, 'village.gift',
@@ -155,9 +160,12 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const { itemId, price, requiredReputation, locked } = offer;
     const buying = view === 'buy';
     const affordable = (data.coins ?? 0) >= price;
+    const wear = buying ? pieceOfItem(itemId) : null;
+    const worn = wear && wear.unlocks.every((key) => openKeys(data.records).has(key));
     const detail = locked ? `Ab Ruf ${requiredReputation}`
       : buying && !affordable ? 'Zu wenig Münzen'
-        : buying ? '' : `${itemCount(itemId)} im Inventar`;
+        : wear ? (worn ? 'Schon im Kleiderschrank' : 'Kleidung: im Figuren-Editor anziehen')
+          : buying ? '' : `${itemCount(itemId)} im Inventar`;
     const def = defOf(itemId);
     const icon = def ? h('span.glim-pan-sw', { 'aria-hidden': 'true', html: itemSvg(def), style: swatchStyle(def) }) : null;
     return button([
@@ -165,7 +173,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       h('span.glim-village-offer', {}, h('b', {}, itemName(itemId)), h('span', {}, coinsText(price)),
         detail ? h('small', {}, detail) : null),
     ], `shop.${view}`, { personId: data.shop.personId, itemId, count: 1 },
-    locked || (buying ? !affordable : itemCount(itemId) < 1));
+    locked || (buying ? !affordable : itemCount(itemId) < 1), false, wear ? (worn ? 'open' : 'new') : null);
   }
 
   function shopCard(shop) {
@@ -190,7 +198,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const after = festival.after;
     const visited = data.festivalParticipated && (!after || after.visited);
     return h('section.glim-village-card', { dataset: { festival: festival.id, after: String(!!after) } },
-      data.conversation ? h('h3', {}, festival.name) : null, h('p', {}, festival.description),
+      data.conversation ? h('h3', {}, festival.name) : null, h('p', {}, addressText(festival.description)),
       after ? h('p.glim-village-details', {}, after.visited ? `Gemeinsame Gabe erhalten: je ${amountText(after.gift)}`
         : `Gemeinsame Gabe: je ${amountText(after.gift)} für euch beide`) : null,
       visited ? h('p.glim-village-details', {}, 'Ihr habt bereits mitgefeiert.')

@@ -185,7 +185,7 @@ try {
   const gcases = [
     ['fremder Code', 'SZ1-dAbCdEfGh=', 'foreign'],
     ['Antwort statt Einladung', ansB, 'kind'],
-    ['Code einer anderen Fassung', invC.replace(/^GLIM\d+-/, 'GLIM9-'), 'version'],
+    ['Code einer anderen Fassung', invC.replace(/^GLIM\d+-/, 'GLIM99-'), 'version'],
   ];
   for (const [label, code, want] of gcases) {
     const r = await codeError(D, 'invite', code, 'join', want);

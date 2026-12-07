@@ -1,0 +1,565 @@
+{
+  "lindhain": {
+    "originalRevision": 10,
+    "first": {
+      "beforePlay": {
+        "revision": 10,
+        "content": 2
+      },
+      "placements": {
+        "altwald": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -11
+          ]
+        },
+        "daemmermoor": {
+          "origin": [
+            -36,
+            12,
+            16
+          ]
+        },
+        "himmelsinseln": {
+          "origin": [
+            22,
+            12,
+            -60
+          ]
+        },
+        "kammgebirge": {
+          "origin": [
+            13,
+            8,
+            32
+          ]
+        },
+        "spiegelsee": {
+          "origin": [
+            -12,
+            12,
+            32
+          ]
+        }
+      },
+      "content": 5,
+      "head": {
+        "worldId": "wt-5r4j6q331j4y5h",
+        "rev": 13,
+        "hash": "22e1d5c20eb4d7487a659a15967ddd3daf20ca989e21ea10cb715b7bea5ca3b9"
+      },
+      "anchors": [
+        {
+          "placeId": "altwald",
+          "id": "bruecke",
+          "kind": "path",
+          "pos": [
+            -23,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "eingang",
+          "kind": "door",
+          "pos": [
+            -17,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "schrein",
+          "kind": "door",
+          "pos": [
+            -34,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "story-stein",
+          "kind": "path",
+          "pos": [
+            -20,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "waechter",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-links",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            -1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-rechts",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            3
+          ]
+        }
+      ]
+    },
+    "second": {
+      "beforePlay": {
+        "revision": 14,
+        "content": 5,
+        "placement": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -11
+          ]
+        }
+      },
+      "placements": {
+        "altwald": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -11
+          ]
+        },
+        "daemmermoor": {
+          "origin": [
+            -36,
+            12,
+            16
+          ]
+        },
+        "himmelsinseln": {
+          "origin": [
+            22,
+            12,
+            -60
+          ]
+        },
+        "kammgebirge": {
+          "origin": [
+            13,
+            8,
+            32
+          ]
+        },
+        "spiegelsee": {
+          "origin": [
+            -12,
+            12,
+            32
+          ]
+        }
+      },
+      "content": 5,
+      "head": {
+        "worldId": "wt-5r4j6q331j4y5h",
+        "rev": 14,
+        "hash": "b1e78e66f4b358f9a646251e9a39f2924b6ef0b60880aad74565694f245de78d"
+      },
+      "anchors": [
+        {
+          "placeId": "altwald",
+          "id": "bruecke",
+          "kind": "path",
+          "pos": [
+            -23,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "eingang",
+          "kind": "door",
+          "pos": [
+            -17,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "schrein",
+          "kind": "door",
+          "pos": [
+            -34,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "story-stein",
+          "kind": "path",
+          "pos": [
+            -20,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "waechter",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-links",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            -1
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-rechts",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            3
+          ]
+        }
+      ]
+    },
+    "firstCauses": [
+      "sys.content",
+      "sys.map",
+      "sys.friendship"
+    ],
+    "secondCauses": []
+  },
+  "stall": {
+    "originalRevision": 46,
+    "first": {
+      "beforePlay": {
+        "revision": 46,
+        "content": 2
+      },
+      "placements": {
+        "altwald": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -5
+          ]
+        },
+        "daemmermoor": {
+          "origin": [
+            -36,
+            12,
+            18
+          ]
+        },
+        "himmelsinseln": {
+          "origin": [
+            22,
+            12,
+            -60
+          ]
+        },
+        "kammgebirge": {
+          "origin": [
+            13,
+            8,
+            32
+          ]
+        },
+        "spiegelsee": {
+          "origin": [
+            -12,
+            12,
+            32
+          ]
+        }
+      },
+      "content": 5,
+      "head": {
+        "worldId": "w-4pstall0000v2",
+        "rev": 49,
+        "hash": "a1b159650e2e2ea9a9f2402965daeec48b46101d0b9b5acb11b9f32008bf111e"
+      },
+      "anchors": [
+        {
+          "placeId": "altwald",
+          "id": "bruecke",
+          "kind": "path",
+          "pos": [
+            -23,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "eingang",
+          "kind": "door",
+          "pos": [
+            -17,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "schrein",
+          "kind": "door",
+          "pos": [
+            -34,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "story-stein",
+          "kind": "path",
+          "pos": [
+            -20,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "waechter",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-links",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            5
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-rechts",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            9
+          ]
+        }
+      ]
+    },
+    "second": {
+      "beforePlay": {
+        "revision": 50,
+        "content": 5,
+        "placement": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -5
+          ]
+        }
+      },
+      "placements": {
+        "altwald": {
+          "anchors": {},
+          "origin": [
+            -42,
+            11,
+            -5
+          ]
+        },
+        "daemmermoor": {
+          "origin": [
+            -36,
+            12,
+            18
+          ]
+        },
+        "himmelsinseln": {
+          "origin": [
+            22,
+            12,
+            -60
+          ]
+        },
+        "kammgebirge": {
+          "origin": [
+            13,
+            8,
+            32
+          ]
+        },
+        "spiegelsee": {
+          "origin": [
+            -12,
+            12,
+            32
+          ]
+        }
+      },
+      "content": 5,
+      "head": {
+        "worldId": "w-4pstall0000v2",
+        "rev": 50,
+        "hash": "967a6f46853effba63537a3a3811883d83680371c4f7dd686af6513066aa66ee"
+      },
+      "anchors": [
+        {
+          "placeId": "altwald",
+          "id": "bruecke",
+          "kind": "path",
+          "pos": [
+            -23,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "eingang",
+          "kind": "door",
+          "pos": [
+            -17,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "schrein",
+          "kind": "door",
+          "pos": [
+            -34,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "story-stein",
+          "kind": "path",
+          "pos": [
+            -20,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "waechter",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            7
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-links",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            5
+          ]
+        },
+        {
+          "placeId": "altwald",
+          "id": "wurzel-rechts",
+          "kind": "path",
+          "pos": [
+            -38,
+            20,
+            9
+          ]
+        }
+      ]
+    },
+    "firstCauses": [
+      "sys.content",
+      "sys.map",
+      "sys.friendship"
+    ],
+    "secondCauses": [],
+    "afterProlog": {
+      "story": {
+        "altwald": {
+          "done": [],
+          "step": "start"
+        },
+        "daemmermoor": {
+          "done": [],
+          "step": "start"
+        },
+        "finale": {
+          "done": [],
+          "step": "start"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [],
+          "step": "start"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [],
+          "step": "start"
+        }
+      },
+      "quest": {
+        "day": 2,
+        "stage": "completed"
+      },
+      "revision": 60
+    }
+  }
+}

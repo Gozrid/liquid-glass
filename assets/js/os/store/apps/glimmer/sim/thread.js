@@ -20,12 +20,25 @@
 //     Fehlt ctx.physics.raycast, wirft die Regel (wie eine fehlerhafte Regel, 8.4): die Simulation ändert nichts.
 //   thread.release {}   invalid (Nutzdaten nicht {}) · entfernt thread[actorId]; ohne Faden angenommen ohne Datensatz
 //
+// reviveRules = { 'thread.revive' }   (eingefroren, 7K · technik.md 16.8) Wiederbeleben mit dem Faden. Nicht in baseRules:
+//   die Partie ergänzt sie wie combatRules aus sim/creatures.js.
+//   thread.revive { actorId }   actorId = die gefallene Partnerin. Prüfreihenfolge:
+//     invalid       Nutzdaten nicht genau { actorId }, unbekannte Figur oder die eigene
+//     locked        kein records.ability.thread, die handelnde Figur ist selbst gefallen oder die Frist
+//                   COMBAT.REVIVE_WINDOW nach dem Fallen ist um (dann bleibt nur combat.wake)
+//     not_needed    die Partnerin ist nicht gefallen
+//     out_of_reach  Auge bis Körpermitte der Partnerin > THREAD_RANGE
+//     no_sight      wie bei thread.hold
+//     → fight[actorId] ohne down, Mut COMBAT.REVIVE_MUT ab jetzt, revived = { by, tick }; flush: true. Kraft und Gegenstände
+//       bleiben, die Figur steht an ihrem Ort wieder auf.
+//
 // knownItem(blocks, id)   aus content/items.js weitergereicht: sim/actions.js importiert nur ./x.js (Reinheitsprüfung 0b-s)
 //                         und prüft damit die Leiste (inventory.bar, technik.md 10.3).
 
 import { THREAD_RANGE, SIGHT_SLACK } from '../content/thread.js';
 import { eyeOf } from './movement.js';
 import { hasFields } from './building.js';
+import { COMBAT, fightOf } from './creatures.js';
 
 export { knownItem } from '../content/items.js';
 
@@ -54,5 +67,33 @@ export const threadRules = Object.freeze({
   'thread.release'(ctx, { actorId, payload }) {
     if (!hasFields(payload, [])) return INVALID;
     return Object.hasOwn(ctx.state.records.thread ?? {}, actorId) ? { records: [threadRecord(actorId, null)] } : {};
+  },
+});
+
+// 7K · Wiederbeleben mit dem Faden (technik.md 16.8)
+const HEART = 0.9;
+export const reviveRules = Object.freeze({
+  'thread.revive'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, ['actorId']) || typeof payload.actorId !== 'string') return INVALID;
+    const other = payload.actorId;
+    if (other === actorId || !Object.hasOwn(ctx.state.actors, other)) return INVALID;
+    const records = ctx.state.records ?? {};
+    const own = fightOf(records, actorId);
+    const fallen = fightOf(records, other);
+    const tick = ctx.state.clock.tick;
+    if (!records.ability?.thread || own?.down) return { reject: 'locked' };
+    if (!fallen?.down) return { reject: 'not_needed' };
+    if (tick > fallen.down.tick + COMBAT.REVIVE_WINDOW) return { reject: 'locked' };
+    const pos = ctx.state.actors[other].pos;
+    const target = [pos[0], pos[1] + HEART, pos[2]];
+    const eye = eyeOf(ctx.actor.pos, ctx.physics.BODY);
+    const dir = [target[0] - eye[0], target[1] - eye[1], target[2] - eye[2]];
+    const d = Math.hypot(...dir);
+    if (d > THREAD_RANGE) return { reject: 'out_of_reach' };
+    const raycast = ctx.physics?.raycast;
+    if (typeof raycast === 'function' && d > SIGHT_SLACK && raycast(ctx.world, eye, dir, d - SIGHT_SLACK)) return { reject: 'no_sight' };
+    const { down, hit, ...rest } = fallen;
+    const value = { ...rest, mut: COMBAT.REVIVE_MUT, at: tick, revived: { by: actorId, tick } };
+    return { flush: true, records: [{ collection: 'fight', id: other, value }] };
   },
 });

@@ -1,0 +1,25 @@
+{
+  "address": "http://127.0.0.1:8042",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "scenes": [
+    "7n"
+  ],
+  "sounds": [],
+  "steps": [
+    "Szene 7n",
+    "Szene 7n-dorf"
+  ],
+  "chromium": "159.0.8154.6",
+  "clock10": {
+    "rate": [
+      1.9984012789771903,
+      1.9990254750812704
+    ],
+    "labels": [
+      "06:16",
+      "06:16"
+    ]
+  }
+}

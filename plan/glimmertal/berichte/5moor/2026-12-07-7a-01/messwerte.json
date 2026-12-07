@@ -1,0 +1,30 @@
+{
+  "regular": {
+    "story": {
+      "done": [
+        "start",
+        "moorlichter",
+        "waechterin",
+        "gabe"
+      ],
+      "step": "frei"
+    },
+    "ability": {
+      "from": "daemmermoor"
+    }
+  },
+  "peaceful": {
+    "story": {
+      "done": [
+        "start",
+        "moorlichter",
+        "waechterin",
+        "gabe"
+      ],
+      "step": "frei"
+    },
+    "ability": {
+      "from": "daemmermoor"
+    }
+  }
+}

@@ -60,6 +60,9 @@ test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 const tmod = (rel) => pathToFileURL(path.join(TMP, 'glimmer', rel)).href;
 
 const R = await import(tmod('content/recipes.js'));
+// 7M: manche Rezepte öffnet erst der Ruf im Dorf (friendRecipeLock). Die Prüfung „jedes Rezept einmal“ gibt dafür den nötigen Ruf.
+const { FRIEND_UNLOCKS } = await import(tmod('content/people/unlocks.js'));
+const FRIEND_REP = Object.fromEntries(FRIEND_UNLOCKS.filter((u) => u.kind === 'recipe').map((u) => [u.personId, { value: u.reputation }]));
 const { ITEMS, itemDef } = await import(tmod('content/items.js'));
 const { createBlocks } = await import(tmod('content/blocks.js'));
 const { createSimulation, baseRules } = await import(tmod('sim/actions.js'));
@@ -87,9 +90,11 @@ const json = (v) => JSON.stringify(canon(v));
 const AT = {
   workbench: [5, 1, 1], oven: [5, 1, 2], stove: [5, 1, 3], forge: [5, 1, 4], loom: [5, 1, 5], barrel: [5, 1, 6],
   crate: [1, 1, 5], farBench: [11, 1, 11], farCrate: [11, 1, 10], farBarrel: [10, 1, 11], outside: [100, 1, 1],
+  table: [3, 1, 1],   // 7G: gemeinsames Essen gilt am selben Tisch (technik.md 16.5)
 };
 const PLACED = { workbench: 'block.workbench', oven: 'block.oven', stove: 'block.stove', forge: 'block.forge', loom: 'block.loom',
-  barrel: 'block.barrel', crate: 'block.crate', farBench: 'block.workbench', farCrate: 'block.crate', farBarrel: 'block.barrel' };
+  barrel: 'block.barrel', crate: 'block.crate', farBench: 'block.workbench', farCrate: 'block.crate', farBarrel: 'block.barrel',
+  table: 'block.table' };
 const EDITS = (() => {
   const out = [];
   for (let z = 0; z < 12; z++) for (let x = 0; x < 12; x++) out.push({ pos: [x, 0, z], blockId: 'block.stone' });
@@ -177,7 +182,7 @@ for (const r of R.RECIPES) for (const id of Object.keys(r.out)) MADE_BY.set(id, 
 
 test('Tabellen: Werkzeuge wie im Basis-Commit, Kennungen eindeutig, mindestens 30 Rezepte', () => {
   const names = ['Holzhacke', 'Kupferhacke', 'Eisenhacke', 'Glimmerhacke', 'Holzkanne', 'Kupferkanne', 'Eisenkanne', 'Glimmerkanne'];
-  assert.deepEqual(R.GOODS.slice(0, 8).map((g) => [g.id, g.name, g.kind]), R.TOOLS.map((t, i) => [t.id, names[i], 'tool']));
+  assert.deepEqual(R.GOODS.slice(0, 8).map((g) => [g.id, g.name, g.kind]), R.TOOLS.slice(0, 8).map((t, i) => [t.id, names[i], 'tool']));  // 7G hängt Spitzhacke und Axt an
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length, 'Gegenstände eindeutig, auch mit der Ersatztabelle');
   for (const g of R.GOODS) {
     assert.ok(Object.isFrozen(g) && (g.kind === 'tool' || Object.isFrozen(g.color)), g.id);
@@ -240,7 +245,9 @@ test('Umfang aus 11.5: Barren, Werkzeuge, Stoff, Futter, Stationen und Einrichtu
   one('item.ingot.copper', 'oven', 'block.ore_copper');
   one('item.ingot.iron', 'oven', 'block.ore_iron');
   for (const tier of ['copper', 'iron']) for (const kind of ['hoe', 'can']) assert.ok(by(`item.tool.${kind}.${tier}`).some((r) => r.station === 'forge'), `${kind} ${tier}`);
-  for (const id of ['item.tool.hoe.wood', 'item.tool.can.wood', 'item.tool.hoe.glimmer', 'item.tool.can.glimmer']) assert.equal(by(id).length, 0, `${id}: kein Rezept`);
+  // 7G (technik.md 16.5): Die Glimmerstufe entsteht jetzt an der Schmiede, Holzhacke und -kanne bleiben ohne Rezept.
+  for (const id of ['item.tool.hoe.wood', 'item.tool.can.wood']) assert.equal(by(id).length, 0, `${id}: kein Rezept`);
+  for (const kind of ['hoe', 'can']) assert.ok(by(`item.tool.${kind}.glimmer`).some((r) => r.station === 'forge'), `${kind} glimmer`);
   one('item.cloth', 'loom', 'item.wool');
   one('item.feed', null, 'item.crop.wheat');
   assert.ok(by('block.workbench').some((r) => r.station === null), 'Werkbank von Hand');
@@ -253,9 +260,9 @@ test('Umfang aus 11.5: Barren, Werkzeuge, Stoff, Futter, Stationen und Einrichtu
 const sellOf = (id) => itemDef(id)?.sell ?? null;
 const valueOf = (recipe) => Object.entries(recipe.in).reduce((s, [id, n]) => (s === null || sellOf(id) === null ? null : s + sellOf(id) * n), 0);
 
-test('16 Gerichte aus Ernte und Tierprodukten: energy 15 bis 60, teurere Zutaten geben mehr', () => {
-  assert.equal(FOODS.length, 16);
-  assert.equal(new Set(FOODS.map((f) => f.name)).size, 16, 'eigene Namen');
+test('Gerichte aus Ernte und Tierprodukten (16, seit 7G 40): energy 15 bis 60, teurere Zutaten geben mehr', () => {
+  assert.equal(FOODS.length, 40);
+  assert.equal(new Set(FOODS.map((f) => f.name)).size, 40, 'eigene Namen');
   const dishes = [];
   for (const f of FOODS) {
     assert.ok(Number.isSafeInteger(f.energy) && f.energy >= 15 && f.energy <= 60, `${f.id}: energy ${f.energy}`);
@@ -305,8 +312,11 @@ test('Herstellbarkeit: jedes Rezept aus dem, was der Hof hergibt (Eisenerz erst 
     return done;
   };
   const farm = reach([...FARM_RAW, ...NATURE]);
-  assert.deepEqual(R.RECIPES.filter((r) => !farm.has(r.id)).map((r) => r.id), ['recipe.ingot.iron', 'recipe.tool.hoe.iron', 'recipe.tool.can.iron']);
-  const all = reach([...FARM_RAW, ...NATURE, 'block.ore_iron']);
+  // 7G: Eisen- und Glimmerstufe brauchen Eisen- bzw. Glimmererz (Läden oder Vorkommen, geprüft in unit/7g.test.mjs).
+  assert.deepEqual(R.RECIPES.filter((r) => !farm.has(r.id)).map((r) => r.id), ['recipe.ingot.iron', 'recipe.tool.hoe.iron', 'recipe.tool.can.iron',
+    'recipe.tool.pick.iron', 'recipe.tool.axe.iron', 'recipe.ingot.glimmer', 'recipe.tool.hoe.glimmer', 'recipe.tool.can.glimmer',
+    'recipe.tool.pick.glimmer', 'recipe.tool.axe.glimmer']);
+  const all = reach([...FARM_RAW, ...NATURE, 'block.ore_iron', 'block.ore_glimmer']);
   assert.equal(all.size, R.RECIPES.length);
 });
 
@@ -368,7 +378,7 @@ test('craft.make: count, von Hand mit beliebigem pos, neue Posten auf die Leiste
 
 test('jedes Rezept einmal herstellen: Zutaten genau verbraucht, Ergebnis genau erhalten', () => {
   for (const r of R.RECIPES) {
-    const h = host({ records: { ...inventory({ ...r.in }), villageQuest: { hedda: { stage: 'completed', day: 1 } } }, day: 3 });
+    const h = host({ records: { ...inventory({ ...r.in }), villageQuest: { hedda: { stage: 'completed', day: 1 } }, villageReputation: FRIEND_REP }, day: 3 });
     const pos = r.station ? AT[r.station] : undefined;
     if (!r.days) {
       h.ok('a', 'craft.make', { recipeId: r.id, ...(pos ? { pos } : {}) });
@@ -450,7 +460,7 @@ test('food.eat: Ablehnungen in Reihenfolge, Energie und Mahlzeit', () => {
   h.ok('a', 'food.eat', { itemId: SOUP });
   assert.deepEqual(h.records('energy').a, { value: 50 + soupEnergy(), max: 100 });
   assert.deepEqual(h.inv('a'), { [SOUP]: 1, 'item.crop.carrot': 1 });
-  assert.deepEqual(h.records('meal'), { a: { tick, day: 1 } });
+  assert.deepEqual(h.records('meal'), { a: { tick, day: 1, table: AT.table.join(',') } });   // 7G: Tisch in Reichweite
   h.replay();
 });
 
@@ -483,19 +493,22 @@ test('gemeinsames Essen gibt beiden einmal am Tag den Bonus', () => {
   h.replay();
 });
 
-test('gemeinsames Essen: höchstens 600 Schritte und 4 Blöcke', () => {
+test('gemeinsames Essen: höchstens 600 Schritte, am selben Tisch (7G statt 4 Blöcken Abstand)', () => {
   const now = tickAt(1, 8);
+  const TABLE = AT.table.join(',');
   const base = (meal, pos) => host({
     pos, records: { inventory: { a: { items: { [SOUP]: 1 } } }, energy: { a: { value: 10, max: 100 }, b: { value: 10, max: 100 } }, meal: { b: meal } },
   });
   const bonus = (h) => { h.ok('a', 'food.eat', { itemId: SOUP }); return h.records('energy').b.value - 10; };
   assert.equal(SHARED_WINDOW, 600);
-  assert.equal(bonus(base({ tick: now - 600, day: 1 })), SHARED_BONUS, 'genau 600 Schritte');
-  assert.equal(bonus(base({ tick: now - 601, day: 1 })), 0, '601 Schritte');
-  assert.equal(bonus(base({ tick: now - 10, day: 1 }, { a: [3.5, 1, 3.5], b: [7.5, 1, 3.5] })), SHARED_BONUS, 'genau 4 Blöcke');
-  assert.equal(bonus(base({ tick: now - 10, day: 1 }, { a: [3.5, 1, 3.5], b: [7.6, 1, 3.5] })), 0, 'weiter als 4 Blöcke');
-  assert.equal(bonus(base({ tick: now - 10, day: 1, shared: 1 })), 0, 'b hatte heute schon den Bonus');
-  assert.equal(bonus(base({ tick: now - 10, day: 0, shared: 0 })), SHARED_BONUS, 'Bonus vom Vortag zählt nicht');
+  assert.equal(bonus(base({ tick: now - 600, day: 1, table: TABLE })), SHARED_BONUS, 'genau 600 Schritte');
+  assert.equal(bonus(base({ tick: now - 601, day: 1, table: TABLE })), 0, '601 Schritte');
+  assert.equal(bonus(base({ tick: now - 10, day: 1, table: TABLE }, { a: [3.5, 1, 3.5], b: [9.5, 1, 9.5] })), SHARED_BONUS, 'b steht nicht mehr dabei, hat aber am Tisch gegessen');
+  assert.equal(bonus(base({ tick: now - 10, day: 1, table: TABLE }, { a: [10.5, 1, 10.5], b: [2.5, 1, 2.5] })), 0, 'a erreicht keinen Tisch');
+  assert.equal(bonus(base({ tick: now - 10, day: 1 })), 0, 'b aß ohne Tisch');
+  assert.equal(bonus(base({ tick: now - 10, day: 1, table: '9,1,9' })), 0, 'b aß an einem anderen Tisch');
+  assert.equal(bonus(base({ tick: now - 10, day: 1, table: TABLE, shared: 1 })), 0, 'b hatte heute schon den Bonus');
+  assert.equal(bonus(base({ tick: now - 10, day: 0, table: TABLE, shared: 0 })), SHARED_BONUS, 'Bonus vom Vortag zählt nicht');
 });
 
 // ---------------------------------------------------------------------------

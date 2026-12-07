@@ -1,0 +1,114 @@
+     Szene 7k
+OK   „Friedlich“ aus: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   Herstellen workbench: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Werkbank gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Herstellen weapon.staff: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Werkbank von Hand, Wanderstab an der Werkbank, Stab in der Hand
+OK   Wurzelwächter steht auf beiden Geräten als Figur — [-37.5,20,1.5]
+OK   Treffer am Wächter: genau ein Klang je Gerät (story.strike) — [1,1]
+OK   Wächter mit „Abbauen“ getroffen (strikeOf → story.strike), Hinweis „Schlagen · Wurzelwächter“, Treffer auf beiden Geräten — [1,1]
+OK   „Friedlich“ an: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   bei „Friedlich“ kein Treffer: keine Aktion, Hinweis aufs Tagebuch — Meldung „Im friedlichen Spiel löst ihr den Wächter im Tagebuch.“
+OK   „Friedlich“ aus: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   nachts ohne Licht erscheint ein Schatten auf beiden Geräten — schatten.12680.0
+OK   Mut-Anzeige reagiert auf die Berührung — {"glimCourage":"","value":"4","max":"5","low":"false","text":"Mut"}
+OK   Berührung klingt auf beiden Geräten — [1,1]
+OK   Schlag mit dem Stab angenommen (Treffer), Hinweis „Schlagen · Schatten“, genau ein Klang je Gerät — [[1,0],[1,0]]
+OK   Schlag mit dem Stab angenommen (Schatten vergeht), Hinweis „Schlagen · Schatten“, genau ein Klang je Gerät — [[0,1],[0,1]]
+OK   ein Schlag mit dem Stab vertreibt den Schatten, er lässt einen Glimmerfunken — Funken 1
+OK   Gefallen: Karte auf dem eigenen Gerät, Hinweis auf dem anderen — ["HingefallenDie andere kann dich mit dem Glimmerfaden wieder aufhelfen · noch 30 s","Die andere ist gefallen – hol sie mit dem Faden (T) · 30 s"]
+OK   Wiederbeleben mit dem Faden: genau ein Klang je Gerät (combat.revive) — [1,1]
+OK   die andere holt sie mit dem Faden zurück (auf beiden Geräten) — [{"by":"p-16262d0a0c5z4v","tick":13613},{"by":"p-16262d0a0c5z4v","tick":13613}]
+OK   nach der Frist wacht die Figur zu Hause auf: Startplatz, Kraft −15, ein Klang je Gerät — {"home":[-0.5,20,-2.5],"near":0,"kraft":79,"kraftAfter":64,"wakes":[1,1]}
+OK   „Friedlich“ an: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   „Friedlich“ lässt alle Wesen vergehen, die Mut-Anzeige verschwindet
+     Szene 7n
+OK   neue Welt mit Tageslänge 10 auf beiden Geräten — [10,10]
+OK   Uhr der Welt läuft auf beiden Geräten gleich und schneller als bei 14 (Spielminuten je Sekunde) — {"rate":["2.00","2.00"],"labels":["06:16","06:16"]}
+OK   beide geben sich Namen, beide Geräte kennen sie — [["Lena","Tom"],["Lena","Tom"]]
+OK   Name über der Partnerin: A sieht „Tom“, B sieht „Lena“ — ["Tom","Lena"]
+OK   gesperrtes Stück (Strickjacke) lässt sich nicht anziehen, der Editor nennt die Herkunft — {"before":"hemd","after":"hemd","lock":"locked","hintText":"Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle."}
+     Szene 7n-dorf
+OK   gekauftes Kleidungsstück (Weste) lässt sich anziehen, auf beiden Geräten — ["weste","weste"]
+OK   Dorfgespräch spricht die Figur mit Namen an (pim) — Lena! Ich kann bis zur anderen Seite vom Platz laufen, ohne eine Fuge zu treffen. Heute zähle ich Anläufe als Übung.
+     Szene 7b
+OK   Herstellen workbench: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Werkbank gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Werkbank gesetzt: auf beiden Geräten gesetzt
+OK   Werkbank gegliedert: Gruppenreihe über den Rezepten — all, nature, build, color, furniture, light, item
+OK   Herstellen plaster.yellow: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Herstellen chair: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Herstellen clock: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Herstellen candle: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   gelber Putz gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   gelber Putz gesetzt: auf beiden Geräten gesetzt
+OK   Stuhl gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Stuhl gesetzt: auf beiden Geräten gesetzt
+OK   Kerze gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Kerze gesetzt: auf beiden Geräten gesetzt
+OK   Uhr gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Uhr gesetzt: auf beiden Geräten gesetzt
+OK   Uhr beim Benutzen: Zeit, Tag und Jahreszeit — {"hint":"Uhr ablesen","status":"13:34 Uhr, Mittag · Tag 1 · 1. Frühling, Jahr 1"}
+OK   Kerze leuchtet nachts auf beiden Geräten (Lichtfeld über der Kerze) — [7,7]
+OK   Touch hochkant: Gruppe „Möbel“ per Tippen, nur Möbel-Rezepte, Ziele ≥ 44 px, kein waagrechter Überlauf — {"n":24,"small":[],"overflow":false}
+OK   Touch quer: kein waagrechter Überlauf, letztes Rezept der Gruppe erreichbar — {"overflowQ":false,"picked":"recipe:recipe.tiled_stove"}
+     Szene 7g
+OK   ohne Kraft: Abbauen abgelehnt (no_energy), das HUD nennt den Grund, der Block bleibt auf beiden Geräten — {"res":{"actionId":30,"accepted":false,"reason":"no_energy","rev":83},"status":"Dafür fehlt dir die Kraft – iss etwas oder schlaf dich aus.","sameBlock":["block.gravel","block.gravel"]}
+OK   Tisch gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Tisch gesetzt: auf beiden Geräten gesetzt
+OK   Goldtee am Tisch: „Benutzen“ isst am Tisch (food.eat mit pos) — {"kind":"food.eat","payload":{"itemId":"item.food.golden_tea","pos":[-5,20,34]},"verb":"Essen","what":"Goldtee"}
+OK   Goldtee am Tisch: genau ein Klang je Gerät (food.eat) — [1,1]
+OK   Stärke „Eigenes Licht“ auf beiden Geräten — [{"kind":"light","until":18244},{"kind":"light","until":18244}]
+OK   HUD zeigt die laufende Stärke mit Restzeit — {"glimBuff":"","kind":"light","left":"240","text":"Eigenes Licht · 4:00"}
+OK   Kohlrouladen am selben Tisch: „Benutzen“ isst am Tisch (food.eat mit pos) — {"kind":"food.eat","payload":{"itemId":"item.food.cabbage_rolls","pos":[-5,20,34]},"verb":"Essen","what":"Kohlrouladen"}
+OK   Kohlrouladen am selben Tisch: genau ein Klang je Gerät (food.eat) — [1,1]
+OK   gemeinsam am selben Tisch gegessen: beide bekommen den Bonus, auf beiden Geräten — {"p-16262d0a0c5z4v":{"day":1,"shared":1,"table":"-5,20,34","tick":13444},"p-206w481k0m5m6s":{"day":1,"shared":1,"table":"-5,20,34","tick":13457}}
+OK   Stärke „Ausdauer“ bei der anderen — stamina
+OK   Licht der Stärke an der Figur auf beiden Geräten (Punktlicht Reichweite 12 statt des schwachen eigenen Lichts) — [{"pos":[-4.494395669370855,21.15,36.186620075686],"radius":12,"strength":0.9},{"pos":[-4.494395669370855,21.15,36.186620075686],"radius":12,"strength":0.9}]
+OK   die Meldung „fehlt die Kraft“ blendet nach kurzer Zeit aus — (keine Meldung)
+     Szene 7m
+OK   besuchte Flächen (mapSeen) auf beiden Geräten gleich — 96
+OK   Karte im Tagebuch mit Geländebild (Maler fertig)
+OK   Welt ohne Wildnis (Generator 1): kein Reiter „Inschriften“ — false
+OK   Markierung setzen: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   Markierung auf beiden Geräten — [{"by":"p-16262d0a0c5z4v","id":"m83","name":"Pilze am Bach","pos":[-15,20,3],"tick":6242}]
+OK   die andere sieht die Markierung in ihrer Liste — Eigene Markierungen1 von 16Tippe auf die Karte, um eine Stelle zu wählen, oder nimm deine Position.NameMarkierung setzenAn meiner Position1Pilze am Bach-15 / 20 / 334 Blöcke Richtung Norden · gesetzt von der anderen, Tag 1UmbenennenEntfernen
+OK   Markierung umbenennen: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   umbenannt auf beiden Geräten
+OK   Rezept der Freundschaft ohne Ruf gesperrt (Satz für die Werkbank) — Rezept ab gemeinsamem Ruf 7 bei Anselm.
+OK   Steinhälften leuchten nah beieinander auf beiden Geräten — [1,1]
+     Szene 7f
+OK   Kanne füllen („Kanne füllen“): genau ein Klang je Gerät (can.fill) — [1,1]
+OK   Hacken („Hacken“): genau ein Klang je Gerät (farm.till) — [1,1]
+OK   Hacken („Hacken“): genau ein Klang je Gerät (farm.till) — [1,1]
+OK   Hacken („Hacken“): genau ein Klang je Gerät (farm.till) — [1,1]
+OK   Radieschen säen („Säen · Radieschensaat“): genau ein Klang je Gerät (farm.sow) — [1,1]
+OK   Kirschsetzling setzen („Säen · Kirschsetzling“): genau ein Klang je Gerät (farm.sow) — [1,1]
+OK   Glimmerbeere säen („Säen · Glimmerbeersaat“): genau ein Klang je Gerät (farm.sow) — [1,1]
+OK   Radieschen düngen („Düngen · Radieschen“): genau ein Klang je Gerät (farm.fertilize) — [1,1]
+OK   Glimmerbeere düngen („Düngen · Glimmerbeere“): genau ein Klang je Gerät (farm.fertilize) — [1,1]
+OK   Gießen („Gießen“): genau ein Klang je Gerät (farm.water) — [1,1]
+OK   Gießen („Gießen“): genau ein Klang je Gerät (farm.water) — [1,1]
+OK   Gießen („Gießen“): genau ein Klang je Gerät (farm.water) — [1,1]
+OK   Radieschen, Kirschsetzling und Glimmerbeere gesät, Radieschen und Glimmerbeere gedüngt, auf beiden Geräten — [["crop.radish","crop.cherry","crop.glimmerberry"],["crop.radish","crop.cherry","crop.glimmerberry"]]
+     Gießen -8,19,37: heute schon nass (Feld nass am Tag 1)
+     Gießen -8,19,41: heute schon nass (Feld nass am Tag 1)
+     Gießen -10,19,39: heute schon nass (Feld nass am Tag 1)
+OK   Radieschen ernten („Ernten · Radieschen“): genau ein Klang je Gerät (farm.harvest) — [1,1]
+OK   Radieschen am Morgen von Tag 3 reif und geerntet — 0 → 1
+     Gießen -8,19,37: {"u":{"kind":"farm.sow","payload":{"pos":[-8,19,37],"itemId":"item.seed.carrot"},"verb":"Säen","what":"Möhrensaat"},"hit":[-8,19,37]}
+OK   Gießen („Gießen“): genau ein Klang je Gerät (farm.water) — [1,1]
+OK   Gießen („Gießen“): genau ein Klang je Gerät (farm.water) — [1,1]
+OK   Radieschen (neue Pflanze) gesät, gedüngt und geerntet
+OK   Kirschsetzling wächst auf beiden Geräten — {"by":"p-16262d0a0c5z4v","days":3,"id":"crop.cherry","sown":6671}
+OK   Glimmerbeere nach dem Finale reif — {"by":"p-16262d0a0c5z4v","days":6,"fertilized":true,"id":"crop.glimmerberry","ripe":true,"sown":6685}
+OK   nachts wartet ein wildes Glimmerwesen über der Glimmerbeere, auf beiden Geräten — [{"id":"pet.fox","key":"wild:-10,19,39"},{"id":"pet.fox","key":"wild:-10,19,39"}]
+OK   Glimmerwesen aufnehmen („Anbieten · Glimmerbeere für Funkelfuchs“): genau ein Klang je Gerät (pet.adopt) — [1,1]
+OK   das Glimmerwesen gehört der Figur und folgt ihr, auf beiden Geräten — [{"kind":"pet.fox","mood":3,"since":4},{"kind":"pet.fox","mood":3,"since":4}]
+OK   Glimmerwesen streicheln (die andere) („Streicheln · Funkelfuchs“): genau ein Klang je Gerät (pet.pet) — [1,1]
+OK   Streicheln hebt die Laune, auf beiden Geräten — [{"kind":"pet.fox","mood":4,"petted":4,"since":4},{"kind":"pet.fox","mood":4,"petted":4,"since":4}]
+OK   Mitbringsel nehmen („Mitbringsel nehmen · Rhabarbersaat“): genau ein Klang je Gerät (farm.harvest) — [1,1]
+OK   Mitbringsel am Morgen von Tag 5 genommen (item.seed.rhubarb × 2) — 0 → 2
+OK   ein Mitbringsel liegt bereit und lässt sich nehmen
+Konsole: nichts Unerwartetes
+== 101 bestanden, 0 fehlgeschlagen

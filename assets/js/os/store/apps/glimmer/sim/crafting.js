@@ -27,30 +27,69 @@
 //     invalid · no_station (checkTarget scheitert oder dort steht keine Station aus STATIONS)
 //     · nothing_there (kein Auftrag, oder der Auftrag gehört zu einer anderen Station) · not_ready (heute < ready)
 //     → inventory (out des Rezepts), station[pos] entfällt
-//   food.eat { itemId }
-//     invalid (Felder, kein Gegenstand der Art 'food' mit energy) · no_material · full (Energie ist voll)
-//     → energy (restore um energy des Gerichts), inventory, meal[actorId] = { tick, day }.
-//       Gemeinsames Essen: hat die andere Figur vor höchstens SHARED_WINDOW Schritten gegessen (meal.tick), steht sie
-//       höchstens SHARED_DISTANCE Blöcke entfernt (Fußpunkte) und hat keine der beiden heute schon den Bonus erhalten,
-//       erhalten beide SHARED_BONUS Energie dazu und meal.shared = heute. Datensätze nach Sammlung, dann Figur sortiert.
+//   food.eat { itemId, pos? }
+//     invalid (Felder, kein Gegenstand der Art 'food' mit energy, pos keine ganze Zelle) · no_material
+//     · full (Energie ist voll und das Gericht hat keine Stärke; 7G: ein Gericht mit Stärke darf man auch satt essen)
+//     → energy (restore um energy des Gerichts), inventory, meal[actorId] = { tick, day, table? }.
+//       7G · Tisch: pos darf einen block.table in Reichweite nennen. Sonst gilt der nächste Tisch in Reichweite
+//       (checkTarget, Abstand zum Auge, bei Gleichstand y, z, x). meal.table = 'x,y,z' dieses Tischs, ohne Tisch fehlt es.
+//       Gemeinsames Essen (7G, technik.md 16.5): hat die andere Figur vor höchstens SHARED_WINDOW Schritten am selben
+//       Tisch gegessen (meal.tick, meal.table) und hat keine der beiden heute schon den Bonus erhalten, erhalten beide
+//       SHARED_BONUS Energie dazu und meal.shared = heute. Ohne Tisch gibt es das Gericht ohne Bonus.
+//       7G · Stärke: trägt das Gericht buff { kind, ticks }, gilt buff[actorId] = { kind, until: Uhr + ticks }. Eine Stärke
+//       je Figur, die neuere ersetzt die ältere. Ein Gericht ohne Stärke lässt den Datensatz stehen.
+//       Datensätze nach Sammlung, dann Figur sortiert.
 //
-// SHARED_WINDOW = 600 · SHARED_DISTANCE = 4 · SHARED_BONUS = 5 · MAX_COUNT = 20
+// SHARED_WINDOW = 600 · SHARED_DISTANCE = 4 (seit 7G ohne Wirkung, bleibt für Aufrufer) · SHARED_BONUS = 5 · MAX_COUNT = 20
+// TABLE = 'block.table'
+// buffOf(records, actorId, tick) → { kind, until } oder null   (aus content/recipes.js weitergereicht)
+// BUFF_LIGHT = { radius, strength }   Punktlicht einer Figur mit Stärke 'light' für die Darstellung (play.js, OWN_GLOW-Form)
+// buffLight(records, actorId, tick) → BUFF_LIGHT oder null
+// tableOf(ctx, pos?) → 'x,y,z' des Tischs, an dem die handelnde Figur isst, oder null
 
 import { checkTarget, hasFields, isCell } from './actions.js';
 import { inventoryOf, take, give, toBar, inventoryRecord } from './inventory.js';
 import { dayOf, energyOf, restore } from './clock.js';
-import { recipeLock, recipeOf, stationOf, stationBlock } from '../content/recipes.js';
+import { recipeLock, recipeOf, stationOf, stationBlock, buffOf } from '../content/recipes.js';
 import { itemDef } from '../content/items.js';
+import { eyeOf } from './movement.js';
+import { friendRecipeLock } from './village.js';   // 7M: Rezepte, die erst die Freundschaft öffnet
 
+export { buffOf };
 export const SHARED_WINDOW = 600;
 export const SHARED_DISTANCE = 4;
 export const SHARED_BONUS = 5;
 export const MAX_COUNT = 20;
+export const TABLE = 'block.table';
+export const BUFF_LIGHT = Object.freeze({ radius: 12, strength: 0.9 });
+
+/** Punktlicht für eine Figur mit der Stärke 'light' (Darstellung, beide Geräte), sonst null. */
+export const buffLight = (records, actorId, tick) => (buffOf(records, actorId, tick)?.kind === 'light' ? BUFF_LIGHT : null);
+
+/** Der Tisch, an dem die handelnde Figur isst: pos, wenn dort ein Tisch in Reichweite steht, sonst der nächste in Reichweite. */
+export function tableOf(ctx, pos = null) {
+  const isTable = (p) => !checkTarget(ctx, p) && ctx.world.getBlock(...p) === TABLE;
+  if (isCell(pos) && isTable(pos)) return key(pos);
+  const eye = eyeOf(ctx.actor.pos, ctx.physics.BODY);
+  const r = Math.ceil(ctx.config.reach);
+  const [ex, ey, ez] = eye.map(Math.floor);
+  let best = null, bestD = Infinity;
+  for (let y = ey - r; y <= ey + r; y++) {
+    for (let z = ez - r; z <= ez + r; z++) {
+      for (let x = ex - r; x <= ex + r; x++) {
+        const p = [x, y, z];
+        if (!isTable(p)) continue;
+        const d = Math.hypot(x + 0.5 - eye[0], y + 0.5 - eye[1], z + 0.5 - eye[2]);
+        if (d < bestD) { best = p; bestD = d; }
+      }
+    }
+  }
+  return best ? key(best) : null;
+}
 
 const INVALID = Object.freeze({ reject: 'invalid' });
 const key = (pos) => pos.join(',');
 const stationRecord = (pos, value) => ({ collection: 'station', id: key(pos), value });
-const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const byRecord = (a, b) => (a.collection < b.collection ? -1 : a.collection > b.collection ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 /** Zutaten n-mal abziehen. null, wenn eine nicht reicht. */
@@ -83,7 +122,7 @@ export const craftRules = Object.freeze({
     if (!Number.isSafeInteger(count) || count < 1 || count > MAX_COUNT) return INVALID;
     const recipe = recipeOf(payload.recipeId);
     if (!recipe || recipe.days) return { reject: 'unknown_recipe' };
-    if (recipeLock(recipe.id, ctx.state.records)) return { reject: 'recipe_locked' };
+    if (recipeLock(recipe.id, ctx.state.records) || friendRecipeLock(recipe.id, ctx.state.records)) return { reject: 'recipe_locked' };
     if (recipe.station !== null && !(aimed && atStation(ctx, payload.pos, recipe.station))) return { reject: 'no_station' };
     const left = takeAll(inventoryOf(ctx.state, actorId), recipe.in, count);
     if (!left) return { reject: 'no_material' };
@@ -128,32 +167,35 @@ export const craftRules = Object.freeze({
 
   /** Ein Gericht essen. Zusammen essen gibt beiden einmal am Tag etwas mehr. */
   'food.eat'(ctx, { actorId, payload }) {
-    if (!hasFields(payload, ['itemId'])) return INVALID;
+    if (!hasFields(payload, ['itemId'], ['pos'])) return INVALID;
+    if (Object.hasOwn(payload, 'pos') && !isCell(payload.pos)) return INVALID;
     const def = typeof payload.itemId === 'string' ? itemDef(payload.itemId) : null;
     if (def?.kind !== 'food' || !(def.energy > 0)) return INVALID;
     const left = take(inventoryOf(ctx.state, actorId), def.id, 1);
     if (!left) return { reject: 'no_material' };
     const { value, max } = energyOf(ctx.state, actorId);
-    if (value >= max) return { reject: 'full' };
+    const buff = def.buff && Number.isSafeInteger(def.buff.ticks) && def.buff.ticks > 0 ? def.buff : null;
+    if (value >= max && !buff) return { reject: 'full' };
 
     const tick = ctx.state.clock.tick;
     const today = dayOf(ctx.state);
     const meals = ctx.state.records?.meal ?? {};
     const mine = meals[actorId] ?? null;
-    const me = ctx.state.actors[actorId];
-    const partner = mine?.shared === today ? null : Object.keys(ctx.state.actors).sort().find((id) => {
+    const table = tableOf(ctx, payload.pos ?? null);
+    const partner = !table || mine?.shared === today ? null : Object.keys(ctx.state.actors).sort().find((id) => {
       const m = meals[id];
-      if (id === actorId || !m || m.shared === today) return false;
+      if (id === actorId || !m || m.shared === today || m.table !== table) return false;
       const age = tick - m.tick;
-      return age >= 0 && age <= SHARED_WINDOW && dist(ctx.state.actors[id].pos, me.pos) <= SHARED_DISTANCE;
+      return age >= 0 && age <= SHARED_WINDOW;
     }) ?? null;
 
     const keep = Number.isSafeInteger(mine?.shared) ? { shared: mine.shared } : {};
     const records = [
       restore(ctx.state, actorId, def.energy + (partner ? SHARED_BONUS : 0)),
       inventoryRecord(actorId, left),
-      { collection: 'meal', id: actorId, value: { tick, day: today, ...keep, ...(partner ? { shared: today } : {}) } },
+      { collection: 'meal', id: actorId, value: { tick, day: today, ...(table ? { table } : {}), ...keep, ...(partner ? { shared: today } : {}) } },
     ];
+    if (buff) records.push({ collection: 'buff', id: actorId, value: { kind: buff.kind, until: tick + buff.ticks } });
     if (partner) {
       records.push(restore(ctx.state, partner, SHARED_BONUS));
       records.push({ collection: 'meal', id: partner, value: { ...meals[partner], shared: today } });

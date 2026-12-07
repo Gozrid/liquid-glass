@@ -182,8 +182,8 @@ try {
   t.check('beide Profile laden die App aus dem Store', installs.every(Boolean));
   await newWorld(A, 'Hofjahr im Prüftor');
   await join('neue Welt über Lobbycodes verbunden');
-  t.check('Store und Netz verwenden Fassung 0.95 und Protokoll 8',
-    VERSIONS.app === '0.95' && VERSIONS.protocol === 8 && (await catalogEntry())?.version === '0.95');
+  t.check('Store und Netz verwenden Fassung 1.0 und Protokoll 9',
+    VERSIONS.app === '1.0' && VERSIONS.protocol === 9 && (await catalogEntry())?.version === '1.0');
   const h = await shared(host, guest);
   worldId = h.worldId;
   await Promise.all([A, B].map((p) => until(p, (d) => d.scene() && d.stats().chunks > 0, null, 25000)));
@@ -584,9 +584,19 @@ try {
   await join('Musterwelt über Weltdatei geöffnet');
   const content = await until(A, (d) => d.sim.readState().records.world.info.content === 5 && 5);   // 6P: Inhaltsstand 5
   const lift = await shared(host, guest);
+  // Ursachen der Revisionen seit dem Laden aus dem Journal der Gastgeberin. 7A: Neben der Hebung (sys.content) schreiben die
+  // Systeme der Phase 7 schon in den ersten Schritten (sys.map vermerkt besuchte Flächen, sys.creature, sys.friendship).
+  // Gehoben wird genau einmal, und zwar in der ersten Revision nach dem Laden.
+  const causes = lift ? await A.page.evaluate(async ([w, from, to]) => {
+    const store = document.querySelector(`${w} .glim`)._glimmer.session.net?.store;
+    const list = await store?.deltas(from, to);
+    return list ? list.map((x) => (typeof x.cause === 'string' ? x.cause : x.cause?.kind ?? 'aktion')) : null;
+  }, [WIN, sample.rev, lift.rev]) : null;
+  const LATER = ['sys.map', 'sys.creature', 'sys.friendship'];
   t.check('ältere Welt einmal auf Inhalt 5 gehoben, mit Bach und Hofausstattung', content === 5 &&
-    lift?.rev === sample.rev + 1 && await dbg(A, (d, cell) => d.block(...cell), brook) === 'block.water' &&
-    await items(A, 'item.tool.hoe.wood') > 0 && await items(B, 'item.tool.can.wood') > 0, j({ lift, content }));
+    causes?.[0] === 'sys.content' && causes.slice(1).every((c) => LATER.includes(c)) &&
+    await dbg(A, (d, cell) => d.block(...cell), brook) === 'block.water' &&
+    await items(A, 'item.tool.hoe.wood') > 0 && await items(B, 'item.tool.can.wood') > 0, j({ lift, content, causes }));
   await pair('Musterwelt gehoben');
   const importedKit = await dbg(A, (d) => d.items());
   await toMenu(B);
