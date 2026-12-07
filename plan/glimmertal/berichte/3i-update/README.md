@@ -24,6 +24,6 @@ Ausgangsstand ist `48256ef` (0.9). Aufruf mit beiden Commits: `node plan/glimmer
 
 | Lauf | Ergebnis |
 | --- | --- |
-| [6i-01](2026-12-07-6i-01/protokoll.txt) | 25/26 auf `43c5b85`. In Profil B lag direkt nach dem Update eine abweichende `glimmer/audio/music.js` im Cache. Nach dem Offline-Neustart stimmten alle 91 Dateien. Ursache nicht gefunden. |
+| [6i-01](2026-12-07-6i-01/protokoll.txt) | 25/26 auf `43c5b85`. In Profil B lag direkt nach dem Update eine abweichende `glimmer/audio/music.js` im Cache. Der Vergleich nach dem Offline-Neustart deckt nur Profil A ab. Ursache nicht gefunden. |
 | [int-01](2026-12-07-int-01/protokoll.txt) | **26/26 bestanden** auf `4858b48`. |
 | [int-02](2026-12-07-int-02/protokoll.txt) | **26/26 bestanden** auf den abgenommenen Stand `68fb482`. 91 Paketdateien je Profil bytegenau, die 0.9-Welt öffnet offline zu zweit auf Inhaltsstand 5. |
