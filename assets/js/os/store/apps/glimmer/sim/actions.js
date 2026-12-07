@@ -29,6 +29,12 @@
 //                 (wie flush()). So stimmen Datensätze mit tick und pos (Gesten) mit dem bestätigten Stand überein.
 //   clock: tick   stellt die Uhr in derselben Revision auf tick (technik.md 11.2), der Datensatz clock steht vorn. Gleich der
 //                 laufenden Uhr ist erlaubt, kleiner oder keine ganze Zahl wirft wie eine fehlerhafte Regel: nichts ändert sich.
+//   move: { [actorId]: [x, y, z] }   setzt die genannten Figuren in derselben Revision auf diese Fußposition und nimmt ihnen
+//                 die Geschwindigkeit (technik.md 15.1). Die Revision trägt Uhr und Figurenstände wie bei flush: true, die
+//                 versetzten Figuren mit neuer pos (yaw und pitch bleiben). Unbekannte Figur, keine drei endlichen Zahlen, ein
+//                 Körper (physics.BODY) mit einer Zelle außerhalb der Weltgrenzen oder einer festen Zelle nach den Blockänderungen
+//                 derselben Regel: fehlerhafte Regel, nichts ändert sich. Nur Regeln, nie Systeme. Das Gastgerät übernimmt den
+//                 Ortswechsel über die Datensätze actors desselben Deltas.
 //   Regeln schreiben nie in actors, clock oder lastActions; ein solcher Datensatz wirft, nichts ändert sich.
 // ctx   = { world, blocks, state (nur lesen, Figuren und Uhr im laufenden Stand), actor, config, physics, water }
 //
@@ -182,17 +188,42 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     return out.clock;
   }
 
-  /** Geprüfte Gruppe einer Regel oder eines Systems → { blocks, records } für die Revision, Uhr und Figuren vorn. */
-  function groupOf(out, who, flushAll) {
+  /** move einer Regel (technik.md 15.1) → { [actorId]: Figur mit neuer pos } oder null. Wirft bei fehlerhaftem Ziel. */
+  function movesOf(out, who, blockList) {
+    if (out.move === undefined) return null;
+    if (!out.move || typeof out.move !== 'object' || Array.isArray(out.move)) throw new TypeError(`${who}: move muss { actorId: [x,y,z] } sein`);
+    const overlay = new Map(blockList.map((e) => [e.pos.join(','), e.blockId]));
+    const solid = (x, y, z) => blocks.list[blocks.index[overlay.get(`${x},${y},${z}`) ?? world.getBlock(x, y, z)]]?.solid;
+    const { radius: r, height } = physics.BODY;
+    const moved = {};
+    for (const id of Object.keys(out.move).sort()) {
+      const pos = out.move[id];
+      if (!Object.hasOwn(live.actors, id)) throw new RangeError(`${who}: move nennt unbekannte Figur ${id}`);
+      if (!Array.isArray(pos) || pos.length !== 3 || !pos.every(Number.isFinite)) throw new TypeError(`${who}: move.${id} muss [x,y,z] sein`);
+      const lo = [pos[0] - r, pos[1], pos[2] - r].map(Math.floor);
+      const hi = [pos[0] + r, pos[1] + height, pos[2] + r].map((v) => Math.ceil(v) - 1);
+      for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) for (let x = lo[0]; x <= hi[0]; x++) {
+        if (!world.inBounds(x, y, z)) throw new RangeError(`${who}: move.${id} liegt außerhalb der Welt`);
+        if (solid(x, y, z)) throw new RangeError(`${who}: move.${id} steht in festem Material bei ${x},${y},${z}`);
+      }
+      moved[id] = canon({ ...live.actors[id], pos: [...pos] });
+    }
+    return moved;
+  }
+
+  /** Geprüfte Gruppe einer Regel oder eines Systems → { blocks, records, moved } für die Revision, Uhr und Figuren vorn. */
+  function groupOf(out, who, flushAll, rule = false) {
     if (!out || typeof out !== 'object' || Array.isArray(out)) throw new TypeError(`${who}: Ergebnis muss ein Objekt sein`);
     const blockList = out.blocks ?? [], records = out.records ?? [];
     checkBlocks(blockList);
     checkRecords(records, true);
     const clock = clockOf(out, who);
+    if (!rule && out.move !== undefined) throw new TypeError(`${who}: move gibt es nur in Regeln`);
+    const moved = movesOf(out, who, blockList);
     let head = [];
-    if (flushAll) head = liveRecords(clock ?? live.tick);
+    if (flushAll || moved) head = liveRecords(clock ?? live.tick, moved);
     else if (clock !== null && clock !== S.clock.tick) head = [clockRecord(clock)];
-    return { blocks: blockList, records: [...head, ...records] };
+    return { blocks: blockList, records: [...head, ...records], moved };
   }
 
   // ---- Gastgeberin: Aktionen ----
@@ -223,8 +254,10 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     const ctx = { world, blocks, config: cfg, physics, water, state: running(), actor: live.actors[actorId] };
     const out = rule(ctx, { actorId, actionId, kind, payload: payload ?? {} }) ?? {};
     if (out.reject) return reject(String(out.reject));
-    const group = groupOf(out, `Regel ${kind}`, out.flush === true);
-    return record(true, null, group.blocks, group.records);
+    const group = groupOf(out, `Regel ${kind}`, out.flush === true, true);
+    const done = record(true, null, group.blocks, group.records);
+    for (const id of Object.keys(group.moved ?? {})) delete motion[id];   // versetzt: ohne Geschwindigkeit neu ansetzen
+    return done;
   }
 
   // ---- Gast: bestätigte Änderungen einspielen ----
@@ -286,11 +319,12 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
   const clockRecord = (tick) => ({ collection: 'clock', id: 'world', value: { ...S.clock, tick } });
 
   /** Uhr und Figuren, soweit der laufende Stand vom bestätigten abweicht, als Datensätze in fester Reihenfolge. */
-  function liveRecords(tick = live.tick) {
+  function liveRecords(tick = live.tick, moved = null) {
     const records = [];
     if (tick !== S.clock.tick) records.push(clockRecord(tick));
     for (const id of Object.keys(live.actors).sort()) {
-      if (!same(live.actors[id], S.actors[id])) records.push({ collection: 'actors', id, value: live.actors[id] });
+      const actor = moved && Object.hasOwn(moved, id) ? moved[id] : live.actors[id];
+      if (!same(actor, S.actors[id])) records.push({ collection: 'actors', id, value: actor });
     }
     return records;
   }

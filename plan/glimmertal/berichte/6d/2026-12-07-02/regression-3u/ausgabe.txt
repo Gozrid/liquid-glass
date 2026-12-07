@@ -1,0 +1,2 @@
+Desktop: Aktionen, Mengen, Ruf, Fokus, Tastatur und Status geprüft.
+390 × 720: Dialog passt, Touch-Kauf und Schließen funktionieren, Entfernung aktualisiert. Keine Browserfehler.

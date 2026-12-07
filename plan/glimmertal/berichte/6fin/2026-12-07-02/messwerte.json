@@ -1,0 +1,40 @@
+{
+  "regular": {
+    "story": {
+      "done": [
+        "start",
+        "ballon",
+        "aufstieg",
+        "inseln",
+        "krone",
+        "vereint",
+        "gabe",
+        "abspann"
+      ],
+      "step": "frei"
+    },
+    "ability": {
+      "from": "finale"
+    },
+    "lit": "block.crown_glow"
+  },
+  "peaceful": {
+    "story": {
+      "done": [
+        "start",
+        "ballon",
+        "aufstieg",
+        "inseln",
+        "krone",
+        "vereint",
+        "gabe",
+        "abspann"
+      ],
+      "step": "frei"
+    },
+    "ability": {
+      "from": "finale"
+    },
+    "lit": "block.crown_glow"
+  }
+}

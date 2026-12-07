@@ -10,4 +10,4 @@ Zusätzlich für Phase 7:
 - **Bestehende Welten.** Jede Musterwelt unter `plan/glimmertal/tests/fixtures/saves/` bleibt ladbar und spielbar. Neue Datensätze fehlen in alten Welten: Regeln und Ansichten gehen damit um.
 - **Aufzählungen in Prüfungen.** Mehrere bestehende Prüfungen zählen Blöcke, Lichtquellen, Kacheln, Symbole oder Klangnamen ab (etwa `unit/2r.test.mjs`, `unit/2t.test.mjs`, `unit/2u-symbole.test.mjs`). Gleiche sie mit ab und nenne die Anpassung im Bericht.
 
-Pakete: [7W · Wildnis](7w.md) · [7T · Klang und Musik](7t.md) · [7F · Pflanzen und Glimmerwesen](7f.md) · [7G · Küche, Werkzeug und Vorkommen](7g.md). Weitere Aufträge folgen nach den Lieferungen der Phase 6 (technik.md 16.3).
+Pakete: [7W · Wildnis](7w.md) · [7T · Klang und Musik](7t.md) · [7F · Pflanzen und Glimmerwesen](7f.md) · [7G · Küche, Werkzeug und Vorkommen](7g.md) · [7N · Namen, Kleidung und Tageslänge](7n.md) · [7B · Baustoffe und Möbel](7b.md) · [7K · Gefahr und Kampf](7k.md) · [7M · Karte und Geschichte](7m.md). Weitere Aufträge folgen nach den Lieferungen der Phase 6 (technik.md 16.3).
