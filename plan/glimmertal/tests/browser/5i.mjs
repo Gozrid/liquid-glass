@@ -31,7 +31,7 @@ async function setup(name) {
   p.page.setDefaultTimeout(10000);
   await desktop(p.page);
   assert.ok(await storeInstall(p.page));
-  assert.equal(await inRegistry(p.page, (r) => r.info('glimmer').v), '0.9');
+  assert.equal(await inRegistry(p.page, (r) => r.info('glimmer').v), '0.95');
   metrics.chromium = p.ctx.browser().version();
   return p;
 }
@@ -318,7 +318,7 @@ try {
   assert.equal(pack.state.rev, final.rev);
   assert.equal(pack.hash, final.hash);
   assert.equal(pack.state.worldId, final.worldId);
-  fs.writeFileSync(path.join(run.dir, 'lindhain-drei-gaben-0.9.glimmertal.world'), pack.text);
+  fs.writeFileSync(path.join(run.dir, 'lindhain-drei-gaben-0.95.glimmertal.world'), pack.text);
   metrics.fixture = { ...final, story: pack.state.records.story, ability: pack.state.records.ability, gifts, resumedGifts };
   await shot(b, '05-rollentausch');
 } catch (error) {

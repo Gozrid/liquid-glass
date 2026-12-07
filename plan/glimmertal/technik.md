@@ -1414,7 +1414,7 @@ Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte trage
 
 **Stand nach der Lieferung 6FIN (`184eba3`).** [Bericht](berichte/6fin/2026-12-07-03/BERICHT.md)
 
-- Ort `himmelsinseln`: Ursprung `HIMMELSINSELN_ORIGIN = [22, 12, -60]`, Größe 48 × 52 × 44. Unten die Ballonwiese mit dem Talkorb (`korb-tal`), oben fünf Inseln ab y 34 mit Landekorb (`korb-inseln`), zwei Windharfen, Sturmplatz und Krone (`herz`). Neue Blöcke an den Indizes 38 bis 44: `block.cloud`, `block.skystone`, `block.storm`, `block.basket`, `block.envelope`, `block.crown_dim`, `block.crown_glow` (leuchtet mit 13).
+- Ort `himmelsinseln`: Ursprung `HIMMELSINSELN_ORIGIN = [22, 12, -60]`, Größe 48 × 52 × 44. Unten die Ballonwiese mit dem Talkorb (`korb-tal`), oben fünf Inseln ab y 34 mit Landekorb (`korb-inseln`), zwei Windharfen, Sturmplatz und Krone (`herz`). Neue Blöcke an den Indizes 37 bis 43: `block.cloud`, `block.skystone`, `block.storm`, `block.basket`, `block.envelope`, `block.crown_dim`, `block.crown_glow` (leuchtet mit 13).
 - `move` wie in 15.1. Nur Regeln dürfen es liefern, Systeme nicht. Die Partie zeichnet einen Sprung von mehr als acht Blöcken zwischen zwei Ständen ohne Gleiten (`POSE_JUMP` in `play.js`).
 - `story.travel` lehnt in dieser Reihenfolge ab: `invalid`, `locked` (Kapitel nicht spielbar oder `aufstieg` offen), `not_ready`, `out_of_reach` (handelnde Figur nicht am Korb oder die andere weiter als sechs Blöcke entfernt), `no_room`. Die erste Fahrt ist die gemeinsame Zustimmung im Schritt `aufstieg`.
 - `travelUse(chapters, cell, { records, anchor }) → Use | null` (`sim/story.js`) liefert für „Benutzen“ am Korb die Fahrt, im Schritt `aufstieg` die Zustimmung, sonst `{ none: true }`. `play.js` fragt sie vor `useOf`.
@@ -1449,13 +1449,25 @@ Nach dem Abspann beginnt `folgejahr`. `story.folgejahr` hält wie jedes Kapitel 
 
 `ui/journal.js` und `ui/hud.js`: Die Gabe `freiform` ist im Tagebuch wählbar. Mit ihr markiert die Figur zwei Ecken und speichert eine Blaupause. Eine Liste zeigt die Blaupausen mit Größe und Materialbedarf. Vor dem Setzen lässt sich die Vorlage drehen und spiegeln, die Zielzellen erscheinen als Vorschau. Beim Schritt `abspann` zeigt die Bedienung den Abspann und sendet am Ende die Zustimmung. Das Tagebuch bietet ihn danach zum Wiedersehen an. Die Karte zeigt die Himmelsinseln.
 
+**Stand nach der Lieferung 6U (`07878cc`).** [Bericht](berichte/6u/2026-12-07-07/BERICHT.md)
+
+- Hand der Gabe in `play.js`: `{ mode: 'copy', corners: [Zelle…] }` oder `{ mode: 'place', id, turn: 0–3, mirror: null | 'x' | 'z' }`. `freeformNext(hand, event)` (`ui/hud.js`) führt sie rein fort, Ereignisse `copy`, `corner`, `pick`, `turn`, `mirror`, `result`, `sync`.
+- „Setzen“ wählt im Kopiermodus eine Ecke am anvisierten Block, nach der zweiten Ecke öffnet sich die Tagebuchseite „Blaupausen“ zum Benennen. Im Vorlagenmodus sendet „Setzen“ `blueprint.place` mit der anvisierten freien Zelle als kleinster Ecke. „Abbauen“ verwirft die Ecken.
+- `hud.setFreeform(view)` zeigt die Zeile der Gabe, `freeformMarks` liefert die Vorschau (über 384 Zellen nur Hülle und Eckrahmen). `reasonText(code, kind)` und `hud.setStatus(text, kind)` kennen eigene Sätze für die drei Blaupausen-Aktionen.
+- `ui/credits.js` · `mountCredits(root, { onAct })`: Der Abspann öffnet sich einmal je Partie am Schritt `finale/abspann` und sendet am Ende genau eine Zustimmung. Im Tagebuch steht „Abspann ansehen“, nach dem Finale „Abspann wiedersehen“. Die Figuren heißen „Du“ und „Die andere“, bis 7N Namen liefert (`creditsData({ names })`).
+- Karte: Himmelsinseln am Anker `korb-inseln`, Ballon am Anker `korb-tal` (reicht `play.js` als `balloon` herein).
+
 ### 15.6 · Bestehende Welten (P)
 
 Inhaltsstand 5 trägt `storyPlace.himmelsinseln.origin` sowie die Kapitelstarts `finale` und `folgejahr` in bestehende Welten ein. Eigene Blöcke im Zielbereich, auch ausdrücklich entfernte, haben Vorrang. Die Gastgeberin wählt dann einen freien Ersatzplatz. Ohne Platz bleibt die Welt auf Inhaltsstand 4 spielbar. Musterwelten jeder Store-Fassung bleiben ladbar.
 
+**Stand nach der Lieferung 6P (`be03049`).** [Bericht](berichte/6p/2026-12-07-03/BERICHT.md). `CONTENT = 5`. `CONTENT_STEPS` nennt je Inhaltsstand ab 4 seine Gebiete und Kapitel (4: Spiegelsee, Kammgebirge, Dämmermoor · 5: Himmelsinseln mit `finale` und `folgejahr`), nur anhängen. `regionPlacements(state, woodland, { target })` platziert die Gebiete eines Stands gemeinsam und endet vor dem ersten Stand ohne Platz. `contentFor(placement, regions)` nennt den Stand, den eine Platzierung trägt. Alle offenen Schritte teilen sich ein Delta mit `cause: 'content.<Stand>'`. Die Himmelsinseln behalten beim Ausweichen ihre Höhe und weichen nur waagrecht aus, ohne Platz auf dieser Höhe bleibt die Welt auf Stand 4. Am Ersatzplatz liegt die Ballonwiese in einer Senke (offen, siehe Bericht). `storyPlacement` läuft für Generator 1 und 2. Musterwelt des neuen Stands: `tests/fixtures/saves/lindhain-drei-gaben-inhalt5.glimmertal.world`.
+
 ### 15.7 · Integration (I)
 
 Die Integration registriert Ort und Kapitel in `content/catalog.js`, ergänzt `blueprintRules` und die Ballonfahrt in `play.js`, stellt Fassungen und Katalog um und prüft über den Store mit zwei Profilen: Finale in beiden Spielweisen, ein Bauwerk kopieren und gespiegelt setzen, nach dem Abspann die Gastgeberrolle wechseln, Hof und Himmelsinseln besuchen und ein Fest auslösen.
+
+**Fassung 0.95 (07.12.2026).** `VERSIONS = { app: '0.95', protocol: 8, world: 1, place: 1, generator: 2 }`, lesbar sind Protokoll 8 und Generator 0 bis 2. Ein Gerät mit 0.9 und eines mit 0.95 lehnen einander am Protokoll ab. `WORLD.generator = 1` gilt für Kapitelwelten, Baumeister und Prüfwelten, `WORLD.storyGenerator = 2` für neue Geschichtswelten aus dem Startmenü (`createWorld`, `openVolatile` ohne Entwurf). Bestehende Welten behalten ihren Generator. `playablePlaces` ergänzt Lindhain für beide. `hello.generator` nennt weiter `VERSIONS.generator`, also die höchste Fassung, die das Gerät schreibt, nicht die der geladenen Welt. Ein Hofentwurf trägt `contentFor(placement, regions)` als Inhaltsstand. Reine Prüfung `unit/6i.test.mjs`: Kapitelmarken bleiben in der Wildnis bei sechs Saaten frei, beide Generatoren ergeben innerhalb der Orte dieselben Blöcke. Store-Prüftor: [Auftrag 6I-Store](auftraege/phase-6/6i-store.md). Prüfreihe: `phase2-pruefen.py --phase 6`.
 
 ## 16 · Feinschliff zur Vollversion (07.12.2026)
 
@@ -1508,6 +1520,20 @@ Schatten und Wesen entstehen auf der Gastgeberseite bestimmt aus Spieluhr und We
 ### 16.9 · Karte und Geschichte (7M)
 
 Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sind gemeinsamer Zustand mit Obergrenze (Regeln in `sim/map.js`). Die Steinhälften leuchten nach Abstand und Ort. Gelesene Inschriften stehen im Tagebuch. Freundschaftsstufen schalten je Person Rezept, Ware oder Hofhilfe frei.
+
+### 16.10 · Stand nach der Lieferung 7T (`43b893e`)
+
+[Bericht](berichte/7t/2026-12-07-01/BERICHT.md). Zehn Szenen: `hof`, `lindhain`, `altwald`, `spiegelsee`, `kammgebirge`, `daemmermoor`, `himmelsinseln`, `hoehle`, `fest`, `abspann`. `sceneOf({ placeId, festival, cave, credits })` wählt die Szene, `placeAt(places, pos)` den Ort. `play.js` bestimmt sie alle zwanzig Bilder für die eigene Figur. Als Höhle gilt die Wildnis außerhalb aller Orte unter einer festen Decke mehr als fünf Blöcke über den Füßen. Zwanzig neue Klangnamen hängen an `SOUNDS`. `KIND_SOUND` kennt alle Aktionsarten der Abschnitte 12 bis 16, `milestoneOf(delta)` erkennt Schritt, Kapitel, Gabe und gelöstes Rätsel aus dem Delta. Ein Fortschritt der Geschichte geht vor den Klang der Aktion. Gehört hat die Klänge noch niemand.
+
+### 16.11 · Stand nach der Lieferung 7W (`44e72eb`)
+
+[Bericht](berichte/7w/2026-12-07-02/BERICHT.md). Generator 2 liegt in `world/features.js` und `world/terrain.js` (`GENERATORS = [0, 1, 2]`). Generator 0 und 1 liefern Zelle für Zelle dasselbe wie zuvor. Die Ortsflächen der Standardwelt samt der Grundfläche der Himmelsinseln stehen fest im Generator, unter den Inseln bleibt das Gelände bis y 33.
+
+- Blöcke hinter denen der Himmelsinseln: `block.former_stone`, `block.former_cache`, `block.former_cache_open`, `block.inscription` und sechs Wiesenpflanzen `block.wild_*`. Spielstände speichern Blockkennungen als Text, die Reihenfolge der Anhänge zwischen Paketen ist für sie unerheblich.
+- `sim/wild.js`: `wildRules` mit `cache.open { pos }` (Ablehnungen `invalid`, `out_of_bounds`, `out_of_reach`, `cache_open`, `nothing_there`, Datensatz `cache['x,y,z'] = { by, tick }`) und `lore.read { pos }` (Datensatz `lore[loreId] = { by, tick }`, schon gelesen wird ohne Datensatz angenommen). Hilfen `wildUse`, `cacheLoot`, `lootText`, `loreAt`, `loreText`, `loreJournal`. `content/lore.js` nennt 14 Inschriften und 10 Beutelisten.
+- `play.js` fragt `wildUse` bei „Benutzen“, meldet Beute und Inschrifttext am HUD (lange Meldungen bleiben länger stehen) und nimmt `generatedWater(meta)` zu den Wasserquellen. Die Wiesenpflanzen zeichnet der deckende Durchgang als Ausschnitt.
+- Neue Welten erhalten Generator 2 erst nach der Lieferung 6P, weil `storyPlacement` in `save/migrations.js` bisher nur Generator 1 annimmt.
+- Messung: Erzeugung 0,14 ms je Teilstück bei 192² (Generator 1: 0,02 ms), Rundgang im Browser ohne Bild über 50 ms. Die Grenzen neuer Welten bleiben bei 192 × 64 × 192. 384² ist rechnerisch möglich (5127 Wasserquellen beim Laden, 54 ms), braucht aber vorher einen Lauf mit zwei Geräten.
 
 ### 16.3 · Weitere Pakete
 

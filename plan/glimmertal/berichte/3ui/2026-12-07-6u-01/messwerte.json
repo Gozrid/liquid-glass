@@ -1,0 +1,8 @@
+{
+  "aufruf": "node plan/glimmertal/tests/browser/3ui.mjs",
+  "adresse": "http://127.0.0.1:8026",
+  "node": "v26.14.0",
+  "plattform": "darwin arm64",
+  "profile": {},
+  "messungen": []
+}

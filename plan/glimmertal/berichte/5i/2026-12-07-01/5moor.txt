@@ -1,0 +1,5 @@
+OK   regular · Nebelansicht, zwei Stationen, Gatter, Wächterin, Wiederaufnahme und Lichtsaat
+OK   peaceful · Nebelansicht, zwei Stationen, Gatter, Wächterin, Wiederaufnahme und Lichtsaat
+OK   Identischer Abschluss beider Spielweisen
+Konsole: nichts Unerwartetes
+== 3 bestanden, 0 fehlgeschlagen
