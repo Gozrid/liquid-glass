@@ -101,36 +101,38 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 
 **Phase 5 · Kapitel 2–4**
 
-- [ ] 5SEE · Spiegelsee
-- [ ] 5BERG · Kammgebirge
-- [ ] 5MOOR · Dämmermoor
-- [ ] 5G · Neue Kapiteloperationen
-- [ ] 5S · Gaben anwenden
-- [ ] 5F · Quellen und Pflanzenwirkung
-- [ ] 5I · Integration und Abnahme der Phase 5 (I) · *läuft* · Store 0.9 in `8e3805e`, Update 0.8 → 0.9 offline in `9fcb32c`, [erste Läufe](berichte/5i/2026-12-04-01/BERICHT.md)
-  - [ ] 5I-Store · Prüftor `browser/5i.mjs` und Musterwelt 0.9 · *läuft* seit 07.12.2026 · Arbeitskopie `5see`, Port 8021 · [dritter Lauf endete nach drei Kapiteln am Tagebuch](berichte/5i-store/2026-12-04-03/protokoll.txt)
-  - [ ] 5F-Schatten · Schatten über ungeschützten Beeten, die Lichtsaat fernhält · *läuft* seit 07.12.2026 · Arbeitskopie `5berg`, Port 8022
-  - [ ] Gesamte Prüfreihe der Phase 5 auf Port 8000 und Abnahmebericht
+- [x] 5SEE · Spiegelsee · 03.12.2026 · `0407a46`, `553507f` · [Bericht](berichte/5see/2026-12-03-02/BERICHT.md)
+- [x] 5BERG · Kammgebirge · 03.12.2026 · `71a6b75`, `780fc6b` · [Bericht](berichte/5berg/2026-12-03-04)
+- [x] 5MOOR · Dämmermoor · 04.12.2026 · `d2fc648`, `75ab4cc` · [Bericht](berichte/5moor/2026-12-04-02)
+- [x] 5G · Neue Kapiteloperationen · 03.12.2026 · `e28ee95` · [Bericht](berichte/5g/2026-12-03-01)
+- [x] 5S · Gaben anwenden · 04.12.2026 · `64fafa9`, `14df8cf` · [Bericht](berichte/5s/2026-12-04-01)
+- [x] 5F · Quellen und Pflanzenwirkung · 04.12.2026 · `64fafa9`, `14df8cf` · [Bericht](berichte/5s/2026-12-04-01) · Schatten zur Lichtsaat am 07.12.2026 nachgeliefert (5F-Schatten)
+- [x] 5P · Bestehende Höfe auf Inhaltsstand 4 · 04.12.2026 · `7f23608`, `eab52d3` · [Bericht](berichte/5p/2026-12-04-01/BERICHT.md)
+- [x] 5I · Integration und Abnahme der Phase 5 (I) · lokal abgenommen am 07.12.2026 auf `48256ef` · [Abnahmebericht](berichte/5i/2026-12-07-07/BERICHT.md) · Store 0.9 in `8e3805e`, Update 0.8 → 0.9 offline in `9fcb32c`
+  - [x] 5I-Store · Prüftor `browser/5i.mjs` und Musterwelt 0.9 · 07.12.2026 · `7ac5c99`, in `main` mit `ccc2483` · [Übergabe](berichte/5i-store/2026-12-07-02/BERICHT.md)
+  - [x] 5F-Schatten · Schatten über ungeschützten Beeten, die Lichtsaat fernhält · 07.12.2026 · `4fc8f9b`, in `main` mit `ccc2483` · [Übergabe](berichte/5f-schatten/2026-12-07-04/BERICHT.md)
+  - [x] Gesamte Prüfreihe der Phase 5 auf Port 8000 und Abnahmebericht · 07.12.2026 · 42 Tore auf `d6c4c72` (Belege in `e996192`), Abnahme nach dem Zusammenführen auf `48256ef` · [Abnahmebericht](berichte/5i/2026-12-07-07/BERICHT.md)
 
 **Phase 6 · Finale und danach** · [Vertrag](technik.md#15--himmelsinseln-finale-und-folgejahr-07122026) · [Aufträge](auftraege/phase-6/README.md)
 
-- [ ] 6FIN · Himmelsinseln und Finale · *läuft* seit 07.12.2026 · Arbeitskopie `6fin`, Port 8023 · [Auftrag](auftraege/phase-6/6fin.md)
-- [ ] 6D · Folgejahr · *läuft* seit 07.12.2026 · Arbeitskopie `6d`, Port 8025 · [Auftrag](auftraege/phase-6/6d.md)
-- [ ] 6S · Freies Formen · *läuft* seit 07.12.2026 · Arbeitskopie `6s`, Port 8024 · [Auftrag](auftraege/phase-6/6s.md)
-- [ ] 6U · Bedienung für Freies Formen und Abspann · Port 8026 · [Auftrag](auftraege/phase-6/6u.md)
-- [ ] 6P · Bestehende Welten auf Inhaltsstand 5 · nach 6FIN · Port 8027 · [Auftrag](auftraege/phase-6/6p.md)
-- [ ] 6I · Integration und Abnahme der Phase 6 (I)
+- [x] 6FIN · Himmelsinseln und Finale · 07.12.2026 · `184eba3` · [Bericht](berichte/6fin/2026-12-07-03) · [Auftrag](auftraege/phase-6/6fin.md)
+- [x] 6D · Folgejahr · 07.12.2026 · `49cba83` · [Berichte](berichte/6d) · [Auftrag](auftraege/phase-6/6d.md)
+- [x] 6S · Freies Formen · 07.12.2026 · `67368a0` · [Bericht](berichte/6s/2026-12-07-01) · [Auftrag](auftraege/phase-6/6s.md)
+- [x] 6U · Bedienung für Freies Formen und Abspann · 07.12.2026 · `07878cc` · [Berichte](berichte/6u) · [Auftrag](auftraege/phase-6/6u.md)
+- [x] 6P · Bestehende Welten auf Inhaltsstand 5 · 07.12.2026 · `80eebf7` · [Bericht](berichte/6p/2026-12-07-03/BERICHT.md) · [Auftrag](auftraege/phase-6/6p.md)
+- [ ] 6I · Integration und Abnahme der Phase 6 (I) · *läuft* · Stand 07.12.2026 auf Branch `glimmer/int-next` (noch nicht in `main`): alle Pakete der Phase 6, 7T und 7W angeschlossen, Fassung 0.95 mit Protokoll 8, neue Welten mit Generator 2, 634 von 634 reinen Prüfungen grün. Offen: Prüfreihe `phase2-pruefen.py --phase 6` im Browser, Store-Prüftor, Offline-Update 0.9 → 0.95, Abnahmebericht, Zusammenführen nach `main`
+  - [ ] 6I-Store · Prüftor `browser/6i.mjs` und Musterwelt 0.95 · am 07.12.2026 kurz nach dem Start angehalten (Nutzungsgrenze) · Arbeitskopie `6i`, Port 8036 · [Auftrag](auftraege/phase-6/6i-store.md)
 
 **Phase 7 · Feinschliff zur Vollversion** · [Soll-Ist-Abgleich vom 07.12.2026](berichte/2026-12-07-soll-ist.md) · [Vertrag](technik.md#16--feinschliff-zur-vollversion-07122026) · [Aufträge](auftraege/phase-7/README.md)
 
-- [ ] 7W · Wildnis: Generator 2 mit Wäldern, Seen, Höhlen, Erzen, Ruinen, Schatzkisten und Inschriften · *läuft* seit 07.12.2026 · Arbeitskopie `7w`, Port 8028 · [Auftrag](auftraege/phase-7/7w.md)
-- [ ] 7T · Klang und Musik je Ort, Klänge für Dorf, Geschichte und Gaben · *läuft* seit 07.12.2026 · Arbeitskopie `7t`, Port 8029 · [Auftrag](auftraege/phase-7/7t.md)
-- [ ] 7F · Pflanzen und Glimmerwesen · nach 5F-Schatten
-- [ ] 7G · Küche, Werkzeug und Vorkommen · nach 6S
-- [ ] 7B · Baustoffe und Möbel · nach 6FIN
-- [ ] 7K · Gefahr und Kampf · nach 6FIN und 5F-Schatten
-- [ ] 7N · Namen, Kleidung, Tageslänge · nach 6D
-- [ ] 7M · Karte und Geschichte · nach 6U
+- [x] 7W · Wildnis: Generator 2 mit Wäldern, Seen, Höhlen, Erzen, Ruinen, Schatzkisten und Inschriften · 07.12.2026 · `44e72eb` · [Bericht](berichte/7w/2026-12-07-02/BERICHT.md) · [Auftrag](auftraege/phase-7/7w.md)
+- [x] 7T · Klang und Musik je Ort, Klänge für Dorf, Geschichte und Gaben · 07.12.2026 · `43b893e` · [Bericht](berichte/7t/2026-12-07-01) · [Auftrag](auftraege/phase-7/7t.md) · gehört hat die Klänge noch niemand
+- [ ] 7F · Pflanzen und Glimmerwesen · Arbeitskopie `7f`, Port 8030 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert
+- [ ] 7G · Küche, Werkzeug und Vorkommen · Arbeitskopie `7g`, Port 8031 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert
+- [ ] 7B · Baustoffe und Möbel · Arbeitskopie `7b`, Port 8033 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert · vier Konflikte mit `glimmer/int-next` (`content/blocks.js`, `render/atlas.js`, `render/mesh.js`, `unit/6s.test.mjs`)
+- [ ] 7K · Gefahr und Kampf · Arbeitskopie `7k`, Port 8034 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert
+- [ ] 7N · Namen, Kleidung, Tageslänge · Arbeitskopie `7n`, Port 8032 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert
+- [ ] 7M · Karte und Geschichte · Arbeitskopie `7m`, Port 8035 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert
 
 **Phase 7 · Abnahme der Vollversion**
 
