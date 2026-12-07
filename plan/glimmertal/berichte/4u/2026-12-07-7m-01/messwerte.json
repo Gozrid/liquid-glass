@@ -1,0 +1,46 @@
+{
+  "platform": "darwin arm64",
+  "node": "v26.14.0",
+  "browser": "159.0.8154.6",
+  "screens": [
+    {
+      "mode": "Desktop",
+      "width": 1024,
+      "height": 720,
+      "button": [
+        107.9375,
+        44
+      ],
+      "dialog": [
+        660,
+        672
+      ]
+    },
+    {
+      "mode": "Touch hochkant",
+      "width": 390,
+      "height": 740,
+      "button": [
+        93.125,
+        44
+      ],
+      "dialog": [
+        366.625,
+        690.5
+      ]
+    },
+    {
+      "mode": "Touch quer",
+      "width": 740,
+      "height": 390,
+      "button": [
+        93.125,
+        44
+      ],
+      "dialog": [
+        660,
+        345.625
+      ]
+    }
+  ]
+}
