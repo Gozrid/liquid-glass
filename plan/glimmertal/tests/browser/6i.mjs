@@ -449,11 +449,29 @@ async function openVillage(p, personId, cell) {
     const person = await dbg(p, (d, id) => d.people().find((e) => e.id === id), personId);
     assert.ok(person, `${personId} ist da`);
     await lookAt(p, [person.pos[0], person.pos[1] + 1.2, person.pos[2]]);
-  } else await lookAt(p, [cell[0] + 0.5, cell[1] + 0.95, cell[2] + 0.5]);
+  } else await festivalSpot(p, cell);
   const target = await wait(p, (d, id) => d.use()?.panel === 'village' && (d.use().personId ?? null) === id, personId ?? null, 8000);
   assert.ok(target, `Dialogziel ${personId ?? 'Fest'}: ${JSON.stringify(await dbg(p, (d) => ({ use: d.use(), pos: d.me().pos })))}`);
   await p.page.keyboard.press('KeyQ');
   await node(p, villagePanel).waitFor();
+}
+/**
+ * Mitfeiern zielt auf den Marktblock. Die zwölf Festgäste stehen um den Markt und verdecken ihn je nach Blickrichtung; die
+ * Figur probiert darum begehbare Plätze rund um den Markt, bis der Blick von oben auf den Marktblock frei ist.
+ */
+async function festivalSpot(p, market) {
+  const block = [market[0], market[1] - 1, market[2]];
+  const top = [block[0] + 0.5, block[1] + 0.95, block[2] + 0.5];
+  const free = (d) => d.use()?.panel === 'village' && !d.use().personId;
+  const tried = [];
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) {
+    const way = await stride(p, [market[0] + dx + 0.5, market[1], market[2] + dz + 0.5], { log: metrics.walked }).catch(() => null);
+    if (!way) { tried.push([dx, dz, 'kein Weg']); continue; }
+    await lookAt(p, top);
+    if (await wait(p, free, null, 3000)) return [dx, dz];
+    tried.push([dx, dz, await dbg(p, (d) => d.use()?.what ?? null)]);
+  }
+  throw new Error(`Marktblock nicht frei im Blick: ${JSON.stringify(tried)}`);
 }
 const closeVillage = async (p) => {
   await node(p, `${villagePanel} [data-act="close"]`).click();
@@ -575,6 +593,11 @@ try {
   const market = await anchorCell(a, 'lindhain', 'market');
   await Promise.all([stride(a, center(market), { near: 2.2, log: metrics.walked }), stride(b, center(market), { near: 2.2, log: metrics.walked })]);
   await dbg(b, (d, tick) => d.setClock(tick), tickAt(12, 12));
+  // Der Sprung über die Tage bringt die Morgenkarte; beide schließen sie wie im Spiel
+  for (const p of [a, b]) {
+    const card = node(p, '[data-glim-summary] [data-act="close"]');
+    if (await card.waitFor({ timeout: 15000 }).then(() => true, () => false)) await card.click();
+  }
   for (const p of [a, b]) {
     assert.ok(await wait(p, (d) => d.time().day === 12 && d.people().filter((e) => e.activity === 'festival').length === 12, null, 40000), 'Festgäste');
     assert.ok(await wait(p, (d) => d.audio().music.scene?.place === 'fest', null, 15000), 'Festmusik');
@@ -582,7 +605,7 @@ try {
   const aId = await dbg(a, (d) => d.actorId);
   const bId = await dbg(b, (d) => d.actorId);
   const giftBefore = [await inventoryOf(b, aId), await inventoryOf(b, bId)];
-  await openVillage(a, null, [market[0], market[1] - 1, market[2]]);
+  await openVillage(a, null, market);
   await shot(a, '06-fest');
   await confirmed(a, () => node(a, `${villagePanel} [data-key="village.festival:"]`).click());
   await closeVillage(a);
