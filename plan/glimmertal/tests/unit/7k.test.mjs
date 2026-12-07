@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mod } from '../lib.mjs';
-import { bySlot, placed, read, RULES, save, scene, sceneState, SPOTS, standOn } from '../browser/pages/7k-fixture.mjs';
+import { fallState, guardianScene, placed, sceneState, read, RULES, save, scene, SPOTS, standOn } from '../browser/pages/7k-fixture.mjs';
 
 const { createSimulation } = await import(mod('glimmer/sim/actions.js'));
 const { daySystem, tickAt } = await import(mod('glimmer/sim/clock.js'));
@@ -365,11 +365,8 @@ test('combat.carry: nur gehaltene Lichter, ohne Änderung kein Datensatz', () =>
 
 /** Fall durch eine Berührung: Mut 1, Schatten am Herzen, die Überlegung am nächsten Abschnitt. */
 function fallScene(extra = () => {}) {
-  const state = placed({ hour: 22 });
+  const state = fallState();
   const t = state.clock.tick;
-  const p = state.actors['p-eins'].pos;
-  state.records.fight = { 'p-eins': { at: t, mut: 1 } };
-  state.records.creature = { 'schatten.1.0': { born: t, home: [p[0], p[1], p[2] + 0.4], hp: 2, kind: 'schatten', until: t + C.LIFE } };
   extra(state);
   const run = party(state);
   run.steps(C.THINK - (t % C.THINK) + 1);
@@ -467,25 +464,6 @@ test('Speichern und Laden mitten in der Begegnung: der geladene Stand geht genau
 // Wächter als Figur in der Welt
 // ---------------------------------------------------------------------------
 const GUARDIAN_CHAPTERS = ['altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor', 'finale'];
-
-/** Stand vor dem Wächter eines Kapitels: Vorgänger abgeschlossen, Kapitel am Wächterschritt, beide Figuren nahe der Marke. */
-function guardianScene(chapterId, peaceful) {
-  const state = sceneState({ peaceful, hour: 14 });
-  let chapter = STORY_CHAPTERS[chapterId];
-  const step = chapter.steps.find((s) => s.agree === 'encounter');
-  const done = chapter.steps.slice(0, chapter.steps.indexOf(step)).map((s) => s.id);
-  state.records.story[chapterId] = { step: step.id, done };
-  for (let prev = STORY_CHAPTERS[chapter.requires]; prev; prev = STORY_CHAPTERS[prev.requires]) {
-    state.records.story[prev.id] = { step: prev.steps.at(-1).id, done: prev.steps.slice(0, -1).map((s) => s.id) };
-  }
-  const { anchor, world } = scene(state, { host: false });
-  const mark = anchor(step.mark.placeId, step.mark.anchorId);
-  const spots = [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, 2], [-2, 2], [2, -2]]
-    .map(([dx, dz]) => standOn(world, mark[0] + dx + 0.5, mark[2] + dz + 0.5, mark[1] + 4))
-    .filter((p) => p && Math.abs(p[1] - mark[1]) <= 2);
-  bySlot(state).forEach((a, i) => { a.pos = spots[i]; });
-  return { state, step, mark };
-}
 
 for (const chapterId of GUARDIAN_CHAPTERS) {
   test(`Wächter ${chapterId}: steht als Figur, ist im Kampf und als Rätsel lösbar, beide Wege enden gleich`, () => {

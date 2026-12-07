@@ -13,6 +13,7 @@ import { blockTable, REGIONS, STORY_CHAPTERS, WORLD, storyWorld } from '../../..
 import { newWorld } from '../../../../../assets/js/os/store/apps/glimmer/state.js';
 import { decodeWorld, encodeWorld } from '../../../../../assets/js/os/store/apps/glimmer/save/codec.js';
 import { validatePlace } from '../../../../../assets/js/os/store/apps/glimmer/place-format.js';
+import { COMBAT, CREATURES } from '../../../../../assets/js/os/store/apps/glimmer/content/creatures.js';
 import { createWorld } from '../../../../../assets/js/os/store/apps/glimmer/world/chunks.js';
 import * as collision from '../../../../../assets/js/os/store/apps/glimmer/world/collision.js';
 
@@ -89,5 +90,46 @@ export function placed(options = {}, where = SPOTS.wiese, top = 60, edit = () =>
   edit(state);
   const { world } = scene(state, { host: false });
   bySlot(state).forEach((a, i) => { a.pos = standOn(world, where[i][0], where[i][1], top); });
+  return state;
+}
+
+/** Stand vor dem Wächter eines Kapitels: Vorgänger abgeschlossen, Kapitel am Wächterschritt, beide Figuren nahe der Marke. */
+export function guardianScene(chapterId, peaceful, hour = 14) {
+  const state = sceneState({ peaceful, hour });
+  const chapter = STORY_CHAPTERS[chapterId];
+  const step = chapter.steps.find((s) => s.agree === 'encounter');
+  const done = chapter.steps.slice(0, chapter.steps.indexOf(step)).map((s) => s.id);
+  state.records.story[chapterId] = { step: step.id, done };
+  for (let prev = STORY_CHAPTERS[chapter.requires]; prev; prev = STORY_CHAPTERS[prev.requires]) {
+    state.records.story[prev.id] = { step: prev.steps.at(-1).id, done: prev.steps.slice(0, -1).map((s) => s.id) };
+  }
+  const { anchor, world } = scene(state, { host: false });
+  const mark = anchor(step.mark.placeId, step.mark.anchorId);
+  const spots = [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, 2], [-2, 2], [2, -2]]
+    .map(([dx, dz]) => standOn(world, mark[0] + dx + 0.5, mark[2] + dz + 0.5, mark[1] + 4))
+    .filter((p) => p && Math.abs(p[1] - mark[1]) <= 2);
+  bySlot(state).forEach((a, i) => { a.pos = spots[i]; });
+  return { state, step, mark };
+}
+
+/** Kurz vor dem Fall: erste Figur mit Mut 1, ein Schatten an ihrem Herzen; die nächste Überlegung lässt sie fallen. */
+export function fallState(options = {}) {
+  const state = placed({ hour: 22, ...options });
+  const t = state.clock.tick;
+  const [a] = bySlot(state);
+  state.records.fight = { [a.id]: { at: t, mut: 1 } };
+  state.records.creature = { 'schatten.1.0': { born: t, home: [a.pos[0], a.pos[1], a.pos[2] + 0.4], hp: 2, kind: 'schatten', until: t + COMBAT.LIFE } };
+  return state;
+}
+
+/** Schau: jedes Wesen einmal in einer Reihe vor beiden Figuren (Bilder zur Erkennbarkeit), Stunde frei wählbar. */
+export function galleryState({ hour = 20, min = 30 } = {}) {
+  const state = placed({ hour, min, peaceful: false }, [[50.5, -4.5], [52.5, -4.5]]);
+  const { world } = scene(state, { host: false });
+  const t = state.clock.tick;
+  state.records.creature = Object.fromEntries(CREATURES.map((def, i) => {
+    const foot = standOn(world, 46.5 + i * 1.6, 0.5);
+    return [`${def.id}.1.${i}`, { born: t, home: foot, hp: def.hp, kind: def.id, until: t + COMBAT.LIFE }];
+  }));
   return state;
 }
