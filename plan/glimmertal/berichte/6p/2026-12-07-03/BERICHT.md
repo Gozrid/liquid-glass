@@ -4,7 +4,7 @@ Lauf 2026-12-07-03 vom 07.12.2026 · [Auftrag](../../../auftraege/phase-6/6p.md)
 
 ## Basisstand
 
-Basis `affdb63` (`glimmer/int`: Phase 5, 6S, 6D, 6FIN im Katalog). `main` (`d6c4c72`) ist darin schon enthalten, nichts zusammenzuführen. Läufe: `2026-12-07-01` (erster Browserlauf, legt die Musterwelt ab), `2026-12-07-02` (Regression `browser/4p.mjs`), `2026-12-07-03` (Schlusslauf, dieser Bericht). Node 26.14.0, macOS arm64, Chromium 159 aus der Playwright-Installation der Hauptarbeitskopie, kopflos und stumm, Browserläufe unter `sperre.py`.
+Basis `affdb63` (`glimmer/int`: Phase 5, 6S, 6D, 6FIN im Katalog). `main` (`d6c4c72`) ist darin schon enthalten, nichts zusammenzuführen. Läufe: `2026-12-07-01` (erster Browserlauf, legt die Musterwelt ab), `2026-12-07-02` (Regression `browser/4p.mjs`), `2026-12-07-03` (Schlusslauf und Regression `browser/2i-hof.mjs`, dieser Bericht). Node 26.14.0, macOS arm64, Chromium 159 aus der Playwright-Installation der Hauptarbeitskopie, kopflos und stumm, Browserläufe unter `sperre.py`.
 
 ## Dateien
 
@@ -49,7 +49,7 @@ storyPlacement(state, { initialize }) → für Generator 1 und 2 (vorher nur 1),
 | `node --test plan/glimmertal/tests/unit/6p.test.mjs` | 16 von 16 ([unit-6p.txt](unit-6p.txt)) |
 | `GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8027 GLIMMER_PLAYWRIGHT=<Projektwurzel>/plan/glimmertal/tests/node_modules/playwright python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/6p.mjs` | 4 von 4, Konsole ohne Unerwartetes ([protokoll.txt](protokoll.txt), [messwerte.json](messwerte.json)). Lauf 01 ebenso 4 von 4 |
 | dasselbe mit `browser/4p.mjs` | 5 von 5 ([Lauf 02](../2026-12-07-02/regression-4p/ausgabe.txt)) |
-| dasselbe mit `browser/2i-hof.mjs` | siehe Nachtrag unten |
+| dasselbe mit `browser/2i-hof.mjs` | 187 von 187, Musterwelt world-v1 einmal auf Inhalt 5 gehoben ([regression-2i-hof](regression-2i-hof/ausgabe.txt), Ausgaben hierher verschoben statt unter `berichte/3i-hof/`) |
 
 Server: `python3 -m http.server 8027 --bind 127.0.0.1 --directory <Arbeitskopie>`, am Ende beendet. Der Schlusslauf 03 startete auf `70bffb3`. Die Änderung für Generator 2 (`bb84197`) kam während des Laufs dazu und berührt nur Welten mit Generator ≠ 1.
 
