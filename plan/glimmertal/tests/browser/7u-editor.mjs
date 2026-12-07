@@ -88,6 +88,20 @@ const mount = (p, kind, arg) => p.page.evaluate(async ([kind, arg, win]) => {
       look: arg.records.look[arg.actor], slot: 1, figure: mountFigure, records: arg.records, inventory: arg.inventory,
       onSave: (look) => u.events.push(['save', look]), onCancel: () => u.events.push(['cancel']),
     });
+  } else if (kind === 'village') {
+    // Teil 2: der Dorf-Dialog mit Laden (ui/village.js) nutzt dieselbe Hülle .glim-pan / .glim-pan-box
+    const { mountVillagePanel } = await import(base + 'ui/village.js');
+    const { createBlocks } = await import(base + 'content/blocks.js');
+    const { shopView } = await import(base + 'sim/trade.js');
+    const ctx = { state: { clock: { tick: 0 } }, world: { inBounds: () => true }, actor: { pos: [1, 1, 1] },
+      config: { reach: 5, village: { personAt: (id) => ({ id, pos: [2, 1, 1] }) } } };
+    u.view = mountVillagePanel(play, { blocks: createBlocks(), onAct: (k, x) => u.events.push([k, x]), onClose: () => u.events.push(['close']) });
+    u.view.open({
+      conversation: { id: 'rosweth', name: 'Rosweth', role: 'Gärtnerin', text: 'Heute duftet der Weg bis zur Tür.', reputation: 0,
+        gift: { itemId: 'item.crop.carrot', text: 'Danke für die Möhre.' } },
+      festival: { id: 'spring', name: 'Blütenfest', description: 'Trefft euch auf dem Dorfplatz.' },
+      shop: shopView(ctx, 'rosweth'), items: { 'item.crop.carrot': 2 }, coins: 200,
+    });
   } else {
     const { mountPanels } = await import(base + 'ui/panels.js');
     const { blockTable } = await import(base + 'content/catalog.js');
@@ -451,6 +465,25 @@ async function storeAt(p, size, kind) {
   return panel;
 }
 
+/** Teil 2: Dorf-Dialog mit Laden — dieselbe Hülle, also dieselbe Regel bei geringer Höhe. */
+async function villageAt(p, size) {
+  const P = `${size.label} · Dorf-Dialog mit Laden: `;
+  const board = `${WIN} [data-view="village"][data-open="true"]`;
+  await mount(p, 'village');
+  await p.page.waitForSelector(board);
+  const talk = '[data-key="village.talk:"]';
+  const targets = [['„Reden“', talk], ['Bereich „Kaufen“', '[data-key="buy"]'], ['letzte Ware', '.glim-village-shop .glim-pan-list button:last-of-type'],
+    ['„Mitfeiern“', '[data-key="village.festival:"]']];
+  const panel = await reachAll(p, size, 'village', P, targets);
+  if (size.id === 'handy-quer' || size.id === 'desktop') await shot(p, size, 'dorf-unten');
+  await events(p);
+  await (size.touch ? p.page.tap(`${board} ${talk}`) : p.page.click(`${board} ${talk}`));
+  const ev = await events(p);
+  t.check(`${P}${size.touch ? 'Tipp' : 'Klick'} auf „Reden“ meldet village.talk`, ev.length === 1 && ev[0][0] === 'village.talk', J(ev));
+  await unmount(p);
+  return panel;
+}
+
 async function maximize(p) {
   const win = p.page.locator(WIN);
   if (!(await win.evaluate((w) => w.classList.contains('is-max')))) await p.page.dblclick(`${WIN} .win-bar`, { position: { x: 200, y: 10 } });
@@ -473,6 +506,7 @@ async function sizeRun(p, size) {
   const groups = await craftAt(p, size);
   const crate = await storeAt(p, size, 'crate');
   const chest = await storeAt(p, size, 'chest');
+  const village = await villageAt(p, size);
   // Teil 2: in allen Größen außer Handy quer bleibt die Werkbank bei den Messwerten aus Teil 1
   const before = TEIL1?.sizes?.[size.id]?.groups;
   if (before && size.id !== 'handy-quer') {
@@ -481,7 +515,7 @@ async function sizeRun(p, size) {
     t.check(`${size.label} · Werkbank: Gruppenreihe und Liste wie in Teil 1 (Zeilen, Breiten, Lage, Listenhöhe ${before.bodyHeight} px)`, same,
       J({ lines: groups.lines, w: groups.buttons.map((b) => b.w), t: groups.buttons.map((b) => b.t), bodyHeight: groups.bodyHeight }));
   }
-  metrics.sizes[size.id] = { label: size.label, viewport: [size.width, size.height], touch: size.touch, maximized: size.max, window: win, editor, groups, crate, chest };
+  metrics.sizes[size.id] = { label: size.label, viewport: [size.width, size.height], touch: size.touch, maximized: size.max, window: win, editor, groups, crate, chest, village };
 }
 
 const NAME = `7u-editor-${run.id}`;
