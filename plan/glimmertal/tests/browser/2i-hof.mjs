@@ -582,9 +582,9 @@ try {
   await A.page.locator(WIN + ' [data-field="world-file"]').setInputFiles(path.join(PLAN, 'tests/fixtures/saves', sample.file));
   await openSaved(A, sample.worldId);
   await join('Musterwelt über Weltdatei geöffnet');
-  const content = await until(A, (d) => d.sim.readState().records.world.info.content === 4 && 4);
+  const content = await until(A, (d) => d.sim.readState().records.world.info.content === 5 && 5);   // 6P: Inhaltsstand 5
   const lift = await shared(host, guest);
-  t.check('ältere Welt einmal auf Inhalt 4 gehoben, mit Bach und Hofausstattung', content === 4 &&
+  t.check('ältere Welt einmal auf Inhalt 5 gehoben, mit Bach und Hofausstattung', content === 5 &&
     lift?.rev === sample.rev + 1 && await dbg(A, (d, cell) => d.block(...cell), brook) === 'block.water' &&
     await items(A, 'item.tool.hoe.wood') > 0 && await items(B, 'item.tool.can.wood') > 0, j({ lift, content }));
   await pair('Musterwelt gehoben');
@@ -595,7 +595,7 @@ try {
   await join('gehobene Musterwelt erneut geöffnet');
   const reopened = await shared(host, guest);
   t.check('zweites Öffnen lässt Inhalt, Startausstattung und Kasse der Musterwelt intakt',
-    !!reopened && await dbg(A, (d) => d.sim.readState().records.world.info.content) === 4 &&
+    !!reopened && await dbg(A, (d) => d.sim.readState().records.world.info.content) === 5 &&
     isDeepStrictEqual(await dbg(A, (d) => d.items()), importedKit) && await dbg(A, (d) => d.coins()) === 100,
     j({ erst: lift, wieder: reopened }));
   await pair('Musterwelt erneut geöffnet');

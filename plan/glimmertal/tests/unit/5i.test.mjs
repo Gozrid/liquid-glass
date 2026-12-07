@@ -82,15 +82,20 @@ test('Musterwelt Lindhain 0.9: lädt, besteht die Prüfung, Rundlauf und Fingera
   assert.deepEqual(Object.values(saved.actors).map(({ slot }) => slot).sort(), [1, 2]);
 });
 
+// 6P: Seit Inhaltsstand 5 (Himmelsinseln, finale, folgejahr) ist die Musterwelt der Fassung 0.9 eine ältere Welt. Die
+// Aussagen über ihren gespeicherten Stand 4 bleiben, den Schritt 4 → 5 prüft unit/6p.test.mjs.
+const STAND4 = ['spiegelsee', 'kammgebirge', 'daemmermoor'];
+
 test('Musterwelt Lindhain 0.9: Inhaltsstand 4, alle fünf Kapitel frei, Friedlich und fünf Gaben', () => {
   const saved = decodeWorld(text, codec);
-  assert.equal(CONTENT, 4);
-  assert.equal(contentOf(saved), 4, 'kein weiterer Inhaltsschritt offen');
+  assert.equal(CONTENT, 5, 'Inhaltsstand 5 steht für diese Welt noch aus');
+  assert.equal(contentOf(saved), 4);
   assert.equal(saved.records.world.info.content, 4);
-  assert.deepEqual(saved.records.storyPlace, Object.fromEntries(REGIONS.map(({ place, origin }) => [place.id, { origin }])),
+  assert.deepEqual(saved.records.storyPlace,
+    Object.fromEntries(REGIONS.filter(({ place }) => STAND4.includes(place.id)).map(({ place, origin }) => [place.id, { origin }])),
     'unbebauter Südrand: die drei Gebiete liegen an ihren regulären Ursprüngen');
   assert.deepEqual(saved.records.storySettings, { main: { peaceful: true } });
-  assert.deepEqual(Object.keys(saved.records.story).sort(), Object.keys(STORY_CHAPTERS).sort());
+  assert.deepEqual(Object.keys(saved.records.story).sort(), Object.keys(EXPECT.done).sort());
   for (const [id, done] of Object.entries(EXPECT.done)) {
     assert.equal(saved.records.story[id].step, 'frei', id);
     assert.deepEqual(saved.records.story[id].done, done, id);
@@ -106,8 +111,8 @@ test('Musterwelt Lindhain 0.9: Inhaltsstand 4, alle fünf Kapitel frei, Friedlic
 test('Musterwelt Lindhain 0.9: Gatter offen, Erz abgebaut und genau die sechs Hofzellen der Gaben verändert', () => {
   const saved = decodeWorld(text, codec);
   const { world, regions, anchor } = compose(saved);
-  assert.deepEqual(regions.map(({ place }) => place.id), ['spiegelsee', 'kammgebirge', 'daemmermoor']);
-  for (const id of ['spiegelsee', 'kammgebirge', 'daemmermoor']) {
+  assert.deepEqual(regions.map(({ place }) => place.id), [...STAND4, 'himmelsinseln'], 'die Partie legt die Himmelsinseln dazu');
+  for (const id of STAND4) {
     const stations = STORY_CHAPTERS[id].steps.find((s) => s.agree === 'stations');
     const [x, y, z] = anchor(stations.mark.placeId, stations.mark.anchorId);
     for (const offset of stations.then[0].offsets) {
