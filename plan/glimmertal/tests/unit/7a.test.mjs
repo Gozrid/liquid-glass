@@ -282,6 +282,9 @@ test('7N · Uhr der Welt: bei Tageslänge 10 läuft sie schneller als bei 14, Ga
   assert.ok(c10.minuteAt(tick) > c14.minuteAt(tick), 'mehr Spielminuten je Schritt');
   assert.equal(c10.timeOf(c10.tickAt(2, 9, 30)).label, '09:30');
   assert.equal(c10.timeOf(c10.tickAt(2, 9, 30)).day, 2);
+  // Der Spiegel rec der Partie muss die Sammlung world führen, sonst liest dayLengthOf(rec) immer 14 (Fehler im Browser gefunden)
+  const mirrored = PLAY.match(/const MIRRORED = \[([\s\S]*?)\];/)[1];
+  assert.match(mirrored, /'world'/, 'world gehört in MIRRORED');
 });
 
 test('7B · Uhr bei „Benutzen“: hof.js öffnet panel clock, play.js zeigt Zeit, Tag und Jahreszeit nach der Uhr der Welt', async () => {
