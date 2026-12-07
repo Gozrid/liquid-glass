@@ -116,9 +116,11 @@ try {
   const bank = await stage('Bach', zeros(cells.length));
   const baseline = metrics.stages.Bach;
   const sourceStages = await Promise.all([A, B].map((p) => dbg(p, (d, c) => d.waterAt(...c), source)));
-  t.check('54 Hofquellen und das Dorfbecken, Wasserflächen und Bachklang in beiden Profilen',
-    [baseline.a, baseline.b].every((s) => s.water.sources === 55 && s.mesh.quads > 0 && s.sound.count > 0 && s.sound.loop > 0)
-    && j(sourceStages) === j([8, 8]), j([baseline.a, baseline.b].map(({ water, mesh, sound }) => ({ water, mesh, sound }))));
+  // 54 Hofquellen und das Dorfbecken sind der Grundstock. Seit Phase 5 kommen die Quellen von Spiegelsee und
+  // Dämmermoor hinzu, deshalb zählt hier die gleiche Zahl auf beiden Geräten und nicht mehr genau 55.
+  t.check('Hofquellen, Dorfbecken und Gebietsgewässer, Wasserflächen und Bachklang in beiden Profilen',
+    [baseline.a, baseline.b].every((s) => s.water.sources >= 55 && s.mesh.quads > 0 && s.sound.count > 0 && s.sound.loop > 0)
+    && baseline.a.water.sources === baseline.b.water.sources && j(sourceStages) === j([8, 8]), j([baseline.a, baseline.b].map(({ water, mesh, sound }) => ({ water, mesh, sound }))));
   await Promise.all([shot(A, '01-bach-A'), shot(B, '01-bach-B')]);
   await go(A, -8.5, 10.15, 0.22);
 

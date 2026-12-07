@@ -51,7 +51,7 @@ const reversed = (v) => (Array.isArray(v) ? v.map(reversed) : v && typeof v === 
   ? Object.fromEntries(Object.keys(v).reverse().map((k) => [k, reversed(v[k])])) : v);
 
 test('CONTENT und contentOf: ohne Angabe 1, sonst die ganze Zahl aus world.info', () => {
-  assert.equal(M.CONTENT, 4);
+  assert.equal(M.CONTENT, 5);
   assert.equal(M.contentOf({}), 1);
   assert.equal(M.contentOf(null), 1);
   assert.equal(M.contentOf({ records: { world: { info: { name: 'A' } } } }), 1);
