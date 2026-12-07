@@ -1,0 +1,30 @@
+OK   WebGL 2 zeichnet die Hofszene
+OK   Tag (12:00): kein Schatten über den drei Beeten — Schatten über []
+OK   Nacht (22:00): je ein Schatten über allen drei freien Beeten — Schatten über ["-11,19,6","-14,19,5","-8,19,5"]
+OK   „Friedlich“: kein Schatten — Schatten über []
+OK   „Friedlich“ aus: die drei Schatten sind zurück — Schatten über ["-11,19,6","-14,19,5","-8,19,5"]
+OK   Lichtsaat bei -10,20,8: Schatten über -11,19,6 verschwindet, die fernen bleiben — Schatten über ["-14,19,5","-8,19,5"]
+OK   Lichtsaat aufgenommen: Schatten über -11,19,6 kehrt zurück — Schatten über ["-11,19,6","-14,19,5","-8,19,5"]
+OK   Pixelmaß: nachts in jedem Bilddrittel violette Schattenpixel, am Tag und bei „Friedlich“ keine — {"tag":[0,0,0],"nacht":[140,219,151],"friedlich":[0,0,0],"lichtsaat":[147,0,170],"aufgenommen":[143,217,150]}
+OK   Pixelmaß: „Friedlich“ ändert gegenüber der Schattennacht eine zusammenhängende Fläche über den Beeten — {"pixels":23691,"box":[64,262,842,422]}
+OK   Pixelmaß: Lichtsaat leert das mittlere Drittel (Beet -11,19,6), links und rechts bleiben Schatten — [147,0,170]
+OK   Pixelmaß: nach dem Aufnehmen ist der mittlere Schatten wieder im Bild — [143,217,150]
+OK   Messrunde 1: Schatten aus — Schatten über []
+OK   Messrunde 1: Schatten wieder an — Schatten über ["-11,19,6","-14,19,5","-8,19,5"]
+OK   Messrunde 2: Schatten aus — Schatten über []
+OK   Messrunde 2: Schatten wieder an — Schatten über ["-11,19,6","-14,19,5","-8,19,5"]
+OK   Messrunde 3: Schatten aus — Schatten über []
+OK   Messrunde 3: Schatten wieder an — Schatten über ["-11,19,6","-14,19,5","-8,19,5"]
+OK   Zeichenzeit gemessen: drei Schatten in jedem Bild der Messung mit, keiner ohne — {"cpu":{"mit":0.095,"ohne":0.09},"sync":{"mit":0.675,"ohne":0.67}}
+OK   Zwei Profile verbinden sich über die Lobby — 788 ms
+OK   Rollen: A Gastgeberin, B Gast — host,guest
+OK   Nacht nach der Verbindung: beide Profile zeigen dieselben drei Schattenzellen in derselben Reihenfolge — A ["-11,19,6","-14,19,5","-8,19,5"] · B ["-11,19,6","-14,19,5","-8,19,5"]
+OK   Gastgeberin setzt Lichtsaat — {"actionId":1,"accepted":true,"reason":null,"rev":4}
+OK   Lichtsaat der Gastgeberin: Schatten über -11,19,6 verschwindet auf beiden Profilen — A ["-14,19,5","-8,19,5"] · B ["-14,19,5","-8,19,5"]
+OK   Gastgeberin nimmt Lichtsaat auf — {"actionId":2,"accepted":true,"reason":null,"rev":5}
+OK   Lichtsaat aufgenommen: beide Profile zeigen wieder dieselben drei Schatten — A ["-11,19,6","-14,19,5","-8,19,5"] · B ["-11,19,6","-14,19,5","-8,19,5"]
+OK   Gast schaltet „Friedlich“ ein — {"actionId":1,"accepted":true,"reason":null,"rev":6}
+OK   „Friedlich“ vom Gast: kein Schatten auf beiden Profilen — A [] · B []
+OK   Beide Profile tragen am Ende denselben Stand — {"worldId":"w-222d5n2l275n4x","rev":6,"hash":"31ce445e529eb2130a6f01c40304313aaa75e9aa5823797a1d33d3cbd53a78bb"}
+Konsole: nichts Unerwartetes
+== 28 bestanden, 0 fehlgeschlagen
