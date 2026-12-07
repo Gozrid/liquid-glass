@@ -1,0 +1,24 @@
+Lauf 2026-12-07-02 · http://127.0.0.1:8025 · Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6d
+OK   vor dem Finale: keine Nebengeschichte im Gespräch
+OK   vor dem Finale: Blütenfest in der bisherigen Fassung
+OK   Nebengeschichte erscheint mit Titel und Schritt 1 von 3
+OK   Fokus beginnt auf „Reden“
+OK   Tastatur: „Zuhören“ führt Schritt 1 aus
+OK   Antwort steht im Gespräch
+OK   Fokus bleibt auf der Nebengeschichte
+OK   Maus: drei Mehl übergeben
+OK   gemeinsamer Gang ohne zweite Figur: Hinweis, kein Fortschritt
+OK   Belohnung 2 × Erdbeerkuchen einmal erhalten — 2
+OK   Karte zeigt den Abschluss
+OK   Folgejahr-Fest mit gemeinsamer Gabe angeboten
+OK   beide Figuren haben die Gabe einmal
+OK   Vermerk fest.spring steht einmal
+OK   danach kein zweites Mitfeiern
+OK   Escape schließt den Dialog
+OK   Dialog passt auf 390 × 720
+OK   Touch: Belohnung 4 × Glas erhalten
+OK   Touch: Story-Stand des Folgejahrs rückt vor
+OK   Touch: Schließen
+OK   Touch: genau zwei angenommene Aktionen — [{"kind":"village.side","payload":{"personId":"selma","stepId":"karte"},"accepted":true,"reason":null},{"kind":"village.side","payload":{"personId":"selma","stepId":"zeigen"},"accepted":true,"reason":null}]
+Konsole: nichts Unerwartetes
+== 21 bestanden, 0 fehlgeschlagen
