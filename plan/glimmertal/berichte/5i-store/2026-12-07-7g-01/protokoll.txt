@@ -1,0 +1,5 @@
+OK   0.8-Hof migriert im Store; alter Prolog, Altwald und Gaben sind auf beiden Profilen erhalten
+OK   spiegelsee · beide Stationen, Gatter, friedlicher Wächter und gemeinsame Gabe
+FAIL keyboard.up: Target page, context or browser has been closed
+Konsole: nichts Unerwartetes
+== 2 bestanden, 1 fehlgeschlagen

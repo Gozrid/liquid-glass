@@ -142,3 +142,15 @@ for (const [id, shape] of [
   ['item.crop.glimmerberry', 'glimmer'], ['item.crop.starlily', 'glimmer'], ['item.crop.moonherb', 'glimmer'],
   ['item.fertilizer', 'fertilizer'],
 ]) byId.set(id, shape);
+
+// 7G · Spitzhacke, Axt und Becher für Getränke. Nur angehängt: neue Formen und Zuordnungen nach Kennung.
+Object.assign(shapes, {
+  pick: '.+####+. ##.##.## #..##..# ...##... ...##... ...*#... ...*#... ...**...',
+  axe:  '.++##... +####.#. #####.#. .+###.#. ......#. ......#. ......*. ......*.',
+  cup:  '........ .+####.. .+####** .#####.* .#####** .#####.. ..###... .#####..',
+});
+for (const tier of ['wood', 'copper', 'iron', 'glimmer']) {
+  byId.set(`item.tool.pick.${tier}`, 'pick');
+  byId.set(`item.tool.axe.${tier}`, 'axe');
+}
+for (const id of ['mint_tea', 'golden_tea', 'carrot_juice', 'strawberry_milk', 'mint_lemonade']) byId.set(`item.food.${id}`, 'cup');
