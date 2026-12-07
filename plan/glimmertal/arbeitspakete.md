@@ -120,9 +120,9 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [x] 6S · Freies Formen · 07.12.2026 · `67368a0` · [Bericht](berichte/6s/2026-12-07-01) · [Auftrag](auftraege/phase-6/6s.md)
 - [x] 6U · Bedienung für Freies Formen und Abspann · 07.12.2026 · `07878cc` · [Berichte](berichte/6u) · [Auftrag](auftraege/phase-6/6u.md)
 - [x] 6P · Bestehende Welten auf Inhaltsstand 5 · 07.12.2026 · `80eebf7` · [Bericht](berichte/6p/2026-12-07-03/BERICHT.md) · [Auftrag](auftraege/phase-6/6p.md)
-- [ ] 6I · Integration und Abnahme der Phase 6 (I) · *läuft* · Stand 07.12.2026 auf Branch `glimmer/int` (Fassung 0.95, noch nicht in `main`; `glimmer/int-next` trägt darüber hinaus schon Pakete der Phase 7): alle Pakete der Phase 6, 7T und 7W angeschlossen, Fassung 0.95 mit Protokoll 8, neue Welten mit Generator 2, 634 von 634 reinen Prüfungen grün. Offen: Prüfreihe `phase2-pruefen.py --phase 6` im Browser, Store-Prüftor, Offline-Update 0.9 → 0.95, Abnahmebericht, Zusammenführen nach `main`
-  - [ ] 6I-Store · Prüftor `browser/6i.mjs` und Musterwelt 0.95 · *läuft* seit 07.12.2026 · Arbeitskopie `6i`, Port 8036 · [Auftrag](auftraege/phase-6/6i-store.md)
-  - [ ] Prüfreihe `phase2-pruefen.py --phase 6` auf Port 8040 gegen `glimmer/int` (Fassung 0.95) · *läuft* · Lauf `berichte/6i/2026-12-07-01`
+- [x] 6I · Integration und Abnahme der Phase 6 (I) · 07.12.2026 · Fassung 0.95 auf `main` `76ebfad` (Produktstand `68fb482`), Protokoll 8, Inhaltsstand 5, neue Welten mit Generator 2 · ganze Prüfreihe 49 von 49 Toren grün, 637 von 637 reinen Prüfungen, Offline-Update 0.9 → 0.95 26 von 26 · [Abnahmebericht](berichte/6i/2026-12-07-04/BERICHT.md) · offen: Geräteabnahme, Rückmeldung der Spielerinnen
+  - [x] 6I-Store · Prüftor `browser/6i.mjs` und Musterwelt 0.95 · 07.12.2026 · `36e694e`, zusammengeführt in `4858b48` · [Laufprotokolle](berichte/6i-store) · [Auftrag](auftraege/phase-6/6i-store.md) · der Subagent wurde vor der Übergabe gestoppt, ein eigener Bericht fehlt; sein Tor lief danach in der Integration dreimal ganz grün (13 von 13)
+  - [x] Prüfreihe `phase2-pruefen.py --phase 6` gegen `glimmer/int` (Fassung 0.95) · 07.12.2026 · Lauf 01 auf `75f78d6`: 46 von 48, rot `0b-u` (Fehler im Spiel, behoben in `adb2c6b`) und `1i-licht` (Fehler der Prüfung, `17db3af`) · Lauf 04 auf `68fb482`: 49 von 49 · [Messwerte](berichte/6i/2026-12-07-04/messwerte.json)
 
 **Phase 7 · Feinschliff zur Vollversion** · [Soll-Ist-Abgleich vom 07.12.2026](berichte/2026-12-07-soll-ist.md) · [Vertrag](technik.md#16--feinschliff-zur-vollversion-07122026) · [Aufträge](auftraege/phase-7/README.md)
 
@@ -134,7 +134,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [x] 7K · Gefahr und Kampf · 07.12.2026 · `e5590ae`, zusammengeführt in `9df60ee` · [Bericht](berichte/7k/2026-12-07-02/BERICHT.md) · Anschluss an die Partie in 7A
 - [x] 7N · Namen, Kleidung, Tageslänge · 07.12.2026 · `c3e6efd`, zusammengeführt in `59ef296` · [Bericht](berichte/7n/2026-12-07-01/BERICHT.md) · Tageslänge im Startmenü angeschlossen (`98dba8d`), Rest in 7A
 - [x] 7M · Karte und Geschichte · 07.12.2026 · `6ed3e74`, zusammengeführt in `73287c3` · [Bericht](berichte/7m/2026-12-07-01/BERICHT.md) · Karte, Markierungen, Freundschaftsstufen, Inschriften im Tagebuch · Anschluss an die Partie in 7A
-- [ ] 7A · Anschluss der Phase-7-Pakete an die Partie (`play.js`, `hof.js`, HUD, Klang) mit Zwei-Profil-Prüfung · *läuft* seit 07.12.2026 · Arbeitskopie `7a`, Port 8042 · [Auftrag](auftraege/phase-7/7a.md)
+- [ ] 7A · Anschluss der Phase-7-Pakete an die Partie (`play.js`, `hof.js`, HUD, Klang) mit Zwei-Profil-Prüfung · **unterbrochen** am 07.12.2026 gegen 15:53 Uhr, der Subagent endete ohne Übergabe · Arbeitskopie `7a`, Branch `glimmer/7a`, Port 8042 · [Auftrag](auftraege/phase-7/7a.md) · Stand `91a263b`: 7K, 7F, 7N, 7B, 7G und 7M angeschlossen, reine Prüfungen grün, Szenen 7K (23 von 23) und 7F (28 von 28) im Browser grün · uncommittet in der Arbeitskopie: `play.js`, `browser/7a.mjs`, `browser/2b.mjs` · offen: Browser-Szenen 7N, 7B, 7G, 7M, Bericht, Übergabe, Zusammenführen nach `glimmer/int-next`
 
 **Phase 7 · Abnahme der Vollversion**
 

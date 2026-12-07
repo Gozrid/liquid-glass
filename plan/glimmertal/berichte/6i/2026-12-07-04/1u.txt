@@ -1,0 +1,135 @@
+OK   A ohne eingefangenen Zeiger — gesperrt=false
+OK   A frei: G (gehalten) → genau einmal gesture — [["action","gesture",null]]
+OK   A frei: E (gehalten) → genau einmal inventory — [["action","inventory",null]]
+OK   A frei: P (gehalten) → genau einmal photo — [["action","photo",null]]
+OK   A frei: F (gehalten) → genau einmal suggest — [["action","suggest",null]]
+OK   A frei: R (gehalten) → genau einmal accept — [["action","accept",null]]
+OK   A mit eingefangenen Zeiger — gesperrt=true
+OK   A eingefangen: G (gehalten) → genau einmal gesture — [["action","gesture",null]]
+OK   A eingefangen: E (gehalten) → genau einmal inventory — [["action","inventory",null]]
+OK   A eingefangen: P (gehalten) → genau einmal photo — [["action","photo",null]]
+OK   A eingefangen: F (gehalten) → genau einmal suggest — [["action","suggest",null]]
+OK   A eingefangen: R (gehalten) → genau einmal accept — [["action","accept",null]]
+OK   A bisherige Belegung unverändert: W bewegt, 3 → slot 2, V → camera, Esc → menu — [["move",{"right":0,"forward":1,"jump":false}],["move",{"right":0,"forward":0,"jump":false}],["action","slot",2],["action","camera",null],["action","menu",null]]
+OK   A KEYS nennt die neuen Tasten (nach Lage), PLAY_ACTIONS die fünf Auslöser — {"keys":{"move":{"KeyW":[0,1],"ArrowUp":[0,1],"KeyS":[0,-1],"ArrowDown":[0,-1],"KeyA":[-1,0],"ArrowLeft":[-1,0],"KeyD":[1,0],"ArrowRight":[1,0]},"jump":"Space","slot":"Digit1…Digit9, Numpad1…Numpad9, Mausrad","camera":"KeyV","menu":"Escape","gesture":"KeyG","inventory":"KeyE","photo":"KeyP","suggest":"KeyF","accept":"KeyR","use":"KeyQ","thread":"KeyT"},"extra":["gesture","inventory","photo","suggest","accept","use","thread"]}
+OK   A Editor: G E P F R lösen nichts aus, B wechselt weiter die Art — [["action","mode",null]]
+OK   A optionen.off = [photo, gesture]: nur inventory, suggest, accept — [["action","inventory",null],["action","suggest",null],["action","accept",null]]
+OK   C Leiste: neun Plätze, leere (null) und Menge 0 sichtbar gedämpft, Zahl 0 steht da — [{"block":"block.grass","empty":false,"count":"7","active":false},{"block":"block.stone","empty":false,"count":"7","active":false},{"block":"","empty":true,"count":null,"active":true},{"block":"block.plank","empty":true,"count":"0","active":false},{"block":"","empty":true,"count":null,"active":false},{"block":"","empty":true,"count":null,"active":false},{"block":"","empty":true,"count":null,"active":false},{"block":"","empty":true,"count":null,"active":false},{"block":"","empty":true,"count":null,"active":false}]
+OK   C setClock: Uhrzeit und Tag — {"clock":"14:05Tag 3","night":"false","mode":null,"suggest":false,"save":null,"saveState":"idle","aim":"","aimColor":"","status":""}
+OK   C setClock nachts: Mond statt Sonne — {"clock":"23:40Tag 3","night":"true","mode":null,"suggest":false,"save":null,"saveState":"idle","aim":"","aimColor":"","status":""}
+OK   C ohne Vorschlagsart: kein Hinweis, Zielanzeige „Setzen“ (aktiver Platz leer: kein Material) — {"clock":"23:40Tag 3","night":"true","mode":null,"suggest":false,"save":null,"saveState":"idle","aim":"Setzen · kein Material","aimColor":"#a6ec9a","status":""}
+OK   C setMode({ suggest: true }): Hinweis sichtbar, Fadenkreuz hellblau, „Vorschlagen“ auch ohne Material — {"clock":"23:40Tag 3","night":"true","mode":"Vorschlagsart anSetzen schlägt vor, Annehmen baut","suggest":true,"save":null,"saveState":"idle","aim":"Vorschlagen · Holzplanke","aimColor":"#9fd4ff","status":""}
+OK   C Vorschlagsart beim Abbauen: „Vorschlag entfernen“ — {"clock":"23:40Tag 3","night":"true","mode":"Vorschlagsart anSetzen schlägt vor, Annehmen baut","suggest":true,"save":null,"saveState":"idle","aim":"Vorschlag entfernen · Stein","aimColor":"#9fd4ff","status":""}
+OK   C setSave: gesichert wird · dieses Gerät · beide Geräte · Fehler · idle blendet aus — [["saving","Wird gesichert …","saving"],["local","Auf diesem Gerät gesichert","local"],["both","Auf beiden Geräten gesichert","both"],["error","Sichern fehlgeschlagen","error"],["idle",null,"idle"],["unsinn",null,"idle"]]
+OK   C reasonText kennt invalid, too_many, no_ghost — ["Das passt so nicht.","Schon sehr viele Vorschläge – nimm erst welche an.","Hier ist kein Vorschlag.","Zu weit weg."]
+OK   C setStatus(too_many) zeigt die Meldung — {"clock":"23:40Tag 3","night":"true","mode":"Vorschlagsart anSetzen schlägt vor, Annehmen baut","suggest":true,"save":null,"saveState":"idle","aim":"Vorschlag entfernen · Stein","aimColor":"#9fd4ff","status":"Schon sehr viele Vorschläge – nimm erst welche an."}
+OK   C setMode({ suggest: false }) und setClock(null) blenden aus — {"clock":null,"night":"true","mode":null,"suggest":false,"save":"Auf beiden Geräten gesichert","saveState":"both","aim":"Abbauen · Stein","aimColor":"#ffb48a","status":"Schon sehr viele Vorschläge – nimm erst welche an."}
+OK   D open: Fläche [data-glim-ui][data-view=inventory] offen, Fokus darin, alle Gegenstände mit Menge, neun Plätze — {"open":"true","sel":"","ui":true,"view":"inventory","focusIn":true,"items":["block.grass:12 Stück · Platz 1","block.stone:5 Stück · Platz 2","block.plank:0 Stück","block.lantern:4 Stück"],"bar":["Platz 1: Gras, 12 Stück","Platz 2: Stein, 5 Stück",null,null,null,null,null,null,null]}
+OK   D Fokus wandert ins Inventar: gehaltenes W wird einmal losgelassen — [["move",{"right":0,"forward":0,"jump":false}]]
+OK   D offen: Tasten gehen nicht an die Figur — []
+OK   D Gegenstand wählen markiert ihn — item:block.lantern
+OK   D Gegenstand auf Platz 3 legen: onBar mit neun Einträgen, Laterne auf Platz 3 — [["block.grass","block.stone","block.lantern",null,null,null,null,null,null]]
+OK   D zwei Plätze tauschen (1 ↔ 3) — [["block.lantern","block.stone","block.grass",null,null,null,null,null,null]]
+OK   D Gegenstand von der Leiste auf einen freien Platz: wandert, keine Kennung doppelt — [["block.lantern",null,"block.grass",null,null,null,null,null,"block.stone"]]
+OK   D erst Platz, dann Gegenstand: Stein von Platz 9 auf Platz 1, Laterne tauscht nach Platz 9 — [["block.stone",null,"block.grass",null,null,null,null,null,"block.lantern"]]
+OK   D Ziffer 5 auf fokussiertem Gegenstand (Menge 0): Platz 5, keine Platzwahl der Figur — [["bar",["block.stone",null,"block.grass",null,"block.plank",null,null,null,"block.lantern"]]]
+OK   D Platz leeren — [["block.stone",null,"block.grass",null,null,null,null,null,"block.lantern"]]
+OK   D Pfeiltasten bewegen den Fokus im Inventar — done
+OK   D Eingabe wählt den fokussierten Gegenstand — item:block.grass
+OK   D update übernimmt Mengen und bestätigte Leiste — {"open":"true","sel":"item:block.grass","ui":true,"view":"inventory","focusIn":true,"items":["block.grass:11 Stück · Platz 2","block.stone:5 Stück · Platz 3","block.plank:0 Stück","block.lantern:4 Stück · Platz 9"],"bar":[null,"Platz 2: Gras, 11 Stück","Platz 3: Stein, 5 Stück",null,null,null,null,null,"Platz 9: Laterne, 4 Stück"]}
+OK   D update ohne bar: Gegenstände in Tabellenfolge — ["Platz 1: Gras, 1 Stück","Platz 2: Stein, 2 Stück",null,null,null,null,null,null,null]
+OK   D Esc schließt: onClose einmal, kein menu, Fläche verborgen — [["invClose"]]
+OK   D E schließt das offene Inventar (ohne erneutes inventory) — [["invClose"]]
+OK   D Tipp neben die Fläche schließt, ohne Bauaktion — [["invClose"]]
+OK   D close() schließt ohne Meldung — []
+OK   E ohne figure: Vorschau aus Farbfeldern, Vorgabe des Platzes 2, alle acht Gruppen aus LOOKS — {"a":{"look":{"body":"mittel","skin":1,"hair":"kurz","hairColor":1,"eyes":0,"top":"hemd","topColor":1,"bottomColor":1},"preview":"swatches","changed":false,"open":true},"groups":["body:3","skin:8","hair:8","hairColor:10","eyes:6","top:5","topColor:12","bottomColor:12"]}
+OK   E große Farbfelder (≥ 48 px) — [52,52]
+OK   E jede Auswahl ändert das Aussehen (ohne figure)
+OK   E Ersatzvorschau zeigt Hautton, Haar- und Oberteilfarbe — {"head":true,"hair":true,"top":true}
+OK   E Pfeiltaste wählt in der Gruppe und hält den Fokus — schmal → mittel, Fokus mittel
+OK   E Zufall liefert ein gültiges, anderes Aussehen — {"body":"mittel","skin":7,"hair":"bob","hairColor":5,"eyes":5,"top":"pulli","topColor":10,"bottomColor":6}
+OK   E randomLook: 200 Würfe, alle gültig
+OK   E Speichern meldet das geprüfte Aussehen und schließt — [["save",{"body":"mittel","skin":7,"hair":"bob","hairColor":5,"eyes":5,"top":"pulli","topColor":10,"bottomColor":6}]]
+OK   E übergebenes Aussehen wird übernommen — {"body":"schmal","skin":4,"hair":"dutt","hairColor":3,"eyes":2,"top":"kleid","topColor":6,"bottomColor":9}
+OK   E Abbrechen meldet kein Aussehen — [["cancel"]]
+OK   E ungültiges Aussehen → Vorgabe; Esc bricht ab (kein menu) — [["cancel"]]
+OK   E mit figure: Vorschau über die Funktion (einmal eingehängt, Platz übergeben) — {"mounted":1,"setLook":[],"disposed":0,"slot":1}
+OK   E jede Auswahl ruft figure.setLook mit dem neuen Aussehen (8 Gruppen + Zufall) — 9 Aufrufe 
+OK   E Speichern mit figure: geprüftes Aussehen, Vorschau freigegeben — {"ev":[["save",{"body":"mittel","skin":6,"hair":"lang","hairColor":1,"eyes":4,"top":"jacke","topColor":9,"bottomColor":0}]],"fc":1}
+OK   E dispose() (zweimal): keine Meldung, Vorschau einmal freigegeben — {"mounted":1,"setLook":[],"disposed":1,"slot":1}
+OK   F neun Gesten aus GESTURES — ["wave","heart","thumbs","come","look","laugh","sit","dance","hug"]
+OK   F Rad [data-glim-ui][data-view=gestures] zeigt alle Gesten mit Zeichen und Namen — {"ui":true,"view":"gestures","btns":["wave:Winken1","heart:Herz2","thumbs:Daumen hoch3","come:Komm her4","look:Schau hier!5","laugh:Lachen6","sit:Sitzen7","dance:Tanzen8","hug:Umarmen9"]}
+OK   F Maus: jede Geste wählbar, onPick genau einmal, Rad schließt — [true,true,true,true,true,true,true,true,true]
+OK   F Ziffern 1–9: jede Geste, onPick genau einmal (die zweite Ziffer gehört wieder der Leiste) — [true,true,true,true,true,true,true,true,true]
+OK   F Pfeiltasten und Eingabe: jede Geste, onPick genau einmal, nichts an die Figur — [true,true,true,true,true,true,true,true,true]
+OK   F Pfeil links vom ersten Knopf: letzte Geste, Leertaste wählt — [["pick","hug"]]
+OK   F Esc, G, Mitte und daneben schließen: onClose einmal, keine Wahl, kein menu — ["[[\"wheelClose\"]]","[[\"wheelClose\"]]","[[\"wheelClose\"]]","[[\"wheelClose\"]]"]
+OK   F close() schließt ohne Meldung — []
+OK   A–F abgebaut: keine Elemente, keine Lauscher an window und document — {"left":0,"before":["document:pointerdown:capture","window:__playwright_global_listeners_check__","window:auxclick:capture","window:blur","window:click:capture","window:contextmenu:capture","window:dblclick:capture","window:keydown:capture","window:keydown:capture","window:mousedown:capture","window:mousemove:capture","window:mouseup:capture","window:pagehide","window:pointerdown:capture","window:pointerdown:capture","window:pointerup:capture","window:resize","window:touchcancel:capture","window:touchend:capture","window:touchstart:capture"],"after":["document:pointerdown:capture","window:__playwright_global_listeners_check__","window:auxclick:capture","window:blur","window:click:capture","window:contextmenu:capture","window:dblclick:capture","window:keydown:capture","window:keydown:capture","window:mousedown:capture","window:mousemove:capture","window:mouseup:capture","window:pagehide","window:pointerdown:capture","window:pointerdown:capture","window:pointerup:capture","window:resize","window:touchcancel:capture","window:touchend:capture","window:touchstart:capture"]}
+OK   B 1180×820: Flächen für Geste, Inventar, Vorschlag, Annehmen, Kamera neben Abbauen, Setzen, Springen, Menü — ["break","place","jump","camera","accept","suggest","use","thread","inventory","gesture","menu"]
+OK   B 1180×820: alle Flächen ≥ 44 × 44 CSS-Pixel — {"break":"92×92","place":"92×92","jump":"83×83","camera":"59×59","accept":"59×59","suggest":"59×59","use":"59×59","thread":"59×59","inventory":"59×59","gesture":"59×59","menu":"46×46"}
+OK   B 1180×820: Flächen überdecken sich nicht — []
+OK   B 1180×820: keine Fläche über Leiste, Fadenkreuz, Zielanzeige, Hinweisen oder Meldung — []
+OK   B 1180×820: alle Flächen ganz im Bild — []
+OK   B 1180×820: Daumenflächen im unteren Drittel bis zur Hälfte, höchstens 320 px vom Rand — [["break",185,68],["place",64,177],["jump",59,63],["camera",275,68],["accept",185,177],["suggest",64,266],["use",275,177],["thread",185,266],["inventory",47,51],["gesture",47,124]]
+OK   B 1180×820: setSuggest(true) zeigt die Vorschlagsart an der Fläche
+OK   B 1180×820: Antippen gesture: genau eine Aktion — [["action","gesture",null]]
+OK   B 1180×820: Antippen inventory: genau eine Aktion — [["action","inventory",null]]
+OK   B 1180×820: Antippen suggest: genau eine Aktion — [["action","suggest",null]]
+OK   B 1180×820: Antippen accept: genau eine Aktion — [["action","accept",null]]
+OK   B 1180×820: Antippen camera: genau eine Aktion — [["action","camera",null]]
+OK   B 1180×820: Antippen break: genau eine Aktion — [["action","break",null]]
+OK   B 1180×820: Antippen place: genau eine Aktion — [["action","place",null]]
+OK   B 1180×820: touchscreen.tap gesture: genau eine Aktion — [["action","gesture",null]]
+OK   B 1180×820: touchscreen.tap inventory: genau eine Aktion — [["action","inventory",null]]
+OK   B 1180×820: touchscreen.tap suggest: genau eine Aktion — [["action","suggest",null]]
+OK   B 1180×820: touchscreen.tap accept: genau eine Aktion — [["action","accept",null]]
+OK   B 1180×820: Antippen mit kleinem Zittern (< 14 px): ein break — [["action","break",null]]
+OK   B 1180×820: Blick ziehen, auf break angesetzt: dreht (dyaw > 0), baut nicht —  dyaw=0.520
+OK   B 1180×820: Blick ziehen, auf place angesetzt: dreht (dyaw > 0), baut nicht —  dyaw=0.520
+OK   B 1180×820: Blick ziehen, auf accept angesetzt: dreht (dyaw > 0), baut nicht —  dyaw=0.520
+OK   B 1180×820: Blickdrehen rechts im Bild: nur Blick, keine Aktion — 10 Blickmeldungen, []
+OK   B 1180×820: zwei Finger gleichzeitig: links vorwärts, rechts dreht, keine Aktion — {"m":{"right":0,"forward":1,"jump":false},"sum":0.416}
+OK   B 1180×820: beide losgelassen: einmal Stillstand — [["move",{"right":0,"forward":0,"jump":false}]]
+OK   B 1180×820: Gestenrad über Touch: jede Geste, onPick genau einmal, keine Bauaktion — [true,true,true,true,true,true,true,true,true]
+OK   B 1180×820: Editor: keine Flächen für Geste, Inventar, Vorschlag, Annehmen — ["break","place","up","down","undo","redo","mode","camera","menu"]
+OK   B 1180×820: optionen.off blendet die Flächen aus — ["break","place","jump","camera","use","thread","inventory","gesture","menu"]
+OK   B 820×1180: Flächen für Geste, Inventar, Vorschlag, Annehmen, Kamera neben Abbauen, Setzen, Springen, Menü — ["break","place","jump","camera","accept","suggest","use","thread","inventory","gesture","menu"]
+OK   B 820×1180: alle Flächen ≥ 44 × 44 CSS-Pixel — {"break":"92×92","place":"92×92","jump":"83×83","camera":"60×60","accept":"60×60","suggest":"60×60","use":"60×60","thread":"60×60","inventory":"60×60","gesture":"60×60","menu":"46×46"}
+OK   B 820×1180: Flächen überdecken sich nicht — []
+OK   B 820×1180: keine Fläche über Leiste, Fadenkreuz, Zielanzeige, Hinweisen oder Meldung — []
+OK   B 820×1180: alle Flächen ganz im Bild — []
+OK   B 820×1180: Daumenflächen im unteren Drittel bis zur Hälfte, höchstens 320 px vom Rand — [["break",185,154],["place",64,263],["jump",59,149],["camera",275,154],["accept",185,263],["suggest",64,353],["use",275,263],["thread",185,353],["inventory",48,138],["gesture",48,212]]
+OK   B 820×1180: setSuggest(true) zeigt die Vorschlagsart an der Fläche
+OK   B 820×1180: Antippen gesture: genau eine Aktion — [["action","gesture",null]]
+OK   B 820×1180: Antippen inventory: genau eine Aktion — [["action","inventory",null]]
+OK   B 820×1180: Antippen suggest: genau eine Aktion — [["action","suggest",null]]
+OK   B 820×1180: Antippen accept: genau eine Aktion — [["action","accept",null]]
+OK   B 820×1180: Antippen camera: genau eine Aktion — [["action","camera",null]]
+OK   B 820×1180: Antippen break: genau eine Aktion — [["action","break",null]]
+OK   B 820×1180: Antippen place: genau eine Aktion — [["action","place",null]]
+OK   B 820×1180: touchscreen.tap gesture: genau eine Aktion — [["action","gesture",null]]
+OK   B 820×1180: touchscreen.tap inventory: genau eine Aktion — [["action","inventory",null]]
+OK   B 820×1180: touchscreen.tap suggest: genau eine Aktion — [["action","suggest",null]]
+OK   B 820×1180: touchscreen.tap accept: genau eine Aktion — [["action","accept",null]]
+OK   B 820×1180: Antippen mit kleinem Zittern (< 14 px): ein break — [["action","break",null]]
+OK   B 820×1180: Blick ziehen, auf break angesetzt: dreht (dyaw > 0), baut nicht —  dyaw=0.520
+OK   B 820×1180: Blick ziehen, auf place angesetzt: dreht (dyaw > 0), baut nicht —  dyaw=0.520
+OK   B 820×1180: Blick ziehen, auf accept angesetzt: dreht (dyaw > 0), baut nicht —  dyaw=0.520
+OK   B 820×1180: Blickdrehen rechts im Bild: nur Blick, keine Aktion — 10 Blickmeldungen, []
+OK   B 820×1180: zwei Finger gleichzeitig: links vorwärts, rechts dreht, keine Aktion — {"m":{"right":0,"forward":1,"jump":false},"sum":0.416}
+OK   B 820×1180: beide losgelassen: einmal Stillstand — [["move",{"right":0,"forward":0,"jump":false}]]
+OK   B 820×1180: Editor: keine Flächen für Geste, Inventar, Vorschlag, Annehmen — ["break","place","up","down","undo","redo","mode","camera","menu"]
+OK   B 820×1180: optionen.off blendet die Flächen aus — ["break","place","jump","camera","use","thread","inventory","gesture","menu"]
+     G Fotos-App aus dem Store war schon da
+OK   G savePhoto legt die Aufnahme unter ~/Bilder/Glimmertal/ ab, Name mit Datum und Uhrzeit — {"path":"/Benutzer/gast/Bilder/Glimmertal/Glimmertal 2026-12-02 14.05.33.png","name":"Glimmertal 2026-12-02 14.05.33.png"}
+OK   G zwei Aufnahmen in derselben Sekunde überschreiben einander nicht — {"path":"/Benutzer/gast/Bilder/Glimmertal/Glimmertal 2026-12-02 14.05.33 2.png","name":"Glimmertal 2026-12-02 14.05.33 2.png"}
+OK   G auch gleichzeitig gestartet: zwei Dateien — ["Glimmertal 2026-12-02 14.05.33 2.png|image/png","Glimmertal 2026-12-02 14.05.33.png|image/png","Glimmertal 2026-12-02 14.05.34 2.png|image/png","Glimmertal 2026-12-02 14.05.34.png|image/png"]
+OK   G als PNG-Data-URL mit Bildtyp gespeichert — data:image/png;base64,
+OK   G ohne Bild: verständliche Ablehnung — Keine Aufnahme zum Sichern.
+OK   G sys.openPath öffnet die Aufnahme in der Fotos-App und zeigt sie (480 × 300) — {"open":true,"src":true,"w":480,"h":300}
+OK   G Fotos zeigt den Ordner Glimmertal als Album
+     Bildschirmfotos: hud-dunkel.jpg (30 KB), inventar.jpg (53 KB), figur-farbfelder.jpg (68 KB), figur-vorschau.jpg (64 KB), gestenrad.jpg (38 KB), touch-quer.jpg (48 KB), touch-hoch.jpg (48 KB), foto-in-fotos.jpg (71 KB)
+Konsole: nichts Unerwartetes
+== 130 bestanden, 0 fehlgeschlagen
+Bericht: plan/glimmertal/berichte/1u/2026-12-07-int-02

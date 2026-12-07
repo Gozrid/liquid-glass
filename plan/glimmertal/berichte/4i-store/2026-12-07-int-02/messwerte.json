@@ -1,0 +1,40 @@
+{
+  "address": "http://127.0.0.1:8040",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/int",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "connections": [
+    335,
+    232,
+    197
+  ],
+  "saved": [
+    {
+      "worldId": "w-6r5y0e0t4c5225",
+      "rev": 17,
+      "hash": "f6194170df50a9e11a1e362cefa3f54f269b446623f00f1890f5b7217418480f"
+    },
+    {
+      "worldId": "w-6r5y0e0t4c5225",
+      "rev": 18,
+      "hash": "a0e4c67f98e1bfd7b48fde04f3ac435fe2dc9436c53a56e4c6ed1471d4230c48"
+    },
+    {
+      "worldId": "w-6r5y0e0t4c5225",
+      "rev": 37,
+      "hash": "c760bf3d6cf6140dde44cde1e181dbf0b444078d290cf90659b86144ba21422c"
+    },
+    {
+      "worldId": "w-6r5y0e0t4c5225",
+      "rev": 38,
+      "hash": "b23f4f3819f8127848e5f196009734e0be1cddc93eb466225593b0f8ce36d73e"
+    }
+  ],
+  "chromium": "159.0.8154.6",
+  "fixture": {
+    "filename": "lindhain-altwald-0.95.glimmertal.world",
+    "worldId": "w-6r5y0e0t4c5225",
+    "rev": 37,
+    "hash": "c760bf3d6cf6140dde44cde1e181dbf0b444078d290cf90659b86144ba21422c"
+  }
+}
