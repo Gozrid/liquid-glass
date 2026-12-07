@@ -229,7 +229,8 @@ test('40 Pflanzen über alle Jahreszeiten: Gemüse, Blumen, Kräuter, drei Obstb
   assert.deepEqual(ids.slice(42), [...NEW.map((c) => c.seed), ...NEW.map((c) => c.produce)], 'Anhang: Saat, dann Ernte');
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
   assert.deepEqual(wire(itemDef(CF.FERTILIZER)), { id: 'item.fertilizer', name: 'Dünger', color: [122, 94, 62], kind: 'material', buy: 12 });
-  assert.equal(R.GOODS.at(-1).id, CF.FERTILIZER, 'Dünger als Ware am Ende von GOODS');
+  assert.equal(R.GOODS.filter((g) => g.id === CF.FERTILIZER).length, 1, 'Dünger genau einmal als Ware');
+  assert.ok(R.GOODS.findIndex((g) => g.id === CF.FERTILIZER) > R.GOODS.findIndex((g) => g.id === 'item.feed'), 'Dünger ist an GOODS angehängt (weitere Pakete hängen dahinter an)');
   assert.deepEqual(wire(R.recipeOf('recipe.fertilizer')), { id: 'recipe.fertilizer', name: 'Dünger', station: null, in: { 'block.dirt': 2, 'item.feed': 1 }, out: { 'item.fertilizer': 2 } });
   for (const id of [...NEW.flatMap((c) => [c.seed, c.produce]), CF.FERTILIZER]) assert.ok(itemIcon(itemDef(id)), `Symbol ${id}`);
 });

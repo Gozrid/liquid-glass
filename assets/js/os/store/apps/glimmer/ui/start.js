@@ -8,10 +8,14 @@
 //     worlds = null (lädt noch) oder [{ worldId, name, savedAt, shared, sharedBefore? }…]   shared: der Stand ist auf beiden
 //              Geräten gesichert · sharedBefore: gemeinsam gesichert, danach auf diesem Gerät weitergespielt
 //     onWorld(worldId)         Welt öffnen und einladen
-//     onNew(name)              neue Welt anlegen (Name 1 bis 40 Zeichen, Vorgabe „Unser Hof“)
+//     onNew(name, { dayLength })   neue Welt anlegen (Name 1 bis 40 Zeichen, Vorgabe „Unser Hof“). dayLength (7N): 10, 14 oder
+//                              20 Minuten je Spieltag, Vorgabe 14. Die Wahl gilt für die Welt und lässt sich später nicht ändern
+//                              (sim/clock.js, applyDayLength). Ein Eintrag der Weltliste darf dayLength tragen: dann steht sie
+//                              unter dem Namen, sofern sie nicht 14 ist.
 //     onRemove(worldId)        nach Rückfrage · onExport(worldId) · onImport(text, dateiname)
 //   dispose.setWorlds(list)    Liste ersetzen · dispose.notice(text, kind = 'info' | 'error')   Meldung unter der Liste
-// Kennungen für Prüfungen: Wege [data-way="open" | "probe" | "join" | "build"], Formular [data-field="world-name"], [data-act="create" |
+// Kennungen für Prüfungen: Wege [data-way="open" | "probe" | "join" | "build"], Formular [data-field="world-name"], Tageslänge
+// [data-field="day-length"] mit Wahlknöpfen [data-day-length="10" | "14" | "20"] (role="radio", aria-checked), [data-act="create" |
 // "create-cancel" | "import-world"], je Welt [data-world="<id>"] mit [data-act="open-world" | "export-world" | "remove-world" |
 // "remove-yes" | "remove-no"], Meldung .glim-start-note[data-kind] (rollt ins Bild, wenn sie erscheint). Weltnamen brechen um statt
 // gekürzt zu werden, damit „… (Kopie)“ lesbar bleibt.
@@ -20,6 +24,7 @@ import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 
 import { controlSvg } from './pixels.js';
+import { DAY_LENGTHS, DEFAULT_DAY_LENGTH } from '../sim/clock.js';
 import { titleMark, valleyPicture } from './valley.js';
 
 style('glimmer-start', `
@@ -62,6 +67,14 @@ style('glimmer-start', `
 .glim-world-empty { padding: 12px; font-size: 14px; line-height: 1.4; }
 .glim-new { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; }
 .glim-new input { flex: 1 1 100%; width: 0; min-height: 44px; padding: 6px 12px; }
+.glim-new-day { flex: 1 1 100%; display: grid; gap: 6px; margin: 2px 0 4px; padding: 0; border: 0; min-width: 0; }
+.glim-new-day legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: #ebcb92; }
+.glim-new-day-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.glim-new-day-opts button { display: grid; gap: 1px; justify-items: center; padding: 6px 4px; }
+.glim-new-day-opts button b { font-size: 15px; }
+.glim-new-day-opts button small { font-size: 12px; color: #e6decb; }
+.glim-new-day-opts button[aria-checked="true"] { outline: 3px solid #f3c76b; outline-offset: -3px; background: #4b5b3f; }
+.glim-new-day p { font-size: 12.5px; line-height: 1.4; color: #d7d9c6; }
 .glim-start-more { display: flex; justify-content: start; }
 .glim-start-note { font-size: 14px; color: #ffe2a6; }
 .glim-start-note[data-kind="error"] { color: #ffb4a2; }
@@ -112,19 +125,48 @@ export function mountStart(root, {
 
   // ---------- neue Welt ----------
   const nameField = h('input', { type: 'text', maxLength: WORLD_NAME_MAX, value: DEFAULT_WORLD_NAME, autocomplete: 'off', spellcheck: false, 'aria-label': 'Name der Welt', dataset: { field: 'world-name' } });
+  // Tageslänge (7N): drei Wahlknöpfe, 14 Minuten vorgewählt
+  let dayLength = DEFAULT_DAY_LENGTH;
+  const dayNote = h('p');
+  const DAY_TEXT = { 10: ['Kurz', 'Mehr Tage, schnellere Ernte'], 14: ['Mittel', 'Wie bisher'], 20: ['Lang', 'Mehr Zeit an jedem Tag'] };
+  const dayButtons = DAY_LENGTHS.map((n) => h('button', {
+    type: 'button', role: 'radio', dataset: { dayLength: String(n) },
+    'aria-label': `${DAY_TEXT[n][0]}: ein Spieltag dauert etwa ${n} Minuten`,
+    onclick: () => pickDay(n),
+  }, h('b', `${n} Min.`), h('small', DAY_TEXT[n][0])));
+  function pickDay(n) {
+    dayLength = n;
+    for (const b of dayButtons) {
+      const on = b.dataset.dayLength === String(n);
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+    dayNote.textContent = `Ein Spieltag dauert etwa ${n} Minuten. ${DAY_TEXT[n][1]}. Die Wahl gilt für diese Welt und lässt sich später nicht ändern.`;
+  }
+  const dayGroup = h('div.glim-new-day-opts', { role: 'radiogroup', 'aria-label': 'Länge eines Spieltags', dataset: { field: 'day-length' },
+    onkeydown: (e) => {
+      const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const i = DAY_LENGTHS.indexOf(dayLength);
+      pickDay(DAY_LENGTHS[(i + step + DAY_LENGTHS.length) % DAY_LENGTHS.length]);
+      dayButtons[DAY_LENGTHS.indexOf(dayLength)].focus();
+    } }, dayButtons);
+  pickDay(DEFAULT_DAY_LENGTH);
   const form = h('form.glim-new', { hidden: true, onsubmit: (e) => { e.preventDefault(); create(); } },
     nameField,
+    h('fieldset.glim-new-day', h('legend', 'Länge eines Spieltags'), dayGroup, dayNote),
     h('button.primary', { type: 'submit', dataset: { act: 'create' } }, 'Anlegen'),
     h('button', { type: 'button', dataset: { act: 'create-cancel' }, onclick: () => showForm(false) }, 'Abbrechen'));
   function showForm(on) {
     form.hidden = !on;
     list.querySelector('[data-way="open"]').hidden = on;
-    if (on) { nameField.focus({ preventScroll: true }); nameField.select(); }
+    if (on) { pickDay(DEFAULT_DAY_LENGTH); nameField.focus({ preventScroll: true }); nameField.select(); }
   }
   function create() {
     const name = nameField.value.trim().slice(0, WORLD_NAME_MAX) || DEFAULT_WORLD_NAME;
     showForm(false);
-    run(onNew, name);
+    run(onNew, name, { dayLength });
   }
 
   // ---------- Welten dieses Profils ----------
@@ -139,6 +181,7 @@ export function mountStart(root, {
     }
     return h('div.glim-world', { dataset: { world: w.worldId } },
       h('div.glim-world-text', h('b', { title: w.name }, w.name), h('small', savedText(w)),
+        DAY_LENGTHS.includes(w.dayLength) && w.dayLength !== DEFAULT_DAY_LENGTH ? h('small', { dataset: { dayLength: String(w.dayLength) } }, `Spieltag: ${w.dayLength} Minuten`) : null,
         h('small', { class: w.shared ? 'shared' : '', dataset: { where: w.shared ? 'both' : w.sharedBefore ? 'later' : 'local' } },
           w.shared ? 'auf beiden Geräten gesichert' : w.sharedBefore ? 'gemeinsam gesichert, danach hier weitergespielt' : 'nur auf diesem Gerät')),
       h('button.primary', { type: 'button', disabled: !onWorld, dataset: { act: 'open-world' }, onclick: () => run(onWorld, w.worldId) }, 'Öffnen'),

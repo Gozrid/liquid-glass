@@ -1,6 +1,8 @@
 // folgejahr.js — Glimmertal: Lindhain nach dem Finale. Nebengeschichten der zwölf, Feste des Folgejahrs und geänderte
 // Tagesziele (technik.md 15.4). Reine Daten, in Node ladbar. Eigentümer: Dorf (D). Kennungen stehen in Spielständen.
 //
+// Texte dürfen Anredestellen {mit Namen|ohne Namen} tragen (7N, addressText in index.js).
+//
 // SIDE_STORIES             [SideStory × 12] in der Reihenfolge von PEOPLE
 // SideStory                { id: 'side.<personId>', personId, title, reputation, steps: [Step × 2…3], reward, done }
 //   reputation             gemeinsamer Ruf bei dieser Person, ab dem die Geschichte nach dem Finale beginnt
@@ -43,14 +45,14 @@ export const SIDE_STORIES = freeze([
   story('hedda', 'Eine Tafel am Rathaus', 3, [
     talk('chronik',
       'Seit der Baum wieder leuchtet, fragen Leute aus dem Nachbartal nach euch. Lindhain soll davon erzählen, ohne zu prahlen.',
-      'Eine schlichte Tafel am Rathaus, eure Namen ganz klein unten. Dafür brauche ich gutes, gerades Holz.'),
+      'Eine schlichte Tafel am Rathaus, {@ und & ganz klein unten|eure Namen ganz klein unten}. Dafür brauche ich gutes, gerades Holz.'),
     bring('holz', 'block.plank', 6,
       'Bringt mir sechs Planken für die Tafel. Jorin sagt, die Bretter von eurem Hof sind besonders gerade gewachsen.',
       'Die Tafel hängt schief, aber sie hängt. Zum Einweihen schlage ich die Glocke, und dabei brauche ich euch beide.'),
     together('glocke',
       'Stellt euch beide neben mich, wenn ich läute. Wer allein neben einer Glocke steht, sieht aus wie ein Versehen.',
       'Zweimal geläutet, kein drittes Mal, keine Leiter. Nehmt drei Laternen für euren Hofweg.', 'Zur Glocke'),
-  ], ['block.lantern', 3], 'Die Tafel hängt gerade, seit Brannik sie nachgemessen hat. Eure Namen kann man trotzdem kaum lesen. Gut so.'),
+  ], ['block.lantern', 3], 'Die Tafel hängt gerade, seit Brannik sie nachgemessen hat. {„@ und &“|Eure Namen} kann man trotzdem kaum lesen. Gut so.'),
 
   story('brannik', 'Eine Klinge, die leuchtet', 4, [
     talk('klang',
@@ -72,7 +74,7 @@ export const SIDE_STORIES = freeze([
       'Bringt mir drei Portionen Mehl. Gemahlen aus eurem Weizen, das schmecke ich heraus.',
       'Der Laib ist so groß, dass ich ihn nicht allein tragen kann. Fasst ihr beide mit an?'),
     together('tragen',
-      'Packt beide an einer Seite an, wir tragen ihn zum Brunnen. Wer unterwegs nascht, knetet morgen mit.',
+      'Packt beide an einer Seite an, wir tragen ihn zum Brunnen. Wer unterwegs nascht, knetet morgen mit{, @|}.',
       'Das ganze Dorf hat ein Stück. Eures ist das mit der rissigsten Kruste, und dazu gibt es Kuchen.', 'Mit anpacken'),
   ], ['item.food.strawberry_cake', 2], 'Vom großen Brot ist nur der Rand übrig. Den teile ich am liebsten, das wisst ihr ja.'),
 
@@ -108,7 +110,7 @@ export const SIDE_STORIES = freeze([
       'Zwei Knäuel Wolle, bitte. Eins für die Schnur und eins, falls der Drache in einem Baum hängen bleibt.',
       'Er ist fertig! Er heißt Glimmer Zwei. Kommt ihr beide mit? Eine hält die Schnur und eine rennt.'),
     together('steigen',
-      'Kommt beide zu mir! Eine hält, die andere rennt los. Ich zähle die Anläufe, das ist Übung.',
+      'Kommt beide zu mir! {@ hält, & rennt los|Eine hält, die andere rennt los}. Ich zähle die Anläufe, das ist Übung.',
       'Er fliegt! Fast bis zu den Wolken! Hier ist Maissaat. Der wächst auch fast bis zu den Wolken.', 'Drachen steigen lassen'),
   ], ['item.seed.corn', 4], 'Glimmer Zwei hängt über meinem Bett. Morgen markiere ich den Weg zur nächsten Wolke.'),
 
@@ -162,13 +164,13 @@ export const SIDE_STORIES = freeze([
       'Auf meiner Karte fehlt etwas. Ganz oben. Ihr wart dort. Wie viele Schritte hat eine Himmelsinsel?',
       'Ich zeichne die Inseln nach eurer Beschreibung. Zeigt mir dann beide, wo der Ballon landet.'),
     together('zeigen',
-      'Kommt beide her und zeigt auf die Karte. Wenn zwei Finger auf dieselbe Stelle zeigen, glaube ich es.',
+      'Kommt beide her und zeigt auf die Karte{, @ und &|}. Wenn zwei Finger auf dieselbe Stelle zeigen, glaube ich es.',
       'Jetzt hat das Tal auch ein Oben. Nehmt mein Pausglas. Daraus werden Fenster, die nach Norden schauen.', 'Auf die Karte zeigen'),
   ], ['block.glass', 4], 'Die Himmelsinseln sind auf der großen Karte. Pim hat sie natürlich gleich ausgemessen, bergauf.'),
 
   story('fabius', 'Ein Licht für den Wagen', 3, [
     talk('pass',
-      'Jenseits der Berge hat man das Leuchten gesehen. Jetzt fragen alle nach euch statt nach Honig. Schlecht fürs Geschäft.',
+      'Jenseits der Berge hat man das Leuchten gesehen. Jetzt fragen alle nach {@ und &|euch} statt nach Honig. Schlecht fürs Geschäft.',
       'Ich brauche etwas, das ich zeigen kann, statt alles zu erzählen. Ein Stück vom Tal, das leuchtet.'),
     bring('laterne', 'block.lantern', 1,
       'Bringt mir eine Laterne aus Lindhain. Die hänge ich vorn an den Wagen, dann muss ich weniger reden.',
@@ -190,16 +192,16 @@ export const FESTIVALS_AFTER = freeze({
       hedda: 'Ich habe die Glocke nur zweimal geschlagen, und trotzdem kamen alle. Die Blüten am Brunnen haben mitgerufen.',
       rosweth: 'Die Blüten am Brunnen habe ich nicht gesteckt. Sie sind über Nacht aufgegangen und leuchten an den Rändern.',
       anselm: 'Die Bienen tanzen heute um den Brunnen statt um den Stock. Wer feiert, darf auch mal vergessen, wo er wohnt.',
-      pim: 'Ich habe allen erzählt, dass ihr über den Wolken wart. Jetzt wollen alle wissen: Schaukeln die Inseln?',
+      pim: 'Ich habe allen erzählt, dass ihr{, @ und &,|} über den Wolken wart. Jetzt wollen alle wissen: Schaukeln die Inseln?',
       mira: 'Am Brunnenrand ist ein Former-Zeichen aufgetaucht, das ich nie gesehen habe. Erst seit heute Morgen. Für ein Fest.',
       fabius: 'Ich bin extra früh über den Pass gefahren. Er leuchtet jetzt nachts, da verfährt man sich nicht mehr.',
     }),
   summer: fest('summer', 'Lange Sommertafel',
     'Die Tafel reicht über den ganzen Platz. Alle wollen hören, wie es über den Wolken war.',
     ['item.food.honey_milk', 2], {
-      lotte: 'Die Tafel ist so lang wie nie. Ich habe für jede Bank ein Brot gebacken und für euch das mit der rissigen Kruste.',
+      lotte: 'Die Tafel ist so lang wie nie{, @|}. Ich habe für jede Bank ein Brot gebacken und für euch das mit der rissigen Kruste.',
       ole: 'Heute Morgen habe ich die Glocke unter dem See gehört, ganz ohne Nebel. Ich glaube, sie wollte mitfeiern.',
-      gerda: 'Setzt euch, setzt euch. Heute frage ich gar nichts. Ihr erzählt ja sowieso, sobald die Suppe kommt.',
+      gerda: 'Setzt euch, setzt euch{, @ und &|}. Heute frage ich gar nichts. Ihr erzählt ja sowieso, sobald die Suppe kommt.',
       selma: 'Ich habe die Tafel vermessen. Sie ist drei Schritte länger als im letzten Jahr. Pim behauptet, es seien zehn.',
       jorin: 'Unter den Linden ist es heute kühler als sonst. Sie tragen Blätter, die sie seit Jahren nicht mehr hatten.',
       brannik: 'Ich habe die Esse heute kalt gelassen. Zum ersten Mal im Sommer. Hört ihr, wie still der Platz ohne Hammer ist?',
@@ -212,13 +214,13 @@ export const FESTIVALS_AFTER = freeze({
       anselm: 'Der Herbsthonig glänzt, wenn man ihn gegen das Licht hält. Den Bienen habe ich trotzdem genug gelassen.',
       jorin: 'Der Sturm letzte Woche hat keinen einzigen Ast gebrochen. Der Wald ist zäh geworden, seit der Baum leuchtet.',
       gerda: 'Der große Topf reicht heute nicht. Ich habe den zweiten aufgesetzt und suche schon den dritten.',
-      fabius: 'Heute tausche ich nichts, ich esse nur. Morgen bin ich wieder Händler, versprochen.',
+      fabius: 'Heute tausche ich nichts{, @|}, ich esse nur. Morgen bin ich wieder Händler, versprochen.',
     }),
   winter: fest('winter', 'Lichterabend im Glimmer',
     'Der Leuchtbaum glimmt über dem Tal. Wir tragen die Laternen zum Platz und lassen eine für ihn brennen.',
     ['block.lantern', 2], {
       rosweth: 'Unter dem Schnee leuchten die Beete leise weiter. Ich decke sie trotzdem ab. Gewohnheit.',
-      pim: 'Meine Laterne ist die größte! Gut, eure leuchtet heller. Aber meine ist größer.',
+      pim: 'Meine Laterne ist die größte! Gut, {@, deine|eure} leuchtet heller. Aber meine ist größer.',
       mira: 'Im Laternenlicht kann man die Former-Schrift am Rathaus lesen. Ich schreibe sie ab, bevor jemand die Lichter löscht.',
       ole: 'Der See ist heute ganz glatt. Man sieht die Laternen zweimal: einmal hier und einmal unten beim alten Dorf.',
       selma: 'Ich zeichne den Platz mit allen Laternen. Auf der Karte sieht es aus, als hätte das Tal ein neues Sternbild.',
