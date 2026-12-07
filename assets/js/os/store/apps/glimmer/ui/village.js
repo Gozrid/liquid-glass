@@ -1,4 +1,11 @@
 // Dorf-Dialog. Zeigt bestätigte Daten an und übergibt Aktionen an play.js.
+//
+// mountVillagePanel(root, { blocks, onAct(kind, payload), onClose }) → { open(data), update(data), close, isOpen, dispose }
+// data = { conversation?, blueprint?, festival?, festivalParticipated?, shop?, items, coins, notice? }
+//   conversation.side   SideView aus villageConversation (sim/village.js): Karte der Nebengeschichte nach dem Finale.
+//                       Aktion village.side { personId, stepId }.
+//   festival.after      Fassung des Folgejahrs aus villageFestival(tick, records): Name, Gabe und Vermerk. Das Fest gilt als
+//                       besucht, wenn festivalParticipated gesetzt und die Gabe des Folgejahrs vergeben ist.
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
@@ -27,6 +34,14 @@ style('glimmer-village-panel', `
 .glim-village .glim-village-offer small { color: #e6d9bb; }
 .glim-village .glim-village-status:empty { display: none; }
 .glim-village .glim-village-status { color: #ffe2a6; }
+.glim-village .glim-village-side, .glim .glim-village .glim-village-side { border-color: #8f7445;
+  box-shadow: inset 0 0 0 2px #6d5734, inset 3px 3px #202921, inset -3px -3px #617061; }
+.glim .glim-village .glim-village-side[data-stage="locked"] { border-color: #29352e; box-shadow: var(--well); }
+.glim-village .glim-village-side h3 small { display: block; font-size: .8em; font-weight: normal; color: #ffd678; }
+.glim-village .glim-village-steps { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.glim-village .glim-village-steps li { width: 18px; height: 6px; background: #293e33; box-shadow: inset 1px 1px #1c2a23; }
+.glim-village .glim-village-steps li[data-done="true"] { background: #ffd678; box-shadow: inset -1px -1px #c99a3a; }
+.glim-village .glim-village-steps li[data-current="true"] { background: #8a9b79; }
 `);
 
 const CLOSED_TEXT = Object.freeze({
@@ -105,6 +120,37 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       ]);
   }
 
+  const STEP_LABEL = { talk: 'Zuhören', bring: 'Übergeben', together: 'Gemeinsam dabei sein' };
+
+  // Nebengeschichte nach dem Finale: gesperrt (Ruf), aktueller Schritt oder Abschluss.
+  function sideCard(personId, name, side) {
+    const { stage, step, reward, count, index } = side;
+    const steps = h('ol.glim-village-steps', { 'aria-hidden': 'true' },
+      Array.from({ length: count }, (_, i) => h('li', {
+        dataset: { done: String(stage === 'completed' || i < index - 1), current: String(stage === 'active' && i === index - 1) },
+      })));
+    const head = h('h3', {}, h('small', {}, 'Nebengeschichte'), side.title);
+    if (stage === 'locked') {
+      return h('section.glim-village-card.glim-village-side', { dataset: { stage } }, head,
+        h('p', {}, `${name} hat noch etwas auf dem Herzen.`),
+        h('p.glim-village-details', {}, `Ab gemeinsamem Ruf ${side.requiredReputation}`));
+    }
+    if (stage === 'completed') {
+      return h('section.glim-village-card.glim-village-side', { dataset: { stage } }, head, steps, h('p', {}, side.text),
+        h('p.glim-village-details', {}, `Abgeschlossen · Belohnung ${amountText(reward)} erhalten`));
+    }
+    const request = step.kind === 'bring' ? step.request : null;
+    const missing = request && itemCount(request.itemId) < request.count;
+    return h('section.glim-village-card.glim-village-side', { dataset: { stage, step: step.id } }, head, steps,
+      h('p', {}, step.text),
+      h('p.glim-village-details', {}, `Schritt ${index} von ${count}`),
+      request ? h('p.glim-village-details', {}, `Benötigt ${amountText(request)}${missing ? ` · im Inventar ${itemCount(request.itemId)}` : ''}`) : null,
+      step.kind === 'together' ? h('p.glim-village-details', {}, `Kommt dafür beide nah zu ${name}.`) : null,
+      index === count ? h('p.glim-village-details', {}, `Belohnung ${amountText(reward)}`) : null,
+      h('div.glim-village-actions', {},
+        button(step.label || STEP_LABEL[step.kind] || 'Weiter', 'village.side', { personId, stepId: step.id }, !!missing, true)));
+  }
+
   function shopOffer(offer) {
     const { itemId, price, requiredReputation, locked } = offer;
     const buying = view === 'buy';
@@ -141,8 +187,13 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   }
 
   function festivalCard(festival) {
-    return h('section.glim-village-card', {}, data.conversation ? h('h3', {}, festival.name) : null, h('p', {}, festival.description),
-      data.festivalParticipated ? h('p.glim-village-details', {}, 'Ihr habt bereits mitgefeiert.')
+    const after = festival.after;
+    const visited = data.festivalParticipated && (!after || after.visited);
+    return h('section.glim-village-card', { dataset: { festival: festival.id, after: String(!!after) } },
+      data.conversation ? h('h3', {}, festival.name) : null, h('p', {}, festival.description),
+      after ? h('p.glim-village-details', {}, after.visited ? `Gemeinsame Gabe erhalten: je ${amountText(after.gift)}`
+        : `Gemeinsame Gabe: je ${amountText(after.gift)} für euch beide`) : null,
+      visited ? h('p.glim-village-details', {}, 'Ihr habt bereits mitgefeiert.')
         : h('div.glim-village-actions', {}, button('Mitfeiern', 'village.festival', {})));
   }
 
@@ -170,6 +221,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     body.replaceChildren(
       ...[
         conversation && conversationCard(conversation),
+        conversation?.side && sideCard(conversation.id, conversation.name, conversation.side),
         conversation?.quest && questCard(conversation.id, conversation.quest, data.blueprint),
         festival && festivalCard(festival),
         shop && shopCard(shop),
