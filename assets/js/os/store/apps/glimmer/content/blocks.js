@@ -109,7 +109,7 @@ export const BLOCKS = Object.freeze([
   decor('block.plank_dark', 'Dunkle Diele', [112, 76, 50], 'build'),
   decor('block.plank_light', 'Helle Diele', [216, 184, 134], 'build'),
   decor('block.parquet', 'Parkett', [184, 132, 80], 'build'),
-  decor('block.beam', 'Holzbalken', [92, 64, 42], 'build'),
+  decor('block.beam', 'Holzbalken', [66, 46, 32], 'build'),
   decor('block.timber', 'Fachwerk', [228, 220, 200], 'build'),
   decor('block.slate', 'Schieferdach', [80, 90, 108], 'build'),
   decor('block.copper_roof', 'Kupferdach', [84, 158, 136], 'build'),
