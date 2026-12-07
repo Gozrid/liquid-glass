@@ -42,6 +42,29 @@
 //   hive.collect { pos }         invalid · checkTarget · nothing_there (kein block.hive) · not_ready (kein Datensatz oder nicht
 //                                ready) → item.honey, ready weg, since 0
 //
+// 7F · Pflanzen und Glimmerwesen (technik.md 16.4). farm.sow und farm.harvest in farmRules erweitert, neue Regeln in
+// farmExtraRules (eingefroren, eigene Ausfuhr wie blueprintRules; die Partie setzt { ...farmRules, ...farmExtraRules }):
+//   records.field[…].crop  + fertilized?: true (gedüngt bis zur nächsten Ernte) · picked?: day (Baum: Tag der letzten Ernte)
+//   records.pet[actorId]   = { kind: 'pet.<art>', mood: 1…5, since: day, petted?: day, gift?: { itemId, count } }   höchstens eines
+//   farm.sow                   … · not_soil · locked (Glimmerpflanze vor dem Finale) · wrong_season (sowSeasons: Bäume plant) · …
+//   farm.harvest               Baum: Ernte, ripe und fertilized weg, picked = heute, der Baum bleibt stehen.
+//   farm.fertilize { pos }     invalid · checkTarget · not_soil (kein Feld mit Pflanze auf block.soil_sown) · not_needed (tot,
+//                              reif, schon gedüngt, Baum ausgewachsen) · no_material (kein item.fertilizer)
+//                              → crop.fertilized = true, inventory − 1
+//   pet.adopt { pos }          invalid · checkTarget · locked (Finale offen) · not_now (vor 21:00) · nothing_there (an pos keine
+//                              reife Glimmerpflanze) · not_needed (Figur hat schon ein Wesen) · no_material (keine Glimmerbeere)
+//                              → pet[actorId] = { kind: petOfCrop(Pflanze), mood: 3, since: heute }, inventory − 1
+//   pet.pet { owner }          invalid · nothing_there (owner ohne Wesen oder Figur) · out_of_reach (fremdes Wesen: Auge weiter
+//                              als reach + PET_REACH von der Figur owner) · not_needed (heute schon) → mood + 1 (≤ 5), petted
+//   pet.collect {}             invalid · nothing_there (kein eigenes Wesen) · not_ready (kein Mitbringsel) → gift ins Inventar
+// farmSystem zusätzlich: Bäume wachsen nur gegossen und nicht im Winter (Lichtsaat +1, Dünger +1, höchstens bis days), tragen
+//   ausgewachsen in der Erntezeit (ripe am Morgen, nach der Ernte wieder ab picked + regrow), verlieren ripe außerhalb; sie
+//   sterben nie. Einjährige mit Dünger wachsen +1 (mit Lichtsaat +2), nie über days. Wesen: ohne Streicheln am Vortag mood − 1
+//   (nicht unter 1, nicht am Tag nach dem Gewinnen), ohne liegendes Mitbringsel petGift(seed, d, actorId, pet). Reihenfolge:
+//   field, animal, trough, hive, pet.
+// Hilfen für die Integration (rein): isNight(tick) · petProps({ records, actors, tick }) · wildPetProps({ records, tick })
+//   · petAt({ eye, dir, limit, pets }) · farmUseOf({ target, pet, held, records, actorId, tick }) (Kopfkommentare unten).
+//
 // farmSystem = { id: 'farm', run(ctx) → { records } oder null }   (11.2, 11.3)
 //   heute = calendar.main.day. Fehlt farmday.main: nur farmday = heute (ohne calendar: dayOf). Sonst bei farmday < heute genau
 //   ein Tag d = farmday + 1 in einer Revision, Vortag d − 1. Reihenfolge der Datensätze: field, animal, trough, hive (je nach
@@ -50,13 +73,15 @@
 
 import { AIR, isCell, checkTarget, hasFields } from './actions.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
-import { spend, dayOf, calendarOf } from './clock.js';
+import { spend, dayOf, calendarOf, timeOf } from './clock.js';
 import { eyeOf } from './movement.js';
 import { lightersOf } from '../content/thread.js';
 import { toolOf } from '../content/recipes.js';
+import { itemDef } from '../content/items.js';
 import {
   cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
   FEED, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVE_RADIUS, MOOD_MAX, MOOD_START,
+  sowSeasons, finaleDone, FERTILIZER, GLIMMER_FRUIT, petById, petOfCrop, petPose, wildPose, petGift, PET_MOOD_START, PET_MOOD_MIN,
 } from '../content/farm.js';
 
 const GRASS = 'block.grass', DIRT = 'block.dirt', SOIL = 'block.soil', SOWN = 'block.soil_sown';
@@ -146,7 +171,8 @@ export const farmRules = Object.freeze({
     if (why) return { reject: why };
     const field = fieldOf(ctx, pos);
     if (blockAt(ctx, pos) !== SOIL || !field) return { reject: 'not_soil' };
-    if (!crop.seasons.includes(seasonOf(today(ctx)))) return { reject: 'wrong_season' };
+    if (crop.glimmer && !finaleDone(ctx.state.records)) return { reject: 'locked' };           // 7F
+    if (!sowSeasons(crop).includes(seasonOf(today(ctx)))) return { reject: 'wrong_season' };
     const left = take(inventoryOf(ctx.state, actorId), itemId, 1);
     if (!left) return { reject: 'no_material' };
     return {
@@ -207,8 +233,12 @@ export const farmRules = Object.freeze({
     const energy = spend(ctx.state, actorId, PICK_ENERGY);
     if (!energy) return { reject: 'no_energy' };
     const inventory = inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), def.produce, def.yield), def.produce));
+    if (def.tree) {                                    // 7F: der Baum bleibt stehen und trägt nach regrow Tagen wieder
+      const crop = cropWith(field.crop, { ripe: undefined, fertilized: undefined, picked: today(ctx) });
+      return { records: [fieldRecord(pos, { ...field, crop }), inventory, energy] };
+    }
     if (def.regrow) {
-      const crop = cropWith(field.crop, { days: def.days - def.regrow, ripe: undefined });
+      const crop = cropWith(field.crop, { days: def.days - def.regrow, ripe: undefined, fertilized: undefined });
       return { records: [fieldRecord(pos, { ...field, crop }), inventory, energy] };
     }
     return { blocks: cleared.blocks, records: [...cleared.records, inventory, energy] };
@@ -314,6 +344,205 @@ export const farmRules = Object.freeze({
   },
 });
 
+/** 7F · Dünger und Glimmerwesen. Die Partie ergänzt sie neben farmRules: { ...farmRules, ...farmExtraRules }. */
+export const farmExtraRules = Object.freeze({
+
+  /** Düngen: die wachsende Pflanze wächst bis zur nächsten Ernte an jedem Wachstumsmorgen einen Tag mehr. */
+  'farm.fertilize'(ctx, { actorId, payload }) {
+    if (!validPos(payload)) return INVALID;
+    const pos = payload.pos;
+    const why = checkTarget(ctx, pos);
+    if (why) return { reject: why };
+    const field = fieldOf(ctx, pos);
+    if (!field?.crop || blockAt(ctx, pos) !== SOWN) return { reject: 'not_soil' };
+    if (!fertilizable(field.crop)) return { reject: 'not_needed' };
+    const left = take(inventoryOf(ctx.state, actorId), FERTILIZER, 1);
+    if (!left) return { reject: 'no_material' };
+    return { records: [fieldRecord(pos, { ...field, crop: { ...field.crop, fertilized: true } }), inventoryRecord(actorId, left)] };
+  },
+
+  /** Ein Glimmerwesen gewinnen: nachts an seiner reifen Glimmerpflanze eine Glimmerbeere anbieten. Höchstens eines je Figur. */
+  'pet.adopt'(ctx, { actorId, payload }) {
+    if (!validPos(payload)) return INVALID;
+    const pos = payload.pos;
+    const why = checkTarget(ctx, pos);
+    if (why) return { reject: why };
+    if (!finaleDone(ctx.state.records)) return { reject: 'locked' };
+    if (!isNight(ctx.state.clock.tick)) return { reject: 'not_now' };
+    const kind = wildKindAt(fieldOf(ctx, pos), blockAt(ctx, pos));
+    if (!kind) return { reject: 'nothing_there' };
+    if (recordsOf(ctx, 'pet')[actorId]) return { reject: 'not_needed' };
+    const left = take(inventoryOf(ctx.state, actorId), GLIMMER_FRUIT, 1);
+    if (!left) return { reject: 'no_material' };
+    return {
+      records: [rec('pet', actorId, { kind: kind.id, mood: PET_MOOD_START, since: today(ctx) }), inventoryRecord(actorId, left)],
+    };
+  },
+
+  /** Ein Glimmerwesen streicheln (das eigene oder das der anderen): einmal am Tag, hebt die Laune. */
+  'pet.pet'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, ['owner']) || typeof payload.owner !== 'string' || !payload.owner) return INVALID;
+    const pet = recordsOf(ctx, 'pet')[payload.owner];
+    const owner = ctx.state.actors?.[payload.owner];
+    if (!pet || !petById(pet.kind) || !owner) return { reject: 'nothing_there' };
+    if (payload.owner !== actorId) {
+      const eye = eyeOf(ctx.actor.pos, ctx.physics.BODY);
+      const [x, y, z] = owner.pos;
+      if (Math.hypot(x - eye[0], y + 0.5 - eye[1], z - eye[2]) > ctx.config.reach + PET_REACH) return { reject: 'out_of_reach' };
+    }
+    const day = today(ctx);
+    if (pet.petted === day) return { reject: 'not_needed' };
+    return { records: [rec('pet', payload.owner, { ...pet, mood: Math.min(MOOD_MAX, (pet.mood ?? PET_MOOD_START) + 1), petted: day })] };
+  },
+
+  /** Das Mitbringsel des eigenen Glimmerwesens nehmen. */
+  'pet.collect'(ctx, { actorId, payload }) {
+    if (!hasFields(payload, [])) return INVALID;
+    const pet = recordsOf(ctx, 'pet')[actorId];
+    if (!pet || !petById(pet.kind)) return { reject: 'nothing_there' };
+    const gift = pet.gift;
+    if (!gift || typeof gift.itemId !== 'string' || !Number.isSafeInteger(gift.count) || gift.count < 1) return { reject: 'not_ready' };
+    const { gift: _, ...rest } = pet;
+    return {
+      records: [
+        rec('pet', actorId, rest),
+        inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), gift.itemId, gift.count), gift.itemId)),
+      ],
+    };
+  },
+});
+
+// ---------------------------------------------------------------------------
+// 7F · Hilfen für Regeln, Abrechnung und Ansicht (rein)
+// ---------------------------------------------------------------------------
+export const NIGHT_FROM = 21 * 60;     // 21:00 bis zum Tagesende (02:00), wie die Schatten (14)
+export const PET_REACH = 1.2;          // so weit steht das Wesen höchstens neben seiner Figur
+export const WILD_MAX = 6;             // höchstens so viele wilde Glimmerwesen im Bild
+export const PET_RADIUS = 0.55;        // Trefferkugel für den Blick (petAt)
+
+/** Nacht im Sinne der Glimmerwesen: ab 21:00 bis zum Ende des Spieltags. */
+export const isNight = (tick) => Number.isFinite(tick) && tick >= 0 && timeOf(tick).minute >= NIGHT_FROM;
+
+/** Lässt sich die Pflanze düngen? Lebend, nicht reif, noch ohne Dünger, ein Baum nur solange er wächst. */
+function fertilizable(crop) {
+  const def = cropById(crop?.id);
+  if (!def || crop.dead || crop.ripe || crop.fertilized) return false;
+  return !(def.tree && (crop.days ?? 0) >= def.days);
+}
+
+/** Art des wilden Wesens über einem Feld: reife, lebende Glimmerpflanze auf block.soil_sown, sonst null. */
+function wildKindAt(field, ground) {
+  if (ground !== SOWN || !field?.crop?.ripe || field.crop.dead) return null;
+  return petOfCrop(field.crop.id);
+}
+
+/** Morgen eines Baums: wächst (nicht im Winter, nur gegossen), trägt ausgewachsen in seiner Erntezeit. */
+function treeMorning(crop, def, d, season, watered, light) {
+  let c = crop;
+  const days = Number.isFinite(c.days) ? c.days : 0;
+  if (days < def.days && season !== 'winter' && watered()) {
+    const grown = Math.min(def.days, days + 1 + (light() ? 1 : 0) + (c.fertilized ? 1 : 0));
+    c = cropWith(c, { days: grown, fertilized: grown >= def.days ? undefined : c.fertilized });
+  }
+  if ((c.days ?? 0) < def.days) return c;
+  const inSeason = def.seasons.includes(season);
+  if (inSeason && !c.ripe && (!Number.isSafeInteger(c.picked) || d - c.picked >= def.regrow)) return cropWith(c, { ripe: true });
+  if (!inSeason && c.ripe) return cropWith(c, { ripe: undefined });
+  return c;
+}
+
+const sameKey = (pos) => (Array.isArray(pos) ? pos.join(',') : '');
+const actorList = (actors) => (Array.isArray(actors) ? actors : Object.values(actors ?? {}));
+
+/**
+ * Glimmerwesen der Figuren als Darstellungsobjekte: { kind: 'pet', id: 'pet.<art>', key, owner, pos, yaw, mood, gift, sleep, night }.
+ * actors = Figuren im Bild ({ id, pos, yaw, rest? }, Liste oder Abbildung), tick = Uhr. Ruht die Figur im Bett, schläft das
+ * Wesen am Fußende. Gleiche Eingaben, gleiche Liste.
+ */
+export function petProps({ records = {}, actors = [], tick = 0 } = {}) {
+  const list = actorList(actors);
+  const props = [];
+  for (const id of sortedKeys(records.pet ?? {})) {
+    const p = records.pet[id];
+    const def = petById(p?.kind);
+    const owner = list.find((a) => a?.id === id);
+    if (!def || !Array.isArray(owner?.pos)) continue;
+    const bed = owner.rest?.bed;
+    const pose = Array.isArray(bed) && bed.length === 3
+      ? { pos: [bed[0] + 0.5, bed[1] + (def.fly ? 1.1 : 0.56), bed[2] + 0.8], yaw: Math.PI }
+      : petPose(owner, tick, def.id);
+    props.push({ kind: 'pet', id: def.id, key: id, owner: id, pos: pose.pos, yaw: pose.yaw,
+      mood: Number.isFinite(p.mood) ? p.mood : PET_MOOD_START, gift: !!p.gift, sleep: Array.isArray(bed), night: isNight(tick) });
+  }
+  return props;
+}
+
+/** Wilde Glimmerwesen nachts nach dem Finale über reifen Glimmerpflanzen (Schlüsselreihenfolge, höchstens WILD_MAX). */
+export function wildPetProps({ records = {}, tick = 0 } = {}) {
+  if (!finaleDone(records) || !isNight(tick)) return [];
+  const out = [];
+  for (const k of sortedKeys(records.field ?? {})) {
+    const f = records.field[k];
+    if (!Array.isArray(f?.pos)) continue;
+    const def = wildKindAt(f, SOWN);
+    if (!def) continue;
+    const pose = wildPose(f.pos, tick, def.id);
+    out.push({ kind: 'pet', id: def.id, key: `wild:${k}`, wild: true, field: [...f.pos], pos: pose.pos, yaw: pose.yaw, mood: 5, gift: false, night: true });
+    if (out.length >= WILD_MAX) break;
+  }
+  return out;
+}
+
+/** Wesen im Blick: das nächste, dessen Trefferkugel (PET_RADIUS) der Blickstrahl (dir normiert) innerhalb von limit trifft. */
+export function petAt({ eye, dir, limit, pets = [] } = {}) {
+  let best = null, bestT = Infinity;
+  for (const p of pets) {
+    if (!Array.isArray(p?.pos)) continue;
+    const lift = petById(p.id)?.fly ? 0.1 : 0.3;
+    const c = [p.pos[0] - eye[0], p.pos[1] + lift - eye[1], p.pos[2] - eye[2]];
+    const t = c[0] * dir[0] + c[1] * dir[1] + c[2] * dir[2];
+    if (t <= 0 || t > limit + PET_RADIUS || t >= bestT) continue;
+    if (c[0] * c[0] + c[1] * c[1] + c[2] * c[2] - t * t > PET_RADIUS * PET_RADIUS) continue;
+    best = p;
+    bestT = t;
+  }
+  return best;
+}
+
+const nameOf = (id) => itemDef(id)?.name ?? '';
+
+/**
+ * Was „Benutzen“ an Glimmerwesen und mit Dünger tut, bevor hof.js · useOf greift. → Use ({ kind, payload, verb, what? }),
+ * { none: true } (heute schon gestreichelt) oder null (useOf entscheidet). pet = Ergebnis von petAt, held = Kennung in der Hand,
+ * tick = Uhr. Reihenfolge: eigenes Wesen (Mitbringsel, Streicheln), fremdes Wesen (Streicheln), wildes Wesen (Glimmerbeere
+ * anbieten), Feld mit Dünger in der Hand (Düngen), Feld mit reifer Glimmerpflanze und Glimmerbeere in der Hand (Anbieten).
+ */
+export function farmUseOf({ target = null, pet = null, held = null, records = {}, actorId = null, tick = 0 } = {}) {
+  const day = timeOf(Number.isFinite(tick) && tick >= 0 ? tick : 0).day;
+  const adopt = (pos, kind) => (finaleDone(records) && isNight(tick) && !records.pet?.[actorId] && held === GLIMMER_FRUIT && kind
+    ? { kind: 'pet.adopt', payload: { pos: [...pos] }, verb: 'Anbieten', what: `${nameOf(GLIMMER_FRUIT)} für ${kind.name}` } : null);
+  if (pet && !pet.wild) {
+    const own = records.pet?.[pet.owner];
+    if (!own) return null;
+    if (pet.owner === actorId && own.gift) return { kind: 'pet.collect', payload: {}, verb: 'Mitbringsel nehmen', what: nameOf(own.gift.itemId) };
+    if (own.petted === day) return { none: true };
+    return { kind: 'pet.pet', payload: { owner: pet.owner }, verb: 'Streicheln', what: petById(own.kind)?.name ?? '' };
+  }
+  if (pet?.wild && Array.isArray(pet.field)) {
+    const use = adopt(pet.field, petById(pet.id));
+    if (use) return use;
+  }
+  if (target?.blockId === SOWN && Array.isArray(target.hit)) {
+    const field = records.field?.[sameKey(target.hit)];
+    if (held === FERTILIZER && fertilizable(field?.crop)) {
+      return { kind: 'farm.fertilize', payload: { pos: [...target.hit] }, verb: 'Düngen', what: cropById(field.crop.id).name };
+    }
+    const use = adopt(target.hit, wildKindAt(field, SOWN));
+    if (use) return use;
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Tagesabrechnung des Hofs
 // ---------------------------------------------------------------------------
@@ -384,9 +613,12 @@ function settleDay(ctx, d) {
     const def = cropById(crop?.id);
     if (!def || crop.dead) continue;
     let next;
-    if (!def.seasons.includes(season)) next = cropWith(crop, { dead: true, ripe: undefined });
-    else if (!crop.ripe && (field.wet === before || rained || nearWater(field.pos))) {
-      const growth = lightSeedNear(ctx.world, field.pos) ? 2 : 1;
+    const watered = () => field.wet === before || rained || nearWater(field.pos);
+    if (def.tree) next = treeMorning(crop, def, d, season, watered, () => lightSeedNear(ctx.world, field.pos));     // 7F
+    else if (!def.seasons.includes(season)) next = cropWith(crop, { dead: true, ripe: undefined });
+    else if (!crop.ripe && watered()) {
+      // Lichtsaat +1, Dünger (7F) +1, zusammen nie über die Reife hinaus
+      const growth = 1 + (lightSeedNear(ctx.world, field.pos) ? 1 : 0) + (crop.fertilized ? 1 : 0);
       const days = Math.min(def.days, (Number.isFinite(crop.days) ? crop.days : 0) + growth);
       next = cropWith(crop, { days, ripe: days >= def.days ? true : undefined });
     }
@@ -442,7 +674,23 @@ function settleDay(ctx, d) {
     if (!hives[key] || !same(next, h)) out.push(rec('hive', key, next));
   }
 
-  const order = { field: 0, animal: 1, trough: 2, hive: 3 };
+  // 7F · Glimmerwesen: Laune sinkt ohne Streicheln am Vortag (nie unter PET_MOOD_MIN), Mitbringsel aus Tag und Startwert
+  const pets = records.pet ?? {};
+  for (const id of sortedKeys(pets)) {
+    const p = pets[id];
+    if (!petById(p?.kind)) continue;
+    const next = { ...p };
+    if (p.petted !== before && Number.isSafeInteger(p.since) && p.since < before) {
+      next.mood = Math.max(PET_MOOD_MIN, (Number.isFinite(p.mood) ? p.mood : PET_MOOD_START) - 1);
+    }
+    if (!p.gift) {
+      const gift = petGift(ctx.state.seed, d, id, next);
+      if (gift) next.gift = gift;
+    }
+    if (!same(next, p)) out.push(rec('pet', id, next));
+  }
+
+  const order = { field: 0, animal: 1, trough: 2, hive: 3, pet: 4 };
   return out.sort((a, b) => order[a.collection] - order[b.collection] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 

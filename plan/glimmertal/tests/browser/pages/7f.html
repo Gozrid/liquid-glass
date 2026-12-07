@@ -1,0 +1,289 @@
+<!doctype html>
+<!-- 7F · Pflanzen und Glimmerwesen — Paket-Testseite. Lädt renderer.js, render/actors.js, content/farm.js und sim/farm.js wie die
+     App; gesteuert von browser/7f.mjs. Welt, Licht und Bildprobe wie pages/2r.html (verkürzt, ohne Wasser).
+     window.T bietet: create(), build(welt), Szenen (sheetWorld, treeWorld, petWorld), shot(szene), diff, region, boxRect,
+     project, measure(opts), countCalls(szene) und die Module CF (content/farm.js), SF (sim/farm.js), A (render/actors.js). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7F Testseite</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; background: #1d2128; color: #ddd; font: 13px system-ui, sans-serif; }
+  #c { display: block; width: 800px; height: 500px; }
+  #state { position: absolute; left: 8px; top: 8px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="state">lädt …</div>
+<script type="module">
+const R = '../../../../../assets/js/os/store/apps/glimmer/';
+const { createRenderer } = await import(`${R}render/renderer.js`);
+const { perspective, viewMatrix, mul } = await import(`${R}render/camera.js`);
+const A = await import(`${R}render/actors.js`);
+const { padIndex } = await import(`${R}render/mesh.js`);
+const { skyAt } = await import(`${R}render/sky.js`);
+const { createBlocks } = await import(`${R}content/blocks.js`);
+const CF = await import(`${R}content/farm.js`);
+const SF = await import(`${R}sim/farm.js`);
+
+const blocks = createBlocks();
+const I = blocks.index;
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: false, preserveDrawingBuffer: false });
+const calls = { elements: 0, instanced: 0, instances: 0 };
+{
+  const de = gl.drawElements.bind(gl), di = gl.drawElementsInstanced.bind(gl);
+  gl.drawElements = (...a) => { calls.elements += 1; return de(...a); };
+  gl.drawElementsInstanced = (...a) => { calls.instanced += 1; calls.instances += a[4]; return di(...a); };
+}
+
+// ---------- Welt aus Zellen (wie 2r.html) ----------
+const key = (x, y, z) => `${x},${y},${z}`;
+function makeWorld() {
+  const cells = new Map();
+  const w = {
+    cells, top: 30,
+    set(x, y, z, id) { if (id === 'block.air' || id == null) cells.delete(key(x, y, z)); else cells.set(key(x, y, z), I[id]); },
+    fill(a, b, id) { for (let y = a[1]; y <= b[1]; y++) for (let z = a[2]; z <= b[2]; z++) for (let x = a[0]; x <= b[0]; x++) w.set(x, y, z, id); },
+    index: (x, y, z) => cells.get(key(x, y, z)) || 0,
+    local: new Map(),
+    light() {
+      w.local = new Map();
+      const queue = [];
+      for (const [k, i] of cells) if (blocks.list[i].light > 0) { w.local.set(k, blocks.list[i].light); queue.push([k.split(',').map(Number), blocks.list[i].light]); }
+      while (queue.length) {
+        const [p, v] = queue.shift();
+        if (v <= 1) continue;
+        for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+          const q = [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+          const i = w.index(...q);
+          if (i && !blocks.list[i].lightThrough) continue;
+          if ((w.local.get(key(...q)) || 0) >= v - 1) continue;
+          w.local.set(key(...q), v - 1);
+          queue.push([q, v - 1]);
+        }
+      }
+    },
+    meshInput(chunkPos, jobId) {
+      const b = new Uint16Array(18 ** 3), light = new Uint8Array(18 ** 3);
+      const [cx, cy, cz] = chunkPos.map((v) => v * 16);
+      for (let y = -1; y <= 16; y++) for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) {
+        const i = padIndex(x, y, z);
+        b[i] = w.index(cx + x, cy + y, cz + z);
+        light[i] = w.local.get(key(cx + x, cy + y, cz + z)) || 0;
+      }
+      for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) {
+        let open = true;
+        for (let y = w.top; y >= cy - 1; y--) {
+          const i = w.index(cx + x, y, cz + z);
+          if (i && !blocks.list[i].lightThrough) open = false;
+          if (y <= cy + 16 && open) light[padIndex(x, y - cy, z)] |= 0xf0;
+        }
+      }
+      return { chunkPos, jobId, blocks: b, light };
+    },
+  };
+  return w;
+}
+function meadow(w, [x0, z0], [x1, z1]) {
+  w.fill([x0, -2, z0], [x1, -1, z1], 'block.stone');
+  w.fill([x0, 0, z0], [x1, 0, z1], 'block.grass');
+}
+
+// ---------- Szenen ----------
+/** Bildtafel: Zeilen je Art (z = 2r), Spalten Stufen 0…3 und tot (x = 0, 2, …, 8). Bäume brauchen 3 Blöcke Abstand. */
+function sheetWorld(ids, gap = 2) {
+  const w = makeWorld();
+  meadow(w, [-6, -6], [5 * gap + 6, ids.length * gap + 6]);
+  const props = [];
+  ids.forEach((id, r) => {
+    for (let s = 0; s <= 4; s += 1) {
+      const pos = [s * gap, 0, r * gap];
+      w.set(...pos, 'block.soil_sown');
+      props.push({ kind: 'field', pos, wet: false });
+      props.push({ kind: 'crop', pos, id, stage: Math.min(3, s), dead: s === 4 });
+    }
+  });
+  return { world: w, props };
+}
+/** Obstbäume in einer Reihe (x = 0, 4, 8), dahinter Wiese. */
+function treeWorld() {
+  const w = makeWorld();
+  meadow(w, [-10, -10], [18, 12]);
+  for (const x of [0, 4, 8]) w.set(x, 0, 0, 'block.soil_sown');
+  return { world: w };
+}
+/** Hof mit Glimmerbeet für die Wesen: drei Felder bei z = −3 (Glimmerbeere, Sternlilie, Mondkraut reif). */
+function petWorld() {
+  const w = makeWorld();
+  meadow(w, [-12, -12], [12, 12]);
+  const props = [];
+  const fields = {};
+  ['crop.glimmerberry', 'crop.starlily', 'crop.moonherb'].forEach((id, i) => {
+    const pos = [-3 + i * 3, 0, -3];
+    w.set(...pos, 'block.soil_sown');
+    props.push({ kind: 'field', pos, wet: true });
+    props.push({ kind: 'crop', pos, id, stage: 3 });
+    fields[key(...pos)] = { pos, tilled: 1, crop: { id, sown: 1, by: 'a', days: CF.cropById(id).days, ripe: true } };
+  });
+  w.fill([8, 1, -8], [10, 3, -8], 'block.plank');
+  return { world: w, props, fields };
+}
+
+let jobSeq = 0;
+function build(w) {
+  w.light();
+  for (const c of T.shown) T.r.dropChunk(c);
+  T.shown = [];
+  const ks = new Set();
+  for (const k of w.cells.keys()) {
+    const [x, y, z] = k.split(',').map(Number);
+    for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) for (const dz of [-1, 0, 1]) ks.add(`${Math.floor((x + dx) / 16)},${Math.floor((y + dy) / 16)},${Math.floor((z + dz) / 16)}`);
+  }
+  for (const k of ks) { const c = k.split(',').map(Number); T.shown.push(c); T.r.submitChunk(w.meshInput(c, ++jobSeq)); }
+  return T.shown.length;
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitIdle(timeout = 8000) {
+  const t0 = performance.now();
+  while (T.r.stats().pendingJobs > 0) { if (performance.now() - t0 > timeout) return false; await sleep(10); }
+  return true;
+}
+
+// ---------- Bildprobe (wie 2r.html) ----------
+const probe = document.createElement('canvas');
+const p2d = probe.getContext('2d', { willReadFrequently: true });
+function project(p, cam = T.cam) {
+  const w = canvas.width, h = canvas.height;
+  const vp = mul(perspective(cam.fovY || 1.2, w / h, 0.05, 168), viewMatrix(cam.eye, cam.yaw || 0, cam.pitch || 0));
+  const x = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12];
+  const y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
+  const ww = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+  return ww > 0 ? [(x / ww * 0.5 + 0.5) * w, (1 - (y / ww * 0.5 + 0.5)) * h] : null;
+}
+function grab(scene) {
+  return new Promise((resolve) => requestAnimationFrame(() => {
+    T.r.draw(scene);
+    probe.width = canvas.width; probe.height = canvas.height;
+    p2d.drawImage(canvas, 0, 0);
+    resolve({ px: p2d.getImageData(0, 0, probe.width, probe.height).data, w: probe.width, h: probe.height });
+  }));
+}
+const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+function region(img, [x0, y0, x1, y1], match = null) {
+  const s = [0, 0, 0];
+  let n = 0, l1 = 0, l2 = 0, hits = 0, peak = 0;
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(img.h, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(img.w, Math.ceil(x1)); x++) {
+    const o = (y * img.w + x) * 4;
+    const l = luma([img.px[o], img.px[o + 1], img.px[o + 2]]);
+    s[0] += img.px[o]; s[1] += img.px[o + 1]; s[2] += img.px[o + 2]; l1 += l; l2 += l * l; n++;
+    peak = Math.max(peak, l);
+    if (match && match(img.px[o], img.px[o + 1], img.px[o + 2])) hits++;
+  }
+  const m = l1 / Math.max(1, n);
+  return { rgb: s.map((v) => Math.round(v / Math.max(1, n))), luma: m, peak, std: Math.sqrt(Math.max(0, l2 / Math.max(1, n) - m * m)), n, hits };
+}
+function boxRect(lo, hi, cam = T.cam, inset = 0) {
+  const ps = [];
+  for (const x of [lo[0], hi[0]]) for (const y of [lo[1], hi[1]]) for (const z of [lo[2], hi[2]]) { const q = project([x, y, z], cam); if (q) ps.push(q); }
+  if (!ps.length) return [0, 0, 0, 0];
+  return [Math.min(...ps.map((q) => q[0])) + inset, Math.min(...ps.map((q) => q[1])) + inset, Math.max(...ps.map((q) => q[0])) - inset, Math.max(...ps.map((q) => q[1])) - inset];
+}
+function diff(a, b, [x0, y0, x1, y1] = [0, 0, a.w, a.h], tol = 30) {
+  let n = 0, d = 0;
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(a.h, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(a.w, Math.ceil(x1)); x++) {
+    const o = (y * a.w + x) * 4;
+    n++;
+    if (Math.abs(a.px[o] - b.px[o]) + Math.abs(a.px[o + 1] - b.px[o + 1]) + Math.abs(a.px[o + 2] - b.px[o + 2]) > tol) d++;
+  }
+  return d / Math.max(1, n);
+}
+async function shot(scene) {
+  T.cam = scene.camera;
+  T.img = await grab(scene);
+  return T.r.stats();
+}
+/** Bildtafel: tiles = [{ img, rect: [x0, y0, x1, y1], label }] in cols Spalten zu je tw × th Pixeln → JPEG als data-URL. */
+function compose(tiles, { cols, tw, th, head = 18 }) {
+  const out = document.createElement('canvas');
+  const rows = Math.ceil(tiles.length / cols);
+  out.width = cols * tw; out.height = rows * (th + head);
+  const g = out.getContext('2d');
+  g.fillStyle = '#1d2128'; g.fillRect(0, 0, out.width, out.height);
+  const src = document.createElement('canvas');
+  const s2 = src.getContext('2d');
+  tiles.forEach((t, i) => {
+    if (!t) return;
+    src.width = t.img.w; src.height = t.img.h;
+    s2.putImageData(new ImageData(new Uint8ClampedArray(t.img.px), t.img.w, t.img.h), 0, 0);
+    const [x0, y0, x1, y1] = t.rect || [0, 0, t.img.w, t.img.h];
+    const dx = (i % cols) * tw, dy = Math.floor(i / cols) * (th + head);
+    g.drawImage(src, x0, y0, x1 - x0, y1 - y0, dx, dy + head, tw, th);
+    g.fillStyle = '#e8e2d0'; g.font = '12px system-ui, sans-serif';
+    g.fillText(t.label || '', dx + 4, dy + 13);
+  });
+  return out.toDataURL('image/jpeg', 0.88);
+}
+
+const T = window.T = {
+  r: null, blocks, shown: [], cam: null, img: null, CF, SF, A, skyAt,
+  sheetWorld, treeWorld, petWorld, build, waitIdle, sleep, shot, grab, diff, region, boxRect, project, luma, compose,
+  create() {
+    T.r?.dispose();
+    T.r = createRenderer(canvas, { blocks });
+    T.r.resize(800, 500, 1);
+    T.shown = [];
+    return T.r.stats();
+  },
+  countCalls(scene) { calls.elements = 0; calls.instanced = 0; calls.instances = 0; T.r.draw(scene); return { ...calls }; },
+  /** Zeitmessung wie 2r.html: Hügelgelände 12 × 3 × 12 Teilstücke, setup(terrain) liefert die Hof-Inhalte. */
+  async measure({ frames = 150, scene, setup = null }) {
+    T.create();
+    const terrain = (x, y, z) => {
+      const h = Math.floor(22 + 9 * Math.sin(x * 0.07) * Math.cos(z * 0.05) + 4 * Math.sin((x + z) * 0.15) + 2 * Math.cos(x * 0.31 - z * 0.23));
+      if (y > h) return 0;
+      return y === h ? 1 : y > h - 3 && (x * 31 + z * 17) % 7 === 0 ? 3 : 2;
+    };
+    for (let cy = 0; cy < 3; cy++) for (let cz = -6; cz < 6; cz++) for (let cx = -6; cx < 6; cx++) {
+      const b = new Uint16Array(18 ** 3), light = new Uint8Array(18 ** 3);
+      for (let y = -1; y <= 16; y++) for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) b[padIndex(x, y, z)] = terrain(cx * 16 + x, cy * 16 + y, cz * 16 + z);
+      for (let z = -1; z <= 16; z++) for (let x = -1; x <= 16; x++) {
+        let open = true;
+        for (let y = 16; y >= -1; y--) { const i = padIndex(x, y, z); if (b[i]) open = false; light[i] = open ? 0xf0 : 0; }
+      }
+      T.r.submitChunk({ chunkPos: [cx, cy, cz], jobId: ++jobSeq, blocks: b, light });
+    }
+    const extra = setup ? setup(terrain) : null;
+    await waitIdle(20000);
+    const cpu = [], sync = [];
+    const px = new Uint8Array(4);
+    for (let k = 0; k < frames; k++) {
+      await new Promise((res) => requestAnimationFrame(() => {
+        const s = scene(k, extra);
+        const t0 = performance.now();
+        T.r.draw(s);
+        const t1 = performance.now();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        const t2 = performance.now();
+        cpu.push(t1 - t0); sync.push(t2 - t0);
+        res();
+      }));
+    }
+    const st = T.r.stats();
+    const c = T.countCalls(scene(frames, extra));
+    T.r.dispose();
+    T.r = null;
+    const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const p95 = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length * 0.95)];
+    const tail = (xs) => xs.slice(20);
+    return { chunks: st.chunks, triangles: st.triangles, props: st.props, calls: c, cpuAvg: avg(tail(cpu)), cpuP95: p95(tail(cpu)), syncAvg: avg(tail(sync)), syncP95: p95(tail(sync)) };
+  },
+};
+document.getElementById('state').remove();
+window.ready = true;
+</script>
+</body>
+</html>

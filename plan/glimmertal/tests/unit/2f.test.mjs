@@ -26,7 +26,11 @@ const { createBlocks } = await import(mod('glimmer/content/blocks.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
 const { moveBody, BODY, raycast } = await import(mod('glimmer/world/collision.js'));
 const { applyDelta, hashState } = await import(mod('glimmer/state.js'));
-const { CROPS, ANIMALS, FARM_ITEMS, stageOf, weatherOf, animalPose, cropById } = CF;
+const { ANIMALS, stageOf, weatherOf, animalPose, cropById } = CF;
+// 7F hängt Pflanzen und Gegenstände an (technik.md 16.4). Diese Prüfung gilt den 16 Pflanzen und 42 Gegenständen aus 11.3;
+// die angehängten prüft unit/7f.test.mjs.
+const CROPS = Object.freeze(CF.CROPS.slice(0, 16));
+const FARM_ITEMS = CF.FARM_ITEMS.slice(0, 42);
 
 const blocks = createBlocks();
 const physics = Object.freeze({ moveBody, BODY, raycast });
