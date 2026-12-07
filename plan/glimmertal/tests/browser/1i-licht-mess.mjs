@@ -229,3 +229,12 @@ export const hudClock = (p) => p.page.evaluate((w) => {
 }, WIN);
 /** Quader, den eine gezeichnete Figur sicher einnimmt (Körper 0,6 breit und 1,8 hoch, dazu Arme, Haare, gehaltener Block). */
 export const figBox = (pos) => [[pos[0] - 0.5, pos[1] - 0.05, pos[2] - 0.5], [pos[0] + 0.5, pos[1] + 2.1, pos[2] + 0.5]];
+/**
+ * Quader um ein leuchtendes Schrittziel (render/actors.js goalParts): Stein, Hof und Strahl wachsen mit dem Abstand zum Auge
+ * und liegen über allem (xray). Ein Messpunkt dahinter zeigt den Schein statt des Bodens.
+ */
+export const goalBox = ({ pos, eye }) => {
+  const s = Math.min(2.2, Math.max(0.2, Math.hypot(pos[0] - eye[0], pos[1] - eye[1], pos[2] - eye[2]) * 0.028));
+  const beam = Math.min(1.1, Math.max(0.3, s * 3));
+  return [[pos[0] - 2 * s, pos[1] - beam - s, pos[2] - 2 * s], [pos[0] + 2 * s, pos[1] + 2.4 * s, pos[2] + 2 * s]];
+};
