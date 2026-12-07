@@ -115,27 +115,30 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 
 **Phase 6 · Finale und danach** · [Vertrag](technik.md#15--himmelsinseln-finale-und-folgejahr-07122026) · [Aufträge](auftraege/phase-6/README.md)
 
-- [ ] 6FIN · Himmelsinseln und Finale · *läuft* seit 07.12.2026 · Arbeitskopie `6fin`, Port 8023 · [Auftrag](auftraege/phase-6/6fin.md)
-- [ ] 6D · Folgejahr · *läuft* seit 07.12.2026 · Arbeitskopie `6d`, Port 8025 · [Auftrag](auftraege/phase-6/6d.md)
-- [ ] 6S · Freies Formen · *läuft* seit 07.12.2026 · Arbeitskopie `6s`, Port 8024 · [Auftrag](auftraege/phase-6/6s.md)
-- [ ] 6U · Bedienung für Freies Formen und Abspann · Port 8026 · [Auftrag](auftraege/phase-6/6u.md)
-- [ ] 6P · Bestehende Welten auf Inhaltsstand 5 · nach 6FIN · Port 8027 · [Auftrag](auftraege/phase-6/6p.md)
-- [ ] 6I · Integration und Abnahme der Phase 6 (I)
+- [x] 6FIN · Himmelsinseln und Finale · 07.12.2026 · `184eba3` · [Bericht](berichte/6fin/2026-12-07-03) · [Auftrag](auftraege/phase-6/6fin.md)
+- [x] 6D · Folgejahr · 07.12.2026 · `49cba83` · [Berichte](berichte/6d) · [Auftrag](auftraege/phase-6/6d.md)
+- [x] 6S · Freies Formen · 07.12.2026 · `67368a0` · [Bericht](berichte/6s/2026-12-07-01) · [Auftrag](auftraege/phase-6/6s.md)
+- [x] 6U · Bedienung für Freies Formen und Abspann · 07.12.2026 · `07878cc` · [Berichte](berichte/6u) · [Auftrag](auftraege/phase-6/6u.md)
+- [x] 6P · Bestehende Welten auf Inhaltsstand 5 · 07.12.2026 · `80eebf7` · [Bericht](berichte/6p/2026-12-07-03/BERICHT.md) · [Auftrag](auftraege/phase-6/6p.md)
+- [ ] 6I · Integration und Abnahme der Phase 6 (I) · *läuft* · Stand 07.12.2026 auf Branch `glimmer/int` (Fassung 0.95, noch nicht in `main`; `glimmer/int-next` trägt darüber hinaus schon Pakete der Phase 7): alle Pakete der Phase 6, 7T und 7W angeschlossen, Fassung 0.95 mit Protokoll 8, neue Welten mit Generator 2, 634 von 634 reinen Prüfungen grün. Offen: Prüfreihe `phase2-pruefen.py --phase 6` im Browser, Store-Prüftor, Offline-Update 0.9 → 0.95, Abnahmebericht, Zusammenführen nach `main`
+  - [ ] 6I-Store · Prüftor `browser/6i.mjs` und Musterwelt 0.95 · *läuft* seit 07.12.2026 · Arbeitskopie `6i`, Port 8036 · [Auftrag](auftraege/phase-6/6i-store.md)
+  - [ ] Prüfreihe `phase2-pruefen.py --phase 6` auf Port 8040 gegen `glimmer/int` (Fassung 0.95) · *läuft* · Lauf `berichte/6i/2026-12-07-01`
 
 **Phase 7 · Feinschliff zur Vollversion** · [Soll-Ist-Abgleich vom 07.12.2026](berichte/2026-12-07-soll-ist.md) · [Vertrag](technik.md#16--feinschliff-zur-vollversion-07122026) · [Aufträge](auftraege/phase-7/README.md)
 
-- [ ] 7W · Wildnis: Generator 2 mit Wäldern, Seen, Höhlen, Erzen, Ruinen, Schatzkisten und Inschriften · *läuft* seit 07.12.2026 · Arbeitskopie `7w`, Port 8028 · [Auftrag](auftraege/phase-7/7w.md)
-- [ ] 7T · Klang und Musik je Ort, Klänge für Dorf, Geschichte und Gaben · *läuft* seit 07.12.2026 · Arbeitskopie `7t`, Port 8029 · [Auftrag](auftraege/phase-7/7t.md)
-- [ ] 7F · Pflanzen und Glimmerwesen · nach 5F-Schatten
-- [ ] 7G · Küche, Werkzeug und Vorkommen · nach 6S
-- [ ] 7B · Baustoffe und Möbel · nach 6FIN
-- [ ] 7K · Gefahr und Kampf · nach 6FIN und 5F-Schatten
-- [ ] 7N · Namen, Kleidung, Tageslänge · nach 6D
-- [ ] 7M · Karte und Geschichte · nach 6U
+- [x] 7W · Wildnis: Generator 2 mit Wäldern, Seen, Höhlen, Erzen, Ruinen, Schatzkisten und Inschriften · 07.12.2026 · `44e72eb` · [Bericht](berichte/7w/2026-12-07-02/BERICHT.md) · [Auftrag](auftraege/phase-7/7w.md)
+- [x] 7T · Klang und Musik je Ort, Klänge für Dorf, Geschichte und Gaben · 07.12.2026 · `43b893e` · [Bericht](berichte/7t/2026-12-07-01) · [Auftrag](auftraege/phase-7/7t.md) · gehört hat die Klänge noch niemand
+- [x] 7F · Pflanzen und Glimmerwesen · 07.12.2026 · `3731d69`, zusammengeführt in `1ccec2d` · [Bericht](berichte/7f/2026-12-07-05/BERICHT.md) · Anschluss an die Partie in 7A · Ladenfilter `offerOpen` wartet auf 7G
+- [ ] 7G · Küche, Werkzeug und Vorkommen · *läuft* · Arbeitskopie `7g`, Port 8031
+- [ ] 7B · Baustoffe und Möbel · *läuft* · Arbeitskopie `7b`, Port 8033
+- [x] 7K · Gefahr und Kampf · 07.12.2026 · `e5590ae`, zusammengeführt in `9df60ee` · [Bericht](berichte/7k/2026-12-07-02/BERICHT.md) · Anschluss an die Partie in 7A
+- [x] 7N · Namen, Kleidung, Tageslänge · 07.12.2026 · `c3e6efd`, zusammengeführt in `59ef296` · [Bericht](berichte/7n/2026-12-07-01/BERICHT.md) · Tageslänge im Startmenü angeschlossen (`98dba8d`), Rest in 7A
+- [ ] 7M · Karte und Geschichte · *läuft* · Arbeitskopie `7m`, Port 8035
+- [ ] 7A · Anschluss der Phase-7-Pakete an die Partie (`play.js`, `hof.js`, HUD, Klang) mit Zwei-Profil-Prüfung · *läuft* seit 07.12.2026 · Arbeitskopie `7a`, Port 8042 · [Auftrag](auftraege/phase-7/7a.md)
 
 **Phase 7 · Abnahme der Vollversion**
 
-- [ ] 7Q · Abnahme
+- [ ] 7Q · Abnahme · [Auftrag](auftraege/phase-7/7q.md) · beginnt, sobald alle Pakete der Phase 7 angeschlossen sind
 - [ ] 7I · Vollversion im lokalen Store
 - [ ] Geräteabnahme auf Desktop-Chrome und iPad Air
 

@@ -1,0 +1,12 @@
+GLIMMER_URL=http://127.0.0.1:8034 node plan/glimmertal/tests/browser/7k.mjs
+Node v26.14.0 · Chromium 159.0.8154.6 · Headless · zwei Browserkontexte (Gastgeberin, Gast)
+OK   Nacht auf der Wiese: erster Schatten nach 8 s, auf beiden Geräten gleich
+OK   Treffer mit dem Stab auf schatten.13600.1 aus 2.94 Blöcken, Kraft −1, Stand gleich
+OK   „Friedlich“ mitten in der Nacht: Wesen vergehen sofort, danach keine Revision der Wesen
+OK   Fall durch eine Berührung, Wiederbeleben mit dem Glimmerfaden durch Figur 2, Bestand unverändert
+OK   Nach der Frist zu Hause aufgewacht (-2.5, 20, -2.5), Kraft 82
+OK   Stollen am Mittag: Höhlenschatten nach 32 s
+OK   Alle sieben Wesen in einer Reihe in der Dämmerung
+OK   Wurzelwächter steht als Figur: zwei Treffer oder das Rätsel, derselbe Fortschritt
+Konsole: nichts Unerwartetes
+== 8 bestanden, 0 fehlgeschlagen
