@@ -111,6 +111,11 @@ async function leave(p) {
   assert.ok(await stateIs(p, 'menu'), 'Startmenü');
   await ses(p, (s) => s.settled?.());
 }
+/** Kopf einer Welt in der Weltbibliothek dieses Profils (im Startmenü). → { rev, hash } oder null */
+const shelved = (p, worldId) => ses(p, async (s, id) => {
+  const w = (await (await s.library()).list()).find((e) => e.worldId === id);
+  return w?.head ? { rev: w.head.rev, hash: w.head.hash } : null;
+}, worldId);
 async function importWorld(p, file, text) {
   await node(p, '[data-field="world-file"]').setInputFiles({ name: file, mimeType: 'application/json', buffer: Buffer.from(text) });
 }
@@ -561,10 +566,7 @@ try {
   await leave(b);
   // Beim Verlassen schreibt jedes Gerät einen letzten Schnappschuss (session.js dropNet); die Gastgeberin überführt dabei
   // Uhr und Figuren in eine Revision und schickt sie noch. Beide Geräte müssen danach denselben Kopf tragen.
-  const shelf = await both([a, b], (p) => ses(p, async (s, id) => {
-    const w = (await (await s.library()).list()).find((e) => e.worldId === id);
-    return w ? { rev: w.head?.rev, hash: w.head?.hash } : null;
-  }, worldId));
+  const shelf = await both([a, b], (p) => shelved(p, worldId));
   await openSaved(b, worldId);
   assert.ok(await stateIs(b, 'lobby'));
   const stored = await ses(b, async (s) => { const st = await s.net.store.exportState(); return { rev: st.rev, hash: await s.net.store.hash(st) }; });
@@ -600,9 +602,10 @@ try {
   // 6 · Folgejahr: Fest, Nebengeschichte, Festmusik
   const today = await dbg(b, (d) => d.time().day);
   assert.ok(today < 12, `Tag ${today} vor dem Blütenfest`);
-  const sceneBefore = await both([a, b], (p) => dbg(p, (d) => d.audio().music.scene?.place ?? null));
   const market = await anchorCell(a, 'lindhain', 'market');
   await Promise.all([stride(a, center(market), { near: 2.2, log: metrics.walked }), stride(b, center(market), { near: 2.2, log: metrics.walked })]);
+  const sceneBefore = await both([a, b], (p) => wait(p, (d) => d.audio().music.scene?.place === 'lindhain' && 'lindhain', null, 15000)
+    .then((ok) => ok || dbg(p, (d) => d.audio().music.scene?.place ?? null)));
   await dbg(b, (d, tick) => d.setClock(tick), tickAt(12, 12));
   // Der Sprung über die Tage bringt die Morgenkarte; beide schließen sie wie im Spiel
   for (const p of [a, b]) {
@@ -642,7 +645,7 @@ try {
   }
   const sceneAfter = await both([a, b], (p) => dbg(p, (d) => d.audio().music.scene?.place ?? null));
   check('Folgejahr · Blütenfest des Folgejahrs, gemeinsame Gabe, Heddas Nebengeschichte einen Schritt weiter, Musik wechselt zum Fest',
-    sceneBefore.every((s) => s !== 'fest') && sceneAfter.every((s) => s === 'fest'), `Musik ${sceneBefore} → ${sceneAfter}, Gabe ${JSON.stringify(gift)}`);
+    sceneBefore.every((s) => s === 'lindhain') && sceneAfter.every((s) => s === 'fest'), `Musik ${sceneBefore} → ${sceneAfter}, Gabe ${JSON.stringify(gift)}`);
   metrics.stations.folgejahr = { day: today, sceneBefore, sceneAfter, gift, side: (await records(a)).sideStory.hedda };
   if (until < 7) throw Object.assign(new Error('Ende nach Station ' + until), { planned: true });
 
@@ -650,6 +653,8 @@ try {
   const last = await save(b, a);
   await leave(a);
   await leave(b);
+  // Wie beim Rollenwechsel: beim Verlassen schreibt jedes Gerät noch einen Schnappschuss, beide tragen denselben Kopf
+  const kept = await both([a, b], (p) => shelved(p, worldId));
   const [download] = await Promise.all([b.page.waitForEvent('download', { timeout: 30000 }),
     node(b, `.glim-world[data-world="${worldId}"] [data-act="export-world"]`).click()]);
   const exported = path.join(run.dir, `${SAMPLE}.glimmertal.world`);
@@ -657,8 +662,10 @@ try {
   const text = fs.readFileSync(exported, 'utf8');
   const state = decodeWorld(text, codec);
   const hash = await hashState(state);
-  check('Musterwelt 0.95 · Export aus dem Startmenü trägt den gemeinsam gesicherten Stand', state.rev === last.rev && hash === last.hash && state.worldId === worldId,
-    `${state.rev}/${hash.slice(0, 12)}`);
+  check('Musterwelt 0.95 · Export aus dem Startmenü trägt den Kopf, den beide Geräte nach dem gemeinsamen Sichern und Verlassen halten',
+    kept.every((h) => h && h.rev === state.rev && h.hash === hash) && state.rev >= last.rev && state.worldId === worldId,
+    `gemeinsam gesichert ${last.rev}/${last.hash.slice(0, 12)}, A ${kept[0]?.rev}/${kept[0]?.hash?.slice(0, 12)}, B ${kept[1]?.rev}/${kept[1]?.hash?.slice(0, 12)}, `
+    + `Datei ${state.rev}/${hash.slice(0, 12)}`);
   const expect = {
     file: `${SAMPLE}.glimmertal.world`,
     from: 'lindhain-drei-gaben-0.9.glimmertal.world (mit zwei Stoff für die Ballonreparatur)',
@@ -677,7 +684,7 @@ try {
     placed: { origin: built.origin, turn: built.turn, mirror: built.mirror },
   };
   fs.writeFileSync(path.join(run.dir, `${SAMPLE}.expect.json`), JSON.stringify(expect, null, 2) + '\n');
-  metrics.stations.musterwelt = { rev: state.rev, hash };
+  metrics.stations.musterwelt = { saved: last, kept, rev: state.rev, hash };
   if (until < 8) throw Object.assign(new Error('Ende nach Station ' + until), { planned: true });
 
   // 8 · Neue Welt mit Generator 2: Hof, Prolog, Schatzkiste und Inschrift
