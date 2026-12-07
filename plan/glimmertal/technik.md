@@ -1535,6 +1535,12 @@ Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sin
 - Neue Welten erhalten Generator 2 erst nach der Lieferung 6P, weil `storyPlacement` in `save/migrations.js` bisher nur Generator 1 annimmt.
 - Messung: Erzeugung 0,14 ms je Teilstück bei 192² (Generator 1: 0,02 ms), Rundgang im Browser ohne Bild über 50 ms. Die Grenzen neuer Welten bleiben bei 192 × 64 × 192. 384² ist rechnerisch möglich (5127 Wasserquellen beim Laden, 54 ms), braucht aber vorher einen Lauf mit zwei Geräten.
 
+### 16.12 · Stand nach dem Anschluss 7A und Fassung 1.0
+
+[Bericht 7A](berichte/7a/2026-12-07-13/BERICHT.md), zusammengeführt in `d5282ae`. Die Partie spiegelt zusätzlich die Sammlungen `world`, `buff`, `mapSeen`, `mapMark`, `creature`, `fight` und `pet`. `RULES` enthält `combatRules`, `reviveRules`, `farmExtraRules` und `mapRules`. Nur bei der Gastgeberin laufen zusätzlich `createCreatureSystem()`, `createMapSystem({ places })` und `friendshipSystem`. Die Uhr der Partie liest überall die Tageslänge der Welt (`clockFor(dayLengthOf(records))`). `animalAt` in `hof.js` nimmt `reach` und bietet nur an, was die Regel annimmt.
+
+**Fassung 1.0 (07.12.2026, `e964b26`).** `VERSIONS = { app: '1.0', protocol: 9, world: 1, place: 1, generator: 2 }`, lesbar sind Protokoll 9 und Generator 0 bis 2. Ein Gerät mit 0.95 und eines mit 1.0 lehnen einander am Protokoll ab, weil 1.0 neue Regeln, Sammlungen, Blöcke und Gegenstände spricht. Weltformat und Inhaltsstand 5 bleiben, eine Migration bestehender Welten ist nicht vorgesehen. Den Nachweis mit den Musterwelten aller Fassungen liefert 7Q. `STAGE.id` ist `'7'`, das Startmenü nennt die Fassung „Vollversion“. Einladungscodes beginnen mit `GLIM9-`.
+
 ### 16.3 · Weitere Pakete
 
 | Paket | Inhalt | Start |
