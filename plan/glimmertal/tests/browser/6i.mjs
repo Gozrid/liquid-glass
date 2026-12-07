@@ -48,7 +48,10 @@ const metrics = { address: BASE, checkout: WHERE, node: process.version, platfor
 const until = Number(process.env.GLIMMER_6I_BIS || 9);
 const shots = [];
 const shot = async (p, label) => { await p.shot(path.join(run.dir, label + '.png')); shots.push(label + '.png'); };
-const check = (name, value, extra = '') => { checks.check(name, !!value, extra); assert.ok(value, name + (extra ? ` — ${extra}` : '')); };
+const check = (name, value, extra = '') => {
+  checks.check(name, !!value, extra);
+  if (!value) throw Object.assign(new Error(name + (extra ? ` — ${extra}` : '')), { counted: true });
+};
 const center = ([x, y, z]) => [x + 0.5, y, z + 0.5];
 const FIXTURE = 'tests/fixtures/saves/lindhain-drei-gaben-0.9.glimmertal.world';
 const SAMPLE = 'lindhain-nach-dem-abspann-0.95';
@@ -527,6 +530,12 @@ try {
   const head = await save(a, b);
   await leave(a);
   await leave(b);
+  // Beim Verlassen schreibt jedes Gerät einen letzten Schnappschuss (session.js dropNet); die Gastgeberin überführt dabei
+  // Uhr und Figuren in eine Revision und schickt sie noch. Beide Geräte müssen danach denselben Kopf tragen.
+  const shelf = await both([a, b], (p) => ses(p, async (s, id) => {
+    const w = (await (await s.library()).list()).find((e) => e.worldId === id);
+    return w ? { rev: w.head?.rev, hash: w.head?.hash } : null;
+  }, worldId));
   await openSaved(b, worldId);
   assert.ok(await stateIs(b, 'lobby'));
   const stored = await ses(b, async (s) => { const st = await s.net.store.exportState(); return { rev: st.rev, hash: await s.net.store.hash(st) }; });
@@ -541,8 +550,11 @@ try {
     assert.deepEqual(r.blueprint[built.id].cells, built.print.cells);
     assert.equal((await dbg(p, (d) => d.step()))?.chapterId, 'folgejahr', 'Folgejahr im HUD');
   }
-  check('Rollenwechsel · gleicher Fingerabdruck, B ist Gastgeberin, Kapitel folgejahr läuft, Blaupause da', stored.hash === head.hash && stored.rev === head.rev,
-    `gesichert ${head.rev}/${head.hash.slice(0, 12)}, geöffnet ${stored.rev}/${stored.hash.slice(0, 12)}, laufend ${resumed.rev}`);
+  const sameShelf = shelf.every((h) => h && h.hash === shelf[0].hash && h.rev === shelf[0].rev);
+  check('Rollenwechsel · gleicher Fingerabdruck auf beiden Geräten, B öffnet ihn als Gastgeberin, Kapitel folgejahr läuft, Blaupause da',
+    sameShelf && shelf[0].rev >= head.rev && stored.hash === shelf[0].hash && stored.rev === shelf[0].rev,
+    `gemeinsam gesichert ${head.rev}/${head.hash.slice(0, 12)}, nach dem Verlassen A ${shelf[0]?.rev}/${shelf[0]?.hash?.slice(0, 12)} · `
+    + `B ${shelf[1]?.rev}/${shelf[1]?.hash?.slice(0, 12)}, geöffnet ${stored.rev}/${stored.hash.slice(0, 12)}, laufend ${resumed.rev}`);
   const door = await anchorCell(a, 'weidenhang', 'door');
   await Promise.all([stride(a, center(door), { near: 2.5, log: metrics.walked }), stride(b, center(door), { near: 2.5, log: metrics.walked })]);
   await lookAt(b, [door[0] + 0.5, door[1] + 1.5, door[2] + 0.5]);
@@ -553,7 +565,7 @@ try {
   await intoBasket([a, b], 'korb-inseln');
   await ride([a, b], a, 'korb-inseln', 'korb-tal');
   check('Rollenwechsel · beide besuchen den Hof und fahren mit dem Ballon zu den Himmelsinseln und zurück', true);
-  metrics.stations.rollenwechsel = { head, stored, resumed };
+  metrics.stations.rollenwechsel = { head, shelf, stored, resumed };
   if (until < 6) throw Object.assign(new Error('Ende nach Station ' + until), { planned: true });
 
   // 6 · Folgejahr: Fest, Nebengeschichte, Festmusik
@@ -702,7 +714,7 @@ try {
 } catch (error) {
   if (!error.planned) {
     metrics.error = portable(error.stack ?? error.message);
-    checks.check(portable(error.message), false);
+    if (!error.counted) checks.check(portable(error.message), false);
     for (const [i, p] of profiles.entries()) await p.shot(path.join(run.dir, `fehler-${i}.png`)).catch(() => {});
   } else checks.note(error.message);
 } finally {
