@@ -22,7 +22,7 @@ import { board, click, face, hud, openSaved, select } from './2i-hof-hilfen.mjs'
 
 await assertServer();
 const wanted = process.argv.slice(2).filter((a) => /^7[a-z]$/.test(a));
-const scenes = new Set(wanted.length ? wanted : ['7k', '7f']);
+const scenes = new Set(wanted.length ? wanted : ['7k', '7f', '7n', '7b']);
 const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
 const run = runDir('7a', day);
 const checks = tally();
@@ -37,8 +37,8 @@ const command = (p, key) => node(p, `${journal} [data-key="${key}"]`);
 const FIXTURE = path.join(PLAN, 'tests/fixtures/saves/lindhain-drei-gaben-inhalt5.glimmertal.world');
 
 // ---------- Profile, Verbindung ----------
-async function setup(name) {
-  const p = await openProfile(`7a-${run.id}-${name}`, { fresh: true, width: 1280, height: 800, headless: true });
+async function setup(name, { hasTouch = false, width = 1280, height = 800 } = {}) {
+  const p = await openProfile(`7a-${run.id}-${name}`, { fresh: true, width, height, headless: true, hasTouch });
   profiles.push(p);
   p.page.setDefaultTimeout(10000);
   await desktop(p.page);
@@ -368,10 +368,475 @@ async function scene7k(A, B) {
 }
 
 // =====================================================================================================================
+// 7F · Pflanzen und Glimmerwesen
+// =====================================================================================================================
+const FINALE_DONE = { step: 'frei', done: ['start', 'ballon', 'aufstieg', 'inseln', 'krone', 'vereint', 'gabe', 'abspann'] };
+const KIT_7F = { 'item.seed.radish': 2, 'item.fertilizer': 4, 'item.seed.cherry': 1, 'item.seed.glimmerberry': 1, 'item.crop.glimmerberry': 1 };
+const SOUND_OF = { 'can.fill': 'can.fill', 'farm.till': 'farm.till', 'farm.sow': 'farm.sow', 'farm.water': 'farm.water', 'farm.harvest': 'farm.harvest',
+  'farm.fertilize': 'farm.fertilize', 'pet.adopt': 'pet.adopt', 'pet.pet': 'pet.pet', 'pet.collect': 'farm.harvest' };
+const records = (p) => dbg(p, (d) => d.records());
+async function dismiss(p) {
+  const box = node(p, '[data-glim-summary] [data-act="close"]');
+  if (await box.isVisible().catch(() => false)) await box.click({ timeout: 5000 }).catch(() => {});
+}
+/** „Benutzen“ (Q) auf eine Zelle oder das, was gerade im Blick ist; verlangt die Art und genau einen Klang je Gerät. */
+async function useOn(pair, p, cell, kind, label = kind) {
+  if (cell) await face(p, [cell[0] + 0.5, cell[1] + 0.9, cell[2] + 0.5]);
+  const target = await until(p, (d, [k, c]) => { const u = d.use(); return u?.kind === k && (!c || u.payload?.pos?.join() === c.join()) ? u : null; }, [kind, cell], 3000);
+  assert.ok(target, `${label}: Ziel ${kind} ${cell ?? ''} fehlt, im Blick ${JSON.stringify(await dbg(p, (d) => ({ use: d.use(), hit: d.target()?.hit, held: d.held()[d.actorId] })))}`);
+  const hint = (await hud(p, 'hint'))?.text ?? '';
+  await oneSound(pair, SOUND_OF[kind], () => confirmed(p, () => p.page.keyboard.press('KeyQ')), `${label} („${hint}“)`);
+  return hint;
+}
+/** Uhr der Gastgeberin vorstellen (Prüfhilfe), warten, bis beide Geräte die Zeit kennen, Morgenkarte schließen. */
+async function clockTo(pair, host, dayNo, hour) {
+  await dbg(host, async (d, [dd, hh]) => {
+    const { clockFor, dayLengthOf } = await import(new URL('assets/js/os/store/apps/glimmer/sim/clock.js', document.baseURI).href);
+    const next = clockFor(dayLengthOf(d.records())).tickAt(dd, hh, 0);
+    if (d.tick() < next) d.setClock(next);
+  }, [dayNo, hour]);
+  for (const p of pair) assert.ok(await until(p, (d, [dd, hh]) => d.time().day === dd && d.time().hour >= hh, [dayNo, hour], 10000), `Tag ${dayNo} ${hour} Uhr`);
+  await sleep(400);
+  for (const p of pair) await dismiss(p);
+}
+/** Standplatz mit drei Rasenzellen in Reichweite, fern vom Wasser (sonst greift „Benutzen“ zur Kanne). → { stand, cells } */
+const bedSite = (p) => dbg(p, (d) => {
+  const [x0, y, z0] = d.me().pos.map(Math.floor);
+  const wet = (c) => { for (let i = -3; i <= 3; i++) for (let k = -3; k <= 3; k++) for (const h of [-1, 0, 1]) { const q = [c[0] + i, c[1] + h, c[2] + k]; if (d.block(...q) === 'block.water' || d.waterAt(...q) > 0) return true; } return false; };
+  const free = (x, z) => d.block(x, y, z) === 'block.air' && d.block(x, y + 1, z) === 'block.air' && d.blocks.list[d.world.getIndex(x, y - 1, z)]?.solid;
+  const around = [];
+  for (let r = 0; r <= 14; r++) for (let i = -r; i <= r; i++) for (let k = -r; k <= r; k++) if (Math.max(Math.abs(i), Math.abs(k)) === r) around.push([x0 + i, z0 + k]);
+  for (const [x, z] of around) {
+    if (!free(x, z) || wet([x, y - 1, z])) continue;
+    const cells = [];
+    for (const [dx, dz] of [[0, -2], [1, -2], [-1, -2], [0, 2], [1, 2], [-1, 2], [2, 0], [-2, 0]]) {
+      const c = [x + dx, y - 1, z + dz];
+      if (d.block(...c) === 'block.grass' && free(c[0], c[2]) && !wet(c) && !cells.some((o) => Math.abs(o[0] - c[0]) + Math.abs(o[2] - c[2]) < 2)) cells.push(c);
+      if (cells.length === 3) return { stand: [x + 0.5, y, z + 0.5], cells };
+    }
+  }
+  return null;
+});
+/** Wasser in Sichtweite für die Kanne. */
+const waterCell = (p) => dbg(p, (d) => {
+  const [x, y, z] = d.me().pos.map(Math.floor);
+  let best = null;
+  for (let i = -6; i <= 6; i++) for (let k = -6; k <= 6; k++) for (const h of [-1, 0]) {
+    const c = [x + i, y + h, z + k];
+    if (d.block(...c) !== 'block.water' || d.block(c[0], c[1] + 1, c[2]) !== 'block.air') continue;
+    const dist = Math.hypot(i, k);
+    if (dist >= 1.5 && (!best || dist < best.dist)) best = { c, dist };
+  }
+  return best?.c ?? null;
+});
+const cropAt = async (p, cell) => (await records(p)).field?.[cell.join(',')]?.crop ?? null;
+
+/** Zielt auf das Glimmerwesen einer Figur, bis „Benutzen“ die Art kind anbietet (das Wesen bewegt sich neben ihr). */
+async function aimPet(p, owner, kind) {
+  for (let i = 0; i < 20; i++) {
+    const pet = await dbg(p, (d, id) => d.pets().find((x) => x.owner === id) ?? null, owner);
+    if (pet && i % 5 === 4) {
+      // Ganz nah zielt die Schulterkamera am Wesen vorbei: drei Blöcke zurücktreten und erneut zielen
+      const me = await dbg(p, (d) => d.me().pos);
+      const dx = me[0] - pet.pos[0], dz = me[2] - pet.pos[2], n = Math.hypot(dx, dz) || 1;
+      await walk(p, [pet.pos[0] + (dx / n) * 3, me[1], pet.pos[2] + (dz / n) * 3]).catch(() => {});
+      continue;
+    }
+    if (pet) {
+      await face(p, [pet.pos[0], pet.pos[1] + 0.25, pet.pos[2]]);
+      if (await until(p, (d, k) => d.use()?.kind === k, kind, 400)) return true;
+    }
+    await sleep(150);
+  }
+  return false;
+}
+
+async function scene7f(A, B) {
+  const pair = [A, B];
+  const host = A;
+  const me = await dbg(A, (d) => d.actorId);
+  // Kanne füllen
+  const pond = await waterCell(A);
+  assert.ok(pond, 'Wasser in der Nähe');
+  await hold(A, 'item.tool.can.wood');
+  await useOn(pair, A, pond, 'can.fill', 'Kanne füllen');
+  // Auf die offene Wiese südlich des Hofs (wie in 7K): fern von Bach und Teich
+  await walk(A, MEADOW[0]);
+  const site = await bedSite(A);
+  assert.ok(site, 'Standplatz mit drei trockenen Rasenzellen in der Nähe');
+  await walk(A, site.stand);
+  const nearB = await dbg(B, (d, [sx, sy, sz]) => {
+    for (const [dx, dz] of [[3, 3], [-3, 3], [3, -3], [-3, -3], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
+      const x = Math.floor(sx) + dx, z = Math.floor(sz) + dz;
+      if (d.block(x, sy, z) === 'block.air' && d.block(x, sy + 1, z) === 'block.air' && d.blocks.list[d.world.getIndex(x, sy - 1, z)]?.solid) return [x + 0.5, sy, z + 0.5];
+    }
+    return null;
+  }, site.stand);
+  if (nearB) await walk(B, nearB).catch((e) => note(`Gast bleibt stehen: ${e.message}`));
+  const cells = site.cells;
+  const [radishCell, treeCell, glowCell] = cells;
+  metrics.beds = { radishCell, treeCell, glowCell };
+  // Hacken, säen (neue Pflanze, Setzling, Glimmerbeere nach dem Finale), düngen, gießen
+  await hold(A, 'item.tool.hoe.wood');
+  for (const c of cells) await useOn(pair, A, c, 'farm.till', 'Hacken');
+  await hold(A, 'item.seed.radish');
+  await useOn(pair, A, radishCell, 'farm.sow', 'Radieschen säen');
+  await hold(A, 'item.seed.cherry');
+  await useOn(pair, A, treeCell, 'farm.sow', 'Kirschsetzling setzen');
+  await hold(A, 'item.seed.glimmerberry');
+  await useOn(pair, A, glowCell, 'farm.sow', 'Glimmerbeere säen');
+  await hold(A, 'item.fertilizer');
+  await useOn(pair, A, radishCell, 'farm.fertilize', 'Radieschen düngen');
+  await useOn(pair, A, glowCell, 'farm.fertilize', 'Glimmerbeere düngen');
+  const water = async () => {
+    await hold(A, 'item.tool.can.wood');
+    for (const c of cells) {
+      await face(A, [c[0] + 0.5, c[1] + 0.9, c[2] + 0.5]);
+      const u = await until(A, (d, c) => { const u = d.use(); return u?.payload?.pos?.join() === c.join() || (u?.none && d.target()?.hit?.join() === c.join()) ? u : null; }, c, 2500);
+      const f = (await records(A)).field?.[c.join()];
+      if (u?.kind === 'farm.water') await useOn(pair, A, c, 'farm.water', 'Gießen');
+      else note(`Gießen ${c}: ${u?.none ? `heute schon nass (Feld nass am Tag ${f?.wet})` : JSON.stringify({ u, hit: await dbg(A, (d) => d.target()?.hit) })}`);
+    }
+  };
+  await water();
+  const both = await Promise.all(pair.map(async (p) => { const f = (await records(p)).field ?? {}; return cells.map((c) => f[c.join(',')]?.crop?.id ?? null); }));
+  checks.check('Radieschen, Kirschsetzling und Glimmerbeere gesät, Radieschen und Glimmerbeere gedüngt, auf beiden Geräten',
+    JSON.stringify(both[0]) === JSON.stringify(both[1]) && both[0].join() === 'crop.radish,crop.cherry,crop.glimmerberry'
+    && (await cropAt(A, radishCell))?.fertilized === true && (await cropAt(A, glowCell))?.fertilized === true, JSON.stringify(both));
+  await face(A, [treeCell[0] + 0.5, treeCell[1] + 0.6, treeCell[2] + 3]);
+  await frames(A, 4);
+  await shot(A, 'beete');
+
+  // Morgen für Morgen gießen, bis Radieschen und Glimmerbeere reif sind (Uhr vorgestellt, Prüfhilfe)
+  let dayNo = 1;
+  let radishDone = false;
+  for (let n = 0; n < 5; n++) {
+    dayNo += 1;
+    await clockTo(pair, host, dayNo, 8);
+    if (!radishDone && (await cropAt(A, radishCell))?.ripe) {
+      await hold(A, 'item.tool.hoe.wood');
+      const before = await dbg(A, (d) => d.items()['item.crop.radish'] || 0);
+      await useOn(pair, A, radishCell, 'farm.harvest', 'Radieschen ernten');
+      const after = await dbg(A, (d) => d.items()['item.crop.radish'] || 0);
+      checks.check(`Radieschen am Morgen von Tag ${dayNo} reif und geerntet`, after === before + 1, `${before} → ${after}`);
+      radishDone = true;
+      await frames(A, 4);
+      await shot(A, 'ernte');
+    }
+    const glow = await cropAt(A, glowCell);
+    if (glow?.ripe && radishDone) break;
+    await water();
+  }
+  checks.check('Radieschen (neue Pflanze) gesät, gedüngt und geerntet', radishDone);
+  const tree = await cropAt(B, treeCell);
+  checks.check('Kirschsetzling wächst auf beiden Geräten', !!tree && !tree.dead && JSON.stringify(tree) === JSON.stringify(await cropAt(A, treeCell)), JSON.stringify(tree));
+  const glowRipe = await cropAt(A, glowCell);
+  checks.check('Glimmerbeere nach dem Finale reif', !!glowRipe?.ripe, JSON.stringify(glowRipe));
+
+  // Nacht: ein wildes Glimmerwesen über der reifen Glimmerbeere, auf beiden Geräten
+  await clockTo(pair, host, dayNo, 21);
+  const wildKey = `wild:${glowCell.join(',')}`;
+  const wild = await Promise.all(pair.map((p) => until(p, (d, k) => d.pets().find((x) => x.key === k) ?? null, wildKey, 6000)));
+  checks.check('nachts wartet ein wildes Glimmerwesen über der Glimmerbeere, auf beiden Geräten', wild.every(Boolean) && wild[0].id === wild[1].id, JSON.stringify(wild.map((w) => w && { id: w.id, key: w.key })));
+  for (const p of pair) await face(p, [wild[0].pos[0], wild[0].pos[1] + 0.4, wild[0].pos[2]]);
+  await frames(A, 4);
+  await shot(A, 'wildes-wesen');
+  await shot(B, 'wildes-wesen-gast');
+  // Aufnehmen: Glimmerbeere in der Hand, auf das Wesen zielen
+  await hold(A, 'item.crop.glimmerberry');
+  await face(A, [wild[0].pos[0], wild[0].pos[1] + 0.4, wild[0].pos[2]]);
+  await useOn(pair, A, null, 'pet.adopt', 'Glimmerwesen aufnehmen');
+  const mine = await Promise.all(pair.map((p) => until(p, (d, id) => d.records().pet?.[id] ?? null, me, 4000)));
+  const seen = await Promise.all(pair.map((p) => until(p, (d, id) => d.pets().find((x) => x.owner === id) ?? null, me, 4000)));
+  checks.check('das Glimmerwesen gehört der Figur und folgt ihr, auf beiden Geräten', mine.every(Boolean) && seen.every(Boolean) && mine[0].kind === mine[1].kind, JSON.stringify(mine));
+  // Die andere streichelt es
+  assert.ok(await aimPet(B, me, 'pet.pet'), 'Blick der anderen auf das Glimmerwesen');
+  await useOn(pair, B, null, 'pet.pet', 'Glimmerwesen streicheln (die andere)');
+  const petted = await Promise.all(pair.map((p) => until(p, (d, id) => d.records().pet?.[id]?.petted ? d.records().pet[id] : null, me, 4000)));
+  checks.check('Streicheln hebt die Laune, auf beiden Geräten', petted.every((x) => x && x.mood === 4), JSON.stringify(petted));
+  await frames(B, 4);
+  await shot(B, 'streicheln');
+
+  // Morgen: Mitbringsel nehmen (Zufall nach Laune, sonst streicheln und den nächsten Morgen abwarten)
+  let gift = null;
+  for (let n = 0; n < 6 && !gift; n++) {
+    dayNo += 1;
+    await clockTo(pair, host, dayNo, 8);
+    const pet = (await records(A)).pet?.[me];
+    if (pet?.gift) {
+      gift = pet.gift;
+      assert.ok(await aimPet(A, me, 'pet.collect'), 'Blick auf das eigene Glimmerwesen');
+      const before = await dbg(A, (d, id) => d.items()[id] || 0, gift.itemId);
+      await useOn(pair, A, null, 'pet.collect', 'Mitbringsel nehmen');
+      const after = await dbg(A, (d, id) => d.items()[id] || 0, gift.itemId);
+      const gone = await Promise.all(pair.map((p) => until(p, (d, id) => !d.records().pet?.[id]?.gift, me, 4000)));
+      checks.check(`Mitbringsel am Morgen von Tag ${dayNo} genommen (${gift.itemId} × ${gift.count ?? 1})`, after > before && gone.every(Boolean), `${before} → ${after}`);
+      await frames(A, 4);
+      await shot(A, 'mitbringsel');
+    } else {
+      note(`Tag ${dayNo}: noch kein Mitbringsel (Laune ${pet?.mood})`);
+      assert.ok(await aimPet(A, me, 'pet.pet'), 'Blick auf das eigene Glimmerwesen');
+      await useOn(pair, A, null, 'pet.pet', 'Eigenes Glimmerwesen streicheln');
+    }
+  }
+  checks.check('ein Mitbringsel liegt bereit und lässt sich nehmen', !!gift);
+  metrics.played7f = await Promise.all(pair.map(played));
+  assert.ok(await sameLive(A, B, 14000), 'gleicher Stand am Ende der Szene');
+}
+
+// =====================================================================================================================
+// 7N · Namen, Kleidung, Tageslänge
+// =====================================================================================================================
+const AV = `${WIN} [data-view="avatar"]`;
+const panelBtn = (act) => `${WIN} .glim-panel [data-act="${act}"]`;
+async function gameMenu(p, act) {
+  await p.page.keyboard.press('Escape');
+  await p.page.waitForSelector(panelBtn(act), { timeout: 5000 });
+  await p.page.click(panelBtn(act));
+}
+/** Figuren-Editor aus dem Spielmenü: Name eintragen, wahlweise Stücke wählen, speichern (look.set). */
+async function dress(pair, p, { name = null, pick = {} } = {}) {
+  await gameMenu(p, 'avatar');
+  await p.page.waitForSelector(AV, { timeout: 5000 });
+  if (name !== null) await p.page.fill(`${AV} input[data-field="name"]`, name);
+  for (const [field, value] of Object.entries(pick)) await p.page.click(`${AV} [data-field="${field}"] [data-value="${value}"]`);
+  await confirmed(p, () => p.page.click(`${AV} [data-act="save"]`));
+  await p.page.waitForSelector(AV, { state: 'detached', timeout: 5000 });
+}
+const tagOf = (p) => p.page.evaluate((w) => { const e = document.querySelector(`${w} .glim-nametag`); return e && !e.hidden ? e.textContent : null; }, WIN);
+/** Blick auf die Partnerin, bis ihr Namensschild erscheint. */
+async function faceOther(p) {
+  const other = await dbg(p, (d) => d.other()?.pos ?? null);
+  assert.ok(other, 'Partnerin im Stand');
+  await face(p, [other[0], other[1] + 1.6, other[2]]);
+  await frames(p, 4);
+}
+
+async function scene7nNew(A, B) {
+  const pair = [A, B];
+  // Neue Welt mit Tageslänge 10 über das Startmenü der Gastgeberin, die andere tritt bei
+  await A.page.click(way('open'));
+  await A.page.click(`${WIN} [data-field="day-length"] [data-day-length="10"]`);
+  await A.page.fill(`${WIN} [data-field="world-name"]`, 'Kurzer Tag');
+  await A.page.click(`${WIN} [data-act="create"]`);
+  await B.page.locator(way('join')).click();
+  const result = await connect(A, B);
+  assert.ok(result.ok, 'Store-Profile spielen gemeinsam');
+  assert.ok(await sameLive(A, B, 14000), 'gleicher Stand auf beiden Geräten');
+  const lengths = await Promise.all(pair.map((p) => dbg(p, (d) => d.dayLength())));
+  checks.check('neue Welt mit Tageslänge 10 auf beiden Geräten', lengths.every((n) => n === 10), JSON.stringify(lengths));
+  // Uhr: gleich auf beiden Geräten, schneller als bei 14 (dort 60/14 · 20 ≈ 1,43 Spielminuten je Sekunde, hier 2)
+  const read = () => Promise.all(pair.map((p) => dbg(p, (d) => ({ minute: d.time().minute + (d.time().day - 1) * 1440, label: d.time().label, at: performance.now() }))));
+  const t0 = await read();
+  await sleep(8000);
+  const t1 = await read();
+  const rate = t1.map((x, i) => (x.minute - t0[i].minute) / ((x.at - t0[i].at) / 1000));
+  const labels = await Promise.all(pair.map((p) => hudClockText(p)));
+  const minuteOf = (l) => { const [h, m] = l.split(':').map(Number); return h * 60 + m; };
+  metrics.clock10 = { rate, labels };
+  checks.check('Uhr der Welt läuft auf beiden Geräten gleich und schneller als bei 14 (Spielminuten je Sekunde)',
+    rate.every((r) => r > 1.7 && r < 2.3) && Math.abs(minuteOf(labels[0]) - minuteOf(labels[1])) <= 1, JSON.stringify({ rate: rate.map((r) => r.toFixed(2)), labels }));
+  // Namen geben, Schild über der Partnerin
+  await dress(pair, A, { name: 'Lena' });
+  await dress(pair, B, { name: 'Tom' });
+  const names = await Promise.all(pair.map((p) => until(p, (d) => { const l = d.records().look ?? {}; const n = Object.values(l).map((x) => x?.name).filter(Boolean).sort(); return n.length === 2 ? n : null; })));
+  checks.check('beide geben sich Namen, beide Geräte kennen sie', names.every((n) => n?.join() === 'Lena,Tom'), JSON.stringify(names));
+  for (const p of pair) await faceOther(p);
+  const tags = await Promise.all(pair.map((p) => until(p, (d) => document.querySelector('.win[data-app="glimmer"] .glim-nametag:not([hidden])')?.textContent ?? null, null, 3000)));
+  checks.check('Name über der Partnerin: A sieht „Tom“, B sieht „Lena“', tags[0] === 'Tom' && tags[1] === 'Lena', JSON.stringify(tags));
+  await shot(A, 'namensschild');
+  // Gesperrtes Stück: der Wahlknopf zeigt die Herkunft und lässt sich nicht wählen
+  await gameMenu(A, 'avatar');
+  await A.page.waitForSelector(AV, { timeout: 5000 });
+  const before = await A.page.getAttribute(`${AV} [data-field="top"] [aria-checked="true"]`, 'data-value');
+  await A.page.click(`${AV} [data-field="top"] [data-value="strickjacke"]`, { force: true });
+  await sleep(200);
+  const after = await A.page.getAttribute(`${AV} [data-field="top"] [aria-checked="true"]`, 'data-value');
+  const hintText = (await A.page.textContent(`${AV} .glim-av-hint`))?.trim() ?? '';
+  const lock = await A.page.getAttribute(`${AV} [data-field="top"] [data-value="strickjacke"]`, 'data-lock');
+  checks.check('gesperrtes Stück (Strickjacke) lässt sich nicht anziehen, der Editor nennt die Herkunft', lock === 'locked' && after === before && /Webstuhl/.test(hintText), JSON.stringify({ before, after, lock, hintText }));
+  await shot(A, 'editor-gesperrt');
+  await A.page.click(`${AV} [data-act="cancel"]`).catch(() => A.page.keyboard.press('Escape'));
+}
+const hudClockText = (p) => p.page.evaluate((w) => document.querySelector(`${w} .glim-hud-clock b`)?.textContent?.trim() ?? '', WIN);
+
+async function scene7nVillage(A, B) {
+  const pair = [A, B];
+  await dress(pair, A, { name: 'Lena' });
+  await dress(pair, B, { name: 'Tom' });
+  // Gekauftes Stück (Weste aus Fabius' Wagen, Prüfhilfe: im Gepäck) anziehen, beide Geräte sehen es
+  await dress(pair, A, { pick: { top: 'weste' } });
+  const me = await dbg(A, (d) => d.actorId);
+  const worn = await Promise.all(pair.map((p) => until(p, (d, id) => d.records().look?.[id]?.top === 'weste' ? d.records().look[id] : null, me, 4000)));
+  checks.check('gekauftes Kleidungsstück (Weste) lässt sich anziehen, auf beiden Geräten', worn.every(Boolean), JSON.stringify(worn.map((l) => l?.top)));
+  await faceOther(B);
+  await shot(B, 'weste-gast');
+  // Dorfgespräch mit Anrede: die nächste Person mit Namen im Gruß
+  const target = await dbg(A, (d) => {
+    const me = d.me().pos;
+    const named = ['lotte', 'pim'];                         // Ruf unter 3: Gruß mit Anrede (Hedda kennt euch schon, ihr Gruß hat keine)
+    return d.people().filter((x) => named.includes(x.id)).map((x) => ({ id: x.id, pos: x.pos, dist: Math.hypot(x.pos[0] - me[0], x.pos[2] - me[2]) })).sort((a, b) => a.dist - b.dist)[0] ?? null;
+  });
+  assert.ok(target, 'eine Person mit Anrede im Gruß ist im Dorf');
+  const person = target.id;
+  for (let tries = 0; tries < 3; tries++) {
+    const pos = await dbg(A, (d, id) => d.people().find((x) => x.id === id)?.pos ?? null, person);
+    const spot = await dbg(A, (d, pos) => {
+      const y = Math.floor(pos[1]);
+      for (const [dx, dz] of [[2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2], [2, -2], [-2, 2]]) {
+        const x = Math.floor(pos[0]) + dx, z = Math.floor(pos[2]) + dz;
+        if (d.block(x, y, z) === 'block.air' && d.block(x, y + 1, z) === 'block.air' && d.blocks.list[d.world.getIndex(x, y - 1, z)]?.solid) return [x + 0.5, y, z + 0.5];
+      }
+      return null;
+    }, pos);
+    if (!spot) continue;
+    await walk(A, spot).catch((e) => note(`Weg zu ${person}: ${e.message}`));
+    const now = await dbg(A, (d, id) => d.people().find((x) => x.id === id)?.pos ?? null, person);
+    await face(A, [now[0], now[1] + 1.05, now[2]]);
+    if (await until(A, (d, id) => { const u = d.use(); return u?.panel === 'village' && u.personId === id; }, person, 2500)) break;
+  }
+  await A.page.keyboard.press('KeyQ');
+  assert.ok(await until(A, (d, id) => d.panel()?.kind === 'village' && d.panel().personId === id, person), `Gespräch mit ${person}`);
+  const talk = await A.page.textContent(`${WIN} [data-view="village"]:not([hidden]) [data-talk="${person}"]`);
+  checks.check(`Dorfgespräch spricht die Figur mit Namen an (${person})`, /Lena/.test(talk ?? ''), talk);
+  await shot(A, 'dorf-anrede');
+  await A.page.keyboard.press('Escape');
+}
+
+// =====================================================================================================================
+// 7B · Baustoffe und Möbel
+// =====================================================================================================================
+const KIT_7B = { 'block.plaster': 4, 'item.crop.sunflower': 1, 'item.honey': 1, 'block.glass': 1, 'item.ingot.copper': 2 };
+/** Freie Standzellen um die Figur, untereinander mindestens zwei Felder auseinander, fern vom Wasser. */
+const freeCells = (p, n) => dbg(p, (d, n) => {
+  const [x, y, z] = d.me().pos.map(Math.floor);
+  const other = d.other()?.pos ?? null;            // nicht dort, wo die Partnerin steht (sonst blocked_by_actor)
+  const free = (c) => !other || Math.hypot(c[0] + 0.5 - other[0], c[2] + 0.5 - other[2]) > 2;
+  const dry = (c) => { for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) for (const h of [-1, 0]) if (d.block(c[0] + i, y + h, c[2] + k) === 'block.water' || d.waterAt(c[0] + i, y + h, c[2] + k) > 0) return false; return true; };
+  const ring = [];
+  for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) if (Math.max(Math.abs(dx), Math.abs(dz)) >= 2) ring.push([dx, dz]);
+  ring.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+  const out = [];
+  for (const [dx, dz] of ring) {
+    const c = [x + dx, y, z + dz];
+    if (out.some((o) => Math.max(Math.abs(o[0] - c[0]), Math.abs(o[2] - c[2])) < 2)) continue;
+    if (free(c) && dry(c) && d.block(...c) === 'block.air' && d.block(c[0], y + 1, c[2]) === 'block.air' && d.blocks.list[d.world.getIndex(c[0], y - 1, c[2])]?.solid) out.push(c);
+    if (out.length === n) break;
+  }
+  return out;
+}, n);
+async function placeBlock(pair, p, item, cell, label) {
+  await hold(p, item);
+  await face(p, [cell[0] + 0.5, cell[1] - 0.01, cell[2] + 0.5]);
+  assert.ok(await until(p, (d, c) => d.target()?.adjacent?.join() === c.join(), cell), `Ziel für ${label}`);
+  await oneSound(pair, 'block.set', () => confirmed(p, () => canvas(p).click({ button: 'right' })), label);
+  const seen = await Promise.all(pair.map((q) => until(q, (d, [c, id]) => d.block(...c) === id, [cell, item], 4000)));
+  checks.check(`${label}: auf beiden Geräten gesetzt`, seen.every(Boolean));
+}
+
+async function scene7b(A, B) {
+  const pair = [A, B];
+  // Werkbank von Hand, setzen: auf der Wiese, dort ist der Boden eben und trocken (am Startpunkt fehlt Platz für fünf Zellen)
+  await Promise.all(pair.map((p, i) => walk(p, MEADOW[i])));
+  const [x0, , z0] = await dbg(A, (d) => d.me().pos);
+  await face(A, [x0, 40, z0 + 0.3]);
+  await frames(A, 2);
+  await A.page.keyboard.press('KeyQ');
+  assert.ok(await until(A, (d) => d.panel()?.kind === 'craft'), 'Herstellen von Hand');
+  await craft(pair, A, 'workbench');
+  await A.page.keyboard.press('Escape');
+  await until(A, (d) => !d.panel());
+  const cells = await freeCells(A, 5);
+  assert.equal(cells.length, 5, `fünf freie Zellen: ${JSON.stringify(cells)}`);
+  const [bench, plaster, chair, candle, clock] = cells;
+  await placeBlock(pair, A, 'block.workbench', bench, 'Werkbank gesetzt');
+  await face(A, [bench[0] + 0.5, bench[1] + 0.5, bench[2] + 0.5]);
+  assert.ok(await until(A, (d) => d.use()?.panel === 'craft'), 'Benutzen öffnet die Werkbank');
+  await A.page.keyboard.press('KeyQ');
+  assert.ok(await until(A, (d) => d.panel()?.station?.id === 'workbench' || d.panel()?.kind === 'craft'), 'Werkbank offen');
+  // Gliederung: Gruppenreihe mit Natur, Baustoff, Farbe, Möbel, Licht; jede Gruppe zeigt nur ihre Rezepte
+  const craftBoard = `${WIN} [data-view="craft"][data-open="true"]`;
+  const groups = await A.page.$$eval(`${craftBoard} [data-act="group"]`, (bs) => bs.map((b) => b.dataset.group));
+  checks.check('Werkbank gegliedert: Gruppenreihe über den Rezepten', ['all', 'color', 'furniture', 'light'].every((g) => groups.includes(g)), groups.join(', '));
+  await A.page.click(`${craftBoard} [data-act="group"][data-group="color"]`);
+  await craft(pair, A, 'plaster.yellow');
+  await A.page.click(`${craftBoard} [data-act="group"][data-group="furniture"]`);
+  await craft(pair, A, 'chair');
+  await craft(pair, A, 'clock');
+  await A.page.click(`${craftBoard} [data-act="group"][data-group="light"]`);
+  await craft(pair, A, 'candle');
+  await shot(A, 'werkbank-gruppen');
+  await A.page.keyboard.press('Escape');
+  await until(A, (d) => !d.panel());
+  await placeBlock(pair, A, 'block.plaster_yellow', plaster, 'gelber Putz gesetzt');
+  await placeBlock(pair, A, 'block.chair', chair, 'Stuhl gesetzt');
+  await placeBlock(pair, A, 'block.candle', candle, 'Kerze gesetzt');
+  await placeBlock(pair, A, 'block.clock', clock, 'Uhr gesetzt');
+  // Uhr beim Benutzen: Zeit, Tag und Jahreszeit
+  await face(A, [clock[0] + 0.5, clock[1] + 0.5, clock[2] + 0.5]);
+  assert.ok(await until(A, (d) => d.use()?.panel === 'clock'), 'Fadenkreuz auf der Uhr');
+  const hint = (await hud(A, 'hint'))?.text ?? '';
+  await A.page.keyboard.press('KeyQ');
+  const status = await until(A, () => document.querySelector('.win[data-app="glimmer"] .glim-hud-status.is-on')?.textContent ?? null, null, 3000);
+  const time = await dbg(A, (d) => d.time());
+  checks.check('Uhr beim Benutzen: Zeit, Tag und Jahreszeit', /Uhr ablesen/.test(hint) && new RegExp(`^${time.label.slice(0, 3)}\\d\\d Uhr, \\S+ · Tag ${time.day} · \\d+\\. (Frühling|Sommer|Herbst|Winter), Jahr \\d+$`).test(status ?? ''), JSON.stringify({ hint, status }));
+  await shot(A, 'uhr');
+  // Nacht: die Kerze leuchtet auf beiden Geräten
+  await dbg(A, async (d) => {
+    const { clockFor, dayLengthOf } = await import(new URL('assets/js/os/store/apps/glimmer/sim/clock.js', document.baseURI).href);
+    d.setClock(clockFor(dayLengthOf(d.records())).tickAt(d.time().day, 22, 0));
+  });
+  for (const p of pair) assert.ok(await until(p, (d) => d.time().hour >= 22, null, 8000), 'Nacht');
+  const lit = await Promise.all(pair.map((p) => until(p, (d, c) => { const l = d.world.lightAt(c[0], c[1] + 1, c[2]).local; return l > 0 ? l : null; }, candle, 4000)));
+  checks.check('Kerze leuchtet nachts auf beiden Geräten (Lichtfeld über der Kerze)', lit.every((l) => l >= 6) && lit[0] === lit[1], JSON.stringify(lit));
+  for (const p of pair) { await face(p, [candle[0] + 0.5, candle[1] + 0.3, candle[2] + 0.5]); await frames(p, 6); }
+  await shot(A, 'kerze-nacht');
+  await shot(B, 'kerze-nacht-gast');
+  // Touch: die Gliederung der Werkbank mit Tippen (Gast mit Touch, 390 × 844; der Store öffnet sich nur breit, daher erst jetzt schmal)
+  // Fenster erst maximieren (Doppelklick auf die Titelleiste), dann folgt es der schmalen Fläche wie auf einem Telefon
+  await B.page.dblclick('.win[data-app="glimmer"] .win-bar', { position: { x: 200, y: 10 } });
+  assert.ok(await B.page.waitForFunction(() => document.querySelector('.win[data-app="glimmer"]')?.classList.contains('is-max')).then(() => true, () => false), 'Fenster maximiert');
+  await B.page.setViewportSize({ width: 390, height: 844 });
+  await frames(B, 4);
+  const benchB = bench;
+  await face(B, [benchB[0] + 0.5, benchB[1] + 0.5, benchB[2] + 0.5]);
+  if (!await until(B, (d) => d.use()?.panel === 'craft', null, 2500)) {
+    await walk(B, [bench[0] + 0.5 + (bench[0] > x0 ? -2 : 2), bench[1], bench[2] + 0.5]);
+    await face(B, [benchB[0] + 0.5, benchB[1] + 0.5, benchB[2] + 0.5]);
+  }
+  assert.ok(await until(B, (d) => d.use()?.panel === 'craft'), 'Gast zielt auf die Werkbank');
+  await B.page.keyboard.press('KeyQ');
+  assert.ok(await until(B, (d) => d.panel()?.kind === 'craft'), 'Werkbank beim Gast offen');
+  await B.page.tap(`${craftBoard} [data-act="group"][data-group="furniture"]`);
+  const shownB = await B.page.$$eval(`${craftBoard} [data-act="recipe"]`, (bs) => bs.map((b) => b.dataset.recipe));
+  const sizes = await B.page.$$eval(`${craftBoard} [data-act="group"], ${craftBoard} [data-act="recipe"]`, (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+  const overflow = await B.page.$eval(`${craftBoard} .glim-pan-box`, (b) => b.scrollWidth > b.clientWidth + 1);
+  checks.check('Touch hochkant: Gruppe „Möbel“ per Tippen, nur Möbel-Rezepte, Ziele ≥ 44 px, kein waagrechter Überlauf',
+    shownB.includes('recipe.chair') && !shownB.includes('recipe.candle') && sizes.every(([w, h]) => w >= 44 && h >= 44) && !overflow, JSON.stringify({ n: shownB.length, small: sizes.filter(([w, h]) => w < 44 || h < 44), overflow }));
+  await shot(B, 'werkbank-touch-hoch');
+  await B.page.setViewportSize({ width: 844, height: 390 });
+  await frames(B, 4);
+  const overflowQ = await B.page.$eval(`${craftBoard} .glim-pan-box`, (b) => b.scrollWidth > b.clientWidth + 1);
+  const lastRecipe = B.page.locator(`${craftBoard} [data-act="recipe"]`).last();
+  await lastRecipe.scrollIntoViewIfNeeded();
+  await lastRecipe.tap();
+  const picked = await until(B, () => document.querySelector('.win[data-app="glimmer"] [data-view="craft"]')?.dataset.sel ?? null, null, 2000);
+  checks.check('Touch quer: kein waagrechter Überlauf, letztes Rezept der Gruppe erreichbar', !overflowQ && /^recipe:/.test(picked ?? ''), JSON.stringify({ overflowQ, picked }));
+  await shot(B, 'werkbank-touch-quer');
+  await B.page.keyboard.press('Escape');
+}
+
+// =====================================================================================================================
+const closedLogs = [];
+/** Je Szene ein frisches Paar Store-Profile (die vorigen schließen, ihre Konsole bleibt im Protokoll). */
+async function freshPair(tag, { touchB = false } = {}) {
+  for (const p of profiles.splice(0)) { closedLogs.push(...p.logs); await p.close(); }
+  note(`Szene ${tag}`);
+  return [await setup('a-' + tag), await setup('b-' + tag, touchB ? { hasTouch: true } : {})];
+}
 try {
-  const A = await setup('a');
-  const B = await setup('b');
   if (scenes.has('7k')) {
+    const [A, B] = await freshPair('7k');
     const file = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
     const altwald = file.world.records.story.altwald;
     // Prüfhilfe: das Kapitel Altwald steht wieder am Wächterschritt, damit der Wurzelwächter als Figur am Schrein steht
@@ -379,12 +844,40 @@ try {
     await start(A, B, JSON.stringify(file), file.world.worldId);
     await scene7k(A, B);
   }
+  if (scenes.has('7n')) {
+    const [A, B] = await freshPair('7n');
+    await scene7nNew(A, B);
+    const [C, D] = await freshPair('7n-dorf');
+    const file = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
+    // Prüfhilfe: die Weste aus Fabius' Wagen liegt im Gepäck beider Figuren (Kauf im Laden prüft 3i)
+    for (const inv of Object.values(file.world.records.inventory)) inv.items['item.wear.weste'] = 1;
+    await start(C, D, JSON.stringify(file), file.world.worldId);
+    await scene7nVillage(C, D);
+  }
+  if (scenes.has('7b')) {
+    const [A, B] = await freshPair('7b', { touchB: true });
+    const file = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
+    // Prüfhilfe: Putz, Sonnenblume, Honig, Glas und Kupfer im Gepäck (sonst aus Laden, Feld und Schmiede)
+    for (const inv of Object.values(file.world.records.inventory)) for (const [id, n] of Object.entries(KIT_7B)) inv.items[id] = (inv.items[id] || 0) + n;
+    await start(A, B, JSON.stringify(file), file.world.worldId);
+    await scene7b(A, B);
+  }
+  if (scenes.has('7f')) {
+    const [A, B] = await freshPair('7f');
+    const file = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
+    // Prüfhilfen: das Finale ist mit dem Abspann abgeschlossen (wie nach 6fin), beide Figuren tragen Saat, Setzling, Dünger
+    // und eine Glimmerbeere im Gepäck (sonst aus Rosweths und Fabius' Laden)
+    file.world.records.story.finale = FINALE_DONE;
+    for (const inv of Object.values(file.world.records.inventory)) for (const [id, n] of Object.entries(KIT_7F)) inv.items[id] = (inv.items[id] || 0) + n;
+    await start(A, B, JSON.stringify(file), file.world.worldId);
+    await scene7f(A, B);
+  }
 } catch (error) {
   metrics.error = portable(error.stack ?? error.message);
   checks.check(portable(error.message), false);
   for (const [i, p] of profiles.entries()) await shot(p, `fehler-${i}`);
 } finally {
-  const logs = profiles.flatMap((p) => p.logs).map(portable);
+  const logs = [...closedLogs, ...profiles.flatMap((p) => p.logs)].map(portable);
   const failures = checks.done(logs);
   fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), [
     `env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=${BASE} GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7a.mjs ${wanted.join(' ')}`.trim(),
