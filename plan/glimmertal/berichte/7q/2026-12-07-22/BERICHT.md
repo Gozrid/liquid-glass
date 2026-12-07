@@ -3,8 +3,8 @@
 Stand 07.12.2026. [Auftrag](../../../auftraege/phase-7/7q.md) · Rolle Q im Auftrag der Integration.
 
 - **Basis:** `glimmer/int-next` `a61018f` (Fassung 1.0, Protokoll 9, Inhaltsstand 5), Branch `glimmer/7q`. Am Ende `glimmer/int-next` `bbb8af9` (Korrektur 7U-Editor und Planstand) in `glimmer/7q` zusammengeführt (`1d023e7`).
-- **Endstand:** ``1d023e7` (Zusammenführung von `glimmer/int-next` `bbb8af9` in `glimmer/7q`)`, alle Läufe der Endstandsreihe auf diesem Stand. Ergebnis-Commit ist der Commit mit diesem Bericht.
-- **Umgebung:** macOS (darwin arm64), Node v26.14.0, Chromium 159.0.8154.6 (Playwright). Alle Browserläufe ohne Fenster (`HEADED` nicht gesetzt), stumm, unter `sperre.py`. Server `python3 -m http.server 8039 --bind 127.0.0.1` auf die Arbeitskopie. `7q.mjs`, `3i-update.mjs` und `0e-offline` starten auf 8041 ihren eigenen Server und beenden ihn für den Offline-Teil. Keine Anfragen an fremde Dienste.
+- **Endstand:** `1d023e7` (Zusammenführung von `glimmer/int-next` `bbb8af9` in `glimmer/7q`), alle Läufe der Endstandsreihe auf diesem Stand. Ergebnis-Commit ist der Commit mit diesem Bericht.
+- **Umgebung:** macOS (darwin arm64), Node v26.14.0, Chromium 159.0.8154.6 (Playwright). Alle Browserläufe ohne Fenster (`HEADED` nicht gesetzt), stumm, unter `sperre.py`. Server `python3 -m http.server 8039 --bind 127.0.0.1` auf die Arbeitskopie. `7q.mjs` und `3i-update.mjs` starten auf 8041 ihren eigenen Server und beenden ihn für den Offline-Teil. Keine Anfragen an fremde Dienste.
 
 ## Ergebnis
 
