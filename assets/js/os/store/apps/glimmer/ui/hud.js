@@ -53,6 +53,16 @@
 //   onFreeform(event) optional: Bedienimpuls der Zeile Freies Formen, Bedeutung wie bei freeformNext
 //   onJournal() optional: Tagebuch öffnen
 //   onWake()   optional: „Aufstehen“ gedrückt (die Sitzung sendet rest.stop)
+//   7K · Gefahr und Kampf (technik.md 16.8):
+//   setCourage({ mut, max, hit } | null)   Mut als max Punkte neben der Energie · [data-glim-courage] data-value, data-max. Ändert
+//                               sich hit (Uhr der letzten Berührung), leuchten Mut und Energie kurz auf (data-hit am Mut, Klasse is-hit).
+//   setDown({ self, left, canWake } | null)   self: Karte „Gefallen“ mit Restzeit left (Sekunden) und, wenn canWake, Knopf
+//                               „Zu Hause aufwachen“ (onHome()) · [data-glim-down] data-self, data-left, data-wake; Knopf data-act="home".
+//                               self false: kleiner Hinweis bei der Uhr, dass die andere gefallen ist und der Faden sie holt
+//                               · [data-glim-partner] data-left.
+//   7G · Küche: setBuff({ kind, name, left } | null)   laufende Stärke eines Gerichts mit Restzeit left (Sekunden) unter Mut und
+//                               Energie, null blendet aus · [data-glim-buff] data-kind, data-left. Text aus buffText.
+//   onHome()   optional: „Zu Hause aufwachen“ gedrückt (die Sitzung sendet combat.wake)
 //   items      optional: (id) → ItemDef, Vorgabe itemDef aus content/items.js (Prüfungen reichen hier Ersatz für fehlende Nachbarn)
 //   dispose()  entfernt alle Elemente und Zeitgeber, mehrfach aufrufbar
 // targetMarks(ziel, mode = ziel.mode) → [{ pos, kind: 'hit' | 'adjacent' }]   rein: marks für renderer.draw (8.5)
@@ -60,6 +70,7 @@
 //   · LOW_ENERGY = 20 · HINT_NAME · hintKey(control) → 'Q' | 'Linksklick' | 'Rechtsklick' · SUMMARY_NOTES · noteText(note)
 //   · SUMMARY_TIME · thingDef(blocks, id, items?) → { id, name, color, kind, type, sell?, buy?, energy? } | null
 //   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) (auch für ui/panels.js)
+// buffText({ name, left }) → 'Flinke Füße · 2:05' (7G), ohne Stärke ''
 // reasonText(code, kind?) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · ACTION_REASONS · SAVE_TEXT
 // Freies Formen (15.3, 15.5), rein. Hand = { mode: 'copy', corners: [Zelle…] } | { mode: 'place', id, turn 0–3, mirror null|'x'|'z' }
 //   freeformHand(hand) → Hand · freeformNext(hand, event) → Hand (Ereignisse im Kommentar der Funktion)
@@ -96,6 +107,7 @@ import { style } from '../../../../kit.js';
 import { controlPath } from './pixels.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
+import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS } from './input.js';
 
 /** Aus Ziel und Modus die Rahmen für den Renderer: Abbauen markiert den Treffer, Setzen die leere Nachbarzelle. */
@@ -146,6 +158,7 @@ export const REASONS = {
   chest_not_empty: 'Leert zuerst die Gemeinschaftstruhe.',
   chest_full: 'Dort passen keine weiteren Stück dieser Ware hinein.',
   cache_open: 'Diese Schatzkiste ist schon offen.',   // 16.1 · Wildnis (sim/wild.js)
+  not_now: 'Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.',   // 7A · 7F (pet.adopt)
 };
 /** Eigene Sätze je Aktion (15.3): gleiche Kennung, andere Bedeutung als bei Bauvorschlägen oder der Hofprobe. */
 const BLUEPRINT_COMMON = {
@@ -168,8 +181,45 @@ export const ACTION_REASONS = Object.freeze({
     invalid: 'Höchstens 16 Blöcke je Kante und ein Name mit 1 bis 24 Zeichen.' }),
   'blueprint.place': Object.freeze({ ...BLUEPRINT_COMMON }),
   'blueprint.remove': Object.freeze({ ...BLUEPRINT_COMMON }),
+  // 7A · 7F Pflanzen und Glimmerwesen (technik.md 16.4)
+  'farm.sow': Object.freeze({ locked: 'Glimmerpflanzen wachsen erst nach dem Finale.' }),
+  'pet.adopt': Object.freeze({
+    locked: 'Glimmerwesen zeigen sich erst nach dem Finale.',
+    nothing_there: 'Hier wartet kein Glimmerwesen – es braucht eine reife Glimmerpflanze.',
+    not_needed: 'Du hast schon ein Glimmerwesen.',
+    no_material: 'Dafür brauchst du eine Glimmerbeere in der Hand.',
+  }),
+  'pet.pet': Object.freeze({ not_needed: 'Heute schon gestreichelt.', out_of_reach: 'Geh näher an das Glimmerwesen heran.' }),
+  'pet.collect': Object.freeze({ not_ready: 'Heute hat es noch nichts mitgebracht.' }),
+  'farm.fertilize': Object.freeze({ not_needed: 'Hier hilft kein Dünger mehr.', no_material: 'Du hast keinen Dünger dabei.' }),
+  // 7A · 7K Gefahr und Kampf (technik.md 16.8)
+  'combat.hit': Object.freeze({
+    locked: 'Im friedlichen Spiel gibt es nichts zu schlagen.',
+    not_ready: 'Hol kurz Luft – gleich kannst du wieder schlagen.',
+    nothing_there: 'Das Wesen ist schon fort.',
+    out_of_reach: 'Zu weit weg für einen Schlag – geh näher heran.',
+    no_tool: 'Diese Waffe hast du nicht mehr dabei.',
+  }),
+  'thread.revive': Object.freeze({
+    locked: 'Zu spät für den Faden – sie wacht gleich zu Hause auf.',
+    out_of_reach: 'Zu weit weg – der Faden reicht 16 Blöcke weit.',
+    not_needed: 'Sie steht schon wieder.',
+  }),
+  'combat.wake': Object.freeze({
+    not_ready: 'Warte noch – die andere kann dich mit dem Faden holen.',
+    not_needed: 'Du stehst ja schon.',
+    no_room: 'Zu Hause ist gerade kein Platz frei.',
+  }),
+  // 7A · 7N Namen und Kleidung: gesperrtes Stück im Figuren-Editor
+  'look.set': Object.freeze({ locked: 'Dieses Stück habt ihr noch nicht.' }),
 });
 /** Deutscher Satz zu einer Ablehnung; mit kind gelten zuerst die Sätze dieser Aktion (ACTION_REASONS). */
+/** 7G: laufende Stärke mit Restzeit in Minuten und Sekunden. */
+export const buffText = (b) => {
+  if (!b || typeof b.name !== 'string' || !b.name) return '';
+  const left = Math.max(0, Math.ceil(Number(b.left) || 0));
+  return `${b.name} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+};
 export const reasonText = (code, kind = null) => (kind && ACTION_REASONS[kind]?.[code]) || REASONS[code] || String(code ?? '');
 
 // ---------- Hof: Kalender, Energie, Hinweis, Morgen (rein, 11.8) ----------
@@ -229,6 +279,9 @@ export function groupIds(ids, defOf) {
   for (const id of ids) (out.find((g) => g.type === defOf(id)?.type) || rest).ids.push(id);
   return [...out, rest].filter((g) => g.ids.length);
 }
+
+/** 7A · 7B: Blockgruppen (Natur, Baustoff, Farbe, Möbel, Licht) für Inventar und Tafeln; ui/panels.js liest sie über hud.js. */
+export { BLOCK_GROUPS, blockGroupOf, blockGroups };
 
 /** Sicherungsstand (setSave) als kurze Zeile. */
 export const SAVE_TEXT = {
@@ -793,6 +846,24 @@ style('glimmer-hud', `
   font: 700 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 12px rgba(0, 0, 0, .3); }
 .glim-rest-card button:hover { background: #ffd98a; }
 .glim-rest-card button:focus-visible { outline: 2.5px solid #ffe2a6; outline-offset: 2px; }
+/* 7K · Mut, Fallen, gefallene Partnerin */
+.glim-hud-courage { gap: 4px; }
+.glim-hud-courage small { margin-right: 3px; font-size: 12px; font-weight: 650; color: rgba(255, 255, 255, .85); }
+.glim-hud-courage i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .18); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); }
+.glim-hud-courage i[data-on="true"] { background: radial-gradient(circle at 35% 30%, #fff6d8 0 25%, #c9b6ff 26%); box-shadow: 0 0 6px rgba(201, 182, 255, .8); }
+.glim-hud-courage[data-low="true"] i[data-on="true"] { background: #ffb08a; box-shadow: 0 0 6px rgba(255, 176, 138, .85); }
+.glim-hud-courage[data-hit], .glim-hud-energy.is-hit { animation: glim-hud-hit 1.1s ease-out; }
+@keyframes glim-hud-hit { 0% { box-shadow: 0 0 0 2px #ffd6a6, 0 0 22px rgba(255, 190, 120, .95); background: rgba(90, 50, 30, .9); } }
+.glim-hud-partner .glim-hud-ico { color: #ffcf5a; fill: currentColor; stroke: none; }
+.glim-hud-partner span { font-size: 12.5px; font-weight: 600; }
+.glim-hud-buff { gap: 7px; }
+.glim-hud-buff i { width: 10px; height: 10px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 8px rgba(255, 211, 107, .8); }
+.glim-hud-buff[data-kind="speed"] i { background: #8fe3a8; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 8px rgba(143, 227, 168, .8); }
+.glim-hud-buff[data-kind="stamina"] i { background: #ffb08a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 8px rgba(255, 176, 138, .8); }
+.glim-hud-buff span { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.glim-down { background: radial-gradient(120% 90% at 50% 42%, rgba(40, 24, 60, .35), rgba(14, 8, 30, .78)); }
+.glim-down .glim-rest-card { background: linear-gradient(180deg, rgba(52, 36, 82, .92), rgba(30, 40, 70, .92)); }
+.glim-hud.is-down .glim-hud-cross, .glim-hud.is-down .glim-hud-aim, .glim-hud.is-down .glim-hud-hint { visibility: hidden; }
 .glim-sum { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; box-sizing: border-box; pointer-events: auto; cursor: pointer;
   background: rgba(6, 10, 18, .38); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); color: #f6f1e4; animation: glim-hud-fade .5s ease-out;
   touch-action: manipulation; -webkit-user-select: none; user-select: none; }
@@ -879,6 +950,7 @@ style('glimmer-hud', `
   .glim-inv-items .glim-inv-sw.is-item { width: 24px; height: 24px; }
   .glim-inv-bar { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
 }
+.glim-inv-sub { grid-column: 1 / -1; margin: 2px 0 -3px; font-size: 12px; font-weight: 600; color: rgba(255, 226, 166, .78); }
 .glim-inv-group { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(246, 241, 228, .62); }
 .glim-inv-group:first-child { margin-top: 0; }
 .glim-inv button.eat { margin-right: auto; background: rgba(166, 236, 154, .2); border-color: rgba(166, 236, 154, .62); }
@@ -919,7 +991,7 @@ const icon = (name, label = '') => h('span', { style: { display: 'contents' },
   html: `<svg class="glim-hud-ico" viewBox="-1 -1 10 10" shape-rendering="crispEdges" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${ICONS[name] || ''}</svg>` });
 const de = (n) => Math.round(n).toLocaleString('de-DE');
 
-export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal = null, onFreeform = null, items = itemDef } = {}) {
+export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal = null, onFreeform = null, onHome = null, items = itemDef } = {}) {
   const def = (id) => thingDef(blocks, id, items);
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
@@ -973,19 +1045,32 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   };
   formBtns.addEventListener('mousedown', formHold);
   formBtns.addEventListener('click', formPick);
-  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, date), h('div.glim-hud-row', energy, coins), journal, form, wait, mode, save);
+  // 7K: Mut neben der Energie, Hinweis auf die gefallene Partnerin
+  const courage = h('div.glim-hud-pill.glim-hud-courage', { hidden: true, role: 'meter', 'aria-valuemin': '0', dataset: { glimCourage: '', value: '', max: '' } });
+  const partnerText = h('span');
+  const partner = h('div.glim-hud-pill.glim-hud-partner', { hidden: true, role: 'status', dataset: { glimPartner: '', left: '' } },
+    icon('energy'), partnerText);
+  // 7G: laufende Stärke eines Gerichts mit Restzeit
+  const buffLabel = h('span');
+  const buff = h('div.glim-hud-pill.glim-hud-buff', { hidden: true, role: 'status', dataset: { glimBuff: '', kind: '', left: '' } }, h('i', { 'aria-hidden': 'true' }), buffLabel);
+  let buffKey = null;
+  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, date), h('div.glim-hud-row', energy, courage, coins), journal, form, partner, buff, wait, mode, save);
   const hintKbd = h('kbd');
   const hintCtl = h('span.glim-hud-hint-ctl', h('i', { 'aria-hidden': 'true' }), h('span'));
   const hintText = h('b');
   const hint = h('div.glim-hud-hint', { hidden: true, role: 'status', dataset: { glimHint: '', control: '', text: '' } }, hintKbd, hintCtl, hintText);
   const rest = h('div.glim-rest', { hidden: true, dataset: { glimRest: '', self: 'false', other: 'false' } });
+  const fallen = h('div.glim-rest.glim-down', { hidden: true, dataset: { glimDown: '', self: 'true', left: '', wake: 'false' } });   // 7K
   let step = null;             // { el, view, timer, fresh }
   let formKey = null;
   let suggest = false;
   let hintNow = null;          // { text, control }
   let shown = { energy: null, coins: null, date: null, rest: null };   // zuletzt gezeichnete Werte (je Bild gerufen: nichts doppelt)
   let summary = null;          // { el, release, timer }
-  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, cross, aim, hint, info, status, name, bar);
+  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, fallen, cross, aim, hint, info, status, name, bar);
+  let courageKey = null;       // 7K: zuletzt gezeichneter Mut und Fallen
+  let courageHit = null;
+  let downKey = null;
   root.append(el);
   const pick = (e) => {
     const b = e.target.closest('.glim-hud-slot');
@@ -1297,6 +1382,65 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (!m || typeof m !== 'object') { closeSummary(); return () => {}; }
       return openSummary(m);
     },
+    // 7K · Mut und Fallen
+    setCourage(c) {
+      if (gone) return;
+      const max = Number.isSafeInteger(c?.max) && c.max > 0 ? c.max : 0;
+      const value = max ? Math.max(0, Math.min(max, Math.round(Number(c.mut) || 0))) : 0;
+      const hit = Number.isFinite(c?.hit) ? c.hit : null;
+      if (max && hit !== null && courageHit !== null && hit !== courageHit) {
+        courage.dataset.hit = '';
+        energy.classList.add('is-hit');
+        later(() => { delete courage.dataset.hit; energy.classList.remove('is-hit'); }, 1200);
+      }
+      courageHit = max ? hit : null;
+      const key = max ? `${value}/${max}` : null;
+      if (key === courageKey) return;
+      courageKey = key;
+      courage.hidden = !max;
+      if (!max) { Object.assign(courage.dataset, { value: '', max: '' }); courage.replaceChildren(); return; }
+      Object.assign(courage.dataset, { value: String(value), max: String(max), low: String(value <= 1) });
+      courage.replaceChildren(h('small', 'Mut'), ...Array.from({ length: max }, (_, i) => h('i', { dataset: { on: String(i < value) } })));
+      courage.setAttribute('aria-valuemax', String(max));
+      courage.setAttribute('aria-valuenow', String(value));
+      courage.setAttribute('aria-label', `Mut ${value} von ${max}`);
+    },
+    setBuff(b) {
+      if (gone) return;
+      const text = buffText(b);
+      const key = text ? `${b.kind}|${text}` : null;
+      if (key === buffKey) return;
+      buffKey = key;
+      buff.hidden = !text;
+      buff.dataset.kind = text ? String(b.kind ?? '') : '';
+      buff.dataset.left = text ? String(Math.max(0, Math.ceil(Number(b.left) || 0))) : '';
+      buffLabel.textContent = text;
+    },
+    setDown(d) {
+      if (gone) return;
+      const self = !!d?.self;
+      const left = Number.isFinite(d?.left) ? Math.max(0, Math.round(d.left)) : 0;
+      const key = d ? `${self}/${left}/${!!d.canWake}` : null;
+      if (key === downKey) return;
+      downKey = key;
+      el.classList.toggle('is-down', !!d && self);
+      partner.hidden = !d || self;
+      if (d && !self) {
+        partner.dataset.left = String(left);
+        partnerText.textContent = `Die andere ist gefallen – hol sie mit dem Faden (${keyName('thread')}) · ${left} s`;
+      }
+      if (!d || !self) { fallen.hidden = true; fallen.replaceChildren(); return; }
+      Object.assign(fallen.dataset, { self: 'true', left: String(left), wake: String(!!d.canWake) });
+      const home = d.canWake ? h('button', { type: 'button', dataset: { glimUi: '', act: 'home' }, tabIndex: -1 }, 'Zu Hause aufwachen') : null;
+      home?.addEventListener('mousedown', (e) => e.preventDefault());
+      home?.addEventListener('click', (e) => { e.preventDefault(); if (!gone && typeof onHome === 'function') onHome(); });
+      fallen.replaceChildren(h('div.glim-rest-card', { role: 'status', 'aria-live': 'polite' },
+        icon('moon'), h('h2', 'Hingefallen'),
+        h('p', d.canWake ? 'Gleich wachst du zu Hause wieder auf – deine Sachen bleiben bei dir.'
+          : `Die andere kann dich mit dem Glimmerfaden wieder aufhelfen · noch ${left} s`),
+        home));
+      fallen.hidden = false;
+    },
     setRest(r) {
       if (gone) return;
       const key = r && (r.self || r.other) ? `${!!r.self}/${!!r.other}` : null;
@@ -1361,9 +1505,15 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       }, swatch(id), h('span.glim-inv-name', nameOf(id), h('small', `${n} Stück${at >= 0 ? ` · Platz ${at + 1}` : ''}`)));
     };
     const groups = groupIds(ids, def);
+    // 7A · 7B: Blöcke zusätzlich nach Blockgruppe (Natur, Baustoff, Farbe, Möbel, Licht), Zwischenüberschrift ab zwei Gruppen
+    const blockPart = (g) => {
+      if (g.type !== 'block') return g.ids.map(button);
+      const parts = blockGroups(g.ids, blocks);
+      return parts.length < 2 ? g.ids.map(button) : parts.flatMap((p) => [h('h5.glim-inv-sub', { dataset: { blockGroup: p.id } }, p.name), ...p.ids.map(button)]);
+    };
     list.replaceChildren(...(!ids.length ? [h('div.glim-inv-empty', 'Noch nichts gesammelt.')]
-      : groups.length < 2 ? ids.map(button)                  // eine Art: ohne Überschrift wie bisher
-        : groups.flatMap((g) => [h('h4.glim-inv-group', { dataset: { group: g.type } }, g.name), ...g.ids.map(button)])));
+      : groups.length < 2 ? blockPart(groups[0])              // eine Art: ohne Überschrift wie bisher
+        : groups.flatMap((g) => [h('h4.glim-inv-group', { dataset: { group: g.type } }, g.name), ...blockPart(g)])));
     const food = sel?.kind === 'item' ? def(sel.id) : null;
     const canEat = typeof onUse === 'function' && food?.type === 'food';
     eat.hidden = !canEat;

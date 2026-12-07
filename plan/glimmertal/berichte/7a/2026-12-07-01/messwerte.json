@@ -1,0 +1,256 @@
+{
+  "address": "http://127.0.0.1:8042",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "scenes": [
+    "7k"
+  ],
+  "sounds": [
+    {
+      "label": "„Friedlich“ aus",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen workbench",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Werkbank gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen weapon.staff",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Treffer am Wächter",
+      "names": [
+        "story.strike"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "„Friedlich“ an",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "„Friedlich“ aus",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Schlag",
+      "delta": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "gone": false
+    },
+    {
+      "label": "Schlag",
+      "delta": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "gone": true
+    },
+    {
+      "label": "Wiederbeleben mit dem Faden",
+      "names": [
+        "combat.revive"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Aufwachen",
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "„Friedlich“ an",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    }
+  ],
+  "steps": [],
+  "chromium": "159.0.8154.6",
+  "played7k": [
+    {
+      "block.set": 1,
+      "block.remove": 0,
+      "farm.till": 0,
+      "farm.sow": 0,
+      "farm.water": 0,
+      "farm.harvest": 0,
+      "can.fill": 0,
+      "animal.chicken": 0,
+      "animal.goat": 0,
+      "animal.cow": 0,
+      "animal.sheep": 0,
+      "animal.feed": 0,
+      "hive.collect": 0,
+      "craft.make": 2,
+      "food.eat": 0,
+      "ship.put": 0,
+      "coins": 0,
+      "rest": 0,
+      "morning": 0,
+      "thread.hold": 0,
+      "thread.release": 0,
+      "gesture": 0,
+      "reject": 0,
+      "ui.tap": 6,
+      "step": 52,
+      "rain": 0,
+      "water": 2,
+      "village.talk": 0,
+      "shop.buy": 0,
+      "village.gift": 0,
+      "village.quest": 0,
+      "village.festival": 0,
+      "story.agree": 0,
+      "story.step": 0,
+      "story.chapter": 0,
+      "story.gift": 0,
+      "story.strike": 1,
+      "story.solve": 0,
+      "gift.form": 0,
+      "gift.water": 0,
+      "gift.stone": 0,
+      "gift.light": 0,
+      "blueprint.copy": 0,
+      "blueprint.place": 0,
+      "balloon": 0,
+      "cache.open": 0,
+      "lore.read": 0,
+      "combat.hit": 1,
+      "combat.dispel": 1,
+      "combat.touch": 8,
+      "combat.fall": 2,
+      "combat.revive": 1,
+      "combat.wake": 1,
+      "farm.fertilize": 0,
+      "pet.adopt": 0,
+      "pet.pet": 0
+    },
+    {
+      "block.set": 1,
+      "block.remove": 0,
+      "farm.till": 0,
+      "farm.sow": 0,
+      "farm.water": 0,
+      "farm.harvest": 0,
+      "can.fill": 0,
+      "animal.chicken": 0,
+      "animal.goat": 0,
+      "animal.cow": 0,
+      "animal.sheep": 0,
+      "animal.feed": 0,
+      "hive.collect": 0,
+      "craft.make": 2,
+      "food.eat": 0,
+      "ship.put": 0,
+      "coins": 0,
+      "rest": 0,
+      "morning": 0,
+      "thread.hold": 0,
+      "thread.release": 0,
+      "gesture": 0,
+      "reject": 0,
+      "ui.tap": 6,
+      "step": 49,
+      "rain": 0,
+      "water": 2,
+      "village.talk": 0,
+      "shop.buy": 0,
+      "village.gift": 0,
+      "village.quest": 0,
+      "village.festival": 0,
+      "story.agree": 0,
+      "story.step": 0,
+      "story.chapter": 0,
+      "story.gift": 0,
+      "story.strike": 1,
+      "story.solve": 0,
+      "gift.form": 0,
+      "gift.water": 0,
+      "gift.stone": 0,
+      "gift.light": 0,
+      "blueprint.copy": 0,
+      "blueprint.place": 0,
+      "balloon": 0,
+      "cache.open": 0,
+      "lore.read": 0,
+      "combat.hit": 1,
+      "combat.dispel": 1,
+      "combat.touch": 8,
+      "combat.fall": 2,
+      "combat.revive": 1,
+      "combat.wake": 1,
+      "farm.fertilize": 0,
+      "pet.adopt": 0,
+      "pet.pet": 0
+    }
+  ]
+}

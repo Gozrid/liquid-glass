@@ -1,0 +1,12 @@
+OK   desktop · Store-Paket 0.95 installiert
+     locator.evaluate: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for locator('.win[data-app="glimmer"] .glim-hud-slot[data-block="block.plank"]')[22m
+
+    at measure (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a/plan/glimmertal/tests/browser/3ui.mjs:25:39)
+    at builder (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a/plan/glimmertal/tests/browser/3ui.mjs:50:9)
+    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a/plan/glimmertal/tests/browser/3ui.mjs:127:5
+FAIL Durchlauf vollständig
+Konsole: nichts Unerwartetes
+== 1 bestanden, 1 fehlgeschlagen
+~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a/plan/glimmertal/berichte/3ui/2026-12-07-7a-01

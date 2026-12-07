@@ -1,0 +1,16 @@
+{
+  "firstShadowSeconds": 8,
+  "hit": {
+    "creature": "schatten.13600.1",
+    "distance": 2.94,
+    "hpAfter": 1
+  },
+  "wake": {
+    "pos": [
+      -2.5,
+      20,
+      -2.5
+    ],
+    "kraft": 82
+  }
+}

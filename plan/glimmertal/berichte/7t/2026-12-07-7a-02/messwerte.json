@@ -1,0 +1,1473 @@
+{
+  "base": "http://127.0.0.1:8042",
+  "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a",
+  "when": "2026-12-07T17:29:54.512Z",
+  "sounds": {
+    "village.talk": {
+      "name": "village.talk",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -24.6,
+      "rmsOnDb": -18.9,
+      "onset": 0.0009,
+      "audible": 0.439,
+      "active": 0.313,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "village.talk"
+    },
+    "shop.buy": {
+      "name": "shop.buy",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -26,
+      "rmsOnDb": -22.9,
+      "onset": 0.0001,
+      "audible": 0.777,
+      "active": 0.5,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "shop.buy"
+    },
+    "village.gift": {
+      "name": "village.gift",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -23.5,
+      "rmsOnDb": -21.2,
+      "onset": 0.0009,
+      "audible": 0.946,
+      "active": 0.625,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "village.gift"
+    },
+    "village.quest": {
+      "name": "village.quest",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -22.5,
+      "rmsOnDb": -20.6,
+      "onset": 0.0006,
+      "audible": 1.018,
+      "active": 0.688,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "village.quest"
+    },
+    "village.festival": {
+      "name": "village.festival",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -23.8,
+      "rmsOnDb": -22.7,
+      "onset": 0.0002,
+      "audible": 1.247,
+      "active": 0.813,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "village.festival"
+    },
+    "story.agree": {
+      "name": "story.agree",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -25.2,
+      "rmsOnDb": -21.5,
+      "onset": 0.0001,
+      "audible": 0.677,
+      "active": 0.438,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "story.agree"
+    },
+    "story.step": {
+      "name": "story.step",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -23.6,
+      "rmsOnDb": -21.9,
+      "onset": 0.0015,
+      "audible": 1.077,
+      "active": 0.688,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "story.step"
+    },
+    "story.chapter": {
+      "name": "story.chapter",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -22.9,
+      "rmsOnDb": -22,
+      "onset": 0.0001,
+      "audible": 1.297,
+      "active": 0.813,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "story.chapter"
+    },
+    "story.gift": {
+      "name": "story.gift",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -25.7,
+      "rmsOnDb": -24.8,
+      "onset": 0.0023,
+      "audible": 1.298,
+      "active": 0.75,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "story.gift"
+    },
+    "story.strike": {
+      "name": "story.strike",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -27.9,
+      "rmsOnDb": -23.3,
+      "onset": 0.0002,
+      "audible": 0.555,
+      "active": 0.375,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "story.strike"
+    },
+    "story.solve": {
+      "name": "story.solve",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -24,
+      "rmsOnDb": -22.1,
+      "onset": 0.0027,
+      "audible": 1.036,
+      "active": 0.688,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "story.solve"
+    },
+    "gift.form": {
+      "name": "gift.form",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -27.6,
+      "rmsOnDb": -22.9,
+      "onset": 0.0001,
+      "audible": 0.535,
+      "active": 0.25,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "gift.form"
+    },
+    "gift.water": {
+      "name": "gift.water",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -25.3,
+      "rmsOnDb": -21.7,
+      "onset": 0.0132,
+      "audible": 0.714,
+      "active": 0.438,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "gift.water"
+    },
+    "gift.stone": {
+      "name": "gift.stone",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -24.7,
+      "rmsOnDb": -21.6,
+      "onset": 0.0008,
+      "audible": 0.8,
+      "active": 0.438,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "gift.stone"
+    },
+    "gift.light": {
+      "name": "gift.light",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -23,
+      "rmsOnDb": -20,
+      "onset": 0.0011,
+      "audible": 0.82,
+      "active": 0.5,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "gift.light"
+    },
+    "blueprint.copy": {
+      "name": "blueprint.copy",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -27.1,
+      "rmsOnDb": -23.3,
+      "onset": 0.0014,
+      "audible": 0.675,
+      "active": 0.438,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "blueprint.copy"
+    },
+    "blueprint.place": {
+      "name": "blueprint.place",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -24.2,
+      "rmsOnDb": -21.9,
+      "onset": 0.0001,
+      "audible": 0.958,
+      "active": 0.625,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "blueprint.place"
+    },
+    "balloon": {
+      "name": "balloon",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -23.5,
+      "rmsOnDb": -22.4,
+      "onset": 0.0052,
+      "audible": 1.25,
+      "active": 0.75,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "balloon"
+    },
+    "cache.open": {
+      "name": "cache.open",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -25.7,
+      "rmsOnDb": -23.7,
+      "onset": 0.0013,
+      "audible": 1.017,
+      "active": 0.688,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "cache.open"
+    },
+    "lore.read": {
+      "name": "lore.read",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -23.2,
+      "rmsOnDb": -21.6,
+      "onset": 0.0008,
+      "audible": 1.116,
+      "active": 0.688,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "lore.read"
+    },
+    "combat.hit": {
+      "name": "combat.hit",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -31.6,
+      "rmsOnDb": -24.7,
+      "onset": 0.0012,
+      "audible": 0.332,
+      "active": 0.188,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "combat.hit"
+    },
+    "combat.dispel": {
+      "name": "combat.dispel",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -25.5,
+      "rmsOnDb": -23.1,
+      "onset": 0.0002,
+      "audible": 0.918,
+      "active": 0.625,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "combat.dispel"
+    },
+    "combat.touch": {
+      "name": "combat.touch",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -25.7,
+      "rmsOnDb": -21.9,
+      "onset": 0.0008,
+      "audible": 0.676,
+      "active": 0.438,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "combat.touch"
+    },
+    "combat.fall": {
+      "name": "combat.fall",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -25.3,
+      "rmsOnDb": -23,
+      "onset": 0.0005,
+      "audible": 0.931,
+      "active": 0.563,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "combat.fall"
+    },
+    "combat.revive": {
+      "name": "combat.revive",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -25,
+      "rmsOnDb": -23.4,
+      "onset": 0.0016,
+      "audible": 1.095,
+      "active": 0.688,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "combat.revive"
+    },
+    "combat.wake": {
+      "name": "combat.wake",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -20.2,
+      "rmsOnDb": -17.5,
+      "onset": 0.001,
+      "audible": 0.859,
+      "active": 0.563,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "combat.wake"
+    },
+    "farm.fertilize": {
+      "name": "farm.fertilize",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -27.3,
+      "rmsOnDb": -22.3,
+      "onset": 0.0011,
+      "audible": 0.513,
+      "active": 0.313,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "farm.fertilize"
+    },
+    "pet.adopt": {
+      "name": "pet.adopt",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -22.6,
+      "rmsOnDb": -20.7,
+      "onset": 0.0003,
+      "audible": 1.048,
+      "active": 0.688,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "pet.adopt"
+    },
+    "pet.pet": {
+      "name": "pet.pet",
+      "peak": 0.3536,
+      "peakDb": -9,
+      "rmsDb": -27.7,
+      "rmsOnDb": -23.5,
+      "onset": 0.0011,
+      "audible": 0.605,
+      "active": 0.375,
+      "balance": 0,
+      "voices": 1,
+      "played": 1,
+      "runningBefore": false,
+      "kept": "pet.pet"
+    }
+  },
+  "scenes": {
+    "hof": {
+      "scene": {
+        "place": "hof",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.2202,
+      "peakDb": -13.1,
+      "rmsDb": -27.2,
+      "rmsOnDb": -27.1,
+      "onset": 0.0517,
+      "audible": 10,
+      "active": 0.99,
+      "balance": 0,
+      "perSecond": [
+        -36.4,
+        -28.1,
+        -28.4,
+        -26.8,
+        -27.6,
+        -30.5,
+        -23.4,
+        -27.8,
+        -26.5,
+        -25.4
+      ],
+      "maxVoices": 9,
+      "scheduled": 20,
+      "phrases": 2,
+      "piece": {
+        "seed": 1260472125,
+        "place": "hof",
+        "season": "spring",
+        "root": 62,
+        "bpm": 80,
+        "lead": "harp",
+        "pad": "pad"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.92,
+        "filter": 6500,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": []
+    },
+    "lindhain": {
+      "scene": {
+        "place": "lindhain",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.2413,
+      "peakDb": -12.3,
+      "rmsDb": -28.7,
+      "rmsOnDb": -28.7,
+      "onset": 0.0511,
+      "audible": 10,
+      "active": 0.99,
+      "balance": 0,
+      "perSecond": [
+        -39.6,
+        -30.8,
+        -30.5,
+        -28.5,
+        -28.3,
+        -26.5,
+        -27.3,
+        -29.1,
+        -27.7,
+        -28.1
+      ],
+      "maxVoices": 9,
+      "scheduled": 26,
+      "phrases": 3,
+      "piece": {
+        "seed": 2335401983,
+        "place": "lindhain",
+        "season": "spring",
+        "root": 58,
+        "bpm": 100,
+        "lead": "lute",
+        "pad": "pad"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.9660000000000001,
+        "filter": 6500,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": []
+    },
+    "altwald": {
+      "scene": {
+        "place": "altwald",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.1565,
+      "peakDb": -16.1,
+      "rmsDb": -31.6,
+      "rmsOnDb": -31.6,
+      "onset": 0.0564,
+      "audible": 10,
+      "active": 0.99,
+      "balance": 0,
+      "perSecond": [
+        -40.4,
+        -37.7,
+        -36.8,
+        -28.7,
+        -28.4,
+        -34.9,
+        -31.3,
+        -27,
+        -34.9,
+        -36.7
+      ],
+      "maxVoices": 8,
+      "scheduled": 14,
+      "phrases": 2,
+      "piece": {
+        "seed": 2405293379,
+        "place": "altwald",
+        "season": "spring",
+        "root": 59,
+        "bpm": 68,
+        "lead": "flute",
+        "pad": "strings"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.782,
+        "filter": 5200,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": []
+    },
+    "spiegelsee": {
+      "scene": {
+        "place": "spiegelsee",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.1195,
+      "peakDb": -18.5,
+      "rmsDb": -31.7,
+      "rmsOnDb": -31.6,
+      "onset": 0.0557,
+      "audible": 10,
+      "active": 0.99,
+      "balance": 0,
+      "perSecond": [
+        -41.9,
+        -30.8,
+        -28.1,
+        -30.8,
+        -32.6,
+        -33.6,
+        -33.9,
+        -34.1,
+        -30.1,
+        -31.1
+      ],
+      "maxVoices": 7,
+      "scheduled": 10,
+      "phrases": 2,
+      "piece": {
+        "seed": 3915915038,
+        "place": "spiegelsee",
+        "season": "spring",
+        "root": 63,
+        "bpm": 56,
+        "lead": "glass",
+        "pad": "pad"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.6900000000000001,
+        "filter": 7150,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": []
+    },
+    "kammgebirge": {
+      "scene": {
+        "place": "kammgebirge",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.1639,
+      "peakDb": -15.7,
+      "rmsDb": -30,
+      "rmsOnDb": -30,
+      "onset": 0.056,
+      "audible": 10,
+      "active": 0.99,
+      "balance": 0,
+      "perSecond": [
+        -36.2,
+        -29,
+        -30.7,
+        -30.9,
+        -27.6,
+        -29.9,
+        -26.9,
+        -31.1,
+        -34.1,
+        -31.1
+      ],
+      "maxVoices": 8,
+      "scheduled": 18,
+      "phrases": 2,
+      "piece": {
+        "seed": 1277819167,
+        "place": "kammgebirge",
+        "season": "spring",
+        "root": 61,
+        "bpm": 76,
+        "lead": "horn",
+        "pad": "drone"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.782,
+        "filter": 4875,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": []
+    },
+    "daemmermoor": {
+      "scene": {
+        "place": "daemmermoor",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.1488,
+      "peakDb": -16.5,
+      "rmsDb": -31.9,
+      "rmsOnDb": -31.8,
+      "onset": 0.0581,
+      "audible": 10,
+      "active": 0.99,
+      "balance": 0,
+      "perSecond": [
+        -39,
+        -36.7,
+        -34.1,
+        -34.7,
+        -31.9,
+        -32.6,
+        -34.7,
+        -28.3,
+        -35.6,
+        -26.7
+      ],
+      "maxVoices": 5,
+      "scheduled": 12,
+      "phrases": 2,
+      "piece": {
+        "seed": 2960628888,
+        "place": "daemmermoor",
+        "season": "spring",
+        "root": 53,
+        "bpm": 52,
+        "lead": "reed",
+        "pad": "drone"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.6900000000000001,
+        "filter": 3900,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": []
+    },
+    "himmelsinseln": {
+      "scene": {
+        "place": "himmelsinseln",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.1577,
+      "peakDb": -16,
+      "rmsDb": -30.4,
+      "rmsOnDb": -30.2,
+      "onset": 0.4031,
+      "audible": 10,
+      "active": 0.93,
+      "balance": 0,
+      "perSecond": [
+        -39.9,
+        -30,
+        -30.5,
+        -31,
+        -27.5,
+        -35.4,
+        -28.2,
+        -27.5,
+        -34.8,
+        -32
+      ],
+      "maxVoices": 6,
+      "scheduled": 13,
+      "phrases": 2,
+      "piece": {
+        "seed": 2398606242,
+        "place": "himmelsinseln",
+        "season": "spring",
+        "root": 64,
+        "bpm": 86,
+        "lead": "celesta",
+        "pad": "choir"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.8280000000000001,
+        "filter": 7800,
+        "bass": false,
+        "pad": 3
+      },
+      "marks": []
+    },
+    "hoehle": {
+      "scene": {
+        "place": "hoehle",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.2058,
+      "peakDb": -13.7,
+      "rmsDb": -32.6,
+      "rmsOnDb": -32.4,
+      "onset": 0.3698,
+      "audible": 10,
+      "active": 0.93,
+      "balance": 0,
+      "perSecond": [
+        -50.7,
+        -36.7,
+        -28,
+        -32.6,
+        -34.2,
+        -28.3,
+        -34.4,
+        -34.9,
+        -35.2,
+        -35.5
+      ],
+      "maxVoices": 4,
+      "scheduled": 8,
+      "phrases": 2,
+      "piece": {
+        "seed": 2737049981,
+        "place": "hoehle",
+        "season": "spring",
+        "root": 60,
+        "bpm": 46,
+        "lead": "drop",
+        "pad": "drone"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.644,
+        "filter": 3575,
+        "bass": false,
+        "pad": 3
+      },
+      "marks": []
+    },
+    "fest": {
+      "scene": {
+        "place": "fest",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.2141,
+      "peakDb": -13.4,
+      "rmsDb": -28.5,
+      "rmsOnDb": -28.5,
+      "onset": 0.0513,
+      "audible": 10,
+      "active": 0.99,
+      "balance": 0,
+      "perSecond": [
+        -38.6,
+        -31.7,
+        -29.1,
+        -28.3,
+        -26.5,
+        -27.6,
+        -29.8,
+        -28.4,
+        -26.3,
+        -27.5
+      ],
+      "maxVoices": 12,
+      "scheduled": 73,
+      "phrases": 3,
+      "piece": {
+        "seed": 3214624046,
+        "place": "fest",
+        "season": "spring",
+        "root": 65,
+        "bpm": 116,
+        "lead": "fiddle",
+        "pad": "pad"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.9660000000000001,
+        "filter": 7150,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": []
+    },
+    "abspann": {
+      "scene": {
+        "place": "abspann",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.2466,
+      "peakDb": -12.2,
+      "rmsDb": -26.1,
+      "rmsOnDb": -26.1,
+      "onset": 0.0542,
+      "audible": 10,
+      "active": 0.99,
+      "balance": 0,
+      "perSecond": [
+        -36.5,
+        -27.7,
+        -28.7,
+        -25.2,
+        -27,
+        -26,
+        -23.3,
+        -23.4,
+        -24.8,
+        -29.2
+      ],
+      "maxVoices": 9,
+      "scheduled": 17,
+      "phrases": 2,
+      "piece": {
+        "seed": 2479569403,
+        "place": "abspann",
+        "season": "spring",
+        "root": 54,
+        "bpm": 64,
+        "lead": "felt",
+        "pad": "strings"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.8280000000000001,
+        "filter": 5850,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": []
+    }
+  },
+  "changes": {
+    "hof → lindhain bei 6 s": {
+      "scene": {
+        "place": "hof",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.2413,
+      "peakDb": -12.3,
+      "rmsDb": -28.9,
+      "rmsOnDb": -28.8,
+      "onset": 0.0517,
+      "audible": 14,
+      "active": 0.993,
+      "balance": 0,
+      "perSecond": [
+        -36.4,
+        -28.1,
+        -28.4,
+        -26.8,
+        -27.6,
+        -30.5,
+        -35.3,
+        -30.8,
+        -30.5,
+        -28.5,
+        -28.3,
+        -26.5,
+        -27.3,
+        -29.1
+      ],
+      "maxVoices": 9,
+      "scheduled": 36,
+      "phrases": 4,
+      "piece": {
+        "seed": 2335401983,
+        "place": "lindhain",
+        "season": "spring",
+        "root": 58,
+        "bpm": 100,
+        "lead": "lute",
+        "pad": "pad"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.9660000000000001,
+        "filter": 6500,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": [
+        {
+          "t": 6,
+          "stats": {
+            "running": true,
+            "scene": {
+              "place": "lindhain",
+              "season": "spring",
+              "weather": "sun",
+              "night": false
+            },
+            "voices": 4,
+            "piece": {
+              "seed": 2335401983,
+              "place": "lindhain",
+              "season": "spring",
+              "root": 58,
+              "bpm": 100,
+              "lead": "lute",
+              "pad": "pad"
+            },
+            "mood": {
+              "gain": 1,
+              "density": 0.9660000000000001,
+              "filter": 6500,
+              "bass": true,
+              "pad": 3
+            },
+            "phrases": 3,
+            "scheduled": 23,
+            "skipped": 0,
+            "changes": 2,
+            "fading": 1,
+            "volume": 1,
+            "max": 16
+          }
+        }
+      ]
+    },
+    "lindhain → fest bei 6 s": {
+      "scene": {
+        "place": "lindhain",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.2413,
+      "peakDb": -12.3,
+      "rmsDb": -29,
+      "rmsOnDb": -29,
+      "onset": 0.0511,
+      "audible": 14,
+      "active": 0.993,
+      "balance": 0,
+      "perSecond": [
+        -39.6,
+        -30.8,
+        -30.5,
+        -28.5,
+        -28.3,
+        -26.5,
+        -31,
+        -31.4,
+        -29.1,
+        -28.3,
+        -26.5,
+        -27.6,
+        -29.8,
+        -28.4
+      ],
+      "maxVoices": 12,
+      "scheduled": 77,
+      "phrases": 5,
+      "piece": {
+        "seed": 3214624046,
+        "place": "fest",
+        "season": "spring",
+        "root": 65,
+        "bpm": 116,
+        "lead": "fiddle",
+        "pad": "pad"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.9660000000000001,
+        "filter": 7150,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": [
+        {
+          "t": 6,
+          "stats": {
+            "running": true,
+            "scene": {
+              "place": "fest",
+              "season": "spring",
+              "weather": "sun",
+              "night": false
+            },
+            "voices": 9,
+            "piece": {
+              "seed": 3214624046,
+              "place": "fest",
+              "season": "spring",
+              "root": 65,
+              "bpm": 116,
+              "lead": "fiddle",
+              "pad": "pad"
+            },
+            "mood": {
+              "gain": 1,
+              "density": 0.9660000000000001,
+              "filter": 7150,
+              "bass": true,
+              "pad": 3
+            },
+            "phrases": 3,
+            "scheduled": 30,
+            "skipped": 0,
+            "changes": 2,
+            "fading": 1,
+            "volume": 1,
+            "max": 16
+          }
+        }
+      ]
+    },
+    "altwald → hoehle bei 6 s": {
+      "scene": {
+        "place": "altwald",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.2058,
+      "peakDb": -13.7,
+      "rmsDb": -32.1,
+      "rmsOnDb": -32.1,
+      "onset": 0.0564,
+      "audible": 14,
+      "active": 0.993,
+      "balance": 0,
+      "perSecond": [
+        -40.4,
+        -37.7,
+        -36.8,
+        -28.7,
+        -28.4,
+        -34.9,
+        -39.6,
+        -36.5,
+        -28,
+        -32.6,
+        -34.2,
+        -28.3,
+        -34.4,
+        -34.9
+      ],
+      "maxVoices": 6,
+      "scheduled": 14,
+      "phrases": 2,
+      "piece": {
+        "seed": 2737049981,
+        "place": "hoehle",
+        "season": "spring",
+        "root": 60,
+        "bpm": 46,
+        "lead": "drop",
+        "pad": "drone"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.644,
+        "filter": 3575,
+        "bass": false,
+        "pad": 3
+      },
+      "marks": [
+        {
+          "t": 6,
+          "stats": {
+            "running": true,
+            "scene": {
+              "place": "hoehle",
+              "season": "spring",
+              "weather": "sun",
+              "night": false
+            },
+            "voices": 4,
+            "piece": {
+              "seed": 2737049981,
+              "place": "hoehle",
+              "season": "spring",
+              "root": 60,
+              "bpm": 46,
+              "lead": "drop",
+              "pad": "drone"
+            },
+            "mood": {
+              "gain": 1,
+              "density": 0.644,
+              "filter": 3575,
+              "bass": false,
+              "pad": 3
+            },
+            "phrases": 2,
+            "scheduled": 12,
+            "skipped": 2,
+            "changes": 2,
+            "fading": 1,
+            "volume": 1,
+            "max": 16
+          }
+        }
+      ]
+    },
+    "spiegelsee → kammgebirge bei 6 s": {
+      "scene": {
+        "place": "spiegelsee",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.1639,
+      "peakDb": -15.7,
+      "rmsDb": -30.2,
+      "rmsOnDb": -30.2,
+      "onset": 0.0557,
+      "audible": 14,
+      "active": 0.993,
+      "balance": 0,
+      "perSecond": [
+        -41.9,
+        -30.8,
+        -28.1,
+        -30.8,
+        -32.6,
+        -33.6,
+        -33.3,
+        -28.9,
+        -30.7,
+        -30.9,
+        -27.6,
+        -29.9,
+        -26.9,
+        -31.1
+      ],
+      "maxVoices": 10,
+      "scheduled": 22,
+      "phrases": 3,
+      "piece": {
+        "seed": 1277819167,
+        "place": "kammgebirge",
+        "season": "spring",
+        "root": 61,
+        "bpm": 76,
+        "lead": "horn",
+        "pad": "drone"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.782,
+        "filter": 4875,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": [
+        {
+          "t": 6,
+          "stats": {
+            "running": true,
+            "scene": {
+              "place": "kammgebirge",
+              "season": "spring",
+              "weather": "sun",
+              "night": false
+            },
+            "voices": 3,
+            "piece": {
+              "seed": 1277819167,
+              "place": "kammgebirge",
+              "season": "spring",
+              "root": 61,
+              "bpm": 76,
+              "lead": "horn",
+              "pad": "drone"
+            },
+            "mood": {
+              "gain": 1,
+              "density": 0.782,
+              "filter": 4875,
+              "bass": true,
+              "pad": 3
+            },
+            "phrases": 2,
+            "scheduled": 13,
+            "skipped": 2,
+            "changes": 2,
+            "fading": 1,
+            "volume": 1,
+            "max": 16
+          }
+        }
+      ]
+    },
+    "daemmermoor → himmelsinseln bei 6 s": {
+      "scene": {
+        "place": "daemmermoor",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.1577,
+      "peakDb": -16,
+      "rmsDb": -31.2,
+      "rmsOnDb": -31.2,
+      "onset": 0.0581,
+      "audible": 14,
+      "active": 0.993,
+      "balance": 0,
+      "perSecond": [
+        -39,
+        -36.7,
+        -34.1,
+        -34.7,
+        -31.9,
+        -32.6,
+        -35,
+        -30,
+        -30.5,
+        -31,
+        -27.5,
+        -35.4,
+        -28.2,
+        -27.5
+      ],
+      "maxVoices": 7,
+      "scheduled": 18,
+      "phrases": 3,
+      "piece": {
+        "seed": 2398606242,
+        "place": "himmelsinseln",
+        "season": "spring",
+        "root": 64,
+        "bpm": 86,
+        "lead": "celesta",
+        "pad": "choir"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.8280000000000001,
+        "filter": 7800,
+        "bass": false,
+        "pad": 3
+      },
+      "marks": [
+        {
+          "t": 6,
+          "stats": {
+            "running": true,
+            "scene": {
+              "place": "himmelsinseln",
+              "season": "spring",
+              "weather": "sun",
+              "night": false
+            },
+            "voices": 4,
+            "piece": {
+              "seed": 2398606242,
+              "place": "himmelsinseln",
+              "season": "spring",
+              "root": 64,
+              "bpm": 86,
+              "lead": "celesta",
+              "pad": "choir"
+            },
+            "mood": {
+              "gain": 1,
+              "density": 0.8280000000000001,
+              "filter": 7800,
+              "bass": false,
+              "pad": 3
+            },
+            "phrases": 2,
+            "scheduled": 11,
+            "skipped": 2,
+            "changes": 2,
+            "fading": 1,
+            "volume": 1,
+            "max": 16
+          }
+        }
+      ]
+    },
+    "himmelsinseln → abspann bei 6 s": {
+      "scene": {
+        "place": "himmelsinseln",
+        "season": "spring",
+        "weather": "sun",
+        "night": false
+      },
+      "peak": 0.2466,
+      "peakDb": -12.2,
+      "rmsDb": -27.4,
+      "rmsOnDb": -27.3,
+      "onset": 0.4031,
+      "audible": 14,
+      "active": 0.95,
+      "balance": 0,
+      "perSecond": [
+        -39.9,
+        -30,
+        -30.5,
+        -31,
+        -27.5,
+        -35.4,
+        -35,
+        -27.3,
+        -28.7,
+        -25.2,
+        -27,
+        -26,
+        -23.3,
+        -23.4
+      ],
+      "maxVoices": 9,
+      "scheduled": 27,
+      "phrases": 4,
+      "piece": {
+        "seed": 2479569403,
+        "place": "abspann",
+        "season": "spring",
+        "root": 54,
+        "bpm": 64,
+        "lead": "felt",
+        "pad": "strings"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.8280000000000001,
+        "filter": 5850,
+        "bass": true,
+        "pad": 3
+      },
+      "marks": [
+        {
+          "t": 6,
+          "stats": {
+            "running": true,
+            "scene": {
+              "place": "abspann",
+              "season": "spring",
+              "weather": "sun",
+              "night": false
+            },
+            "voices": 6,
+            "piece": {
+              "seed": 2479569403,
+              "place": "abspann",
+              "season": "spring",
+              "root": 54,
+              "bpm": 64,
+              "lead": "felt",
+              "pad": "strings"
+            },
+            "mood": {
+              "gain": 1,
+              "density": 0.8280000000000001,
+              "filter": 5850,
+              "bass": true,
+              "pad": 3
+            },
+            "phrases": 3,
+            "scheduled": 17,
+            "skipped": 2,
+            "changes": 2,
+            "fading": 1,
+            "volume": 1,
+            "max": 16
+          }
+        }
+      ]
+    }
+  },
+  "crowd": {
+    "peak": 0.98,
+    "peakDb": -0.2,
+    "rmsDb": -12.5,
+    "rmsOnDb": -11.5,
+    "onset": 0.0001,
+    "audible": 1.25,
+    "active": 0.75,
+    "balance": 0,
+    "voices": 16,
+    "evicted": 92,
+    "total": 108
+  }
+}

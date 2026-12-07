@@ -1,0 +1,27 @@
+env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8042 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7a.mjs 7k
+Node v26.14.0 · Chromium 159.0.8154.6 · ohne Fenster, stumm · zwei Store-Profile, echte Verbindung · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a
+OK   „Friedlich“ aus: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   Herstellen workbench: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Werkbank gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Herstellen weapon.staff: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Werkbank von Hand, Wanderstab an der Werkbank, Stab in der Hand
+OK   Wurzelwächter steht auf beiden Geräten als Figur — [-37.5,20,1.5]
+OK   Treffer am Wächter: genau ein Klang je Gerät (story.strike) — [1,1]
+OK   Wächter mit „Abbauen“ getroffen (strikeOf → story.strike), Hinweis „Schlagen · Wurzelwächter“, Treffer auf beiden Geräten — [1,1]
+OK   „Friedlich“ an: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   bei „Friedlich“ kein Treffer: keine Aktion, Hinweis aufs Tagebuch — Meldung „Im friedlichen Spiel löst ihr den Wächter im Tagebuch.“
+OK   „Friedlich“ aus: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   nachts ohne Licht erscheint ein Schatten auf beiden Geräten — schatten.12680.0
+OK   Mut-Anzeige reagiert auf die Berührung — {"glimCourage":"","value":"4","max":"5","low":"false","text":"Mut"}
+OK   Berührung klingt auf beiden Geräten — [1,1]
+OK   Schlag mit dem Stab angenommen (Treffer), Hinweis „Schlagen · Schatten“, genau ein Klang je Gerät — [[1,0],[1,0]]
+OK   Schlag mit dem Stab angenommen (Schatten vergeht), Hinweis „Schlagen · Schatten“, genau ein Klang je Gerät — [[0,1],[0,1]]
+OK   ein Schlag mit dem Stab vertreibt den Schatten, er lässt einen Glimmerfunken — Funken 1
+OK   Gefallen: Karte auf dem eigenen Gerät, Hinweis auf dem anderen — ["HingefallenDie andere kann dich mit dem Glimmerfaden wieder aufhelfen · noch 30 s","Die andere ist gefallen – hol sie mit dem Faden (T) · 30 s"]
+OK   Wiederbeleben mit dem Faden: genau ein Klang je Gerät (combat.revive) — [1,1]
+OK   die andere holt sie mit dem Faden zurück (auf beiden Geräten) — [{"by":"p-16262d0a0c5z4v","tick":13617},{"by":"p-16262d0a0c5z4v","tick":13617}]
+OK   nach der Frist wacht die Figur zu Hause auf: Startplatz, Kraft −15, ein Klang je Gerät — {"home":[-0.5,20,-2.5],"near":0,"kraft":79,"kraftAfter":64,"wakes":[1,1]}
+OK   „Friedlich“ an: genau ein Klang je Gerät (ui.tap) — [1,1]
+OK   „Friedlich“ lässt alle Wesen vergehen, die Mut-Anzeige verschwindet
+Konsole: nichts Unerwartetes
+== 23 bestanden, 0 fehlgeschlagen

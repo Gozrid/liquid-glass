@@ -58,8 +58,9 @@ function centroid(a, frames = Infinity) {
 
 // ---------- Klänge ----------
 test('SOUNDS: bestehende Namen unverändert vorn, die 20 Klänge aus 7T als Block angehängt', () => {
-  assert.equal(S.SOUNDS.length, OLD + NEW.length);
-  assert.deepEqual(S.SOUNDS.slice(OLD), NEW);
+  // 7A hängt hinter dem Block aus 7T weitere Klänge an (geprüft in unit/7a.test.mjs): hier nur, dass der 7T-Block unverändert folgt
+  assert.ok(S.SOUNDS.length >= OLD + NEW.length);
+  assert.deepEqual(S.SOUNDS.slice(OLD, OLD + NEW.length), NEW);
   assert.equal(S.SOUNDS[OLD - 1], 'water');
   assert.equal(new Set(S.SOUNDS).size, S.SOUNDS.length);
   assert.deepEqual([...S.LOOPS], ['rain', 'water'], 'keine neuen Dauerklänge');

@@ -58,7 +58,7 @@ import { CONTENT, contentOf, upgradeContent, storyPlacement, regionPlacements } 
 import { withStory, chapterView, storyView, travelUse } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
-import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE, daySystem, calendarOf, MORNING } from './sim/clock.js';
+import { daySystem, calendarOf, MORNING } from './sim/clock.js';
 import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
@@ -77,6 +77,31 @@ import { wildRules, wildUse, cacheLoot, lootText } from './sim/wild.js';
 import { generatedWater } from './world/terrain.js';
 import { mountAvatar, mountGestureWheel } from './ui/avatar.js';
 import { savePhoto } from './ui/photo.js';
+// 7K · Gefahr und Kampf (technik.md 16.8)
+import { combatRules, createCreatureSystem, creatureConfig, creatureProps, creatureAt, fightOf, isDown, mutOf, combatActive } from './sim/creatures.js';
+import { reviveRules } from './sim/thread.js';
+import { guardianProps, guardianAt, strikeOf } from './sim/encounters.js';
+import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
+// 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
+import { farmExtraRules, petProps, wildPetProps, petAt, farmUseOf } from './sim/farm.js';
+import { sowSeasons, finaleDone } from './content/farm.js';
+// 7N · Namen, Kleidung, Tageslänge
+import { clockFor, dayLengthOf } from './sim/clock.js';
+import { nameOf } from './content/looks.js';
+import { mountNameTag, screenOf } from './ui/avatar.js';
+import { playerNames } from './sim/village.js';
+import { addressText } from './content/people/index.js';
+// 7B · Baustoffe und Möbel
+import { clockReading } from './content/blocks.js';
+// 7G · Küche, Werkzeug, Vorkommen
+import { buffLight, buffOf } from './sim/crafting.js';
+import { BUFF_NAME } from './content/recipes.js';
+// 7M · Karte und Geschichte
+import { mapRules, createMapSystem, stoneGlow, storyPlace } from './sim/map.js';
+import { friendshipSystem, friendNews, friendRecipeLock } from './sim/village.js';
+import { createValleyMap } from './ui/journal.js';
+import { LORE } from './content/lore.js';
+import { wildSites } from './world/terrain.js';
 
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
 const POSE_JUMP = 8;            // Blöcke zwischen zwei Ständen, ab denen eine Figur als versetzt gilt (Ballonfahrt)
@@ -89,8 +114,14 @@ const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußp
 const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'sideStory'];
+const COMBAT_RECORDS = ['creature', 'fight'];   // 7K: Wesen und Kampfstand der Figuren
+const PET_STEP = 0.05;           // 7F: Blöcke Weg, ab denen ein Glimmerwesen die Richtung seiner Figur übernimmt
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
-  'blueprint', 'cache', 'lore', 'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal'];
+  'blueprint', 'cache', 'lore', 'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal',
+  'world',                            // 7N: world.info trägt die Tageslänge (Uhr der Welt auf beiden Geräten)
+  'buff',                             // 7G: laufende Stärke eines Gerichts je Figur (Licht, Anzeige)
+  'mapSeen', 'mapMark',               // 7M: besuchte Flächen und Markierungen der Karte
+  ...COMBAT_RECORDS, 'pet'];          // 7F: Glimmerwesen der Figuren
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
 const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5 });
@@ -101,7 +132,10 @@ const GIFT_HINTS = { wasserform: 'Wasserform · Quelle setzen / stoppen', steinr
 const FREEFORM = Object.freeze({ blueprintCells, blueprintNeed });   // Hilfen aus 6S für Tagebuch und HUD (technik.md 15.5)
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
-const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...wildRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules };
+const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...wildRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules,
+  ...combatRules, ...reviveRules, ...farmExtraRules, ...mapRules };
+// 7K: so lange nach dem Fallen steht die Figur von selbst zu Hause auf, wenn die Partnerin nicht helfen kann (Ticks)
+const WAKE_ALONE = 100;
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
@@ -154,7 +188,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const anchor = (placeId, id) => byAnchor.get(placeId + '/' + id) ?? null;
   const hasStory = !!(placement || checkpoint.records.story?.prolog);
   const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places, records: () => rec }) : null;
-  const config = { ...WORLD.config, village, hives: hiveSites(places) };
+  const config = { ...WORLD.config, village, hives: hiveSites(places), creatures: creatureConfig({ places, anchors }) };
   // Wasser ist abgeleitet: Jedes Gerät rechnet es aus den Quellen der Welt und hält es mit jeder Blockänderung aktuell.
   // Quellen: Bach, Becken und Gebietsgewässer der Orte, dazu die erzeugten Seen der Wildnis (Generator 2), soweit dort noch Wasser steht
   const water = createWater({ world, blocks, sources: [
@@ -175,7 +209,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   };
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory(RULES, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [contentSystem, daySystem, farmSystem, tradeSystem] : [], water,
+    systems: host ? [contentSystem, daySystem, createCreatureSystem(), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -184,7 +218,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const stage = createStage({ root, blocks, world, converge: true, dataset: { view: 'play', role } });
   const { el, camera } = stage;
   const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n), onWake: () => wakeUp(), onJournal: hasStory ? () => openJournal() : null,
-    onFreeform: (e) => onFreeform(e) });
+    onFreeform: (e) => onFreeform(e), onHome: () => wakeHome() });
 
   // ---------- Zustand ----------
   let disposed = false;
@@ -253,6 +287,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Übernimmt die Datensätze eines Deltas und meldet, welche Sammlungen sich geändert haben. */
   function absorb(delta) {
     const touched = new Set();
+    const repBefore = (delta.records || []).some((r) => r.collection === 'villageReputation') ? { villageReputation: plain(rec.villageReputation) } : null;   // 7M
     for (const r of delta.records || []) {
       if (!MIRRORED.includes(r.collection)) continue;
       if (r.value === null) delete rec[r.collection][r.id]; else rec[r.collection][r.id] = plain(r.value);
@@ -269,6 +304,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (touched.has('blueprint')) { freeform = freeformNext(freeform, { type: 'sync', blueprints: rec.blueprint }); freeMarks.key = ''; }
     if (journal.isOpen() && ['story', 'ability', 'storySettings', 'inventory', 'villageQuest', 'blueprint'].some((name) => touched.has(name))) refreshJournal();
     if (touched.has('ledger')) morning();
+    mapAbsorb(delta, touched, repBefore);                    // 7M: Karte, Tagebuch, Neuigkeiten der Freundschaft
     if (touched.has('ability') && delta.records.some((r) => r.collection === 'ability' && r.id === 'formstab')) {
       hud.setStatus('Ihr habt den Formstab erhalten. Öffnet das Tagebuch, um damit zu bauen.');
     }
@@ -343,6 +379,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const mine = rec.look[actorId] || null;
     avatar = mountAvatar(el, {
       look: mine ? plain(mine) : undefined, slot: slots[actorId], figure: mountFigure,
+      records: plain(rec), inventory: plain(inventory()),          // 7N: freigeschaltete Kleidung
       onSave: (next) => { closeAvatar(); request('look.set', { look: next }); },
       onCancel: () => closeAvatar(),
     });
@@ -390,10 +427,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const credits = mountCredits(el, { onAct: (kind, payload) => request(kind, payload) });
   const creditsFor = () => creditsData({
     view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }), chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur,
+    names: Object.fromEntries(Object.keys(rec.look).map((id) => [id, nameOf(rec.look[id])])),   // 7N: Namen aus dem bestätigten Datensatz
   });
   const valleyBasket = anchor('himmelsinseln', 'korb-tal');
+  const valley = createValleyMap({ world, blocks, places });   // 7M: Geländebild der besuchten Flächen für die Karte
+  valley.update(rec);
   const journal = mountJournal(el, {
     blocks, helpers: FREEFORM, onFreeform,
+    map: valley,
     onCredits() { journal.close(); credits.play(creditsFor()); },
     onAct(kind, payload) { journalFeedback = ''; request(kind, payload); },
     onClose() { journal.close(); },
@@ -421,6 +462,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, target: journalTarget, anchors,
       feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful, freeform,
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
+      lore: wildSites(meta) ? LORE : null,                    // 7M: Inschriften nur in Welten mit Wildnis
     };
   }
   function refreshJournal() { journal.update(journalData()); }
@@ -436,12 +478,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let dialogNotice = '';
   let dialogTick = 0;
   const bagOf = (name) => plain(rec[name].main?.items || {});
-  const today = () => timeOf(lastTick).day;
+  // 7N: Uhr der Welt aus ihrer Tageslänge (10, 14 oder 20 Minuten), nicht die feste Länge der Hofprobe
+  const worldClock = () => clockFor(dayLengthOf(rec));
+  const today = () => worldClock().timeOf(lastTick).day;
   function panelData() {
     if (!panel) return null;
     if (panel.kind === 'village') {
       const state = { records: rec, clock: { tick: lastTick } };
-      const festival = atFestival() ? villageFestival(lastTick, rec) : null;
+      const fest = atFestival() ? villageFestival(lastTick, rec) : null;
+      const festival = fest && { ...fest, description: addressText(fest.description, playerNames(state, actorId)) };   // 7N: Anrede
       const conversation = villageConversation(state, panel.personId, actorId);
       const blueprint = panel.personId === 'hedda' && conversation
         ? (chestPlanUnlocked(rec) ? 'Bauplan für die Gemeinschaftstruhe freigeschaltet. Ihr baut sie an der Werkbank.' : CHEST_PLAN_HINT)
@@ -464,7 +509,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     const station = panel.station ? { id: panel.station.id, name: panel.station.name, pos: [...panel.pos] } : null;
     const recipes = recipesAt(station ? station.id : null).map((recipe) => {
-      const locked = recipeLock(recipe.id, rec);
+      const locked = recipeLock(recipe.id, rec) || friendRecipeLock(recipe.id, rec);   // 7M: manche Rezepte öffnet die Freundschaft
       return locked ? { ...recipe, locked } : recipe;
     });
     const data = { station, recipes, inventory: plain(inventory()) };
@@ -638,6 +683,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Auslöser „Faden“: einen aktiven eigenen Faden lösen, sonst auf den Punkt im Blick halten (technik.md 10.7). */
   function threadAct() {
     if (!rec.ability.thread) { hud.setStatus(hasStory ? 'Den Glimmerfaden erhaltet ihr im Prolog auf Weidenhang.' : 'locked'); return; }
+    if (reviveAct()) return;                       // 7K: zuerst die gefallene Partnerin holen
     if (ownThread()) { request('thread.release', {}); return; }
     const point = gazePoint(THREAD_RANGE);
     if (!point) { hud.setStatus('Der Faden braucht ein Ziel in Sicht, höchstens 16 Blöcke entfernt.'); return; }
@@ -651,9 +697,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const items = inventory().items || {};
     const picked = hotbar()[slot];
     if (picked && picked.count > 0 && cropOfSeed(picked.blockId)) return picked.blockId;
-    const seeds = Object.keys(items).sort().filter((id) => items[id] > 0 && cropOfSeed(id));
+    // 7F: Setzlinge nach ihrer Pflanzzeit (sowSeasons), Glimmersaat erst nach dem Finale
+    const open = finaleDone(rec);
+    const seeds = Object.keys(items).sort().filter((id) => items[id] > 0 && cropOfSeed(id) && (open || !cropOfSeed(id).glimmer));
     const season = calendarOf(today()).season;
-    return seeds.find((id) => cropOfSeed(id).seasons?.includes(season)) || seeds[0] || null;
+    return seeds.find((id) => sowSeasons(cropOfSeed(id)).includes(season)) || seeds[0] || null;
   }
   /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
   function useNow() {
@@ -670,6 +718,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Wildnis: Schatzkiste öffnen, Inschrift lesen (sim/wild.js, technik.md 16.1)
     const wild = target ? wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: target.blockId, pos: target.hit }) : null;
     if (wild) return wild;
+    // 7F: Glimmerwesen (Mitbringsel, Streicheln, Anbieten) und Düngen vor dem Hof
+    const farm = farmUseOf({ target, pet: sight.pet ?? null, held: heldOwn(), records: rec, actorId, tick: lastTick });
+    if (farm) return farm;
     const day = today();
     return useOf({
       target, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(),
@@ -693,10 +744,165 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (u.panel === 'chest') { openPanel({ kind: 'chest', pos: u.pos }); return; }
     if (u.panel === 'crate') { openPanel({ kind: 'crate', pos: u.pos }); return; }
     if (u.panel === 'craft') { openPanel({ kind: 'craft', station: u.station, pos: u.pos }); return; }
+    if (u.panel === 'clock') { readClock(); return; }        // 7B
     request(u.kind, u.payload);
   }
+  // ---------- 7K · Gefahr und Kampf (technik.md 16.8) ----------
+  // Wesen und Wächter im Blick, Schlagen mit „Abbauen“, gehaltenes Licht, Fallen, Wiederbeleben mit dem Faden, Aufwachen zu
+  // Hause. Entscheiden tun die Regeln (sim/creatures.js, sim/thread.js · reviveRules) und das System der Gastgeberin; hier steht
+  // nur, welche Aktion eine Taste auslöst und was das HUD zeigt. Die Hofschatten aus hof.js bleiben daneben (Bericht 7A).
+  let guardians = [];             // Wächterfiguren der laufenden Kapitel (guardianProps), je Bild neu
+  let carrySent = 'off';          // zuletzt gemeldetes gehaltenes Licht: Kennung, '' (keins) oder 'off' (keine Gefahr)
+  let wakeAt = -Infinity;         // Uhr, zu der combat.wake zuletzt gesendet wurde
+  const fightQueued = () => pending?.kind === 'combat.hit' || waiting.some((w) => w.kind === 'combat.hit');
+  /** Waffe in der eigenen Hand: Kennung aus WEAPONS, sonst null (leere Hand). */
+  const weaponHeld = () => { const held = heldOwn(); return typeof held === 'string' && weaponDef(held) ? held : null; };
+  /** Wesen und Wächter im Blickstrahl vor dem ersten Block, Reichweite nach der Waffe (Wächter 5). */
+  function combatSight(eye, dir) {
+    const reach = weaponDef(weaponHeld()).reach;
+    if (!guardians.length && !Object.keys(rec.creature).length) return { creature: null, guardian: null };
+    const wall = stage.raycast(eye, dir, Math.max(reach, 5))?.distance ?? Infinity;
+    return {
+      creature: creatureAt({ eye, dir, limit: Math.min(reach, wall), records: rec, tick: lastTick }),
+      guardian: guardianAt({ eye, dir, limit: Math.min(5, wall), guardians }),
+    };
+  }
+  /** „Abbauen“ auf ein Wesen oder einen Wächter: schlagen. → true, wenn die Taste damit verbraucht ist. */
+  function strike() {
+    if (sight.creature) {
+      const weapon = weaponHeld();
+      const f = fightOf(rec, actorId);
+      // im Takt der Waffe: ein zu früher Schlag bleibt still, statt als Ablehnung zu klingen
+      const early = Number.isFinite(f?.swing) && lastTick < f.swing + weaponDef(weapon).tempo;
+      if (!early && !fightQueued()) request('combat.hit', { creatureId: sight.creature.id, weapon });
+      return true;
+    }
+    if (sight.guardian) {
+      const s = strikeOf(sight.guardian);
+      if (s) request(s.kind, s.payload); else hud.setStatus('Im friedlichen Spiel löst ihr den Wächter im Tagebuch.');
+      return true;
+    }
+    return false;
+  }
+  /** Faden auf die gefallene Partnerin, solange die Frist läuft. → true, wenn gesendet. */
+  function reviveAct() {
+    const down = fightOf(rec, otherId)?.down;
+    if (!down || isDown(rec, actorId) || lastTick > down.tick + COMBAT.REVIVE_WINDOW) return false;
+    request('thread.revive', { actorId: otherId });
+    return true;
+  }
+  /** „Zu Hause aufwachen“ (Knopf im HUD oder von selbst), höchstens alle fünf Sekunden. */
+  function wakeHome() {
+    if (!isDown(rec, actorId) || !running || lastTick - wakeAt < 100) return;
+    wakeAt = lastTick;
+    request('combat.wake', {});
+  }
+  /** Je Bild: gehaltenes Licht melden, nach der Frist aufwachen, Mut und Fallen im HUD. */
+  function combatFrame() {
+    const self = fightOf(rec, actorId);
+    const down = self?.down ?? null;
+    const held = heldOwn();
+    const light = held && Object.hasOwn(CARRY_LIGHT, held) ? held : null;
+    // Licht nur melden, solange es Gefahr gibt; geht „Friedlich“ aus, gilt es neu
+    const key = combatActive(rec) && !down ? light ?? '' : 'off';
+    if (running && key !== carrySent) {
+      carrySent = key;
+      if (key !== 'off' && (self?.carry ?? null) !== light) request('combat.carry', { itemId: light });
+    }
+    const rate = config.tickRate;
+    const partnerCan = !!rec.ability.thread && !isDown(rec, otherId);
+    const left = down ? Math.max(0, down.tick + COMBAT.REVIVE_WINDOW - lastTick) : 0;
+    const canWake = !!down && (!partnerCan || left === 0);
+    if (down && (left === 0 || (!partnerCan && lastTick - down.tick >= WAKE_ALONE))) wakeHome();
+    const other = fightOf(rec, otherId)?.down;
+    const otherLeft = other ? Math.max(0, other.tick + COMBAT.REVIVE_WINDOW - lastTick) : 0;
+    hud.setCourage(combatActive(rec) || down ? { mut: mutOf(self, lastTick), max: COMBAT.MUT_MAX, hit: self?.hit ?? null } : null);
+    hud.setDown(down ? { self: true, left: Math.ceil(left / rate), canWake }
+      : other && otherLeft > 0 && !!rec.ability.thread ? { self: false, left: Math.ceil(otherLeft / rate) } : null);
+  }
+
+  // ---------- 7F · Pflanzen und Glimmerwesen (technik.md 16.4) ----------
+  // Glimmerwesen folgen ihrer Figur als Darstellung (sim/farm.js · petProps), wilde stehen nachts nach dem Finale über reifen
+  // Glimmerpflanzen. „Benutzen“ fragt farmUseOf vor hof.js · useOf (useNow), Regeln farmExtraRules.
+  let pets = [];                  // Glimmerwesen im Bild, je Bild neu
+  // Ein Wesen steht rechts hinter seiner Figur (petPose). Drehte es mit jedem Blick mit, bliebe es immer im Rücken, und die
+  // eigene Figur könnte es nie ansehen (Mitbringsel nehmen, streicheln). Seine Richtung folgt deshalb nur dem Weg der Figur:
+  // Steht sie, bleibt das Wesen, wo es ist, und sie kann sich zu ihm umdrehen.
+  const petHeading = new Map();   // Figur → { pos, yaw } beim letzten Schritt
+  function petYaw(id, pos, yaw) {
+    const last = petHeading.get(id);
+    if (!last || Math.hypot(pos[0] - last.pos[0], pos[2] - last.pos[2]) > PET_STEP) { petHeading.set(id, { pos: [...pos], yaw }); return yaw; }
+    return last.yaw;
+  }
+  function petsAt(poses) {
+    const figures = Object.entries(poses).map(([id, p]) => ({ id, pos: p.pos, yaw: petYaw(id, p.pos, id === actorId ? look.yaw : p.yaw),
+      ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}) }));
+    return [...petProps({ records: rec, actors: figures, tick: lastTick }), ...wildPetProps({ records: rec, tick: lastTick })];
+  }
+
+  // ---------- 7N · Namen, Kleidung, Tageslänge ----------
+  // Uhr: worldClock (bei today) liest die Tageslänge aus records.world.info. Kleidung: Figuren-Editor mit Datensätzen und Gepäck
+  // (openAvatar). Namen: Schild über der Partnerin (je Bild), Abspann (creditsFor) und Anrede am Fest (panelData).
+  const nameTag = mountNameTag(el);
+  const TAG_HEIGHT = 2.2;         // Blöcke über dem Fußpunkt
+  function nameTagFrame(view, poses) {
+    const p = poses[otherId];
+    const name = nameOf(rec.look[otherId]);
+    if (!p || !name || !view || viewOpen()) { nameTag.set('', null); return; }
+    const head = [p.pos[0], p.pos[1] + TAG_HEIGHT, p.pos[2]];
+    const d = head.map((v, i) => v - view.eye[i]);
+    const far = Math.hypot(...d);
+    // Hinter einer Wand bleibt das Schild verborgen
+    const hit = far > 0.01 ? stage.raycast(view.eye, d.map((v) => v / far), far) : null;
+    const xy = hit && hit.distance < far - 0.6 ? null : screenOf(view, head, el.clientWidth, el.clientHeight);
+    nameTag.set(name, xy);
+  }
+
+  // ---------- 7B · Baustoffe und Möbel ----------
+  // Die Uhr als Block: „Benutzen“ (hof.js · useOf, panel 'clock') zeigt Zeit, Tag und Jahreszeit nach der Uhr der Welt.
+  function readClock() {
+    const t = worldClock().timeOf(lastTick);
+    hud.setStatus(clockReading({ ...t, ...calendarOf(t.day) }).text);
+  }
+
+  // ---------- 7G · Küche, Werkzeug, Vorkommen ----------
+  // Ein Gericht mit Stärke schreibt records.buff (gespiegelt). Tempo wirkt in der Simulation der Gastgeberin (sim/actions.js),
+  // Ausdauer in den Regeln (Graben, Hacken, Gießen), Licht als Punktlicht an der Figur (frame), die Anzeige mit Restzeit im HUD.
+  // Essen am Tisch: hof.js nennt den Tisch im Blick (food.eat mit pos). Ohne Kraft lehnt block.remove mit no_energy ab (HUD).
+  let lastLights = [];             // Punktlichter des letzten Bilds (Prüfhaken lights)
+  function buffFrame() {
+    const b = buffOf(rec, actorId, lastTick);
+    hud.setBuff(b ? { kind: b.kind, name: BUFF_NAME[b.kind] ?? '', left: (b.until - lastTick) / 20 } : null);
+  }
+
+  // ---------- 7M · Karte und Geschichte ----------
+  // Systeme map (besuchte Flächen) und friendship (Morgenhilfen) nur bei der Gastgeberin, Regeln mapRules, Sammlungen mapSeen
+  // und mapMark gespiegelt. Das Tagebuch zeigt die Karte mit dem Maler valley, die Inschriften in Welten mit Wildnis. Die
+  // Steinhälften an beiden Figuren leuchten nach ihrem Abstand (stoneGlow), stärker an Orten der Geschichte. Neue Freischaltungen
+  // durch den Ruf im Dorf meldet das HUD.
+  function mapAbsorb(delta, touched, repBefore) {
+    if (delta.blocks?.length) valley.changed(delta.blocks);
+    if (touched.has('mapSeen') || touched.has('villageReputation')) valley.update(rec);
+    if (journal.isOpen() && (touched.has('mapMark') || touched.has('mapSeen'))) refreshJournal();
+    if (repBefore) {
+      const news = friendNews(repBefore, rec);
+      if (news.length) hud.setStatus(news.map((u) => `Neu im Dorf: ${u.title}`).join(' · '));
+    }
+  }
+  function stoneOf(poses) {
+    const ids = Object.keys(poses);
+    if (ids.length !== 2) return {};
+    const [a, b] = ids.map((id) => poses[id].pos);
+    const distance = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const story = storyPlace(placeAt(places, (poses[actorId] ?? poses[ids[0]]).pos));
+    return { stone: stoneGlow({ distance, story }) };
+  }
+  let lastStone = {};             // Leuchten der Steinhälften im letzten Bild (Prüfhaken stone)
+
   function act(name) {
     if (viewOpen() || rec.rest[actorId]) return;            // wer im Bett liegt, steht erst auf
+    if (isDown(rec, actorId)) return;                       // 7K: wer gefallen ist, wartet auf den Faden oder wacht zu Hause auf
+    if (name === 'break' && !suggest && strike()) return;   // 7K: Abbauen auf ein Wesen oder einen Wächter schlägt
     if (name === 'thread') { threadAct(); return; }
     if (name === 'use') { useAct(); return; }
     if (gift === 'freiform' && (name === 'place' || name === 'break')) {
@@ -851,9 +1057,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const fresh = solo ? false : now - remote.at < STALE_INPUT;
     // Wer ruht, bleibt stehen (technik.md 11.11): Bewegung löst erst rest.stop aus, die Figur geht mit der Bestätigung los.
     const still = (id, yaw, pitch) => ({ right: 0, forward: 0, jump: false, yaw, pitch });
+    // 7K: eine gefallene Figur steht still, bis der Faden sie holt oder sie zu Hause aufwacht
     const inputs = {
-      [actorId]: rec.rest[actorId] ? still(actorId, look.yaw, look.pitch) : { right: axes.right, forward: axes.forward, jump: axes.jump, yaw: look.yaw, pitch: look.pitch },
-      [otherId]: fresh && !rec.rest[otherId] ? { right: remote.right, forward: remote.forward, jump: remote.jump, yaw: remote.yaw, pitch: remote.pitch }
+      [actorId]: rec.rest[actorId] || isDown(rec, actorId) ? still(actorId, look.yaw, look.pitch) : { right: axes.right, forward: axes.forward, jump: axes.jump, yaw: look.yaw, pitch: look.pitch },
+      [otherId]: fresh && !rec.rest[otherId] && !isDown(rec, otherId) ? { right: remote.right, forward: remote.forward, jump: remote.jump, yaw: remote.yaw, pitch: remote.pitch }
         : still(otherId, remote.yaw, remote.pitch),
     };
     const out = sim.step(TICK, inputs);
@@ -914,8 +1121,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const limit = hit ? Math.min(hit.distance, config.reach) : config.reach;
     sight = {
       person: personInSight(people, eye, dir, limit),
-      animal: animalAt({ eye, dir, limit, animals: rec.animal, tick: lastTick }),
+      animal: animalAt({ eye, dir, limit, animals: rec.animal, tick: lastTick, reach: config.reach }),
       waterCell: waterAt({ eye, dir, limit, world, water }),
+      ...combatSight(eye, dir),                                // 7K: Wesen und Wächter
+      pet: petAt({ eye, dir, limit, pets }),                   // 7F: Glimmerwesen im Blick
     };
     if (!hit) return null;
     // adjacent fehlt, wenn der Strahl schon im Block beginnt: dann lässt sich dort nichts setzen
@@ -982,8 +1191,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Uhrzeit in Spielminuten seit Mitternacht (Bruchteile für einen gleitenden Himmel) und Anzeige im HUD. */
   function clockNow() {
     const part = host && running ? Math.min(1, acc / TICK) : 0;
-    const minute = DAY_START + ((lastTick % DAY_TICKS) + part) / TICKS_PER_MINUTE;
-    const t = timeOf(lastTick);
+    const clock = worldClock();                                // 7N: Tageslänge der Welt
+    const minute = clock.minuteAt(lastTick, part);
+    const t = clock.timeOf(lastTick);
     if (t.label !== clockLabel) {
       clockLabel = t.label;
       hud.setClock({ label: t.label, day: t.day, night: t.hour >= 21 || t.hour < 6 });
@@ -1037,6 +1247,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         dialogTick = lastTick;
       }
     }
+    guardians = guardianProps(STORY_CHAPTERS, rec, anchor);   // 7K: Wächter als Figur, vor dem Zielen
+    pets = petsAt(poses);                                      // 7F: Glimmerwesen, vor dem Zielen
     if (running) target = aim(me); else { target = null; ghostTarget = null; sight = { animal: null, waterCell: null }; }
     use = running && !viewOpen() && !rec.rest[actorId] ? useNow() : null;
     let ziel = null;
@@ -1050,14 +1262,18 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Hinweis am Fadenkreuz: was „Benutzen“ jetzt tut. Hacken nennt er nur, wenn Saat oder Werkzeug in der Hand liegt:
     // sonst stünde er über jedem Stück Wiese.
     const heldKind = itemDef(heldOwn())?.kind;
-    const hint = gift === 'freiform' ? (freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen')
+    // 7K: ein Wesen oder Wächter im Blick geht vor (Abbauen schlägt)
+    const foe = sight.creature ? creatureDef(rec.creature[sight.creature.id]?.kind)?.name
+      : sight.guardian && !sight.guardian.peaceful ? GUARDIANS[sight.guardian.id]?.name ?? 'Wächter' : '';
+    const fightHint = foe && !isDown(rec, actorId) && !suggest ? `Schlagen · ${foe}` : '';
+    const hint = fightHint || (gift === 'freiform' ? (freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen')
       : gift ? GIFT_HINTS[gift] : formActive ? (formStart ? 'Formstab · Zweite Ecke setzen' : 'Formstab · Erste Ecke setzen')
-      : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
-    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: formActive || gift ? 'place' : 'use' } : null); }
+      : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '');
+    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: fightHint ? 'break' : formActive || gift ? 'place' : 'use' } : null); }
 
     // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
     const hof = !!rec.calendar.main;
-    const day = timeOf(lastTick).day;
+    const day = today();
     const date = hof ? dateOf({ day, seed: checkpoint.seed }) : null;
     const energy = rec.energy[actorId] || { value: 100, max: 100 };
     const energyKey = hof ? `${energy.value}/${energy.max}` : '';
@@ -1075,11 +1291,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const mineHeld = heldOwn();
     const heldOf = (id, p) => (id === actorId ? mineHeld : p.held ?? null);
     // Die ausgeblendete eigene Figur bleibt in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
+    const stone = stoneOf(poses);
+    lastStone = stone;
     const actors = Object.entries(poses).map(([id, p]) => ({
       id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
       look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
       hidden: id === actorId && hideSelf,
       ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}),
+      ...stone,                                                // 7M: Steinhälfte nach dem Abstand der beiden
     }));
     for (const person of people) {
       if (Math.hypot(person.pos[0] - me.pos[0], person.pos[2] - me.pos[2]) <= 40) {
@@ -1092,10 +1311,18 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Punktlichter: ein schwaches an der eigenen Figur, dazu jedes leuchtende Material in einer Hand
     const lights = [{ pos: [me.pos[0], me.pos[1] + HAND, me.pos[2]], ...OWN_GLOW }];
     for (const [id, p] of Object.entries(poses)) {
-      const glow = defOf(heldOf(id, p))?.light || 0;
+      const held = heldOf(id, p);
+      // 7K: die Glimmerlaterne ist kein Block, ihr Lichtkreis steht in CARRY_LIGHT
+      const glow = defOf(held)?.light || (held && !defOf(held) ? CARRY_LIGHT[held] ?? 0 : 0);
       if (glow > 0) lights.push({ pos: [p.pos[0], p.pos[1] + HAND, p.pos[2]], radius: glow, strength: 1 });
     }
+    // 7G: Stärke „Eigenes Licht“ an jeder Figur, die sie trägt (stärker als das schwache eigene Licht)
+    for (const [id, p] of Object.entries(poses)) {
+      const glow = buffLight(rec, id, lastTick);
+      if (glow) lights.push({ pos: [p.pos[0], p.pos[1] + HAND, p.pos[2]], ...glow });
+    }
     for (const t of threads) lights.push({ pos: t.target, ...THREAD_LIGHT });
+    lastLights = lights;
     const marks = targetMarks(ziel);
     for (const g of Object.values(rec.ghost)) marks.push({ pos: g.pos, kind: 'ghost', blockId: g.blockId, mine: g.by === actorId });
     // Den Leuchtpunkt einer gezeichneten Figur setzt die Darstellung selbst. Ist die eigene Figur ausgeblendet, setzt ihn die Partie.
@@ -1120,6 +1347,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const key = story ? JSON.stringify(story) : '';
     if (key !== stepKey) { stepKey = key; stepView = story; hud.setStep?.(hasStory && story ? { ...story, control: null } : story); }
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();
+    if (hof || hasStory) combatFrame();                       // 7K: Licht, Aufwachen, Mut und Fallen im HUD
     const mine = threads.some((t) => t.id === actorId);
     if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
     const minute = clockNow();
@@ -1132,6 +1360,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const lastPose = buffer[buffer.length - 1];
     const part = host ? (running ? Math.min(1, acc / TICK) : 0) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
     const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];
+    props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
+    props.push(...pets);                                                                    // 7F: Glimmerwesen
     if (shadowsAtNight(rec, minute)) {
       shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });
       props.push(...shadowProps);
@@ -1141,6 +1371,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const weather = moorFog ? { kind: 'fog', strength: 1 } : date ? { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 } : null;
     stage.draw({ actors, marks, sky, lights, time: now / 1000, props, weather, season: date ? date.season : null });
     shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id), threads, marks: marks.map((m) => ({ kind: m.kind, pos: m.pos })), props, weather, season: date ? date.season : null };
+    nameTagFrame(view, poses);                               // 7N: Name über der Partnerin
+    buffFrame();                                             // 7G: laufende Stärke im HUD
     // Klang: Hörposition, Schritte der eigenen Figur, Regen und Wasser als Dauerklang, Musik nach Ort und Zeit
     sounds.setListener(me.pos, look.yaw);
     const moved = lastOwn ? Math.hypot(me.pos[0] - lastOwn[0], me.pos[2] - lastOwn[2]) : 0;
@@ -1200,6 +1432,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       waiting.length = 0;
       hud.setPending(false);
       loadRecords(state);
+      valley.update(rec);                                    // 7M
       litKey = '';
       paintSlots();
       // Die Gegenstelle kann nach dem Abgleich eine neue Partie sein (nur ein Gerät hat neu geladen): Ihre Zähler für
@@ -1211,6 +1444,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       fixedProps = null;
       shadowProps = null;
       stopAsked = false;
+      carrySent = 'off';                                       // 7K: gehaltenes Licht nach dem Abgleich neu melden
+      wakeAt = -Infinity;
       hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
       water.changed(null);
       village?.changed();
@@ -1257,12 +1492,18 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       step: () => (stepView ? plain(stepView) : null),
       /** Hof: was „Benutzen“ jetzt täte, Tier und Wasser im Blick, Wasserstand, Tag, Kraft, Münzen, Klang, offene Tafel. */
       use: () => (use ? plain(use) : null),
-      sight: () => ({ animal: sight.animal?.id ?? null, waterCell: sight.waterCell ? [...sight.waterCell] : null }),
+      sight: () => ({ animal: sight.animal?.id ?? null, waterCell: sight.waterCell ? [...sight.waterCell] : null,
+        creature: sight.creature?.id ?? null, guardian: sight.guardian?.id ?? null, pet: sight.pet?.key ?? null }),
+      /** 7F: Glimmerwesen im Bild { key, id, owner, pos, wild, gift, sleep }. */
+      pets: () => pets.map((p) => ({ key: p.key, id: p.id, owner: p.owner ?? null, pos: [...p.pos], wild: !!p.wild, gift: !!p.gift, sleep: !!p.sleep })),
+      /** 7K: Kampfstand der eigenen Figur, Mut zur Uhr, Wächterfiguren und Wesen im Bild. */
+      fight: () => ({ ...plain(fightOf(rec, actorId) ?? {}), mut: mutOf(fightOf(rec, actorId), lastTick), fallen: isDown(rec, actorId),
+        guardians: plain(guardians), creatures: Object.keys(rec.creature).sort() }),
       water: () => ({ hash: water.hash(), ...water.stats() }),
       waterAt: (x, y, z) => water.levelAt(x, y, z),
       settleWater: () => water.settle(),
-      day: () => timeOf(lastTick).day,
-      date: () => dateOf({ day: timeOf(lastTick).day, seed: checkpoint.seed }),
+      day: () => today(),
+      date: () => dateOf({ day: today(), seed: checkpoint.seed }),
       energy: () => plain(rec.energy[actorId] || { value: 100, max: 100 }),
       coins: () => rec.purse.main?.coins ?? null,
       audio: () => ({ volume: { ...volume }, awake, sounds: sounds.stats(), music: music.stats() }),
@@ -1273,9 +1514,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       chapter: () => chapter?.id ?? null,
       block: (x, y, z) => world.getBlock(x, y, z),
       light: (x, y, z) => world.lightAt(x, y, z),
+      lights: () => lastLights.map((l) => ({ pos: [...l.pos], radius: l.radius, strength: l.strength })),   // 7G
+      stone: () => lastStone.stone ?? null,                    // 7M
       rev: () => sim.readState().rev,
       tick: () => lastTick,
-      time: () => timeOf(lastTick),
+      time: () => worldClock().timeOf(lastTick),
+      dayLength: () => dayLengthOf(rec),                       // 7N
       /** Gastgeberin: Uhr vorstellen (nie zurück), wirkt mit dem nächsten Schritt. */
       setClock: (tick) => { if (host) sim.setClock(tick); },
       pending: () => !!pending,
@@ -1298,7 +1542,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
       offInput = null;
       el.removeEventListener('pointerdown', wake);
-      try { panels.dispose(); villagePanel.dispose(); journal.dispose(); credits.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
+      try { panels.dispose(); villagePanel.dispose(); journal.dispose(); valley.dispose(); credits.dispose(); nameTag.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
       try { sounds.dispose(); music.dispose(); audioContext?.close?.()?.catch?.(() => {}); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();

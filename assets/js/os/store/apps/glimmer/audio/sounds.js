@@ -63,6 +63,10 @@ export const SOUNDS = Object.freeze([
   'story.agree', 'story.step', 'story.chapter', 'story.gift', 'story.strike', 'story.solve',
   'gift.form', 'gift.water', 'gift.stone', 'gift.light', 'blueprint.copy', 'blueprint.place',
   'balloon', 'cache.open', 'lore.read',
+  // 7A · 7K Gefahr und Kampf (technik.md 16.8)
+  'combat.hit', 'combat.dispel', 'combat.touch', 'combat.fall', 'combat.revive', 'combat.wake',
+  // 7A · 7F Pflanzen und Glimmerwesen (technik.md 16.4)
+  'farm.fertilize', 'pet.adopt', 'pet.pet',
 ]);
 export const LOOPS = Object.freeze(['rain', 'water']);
 export const MAX_VOICES = 16;
@@ -94,11 +98,22 @@ export const KIND_SOUND = Object.freeze({
   'story.travel': 'balloon', 'blueprint.copy': 'blueprint.copy', 'blueprint.place': 'blueprint.place', 'blueprint.remove': 'ui.tap',   // 15
   'cache.open': 'cache.open', 'lore.read': 'lore.read',                                                       // 16.1
   'village.side': 'village.quest',                                                                            // 15.4 (6D)
+  // 7A · 7K: Schlag (löst sich ein Wesen auf: combat.dispel, soundOfDelta), gehaltenes Licht bewusst still (die Partie meldet es
+  // von selbst beim Wechsel der Hand), Aufwachen zu Hause, Wiederbeleben mit dem Faden
+  'combat.hit': 'combat.hit', 'combat.carry': null, 'combat.wake': 'combat.wake', 'thread.revive': 'combat.revive',
+  // 7A · 7F: Düngen, ein Glimmerwesen gewinnen und streicheln, sein Mitbringsel nehmen (wie Einsammeln bei den Tieren)
+  'farm.fertilize': 'farm.fertilize', 'pet.adopt': 'pet.adopt', 'pet.pet': 'pet.pet', 'pet.collect': 'farm.harvest',
+  // 7A · 7M: Markierungen auf der Karte, leise wie eine Taste
+  'map.mark': 'ui.tap', 'map.rename': 'ui.tap', 'map.unmark': 'ui.tap',
 });
 /** Revisionen ohne Figur (cause als String). */
 export const SYSTEM_SOUND = Object.freeze({
   'sys.day': 'morning', 'sys.trade': 'coins', 'sys.farm': null, 'sys.content': null, 'sim.flush': null,
   'content.2': null, 'content.3': null, 'content.4': null, 'content.5': null,
+  // 7A · 7K: Wesen entstehen und ziehen still; eine Berührung (combat.touch) oder ein Fall (combat.fall) klingt (soundOfDelta)
+  'sys.creatures': null,
+  // 7A · 7M: besuchte Flächen der Karte und Morgenhilfen der Freundschaft ändern sich still (Geschenke meldet die Versandkiste)
+  'sys.map': null, 'sys.friendship': null,
 });
 /** Fortschritt der Geschichte, den der Inhalt einer Revision trägt (milestoneOf), in absteigendem Vorrang. */
 export const MILESTONES = Object.freeze(['story.gift', 'story.chapter', 'story.solve', 'story.step']);
@@ -114,6 +129,8 @@ export const AMBIGUOUS = Object.freeze([
   ['block.set', 'form.place'],                                // ein einzelner Block aus dem Inventar
   ['ghost.accept', 'form.place', 'blueprint.place'],          // Blöcke und verschwundene Bauvorschläge
   ['story.agree', 'story.strike'],                            // Kapitelschritt rückt vor (Sieg über den Wächter)
+  ['pet.adopt', 'pet.collect'],                               // 7A · 7F: Wesen und Inventar (ein ungestreicheltes Wesen mit Laune 3)
+  ['map.mark', 'map.rename'],                                 // 7A · 7M: eine Markierung mit Namen (gleicher Klang)
 ]);
 const ANIMAL_KINDS = new Set(['animal.place', 'animal.pet', 'animal.collect']);
 const AIR = 'block.air';
@@ -153,6 +170,13 @@ export function kindOfDelta(delta) {
   const by = (c) => recs.find((r) => r?.collection === c);
   const has = (c) => !!by(c), val = (c) => by(c)?.value ?? null;
   if (has('rest')) return val('rest') ? 'rest.start' : 'rest.stop';
+  // 7A · 7K: Schlag schreibt Wesen und Kampfstand, Aufwachen Kampfstand und Kraft, Wiederbeleben nur den Kampfstand mit revived
+  if (has('creature') && has('fight')) return 'combat.hit';
+  if (has('fight')) {
+    const f = val('fight');
+    if (has('energy')) return 'combat.wake';
+    return isObj(f?.revived) && f.revived.tick === f.at ? 'thread.revive' : 'combat.carry';
+  }
   if (has('thread')) return val('thread') ? 'thread.hold' : 'thread.release';
   if (has('gesture')) return val('gesture') ? 'gesture.show' : 'gesture.stop';
   if (has('ghost')) return blocks.length ? 'ghost.accept' : val('ghost') ? 'ghost.set' : 'ghost.remove';
@@ -163,6 +187,13 @@ export function kindOfDelta(delta) {
   if (has('order')) return 'order.place';
   if (has('shipping')) return 'ship.put';
   if (has('hive')) return 'hive.collect';
+  // 7A · 7F: Glimmerwesen. Nur das Wesen: Streicheln; mit Inventar: Gewinnen (neu, Laune 3, nie gestreichelt) oder Mitbringsel
+  if (has('pet')) {
+    if (!has('inventory')) return 'pet.pet';
+    const p = val('pet');
+    return isObj(p) && p.mood === 3 && p.petted === undefined ? 'pet.adopt' : 'pet.collect';
+  }
+  if (has('mapMark')) return val('mapMark') ? 'map.mark' : 'map.unmark';                                        // 7A · 7M
   if (has('animal')) return 'animal.pet';
   if (has('trough')) return 'animal.feed';
   if (has('can')) return has('field') ? 'farm.water' : 'can.fill';
@@ -171,6 +202,7 @@ export function kindOfDelta(delta) {
     if (!f) return 'farm.clear';
     if (blocks.some((b) => b?.blockId === 'block.soil_sown') && f.crop && !f.crop.days) return 'farm.sow';
     if (blocks.some((b) => b?.blockId === 'block.soil') && !f.crop && !has('inventory')) return 'farm.till';
+    if (!blocks.length && f.crop?.fertilized && has('inventory')) return 'farm.fertilize';                        // 7A · 7F
     return 'farm.harvest';
   }
   // 7T: Abschnitte 12 bis 16
@@ -227,13 +259,23 @@ export function milestoneOf(delta) {
   return 'story.step';
 }
 
+/** 7A · 7K: Überlegung der Wesen. Ein Fall (fight.down neu) vor einer Berührung (fight.hit zur Uhr at), sonst still. */
+function creatureSound(delta) {
+  const fights = (delta.records || []).filter((r) => r?.collection === 'fight' && isObj(r.value)).map((r) => r.value);
+  if (fights.some((f) => isObj(f.down) && f.down.tick === f.at)) return 'combat.fall';
+  if (fights.some((f) => Number.isFinite(f.hit) && f.hit === f.at)) return 'combat.touch';
+  return SYSTEM_SOUND['sys.creatures'];
+}
+
 /** Klang einer bestätigten Revision: Meilenstein aus dem Inhalt, sonst mit bekannter Art wie soundOf, ohne Art über kindOfDelta. */
 export function soundOfDelta(delta, kind) {
   if (!delta || typeof delta !== 'object') return null;
+  if (delta.cause === 'sys.creatures') return creatureSound(delta);                                                  // 7A · 7K
   if (typeof delta.cause === 'string' && !Object.hasOwn(KIND_SOUND, delta.cause)) return soundOf(delta.cause);
   const milestone = milestoneOf(delta);
   if (milestone) return milestone;
   const k = typeof kind === 'string' ? kind : kindOfDelta(delta);
+  if (k === 'combat.hit' && (delta.records || []).some((r) => r?.collection === 'creature' && r.value === null)) return 'combat.dispel';   // 7A · 7K
   const animal = (delta.records || []).find((r) => r?.collection === 'animal')?.value;
   return k ? soundOf({ kind: k }, k, animal) : null;
 }
@@ -676,6 +718,86 @@ const RECIPES = {
     K.env(b, [[0, 0.01], [0.3, 1], [0.75, 0.7], [1.08, 0.01]]);
     K.mix(a, b, { gain: 0.35 });
     K.modal(a, { at: 0.35, modes: [[hz(81), 500, 0.08], [hz(81) * 2.76, 150, 0.02]] });
+    return K.lp(a, { f: 2600 });
+  },
+
+  // ---------- 7A · 7K Gefahr und Kampf ----------
+  'combat.hit': (K, rnd) => {         // Schlag: ein kurzes Zischen durch die Luft, dann ein weicher, gedämpfter Puff
+    const a = K.buf(0.34);
+    const w = K.noise(K.buf(0.16), rnd, 'pink');
+    K.bp(w, { f: 500, f2: 1700, q: 2.2 });
+    K.env(w, [[0, 0.01], [0.1, 1], [0.16, 0.01]]);
+    K.mix(a, K.norm(w, 1), { gain: 0.4 });
+    knock(K, a, rnd, 0.13, [[170, 50, 0.5], [390, 20, 0.18]], { click: 0.1, clickLp: 1600 });
+    hush(K, a, rnd, { at: 0.13, dur: 0.12, color: 'brown', lp: 900, attack: 0.002, tau: 0.035, gain: 0.3 });
+    return K.lp(a, { f: 2600 });
+  },
+  'combat.dispel': (K, rnd) => {      // Ein Schatten löst sich auf: ein Hauch verweht abwärts, ein Funke klingt hell nach
+    const a = K.buf(0.92);
+    const w = K.noise(K.buf(0.6), rnd, 'pink');
+    K.bp(w, { f: 1400, f2: 420, q: 1.6 });
+    K.env(w, [[0, 0.01], [0.06, 1], [0.6, 0.01]]);
+    K.mix(a, K.norm(w, 1), { gain: 0.3 });
+    knock(K, a, rnd, 0, [[180, 45, 0.35]], { click: 0.08, clickLp: 1400 });
+    K.modal(a, { at: 0.3, modes: [[hz(88), 340, 0.2], [hz(88) * 2.01, 120, 0.05]] });
+    K.grains(a, rnd, { n: 9, t0: 0.32, t1: 0.75, f0: 2200, f1: 3400, d0: 0.003, d1: 0.008, q: 5, gain: 0.12 });
+    return K.lp(a, { f: 3800 });
+  },
+  'combat.touch': (K, rnd) => {       // Berührt: ein kühler Hauch schwillt an, ein tiefer, fragender Ton sinkt
+    const a = K.buf(0.74);
+    hush(K, a, rnd, { dur: 0.68, color: 'brown', bp: 380, q: 1.1, attack: 0.12, tau: 0.22, gain: 0.45 });
+    note(K, a, { f: hz(57), f2: hz(52), dur: 0.62, attack: 0.05, tau: 0.26, gain: 0.35, vib: 0.01, vibF: 5 });
+    return K.lp(a, { f: 1400 });
+  },
+  'combat.fall': (K, rnd) => {        // Hingefallen: drei weiche Töne abwärts, dann ein sachter Plumps ins Gras
+    const a = K.buf(1.1);
+    [[0, 72], [0.18, 69], [0.36, 65]].forEach(([at, m]) => note(K, a, { f: hz(m), at, dur: 0.4, attack: 0.01, tau: 0.16, gain: 0.32, type: 'triangle' }));
+    note(K, a, { f: 110, f2: 62, at: 0.62, dur: 0.22, tau: 0.07, attack: 0.003, gain: 0.5 });
+    hush(K, a, rnd, { at: 0.62, dur: 0.3, color: 'pink', lp: 1200, attack: 0.004, tau: 0.08, gain: 0.25 });
+    return K.lp(a, { f: 2200 });
+  },
+  'combat.revive': (K, rnd) => {      // Wiederbelebt: der Faden zieht hell aufwärts, ein warmer Dreiklang hebt sie auf
+    const a = K.buf(1.12);
+    const b = K.buf(0.5);
+    K.osc(b, { f: 392, f2: 784, glide: 0.45, gain: 1, vib: 0.004, vibF: 7 });
+    K.env(b, [[0, 0.01], [0.3, 1], [0.5, 0.01]]);
+    K.mix(a, b, { gain: 0.28 });
+    for (const [at, m] of [[0.4, 72], [0.47, 76], [0.54, 79]]) note(K, a, { f: hz(m), at, dur: 0.56, attack: 0.008, tau: 0.22, gain: 0.26, over: 0.1 });
+    K.grains(a, rnd, { n: 8, t0: 0.05, t1: 0.45, f0: 1800, f1: 3000, d0: 0.003, d1: 0.007, q: 5, gain: 0.1 });
+    return K.lp(a, { f: 3600 });
+  },
+  'combat.wake': (K, rnd) => {        // Zu Hause aufgewacht: ein Gähnen gleitet hinauf, zwei ruhige Töne wie ein Hofglöckchen
+    const a = K.buf(0.86);
+    shaped(K, a, { f: 220, f2: 300, dur: 0.36, type: 'triangle', pts: [[0, 0], [0.08, 0.8], [0.26, 1], [0.36, 0]], lp: 900, gain: 0.35 });
+    K.modal(a, { at: 0.36, modes: [[hz(76), 300, 0.24], [hz(76) * 2, 110, 0.05]] });
+    K.modal(a, { at: 0.52, modes: [[hz(81), 300, 0.24], [hz(81) * 2, 110, 0.05]] });
+    return K.lp(a, { f: 3000 });
+  },
+
+  // ---------- 7A · 7F Pflanzen und Glimmerwesen ----------
+  'farm.fertilize': (K, rnd) => {     // Düngen: krümelige Erde rieselt dumpf, ein satter kleiner Plumps
+    const a = K.buf(0.58);
+    hush(K, a, rnd, { dur: 0.44, color: 'brown', bp: 700, q: 0.8, attack: 0.02, tau: 0.14, gain: 0.35 });
+    K.grains(a, rnd, { n: 14, t0: 0.02, t1: 0.4, f0: 350, f1: 1100, d0: 0.005, d1: 0.012, q: 1.8, gain: 0.4 });
+    note(K, a, { f: 140, f2: 90, at: 0.36, dur: 0.16, tau: 0.05, attack: 0.003, gain: 0.4 });
+    return K.lp(a, { f: 1800 });
+  },
+  'pet.adopt': (K, rnd) => {          // Ein Glimmerwesen kommt mit: ein heller Lauf aufwärts, Funkeln, ein freundliches Gurren
+    const a = K.buf(1.2);
+    [76, 79, 83, 88].forEach((m, i) => note(K, a, { f: hz(m), at: i * 0.09, dur: 0.42, attack: 0.005, tau: 0.16, gain: 0.26, over: 0.08 }));
+    K.grains(a, rnd, { n: 12, t0: 0.1, t1: 0.7, f0: 2400, f1: 3600, d0: 0.003, d1: 0.008, q: 5, gain: 0.12 });
+    shaped(K, a, { at: 0.6, f: 300, f2: 360, dur: 0.45, type: 'triangle', vib: 0.05, vibF: 18, pts: [[0, 0], [0.06, 1], [0.3, 0.7], [0.45, 0]], lp: 1200, gain: 0.3 });
+    return K.lp(a, { f: 3800 });
+  },
+  'pet.pet': (K, rnd) => {            // Streicheln: ein weiches Schnurren, zwei kleine helle Zirper
+    const a = K.buf(0.66);
+    const b = K.noise(K.buf(0.5), rnd, 'brown');
+    K.lp(b, { f: 320 });
+    K.trem(b, { f: 24, depth: 0.8 });
+    K.env(b, [[0, 0.01], [0.1, 1], [0.38, 0.8], [0.5, 0.01]]);
+    K.mix(a, K.norm(b, 1), { gain: 0.45 });
+    note(K, a, { f: 1320, f2: 1600, at: 0.42, dur: 0.07, attack: 0.003, tau: 0.02, gain: 0.22 });
+    note(K, a, { f: 1480, f2: 1800, at: 0.52, dur: 0.07, attack: 0.003, tau: 0.02, gain: 0.2 });
     return K.lp(a, { f: 2600 });
   },
 };

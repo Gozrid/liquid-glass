@@ -1,0 +1,162 @@
+{
+  "base": "http://127.0.0.1:8042",
+  "when": "2026-12-07T17:39:43.491Z",
+  "open": {
+    "day2B": 350,
+    "day2LoadMs": 3128,
+    "day3B": 196,
+    "olderA": 172,
+    "importedC": 320
+  },
+  "sync": {
+    "day1": {
+      "ms": 381,
+      "how": "full"
+    },
+    "pauseDetectMs": 14,
+    "reconnect": {
+      "ms": 242,
+      "how": "delta",
+      "transfer": {
+        "dir": "in",
+        "mode": "delta",
+        "bytes": 564,
+        "parts": 1,
+        "done": 1,
+        "ms": 22
+      }
+    },
+    "day2": {
+      "ms": 402,
+      "howA": "delta",
+      "howB": "delta",
+      "transfer": {
+        "dir": "in",
+        "mode": "delta",
+        "bytes": 631,
+        "parts": 1,
+        "done": 1,
+        "ms": 22
+      }
+    },
+    "olderOpens": {
+      "ms": 214,
+      "howA": "delta",
+      "transfer": {
+        "dir": "in",
+        "mode": "delta",
+        "bytes": 1074,
+        "parts": 1,
+        "done": 1,
+        "ms": 23
+      }
+    },
+    "choiceShownMs": 165,
+    "chosen": {
+      "ms": 1109,
+      "howA": "chosen",
+      "howB": "chosen",
+      "transfer": {
+        "dir": "in",
+        "mode": "full",
+        "bytes": 365637,
+        "parts": 30,
+        "done": 30,
+        "ms": 688
+      }
+    }
+  },
+  "save": {
+    "host": 117,
+    "guestAsk": 263,
+    "day2": 110
+  },
+  "db": {
+    "afterDay2": {
+      "a": {
+        "version": 2,
+        "stores": {
+          "worlds": {
+            "count": 1,
+            "bytes": 564
+          },
+          "snapshots": {
+            "count": 7,
+            "bytes": 731172,
+            "full": 2
+          },
+          "events": {
+            "count": 24,
+            "bytes": 12745
+          }
+        },
+        "bytes": 744481,
+        "usage": 4179364
+      },
+      "b": {
+        "version": 2,
+        "stores": {
+          "worlds": {
+            "count": 1,
+            "bytes": 649
+          },
+          "snapshots": {
+            "count": 8,
+            "bytes": 1096846,
+            "full": 3
+          },
+          "events": {
+            "count": 25,
+            "bytes": 12946
+          }
+        },
+        "bytes": 1110441,
+        "usage": 4314444
+      }
+    },
+    "exportBytes": 365685,
+    "final": {
+      "a": {
+        "version": 2,
+        "stores": {
+          "worlds": {
+            "count": 1,
+            "bytes": 649
+          },
+          "snapshots": {
+            "count": 11,
+            "bytes": 1097309,
+            "full": 3
+          },
+          "events": {
+            "count": 31,
+            "bytes": 15376
+          }
+        },
+        "bytes": 1113334,
+        "usage": 4473090
+      },
+      "b": {
+        "version": 2,
+        "stores": {
+          "worlds": {
+            "count": 2,
+            "bytes": 1030
+          },
+          "snapshots": {
+            "count": 12,
+            "bytes": 1463966,
+            "full": 4
+          },
+          "events": {
+            "count": 1,
+            "bytes": 201
+          }
+        },
+        "bytes": 1465197,
+        "usage": 4663550
+      }
+    }
+  },
+  "totalSeconds": 100
+}

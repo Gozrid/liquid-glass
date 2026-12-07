@@ -5,7 +5,9 @@
 // diese Funktionen je Bild mit dem bestätigten Stand auf. Die Regeln der Gastgeberin bleiben maßgeblich: Hier steht nur,
 // welche Aktion die Taste auslöst und was das HUD vorab dazu sagt.
 //
-//   animalAt({ eye, dir, limit, animals, tick }) → Tier-Datensatz oder null
+//   animalAt({ eye, dir, limit, animals, tick, reach? }) → Tier-Datensatz oder null. Mit reach nur Tiere, deren Fußpunkt höchstens
+//                              reach vom Auge entfernt ist: dieselbe Grenze wie die Regeln animal.pet und animal.collect
+//                              (sim/farm.js · reachesAnimal). Sonst bot der Hinweis „Streicheln“ an, was die Regel abwies (7A).
 //       Tier im Blick: das nächste Tier, dessen Körper der Blickstrahl (dir normiert) innerhalb von limit trifft.
 //   waterAt({ eye, dir, limit, world, water }) → Zelle [x,y,z] oder null
 //       erstes Wasser im Blickstrahl innerhalb von limit: eine Quelle (block.water) oder abgeleitetes Wasser (water.levelAt).
@@ -15,6 +17,7 @@
 //       Use = { kind, payload, verb, what? }                 Aktion für request(kind, payload)
 //           | { panel: 'crate' | 'chest', pos, verb }        Versandkiste oder Gemeinschaftstruhe öffnen
 //           | { panel: 'craft', pos, station, verb }         Herstelltafel an der Station öffnen
+//           | { panel: 'clock', pos, verb }                  Uhr ablesen (7B, Anzeige in play.js)
 //           | { none: true }                                 hier gibt es heute nichts mehr zu tun (Tier schon gestreichelt)
 //       verb und what sind die Worte für den Hinweis am Fadenkreuz („Gießen“, „Säen · Möhrensaat“).
 //       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
@@ -32,7 +35,7 @@
 
 import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, stageOf, animalPose, weatherOf, wetsFields } from './content/farm.js';
 import { itemDef } from './content/items.js';
-import { CHEST_BLOCK } from './content/blocks.js';
+import { CHEST_BLOCK, isClock } from './content/blocks.js';
 import { stationOf, toolOf } from './content/recipes.js';
 import { calendarOf } from './sim/clock.js';
 import { lightSeedNear } from './sim/farm.js';
@@ -46,7 +49,7 @@ const CROP_BY_ID = new Map(CROPS.map((crop) => [crop.id, crop]));
 const ANIMAL_BY_ID = new Map(ANIMALS.map((a) => [a.id, a]));
 const nameOf = (id) => itemDef(id)?.name || '';
 
-export function animalAt({ eye, dir, limit, animals, tick }) {
+export function animalAt({ eye, dir, limit, animals, tick, reach = Infinity }) {
   let best = null;
   let bestT = Infinity;
   for (const id of Object.keys(animals || {}).sort()) {
@@ -54,6 +57,7 @@ export function animalAt({ eye, dir, limit, animals, tick }) {
     let pose;
     try { pose = animalPose(a, tick); } catch { continue; }
     if (!pose?.pos) continue;
+    if (Math.hypot(pose.pos[0] - eye[0], pose.pos[1] - eye[1], pose.pos[2] - eye[2]) > reach) continue;   // wie reachesAnimal
     const c = [pose.pos[0] - eye[0], pose.pos[1] + ANIMAL_LIFT - eye[1], pose.pos[2] - eye[2]];
     const t = c[0] * dir[0] + c[1] * dir[1] + c[2] * dir[2];
     if (t <= 0 || t > limit + ANIMAL_RADIUS || t >= bestT) continue;
@@ -103,6 +107,9 @@ export function useOf({ target = null, animal = null, waterCell = null, held = n
     if (id === 'block.bed') return { kind: 'rest.start', payload: { pos }, verb: 'Schlafen' };
     if (id === CHEST_BLOCK) return { panel: 'chest', pos, verb: 'Truhe öffnen' };
     if (id === 'block.crate') return { panel: 'crate', pos, verb: 'Kiste öffnen' };
+    if (isClock(id)) return { panel: 'clock', pos, verb: 'Uhr ablesen' };          // 7B: Zeit, Tag und Jahreszeit (play.js · readClock)
+    // 7G: mit einem Gericht in der Hand am Tisch essen (die Regel nennt den Tisch, gemeinsames Essen gibt beiden mehr)
+    if (id === 'block.table' && heldDef?.kind === 'food') return { kind: 'food.eat', payload: { itemId: held, pos }, verb: 'Essen', what: heldDef.name };
     const station = stationOf(id);
     if (station) return { panel: 'craft', pos, station, verb: 'Herstellen', what: station.name };
     if (id === 'block.trough') {

@@ -1,0 +1,142 @@
+OK   Desktop · vor der Freischaltung: keine Seite Blaupausen, Kapitelseite offen
+OK   Desktop · vor der Freischaltung: Freies Formen verborgen und nicht wählbar
+OK   Desktop · nach der Freischaltung: Gabe und Seite erscheinen
+OK   Desktop · Gabe wählen kommt als Impuls an und schließt das Tagebuch
+OK   Desktop · HUD zeigt Freies Formen zum Kopieren
+OK   Desktop · neue Blaupause mit Größe und Namensvorschlag
+OK   Desktop · leerer Name sperrt Speichern
+OK   Desktop · Tippen im Namensfeld bleibt im Feld (auch W, A, S, D)
+OK   Desktop · blueprint.copy mit Ecken und Namen als Bedienimpuls
+OK   Desktop · Liste zeigt Größe, Blockzahl und Bedarf gegen den Bestand
+OK   Desktop · Namensfeld verschwindet nach der Kopie
+OK   Desktop · Vorlage gewählt, Draufsicht ohne Umformung
+OK   Desktop · Drehen ändert die Draufsicht wie blueprintCells (turn 1)
+OK   Desktop · Spiegeln an X ändert die Draufsicht wie blueprintCells (turn 1, x)
+OK   Desktop · Tagebuch ohne Überlauf, alle Knöpfe mindestens 44 × 44
+OK   Desktop · in die Hand nehmen schließt das Tagebuch
+OK   Desktop · HUD zeigt Vorlage mit Umformung und Fehlbestand
+OK   Desktop · Leiste dreht und spiegelt weiter (turn 2, z)
+OK   Desktop · Vorschauzellen gleich Zielzellen der Nutzdaten
+OK   Desktop · blueprint.place mit id, origin, turn, mirror als Bedienimpuls
+OK   Desktop · HUD-Leiste im Fenster, Knöpfe mindestens 44 × 44
+OK   Desktop · Löschen fragt nach und sendet noch nichts
+OK   Desktop · Behalten bricht ab
+OK   Desktop · blueprint.remove nach Bestätigung als Bedienimpuls
+OK   Desktop · gelöschte Vorlage: Hand zurück auf Kopieren
+OK   Desktop · Karte zeigt Himmelsinseln und den Ballon
+OK   Desktop · Abspann öffnet sich genau einmal
+OK   Desktop · Abspann wartet auf eine Zustimmung
+OK   Desktop · Abspannseite station-altwald ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Desktop · Abspannseite station-finale ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Desktop · beide Figuren mit Namen
+OK   Desktop · Abspannseite figures ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Desktop · alle zwölf Bewohner mit Namen
+OK   Desktop · Abspannseite people ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Desktop · Abspannseite thanks ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Desktop · Abspann führt über alle Stationen bis zum Dank — title station-prolog station-altwald station-spiegelsee station-kammgebirge station-daemmermoor station-finale figures people thanks
+OK   Desktop · Zurück blättert
+OK   Desktop · Tab bleibt im Abspann
+OK   Desktop · Überspringen schließt und sendet genau eine Zustimmung
+OK   Desktop · kein zweites automatisches Öffnen
+OK   Desktop · Kapitelseite beim Abspann: noch einmal ansehen, kein Zustimmen-Knopf
+OK   Desktop · Verlauf zeigt Finale und Folgejahr
+OK   Desktop · Wiedersehen öffnet den Abspann ohne ausstehende Zustimmung
+OK   Desktop · Wiedersehen sendet keine Zustimmung
+OK   Desktop · „Weiter ins Tal“ sendet genau eine Zustimmung
+OK   Desktop · Seiten blättern ohne Eingabe von selbst weiter
+OK   Desktop · Abbau entfernt HUD, Tagebuch und Abspann
+OK   Touch hochkant · vor der Freischaltung: keine Seite Blaupausen, Kapitelseite offen
+OK   Touch hochkant · vor der Freischaltung: Freies Formen verborgen und nicht wählbar
+OK   Touch hochkant · nach der Freischaltung: Gabe und Seite erscheinen
+OK   Touch hochkant · Gabe wählen kommt als Impuls an und schließt das Tagebuch
+OK   Touch hochkant · HUD zeigt Freies Formen zum Kopieren
+OK   Touch hochkant · neue Blaupause mit Größe und Namensvorschlag
+OK   Touch hochkant · leerer Name sperrt Speichern
+OK   Touch hochkant · Tippen im Namensfeld bleibt im Feld (auch W, A, S, D)
+OK   Touch hochkant · blueprint.copy mit Ecken und Namen als Bedienimpuls
+OK   Touch hochkant · Liste zeigt Größe, Blockzahl und Bedarf gegen den Bestand
+OK   Touch hochkant · Namensfeld verschwindet nach der Kopie
+OK   Touch hochkant · Vorlage gewählt, Draufsicht ohne Umformung
+OK   Touch hochkant · Drehen ändert die Draufsicht wie blueprintCells (turn 1)
+OK   Touch hochkant · Spiegeln an X ändert die Draufsicht wie blueprintCells (turn 1, x)
+OK   Touch hochkant · Tagebuch ohne Überlauf, alle Knöpfe mindestens 44 × 44
+OK   Touch hochkant · in die Hand nehmen schließt das Tagebuch
+OK   Touch hochkant · HUD zeigt Vorlage mit Umformung und Fehlbestand
+OK   Touch hochkant · Leiste dreht und spiegelt weiter (turn 2, z)
+OK   Touch hochkant · Vorschauzellen gleich Zielzellen der Nutzdaten
+OK   Touch hochkant · blueprint.place mit id, origin, turn, mirror als Bedienimpuls
+OK   Touch hochkant · HUD-Leiste im Fenster, Knöpfe mindestens 44 × 44
+OK   Touch hochkant · Löschen fragt nach und sendet noch nichts
+OK   Touch hochkant · Behalten bricht ab
+OK   Touch hochkant · blueprint.remove nach Bestätigung als Bedienimpuls
+OK   Touch hochkant · gelöschte Vorlage: Hand zurück auf Kopieren
+OK   Touch hochkant · Karte zeigt Himmelsinseln und den Ballon
+OK   Touch hochkant · Abspann öffnet sich genau einmal
+OK   Touch hochkant · Abspann wartet auf eine Zustimmung
+OK   Touch hochkant · Abspannseite station-altwald ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Touch hochkant · Abspannseite station-finale ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Touch hochkant · beide Figuren mit Namen
+OK   Touch hochkant · Abspannseite figures ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Touch hochkant · alle zwölf Bewohner mit Namen
+OK   Touch hochkant · Abspannseite people ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Touch hochkant · Abspannseite thanks ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Touch hochkant · Abspann führt über alle Stationen bis zum Dank — title station-prolog station-altwald station-spiegelsee station-kammgebirge station-daemmermoor station-finale figures people thanks
+OK   Touch hochkant · Zurück blättert
+OK   Touch hochkant · Überspringen schließt und sendet genau eine Zustimmung
+OK   Touch hochkant · kein zweites automatisches Öffnen
+OK   Touch hochkant · Kapitelseite beim Abspann: noch einmal ansehen, kein Zustimmen-Knopf
+OK   Touch hochkant · Verlauf zeigt Finale und Folgejahr
+OK   Touch hochkant · Wiedersehen öffnet den Abspann ohne ausstehende Zustimmung
+OK   Touch hochkant · Wiedersehen sendet keine Zustimmung
+OK   Touch hochkant · „Weiter ins Tal“ sendet genau eine Zustimmung
+OK   Touch hochkant · Seiten blättern ohne Eingabe von selbst weiter
+OK   Touch hochkant · Abbau entfernt HUD, Tagebuch und Abspann
+OK   Touch quer · vor der Freischaltung: keine Seite Blaupausen, Kapitelseite offen
+OK   Touch quer · vor der Freischaltung: Freies Formen verborgen und nicht wählbar
+OK   Touch quer · nach der Freischaltung: Gabe und Seite erscheinen
+OK   Touch quer · Gabe wählen kommt als Impuls an und schließt das Tagebuch
+OK   Touch quer · HUD zeigt Freies Formen zum Kopieren
+OK   Touch quer · neue Blaupause mit Größe und Namensvorschlag
+OK   Touch quer · leerer Name sperrt Speichern
+OK   Touch quer · Tippen im Namensfeld bleibt im Feld (auch W, A, S, D)
+OK   Touch quer · blueprint.copy mit Ecken und Namen als Bedienimpuls
+OK   Touch quer · Liste zeigt Größe, Blockzahl und Bedarf gegen den Bestand
+OK   Touch quer · Namensfeld verschwindet nach der Kopie
+OK   Touch quer · Vorlage gewählt, Draufsicht ohne Umformung
+OK   Touch quer · Drehen ändert die Draufsicht wie blueprintCells (turn 1)
+OK   Touch quer · Spiegeln an X ändert die Draufsicht wie blueprintCells (turn 1, x)
+OK   Touch quer · Tagebuch ohne Überlauf, alle Knöpfe mindestens 44 × 44
+OK   Touch quer · in die Hand nehmen schließt das Tagebuch
+OK   Touch quer · HUD zeigt Vorlage mit Umformung und Fehlbestand
+OK   Touch quer · Leiste dreht und spiegelt weiter (turn 2, z)
+OK   Touch quer · Vorschauzellen gleich Zielzellen der Nutzdaten
+OK   Touch quer · blueprint.place mit id, origin, turn, mirror als Bedienimpuls
+OK   Touch quer · HUD-Leiste im Fenster, Knöpfe mindestens 44 × 44
+OK   Touch quer · Löschen fragt nach und sendet noch nichts
+OK   Touch quer · Behalten bricht ab
+OK   Touch quer · blueprint.remove nach Bestätigung als Bedienimpuls
+OK   Touch quer · gelöschte Vorlage: Hand zurück auf Kopieren
+OK   Touch quer · Karte zeigt Himmelsinseln und den Ballon
+OK   Touch quer · Abspann öffnet sich genau einmal
+OK   Touch quer · Abspann wartet auf eine Zustimmung
+OK   Touch quer · Abspannseite station-altwald ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Touch quer · Abspannseite station-finale ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Touch quer · beide Figuren mit Namen
+OK   Touch quer · Abspannseite figures ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Touch quer · alle zwölf Bewohner mit Namen
+OK   Touch quer · Abspannseite people ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Touch quer · Abspannseite thanks ohne Überlauf, Knöpfe mindestens 44 × 44
+OK   Touch quer · Abspann führt über alle Stationen bis zum Dank — title station-prolog station-altwald station-spiegelsee station-kammgebirge station-daemmermoor station-finale figures people thanks
+OK   Touch quer · Zurück blättert
+OK   Touch quer · Überspringen schließt und sendet genau eine Zustimmung
+OK   Touch quer · kein zweites automatisches Öffnen
+OK   Touch quer · Kapitelseite beim Abspann: noch einmal ansehen, kein Zustimmen-Knopf
+OK   Touch quer · Verlauf zeigt Finale und Folgejahr
+OK   Touch quer · Wiedersehen öffnet den Abspann ohne ausstehende Zustimmung
+OK   Touch quer · Wiedersehen sendet keine Zustimmung
+OK   Touch quer · „Weiter ins Tal“ sendet genau eine Zustimmung
+OK   Touch quer · Seiten blättern ohne Eingabe von selbst weiter
+OK   Touch quer · Abbau entfernt HUD, Tagebuch und Abspann
+Konsole: nichts Unerwartetes
+== 139 bestanden, 0 fehlgeschlagen
+2026-12-07-08

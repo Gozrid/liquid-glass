@@ -1,0 +1,12 @@
+OK   Baumeister versetzt Heddas Parzelle und Haustür mit einem Schritt — 20, 8, 23
+OK   Rundgang geht ebenerdig durch die verschobene Haustür — [-0.5,20,-26.992240000000002]
+OK   Zwei Store-Profile starten in Lindhain und sehen den versetzten Entwurf — {"worldId":"wt-464y0g3p6b2648","rev":2,"hash":"46f7b1eed5e118b70c7b5969d5375773cebbba3a2fba76d3796b564be0177a4f"}
+OK   Hedda erreicht am Abend auf beiden Geräten die versetzte Haustür
+OK   Gespräch über Fadenkreuz und Tafel erhöht Heddas gemeinsamen Ruf auf 1
+OK   Rosweth verkauft eine Möhrensaat, beide Profile sehen dieselbe Kasse — 100 → 90
+OK   Beide Profile bestätigen gemeinsames Sichern — wt-464y0g3p6b2648
+OK   Gastgerät öffnet nach dem Sichern das Spielmenü und setzt die Partie fort
+OK   Ruf, Gespräch, Einkauf und neues Haus bleiben beim Gastgeberwechsel erhalten
+Konsole: nichts Unerwartetes
+== 9 bestanden, 0 fehlgeschlagen
+Lauf 2026-12-07-02: plan/glimmertal/berichte/3i-dorf/2026-12-07-7a-01

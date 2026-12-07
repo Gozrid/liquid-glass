@@ -1,0 +1,65 @@
+{
+  "start": "2026-12-07T18:24:25.239936+01:00",
+  "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "node": "v26.14.0",
+  "commit": "912b52e14a7e69573e7a3e4e0e992a97f63963a7",
+  "url": "http://127.0.0.1:8042",
+  "pruefungen": {
+    "0c-b": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0c-b.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 24.2
+    },
+    "1i-start": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1i-start.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 1.9
+    },
+    "1u": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1u.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 24.4
+    },
+    "2i-hof": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2i-hof.mjs"
+      ],
+      "exit": 1,
+      "sekunden": 170.3
+    },
+    "3ui": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/3ui.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 57.1
+    },
+    "4p": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/4p.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 51.1
+    },
+    "7t": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/7t.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 14.1
+    }
+  }
+}

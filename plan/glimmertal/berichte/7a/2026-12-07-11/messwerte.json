@@ -1,0 +1,51 @@
+{
+  "address": "http://127.0.0.1:8042",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "scenes": [
+    "7m"
+  ],
+  "sounds": [
+    {
+      "label": "Markierung setzen",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Markierung umbenennen",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    }
+  ],
+  "steps": [
+    "Szene 7m"
+  ],
+  "chromium": "159.0.8154.6",
+  "map7m": {
+    "seenBytes": 96,
+    "marks": [
+      {
+        "by": "p-16262d0a0c5z4v",
+        "id": "m83",
+        "name": "Pilze am Bach",
+        "pos": [
+          -15,
+          20,
+          3
+        ],
+        "tick": 6235
+      }
+    ]
+  }
+}

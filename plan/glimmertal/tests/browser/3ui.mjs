@@ -46,6 +46,9 @@ async function builder(p) {
   await activate(p, '.glim-panel [data-act="weidenhang"]');
   await find(p, '.glim-ed').waitFor();
   await p.page.waitForFunction(() => document.querySelector('.glim')._glimmer.session.editor?.debug.isReady());
+  // 7A · 7B: Die Palette ist nach Blockgruppen in Seiten geteilt. Die Planke steht auf der ersten Seite der Gruppe Baustoff,
+  // die Auswahl „Gruppe“ neben den Seitenknöpfen springt dorthin.
+  await find(p, '.glim-ed-sel[data-field="group"]').selectOption('build');
   const tool = '.glim-hud-slot[data-block="block.plank"]';
   await measure(p, tool);
   await activate(p, tool);

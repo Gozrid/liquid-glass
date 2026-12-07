@@ -23,7 +23,9 @@
 // Abbauen: Zelle des Bauplans → entfernen (Untergrund erscheint), nur Untergrund → ausdrückliche Luftzelle. Außerhalb der
 // Ortsgröße ändert sich nichts, der Editor meldet es. Setzen schreibt den gewählten Block der Palette.
 // Palette (11.7): alle Blöcke, die sich im Spiel setzen lassen (abbaubar), dazu block.water; ohne Luft, block.soil,
-// block.soil_sown und block.seeds. Die Schnellleiste zeigt sie in Seiten zu PAGE_SIZE (Knöpfe ‹ › oder Taste N).
+// block.soil_sown und block.seeds. Die Schnellleiste zeigt sie in Seiten zu PAGE_SIZE (Knöpfe ‹ › oder Taste N), gegliedert nach
+// den Blockgruppen aus content/blocks.js (groupIds: Natur, Baustoff, Farbe, Möbel, Licht): Jede Seite gehört zu genau einer
+// Gruppe, die Auswahl „Gruppe“ neben den Knöpfen springt auf deren erste Seite (7A · 7B).
 // Anker: alle als Marken (kind 'anchor'); „Anker hierher“ versetzt den gewählten auf die Zelle über dem Zielblock.
 // Flächenauswahl (11.7): Werkzeug „Auswahl“ (Knopf oder F). Dann setzt Abbauen (Linksklick, Touch „Abbauen“, Q oder „Ecke 1“)
 // die erste und Setzen (Rechtsklick, Touch „Setzen“, E oder „Ecke 2“) die zweite Ecke am Zielblock. Der Quader lässt sich
@@ -43,6 +45,7 @@ import { stepActor, eyeOf, lookDir, forwardOf, rightOf, bodyOverlapsCell, PITCH_
 import { createStage } from '../stage.js';
 import { attachInput } from '../ui/input.js';
 import { mountHud, targetMarks } from '../ui/hud.js';
+import { groupIds } from '../content/blocks.js';
 
 /** Reichweite im Editor: Auge bis Zellmitte, in Blöcken. */
 export const REACH = 8;
@@ -131,7 +134,11 @@ const icon = (name) => h('span', { html: controlSvg(name), style: { display: 'co
 export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBack = () => {}, onTestWorld = () => {} }) {
   const at = [origin[0], origin[1], origin[2]];
   const palette = editorPalette(blocks);
-  const pages = Math.max(1, Math.ceil(palette.length / PAGE_SIZE));
+  // Seiten je Blockgruppe (7B): { group, name, ids } mit höchstens PAGE_SIZE Blöcken
+  const pageSet = groupIds(palette, blocks).flatMap((g) => Array.from({ length: Math.ceil(g.ids.length / PAGE_SIZE) },
+    (_, i) => ({ group: g.id, name: g.name, ids: g.ids.slice(i * PAGE_SIZE, i * PAGE_SIZE + PAGE_SIZE) })));
+  if (!pageSet.length) pageSet.push({ group: '', name: 'Blöcke', ids: palette.slice(0, PAGE_SIZE) });
+  const pages = pageSet.length;
   let draft = createDraft(shipped, blocks);
   const placesOf = () => [{ origin: [...at], place: draft.toPlace() }];
   const world = createWorld({ meta, places: placesOf(), blocks });
@@ -153,8 +160,8 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   const axes = { right: 0, forward: 0, up: 0, jump: false };
   let pos = [0, 0, 0];                     // Fußpunkt; in der Bauart liegt das Auge BODY.eye darüber
   let motion = { vel: [0, 0, 0], onGround: false };
-  let page = 0;                            // Seite der Palette in der Schnellleiste
-  let slot = Math.max(0, palette.indexOf('block.stone'));             // Platz auf der Seite
+  let page = Math.max(0, pageSet.findIndex((p) => p.ids.includes('block.stone')));   // Seite der Palette in der Schnellleiste
+  let slot = Math.max(0, pageSet[page].ids.indexOf('block.stone'));                // Platz auf der Seite
   let target = null;
   let aimMode = 'break';
   let selected = 'spawn.1';
@@ -204,10 +211,12 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   const selInfo = h('span.glim-ed-selinfo', { role: 'status', 'aria-live': 'polite', dataset: { size: '', shift: '0,0,0' } }, '');
   const statePill = h('span.glim-ed-pill.glim-ed-state', { role: 'status', 'aria-live': 'polite', dataset: { state: 'loading' } }, 'lädt …');
   const anchorSel = h('select.glim-ed-sel', { dataset: { field: 'anchor' }, 'aria-label': 'Anker wählen', title: 'Anker wählen' });
+  const groupSel = h('select.glim-ed-sel.glim-ed-group', { dataset: { field: 'group' }, 'aria-label': 'Blockgruppe wählen', title: 'Blockgruppe wählen' },
+    ...[...new Map(pageSet.map((p) => [p.group, p.name]))].map(([id, name]) => h('option', { value: id }, name)));
   const file = h('input', { type: 'file', accept: `.place,.json,application/json,text/plain`, hidden: true, tabIndex: -1, dataset: { field: 'import' } });
   const sep = () => h('span.glim-ed-sep', { 'aria-hidden': 'true' });
   const bar = h('div.glim-ed-bar', { role: 'toolbar', 'aria-label': 'Baumeister' },
-    b.undo, b.redo, sep(), b.mode, b.select, sep(), anchorSel, b.anchor, sep(), b.pagePrev, pagePill, b.pageNext, sep(),
+    b.undo, b.redo, sep(), b.mode, b.select, sep(), anchorSel, b.anchor, sep(), groupSel, b.pagePrev, pagePill, b.pageNext, sep(),
     b.save, statePill, b.export, b.import, b.reset, b.test, sep(), b.back, file);
   const selBar = h('div.glim-ed-selbar', { role: 'toolbar', 'aria-label': 'Auswahl', hidden: true },
     selInfo, sb.a, sb.b, sb.top, sep(), sb.left, sb.fwd, sb.back, sb.right, sb.up, sb.down, sep(), sb.move, sb.clear);
@@ -242,6 +251,7 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     if (e.detail > 0 && ask.hidden && t.dataset.act !== 'import') stage.canvas.focus({ preventScroll: true });
   });
   anchorSel.addEventListener('change', () => { selected = anchorSel.value; refreshAnchors(); });
+  groupSel.addEventListener('change', () => { setGroup(groupSel.value); });
   file.addEventListener('change', () => {
     const f = file.files?.[0];
     file.value = '';
@@ -313,6 +323,9 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     el.dataset.tool = tool;
     pagePill.dataset.page = String(page + 1);
     pagePill.textContent = `Blöcke ${page + 1}/${pages}`;
+    pagePill.title = `Seite der Palette · ${pageSet[page].name}`;
+    if (groupSel.value !== pageSet[page].group) groupSel.value = pageSet[page].group;
+    groupSel.disabled = groupSel.options.length < 2;
     b.pagePrev.disabled = b.pageNext.disabled = pages < 2;
     refreshSel();
   }
@@ -329,7 +342,7 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   }
 
   // ---------- Palette ----------
-  const pageList = () => palette.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+  const pageList = () => pageSet[page].ids;
   const slots = () => pageList().map((blockId) => ({ blockId, count: null }));
   const current = () => pageList()[slot] ?? palette[0];
   function pickSlot(n) {
@@ -343,8 +356,13 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     page = ((Number(n) || 0) % pages + pages) % pages;
     pickSlot(Math.min(slot, pageList().length - 1));
     refreshBar();
-    say(`Blöcke ${page + 1}/${pages}: ${pageList().map((id) => blocks.list[blocks.index[id]]?.name || id).join(', ')}`);
+    say(`Blöcke ${page + 1}/${pages} · ${pageSet[page].name}: ${pageList().map((id) => blocks.list[blocks.index[id]]?.name || id).join(', ')}`);
     return page;
+  }
+  /** Auf die erste Seite einer Blockgruppe springen (Auswahl „Gruppe“). → Seite (0-basiert) */
+  function setGroup(id) {
+    const i = pageSet.findIndex((p) => p.group === id);
+    return i >= 0 ? setPage(i) : page;
   }
 
   // ---------- Änderungen ----------
@@ -871,13 +889,16 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     target: () => (target ? { ...target, hit: [...target.hit], adjacent: target.adjacent && [...target.adjacent] } : null),
     act: act_,
     pick(blockId) {
-      const i = palette.indexOf(blockId);
-      if (i >= 0) { page = Math.floor(i / PAGE_SIZE); pickSlot(i % PAGE_SIZE); refreshBar(); }
+      const p = pageSet.findIndex((q) => q.ids.includes(blockId));
+      if (p >= 0) { page = p; pickSlot(pageSet[p].ids.indexOf(blockId)); refreshBar(); }
       return current();
     },
     selected: () => current(),
     page: () => page,
     setPage,
+    setGroup,
+    group: () => pageSet[page].group,
+    pageIds: () => pageSet.map((p) => [...p.ids]),
     tool: () => tool,
     setTool,
     corner,

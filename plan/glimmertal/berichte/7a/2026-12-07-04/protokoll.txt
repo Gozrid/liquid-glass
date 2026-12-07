@@ -1,0 +1,25 @@
+env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8042 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7a.mjs 7b
+Node v26.14.0 · Chromium 159.0.8154.6 · ohne Fenster, stumm · zwei Store-Profile, echte Verbindung · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a
+     Szene 7b
+OK   Herstellen workbench: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Werkbank gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Werkbank gesetzt: auf beiden Geräten gesetzt
+OK   Werkbank gegliedert: Gruppenreihe über den Rezepten — all, nature, build, color, furniture, light, item
+OK   Herstellen plaster.yellow: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Herstellen chair: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Herstellen clock: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   Herstellen candle: genau ein Klang je Gerät (craft.make) — [1,1]
+OK   gelber Putz gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   gelber Putz gesetzt: auf beiden Geräten gesetzt
+OK   Stuhl gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Stuhl gesetzt: auf beiden Geräten gesetzt
+OK   Kerze gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Kerze gesetzt: auf beiden Geräten gesetzt
+OK   Uhr gesetzt: genau ein Klang je Gerät (block.set) — [1,1]
+OK   Uhr gesetzt: auf beiden Geräten gesetzt
+OK   Uhr beim Benutzen: Zeit, Tag und Jahreszeit — {"hint":"Uhr ablesen","status":"13:35 Uhr, Mittag · Tag 1 · 1. Frühling, Jahr 1"}
+OK   Kerze leuchtet nachts auf beiden Geräten (Lichtfeld über der Kerze) — [7,7]
+OK   Touch hochkant: Gruppe „Möbel“ per Tippen, nur Möbel-Rezepte, Ziele ≥ 44 px, kein waagrechter Überlauf — {"n":24,"small":[],"overflow":false}
+OK   Touch quer: kein waagrechter Überlauf, letztes Rezept der Gruppe erreichbar — {"overflowQ":false,"picked":"recipe:recipe.tiled_stove"}
+Konsole: nichts Unerwartetes
+== 20 bestanden, 0 fehlgeschlagen

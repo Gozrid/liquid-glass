@@ -1,0 +1,161 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8042 node plan/glimmertal/tests/browser/2u.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a
+Node v26.14.0 · 2026-12-07T16:53:25.866Z
+
+OK   A setEnergy({"value":72,"max":100}): [data-glim-energy] data-value 72, data-max 100, data-low false, Zahl sichtbar — {"data":{"glimEnergy":"","value":"72","max":"100","low":"false"},"text":"72","vis":true}
+OK   A setEnergy({"value":12,"max":100}): [data-glim-energy] data-value 12, data-max 100, data-low true, Zahl sichtbar — {"data":{"glimEnergy":"","value":"12","max":"100","low":"true"},"text":"12","vis":true}
+OK   A setEnergy(100): [data-glim-energy] data-value 100, data-max 100, data-low false, Zahl sichtbar — {"data":{"glimEnergy":"","value":"100","max":"100","low":"false"},"text":"100","vis":true}
+OK   A Energie unter 20: rote Fläche, roter Balken, Balkenlänge 12 % — {"bg":"rgba(112, 26, 18, 0.94)","bar":"rgb(255, 122, 102)","w":0.119873046875}
+OK   A setCoins(1240): [data-glim-coins] data-value 1240, „1.240“ — {"data":{"glimCoins":"","value":"1240"},"text":"1.240","vis":true}
+OK   A setDate: [data-glim-date] „3. Frühling, Jahr 1“ mit Zeichen und „Regen“, data-season/-day/-year/-weather — {"data":{"glimDate":"","season":"spring","day":"3","year":"1","weather":"rain"},"text":"3. Frühling, Jahr 1 Regen","vis":true}
+OK   A mit Datum zeigt die Uhr kein „Tag 3“ mehr — {"data":{"night":"false"},"text":"08:15","vis":true}
+OK   A Datum steht neben der Uhr, Energie und Münzen darunter — {"clock":{"x":12,"y":40,"width":88.515625,"height":28.75,"top":40,"right":100.515625,"bottom":68.75,"left":12},"date":{"x":106.515625,"y":40,"width":205.71875,"height":27,"top":40,"right":312.234375,"bottom":67,"left":106.515625},"energy":{"x":12,"y":74.75,"width":132.609375,"height":27,"top":74.75,"right":144.609375,"bottom":101.75,"left":12},"coins":{"x":150.609375,"y":74.75,"width":88.015625,"height":29,"top":74.75,"right":238.625,"bottom":103.75,"left":150.609375}}
+OK   A setEnergy, setCoins, setDate, setRest mit gleichen Werten (neue Objekte): keine Änderung im DOM
+OK   A Wetter sun: Zeichen und Name — {"data":{"glimDate":"","season":"winter","day":"14","year":"2","weather":"sun"},"text":"14. Winter, Jahr 2 Sonnig","vis":true}
+OK   A Wetter storm: Zeichen und Name — {"data":{"glimDate":"","season":"winter","day":"14","year":"2","weather":"storm"},"text":"14. Winter, Jahr 2 Gewitter","vis":true}
+OK   A Wetter snow: Zeichen und Name — {"data":{"glimDate":"","season":"winter","day":"14","year":"2","weather":"snow"},"text":"14. Winter, Jahr 2 Schnee","vis":true}
+OK   A Wetter fog: Zeichen und Name — {"data":{"glimDate":"","season":"winter","day":"14","year":"2","weather":"fog"},"text":"14. Winter, Jahr 2 Nebel","vis":true}
+OK   A null blendet Energie, Münzen und Datum aus, die Uhr zeigt wieder „Tag 3“ — {"gone":[true,true,true],"clock":{"data":{"night":"false"},"text":"08:15 Tag 3","vis":true}}
+OK   A ohne Hinweis: Zielanzeige „Abbauen · Ackerboden mit Saat“ — {"data":{"verb":"Abbauen"},"text":"Abbauen · Besätes Beet","vis":true}
+OK   A setHint({"text":"Gießen","control":"use"}): „Q Gießen“ am Fadenkreuz, Taste Q, ohne Flächenname, Zielanzeige aus — {"s":{"data":{"glimHint":"","control":"use","text":"Gießen"},"text":"Q Gießen","vis":true},"parts":{"kbd":"Q","ctl":false,"aimOn":false}}
+OK   A setHint({"text":"Ernten","control":"use"}): „Q Ernten“ am Fadenkreuz, Taste Q, ohne Flächenname, Zielanzeige aus — {"s":{"data":{"glimHint":"","control":"use","text":"Ernten"},"text":"Q Ernten","vis":true},"parts":{"kbd":"Q","ctl":false,"aimOn":false}}
+OK   A setHint({"text":"Feld räumen","control":"break"}): „Linksklick Feld räumen“ am Fadenkreuz, Taste Linksklick, ohne Flächenname, Zielanzeige aus — {"s":{"data":{"glimHint":"","control":"break","text":"Feld räumen"},"text":"Linksklick Feld räumen","vis":true},"parts":{"kbd":"Linksklick","ctl":false,"aimOn":false}}
+OK   A setHint({"text":"Schlafen","control":"use"}): „Q Schlafen“ am Fadenkreuz, Taste Q, ohne Flächenname, Zielanzeige aus — {"s":{"data":{"glimHint":"","control":"use","text":"Schlafen"},"text":"Q Schlafen","vis":true},"parts":{"kbd":"Q","ctl":false,"aimOn":false}}
+OK   A Hinweis steht mittig unter dem Fadenkreuz — {"a":{"t":450,"cx":590},"c":{"b":437,"cx":590}}
+OK   A setHint mit gleichem Hinweis (neue Objekte): keine Änderung im DOM
+OK   A neues Ziel bei gesetztem Hinweis: Zielanzeige bleibt aus
+OK   A setHint(null): Hinweis weg, Zielanzeige wieder da — {"aim":{"data":{"verb":"Abbauen"},"text":"Abbauen · Gras","vis":true},"hintGone":{"data":{"glimHint":"","control":"","text":""},"text":"QBenutzenSchlafen","vis":false}}
+OK   A setStatus zeigt für alle 14 neuen Gründe einen eigenen Satz — ["Schlafen geht erst ab 18 Uhr.","Dafür fehlt dir die Kraft – iss etwas oder schlaf dich aus.","Dafür brauchst du erst das passende Werkzeug.","Kein Wasser da – füll die Kanne am Bach.","Nicht nötig – das ist heute schon erledigt.","Noch nicht reif – gieß weiter und hab Geduld.","Das wächst in dieser Jahreszeit nicht.","Noch nicht so weit – schau morgen wieder.","Hier ist kein Platz mehr frei.","Dafür brauchst du die passende Werkstatt.","Dieses Rezept kennt ihr noch nicht.","Dafür reicht euer Geld nicht.","Das lässt sich hier nicht handeln.","Schon voll – mehr passt gerade nicht."]
+OK   A längste neue Meldung (no_energy) passt bei 1180 px in eine Zeile — 30 px
+OK   A showSummary: [data-glim-ui][data-view="summary"][data-glim-summary] mit data-day 15, data-earned 84, data-energy 90, data-weather sun, data-note late — {"glimUi":"","view":"summary","glimSummary":"","open":"true","day":"15","earned":"84","energy":"90","weather":"sun","note":"late"}
+OK   A Morgenkarte: Tag und Datum, Wetter, Verkauftes mit Namen, Erlös, Energie mit Hinweis — Guten Morgen! Tag 15 · 1. Sommer, Jahr 1 Heute: Sonnig VERSANDKISTE 5 × Möhre 2 × Ei 84 Münzen verdient ENERGIE 90 von 100 Spät ins Bett gegangen – heute etwas weniger Kraft. Los geht’s
+OK   A Klick auf die Morgenkarte schließt sie, ohne Aktion an der Spielfläche — []
+OK   A Morgen ohne Verkauf: „Gestern lag nichts in der Kiste.“, eigener Hinweis, Energie als Zahl — Guten Morgen! Tag 15 · 1. Sommer, Jahr 1 Heute: Sonnig VERSANDKISTE Gestern lag nichts in der Kiste. ENERGIE 60 von 100 Heute ist Markttag. Los geht’s
+OK   A eine Taste (W) schließt die Morgenkarte und wird verbraucht: keine Bewegung — []
+OK   A danach bewegt W wieder — [["move",{"right":0,"forward":1,"jump":false}],["move",{"right":0,"forward":0,"jump":false}]]
+OK   A Morgenkarte bleibt 5 s stehen und schließt sich nach 12 s selbst
+OK   A showSummary liefert close(); close() schließt
+OK   A showSummary(null) schließt
+OK   A setRest({ self, other: false }): „Gute Nacht“, du liegst, die andere ist noch wach, „Aufstehen“ — {"data":{"glimRest":"","self":"true","other":"false"},"text":"Gute Nacht Du: liegt Die andere: noch wach Sobald die andere auch liegt, beginnt der neue Tag. Aufstehen","vis":true}
+OK   A in Ruhe sind Fadenkreuz und Zielanzeige ausgeblendet — [true,true,true]
+OK   A Klick auf „Aufstehen“: onWake genau einmal, keine Aktion an der Spielfläche — [["wake"]]
+OK   A in Ruhe gehen W und D an die Eingabe (die Sitzung beendet damit die Ruhe) — [["move",{"right":0,"forward":1,"jump":false}],["move",{"right":0,"forward":0,"jump":false}],["move",{"right":1,"forward":0,"jump":false}],["move",{"right":0,"forward":0,"jump":false}]]
+OK   A beide liegen: „Ihr liegt beide – gleich wird es Morgen.“ — {"data":{"glimRest":"","self":"true","other":"true"},"text":"Gute Nacht Du: liegt Die andere: liegt Ihr liegt beide – gleich wird es Morgen. Aufstehen","vis":true}
+OK   A nur die andere liegt: keine Ruhefläche, Hinweis bei der Uhr — {"rest":{"data":{"glimRest":"","self":"false","other":"true"},"text":"","vis":false},"waitPill":{"data":{},"text":"Die andere liegt schon im Bett","vis":true}}
+OK   A setRest(null): alles aus, Fadenkreuz wieder da — {"data":{"glimRest":"","self":"false","other":"false"},"text":"","vis":false}
+OK   A Inventar nach Art gruppiert: Blöcke, Ernte, Tierprodukte, Werkzeuge, Material, Gerichte — ["Blöcke","Ernte","Tierprodukte","Werkzeuge","Material","Gerichte"]
+OK   A ohne Auswahl kein „Essen“
+OK   A Ei gewählt (kein Gericht): kein „Essen“
+OK   A Möhrensuppe gewählt: „Essen +30 Energie“ — {"hidden":false,"item":"item.food.soup","text":"Essen +30 Energie","disabled":false}
+OK   A Klick auf „Essen“: onUse(item.food.soup) genau einmal, Inventar bleibt offen — [["use","item.food.soup"]]
+OK   A Tastatur: Eingabe auf „Essen“ meldet onUse genau einmal — [["use","item.food.soup"]]
+OK   A update: Auswahl und „Essen“ bleiben — {"hidden":false,"item":"item.food.soup","text":"Essen +30 Energie","disabled":false}
+OK   A Inventar schließt mit Esc wie bisher — [["invClose"]]
+OK   A abgebaut: keine Elemente, keine Lauscher an window und document — {"left":0,"before":["document:pointerdown:capture","window:__playwright_global_listeners_check__","window:auxclick:capture","window:blur","window:click:capture","window:contextmenu:capture","window:dblclick:capture","window:keydown:capture","window:keydown:capture","window:mousedown:capture","window:mousemove:capture","window:mouseup:capture","window:pagehide","window:pointerdown:capture","window:pointerdown:capture","window:pointerup:capture","window:resize","window:touchcancel:capture","window:touchend:capture","window:touchstart:capture"],"after":["document:pointerdown:capture","window:__playwright_global_listeners_check__","window:auxclick:capture","window:blur","window:click:capture","window:contextmenu:capture","window:dblclick:capture","window:keydown:capture","window:keydown:capture","window:mousedown:capture","window:mousemove:capture","window:mouseup:capture","window:pagehide","window:pointerdown:capture","window:pointerdown:capture","window:pointerup:capture","window:resize","window:touchcancel:capture","window:touchend:capture","window:touchstart:capture"]}
+OK   B openCraft (Kochherd): [data-glim-ui][data-view="craft"], Titel, drei Rezepte mit Zutaten vorhanden/gebraucht — {"s":{"glimUi":"","view":"craft","open":"true","tab":"","sel":"","count":"","group":"","hidden":false},"recipes":[{"id":"recipe.soup","locked":"false","label":"Möhrensuppe","text":"Möhrensuppe Möhre 7/2 · Kartoffel 2/1"},{"id":"recipe.bread","locked":"true","label":"Brot, es fehlen 1 Mehl","text":"Brot Mehl 1/2 · Ei 3/1"},{"id":"recipe.pancake","locked":"true","label":"Pfannkuchen mit Erdbeeren und Sahne, es fehlen 1 Kuhmilch und 3 Erdbeere","text":"Pfannkuchen mit Erdbeeren und Sahne Mehl 1/1 · Ei 3/2 · Kuhmilch 0/1 · Erdbeere 0/3"}]}
+OK   B gesperrte Rezepte sind erkennbar und sagen, was fehlt — ["Möhrensuppe","Brot, es fehlen 1 Mehl","Pfannkuchen mit Erdbeeren und Sahne, es fehlen 1 Kuhmilch und 3 Erdbeere"]
+OK   B Fokus liegt auf dem ersten Rezept
+OK   B gesperrtes Rezept gewählt: „Es fehlen noch 1 Mehl.“, Herstellen gesperrt — {"s":{"glimUi":"","view":"craft","open":"true","tab":"","sel":"recipe:recipe.bread","count":"1","group":"","hidden":false},"miss":"Es fehlen noch 1 Mehl."}
+OK   B Klick auf gesperrtes Herstellen löst nichts aus
+OK   B Möhrensuppe: Anzahl 2 (mehr geben die Zutaten nicht her), „+“ gesperrt — {"glimUi":"","view":"craft","open":"true","tab":"","sel":"recipe:recipe.soup","count":"2","group":"","hidden":false}
+OK   B „2× herstellen“: craft.make { recipeId, pos, count: 2 } genau einmal — [["act","craft.make",{"recipeId":"recipe.soup","pos":[3,20,-4],"count":2}]]
+OK   B update nach dem Herstellen: Auswahl bleibt, Anzahl rückt auf die neue Grenze 1 — {"glimUi":"","view":"craft","open":"true","tab":"","sel":"recipe:recipe.soup","count":"1","group":"","hidden":false}
+OK   B update ohne Zutaten: Auswahl bleibt, jetzt gesperrt mit „Es fehlen noch …“ — {"s":{"glimUi":"","view":"craft","open":"true","tab":"","sel":"recipe:recipe.soup","count":"1","group":"","hidden":false},"miss":"Es fehlen noch 1 Möhre und 1 Kartoffel."}
+OK   B Tastatur: Eingabe wählt, „+“ erhöht, Tab bis Herstellen, Eingabe stellt genau einmal her — {"s":{"glimUi":"","view":"craft","open":"true","tab":"","sel":"recipe:recipe.soup","count":"2","group":"","hidden":false},"tabs":4,"ev":[["act","craft.make",{"recipeId":"recipe.soup","pos":[3,20,-4],"count":2}]]}
+OK   B Pfeiltasten wandern zwischen den Bedienelementen — recipe
+OK   B offene Tafel: W, Q und E erreichen die Spielfläche nicht — []
+OK   B Esc schließt: onClose genau einmal, kein „menu“ — [["panelClose"]]
+OK   B von Hand („Von Hand herstellen“): „Alle 2“, craft.make ohne pos genau einmal — [["act","craft.make",{"recipeId":"recipe.feed","count":2}]]
+OK   B „Fertig“ schließt mit onClose — [["panelClose"]]
+OK   B Fass: Rezept mit Tagen ohne Anzahl, „Ansetzen“: craft.start { pos, recipeId } genau einmal — [["act","craft.start",{"pos":[5,20,-4],"recipeId":"recipe.pickles"}]]
+OK   B laufender Auftrag: „Noch 3 Tage“, Entnehmen gesperrt, Ansetzen gesperrt mit Grund, Auswahl bleibt — {"ready":"false","recipe":"recipe.pickles","left":"3","text":"In Arbeit: Eingelegte Möhren Noch 3 Tage, dann ist es fertig. Entnehmen","collect":true,"start":true,"miss":"Hier läuft schon etwas – erst entnehmen, dann neu ansetzen.","sel":"recipe:recipe.pickles"}
+OK   B fertig: „Fertig: Eingelegte Möhren“, „Entnehmen“: craft.collect { pos } genau einmal — {"job":{"ready":"true","recipe":"recipe.pickles","left":"0","text":"Fertig: Eingelegte Möhren Du kannst es jetzt entnehmen. Entnehmen","collect":false},"ev":[["act","craft.collect",{"pos":[5,20,-4]}]]}
+OK   B close() schließt ohne onClose
+OK   B openCrate mit Lieferung: [data-view="crate"], drei Bereiche, „Abholen“ offen mit 16 Stück — {"s":{"glimUi":"","view":"crate","open":"true","tab":"collect","sel":"","count":"","group":"","hidden":false},"tabList":["sell:false:Verkaufen","order:false:Bestellen","collect:true:Abholen 16"]}
+OK   B „Alles abholen“: order.collect { pos } genau einmal — [["act","order.collect",{"pos":[-2,20,6]}]]
+OK   B nach dem Abholen: „Abholen“ verschwindet, Verkaufen ist offen — {"s":{"glimUi":"","view":"crate","open":"true","tab":"sell","sel":"","count":"","group":"","hidden":false},"tabList":["sell","order"]}
+OK   B Verkaufen: Inventar mit Preis je Stück, nur Verkäufliches (keine Hacke, keine Bretter) — ["item.crop.carrot|7 Stück · je 12 Münzen","item.crop.potato|2 Stück · je 10 Münzen","item.egg|3 Stück · je 15 Münzen","item.flour|1 Stück · je 14 Münzen","item.food.soup|2 Stück · je 40 Münzen","item.crop.wheat|5 Stück · je 8 Münzen"]
+OK   B in der Kiste: 4 Kartoffeln, erwarteter Erlös 40 Münzen — {"v":"40","text":"Erwarteter Erlös: 40 Münzen – wird heute Nacht abgeholt."}
+OK   B Ei, Anzahl 2, „In die Kiste“: ship.put { pos, itemId, count: 2 } genau einmal — [["act","ship.put",{"pos":[-2,20,6],"itemId":"item.egg","count":2}]]
+OK   B update: Auswahl (Ei) bleibt, Anzahl rückt auf 1, Erlös jetzt 70 — {"s":{"glimUi":"","view":"crate","open":"true","tab":"sell","sel":"sell:item.egg","count":"1","group":"","hidden":false},"total":"70"}
+OK   B Kartoffeln in der Kiste, „Alle 4“, „Zurücknehmen“: ship.take { pos, itemId, count: 4 } genau einmal — [["act","ship.take",{"pos":[-2,20,6],"itemId":"item.crop.potato","count":4}]]
+OK   B update: zurückgenommene Ware ist nicht mehr in der Kiste, die Auswahl fällt weg — {"glimUi":"","view":"crate","open":"true","tab":"sell","sel":"","count":"","group":"","hidden":false}
+OK   B Bestellen: Katalog mit Preis (Unbekanntes fehlt), zu Teures erkennbar, Geld, für morgen bestellt — {"cat":["item.seed.carrot|je 4 Münzen|false","item.seed.lettuce|je 6 Münzen|false","item.seed.pumpkin|je 9 Münzen|false","item.feed|je 3 Münzen|false","item.animal.chicken|je 120 Münzen|false","item.animal.cow|je 600 Münzen|true"],"ordered":["6 × Salatsaat"]}
+OK   B Kuh (600 Münzen): „Dafür reicht euer Geld nicht.“, Bestellen gesperrt, nichts ausgelöst — {"miss":"Dafür reicht euer Geld nicht.","ev":[]}
+OK   B Futter, Anzahl 3: „Bestellen · 9 Münzen“, order.place { pos, itemId, count: 3 } genau einmal — {"orderBtn":"Bestellen · 9 Münzen","ev":[["act","order.place",{"pos":[-2,20,6],"itemId":"item.feed","count":3}]]}
+OK   B update nach der Bestellung: Bereich und Auswahl bleiben, Geld 121 — {"glimUi":"","view":"crate","open":"true","tab":"order","sel":"order:item.feed","count":"3","group":"","hidden":false}
+OK   B Huhn (120 von 121 Münzen): höchstens eines — [true,true]
+OK   B Klick neben die Tafel schließt mit onClose, ohne Aktion an der Spielfläche — [["panelClose"]]
+OK   B abgebaut: keine Elemente, keine Lauscher an window und document — {"left":0,"before":["document:pointerdown:capture","window:__playwright_global_listeners_check__","window:auxclick:capture","window:blur","window:click:capture","window:contextmenu:capture","window:dblclick:capture","window:keydown:capture","window:keydown:capture","window:mousedown:capture","window:mousemove:capture","window:mouseup:capture","window:pagehide","window:pointerdown:capture","window:pointerdown:capture","window:pointerup:capture","window:resize","window:touchcancel:capture","window:touchend:capture","window:touchstart:capture"],"after":["document:pointerdown:capture","window:__playwright_global_listeners_check__","window:auxclick:capture","window:blur","window:click:capture","window:contextmenu:capture","window:dblclick:capture","window:keydown:capture","window:keydown:capture","window:mousedown:capture","window:mousemove:capture","window:mouseup:capture","window:pagehide","window:pointerdown:capture","window:pointerdown:capture","window:pointerup:capture","window:resize","window:touchcancel:capture","window:touchend:capture","window:touchstart:capture"]}
+OK   C 1180×820 (quer): Energie, Münzen, Datum, Hinweis und „die andere liegt“ sichtbar, ganz im Bild, Text nicht abgeschnitten — {"missing":[],"outside":[],"clipped":[]}
+OK   C 1180×820 (quer): keine neue Anzeige überdeckt Uhr, Sicherungsstand, Schrittanzeige, Meldung, Fadenkreuz, Leiste oder Touch-Flächen — []
+OK   C 1180×820 (quer): Meldung und Schrittanzeige überdecken nichts — []
+OK   C 1180×820 (quer): Hinweis bei Touch: Flächenname „Benutzen“ statt Taste — {"kbd":false,"ctl":true,"text":"Benutzen Schlafen"}
+OK   C 1180×820 (quer): Ruhe: Karte überdeckt weder Anzeigen noch Touch-Flächen, „Aufstehen“ ≥ 44 × 44, kein Text abgeschnitten — {"restCover":[],"wake":{"l":528.296875,"t":407.7265625,"r":651.6875,"b":451.7265625,"w":123.390625,"h":44},"card":{"l":420,"t":216.8671875,"r":760,"b":472.7265625,"w":340,"h":255.859375}}
+OK   C 1180×820 (quer): Antippen „Aufstehen“: onWake genau einmal, keine Aktion — [["wake"]]
+OK   C 1180×820 (quer): in Ruhe: Wischen mit dem Steuerknüppel meldet Bewegung an die Sitzung — [["move",{"right":0,"forward":0.078,"jump":false}],["move",{"right":0,"forward":0.318,"jump":false}],["move",{"right":0,"forward":0.559,"jump":false}],["move",{"right":0,"forward":0.8,"jump":false}]]
+OK   C 1180×820 (quer): Morgenkarte ganz im Bild, Knopf ≥ 44 × 44, kein Text abgeschnitten — {"box":{"l":390,"t":224.5,"r":790,"b":623.5,"w":400,"h":399},"clipped":[]}
+OK   C 1180×820 (quer): Antippen „Los geht’s“ schließt die Morgenkarte ohne Aktion — []
+OK   C 1180×820 (quer): Herd mit gesperrtem Rezept: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":260,"t":177.765625,"r":920,"b":670.21875,"w":660,"h":492.453125},"sm":[],"ov":[],"clipped":[]}
+OK   C 1180×820 (quer): Herd, Möhrensuppe × 2: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":260,"t":190.875,"r":920,"b":657.109375,"w":660,"h":466.234375},"sm":[],"ov":[],"clipped":[]}
+OK   C 1180×820 (quer): Antippen „2× herstellen“: craft.make genau einmal — [["act","craft.make",{"recipeId":"recipe.soup","pos":[3,20,-4],"count":2}]]
+OK   C 1180×820 (quer): Fass mit laufendem Auftrag: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":260,"t":172.890625,"r":920,"b":675.109375,"w":660,"h":502.21875},"sm":[],"ov":[],"clipped":[]}
+OK   C 1180×820 (quer): Kiste „Abholen“: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":260,"t":249.890625,"r":920,"b":598.109375,"w":660,"h":348.21875},"sm":[],"ov":[],"clipped":[]}
+OK   C 1180×820 (quer): Antippen „Alles abholen“: order.collect genau einmal — [["act","order.collect",{"pos":[-2,20,6]}]]
+OK   C 1180×820 (quer): Kiste „Verkaufen“: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":260,"t":104.109375,"r":920,"b":743.875,"w":660,"h":639.765625},"sm":[],"ov":[],"clipped":[]}
+OK   C 1180×820 (quer): Antippen „In die Kiste“: ship.put genau einmal — [["act","ship.put",{"pos":[-2,20,6],"itemId":"item.food.soup","count":1}]]
+OK   C 1180×820 (quer): Antippen „Zurücknehmen“: ship.take genau einmal — [["act","ship.take",{"pos":[-2,20,6],"itemId":"item.crop.potato","count":1}]]
+OK   C 1180×820 (quer): Kiste „Bestellen“ (zu teuer): Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":260,"t":131.78125,"r":920,"b":716.21875,"w":660,"h":584.4375},"sm":[],"ov":[],"clipped":[]}
+OK   C 1180×820 (quer): Antippen „Bestellen“: order.place genau einmal — [["act","order.place",{"pos":[-2,20,6],"itemId":"item.seed.pumpkin","count":1}]]
+OK   C 1180×820 (quer): Antippen „Fertig“ schließt die Tafel — [["panelClose"]]
+OK   C 1180×820 (quer): Inventar: „Essen“ sichtbar und ≥ 44 × 44 im Bild, keine Überdeckung, kein Text abgeschnitten — {"eatBtn":{"l":321,"t":739,"r":472.953125,"b":783,"w":151.953125,"h":44,"full":{"l":321,"t":739,"r":472.953125,"b":783,"w":151.953125,"h":44},"act":"use","key":"use:item.food.soup:","text":"Essen +30 Energie"},"ovInv":[],"clipped":[]}
+OK   C 1180×820 (quer): Antippen „Essen“: onUse genau einmal — [["use","item.food.soup"]]
+OK   C 820×1180 (hoch): Energie, Münzen, Datum, Hinweis und „die andere liegt“ sichtbar, ganz im Bild, Text nicht abgeschnitten — {"missing":[],"outside":[],"clipped":[]}
+OK   C 820×1180 (hoch): keine neue Anzeige überdeckt Uhr, Sicherungsstand, Schrittanzeige, Meldung, Fadenkreuz, Leiste oder Touch-Flächen — []
+OK   C 820×1180 (hoch): Meldung und Schrittanzeige überdecken nichts — []
+OK   C 820×1180 (hoch): Hinweis bei Touch: Flächenname „Benutzen“ statt Taste — {"kbd":false,"ctl":true,"text":"Benutzen Schlafen"}
+OK   C 820×1180 (hoch): Ruhe: Karte überdeckt weder Anzeigen noch Touch-Flächen, „Aufstehen“ ≥ 44 × 44, kein Text abgeschnitten — {"restCover":[],"wake":{"l":348.296875,"t":551.7265625,"r":471.6875,"b":595.7265625,"w":123.390625,"h":44},"card":{"l":240,"t":360.8671875,"r":580,"b":616.7265625,"w":340,"h":255.859375}}
+OK   C 820×1180 (hoch): Antippen „Aufstehen“: onWake genau einmal, keine Aktion — [["wake"]]
+OK   C 820×1180 (hoch): in Ruhe: Wischen mit dem Steuerknüppel meldet Bewegung an die Sitzung — [["move",{"right":0,"forward":0.078,"jump":false}],["move",{"right":0,"forward":0.318,"jump":false}],["move",{"right":0,"forward":0.559,"jump":false}],["move",{"right":0,"forward":0.8,"jump":false}]]
+OK   C 820×1180 (hoch): Morgenkarte ganz im Bild, Knopf ≥ 44 × 44, kein Text abgeschnitten — {"box":{"l":210,"t":404.5,"r":610,"b":803.5,"w":400,"h":399},"clipped":[]}
+OK   C 820×1180 (hoch): Antippen „Los geht’s“ schließt die Morgenkarte ohne Aktion — []
+OK   C 820×1180 (hoch): Herd mit gesperrtem Rezept: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":80,"t":357.765625,"r":740,"b":850.21875,"w":660,"h":492.453125},"sm":[],"ov":[],"clipped":[]}
+OK   C 820×1180 (hoch): Herd, Möhrensuppe × 2: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":80,"t":370.875,"r":740,"b":837.109375,"w":660,"h":466.234375},"sm":[],"ov":[],"clipped":[]}
+OK   C 820×1180 (hoch): Antippen „2× herstellen“: craft.make genau einmal — [["act","craft.make",{"recipeId":"recipe.soup","pos":[3,20,-4],"count":2}]]
+OK   C 820×1180 (hoch): Fass mit laufendem Auftrag: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":80,"t":352.890625,"r":740,"b":855.109375,"w":660,"h":502.21875},"sm":[],"ov":[],"clipped":[]}
+OK   C 820×1180 (hoch): Kiste „Abholen“: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":80,"t":429.890625,"r":740,"b":778.109375,"w":660,"h":348.21875},"sm":[],"ov":[],"clipped":[]}
+OK   C 820×1180 (hoch): Antippen „Alles abholen“: order.collect genau einmal — [["act","order.collect",{"pos":[-2,20,6]}]]
+OK   C 820×1180 (hoch): Kiste „Verkaufen“: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":80,"t":284.109375,"r":740,"b":923.875,"w":660,"h":639.765625},"sm":[],"ov":[],"clipped":[]}
+OK   C 820×1180 (hoch): Antippen „In die Kiste“: ship.put genau einmal — [["act","ship.put",{"pos":[-2,20,6],"itemId":"item.food.soup","count":1}]]
+OK   C 820×1180 (hoch): Antippen „Zurücknehmen“: ship.take genau einmal — [["act","ship.take",{"pos":[-2,20,6],"itemId":"item.crop.potato","count":1}]]
+OK   C 820×1180 (hoch): Kiste „Bestellen“ (zu teuer): Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":80,"t":311.78125,"r":740,"b":896.21875,"w":660,"h":584.4375},"sm":[],"ov":[],"clipped":[]}
+OK   C 820×1180 (hoch): Antippen „Bestellen“: order.place genau einmal — [["act","order.place",{"pos":[-2,20,6],"itemId":"item.seed.pumpkin","count":1}]]
+OK   C 820×1180 (hoch): Antippen „Fertig“ schließt die Tafel — [["panelClose"]]
+OK   C 820×1180 (hoch): Inventar: „Essen“ sichtbar und ≥ 44 × 44 im Bild, keine Überdeckung, kein Text abgeschnitten — {"eatBtn":{"l":141,"t":970.78125,"r":292.953125,"b":1014.78125,"w":151.953125,"h":44,"full":{"l":141,"t":970.78125,"r":292.953125,"b":1014.78125,"w":151.953125,"h":44},"act":"use","key":"use:item.food.soup:","text":"Essen +30 Energie"},"ovInv":[],"clipped":[]}
+OK   C 820×1180 (hoch): Antippen „Essen“: onUse genau einmal — [["use","item.food.soup"]]
+OK   C 390×844 (handy): Energie, Münzen, Datum, Hinweis und „die andere liegt“ sichtbar, ganz im Bild, Text nicht abgeschnitten — {"missing":[],"outside":[],"clipped":[]}
+OK   C 390×844 (handy): keine neue Anzeige überdeckt Uhr, Sicherungsstand, Schrittanzeige, Meldung, Fadenkreuz, Leiste oder Touch-Flächen — []
+OK   C 390×844 (handy): Meldung und Schrittanzeige überdecken nichts — []
+OK   C 390×844 (handy): Hinweis bei Touch: Flächenname „Benutzen“ statt Taste — {"kbd":false,"ctl":true,"text":"Benutzen Schlafen"}
+OK   C 390×844 (handy): Ruhe: Karte überdeckt weder Anzeigen noch Touch-Flächen, „Aufstehen“ ≥ 44 × 44, kein Text abgeschnitten — {"restCover":[],"wake":{"l":133.296875,"t":417.3203125,"r":256.6875,"b":461.3203125,"w":123.390625,"h":44},"card":{"l":25,"t":226.4609375,"r":365,"b":482.3203125,"w":340,"h":255.859375}}
+OK   C 390×844 (handy): Antippen „Aufstehen“: onWake genau einmal, keine Aktion — [["wake"]]
+OK   C 390×844 (handy): in Ruhe: Wischen mit dem Steuerknüppel meldet Bewegung an die Sitzung — [["move",{"right":0,"forward":0.078,"jump":false}],["move",{"right":0,"forward":0.318,"jump":false}],["move",{"right":0,"forward":0.559,"jump":false}],["move",{"right":0,"forward":0.8,"jump":false}]]
+OK   C 390×844 (handy): Morgenkarte ganz im Bild, Knopf ≥ 44 × 44, kein Text abgeschnitten — {"box":{"l":16,"t":236.5,"r":374,"b":635.5,"w":358,"h":399},"clipped":[]}
+OK   C 390×844 (handy): Antippen „Los geht’s“ schließt die Morgenkarte ohne Aktion — []
+OK   C 390×844 (handy): Herd mit gesperrtem Rezept: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":16,"t":92.34375,"r":374,"b":779.65625,"w":358,"h":687.3125},"sm":[],"ov":[],"clipped":[]}
+OK   C 390×844 (handy): Herd, Möhrensuppe × 2: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":16,"t":140.015625,"r":374,"b":731.984375,"w":358,"h":591.96875},"sm":[],"ov":[],"clipped":[]}
+OK   C 390×844 (handy): Antippen „2× herstellen“: craft.make genau einmal — [["act","craft.make",{"recipeId":"recipe.soup","pos":[3,20,-4],"count":2}]]
+OK   C 390×844 (handy): Fass mit laufendem Auftrag: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":16,"t":156.71875,"r":374,"b":715.265625,"w":358,"h":558.546875},"sm":[],"ov":[],"clipped":[]}
+OK   C 390×844 (handy): Kiste „Abholen“: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":16,"t":252.78125,"r":374,"b":619.21875,"w":358,"h":366.4375},"sm":[],"ov":[],"clipped":[]}
+OK   C 390×844 (handy): Antippen „Alles abholen“: order.collect genau einmal — [["act","order.collect",{"pos":[-2,20,6]}]]
+OK   C 390×844 (handy): Kiste „Verkaufen“: Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":16,"t":44,"r":374,"b":828,"w":358,"h":784},"sm":[],"ov":[],"clipped":[]}
+OK   C 390×844 (handy): Antippen „In die Kiste“: ship.put genau einmal — [["act","ship.put",{"pos":[-2,20,6],"itemId":"item.food.soup","count":1}]]
+OK   C 390×844 (handy): Antippen „Zurücknehmen“: ship.take genau einmal — [["act","ship.take",{"pos":[-2,20,6],"itemId":"item.crop.potato","count":1}]]
+OK   C 390×844 (handy): Kiste „Bestellen“ (zu teuer): Tafel ganz im Bild, alle Flächen ≥ 44 × 44, keine Überdeckung, kein Text abgeschnitten — {"box":{"l":16,"t":44,"r":374,"b":828,"w":358,"h":784},"sm":[],"ov":[],"clipped":[]}
+OK   C 390×844 (handy): Antippen „Bestellen“: order.place genau einmal — [["act","order.place",{"pos":[-2,20,6],"itemId":"item.seed.pumpkin","count":1}]]
+OK   C 390×844 (handy): Antippen „Fertig“ schließt die Tafel — [["panelClose"]]
+OK   C 390×844 (handy): Inventar: „Essen“ sichtbar und ≥ 44 × 44 im Bild, keine Überdeckung, kein Text abgeschnitten — {"eatBtn":{"l":33,"t":715,"r":184.953125,"b":759,"w":151.953125,"h":44,"full":{"l":33,"t":715,"r":184.953125,"b":759,"w":151.953125,"h":44},"act":"use","key":"use:item.food.soup:","text":"Essen +30 Energie"},"ovInv":[],"clipped":[]}
+OK   C 390×844 (handy): Antippen „Essen“: onUse genau einmal — [["use","item.food.soup"]]
+     Bildschirmfotos: a-anzeigen-hinweis.jpg (30 KB), a-morgen.jpg (42 KB), a-ruhe.jpg (40 KB), a-inventar-essen.jpg (60 KB), b-herd.jpg (47 KB), b-fass.jpg (46 KB), b-kiste-abholen.jpg (38 KB), b-kiste-verkaufen.jpg (63 KB), b-kiste-bestellen.jpg (59 KB), c-quer-hud.jpg (62 KB), c-quer-ruhe.jpg (54 KB), c-quer-morgen.jpg (59 KB), c-quer-herd-gesperrt.jpg (76 KB), c-quer-herd.jpg (69 KB), c-quer-fass.jpg (68 KB), c-quer-kiste-abholen.jpg (60 KB), c-quer-kiste-verkaufen.jpg (85 KB), c-quer-kiste-bestellen.jpg (79 KB), c-quer-inventar.jpg (75 KB), c-hoch-hud.jpg (61 KB), c-hoch-ruhe.jpg (53 KB), c-hoch-morgen.jpg (58 KB), c-hoch-herd-gesperrt.jpg (75 KB), c-hoch-herd.jpg (69 KB), c-hoch-fass.jpg (66 KB), c-hoch-kiste-abholen.jpg (61 KB), c-hoch-kiste-verkaufen.jpg (84 KB), c-hoch-kiste-bestellen.jpg (81 KB), c-hoch-inventar.jpg (80 KB), c-handy-hud.jpg (48 KB), c-handy-ruhe.jpg (35 KB), c-handy-morgen.jpg (38 KB), c-handy-herd-gesperrt.jpg (47 KB), c-handy-herd.jpg (43 KB), c-handy-fass.jpg (41 KB), c-handy-kiste-abholen.jpg (37 KB), c-handy-kiste-verkaufen.jpg (45 KB), c-handy-kiste-bestellen.jpg (44 KB), c-handy-inventar.jpg (41 KB)
+Konsole: nichts Unerwartetes
+== 154 bestanden, 0 fehlgeschlagen

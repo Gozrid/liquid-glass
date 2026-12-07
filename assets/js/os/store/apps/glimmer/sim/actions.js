@@ -55,7 +55,7 @@
 // formRules (eingefroren): form.place nach Freischaltung; die Partie ergänzt sie zu baseRules.
 // Hilfen für Regeln: isCell, inReach, actorInCell, checkTarget, blockDef, hasFields, AIR (aus sim/building.js), REASONS
 
-import { stepActor, MAX_DT } from './movement.js';
+import { stepActor, tempoOf, MAX_DT } from './movement.js';
 import { inventoryOf, inventoryRecord, isBar } from './inventory.js';
 import { isCell, hasFields, buildingRules } from './building.js';
 import { figureRules, restRules } from './clock.js';
@@ -275,7 +275,7 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     const h = Number.isFinite(dt) && dt > 0 ? Math.min(dt, MAX_DT) : 1 / cfg.tickRate;
     for (const id of Object.keys(live.actors).sort()) {
       const input = inputs && Object.hasOwn(inputs, id) ? inputs[id] : null;
-      const next = stepActor(world, physics, live.actors[id], motionOf(id), input, h);
+      const next = stepActor(world, physics, live.actors[id], motionOf(id), input, h, tempoOf(S.records, id, live.tick));   // 7G: Tempostärke
       live.actors[id] = next.actor;
       motion[id] = next.motion;
     }

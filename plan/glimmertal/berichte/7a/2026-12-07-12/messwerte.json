@@ -1,0 +1,797 @@
+{
+  "address": "http://127.0.0.1:8042",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "scenes": [
+    "7k",
+    "7f",
+    "7n",
+    "7b",
+    "7g",
+    "7m"
+  ],
+  "sounds": [
+    {
+      "label": "„Friedlich“ aus",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen workbench",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Werkbank gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen weapon.staff",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Treffer am Wächter",
+      "names": [
+        "story.strike"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "„Friedlich“ an",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "„Friedlich“ aus",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Schlag",
+      "delta": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "gone": false
+    },
+    {
+      "label": "Schlag",
+      "delta": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "gone": true
+    },
+    {
+      "label": "Wiederbeleben mit dem Faden",
+      "names": [
+        "combat.revive"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Aufwachen",
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "„Friedlich“ an",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen workbench",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Werkbank gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen plaster.yellow",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen chair",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen clock",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Herstellen candle",
+      "names": [
+        "craft.make"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "gelber Putz gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Stuhl gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Kerze gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Uhr gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Tisch gesetzt",
+      "names": [
+        "block.set"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Goldtee am Tisch",
+      "names": [
+        "food.eat"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Kohlrouladen am selben Tisch",
+      "names": [
+        "food.eat"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Markierung setzen",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Markierung umbenennen",
+      "names": [
+        "ui.tap"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Kanne füllen („Kanne füllen“)",
+      "names": [
+        "can.fill"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Hacken („Hacken“)",
+      "names": [
+        "farm.till"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Hacken („Hacken“)",
+      "names": [
+        "farm.till"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Hacken („Hacken“)",
+      "names": [
+        "farm.till"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Radieschen säen („Säen · Radieschensaat“)",
+      "names": [
+        "farm.sow"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Kirschsetzling setzen („Säen · Kirschsetzling“)",
+      "names": [
+        "farm.sow"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Glimmerbeere säen („Säen · Glimmerbeersaat“)",
+      "names": [
+        "farm.sow"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Radieschen düngen („Düngen · Radieschen“)",
+      "names": [
+        "farm.fertilize"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Glimmerbeere düngen („Düngen · Glimmerbeere“)",
+      "names": [
+        "farm.fertilize"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Gießen („Gießen“)",
+      "names": [
+        "farm.water"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Gießen („Gießen“)",
+      "names": [
+        "farm.water"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Gießen („Gießen“)",
+      "names": [
+        "farm.water"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Radieschen ernten („Ernten · Radieschen“)",
+      "names": [
+        "farm.harvest"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Gießen („Gießen“)",
+      "names": [
+        "farm.water"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Gießen („Gießen“)",
+      "names": [
+        "farm.water"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Glimmerwesen aufnehmen („Anbieten · Glimmerbeere für Funkelfuchs“)",
+      "names": [
+        "pet.adopt"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Glimmerwesen streicheln (die andere) („Streicheln · Funkelfuchs“)",
+      "names": [
+        "pet.pet"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    },
+    {
+      "label": "Mitbringsel nehmen („Mitbringsel nehmen · Rhabarbersaat“)",
+      "names": [
+        "farm.harvest"
+      ],
+      "delta": [
+        1,
+        1
+      ]
+    }
+  ],
+  "steps": [
+    "Szene 7k",
+    "Schlag 0: kein Ergebnis",
+    "Szene 7n",
+    "Szene 7n-dorf",
+    "Szene 7b",
+    "Szene 7g",
+    "Szene 7m",
+    "Szene 7f",
+    "Gießen -8,19,37: heute schon nass (Feld nass am Tag 1)",
+    "Gießen -8,19,41: heute schon nass (Feld nass am Tag 1)",
+    "Gießen -10,19,39: heute schon nass (Feld nass am Tag 1)",
+    "Gießen -8,19,37: {\"u\":{\"kind\":\"farm.sow\",\"payload\":{\"pos\":[-8,19,37],\"itemId\":\"item.seed.carrot\"},\"verb\":\"Säen\",\"what\":\"Möhrensaat\"},\"hit\":[-8,19,37]}"
+  ],
+  "chromium": "159.0.8154.6",
+  "played7k": [
+    {
+      "block.set": 1,
+      "block.remove": 0,
+      "farm.till": 0,
+      "farm.sow": 0,
+      "farm.water": 0,
+      "farm.harvest": 0,
+      "can.fill": 0,
+      "animal.chicken": 0,
+      "animal.goat": 0,
+      "animal.cow": 0,
+      "animal.sheep": 0,
+      "animal.feed": 0,
+      "hive.collect": 0,
+      "craft.make": 2,
+      "food.eat": 0,
+      "ship.put": 0,
+      "coins": 0,
+      "rest": 0,
+      "morning": 0,
+      "thread.hold": 0,
+      "thread.release": 0,
+      "gesture": 0,
+      "reject": 0,
+      "ui.tap": 6,
+      "step": 52,
+      "rain": 0,
+      "water": 2,
+      "village.talk": 0,
+      "shop.buy": 0,
+      "village.gift": 0,
+      "village.quest": 0,
+      "village.festival": 0,
+      "story.agree": 0,
+      "story.step": 0,
+      "story.chapter": 0,
+      "story.gift": 0,
+      "story.strike": 1,
+      "story.solve": 0,
+      "gift.form": 0,
+      "gift.water": 0,
+      "gift.stone": 0,
+      "gift.light": 0,
+      "blueprint.copy": 0,
+      "blueprint.place": 0,
+      "balloon": 0,
+      "cache.open": 0,
+      "lore.read": 0,
+      "combat.hit": 1,
+      "combat.dispel": 1,
+      "combat.touch": 8,
+      "combat.fall": 2,
+      "combat.revive": 1,
+      "combat.wake": 1,
+      "farm.fertilize": 0,
+      "pet.adopt": 0,
+      "pet.pet": 0
+    },
+    {
+      "block.set": 1,
+      "block.remove": 0,
+      "farm.till": 0,
+      "farm.sow": 0,
+      "farm.water": 0,
+      "farm.harvest": 0,
+      "can.fill": 0,
+      "animal.chicken": 0,
+      "animal.goat": 0,
+      "animal.cow": 0,
+      "animal.sheep": 0,
+      "animal.feed": 0,
+      "hive.collect": 0,
+      "craft.make": 2,
+      "food.eat": 0,
+      "ship.put": 0,
+      "coins": 0,
+      "rest": 0,
+      "morning": 0,
+      "thread.hold": 0,
+      "thread.release": 0,
+      "gesture": 0,
+      "reject": 0,
+      "ui.tap": 6,
+      "step": 48,
+      "rain": 0,
+      "water": 2,
+      "village.talk": 0,
+      "shop.buy": 0,
+      "village.gift": 0,
+      "village.quest": 0,
+      "village.festival": 0,
+      "story.agree": 0,
+      "story.step": 0,
+      "story.chapter": 0,
+      "story.gift": 0,
+      "story.strike": 1,
+      "story.solve": 0,
+      "gift.form": 0,
+      "gift.water": 0,
+      "gift.stone": 0,
+      "gift.light": 0,
+      "blueprint.copy": 0,
+      "blueprint.place": 0,
+      "balloon": 0,
+      "cache.open": 0,
+      "lore.read": 0,
+      "combat.hit": 1,
+      "combat.dispel": 1,
+      "combat.touch": 8,
+      "combat.fall": 2,
+      "combat.revive": 1,
+      "combat.wake": 1,
+      "farm.fertilize": 0,
+      "pet.adopt": 0,
+      "pet.pet": 0
+    }
+  ],
+  "clock10": {
+    "rate": [
+      1.9995001249687576,
+      1.9993252277367561
+    ],
+    "labels": [
+      "06:16",
+      "06:16"
+    ]
+  },
+  "buff7g": {
+    "pill": {
+      "glimBuff": "",
+      "kind": "light",
+      "left": "240",
+      "text": "Eigenes Licht · 4:00"
+    },
+    "buffs": [
+      {
+        "kind": "light",
+        "until": 18243
+      },
+      {
+        "kind": "light",
+        "until": 18243
+      }
+    ],
+    "meals": {
+      "p-16262d0a0c5z4v": {
+        "day": 1,
+        "shared": 1,
+        "table": "-5,20,34",
+        "tick": 13443
+      },
+      "p-206w481k0m5m6s": {
+        "day": 1,
+        "shared": 1,
+        "table": "-5,20,34",
+        "tick": 13457
+      }
+    }
+  },
+  "map7m": {
+    "seenBytes": 96,
+    "marks": [
+      {
+        "by": "p-16262d0a0c5z4v",
+        "id": "m83",
+        "name": "Pilze am Bach",
+        "pos": [
+          -15,
+          20,
+          3
+        ],
+        "tick": 6227
+      }
+    ]
+  },
+  "beds": {
+    "radishCell": [
+      -8,
+      19,
+      37
+    ],
+    "treeCell": [
+      -8,
+      19,
+      41
+    ],
+    "glowCell": [
+      -10,
+      19,
+      39
+    ]
+  },
+  "played7f": [
+    {
+      "block.set": 0,
+      "block.remove": 0,
+      "farm.till": 3,
+      "farm.sow": 3,
+      "farm.water": 5,
+      "farm.harvest": 2,
+      "can.fill": 1,
+      "animal.chicken": 0,
+      "animal.goat": 0,
+      "animal.cow": 0,
+      "animal.sheep": 0,
+      "animal.feed": 0,
+      "hive.collect": 0,
+      "craft.make": 0,
+      "food.eat": 0,
+      "ship.put": 0,
+      "coins": 0,
+      "rest": 0,
+      "morning": 4,
+      "thread.hold": 0,
+      "thread.release": 0,
+      "gesture": 0,
+      "reject": 0,
+      "ui.tap": 5,
+      "step": 23,
+      "rain": 1,
+      "water": 1,
+      "village.talk": 0,
+      "shop.buy": 0,
+      "village.gift": 0,
+      "village.quest": 0,
+      "village.festival": 0,
+      "story.agree": 0,
+      "story.step": 0,
+      "story.chapter": 0,
+      "story.gift": 0,
+      "story.strike": 0,
+      "story.solve": 0,
+      "gift.form": 0,
+      "gift.water": 0,
+      "gift.stone": 0,
+      "gift.light": 0,
+      "blueprint.copy": 0,
+      "blueprint.place": 0,
+      "balloon": 0,
+      "cache.open": 0,
+      "lore.read": 0,
+      "combat.hit": 0,
+      "combat.dispel": 0,
+      "combat.touch": 0,
+      "combat.fall": 0,
+      "combat.revive": 0,
+      "combat.wake": 0,
+      "farm.fertilize": 2,
+      "pet.adopt": 1,
+      "pet.pet": 1
+    },
+    {
+      "block.set": 0,
+      "block.remove": 0,
+      "farm.till": 3,
+      "farm.sow": 3,
+      "farm.water": 5,
+      "farm.harvest": 2,
+      "can.fill": 1,
+      "animal.chicken": 0,
+      "animal.goat": 0,
+      "animal.cow": 0,
+      "animal.sheep": 0,
+      "animal.feed": 0,
+      "hive.collect": 0,
+      "craft.make": 0,
+      "food.eat": 0,
+      "ship.put": 0,
+      "coins": 0,
+      "rest": 0,
+      "morning": 4,
+      "thread.hold": 0,
+      "thread.release": 0,
+      "gesture": 0,
+      "reject": 0,
+      "ui.tap": 5,
+      "step": 27,
+      "rain": 1,
+      "water": 1,
+      "village.talk": 0,
+      "shop.buy": 0,
+      "village.gift": 0,
+      "village.quest": 0,
+      "village.festival": 0,
+      "story.agree": 0,
+      "story.step": 0,
+      "story.chapter": 0,
+      "story.gift": 0,
+      "story.strike": 0,
+      "story.solve": 0,
+      "gift.form": 0,
+      "gift.water": 0,
+      "gift.stone": 0,
+      "gift.light": 0,
+      "blueprint.copy": 0,
+      "blueprint.place": 0,
+      "balloon": 0,
+      "cache.open": 0,
+      "lore.read": 0,
+      "combat.hit": 0,
+      "combat.dispel": 0,
+      "combat.touch": 0,
+      "combat.fall": 0,
+      "combat.revive": 0,
+      "combat.wake": 0,
+      "farm.fertilize": 2,
+      "pet.adopt": 1,
+      "pet.pet": 1
+    }
+  ]
+}

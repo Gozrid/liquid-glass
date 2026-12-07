@@ -53,6 +53,7 @@ import { dayOf, energyOf, restore } from './clock.js';
 import { recipeLock, recipeOf, stationOf, stationBlock, buffOf } from '../content/recipes.js';
 import { itemDef } from '../content/items.js';
 import { eyeOf } from './movement.js';
+import { friendRecipeLock } from './village.js';   // 7M: Rezepte, die erst die Freundschaft öffnet
 
 export { buffOf };
 export const SHARED_WINDOW = 600;
@@ -121,7 +122,7 @@ export const craftRules = Object.freeze({
     if (!Number.isSafeInteger(count) || count < 1 || count > MAX_COUNT) return INVALID;
     const recipe = recipeOf(payload.recipeId);
     if (!recipe || recipe.days) return { reject: 'unknown_recipe' };
-    if (recipeLock(recipe.id, ctx.state.records)) return { reject: 'recipe_locked' };
+    if (recipeLock(recipe.id, ctx.state.records) || friendRecipeLock(recipe.id, ctx.state.records)) return { reject: 'recipe_locked' };
     if (recipe.station !== null && !(aimed && atStation(ctx, payload.pos, recipe.station))) return { reject: 'no_station' };
     const left = takeAll(inventoryOf(ctx.state, actorId), recipe.in, count);
     if (!left) return { reject: 'no_material' };

@@ -1,0 +1,7 @@
+GLIMMER_URL=http://127.0.0.1:8042 node plan/glimmertal/tests/browser/6fin.mjs
+Node v26.14.0 · Chromium 159.0.8154.6 · Headless · je ein frischer Browserkontext
+OK   regular · Ballon, Aufstieg, Harfen, Wächter, Krone, Abspann, Fahrten und Rollentausch
+OK   peaceful · Ballon, Aufstieg, Harfen, Wächter, Krone, Abspann, Fahrten und Rollentausch
+OK   Identischer Abschluss beider Spielweisen
+Konsole: nichts Unerwartetes
+== 3 bestanden, 0 fehlgeschlagen

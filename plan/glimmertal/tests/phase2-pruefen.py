@@ -32,7 +32,7 @@ if args.phase in {'5', '6', '7'}:
 if args.phase in {'6', '7'}:
     gates.extend(['6fin', '6d', '6u', '6p', '6i'])
 if args.phase == '7':
-    gates.extend(['7t', '7w', '7k', '7f', '7n', '7b', '7m'])
+    gates.extend(['7t', '7w', '7k', '7f', '7n', '7b', '7m', '7a'])
 selected = args.pruefungen or gates
 if args.lauf in {'.', '..'} or Path(args.lauf).name != args.lauf or any(g not in gates for g in selected):
     parser.error('Ungültige Laufkennung oder unbekannte Prüfung')
