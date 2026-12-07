@@ -1,0 +1,2611 @@
+{
+  "base": "http://127.0.0.1:8033",
+  "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7b",
+  "when": "2026-12-07T13:33:11.182Z",
+  "newBlocks": 73,
+  "atlas": {
+    "alt": {
+      "blocks": 44,
+      "layers": 78,
+      "size": 16,
+      "bytes": 79872,
+      "atlasMs": 2.2,
+      "startMs": 16.5
+    },
+    "vor7b": {
+      "blocks": 54,
+      "layers": 100,
+      "size": 16,
+      "bytes": 102400,
+      "atlasMs": 2.4,
+      "startMs": 11.7
+    },
+    "neu": {
+      "blocks": 127,
+      "layers": 195,
+      "size": 16,
+      "bytes": 199680,
+      "atlasMs": 5.6,
+      "startMs": 14.5
+    },
+    "maxLayers": 2048,
+    "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)"
+  },
+  "families": {
+    "wool": {
+      "day": {
+        "min": 19.3,
+        "pair": "wool_purple/wool_blue",
+        "colors": {
+          "wool": [
+            167,
+            164,
+            154
+          ],
+          "wool_yellow": [
+            166,
+            138,
+            49
+          ],
+          "wool_orange": [
+            161,
+            92,
+            37
+          ],
+          "wool_red": [
+            138,
+            44,
+            39
+          ],
+          "wool_pink": [
+            165,
+            103,
+            119
+          ],
+          "wool_purple": [
+            90,
+            58,
+            108
+          ],
+          "wool_blue": [
+            45,
+            73,
+            127
+          ],
+          "wool_mint": [
+            65,
+            131,
+            119
+          ],
+          "wool_green": [
+            61,
+            103,
+            47
+          ],
+          "wool_brown": [
+            87,
+            59,
+            39
+          ]
+        }
+      },
+      "night": {
+        "min": 15.6,
+        "pair": "wool_mint/wool_green",
+        "colors": {
+          "wool": [
+            158,
+            130,
+            87
+          ],
+          "wool_yellow": [
+            157,
+            110,
+            28
+          ],
+          "wool_orange": [
+            152,
+            73,
+            21
+          ],
+          "wool_red": [
+            130,
+            35,
+            22
+          ],
+          "wool_pink": [
+            156,
+            82,
+            68
+          ],
+          "wool_purple": [
+            85,
+            46,
+            61
+          ],
+          "wool_blue": [
+            43,
+            58,
+            72
+          ],
+          "wool_mint": [
+            61,
+            104,
+            67
+          ],
+          "wool_green": [
+            57,
+            82,
+            26
+          ],
+          "wool_brown": [
+            83,
+            47,
+            22
+          ]
+        }
+      }
+    },
+    "plaster": {
+      "day": {
+        "min": 12.8,
+        "pair": "plaster_purple/plaster_blue",
+        "colors": {
+          "plaster": [
+            161,
+            157,
+            145
+          ],
+          "plaster_yellow": [
+            167,
+            156,
+            90
+          ],
+          "plaster_orange": [
+            167,
+            116,
+            75
+          ],
+          "plaster_red": [
+            141,
+            70,
+            59
+          ],
+          "plaster_pink": [
+            169,
+            122,
+            141
+          ],
+          "plaster_purple": [
+            128,
+            112,
+            138
+          ],
+          "plaster_blue": [
+            107,
+            125,
+            149
+          ],
+          "plaster_mint": [
+            107,
+            149,
+            147
+          ],
+          "plaster_green": [
+            129,
+            144,
+            81
+          ],
+          "plaster_brown": [
+            127,
+            105,
+            80
+          ]
+        }
+      },
+      "night": {
+        "min": 13.9,
+        "pair": "plaster_purple/plaster_blue",
+        "colors": {
+          "plaster": [
+            152,
+            124,
+            82
+          ],
+          "plaster_yellow": [
+            158,
+            124,
+            51
+          ],
+          "plaster_orange": [
+            158,
+            92,
+            42
+          ],
+          "plaster_red": [
+            133,
+            56,
+            33
+          ],
+          "plaster_pink": [
+            160,
+            97,
+            80
+          ],
+          "plaster_purple": [
+            121,
+            89,
+            78
+          ],
+          "plaster_blue": [
+            101,
+            99,
+            85
+          ],
+          "plaster_mint": [
+            102,
+            118,
+            84
+          ],
+          "plaster_green": [
+            121,
+            115,
+            46
+          ],
+          "plaster_brown": [
+            121,
+            83,
+            45
+          ]
+        }
+      }
+    },
+    "shingle": {
+      "day": {
+        "min": 13.6,
+        "pair": "shingle_purple/shingle_blue",
+        "colors": {
+          "shingle": [
+            93,
+            87,
+            77
+          ],
+          "shingle_yellow": [
+            119,
+            96,
+            35
+          ],
+          "shingle_orange": [
+            115,
+            62,
+            28
+          ],
+          "shingle_red": [
+            87,
+            31,
+            27
+          ],
+          "shingle_pink": [
+            134,
+            81,
+            97
+          ],
+          "shingle_purple": [
+            59,
+            39,
+            74
+          ],
+          "shingle_blue": [
+            31,
+            48,
+            80
+          ],
+          "shingle_mint": [
+            42,
+            97,
+            95
+          ],
+          "shingle_green": [
+            49,
+            70,
+            28
+          ],
+          "shingle_brown": [
+            58,
+            36,
+            24
+          ]
+        }
+      },
+      "night": {
+        "min": 15.4,
+        "pair": "shingle_purple/shingle_blue",
+        "colors": {
+          "shingle": [
+            88,
+            69,
+            44
+          ],
+          "shingle_yellow": [
+            113,
+            76,
+            20
+          ],
+          "shingle_orange": [
+            109,
+            49,
+            16
+          ],
+          "shingle_red": [
+            82,
+            24,
+            15
+          ],
+          "shingle_pink": [
+            126,
+            64,
+            55
+          ],
+          "shingle_purple": [
+            55,
+            31,
+            42
+          ],
+          "shingle_blue": [
+            30,
+            38,
+            45
+          ],
+          "shingle_mint": [
+            40,
+            77,
+            54
+          ],
+          "shingle_green": [
+            47,
+            55,
+            16
+          ],
+          "shingle_brown": [
+            55,
+            29,
+            14
+          ]
+        }
+      }
+    }
+  },
+  "nightMinOther": {
+    "min": 3.1,
+    "pair": "lattice/stool",
+    "others": 43
+  },
+  "wall": [
+    {
+      "tag": "day",
+      "id": "candle",
+      "changed": 0.312,
+      "rgb": [
+        137,
+        139,
+        113
+      ],
+      "std": 61.2,
+      "hot": 0.065,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "lampion",
+      "changed": 0.903,
+      "rgb": [
+        206,
+        114,
+        76
+      ],
+      "std": 19,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "torch",
+      "changed": 0.191,
+      "rgb": [
+        86,
+        88,
+        56
+      ],
+      "std": 31.1,
+      "hot": 0.014,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "floor_lamp",
+      "changed": 0.452,
+      "rgb": [
+        148,
+        147,
+        92
+      ],
+      "std": 52.4,
+      "hot": 0.213,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "star",
+      "changed": 0.378,
+      "rgb": [
+        191,
+        185,
+        128
+      ],
+      "std": 61,
+      "hot": 0.309,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "fireplace",
+      "changed": 0.916,
+      "rgb": [
+        99,
+        83,
+        65
+      ],
+      "std": 71.4,
+      "hot": 0.061,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "chandelier",
+      "changed": 0.416,
+      "rgb": [
+        129,
+        108,
+        66
+      ],
+      "std": 38.3,
+      "hot": 0.075,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "lamp_post",
+      "changed": 0.44,
+      "rgb": [
+        115,
+        119,
+        88
+      ],
+      "std": 65.5,
+      "hot": 0.187,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "clay",
+      "changed": 1,
+      "rgb": [
+        107,
+        80,
+        58
+      ],
+      "std": 9.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "moss",
+      "changed": 0.93,
+      "rgb": [
+        86,
+        69,
+        45
+      ],
+      "std": 7.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "pebbles",
+      "changed": 0.884,
+      "rgb": [
+        113,
+        107,
+        98
+      ],
+      "std": 30,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "mulch",
+      "changed": 0.995,
+      "rgb": [
+        44,
+        27,
+        19
+      ],
+      "std": 8.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "chair",
+      "changed": 0.645,
+      "rgb": [
+        94,
+        83,
+        65
+      ],
+      "std": 11.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "stool",
+      "changed": 0.554,
+      "rgb": [
+        100,
+        88,
+        77
+      ],
+      "std": 9.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "settle",
+      "changed": 0.577,
+      "rgb": [
+        94,
+        72,
+        55
+      ],
+      "std": 13.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "armchair",
+      "changed": 0.949,
+      "rgb": [
+        108,
+        40,
+        44
+      ],
+      "std": 3.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shelf",
+      "changed": 0.983,
+      "rgb": [
+        79,
+        61,
+        51
+      ],
+      "std": 28.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plank_dark",
+      "changed": 1,
+      "rgb": [
+        70,
+        48,
+        32
+      ],
+      "std": 9.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plank_light",
+      "changed": 1,
+      "rgb": [
+        128,
+        109,
+        80
+      ],
+      "std": 25.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "parquet",
+      "changed": 1,
+      "rgb": [
+        114,
+        86,
+        56
+      ],
+      "std": 21.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "beam",
+      "changed": 1,
+      "rgb": [
+        44,
+        31,
+        21
+      ],
+      "std": 2.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "timber",
+      "changed": 1,
+      "rgb": [
+        124,
+        114,
+        99
+      ],
+      "std": 53.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "slate",
+      "changed": 0.914,
+      "rgb": [
+        47,
+        53,
+        64
+      ],
+      "std": 10.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "copper_roof",
+      "changed": 0.987,
+      "rgb": [
+        78,
+        100,
+        82
+      ],
+      "std": 17.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "stone_brick",
+      "changed": 0.59,
+      "rgb": [
+        104,
+        101,
+        96
+      ],
+      "std": 14.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "paving",
+      "changed": 0.652,
+      "rgb": [
+        76,
+        69,
+        63
+      ],
+      "std": 17.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shingle",
+      "changed": 0.732,
+      "rgb": [
+        93,
+        87,
+        77
+      ],
+      "std": 17.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shingle_yellow",
+      "changed": 0.998,
+      "rgb": [
+        119,
+        96,
+        35
+      ],
+      "std": 18.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shingle_orange",
+      "changed": 1,
+      "rgb": [
+        115,
+        62,
+        28
+      ],
+      "std": 14.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shingle_red",
+      "changed": 1,
+      "rgb": [
+        87,
+        31,
+        27
+      ],
+      "std": 8.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shingle_pink",
+      "changed": 1,
+      "rgb": [
+        134,
+        81,
+        97
+      ],
+      "std": 17.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shingle_purple",
+      "changed": 1,
+      "rgb": [
+        59,
+        39,
+        74
+      ],
+      "std": 9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shingle_blue",
+      "changed": 1,
+      "rgb": [
+        31,
+        48,
+        80
+      ],
+      "std": 9.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shingle_mint",
+      "changed": 1,
+      "rgb": [
+        42,
+        97,
+        95
+      ],
+      "std": 17,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shingle_green",
+      "changed": 1,
+      "rgb": [
+        49,
+        70,
+        28
+      ],
+      "std": 12.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plaster",
+      "changed": 1,
+      "rgb": [
+        161,
+        157,
+        145
+      ],
+      "std": 4.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plaster_yellow",
+      "changed": 1,
+      "rgb": [
+        167,
+        156,
+        90
+      ],
+      "std": 4.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plaster_orange",
+      "changed": 1,
+      "rgb": [
+        167,
+        116,
+        75
+      ],
+      "std": 3.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plaster_red",
+      "changed": 1,
+      "rgb": [
+        141,
+        70,
+        59
+      ],
+      "std": 2.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plaster_pink",
+      "changed": 1,
+      "rgb": [
+        169,
+        122,
+        141
+      ],
+      "std": 4.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plaster_purple",
+      "changed": 1,
+      "rgb": [
+        128,
+        112,
+        138
+      ],
+      "std": 3.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plaster_blue",
+      "changed": 1,
+      "rgb": [
+        107,
+        125,
+        149
+      ],
+      "std": 3.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plaster_mint",
+      "changed": 1,
+      "rgb": [
+        107,
+        149,
+        147
+      ],
+      "std": 3.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plaster_green",
+      "changed": 1,
+      "rgb": [
+        129,
+        144,
+        81
+      ],
+      "std": 4.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "wool",
+      "changed": 1,
+      "rgb": [
+        167,
+        164,
+        154
+      ],
+      "std": 14.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "wool_yellow",
+      "changed": 1,
+      "rgb": [
+        166,
+        138,
+        49
+      ],
+      "std": 13.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "wool_orange",
+      "changed": 1,
+      "rgb": [
+        161,
+        92,
+        37
+      ],
+      "std": 9.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "wool_red",
+      "changed": 1,
+      "rgb": [
+        138,
+        44,
+        39
+      ],
+      "std": 5.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "wool_pink",
+      "changed": 1,
+      "rgb": [
+        165,
+        103,
+        119
+      ],
+      "std": 11.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "wool_purple",
+      "changed": 1,
+      "rgb": [
+        90,
+        58,
+        108
+      ],
+      "std": 6.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "wool_blue",
+      "changed": 1,
+      "rgb": [
+        45,
+        73,
+        127
+      ],
+      "std": 6.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "wool_mint",
+      "changed": 1,
+      "rgb": [
+        65,
+        131,
+        119
+      ],
+      "std": 11.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "wool_green",
+      "changed": 1,
+      "rgb": [
+        61,
+        103,
+        47
+      ],
+      "std": 8.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "cupboard",
+      "changed": 0.951,
+      "rgb": [
+        103,
+        73,
+        45
+      ],
+      "std": 21.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "dresser",
+      "changed": 1,
+      "rgb": [
+        115,
+        80,
+        51
+      ],
+      "std": 15.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "clock",
+      "changed": 0.957,
+      "rgb": [
+        122,
+        108,
+        85
+      ],
+      "std": 62.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "painting",
+      "changed": 1,
+      "rgb": [
+        126,
+        139,
+        114
+      ],
+      "std": 26.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "tapestry",
+      "changed": 1,
+      "rgb": [
+        86,
+        55,
+        68
+      ],
+      "std": 31.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "mirror",
+      "changed": 0.999,
+      "rgb": [
+        132,
+        141,
+        149
+      ],
+      "std": 16.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "flowerpot",
+      "changed": 0.843,
+      "rgb": [
+        86,
+        91,
+        57
+      ],
+      "std": 17.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "planter",
+      "changed": 0.808,
+      "rgb": [
+        81,
+        80,
+        47
+      ],
+      "std": 9.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "tiled_stove",
+      "changed": 0.952,
+      "rgb": [
+        124,
+        127,
+        84
+      ],
+      "std": 33.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "flagstone",
+      "changed": 0.838,
+      "rgb": [
+        109,
+        104,
+        95
+      ],
+      "std": 15.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "sandstone",
+      "changed": 1,
+      "rgb": [
+        146,
+        128,
+        94
+      ],
+      "std": 13.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "tiles",
+      "changed": 1,
+      "rgb": [
+        141,
+        142,
+        141
+      ],
+      "std": 33.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "casement",
+      "changed": 1,
+      "rgb": [
+        109,
+        96,
+        84
+      ],
+      "std": 20.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "glass_lead",
+      "changed": 0.966,
+      "rgb": [
+        83,
+        87,
+        84
+      ],
+      "std": 29.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "stained",
+      "changed": 1,
+      "rgb": [
+        86,
+        89,
+        78
+      ],
+      "std": 32.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "lattice",
+      "changed": 0.458,
+      "rgb": [
+        106,
+        93,
+        80
+      ],
+      "std": 9.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "cobble_moss",
+      "changed": 0.775,
+      "rgb": [
+        61,
+        67,
+        55
+      ],
+      "std": 15.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "shingle_brown",
+      "changed": 0.998,
+      "rgb": [
+        58,
+        36,
+        24
+      ],
+      "std": 8.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "plaster_brown",
+      "changed": 0.999,
+      "rgb": [
+        127,
+        105,
+        80
+      ],
+      "std": 3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "day",
+      "id": "wool_brown",
+      "changed": 0.777,
+      "rgb": [
+        87,
+        59,
+        39
+      ],
+      "std": 6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "candle",
+      "changed": 0.312,
+      "rgb": [
+        137,
+        134,
+        99
+      ],
+      "std": 61.9,
+      "hot": 0.065,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "lampion",
+      "changed": 0.903,
+      "rgb": [
+        206,
+        114,
+        76
+      ],
+      "std": 19,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "torch",
+      "changed": 0.164,
+      "rgb": [
+        86,
+        85,
+        43
+      ],
+      "std": 29.8,
+      "hot": 0.014,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "floor_lamp",
+      "changed": 0.452,
+      "rgb": [
+        148,
+        146,
+        84
+      ],
+      "std": 53.4,
+      "hot": 0.213,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "star",
+      "changed": 0.378,
+      "rgb": [
+        191,
+        184,
+        123
+      ],
+      "std": 62.1,
+      "hot": 0.309,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "fireplace",
+      "changed": 0.874,
+      "rgb": [
+        99,
+        83,
+        65
+      ],
+      "std": 71.4,
+      "hot": 0.061,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "chandelier",
+      "changed": 0.416,
+      "rgb": [
+        129,
+        108,
+        60
+      ],
+      "std": 38.7,
+      "hot": 0.075,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "lamp_post",
+      "changed": 0.467,
+      "rgb": [
+        115,
+        119,
+        84
+      ],
+      "std": 65.6,
+      "hot": 0.187,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "clay",
+      "changed": 1,
+      "rgb": [
+        101,
+        63,
+        33
+      ],
+      "std": 7.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "moss",
+      "changed": 0.91,
+      "rgb": [
+        81,
+        55,
+        25
+      ],
+      "std": 6.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "pebbles",
+      "changed": 0.852,
+      "rgb": [
+        107,
+        85,
+        55
+      ],
+      "std": 24.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "mulch",
+      "changed": 0.998,
+      "rgb": [
+        42,
+        22,
+        11
+      ],
+      "std": 7.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "chair",
+      "changed": 0.645,
+      "rgb": [
+        90,
+        69,
+        39
+      ],
+      "std": 9.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "stool",
+      "changed": 0.554,
+      "rgb": [
+        97,
+        73,
+        46
+      ],
+      "std": 6.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "settle",
+      "changed": 0.577,
+      "rgb": [
+        90,
+        62,
+        35
+      ],
+      "std": 10.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "armchair",
+      "changed": 0.949,
+      "rgb": [
+        105,
+        33,
+        26
+      ],
+      "std": 3.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shelf",
+      "changed": 0.997,
+      "rgb": [
+        75,
+        49,
+        29
+      ],
+      "std": 23.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plank_dark",
+      "changed": 1,
+      "rgb": [
+        66,
+        38,
+        18
+      ],
+      "std": 8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plank_light",
+      "changed": 0.99,
+      "rgb": [
+        121,
+        87,
+        45
+      ],
+      "std": 20.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "parquet",
+      "changed": 1,
+      "rgb": [
+        107,
+        68,
+        32
+      ],
+      "std": 17.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "beam",
+      "changed": 1,
+      "rgb": [
+        42,
+        24,
+        12
+      ],
+      "std": 1.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "timber",
+      "changed": 1,
+      "rgb": [
+        117,
+        90,
+        56
+      ],
+      "std": 43.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "slate",
+      "changed": 0.919,
+      "rgb": [
+        45,
+        42,
+        36
+      ],
+      "std": 8.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "copper_roof",
+      "changed": 0.897,
+      "rgb": [
+        73,
+        79,
+        46
+      ],
+      "std": 14.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "stone_brick",
+      "changed": 0.488,
+      "rgb": [
+        98,
+        80,
+        54
+      ],
+      "std": 12.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "paving",
+      "changed": 0.594,
+      "rgb": [
+        72,
+        55,
+        36
+      ],
+      "std": 14.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shingle",
+      "changed": 0.612,
+      "rgb": [
+        88,
+        69,
+        44
+      ],
+      "std": 14.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shingle_yellow",
+      "changed": 1,
+      "rgb": [
+        113,
+        76,
+        20
+      ],
+      "std": 15.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shingle_orange",
+      "changed": 1,
+      "rgb": [
+        109,
+        49,
+        16
+      ],
+      "std": 12.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shingle_red",
+      "changed": 1,
+      "rgb": [
+        82,
+        24,
+        15
+      ],
+      "std": 7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shingle_pink",
+      "changed": 1,
+      "rgb": [
+        126,
+        64,
+        55
+      ],
+      "std": 14.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shingle_purple",
+      "changed": 0.982,
+      "rgb": [
+        55,
+        31,
+        42
+      ],
+      "std": 7.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shingle_blue",
+      "changed": 1,
+      "rgb": [
+        30,
+        38,
+        45
+      ],
+      "std": 7.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shingle_mint",
+      "changed": 1,
+      "rgb": [
+        40,
+        77,
+        54
+      ],
+      "std": 13.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shingle_green",
+      "changed": 1,
+      "rgb": [
+        47,
+        55,
+        16
+      ],
+      "std": 9.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plaster",
+      "changed": 1,
+      "rgb": [
+        152,
+        124,
+        82
+      ],
+      "std": 3.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plaster_yellow",
+      "changed": 1,
+      "rgb": [
+        158,
+        124,
+        51
+      ],
+      "std": 3.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plaster_orange",
+      "changed": 1,
+      "rgb": [
+        158,
+        92,
+        42
+      ],
+      "std": 3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plaster_red",
+      "changed": 1,
+      "rgb": [
+        133,
+        56,
+        33
+      ],
+      "std": 2.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plaster_pink",
+      "changed": 1,
+      "rgb": [
+        160,
+        97,
+        80
+      ],
+      "std": 4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plaster_purple",
+      "changed": 1,
+      "rgb": [
+        121,
+        89,
+        78
+      ],
+      "std": 3.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plaster_blue",
+      "changed": 1,
+      "rgb": [
+        101,
+        99,
+        85
+      ],
+      "std": 3.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plaster_mint",
+      "changed": 1,
+      "rgb": [
+        102,
+        118,
+        84
+      ],
+      "std": 3.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plaster_green",
+      "changed": 1,
+      "rgb": [
+        121,
+        115,
+        46
+      ],
+      "std": 3.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "wool",
+      "changed": 1,
+      "rgb": [
+        158,
+        130,
+        87
+      ],
+      "std": 12,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "wool_yellow",
+      "changed": 1,
+      "rgb": [
+        157,
+        110,
+        28
+      ],
+      "std": 10.8,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "wool_orange",
+      "changed": 1,
+      "rgb": [
+        152,
+        73,
+        21
+      ],
+      "std": 7.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "wool_red",
+      "changed": 1,
+      "rgb": [
+        130,
+        35,
+        22
+      ],
+      "std": 4.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "wool_pink",
+      "changed": 1,
+      "rgb": [
+        156,
+        82,
+        68
+      ],
+      "std": 9.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "wool_purple",
+      "changed": 0.991,
+      "rgb": [
+        85,
+        46,
+        61
+      ],
+      "std": 5.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "wool_blue",
+      "changed": 1,
+      "rgb": [
+        43,
+        58,
+        72
+      ],
+      "std": 5.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "wool_mint",
+      "changed": 1,
+      "rgb": [
+        61,
+        104,
+        67
+      ],
+      "std": 9.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "wool_green",
+      "changed": 1,
+      "rgb": [
+        57,
+        82,
+        26
+      ],
+      "std": 6.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "cupboard",
+      "changed": 0.921,
+      "rgb": [
+        97,
+        58,
+        25
+      ],
+      "std": 17.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "dresser",
+      "changed": 1,
+      "rgb": [
+        109,
+        64,
+        29
+      ],
+      "std": 12.9,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "clock",
+      "changed": 0.991,
+      "rgb": [
+        115,
+        86,
+        49
+      ],
+      "std": 50.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "painting",
+      "changed": 1,
+      "rgb": [
+        119,
+        110,
+        64
+      ],
+      "std": 21.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "tapestry",
+      "changed": 1,
+      "rgb": [
+        81,
+        44,
+        38
+      ],
+      "std": 25.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "mirror",
+      "changed": 1,
+      "rgb": [
+        124,
+        112,
+        84
+      ],
+      "std": 13,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "flowerpot",
+      "changed": 0.843,
+      "rgb": [
+        81,
+        72,
+        32
+      ],
+      "std": 13.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "planter",
+      "changed": 0.806,
+      "rgb": [
+        77,
+        66,
+        28
+      ],
+      "std": 7.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "tiled_stove",
+      "changed": 1,
+      "rgb": [
+        121,
+        118,
+        71
+      ],
+      "std": 31.3,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "flagstone",
+      "changed": 0.84,
+      "rgb": [
+        103,
+        83,
+        54
+      ],
+      "std": 13.1,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "sandstone",
+      "changed": 1,
+      "rgb": [
+        138,
+        102,
+        53
+      ],
+      "std": 11.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "tiles",
+      "changed": 1,
+      "rgb": [
+        133,
+        113,
+        80
+      ],
+      "std": 28.2,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "casement",
+      "changed": 1,
+      "rgb": [
+        104,
+        78,
+        48
+      ],
+      "std": 17,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "glass_lead",
+      "changed": 0.966,
+      "rgb": [
+        80,
+        71,
+        49
+      ],
+      "std": 25.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "stained",
+      "changed": 1,
+      "rgb": [
+        83,
+        72,
+        45
+      ],
+      "std": 27.4,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "lattice",
+      "changed": 0.458,
+      "rgb": [
+        102,
+        75,
+        46
+      ],
+      "std": 7.7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "cobble_moss",
+      "changed": 0.834,
+      "rgb": [
+        57,
+        53,
+        31
+      ],
+      "std": 12.6,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "shingle_brown",
+      "changed": 1,
+      "rgb": [
+        55,
+        29,
+        14
+      ],
+      "std": 7,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "plaster_brown",
+      "changed": 1,
+      "rgb": [
+        121,
+        83,
+        45
+      ],
+      "std": 2.5,
+      "hot": 0,
+      "px": 1425
+    },
+    {
+      "tag": "night",
+      "id": "wool_brown",
+      "changed": 0.844,
+      "rgb": [
+        83,
+        47,
+        22
+      ],
+      "std": 4.9,
+      "hot": 0,
+      "px": 1425
+    }
+  ],
+  "lanes": [
+    {
+      "id": "tiled_stove",
+      "light": 6,
+      "lit": 4,
+      "profile": [
+        41,
+        45,
+        28,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "candle",
+      "light": 8,
+      "lit": 6,
+      "profile": [
+        83,
+        74,
+        60,
+        46,
+        30,
+        10,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "lampion",
+      "light": 10,
+      "lit": 8,
+      "profile": [
+        107,
+        102,
+        90,
+        76,
+        64,
+        47,
+        30,
+        11,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "torch",
+      "light": 11,
+      "lit": 9,
+      "profile": [
+        118,
+        114,
+        103,
+        92,
+        79,
+        64,
+        48,
+        30,
+        12,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "floor_lamp",
+      "light": 12,
+      "lit": 10,
+      "profile": [
+        127,
+        125,
+        114,
+        105,
+        94,
+        80,
+        65,
+        49,
+        30,
+        12,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "star",
+      "light": 12,
+      "lit": 10,
+      "profile": [
+        127,
+        125,
+        115,
+        105,
+        94,
+        80,
+        66,
+        49,
+        30,
+        12,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "fireplace",
+      "light": 13,
+      "lit": 11,
+      "profile": [
+        118,
+        131,
+        122,
+        116,
+        105,
+        93,
+        80,
+        65,
+        49,
+        30,
+        11,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "chandelier",
+      "light": 14,
+      "lit": 12,
+      "profile": [
+        136,
+        136,
+        129,
+        122,
+        115,
+        104,
+        94,
+        79,
+        65,
+        49,
+        30,
+        12,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "lamp_post",
+      "light": 15,
+      "lit": 13,
+      "profile": [
+        135,
+        137,
+        132,
+        128,
+        120,
+        111,
+        102,
+        90,
+        79,
+        64,
+        47,
+        30,
+        10,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "lantern",
+      "light": 14,
+      "lit": 12,
+      "profile": [
+        115,
+        128,
+        122,
+        117,
+        108,
+        99,
+        88,
+        76,
+        62,
+        46,
+        29,
+        11,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "room": {
+    "darkNight": 32.462121271724705,
+    "litNight": 89.53373441916307,
+    "night": {
+      "time": "23:00",
+      "part": "Nacht",
+      "day": 3,
+      "season": "spring",
+      "dayOfSeason": 3,
+      "year": 1,
+      "text": "23:00 Uhr, Nacht · Tag 3 · 3. Frühling, Jahr 1"
+    },
+    "text": {
+      "night": "Pendeluhr: 23:00 Uhr, Nacht · Tag 3 · 3. Frühling, Jahr 1"
+    },
+    "dayText": "Pendeluhr: 14:20 Uhr, Nachmittag · Tag 3 · 3. Frühling, Jahr 1"
+  },
+  "groups": [
+    {
+      "id": "nature",
+      "name": "Natur",
+      "count": 4
+    },
+    {
+      "id": "build",
+      "name": "Baustoff",
+      "count": 17
+    },
+    {
+      "id": "color",
+      "name": "Farbe",
+      "count": 30
+    },
+    {
+      "id": "furniture",
+      "name": "Möbel",
+      "count": 14
+    },
+    {
+      "id": "light",
+      "name": "Licht",
+      "count": 8
+    }
+  ],
+  "otherGroups": [
+    "former_stone→nature",
+    "former_cache→nature",
+    "former_cache_open→nature",
+    "inscription→nature",
+    "wild_poppy→nature",
+    "wild_bluebell→nature",
+    "wild_daisy→nature",
+    "wild_thyme→nature",
+    "wild_sorrel→nature",
+    "wild_fern→nature"
+  ]
+}

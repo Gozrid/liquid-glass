@@ -1,0 +1,305 @@
+<!doctype html>
+<!-- 7B · Baustoffe und Möbel — Paket-Testseite. Lädt die Produktionsmodule über relative Pfade; gesteuert von browser/7b.mjs.
+     Die Szenen sind echte Welten aus world/chunks.js (Generator 0, Spieleränderungen) mit echtem Licht aus world/light.js,
+     gezeichnet vom echten Renderer. window.T bietet: create(blocks?), build(edits), waitIdle(), shot(szene), region, quadRect,
+     project, luma, Szenen (wall, lanes, room), icons(ids), clock(tick), measure(). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7B Testseite</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; background: #1d2128; color: #ddd; font: 13px system-ui, sans-serif; }
+  #c { display: block; width: 1200px; height: 680px; }
+  #state { position: absolute; left: 8px; top: 8px; }
+  #clock { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); padding: 8px 16px; border-radius: 10px;
+    background: rgba(28, 24, 20, .82); color: #f6e7c8; font: 600 16px system-ui, sans-serif; display: none; }
+  #icons { display: none; padding: 12px; gap: 6px; grid-template-columns: repeat(8, 140px); }
+  #icons .cell { display: flex; align-items: center; gap: 6px; background: #2a2f38; border-radius: 6px; padding: 4px 6px; }
+  #icons .sw { width: 32px; height: 32px; flex: none; background: var(--c); border-radius: 4px; }
+  #icons .n { font-size: 11px; line-height: 1.2; }
+  #icons h3 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; color: #f0d8a8; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="state">lädt …</div>
+<div id="clock"></div>
+<div id="icons"></div>
+<script type="module">
+const R = '../../../../../assets/js/os/store/apps/glimmer/';
+const { createRenderer } = await import(`${R}render/renderer.js`);
+const { perspective, viewMatrix, mul } = await import(`${R}render/camera.js`);
+const { skyAt } = await import(`${R}render/sky.js`);
+const { buildAtlas } = await import(`${R}render/atlas.js`);
+const B = await import(`${R}content/blocks.js`);
+const { createWorld } = await import(`${R}world/chunks.js`);
+const { timeOf, calendarOf } = await import(`${R}sim/clock.js`);
+const { swatchStyle } = await import(`${R}ui/item-icons.js`);
+
+const blocks = B.createBlocks();
+const OLD_COUNT = B.BLOCKS.findIndex((d) => d.id === 'block.crown_glow') + 1;
+const oldBlocks = B.createBlocks(B.BLOCKS.slice(0, OLD_COUNT));
+const FIRST_7B = B.BLOCKS.findIndex((d, i) => i >= OLD_COUNT && d.group);
+const prevBlocks = B.createBlocks(B.BLOCKS.slice(0, FIRST_7B));
+const canvas = document.getElementById('c');
+const W = 1200, H = 680;
+const META = { seed: 7, generator: 0, bounds: { min: [0, 0, 0], max: [64, 32, 64] } };
+
+// ---------- Welt und Renderer ----------
+let world = null;
+let shown = [];
+let jobSeq = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function build(edits) {
+  world = createWorld({ meta: META, places: [], blocks, edits });
+  for (const c of shown) T.r.dropChunk(c);
+  shown = [];
+  for (let cy = 0; cy < 2; cy++) for (let cz = 0; cz < 4; cz++) for (let cx = 0; cx < 4; cx++) {
+    shown.push([cx, cy, cz]);
+    T.r.submitChunk(world.meshInput([cx, cy, cz], ++jobSeq));
+  }
+  return shown.length;
+}
+async function waitIdle(timeout = 15000) {
+  const t0 = performance.now();
+  while (T.r.stats().pendingJobs > 0) { if (performance.now() - t0 > timeout) return false; await sleep(10); }
+  return true;
+}
+
+// ---------- Bildprobe (wie 2r.html) ----------
+const probe = document.createElement('canvas');
+const p2d = probe.getContext('2d', { willReadFrequently: true });
+function project(p, cam = T.cam) {
+  const w = canvas.width, h = canvas.height;
+  const vp = mul(perspective(cam.fovY || 1.2, w / h, 0.05, 168), viewMatrix(cam.eye, cam.yaw || 0, cam.pitch || 0));
+  const x = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12];
+  const y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
+  const ww = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+  return ww > 0 ? [(x / ww * 0.5 + 0.5) * w, (1 - (y / ww * 0.5 + 0.5)) * h] : null;
+}
+function grab(scene) {
+  return new Promise((resolve) => requestAnimationFrame(() => {
+    T.r.draw(scene);
+    probe.width = canvas.width; probe.height = canvas.height;
+    p2d.drawImage(canvas, 0, 0);
+    resolve({ px: p2d.getImageData(0, 0, probe.width, probe.height).data, w: probe.width, h: probe.height });
+  }));
+}
+const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+function region(img, [x0, y0, x1, y1]) {
+  const s = [0, 0, 0];
+  let n = 0, l1 = 0, l2 = 0;
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(img.h, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(img.w, Math.ceil(x1)); x++) {
+    const o = (y * img.w + x) * 4;
+    const l = luma([img.px[o], img.px[o + 1], img.px[o + 2]]);
+    s[0] += img.px[o]; s[1] += img.px[o + 1]; s[2] += img.px[o + 2]; l1 += l; l2 += l * l; n++;
+  }
+  const m = l1 / Math.max(1, n);
+  return { rgb: s.map((v) => Math.round(v / Math.max(1, n))), luma: m, std: Math.sqrt(Math.max(0, l2 / Math.max(1, n) - m * m)), n };
+}
+function diff(a, b, [x0, y0, x1, y1], tol = 30) {
+  let n = 0, d = 0;
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(a.h, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(a.w, Math.ceil(x1)); x++) {
+    const o = (y * a.w + x) * 4;
+    n++;
+    if (Math.abs(a.px[o] - b.px[o]) + Math.abs(a.px[o + 1] - b.px[o + 1]) + Math.abs(a.px[o + 2] - b.px[o + 2]) > tol) d++;
+  }
+  return d / Math.max(1, n);
+}
+/** Rechteck einer ebenen Fläche aus Weltpunkten, eingerückt. */
+function quadRect(pts, cam = T.cam, inset = 2) {
+  const ps = pts.map((p) => project(p, cam)).filter(Boolean);
+  if (!ps.length) return [0, 0, 0, 0];
+  return [Math.min(...ps.map((q) => q[0])) + inset, Math.min(...ps.map((q) => q[1])) + inset, Math.max(...ps.map((q) => q[0])) - inset, Math.max(...ps.map((q) => q[1])) - inset];
+}
+/** Vorderfläche (z = z + 1) der Zelle, mittlerer Ausschnitt a…b. */
+const frontRect = ([x, y, z], a = 0.2, b = 0.8) => quadRect([[x + a, y + a, z + 1], [x + b, y + a, z + 1], [x + a, y + b, z + 1], [x + b, y + b, z + 1]]);
+async function shot(scene) {
+  T.cam = scene.camera;
+  T.img = await grab(scene);
+  return T.r.stats();
+}
+
+// ---------- Szenen (als Spieleränderungen) ----------
+const put = (out, pos, blockId) => { out.push({ pos, blockId }); };
+function box(out, a, b, id) { for (let y = a[1]; y <= b[1]; y++) for (let z = a[2]; z <= b[2]; z++) for (let x = a[0]; x <= b[0]; x++) put(out, [x, y, z], id); }
+
+/** Musterwand: Zeilen (unten → oben) mit je bis zu 18 Arten, Abstand 2, vor einer Steinwand bei z = 19; Laternen in den Lücken.
+ *  rows: [[id…]…]. with = false lässt die Arten weg (leere Plätze). → { edits, slots: [{ id, pos }] } */
+function wall(rows, { with: withBlocks = true } = {}) {
+  const out = [];
+  box(out, [2, 0, 2], [50, 0, 40], 'block.grass');
+  box(out, [4, 1, 19], [46, 2 * rows.length + 1, 19], 'block.stone');
+  const slots = [];
+  rows.forEach((row, r) => row.forEach((id, i) => {
+    const pos = [8 + 2 * i, 1 + 2 * r, 20];
+    slots.push({ id, pos });
+    if (withBlocks) put(out, pos, id);
+  }));
+  for (let r = 0; r < rows.length; r++) for (let k = 0; k < 9; k++) put(out, [9 + 4 * k, 2 + 2 * r, 20], 'block.lantern');
+  return { edits: out, slots };
+}
+
+/** Lichtbahnen: je Lampe eine Bahn (3 breit, 22 lang) mit Kalkputzboden zwischen Wänden aus Bruchstein (4 hoch, über die Wand
+ *  reicht Licht erst nach 11 Schritten in die Nachbarbahn); Lampe in der Mitte bei z = 6. → { edits, lanes: [{ id, light, x, z0 }] } */
+function lanes(ids) {
+  const out = [];
+  const n = ids.length;
+  box(out, [2, 0, 2], [6 + 4 * n, 0, 30], 'block.stone');
+  const res = [];
+  for (let i = 0; i <= n; i++) box(out, [4 + 4 * i, 1, 4], [4 + 4 * i, 4, 28], 'block.cobble');
+  ids.forEach((id, i) => {
+    const x = 6 + 4 * i;
+    box(out, [x - 1, 0, 4], [x + 1, 0, 28], 'block.plaster');
+    box(out, [x - 1, 1, 4], [x + 1, 4, 4], 'block.cobble');
+    if (id) put(out, [x, 1, 6], id);
+    res.push({ id, light: id ? blocks.list[blocks.index[id]].light : 0, x, z0: 6 });
+  });
+  return { edits: out, lanes: res };
+}
+
+/** Eingerichtetes Zimmer (Puppenhaus: Vorderseite offen) mit Garten. lights = false lässt alle Leuchten weg. */
+function room({ lights = true } = {}) {
+  const out = [];
+  const L = (pos, id) => { if (lights) put(out, pos, id); };
+  box(out, [2, 0, 2], [30, 0, 30], 'block.grass');
+  // Boden, Teppich
+  box(out, [10, 0, 10], [18, 0, 16], 'block.parquet');
+  box(out, [12, 0, 12], [15, 0, 14], 'block.wool_red');
+  // Wände: Fachwerk an den Ecken, Putz dazwischen, Balken oben
+  box(out, [9, 1, 9], [19, 4, 9], 'block.plaster_yellow');
+  box(out, [9, 1, 10], [9, 4, 16], 'block.plaster_yellow');
+  box(out, [19, 1, 10], [19, 4, 16], 'block.plaster_yellow');
+  for (const [x, z] of [[9, 9], [19, 9], [9, 16], [19, 16], [14, 9]]) box(out, [x, 1, z], [x, 4, z], 'block.timber');
+  box(out, [9, 5, 9], [19, 5, 16], 'block.beam');
+  box(out, [8, 0, 9], [20, 0, 9], 'block.stone_brick');
+  // Fenster, Bild, Wandteppich, Spiegel in den Wänden
+  put(out, [11, 2, 9], 'block.casement'); put(out, [11, 3, 9], 'block.casement');
+  put(out, [17, 2, 9], 'block.glass_lead'); put(out, [17, 3, 9], 'block.glass_lead');
+  put(out, [9, 2, 13], 'block.casement'); put(out, [9, 3, 13], 'block.casement');
+  put(out, [19, 3, 13], 'block.stained');
+  put(out, [13, 3, 9], 'block.painting');
+  put(out, [15, 3, 9], 'block.tapestry');
+  put(out, [19, 2, 11], 'block.mirror');
+  // Dach: Schindeln, zur Mitte hin gestuft
+  for (let s = 0; s < 5; s++) box(out, [8, 6 + s, 8 + s], [20, 6 + s, 17 - s], s < 4 ? 'block.shingle_red' : 'block.beam');
+  // Möbel an der Rückwand
+  put(out, [10, 1, 10], 'block.shelf'); put(out, [10, 2, 10], 'block.shelf');
+  put(out, [12, 1, 10], 'block.cupboard');
+  put(out, [13, 1, 10], 'block.dresser'); L([13, 2, 10], 'block.candle');
+  put(out, [15, 1, 10], 'block.clock');
+  put(out, [16, 1, 10], 'block.tiled_stove'); put(out, [16, 2, 10], 'block.tiled_stove');
+  L([18, 1, 10], 'block.fireplace');
+  put(out, [18, 1, 15], 'block.flowerpot');
+  // Tisch mit Stühlen, Kerze; Sitzbank, Sessel mit Stehlampe
+  put(out, [13, 1, 13], 'block.table'); L([13, 2, 13], 'block.candle');
+  put(out, [12, 1, 13], 'block.chair'); put(out, [14, 1, 13], 'block.chair'); put(out, [13, 1, 14], 'block.stool');
+  put(out, [10, 1, 12], 'block.settle'); put(out, [10, 1, 13], 'block.settle');
+  put(out, [17, 1, 13], 'block.armchair'); L([18, 1, 12], 'block.floor_lamp');
+  put(out, [10, 1, 15], 'block.bed');
+  // Leuchten unter der Decke
+  L([14, 4, 12], 'block.chandelier');
+  L([11, 4, 15], 'block.lampion');
+  L([17, 4, 15], 'block.star');
+  // Garten vor dem Haus
+  box(out, [13, 0, 17], [15, 0, 26], 'block.paving');
+  box(out, [12, 0, 17], [12, 0, 26], 'block.pebbles');
+  box(out, [16, 0, 17], [16, 0, 26], 'block.pebbles');
+  box(out, [9, 0, 17], [11, 0, 19], 'block.mulch');
+  box(out, [17, 0, 17], [19, 0, 19], 'block.moss');
+  box(out, [5, 0, 12], [7, 0, 16], 'block.flagstone');
+  put(out, [9, 1, 17], 'block.planter'); put(out, [10, 1, 17], 'block.planter');
+  put(out, [19, 1, 17], 'block.flowerpot');
+  L([12, 1, 21], 'block.lamp_post'); L([12, 2, 21], 'block.lamp_post');
+  L([16, 1, 21], 'block.torch');
+  box(out, [20, 1, 18], [22, 1, 18], 'block.cobble_moss');
+  box(out, [21, 1, 19], [21, 2, 19], 'block.sandstone');
+  box(out, [5, 1, 18], [7, 1, 18], 'block.lattice');
+  box(out, [5, 0, 20], [8, 0, 23], 'block.clay');
+  put(out, [6, 1, 21], 'block.wool');
+  put(out, [24, 1, 12], 'block.copper_roof'); put(out, [24, 1, 13], 'block.slate'); put(out, [24, 1, 14], 'block.tiles');
+  put(out, [24, 1, 15], 'block.plank_light'); put(out, [24, 1, 16], 'block.plank_dark');
+  return out;
+}
+
+// ---------- Symbole und Uhr ----------
+function icons(groups) {
+  const host = document.getElementById('icons');
+  host.innerHTML = '';
+  const out = [];
+  for (const g of groups) {
+    const h = document.createElement('h3');
+    h.textContent = g.name;
+    host.append(h);
+    for (const id of g.ids) {
+      const def = blocks.list[blocks.index[id]];
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      const sw = document.createElement('span');
+      sw.className = 'sw';
+      const style = swatchStyle({ kind: 'block', id, color: def.color });
+      for (const [k, v] of Object.entries(style)) { if (k.startsWith('--')) sw.style.setProperty(k, v); else sw.style[k] = v; }
+      const n = document.createElement('span');
+      n.className = 'n';
+      n.textContent = def.name;
+      cell.append(sw, n);
+      host.append(cell);
+      out.push({ id, image: String(style.background || ''), name: def.name });
+    }
+  }
+  host.style.display = 'grid';
+  canvas.style.display = 'none';
+  return out;
+}
+function clock(tick) {
+  const t = timeOf(tick);
+  const reading = B.clockReading({ ...t, ...calendarOf(t.day) });
+  const el = document.getElementById('clock');
+  el.textContent = `Pendeluhr: ${reading.text}`;
+  el.style.display = 'block';
+  return { reading, minute: t.minute };
+}
+
+// ---------- Messwerte: Atlas und Anlaufzeit, alte gegen neue Palette ----------
+function median(xs) { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
+async function measure() {
+  const out = {};
+  for (const [name, pal] of [['alt', oldBlocks], ['vor7b', prevBlocks], ['neu', blocks]]) {
+    const times = [];
+    let atlas = null;
+    for (let i = 0; i < 7; i++) { const t0 = performance.now(); atlas = buildAtlas(pal); times.push(performance.now() - t0); }
+    const start = [];
+    for (let i = 0; i < 5; i++) {
+      T.r?.dispose();
+      const t0 = performance.now();
+      T.r = createRenderer(canvas, { blocks: pal });
+      T.r.resize(W, H, 1);
+      await grab({ camera: { eye: [0, 4, 8], yaw: 0, pitch: -0.3, fovY: 1.2 }, sky: skyAt(720), time: 1 });
+      start.push(performance.now() - t0);
+    }
+    out[name] = { blocks: pal.list.length, layers: atlas.layers, size: atlas.size, bytes: atlas.pixels.byteLength, atlasMs: +median(times).toFixed(2), startMs: +median(start).toFixed(1) };
+  }
+  const gl = canvas.getContext('webgl2');
+  out.maxLayers = gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS);
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  out.gl = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  T.r.dispose();
+  T.r = null;
+  return out;
+}
+
+const T = window.T = {
+  r: null, blocks, B, cam: null, img: null, OLD_COUNT, skyAt,
+  get world() { return world; },
+  create() { T.r?.dispose(); T.r = createRenderer(canvas, { blocks }); T.r.resize(W, H, 1); shown = []; return T.r.stats(); },
+  build, waitIdle, shot, grab, region, diff, quadRect, frontRect, project, luma, wall, lanes, room, icons, clock, measure,
+  showCanvas() { canvas.style.display = 'block'; document.getElementById('icons').style.display = 'none'; },
+  hideClock() { document.getElementById('clock').style.display = 'none'; },
+};
+document.getElementById('state').textContent = '';
+window.ready = true;
+</script>
+</body>
+</html>

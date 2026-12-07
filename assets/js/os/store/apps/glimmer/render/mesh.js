@@ -16,6 +16,7 @@
 //          renderer.setWater, die Flächen dahinter (Bachbett, Ufer) bleiben sichtbar.
 //   cut    Ausschnitt: durchsichtig für die Nachbarn, die eigenen Flächen landen aber im Teilnetz `opaque` und schreiben Tiefe
 //          (Zaun mit Lücken, Laub). Der Renderer verwirft dort Texel mit Deckkraft unter 0,5.
+//          CUT_STYLES nennt die Stile mit Ausschnitt: fence, leaves und seit 7B Rankgitter, Sitzmöbel, Topfpflanzen und Lampen.
 // padIndex(x, y, z) → Index im 18³-Feld · SIZE = 16 · PAD = 18
 //
 // Regeln: Luft (Index 0) und skip werden nie gezeichnet. Eine Fläche ist sichtbar, wenn der Nachbar durchsichtig ist und nicht
@@ -47,6 +48,9 @@ const ORD_NEG = [0, 3, 2, 1];
 
 export const padIndex = (x, y, z) => (x + 1) + PAD * ((z + 1) + PAD * (y + 1));
 
+/** Stile mit Ausschnitt (nur für durchsichtige Blöcke). 7B: Rankgitter, Sitzmöbel, Pflanzgefäße und Lampen (technik.md 16.7). */
+export const CUT_STYLES = new Set(['fence', 'leaves',
+  'lattice', 'chair', 'stool', 'settle', 'armchair', 'flowerpot', 'planter', 'candle', 'lampion', 'torch', 'floor_lamp', 'star', 'chandelier', 'lamp_post']);
 const cache = new WeakMap();
 const NONE = new Uint8Array(65536);
 const styleName = (def) => String(def?.style || String(def?.id || '').replace(/^block\./, ''));
@@ -63,8 +67,9 @@ export function materialsFrom(blocks) {
     if (def?.transparent) clear[i] = 1;
     const style = styleName(def);
     if (i > 0 && style === 'water') skip[i] = 1;
-    // Ausschnitt: Kacheln mit Lücken der Deckkraft 0 (Zaun, Laub, Wiesenpflanzen der Wildnis) zeichnet der deckende Durchgang
-    if (def?.transparent && (style === 'fence' || style === 'leaves' || style.startsWith('wild_'))) cut[i] = 1;
+    // Ausschnitt: Kacheln mit Lücken der Deckkraft 0 (Zaun, Laub, 7B-Möbel und -Lampen aus CUT_STYLES, Wiesenpflanzen der Wildnis)
+    // zeichnet der deckende Durchgang
+    if (def?.transparent && (CUT_STYLES.has(style) || style.startsWith('wild_'))) cut[i] = 1;
   });
   const out = { count: list.length, clear, skip, cut };
   if (blocks && typeof blocks === 'object') cache.set(blocks, out);
