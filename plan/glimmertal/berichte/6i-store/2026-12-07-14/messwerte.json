@@ -1,0 +1,106 @@
+{
+  "address": "http://127.0.0.1:8036",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "connections": [
+    378,
+    194
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        23,
+        -77.5
+      ],
+      "pos": [
+        0.500000000003198,
+        23,
+        -77.28000000000004
+      ],
+      "points": 34,
+      "ms": 35678
+    },
+    {
+      "role": "host",
+      "goal": [
+        2.5,
+        24,
+        -76.5
+      ],
+      "pos": [
+        2.3027515641344243,
+        23,
+        -76.57692688998769
+      ],
+      "points": 1,
+      "ms": 627
+    }
+  ],
+  "heads": [
+    {
+      "worldId": "w-0a2i1c424x0s07",
+      "rev": 0,
+      "hash": "551b952a045467aa2af7d2501d35c298002c83efd00851ba087e21b87b907475"
+    },
+    {
+      "worldId": "w-0a2i1c424x0s07",
+      "rev": 4,
+      "hash": "2ab580121e601b47f53c916951291470033495c19be211eb1c9ed9dfa0340962"
+    },
+    {
+      "worldId": "w-0a2i1c424x0s07",
+      "rev": 5,
+      "hash": "3003cb15b8f8a81499219dd27018dde9ea84716c080bb484259db4d8cc1d3cf7"
+    }
+  ],
+  "stations": {
+    "store": {
+      "version": "0.95",
+      "files": 91
+    },
+    "wildnis": {
+      "worldId": "w-0a2i1c424x0s07",
+      "seed": 2398479152,
+      "ruin": {
+        "x": 2,
+        "z": -79,
+        "f": 22,
+        "turn": 3,
+        "cache": [
+          0,
+          23,
+          -79
+        ],
+        "inscription": [
+          3,
+          24,
+          -77
+        ]
+      },
+      "loot": [
+        [
+          "item.wool",
+          1
+        ],
+        [
+          "item.seed.kale",
+          3
+        ]
+      ],
+      "loreId": "inschrift.01",
+      "found": "Gefunden: Wolle ×1 · Grünkohlsaat ×3",
+      "reading": "Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. Wir setzten den ersten Block, und der Nebel wich ein Stück. So begann das Formen.“"
+    }
+  },
+  "chromium": "159.0.8154.6",
+  "shots": [
+    "01-store.png",
+    "08-neue-welt.png",
+    "08-schatzkiste.png",
+    "08-inschrift.png",
+    "08-wieder-offen.png"
+  ]
+}
