@@ -76,7 +76,7 @@ import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inve
 import { spend, dayOf, calendarOf, timeOf, dayLengthOf } from './clock.js';
 import { eyeOf } from './movement.js';
 import { lightersOf } from '../content/thread.js';
-import { toolOf } from '../content/recipes.js';
+import { toolOf, effort, buffOf } from '../content/recipes.js';
 import { itemDef } from '../content/items.js';
 import {
   cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
@@ -100,6 +100,8 @@ const rec = (collection, id, value) => ({ collection, id, value });
 const fieldRecord = (pos, value) => rec('field', cellKey(pos), value);
 const blockAt = (ctx, pos) => ctx.world.getBlock(...pos);
 const today = (ctx) => dayOf(ctx.state);
+/** 7G: Stärke „Ausdauer“ halbiert die Kraft fürs Hacken und Gießen (effort, auf Viertel abgerundet). */
+const stamina = (ctx, actorId) => buffOf(ctx.state.records, actorId, ctx.state.clock.tick)?.kind === 'stamina';
 const seasonOf = (day) => calendarOf(day).season;
 const waterOf = (ctx) => ctx.water ?? null;
 const sortedKeys = (map) => Object.keys(map).sort();
@@ -153,7 +155,7 @@ export const farmRules = Object.freeze({
     if (why) return { reject: why };
     const ground = blockAt(ctx, pos);
     if ((ground !== GRASS && ground !== DIRT) || ctx.world.getBlock(pos[0], pos[1] + 1, pos[2]) !== AIR) return { reject: 'not_tillable' };
-    const energy = spend(ctx.state, actorId, toolOf(inventoryOf(ctx.state, actorId), 'hoe')?.energy ?? HAND_ENERGY);
+    const energy = spend(ctx.state, actorId, effort(toolOf(inventoryOf(ctx.state, actorId), 'hoe')?.energy ?? HAND_ENERGY, stamina(ctx, actorId)));
     if (!energy) return { reject: 'no_energy' };
     return {
       blocks: [{ pos: [...pos], blockId: SOIL }],
@@ -200,7 +202,7 @@ export const farmRules = Object.freeze({
     const water = recordsOf(ctx, 'can')[actorId]?.water ?? 0;
     if (!(water >= 1)) return { reject: 'no_water' };
     if (field.wet === day) return { reject: 'not_needed' };
-    const energy = spend(ctx.state, actorId, can.energy);
+    const energy = spend(ctx.state, actorId, effort(can.energy, stamina(ctx, actorId)));
     if (!energy) return { reject: 'no_energy' };
     return { records: [fieldRecord(pos, { ...field, wet: day }), rec('can', actorId, { water: water - 1 }), energy] };
   },

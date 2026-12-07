@@ -60,6 +60,8 @@
 //                               „Zu Hause aufwachen“ (onHome()) · [data-glim-down] data-self, data-left, data-wake; Knopf data-act="home".
 //                               self false: kleiner Hinweis bei der Uhr, dass die andere gefallen ist und der Faden sie holt
 //                               · [data-glim-partner] data-left.
+//   7G · Küche: setBuff({ kind, name, left } | null)   laufende Stärke eines Gerichts mit Restzeit left (Sekunden) unter Mut und
+//                               Energie, null blendet aus · [data-glim-buff] data-kind, data-left. Text aus buffText.
 //   onHome()   optional: „Zu Hause aufwachen“ gedrückt (die Sitzung sendet combat.wake)
 //   items      optional: (id) → ItemDef, Vorgabe itemDef aus content/items.js (Prüfungen reichen hier Ersatz für fehlende Nachbarn)
 //   dispose()  entfernt alle Elemente und Zeitgeber, mehrfach aufrufbar
@@ -68,6 +70,7 @@
 //   · LOW_ENERGY = 20 · HINT_NAME · hintKey(control) → 'Q' | 'Linksklick' | 'Rechtsklick' · SUMMARY_NOTES · noteText(note)
 //   · SUMMARY_TIME · thingDef(blocks, id, items?) → { id, name, color, kind, type, sell?, buy?, energy? } | null
 //   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) (auch für ui/panels.js)
+// buffText({ name, left }) → 'Flinke Füße · 2:05' (7G), ohne Stärke ''
 // reasonText(code, kind?) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · ACTION_REASONS · SAVE_TEXT
 // Freies Formen (15.3, 15.5), rein. Hand = { mode: 'copy', corners: [Zelle…] } | { mode: 'place', id, turn 0–3, mirror null|'x'|'z' }
 //   freeformHand(hand) → Hand · freeformNext(hand, event) → Hand (Ereignisse im Kommentar der Funktion)
@@ -211,6 +214,12 @@ export const ACTION_REASONS = Object.freeze({
   'look.set': Object.freeze({ locked: 'Dieses Stück habt ihr noch nicht.' }),
 });
 /** Deutscher Satz zu einer Ablehnung; mit kind gelten zuerst die Sätze dieser Aktion (ACTION_REASONS). */
+/** 7G: laufende Stärke mit Restzeit in Minuten und Sekunden. */
+export const buffText = (b) => {
+  if (!b || typeof b.name !== 'string' || !b.name) return '';
+  const left = Math.max(0, Math.ceil(Number(b.left) || 0));
+  return `${b.name} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+};
 export const reasonText = (code, kind = null) => (kind && ACTION_REASONS[kind]?.[code]) || REASONS[code] || String(code ?? '');
 
 // ---------- Hof: Kalender, Energie, Hinweis, Morgen (rein, 11.8) ----------
@@ -847,6 +856,11 @@ style('glimmer-hud', `
 @keyframes glim-hud-hit { 0% { box-shadow: 0 0 0 2px #ffd6a6, 0 0 22px rgba(255, 190, 120, .95); background: rgba(90, 50, 30, .9); } }
 .glim-hud-partner .glim-hud-ico { color: #ffcf5a; fill: currentColor; stroke: none; }
 .glim-hud-partner span { font-size: 12.5px; font-weight: 600; }
+.glim-hud-buff { gap: 7px; }
+.glim-hud-buff i { width: 10px; height: 10px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 8px rgba(255, 211, 107, .8); }
+.glim-hud-buff[data-kind="speed"] i { background: #8fe3a8; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 8px rgba(143, 227, 168, .8); }
+.glim-hud-buff[data-kind="stamina"] i { background: #ffb08a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 8px rgba(255, 176, 138, .8); }
+.glim-hud-buff span { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .glim-down { background: radial-gradient(120% 90% at 50% 42%, rgba(40, 24, 60, .35), rgba(14, 8, 30, .78)); }
 .glim-down .glim-rest-card { background: linear-gradient(180deg, rgba(52, 36, 82, .92), rgba(30, 40, 70, .92)); }
 .glim-hud.is-down .glim-hud-cross, .glim-hud.is-down .glim-hud-aim, .glim-hud.is-down .glim-hud-hint { visibility: hidden; }
@@ -1036,7 +1050,11 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const partnerText = h('span');
   const partner = h('div.glim-hud-pill.glim-hud-partner', { hidden: true, role: 'status', dataset: { glimPartner: '', left: '' } },
     icon('energy'), partnerText);
-  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, date), h('div.glim-hud-row', energy, courage, coins), journal, form, partner, wait, mode, save);
+  // 7G: laufende Stärke eines Gerichts mit Restzeit
+  const buffLabel = h('span');
+  const buff = h('div.glim-hud-pill.glim-hud-buff', { hidden: true, role: 'status', dataset: { glimBuff: '', kind: '', left: '' } }, h('i', { 'aria-hidden': 'true' }), buffLabel);
+  let buffKey = null;
+  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, date), h('div.glim-hud-row', energy, courage, coins), journal, form, partner, buff, wait, mode, save);
   const hintKbd = h('kbd');
   const hintCtl = h('span.glim-hud-hint-ctl', h('i', { 'aria-hidden': 'true' }), h('span'));
   const hintText = h('b');
@@ -1386,6 +1404,17 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       courage.setAttribute('aria-valuemax', String(max));
       courage.setAttribute('aria-valuenow', String(value));
       courage.setAttribute('aria-label', `Mut ${value} von ${max}`);
+    },
+    setBuff(b) {
+      if (gone) return;
+      const text = buffText(b);
+      const key = text ? `${b.kind}|${text}` : null;
+      if (key === buffKey) return;
+      buffKey = key;
+      buff.hidden = !text;
+      buff.dataset.kind = text ? String(b.kind ?? '') : '';
+      buff.dataset.left = text ? String(Math.max(0, Math.ceil(Number(b.left) || 0))) : '';
+      buffLabel.textContent = text;
     },
     setDown(d) {
       if (gone) return;

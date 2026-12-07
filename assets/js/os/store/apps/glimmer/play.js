@@ -93,6 +93,15 @@ import { playerNames } from './sim/village.js';
 import { addressText } from './content/people/index.js';
 // 7B · Baustoffe und Möbel
 import { clockReading } from './content/blocks.js';
+// 7G · Küche, Werkzeug, Vorkommen
+import { buffLight, buffOf } from './sim/crafting.js';
+import { BUFF_NAME } from './content/recipes.js';
+// 7M · Karte und Geschichte
+import { mapRules, createMapSystem, stoneGlow, storyPlace } from './sim/map.js';
+import { friendshipSystem, friendNews, friendRecipeLock } from './sim/village.js';
+import { createValleyMap } from './ui/journal.js';
+import { LORE } from './content/lore.js';
+import { wildSites } from './world/terrain.js';
 
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
 const POSE_JUMP = 8;            // Blöcke zwischen zwei Ständen, ab denen eine Figur als versetzt gilt (Ballonfahrt)
@@ -110,6 +119,8 @@ const PET_STEP = 0.05;           // 7F: Blöcke Weg, ab denen ein Glimmerwesen d
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
   'blueprint', 'cache', 'lore', 'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal',
   'world',                            // 7N: world.info trägt die Tageslänge (Uhr der Welt auf beiden Geräten)
+  'buff',                             // 7G: laufende Stärke eines Gerichts je Figur (Licht, Anzeige)
+  'mapSeen', 'mapMark',               // 7M: besuchte Flächen und Markierungen der Karte
   ...COMBAT_RECORDS, 'pet'];          // 7F: Glimmerwesen der Figuren
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
@@ -122,7 +133,7 @@ const FREEFORM = Object.freeze({ blueprintCells, blueprintNeed });   // Hilfen a
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
 const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...wildRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules,
-  ...combatRules, ...reviveRules, ...farmExtraRules };
+  ...combatRules, ...reviveRules, ...farmExtraRules, ...mapRules };
 // 7K: so lange nach dem Fallen steht die Figur von selbst zu Hause auf, wenn die Partnerin nicht helfen kann (Ticks)
 const WAKE_ALONE = 100;
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
@@ -198,7 +209,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   };
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory(RULES, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [contentSystem, daySystem, createCreatureSystem(), farmSystem, tradeSystem] : [], water,
+    systems: host ? [contentSystem, daySystem, createCreatureSystem(), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -276,6 +287,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Übernimmt die Datensätze eines Deltas und meldet, welche Sammlungen sich geändert haben. */
   function absorb(delta) {
     const touched = new Set();
+    const repBefore = (delta.records || []).some((r) => r.collection === 'villageReputation') ? { villageReputation: plain(rec.villageReputation) } : null;   // 7M
     for (const r of delta.records || []) {
       if (!MIRRORED.includes(r.collection)) continue;
       if (r.value === null) delete rec[r.collection][r.id]; else rec[r.collection][r.id] = plain(r.value);
@@ -292,6 +304,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (touched.has('blueprint')) { freeform = freeformNext(freeform, { type: 'sync', blueprints: rec.blueprint }); freeMarks.key = ''; }
     if (journal.isOpen() && ['story', 'ability', 'storySettings', 'inventory', 'villageQuest', 'blueprint'].some((name) => touched.has(name))) refreshJournal();
     if (touched.has('ledger')) morning();
+    mapAbsorb(delta, touched, repBefore);                    // 7M: Karte, Tagebuch, Neuigkeiten der Freundschaft
     if (touched.has('ability') && delta.records.some((r) => r.collection === 'ability' && r.id === 'formstab')) {
       hud.setStatus('Ihr habt den Formstab erhalten. Öffnet das Tagebuch, um damit zu bauen.');
     }
@@ -417,8 +430,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     names: Object.fromEntries(Object.keys(rec.look).map((id) => [id, nameOf(rec.look[id])])),   // 7N: Namen aus dem bestätigten Datensatz
   });
   const valleyBasket = anchor('himmelsinseln', 'korb-tal');
+  const valley = createValleyMap({ world, blocks, places });   // 7M: Geländebild der besuchten Flächen für die Karte
+  valley.update(rec);
   const journal = mountJournal(el, {
     blocks, helpers: FREEFORM, onFreeform,
+    map: valley,
     onCredits() { journal.close(); credits.play(creditsFor()); },
     onAct(kind, payload) { journalFeedback = ''; request(kind, payload); },
     onClose() { journal.close(); },
@@ -446,6 +462,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, target: journalTarget, anchors,
       feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful, freeform,
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
+      lore: wildSites(meta) ? LORE : null,                    // 7M: Inschriften nur in Welten mit Wildnis
     };
   }
   function refreshJournal() { journal.update(journalData()); }
@@ -492,7 +509,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     const station = panel.station ? { id: panel.station.id, name: panel.station.name, pos: [...panel.pos] } : null;
     const recipes = recipesAt(station ? station.id : null).map((recipe) => {
-      const locked = recipeLock(recipe.id, rec);
+      const locked = recipeLock(recipe.id, rec) || friendRecipeLock(recipe.id, rec);   // 7M: manche Rezepte öffnet die Freundschaft
       return locked ? { ...recipe, locked } : recipe;
     });
     const data = { station, recipes, inventory: plain(inventory()) };
@@ -846,6 +863,38 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function readClock() {
     const t = worldClock().timeOf(lastTick);
     hud.setStatus(clockReading({ ...t, ...calendarOf(t.day) }).text);
+  }
+
+  // ---------- 7G · Küche, Werkzeug, Vorkommen ----------
+  // Ein Gericht mit Stärke schreibt records.buff (gespiegelt). Tempo wirkt in der Simulation der Gastgeberin (sim/actions.js),
+  // Ausdauer in den Regeln (Graben, Hacken, Gießen), Licht als Punktlicht an der Figur (frame), die Anzeige mit Restzeit im HUD.
+  // Essen am Tisch: hof.js nennt den Tisch im Blick (food.eat mit pos). Ohne Kraft lehnt block.remove mit no_energy ab (HUD).
+  function buffFrame() {
+    const b = buffOf(rec, actorId, lastTick);
+    hud.setBuff(b ? { kind: b.kind, name: BUFF_NAME[b.kind] ?? '', left: (b.until - lastTick) / 20 } : null);
+  }
+
+  // ---------- 7M · Karte und Geschichte ----------
+  // Systeme map (besuchte Flächen) und friendship (Morgenhilfen) nur bei der Gastgeberin, Regeln mapRules, Sammlungen mapSeen
+  // und mapMark gespiegelt. Das Tagebuch zeigt die Karte mit dem Maler valley, die Inschriften in Welten mit Wildnis. Die
+  // Steinhälften an beiden Figuren leuchten nach ihrem Abstand (stoneGlow), stärker an Orten der Geschichte. Neue Freischaltungen
+  // durch den Ruf im Dorf meldet das HUD.
+  function mapAbsorb(delta, touched, repBefore) {
+    if (delta.blocks?.length) valley.changed(delta.blocks);
+    if (touched.has('mapSeen') || touched.has('villageReputation')) valley.update(rec);
+    if (journal.isOpen() && (touched.has('mapMark') || touched.has('mapSeen'))) refreshJournal();
+    if (repBefore) {
+      const news = friendNews(repBefore, rec);
+      if (news.length) hud.setStatus(news.map((u) => `Neu im Dorf: ${u.title}`).join(' · '));
+    }
+  }
+  function stoneOf(poses) {
+    const ids = Object.keys(poses);
+    if (ids.length !== 2) return {};
+    const [a, b] = ids.map((id) => poses[id].pos);
+    const distance = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const story = storyPlace(placeAt(places, (poses[actorId] ?? poses[ids[0]]).pos));
+    return { stone: stoneGlow({ distance, story }) };
   }
 
   function act(name) {
@@ -1240,11 +1289,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const mineHeld = heldOwn();
     const heldOf = (id, p) => (id === actorId ? mineHeld : p.held ?? null);
     // Die ausgeblendete eigene Figur bleibt in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
+    const stone = stoneOf(poses);
     const actors = Object.entries(poses).map(([id, p]) => ({
       id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
       look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
       hidden: id === actorId && hideSelf,
       ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}),
+      ...stone,                                                // 7M: Steinhälfte nach dem Abstand der beiden
     }));
     for (const person of people) {
       if (Math.hypot(person.pos[0] - me.pos[0], person.pos[2] - me.pos[2]) <= 40) {
@@ -1261,6 +1312,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       // 7K: die Glimmerlaterne ist kein Block, ihr Lichtkreis steht in CARRY_LIGHT
       const glow = defOf(held)?.light || (held && !defOf(held) ? CARRY_LIGHT[held] ?? 0 : 0);
       if (glow > 0) lights.push({ pos: [p.pos[0], p.pos[1] + HAND, p.pos[2]], radius: glow, strength: 1 });
+    }
+    // 7G: Stärke „Eigenes Licht“ an jeder Figur, die sie trägt (stärker als das schwache eigene Licht)
+    for (const [id, p] of Object.entries(poses)) {
+      const glow = buffLight(rec, id, lastTick);
+      if (glow) lights.push({ pos: [p.pos[0], p.pos[1] + HAND, p.pos[2]], ...glow });
     }
     for (const t of threads) lights.push({ pos: t.target, ...THREAD_LIGHT });
     const marks = targetMarks(ziel);
@@ -1312,6 +1368,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     stage.draw({ actors, marks, sky, lights, time: now / 1000, props, weather, season: date ? date.season : null });
     shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id), threads, marks: marks.map((m) => ({ kind: m.kind, pos: m.pos })), props, weather, season: date ? date.season : null };
     nameTagFrame(view, poses);                               // 7N: Name über der Partnerin
+    buffFrame();                                             // 7G: laufende Stärke im HUD
     // Klang: Hörposition, Schritte der eigenen Figur, Regen und Wasser als Dauerklang, Musik nach Ort und Zeit
     sounds.setListener(me.pos, look.yaw);
     const moved = lastOwn ? Math.hypot(me.pos[0] - lastOwn[0], me.pos[2] - lastOwn[2]) : 0;
@@ -1371,6 +1428,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       waiting.length = 0;
       hud.setPending(false);
       loadRecords(state);
+      valley.update(rec);                                    // 7M
       litKey = '';
       paintSlots();
       // Die Gegenstelle kann nach dem Abgleich eine neue Partie sein (nur ein Gerät hat neu geladen): Ihre Zähler für
@@ -1478,7 +1536,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
       offInput = null;
       el.removeEventListener('pointerdown', wake);
-      try { panels.dispose(); villagePanel.dispose(); journal.dispose(); credits.dispose(); nameTag.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
+      try { panels.dispose(); villagePanel.dispose(); journal.dispose(); valley.dispose(); credits.dispose(); nameTag.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
       try { sounds.dispose(); music.dispose(); audioContext?.close?.()?.catch?.(() => {}); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();

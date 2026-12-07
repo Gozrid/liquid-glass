@@ -64,7 +64,7 @@ test('7K · KIND_SOUND: jede Art aus combatRules und reviveRules, Klänge angeh�
 
 test('7K · play.js: Regeln, System der Gastgeberin, gespiegelte Sammlungen, Konfiguration', () => {
   assert.match(PLAY, /\.\.\.combatRules, \.\.\.reviveRules/);
-  assert.match(PLAY, /systems: host \? \[contentSystem, daySystem, createCreatureSystem\(\), farmSystem, tradeSystem\]/);
+  assert.match(PLAY, /systems: host \? \[contentSystem, daySystem, createCreatureSystem\(\), farmSystem, tradeSystem[,\]]/);
   assert.match(PLAY, /const COMBAT_RECORDS = \['creature', 'fight'\]/);
   assert.match(PLAY, /\.\.\.COMBAT_RECORDS[,\]]/);
   assert.match(PLAY, /creatures: creatureConfig\(\{ places, anchors \}\)/);
@@ -183,7 +183,7 @@ test('7F · KIND_SOUND: jede Art aus farmExtraRules, drei Klänge hinter denen a
 });
 
 test('7F · play.js: farmExtraRules, Sammlung pet, farmUseOf vor useOf, Saat nach sowSeasons', () => {
-  assert.match(PLAY, /\.\.\.reviveRules, \.\.\.farmExtraRules \}/);
+  assert.match(PLAY, /\.\.\.reviveRules, \.\.\.farmExtraRules[, ]/);
   assert.match(PLAY, /\.\.\.COMBAT_RECORDS, 'pet'\]/);
   const use = PLAY.slice(PLAY.indexOf('function useNow()'), PLAY.indexOf('function atFestival()'));
   assert.ok(use.indexOf('travelUse') < use.indexOf('wildUse') && use.indexOf('wildUse') < use.indexOf('farmUseOf') && use.indexOf('farmUseOf') < use.indexOf('useOf({'),
@@ -383,4 +383,89 @@ test('7N × 7F/7K · Nacht nach der Tageslänge der Welt: Glimmerwesen und Schat
   const run = party7f(state);
   const out = run.act(0, 'pet.adopt', { pos: bySlot(state)[0].pos.map(Math.floor).map((v, i) => (i === 1 ? v - 1 : v)) });
   assert.notEqual(out.result.reason, 'not_now', 'nachts bei Tageslänge 10');
+});
+
+// ---------------------------------------------------------------------------
+// 7G · Küche, Werkzeug, Vorkommen
+// ---------------------------------------------------------------------------
+const SRC = (file) => fs.readFileSync(path.join(APPS, 'glimmer', file), 'utf8');
+
+test('7G · Tempo in der Simulation, Stärke gespiegelt, eigenes Licht und Anzeige in der Partie', () => {
+  assert.match(SRC('sim/actions.js'), /stepActor\(world, physics, live\.actors\[id\], motionOf\(id\), input, h, tempoOf\(S\.records, id, live\.tick\)\)/);
+  const mirrored = PLAY.match(/const MIRRORED = \[([\s\S]*?)\];/)[1];
+  assert.match(mirrored, /'buff'/, 'buff gehört in MIRRORED');
+  assert.match(PLAY, /const glow = buffLight\(rec, id, lastTick\);/, 'Licht der Stärke je Figur');
+  assert.match(PLAY, /hud\.setBuff\(/);
+  assert.match(SRC('ui/hud.js'), /\n {4}setBuff\(b\) \{/, 'HUD: setBuff');
+});
+
+test('7G · HUD: Stärke mit Restzeit als Text, Ablehnung no_energy beim Abbauen hat einen Satz', async () => {
+  const hud = await import(mod('glimmer/ui/hud.js'));
+  assert.equal(hud.buffText({ kind: 'speed', name: 'Flinke Füße', left: 125 }), 'Flinke Füße · 2:05');
+  assert.equal(hud.buffText({ kind: 'light', name: 'Eigenes Licht', left: 9 }), 'Eigenes Licht · 0:09');
+  assert.equal(hud.buffText(null), '');
+  assert.notEqual(hud.reasonText('no_energy', 'block.remove'), 'no_energy');
+});
+
+test('7G · Ausdauer gilt auch für Hacke und Kanne (sim/farm.js), Essen am Tisch nennt den Tisch', async () => {
+  const farm = SRC('sim/farm.js');
+  assert.equal((farm.match(/spend\(ctx\.state, actorId, effort\(/g) || []).length, 2, 'Hacken und Gießen');
+  const { useOf } = await import(mod('glimmer/hof.js'));
+  const dish = 'item.food.mint_tea';
+  assert.deepEqual(useOf({ target: { hit: [3, 20, 4], blockId: 'block.table' }, held: dish }).payload, { itemId: dish, pos: [3, 20, 4] });
+  assert.deepEqual(useOf({ held: dish }).payload, { itemId: dish }, 'ohne Tisch wie bisher');
+});
+
+test('7G · Läden zeigen Angebote nach Jahreszeit und Finale (offerOpen in shopOffers)', async () => {
+  const { shopView } = await import(mod('glimmer/sim/trade.js'));
+  const C = await import(mod('glimmer/sim/clock.js'));
+  const village = { personAt: (id) => ({ id, pos: [0, 20, 0] }) };
+  const ctx = (day, records = {}) => ({ state: { records, clock: { tick: C.tickAt(day, 9, 0) } }, world: { inBounds: () => true },
+    actor: { pos: [0, 20, 0] }, config: { village, reach: 5 } });
+  const has = (view, id) => view.buy.some((o) => o.itemId === id);
+  assert.ok(has(shopView(ctx(1), 'rosweth'), 'item.seed.radish'), 'Frühling: Radieschen');
+  assert.ok(!has(shopView(ctx(15), 'rosweth'), 'item.seed.radish'), 'Sommer: keine Radieschen');
+  assert.ok(has(shopView(ctx(1), 'rosweth'), 'item.seed.carrot'), 'alte Angebote ohne Zusatz bleiben');
+  assert.ok(!has(shopView(ctx(5), 'fabius'), 'item.seed.glimmerberry'), 'vor dem Finale');
+  assert.ok(has(shopView(ctx(5, { story: { finale: { done: ['abspann'] } } }), 'fabius'), 'item.seed.glimmerberry'), 'nach dem Finale');
+});
+
+// ---------------------------------------------------------------------------
+// 7M · Karte und Geschichte
+// ---------------------------------------------------------------------------
+test('7M · KIND_SOUND: Markieren, Umbenennen, Entfernen leise mit ui.tap, auf beiden Geräten gleich; Systeme still', async () => {
+  const { mapRules } = await import(mod('glimmer/sim/map.js'));
+  for (const kind of Object.keys(mapRules)) assert.ok(Object.hasOwn(S.KIND_SOUND, kind), kind);
+  for (const id of ['sys.map', 'sys.friendship']) assert.equal(S.SYSTEM_SOUND[id], null, id);
+  const ctx = { world: { inBounds: () => true }, state: { rev: 4, records: {}, clock: { tick: 100 } } };
+  const delta = (out, actionId) => ({ rev: 5, cause: { actorId: 'a', actionId }, records: [...out.records, { collection: 'lastActions', id: 'a', value: { actionId, accepted: true } }] });
+  const mark = mapRules['map.mark'](ctx, { actorId: 'a', payload: { pos: [1, 20, 2], name: 'Pilze' } });
+  assert.equal(oneSound(delta(mark, 1), 'map.mark'), 'ui.tap');
+  ctx.state.records = { mapMark: { m5: mark.records[0].value } };
+  assert.equal(oneSound(delta(mapRules['map.rename'](ctx, { payload: { id: 'm5', name: 'Steinpilze' } }), 2), 'map.rename'), 'ui.tap');
+  assert.equal(oneSound(delta(mapRules['map.unmark'](ctx, { payload: { id: 'm5' } }), 3), 'map.unmark'), 'ui.tap');
+  assert.equal(S.soundOfDelta({ rev: 6, cause: 'sys.map', records: [{ collection: 'mapSeen', id: 'main', value: {} }] }), null);
+});
+
+test('7M · play.js: Sammlungen, Regeln, Systeme (mit Wesen), Tagebuch mit Karte und Inschriften, Steinhälften, Neuigkeiten', () => {
+  const mirrored = PLAY.match(/const MIRRORED = \[([\s\S]*?)\];/)[1];
+  assert.match(mirrored, /'mapSeen', 'mapMark'/);
+  assert.match(PLAY, /\.\.\.mapRules/);
+  assert.match(PLAY, /systems: host \? \[contentSystem, daySystem, createCreatureSystem\(\), farmSystem, tradeSystem, createMapSystem\(\{ places \}\), friendshipSystem\]/);
+  assert.match(PLAY, /const valley = createValleyMap\(\{ world, blocks, places \}\);/);
+  assert.match(PLAY, /map: valley,/);
+  assert.match(PLAY, /valley\.changed\(delta\.blocks\)/);
+  assert.match(PLAY, /valley\.dispose\(\)/);
+  assert.match(PLAY, /lore: wildSites\(meta\) \? LORE : null/);
+  assert.match(PLAY, /stone: stoneGlow\(/);
+  assert.match(PLAY, /recipeLock\(recipe\.id, rec\) \|\| friendRecipeLock\(recipe\.id, rec\)/);
+  assert.match(PLAY, /friendNews\(/);
+});
+
+test('7M · Rezeptsperre der Freundschaft wirkt in der Regel und in der Werkbankliste', async () => {
+  const crafting = SRC('sim/crafting.js');
+  assert.match(crafting, /recipeLock\(recipe\.id, ctx\.state\.records\) \|\| friendRecipeLock\(recipe\.id, ctx\.state\.records\)/);
+  const { friendRecipeLock } = await import(mod('glimmer/sim/village.js'));
+  assert.notEqual(friendRecipeLock('recipe.food.honey_milk', {}), '', 'ohne Ruf gesperrt');
+  assert.equal(friendRecipeLock('recipe.food.honey_milk', { villageReputation: { anselm: { value: 99 } } }), '', 'mit Ruf offen');
 });

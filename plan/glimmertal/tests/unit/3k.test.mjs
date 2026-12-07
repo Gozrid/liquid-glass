@@ -10,6 +10,8 @@ const { createSimulation } = await import(mod('glimmer/sim/actions.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
 const { moveBody, BODY } = await import(mod('glimmer/world/collision.js'));
 const { applyDeltas } = await import(mod('glimmer/state.js'));
+const { offerOpen } = await import(mod('glimmer/content/farm.js'));   // 7F/7G: Angebote nach Jahreszeit und Finale
+const { dayOf } = await import(mod('glimmer/sim/clock.js'));
 
 const blocks = createBlocks();
 const physics = { moveBody, BODY };
@@ -61,13 +63,16 @@ const payload = (personId, itemId, count = 1) => ({ personId, itemId, count });
 const purse = (coins) => ({ main: { coins } });
 
 test('Sortimente enthalten gültige Waren und den angezeigten Preis in jeder Handelsrichtung', () => {
-  const f = fixture(checkpoint({}));
+  const cp = checkpoint({});
+  const f = fixture(cp);
   for (const [personId, shop] of Object.entries(SHOPS)) {
     const view = f.view(personId);
     assert.equal(view.closed, null);
     assert.ok(view.name && view.greeting);
     for (const kind of ['buy', 'sell']) {
-      assert.equal(view[kind].length, shop[kind].length);
+      // 7F/7G: heute geschlossene Angebote (Jahreszeit, Finale) fehlen in der Ansicht, alle übrigen stehen darin
+      const open = shop[kind].filter((o) => offerOpen(o, cp.records, dayOf(cp)));
+      assert.deepEqual(view[kind].map((x) => x.itemId), open.map((x) => x.itemId));
       assert.equal(new Set(view[kind].map((x) => x.itemId)).size, view[kind].length);
       for (const offer of view[kind]) {
         assert.ok(knownItem(blocks, offer.itemId), offer.itemId);

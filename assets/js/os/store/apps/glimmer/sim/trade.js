@@ -43,6 +43,8 @@ import { inventoryOf, take, give, toBar, countOf, inventoryRecord } from './inve
 import { CATALOG, shopOf } from '../content/recipes.js';
 import { itemDef, knownItem } from '../content/items.js';
 import { CHEST_BLOCK } from '../content/blocks.js';
+import { offerOpen } from '../content/farm.js';   // 7F/7G: Angebote nach Jahreszeit und Finale
+import { dayOf } from './clock.js';
 
 export const MAX_COUNT = 999;
 export const CRATE = 'block.crate';
@@ -100,7 +102,8 @@ function shopAccess(ctx, personId) {
 function shopOffers(ctx, personId, shop, kind) {
   const saved = recordsOf(ctx).villageReputation?.[personId]?.value;
   const reputation = Number.isSafeInteger(saved) && saved > 0 ? saved : 0;
-  return shop[kind].map(({ itemId, price: listed, requiredReputation }) => ({
+  const day = dayOf(ctx.state);
+  return shop[kind].filter((offer) => offerOpen(offer, recordsOf(ctx), day)).map(({ itemId, price: listed, requiredReputation }) => ({
     itemId, price: listed ?? price(itemId, kind), requiredReputation, locked: reputation < requiredReputation,
   })).filter((offer) => offer.price > 0);
 }

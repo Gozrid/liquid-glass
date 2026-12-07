@@ -103,6 +103,8 @@ export const KIND_SOUND = Object.freeze({
   'combat.hit': 'combat.hit', 'combat.carry': null, 'combat.wake': 'combat.wake', 'thread.revive': 'combat.revive',
   // 7A · 7F: Düngen, ein Glimmerwesen gewinnen und streicheln, sein Mitbringsel nehmen (wie Einsammeln bei den Tieren)
   'farm.fertilize': 'farm.fertilize', 'pet.adopt': 'pet.adopt', 'pet.pet': 'pet.pet', 'pet.collect': 'farm.harvest',
+  // 7A · 7M: Markierungen auf der Karte, leise wie eine Taste
+  'map.mark': 'ui.tap', 'map.rename': 'ui.tap', 'map.unmark': 'ui.tap',
 });
 /** Revisionen ohne Figur (cause als String). */
 export const SYSTEM_SOUND = Object.freeze({
@@ -110,6 +112,8 @@ export const SYSTEM_SOUND = Object.freeze({
   'content.2': null, 'content.3': null, 'content.4': null, 'content.5': null,
   // 7A · 7K: Wesen entstehen und ziehen still; eine Berührung (combat.touch) oder ein Fall (combat.fall) klingt (soundOfDelta)
   'sys.creatures': null,
+  // 7A · 7M: besuchte Flächen der Karte und Morgenhilfen der Freundschaft ändern sich still (Geschenke meldet die Versandkiste)
+  'sys.map': null, 'sys.friendship': null,
 });
 /** Fortschritt der Geschichte, den der Inhalt einer Revision trägt (milestoneOf), in absteigendem Vorrang. */
 export const MILESTONES = Object.freeze(['story.gift', 'story.chapter', 'story.solve', 'story.step']);
@@ -126,6 +130,7 @@ export const AMBIGUOUS = Object.freeze([
   ['ghost.accept', 'form.place', 'blueprint.place'],          // Blöcke und verschwundene Bauvorschläge
   ['story.agree', 'story.strike'],                            // Kapitelschritt rückt vor (Sieg über den Wächter)
   ['pet.adopt', 'pet.collect'],                               // 7A · 7F: Wesen und Inventar (ein ungestreicheltes Wesen mit Laune 3)
+  ['map.mark', 'map.rename'],                                 // 7A · 7M: eine Markierung mit Namen (gleicher Klang)
 ]);
 const ANIMAL_KINDS = new Set(['animal.place', 'animal.pet', 'animal.collect']);
 const AIR = 'block.air';
@@ -188,6 +193,7 @@ export function kindOfDelta(delta) {
     const p = val('pet');
     return isObj(p) && p.mood === 3 && p.petted === undefined ? 'pet.adopt' : 'pet.collect';
   }
+  if (has('mapMark')) return val('mapMark') ? 'map.mark' : 'map.unmark';                                        // 7A · 7M
   if (has('animal')) return 'animal.pet';
   if (has('trough')) return 'animal.feed';
   if (has('can')) return has('field') ? 'farm.water' : 'can.fill';
