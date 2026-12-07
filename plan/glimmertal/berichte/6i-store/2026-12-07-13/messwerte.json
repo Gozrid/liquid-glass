@@ -1,0 +1,106 @@
+{
+  "address": "http://127.0.0.1:8036",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "connections": [
+    391,
+    196
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        -3.5,
+        26,
+        -77.5
+      ],
+      "pos": [
+        -3.4199503482110587,
+        26.299999999999997,
+        -77.50023787239034
+      ],
+      "points": 29,
+      "ms": 28629
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        27,
+        -79.5
+      ],
+      "pos": [
+        -0.6264681445203131,
+        26,
+        -79.30467777151303
+      ],
+      "points": 3,
+      "ms": 1767
+    }
+  ],
+  "heads": [
+    {
+      "worldId": "w-1f331k244h3o3t",
+      "rev": 0,
+      "hash": "b8658f908b1394b1f5bbc5a2cfdf73f5d414d244ee67019ae81ee119f2078484"
+    },
+    {
+      "worldId": "w-1f331k244h3o3t",
+      "rev": 4,
+      "hash": "405ea11b20992ed55482c6e11d5c1989bfce84e51b6fa32318dbdd723558ccac"
+    },
+    {
+      "worldId": "w-1f331k244h3o3t",
+      "rev": 5,
+      "hash": "207e02b53ffe6a2323fad4b86e5d805b007c41e40b6784e2c9d201971b5a2f84"
+    }
+  ],
+  "stations": {
+    "store": {
+      "version": "0.95",
+      "files": 91
+    },
+    "wildnis": {
+      "worldId": "w-1f331k244h3o3t",
+      "seed": 2353502932,
+      "ruin": {
+        "x": -3,
+        "z": -80,
+        "f": 25,
+        "turn": 2,
+        "cache": [
+          -3,
+          26,
+          -78
+        ],
+        "inscription": [
+          -1,
+          27,
+          -81
+        ]
+      },
+      "loot": [
+        [
+          "item.ingot.copper",
+          2
+        ],
+        [
+          "item.seed.strawberry",
+          3
+        ]
+      ],
+      "loreId": "inschrift.01",
+      "found": "Gefunden: Kupferbarren ×2 · Erdbeersaat ×3",
+      "reading": "Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. Wir setzten den ersten Block, und der Nebel wich ein Stück. So begann das Formen.“"
+    }
+  },
+  "chromium": "159.0.8154.6",
+  "shots": [
+    "01-store.png",
+    "08-neue-welt.png",
+    "08-schatzkiste.png",
+    "08-inschrift.png",
+    "08-wieder-offen.png"
+  ]
+}

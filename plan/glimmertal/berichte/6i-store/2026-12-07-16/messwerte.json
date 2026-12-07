@@ -1,0 +1,906 @@
+{
+  "address": "http://127.0.0.1:8036",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "connections": [
+    357,
+    223,
+    220,
+    249,
+    193
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.498100608785045,
+        20,
+        -19.377781559902044
+      ],
+      "points": 6,
+      "ms": 15246
+    },
+    {
+      "role": "guest",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.499599455848365,
+        20,
+        -19.381705521943047
+      ],
+      "points": 2,
+      "ms": 17211
+    },
+    {
+      "role": "host",
+      "goal": [
+        26.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        26.50340869965301,
+        20,
+        -24.266516573168648
+      ],
+      "points": 4,
+      "ms": 2551
+    },
+    {
+      "role": "guest",
+      "goal": [
+        28.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        28.50152834404165,
+        20,
+        -24.279267904406638
+      ],
+      "points": 4,
+      "ms": 5109
+    },
+    {
+      "role": "host",
+      "goal": [
+        48.5,
+        48,
+        -53.5
+      ],
+      "pos": [
+        48.5000789508309,
+        48,
+        -53.36495659148656
+      ],
+      "points": 11,
+      "ms": 9657
+    },
+    {
+      "role": "guest",
+      "goal": [
+        48.5,
+        48,
+        -25.5
+      ],
+      "pos": [
+        48.500018466835265,
+        48,
+        -25.635001094620222
+      ],
+      "points": 11,
+      "ms": 15841
+    },
+    {
+      "role": "host",
+      "goal": [
+        61.5,
+        49,
+        -39.5
+      ],
+      "pos": [
+        61.31031807956927,
+        49,
+        -39.548282376094654
+      ],
+      "points": 16,
+      "ms": 9714
+    },
+    {
+      "role": "guest",
+      "goal": [
+        60.5,
+        49,
+        -38.5
+      ],
+      "pos": [
+        60.35409629785276,
+        49,
+        -38.49924797324709
+      ],
+      "points": 17,
+      "ms": 19631
+    },
+    {
+      "role": "host",
+      "goal": [
+        62.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        62.49968003196424,
+        53,
+        -49.204995362051875
+      ],
+      "points": 6,
+      "ms": 4144
+    },
+    {
+      "role": "guest",
+      "goal": [
+        61.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        61.49116719025175,
+        53,
+        -49.204726933525016
+      ],
+      "points": 7,
+      "ms": 7347
+    },
+    {
+      "role": "host",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.49812192792482,
+        20,
+        -19.233211313204716
+      ],
+      "points": 6,
+      "ms": 14207
+    },
+    {
+      "role": "guest",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.499599455848365,
+        20,
+        -19.381705521943047
+      ],
+      "points": 2,
+      "ms": 16442
+    },
+    {
+      "role": "host",
+      "goal": [
+        26.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        26.503589154287006,
+        20,
+        -24.259425856178613
+      ],
+      "points": 4,
+      "ms": 2581
+    },
+    {
+      "role": "guest",
+      "goal": [
+        28.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        28.498962077092475,
+        20,
+        -24.27908879143932
+      ],
+      "points": 4,
+      "ms": 5860
+    },
+    {
+      "role": "host",
+      "goal": [
+        48.5,
+        48,
+        -53.5
+      ],
+      "pos": [
+        48.500005256196935,
+        48,
+        -53.36499989472774
+      ],
+      "points": 11,
+      "ms": 9520
+    },
+    {
+      "role": "guest",
+      "goal": [
+        48.5,
+        48,
+        -25.5
+      ],
+      "pos": [
+        48.50003704147215,
+        48,
+        -25.635010974390752
+      ],
+      "points": 11,
+      "ms": 16029
+    },
+    {
+      "role": "host",
+      "goal": [
+        61.5,
+        49,
+        -39.5
+      ],
+      "pos": [
+        61.31020549567994,
+        49,
+        -39.5483291085838
+      ],
+      "points": 16,
+      "ms": 9865
+    },
+    {
+      "role": "guest",
+      "goal": [
+        60.5,
+        49,
+        -38.5
+      ],
+      "pos": [
+        60.35499714302932,
+        49,
+        -38.499927137881656
+      ],
+      "points": 17,
+      "ms": 19304
+    },
+    {
+      "role": "host",
+      "goal": [
+        62.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        62.49925966470009,
+        53,
+        -49.20499047236918
+      ],
+      "points": 6,
+      "ms": 4046
+    },
+    {
+      "role": "guest",
+      "goal": [
+        61.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        61.49425168691257,
+        53,
+        -49.20488461206276
+      ],
+      "points": 7,
+      "ms": 7688
+    },
+    {
+      "role": "host",
+      "goal": [
+        30.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        30.506785761080227,
+        45,
+        -39.61762134354824
+      ],
+      "points": 29,
+      "ms": 17276
+    },
+    {
+      "role": "guest",
+      "goal": [
+        32.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        32.50778700391731,
+        45,
+        -39.595614202228056
+      ],
+      "points": 29,
+      "ms": 30521
+    },
+    {
+      "role": "host",
+      "goal": [
+        19.5,
+        20,
+        8.5
+      ],
+      "pos": [
+        19.591425727240733,
+        20,
+        8.259301172514064
+      ],
+      "points": 9,
+      "ms": 12132
+    },
+    {
+      "role": "guest",
+      "goal": [
+        16.5,
+        20,
+        8.5
+      ],
+      "pos": [
+        16.499974362889752,
+        20,
+        8.31924281418711
+      ],
+      "points": 20,
+      "ms": 29542
+    },
+    {
+      "role": "host",
+      "goal": [
+        -1.5,
+        20,
+        -5.5
+      ],
+      "pos": [
+        -0.4466984513707538,
+        20,
+        -3.462942064960022
+      ],
+      "points": 1,
+      "ms": 5039
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -1.5,
+        20,
+        -5.5
+      ],
+      "pos": [
+        -0.3932737665307733,
+        20,
+        -3.4367744460657743
+      ],
+      "points": 1,
+      "ms": 6210
+    },
+    {
+      "role": "host",
+      "goal": [
+        28.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        28.49999997400877,
+        20,
+        -24.279999999958672
+      ],
+      "points": 8,
+      "ms": 13428
+    },
+    {
+      "role": "guest",
+      "goal": [
+        26.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        26.50007124515889,
+        20,
+        -24.27999615828824
+      ],
+      "points": 5,
+      "ms": 14737
+    },
+    {
+      "role": "host",
+      "goal": [
+        32.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        32.423018460649814,
+        45,
+        -39.53849076967509
+      ],
+      "points": 1,
+      "ms": 886
+    },
+    {
+      "role": "guest",
+      "goal": [
+        30.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        30.64,
+        45,
+        -39.5
+      ],
+      "points": 1,
+      "ms": 960
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.4189855700364292,
+        20,
+        -30.285551913116677
+      ],
+      "points": 10,
+      "ms": 10135
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.4679972303656206,
+        20,
+        -30.333372944964704
+      ],
+      "points": 12,
+      "ms": 19654
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        0.4090209024756653,
+        20,
+        -32.29636535316897
+      ],
+      "points": 1,
+      "ms": 1299
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        -34.5
+      ],
+      "pos": [
+        -0.49482316839573837,
+        20,
+        -33.29459638913809
+      ],
+      "points": 1,
+      "ms": 1110
+    },
+    {
+      "role": "host",
+      "goal": [
+        -2.5,
+        22,
+        -77.5
+      ],
+      "pos": [
+        -2.499999999999371,
+        22,
+        -77.35500000000006
+      ],
+      "points": 18,
+      "ms": 24207
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        23,
+        -76.5
+      ],
+      "pos": [
+        -0.7207648755715312,
+        22,
+        -76.59437698430686
+      ],
+      "points": 1,
+      "ms": 731
+    }
+  ],
+  "heads": [
+    {
+      "worldId": "w-6ikampf0000001",
+      "rev": 78,
+      "hash": "70ab2fbf618c618ec62f3ad60ea3a6847d6a64e44a3d98b2d41780b81b7858be"
+    },
+    {
+      "worldId": "w-6ikampf0000001",
+      "rev": 100,
+      "hash": "b4aa9b36ef2f6fb49bf5c798bb64d83806eef9733c4c9d5abf748c6db2d5a0a3"
+    },
+    {
+      "worldId": "w-6ikampf0000001",
+      "rev": 101,
+      "hash": "981be28c3053ef90b223d9e4e1d9f340af4670f7afdf978c2cba7a257f7aa795"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 78,
+      "hash": "d07527b81702097c65d08cf30fc158366af719209fb943ac8b3b8289669b01be"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 99,
+      "hash": "7b42443d108c36b7e4068b0e315dcbbf44f668821329abeb0c53e9cca4e1b13e"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 110,
+      "hash": "2c8846654dc9548213bd1877bea7db4f02de75b1350905bada4a135523ba60fe"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 111,
+      "hash": "b024ad0683715600a0e9f9f00d1c389fa38cc9002ad05968984d6637a08e4ff7"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 130,
+      "hash": "b9d3c6de6b7d532e891b7be3e52a95ce383fb70468d0bf6533b0683e191c29bc"
+    },
+    {
+      "worldId": "w-601u2808656j5g",
+      "rev": 0,
+      "hash": "392958209dc4e50c1b8d4a06b538317784238d33eb137d36f2ae693e9513dceb"
+    },
+    {
+      "worldId": "w-601u2808656j5g",
+      "rev": 4,
+      "hash": "552405881e8b0c42a39b82fdb73b695fcfe5d84fc2f0d8901f83a4bf5cebc6a6"
+    },
+    {
+      "worldId": "w-601u2808656j5g",
+      "rev": 5,
+      "hash": "d73eeb80f5d28ac3ea2d5cb5878818b4bc735dc98ce29f22340d92b704205e34"
+    }
+  ],
+  "stations": {
+    "store": {
+      "version": "0.95",
+      "files": 91
+    },
+    "kampf": {
+      "head": {
+        "worldId": "w-6ikampf0000001",
+        "rev": 100,
+        "hash": "b4aa9b36ef2f6fb49bf5c798bb64d83806eef9733c4c9d5abf748c6db2d5a0a3"
+      },
+      "pages": [
+        "title",
+        "station-prolog",
+        "station-altwald",
+        "station-spiegelsee",
+        "station-kammgebirge",
+        "station-daemmermoor",
+        "station-finale",
+        "figures",
+        "people",
+        "thanks"
+      ],
+      "progress": {
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "freiform": {
+          "from": "finale"
+        },
+        "crown": [
+          "block.crown_glow"
+        ],
+        "walls": [
+          "block.air"
+        ]
+      }
+    },
+    "friedlich": {
+      "head": {
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 99,
+        "hash": "7b42443d108c36b7e4068b0e315dcbbf44f668821329abeb0c53e9cca4e1b13e"
+      },
+      "pages": [
+        "title",
+        "station-prolog",
+        "station-altwald",
+        "station-spiegelsee",
+        "station-kammgebirge",
+        "station-daemmermoor",
+        "station-finale",
+        "figures",
+        "people",
+        "thanks"
+      ],
+      "progress": {
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "freiform": {
+          "from": "finale"
+        },
+        "crown": [
+          "block.crown_glow"
+        ],
+        "walls": [
+          "block.air"
+        ]
+      }
+    },
+    "freiform": {
+      "site": [
+        18,
+        20,
+        5
+      ],
+      "id": "bp108",
+      "print": {
+        "by": "p-16262d0a0c5z4v",
+        "cells": [
+          [
+            0,
+            0,
+            0,
+            "block.plank"
+          ],
+          [
+            1,
+            0,
+            0,
+            "block.plank"
+          ],
+          [
+            2,
+            0,
+            0,
+            "block.plank"
+          ],
+          [
+            0,
+            0,
+            1,
+            "block.stone"
+          ],
+          [
+            2,
+            1,
+            0,
+            "block.stone"
+          ]
+        ],
+        "id": "bp108",
+        "name": "Schuppen",
+        "size": [
+          3,
+          2,
+          2
+        ],
+        "tick": 8490
+      },
+      "origin": [
+        22,
+        20,
+        5
+      ],
+      "turn": 1,
+      "mirror": "x",
+      "placed": 5,
+      "used": {
+        "block.plank": 6,
+        "block.stone": 4
+      }
+    },
+    "rollenwechsel": {
+      "head": {
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 110,
+        "hash": "2c8846654dc9548213bd1877bea7db4f02de75b1350905bada4a135523ba60fe"
+      },
+      "shelf": [
+        {
+          "rev": 111,
+          "hash": "b024ad0683715600a0e9f9f00d1c389fa38cc9002ad05968984d6637a08e4ff7"
+        },
+        {
+          "rev": 111,
+          "hash": "b024ad0683715600a0e9f9f00d1c389fa38cc9002ad05968984d6637a08e4ff7"
+        }
+      ],
+      "stored": {
+        "rev": 111,
+        "hash": "b024ad0683715600a0e9f9f00d1c389fa38cc9002ad05968984d6637a08e4ff7"
+      },
+      "resumed": {
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 111,
+        "hash": "b024ad0683715600a0e9f9f00d1c389fa38cc9002ad05968984d6637a08e4ff7"
+      }
+    },
+    "folgejahr": {
+      "day": 1,
+      "sceneBefore": [
+        "lindhain",
+        "lindhain"
+      ],
+      "sceneAfter": [
+        "fest",
+        "fest"
+      ],
+      "gift": {
+        "item.seed.strawberry": 3
+      },
+      "side": {
+        "done": [
+          "chronik"
+        ],
+        "step": "holz"
+      }
+    },
+    "musterwelt": {
+      "saved": {
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 130,
+        "hash": "b9d3c6de6b7d532e891b7be3e52a95ce383fb70468d0bf6533b0683e191c29bc"
+      },
+      "kept": [
+        {
+          "rev": 130,
+          "hash": "b9d3c6de6b7d532e891b7be3e52a95ce383fb70468d0bf6533b0683e191c29bc"
+        },
+        {
+          "rev": 131,
+          "hash": "6a5084bcc4da294379857ba1d16e0a2dadf9a6c41701b0bb3108fff7511a08ca"
+        }
+      ],
+      "rev": 131,
+      "hash": "6a5084bcc4da294379857ba1d16e0a2dadf9a6c41701b0bb3108fff7511a08ca"
+    },
+    "wildnis": {
+      "worldId": "w-601u2808656j5g",
+      "seed": 1477412805,
+      "ruin": {
+        "x": -1,
+        "z": -79,
+        "f": 21,
+        "turn": 3,
+        "cache": [
+          -3,
+          22,
+          -79
+        ],
+        "inscription": [
+          0,
+          23,
+          -77
+        ]
+      },
+      "loot": [
+        [
+          "item.food.honey_milk",
+          1
+        ],
+        [
+          "item.ingot.copper",
+          1
+        ]
+      ],
+      "loreId": "inschrift.01",
+      "found": "Gefunden: Honigmilch ×1 · Kupferbarren ×1",
+      "reading": "Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. Wir setzten den ersten Block, und der Nebel wich ein Stück. So begann das Formen.“"
+    }
+  },
+  "chromium": "159.0.8154.6",
+  "shots": [
+    "01-store.png",
+    "Kampf-01-ballonwiese.png",
+    "Kampf-02-landekorb.png",
+    "Kampf-03-harfe.png",
+    "Kampf-04-waechter.png",
+    "Kampf-05-krone.png",
+    "Kampf-06-abspann.png",
+    "Kampf-07-abspann-leute.png",
+    "friedlich-01-ballonwiese.png",
+    "friedlich-02-landekorb.png",
+    "friedlich-03-harfe.png",
+    "friedlich-04-waechter.png",
+    "friedlich-05-krone.png",
+    "friedlich-06-abspann.png",
+    "friedlich-07-abspann-leute.png",
+    "freiform-01-bauwerk.png",
+    "freiform-02-benennen.png",
+    "freiform-03-vorlage.png",
+    "freiform-04-gesetzt.png",
+    "freiform-05-gast.png",
+    "freiform-06-loeschen-fragt.png",
+    "freiform-07-gast-tagebuch.png",
+    "05-hof.png",
+    "05-himmelsinseln.png",
+    "06-fest.png",
+    "06-hedda.png",
+    "08-neue-welt.png",
+    "08-schatzkiste.png",
+    "08-inschrift.png",
+    "08-wieder-offen.png"
+  ]
+}

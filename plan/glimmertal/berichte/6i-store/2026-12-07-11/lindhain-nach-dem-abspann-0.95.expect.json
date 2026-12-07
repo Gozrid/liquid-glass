@@ -1,0 +1,175 @@
+{
+  "file": "lindhain-nach-dem-abspann-0.95.glimmertal.world",
+  "from": "lindhain-drei-gaben-0.9.glimmertal.world (mit zwei Stoff für die Ballonreparatur)",
+  "made": "browser/6i.mjs, Lauf 2026-12-07-11: Store-Fassung 0.95, Finale friedlich, Blaupause, Rollenwechsel, Blütenfest, Heddas Nebengeschichte; mit B als Gastgeberin gesichert und über „Datei“ exportiert",
+  "worldId": "w-3m3g641k1d466g",
+  "rev": 131,
+  "hash": "59cc152a994aefde4a190c16dd2da3ed4cd8b3887dc667b52f1f968cfda41e78",
+  "content": 5,
+  "generator": 1,
+  "story": {
+    "altwald": {
+      "done": [
+        "start",
+        "bruecke",
+        "schrein",
+        "waechter",
+        "gabe"
+      ],
+      "step": "frei",
+      "stone": [
+        -22,
+        20,
+        2
+      ]
+    },
+    "daemmermoor": {
+      "done": [
+        "start",
+        "moorlichter",
+        "waechterin",
+        "gabe"
+      ],
+      "step": "frei"
+    },
+    "finale": {
+      "done": [
+        "start",
+        "ballon",
+        "aufstieg",
+        "inseln",
+        "krone",
+        "vereint",
+        "gabe",
+        "abspann"
+      ],
+      "step": "frei"
+    },
+    "folgejahr": {
+      "done": [
+        "fest.spring"
+      ],
+      "step": "jahr"
+    },
+    "kammgebirge": {
+      "done": [
+        "start",
+        "erzader",
+        "winde",
+        "waechter",
+        "gabe"
+      ],
+      "step": "frei"
+    },
+    "prolog": {
+      "done": [
+        "bruchlandung",
+        "glimmerfaden",
+        "ankunft"
+      ],
+      "step": "frei"
+    },
+    "spiegelsee": {
+      "done": [
+        "start",
+        "schleuse",
+        "waechter",
+        "gabe"
+      ],
+      "step": "frei"
+    }
+  },
+  "storySettings": {
+    "main": {
+      "peaceful": true
+    }
+  },
+  "ability": {
+    "formstab": {
+      "from": "altwald"
+    },
+    "freiform": {
+      "from": "finale"
+    },
+    "lichtsaat": {
+      "from": "daemmermoor"
+    },
+    "steinruf": {
+      "from": "kammgebirge"
+    },
+    "thread": {
+      "from": "prolog"
+    },
+    "wasserform": {
+      "from": "spiegelsee"
+    }
+  },
+  "blueprint": {
+    "bp108": {
+      "by": "p-16262d0a0c5z4v",
+      "cells": [
+        [
+          0,
+          0,
+          0,
+          "block.plank"
+        ],
+        [
+          1,
+          0,
+          0,
+          "block.plank"
+        ],
+        [
+          2,
+          0,
+          0,
+          "block.plank"
+        ],
+        [
+          0,
+          0,
+          1,
+          "block.stone"
+        ],
+        [
+          2,
+          1,
+          0,
+          "block.stone"
+        ]
+      ],
+      "id": "bp108",
+      "name": "Schuppen",
+      "size": [
+        3,
+        2,
+        2
+      ],
+      "tick": 8488
+    }
+  },
+  "sideStory": {
+    "hedda": {
+      "done": [
+        "chronik"
+      ],
+      "step": "holz"
+    }
+  },
+  "villageFestival": {
+    "blossom": {
+      "day": 12,
+      "year": 1
+    }
+  },
+  "placed": {
+    "origin": [
+      22,
+      20,
+      5
+    ],
+    "turn": 1,
+    "mirror": "x"
+  }
+}
