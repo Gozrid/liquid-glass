@@ -2,7 +2,7 @@
 // Rein: keine Importe, läuft im Browser, im Worker und in Node. Eigentümer: Integration (I).
 
 /** Was diese Fassung selbst schreibt und spricht. `app` steht genauso im Store-Katalog (catalog/spiele.js). */
-export const VERSIONS = Object.freeze({ app: '0.95', protocol: 8, world: 1, place: 1, generator: 2 });
+export const VERSIONS = Object.freeze({ app: '1.0', protocol: 9, world: 1, place: 1, generator: 2 });
 
 /**
  * Was diese Fassung lesen kann. Generator 0 ist die leere Prüfwelt (nur Luft), Generator 1 das Tal mit Hofplateau,
@@ -10,14 +10,14 @@ export const VERSIONS = Object.freeze({ app: '0.95', protocol: 8, world: 1, plac
  * (WORLD.storyGenerator), bestehende Welten behalten ihren.
  */
 export const SUPPORTED = Object.freeze({
-  protocol: Object.freeze([8]),
+  protocol: Object.freeze([9]),
   world: Object.freeze([1]),
   place: Object.freeze([1]),
   generator: Object.freeze([0, 1, 2]),
 });
 
 /** Ausbaustufe im lokalen Store: steuert, welche Wege das Startmenü anbietet. */
-export const STAGE = Object.freeze({ id: '6', label: 'Vorabfassung · Das Herz des Tals', note: 'Der Ballon hinter dem Hof trägt euch zu den Himmelsinseln. Nach dem Finale geht das Jahr im Tal weiter, mit Festen, Nebengeschichten und dem Freien Formen.' });
+export const STAGE = Object.freeze({ id: '7', label: 'Vollversion', note: 'Die ganze Geschichte von der Bruchlandung bis zum Herz des Tals. Danach geht das Jahr weiter, mit Festen, Nebengeschichten, Glimmerwesen und dem Freien Formen.' });
 
 /**
  * Prüft die Angaben einer Gegenstelle (Nachricht `hello`: protocol, format, generator).

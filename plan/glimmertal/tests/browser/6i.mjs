@@ -2,9 +2,9 @@
 //   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8036 GLIMMER_PLAYWRIGHT=<Projektwurzel>/plan/glimmertal/tests/node_modules/playwright \
 //     python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/6i.mjs
 //
-// Stationen: 1 Store (0.95, Paket offline vollständig) · 3 Finale im Kampf (eigene Kopie der 0.9-Musterwelt) · 2 Finale friedlich
+// Stationen: 1 Store (1.0, Paket offline vollständig) · 3 Finale im Kampf (eigene Kopie der 0.9-Musterwelt) · 2 Finale friedlich
 // (die 0.9-Musterwelt) · 4 Freies Formen am Hof · 5 Rollenwechsel mit Hof und Himmelsinseln · 6 Folgejahr: Fest, Nebengeschichte,
-// Festmusik · 7 Musterwelt 0.95 über „Datei“ im Startmenü · 8 neue Welt (Generator 2): Schatzkiste und Inschrift, nach erneutem
+// Festmusik · 7 Musterwelt 1.0 über „Datei“ im Startmenü · 8 neue Welt (Generator 2): Schatzkiste und Inschrift, nach erneutem
 // Öffnen erhalten · 9 Konsole beider Profile.
 //
 // Prüfhilfen (im Bericht aufgeführt): Die Musterwelt erhält vor dem Import zwei Stoff für die Ballonreparatur, weil 100 Münzen
@@ -56,7 +56,7 @@ const check = (name, value, extra = '') => {
 };
 const center = ([x, y, z]) => [x + 0.5, y, z + 0.5];
 const FIXTURE = 'tests/fixtures/saves/lindhain-drei-gaben-0.9.glimmertal.world';
-const SAMPLE = 'lindhain-nach-dem-abspann-0.95';
+const SAMPLE = 'lindhain-nach-dem-abspann-1.0';
 
 // ---------- Musterwelt vorbereiten (Prüfhilfe: zwei Stoff) ----------
 const source = fs.readFileSync(path.join(PLAN, FIXTURE), 'utf8');
@@ -513,10 +513,10 @@ try {
     }, files);
     const v = await inRegistry(p.page, (r) => r.info('glimmer').v);
     check(`Store · ${p === a ? 'A' : 'B'}: installiert ${v}, ${rel.length} Dateien wie ausgeliefert, alle im Offline-Cache`,
-      v === '0.95' && JSON.stringify(rel) === JSON.stringify(['glimmer.js', ...shippedParts()].sort()) && missing.length === 0,
+      v === '1.0' && JSON.stringify(rel) === JSON.stringify(['glimmer.js', ...shippedParts()].sort()) && missing.length === 0,
       missing.join(', '));
   }
-  metrics.stations.store = { version: '0.95', files: shippedParts().length + 1 };
+  metrics.stations.store = { version: '1.0', files: shippedParts().length + 1 };
   await shot(a, '01-store');
 
   if (from <= 7) { // Stationen 2 bis 7 hängen aneinander; Station 8 beginnt mit einer neuen Welt
@@ -652,7 +652,7 @@ try {
   metrics.stations.folgejahr = { day: today, sceneBefore, sceneAfter, gift, side: (await records(a)).sideStory.hedda };
   if (until < 7) throw Object.assign(new Error('Ende nach Station ' + until), { planned: true });
 
-  // 7 · Musterwelt 0.95 über „Datei“ im Startmenü
+  // 7 · Musterwelt 1.0 über „Datei“ im Startmenü
   const last = await save(b, a);
   await leave(a);
   await leave(b);
@@ -667,7 +667,7 @@ try {
   const text = fs.readFileSync(exported, 'utf8');
   const state = decodeWorld(text, codec);
   const hash = await hashState(state);
-  check('Musterwelt 0.95 · Export aus dem Startmenü trägt Bs Kopf nach dem gemeinsamen Sichern und Verlassen, A hält den gesicherten oder denselben',
+  check('Musterwelt 1.0 · Export aus dem Startmenü trägt Bs Kopf nach dem gemeinsamen Sichern und Verlassen, A hält den gesicherten oder denselben',
     kept[1]?.rev === state.rev && kept[1]?.hash === hash && state.worldId === worldId && state.rev >= last.rev
     && [last, kept[1]].some((h) => h.rev === kept[0]?.rev && h.hash === kept[0]?.hash),
     `gemeinsam gesichert ${last.rev}/${last.hash.slice(0, 12)}, A ${kept[0]?.rev}/${kept[0]?.hash?.slice(0, 12)}, B ${kept[1]?.rev}/${kept[1]?.hash?.slice(0, 12)}, `
@@ -675,7 +675,7 @@ try {
   const expect = {
     file: `${SAMPLE}.glimmertal.world`,
     from: 'lindhain-drei-gaben-0.9.glimmertal.world (mit zwei Stoff für die Ballonreparatur)',
-    made: `browser/6i.mjs, Lauf ${run.id}: Store-Fassung 0.95, Finale friedlich, Blaupause, Rollenwechsel, Blütenfest, Heddas Nebengeschichte; mit B als Gastgeberin gesichert und über „Datei“ exportiert`,
+    made: `browser/6i.mjs, Lauf ${run.id}: Store-Fassung 1.0, Finale friedlich, Blaupause, Rollenwechsel, Blütenfest, Heddas Nebengeschichte; mit B als Gastgeberin gesichert und über „Datei“ exportiert`,
     worldId: state.worldId,
     rev: state.rev,
     hash,

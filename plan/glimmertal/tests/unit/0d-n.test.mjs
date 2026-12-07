@@ -177,10 +177,10 @@ test('Codes: fehlerhafte, fremde, vertauschte und unpassende Codes liefern benan
   assert.equal(await code(inv.slice(0, -12), 'invite'), 'broken');                 // abgeschnitten, ohne „=“
   assert.equal(await code(inv.slice(0, 60) + 'QQQQ' + inv.slice(64), 'invite'), 'broken');   // verfälscht
   assert.equal(await code(inv.replace(`-${id}-`, '-zzzz9999-'), 'invite'), 'broken');      // Kopf passt nicht zum Inhalt
-  assert.equal(await code(inv.replace(/^GLIM\d+/, 'GLIM9'), 'invite'), 'version');
+  assert.equal(await code(inv.replace(/^GLIM\d+/, 'GLIM99'), 'invite'), 'version');
   assert.equal(await code(ans, 'invite'), 'kind');
   assert.equal(await code(inv, 'answer'), 'kind');
-  const err = await invite.decodeCode(inv.replace(/^GLIM\d+/, 'GLIM9'), { expect: 'invite' }).catch((e) => e);
+  const err = await invite.decodeCode(inv.replace(/^GLIM\d+/, 'GLIM99'), { expect: 'invite' }).catch((e) => e);
   assert.equal(err.update, 'self');
   const decoded = await invite.decodeCode(ans, { expect: 'answer' });
   assert.throws(() => invite.matchAnswer(decoded, 'other123'), (e) => e.code === 'mismatch');
