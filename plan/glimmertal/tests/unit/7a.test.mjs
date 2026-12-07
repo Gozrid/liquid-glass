@@ -469,3 +469,20 @@ test('7M · Rezeptsperre der Freundschaft wirkt in der Regel und in der Werkbank
   assert.notEqual(friendRecipeLock('recipe.food.honey_milk', {}), '', 'ohne Ruf gesperrt');
   assert.equal(friendRecipeLock('recipe.food.honey_milk', { villageReputation: { anselm: { value: 99 } } }), '', 'mit Ruf offen');
 });
+
+test('7A · Tier im Blick nur in Reichweite der Regel: animalAt mit reach misst wie reachesAnimal vom Auge zum Fußpunkt', async () => {
+  const H = await import(mod('glimmer/hof.js'));
+  const F = await import(mod('glimmer/content/farm.js'));
+  const chicken = { id: 'a1', kind: 'animal.chicken', home: [0, 20, 0], mood: 3 };
+  const tick = 1234;
+  const foot = F.animalPose(chicken, tick).pos;
+  // Auge 1,62 über dem Boden, Blick waagrecht durch die Mitte des Tiers: Mitte 4,4 entfernt, Fußpunkt gut 4,5
+  const eye = [foot[0], foot[1] + 1.62, foot[2] + 4.2];
+  const dir = (() => { const c = [0, H.ANIMAL_LIFT - 1.62, -4.2]; const n = Math.hypot(...c); return c.map((v) => v / n); })();
+  const footDist = Math.hypot(0, 1.62, 4.2);
+  assert.ok(footDist > 4.5 && footDist < 4.6);
+  assert.equal(H.animalAt({ eye, dir, limit: 4.5, animals: { a1: chicken }, tick })?.id, 'a1', 'ohne reach wie bisher (Mitte im Strahl)');
+  assert.equal(H.animalAt({ eye, dir, limit: 4.5, animals: { a1: chicken }, tick, reach: 4.5 }), null, 'Fußpunkt außer Reichweite der Regel');
+  assert.equal(H.animalAt({ eye, dir, limit: 4.6, animals: { a1: chicken }, tick, reach: 4.6 })?.id, 'a1');
+  assert.match(PLAY, /animalAt\(\{[^}]*reach: config\.reach/);
+});

@@ -1121,7 +1121,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const limit = hit ? Math.min(hit.distance, config.reach) : config.reach;
     sight = {
       person: personInSight(people, eye, dir, limit),
-      animal: animalAt({ eye, dir, limit, animals: rec.animal, tick: lastTick }),
+      animal: animalAt({ eye, dir, limit, animals: rec.animal, tick: lastTick, reach: config.reach }),
       waterCell: waterAt({ eye, dir, limit, world, water }),
       ...combatSight(eye, dir),                                // 7K: Wesen und Wächter
       pet: petAt({ eye, dir, limit, pets }),                   // 7F: Glimmerwesen im Blick

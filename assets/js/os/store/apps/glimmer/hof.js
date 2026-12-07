@@ -5,7 +5,9 @@
 // diese Funktionen je Bild mit dem bestätigten Stand auf. Die Regeln der Gastgeberin bleiben maßgeblich: Hier steht nur,
 // welche Aktion die Taste auslöst und was das HUD vorab dazu sagt.
 //
-//   animalAt({ eye, dir, limit, animals, tick }) → Tier-Datensatz oder null
+//   animalAt({ eye, dir, limit, animals, tick, reach? }) → Tier-Datensatz oder null. Mit reach nur Tiere, deren Fußpunkt höchstens
+//                              reach vom Auge entfernt ist: dieselbe Grenze wie die Regeln animal.pet und animal.collect
+//                              (sim/farm.js · reachesAnimal). Sonst bot der Hinweis „Streicheln“ an, was die Regel abwies (7A).
 //       Tier im Blick: das nächste Tier, dessen Körper der Blickstrahl (dir normiert) innerhalb von limit trifft.
 //   waterAt({ eye, dir, limit, world, water }) → Zelle [x,y,z] oder null
 //       erstes Wasser im Blickstrahl innerhalb von limit: eine Quelle (block.water) oder abgeleitetes Wasser (water.levelAt).
@@ -47,7 +49,7 @@ const CROP_BY_ID = new Map(CROPS.map((crop) => [crop.id, crop]));
 const ANIMAL_BY_ID = new Map(ANIMALS.map((a) => [a.id, a]));
 const nameOf = (id) => itemDef(id)?.name || '';
 
-export function animalAt({ eye, dir, limit, animals, tick }) {
+export function animalAt({ eye, dir, limit, animals, tick, reach = Infinity }) {
   let best = null;
   let bestT = Infinity;
   for (const id of Object.keys(animals || {}).sort()) {
@@ -55,6 +57,7 @@ export function animalAt({ eye, dir, limit, animals, tick }) {
     let pose;
     try { pose = animalPose(a, tick); } catch { continue; }
     if (!pose?.pos) continue;
+    if (Math.hypot(pose.pos[0] - eye[0], pose.pos[1] - eye[1], pose.pos[2] - eye[2]) > reach) continue;   // wie reachesAnimal
     const c = [pose.pos[0] - eye[0], pose.pos[1] + ANIMAL_LIFT - eye[1], pose.pos[2] - eye[2]];
     const t = c[0] * dir[0] + c[1] * dir[1] + c[2] * dir[2];
     if (t <= 0 || t > limit + ANIMAL_RADIUS || t >= bestT) continue;
