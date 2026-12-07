@@ -437,7 +437,8 @@ try {
   t.check('„Sichern“ meldet „Gesichert“', savedPill && (await edState(A)).text === 'Gesichert');
   await A.page.click(`${ED} [data-act="back"]`);
   const leftEditor = await stateIs(A, 'menu');
-  const residue = await A.page.evaluate((w) => ({ play: document.querySelectorAll(`${w} .glim-play`).length, canvas: document.querySelectorAll(`${w} canvas`).length, editor: !!document.querySelector(`${w} .glim`)._glimmer.session.editor }), WIN);
+  // Seit 3UI zeigt das Startmenü sein eigenes Talbild (.glim-valley). Als Rest zählen nur Flächen von Editor und Partie.
+  const residue =await A.page.evaluate((w) => ({ play: document.querySelectorAll(`${w} .glim-play`).length, canvas: document.querySelectorAll(`${w} canvas:not(.glim-valley)`).length, editor: !!document.querySelector(`${w} .glim`)._glimmer.session.editor }), WIN);
   t.check('„Menü“ führt ohne Nachfrage zurück, der Editor ist abgeräumt', leftEditor && residue.play === 0 && residue.canvas === 0 && !residue.editor, JSON.stringify(residue));
 
   // Browser von A wirklich schließen und das Profil neu öffnen
