@@ -130,7 +130,7 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [x] 7T · Klang und Musik je Ort, Klänge für Dorf, Geschichte und Gaben · 07.12.2026 · `43b893e` · [Bericht](berichte/7t/2026-12-07-01) · [Auftrag](auftraege/phase-7/7t.md) · gehört hat die Klänge noch niemand
 - [x] 7F · Pflanzen und Glimmerwesen · 07.12.2026 · `3731d69`, zusammengeführt in `1ccec2d` · [Bericht](berichte/7f/2026-12-07-05/BERICHT.md) · Anschluss an die Partie in 7A · Ladenfilter `offerOpen` wartet auf 7G
 - [ ] 7G · Küche, Werkzeug und Vorkommen · *läuft* · Arbeitskopie `7g`, Port 8031
-- [ ] 7B · Baustoffe und Möbel · *läuft* · Arbeitskopie `7b`, Port 8033
+- [x] 7B · Baustoffe und Möbel · 07.12.2026 · `3396901`, zusammengeführt in `44dabf5` · [Bericht](berichte/7b/2026-12-07-03/BERICHT.md) · 73 neue Blockarten · Uhr, Gruppen der Leiste und Werkbankliste schließt 7A an
 - [x] 7K · Gefahr und Kampf · 07.12.2026 · `e5590ae`, zusammengeführt in `9df60ee` · [Bericht](berichte/7k/2026-12-07-02/BERICHT.md) · Anschluss an die Partie in 7A
 - [x] 7N · Namen, Kleidung, Tageslänge · 07.12.2026 · `c3e6efd`, zusammengeführt in `59ef296` · [Bericht](berichte/7n/2026-12-07-01/BERICHT.md) · Tageslänge im Startmenü angeschlossen (`98dba8d`), Rest in 7A
 - [ ] 7M · Karte und Geschichte · *läuft* · Arbeitskopie `7m`, Port 8035
