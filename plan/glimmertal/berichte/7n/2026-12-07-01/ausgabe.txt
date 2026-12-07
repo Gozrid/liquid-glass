@@ -1,0 +1,53 @@
+OK   A1 Editor mit Figurenvorschau — figure
+OK   A1 Namensfeld da
+OK   A1 Zubehör-Gruppe da
+OK   A1 Strickjacke gesperrt (Schloss, aria-disabled)
+OK   A1 Grundteile frei
+OK   A1 Weste im Gepäck wählbar
+OK   A1 neue Farben gesperrt
+OK   A1 Gruppe nennt Herkunft — Strickjacke Webstuhl: 3 Wolle · Mantel Webstuhl: 3 Stoff · Kittel Webstuhl: 2 Stoff · Glim
+OK   A1 Zahl gesperrter Knöpfe — 20
+OK   A1 Klick auf Gesperrtes wählt nicht — hemd
+OK   A1 Hinweis nennt den Weg — Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle.
+OK   A1 ungültiger Name: Hinweis und Speichern aus — Der Name beginnt mit einem Buchstaben und enthält nur Buchstaben, Ziffern, Leerzeichen, Bindestrich, Punkt und Apostroph.
+OK   A1 gültiger Name übernommen (bereinigt)
+OK   A1 Weste gewählt
+OK   A1 Hinweis zum Gepäck — Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.
+OK   A1 gesperrter Strohhut nicht gewählt
+OK   A1 Regel nimmt an, öffnet Weste und nimmt sie aus dem Gepäck — {"look":{"body":"mittel","skin":0,"hair":"kurz","hairColor":0,"eyes":0,"top":"weste","topColor":0,"bottomColor":0,"name":"Lena"},"reject":null,"written":["look.a","inventory.a","wardrobe.main"],"open":["top.weste"]}
+OK   A1 Name im Aussehen gespeichert
+OK   A2 Gepäck leer, Kleiderschrank geschrieben
+OK   A2 Weste offen nach Kauf
+OK   A2 Name steht im Feld
+OK   A2 Strickjacke weiter gesperrt
+OK   A3 look.set lehnt gesperrten Mantel ab — {"look":{"body":"mittel","skin":2,"hair":"kurz","hairColor":1,"eyes":0,"top":"mantel","topColor":0,"bottomColor":1},"reject":"locked","written":[],"open":[]}
+OK   A4 Fliegerbrille nach dem Prolog offen
+OK   A4 Blattkranz noch gesperrt
+OK   A4 Andenken angenommen ohne Gegenstand — {"look":{"body":"mittel","skin":0,"hair":"kurz","hairColor":0,"eyes":0,"top":"hemd","topColor":0,"bottomColor":0,"extra":"fliegerbrille"},"reject":null,"written":["look.a"],"open":["extra.fliegerbrille"]}
+OK   A5 Gruß nennt die Fragende — Lena! Ich kann bis zur anderen Seite vom
+OK   A5 Auftrag nennt beide — Habt ihr zwei Möhren, Lena und Tom? Eine für den Hinweg und eine, falls ich mich verirre.
+OK   A5 keine Platzhalter sichtbar
+OK   A5 ohne Namen grammatisch
+OK   A5 Fabius begrüßt mit Namen
+OK   A5 Kleidung im Laden mit Hinweis — Weste
+OK   A6 Weltliste zeigt abweichende Tageslänge
+OK   A6 drei Wahlknöpfe, 14 vorgewählt
+OK   A6 20 gewählt
+OK   A6 onNew meldet Name und Tageslänge — [["new","Langer Hof",{"dayLength":20}]]
+OK   A6 ohne Wahl: 14 Minuten — [["new","Unser Hof",{"dayLength":14}]]
+OK   A7 Schild zeigt den Namen über der Figur — {"text":"Tom","hidden":false,"centre":0,"above":true}
+OK   A7 screenOf: Mitte und hinter der Kamera — {"centre":[400,300],"behind":null}
+OK   A8 Vorschauen der neuen Teile — 13
+OK   B1 Antippen von Gesperrtem: nicht gewählt, Hinweis — Mantel ist noch nicht freigeschaltet. Webstuhl: 3 Stoff.
+OK   B1 Antippen der Weste wählt sie
+OK   B1 Kleidungsknöpfe ≥ 44 × 44 — []
+OK   B1 Editor ohne seitliches Rollen
+OK   B1 Speichern per Tipp: Name und Weste angenommen — {"look":{"body":"mittel","skin":0,"hair":"kurz","hairColor":0,"eyes":0,"top":"weste","topColor":0,"bottomColor":0,"name":"Zoë"},"reject":null,"written":["look.a","inventory.a","wardrobe.main"],"open":["top.weste"]}
+OK   B2 Dorfgespräch mit Anrede am Handy — Wer vor dem ersten Ofenbrot klingelt, muss beim Kneten helfen, Zoë. Ich sag das so oft, dass es bald am Schild steht.
+OK   B3 Tageslänge per Tipp
+OK   B3 Wahlknöpfe ≥ 44 × 44
+OK   B3 onNew mit 10 Minuten — [["new","Unser Hof",{"dayLength":10}]]
+     Bildschirmfotos (13): a1-editor-gesperrt.jpg (76 KB), a1-name-ungueltig.jpg (80 KB), a1-editor-weste.jpg (91 KB), a5-dorf-anrede.jpg (47 KB), a5-dorf-ohne-namen.jpg (46 KB), a5-laden-kleidung.jpg (68 KB), a6-start-tageslaenge.jpg (91 KB), a7-namensschild.jpg (17 KB), a8-neue-kleidung.jpg (47 KB), b1-touch-gesperrt.jpg (37 KB), b1-touch-name.jpg (34 KB), b2-touch-dorf.jpg (47 KB), b3-touch-tageslaenge.jpg (52 KB)
+     Laufordner: plan/glimmertal/berichte/7n/2026-12-07-01 · Quelle ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7n · http://127.0.0.1:8032
+Konsole: nichts Unerwartetes
+== 49 bestanden, 0 fehlgeschlagen

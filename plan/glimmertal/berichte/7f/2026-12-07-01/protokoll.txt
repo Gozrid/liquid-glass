@@ -1,0 +1,27 @@
+Lauf 2026-12-07-01 · http://127.0.0.1:8030 · 2026-12-07T09:18:45.693Z
+node plan/glimmertal/tests/browser/7f.mjs
+     Grafik: ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+FAIL Bildtafel: alle 24 neuen Pflanzen in jeder Stufe und tot sichtbar — crop.radish 0.3 %/0.7 %/1.4 %/2.6 %/1.9 %; crop.pea 0.3 %/5.1 %/5.6 %/7.0 %/4.5 %; crop.tulip 0.3 %/0.9 %/1.6 %/3.6 %/2.1 %; crop.chamomile 0.3 %/0.8 %/1.8 %/3.9 %/2.3 %; crop.rhubarb 0.3 %/3.9 %/7.0 %/11.6 %/6.7 %; crop.cucumber 0.3 %/5.5 %/6.0 %/8.2 %/4.8 %; crop.pepper 0.2 %/4.0 %/6.4 %/10.0 %/6.1 %; crop.blueberry 0.3 %/4.0 %/6.5 %/9.8 %/6.1 %; crop.melon 0.4 %/4.1 %/6.0 %/13.1 %/5.8 %; crop.lavender 0.2 %/0.9 %/3.1 %/5.3 %/3.0 %; crop.onion 0.1 %/0.7 %/1.8 %/3.9 %/2.2 %; crop.parsnip 0.3 %/1.5 %/2.5 %/4.7 %/3.0 %; crop.aster 0.3 %/0.8 %/2.0 %/5.0 %/2.9 %; crop.sage 0.3 %/1.7 %/3.0 %/4.5 %/2.1 %; crop.spinach 0.3 %/1.7 %/2.9 %/4.5 %/2.4 %; crop.brussels 0.3 %/2.1 %/4.2 %/4.4 %/3.7 %; crop.snowdrop 0.2 %/0.3 %/0.9 %/2.4 %/1.5 %; crop.thyme 0.1 %/1.4 %/2.5 %/4.1 %/1.6 %; crop.glimmerberry 0.3 %/2.4 %/4.0 %/6.3 %/3.9 %; crop.starlily 0.3 %/0.9 %/2.1 %/4.3 %/2.9 %; crop.moonherb 0.3 %/1.3 %/2.5 %/4.9 %/2.6 %
+FAIL Bildtafel: die vier Stufen und tot je Art voneinander unterscheidbar — crop.radish 0.7 %; crop.tulip 0.8 %; crop.chamomile 0.9 %; crop.lavender 0.9 %; crop.onion 0.7 %; crop.aster 0.8 %; crop.snowdrop 0.4 %; crop.cherry 0.9 %; crop.starlily 1.0 %
+OK   Bildtafel: reif deutlich größer als Keim oder Setzling
+OK   Bildtafel: reife Arten untereinander unterscheidbar (gleiche Zelle, gleiche Kamera) — ähnlichstes Paar crop.radish / crop.snowdrop: 3.8 % verschieden
+FAIL Obstbaum Kirschbaum: Setzling, Jungbaum, ausgewachsen und mit Früchten im Jahreslauf, jede Stufe sichtbar und größer — Fläche 55.4 % / 3.2 % / 65.3 % / 12.9 %, Früchte ändern 53.0 %
+FAIL Obstbaum Birnbaum: Setzling, Jungbaum, ausgewachsen und mit Früchten im Jahreslauf, jede Stufe sichtbar und größer — Fläche 55.0 % / 3.2 % / 65.1 % / 13.5 %, Früchte ändern 52.8 %
+FAIL Obstbaum Apfelbaum: Setzling, Jungbaum, ausgewachsen und mit Früchten im Jahreslauf, jede Stufe sichtbar und größer — Fläche 55.3 % / 2.7 % / 11.5 % / 64.8 %, Früchte ändern 53.6 %
+     Baumkalender: Tag 8 cherry Stufe 0 (7 Tage), pear Stufe 0 (7 Tage), apple Stufe 0 (7 Tage) · Tag 18 cherry Stufe 1 (17 Tage), pear Stufe 1 (17 Tage), apple Stufe 1 (17 Tage) · Tag 24 cherry reif (18 Tage), pear reif (22 Tage), apple Stufe 2 (20 Tage) · Tag 34 cherry Stufe 2 (18 Tage), pear Stufe 2 (22 Tage), apple reif (20 Tage) · Tag 48 cherry Stufe 2 (18 Tage), pear Stufe 2 (22 Tage), apple Stufe 2 (20 Tage) · Tag 64 cherry Stufe 2 (18 Tage), pear Stufe 2 (22 Tage), apple Stufe 2 (20 Tage) · Tag 74 cherry reif (18 Tage), pear reif (22 Tage), apple Stufe 2 (20 Tage) · Tag 90 cherry Stufe 2 (18 Tage), pear Stufe 2 (22 Tage), apple reif (20 Tage)
+OK   Wesen (tag): alle drei neben ihrer Figur sichtbar — fox 26.0 %, 0.86 Blöcke von der Figur; moth 58.0 %, 1.02 Blöcke von der Figur; hedgehog 23.5 %, 0.88 Blöcke von der Figur
+OK   Wesen (nacht): alle drei neben ihrer Figur sichtbar — fox 29.1 %, 0.89 Blöcke von der Figur; moth 61.5 %, 1.05 Blöcke von der Figur; hedgehog 16.6 %, 0.78 Blöcke von der Figur
+OK   Wesen: stehen rechts neben ihrer Figur (Kamera von vorn, also links im Bild bei Blick zur Kamera) — fox 39 px, moth 64 px, hedgehog 67 px
+FAIL Wesen (nacht): leuchten heller als ihre Figur und die Wiese — fox Spitze 247, Mittel 49, Figur 36, Wiese 43; moth Spitze 255, Mittel 88, Figur 38, Wiese 43; hedgehog Spitze 231, Mittel 50, Figur 33, Wiese 42
+OK   Wilde Wesen: nachts über den reifen Glimmerpflanzen, am Tag keine — Tag 0, Nacht fox 14.1 %, moth 20.0 %, hedgehog 60.3 %
+OK   Folgen: nach vier Blöcken Lauf steht das Wesen neben der Figur, nicht am Start — am Wesen 31.9 %, am alten Ort 0.0 %; Figur -1.50,1.00,1.50, Wesen -1.04,1.00,0.80
+     Zeichenzeit bisher: 16 Arten: draw() ⌀ 0.353 ms (p95 0.400), mit GPU-Abschluss ⌀ 3.088 ms (p95 4.200), 100145 Dreiecke Gelände, 2 instanzierte Aufrufe mit 1822 Quadern, 179 übrige Aufrufe
+     Zeichenzeit neu: 24 Arten: draw() ⌀ 0.310 ms (p95 0.400), mit GPU-Abschluss ⌀ 3.161 ms (p95 4.500), 104237 Dreiecke Gelände, 2 instanzierte Aufrufe mit 2163 Quadern, 179 übrige Aufrufe
+     Zeichenzeit neu: 24 Arten und drei Wesen: draw() ⌀ 0.337 ms (p95 0.400), mit GPU-Abschluss ⌀ 3.263 ms (p95 4.500), 105161 Dreiecke Gelände, 4 instanzierte Aufrufe mit 2240 Quadern, 179 übrige Aufrufe
+     Zeichenzeit bisher (Wiederholung): draw() ⌀ 0.289 ms (p95 0.400), mit GPU-Abschluss ⌀ 3.104 ms (p95 4.100), 100145 Dreiecke Gelände, 2 instanzierte Aufrufe mit 1822 Quadern, 179 übrige Aufrufe
+OK   Zeichenzeit: volles Feld mit neuen Pflanzen unter 4 ms CPU je Bild — 0.31 / 0.34
+OK   Zeichenzeit: neue Pflanzen höchstens 1 ms mehr als die bisherigen — bisher 0.35, neu 0.31 / 0.34
+OK   Zeichenzeit: Pflanzen bleiben instanziert (höchstens 4 Aufrufe) — 2 Aufrufe, 2163 Quader / 4 Aufrufe, 2240 Quader
+OK   Zeichenzeit: mit GPU-Abschluss unter 16 ms — 3.16 / 3.26
+Konsole: nichts Unerwartetes
+== 11 bestanden, 6 fehlgeschlagen

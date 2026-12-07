@@ -9,6 +9,8 @@ Für die Umsetzung gehören zwei Detailpläne dazu.
 - [Ordnerstruktur, Datenformate und Modul-APIs](glimmertal/technik.md) legt den Dateibaum des Spiels, die öffentlichen Funktionen und den Weg einer Änderung von der Eingabe bis zum gespeicherten Stand fest.
 - [Arbeitsaufträge für Subagents](glimmertal/arbeitspakete.md) enthält den Schreibbereich jedes Auftrags, mögliche Parallelstarts, Prüffälle, lokale Testpfade und die Übergabe an die Integration.
 
+Noch nicht entschiedene Ideen sammelt die [Ideenliste](glimmertal-ideen.md).
+
 Für alle Arbeitsdaten gilt die [Ablage im Planordner](README.md). Der [Prüfbericht vom 02.12.2026](glimmertal/berichte/2026-12-02-planpruefung.md) hält die fünf Änderungen an diesem Plan fest. Die [Prüfumgebung](glimmertal/tests/README.md) beschreibt Einrichtung, Server und Aufrufe.
 
 **Bei allen Glimmertal-Tests bleibt der Mauszeiger des Nutzers frei**, damit er parallel weiterarbeiten kann. Integration und Subagents führen lokale Browsertests mit Playwright in eigenen Testprofilen ohne sichtbares Fenster aus (`HEADED` ungesetzt). Klicks, Ziehen und Tasteneingaben gehen direkt an die Testseite. Benötigt eine manuelle Prüfung den echten Mauszeiger, bleibt sie bis zu einem mit dem Nutzer vereinbarten Termin offen. [Entscheidung vom 03.12.2026](glimmertal/berichte/2026-12-03-mauszeiger.md)
@@ -25,7 +27,13 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 ## Stand
 
-**Fortsetzung am 07.12.2026 mit Opus-Subagents.** Die Integration hat die Belege und das Store-Prüftor vom 04.12.2026 in `main` übernommen. Zwei Subagents schließen 5I ab: das Prüftor `5i.mjs` mit Musterwelt 0.9 (Arbeitskopie `5see`, Port 8021) und die Schatten zur Lichtsaat (Arbeitskopie `5berg`, Port 8022). Parallel beginnt Phase 6 am integrierten Stand 0.9 mit 6FIN, 6S und 6D (Ports 8023 bis 8025). Als Nächstes folgen 6U und nach 6FIN 6P. [Vertrag der Phase 6](glimmertal/technik.md#15--himmelsinseln-finale-und-folgejahr-07122026) · [Aufträge](glimmertal/auftraege/phase-6/README.md) · [Paketstand](glimmertal/arbeitspakete.md)
+**Stand am 07.12.2026, Umsetzung mit Opus-Subagents.** [Paketstand](glimmertal/arbeitspakete.md) · [Vertrag der Phase 6](glimmertal/technik.md#15--himmelsinseln-finale-und-folgejahr-07122026) · [Vertrag der Phase 7](glimmertal/technik.md#16--feinschliff-zur-vollversion-07122026) · Aufträge [Phase 6](glimmertal/auftraege/phase-6/README.md) und [Phase 7](glimmertal/auftraege/phase-7/README.md)
+
+- **`main`:** Store-Fassung 0.9. Phase 5 ist lokal abgenommen. Der Planstand (diese Datei, Paketstand, Aufträge, Berichte, Vertrag) wird auf `main` gepflegt und von dort in die Integrationszweige übernommen. Der Spielcode der Phasen 6 und 7 liegt noch nicht in `main`.
+- **`glimmer/int`** (Arbeitskopie `plan/glimmertal/.lokal/worktrees/int`, Port 8040): Fassung 0.95, Protokoll 8, Inhaltsstand 5, neue Welten mit Generator 2. Alle Pakete der Phase 6 (6FIN, 6D, 6S, 6U, 6P) sowie 7T und 7W sind an die Partie angeschlossen. Für die Abnahme der Phase 6 fehlen: die Prüfreihe `phase2-pruefen.py --phase 6` (läuft, Lauf `berichte/6i/2026-12-07-01`), das Store-Prüftor 6I-Store mit Musterwelt 0.95 (läuft, Arbeitskopie `6i`, Port 8036), das Offline-Update 0.9 → 0.95, der Abnahmebericht und das Zusammenführen nach `main`.
+- **`glimmer/int-next`** (Arbeitskopie `int-next`): zusätzlich alle sechs weiteren Pakete der Phase 7 zusammengeführt (7K, 7F, 7N, 7B, 7G, 7M), 739 von 739 reinen Prüfungen grün. In der echten Partie sind sie noch nicht spielbar. Den Anschluss an Partie, HUD und Klang mit Zwei-Profil-Prüfung übernimmt 7A (Arbeitskopie `7a`, Port 8042).
+- **Danach:** 7Q (Abnahme der Vollversion, [Auftrag](glimmertal/auftraege/phase-7/7q.md)) und 7I (Katalogeintrag 1.0, Store-Texte, README, Datenschutzangaben: außerhalb des lokalen Rechners hilft `stun.l.google.com` beim Verbinden, das gehört in die Angaben).
+- **Offen und nicht Teil der lokalen Arbeit:** Geräteprobe 0T und Geräteabnahme auf Desktop-Chrome und iPad Air, Rückmeldung der Spielerinnen (1K), Hörprobe aller Klänge.
 
 **Phase 5 lokal abgenommen am 07.12.2026** auf `main` `48256ef` (Store 0.9, Protokoll 7, Inhaltsstand 4). Spiegelsee, Kammgebirge und Dämmermoor bauen auf dem 0.8-Hof mit Formstab auf. Wasserform, Steinruf und Lichtsaat sind im Tagebuch wählbar. [Abnahmebericht](glimmertal/berichte/5i/2026-12-07-07/BERICHT.md) [Paketstand](glimmertal/arbeitspakete.md) · [Kapitelschnittstellen](glimmertal/technik.md#14--spiegelsee-kammgebirge-und-dämmermoor-03122026) · [Migration](glimmertal/berichte/5p/2026-12-04-01/BERICHT.md)
 
@@ -128,8 +136,8 @@ Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 - [x] 3UI · Pixelgrafik für die Spieloberfläche · lokal abgenommen am 03.12.2026. [Abnahmelauf](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md)
 - [x] Phase 4 · Prolog und Kapitel 1 · lokal abgenommen am 03.12.2026. [Prüfbericht](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md)
 - [x] Phase 5 · Kapitel 2–4 · lokal abgenommen am 07.12.2026. [Abnahmelauf](glimmertal/berichte/5i/2026-12-07-07/BERICHT.md)
-- [ ] Phase 6 · Finale und danach
-- [ ] Phase 7 · Abnahme der Vollversion
+- [ ] Phase 6 · Finale und danach · alle fünf Pakete geliefert und angeschlossen (07.12.2026, Fassung 0.95 auf `glimmer/int`), lokale Abnahme läuft. [Paketstand](glimmertal/arbeitspakete.md)
+- [ ] Phase 7 · Abnahme der Vollversion · alle acht Pakete sind geliefert und zusammengeführt (07.12.2026), offen sind der Anschluss 7A, die Abnahme 7Q und die Vollversion 7I
 
 ---
 

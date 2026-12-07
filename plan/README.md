@@ -11,5 +11,5 @@ Der auszuliefernde Programmcode liegt am jeweiligen Produktpfad. Laufende Arbeit
 
 ## Vorhaben
 
-- [Glimmertal](glimmertal.md) mit [Technik](glimmertal/technik.md), [Arbeitspaketen](glimmertal/arbeitspakete.md) und [Planprüfung vom 02.12.2026](glimmertal/berichte/2026-12-02-planpruefung.md)
+- [Glimmertal](glimmertal.md) mit [Technik](glimmertal/technik.md), [Arbeitspaketen](glimmertal/arbeitspakete.md) und [Planprüfung vom 02.12.2026](glimmertal/berichte/2026-12-02-planpruefung.md), dazu die [Ideenliste](glimmertal-ideen.md)
 - [Klangschmiede](klangschmiede.md)

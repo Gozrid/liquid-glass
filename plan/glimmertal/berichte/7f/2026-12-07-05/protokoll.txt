@@ -1,0 +1,28 @@
+Lauf 2026-12-07-05 · http://127.0.0.1:8030 · 2026-12-07T13:14:02.945Z
+node plan/glimmertal/tests/browser/7f.mjs
+     Grafik: ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+OK   Bildtafel: alle 24 neuen Pflanzen in jeder Stufe und tot sichtbar — Keim mindestens 0.2 %
+OK   Bildtafel: die vier Stufen und tot je Art voneinander unterscheidbar (je Paar mindestens 0,3 % der Zelle anders) — kleinster Unterschied 0.4 %
+OK   Bildtafel: reif deutlich größer als Keim oder Setzling
+OK   Bildtafel: reife Arten untereinander unterscheidbar (gleiche Zelle, gleiche Kamera) — ähnlichstes Paar crop.radish / crop.snowdrop: 6.0 % verschieden
+OK   Obstbaum Kirschbaum: Setzling, Jungbaum, ausgewachsen und mit Früchten im Jahreslauf, jede Stufe sichtbar und größer — Fläche 0.6 % / 3.9 % / 15.3 % / 15.4 %, Früchte ändern 46.3 %
+OK   Obstbaum Birnbaum: Setzling, Jungbaum, ausgewachsen und mit Früchten im Jahreslauf, jede Stufe sichtbar und größer — Fläche 0.4 % / 2.7 % / 10.6 % / 10.9 %, Früchte ändern 47.4 %
+OK   Obstbaum Apfelbaum: Setzling, Jungbaum, ausgewachsen und mit Früchten im Jahreslauf, jede Stufe sichtbar und größer — Fläche 0.5 % / 3.7 % / 14.1 % / 14.5 %, Früchte ändern 47.0 %
+     Baumkalender: Tag 8 cherry Stufe 0 (7 Tage), pear Stufe 0 (7 Tage), apple Stufe 0 (7 Tage) · Tag 18 cherry Stufe 1 (17 Tage), pear Stufe 1 (17 Tage), apple Stufe 1 (17 Tage) · Tag 24 cherry reif (18 Tage), pear reif (22 Tage), apple Stufe 2 (20 Tage) · Tag 34 cherry Stufe 2 (18 Tage), pear Stufe 2 (22 Tage), apple reif (20 Tage) · Tag 48 cherry Stufe 2 (18 Tage), pear Stufe 2 (22 Tage), apple Stufe 2 (20 Tage) · Tag 64 cherry Stufe 2 (18 Tage), pear Stufe 2 (22 Tage), apple Stufe 2 (20 Tage) · Tag 74 cherry reif (18 Tage), pear reif (22 Tage), apple Stufe 2 (20 Tage) · Tag 90 cherry Stufe 2 (18 Tage), pear Stufe 2 (22 Tage), apple reif (20 Tage)
+OK   Wesen (tag): alle drei neben ihrer Figur sichtbar — fox 14.0 %, 0.86 Blöcke von der Figur; moth 37.7 %, 1.02 Blöcke von der Figur; hedgehog 20.8 %, 0.88 Blöcke von der Figur
+OK   Wesen (nacht): alle drei neben ihrer Figur sichtbar — fox 21.7 %, 0.89 Blöcke von der Figur; moth 55.3 %, 1.05 Blöcke von der Figur; hedgehog 21.0 %, 0.78 Blöcke von der Figur
+OK   Wesen: stehen rechts neben ihrer Figur (Figuren schauen zur Kamera, die Wesen also links von ihnen im Bild) — fox 42 px, moth 51 px, hedgehog 57 px
+OK   Wesen (nacht): leuchten aus der dunklen Wiese (Spitze mindestens dreifach, mindestens 15 helle Pixel) — fox Spitze 255, 67 helle Pixel, Mittel 50; Figur Spitze 246, Wiese 43; moth Spitze 255, 356 helle Pixel, Mittel 78; Figur Spitze 57, Wiese 42; hedgehog Spitze 255, 56 helle Pixel, Mittel 51; Figur Spitze 56, Wiese 42
+     am Tag: fox Mittel 134, Wiese 135; moth Mittel 163, Wiese 151; hedgehog Mittel 138, Wiese 138
+OK   Wilde Wesen: nachts über den reifen Glimmerpflanzen, am Tag keine — Tag 0, Nacht fox 14.1 %, moth 43.0 %, hedgehog 15.1 %
+OK   Folgen: nach vier Blöcken Lauf steht das Wesen neben der Figur, nicht am Start — am Wesen 29.8 %, am alten Ort 0.0 %; Figur -1.50,1.00,1.50, Wesen -1.04,1.00,0.80
+     Zeichenzeit bisher: 16 Arten: draw() ⌀ 0.382 ms (p95 0.500), mit GPU-Abschluss ⌀ 3.457 ms (p95 4.200), 100145 Dreiecke Gelände, 2 instanzierte Aufrufe mit 1822 Quadern, 179 übrige Aufrufe
+     Zeichenzeit neu: 24 Arten: draw() ⌀ 0.330 ms (p95 0.400), mit GPU-Abschluss ⌀ 3.115 ms (p95 4.000), 104237 Dreiecke Gelände, 2 instanzierte Aufrufe mit 2163 Quadern, 179 übrige Aufrufe
+     Zeichenzeit neu: 24 Arten und drei Wesen: draw() ⌀ 0.342 ms (p95 0.400), mit GPU-Abschluss ⌀ 2.722 ms (p95 3.900), 105161 Dreiecke Gelände, 3 instanzierte Aufrufe mit 2240 Quadern, 179 übrige Aufrufe
+     Zeichenzeit bisher (Wiederholung): draw() ⌀ 0.325 ms (p95 0.400), mit GPU-Abschluss ⌀ 2.735 ms (p95 3.700), 100145 Dreiecke Gelände, 2 instanzierte Aufrufe mit 1822 Quadern, 179 übrige Aufrufe
+OK   Zeichenzeit: volles Feld mit neuen Pflanzen unter 4 ms CPU je Bild — 0.33 / 0.34
+OK   Zeichenzeit: neue Pflanzen höchstens 1 ms mehr als die bisherigen — bisher 0.38, neu 0.33 / 0.34
+OK   Zeichenzeit: Pflanzen bleiben instanziert (höchstens 4 Aufrufe) — 2 Aufrufe, 2163 Quader / 3 Aufrufe, 2240 Quader
+OK   Zeichenzeit: mit GPU-Abschluss unter 16 ms — 3.12 / 2.72
+Konsole: nichts Unerwartetes
+== 17 bestanden, 0 fehlgeschlagen

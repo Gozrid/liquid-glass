@@ -1,0 +1,5 @@
+node --test plan/glimmertal/tests/unit/  (nach Merge bfd1bfe, Node v26.14.0)
+ℹ tests 661
+ℹ pass 660
+ℹ fail 1
+✖ Katalog: Eintrag unter Spiele, parts nennt genau die ausgelieferten Dateien (12.254917ms)
