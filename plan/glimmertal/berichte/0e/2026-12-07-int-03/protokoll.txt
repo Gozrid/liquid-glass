@@ -1,0 +1,19 @@
+Aufruf: node plan/glimmertal/tests/browser/0e-offline.mjs   (eigener Server auf http://127.0.0.1:8019, vor dem zweiten Start beendet)
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/int
+Node v26.14.0
+
+OK   mit Server: A und B laden Glimmertal im frischen Profil aus dem Store
+OK   Paketcache enthält jede ausgelieferte Datei des Spiels — 90 Dateien
+OK   darunter das Worker-Skript
+OK   bis hierher lief keine Partie: der Worker wurde mit Server nie gestartet
+OK   Service Worker ist aktiv und führt die Seite
+OK   Server beendet: unter der Adresse antwortet nichts mehr — http://127.0.0.1:8019
+OK   ohne Server: fableOS startet in beiden Profilen aus dem Cache — 1105 ms für beide
+OK   ohne Server: ein Abruf außerhalb des Caches scheitert in der Seite
+OK   ohne Server: Glimmertal ist installiert und öffnet sich über den Store
+OK   ohne Server: Einladung, Antwort und Abgleich gelingen — 518 ms
+OK   ohne Server: A baut die Welt auf, der Mesh-Worker startet aus dem Cache — worker, 576 Teilstücke, 53959 Dreiecke
+OK   ohne Server: B baut die Welt auf, der Mesh-Worker startet aus dem Cache — worker, 576 Teilstücke, 57267 Dreiecke
+OK   ohne Server: B setzt eine Planke, A sieht sie
+Konsole: nichts Unerwartetes
+== 13 bestanden, 0 fehlgeschlagen

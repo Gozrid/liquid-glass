@@ -1,0 +1,94 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8040 node plan/glimmertal/tests/browser/0c-b.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/int
+Node v26.14.0 · 2026-12-07T13:51:11.262Z
+Belege: editor-hofweg-versetzt.jpg (74 KB), editor-import-fehler.jpg (90 KB), export-weidenhang.glimmertal.place (24 KB), rundgang-an-der-wand.jpg (65 KB), rundgang-block-gesetzt.jpg (85 KB), touch-editor.jpg (81 KB)
+
+     Netze im worker-Modus: 576 Teilstücke, 23703 Dreiecke, GPU {"buffers":319,"vaos":318,"textures":1,"programs":3,"boxes":4}
+OK   Editor öffnet mit dem Hof (ohne Entwurf: mitgelieferter Ort, Bauart) — clean, build
+OK   Welt ist aufgebaut (stage.stats: Teilstücke, Dreiecke, keine offenen Aufträge) — 576 Teilstücke
+OK   Hof steht in der Welt: Tür frei, Wegstart Stein, Hausecke Stein
+OK   alle zehn Anker der Welt (Hof Fassung 2, 2B) sind als Marken (kind anchor) mit Ankerart vorhanden — anchor:path:-4,20,-11 · anchor:path:-4,20,-9 · anchor:path:-9,20,11 · anchor:path:-4,20,-4 · anchor:door:-2,20,-6 · anchor:path:15,20,1 · anchor:path:-2,20,-5 · anchor:spawn:-3,20,-3 · anchor:spawn:-1,20,-3 · anchor:path:13,20,-10
+OK   Werkzeugleiste vollständig, alle Ziele ≥ 44 px, als data-glim-ui gekennzeichnet — ["undo:44x44","redo:44x44","mode:112x44","select:99x44","anchor:156x44","anchor:132x44","page-prev:44x44","page-next:44x44","save:94x44","export:88x44","import:88x44","reset:133x44","test:100x44","back:81x44"]
+OK   Palette: erste Seite der setzbaren Blöcke ohne Mengenzahl — ["block.grass","block.stone","block.plank","block.lantern","block.water","block.dirt","block.sand","block.gravel","block.log"]
+OK   Zurücknehmen und Wiederholen deaktiviert, solange nichts ansteht
+OK   Zielen auf das Wegstück lokal [14,0,12] — {"hit":[-2,19,-4],"adjacent":[-2,20,-4],"blockId":"block.stone","canPlace":true,"local":[14,0,12],"inside":true}
+OK   Abbauen entfernt die Zelle des Bauplans, dort erscheint wieder Gras — ["block.grass","block.grass"]
+OK   Zielen auf die Wiese lokal [15,0,12] (nur Untergrund) — {"hit":[-1,19,-4],"adjacent":[-1,20,-4],"blockId":"block.grass","canPlace":true,"local":[15,0,12],"inside":true}
+OK   Abbauen von Untergrund setzt eine ausdrückliche Luftzelle — ["block.grass","block.air"]
+OK   Zielen auf den Boden der Lücke: Setzen trifft lokal [15,0,12] — {"hit":[-1,18,-4],"adjacent":[-1,19,-4],"blockId":"block.stone","canPlace":true,"local":[15,-1,12],"inside":false}
+OK   Stein gesetzt: Welt und Entwurf zeigen den Weg an der neuen Stelle — ["block.grass","block.stone"] {"from":null,"to":"block.stone","dirty":true,"state":"dirty"}
+OK   Anzeige „geändert“ — {"state":"dirty","text":"geändert"}
+OK   Strg+Z: Welt und Entwurf genau wie vor dem Setzen — ["block.grass","block.air"]
+OK   Cmd+Z: Welt und Entwurf genau wie vor dem zweiten Abbauen — ["block.grass","block.grass"]
+OK   Leiste „Zurücknehmen“: Ausgangsstand, Wiederholen möglich — ["block.stone","block.grass"]
+OK   Zurücknehmen bis zum Anfang: „unverändert“, Zurücknehmen deaktiviert
+OK   Umschalt+Strg+Z wiederholt den ersten Schritt genau — ["block.grass","block.grass"]
+OK   Strg+Y wiederholt den zweiten Schritt genau — ["block.grass","block.air"]
+OK   Leiste „Wiederholen“: Weg wieder versetzt, Wiederholen danach deaktiviert — ["block.grass","block.stone"]
+OK   Abbauen und Setzen außerhalb der Ortsgröße ändern nichts — [-4,0,16]
+OK   … und melden es verständlich — Außerhalb des Orts „weidenhang“ (48 × 24 × 48): hier ändert der Baumeister nichts.
+OK   Anker spawn.2 auf die Zelle über dem Zielblock versetzt (Entwurf, Welt, Marke) — {"a":{"id":"spawn.2","kind":"spawn","pos":[20,1,14]},"w":{"placeId":"weidenhang","id":"spawn.2","kind":"spawn","pos":[4,20,-2]},"m":{"pos":[4,20,-2],"kind":"anchor","anchorKind":"spawn","active":true}}
+OK   Anker zurückgenommen: wieder bei [15,1,13] — {"a":{"id":"spawn.2","kind":"spawn","pos":[15,1,13]},"w":{"placeId":"weidenhang","id":"spawn.2","kind":"spawn","pos":[-1,20,-3]}}
+OK   Anker wiederholt: wieder bei [20,1,14]
+OK   Sichern schlägt fehl: Entwurf bleibt „geändert“, Meldung nennt den Grund — Sichern fehlgeschlagen: Speicher voll (Prüfung)
+OK   Sichern: „Gesichert“ nach aufgelöstem putDraft, Ablage enthält genau den Entwurf — {"state":"saved","text":"Gesichert"}
+OK   Export: Download mit Namen aus Orts-ID und PLACE_FILE, Inhalt ist encodePlace des Entwurfs — weidenhang.glimmertal.place, 24756 Zeichen
+OK   Zurücksetzen auf den mitgelieferten Ort (ein Schritt, „geändert“) — {"shipped":true,"dirty":true,"w":"block.grass"}
+OK   Zurück bei ungesicherten Änderungen fragt nach (onBack noch nicht gerufen) — {"open":true,"back":0}
+OK   „Weiterbauen“ schließt die Nachfrage ohne Rückweg — {"open":false,"back":0}
+OK   „Verwerfen“ ruft onBack genau einmal
+OK   ohne ungesicherte Änderungen führt Zurück direkt zurück
+OK   „Sichern und zurück“ sichert erst, dann onBack — {"state":"saved","plank":true}
+OK   Planke zurückgenommen und erneut gesichert: Ablage wie zuvor
+OK   Testwelt: onTestWorld erhält einen Ort, der validatePlace besteht und dem Entwurf entspricht — {"n":1,"ok":true,"same":true,"indep":true}
+OK   neu gemountet: gesicherter Stand geladen, Weg an der versetzten Stelle, nicht „geändert“ — saved
+OK   nach Neustart des Browsers: gesicherter Entwurf geladen, Weg versetzt, Anker versetzt, „Gesichert“ — saved ["block.grass","block.stone"]
+     vor dem Abräumen: 576 Teilstücke, GPU {"buffers":319,"vaos":318,"textures":1,"programs":3,"boxes":4}
+OK   dispose() zweimal aufrufbar, Bildschleife steht
+OK   keine Elemente bleiben zurück — 0
+OK   keine Lauscher an window/document und keine Beobachter bleiben zurück — {"base":{"global":["document:pointerdown","window:__playwright_global_listeners_check__","window:auxclick","window:blur","window:click","window:contextmenu","window:dblclick","window:keydown","window:keydown","window:mousedown","window:mousemove","window:mouseup","window:pagehide","window:pointerdown","window:pointerdown","window:pointerup","window:resize","window:touchcancel","window:touchend","window:touchstart"],"connected":0,"observers":1},"after":{"global":["document:pointerdown","window:__playwright_global_listeners_check__","window:auxclick","window:blur","window:click","window:contextmenu","window:dblclick","window:keydown","window:keydown","window:mousedown","window:mousemove","window:mouseup","window:pagehide","window:pointerdown","window:pointerdown","window:pointerup","window:resize","window:touchcancel","window:touchend","window:touchstart"],"connected":0,"observers":1}}
+OK   GPU-Objekte freigegeben (stats().disposed, alle Zähler 0) — {"buffers":0,"vaos":0,"textures":0,"programs":0,"boxes":0}
+OK   frischer Kontext beginnt ohne Entwurf mit dem mitgelieferten Ort
+OK   Import in frischem Kontext: derselbe Bauplan wie exportiert — Bauplan importiert. „Zurücknehmen“ holt den vorigen Stand zurück.
+OK   Import erhält Anker und ausdrückliche Luftzellen — 148 Luftzellen
+OK   Import wirkt in der Welt und gilt als Änderung
+OK   Import ist genau ein zurücknehmbarer Schritt
+OK   Import mit unbekanntem Block: Meldung nennt die Kennung, Entwurf bleibt — Import fehlgeschlagen: Ort ungültig · palette[25]: unbekannte Blockkennung „block.glimmerstein“. Der Entwurf bleibt unverändert.
+OK   Import eines anderen Orts wird abgelehnt, Entwurf bleibt — Import fehlgeschlagen: Die Datei enthält den Ort „anderer-hof“, bearbeitet wird „weidenhang“. Der Entwurf bleibt unverändert.
+OK   ungültiger gespeicherter Entwurf: verständliche Meldung, Beginn mit dem mitgelieferten Ort, Datensatz bleibt liegen — Der gesicherte Entwurf „weidenhang“ ist nicht mehr gültig (palette[25]: unknown_block). Er bleibt unverändert gespeichert. Du beginnst mit dem mitgelieferten Ort.
+OK   Rundgang: Figur steht am Anker spawn.1 auf dem Hofboden (y = 20), Schulterkamera — {"pos":[-2.5,20,-2.5],"yaw":0,"pitch":-0.3,"onGround":true,"camera":"shoulder","eye":[-2.5,21.62,-2.5]}
+OK   Rundgang: Figur läuft (Richtung −z) — z -4.65
+OK   Rundgang: Hauswand hält die Figur (Wandfläche z = −5, Fußpunkt −4,7) — [-2.5,20,-4.7]
+OK   Rundgang: V wechselt in die Ich-Sicht — first
+OK   Rundgang: Block vor der Figur gesetzt — [-3,20,-1] Figur [-2.5,20,-2.6931899999999995]
+OK   Rundgang: Figur steht danach vor dem Block (läuft dagegen, steckt nicht darin) — [-2.5,20,-1.3]
+     Sprung auf den Block: Fußpunkt -2.50, 21.00, 0.13, auf dem Boden: true
+OK   Rundgang: Sprung nach vorn, die Figur steht danach auf dem Block — [-2.5,21,0.13361999999999846]
+OK   zurück in der Bauart: Ich-Sicht, senkrechte Achse ohne Schwerkraft — 21.00 → 25.00
+OK   Bauart fliegt ohne Kollision durch die Hauswand — z -11.00
+OK   ohne editor-Option: onMove ohne up, Strg+Z löst nichts aus — [["move",{"right":0,"forward":0,"jump":true}],["move",{"right":0,"forward":0,"jump":false}]]
+OK   Tastatur Control+KeyZ: genau ein undo — ["undo"]
+OK   Tastatur Meta+KeyZ: genau ein undo — ["undo"]
+OK   Tastatur Control+Shift+KeyZ: genau ein redo — ["redo"]
+OK   Tastatur Meta+Shift+KeyZ: genau ein redo — ["redo"]
+OK   Tastatur Control+KeyY: genau ein redo — ["redo"]
+OK   Tastatur KeyB: genau ein mode — ["mode"]
+OK   gehaltenes Strg+Z (Tastenwiederholung): genau ein undo — ["undo"]
+OK   Tab ohne eingefangenen Zeiger wechselt nicht die Art (Fokuswechsel bleibt möglich) — []
+OK   Leertaste: up = 1 (und jump für den Rundgang), genau eine Meldung — [["move",{"right":0,"forward":0,"jump":true,"up":1}]]
+OK   Leertaste los: up = 0 — [["move",{"right":0,"forward":0,"jump":false,"up":0}]]
+OK   Umschalt links: up = −1 — [["move",{"right":0,"forward":0,"jump":false,"up":-1}]]
+OK   Umschalt los: up = 0 — [["move",{"right":0,"forward":0,"jump":false,"up":0}]]
+OK   Touch im Editor: Flächen für Zurücknehmen, Wiederholen, Art, Hoch, Runter (statt Springen), alle ≥ 44 px — {"break":92,"place":92,"up":83,"down":83,"undo":46,"redo":46,"mode":46,"camera":46,"menu":46}
+OK   Touch-Flächen überlappen nicht
+OK   Touch-Fläche undo: genau eine Aktion — [["action","undo",null]]
+OK   Touch-Fläche redo: genau eine Aktion — [["action","redo",null]]
+OK   Touch-Fläche mode: genau eine Aktion — [["action","mode",null]]
+OK   Touch-Fläche up gehalten: up = 1 — [["move",{"right":0,"forward":0,"jump":true,"up":1}]]
+OK   Touch-Fläche up losgelassen: up = 0 — [["move",{"right":0,"forward":0,"jump":false,"up":0}]]
+OK   Touch-Fläche down gehalten: up = -1 — [["move",{"right":0,"forward":0,"jump":false,"up":-1}]]
+OK   Touch-Fläche down losgelassen: up = 0 — [["move",{"right":0,"forward":0,"jump":false,"up":0}]]
+OK   Touch: nach dispose keine Touch-Ebene
+OK   Editor mit Touch: Flächen für Hoch/Runter/Zurücknehmen/Wiederholen/Art, Werkzeugleiste verdeckt keine davon — {"acts":["break","place","up","down","undo","redo","mode","camera","menu"],"hit":[]}
+Konsole: nichts Unerwartetes
+== 84 bestanden, 0 fehlgeschlagen
