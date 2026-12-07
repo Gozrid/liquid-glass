@@ -1367,6 +1367,8 @@ Im Tagebuch wählt jede Figur ihre Gabe. Setzen und Abbauen lösen die beiden We
 | `gift.stone {pos, mode}` | `raise` hebt die oberste natürliche Geländezelle um einen Block. `lower` senkt die Oberfläche. Hauswände, Hofgeräte und bepflanzte Beete sind geschützt. |
 | `gift.light {pos, mode}` | `plant` setzt Lichtsaat auf Gras oder Erde, `lift` nimmt sie auf. Bewässerte Pflanzen im Umkreis von drei Blöcken wachsen am Morgen um zwei Wachstumsstufen bis zur Reife. |
 
+Lichtsaat hält sichtbar Schatten fern. Nachts (21:00–6:00), nach der Bruchlandung und ohne „Friedlich“ leiten beide Geräte aus `records.field` und der Blockwelt bis zu drei Darstellungsobjekte `{ kind: 'shadow', pos }` ab (`hof.js` `shadowPropsOf`). Dafür kommen nur freie Hofbeete ohne Lichtsaat im Wirkradius in Frage, in Schlüsselreihenfolge und mindestens drei Blöcke auseinander. Die Schatten haben keinen eigenen Datensatz, keine Aktion und keine Regelwirkung. [Lieferung und Belege](berichte/5f-schatten/2026-12-07-04/BERICHT.md)
+
 ## 15 · Himmelsinseln, Finale und Folgejahr (07.12.2026)
 
 Vertrag der Phase 6. Die Pakete beginnen am integrierten Stand 0.9. Die Store-Abnahme 5I läuft parallel zu Ende. Jedes Paket führt vor seiner Lieferung den dann aktuellen `main` zusammen. [Aufträge](auftraege/phase-6/README.md)
@@ -1422,6 +1424,8 @@ Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte trage
 
 Reine Hilfe `blueprintCells(blueprint, { turn, mirror }) → { size, cells }` für Vorschau und Regel. Feste Ablehnungsgründe stehen im Kopfkommentar. Eine große Platzierung bleibt für Inventar, Speichern und Wiederholen eine Aktion.
 
+**Stand nach der Lieferung 6S (`67368a0`).** `size` ist auf die belegten Blöcke zugeschnitten, `origin` setzt die kleinste Ecke des Bauwerks. Eine Blaupause trägt höchstens 2048 Blöcke (`too_many`), damit das Delta einer Platzierung mit rund 105 KB unter der Nachrichtengrenze von 256 KiB bleibt. `blueprint.copy` verlangt die nächste Zelle der Auswahl in Reichweite. `turn` dreht von oben gesehen gegen den Uhrzeigersinn (`[x, z] → [z, −x]`). Die Kennung ist `'bp'` plus Revision der Kopie. Ausgelassen werden nicht feste oder nicht abbaubare Blöcke sowie Truhe, Bett, Versandkiste, Futtertrog, Bienenstock und die Hofgeräte. Weitere Hilfen: `blueprintNeed`, `blueprintMissing`, `blueprintSkips`. [Bericht](berichte/6s/2026-12-07-01/BERICHT.md)
+
 ### 15.4 · Folgejahr (D)
 
 Nach dem Abspann beginnt `folgejahr`. `story.folgejahr` hält wie jedes Kapitel `step` und `done`.
@@ -1468,6 +1472,14 @@ Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleibe
 ### 16.2 · Klang und Musik (7T)
 
 `audio/music.js` erhält eigene Stücke je Ort (Hof, Dorf, Altwald, Spiegelsee, Kammgebirge und Mine, Dämmermoor, Himmelsinseln, Höhle) und für Feste. `audio/sounds.js` hängt Klänge für Dorf, Geschichte, Gaben, Wächter, Ballon, Blaupausen, Schatzkiste und Inschrift an und ordnet die Aktionsarten der Abschnitte 12 bis 16 in `KIND_SOUND` zu. Eine reine Hilfe `sceneOf({ placeId, festival, cave })` wählt die Szene. Die Integration reicht den Ort der eigenen Figur an `setScene`. Alle Läufe bleiben stumm.
+
+### 16.4 · Pflanzen und Glimmerwesen (7F)
+
+`content/farm.js` wächst auf etwa 40 Pflanzen mit Obstbäumen, Blumen, Kräutern und Glimmerpflanzen. `farm.fertilize { pos }` düngt ein Beet. Glimmerpflanzen und Glimmerwesen öffnen sich mit dem beendeten Finale. `pet[actorId]` hält das Glimmerwesen einer Figur, höchstens eines je Figur. Es folgt seiner Spielerin als Darstellung aus Figurenhaltung und Uhr.
+
+### 16.5 · Küche, Werkzeug und Vorkommen (7G)
+
+Gerichte wachsen auf etwa 40. `buff[actorId] = { kind, until }` hält eine Stärke auf Zeit (Tempo, eigenes Licht, Ausdauer), `buffOf(records, actorId, tick)` liest sie. Der Essensbonus gilt am gemeinsamen Tisch. Die Glimmerstufe der Werkzeuge wird erreichbar, Spitzhacke und Axt kommen hinzu. Das Abbauen gewachsener Blöcke kostet Kraft nach Block und Werkzeugstufe, selbst gesetzte Baustoffe bleiben frei. Die Läden führen Erz, Barren und Stammholz, damit jede Werkzeugstufe auch in Welten mit Generator 1 erreichbar ist.
 
 ### 16.3 · Weitere Pakete
 
