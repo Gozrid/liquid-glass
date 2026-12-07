@@ -109,7 +109,7 @@ function frame(now) {
       const carry = f?.carry ?? null;
       const glow = CARRY_LIGHT[carry] ?? 0;
       lights.push({ pos: [a.pos[0], a.pos[1] + 1.15, a.pos[2]], radius: glow || 6, strength: glow ? 1 : 0.45 });
-      return { ...a, look: s.records.look?.[a.id], held: carry ?? (a.slot === 1 ? 'item.weapon.staff' : null) };
+      return { ...a, look: s.records.look?.[a.id], held: carry ?? (a.slot === 1 ? 'item.weapon.staff' : null), hidden: !aim && a.slot === ownSlot };
     });
     const props = [...creatureProps({ records: s.records, tick }), ...guardians(s)];
     stage.draw({ actors: drawn, marks: [], sky: skyAt(timeOf(tick).minute), lights, props, time: now / 1000 });

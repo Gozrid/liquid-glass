@@ -105,7 +105,7 @@ try {
   s = await same('Fall');
   assert.ok(s.records.fight['p-eins'].down, 'Figur 1 gefallen');
   const inv = structuredClone(s.records.inventory);
-  await shot(G, 'fall-gast', null);
+  await shot(G, 'fall-gast', 'creature');
   assert.equal((await act(1, 'combat.wake', {})).reason, 'not_ready');
   const revive = await act(2, 'thread.revive', { actorId: 'p-eins' });
   assert.equal(revive.accepted, true, revive.reason);
