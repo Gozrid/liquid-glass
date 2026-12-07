@@ -1487,6 +1487,18 @@ Der Name einer Figur gehört zu ihrem Aussehen und reist mit dem Spielstand. Dor
 
 **Stand nach der Lieferung 6D (`49cba83`).** `village.side { personId, stepId }` führt den aktuellen Schritt einer Nebengeschichte aus, ein veralteter `stepId` wird mit `not_needed` abgelehnt. Der Abschluss steht als `sideStory[personId] = { step: 'frei', done, reward }`. `village.festival` vermerkt nach dem Finale `fest.<jahreszeit>` und gibt beiden die gemeinsame Gabe. Kapitel `folgejahr` hat die Schritte `jahr`, `geschichten`, `frei`. Hedda, Mira und Pim wechseln nach dem Abspann Tagesziele. [Bericht](berichte/6d/2026-12-07-02/BERICHT.md)
 
+### 16.7 · Baustoffe und Möbel (7B)
+
+Die Blocktabelle wächst am Ende auf etwa 120 Arten. Farben entstehen aus Grundstoff und Farbstoff. Die Uhr ist ein Block mit Anzeige bei „Benutzen“. Neue Lampen leuchten über `world/light.js`. Die Gruppen der Leiste (Natur, Baustoff, Farbe, Möbel, Licht) stehen als Daten bei den Blöcken.
+
+### 16.8 · Gefahr und Kampf (7K)
+
+Schatten und Wesen entstehen auf der Gastgeberseite bestimmt aus Spieluhr und Weltzustand und reisen als gemeinsamer Zustand zum Gastgerät. Licht hält sie fern. Wer fällt, wacht über das Ergebnisfeld `move` (15.1) zu Hause auf und verliert Kraft, nie Gegenstände. Die Partnerin kann vorher mit dem Faden wiederbeleben. Wächter stehen zusätzlich als Figur in der Welt, der Weg über das Tagebuch und alle Fortschrittskennungen bleiben gültig. Bei „Friedlich“ gibt es weder Schatten noch Wesen.
+
+### 16.9 · Karte und Geschichte (7M)
+
+Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sind gemeinsamer Zustand mit Obergrenze (Regeln in `sim/map.js`). Die Steinhälften leuchten nach Abstand und Ort. Gelesene Inschriften stehen im Tagebuch. Freundschaftsstufen schalten je Person Rezept, Ware oder Hofhilfe frei.
+
 ### 16.3 · Weitere Pakete
 
 | Paket | Inhalt | Start |
