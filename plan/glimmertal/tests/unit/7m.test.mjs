@@ -411,19 +411,27 @@ for (const filename of readdirSync(saves).filter((n) => n.endsWith('.glimmertal.
     const sys = M.createMapSystem({ places });
     const out = sys.run({ world, state, blocks });
     assert.equal(await hashState(state), before, 'das System ändert den Stand nicht selbst');
-    assert.equal(out.records.length, 1);
-    const records = { ...state.records, mapSeen: { main: out.records[0].value } };
+    // Welten aus Phase 7 (Musterwelt der Vollversion, 7Q) bringen besuchte Flächen und Markierungen schon mit:
+    // dann deckt das System nur noch auf, was die Figuren neu sehen, und darf nichts schreiben.
+    const carried = state.records.mapSeen?.main ?? null;
+    if (carried) assert.ok(out === null || out.records.length === 1);
+    else assert.equal(out.records.length, 1);
+    const records = out ? { ...state.records, mapSeen: { main: out.records[0].value } } : state.records;
     const grid = M.mapGrid(state.bounds);
     const seen = M.seenOf(records, grid);
     for (const actor of Object.values(state.actors)) assert.ok(M.isSeen(seen.ground, grid, actor.pos[0], actor.pos[2]) || M.isSeen(seen.sky, grid, actor.pos[0], actor.pos[2]));
     const { pixels } = picture(world, records, places);
     assert.equal(pixels.length, grid.w * grid.d * 4);
     assert.equal(V.friendView(state.records).length, 12);
-    assert.deepEqual(M.mapMarks(state.records), []);
-    // mit beiden neuen Datensätzen speichern und laden
-    const next = { ...state, records: { ...records, mapMark: { m1: { id: 'm1', pos: [0, 20, 0], name: 'Hof', by: Object.keys(state.actors)[0], tick: 0 } } } };
+    const marks = M.mapMarks(state.records);
+    if (!state.records.mapMark) assert.deepEqual(marks, []);
+    else assert.ok(marks.length > 0 && marks.every((m) => typeof m.name === 'string' && m.name.length > 0));
+    // mit beiden neuen Datensätzen speichern und laden (vorhandene Markierungen bleiben)
+    const id = state.records.mapMark?.m1 ? 'm1q' : 'm1';
+    const next = { ...state, records: { ...records, mapMark: { ...state.records.mapMark, [id]: { id, pos: [0, 20, 0], name: 'Hof', by: Object.keys(state.actors)[0], tick: 0 } } } };
     const again = decodeWorld(encodeWorld(next), { blocks, validatePlace });
     assert.deepEqual(again.records.mapSeen, records.mapSeen);
-    assert.equal(again.records.mapMark.m1.name, 'Hof');
+    assert.equal(again.records.mapMark[id].name, 'Hof');
+    for (const m of marks) assert.equal(again.records.mapMark[m.id].name, m.name);
   });
 }

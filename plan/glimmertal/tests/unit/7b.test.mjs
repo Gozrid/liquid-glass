@@ -330,6 +330,14 @@ test('Musterwelten: laden mit der neuen Tabelle, bleiben bytegleich und zeigen Z
     const s = C.decodeWorld(text, { blocks: table, validatePlace });
     assert.equal(C.encodeWorld(s), text, `${file}: bytegleich`);
     const meta = { seed: s.seed, generator: s.generator, bounds: s.bounds };
+    // Welten mit Blöcken nach der alten Tabelle (Musterwelt der Vollversion, 7Q: Stuhl, Werkbank) laden nur mit der neuen
+    if (s.blockEdits.some(({ blockId }) => old.index[blockId] === undefined)) {
+      const b = createWorld({ meta, places: s.places, blocks: table, edits: s.blockEdits });
+      const last = new Map(s.blockEdits.map(({ pos, blockId }) => [pos.join(), { pos, blockId }]));
+      for (const { pos, blockId } of last.values()) assert.equal(b.getBlock(...pos), blockId, `${file} ${pos}: Block`);
+      t.diagnostic(`${file}: neue Blöcke, nur mit der neuen Tabelle geladen`);
+      continue;
+    }
     const a = createWorld({ meta, places: s.places, blocks: old, edits: s.blockEdits });
     const b = createWorld({ meta, places: s.places, blocks: table, edits: s.blockEdits });
     let n = 0;

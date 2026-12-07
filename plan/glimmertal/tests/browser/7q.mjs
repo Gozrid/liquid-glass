@@ -985,8 +985,10 @@ async function stationWildnis() {
   await shot(b, '16-tagebuch-inschriften');
   await closeJournal(b);
   const snippet = reading.replace(/^.*„/, '').replace(/“.*$/, '').slice(0, 24);
-  check('Wildnis · Inschrift gelesen, die andere findet sie im Tagebuch unter „Inschriften“', reading.includes('„') && loreText.includes(snippet),
-    `${reading.slice(0, 70)} · ${snippet}`);
+  const readDay = await dbg(b, (d, id) => d.time().day, null);
+  check('Wildnis · Inschrift gelesen, die andere findet sie im Tagebuch unter „Inschriften“ mit dem Spieltag der Welt (Tageslänge 20)',
+    reading.includes('„') && loreText.includes(snippet) && loreText.includes(`von der anderen, Tag ${readDay}`),
+    `${reading.slice(0, 70)} · ${snippet} · Tag ${readDay}`);
   // Karte: besuchte Flächen auf beiden gleich, Markierung an der Ruine
   const seen = await both(pair, (p) => until(p, (d) => d.records().mapSeen?.main ?? null, null, 6000));
   await openJournal(a, 'map');
