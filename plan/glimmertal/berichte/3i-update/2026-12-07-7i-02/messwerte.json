@@ -1,0 +1,363 @@
+{
+  "node": "v26.14.0",
+  "url": "http://127.0.0.1:8038",
+  "old": {
+    "sha": "48256eff1d3e2fa5455f631ee4c6c8dfdc3ab5e5",
+    "version": "0.9",
+    "content": 4,
+    "cache": {
+      "files": 83,
+      "catalogMatches": true,
+      "failures": []
+    },
+    "world": {
+      "id": "w-2p5q2j3l216u6z",
+      "rev": 1,
+      "blockAt": [
+        -2,
+        20,
+        -4
+      ],
+      "blockId": "block.plank",
+      "content": 4,
+      "placeKeys": [
+        "weidenhang",
+        "stollen",
+        "lindhain",
+        "altwald"
+      ]
+    }
+  },
+  "updated": {
+    "sha": "68fb48294453ce22f69669a2a1cf11c21fe3ffb2",
+    "version": "0.95",
+    "content": 5,
+    "expectedRegions": [
+      "spiegelsee",
+      "kammgebirge",
+      "daemmermoor",
+      "himmelsinseln"
+    ],
+    "expectedChapters": [
+      "prolog",
+      "altwald",
+      "spiegelsee",
+      "kammgebirge",
+      "daemmermoor",
+      "finale",
+      "folgejahr"
+    ],
+    "caches": [
+      {
+        "files": 91,
+        "catalogMatches": true,
+        "failures": []
+      },
+      {
+        "files": 91,
+        "catalogMatches": true,
+        "failures": [
+          "falscher Inhalt: glimmer/audio/music.js (sha256 bc81fb5ecfd2, 21342 Byte)"
+        ]
+      }
+    ],
+    "traces": [
+      null,
+      {
+        "spur": {
+          "now": 3229,
+          "done": null,
+          "puts": 91,
+          "putErrors": [],
+          "files": {
+            "glimmer/audio/music.js": {
+              "fetch": {
+                "at": 2903,
+                "status": 200,
+                "length": "36538",
+                "modified": "Mon, 07 Dec 2026 15:27:23 GMT"
+              },
+              "put": {
+                "start": 2917,
+                "end": 2996
+              }
+            }
+          }
+        },
+        "later": []
+      }
+    ],
+    "offlineCaches": [
+      {
+        "files": 91,
+        "catalogMatches": true,
+        "failures": []
+      },
+      {
+        "files": 91,
+        "catalogMatches": true,
+        "failures": []
+      }
+    ]
+  },
+  "offline": {
+    "link": {
+      "ok": true,
+      "ms": 398
+    },
+    "render": [
+      {
+        "chunks": 576,
+        "pendingJobs": 0,
+        "triangles": 40691,
+        "frameMs": 0.3732660476776521,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 576,
+        "errors": 0,
+        "gpu": {
+          "buffers": 350,
+          "vaos": 349,
+          "textures": 1,
+          "programs": 3,
+          "boxes": 4
+        },
+        "gpuBytes": 2216288,
+        "cpuBytes": 4883296,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 14,
+          "meshes": 14,
+          "cells": 1300,
+          "quads": 1419
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun",
+        "shown": 576
+      },
+      {
+        "chunks": 576,
+        "pendingJobs": 0,
+        "triangles": 43195,
+        "frameMs": 0.3992116862897283,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 576,
+        "errors": 0,
+        "gpu": {
+          "buffers": 350,
+          "vaos": 349,
+          "textures": 1,
+          "programs": 3,
+          "boxes": 4
+        },
+        "gpuBytes": 2216288,
+        "cpuBytes": 4883296,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 14,
+          "meshes": 14,
+          "cells": 1300,
+          "quads": 1419
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun",
+        "shown": 576
+      }
+    ],
+    "worlds": [
+      {
+        "id": "w-2p5q2j3l216u6z",
+        "rev": 3,
+        "seed": 3187786446,
+        "content": 5,
+        "block": "block.plank",
+        "savedPlaces": [
+          "weidenhang",
+          "stollen",
+          "lindhain",
+          "altwald"
+        ],
+        "villageAnchors": [
+          "door.anselm",
+          "door.brannik",
+          "door.fabius",
+          "door.gerda",
+          "door.hedda",
+          "door.jorin",
+          "door.lotte",
+          "door.mira",
+          "door.ole",
+          "door.pim",
+          "door.rosweth",
+          "door.selma",
+          "market",
+          "spawn.1",
+          "spawn.2",
+          "work.anselm",
+          "work.brannik",
+          "work.fabius",
+          "work.gerda",
+          "work.hedda",
+          "work.jorin",
+          "work.lotte",
+          "work.mira",
+          "work.ole",
+          "work.pim",
+          "work.rosweth",
+          "work.selma"
+        ],
+        "anchoredPlaces": [
+          "altwald",
+          "daemmermoor",
+          "himmelsinseln",
+          "kammgebirge",
+          "lindhain",
+          "spiegelsee",
+          "stollen",
+          "weidenhang"
+        ],
+        "chapters": [
+          "altwald",
+          "daemmermoor",
+          "finale",
+          "folgejahr",
+          "kammgebirge",
+          "prolog",
+          "spiegelsee"
+        ],
+        "storyPlace": {
+          "daemmermoor": {
+            "origin": [
+              -36,
+              12,
+              16
+            ]
+          },
+          "himmelsinseln": {
+            "origin": [
+              22,
+              12,
+              -60
+            ]
+          },
+          "kammgebirge": {
+            "origin": [
+              13,
+              8,
+              32
+            ]
+          },
+          "spiegelsee": {
+            "origin": [
+              -12,
+              12,
+              32
+            ]
+          }
+        }
+      },
+      {
+        "id": "w-2p5q2j3l216u6z",
+        "rev": 3,
+        "seed": 3187786446,
+        "content": 5,
+        "block": "block.plank",
+        "savedPlaces": [
+          "weidenhang",
+          "stollen",
+          "lindhain",
+          "altwald"
+        ],
+        "villageAnchors": [
+          "door.anselm",
+          "door.brannik",
+          "door.fabius",
+          "door.gerda",
+          "door.hedda",
+          "door.jorin",
+          "door.lotte",
+          "door.mira",
+          "door.ole",
+          "door.pim",
+          "door.rosweth",
+          "door.selma",
+          "market",
+          "spawn.1",
+          "spawn.2",
+          "work.anselm",
+          "work.brannik",
+          "work.fabius",
+          "work.gerda",
+          "work.hedda",
+          "work.jorin",
+          "work.lotte",
+          "work.mira",
+          "work.ole",
+          "work.pim",
+          "work.rosweth",
+          "work.selma"
+        ],
+        "anchoredPlaces": [
+          "altwald",
+          "daemmermoor",
+          "himmelsinseln",
+          "kammgebirge",
+          "lindhain",
+          "spiegelsee",
+          "stollen",
+          "weidenhang"
+        ],
+        "chapters": [
+          "altwald",
+          "daemmermoor",
+          "finale",
+          "folgejahr",
+          "kammgebirge",
+          "prolog",
+          "spiegelsee"
+        ],
+        "storyPlace": {
+          "daemmermoor": {
+            "origin": [
+              -36,
+              12,
+              16
+            ]
+          },
+          "himmelsinseln": {
+            "origin": [
+              22,
+              12,
+              -60
+            ]
+          },
+          "kammgebirge": {
+            "origin": [
+              13,
+              8,
+              32
+            ]
+          },
+          "spiegelsee": {
+            "origin": [
+              -12,
+              12,
+              32
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

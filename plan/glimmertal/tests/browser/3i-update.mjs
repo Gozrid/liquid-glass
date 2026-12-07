@@ -134,10 +134,13 @@ async function update(profile, from, to) {
   check.check(`Store bietet installierter Version ${from} das Update auf ${to} an`,
     (await app.textContent()).includes(`Version ${from} → ${to}`), JSON.stringify(installed));
   await app.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
-  await profile.page.waitForFunction(async (version) => {
-    const { registry } = await import('/assets/js/os/registry.js');
-    return registry.info('glimmer')?.v === version;
-  }, to, { timeout: 30000 });
+  // Von hier aus abfragen: waitForFunction wartet eine asynchrone Bedingung nicht ab (ihr Versprechen gilt sofort als wahr).
+  // Der Store trägt die neue Fassung erst ein, wenn alle Dateien geladen und in den Offline-Cache geschrieben sind.
+  const deadline = Date.now() + 30000;
+  while ((await inRegistry(profile.page, (r) => r.info('glimmer')?.v ?? null)) !== to) {
+    if (Date.now() > deadline) throw new Error(`Das Update auf ${to} wurde nicht abgeschlossen`);
+    await sleep(50);
+  }
 }
 
 async function backToStart(profile) {
@@ -216,9 +219,10 @@ try {
     check.check(`${to}: offline aus installiertem Store-Eintrag gestartet`,
       !(await storeInstall(profile.page)) && (await info(profile)).installed === to);
   }
-  const offlineCache = await cacheStatus(a, expected);
-  check.check(`${to}: vollständiger und bytegenauer Cache bleibt über den Offline-Neustart erhalten`,
-    offlineCache.catalogMatches && !offlineCache.failures.length, JSON.stringify(offlineCache));
+  const offlineCaches = await Promise.all(active.map((p) => cacheStatus(p, expected)));
+  metrics.updated.offlineCaches = offlineCaches;
+  check.check(`${to}: vollständiger und bytegenauer Cache bleibt in beiden Profilen über den Offline-Neustart erhalten`,
+    offlineCaches.every((x) => x.catalogMatches && !x.failures.length), JSON.stringify(offlineCaches));
   const saved = a.page.locator(`${WIN} .glim-world[data-world="${edited.worldId}"]`);
   check.check(`${to}: Welt mit identischer Kennung und Name in der Weltliste`, (await saved.locator('b').textContent()) === worldName);
   await saved.locator('[data-act="open-world"]').click();
