@@ -1,8 +1,8 @@
 // 7m.mjs — Glimmertal 7M: Paketszene für Karte, Markierungen, Dorftagebuch, Inschriften und Steinhälften.
 // Eine Seite ist entweder Gastgeberin (Simulation mit Systemen) oder Gast (spielt Deltas ein). Die Prüfung reicht Deltas und
-// Aktionen zwischen zwei Profilen weiter. Ersatz in dieser Szene: die Regeln test.move (Figur versetzen über das Ergebnisfeld
-// move aus 15.1) und test.set (Datensatz setzen, für Ruf und gelesene Inschriften wie lore.read aus 7W) sowie LORE_ERSATZ in
-// der Form von content/lore.js ({ id, order, title, text }).
+// Aktionen zwischen zwei Profilen weiter. Neue Geschichtswelt mit Generator 2 (Wildnis, 7W). Ersatz in dieser Szene: die Regeln
+// test.move (Figur versetzen über das Ergebnisfeld move aus 15.1) und test.set (Datensatz setzen, für Ruf und gelesene
+// Inschriften in der Form records.lore[id] = { by, tick } aus 7W).
 const base = '../../../../../assets/js/os/store/apps/glimmer';
 await import(`${base}/ui/theme.js`);
 const { storyWorld, REGIONS, WORLD, STORY_CHAPTERS, blockTable, worldStart } = await import(`${base}/content/catalog.js`);
@@ -18,25 +18,12 @@ const { mountJournal, createValleyMap } = await import(`${base}/ui/journal.js`);
 const { createStage } = await import(`${base}/stage.js`);
 const { tickAt } = await import(`${base}/sim/clock.js`);
 const { skyAt } = await import(`${base}/render/sky.js`);
+const { LORE } = await import(`${base}/content/lore.js`);
 
 const blocks = blockTable();
 const params = new URLSearchParams(location.search);
 const role = params.get('role') === 'guest' ? 'guest' : 'host';
 
-export const LORE_ERSATZ = [
-  ['Vom ersten Licht', 'Bevor wir Steine setzten, war das Tal ein dunkler Kessel. Dann fanden wir den Glimmer in einer Wurzel.'],
-  ['Die Former', 'Wir nannten uns nach dem, was wir taten. Jeder Hügel hier hat eine Hand gekannt.'],
-  ['Der Leuchtbaum', 'Wir pflanzten ihn in die Mitte. Seine Wurzeln trugen das Licht in Erde, Wasser und Fels.'],
-  ['Wasser lernt Wege', 'Der See war unser erster Spiegel. Wir lehrten das Wasser, wohin es fließen darf.'],
-  ['Herz aus Stein', 'Tief im Kamm schlägt der Fels langsam. Wer still ist, hört ihn.'],
-  ['Die Wächter', 'Fünf von uns blieben, als die anderen gingen. Sie sollten das Licht hüten, nicht festhalten.'],
-  ['Der geteilte Stein', 'Ein Glimmstein leuchtet allein. Zwei Hälften leuchten füreinander.'],
-  ['Die Wächterin im Moor', 'Sie verlor den Weg im Nebel und vergaß, wen sie schützen sollte.'],
-  ['Warum wir gingen', 'Das Tal brauchte uns nicht mehr. Es sollte jemandem gehören, der darin lebt.'],
-  ['Über den Wolken', 'Die Krone des Baums berührt den Himmel. Dort oben liegt, was wir zurückließen.'],
-  ['Für die nach uns', 'Wenn ihr dies lest, seid ihr zu zweit. Allein hättet ihr den Weg nicht gefunden.'],
-  ['Das letzte Zeichen', 'Formt weiter. Das Tal wächst mit den Händen, die es lieben.'],
-].map(([title, text], i) => ({ id: `lore.${String(i + 1).padStart(2, '0')}`, order: i + 1, title, text }));
 
 const testRules = {
   'test.move'(ctx, { actorId, payload }) { return { move: { [payload.actorId ?? actorId]: payload.pos } }; },
@@ -80,7 +67,7 @@ function setup(state) {
 function data(page) {
   const s = sim.readState();
   return { records: s.records, actors: s.actors, actorId, anchors: world.anchors(), chapters: STORY_CHAPTERS, view: null,
-    lore: LORE_ERSATZ, ...(page ? { page } : {}) };
+    lore: LORE, ...(page ? { page } : {}) };
 }
 function refresh() { painter.update(sim.readState().records); journal.update(data()); }
 
@@ -92,8 +79,8 @@ function submit(who, kind, payload) {
 }
 
 /** Oberste begehbare Zelle der Säule (Füße), ab yFrom abwärts. */
-function standY(x, z, yFrom = 63) {
-  for (let y = yFrom; y > 0; y--) {
+function standY(x, z, yFrom = 62) {
+  for (let y = Math.min(yFrom, 62); y > 0; y--) {
     if (blocks.list[world.getIndex(x, y - 1, z)].solid && !blocks.list[world.getIndex(x, y, z)].solid && !blocks.list[world.getIndex(x, y + 1, z)].solid) return y;
   }
   return 40;
@@ -108,12 +95,14 @@ window.t = {
     else {
       const start = worldStart();
       const sw = storyWorld();
-      state = newWorld({ ...WORLD, ...start, places: sw.places, seed: 4711, tick: tickAt(2, 9), records: { ...start.records, ...sw.records } });
+      state = newWorld({ ...WORLD, generator: WORLD.storyGenerator, ...start, places: sw.places, seed: 4711, tick: tickAt(2, 9), records: { ...start.records, ...sw.records } });
     }
     setup(state);
     return encodeWorld(sim.readState());
   },
   save: () => encodeWorld(sim.readState()),
+  /** Wie nach dem Laden eines Spielstands: frische Welt (leerer Teilstückspeicher), frischer Kartenmaler, frisches Tagebuch. */
+  reload() { const t0 = performance.now(); setup(sim.readState()); return performance.now() - t0; },
   ids: () => Object.keys(sim.readState().actors).sort((a, b) => sim.readState().actors[a].slot - sim.readState().actors[b].slot),
   state: () => sim.readState(),
   anchors: () => world.anchors(),
@@ -133,7 +122,7 @@ window.t = {
   tour(points, step = 0.25) {
     const ids = this.ids();
     const t0 = performance.now();
-    let moves = 0, systems = 0;
+    let moves = 0, systems = 0, skipped = 0;
     const sysDeltas = [];
     let [px, pz] = points[0];
     for (const [x, z, sky] of points.slice(1)) {
@@ -145,8 +134,7 @@ window.t = {
           for (const [k, id] of ids.entries()) {
             const ax = Math.floor(fx) + k, az = Math.floor(fz);
             const y = sky ? standY(ax, az, 63) : standY(ax, az, (M.skyBoxesOf(places).find((b) => ax >= b.x0 && ax < b.x1 && az >= b.z0 && az < b.z1)?.y ?? 64) - 1);
-            submit(id, 'test.move', { actorId: id, pos: [ax + 0.5, y, az + 0.5] });
-            moves++;
+            try { submit(id, 'test.move', { actorId: id, pos: [ax + 0.5, y, az + 0.5] }); moves++; } catch { skipped++; }
           }
         }
         const out = sim.step(0.05, {});
@@ -156,7 +144,7 @@ window.t = {
     }
     refresh();
     const map = sysDeltas.filter((d) => d.cause === 'sys.map');
-    return { ms: performance.now() - t0, moves, systems, mapRevisions: map.length, mapBytes: map.reduce((n, d) => n + JSON.stringify(d).length, 0),
+    return { ms: performance.now() - t0, moves, skipped, systems, mapRevisions: map.length, mapBytes: map.reduce((n, d) => n + JSON.stringify(d).length, 0),
       seenBytes: JSON.stringify(sim.readState().records.mapSeen ?? null).length };
   },
   /** Kartenmaler: warten, bis das Bild fertig ist; misst die längste Pause zwischen zwei Bildern. */
@@ -172,13 +160,26 @@ window.t = {
     }
     return { waited: performance.now() - t0, ready: painter.ready(), frames, worstGap, ...painter.stats() };
   },
-  mapHash() {
-    const g = painter.canvas.getContext('2d');
-    const px = g.getImageData(0, 0, painter.canvas.width, painter.canvas.height).data;
-    return M.pixelHash(px);
+  /** Prüfsumme der gerechneten Bytes und des sichtbaren Ausschnitts im Tagebuch (gleicher Inhalt?). */
+  mapHash() { return M.pixelHash(painter.pixels); },
+  shownMatches() {
+    const c = document.querySelector('.glim-journal-frame canvas');
+    if (!c) return null;
+    const [x0, z0, w, d] = c.closest('[data-view]').dataset.view.split(',').map(Number);
+    const copy = document.createElement('canvas');
+    copy.width = c.width; copy.height = c.height;
+    const g = copy.getContext('2d', { willReadFrequently: true });
+    g.drawImage(c, 0, 0);
+    const shown = g.getImageData(0, 0, w, d).data;
+    const { x0: gx, z0: gz, w: gw } = painter.grid;
+    for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) for (let k = 0; k < 4; k++) {
+      if (shown[(x + z * w) * 4 + k] !== painter.pixels[((x0 - gx + x) + (z0 - gz + z) * gw) * 4 + k]) return false;
+    }
+    return true;
   },
   /** Öffnen des Tagebuchs messen: Dauer des Aufrufs bis nach dem nächsten Bild. */
   async open(page) {
+    journal.close();
     const t0 = performance.now();
     journal.open(data(page));
     const sync = performance.now() - t0;
@@ -197,7 +198,8 @@ window.t = {
     const glow = M.stoneGlow({ distance: gap, story });
     const actors = this.ids().map((id, i) => ({ id, slot: i + 1, pos: [pos[0] + (i ? gap / 2 : -gap / 2), pos[1], pos[2]], yaw, pitch: 0,
       look: sim.readState().records.look?.[id], stone: glow }));
-    const eye = { pos: [pos[0], pos[1] - 0.25, pos[2] - (gap > 6 ? 4.2 : 2.6)], yaw: Math.PI, pitch: 0.12 };
+    // nahe: beide Figuren im Bild; weiter auseinander: die Kamera bleibt vor Figur 1, damit die Bilder vergleichbar sind
+    const eye = { pos: [gap > 3 ? actors[0].pos[0] : pos[0], pos[1] - 0.25, pos[2] - 2.6], yaw: Math.PI, pitch: 0.12 };
     return new Promise((resolve) => {
       let n = 0;
       const sky = skyAt(minute);

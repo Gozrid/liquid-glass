@@ -28,7 +28,7 @@
 //          (records.lore[id] = { by, tick }) in der Reihenfolge der Vorgeschichte, ungelesene als Lücke; mit Miras erster
 //          Freischaltung mit Titel.
 // createValleyMap({ world, blocks, places, budget = 3, auto = true }) → Kartenmaler
-//   { canvas, grid, update(records), changed(blocks?), pump(ms) → fertig?, ready(), heightAt(x, z) → Standhöhe | null,
+//   { image (ImageData des ganzen Tals), pixels, grid, update(records), changed(blocks?), pump(ms) → fertig?, ready(), heightAt(x, z) → Standhöhe | null,
 //     onChange(fn) → abmelden, stats() → { tiles, filled, pending, ms, slices, worst }, dispose() }
 //   Rechnet die Oberfläche je Kachel (16 × 16 Säulen) nur für besuchte Flächen und setzt das Bild in Zeilenscheiben zusammen,
 //   höchstens budget Millisekunden je Bild (requestAnimationFrame, auto). Öffnen des Tagebuchs rechnet nichts nach.
@@ -275,11 +275,8 @@ export function createValleyMap({ world, blocks, places = [], budget = 3, auto =
   const surface = createMapSurface(world, { places });
   const { w, d } = surface;
   const pixels = new Uint8ClampedArray(w * d * 4);
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = d;
-  const g2 = canvas.getContext('2d');
-  const image = g2 ? new ImageData(pixels, w, d) : null;
+  // Nur Bytes, keine eigene Leinwand: das Tagebuch kopiert seinen Ausschnitt mit putImageData (kein Rücklesen von der GPU).
+  const image = typeof ImageData === 'function' ? new ImageData(pixels, w, d) : null;
   const dirty = new Uint8Array(d);
   let dirtyCount = 0;
   let seen = { ground: new Uint8Array(grid.bytes), sky: new Uint8Array(grid.bytes), places: false };
@@ -321,7 +318,6 @@ export function createValleyMap({ world, blocks, places = [], budget = 3, auto =
       let z1 = z0;
       while (z1 < d && dirty[z1] && z1 - z0 < 24) { dirty[z1] = 0; dirtyCount--; z1++; }
       mapPixels(surface, seen, grid, { blocks, contours, out: pixels, rows: [z0, z1] });
-      if (image) g2.putImageData(image, 0, 0, 0, z0, w, z1 - z0);
       painted = true;
     }
     const spent = now() - t0;
@@ -332,7 +328,7 @@ export function createValleyMap({ world, blocks, places = [], budget = 3, auto =
     return done;
   }
   return {
-    canvas, grid, surface,
+    image, pixels, grid, surface,
     update(records) {
       const next = JSON.stringify([records?.mapSeen?.main ?? null, friendHelps(records ?? {}, 'contours').length > 0]);
       if (next === key) return;
@@ -424,13 +420,15 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     if (mapCanvas.width !== w) mapCanvas.width = w;
     if (mapCanvas.height !== d) mapCanvas.height = d;
     const g = mapCanvas.getContext('2d');
-    if (!g) return;
-    g.imageSmoothingEnabled = false;
-    g.fillStyle = '#26392f';
-    g.fillRect(0, 0, w, d);
-    g.drawImage(map.canvas, x0 - map.grid.x0, z0 - map.grid.z0, w, d, 0, 0, w, d);
+    if (!g || !map.image) return;
+    const sx = x0 - map.grid.x0, sz = z0 - map.grid.z0;
+    g.putImageData(map.image, -sx, -sz, sx, sz, w, d);
   }
-  const offMap = map?.onChange(() => { if (isOpen() && page === 'map') drawMap(); });
+  // Neue Bildzeilen nur ins Bild kopieren; ist der Maler fertig, verschwindet der Hinweis „wird noch gezeichnet“.
+  const offMap = map?.onChange(() => {
+    if (!isOpen() || page !== 'map') return;
+    if (map.ready() && body.querySelector('[data-view="map-pending"]')) { signature = null; render(); } else drawMap();
+  });
 
   const voteText = (value) => value === true ? 'Zugestimmt' : typeof value === 'string' ? label(value) : hasPos(value) ? coords(value) : 'Offen';
   const votes = (figures, values = {}, name = 'Zustimmungen') => h('ul.glim-journal-votes', { 'aria-label': name },
@@ -648,7 +646,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       });
     }
     const card = h('section.glim-inset.glim-journal-card', {}, h('h3', 'Karte des Tals'), frame,
-      map && !map.ready() ? h('p.glim-journal-small', 'Die Karte wird noch gezeichnet …') : null,
+      map && !map.ready() ? h('p.glim-journal-small', { dataset: { view: 'map-pending' } }, 'Die Karte wird noch gezeichnet …') : null,
       pins.length ? h('ul.glim-journal-legend', { 'aria-label': 'Orte und Positionen · X / Höhe / Z' }, pins.map(({ kind, name, pos }) =>
         h('li', { dataset: { kind } }, h('span', {}, pin(kind), name), h('small', coords(pos))))) : h('p', 'Keine Orte eingetragen.'));
     return map ? [card, marksCard(marks, limit, me)] : card;
