@@ -24,6 +24,9 @@ Ausgangsstand ist `48256ef` (0.9). Aufruf mit beiden Commits: `node plan/glimmer
 
 | Lauf | Ergebnis |
 | --- | --- |
-| [6i-01](2026-12-07-6i-01/protokoll.txt) | 25/26 auf `43c5b85`. In Profil B lag direkt nach dem Update eine abweichende `glimmer/audio/music.js` im Cache. Der Vergleich nach dem Offline-Neustart deckt nur Profil A ab. Ursache nicht gefunden. |
+| [6i-01](2026-12-07-6i-01/protokoll.txt) | 25/26 auf `43c5b85`. In Profil B lag direkt nach dem Update eine abweichende `glimmer/audio/music.js` im Cache. Ursache siehe 7i-01 bis 7i-03. |
 | [int-01](2026-12-07-int-01/protokoll.txt) | **26/26 bestanden** auf `4858b48`. |
 | [int-02](2026-12-07-int-02/protokoll.txt) | **26/26 bestanden** auf den abgenommenen Stand `68fb482`. 91 Paketdateien je Profil bytegenau, die 0.9-Welt öffnet offline zu zweit auf Inhaltsstand 5. |
+| [7i-01](2026-12-07-7i-01/protokoll.txt) | 25/26. Abweichung wiederholt: In Profil B lagen direkt nach dem Update `audio/music.js` und `audio/sounds.js` mit dem Inhalt von 0.9 im Cache, nach dem Offline-Neustart stimmten beide Profile. |
+| [7i-02](2026-12-07-7i-02/protokoll.txt), [7i-03](2026-12-07-7i-03/protokoll.txt) | Läufe mit Spur. Der Store lädt den neuen Inhalt und schreibt ihn in den Cache. Die Prüfung begann ihren Vergleich davor: `waitForFunction` wartet eine asynchrone Bedingung nicht ab. |
+| [7i-04](2026-12-07-7i-04/protokoll.txt) | **26/26 bestanden** mit der Korrektur, zwei weitere Läufe ebenso. Die Prüfung fragt ab, bis der Store die neue Fassung einträgt, und vergleicht nach dem Offline-Neustart beide Profile. |
