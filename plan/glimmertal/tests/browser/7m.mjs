@@ -97,9 +97,13 @@ try {
     const openFirst = await host.page.evaluate(() => window.t.open('chapter'));
     m.openFirstChapter = openFirst;
     const openWarm = await host.page.evaluate(() => window.t.open('map'));
+    // wiederholt: das erste Öffnen einer Seite trägt einmalige Kosten (Stil, Übersetzung des Codes, Speicherbereinigung)
+    const again = [];
+    for (const p of ['chapter', 'map', 'village', 'map']) again.push([p, (await host.page.evaluate((x) => window.t.open(x), p)).sync]);
+    m.openAgain = again;
     check(`${mode} · Karte geöffnet, Bild schon fertig (beim Gehen gezeichnet)`, await dialog(host.page).isVisible()
       && await host.page.locator('.glim-journal-frame canvas').isVisible() && await host.page.evaluate(() => window.t.painterStats().pending === 0),
-      `Öffnen ${openWarm.sync.toFixed(1)} ms, ${openWarm.frame.toFixed(0)} ms bis zum nächsten Bild (erstes Öffnen überhaupt, Kapitelseite: ${openFirst.sync.toFixed(1)} ms)`);
+      `Öffnen ${openWarm.sync.toFixed(1)} ms, ${openWarm.frame.toFixed(0)} ms bis zum nächsten Bild (erstes Öffnen überhaupt, Kapitelseite: ${openFirst.sync.toFixed(1)} ms; danach ${again.map(([p, t]) => `${p} ${t.toFixed(1)}`).join(', ')} ms)`);
     // b) kalt: Spielstand frisch geladen (leere Teilstücke), Tagebuch sofort auf der Karte geöffnet
     const reloadMs = await host.page.evaluate(() => window.t.reload());
     const openHost = await host.page.evaluate(() => window.t.open('map'));
