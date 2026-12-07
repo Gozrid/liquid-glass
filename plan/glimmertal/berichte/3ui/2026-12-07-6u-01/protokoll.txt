@@ -1,0 +1,23 @@
+     AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  [
+    'glimmer/audio/music.js',
+    'glimmer/audio/sounds.js',
+    'glimmer/builder/draft.js',
+    'glimmer/builder/editor.js',
+...
+    'glimmer/ui/avatar.js',
+-   'glimmer/ui/credits.js',
+    'glimmer/ui/hud.js',
+    'glimmer/ui/input.js',
+    'glimmer/ui/item-icons.js',
+    'glimmer/ui/journal.js',
+    'glimmer/ui/lobby.js',
+
+    at file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6u/plan/glimmertal/tests/browser/3ui.mjs:113:10
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+FAIL Durchlauf vollständig
+Konsole: nichts Unerwartetes
+== 0 bestanden, 1 fehlgeschlagen

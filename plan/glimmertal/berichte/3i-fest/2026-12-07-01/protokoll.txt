@@ -1,0 +1,13 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/3i-fest.mjs
+Profile: 3i-fest-a, 3i-fest-b · Node v26.14.0 · darwin arm64
+OK   zwei installierte Store-Profile über Lobbycodes verbunden — 764 ms
+OK   am 12. Frühling um 12 Uhr sehen beide zwölf Festgäste
+OK   beide laufen vom Hof zu den Gästen auf dem Marktplatz
+OK   Gast spricht Fabius am Fest an
+OK   Gastgeberin spricht Hedda an und übernimmt ihren Auftrag
+OK   ein Mitfeiern schreibt allen zwölf Personen auf beiden Profilen genau einen Punkt gut
+OK   beide können die freie Platzmitte direkt anvisieren
+OK   Gast sieht gemeinsame Festteilnahme und kann sie nicht noch einmal buchen
+OK   zweite Figur erfüllt Heddas gemeinsamen Auftrag und erhält die Belohnung einmal
+Konsole: nichts Unerwartetes
+== 9 bestanden, 0 fehlgeschlagen

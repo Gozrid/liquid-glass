@@ -1,0 +1,6 @@
+FAIL Desktop · vor der Freischaltung: keine Seite Blaupausen, Kapitelseite offen
+--- unerwartete Konsolenmeldungen (1) ---
+AssertionError [ERR_ASSERTION]: Desktop · vor der Freischaltung: keine Seite Blaupausen, Kapitelseite offen
+    at check (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6u/plan/glimmertal/tests/browser/6u.mjs:15:51)
+    at file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6u/plan/glimmertal/tests/browser/6u.mjs:145:5
+== 0 bestanden, 1 fehlgeschlagen, 1 unerwartete Konsolenmeldungen

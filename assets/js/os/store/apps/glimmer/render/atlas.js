@@ -966,6 +966,216 @@ export function buildAtlas(blocks, { size = TILE } = {}) {
   return { size, layers: tiles.length, pixels, layerOf };
 }
 
+// ---------- 7W · Wildnis (technik.md 16.1): Ruinen der Former und Wiesenpflanzen ----------
+//   former_stone       seitlich versetzte helle Quader mit eingeritzten Glimmerrillen, oben Platte mit Kreisglyphe
+//   former_cache       Steintruhe: seitlich Deckelfuge, Glimmerband und goldenes Schloss, oben Deckel mit Sternglyphe
+//   former_cache_open  dieselbe Truhe geöffnet: Band erloschen, oben dunkles, leeres Inneres
+//   inscription        seitlich Sandsteintafel mit vier Zeilen Formerzeichen, oben schlichte Platte
+//   wild_poppy, wild_bluebell, wild_daisy, wild_thyme, wild_sorrel, wild_fern
+//                      Pflanzen auf durchsichtigem Grund (Deckkraft 0 außerhalb): seitlich Stängel mit Blüten, oben Blütenstand
+const GLYPH = [92, 204, 192];
+const GOLD = [218, 184, 92];
+const STEM = [66, 124, 56];
+
+function formerCourses(g, r, c) {
+  g.each((x, y) => {
+    const off = (y >> 3) ? 4 : 0;
+    const seam = (y & 7) === 7 || ((x + off) & 7) === 7;
+    g.set(x, y, seam ? sh(c, 0.6) : c, seam ? 1 : 0.92 + r() * 0.12 + ((y & 7) === 0 ? 0.08 : 0));
+  });
+}
+/** Pflanzenkachel: Grund durchsichtig, dann Stängel und Blüten nach Plan. */
+function plantTile(draw) {
+  const g = grid16();
+  g.each((x, y) => g.set(x, y, [0, 0, 0], 1, 0));
+  draw(g);
+  return g;
+}
+const stem = (g, x, y0, y1, col = STEM) => { for (let y = y0; y <= y1; y += 1) g.set(x, y, col, y === y0 ? 1.15 : 0.95); };
+const leaf = (g, x, y, dir, col = STEM) => { g.set(x + dir, y, col, 1.08); g.set(x + 2 * dir, y - 1, col, 0.92); };
+const PLANTS = {
+  wild_poppy: {
+    side(g, c) {
+      for (const [x, top] of [[4, 5], [9, 3], [12, 7]]) {
+        stem(g, x, top + 2, 15); leaf(g, x, 12, x < 8 ? 1 : -1);
+        g.rect(x - 1, top, x + 1, top + 1, (u, v) => g.set(u, v, c, v === top ? 1.1 : 0.92));
+        g.set(x - 2, top + 1, c, 0.85); g.set(x + 2, top + 1, c, 0.85); g.set(x, top + 1, [40, 28, 30]);
+      }
+    },
+    top(g, c) {
+      for (const [x, y] of [[4, 4], [11, 6], [6, 11]]) {
+        g.rect(x - 1, y - 1, x + 1, y + 1, (u, v) => g.set(u, v, c, 0.95 + ((u + v) & 1) * 0.12));
+        g.set(x, y, [40, 28, 30]);
+      }
+      for (const [x, y] of [[9, 10], [12, 12], [2, 8]]) g.set(x, y, STEM);
+    },
+  },
+  wild_bluebell: {
+    side(g, c) {
+      for (const [x, top] of [[3, 4], [8, 2], [12, 5]]) {
+        stem(g, x, top, 15); g.set(x + 1, top, STEM, 1.1); leaf(g, x, 13, x < 8 ? 1 : -1);
+        for (const k of [0, 3]) {
+          const y = top + 1 + k;
+          g.rect(x + 1, y, x + 2, y + 1, (u, v) => g.set(u, v, c, v === y ? 1.12 : 0.88));
+          g.set(x + 1, y + 2, c, 0.72);
+        }
+      }
+    },
+    top(g, c) {
+      for (const [x, y] of [[4, 5], [10, 4], [8, 10], [3, 12], [12, 12]]) {
+        g.set(x, y, c, 1.08); g.set(x + 1, y, c, 0.9); g.set(x, y + 1, c, 0.85);
+        g.set(x - 1, y, STEM);
+      }
+    },
+  },
+  wild_daisy: {
+    side(g, c) {
+      for (const [x, top] of [[4, 4], [10, 2], [13, 7]]) {
+        stem(g, x, top + 1, 15); leaf(g, x, 12, x < 8 ? 1 : -1);
+        g.rect(x - 2, top, x + 2, top, (u) => g.set(u, top, c, 0.95 + r8(u) * 0.1));
+        g.set(x - 1, top - 1, c, 0.9); g.set(x + 1, top - 1, c, 0.9);
+        g.set(x, top, [242, 196, 58]); g.set(x, top - 1, [232, 182, 50]);
+      }
+    },
+    top(g, c) {
+      for (const [x, y] of [[4, 4], [11, 5], [6, 11], [12, 12]]) {
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-2, 0], [2, 0], [0, -2], [0, 2]]) g.set(x + dx, y + dy, c, 0.9 + ((dx + dy) & 1) * 0.1);
+        g.set(x, y, [242, 196, 58]);
+      }
+    },
+  },
+  wild_thyme: {
+    side(g, c) {
+      for (let x = 1; x <= 14; x += 1) {
+        const top = 9 + ((x * 7) % 3);
+        for (let y = top; y <= 15; y += 1) g.set(x, y, STEM, y === top ? 1.1 : 0.82 + ((x + y) % 3) * 0.08);
+        if (x % 2) g.set(x, top - 1, c, 1.05);
+        if (x % 4 === 1) g.set(x, top - 2, c, 0.9);
+      }
+    },
+    top(g, c) {
+      g.each((x, y) => {
+        const d = Math.hypot(x - 7.5, y - 7.5);
+        if (d > 7) return;
+        g.set(x, y, (x * 3 + y * 5) % 7 === 0 ? c : STEM, 0.82 + ((x + y) & 1) * 0.16);
+      });
+    },
+  },
+  wild_sorrel: {
+    side(g, c) {
+      for (const [x, top] of [[5, 2], [10, 4]]) {
+        stem(g, x, top, 15);
+        for (let y = top; y < top + 6; y += 1) if (y % 2 === 0) { g.set(x - 1, y, c, 0.95); g.set(x + 1, y + 1, c, 0.85); }
+      }
+      for (const [x0, y0] of [[1, 11], [8, 12], [12, 10]]) g.rect(x0, y0, x0 + 2, y0 + 3, (u, v) => g.set(u, v, [92, 150, 64], 0.9 + (u === x0 ? 0.15 : 0)));
+    },
+    top(g, c) {
+      g.each((x, y) => {
+        const a = Math.abs(x - 7.5), b = Math.abs(y - 7.5);
+        if (Math.min(a, b) < 1.6 && a + b < 7.5) g.set(x, y, [92, 150, 64], 0.88 + ((x + y) & 1) * 0.14);
+      });
+      for (const [x, y] of [[7, 7], [8, 8], [5, 9], [10, 6]]) g.set(x, y, c, 1);
+    },
+  },
+  wild_fern: {
+    side(g, c) {
+      for (const [x0, dir] of [[7, -1], [8, 1], [7, 0]]) {
+        let x = x0;
+        for (let y = 15; y >= 3; y -= 1) {
+          if (dir && y % 3 === 0) x += dir;
+          if (x < 0 || x > 15) break;
+          g.set(x, y, c, 0.88 + (y % 2) * 0.12);
+          if (y % 2 === 0 && y < 13) { g.set(x - 1, y, c, 0.78); g.set(x + 1, y, c, 0.78); }
+        }
+      }
+    },
+    top(g, c) {
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+        for (let k = 1; k <= 6; k += 1) {
+          const x = 7 + dx * k, y = 7 + dy * k;
+          g.set(x, y, c, 0.85 + (k % 2) * 0.15);
+          if (k % 2 === 0) { g.set(x + dy, y + dx, c, 0.75); g.set(x - dy, y - dx, c, 0.75); }
+        }
+      }
+      g.set(7, 7, c, 0.7);
+    },
+  },
+};
+const r8 = (n) => ((n * 37) % 8) / 8;
+
+Object.assign(painters, {
+  formerSide(size, c, r) {
+    const g = grid16();
+    formerCourses(g, r, c);
+    for (const [x, y] of [[2, 2], [3, 2], [4, 2], [2, 3], [2, 4], [4, 4], [9, 11], [10, 11], [11, 11], [11, 12], [11, 13], [9, 13], [10, 13]]) g.set(x, y, GLYPH, 0.88);
+    return g.out(size);
+  },
+  formerTop(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => g.set(x, y, c, x === 0 || y === 0 ? 1.1 : x === 15 || y === 15 ? 0.66 : 0.94 + r() * 0.1));
+    g.each((x, y) => { if (Math.abs(Math.hypot(x - 7.5, y - 7.5) - 4.3) < 0.55) g.set(x, y, GLYPH, 0.84); });
+    g.rect(7, 7, 8, 8, (x, y) => g.set(x, y, GLYPH, 1.1));
+    return g.out(size);
+  },
+  cacheSide(size, c, r, style) {
+    const g = grid16();
+    const open = style === 'former_cache_open';
+    g.each((x, y) => g.set(x, y, c, x <= 1 || x >= 14 || y >= 14 ? 0.7 : y <= 3 ? 1.08 : 0.94 + r() * 0.1));
+    g.rect(0, 4, 15, 4, (x, y) => g.set(x, y, SHADOW, 1));
+    g.rect(2, 6, 13, 7, (x, y) => g.set(x, y, open ? [58, 70, 72] : GLYPH, open ? 1 : (x % 3 ? 0.92 : 1.18)));
+    g.rect(6, 8, 9, 11, (x, y) => g.set(x, y, open ? [96, 88, 72] : GOLD, x === 6 || y === 8 ? 1.15 : 0.92));
+    g.rect(7, 9, 8, 10, (x, y) => g.set(x, y, SHADOW, 1));
+    return g.out(size);
+  },
+  cacheTop(size, c, r, style) {
+    const g = grid16();
+    const open = style === 'former_cache_open';
+    g.each((x, y) => {
+      const rim = x <= 1 || y <= 1 || x >= 14 || y >= 14;
+      if (open && !rim) { g.set(x, y, [34, 30, 30], 0.9 + r() * 0.25); return; }
+      g.set(x, y, c, rim ? 0.82 : 1.04 + (r() - 0.5) * 0.08);
+    });
+    if (!open) {
+      for (let k = -4; k <= 4; k += 1) { g.set(7 + k, 7, GLYPH, 0.9); g.set(7, 7 + k, GLYPH, 0.9); }
+      for (let k = -2; k <= 2; k += 1) { g.set(7 + k, 7 + k, GOLD, 1); g.set(7 + k, 7 - k, GOLD, 1); }
+    } else {
+      for (const [x, y] of [[5, 6], [10, 9], [8, 12]]) g.set(x, y, GOLD, 0.7);
+    }
+    return g.out(size);
+  },
+  inscriptionSide(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => g.set(x, y, c, x === 0 || y === 0 ? 1.12 : x === 15 || y === 15 ? 0.7 : 0.95 + r() * 0.1));
+    for (let row = 0; row < 4; row += 1) {
+      const y = 3 + row * 3;
+      for (let x = 2; x <= 13; x += 1) {
+        const v = r();
+        if (v < 0.55) g.set(x, y, v < 0.18 ? GOLD : GLYPH, 0.86 + r() * 0.2);
+        if (v < 0.2) g.set(x, y + 1, GLYPH, 0.7);
+      }
+    }
+    return g.out(size);
+  },
+  inscriptionTop(size, c, r) {
+    const g = grid16();
+    g.each((x, y) => g.set(x, y, c, x === 0 || y === 0 ? 1.1 : x === 15 || y === 15 ? 0.7 : 0.9 + r() * 0.1));
+    return g.out(size);
+  },
+});
+for (const [style, plan] of Object.entries(PLANTS)) {
+  painters[`${style}Side`] = (size, c) => { const g = plantTile((t) => plan.side(t, c)); return g.out(size); };
+  painters[`${style}Top`] = (size, c) => { const g = plantTile((t) => plan.top(t, c)); return g.out(size); };
+  FACES[style] = { top: `${style}Top`, side: `${style}Side`, bottom: `${style}Top` };
+  STYLES.add(style);
+}
+Object.assign(FACES, {
+  former_stone: { top: 'formerTop', side: 'formerSide', bottom: 'formerTop' },
+  former_cache: { top: 'cacheTop', side: 'cacheSide', bottom: 'stoneBase' },
+  former_cache_open: { top: 'cacheTop', side: 'cacheSide', bottom: 'stoneBase' },
+  inscription: { top: 'inscriptionTop', side: 'inscriptionSide', bottom: 'inscriptionTop' },
+});
+for (const style of ['former_stone', 'former_cache', 'former_cache_open', 'inscription']) STYLES.add(style);
+
 // ---------------------------------------------------------------------------
 // 7B · Baustoffe und Möbel (technik.md 16.7): Stilname = Kennung ohne 'block.'. Alle Kacheln auf dem 16er-Raster.
 //   Farbfamilien (eine Kachel, Farbe aus def.color, so bleibt jede Farbe eine eigene Kachel). Jede Farbe hat ihren eigenen
@@ -1271,10 +1481,13 @@ Object.assign(painters, {
     g.rect(0, 0, 15, 3, (x, y) => g.set(x, y, sh(c, 0.82), y === 0 ? 1.2 : y === 3 ? 0.7 : 1));
   }),
   chairSide: draw16((g, c, r) => {
+    // Lehne mit zwei Sprossen oben, Sitz mit Polster in halber Höhe, Beine darunter: von jeder Seite als Stuhl lesbar
     const CUSHION = [86, 132, 92];
-    g.rect(0, 0, 15, 3, (x, y) => g.set(x, y, y === 0 ? CUSHION : c, y === 1 ? 1.14 : y === 3 ? 0.72 : 1 + (r() - 0.5) * 0.06));
-    for (const x0 of [1, 13]) g.rect(x0, 4, x0 + 1, 15, (x, y) => g.set(x, y, c, x === x0 ? 1.06 : 0.82));
-    g.rect(3, 10, 12, 10, (x, y) => g.set(x, y, c, 0.9));
+    for (const x0 of [1, 13]) g.rect(x0, 0, x0 + 1, 15, (x, y) => g.set(x, y, c, (x === x0 ? 1.08 : 0.8) * (y === 0 ? 1.12 : 1)));
+    for (const y0 of [1, 4]) g.rect(3, y0, 12, y0 + 1, (x, y) => g.set(x, y, c, y === y0 ? 1.04 : 0.78));
+    g.rect(0, 7, 15, 7, (x, y) => g.set(x, y, CUSHION, 1.1 + (r() - 0.5) * 0.06));
+    g.rect(0, 8, 15, 9, (x, y) => g.set(x, y, c, y === 8 ? 1.06 : 0.72));
+    g.rect(3, 13, 12, 13, (x, y) => g.set(x, y, c, 0.88));
   }, true),
   stoolTop: draw16((g, c, r) => {
     g.each((x, y) => {
@@ -1299,9 +1512,11 @@ Object.assign(painters, {
     });
   }, true),
   settleSide: draw16((g, c, r) => {
-    g.rect(0, 0, 15, 3, (x, y) => g.set(x, y, c, y === 0 ? 1.18 : y === 3 ? 0.7 : 1 + (r() - 0.5) * 0.06));
-    for (const x0 of [1, 13]) g.rect(x0, 4, x0 + 1, 15, (x, y) => g.set(x, y, c, x === x0 ? 1.04 : 0.8));
-    g.rect(3, 9, 12, 10, (x, y) => g.set(x, y, c, y === 9 ? 1.02 : 0.78));
+    // Bank mit Brettlehne (zwei Bretter), Sitz in halber Höhe, Beine an den Enden
+    for (const x0 of [0, 14]) g.rect(x0, 0, x0 + 1, 15, (x, y) => g.set(x, y, c, (x === x0 ? 1.06 : 0.8) * (y === 0 ? 1.12 : 1)));
+    for (const y0 of [1, 4]) g.rect(2, y0, 13, y0 + 1, (x, y) => g.set(x, y, c, (y === y0 ? 1.08 : 0.86) * (0.96 + r() * 0.06)));
+    g.rect(0, 7, 15, 9, (x, y) => g.set(x, y, c, y === 7 ? 1.18 : y === 9 ? 0.7 : 1 + (r() - 0.5) * 0.06));
+    g.rect(2, 13, 13, 13, (x, y) => g.set(x, y, c, 0.84));
   }, true),
   armchairTop: draw16((g, c, r) => {
     g.each((x, y) => {

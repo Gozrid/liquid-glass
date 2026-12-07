@@ -101,16 +101,18 @@ test('Kacheln: jede neue Art hat eigene Kacheln hinter den bisherigen, alte Kach
   assert.equal(old.layers, BASE_LAYERS);
   assert.ok(Buffer.from(old.pixels).equals(Buffer.from(atlas.pixels.subarray(0, old.pixels.length))), 'Pixel der bisherigen Ebenen');
   assert.ok(old.layerOf.every((v, i) => v === atlas.layerOf[i]), 'Ebenen der bisherigen Blöcke');
+  // Blöcke anderer Pakete (7W) können zwischen dem Basisstand und 7B stehen: 7B-Kacheln liegen hinter allen davor
+  const before = A.buildAtlas(B.createBlocks(B.BLOCKS.slice(0, Math.min(...ALL.map((id) => N[id]))))).layers;
   const seen = new Set();
   for (const id of ALL) {
     for (const kind of [A.KIND.top, A.KIND.side, A.KIND.bottom]) {
       const layer = atlas.layerOf[N[id] * 3 + kind];
-      assert.ok(layer >= BASE_LAYERS && layer < atlas.layers, `${id}: Ebene ${layer}`);
+      assert.ok(layer >= before && layer < atlas.layers, `${id}: Ebene ${layer}`);
       seen.add(layer);
     }
     assert.ok(coverOf(atlas.layerOf[N[id] * 3 + A.KIND.side]) > 0.12, `${id}: seitlich sichtbar`);
   }
-  assert.equal(seen.size, atlas.layers - BASE_LAYERS, 'keine leeren Ebenen');
+  assert.equal(seen.size, atlas.layers - before, 'keine leeren Ebenen');
   assert.ok(atlas.layers <= 200, `${atlas.layers} Ebenen: Platz für 7W und 7F unter 256 (WebGL-2-Mindestwert für MAX_ARRAY_TEXTURE_LAYERS)`);
   // gleiche Eingabe → gleiche Pixel
   assert.ok(Buffer.from(A.buildAtlas(B.createBlocks()).pixels).equals(Buffer.from(atlas.pixels)));

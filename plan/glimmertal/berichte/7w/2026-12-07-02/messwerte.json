@@ -1,0 +1,255 @@
+{
+  "address": "http://127.0.0.1:8028",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "chromium": "159.0.8154.6",
+  "shots": {
+    "01-hofrand": {
+      "pos": [
+        15.5,
+        20,
+        1.5
+      ],
+      "yaw": -1.57,
+      "pitch": -0.05,
+      "mean": [
+        112,
+        129,
+        96
+      ]
+    },
+    "02-wald": {
+      "pos": [
+        -73.5,
+        36,
+        45.5
+      ],
+      "yaw": 0.6,
+      "pitch": 0.05,
+      "mean": [
+        98,
+        138,
+        128
+      ]
+    },
+    "03-see": {
+      "pos": [
+        -64.5,
+        26,
+        -31.5
+      ],
+      "yaw": 1.52,
+      "pitch": -0.3,
+      "mean": [
+        114,
+        120,
+        107
+      ]
+    },
+    "04-hoehleneingang": {
+      "pos": [
+        56.5,
+        25,
+        7.5
+      ],
+      "yaw": -1.57,
+      "pitch": -0.2,
+      "mean": [
+        89,
+        126,
+        93
+      ]
+    },
+    "05-erzader-ohne-laterne": {
+      "pos": [
+        70.5,
+        16,
+        7.5
+      ],
+      "yaw": 0,
+      "pitch": -0.1,
+      "mean": [
+        66,
+        55,
+        47
+      ]
+    },
+    "06-erzader-mit-laterne": {
+      "pos": [
+        70.5,
+        16,
+        7.5
+      ],
+      "yaw": 0,
+      "pitch": -0.1,
+      "mean": [
+        91,
+        66,
+        48
+      ]
+    },
+    "07-glimmerkammer": {
+      "pos": [
+        79.5,
+        5,
+        27.5
+      ],
+      "yaw": -0.32,
+      "pitch": -0.15,
+      "mean": [
+        29,
+        30,
+        27
+      ]
+    },
+    "08-ruine": {
+      "pos": [
+        -2.5,
+        21,
+        -83.5
+      ],
+      "yaw": -3.14,
+      "pitch": -0.25,
+      "mean": [
+        101,
+        120,
+        116
+      ]
+    },
+    "09-ueberblick": {
+      "pos": [
+        0.5,
+        58,
+        -88
+      ],
+      "yaw": 3.14,
+      "pitch": -0.45,
+      "mean": [
+        127,
+        166,
+        164
+      ]
+    },
+    "10-kanal": {
+      "pos": [
+        -57.5,
+        20,
+        -28.5
+      ],
+      "yaw": 1.23,
+      "pitch": -0.35,
+      "mean": [
+        66,
+        95,
+        86
+      ]
+    }
+  },
+  "firstSettledMs": 3333,
+  "world": {
+    "setupMs": 28,
+    "lakes": 2,
+    "ruins": 1,
+    "caves": 3,
+    "stats": {
+      "cached": 576,
+      "generated": 576,
+      "cache": 1024,
+      "edits": 0,
+      "placeCells": 30580
+    }
+  },
+  "lantern": {
+    "cell": [
+      70,
+      16,
+      6
+    ],
+    "before": {
+      "sky": 0,
+      "local": 0
+    },
+    "ore": "block.dirt",
+    "lightNextToOre": 0
+  },
+  "water": {
+    "before": "w911-217bba56",
+    "after": "w1036-e8e50d4b",
+    "channelLevels": [
+      7,
+      5,
+      3,
+      1
+    ],
+    "dug": 8
+  },
+  "tour": {
+    "walk": {
+      "speed": 4.3,
+      "seconds": 10.2,
+      "frames": 613,
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over50": 0,
+      "over100": 0,
+      "maxQueued": 177
+    },
+    "fast": {
+      "speed": 12,
+      "seconds": 46.8,
+      "frames": 2807,
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over50": 0,
+      "over100": 0,
+      "maxQueued": 45
+    }
+  },
+  "renderer": {
+    "chunks": 336,
+    "pendingJobs": 0,
+    "triangles": 38225,
+    "frameMs": 0.12217879352100636,
+    "mode": "worker",
+    "why": "",
+    "queued": 0,
+    "inFlight": 0,
+    "discarded": 0,
+    "meshed": 1893,
+    "errors": 0,
+    "gpu": {
+      "buffers": 270,
+      "vaos": 269,
+      "textures": 1,
+      "programs": 3,
+      "boxes": 4
+    },
+    "gpuBytes": 1876736,
+    "cpuBytes": 3153280,
+    "contextLosses": 0,
+    "disposed": false,
+    "water": {
+      "chunks": 3,
+      "meshes": 3,
+      "cells": 54,
+      "quads": 112
+    },
+    "props": 0,
+    "particles": 0,
+    "weather": "sun",
+    "shown": 336
+  },
+  "worldAfter": {
+    "cached": 576,
+    "generated": 576,
+    "cache": 1024,
+    "edits": 9,
+    "placeCells": 30580
+  },
+  "console": []
+}

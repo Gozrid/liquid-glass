@@ -67,7 +67,9 @@ export function materialsFrom(blocks) {
     if (def?.transparent) clear[i] = 1;
     const style = styleName(def);
     if (i > 0 && style === 'water') skip[i] = 1;
-    if (def?.transparent && CUT_STYLES.has(style)) cut[i] = 1;
+    // Ausschnitt: Kacheln mit Lücken der Deckkraft 0 (Zaun, Laub, 7B-Möbel und -Lampen aus CUT_STYLES, Wiesenpflanzen der Wildnis)
+    // zeichnet der deckende Durchgang
+    if (def?.transparent && (CUT_STYLES.has(style) || style.startsWith('wild_'))) cut[i] = 1;
   });
   const out = { count: list.length, clear, skip, cut };
   if (blocks && typeof blocks === 'object') cache.set(blocks, out);

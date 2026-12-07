@@ -61,6 +61,18 @@ export const BLOCKS = Object.freeze([
   { id: 'block.envelope', name: 'Ballonhülle', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [204, 70, 62], style: 'envelope' },
   { id: 'block.crown_dim', name: 'Schlafendes Kronenlaub', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [78, 74, 118], style: 'crown_dim' },
   { id: 'block.crown_glow', name: 'Leuchtlaub', solid: true, transparent: false, lightThrough: false, breakable: false, light: 13, color: [255, 214, 120], style: 'crown_glow' },
+  // 7W · Wildnis (technik.md 16.1): Ruinen der Former und Wiesenpflanzen aus Generator 2. Kiste und Inschrift sind nicht
+  // abbaubar (die Beute hängt an der Stelle). Pflanzen sind begehbar, durchsichtig und lassen Licht durch.
+  { id: 'block.former_stone', name: 'Formerstein', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [150, 158, 170], style: 'former_stone' },
+  { id: 'block.former_cache', name: 'Schatzkiste der Former', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [112, 122, 134], style: 'former_cache' },
+  { id: 'block.former_cache_open', name: 'Geöffnete Schatzkiste', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [104, 112, 122], style: 'former_cache_open' },
+  { id: 'block.inscription', name: 'Inschriftstein', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [176, 168, 146], style: 'inscription' },
+  { id: 'block.wild_poppy', name: 'Mohn', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [222, 60, 48], style: 'wild_poppy' },
+  { id: 'block.wild_bluebell', name: 'Glockenblume', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [112, 118, 226], style: 'wild_bluebell' },
+  { id: 'block.wild_daisy', name: 'Margerite', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [246, 242, 228], style: 'wild_daisy' },
+  { id: 'block.wild_thyme', name: 'Thymian', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [176, 118, 196], style: 'wild_thyme' },
+  { id: 'block.wild_sorrel', name: 'Sauerampfer', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [168, 74, 52], style: 'wild_sorrel' },
+  { id: 'block.wild_fern', name: 'Farn', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [76, 146, 72], style: 'wild_fern' },
   // 7B · Baustoffe und Möbel (technik.md 16.7): decor(id, name, color, group, form, light), Stil = Kennung ohne 'block.'.
   // Farben: je Familie der Grundstoff, dann die neun Farbstoffe in der Reihenfolge von DYES.
   decor('block.wool', 'Weiße Wolle', [238, 232, 218], 'color'),

@@ -47,7 +47,9 @@ export const blockTable = () => createBlocks(BLOCKS);
 export const PLACES = Object.freeze({ weidenhang, stollen, lindhain });
 
 export const WORLD = Object.freeze({
+  // generator: Kapitelwelten, Baumeister und Prüfwelten (Tal ohne Wildnis). storyGenerator: neue Geschichtswelten (7W).
   generator: 1,
+  storyGenerator: 2,
   bounds: Object.freeze({ min: Object.freeze([-96, 0, -96]), max: Object.freeze([96, 64, 96]) }),
   places: Object.freeze([
     Object.freeze({ placeId: 'weidenhang', origin: Object.freeze([...WEIDENHANG_ORIGIN]) }),
@@ -63,7 +65,7 @@ export const WORLD = Object.freeze({
     shared: Object.freeze({ 'block.bed': 2, 'block.crate': 1, 'block.workbench': 1, 'block.trough': 1 }),
     coins: 100,
   }),
-  content: 4,
+  content: 5,
 });
 
 export const HOTBAR = Object.freeze(['block.plank', 'block.stone', 'block.grass', 'block.lantern']);
@@ -96,7 +98,7 @@ export function worldPlaces(overrides = {}) {
 
 /** Ältere Höfe behalten ihren gespeicherten Bauplan und ihre Revision. Der Dorfplan liegt wie Gelände unter den eigenen Blockänderungen. */
 export function playablePlaces({ places, bounds, generator }) {
-  if (generator !== WORLD.generator || !places.some(({ place }) => place.id === 'weidenhang') ||
+  if (![WORLD.generator, WORLD.storyGenerator].includes(generator) || !places.some(({ place }) => place.id === 'weidenhang') ||
       places.some(({ place }) => place.id === 'lindhain')) return places;
   const fits = LINDHAIN_ORIGIN.every((n, i) => n >= bounds.min[i] && n + lindhain.size[i] <= bounds.max[i]);
   return fits ? [{ origin: LINDHAIN_ORIGIN, place: lindhain }, ...places] : places;
