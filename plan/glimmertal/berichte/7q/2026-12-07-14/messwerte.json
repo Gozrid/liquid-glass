@@ -1,0 +1,249 @@
+{
+  "address": "http://127.0.0.1:8041",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "version": {
+    "app": "1.0",
+    "protocol": 9,
+    "world": 1,
+    "place": 1,
+    "generator": 2
+  },
+  "from": "finale",
+  "until": "wechsel2",
+  "connections": [
+    831,
+    218
+  ],
+  "heads": [
+    {
+      "worldId": "w-4i472n2g4a344w",
+      "rev": 177,
+      "hash": "d6b9986e025c597f40c2b00060bc50796b00d2bef15a0ca8f8f43fba4d0f963c"
+    },
+    {
+      "worldId": "w-4i472n2g4a344w",
+      "rev": 178,
+      "hash": "c05134239dfa108f2a01f2f2a5799c3fddb3915761804789b9021bf837d03916"
+    }
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.499999190711065,
+        20,
+        -19.21180225792759
+      ],
+      "points": 10,
+      "ms": 22063
+    },
+    {
+      "role": "guest",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.4999946718845,
+        20,
+        -19.303735605873868
+      ],
+      "points": 10,
+      "ms": 30654
+    },
+    {
+      "role": "host",
+      "goal": [
+        26.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        26.50204484527182,
+        20,
+        -24.27616725667356
+      ],
+      "points": 4,
+      "ms": 2598
+    },
+    {
+      "role": "guest",
+      "goal": [
+        28.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        28.488132428393502,
+        20,
+        -24.24897515312065
+      ],
+      "points": 4,
+      "ms": 5143
+    },
+    {
+      "role": "host",
+      "goal": [
+        48.5,
+        48,
+        -53.5
+      ],
+      "pos": [
+        48.50006127188177,
+        48,
+        -53.36482839840904
+      ],
+      "points": 11,
+      "ms": 9467
+    },
+    {
+      "role": "guest",
+      "goal": [
+        48.5,
+        48,
+        -25.5
+      ],
+      "pos": [
+        48.500050118850595,
+        48,
+        -25.635010138212955
+      ],
+      "points": 11,
+      "ms": 16288
+    },
+    {
+      "role": "host",
+      "goal": [
+        61.5,
+        49,
+        -39.5
+      ],
+      "pos": [
+        61.30904349586122,
+        49,
+        -39.54885097136497
+      ],
+      "points": 16,
+      "ms": 9811
+    },
+    {
+      "role": "guest",
+      "goal": [
+        60.5,
+        49,
+        -38.5
+      ],
+      "pos": [
+        60.354833198725885,
+        49,
+        -38.499663287078796
+      ],
+      "points": 17,
+      "ms": 18869
+    },
+    {
+      "role": "host",
+      "goal": [
+        62.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        62.49993730479997,
+        53,
+        -49.41999900491713
+      ],
+      "points": 6,
+      "ms": 4065
+    },
+    {
+      "role": "guest",
+      "goal": [
+        61.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        61.49891308148659,
+        53,
+        -49.41995293422421
+      ],
+      "points": 7,
+      "ms": 7701
+    }
+  ],
+  "music": {
+    "himmelsinseln": [
+      "himmelsinseln",
+      "himmelsinseln"
+    ],
+    "abspann": [
+      "abspann",
+      "abspann"
+    ]
+  },
+  "stations": {
+    "store": {
+      "version": "1.0",
+      "files": 95
+    },
+    "wechsel2": {
+      "head": {
+        "worldId": "w-4i472n2g4a344w",
+        "rev": 177,
+        "hash": "d6b9986e025c597f40c2b00060bc50796b00d2bef15a0ca8f8f43fba4d0f963c"
+      },
+      "shelf": [
+        {
+          "rev": 178,
+          "hash": "c05134239dfa108f2a01f2f2a5799c3fddb3915761804789b9021bf837d03916",
+          "confirmed": {
+            "rev": 177,
+            "hash": "d6b9986e025c597f40c2b00060bc50796b00d2bef15a0ca8f8f43fba4d0f963c"
+          }
+        },
+        {
+          "rev": 178,
+          "hash": "c05134239dfa108f2a01f2f2a5799c3fddb3915761804789b9021bf837d03916",
+          "confirmed": {
+            "rev": 177,
+            "hash": "d6b9986e025c597f40c2b00060bc50796b00d2bef15a0ca8f8f43fba4d0f963c"
+          }
+        }
+      ],
+      "stored": {
+        "rev": 178,
+        "hash": "c05134239dfa108f2a01f2f2a5799c3fddb3915761804789b9021bf837d03916"
+      },
+      "resumed": {
+        "worldId": "w-4i472n2g4a344w",
+        "rev": 178,
+        "hash": "c05134239dfa108f2a01f2f2a5799c3fddb3915761804789b9021bf837d03916"
+      },
+      "host": "B"
+    }
+  },
+  "seconds": {
+    "finale": 84,
+    "wechsel2": 2,
+    "gesamt": 96
+  },
+  "helpers": [],
+  "bindingChanges": [],
+  "chromium": "159.0.8154.6",
+  "shots": [
+    "01-store.png",
+    "12-ballonwiese.png",
+    "12-landekorb.png",
+    "12-krone.png",
+    "12-abspann-namen.png"
+  ]
+}

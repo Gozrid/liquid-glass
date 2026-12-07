@@ -1,0 +1,506 @@
+{
+  "address": "http://127.0.0.1:8041",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "version": {
+    "app": "1.0",
+    "protocol": 9,
+    "world": 1,
+    "place": 1,
+    "generator": 2
+  },
+  "from": "formen",
+  "until": "offline",
+  "connections": [
+    371
+  ],
+  "heads": [],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        30.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        30.506785761080227,
+        45,
+        -39.61762134354824
+      ],
+      "points": 29,
+      "ms": 17552
+    },
+    {
+      "role": "guest",
+      "goal": [
+        32.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        32.50444857325348,
+        45,
+        -39.601180482740155
+      ],
+      "points": 29,
+      "ms": 32361
+    },
+    {
+      "role": "host",
+      "goal": [
+        19.5,
+        20,
+        8.5
+      ],
+      "pos": [
+        19.602983001359988,
+        20,
+        8.239496306021888
+      ],
+      "points": 9,
+      "ms": 12288
+    },
+    {
+      "role": "guest",
+      "goal": [
+        16.5,
+        20,
+        8.5
+      ],
+      "pos": [
+        16.499985405754423,
+        20,
+        8.31970592210885
+      ],
+      "points": 20,
+      "ms": 28549
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5000512970165905,
+        20,
+        -30.444119527440012
+      ],
+      "points": 9,
+      "ms": 13566
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.5001064132678031,
+        20,
+        -30.44345691025074
+      ],
+      "points": 9,
+      "ms": 17352
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -3.5,
+        20,
+        -30.5
+      ],
+      "pos": [
+        -3.294610068448352,
+        20,
+        -30.496128735570927
+      ],
+      "points": 1,
+      "ms": 1443
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        0.4404188041622061,
+        20,
+        -32.377514466087774
+      ],
+      "points": 1,
+      "ms": 882
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -1.5,
+        20,
+        -34.5
+      ],
+      "pos": [
+        -1.5190311792293516,
+        20,
+        -34.332779529920884
+      ],
+      "points": 2,
+      "ms": 2604
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        21,
+        -73.5
+      ],
+      "pos": [
+        0.40287195657965963,
+        21.299999999999997,
+        -73.50882209558122
+      ],
+      "points": 21,
+      "ms": 18961
+    },
+    {
+      "role": "host",
+      "goal": [
+        2.5,
+        22,
+        -72.5
+      ],
+      "pos": [
+        2.340352675809385,
+        21,
+        -72.57679824255331
+      ],
+      "points": 1,
+      "ms": 765
+    },
+    {
+      "role": "host",
+      "goal": [
+        1.5,
+        20,
+        1.5
+      ],
+      "pos": [
+        3.4999999379725724,
+        20,
+        -0.765000000160942
+      ],
+      "points": 27,
+      "ms": 24207
+    }
+  ],
+  "music": {
+    "vor-dem-fest": [
+      "lindhain",
+      "lindhain"
+    ],
+    "fest": [
+      "fest",
+      "fest"
+    ]
+  },
+  "stations": {
+    "store": {
+      "version": "1.0",
+      "files": 95
+    },
+    "formen": {
+      "site": [
+        18,
+        20,
+        5
+      ],
+      "id": "bp188",
+      "origin": [
+        22,
+        20,
+        5
+      ],
+      "cells": 5
+    },
+    "fest": {
+      "day": 5,
+      "gifts": [
+        {
+          "item.seed.strawberry": 3
+        },
+        {
+          "item.seed.strawberry": 3
+        }
+      ],
+      "talk": "Ich habe allen erzählt, dass ihr, Tom und Lena, über den Wolken wart. Jetzt wollen alle wissen: Schaukeln die Inseln?"
+    },
+    "wildnis": {
+      "ruin": {
+        "x": 2,
+        "z": -75,
+        "cache": [
+          0,
+          21,
+          -75
+        ],
+        "inscription": [
+          3,
+          22,
+          -73
+        ]
+      },
+      "loot": [
+        [
+          "item.food.honey_milk",
+          1
+        ],
+        [
+          "item.ingot.copper",
+          1
+        ]
+      ],
+      "loreId": "inschrift.01",
+      "found": "Gefunden: Honigmilch ×1 · Kupferbarren ×1",
+      "reading": "Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. Wir setzten den ersten Block, und der Nebel wich ein Stück. So begann das Formen.“"
+    }
+  },
+  "seconds": {
+    "formen": 63,
+    "fest": 25,
+    "wildnis": 21,
+    "gesamt": 143
+  },
+  "helpers": [
+    "Uhr der Gastgeberin auf Tag 12, 12 Uhr vorgestellt (Blütenfest)"
+  ],
+  "bindingChanges": [],
+  "chromium": "159.0.8154.6",
+  "error": "locator.click: Error: strict mode violation: locator('.win[data-app=\"glimmer\"] .glim-play canvas') resolved to 2 elements:\n    1) <canvas tabindex=\"0\" width=\"1100\" height=\"678\" aria-label=\"Spielwelt\"></canvas> aka getByLabel('Spielwelt')\n    2) <canvas width=\"140\" height=\"164\" aria-hidden=\"true\"></canvas> aka getByLabel('Tagebuch', { exact: true }).locator('canvas')\n\nCall log:\n\u001b[2m  - waiting for locator('.win[data-app=\"glimmer\"] .glim-play canvas')\u001b[22m\n\n    at rightClick (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:818:39)\n    at ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:1026:28\n    at confirmed (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/6i-hilfen.mjs:162:9)\n    at async setBlock (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:1026:3)\n    at async stationMoebel (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:1038:3)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q/plan/glimmertal/tests/browser/7q.mjs:1268:5",
+  "abbruch": [
+    {
+      "state": "playing",
+      "role": "host",
+      "saved": "idle",
+      "me": {
+        "pos": [
+          3.4999999379725724,
+          20,
+          -0.765000000160942
+        ],
+        "yaw": 1.7025289967035961,
+        "pitch": -0.6795628996411114,
+        "held": "block.workbench"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "daemmermoor": {
+          "done": [
+            "start",
+            "moorlichter",
+            "waechterin",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [
+            "fest.spring"
+          ],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [
+            "start",
+            "erzader",
+            "winde",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [
+            "start",
+            "schleuse",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        }
+      },
+      "use": {
+        "kind": "farm.till",
+        "payload": {
+          "pos": [
+            1,
+            19,
+            -1
+          ]
+        },
+        "verb": "Hacken"
+      },
+      "last": {
+        "actionId": 65,
+        "accepted": true,
+        "reason": null,
+        "rev": 216
+      },
+      "time": {
+        "day": 12,
+        "minute": 772,
+        "hour": 12,
+        "min": 52,
+        "label": "12:52",
+        "phase": 0.3435416666666667
+      }
+    },
+    {
+      "state": "playing",
+      "role": "guest",
+      "saved": "idle",
+      "me": {
+        "pos": [
+          -1.5190311792293516,
+          20,
+          -34.332779529920884
+        ],
+        "yaw": -1.4081484146777266,
+        "pitch": -0.46648660393927366,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "daemmermoor": {
+          "done": [
+            "start",
+            "moorlichter",
+            "waechterin",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [
+            "fest.spring"
+          ],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [
+            "start",
+            "erzader",
+            "winde",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [
+            "start",
+            "schleuse",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei"
+        }
+      },
+      "use": {
+        "panel": "village",
+        "personId": "hedda",
+        "verb": "Ansprechen",
+        "what": "Hedda"
+      },
+      "last": {
+        "actionId": 35,
+        "accepted": true,
+        "reason": null,
+        "rev": 204
+      },
+      "time": {
+        "day": 12,
+        "minute": 772,
+        "hour": 12,
+        "min": 52,
+        "label": "12:52",
+        "phase": 0.3435416666666667
+      }
+    }
+  ],
+  "shots": [
+    "01-store.png",
+    "14-freies-formen.png",
+    "15-glimmerumhang.png",
+    "15-fest-pim.png",
+    "15-fest.png",
+    "16-schatzkiste.png",
+    "16-inschrift.png",
+    "16-tagebuch-inschriften.png",
+    "16-karte.png"
+  ]
+}

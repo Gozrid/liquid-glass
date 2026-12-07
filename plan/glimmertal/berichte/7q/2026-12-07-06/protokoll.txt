@@ -1,0 +1,24 @@
+Aufruf: env -u HEADED GLIMMER_7Q_PORT=8041 GLIMMER_PLAYWRIGHT=… python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/7q.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q · HEAD bb38e86 · Glimmertal 1.0
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 ohne Fenster, stumm, zwei frische Store-Profile · Dauer 146 s
+     — Station store
+OK   Store · A: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.0 installiert, 95 Dateien wie ausgeliefert, alle im Offline-Cache
+     — Station muster
+OK   Musterwelt hofprobe-0.5.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 2 (Hofprobe: höchstens der Hof, keine Geschichte), 7 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[2,2],"rev":[19,22],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-0.7.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 2 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[10,13],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-drei-gaben-0.9.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 39 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[77,80],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-drei-gaben-inhalt5.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 39 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[80,82],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-nach-dem-abspann-0.95.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 359 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[132,134],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt world-v1.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 36 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[40,43],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt world-v2.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 48 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[46,49],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-altwald-0.8.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 13 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[36,39],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+     — Station welt
+OK   Neue Welt aus dem Startmenü · Generator 2, Inhaltsstand 5, Tageslänge 20 auf beiden Geräten, beide am Hof, Bruchlandung beginnt — {"meta":{"seed":234350543,"generator":2},"facts":[{"generator":2,"content":5,"length":20,"prolog":"bruchlandung","home":true},{"generator":2,"content":5,"length":20,"prolog":"bruchlandung","home":true}]}
+OK   Tageslänge 20 · Uhr läuft auf beiden Geräten mit etwa 1,0 Spielminuten je Sekunde (langsamer als 1,43 bei 14) — 1.00 / 1.00
+OK   Namen · „Lena“ und „Tom“ im Figuren-Editor, jedes Gerät zeigt den Namen der anderen über ihrer Figur — {"names":[["Lena","Tom"],["Lena","Tom"]],"tags":["Tom","Lena"]}
+     — Station prolog
+OK   Musik je Ort · Hof und Lindhain klingen auf beiden Geräten nach ihrem Ort — {"prolog-hof":["hof","hof"],"prolog-dorf":["lindhain","lindhain"]}
+FAIL Weg nach -0.5,20,-32.5 endet bei -13.87010645823376,21.199999999999996,-28.50601007198331 (Wegpunkt -12.5,21,-28.5) · eben: Weg zu -13.5,20,-29.5 endet bei -13.87010645823376,21.199999999999996,-28.50601007198331
+Konsole: nichts Unerwartetes
+== 14 bestanden, 1 fehlgeschlagen

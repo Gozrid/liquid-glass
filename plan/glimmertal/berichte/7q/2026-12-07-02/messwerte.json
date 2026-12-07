@@ -1,0 +1,415 @@
+{
+  "address": "http://127.0.0.1:8041",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7q",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "version": {
+    "app": "1.0",
+    "protocol": 9,
+    "world": 1,
+    "place": 1,
+    "generator": 2
+  },
+  "from": "spiegelsee",
+  "until": "material",
+  "connections": [
+    367,
+    244,
+    242,
+    194
+  ],
+  "heads": [
+    {
+      "worldId": "w-2n1r48443f1f62",
+      "rev": 95,
+      "hash": "ccb65e5bd9a4476d1608c93cfd3406de309fd65bf1b59aa2a647d8b56d9827ab"
+    },
+    {
+      "worldId": "w-2n1r48443f1f62",
+      "rev": 127,
+      "hash": "0556075d1b97eb742d2d4b7aa23d089d842f0c890bf5a85ed11c660041671c09"
+    },
+    {
+      "worldId": "w-2n1r48443f1f62",
+      "rev": 128,
+      "hash": "772e2cb55688843f16524c5ed99f07e3ae12457365811ee9dcb155d05cc60f06"
+    },
+    {
+      "worldId": "w-2n1r48443f1f62",
+      "rev": 132,
+      "hash": "c8342b3581563a9dea16284264c25eef5e10154ec4535417c7c6dc16a602cf83"
+    },
+    {
+      "worldId": "w-2n1r48443f1f62",
+      "rev": 133,
+      "hash": "1f1e62e5425086bc0792a3ee2f0c5e3421477eafdbafec859aaee898e2d60d9a"
+    }
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        35.5
+      ],
+      "pos": [
+        0.47905279259335903,
+        20,
+        34.365701337240125
+      ],
+      "points": 8,
+      "ms": 13600
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        35.5
+      ],
+      "pos": [
+        -0.49578123675208846,
+        20,
+        34.5548189594105
+      ],
+      "points": 8,
+      "ms": 20751
+    },
+    {
+      "role": "host",
+      "goal": [
+        -5.5,
+        20,
+        44.5
+      ],
+      "pos": [
+        -5.494333453517351,
+        20,
+        44.25678519138487
+      ],
+      "points": 2,
+      "ms": 3088
+    },
+    {
+      "role": "guest",
+      "goal": [
+        6.5,
+        20,
+        44.5
+      ],
+      "pos": [
+        6.49276847434784,
+        20,
+        44.35982773303444
+      ],
+      "points": 3,
+      "ms": 5842
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        0.496617764642629,
+        20,
+        53.26793680723058
+      ],
+      "points": 3,
+      "ms": 6080
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        1.4995120791897756,
+        20,
+        53.52008650436427
+      ],
+      "points": 3,
+      "ms": 8318
+    },
+    {
+      "goal": [
+        17.5,
+        20,
+        38.5
+      ],
+      "pos": [
+        17.49516600585299,
+        20,
+        38.41281287596101
+      ],
+      "flat": true
+    },
+    {
+      "role": "guest",
+      "goal": [
+        17.5,
+        20,
+        38.5
+      ],
+      "pos": [
+        16.478407065618644,
+        20,
+        37.351080538158854
+      ],
+      "points": 5,
+      "ms": 13348
+    },
+    {
+      "role": "host",
+      "goal": [
+        21.5,
+        13,
+        48.5
+      ],
+      "pos": [
+        21.500000000368892,
+        13,
+        48.55788187374853
+      ],
+      "points": 10,
+      "ms": 5227
+    },
+    {
+      "goal": [
+        21.5,
+        13,
+        48.5
+      ],
+      "pos": [
+        21.471713891956153,
+        13,
+        48.31603921273711
+      ],
+      "flat": true
+    },
+    {
+      "role": "guest",
+      "goal": [
+        22.5,
+        13,
+        48.5
+      ],
+      "pos": [
+        22.318273370884295,
+        13,
+        48.46748903491232
+      ],
+      "points": 1,
+      "ms": 970
+    },
+    {
+      "role": "host",
+      "goal": [
+        29.5,
+        13,
+        49.5
+      ],
+      "pos": [
+        29.272290417036295,
+        13,
+        49.47318383429486
+      ],
+      "points": 1,
+      "ms": 1712
+    },
+    {
+      "role": "host",
+      "goal": [
+        29.5,
+        13,
+        56.5
+      ],
+      "pos": [
+        29.493898045495843,
+        13,
+        55.33849885644067
+      ],
+      "points": 1,
+      "ms": 1338
+    },
+    {
+      "role": "guest",
+      "goal": [
+        29.5,
+        13,
+        56.5
+      ],
+      "pos": [
+        28.500052234733626,
+        13,
+        55.50152166137187
+      ],
+      "points": 2,
+      "ms": 4496
+    },
+    {
+      "role": "host",
+      "goal": [
+        -17.5,
+        20,
+        19.5
+      ],
+      "pos": [
+        -17.49957397570305,
+        20,
+        20.649729488066725
+      ],
+      "points": 16,
+      "ms": 19618
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -17.5,
+        20,
+        19.5
+      ],
+      "pos": [
+        -16.511942186973375,
+        20,
+        20.64976759721459
+      ],
+      "points": 17,
+      "ms": 32144
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -19.5,
+        20,
+        24.5
+      ],
+      "pos": [
+        -19.496732637841102,
+        20,
+        24.394835525461236
+      ],
+      "points": 2,
+      "ms": 3135
+    },
+    {
+      "role": "host",
+      "goal": [
+        -30.5,
+        20,
+        24.5
+      ],
+      "pos": [
+        -30.487033032329244,
+        20,
+        24.404038116600052
+      ],
+      "points": 3,
+      "ms": 3328
+    },
+    {
+      "role": "host",
+      "goal": [
+        -24.5,
+        20,
+        30.5
+      ],
+      "pos": [
+        -24.509868058369733,
+        20,
+        29.265822498253847
+      ],
+      "points": 3,
+      "ms": 2490
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -24.5,
+        20,
+        30.5
+      ],
+      "pos": [
+        -23.483137773549096,
+        20,
+        29.272282701285462
+      ],
+      "points": 3,
+      "ms": 4858
+    }
+  ],
+  "music": {
+    "spiegelsee": [
+      "spiegelsee",
+      "spiegelsee"
+    ],
+    "kammgebirge": [
+      "kammgebirge",
+      "kammgebirge"
+    ],
+    "daemmermoor": [
+      "daemmermoor",
+      "daemmermoor"
+    ]
+  },
+  "stations": {
+    "store": {
+      "version": "1.0",
+      "files": 95
+    },
+    "unterbrechung": {
+      "chapter": "spiegelsee",
+      "tick": [
+        100050,
+        100050
+      ]
+    },
+    "gastgeberinWeg": {
+      "live": {
+        "worldId": "w-2n1r48443f1f62",
+        "rev": 127,
+        "hash": "0556075d1b97eb742d2d4b7aa23d089d842f0c890bf5a85ed11c660041671c09"
+      },
+      "kept": {
+        "rev": 127,
+        "hash": "0556075d1b97eb742d2d4b7aa23d089d842f0c890bf5a85ed11c660041671c09",
+        "confirmed": null
+      },
+      "hostShelf": {
+        "rev": 128,
+        "hash": "772e2cb55688843f16524c5ed99f07e3ae12457365811ee9dcb155d05cc60f06",
+        "confirmed": null
+      },
+      "again": {
+        "worldId": "w-2n1r48443f1f62",
+        "rev": 128,
+        "hash": "772e2cb55688843f16524c5ed99f07e3ae12457365811ee9dcb155d05cc60f06"
+      }
+    }
+  },
+  "seconds": {
+    "spiegelsee": 41,
+    "kammgebirge": 34,
+    "moor": 46,
+    "material": 1,
+    "gesamt": 130
+  },
+  "helpers": [
+    "Lena erhält 2 × item.cloth, 1 × item.seed.glimmerberry, 1 × item.crop.glimmerberry, 2 × item.fertilizer (Welt in beiden Bibliotheken ersetzt, Revision 133)"
+  ],
+  "chromium": "159.0.8154.6",
+  "shots": [
+    "01-store.png",
+    "08-unterbrechung-gastgeberin.png",
+    "07-spiegelsee.png",
+    "09-erzader.png",
+    "08-kammgebirge.png",
+    "10-gastgeberin-weg.png",
+    "09-daemmermoor.png"
+  ]
+}
