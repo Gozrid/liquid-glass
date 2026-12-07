@@ -53,6 +53,18 @@ export const BLOCKS = Object.freeze([
   { id: CHEST_BLOCK, name: 'Gemeinschaftstruhe', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [145, 105, 66], style: 'chest' },
   { id: 'block.ore_glimmer', name: 'Glimmererz', solid: true, transparent: false, lightThrough: false, breakable: true, light: 5, color: [116, 178, 169], style: 'ore_glimmer' },
   { id: 'block.lichtsaat', name: 'Lichtsaat', solid: true, transparent: false, lightThrough: false, breakable: false, light: 14, color: [187, 230, 150], style: 'lichtsaat' },
+  // 7W · Wildnis (technik.md 16.1): Ruinen der Former und Wiesenpflanzen aus Generator 2. Kiste und Inschrift sind nicht
+  // abbaubar (die Beute hängt an der Stelle). Pflanzen sind begehbar, durchsichtig und lassen Licht durch.
+  { id: 'block.former_stone', name: 'Formerstein', solid: true, transparent: false, lightThrough: false, breakable: true, light: 0, color: [150, 158, 170], style: 'former_stone' },
+  { id: 'block.former_cache', name: 'Schatzkiste der Former', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [112, 122, 134], style: 'former_cache' },
+  { id: 'block.former_cache_open', name: 'Geöffnete Schatzkiste', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [104, 112, 122], style: 'former_cache_open' },
+  { id: 'block.inscription', name: 'Inschriftstein', solid: true, transparent: false, lightThrough: false, breakable: false, light: 0, color: [176, 168, 146], style: 'inscription' },
+  { id: 'block.wild_poppy', name: 'Mohn', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [222, 60, 48], style: 'wild_poppy' },
+  { id: 'block.wild_bluebell', name: 'Glockenblume', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [112, 118, 226], style: 'wild_bluebell' },
+  { id: 'block.wild_daisy', name: 'Margerite', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [246, 242, 228], style: 'wild_daisy' },
+  { id: 'block.wild_thyme', name: 'Thymian', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [176, 118, 196], style: 'wild_thyme' },
+  { id: 'block.wild_sorrel', name: 'Sauerampfer', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [168, 74, 52], style: 'wild_sorrel' },
+  { id: 'block.wild_fern', name: 'Farn', solid: false, transparent: true, lightThrough: true, breakable: true, light: 0, color: [76, 146, 72], style: 'wild_fern' },
 ].map((def) => Object.freeze({ ...def, color: def.color && Object.freeze(def.color) })));
 
 const FLAGS = ['solid', 'transparent', 'lightThrough', 'breakable'];
