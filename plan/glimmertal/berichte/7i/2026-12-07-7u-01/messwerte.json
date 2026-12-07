@@ -1,0 +1,82 @@
+{
+  "start": "2026-12-07T20:00:37.356451+01:00",
+  "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "node": "v26.14.0",
+  "commit": "0e0f0dc7703189c60c13aa93321e02771b20103f",
+  "url": "http://127.0.0.1:8044",
+  "pruefungen": {
+    "unit": {
+      "aufruf": [
+        "node",
+        "--test",
+        "plan/glimmertal/tests/unit/"
+      ],
+      "exit": 0,
+      "sekunden": 29.3
+    },
+    "7u-editor": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/7u-editor.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 29.7
+    },
+    "1u": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/1u.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 24.1
+    },
+    "7n": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/7n.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 9.9
+    },
+    "0b-u": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/0b-u.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 19.5
+    },
+    "2b": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2b.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 47.2
+    },
+    "3ui": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/3ui.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 56.9
+    },
+    "7b": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/7b.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 2.2
+    },
+    "7a": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/7a.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 373.4
+    }
+  }
+}
