@@ -165,14 +165,17 @@ const STATIONS = {
     c.rect(0, 0, 16, 12, 'a'); c.rect(0, 9, 5, 2, 'c'); c.rect(1, 8, 3, 1, 'c'); c.rect(11, 10, 5, 2, 'c'); c.rect(12, 9, 3, 1, 'c'); c.rect(6, 11, 4, 1, 'c');
     c.rect(8, 6, 6, 1, 'i'); c.rect(9, 7, 4, 1, 'e'); c.rect(10, 8, 2, 1, 'e'); c.rect(9, 3, 4, 2, 't'); c.rect(10, 2, 2, 1, 't'); c.dot(11, 5, 'e');
     c.rect(2, 1, 4, 1, 'b'); c.rect(1, 2, 6, 2, 'b'); c.rect(2, 4, 4, 1, 'b'); c.rect(4, 1, 1, 4, 'y');
-    c.dot(2, 5, 'l'); c.dot(5, 5, 'l'); c.rect(2, 6, 4, 2, 'k');
+    c.dot(3, 5, 'l'); c.dot(4, 5, 'l'); c.rect(3, 6, 2, 1, 'k');
     return { a: '#7fb0e0', c: '#f4f8ff', i: '#6aa25a', e: '#7a5a3c', t: '#ffe27a', b: '#e0594a', y: '#f2c04e', k: '#8a5a2e', l: '#3d2a1a' };
   },
   tal(c) {
-    c.rect(0, 0, 16, 5, 'a'); c.rect(0, 5, 16, 3, 'o'); c.rect(7, 5, 2, 2, 'u');
-    c.rect(0, 7, 16, 5, 'h'); c.rect(0, 8, 6, 4, 'd'); c.rect(10, 8, 3, 2, 'w'); c.rect(9, 7, 5, 1, 'r');
-    c.rect(3, 1, 2, 2, 'b'); c.rect(3, 4, 2, 1, 'k'); c.dot(3, 3, 'l'); c.dot(4, 3, 'l');
-    return { a: '#86b3dd', o: '#f4c28a', u: '#ffe08a', h: '#5e9e4f', d: '#4a8040', w: '#d8b178', r: '#a5483a', b: '#e0594a', k: '#8a5a2e', l: '#3d2a1a' };
+    c.rect(0, 0, 16, 4, 'a'); c.rect(0, 4, 16, 2, 'p'); c.rect(0, 6, 16, 1, 'o'); c.rect(7, 4, 2, 1, 'u'); c.rect(6, 5, 4, 2, 'u');
+    c.rect(0, 7, 16, 5, 'h'); c.rect(10, 6, 6, 1, 'd'); c.rect(0, 9, 16, 3, 'g');
+    c.rect(2, 8, 4, 2, 'w'); c.rect(1, 7, 6, 1, 'r'); c.rect(2, 6, 4, 1, 'r'); c.dot(3, 9, 'k');
+    c.rect(12, 0, 2, 1, 'b'); c.rect(11, 1, 4, 2, 'b'); c.rect(12, 3, 2, 1, 'b'); c.rect(12, 1, 1, 2, 'y'); c.dot(12, 4, 'l'); c.dot(13, 4, 'l'); c.rect(12, 5, 2, 1, 'k');
+    c.dot(1, 1, 'u'); c.dot(5, 2, 'u');
+    return { a: '#86b3dd', p: '#e9b8a8', o: '#f4c28a', u: '#ffe08a', h: '#5e9e4f', d: '#4a8040', g: '#6aae58', w: '#d8b178', r: '#a5483a',
+      b: '#e0594a', y: '#f2c04e', k: '#8a5a2e', l: '#3d2a1a' };
   },
 };
 /** Bild einer Station (Kapitelkennung), des Titels ('title') oder des Tals ('tal'); Unbekanntes zeigt den Leuchtbaum. */

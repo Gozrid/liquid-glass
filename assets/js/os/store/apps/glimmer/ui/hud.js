@@ -1,6 +1,5 @@
 // hud.js — Glimmertal: Fadenkreuz, Schnellleiste, Meldungen, wartende Aktion, Zielanzeige, Uhr, Vorschlagsart, Sicherungsstand
-// Schrittanzeige, Energie, Münzen, Datum, Hinweis, Morgen, Ruhe, Freies Formen und das Inventar. Eigentümer: Bedienung (U).
-// Vertrag: technik.md 8.6, 9.10, 10.5, 11.8, 15.5.
+// Schrittanzeige, Energie, Münzen, Datum, Hinweis, Morgen, Ruhe, Freies Formen und das Inventar. Eigentümer: Bedienung (U). Vertrag: technik.md 8.6, 9.10, 10.5, 11.8, 15.5.
 //
 // mountHud(root, { blocks, onSlot?, onWake?, onJournal?, onFreeform?, items? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
 //                                          setClock(uhr | null), setMode({ suggest }), setSave(state), setStep(view | null),
