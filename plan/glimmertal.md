@@ -9,6 +9,8 @@ Für die Umsetzung gehören zwei Detailpläne dazu.
 - [Ordnerstruktur, Datenformate und Modul-APIs](glimmertal/technik.md) legt den Dateibaum des Spiels, die öffentlichen Funktionen und den Weg einer Änderung von der Eingabe bis zum gespeicherten Stand fest.
 - [Arbeitsaufträge für Subagents](glimmertal/arbeitspakete.md) enthält den Schreibbereich jedes Auftrags, mögliche Parallelstarts, Prüffälle, lokale Testpfade und die Übergabe an die Integration.
 
+Noch nicht entschiedene Ideen sammelt die [Ideenliste](glimmertal-ideen.md).
+
 Für alle Arbeitsdaten gilt die [Ablage im Planordner](README.md). Der [Prüfbericht vom 02.12.2026](glimmertal/berichte/2026-12-02-planpruefung.md) hält die fünf Änderungen an diesem Plan fest. Die [Prüfumgebung](glimmertal/tests/README.md) beschreibt Einrichtung, Server und Aufrufe.
 
 **Bei allen Glimmertal-Tests bleibt der Mauszeiger des Nutzers frei**, damit er parallel weiterarbeiten kann. Integration und Subagents führen lokale Browsertests mit Playwright in eigenen Testprofilen ohne sichtbares Fenster aus (`HEADED` ungesetzt). Klicks, Ziehen und Tasteneingaben gehen direkt an die Testseite. Benötigt eine manuelle Prüfung den echten Mauszeiger, bleibt sie bis zu einem mit dem Nutzer vereinbarten Termin offen. [Entscheidung vom 03.12.2026](glimmertal/berichte/2026-12-03-mauszeiger.md)
