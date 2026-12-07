@@ -154,6 +154,7 @@ export const REASONS = {
   chest_not_empty: 'Leert zuerst die Gemeinschaftstruhe.',
   chest_full: 'Dort passen keine weiteren Stück dieser Ware hinein.',
   cache_open: 'Diese Schatzkiste ist schon offen.',   // 16.1 · Wildnis (sim/wild.js)
+  not_now: 'Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.',   // 7A · 7F (pet.adopt)
 };
 /** Eigene Sätze je Aktion (15.3): gleiche Kennung, andere Bedeutung als bei Bauvorschlägen oder der Hofprobe. */
 const BLUEPRINT_COMMON = {
@@ -176,6 +177,17 @@ export const ACTION_REASONS = Object.freeze({
     invalid: 'Höchstens 16 Blöcke je Kante und ein Name mit 1 bis 24 Zeichen.' }),
   'blueprint.place': Object.freeze({ ...BLUEPRINT_COMMON }),
   'blueprint.remove': Object.freeze({ ...BLUEPRINT_COMMON }),
+  // 7A · 7F Pflanzen und Glimmerwesen (technik.md 16.4)
+  'farm.sow': Object.freeze({ locked: 'Glimmerpflanzen wachsen erst nach dem Finale.' }),
+  'pet.adopt': Object.freeze({
+    locked: 'Glimmerwesen zeigen sich erst nach dem Finale.',
+    nothing_there: 'Hier wartet kein Glimmerwesen – es braucht eine reife Glimmerpflanze.',
+    not_needed: 'Du hast schon ein Glimmerwesen.',
+    no_material: 'Dafür brauchst du eine Glimmerbeere in der Hand.',
+  }),
+  'pet.pet': Object.freeze({ not_needed: 'Heute schon gestreichelt.', out_of_reach: 'Geh näher an das Glimmerwesen heran.' }),
+  'pet.collect': Object.freeze({ not_ready: 'Heute hat es noch nichts mitgebracht.' }),
+  'farm.fertilize': Object.freeze({ not_needed: 'Hier hilft kein Dünger mehr.', no_material: 'Du hast keinen Dünger dabei.' }),
   // 7A · 7K Gefahr und Kampf (technik.md 16.8)
   'combat.hit': Object.freeze({
     locked: 'Im friedlichen Spiel gibt es nichts zu schlagen.',

@@ -82,6 +82,9 @@ import { combatRules, createCreatureSystem, creatureConfig, creatureProps, creat
 import { reviveRules } from './sim/thread.js';
 import { guardianProps, guardianAt, strikeOf } from './sim/encounters.js';
 import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
+// 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
+import { farmExtraRules, petProps, wildPetProps, petAt, farmUseOf } from './sim/farm.js';
+import { sowSeasons, finaleDone } from './content/farm.js';
 
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
 const POSE_JUMP = 8;            // Blöcke zwischen zwei Ständen, ab denen eine Figur als versetzt gilt (Ballonfahrt)
@@ -97,7 +100,7 @@ const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'vi
 const COMBAT_RECORDS = ['creature', 'fight'];   // 7K: Wesen und Kampfstand der Figuren
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
   'blueprint', 'cache', 'lore', 'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal',
-  ...COMBAT_RECORDS];
+  ...COMBAT_RECORDS, 'pet'];          // 7F: Glimmerwesen der Figuren
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
 const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5 });
@@ -109,7 +112,7 @@ const FREEFORM = Object.freeze({ blueprintCells, blueprintNeed });   // Hilfen a
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
 const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...wildRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules,
-  ...combatRules, ...reviveRules };
+  ...combatRules, ...reviveRules, ...farmExtraRules };
 // 7K: so lange nach dem Fallen steht die Figur von selbst zu Hause auf, wenn die Partnerin nicht helfen kann (Ticks)
 const WAKE_ALONE = 100;
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
@@ -662,9 +665,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const items = inventory().items || {};
     const picked = hotbar()[slot];
     if (picked && picked.count > 0 && cropOfSeed(picked.blockId)) return picked.blockId;
-    const seeds = Object.keys(items).sort().filter((id) => items[id] > 0 && cropOfSeed(id));
+    // 7F: Setzlinge nach ihrer Pflanzzeit (sowSeasons), Glimmersaat erst nach dem Finale
+    const open = finaleDone(rec);
+    const seeds = Object.keys(items).sort().filter((id) => items[id] > 0 && cropOfSeed(id) && (open || !cropOfSeed(id).glimmer));
     const season = calendarOf(today()).season;
-    return seeds.find((id) => cropOfSeed(id).seasons?.includes(season)) || seeds[0] || null;
+    return seeds.find((id) => sowSeasons(cropOfSeed(id)).includes(season)) || seeds[0] || null;
   }
   /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
   function useNow() {
@@ -681,6 +686,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Wildnis: Schatzkiste öffnen, Inschrift lesen (sim/wild.js, technik.md 16.1)
     const wild = target ? wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: target.blockId, pos: target.hit }) : null;
     if (wild) return wild;
+    // 7F: Glimmerwesen (Mitbringsel, Streicheln, Anbieten) und Düngen vor dem Hof
+    const farm = farmUseOf({ target, pet: sight.pet ?? null, held: heldOwn(), records: rec, actorId, tick: lastTick });
+    if (farm) return farm;
     const day = today();
     return useOf({
       target, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(),
@@ -778,6 +786,16 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     hud.setCourage(combatActive(rec) || down ? { mut: mutOf(self, lastTick), max: COMBAT.MUT_MAX, hit: self?.hit ?? null } : null);
     hud.setDown(down ? { self: true, left: Math.ceil(left / rate), canWake }
       : other && otherLeft > 0 && !!rec.ability.thread ? { self: false, left: Math.ceil(otherLeft / rate) } : null);
+  }
+
+  // ---------- 7F · Pflanzen und Glimmerwesen (technik.md 16.4) ----------
+  // Glimmerwesen folgen ihrer Figur als Darstellung (sim/farm.js · petProps), wilde stehen nachts nach dem Finale über reifen
+  // Glimmerpflanzen. „Benutzen“ fragt farmUseOf vor hof.js · useOf (useNow), Regeln farmExtraRules.
+  let pets = [];                  // Glimmerwesen im Bild, je Bild neu
+  function petsAt(poses) {
+    const figures = Object.entries(poses).map(([id, p]) => ({ id, pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw,
+      ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}) }));
+    return [...petProps({ records: rec, actors: figures, tick: lastTick }), ...wildPetProps({ records: rec, tick: lastTick })];
   }
 
   function act(name) {
@@ -1005,6 +1023,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       animal: animalAt({ eye, dir, limit, animals: rec.animal, tick: lastTick }),
       waterCell: waterAt({ eye, dir, limit, world, water }),
       ...combatSight(eye, dir),                                // 7K: Wesen und Wächter
+      pet: petAt({ eye, dir, limit, pets }),                   // 7F: Glimmerwesen im Blick
     };
     if (!hit) return null;
     // adjacent fehlt, wenn der Strahl schon im Block beginnt: dann lässt sich dort nichts setzen
@@ -1127,6 +1146,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       }
     }
     guardians = guardianProps(STORY_CHAPTERS, rec, anchor);   // 7K: Wächter als Figur, vor dem Zielen
+    pets = petsAt(poses);                                      // 7F: Glimmerwesen, vor dem Zielen
     if (running) target = aim(me); else { target = null; ghostTarget = null; sight = { animal: null, waterCell: null }; }
     use = running && !viewOpen() && !rec.rest[actorId] ? useNow() : null;
     let ziel = null;
@@ -1230,6 +1250,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const part = host ? (running ? Math.min(1, acc / TICK) : 0) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
     const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
+    props.push(...pets);                                                                    // 7F: Glimmerwesen
     if (shadowsAtNight(rec, minute)) {
       shadowProps ??= shadowPropsOf({ records: rec, world, hof: farmPlace });
       props.push(...shadowProps);
@@ -1358,7 +1379,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       /** Hof: was „Benutzen“ jetzt täte, Tier und Wasser im Blick, Wasserstand, Tag, Kraft, Münzen, Klang, offene Tafel. */
       use: () => (use ? plain(use) : null),
       sight: () => ({ animal: sight.animal?.id ?? null, waterCell: sight.waterCell ? [...sight.waterCell] : null,
-        creature: sight.creature?.id ?? null, guardian: sight.guardian?.id ?? null }),
+        creature: sight.creature?.id ?? null, guardian: sight.guardian?.id ?? null, pet: sight.pet?.key ?? null }),
+      /** 7F: Glimmerwesen im Bild { key, id, owner, pos, wild, gift, sleep }. */
+      pets: () => pets.map((p) => ({ key: p.key, id: p.id, owner: p.owner ?? null, pos: [...p.pos], wild: !!p.wild, gift: !!p.gift, sleep: !!p.sleep })),
       /** 7K: Kampfstand der eigenen Figur, Mut zur Uhr, Wächterfiguren und Wesen im Bild. */
       fight: () => ({ ...plain(fightOf(rec, actorId) ?? {}), mut: mutOf(fightOf(rec, actorId), lastTick), fallen: isDown(rec, actorId),
         guardians: plain(guardians), creatures: Object.keys(rec.creature).sort() }),

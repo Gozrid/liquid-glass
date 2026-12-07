@@ -65,6 +65,8 @@ export const SOUNDS = Object.freeze([
   'balloon', 'cache.open', 'lore.read',
   // 7A · 7K Gefahr und Kampf (technik.md 16.8)
   'combat.hit', 'combat.dispel', 'combat.touch', 'combat.fall', 'combat.revive', 'combat.wake',
+  // 7A · 7F Pflanzen und Glimmerwesen (technik.md 16.4)
+  'farm.fertilize', 'pet.adopt', 'pet.pet',
 ]);
 export const LOOPS = Object.freeze(['rain', 'water']);
 export const MAX_VOICES = 16;
@@ -99,6 +101,8 @@ export const KIND_SOUND = Object.freeze({
   // 7A · 7K: Schlag (löst sich ein Wesen auf: combat.dispel, soundOfDelta), gehaltenes Licht bewusst still (die Partie meldet es
   // von selbst beim Wechsel der Hand), Aufwachen zu Hause, Wiederbeleben mit dem Faden
   'combat.hit': 'combat.hit', 'combat.carry': null, 'combat.wake': 'combat.wake', 'thread.revive': 'combat.revive',
+  // 7A · 7F: Düngen, ein Glimmerwesen gewinnen und streicheln, sein Mitbringsel nehmen (wie Einsammeln bei den Tieren)
+  'farm.fertilize': 'farm.fertilize', 'pet.adopt': 'pet.adopt', 'pet.pet': 'pet.pet', 'pet.collect': 'farm.harvest',
 });
 /** Revisionen ohne Figur (cause als String). */
 export const SYSTEM_SOUND = Object.freeze({
@@ -121,6 +125,7 @@ export const AMBIGUOUS = Object.freeze([
   ['block.set', 'form.place'],                                // ein einzelner Block aus dem Inventar
   ['ghost.accept', 'form.place', 'blueprint.place'],          // Blöcke und verschwundene Bauvorschläge
   ['story.agree', 'story.strike'],                            // Kapitelschritt rückt vor (Sieg über den Wächter)
+  ['pet.adopt', 'pet.collect'],                               // 7A · 7F: Wesen und Inventar (ein ungestreicheltes Wesen mit Laune 3)
 ]);
 const ANIMAL_KINDS = new Set(['animal.place', 'animal.pet', 'animal.collect']);
 const AIR = 'block.air';
@@ -177,6 +182,12 @@ export function kindOfDelta(delta) {
   if (has('order')) return 'order.place';
   if (has('shipping')) return 'ship.put';
   if (has('hive')) return 'hive.collect';
+  // 7A · 7F: Glimmerwesen. Nur das Wesen: Streicheln; mit Inventar: Gewinnen (neu, Laune 3, nie gestreichelt) oder Mitbringsel
+  if (has('pet')) {
+    if (!has('inventory')) return 'pet.pet';
+    const p = val('pet');
+    return isObj(p) && p.mood === 3 && p.petted === undefined ? 'pet.adopt' : 'pet.collect';
+  }
   if (has('animal')) return 'animal.pet';
   if (has('trough')) return 'animal.feed';
   if (has('can')) return has('field') ? 'farm.water' : 'can.fill';
@@ -185,6 +196,7 @@ export function kindOfDelta(delta) {
     if (!f) return 'farm.clear';
     if (blocks.some((b) => b?.blockId === 'block.soil_sown') && f.crop && !f.crop.days) return 'farm.sow';
     if (blocks.some((b) => b?.blockId === 'block.soil') && !f.crop && !has('inventory')) return 'farm.till';
+    if (!blocks.length && f.crop?.fertilized && has('inventory')) return 'farm.fertilize';                        // 7A · 7F
     return 'farm.harvest';
   }
   // 7T: Abschnitte 12 bis 16
@@ -754,6 +766,33 @@ const RECIPES = {
     K.modal(a, { at: 0.36, modes: [[hz(76), 300, 0.24], [hz(76) * 2, 110, 0.05]] });
     K.modal(a, { at: 0.52, modes: [[hz(81), 300, 0.24], [hz(81) * 2, 110, 0.05]] });
     return K.lp(a, { f: 3000 });
+  },
+
+  // ---------- 7A · 7F Pflanzen und Glimmerwesen ----------
+  'farm.fertilize': (K, rnd) => {     // Düngen: krümelige Erde rieselt dumpf, ein satter kleiner Plumps
+    const a = K.buf(0.58);
+    hush(K, a, rnd, { dur: 0.44, color: 'brown', bp: 700, q: 0.8, attack: 0.02, tau: 0.14, gain: 0.35 });
+    K.grains(a, rnd, { n: 14, t0: 0.02, t1: 0.4, f0: 350, f1: 1100, d0: 0.005, d1: 0.012, q: 1.8, gain: 0.4 });
+    note(K, a, { f: 140, f2: 90, at: 0.36, dur: 0.16, tau: 0.05, attack: 0.003, gain: 0.4 });
+    return K.lp(a, { f: 1800 });
+  },
+  'pet.adopt': (K, rnd) => {          // Ein Glimmerwesen kommt mit: ein heller Lauf aufwärts, Funkeln, ein freundliches Gurren
+    const a = K.buf(1.2);
+    [76, 79, 83, 88].forEach((m, i) => note(K, a, { f: hz(m), at: i * 0.09, dur: 0.42, attack: 0.005, tau: 0.16, gain: 0.26, over: 0.08 }));
+    K.grains(a, rnd, { n: 12, t0: 0.1, t1: 0.7, f0: 2400, f1: 3600, d0: 0.003, d1: 0.008, q: 5, gain: 0.12 });
+    shaped(K, a, { at: 0.6, f: 300, f2: 360, dur: 0.45, type: 'triangle', vib: 0.05, vibF: 18, pts: [[0, 0], [0.06, 1], [0.3, 0.7], [0.45, 0]], lp: 1200, gain: 0.3 });
+    return K.lp(a, { f: 3800 });
+  },
+  'pet.pet': (K, rnd) => {            // Streicheln: ein weiches Schnurren, zwei kleine helle Zirper
+    const a = K.buf(0.66);
+    const b = K.noise(K.buf(0.5), rnd, 'brown');
+    K.lp(b, { f: 320 });
+    K.trem(b, { f: 24, depth: 0.8 });
+    K.env(b, [[0, 0.01], [0.1, 1], [0.38, 0.8], [0.5, 0.01]]);
+    K.mix(a, K.norm(b, 1), { gain: 0.45 });
+    note(K, a, { f: 1320, f2: 1600, at: 0.42, dur: 0.07, attack: 0.003, tau: 0.02, gain: 0.22 });
+    note(K, a, { f: 1480, f2: 1800, at: 0.52, dur: 0.07, attack: 0.003, tau: 0.02, gain: 0.2 });
+    return K.lp(a, { f: 2600 });
   },
 };
 /** Spitzenpegel je Klang nach dem Normieren: leise Bedienklänge, kräftigere Hofklänge, Dauerklänge darunter. */

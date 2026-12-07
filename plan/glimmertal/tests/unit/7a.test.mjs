@@ -65,7 +65,7 @@ test('7K · play.js: Regeln, System der Gastgeberin, gespiegelte Sammlungen, Kon
   assert.match(PLAY, /\.\.\.combatRules, \.\.\.reviveRules/);
   assert.match(PLAY, /systems: host \? \[contentSystem, daySystem, createCreatureSystem\(\), farmSystem, tradeSystem\]/);
   assert.match(PLAY, /const COMBAT_RECORDS = \['creature', 'fight'\]/);
-  assert.match(PLAY, /\.\.\.COMBAT_RECORDS\]/);
+  assert.match(PLAY, /\.\.\.COMBAT_RECORDS[,\]]/);
   assert.match(PLAY, /creatures: creatureConfig\(\{ places, anchors \}\)/);
 });
 
@@ -139,4 +139,92 @@ test('7K · Wiederbeleben combat.revive, Aufwachen combat.wake, gehaltenes Licht
   assert.equal(S.kindOfDelta(carry.delta), 'combat.carry');
   assert.equal(oneSound(carry.delta, 'combat.carry'), null);
   light.same();
+});
+
+// ---------------------------------------------------------------------------
+// 7F · Pflanzen und Glimmerwesen
+// ---------------------------------------------------------------------------
+const { farmExtraRules } = await import(mod('glimmer/sim/farm.js'));
+const { createSimulation } = await import(mod('glimmer/sim/actions.js'));
+const { createWorld } = await import(mod('glimmer/world/chunks.js'));
+const { WORLD } = await import(mod('glimmer/content/catalog.js'));
+const { creatureConfig } = await import(mod('glimmer/sim/creatures.js'));
+const { RULES: RULES_7K, blocks, physics } = await import('../browser/pages/7k-fixture.mjs');
+const NEW_7F = ['farm.fertilize', 'pet.adopt', 'pet.pet'];
+const KIT_7F = { 'item.seed.radish': 2, 'item.fertilizer': 2, 'item.crop.glimmerberry': 2, 'item.tool.hoe.wood': 1 };
+
+/** Wie scene() aus 7k-fixture, mit den Regeln aus 7F (Gastgeberin ohne Systeme: jede Revision stammt aus einer Aktion). */
+function party7f(state) {
+  const make = () => {
+    const world = createWorld({ meta: state, places: state.places, edits: state.blockEdits, blocks });
+    const config = { ...WORLD.config, creatures: creatureConfig({ places: state.places, anchors: world.anchors() }) };
+    return createSimulation({ world, state, rules: { ...RULES_7K, ...farmExtraRules }, config, physics, blocks, systems: [] });
+  };
+  const host = make(), guest = make();
+  return {
+    act(slot, kind, payload) {
+      const actorId = bySlot(host.readState())[slot].id;
+      const out = host.submitAction({ actorId, actionId: (host.readState().lastActions[actorId]?.actionId ?? 0) + 1, kind, payload });
+      if (out.delta) assert.equal(guest.applyDelta(out.delta).applied, true);
+      return out;
+    },
+    state: () => host.readState(),
+    same: () => assert.deepEqual(guest.readState(), host.readState()),
+  };
+}
+const accepted = (out) => { assert.equal(out.result.accepted, true, out.result.reason); return out.delta; };
+
+test('7F · KIND_SOUND: jede Art aus farmExtraRules, drei Klänge hinter denen aus 7K, Mitbringsel wie Einsammeln', () => {
+  for (const kind of Object.keys(farmExtraRules)) assert.ok(Object.hasOwn(S.KIND_SOUND, kind), kind);
+  assert.deepEqual(S.SOUNDS.slice(47 + NEW_7K.length, 47 + NEW_7K.length + NEW_7F.length), NEW_7F);
+  assert.equal(S.KIND_SOUND['pet.collect'], 'farm.harvest');
+  assert.ok(S.AMBIGUOUS.some((g) => g.includes('pet.adopt') && g.includes('pet.collect')));
+});
+
+test('7F · play.js: farmExtraRules, Sammlung pet, farmUseOf vor useOf, Saat nach sowSeasons', () => {
+  assert.match(PLAY, /\.\.\.reviveRules, \.\.\.farmExtraRules \}/);
+  assert.match(PLAY, /\.\.\.COMBAT_RECORDS, 'pet'\]/);
+  const use = PLAY.slice(PLAY.indexOf('function useNow()'), PLAY.indexOf('function atFestival()'));
+  assert.ok(use.indexOf('travelUse') < use.indexOf('wildUse') && use.indexOf('wildUse') < use.indexOf('farmUseOf') && use.indexOf('farmUseOf') < use.indexOf('useOf({'),
+    'Reihenfolge Ballon, Wildnis, Glimmerwesen und Dünger, Hof');
+  assert.match(PLAY, /sowSeasons\(cropOfSeed\(id\)\)\.includes\(season\)/);
+});
+
+test('7F · Säen, Düngen, Glimmerwesen gewinnen, streicheln, Mitbringsel: ein Klang, auf beiden Geräten gleich', () => {
+  const state = placed({ hour: 22, kit: KIT_7F });
+  state.records.story.finale = { step: 'frei', done: ['start', 'ballon', 'aufstieg', 'inseln', 'krone', 'vereint', 'gabe', 'abspann'] };
+  const [a] = bySlot(state);
+  const world = createWorld({ meta: state, places: state.places, edits: state.blockEdits, blocks });
+  const [x, y, z] = a.pos.map(Math.floor);
+  const cells = [];
+  for (const dz of [1, 2, -1, -2]) for (const dx of [-1, 0, 1]) {
+    const c = [x + dx, y - 1, z + dz];
+    if (world.getBlock(...c) === 'block.grass' && world.getBlock(c[0], y, c[2]) === 'block.air') cells.push(c);
+  }
+  assert.ok(cells.length >= 2, 'zwei Rasenzellen in Reichweite');
+  const [bed, glow] = cells;
+  // ein reifes Glimmerbeerenbeet (Musterzustand wie nach einigen Morgen)
+  const t = state.clock.tick;
+  state.blockEdits = [...state.blockEdits, { pos: glow, blockId: 'block.soil_sown' }].sort((p, q) => p.pos[1] - q.pos[1] || p.pos[2] - q.pos[2] || p.pos[0] - q.pos[0]);
+  state.records.field = { ...state.records.field, [glow.join(',')]: { pos: glow, tilled: t, crop: { id: 'crop.glimmerberry', sown: t, by: a.id, days: 6, ripe: true } } };
+  const run = party7f(state);
+  accepted(run.act(0, 'farm.till', { pos: bed }));
+  const sow = accepted(run.act(0, 'farm.sow', { pos: bed, itemId: 'item.seed.radish' }));
+  assert.equal(oneSound(sow, 'farm.sow'), 'farm.sow');
+  const dung = accepted(run.act(0, 'farm.fertilize', { pos: bed }));
+  assert.equal(S.kindOfDelta(dung), 'farm.fertilize');
+  assert.equal(oneSound(dung, 'farm.fertilize'), 'farm.fertilize');
+  const adopt = accepted(run.act(0, 'pet.adopt', { pos: glow }));
+  assert.equal(S.kindOfDelta(adopt), 'pet.adopt');
+  assert.equal(oneSound(adopt, 'pet.adopt'), 'pet.adopt');
+  const pet = accepted(run.act(1, 'pet.pet', { owner: a.id }));
+  assert.equal(S.kindOfDelta(pet), 'pet.pet');
+  assert.equal(oneSound(pet, 'pet.pet'), 'pet.pet');
+  run.same();
+  // Mitbringsel: mit Art klingt es wie Einsammeln; ohne Art nur, wenn das Wesen schon gestreichelt war (AMBIGUOUS)
+  const collect = { worldId: 'w', prevRev: 1, rev: 2, cause: { actorId: a.id, actionId: 9 }, blocks: [], records: [
+    { collection: 'inventory', id: a.id, value: { items: { 'item.egg': 1 } } },
+    { collection: 'pet', id: a.id, value: { kind: 'pet.fox', mood: 4, since: 1, petted: 2 } }] };
+  assert.equal(S.kindOfDelta(collect), 'pet.collect');
+  assert.equal(oneSound(collect, 'pet.collect'), 'farm.harvest');
 });
