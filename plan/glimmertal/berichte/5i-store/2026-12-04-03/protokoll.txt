@@ -1,0 +1,10 @@
+OK   0.8-Hof migriert im Store; alter Prolog, Altwald und Gaben sind auf beiden Profilen erhalten
+OK   spiegelsee · beide Stationen, Gatter, friedlicher Wächter und gemeinsame Gabe
+OK   kammgebirge · beide Stationen, Gatter, friedlicher Wächter und gemeinsame Gabe
+OK   daemmermoor · beide Stationen, Gatter, friedlicher Wächter und gemeinsame Gabe
+FAIL locator.click: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for locator('.win[data-app="glimmer"] [data-view="journal"][data-open="true"] [data-key="close"]')[22m
+
+Konsole: nichts Unerwartetes
+== 4 bestanden, 1 fehlgeschlagen
