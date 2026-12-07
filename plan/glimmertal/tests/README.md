@@ -58,6 +58,16 @@ node plan/glimmertal/tests/browser/0e-offline.mjs                             # 
 | `HEADED=1` | Browser sichtbar starten. |
 | `GLIMMER_TON=1` | Ton einschalten. Alle Läufe sind sonst stumm. |
 
+## Browserprüfungen mehrerer Arbeitskopien
+
+Laufen mehrere Pakete gleichzeitig, verfehlen Zwei-Profil-Läufe unter Last ihre Wegfristen. Einzelne Browserprüfungen deshalb unter der gemeinsamen Sperre starten, die auch der Treiber `phase2-pruefen.py` verwendet:
+
+```sh
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/5i.mjs
+```
+
+Reine Node-Prüfungen unter `unit/` brauchen die Sperre nicht.
+
 ## Abnahme der Phase 2
 
 Vom Wurzelverzeichnis der geprüften Arbeitskopie führt dieser Aufruf die Node-Prüfungen und alle Browserprüfungen nacheinander aus. Der lokale HTTP-Server muss laufen. In einer Nebenarbeitskopie kann `GLIMMER_PLAYWRIGHT` auf das installierte Paket im Hauptverzeichnis zeigen.
