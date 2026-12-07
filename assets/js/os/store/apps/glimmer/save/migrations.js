@@ -1,5 +1,5 @@
 // migrations.js — Glimmertal: Weltdokumente älterer Formatfassungen auf die aktuelle heben, ältere Inhaltsstände nachrüsten.
-// Eigentümer: P. Vertrag: technik.md 5, 9.2 und 11.10.
+// Eigentümer: P. Vertrag: technik.md 5, 9.2, 11.10, 13, 14 und 15.6.
 // Rein: kann die Blockwelt lesen, kein DOM. Läuft im Browser, im Worker und
 // in Node. Keine Zufallszahlen, keine Wanduhr: dieselben Eingaben ergeben auf jedem Gerät dieselbe Änderung.
 //
@@ -11,17 +11,34 @@
 //   WorldError { name: 'WorldError', field, reason, code (= reason), theirs?, blockId?, itemId? }   auch über codec.js exportiert
 //
 // Inhaltsstand (technik.md 11.10)
-//   CONTENT = 4 · contentOf(state) liest die Fassung, ohne Angabe 1.
+//   CONTENT = 5 · contentOf(state) liest die Fassung, ohne Angabe 1.
+//   Stand 2 Hof · 3 Bruchlandung und Altwald (prolog, altwald) · 4 Spiegelsee, Kammgebirge, Dämmermoor (je ein gleichnamiges
+//   Kapitel) · 5 Himmelsinseln mit den Kapiteln finale und folgejahr. CONTENT_STEPS nennt Gebiete und Kapitel der Stände ab 4.
 //   storyPlacement(state, { initialize = false }) → { origin, anchors } oder null für Sonderwelten oder fehlenden Platz.
+//       Nur für Generator 1 und 2 mit dem Hof Weidenhang, nie für Generator 0 oder die Hofprobe.
 //       origin ist der Weltursprung von Altwald. anchors enthält freie Ersatzmarken unter
 //       'placeId/anchorId'. Den Resolver je Öffnen vor dem ersten Simulationstick aufrufen.
 //       initialize prüft einen frischen Baumeisterstand auf Inhalt 3 vor dem Eintragen seiner Kapitel.
-//   storyStartRecords(state, placement) → Sammlungen story und storyPlace für frische, geeignete Hofentwürfe.
-//   upgradeContent(state, { patches, kit, getBlock, blocks?, placement = storyPlacement(state), target = CONTENT })
+//   regionPlacements(state, woodland, { target = CONTENT } = {}) → [{ origin, place }…] in der Reihenfolge von CONTENT_STEPS.
+//       Ohne woodland (storyPlacement) leer. Je Inhaltsstand werden seine Gebiete gemeinsam platziert: ein gespeicherter
+//       Ursprung (records.storyPlace[id].origin) gilt fest, sonst sucht findOrigin die nächste freie Box. Belegt sind alle
+//       spielbaren Orte, der Altwald, die schon platzierten Gebiete, jede Spieleränderung (auch Luft) und die Figuren.
+//       Findet ein Stand nicht für alle seine Gebiete Platz, endet die Liste vor ihm: ohne Platz für die Himmelsinseln
+//       bleiben die drei Gebiete von Stand 4, ohne Platz für diese bleibt die Liste leer. Die Himmelsinseln behalten ihre
+//       Höhe (die Wiese liegt auf Talhöhe, die Inseln darüber) und weichen nur waagrecht aus. Gastgeberin und Gast leiten
+//       aus demselben Spielstand dieselbe Liste ab, auch bevor die Inhaltsrevision geschrieben ist.
+//   contentFor(placement, regions) → Inhaltsstand, den diese Platzierung trägt: 2 ohne Altwald, sonst 3 und je vollständig
+//       platziertem Stand aus CONTENT_STEPS dessen Nummer.
+//   storyStartRecords(state, placement, regions = []) → Sammlungen story und storyPlace für frische, geeignete Hofentwürfe
+//       und für upgradeContent. Kapitelstarts { step: erster Schritt, done: [] } für prolog, altwald und die Kapitel jedes
+//       vollständig platzierten Stands, storyPlace[id] = { origin } je Gebiet. Vorhandene Einträge bleiben unangetastet.
+//   upgradeContent(state, { patches, kit, getBlock, blocks?, placement = storyPlacement(state), regions?, target = CONTENT })
 //       → genau ein Delta oder null. 1 → 2 ergänzt Ausstattung, Hofpatches und Tagesdaten.
-//       2 → 3 ergänzt Ortsdatensatz und Kapitelstarts. Beide Schritte können sich eine Revision teilen.
-//       Die vorhandenen Orte, Figuren und Spieleränderungen bleiben erhalten. Ohne Platz bleibt es bei 2.
-//       target = 2 reproduziert den gespeicherten Stand des früheren Hofaufstiegs.
+//       2 → 3 ergänzt Ortsdatensatz und Kapitelstarts, 3 → 4 die drei Gebiete samt Kapiteln, 4 → 5 storyPlace.himmelsinseln
+//       sowie story.finale und story.folgejahr. Alle offenen Schritte teilen sich eine Revision (cause 'content.<Stand>').
+//       regions (wie aus regionPlacements) wird auf target gekürzt. Die vorhandenen Orte, Figuren, Spieleränderungen und
+//       Datensätze bleiben erhalten. Ohne Platz bleibt es beim höchsten Stand, der passt (2, 3 oder 4).
+//       target = 2 reproduziert den gespeicherten Stand des früheren Hofaufstiegs, target = 4 den der Fassung 0.9.
 //
 // Gründe beim Heben: not_object (kein Objekt) · unsupported_format (unbekannte Fassung oder kein Weg zur Zielfassung) ·
 //   too_new (neuer als die Zielfassung, diese App ist zu alt) · bad_migration (ein Schritt lieferte nicht die nächste Fassung)
@@ -84,8 +101,21 @@ export function migrateWorld(state, target = VERSIONS.world, migrations = MIGRAT
 // Inhaltsstand (technik.md 11.10)
 // ---------------------------------------------------------------------------
 
-/** Aktueller Inhaltsstand: 2 = Hof, 3 = Bruchlandung und Altwald. */
-export const CONTENT = 4;
+/** Aktueller Inhaltsstand: 2 = Hof, 3 = Bruchlandung und Altwald, 4 = drei Gebiete, 5 = Himmelsinseln, Finale, Folgejahr. */
+export const CONTENT = 5;
+
+/**
+ * Inhaltsstände ab 4: Gebiete aus REGIONS (nach Orts-ID), die gemeinsam platziert werden, und Kapitel aus STORY_CHAPTERS,
+ * die mit ihnen beginnen. Nur anhängen. Ein Gebiet in REGIONS ohne Stand hier kommt nicht in bestehende Welten.
+ */
+export const CONTENT_STEPS = Object.freeze([
+  Object.freeze({ content: 4, regions: Object.freeze(['spiegelsee', 'kammgebirge', 'daemmermoor']), chapters: Object.freeze(['spiegelsee', 'kammgebirge', 'daemmermoor']) }),
+  Object.freeze({ content: 5, regions: Object.freeze(['himmelsinseln']), chapters: Object.freeze(['finale', 'folgejahr']) }),
+]);
+/** Geländefassungen mit Tal, Hof und Geschichte: 1 (Tal) und 2 (Wildnis, 7W). Generator 0 (flach) bleibt ohne Kapitel. */
+const STORY_GENERATORS = new Set([1, 2]);
+/** Gebiete, die beim Ausweichen ihre Höhe behalten. */
+const KEEP_HEIGHT = new Set(['himmelsinseln']);
 
 /** Inhaltsstand eines Stands. Ohne gültige Angabe 1 (alle Welten vor Phase 2). */
 export function contentOf(state) {
@@ -151,8 +181,11 @@ const atCell = (pos) => ({ min: pos, max: pos.map((n) => n + 1) });
 const isCell = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isSafeInteger);
 const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
 
-/** Findet die nächstgelegene freie Ortsbox. Ein Wechsel der Höhe kommt nach allen freien Lagen auf der bevorzugten Höhe. */
-function findOrigin(state, places, place = altwald, preferredOrigin = ALTWALD_ORIGIN) {
+/**
+ * Findet die nächstgelegene freie Ortsbox. Ein Wechsel der Höhe kommt nach allen freien Lagen auf der bevorzugten Höhe.
+ * keepHeight: nur die bevorzugte Höhe, und nur wenn die Box dort in die Weltgrenzen passt.
+ */
+function findOrigin(state, places, place = altwald, preferredOrigin = ALTWALD_ORIGIN, { keepHeight = false } = {}) {
   const blockers = [
     ...places.map(placedBox),
     ...state.blockEdits.map(({ pos }) => atCell(pos)),
@@ -165,6 +198,7 @@ function findOrigin(state, places, place = altwald, preferredOrigin = ALTWALD_OR
   const max = bounds.max.map((n, i) => n - place.size[i]);
   if (max.some((n, i) => n < bounds.min[i])) return null;
   const preferred = preferredOrigin.map((n, i) => clamp(n, bounds.min[i], max[i]));
+  if (keepHeight && preferred[1] !== preferredOrigin[1]) return null;
   const available = (origin) => {
     const box = placedBox({ origin, place });
     return !blockers.some((blocker) => intersects(box, blocker));
@@ -176,7 +210,7 @@ function findOrigin(state, places, place = altwald, preferredOrigin = ALTWALD_OR
   const axes = preferred.map((p, i) => [...new Set([p, ...blockers.flatMap((b) => [b.min[i] - place.size[i], b.max[i]])])]
     .filter((n) => n >= bounds.min[i] && n <= max[i])
     .sort((a, b) => Math.abs(a - p) - Math.abs(b - p) || a - b));
-  for (const y of axes[1]) {
+  for (const y of keepHeight ? [preferred[1]] : axes[1]) {
     let best = null;
     let distance = Infinity;
     for (const z of axes[2]) {
@@ -229,7 +263,7 @@ function fallbackAnchors(state, places, origin) {
 }
 
 export function storyPlacement(state, { initialize = false } = {}) {
-  if (state.generator !== 1 || state.records.story?.fadenprobe ||
+  if (!STORY_GENERATORS.has(state.generator) || state.records.story?.fadenprobe ||
       !state.places.some(({ place }) => place.id === 'weidenhang')) return null;
   const places = playablePlaces(state);
   const installed = places.find(({ place }) => place.id === altwald.id);
@@ -244,33 +278,60 @@ export function storyPlacement(state, { initialize = false } = {}) {
   return { origin, anchors: fallbackAnchors(state, places, origin) };
 }
 
-/** Die drei Gebiete werden gemeinsam platziert. Gespeicherte Ursprünge bleiben auch nach späteren Umbauten fest. */
-export function regionPlacements(state, woodland) {
+/** Gebiete je Inhaltsstand gemeinsam platzieren. Gespeicherte Ursprünge bleiben auch nach späteren Umbauten fest. */
+export function regionPlacements(state, woodland, { target = CONTENT } = {}) {
   if (!woodland) return [];
-  const occupied = [...playablePlaces(state)];
+  let occupied = [...playablePlaces(state)];
   if (!occupied.some(({ place }) => place.id === altwald.id)) occupied.push({ place: altwald, origin: woodland.origin });
   const result = [];
-  for (const { place, origin: preferred } of REGIONS) {
-    const installed = occupied.find((entry) => entry.place.id === place.id);
-    const saved = state.records.storyPlace?.[place.id]?.origin;
-    let origin = installed?.origin;
-    if (!origin && isCell(saved) && fits(placedBox({ place, origin: saved }), state.bounds)) origin = saved;
-    if (!origin) origin = findOrigin(state, occupied, place, preferred);
-    if (!origin) return [];
-    const entry = installed ?? { place, origin: [...origin] };
-    if (!installed) occupied.push(entry);
-    result.push(entry);
+  for (const step of CONTENT_STEPS) {
+    if (step.content > target) break;
+    const trial = [...occupied];
+    const group = [];
+    for (const id of step.regions) {
+      const region = REGIONS.find(({ place }) => place.id === id);
+      if (!region) return result;
+      const { place, origin: preferred } = region;
+      const installed = trial.find((entry) => entry.place.id === place.id);
+      const saved = state.records.storyPlace?.[place.id]?.origin;
+      let origin = installed?.origin;
+      if (!origin && isCell(saved) && fits(placedBox({ place, origin: saved }), state.bounds)) origin = saved;
+      if (!origin) origin = findOrigin(state, trial, place, preferred, { keepHeight: KEEP_HEIGHT.has(place.id) });
+      if (!origin) return result;
+      const entry = installed ?? { place, origin: [...origin] };
+      if (!installed) trial.push(entry);
+      group.push(entry);
+    }
+    occupied = trial;
+    result.push(...group);
   }
   return result;
 }
 
+/** Vollständig platzierte Stände aus CONTENT_STEPS, in Reihenfolge und ohne Lücke. */
+function placedSteps(regions) {
+  const ids = new Set(regions.map(({ place }) => place.id));
+  const steps = [];
+  for (const step of CONTENT_STEPS) {
+    if (!step.regions.every((id) => ids.has(id))) break;
+    steps.push(step);
+  }
+  return steps;
+}
+
+export function contentFor(placement, regions = []) {
+  if (!placement) return 2;
+  return placedSteps(regions).at(-1)?.content ?? 3;
+}
+
 export function storyStartRecords(state, placement, regions = []) {
+  const steps = placedSteps(regions);
+  const placed = new Set(steps.flatMap((step) => step.regions));
   const story = { ...state.records.story };
   const storyPlace = { ...state.records.storyPlace, [altwald.id]: placement };
-  for (const { place, origin } of regions) storyPlace[place.id] ??= { origin: [...origin] };
-  for (const chapter of [...chapters, ...regions.map(({ place }) => STORY_CHAPTERS[place.id])]) {
-    story[chapter.id] ??= { step: chapter.steps[0].id, done: [] };
-  }
+  for (const { place, origin } of regions) if (placed.has(place.id)) storyPlace[place.id] ??= { origin: [...origin] };
+  const started = [...chapters, ...steps.flatMap((step) => step.chapters.map((id) => STORY_CHAPTERS[id]))].filter(Boolean);
+  for (const chapter of started) story[chapter.id] ??= { step: chapter.steps[0].id, done: [] };
   return { story, storyPlace };
 }
 
@@ -304,8 +365,9 @@ export function upgradeContent(state, { patches = [], kit, getBlock, blocks = sh
   const current = contentOf(state);
   if (current >= target) return null;
   const story = target >= 3 ? (placement === undefined ? storyPlacement(state) : placement) : null;
-  const additions = target >= 4 ? (regions ?? regionPlacements(state, story)) : [];
-  const next = additions.length ? 4 : story ? 3 : 2;
+  const allowed = new Set(CONTENT_STEPS.filter((step) => step.content <= target).flatMap((step) => step.regions));
+  const additions = story && target >= 4 ? (regions ?? regionPlacements(state, story, { target })).filter(({ place }) => allowed.has(place.id)) : [];
+  const next = contentFor(story, additions);
   if (current >= next) return null;
 
   const { edits, records } = current < 2 ? addFarm(state, { patches, kit, getBlock, blocks }) : { edits: [], records: [] };

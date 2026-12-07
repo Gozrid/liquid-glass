@@ -1,0 +1,29 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/2u-symbole.mjs
+Node v26.14.0
+OK   70 Gegenstände, jeweils in drei Größen auf heller und dunkler Fläche
+OK   1180 px · hud zeigt Gegenstandssymbole
+OK   Gras als Block, daneben verschiedene Werkzeuge
+OK   Schnellleiste mit neun Plätzen passt vollständig ins Fenster
+OK   1180 px · inventory zeigt Gegenstandssymbole
+OK   1180 px · craft zeigt Gegenstandssymbole
+OK   Zutat mit kleinem Symbol
+OK   1180 px · crate zeigt Gegenstandssymbole
+OK   1180 px · summary zeigt Gegenstandssymbole
+OK   820 px · hud zeigt Gegenstandssymbole
+OK   Gras als Block, daneben verschiedene Werkzeuge
+OK   Schnellleiste mit neun Plätzen passt vollständig ins Fenster
+OK   820 px · inventory zeigt Gegenstandssymbole
+OK   820 px · craft zeigt Gegenstandssymbole
+OK   Zutat mit kleinem Symbol
+OK   820 px · crate zeigt Gegenstandssymbole
+OK   820 px · summary zeigt Gegenstandssymbole
+OK   390 px · hud zeigt Gegenstandssymbole
+OK   Gras als Block, daneben verschiedene Werkzeuge
+OK   Schnellleiste mit neun Plätzen passt vollständig ins Fenster
+OK   390 px · inventory zeigt Gegenstandssymbole
+OK   390 px · craft zeigt Gegenstandssymbole
+OK   Zutat mit kleinem Symbol
+OK   390 px · crate zeigt Gegenstandssymbole
+OK   390 px · summary zeigt Gegenstandssymbole
+Konsole: nichts Unerwartetes
+== 25 bestanden, 0 fehlgeschlagen

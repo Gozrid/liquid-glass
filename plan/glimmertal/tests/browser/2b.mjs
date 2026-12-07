@@ -435,8 +435,11 @@ try {
   const place1 = await dbg(A, (d) => d.sim.readState().places);
   t.check('der gespeicherte Ortsbauplan bleibt bytegleich in Fassung 1',
     place1.length === 1 && J(place1[0].place.cells) === J(V1.cells) && J(place1[0].place.anchors) === J(V1.anchors));
+  // Der Hof der Fassung 1 steigt beim Öffnen bis zum aktuellen Inhaltsstand (Phase 4: 3, Phase 5: 4).
+  const { CONTENT } = await import(mod('glimmer/save/migrations.js'));
+  const lifted = await dbg(A, (d) => d.sim.readState().records.world.info.content);
   t.check('beide Geräte erhalten den gehobenen Inhalt mit gleichem laufendem Fingerabdruck',
-    (await dbg(A, (d) => d.sim.readState().records.world.info.content)) === 3 && !!(await sameLive(A, B)));
+    lifted === CONTENT && !!(await sameLive(A, B)), `Inhaltsstand ${lifted}, erwartet ${CONTENT}`);
   for (const [p, who] of [[A, 'A'], [B, 'B']]) {
     const v = await hofView(p, [...BROOK, ...FURNITURE, HOUSE_CORNER]);
     const brook = v.cells.slice(0, BROOK.length);

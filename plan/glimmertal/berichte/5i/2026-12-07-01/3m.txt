@@ -1,0 +1,11 @@
+OK   Werkbank zeigt den gesperrten Bauplan und beide Wege zur Freischaltung
+OK   Heddas abgeschlossener Auftrag schaltet den Bauplan in beiden Profilen frei
+OK   An der Werkbank entstehen zwei Gemeinschaftstruhen für zwölf Planken
+FAIL Durchlauf abgeschlossen — AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(await visibleBlock(B, second, chest))
+
+    at file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/tests/browser/3m.mjs:107:10
+Konsole: nichts Unerwartetes
+== 3 bestanden, 1 fehlgeschlagen
+Lauf 2026-12-07-01: plan/glimmertal/berichte/3m/2026-12-07-01

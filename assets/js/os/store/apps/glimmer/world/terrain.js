@@ -1,17 +1,25 @@
 // terrain.js — Glimmertal: deterministisches Grundgelände je Generatorfassung (Paket W, technik.md 3 und 8.3)
 //
-// Rein: importiert nur coords.js. Läuft im Browser, im Worker und in Node.
+// Rein: importiert nur coords.js und features.js. Läuft im Browser, im Worker und in Node.
 //
 //   generateChunk(meta, [cx,cy,cz], blocks) → Uint16Array(4096)   Laufzeitindizes, Index x + 16·(z + 16·y)
 //   terrainHeight(meta, x, z)              → oberste feste Zelle des Grundgeländes oder null (keine)
 //   PLATEAU = { y: 19, radius: 28, blend: 44 }
-//   GENERATORS = [0, 1]
+//   GENERATORS = [0, 1, 2]
+//   generatedGlow(meta, [cx,cy,cz])        → [[x,y,z,reach]…]   mögliche Leuchtblöcke des Generators mit Mitte in diesem Teilstück
+//                                            (Generator 0 und 1: keine). Für world/chunks.js (schneller Lichtweg).
+//   generatedWater(meta)                   → [[x,y,z]…]         Wasserzellen des Generators in den Grenzen (Generator 0 und 1: keine)
+//   wildSites(meta)                        → Seen, Ruinen, Höhlen von Generator 2 in den Grenzen (Prüfungen, Testseite, Messung)
+//   wildRuinAt(meta, [x,y,z])              → Ruine, zu deren Kiste oder Inschrift die Zelle gehört, sonst null
 //
-// meta = { seed: uint32, generator: 0 | 1, bounds: { min, max } }. Zellen außerhalb der Grenzen bleiben Luft.
+// meta = { seed: uint32, generator: 0 | 1 | 2, bounds: { min, max } }. Zellen außerhalb der Grenzen bleiben Luft.
 // Generator 0: leere Prüfwelt, nur Luft.
 // Generator 1: Tal. Hügel aus drei Lagen Wertrauschen (Zellen 64, 32, 16), nach außen leicht ansteigend,
 //   oberste feste Zelle y = 12…40, Gras oben, Stein darunter bis zur Untergrenze. Hofplateau: für jede Spalte mit
 //   x² + z² < 29² liegt die oberste feste Zelle bei y = 19 (Figur steht auf 20), bis Umkreis 44 lineare Angleichung.
+//
+// Generator 2 (7W, technik.md 16.1): Wildnis aus world/features.js. In den Ortsflächen der Standardwelt Zelle für Zelle wie
+//   Generator 1, davor zwölf Blöcke Angleichung, außerhalb Wälder, Wiesen, Berge, Seen, Höhlen mit Erz und Ruinen der Former.
 //
 // Gleiches Ergebnis auf jedem Gerät: nur 32-Bit-Ganzzahlmischung (Math.imul, Schiebungen) und exakte ganzzahlige
 // Grundrechenarten, keine Winkel- oder Potenzfunktionen, kein Math.random. Jede Spalte hängt allein von Startwert,
@@ -19,8 +27,9 @@
 // bleibt unverändert, neue Landschaften bekommen eine neue Generatornummer.
 
 import { CHUNK, CHUNK_CELLS } from './coords.js';
+import { createWildGenerator } from './features.js';
 
-export const GENERATORS = Object.freeze([0, 1]);
+export const GENERATORS = Object.freeze([0, 1, 2]);
 export const PLATEAU = Object.freeze({ y: 19, radius: 28, blend: 44 });
 const LOW = 12, HIGH = 40;
 
@@ -77,15 +86,20 @@ function valleyHeight(seed, x, z) {
   return PLATEAU.y + (((wild - PLATEAU.y) * (r - PLATEAU.radius)) >> 4);  // Angleichung über 16 Blöcke
 }
 
+// 7W: Generator 2 benutzt dieselben Zahlenhilfen wie Generator 1.
+const wild = createWildGenerator({ noise, layerSeed, valleyHeight, isqrt });
+
 export function terrainHeight(meta, x, z) {
   if (meta.generator === 0) return null;
   if (meta.generator === 1) return valleyHeight(meta.seed | 0, x, z);
+  if (meta.generator === 2) return wild.height(meta.seed | 0, x, z);
   throw new Error(`Unbekannte Generatorfassung ${meta.generator}`);
 }
 
 export function generateChunk(meta, chunkPos, blocks) {
   const out = new Uint16Array(CHUNK_CELLS);
   if (meta.generator === 0) return out;
+  if (meta.generator === 2) return wild.chunk(meta, chunkPos, blocks);
   if (meta.generator !== 1) throw new Error(`Unbekannte Generatorfassung ${meta.generator}`);
   const grass = blocks.index['block.grass'], stone = blocks.index['block.stone'];
   if (grass === undefined || stone === undefined) throw new Error('Generator 1 braucht block.grass und block.stone');
@@ -107,3 +121,12 @@ export function generateChunk(meta, chunkPos, blocks) {
   }
   return out;
 }
+
+// 7W · Zusatzabfragen für Generator 2 (technik.md 16.1)
+const NONE = Object.freeze([]);
+export const generatedGlow = (meta, chunkPos) => (meta.generator === 2 ? wild.glow(meta.seed | 0, chunkPos) : NONE);
+export const generatedWater = (meta) => (meta.generator === 2 ? wild.water(meta) : []);
+export const wildSites = (meta) => (meta.generator === 2 ? wild.sites(meta.seed | 0, meta.bounds) : null);
+/** Neue, unabhängige Instanz von Generator 2 ohne gemeinsame Zwischenspeicher (Prüfungen der Ladereihenfolge). */
+export const freshWild = () => createWildGenerator({ noise, layerSeed, valleyHeight, isqrt });
+export const wildRuinAt = (meta, pos) => (meta.generator === 2 ? wild.ruinAt(meta.seed | 0, pos) : null);
