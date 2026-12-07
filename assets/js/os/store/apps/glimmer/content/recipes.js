@@ -21,8 +21,24 @@
 //                          des Gegenstands (itemDef(id).buy, content/items.js), nicht hier.
 //
 // Zutaten sind Kennungen aus technik.md 11.1 und 11.3 (Ernte item.crop.<n>, item.egg, item.milk.goat, item.milk.cow,
-// item.wool, item.honey, item.feed, Blöcke) oder eigene Einträge aus GOODS. Glimmer-Werkzeuge stehen in TOOLS, ihr Rezept
-// folgt mit der Geschichte. Eisenerz liegt noch nicht auf dem Hof, es folgt mit dem Kammgebirge (11.13).
+// item.wool, item.honey, item.feed, Blöcke) oder eigene Einträge aus GOODS.
+//
+// 7G · Küche, Werkzeug und Vorkommen (technik.md 16.5), als mit „7G“ kommentierte Anhänge:
+// TOOLS                    + Spitzhacke ('pick') und Axt ('axe') je Stufe: energy 0 (die Kraft steht in DIG), power = Stufe 1…4
+// GOODS                    + acht neue Werkzeuge, Glimmerbarren, 24 Gerichte. Gerichte mit Stärke tragen
+//                          buff: { kind: 'speed' | 'light' | 'stamina', ticks }  (Dauer in Schritten, 20 je Sekunde)
+// BUFF_KINDS               ['speed', 'light', 'stamina']
+// buffOf(records, actorId, tick) → { kind, until } oder null       records.buff[actorId] = { kind, until }, wirkt solange tick < until
+// DISHES                   [{ id, name, color, energy, sell, station, input, buff, days }…]   Gerichtstabelle 7G, nur anhängen
+// DIG                      { [blockId]: { tool: 'pick' | 'axe', cost: [Hand, Holz, Kupfer, Eisen, Glimmer] } }   gewachsene Blöcke
+// digCost(blockId, inventory, stamina = false) → Kraft für das Abbauen oder 0 (Block steht nicht in DIG)
+// effort(cost, stamina) → cost, mit Ausdauer die Hälfte auf Viertel abgerundet · STAMINA_FACTOR = 0.5
+// BUFF_NAME                { speed: 'Flinke Füße', light: 'Eigenes Licht', stamina: 'Ausdauer' }
+//                          bestes Werkzeug der passenden Art aus dem Inventar, mit Ausdauer die Hälfte (auf Viertel abgerundet)
+// RECIPES                  + Glimmerbarren an der Schmiede, Glimmerhacke und -kanne, Spitzhacke und Axt aller Stufen,
+//                          Planken aus Stammholz an der Werkbank, 24 Gerichte
+// SHOPS                    + Erz, Barren und Werkzeuge bei Brannik, Axt bei Jorin, Glimmererz bei Fabius
+// Stammholz ist der Block block.log, Eisenerz block.ore_iron (beide seit 11.1 in der Blocktabelle).
 
 import { CHEST_BLOCK } from './blocks.js';
 import { COMBAT_ITEMS } from './creatures.js';   // 7K · Waffen und Glimmerfunke am Ende von GOODS
@@ -51,6 +67,9 @@ const CAN_POWER = freeze({ wood: 10, copper: 20, iron: 40, glimmer: 80 });
 export const TOOLS = freeze([
   ...TIERS.map((tier) => freeze({ id: `item.tool.hoe.${tier}`, kind: 'hoe', tier, energy: HOE_ENERGY[tier], power: 1 })),
   ...TIERS.map((tier) => freeze({ id: `item.tool.can.${tier}`, kind: 'can', tier, energy: 1, power: CAN_POWER[tier] })),
+  // 7G · Spitzhacke und Axt: Die Kraft je Block steht in DIG, power ist die Stufe 1…4.
+  ...TIERS.map((tier, i) => freeze({ id: `item.tool.pick.${tier}`, kind: 'pick', tier, energy: 0, power: i + 1 })),
+  ...TIERS.map((tier, i) => freeze({ id: `item.tool.axe.${tier}`, kind: 'axe', tier, energy: 0, power: i + 1 })),
 ]);
 
 /** Das beste Werkzeug einer Art, das im Inventar liegt (höchste Stufe), oder null. */
@@ -64,14 +83,67 @@ export function toolOf(inventory, kind) {
   return best;
 }
 
-const TOOL_NAME = freeze({ hoe: 'hacke', can: 'kanne' });
+const TOOL_NAME = freeze({ hoe: 'hacke', can: 'kanne', pick: 'spitzhacke', axe: 'axt' });
+const toolGood = (tool) => freeze({ id: tool.id, name: `${TIER_NAME[tool.tier]}${TOOL_NAME[tool.kind]}`, color: TIER_COLOR[tool.tier], kind: 'tool' });
 
 const good = (id, name, color, kind, more = {}) => freeze({ id, name, color: freeze(color), kind, ...more });
 const food = (id, name, color, energy, sell) => good(`item.food.${id}`, name, color, 'food', { sell, energy });
 
+// 7G · Gerichte mit Stärken (technik.md 16.5). Eine Zeile ergibt den Gegenstand in GOODS und sein Rezept in RECIPES.
+// Weitere Gerichte (etwa mit dem Erntegut aus 7F) werden als neue Zeilen am Ende von DISHES angehängt.
+// Spalten: Kennung (item.food.<id>, recipe.food.<id>), Name, Farbe, energy, sell, Station (null: von Hand), Zutaten,
+// Stärke [kind, Schritte] oder null, days (nur Fass). Regeln für die Werte: Zutaten nur aus Ernte, Tierprodukten oder
+// daraus Hergestelltem. energy liegt bei etwa 0,38 · Zutatenwert + 6 (Zutatenwert = Σ sell), sell bei etwa 1,4 · Zutatenwert.
+export const BUFF_KINDS = freeze(['speed', 'light', 'stamina']);
+/** Anzeigenamen der Stärken (HUD, Tafeln). */
+export const BUFF_NAME = freeze({ speed: 'Flinke Füße', light: 'Eigenes Licht', stamina: 'Ausdauer' });
+
+/** Die Stärke einer Figur zur Uhr tick: { kind, until } oder null (keine, unbekannte Art oder abgelaufen, tick >= until). */
+export function buffOf(records, actorId, tick) {
+  const buff = typeof actorId === 'string' && records?.buff && Object.hasOwn(records.buff, actorId) ? records.buff[actorId] : null;
+  if (!buff || !BUFF_KINDS.includes(buff.kind) || !Number.isSafeInteger(buff.until) || !(tick < buff.until)) return null;
+  return { kind: buff.kind, until: buff.until };
+}
+const crop7 = (n) => `item.crop.${n}`;
+const EGG7 = 'item.egg', COW7 = 'item.milk.cow', GOAT7 = 'item.milk.goat', HONEY7 = 'item.honey', FLOUR7 = 'item.flour';
+const dishRow = (id, name, color, energy, sell, station, input, buff = null, days = 0) => freeze({
+  id, name, color, energy, sell, station, input: freeze(input), buff: buff ? freeze({ kind: buff[0], ticks: buff[1] }) : null, days,
+});
+export const DISHES = freeze([
+  // Tempo
+  dishRow('mint_tea', 'Minztee', [150, 206, 160], 17, 45, 'stove', { [crop7('mint')]: 3 }, ['speed', 2400]),
+  dishRow('carrot_juice', 'Möhrensaft', [244, 140, 48], 21, 60, null, { [crop7('carrot')]: 2 }, ['speed', 3000]),
+  dishRow('strawberry_milk', 'Erdbeermilch', [244, 190, 200], 27, 80, null, { [crop7('strawberry')]: 1, [COW7]: 1 }, ['speed', 3600]),
+  dishRow('mint_lemonade', 'Minzlimonade', [196, 232, 170], 31, 95, null, { [crop7('mint')]: 2, [HONEY7]: 1 }, ['speed', 4200]),
+  // Licht
+  dishRow('marigold_soup', 'Ringelblumensuppe', [248, 170, 52], 30, 90, 'stove', { [crop7('marigold')]: 1, [crop7('carrot')]: 1, [crop7('potato')]: 1 }, ['light', 4200]),
+  dishRow('golden_tea', 'Goldtee', [252, 204, 90], 33, 100, 'stove', { [crop7('marigold')]: 1, [HONEY7]: 1 }, ['light', 4800]),
+  dishRow('sunflower_cookies', 'Sonnenkekse', [236, 190, 96], 47, 155, 'oven', { [crop7('sunflower')]: 1, [FLOUR7]: 1, [HONEY7]: 1 }, ['light', 6000]),
+  dishRow('lantern_soup', 'Laternensuppe', [240, 150, 60], 54, 175, 'stove', { [crop7('pumpkin')]: 1, [COW7]: 1 }, ['light', 7200]),
+  // Ausdauer
+  dishRow('cabbage_rolls', 'Kohlrouladen', [150, 182, 120], 33, 100, 'stove', { [crop7('cabbage')]: 1, [crop7('potato')]: 1, [EGG7]: 1 }, ['stamina', 3600]),
+  dishRow('potato_gratin', 'Kartoffelgratin', [232, 200, 130], 33, 105, 'oven', { [crop7('potato')]: 2, [COW7]: 1, [EGG7]: 1 }, ['stamina', 4200]),
+  dishRow('miner_stew', 'Bergmannseintopf', [130, 120, 84], 39, 125, 'stove', { [crop7('potato')]: 1, [crop7('kale')]: 1, [crop7('leek')]: 1 }, ['stamina', 4800]),
+  dishRow('cheese_bread', 'Käsebrot', [226, 200, 150], 50, 165, 'oven', { 'item.food.goat_cheese': 1, [FLOUR7]: 1 }, ['stamina', 6000]),
+  // Ohne Stärke
+  dishRow('omelette', 'Omelett', [250, 220, 110], 17, 45, 'stove', { [EGG7]: 3 }),
+  dishRow('tomato_salad', 'Tomatensalat', [222, 96, 70], 23, 65, null, { [crop7('tomato')]: 1, [crop7('lettuce')]: 1 }),
+  dishRow('wheat_porridge', 'Weizenbrei', [232, 218, 184], 23, 65, 'stove', { [crop7('wheat')]: 3, [GOAT7]: 1 }),
+  dishRow('beet_salad', 'Rübensalat', [170, 70, 96], 24, 70, null, { [crop7('beet')]: 1, [crop7('lambs_lettuce')]: 1 }),
+  dishRow('leek_soup', 'Lauchsuppe', [200, 214, 150], 24, 70, 'stove', { [crop7('leek')]: 1, [crop7('potato')]: 1 }),
+  dishRow('bread', 'Bauernbrot', [196, 150, 96], 29, 85, 'oven', { [FLOUR7]: 2 }),
+  dishRow('kale_soup', 'Grünkohlsuppe', [80, 132, 86], 33, 100, 'stove', { [crop7('kale')]: 1, [crop7('leek')]: 1 }),
+  dishRow('corn_soup', 'Maissuppe', [246, 214, 110], 34, 105, 'stove', { [crop7('corn')]: 1, [COW7]: 1 }),
+  dishRow('honey_cake', 'Honigkuchen', [214, 160, 80], 38, 120, 'oven', { [FLOUR7]: 1, [HONEY7]: 1, [EGG7]: 1 }),
+  dishRow('mountain_cheese', 'Bergkäse', [240, 210, 140], 40, 130, 'barrel', { [COW7]: 3 }, null, 5),
+  dishRow('fruit_salad', 'Erdbeeren mit Honig', [236, 96, 110], 43, 140, null, { [crop7('strawberry')]: 2, [HONEY7]: 1 }),
+  dishRow('veggie_stew', 'Gemüseeintopf', [190, 120, 70], 45, 145, 'stove', { [crop7('carrot')]: 1, [crop7('potato')]: 1, [crop7('cabbage')]: 1, [crop7('beet')]: 1 }),
+]);
+const dishGood = (d) => good(`item.food.${d.id}`, d.name, d.color, 'food', { sell: d.sell, energy: d.energy, ...(d.buff ? { buff: d.buff } : {}) });
+
 /** Gegenstände dieser Tabelle. Beginnt mit den acht Werkzeugen (Basis I), danach Material und Gerichte. Nur anhängen. */
 export const GOODS = freeze([
-  ...TOOLS.map((tool) => freeze({ id: tool.id, name: `${TIER_NAME[tool.tier]}${TOOL_NAME[tool.kind]}`, color: TIER_COLOR[tool.tier], kind: 'tool' })),
+  ...TOOLS.slice(0, 8).map(toolGood),
   // Material
   good('item.ingot.copper', 'Kupferbarren', [206, 128, 82], 'material', { sell: 30 }),
   good('item.ingot.iron', 'Eisenbarren', [176, 180, 188], 'material', { sell: 55 }),
@@ -98,6 +170,10 @@ export const GOODS = freeze([
   // 7F · Dünger (Wirkung: sim/farm.js · farm.fertilize), bei Rosweth und von Hand
   good(FERTILIZER_7F, 'Dünger', [122, 94, 62], 'material', { buy: 12 }),
   ...wearGoods(),                                                            // 7N · Kleidung (Block am Dateiende)
+  // 7G · Spitzhacken und Äxte, Glimmerbarren, Gerichte aus DISHES
+  ...TOOLS.slice(8).map(toolGood),
+  good('item.ingot.glimmer', 'Glimmerbarren', [150, 222, 208], 'material', { sell: 150 }),
+  ...DISHES.map(dishGood),
 ]);
 
 /** Stationen sind Blöcke aus 11.1. Die Werkbank stellt man von Hand her, alle anderen an der Werkbank. */
@@ -123,6 +199,7 @@ const C = (n) => `item.crop.${n}`;
 const EGG = 'item.egg', COW = 'item.milk.cow', GOAT = 'item.milk.goat', WOOL = 'item.wool', HONEY = 'item.honey', FEED = 'item.feed';
 const FLOUR = 'item.flour', COPPER = 'item.ingot.copper', IRON = 'item.ingot.iron', CLOTH = 'item.cloth';
 const PLANK = 'block.plank', COBBLE = 'block.cobble';
+const GLIMMER = 'item.ingot.glimmer';   // 7G
 const F = (n) => `item.food.${n}`;
 
 /** Alle Rezepte. Reihenfolge ist die Anzeige je Station. Nur anhängen: recipeId steht in records.station. */
@@ -190,6 +267,21 @@ export const RECIPES = freeze([
   // 7F · Dünger von Hand: zwei Erde und ein Futter ergeben zwei Dünger (Wirkung: sim/farm.js · farm.fertilize)
   recipe('fertilizer', 'Dünger', null, { 'block.dirt': 2, [FEED]: 1 }, { [FERTILIZER_7F]: 2 }),
   ...wearRecipes(),                                                          // 7N · Kleidung am Webstuhl (Block am Dateiende)
+  // 7G · Werkzeugkette und Stammholz. Die Werkbank holt aus einem Stamm mehr Planken heraus als die Hände.
+  recipe('plank.workbench', 'Planken aus Stammholz', 'workbench', { 'block.log': 1 }, { [PLANK]: 6 }),
+  recipe('tool.pick.wood', 'Holzspitzhacke', 'workbench', { [PLANK]: 3, [COBBLE]: 2 }, { 'item.tool.pick.wood': 1 }),
+  recipe('tool.axe.wood', 'Holzaxt', 'workbench', { [PLANK]: 3, [COBBLE]: 1 }, { 'item.tool.axe.wood': 1 }),
+  recipe('tool.pick.copper', 'Kupferspitzhacke', 'forge', { [COPPER]: 3, [PLANK]: 1 }, { 'item.tool.pick.copper': 1 }),
+  recipe('tool.axe.copper', 'Kupferaxt', 'forge', { [COPPER]: 2, [PLANK]: 1 }, { 'item.tool.axe.copper': 1 }),
+  recipe('tool.pick.iron', 'Eisenspitzhacke', 'forge', { [IRON]: 3, [PLANK]: 1 }, { 'item.tool.pick.iron': 1 }),
+  recipe('tool.axe.iron', 'Eisenaxt', 'forge', { [IRON]: 2, [PLANK]: 1 }, { 'item.tool.axe.iron': 1 }),
+  recipe('ingot.glimmer', 'Glimmerbarren', 'forge', { 'block.ore_glimmer': 2 }, { [GLIMMER]: 1 }),
+  recipe('tool.hoe.glimmer', 'Glimmerhacke', 'forge', { [GLIMMER]: 2, [IRON]: 1, [PLANK]: 1 }, { 'item.tool.hoe.glimmer': 1 }),
+  recipe('tool.can.glimmer', 'Glimmerkanne', 'forge', { [GLIMMER]: 2, [IRON]: 2 }, { 'item.tool.can.glimmer': 1 }),
+  recipe('tool.pick.glimmer', 'Glimmerspitzhacke', 'forge', { [GLIMMER]: 2, [IRON]: 1, [PLANK]: 1 }, { 'item.tool.pick.glimmer': 1 }),
+  recipe('tool.axe.glimmer', 'Glimmeraxt', 'forge', { [GLIMMER]: 2, [IRON]: 1, [PLANK]: 1 }, { 'item.tool.axe.glimmer': 1 }),
+  // 7G · Gerichte aus DISHES, in Tabellenreihenfolge
+  ...DISHES.map((d) => recipe(`food.${d.id}`, d.name, d.station, d.input, { [F(d.id)]: 1 }, d.days)),
 ]);
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
@@ -247,7 +339,12 @@ export const SHOPS = freeze({
   brannik: shop('Branniks Schmiede', 'Zeigt mir eure Hacke. Am Schliff sehe ich, wie viel Stein euer Feld hat.', [
     offer('item.tool.hoe.copper', 180), offer('item.tool.can.copper', 220),
     offer('item.tool.hoe.iron', 330, 6), offer('item.tool.can.iron', 420, 6),
-  ], offers([COPPER, IRON])),
+    // 7G · Erz, Barren und die neuen Werkzeuge: jede Stufe auch ohne Erzvorkommen in der Welt
+    offer('block.ore_copper', 18), offer(COPPER, 60), offer('block.brick', 12), offer('item.tool.pick.wood', 55),
+    offer('item.tool.pick.copper', 190), offer('item.tool.axe.copper', 150),
+    offer('block.ore_iron', 32, 2), offer(IRON, 110, 4),
+    offer('item.tool.pick.iron', 340, 6), offer('item.tool.axe.iron', 300, 6), offer(GLIMMER, 300, 8),
+  ], offers([COPPER, IRON, GLIMMER])),
   lotte: shop('Lottes Backstube', 'Das Maisbrot ist noch warm. Den Rand teile ich am liebsten.', [
     offer(F('corn_bread'), 120), offer(F('strawberry_cake'), 130), offer(F('leek_pie'), 215, 4),
   ], offers([C('wheat'), C('strawberry'), FLOUR, EGG])),
@@ -266,6 +363,8 @@ export const SHOPS = freeze({
   ], offers([C('carrot'), C('beet'), C('mint'), COW, HONEY])),
   jorin: shop('Jorins Forsthütte', 'Nehmt Planken vom unteren Stapel. Das Holz oben muss noch trocknen.', [
     offer('block.log', 8), offer(PLANK, 4), offer('block.fence', 9),
+    // 7G · Stammholz gibt es oben, die Axt dazu
+    offer('item.tool.axe.wood', 45),
   ], offers([CLOTH])),
   selma: shop('Selmas Kartenstube', 'Ich zeichne den Wald bei Lampenlicht. Auf den alten Karten fehlen die Bachläufe.', [
     offer('block.lantern', 95), offer('block.glass', 20),
@@ -273,6 +372,8 @@ export const SHOPS = freeze({
   fabius: shop('Fabius’ Reisewaren', 'Mit meinem Wagen komme ich nur bei Gelegenheit nach Lindhain. Seht in die hintere Lade.', [
     offer(CLOTH, 210), offer(IRON, 80, 5), offer('block.ore_iron', 35, 5), ...wearOffers('fabius'),
     ...SEED_OFFERS_7F.fabius,
+    // 7G · Seltenes aus den Bergen
+    offer('block.ore_glimmer', 120, 5),
   ], offers([CLOTH, IRON, F('leek_pie')])),
 });
 
@@ -395,4 +496,41 @@ function decorRecipes() {
     recipe('chandelier', 'Kronleuchter', 'forge', { [COPPER]: 2, [CANDLE]: 4 }, { [B('chandelier')]: 1 }),
     recipe('lamp_post', 'Laternenpfahl', 'forge', { [COPPER]: 2, [GLASS]: 1, [LOG]: 1 }, { [B('lamp_post')]: 1 }),
   ];
+}
+
+// ---------------------------------------------------------------------------
+// 7G · Kraft fürs Abbauen gewachsener Blöcke (technik.md 16.5)
+// ---------------------------------------------------------------------------
+// cost: Kraft je Block [von Hand, Holz, Kupfer, Eisen, Glimmer] mit dem besten Werkzeug der Art tool aus dem Inventar.
+// Werte in Vierteln, damit lockere Erde kaum zählt (vier Blöcke Erde von Hand = 1 Kraft) und harte Blöcke spürbar sind.
+// Begründung und Mustertag im Bericht 7G: 40 Blöcke, ein Feld mit neun Beeten und zwei Mahlzeiten lassen mit einer
+// Holzspitzhacke mehr als 30 Kraft übrig, auch ganz von Hand bleibt der Abend ohne Zwangspause.
+// Selbst gesetzte Blöcke, Baustoffe, Möbel und alles, was hier fehlt, kosten nichts (sim/building.js · block.remove).
+const dig = (tool, cost) => freeze({ tool, cost: freeze(cost) });
+const SOFT = dig('pick', [0.25, 0.25, 0.25, 0.25, 0.25]);
+export const DIG = freeze({
+  'block.grass': SOFT,
+  'block.dirt': SOFT,
+  'block.sand': SOFT,
+  'block.gravel': dig('pick', [0.5, 0.25, 0.25, 0.25, 0.25]),
+  'block.stone': dig('pick', [2, 1, 0.75, 0.5, 0.25]),
+  'block.ore_copper': dig('pick', [3, 1.5, 1, 0.75, 0.5]),
+  'block.ore_iron': dig('pick', [4, 2, 1.5, 1, 0.5]),
+  'block.ore_glimmer': dig('pick', [5, 3, 2, 1.5, 1]),
+  'block.log': dig('axe', [2, 1, 0.75, 0.5, 0.25]),
+  // Himmelsstein (7W, Himmelsinseln) ist gewachsener Fels und kostet wie Stein. Formerstein und Ruinen bleiben frei.
+  'block.skystone': dig('pick', [2, 1, 0.75, 0.5, 0.25]),
+});
+/** Ausdauer halbiert die Kraft fürs Abbauen, auf Viertel abgerundet. */
+export const STAMINA_FACTOR = 0.5;
+/** Kraft mit Ausdauer: die Hälfte, auf Viertel abgerundet. Auch für Hacke und Kanne in sim/farm.js gedacht (Anschluss 7F/I). */
+export const effort = (cost, stamina) => (stamina ? Math.floor(cost * STAMINA_FACTOR * 4) / 4 : cost);
+
+/** Kraft für das Abbauen eines gewachsenen Blocks mit dem besten passenden Werkzeug aus dem Inventar. 0, wenn der Block frei ist. */
+export function digCost(blockId, inventory, stamina = false) {
+  const row = typeof blockId === 'string' && Object.hasOwn(DIG, blockId) ? DIG[blockId] : null;
+  if (!row) return 0;
+  const tool = toolOf(inventory, row.tool);
+  const cost = row.cost[tool ? TIERS.indexOf(tool.tier) + 1 : 0];
+  return effort(cost, stamina);
 }

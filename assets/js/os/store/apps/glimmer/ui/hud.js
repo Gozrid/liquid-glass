@@ -1022,13 +1022,15 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const formBtns = h('div.glim-hud-form-btns', { role: 'toolbar', 'aria-label': 'Freies Formen' });
   const form = h('section.glim-hud-pill.glim-hud-form', { hidden: true, dataset: { glimUi: '', glimFreeform: '', mode: '' }, 'aria-label': 'Freies Formen' },
     h('div.glim-hud-form-head', h('b', 'Freies Formen'), formText), formNote, formBtns);
-  formBtns.addEventListener('mousedown', (e) => e.preventDefault());       // kein Fokus: Tasten bleiben beim Spiel
-  formBtns.addEventListener('click', (e) => {
+  const formHold = (e) => e.preventDefault();                               // kein Fokus: Tasten bleiben beim Spiel
+  const formPick = (e) => {
     const b = e.target.closest('button[data-act]');
     if (!b || gone || typeof onFreeform !== 'function') return;
     e.preventDefault();
     onFreeform(FORM_EVENTS[b.dataset.act]());
-  });
+  };
+  formBtns.addEventListener('mousedown', formHold);
+  formBtns.addEventListener('click', formPick);
   // 7K: Mut neben der Energie, Hinweis auf die gefallene Partnerin
   const courage = h('div.glim-hud-pill.glim-hud-courage', { hidden: true, role: 'meter', 'aria-valuemin': '0', dataset: { glimCourage: '', value: '', max: '' } });
   const partnerText = h('span');
@@ -1424,6 +1426,8 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       for (const t of timers) clearTimeout(t);
       timers.clear();
       bar.removeEventListener('click', pick);
+      formBtns.removeEventListener('mousedown', formHold);
+      formBtns.removeEventListener('click', formPick);
       el.remove();
     },
   };

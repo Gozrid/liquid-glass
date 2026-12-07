@@ -3,7 +3,9 @@
 // GLIMMER_URL=http://127.0.0.1:8014 node plan/glimmertal/tests/browser/2u-symbole.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, assertServer, launch, openContext, closeAll, runDir, tally } from '../lib.mjs';
+import { BASE, assertServer, launch, openContext, closeAll, runDir, tally, mod } from '../lib.mjs';
+// 7G: Die Zahl folgt dem Gegenstandskatalog (70 bis Phase 6, mit 7G 103), damit Anhänge die Prüfung nicht brechen.
+const { ITEMS } = await import(mod('glimmer/content/items.js'));
 
 await assertServer();
 const run = runDir('2u-symbole');
@@ -33,8 +35,8 @@ async function shot(page, file, options = {}) {
 try {
   await inView({ width: 1400, height: 900 }, async (page) => {
     const items = page.locator('#blatt figure');
-    checks.check('70 Gegenstände, jeweils in drei Größen auf heller und dunkler Fläche',
-      await items.count() === 70 && await items.locator('svg').count() === 420);
+    checks.check(`${ITEMS.length} Gegenstände, jeweils in drei Größen auf heller und dunkler Fläche`,
+      await items.count() === ITEMS.length && await items.locator('svg').count() === 6 * ITEMS.length);
     await shot(page, 'uebersicht', { fullPage: true });
   });
 

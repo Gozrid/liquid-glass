@@ -1,0 +1,1030 @@
+{
+  "address": "http://127.0.0.1:8031",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "connections": [
+    357
+  ],
+  "walked": [
+    {
+      "role": "guest",
+      "target": [
+        -35.5,
+        20,
+        -0.5
+      ],
+      "ok": true,
+      "pos": [
+        -35.565464144924555,
+        20,
+        -0.49786950372082206
+      ],
+      "ms": 1183,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -35.5,
+        20,
+        0.5
+      ],
+      "ok": true,
+      "pos": [
+        -35.509165799444865,
+        20,
+        0.36028578309867265
+      ],
+      "ms": 990,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -20.5,
+        20,
+        1.5
+      ],
+      "ok": true,
+      "pos": [
+        -20.60634948395929,
+        20,
+        1.500000000087849
+      ],
+      "ms": 4310,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -20.5,
+        20,
+        2.5
+      ],
+      "ok": true,
+      "pos": [
+        -20.51540180047301,
+        20,
+        2.355177478082026
+      ],
+      "ms": 454,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -16.5,
+        20,
+        2.5
+      ],
+      "ok": true,
+      "pos": [
+        -16.647916416699108,
+        20,
+        2.4946651345086033
+      ],
+      "ms": 1305,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -16.5,
+        20,
+        0.5
+      ],
+      "ok": true,
+      "pos": [
+        -16.589676808535067,
+        20,
+        0.4993408903257052
+      ],
+      "ms": 5179,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -16.5,
+        20,
+        15.5
+      ],
+      "ok": true,
+      "pos": [
+        -16.50120751664053,
+        20,
+        15.393830863292882
+      ],
+      "ms": 3397,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -16.5,
+        20,
+        15.5
+      ],
+      "ok": true,
+      "pos": [
+        -16.500991926564584,
+        20,
+        15.334075805102891
+      ],
+      "ms": 4233,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -5.5,
+        20,
+        15.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.751708085688261,
+        20,
+        15.497570845734954
+      ],
+      "ms": 2780,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -5.5,
+        20,
+        16.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.5422654822049795,
+        20,
+        16.33167743115803
+      ],
+      "ms": 578,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -2.5,
+        20,
+        16.5
+      ],
+      "ok": true,
+      "pos": [
+        -2.751533700274125,
+        20,
+        16.486083134812485
+      ],
+      "ms": 922,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -2.5,
+        20,
+        19.5
+      ],
+      "ok": true,
+      "pos": [
+        -2.5190783720634564,
+        20,
+        19.27139990681285
+      ],
+      "ms": 883,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -5.5,
+        20,
+        15.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.752214458253899,
+        20,
+        15.496195935675024
+      ],
+      "ms": 3290,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -1.5,
+        20,
+        19.5
+      ],
+      "ok": true,
+      "pos": [
+        -1.6799320308361723,
+        20,
+        19.459637570432175
+      ],
+      "ms": 461,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -1.5,
+        20,
+        20.5
+      ],
+      "ok": true,
+      "pos": [
+        -1.5333697612004404,
+        20,
+        20.307056888785976
+      ],
+      "ms": 433,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -5.5,
+        20,
+        16.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.542645908714487,
+        20,
+        16.33027088617045
+      ],
+      "ms": 966,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        0.5,
+        20,
+        20.5
+      ],
+      "ok": true,
+      "pos": [
+        0.392977449770354,
+        20,
+        20.489844806288858
+      ],
+      "ms": 852,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -2.5,
+        20,
+        16.5
+      ],
+      "ok": true,
+      "pos": [
+        -2.7519845080483933,
+        20,
+        16.48594344904633
+      ],
+      "ms": 1462,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -2.5,
+        20,
+        19.5
+      ],
+      "ok": true,
+      "pos": [
+        -2.501213992056335,
+        20,
+        19.485479104495184
+      ],
+      "ms": 1403,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -1.5,
+        20,
+        19.5
+      ],
+      "ok": true,
+      "pos": [
+        -1.641304426303603,
+        20,
+        19.49795062112096
+      ],
+      "ms": 956,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        0.5,
+        20,
+        35.5
+      ],
+      "ok": true,
+      "pos": [
+        0.49874845328399003,
+        20,
+        35.32446773694722
+      ],
+      "ms": 3857,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -1.5,
+        20,
+        20.5
+      ],
+      "ok": true,
+      "pos": [
+        -1.52121924529316,
+        20,
+        20.34952536787058
+      ],
+      "ms": 1309,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        0.5,
+        20,
+        20.5
+      ],
+      "ok": true,
+      "pos": [
+        0.4084406473093605,
+        20,
+        20.493183639060323
+      ],
+      "ms": 1250,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        0.5,
+        20,
+        35.5
+      ],
+      "ok": true,
+      "pos": [
+        0.49895003214716627,
+        20,
+        35.3279075344099
+      ],
+      "ms": 4257,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -5.5,
+        20,
+        35.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.30376792158007,
+        20,
+        35.49425795879309
+      ],
+      "ms": 1634,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        6.5,
+        20,
+        35.5
+      ],
+      "ok": true,
+      "pos": [
+        6.3015645636103175,
+        20,
+        35.49430945523006
+      ],
+      "ms": 2177,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -5.5,
+        20,
+        44.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.495798213760896,
+        20,
+        44.30716606945028
+      ],
+      "ms": 2295,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        6.5,
+        20,
+        44.5
+      ],
+      "ok": true,
+      "pos": [
+        6.495751104049664,
+        20,
+        44.307170318054915
+      ],
+      "ms": 3162,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -4.5,
+        20,
+        44.5
+      ],
+      "ok": true,
+      "pos": [
+        -4.651483173074157,
+        20,
+        44.47066564764591
+      ],
+      "ms": 603,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        5.5,
+        20,
+        44.5
+      ],
+      "ok": true,
+      "pos": [
+        5.651436834755281,
+        20,
+        44.47067387968553
+      ],
+      "ms": 960,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -4.5,
+        20,
+        36.5
+      ],
+      "ok": true,
+      "pos": [
+        -4.500325023140892,
+        20,
+        36.51710190466194
+      ],
+      "ms": 2217,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        5.5,
+        20,
+        36.5
+      ],
+      "ok": true,
+      "pos": [
+        5.504409164978601,
+        20,
+        36.73207046147629
+      ],
+      "ms": 2563,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        0.5,
+        20,
+        36.5
+      ],
+      "ok": true,
+      "pos": [
+        0.229647312550042,
+        20,
+        36.500924649070704
+      ],
+      "ms": 1375,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        0.5,
+        20,
+        36.5
+      ],
+      "ok": true,
+      "pos": [
+        0.7794868468820955,
+        20,
+        36.51296069913436
+      ],
+      "ms": 1914,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        0.5,
+        20,
+        54.5
+      ],
+      "ok": true,
+      "pos": [
+        0.4976555007971617,
+        20,
+        54.34391197213495
+      ],
+      "ms": 4561,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        0.5,
+        20,
+        54.5
+      ],
+      "ok": true,
+      "pos": [
+        0.5022405067700207,
+        20,
+        54.35580686971211
+      ],
+      "ms": 4930,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        1.5,
+        20,
+        54.5
+      ],
+      "ok": true,
+      "pos": [
+        1.3474140504040544,
+        20,
+        54.47623886800268
+      ],
+      "ms": 535,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        1.5,
+        20,
+        54.5
+      ],
+      "ok": true,
+      "pos": [
+        1.353398162942868,
+        20,
+        54.47881355383271
+      ],
+      "ms": 989,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        1.5,
+        20,
+        36.5
+      ],
+      "ok": true,
+      "pos": [
+        1.4988805615064233,
+        20,
+        36.63188169560733
+      ],
+      "ms": 4532,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        1.5,
+        20,
+        36.5
+      ],
+      "ok": true,
+      "pos": [
+        1.498904027728198,
+        20,
+        36.63440678186878
+      ],
+      "ms": 4931,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        17.5,
+        20,
+        36.5
+      ],
+      "ok": true,
+      "pos": [
+        17.408340197555155,
+        20,
+        36.50075546277946
+      ],
+      "ms": 4107,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        17.5,
+        20,
+        38.5
+      ],
+      "ok": true,
+      "pos": [
+        17.487114667276277,
+        20,
+        38.21895061552555
+      ],
+      "ms": 707,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        17.5,
+        20,
+        36.5
+      ],
+      "ok": true,
+      "pos": [
+        17.40834277287654,
+        20,
+        36.50076990682101
+      ],
+      "ms": 5089,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        17.5,
+        20,
+        38.5
+      ],
+      "ok": true,
+      "pos": [
+        17.49696220549629,
+        20,
+        38.433739538285025
+      ],
+      "ms": 1179,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        21.5,
+        20,
+        38.5
+      ],
+      "ok": true,
+      "pos": [
+        21.347657988891587,
+        20,
+        38.489330463020586
+      ],
+      "ms": 1207,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        21.5,
+        20,
+        38.5
+      ],
+      "ok": true,
+      "pos": [
+        21.581402702562904,
+        20,
+        38.501347421866484
+      ],
+      "ms": 1699,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        21.5,
+        20,
+        39.5
+      ],
+      "ok": true,
+      "pos": [
+        21.475840992751007,
+        20,
+        39.33972397047557
+      ],
+      "ms": 502,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        21.5,
+        20,
+        39.5
+      ],
+      "ok": true,
+      "pos": [
+        21.511533653974887,
+        20,
+        39.358504534681515
+      ],
+      "ms": 1360,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        21.5,
+        13,
+        47.7
+      ],
+      "ok": true,
+      "pos": [
+        21.499450053554373,
+        13.299999999999999,
+        47.50968985854674
+      ],
+      "ms": 2156,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        21.5,
+        13,
+        48.5
+      ],
+      "ok": true,
+      "pos": [
+        21.499927635122525,
+        13,
+        48.36968972593967
+      ],
+      "ms": 624,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        21.5,
+        13,
+        47.7
+      ],
+      "ok": true,
+      "pos": [
+        21.5002371348685,
+        13,
+        47.52849672492613
+      ],
+      "ms": 2696,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        21.5,
+        13,
+        48.5
+      ],
+      "ok": true,
+      "pos": [
+        21.50002721691344,
+        13,
+        48.388496699306614
+      ],
+      "ms": 958,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        22.5,
+        13,
+        48.5
+      ],
+      "ok": true,
+      "pos": [
+        22.568405805833564,
+        13,
+        48.507627680738956
+      ],
+      "ms": 962,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        29.5,
+        13,
+        48.5
+      ],
+      "ok": true,
+      "pos": [
+        29.238901052187124,
+        13,
+        48.4957470540397
+      ],
+      "ms": 2044,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        29.5,
+        13,
+        49.5
+      ],
+      "ok": true,
+      "pos": [
+        29.455300871615,
+        13,
+        49.32807578606304
+      ],
+      "ms": 427,
+      "jumps": 0
+    }
+  ],
+  "heads": [
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 37,
+      "hash": "7dc36e555f854518f5c79de0fb2a530d0e8e6d71fd892734707a345e99f761bf"
+    }
+  ],
+  "chromium": "159.0.8154.6",
+  "imported": [
+    {
+      "role": "host",
+      "rev": 36,
+      "content": 3,
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei",
+          "stone": [
+            -22,
+            20,
+            2
+          ]
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        }
+      },
+      "placements": [
+        {
+          "id": "weidenhang",
+          "origin": [
+            -16,
+            19,
+            -16
+          ]
+        },
+        {
+          "id": "stollen",
+          "origin": [
+            4,
+            13,
+            0
+          ]
+        },
+        {
+          "id": "lindhain",
+          "origin": [
+            -21,
+            12,
+            -51
+          ]
+        },
+        {
+          "id": "altwald",
+          "origin": [
+            -42,
+            11,
+            -11
+          ]
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "rev": 36,
+      "content": 3,
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei",
+          "stone": [
+            -22,
+            20,
+            2
+          ]
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        }
+      },
+      "placements": [
+        {
+          "id": "weidenhang",
+          "origin": [
+            -16,
+            19,
+            -16
+          ]
+        },
+        {
+          "id": "stollen",
+          "origin": [
+            4,
+            13,
+            0
+          ]
+        },
+        {
+          "id": "lindhain",
+          "origin": [
+            -21,
+            12,
+            -51
+          ]
+        },
+        {
+          "id": "altwald",
+          "origin": [
+            -42,
+            11,
+            -11
+          ]
+        }
+      ]
+    }
+  ],
+  "error": "keyboard.up: Target page, context or browser has been closed\n    at walkTo (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g/plan/glimmertal/tests/browser/1i-licht-mess.mjs:130:35)\n    at async direct (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g/plan/glimmertal/tests/browser/5i.mjs:152:19)\n    at async walk (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g/plan/glimmertal/tests/browser/5i.mjs:146:3)\n    at async attend (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g/plan/glimmertal/tests/browser/5i.mjs:165:3)\n    at async explore (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g/plan/glimmertal/tests/browser/5i.mjs:222:3)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7g/plan/glimmertal/tests/browser/5i.mjs:284:35"
+}
