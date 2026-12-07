@@ -157,8 +157,11 @@ try {
   const oldCatalog = await fromSnapshot(old, 'content/catalog.js');
   const nextCatalog = await fromSnapshot(next, 'content/catalog.js');
   const expectedRegions = (nextCatalog.REGIONS ?? []).map(({ place }) => place.id);
+  // Ab 0.95 trägt nicht jedes Gebiet ein gleichnamiges Kapitel (Himmelsinseln: finale, folgejahr). Erwartet werden alle Kapitel
+  // des Katalogs, die Gebiete werden über Anker und Ursprung geprüft.
+  const expectedChapters = Object.keys(nextCatalog.STORY_CHAPTERS ?? {});
   metrics.old = { sha: old.sha, version: from, content: oldCatalog.WORLD.content };
-  metrics.updated = { sha: next.sha, version: to, content: nextCatalog.WORLD.content, expectedRegions };
+  metrics.updated = { sha: next.sha, version: to, content: nextCatalog.WORLD.content, expectedRegions, expectedChapters };
   await serve(old);
   await openProfiles(true);
   for (const profile of active) {
@@ -242,7 +245,8 @@ try {
     check.check(`${to}: alte Welt auf Inhaltsstand ${metrics.updated.content} gebracht`, world?.content === metrics.updated.content);
     if (expectedRegions.length) {
       check.check(`${to}: alle neuen Kapitel, Anker und Ortsursprünge liegen in der Offline-Partie vor`,
-        expectedRegions.every((id) => world?.chapters.includes(id) && world.anchoredPlaces.includes(id) && Array.isArray(world.storyPlace[id]?.origin)));
+        expectedChapters.every((id) => world?.chapters.includes(id))
+        && expectedRegions.every((id) => world?.anchoredPlaces.includes(id) && Array.isArray(world.storyPlace[id]?.origin)), JSON.stringify(world?.chapters));
     }
     check.check(`${to}: alte Welt samt Saatwert und bestätigter Blockänderung erhalten`,
       world?.id === edited.worldId && world.seed === edited.seed && world.rev >= edited.rev && world.block === blockId, JSON.stringify(world));
