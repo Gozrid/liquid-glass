@@ -1,0 +1,111 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8042 node plan/glimmertal/tests/browser/1k-u.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a
+Node v26.14.0 · 2026-12-07T16:49:42.562Z
+
+OK   A KEYS: use = KeyQ, thread = KeyT; PLAY_ACTIONS hängt use und thread an die fünf aus 1U — {"use":"KeyQ","thread":"KeyT","extra":["gesture","inventory","photo","suggest","accept","use","thread"]}
+OK   A ohne eingefangenen Zeiger — gesperrt=false
+OK   A frei: Q (gehalten, Wiederholung) → genau einmal use — [["action","use",null]]
+OK   A frei: T (gehalten, Wiederholung) → genau einmal thread — [["action","thread",null]]
+OK   A mit eingefangenen Zeiger — gesperrt=true
+OK   A eingefangen: Q (gehalten, Wiederholung) → genau einmal use — [["action","use",null]]
+OK   A eingefangen: T (gehalten, Wiederholung) → genau einmal thread — [["action","thread",null]]
+OK   A Auslöser aus 1U bleiben (G → gesture, R → accept) — [["action","gesture",null],["action","accept",null]]
+OK   A optionen.off = ["use","thread"]: Q/T/G → ["gesture"] — [["action","gesture",null]]
+OK   A optionen.off = ["use"]: Q/T/G → ["thread","gesture"] — [["action","thread",null],["action","gesture",null]]
+OK   A optionen.off = ["thread"]: Q/T/G → ["use","gesture"] — [["action","use",null],["action","gesture",null]]
+OK   A Editor: Q und T lösen nichts aus, B wechselt weiter die Art — [["action","mode",null]]
+OK   B ohne setStep: keine Schrittanzeige
+OK   B setStep views[0] faden/null: [data-glim-step] data-step, data-role, Zähler, Titel, Text, Bedienung ["T Faden","Q Benutzen"] — {"step":"faden","role":"","control":"both","final":"false","count":"Schritt 1 von 5","title":"Fadenlicht halten","text":"Text aus fadenprobe.js","ctls":[{"act":"thread","name":"Faden","key":"T","touch":false},{"act":"use","name":"Benutzen","key":"Q","touch":false}],"fresh":true,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B views[0] zweimal (neue Objekte): keine Änderung im DOM — erst 10, dann 0 Änderungen
+OK   B views[0] neuer Schritt hebt sich hervor (data-fresh) — {"step":"faden","role":"","control":"both","final":"false","count":"Schritt 1 von 5","title":"Fadenlicht halten","text":"Text aus fadenprobe.js","ctls":[{"act":"thread","name":"Faden","key":"T","touch":false},{"act":"use","name":"Benutzen","key":"Q","touch":false}],"fresh":true,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B setStep views[1] holen/light: [data-glim-step] data-step, data-role, Zähler, Titel, Text, Bedienung ["T Faden"] — {"step":"holen","role":"light","control":"thread","final":"false","count":"Schritt 2 von 5","title":"Saatgut holen","text":"Text für die Halterin","ctls":[{"act":"thread","name":"Faden","key":"T","touch":false}],"fresh":true,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B views[1] zweimal (neue Objekte): keine Änderung im DOM — erst 10, dann 0 Änderungen
+OK   B views[1] neuer Schritt hebt sich hervor (data-fresh) — {"step":"holen","role":"light","control":"thread","final":"false","count":"Schritt 2 von 5","title":"Saatgut holen","text":"Text für die Halterin","ctls":[{"act":"thread","name":"Faden","key":"T","touch":false}],"fresh":true,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B Hervorhebung endet nach gut 2 s — {"step":"holen","role":"light","control":"thread","final":"false","count":"Schritt 2 von 5","title":"Saatgut holen","text":"Text für die Halterin","ctls":[{"act":"thread","name":"Faden","key":"T","touch":false}],"fresh":false,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B setStep views[2] holen/fetch: [data-glim-step] data-step, data-role, Zähler, Titel, Text, Bedienung ["Q Benutzen"] — {"step":"holen","role":"fetch","control":"use","final":"false","count":"Schritt 2 von 5","title":"Saatgut holen","text":"Text für die andere","ctls":[{"act":"use","name":"Benutzen","key":"Q","touch":false}],"fresh":false,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B views[2] zweimal (neue Objekte): keine Änderung im DOM — erst 8, dann 0 Änderungen
+OK   B Rollenwechsel im selben Schritt (holen: light → fetch): Text und Bedienung neu, keine neue Hervorhebung — {"step":"holen","role":"fetch","control":"use","final":"false","count":"Schritt 2 von 5","title":"Saatgut holen","text":"Text für die andere","ctls":[{"act":"use","name":"Benutzen","key":"Q","touch":false}],"fresh":false,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B setStep views[3] frei/null: [data-glim-step] data-step, data-role, Zähler, Titel, Text, Bedienung [] — {"step":"frei","role":"","control":"","final":"true","count":"Hofprobe geschafft","title":"Freies Bauen","text":"Abschlusstext","ctls":[],"fresh":true,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B views[3] zweimal (neue Objekte): keine Änderung im DOM — erst 9, dann 0 Änderungen
+OK   B views[3] neuer Schritt hebt sich hervor (data-fresh) — {"step":"frei","role":"","control":"","final":"true","count":"Hofprobe geschafft","title":"Freies Bauen","text":"Abschlusstext","ctls":[],"fresh":true,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B Abschluss nach 4 s noch sichtbar, ohne Bedienung — {"step":"frei","role":"","control":"","final":"true","count":"Hofprobe geschafft","title":"Freies Bauen","text":"Abschlusstext","ctls":[],"fresh":false,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B Abschluss blendet nach 12 s aus (data-gone, hidden) — {"step":"frei","role":"","control":"","final":"true","count":"Hofprobe geschafft","title":"Freies Bauen","text":"Abschlusstext","ctls":[],"fresh":false,"gone":true,"hidden":true,"opacity":0,"shown":false}
+OK   B ausgeblendeter Abschluss bleibt aus: gleiche view ändert nichts, Rollenwechsel zeigt ihn nicht wieder — {"m1":0,"f":{"step":"frei","role":"light","control":"","final":"true","count":"Hofprobe geschafft","title":"Freies Bauen","text":"Abschlusstext","ctls":[],"fresh":false,"gone":true,"hidden":true,"opacity":0,"shown":false}}
+OK   B setStep(null) entfernt die Anzeige
+OK   B nach null: Schritt erscheint wieder, hervorgehoben — {"step":"faden","role":"","control":"both","final":"false","count":"Schritt 1 von 5","title":"Fadenlicht halten","text":"Text aus fadenprobe.js","ctls":[{"act":"thread","name":"Faden","key":"T","touch":false},{"act":"use","name":"Benutzen","key":"Q","touch":false}],"fresh":true,"gone":false,"hidden":false,"opacity":1,"shown":true}
+OK   B view.control (falls die Schrittfolge es nennt) hat Vorrang: faden ohne Rolle → T Faden — [{"act":"thread","name":"Faden","key":"T","touch":false}]
+OK   B langer Text (120 Zeichen) bricht um, ohne seitlich überzustehen — {"lines":3,"overflowX":false,"width":320}
+OK   B Schrittanzeige verdeckt weder Fadenkreuz, Zielanzeige, Leiste, Uhr, Sicherungsstand noch Meldung (1280 × 800) — {"covers":[],"step":{"l":4.750577926635742,"t":105.75,"r":324.75057792663574,"b":221.96875,"w":320,"h":116.21875},"cross":{"l":627,"t":401,"r":653,"b":427,"w":26,"h":26}}
+OK   B setStatus zeigt verständliche Sätze für locked, no_sight, not_lit, own_thread, not_tillable, not_soil — ["Das geht hier noch nicht – starte die Hofprobe im Startmenü.","Etwas steht im Weg – such dir freie Sicht aufs Ziel.","Zu dunkel – erst muss jemand mit dem Faden hinleuchten.","Du leuchtest selbst – die andere greift zu, während du hältst.","Hier geht kein Beet – such freies Gras ohne etwas darauf.","Säen geht nur auf Ackerboden – grab erst Gras um."]
+OK   B längste neue Meldung (own_thread) passt in eine Zeile — 30 px hoch
+OK   B Leiste: Saat als Symbol in Möhrenfarbe mit Menge, Name aus itemDef — {"sv":{"kind":"item","block":"item.seed.carrot","label":"1: Möhrensaat, 3","count":"3","item":true,"radius":"4px","color":"rgb(226, 146, 64)","w":37},"nameShown":"Möhrensaat"}
+OK   B Leiste: Blöcke bleiben eckige Farbfelder (auch das Saatgutbündel) — [{"kind":"block","block":"block.grass","label":"2: Gras, 12","count":"12","item":false,"radius":"0px","color":null,"w":29},{"kind":"block","block":"block.seeds","label":"3: Saatgutbündel, 1","count":"1","item":false,"radius":"0px","color":null,"w":29}]
+OK   B Zielanzeige: mit Saat „Benutzen · Möhrensaat“, mit Block weiter „Setzen“ — ["Benutzen · Möhrensaat","Setzen · Gras"]
+OK   B Saat mit Menge 0: gedämpft, Zahl 0, „kein Material“ — {"sv":{"kind":"item","block":"item.seed.carrot","label":"1: Möhrensaat, 0","count":"0","item":true,"radius":"4px","color":"rgb(226, 146, 64)","w":37},"aim":"Benutzen · kein Material"}
+OK   B Inventar: Möhrensaat mit Menge, Symbol in Möhrenfarbe, nach den Blöcken — {"name":"Möhrensaat","small":"3 Stück","label":"Möhrensaat, 3 Stück","kind":"item","radius":"8px","color":"rgb(226, 146, 64)","order":["block.grass","block.plank","item.seed.carrot"],"bar":["block:Platz 1: Gras, 12 Stück","block:Platz 2: Holzplanke, 48 Stück",null,null,null,null,null,null,null]}
+OK   B Inventar: Saat auf Platz 3 legen meldet onBar mit der Kennung und zeigt sie als Gegenstand — {"bars":[["block.grass","block.plank","item.seed.carrot",null,null,null,null,null,null]],"bar":["block:Platz 1: Gras, 12 Stück","block:Platz 2: Holzplanke, 48 Stück","item:Platz 3: Möhrensaat, 3 Stück",null,null,null,null,null,null]}
+OK   B Inventar schließt mit Esc wie bisher (onClose einmal, kein menu) — [["invClose"]]
+OK   A–B abgebaut: keine Elemente, keine Lauscher an window und document — {"left":0,"before":["document:pointerdown:capture","window:__playwright_global_listeners_check__","window:auxclick:capture","window:blur","window:click:capture","window:contextmenu:capture","window:dblclick:capture","window:keydown:capture","window:keydown:capture","window:mousedown:capture","window:mousemove:capture","window:mouseup:capture","window:pagehide","window:pointerdown:capture","window:pointerdown:capture","window:pointerup:capture","window:resize","window:touchcancel:capture","window:touchend:capture","window:touchstart:capture"],"after":["document:pointerdown:capture","window:__playwright_global_listeners_check__","window:auxclick:capture","window:blur","window:click:capture","window:contextmenu:capture","window:dblclick:capture","window:keydown:capture","window:keydown:capture","window:mousedown:capture","window:mousemove:capture","window:mouseup:capture","window:pagehide","window:pointerdown:capture","window:pointerdown:capture","window:pointerup:capture","window:resize","window:touchcancel:capture","window:touchend:capture","window:touchstart:capture"]}
+OK   C 1180×820 (quer): Flächen „Benutzen“ und „Faden“ stehen neben den bisherigen — ["accept","break","camera","gesture","inventory","jump","menu","place","suggest","thread","use"]
+OK   C 1180×820 (quer): alle Flächen ≥ 44 × 44 CSS-Pixel — {"accept":"59×59","break":"92×92","camera":"59×59","gesture":"59×59","inventory":"59×59","jump":"83×83","menu":"46×46","place":"92×92","suggest":"59×59","thread":"59×59","use":"59×59"}
+OK   C 1180×820 (quer): Flächen überdecken sich nicht (Rechtecke) — []
+OK   C 1180×820 (quer): keine Fläche über Leiste, Fadenkreuz, Zielanzeige, Meldung, Uhr, Sicherungsstand oder Schrittanzeige — []
+OK   C 1180×820 (quer): alle Flächen ganz im Bild — []
+OK   C 1180×820 (quer): Benutzen und Faden mit dem rechten Daumen erreichbar (≤ 320 px vom Rand, ≤ 50 % der Höhe) — [["use",275,177],["thread",185,266]]
+OK   C 1180×820 (quer): setThread(true) zeigt an der Fläche „Faden“, dass die eigene Figur hält — {"l":965.28125,"t":524.859375,"r":1023.875,"b":583.453125,"w":58.59375,"h":58.59375,"label":"Faden","text":"Faden","on":true,"pressed":"true"}
+OK   C 1180×820 (quer): Schrittanzeige mit 120 Zeichen bricht um und verdeckt weder Fadenkreuz, Leiste, Uhr, Sicherungsstand noch Meldung — {"sc":[],"lay":{"lines":3,"overflowX":false,"width":320},"step":{"l":5.112338066101074,"t":105.75,"r":325.1123380661011,"b":221.96875,"w":320,"h":116.21875}}
+OK   C 1180×820 (quer): Schrittanzeige nennt bei Touch den Flächennamen „Faden“ ohne Taste — [{"act":"thread","name":"Faden","key":null,"touch":true}]
+OK   C 1180×820 (quer): setThread(false) nimmt die Anzeige zurück — {"on":false,"pressed":"false"}
+OK   C 1180×820 (quer): Antippen use: nichts beim Aufsetzen, genau eine Aktion beim Loslassen — [["action","use",null]]
+OK   C 1180×820 (quer): touchscreen.tap use: genau eine Aktion — [["action","use",null]]
+OK   C 1180×820 (quer): Blick ziehen, auf use angesetzt: dreht, löst nichts aus — [] dyaw=0.520
+OK   C 1180×820 (quer): Antippen thread: nichts beim Aufsetzen, genau eine Aktion beim Loslassen — [["action","thread",null]]
+OK   C 1180×820 (quer): touchscreen.tap thread: genau eine Aktion — [["action","thread",null]]
+OK   C 1180×820 (quer): Blick ziehen, auf thread angesetzt: dreht, löst nichts aus — [] dyaw=0.520
+OK   C 1180×820 (quer): off = [use, thread]: keine der beiden Flächen — ["break","place","jump","camera","accept","suggest","inventory","gesture","menu"]
+OK   C 1180×820 (quer): off = [thread]: nur Benutzen — ["break","place","jump","camera","accept","suggest","use","inventory","gesture","menu"]
+OK   C 1180×820 (quer): off = [use]: nur Faden — ["break","place","jump","camera","accept","suggest","thread","inventory","gesture","menu"]
+OK   C 1180×820 (quer): Editor: weder Benutzen noch Faden — ["break","place","up","down","undo","redo","mode","camera","menu"]
+OK   C 820×1180 (hoch): Flächen „Benutzen“ und „Faden“ stehen neben den bisherigen — ["accept","break","camera","gesture","inventory","jump","menu","place","suggest","thread","use"]
+OK   C 820×1180 (hoch): alle Flächen ≥ 44 × 44 CSS-Pixel — {"accept":"60×60","break":"92×92","camera":"60×60","gesture":"60×60","inventory":"60×60","jump":"83×83","menu":"46×46","place":"92×92","suggest":"60×60","thread":"60×60","use":"60×60"}
+OK   C 820×1180 (hoch): Flächen überdecken sich nicht (Rechtecke) — []
+OK   C 820×1180 (hoch): keine Fläche über Leiste, Fadenkreuz, Zielanzeige, Meldung, Uhr, Sicherungsstand oder Schrittanzeige — []
+OK   C 820×1180 (hoch): alle Flächen ganz im Bild — []
+OK   C 820×1180 (hoch): Benutzen und Faden mit dem rechten Daumen erreichbar (≤ 320 px vom Rand, ≤ 50 % der Höhe) — [["use",275,263],["thread",185,353]]
+OK   C 820×1180 (hoch): setThread(true) zeigt an der Fläche „Faden“, dass die eigene Figur hält — {"l":604.5625,"t":797.453125,"r":664.5625,"b":857.453125,"w":60,"h":60,"label":"Faden","text":"Faden","on":true,"pressed":"true"}
+OK   C 820×1180 (hoch): Schrittanzeige mit 120 Zeichen bricht um und verdeckt weder Fadenkreuz, Leiste, Uhr, Sicherungsstand noch Meldung — {"sc":[],"lay":{"lines":3,"overflowX":false,"width":320},"step":{"l":5.290541172027588,"t":105.75,"r":325.2905411720276,"b":221.96875,"w":320,"h":116.21875}}
+OK   C 820×1180 (hoch): Schrittanzeige nennt bei Touch den Flächennamen „Faden“ ohne Taste — [{"act":"thread","name":"Faden","key":null,"touch":true}]
+OK   C 820×1180 (hoch): setThread(false) nimmt die Anzeige zurück — {"on":false,"pressed":"false"}
+OK   C 820×1180 (hoch): Antippen use: nichts beim Aufsetzen, genau eine Aktion beim Loslassen — [["action","use",null]]
+OK   C 820×1180 (hoch): touchscreen.tap use: genau eine Aktion — [["action","use",null]]
+OK   C 820×1180 (hoch): Blick ziehen, auf use angesetzt: dreht, löst nichts aus — [] dyaw=0.520
+OK   C 820×1180 (hoch): Antippen thread: nichts beim Aufsetzen, genau eine Aktion beim Loslassen — [["action","thread",null]]
+OK   C 820×1180 (hoch): touchscreen.tap thread: genau eine Aktion — [["action","thread",null]]
+OK   C 820×1180 (hoch): Blick ziehen, auf thread angesetzt: dreht, löst nichts aus — [] dyaw=0.520
+OK   C 820×1180 (hoch): off = [use, thread]: keine der beiden Flächen — ["break","place","jump","camera","accept","suggest","inventory","gesture","menu"]
+OK   C 820×1180 (hoch): off = [thread]: nur Benutzen — ["break","place","jump","camera","accept","suggest","use","inventory","gesture","menu"]
+OK   C 820×1180 (hoch): off = [use]: nur Faden — ["break","place","jump","camera","accept","suggest","thread","inventory","gesture","menu"]
+OK   C 820×1180 (hoch): Editor: weder Benutzen noch Faden — ["break","place","up","down","undo","redo","mode","camera","menu"]
+OK   C 844×390 (handy): Flächen „Benutzen“ und „Faden“ stehen neben den bisherigen — ["accept","break","camera","gesture","inventory","jump","menu","place","suggest","thread","use"]
+OK   C 844×390 (handy): alle Flächen ≥ 44 × 44 CSS-Pixel — {"accept":"54×54","break":"62×62","camera":"54×54","gesture":"54×54","inventory":"54×54","jump":"56×56","menu":"46×46","place":"62×62","suggest":"54×54","thread":"54×54","use":"54×54"}
+OK   C 844×390 (handy): Flächen überdecken sich nicht (Rechtecke) — []
+OK   C 844×390 (handy): keine Fläche über Leiste, Fadenkreuz, Zielanzeige, Meldung, Uhr, Sicherungsstand oder Schrittanzeige — []
+OK   C 844×390 (handy): alle Flächen ganz im Bild — []
+OK   C 844×390 (handy): Benutzen und Faden mit dem rechten Daumen erreichbar (≤ 320 px vom Rand, ≤ 75 % der Höhe) — [["use",203,126],["thread",131,198]]
+OK   C 844×390 (handy): setThread(true) zeigt an der Fläche „Faden“, dass die eigene Figur hält — {"l":686.171875,"t":164.84375,"r":740.171875,"b":218.84375,"w":54,"h":54,"label":"Faden","text":"Faden","on":true,"pressed":"true"}
+OK   C 844×390 (handy): Schrittanzeige mit 120 Zeichen bricht um und verdeckt weder Fadenkreuz, Leiste, Uhr, Sicherungsstand noch Meldung — {"sc":[],"lay":{"lines":3,"overflowX":false,"width":320},"step":{"l":5.111746311187744,"t":105.75,"r":325.11174631118774,"b":221.96875,"w":320,"h":116.21875}}
+OK   C 844×390 (handy): Schrittanzeige nennt bei Touch den Flächennamen „Faden“ ohne Taste — [{"act":"thread","name":"Faden","key":null,"touch":true}]
+OK   C 844×390 (handy): setThread(false) nimmt die Anzeige zurück — {"on":false,"pressed":"false"}
+OK   C 844×390 (handy): Antippen use: nichts beim Aufsetzen, genau eine Aktion beim Loslassen — [["action","use",null]]
+OK   C 844×390 (handy): touchscreen.tap use: genau eine Aktion — [["action","use",null]]
+OK   C 844×390 (handy): Blick ziehen, auf use angesetzt: dreht, löst nichts aus — [] dyaw=0.520
+OK   C 844×390 (handy): Antippen thread: nichts beim Aufsetzen, genau eine Aktion beim Loslassen — [["action","thread",null]]
+OK   C 844×390 (handy): touchscreen.tap thread: genau eine Aktion — [["action","thread",null]]
+OK   C 844×390 (handy): Blick ziehen, auf thread angesetzt: dreht, löst nichts aus — [] dyaw=0.520
+OK   C 844×390 (handy): off = [use, thread]: keine der beiden Flächen — ["break","place","jump","camera","accept","suggest","inventory","gesture","menu"]
+OK   C 844×390 (handy): off = [thread]: nur Benutzen — ["break","place","jump","camera","accept","suggest","use","inventory","gesture","menu"]
+OK   C 844×390 (handy): off = [use]: nur Faden — ["break","place","jump","camera","accept","suggest","thread","inventory","gesture","menu"]
+OK   C 844×390 (handy): Editor: weder Benutzen noch Faden — ["break","place","up","down","undo","redo","mode","camera","menu"]
+     Bildschirmfotos: schritt-faden-computer.jpg (30 KB), schritt-holen-halterin.jpg (31 KB), schritt-abschluss.jpg (30 KB), schritt-lang-computer.jpg (39 KB), leiste-saat.jpg (30 KB), inventar-saat.jpg (49 KB), touch-quer.jpg (59 KB), touch-hoch.jpg (59 KB), touch-handy.jpg (46 KB)
+Konsole: nichts Unerwartetes
+== 104 bestanden, 0 fehlgeschlagen

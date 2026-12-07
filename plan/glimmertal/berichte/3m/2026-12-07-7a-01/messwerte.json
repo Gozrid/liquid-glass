@@ -1,0 +1,11 @@
+{
+  "verbindung": {
+    "ok": true,
+    "ms": 333
+  },
+  "rollenwechsel": {
+    "ok": true,
+    "ms": 238
+  },
+  "sekunden": 55
+}

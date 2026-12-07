@@ -1,0 +1,41 @@
+OK   Desktop · HUD-Ziel hat mindestens 44 × 44 Pixel
+OK   Desktop · fremde und eigene Zustimmung getrennt
+OK   Desktop · Zustimmung und beide Rufaktionen übergeben die erwarteten Weltaktionen
+OK   Desktop · Karte zeigt den versetzten Stein, beide Figuren und den Wald
+OK   Desktop · Dialog liegt ohne horizontalen Überlauf im Fenster
+OK   Desktop · der Wächter zeigt Trefferzahl und Zug
+OK   Desktop · friedliches Rätsel zeigt abweichende Antworten
+OK   Desktop · Umschalt-Tab bleibt im Dialog
+OK   Desktop · Escape schließt und gibt der HUD-Taste den Fokus zurück
+OK   Desktop · Rückkehr bietet chronologische Wiederholung
+OK   Desktop · Formstab ist nach der Freigabe bedienbar
+OK   Desktop · Formstab kommt als eigener Bedienimpuls an
+OK   Desktop · aktiver Formstab kann abgelegt werden
+OK   Desktop · Abbau entfernt HUD und Tagebuch
+OK   Touch hochkant · HUD-Ziel hat mindestens 44 × 44 Pixel
+OK   Touch hochkant · fremde und eigene Zustimmung getrennt
+OK   Touch hochkant · Zustimmung und beide Rufaktionen übergeben die erwarteten Weltaktionen
+OK   Touch hochkant · Karte zeigt den versetzten Stein, beide Figuren und den Wald
+OK   Touch hochkant · Dialog liegt ohne horizontalen Überlauf im Fenster
+OK   Touch hochkant · der Wächter zeigt Trefferzahl und Zug
+OK   Touch hochkant · friedliches Rätsel zeigt abweichende Antworten
+OK   Touch hochkant · Rückkehr bietet chronologische Wiederholung
+OK   Touch hochkant · Formstab ist nach der Freigabe bedienbar
+OK   Touch hochkant · Formstab kommt als eigener Bedienimpuls an
+OK   Touch hochkant · aktiver Formstab kann abgelegt werden
+OK   Touch hochkant · Abbau entfernt HUD und Tagebuch
+OK   Touch quer · HUD-Ziel hat mindestens 44 × 44 Pixel
+OK   Touch quer · fremde und eigene Zustimmung getrennt
+OK   Touch quer · Zustimmung und beide Rufaktionen übergeben die erwarteten Weltaktionen
+OK   Touch quer · Karte zeigt den versetzten Stein, beide Figuren und den Wald
+OK   Touch quer · Dialog liegt ohne horizontalen Überlauf im Fenster
+OK   Touch quer · der Wächter zeigt Trefferzahl und Zug
+OK   Touch quer · friedliches Rätsel zeigt abweichende Antworten
+OK   Touch quer · Rückkehr bietet chronologische Wiederholung
+OK   Touch quer · Formstab ist nach der Freigabe bedienbar
+OK   Touch quer · Formstab kommt als eigener Bedienimpuls an
+OK   Touch quer · aktiver Formstab kann abgelegt werden
+OK   Touch quer · Abbau entfernt HUD und Tagebuch
+Konsole: nichts Unerwartetes
+== 38 bestanden, 0 fehlgeschlagen
+2026-12-07-02

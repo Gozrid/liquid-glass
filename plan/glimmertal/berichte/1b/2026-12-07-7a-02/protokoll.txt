@@ -1,0 +1,51 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a GLIMMER_URL=http://127.0.0.1:8042 node plan/glimmertal/tests/browser/1b.mjs
+Testseite: http://127.0.0.1:8042/plan/glimmertal/tests/browser/pages/1b.html
+Node v26.14.0 · 2026-12-07T17:45:39.471Z
+
+OK   1 Ursprung: hashAt des Speichers stimmt für jede Revision mit dem nachgerechneten Stand
+OK   1 Ursprung: Welt A Journal hinter dem Kopf (Kopf 0, rev 30), Welt B Kopf 10 bestätigt, rev 15, Figur gebunden
+OK   1 Export ohne übergebene Datenbank: Abschnitt glimmer, Fassung 1, db 2, 2 Welten, 3 Stände, 45 Deltas, 1 Entwurf — 649078 Bytes, 9.7 ms
+OK   1 Export liest, ohne zu schreiben (Bestand davor und danach gleich)
+OK   1 Abschnitt übersteht JSON.stringify/JSON.parse
+OK   3 frisches Profil: Export liefert einen leeren Abschnitt — {"app":"glimmer","version":1,"db":2,"date":"string","worlds":[],"snapshots":[],"events":[],"drafts":[]}
+OK   3 frisches Profil: keine Datenbank angelegt — []
+OK   2 frisches Profil: vorher keine Datenbank, Einspielen meldet 2 Welten und 1 Entwurf — 55.8 ms
+OK   2 Weltliste gleich: Name, Kopf, rev, bestätigter Kopf, Speicherzeit, actorId — [["Bestätigter Hof",15,10,10,"p-5k346q1q0v386p"],["Journalhof",30,0,null,null]]
+OK   2 Welt A: Fingerabdruck an rev 30 wie im Ursprung — 1bce361f393d
+OK   2 Welt A: bestätigter Kopf und actorId wie im Ursprung — null · null
+OK   2 Welt A: hashAt(0…30) und deltas(0, 30) wie im Ursprung
+OK   2 Welt B: Fingerabdruck an rev 15 wie im Ursprung — c519340db569
+OK   2 Welt B: bestätigter Kopf und actorId wie im Ursprung — {"worldId":"w-0f2i006f00363y","rev":10,"hash":"4fe7b76f65fd54513d77a1adf863369f54993e91477916bc88bfe52fd0e4d49d"} · p-5k346q1q0v386p
+OK   2 Welt B: hashAt(0…15) und deltas(0, 15) wie im Ursprung
+OK   2 Entwurf gleich (loadDraft)
+OK   2 erneuter Export vor dem Öffnen ergibt denselben Abschnitt (bis auf date)
+OK   M Mustersicherung backup-v1: Prüfung nennt die erwarteten Fingerabdrücke
+OK   M Mustersicherung eingespielt und geöffnet: Fingerabdruck, rev, actorId, bestätigter Kopf je Welt — [["Musterwiese",15,"46ec571db1e8"],["Musterhof",52,"ee41fb7e5c52"]]
+OK   M Mustersicherung: hashAt der Welt B an 0, 5, 12 und der Entwurf
+OK   4 beschädigt (kein Abschnitt (app)) → BackupError not_section, Bestand bytegleich — not_section · app: not_glimmer · „Der Abschnitt gehört nicht zu Glimmertal (app "notizen").“
+OK   4 beschädigt (zu neu (version 2)) → BackupError too_new, Bestand bytegleich — too_new · version: too_new · „Die Sicherung stammt von einer neueren Glimmertal-Fassung (Abschnitt 2, lesbar bis 1). Bitte zuerst Glimmertal aktualisieren.“
+OK   4 beschädigt (zu neu (db 3)) → BackupError too_new, Bestand bytegleich — too_new · db: too_new · „Die Sicherung stammt von einer neueren Glimmertal-Fassung (Speicherfassung 3, lesbar bis 2). Bitte zuerst Glimmertal aktualisieren.“
+OK   4 beschädigt (Liste fehlt) → BackupError not_section, Bestand bytegleich — not_section · events: missing_field · „Dem Glimmertal-Abschnitt fehlt das Feld „events“.“
+OK   4 beschädigt (falscher Fingerabdruck) → BackupError bad_history, Bestand bytegleich — bad_history · snapshots[1].hash: hash_mismatch · „Der Verlauf der Welt „Bestätigter Hof“ ist beschädigt: Der Stand bei Revision 10 hat einen anderen Fingerabdruck (cfb6762d… statt 4fe7b76f…).“
+OK   4 beschädigt (Lücke im Journal) → BackupError bad_history, Bestand bytegleich — bad_history · worlds[1].rev: gap · „Der Verlauf der Welt „Journalhof“ ist beschädigt: Im Journal fehlt Revision 17 (Journal 1 bis 30).“
+OK   4 beschädigt (fehlender Stand am Kopf) → BackupError bad_history, Bestand bytegleich — bad_history · worlds[0].head: missing_state · „Der Verlauf der Welt „Bestätigter Hof“ ist beschädigt: Der vollständige Stand am Kopf (Revision 10) fehlt.“
+OK   4 beschädigt (Journal über die Revision hinaus) → BackupError bad_history, Bestand bytegleich — bad_history · events[45]: beyond_rev · „Der Verlauf der Welt „Journalhof“ ist beschädigt: Das Journal reicht über die letzte Revision 30 hinaus (31).“
+OK   4 beschädigt (unbekannte Figur) → BackupError bad_actor, Bestand bytegleich — bad_actor · worlds[0].actorId: unknown_actor · „Die Figurenzuordnung der Welt „Bestätigter Hof“ nennt eine Figur, die es in der Welt nicht gibt („p-fremdefigur01“).“
+OK   4 beschädigt (ungültiger Entwurf) → BackupError bad_place, Bestand bytegleich — bad_place · drafts[0].place.palette[0]: air_first · „Der Entwurf „test.entwurf“ ist ungültig (palette[0]: air_first).“
+OK   4 beschädigt (unbekannter Block in einem Stand) → BackupError bad_world, Bestand bytegleich — bad_world · snapshots[2].state.blockEdits[0].blockId: unknown_block · „Der Stand bei Revision 0 der Welt „Journalhof“ ist ungültig (blockEdits[0].blockId: unknown_block).“
+OK   4 beschädigt (Weltdatensatz ohne stamp) → BackupError bad_world, Bestand bytegleich — bad_world · worlds[0].stamp: missing_field · „Weltdatensatz „w-0f2i006f00363y“ der Sicherung ist ungültig: Feld „stamp“ fehlt.“
+OK   4 danach ladbar: drei Welten, Welt B mit dem Fingerabdruck des Ursprungs — ["Bestätigter Hof","Eigener Hof","Journalhof"]
+OK   5 Abbruch (request) → BackupError write, alter Bestand bleibt — write · aborted · „Einspielen der Glimmertal-Daten ist gescheitert, es wurde nichts geändert (add auf „events“ gescheitert, Transaktion abgebrochen, nichts übernommen (ConstraintError: Key already exists in the object store.).).“
+OK   5 Abbruch (throw) → BackupError write, alter Bestand bleibt — write · Error · „Einspielen der Glimmertal-Daten ist gescheitert, es wurde nichts geändert (Absichtlicher Abbruch nach dem Schreiben).“
+OK   5 Abbruch (abort) → BackupError write, alter Bestand bleibt — write · aborted · „Einspielen der Glimmertal-Daten ist gescheitert, es wurde nichts geändert (Transaktion abgebrochen, nichts übernommen (auf Wunsch).).“
+OK   5 danach ladbar mit dem Fingerabdruck des Ursprungs
+OK   6 Einspielen neben offenem Speicher gelingt, stamp der Welt steigt — stamp 5 → 6
+OK   6 nächstes flush des offenen Speichers → conflict, status().error nennt es — Ein anderes Fenster hat die Welt „Bestätigter Hof“ inzwischen gespeichert (Revision 15, hier 15). Hier wurde nichts geschrieben, bitte die Welt neu öffnen.
+OK   6 auch put und confirm → conflict; die entfernte Welt → conflict — conflict · conflict · Die Welt wurde in einem anderen Fenster gelöscht. Hier wurde nichts geschrieben.
+OK   6 der offene Speicher hat nichts überschrieben, Stand des Abschnitts ladbar
+OK   7 leerer Abschnitt leert den Bestand (Welten, Stände, Journal, Entwürfe) — [[],[],[],[]]
+OK   8 Welt mit 20 000 Blockänderungen gesichert, geprüft, eingespielt, Fingerabdruck gleich — {"worlds":1,"snapshots":2,"full":2,"events":400}
+     Messwerte (Median aus 3, ms): Export 17.9 · JSON.stringify 2.2 · Prüfung 87 · Einspielen (mit Prüfung) 104.2 · Abschnitt 2355541 Bytes
+     Kleiner Abschnitt (2 Welten, 1 Entwurf): Export 9.7 ms, Einspielen im frischen Profil 55.8 ms, 649078 Bytes
+Konsole: nichts Unerwartetes
+== 43 bestanden, 0 fehlgeschlagen

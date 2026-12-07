@@ -1,0 +1,43 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8042 node plan/glimmertal/tests/browser/4g.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a · HEAD 24d784f
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 headless
+OK   friedlich · Startet am Landeplatz
+OK   friedlich · Nach Zustimmung beider erscheint der Glimmerfaden
+OK   friedlich · Faden ist gemeinsam freigeschaltet
+OK   friedlich · Echter Dorfauftrag abgeschlossen
+OK   friedlich · Prolog abgeschlossen und Altwald freigegeben
+OK   friedlich · Beide rufen den eingelassenen Stein zu einem freien Platz
+OK   friedlich · Einmauerung bleibt als Steinblock erhalten
+OK   friedlich · Brückenreparatur ist das nächste Ziel
+OK   friedlich · Vorzeitiger Schreinbesuch gibt den Formstab nicht frei
+OK   friedlich · Brücke hergestellt, Schrein ist das nächste Ziel
+OK   friedlich · Planken erschienen in der Brückenlücke
+OK   friedlich · Wurzelwächter erreicht
+OK   friedlich · Abweichende Entscheidungen lassen das Rätsel offen
+OK   friedlich · Unterbrechung erhält Revision, Figuren und Einzelwahlen
+OK   friedlich · Nur der Wächterabschluss öffnet die gemeinsame Annahme
+OK   friedlich · Einzelne Zustimmung gibt den Formstab nicht frei
+OK   friedlich · Formstab ist gemeinsam freigegeben
+OK   friedlich · Wiederholte Zustimmung erzeugt keine neue Revision
+OK   friedlich · Gabe erscheint genau einmal im Kapitelabschluss
+OK   friedlich · Neuladen nach Freigabe ergibt denselben Stand
+OK   abwechselnd · Startet am Landeplatz
+OK   abwechselnd · Nach Zustimmung beider erscheint der Glimmerfaden
+OK   abwechselnd · Faden ist gemeinsam freigeschaltet
+OK   abwechselnd · Echter Dorfauftrag abgeschlossen
+OK   abwechselnd · Prolog abgeschlossen und Altwald freigegeben
+OK   abwechselnd · Brückenreparatur ist das nächste Ziel
+OK   abwechselnd · Auf dem selbst gebauten Weg bleibt das Ziel die Brücke
+OK   abwechselnd · Vorzeitiger Schreinbesuch gibt den Formstab nicht frei
+OK   abwechselnd · Brücke hergestellt, Schrein ist das nächste Ziel
+OK   abwechselnd · Planken erschienen in der Brückenlücke
+OK   abwechselnd · Eigene Steinblöcke bleiben bei der Reparatur erhalten
+OK   abwechselnd · Wurzelwächter erreicht
+OK   abwechselnd · Nur der Wächterabschluss öffnet die gemeinsame Annahme
+OK   abwechselnd · Einzelne Zustimmung gibt den Formstab nicht frei
+OK   abwechselnd · Formstab ist gemeinsam freigegeben
+OK   abwechselnd · Wiederholte Zustimmung erzeugt keine neue Revision
+OK   abwechselnd · Gabe erscheint genau einmal im Kapitelabschluss
+OK   abwechselnd · Neuladen nach Freigabe ergibt denselben Stand
+Konsole: nichts Unerwartetes
+== 38 bestanden, 0 fehlgeschlagen

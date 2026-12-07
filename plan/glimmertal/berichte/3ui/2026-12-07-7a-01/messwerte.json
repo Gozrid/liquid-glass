@@ -1,0 +1,16 @@
+{
+  "aufruf": "node plan/glimmertal/tests/browser/3ui.mjs",
+  "adresse": "http://127.0.0.1:8042",
+  "node": "v26.14.0",
+  "plattform": "darwin arm64",
+  "profile": {
+    "desktop": {
+      "width": 1440,
+      "height": 900,
+      "hasTouch": false,
+      "version": "0.95",
+      "chromium": "159.0.8154.6"
+    }
+  },
+  "messungen": []
+}

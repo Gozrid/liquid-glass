@@ -1,0 +1,10 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8042 node plan/glimmertal/tests/browser/4p.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a · HEAD 24d784f
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 headless
+OK   lindhain · gleicher Altwald auf beiden Profilen, Hofbestände erhalten
+OK   lindhain · erneutes Öffnen findet gespeicherten Altwald ohne zweite Inhaltsrevision
+OK   stall · gleicher Altwald auf beiden Profilen, Hofbestände erhalten
+OK   stall · erneutes Öffnen findet gespeicherten Altwald ohne zweite Inhaltsrevision
+OK   stall · vollständiger Prolog mit Dorfauftrag schaltet Altwald frei, Stall und Figurennamen bleiben
+Konsole: nichts Unerwartetes
+== 5 bestanden, 0 fehlgeschlagen

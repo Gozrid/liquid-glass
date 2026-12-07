@@ -1,0 +1,33 @@
+{
+  "rundgang": {
+    "pos": [
+      -0.5,
+      20,
+      -26.992240000000002
+    ],
+    "yaw": 3.141592653589793,
+    "pitch": 0,
+    "onGround": true,
+    "camera": "shoulder",
+    "eye": [
+      -0.5,
+      21.62,
+      -26.992240000000002
+    ]
+  },
+  "verbindung": {
+    "ok": true,
+    "ms": 334
+  },
+  "einkauf": {
+    "item": "item.seed.carrot",
+    "coinsBefore": 100,
+    "coinsAfter": 90,
+    "amount": 7
+  },
+  "rollenwechsel": {
+    "ok": true,
+    "ms": 240
+  },
+  "sekunden": 27
+}

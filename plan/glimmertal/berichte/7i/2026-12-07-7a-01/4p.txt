@@ -1,0 +1,8 @@
+FAIL Migration in der App — AssertionError [ERR_ASSERTION]: lindhain · einmalige Inhaltsrevision
+
+13 !== 11
+
+    at play (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a/plan/glimmertal/tests/browser/4p.mjs:124:10)
+    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7a/plan/glimmertal/tests/browser/4p.mjs:150:35
+Konsole: nichts Unerwartetes
+== 0 bestanden, 1 fehlgeschlagen

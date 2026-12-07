@@ -1,0 +1,25 @@
+{
+  "start": "2026-12-07T18:35:04.100282+01:00",
+  "system": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "node": "v26.14.0",
+  "commit": "24d784fef368cd864a43346eb15c16014d4af96e",
+  "url": "http://127.0.0.1:8042",
+  "pruefungen": {
+    "2i-hof": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2i-hof.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 169.8
+    },
+    "2r": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2r.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 27.1
+    }
+  }
+}

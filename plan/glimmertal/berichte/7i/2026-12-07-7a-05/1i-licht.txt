@@ -1,0 +1,84 @@
+OK   A und B: Glimmertal aus dem Store geladen und geöffnet
+OK   A legt die Welt „Lichtprobe“ an, B tritt bei, beide spielen — 396 ms
+OK   gleicher Stand nach dem Abgleich
+OK   beide: Welt aufgebaut (Worker, alle Teilstücke) — 576 Teilstücke, 53299 Dreiecke
+OK   Hofweg, Tor und Probestollen liegen in der Welt — block.stone,block.stone,block.plank,block.air,block.stone,block.air
+     Grafik: ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+OK   B geht als Gast mit der W-Taste aus dem Bild (Gastgeberin rechnet) — 1943 ms, bei 4.35, 20.00, -3.47
+OK   Uhr auf Mitternacht gestellt: Partie zeigt Tag 1, 00:0x — 00:00
+OK   HUD zeigt Uhrzeit, Tag und Nacht (Mondsymbol) — 00:00Tag 1 · Nacht, 00:00 Uhr, Tag 1
+OK   P1 vor der Haustür (path.start): A geht mit der W-Taste dorthin und steht auf dem Weg — 1.1 s, 0 Sprünge, bei -1.52, 20.00, -4.22, darunter block.stone
+OK   P1: Messpunkte auf Weg und Wiese im Bild, nicht von Figuren oder Schrittzielen verdeckt — Ich-Sicht 2/3/4 Blöcke voraus, Schulter 2/3/4; verdeckt: wieseR3 wieseR4 wieseR6 wieseR8 wieseR11
+OK   P1: Weg und Wiese nachts unterscheidbar (Farbabstand ≥ 15, Ich-Sicht bis 6 Blöcke) — 2: Weg (40, 37, 50) / Wiese (27, 52, 27) ΔE 30.5 · 3: Weg (32, 37, 50) / Wiese (25, 52, 27) ΔE 28.5 · 4: Weg (31, 36, 48) / Wiese (25, 52, 27) ΔE 27.4
+OK   P1: auch weiter voraus und in der Schulterkamera unterscheidbar (Farbabstand ≥ 10) — 2:30.5 3:28.5 4:27.4 2:30.1 3:27.4 4:26.7
+OK   P1: nichts ist schwarz (Weg und Wiese Helligkeit ≥ 15, < 0,5 % fast schwarze Pixel) — Helligkeit min 34.6, schwarz 0.00 / 0.00 %
+OK   P1: Himmel zeigt Nacht (skyAt: Sterne, Mond, keine Sonne, Licht 0,4) und Sterne im Bild — 00:05: 85 Sternpixel nachts, 0 mittags
+OK   P1: mittags an denselben Punkten mindestens doppelt so hell, Weg und Wiese weiter unterscheidbar — 12:00 Tag 4: Verhältnis Mittag/Nacht 3.1 3.2 3.2 3.1 3.2 3.2
+OK   P1: Schulterkamera dicht am Kopf: eigene Figur ausgeblendet — Kamera 0.88 vom Kopf, Figur ausgeblendet
+OK   P1: HUD nachts mit Mond, mittags ohne — 00:05Tag 1 → 12:02Tag 4
+OK   P2 am Wegknick: A geht mit der W-Taste dorthin und steht auf dem Weg — 1.7 s, 0 Sprünge, bei -1.50, 20.00, 1.37, darunter block.stone
+OK   P2: Messpunkte auf Weg und Wiese im Bild, nicht von Figuren oder Schrittzielen verdeckt — Ich-Sicht 2/3/4/6/8/11 Blöcke voraus, Schulter 11; verdeckt: weg2 weg3 wieseL3 weg4 wieseL4 weg6 wieseL6 weg8 wieseL8
+OK   P2: Weg und Wiese nachts unterscheidbar (Farbabstand ≥ 15, Ich-Sicht bis 6 Blöcke) — 2: Weg (38, 38, 51) / Wiese (25, 52, 27) ΔE 31 · 3: Weg (31, 37, 50) / Wiese (29, 54, 27) ΔE 28.3 · 4: Weg (30, 36, 48) / Wiese (26, 51, 26) ΔE 27.1 · 6: Weg (32, 38, 51) / Wiese (27, 53, 30) ΔE 26.7
+OK   P2: auch weiter voraus und in der Schulterkamera unterscheidbar (Farbabstand ≥ 10) — 2:31 3:28.3 4:27.1 6:26.7 8:29.8 11:30.1 11:28.8
+OK   P2: nichts ist schwarz (Weg und Wiese Helligkeit ≥ 15, < 0,5 % fast schwarze Pixel) — Helligkeit min 35.6, schwarz 0.00 / 0.00 %
+OK   P2: Himmel zeigt Nacht (skyAt: Sterne, Mond, keine Sonne, Licht 0,4) und Sterne im Bild — 00:06: 183 Sternpixel nachts, 0 mittags
+OK   P2: mittags an denselben Punkten mindestens doppelt so hell, Weg und Wiese weiter unterscheidbar — 12:00 Tag 5: Verhältnis Mittag/Nacht 3.1 3.2 3.2 3.2 3.2 3.2 3.2
+OK   P2: Schulterkamera frei: eigene Figur im Bild — Kamera 3.35 vom Kopf, Figur gezeichnet
+OK   P2: HUD nachts mit Mond, mittags ohne — 00:06Tag 4 → 12:02Tag 5
+OK   P3 Wegmitte: A geht mit der W-Taste dorthin und steht auf dem Weg — 2.6 s, 0 Sprünge, bei 6.24, 20.00, 1.50, darunter block.stone
+OK   P3: Messpunkte auf Weg und Wiese im Bild, nicht von Figuren oder Schrittzielen verdeckt — Ich-Sicht 2/3/4/6/8/11 Blöcke voraus, Schulter 11; verdeckt: weg2 weg3 wieseL3 weg4 wieseL4 weg6 wieseL6 weg8 wieseL8
+OK   P3: Weg und Wiese nachts unterscheidbar (Farbabstand ≥ 15, Ich-Sicht bis 6 Blöcke) — 2: Weg (36, 38, 51) / Wiese (25, 52, 27) ΔE 30.2 · 3: Weg (31, 37, 50) / Wiese (25, 51, 26) ΔE 28.4 · 4: Weg (31, 37, 50) / Wiese (25, 51, 26) ΔE 28.1 · 6: Weg (33, 38, 51) / Wiese (28, 54, 31) ΔE 26
+OK   P3: auch weiter voraus und in der Schulterkamera unterscheidbar (Farbabstand ≥ 10) — 2:30.2 3:28.4 4:28.1 6:26 8:28.7 11:23.2 11:29.7
+OK   P3: nichts ist schwarz (Weg und Wiese Helligkeit ≥ 15, < 0,5 % fast schwarze Pixel) — Helligkeit min 35.9, schwarz 0.00 / 0.00 %
+OK   P3: Himmel zeigt Nacht (skyAt: Sterne, Mond, keine Sonne, Licht 0,4) und Sterne im Bild — 00:06: 176 Sternpixel nachts, 0 mittags
+OK   P3: mittags an denselben Punkten mindestens doppelt so hell, Weg und Wiese weiter unterscheidbar — 12:00 Tag 6: Verhältnis Mittag/Nacht 3.1 3.2 3.2 3.2 3.2 3.2 3.2
+OK   P3: Schulterkamera frei: eigene Figur im Bild — Kamera 3.35 vom Kopf, Figur gezeichnet
+OK   P3: HUD nachts mit Mond, mittags ohne — 00:06Tag 5 → 12:02Tag 6
+OK   P4 Wegende (path.end) vor dem Stollentor: A geht mit der W-Taste dorthin und steht auf dem Weg — 2.4 s, 0 Sprünge, bei 15.27, 20.00, 1.50, darunter block.stone
+OK   P4: Messpunkte auf Weg und Wiese im Bild, nicht von Figuren oder Schrittzielen verdeckt — Ich-Sicht 2 Blöcke voraus, Schulter ; verdeckt: weg2 wieseL3 wieseL4 wieseL6 wieseL8
+OK   P4: Weg und Wiese nachts unterscheidbar (Farbabstand ≥ 15, Ich-Sicht bis 6 Blöcke) — 2: Weg (37, 38, 51) / Wiese (24, 47, 24) ΔE 30.5
+OK   P4: auch weiter voraus und in der Schulterkamera unterscheidbar (Farbabstand ≥ 10) — 2:30.5
+OK   P4: nichts ist schwarz (Weg und Wiese Helligkeit ≥ 15, < 0,5 % fast schwarze Pixel) — Helligkeit min 38.4, schwarz 0.00 / 0.00 %
+OK   P4: Himmel zeigt Nacht (skyAt: Sterne, Mond, keine Sonne, Licht 0,4) und Sterne im Bild — 00:06: 225 Sternpixel nachts, 0 mittags
+OK   P4: mittags an denselben Punkten mindestens doppelt so hell, Weg und Wiese weiter unterscheidbar — 12:00 Tag 7: Verhältnis Mittag/Nacht 3.1
+OK   P4: Schulterkamera frei: eigene Figur im Bild — Kamera 3.35 vom Kopf, Figur gezeichnet
+OK   P4: HUD nachts mit Mond, mittags ohne — 00:06Tag 6 → 12:02Tag 7
+OK   A geht durch das Tor die Treppe hinab in den Südgang (W-Taste) — 6.1 s, 0 Sprünge, bei 25.99, 13.00, 9.30
+OK   Südgang ab z 9: Lichtfeld meldet an der Figur und bis zur Biegung { sky: 0, local: 0 } — Füße {"sky":0,"local":0}, Kopf {"sky":0,"local":0}
+     Himmelslicht im Südgang am Fuß der Treppe: z 3: 5/4, z 5: 3/2, z 7: 1/0, z 8: 0/0
+OK   T1: Zielrahmen liegt in Ich-Sicht und Schulterkamera um das Fadenkreuz (derselbe Block) — Block 25,13,13, Rahmen 549,258,671,388 / 549,279,615,355, Mitte 550,313
+OK   T1 Südgang, Ich-Sicht: Boden und Wände in Griffweite heller als Schwarz (Helligkeit ≥ 12) — boden1 36.5 · boden2 28.5 · wandO 31.1 · wandW 32.7 · wandS 22.1
+OK   T1 Südgang, Schulterkamera: dasselbe, soweit nicht von der Figur verdeckt — wandW 33.5
+OK   A geht um die Biegung in den Westgang über die Teilstückgrenze x 16 — 16.55, 13.00, 11.50
+OK   Westgang und Biegung: Lichtfeld überall { sky: 0, local: 0 } — []
+OK   T2 ohne Laterne: Boden und Wand in Griffweite (2 bis 4 Blöcke) erkennbar, Helligkeit ≥ 12 — boden3 29 (33, 29, 22) · boden4 20 (22, 20, 20) · wandN 19.2 (22, 19, 15) · wandS 19.8 (23, 20, 15)
+OK   T2 ohne Laterne: Griffweite deutlich heller als die Tiefe (≥ 1,25-fach und ≥ 4 Stufen) — Griffweite 22, Biegung 16.9
+OK   T2 ohne Laterne: Boden und Wand voneinander unterscheidbar (Farbabstand ≥ 4) — Boden/Wand ΔE 16.2 und 5.4
+OK   T2 ohne Laterne: die Biegung 9 bis 11 Blöcke voraus ist dunkel (Helligkeit ≤ 22, nicht schwarz) — Biegung 16.9
+OK   T2: Licht steht still (drei Bilder, Schwankung an der Biegung ≤ 1,5) — 0
+OK   T2 Schulterkamera ohne Laterne: Biegung im Bild und dunkel — Biegung 16, verdeckt: boden3 wandN biegungWand
+OK   Taste 4 wählt die Laterne, sie leuchtet in der Hand (Punktlicht Radius 14) — {"pos":[16.548996225372292,14.15,11.50114227556716],"radius":14,"strength":1}
+OK   Laterne in der Hand: Biegung deutlich heller (≥ 2-fach und ≥ +15) — 16.9 → 39.8
+OK   Laterne in der Hand: auch in der Schulterkamera heller (≥ 1,8-fach) — 16 → 39.2
+OK   Laterne in der Hand: Licht steht still (Schwankung ≤ 1,5) — 0
+OK   A zielt an die Decke: Zielblock und freie Zelle darunter in Reichweite — {"hit":[20,16,11],"adjacent":[20,15,11],"blockId":"block.stone","canPlace":true}
+OK   Rechtsklick setzt die Laterne, Material nimmt ab, B sieht sie — Laternen 4 → 3
+OK   gesetzte Laterne: Lichtfeld an der Biegung meldet lokales Licht > 0 (A und B gleich) — {"boden":{"sky":0,"local":7},"ecke":{"sky":0,"local":5},"wand":{"sky":0,"local":7}}
+OK   gesetzte Laterne (Planke in der Hand): Biegung im Bild sichtbar heller (≥ 1,5-fach und ≥ +10) — 16.9 → 57.1, Punktlichter 1
+OK   gesetzte Laterne: auch in der Schulterkamera — 16 → 55.6
+OK   Laterne abgebaut (Linksklick): zurück im Material, Lichtfeld an der Biegung wieder 0 — Laternen 4, Feld {"sky":0,"local":0}
+OK   nach dem Abbauen ist die Biegung wieder dunkel (wie vorher ±2) — 16.9 / 16.9
+OK   B geht als Gast den Weg durch das Tor bis neben A in den Westgang — 16.4 s, 0 Sprünge, bei 16.76, 13.00, 12.50
+OK   A: B steht neben A außerhalb des Bilds, Biegung dunkel wie vorher (±3) — 16.9
+OK   A erfährt, dass B die Laterne hält, und zeichnet ihr Licht an B — {"pos":[16.76365244412107,14.15,12.499687568414851],"radius":14,"strength":1}
+OK   Laterne in der Hand von B: Biegung im Bild von A deutlich heller (≥ 2-fach und ≥ +15) — 16.9 → 41.6
+OK   Licht von B steht im Bild von A still (Schwankung ≤ 1,5) — 0
+OK   B sieht im eigenen Bild (Ich-Sicht) die Biegung hell — Ich 41.9, Schulter von der Figur verdeckt
+OK   B setzt ihre Laterne per Rechtsklick an die Decke, beide sehen sie, B hat eine weniger
+OK   Lichtfeld an der Biegung auf beiden Geräten gleich und > 0 — {"boden":{"sky":0,"local":6},"ecke":{"sky":0,"local":6},"wand":{"sky":0,"local":6}}
+OK   gesetzte Laterne von B leuchtet im Bild von A (≥ 1,5-fach, keine Hand-Laterne) — 16.9 → 56.1
+OK   … und im Bild von B (Ich-Sicht) — Ich 56.6, Schulter von der Figur verdeckt
+OK   beide Stände haben denselben Fingerabdruck (Revision und Hash des bestätigten Stands) — Rev 28, 799273b15e548c11…
+Konsole: nichts Unerwartetes
+== 79 bestanden, 0 fehlgeschlagen
+Lauf 2026-12-07-03: plan/glimmertal/berichte/1i-licht/2026-12-07-7a-02
