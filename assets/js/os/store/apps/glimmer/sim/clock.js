@@ -7,17 +7,36 @@
 // oder eines Systems (sim/actions.js).
 //
 // Uhr (technik.md 9.4)
-//   TICKS_PER_MINUTE = 14 · DAY_START = 360 (06:00) · DAY_MINUTES = 1200 (bis 02:00) · DAY_TICKS = 16800
-//   timeOf(tick) → { day, minute, hour, min, label, phase }
+//   TICKS_PER_MINUTE = 14 · DAY_START = 360 (06:00) · DAY_MINUTES = 1200 (bis 02:00) · DAY_TICKS = 16800   (Tageslänge 14)
+//   timeOf(tick, dayLength = 14) → { day, minute, hour, min, label, phase }
 //     day ab 1 · minute 360…1559 seit Mitternacht des Tagesbeginns (01:59 ist 1559) · hour 0…23 · min 0…59
 //     label 'HH:MM' · phase 0…1 Anteil des Spieltags. Tick 0 ist Tag 1 um 06:00, nach 01:59 folgt 06:00 des nächsten Tags.
-//   tickAt(day, hour, min = 0) → tick      Umkehrung; 00:00 bis 01:59 gehören zum Spieltag davor, 02:00 ist sein Ende und
-//                                          derselbe Schritt wie 06:00 des nächsten Tags. 02:01 bis 05:59 und andere
-//                                          ungültige Angaben werfen RangeError.
+//   tickAt(day, hour, min = 0, dayLength = 14) → tick      Umkehrung; 00:00 bis 01:59 gehören zum Spieltag davor, 02:00 ist
+//                                          sein Ende und derselbe Schritt wie 06:00 des nächsten Tags. 02:01 bis 05:59 und
+//                                          andere ungültige Angaben werfen RangeError.
+//
+// Tageslänge (technik.md 16.6, 7N)
+//   DAY_LENGTHS = [10, 14, 20] · DEFAULT_DAY_LENGTH = 14   Minuten echter Zeit je Spieltag bei 20 Schritten je Sekunde
+//   Die Simulation läuft immer mit 20 Schritten je Sekunde (WORLD.config.tickRate). Die Tageslänge ändert nur, wie viele
+//   Schritte eine Spielminute dauert: ticksPerMinute = dayLength (10, 14 oder 20), dayTicks = 1200 · dayLength. Bewegung der
+//   Figuren bleibt je Schritt gleich schnell. Wachstum (Tage), Tageswege und Feste (Spielzeit) folgen der Spieluhr.
+//   dayLengthOf(source) → 10 | 14 | 20     source = Zwischenstand oder Datensätze. Liest records.world.info.dayLength;
+//                                          fehlt der Wert oder ist er unbekannt (ältere Welt), gilt 14.
+//   clockFor(dayLength) → { dayLength, ticksPerMinute, dayTicks, timeOf(tick), tickAt(day, hour, min), minuteAt(tick, part) }
+//                                          eingefroren. minuteAt(tick, part = 0) → Uhrzeit in Spielminuten seit Mitternacht für
+//                                          den Himmel (skyAt): DAY_START + ((tick % dayTicks) + part) / ticksPerMinute, part 0…1
+//                                          ist der Anteil bis zum nächsten Schritt (wie bisher in play.js).
+//   applyDayLength(checkpoint, dayLength) → checkpoint   für eine neue Welt: schreibt records.world.info.dayLength, außer
+//                                          bei 14 (dann bleibt die Welt Byte für Byte wie bisher). Unbekannte Werte: RangeError.
+//   Festlegung: Die Tageslänge gilt für die ganze Welt und ändert sich nach dem Anlegen nicht. Datensätze halten Schritte
+//   (rest.tick, field.tilled, villageTalk.tick …), und der Spieltag folgt aus dem Schritt. Eine spätere Änderung würde den
+//   Kalender springen lassen (Schritt 100 000 ist bei 14 Tag 6, bei 10 Tag 9, bei 20 Tag 5), Feste und Bestellungen
+//   überspringen und vergangene Ruhezeiten neu deuten. Soll sie doch einmal wechselbar werden, kann der Datensatz
+//   rückwärtsverträglich um einen Startschritt des neuen Takts wachsen.
 //
 // Kalender und Energie (technik.md 11.2)
 //   SEASONS · SEASON_DAYS = 14 · YEAR_DAYS = 56 · calendarOf(day) → { year, season, seasonIndex, dayOfSeason, dayOfYear }
-//   dayOf(state) → Spieltag der laufenden Uhr
+//   dayOf(state) → Spieltag der laufenden Uhr (mit der Tageslänge des Stands)
 //   ENERGY_MAX = 100 · BED_FROM = 1080 · LATE_FROM = 1440
 //   energyOf(state, actorId) → { value, max } · spend(state, actorId, n) → Datensatz oder null · restore(state, actorId, n) → Datensatz
 //
@@ -40,7 +59,11 @@
 //                          höchstens empty. Nie mehr als max.
 //
 // Regeln (technik.md 9.5, 9.6): figureRules = { 'look.set', 'gesture.show', 'gesture.stop' }
-//   look.set { look }               validateLook, schreibt look[actorId]
+//   look.set { look }               validateLook (sonst invalid), schreibt look[actorId]. Name und Zubehör gehören zum Aussehen.
+//                                   Kleiderschrank (7N, content/looks.js): nutzt das Aussehen Teile, die die Welt noch nicht
+//                                   geöffnet hat (lockedKeys), muss die handelnde Figur je Stück den Gegenstand piece.item im
+//                                   Inventar haben, sonst locked. Dieselbe Revision nimmt je Stück einen heraus und schreibt
+//                                   wardrobe.main = { open } für beide Figuren. Ohne gesperrte Teile wie bisher nur look.
 //   gesture.show { kind, target? }  schreibt gesture[actorId] = { kind, tick, pos, target?, with? } mit Uhr und Fußpunkt des
 //                                   laufenden Stands. target nur bei Gesten mit target: true, höchstens TARGET_RANGE vom Auge.
 //                                   Umarmen: zeigt die andere Figur seit höchstens HUG_WINDOW Schritten ebenfalls die Geste und
@@ -50,7 +73,8 @@
 //   TARGET_RANGE = 64
 
 import { gestureDef, HUG_WINDOW, HUG_DISTANCE } from '../content/gestures.js';
-import { validateLook, LookError } from '../content/looks.js';
+import { validateLook, LookError, lockedKeys, pieceOf, openRecord } from '../content/looks.js';
+import { inventoryOf, inventoryRecord, take } from './inventory.js';
 import { eyeOf } from './movement.js';
 import { hasFields, isCell, checkTarget } from './building.js';
 
@@ -60,26 +84,71 @@ export const DAY_MINUTES = 1200;
 export const DAY_TICKS = DAY_MINUTES * TICKS_PER_MINUTE;
 export const TARGET_RANGE = 64;
 
+export const DAY_LENGTHS = Object.freeze([10, 14, 20]);
+export const DEFAULT_DAY_LENGTH = 14;
+
 const MIDNIGHT = 1440;
 const pad = (n) => String(n).padStart(2, '0');
-
-export function timeOf(tick) {
-  if (!Number.isFinite(tick) || tick < 0) throw new RangeError(`timeOf: ungültiger Schritt ${tick}`);
-  const day = Math.floor(tick / DAY_TICKS) + 1;
-  const within = tick - (day - 1) * DAY_TICKS;
-  const minute = DAY_START + Math.floor(within / TICKS_PER_MINUTE);
-  const hour = Math.floor(minute / 60) % 24;
-  const min = minute % 60;
-  return { day, minute, hour, min, label: `${pad(hour)}:${pad(min)}`, phase: within / DAY_TICKS };
+const lengthOk = (n) => DAY_LENGTHS.includes(n);
+function ticksPerMinute(dayLength) {
+  if (!lengthOk(dayLength)) throw new RangeError(`Unbekannte Tageslänge ${dayLength} (bekannt: ${DAY_LENGTHS.join(', ')})`);
+  return dayLength;
 }
 
-export function tickAt(day, hour, min = 0) {
+export function timeOf(tick, dayLength = DEFAULT_DAY_LENGTH) {
+  if (!Number.isFinite(tick) || tick < 0) throw new RangeError(`timeOf: ungültiger Schritt ${tick}`);
+  const perMinute = ticksPerMinute(dayLength);
+  const dayTicks = DAY_MINUTES * perMinute;
+  const day = Math.floor(tick / dayTicks) + 1;
+  const within = tick - (day - 1) * dayTicks;
+  const minute = DAY_START + Math.floor(within / perMinute);
+  const hour = Math.floor(minute / 60) % 24;
+  const min = minute % 60;
+  return { day, minute, hour, min, label: `${pad(hour)}:${pad(min)}`, phase: within / dayTicks };
+}
+
+export function tickAt(day, hour, min = 0, dayLength = DEFAULT_DAY_LENGTH) {
+  const perMinute = ticksPerMinute(dayLength);
   const ok = Number.isSafeInteger(day) && day >= 1 && Number.isInteger(hour) && hour >= 0 && hour < 24
     && Number.isInteger(min) && min >= 0 && min < 60;
   let minute = hour * 60 + min;
   if (minute < DAY_START) minute += MIDNIGHT;
   if (!ok || minute > DAY_START + DAY_MINUTES) throw new RangeError(`tickAt: keine Spielzeit Tag ${day} ${hour}:${min}`);
-  return (day - 1) * DAY_TICKS + (minute - DAY_START) * TICKS_PER_MINUTE;
+  return (day - 1) * DAY_MINUTES * perMinute + (minute - DAY_START) * perMinute;
+}
+
+/** Tageslänge einer Welt aus dem Zwischenstand oder seinen Datensätzen. Ältere Welten und unbekannte Werte: 14. */
+export function dayLengthOf(source) {
+  const records = source && typeof source === 'object' && source.records && typeof source.records === 'object' ? source.records : source;
+  const n = records?.world?.info?.dayLength;
+  return lengthOk(n) ? n : DEFAULT_DAY_LENGTH;
+}
+
+const CLOCKS = new Map(DAY_LENGTHS.map((dayLength) => {
+  const perMinute = dayLength;
+  const dayTicks = DAY_MINUTES * perMinute;
+  return [dayLength, Object.freeze({
+    dayLength, ticksPerMinute: perMinute, dayTicks,
+    timeOf: (tick) => timeOf(tick, dayLength),
+    tickAt: (day, hour, min = 0) => tickAt(day, hour, min, dayLength),
+    minuteAt: (tick, part = 0) => DAY_START + ((tick % dayTicks) + part) / perMinute,
+  })];
+}));
+
+/** Uhr einer Tageslänge. Unbekannte Werte werfen RangeError. */
+export function clockFor(dayLength = DEFAULT_DAY_LENGTH) {
+  ticksPerMinute(dayLength);
+  return CLOCKS.get(dayLength);
+}
+
+/** Neue Welt: Tageslänge in records.world.info. Bei 14 bleibt der Stand unverändert. */
+export function applyDayLength(checkpoint, dayLength = DEFAULT_DAY_LENGTH) {
+  ticksPerMinute(dayLength);
+  if (dayLength === DEFAULT_DAY_LENGTH) return checkpoint;
+  const records = (checkpoint.records ??= {});
+  const world = (records.world ??= {});
+  world.info = { name: 'Glimmertal', ...(world.info ?? {}), dayLength };
+  return checkpoint;
 }
 
 // ---------------------------------------------------------------------------
@@ -101,7 +170,7 @@ export function calendarOf(day) {
 }
 
 /** Der Spieltag des Stands (laufende Uhr). */
-export const dayOf = (state) => timeOf(state?.clock?.tick ?? 0).day;
+export const dayOf = (state) => timeOf(state?.clock?.tick ?? 0, dayLengthOf(state)).day;
 
 export const ENERGY_MAX = 100;
 export const BED_FROM = 1080;      // 18:00, ab dann nimmt das Bett eine Figur auf
@@ -142,7 +211,7 @@ export function morningEnergy(state, actorId) {
   const { value, max } = energyOf(state, actorId);
   const rest = state?.records?.rest?.[actorId];
   let next = MORNING.awake;
-  if (rest) next = Number.isSafeInteger(rest.tick) && rest.tick >= 0 && timeOf(rest.tick).minute < LATE_FROM ? MORNING.early : MORNING.late;
+  if (rest) next = Number.isSafeInteger(rest.tick) && rest.tick >= 0 && timeOf(rest.tick, dayLengthOf(state)).minute < LATE_FROM ? MORNING.early : MORNING.late;
   if (value === 0) next = Math.min(next, MORNING.empty);
   return { value: Math.min(max, next), max };
 }
@@ -155,7 +224,8 @@ export const restRules = Object.freeze({
     if (why) return { reject: why };
     if (ctx.world.getBlock(...pos) !== BED) return { reject: 'nothing_there' };
     const now = ctx.state.clock.tick;
-    const time = timeOf(now);
+    const dayLength = dayLengthOf(ctx.state);
+    const time = timeOf(now, dayLength);
     if (time.minute < BED_FROM) return { reject: 'too_early' };
     const rest = ctx.state.records.rest ?? {};
     const ids = Object.keys(ctx.state.actors).sort();
@@ -165,7 +235,7 @@ export const restRules = Object.freeze({
     const value = { bed: [...pos], tick: own && sameCell(own.bed, pos) && Number.isSafeInteger(own.tick) ? own.tick : now };
     const out = { records: [restRecord(actorId, value)], flush: true };
     // Ruhen danach alle: Tagesende in derselben Revision, 06:00 des nächsten Tags (derselbe Schritt wie 02:00).
-    if (ids.every((id) => id === actorId || Object.hasOwn(rest, id))) out.clock = time.day * DAY_TICKS;
+    if (ids.every((id) => id === actorId || Object.hasOwn(rest, id))) out.clock = time.day * clockFor(dayLength).dayTicks;
     return out;
   },
   'rest.stop'(ctx, { actorId, payload }) {
@@ -217,12 +287,30 @@ function partnerOf(ctx, actorId, kind) {
 export const figureRules = Object.freeze({
   'look.set'(ctx, { actorId, payload }) {
     if (!hasFields(payload, ['look'])) return INVALID;
+    let look;
     try {
-      return { records: [{ collection: 'look', id: actorId, value: validateLook(payload.look) }] };
+      look = validateLook(payload.look);
     } catch (err) {
       if (err instanceof LookError) return INVALID;
       throw err;
     }
+    const records = ctx.state.records;
+    const missing = lockedKeys(look, records);
+    const out = [{ collection: 'look', id: actorId, value: look }];
+    if (!missing.length) return { records: out };
+    // Gesperrte Teile: das Stück aus dem Inventar öffnet sie für die ganze Welt.
+    let inventory = inventoryOf(ctx.state, actorId);
+    const used = new Set();
+    for (const key of missing) {
+      const piece = pieceOf(key);
+      if (!piece?.item) return { reject: 'locked' };
+      if (used.has(piece)) continue;
+      inventory = take(inventory, piece.item, 1);
+      if (!inventory) return { reject: 'locked' };
+      used.add(piece);
+    }
+    out.push(inventoryRecord(actorId, inventory), openRecord(records, [...used].flatMap((p) => p.unlocks)));
+    return { records: out };
   },
   'gesture.show'(ctx, { actorId, payload }) {
     if (!hasFields(payload, ['kind'], ['target'])) return INVALID;

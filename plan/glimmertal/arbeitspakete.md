@@ -120,23 +120,25 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 - [x] 6S · Freies Formen · 07.12.2026 · `67368a0` · [Bericht](berichte/6s/2026-12-07-01) · [Auftrag](auftraege/phase-6/6s.md)
 - [x] 6U · Bedienung für Freies Formen und Abspann · 07.12.2026 · `07878cc` · [Berichte](berichte/6u) · [Auftrag](auftraege/phase-6/6u.md)
 - [x] 6P · Bestehende Welten auf Inhaltsstand 5 · 07.12.2026 · `80eebf7` · [Bericht](berichte/6p/2026-12-07-03/BERICHT.md) · [Auftrag](auftraege/phase-6/6p.md)
-- [ ] 6I · Integration und Abnahme der Phase 6 (I) · *läuft* · Stand 07.12.2026 auf Branch `glimmer/int-next` (noch nicht in `main`): alle Pakete der Phase 6, 7T und 7W angeschlossen, Fassung 0.95 mit Protokoll 8, neue Welten mit Generator 2, 634 von 634 reinen Prüfungen grün. Offen: Prüfreihe `phase2-pruefen.py --phase 6` im Browser, Store-Prüftor, Offline-Update 0.9 → 0.95, Abnahmebericht, Zusammenführen nach `main`
-  - [ ] 6I-Store · Prüftor `browser/6i.mjs` und Musterwelt 0.95 · am 07.12.2026 kurz nach dem Start angehalten (Nutzungsgrenze) · Arbeitskopie `6i`, Port 8036 · [Auftrag](auftraege/phase-6/6i-store.md)
+- [ ] 6I · Integration und Abnahme der Phase 6 (I) · *läuft* · Stand 07.12.2026 auf Branch `glimmer/int` (Fassung 0.95, noch nicht in `main`; `glimmer/int-next` trägt darüber hinaus schon Pakete der Phase 7): alle Pakete der Phase 6, 7T und 7W angeschlossen, Fassung 0.95 mit Protokoll 8, neue Welten mit Generator 2, 634 von 634 reinen Prüfungen grün. Offen: Prüfreihe `phase2-pruefen.py --phase 6` im Browser, Store-Prüftor, Offline-Update 0.9 → 0.95, Abnahmebericht, Zusammenführen nach `main`
+  - [ ] 6I-Store · Prüftor `browser/6i.mjs` und Musterwelt 0.95 · *läuft* seit 07.12.2026 · Arbeitskopie `6i`, Port 8036 · [Auftrag](auftraege/phase-6/6i-store.md)
+  - [ ] Prüfreihe `phase2-pruefen.py --phase 6` auf Port 8040 gegen `glimmer/int` (Fassung 0.95) · *läuft* · Lauf `berichte/6i/2026-12-07-01`
 
 **Phase 7 · Feinschliff zur Vollversion** · [Soll-Ist-Abgleich vom 07.12.2026](berichte/2026-12-07-soll-ist.md) · [Vertrag](technik.md#16--feinschliff-zur-vollversion-07122026) · [Aufträge](auftraege/phase-7/README.md)
 
 - [x] 7W · Wildnis: Generator 2 mit Wäldern, Seen, Höhlen, Erzen, Ruinen, Schatzkisten und Inschriften · 07.12.2026 · `44e72eb` · [Bericht](berichte/7w/2026-12-07-02/BERICHT.md) · [Auftrag](auftraege/phase-7/7w.md)
 - [x] 7T · Klang und Musik je Ort, Klänge für Dorf, Geschichte und Gaben · 07.12.2026 · `43b893e` · [Bericht](berichte/7t/2026-12-07-01) · [Auftrag](auftraege/phase-7/7t.md) · gehört hat die Klänge noch niemand
-- [ ] 7F · Pflanzen und Glimmerwesen · Arbeitskopie `7f`, Port 8030 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert
-- [ ] 7G · Küche, Werkzeug und Vorkommen · Arbeitskopie `7g`, Port 8031 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert
-- [ ] 7B · Baustoffe und Möbel · Arbeitskopie `7b`, Port 8033 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert · vier Konflikte mit `glimmer/int-next` (`content/blocks.js`, `render/atlas.js`, `render/mesh.js`, `unit/6s.test.mjs`)
-- [ ] 7K · Gefahr und Kampf · Arbeitskopie `7k`, Port 8034 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert
-- [ ] 7N · Namen, Kleidung, Tageslänge · Arbeitskopie `7n`, Port 8032 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert
-- [ ] 7M · Karte und Geschichte · Arbeitskopie `7m`, Port 8035 · am 07.12.2026 angehalten (Nutzungsgrenze), Zwischenstände auf dem Branch, noch nicht geliefert und nicht integriert
+- [x] 7F · Pflanzen und Glimmerwesen · 07.12.2026 · `3731d69`, zusammengeführt in `1ccec2d` · [Bericht](berichte/7f/2026-12-07-05/BERICHT.md) · Anschluss an die Partie in 7A · Ladenfilter `offerOpen` wartet auf 7G
+- [ ] 7G · Küche, Werkzeug und Vorkommen · *läuft* · Arbeitskopie `7g`, Port 8031
+- [x] 7B · Baustoffe und Möbel · 07.12.2026 · `3396901`, zusammengeführt in `44dabf5` · [Bericht](berichte/7b/2026-12-07-03/BERICHT.md) · 73 neue Blockarten · Uhr, Gruppen der Leiste und Werkbankliste schließt 7A an
+- [x] 7K · Gefahr und Kampf · 07.12.2026 · `e5590ae`, zusammengeführt in `9df60ee` · [Bericht](berichte/7k/2026-12-07-02/BERICHT.md) · Anschluss an die Partie in 7A
+- [x] 7N · Namen, Kleidung, Tageslänge · 07.12.2026 · `c3e6efd`, zusammengeführt in `59ef296` · [Bericht](berichte/7n/2026-12-07-01/BERICHT.md) · Tageslänge im Startmenü angeschlossen (`98dba8d`), Rest in 7A
+- [ ] 7M · Karte und Geschichte · *läuft* · Arbeitskopie `7m`, Port 8035
+- [ ] 7A · Anschluss der Phase-7-Pakete an die Partie (`play.js`, `hof.js`, HUD, Klang) mit Zwei-Profil-Prüfung · *läuft* seit 07.12.2026 · Arbeitskopie `7a`, Port 8042 · [Auftrag](auftraege/phase-7/7a.md)
 
 **Phase 7 · Abnahme der Vollversion**
 
-- [ ] 7Q · Abnahme
+- [ ] 7Q · Abnahme · [Auftrag](auftraege/phase-7/7q.md) · beginnt, sobald alle Pakete der Phase 7 angeschlossen sind
 - [ ] 7I · Vollversion im lokalen Store
 - [ ] Geräteabnahme auf Desktop-Chrome und iPad Air
 

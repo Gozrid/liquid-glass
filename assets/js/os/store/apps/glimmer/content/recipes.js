@@ -97,6 +97,7 @@ export const GOODS = freeze([
   ...COMBAT_ITEMS,   // 7K · Waffen (Art 'tool') und Glimmerfunke ('material'), Werte in content/creatures.js
   // 7F · Dünger (Wirkung: sim/farm.js · farm.fertilize), bei Rosweth und von Hand
   good(FERTILIZER_7F, 'Dünger', [122, 94, 62], 'material', { buy: 12 }),
+  ...wearGoods(),                                                            // 7N · Kleidung (Block am Dateiende)
 ]);
 
 /** Stationen sind Blöcke aus 11.1. Die Werkbank stellt man von Hand her, alle anderen an der Werkbank. */
@@ -179,6 +180,8 @@ export const RECIPES = freeze([
   recipe('food.sauerkraut', 'Sauerkraut', 'barrel', { [C('cabbage')]: 2 }, { [F('sauerkraut')]: 1 }, 3),
   recipe('food.goat_cheese', 'Ziegenkäse', 'barrel', { [GOAT]: 2 }, { [F('goat_cheese')]: 1 }, 4),
   recipe('chest', 'Gemeinschaftstruhe', 'workbench', { [PLANK]: 6 }, { [CHEST_BLOCK]: 1 }),
+  // 7B · Baustoffe und Möbel: Färben, Baustoffe, Möbel und Lampen (decorRecipes am Dateiende)
+  ...decorRecipes(),
   // 7K · Gefahr und Kampf (technik.md 16.8): Waffen in drei Stufen (Holz, Kupfer, Glimmer), alles aus dem, was der Hof hergibt
   recipe('weapon.staff', 'Wanderstab', 'workbench', { [PLANK]: 3 }, { 'item.weapon.staff': 1 }),
   recipe('weapon.sling', 'Schleuder', 'workbench', { [PLANK]: 2, 'block.thatch': 1 }, { 'item.weapon.sling': 1 }),
@@ -186,6 +189,7 @@ export const RECIPES = freeze([
   recipe('weapon.lantern', 'Glimmerlaterne', 'workbench', { 'block.lantern': 1, [COPPER]: 2 }, { 'item.weapon.lantern': 1 }),
   // 7F · Dünger von Hand: zwei Erde und ein Futter ergeben zwei Dünger (Wirkung: sim/farm.js · farm.fertilize)
   recipe('fertilizer', 'Dünger', null, { 'block.dirt': 2, [FEED]: 1 }, { [FERTILIZER_7F]: 2 }),
+  ...wearRecipes(),                                                          // 7N · Kleidung am Webstuhl (Block am Dateiende)
 ]);
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
@@ -251,7 +255,7 @@ export const SHOPS = freeze({
     offer(animal('chicken')), offer(animal('goat')), offer(animal('cow')), offer(animal('sheep')), offer(FEED),
   ], offers([EGG, GOAT, COW, WOOL])),
   rosweth: shop('Rosweths Gärtnerei', 'Die Minze lasse ich bis zum Frost stehen. Dann duftet der Weg bis zur Tür.', [
-    ...offers(CROP_NAMES.filter((name) => name !== 'mint').map(seed)), offer(seed('mint'), undefined, 4),
+    ...offers(CROP_NAMES.filter((name) => name !== 'mint').map(seed)), offer(seed('mint'), undefined, 4), ...wearOffers('rosweth'),
     ...SEED_OFFERS_7F.rosweth,
   ], offers(CROP_NAMES.map(C))),
   anselm: shop('Anselms Imkerei', 'Heute tragen sie Pollen vom Waldrand heim. Seht ihr die gelben Höschen?', [
@@ -267,9 +271,128 @@ export const SHOPS = freeze({
     offer('block.lantern', 95), offer('block.glass', 20),
   ], offers([HONEY])),
   fabius: shop('Fabius’ Reisewaren', 'Mit meinem Wagen komme ich nur bei Gelegenheit nach Lindhain. Seht in die hintere Lade.', [
-    offer(CLOTH, 210), offer(IRON, 80, 5), offer('block.ore_iron', 35, 5),
+    offer(CLOTH, 210), offer(IRON, 80, 5), offer('block.ore_iron', 35, 5), ...wearOffers('fabius'),
     ...SEED_OFFERS_7F.fabius,
   ], offers([CLOTH, IRON, F('leek_pie')])),
 });
 
 export const shopOf = (personId) => Object.hasOwn(SHOPS, personId) ? SHOPS[personId] : null;
+
+// ---------------------------------------------------------------------------
+// 7N · Kleidung (technik.md 16.6). Gegenstände item.wear.<id> für den Kleiderschrank aus content/looks.js (WARDROBE): Laden und
+// Webstuhl geben das Stück, look.set öffnet es beim ersten Anziehen für die ganze Welt. Andenken der Kapitel sind keine
+// Gegenstände. Die drei Funktionen stehen hier am Ende und werden oben in GOODS, RECIPES und SHOPS (Fabius, Rosweth) eingehängt.
+// ---------------------------------------------------------------------------
+function wearGoods() {
+  const wear = (id, name, color) => good(`item.wear.${id}`, name, color, 'material');  // ohne sell: zum Anziehen, nicht zum Verkauf
+  return [
+    wear('weste', 'Weste', [150, 104, 70]),
+    wear('strohhut', 'Strohhut', [230, 199, 115]),
+    wear('glimmerblau', 'Farbe Glimmerblau', [95, 208, 232]),
+    wear('strickjacke', 'Strickjacke', [196, 170, 140]),
+    wear('mantel', 'Mantel', [112, 92, 78]),
+    wear('kittel', 'Kittel', [200, 190, 160]),
+    wear('halstuch', 'Halstuch', [209, 71, 61]),
+    wear('sonnengelb', 'Farbe Sonnengelb', [232, 163, 23]),
+    wear('ruebenrot', 'Farbe Rübenrot', [158, 42, 74]),
+    wear('kohlgruen', 'Farbe Kohlgrün', [53, 87, 74]),
+  ];
+}
+
+function wearRecipes() {
+  const W = (id) => `item.wear.${id}`;
+  const SUN = C('sunflower'), BEET = C('beet'), KALE = C('kale');
+  return [
+    recipe('wear.strickjacke', 'Strickjacke', 'loom', { [WOOL]: 3 }, { [W('strickjacke')]: 1 }),
+    recipe('wear.mantel', 'Mantel', 'loom', { [CLOTH]: 3 }, { [W('mantel')]: 1 }),
+    recipe('wear.kittel', 'Kittel', 'loom', { [CLOTH]: 2 }, { [W('kittel')]: 1 }),
+    recipe('wear.halstuch', 'Halstuch', 'loom', { [CLOTH]: 1 }, { [W('halstuch')]: 1 }),
+    recipe('wear.sonnengelb', 'Farbe Sonnengelb', 'loom', { [CLOTH]: 1, [SUN]: 2 }, { [W('sonnengelb')]: 1 }),
+    recipe('wear.ruebenrot', 'Farbe Rübenrot', 'loom', { [CLOTH]: 1, [BEET]: 2 }, { [W('ruebenrot')]: 1 }),
+    recipe('wear.kohlgruen', 'Farbe Kohlgrün', 'loom', { [CLOTH]: 1, [KALE]: 2 }, { [W('kohlgruen')]: 1 }),
+  ];
+}
+
+function wearOffers(personId) {
+  const W = (id) => `item.wear.${id}`;
+  const list = {
+    fabius: [offer(W('weste'), 240), offer(W('glimmerblau'), 180)],
+    rosweth: [offer(W('strohhut'), 90)],
+  };
+  return list[personId] ?? [];
+}
+
+// ---------------------------------------------------------------------------
+// 7B · Baustoffe und Möbel (technik.md 16.7)
+// decorRecipes() → [Recipe…]   steht in RECIPES hinter der Truhe; Funktionsdeklaration, damit sie beim Aufbau von RECIPES schon
+//   bereitsteht. Jede Zutat kommt aus Ernte, Tierprodukten, Stein, Erde, Sand, Stamm oder Kupfererz und deren Rezepten,
+//   ist also in jeder Welt erreichbar (Prüfung in unit/7b.test.mjs).
+// Färben: 4 × Grundstoff + 1 × Farbstoff (DYES aus content/blocks.js: Blume, Ernte oder Kupfererz) → 4 × gefärbte Art an der
+//   Station der Familie (COLOR_FAMILIES): Wolle am Webstuhl, Putz und Schindeln an der Werkbank. Rezept-ID recipe.<familie>.<farbe>,
+//   Name wie der gefärbte Block („Rote Wolle“).
+// ---------------------------------------------------------------------------
+import { BLOCKS as DECOR_BLOCKS, DYES as DECOR_DYES, COLOR_FAMILIES as DECOR_FAMILIES } from './blocks.js';
+
+function decorRecipes() {
+  const B = (n) => `block.${n}`;
+  const LOG = 'block.log', STONE = 'block.stone', DIRT = 'block.dirt', SAND = 'block.sand', GLASS = 'block.glass';
+  const ORE = 'block.ore_copper', BRICK = 'block.brick';
+  const CANDLE = B('candle'), CLAY = B('clay'), PLASTER = B('plaster'), WOOL_BLOCK = B('wool'), SHINGLE = B('shingle');
+  const nameOf = (id) => DECOR_BLOCKS.find((def) => def.id === id)?.name || id;
+  return [
+    // Grundstoffe der Farbfamilien
+    recipe('wool', 'Weiße Wolle', 'loom', { [WOOL]: 2 }, { [WOOL_BLOCK]: 1 }),
+    recipe('plaster', 'Kalkputz', 'oven', { [SAND]: 1, [STONE]: 1 }, { [PLASTER]: 2 }),
+    recipe('shingle', 'Holzschindeln', 'workbench', { [PLANK]: 2 }, { [SHINGLE]: 4 }),
+    // Färben: Familie für Familie, Farben in der Reihenfolge von DYES
+    ...DECOR_FAMILIES.flatMap((f) => DECOR_DYES.map((d) => recipe(`${f.id}.${d.id}`, nameOf(`${f.base}_${d.id}`), f.station,
+      { [f.base]: 4, [d.source]: 1 }, { [`${f.base}_${d.id}`]: 4 }))),
+    // Baustoffe
+    recipe('plank_dark', 'Dunkle Diele', 'workbench', { [PLANK]: 4, [DIRT]: 1 }, { [B('plank_dark')]: 4 }),
+    recipe('plank_light', 'Helle Diele', 'workbench', { [PLANK]: 4, [SAND]: 1 }, { [B('plank_light')]: 4 }),
+    recipe('parquet', 'Parkett', 'workbench', { [B('plank_dark')]: 2, [B('plank_light')]: 2 }, { [B('parquet')]: 4 }),
+    recipe('beam', 'Holzbalken', 'workbench', { [LOG]: 1 }, { [B('beam')]: 2 }),
+    recipe('timber', 'Fachwerk', 'workbench', { [PLASTER]: 2, [B('beam')]: 1 }, { [B('timber')]: 2 }),
+    recipe('slate', 'Schieferdach', 'workbench', { [STONE]: 2, [CLAY]: 1 }, { [B('slate')]: 3 }),
+    recipe('copper_roof', 'Kupferdach', 'forge', { [COPPER]: 1 }, { [B('copper_roof')]: 4 }),
+    recipe('stone_brick', 'Steinquader', 'workbench', { [STONE]: 4 }, { [B('stone_brick')]: 4 }),
+    recipe('paving', 'Pflaster', 'workbench', { [COBBLE]: 4 }, { [B('paving')]: 4 }),
+    recipe('flagstone', 'Steinplatten', 'workbench', { [STONE]: 2 }, { [B('flagstone')]: 2 }),
+    recipe('sandstone', 'Sandstein', 'oven', { [SAND]: 2, [CLAY]: 1 }, { [B('sandstone')]: 2 }),
+    recipe('tiles', 'Fliesen', 'oven', { [CLAY]: 2, [ORE]: 1 }, { [B('tiles')]: 4 }),
+    recipe('casement', 'Sprossenfenster', 'workbench', { [GLASS]: 1, [PLANK]: 1 }, { [B('casement')]: 1 }),
+    recipe('glass_lead', 'Butzenglas', 'workbench', { [GLASS]: 2, [COPPER]: 1 }, { [B('glass_lead')]: 2 }),
+    recipe('stained', 'Buntglas', 'workbench', { [GLASS]: 4, [C('sunflower')]: 1, [C('tomato')]: 1, [ORE]: 1 }, { [B('stained')]: 4 }),
+    recipe('lattice', 'Rankgitter', 'workbench', { [PLANK]: 2 }, { [B('lattice')]: 3 }),
+    recipe('cobble_moss', 'Moosiger Bruchstein', null, { [COBBLE]: 1, [B('moss')]: 1 }, { [B('cobble_moss')]: 2 }),
+    // Natur
+    recipe('clay', 'Lehm', null, { [DIRT]: 1, [SAND]: 1 }, { [CLAY]: 2 }),
+    recipe('moss', 'Moos', null, { [DIRT]: 2, [C('lambs_lettuce')]: 1 }, { [B('moss')]: 2 }),
+    recipe('pebbles', 'Kiesel', 'workbench', { [COBBLE]: 2 }, { [B('pebbles')]: 4 }),
+    recipe('mulch', 'Rindenmulch', 'workbench', { [LOG]: 1 }, { [B('mulch')]: 4 }),
+    // Möbel
+    recipe('chair', 'Stuhl', 'workbench', { [PLANK]: 3 }, { [B('chair')]: 1 }),
+    recipe('stool', 'Hocker', 'workbench', { [PLANK]: 2 }, { [B('stool')]: 1 }),
+    recipe('settle', 'Sitzbank', 'workbench', { [PLANK]: 5 }, { [B('settle')]: 2 }),
+    recipe('armchair', 'Sessel', 'workbench', { [PLANK]: 2, [B('wool_red')]: 2 }, { [B('armchair')]: 1 }),
+    recipe('shelf', 'Bücherregal', 'workbench', { [PLANK]: 4, [CLOTH]: 1 }, { [B('shelf')]: 1 }),
+    recipe('cupboard', 'Schrank', 'workbench', { [PLANK]: 6, [COPPER]: 1 }, { [B('cupboard')]: 1 }),
+    recipe('dresser', 'Kommode', 'workbench', { [PLANK]: 5, [COPPER]: 1 }, { [B('dresser')]: 1 }),
+    recipe('clock', 'Pendeluhr', 'workbench', { [PLANK]: 4, [GLASS]: 1, [COPPER]: 2 }, { [B('clock')]: 1 }),
+    recipe('painting', 'Gemälde', 'workbench', { [PLANK]: 2, [CLOTH]: 1, [C('sunflower')]: 1, [C('kale')]: 1 }, { [B('painting')]: 1 }),
+    recipe('tapestry', 'Wandteppich', 'loom', { [CLOTH]: 2, [C('beet')]: 1 }, { [B('tapestry')]: 1 }),
+    recipe('mirror', 'Spiegel', 'workbench', { [GLASS]: 1, [PLANK]: 1, [COPPER]: 1 }, { [B('mirror')]: 1 }),
+    recipe('flowerpot', 'Topfpflanze', 'workbench', { [CLAY]: 1, [DIRT]: 1, [C('mint')]: 1 }, { [B('flowerpot')]: 1 }),
+    recipe('planter', 'Blumenkasten', 'workbench', { [PLANK]: 2, [DIRT]: 1, [C('marigold')]: 2 }, { [B('planter')]: 1 }),
+    recipe('tiled_stove', 'Kachelofen', 'workbench', { [B('tiles')]: 6, [COBBLE]: 2 }, { [B('tiled_stove')]: 1 }),
+    // Licht
+    recipe('candle', 'Kerzen', 'workbench', { [HONEY]: 1 }, { [CANDLE]: 2 }),
+    recipe('lampion', 'Lampion', 'workbench', { [CLOTH]: 1, [C('tomato')]: 1, [CANDLE]: 1 }, { [B('lampion')]: 1 }),
+    recipe('torch', 'Fackeln', null, { [PLANK]: 1, 'block.thatch': 1 }, { [B('torch')]: 4 }),
+    recipe('floor_lamp', 'Stehlampe', 'workbench', { [COPPER]: 1, [CLOTH]: 1, [CANDLE]: 1 }, { [B('floor_lamp')]: 1 }),
+    recipe('star', 'Sternlaterne', 'workbench', { [GLASS]: 1, [CANDLE]: 1, [C('sunflower')]: 1 }, { [B('star')]: 1 }),
+    recipe('fireplace', 'Kamin', 'workbench', { [COBBLE]: 6, [BRICK]: 2 }, { [B('fireplace')]: 1 }),
+    recipe('chandelier', 'Kronleuchter', 'forge', { [COPPER]: 2, [CANDLE]: 4 }, { [B('chandelier')]: 1 }),
+    recipe('lamp_post', 'Laternenpfahl', 'forge', { [COPPER]: 2, [GLASS]: 1, [LOG]: 1 }, { [B('lamp_post')]: 1 }),
+  ];
+}

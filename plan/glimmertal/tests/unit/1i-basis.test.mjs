@@ -86,7 +86,8 @@ test('Blocktabelle: Leuchten je Block, Laterne an fünfter Stelle', () => {
   const blocks = createBlocks();
   assert.deepEqual(blocks.list.slice(0, 5).map((b) => [b.id, b.light]), [['block.air', 0], ['block.grass', 0], ['block.stone', 0], ['block.plank', 0], ['block.lantern', 14]]);
   // seit Phase 2 leuchten auch Ofen und Schmiede (technik.md 11.1)
-  assert.deepEqual(blocks.list.filter((b) => b.light > 0).map((b) => [b.id, b.light]), [['block.lantern', 14], ['block.oven', 6], ['block.forge', 8], ['block.ore_glimmer', 5], ['block.lichtsaat', 14], ['block.crown_glow', 13]]);
+  // Leuchtende Blöcke bis zum Ende der Tabelle nach 6FIN; spätere Lampen (7B) prüfen ihre eigenen Prüfungen
+  assert.deepEqual(blocks.list.slice(0, blocks.index['block.crown_glow'] + 1).filter((b) => b.light > 0).map((b) => [b.id, b.light]), [['block.lantern', 14], ['block.oven', 6], ['block.forge', 8], ['block.ore_glimmer', 5], ['block.lichtsaat', 14], ['block.crown_glow', 13]]);
   assert.equal(createBlocks([{ ...BLOCKS[0] }, { id: 'x', name: 'X', solid: true, transparent: false, lightThrough: false, breakable: true, color: null }]).list[1].light, 0, 'fehlendes light gilt als 0');
   assert.equal(createBlocks([{ ...BLOCKS[0] }, { ...BLOCKS[4], light: 99 }]).list[1].light, 15, 'light bleibt in 0…15');
 });
