@@ -6,7 +6,8 @@ Lauf: 2026-12-07-01 · Branch `glimmer/7n` · Arbeitskopie `plan/glimmertal/.lok
 
 - Basis-Commit `75abb99`, Unit dort 557 bestanden.
 - Vor der Lieferung `glimmer/int` (`48998d0`, 634 reine Prüfungen) zusammengeführt (`34b21ed`, ohne Konflikt) und alle
-  Prüfungen wiederholt.
+  Prüfungen wiederholt. Danach `glimmer/int` `75f78d6` (nur Belege und Plan der Phase 5, kein Code, keine Prüfung) nachgeführt
+  (`f3f0c8f`); reine Prüfungen dort erneut 650 von 650, der Browserlauf gilt unverändert (gleicher Code).
 - Uhrvergleich vor der ersten Änderung aufgenommen und als eigener Commit gesichert (`a5e7622`):
   `tests/fixtures/uhr-vergleich.mjs` erzeugt Fingerabdrücke (SHA-256) von `timeOf` über zwei Jahre, `tickAt` für drei Tage
   jede Minute, `calendarOf` für 200 Tage, den Tageswegen aller Bewohner Lindhains an sieben Tagen (Alltag, Fabius-Tag, Fest,
