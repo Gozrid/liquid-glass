@@ -58,7 +58,8 @@ test('Gegenstände: eine Tabelle aus drei Listen, Kennungen eindeutig, Arten bek
 
 test('Werkzeuge: zwei Arten in vier Stufen, toolOf nimmt das beste', () => {
   assert.deepEqual(R.TIERS, ['wood', 'copper', 'iron', 'glimmer']);
-  assert.deepEqual(R.TOOLS.map((t) => t.id), [...R.TIERS.map((t) => `item.tool.hoe.${t}`), ...R.TIERS.map((t) => `item.tool.can.${t}`)]);
+  // 7G hängt Spitzhacke und Axt an (technik.md 16.5): Die beiden Arten des Basis-Commits stehen unverändert vorn.
+  assert.deepEqual(R.TOOLS.slice(0, 8).map((t) => t.id), [...R.TIERS.map((t) => `item.tool.hoe.${t}`), ...R.TIERS.map((t) => `item.tool.can.${t}`)]);
   assert.deepEqual(R.TOOLS.filter((t) => t.kind === 'hoe').map((t) => [t.energy, t.power]), [[3, 1], [2, 1], [2, 1], [1, 1]]);
   assert.deepEqual(R.TOOLS.filter((t) => t.kind === 'can').map((t) => [t.energy, t.power]), [[1, 10], [1, 20], [1, 40], [1, 80]]);
   for (const tool of R.TOOLS) assert.equal(I.itemDef(tool.id)?.kind, 'tool', tool.id);

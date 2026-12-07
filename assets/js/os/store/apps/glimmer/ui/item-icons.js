@@ -117,3 +117,15 @@ export function swatchStyle(def) {
   if (!tile) return { '--c': color };
   return { '--c': color, background: `transparent ${tile} center / contain no-repeat`, boxShadow: 'none', borderRadius: '0', imageRendering: 'pixelated' };
 }
+
+// 7G · Spitzhacke, Axt und Becher für Getränke. Nur angehängt: neue Formen und Zuordnungen nach Kennung.
+Object.assign(shapes, {
+  pick: '.+####+. ##.##.## #..##..# ...##... ...##... ...*#... ...*#... ...**...',
+  axe:  '.++##... +####.#. #####.#. .+###.#. ......#. ......#. ......*. ......*.',
+  cup:  '........ .+####.. .+####** .#####.* .#####** .#####.. ..###... .#####..',
+});
+for (const tier of ['wood', 'copper', 'iron', 'glimmer']) {
+  byId.set(`item.tool.pick.${tier}`, 'pick');
+  byId.set(`item.tool.axe.${tier}`, 'axe');
+}
+for (const id of ['mint_tea', 'golden_tea', 'carrot_juice', 'strawberry_milk', 'mint_lemonade']) byId.set(`item.food.${id}`, 'cup');

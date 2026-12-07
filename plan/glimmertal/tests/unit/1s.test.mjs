@@ -591,7 +591,8 @@ test('Regeln und Gründe: neue Arten in baseRules, Gründe angehängt, nie actor
   for (const f of ['clock.js', 'building.js']) {
     const src = fs.readFileSync(path.join(dir, f), 'utf8');
     for (const [, spec] of src.matchAll(/^\s*import\s[^'"]*['"]([^'"]+)['"]/gm)) {
-      assert.match(spec, /^(\.\/[\w-]+|\.\.\/content\/(gestures|looks|blocks))\.js$/, `${f} importiert ${spec}`);
+      // 7G: building.js liest die reine Grabtabelle aus content/recipes.js (technik.md 16.5)
+      assert.match(spec, /^(\.\/[\w-]+|\.\.\/content\/(gestures|looks|blocks|recipes))\.js$/, `${f} importiert ${spec}`);
     }
     assert.doesNotMatch(src, /\b(document|window|indexedDB|localStorage|fetch|Math\.random|Date\.now|performance)\b/, `${f} greift auf Browserdienste, Zufall oder Uhrzeit zu`);
   }
