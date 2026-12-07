@@ -56,6 +56,7 @@ const NATURAL = {
   'block.grass': [1, 1, 6], 'block.dirt': [2, 1, 6], 'block.sand': [3, 1, 6], 'block.gravel': [4, 1, 6], 'block.stone': [5, 1, 6],
   'block.ore_copper': [1, 1, 7], 'block.ore_iron': [2, 1, 7], 'block.ore_glimmer': [3, 1, 7], 'block.log': [4, 1, 7],
   'block.plank': [5, 1, 7], 'block.leaves': [6, 1, 6], 'block.table': [3, 1, 1],
+  'block.skystone': [1, 1, 5], 'block.former_stone': [2, 1, 5],
 };
 const FAR_TABLE = [9, 1, 9];
 const PLACE = (() => {
@@ -261,7 +262,7 @@ test('digCost: Tabelle je Block und Stufe, Ausdauer halbiert auf Viertel, Bausto
     const other = row.tool === 'pick' ? 'axe' : 'pick';
     assert.equal(R.digCost(id, { items: TOOL(other, 4) }), row.cost[0], `${id} mit ${other}`);
   }
-  for (const id of ['block.plank', 'block.cobble', 'block.brick', 'block.glass', 'block.table', 'block.leaves', 'block.lantern', 'block.nope', null]) {
+  for (const id of ['block.plank', 'block.cobble', 'block.brick', 'block.glass', 'block.table', 'block.leaves', 'block.lantern', 'block.former_stone', 'block.nope', null]) {
     assert.equal(R.digCost(id, { items: {} }), 0, String(id));
   }
   // Die beste Stufe im Inventar zählt

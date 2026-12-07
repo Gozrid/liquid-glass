@@ -358,6 +358,8 @@ export const DIG = freeze({
   'block.ore_iron': dig('pick', [4, 2, 1.5, 1, 0.5]),
   'block.ore_glimmer': dig('pick', [5, 3, 2, 1.5, 1]),
   'block.log': dig('axe', [2, 1, 0.75, 0.5, 0.25]),
+  // Himmelsstein (7W, Himmelsinseln) ist gewachsener Fels und kostet wie Stein. Formerstein und Ruinen bleiben frei.
+  'block.skystone': dig('pick', [2, 1, 0.75, 0.5, 0.25]),
 });
 /** Ausdauer halbiert die Kraft fürs Abbauen, auf Viertel abgerundet. */
 export const STAMINA_FACTOR = 0.5;
