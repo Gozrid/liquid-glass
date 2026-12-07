@@ -378,6 +378,25 @@ test('Leuchten der Steinhälften fällt mit dem Abstand und ist an Orten der Ges
   assert.ok(M.storyPlace('altwald') && M.storyPlace('himmelsinseln') && !M.storyPlace('weidenhang') && !M.storyPlace(null));
 });
 
+test('Steinhälften im Renderer: ohne Stärke unverändert, Hof erst bei Leuchten, Hälften gespiegelt', async () => {
+  const { actorParts, stoneParts } = await load('render/actors.js');
+  const actor = { id: 'a', slot: 1, pos: [0, 20, 0], yaw: 0, pitch: 0 };
+  const plain = actorParts(actor);
+  assert.deepEqual(actorParts({ ...actor, stone: undefined }), plain, 'ohne stone wie bisher');
+  const dark = actorParts({ ...actor, stone: 0 });
+  const bright = actorParts({ ...actor, stone: 1 });
+  assert.equal(dark.length - plain.length, 5, 'Schnur, drei Stufen, Bruchkante');
+  assert.equal(bright.length - dark.length, 2, 'zwei additive Höfe');
+  assert.ok(bright.filter((p) => p.add).every((p) => p.alpha > 0 && p.alpha <= 0.22));
+  const upper = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  const left = stoneParts(upper, 0.2, 1, 0.5), right = stoneParts(upper, 0.2, 2, 0.5);
+  assert.equal(left.length, right.length);
+  for (let i = 1; i < 4; i++) assert.ok(Math.abs(left[i].m[12] + right[i].m[12]) < 1e-9 && left[i].m[12] < 0, 'Platz 1 links, Platz 2 rechts');
+  const halo = (g) => stoneParts(upper, 0.2, 1, g).filter((p) => p.add).reduce((n, p) => n + p.alpha, 0);
+  assert.ok(halo(0.3) < halo(0.6) && halo(0.6) < halo(0.84));
+  assert.equal(halo(0.04), 0);
+});
+
 // ---------------------------------------------------------------------------
 // Musterwelten
 // ---------------------------------------------------------------------------

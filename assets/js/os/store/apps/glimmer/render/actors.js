@@ -21,6 +21,9 @@
 //   gesture { kind, age (Sekunden), target?, with? }: Haltung oder Bewegung je Geste aus GESTURES, weich eingeblendet.
 //           look zeigt mit dem Arm auf target und setzt dort einen Leuchtpunkt (xray). hug öffnet die Arme; mit with und
 //           partner (Fußpunkt der anderen Figur) dreht sich die Figur ihr zu und schließt die Arme.
+//   stone   0…1 Leuchten der eigenen Steinhälfte (7M, Stärke aus stoneGlow in sim/map.js): kleiner Anhänger vor der Brust,
+//           Platz 1 trägt die linke, Platz 2 die rechte Hälfte. Ab 0,05 ein additiver Hof, der mit der Stärke wächst und an
+//           einem Ort der Geschichte (stone ≥ 0,85) leicht pulsiert. Fehlt stone, gibt es keinen Anhänger (bisheriges Bild).
 //   swing (−1…1) schwingt Arme und Beine gegenläufig, time (Sekunden) treibt Herz, Leuchtpunkt und Pulsieren,
 //   eye (Kameraauge) hält Leuchtpunkte aus der Ferne gut sichtbar.
 // markParts(mark, { blocks, time, eye } = {}) → Teile
@@ -380,6 +383,8 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
     }
     box(chain(upper, translate(0, 0.74, 0)), [W + 0.04, 0.07, T + 0.04], shade(col.top, 0.85));
   }
+
+  if (Number.isFinite(actor?.stone)) parts.push(...stoneParts(upper, front, actor.slot, actor.stone, time));
 
   // Arme mit Händen; kurze Ärmel bei Latzhose und Kleid
   const short = top === 'latzhose' || top === 'kleid';
@@ -1590,4 +1595,30 @@ export function createBoxLayer(gl) {
     },
     objects: () => live + instObjects(),
   };
+}
+
+// ---------- Steinhälften (7M, technik.md 16.9) ----------
+const STONE_CORD = [0.3, 0.22, 0.14];
+const STONE_CORE = [1, 0.86, 0.52];
+const STONE_HALO = [1, 0.78, 0.38];
+/** Anhänger der Steinhälfte im Rumpfraum (upper): Schnur, gestufte Halbraute, Hof nach Stärke glow (0…1). */
+export function stoneParts(upper, front, slot, glow, time = 0) {
+  const g = clamp(Number(glow) || 0, 0, 1);
+  const side = slot === 2 ? 1 : -1;            // Hälfte zur Mitte hin: Platz 1 links, Platz 2 rechts
+  const z = front - 0.03;
+  const parts = [];
+  const at = (x, y, sx, sy, color, light, more = {}) => parts.push({ m: chain(upper, translate(x, y, z), scale(sx, sy, 0.04)), color, glow: light, ...more });
+  at(0, 1.29, 0.018, 0.16, STONE_CORD, 0);
+  const core = shade(STONE_CORE, 0.55 + 0.45 * g);
+  const light = 0.3 + 0.7 * g;
+  // drei Stufen einer Raute, an der Bruchkante (x = 0) gerade
+  for (const [y, w] of [[1.2, 0.035], [1.165, 0.07], [1.13, 0.035]]) at(side * w / 2, y, w, 0.035, core, light);
+  at(0, 1.165, 0.008, 0.1, shade(STONE_CORE, 0.4 + 0.6 * g), light);   // helle Bruchkante
+  if (g >= 0.05) {
+    const pulse = g >= 0.85 ? 0.85 + 0.15 * Math.sin(time * 3) : 1;
+    const c = chain(upper, translate(side * 0.02, 1.165, z));
+    parts.push({ m: chain(c, scale(0.12 + 0.1 * g, 0.14 + 0.1 * g, 0.06)), color: STONE_HALO, glow: 1, alpha: 0.22 * g * pulse, add: true });
+    parts.push({ m: chain(c, scale(0.26 + 0.3 * g, 0.28 + 0.3 * g, 0.1)), color: STONE_HALO, glow: 1, alpha: 0.08 * g * pulse, add: true });
+  }
+  return parts;
 }

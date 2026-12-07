@@ -21,7 +21,7 @@
 //   Keine Reichweite: Markierungen setzt man auf der Karte. Wiederholte Aktions-ID verwirft die Simulation (lastActions).
 // mapMarks(records) → [{ …Markierung, n }]          nach Anlage sortiert, n = laufende Nummer ab 1
 // cleanMarkName(name) → String | null               Rand entfernt, 1 bis MARK_NAME Zeichen, keine Steuerzeichen
-// mapGrid(bounds) → { x0, z0, w, d, cols, rows, cells, bytes, cell }
+// mapGrid(bounds, cell = MAP_CELL) → { x0, z0, w, d, cols, rows, cells, bytes, cell }   (andere Zellgrößen nur für Messungen)
 // seenOf(records, grid) → { ground: Uint8Array, sky: Uint8Array, places }   fehlende Datensätze: alles verhüllt
 // isSeen(bits, grid, x, z) → boolean · reveal(bits, grid, x, z, radius) → Anzahl neuer Zellen · revealBox(bits, grid, x0, z0, x1, z1)
 // encodeBits(bytes) → String · decodeBits(text, bytes) → Uint8Array (falsche Länge: leer)
@@ -33,7 +33,9 @@
 // createMapSurface(world, { places }) → Oberfläche je Säule für das Kartenbild
 //   { w, d, x0, z0, tiles: [cols, rows] (TILE × TILE Säulen), ready: Uint8Array, fillTile(tx, tz), invalidate(blocks?),
 //     top: Uint16Array (Laufzeitindex, 0 = nichts), topY: Int16Array, depth: Uint8Array (Wasser), skyTop, skyY }
-// mapPixels(surface, seen, grid, { blocks, contours }) → Uint8ClampedArray (w · d · 4, RGBA, Zeile = z)
+// mapPixels(surface, seen, grid, { blocks, contours, out?, rows? }) → Uint8ClampedArray (w · d · 4, RGBA, Zeile = z)
+//   out: vorhandener Puffer, rows: [z0, z1) nur diese Zeilen (Bild in Scheiben, ohne Ruckeln). Ein Pixel hängt von Nachbarn
+//   bis zu zwei Säulen weit ab (Schattierung, Nebelrand, Inselschatten): nach einer neuen Kachel ihre Zeilen ± MAP_HALO.
 //   Geländefarbe aus der Blocktabelle, Höhenstufen und Schattierung von Nordwest, Wassertiefe, Inseln mit dunklem Rand über
 //   dem Tal, verhüllte Zellen in Nebelgrün mit gerastertem Rand, noch nicht gerechnete Kacheln heller. Gleiche Eingaben,
 //   gleiche Bytes (nur Ganzzahl- und IEEE-Grundrechenarten).
@@ -47,6 +49,7 @@ export const MAP_CELL = 8;
 export const MAP_REVEAL = 10;
 export const MARK_NAME = 24;
 export const TILE = 16;
+export const MAP_HALO = 2;
 /** Orte mit Inseln über dem Tal: Abstand der untersten Inselzelle zum Ursprung des Orts (himmelsinseln: Inseln ab y 34). */
 export const SKY_PLACES = Object.freeze({ himmelsinseln: 21 });
 /** Orte der Geschichte für das Leuchten der Steinhälften. */
@@ -89,16 +92,16 @@ export function decodeBits(text, bytes) {
   return out;
 }
 
-export function mapGrid(bounds) {
+export function mapGrid(bounds, cell = MAP_CELL) {
   const [x0, , z0] = bounds.min;
   const [x1, , z1] = bounds.max;
   const w = x1 - x0, d = z1 - z0;
-  const cols = Math.ceil(w / MAP_CELL), rows = Math.ceil(d / MAP_CELL);
-  return Object.freeze({ x0, z0, w, d, cols, rows, cells: cols * rows, bytes: Math.ceil(cols * rows / 8), cell: MAP_CELL });
+  const cols = Math.ceil(w / cell), rows = Math.ceil(d / cell);
+  return Object.freeze({ x0, z0, w, d, cols, rows, cells: cols * rows, bytes: Math.ceil(cols * rows / 8), cell });
 }
 
 const cellOf = (grid, x, z) => {
-  const cx = Math.floor((x - grid.x0) / MAP_CELL), cz = Math.floor((z - grid.z0) / MAP_CELL);
+  const cx = Math.floor((x - grid.x0) / grid.cell), cz = Math.floor((z - grid.z0) / grid.cell);
   return cx < 0 || cz < 0 || cx >= grid.cols || cz >= grid.rows ? -1 : cx + cz * grid.cols;
 };
 const getBit = (bits, i) => i >= 0 && (bits[i >> 3] >> (i & 7)) & 1;
@@ -113,12 +116,12 @@ export const isSeen = (bits, grid, x, z) => Boolean(getBit(bits, cellOf(grid, Ma
 /** Alle Zellen, deren nächster Punkt höchstens radius Blöcke von (x, z) entfernt liegt. */
 export function reveal(bits, grid, x, z, radius) {
   let added = 0;
-  const cx0 = Math.max(0, Math.floor((x - radius - grid.x0) / MAP_CELL)), cx1 = Math.min(grid.cols - 1, Math.floor((x + radius - grid.x0) / MAP_CELL));
-  const cz0 = Math.max(0, Math.floor((z - radius - grid.z0) / MAP_CELL)), cz1 = Math.min(grid.rows - 1, Math.floor((z + radius - grid.z0) / MAP_CELL));
+  const cx0 = Math.max(0, Math.floor((x - radius - grid.x0) / grid.cell)), cx1 = Math.min(grid.cols - 1, Math.floor((x + radius - grid.x0) / grid.cell));
+  const cz0 = Math.max(0, Math.floor((z - radius - grid.z0) / grid.cell)), cz1 = Math.min(grid.rows - 1, Math.floor((z + radius - grid.z0) / grid.cell));
   for (let cz = cz0; cz <= cz1; cz++) {
     for (let cx = cx0; cx <= cx1; cx++) {
-      const lx = grid.x0 + cx * MAP_CELL, lz = grid.z0 + cz * MAP_CELL;
-      const dx = Math.max(lx - x, 0, x - (lx + MAP_CELL)), dz = Math.max(lz - z, 0, z - (lz + MAP_CELL));
+      const lx = grid.x0 + cx * grid.cell, lz = grid.z0 + cz * grid.cell;
+      const dx = Math.max(lx - x, 0, x - (lx + grid.cell)), dz = Math.max(lz - z, 0, z - (lz + grid.cell));
       if (dx * dx + dz * dz <= radius * radius) added += setBit(bits, cx + cz * grid.cols);
     }
   }
@@ -128,8 +131,8 @@ export function reveal(bits, grid, x, z, radius) {
 /** Zellen, die das Rechteck [x0, x1) × [z0, z1) berühren. */
 export function revealBox(bits, grid, x0, z0, x1, z1) {
   let added = 0;
-  const cx0 = Math.max(0, Math.floor((x0 - grid.x0) / MAP_CELL)), cx1 = Math.min(grid.cols - 1, Math.floor((x1 - 1 - grid.x0) / MAP_CELL));
-  const cz0 = Math.max(0, Math.floor((z0 - grid.z0) / MAP_CELL)), cz1 = Math.min(grid.rows - 1, Math.floor((z1 - 1 - grid.z0) / MAP_CELL));
+  const cx0 = Math.max(0, Math.floor((x0 - grid.x0) / grid.cell)), cx1 = Math.min(grid.cols - 1, Math.floor((x1 - 1 - grid.x0) / grid.cell));
+  const cz0 = Math.max(0, Math.floor((z0 - grid.z0) / grid.cell)), cz1 = Math.min(grid.rows - 1, Math.floor((z1 - 1 - grid.z0) / grid.cell));
   for (let cz = cz0; cz <= cz1; cz++) for (let cx = cx0; cx <= cx1; cx++) added += setBit(bits, cx + cz * grid.cols);
   return added;
 }
@@ -343,7 +346,7 @@ export function createMapSurface(world, { places = [] } = {}) {
 /** Kacheln, die eine besuchte Zelle enthalten (in Lesereihenfolge). */
 export function tilesToFill(surface, seen, grid) {
   const out = [];
-  const per = TILE / MAP_CELL;
+  const per = TILE / grid.cell;
   for (let tz = 0; tz < surface.tiles[1]; tz++) {
     for (let tx = 0; tx < surface.tiles[0]; tx++) {
       if (surface.ready[tx + tz * surface.tiles[0]]) continue;
@@ -368,20 +371,21 @@ const MAP_TINT = Object.freeze({
 });
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
-export function mapPixels(surface, seen, grid, { blocks, contours = false } = {}) {
+export function mapPixels(surface, seen, grid, { blocks, contours = false, out = null, rows = null } = {}) {
   const { w, d } = surface;
-  const out = new Uint8ClampedArray(w * d * 4);
+  out ??= new Uint8ClampedArray(w * d * 4);
+  const zFrom = rows ? Math.max(0, rows[0]) : 0, zTo = rows ? Math.min(d, rows[1]) : d;
   const colorOf = (idx) => {
     const def = blocks.list[idx];
     return MAP_TINT[def?.id] ?? def?.color ?? [150, 150, 150];
   };
   const tileReady = (x, z) => surface.ready[Math.floor(x / TILE) + Math.floor(z / TILE) * surface.tiles[0]] === 1;
-  const cellAt = (x, z) => Math.floor(x / MAP_CELL) + Math.floor(z / MAP_CELL) * grid.cols;
+  const cellAt = (x, z) => Math.floor(x / grid.cell) + Math.floor(z / grid.cell) * grid.cols;
   const seenAt = (bits, x, z) => x >= 0 && z >= 0 && x < w && z < d && getBit(bits, cellAt(x, z));
   const yAt = (x, z, fallback) => (x >= 0 && z >= 0 && x < w && z < d && surface.topY[x + z * w] >= 0 ? surface.topY[x + z * w] : fallback);
   const skyAt = (x, z) => x >= 0 && z >= 0 && x < w && z < d && seenAt(seen.sky, x, z) && surface.skyY[x + z * w] >= 0;
   const put = (o, c, f) => { out[o] = clamp(Math.round(c[0] * f), 0, 255); out[o + 1] = clamp(Math.round(c[1] * f), 0, 255); out[o + 2] = clamp(Math.round(c[2] * f), 0, 255); out[o + 3] = 255; };
-  for (let z = 0; z < d; z++) {
+  for (let z = zFrom; z < zTo; z++) {
     for (let x = 0; x < w; x++) {
       const i = x + z * w, o = i * 4;
       const ground = seenAt(seen.ground, x, z), sky = skyAt(x, z);

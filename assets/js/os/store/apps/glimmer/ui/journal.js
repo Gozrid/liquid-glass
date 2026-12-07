@@ -12,9 +12,32 @@
 //   onCredits() Abspann zeigen: beim Schritt finale/abspann statt „Zustimmen“, nach dem Finale als „Abspann wiedersehen“.
 //   helpers = { blueprintCells, blueprintNeed } aus sim/building.js; ohne blueprintCells keine Draufsicht.
 // Rein: journalActors · journalPins (Orte, Himmelsinseln kind 'sky', Ballon kind 'balloon') · journalHistory · CREDITS_STEP
-//   · isCreditsStep(view) · creditsSeen(records)
+//   · isCreditsStep(view) · creditsSeen(records) · journalLore(lore, records) · mapView(points, seen, grid) · compass(from, to)
+//
+// 7M (technik.md 16.9): mountJournal(root, { …, map? }) und data.lore?
+//   map    Kartenmaler aus createValleyMap. Mit ihm zeigt die Karte das Geländebild der besuchten Flächen (sim/map.js), ohne ihn
+//          wie bisher nur Stecknadeln auf einem Raster. Ausschnitt: besuchte Flächen, Stecknadeln und Markierungen (mapView).
+//          Eigene Markierungen (Datensatz mapMark): Tippen oder Klicken auf das Bild wählt eine Stelle, „An meiner Position“
+//          die eigene. Setzen onAct('map.mark', { pos, name }), Umbenennen onAct('map.rename', { id, name }), Entfernen mit
+//          Rückfrage onAct('map.unmark', { id }). Liste mit Nummer, Name, Richtung und Abstand von der eigenen Figur.
+//          Stecknadeln kind 'mark' (data-id, data-n) und 'spot' (gewählte Stelle). data-key: map-mark-name, map-mark, map-here,
+//          map-rename-<id>, map-rename-name, map-rename-save, map-rename-cancel, map-remove-<id>, map-remove-yes, map-remove-no.
+//   Seite „Dorf“ (tab-village): je Person Ruf als Herzen und beide Freischaltungen (friendView aus sim/village.js), oben die
+//          nächsten drei („Noch 2 Herzen bis …“).
+//   Seite „Inschriften“ (tab-lore): nur mit data.lore = [{ id, order, title, text }…] (content/lore.js, 7W). Gelesene Einträge
+//          (records.lore[id] = { by, tick }) in der Reihenfolge der Vorgeschichte, ungelesene als Lücke; mit Miras erster
+//          Freischaltung mit Titel.
+// createValleyMap({ world, blocks, places, budget = 3, auto = true }) → Kartenmaler
+//   { canvas, grid, update(records), changed(blocks?), pump(ms) → fertig?, ready(), heightAt(x, z) → Standhöhe | null,
+//     onChange(fn) → abmelden, stats() → { tiles, filled, pending, ms, slices, worst }, dispose() }
+//   Rechnet die Oberfläche je Kachel (16 × 16 Säulen) nur für besuchte Flächen und setzt das Bild in Zeilenscheiben zusammen,
+//   höchstens budget Millisekunden je Bild (requestAnimationFrame, auto). Öffnen des Tagebuchs rechnet nichts nach.
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
+import { controlSvg } from './pixels.js';
+import { MAP_HALO, TILE, createMapSurface, mapGrid, mapMarks, mapPixels, seenOf, tilesToFill, MARK_NAME, cleanMarkName } from '../sim/map.js';
+import { friendHelps, friendNext, friendUnlocked, friendView, markLimit } from '../sim/village.js';
+import { timeOf } from '../sim/clock.js';
 import { arrowFocus, panelKeys, freeformHand, copyCheck, copyPayload, cleanName, blueprintName, blueprintRows, blueprintShape,
   sizeText, turnText, thingDef, COPY_PROBLEMS, FREEFORM_LIMITS } from './hud.js';
 import { itemDef } from '../content/items.js';
@@ -90,6 +113,36 @@ style('glimmer-journal', `
 .glim-journal-shape svg { flex: none; width: clamp(96px, 30cqw, 150px); height: auto; max-height: 150px; image-rendering: pixelated;
   background: #24352e; border: 2px solid #1e3125; box-shadow: inset 0 0 0 1px #76906f; }
 .glim-journal-shape p { flex: 1 1 140px; }
+.glim-journal-frame { position: relative; margin-inline: auto; max-width: 100%; overflow: hidden; touch-action: manipulation;
+  border: 2px solid #1e3125; box-shadow: inset 0 0 0 2px #76906f, 0 0 0 1px #0f1a14; background: #26392f; cursor: crosshair; }
+.glim-journal-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.glim-journal-frame .glim-journal-pin { position: absolute; transform: translate(-50%, -50%); }
+.glim-journal-frame .glim-journal-pin[data-kind="goal"] { transform: translate(-50%, -50%) rotate(45deg); }
+.glim-journal-frame .glim-journal-north { z-index: 1; text-shadow: 1px 1px #10201a; }
+.glim-journal-pin[data-kind="mark"] { width: 16px; height: 16px; background: #fff1c4; border: 2px solid #6b3d22; color: #4a2512;
+  font: bold 10px/12px ui-monospace, monospace; text-align: center; box-shadow: 0 0 0 1px #fff7dd, 1px 2px 0 #10201a; }
+.glim-journal-pin[data-kind="mark"][data-selected="true"] { background: #ffd467; box-shadow: 0 0 0 2px #fff7dd, 0 0 10px #ffd467; }
+.glim-journal-pin[data-kind="spot"] { width: 15px; height: 15px; background: transparent; border: 2px dashed #fff4bf; box-shadow: 0 0 0 1px #10201a; }
+.glim-journal-marks { list-style: none; padding: 0; display: grid; gap: 6px; }
+.glim-journal-marks > li { display: grid; gap: 4px; padding: 6px 8px; background: #182b236b; border-left: 3px solid #e3c180; }
+.glim-journal-marks .glim-journal-print-head b { font-family: ui-monospace, monospace; color: #ffe3af; margin-right: 6px; }
+.glim-journal-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
+.glim-journal-row label { flex: 1 1 160px; }
+.glim-journal-hearts { display: inline-flex; flex-wrap: wrap; gap: 1px; vertical-align: middle; }
+.glim-journal-hearts svg { width: 12px; height: 12px; color: #ff7aa2; }
+.glim-journal-hearts svg[data-on="false"] { color: #5d6e62; }
+.glim-journal-people { list-style: none; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); }
+.glim-journal-people > li { display: grid; gap: 4px; align-content: start; padding: 8px 10px; background: #182b236b; border-left: 3px solid #81947c; }
+.glim-journal-people .glim-journal-print-head h4 { font-size: 15px; }
+.glim-journal-unlocks { list-style: none; padding: 0; display: grid; gap: 3px; font-size: 13px; }
+.glim-journal-unlocks li { padding-left: 16px; position: relative; color: #d9ccb0; }
+.glim-journal-unlocks li::before { content: '·'; position: absolute; left: 4px; color: #9fb093; }
+.glim-journal-unlocks li[data-unlocked="true"] { color: #caf0ad; }
+.glim-journal-unlocks li[data-unlocked="true"]::before { content: '✓'; color: #caf0ad; left: 1px; }
+.glim-journal-lore { list-style: none; padding: 0; display: grid; gap: 8px; counter-reset: lore; }
+.glim-journal-lore > li { display: grid; gap: 4px; padding: 8px 10px; background: #182b236b; border-left: 3px solid #e3c180; }
+.glim-journal-lore > li[data-read="false"] { border-left-style: dashed; border-color: #5d6e62; color: #b9b29d; background: #1a2a2240; }
+.glim-journal-lore p { font-family: Georgia, serif; font-style: italic; }
 `);
 
 const same = (a, b) => a && b && a.every((value, i) => value === b[i]);
@@ -157,19 +210,161 @@ export function journalHistory(chapters, records) {
   });
 }
 
-function mapCard(pins) {
-  const min = [Math.min(...pins.map(({ pos }) => pos[0])) - 4, Math.min(...pins.map(({ pos }) => pos[2])) - 4];
-  const max = [Math.max(...pins.map(({ pos }) => pos[0])) + 4, Math.max(...pins.map(({ pos }) => pos[2])) + 4];
-  const percent = (coordinate, i) => `${8 + 84 * (coordinate - min[i]) / Math.max(1, max[i] - min[i])}%`;
-  const pin = (kind, props = {}) => h('i.glim-journal-pin', { 'aria-hidden': 'true', dataset: { kind }, ...props });
-  return h('section.glim-inset.glim-journal-card', {},
-    h('h3', 'Karte des Tals'),
-    pins.length ? [
-      h('div.glim-journal-map', { 'aria-hidden': 'true' }, h('span.glim-journal-north', '↑ N'),
-        pins.map(({ kind, pos }) => pin(kind, { dataset: { kind, pos: pos.join(',') }, style: { left: percent(pos[0], 0), top: percent(pos[2], 1) } }))),
-      h('ul.glim-journal-legend', { 'aria-label': 'Orte und Positionen · X / Höhe / Z' }, pins.map(({ kind, name, pos }) =>
-        h('li', { dataset: { kind } }, h('span', {}, pin(kind), name), h('small', coords(pos))))),
-    ] : h('p', 'Keine Orte eingetragen.'));
+/** Inschriften in der Reihenfolge der Vorgeschichte: gelesen mit Text, ungelesen als Lücke (7W liefert lore, technik.md 16.1). */
+export function journalLore(lore, records) {
+  const read = records?.lore && typeof records.lore === 'object' ? records.lore : {};
+  return (Array.isArray(lore) ? lore : []).filter((e) => e && typeof e.id === 'string')
+    .map((e, i) => ({ e, i })).sort((a, b) => (a.e.order ?? a.i) - (b.e.order ?? b.i) || a.i - b.i)
+    .map(({ e }, n) => {
+      const r = Object.hasOwn(read, e.id) ? read[e.id] : null;
+      return { id: e.id, n: n + 1, title: e.title, text: r ? e.text : null, read: Boolean(r), by: r?.by ?? null, tick: r?.tick ?? null };
+    });
+}
+
+/**
+ * Ausschnitt der Karte in Blöcken { x0, z0, w, d }: umfasst Punkte und besuchte Zellen mit Rand, mindestens 48 Blöcke,
+ * Seitenverhältnis zwischen 4:5 und 3:2, innerhalb der Weltgrenzen (grid). Ohne grid: nur die Punkte.
+ */
+export function mapView(points, seen = null, grid = null) {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  const add = (x, z) => { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x + 1); z1 = Math.max(z1, z + 1); };
+  for (const p of points) add(Math.floor(p[0]), Math.floor(p[2]));
+  if (seen && grid) {
+    for (let i = 0; i < grid.cells; i++) {
+      if (!((seen.ground[i >> 3] | seen.sky[i >> 3]) >> (i & 7) & 1)) continue;
+      const x = grid.x0 + (i % grid.cols) * grid.cell, z = grid.z0 + Math.floor(i / grid.cols) * grid.cell;
+      add(x, z); add(x + grid.cell - 1, z + grid.cell - 1);
+    }
+  }
+  if (x0 === Infinity) return grid ? { x0: grid.x0, z0: grid.z0, w: grid.w, d: grid.d } : { x0: -24, z0: -24, w: 48, d: 48 };
+  const pad = 6;
+  x0 -= pad; z0 -= pad; x1 += pad; z1 += pad;
+  const grow = (lo, hi, size) => { const more = size - (hi - lo); return more > 0 ? [lo - Math.floor(more / 2), hi + Math.ceil(more / 2)] : [lo, hi]; };
+  [x0, x1] = grow(x0, x1, 48);
+  [z0, z1] = grow(z0, z1, 48);
+  if ((x1 - x0) / (z1 - z0) > 1.5) [z0, z1] = grow(z0, z1, Math.ceil((x1 - x0) / 1.5));
+  if ((x1 - x0) / (z1 - z0) < 0.8) [x0, x1] = grow(x0, x1, Math.ceil((z1 - z0) * 0.8));
+  if (grid) {
+    const fit = (lo, hi, min, max) => {
+      const size = Math.min(hi - lo, max - min);
+      const a = Math.max(min, Math.min(lo, max - size));
+      return [a, a + size];
+    };
+    [x0, x1] = fit(x0, x1, grid.x0, grid.x0 + grid.w);
+    [z0, z1] = fit(z0, z1, grid.z0, grid.z0 + grid.d);
+  }
+  return { x0, z0, w: x1 - x0, d: z1 - z0 };
+}
+
+const WINDS = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'];
+/** Richtung und Abstand von from nach to auf der Karte (Norden ist −Z): „23 Blöcke Richtung Nordosten“. */
+export function compass(from, to) {
+  if (!hasPos(from) || !hasPos(to)) return '';
+  const dx = to[0] - from[0], dz = to[2] - from[2];
+  const n = Math.round(Math.hypot(dx, dz));
+  if (n < 3) return 'Hier bei dir';
+  const wind = WINDS[(Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) + 8) % 8];
+  return `${n} Blöcke Richtung ${wind}`;
+}
+
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+/** Kartenmaler je Partie: Oberfläche und Bild der besuchten Flächen, in kleinen Scheiben je Bild gerechnet (siehe Kopf). */
+export function createValleyMap({ world, blocks, places = [], budget = 3, auto = true } = {}) {
+  const grid = mapGrid(world.bounds);
+  const surface = createMapSurface(world, { places });
+  const { w, d } = surface;
+  const pixels = new Uint8ClampedArray(w * d * 4);
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = d;
+  const g2 = canvas.getContext('2d');
+  const image = g2 ? new ImageData(pixels, w, d) : null;
+  const dirty = new Uint8Array(d);
+  let dirtyCount = 0;
+  let seen = { ground: new Uint8Array(grid.bytes), sky: new Uint8Array(grid.bytes), places: false };
+  let key = null;
+  let contours = false;
+  let queue = [];
+  let frame = 0;
+  let disposed = false;
+  const listeners = new Set();
+  const stats = { tiles: 0, filled: 0, started: null, readyAt: null, slices: 0, worst: 0 };
+
+  const markRows = (z0, z1) => {
+    for (let z = Math.max(0, z0); z < Math.min(d, z1); z++) if (!dirty[z]) { dirty[z] = 1; dirtyCount++; }
+  };
+  const begin = () => { if (stats.readyAt !== null || stats.started === null) { stats.started = now(); stats.readyAt = null; } };
+  function requeue() {
+    queue = tilesToFill(surface, seen, grid);
+    stats.tiles = stats.filled + queue.length;
+    if (queue.length || dirtyCount) begin();
+    kick();
+  }
+  function kick() {
+    if (!auto || frame || disposed || (!queue.length && !dirtyCount)) return;
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
+    frame = raf(() => { frame = 0; if (!pump(budget)) kick(); });
+  }
+  function pump(ms = budget) {
+    if (disposed) return true;
+    const t0 = now();
+    let painted = false;
+    while (queue.length && now() - t0 < ms) {
+      const [tx, tz] = queue.shift();
+      surface.fillTile(tx, tz);
+      stats.filled++;
+      markRows(tz * TILE - MAP_HALO, (tz + 1) * TILE + MAP_HALO);
+    }
+    while (dirtyCount && now() - t0 < ms) {
+      let z0 = dirty.indexOf(1);
+      let z1 = z0;
+      while (z1 < d && dirty[z1] && z1 - z0 < 24) { dirty[z1] = 0; dirtyCount--; z1++; }
+      mapPixels(surface, seen, grid, { blocks, contours, out: pixels, rows: [z0, z1] });
+      if (image) g2.putImageData(image, 0, 0, 0, z0, w, z1 - z0);
+      painted = true;
+    }
+    const spent = now() - t0;
+    if (spent > 0 || painted) { stats.slices++; stats.worst = Math.max(stats.worst, spent); }
+    const done = !queue.length && !dirtyCount;
+    if (done && stats.readyAt === null && stats.started !== null) stats.readyAt = now();
+    if (painted) for (const fn of listeners) fn();
+    return done;
+  }
+  return {
+    canvas, grid, surface,
+    update(records) {
+      const next = JSON.stringify([records?.mapSeen?.main ?? null, friendHelps(records ?? {}, 'contours').length > 0]);
+      if (next === key) return;
+      key = next;
+      seen = seenOf(records, grid);
+      contours = friendHelps(records ?? {}, 'contours').length > 0;
+      markRows(0, d);
+      requeue();
+    },
+    changed(blocks) {
+      const tiles = surface.invalidate(blocks ?? null);
+      stats.filled = Math.max(0, stats.filled - tiles.length);
+      requeue();
+    },
+    pump,
+    ready: () => !queue.length && !dirtyCount,
+    seen: () => seen,
+    /** Standhöhe über der gezeichneten Oberfläche oder null (Kachel noch nicht gerechnet). */
+    heightAt(x, z) {
+      const lx = Math.floor(x) - grid.x0, lz = Math.floor(z) - grid.z0;
+      if (lx < 0 || lz < 0 || lx >= w || lz >= d || !surface.ready[Math.floor(lx / TILE) + Math.floor(lz / TILE) * surface.tiles[0]]) return null;
+      const i = lx + lz * w;
+      const skyY = surface.skyY[i];
+      const inSky = skyY >= 0 && (seen.sky[(Math.floor(lx / grid.cell) + Math.floor(lz / grid.cell) * grid.cols) >> 3] >> ((Math.floor(lx / grid.cell) + Math.floor(lz / grid.cell) * grid.cols) & 7)) & 1;
+      const y = inSky ? skyY : surface.topY[i];
+      return y >= 0 ? y + 1 : null;
+    },
+    onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    stats: () => ({ tiles: stats.tiles, filled: stats.filled, pending: queue.length, rows: dirtyCount,
+      ms: stats.readyAt !== null && stats.started !== null ? stats.readyAt - stats.started : null, slices: stats.slices, worst: stats.worst }),
+    dispose() { disposed = true; listeners.clear(); },
+  };
 }
 
 function historyCard(history, opened, onToggle, recap) {
@@ -190,12 +385,13 @@ export const isCreditsStep = (view) => view?.chapterId === CREDITS_STEP.chapterI
 export const creditsSeen = (records) => Boolean(records?.story?.[CREDITS_STEP.chapterId]?.done?.includes(CREDITS_STEP.stepId));
 
 export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onForm = () => {}, onGift = () => {}, onFreeform = () => {},
-  onCredits = () => {}, blocks = null, items = itemDef, helpers = {} } = {}) {
+  onCredits = () => {}, blocks = null, items = itemDef, helpers = {}, map = null } = {}) {
   const button = (text, key, props) => h('button', { type: 'button', dataset: { key }, ...props }, text);
   const body = h('div.glim-journal-body');
   const feedback = h('p.glim-journal-feedback', { role: 'status' });
   const closeButton = button('×', 'close', { 'aria-label': 'Tagebuch schließen', onclick: () => close(true) });
-  const tabs = new Map([['chapter', 'Kapitel'], ['map', 'Karte'], ['history', 'Verlauf'], ['blueprints', 'Blaupausen']].map(([key, name]) => [
+  const tabs = new Map([['chapter', 'Kapitel'], ['map', 'Karte'], ['history', 'Verlauf'], ['village', 'Dorf'], ['lore', 'Inschriften'],
+    ['blueprints', 'Blaupausen']].map(([key, name]) => [
     key, button(name, `tab-${key}`, { onclick: () => select(key) }),
   ]));
   const dialog = h('div.glim-board.glim-journal-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tagebuch' },
@@ -215,6 +411,26 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
   let draft = { key: '', name: '' };   // Name der neuen Blaupause, je Eckenpaar
   const opened = new Set();
   const isOpen = () => !el.hidden;
+  // Karte (7M): gewählte Stelle, Name der neuen Markierung, laufendes Umbenennen und Rückfrage beim Entfernen
+  let spot = null;
+  let markDraft = '';
+  let renaming = null;            // { id, name }
+  let removing = null;            // Kennung der Markierung
+  let shownView = null;           // Ausschnitt des zuletzt gezeichneten Bilds
+  const mapCanvas = map ? h('canvas', { 'aria-hidden': 'true' }) : null;
+  function drawMap() {
+    if (!mapCanvas || !shownView) return;
+    const { x0, z0, w, d } = shownView;
+    if (mapCanvas.width !== w) mapCanvas.width = w;
+    if (mapCanvas.height !== d) mapCanvas.height = d;
+    const g = mapCanvas.getContext('2d');
+    if (!g) return;
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = '#26392f';
+    g.fillRect(0, 0, w, d);
+    g.drawImage(map.canvas, x0 - map.grid.x0, z0 - map.grid.z0, w, d, 0, 0, w, d);
+  }
+  const offMap = map?.onChange(() => { if (isOpen() && page === 'map') drawMap(); });
 
   const voteText = (value) => value === true ? 'Zugestimmt' : typeof value === 'string' ? label(value) : hasPos(value) ? coords(value) : 'Offen';
   const votes = (figures, values = {}, name = 'Zustimmungen') => h('ul.glim-journal-votes', { 'aria-label': name },
@@ -399,6 +615,144 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     return svg;
   }
 
+  /** Karte (7M): Geländebild der besuchten Flächen mit Stecknadeln und eigenen Markierungen. */
+  function mapPage(pins) {
+    const records = data.records ?? {};
+    const marks = mapMarks(records);
+    const limit = markLimit(records);
+    const me = journalActors(data.actors, data.actorId).find(({ kind }) => kind === 'self');
+    const view = mapView([...pins.map(({ pos }) => pos), ...marks.map(({ pos }) => pos), ...(spot ? [spot] : [])],
+      map ? map.seen() : null, map ? map.grid : null);
+    shownView = view;
+    const pct = (v, a, len) => `${(100 * (v + 0.5 - a) / len).toFixed(3)}%`;
+    const place = (pos) => ({ left: pct(pos[0], view.x0, view.w), top: pct(pos[2], view.z0, view.d) });
+    const pin = (kind, props = {}) => h('i.glim-journal-pin', { 'aria-hidden': 'true', dataset: { kind }, ...props });
+    const ratio = view.w / view.d;
+    const frame = h(map ? 'div.glim-journal-map.glim-journal-frame' : 'div.glim-journal-map', {
+      'aria-hidden': 'true', dataset: { view: `${view.x0},${view.z0},${view.w},${view.d}` },
+      style: { width: `min(100%, ${(56 * ratio).toFixed(2)}vh)`, aspectRatio: `${view.w} / ${view.d}`, minHeight: '0' },
+    }, mapCanvas, h('span.glim-journal-north', '↑ N'),
+    pins.map(({ kind, pos }) => pin(kind, { dataset: { kind, pos: pos.join(',') }, style: place(pos) })),
+    marks.map((m) => h('i.glim-journal-pin', { 'aria-hidden': 'true', dataset: { kind: 'mark', id: m.id, n: String(m.n), pos: m.pos.join(',') },
+      style: place(m.pos) }, String(m.n))),
+    spot ? pin('spot', { dataset: { kind: 'spot', pos: spot.join(',') }, style: place(spot) }) : null);
+    if (map) {
+      frame.addEventListener('click', (event) => {
+        const r = frame.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const x = view.x0 + Math.min(view.w - 1, Math.max(0, Math.floor((event.clientX - r.left) / r.width * view.w)));
+        const z = view.z0 + Math.min(view.d - 1, Math.max(0, Math.floor((event.clientY - r.top) / r.height * view.d)));
+        spot = [x, map.heightAt(x, z) ?? Math.floor(me?.pos?.[1] ?? 20), z];
+        signature = null;
+        render();
+      });
+    }
+    const card = h('section.glim-inset.glim-journal-card', {}, h('h3', 'Karte des Tals'), frame,
+      map && !map.ready() ? h('p.glim-journal-small', 'Die Karte wird noch gezeichnet …') : null,
+      pins.length ? h('ul.glim-journal-legend', { 'aria-label': 'Orte und Positionen · X / Höhe / Z' }, pins.map(({ kind, name, pos }) =>
+        h('li', { dataset: { kind } }, h('span', {}, pin(kind), name), h('small', coords(pos))))) : h('p', 'Keine Orte eingetragen.'));
+    return map ? [card, marksCard(marks, limit, me)] : card;
+  }
+
+  function marksCard(marks, limit, me) {
+    const full = marks.length >= limit;
+    const setButton = button('Markierung setzen', 'map-mark', { class: 'main', onclick: () => {
+      const name = cleanMarkName(markDraft);
+      if (!spot || !name || full) return;
+      onAct('map.mark', { pos: [...spot], name });
+      spot = null;
+      markDraft = '';
+      signature = null;
+      render();
+    } });
+    const ready = () => { setButton.disabled = !spot || !cleanMarkName(markDraft) || full; };
+    const input = h('input', { type: 'text', maxLength: MARK_NAME, value: markDraft, placeholder: 'etwa: Erdbeeren am Bach', autocomplete: 'off',
+      spellcheck: false, dataset: { key: 'map-mark-name' }, oninput: (event) => { markDraft = event.target.value; ready(); } });
+    input.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !setButton.disabled) { event.preventDefault(); setButton.click(); } });
+    ready();
+    const who = (by) => (by === data.actorId ? 'von dir' : 'von der anderen');
+    return h('section.glim-inset.glim-journal-card', { dataset: { view: 'marks' } },
+      h('div.glim-journal-progress', {}, h('h4', 'Eigene Markierungen'), h('span.glim-journal-small', `${marks.length} von ${limit}`)),
+      h('p.glim-journal-small', spot ? `Gewählte Stelle ${coords(spot)} · ${compass(me?.pos, spot)}` : 'Tippe auf die Karte, um eine Stelle zu wählen, oder nimm deine Position.'),
+      h('div.glim-journal-row', {}, h('label', {}, 'Name', input), setButton,
+        button('An meiner Position', 'map-here', { disabled: !me?.pos, onclick: () => { spot = me.pos.map(Math.floor); signature = null; render(); } })),
+      full ? h('p.glim-journal-ask', 'Alle Plätze sind belegt. Entfernt eine Markierung, bevor ihr eine neue setzt.') : null,
+      marks.length ? h('ol.glim-journal-marks', { 'aria-label': 'Eure Markierungen' }, marks.map((m) => {
+        const editing = renaming?.id === m.id;
+        const asking = removing === m.id;
+        let actions;
+        if (editing) {
+          const save = button('Speichern', 'map-rename-save', { class: 'main', onclick: () => {
+            const name = cleanMarkName(renaming.name);
+            if (name && name !== m.name) onAct('map.rename', { id: m.id, name });
+            renaming = null; signature = null; render();
+          } });
+          const field = h('input', { type: 'text', maxLength: MARK_NAME, value: renaming.name, autocomplete: 'off', spellcheck: false,
+            dataset: { key: 'map-rename-name' }, 'aria-label': `Neuer Name für ${m.name}`,
+            oninput: (event) => { renaming.name = event.target.value; save.disabled = !cleanMarkName(renaming.name); } });
+          field.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !save.disabled) { event.preventDefault(); save.click(); } });
+          actions = h('div.glim-journal-row', {}, h('label', {}, 'Neuer Name', field), save,
+            button('Abbrechen', 'map-rename-cancel', { onclick: () => { renaming = null; signature = null; render(); } }));
+        } else if (asking) {
+          actions = [h('p.glim-journal-ask', `„${m.name}“ entfernen? Das gilt für euch beide.`), h('div.glim-journal-actions', {},
+            button('Ja, entfernen', 'map-remove-yes', { onclick: () => { removing = null; onAct('map.unmark', { id: m.id }); signature = null; render(); } }),
+            button('Behalten', 'map-remove-no', { class: 'main', onclick: () => { removing = null; signature = null; render(); } }))];
+        } else {
+          actions = h('div.glim-journal-actions', {},
+            button('Umbenennen', `map-rename-${m.id}`, { onclick: () => { renaming = { id: m.id, name: m.name }; removing = null; signature = null; render(); } }),
+            button('Entfernen', `map-remove-${m.id}`, { onclick: () => { removing = m.id; renaming = null; signature = null; render(); } }));
+        }
+        return h('li', { dataset: { id: m.id, n: String(m.n) } },
+          h('div.glim-journal-print-head', {}, h('h4', {}, h('b', String(m.n)), m.name), h('small', coords(m.pos))),
+          h('p.glim-journal-small', `${compass(me?.pos, m.pos)} · gesetzt ${who(m.by)}, Tag ${timeOf(m.tick ?? 0).day}`), actions);
+      })) : h('p.glim-journal-small', 'Noch keine eigenen Markierungen. Merkt euch Fundorte, schöne Plätze oder halbfertige Bauten.'));
+  }
+
+  const heartIcon = controlSvg('heart');
+  function hearts(value, max = 10) {
+    const on = Math.min(value, max);
+    return h('span.glim-journal-hearts', { 'aria-label': `${value} Herzen`, role: 'img',
+      html: Array.from({ length: max }, (_, i) => heartIcon.replace('<svg ', `<svg data-on="${i < on}" `)).join('') + (value > max ? '<b>+</b>' : '') });
+  }
+
+  /** Dorftagebuch (7M): Ruf je Person als Herzen, Freischaltungen und der Ausblick auf die nächsten. */
+  function villagePage() {
+    const records = data.records ?? {};
+    const people = friendView(records);
+    const next = friendNext(records, 3);
+    const heartsText = (n) => `${n} ${n === 1 ? 'Herz' : 'Herzen'}`;
+    return [
+      h('section.glim-inset.glim-journal-card', { dataset: { view: 'village-next' } }, h('h3', 'Lindhain'),
+        h('p.glim-journal-small', 'Gespräche, Geschenke und Aufträge bringen Herzen. Sie zählen für euch beide, und was ihr freischaltet, bleibt.'),
+        h('h4', 'Als Nächstes'),
+        next.length ? h('ul.glim-journal-unlocks', {}, next.map((u) => h('li', { dataset: { id: u.id, unlocked: 'false' } },
+          `Noch ${heartsText(u.missing)} bei ${u.name} bis: ${u.title}`))) : h('p', 'Alles freigeschaltet. Lindhain ist euer Zuhause.')),
+      h('section.glim-inset.glim-journal-card', {}, h('h4', 'Bewohner'),
+        h('ul.glim-journal-people', {}, people.map((p) => h('li', { dataset: { person: p.personId } },
+          h('div.glim-journal-print-head', {}, h('h4', p.name), h('small.glim-journal-small', p.role)),
+          h('div.glim-journal-progress', {}, hearts(p.reputation), h('small.glim-journal-small', `Ruf ${p.reputation}`)),
+          h('ul.glim-journal-unlocks', {}, p.unlocks.map((u) => h('li', { dataset: { id: u.id, unlocked: String(u.unlocked) }, title: u.text },
+            u.unlocked ? u.title : `${u.title} · noch ${heartsText(u.missing)}`))),
+          p.next ? null : h('p.glim-journal-small', 'Beide Stufen freigeschaltet.'))))),
+    ];
+  }
+
+  /** Inschriften (7M): Vorgeschichte in Erzählreihenfolge, Lücken für ungelesene. */
+  function lorePage() {
+    const records = data.records ?? {};
+    const entries = journalLore(data.lore, records);
+    const titles = friendUnlocked(records, 'mira.1');
+    const read = entries.filter((e) => e.read).length;
+    return h('section.glim-inset.glim-journal-card', { dataset: { view: 'lore' } },
+      h('div.glim-journal-progress', {}, h('h3', 'Inschriften der Former'), h('span.glim-journal-small', `${read} von ${entries.length} gelesen`)),
+      h('p.glim-journal-small', 'In Ruinen erzählen alte Steine, wie das Tal entstand. Was ihr gelesen habt, steht hier in der Reihenfolge der Geschichte.'),
+      h('ol.glim-journal-lore', {}, entries.map((e) => h('li', { dataset: { id: e.id, read: String(e.read) } },
+        e.read ? [h('h4', `${e.n} · ${e.title}`), h('p', e.text),
+          h('small.glim-journal-small', `Gelesen ${e.by === data.actorId ? 'von dir' : 'von der anderen'}${Number.isSafeInteger(e.tick) ? `, Tag ${timeOf(e.tick).day}` : ''}`)]
+          : [h('h4', `${e.n} · ${titles ? `„${e.title}“` : 'Noch nicht gefunden'}`),
+            h('small.glim-journal-small', titles ? 'Mira kennt den Titel. Die Inschrift selbst müsst ihr noch finden.' : 'Eine Lücke in der Geschichte. Vielleicht in einer Ruine der Former?')]))));
+  }
+
   function render() {
     const { view, actors, actorId, records, chapters, anchors, target } = data;
     const peaceful = view?.peaceful ?? data.peaceful ?? false;
@@ -409,20 +763,30 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     printsTab.hidden = !unlocked;
     printsTab.disabled = !unlocked;
     if (page === 'blueprints' && !unlocked) page = 'chapter';
+    const hasLore = Array.isArray(data.lore) && data.lore.length > 0;
+    tabs.get('lore').hidden = !hasLore;
+    tabs.get('lore').disabled = !hasLore;
+    if (page === 'lore' && !hasLore) page = 'chapter';
+    map?.update(records ?? {});
     for (const [key, tab] of tabs) tab.setAttribute('aria-pressed', String(page === key));
     const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors, balloon: data.balloon ?? null }) : null;
     const history = page === 'history' ? journalHistory(chapters, records) : null;
     const figures = page === 'chapter' ? journalActors(actors, actorId).map(({ id, kind, name }) => ({ id, kind, name })) : null;
     const prints = page === 'blueprints' ? [records?.blueprint, records?.inventory?.[actorId], data.freeform, confirming] : null;
     const next = JSON.stringify([page, pins, history, figures, prints, page === 'chapter' && [view, target, peaceful, data.formActive, data.gift, records?.ability,
-      creditsSeen(records)], page === 'history' && creditsSeen(records)]);
+      creditsSeen(records)], page === 'history' && creditsSeen(records),
+      page === 'map' && [records?.mapMark, records?.mapSeen, spot, renaming?.id ?? null, removing, map?.ready() ?? true, markLimit(records ?? {})],
+      page === 'village' && records?.villageReputation,
+      page === 'lore' && [data.lore?.map((e) => e.id), records?.lore, friendUnlocked(records ?? {}, 'mira.1')]]);
     if (signature === next) return;
     signature = next;
     const active = body.contains(document.activeElement) ? document.activeElement : null;
     const focus = active?.dataset.key ?? null;
     const caret = active?.tagName === 'INPUT' ? [active.selectionStart, active.selectionEnd] : null;
     const scroll = body.scrollTop;
-    const content = page === 'map' ? mapCard(pins)
+    const content = page === 'map' ? mapPage(pins)
+      : page === 'village' ? villagePage()
+      : page === 'lore' ? lorePage()
       : page === 'blueprints' ? blueprintPage()
       : page === 'history' ? [historyCard(history, opened, (id, on) => on ? opened.add(id) : opened.delete(id), recap),
         creditsSeen(records) ? h('section.glim-inset.glim-journal-card', {}, h('h4', 'Abspann'),
@@ -430,6 +794,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       : [view ? progression(view, figures, target) : h('section.glim-inset.glim-journal-card', {}, h('h3', 'Kein offenes Kapitel')),
         settings(records?.ability, peaceful, data.formActive)];
     body.replaceChildren(...[content].flat(2));
+    if (page === 'map') drawMap();
     if (focus) {
       const match = [...body.querySelectorAll('[data-key]')].find((item) => item.dataset.key === focus && !item.disabled);
       (match ?? tabs.get(page)).focus({ preventScroll: true });
@@ -441,6 +806,8 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
   function select(key) {
     page = key;
     confirming = null;
+    renaming = null;
+    removing = null;
     body.scrollTop = 0;
     render();
   }
@@ -491,6 +858,6 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     update(nextData) { if (isOpen()) { data = nextData ?? {}; render(); } },
     close: () => close(),
     isOpen,
-    dispose() { close(); disposed = true; el.remove(); },
+    dispose() { close(); disposed = true; offMap?.(); el.remove(); },
   };
 }
