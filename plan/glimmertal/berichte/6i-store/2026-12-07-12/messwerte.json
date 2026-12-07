@@ -1,0 +1,106 @@
+{
+  "address": "http://127.0.0.1:8036",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "connections": [
+    384,
+    202
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        18,
+        -76.5
+      ],
+      "pos": [
+        -0.4999999999999965,
+        18,
+        -76.28000000000004
+      ],
+      "points": 39,
+      "ms": 36728
+    },
+    {
+      "role": "host",
+      "goal": [
+        1.5,
+        19,
+        -75.5
+      ],
+      "pos": [
+        1.3027515641316099,
+        18,
+        -75.57692688998867
+      ],
+      "points": 1,
+      "ms": 696
+    }
+  ],
+  "heads": [
+    {
+      "worldId": "w-6q015f6d2j3t05",
+      "rev": 0,
+      "hash": "8826fab78c561400986ef9d2572a0f5ce2aff02cf3c56c4c410dd16fbca11c82"
+    },
+    {
+      "worldId": "w-6q015f6d2j3t05",
+      "rev": 4,
+      "hash": "6b5408c725f46837a73e42683bb5e65c6e5da4a74a8331099fedde0c8ea1edde"
+    },
+    {
+      "worldId": "w-6q015f6d2j3t05",
+      "rev": 5,
+      "hash": "cbcbbcf6eec6e91dd62bcdc6f8d1aae0865b616a2085df767fd8d412f95118c0"
+    }
+  ],
+  "stations": {
+    "store": {
+      "version": "0.95",
+      "files": 91
+    },
+    "wildnis": {
+      "worldId": "w-6q015f6d2j3t05",
+      "seed": 2685527872,
+      "ruin": {
+        "x": 1,
+        "z": -78,
+        "f": 17,
+        "turn": 3,
+        "cache": [
+          -1,
+          18,
+          -78
+        ],
+        "inscription": [
+          2,
+          19,
+          -76
+        ]
+      },
+      "loot": [
+        [
+          "block.ore_glimmer",
+          2
+        ],
+        [
+          "item.seed.pumpkin",
+          2
+        ]
+      ],
+      "loreId": "inschrift.01",
+      "found": "Gefunden: Glimmererz ×2 · Kürbissaat ×2",
+      "reading": "Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. Wir setzten den ersten Block, und der Nebel wich ein Stück. So begann das Formen.“"
+    }
+  },
+  "chromium": "159.0.8154.6",
+  "shots": [
+    "01-store.png",
+    "08-neue-welt.png",
+    "08-schatzkiste.png",
+    "08-inschrift.png",
+    "08-wieder-offen.png"
+  ]
+}

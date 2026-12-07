@@ -1,0 +1,11 @@
+Aufruf: env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8036 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/6i.mjs
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i · HEAD 6185a6d
+Node v26.14.0 · darwin arm64 · Chromium 159.0.8154.6 kopflos, stumm, zwei frische Profile
+OK   Store · A: installiert 0.95, 91 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: installiert 0.95, 91 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Finale friedlich · 0.9-Musterwelt auf Inhaltsstand 5, alle Schritte über Benutzen, Zustimmen, Faden und Abspann — Revision 98
+OK   Freies Formen · Bauwerk kopiert, als Blaupause gespeichert, gedreht und gespiegelt gesetzt, Zellen und Material auf beiden Geräten, Löschen fragt nach — bp107 bei 22,20,5
+FAIL Rollenwechsel · gleicher Fingerabdruck, B ist Gastgeberin, Kapitel folgejahr läuft, Blaupause da — gesichert 109/478fbae44dcf, geöffnet 110/6d5450cfa4ab, laufend 110
+FAIL Rollenwechsel · gleicher Fingerabdruck, B ist Gastgeberin, Kapitel folgejahr läuft, Blaupause da — gesichert 109/478fbae44dcf, geöffnet 110/6d5450cfa4ab, laufend 110
+Konsole: nichts Unerwartetes
+== 4 bestanden, 2 fehlgeschlagen
