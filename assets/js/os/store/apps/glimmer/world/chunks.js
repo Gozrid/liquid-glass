@@ -31,12 +31,15 @@
 // ändern es daher nicht, und der Rand eines Felds gleicht dem Inneren des Nachbarn. Die Spaltenhöhen bleiben im
 // Speicher (2 Byte je Spalte), leuchtende Blöcke aus Orten und Änderungen stehen in einem Verzeichnis je Teilstück,
 // damit der schnelle Weg (keine verdeckte durchlässige Zelle, keine Quelle in Reichweite) ohne Suche entscheidet.
-// Der Generator erzeugt keine leuchtenden Blöcke. Außerhalb der Grenzen liegt Luft mit Himmelslicht 15.
+// Generator 0 und 1 erzeugen keine leuchtenden Blöcke. Generator 2 (7W) legt Glimmererz in Höhlen: terrain.generatedGlow nennt
+// je Teilstück die möglichen Stellen samt Reichweite, ohne das Teilstück zu erzeugen; emitterNear fragt sie zusätzlich ab
+// (zu oft wahr ist erlaubt, etwa wenn eine Spieleränderung das Erz abgebaut hat). Außerhalb der Grenzen liegt Luft mit
+// Himmelslicht 15.
 // Änderungen: Blöcke und Spaltenhöhen vorher merken, ändern, dann das Licht im Umkreis RANGE um jede geänderte Zelle
 // und jeden Spaltenabschnitt mit verändertem Himmelszugang vorher und nachher rechnen und Zelle für Zelle vergleichen.
 
 import { CHUNK, MESH, MESH_CELLS, chunkOf, chunkRange, localIndex } from './coords.js';
-import { generateChunk } from './terrain.js';
+import { generateChunk, generatedGlow } from './terrain.js';
 import { RANGE, NO_TOP, createLight, lightTables } from './light.js';
 
 const NONE = NO_TOP;       // Spalte ohne lichtundurchlässige Zelle
@@ -155,8 +158,24 @@ export function createWorld({ meta, places = [], blocks, edits = [], cache = 102
     return (t[i] = y >= minY ? y : NONE);
   }
 
-  /** Liegt ein leuchtender Block aus Orten oder Änderungen so nah, dass er den Quader erreicht? */
+  // 7W: mögliche Leuchtblöcke des Generators je Teilstück (reine Abfrage, beliebig oft neu berechenbar)
+  const genGlow = meta.generator === 2 ? new Map() : null;
+  function generatorNear(x0, y0, z0, x1, y1, z1) {
+    for (let cy = (y0 - RANGE) >> 4; cy <= (y1 + RANGE) >> 4; cy++) for (let cz = (z0 - RANGE) >> 4; cz <= (z1 + RANGE) >> 4; cz++) {
+      for (let cx = (x0 - RANGE) >> 4; cx <= (x1 + RANGE) >> 4; cx++) {
+        const slot = slotOf(cx, cy, cz);
+        if (slot < 0) continue;
+        let spots = genGlow.get(slot);
+        if (!spots) { spots = generatedGlow(meta, [cx, cy, cz]); genGlow.set(slot, spots); }
+        for (const [x, y, z, g] of spots) if (Math.max(x0 - x, x - x1, y0 - y, y - y1, z0 - z, z - z1) < g) return true;
+      }
+    }
+    return false;
+  }
+
+  /** Liegt ein leuchtender Block aus Orten, Änderungen oder dem Generator so nah, dass er den Quader erreicht? */
   function emitterNear(x0, y0, z0, x1, y1, z1) {
+    if (genGlow && generatorNear(x0, y0, z0, x1, y1, z1)) return true;
     if (!glowLayer.size) return false;
     for (let cy = (y0 - RANGE) >> 4; cy <= (y1 + RANGE) >> 4; cy++) for (let cz = (z0 - RANGE) >> 4; cz <= (z1 + RANGE) >> 4; cz++) {
       for (let cx = (x0 - RANGE) >> 4; cx <= (x1 + RANGE) >> 4; cx++) {
