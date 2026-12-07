@@ -1,0 +1,95 @@
+{
+  "friedlich": {
+    "revision": 27,
+    "tick": 5,
+    "finished": {
+      "altwald": {
+        "done": [
+          "start",
+          "bruecke",
+          "schrein",
+          "waechter",
+          "gabe"
+        ],
+        "step": "frei",
+        "stone": [
+          -18,
+          20,
+          3
+        ]
+      },
+      "daemmermoor": {
+        "done": [],
+        "step": "start"
+      },
+      "kammgebirge": {
+        "done": [],
+        "step": "start"
+      },
+      "prolog": {
+        "done": [
+          "bruchlandung",
+          "glimmerfaden",
+          "ankunft"
+        ],
+        "step": "frei"
+      },
+      "spiegelsee": {
+        "done": [],
+        "step": "start"
+      }
+    },
+    "abilities": {
+      "formstab": {
+        "from": "altwald"
+      },
+      "thread": {
+        "from": "prolog"
+      }
+    }
+  },
+  "abwechselnd": {
+    "revision": 38,
+    "tick": 60,
+    "finished": {
+      "altwald": {
+        "done": [
+          "start",
+          "bruecke",
+          "schrein",
+          "waechter",
+          "gabe"
+        ],
+        "step": "frei"
+      },
+      "daemmermoor": {
+        "done": [],
+        "step": "start"
+      },
+      "kammgebirge": {
+        "done": [],
+        "step": "start"
+      },
+      "prolog": {
+        "done": [
+          "bruchlandung",
+          "glimmerfaden",
+          "ankunft"
+        ],
+        "step": "frei"
+      },
+      "spiegelsee": {
+        "done": [],
+        "step": "start"
+      }
+    },
+    "abilities": {
+      "formstab": {
+        "from": "altwald"
+      },
+      "thread": {
+        "from": "prolog"
+      }
+    }
+  }
+}

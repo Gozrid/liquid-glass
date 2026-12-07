@@ -1,0 +1,18 @@
+OK   Store-Welt startet für beide in der Bruchlandung
+OK   Karte zeigt den Startstein und Gast liest die Wahl der ersten Figur
+OK   Heddas echter Auftrag öffnet nach beider Wahl den Altwald
+OK   Gemeinsame Versetzung speichert den neuen Marker
+OK   Versetzung zählt für keine Startzustimmung
+OK   Gastgeberrolle wechselt, Figurenbindung bleibt
+OK   Beide öffnen denselben Stand der zuvor gemeinsam gesicherten Welt
+OK   Offene Startzustimmung bleibt nach Wiederbeitritt sichtbar
+OK   Eigener Übergang erreicht die Schreinseite vor der Reparatur
+OK   Das Vorbauen überspringt Brücke und Gabe nicht
+OK   Brückenreparatur kostet je fünf Planken
+FAIL Lauf ohne Abbruch — agree
+
+'locked' !== null
+
+Konsole: nichts Unerwartetes
+== 11 bestanden, 1 fehlgeschlagen
+4I · 2026-12-07-02 · plan/glimmertal/berichte/4i-store/2026-12-07-02

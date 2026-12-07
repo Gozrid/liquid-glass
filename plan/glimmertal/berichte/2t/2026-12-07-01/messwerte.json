@@ -1,7 +1,7 @@
 {
-  "base": "http://127.0.0.1:8029",
-  "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7t",
-  "when": "2026-12-07T09:00:55.567Z",
+  "base": "http://127.0.0.1:8000",
+  "root": "~/Projekte/Privat/Fable5_2Test",
+  "when": "2026-12-07T08:46:34.872Z",
   "sounds": {
     "block.set": {
       "name": "block.set",
@@ -407,306 +407,6 @@
       "played": 1,
       "runningBefore": false,
       "kept": "water"
-    },
-    "village.talk": {
-      "name": "village.talk",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -24.6,
-      "rmsOnDb": -18.9,
-      "onset": 0.0009,
-      "audible": 0.439,
-      "active": 0.313,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "village.talk"
-    },
-    "shop.buy": {
-      "name": "shop.buy",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -26,
-      "rmsOnDb": -22.9,
-      "onset": 0.0001,
-      "audible": 0.777,
-      "active": 0.5,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "shop.buy"
-    },
-    "village.gift": {
-      "name": "village.gift",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -23.5,
-      "rmsOnDb": -21.2,
-      "onset": 0.0009,
-      "audible": 0.946,
-      "active": 0.625,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "village.gift"
-    },
-    "village.quest": {
-      "name": "village.quest",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -22.5,
-      "rmsOnDb": -20.6,
-      "onset": 0.0006,
-      "audible": 1.018,
-      "active": 0.688,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "village.quest"
-    },
-    "village.festival": {
-      "name": "village.festival",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -23.8,
-      "rmsOnDb": -22.7,
-      "onset": 0.0002,
-      "audible": 1.247,
-      "active": 0.813,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "village.festival"
-    },
-    "story.agree": {
-      "name": "story.agree",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -25.2,
-      "rmsOnDb": -21.5,
-      "onset": 0.0001,
-      "audible": 0.677,
-      "active": 0.438,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "story.agree"
-    },
-    "story.step": {
-      "name": "story.step",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -23.6,
-      "rmsOnDb": -21.9,
-      "onset": 0.0015,
-      "audible": 1.077,
-      "active": 0.688,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "story.step"
-    },
-    "story.chapter": {
-      "name": "story.chapter",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -22.9,
-      "rmsOnDb": -22,
-      "onset": 0.0001,
-      "audible": 1.297,
-      "active": 0.813,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "story.chapter"
-    },
-    "story.gift": {
-      "name": "story.gift",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -25.7,
-      "rmsOnDb": -24.8,
-      "onset": 0.0023,
-      "audible": 1.298,
-      "active": 0.75,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "story.gift"
-    },
-    "story.strike": {
-      "name": "story.strike",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -27.9,
-      "rmsOnDb": -23.3,
-      "onset": 0.0002,
-      "audible": 0.555,
-      "active": 0.375,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "story.strike"
-    },
-    "story.solve": {
-      "name": "story.solve",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -24,
-      "rmsOnDb": -22.1,
-      "onset": 0.0027,
-      "audible": 1.036,
-      "active": 0.688,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "story.solve"
-    },
-    "gift.form": {
-      "name": "gift.form",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -27.6,
-      "rmsOnDb": -22.9,
-      "onset": 0.0001,
-      "audible": 0.535,
-      "active": 0.25,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "gift.form"
-    },
-    "gift.water": {
-      "name": "gift.water",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -25.3,
-      "rmsOnDb": -21.7,
-      "onset": 0.0132,
-      "audible": 0.714,
-      "active": 0.438,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "gift.water"
-    },
-    "gift.stone": {
-      "name": "gift.stone",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -24.7,
-      "rmsOnDb": -21.6,
-      "onset": 0.0008,
-      "audible": 0.8,
-      "active": 0.438,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "gift.stone"
-    },
-    "gift.light": {
-      "name": "gift.light",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -23,
-      "rmsOnDb": -20,
-      "onset": 0.0011,
-      "audible": 0.82,
-      "active": 0.5,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "gift.light"
-    },
-    "blueprint.copy": {
-      "name": "blueprint.copy",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -27.1,
-      "rmsOnDb": -23.3,
-      "onset": 0.0014,
-      "audible": 0.675,
-      "active": 0.438,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "blueprint.copy"
-    },
-    "blueprint.place": {
-      "name": "blueprint.place",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -24.2,
-      "rmsOnDb": -21.9,
-      "onset": 0.0001,
-      "audible": 0.958,
-      "active": 0.625,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "blueprint.place"
-    },
-    "balloon": {
-      "name": "balloon",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -23.5,
-      "rmsOnDb": -22.4,
-      "onset": 0.0052,
-      "audible": 1.25,
-      "active": 0.75,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "balloon"
-    },
-    "cache.open": {
-      "name": "cache.open",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -25.7,
-      "rmsOnDb": -23.7,
-      "onset": 0.0013,
-      "audible": 1.017,
-      "active": 0.688,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "cache.open"
-    },
-    "lore.read": {
-      "name": "lore.read",
-      "peak": 0.3536,
-      "peakDb": -9,
-      "rmsDb": -23.2,
-      "rmsOnDb": -21.6,
-      "onset": 0.0008,
-      "audible": 1.116,
-      "active": 0.688,
-      "balance": 0,
-      "voices": 1,
-      "played": 1,
-      "runningBefore": false,
-      "kept": "lore.read"
     }
   },
   "music": {
@@ -742,12 +442,10 @@
       "phrases": 2,
       "piece": {
         "seed": 3884437662,
-        "place": "weidenhang",
         "season": "spring",
         "root": 62,
         "bpm": 80,
-        "lead": "harp",
-        "pad": "pad"
+        "lead": "harp"
       },
       "mood": {
         "gain": 1,
@@ -791,12 +489,10 @@
       "phrases": 3,
       "piece": {
         "seed": 2485405406,
-        "place": "weidenhang",
         "season": "summer",
         "root": 60,
         "bpm": 92,
-        "lead": "marimba",
-        "pad": "pad"
+        "lead": "marimba"
       },
       "mood": {
         "gain": 1,
@@ -840,12 +536,10 @@
       "phrases": 2,
       "piece": {
         "seed": 646083241,
-        "place": "weidenhang",
         "season": "autumn",
         "root": 57,
         "bpm": 72,
-        "lead": "piano",
-        "pad": "pad"
+        "lead": "piano"
       },
       "mood": {
         "gain": 1,
@@ -889,12 +583,10 @@
       "phrases": 2,
       "piece": {
         "seed": 1372265690,
-        "place": "weidenhang",
         "season": "winter",
         "root": 64,
         "bpm": 60,
-        "lead": "bell",
-        "pad": "pad"
+        "lead": "bell"
       },
       "mood": {
         "gain": 1,
@@ -938,12 +630,10 @@
       "phrases": 2,
       "piece": {
         "seed": 3884437662,
-        "place": "weidenhang",
         "season": "spring",
         "root": 62,
         "bpm": 80,
-        "lead": "harp",
-        "pad": "pad"
+        "lead": "harp"
       },
       "mood": {
         "gain": 0.55,
@@ -987,12 +677,10 @@
       "phrases": 2,
       "piece": {
         "seed": 3884437662,
-        "place": "weidenhang",
         "season": "spring",
         "root": 62,
         "bpm": 80,
-        "lead": "harp",
-        "pad": "pad"
+        "lead": "harp"
       },
       "mood": {
         "gain": 0.65,
@@ -1011,10 +699,10 @@
         "weather": "sun",
         "night": false
       },
-      "peak": 0.1841,
-      "peakDb": -14.7,
-      "rmsDb": -28,
-      "rmsOnDb": -28,
+      "peak": 0.2186,
+      "peakDb": -13.2,
+      "rmsDb": -27.6,
+      "rmsOnDb": -27.6,
       "onset": 0.0515,
       "audible": 14,
       "active": 0.993,
@@ -1026,8 +714,8 @@
         -25.6,
         -24.4,
         -29.9,
-        -34.1,
-        -32.2,
+        -26.3,
+        -31,
         -26.8,
         -31.1,
         -26.1,
@@ -1035,17 +723,15 @@
         -27.1,
         -31.4
       ],
-      "maxVoices": 8,
+      "maxVoices": 13,
       "scheduled": 30,
       "phrases": 4,
       "piece": {
         "seed": 1372265690,
-        "place": "weidenhang",
         "season": "winter",
         "root": 64,
         "bpm": 60,
-        "lead": "bell",
-        "pad": "pad"
+        "lead": "bell"
       },
       "mood": {
         "gain": 1,
@@ -1068,12 +754,10 @@
             "voices": 4,
             "piece": {
               "seed": 1372265690,
-              "place": "weidenhang",
               "season": "winter",
               "root": 64,
               "bpm": 60,
-              "lead": "bell",
-              "pad": "pad"
+              "lead": "bell"
             },
             "mood": {
               "gain": 1,
@@ -1127,27 +811,7 @@
           "ui.tap": 0,
           "step": 0,
           "rain": 0,
-          "water": 0,
-          "village.talk": 0,
-          "shop.buy": 0,
-          "village.gift": 0,
-          "village.quest": 0,
-          "village.festival": 0,
-          "story.agree": 0,
-          "story.step": 0,
-          "story.chapter": 0,
-          "story.gift": 0,
-          "story.strike": 0,
-          "story.solve": 0,
-          "gift.form": 0,
-          "gift.water": 0,
-          "gift.stone": 0,
-          "gift.light": 0,
-          "blueprint.copy": 0,
-          "blueprint.place": 0,
-          "balloon": 0,
-          "cache.open": 0,
-          "lore.read": 0
+          "water": 0
         },
         "voices": 0,
         "total": 1,
@@ -1171,12 +835,10 @@
         "voices": 0,
         "piece": {
           "seed": 2485405406,
-          "place": "weidenhang",
           "season": "summer",
           "root": 60,
           "bpm": 92,
-          "lead": "marimba",
-          "pad": "pad"
+          "lead": "marimba"
         },
         "mood": {
           "gain": 1,
@@ -1242,14 +904,14 @@
   "crowd": {
     "peak": 0.98,
     "peakDb": -0.2,
-    "rmsDb": -12.1,
-    "rmsOnDb": -11.2,
+    "rmsDb": -13.6,
+    "rmsOnDb": -12.1,
     "onset": 0.0001,
-    "audible": 1.297,
-    "active": 0.813,
+    "audible": 1.116,
+    "active": 0.75,
     "balance": 0,
     "voices": 16,
-    "evicted": 74,
-    "total": 90
+    "evicted": 34,
+    "total": 50
   }
 }

@@ -1,0 +1,9 @@
+OK   Werkbank zeigt den gesperrten Bauplan und beide Wege zur Freischaltung
+OK   Heddas abgeschlossener Auftrag schaltet den Bauplan in beiden Profilen frei
+OK   An der Werkbank entstehen zwei Gemeinschaftstruhen für zwölf Planken
+OK   Die zweite Truhe ist leer und eine belegte Truhe lässt sich nicht abbauen
+OK   Der Gast entnimmt die eingelagerte Möhrensaat und beide sehen den Rest
+OK   Beim Rollenwechsel bleiben getrennte Truheninhalte, Inventar und Bauplan erhalten
+Konsole: nichts Unerwartetes
+== 6 bestanden, 0 fehlgeschlagen
+Lauf 2026-12-07-02: plan/glimmertal/berichte/3m/2026-12-07-02

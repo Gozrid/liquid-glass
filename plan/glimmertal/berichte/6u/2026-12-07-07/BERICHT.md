@@ -101,9 +101,9 @@ Umgebung: macOS arm64, Node 26.13.1, Chromium aus Playwright 1.65.1, ohne Fenste
 | `node --test plan/glimmertal/tests/unit/6u.test.mjs` | 11 von 11 |
 | `node --test plan/glimmertal/tests/unit/` | 540 von 541. Offen bleibt `0a` „parts nennt genau die ausgelieferten Dateien“, weil `glimmer/ui/credits.js` in `spiele.js` (Integration) fehlt |
 | `GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8026 GLIMMER_PLAYWRIGHT=<Projektwurzel>/plan/glimmertal/tests/node_modules/playwright python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/6u.mjs` | 139 von 139 (`berichte/6u/2026-12-07-07`) |
-| dieselbe Form mit `4u.mjs` | 38 von 38 (`berichte/4u/2026-12-07-01`) |
-| dieselbe Form mit `2u.mjs` | 154 von 154 (`berichte/2u/2026-12-07-01`) |
-| dieselbe Form mit `3ui.mjs` | bricht vor der Oberfläche ab (`berichte/3ui/2026-12-07-01`): Die Store-Prüfung vergleicht `parts` mit den ausgelieferten Dateien, `glimmer/ui/credits.js` fehlt in `spiele.js`. Ein Befund zu 6U ist das nicht, der Lauf ist aber nach dem Katalogeintrag zu wiederholen |
+| dieselbe Form mit `4u.mjs` | 38 von 38 (`berichte/4u/2026-12-07-6u-01`) |
+| dieselbe Form mit `2u.mjs` | 154 von 154 (`berichte/2u/2026-12-07-6u-01`) |
+| dieselbe Form mit `3ui.mjs` | bricht vor der Oberfläche ab (`berichte/3ui/2026-12-07-6u-01`): Die Store-Prüfung vergleicht `parts` mit den ausgelieferten Dateien, `glimmer/ui/credits.js` fehlt in `spiele.js`. Ein Befund zu 6U ist das nicht, der Lauf ist aber nach dem Katalogeintrag zu wiederholen |
 
 `6u.mjs` prüft in Desktop 1024 × 720, Touch hochkant 390 × 740 und Touch quer 740 × 390:
 

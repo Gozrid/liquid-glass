@@ -1,0 +1,110 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/2b.mjs
+Profile: plan/glimmertal/.lokal/profile/2b-a, 2b-b (dauerhaft, frisch angelegt)
+Node v26.14.0 · 2026-12-07T08:45:00.132Z · 47 s
+Belege: e2-versetzt.jpg, e2-vorschau.jpg, e3-maus-versetzt.jpg, e4-touch-versetzt.jpg, k1-musterwelt-A.jpg, k2-nacht-A-nord.jpg, k2-nacht-A-ost.jpg, k2-nacht-A-sued.jpg, k2-nacht-A-west.jpg, k2-nacht-B.jpg, k2-tag-A-nord.jpg, k2-tag-A-ost.jpg, k2-tag-A-sued.jpg, k2-tag-A-west.jpg, k2-tag-B.jpg, k3-baumeister-versetzt.jpg, k3-baumeister-vorher.jpg, k3-baumeister-vorschau.jpg, k3-testwelt-A-nord.jpg, k3-testwelt-A-ost.jpg, k3-testwelt-A-sued.jpg, k3-testwelt-A-west.jpg
+
+     
+     == E1 · Palette in Seiten  (0.3 s)
+OK   Palette = alle setzbaren Blöcke der Tabelle und block.water, in Tabellenfolge — 32 Blöcke
+OK   ohne block.soil, block.soil_sown, block.seeds und Luft; mit block.water
+OK   Leiste „‹ ›“ blättert durch 4 Seiten zu neun, jede Seite zeigt ihre Blöcke — ["Blöcke 1/4:9","Blöcke 2/4:9","Blöcke 3/4:9","Blöcke 4/4:5"]
+OK   Taste N blättert weiter; Wasser lässt sich wählen — {"afterN":1,"water":{"sel":"block.water","page":0}}
+     
+     == E2 · Tastatur: Auswahl, Bis oben, Schieben, Versetzen, ein Schritt  (4.1 s)
+OK   Ausgangsstand: mitgelieferter Hof Fassung 2, Weltzellen anders als nach dem Versetzen — ["block.plank","block.stone","block.air","block.air","block.air"]
+OK   F schaltet das Werkzeug „Auswahl“ ein: Knopf gedrückt, Auswahlleiste sichtbar — {"shown":true,"size":"","shift":"0,0,0","text":"Ecke 1 und 2 setzen","pressed":"true","move":true}
+OK   Q und E setzen die Ecken am Zielblock (Wiese vor dem Haus, Kies an der Tür) — {"sv":{"tool":"select","a":[9,0,3],"b":[19,0,11],"box":{"min":[9,0,3],"max":[19,0,11]},"shift":[0,0,0]},"aimA":{"eye":[-6.5,22.5,-10],"hit":[-7,19,-13]},"aimB":{"eye":[3.5,22.5,-2],"hit":[3,19,-5]}}
+OK   H („Bis oben“) hebt die Auswahl bis zum First: Quader 11 × 10 × 9 — {"box":{"min":[9,0,3],"max":[19,9,11]},"size":"11x10x9"}
+OK   I I schiebt die Vorschau um zwei nach vorn (Norden); Entwurf unverändert — [0,0,-2]
+OK   Vorschau zeigt Ecken der Auswahl (weiß), Ecken des Ziels (gelb) und die mitwandernden Anker — ["-4,20,-13","-4,20,-11","-2,20,-8","-2,20,-7"]
+OK   Tastatur: Bauplan wie Haus um 0,0,-2 versetzt (draft.js unabhängig gerechnet) — 1271 Zellen
+OK   Tastatur: Anker bed.1, bed.2, door, path.start wandern mit, die übrigen bleiben — {"bed.1":[12,1,3],"bed.2":[12,1,5],"brook":[7,1,27],"crate":[12,1,12],"door":[14,1,8],"path.end":[31,1,17],"path.start":[14,1,9],"spawn.1":[13,1,13],"spawn.2":[15,1,13],"trough":[29,1,6]}
+OK   Tastatur: Welt zeigt das Haus an der neuen Stelle (Wegbeginn, Wiese, Bett, Hausecke, Tür) — ["block.stone","block.grass","block.bed","block.stone","block.air"]
+OK   Tastatur: Ankermarke der Tür steht auf der neuen Türzelle — path:-4,20,-13 · path:-4,20,-11 · path:-9,20,11 · path:-4,20,-4 · door:-2,20,-8 · path:15,20,1 · path:-2,20,-7 · spawn:-3,20,-3 · spawn:-1,20,-3 · path:13,20,-10
+OK   Tastatur: die Auswahl wandert mit, Versatz wieder 0 — {"tool":"select","a":[9,0,1],"b":[19,9,9],"box":{"min":[9,0,1],"max":[19,9,9]},"shift":[0,0,0]}
+OK   Versetzen ist ein Schritt: Zurücknehmen möglich, Wiederholen nicht
+OK   Strg+Z nimmt das ganze Versetzen in EINEM Schritt zurück (Bauplan, Welt, Anker) — ["block.plank","block.stone","block.air","block.air","block.air"]
+OK   Umschalt+Strg+Z wiederholt es genau — ["block.stone","block.grass","block.bed","block.stone","block.air"]
+OK   Hoch (U) bis an den Rand: das Ziel bleibt im Ort, weiter geht es nicht (Meldung) — [0,14,0] · „Weiter geht es nicht: Das Ziel ragt aus dem Ort „weidenhang“ (48 × 24 × 48).“
+OK   nudge über den Rand → false, Entwurf unverändert
+OK   X hebt die Auswahl auf — {"tool":"select","a":null,"b":null,"box":null,"shift":[0,0,0]}
+OK   F schaltet zurück auf Bauen, die Auswahlleiste verschwindet — {"shown":false,"size":"","shift":"0,0,0","text":"Ecke 1 und 2 setzen","pressed":"false","move":true}
+     
+     == E3 · Maus: Werkzeugknopf, Klicks als Ecken, Leiste  (5.7 s)
+OK   Klick auf „Auswahl“ schaltet das Werkzeug ein
+OK   Linksklick setzt Ecke 1, Rechtsklick Ecke 2 — Klicks 2/1
+OK   Klicks im Auswahlwerkzeug bauen nichts ab und setzen nichts
+OK   Leiste: „Bis oben“ und zweimal „vor“ ergeben Quader und Versatz — {"tool":"select","a":[9,0,3],"b":[19,9,11],"box":{"min":[9,0,3],"max":[19,9,11]},"shift":[0,0,-2]}
+OK   Maus: Bauplan wie Haus um 0,0,-2 versetzt (draft.js unabhängig gerechnet) — 1271 Zellen
+OK   Maus: Anker bed.1, bed.2, door, path.start wandern mit, die übrigen bleiben — {"bed.1":[12,1,3],"bed.2":[12,1,5],"brook":[7,1,27],"crate":[12,1,12],"door":[14,1,8],"path.end":[31,1,17],"path.start":[14,1,9],"spawn.1":[13,1,13],"spawn.2":[15,1,13],"trough":[29,1,6]}
+OK   Maus: Welt zeigt das Haus an der neuen Stelle (Wegbeginn, Wiese, Bett, Hausecke, Tür) — ["block.stone","block.grass","block.bed","block.stone","block.air"]
+OK   Maus: Ankermarke der Tür steht auf der neuen Türzelle — path:-4,20,-13 · path:-4,20,-11 · path:-9,20,11 · path:-4,20,-4 · door:-2,20,-8 · path:15,20,1 · path:-2,20,-7 · spawn:-3,20,-3 · spawn:-1,20,-3 · path:13,20,-10
+OK   Maus: die Auswahl wandert mit, Versatz wieder 0 — {"tool":"select","a":[9,0,1],"b":[19,9,9],"box":{"min":[9,0,1],"max":[19,9,9]},"shift":[0,0,0]}
+OK   Leiste „Zurücknehmen“: ein Klick, alles zurück
+OK   Leiste „Wiederholen“: wieder versetzt
+OK   „Testwelt“ übergibt den geprüften Entwurf mit versetzter Tür — [{"id":"weidenhang","door":[14,1,8],"ok":true}]
+     
+     == E4 · Touch: Ecken über Abbauen/Setzen, Leiste, Zurücknehmen/Wiederholen  (9.2 s)
+OK   Touch: „Auswahl“ in der Leiste antippen schaltet das Werkzeug ein
+OK   Touch: „Abbauen“ setzt Ecke 1, „Setzen“ Ecke 2 — {"tool":"select","a":[9,0,3],"b":[19,0,11],"box":{"min":[9,0,3],"max":[19,0,11]},"shift":[0,0,0]}
+OK   Touch: der Entwurf bleibt dabei unverändert
+OK   Touch: „Bis oben“ und zweimal „vor“ — {"tool":"select","a":[9,0,3],"b":[19,9,11],"box":{"min":[9,0,3],"max":[19,9,11]},"shift":[0,0,-2]}
+OK   Touch: Auswahlleiste verdeckt keine Touch-Fläche, alle Knöpfe ≥ 44 px — {"hit":[],"small":[]}
+OK   Touch: Bauplan wie Haus um 0,0,-2 versetzt (draft.js unabhängig gerechnet) — 1271 Zellen
+OK   Touch: Anker bed.1, bed.2, door, path.start wandern mit, die übrigen bleiben — {"bed.1":[12,1,3],"bed.2":[12,1,5],"brook":[7,1,27],"crate":[12,1,12],"door":[14,1,8],"path.end":[31,1,17],"path.start":[14,1,9],"spawn.1":[13,1,13],"spawn.2":[15,1,13],"trough":[29,1,6]}
+OK   Touch: Welt zeigt das Haus an der neuen Stelle (Wegbeginn, Wiese, Bett, Hausecke, Tür) — ["block.stone","block.grass","block.bed","block.stone","block.air"]
+OK   Touch: Ankermarke der Tür steht auf der neuen Türzelle — path:-4,20,-13 · path:-4,20,-11 · path:-9,20,11 · path:-4,20,-4 · door:-2,20,-8 · path:15,20,1 · path:-2,20,-7 · spawn:-3,20,-3 · spawn:-1,20,-3 · path:13,20,-10
+OK   Touch: die Auswahl wandert mit, Versatz wieder 0 — {"tool":"select","a":[9,0,1],"b":[19,9,9],"box":{"min":[9,0,1],"max":[19,9,9]},"shift":[0,0,0]}
+OK   Touch-Fläche „Zurücknehmen“: ein Schritt, alles zurück — ["block.plank","block.stone","block.air","block.air","block.air"]
+OK   Touch-Fläche „Wiederholen“: wieder versetzt
+     
+     == K1 · Musterwelt aus Fassung 1 laden und im Koop spielen  (17.4 s)
+OK   A und B: Glimmertal im frischen Profil aus dem Store geladen
+OK   A lädt die Musterwelt der Fassung 1 aus der Datei — [{"worldId":"w-muster0000v1a","name":"Musterhof"}]
+OK   A eröffnet die Musterwelt, B tritt bei — 277 ms
+OK   der gespeicherte Ortsbauplan bleibt bytegleich in Fassung 1
+FAIL beide Geräte erhalten den gehobenen Inhalt mit gleichem laufendem Fingerabdruck
+OK   A: alter Hof mit nachgetragenem Bach, ursprünglichem Haus und Möbelbestand — ["block.water","block.water","block.water","block.water","block.water","block.air","block.air","block.air","block.air","block.air","block.air","block.air","block.air","block.stone"]
+OK   A: nur die fünf Anker der Fassung 1 — {"door":[-2,20,-6],"path.end":[15,20,1],"path.start":[-2,20,-5],"spawn.1":[-3,20,-3],"spawn.2":[-1,20,-3]}
+OK   B: alter Hof mit nachgetragenem Bach, ursprünglichem Haus und Möbelbestand — ["block.water","block.water","block.water","block.water","block.water","block.air","block.air","block.air","block.air","block.air","block.air","block.air","block.air","block.stone"]
+OK   B: nur die fünf Anker der Fassung 1 — {"door":[-2,20,-6],"path.end":[15,20,1],"path.start":[-2,20,-5],"spawn.1":[-3,20,-3],"spawn.2":[-1,20,-3]}
+OK   gleicher Stand auf beiden Geräten — {"worldId":"w-muster0000v1a","rev":40,"hash":"8cd0669b4da2fff96c5a8b20a1218e2b1df0052ef63de1d8a794fd5400f92162"}
+OK   beide zurück im Startmenü
+     
+     == K2 · neue Welt mit dem vollen Hof, Tag und Nacht  (29.4 s)
+OK   A legt eine neue Welt an, B tritt bei — 228 ms
+OK   A: Bach aus Wasser — ["block.water","block.water","block.water","block.water","block.water"]
+OK   A: Betten, Tisch, Kochherd, Versandkiste, Werkbank, Trog, Kupfererz — ["block.water","block.water","block.water","block.water","block.water","block.bed","block.bed","block.table","block.stove","block.crate","block.workbench","block.trough","block.ore_copper","block.stone"]
+OK   A: zehn Anker, darunter bed.1, bed.2, crate, trough, brook — {"bed.1":[-4,20,-11],"bed.2":[-4,20,-9],"brook":[-9,20,11],"crate":[-4,20,-4],"door":[-2,20,-6],"path.end":[15,20,1],"path.start":[-2,20,-5],"spawn.1":[-3,20,-3],"spawn.2":[-1,20,-3],"trough":[13,20,-10]}
+OK   B: Bach aus Wasser — ["block.water","block.water","block.water","block.water","block.water"]
+OK   B: Betten, Tisch, Kochherd, Versandkiste, Werkbank, Trog, Kupfererz — ["block.water","block.water","block.water","block.water","block.water","block.bed","block.bed","block.table","block.stove","block.crate","block.workbench","block.trough","block.ore_copper","block.stone"]
+OK   B: zehn Anker, darunter bed.1, bed.2, crate, trough, brook — {"bed.1":[-4,20,-11],"bed.2":[-4,20,-9],"brook":[-9,20,11],"crate":[-4,20,-4],"door":[-2,20,-6],"path.end":[15,20,1],"path.start":[-2,20,-5],"spawn.1":[-3,20,-3],"spawn.2":[-1,20,-3],"trough":[13,20,-10]}
+OK   die neue Welt trägt den Hof Fassung 2 in ihren Orten — ["bed.1","bed.2","brook","crate","door","path.end","path.start","spawn.1","spawn.2","trough"]
+OK   gleicher Stand auf beiden Geräten
+OK   Stalllaterne und Teichlaterne leuchten — [{"sky":13,"local":13},{"sky":15,"local":13}]
+     Uhr: {"day":1,"minute":364,"hour":6,"min":4,"label":"06:04","phase":0.0038095238095238095}
+OK   Uhr auf Mitternacht gestellt (Gastgeberin), beide sehen die Nacht — {"nightOk":{"day":1,"minute":1470,"hour":0,"min":30,"label":"00:30","phase":0.925},"guestNight":{"day":1,"minute":1470,"hour":0,"min":30,"label":"00:30","phase":0.925}}
+OK   beide zurück im Startmenü
+     
+     == K3 · Baumeister: Haus samt Ankern versetzen, Testwelt im Koop  (34.5 s)
+OK   in der App: Auswahl mit F, Q, E, H und I I — {"tool":"select","a":[9,0,3],"b":[19,9,11],"box":{"min":[9,0,3],"max":[19,9,11]},"shift":[0,0,-2]}
+OK   in der App: Haus samt Ankern versetzt — {"anchors":{"bed.1":[12,1,3],"bed.2":[12,1,5],"brook":[7,1,27],"crate":[12,1,12],"door":[14,1,8],"path.end":[31,1,17],"path.start":[14,1,9],"spawn.1":[13,1,13],"spawn.2":[15,1,13],"trough":[29,1,6]},"canUndo":true,"state":"dirty"}
+OK   Entwurf gesichert
+OK   „Testwelt“ öffnet die Lobby
+OK   B tritt der Testwelt bei — 185 ms
+OK   die Welt ist die Testwelt aus dem Baumeister — Testwelt aus dem Baumeister
+OK   A: Haus steht zwei Blöcke weiter nördlich (Wegbeginn, Wiese, Bett, Hausecke, Tür) — ["block.stone","block.grass","block.bed","block.stone","block.air"]
+OK   A: Anker in der Testwelt mitgewandert — {"bed.1":[-4,20,-13],"bed.2":[-4,20,-11],"brook":[-9,20,11],"crate":[-4,20,-4],"door":[-2,20,-8],"path.end":[15,20,1],"path.start":[-2,20,-7],"spawn.1":[-3,20,-3],"spawn.2":[-1,20,-3],"trough":[13,20,-10]}
+OK   B: Haus steht zwei Blöcke weiter nördlich (Wegbeginn, Wiese, Bett, Hausecke, Tür) — ["block.stone","block.grass","block.bed","block.stone","block.air"]
+OK   B: Anker in der Testwelt mitgewandert — {"bed.1":[-4,20,-13],"bed.2":[-4,20,-11],"brook":[-9,20,11],"crate":[-4,20,-4],"door":[-2,20,-8],"path.end":[15,20,1],"path.start":[-2,20,-7],"spawn.1":[-3,20,-3],"spawn.2":[-1,20,-3],"trough":[13,20,-10]}
+OK   gleicher Stand auf beiden Geräten
+OK   beide zurück im Startmenü
+     
+     == K4 · Musterwelt bleibt Fassung 1  (42.7 s)
+OK   Liste: Musterwelt, neue Welt und Testwelt — [{"worldId":"wt-2n1e2n5g2y0l2l","name":"Testwelt aus dem Baumeister"},{"worldId":"w-2v2e6k2305035d","name":"Hof Fassung 2"},{"worldId":"w-muster0000v1a","name":"Musterhof"}]
+OK   A eröffnet die Musterwelt erneut, B tritt bei — 156 ms
+OK   A: beim Wiederöffnen weiter Bach, Haus an alter Stelle und fünf Anker des alten Hofs — {"cells":["block.water","block.water","block.water","block.water","block.water","block.stone","block.air"],"anchors":{"door":[-2,20,-6],"path.end":[15,20,1],"path.start":[-2,20,-5],"spawn.1":[-3,20,-3],"spawn.2":[-1,20,-3]}}
+OK   B: beim Wiederöffnen weiter Bach, Haus an alter Stelle und fünf Anker des alten Hofs — {"cells":["block.water","block.water","block.water","block.water","block.water","block.stone","block.air"],"anchors":{"door":[-2,20,-6],"path.end":[15,20,1],"path.start":[-2,20,-5],"spawn.1":[-3,20,-3],"spawn.2":[-1,20,-3]}}
+OK   gleicher Stand auf beiden Geräten
+Konsole: nichts Unerwartetes
+== 85 bestanden, 1 fehlgeschlagen

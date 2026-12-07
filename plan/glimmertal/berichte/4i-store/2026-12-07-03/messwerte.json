@@ -1,0 +1,205 @@
+{
+  "address": "http://127.0.0.1:8000",
+  "checkout": "~/Projekte/Privat/Fable5_2Test",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "connections": [
+    363,
+    205
+  ],
+  "saved": [
+    {
+      "worldId": "w-2z2445551w673m",
+      "rev": 17,
+      "hash": "50a4038c33b2c690405edbc98215ca5bba0b8e1977e64a3068f1a76d0ddb400a"
+    },
+    {
+      "worldId": "w-2z2445551w673m",
+      "rev": 18,
+      "hash": "ce00c76bea1f680448b081b3adcaaa4ec0220f4cbc6aa4055288d1929043a57d"
+    }
+  ],
+  "chromium": "159.0.8154.6",
+  "error": "AssertionError [ERR_ASSERTION]: agree\n\n'locked' !== null\n\n    at vote (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/tests/browser/4i.mjs:106:10)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/tests/browser/4i.mjs:347:3",
+  "abbruch": [
+    {
+      "role": "guest",
+      "saved": "idle",
+      "state": "playing",
+      "actor": {
+        "pos": [
+          -33.291349483959465,
+          20,
+          1.50000047449054
+        ],
+        "yaw": 2.935893200036617,
+        "pitch": -1.0218199447115104,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke"
+          ],
+          "step": "schrein",
+          "stone": [
+            -22,
+            20,
+            2
+          ]
+        },
+        "daemmermoor": {
+          "done": [],
+          "step": "start"
+        },
+        "kammgebirge": {
+          "done": [],
+          "step": "start"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [],
+          "step": "start"
+        }
+      },
+      "target": {
+        "hit": [
+          -34,
+          19,
+          2
+        ],
+        "adjacent": [
+          -34,
+          20,
+          2
+        ],
+        "blockId": "block.cobble",
+        "canPlace": true
+      },
+      "result": {
+        "actionId": 14,
+        "accepted": true,
+        "reason": null,
+        "rev": 26
+      },
+      "thread": {
+        "p-6c090o4n140j0l": {
+          "pos": [
+            -33.291349483959465,
+            20,
+            1.50000047449054
+          ],
+          "target": [
+            -39,
+            21.62,
+            1.499987492492137
+          ],
+          "tick": 2159
+        }
+      },
+      "actors": {
+        "p-3w6x214m250p4z": [
+          -33.39779556029821,
+          20,
+          1.499795565894314
+        ],
+        "p-6c090o4n140j0l": [
+          -33.291349483959465,
+          20,
+          1.50000047449054
+        ]
+      }
+    },
+    {
+      "role": "host",
+      "saved": "idle",
+      "state": "playing",
+      "actor": {
+        "pos": [
+          -33.39779556029821,
+          20,
+          1.499795565894314
+        ],
+        "yaw": 1.5727965709490348,
+        "pitch": 0,
+        "held": "block.plank"
+      },
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke"
+          ],
+          "step": "schrein",
+          "stone": [
+            -22,
+            20,
+            2
+          ]
+        },
+        "daemmermoor": {
+          "done": [],
+          "step": "start"
+        },
+        "kammgebirge": {
+          "done": [],
+          "step": "start"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [],
+          "step": "start"
+        }
+      },
+      "target": null,
+      "result": {
+        "actionId": 8,
+        "accepted": false,
+        "reason": "locked",
+        "rev": 27
+      },
+      "thread": {
+        "p-6c090o4n140j0l": {
+          "pos": [
+            -33.291349483959465,
+            20,
+            1.50000047449054
+          ],
+          "target": [
+            -39,
+            21.62,
+            1.499987492492137
+          ],
+          "tick": 2159
+        }
+      },
+      "actors": {
+        "p-3w6x214m250p4z": [
+          -33.39779556029821,
+          20,
+          1.499795565894314
+        ],
+        "p-6c090o4n140j0l": [
+          -33.291349483959465,
+          20,
+          1.50000047449054
+        ]
+      }
+    }
+  ]
+}

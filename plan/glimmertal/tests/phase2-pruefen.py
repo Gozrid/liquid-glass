@@ -28,7 +28,7 @@ if args.phase in {'3', '4', '5'}:
 if args.phase in {'4', '5'}:
     gates.extend(['4g', '4u', '4p', '4i'])
 if args.phase == '5':
-    gates.extend(['5see', '5berg', '5moor', '5i'])
+    gates.extend(['5see', '5berg', '5moor', '5f-schatten', '5i'])
 selected = args.pruefungen or gates
 if args.lauf in {'.', '..'} or Path(args.lauf).name != args.lauf or any(g not in gates for g in selected):
     parser.error('Ungültige Laufkennung oder unbekannte Prüfung')
