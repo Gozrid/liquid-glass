@@ -1412,6 +1412,16 @@ Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte trage
 
 `story.finale.done` enthält nach dem Abschluss `abspann`. Daran erkennen Folgejahr, Darstellung und Bedienung das beendete Finale. Neue Blöcke des Orts hängt G an `content/blocks.js` an und ergänzt ihre Kacheln in `render/atlas.js`.
 
+**Stand nach der Lieferung 6FIN (`184eba3`).** [Bericht](berichte/6fin/2026-12-07-03/BERICHT.md)
+
+- Ort `himmelsinseln`: Ursprung `HIMMELSINSELN_ORIGIN = [22, 12, -60]`, Größe 48 × 52 × 44. Unten die Ballonwiese mit dem Talkorb (`korb-tal`), oben fünf Inseln ab y 34 mit Landekorb (`korb-inseln`), zwei Windharfen, Sturmplatz und Krone (`herz`). Neue Blöcke an den Indizes 38 bis 44: `block.cloud`, `block.skystone`, `block.storm`, `block.basket`, `block.envelope`, `block.crown_dim`, `block.crown_glow` (leuchtet mit 13).
+- `move` wie in 15.1. Nur Regeln dürfen es liefern, Systeme nicht. Die Partie zeichnet einen Sprung von mehr als acht Blöcken zwischen zwei Ständen ohne Gleiten (`POSE_JUMP` in `play.js`).
+- `story.travel` lehnt in dieser Reihenfolge ab: `invalid`, `locked` (Kapitel nicht spielbar oder `aufstieg` offen), `not_ready`, `out_of_reach` (handelnde Figur nicht am Korb oder die andere weiter als sechs Blöcke entfernt), `no_room`. Die erste Fahrt ist die gemeinsame Zustimmung im Schritt `aufstieg`.
+- `travelUse(chapters, cell, { records, anchor }) → Use | null` (`sim/story.js`) liefert für „Benutzen“ am Korb die Fahrt, im Schritt `aufstieg` die Zustimmung, sonst `{ none: true }`. `play.js` fragt sie vor `useOf`.
+- `sim/story.js` kennt zusätzlich die Bedingung `bothAtMark` und die Folgen `spend`, `swap` und `travel`. Der Ballon verlangt zwei Stoff (eine Figur trägt beide) und drei Planken je Figur.
+- Der Ballon steht auf einer eigenen Wiese im Ort und nicht am Prolog-Anker, damit Hofweg und eigene Bauten frei bleiben. `abspann` wird am Anker `herz` bestätigt.
+- Der Schritt `vereint` schreibt 273 Blockänderungen in einer Revision (rund 13,7 KB).
+
 ### 15.3 · Freies Formen (S)
 
 `sim/building.js` exportiert `blueprintRules`. Die Partie ergänzt sie wie `formRules`. Alle drei Aktionen verlangen `ability.freiform`.
