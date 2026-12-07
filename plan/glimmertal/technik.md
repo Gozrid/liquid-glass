@@ -1481,6 +1481,12 @@ Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleibe
 
 Gerichte wachsen auf etwa 40. `buff[actorId] = { kind, until }` hält eine Stärke auf Zeit (Tempo, eigenes Licht, Ausdauer), `buffOf(records, actorId, tick)` liest sie. Der Essensbonus gilt am gemeinsamen Tisch. Die Glimmerstufe der Werkzeuge wird erreichbar, Spitzhacke und Axt kommen hinzu. Das Abbauen gewachsener Blöcke kostet Kraft nach Block und Werkzeugstufe, selbst gesetzte Baustoffe bleiben frei. Die Läden führen Erz, Barren und Stammholz, damit jede Werkzeugstufe auch in Welten mit Generator 1 erreichbar ist.
 
+### 16.6 · Namen, Kleidung und Tageslänge (7N)
+
+Der Name einer Figur gehört zu ihrem Aussehen und reist mit dem Spielstand. Dorftexte sprechen die Spielerinnen damit an und bleiben ohne Namen grammatisch richtig. Zusätzliche Kleidung öffnet sich über Laden, Webstuhl und Kapitelabschlüsse, der Stand liegt in einem gemeinsamen Datensatz der Welt. Die Tageslänge (10, 14 oder 20 Minuten je Spieltag) wird beim Anlegen einer Welt gewählt und steht im Spielstand. 14 verhält sich wie bisher.
+
+**Stand nach der Lieferung 6D (`49cba83`).** `village.side { personId, stepId }` führt den aktuellen Schritt einer Nebengeschichte aus, ein veralteter `stepId` wird mit `not_needed` abgelehnt. Der Abschluss steht als `sideStory[personId] = { step: 'frei', done, reward }`. `village.festival` vermerkt nach dem Finale `fest.<jahreszeit>` und gibt beiden die gemeinsame Gabe. Kapitel `folgejahr` hat die Schritte `jahr`, `geschichten`, `frei`. Hedda, Mira und Pim wechseln nach dem Abspann Tagesziele. [Bericht](berichte/6d/2026-12-07-02/BERICHT.md)
+
 ### 16.3 · Weitere Pakete
 
 | Paket | Inhalt | Start |
