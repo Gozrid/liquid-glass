@@ -27,7 +27,7 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 **Fortsetzung am 07.12.2026 mit Opus-Subagents.** Die Integration hat die Belege und das Store-Prüftor vom 04.12.2026 in `main` übernommen. Zwei Subagents schließen 5I ab: das Prüftor `5i.mjs` mit Musterwelt 0.9 (Arbeitskopie `5see`, Port 8021) und die Schatten zur Lichtsaat (Arbeitskopie `5berg`, Port 8022). Parallel beginnt Phase 6 am integrierten Stand 0.9 mit 6FIN, 6S und 6D (Ports 8023 bis 8025). Als Nächstes folgen 6U und nach 6FIN 6P. [Vertrag der Phase 6](glimmertal/technik.md#15--himmelsinseln-finale-und-folgejahr-07122026) · [Aufträge](glimmertal/auftraege/phase-6/README.md) · [Paketstand](glimmertal/arbeitspakete.md)
 
-**Phase 5 in der lokalen Store-Abnahme.** Drei Sol-Subagenten haben Spiegelsee, Kammgebirge und Dämmermoor geliefert. Die Kapitel bauen auf dem 0.8-Hof mit Formstab auf. Wasserform, Steinruf und Lichtsaat sind im Tagebuch wählbar. Die Integration prüft 5I über zwei Profile. [Paketstand](glimmertal/arbeitspakete.md) · [Kapitelschnittstellen](glimmertal/technik.md#14--spiegelsee-kammgebirge-und-dämmermoor-03122026) · [Migration](glimmertal/berichte/5p/2026-12-04-01/BERICHT.md)
+**Phase 5 lokal abgenommen am 07.12.2026** auf `main` `48256ef` (Store 0.9, Protokoll 7, Inhaltsstand 4). Spiegelsee, Kammgebirge und Dämmermoor bauen auf dem 0.8-Hof mit Formstab auf. Wasserform, Steinruf und Lichtsaat sind im Tagebuch wählbar. [Abnahmebericht](glimmertal/berichte/5i/2026-12-07-07/BERICHT.md) [Paketstand](glimmertal/arbeitspakete.md) · [Kapitelschnittstellen](glimmertal/technik.md#14--spiegelsee-kammgebirge-und-dämmermoor-03122026) · [Migration](glimmertal/berichte/5p/2026-12-04-01/BERICHT.md)
 
 **Zuletzt geprüfter Spielstand · Phase 4.** Glimmertal 0.8 mit Protokoll 6 und Inhaltsstand 3 ist lokal über den Store spielbar. Zwei Profile haben den eingemauerten Story-Stein versetzt, die Gastgeberrolle nach einer einzelnen Startzustimmung gewechselt, die Schlucht vorzeitig überbaut und den Schrein mit dem Glimmerfaden aktiviert. Nach dem friedlichen Wächterrätsel erhielten beide gemeinsam den Formstab. Auch der alte Stall-Hof durchlief den Prolog. Die Geräteprobe 0T und die Rückmeldung der Spielerinnen stehen aus. [Abnahme der Phase 4](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md) · [Kapitel- und Speichervertrag](glimmertal/technik.md#13--bruchlandung-und-altwald-03122026)
 
@@ -127,7 +127,7 @@ Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 - [x] Phase 3 · Dorf · lokal abgenommen am 03.12.2026. [Abnahmelauf](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md)
 - [x] 3UI · Pixelgrafik für die Spieloberfläche · lokal abgenommen am 03.12.2026. [Abnahmelauf](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md)
 - [x] Phase 4 · Prolog und Kapitel 1 · lokal abgenommen am 03.12.2026. [Prüfbericht](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md)
-- [ ] Phase 5 · Kapitel 2–4
+- [x] Phase 5 · Kapitel 2–4 · lokal abgenommen am 07.12.2026. [Abnahmelauf](glimmertal/berichte/5i/2026-12-07-07/BERICHT.md)
 - [ ] Phase 6 · Finale und danach
 - [ ] Phase 7 · Abnahme der Vollversion
 
@@ -324,7 +324,7 @@ Im Spielfenster geben die Blöcke von Hof und Dorf den Stil vor. Tafeln und Scha
 
 ### Phase 5 · Kapitel 2–4
 - **Inhalt:** Spiegelsee, Kammgebirge mit Tiefminen, Dämmermoor; je Gegend Rätsel für zwei, ein Wächter und eine Former-Gabe.
-- [ ] **Abnahme:** Der Hauptteil der Geschichte ist durchspielbar; jede Gegend fühlt sich eigen an.
+- [x] **Abnahme:** Der Hauptteil der Geschichte ist durchspielbar; jede Gegend fühlt sich eigen an. Lokal am 07.12.2026: zwei Store-Profile spielen Spiegelsee, Kammgebirge und Dämmermoor auf dem friedlichen Weg und setzen die drei Gaben am Hof ein. Ob sich jede Gegend eigen anfühlt, beurteilen erst die Spielerinnen. [Abnahme](glimmertal/berichte/5i/2026-12-07-07/BERICHT.md)
 
 ### Phase 6 · Finale und danach
 - **Inhalt:** Ballon, Himmelsinseln, Finale, Abspann, Spiel nach dem Abspann, Nebengeschichten der Bewohner.
@@ -467,7 +467,7 @@ Jede Phase setzt auf der lokal geprüften Vorphase auf. Die Angaben zu Dateien b
 | 3 · Dorf und Bewohner | `content/places/` und `content/people/` liefern Lindhain, Tagesabläufe und Gespräche. `sim/` ergänzt Ruf, Aufträge und Handel. Der Baumeister kann Gebäude samt benannten Punkten verschieben. | ✅ Alle zwölf Tageswege, die verschobene Haustür und der gemeinsame Ruf sind lokal am 03.12.2026 geprüft. [Abnahme mit zwei Profilen](glimmertal/berichte/3i/2026-12-03-05/BERICHT.md) |
 | 3UI · Pixelgrafik für die Spieloberfläche | Gemeinsame Pixelrahmen, Symbole und Auswahlzustände für Menüs, Spielanzeigen und Baumeister. | ✅ Lokal am 03.12.2026 mit Tastatur, Maus und simuliertem Touch abgenommen. [Store-Durchlauf](glimmertal/berichte/3ui/2026-12-03-03/BERICHT.md) |
 | 4 · Prolog und Altwald | `content/chapters/`, `sim/` und `ui/` verbinden Story-Stein, Glimmerfaden, Wächter, Tagebuch und Formstab. Die Migration trägt die neuen Kapitelorte und Auslöser in ältere Welten ein. | Frische Welt und bereits bebauter Hof aus Phase 2 durchlaufen den Prolog. Ein selbst gebauter Stall bleibt erhalten. Der Wurzelwächter ist auch als friedliches Rätsel abschließbar. ✅ Lokal am 03.12.2026. [Phase 4](glimmertal/berichte/4i/2026-12-03-02/BERICHT.md) |
-| 5 · Spiegelsee, Gebirge, Moor | Je Gegend ein Ort und ein Kapitelmodul. Die Spielregeln ergänzen Schleusen, Steinruf und Lichtsaat. Beide Spielweisen verwenden dieselben Fortschrittskennungen. | Jede Gabe im zugehörigen Kapitel erhalten, am Hof einsetzen und nach erneutem Laden weiterverwenden. Bei „Friedlich“ lassen sich alle drei Kapitel gemeinsam abschließen. |
+| 5 · Spiegelsee, Gebirge, Moor | Je Gegend ein Ort und ein Kapitelmodul. Die Spielregeln ergänzen Schleusen, Steinruf und Lichtsaat. Beide Spielweisen verwenden dieselben Fortschrittskennungen. | Jede Gabe im zugehörigen Kapitel erhalten, am Hof einsetzen und nach erneutem Laden weiterverwenden. Bei „Friedlich“ lassen sich alle drei Kapitel gemeinsam abschließen. ✅ Lokal am 07.12.2026. [Phase 5](glimmertal/berichte/5i/2026-12-07-07/BERICHT.md) |
 | 6 · Finale und Folgejahr | Himmelsinseln und Finale in `content/`, Blaupausen im Spiel in `sim/` und `ui/` sowie Feste und Nebengeschichten für das Folgejahr. | Ein Bauwerk kopieren und spiegeln. Nach dem Abspann die Gastgeberrolle wechseln, Hof und Himmelsinseln besuchen und ein Fest auslösen. |
 | 7 · Vollversion | Paketdateien und Katalogversion abgleichen, Bestandsspielstände prüfen, Store-Texte und README fertigstellen. | Über den lokalen Store installieren und aktualisieren. Die vollständige Geschichte bleibt nach einem Update spielbar. Die Vollabnahme umfasst den Durchlauf auf Desktop-Chrome und dem iPad Air. Der Firefox-Kurztest ist optional. |
 
