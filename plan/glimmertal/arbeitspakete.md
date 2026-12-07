@@ -139,7 +139,8 @@ Hier wird jedes Paket abgehakt. Ein Haken heißt: Lieferung liegt als lokaler Co
 **Phase 7 · Abnahme der Vollversion**
 
 - [ ] 7Q · Abnahme · [Auftrag](auftraege/phase-7/7q.md) · *läuft* seit dem Abend des 07.12.2026 · Arbeitskopie `7q`, Branch `glimmer/7q`, Port 8039 · Basis `glimmer/int-next` mit Fassung 1.0
-- [ ] 7U-Editor · Figuren-Editor und Gruppenreihe der Werkbank passen in das Fenster (Befund aus 7A) · [Auftrag](auftraege/phase-7/7u-editor.md) · *läuft* seit dem Abend des 07.12.2026 · Arbeitskopie `7u`, Branch `glimmer/7u`, Port 8044
+- [x] 7U-Editor · Figuren-Editor und Gruppenreihe der Werkbank passen in das Fenster (Befund aus 7A) · 07.12.2026 · `c260537`, zusammengeführt in `a672d84` · [Bericht](berichte/7u-editor/2026-12-07-01/BERICHT.md) · Tor `7u-editor` 75 von 75 (vorher 46 von 75) in fünf Größen, `1u`, `7n`, `7b`, `7a`, `2b`, `3ui`, `0b-u` und 766 reine Prüfungen grün · [Auftrag](auftraege/phase-7/7u-editor.md)
+- [ ] 7U-Editor, Teil 2 · Herstelltafel und verwandte Tafeln bei geringer Höhe benutzbar (Handy quer 844 × 390: Liste nur 4 Pixel hoch, „Herstellen“ unter der Fensterkante, Befund aus Teil 1) · *läuft* seit dem Abend des 07.12.2026 beim selben Subagent, Arbeitskopie `7u`
 - [ ] 7I · Vollversion im lokalen Store · begonnen am 07.12.2026: Fassung 1.0 mit Protokoll 9, Ausbaustufe „Vollversion“ und Store-Texte stehen auf `glimmer/int-next` (`e964b26`) · offen: Korrekturen aus 7Q und 7U-Editor zusammenführen, README, Prüfreihe und Abnahme 7Q auf dem Endstand wiederholen, nach `main` zusammenführen
 - [ ] Geräteabnahme auf Desktop-Chrome und iPad Air
 
