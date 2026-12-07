@@ -67,13 +67,23 @@ async function leave(p) {
   assert.ok(await stateIs(p, 'menu'));
 }
 
-async function journalAction(p, key, verify = true) {
+async function openChapter(p) {
   await p.page.keyboard.press('KeyJ');
   await node(p, journal).waitFor();
   await command(p, 'tab-chapter').click();
-  if (verify) await confirmed(p, () => command(p, key).click());
-  else await command(p, key).click();
+}
+
+async function journalAction(p, key) {
+  await openChapter(p);
+  await confirmed(p, () => command(p, key).click());
   await command(p, 'close').click();
+}
+
+// Die Wahl einer Gabe legt sie in die Hand und schließt das Tagebuch selbst (play.js onGift, wie beim Formstab in 4i).
+async function chooseGift(p, id) {
+  await openChapter(p);
+  await command(p, id).click();
+  await node(p, journal).waitFor({ state: 'hidden' });
 }
 
 async function confirmed(p, input) {
@@ -222,7 +232,7 @@ async function explore(pair, chapter) {
 
 async function useGift(pair, profile, { id, pos, stand, after }) {
   await walk(profile, center(stand));
-  await journalAction(profile, id, false);
+  await chooseGift(profile, id);
   await face(profile, [pos[0] + .5, pos[1] - .01, pos[2] + .5]);
   assert.ok(await until(profile, (d, [pos, id]) => {
     const target = d.target();

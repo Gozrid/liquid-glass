@@ -271,7 +271,8 @@ test('Weitere Weltdateien in fixtures/saves (z. B. eine abgeschlossene Hofprobe)
     const s = C.decodeWorld(saves(file), { validate });
     const delta = await lift(s);
     const next = delta ? validate(S.applyDelta(s, delta)) : s;
-    assert.equal(M.contentOf(next), 2, file);
+    // Der Hofschritt hebt auf Inhaltsstand 2; spätere Musterwelten (z. B. lindhain-drei-gaben-0.9, Stand 4) bleiben, wie sie sind.
+    assert.equal(M.contentOf(next), Math.max(2, M.contentOf(s)), file);
     assert.equal(await lift(next), null, file);
   }
 });
