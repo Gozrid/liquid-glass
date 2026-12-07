@@ -54,6 +54,9 @@ const LOCKED = ['top.strickjacke', 'top.mantel', 'top.kittel', 'top.umhang', 'to
   'extra.strohhut', 'extra.halstuch'];
 const TAB_ORDER = ['name', 'random', 'cancel', 'save', 'body', 'skin', 'hair', 'hairColor', 'eyes', 'top', 'topColor', 'bottomColor', 'extra'];
 const GROUPS = ['all', 'nature', 'build', 'color', 'furniture', 'light', 'item'];
+// Messwerte aus Teil 1 (Lauf 2026-12-07-01, vor der Hülle für geringe Höhe): die übrigen Größen bleiben dabei
+const TEIL1_FILE = path.join(PLAN, 'berichte/7u-editor/2026-12-07-01/messwerte.json');
+const TEIL1 = fs.existsSync(TEIL1_FILE) ? JSON.parse(fs.readFileSync(TEIL1_FILE, 'utf8')) : null;
 
 const SIZES = [
   { id: 'desktop', label: 'Desktop 1280 × 800', width: 1280, height: 800, touch: false, max: false },
@@ -89,8 +92,18 @@ const mount = (p, kind, arg) => p.page.evaluate(async ([kind, arg, win]) => {
     const { mountPanels } = await import(base + 'ui/panels.js');
     const { blockTable } = await import(base + 'content/catalog.js');
     const { recipesAt } = await import(base + 'content/recipes.js');
+    const { ITEMS } = await import(base + 'content/items.js');
     u.view = mountPanels(play, { blocks: blockTable(), onAct: (k, x) => u.events.push([k, x]), onClose: () => u.events.push(['close']) });
-    u.view.openCraft({ station: { id: 'workbench', name: 'Werkbank', pos: [0, 20, 0] }, recipes: recipesAt('workbench'), inventory: arg.inventory });
+    const pos = [0, 20, 0];
+    if (kind === 'craft') u.view.openCraft({ station: { id: 'workbench', name: 'Werkbank', pos }, recipes: recipesAt('workbench'), inventory: arg.inventory });
+    // 7U-Editor Teil 2: Versandkiste (Katalog aus Waren mit Kaufpreis) und Gemeinschaftstruhe mit derselben Hülle
+    else if (kind === 'crate') {
+      u.view.openCrate({ pos, inventory: arg.inventory, shipping: { items: {} }, delivery: { items: {} }, order: { items: {} },
+        catalog: ITEMS.filter((i) => i.buy > 0).slice(0, 12).map((i) => i.id), coins: 120 });
+    } else {
+      const ids = Object.keys(arg.inventory.items).slice(0, 4);
+      u.view.openChest({ pos, inventory: arg.inventory, chest: Object.fromEntries(ids.map((id) => [id, 2])), transferMax: 20 });
+    }
   }
   return getComputedStyle(play).position;
 }, [kind, arg, WIN]);
@@ -212,6 +225,31 @@ const measureGroups = (p) => p.page.evaluate(([win, GEO]) => {
   `);
   return fn(win);
 }, [WIN, GEO]);
+
+/** Lage eines Elements der offenen Tafel: ganz sichtbar, zuoberst, Größe; dazu, ob die ganze Tafel rollt. */
+const measureTarget = (p, sel) => p.page.evaluate(([win, GEO, sel]) => {
+  const fn = new Function('win', 'sel', `${GEO}
+  const el = document.querySelector(sel);
+  if (!el) return null;
+  const r = box(el);
+  return { ...round(r), shown: inside(r, clip(el)), top: onTop(el, r) };
+  `);
+  return fn(win, sel);
+}, [WIN, GEO, sel]);
+const measurePanel = (p, view) => p.page.evaluate(([win, GEO, view]) => {
+  const fn = new Function('win', 'view', `${GEO}
+  const pan = document.querySelector(win + ' [data-view="' + view + '"][data-open="true"]');
+  const b = pan.querySelector('.glim-pan-box');
+  const body = pan.querySelector('.glim-pan-body');
+  const wide = [b, ...b.querySelectorAll('*')].filter((e) => getComputedStyle(e).overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1)
+    .map((e) => e.className + ' ' + e.scrollWidth + '>' + e.clientWidth);
+  const small = [...b.querySelectorAll('button')].map((x) => ({ x, r: box(x) })).filter(({ r }) => r.w < 44 || r.h < 44)
+    .map(({ x, r }) => (x.dataset.act + ':' + (x.dataset.group || x.dataset.recipe || x.dataset.item || x.dataset.tab || '')) + ' ' + Math.round(r.w) + '×' + Math.round(r.h));
+  return { box: round(box(b)), boxScrolls: getComputedStyle(b).overflowY !== 'hidden' && b.scrollHeight > b.clientHeight + 1,
+    boxScroll: [b.scrollHeight, b.clientHeight], bodyHeight: Math.round(body.clientHeight), wide, small };
+  `);
+  return fn(win, view);
+}, [WIN, GEO, view]);
 
 // ---------- Ablauf je Größe ----------
 const shot = async (p, size, name) => {
@@ -343,9 +381,74 @@ async function craftAt(p, size) {
     await p.page.keyboard.press('Enter');
     const now = await p.page.evaluate((b) => document.querySelector(b).dataset.group, board);
     t.check(`${P}Pfeil rechts von „Alle“ zu „Natur“, Eingabe wählt`, next === 'nature' && now === 'nature', J({ next, now }));
+    await pick(`${board} [data-act="group"][data-group="light"]`);        // die Auswahl (Kerzen) bleibt beim Gruppenwechsel
   }
+  // Teil 2: alles erreichbar (bei geringer Höhe durch Rollen der ganzen Tafel), Herstellen per Tipp
+  const panel = await reachAll(p, size, 'craft', P, [
+    ['Gruppe „Alle“', '[data-act="group"][data-group="all"]'], ['Gruppe „Gegenstände“', '[data-act="group"][data-group="item"]'],
+    ['Rezept „Kerzen“', '[data-act="recipe"][data-recipe="recipe.candle"]'], ['„+“', '[data-act="more"]'],
+    ['„Herstellen“', '[data-act="make"]'], ['„Fertig“', '[data-act="done"]']]);
+  if (size.id === 'handy-quer' || size.id === 'desktop') await shot(p, size, 'werkbank-unten');
+  await events(p);
+  await pick(`${board} [data-act="make"]`);
+  const ev = await events(p);
+  t.check(`${P}${size.touch ? 'Tipp' : 'Klick'} auf „Herstellen“ meldet craft.make für Kerzen`, J(ev) === J([['craft.make', { recipeId: 'recipe.candle', pos: [0, 20, 0], count: 1 }]]), J(ev));
   await unmount(p);
-  return g;
+  return { ...g, panel };
+}
+
+/** Rollt jedes Ziel in den Blick wie eine Spielerin und misst es; der Schließen-Knopf bleibt dabei sichtbar. */
+async function reachAll(p, size, view, P, targets) {
+  const board = `${WIN} [data-view="${view}"][data-open="true"]`;
+  const out = { start: await measurePanel(p, view), targets: {} };
+  const bad = [];
+  for (const [label, sel] of targets) {
+    await p.page.locator(`${board} ${sel}`).first().scrollIntoViewIfNeeded();
+    await sleep(60);
+    const m = await measureTarget(p, `${board} ${sel}`);
+    const close = await measureTarget(p, `${board} [data-act="close"]`);
+    out.targets[label] = { ...m, close: close.shown && close.top };
+    if (!m || !m.shown || !m.top || m.w < 44 || m.h < 44 || !close.shown || !close.top) bad.push({ label, m, close: { shown: close.shown, top: close.top } });
+  }
+  out.end = await measurePanel(p, view);
+  t.check(`${P}erreichbar und zuoberst (≥ 44 × 44), Schließen-Knopf dabei sichtbar: ${targets.map(([l]) => l).join(', ')}`, bad.length === 0, J(bad));
+  t.check(`${P}kein waagrechter Überlauf, alle Knöpfe ≥ 44 × 44`, [...out.start.wide, ...out.end.wide].length === 0 && [...out.start.small, ...out.end.small].length === 0,
+    J({ wide: [...out.start.wide, ...out.end.wide], small: [...out.start.small, ...out.end.small] }));
+  if (size.id !== 'handy-quer') t.check(`${P}Tafel rollt nicht als Ganzes (Darstellung wie bisher)`, !out.start.boxScrolls, J(out.start.boxScroll));
+  else t.note(`${P}ganze Tafel rollt: ${out.start.boxScrolls} (${J(out.start.boxScroll)}), Liste ${out.start.bodyHeight} px`);
+  return out;
+}
+
+async function storeAt(p, size, kind) {
+  const label = kind === 'crate' ? 'Versandkiste' : 'Gemeinschaftstruhe';
+  const P = `${size.label} · ${label}: `;
+  const board = `${WIN} [data-view="${kind}"][data-open="true"]`;
+  await mount(p, kind, { inventory });
+  await p.page.waitForSelector(board);
+  const pick = async (sel) => (size.touch ? p.page.tap(`${board} ${sel}`) : p.page.click(`${board} ${sel}`));
+  let act;
+  let targets;
+  if (kind === 'crate') {
+    await pick('[data-act="tab"][data-tab="order"]');
+    await pick('[data-act="item"][data-area="order"]');
+    act = '[data-act="order"]';
+    targets = [['Bereich „Bestellen“', '[data-act="tab"][data-tab="order"]'], ['erste Ware', '[data-act="item"][data-area="order"]'], ['„+“', '[data-act="more"]'],
+      ['„Bestellen“', act], ['„Fertig“', '[data-act="done"]']];
+  } else {
+    await pick('[data-act="item"][data-area="stored"]');
+    act = '[data-act="take"]';
+    targets = [['erstes Stück der Truhe', '[data-act="item"][data-area="stored"]'], ['letztes Stück im Inventar', '[data-act="item"][data-area="store"] >> nth=-1'],
+      ['„Entnehmen“', act], ['„Fertig“', '[data-act="done"]']];
+  }
+  const panel = await reachAll(p, size, kind, P, targets.map(([l, sel]) => [l, sel.replace(' >> nth=-1', ':last-of-type')]));
+  if (size.id === 'handy-quer' || size.id === 'desktop') await shot(p, size, kind === 'crate' ? 'versandkiste-unten' : 'truhe-unten');
+  await events(p);
+  await pick(act);
+  const ev = await events(p);
+  const want = kind === 'crate' ? 'order.place' : 'chest.take';
+  t.check(`${P}${size.touch ? 'Tipp' : 'Klick'} auf ${targets.find(([, s]) => s === act)[0]} meldet ${want}`, ev.length === 1 && ev[0][0] === want && ev[0][1].count === 1, J(ev));
+  await unmount(p);
+  return panel;
 }
 
 async function maximize(p) {
@@ -368,7 +471,17 @@ async function sizeRun(p, size) {
   t.note(`${size.label}: Spielfläche im Fenster ${win[0]} × ${win[1]}`);
   const editor = await editorAt(p, size);
   const groups = await craftAt(p, size);
-  metrics.sizes[size.id] = { label: size.label, viewport: [size.width, size.height], touch: size.touch, maximized: size.max, window: win, editor, groups };
+  const crate = await storeAt(p, size, 'crate');
+  const chest = await storeAt(p, size, 'chest');
+  // Teil 2: in allen Größen außer Handy quer bleibt die Werkbank bei den Messwerten aus Teil 1
+  const before = TEIL1?.sizes?.[size.id]?.groups;
+  if (before && size.id !== 'handy-quer') {
+    const same = J(before.lines) === J(groups.lines) && before.buttons.every((b, i) => Math.abs(b.w - groups.buttons[i].w) <= 0.5 && Math.abs(b.t - groups.buttons[i].t) <= 0.5)
+      && Math.abs(before.bodyHeight - groups.bodyHeight) <= 1;
+    t.check(`${size.label} · Werkbank: Gruppenreihe und Liste wie in Teil 1 (Zeilen, Breiten, Lage, Listenhöhe ${before.bodyHeight} px)`, same,
+      J({ lines: groups.lines, w: groups.buttons.map((b) => b.w), t: groups.buttons.map((b) => b.t), bodyHeight: groups.bodyHeight }));
+  }
+  metrics.sizes[size.id] = { label: size.label, viewport: [size.width, size.height], touch: size.touch, maximized: size.max, window: win, editor, groups, crate, chest };
 }
 
 const NAME = `7u-editor-${run.id}`;
