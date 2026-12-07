@@ -13,7 +13,7 @@ import { spawn } from 'node:child_process';
 import { BASE, ROOT, sleep } from '../lib.mjs';
 import { WIN, connect, dbg, frames, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel } from './2i-hof-hilfen.mjs';
-import { closeJournal, command, confirmed, journal, node, openJournal, stride, wait, watchCredits } from './6i-hilfen.mjs';
+import { closeJournal, command, confirmed, journal, node, openJournal, stride, wait } from './6i-hilfen.mjs';
 
 // ---------- Server ----------
 export const answers = () => fetch(`${BASE}/os.html`, { cache: 'no-store' }).then((res) => res.ok, () => false);
@@ -133,6 +133,20 @@ export const standNear = (p, cell, { min = 1, max = 4 } = {}) => dbg(p, (d, [c, 
 }, [cell, min, max]);
 
 // ---------- Profile, Verbindung, Sichern ----------
+/** Zählt, wie oft der Abspann sichtbar wird (wie watchCredits in 6i-hilfen). Anders als dort hängt der Beobachter neu an,
+ *  wenn das App-Fenster geschlossen und neu geöffnet wurde (Unterbrechungen im Spiegelsee und im Dämmermoor). */
+export const watchCredits = (p) => p.page.evaluate((w) => {
+  window.__glim6iCredits = [];
+  const root = document.querySelector(w);
+  if (!root || window.__glim7qCreditsRoot === root) return;
+  window.__glim7qCreditsRoot = root;
+  new MutationObserver((list) => {
+    for (const m of list) {
+      const el = m.target;
+      if (el.classList?.contains('glim-credits') && !el.hidden && m.oldValue !== null) window.__glim6iCredits.push(el.dataset.agree);
+    }
+  }).observe(root, { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
+}, WIN);
 export async function pair(host, guest, log = null) {
   await guest.page.locator(way('join')).click();
   const result = await connect(host, guest);
@@ -232,7 +246,7 @@ export async function hold(p, item) {
   } else await p.page.keyboard.press('Digit' + (bar.indexOf(item) + 1));
   if (!await until(p, (d, id) => d.held()[d.actorId] === id, item, 8000)) throw new Error(`${item} nicht in der Hand`);
 }
-export const canvas = (p) => node(p, '.glim-play canvas');
+export const canvas = (p) => node(p, '.glim-play canvas[aria-label="Spielwelt"]');
 /** „Benutzen“ (Q) auf eine Zelle oder das, was im Blick ist; verlangt die Art. → Ergebnis */
 export async function useOn(p, cell, kind) {
   if (cell) await face(p, [cell[0] + 0.5, cell[1] + 0.9, cell[2] + 0.5]);

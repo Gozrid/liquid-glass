@@ -55,7 +55,7 @@ const stands = path.join(PLAN, '.lokal/7q-staende', run.id);
 const checks = tally();
 const portable = (text) => String(text).replaceAll(os.homedir(), '~');
 const metrics = { address: BASE, checkout: WHERE, node: process.version, platform: `${os.platform()} ${os.arch()}`, version: VERSIONS,
-  from: FROM, until: UNTIL, connections: [], heads: [], walked: [], music: {}, stations: {}, seconds: {}, helpers: [] };
+  from: FROM, until: UNTIL, connections: [], heads: [], walked: [], music: {}, stations: {}, seconds: {}, helpers: [], bindingChanges: [] };
 const shots = [];
 const profiles = [];
 const closedLogs = [];
@@ -98,7 +98,11 @@ const saveNow = () => H.save(ctx.host, ctx.guest, metrics.heads);
 
 async function keepStand(label) {
   if (!ctx.host || !await stateIs(ctx.host, 'playing', 500)) return;
-  const pack = await H.exportState(ctx.host);
+  // laufender Stand der Gastgeberin (nicht der zuletzt gesicherte), nur für die Entwicklung, ohne zusätzliches Sichern
+  const pack = await ses(ctx.host, async (s) => {
+    const { encodeWorld } = await import(new URL('assets/js/os/store/apps/glimmer/save/codec.js', document.baseURI).href);
+    return { text: encodeWorld(s.play.debug.sim.readState()) };
+  }).catch(() => H.exportState(ctx.host));
   fs.mkdirSync(stands, { recursive: true });
   fs.writeFileSync(path.join(stands, `${String(STATIONS.indexOf(label)).padStart(2, '0')}-${label}.glimmertal.world`), pack.text);
 }
@@ -302,6 +306,10 @@ async function stationProlog() {
 
 /** Bild der anderen Figur aus der Ich-Sicht (sonst verdeckt die eigene Figur sie, wie 7a bei den Steinhälften). */
 async function portrait(p, label) {
+  // ein paar Schritte Abstand, damit die ganze Figur der anderen ins Bild passt
+  const [me, there] = await dbg(p, (d) => [d.me().pos, d.other()?.pos]);
+  const dx = me[0] - there[0], dz = me[2] - there[2], n = Math.hypot(dx, dz) || 1;
+  if (n < 2.8) await go(p, [there[0] + (dx / n) * 3.2, me[1], there[2] + (dz / n) * 3.2], { near: 0.8 }).catch(() => {});
   const other = await dbg(p, (d) => d.other()?.pos);
   await dbg(p, (d) => d.stage.camera.setMode('first'));
   await frames(p, 3);
@@ -589,7 +597,7 @@ async function region(chapterId, hooks = {}) {
   else await agreeBoth(pair);
   await step(pair, chapter.id, 'frei');
   const got = await both(pair, async (p) => { const r = await records(p); return { gift: r.ability?.[gift], gabe: r.story[chapter.id].done.filter((x) => x === 'gabe').length }; });
-  await shot(pair[0], `${String(STATIONS.indexOf(chapterId === 'daemmermoor' ? 'moor' : chapterId)).padStart(2, '0')}-${chapterId}`);
+  await shot(pair[0], `${String(STATIONS.indexOf(chapterId === 'daemmermoor' ? 'moor' : chapterId) + 1).padStart(2, '0')}-${chapterId}`);
   check(`${chapter.name} · Start, beide Stationen, Gatter, friedlicher Wächter, ${gift} genau einmal für beide, Musik des Orts`,
     got.every((g) => g.gift?.from === chapter.id && g.gabe === 1) && tune, JSON.stringify({ got, music: metrics.music[chapterId] }));
 }
@@ -711,6 +719,7 @@ async function stationFinale() {
   const pair = pairOf();
   const [a, b] = pair;
   const actorIds = [ctx.actor.A, ctx.actor.B];
+  for (const p of pair) await H.watchCredits(p);       // App-Fenster sind seit den Unterbrechungen neu
   for (const p of pair) assert.equal((await records(p)).storySettings?.main?.peaceful, true, 'Friedlich an');
   const stone = await anchorCell(a, 'himmelsinseln', 'story-stein');
   await Promise.all([go(a, center(stone), { near: 1, log: metrics.walked }), go(b, center(stone), { near: 1.6, log: metrics.walked })]);
@@ -880,7 +889,11 @@ async function festivalSpot(p, market) {
     const ok = await go(p, [market[0] + dx + 0.5, market[1], market[2] + dz + 0.5], { log: metrics.walked }).then(() => true, () => false);
     if (!ok) continue;
     await lookAt(p, top);
-    if (await wait(p, (d) => d.use()?.panel === 'village' && !d.use().personId, null, 3000)) return;
+    if (await wait(p, (d) => d.use()?.panel === 'village' && !d.use().personId, null, 3000)) {
+      await p.page.keyboard.press('KeyQ');
+      await node(p, village).waitFor();
+      return;
+    }
   }
   throw new Error('Marktblock nicht frei im Blick');
 }
@@ -902,10 +915,20 @@ async function stationFest() {
   const fest = await music('fest', 'fest');
   // Anrede: Pim erzählt am Fest von „Lena und Tom“
   await talkTo(b, 'pim');
-  const talk = await node(b, `${village} [data-talk="pim"]`).innerText().catch(() => '');
+  const greeting = await node(b, `${village} [data-talk="pim"]`).innerText().catch(() => '');
+  await node(b, `${village} [data-key="village.talk:"]`).click();
+  const speaker = await H.actorOf(b);                  // b ist das Gastgerät, je nach Rollenwechsel Lena oder Tom
+  const said = await until(b, (d, id) => d.records().villageTalk?.[id]?.text?.includes('über den Wolken'), speaker, 6000);
+  await b.page.waitForTimeout(400);
+  if (!said) note(`Anrede: ${JSON.stringify(await dbg(b, (d) => ({ actor: d.actorId, other: d.otherId, talk: d.records().villageTalk,
+    names: Object.fromEntries(Object.entries(d.records().look ?? {}).map(([k, v]) => [k, v.name])) })))}`);
+  const talk = said ? await node(b, `${village} [data-talk="pim"]`).innerText().catch(() => '') : '(kein Festsatz)';
   await shot(b, '15-fest-pim');
   await closeVillage(b);
-  check('Anrede am Fest · Pim nennt beide beim Namen', talk.includes(NAMES.a) && talk.includes(NAMES.b), talk);
+  const own = await dbg(b, (d, id) => d.records().look?.[id]?.name ?? '', speaker);
+  const partner = own === NAMES.a ? NAMES.b : NAMES.a;
+  check(`Anrede · Pims Gruß im Dorfgespräch nennt die Sprecherin (${own}) beim Namen`, !greeting.includes('{') && greeting.includes(own) && !greeting.includes(partner), greeting);
+  check(`Anrede am Fest · Pim nennt beide beim Namen, die Sprecherin (${own}) zuerst`, talk.includes(`${own} und ${partner}`), talk);
   const giftBefore = await both([ctx.A, ctx.B], (p) => H.inventoryOf(b, ctx.actor[nameOf(p)]));
   await festivalSpot(a, market);
   await shot(a, '15-fest');
@@ -1105,25 +1128,40 @@ async function stationWesen() {
 
 // =====================================================================================================================
 // 19 · Nacht: bei „Friedlich“ keine Gefahr, ohne „Friedlich“ ein Schatten auf beiden Geräten (7K)
-const darkSpot = (p, from) => dbg(p, (d, c) => {
+// Dunkle Wiese außerhalb der Hofgrenze (dort entsteht nichts, creatureConfig.safe): Ortsbox des Hofs aus Anker und Ortsdaten,
+// dazu ein dunkler Ring im Entstehungsabstand (8 bis 13 Blöcke) um den Standort.
+const darkSpot = (p) => p.page.evaluate(async (w) => {
+  const d = document.querySelector(`${w} .glim`)._glimmer.session.play.debug;
+  const farm = (await import(new URL('assets/js/os/store/apps/glimmer/content/places/weidenhang.js', document.baseURI).href)).default;
+  const door = d.world.anchors().find((a) => a.placeId === 'weidenhang' && a.id === 'door').pos;
+  const local = farm.anchors.find((a) => a.id === 'door').pos;
+  const min = door.map((v, i) => v - local[i]);
+  const max = min.map((v, i) => v + farm.size[i]);
+  const inFarm = (x, z) => x >= min[0] - 1 && x <= max[0] + 1 && z >= min[2] - 1 && z <= max[2] + 1;
   const solid = (x, y, z) => !!d.blocks.list[d.world.getIndex(x, y, z)]?.solid;
-  for (let r = 16; r <= 34; r += 2) for (let a = 0; a < 24; a++) {
-    const x = Math.floor(c[0] + Math.cos((a / 24) * Math.PI * 2) * r), z = Math.floor(c[2] + Math.sin((a / 24) * Math.PI * 2) * r);
-    for (let y = c[1] + 6; y >= c[1] - 6; y--) {
-      if (!(solid(x, y - 1, z) && !solid(x, y, z) && !solid(x, y + 1, z) && d.block(x, y, z) !== 'block.water')) continue;
-      let lit = 0;
-      for (let i = -6; i <= 6; i++) for (let k = -6; k <= 6; k++) lit = Math.max(lit, d.world.lightAt(x + i, y, z + k).local);
-      if (lit === 0) return [x + 0.5, y, z + 0.5];
-      break;
+  const ground = (x, z, y0) => { for (let y = y0 + 6; y >= y0 - 6; y--) if (solid(x, y - 1, z) && !solid(x, y, z) && !solid(x, y + 1, z) && d.block(x, y, z) !== 'block.water') return y; return null; };
+  const dark = (x, y, z) => d.world.lightAt(x, y, z).local < 3;
+  const c = [Math.floor((min[0] + max[0]) / 2), door[1], Math.floor((min[2] + max[2]) / 2)];
+  const half = Math.max(farm.size[0], farm.size[2]) / 2;
+  for (let r = half + 16; r <= half + 40; r += 3) for (let a = 0; a < 32; a++) {
+    const x = Math.floor(c[0] + Math.cos((a / 32) * Math.PI * 2) * r), z = Math.floor(c[2] + Math.sin((a / 32) * Math.PI * 2) * r);
+    const y = ground(x, z, c[1]);
+    if (y === null || inFarm(x, z) || !dark(x, y, z)) continue;
+    let ok = 0, all = 0;
+    for (let k = 0; k < 16; k++) for (const rr of [9, 12]) {
+      const qx = Math.floor(x + Math.cos((k / 16) * Math.PI * 2) * rr), qz = Math.floor(z + Math.sin((k / 16) * Math.PI * 2) * rr);
+      all++;
+      const qy = ground(qx, qz, y);
+      if (qy !== null && !inFarm(qx, qz) && dark(qx, qy, qz)) ok++;
     }
+    if (ok >= all * 0.75) return [x + 0.5, y, z + 0.5];
   }
   return null;
-}, from);
+}, WIN);
 async function stationNacht() {
   const pair = pairOf();
   const [a, b] = pair;
-  const door = await anchorCell(a, 'weidenhang', 'door');
-  const spot = await darkSpot(a, door);
+  const spot = await darkSpot(a);
   assert.ok(spot, 'dunkle Wiese ohne Laternen');
   await go(a, spot, { near: 1, log: metrics.walked });
   await go(b, spot, { near: 2.5, log: metrics.walked });
@@ -1248,8 +1286,17 @@ try {
     note(`— Station ${name}`);
     await runner();
     metrics.seconds[name] = Math.round((Date.now() - s0) / 1000);
+    // Jede Figur bleibt an ihr Gerät gebunden, über Unterbrechungen, Rollenwechsel und den Offline-Start hinweg
+    if (ctx.actor.A && ctx.actor.B && name !== 'muster') {
+      const now = await both([ctx.A, ctx.B], (p) => H.actorOf(p).catch(() => null));
+      if (now[0] !== ctx.actor.A || now[1] !== ctx.actor.B) {
+        metrics.bindingChanges.push({ after: name, was: [ctx.actor.A, ctx.actor.B], now });
+        note(`Figuren nach ${name}: A ${now[0]}, B ${now[1]} (vorher ${ctx.actor.A}, ${ctx.actor.B})`);
+      }
+    }
     await keepStand(name);
   }
+  check('Figuren · jede Figur bleibt über alle Stationen an ihr Gerät gebunden', metrics.bindingChanges.length === 0, JSON.stringify(metrics.bindingChanges));
 } catch (error) {
   failed = error;
   metrics.error = portable(error.stack ?? error.message);
