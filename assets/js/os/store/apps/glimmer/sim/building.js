@@ -26,9 +26,42 @@
 //     ghost.accept { pos }           wie block.set mit dem Block des Vorschlags; Block, Material und Vorschlag in einer Revision
 //     ghost.accept { all: true }     alle Vorschläge der anderen Figur ohne Reichweite; belegte Zellen verlieren nur den Vorschlag
 //     ghost.clear {}                 entfernt die eigenen Vorschläge
+//
+// Freies Formen (technik.md 15.3): records.blueprint[id] = { id, name, size: [w, h, d], cells: [[dx, dy, dz, blockId]…], by, tick }
+//   id 'bp' + Revision der Kopie · name 1 bis 24 Zeichen, ohne Steuerzeichen, Rand entfernt · by handelnde Figur · tick
+//   laufende Uhr. size ist der umschließende Quader der gespeicherten Zellen: leere Randschichten der Auswahl entfallen,
+//   die kleinste Ecke der Blöcke liegt bei [0, 0, 0]. cells ohne Luft und ohne ausgelassene Blöcke, Reihenfolge y, z, x.
+//   BLUEPRINT_LIMIT = 12 je Welt · BLUEPRINT_EDGE = 16 Kantenlänge der Auswahl · BLUEPRINT_NAME = 24
+//   BLUEPRINT_CELLS = 2048 Blöcke je Blaupause: Das Delta einer Platzierung bleibt so unter der Hälfte der größten
+//   Nachricht des Datenkanals (256 KiB, net/invite.js). Messwerte im Bericht 6S.
+//   blueprintSkips(blocks) → Set<blockId>       Blöcke, die eine Blaupause auslässt, abgeleitet aus der Blocktabelle:
+//                                               Luft, jeder nicht feste oder nicht abbaubare Block (Beete, Saatgut, Quellen,
+//                                               Lichtsaat, künftige Ortsblöcke) und die ortsgebundenen Blöcke aus
+//                                               BLUEPRINT_BOUND (Truhe, Bett, Versandkiste, Trog, Bienenstock, Hofgeräte)
+//   blueprintCells(blueprint, { turn = 0, mirror = null } = {}) → { size, cells }
+//                                               mirror null | 'x' | 'z' spiegelt zuerst innerhalb von size, turn 0 bis 3
+//                                               dreht danach in Vierteldrehungen um die Hochachse im Sinn von yaw (gegen den
+//                                               Uhrzeigersinn von oben, [x, z] → [z, −x]). Ergebnis wieder ab [0, 0, 0], neue
+//                                               size, Reihenfolge y, z, x. Die Blocktabelle kennt keine gerichteten Blöcke:
+//                                               blockId bleibt. Falsche Blaupause oder Optionen: TypeError / RangeError.
+//   blueprintNeed(blueprint) → { [itemId]: anzahl }               Materialbedarf, Schlüssel sortiert
+//   blueprintMissing(blueprint, inv) → { [itemId]: fehlend }      Vergleich mit einem Inventar ({ items }), leer = genug
+//   blueprintRules = { 'blueprint.copy', 'blueprint.place', 'blueprint.remove' }   alle nach ability.freiform
+//     Feste Ablehnungsgründe in Prüfreihenfolge:
+//     blueprint.copy { from, to, name }   invalid (Form, name) · locked · full (schon 12) · out_of_bounds (eine Ecke)
+//                                         · invalid (Kante über 16) · out_of_reach (nächste Zelle der Auswahl)
+//                                         · nothing_there (kein Block zum Kopieren) · too_many (über BLUEPRINT_CELLS)
+//                                         → blueprint[id], die Welt bleibt
+//     blueprint.place { id, origin, turn?, mirror? }   invalid (Form; turn fehlt = 0, mirror fehlt = null) · locked
+//                                         · nothing_there (keine Blaupause id) · invalid (gespeicherte Blaupause unlesbar
+//                                         oder mit nicht setzbarem Block) · out_of_bounds, out_of_reach (origin)
+//                                         · je Zielzelle in Reihenfolge y, z, x: out_of_bounds, occupied, blocked_by_actor
+//                                         · no_material (gesamter Bedarf) → Blöcke, inventory und Vorschläge auf den
+//                                         Zielzellen in einer Revision
+//     blueprint.remove { id }             invalid · locked · nothing_there → blueprint[id] entfällt; jede Figur darf
 
 import { eyeOf, bodyOverlapsCell } from './movement.js';
-import { inventoryOf, take, give, toBar, inventoryRecord } from './inventory.js';
+import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
 
 export const AIR = 'block.air';
 export const GHOST_LIMIT = 64;
@@ -196,6 +229,175 @@ export const giftRules = Object.freeze({
     if (ground !== 'block.grass' && ground !== 'block.dirt') return { reject: 'not_tillable' };
     return giftEdit(ctx, pos, LIGHT_SEED);
   }),
+});
+
+// ---------------------------------------------------------------------------
+// Freies Formen: Blaupausen (technik.md 15.3)
+// ---------------------------------------------------------------------------
+export const BLUEPRINT_LIMIT = 12;
+export const BLUEPRINT_EDGE = 16;
+export const BLUEPRINT_NAME = 24;
+export const BLUEPRINT_CELLS = 2048;
+/**
+ * Abbaubare Blöcke mit eigenem Zustand oder Ortsbindung. Ihre Regeln hängen Datensätze oder Bedeutung an die Zelle:
+ * Truhe (records.chest), Bett (rest.start), Versandkiste (sim/trade.js), Trog und Bienenstock (records.trough, hive),
+ * Hofgeräte als Stationen (records.station, STATIONS in content/recipes.js). Nicht abbaubare Blöcke fallen ohnehin weg.
+ */
+export const BLUEPRINT_BOUND = Object.freeze(['block.chest', 'block.bed', 'block.crate', 'block.trough', 'block.hive',
+  'block.workbench', 'block.oven', 'block.stove', 'block.forge', 'block.loom', 'block.barrel']);
+const MIRRORS = [null, 'x', 'z'];
+const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
+
+/** Blöcke, die eine Blaupause nicht speichert: Luft, nicht fest, nicht abbaubar oder ortsgebunden. */
+export function blueprintSkips(blocks) {
+  return new Set(blocks.list.filter((def) => !def.solid || !def.breakable || BLUEPRINT_BOUND.includes(def.id)).map((def) => def.id));
+}
+
+const edgeOk = (n) => Number.isSafeInteger(n) && n >= 1 && n <= BLUEPRINT_EDGE;
+const offsetOk = (n, edge) => Number.isSafeInteger(n) && n >= 0 && n < edge;
+
+/** Gespeicherte Blaupause lesbar? Prüft size und jede Zelle, nicht die Blocktabelle. */
+function readable(bp) {
+  if (!bp || typeof bp !== 'object' || !Array.isArray(bp.size) || bp.size.length !== 3 || !bp.size.every(edgeOk)) return false;
+  return Array.isArray(bp.cells) && bp.cells.every((c) => Array.isArray(c) && c.length === 4 && typeof c[3] === 'string'
+    && offsetOk(c[0], bp.size[0]) && offsetOk(c[1], bp.size[1]) && offsetOk(c[2], bp.size[2]));
+}
+
+const byOffset = (a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0];
+
+export function blueprintCells(blueprint, { turn = 0, mirror = null } = {}) {
+  if (!readable(blueprint)) throw new TypeError('blueprintCells: Blaupause mit size und cells erwartet');
+  if (![0, 1, 2, 3].includes(turn)) throw new RangeError(`blueprintCells: turn ${turn} (0 bis 3)`);
+  if (!MIRRORS.includes(mirror)) throw new RangeError(`blueprintCells: mirror ${mirror} (null, 'x' oder 'z')`);
+  const [w, h, d] = blueprint.size;
+  const cells = blueprint.cells.map(([dx, dy, dz, blockId]) => {
+    let x = mirror === 'x' ? w - 1 - dx : dx;
+    let z = mirror === 'z' ? d - 1 - dz : dz;
+    // Je Vierteldrehung [x, z] → [z, w − 1 − x] im Rahmen der Breite w und Tiefe d, danach tauschen beide.
+    let width = w, depth = d;
+    for (let i = 0; i < turn; i++) {
+      [x, z] = [z, width - 1 - x];
+      [width, depth] = [depth, width];
+    }
+    return [x, dy, z, blockId];
+  }).sort(byOffset);
+  return { size: turn % 2 ? [d, h, w] : [w, h, d], cells };
+}
+
+export function blueprintNeed(blueprint) {
+  const count = {};
+  for (const c of blueprint?.cells ?? []) count[c[3]] = (count[c[3]] ?? 0) + 1;
+  return Object.fromEntries(Object.keys(count).sort().map((id) => [id, count[id]]));
+}
+
+export function blueprintMissing(blueprint, inv) {
+  const need = blueprintNeed(blueprint);
+  const out = {};
+  for (const id of Object.keys(need)) {
+    const short = need[id] - countOf(inv, id);
+    if (short > 0) out[id] = short;
+  }
+  return out;
+}
+
+const blueprintsOf = (ctx) => ctx.state.records.blueprint ?? {};
+const freiform = (ctx) => !!ctx.state.records.ability?.freiform;
+
+/** Name: Text ohne Steuerzeichen, ohne Rand 1 bis BLUEPRINT_NAME Zeichen. → bereinigter Name oder null */
+function nameOf(name) {
+  if (typeof name !== 'string' || CONTROL.test(name)) return null;
+  const clean = name.trim();
+  const length = [...clean].length;
+  return length >= 1 && length <= BLUEPRINT_NAME ? clean : null;
+}
+
+/** Nächste Zelle des Quaders lo…hi zum Auge der handelnden Figur. */
+function nearestCell(ctx, lo, hi) {
+  const eye = eyeOf(ctx.actor.pos, ctx.physics.BODY);
+  return lo.map((value, i) => Math.min(Math.max(Math.floor(eye[i]), value), hi[i]));
+}
+
+function copyBlueprint(ctx, actorId, payload) {
+  if (!hasFields(payload, ['from', 'to', 'name']) || !isCell(payload.from) || !isCell(payload.to)) return INVALID;
+  const name = nameOf(payload.name);
+  if (name === null) return INVALID;
+  if (!freiform(ctx)) return { reject: 'locked' };
+  if (Object.keys(blueprintsOf(ctx)).length >= BLUEPRINT_LIMIT) return { reject: 'full' };
+  const { from, to } = payload;
+  if (!ctx.world.inBounds(...from) || !ctx.world.inBounds(...to)) return { reject: 'out_of_bounds' };
+  const lo = from.map((value, i) => Math.min(value, to[i]));
+  const hi = from.map((value, i) => Math.max(value, to[i]));
+  if (hi.some((value, i) => value - lo[i] >= BLUEPRINT_EDGE)) return INVALID;
+  if (!inReach(ctx, nearestCell(ctx, lo, hi))) return { reject: 'out_of_reach' };
+
+  const skip = blueprintSkips(ctx.blocks);
+  const found = [];
+  for (let dy = 0; dy <= hi[1] - lo[1]; dy++) {
+    for (let dz = 0; dz <= hi[2] - lo[2]; dz++) {
+      for (let dx = 0; dx <= hi[0] - lo[0]; dx++) {
+        const blockId = ctx.world.getBlock(lo[0] + dx, lo[1] + dy, lo[2] + dz);
+        if (!skip.has(blockId)) found.push([dx, dy, dz, blockId]);
+      }
+    }
+  }
+  if (!found.length) return { reject: 'nothing_there' };
+  if (found.length > BLUEPRINT_CELLS) return { reject: 'too_many' };
+  // Auf die belegten Zellen zuschneiden: die kleinste Ecke der Blöcke wird [0, 0, 0].
+  const min = [0, 1, 2].map((i) => Math.min(...found.map((c) => c[i])));
+  const max = [0, 1, 2].map((i) => Math.max(...found.map((c) => c[i])));
+  const id = `bp${ctx.state.rev + 1}`;
+  const value = {
+    id, name, size: max.map((value, i) => value - min[i] + 1),
+    cells: found.map(([dx, dy, dz, blockId]) => [dx - min[0], dy - min[1], dz - min[2], blockId]),
+    by: actorId, tick: ctx.state.clock.tick,
+  };
+  return { records: [{ collection: 'blueprint', id, value }] };
+}
+
+function placeBlueprint(ctx, actorId, payload) {
+  if (!hasFields(payload, ['id', 'origin'], ['turn', 'mirror']) || typeof payload.id !== 'string' || !isCell(payload.origin)) return INVALID;
+  const turn = payload.turn ?? 0, mirror = payload.mirror ?? null;
+  if (![0, 1, 2, 3].includes(turn) || !MIRRORS.includes(mirror)) return INVALID;
+  if (!freiform(ctx)) return { reject: 'locked' };
+  const stored = blueprintsOf(ctx);
+  if (!Object.hasOwn(stored, payload.id)) return { reject: 'nothing_there' };
+  const bp = stored[payload.id];
+  const skip = blueprintSkips(ctx.blocks);
+  if (!readable(bp) || !bp.cells.length || bp.cells.some((c) => skip.has(c[3]) || !blockDef(ctx, c[3]))) return INVALID;
+  const origin = payload.origin;
+  const at = checkTarget(ctx, origin);
+  if (at) return { reject: at };
+
+  const { cells } = blueprintCells(bp, { turn, mirror });
+  const ghosts = ghostsOf(ctx);
+  const blocks = [];
+  const keys = [];
+  for (const [dx, dy, dz, blockId] of cells) {
+    const pos = [origin[0] + dx, origin[1] + dy, origin[2] + dz];
+    if (!ctx.world.inBounds(...pos)) return { reject: 'out_of_bounds' };
+    if (ctx.world.getBlock(...pos) !== AIR) return { reject: 'occupied' };
+    if (actorInCell(ctx, pos)) return { reject: 'blocked_by_actor' };
+    blocks.push({ pos, blockId });
+    const key = ghostKey(pos);
+    if (Object.hasOwn(ghosts, key)) keys.push(key);
+  }
+  let inv = inventoryOf(ctx.state, actorId);
+  const need = blueprintNeed(bp);
+  for (const id of Object.keys(need)) {
+    inv = take(inv, id, need[id]);
+    if (!inv) return { reject: 'no_material' };
+  }
+  return { blocks, records: [inventoryRecord(actorId, inv), ...keys.map(drop)] };
+}
+
+export const blueprintRules = Object.freeze({
+  'blueprint.copy'(ctx, { actorId, payload }) { return copyBlueprint(ctx, actorId, payload); },
+  'blueprint.place'(ctx, { actorId, payload }) { return placeBlueprint(ctx, actorId, payload); },
+  'blueprint.remove'(ctx, { payload }) {
+    if (!hasFields(payload, ['id']) || typeof payload.id !== 'string') return INVALID;
+    if (!freiform(ctx)) return { reject: 'locked' };
+    return Object.hasOwn(blueprintsOf(ctx), payload.id) ? { records: [{ collection: 'blueprint', id: payload.id, value: null }] } : { reject: 'nothing_there' };
+  },
 });
 
 export const buildingRules = Object.freeze({
