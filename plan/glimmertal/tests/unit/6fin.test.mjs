@@ -126,8 +126,10 @@ test('Ort: gültig, kanonisch, in den Weltgrenzen und ohne Überschneidung mit a
   const others = [
     ...WORLD.places.map(({ placeId, origin }) => ({ id: placeId, b: box(origin, PLACES[placeId].size) })),
     { id: 'altwald', b: box(ALTWALD_ORIGIN, altwald.size) },
-    ...REGIONS.map(({ origin, place: p }) => ({ id: p.id, b: box(origin, p.size) })),
+    // seit der Integration stehen die Himmelsinseln selbst in REGIONS
+    ...REGIONS.filter(({ place: p }) => p.id !== place.id).map(({ origin, place: p }) => ({ id: p.id, b: box(origin, p.size) })),
   ];
+  assert.deepEqual(REGIONS.find(({ place: p }) => p.id === place.id)?.origin, HIMMELSINSELN_ORIGIN, 'im Katalog mit eigenem Ursprung');
   for (const other of others) assert.ok(!flat(own, other.b), `${other.id} liegt nicht unter oder über den Himmelsinseln`);
   assert.deepEqual(place.anchors.map((a) => a.id), ['eingang', 'harfe-nord', 'harfe-sued', 'herz', 'korb-inseln', 'korb-tal', 'kronenplatz', 'story-stein', 'waechter']);
 });

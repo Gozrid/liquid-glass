@@ -268,7 +268,8 @@ export function storyStartRecords(state, placement, regions = []) {
   const story = { ...state.records.story };
   const storyPlace = { ...state.records.storyPlace, [altwald.id]: placement };
   for (const { place, origin } of regions) storyPlace[place.id] ??= { origin: [...origin] };
-  for (const chapter of [...chapters, ...regions.map(({ place }) => STORY_CHAPTERS[place.id])]) {
+  // Gebiete ohne gleichnamiges Kapitel (Himmelsinseln, Kapitel finale) trägt Inhaltsstand 5 ein (6P, technik.md 15.6).
+  for (const chapter of [...chapters, ...regions.map(({ place }) => STORY_CHAPTERS[place.id]).filter(Boolean)]) {
     story[chapter.id] ??= { step: chapter.steps[0].id, done: [] };
   }
   return { story, storyPlace };

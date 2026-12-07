@@ -55,7 +55,7 @@ import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRule
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent, storyPlacement, regionPlacements } from './save/migrations.js';
-import { withStory, chapterView, storyView } from './sim/story.js';
+import { withStory, chapterView, storyView, travelUse } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { timeOf, DAY_START, DAY_TICKS, TICKS_PER_MINUTE, daySystem, calendarOf, MORNING } from './sim/clock.js';
@@ -75,6 +75,7 @@ import { mountAvatar, mountGestureWheel } from './ui/avatar.js';
 import { savePhoto } from './ui/photo.js';
 
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
+const POSE_JUMP = 8;            // Blöcke zwischen zwei Ständen, ab denen eine Figur als versetzt gilt (Ballonfahrt)
 const MOVE_EVERY = 1000 / 30;   // ms zwischen zwei Bewegungsmeldungen des Gastgeräts
 const STALE_INPUT = 500;        // ms ohne Bewegungsmeldung, nach denen die andere Figur stehen bleibt
 // Schwaches Licht an der eigenen Figur (technik.md 9.4). Mit 4,5/0,3 lag es schon ab zwei Blöcken unter minLight des Renderers
@@ -618,6 +619,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         return { panel: 'village', personId: null, verb: 'Mitfeiern', what: villageFestival(lastTick, rec).name };
       }
     }
+    // Ballonkorb: Fahrt zu den Himmelsinseln oder zurück, im Schritt aufstieg die gemeinsame Zustimmung (technik.md 15.1)
+    const ride = target ? travelUse(STORY_CHAPTERS, target.hit, { records: rec, anchor }) : null;
+    if (ride) return ride;
     const day = today();
     return useOf({
       target, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(),
@@ -801,7 +805,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     cur = Object.fromEntries(Object.entries(out.actors).map(([id, a]) => [id, poseOf(a, id === actorId ? mine : remote.held)]));
     if (!solo) send('fast', { type: 'pose', tick: out.tick, actors: cur });
   }
-  const mix = (a, b, t) => ({ pos: [lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t)], yaw: b.yaw, pitch: b.pitch, held: b.held ?? null });
+  // Ein Ortswechsel (Ergebnisfeld move, technik.md 15.1) setzt die Figur weiter, als sie in einem Schritt laufen oder fallen
+  // kann. Dann springt das Bild auf den neuen Stand, statt über den Abgrund zu gleiten.
+  const jumped = (a, b) => Math.hypot(b.pos[0] - a.pos[0], b.pos[1] - a.pos[1], b.pos[2] - a.pos[2]) > POSE_JUMP;
+  const mix = (a, b, t) => ({
+    pos: jumped(a, b) ? [...b.pos] : [lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t)],
+    yaw: b.yaw, pitch: b.pitch, held: b.held ?? null,
+  });
   function posesAt(now) {
     if (host) {
       const t = Math.min(1, acc / TICK);
