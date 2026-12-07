@@ -942,11 +942,18 @@ async function scene7m(A, B) {
   checks.check('Rezept der Freundschaft ohne Ruf gesperrt (Satz für die Werkbank)', /Ruf/.test(locked), locked);
   const stones = await Promise.all(pair.map((p) => until(p, (d) => d.stone(), null, 3000)));
   checks.check('Steinhälften leuchten nah beieinander auf beiden Geräten', stones.every((v) => v > 0.5 && v <= 1) && stones[0] === stones[1], JSON.stringify(stones));
-  const bPos = await dbg(B, (d) => d.me().pos);
-  await dbg(B, (d) => d.look(0, 0));
-  await face(A, [bPos[0], bPos[1] + 1.2, bPos[2]]);
+  // Bild: die andere schaut A an, A in der Ich-Sicht (sonst verdeckt die eigene Figur die nahe Partnerin)
+  // A tritt dafür zwei Schritte zurück (vier Blöcke Abstand, die Steinhälften leuchten weiter über der Hälfte).
+  await walk(A, [MEADOW[0][0] + 2, MEADOW[0][1], MEADOW[0][2]]).catch((e) => note(`Schritt zurück: ${e.message}`));
+  const aPos = await dbg(A, (d) => d.me().pos);
+  await face(B, [aPos[0], aPos[1] + 1.5, aPos[2]]);
+  await dbg(A, (d) => d.stage.camera.setMode('first'));
+  await frames(A, 4);
+  const bPos = await dbg(A, (d) => d.other().pos);
+  await face(A, [bPos[0], bPos[1] + 1.15, bPos[2]]);
   await frames(A, 6);
   await shot(A, 'steinhaelften');
+  await dbg(A, (d) => d.stage.camera.setMode('shoulder'));
   metrics.map7m = { seenBytes: seen[0]?.ground?.length ?? 0, marks: marks[0] };
 }
 
