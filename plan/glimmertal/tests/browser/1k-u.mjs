@@ -244,7 +244,8 @@ try {
       const nameShown = await page.evaluate(() => (document.querySelector('.glim-hud-name.is-on') ? document.querySelector('.glim-hud-name').textContent : ''));
       t.check('B Leiste: Saat als Symbol in Möhrenfarbe mit Menge, Name aus itemDef',
         sv[0].kind === 'item' && sv[0].item && sv[0].color === 'rgb(226, 146, 64)' && sv[0].count === '3' && sv[0].label === '1: Möhrensaat, 3' && nameShown === 'Möhrensaat', J({ sv: sv[0], nameShown }));
-      t.check('B Leiste: Blöcke bleiben eckige Farbfelder (auch das Saatgutbündel)', sv[1].kind === 'block' && !sv[1].item && sv[1].radius === '4px' && sv[2].kind === 'block' && sv[2].label === '3: Saatgutbündel, 1', J(sv.slice(1)));
+      // Seit 3UI sind die Felder der Leiste kantige Pixelrahmen ohne gerundete Ecken.
+      t.check('B Leiste: Blöcke bleiben eckige Farbfelder (auch das Saatgutbündel)', sv[1].kind === 'block' && !sv[1].item && sv[1].radius === '0px' && sv[2].kind === 'block' && sv[2].label === '3: Saatgutbündel, 1', J(sv.slice(1)));
       await page.evaluate(() => glim.hud.setTarget({ hit: [-10, 19, 1], adjacent: [-10, 20, 1], mode: 'place' }));
       let aim = await page.evaluate(() => document.querySelector('.glim-hud-aim').textContent);
       await page.evaluate((id) => glim.hud.setSlots([{ blockId: id, count: 3 }, { blockId: 'block.grass', count: 12 }, { blockId: 'block.seeds', count: 1 }, null, null, null, null, null, null], 1), SEED);
