@@ -1,0 +1,39 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/int GLIMMER_URL=http://127.0.0.1:8040 GLIMMER_STORE=idb node plan/glimmertal/tests/browser/1n.mjs
+Speicher: Weltspeicher auf IndexedDB (save/world-store.js)
+Node v26.14.0
+
+OK   älteres Profil eröffnet: A (Revision 4) ist Gastgeberin, B hat Revision 12
+OK   A erhält den neueren Stand als Deltas und bleibt Gastgeberin — {"role":"host","head":{"worldId":"w-1n-alt","rev":12,"hash":"83c2b473ba1bdb526a885861f3e020cc09562afd0b0f057972405b91e94226d3"},"actorId":"a","how":"delta","received":true}
+OK   B überträgt und übernimmt nichts
+OK   beide stehen auf demselben Kopf (Revision 12) — 83c2b473ba1b
+OK   Figuren bleiben: A spielt a, B spielt b
+     älteres Profil: open → bereit 5 ms, 1 Teil(e), 2169 Bytes Deltas
+OK   gemeinsam sichern: save() der Gastgeberin löst mit ihrem Kopf auf — {"ok":true,"head":{"worldId":"w-1n-alt","rev":12,"hash":"83c2b473ba1bdb526a885861f3e020cc09562afd0b0f057972405b91e94226d3"},"ms":2}
+OK   gemeinsam sichern: das Gastgerät meldet onSaved für denselben Kopf
+OK   gemeinsam sichern: beide haben den Kopf bestätigt (store.confirm)
+     gemeinsam sichern über WebRTC: 2 ms bis zu beiden Quittungen
+OK   das Gastgerät bittet (saveAsk), die Gastgeberin sichert, beide quittieren
+OK   askSave auf der Gastgeberin bewirkt nichts
+OK   Unterbrechung: D trennt nach 30 Teilen, beide melden closed — nach 30 von 87 Teilen
+OK   Unterbrechung: nichts installiert, die Bibliothek von D ist leer
+OK   Neuanfang: vollständiger Stand ≥ 1 MiB kommt in allen Teilen an — 1056990 Bytes, 87 Teile
+OK   Neuanfang: gleicher Kopf, D übernimmt (how full)
+OK   Neuanfang: die Welt steht danach in der Bibliothek von D
+     großer Stand: 1056990 Bytes in 87 Teilen, Empfang 73 ms (13.81 MiB/s), open → bereit 86 ms
+OK   beide sehen die Wahl (data-state="choice"), niemand ist bereit
+OK   die Karten nennen, wessen Stand es ist, mit Revision und Namen — Stand der Gastgeberin: Revision 6 | Dein Stand (Gast): „Unser Hof“ · Revision 5
+OK   verschiedene Wahl bleibt sichtbar, nichts wird übertragen — Ihr habt verschiedene Stände gewählt. Einigt euch auf einen – jede kann ihre Wahl noch ändern.
+OK   Einigung auf den Stand der Gastgeberin: F übernimmt ihn (how chosen)
+OK   der bisherige Stand von F bleibt als Kopie in seiner Bibliothek — {"worldId":"w-1n0z654p2i0n2l","name":"Unser Hof (Kopie)","head":{"worldId":"w-1n0z654p2i0n2l","rev":5,"hash":"5c3011b9f371f2d6358550129b53e24ac85b38bc41ca58a96515a0b17d1d75d7"},"rev":5,"confirmed":null,"savedAt":1796657931624,"actorId":"b"}
+OK   die Wahlfläche verschwindet nach dem Abgleich
+OK   die Gastgeberin liest, dass ihre Mitspielerin gewählt hat — Deine Mitspielerin hat gewählt. Wähle du auch.
+OK   Einigung auf den Gaststand: die Gastgeberin übernimmt ihn, bleibt Gastgeberin und behält ihren als Kopie
+OK   kurzer Aussetzer von B (3 s): keine Pause
+OK   Herzschlag: A meldet closed mit silent nach rund 7 s Stille — 6496 ms ab Beginn des Stillstands (die Frist zählt ab der letzten Nachricht von B)
+OK   Herzschlag: der Peer selbst hatte den Verlust noch nicht bemerkt
+OK   eigener Aussetzer: B stand 11 s still und meldet danach keine Stille — []
+     Herzschlag: Stille 6496 ms nach Beginn des Stillstands erkannt (Frist 7000 ms ab der letzten Nachricht, Takt 2000 ms)
+Konsole: nichts Unerwartetes
+== 27 bestanden, 0 fehlgeschlagen
+
+Messwerte: {"olderHost":{"openToReadyMs":5,"transfer":{"dir":"in","mode":"delta","bytes":2169,"parts":1,"done":1,"ms":2}},"save":{"ms":2},"big":{"bytes":1056990,"parts":87,"receiveMs":73,"openToReadyMs":86,"cutAfterParts":30,"mibPerS":13.81},"choice":{"hostRev":6,"guestRev":5,"copy":"Unser Hof (Kopie)"},"heartbeat":{"silentDetectMs":6496,"stallMs":11000,"heartbeat":2000,"silence":7000}}

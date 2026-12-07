@@ -7,7 +7,7 @@ import { fakeData, fakeDb } from '../fixtures/fake-db.mjs';
 const { applyDeltas, hashState, newWorld } = await import(mod('glimmer/state.js'));
 const { decodeWorld, encodeWorld, validateWorld } = await import(mod('glimmer/save/codec.js'));
 const { createWorldLibrary } = await import(mod('glimmer/save/world-store.js'));
-const { contentOf, regionPlacements, storyPlacement, storyStartRecords, upgradeContent } = await import(mod('glimmer/save/migrations.js'));
+const { CONTENT, contentOf, regionPlacements, storyPlacement, storyStartRecords, upgradeContent } = await import(mod('glimmer/save/migrations.js'));
 const { blockTable, CHAPTERS, REGIONS, STORY_CHAPTERS, WORLD, playablePlaces, storyWorld, worldPlaces, worldStart } = await import(mod('glimmer/content/catalog.js'));
 const { storyView } = await import(mod('glimmer/sim/story.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
@@ -20,8 +20,9 @@ const load = (text) => decodeWorld(text, codec);
 const validate = (state) => validateWorld(state, codec);
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const sample = '../../berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world';
-const chapterOrder = ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor'];
-const regionIds = chapterOrder.slice(2);
+// 6P: Inhaltsstand 5 hängt Himmelsinseln, finale und folgejahr an. Die Aussagen über Stand 4 prüft target: 4 weiter.
+const chapterOrder = ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor', 'finale', 'folgejahr'];
+const regionIds = ['spiegelsee', 'kammgebirge', 'daemmermoor', 'himmelsinseln'];
 const journal = (data) => createWorldLibrary({ db: fakeDb(data), validate, applyDeltas, hashState, flushEvery: 60000 });
 const contains = ({ origin, place }, pos) => pos.every((n, i) => n >= origin[i] && n < origin[i] + place.size[i]);
 const origins = (regions) => Object.fromEntries(regions.map(({ place, origin }) => [place.id, origin]));
@@ -35,9 +36,11 @@ function checkRegions(state, regions) {
   const world = createWorld({ meta: state, places: [...places, ...regions], edits: state.blockEdits, blocks });
   for (const { place, origin } of regions) {
     assert.deepEqual(state.records.storyPlace[place.id], { origin });
-    const chapter = STORY_CHAPTERS[place.id];
     const anchors = world.anchors().filter(({ placeId }) => placeId === place.id);
-    for (const { anchorId } of chapter.steps.flatMap(({ mark, partnerMark }) => [mark, partnerMark].filter(Boolean))) {
+    const marks = Object.values(STORY_CHAPTERS).flatMap(({ steps }) => steps.flatMap(({ mark, partnerMark }) => [mark, partnerMark]))
+      .filter((mark) => mark?.placeId === place.id);
+    assert.ok(marks.length, place.id + ' trägt Kapitelmarken');
+    for (const { anchorId } of marks) {
       const anchor = anchors.find(({ id }) => id === anchorId);
       assert.ok(anchor && world.inBounds(...anchor.pos), place.id + '/' + anchorId);
       assert.equal(world.getBlock(...anchor.pos), 'block.air');
@@ -74,8 +77,13 @@ test('Bebauter 0.8-Hof findet beim Aktualisieren einen freien, gespeicherten See
   const host = await first.open(worldId);
   const firstLoad = await host.exportState();
   assert.deepEqual(firstLoad, before);
+  const four = upgradeContent(firstLoad, { target: 4 });
+  assert.equal(four.cause, 'content.4');
+  assert.deepEqual(four.records.filter(({ collection }) => collection === 'storyPlace').map(({ id }) => id).sort(),
+    regionIds.slice(0, 3).sort(), 'Stand 4 bringt nur die drei Gebiete der Phase 5');
+  assert.deepEqual(four.records.filter(({ collection }) => collection === 'story').map(({ id }) => id).sort(), regionIds.slice(0, 3).sort());
   const delta = upgradeContent(firstLoad);
-  assert.equal(delta.cause, 'content.4');
+  assert.equal(delta.cause, 'content.' + CONTENT);
   assert.equal(delta.rev, before.rev + 1);
   assert.deepEqual(delta.blocks, []);
   host.append(delta);
@@ -87,7 +95,7 @@ test('Bebauter 0.8-Hof findet beim Aktualisieren einen freien, gespeicherten See
     const next = journal(data);
     const opened = await next.open(worldId);
     const state = await opened.exportState();
-    assert.equal(contentOf(state), 4);
+    assert.equal(contentOf(state), CONTENT);
     assert.deepEqual(state.actors, before.actors);
     assert.deepEqual(state.places, before.places);
     assert.deepEqual(state.blockEdits, before.blockEdits);
@@ -116,7 +124,7 @@ test('Die Kapitel sind in Reihenfolge verfügbar und zeigen jeweils nur das näc
   const before = load(read(sample));
   const state = applyDeltas(before, [upgradeContent(before)]);
   const actor = Object.keys(state.actors)[0];
-  for (const id of regionIds) {
+  for (const id of chapterOrder.slice(2)) {
     const chapter = STORY_CHAPTERS[id];
     assert.equal(chapter.requires, chapterOrder[chapterOrder.indexOf(id) - 1]);
     assert.deepEqual(state.records.story[id], { step: chapter.steps[0].id, done: [] });
@@ -143,7 +151,7 @@ test('Die alte Hofprobe erhält weder Regionen noch Hauptkapitel', () => {
 test('Neue Standardhöfe und Hofentwürfe erhalten vollständige Orts- und Kapitelaufstellungen', () => {
   const config = { seed: 20261204, generator: WORLD.generator, bounds: WORLD.bounds };
   const regular = newWorld({ ...config, ...storyWorld() });
-  assert.equal(contentOf(regular), 4);
+  assert.equal(contentOf(regular), CONTENT);
   assert.deepEqual(Object.keys(regular.records.story), chapterOrder);
   const canonical = placements(regular);
   assert.deepEqual(origins(canonical), origins(REGIONS));

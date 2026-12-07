@@ -1,0 +1,527 @@
+{
+  "address": "http://127.0.0.1:8036",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "connections": [
+    446,
+    264
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.498195909502957,
+        20,
+        -19.23496973587916
+      ],
+      "points": 6,
+      "ms": 14223
+    },
+    {
+      "role": "guest",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.498667048782018,
+        20,
+        -19.373608465580272
+      ],
+      "points": 2,
+      "ms": 15782
+    },
+    {
+      "role": "host",
+      "goal": [
+        26.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        26.500068752905644,
+        20,
+        -24.4918383159086
+      ],
+      "points": 4,
+      "ms": 2746
+    },
+    {
+      "role": "guest",
+      "goal": [
+        28.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        28.50148986171207,
+        20,
+        -24.279284272909173
+      ],
+      "points": 4,
+      "ms": 5696
+    },
+    {
+      "role": "host",
+      "goal": [
+        48.5,
+        48,
+        -53.5
+      ],
+      "pos": [
+        48.50002107089031,
+        48,
+        -53.36499456687025
+      ],
+      "points": 11,
+      "ms": 9610
+    },
+    {
+      "role": "guest",
+      "goal": [
+        48.5,
+        48,
+        -25.5
+      ],
+      "pos": [
+        48.50005651831494,
+        48,
+        -25.635011691577315
+      ],
+      "points": 11,
+      "ms": 15784
+    },
+    {
+      "role": "host",
+      "goal": [
+        61.5,
+        49,
+        -39.5
+      ],
+      "pos": [
+        61.3089202203509,
+        49,
+        -39.5487988829896
+      ],
+      "points": 16,
+      "ms": 9888
+    },
+    {
+      "role": "guest",
+      "goal": [
+        60.5,
+        49,
+        -38.5
+      ],
+      "pos": [
+        60.35494303083115,
+        49,
+        -38.49980215469506
+      ],
+      "points": 17,
+      "ms": 19747
+    },
+    {
+      "role": "host",
+      "goal": [
+        62.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        62.49976873407654,
+        53,
+        -49.20499907029948
+      ],
+      "points": 6,
+      "ms": 4116
+    },
+    {
+      "role": "guest",
+      "goal": [
+        61.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        61.492901937842106,
+        53,
+        -49.20491354432277
+      ],
+      "points": 7,
+      "ms": 8106
+    },
+    {
+      "role": "host",
+      "goal": [
+        30.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        30.51107155952204,
+        45,
+        -39.78747186509272
+      ],
+      "points": 29,
+      "ms": 17435
+    },
+    {
+      "role": "guest",
+      "goal": [
+        32.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        32.50444857325348,
+        45,
+        -39.601180482740155
+      ],
+      "points": 29,
+      "ms": 32530
+    },
+    {
+      "role": "host",
+      "goal": [
+        19.5,
+        20,
+        8.5
+      ],
+      "pos": [
+        19.591425727240733,
+        20,
+        8.259301172514064
+      ],
+      "points": 9,
+      "ms": 12474
+    },
+    {
+      "role": "guest",
+      "goal": [
+        16.5,
+        20,
+        8.5
+      ],
+      "pos": [
+        16.499911095343283,
+        20,
+        8.31920440470674
+      ],
+      "points": 20,
+      "ms": 34374
+    },
+    {
+      "role": "host",
+      "goal": [
+        -1.5,
+        20,
+        -5.5
+      ],
+      "pos": [
+        -0.27023129836715276,
+        20,
+        -3.340253091020776
+      ],
+      "points": 1,
+      "ms": 5072
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -1.5,
+        20,
+        -5.5
+      ],
+      "pos": [
+        -0.3932733454753743,
+        20,
+        -3.4367787917998345
+      ],
+      "points": 1,
+      "ms": 6828
+    },
+    {
+      "role": "host",
+      "goal": [
+        28.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        28.49999999844438,
+        20,
+        -24.494999999713183
+      ],
+      "points": 8,
+      "ms": 13539
+    },
+    {
+      "role": "guest",
+      "goal": [
+        26.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        26.50007823622989,
+        20,
+        -24.279995768277463
+      ],
+      "points": 5,
+      "ms": 14684
+    },
+    {
+      "role": "host",
+      "goal": [
+        32.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        32.423018460649814,
+        45,
+        -39.53849076967509
+      ],
+      "points": 1,
+      "ms": 868
+    },
+    {
+      "role": "guest",
+      "goal": [
+        30.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        30.64,
+        45,
+        -39.5
+      ],
+      "points": 1,
+      "ms": 1000
+    },
+    {
+      "role": "host",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.4190846312996327,
+        20,
+        -30.285514925481632
+      ],
+      "points": 10,
+      "ms": 10594
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -0.5,
+        20,
+        -32.5
+      ],
+      "pos": [
+        -0.4680489962893788,
+        20,
+        -30.333454643603343
+      ],
+      "points": 12,
+      "ms": 19674
+    }
+  ],
+  "heads": [
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 78,
+      "hash": "d07527b81702097c65d08cf30fc158366af719209fb943ac8b3b8289669b01be"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 98,
+      "hash": "05cd3485d9be868d1e0e977601a9236618625e2be0c188c1c4e4dbd119d97504"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 110,
+      "hash": "182c96d0c0485cbe82bad8138c0b1638b6ae7cf36c4c79b50f547a3a843bf5fd"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 111,
+      "hash": "604a90da2c19c28eea0e33da384cd573f7155ebb71ac998a44017509e3af6808"
+    }
+  ],
+  "stations": {
+    "store": {
+      "version": "0.95",
+      "files": 91
+    },
+    "friedlich": {
+      "head": {
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 98,
+        "hash": "05cd3485d9be868d1e0e977601a9236618625e2be0c188c1c4e4dbd119d97504"
+      },
+      "pages": [
+        "title",
+        "station-prolog",
+        "station-altwald",
+        "station-spiegelsee",
+        "station-kammgebirge",
+        "station-daemmermoor",
+        "station-finale",
+        "figures",
+        "people",
+        "thanks"
+      ],
+      "progress": {
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "freiform": {
+          "from": "finale"
+        },
+        "crown": [
+          "block.crown_glow"
+        ],
+        "walls": [
+          "block.air"
+        ]
+      }
+    },
+    "freiform": {
+      "site": [
+        18,
+        20,
+        5
+      ],
+      "id": "bp107",
+      "print": {
+        "by": "p-16262d0a0c5z4v",
+        "cells": [
+          [
+            0,
+            0,
+            0,
+            "block.plank"
+          ],
+          [
+            1,
+            0,
+            0,
+            "block.plank"
+          ],
+          [
+            2,
+            0,
+            0,
+            "block.plank"
+          ],
+          [
+            0,
+            0,
+            1,
+            "block.stone"
+          ],
+          [
+            2,
+            1,
+            0,
+            "block.stone"
+          ]
+        ],
+        "id": "bp107",
+        "name": "Schuppen",
+        "size": [
+          3,
+          2,
+          2
+        ],
+        "tick": 8624
+      },
+      "origin": [
+        22,
+        20,
+        5
+      ],
+      "turn": 1,
+      "mirror": "x",
+      "placed": 5,
+      "used": {
+        "block.plank": 6,
+        "block.stone": 4
+      }
+    },
+    "rollenwechsel": {
+      "head": {
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 110,
+        "hash": "182c96d0c0485cbe82bad8138c0b1638b6ae7cf36c4c79b50f547a3a843bf5fd"
+      },
+      "shelf": [
+        {
+          "rev": 111,
+          "hash": "604a90da2c19c28eea0e33da384cd573f7155ebb71ac998a44017509e3af6808"
+        },
+        {
+          "rev": 111,
+          "hash": "604a90da2c19c28eea0e33da384cd573f7155ebb71ac998a44017509e3af6808"
+        }
+      ],
+      "stored": {
+        "rev": 111,
+        "hash": "604a90da2c19c28eea0e33da384cd573f7155ebb71ac998a44017509e3af6808"
+      },
+      "resumed": {
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 111,
+        "hash": "604a90da2c19c28eea0e33da384cd573f7155ebb71ac998a44017509e3af6808"
+      }
+    }
+  },
+  "chromium": "159.0.8154.6",
+  "error": "AssertionError [ERR_ASSERTION]: Dialogziel Fest: {\"use\":{\"panel\":\"village\",\"personId\":\"ole\",\"verb\":\"Ansprechen\",\"what\":\"Ole\"},\"pos\":[-0.4680489962893788,20,-30.333454643603343]}\n    at openVillage (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i/plan/glimmertal/tests/browser/6i.mjs:454:10)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i/plan/glimmertal/tests/browser/6i.mjs:585:3",
+  "shots": [
+    "01-store.png",
+    "friedlich-01-ballonwiese.png",
+    "friedlich-02-landekorb.png",
+    "friedlich-03-harfe.png",
+    "friedlich-04-waechter.png",
+    "friedlich-05-krone.png",
+    "friedlich-06-abspann.png",
+    "friedlich-07-abspann-leute.png",
+    "freiform-01-bauwerk.png",
+    "freiform-02-benennen.png",
+    "freiform-03-vorlage.png",
+    "freiform-04-gesetzt.png",
+    "freiform-05-gast.png",
+    "freiform-06-loeschen-fragt.png",
+    "freiform-07-gast-tagebuch.png",
+    "05-hof.png",
+    "05-himmelsinseln.png"
+  ]
+}

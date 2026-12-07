@@ -101,3 +101,5 @@ export const FESTIVALS = Object.freeze([
 ].map(([season, id, name, description]) => Object.freeze({ season, id, name, description, dayOfSeason: 12 })));
 
 export const FABIUS_DAYS = Object.freeze([3, 8, 12]);
+
+export { SIDE_STORIES, SIDE_END, sideStoryOf, FESTIVALS_AFTER, ROUTINES_AFTER } from './folgejahr.js';

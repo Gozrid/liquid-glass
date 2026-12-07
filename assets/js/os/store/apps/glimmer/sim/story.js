@@ -25,18 +25,48 @@
 // Schritt mit when: null oder ein unbekannter Schritt laufen unverändert durch. flush und alle anderen Felder bleiben.
 //
 // View = { chapterId, chapterName, id, index (ab 1), count, title, text, role: 'light' | 'fetch' | null, final }
+//
+// Fassung 2, Ergänzungen der Phase 6 (technik.md 15.1, 15.2):
+//   Bedingung { op: 'bothAtMark', radius }   beide Figuren stehen an der Marke: Fußpunkt waagrecht höchstens radius (0 < r ≤ 8)
+//                                            von der Mitte der Markenzelle, Fußhöhe in [y, y + 0,75). Braucht mark.
+//   Folge { op: 'spend', itemId, count }     nimmt count Stück aus den Beständen beider Figuren (nach Figuren-ID sortiert,
+//                                            zuerst die erste), zu wenig zusammen: no_material
+//   Folge { op: 'swap', blockId, to, offsets }   ersetzt an Marke + Versatz blockId durch to (Luft erlaubt), andere Blöcke
+//                                            bleiben. Ein fester Ersatz in einer Figur: blocked_by_actor
+//   Folge { op: 'travel', mark }             versetzt beide Figuren über move (sim/actions.js) auf freie Standzellen am Anker
+//                                            (travelCells), ohne Platz: no_room
+//   Kapitelfeld travel = { after, basket: { min, max }, ends: { [endId]: { placeId, anchorId, name } } } mit genau zwei
+//     Enden. basket sind die Zellen des Korbs relativ zum Anker eines Endes. after nennt den Schritt, nach dessen Abschluss
+//     die wiederholbare Fahrt offen ist.
+//   story.travel { chapterId, to }   Ziel to ist ein Ende. Prüfreihenfolge: invalid (Nutzdaten, Kapitel ohne travel, unbekanntes
+//     Ende) · locked (Kapitel nicht spielbar, after nicht abgeschlossen, nicht genau zwei Figuren) · not_ready (Anker fehlt) ·
+//     out_of_reach (handelnde Figur: Auge bis Mitte des Abfahrtsankers > reach; andere Figur: Fußpunkt weiter als
+//     TRAVEL_NEAR von der handelnden) · no_room. → move beider Figuren in den Zielkorb, eine Revision.
+//   travelCells(getBlock, blocks, cell, n) → [[x,y,z]…] oder null   n freie Standzellen am Anker: fester Boden, Zelle und
+//     Kopf Luft. Reihenfolge fest: Ring 0 bis 3 um den Anker, je Ring die Höhen 0, +1, −1, darin z, dann x aufsteigend.
+//     Die erste Zelle gehört der Figur mit der kleineren ID.
+//   travelUse(chapters, cell, { records, anchor }) → Use oder null      „Benutzen“ am Korb für play.js (Form wie hof.js useOf):
+//     { kind: 'story.travel', payload: { chapterId, to }, verb: 'Fahren', what }        Fahrt offen
+//     { kind: 'story.agree', payload: { chapterId, stepId, purpose }, verb: 'Aufsteigen', what }   Schritt mit travel-Folge,
+//                                                                                     Zelle am Korb seiner Abfahrt
+//     { none: true, verb: '', what }                                                   Korb ohne mögliche Fahrt
+//     null                                                                             Zelle gehört zu keinem Korb
+//   travelJumps(delta, poses, limit = 2) → [actorId…]   Figuren, deren Datensatz actors im Delta weiter als limit von
+//     der gezeigten Haltung liegt (sortiert). play.js setzt sie ohne Übergang neu auf.
 
 import { threadActive, litCells, lightsCell } from '../content/thread.js';
 import { knownItem } from '../content/items.js';
 import { AIR, actorInCell, blockDef, checkTarget, hasFields, isCell } from './building.js';
 import { eyeOf } from './movement.js';
-import { inventoryOf, inventoryRecord, take } from './inventory.js';
+import { countOf, inventoryOf, inventoryRecord, take } from './inventory.js';
 import { checkEncounter, encounterView, strike } from './encounters.js';
 
 export const STORY_OPS = Object.freeze(['threadOn', 'hasItem', 'count']);
-const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark'];
+const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark'];
 /** Freischaltungen, die eine Weltvorlage nennen darf (technik.md 10.2). Nur anhängen. */
-export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab', 'wasserform', 'steinruf', 'lichtsaat']);
+export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
+/** Größter Abstand der anderen Figur vom Fußpunkt der handelnden bei story.travel. */
+export const TRAVEL_NEAR = 6;
 /** Größte Länge eines Schritttexts in Zeichen. */
 export const TEXT_MAX = 120;
 /** Größte Länge von Kapitelname und Schritttitel. */
@@ -97,6 +127,9 @@ function checkCond(when, field, blocks, extended) {
     if (!['any', 'both'].includes(when.who)) fail(`${field}.who`, 'bad_cond', "who muss 'any' oder 'both' sein");
   } else if (when.op === 'threadAtMark') {
     onlyFields(when, ['op'], field);
+  } else if (when.op === 'bothAtMark') {
+    onlyFields(when, ['op', 'radius'], field);
+    if (!(Number.isFinite(when.radius) && when.radius > 0 && when.radius <= 8)) fail(`${field}.radius`, 'bad_cond', 'radius muss eine Zahl über 0 bis 8 sein');
   } else if (when.op === 'questDone') {
     onlyFields(when, ['op', 'personId'], field);
     if (!isId(when.personId)) fail(`${field}.personId`, 'bad_cond', 'ungültige Personen-ID');
@@ -162,8 +195,40 @@ function checkWorld(world, { blocks, validatePlace }) {
   return anchors;
 }
 
+/** Anker { placeId, anchorId } gegen die bekannten Orte prüfen. */
+function checkMark(m, field, anchors) {
+  if (!isObj(m)) fail(field, 'bad_mark', 'mark muss { placeId, anchorId } sein');
+  onlyFields(m, ['placeId', 'anchorId'], field);
+  if (!anchors.has(m.placeId)) fail(`${field}.placeId`, 'unknown_place', `Ort ${JSON.stringify(m.placeId ?? null)} steht nicht in der Weltvorlage`);
+  if (!anchors.get(m.placeId).has(m.anchorId)) fail(`${field}.anchorId`, 'unknown_anchor', `Ort „${m.placeId}“ hat keinen Anker ${JSON.stringify(m.anchorId ?? null)}`);
+}
+
+const uniqueOffsets = (offsets) => Array.isArray(offsets) && offsets.length > 0 && offsets.every(isCell)
+  && new Set(offsets.map((pos) => pos.join(','))).size === offsets.length;
+
+/** Kapitelfeld travel (technik.md 15.1): genau zwei Enden mit Anker und Name, Korbquader, Schritt der ersten Fahrt. */
+function checkTravel(travel, steps, anchors) {
+  if (!isObj(travel)) fail('travel', 'bad_effect', 'travel muss { after, basket, ends } sein');
+  onlyFields(travel, ['after', 'basket', 'ends'], 'travel');
+  if (!steps.some((step) => step.id === travel.after)) fail('travel.after', 'unknown_step', `Schritt ${JSON.stringify(travel.after ?? null)} gibt es nicht`);
+  const box = travel.basket;
+  if (!isObj(box) || !isCell(box.min) || !isCell(box.max) || box.min.some((v, i) => v > box.max[i])) {
+    fail('travel.basket', 'bad_effect', 'basket muss { min, max } aus ganzzahligen Versätzen sein');
+  }
+  onlyFields(box, ['min', 'max'], 'travel.basket');
+  if (!isObj(travel.ends) || Object.keys(travel.ends).length !== 2) fail('travel.ends', 'bad_effect', 'travel braucht genau zwei Enden');
+  for (const [id, end] of Object.entries(travel.ends)) {
+    const field = `travel.ends.${id}`;
+    if (!isId(id)) fail(field, 'bad_id', 'ungültige Kennung eines Endes');
+    if (!isObj(end)) fail(field, 'bad_mark', 'Ende muss { placeId, anchorId, name } sein');
+    onlyFields(end, ['placeId', 'anchorId', 'name'], field);
+    if (!isName(end.name)) fail(`${field}.name`, 'bad_name', `Name muss 1 bis ${TITLE_MAX} Zeichen haben`);
+    checkMark({ placeId: end.placeId, anchorId: end.anchorId }, field, anchors);
+  }
+}
+
 /** Prüft die zusätzlichen Schrittoperationen von Fassung 2. */
-function checkAgreement(step, field, blocks) {
+function checkAgreement(step, field, blocks, anchors) {
   if (step.agree !== undefined && (!AGREEMENTS.includes(step.agree) || !step.mark || step.next === null)) {
     fail(`${field}.agree`, 'bad_agreement', 'eine Zustimmung braucht Art, Weiterführung und Zielanker');
   }
@@ -189,6 +254,20 @@ function checkAgreement(step, field, blocks) {
     if (effect.op === 'grant') {
       onlyFields(effect, ['op', 'abilityId'], at);
       if (!ABILITIES.includes(effect.abilityId)) fail(`${at}.abilityId`, 'unknown_ability', 'unbekannte Gabe');
+    } else if (effect.op === 'spend') {
+      onlyFields(effect, ['op', 'itemId', 'count'], at);
+      if (!knownItem(blocks, effect.itemId)) fail(`${at}.itemId`, 'unknown_item', `unbekannter Gegenstand ${JSON.stringify(effect.itemId ?? null)}`);
+      if (!(isInt(effect.count) && effect.count >= 1)) fail(`${at}.count`, 'bad_effect', 'count muss eine ganze Zahl ab 1 sein');
+    } else if (effect.op === 'swap') {
+      onlyFields(effect, ['op', 'blockId', 'to', 'offsets'], at);
+      for (const key of ['blockId', 'to']) {
+        if (typeof effect[key] !== 'string' || !Object.hasOwn(blocks.index, effect[key])) fail(`${at}.${key}`, 'unknown_block', `unbekannter Block ${JSON.stringify(effect[key] ?? null)}`);
+      }
+      if (effect.blockId === effect.to) fail(`${at}.to`, 'bad_effect', 'swap muss den Block ändern');
+      if (!uniqueOffsets(effect.offsets)) fail(`${at}.offsets`, 'bad_effect', 'Zellen brauchen eindeutige ganzzahlige Versätze');
+    } else if (effect.op === 'travel') {
+      onlyFields(effect, ['op', 'mark'], at);
+      checkMark(effect.mark, `${at}.mark`, anchors);
     } else if (effect.op === 'bridge' || effect.op === 'openPassage') {
       onlyFields(effect, ['op', 'blockId', 'offsets', ...(effect.op === 'bridge' ? ['costPerActor'] : [])], at);
       if (!blocks.list?.[blocks.index[effect.blockId]]?.solid) {
@@ -205,7 +284,7 @@ function checkAgreement(step, field, blocks) {
     } else {
       fail(`${at}.op`, 'unknown_op', 'unbekannte Folge');
     }
-    const key = effect.op === 'grant' ? `grant.${effect.abilityId}` : effect.op;
+    const key = effect.op === 'grant' ? `grant.${effect.abilityId}` : effect.op === 'spend' ? `spend.${effect.itemId}` : effect.op;
     if (effects.has(key)) fail(at, 'bad_effect', 'Folge steht doppelt');
     effects.add(key);
   });
@@ -221,7 +300,7 @@ export function validateChapter(chapter, { blocks, validatePlace = null, places 
   if (validatePlace !== null && typeof validatePlace !== 'function') throw new TypeError('validateChapter: validatePlace muss eine Funktion sein');
   if (!isObj(chapter)) fail('chapter', 'not_object', 'kein Objekt');
   const extended = chapter.format === 2;
-  onlyFields(chapter, ['id', 'format', 'name', 'world', 'steps', ...(extended ? ['requires'] : [])], '');
+  onlyFields(chapter, ['id', 'format', 'name', 'world', 'steps', ...(extended ? ['requires', 'travel'] : [])], '');
   if (!isId(chapter.id)) fail('id', 'bad_id', 'Kapitel-ID fehlt oder ist ungültig (klein, Ziffern, . _ -)');
   if (chapter.format !== 1 && !extended) fail('format', 'unsupported_format', `Fassung ${JSON.stringify(chapter.format ?? null)} wird nicht unterstützt (lesbar: 1, 2)`);
   if (chapter.requires !== undefined && (!isId(chapter.requires) || chapter.requires === chapter.id)) {
@@ -259,19 +338,15 @@ export function validateChapter(chapter, { blocks, validatePlace = null, places 
     if (last && step.when !== null) fail(`${field}.when`, 'bad_next', 'der letzte Schritt ist das Ende: when null');
     if (!last && step.next !== steps[i + 1].id) fail(`${field}.next`, 'bad_next', `die Folge ist linear: next muss „${steps[i + 1].id}“ sein`);
 
-    if (step.when?.op === 'threadAtMark' && !step.mark) {
-      fail(`${field}.mark`, 'bad_mark', 'threadAtMark braucht einen Anker');
+    if ((step.when?.op === 'threadAtMark' || step.when?.op === 'bothAtMark') && !step.mark) {
+      fail(`${field}.mark`, 'bad_mark', `${step.when.op} braucht einen Anker`);
     }
-    if (extended) checkAgreement(step, field, blocks);
+    if (extended) checkAgreement(step, field, blocks, anchors);
     for (const key of ['mark', 'partnerMark']) {
-      const m = step[key];
-      if (m === undefined) continue;
-      if (!isObj(m)) fail(`${field}.${key}`, 'bad_mark', 'mark muss { placeId, anchorId } sein');
-      onlyFields(m, ['placeId', 'anchorId'], `${field}.${key}`);
-      if (!anchors.has(m.placeId)) fail(`${field}.${key}.placeId`, 'unknown_place', `Ort ${JSON.stringify(m.placeId ?? null)} steht nicht in der Weltvorlage`);
-      if (!anchors.get(m.placeId).has(m.anchorId)) fail(`${field}.${key}.anchorId`, 'unknown_anchor', `Ort „${m.placeId}“ hat keinen Anker ${JSON.stringify(m.anchorId ?? null)}`);
+      if (step[key] !== undefined) checkMark(step[key], `${field}.${key}`, anchors);
     }
   });
+  if (chapter.travel !== undefined) checkTravel(chapter.travel, steps, anchors);
   return chapter;
 }
 
@@ -301,6 +376,10 @@ function holds(when, view, mark = null) {
     }
     case 'questDone':
       return view.records.villageQuest?.[when.personId]?.stage === 'completed';
+    case 'bothAtMark': {
+      const ids = Object.keys(view.actors);
+      return isCell(mark) && ids.length === 2 && ids.every((id) => atMark(view.actors[id]?.pos, mark, when.radius));
+    }
     case 'count': {
       const values = Object.values(view.records[when.collection] || {});
       const n = when.has === undefined ? values.length : values.filter((v) => v?.[when.has] !== undefined && v[when.has] !== null).length;
@@ -398,6 +477,12 @@ export function chapterView(chapter, { records, actors } = {}, actorId) {
 // ---------------------------------------------------------------------------
 
 const sameCell = (a, b) => isCell(a) && isCell(b) && a.every((v, i) => v === b[i]);
+const isPos = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
+/** Fußpunkt steht an der Markenzelle: waagrecht höchstens radius von ihrer Mitte, Fußhöhe in [y, y + 0,75). */
+function atMark(pos, mark, radius) {
+  return isPos(pos) && Math.hypot(pos[0] - mark[0] - 0.5, pos[2] - mark[2] - 0.5) <= radius
+    && pos[1] >= mark[1] - 1e-6 && pos[1] < mark[1] + 0.75;
+}
 const resolved = (anchor, mark) => mark ? anchor(mark.placeId, mark.anchorId) : null;
 const markOf = (anchor, step, rec) => step.agree === 'start' && isCell(rec.stone) ? rec.stone : resolved(anchor, step.mark);
 const isPeaceful = (records) => records.storySettings?.main?.peaceful === true;
@@ -457,8 +542,22 @@ function nextRecord(rec, step) {
 }
 
 /** Baut die komplette Delta-Gruppe auf, bevor die Simulation Welt oder Fortschritt bestätigt. */
-function complete(ctx, chapter, step, rec, mark) {
+function complete(ctx, chapter, step, rec, mark, anchor) {
   const out = updateStory(chapter, nextRecord(rec, step));
+  // Bestände und Blöcke dieser Gruppe: spätere Folgen sehen die früheren, je Figur steht ein Datensatz inventory.
+  const stock = {};
+  const charge = (id, inv) => {
+    stock[id] = inv;
+    const record = inventoryRecord(id, inv);
+    const at = out.records.findIndex((r) => r.collection === 'inventory' && r.id === id);
+    if (at >= 0) out.records[at] = record; else out.records.push(record);
+  };
+  const stockOf = (id) => stock[id] ?? inventoryOf(ctx.state, id);
+  const blockAt = (pos) => {
+    for (let i = (out.blocks ?? []).length - 1; i >= 0; i--) if (sameCell(out.blocks[i].pos, pos)) return out.blocks[i].blockId;
+    return ctx.world.getBlock(...pos);
+  };
+  const ids = Object.keys(ctx.state.actors).sort();
   for (const effect of step.then ?? []) {
     if (effect.op === 'grant') {
       if (!ctx.state.records.ability?.[effect.abilityId]) {
@@ -481,15 +580,63 @@ function complete(ctx, chapter, step, rec, mark) {
         if (actorInCell(ctx, pos)) return { reject: 'blocked_by_actor' };
         blocks.push({ pos, blockId: effect.blockId });
       }
-      for (const id of Object.keys(ctx.state.actors).sort()) {
-        const left = take(inventoryOf(ctx.state, id), effect.blockId, effect.costPerActor);
+      for (const id of ids) {
+        const left = take(stockOf(id), effect.blockId, effect.costPerActor);
         if (!left) return { reject: 'no_material' };
-        out.records.push(inventoryRecord(id, left));
+        charge(id, left);
       }
       (out.blocks ??= []).push(...blocks);
+    } else if (effect.op === 'spend') {
+      let missing = effect.count;
+      for (const id of ids) {
+        const n = Math.min(missing, countOf(stockOf(id), effect.itemId));
+        if (n > 0) { charge(id, take(stockOf(id), effect.itemId, n)); missing -= n; }
+      }
+      if (missing > 0) return { reject: 'no_material' };
+    } else if (effect.op === 'swap') {
+      const solid = blockDef(ctx, effect.to)?.solid;
+      for (const offset of effect.offsets) {
+        const pos = offset.map((v, i) => v + mark[i]);
+        if (!ctx.world.inBounds(...pos)) return { reject: 'out_of_bounds' };
+        if (blockAt(pos) !== effect.blockId) continue;
+        if (solid && actorInCell(ctx, pos)) return { reject: 'blocked_by_actor' };
+        (out.blocks ??= []).push({ pos, blockId: effect.to });
+      }
+    } else if (effect.op === 'travel') {
+      const goal = resolved(anchor, effect.mark);
+      if (!isCell(goal)) return NOT_READY;
+      const cells = travelCells(blockAt, ctx.blocks, goal, ids.length);
+      if (!cells) return { reject: 'no_room' };
+      out.move = Object.fromEntries(ids.map((id, i) => [id, footOf(cells[i])]));
     }
   }
   return out;
+}
+
+const footOf = ([x, y, z]) => [x + 0.5, y, z + 0.5];
+
+/** Ringfolge der Standzellen um einen Anker: Ring 0 bis 3, je Ring Höhe 0, +1, −1, darin z, dann x aufsteigend. */
+const RING_OFFSETS = (() => {
+  const list = [];
+  for (let r = 0; r <= 3; r++) for (const dy of [0, 1, -1]) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dz)) === r) list.push([dx, dy, dz]);
+  }
+  return Object.freeze(list);
+})();
+
+/**
+ * n freie Standzellen am Anker cell: fester Boden darunter, Zelle und Kopf Luft. getBlock(pos) liest den Block an [x,y,z].
+ * → [[x,y,z]…] in fester Reihenfolge oder null, wenn weniger als n Zellen frei sind.
+ */
+export function travelCells(getBlock, blocks, cell, n = 2) {
+  const solid = (pos) => blocks.list[blocks.index[getBlock(pos)]]?.solid === true;
+  const out = [];
+  for (const [dx, dy, dz] of RING_OFFSETS) {
+    const pos = [cell[0] + dx, cell[1] + dy, cell[2] + dz];
+    if (solid([pos[0], pos[1] - 1, pos[2]]) && getBlock(pos) === AIR && getBlock([pos[0], pos[1] + 1, pos[2]]) === AIR) out.push(pos);
+    if (out.length === n) return out;
+  }
+  return null;
 }
 
 function parseAgreement(payload) {
@@ -510,6 +657,7 @@ function parseAgreement(payload) {
  * story.agree {chapterId, stepId, purpose, target? (relocate), choice? (riddle)}
  * story.strike {chapterId, stepId}
  * story.peaceful {enabled}
+ * story.travel {chapterId, to}   wiederholbare Ballonfahrt (Kopfkommentar, technik.md 15.1)
  */
 export function withStory(rules, chapters, { anchor = () => null } = {}) {
   const list = Object.values(chapters);
@@ -549,7 +697,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
       if (votes[other] && votes[other] !== station) {
         const otherFailure = available(ctx, [other], positions[votes[other]], purpose);
         if (otherFailure) return otherFailure;
-        return complete(ctx, chapter, step, rec, mark);
+        return complete(ctx, chapter, step, rec, mark, anchor);
       }
       return updateStory(chapter, { ...rec, votes: { ...rec.votes, stations: votes } });
     }
@@ -566,7 +714,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
 
     const sharedFailure = available(ctx, ids, pos, purpose);
     if (sharedFailure) return sharedFailure;
-    if (purpose !== 'relocate') return complete(ctx, chapter, step, rec, mark);
+    if (purpose !== 'relocate') return complete(ctx, chapter, step, rec, mark, anchor);
     return updateStory(chapter, { step: rec.step, done: rec.done, stone: [...target] });
   }
 
@@ -579,7 +727,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     if (failure) return failure;
     const result = strike(step.encounter, rec.encounter, actorId);
     if (!result) return NOT_READY;
-    if (result.won) return complete(ctx, chapter, step, rec, mark);
+    if (result.won) return complete(ctx, chapter, step, rec, mark, anchor);
     return updateStory(chapter, { ...rec, encounter: { hits: result.hits, last: result.last } });
   }
 
@@ -606,6 +754,29 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     return { ...out, flush: true, records: [...records, ...changes] };
   }
 
+  /** Wiederholbare Ballonfahrt (technik.md 15.1): beide Figuren reisen gemeinsam in den Korb am Ziel. */
+  function travel(ctx, { actorId, payload }) {
+    if (!hasFields(payload, ['chapterId', 'to'])) return INVALID;
+    const chapter = byId.get(payload.chapterId);
+    const ends = chapter?.travel?.ends;
+    if (!ends || typeof payload.to !== 'string' || !Object.hasOwn(ends, payload.to)) return INVALID;
+    const rec = ctx.state.records.story?.[chapter.id];
+    const ids = Object.keys(ctx.state.actors).sort();
+    if (!canPlay(chapter, byId, ctx.state.records) || !rec?.done?.includes(chapter.travel.after) || ids.length !== 2) return LOCKED;
+    const from = Object.keys(ends).find((id) => id !== payload.to);
+    const start = anchor(ends[from].placeId, ends[from].anchorId);
+    const goal = anchor(ends[payload.to].placeId, ends[payload.to].anchorId);
+    if (!isCell(start) || !isCell(goal)) return NOT_READY;
+    const reason = checkTarget(ctx, start);
+    if (reason) return { reject: reason };
+    const other = ctx.state.actors[ids.find((id) => id !== actorId)].pos;
+    const own = ctx.actor.pos;
+    if (!isPos(other) || Math.hypot(other[0] - own[0], other[1] - own[1], other[2] - own[2]) > TRAVEL_NEAR) return { reject: 'out_of_reach' };
+    const cells = travelCells((pos) => ctx.world.getBlock(...pos), ctx.blocks, goal, ids.length);
+    if (!cells) return { reject: 'no_room' };
+    return { flush: true, move: Object.fromEntries(ids.map((id, i) => [id, footOf(cells[i])])) };
+  }
+
   function setPeaceful(ctx, { payload }) {
     if (!hasFields(payload, ['enabled']) || typeof payload.enabled !== 'boolean') return INVALID;
     if (payload.enabled === ctx.state.records.storySettings?.main?.peaceful) return {};
@@ -613,7 +784,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
   }
 
   return Object.freeze(Object.fromEntries(
-    Object.entries({ ...legacy, 'story.agree': agree, 'story.strike': attack, 'story.peaceful': setPeaceful }).map(([kind, rule]) => [
+    Object.entries({ ...legacy, 'story.agree': agree, 'story.strike': attack, 'story.peaceful': setPeaceful, 'story.travel': travel }).map(([kind, rule]) => [
       kind, typeof rule === 'function' ? (ctx, action) => advance(ctx, rule(ctx, action) ?? {}) : rule,
     ]),
   ));
@@ -639,4 +810,49 @@ export function storyView(chapters, state = {}, actorId, { anchor = () => null }
     };
   }
   return null;
+}
+
+// ---------------------------------------------------------------------------
+// Ballonfahrt für die Partie (technik.md 15.1)
+// ---------------------------------------------------------------------------
+const within = (cell, base, box) => cell.every((v, i) => v >= base[i] + box.min[i] && v <= base[i] + box.max[i]);
+
+/** Was „Benutzen“ an der anvisierten Zelle cell eines Korbs täte. Siehe Kopfkommentar. */
+export function travelUse(chapters, cell, { records = {}, anchor = () => null } = {}) {
+  if (!isCell(cell)) return null;
+  const modern = Object.values(chapters).filter((chapter) => chapter?.format === 2);
+  const byId = new Map(modern.map((chapter) => [chapter.id, chapter]));
+  for (const chapter of modern) {
+    const { travel } = chapter;
+    if (!travel) continue;
+    const here = Object.keys(travel.ends).find((id) => {
+      const base = anchor(travel.ends[id].placeId, travel.ends[id].anchorId);
+      return isCell(base) && within(cell, base, travel.basket);
+    });
+    if (!here) continue;
+    const to = Object.keys(travel.ends).find((id) => id !== here);
+    const what = travel.ends[to].name;
+    const rec = records.story?.[chapter.id];
+    if (!rec || !canPlay(chapter, byId, records)) return { none: true, verb: '', what: 'Ballonkorb' };
+    if (rec.done?.includes(travel.after)) return { kind: 'story.travel', payload: { chapterId: chapter.id, to }, verb: 'Fahren', what };
+    const step = chapter.steps.find((s) => s.id === rec.step);
+    const ride = step?.then?.find((effect) => effect.op === 'travel');
+    const departs = step?.mark && step.mark.placeId === travel.ends[here].placeId && step.mark.anchorId === travel.ends[here].anchorId;
+    if (ride && departs) {
+      return { kind: 'story.agree', payload: { chapterId: chapter.id, stepId: step.id, purpose: step.agree }, verb: 'Aufsteigen', what };
+    }
+    return { none: true, verb: '', what: 'Ballonkorb' };
+  }
+  return null;
+}
+
+/** Figuren, die ein Delta weiter als limit von ihrer gezeigten Haltung versetzt (poses = { [actorId]: { pos } }). */
+export function travelJumps(delta, poses = {}, limit = 2) {
+  const out = new Set();
+  for (const r of delta?.records ?? []) {
+    if (r?.collection !== 'actors' || !isPos(r.value?.pos)) continue;
+    const seen = poses[r.id]?.pos;
+    if (!isPos(seen) || Math.hypot(...r.value.pos.map((v, i) => v - seen[i])) > limit) out.add(r.id);
+  }
+  return [...out].sort();
 }

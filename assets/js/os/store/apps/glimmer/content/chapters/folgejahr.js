@@ -1,0 +1,45 @@
+// Ein Jahr danach: Lindhain nach dem Finale. Beginnt, sobald story.finale.done den Schritt abspann enthält (technik.md 15.4).
+// Die Schritte rücken über abgeschlossene Nebengeschichten vor (sideStory[personId].reward, sim/village.js). Besuchte Feste
+// stehen zusätzlich als fest.<jahreszeit> in story.folgejahr.done.
+
+const market = { placeId: 'lindhain', anchorId: 'market' };
+function freeze(value) {
+  if (value && typeof value === 'object') {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export default freeze({
+  format: 2,
+  id: 'folgejahr',
+  name: 'Ein Jahr danach',
+  requires: 'finale',
+  world: { name: 'Ein Jahr danach', seed: 20261207, places: [], startItems: {}, abilities: [] },
+  steps: [
+    {
+      id: 'jahr',
+      title: 'Das Tal leuchtet',
+      text: { both: 'Lindhain feiert euch. Sprecht mit den Leuten im Dorf: Manche haben noch etwas mit euch vor.' },
+      mark: market,
+      when: { op: 'count', collection: 'sideStory', has: 'reward', min: 1 },
+      next: 'geschichten',
+    },
+    {
+      id: 'geschichten',
+      title: 'Geschichten aus Lindhain',
+      text: { both: 'Feiert die Feste auf dem Marktplatz und helft allen zwölf im Dorf, bis jede Geschichte erzählt ist.' },
+      mark: market,
+      when: { op: 'count', collection: 'sideStory', has: 'reward', min: 12 },
+      next: 'frei',
+    },
+    {
+      id: 'frei',
+      title: 'Ein volles Jahr',
+      text: { both: 'Jede Geschichte in Lindhain ist erzählt. Die Feste kommen jedes Jahr wieder, und der Ballon wartet.' },
+      when: null,
+      next: null,
+    },
+  ],
+});
