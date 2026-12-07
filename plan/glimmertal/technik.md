@@ -1442,3 +1442,40 @@ Inhaltsstand 5 trägt `storyPlace.himmelsinseln.origin` sowie die Kapitelstarts 
 ### 15.7 · Integration (I)
 
 Die Integration registriert Ort und Kapitel in `content/catalog.js`, ergänzt `blueprintRules` und die Ballonfahrt in `play.js`, stellt Fassungen und Katalog um und prüft über den Store mit zwei Profilen: Finale in beiden Spielweisen, ein Bauwerk kopieren und gespiegelt setzen, nach dem Abspann die Gastgeberrolle wechseln, Hof und Himmelsinseln besuchen und ein Fest auslösen.
+
+## 16 · Feinschliff zur Vollversion (07.12.2026)
+
+Der [Soll-Ist-Abgleich vom 07.12.2026](berichte/2026-12-07-soll-ist.md) stellt den Spielplan dem Code gegenüber. Die Lücken werden als Pakete der Phase 7 geschlossen. Rahmen, Prüfen und Liefern gelten wie in Phase 6. [Aufträge](auftraege/phase-7/README.md) · [Paketstand](arbeitspakete.md)
+
+**Entscheidungen der Integration.** Der Nutzer kann jede davon ändern.
+
+- Bestehende Welten behalten Generator 1 und ihre Landschaft (9.2). Die neue Wildnis gilt für neu angelegte Welten. Damit auch ältere Höfe an Erz und Holz kommen, erhalten die mitgelieferten Orte und Läden eigene Vorkommen (7G).
+- Kapitel sind an keine Jahreszeit gebunden. Nichts drängt.
+- Der dunkler werdende Leuchtbaum hat vor dem Finale keine spielerischen Nachteile.
+- Die Weltgröße bleibt bei 192 × 64 × 192, bis eine Messung mit der neuen Wildnis einen größeren Wert trägt (7W liefert sie).
+
+### 16.1 · Wildnis (7W)
+
+Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleiben Zelle für Zelle unverändert. Die Integration stellt `VERSIONS.generator`, `SUPPORTED.generator` und `WORLD.generator` beim Zusammenführen um.
+
+- **Gelände.** Hügel, Wiesen, Wälder, Teiche und Seen, Felsen und Höhlen mit Erzadern (Kupfer, Eisen, in der Tiefe Glimmererz). Jede Zelle hängt allein von Startwert, Fassung und Koordinaten ab. Das Hofplateau und die Flächen der mitgelieferten Orte bleiben wie bei Generator 1 begehbar angeschlossen, am Rand der Ortsflächen gleicht sich das Gelände an.
+- **Bäume, Blumen, Ruinen.** Sie entstehen als Teil des Generators aus Blöcken der Blocktabelle. Ein Baum gibt beim Abbauen Stammholz, das sich zu Planken verarbeiten lässt. Ruinen der Former tragen eine Schatzkiste und eine Inschrift.
+- **Schatzkiste.** Block `block.former_cache`. `cache.open { pos }` gibt der handelnden Figur einmal je Kiste eine Beute aus einer festen Tabelle, bestimmt aus Startwert und Position. `cache['x,y,z'] = { by, tick }` hält das Öffnen fest. Die Regel liegt in `sim/wild.js`.
+- **Inschrift.** Block `block.inscription`. `content/lore.js` liefert die Texte der Vorgeschichte. Welche Inschrift an einer Position steht, folgt aus Startwert und Position. `lore.read { pos }` vermerkt eine gelesene Inschrift einmal unter `lore[id] = { by, tick }`. Eine reine Hilfe liefert Titel und Text für Anzeige und Tagebuch.
+- **Wasser.** Erzeugte Gewässer verhalten sich wie der Bach am Hof (11.4): Beide Geräte leiten denselben Wasserstand ab.
+- **Messung.** Zeit je erzeugtem Teilstück und je Rundgang, dazu ein Vorschlag für die Weltgrenzen neuer Welten.
+
+### 16.2 · Klang und Musik (7T)
+
+`audio/music.js` erhält eigene Stücke je Ort (Hof, Dorf, Altwald, Spiegelsee, Kammgebirge und Mine, Dämmermoor, Himmelsinseln, Höhle) und für Feste. `audio/sounds.js` hängt Klänge für Dorf, Geschichte, Gaben, Wächter, Ballon, Blaupausen, Schatzkiste und Inschrift an und ordnet die Aktionsarten der Abschnitte 12 bis 16 in `KIND_SOUND` zu. Eine reine Hilfe `sceneOf({ placeId, festival, cave })` wählt die Szene. Die Integration reicht den Ort der eigenen Figur an `setScene`. Alle Läufe bleiben stumm.
+
+### 16.3 · Weitere Pakete
+
+| Paket | Inhalt | Start |
+| --- | --- | --- |
+| 7F · Pflanzen und Glimmerwesen | Pflanzen auf etwa 40 mit Obstbäumen, Blumen, Kräutern und Glimmerpflanzen nach dem Finale, Düngen, je Spielerin ein Glimmerwesen | nach 5F-Schatten |
+| 7G · Küche, Werkzeug und Vorkommen | Gerichte auf etwa 40 mit Stärken, Glimmerstufe der Werkzeuge, Spitzhacke und Axt, Abbauen kostet Kraft, Essen am Tisch, Erz und Holz für ältere Höfe | nach 6S |
+| 7B · Baustoffe und Möbel | Blockarten auf etwa 120: Farben, Möbel, Lampen, Uhr, Tisch mit Funktion | nach 6FIN |
+| 7K · Gefahr und Kampf | Schatten nachts und in Höhlen, Wesen je Gegend, Waffen, Fallen mit Aufwachen zu Hause, Wiederbeleben mit dem Faden, Wächter als Wesen, alles abschaltbar über „Friedlich“ | nach 6FIN und 5F-Schatten |
+| 7N · Namen, Kleidung, Tageslänge | Namen der Figuren in Gesprächen, Kleidung aus Laden, Geschichte und Webstuhl, Tageslänge 10, 14 oder 20 Minuten, kleinere Sichtweite auf dem Handy | nach 6D |
+| 7M · Karte und Geschichte | Karte mit Geländebild und eigenen Markierungen, leuchtende Steinhälften, gelesene Inschriften im Tagebuch, Freundschaft schaltet Rezepte und Hofhilfe frei | nach 6U |
