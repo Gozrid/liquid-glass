@@ -1,0 +1,18 @@
+✔ Inhalt: zwölf Nebengeschichten, vier Feste nach dem Finale und neue Tagesziele mit gültigen Kennungen (2.486125ms)
+✔ Vor dem Finale ist nichts sichtbar oder auslösbar (174.190375ms)
+✔ Alle zwölf Nebengeschichten lassen sich durchspielen, jede Belohnung kommt genau einmal, auch nach Unterbrechungen (2340.607791ms)
+✔ Ruf schaltet die Nebengeschichte frei, eine begonnene bleibt offen (59.470416ms)
+✔ Feste des Folgejahrs: gemeinsame Gabe und Vermerk genau einmal, Festgespräche, späteres Jahr ohne Gabe (447.828ms)
+✔ Fest vor dem Finale gefeiert, dann Abspann am selben Festtag: nur noch die Gabe des Folgejahrs (50.707125ms)
+✔ Ältere Welt ohne sideStory und folgejahr: Ansichten und Regeln arbeiten, das Fest legt den Kapitelstand an (66.768792ms)
+✔ Speichern, Laden und Gastgeberwechsel: Feste und abgeschlossene Geschichten bleiben vermerkt, beide Geräte gleich (171.795333ms)
+✔ Tageswege nach dem Finale: neue Tagesziele im ausgelieferten Lindhain begehbar, an Fest- und Werktagen (114.387334ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3556.33225
+exit 0
