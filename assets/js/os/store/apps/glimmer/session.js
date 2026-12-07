@@ -34,7 +34,7 @@ import { validatePlace } from './place-format.js';
 import { openDb } from './save/db.js';
 import { createDrafts } from './save/drafts.js';
 import { createWorldLibrary } from './save/world-store.js';
-import { storyPlacement, regionPlacements, storyStartRecords } from './save/migrations.js';
+import { storyPlacement, regionPlacements, storyStartRecords, contentFor } from './save/migrations.js';
 import { validateWorld, WORLD_FILE } from './save/codec.js';
 import { mountEditor } from './builder/editor.js';
 import { createPeer } from './net/peer.js';
@@ -305,7 +305,7 @@ export function createSession({ win, root, args = {} }) {
     const t = token;
     try {
       const checkpoint = newWorld({
-        generator: WORLD.generator, bounds: WORLD.bounds, ...storyWorld(), name, looks: DEFAULT_LOOKS,
+        generator: WORLD.storyGenerator, bounds: WORLD.bounds, ...storyWorld(), name, looks: DEFAULT_LOOKS,
       });
       const store = await (await library()).create(checkpoint, { actorId: firstActor(checkpoint) });
       if (!alive(t)) { store.close?.(); return; }
@@ -392,7 +392,7 @@ export function createSession({ win, root, args = {} }) {
     if (placement) {
       const regions = regionPlacements(world, placement);
       Object.assign(world.records, storyStartRecords(world, placement, regions));
-      if (!regions.length) world.records.world.info.content = 3;
+      world.records.world.info.content = contentFor(placement, regions);
     }
     return world;
   }
@@ -400,7 +400,7 @@ export function createSession({ win, root, args = {} }) {
   async function openVolatile(overrides = {}, { seed, name = null, spawnPlace } = {}) {
     const t = token;
     const checkpoint = Object.keys(overrides).length ? builderWorld(overrides, { seed, name, spawnPlace }) : newWorld({
-      seed, generator: WORLD.generator, bounds: WORLD.bounds, ...storyWorld(), spawnPlace, name, looks: DEFAULT_LOOKS,
+      seed, generator: WORLD.storyGenerator, bounds: WORLD.bounds, ...storyWorld(), spawnPlace, name, looks: DEFAULT_LOOKS,
     });
     const store = createVolatileStore({ actorId: firstActor(checkpoint) });
     await store.put(checkpoint);

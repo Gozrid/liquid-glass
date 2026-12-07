@@ -1,6 +1,7 @@
 // Abnahme im Store: zwei Chromium-Profile, zwei Rollen und eine wirkliche WebRTC-Partie.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, desktop, inRegistry, openProfile, runDir, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, frames, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
@@ -28,7 +29,7 @@ async function setup(name) {
   profile.page.setDefaultTimeout(9000);
   await desktop(profile.page);
   assert.ok(await storeInstall(profile.page));
-  assert.equal(await inRegistry(profile.page, (r) => r.info('glimmer').v), '0.9');
+  assert.equal(await inRegistry(profile.page, (r) => r.info('glimmer').v), '0.95');
   metrics.chromium = profile.ctx.browser().version();
   return profile;
 }
@@ -135,10 +136,10 @@ async function exportFixture(host, savedHead) {
   assert.equal(hash, savedHead.hash);
   assert.deepEqual(checkpoint.records.ability.formstab, { from: 'altwald' });
   assert.equal(checkpoint.records.story.altwald.step, 'frei');
-  const label = 'lindhain-altwald-0.9';
+  const label = 'lindhain-altwald-0.95';
   fs.writeFileSync(path.join(run.dir, label + '.glimmertal.world'), pack.text);
   const expected = {
-    version: '0.9',
+    version: '0.95',
     worldId: checkpoint.worldId,
     rev: checkpoint.rev,
     hash,
@@ -341,6 +342,9 @@ try {
   const shrine = await meetAtMark(a, b, ['altwald', 'schrein']);
   await vote(b, 'agree', { reason: 'locked' });
   await face(a, [shrine[0] + 0.5, shrine[1] - 0.05, shrine[2] + 1.5]);
+  // Der Faden zielt auf den Blick des letzten gezeichneten Bilds. Unter Last liegt zwischen Drehen und Taste sonst kein Bild,
+  // und der Faden träfe noch die Wand in Laufrichtung statt den Boden am Tor.
+  assert.ok(await until(a, (d, cell) => d.target()?.hit?.join() === cell.join(), [shrine[0], shrine[1] - 1, shrine[2] + 1]), 'Blick auf den Boden am Tor');
   assert.equal((await action(a, () => a.page.keyboard.press('KeyT'))).accepted, true, 'Glimmerfaden am Schrein');
   assert.ok(await dbg(a, (d) => d.thread()), 'eine Figur hält den Glimmerfaden');
   await vote(b);
@@ -383,12 +387,15 @@ try {
   for (const p of [a, b]) assert.deepEqual((await records(p)).ability.formstab, { from: 'altwald' });
 } catch (error) {
   checks.check('Lauf ohne Abbruch', false, error.message);
-  metrics.error = error.stack;
+  metrics.error = error.stack.replaceAll(os.homedir(), '~');
   for (const [i, p] of profiles.entries()) {
     await shot(p, `abbruch-${i}`);
     const status = await ses(p, (s) => ({
       role: s.net?.role, saved: s.net?.saved, state: s.state, actor: s.play?.debug.me(), story: s.play?.debug.records().story,
       target: s.play?.debug.target(), result: s.play?.debug.lastResult(),
+      // Für Befunde am Schrein: Faden, gespeicherte Kapitelanker und die Figuren im bestätigten Stand
+      thread: s.play?.debug.records().thread, storyPlace: s.play?.debug.records().storyPlace,
+      actors: Object.fromEntries(Object.entries(s.play?.debug.sim.readState().actors ?? {}).map(([id, a]) => [id, a.pos])),
     })).catch(() => null);
     (metrics.abbruch ??= []).push(status);
   }

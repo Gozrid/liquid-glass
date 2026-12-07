@@ -145,6 +145,7 @@ export const REASONS = {
   recipe_locked: 'Hedda hat euch diesen Bauplan noch nicht gegeben.',
   chest_not_empty: 'Leert zuerst die Gemeinschaftstruhe.',
   chest_full: 'Dort passen keine weiteren Stück dieser Ware hinein.',
+  cache_open: 'Diese Schatzkiste ist schon offen.',   // 16.1 · Wildnis (sim/wild.js)
 };
 /** Eigene Sätze je Aktion (15.3): gleiche Kennung, andere Bedeutung als bei Bauvorschlägen oder der Hofprobe. */
 const BLUEPRINT_COMMON = {
@@ -1160,7 +1161,8 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (!msg) { status.classList.remove('is-on'); return; }
       status.textContent = msg;
       status.classList.add('is-on');
-      statusTimer = later(() => status.classList.remove('is-on'), 3200);
+      // Lange Meldungen (etwa eine gelesene Inschrift) bleiben stehen, bis man sie lesen konnte.
+      statusTimer = later(() => status.classList.remove('is-on'), Math.max(3200, msg.length * 60));
     },
     setPending(on) {
       if (gone) return;

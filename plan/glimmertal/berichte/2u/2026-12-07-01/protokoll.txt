@@ -1,6 +1,6 @@
-Aufruf: GLIMMER_URL=http://127.0.0.1:8026 node plan/glimmertal/tests/browser/2u.mjs
-Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6u
-Node v26.14.0 · 2026-12-07T09:07:04.508Z
+Aufruf: GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/2u.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test
+Node v26.14.0 · 2026-12-07T08:47:29.304Z
 
 OK   A setEnergy({"value":72,"max":100}): [data-glim-energy] data-value 72, data-max 100, data-low false, Zahl sichtbar — {"data":{"glimEnergy":"","value":"72","max":"100","low":"false"},"text":"72","vis":true}
 OK   A setEnergy({"value":12,"max":100}): [data-glim-energy] data-value 12, data-max 100, data-low true, Zahl sichtbar — {"data":{"glimEnergy":"","value":"12","max":"100","low":"true"},"text":"12","vis":true}

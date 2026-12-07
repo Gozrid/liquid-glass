@@ -73,6 +73,8 @@ import { mountVillagePanel } from './ui/village.js';
 import { mountJournal } from './ui/journal.js';
 import { createSounds, soundOfDelta } from './audio/sounds.js';
 import { createMusic, sceneOf, placeAt } from './audio/music.js';
+import { wildRules, wildUse, cacheLoot, lootText } from './sim/wild.js';
+import { generatedWater } from './world/terrain.js';
 import { mountAvatar, mountGestureWheel } from './ui/avatar.js';
 import { savePhoto } from './ui/photo.js';
 
@@ -88,7 +90,7 @@ const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'sideStory'];
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
-  'blueprint', 'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal'];
+  'blueprint', 'cache', 'lore', 'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal'];
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
 const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5 });
@@ -99,7 +101,7 @@ const GIFT_HINTS = { wasserform: 'Wasserform · Quelle setzen / stoppen', steinr
 const FREEFORM = Object.freeze({ blueprintCells, blueprintNeed });   // Hilfen aus 6S für Tagebuch und HUD (technik.md 15.5)
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
-const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules };
+const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...wildRules, ...farmRules, ...craftRules, ...tradeRules, ...chestRules, ...shopRules, ...villageRules };
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
@@ -154,7 +156,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places, records: () => rec }) : null;
   const config = { ...WORLD.config, village, hives: hiveSites(places) };
   // Wasser ist abgeleitet: Jedes Gerät rechnet es aus den Quellen der Welt und hält es mit jeder Blockänderung aktuell.
-  const water = createWater({ world, blocks, sources: sourcesOf({ world, places, edits: checkpoint.blockEdits }) });
+  // Quellen: Bach, Becken und Gebietsgewässer der Orte, dazu die erzeugten Seen der Wildnis (Generator 2), soweit dort noch Wasser steht
+  const water = createWater({ world, blocks, sources: [
+    ...sourcesOf({ world, places, edits: checkpoint.blockEdits }),
+    ...generatedWater(meta).filter((pos) => world.getBlock(...pos) === 'block.water'),
+  ] });
   water.settle();
   /** Hebt eine ältere Welt als erste Revision der Partie auf den aktuellen Inhaltsstand (technik.md 11.10). */
   let contentPending = contentOf(checkpoint) < CONTENT;
@@ -595,6 +601,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const own = sent && sent.actionId === result.actionId ? sent : null;
     pending = null;
     hud.setPending(false);
+    if (result.accepted && own?.kind === 'cache.open') {
+      hud.setStatus('Gefunden: ' + lootText(cacheLoot(checkpoint.seed, own.payload.pos), (id) => defOf(id)?.name || itemDef(id)?.name || id));
+    }
+    if (result.accepted && own?.kind === 'lore.read') {
+      const lore = wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: 'block.inscription', pos: own.payload.pos })?.lore;
+      if (lore) hud.setStatus(`${lore.title}: „${lore.text}“`);
+    }
     if (own?.kind.startsWith('blueprint.')) {
       freeform = freeformNext(freeform, { type: 'result', kind: own.kind, payload: own.payload, accepted: !!result.accepted });
       freeMarks.key = '';
@@ -654,6 +667,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Ballonkorb: Fahrt zu den Himmelsinseln oder zurück, im Schritt aufstieg die gemeinsame Zustimmung (technik.md 15.1)
     const ride = target ? travelUse(STORY_CHAPTERS, target.hit, { records: rec, anchor }) : null;
     if (ride) return ride;
+    // Wildnis: Schatzkiste öffnen, Inschrift lesen (sim/wild.js, technik.md 16.1)
+    const wild = target ? wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: target.blockId, pos: target.hit }) : null;
+    if (wild) return wild;
     const day = today();
     return useOf({
       target, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(),

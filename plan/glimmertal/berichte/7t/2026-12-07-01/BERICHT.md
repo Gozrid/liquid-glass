@@ -18,7 +18,7 @@ Branch `glimmer/7t`, Basis `d6c4c72`. `main` vor der Lieferung zusammengeführt:
 | `plan/glimmertal/tests/browser/7t.mjs` | – | neu, nutzt die Testseite `browser/pages/2t.html` unverändert |
 | `plan/glimmertal/tests/unit/2t.test.mjs` | – | eine Zeile angepasst (siehe unten) |
 | `plan/glimmertal/berichte/7t/2026-12-07-01/` | – | Lauf 7t: Protokoll, Messwerte, drei Bilder, dieser Bericht |
-| `plan/glimmertal/berichte/2t/2026-12-07-01/` | – | Wiederholungslauf von `browser/2t.mjs` mit den neuen Klängen |
+| `plan/glimmertal/berichte/2t/2026-12-07-7t-01/` | – | Wiederholungslauf von `browser/2t.mjs` mit den neuen Klängen |
 
 Keine neuen Dateien unter `store/apps/glimmer/`, `parts` bleibt gleich.
 

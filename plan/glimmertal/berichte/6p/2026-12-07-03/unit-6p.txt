@@ -1,0 +1,24 @@
+✔ world-v1 (Phase 1): einmal heben, zweimal laden, gleicher Fingerabdruck, nichts Eigenes verloren (102.582459ms)
+✔ hofprobe 0.5: einmal heben, zweimal laden, gleicher Fingerabdruck, nichts Eigenes verloren (11.750166ms)
+✔ world-v2 Hof 0.6: einmal heben, zweimal laden, gleicher Fingerabdruck, nichts Eigenes verloren (60.093209ms)
+✔ Hof 0.6 mit Stall: einmal heben, zweimal laden, gleicher Fingerabdruck, nichts Eigenes verloren (65.04925ms)
+✔ Lindhain 0.7: einmal heben, zweimal laden, gleicher Fingerabdruck, nichts Eigenes verloren (203.56125ms)
+✔ Altwald 0.8: einmal heben, zweimal laden, gleicher Fingerabdruck, nichts Eigenes verloren (278.504292ms)
+✔ drei Gaben 0.9: einmal heben, zweimal laden, gleicher Fingerabdruck, nichts Eigenes verloren (299.857666ms)
+✔ Stand 4 bleibt bei den drei Gebieten der Phase 5, Stand 5 bringt Inseln, finale und folgejahr (22.67625ms)
+✔ Kette 1 → 5 in einer Revision: Hofkit, Altwald, drei Gebiete und Himmelsinseln (35.381625ms)
+✔ Ein Turm im Standardbereich der Inseln führt zu einem Ersatzplatz, der gespeichert fest bleibt (147.955917ms)
+✔ Ausdrücklich entfernte Zellen im Quader sind belegt: auf Inselhöhe wie unter der Wiese (109.64475ms)
+✔ Eine zu kleine Welt bleibt auf Inhaltsstand 4 spielbar (117.959292ms)
+✔ Vorhandene Einträge aus 6D und frühere Inselplätze bleiben unangetastet (37.277125ms)
+✔ Neue Welten und Hofentwürfe beginnen auf Stand 5, ein Entwurf ohne Inselplatz trägt Stand 4 (17.1865ms)
+✔ Musterwelt Inhaltsstand 5: die gehobene 0.9-Welt liegt eingefroren unter fixtures/saves (70.170875ms)
+✔ Generator 2 erhält Altwald, Gebiete und Himmelsinseln wie Generator 1, Generator 0 bleibt ohne Kapitel (26.849667ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1752.988459
