@@ -62,6 +62,7 @@ try {
   metrics.atlas = m;
   t.note(`Grafik: ${m.gl}`);
   t.note(`Atlas alt: ${m.alt.blocks} Blöcke, ${m.alt.layers} Ebenen à ${m.alt.size}², ${m.alt.bytes} B, Aufbau ${m.alt.atlasMs} ms, Renderer bis zum ersten Bild ${m.alt.startMs} ms`);
+  t.note(`Atlas vor 7B (mit 7W): ${m.vor7b.blocks} Blöcke, ${m.vor7b.layers} Ebenen, ${m.vor7b.bytes} B, Aufbau ${m.vor7b.atlasMs} ms, Renderer bis zum ersten Bild ${m.vor7b.startMs} ms`);
   t.note(`Atlas neu: ${m.neu.blocks} Blöcke, ${m.neu.layers} Ebenen à ${m.neu.size}², ${m.neu.bytes} B, Aufbau ${m.neu.atlasMs} ms, Renderer bis zum ersten Bild ${m.neu.startMs} ms`);
   t.check('Atlas: Ebenen der neuen Palette unter MAX_ARRAY_TEXTURE_LAYERS', m.neu.layers <= m.maxLayers, `${m.neu.layers} von ${m.maxLayers} (WebGL-2-Mindestwert 256)`);
   t.check('Atlas: alte Palette unverändert 78 Ebenen', m.alt.layers === 78, String(m.alt.layers));
@@ -252,12 +253,16 @@ try {
   metrics.groups = groups.map((g) => ({ id: g.id, name: g.name, count: g.ids.length }));
   t.check('Gruppen der Leiste: alle neuen Arten in Natur, Baustoff, Farbe, Möbel, Licht', groups.reduce((s, g) => s + g.ids.length, 0) === NEW.length && groups.every((g) => B.BLOCK_GROUPS.some((x) => x.id === g.id)),
     groups.map((g) => `${g.name} ${g.ids.length}`).join(', '));
-  const icons = await ev((groups) => T.icons(groups), groups);
+  const WILD = B.BLOCKS.slice(OLD, B.BLOCKS.findIndex((d) => d.id === NEW[0])).map((d) => d.id);
+  const icons = await ev((groups) => T.icons(groups), [...groups, { id: 'other', name: 'Andere Pakete vor 7B (ohne Gruppe, Rückfall über groupOf)', ids: WILD }]);
   await page.setViewportSize({ width: 1200, height: 1000 });
   await page.screenshot({ path: path.join(run.dir, '4-symbole.png'), fullPage: true });
+  const wildIcons = icons.filter((i) => WILD.includes(i.id));
+  t.check(`Symbole: auch die ${WILD.length} Blöcke anderer Pakete vor 7B (7W) haben Würfelsymbole aus dem Atlas`, wildIcons.length === WILD.length && wildIcons.every((i) => i.image.includes('data:image/png')), WILD.map(short).join(', '));
   const noImg = icons.filter((i) => !i.image.includes('data:image/png'));
   t.check('Symbole: jede neue Art hat ein Würfelsymbol aus dem Atlas und einen Namen', noImg.length === 0 && icons.every((i) => i.name && !i.name.startsWith('block.')), noImg.map((i) => short(i.id)).join(', '));
   t.check('Symbole: alle verschieden', new Set(icons.map((i) => i.image)).size === icons.length, `${new Set(icons.map((i) => i.image)).size} von ${icons.length}`);
+  metrics.otherGroups = WILD.map((id) => `${short(id)}→${B.groupOf(id)}`);
   logs.push(...A.logs);
 } catch (err) {
   t.check(`Ablauf ohne Ausnahme: ${err.message}`, false);

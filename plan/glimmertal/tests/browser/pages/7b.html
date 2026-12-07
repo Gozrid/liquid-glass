@@ -41,6 +41,8 @@ const { swatchStyle } = await import(`${R}ui/item-icons.js`);
 const blocks = B.createBlocks();
 const OLD_COUNT = B.BLOCKS.findIndex((d) => d.id === 'block.crown_glow') + 1;
 const oldBlocks = B.createBlocks(B.BLOCKS.slice(0, OLD_COUNT));
+const FIRST_7B = B.BLOCKS.findIndex((d, i) => i >= OLD_COUNT && d.group);
+const prevBlocks = B.createBlocks(B.BLOCKS.slice(0, FIRST_7B));
 const canvas = document.getElementById('c');
 const W = 1200, H = 680;
 const META = { seed: 7, generator: 0, bounds: { min: [0, 0, 0], max: [64, 32, 64] } };
@@ -264,7 +266,7 @@ function clock(tick) {
 function median(xs) { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
 async function measure() {
   const out = {};
-  for (const [name, pal] of [['alt', oldBlocks], ['neu', blocks]]) {
+  for (const [name, pal] of [['alt', oldBlocks], ['vor7b', prevBlocks], ['neu', blocks]]) {
     const times = [];
     let atlas = null;
     for (let i = 0; i < 7; i++) { const t0 = performance.now(); atlas = buildAtlas(pal); times.push(performance.now() - t0); }
