@@ -117,3 +117,14 @@ export function swatchStyle(def) {
   if (!tile) return { '--c': color };
   return { '--c': color, background: `transparent ${tile} center / contain no-repeat`, boxShadow: 'none', borderRadius: '0', imageRendering: 'pixelated' };
 }
+
+// 7K · Gefahr und Kampf (technik.md 16.8): Waffen und Glimmerfunke. Nur angehängt: eigene Formen, Zuordnung über die Kennung.
+Object.assign(shapes, {
+  staff:   '......++ .....+#+ ....##.. ...##... ..##.... .##..... ##...... #.......',
+  sword:   '......+# .....+#. ....+#.. .*.+#... ..*#.... ..**.... .*..*... *.......',
+  sling:   '#......# #*....*# .#*..*#. ..#**#.. ...##... ...##... ...##... ...##...',
+  glimmerlantern: '...**... ..*..*.. .######. .#++++#. .#+##+#. .#++++#. .######. ..****..',
+  funke:   '...+.... ...#.... ..+#+... +######+ ..+#+... ...#.... ...+.... ........',
+});
+for (const [id, shape] of [['item.weapon.staff', 'staff'], ['item.weapon.sword.copper', 'sword'],
+  ['item.weapon.sling', 'sling'], ['item.weapon.lantern', 'glimmerlantern'], ['item.glimmer.funke', 'funke']]) byId.set(id, shape);

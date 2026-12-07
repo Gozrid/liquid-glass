@@ -1,0 +1,118 @@
+// creatures.js — Glimmertal 7K: Schatten, Wesen der Gegenden, Waffen und die Maße für Gefahr und Kampf (technik.md 16.8).
+// Eigentümer: Gefahr und Kampf (7K). Rein, keine Importe, nur Daten und kleine Abfragen. Kennungen stehen in Spielständen
+// (records.creature[…].kind, Inventare): Tabellen wachsen nur am Ende, keine Kennung wird umbenannt oder entfernt.
+//
+// COMBAT                  Maße (Ticks bei 20 Schritten je Sekunde, Längen in Blöcken), siehe Kommentare unten
+// CREATURES               [CreatureDef…] in fester Reihenfolge, creatureDef(kind) → Definition oder null
+//   CreatureDef = { id, name, where: 'shadow' | Orts-ID, behavior, shy, hp, speed, notice, touch: { kraft, mut } | null,
+//                   max, every, time: 'night' | 'day' | 'any', size: { r, h }, lift, calmAfter?: [chapterId, stepId] }
+//     where     'shadow': nachts im Freien und in Höhlen überall außerhalb von Licht; sonst nur in der Ortsbox dieser Gegend
+//     behavior  'drift' schwebt heran, berührt, weicht zurück · 'follow' folgt neugierig mit Abstand, berührt nie
+//               'charge' bleibt am Bau und rennt kurz auf Nahe zu · 'hop' hüpft in Bögen heran · 'swoop' kreist und stößt herab
+//     shy       scheut Licht: betritt keinen Lichtkreis einer gehaltenen Laterne (bleibt am Rand und verliert die Lust)
+//     hp        Treffer, bis es sich auflöst (Schatten) oder davontrollt (Wesen)
+//     speed     Blöcke je Sekunde · notice  bemerkt Figuren in diesem Abstand · max  höchstens so viele dieser Art
+//     every     Entstehungschance je Überlegung und Figur 1 / every · size  Trefferkörper (Radius, Höhe über pos)
+//     lift      Schwebehöhe der Darstellung über dem Fußpunkt (0 für Läufer)
+//     calmAfter  nach diesem abgeschlossenen Kapitelschritt (Wächter beruhigt) folgt das Wesen nur noch freundlich
+// WEAPONS                 [WeaponDef…], HAND für leere Hände, weaponDef(id) → Definition (null → HAND) oder null (unbekannt)
+//   WeaponDef = { id, name, reach, tempo, damage, shy?, kraft, push, area?, light? }
+//     reach   Auge bis Wesenmitte · tempo  Ticks bis zum nächsten Schlag · damage  Treffer je Schlag (shy: gegen Lichtscheue)
+//     kraft   Kraft je Schlag · push  Rückstoß in Blöcken · area  wirkt auf alle Wesen in diesem Umkreis der Figur
+//     light   Lichtkreis, wenn die Waffe gehalten wird (combat.carry)
+// CARRY_LIGHT             { [itemId]: Radius }   gehaltene Lichter, die Lichtscheue fernhalten
+// FUNKE                   'item.glimmer.funke', bleibt von einem aufgelösten Schatten
+// COMBAT_ITEMS            [ItemDef…] am Ende von GOODS (content/recipes.js): Waffen (Art 'tool') und Glimmerfunke ('material')
+// KRAFT_TABLE             { hit: { [weaponId|'hand']: Kraft }, touched: { [kind]: Kraft }, wake }   die Krafttabelle als Daten
+
+export const COMBAT = Object.freeze({
+  THINK: 40,          // Ticks zwischen zwei Überlegungen der Gastgeberin (2 s); nur dann kann eine Revision entstehen
+  LEG: 40,            // Dauer eines gewöhnlichen Wegstücks in Ticks
+  MAX: 6,             // höchstens so viele Wesen zugleich in der Welt
+  NEAR: 40,           // ein Wesen, das weiter als so weit von beiden Figuren entfernt ist, löst sich auf
+  SPAWN_MIN: 8,       // kleinster Abstand des Entstehungsorts zu jeder Figur
+  SPAWN_MAX: 13,      // größter Abstand des Entstehungsorts zur auslösenden Figur
+  LIFE: 1200,         // so lange (60 s) bleibt ein unbeschäftigtes Wesen, danach geht es
+  LIGHT_SAFE: 7,      // ab diesem lokalen Licht (Laterne, Lichtsaat, Lampen) betritt kein Wesen die Zelle
+  NIGHT_FROM: 1260,   // 21:00 · Nacht bis zum Ende des Spieltags (02:00), wie die Hofschatten in hof.js
+  CAVE_SKY: 6,        // Himmelslicht höchstens so hoch und eine feste Decke über dem Kopf: Höhle
+  TOUCH: 1.5,         // Abstand Wesenmitte bis Körpermitte einer Figur, ab dem ein Wesen sie am Ende eines Wegstücks berührt
+  REST: 160,          // nach einer Berührung oder einem Treffer berührt dieses Wesen so lange nicht (8 s)
+  TOUCHES: 2,         // nach so vielen Berührungen hat ein Wesen genug gespielt und zieht sich zurück
+  WARY: 3,            // so viele Wegstücke am Rand eines Lichtkreises, dann verliert ein Lichtscheues die Lust
+  MUT_MAX: 5,         // Mut einer Figur; jede Berührung kostet Mut, bei 0 fällt sie
+  MUT_REGEN: 400,     // je 20 s ohne Berührung kehrt ein Mut zurück (aus Uhr und Datensatz abgeleitet, ohne Revision)
+  REVIVE_WINDOW: 600, // 30 s lang kann die Partnerin mit dem Faden wiederbeleben
+  REVIVE_MUT: 2,      // Mut nach dem Wiederbeleben
+  WAKE_COST: 15,      // Kraft, die das Aufwachen zu Hause kostet
+  KNOCK: 12,          // Dauer eines Rückstoßes in Ticks
+  SHADOW_CALM: 2,     // nach beruhigter Moorwächterin entstehen Schatten so viel seltener
+});
+
+const freeze = (v) => Object.freeze(v);
+const creature = (def) => freeze({ calmAfter: null, lift: 0, time: 'any', ...def, size: freeze(def.size), touch: def.touch && freeze(def.touch) });
+
+/** Wesen in fester Reihenfolge. Nur anhängen. */
+export const CREATURES = freeze([
+  creature({ id: 'schatten', name: 'Schatten', where: 'shadow', behavior: 'drift', shy: true, hp: 2, speed: 3, notice: 12,
+    touch: { kraft: 3, mut: 1 }, max: 3, every: 7, time: 'night', size: { r: 0.45, h: 1.2 }, lift: 0.9 }),
+  creature({ id: 'moosling', name: 'Moosling', where: 'altwald', behavior: 'follow', shy: false, hp: 2, speed: 2.4, notice: 8,
+    touch: null, max: 2, every: 4, time: 'day', size: { r: 0.35, h: 0.6 } }),
+  creature({ id: 'dornigel', name: 'Dornigel', where: 'altwald', behavior: 'charge', shy: false, hp: 3, speed: 5, notice: 5,
+    touch: { kraft: 4, mut: 1 }, max: 1, every: 5, size: { r: 0.4, h: 0.55 }, calmAfter: freeze(['altwald', 'waechter']) }),
+  creature({ id: 'nebelkroete', name: 'Nebelkröte', where: 'spiegelsee', behavior: 'hop', shy: false, hp: 2, speed: 3, notice: 6,
+    touch: { kraft: 2, mut: 1 }, max: 2, every: 4, size: { r: 0.4, h: 0.5 }, calmAfter: freeze(['spiegelsee', 'waechter']) }),
+  creature({ id: 'steinkaefer', name: 'Steinkäfer', where: 'kammgebirge', behavior: 'charge', shy: false, hp: 4, speed: 4, notice: 5,
+    touch: { kraft: 5, mut: 1 }, max: 2, every: 5, size: { r: 0.5, h: 0.6 }, calmAfter: freeze(['kammgebirge', 'waechter']) }),
+  creature({ id: 'nebelfalter', name: 'Nebelfalter', where: 'daemmermoor', behavior: 'swoop', shy: false, hp: 2, speed: 4, notice: 7,
+    touch: { kraft: 3, mut: 1 }, max: 2, every: 4, size: { r: 0.45, h: 0.5 }, lift: 2.2, calmAfter: freeze(['daemmermoor', 'waechterin']) }),
+  creature({ id: 'boeenspatz', name: 'Böenspatz', where: 'himmelsinseln', behavior: 'swoop', shy: false, hp: 2, speed: 5, notice: 7,
+    touch: { kraft: 2, mut: 1 }, max: 2, every: 4, size: { r: 0.35, h: 0.4 }, lift: 2.6, calmAfter: freeze(['finale', 'krone']) }),
+]);
+
+const BY_KIND = new Map(CREATURES.map((c) => [c.id, c]));
+export const creatureDef = (kind) => (typeof kind === 'string' && BY_KIND.get(kind)) || null;
+
+export const FUNKE = 'item.glimmer.funke';
+
+const weapon = (def) => freeze({ shy: def.damage, push: 1, ...def });
+/** Leere Hände: kurz, schwach, scheucht nur. */
+export const HAND = weapon({ id: null, name: 'Hand', reach: 2, tempo: 16, damage: 1, kraft: 1, push: 1.5 });
+/** Waffen in fester Reihenfolge. Nur anhängen. */
+export const WEAPONS = freeze([
+  weapon({ id: 'item.weapon.staff', name: 'Wanderstab', reach: 3.2, tempo: 14, damage: 1, kraft: 1, push: 3 }),
+  weapon({ id: 'item.weapon.sword.copper', name: 'Kupferschwert', reach: 2.4, tempo: 8, damage: 2, kraft: 2, push: 1.2 }),
+  weapon({ id: 'item.weapon.sling', name: 'Schleuder', reach: 14, tempo: 24, damage: 1, kraft: 2, push: 0.8 }),
+  weapon({ id: 'item.weapon.lantern', name: 'Glimmerlaterne', reach: 4.5, tempo: 30, damage: 0, shy: 2, kraft: 3, push: 2.5, area: 4.5, light: 4.5 }),
+]);
+const WEAPON_BY_ID = new Map(WEAPONS.map((w) => [w.id, w]));
+/** null → HAND, bekannte Kennung → Waffe, sonst null. */
+export const weaponDef = (id) => (id === null ? HAND : (typeof id === 'string' && WEAPON_BY_ID.get(id)) || null);
+
+/** Gehaltene Lichter und ihr Lichtkreis (Laterne aus der Blocktabelle, Glimmerlaterne). */
+export const CARRY_LIGHT = freeze({ 'block.lantern': 3.5, 'item.weapon.lantern': 4.5 });
+
+/** Gegenstände für content/items.js (technik.md 10.1). Waffen tragen die Art 'tool' und erscheinen bei den Werkzeugen. */
+export const COMBAT_ITEMS = freeze([
+  freeze({ id: 'item.weapon.staff', name: 'Wanderstab', color: freeze([168, 120, 72]), kind: 'tool', sell: 20 }),
+  freeze({ id: 'item.weapon.sword.copper', name: 'Kupferschwert', color: freeze([206, 128, 82]), kind: 'tool', sell: 70 }),
+  freeze({ id: 'item.weapon.sling', name: 'Schleuder', color: freeze([186, 150, 96]), kind: 'tool', sell: 25 }),
+  freeze({ id: 'item.weapon.lantern', name: 'Glimmerlaterne', color: freeze([255, 214, 120]), kind: 'tool', sell: 140 }),
+  freeze({ id: FUNKE, name: 'Glimmerfunke', color: freeze([186, 168, 255]), kind: 'material', sell: 12 }),
+]);
+
+/** Die Krafttabelle aus Waffen, Wesen und Aufwachen, für Bericht, Tagebuch und HUD. */
+export const KRAFT_TABLE = freeze({
+  hit: freeze(Object.fromEntries([['hand', HAND.kraft], ...WEAPONS.map((w) => [w.id, w.kraft])])),
+  touched: freeze(Object.fromEntries(CREATURES.filter((c) => c.touch).map((c) => [c.id, c.touch.kraft]))),
+  wake: COMBAT.WAKE_COST,
+});
+
+/** Aussehen der Wächter als Figur nach Begegnungskennung (render/actors.js). Unbekannte Kennungen: neutraler Steinwächter. */
+export const GUARDIANS = freeze({
+  wurzelwaechter: freeze({ name: 'Wurzelwächter', body: freeze([110, 92, 66]), accent: freeze([96, 158, 78]), glow: freeze([196, 240, 150]), height: 2.8 }),
+  schleusenwaechter: freeze({ name: 'Schleusenwächter', body: freeze([92, 120, 150]), accent: freeze([120, 186, 214]), glow: freeze([170, 230, 255]), height: 2.7 }),
+  steinwaechter: freeze({ name: 'Steinwächter', body: freeze([128, 128, 136]), accent: freeze([116, 178, 169]), glow: freeze([170, 255, 236]), height: 3 }),
+  moorwaechterin: freeze({ name: 'Moorwächterin', body: freeze([88, 78, 118]), accent: freeze([150, 138, 196]), glow: freeze([255, 220, 150]), height: 2.6 }),
+  sturmwaechter: freeze({ name: 'Sturmwächter', body: freeze([150, 160, 190]), accent: freeze([226, 232, 246]), glow: freeze([200, 220, 255]), height: 3.2 }),
+});

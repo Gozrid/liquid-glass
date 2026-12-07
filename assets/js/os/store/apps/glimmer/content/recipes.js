@@ -8,7 +8,8 @@
 //                          energy: Kraft je Anwendung · power: Hacke = Felder je Schlag, Kanne = Füllmenge
 // toolOf(inventory, kind)  → bestes Werkzeug dieser Art im Inventar ({ items }) oder null
 // GOODS                    [ItemDef…]   Gegenstände für content/items.js (11.1): die acht Werkzeuge ('tool'), danach
-//                          Material ('material', mit sell) und die 16 Gerichte ('food', mit energy und sell)
+//                          Material ('material', mit sell) und die 16 Gerichte ('food', mit energy und sell), danach die
+//                          Waffen und der Glimmerfunke aus 7K (COMBAT_ITEMS, content/creatures.js)
 // STATIONS                 { [blockId]: { id, name } }   workbench, oven, stove, forge, loom, barrel
 // stationOf(blockId)       → Station oder null                                    Zusatz zu 11.5
 // stationBlock(stationId)  → blockId oder null                                    Zusatz zu 11.5
@@ -24,6 +25,7 @@
 // folgt mit der Geschichte. Eisenerz liegt noch nicht auf dem Hof, es folgt mit dem Kammgebirge (11.13).
 
 import { CHEST_BLOCK } from './blocks.js';
+import { COMBAT_ITEMS } from './creatures.js';   // 7K · Waffen und Glimmerfunke am Ende von GOODS
 
 const freeze = (v) => Object.freeze(v);
 const CHEST_RECIPE = 'recipe.chest';
@@ -91,6 +93,7 @@ export const GOODS = freeze([
   food('lambs_lettuce_egg', 'Feldsalat mit Ei', [120, 172, 82], 20, 60),
   food('honey_milk', 'Honigmilch', [246, 226, 168], 32, 95),
   food('goat_cheese', 'Ziegenkäse', [246, 240, 220], 26, 85),
+  ...COMBAT_ITEMS,   // 7K · Waffen (Art 'tool') und Glimmerfunke ('material'), Werte in content/creatures.js
 ]);
 
 /** Stationen sind Blöcke aus 11.1. Die Werkbank stellt man von Hand her, alle anderen an der Werkbank. */
@@ -173,6 +176,11 @@ export const RECIPES = freeze([
   recipe('food.sauerkraut', 'Sauerkraut', 'barrel', { [C('cabbage')]: 2 }, { [F('sauerkraut')]: 1 }, 3),
   recipe('food.goat_cheese', 'Ziegenkäse', 'barrel', { [GOAT]: 2 }, { [F('goat_cheese')]: 1 }, 4),
   recipe('chest', 'Gemeinschaftstruhe', 'workbench', { [PLANK]: 6 }, { [CHEST_BLOCK]: 1 }),
+  // 7K · Gefahr und Kampf (technik.md 16.8): Waffen in drei Stufen (Holz, Kupfer, Glimmer), alles aus dem, was der Hof hergibt
+  recipe('weapon.staff', 'Wanderstab', 'workbench', { [PLANK]: 3 }, { 'item.weapon.staff': 1 }),
+  recipe('weapon.sling', 'Schleuder', 'workbench', { [PLANK]: 2, 'block.thatch': 1 }, { 'item.weapon.sling': 1 }),
+  recipe('weapon.sword.copper', 'Kupferschwert', 'forge', { [COPPER]: 2, [PLANK]: 1 }, { 'item.weapon.sword.copper': 1 }),
+  recipe('weapon.lantern', 'Glimmerlaterne', 'workbench', { 'block.lantern': 1, [COPPER]: 2 }, { 'item.weapon.lantern': 1 }),
 ]);
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));

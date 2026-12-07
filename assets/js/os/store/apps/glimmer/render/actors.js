@@ -63,6 +63,15 @@
 // animalParts({ id, pos, yaw, mood, ready }, { walk 0…1, phase, time }) → Teile   Huhn, Ziege, Kuh, Schaf; walk schwingt die Beine,
 //   im Stand nickt der Kopf, ready setzt ein Zeichen mit dem Erzeugnis darüber. animalKind(id) → 'chicken' | … | null
 // jobParts({ pos, ready }, { time }) → Teile                                 in Arbeit: kleine Dampfwölkchen, fertig: Zeichen
+// 7K · Gefahr und Kampf (technik.md 16.8), rein:
+// creatureParts({ id, type, pos, yaw, moving, lift, hurt, calm }, { time, eye }) → Teile   Wesen aus creatureProps
+//   (sim/creatures.js): Schatten (durchscheinend, warmer Kern, Lavendelaugen, wendet sich der Kamera zu), Moosling, Dornigel,
+//   Nebelkröte, Steinkäfer, Nebelfalter, Böenspatz. hurt (Sekunden seit dem Treffer) hellt 0,4 s lang auf. Unbekannt: nichts.
+// guardianParts({ id, pos, hits, requiredHits, peaceful }, { time, eye }) → Teile   Wächterfigur aus guardianProps
+//   (sim/encounters.js) in den Farben aus prop.look (GUARDIANS, content/creatures.js), wendet sich der Kamera zu. Über dem Kopf je nötigem
+//   Treffer eine Kugel, erreichte leuchten. peaceful: sitzt ruhig mit halb geschlossenen Augen, ohne Kugeln.
+// propParts kennt dafür die Arten 'creature' und 'guardian', drawProps zeichnet sie wie die übrigen Teile.
+// toolKind kennt zusätzlich die Waffen 'staff', 'sword', 'sling', 'lantern' (item.weapon.*), toolParts zeichnet sie in der Hand.
 // INSTANCE_FLOATS = 24 · packParts(parts, light, out?, at?) → Float32Array (ab at, wächst bei Bedarf)   je Teil Matrix, RGBA, [Himmel, lokal, Leuchten, 0]
 
 import { mul } from './camera.js';
@@ -656,14 +665,17 @@ const HANDLE = [0.56, 0.4, 0.24];
 const BED_COLOR = [0.77, 0.36, 0.39];
 const rgb01 = (c) => [c[0] / 255, c[1] / 255, c[2] / 255];
 
-/** Art eines Werkzeugs aus seiner Kennung: 'hoe', 'can' oder null. */
+/** Art eines Werkzeugs aus seiner Kennung: 'hoe', 'can', die Waffen aus 7K 'staff', 'sword', 'sling', 'lantern' oder null. */
 export function toolKind(id) {
   if (typeof id !== 'string' || itemDef(id)?.kind !== 'tool') return null;
+  if (id.startsWith('item.weapon.')) return WEAPON_KIND[id.split('.')[2]] ?? null;
   return id.startsWith('item.tool.hoe.') ? 'hoe' : id.startsWith('item.tool.can.') ? 'can' : null;
 }
+const WEAPON_KIND = Object.freeze({ staff: 'staff', sword: 'sword', sling: 'sling', lantern: 'lantern' });
 
 /** Werkzeug in der rechten Hand (Armraum der Figur): kleine Hacke bzw. Kanne in der Farbe ihrer Stufe. */
 function toolParts(hand, kind, color, box) {
+  if (WEAPON_KIND[kind]) { weaponParts(hand, kind, color, box); return; }
   if (kind === 'hoe') {
     const grip = chain(hand, translate(0, -0.66, -0.04), rotX(-0.95));
     box(chain(grip, translate(0, 0, -0.26)), [0.05, 0.05, 0.92], HANDLE);
@@ -1154,6 +1166,259 @@ function shadowParts(prop, time, eye) {
   ];
 }
 
+// ---------- 7K · Gefahr und Kampf: Waffen in der Hand, Wesen und Wächter (technik.md 16.8) ----------
+const WOOD = [0.6, 0.44, 0.27];
+/** Waffe in der rechten Hand (Armraum der Figur). color ist die Farbe des Gegenstands (Metall, Holz oder Glimmer). */
+function weaponParts(hand, kind, color, box) {
+  if (kind === 'staff') {
+    const grip = chain(hand, translate(0, -0.66, -0.04), rotX(-0.35));
+    box(chain(grip, translate(0, 0.12, 0)), [0.06, 1.5, 0.06], color);
+    box(chain(grip, translate(0, 0.88, 0)), [0.11, 0.12, 0.11], shade(color, 0.8));
+    box(chain(grip, translate(0, 0.96, 0)), [0.07, 0.05, 0.07], [0.98, 0.9, 0.62], 0.4);
+    return;
+  }
+  if (kind === 'sword') {
+    const grip = chain(hand, translate(0, -0.68, -0.04), rotX(-1.15));
+    box(chain(grip, translate(0, 0, 0.06)), [0.05, 0.05, 0.16], WOOD);
+    box(chain(grip, translate(0, 0, -0.03)), [0.2, 0.045, 0.045], shade(color, 0.85));
+    box(chain(grip, translate(0, 0, -0.36)), [0.065, 0.022, 0.6], color);
+    box(chain(grip, translate(0, 0.012, -0.36)), [0.02, 0.01, 0.56], shade(color, 1.25));
+    return;
+  }
+  if (kind === 'sling') {
+    const grip = chain(hand, translate(0, -0.7, -0.06), rotX(-0.5));
+    box(chain(grip, translate(0, 0, 0)), [0.05, 0.2, 0.05], color);
+    for (const sx of [-1, 1]) box(chain(grip, translate(sx * 0.05, 0.14, 0), rotZ(-sx * 0.45)), [0.035, 0.14, 0.035], color);
+    box(chain(grip, translate(0, 0.2, 0)), [0.15, 0.02, 0.02], CREAM);
+    return;
+  }
+  // Glimmerlaterne: Rahmen mit leuchtendem Kern am Bügel
+  const body = chain(hand, translate(0, -0.86, -0.04));
+  box(chain(body, translate(0, 0.18, 0)), [0.03, 0.12, 0.03], shade(color, 0.6));
+  box(body, [0.2, 0.24, 0.2], shade(color, 0.55));
+  box(chain(body, translate(0, 0, 0)), [0.16, 0.2, 0.21], [1, 0.92, 0.7], 1);
+  box(chain(body, translate(0, 0, 0)), [0.21, 0.2, 0.16], [1, 0.92, 0.7], 1);
+  box(chain(body, translate(0, 0.13, 0)), [0.22, 0.03, 0.22], shade(color, 0.7));
+  box(chain(body, translate(0, -0.13, 0)), [0.22, 0.03, 0.22], shade(color, 0.7));
+}
+
+const idSeed = (id) => { let h = 7; const t = String(id ?? ''); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 1000; return h / 1000 * 6.283; };
+const SHADOW_BODY = [0.12, 0.09, 0.2];
+const SHADOW_EYE = [0.74, 0.6, 0.98];
+const DOT = [0.08, 0.07, 0.09];
+
+/** Ein Wesen aus creatureProps (sim/creatures.js). Front bei yaw = 0 nach −Z; Schatten wenden sich der Kamera zu. */
+export function creatureParts(prop, { time = 0, eye = null } = {}) {
+  const p = prop?.pos;
+  if (!point3(p)) return [];
+  const type = prop.type;
+  const seed = idSeed(prop.id);
+  const flash = Number.isFinite(prop.hurt) && prop.hurt < 0.4 ? 1 - prop.hurt / 0.4 : 0;
+  const tint = (c) => (flash ? mix(c, [1, 1, 1], 0.55 * flash) : c);
+  const lift = Number(prop.lift) || 0;
+  const moving = clamp(Number(prop.moving) || 0, 0, 1);
+  let yaw = Number(prop.yaw) || 0;
+  if (type === 'schatten' && point3(eye)) yaw = Math.atan2(-(eye[0] - p[0]), -(eye[2] - p[2]));
+  const t = time + seed;
+  const parts = [];
+  let bob = 0;
+  if (type === 'schatten') bob = Math.sin(t * 1.8) * 0.1;
+  else if (type === 'moosling') bob = Math.abs(Math.sin(t * 9)) * 0.12 * moving;
+  else if (type === 'nebelfalter' || type === 'boeenspatz') bob = Math.sin(t * 2.2) * 0.15;
+  const root = chain(translate(p[0], p[1] + lift + bob, p[2]), rotY(yaw));
+  const at = (x, y, z, ...more) => chain(root, translate(x, y, z), ...more);
+  const box = (m, size, color, glow = 0, alpha = 1, add = false) => {
+    const part = { m: chain(m, scale(size[0], size[1], size[2])), color: tint(color), glow: Math.max(glow, flash * 0.6) };
+    if (alpha < 1) part.alpha = alpha;
+    if (add) part.add = true;
+    parts.push(part);
+  };
+  const eyesAt = (x, y, z, w, h, color = DOT, shine = true) => {
+    for (const sx of [-1, 1]) {
+      box(at(sx * x, y, z), [w, h, 0.02], color);
+      if (shine) box(at(sx * x + 0.012, y + h * 0.22, z - 0.011), [w * 0.35, h * 0.3, 0.01], [1, 1, 1], 0.6);
+    }
+  };
+  const blink = (t % 4.3) < 0.14 ? 0.2 : 1;
+
+  if (type === 'schatten') {
+    // verirrtes Licht der Moorwächterin: weiche, dunkle Gestalt mit einem warmen Kern und großen Lavendelaugen
+    box(at(0, 0.45, 0), [0.62, 0.6, 0.5], SHADOW_BODY, 0.22, 0.82);
+    box(at(0, 0.82, 0), [0.46, 0.28, 0.4], SHADOW_BODY, 0.24, 0.88);
+    for (const sx of [-1, 1]) box(at(sx * 0.33, 0.36 + Math.sin(t * 2 + sx) * 0.04, 0.02), [0.2, 0.3, 0.28], SHADOW_BODY, 0.14, 0.5);
+    box(at(0, 0.1 + Math.sin(t * 2.4) * 0.04, 0.05), [0.32, 0.22, 0.28], SHADOW_BODY, 0.12, 0.42);
+    box(at(0, 0.52, 0), [0.2, 0.2, 0.2], [0.78, 0.66, 1], 1, 0.5, true);
+    for (const sx of [-1, 1]) {
+      box(at(sx * 0.12, 0.66, -0.262), [0.11, 0.13 * blink, 0.02], SHADOW_EYE, 0.95, 0.95);
+      box(at(sx * 0.12 + 0.025, 0.69, -0.274), [0.035, 0.035 * blink, 0.01], [1, 1, 1], 1, 0.95);
+    }
+    return parts;
+  }
+  if (type === 'moosling') {
+    const MOSS = [0.36, 0.58, 0.27], DARK = [0.26, 0.44, 0.2], LEAF = [0.58, 0.84, 0.36];
+    box(at(0, 0.25, 0), [0.46, 0.42, 0.44], MOSS, 0.12);
+    box(at(0.12, 0.4, 0.1), [0.2, 0.1, 0.22], DARK, 0.1);
+    box(at(-0.15, 0.2, 0.15), [0.16, 0.16, 0.16], DARK, 0.1);
+    for (const sx of [-1, 1]) box(at(sx * 0.12, 0.03, -0.05), [0.13, 0.06, 0.15], DARK);
+    box(at(0, 0.52, 0), [0.04, 0.12, 0.04], DARK);
+    for (const sx of [-1, 1]) box(at(sx * 0.07, 0.6, 0, rotZ(sx * 0.5)), [0.13, 0.04, 0.08], LEAF, 0.2);
+    eyesAt(0.1, 0.3, -0.225, 0.06, 0.08 * blink);
+    for (const sx of [-1, 1]) box(at(sx * 0.17, 0.22, -0.224), [0.06, 0.03, 0.01], [0.96, 0.62, 0.6]);
+    return parts;
+  }
+  if (type === 'dornigel') {
+    const FUR = [0.5, 0.33, 0.24], SPIKE = [0.8, 0.68, 0.5], FACE = [0.84, 0.72, 0.58];
+    const step = Math.sin(t * 14) * 0.5 * moving;
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(at(sx * 0.15, 0.05, sz * 0.18, rotX(sx * sz > 0 ? step : -step)), [0.08, 0.1, 0.08], shade(FUR, 0.6));
+    box(at(0, 0.24, 0.04), [0.46, 0.34, 0.58], FUR, 0.08);
+    for (let i = 0; i < 3; i++) for (let j = -1; j <= 1; j++) {
+      box(at(j * 0.14, 0.42 - Math.abs(j) * 0.04, 0.2 - i * 0.17, rotX(0.5 + i * 0.15), rotZ(-j * 0.35)), [0.07, 0.17, 0.07], SPIKE, 0.06);
+    }
+    box(at(0, 0.18, -0.3), [0.2, 0.15, 0.16], FACE, 0.08);
+    box(at(0, 0.19, -0.39), [0.06, 0.05, 0.03], DOT);
+    eyesAt(0.09, 0.27, -0.272, 0.045, 0.05 * blink);
+    return parts;
+  }
+  if (type === 'nebelkroete') {
+    const SKIN = [0.56, 0.68, 0.74], BELLY = [0.88, 0.92, 0.86];
+    box(at(0, 0.18, 0), [0.56, 0.3, 0.5], SKIN, 0.1);
+    box(at(0, 0.32, -0.08), [0.46, 0.14, 0.34], SKIN, 0.1);
+    for (const sx of [-1, 1]) {
+      box(at(sx * 0.14, 0.42, -0.15), [0.14, 0.14, 0.14], SKIN, 0.1);
+      box(at(sx * 0.14, 0.43, -0.226), [0.1, 0.1, 0.02], BELLY, 0.3);
+      box(at(sx * 0.14, 0.43 - (1 - blink) * 0.02, -0.238), [0.05, 0.065 * blink, 0.01], DOT);
+      box(at(sx * 0.28, 0.08, 0.12), [0.14, 0.12, 0.26], shade(SKIN, 0.85));
+      box(at(sx * 0.19, 0.05, -0.2), [0.07, 0.1, 0.07], shade(SKIN, 0.85));
+    }
+    box(at(0, 0.12, -0.254), [0.4, 0.16, 0.02], BELLY, 0.15);
+    box(at(0, 0.25, -0.254), [0.28, 0.02, 0.01], shade(SKIN, 0.45));
+    box(at(0, 0.03, 0), [0.8, 0.06, 0.7], [0.86, 0.9, 0.96], 0.3, 0.28);
+    return parts;
+  }
+  if (type === 'steinkaefer') {
+    const SHELL = [0.52, 0.52, 0.56], DARK = [0.34, 0.34, 0.38], SPOT = [0.5, 0.88, 0.8];
+    const step = Math.sin(t * 12) * 0.4 * moving;
+    for (const sz of [-0.25, 0, 0.25]) for (const sx of [-1, 1]) box(at(sx * 0.42, 0.1, sz, rotZ(sx * (0.35 + (sz === 0 ? step : -step)))), [0.2, 0.05, 0.05], DARK);
+    box(at(0, 0.18, 0.05), [0.78, 0.08, 0.84], DARK);
+    box(at(0, 0.33, 0.05), [0.72, 0.3, 0.78], SHELL, 0.06);
+    box(at(0, 0.33, 0.05), [0.02, 0.31, 0.79], DARK);
+    for (const [x, z] of [[-0.18, -0.12], [0.18, -0.12], [-0.2, 0.22], [0.2, 0.22]]) box(at(x, 0.485, z), [0.12, 0.02, 0.12], SPOT, 0.9);
+    box(at(0, 0.22, -0.42), [0.36, 0.22, 0.2], DARK, 0.05);
+    for (const sx of [-1, 1]) box(at(sx * 0.08, 0.4, -0.52, rotX(0.6)), [0.03, 0.2, 0.03], DARK);
+    eyesAt(0.1, 0.26, -0.522, 0.05, 0.05 * blink, [0.1, 0.12, 0.12]);
+    return parts;
+  }
+  if (type === 'nebelfalter') {
+    const BODY = [0.6, 0.56, 0.72], WING = [0.88, 0.84, 0.98], SPOT = [0.78, 0.68, 1];
+    const a = Math.sin(t * 11) * 0.6 + 0.2;
+    box(at(0, 0.25, 0), [0.12, 0.12, 0.42], BODY, 0.2);
+    box(at(0, 0.28, -0.25), [0.14, 0.14, 0.12], BODY, 0.2);
+    eyesAt(0.05, 0.3, -0.312, 0.035, 0.04, DOT, false);
+    for (const sx of [-1, 1]) {
+      const hinge = chain(at(sx * 0.06, 0.28, -0.02), rotZ(sx * a));
+      box(chain(hinge, translate(sx * 0.27, 0, -0.04)), [0.5, 0.02, 0.36], WING, 0.35, 0.88);
+      box(chain(hinge, translate(sx * 0.22, 0, 0.2)), [0.36, 0.02, 0.24], WING, 0.35, 0.88);
+      box(chain(hinge, translate(sx * 0.3, 0.015, -0.04)), [0.12, 0.02, 0.1], SPOT, 0.9);
+      box(at(sx * 0.05, 0.38, -0.34, rotX(-0.7), rotZ(sx * 0.3)), [0.02, 0.18, 0.02], BODY);
+    }
+    return parts;
+  }
+  if (type === 'boeenspatz') {
+    const WHITE = [0.9, 0.93, 0.98], BLUE = [0.52, 0.68, 0.9], BEAK = [0.98, 0.78, 0.3];
+    const a = Math.sin(t * 14) * 0.7;
+    box(at(0, 0.2, 0), [0.24, 0.22, 0.34], WHITE, 0.15);
+    box(at(0, 0.31, 0.03), [0.22, 0.04, 0.3], BLUE, 0.1);
+    box(at(0, 0.32, -0.17), [0.18, 0.17, 0.17], WHITE, 0.15);
+    box(at(0, 0.3, -0.28), [0.06, 0.05, 0.07], BEAK, 0.2);
+    for (const sx of [-1, 1]) {
+      box(at(sx * 0.091, 0.35, -0.2), [0.01, 0.04, 0.04], DOT);
+      box(chain(at(sx * 0.12, 0.26, 0), rotZ(sx * a), translate(sx * 0.16, 0, 0)), [0.3, 0.03, 0.18], BLUE, 0.1);
+    }
+    box(at(0, 0.24, 0.22, rotX(-0.4)), [0.12, 0.03, 0.18], BLUE, 0.1);
+    return parts;
+  }
+  return [];
+}
+
+const isRgb = (c) => Array.isArray(c) && c.length === 3 && c.every(Number.isFinite);
+const isLook = (l) => !!l && isRgb(l.body) && isRgb(l.accent) && isRgb(l.glow) && Number.isFinite(l.height) && l.height > 0;
+
+/** Wächterfigur aus guardianProps (sim/encounters.js): steht an der Marke des Begegnungsschritts. */
+export function guardianParts(prop, { time = 0, eye = null } = {}) {
+  const p = prop?.pos;
+  if (!point3(p)) return [];
+  const look = isLook(prop.look) ? prop.look : { body: [128, 128, 136], accent: [116, 178, 169], glow: [200, 240, 230], height: 2.8 };
+  const body = rgb01(look.body), accent = rgb01(look.accent), light = rgb01(look.glow);
+  const s = look.height / 2.8;
+  const peaceful = !!prop.peaceful;
+  const yaw = point3(eye) ? Math.atan2(-(eye[0] - p[0]), -(eye[2] - p[2])) : 0;
+  const breath = 1 + 0.025 * Math.sin(time * 1.3);
+  const sit = peaceful ? 0.55 : 0;
+  const root = chain(translate(p[0], p[1], p[2]), rotY(yaw), scale(s, s, s));
+  const at = (x, y, z, ...more) => chain(root, translate(x, y, z), ...more);
+  const parts = [];
+  const box = (m, size, color, glow = 0, alpha = 1) => {
+    const part = { m: chain(m, scale(size[0], size[1], size[2])), color, glow };
+    if (alpha < 1) part.alpha = alpha;
+    parts.push(part);
+  };
+  const robe = prop.id === 'moorwaechterin';
+  if (robe) {
+    box(at(0, 0.55 - sit * 0.5, 0), [1.1, 1.1 - sit, 0.9], shade(body, 0.85), 0.05);
+  } else if (peaceful) {
+    for (const sx of [-1, 1]) box(at(sx * 0.3, 0.22, -0.25), [0.44, 0.4, 0.9], shade(body, 0.9), 0.05);
+  } else {
+    for (const sx of [-1, 1]) {
+      box(at(sx * 0.3, 0.55, 0), [0.42, 1.0, 0.46], shade(body, 0.92), 0.05);
+      box(at(sx * 0.3, 0.06, -0.06), [0.48, 0.12, 0.6], shade(body, 0.7), 0.05);
+    }
+  }
+  box(at(0, 1.55 - sit, 0), [1.2, 1.1 * breath, 0.78], body, 0.06);
+  box(at(0, 1.06 - sit, 0), [1.24, 0.14, 0.82], accent, 0.1);
+  box(at(0, 1.62 - sit, -0.395), [0.3, 0.3, 0.03], light, 0.95);
+  for (const sx of [-1, 1]) {
+    box(at(sx * 0.7, 2.06 - sit, 0), [0.42, 0.2, 0.6], accent, 0.1);
+    const arm = peaceful ? at(sx * 0.78, 1.55 - sit, -0.2, rotX(-0.6)) : at(sx * 0.78, 1.55 - sit, 0, rotX(Math.sin(time * 0.9 + sx) * 0.06));
+    box(arm, [0.34, 1.0, 0.38], body, 0.06);
+    box(chain(arm, translate(0, -0.6, 0)), [0.36, 0.26, 0.4], shade(body, 0.78), 0.05);
+  }
+  box(at(0, 2.42 - sit, 0), [0.78, 0.66, 0.7], body, 0.06);
+  for (const sx of [-1, 1]) box(at(sx * 0.18, 2.45 - sit, -0.356), [0.16, peaceful ? 0.035 : 0.1, 0.02], light, 1);
+
+  if (prop.id === 'wurzelwaechter') {
+    box(at(0, 2.79 - sit, 0), [0.62, 0.1, 0.52], accent, 0.15);
+    for (const sx of [-1, 1]) box(at(sx * 0.72, 2.18 - sit, 0), [0.36, 0.08, 0.5], accent, 0.15);
+    for (const [x, z, r] of [[-0.6, -0.3, 0.5], [0.6, -0.3, -0.5], [-0.55, 0.35, -0.4], [0.55, 0.35, 0.4]]) box(at(x, 0.05, z, rotY(r)), [0.55, 0.1, 0.12], shade(body, 0.7));
+  } else if (prop.id === 'schleusenwaechter') {
+    for (const y of [1.3, 1.5, 1.85]) box(at(0, y - sit, -0.396), [0.9, 0.05, 0.01], accent, 0.4);
+    box(at(0, 2.45 - sit, -0.352), [0.62, 0.16, 0.01], shade(accent, 0.6), 0.2);
+  } else if (prop.id === 'steinwaechter') {
+    box(at(0.15, 2.88 - sit, 0, rotZ(0.3)), [0.16, 0.38, 0.16], accent, 0.7);
+    box(at(-0.12, 2.84 - sit, 0.1, rotZ(-0.35)), [0.12, 0.28, 0.12], accent, 0.7);
+    box(at(-0.74, 2.3 - sit, 0.1, rotZ(-0.4)), [0.14, 0.32, 0.14], accent, 0.7);
+  } else if (robe) {
+    box(at(0, 2.52 - sit, 0.04), [0.92, 0.84, 0.84], shade(body, 0.8), 0.04);
+    box(at(0, 2.42 - sit, -0.39), [0.6, 0.5, 0.02], [0.1, 0.08, 0.14]);
+    for (const sx of [-1, 1]) box(at(sx * 0.18, 2.45 - sit, -0.41), [0.16, peaceful ? 0.035 : 0.1, 0.02], light, 1);
+    box(at(0.86, 0.78 - sit, -0.3), [0.26, 0.32, 0.26], light, 1);
+    box(at(0.86, 0.98 - sit, -0.3), [0.3, 0.05, 0.3], shade(body, 0.6));
+  } else if (prop.id === 'sturmwaechter') {
+    for (let k = 0; k < 5; k++) {
+      const a = time * 0.6 + k * 1.2566;
+      box(at(Math.cos(a) * 1.05, 1.3 + (k % 3) * 0.45 - sit, Math.sin(a) * 1.05), [0.5, 0.3, 0.42], accent, 0.25, 0.85);
+    }
+  }
+  if (!peaceful) {
+    const n = Math.max(1, Number(prop.requiredHits) || 1), hits = Math.max(0, Number(prop.hits) || 0);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + time * 0.8;
+      const lit = k < hits;
+      box(at(Math.cos(a) * 0.55, 3.08 + Math.sin(time * 2 + k) * 0.05, Math.sin(a) * 0.55), [0.15, 0.15, 0.15], lit ? light : shade(body, 0.6), lit ? 1 : 0.15);
+    }
+  }
+  return parts;
+}
+
 /** Teile eines Eintrags aus props (technik.md 11.9). motion = { walk, phase } für Tiere, eye = Kameraort für Schatten. Unbekannte Arten: keine Teile. */
 export function propParts(prop, { time = 0, walk = 0, phase = 0, eye = null } = {}) {
   switch (prop?.kind) {
@@ -1162,6 +1427,8 @@ export function propParts(prop, { time = 0, walk = 0, phase = 0, eye = null } = 
     case 'animal': return animalParts(prop, { walk, phase, time });
     case 'job': return jobParts(prop, { time });
     case 'shadow': return shadowParts(prop, time, eye);
+    case 'creature': return creatureParts(prop, { time, eye });
+    case 'guardian': return guardianParts(prop, { time, eye });
     default: return [];
   }
 }
@@ -1494,6 +1761,9 @@ export function createBoxLayer(gl) {
         sort(animalParts(prop, { walk: st.walk, phase: st.phase, time: now }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.5), Math.floor(p[2])));
       } else if (prop.kind === 'field' || prop.kind === 'job' || prop.kind === 'shadow') {
         sort(propParts(prop, { time: now, eye: frame.eye }), raw(Math.floor(p[0]), Math.floor(p[1]) + 1, Math.floor(p[2])));
+      } else if (prop.kind === 'creature' || prop.kind === 'guardian') {
+        // 7K: Licht an der Körpermitte (Schweber höher); Leuchtteile halten Wesen auch in dunkler Nacht sichtbar
+        sort(propParts(prop, { time: now, eye: frame.eye }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.5 + (Number(prop.lift) || 0)), Math.floor(p[2])));
       }
     }
     for (const k of herd.keys()) if (!taken.has(k)) herd.delete(k);
