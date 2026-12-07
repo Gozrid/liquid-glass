@@ -85,6 +85,7 @@ style('glimmer-materials', `
 .glim .glim-touch :is(.glim-touch-stick,.glim-touch-knob) { border-radius: 0; }
 .glim .glim-av .swatch, .glim .glim-av .swatch:not(:disabled):hover { background: var(--c); }
 @container (max-width: 700px) { .glim .glim-av-dock { background: #2a3c32; box-shadow: inset 0 2px #a48a61, 0 -6px 14px #10191499; } }
+@container (max-height: 480px) { .glim .glim-pan-head { background: #40372e; } .glim .glim-pan-head h2 { font-size: 20px; } }
 .glim .glim-wheel-ring { background: #3a392bd9; border: 3px solid #8e7854; border-radius: 0; }
 .glim .glim-village .glim-village-card { padding: 14px; }
 .glim .glim-village-card:first-child { border-left: 4px solid #d5b477; }

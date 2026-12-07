@@ -1,0 +1,4113 @@
+{
+  "address": "http://127.0.0.1:8044",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/7u",
+  "node": "v26.14.0",
+  "platform": "darwin",
+  "sizes": {
+    "desktop": {
+      "label": "Desktop 1280 × 800",
+      "viewport": [
+        1280,
+        800
+      ],
+      "touch": false,
+      "maximized": false,
+      "window": [
+        1100,
+        626
+      ],
+      "editor": {
+        "start": {
+          "editor": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "window": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 110,
+              "t": 644,
+              "r": 225.1,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 233.1,
+              "t": 644,
+              "r": 348.3,
+              "b": 692,
+              "w": 115.2,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 356.3,
+              "t": 644,
+              "r": 471.4,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 110,
+            "t": 164.4,
+            "r": 471.4,
+            "b": 212.4,
+            "w": 361.4,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 110,
+            "t": 263.1,
+            "r": 471.4,
+            "b": 557.3,
+            "w": 361.4,
+            "h": 294.2
+          },
+          "hint": {
+            "text": "",
+            "scrollHeight": 18,
+            "clientHeight": 18,
+            "l": 110,
+            "t": 617.8,
+            "r": 471.4,
+            "b": 636,
+            "w": 361.4,
+            "h": 18.2,
+            "lines": []
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1476,
+              "clientHeight": 596,
+              "scrollTop": 0
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "361.438px 624.562px"
+        },
+        "locked": {
+          "editor": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "window": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 110,
+              "t": 644,
+              "r": 225.1,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 233.1,
+              "t": 644,
+              "r": 348.3,
+              "b": 692,
+              "w": 115.2,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 356.3,
+              "t": 644,
+              "r": 471.4,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 110,
+            "t": 164.4,
+            "r": 471.4,
+            "b": 212.4,
+            "w": 361.4,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 110,
+            "t": 263.1,
+            "r": 471.4,
+            "b": 557.3,
+            "w": 361.4,
+            "h": 294.2
+          },
+          "hint": {
+            "text": "Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle.",
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "l": 110,
+            "t": 599.6,
+            "r": 471.4,
+            "b": 636,
+            "w": 361.4,
+            "h": 36.4,
+            "lines": [
+              {
+                "l": 110,
+                "t": 600.6,
+                "r": 446.8,
+                "b": 616.6,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 110,
+                "t": 618.8,
+                "r": 149.3,
+                "b": 634.8,
+                "shown": true,
+                "top": true
+              }
+            ]
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1476,
+              "clientHeight": 596,
+              "scrollTop": 461
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "361.438px 624.562px"
+        },
+        "carried": {
+          "editor": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "window": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 110,
+              "t": 644,
+              "r": 225.1,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 233.1,
+              "t": 644,
+              "r": 348.3,
+              "b": 692,
+              "w": 115.2,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 356.3,
+              "t": 644,
+              "r": 471.4,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 110,
+            "t": 164.4,
+            "r": 471.4,
+            "b": 212.4,
+            "w": 361.4,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 110,
+            "t": 263.1,
+            "r": 471.4,
+            "b": 557.3,
+            "w": 361.4,
+            "h": 294.2
+          },
+          "hint": {
+            "text": "Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.",
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "l": 110,
+            "t": 599.6,
+            "r": 471.4,
+            "b": 636,
+            "w": 361.4,
+            "h": 36.4,
+            "lines": [
+              {
+                "l": 110,
+                "t": 600.6,
+                "r": 470.1,
+                "b": 616.6,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 110,
+                "t": 618.8,
+                "r": 345.7,
+                "b": 634.8,
+                "shown": true,
+                "top": true
+              }
+            ]
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1476,
+              "clientHeight": 596,
+              "scrollTop": 461
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "361.438px 624.562px"
+        }
+      },
+      "groups": {
+        "row": {
+          "l": 303,
+          "t": 214.6,
+          "r": 921,
+          "b": 308.6,
+          "w": 618,
+          "h": 94
+        },
+        "inner": 618,
+        "gap": 6,
+        "twoFit": true,
+        "lines": [
+          [
+            "all",
+            "nature",
+            "build",
+            "color"
+          ],
+          [
+            "furniture",
+            "light",
+            "item"
+          ]
+        ],
+        "buttons": [
+          {
+            "group": "all",
+            "l": 303,
+            "t": 214.6,
+            "r": 453,
+            "b": 258.6,
+            "w": 150,
+            "h": 44,
+            "natural": 70.7,
+            "clipped": false
+          },
+          {
+            "group": "nature",
+            "l": 459,
+            "t": 214.6,
+            "r": 609,
+            "b": 258.6,
+            "w": 150,
+            "h": 44,
+            "natural": 75.5,
+            "clipped": false
+          },
+          {
+            "group": "build",
+            "l": 615,
+            "t": 214.6,
+            "r": 765,
+            "b": 258.6,
+            "w": 150,
+            "h": 44,
+            "natural": 102.9,
+            "clipped": false
+          },
+          {
+            "group": "color",
+            "l": 771,
+            "t": 214.6,
+            "r": 921,
+            "b": 258.6,
+            "w": 150,
+            "h": 44,
+            "natural": 83.5,
+            "clipped": false
+          },
+          {
+            "group": "furniture",
+            "l": 303,
+            "t": 264.6,
+            "r": 453,
+            "b": 308.6,
+            "w": 150,
+            "h": 44,
+            "natural": 86.7,
+            "clipped": false
+          },
+          {
+            "group": "light",
+            "l": 459,
+            "t": 264.6,
+            "r": 609,
+            "b": 308.6,
+            "w": 150,
+            "h": 44,
+            "natural": 71.2,
+            "clipped": false
+          },
+          {
+            "group": "item",
+            "l": 615,
+            "t": 264.6,
+            "r": 765,
+            "b": 308.6,
+            "w": 150,
+            "h": 44,
+            "natural": 127.6,
+            "clipped": false
+          }
+        ],
+        "wide": [],
+        "small": [],
+        "clipped": [],
+        "overflow": false,
+        "pressed": "light",
+        "rowVisible": 100,
+        "bodyHeight": 287,
+        "panel": {
+          "start": {
+            "box": {
+              "l": 282,
+              "t": 106.7,
+              "r": 942,
+              "b": 687.3,
+              "w": 660,
+              "h": 580.5
+            },
+            "boxScrolls": false,
+            "boxScroll": [
+              575,
+              575
+            ],
+            "bodyHeight": 287,
+            "wide": [],
+            "small": []
+          },
+          "targets": {
+            "Gruppe „Alle“": {
+              "l": 303,
+              "t": 214.6,
+              "r": 453,
+              "b": 258.6,
+              "w": 150,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "Gruppe „Gegenstände“": {
+              "l": 615,
+              "t": 264.6,
+              "r": 765,
+              "b": 308.6,
+              "w": 150,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "Rezept „Kerzen“": {
+              "l": 511.7,
+              "t": 318.6,
+              "r": 712.3,
+              "b": 388.9,
+              "w": 200.7,
+              "h": 70.3,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„+“": {
+              "l": 408,
+              "t": 565.3,
+              "r": 452,
+              "b": 609.3,
+              "w": 44,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„Herstellen“": {
+              "l": 798.6,
+              "t": 565.3,
+              "r": 908,
+              "b": 609.3,
+              "w": 109.4,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„Fertig“": {
+              "l": 841.1,
+              "t": 628.3,
+              "r": 921,
+              "b": 672.3,
+              "w": 79.9,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            }
+          },
+          "end": {
+            "box": {
+              "l": 282,
+              "t": 106.7,
+              "r": 942,
+              "b": 687.3,
+              "w": 660,
+              "h": 580.5
+            },
+            "boxScrolls": false,
+            "boxScroll": [
+              575,
+              575
+            ],
+            "bodyHeight": 287,
+            "wide": [],
+            "small": []
+          }
+        }
+      },
+      "crate": {
+        "start": {
+          "box": {
+            "l": 282,
+            "t": 100,
+            "r": 942,
+            "b": 694,
+            "w": 660,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 275,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "Bereich „Bestellen“": {
+            "l": 615,
+            "t": 181,
+            "r": 917,
+            "b": 225,
+            "w": 302,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "erste Ware": {
+            "l": 303,
+            "t": 265.2,
+            "r": 503.7,
+            "b": 319.3,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„+“": {
+            "l": 408,
+            "t": 572,
+            "r": 452,
+            "b": 616,
+            "w": 44,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Bestellen“": {
+            "l": 732.9,
+            "t": 572,
+            "r": 908,
+            "b": 616,
+            "w": 175.1,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Fertig“": {
+            "l": 841.1,
+            "t": 635,
+            "r": 921,
+            "b": 679,
+            "w": 79.9,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 282,
+            "t": 100,
+            "r": 942,
+            "b": 694,
+            "w": 660,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 275,
+          "wide": [],
+          "small": []
+        }
+      },
+      "chest": {
+        "start": {
+          "box": {
+            "l": 282,
+            "t": 100,
+            "r": 942,
+            "b": 694,
+            "w": 660,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 340,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "erstes Stück der Truhe": {
+            "l": 303,
+            "t": 207.9,
+            "r": 503.7,
+            "b": 262,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "letztes Stück im Inventar": {
+            "l": 511.7,
+            "t": 459.2,
+            "r": 712.3,
+            "b": 513.3,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Entnehmen“": {
+            "l": 791.5,
+            "t": 572,
+            "r": 908,
+            "b": 616,
+            "w": 116.5,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Fertig“": {
+            "l": 841.1,
+            "t": 635,
+            "r": 921,
+            "b": 679,
+            "w": 79.9,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 282,
+            "t": 100,
+            "r": 942,
+            "b": 694,
+            "w": 660,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 340,
+          "wide": [],
+          "small": []
+        }
+      },
+      "village": {
+        "start": {
+          "box": {
+            "l": 302,
+            "t": 100,
+            "r": 922,
+            "b": 694,
+            "w": 620,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 498,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "„Reden“": {
+            "l": 341,
+            "t": 256.6,
+            "r": 411.6,
+            "b": 300.6,
+            "w": 70.6,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "Bereich „Kaufen“": {
+            "l": 342,
+            "t": 530.8,
+            "r": 617,
+            "b": 574.8,
+            "w": 275,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "letzte Ware": {
+            "l": 338,
+            "t": 605.1,
+            "r": 608,
+            "b": 663.9,
+            "w": 270,
+            "h": 58.8,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Mitfeiern“": {
+            "l": 338,
+            "t": 391.7,
+            "r": 426.7,
+            "b": 435.7,
+            "w": 88.7,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 302,
+            "t": 100,
+            "r": 922,
+            "b": 694,
+            "w": 620,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 498,
+          "wide": [],
+          "small": []
+        }
+      }
+    },
+    "ipad-fenster": {
+      "label": "iPad Air quer 1180 × 820, Fenster",
+      "viewport": [
+        1180,
+        820
+      ],
+      "touch": true,
+      "maximized": false,
+      "window": [
+        1100,
+        626
+      ],
+      "editor": {
+        "start": {
+          "editor": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "window": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 110,
+              "t": 644,
+              "r": 225.1,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 233.1,
+              "t": 644,
+              "r": 348.3,
+              "b": 692,
+              "w": 115.2,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 356.3,
+              "t": 644,
+              "r": 471.4,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 110,
+            "t": 164.4,
+            "r": 471.4,
+            "b": 212.4,
+            "w": 361.4,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 110,
+            "t": 263.1,
+            "r": 471.4,
+            "b": 557.3,
+            "w": 361.4,
+            "h": 294.2
+          },
+          "hint": {
+            "text": "",
+            "scrollHeight": 18,
+            "clientHeight": 18,
+            "l": 110,
+            "t": 617.8,
+            "r": 471.4,
+            "b": 636,
+            "w": 361.4,
+            "h": 18.2,
+            "lines": []
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1476,
+              "clientHeight": 596,
+              "scrollTop": 0
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "361.438px 624.562px"
+        },
+        "locked": {
+          "editor": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "window": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 110,
+              "t": 644,
+              "r": 225.1,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 233.1,
+              "t": 644,
+              "r": 348.3,
+              "b": 692,
+              "w": 115.2,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 356.3,
+              "t": 644,
+              "r": 471.4,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 110,
+            "t": 164.4,
+            "r": 471.4,
+            "b": 212.4,
+            "w": 361.4,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 110,
+            "t": 263.1,
+            "r": 471.4,
+            "b": 557.3,
+            "w": 361.4,
+            "h": 294.2
+          },
+          "hint": {
+            "text": "Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle.",
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "l": 110,
+            "t": 599.6,
+            "r": 471.4,
+            "b": 636,
+            "w": 361.4,
+            "h": 36.4,
+            "lines": [
+              {
+                "l": 110,
+                "t": 600.6,
+                "r": 446.8,
+                "b": 616.6,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 110,
+                "t": 618.8,
+                "r": 149.3,
+                "b": 634.8,
+                "shown": true,
+                "top": true
+              }
+            ]
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1476,
+              "clientHeight": 596,
+              "scrollTop": 461
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "361.438px 624.562px"
+        },
+        "carried": {
+          "editor": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "window": {
+            "l": 62,
+            "t": 84,
+            "r": 1162,
+            "b": 710,
+            "w": 1100,
+            "h": 626
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 110,
+              "t": 644,
+              "r": 225.1,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 233.1,
+              "t": 644,
+              "r": 348.3,
+              "b": 692,
+              "w": 115.2,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 356.3,
+              "t": 644,
+              "r": 471.4,
+              "b": 692,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 110,
+            "t": 164.4,
+            "r": 471.4,
+            "b": 212.4,
+            "w": 361.4,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 110,
+            "t": 263.1,
+            "r": 471.4,
+            "b": 557.3,
+            "w": 361.4,
+            "h": 294.2
+          },
+          "hint": {
+            "text": "Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.",
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "l": 110,
+            "t": 599.6,
+            "r": 471.4,
+            "b": 636,
+            "w": 361.4,
+            "h": 36.4,
+            "lines": [
+              {
+                "l": 110,
+                "t": 600.6,
+                "r": 470.1,
+                "b": 616.6,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 110,
+                "t": 618.8,
+                "r": 345.7,
+                "b": 634.8,
+                "shown": true,
+                "top": true
+              }
+            ]
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1476,
+              "clientHeight": 596,
+              "scrollTop": 461
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "361.438px 624.562px"
+        }
+      },
+      "groups": {
+        "row": {
+          "l": 303,
+          "t": 214.6,
+          "r": 921,
+          "b": 308.6,
+          "w": 618,
+          "h": 94
+        },
+        "inner": 618,
+        "gap": 6,
+        "twoFit": true,
+        "lines": [
+          [
+            "all",
+            "nature",
+            "build",
+            "color"
+          ],
+          [
+            "furniture",
+            "light",
+            "item"
+          ]
+        ],
+        "buttons": [
+          {
+            "group": "all",
+            "l": 303,
+            "t": 214.6,
+            "r": 453,
+            "b": 258.6,
+            "w": 150,
+            "h": 44,
+            "natural": 70.7,
+            "clipped": false
+          },
+          {
+            "group": "nature",
+            "l": 459,
+            "t": 214.6,
+            "r": 609,
+            "b": 258.6,
+            "w": 150,
+            "h": 44,
+            "natural": 75.5,
+            "clipped": false
+          },
+          {
+            "group": "build",
+            "l": 615,
+            "t": 214.6,
+            "r": 765,
+            "b": 258.6,
+            "w": 150,
+            "h": 44,
+            "natural": 102.9,
+            "clipped": false
+          },
+          {
+            "group": "color",
+            "l": 771,
+            "t": 214.6,
+            "r": 921,
+            "b": 258.6,
+            "w": 150,
+            "h": 44,
+            "natural": 83.5,
+            "clipped": false
+          },
+          {
+            "group": "furniture",
+            "l": 303,
+            "t": 264.6,
+            "r": 453,
+            "b": 308.6,
+            "w": 150,
+            "h": 44,
+            "natural": 86.7,
+            "clipped": false
+          },
+          {
+            "group": "light",
+            "l": 459,
+            "t": 264.6,
+            "r": 609,
+            "b": 308.6,
+            "w": 150,
+            "h": 44,
+            "natural": 71.2,
+            "clipped": false
+          },
+          {
+            "group": "item",
+            "l": 615,
+            "t": 264.6,
+            "r": 765,
+            "b": 308.6,
+            "w": 150,
+            "h": 44,
+            "natural": 127.6,
+            "clipped": false
+          }
+        ],
+        "wide": [],
+        "small": [],
+        "clipped": [],
+        "overflow": false,
+        "pressed": "light",
+        "rowVisible": 100,
+        "bodyHeight": 287,
+        "panel": {
+          "start": {
+            "box": {
+              "l": 282,
+              "t": 106.7,
+              "r": 942,
+              "b": 687.3,
+              "w": 660,
+              "h": 580.5
+            },
+            "boxScrolls": false,
+            "boxScroll": [
+              575,
+              575
+            ],
+            "bodyHeight": 287,
+            "wide": [],
+            "small": []
+          },
+          "targets": {
+            "Gruppe „Alle“": {
+              "l": 303,
+              "t": 214.6,
+              "r": 453,
+              "b": 258.6,
+              "w": 150,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "Gruppe „Gegenstände“": {
+              "l": 615,
+              "t": 264.6,
+              "r": 765,
+              "b": 308.6,
+              "w": 150,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "Rezept „Kerzen“": {
+              "l": 511.7,
+              "t": 318.6,
+              "r": 712.3,
+              "b": 388.9,
+              "w": 200.7,
+              "h": 70.3,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„+“": {
+              "l": 408,
+              "t": 565.3,
+              "r": 452,
+              "b": 609.3,
+              "w": 44,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„Herstellen“": {
+              "l": 798.6,
+              "t": 565.3,
+              "r": 908,
+              "b": 609.3,
+              "w": 109.4,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„Fertig“": {
+              "l": 841.1,
+              "t": 628.3,
+              "r": 921,
+              "b": 672.3,
+              "w": 79.9,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            }
+          },
+          "end": {
+            "box": {
+              "l": 282,
+              "t": 106.7,
+              "r": 942,
+              "b": 687.3,
+              "w": 660,
+              "h": 580.5
+            },
+            "boxScrolls": false,
+            "boxScroll": [
+              575,
+              575
+            ],
+            "bodyHeight": 287,
+            "wide": [],
+            "small": []
+          }
+        }
+      },
+      "crate": {
+        "start": {
+          "box": {
+            "l": 282,
+            "t": 100,
+            "r": 942,
+            "b": 694,
+            "w": 660,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 275,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "Bereich „Bestellen“": {
+            "l": 615,
+            "t": 181,
+            "r": 917,
+            "b": 225,
+            "w": 302,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "erste Ware": {
+            "l": 303,
+            "t": 265.2,
+            "r": 503.7,
+            "b": 319.3,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„+“": {
+            "l": 408,
+            "t": 572,
+            "r": 452,
+            "b": 616,
+            "w": 44,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Bestellen“": {
+            "l": 732.9,
+            "t": 572,
+            "r": 908,
+            "b": 616,
+            "w": 175.1,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Fertig“": {
+            "l": 841.1,
+            "t": 635,
+            "r": 921,
+            "b": 679,
+            "w": 79.9,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 282,
+            "t": 100,
+            "r": 942,
+            "b": 694,
+            "w": 660,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 275,
+          "wide": [],
+          "small": []
+        }
+      },
+      "chest": {
+        "start": {
+          "box": {
+            "l": 282,
+            "t": 100,
+            "r": 942,
+            "b": 694,
+            "w": 660,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 340,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "erstes Stück der Truhe": {
+            "l": 303,
+            "t": 207.9,
+            "r": 503.7,
+            "b": 262,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "letztes Stück im Inventar": {
+            "l": 511.7,
+            "t": 459.2,
+            "r": 712.3,
+            "b": 513.3,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Entnehmen“": {
+            "l": 791.5,
+            "t": 572,
+            "r": 908,
+            "b": 616,
+            "w": 116.5,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Fertig“": {
+            "l": 841.1,
+            "t": 635,
+            "r": 921,
+            "b": 679,
+            "w": 79.9,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 282,
+            "t": 100,
+            "r": 942,
+            "b": 694,
+            "w": 660,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 340,
+          "wide": [],
+          "small": []
+        }
+      },
+      "village": {
+        "start": {
+          "box": {
+            "l": 302,
+            "t": 100,
+            "r": 922,
+            "b": 694,
+            "w": 620,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 498,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "„Reden“": {
+            "l": 341,
+            "t": 256.6,
+            "r": 411.6,
+            "b": 300.6,
+            "w": 70.6,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "Bereich „Kaufen“": {
+            "l": 342,
+            "t": 530.8,
+            "r": 617,
+            "b": 574.8,
+            "w": 275,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "letzte Ware": {
+            "l": 338,
+            "t": 605.1,
+            "r": 608,
+            "b": 663.9,
+            "w": 270,
+            "h": 58.8,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Mitfeiern“": {
+            "l": 338,
+            "t": 391.7,
+            "r": 426.7,
+            "b": 435.7,
+            "w": 88.7,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 302,
+            "t": 100,
+            "r": 922,
+            "b": 694,
+            "w": 620,
+            "h": 594
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            588,
+            588
+          ],
+          "bodyHeight": 498,
+          "wide": [],
+          "small": []
+        }
+      }
+    },
+    "ipad-max": {
+      "label": "iPad Air quer 1180 × 820, maximiert",
+      "viewport": [
+        1180,
+        820
+      ],
+      "touch": true,
+      "maximized": true,
+      "window": [
+        1168,
+        650
+      ],
+      "editor": {
+        "start": {
+          "editor": {
+            "l": 6,
+            "t": 82,
+            "r": 1174,
+            "b": 732,
+            "w": 1168,
+            "h": 650
+          },
+          "window": {
+            "l": 6,
+            "t": 82,
+            "r": 1174,
+            "b": 732,
+            "w": 1168,
+            "h": 650
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 88,
+              "t": 666,
+              "r": 203.1,
+              "b": 714,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 211.1,
+              "t": 666,
+              "r": 326.3,
+              "b": 714,
+              "w": 115.2,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 334.3,
+              "t": 666,
+              "r": 449.4,
+              "b": 714,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 88,
+            "t": 162.4,
+            "r": 449.4,
+            "b": 210.4,
+            "w": 361.4,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 88,
+            "t": 261.1,
+            "r": 449.4,
+            "b": 566.6,
+            "w": 361.4,
+            "h": 305.5
+          },
+          "hint": {
+            "text": "",
+            "scrollHeight": 18,
+            "clientHeight": 18,
+            "l": 88,
+            "t": 639.8,
+            "r": 449.4,
+            "b": 658,
+            "w": 361.4,
+            "h": 18.2,
+            "lines": []
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1476,
+              "clientHeight": 620,
+              "scrollTop": 0
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "361.438px 624.562px"
+        },
+        "locked": {
+          "editor": {
+            "l": 6,
+            "t": 82,
+            "r": 1174,
+            "b": 732,
+            "w": 1168,
+            "h": 650
+          },
+          "window": {
+            "l": 6,
+            "t": 82,
+            "r": 1174,
+            "b": 732,
+            "w": 1168,
+            "h": 650
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 88,
+              "t": 666,
+              "r": 203.1,
+              "b": 714,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 211.1,
+              "t": 666,
+              "r": 326.3,
+              "b": 714,
+              "w": 115.2,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 334.3,
+              "t": 666,
+              "r": 449.4,
+              "b": 714,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 88,
+            "t": 162.4,
+            "r": 449.4,
+            "b": 210.4,
+            "w": 361.4,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 88,
+            "t": 261.1,
+            "r": 449.4,
+            "b": 566.6,
+            "w": 361.4,
+            "h": 305.5
+          },
+          "hint": {
+            "text": "Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle.",
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "l": 88,
+            "t": 621.6,
+            "r": 449.4,
+            "b": 658,
+            "w": 361.4,
+            "h": 36.4,
+            "lines": [
+              {
+                "l": 88,
+                "t": 622.6,
+                "r": 424.8,
+                "b": 638.6,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 88,
+                "t": 640.8,
+                "r": 127.3,
+                "b": 656.8,
+                "shown": true,
+                "top": true
+              }
+            ]
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1476,
+              "clientHeight": 620,
+              "scrollTop": 449
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "361.438px 624.562px"
+        },
+        "carried": {
+          "editor": {
+            "l": 6,
+            "t": 82,
+            "r": 1174,
+            "b": 732,
+            "w": 1168,
+            "h": 650
+          },
+          "window": {
+            "l": 6,
+            "t": 82,
+            "r": 1174,
+            "b": 732,
+            "w": 1168,
+            "h": 650
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 88,
+              "t": 666,
+              "r": 203.1,
+              "b": 714,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 211.1,
+              "t": 666,
+              "r": 326.3,
+              "b": 714,
+              "w": 115.2,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 334.3,
+              "t": 666,
+              "r": 449.4,
+              "b": 714,
+              "w": 115.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 88,
+            "t": 162.4,
+            "r": 449.4,
+            "b": 210.4,
+            "w": 361.4,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 88,
+            "t": 261.1,
+            "r": 449.4,
+            "b": 566.6,
+            "w": 361.4,
+            "h": 305.5
+          },
+          "hint": {
+            "text": "Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.",
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "l": 88,
+            "t": 621.6,
+            "r": 449.4,
+            "b": 658,
+            "w": 361.4,
+            "h": 36.4,
+            "lines": [
+              {
+                "l": 88,
+                "t": 622.6,
+                "r": 448.1,
+                "b": 638.6,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 88,
+                "t": 640.8,
+                "r": 323.7,
+                "b": 656.8,
+                "shown": true,
+                "top": true
+              }
+            ]
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1476,
+              "clientHeight": 620,
+              "scrollTop": 449
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "361.438px 624.562px"
+        }
+      },
+      "groups": {
+        "row": {
+          "l": 281,
+          "t": 224.6,
+          "r": 899,
+          "b": 318.6,
+          "w": 618,
+          "h": 94
+        },
+        "inner": 618,
+        "gap": 6,
+        "twoFit": true,
+        "lines": [
+          [
+            "all",
+            "nature",
+            "build",
+            "color"
+          ],
+          [
+            "furniture",
+            "light",
+            "item"
+          ]
+        ],
+        "buttons": [
+          {
+            "group": "all",
+            "l": 281,
+            "t": 224.6,
+            "r": 431,
+            "b": 268.6,
+            "w": 150,
+            "h": 44,
+            "natural": 70.7,
+            "clipped": false
+          },
+          {
+            "group": "nature",
+            "l": 437,
+            "t": 224.6,
+            "r": 587,
+            "b": 268.6,
+            "w": 150,
+            "h": 44,
+            "natural": 75.5,
+            "clipped": false
+          },
+          {
+            "group": "build",
+            "l": 593,
+            "t": 224.6,
+            "r": 743,
+            "b": 268.6,
+            "w": 150,
+            "h": 44,
+            "natural": 102.9,
+            "clipped": false
+          },
+          {
+            "group": "color",
+            "l": 749,
+            "t": 224.6,
+            "r": 899,
+            "b": 268.6,
+            "w": 150,
+            "h": 44,
+            "natural": 83.5,
+            "clipped": false
+          },
+          {
+            "group": "furniture",
+            "l": 281,
+            "t": 274.6,
+            "r": 431,
+            "b": 318.6,
+            "w": 150,
+            "h": 44,
+            "natural": 86.7,
+            "clipped": false
+          },
+          {
+            "group": "light",
+            "l": 437,
+            "t": 274.6,
+            "r": 587,
+            "b": 318.6,
+            "w": 150,
+            "h": 44,
+            "natural": 71.2,
+            "clipped": false
+          },
+          {
+            "group": "item",
+            "l": 593,
+            "t": 274.6,
+            "r": 743,
+            "b": 318.6,
+            "w": 150,
+            "h": 44,
+            "natural": 127.6,
+            "clipped": false
+          }
+        ],
+        "wide": [],
+        "small": [],
+        "clipped": [],
+        "overflow": false,
+        "pressed": "light",
+        "rowVisible": 100,
+        "bodyHeight": 287,
+        "panel": {
+          "start": {
+            "box": {
+              "l": 260,
+              "t": 116.7,
+              "r": 920,
+              "b": 697.3,
+              "w": 660,
+              "h": 580.5
+            },
+            "boxScrolls": false,
+            "boxScroll": [
+              575,
+              575
+            ],
+            "bodyHeight": 287,
+            "wide": [],
+            "small": []
+          },
+          "targets": {
+            "Gruppe „Alle“": {
+              "l": 281,
+              "t": 224.6,
+              "r": 431,
+              "b": 268.6,
+              "w": 150,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "Gruppe „Gegenstände“": {
+              "l": 593,
+              "t": 274.6,
+              "r": 743,
+              "b": 318.6,
+              "w": 150,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "Rezept „Kerzen“": {
+              "l": 489.7,
+              "t": 328.6,
+              "r": 690.3,
+              "b": 398.9,
+              "w": 200.7,
+              "h": 70.3,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„+“": {
+              "l": 386,
+              "t": 575.3,
+              "r": 430,
+              "b": 619.3,
+              "w": 44,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„Herstellen“": {
+              "l": 776.6,
+              "t": 575.3,
+              "r": 886,
+              "b": 619.3,
+              "w": 109.4,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„Fertig“": {
+              "l": 819.1,
+              "t": 638.3,
+              "r": 899,
+              "b": 682.3,
+              "w": 79.9,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            }
+          },
+          "end": {
+            "box": {
+              "l": 260,
+              "t": 116.7,
+              "r": 920,
+              "b": 697.3,
+              "w": 660,
+              "h": 580.5
+            },
+            "boxScrolls": false,
+            "boxScroll": [
+              575,
+              575
+            ],
+            "bodyHeight": 287,
+            "wide": [],
+            "small": []
+          }
+        }
+      },
+      "crate": {
+        "start": {
+          "box": {
+            "l": 260,
+            "t": 98,
+            "r": 920,
+            "b": 716,
+            "w": 660,
+            "h": 618
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            612,
+            612
+          ],
+          "bodyHeight": 299,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "Bereich „Bestellen“": {
+            "l": 593,
+            "t": 179,
+            "r": 895,
+            "b": 223,
+            "w": 302,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "erste Ware": {
+            "l": 281,
+            "t": 263.2,
+            "r": 481.7,
+            "b": 317.3,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„+“": {
+            "l": 386,
+            "t": 594,
+            "r": 430,
+            "b": 638,
+            "w": 44,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Bestellen“": {
+            "l": 710.9,
+            "t": 594,
+            "r": 886,
+            "b": 638,
+            "w": 175.1,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Fertig“": {
+            "l": 819.1,
+            "t": 657,
+            "r": 899,
+            "b": 701,
+            "w": 79.9,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 260,
+            "t": 98,
+            "r": 920,
+            "b": 716,
+            "w": 660,
+            "h": 618
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            612,
+            612
+          ],
+          "bodyHeight": 299,
+          "wide": [],
+          "small": []
+        }
+      },
+      "chest": {
+        "start": {
+          "box": {
+            "l": 260,
+            "t": 98,
+            "r": 920,
+            "b": 716,
+            "w": 660,
+            "h": 618
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            612,
+            612
+          ],
+          "bodyHeight": 364,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "erstes Stück der Truhe": {
+            "l": 281,
+            "t": 205.9,
+            "r": 481.7,
+            "b": 260,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "letztes Stück im Inventar": {
+            "l": 489.7,
+            "t": 481.2,
+            "r": 690.3,
+            "b": 535.3,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Entnehmen“": {
+            "l": 769.5,
+            "t": 594,
+            "r": 886,
+            "b": 638,
+            "w": 116.5,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Fertig“": {
+            "l": 819.1,
+            "t": 657,
+            "r": 899,
+            "b": 701,
+            "w": 79.9,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 260,
+            "t": 98,
+            "r": 920,
+            "b": 716,
+            "w": 660,
+            "h": 618
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            612,
+            612
+          ],
+          "bodyHeight": 364,
+          "wide": [],
+          "small": []
+        }
+      },
+      "village": {
+        "start": {
+          "box": {
+            "l": 280,
+            "t": 98,
+            "r": 900,
+            "b": 716,
+            "w": 620,
+            "h": 618
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            612,
+            612
+          ],
+          "bodyHeight": 522,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "„Reden“": {
+            "l": 319,
+            "t": 254.6,
+            "r": 389.6,
+            "b": 298.6,
+            "w": 70.6,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "Bereich „Kaufen“": {
+            "l": 320,
+            "t": 528.8,
+            "r": 595,
+            "b": 572.8,
+            "w": 275,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "letzte Ware": {
+            "l": 316,
+            "t": 627.1,
+            "r": 586,
+            "b": 685.9,
+            "w": 270,
+            "h": 58.8,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Mitfeiern“": {
+            "l": 316,
+            "t": 389.7,
+            "r": 404.7,
+            "b": 433.7,
+            "w": 88.7,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 280,
+            "t": 98,
+            "r": 900,
+            "b": 716,
+            "w": 620,
+            "h": 618
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            612,
+            612
+          ],
+          "bodyHeight": 522,
+          "wide": [],
+          "small": []
+        }
+      }
+    },
+    "handy-hoch": {
+      "label": "Handy hochkant 390 × 844",
+      "viewport": [
+        390,
+        844
+      ],
+      "touch": true,
+      "maximized": true,
+      "window": [
+        378,
+        682
+      ],
+      "editor": {
+        "start": {
+          "editor": {
+            "l": 6,
+            "t": 82,
+            "r": 384,
+            "b": 764,
+            "w": 378,
+            "h": 682
+          },
+          "window": {
+            "l": 6,
+            "t": 82,
+            "r": 384,
+            "b": 764,
+            "w": 378,
+            "h": 682
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 24,
+              "t": 704,
+              "r": 132.7,
+              "b": 752,
+              "w": 108.7,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 140.7,
+              "t": 704,
+              "r": 249.3,
+              "b": 752,
+              "w": 108.7,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 257.3,
+              "t": 704,
+              "r": 366,
+              "b": 752,
+              "w": 108.7,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 24,
+            "t": 162.4,
+            "r": 366,
+            "b": 210.4,
+            "w": 342,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 24,
+            "t": 261.1,
+            "r": 366,
+            "b": 521.1,
+            "w": 342,
+            "h": 260
+          },
+          "hint": {
+            "text": "",
+            "scrollHeight": 18,
+            "clientHeight": 18,
+            "l": 24,
+            "t": 677.8,
+            "r": 366,
+            "b": 696,
+            "w": 342,
+            "h": 18.2,
+            "lines": []
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av",
+              "scrollHeight": 2886,
+              "clientHeight": 682,
+              "scrollTop": 0
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "minmax(220px, 36%) 1fr"
+        },
+        "locked": {
+          "editor": {
+            "l": 6,
+            "t": 82,
+            "r": 384,
+            "b": 764,
+            "w": 378,
+            "h": 682
+          },
+          "window": {
+            "l": 6,
+            "t": 82,
+            "r": 384,
+            "b": 764,
+            "w": 378,
+            "h": 682
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 24,
+              "t": 704,
+              "r": 132.7,
+              "b": 752,
+              "w": 108.7,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 140.7,
+              "t": 704,
+              "r": 249.3,
+              "b": 752,
+              "w": 108.7,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 257.3,
+              "t": 704,
+              "r": 366,
+              "b": 752,
+              "w": 108.7,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 24,
+            "t": -1096.6,
+            "r": 366,
+            "b": -1048.6,
+            "w": 342,
+            "h": 48,
+            "shown": false,
+            "top": false
+          },
+          "overlap": [],
+          "stage": {
+            "l": 24,
+            "t": -997.9,
+            "r": 366,
+            "b": -737.9,
+            "w": 342,
+            "h": 260
+          },
+          "hint": {
+            "text": "Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle.",
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "l": 24,
+            "t": 659.6,
+            "r": 366,
+            "b": 696,
+            "w": 342,
+            "h": 36.4,
+            "lines": [
+              {
+                "l": 24,
+                "t": 660.6,
+                "r": 360.8,
+                "b": 676.6,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 24,
+                "t": 678.8,
+                "r": 63.3,
+                "b": 694.8,
+                "shown": true,
+                "top": true
+              }
+            ]
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av",
+              "scrollHeight": 2904,
+              "clientHeight": 682,
+              "scrollTop": 1259
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "minmax(220px, 36%) 1fr"
+        },
+        "carried": {
+          "editor": {
+            "l": 6,
+            "t": 82,
+            "r": 384,
+            "b": 764,
+            "w": 378,
+            "h": 682
+          },
+          "window": {
+            "l": 6,
+            "t": 82,
+            "r": 384,
+            "b": 764,
+            "w": 378,
+            "h": 682
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 24,
+              "t": 704,
+              "r": 132.7,
+              "b": 752,
+              "w": 108.7,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 140.7,
+              "t": 704,
+              "r": 249.3,
+              "b": 752,
+              "w": 108.7,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 257.3,
+              "t": 704,
+              "r": 366,
+              "b": 752,
+              "w": 108.7,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 24,
+            "t": -1096.6,
+            "r": 366,
+            "b": -1048.6,
+            "w": 342,
+            "h": 48,
+            "shown": false,
+            "top": false
+          },
+          "overlap": [],
+          "stage": {
+            "l": 24,
+            "t": -997.9,
+            "r": 366,
+            "b": -737.9,
+            "w": 342,
+            "h": 260
+          },
+          "hint": {
+            "text": "Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.",
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "l": 24,
+            "t": 659.6,
+            "r": 366,
+            "b": 696,
+            "w": 342,
+            "h": 36.4,
+            "lines": [
+              {
+                "l": 24,
+                "t": 660.6,
+                "r": 364.2,
+                "b": 676.6,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 24,
+                "t": 678.8,
+                "r": 279.6,
+                "b": 694.8,
+                "shown": true,
+                "top": true
+              }
+            ]
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av",
+              "scrollHeight": 2904,
+              "clientHeight": 682,
+              "scrollTop": 1259
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "minmax(220px, 36%) 1fr"
+        }
+      },
+      "groups": {
+        "row": {
+          "l": 39,
+          "t": 208.9,
+          "r": 351,
+          "b": 402.9,
+          "w": 312,
+          "h": 194
+        },
+        "inner": 312,
+        "gap": 6,
+        "twoFit": true,
+        "lines": [
+          [
+            "all",
+            "nature"
+          ],
+          [
+            "build",
+            "color"
+          ],
+          [
+            "furniture",
+            "light"
+          ],
+          [
+            "item"
+          ]
+        ],
+        "buttons": [
+          {
+            "group": "all",
+            "l": 39,
+            "t": 208.9,
+            "r": 192,
+            "b": 252.9,
+            "w": 153,
+            "h": 44,
+            "natural": 70.7,
+            "clipped": false
+          },
+          {
+            "group": "nature",
+            "l": 198,
+            "t": 208.9,
+            "r": 351,
+            "b": 252.9,
+            "w": 153,
+            "h": 44,
+            "natural": 75.5,
+            "clipped": false
+          },
+          {
+            "group": "build",
+            "l": 39,
+            "t": 258.9,
+            "r": 192,
+            "b": 302.9,
+            "w": 153,
+            "h": 44,
+            "natural": 102.9,
+            "clipped": false
+          },
+          {
+            "group": "color",
+            "l": 198,
+            "t": 258.9,
+            "r": 351,
+            "b": 302.9,
+            "w": 153,
+            "h": 44,
+            "natural": 83.5,
+            "clipped": false
+          },
+          {
+            "group": "furniture",
+            "l": 39,
+            "t": 308.9,
+            "r": 192,
+            "b": 352.9,
+            "w": 153,
+            "h": 44,
+            "natural": 86.7,
+            "clipped": false
+          },
+          {
+            "group": "light",
+            "l": 198,
+            "t": 308.9,
+            "r": 351,
+            "b": 352.9,
+            "w": 153,
+            "h": 44,
+            "natural": 71.2,
+            "clipped": false
+          },
+          {
+            "group": "item",
+            "l": 39,
+            "t": 358.9,
+            "r": 192,
+            "b": 402.9,
+            "w": 153,
+            "h": 44,
+            "natural": 127.6,
+            "clipped": false
+          }
+        ],
+        "wide": [],
+        "small": [],
+        "clipped": [],
+        "overflow": false,
+        "pressed": "light",
+        "rowVisible": 100,
+        "bodyHeight": 298,
+        "panel": {
+          "start": {
+            "box": {
+              "l": 22,
+              "t": 98,
+              "r": 368,
+              "b": 748,
+              "w": 346,
+              "h": 650
+            },
+            "boxScrolls": false,
+            "boxScroll": [
+              644,
+              644
+            ],
+            "bodyHeight": 298,
+            "wide": [],
+            "small": []
+          },
+          "targets": {
+            "Gruppe „Alle“": {
+              "l": 39,
+              "t": 208.9,
+              "r": 192,
+              "b": 252.9,
+              "w": 153,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "Gruppe „Gegenstände“": {
+              "l": 39,
+              "t": 358.9,
+              "r": 192,
+              "b": 402.9,
+              "w": 153,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "Rezept „Kerzen“": {
+              "l": 39,
+              "t": 295.9,
+              "r": 351,
+              "b": 353.9,
+              "w": 312,
+              "h": 58,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„+“": {
+              "l": 144,
+              "t": 571,
+              "r": 188,
+              "b": 615,
+              "w": 44,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„Herstellen“": {
+              "l": 228.6,
+              "t": 623,
+              "r": 338,
+              "b": 667,
+              "w": 109.4,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„Fertig“": {
+              "l": 271.1,
+              "t": 687,
+              "r": 351,
+              "b": 731,
+              "w": 79.9,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            }
+          },
+          "end": {
+            "box": {
+              "l": 22,
+              "t": 98,
+              "r": 368,
+              "b": 748,
+              "w": 346,
+              "h": 650
+            },
+            "boxScrolls": false,
+            "boxScroll": [
+              644,
+              644
+            ],
+            "bodyHeight": 298,
+            "wide": [],
+            "small": []
+          }
+        }
+      },
+      "crate": {
+        "start": {
+          "box": {
+            "l": 22,
+            "t": 98,
+            "r": 368,
+            "b": 748,
+            "w": 346,
+            "h": 650
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            644,
+            644
+          ],
+          "bodyHeight": 271,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "Bereich „Bestellen“": {
+            "l": 198,
+            "t": 182,
+            "r": 347,
+            "b": 226,
+            "w": 149,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "erste Ware": {
+            "l": 39,
+            "t": 285.4,
+            "r": 351,
+            "b": 343.4,
+            "w": 312,
+            "h": 58,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„+“": {
+            "l": 144,
+            "t": 571,
+            "r": 188,
+            "b": 615,
+            "w": 44,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Bestellen“": {
+            "l": 162.9,
+            "t": 623,
+            "r": 338,
+            "b": 667,
+            "w": 175.1,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Fertig“": {
+            "l": 271.1,
+            "t": 687,
+            "r": 351,
+            "b": 731,
+            "w": 79.9,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 22,
+            "t": 98,
+            "r": 368,
+            "b": 748,
+            "w": 346,
+            "h": 650
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            644,
+            644
+          ],
+          "bodyHeight": 271,
+          "wide": [],
+          "small": []
+        }
+      },
+      "chest": {
+        "start": {
+          "box": {
+            "l": 22,
+            "t": 98,
+            "r": 368,
+            "b": 748,
+            "w": 346,
+            "h": 650
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            644,
+            644
+          ],
+          "bodyHeight": 337,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "erstes Stück der Truhe": {
+            "l": 39,
+            "t": 208.9,
+            "r": 351,
+            "b": 266.9,
+            "w": 312,
+            "h": 58,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "letztes Stück im Inventar": {
+            "l": 39,
+            "t": 452.8,
+            "r": 351,
+            "b": 510.8,
+            "w": 312,
+            "h": 58,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Entnehmen“": {
+            "l": 221.5,
+            "t": 623,
+            "r": 338,
+            "b": 667,
+            "w": 116.5,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Fertig“": {
+            "l": 271.1,
+            "t": 687,
+            "r": 351,
+            "b": 731,
+            "w": 79.9,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 22,
+            "t": 98,
+            "r": 368,
+            "b": 748,
+            "w": 346,
+            "h": 650
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            644,
+            644
+          ],
+          "bodyHeight": 337,
+          "wide": [],
+          "small": []
+        }
+      },
+      "village": {
+        "start": {
+          "box": {
+            "l": 22,
+            "t": 98,
+            "r": 368,
+            "b": 748,
+            "w": 346,
+            "h": 650
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            644,
+            644
+          ],
+          "bodyHeight": 495,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "„Reden“": {
+            "l": 57,
+            "t": 311.6,
+            "r": 127.6,
+            "b": 355.6,
+            "w": 70.6,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "Bereich „Kaufen“": {
+            "l": 58,
+            "t": 604,
+            "r": 200,
+            "b": 648,
+            "w": 142,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "letzte Ware": {
+            "l": 54,
+            "t": 657.2,
+            "r": 336,
+            "b": 716,
+            "w": 282,
+            "h": 58.8,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Mitfeiern“": {
+            "l": 54,
+            "t": 446.7,
+            "r": 142.7,
+            "b": 490.7,
+            "w": 88.7,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 22,
+            "t": 98,
+            "r": 368,
+            "b": 748,
+            "w": 346,
+            "h": 650
+          },
+          "boxScrolls": false,
+          "boxScroll": [
+            644,
+            644
+          ],
+          "bodyHeight": 495,
+          "wide": [],
+          "small": []
+        }
+      }
+    },
+    "handy-quer": {
+      "label": "Handy quer 844 × 390",
+      "viewport": [
+        844,
+        390
+      ],
+      "touch": true,
+      "maximized": true,
+      "window": [
+        832,
+        220
+      ],
+      "editor": {
+        "start": {
+          "editor": {
+            "l": 6,
+            "t": 82,
+            "r": 838,
+            "b": 302,
+            "w": 832,
+            "h": 220
+          },
+          "window": {
+            "l": 6,
+            "t": 82,
+            "r": 838,
+            "b": 302,
+            "w": 832,
+            "h": 220
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 24,
+              "t": 244,
+              "r": 104.1,
+              "b": 292,
+              "w": 80.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 112.1,
+              "t": 244,
+              "r": 210.1,
+              "b": 292,
+              "w": 98,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 218.1,
+              "t": 244,
+              "r": 310.5,
+              "b": 292,
+              "w": 92.4,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 24,
+            "t": 150.4,
+            "r": 310.5,
+            "b": 198.4,
+            "w": 286.5,
+            "h": 48,
+            "shown": true,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 24,
+            "t": 245.1,
+            "r": 310.5,
+            "b": 341.1,
+            "w": 286.5,
+            "h": 96
+          },
+          "hint": {
+            "text": "",
+            "scrollHeight": 18,
+            "clientHeight": 18,
+            "l": 24,
+            "t": 217.8,
+            "r": 310.5,
+            "b": 236,
+            "w": 286.5,
+            "h": 18.2,
+            "lines": []
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-intro",
+              "scrollHeight": 281,
+              "clientHeight": 124,
+              "scrollTop": 0
+            },
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1880,
+              "clientHeight": 206,
+              "scrollTop": 0
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "286.547px 495.453px"
+        },
+        "locked": {
+          "editor": {
+            "l": 6,
+            "t": 82,
+            "r": 838,
+            "b": 302,
+            "w": 832,
+            "h": 220
+          },
+          "window": {
+            "l": 6,
+            "t": 82,
+            "r": 838,
+            "b": 302,
+            "w": 832,
+            "h": 220
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 24,
+              "t": 244,
+              "r": 104.1,
+              "b": 292,
+              "w": 80.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 112.1,
+              "t": 244,
+              "r": 210.1,
+              "b": 292,
+              "w": 98,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 218.1,
+              "t": 244,
+              "r": 310.5,
+              "b": 292,
+              "w": 92.4,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 24,
+            "t": 150.4,
+            "r": 310.5,
+            "b": 198.4,
+            "w": 286.5,
+            "h": 48,
+            "shown": false,
+            "top": true
+          },
+          "overlap": [],
+          "stage": {
+            "l": 24,
+            "t": 245.1,
+            "r": 310.5,
+            "b": 341.1,
+            "w": 286.5,
+            "h": 96
+          },
+          "hint": {
+            "text": "Strickjacke ist noch nicht freigeschaltet. Webstuhl: 3 Wolle.",
+            "scrollHeight": 36,
+            "clientHeight": 36,
+            "l": 24,
+            "t": 199.6,
+            "r": 310.5,
+            "b": 236,
+            "w": 286.5,
+            "h": 36.4,
+            "lines": [
+              {
+                "l": 24,
+                "t": 200.6,
+                "r": 280.9,
+                "b": 216.6,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 24,
+                "t": 218.8,
+                "r": 143.2,
+                "b": 234.8,
+                "shown": true,
+                "top": true
+              }
+            ]
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-intro",
+              "scrollHeight": 281,
+              "clientHeight": 106,
+              "scrollTop": 0
+            },
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1880,
+              "clientHeight": 206,
+              "scrollTop": 776
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "286.547px 495.453px"
+        },
+        "carried": {
+          "editor": {
+            "l": 6,
+            "t": 82,
+            "r": 838,
+            "b": 302,
+            "w": 832,
+            "h": 220
+          },
+          "window": {
+            "l": 6,
+            "t": 82,
+            "r": 838,
+            "b": 302,
+            "w": 832,
+            "h": 220
+          },
+          "foot": [
+            {
+              "act": "random",
+              "l": 24,
+              "t": 244,
+              "r": 104.1,
+              "b": 292,
+              "w": 80.1,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "cancel",
+              "l": 112.1,
+              "t": 244,
+              "r": 210.1,
+              "b": 292,
+              "w": 98,
+              "h": 48,
+              "shown": true,
+              "top": true
+            },
+            {
+              "act": "save",
+              "l": 218.1,
+              "t": 244,
+              "r": 310.5,
+              "b": 292,
+              "w": 92.4,
+              "h": 48,
+              "shown": true,
+              "top": true
+            }
+          ],
+          "name": {
+            "l": 24,
+            "t": 150.4,
+            "r": 310.5,
+            "b": 198.4,
+            "w": 286.5,
+            "h": 48,
+            "shown": false,
+            "top": false
+          },
+          "overlap": [],
+          "stage": {
+            "l": 24,
+            "t": 245.1,
+            "r": 310.5,
+            "b": 341.1,
+            "w": 286.5,
+            "h": 96
+          },
+          "hint": {
+            "text": "Weste liegt in deinem Gepäck. Mit „Speichern“ ziehst du es an, dann ist es für euch beide frei.",
+            "scrollHeight": 55,
+            "clientHeight": 55,
+            "l": 24,
+            "t": 181.3,
+            "r": 310.5,
+            "b": 236,
+            "w": 286.5,
+            "h": 54.7,
+            "lines": [
+              {
+                "l": 24,
+                "t": 182.3,
+                "r": 241.2,
+                "b": 198.3,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 24,
+                "t": 200.6,
+                "r": 299.7,
+                "b": 216.6,
+                "shown": true,
+                "top": true
+              },
+              {
+                "l": 24,
+                "t": 218.8,
+                "r": 123.3,
+                "b": 234.8,
+                "shown": true,
+                "top": true
+              }
+            ]
+          },
+          "scrollers": [
+            {
+              "cls": "glim-av-intro",
+              "scrollHeight": 281,
+              "clientHeight": 87,
+              "scrollTop": 0
+            },
+            {
+              "cls": "glim-av-main",
+              "scrollHeight": 1880,
+              "clientHeight": 206,
+              "scrollTop": 776
+            }
+          ],
+          "wide": [],
+          "small": [],
+          "layout": "286.547px 495.453px"
+        }
+      },
+      "groups": {
+        "row": {
+          "l": 113,
+          "t": 120.9,
+          "r": 731,
+          "b": 214.9,
+          "w": 618,
+          "h": 94
+        },
+        "inner": 618,
+        "gap": 6,
+        "twoFit": true,
+        "lines": [
+          [
+            "all",
+            "nature",
+            "build",
+            "color"
+          ],
+          [
+            "furniture",
+            "light",
+            "item"
+          ]
+        ],
+        "buttons": [
+          {
+            "group": "all",
+            "l": 113,
+            "t": 120.9,
+            "r": 263,
+            "b": 164.9,
+            "w": 150,
+            "h": 44,
+            "natural": 70.7,
+            "clipped": false
+          },
+          {
+            "group": "nature",
+            "l": 269,
+            "t": 120.9,
+            "r": 419,
+            "b": 164.9,
+            "w": 150,
+            "h": 44,
+            "natural": 75.5,
+            "clipped": false
+          },
+          {
+            "group": "build",
+            "l": 425,
+            "t": 120.9,
+            "r": 575,
+            "b": 164.9,
+            "w": 150,
+            "h": 44,
+            "natural": 102.9,
+            "clipped": false
+          },
+          {
+            "group": "color",
+            "l": 581,
+            "t": 120.9,
+            "r": 731,
+            "b": 164.9,
+            "w": 150,
+            "h": 44,
+            "natural": 83.5,
+            "clipped": false
+          },
+          {
+            "group": "furniture",
+            "l": 113,
+            "t": 170.9,
+            "r": 263,
+            "b": 214.9,
+            "w": 150,
+            "h": 44,
+            "natural": 86.7,
+            "clipped": false
+          },
+          {
+            "group": "light",
+            "l": 269,
+            "t": 170.9,
+            "r": 419,
+            "b": 214.9,
+            "w": 150,
+            "h": 44,
+            "natural": 71.2,
+            "clipped": false
+          },
+          {
+            "group": "item",
+            "l": 425,
+            "t": 170.9,
+            "r": 575,
+            "b": 214.9,
+            "w": 150,
+            "h": 44,
+            "natural": 127.6,
+            "clipped": false
+          }
+        ],
+        "wide": [],
+        "small": [],
+        "clipped": [],
+        "overflow": false,
+        "pressed": "light",
+        "rowVisible": 100,
+        "bodyHeight": 287,
+        "panel": {
+          "start": {
+            "box": {
+              "l": 92,
+              "t": 86,
+              "r": 752,
+              "b": 298,
+              "w": 660,
+              "h": 212
+            },
+            "boxScrolls": true,
+            "boxScroll": [
+              569,
+              206
+            ],
+            "bodyHeight": 287,
+            "wide": [],
+            "small": []
+          },
+          "targets": {
+            "Gruppe „Alle“": {
+              "l": 113,
+              "t": 154.9,
+              "r": 263,
+              "b": 198.9,
+              "w": 150,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "Gruppe „Gegenstände“": {
+              "l": 425,
+              "t": 204.9,
+              "r": 575,
+              "b": 248.9,
+              "w": 150,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "Rezept „Kerzen“": {
+              "l": 321.7,
+              "t": 224.9,
+              "r": 522.3,
+              "b": 295.1,
+              "w": 200.7,
+              "h": 70.3,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„+“": {
+              "l": 218,
+              "t": 202.5,
+              "r": 262,
+              "b": 246.5,
+              "w": 44,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„Herstellen“": {
+              "l": 608.6,
+              "t": 202.5,
+              "r": 718,
+              "b": 246.5,
+              "w": 109.4,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            },
+            "„Fertig“": {
+              "l": 651.1,
+              "t": 250.5,
+              "r": 731,
+              "b": 294.5,
+              "w": 79.9,
+              "h": 44,
+              "shown": true,
+              "top": true,
+              "close": true
+            }
+          },
+          "end": {
+            "box": {
+              "l": 92,
+              "t": 86,
+              "r": 752,
+              "b": 298,
+              "w": 660,
+              "h": 212
+            },
+            "boxScrolls": true,
+            "boxScroll": [
+              569,
+              206
+            ],
+            "bodyHeight": 287,
+            "wide": [],
+            "small": []
+          }
+        }
+      },
+      "crate": {
+        "start": {
+          "box": {
+            "l": 92,
+            "t": 86,
+            "r": 752,
+            "b": 298,
+            "w": 660,
+            "h": 212
+          },
+          "boxScrolls": true,
+          "boxScroll": [
+            682,
+            206
+          ],
+          "bodyHeight": 375,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "Bereich „Bestellen“": {
+            "l": 425,
+            "t": 157,
+            "r": 727,
+            "b": 201,
+            "w": 302,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "erste Ware": {
+            "l": 113,
+            "t": 241.2,
+            "r": 313.7,
+            "b": 295.3,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„+“": {
+            "l": 218,
+            "t": 202.6,
+            "r": 262,
+            "b": 246.6,
+            "w": 44,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Bestellen“": {
+            "l": 542.9,
+            "t": 202.6,
+            "r": 718,
+            "b": 246.6,
+            "w": 175.1,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Fertig“": {
+            "l": 651.1,
+            "t": 250.6,
+            "r": 731,
+            "b": 294.6,
+            "w": 79.9,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 92,
+            "t": 86,
+            "r": 752,
+            "b": 298,
+            "w": 660,
+            "h": 212
+          },
+          "boxScrolls": true,
+          "boxScroll": [
+            682,
+            206
+          ],
+          "bodyHeight": 375,
+          "wide": [],
+          "small": []
+        }
+      },
+      "chest": {
+        "start": {
+          "box": {
+            "l": 92,
+            "t": 86,
+            "r": 752,
+            "b": 298,
+            "w": 660,
+            "h": 212
+          },
+          "boxScrolls": true,
+          "boxScroll": [
+            736,
+            206
+          ],
+          "bodyHeight": 494,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "erstes Stück der Truhe": {
+            "l": 113,
+            "t": 187.9,
+            "r": 313.7,
+            "b": 242,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "letztes Stück im Inventar": {
+            "l": 321.7,
+            "t": 198.2,
+            "r": 522.3,
+            "b": 252.3,
+            "w": 200.7,
+            "h": 54.1,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Entnehmen“": {
+            "l": 601.5,
+            "t": 203.3,
+            "r": 718,
+            "b": 247.3,
+            "w": 116.5,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Fertig“": {
+            "l": 651.1,
+            "t": 251.3,
+            "r": 731,
+            "b": 295.3,
+            "w": 79.9,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 92,
+            "t": 86,
+            "r": 752,
+            "b": 298,
+            "w": 660,
+            "h": 212
+          },
+          "boxScrolls": true,
+          "boxScroll": [
+            736,
+            206
+          ],
+          "bodyHeight": 494,
+          "wide": [],
+          "small": []
+        }
+      },
+      "village": {
+        "start": {
+          "box": {
+            "l": 112,
+            "t": 86,
+            "r": 732,
+            "b": 298,
+            "w": 620,
+            "h": 212
+          },
+          "boxScrolls": true,
+          "boxScroll": [
+            1389,
+            206
+          ],
+          "bodyHeight": 1305,
+          "wide": [],
+          "small": []
+        },
+        "targets": {
+          "„Reden“": {
+            "l": 151,
+            "t": 236.6,
+            "r": 221.6,
+            "b": 280.6,
+            "w": 70.6,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "Bereich „Kaufen“": {
+            "l": 152,
+            "t": 202.8,
+            "r": 427,
+            "b": 246.8,
+            "w": 275,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "letzte Ware": {
+            "l": 148,
+            "t": 209.1,
+            "r": 418,
+            "b": 267.9,
+            "w": 270,
+            "h": 58.8,
+            "shown": true,
+            "top": true,
+            "close": true
+          },
+          "„Mitfeiern“": {
+            "l": 148,
+            "t": 202.7,
+            "r": 236.7,
+            "b": 246.7,
+            "w": 88.7,
+            "h": 44,
+            "shown": true,
+            "top": true,
+            "close": true
+          }
+        },
+        "end": {
+          "box": {
+            "l": 112,
+            "t": 86,
+            "r": 732,
+            "b": 298,
+            "w": 620,
+            "h": 212
+          },
+          "boxScrolls": true,
+          "boxScroll": [
+            1389,
+            206
+          ],
+          "bodyHeight": 1305,
+          "wide": [],
+          "small": []
+        }
+      }
+    }
+  }
+}

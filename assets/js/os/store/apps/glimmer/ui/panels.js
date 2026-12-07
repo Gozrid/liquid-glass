@@ -171,6 +171,14 @@ style('glimmer-panels', `
 .glim-pan-foot button { padding: 0 18px; }
 @container (max-width: 520px) { .glim-pan-box { padding: 14px; gap: 9px; } .glim-pan-head h2 { font-size: 20px; } .glim-pan-foot p { display: none; } }
 @container (max-height: 640px) { .glim-pan-box { gap: 8px; padding-top: 12px; padding-bottom: 12px; } .glim-pan-list button { min-height: 50px; } }
+/* Wenig Höhe (Handy quer): nicht nur die Liste, sondern die ganze Tafel rollt; der Kopf mit dem Schließen-Knopf bleibt oben stehen. */
+@container (max-height: 480px) {
+  /* 100cqh ist die Innenhöhe von .glim-pan (ohne deren 16 px Rand oben und unten): die Tafel nutzt bis auf 4 px die ganze Höhe */
+  .glim-pan-box { max-height: calc(100cqh + 24px); overflow: hidden auto; overscroll-behavior: contain; scroll-padding-top: 66px; padding-top: 0; }
+  .glim-pan-head { position: sticky; top: 0; z-index: 2; padding-top: 6px; background: #14233a; }
+  .glim-pan-head h2 { font-size: 19px; }
+  .glim-pan-body { flex: none; overflow: visible; }
+}
 @media (prefers-reduced-motion: reduce) { .glim-pan button { transition: none; } }
 `);
 
