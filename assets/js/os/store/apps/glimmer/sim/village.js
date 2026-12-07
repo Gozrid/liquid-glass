@@ -430,3 +430,127 @@ export const villageRules = Object.freeze({
     return { records: out, flush: true };
   },
 });
+
+// ---------------------------------------------------------------------------
+// Freundschaft (7M, technik.md 16.9). Daten: content/people/unlocks.js. Eigener Block, eine Aufrufstelle: die Partie hängt
+// friendshipSystem nach tradeSystem an die Systeme der Gastgeberin. Alles Übrige sind reine Abfragen für Regeln und Ansichten.
+//
+// friendUnlocked(records, unlockId) → boolean       Ruf bei der Person ≥ unlock.reputation. Ruf sinkt nie: einmal wirksam, bleibt es.
+// friendView(records) → [{ personId, name, role, reputation, unlocks: [{ …Unlock, unlocked, missing }], next: Unlock+missing | null }]
+//                                                   Dorftagebuch in der Reihenfolge von PEOPLE; missing = fehlende Herzen (Ruf)
+// friendNext(records, n = 3) → [Unlock+{ missing, name }]   die n nächsten Freischaltungen über alle Personen (wenigste Herzen zuerst)
+// friendNews(before, after) → [Unlock]              zwischen zwei Ständen neu wirksam gewordene Freischaltungen (für eine Meldung)
+// friendRecipeLock(recipeId, records) → '' | Hinweis  Rezeptsperre der Freundschaft (ohne die Truhe, die sperrt recipeLock selbst)
+// friendHelps(records, help) → [Unlock]             wirksame Hilfen einer Art, je Person nur die höchste Stufe
+// markLimit(records) → 16 oder 32                   eigene Markierungen auf der Karte (Selma, Stufe 2)
+// friendshipSystem = { id: 'friendship', run(ctx) }  Morgenhilfen. friendHelp.main = { day }: Tag der letzten Hilfe. Fehlt der
+//   Datensatz (ältere Welt), nur friendHelp = heute. Sonst einmal je neuem Tag (calendar.main.day) eine Gruppe: Geschenke in
+//   delivery.main (Versandkiste, order.collect), Beete gießen (field.wet = heute, nicht bei Regen), Tröge füllen. Übersprungene Tage
+//   geben nichts nach. Ohne calendar.main nichts.
+import { FRIEND_UNLOCKS, MARK_LIMIT } from '../content/people/unlocks.js';
+import { CROPS, TROUGH_MAX, weatherOf, wetsFields } from '../content/farm.js';
+
+const friendRep = (records, personId) => villageReputation({ records }, personId);
+
+export function friendUnlocked(records, unlockId) {
+  const unlock = FRIEND_UNLOCKS.find(({ id }) => id === unlockId);
+  return Boolean(unlock) && friendRep(records, unlock.personId) >= unlock.reputation;
+}
+
+export function friendView(records) {
+  return PEOPLE.map(({ id, name, role }) => {
+    const reputation = friendRep(records, id);
+    const unlocks = FRIEND_UNLOCKS.filter((u) => u.personId === id)
+      .map((u) => ({ ...u, unlocked: reputation >= u.reputation, missing: Math.max(0, u.reputation - reputation) }));
+    return { personId: id, name, role, reputation, unlocks, next: unlocks.find((u) => !u.unlocked) ?? null };
+  });
+}
+
+export function friendNext(records, n = 3) {
+  return friendView(records).flatMap(({ name, next }) => (next ? [{ ...next, name }] : []))
+    .sort((a, b) => a.missing - b.missing || PEOPLE.findIndex((p) => p.id === a.personId) - PEOPLE.findIndex((p) => p.id === b.personId))
+    .slice(0, n);
+}
+
+export const friendNews = (before, after) => FRIEND_UNLOCKS.filter((u) =>
+  friendRep(before, u.personId) < u.reputation && friendRep(after, u.personId) >= u.reputation);
+
+export function friendRecipeLock(recipeId, records) {
+  const unlock = FRIEND_UNLOCKS.find((u) => u.kind === 'recipe' && !u.existing && u.recipes.includes(recipeId));
+  if (!unlock || friendRep(records, unlock.personId) >= unlock.reputation) return '';
+  return `Rezept ab gemeinsamem Ruf ${unlock.reputation} bei ${personDef(unlock.personId).name}.`;
+}
+
+export function friendHelps(records, help) {
+  const best = new Map();
+  for (const u of FRIEND_UNLOCKS) {
+    if (u.kind === 'help' && u.help === help && friendRep(records, u.personId) >= u.reputation) best.set(u.personId, u);
+  }
+  return [...best.values()];
+}
+
+export const markLimit = (records) => friendHelps(records, 'marks').reduce((n, u) => Math.max(n, u.limit), MARK_LIMIT);
+
+/** Geschenk eines Morgens: Gegenstände oder Saat der Jahreszeit, nach Plan der Person (ganzzahlig, für beide Geräte gleich). */
+function giftOf(unlock, day) {
+  const { seasonIndex, season, dayOfSeason } = calendarOf(day);
+  if (unlock.visit) return dayOfSeason === FABIUS_DAYS[0] + 1 ? unlock.items : null;
+  const offset = PEOPLE.findIndex((p) => p.id === unlock.personId);
+  if ((day + offset) % unlock.every !== 0) return null;
+  if (!unlock.seeds) return unlock.items;
+  const seeds = CROPS.filter((c) => c.seasons.includes(season));
+  if (!seeds.length) return null;
+  return { [seeds[(Math.floor(day / unlock.every) + seasonIndex) % seeds.length].seed]: unlock.seeds };
+}
+
+const bagSorted = (items) => Object.fromEntries(Object.keys(items).sort()
+  .filter((k) => Number.isSafeInteger(items[k]) && items[k] > 0).map((k) => [k, items[k]]));
+
+export const friendshipSystem = Object.freeze({
+  id: 'friendship',
+  run(ctx) {
+    const records = ctx?.state?.records ?? {};
+    const today = records.calendar?.main?.day;
+    if (!Number.isSafeInteger(today)) return null;
+    const last = records.friendHelp?.main?.day;
+    const mark = record('friendHelp', 'main', { day: today });
+    if (!Number.isSafeInteger(last)) return { records: [mark] };
+    if (last >= today) return null;
+    const out = [];
+    // Geschenke in die Versandkiste
+    let delivery = { ...(isObj(records.delivery?.main?.items) ? records.delivery.main.items : {}) };
+    let given = false;
+    for (const unlock of friendHelps(records, 'gift')) {
+      const items = giftOf(unlock, today);
+      for (const [itemId, n] of Object.entries(items ?? {})) {
+        delivery[itemId] = (Number.isSafeInteger(delivery[itemId]) ? delivery[itemId] : 0) + n;
+        given = true;
+      }
+    }
+    if (given) out.push(record('delivery', 'main', { items: bagSorted(delivery) }));
+    // Beete gießen (Rosweth): bepflanzt, nicht reif, nicht tot, heute trocken, auf besätem Beet
+    const beds = friendHelps(records, 'water').reduce((n, u) => n + u.beds, 0);
+    if (beds > 0 && !wetsFields(weatherOf(ctx.state.seed, today))) {
+      const fields = records.field ?? {};
+      const dry = Object.keys(fields).sort().filter((k) => {
+        const f = fields[k];
+        return f?.crop && !f.crop.ripe && !f.crop.dead && f.wet !== today && Array.isArray(f.pos)
+          && ctx.world.getBlock(...f.pos) === 'block.soil_sown';
+      }).slice(0, beds);
+      for (const k of dry) out.push(record('field', k, { ...fields[k], wet: today }));
+    }
+    // Tröge füllen (Ole): die höchste Stufe bestimmt, wie oft
+    for (const unlock of friendHelps(records, 'feed')) {
+      if (today % unlock.every !== 0) continue;
+      const troughs = records.trough ?? {};
+      for (const k of Object.keys(troughs).sort()) {
+        const t = troughs[k];
+        const feed = Number.isSafeInteger(t?.feed) ? t.feed : 0;
+        if (!Array.isArray(t?.pos) || feed >= TROUGH_MAX || ctx.world.getBlock(...t.pos) !== 'block.trough') continue;
+        out.push(record('trough', k, { ...t, feed: Math.min(TROUGH_MAX, feed + unlock.feed) }));
+      }
+    }
+    out.push(mark);
+    return { records: out };
+  },
+});
