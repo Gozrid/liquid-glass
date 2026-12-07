@@ -21,17 +21,19 @@ Entworfen und programmiert von Claude Fable 5.2 (Anthropic) in Claude Code.
 
 **Als App installierbar (PWA).** Menü mit dem Tropfen → „fableOS installieren …“ (oder App Store, Einstellungen, Installieren-Symbol des Browsers). Danach hat fableOS ein eigenes Fenster und Symbol, startet ohne Netz, öffnet Text- und Bilddateien deines Computers, bietet Kurzbefehle am App-Symbol und zeigt ungelesene Mitteilungen als Zähler. Ein Service Worker speichert alles für unterwegs und meldet neue Versionen unter *Einstellungen → Allgemein → Softwareupdate*.
 
-**App Store.** 22 Apps zum Laden – jede wird beim Klick auf „Laden“ wirklich heruntergeladen, läuft danach offline und lässt sich wieder entfernen. Dazu Updates, Datenschutz-Angaben pro App und **Web-Apps**: jede Adresse wird auf Wunsch zur App mit eigenem Symbol und Fenster.
+**App Store.** 23 Apps zum Laden – jede wird beim Klick auf „Laden“ wirklich heruntergeladen, läuft danach offline und lässt sich wieder entfernen. Dazu Updates, Datenschutz-Angaben pro App und **Web-Apps**: jede Adresse wird auf Wunsch zur App mit eigenem Symbol und Fenster.
 
 | Rubrik | Apps |
 | --- | --- |
 | Alltag | Kalender · Erinnerungen · Uhr (Weltuhr, Wecker, Stoppuhr, Timer) · Wetter · Karten |
 | Kreativ | Fotos · Musik (generativer Player) · Kamera · Sprachmemos · Beats · Pixel · Klangschmiede (Soundeffekte) |
-| Spiele | Schach · Sudoku · Minenfeld · Lichtspur · Patience · Sperrzone (3D-Shooter) |
+| Spiele | Schach · Sudoku · Minenfeld · Lichtspur · Patience · Sperrzone (3D-Shooter) · Glimmertal (Koop-Blockwelt für zwei) |
 | Werkzeuge | Tafel (Kanban) · Fokus · Farben |
 | Entwicklung | Code (Editor mit Ausführen in der Sandbox) |
 
 **Sperrzone** ist ein Shooter aus der Ich-Perspektive mit eigenem WebGL2-Renderer (Schatten der Sonne, erzeugte Texturen, Figuren aus Quadern): zwei Karten, sieben Waffen, Team-Deathmatch, Frei für alle und Herrschaft, Bots mit Wegesuche in drei Stufen, Laufbahn mit Rängen – und Mehrspieler für bis zu acht Spieler, die sich über Einladungscodes direkt von Gerät zu Gerät verbinden (WebRTC, kein Server). Ab Sperrzone 2.0 prüfen Mitspieler die Protokollversion des Gastgebers und lehnen eine andere ab; ältere Fassungen kennen diese Prüfung noch nicht – darum spielen alle mit frisch geladener Seite.
+
+**Glimmertal** ist ein Koop-Spiel für genau zwei in einer Welt aus Blöcken, mit eigenem WebGL2-Renderer und einer Simulation, bei der das Gerät der Gastgeberin entscheidet. Nach einer Bruchlandung übernehmen die beiden einen verwilderten Hof, bestellen Felder durch vier Jahreszeiten, kochen, bauen mit über hundert Blockarten und besuchen das Dorf Lindhain mit zwölf Bewohnern, Läden und Festen. Die Geschichte führt in sieben Kapiteln zu den Himmelsinseln, den Wächtern begegnet man friedlich oder im Kampf, und nach dem Abspann geht das Jahr mit Nebengeschichten, Glimmerwesen und einer Wildnis weiter. Die beiden verbinden sich über Einladungscodes direkt von Gerät zu Gerät (WebRTC, kein Server). Jede führt ihren eigenen Spielstand, Welten lassen sich als Datei weitergeben, und nach einem Update öffnen ältere Welten weiter. Bilder, Klänge und Musik entstehen im Code. Geprüft ist Glimmertal bisher mit zwei Chromium-Profilen auf einem Rechner, der Durchlauf auf zwei echten Geräten steht aus.
 
 **Klangschmiede** entwirft Soundeffekte aus Schichten: Oszillatoren, Rauschen, Klicks, Druckstöße, Resonanzen, Saiten und Körner laufen durch Ketten aus Filtern, Hüllkurven, Verzerrung, Echo, Hall und Modulation. Jede Änderung wird sofort im Hintergrund (Web Worker) neu gerechnet, als Wellenform, Spektrogramm und Messwerte gezeigt und auf Wunsch gespielt; dazu Varianten, Würfeln aus 14 Generatoren, Mutieren, Widerrufen, Vergleich mit einem gemerkten Stand und mit einer Referenz. 70 Werksklänge liegen bei. Die **Bibliothek** versammelt die Klänge von fableOS, Sperrzone (alle 114 Rezepte) und zehn weiteren Apps zum Anhören, mit Suche, „Alle abspielen“ und einem Hörprobe-Protokoll (gut / nacharbeiten / Notiz), das sich als Markdown-Bericht kopieren lässt. Ein Rezept von Sperrzone lässt sich als Vorlage öffnen, mit dem Original vergleichen und mit einem Klick ins Spiel einsetzen – das bleibt über einen Neustart erhalten und lässt sich zurücknehmen. Ausgabe als WAV (16/24 Bit, 32 Bit Gleitkomma; 48/44,1/22,05 kHz), alle Varianten als ZIP, Patch (`.klang.json`) oder fertiger Code: ein Rezept für `shooter.js` oder eine Tonfolge für `tone()`. Alle Klänge entstehen im Code – es gibt keine Tondateien.
 
@@ -83,7 +85,7 @@ assets/js/os/           fableOS: Fenster-Manager, Dateisystem, Registry, PWA, Sc
 assets/js/os/shell/     Menüleiste, Dock, Apps-Übersicht, Suche, Mitteilungen, Assistent, Bildschirmschoner
 assets/js/os/apps/      fest eingebaute Apps
 assets/js/os/store/     App Store: catalog/ (Einträge je Rubrik) und apps/ (ein Modul je App; größere Apps mit
-                        Teilen in einem Unterordner, z. B. apps/sfx/ für die Klangschmiede)
+                        Teilen in einem Unterordner, z. B. apps/sfx/ für die Klangschmiede und apps/glimmer/ für Glimmertal)
 .nojekyll               GitHub Pages liefert die Dateien unverändert aus
 ```
 
@@ -148,7 +150,7 @@ Alle Pfade sind relativ, ein Push auf `main` genügt für eine neue Version. Ins
 
 ## Browser
 
-- Entwickelt in Chrome; fableOS samt allen 22 Store-Apps ist zusätzlich automatisiert in WebKit (der Engine von Safari) und Firefox durchgespielt. Die Lichtbrechung an den Rändern von Navigation und Dock nutzt eine Chromium-Funktion; andere Browser zeigen dort Unschärfe.
+- Entwickelt in Chrome; fableOS samt 22 der 23 Store-Apps ist zusätzlich automatisiert in WebKit (der Engine von Safari) und Firefox durchgespielt. Glimmertal ist bisher nur in Chromium geprüft. Die Lichtbrechung an den Rändern von Navigation und Dock nutzt eine Chromium-Funktion; andere Browser zeigen dort Unschärfe.
 - Installieren: Chrome und Edge bieten es direkt an; in Safari über *Ablage → Zum Dock hinzufügen* (Mac) bzw. *Teilen → Zum Home-Bildschirm* (iPhone/iPad). Datei-Handler, Kurzbefehle und der Zähler am Symbol sind Chromium-Funktionen.
 - Die Glastropfen im Hero und im Labor brauchen WebGL2. Ohne WebGL2 erscheint ein statischer Hintergrund.
-- Externe Anfragen gibt es nur auf ausdrücklichen Wunsch: Wetter lädt Daten von open-meteo.com, Karten von openstreetmap.org (Ortssuche über nominatim.openstreetmap.org), „Im Web suchen“ öffnet DuckDuckGo in einem neuen Tab, Web-Apps laden ihre jeweilige Adresse, und Sperrzone fragt beim Eröffnen oder Beitreten einer Mehrspieler-Partie stun.l.google.com, um die Geräte zusammenzubringen (die Partie selbst läuft direkt zwischen den Geräten).
+- Externe Anfragen gibt es nur auf ausdrücklichen Wunsch: Wetter lädt Daten von open-meteo.com, Karten von openstreetmap.org (Ortssuche über nominatim.openstreetmap.org), „Im Web suchen“ öffnet DuckDuckGo in einem neuen Tab, Web-Apps laden ihre jeweilige Adresse, und Sperrzone und Glimmertal fragen beim Eröffnen oder Beitreten einer Partie zu mehreren stun.l.google.com, um die Geräte zusammenzubringen (die Partie selbst läuft direkt zwischen den Geräten).
