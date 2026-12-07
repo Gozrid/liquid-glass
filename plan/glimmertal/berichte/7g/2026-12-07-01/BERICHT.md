@@ -1,20 +1,20 @@
 # 7G · Küche, Werkzeug und Vorkommen · 07.12.2026
 
-Basis `2d6d5c7` auf Branch `glimmer/7g`, danach `glimmer/int` (`9ec3134`) zusammengeführt. Node v26.14.0 auf Darwin arm64, Testserver `http://127.0.0.1:8031`. Vertrag: technik.md 16.5, 11.2, 11.5, Abschnitt 12. [Protokoll der reinen Prüfungen](unit.txt)
+Basis `2d6d5c7` auf Branch `glimmer/7g`, danach `glimmer/int` zweimal zusammengeführt, zuletzt `48998d0` (7W, 6P, main mit Version 0.95, Protokoll 8, Generator 2). Node v26.14.0 auf Darwin arm64, Testserver `http://127.0.0.1:8031`. Vertrag: technik.md 16.5, 11.2, 11.5, Abschnitt 12. [Protokoll der reinen Prüfungen](unit.txt)
 
 ## Ergebnis in Zahlen
 
 - **Gerichte:** 40 (16 bisherige, 24 neue aus dem Erntegut des Basis-Commits). 12 davon tragen eine Stärke: je 4 Tempo, Licht, Ausdauer.
 - **Werkzeuge:** 16 statt 8. Spitzhacke und Axt in vier Stufen, Glimmerhacke und Glimmerkanne sind jetzt herstellbar.
 - **Gegenstände:** 103 statt 70 (8 Werkzeuge, Glimmerbarren, 24 Gerichte). **Rezepte:** 82 statt 46.
-- **Reine Prüfungen:** 586 Tests, 581 bestanden, 5 rot. Die 5 roten sind auf `glimmer/int` ohne 7G genauso rot (571 Tests, 566 bestanden, gleiche 5 Tests mit gleicher Meldung), siehe „Nicht von 7G“. Vor dem Zusammenführen: 563 von 563 grün.
-- **Browser:** siehe Abschnitt Browserläufe.
+- **Reine Prüfungen:** 649 von 649 grün auf dem zusammengeführten Stand (`glimmer/int` `48998d0` allein: 634 von 634, dazu die 15 Tests aus `7g.test.mjs`).
+- **Browser:** 9 Tore, 531 von 531 Prüfpunkten grün, siehe Browserläufe.
 
 ## Dateien
 
 | Datei | `parts`-Pfad | Änderung |
 | --- | --- | --- |
-| `content/recipes.js` | `glimmer/content/recipes.js` | 7G-Blöcke: `TOOLS` + Spitzhacke/Axt, `DISHES` (Gerichtstabelle), `BUFF_KINDS`, `BUFF_NAME`, `buffOf`, `GOODS` + Werkzeuge, Glimmerbarren, Gerichte, `RECIPES` + Werkzeugkette, Planken an der Werkbank, Gerichte, `SHOPS` + Angebote bei Brannik, Jorin, Fabius, `DIG`, `digCost`, `effort`, `STAMINA_FACTOR` |
+| `content/recipes.js` | `glimmer/content/recipes.js` | 7G-Blöcke (Himmelsstein aus 7W in `DIG` eingetragen): `TOOLS` + Spitzhacke/Axt, `DISHES` (Gerichtstabelle), `BUFF_KINDS`, `BUFF_NAME`, `buffOf`, `GOODS` + Werkzeuge, Glimmerbarren, Gerichte, `RECIPES` + Werkzeugkette, Planken an der Werkbank, Gerichte, `SHOPS` + Angebote bei Brannik, Jorin, Fabius, `DIG`, `digCost`, `effort`, `STAMINA_FACTOR` |
 | `content/items.js` | – | unverändert (nimmt `GOODS` wie bisher auf) |
 | `sim/crafting.js` | `glimmer/sim/crafting.js` | `food.eat` mit Tisch und Stärke, `tableOf`, `buffLight`, `BUFF_LIGHT`, `TABLE`, `buffOf` weitergereicht |
 | `sim/building.js` | `glimmer/sim/building.js` | nur `block.remove`: Kraft nach `DIG`, `digEnergy`, private Hilfe `placedCell`. Neue Importe `spend` (sim/clock.js) und `buffOf, digCost` (content/recipes.js) |
@@ -117,7 +117,7 @@ Die Tabelle `DISHES` am Ende der Gerichtsliste erzeugt Gegenstand und Rezept aus
 - **Ziegel.** Die Schmiede braucht 4 Ziegel. Generator 1 liefert nur Gras und Stein, Erde gibt es nur in den Ortsauflagen. Brannik verkauft deshalb Ziegel (12).
 - **Planken.** Neues Rezept an der Werkbank: 1 Stammholz → 6 Planken (von Hand weiterhin 4).
 - **Keine Verkaufsschleife.** Kaufpreise liegen über dem Verkaufswert der Erzeugnisse (2 Kupfererz 36 > Kupferbarren 30, 2 Eisenerz 64 > 55, 2 Glimmererz 240 > Glimmerbarren 150).
-- **Kennungen für 7W.** Stammholz ist der vorhandene Block `block.log` („Stamm“, seit 11.1, Stil `log`), Eisenerz der vorhandene Block `block.ore_iron`. Ich habe deshalb keine neuen Gegenstände angelegt. Wenn 7W eigene Stamm- oder Erzblöcke einführt, braucht jeder davon eine Zeile in `DIG` und, falls er beim Abbauen nicht sich selbst liefern soll, eine Absprache mit `block.remove`. Am einfachsten verwendet 7W `block.log`, `block.ore_copper`, `block.ore_iron`, `block.ore_glimmer`.
+- **Kennungen für 7W.** Stammholz ist der vorhandene Block `block.log` („Stamm“, seit 11.1, Stil `log`), Eisenerz der vorhandene Block `block.ore_iron`. Ich habe deshalb keine neuen Gegenstände angelegt. Nach dem Zusammenführen mit 7W geprüft: Generator 2 (`world/features.js`) setzt genau `block.log`, `block.ore_copper`, `block.ore_iron` und `block.ore_glimmer`, es braucht also keine weiteren Kennungen. Von den neuen 7W-Blöcken kostet nur der Himmelsstein (gewachsener Fels der Himmelsinseln) Kraft wie Stein. Formerstein, Wildpflanzen, Wolken und Kronenlaub bleiben frei bzw. sind nicht abbaubar.
 
 ## Graben kostet Kraft
 
@@ -132,8 +132,9 @@ Kraft je Block, Werte in Vierteln:
 | Eisenerz | Spitzhacke | 4 | 2 | 1,5 | 1 | 0,5 |
 | Glimmererz | Spitzhacke | 5 | 3 | 2 | 1,5 | 1 |
 | Stammholz | Axt | 2 | 1 | 0,75 | 0,5 | 0,25 |
+| Himmelsstein (7W) | Spitzhacke | 2 | 1 | 0,75 | 0,5 | 0,25 |
 
-Frei bleiben Laub, alle Baustoffe und Möbel (Planke, Bruchstein, Ziegel, Glas, Zaun, Stationen, Tisch …) und jeder Block, der aus einer Spieleränderung stammt (`world.edits()`: gesetzt, über Bauvorschlag, Gabe oder Blaupause). Gesetzter Stein oder gesetztes Erz an einer gegrabenen Stelle kostet also nichts mehr. Ohne Kraft lehnt `block.remove` mit `no_energy` ab, nichts ändert sich außer `lastActions`. Prüfreihenfolge: `out_of_bounds` · `out_of_reach` · `nothing_there` · `not_breakable` · `chest_not_empty` · `no_energy`.
+Frei bleiben Laub, Wildpflanzen und Ruinen aus 7W (Formerstein), alle Baustoffe und Möbel (Planke, Bruchstein, Ziegel, Glas, Zaun, Stationen, Tisch …) und jeder Block, der aus einer Spieleränderung stammt (`world.edits()`: gesetzt, über Bauvorschlag, Gabe oder Blaupause). Gesetzter Stein oder gesetztes Erz an einer gegrabenen Stelle kostet also nichts mehr. Ohne Kraft lehnt `block.remove` mit `no_energy` ab, nichts ändert sich außer `lastActions`. Prüfreihenfolge: `out_of_bounds` · `out_of_reach` · `nothing_there` · `not_breakable` · `chest_not_empty` · `no_energy`.
 
 **Begründung.** 100 Kraft am Morgen, ein Beet kostet mit der Holzhacke 4 (Hacken 3, Gießen 1).
 
@@ -168,7 +169,23 @@ Keine Ablehnung, keine Zwangspause. Auch ohne beide Mahlzeiten reicht der Tag: v
 
 ## Browserläufe
 
-BROWSER
+Alle Läufe kopflos und stumm über `tests/sperre.py`, Server `python3 -m http.server 8031 --bind 127.0.0.1` auf der Arbeitskopie, Stand nach dem Zusammenführen mit `48998d0` (Commit `a00c6c3`). Die Laufordner fremder Tore heißen `<datum>-7g-<nr>`.
+
+| Tor | Ergebnis | Laufordner |
+| --- | --- | --- |
+| 0e (Graben und Setzen zu zweit) | 76 von 76 | [0e/2026-12-07-7g-02](../../0e/2026-12-07-7g-02/) |
+| 1k | 82 von 82 | [1k/2026-12-07-7g-02](../../1k/2026-12-07-7g-02/) |
+| 2i-hof (Hofjahr mit Graben) | 188 von 188 | [3i-hof/2026-12-07-7g-02](../../3i-hof/2026-12-07-7g-02/) |
+| 2i-wasser | 36 von 36 | [2i-wasser/2026-12-07-7g-02](../../2i-wasser/2026-12-07-7g-02/) |
+| 4i | 16 von 16 | [4i-store/2026-12-07-7g-02](../../4i-store/2026-12-07-7g-02/) |
+| 5i | 7 von 7 | [5i-store/2026-12-07-7g-02](../../5i-store/2026-12-07-7g-02/) |
+| 1i-abnahme | 92 von 92 | [1i-abnahme/2026-12-07-7g-01](../../1i-abnahme/2026-12-07-7g-01/) |
+| 2u-symbole (103 Symbole) | 25 von 25 | [2u-symbole/2026-12-07-7g-01](../../2u-symbole/2026-12-07-7g-01/) |
+| 3i-dorf (Läden) | 9 von 9 | [3i-dorf/2026-12-07-7g-01](../../3i-dorf/2026-12-07-7g-01/) |
+
+Keine Figur blieb aus Kraftmangel stehen. In der Symbolübersicht (`uebersicht.jpg`) sind Spitzhacke, Axt und Becher auf hellem und dunklem Grund klar zu unterscheiden.
+
+Ältere Läufe vor dem zweiten Zusammenführen (Stand `9ec3134`): 0e, 1k, 2i-hof und 2i-wasser in den Ordnern `…-7g-01`, dort 2i-wasser 35 von 36 (Wasserquellenzahl) und 4i 11 von 12 (Fadenwettlauf `'locked' !== null`), 5i abgebrochen durch die Nutzungsgrenze. Beide Fehler kamen aus dem Basisstand und sind mit `e996192` behoben.
 
 ## Für die Integration
 
@@ -202,7 +219,7 @@ BROWSER
 
 ## Nicht von 7G
 
-Auf `glimmer/int` (`9ec3134`) sind ohne 7G dieselben 5 reinen Prüfungen rot, mit denselben Meldungen: `5i.test.mjs` „Musterwelt Lindhain 0.9: Inhaltsstand 4 …“ und „… Gatter offen, Erz abgebaut …“, `5p.test.mjs` „Bebauter 0.8-Hof findet … See-Standort“, „Die Kapitel sind in Reihenfolge verfügbar …“ und „Neue Standardhöfe und Hofentwürfe …“ (Kapitelliste enthält jetzt `finale`, `folgejahr`). Sie gehören zur Zusammenführung von 6FIN.
+Die 5 roten reinen Prüfungen des ersten Zusammenführens (`9ec3134`: `5i`, `5p`) sind auf `48998d0` behoben, alle 649 sind grün. Die beiden Ausfälle der Browserläufe vor dem zweiten Zusammenführen (`2i-wasser` 35 von 36 wegen Wasserquellenzahl, `4i` Fadenwettlauf `'locked' !== null`) stammten aus dem Basisstand und sind auf main mit `e996192` behoben, siehe Browserläufe.
 
 ## Nicht geprüft
 
