@@ -1,0 +1,301 @@
+{
+  "address": "http://127.0.0.1:8036",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i",
+  "node": "v26.14.0",
+  "platform": "darwin arm64",
+  "connections": [
+    394
+  ],
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.498094549293526,
+        20,
+        -19.377580768343517
+      ],
+      "points": 6,
+      "ms": 14262
+    },
+    {
+      "role": "guest",
+      "goal": [
+        23.5,
+        20,
+        -20.5
+      ],
+      "pos": [
+        23.499599455848365,
+        20,
+        -19.381705521943044
+      ],
+      "points": 2,
+      "ms": 16471
+    },
+    {
+      "role": "host",
+      "goal": [
+        26.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        26.501241997687174,
+        20,
+        -24.26619749492978
+      ],
+      "points": 4,
+      "ms": 2592
+    },
+    {
+      "role": "guest",
+      "goal": [
+        28.5,
+        20,
+        -24.5
+      ],
+      "pos": [
+        28.500596597170343,
+        20,
+        -24.467591870817635
+      ],
+      "points": 4,
+      "ms": 5999
+    },
+    {
+      "role": "host",
+      "goal": [
+        48.5,
+        48,
+        -53.5
+      ],
+      "pos": [
+        48.50007895083089,
+        48,
+        -53.36495659148656
+      ],
+      "points": 11,
+      "ms": 9453
+    },
+    {
+      "role": "guest",
+      "goal": [
+        48.5,
+        48,
+        -25.5
+      ],
+      "pos": [
+        48.50003704147215,
+        48,
+        -25.635010974390752
+      ],
+      "points": 11,
+      "ms": 15870
+    },
+    {
+      "role": "host",
+      "goal": [
+        61.5,
+        49,
+        -39.5
+      ],
+      "pos": [
+        61.31031807956927,
+        49,
+        -39.548282376094654
+      ],
+      "points": 16,
+      "ms": 9630
+    },
+    {
+      "role": "guest",
+      "goal": [
+        60.5,
+        49,
+        -38.5
+      ],
+      "pos": [
+        60.35446873310993,
+        49,
+        -38.49985551100831
+      ],
+      "points": 17,
+      "ms": 19024
+    },
+    {
+      "role": "host",
+      "goal": [
+        62.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        62.4998017974215,
+        53,
+        -49.204998454211946
+      ],
+      "points": 6,
+      "ms": 4061
+    },
+    {
+      "role": "guest",
+      "goal": [
+        61.5,
+        53,
+        -49.5
+      ],
+      "pos": [
+        61.49476730511202,
+        53,
+        -49.20506787778233
+      ],
+      "points": 7,
+      "ms": 8308
+    },
+    {
+      "role": "host",
+      "goal": [
+        30.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        30.506785761080227,
+        45,
+        -39.61762134354824
+      ],
+      "points": 29,
+      "ms": 17359
+    },
+    {
+      "role": "guest",
+      "goal": [
+        32.5,
+        45,
+        -39.5
+      ],
+      "pos": [
+        32.5077870039173,
+        45,
+        -39.595614202228056
+      ],
+      "points": 29,
+      "ms": 30394
+    },
+    {
+      "role": "host",
+      "goal": [
+        19.5,
+        20,
+        8.5
+      ],
+      "pos": [
+        19.59142116597663,
+        20,
+        8.259314255152734
+      ],
+      "points": 9,
+      "ms": 12061
+    },
+    {
+      "role": "guest",
+      "goal": [
+        16.5,
+        20,
+        8.5
+      ],
+      "pos": [
+        16.500023616924416,
+        20,
+        8.31998053139059
+      ],
+      "points": 20,
+      "ms": 28856
+    }
+  ],
+  "heads": [
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 78,
+      "hash": "d07527b81702097c65d08cf30fc158366af719209fb943ac8b3b8289669b01be"
+    },
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 98,
+      "hash": "1699c6387a8bdbe09413e540ed24c3146e3b51015d24c8270a84c411f5f24a8c"
+    }
+  ],
+  "stations": {
+    "store": {
+      "version": "0.95",
+      "files": 91
+    },
+    "friedlich": {
+      "head": {
+        "worldId": "w-3m3g641k1d466g",
+        "rev": 98,
+        "hash": "1699c6387a8bdbe09413e540ed24c3146e3b51015d24c8270a84c411f5f24a8c"
+      },
+      "pages": [
+        "title",
+        "station-prolog",
+        "station-altwald",
+        "station-spiegelsee",
+        "station-kammgebirge",
+        "station-daemmermoor",
+        "station-finale",
+        "figures",
+        "people",
+        "thanks"
+      ],
+      "progress": {
+        "finale": {
+          "done": [
+            "start",
+            "ballon",
+            "aufstieg",
+            "inseln",
+            "krone",
+            "vereint",
+            "gabe",
+            "abspann"
+          ],
+          "step": "frei"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "freiform": {
+          "from": "finale"
+        },
+        "crown": [
+          "block.crown_glow"
+        ],
+        "walls": [
+          "block.air"
+        ]
+      }
+    }
+  },
+  "chromium": "159.0.8154.6",
+  "error": "AssertionError [ERR_ASSERTION]: Gabe abgelegt\n    at freeform (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i/plan/glimmertal/tests/browser/6i.mjs:416:10)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/6i/plan/glimmertal/tests/browser/6i.mjs:517:17",
+  "shots": [
+    "01-store.png",
+    "friedlich-01-ballonwiese.png",
+    "friedlich-02-landekorb.png",
+    "friedlich-03-harfe.png",
+    "friedlich-04-waechter.png",
+    "friedlich-05-krone.png",
+    "friedlich-06-abspann.png",
+    "friedlich-07-abspann-leute.png",
+    "freiform-01-bauwerk.png",
+    "freiform-02-benennen.png",
+    "freiform-03-vorlage.png"
+  ]
+}

@@ -413,7 +413,8 @@ async function freeform(pair) {
     assert.equal(items[S], start[S] - 4, 'Steine: zwei gebaut, zwei gesetzt');
   }
   await chooseGift(a, 'freiform');
-  assert.ok(!await strip.isVisible(), 'Gabe abgelegt');
+  // Die HUD-Zeile folgt erst mit dem nächsten Bild
+  assert.ok(await strip.waitFor({ state: 'hidden', timeout: 8000 }).then(() => true, () => false), 'Gabe abgelegt');
   await lookAt(a, [ox + 3, 20.5, oz + 1]);
   await settled(a);
   await shot(a, 'freiform-04-gesetzt');
