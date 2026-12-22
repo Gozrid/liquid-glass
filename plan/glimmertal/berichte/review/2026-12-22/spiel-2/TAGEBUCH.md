@@ -61,3 +61,22 @@
 - Kochen: Möhrensuppe, Puffer, Omelett. Beide am selben Tisch gegessen. Es kommt keine Meldung, dass gemeinsam essen etwas bringt. Wir haben es nicht gemerkt. Bei fast voller Kraft wird das Essen ohne Rückfrage verbraucht.
 - In der engen Stube steht die Kamera hinter der Figur voll in der anderen Spielerin. V (Ich-Sicht) hilft, muss man aber kennen.
 - **[Hilfe]** Vier Nachmittage vorgestellt, zusammen 21 min Menschenzeit.
+
+## Tag 9 bis 14 (Ende Frühling): Blütenfest, Wolle, durchgemachte Nacht
+
+- Drei Schafe geben alle vier Tage je 2 Wolle, daraus wird 1 Stoff, Jorin zahlt 170. Selma und Mira freuen sich über Stoff. Geschenk-Antworten sind herzig („Für das Rathausfenster, danke, Mara!“).
+- Bis Tag 12 sind fast alle bei Ruf 7 bis 12. Damit ist so gut wie jede Freundschaft fertig freigeschaltet, zwei Wochen nach der Landung.
+- Fest: Nichts im Bild, in der Morgenkarte oder im Tagebuch kündigt es an. Ich wusste es nur aus dem Code (12. Tag, 11 bis 17 Uhr), ohne den wären wir vorbeigelaufen. Alle zwölf stehen im Nebel auf dem Platz, das sieht wunderbar aus. Dann: bei irgendwem auf „Mitfeiern“ tippen, überall +1 Ruf, fertig. Kein Schmuck am Brunnen, keine Musik-, Spiel- oder Tanzszene. Lina hat gedrückt, bei Mara steht danach „Ihr habt bereits mitgefeiert“ (Bild 03-bluetenfest).
+- Tag 13 absichtlich nicht gegossen und wach geblieben: Um 23:40 und 1:44 keine Warnung. Um 2 Uhr plötzlich Morgen, 60 statt 100 Energie, „Die Nacht durchgemacht, heute geht es müde los“. Mild und fair. Eine Vorwarnung fehlt.
+- Geld 353 → 959 (Erbsen, Kartoffeln, ein Stoff).
+
+## Tag 15 bis 17 (Anfang Sommer): Jahreszeitenwechsel, Kapitel 3 „Herz aus Stein“, Kuh
+
+- Morgens am 1. Sommer liegt das ganze Frühlingsbeet braun da. Am Abend vorher sagt das niemand. Selbst schuld, aber ein Satz von Rosweth hätte gereicht. Neue Saat: Mais, Tomaten, Sonnenblumen, Weizen. Geld 959 → 34, davon 600 für die Kuh.
+- Kuh am Trog: „Hier ist kein Platz mehr frei.“ Höchstens vier Tiere je Trog, das erfährt man erst, wenn die Kuh schon bezahlt ist. Zweiter Trog hilft.
+- Leerer Trog sieht genauso randvoll aus wie ein gefüllter (Bild 05). Wir haben die Kuh einen Tag lang nicht gefüttert, weil Stroh drin zu liegen schien. „Füttern“ kippt außerdem alles auf einmal in einen Trog.
+- Kapitel 3 am 1. Sommer: Eingang mit Winde und Tor im Berg, Laternen, Steinwächter mit Hörnern. Der Raum macht viel her. Ablauf wie immer: Stationen im Tagebuch bestätigen, Frage mit zwei Antworten (Belasten/Entlasten), „Zustimmen“. Unter fünf Minuten. Sobald man zustimmt, ist der Wächter schlagartig weg und das nächste Kapitel steht da.
+- Steinruf ausprobiert: Block hoch, Block runter. Für uns zwei gut zu verstehen, aber: Man muss ihn im Tagebuch einschalten und dort wieder ablegen. Solange er an ist, verschwinden alle anderen Hinweise („Füttern“, „Ernten“) vom Bild, auch am nächsten Tag noch. Der Hinweis nennt nur Rechtsklick. Zielt man auf eine Kiste, sagt das Spiel „Hier geht kein Beet“. Hä?
+- Strohhut: liegt im Inventar unter „Material“, antippen bewirkt nichts. Aufsetzen geht nur über Menü › „Figur gestalten“. Dort lagen als Überraschung auch Blattkranz, Muschelkette und Grubenlampe aus den Kapiteln. Hübsch! Nur hat uns das nie jemand gesagt.
+- Tablet hochkant: Alles passt, Anzeigen und Tasten liegen sauber. Fast schöner als quer.
+- Regen am 2. Sommer gießt wieder für uns. Geld 34 → 591 (zwei Glimmerbarren machen 300 davon aus).
