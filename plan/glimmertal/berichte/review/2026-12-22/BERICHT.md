@@ -1,6 +1,6 @@
 # Glimmertal 1.0 · Review vom 22.12.2026
 
-**Zwischenstand.** Offen sind `spiel-2` und der Abschluss von `spiel-1`, danach startet `spass`. Zahlen, Themen und Reihenfolge ändern sich noch.
+**Zwischenstand.** Offen ist `spiel-2`, danach startet `spass`. Zahlen, Themen und Reihenfolge ändern sich noch.
 
 Dies ist das Gesamtdokument. Es fasst die Bereichsberichte zusammen, führt Doppeltes unter einem Thema zusammen und verweist je Befund auf Schritte, Fundstelle und Beleg. Geprüft ist `main` ab `2d88dda` (Store 1.0, Protokoll 9, Inhaltsstand 5). Alle Zeilenangaben gelten für diesen Stand, also vor dem Merge des Vollbildmodus (1.0.1). Am Spielcode wurde nichts geändert.
 
@@ -23,10 +23,10 @@ Die Technik trägt: Regeln, Abgleich, Welterzeugung, Licht und Speicherkern hiel
 | bild-ton | 0 | 2 | 6 | 7 | [bild-ton](bild-ton/BERICHT.md) |
 | bedienung | 0 | 5 | 7 | 7 | [bedienung](bedienung/BERICHT.md) |
 | gesamt | 0 | 3 | 8 | 4 | [gesamt](gesamt/BERICHT.md) |
-| spiel-1 | 0 | 10 | 7 | 4 | [spiel-1](spiel-1/BERICHT.md) |
+| spiel-1 | 0 | 11 | 10 | 7 | [spiel-1](spiel-1/BERICHT.md) |
 | spiel-2 | – | – | – | – | läuft noch |
 | spass | – | – | – | – | läuft noch |
-| **Summe, mit Doppelten** | **1** | **37** | **63** | **46** | |
+| **Summe, mit Doppelten** | **1** | **38** | **66** | **49** | |
 <!-- /zahlen -->
 
 ## Themen
@@ -56,7 +56,7 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 - Nach dem Drehen des iPads auf hoch liegen Aktionsflächen außerhalb des Bildes: [BED-01](bedienung/BERICHT.md#bed-01--nach-dem-drehen-des-ipads-liegen-abbauen-setzen-springen-und-menü-außerhalb-des-bildes)
 - Ungesicherte Arbeit geht verloren, im Baumeister über „Testwelt“ und im Figuren-Editor beim Sichern der anderen: [BED-05](bedienung/BERICHT.md#bed-05--testwelt-im-baumeister-wirft-ungesicherte-änderungen-ohne-warnung-weg), [BED-08](bedienung/BERICHT.md#bed-08--sichert-die-andere-schließen-sich-bei-der-gastgeberin-figuren-editor-und-tafeln)
 - Bei offenem Menü läuft die Figur weiter, Q öffnet Tafeln dahinter: [SP1-06](spiel-1/BERICHT.md#sp1-06--bei-offenem-menü-läuft-die-figur-weiter-q-öffnet-tafeln-dahinter-und-esc-schließt-das-menü-nicht), [BED-06](bedienung/BERICHT.md#bed-06--das-spielmenü-ist-nur-halb-offen-esc-schließt-es-nicht-und-die-figur-läuft-weiter)
-- Meldungen nennen den falschen Grund: [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü), [GESCH-10](geschichte/BERICHT.md#gesch-10--mehrere-ablehnungen-im-tagebuch-nennen-den-falschen-grund), [SP1-03](spiel-1/BERICHT.md#sp1-03--wer-beim-wächter-zweimal-schlägt-liest-noch-nicht-so-weit--schau-morgen-wieder), [SP1-04](spiel-1/BERICHT.md#sp1-04--zu-weit-weg-obwohl-man-genau-richtig-steht-gemeint-ist-die-mitspielerin), [SP1-17](spiel-1/BERICHT.md#sp1-17--der-steinruf-antwortet-mit-sätzen-über-beete)
+- Meldungen nennen den falschen Grund: [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü), [GESCH-10](geschichte/BERICHT.md#gesch-10--mehrere-ablehnungen-im-tagebuch-nennen-den-falschen-grund), [SP1-03](spiel-1/BERICHT.md#sp1-03--wer-beim-wächter-zweimal-schlägt-liest-noch-nicht-so-weit--schau-morgen-wieder), [SP1-04](spiel-1/BERICHT.md#sp1-04--zu-weit-weg-obwohl-man-genau-richtig-steht-gemeint-ist-die-mitspielerin), [SP1-17](spiel-1/BERICHT.md#sp1-17--der-steinruf-antwortet-mit-sätzen-über-beete), [SP1-23](spiel-1/BERICHT.md#sp1-23--dieser-kapitelschritt-ist-noch-gesperrt-wenn-nur-die-mitspielerin-fehlt)
 - Der Figuren-Editor wird nie angeboten, das Tagebuch nennt keine Namen: [SP1-21](spiel-1/BERICHT.md#sp1-21--der-figuren-editor-wird-nie-angeboten), [SP1-20](spiel-1/BERICHT.md#sp1-20--das-tagebuch-schreibt-du-und-andere-figur-obwohl-beide-namen-haben), [GES-12](gesamt/BERICHT.md#ges-12--das-tagebuch-kennt-die-namen-der-beiden-nicht-und-gibt-einen-falschen-hinweis), [GESCH-22](geschichte/BERICHT.md#gesch-22--das-tagebuch-nennt-die-partnerin-andere-figur)
 
 ### 3 · Die Geschichte erzählt zu wenig
@@ -65,6 +65,8 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 - Geschriebene Texte erscheinen nicht, neue Gaben kommen ohne Meldung: [GESCH-02](geschichte/BERICHT.md#gesch-02--auflösung-und-wegweiser-am-ende-jedes-kapitels-erscheinen-nicht-auf-dem-spielbildschirm), [SP1-11](spiel-1/BERICHT.md#sp1-11--neue-gaben-kommen-ohne-ein-wort-außer-dem-formstab)
 - Figuren und Dorf nehmen an den Kapiteln nicht teil: [GESCH-05](geschichte/BERICHT.md#gesch-05--die-kapitel-sind-anweisungen-ohne-figuren-und-das-dorf-bemerkt-sie-nicht), [SP1-15](spiel-1/BERICHT.md#sp1-15--die-leute-die-uns-losschicken-wissen-nichts-davon)
 - Der Prolog erzählt, was nicht zu sehen ist: [SP1-05](spiel-1/BERICHT.md#sp1-05--der-prolog-wird-weggeklickt-nicht-erlebt), [GES-14](gesamt/BERICHT.md#ges-14--der-prolog-erzählt-ereignisse-die-nicht-stattfinden)
+- Ballonfahrt und Lichtstrom im Finale sind nicht zu sehen, der Abspann verdeckt den letzten Schritt (im Cutscene-Plan vorgesehen): [SP1-22](spiel-1/BERICHT.md#sp1-22--ballonfahrt-und-lichtstrom-die-beiden-höhepunkte-des-finales-sieht-man-nicht)
+- Das Blütenfest feiert an einem Brunnen, den es nicht gibt (auch der Cutscene-Plan setzt ihn voraus): [SP1-25](spiel-1/BERICHT.md#sp1-25--das-blütenfest-feiert-an-einem-brunnen-den-es-auf-dem-platz-nicht-gibt)
 - Bewohner wiederholen nach ihrem Auftrag einen einzigen Satz: [GESCH-04](geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz), [GES-05](gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz), [SP1-16](spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht)
 
 ### 4 · Rätsel und Zusammenspiel
@@ -83,7 +85,7 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 
 ### 6 · Hof und Wirtschaft
 
-- Der Wanderstab ist eine unbegrenzte Geldquelle: [HOF-01](hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle)
+- Der Wanderstab ist eine unbegrenzte Geldquelle: [HOF-01](hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle), dazu bringt früh abgebautes Glimmererz mehr als der ganze Hof: [SP1-24](spiel-1/BERICHT.md#sp1-24--glimmererz-macht-den-hof-wirtschaftlich-überflüssig)
 - Vor dem Saatkauf fehlen Jahreszeit und Wachsdauer: [HOF-02](hof/BERICHT.md#hof-02--vor-dem-kauf-steht-nirgends-wann-eine-saat-wächst-und-wie-lange), dazu [HOF-07](hof/BERICHT.md#hof-07--heddas-saat-der-jahreszeit-ist-vor-dem-finale-oft-nicht-säbar)
 - Das Finale verlangt zwei Stoff ohne Vorwarnung: [GES-04](gesamt/BERICHT.md#ges-04--vor-dem-finale-steht-unangekündigt-eine-hürde-aus-zwei-stoff), [SP1-19](spiel-1/BERICHT.md#sp1-19--das-finale-verlangt-zwei-stoff-und-sagt-nicht-woher), [GESCH-11](geschichte/BERICHT.md#gesch-11--beim-ballon-reichen-zwei-stoff-nicht-wenn-jede-einen-trägt)
 - 24 Pflanzen lassen sich nur verkaufen: [HOF-09](hof/BERICHT.md#hof-09--die-24-neuen-pflanzen-kann-man-nur-verkaufen), [GES-07](gesamt/BERICHT.md#ges-07--24-von-40-pflanzen-kann-man-nur-verkaufen)
@@ -122,7 +124,7 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | --- | --- |
 | [NETZ-01](netz/BERICHT.md#netz-01--über-zwei-internetanschlüsse-verfällt-der-antwortcode-nach-rund-15-sekunden) | Über zwei Internetanschlüsse verfällt der Antwortcode nach rund 15 Sekunden |
 
-### hoch (37)
+### hoch (38)
 
 | Befund | Aussage |
 | --- | --- |
@@ -163,8 +165,9 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP1-14](spiel-1/BERICHT.md#sp1-14--vier-kapitel-in-anderthalb-spieltagen-die-geschichte-ist-nach-zwanzig-minuten-fast-vorbei) | Vier Kapitel in anderthalb Spieltagen: Die Geschichte ist nach zwanzig Minuten fast vorbei |
 | [SP1-15](spiel-1/BERICHT.md#sp1-15--die-leute-die-uns-losschicken-wissen-nichts-davon) | Die Leute, die uns losschicken, wissen nichts davon |
 | [SP1-19](spiel-1/BERICHT.md#sp1-19--das-finale-verlangt-zwei-stoff-und-sagt-nicht-woher) | Das Finale verlangt zwei Stoff und sagt nicht, woher |
+| [SP1-22](spiel-1/BERICHT.md#sp1-22--ballonfahrt-und-lichtstrom-die-beiden-höhepunkte-des-finales-sieht-man-nicht) | Ballonfahrt und Lichtstrom, die beiden Höhepunkte des Finales, sieht man nicht |
 
-### mittel (63)
+### mittel (66)
 
 | Befund | Aussage |
 | --- | --- |
@@ -231,8 +234,11 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP1-16](spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht) | „Reden“ wiederholt nur den Satz, der schon dasteht |
 | [SP1-18](spiel-1/BERICHT.md#sp1-18--in-engen-räumen-füllt-die-andere-figur-das-ganze-bild) | In engen Räumen füllt die andere Figur das ganze Bild |
 | [SP1-21](spiel-1/BERICHT.md#sp1-21--der-figuren-editor-wird-nie-angeboten) | Der Figuren-Editor wird nie angeboten |
+| [SP1-23](spiel-1/BERICHT.md#sp1-23--dieser-kapitelschritt-ist-noch-gesperrt-wenn-nur-die-mitspielerin-fehlt) | „Dieser Kapitelschritt ist noch gesperrt“, wenn nur die Mitspielerin fehlt |
+| [SP1-24](spiel-1/BERICHT.md#sp1-24--glimmererz-macht-den-hof-wirtschaftlich-überflüssig) | Glimmererz macht den Hof wirtschaftlich überflüssig |
+| [SP1-25](spiel-1/BERICHT.md#sp1-25--das-blütenfest-feiert-an-einem-brunnen-den-es-auf-dem-platz-nicht-gibt) | Das Blütenfest feiert an einem Brunnen, den es auf dem Platz nicht gibt |
 
-### niedrig (46)
+### niedrig (49)
 
 | Befund | Aussage |
 | --- | --- |
@@ -282,4 +288,7 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP1-13](spiel-1/BERICHT.md#sp1-13--eine-gefallene-steht-im-bild-aufrecht) | Eine Gefallene steht im Bild aufrecht |
 | [SP1-17](spiel-1/BERICHT.md#sp1-17--der-steinruf-antwortet-mit-sätzen-über-beete) | Der Steinruf antwortet mit Sätzen über Beete |
 | [SP1-20](spiel-1/BERICHT.md#sp1-20--das-tagebuch-schreibt-du-und-andere-figur-obwohl-beide-namen-haben) | Das Tagebuch schreibt „Du“ und „Andere Figur“, obwohl beide Namen haben |
+| [SP1-26](spiel-1/BERICHT.md#sp1-26--das-herz-der-krone-ist-ein-holzklotz-den-man-abbauen-kann-und-der-wegweiser-zeigt-daneben) | Das „Herz der Krone“ ist ein Holzklotz, den man abbauen kann, und der Wegweiser zeigt daneben |
+| [SP1-27](spiel-1/BERICHT.md#sp1-27--stoff-gegen-salat-zwei-aufträge-zahlen-einen-bruchteil-ihres-einsatzes) | Stoff gegen Salat: zwei Aufträge zahlen einen Bruchteil ihres Einsatzes |
+| [SP1-28](spiel-1/BERICHT.md#sp1-28--wesen-beißen-während-man-das-tagebuch-liest) | Wesen beißen, während man das Tagebuch liest |
 <!-- /register -->
