@@ -1,0 +1,24 @@
+item.crop.marigold | Geschenk Hedda; Geschenk Anselm; Auftrag Anselm ×2 (gibt 2 item.honey) | Rezepte: marigold_soup,golden_tea | Feld: crop.marigold spring,summer
+block.plank | Auftrag Hedda ×4 (gibt 3 item.seed.potato); Nebengeschichte Hedda ×6; Auftrag Ole ×3 (gibt 2 item.crop.potato); Auftrag Jorin ×2 (gibt 1 item.food.potato_pancake) | Rezepte: – | Feld: –
+item.ingot.iron | Geschenk Brannik; Nebengeschichte Brannik ×2 | Rezepte: – | Feld: –
+item.ingot.copper | Auftrag Brannik ×2 (gibt 1 item.ingot.iron) | Rezepte: – | Feld: –
+block.ore_glimmer | Nebengeschichte Brannik ×1 | Rezepte: – | Feld: –
+item.honey | Geschenk Lotte; Auftrag Fabius ×1 (gibt 3 item.seed.pumpkin) | Rezepte: mint_lemonade,golden_tea,sunflower_cookies,honey_cake,fruit_salad | Feld: –
+item.flour | Auftrag Lotte ×2 (gibt 1 item.food.corn_bread); Nebengeschichte Lotte ×3 | Rezepte: sunflower_cookies,cheese_bread,bread,honey_cake | Feld: –
+item.food.herb_tea | Geschenk Ole; Geschenk Selma | Rezepte: – | Feld: –
+block.glass | Nebengeschichte Ole ×2 | Rezepte: – | Feld: –
+item.cloth | Geschenk Mira; Auftrag Mira ×1 (gibt 2 item.food.herb_tea); Nebengeschichte Mira ×2; Auftrag Selma ×1 (gibt 1 item.food.spring_salad) | Rezepte: – | Feld: –
+item.crop.strawberry | Geschenk Pim | Rezepte: strawberry_milk,fruit_salad | Feld: crop.strawberry spring
+item.crop.carrot | Auftrag Pim ×2 (gibt 3 item.seed.sunflower) | Rezepte: carrot_juice,marigold_soup,veggie_stew | Feld: crop.carrot spring
+item.wool | Nebengeschichte Pim ×2 | Rezepte: – | Feld: –
+item.crop.sunflower | Geschenk Rosweth | Rezepte: sunflower_cookies | Feld: crop.sunflower summer
+item.seed.marigold | Auftrag Rosweth ×3 (gibt 3 item.seed.mint) | Rezepte: – | Feld: crop.marigold spring,summer
+block.dirt | Nebengeschichte Rosweth ×3 | Rezepte: – | Feld: –
+block.thatch | Nebengeschichte Anselm ×2 | Rezepte: – | Feld: –
+item.crop.leek | Geschenk Gerda | Rezepte: miner_stew,leek_soup,kale_soup | Feld: crop.leek autumn
+item.crop.potato | Auftrag Gerda ×3 (gibt 1 item.food.carrot_soup) | Rezepte: marigold_soup,cabbage_rolls,potato_gratin,miner_stew,leek_soup,veggie_stew | Feld: crop.potato spring
+item.crop.beet | Nebengeschichte Gerda ×2 | Rezepte: beet_salad,veggie_stew | Feld: crop.beet autumn
+item.food.sunflower_bread | Geschenk Jorin | Rezepte: – | Feld: –
+block.fence | Nebengeschichte Jorin ×4 | Rezepte: – | Feld: –
+item.food.honey_milk | Geschenk Fabius | Rezepte: – | Feld: –
+block.lantern | Nebengeschichte Fabius ×1 | Rezepte: – | Feld: –

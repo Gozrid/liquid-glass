@@ -1,0 +1,89 @@
+Nach dem Finale: folgejahr/jahr
+Hedda · Eine Tafel am Rathaus
+   gesperrt bei Ruf <3: locked
+   chronik (Gespräch): ok
+   holz (bring 6 block.plank): leer no_material, auf beide verteilt no_material, dann ok
+   glocke (gemeinsam): allein out_of_reach, zu zweit ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":3,"day":3,"itemId":"block.lantern"} · Kapitel geschichten · „Reden“ sagt danach: Die Bank steht morgen vor dem Rathaus. Ich halte euch am anderen Ende 
+Brannik · Eine Klinge, die leuchtet
+   gesperrt bei Ruf <4: locked
+   klang (Gespräch): ok
+   erz (bring 1 block.ore_glimmer): leer no_material, auf beide verteilt –, dann ok
+   kern (bring 2 item.ingot.iron): leer no_material, auf beide verteilt no_material, dann ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":1,"day":3,"itemId":"item.tool.hoe.glimmer"} · Kapitel geschichten · „Reden“ sagt danach: Man trägt mir Scharten zu wie andere Leute Briefe{, @|}. An manchen er
+Lotte · Ein Brot für alle
+   gesperrt bei Ruf <3: locked
+   teig (Gespräch): ok
+   mehl (bring 3 item.flour): leer no_material, auf beide verteilt no_material, dann ok
+   tragen (gemeinsam): allein out_of_reach, zu zweit ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":2,"day":3,"itemId":"item.food.strawberry_cake"} · Kapitel geschichten · „Reden“ sagt danach: Am Rand vom Teig merkt man, ob er zu kalt stand. Eine warme Hand hilft
+Ole · Ein Licht am Steg
+   gesperrt bei Ruf <4: locked
+   nebel (Gespräch): ok
+   glas (bring 2 block.glass): leer no_material, auf beide verteilt no_material, dann ok
+   lauschen (gemeinsam): allein out_of_reach, zu zweit ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":4,"day":3,"itemId":"item.seed.kale"} · Kapitel geschichten · „Reden“ sagt danach: Bei Nebel rufe ich lieber einmal umsonst vom Ufer, als dass jemand mei
+Mira · Schrift im Licht
+   gesperrt bei Ruf <4: locked
+   zeichen (Gespräch): ok
+   stoff (bring 2 item.cloth): leer no_material, auf beide verteilt no_material, dann ok
+   lesen (gemeinsam): allein out_of_reach, zu zweit ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":1,"day":3,"itemId":"block.table"} · Kapitel geschichten · „Reden“ sagt danach: Ich hatte heute die Tinte auf der Hand und den Fund sauber eingewickel
+Pim · Glimmer Zwei
+   gesperrt bei Ruf <3: locked
+   ballon (Gespräch): ok
+   wolle (bring 2 item.wool): leer no_material, auf beide verteilt no_material, dann ok
+   steigen (gemeinsam): allein out_of_reach, zu zweit ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":4,"day":3,"itemId":"item.seed.corn"} · Kapitel geschichten · „Reden“ sagt danach: Ich bin mit dem Markieren fertig. Morgen brauche ich jemanden, der mei
+Rosweth · Mutige Ringelblumen
+   gesperrt bei Ruf <4: locked
+   keim (Gespräch): ok
+   erde (bring 3 block.dirt): leer no_material, auf beide verteilt no_material, dann ok
+   beete (gemeinsam): allein out_of_reach, zu zweit ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":1,"day":3,"itemId":"item.tool.can.glimmer"} · Kapitel geschichten · „Reden“ sagt danach: Ich tausche gern Samen. Die wachsen in einem anderen Garten manchmal b
+Anselm · Ein neuer Schwarm
+   gesperrt bei Ruf <3: locked
+   honig (Gespräch): ok
+   stroh (bring 2 block.thatch): leer no_material, auf beide verteilt no_material, dann ok
+   ruhe (gemeinsam): allein out_of_reach, zu zweit ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":1,"day":3,"itemId":"block.hive"} · Kapitel geschichten · „Reden“ sagt danach: Der Schwarm vorm Schuppen ist wieder da. Ich habe ihn zuerst auf dem A
+Gerda · Die Geschichte am Herd
+   gesperrt bei Ruf <3: locked
+   abend (Gespräch): ok
+   rueben (bring 2 item.crop.beet): leer no_material, auf beide verteilt no_material, dann ok
+   erzaehlen (gemeinsam): allein out_of_reach, zu zweit ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":1,"day":3,"itemId":"block.barrel"} · Kapitel geschichten · „Reden“ sagt danach: Mira sitzt meist am Fenster. Von dort sieht sie die Glocke und verpass
+Jorin · Linden am Hofweg
+   gesperrt bei Ruf <3: locked
+   linden (Gespräch): ok
+   zaun (bring 4 block.fence): leer no_material, auf beide verteilt no_material, dann ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":10,"day":3,"itemId":"block.log"} · Kapitel geschichten · „Reden“ sagt danach: Nach dem ersten Sturm gehe ich den unteren Pfad ab. Ein Ast, der querl
+Selma · Das Tal hat ein Oben
+   gesperrt bei Ruf <4: locked
+   karte (Gespräch): ok
+   zeigen (gemeinsam): allein out_of_reach, zu zweit ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":4,"day":3,"itemId":"block.glass"} · Kapitel geschichten · „Reden“ sagt danach: Wenn ein Haus umzieht, zeichne ich zuerst die Tür neu. Die Leute frage
+Fabius · Ein Licht für den Wagen
+   gesperrt bei Ruf <3: locked
+   pass (Gespräch): ok
+   laterne (bring 1 block.lantern): leer no_material, auf beide verteilt –, dann ok
+   Ende: completed, Belohnung {"by":"p-15030b5l1o0b1f","count":4,"day":3,"itemId":"item.seed.tomato"} · Kapitel keins · „Reden“ sagt danach: Auf der anderen Seite der Berge wollen alle Honig aus Lindhain. Hier f
+
+Feste
+  Frühling, Tag 12, 10 Uhr: not_ready
+  Frühling, Tag 12, 12 Uhr: ok
+  Frühling, Tag 12, noch einmal: not_needed
+  Frühling, Tag 12, 17 Uhr: not_ready
+  Sommer, Tag 26, 10 Uhr: not_ready
+  Sommer, Tag 26, 12 Uhr: ok
+  Sommer, Tag 26, noch einmal: not_needed
+  Sommer, Tag 26, 17 Uhr: not_ready
+  Herbst, Tag 40, 10 Uhr: not_ready
+  Herbst, Tag 40, 12 Uhr: ok
+  Herbst, Tag 40, noch einmal: not_needed
+  Herbst, Tag 40, 17 Uhr: not_ready
+  Winter, Tag 54, 10 Uhr: not_ready
+  Winter, Tag 54, 12 Uhr: ok
+  Winter, Tag 54, noch einmal: not_needed
+  Winter, Tag 54, 17 Uhr: not_ready
+folgejahr.done {"done":["jahr","geschichten","fest.spring","fest.summer","fest.autumn","fest.winter"],"step":"frei"}

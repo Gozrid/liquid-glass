@@ -1,0 +1,64 @@
+
+# Rätsel, beide wählen „trennen“ (falsch)
+  ok
+  ok
+  Schritt danach: waechter · Wahlen {"riddle":{"p-5r3b2l1l0u515v":"trennen","p-6i4y423y594g2z":"trennen"}}
+
+# … danach korrigieren beide
+  ok
+  ok
+  gabe
+
+# Aufsteigen, Partnerin nicht im Korb (Meldung ohne offenes Tagebuch)
+  locked → „Das geht hier noch nicht – starte die Hofprobe im Startmenü.“
+
+# Ballon: je ein Stoff bei beiden
+  locked → „Das geht hier noch nicht – starte die Hofprobe im Startmenü.“
+  im Tagebuch steht dann: Die Hülle ist gerissen, der Korb hat Lücken. Bringt zwei Stoff und je drei Planken mit und stimmt am Korb zu.
+
+# Erste hat zugestimmt und ist weg, zweite steht am Ziel
+  out_of_reach → „Zu weit weg.“
+  gespeicherte Stimmen: {"start":{"p-1y0i5b6r1r3q66":true}}
+
+# … erste kommt zurück, zweite drückt noch einmal
+  ok
+  glimmerfaden
+
+# Story-Stein in die Luft rufen, zweite übernimmt den Platz
+  not_ready → Tagebuch zeigt für not_ready immer „Die andere Figur ist am Zug.“ (play.js:673)
+
+# Kampf → friedlich → Kampf
+  ok
+  ok
+  Schlag friedlich: locked
+  ok
+  ok
+  ok
+  Schritt: gabe
+
+# Erzader ohne Erz
+  locked → „Das geht hier noch nicht – starte die Hofprobe im Startmenü.“
+
+# Glimmererz in dieser Welt (Generator 2) insgesamt
+  141
+
+# Laterne in die Brückenlücke gesetzt
+  ok
+  ok
+  ok
+  Schritt schrein, Block dort block.lantern
+
+# Eine oben im Korb, eine unten im Korb
+  oben: out_of_reach → „Zu weit weg.“
+  unten: out_of_reach → „Zu weit weg.“
+
+# Krone, zustimmen ohne Faden
+  locked → Tagebuch: „Eine Figur muss den Glimmerfaden am Tor halten, bis beide zugestimmt haben.“ (play.js:670, gilt auch hier)
+
+# Uhr beim Prolog, Schritt „In der ersten Nacht …“
+  Spielbeginn tick 0 = 6:00 Uhr am ersten Tag, Schritt sofort lösbar: ok,ok / ok,ok
+
+# Zustimmung fünf Tage alt
+  {"start":{"p-0y0h6x3c2u4i62":true}}
+  ok
+  glimmerfaden

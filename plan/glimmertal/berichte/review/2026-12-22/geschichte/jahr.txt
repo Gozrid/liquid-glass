@@ -1,0 +1,97 @@
+Hedda: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Die Bank steht morgen vor dem Rathaus. Ich halte euch am anderen Ende zwei Plätze frei.
+    4 × Wenn ich die Glocke zweimal schlage, ist etwas zu feiern. Beim dritten Mal muss ich wohl die Le
+    3 × {@, morgens|Morgens} höre ich erst am Brunnen zu. Die besten Vorschläge kommen, bevor das Ratha
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Brannik: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Der Balg hält wieder dicht. Vom Rest sind euch ein paar Beschläge geblieben.
+    4 × Man trägt mir Scharten zu wie andere Leute Briefe{, @|}. An manchen erkennt man noch, welcher S
+    3 × Ein gutes Werkzeug hört man. Schlag mal mit dem Fingerknöchel gegen eine Klinge, die ordentlich
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Lotte: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Das Brot hat eine rissige Kruste, genau so soll es sein. Hier ist euer Laib.
+    4 × Am Rand vom Teig merkt man, ob er zu kalt stand. Eine warme Hand hilft da mehr als jede Uhr.
+    3 × Wer vor dem ersten Ofenbrot klingelt, muss beim Kneten helfen{, @|}. Ich sag das so oft, dass e
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Ole: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Der Steg klappert kaum noch{, @|}. Zum Frühstück sind die Kartoffeln für euch.
+    4 × Bei Nebel rufe ich lieber einmal umsonst vom Ufer, als dass jemand meine Leine für einen Weg hä
+    3 × Wenn die Schnur einmal zuckt, war es das Wasser. Wenn sie zweimal zuckt, kannst du langsam aufs
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Mira: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Das Tuch ist weich genug für das kleinste Zeichen. Bei der nächsten Pause trinken wir darauf.
+    4 × Ich hatte heute die Tinte auf der Hand und den Fund sauber eingewickelt. Das ist bei mir schon 
+    3 × Die Former hinterließen keine Bedienungsanleitungen. Dafür finde ich manchmal denselben Kratzer
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Pim: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Wir waren fast bis zum letzten Zaun! Diese Samen habe ich neben dem ersten Felsen gefunden.
+    4 × Ich bin mit dem Markieren fertig. Morgen brauche ich jemanden, der meine Schatzkarte ausprobier
+    3 × {@! Ich|Ich} kann bis zur anderen Seite vom Platz laufen, ohne eine Fuge zu treffen. Heute zähl
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Rosweth: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Die Saat kommt heute noch in die Erde. Nehmt zum Tausch ein paar Tütchen Minze.
+    4 × Ich tausche gern Samen. Die wachsen in einem anderen Garten manchmal besser als bei mir.
+    3 × Erde bleibt länger feucht, wenn man sie nach dem Gießen abdeckt. Aber lasst den jungen Stängel 
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Anselm: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Die erste Biene war schon da, bevor ich mit dem Pflanzen fertig war. Hier, vom letzten Schleude
+    4 × Der Schwarm vorm Schuppen ist wieder da. Ich habe ihn zuerst auf dem Apfelast gehört.
+    3 × Ich lasse den Bienen im Herbst genug Honig. Man merkt es im Frühjahr daran, wie früh der ganze 
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Gerda: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Die letzte Schale geht an euch{, @ und &|}. Setzt euch ruhig eine Weile.
+    4 × Mira sitzt meist am Fenster. Von dort sieht sie die Glocke und verpasst trotzdem regelmäßig das
+    3 × Wer abends hereinkommt, darf erst mal sitzen{, @|}. Fragen stelle ich frühestens, wenn die Supp
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Jorin: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Die Marken glänzen schon von weitem. Hier ist etwas Proviant für eure nächste Runde.
+    4 × Nach dem ersten Sturm gehe ich den unteren Pfad ab. Ein Ast, der querliegt, versperrt auch den 
+    3 × Wenn ihr im Wald eine junge Linde seht, merkt euch ihren Platz. Manche wachsen dort, wo im Somm
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Selma: 56 Gespräche, 7 verschiedene Antworten auf „Reden“
+   45 × Jetzt passt die Karte unter den Arm. Darauf gibt es Verpflegung für unterwegs.
+    4 × Wenn ein Haus umzieht, zeichne ich zuerst die Tür neu. Die Leute fragen nach dem Eingang.
+    3 × Ein Schritt auf meiner Karte ist etwa ein Schritt von euch. Pim misst anders, vor allem bergab.
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Fabius: 12 Gespräche, 6 verschiedene Antworten auf „Reden“
+    7 × Das Glas kommt ganz oben in den Korb. Unten waren noch diese Samen für euch.
+    1 × {Ah, @! |}Ich bin am dritten, achten und zwölften Tag jeder Jahreszeit hier. Bei Regen ziehe ic
+    1 × Wir schmücken den Brunnen mit den ersten Blüten.
+    1 × Wir essen und erzählen auf dem Marktplatz.
+    1 × Wir teilen die Ernte und trocknen Saat für nächstes Jahr.
+    1 × Wir kommen mit Laternen zum Platz.
+Ruf nach einem Jahr: anselm 60, brannik 60, fabius 16, gerda 60, hedda 60, jorin 60, lotte 60, mira 60, ole 60, pim 60, rosweth 60, selma 60
+„familiar“ kam auf „Reden“ je vor: hedda, brannik, lotte, ole, mira, pim, rosweth, anselm, gerda, jorin, selma
