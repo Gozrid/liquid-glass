@@ -1,0 +1,64 @@
+Last 24.1 24.1 18.4
+== Tag 23 13 Uhr summer sun (Uhr 1078 ms)
+hof           {"draws":162,"tris":48046,"uni":397,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":48045,"part":0,"ms":0.34}
+dorf          {"draws":137,"tris":42384,"uni":372,"buf":2,"bufBytes":2880} {"gpu":3068704,"all":42383,"part":0,"ms":0.36}
+altwald       {"draws":133,"tris":37706,"uni":368,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":37705,"part":0,"ms":0.33}
+see           {"draws":120,"tris":31966,"uni":341,"buf":2,"bufBytes":2880} {"gpu":2978080,"all":31965,"part":0,"ms":0.31}
+weit          {"draws":165,"tris":50506,"uni":386,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":50505,"part":0,"ms":0.36}
+wild1         {"draws":59,"tris":7906,"uni":265,"buf":2,"bufBytes":2880} {"gpu":2212736,"all":7905,"part":0,"ms":0.23}
+== Tag 23 19 Uhr summer sun (Uhr 5512 ms)
+hof           {"draws":162,"tris":48046,"uni":397,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":48045,"part":0,"ms":0.4}
+dorf          {"draws":137,"tris":42384,"uni":372,"buf":2,"bufBytes":2880} {"gpu":3068704,"all":42383,"part":0,"ms":0.32}
+altwald       {"draws":133,"tris":37706,"uni":368,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":37705,"part":0,"ms":0.3}
+see           {"draws":120,"tris":31966,"uni":341,"buf":2,"bufBytes":2880} {"gpu":2978080,"all":31965,"part":0,"ms":0.31}
+moor          {"draws":134,"tris":42060,"uni":355,"buf":2,"bufBytes":2880} {"gpu":3045024,"all":42059,"part":0,"ms":0.31}
+inseln        {"draws":90,"tris":23602,"uni":296,"buf":2,"bufBytes":2880} {"gpu":2746144,"all":23601,"part":0,"ms":0.26}
+== Tag 23 23 Uhr summer sun (Uhr 5558 ms)
+hof           {"draws":162,"tris":48430,"uni":397,"buf":2,"bufBytes":5952} {"gpu":3222112,"all":48429,"part":0,"ms":0.34}
+dorf          {"draws":137,"tris":42768,"uni":372,"buf":2,"bufBytes":5952} {"gpu":3068704,"all":42767,"part":0,"ms":0.32}
+altwald       {"draws":133,"tris":38090,"uni":368,"buf":2,"bufBytes":5952} {"gpu":3222112,"all":38089,"part":0,"ms":0.35}
+see           {"draws":120,"tris":32350,"uni":341,"buf":2,"bufBytes":5952} {"gpu":2978080,"all":32349,"part":0,"ms":0.3}
+moor          {"draws":134,"tris":42444,"uni":355,"buf":2,"bufBytes":5952} {"gpu":3045024,"all":42443,"part":0,"ms":0.32}
+inseln        {"draws":90,"tris":23986,"uni":296,"buf":2,"bufBytes":5952} {"gpu":2746144,"all":23985,"part":0,"ms":0.26}
+hofhaus       {"draws":149,"tris":42712,"uni":384,"buf":2,"bufBytes":5952} {"gpu":3222112,"all":42711,"part":0,"ms":0.32}
+wild1         {"draws":59,"tris":8290,"uni":265,"buf":2,"bufBytes":5952} {"gpu":2212736,"all":8289,"part":0,"ms":0.25}
+kamm          {"draws":112,"tris":29734,"uni":333,"buf":2,"bufBytes":5952} {"gpu":2814496,"all":29733,"part":0,"ms":0.3}
+halle         {"draws":83,"tris":19358,"uni":304,"buf":2,"bufBytes":5952} {"gpu":2675520,"all":19357,"part":0,"ms":0.26}
+krone         {"draws":74,"tris":19098,"uni":280,"buf":2,"bufBytes":5952} {"gpu":2476160,"all":19097,"part":0,"ms":0.22}
+weit          {"draws":165,"tris":50890,"uni":386,"buf":2,"bufBytes":5952} {"gpu":3222112,"all":50889,"part":0,"ms":0.32}
+== Tag 31 12 Uhr autumn sun (Uhr 798 ms)
+hof           {"draws":162,"tris":48046,"uni":397,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":48045,"part":0,"ms":0.34}
+dorf          {"draws":137,"tris":42384,"uni":372,"buf":2,"bufBytes":2880} {"gpu":3068704,"all":42383,"part":0,"ms":0.31}
+altwald       {"draws":133,"tris":37706,"uni":368,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":37705,"part":0,"ms":0.31}
+see           {"draws":120,"tris":31966,"uni":341,"buf":2,"bufBytes":2880} {"gpu":2978080,"all":31965,"part":0,"ms":0.28}
+weit          {"draws":165,"tris":50506,"uni":386,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":50505,"part":0,"ms":0.33}
+inseln        {"draws":90,"tris":23602,"uni":296,"buf":2,"bufBytes":2880} {"gpu":2746144,"all":23601,"part":0,"ms":0.23}
+== Tag 46 12 Uhr winter sun (Uhr 776 ms)
+hof           {"draws":162,"tris":48046,"uni":397,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":48045,"part":0,"ms":0.35}
+dorf          {"draws":137,"tris":42384,"uni":372,"buf":2,"bufBytes":2880} {"gpu":3068704,"all":42383,"part":0,"ms":0.29}
+altwald       {"draws":133,"tris":37706,"uni":368,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":37705,"part":0,"ms":0.32}
+see           {"draws":120,"tris":31966,"uni":341,"buf":2,"bufBytes":2880} {"gpu":2978080,"all":31965,"part":0,"ms":0.31}
+weit          {"draws":165,"tris":50506,"uni":386,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":50505,"part":0,"ms":0.36}
+inseln        {"draws":90,"tris":23602,"uni":296,"buf":2,"bufBytes":2880} {"gpu":2746144,"all":23601,"part":0,"ms":0.29}
+== Tag 49 14 Uhr winter snow (Uhr 618 ms)
+hof           {"draws":163,"tris":56618,"uni":409,"buf":3,"bufBytes":71462} {"gpu":3222112,"all":56613,"part":714,"ms":0.47}
+dorf          {"draws":138,"tris":49653,"uni":384,"buf":3,"bufBytes":61037} {"gpu":3068704,"all":49619,"part":603,"ms":0.44}
+weit          {"draws":166,"tris":61306,"uni":398,"buf":3,"bufBytes":89280} {"gpu":3222112,"all":61305,"part":900,"ms":0.46}
+wild1         {"draws":60,"tris":18689,"uni":277,"buf":3,"bufBytes":89146} {"gpu":2212736,"all":18681,"part":898,"ms":0.31}
+moor          {"draws":135,"tris":50335,"uni":367,"buf":3,"bufBytes":69082} {"gpu":3045024,"all":50279,"part":685,"ms":0.39}
+kamm          {"draws":113,"tris":36778,"uni":345,"buf":3,"bufBytes":62304} {"gpu":2814496,"all":36729,"part":615,"ms":0.4}
+== Tag 62 12 Uhr spring sun (Uhr 738 ms)
+hof           {"draws":162,"tris":48046,"uni":397,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":48045,"part":0,"ms":0.36}
+dorf          {"draws":137,"tris":42384,"uni":372,"buf":2,"bufBytes":2880} {"gpu":3068704,"all":42383,"part":0,"ms":0.31}
+altwald       {"draws":133,"tris":37706,"uni":368,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":37705,"part":0,"ms":0.33}
+wild1         {"draws":59,"tris":7906,"uni":265,"buf":2,"bufBytes":2880} {"gpu":2212736,"all":7905,"part":0,"ms":0.24}
+wild2         {"draws":58,"tris":7424,"uni":264,"buf":2,"bufBytes":2880} {"gpu":1996896,"all":7423,"part":0,"ms":0.22}
+weit          {"draws":165,"tris":50506,"uni":386,"buf":2,"bufBytes":2880} {"gpu":3222112,"all":50505,"part":0,"ms":0.38}
+== Tag 67 12 Uhr spring storm (Uhr 621 ms)
+hof           {"draws":164,"tris":59504,"uni":421,"buf":4,"bufBytes":94550} {"gpu":3222112,"all":59445,"part":947,"ms":0.51}
+dorf          {"draws":139,"tris":52322,"uni":396,"buf":4,"bufBytes":82387} {"gpu":3068704,"all":52475,"part":838,"ms":0.47}
+moor          {"draws":136,"tris":53680,"uni":379,"buf":4,"bufBytes":95846} {"gpu":3045024,"all":53531,"part":953,"ms":0.49}
+weit          {"draws":167,"tris":66142,"uni":410,"buf":4,"bufBytes":127968} {"gpu":3222112,"all":66141,"part":1300,"ms":0.52}
+inseln        {"draws":92,"tris":38494,"uni":320,"buf":4,"bufBytes":122016} {"gpu":2746144,"all":38361,"part":1227,"ms":0.4}
+wild1         {"draws":61,"tris":23401,"uni":289,"buf":4,"bufBytes":126845} {"gpu":2212736,"all":23397,"part":1288,"ms":0.38}
+Konsole: ruhig

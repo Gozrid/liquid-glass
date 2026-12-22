@@ -1,0 +1,10 @@
+Last 8.0 13.9 15.3
+8:0 11 {"id":"hedda","name":"Hedda","role":"Bürgermeisterin","look":{"body":"mittel","skin":1,"hair":"dutt","hairColor":5,"eyes":2,"top":"jacke","topColor":5,"bottomColor":2},"pos":[-0.5,20,-30.5],"activity":"work"} · Bilder 150 · bewegt [Bilder mit Sprung, größter Sprung] {}
+9:0 11 {"id":"hedda","name":"Hedda","role":"Bürgermeisterin","look":{"body":"mittel","skin":1,"hair":"dutt","hairColor":5,"eyes":2,"top":"jacke","topColor":5,"bottomColor":2},"pos":[-0.5,20,-30.5],"activity":"work"} · Bilder 151 · bewegt [Bilder mit Sprung, größter Sprung] {}
+18:0 11 {"id":"hedda","name":"Hedda","role":"Bürgermeisterin","look":{"body":"mittel","skin":1,"hair":"dutt","hairColor":5,"eyes":2,"top":"jacke","topColor":5,"bottomColor":2},"pos":[-9.5,20,-28.5],"activity":"walking","yaw":1.5707963267948966} · Bilder 151 · bewegt [Bilder mit Sprung, größter Sprung] {"npc.hedda":[50,0.1],"npc.lotte":[40,0.1]}
+Bildlücken > 40 ms und Ortswechsel [[0,"null→hof"],[573,"hof→hoehle"],[566,"hoehle"]] [9.590000156832328,13,11.499526724814046]
+Bildstrom 77 Bilder; Bytes je Bild 11 11 11 11 11 11 11 11 11 11 11 11 11 12 12 12 12 12 12 12 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 10 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12
+Verlust {"v":1,"chunks":576,"frames":3091} Text im Bild: Abbauen · Stein 18:31 9. Sommer, Jahr 1 Sonnig 60 100 TagebuchJ Schritt 1 von 3 Das Tal leuchtet Lindhain feiert euch. Sprecht mit den Leuten im Dorf: Manche haben noch etwas mit euch vor. Holzplanke 
+Foto während Verlust: hängt nach 2 s
+Wieder da {"v":1,"chunks":576,"water":{"chunks":18,"meshes":18,"cells":1736,"quads":1818},"gpu":{"buffers":382,"vaos":381,"textures":1,"programs":3,"boxes":9},"err":0}
+Konsole: ruhig

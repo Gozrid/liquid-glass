@@ -1,0 +1,4 @@
+Last 7.6 9.6 11.4 Musik {"v":{"sound":0.8,"music":0.5},"ort":"hoehle","geplant":29} Lücken > 40 ms [[0,"null→hof"],[561,"hof→hoehle"],[550,"hoehle"]] resume:Weiter | save:Gemeinsam sichern | avatar:Figur gestalten | sound:Klang: laut | music:Musik: mittel | menu:Zum Startmenü
+Konsole: ruhig
+Last 6.9 9.3 11.3 Musik {"v":{"sound":0.8,"music":0},"ort":"hoehle","geplant":11} Lücken > 40 ms [[0,"null→hof"],[17,"hof→hoehle"]] 
+Konsole: ruhig

@@ -1,0 +1,5 @@
+vorher {"dpr":1,"css":[1180,778],"px":[1180,778],"samples":4}
+nur Pixeldichte geändert {"dpr":2,"css":[1180,778],"px":[1180,778],"samples":4}
+nach einer Größenänderung {"dpr":1,"css":[1168,778],"px":[1168,778],"samples":4}
+Regentag im Stollen {"pos":[25.5,13,11.5],"himmel":19,"wetter":"rain","regen":0.5,"stimmen":1,"musik":{"place":"hoehle","season":"summer","weather":"rain","night":false},"ctx":["running"]}
+Konsole: ruhig

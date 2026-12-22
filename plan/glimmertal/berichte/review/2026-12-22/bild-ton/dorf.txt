@@ -1,0 +1,51 @@
+Last 10.5 18.0 16.8
+Bilder 176 in 2.98 s = 59.0/s; Änderungen je Figur:
+  p-116l3z6a6j6n3d {"pos":0,"yaw":56,"age":42,"maxStep":0}
+  p-1e3e3f6x6v2z3s {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.hedda {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.brannik {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.lotte {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.ole {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.mira {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.pim {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.rosweth {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.anselm {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.gerda {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.jorin {"pos":0,"yaw":0,"age":0,"maxStep":0}
+  npc.selma {"pos":0,"yaw":0,"age":0,"maxStep":0}
+Zeichenaufrufe je Bild im Dorf: draws 422, tris 42552, uni 1561, buf 2, bufBytes 2976 · Figuren 13
+Zuweisungen: 707 KB je Bild (362 Bilder), größte:
+  107.4 KB forge.js:K.osc:264
+  102.8 KB actors.js:(anonym):109
+  94.8 KB actors.js:hb:457
+  57.9 KB actors.js:translate:103
+  46.0 KB actors.js:box:368
+  41.9 KB actors.js:actorParts:313
+  27.2 KB forge.js:blWave:241
+  23.0 KB actors.js:drawActors:2387
+  22.0 KB actors.js:scale:104
+  20.0 KB actors.js:arm:413
+  15.9 KB actors.js:chain:109
+  13.9 KB actors.js:rotX:107
+  12.3 KB renderer.js:draw:847
+  9.2 KB actors.js:box:1882
+Nach erstem Klick {"ctx":["running"],"t":[15.48],"awake":true,"scheduled":36,"voices":4,"place":"lindhain"} lange Aufgaben ms []
+Unterbrochen {"ctx":["suspended"],"t":[15.48],"awake":true,"scheduled":36,"voices":4,"place":"lindhain"}
+Nach Klick und Taste {"ctx":["suspended"],"t":[15.48],"awake":true,"scheduled":36,"voices":4,"place":"lindhain"}
+Menü locator.click: Timeout 30000ms exceeded.
+Nach Spielmenü auf/zu {"ctx":["suspended"],"t":[15.48],"awake":true,"scheduled":36,"voices":4,"place":"lindhain"}
+Größenänderung (mittlere Helligkeit/Alpha beim Malen):
+  Bild 1280 89/255
+  RO 1190 0/255
+  Bild 1190 93/255
+  RO 1180 0/255
+  Bild 1180 93/255
+  RO 1170 0/255
+  Bild 1170 91/255
+  RO 1160 0/255
+  Bild 1160 93/255
+Verlust {"v":0,"chunks":528,"frames":3090}
+Foto während Verlust: fertig
+Wieder da {"v":0,"chunks":528,"water":{"chunks":18,"meshes":18,"cells":1736,"quads":1818},"gpu":{"buffers":350,"vaos":349,"textures":1,"programs":3,"boxes":9},"err":0}
+Pause true {"ctx":["running"],"t":[20.08],"awake":true,"scheduled":45,"voices":6,"place":"lindhain"} {"ctx":["running"],"t":[24.09],"awake":true,"scheduled":54,"voices":9,"place":"lindhain"}
+Konsole: ruhig

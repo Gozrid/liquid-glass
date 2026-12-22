@@ -1,0 +1,22 @@
+Last 10.8 13.5 15.0
+Start                  Heap 25.1 MB, Puffer 18.5 MB {"ctx":"2/2","worker":"1/1","ton":"running"} Worker laufend 1 {"chunks":480,"gpu":{"buffers":323,"vaos":322,"textures":1,"programs":2,"boxes":9},"gpuKB":2829,"cpuKB":4792}
+Flug 24 Blöcke/s {"bilder":1081,"p50":16.7,"p99":18.4,"max":43.9,"ueber25":2}
+nach Flug 1            Heap 25.5 MB, Puffer 22.9 MB {"ctx":"2/2","worker":"1/1","ton":"running"} Worker laufend 1 {"chunks":384,"gpu":{"buffers":267,"vaos":266,"textures":1,"programs":3,"boxes":9},"gpuKB":2483,"cpuKB":3899}
+Flug 24 Blöcke/s {"bilder":1081,"p50":16.7,"p99":18.2,"max":41,"ueber25":1}
+nach Flug 2            Heap 25.7 MB, Puffer 24.4 MB {"ctx":"2/2","worker":"1/1","ton":"running"} Worker laufend 1 {"chunks":384,"gpu":{"buffers":267,"vaos":266,"textures":1,"programs":3,"boxes":9},"gpuKB":2483,"cpuKB":3899}
+Flug 24 Blöcke/s {"bilder":1081,"p50":16.7,"p99":18.2,"max":19.5,"ueber25":0}
+nach Flug 3            Heap 25.7 MB, Puffer 24.7 MB {"ctx":"2/2","worker":"1/1","ton":"running"} Worker laufend 1 {"chunks":384,"gpu":{"buffers":267,"vaos":266,"textures":1,"programs":3,"boxes":9},"gpuKB":2483,"cpuKB":3899}
+Startmenü              Heap 18.6 MB, Puffer 3.5 MB {"ctx":"1/2","worker":"0/1","ton":"closed"} Worker laufend 0 null
+--- zweiter Lauf, ein Flug ---
+Last 13.6 11.8 13.7
+Start                  Heap 25.0 MB, Puffer 18.5 MB {"ctx":"2/2","worker":"1/1","ton":"running"} Worker laufend 1 {"chunks":480,"gpu":{"buffers":323,"vaos":322,"textures":1,"programs":2,"boxes":9},"gpuKB":2829,"cpuKB":4792}
+Flug 24 Blöcke/s {"bilder":1080,"p50":16.7,"p99":18.6,"max":53.2,"ueber25":2}
+nach Flug 1            Heap 25.5 MB, Puffer 22.9 MB {"ctx":"2/2","worker":"1/1","ton":"running"} Worker laufend 1 {"chunks":384,"gpu":{"buffers":267,"vaos":266,"textures":1,"programs":3,"boxes":9},"gpuKB":2483,"cpuKB":3899}
+Startmenü              Heap 18.5 MB, Puffer 3.5 MB {"ctx":"1/2","worker":"0/1","ton":"closed"} Worker laufend 0 null
+Öffnen 1               Heap 25.7 MB, Puffer 18.6 MB {"ctx":"2/3","worker":"1/2","ton":"closed,running"} Worker laufend 1 {"chunks":480,"gpu":{"buffers":323,"vaos":322,"textures":1,"programs":2,"boxes":9},"gpuKB":2829,"cpuKB":4792}
+Öffnen 2               Heap 26.2 MB, Puffer 18.6 MB {"ctx":"2/4","worker":"1/3","ton":"closed,closed,running"} Worker laufend 1 {"chunks":480,"gpu":{"buffers":323,"vaos":322,"textures":1,"programs":2,"boxes":9},"gpuKB":2829,"cpuKB":4792}
+Öffnen 3               Heap 26.2 MB, Puffer 18.6 MB {"ctx":"2/5","worker":"1/4","ton":"closed,closed,closed,running"} Worker laufend 1 {"chunks":480,"gpu":{"buffers":323,"vaos":322,"textures":1,"programs":2,"boxes":9},"gpuKB":2829,"cpuKB":4792}
+Öffnen 4               Heap 26.5 MB, Puffer 18.6 MB {"ctx":"2/6","worker":"1/5","ton":"closed,closed,closed,closed,running"} Worker laufend 1 {"chunks":480,"gpu":{"buffers":323,"vaos":322,"textures":1,"programs":2,"boxes":9},"gpuKB":2829,"cpuKB":4792}
+Öffnen 5               Heap 26.5 MB, Puffer 18.6 MB {"ctx":"2/7","worker":"1/6","ton":"closed,closed,closed,closed,closed,running"} Worker laufend 1 {"chunks":480,"gpu":{"buffers":323,"vaos":322,"textures":1,"programs":2,"boxes":9},"gpuKB":2829,"cpuKB":4792}
+Worker beendet {"mode":"worker","meshed":480} {"mode":"worker","meshed":480,"inFlight":4,"pending":72,"queued":0,"chunks":216}
+Konsole: ruhig
