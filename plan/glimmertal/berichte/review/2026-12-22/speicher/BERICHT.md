@@ -11,14 +11,14 @@ Der Kern hält: In keinem nachgestellten Ablauf ging ein schon gesicherter Stand
 ### Was gut ist
 
 - **Schreiben ist unteilbar.** Journal, Schnappschuss und Kopf wechseln in einer Transaktion. 40 Zufallsfolgen zu je 100 Schritten (Anhängen, Schreiben, Störung beim Schreiben, Neustart mit und ohne Verlust, Abgleich) blieben ohne Auffälligkeit. Nach jedem Schritt bestand auch die Systemsicherung ihre eigene Prüfung ([Skript](zufall-speicher.mjs), [Ausgabe](lauf-zufall.txt)).
-- **Heben alter Welten.** Alle sechs älteren Musterwelten (Inhaltsstand 1, 2 und 4) kommen auf den aktuellen Stand, soweit er für sie gilt. Wiederholtes Heben ergibt dieselbe Änderung, zweimal Heben ändert nichts, ein Abbruch davor schadet nicht ([Ausgabe](lauf-heben.txt)).
+- **Heben alter Welten.** Alle fünf älteren Musterwelten (Inhaltsstand 1, 2 und 4) kommen auf den aktuellen Stand, soweit er für sie gilt. Wiederholtes Heben ergibt dieselbe Änderung, zweimal Heben ändert nichts, ein Abbruch davor schadet nicht ([Ausgabe](lauf-heben.txt)).
 - **Wachstum ist unkritisch.** Bei 60 000 geänderten Zellen ist die Welt 3 MB groß, der Fingerabdruck braucht 43 ms, 400 Deltas nachzuspielen 26 ms ([Ausgabe](lauf-wachstum.txt), nur Rechenanteil in Node auf diesem Rechner).
 - **Wer gewinnt, ist geregelt.** Ein nachweisbar älterer Stand holt auf. Bei einer Verzweigung wird gefragt, und der unterlegene Stand wird vor dem Ersetzen als Kopie geschrieben.
 - **HTML im Weltnamen** erscheint in Liste und Meldung als Text ([Ausgabe](lauf-datei.txt)).
 
 ### Geprüft
 
-Ganz gelesen: `save/*.js`, `state.js`, `place-format.js`, `versions.js`, `content/catalog.js`, `glimmer.js`, `ui/start.js`, `session.js`, `net/sync.js`, `sw.js`, `pwa.js`, `registry.js`. In Teilen: `ui/lobby.js`, `play.js`, `os/apps/settings.js` und `store.js`. Nachgestellt mit zwei Browserkontexten und in Node, Skripte und Ausgaben liegen in diesem Ordner.
+Ganz gelesen: `save/*.js`, `state.js`, `place-format.js`, `versions.js`, `content/catalog.js`, `glimmer.js`, `ui/start.js`, `session.js`, `net/sync.js`, `sw.js`, `pwa.js`. In Teilen: `registry.js`, `ui/lobby.js`, `play.js`, `os/apps/settings.js` und `store.js`. Nachgestellt mit zwei Browserkontexten und in Node, Skripte und Ausgaben liegen in diesem Ordner.
 
 ### Nicht geprüft
 
@@ -116,7 +116,7 @@ Ganz gelesen: `save/*.js`, `state.js`, `place-format.js`, `versions.js`, `conten
 - **Schwere:** niedrig · **Art:** technisch
 - **Fundstelle:** `state.js:98-104`
 - **Was passiert:** `next.records['__proto__'] ??= {}` liefert `Object.prototype`, der Wert landet in jedem Objekt der Seite. Bei einer manipulierten fableOS-Sicherung genügt schon das Prüfen vor der Rückfrage. Im normalen Spiel entsteht so ein Datensatz nicht.
-- **Beleg:** nachgestellt ([Skript](sicherung-proto.mjs), [Ausgabe](lauf-sicherung-proto.txt)). Ob das Netzprotokoll ihn vorher abweist, gehört zum Bereich `netz`.
+- **Beleg:** nachgestellt ([Skript](sicherung-proto.mjs), [Ausgabe](lauf-sicherung-proto.txt)). Das Netzprotokoll weist ihn nicht ab: `isRecord` in `net/protocol.js:72` verlangt für die Sammlung nur einen Text (am Code belegt).
 - **Vorschlag:** `__proto__`, `constructor` und `prototype` als Sammlung und ID in `fold` und `validateWorld` ablehnen.
 
 ### SPEI-12 · Weltdateien mit unmöglichen Werten werden angenommen
