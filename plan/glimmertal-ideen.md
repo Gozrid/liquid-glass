@@ -26,3 +26,16 @@ Wichtige Begegnungen mit Bewohnern laufen als kleine animierte Szene statt nur i
 **Offene Fragen**
 
 - Mit welchen Szenen fangen wir an, etwa Heddas Empfang in der Bruchlandung oder der Wurzelwächter? Eine Auswahl mit vorgeschlagener Reihenfolge steht in [Mögliche Cutscenes](glimmertal/cutscenes.md).
+
+## Gebrabbel für die Bewohner
+
+Eingetragen am 22.12.2026 · offen
+
+Die Bewohner sprechen wie in Animal Crossing: Der Text erscheint Buchstabe für Buchstabe, dazu erklingen im Takt kurze Laute mit eigener Stimme je Person. Heute spielt das Spiel beim Reden für alle dasselbe „hm-hm“.
+
+Zum Anhören gibt es eine [Hörprobe](glimmertal/hoerprobe-stimmen/LIESMICH.md) mit Hedda, Brannik und Pim in zwei Klangarten.
+
+**Offene Fragen**
+
+- Gefällt es, und welche Klangart nehmen wir: fließend mit `klatt-syn` oder Einzellaute aus dem eigenen Klangkern?
+- `klatt-syn` wäre die erste fremde Bibliothek im Spiel. Der Hauptplan und die README nennen bisher „keine Abhängigkeiten“.
