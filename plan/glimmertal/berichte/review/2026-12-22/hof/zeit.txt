@@ -1,0 +1,28 @@
+--- Tageslänge 10
+17:59 ins Bett: too_early
+18:00 a allein: ok → Tag 1 18:00, Kraft 40/0, ruht: a
+   b ins selbe Bett: occupied
+   b ins eigene: ok
+   → Tag 2 06:00, Kraft 100/50, ruht: –
+a ab 23:00, b wach bis 02:00: Tag 2 06:00, Kraft 100/50, ruht: –
+beide 00:30: Tag 2 06:00, Kraft 90/50, ruht: –
+a steht wieder auf, b legt sich hin: Tag 1 20:00, Kraft 40/0, ruht: b
+--- Tageslänge 14
+17:59 ins Bett: too_early
+18:00 a allein: ok → Tag 1 18:00, Kraft 40/0, ruht: a
+   b ins selbe Bett: occupied
+   b ins eigene: ok
+   → Tag 2 06:00, Kraft 100/50, ruht: –
+a ab 23:00, b wach bis 02:00: Tag 2 06:00, Kraft 100/50, ruht: –
+beide 00:30: Tag 2 06:00, Kraft 90/50, ruht: –
+a steht wieder auf, b legt sich hin: Tag 1 20:00, Kraft 40/0, ruht: b
+--- Tageslänge 20
+17:59 ins Bett: too_early
+18:00 a allein: ok → Tag 1 18:00, Kraft 40/0, ruht: a
+   b ins selbe Bett: occupied
+   b ins eigene: ok
+   → Tag 2 06:00, Kraft 100/50, ruht: –
+a ab 23:00, b wach bis 02:00: Tag 2 06:00, Kraft 100/50, ruht: –
+beide 00:30: Tag 2 06:00, Kraft 90/50, ruht: –
+a steht wieder auf, b legt sich hin: Tag 1 20:00, Kraft 40/0, ruht: b
+200 Tage einzeln = ein Sprung: true (5 ms)

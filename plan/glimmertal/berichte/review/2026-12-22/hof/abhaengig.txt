@@ -1,0 +1,141 @@
+Waren und abbaubare Blöcke: 280 · ohne Quelle: keine
+ohne Nutzen: keine
+Rezepte ohne Weg: keine
+Ernte ohne Rezept: Radieschen · kein Laden kauft sie
+Ernte ohne Rezept: Erbse · kein Laden kauft sie
+Ernte ohne Rezept: Tulpe · kein Laden kauft sie
+Ernte ohne Rezept: Kamille · kein Laden kauft sie
+Ernte ohne Rezept: Rhabarber · kein Laden kauft sie
+Ernte ohne Rezept: Gurke · kein Laden kauft sie
+Ernte ohne Rezept: Paprika · kein Laden kauft sie
+Ernte ohne Rezept: Heidelbeere · kein Laden kauft sie
+Ernte ohne Rezept: Melone · kein Laden kauft sie
+Ernte ohne Rezept: Lavendel · kein Laden kauft sie
+Ernte ohne Rezept: Zwiebel · kein Laden kauft sie
+Ernte ohne Rezept: Pastinake · kein Laden kauft sie
+Ernte ohne Rezept: Aster · kein Laden kauft sie
+Ernte ohne Rezept: Salbei · kein Laden kauft sie
+Ernte ohne Rezept: Spinat · kein Laden kauft sie
+Ernte ohne Rezept: Rosenkohl · kein Laden kauft sie
+Ernte ohne Rezept: Schneeglöckchen · kein Laden kauft sie
+Ernte ohne Rezept: Thymian · kein Laden kauft sie
+Ernte ohne Rezept: Kirschen · kein Laden kauft sie
+Ernte ohne Rezept: Birne · kein Laden kauft sie
+Ernte ohne Rezept: Apfel · kein Laden kauft sie
+Ernte ohne Rezept: Glimmerbeere · kein Laden kauft sie
+Ernte ohne Rezept: Sternlilie · kein Laden kauft sie
+Ernte ohne Rezept: Mondkraut · kein Laden kauft sie
+nur eine Quelle:
+   Möhre                    Ernte → Zutat, Verkauf, Dorf/Geschichte
+   Salat                    Ernte → Zutat, Verkauf
+   Kartoffel                Ernte → Zutat, Verkauf, Dorf/Geschichte
+   Erdbeere                 Ernte → Zutat, Verkauf, Dorf/Geschichte
+   Ringelblume              Ernte → Zutat, Verkauf, Dorf/Geschichte
+   Tomate                   Ernte → Zutat, Verkauf
+   Mais                     Ernte → Zutat, Verkauf
+   Weizen                   Ernte → Zutat, Verkauf
+   Sonnenblume              Ernte → Zutat, Verkauf, Dorf/Geschichte
+   Kürbis                   Ernte → Zutat, Verkauf
+   Rübe                     Ernte → Zutat, Verkauf, Dorf/Geschichte
+   Lauch                    Ernte → Zutat, Verkauf, Dorf/Geschichte
+   Kohl                     Ernte → Zutat, Verkauf
+   Feldsalat                Ernte → Zutat, Verkauf
+   Grünkohl                 Ernte → Zutat, Verkauf
+   Minze                    Ernte → Zutat, Verkauf
+   Ei                       Tier → Zutat, Verkauf
+   Ziegenmilch              Tier → Zutat, Verkauf
+   Kuhmilch                 Tier → Zutat, Verkauf
+   Radieschen               Ernte → Verkauf
+   Erbse                    Ernte → Verkauf
+   Tulpe                    Ernte → Verkauf
+   Kamille                  Ernte → Verkauf
+   Rhabarber                Ernte → Verkauf
+   Gurke                    Ernte → Verkauf
+   Paprika                  Ernte → Verkauf
+   Heidelbeere              Ernte → Verkauf
+   Melone                   Ernte → Verkauf
+   Lavendel                 Ernte → Verkauf
+   Zwiebel                  Ernte → Verkauf
+   Pastinake                Ernte → Verkauf
+   Aster                    Ernte → Verkauf
+   Salbei                   Ernte → Verkauf
+   Spinat                   Ernte → Verkauf
+   Rosenkohl                Ernte → Verkauf
+   Schneeglöckchen          Ernte → Verkauf
+   Thymian                  Ernte → Verkauf
+   Kirschen                 Ernte → Verkauf
+   Birne                    Ernte → Verkauf
+   Apfel                    Ernte → Verkauf
+   Glimmerbeere             Ernte → Verkauf
+   Sternlilie               Ernte → Verkauf
+   Mondkraut                Ernte → Verkauf
+   Holzhacke                Start → benutzen
+   Glimmerhacke             Rezept forge → Dorf/Geschichte, benutzen
+   Holzkanne                Start → benutzen
+   Glimmerkanne             Rezept forge → Dorf/Geschichte, benutzen
+   Mehl                     Rezept workbench → Zutat, Verkauf, Dorf/Geschichte
+   Wanderstab               Rezept workbench → Verkauf, benutzen
+   Kupferschwert            Rezept forge → Verkauf, benutzen
+   Schleuder                Rezept workbench → Verkauf, benutzen
+   Glimmerlaterne           Rezept workbench → Verkauf, benutzen
+   Glimmerfunke             Schatten → Verkauf
+   Glimmerspitzhacke        Rezept forge → benutzen
+   Glimmeraxt               Rezept forge → benutzen
+   Webstuhl                 Rezept workbench → bauen
+   Gemeinschaftstruhe       Rezept workbench → bauen
+   Wolke                    Ort himmelsinseln → bauen
+   Himmelsstein             Ort himmelsinseln → bauen
+   Formerstein              Wildnis → bauen
+   Mohn                     Wildnis → bauen
+   Glockenblume             Wildnis → bauen
+   Margerite                Wildnis → bauen
+   Thymian                  Wildnis → bauen
+   Sauerampfer              Wildnis → bauen
+   Farn                     Wildnis → bauen
+   Weiße Wolle              Rezept loom → Zutat, bauen
+   Kalkputz                 Rezept oven → Zutat, bauen
+   Holzschindeln            Rezept workbench → Zutat, bauen
+   Dunkle Diele             Rezept workbench → Zutat, bauen
+   Helle Diele              Rezept workbench → Zutat, bauen
+   Parkett                  Rezept workbench → bauen
+   Holzbalken               Rezept workbench → Zutat, bauen
+   Fachwerk                 Rezept workbench → bauen
+   Schieferdach             Rezept workbench → bauen
+   Kupferdach               Rezept forge → bauen
+   Steinquader              Rezept workbench → bauen
+   Pflaster                 Rezept workbench → bauen
+   Steinplatten             Rezept workbench → bauen
+   Sandstein                Rezept oven → bauen
+   Fliesen                  Rezept oven → Zutat, bauen
+   Sprossenfenster          Rezept workbench → bauen
+   Butzenglas               Rezept workbench → bauen
+   Buntglas                 Rezept workbench → bauen
+   Rankgitter               Rezept workbench → bauen
+   Moosiger Bruchstein      Rezept Hand → bauen
+   Lehm                     Rezept Hand → Zutat, bauen
+   Moos                     Rezept Hand → Zutat, bauen
+   Kiesel                   Rezept workbench → bauen
+   Rindenmulch              Rezept workbench → bauen
+   Stuhl                    Rezept workbench → bauen
+   Hocker                   Rezept workbench → bauen
+   Sitzbank                 Rezept workbench → bauen
+   Sessel                   Rezept workbench → bauen
+   Bücherregal              Rezept workbench → bauen
+   Schrank                  Rezept workbench → bauen
+   Kommode                  Rezept workbench → bauen
+   Pendeluhr                Rezept workbench → bauen
+   Gemälde                  Rezept workbench → bauen
+   Wandteppich              Rezept loom → bauen
+   Spiegel                  Rezept workbench → bauen
+   Topfpflanze              Rezept workbench → bauen
+   Blumenkasten             Rezept workbench → bauen
+   Kachelofen               Rezept workbench → bauen
+   Kerze                    Rezept workbench → Zutat, bauen
+   Lampion                  Rezept workbench → bauen
+   Fackel                   Rezept Hand → bauen
+   Stehlampe                Rezept workbench → bauen
+   Sternlaterne             Rezept workbench → bauen
+   Kamin                    Rezept workbench → bauen
+   Kronleuchter             Rezept forge → bauen
+   Laternenpfahl            Rezept forge → bauen
+Hacken: wood: Kraft 3, Felder 1 · copper: Kraft 2, Felder 1 · iron: Kraft 2, Felder 1 · glimmer: Kraft 1, Felder 1

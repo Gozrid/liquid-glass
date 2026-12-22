@@ -1,0 +1,43 @@
+Kuh einsetzen ok · füttern ok · Ziegenkäse ansetzen ok
+Abbauen: Trog ok · Fass ok · Bienenstock ok
+Tasche danach {
+  'block.barrel': 1,
+  'block.hive': 1,
+  'block.trough': 1,
+  'item.seed.apple': 1,
+  'item.seed.carrot': 1,
+  'item.tool.hoe.wood': 1
+}
+Trog einen Block weiter: ok · Fass einen Block weiter: ok
+nach 5 Morgen: trough undefined 
+ animal {
+  a1: {
+    born: 1,
+    home: [ 11, 3, 12 ],
+    id: 'a1',
+    kind: 'animal.cow',
+    mood: 0,
+    since: 0
+  }
+} 
+ hive undefined 
+ station {
+  '9,3,12': { pos: [ 9, 3, 12 ], ready: 5, recipeId: 'recipe.food.goat_cheese' }
+}
+Käse am neuen Fass abholen: nothing_there · Kuh zurücknehmen: keine Regel vorhanden
+Apfelbaum setzen ok · Möhre säen ok
+Baum loswerden: ernten not_ripe · einebnen not_soil · abbauen not_breakable
+Möhre loswerden: ernten not_ripe · einebnen not_soil · abbauen not_breakable
+nach einem Jahr: {
+  '10,2,9': {
+    crop: { by: 'a', days: 12, id: 'crop.apple', sown: 84000 },
+    pos: [ 10, 2, 9 ],
+    tilled: 84000
+  },
+  '11,2,9': {
+    crop: { by: 'a', days: 3, dead: true, id: 'crop.carrot', sown: 84000 },
+    pos: [ 11, 2, 9 ],
+    tilled: 84000
+  }
+}
+Baum: ernten not_ripe · abbauen not_breakable

@@ -1,0 +1,28 @@
+┌─────────┬─────┬──────┬──────────┬──────────────────────┬───────┬──────┬─────────────────┐
+│ (index) │ Tag │ Jahr │ Zeit     │ Saat                 │ Stück │ Wert │ säbar           │
+├─────────┼─────┼──────┼──────────┼──────────────────────┼───────┼──────┼─────────────────┤
+│ 0       │ 32  │ 1    │ 'autumn' │ 'Apfelsetzling'      │ 3     │ 540  │ 'ja'            │
+│ 1       │ 36  │ 1    │ 'autumn' │ 'Glimmerbeersaat'    │ 3     │ 180  │ 'nein (Finale)' │
+│ 2       │ 40  │ 1    │ 'autumn' │ 'Sternlilienzwiebel' │ 3     │ 150  │ 'nein (Finale)' │
+│ 3       │ 44  │ 1    │ 'winter' │ 'Glimmerbeersaat'    │ 3     │ 180  │ 'nein (Finale)' │
+│ 4       │ 48  │ 1    │ 'winter' │ 'Mondkrautsaat'      │ 3     │ 135  │ 'nein (Finale)' │
+│ 5       │ 88  │ 2    │ 'autumn' │ 'Apfelsetzling'      │ 3     │ 540  │ 'ja'            │
+│ 6       │ 92  │ 2    │ 'autumn' │ 'Glimmerbeersaat'    │ 3     │ 180  │ 'nein (Finale)' │
+│ 7       │ 96  │ 2    │ 'autumn' │ 'Sternlilienzwiebel' │ 3     │ 150  │ 'nein (Finale)' │
+│ 8       │ 108 │ 2    │ 'winter' │ 'Glimmerbeersaat'    │ 3     │ 180  │ 'nein (Finale)' │
+│ 9       │ 112 │ 2    │ 'winter' │ 'Mondkrautsaat'      │ 3     │ 135  │ 'nein (Finale)' │
+│ 10      │ 128 │ 3    │ 'summer' │ 'Sternlilienzwiebel' │ 3     │ 150  │ 'nein (Finale)' │
+│ 11      │ 136 │ 3    │ 'summer' │ 'Tomatensaat'        │ 3     │ 105  │ 'ja'            │
+│ 12      │ 144 │ 3    │ 'autumn' │ 'Apfelsetzling'      │ 3     │ 540  │ 'ja'            │
+│ 13      │ 148 │ 3    │ 'autumn' │ 'Glimmerbeersaat'    │ 3     │ 180  │ 'nein (Finale)' │
+│ 14      │ 152 │ 3    │ 'autumn' │ 'Sternlilienzwiebel' │ 3     │ 150  │ 'nein (Finale)' │
+│ 15      │ 184 │ 4    │ 'summer' │ 'Kirschsetzling'     │ 3     │ 480  │ 'ja'            │
+│ 16      │ 188 │ 4    │ 'summer' │ 'Birnensetzling'     │ 3     │ 600  │ 'ja'            │
+│ 17      │ 192 │ 4    │ 'summer' │ 'Glimmerbeersaat'    │ 3     │ 180  │ 'nein (Finale)' │
+│ 18      │ 196 │ 4    │ 'summer' │ 'Sternlilienzwiebel' │ 3     │ 150  │ 'nein (Finale)' │
+│ 19      │ 200 │ 4    │ 'autumn' │ 'Apfelsetzling'      │ 3     │ 540  │ 'ja'            │
+│ 20      │ 204 │ 4    │ 'autumn' │ 'Glimmerbeersaat'    │ 3     │ 180  │ 'nein (Finale)' │
+│ 21      │ 208 │ 4    │ 'autumn' │ 'Sternlilienzwiebel' │ 3     │ 150  │ 'nein (Finale)' │
+└─────────┴─────┴──────┴──────────┴──────────────────────┴───────┴──────┴─────────────────┘
+vor dem Finale 56 Geschenke, davon nicht säbar 15
+nach dem Finale 56 Geschenke, davon nicht säbar 0

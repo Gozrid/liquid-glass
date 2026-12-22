@@ -1,0 +1,7 @@
+Tag 1, 2 Kürbissaat bestellen: ok · Kasse 20
+Tag 2 abholen: ok {"item.seed.pumpkin":2}
+hacken: ok · säen: wrong_season · zurück in die Kiste: not_for_sale
+spring säbar aus dem Katalog: 6 von 16
+summer säbar aus dem Katalog: 6 von 16
+autumn säbar aus dem Katalog: 5 von 16
+winter säbar aus dem Katalog: 2 von 16

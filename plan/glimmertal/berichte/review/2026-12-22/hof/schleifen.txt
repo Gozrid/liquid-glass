@@ -1,0 +1,81 @@
+
+Nur Einkauf, ohne Ruf
+┌─────────┬──────────────────┬─────────┬─────────┬────────┬────────┬─────────────────────────┐
+│ (index) │ Ware             │ Einkauf │ Verkauf │ Gewinn │ Faktor │ Weg                     │
+├─────────┼──────────────────┼─────────┼─────────┼────────┼────────┼─────────────────────────┤
+│ 0       │ 'Wanderstab'     │ 4       │ 20      │ 16     │ 5      │ 'recipe.weapon.staff'   │
+│ 1       │ 'Glimmerlaterne' │ 128     │ 140     │ 12     │ 1.09   │ 'recipe.weapon.lantern' │
+└─────────┴──────────────────┴─────────┴─────────┴────────┴────────┴─────────────────────────┘
+
+Einkauf mit Ruf
+┌─────────┬──────────────────┬─────────┬─────────┬────────┬────────┬─────────────────────────┐
+│ (index) │ Ware             │ Einkauf │ Verkauf │ Gewinn │ Faktor │ Weg                     │
+├─────────┼──────────────────┼─────────┼─────────┼────────┼────────┼─────────────────────────┤
+│ 0       │ 'Wanderstab'     │ 4       │ 20      │ 16     │ 5      │ 'recipe.weapon.staff'   │
+│ 1       │ 'Glimmerlaterne' │ 128     │ 140     │ 12     │ 1.09   │ 'recipe.weapon.lantern' │
+└─────────┴──────────────────┴─────────┴─────────┴────────┴────────┴─────────────────────────┘
+
+Einkauf ohne Ruf, Sand/Erde/Stein gegraben
+┌─────────┬──────────────────┬─────────┬─────────┬────────┬────────┬─────────────────────────┐
+│ (index) │ Ware             │ Einkauf │ Verkauf │ Gewinn │ Faktor │ Weg                     │
+├─────────┼──────────────────┼─────────┼─────────┼────────┼────────┼─────────────────────────┤
+│ 0       │ 'Glimmerlaterne' │ 108     │ 140     │ 32     │ 1.3    │ 'recipe.weapon.lantern' │
+│ 1       │ 'Wanderstab'     │ 4       │ 20      │ 16     │ 5      │ 'recipe.weapon.staff'   │
+└─────────┴──────────────────┴─────────┴─────────┴────────┴────────┴─────────────────────────┘
+
+Rezepte, deren Ergebnis wieder Zutat eines Vorläufers ist:
+
+Aufwertung (nur Rezepte mit verkäuflichem Ergebnis und Zutaten):
+┌─────────┬───────────────────────────┬─────────────┬──────────┬──────────┬─────────────┐
+│ (index) │ Rezept                    │ Zutatenwert │ Ergebnis │ Faktor   │ Station     │
+├─────────┼───────────────────────────┼─────────────┼──────────┼──────────┼─────────────┤
+│ 0       │ 'Kupferbarren'            │ 0           │ 30       │ Infinity │ 'oven'      │
+│ 1       │ 'Eisenbarren'             │ 0           │ 55       │ Infinity │ 'oven'      │
+│ 2       │ 'Wanderstab'              │ 0           │ 20       │ Infinity │ 'workbench' │
+│ 3       │ 'Schleuder'               │ 0           │ 25       │ Infinity │ 'workbench' │
+│ 4       │ 'Glimmerbarren'           │ 0           │ 150      │ Infinity │ 'forge'     │
+│ 5       │ 'Mehl'                    │ 12          │ 30       │ 2.5      │ 'workbench' │
+│ 6       │ 'Glimmerlaterne'          │ 60          │ 140      │ 2.33     │ 'workbench' │
+│ 7       │ 'Kartoffelpuffer'         │ 42          │ 85       │ 2.02     │ 'stove'     │
+│ 8       │ 'Feldsalat mit Ei'        │ 35          │ 60       │ 1.71     │ 'Hand'      │
+│ 9       │ 'Rübeneintopf'            │ 70          │ 115      │ 1.64     │ 'stove'     │
+│ 10      │ 'Frühlingssalat'          │ 35          │ 55       │ 1.57     │ 'Hand'      │
+│ 11      │ 'Ziegenkäse'              │ 56          │ 85       │ 1.52     │ 'barrel'    │
+│ 12      │ 'Möhrensuppe'             │ 40          │ 60       │ 1.5      │ 'stove'     │
+│ 13      │ 'Minztee'                 │ 30          │ 45       │ 1.5      │ 'stove'     │
+│ 14      │ 'Möhrensaft'              │ 40          │ 60       │ 1.5      │ 'Hand'      │
+│ 15      │ 'Omelett'                 │ 30          │ 45       │ 1.5      │ 'stove'     │
+│ 16      │ 'Rübensalat'              │ 47          │ 70       │ 1.49     │ 'Hand'      │
+│ 17      │ 'Minzlimonade'            │ 65          │ 95       │ 1.46     │ 'Hand'      │
+│ 18      │ 'Kartoffelgratin'         │ 72          │ 105      │ 1.46     │ 'oven'      │
+│ 19      │ 'Lauchsuppe'              │ 48          │ 70       │ 1.46     │ 'stove'     │
+│ 20      │ 'Ringelblumensuppe'       │ 62          │ 90       │ 1.45     │ 'stove'     │
+│ 21      │ 'Bergmannseintopf'        │ 86          │ 125      │ 1.45     │ 'stove'     │
+│ 22      │ 'Sonnenblumenbrot'        │ 94          │ 135      │ 1.44     │ 'oven'      │
+│ 23      │ 'Tomatensalat'            │ 45          │ 65       │ 1.44     │ 'Hand'      │
+│ 24      │ 'Bergkäse'                │ 90          │ 130      │ 1.44     │ 'barrel'    │
+│ 25      │ 'Erdbeeren mit Honig'     │ 97          │ 140      │ 1.44     │ 'Hand'      │
+│ 26      │ 'Erdbeermilch'            │ 56          │ 80       │ 1.43     │ 'Hand'      │
+│ 27      │ 'Kohlrouladen'            │ 70          │ 100      │ 1.43     │ 'stove'     │
+│ 28      │ 'Käsebrot'                │ 115         │ 165      │ 1.43     │ 'oven'      │
+│ 29      │ 'Grünkohlsuppe'           │ 70          │ 100      │ 1.43     │ 'stove'     │
+│ 30      │ 'Lauchkuchen'             │ 134         │ 190      │ 1.42     │ 'oven'      │
+│ 31      │ 'Sonnenkekse'             │ 109         │ 155      │ 1.42     │ 'oven'      │
+│ 32      │ 'Bauernbrot'              │ 60          │ 85       │ 1.42     │ 'oven'      │
+│ 33      │ 'Maissuppe'               │ 74          │ 105      │ 1.42     │ 'stove'     │
+│ 34      │ 'Gemüseeintopf'           │ 102         │ 145      │ 1.42     │ 'stove'     │
+│ 35      │ 'Goldtee'                 │ 71          │ 100      │ 1.41     │ 'stove'     │
+│ 36      │ 'Weizenbrei'              │ 46          │ 65       │ 1.41     │ 'stove'     │
+│ 37      │ 'Honigkuchen'             │ 85          │ 120      │ 1.41     │ 'oven'      │
+│ 38      │ 'Laternensuppe'           │ 125         │ 175      │ 1.4      │ 'stove'     │
+│ 39      │ 'Kräutertee'              │ 36          │ 50       │ 1.39     │ 'stove'     │
+│ 40      │ 'Grünkohl mit Kartoffeln' │ 54          │ 75       │ 1.39     │ 'stove'     │
+│ 41      │ 'Tomatensuppe'            │ 60          │ 80       │ 1.33     │ 'stove'     │
+│ 42      │ 'Honigmilch'              │ 75          │ 95       │ 1.27     │ 'stove'     │
+│ 43      │ 'Sauerkraut'              │ 88          │ 110      │ 1.25     │ 'barrel'    │
+│ 44      │ 'Erdbeerkuchen'           │ 92          │ 110      │ 1.2      │ 'oven'      │
+│ 45      │ 'Kupferschwert'           │ 60          │ 70       │ 1.17     │ 'forge'     │
+│ 46      │ 'Stoff'                   │ 150         │ 170      │ 1.13     │ 'loom'      │
+│ 47      │ 'Kürbisbrot'              │ 135         │ 150      │ 1.11     │ 'oven'      │
+│ 48      │ 'Maisbrot'                │ 98          │ 105      │ 1.07     │ 'oven'      │
+└─────────┴───────────────────────────┴─────────────┴──────────┴──────────┴─────────────┘

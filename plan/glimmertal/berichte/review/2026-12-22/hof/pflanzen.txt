@@ -1,0 +1,54 @@
+┌─────────┬───────────────────┬──────────┬──────┬────────┬────────┬────────┬──────────────┬────────────┐
+│ (index) │ Pflanze           │ Zeit     │ Tage │ Ernten │ Saaten │ Gewinn │ je Handgriff │ mit Dünger │
+├─────────┼───────────────────┼──────────┼──────┼────────┼────────┼────────┼──────────────┼────────────┤
+│ 0       │ 'Sternlilie'      │ 'autumn' │ 5    │ 2      │ 2      │ 120    │ 8            │ 192        │
+│ 1       │ 'Glimmerbeere'    │ 'autumn' │ 6    │ 3      │ 1      │ 75     │ 3.9          │ 138        │
+│ 2       │ 'Mondkraut'       │ 'autumn' │ 4    │ 5      │ 1      │ 65     │ 3.1          │ 75         │
+│ 3       │ 'Kürbis'          │ 'autumn' │ 8    │ 1      │ 1      │ 55     │ 5            │ 129        │
+│ 4       │ 'Lauch'           │ 'autumn' │ 6    │ 2      │ 2      │ 34     │ 2            │ 20         │
+│ 5       │ 'Pastinake'       │ 'autumn' │ 6    │ 2      │ 2      │ 32     │ 1.9          │ 16         │
+│ 6       │ 'Aster'           │ 'autumn' │ 5    │ 2      │ 2      │ 32     │ 2.1          │ 16         │
+│ 7       │ 'Minze'           │ 'autumn' │ 5    │ 5      │ 1      │ 30     │ 1.4          │ -42        │
+│ 8       │ 'Salbei'          │ 'autumn' │ 5    │ 5      │ 1      │ 27     │ 1.3          │ -51        │
+│ 9       │ 'Thymian'         │ 'autumn' │ 5    │ 5      │ 1      │ 27     │ 1.3          │ -51        │
+│ 10      │ 'Rübe'            │ 'autumn' │ 5    │ 2      │ 2      │ 24     │ 1.6          │ 0          │
+│ 11      │ 'Kohl'            │ 'autumn' │ 7    │ 1      │ 1      │ 24     │ 2.4          │ 36         │
+│ 12      │ 'Zwiebel'         │ 'autumn' │ 5    │ 2      │ 2      │ 24     │ 1.6          │ 0          │
+│ 13      │ 'Sternlilie'      │ 'spring' │ 5    │ 2      │ 2      │ 120    │ 8            │ 192        │
+│ 14      │ 'Glimmerbeere'    │ 'spring' │ 6    │ 3      │ 1      │ 75     │ 3.9          │ 138        │
+│ 15      │ 'Mondkraut'       │ 'spring' │ 4    │ 5      │ 1      │ 65     │ 3.1          │ 75         │
+│ 16      │ 'Erdbeere'        │ 'spring' │ 7    │ 3      │ 1      │ 48     │ 2.5          │ 28         │
+│ 17      │ 'Erbse'           │ 'spring' │ 6    │ 4      │ 1      │ 44     │ 2.2          │ 24         │
+│ 18      │ 'Rhabarber'       │ 'spring' │ 7    │ 3      │ 1      │ 35     │ 1.8          │ 3          │
+│ 19      │ 'Kartoffel'       │ 'spring' │ 6    │ 2      │ 2      │ 34     │ 2            │ 20         │
+│ 20      │ 'Radieschen'      │ 'spring' │ 3    │ 4      │ 4      │ 32     │ 1.5          │ -24        │
+│ 21      │ 'Tulpe'           │ 'spring' │ 5    │ 2      │ 2      │ 32     │ 2.1          │ 16         │
+│ 22      │ 'Möhre'           │ 'spring' │ 4    │ 3      │ 3      │ 30     │ 1.6          │ -12        │
+│ 23      │ 'Minze'           │ 'spring' │ 5    │ 5      │ 1      │ 30     │ 1.4          │ -42        │
+│ 24      │ 'Kamille'         │ 'spring' │ 4    │ 5      │ 1      │ 30     │ 1.4          │ -51        │
+│ 25      │ 'Salat'           │ 'spring' │ 3    │ 4      │ 4      │ 28     │ 1.3          │ -30        │
+│ 26      │ 'Ringelblume'     │ 'spring' │ 5    │ 2      │ 2      │ 28     │ 1.9          │ 8          │
+│ 27      │ 'Sternlilie'      │ 'summer' │ 5    │ 2      │ 2      │ 120    │ 8            │ 192        │
+│ 28      │ 'Glimmerbeere'    │ 'summer' │ 6    │ 3      │ 1      │ 75     │ 3.9          │ 138        │
+│ 29      │ 'Melone'          │ 'summer' │ 8    │ 1      │ 1      │ 60     │ 5.5          │ 144        │
+│ 30      │ 'Paprika'         │ 'summer' │ 7    │ 3      │ 1      │ 48     │ 2.5          │ 28         │
+│ 31      │ 'Sonnenblume'     │ 'summer' │ 6    │ 2      │ 2      │ 38     │ 2.2          │ 28         │
+│ 32      │ 'Heidelbeere'     │ 'summer' │ 7    │ 3      │ 1      │ 37     │ 1.9          │ 13         │
+│ 33      │ 'Lavendel'        │ 'summer' │ 6    │ 2      │ 2      │ 32     │ 1.9          │ 16         │
+│ 34      │ 'Gurke'           │ 'summer' │ 6    │ 4      │ 1      │ 31     │ 1.6          │ -3         │
+│ 35      │ 'Minze'           │ 'summer' │ 5    │ 5      │ 1      │ 30     │ 1.4          │ -42        │
+│ 36      │ 'Kamille'         │ 'summer' │ 4    │ 5      │ 1      │ 30     │ 1.4          │ -51        │
+│ 37      │ 'Ringelblume'     │ 'summer' │ 5    │ 2      │ 2      │ 28     │ 1.9          │ 8          │
+│ 38      │ 'Salbei'          │ 'summer' │ 5    │ 5      │ 1      │ 27     │ 1.3          │ -51        │
+│ 39      │ 'Tomate'          │ 'summer' │ 8    │ 2      │ 1      │ 25     │ 1.4          │ 43         │
+│ 40      │ 'Mais'            │ 'summer' │ 7    │ 1      │ 1      │ 24     │ 2.4          │ 36         │
+│ 41      │ 'Weizen'          │ 'summer' │ 4    │ 3      │ 3      │ 21     │ 1.1          │ -30        │
+│ 42      │ 'Glimmerbeere'    │ 'winter' │ 6    │ 3      │ 1      │ 75     │ 3.9          │ 138        │
+│ 43      │ 'Mondkraut'       │ 'winter' │ 4    │ 5      │ 1      │ 65     │ 3.1          │ 75         │
+│ 44      │ 'Schneeglöckchen' │ 'winter' │ 4    │ 3      │ 3      │ 42     │ 2.2          │ 12         │
+│ 45      │ 'Grünkohl'        │ 'winter' │ 6    │ 2      │ 2      │ 40     │ 2.4          │ 32         │
+│ 46      │ 'Feldsalat'       │ 'winter' │ 4    │ 3      │ 3      │ 39     │ 2.1          │ 6          │
+│ 47      │ 'Spinat'          │ 'winter' │ 4    │ 3      │ 3      │ 36     │ 1.9          │ 0          │
+│ 48      │ 'Rosenkohl'       │ 'winter' │ 7    │ 1      │ 1      │ 30     │ 3            │ 54         │
+│ 49      │ 'Thymian'         │ 'winter' │ 5    │ 5      │ 1      │ 27     │ 1.3          │ -51        │
+└─────────┴───────────────────┴──────────┴──────┴────────┴────────┴────────┴──────────────┴────────────┘

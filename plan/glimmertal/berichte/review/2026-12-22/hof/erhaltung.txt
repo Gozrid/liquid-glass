@@ -1,0 +1,28 @@
+40 Läufe zu 2500 Schritten. Angenommen: {
+  'food.eat': 3127,
+  'farm.till': 1601,
+  'can.fill': 420,
+  'block.set': 1183,
+  'craft.start': 233,
+  'animal.place': 329,
+  'craft.make': 867,
+  'block.remove': 953,
+  'chest.put': 773,
+  'chest.take': 350,
+  'ship.put': 213,
+  'animal.pet': 1180,
+  'farm.clear': 1102,
+  'order.place': 408,
+  'farm.sow': 404,
+  'farm.fertilize': 221,
+  'craft.collect': 166,
+  'farm.water': 491,
+  'order.collect': 174,
+  'animal.feed': 305,
+  'animal.collect': 567,
+  'farm.harvest': 300,
+  'ship.take': 32
+}
+Verstöße:
+ 22× Morgen item.feed-
+    {"lauf":3,"d":{"item.feed":-20},"info":{"troege":{"9,4,10":{"feed":20,"pos":[9,4,10]}}}}

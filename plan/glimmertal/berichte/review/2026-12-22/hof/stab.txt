@@ -1,0 +1,8 @@
+Tag 1: 100 Münzen → 12 Stämme → 24 Stäbe → am Morgen 484 Münzen, Energie a {"max":100,"value":60}
+Tag 2: 484 Münzen → 60 Stämme → 120 Stäbe → am Morgen 2404 Münzen, Energie a {"max":100,"value":60}
+Tag 3: 2404 Münzen → 300 Stämme → 600 Stäbe → am Morgen 12004 Münzen, Energie a {"max":100,"value":60}
+Tag 4: 12004 Münzen → 300 Stämme → 600 Stäbe → am Morgen 21604 Münzen, Energie a {"max":100,"value":60}
+Tag 5: 21604 Münzen → 300 Stämme → 600 Stäbe → am Morgen 31204 Münzen, Energie a {"max":100,"value":60}
+Tag 6: 31204 Münzen → 300 Stämme → 600 Stäbe → am Morgen 40804 Münzen, Energie a {"max":100,"value":60}
+Tag 7: 40804 Münzen → 300 Stämme → 600 Stäbe → am Morgen 50404 Münzen, Energie a {"max":100,"value":60}
+Tag 8: 50404 Münzen → 300 Stämme → 600 Stäbe → am Morgen 60004 Münzen, Energie a {"max":100,"value":60}

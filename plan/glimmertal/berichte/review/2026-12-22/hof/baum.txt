@@ -1,0 +1,1 @@
+Tag 1 (sun): Angebot am Apfelbaum im Frühling: {"kind":"farm.water","payload":{"pos":[10,2,9]},"verb":"Gießen"} · gießen: ok {"water":4} {"max":100,"value":99}

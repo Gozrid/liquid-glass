@@ -1,0 +1,5 @@
+// Heddas „Saat vom Dorf“: welche Saat liegt an welchem Tag in der Kiste, und lässt sie sich dann säen?
+import { start, F, C, I } from './welt.mjs';
+for (const fertig of [false, true]) { const g = start({ records: { villageReputation: { hedda: { value: 8 } }, friendHelp: { main: { day: 1 } }, story: fertig ? { finale: { done: ['abspann'] } } : {} } });
+  const zeilen = []; for (let d = 2; d <= 224; d++) { const vor = g.st().records.delivery?.main?.items ?? {}; g.morgen(); const n = g.st().records.delivery?.main?.items ?? {}; for (const k of Object.keys(n)) if (n[k] !== (vor[k] ?? 0)) { const c = F.cropOfSeed(k), cal = C.calendarOf(d); zeilen.push({ Tag: d, Jahr: cal.year, Zeit: cal.season, Saat: I.itemDef(k).name, Stück: n[k] - (vor[k] ?? 0), Wert: (n[k] - (vor[k] ?? 0)) * I.itemDef(k).buy, säbar: c.glimmer && !fertig ? 'nein (Finale)' : F.sowSeasons(c).includes(cal.season) ? 'ja' : 'nein (Jahreszeit)' }); } }
+  if (!fertig) console.table(zeilen.filter((z) => z.Wert >= 100 || z.säbar !== 'ja')); console.log(fertig ? 'nach dem Finale' : 'vor dem Finale', zeilen.length, 'Geschenke, davon nicht säbar', zeilen.filter((z) => z.säbar !== 'ja').length); }
