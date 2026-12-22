@@ -1,0 +1,82 @@
+Pflanzen 40 {
+  vegetable: 19,
+  fruit: 4,
+  flower: 6,
+  grain: 1,
+  herb: 4,
+  Obstbaum: 3,
+  Glimmerpflanze: 3
+}
+Gerichte 40 mit Stärke 12
+Rezepte 167 je Station {
+  Hand: 18,
+  workbench: 73,
+  oven: 18,
+  stove: 19,
+  forge: 17,
+  loom: 19,
+  barrel: 3
+}
+Blöcke 126 abbaubar 113
+Kapitel [
+  'prolog',
+  'altwald',
+  'spiegelsee',
+  'kammgebirge',
+  'daemmermoor',
+  'finale',
+  'folgejahr'
+] Schritte [
+  4, 6, 5, 6,
+  5, 9, 3
+]
+Wörter Kapiteltexte 686
+Bewohner 12 Feste 4 Wesen 7 Wächter 5 Waffen 4 Tiere 4 Glimmerwesen 3 Inschriften 14 Läden 9
+Möhre            Rezept ja Dorfwunsch ja Laden kauft ja
+Salat            Rezept ja Dorfwunsch nein Laden kauft ja
+Kartoffel        Rezept ja Dorfwunsch ja Laden kauft ja
+Erdbeere         Rezept ja Dorfwunsch ja Laden kauft ja
+Ringelblume      Rezept ja Dorfwunsch ja Laden kauft ja
+Tomate           Rezept ja Dorfwunsch nein Laden kauft ja
+Mais             Rezept ja Dorfwunsch nein Laden kauft ja
+Weizen           Rezept ja Dorfwunsch nein Laden kauft ja
+Sonnenblume      Rezept ja Dorfwunsch ja Laden kauft ja
+Kürbis           Rezept ja Dorfwunsch nein Laden kauft ja
+Rübe             Rezept ja Dorfwunsch ja Laden kauft ja
+Lauch            Rezept ja Dorfwunsch ja Laden kauft ja
+Kohl             Rezept ja Dorfwunsch nein Laden kauft ja
+Feldsalat        Rezept ja Dorfwunsch nein Laden kauft ja
+Grünkohl         Rezept ja Dorfwunsch nein Laden kauft ja
+Minze            Rezept ja Dorfwunsch nein Laden kauft ja
+Radieschen       Rezept NEIN Dorfwunsch nein Laden kauft nein
+Erbse            Rezept NEIN Dorfwunsch nein Laden kauft nein
+Tulpe            Rezept NEIN Dorfwunsch nein Laden kauft nein
+Kamille          Rezept NEIN Dorfwunsch nein Laden kauft nein
+Rhabarber        Rezept NEIN Dorfwunsch nein Laden kauft nein
+Gurke            Rezept NEIN Dorfwunsch nein Laden kauft nein
+Paprika          Rezept NEIN Dorfwunsch nein Laden kauft nein
+Heidelbeere      Rezept NEIN Dorfwunsch nein Laden kauft nein
+Melone           Rezept NEIN Dorfwunsch nein Laden kauft nein
+Lavendel         Rezept NEIN Dorfwunsch nein Laden kauft nein
+Zwiebel          Rezept NEIN Dorfwunsch nein Laden kauft nein
+Pastinake        Rezept NEIN Dorfwunsch nein Laden kauft nein
+Aster            Rezept NEIN Dorfwunsch nein Laden kauft nein
+Salbei           Rezept NEIN Dorfwunsch nein Laden kauft nein
+Spinat           Rezept NEIN Dorfwunsch nein Laden kauft nein
+Rosenkohl        Rezept NEIN Dorfwunsch nein Laden kauft nein
+Schneeglöckchen  Rezept NEIN Dorfwunsch nein Laden kauft nein
+Thymian          Rezept NEIN Dorfwunsch nein Laden kauft nein
+Kirschbaum       Rezept NEIN Dorfwunsch nein Laden kauft nein
+Birnbaum         Rezept NEIN Dorfwunsch nein Laden kauft nein
+Apfelbaum        Rezept NEIN Dorfwunsch nein Laden kauft nein
+Glimmerbeere     Rezept NEIN Dorfwunsch nein Laden kauft nein
+Sternlilie       Rezept NEIN Dorfwunsch nein Laden kauft nein
+Mondkraut        Rezept NEIN Dorfwunsch nein Laden kauft nein
+Ruf-Freischaltungen 24
+gesperrte Rezepte 167 [
+  'recipe.chest',
+  'recipe.tool.hoe.iron',
+  'recipe.tool.can.iron',
+  'recipe.food.honey_milk',
+  'recipe.food.beet_stew'
+]

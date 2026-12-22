@@ -1,0 +1,27 @@
+== A · Wächter im Kampf: Schläge bis zum Sieg, Kraft, leere Hand
+altwald: 2 angenommene Schläge, danach Schritt gabe, Takt 6720 → 6720, Kraft unverändert true
+spiegelsee: 2 angenommene Schläge, danach Schritt gabe, Takt 6720 → 6720, Kraft unverändert true
+kammgebirge: 2 angenommene Schläge, danach Schritt gabe, Takt 6720 → 6720, Kraft unverändert true
+daemmermoor: 2 angenommene Schläge, danach Schritt gabe, Takt 6720 → 6720, Kraft unverändert true
+finale: 4 angenommene Schläge, danach Schritt vereint, Takt 6720 → 6720, Kraft unverändert true
+
+== B · Friedlich: beide wählen dieselbe falsche Antwort
+altwald „trennen“: angenommen, angenommen · Datensatz {"done":["start","bruecke","schrein"],"step":"waechter","votes":{"riddle":{"p-eins":"trennen","p-zwei":"trennen"}}}
+   Text danach: Licht fließt durch verwachsene Wurzeln und erlischt an einem Riss. Wechselt euch ab oder entscheidet gemeinsam. · Felder: chapterId,chapterName,id,index,count,title,text,role,final,mark,agree,votes,peaceful,encounter
+finale „vorauseilen“: angenommen, angenommen · Datensatz {"done":["start","ballon","aufstieg","inseln"],"step":"krone","votes":{"riddle":{"p-eins":"vorauseilen","p-zwei":"vorauseilen"}}}
+   Text danach: Der letzte Wächter hält die Krone im Sturm. Löst seine Knoten abwechselnd oder zeigt ihm, dass ihr zusammensteht. · Felder: chapterId,chapterName,id,index,count,title,text,role,final,mark,agree,votes,peaceful,encounter
+
+== C · Dorf: was eine Person nach erledigtem Auftrag sagt (Regel village.talk, je Tag einmal)
+Hedda: 1 verschiedene Sätze in 19 Tagen · Die Bank steht morgen vor dem Rathaus. Ich halte euch am anderen Ende zwei Plätze frei.
+Brannik: 1 verschiedene Sätze in 19 Tagen · Der Balg hält wieder dicht. Vom Rest sind euch ein paar Beschläge geblieben.
+Lotte: 1 verschiedene Sätze in 19 Tagen · Das Brot hat eine rissige Kruste, genau so soll es sein. Hier ist euer Laib.
+
+== D · Wege der Geschichte (Luftlinie der Kapitelmarken, 4,3 Blöcke je Sekunde)
+prolog: 33 Blöcke, 8 s
+altwald: 57 Blöcke, 13 s
+spiegelsee: 73 Blöcke, 17 s
+kammgebirge: 49 Blöcke, 11 s
+daemmermoor: 82 Blöcke, 19 s
+finale: 145 Blöcke, 34 s
+zusammen 440 Blöcke, 102 s
+Baumeister-Orte: weidenhang, stollen, lindhain · Startgepäck je Figur: {"block.plank":48,"block.stone":24,"block.grass":12,"block.lantern":4}
