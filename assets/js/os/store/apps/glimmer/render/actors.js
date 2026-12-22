@@ -71,7 +71,8 @@
 // creatureParts({ id, type, pos, yaw, moving, lift, hurt, calm }, { time, eye }) → Teile   Wesen aus creatureProps
 //   (sim/creatures.js): Schatten (durchscheinend, warmer Kern, Lavendelaugen, wendet sich der Kamera zu), Moosling, Dornigel,
 //   Nebelkröte, Steinkäfer, Nebelfalter, Böenspatz. hurt (Sekunden seit dem Treffer) hellt 0,4 s lang auf. Unbekannt: nichts.
-// guardianParts({ id, pos, hits, requiredHits, peaceful }, { time, eye }) → Teile   Wächterfigur aus guardianProps
+// guardianParts({ id, pos, hits, requiredHits, peaceful }, { time, eye }) → Teile   Wächterfigur aus guardianProps. In Szenen dazu
+//   { scene: true, yaw, pose: { kind, age, prev }, speaking, swing } (technik.md 17.5)
 //   (sim/encounters.js) in den Farben aus prop.look (GUARDIANS, content/creatures.js), wendet sich der Kamera zu. Über dem Kopf je nötigem
 //   Treffer eine Kugel, erreichte leuchten. peaceful: sitzt ruhig mit halb geschlossenen Augen, ohne Kugeln.
 // propParts kennt dafür die Arten 'creature' und 'guardian', drawProps zeichnet sie wie die übrigen Teile.
@@ -87,7 +88,8 @@
 
 import { mul } from './camera.js';
 import { LOOKS, DEFAULT_LOOKS, colorOf } from '../content/looks.js';
-import { gestureDef } from '../content/gestures.js';
+import { poseDef } from '../content/gestures.js';
+import { sceneParts, sceneProp } from './props/scene.js';
 import { itemDef } from '../content/items.js';
 
 export const SLOT_STYLE = Object.freeze({
@@ -186,6 +188,20 @@ function gesturePose(kind, t, ctx) {
       const close = ctx.partnerYaw !== null;
       return { armR0: 1.35, armR1: close ? 0.12 : 0.62, armL0: 1.35, armL1: close ? 0.12 : 0.62, lean: 0.1, faceTo: close };
     }
+    // Haltungen für Szenen (technik.md 17.5)
+    case 'talk': {
+      const s = Math.sin(t * 3.1), q = Math.sin(t * 1.7 + 1);
+      return { armR0: 0.55 + 0.35 * s, armR1: 0.16, armL0: 0.3 + 0.2 * q, armL1: 0.1, head: 0.05 * Math.sin(t * 5.3), lean: 0.03 * q, mouth: 0.5 + 0.5 * Math.sin(t * 17) * Math.sin(t * 5.1) };
+    }
+    case 'nod': return { head: -0.36 * Math.abs(Math.sin(t * 5.2)) * Math.max(0, 1 - t / 1.7) };
+    case 'no': return { headYaw: 0.5 * Math.sin(t * 8.5) * Math.max(0, 1 - t / 1.9), head: -0.06 };
+    case 'startle': {
+      const j = Math.max(0, 1 - t / 0.45);
+      return { armR0: 1.9, armR1: 0.5, armL0: 1.9, armL1: 0.5, lean: -0.14, head: 0.14, drop: -0.3 * Math.sin(Math.PI * j) * j, wide: true };
+    }
+    case 'kneel': return { legR: 1.5, legL: -0.95, drop: 0.4, lean: 0.08, armR0: 0.75, armR1: -0.1, armL0: 0.2, head: -0.12 };
+    case 'carry': return { armR0: 1.2, armR1: -0.08, armL0: 1.2, armL1: -0.08, lean: -0.05 };
+    case 'lift': return { armR0: 2.75, armR1: -0.12, armL0: 2.75, armL1: -0.12, head: 0.26 };
     default: return {};
   }
 }
@@ -325,7 +341,7 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
   const { col } = st;
   const B = BODIES[st.body];
   const p = actor?.pos || [0, 0, 0];
-  const g = actor?.gesture && gestureDef(actor.gesture.kind) ? actor.gesture : null;
+  const g = actor?.gesture && poseDef(actor.gesture.kind) ? actor.gesture : null;
   const age = g ? Math.max(0, Number(g.age) || 0) : 0;
   let yaw = Number(actor?.yaw) || 0;
 
@@ -453,16 +469,19 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
 
   // Kopf mit Gesicht und Frisur
   const look = clamp((Number(actor?.pitch) || 0) * 0.5, -0.6, 0.6);
-  const head = chain(upper, translate(0, 1.38, 0), rotX(clamp(look + pose.head, -0.8, 0.8)));
+  const head = chain(upper, translate(0, 1.38, 0), rotY((want.headYaw ?? 0) * k), rotX(clamp(look + pose.head, -0.8, 0.8)));
   const hb = (x, y, z, size, color) => box(chain(head, translate(x, y, z)), size, color);
   hb(0, 0.21, 0, [0.42, 0.42, 0.42], col.skin);                                      // Kopf: oben bei 1,80
   const laughing = !!want.laugh && k > 0.5;
-  const eyeH = laughing ? 0.035 : 0.08;
+  const eyeH = laughing ? 0.035 : want.wide ? 0.11 : 0.08;
+  const mouth = actor?.speaking || want.wide ? clamp(want.wide ? 0.8 : 0.5 + 0.5 * Math.sin(time * 19) * Math.sin(time * 6.3), 0, 1) : 0;
   hb(-0.09, laughing ? 0.26 : 0.24, -0.212, [0.07, eyeH, 0.02], col.eyes);            // Augen nach vorn (−Z)
   hb(0.09, laughing ? 0.26 : 0.24, -0.212, [0.07, eyeH, 0.02], col.eyes);
   if (laughing) {
     hb(0, 0.1, -0.212, [0.16, 0.09, 0.02], [0.62, 0.22, 0.27]);                       // offener, lachender Mund
     hb(0, 0.135, -0.214, [0.12, 0.025, 0.02], [0.98, 0.96, 0.94]);
+  } else if (mouth > 0.25) {
+    hb(0, 0.105, -0.212, [0.12, 0.03 + 0.06 * mouth, 0.02], [0.5, 0.2, 0.24]);        // sprechender Mund (Szenen)
   } else {
     hb(0, 0.11, -0.212, [0.14, 0.03, 0.02], MOUTH);                                   // Lächeln
     hb(-0.08, 0.13, -0.212, [0.03, 0.03, 0.02], MOUTH);
@@ -1772,17 +1791,37 @@ const isRgb = (c) => Array.isArray(c) && c.length === 3 && c.every(Number.isFini
 const isLook = (l) => !!l && isRgb(l.body) && isRgb(l.accent) && isRgb(l.glow) && Number.isFinite(l.height) && l.height > 0;
 
 /** Wächterfigur aus guardianProps (sim/encounters.js): steht an der Marke des Begegnungsschritts. */
+/**
+ * Stand der Wächterfigur: up 0 (liegt, schläft) bis 1 (steht), sit gesenkter Rumpf in Blöcken, open Augen, arms Heben der Arme, glow Kern.
+ * Ohne pose gilt der Stand des Spiels (friedlich sitzend oder stehend), mit pose { kind, age, prev } die Bewegung einer Szene (technik.md 17.5).
+ */
+function guardianStand(prop, time) {
+  const peaceful = !!prop.peaceful, pose = prop.pose ?? null;
+  const base = { sit: peaceful ? 0.55 : 0, open: peaceful ? 0.35 : 1, arms: 0, glow: 1, tilt: 0, shake: 0 };
+  if (!pose) return prop.scene ? { ...base, sit: 0, open: 1 } : base;
+  const asleep = { sit: 0.92, open: 0, arms: -0.35, glow: 0.12, tilt: 0.34, shake: 0 }, calm = { sit: 0.55, open: 0.45, arms: -0.25, glow: 0.85, tilt: 0.05, shake: 0 };
+  const stand = { sit: 0, open: 1, arms: 0, glow: 1, tilt: 0, shake: 0 }, tall = { sit: -0.16, open: 1, arms: 0.85, glow: 1, tilt: -0.1, shake: 0 };
+  const of = { schlafen: asleep, erwachen: stand, aufrichten: tall, beruhigen: calm }, age = Math.max(0, pose.age ?? 0);
+  const from = of[pose.prev] ?? (pose.kind === 'erwachen' || pose.kind === 'schlafen' ? asleep : stand);
+  const goal = pose.kind === 'sprechen' ? { ...(of[pose.prev] ?? stand), arms: (of[pose.prev] ?? stand).arms * 0.5 } : of[pose.kind] ?? stand;
+  const k = smooth(age / (poseDef(pose.kind)?.settle ?? 1)), out = {};
+  for (const key of Object.keys(goal)) out[key] = from[key] + (goal[key] - from[key]) * k;
+  if (pose.kind === 'erwachen') out.shake = 0.05 * Math.sin(age * 41) * Math.max(0, 1 - age / 2.2);         // Erde rieselt herab, er zittert sich frei
+  if (pose.kind === 'aufrichten') out.arms += 0.06 * Math.sin(time * 2.2) * k;
+  return out;
+}
+
 export function guardianParts(prop, { time = 0, eye = null } = {}) {
   const p = prop?.pos;
   if (!point3(p)) return [];
   const look = isLook(prop.look) ? prop.look : { body: [128, 128, 136], accent: [116, 178, 169], glow: [200, 240, 230], height: 2.8 };
-  const body = rgb01(look.body), accent = rgb01(look.accent), light = rgb01(look.glow);
+  const body = rgb01(look.body), accent = rgb01(look.accent), st = guardianStand(prop, time), light = shade(rgb01(look.glow), 0.35 + 0.65 * st.glow);
   const s = look.height / 2.8;
-  const peaceful = !!prop.peaceful;
-  const yaw = point3(eye) ? Math.atan2(-(eye[0] - p[0]), -(eye[2] - p[2])) : 0;
-  const breath = 1 + 0.025 * Math.sin(time * 1.3);
-  const sit = peaceful ? 0.55 : 0;
-  const root = chain(translate(p[0], p[1], p[2]), rotY(yaw), scale(s, s, s));
+  const { sit } = st, low = sit > 0.3, peaceful = !!prop.peaceful, talking = !!prop.speaking || prop.pose?.kind === 'sprechen';
+  const yaw = Number.isFinite(prop.yaw) ? prop.yaw : point3(eye) ? Math.atan2(-(eye[0] - p[0]), -(eye[2] - p[2])) : 0;
+  const breath = 1 + (st.open > 0 ? 0.025 : 0.04) * Math.sin(time * (st.open > 0 ? 1.3 : 0.8));
+  const swing = clamp(Number(prop.swing) || 0, -1, 1);
+  const root = chain(translate(p[0] + st.shake, p[1], p[2]), rotY(yaw), scale(s, s, s), rotX(-st.tilt * 0.5));
   const at = (x, y, z, ...more) => chain(root, translate(x, y, z), ...more);
   const parts = [];
   const box = (m, size, color, glow = 0, alpha = 1) => {
@@ -1792,26 +1831,32 @@ export function guardianParts(prop, { time = 0, eye = null } = {}) {
   };
   const robe = prop.id === 'moorwaechterin';
   if (robe) {
-    box(at(0, 0.55 - sit * 0.5, 0), [1.1, 1.1 - sit, 0.9], shade(body, 0.85), 0.05);
-  } else if (peaceful) {
+    box(at(0, 0.55 - sit * 0.5, 0), [1.1, Math.max(0.3, 1.1 - sit), 0.9], shade(body, 0.85), 0.05);
+  } else if (low) {
     for (const sx of [-1, 1]) box(at(sx * 0.3, 0.22, -0.25), [0.44, 0.4, 0.9], shade(body, 0.9), 0.05);
   } else {
     for (const sx of [-1, 1]) {
-      box(at(sx * 0.3, 0.55, 0), [0.42, 1.0, 0.46], shade(body, 0.92), 0.05);
-      box(at(sx * 0.3, 0.06, -0.06), [0.48, 0.12, 0.6], shade(body, 0.7), 0.05);
+      const leg = at(sx * 0.3, 1.05 - sit, 0, rotX(sx * swing * 0.5));
+      box(chain(leg, translate(0, -0.5 + sit * 0.5, 0)), [0.42, 1.0 - sit, 0.46], shade(body, 0.92), 0.05);
+      box(chain(leg, translate(0, -0.99 + sit, -0.06)), [0.48, 0.12, 0.6], shade(body, 0.7), 0.05);
     }
   }
   box(at(0, 1.55 - sit, 0), [1.2, 1.1 * breath, 0.78], body, 0.06);
   box(at(0, 1.06 - sit, 0), [1.24, 0.14, 0.82], accent, 0.1);
-  box(at(0, 1.62 - sit, -0.395), [0.3, 0.3, 0.03], light, 0.95);
+  box(at(0, 1.62 - sit, -0.395), [0.3, 0.3, 0.03], light, 0.95 * Math.max(0.15, st.glow));
   for (const sx of [-1, 1]) {
     box(at(sx * 0.7, 2.06 - sit, 0), [0.42, 0.2, 0.6], accent, 0.1);
-    const arm = peaceful ? at(sx * 0.78, 1.55 - sit, -0.2, rotX(-0.6)) : at(sx * 0.78, 1.55 - sit, 0, rotX(Math.sin(time * 0.9 + sx) * 0.06));
+    const talk = talking ? -0.35 - 0.22 * Math.sin(time * 1.9 + sx) : 0;
+    const arm = peaceful && !prop.pose ? at(sx * 0.78, 1.55 - sit, -0.2, rotX(-0.6))
+      : prop.scene ? at(sx * 0.78, 2.0 - sit, 0, rotZ(sx * Math.max(0, st.arms) * 1.5), rotX(st.arms * -0.5 + talk - sx * swing * 0.4 + Math.sin(time * 0.9 + sx) * 0.05), translate(0, -0.45, 0))
+        : at(sx * 0.78, 1.55 - sit, 0, rotX(Math.sin(time * 0.9 + sx) * 0.06));
     box(arm, [0.34, 1.0, 0.38], body, 0.06);
     box(chain(arm, translate(0, -0.6, 0)), [0.36, 0.26, 0.4], shade(body, 0.78), 0.05);
   }
-  box(at(0, 2.42 - sit, 0), [0.78, 0.66, 0.7], body, 0.06);
-  for (const sx of [-1, 1]) box(at(sx * 0.18, 2.45 - sit, -0.356), [0.16, peaceful ? 0.035 : 0.1, 0.02], light, 1);
+  const nod = talking ? 0.05 * Math.sin(time * 3.4) : 0, eyes = Math.max(0.02, 0.1 * st.open);
+  box(at(0, 2.42 - sit + nod * 0.4, -st.tilt * 0.3), [0.78, 0.66, 0.7], body, 0.06);
+  for (const sx of [-1, 1]) box(at(sx * 0.18, 2.45 - sit + nod * 0.4, -0.356 - st.tilt * 0.3), [0.16, eyes, 0.02], st.open > 0.05 ? light : shade(body, 0.5), st.open > 0.05 ? 1 : 0);
+  if (talking && !robe) box(at(0, 2.24 - sit + nod * 0.4, -0.356 - st.tilt * 0.3), [0.3, 0.03 + 0.07 * Math.abs(Math.sin(time * 9) * Math.sin(time * 3.7)), 0.02], light, 0.7);
 
   if (prop.id === 'wurzelwaechter') {
     box(at(0, 2.79 - sit, 0), [0.62, 0.1, 0.52], accent, 0.15);
@@ -1827,7 +1872,7 @@ export function guardianParts(prop, { time = 0, eye = null } = {}) {
   } else if (robe) {
     box(at(0, 2.52 - sit, 0.04), [0.92, 0.84, 0.84], shade(body, 0.8), 0.04);
     box(at(0, 2.42 - sit, -0.39), [0.6, 0.5, 0.02], [0.1, 0.08, 0.14]);
-    for (const sx of [-1, 1]) box(at(sx * 0.18, 2.45 - sit, -0.41), [0.16, peaceful ? 0.035 : 0.1, 0.02], light, 1);
+    for (const sx of [-1, 1]) box(at(sx * 0.18, 2.45 - sit, -0.41), [0.16, eyes, 0.02], light, st.open > 0.05 ? 1 : 0);
     box(at(0.86, 0.78 - sit, -0.3), [0.26, 0.32, 0.26], light, 1);
     box(at(0.86, 0.98 - sit, -0.3), [0.3, 0.05, 0.3], shade(body, 0.6));
   } else if (prop.id === 'sturmwaechter') {
@@ -1836,7 +1881,7 @@ export function guardianParts(prop, { time = 0, eye = null } = {}) {
       box(at(Math.cos(a) * 1.05, 1.3 + (k % 3) * 0.45 - sit, Math.sin(a) * 1.05), [0.5, 0.3, 0.42], accent, 0.25, 0.85);
     }
   }
-  if (!peaceful) {
+  if (!peaceful && !prop.scene) {
     const n = Math.max(1, Number(prop.requiredHits) || 1), hits = Math.max(0, Number(prop.hits) || 0);
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2 + time * 0.8;
@@ -1988,7 +2033,7 @@ export function propParts(prop, { time = 0, walk = 0, phase = 0, eye = null } = 
     case 'creature': return creatureParts(prop, { time, eye });
     case 'guardian': return guardianParts(prop, { time, eye });
     case 'pet': return petParts(prop, { walk, phase, time });          // 7F
-    default: return [];
+    default: return sceneProp(prop?.kind) ? sceneParts(prop, { time, eye }) : [];   // Szenen (technik.md 17.6)
   }
 }
 
@@ -2351,6 +2396,8 @@ export function createBoxLayer(gl) {
       } else if (prop.kind === 'creature' || prop.kind === 'guardian') {
         // 7K: Licht an der Körpermitte (Schweber höher); Leuchtteile halten Wesen auch in dunkler Nacht sichtbar
         sort(propParts(prop, { time: now, eye: frame.eye }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.5 + (Number(prop.lift) || 0)), Math.floor(p[2])));
+      } else if (sceneProp(prop.kind)) {
+        sort(sceneParts(prop, { time: now }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.6), Math.floor(p[2])));
       }
     }
     for (const k of herd.keys()) if (!taken.has(k)) herd.delete(k);

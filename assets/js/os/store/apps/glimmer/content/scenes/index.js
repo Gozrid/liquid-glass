@@ -1,0 +1,22 @@
+// index.js — Glimmertal: alle Szenen des Spiels, eine Zeile je Datei. Anleitung: plan/glimmertal/szene-schreiben.md, Vertrag: technik.md 17.
+//
+// Eine Szene anmelden: unter ihrer Stufe eine Zeile `export { default as name } from './datei.js';` und dieselbe Datei im Store-Katalog
+// (catalog/spiele.js · parts, unter derselben Stufe). Die Reihenfolge der Zeilen ist ohne Bedeutung, es zählen order und id.
+
+// B · Vorlagen und Prolog
+
+// C · Altwald
+
+// D · Spiegelsee
+
+// E · Kammgebirge
+
+// F · Dämmermoor
+
+// G · Finale
+
+// H · Feste im Jahr danach
+
+// I · Nebengeschichten der Bewohner
+
+export {};

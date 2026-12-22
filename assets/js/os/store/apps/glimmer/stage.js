@@ -11,6 +11,13 @@
 //   stage.look(pose, dt?) → camera   Kamera aus der Haltung der eigenen Figur (pose = { pos, yaw, pitch }; mit dt in Sekunden
 //                           gleitet der Wechsel der Kameraart), Teilstücke um die
 //                           Kamera nachladen und außerhalb der Sichtweite freigeben. Einmal je Bild, vor draw.
+//   stage.look(pose, dt, (spielkamera) → camera)   Szene (technik.md 17.4): Die Funktion erhält die Kamera des Spiels und liefert
+//                           die fertige { eye, yaw, pitch, fovY }. Die Spielkamera rechnet weiter, damit die Übergabe ruckfrei bleibt.
+//   stage.preload([[x,y,z]…] oder null)   Umgebung dieser Punkte zusätzlich laden und behalten (Schnitt an einen anderen Ort)
+//   stage.ready([x,y,z], radius = 3) → boolean   sind alle Teilstücke im Umkreis (waagerecht, in Teilstücken) gezeichnet?
+//   stage.overlay([[pos, blockId oder null]…] oder null)   Zellen nur im Bild anders zeigen, null am Eintrag: der echte Block.
+//                           Welt, Kollision und Spielstand bleiben unberührt. Nur geänderte Teilstücke werden neu eingereicht.
+//   stage.boost(n)          Teilstücke je Bild, solange die Blende zu ist (0: Vorgabe)
 //   stage.draw({ actors, marks, sky, time, lights, props, weather, season })   zeichnet mit der Kamera aus look (sky wie
 //                           render/sky.js, lights wie technik.md 9.4, props, weather und season wie 11.9). Regen und Schnee
 //                           fallen nur unter freiem Himmel (world.skyTop).
@@ -44,6 +51,7 @@ const key = (c) => `${c[0]},${c[1]},${c[2]}`;
 const WATER = 'block.water';
 
 export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label = 'Spielwelt', dataset = {} }) {
+  const { index: blockIndex } = blocks;
   const canvas = h('canvas', { tabIndex: 0, 'aria-label': label });
   const el = h('div.glim-play', { dataset }, canvas);
   root.append(el);
@@ -69,18 +77,97 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
   const { min, max } = world.bounds;
   const cmin = chunkOf(min[0], min[1], min[2]);
   const cmax = chunkOf(max[0] - 1, max[1] - 1, max[2] - 1);
+  let extra = [];                 // vorab geladene Mitten (Teilstücke)
+  let extraKey = '';
+  let more = 0;                   // Teilstücke je Bild hinter der Blende
   function retarget(c) {
     centre = c;
     const want = new Map();
-    for (let x = Math.max(cmin[0], c[0] - view); x <= Math.min(cmax[0], c[0] + view); x++) {
-      for (let z = Math.max(cmin[2], c[2] - view); z <= Math.min(cmax[2], c[2] + view); z++) {
-        for (let y = cmin[1]; y <= cmax[1]; y++) want.set(`${x},${y},${z}`, [x, y, z]);
+    // Vorab geladene Orte zuerst einreihen, wenn die Blende zu ist, sonst nach der Umgebung der Kamera
+    const near = (m) => (p) => (p[0] - m[0]) ** 2 + (p[2] - m[2]) ** 2 + ((p[1] - m[1]) ** 2) * 0.25;
+    for (const [i, m] of [c, ...extra].entries()) {
+      const d2 = near(m);
+      for (let x = Math.max(cmin[0], m[0] - view); x <= Math.min(cmax[0], m[0] + view); x++) {
+        for (let z = Math.max(cmin[2], m[2] - view); z <= Math.min(cmax[2], m[2] + view); z++) {
+          for (let y = cmin[1]; y <= cmax[1]; y++) {
+            const k = `${x},${y},${z}`, d = d2([x, y, z]) + (i ? 12 : 0), old = want.get(k);
+            if (!old || d < old.d) want.set(k, { pos: [x, y, z], d });
+          }
+        }
       }
     }
     for (const [k, pos] of shown) if (!want.has(k)) { shown.delete(k); renderer.dropChunk(pos); if (wet.has(k)) renderer.setWater(pos, null); }
-    const d2 = (p) => (p[0] - c[0]) ** 2 + (p[2] - c[2]) ** 2 + ((p[1] - c[1]) ** 2) * 0.25;
-    queue = [...want.values()].filter((p) => !shown.has(key(p))).sort((a, b) => d2(a) - d2(b));
+    queue = [...want.values()].filter((w) => !shown.has(key(w.pos))).sort((p, q) => p.d - q.d).map((w) => w.pos);
   }
+
+  // ---------- Zellen nur im Bild (Szenen) ----------
+  let over = new Map();           // 'x,y,z' → { pos, id }
+  const inChunk = new Map();      // Teilstück → [{ pos, id }…], Zellen samt Rand
+  function overlay(list) {
+    const next = new Map();
+    for (const [pos, id] of list || []) if (id !== null && blockIndex[id] !== undefined && world.inBounds(...pos)) next.set(key(pos), { pos, id });
+    const touched = new Set(), touch = (pos) => {
+      // jedes Teilstück, dessen Feld mit Rand die Zelle enthält
+      for (const x of new Set([(pos[0] - 1) >> 4, (pos[0] + 1) >> 4])) for (const y of new Set([(pos[1] - 1) >> 4, (pos[1] + 1) >> 4])) for (const z of new Set([(pos[2] - 1) >> 4, (pos[2] + 1) >> 4])) touched.add(`${x},${y},${z}`);
+    };
+    for (const [k, o] of next) if (over.get(k)?.id !== o.id) touch(o.pos);
+    for (const [k, o] of over) if (!next.has(k)) touch(o.pos);
+    if (!touched.size) return 0;
+    over = next;
+    inChunk.clear();
+    for (const o of over.values()) {
+      for (const x of new Set([(o.pos[0] - 1) >> 4, (o.pos[0] + 1) >> 4])) for (const y of new Set([(o.pos[1] - 1) >> 4, (o.pos[1] + 1) >> 4])) for (const z of new Set([(o.pos[2] - 1) >> 4, (o.pos[2] + 1) >> 4])) {
+        const k = `${x},${y},${z}`;
+        if (!inChunk.has(k)) inChunk.set(k, []);
+        inChunk.get(k).push(o);
+      }
+    }
+    let n = 0;
+    for (const k of touched) if (shown.has(k)) { submit(shown.get(k)); n += 1; }
+    return n;
+  }
+  /** Feld eines Teilstücks mit den Zellen des Bilds. Geöffnete Zellen übernehmen das Licht ihrer Nachbarn. */
+  function input(pos) {
+    const field = world.meshInput(pos, ++job), list = inChunk.get(key(pos));
+    if (!list) return field;
+    const x0 = pos[0] * CHUNK - 1, y0 = pos[1] * CHUNK - 1, z0 = pos[2] * CHUNK - 1, M = CHUNK + 2;
+    const at = (x, y, z) => x + M * (z + M * y), open = [];
+    for (const { pos: c, id } of list) {
+      const x = c[0] - x0, y = c[1] - y0, z = c[2] - z0, i = at(x, y, z), was = field.blocks[i], now = blockIndex[id];
+      field.blocks[i] = now;
+      if (blocks.list[now].solid === false || blocks.list[now].lightThrough) { if (blocks.list[was].solid && !blocks.list[was].lightThrough) open.push([x, y, z, i]); }
+    }
+    for (let round = 0; round < 6 && open.length; round++) {
+      let grew = false;
+      for (const [x, y, z, i] of open) {
+        let sky = field.light[i] >> 4, loc = field.light[i] & 15;
+        for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+          const a = x + dx, b = y + dy, c = z + dz;
+          if (a < 0 || b < 0 || c < 0 || a >= M || b >= M || c >= M) continue;
+          const v = field.light[at(a, b, c)], down = dy === 1 && (v >> 4) === 15 ? 0 : 1;
+          sky = Math.max(sky, (v >> 4) - down); loc = Math.max(loc, (v & 15) - 1);
+        }
+        const v = (sky << 4) | loc;
+        if (v !== field.light[i]) { field.light[i] = v; grew = true; }
+      }
+      if (!grew) break;
+    }
+    return field;
+  }
+  /** Wasser eines Teilstücks: gerechnete Zellen, dazu und davon weg, was das Bild anders zeigt. */
+  function wetCells(pos) {
+    const k = key(pos), own = wet.get(k) || null, list = inChunk.get(k);
+    if (!list) return own;
+    const hidden = new Set(), added = [];
+    for (const { pos: c, id } of list) {
+      if (c[0] >> 4 !== pos[0] || c[1] >> 4 !== pos[1] || c[2] >> 4 !== pos[2]) continue;
+      hidden.add(key(c));
+      if (id === WATER) added.push({ pos: c, level: 8 });
+    }
+    const cells = [...(own || []).filter((w) => !hidden.has(key(w.pos))), ...added];
+    return cells.length ? cells : null;
+  }
+  const patched = new Set();      // Teilstücke, deren Wasser zuletzt aus dem Bild einer Szene kam
   const wet = new Map();          // Schlüssel → Wasserzellen des Teilstücks (nur Teilstücke mit Wasser)
   /** Wasserzellen eines Teilstücks aus den Blöcken selbst, jede voll (für stillWater). */
   function still(pos) {
@@ -94,25 +181,32 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
   function submit(pos) {
     const k = key(pos);
     shown.set(k, pos);
-    renderer.submitChunk(world.meshInput(pos, ++job));
+    renderer.submitChunk(input(pos));
     if (stillWater) {
       const cells = still(pos);
       const had = wet.has(k);
       if (cells.length) wet.set(k, cells); else wet.delete(k);
       if (had && !cells.length) renderer.setWater(pos, null);
     }
-    if (wet.has(k)) renderer.setWater(pos, wet.get(k));
+    if (wet.has(k) || inChunk.has(k) || patched.has(k)) {
+      renderer.setWater(pos, wetCells(pos));
+      if (inChunk.has(k)) patched.add(k); else patched.delete(k);
+    }
   }
 
   /** Freier Himmel über der Zelle: Dort fallen Regen und Schnee. */
   const skyOpen = (x, y, z) => { const top = world.skyTop(x, z); return top === null || y > top; };
   let cam = null;
-  function look(pose, dt) {
+  function look(pose, dt, direct = null) {
     if (disposed) return null;
-    cam = camera.update(pose, ray, dt);
+    const own = camera.update(pose, ray, dt);
+    cam = direct?.(own) ?? own;
     const c = chunkOf(Math.floor(cam.eye[0]), Math.floor(cam.eye[1]), Math.floor(cam.eye[2]));
     if (!centre || c[0] !== centre[0] || c[1] !== centre[1] || c[2] !== centre[2]) retarget(c);
-    for (let i = 0; i < perFrame && queue.length; i++) submit(queue.shift());
+    if (more) {                    // hinter der Blende: so viel, wie in ein Bild passt
+      const t0 = performance.now();
+      for (let i = 0; i < more && queue.length && performance.now() - t0 < 14; i++) submit(queue.shift());
+    } else for (let i = 0; i < perFrame && queue.length; i++) submit(queue.shift());
     return cam;
   }
   function draw({ actors = [], marks = [], sky = SKY, time = 0, lights = [], props = [], weather = null, season = null } = {}) {
@@ -130,13 +224,34 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
       draw({ actors, marks, sky, time, lights });
       return c;
     },
+    preload(points) {
+      if (disposed) return;
+      const next = new Map();
+      for (const p of points || []) { const c = chunkOf(Math.floor(p[0]), Math.floor(p[1]), Math.floor(p[2])); next.set(key(c), c); }
+      const k = [...next.keys()].sort().join('|');
+      if (k === extraKey) return;
+      extraKey = k;
+      extra = [...next.values()];
+      if (centre) retarget(centre);
+    },
+    ready(point, radius = 3) {
+      const c = chunkOf(Math.floor(point[0]), Math.floor(point[1]), Math.floor(point[2]));
+      for (let x = Math.max(cmin[0], c[0] - radius); x <= Math.min(cmax[0], c[0] + radius); x++) {
+        for (let z = Math.max(cmin[2], c[2] - radius); z <= Math.min(cmax[2], c[2] + radius); z++) {
+          for (let y = cmin[1]; y <= cmax[1]; y++) if (!renderer.settled([x, y, z])) return false;
+        }
+      }
+      return true;
+    },
+    overlay,
+    boost(n) { more = n; },
     capture: (options) => renderer.capture(options),
     setWater(pos, cells) {
       if (disposed || stillWater) return;
       const k = key(pos);
       const had = wet.has(k);
       if (cells && cells.length) wet.set(k, cells); else wet.delete(k);
-      if (shown.has(k) && (had || wet.has(k))) renderer.setWater(pos, wet.get(k) || null);
+      if (shown.has(k) && (had || wet.has(k))) renderer.setWater(pos, wetCells(pos));
     },
     dirty(chunks) {
       if (disposed) return;

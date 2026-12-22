@@ -1041,6 +1041,8 @@ export function createRenderer(canvas, {
       if (c.light) cpuBytes -= c.light.byteLength;
       chunks.delete(key);
     },
+    /** Ist der zuletzt eingereichte Stand dieses Teilstücks gezeichnet? (Vorabladen in Szenen, technik.md 17.4) */
+    settled(chunkPos) { const c = chunks.get(keyOf(chunkPos)); return !!c && c.shown !== null && c.shown === c.jobId; },
     draw,
     setWater,
     capture({ maxWidth = 1600 } = {}) {
