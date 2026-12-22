@@ -80,3 +80,22 @@
 - Strohhut: liegt im Inventar unter „Material“, antippen bewirkt nichts. Aufsetzen geht nur über Menü › „Figur gestalten“. Dort lagen als Überraschung auch Blattkranz, Muschelkette und Grubenlampe aus den Kapiteln. Hübsch! Nur hat uns das nie jemand gesagt.
 - Tablet hochkant: Alles passt, Anzeigen und Tasten liegen sauber. Fast schöner als quer.
 - Regen am 2. Sommer gießt wieder für uns. Geld 34 → 591 (zwei Glimmerbarren machen 300 davon aus).
+
+## Tag 17 bis 26 (Sommer): Hütte, Stoff, Sommertafel, „ein anderer Abend“
+
+- Tag 17: Wir bauen uns eine kleine Hütte (5 × 5) auf der Wiese. Mit dem Formstab ziehen wir ganze Wände und das halbe Dach auf einmal, das macht richtig Laune und kostet keine Kraft. Aber: Eine Ecke lässt sich nur an einen vorhandenen Block setzen, also muss man erst Pfosten hochziehen, und den ersten Klick kann man nicht zurücknehmen. Rund acht Minuten Menschenzeit.
+- Von unten sieht man die Oberseite nicht: Beim dritten Block jedes Pfostens landete das Brett seitlich. Vier Stück wieder abgerissen.
+- „Vorschlagsart an. Setzen schlägt vor, Annehmen baut“: sehr klar. Bei Mara kommt aber nichts an, wenn Lina etwas vorschlägt: kein Hinweis, und der Vorschlag steckte unsichtbar hinter der Wand. Nur weil wir nebeneinander sitzen, wusste Mara davon.
+- Möbel: Tisch, Stuhl, Sitzbank stehen drin. Hinsetzen geht nicht. „Benutzen“ am Stuhl öffnet „Von Hand herstellen“. Schade, genau dafür haben wir sie gebaut.
+- In der Hütte ist die Kamera hinter der Figur unbrauchbar (Kopf und Dach füllen das Bild), nur mit V geht es.
+- Tag 18 bis 25: Alltag. Gießen, ernten, streicheln, melken. Etwa anderthalb echte Minuten Arbeit, danach gibt es bis 18 Uhr nichts, was drängt. **[Hilfe]** Acht Nachmittage vorgestellt, je rund 7 min Menschenzeit (Summe bisher 121 min).
+- Tag 22: 16 Wolle am Webstuhl werden 8 Stoff. Damit ist der Ballon ohne Mühe bezahlt, lange bevor jemand danach fragt. Mantel und Halstuch für Lina, Weste bei Fabius (240). Sehr schöne Belohnung, die Figur sieht toll aus.
+- Fabius steht am 8. Tag da und sagt selbst, wann er kommt: gut. Honig gebracht, Ruf 1 → 5 auf einen Schlag, damit ist sein Laden voll offen.
+- Lottes Mehl: Weizen → Werkbank → Mehl → Maisbrot. Runde Sache.
+- „Neu im Dorf: Brot am Morgen“, „Neu im Dorf: Eisen bei Fabius“: nette Meldung, man erfährt aber nicht, was sie bedeutet.
+- Rosweths Laden: Gurke, Paprika, Melone erscheinen nur zur richtigen Zeit. Möhre, Kürbis, Grünkohl stehen immer da. Das ist verwirrend, wir hatten aus der Liste geschlossen, dass alles Angebotene jetzt wächst.
+- Tag 25: Kein Bewohner erwähnt das Fest von morgen. Tag 26: Sommertafel im Regen. Zwölf Leute stehen auf dem Platz, eine Tafel gibt es nicht. „Wir essen und erzählen“ ist ein Knopf und +1 Ruf. Danach verkauft Jorin mitten im Fest Stoff. Wir waren enttäuscht.
+- „Gemeinsam sichern“ → „Auf beiden Geräten gesichert.“ Vertrauen erweckend. Mara geht ins Startmenü, bei Lina steht „Die Verbindung ist getrennt“, obwohl Mara sich ordentlich verabschiedet hat.
+- Neuer Abend: Diesmal lädt Lina am Tablet ein, Mara tritt bei. Alles da (Geld, Inventar, Orte). Das ist großartig gelöst. Jedes Mal zwei lange Codes hin und her zu schicken nervt aber.
+- Tablet schläft ein (Prozess von Lina 28 Sekunden angehalten): Nach wenigen Sekunden steht bei Mara „Von der Gastgeberin kam einige Sekunden lang nichts mehr an. Vielleicht ist ihr Gerät eingeschlafen“. Klarer kann man es nicht sagen, und nichts ging verloren. Danach muss man aber wieder beide Codes tauschen.
+- Geld 481 → 837 (Eier, Milch, Sonnenblumen, zwei Stoff bei Jorin).

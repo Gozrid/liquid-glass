@@ -82,12 +82,13 @@ G.apos=(p,id)=>p.raw.evaluate(async([w,id])=>{const {animalPose}=await import(ne
 G.collect=async(p)=>{const o={};const t=await dbg(p,d=>d.time().day);const ids=await dbg(p,d=>Object.values(d.records().animal||{}).map(a=>[a.id,!!a.ready,a.petted,a.kind]));for(const [id,ready,petted,kind] of ids){for(let step=0;step<2;step++){const st=await dbg(p,(d,id)=>{const a=d.records().animal[id];return [!!a.ready,a.petted]},id);if(!st[0]&&st[1]===t)break;let ok=false;for(let tr=0;tr<4&&!ok;tr++){const q=await apos(p,id);const m=await dbg(p,d=>d.me().pos);if(Math.hypot(q[0]-m[0],q[2]-m[2])>2.2){await HQ.go(p,[q[0],20,q[2]],{near:1.6}).catch(()=>{});}const q2=await apos(p,id);await H2.face(p,[q2[0],q2[1]+.45,q2[2]]);await sleep(120);const u=await dbg(p,d=>d.use());if(!u||!/^animal\.(pet|collect)/.test(u.kind)||u.payload.id!==id)continue;const r=await hitK(p,()=>p.page.keyboard.press('KeyQ'));if(r==='ok'){o[u.kind+' '+kind]=(o[u.kind+' '+kind]||0)+1;ok=true;}else o[r]=1;}if(!ok){o.verfehlt=(o.verfehlt||0)+1;break;}}}return o;};
 G.TR=[13,20,-11];
 G.TR2=[16,20,-10];
-G.SKIP=60.80666666666666;
+G.SKIP=globalThis.SKIP??0;
 G.STAT={};
 G.logs=[];
-G.__zod_globalConfig={"memoizer":{}};
-G.__zod_globalRegistry={"_map":{},"_idmap":{}};
 G.openeda=true;
 G.openedb=true;
 G.lastShot="/Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/sp2/s0136-a.jpg";
 G.T0B=[13,20,-11];
+G.corner=async(p,cell,face,point,spot)=>{ if(spot) await H6.stride(p,spot,{near:0.4}).catch(()=>{}); await H2.face(p,point); await sleep(250); const t=await dbg(p,d=>d.target()); const ok=t?.adjacent?.join()===cell.join(); if(!ok) return {ziel:t}; await click(p,true); await sleep(350); return 'gesetzt '+(await txt(p)).split('\n')[0].slice(0,80); };
+G.freeC=()=>dbg(A,d=>{const o=[];for(let x=-14;x<=19;x++)for(let z=-12;z<=6;z++){for(const y of [19]){if(d.block(x,y,z)==='block.soil'||/till|soil|farm/.test(d.block(x,y,z)))o.push([x,y,z,d.block(x,y+1,z)]);}}return o});
+G.freeCells=async()=>{const f=await dbg(A,d=>Object.values(d.records().field||{}));const has=new Set(f.filter(x=>x.crop).map(x=>x.pos.join()));return (await freeC()).filter(c=>!has.has(c.slice(0,3).join())).map(c=>c.slice(0,3));};

@@ -80,7 +80,8 @@ async function open(name, touch) {
 G.reopen = async (name) => { const P = name.toUpperCase(); if (G[P]) await G[P].close(); G[P] = await open(name, name === 'b'); return 'offen'; };
 Object.assign(G, { fs, path, lib, L, H2, H6, HQ, DIR, TMP, W, sleep, dbg: L.dbg, ses: L.ses, until: L.until });
 await G.reopen('a'); await G.reopen('b');
-let n = 0;
+let n = 200 + fs.readdirSync(TMP).length;
+if (fs.existsSync(path.join(DIR, 'hilfen.js'))) (0, eval)('var G=globalThis;' + fs.readFileSync(path.join(DIR, 'hilfen.js'), 'utf8'));
 /** Bild in den Zwischenordner; behalten mit keep(name). */
 G.shot = async (p, name) => { const f = path.join(TMP, (name || `s${String(++n).padStart(4, '0')}-${p.name}`) + '.jpg'); await p.raw.screenshot({ path: f, type: 'jpeg', quality: 70 }); G.lastShot = f; return f; };
 G.keep = (from, name) => { const f = path.join(DIR, 'bilder', name + '.jpg'); fs.copyFileSync(from, f); return f; };
