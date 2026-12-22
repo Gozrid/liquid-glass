@@ -1,0 +1,237 @@
+# Glimmertal 1.0 · Review vom 22.12.2026
+
+**Zwischenstand.** Offen sind `netz`, `bedienung`, `spiel-2` und der Abschluss von `spiel-1`, danach startet `spass`. Zahlen, Themen und Reihenfolge ändern sich noch.
+
+Dies ist das Gesamtdokument. Es fasst die Bereichsberichte zusammen, führt Doppeltes unter einem Thema zusammen und verweist je Befund auf Schritte, Fundstelle und Beleg. Geprüft ist `main` ab `2d88dda` (Store 1.0, Protokoll 9, Inhaltsstand 5). Alle Zeilenangaben gelten für diesen Stand, also vor dem Merge des Vollbildmodus (1.0.1). Am Spielcode wurde nichts geändert.
+
+[Auftrag](../../../auftraege/review/2026-12-22.md) · [Spielplan](../../../../glimmertal.md) · Spieltagebücher [Durchlauf 1](spiel-1/TAGEBUCH.md) und [Durchlauf 2](spiel-2/TAGEBUCH.md) · [Plan der Cutscenes](../../../cutscenes.md) (eigenes Vorhaben, berührt das Thema Geschichte)
+
+## Gesamturteil, vorläufig
+
+Die Technik trägt: Regeln, Welterzeugung, Licht und Speicherkern hielten Tausende zufällige Schritte aus, und bisher gibt es keinen kritischen Befund. Hof und Dorf machen den Durchspielern Spaß. Zurück bleibt die Geschichte: wenig Text, kaum Figuren in den Kapiteln, Rätsel als Knöpfe im Tagebuch, Wächter nach zwei Klicks besiegt. Dazu erklärt das Spiel seine Bedienung nicht. Auf dem iPad sind Ton und dauerhafter Speicher die größten offenen Risiken.
+
+## Zahlen
+
+<!-- zahlen -->
+| Bereich | kritisch | hoch | mittel | niedrig | Bericht |
+| --- | --- | --- | --- | --- | --- |
+| netz | – | – | – | – | läuft noch |
+| speicher | 0 | 3 | 6 | 5 | [speicher](speicher/BERICHT.md) |
+| hof | 0 | 2 | 7 | 6 | [hof](hof/BERICHT.md) |
+| geschichte | 0 | 7 | 13 | 5 | [geschichte](geschichte/BERICHT.md) |
+| welt | 0 | 3 | 5 | 3 | [welt](welt/BERICHT.md) |
+| bild-ton | 0 | 2 | 6 | 7 | [bild-ton](bild-ton/BERICHT.md) |
+| bedienung | – | – | – | – | läuft noch |
+| gesamt | 0 | 3 | 8 | 4 | [gesamt](gesamt/BERICHT.md) |
+| spiel-1 | 0 | 10 | 7 | 4 | [spiel-1](spiel-1/BERICHT.md) |
+| spiel-2 | – | – | – | – | läuft noch |
+| spass | – | – | – | – | läuft noch |
+| **Summe, mit Doppelten** | **0** | **30** | **52** | **34** | |
+<!-- /zahlen -->
+
+## Themen
+
+Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfolge ist vorläufig.
+
+### 1 · Spielstand und iPad
+
+- Safari kann Welten nach einer Spielpause löschen, Glimmertal beugt nicht vor und warnt nicht: [SPEI-02](speicher/BERICHT.md#spei-02--glimmertal-bittet-nie-um-dauerhaften-speicher-safari-kann-die-welten-nach-einer-spielpause-löschen)
+- Nach getrennter Datenbank sichert das Gerät nichts mehr, die Weltliste ist leer: [SPEI-01](speicher/BERICHT.md#spei-01--trennt-der-browser-die-datenbank-sichert-das-gerät-bis-zum-neuladen-nichts-mehr-und-die-weltliste-verschwindet)
+- „Auf beiden Geräten gesichert“ stimmt nicht immer, Speicherfehler verschwinden aus der Anzeige: [SPEI-03](speicher/BERICHT.md#spei-03--auf-beiden-geräten-gesichert-stimmt-nicht-wenn-ein-gerät-keinen-dauerhaften-speicher-hat), [SPEI-04](speicher/BERICHT.md#spei-04--bei-vollem-speicher-verschwindet-die-fehleranzeige-sofort-wieder)
+- Zweiter Tab, Rückholen aus der Datei, abgebrochenes Update: [SPEI-05](speicher/BERICHT.md#spei-05--öffnet-ein-zweiter-tab-dieselbe-welt-sichert-der-spielende-tab-nie-wieder-der-rat-dazu-hilft-nicht), [SPEI-06](speicher/BERICHT.md#spei-06--eine-welt-aus-der-datei-zurückholen-heißt-erst-löschen-danach-können-die-figuren-dauerhaft-vertauscht-sein), [SPEI-08](speicher/BERICHT.md#spei-08--bricht-das-netz-beim-update-ab-bleibt-eine-gemischte-fassung-liegen-und-glimmertal-startet-nicht)
+- Der Ton bleibt nach einer Unterbrechung stumm: [BILD-01](bild-ton/BERICHT.md#bild-01-nach-einer-unterbrechung-bleibt-der-ton-stumm-bis-die-welt-neu-geöffnet-wird)
+
+### 2 · Einstieg und Bedienung
+
+- Die Steuerung wird nirgends erklärt: [GES-10](gesamt/BERICHT.md#ges-10--das-spiel-erklärt-seine-steuerung-nirgends), [SP1-01](spiel-1/BERICHT.md#sp1-01--das-spiel-erklärt-nirgends-wie-man-es-bedient), [SP1-02](spiel-1/BERICHT.md#sp1-02--in-der-geschichte-nennt-niemand-die-taste-für-den-glimmerfaden)
+- Bei offenem Menü läuft die Figur weiter, Q öffnet Tafeln dahinter: [SP1-06](spiel-1/BERICHT.md#sp1-06--bei-offenem-menü-läuft-die-figur-weiter-q-öffnet-tafeln-dahinter-und-esc-schließt-das-menü-nicht)
+- Meldungen nennen den falschen Grund: [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü), [GESCH-10](geschichte/BERICHT.md#gesch-10--mehrere-ablehnungen-im-tagebuch-nennen-den-falschen-grund), [SP1-03](spiel-1/BERICHT.md#sp1-03--wer-beim-wächter-zweimal-schlägt-liest-noch-nicht-so-weit--schau-morgen-wieder), [SP1-04](spiel-1/BERICHT.md#sp1-04--zu-weit-weg-obwohl-man-genau-richtig-steht-gemeint-ist-die-mitspielerin), [SP1-17](spiel-1/BERICHT.md#sp1-17--der-steinruf-antwortet-mit-sätzen-über-beete)
+- Der Figuren-Editor wird nie angeboten, das Tagebuch nennt keine Namen: [SP1-21](spiel-1/BERICHT.md#sp1-21--der-figuren-editor-wird-nie-angeboten), [SP1-20](spiel-1/BERICHT.md#sp1-20--das-tagebuch-schreibt-du-und-andere-figur-obwohl-beide-namen-haben), [GES-12](gesamt/BERICHT.md#ges-12--das-tagebuch-kennt-die-namen-der-beiden-nicht-und-gibt-einen-falschen-hinweis), [GESCH-22](geschichte/BERICHT.md#gesch-22--das-tagebuch-nennt-die-partnerin-andere-figur)
+
+### 3 · Die Geschichte erzählt zu wenig
+
+- Der rote Faden fehlt in den Kapiteln: [GESCH-01](geschichte/BERICHT.md#gesch-01--die-hauptgeschichte-erzählt-ihren-eigenen-roten-faden-nicht), [GES-02](gesamt/BERICHT.md#ges-02--die-geschichte-ist-in-etwa-einer-stunde-vorbei-und-erzählt-fast-nichts), [SP1-14](spiel-1/BERICHT.md#sp1-14--vier-kapitel-in-anderthalb-spieltagen-die-geschichte-ist-nach-zwanzig-minuten-fast-vorbei)
+- Geschriebene Texte erscheinen nicht, neue Gaben kommen ohne Meldung: [GESCH-02](geschichte/BERICHT.md#gesch-02--auflösung-und-wegweiser-am-ende-jedes-kapitels-erscheinen-nicht-auf-dem-spielbildschirm), [SP1-11](spiel-1/BERICHT.md#sp1-11--neue-gaben-kommen-ohne-ein-wort-außer-dem-formstab)
+- Figuren und Dorf nehmen an den Kapiteln nicht teil: [GESCH-05](geschichte/BERICHT.md#gesch-05--die-kapitel-sind-anweisungen-ohne-figuren-und-das-dorf-bemerkt-sie-nicht), [SP1-15](spiel-1/BERICHT.md#sp1-15--die-leute-die-uns-losschicken-wissen-nichts-davon)
+- Der Prolog erzählt, was nicht zu sehen ist: [SP1-05](spiel-1/BERICHT.md#sp1-05--der-prolog-wird-weggeklickt-nicht-erlebt), [GES-14](gesamt/BERICHT.md#ges-14--der-prolog-erzählt-ereignisse-die-nicht-stattfinden)
+- Bewohner wiederholen nach ihrem Auftrag einen einzigen Satz: [GESCH-04](geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz), [GES-05](gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz), [SP1-16](spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht)
+
+### 4 · Rätsel und Zusammenspiel
+
+- Stationen bedient man im Tagebuch, nicht in der Welt: [GES-01](gesamt/BERICHT.md#ges-01--die-rätsel-sind-knöpfe-im-tagebuch-nicht-aufgaben-in-der-welt), [SP1-09](spiel-1/BERICHT.md#sp1-09--nehmt-die-hebel-in-der-welt-gibt-es-keinen-hebel-bedient-wird-im-tagebuch), [GESCH-07](geschichte/BERICHT.md#gesch-07--die-rätsel-brauchen-zwei-figuren-aber-keine-zusammenarbeit)
+- Dass man zustimmen muss und dass die andere wartet, steht nirgends: [GESCH-03](geschichte/BERICHT.md#gesch-03--nirgends-steht-dass-man-im-tagebuch-zustimmt-und-die-partnerin-erfährt-nicht-dass-man-wartet), [SP1-07](spiel-1/BERICHT.md#sp1-07--die-mitspielerin-merkt-nicht-dass-die-andere-zugestimmt-hat)
+- Falsche Rätselantworten bleiben ohne Reaktion: [GES-06](gesamt/BERICHT.md#ges-06--wählen-beide-dieselbe-falsche-antwort-schweigt-das-spiel), [GESCH-09](geschichte/BERICHT.md#gesch-09--eine-falsche-rätselantwort-bleibt-ohne-reaktion)
+
+### 5 · Kampf und Erkundung
+
+- Wächter fallen nach zwei Klicks ohne Gegenwehr: [WELT-03](welt/BERICHT.md#welt-03--wächterkämpfe-sind-nach-zwei-klicks-vorbei-ohne-gegenwehr), [GES-03](gesamt/BERICHT.md#ges-03--wächter-wehren-sich-nicht-und-fallen-nach-zwei-klicks), [GESCH-08](geschichte/BERICHT.md#gesch-08--wächter-fallen-nach-zwei-treffern-und-wehren-sich-nicht), [SP1-08](spiel-1/BERICHT.md#sp1-08--wächterkämpfe-zwei-klicks-keine-gegenwehr-und-der-text-gehört-zum-rätsel)
+- Waffen machen kaum einen Unterschied, Schatten treffen durch Hauswände: [WELT-05](welt/BERICHT.md#welt-05--kämpfe-gegen-wesen-sind-mit-bloßen-händen-so-leicht-wie-mit-jeder-waffe), [WELT-06](welt/BERICHT.md#welt-06--schatten-schweben-in-die-wand-beleuchteter-häuser-und-verletzen-durch-sie-hindurch)
+- Wer in den See oder ins Moor fällt, kommt nur grabend heraus: [WELT-01](welt/BERICHT.md#welt-01--wer-vom-steg-im-spiegelsee-oder-vom-bohlenweg-im-moor-fällt-kommt-nicht-mehr-heraus)
+- Nach einem Sturz auf den Himmelsinseln sind beide getrennt: [WELT-07](welt/BERICHT.md#welt-07--fällt-eine-auf-den-himmelsinseln-sind-beide-getrennt-und-der-ballon-fährt-nicht)
+- Inschriften lassen sich nie vollständig sammeln, die Wildnis ist schnell erkundet: [WELT-02](welt/BERICHT.md#welt-02--die-14-inschriften-lassen-sich-in-keiner-welt-vollständig-finden), [WELT-08](welt/BERICHT.md#welt-08--die-wildnis-ist-nach-einer-runde-ausgeschöpft)
+
+### 6 · Hof und Wirtschaft
+
+- Der Wanderstab ist eine unbegrenzte Geldquelle: [HOF-01](hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle)
+- Vor dem Saatkauf fehlen Jahreszeit und Wachsdauer: [HOF-02](hof/BERICHT.md#hof-02--vor-dem-kauf-steht-nirgends-wann-eine-saat-wächst-und-wie-lange), dazu [HOF-07](hof/BERICHT.md#hof-07--heddas-saat-der-jahreszeit-ist-vor-dem-finale-oft-nicht-säbar)
+- Das Finale verlangt zwei Stoff ohne Vorwarnung: [GES-04](gesamt/BERICHT.md#ges-04--vor-dem-finale-steht-unangekündigt-eine-hürde-aus-zwei-stoff), [SP1-19](spiel-1/BERICHT.md#sp1-19--das-finale-verlangt-zwei-stoff-und-sagt-nicht-woher), [GESCH-11](geschichte/BERICHT.md#gesch-11--beim-ballon-reichen-zwei-stoff-nicht-wenn-jede-einen-trägt)
+- 24 Pflanzen lassen sich nur verkaufen: [HOF-09](hof/BERICHT.md#hof-09--die-24-neuen-pflanzen-kann-man-nur-verkaufen), [GES-07](gesamt/BERICHT.md#ges-07--24-von-40-pflanzen-kann-man-nur-verkaufen)
+- Tiere, Tröge und Obstbäume lassen sich nicht retten oder zurücknehmen: [HOF-04](hof/BERICHT.md#hof-04--ein-versetzter-trog-lässt-seine-tiere-für-immer-hungern), [HOF-05](hof/BERICHT.md#hof-05--abgebaute-tröge-fässer-und-bienenstöcke-verlieren-still-ihren-inhalt), [HOF-06](hof/BERICHT.md#hof-06--ein-gesetzter-obstbaum-lässt-sich-nie-wieder-entfernen)
+
+### 7 · Bild und Leistung
+
+- Das Bild steht beim Betreten eines Gebiets gut eine halbe Sekunde: [BILD-02](bild-ton/BERICHT.md#bild-02-beim-betreten-eines-gebiets-steht-das-bild-mehrmals-gut-eine-halbe-sekunde)
+- Kein Wasser unter Wasser, schwarzes Bild bei Größenänderung, Strichzeichnung bei Regen: [BILD-04](bild-ton/BERICHT.md#bild-04-unter-wasser-ist-kein-wasser-zu-sehen), [BILD-05](bild-ton/BERICHT.md#bild-05-beim-ändern-der-fenstergröße-wird-die-welt-schwarz), [BILD-06](bild-ton/BERICHT.md#bild-06-bei-regen-gewitter-und-schnee-wird-die-ferne-zur-strichzeichnung)
+- Bewohner rucken, die andere Figur füllt in engen Räumen das Bild: [BILD-07](bild-ton/BERICHT.md#bild-07-bewohner-gesten-und-der-blick-der-partnerin-rucken-mit-20-schritten-je-sekunde), [SP1-18](spiel-1/BERICHT.md#sp1-18--in-engen-räumen-füllt-die-andere-figur-das-ganze-bild)
+
+## Von der Leitung nachgeprüft
+
+| Befund | Ergebnis |
+| --- | --- |
+| [HOF-01](hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle) | bestätigt: ein Stamm für 8 Münzen, sechs Planken an der Werkbank, zwei Stäbe zu je 20 (`content/recipes.js`, `content/creatures.js`) |
+| [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü) | bestätigt: allgemeiner Text für `locked` in `ui/hud.js:136` |
+| [GESCH-15](geschichte/BERICHT.md#gesch-15--unter-verlauf-und-wo-waren-wir-steht-das-wort-null) | bestätigt: `replaceChildren` erhält `null`, solange der Abspann nicht gelaufen ist (`ui/journal.js`) |
+
+Die übrigen kritischen und hohen Befunde folgen, wenn alle Berichte vorliegen. Bis dahin gilt die Belegstufe aus dem jeweiligen Bereichsbericht.
+
+## Nicht geprüft
+
+- echtes iPad mit Safari, zwei getrennte Internetanschlüsse, Klangeindruck nach Gehör (alle Läufe waren stumm)
+- das Urteil echter Spielerinnen (1K im Spielplan)
+
+## Alle Befunde
+
+Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2026-12-22/register.py`. Das Programm prüft auch alle Verweise.
+
+<!-- register -->
+### hoch (30)
+
+| Befund | Aussage |
+| --- | --- |
+| [SPEI-01](speicher/BERICHT.md#spei-01--trennt-der-browser-die-datenbank-sichert-das-gerät-bis-zum-neuladen-nichts-mehr-und-die-weltliste-verschwindet) | Trennt der Browser die Datenbank, sichert das Gerät bis zum Neuladen nichts mehr und die Weltliste verschwindet |
+| [SPEI-02](speicher/BERICHT.md#spei-02--glimmertal-bittet-nie-um-dauerhaften-speicher-safari-kann-die-welten-nach-einer-spielpause-löschen) | Glimmertal bittet nie um dauerhaften Speicher, Safari kann die Welten nach einer Spielpause löschen |
+| [SPEI-03](speicher/BERICHT.md#spei-03--auf-beiden-geräten-gesichert-stimmt-nicht-wenn-ein-gerät-keinen-dauerhaften-speicher-hat) | „Auf beiden Geräten gesichert“ stimmt nicht, wenn ein Gerät keinen dauerhaften Speicher hat |
+| [HOF-01](hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle) | Der Wanderstab ist eine unbegrenzte Geldquelle |
+| [HOF-02](hof/BERICHT.md#hof-02--vor-dem-kauf-steht-nirgends-wann-eine-saat-wächst-und-wie-lange) | Vor dem Kauf steht nirgends, wann eine Saat wächst und wie lange |
+| [GESCH-01](geschichte/BERICHT.md#gesch-01--die-hauptgeschichte-erzählt-ihren-eigenen-roten-faden-nicht) | Die Hauptgeschichte erzählt ihren eigenen roten Faden nicht |
+| [GESCH-02](geschichte/BERICHT.md#gesch-02--auflösung-und-wegweiser-am-ende-jedes-kapitels-erscheinen-nicht-auf-dem-spielbildschirm) | Auflösung und Wegweiser am Ende jedes Kapitels erscheinen nicht auf dem Spielbildschirm |
+| [GESCH-03](geschichte/BERICHT.md#gesch-03--nirgends-steht-dass-man-im-tagebuch-zustimmt-und-die-partnerin-erfährt-nicht-dass-man-wartet) | Nirgends steht, dass man im Tagebuch zustimmt, und die Partnerin erfährt nicht, dass man wartet |
+| [GESCH-04](geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz) | Nach dem ersten Auftrag sagt jede Person für immer denselben Satz |
+| [GESCH-05](geschichte/BERICHT.md#gesch-05--die-kapitel-sind-anweisungen-ohne-figuren-und-das-dorf-bemerkt-sie-nicht) | Die Kapitel sind Anweisungen ohne Figuren, und das Dorf bemerkt sie nicht |
+| [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü) | „Aufsteigen“ im Finale verweist auf die Hofprobe im Startmenü |
+| [GESCH-07](geschichte/BERICHT.md#gesch-07--die-rätsel-brauchen-zwei-figuren-aber-keine-zusammenarbeit) | Die Rätsel brauchen zwei Figuren, aber keine Zusammenarbeit |
+| [WELT-01](welt/BERICHT.md#welt-01--wer-vom-steg-im-spiegelsee-oder-vom-bohlenweg-im-moor-fällt-kommt-nicht-mehr-heraus) | Wer vom Steg im Spiegelsee oder vom Bohlenweg im Moor fällt, kommt nicht mehr heraus |
+| [WELT-02](welt/BERICHT.md#welt-02--die-14-inschriften-lassen-sich-in-keiner-welt-vollständig-finden) | Die 14 Inschriften lassen sich in keiner Welt vollständig finden |
+| [WELT-03](welt/BERICHT.md#welt-03--wächterkämpfe-sind-nach-zwei-klicks-vorbei-ohne-gegenwehr) | Wächterkämpfe sind nach zwei Klicks vorbei, ohne Gegenwehr |
+| [BILD-01](bild-ton/BERICHT.md#bild-01-nach-einer-unterbrechung-bleibt-der-ton-stumm-bis-die-welt-neu-geöffnet-wird) | Nach einer Unterbrechung bleibt der Ton stumm, bis die Welt neu geöffnet wird |
+| [BILD-02](bild-ton/BERICHT.md#bild-02-beim-betreten-eines-gebiets-steht-das-bild-mehrmals-gut-eine-halbe-sekunde) | Beim Betreten eines Gebiets steht das Bild mehrmals gut eine halbe Sekunde |
+| [GES-01](gesamt/BERICHT.md#ges-01--die-rätsel-sind-knöpfe-im-tagebuch-nicht-aufgaben-in-der-welt) | Die Rätsel sind Knöpfe im Tagebuch, nicht Aufgaben in der Welt |
+| [GES-02](gesamt/BERICHT.md#ges-02--die-geschichte-ist-in-etwa-einer-stunde-vorbei-und-erzählt-fast-nichts) | Die Geschichte ist in etwa einer Stunde vorbei und erzählt fast nichts |
+| [GES-10](gesamt/BERICHT.md#ges-10--das-spiel-erklärt-seine-steuerung-nirgends) | Das Spiel erklärt seine Steuerung nirgends |
+| [SP1-01](spiel-1/BERICHT.md#sp1-01--das-spiel-erklärt-nirgends-wie-man-es-bedient) | Das Spiel erklärt nirgends, wie man es bedient |
+| [SP1-02](spiel-1/BERICHT.md#sp1-02--in-der-geschichte-nennt-niemand-die-taste-für-den-glimmerfaden) | In der Geschichte nennt niemand die Taste für den Glimmerfaden |
+| [SP1-03](spiel-1/BERICHT.md#sp1-03--wer-beim-wächter-zweimal-schlägt-liest-noch-nicht-so-weit--schau-morgen-wieder) | Wer beim Wächter zweimal schlägt, liest „Noch nicht so weit – schau morgen wieder.“ |
+| [SP1-04](spiel-1/BERICHT.md#sp1-04--zu-weit-weg-obwohl-man-genau-richtig-steht-gemeint-ist-die-mitspielerin) | „Zu weit weg.“, obwohl man genau richtig steht (gemeint ist die Mitspielerin) |
+| [SP1-05](spiel-1/BERICHT.md#sp1-05--der-prolog-wird-weggeklickt-nicht-erlebt) | Der Prolog wird weggeklickt, nicht erlebt |
+| [SP1-06](spiel-1/BERICHT.md#sp1-06--bei-offenem-menü-läuft-die-figur-weiter-q-öffnet-tafeln-dahinter-und-esc-schließt-das-menü-nicht) | Bei offenem Menü läuft die Figur weiter, Q öffnet Tafeln dahinter, und Esc schließt das Menü nicht |
+| [SP1-09](spiel-1/BERICHT.md#sp1-09--nehmt-die-hebel-in-der-welt-gibt-es-keinen-hebel-bedient-wird-im-tagebuch) | „Nehmt die Hebel“: In der Welt gibt es keinen Hebel, bedient wird im Tagebuch |
+| [SP1-14](spiel-1/BERICHT.md#sp1-14--vier-kapitel-in-anderthalb-spieltagen-die-geschichte-ist-nach-zwanzig-minuten-fast-vorbei) | Vier Kapitel in anderthalb Spieltagen: Die Geschichte ist nach zwanzig Minuten fast vorbei |
+| [SP1-15](spiel-1/BERICHT.md#sp1-15--die-leute-die-uns-losschicken-wissen-nichts-davon) | Die Leute, die uns losschicken, wissen nichts davon |
+| [SP1-19](spiel-1/BERICHT.md#sp1-19--das-finale-verlangt-zwei-stoff-und-sagt-nicht-woher) | Das Finale verlangt zwei Stoff und sagt nicht, woher |
+
+### mittel (52)
+
+| Befund | Aussage |
+| --- | --- |
+| [SPEI-04](speicher/BERICHT.md#spei-04--bei-vollem-speicher-verschwindet-die-fehleranzeige-sofort-wieder) | Bei vollem Speicher verschwindet die Fehleranzeige sofort wieder |
+| [SPEI-05](speicher/BERICHT.md#spei-05--öffnet-ein-zweiter-tab-dieselbe-welt-sichert-der-spielende-tab-nie-wieder-der-rat-dazu-hilft-nicht) | Öffnet ein zweiter Tab dieselbe Welt, sichert der spielende Tab nie wieder, der Rat dazu hilft nicht |
+| [SPEI-06](speicher/BERICHT.md#spei-06--eine-welt-aus-der-datei-zurückholen-heißt-erst-löschen-danach-können-die-figuren-dauerhaft-vertauscht-sein) | Eine Welt aus der Datei zurückholen heißt erst löschen, danach können die Figuren dauerhaft vertauscht sein |
+| [SPEI-07](speicher/BERICHT.md#spei-07--scheitert-der-aufbau-der-partie-bleiben-beide-bei-spielstände-werden-abgeglichen-ohne-knopf-hängen) | Scheitert der Aufbau der Partie, bleiben beide bei „Spielstände werden abgeglichen“ ohne Knopf hängen |
+| [SPEI-08](speicher/BERICHT.md#spei-08--bricht-das-netz-beim-update-ab-bleibt-eine-gemischte-fassung-liegen-und-glimmertal-startet-nicht) | Bricht das Netz beim Update ab, bleibt eine gemischte Fassung liegen und Glimmertal startet nicht |
+| [SPEI-09](speicher/BERICHT.md#spei-09--eine-datei-aus-einer-neueren-fassung-gilt-als-beschädigt) | Eine Datei aus einer neueren Fassung gilt als „beschädigt“ |
+| [HOF-03](hof/BERICHT.md#hof-03--beliebig-viele-bienenstöcke-leben-von-denselben-drei-blumen) | Beliebig viele Bienenstöcke leben von denselben drei Blumen |
+| [HOF-04](hof/BERICHT.md#hof-04--ein-versetzter-trog-lässt-seine-tiere-für-immer-hungern) | Ein versetzter Trog lässt seine Tiere für immer hungern |
+| [HOF-05](hof/BERICHT.md#hof-05--abgebaute-tröge-fässer-und-bienenstöcke-verlieren-still-ihren-inhalt) | Abgebaute Tröge, Fässer und Bienenstöcke verlieren still ihren Inhalt |
+| [HOF-06](hof/BERICHT.md#hof-06--ein-gesetzter-obstbaum-lässt-sich-nie-wieder-entfernen) | Ein gesetzter Obstbaum lässt sich nie wieder entfernen |
+| [HOF-07](hof/BERICHT.md#hof-07--heddas-saat-der-jahreszeit-ist-vor-dem-finale-oft-nicht-säbar) | Heddas „Saat der Jahreszeit“ ist vor dem Finale oft nicht säbar |
+| [HOF-08](hof/BERICHT.md#hof-08--die-eisenhacke-kann-nichts-was-die-kupferhacke-nicht-kann) | Die Eisenhacke kann nichts, was die Kupferhacke nicht kann |
+| [HOF-09](hof/BERICHT.md#hof-09--die-24-neuen-pflanzen-kann-man-nur-verkaufen) | Die 24 neuen Pflanzen kann man nur verkaufen |
+| [GESCH-08](geschichte/BERICHT.md#gesch-08--wächter-fallen-nach-zwei-treffern-und-wehren-sich-nicht) | Wächter fallen nach zwei Treffern und wehren sich nicht |
+| [GESCH-09](geschichte/BERICHT.md#gesch-09--eine-falsche-rätselantwort-bleibt-ohne-reaktion) | Eine falsche Rätselantwort bleibt ohne Reaktion |
+| [GESCH-10](geschichte/BERICHT.md#gesch-10--mehrere-ablehnungen-im-tagebuch-nennen-den-falschen-grund) | Mehrere Ablehnungen im Tagebuch nennen den falschen Grund |
+| [GESCH-11](geschichte/BERICHT.md#gesch-11--beim-ballon-reichen-zwei-stoff-nicht-wenn-jede-einen-trägt) | Beim Ballon reichen zwei Stoff nicht, wenn jede einen trägt |
+| [GESCH-12](geschichte/BERICHT.md#gesch-12--die-festtermine-erfährt-man-nirgends) | Die Festtermine erfährt man nirgends |
+| [GESCH-13](geschichte/BERICHT.md#gesch-13--das-folgejahr-verlangt-zwölf-nebengeschichten-ohne-übersicht) | Das Folgejahr verlangt zwölf Nebengeschichten ohne Übersicht |
+| [GESCH-14](geschichte/BERICHT.md#gesch-14--drei-kapitel-sagen-nicht-wo-sie-beginnen) | Drei Kapitel sagen nicht, wo sie beginnen |
+| [GESCH-15](geschichte/BERICHT.md#gesch-15--unter-verlauf-und-wo-waren-wir-steht-das-wort-null) | Unter „Verlauf“ und „Wo waren wir?“ steht das Wort „null“ |
+| [GESCH-16](geschichte/BERICHT.md#gesch-16--der-festsatz-steht-noch-wochen-später-im-gespräch) | Der Festsatz steht noch Wochen später im Gespräch |
+| [GESCH-17](geschichte/BERICHT.md#gesch-17--versprochene-dinge-im-dorf-erscheinen-nie) | Versprochene Dinge im Dorf erscheinen nie |
+| [GESCH-18](geschichte/BERICHT.md#gesch-18--branniks-glimmererz-lässt-sich-ihm-nicht-geben) | Branniks Glimmererz lässt sich ihm nicht geben |
+| [GESCH-19](geschichte/BERICHT.md#gesch-19--die-inschrift-über-die-schatten-widerspricht-dem-spiel) | Die Inschrift über die Schatten widerspricht dem Spiel |
+| [GESCH-20](geschichte/BERICHT.md#gesch-20--in-der-ersten-nacht-findet-morgens-um-sechs-statt) | „In der ersten Nacht“ findet morgens um sechs statt |
+| [WELT-04](welt/BERICHT.md#welt-04--in-jeder-fünften-welt-hängt-ein-hügel-frei-über-dem-spiegelsee) | In jeder fünften Welt hängt ein Hügel frei über dem Spiegelsee |
+| [WELT-05](welt/BERICHT.md#welt-05--kämpfe-gegen-wesen-sind-mit-bloßen-händen-so-leicht-wie-mit-jeder-waffe) | Kämpfe gegen Wesen sind mit bloßen Händen so leicht wie mit jeder Waffe |
+| [WELT-06](welt/BERICHT.md#welt-06--schatten-schweben-in-die-wand-beleuchteter-häuser-und-verletzen-durch-sie-hindurch) | Schatten schweben in die Wand beleuchteter Häuser und verletzen durch sie hindurch |
+| [WELT-07](welt/BERICHT.md#welt-07--fällt-eine-auf-den-himmelsinseln-sind-beide-getrennt-und-der-ballon-fährt-nicht) | Fällt eine auf den Himmelsinseln, sind beide getrennt, und der Ballon fährt nicht |
+| [WELT-08](welt/BERICHT.md#welt-08--die-wildnis-ist-nach-einer-runde-ausgeschöpft) | Die Wildnis ist nach einer Runde ausgeschöpft |
+| [BILD-03](bild-ton/BERICHT.md#bild-03-nach-einem-grafikverlust-ohne-rückkehr-bleibt-das-bild-leer-ohne-hinweis-und-fotos-gehen-nicht-mehr) | Nach einem Grafikverlust ohne Rückkehr bleibt das Bild leer, ohne Hinweis, und Fotos gehen nicht mehr |
+| [BILD-04](bild-ton/BERICHT.md#bild-04-unter-wasser-ist-kein-wasser-zu-sehen) | Unter Wasser ist kein Wasser zu sehen |
+| [BILD-05](bild-ton/BERICHT.md#bild-05-beim-ändern-der-fenstergröße-wird-die-welt-schwarz) | Beim Ändern der Fenstergröße wird die Welt schwarz |
+| [BILD-06](bild-ton/BERICHT.md#bild-06-bei-regen-gewitter-und-schnee-wird-die-ferne-zur-strichzeichnung) | Bei Regen, Gewitter und Schnee wird die Ferne zur Strichzeichnung |
+| [BILD-07](bild-ton/BERICHT.md#bild-07-bewohner-gesten-und-der-blick-der-partnerin-rucken-mit-20-schritten-je-sekunde) | Bewohner, Gesten und der Blick der Partnerin rucken mit 20 Schritten je Sekunde |
+| [BILD-08](bild-ton/BERICHT.md#bild-08-der-musikspeicher-wächst-solange-die-welt-offen-ist) | Der Musikspeicher wächst, solange die Welt offen ist |
+| [GES-03](gesamt/BERICHT.md#ges-03--wächter-wehren-sich-nicht-und-fallen-nach-zwei-klicks) | Wächter wehren sich nicht und fallen nach zwei Klicks |
+| [GES-04](gesamt/BERICHT.md#ges-04--vor-dem-finale-steht-unangekündigt-eine-hürde-aus-zwei-stoff) | Vor dem Finale steht unangekündigt eine Hürde aus zwei Stoff |
+| [GES-05](gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz) | Nach dem Auftrag beantwortet jede Person jedes Gespräch mit demselben Satz |
+| [GES-06](gesamt/BERICHT.md#ges-06--wählen-beide-dieselbe-falsche-antwort-schweigt-das-spiel) | Wählen beide dieselbe falsche Antwort, schweigt das Spiel |
+| [GES-07](gesamt/BERICHT.md#ges-07--24-von-40-pflanzen-kann-man-nur-verkaufen) | 24 von 40 Pflanzen kann man nur verkaufen |
+| [GES-08](gesamt/BERICHT.md#ges-08--zwei-lücken-aus-dem-soll-ist-wurden-nie-entschieden) | Zwei Lücken aus dem Soll-Ist wurden nie entschieden |
+| [GES-09](gesamt/BERICHT.md#ges-09--die-kleinere-sichtweite-auf-dem-handy-wurde-beauftragt-aber-nicht-gebaut) | Die kleinere Sichtweite auf dem Handy wurde beauftragt, aber nicht gebaut |
+| [GES-11](gesamt/BERICHT.md#ges-11--wichtige-spielwege-hat-keine-prüfung-mit-echter-bedienung-gespielt) | Wichtige Spielwege hat keine Prüfung mit echter Bedienung gespielt |
+| [SP1-07](spiel-1/BERICHT.md#sp1-07--die-mitspielerin-merkt-nicht-dass-die-andere-zugestimmt-hat) | Die Mitspielerin merkt nicht, dass die andere zugestimmt hat |
+| [SP1-08](spiel-1/BERICHT.md#sp1-08--wächterkämpfe-zwei-klicks-keine-gegenwehr-und-der-text-gehört-zum-rätsel) | Wächterkämpfe: zwei Klicks, keine Gegenwehr, und der Text gehört zum Rätsel |
+| [SP1-10](spiel-1/BERICHT.md#sp1-10--q-ins-leere-öffnet-immer-das-große-herstellen-fenster) | Q ins Leere öffnet immer das große Herstellen-Fenster |
+| [SP1-11](spiel-1/BERICHT.md#sp1-11--neue-gaben-kommen-ohne-ein-wort-außer-dem-formstab) | Neue Gaben kommen ohne ein Wort (außer dem Formstab) |
+| [SP1-16](spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht) | „Reden“ wiederholt nur den Satz, der schon dasteht |
+| [SP1-18](spiel-1/BERICHT.md#sp1-18--in-engen-räumen-füllt-die-andere-figur-das-ganze-bild) | In engen Räumen füllt die andere Figur das ganze Bild |
+| [SP1-21](spiel-1/BERICHT.md#sp1-21--der-figuren-editor-wird-nie-angeboten) | Der Figuren-Editor wird nie angeboten |
+
+### niedrig (34)
+
+| Befund | Aussage |
+| --- | --- |
+| [SPEI-10](speicher/BERICHT.md#spei-10--bei-zwei-verschiedenen-ständen-steht-zur-wahl-nur-eine-revisionsnummer) | Bei zwei verschiedenen Ständen steht zur Wahl nur eine Revisionsnummer |
+| [SPEI-11](speicher/BERICHT.md#spei-11--ein-datensatz-mit-der-sammlung-__proto__-verändert-die-ganze-seite) | Ein Datensatz mit der Sammlung `__proto__` verändert die ganze Seite |
+| [SPEI-12](speicher/BERICHT.md#spei-12--weltdateien-mit-unmöglichen-werten-werden-angenommen) | Weltdateien mit unmöglichen Werten werden angenommen |
+| [SPEI-13](speicher/BERICHT.md#spei-13--entfernen-im-app-store-verspricht-das-löschen-der-daten-die-welten-bleiben-aber-liegen) | „Entfernen“ im App Store verspricht das Löschen der Daten, die Welten bleiben aber liegen |
+| [SPEI-14](speicher/BERICHT.md#spei-14--die-löschfrage-verschweigt-dass-es-die-einzige-kopie-ist) | Die Löschfrage verschweigt, dass es die einzige Kopie ist |
+| [HOF-10](hof/BERICHT.md#hof-10--die-stärke-eines-gerichts-erfährt-man-erst-nach-dem-essen) | Die Stärke eines Gerichts erfährt man erst nach dem Essen |
+| [HOF-11](hof/BERICHT.md#hof-11--minzsaat-als-belohnung-bei-rosweth-ist-keine) | Minzsaat als Belohnung bei Rosweth ist keine |
+| [HOF-12](hof/BERICHT.md#hof-12--ausgewachsene-bäume-nehmen-wasser-an-ohne-dass-es-wirkt) | Ausgewachsene Bäume nehmen Wasser an, ohne dass es wirkt |
+| [HOF-13](hof/BERICHT.md#hof-13--zweimal-streicheln-genügt-für-immer) | Zweimal streicheln genügt für immer |
+| [HOF-14](hof/BERICHT.md#hof-14--bauernbrot-ist-im-sommer-konkurrenzlos-einige-aufwendige-waren-lohnen-kaum) | Bauernbrot ist im Sommer konkurrenzlos, einige aufwendige Waren lohnen kaum |
+| [HOF-15](hof/BERICHT.md#hof-15--kraft-begrenzt-den-tag-kaum) | Kraft begrenzt den Tag kaum |
+| [GESCH-21](geschichte/BERICHT.md#gesch-21--verlauf-zeigt-alte-anweisungen-statt-einer-nacherzählung) | „Verlauf“ zeigt alte Anweisungen statt einer Nacherzählung |
+| [GESCH-22](geschichte/BERICHT.md#gesch-22--das-tagebuch-nennt-die-partnerin-andere-figur) | Das Tagebuch nennt die Partnerin „Andere Figur“ |
+| [GESCH-23](geschichte/BERICHT.md#gesch-23--jahresfeste-sprechen-jedes-jahr-vom-ersten-jahr) | Jahresfeste sprechen jedes Jahr vom ersten Jahr |
+| [GESCH-24](geschichte/BERICHT.md#gesch-24--rosweth-zählt-zu-wenige-augen) | Rosweth zählt zu wenige Augen |
+| [GESCH-25](geschichte/BERICHT.md#gesch-25--das-gestenrad-nennt-am-tablet-die-taste-esc) | Das Gestenrad nennt am Tablet die Taste Esc |
+| [WELT-09](welt/BERICHT.md#welt-09--jede-vierte-höhle-läuft-gegen-die-unsichtbare-weltgrenze) | Jede vierte Höhle läuft gegen die unsichtbare Weltgrenze |
+| [WELT-10](welt/BERICHT.md#welt-10--in-drei-von-zehn-welten-gibt-es-in-der-wildnis-löcher-ohne-rückweg) | In drei von zehn Welten gibt es in der Wildnis Löcher ohne Rückweg |
+| [WELT-11](welt/BERICHT.md#welt-11--unter-vier-bildern-je-sekunde-bleibt-die-welt-der-gastgeberin-stehen) | Unter vier Bildern je Sekunde bleibt die Welt der Gastgeberin stehen |
+| [BILD-09](bild-ton/BERICHT.md#bild-09-regen-ist-im-stollen-und-im-haus-so-laut-wie-draußen) | Regen ist im Stollen und im Haus so laut wie draußen |
+| [BILD-10](bild-ton/BERICHT.md#bild-10-musik-spielt-in-der-pause-und-im-hintergrund-weiter) | Musik spielt in der Pause und im Hintergrund weiter |
+| [BILD-11](bild-ton/BERICHT.md#bild-11-stirbt-der-netz-worker-fehlen-neue-teile-der-welt-dauerhaft) | Stirbt der Netz-Worker, fehlen neue Teile der Welt dauerhaft |
+| [BILD-12](bild-ton/BERICHT.md#bild-12-figuren-brauchen-im-dorf-mehr-zeichenaufrufe-als-die-ganze-welt) | Figuren brauchen im Dorf mehr Zeichenaufrufe als die ganze Welt |
+| [BILD-13](bild-ton/BERICHT.md#bild-13-nach-dem-wechsel-auf-einen-bildschirm-mit-anderer-pixeldichte-bleibt-das-bild-unscharf) | Nach dem Wechsel auf einen Bildschirm mit anderer Pixeldichte bleibt das Bild unscharf |
+| [BILD-14](bild-ton/BERICHT.md#bild-14-am-weltrand-schweben-stücke-von-baumkronen) | Am Weltrand schweben Stücke von Baumkronen |
+| [BILD-15](bild-ton/BERICHT.md#bild-15-gewitter-blitzt-aber-es-donnert-nicht) | Gewitter blitzt, aber es donnert nicht |
+| [GES-12](gesamt/BERICHT.md#ges-12--das-tagebuch-kennt-die-namen-der-beiden-nicht-und-gibt-einen-falschen-hinweis) | Das Tagebuch kennt die Namen der beiden nicht und gibt einen falschen Hinweis |
+| [GES-13](gesamt/BERICHT.md#ges-13--das-rezeptbuch-füllt-sich-kaum) | Das Rezeptbuch füllt sich kaum |
+| [GES-14](gesamt/BERICHT.md#ges-14--der-prolog-erzählt-ereignisse-die-nicht-stattfinden) | Der Prolog erzählt Ereignisse, die nicht stattfinden |
+| [GES-15](gesamt/BERICHT.md#ges-15--der-plan-stand-nennt-die-prüfhilfen-nicht) | Der Plan-Stand nennt die Prüfhilfen nicht |
+| [SP1-12](spiel-1/BERICHT.md#sp1-12--am-weltrand-schweben-tannenspitzen-ohne-stamm) | Am Weltrand schweben Tannenspitzen ohne Stamm |
+| [SP1-13](spiel-1/BERICHT.md#sp1-13--eine-gefallene-steht-im-bild-aufrecht) | Eine Gefallene steht im Bild aufrecht |
+| [SP1-17](spiel-1/BERICHT.md#sp1-17--der-steinruf-antwortet-mit-sätzen-über-beete) | Der Steinruf antwortet mit Sätzen über Beete |
+| [SP1-20](spiel-1/BERICHT.md#sp1-20--das-tagebuch-schreibt-du-und-andere-figur-obwohl-beide-namen-haben) | Das Tagebuch schreibt „Du“ und „Andere Figur“, obwohl beide Namen haben |
+<!-- /register -->
