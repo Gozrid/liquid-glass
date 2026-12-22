@@ -1,4 +1,4 @@
-const g='/Users/fsenftleben/Projekte/Privat/Fable5_2Test/assets/js/os/store/apps/glimmer/';
+const g=new URL('../../../../assets/js/os/store/apps/glimmer/', import.meta.url).pathname;
 const {default:pl,HIMMELSINSELN_ORIGIN:O}=await import(g+'content/places/himmelsinseln.js');
 const {validatePlace}=await import(g+'place-format.js');
 const {createBlocks}=await import(g+'content/blocks.js');

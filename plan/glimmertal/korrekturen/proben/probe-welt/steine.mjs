@@ -1,5 +1,5 @@
 // Plätze für neun Inschriftsteine in den Gebieten: frei in allen Welten, erreichbar ab Ortsanker, versperren nichts.
-const R = '/Users/fsenftleben/Projekte/Privat/Fable5_2Test/'; const { build, at, places, blocks, SEEDS } = await import(R + 'plan/glimmertal/berichte/review/2026-12-22/welt/basis.mjs');
+const R = new URL('../../../../../', import.meta.url).pathname; const { build, at, places, blocks, SEEDS } = await import(R + 'plan/glimmertal/berichte/review/2026-12-22/welt/basis.mjs');
 const wish = { spiegelsee: [[-10, 20, 57], [10, 20, 57]], kammgebirge: [[17, 13, 48], [34, 13, 57]], daemmermoor: [[-31, 20, 29], [-20, 20, 33]], himmelsinseln: null };
 const w = build(20261202), worlds = SEEDS(60).map((s) => build(s)); const f = (q, x, y, z) => q.solid[at(x, y, z)];
 for (const p of places.filter((q) => q.place.id in wish)) { const id = p.place.id, own = new Set(p.place.cells.map((c) => c.slice(0, 3).map((v, i) => v + p.origin[i]).join())), anc = w.world.anchors().filter((a) => a.placeId === id); const cand = [];

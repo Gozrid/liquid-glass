@@ -1,5 +1,5 @@
 // Entwurf Schwimmen: stepActor mit Wasserabfrage. Kommt man nach dem Sturz aus See, Moor und Bach wieder heraus? Wie viele Fallen bleiben?
-const R = '/Users/fsenftleben/Projekte/Privat/Fable5_2Test/', G = R + 'assets/js/os/store/apps/glimmer/';
+const R = new URL('../../../../../', import.meta.url).pathname, G = R + 'assets/js/os/store/apps/glimmer/';
 const { build, places } = await import(R + 'plan/glimmertal/berichte/review/2026-12-22/welt/basis.mjs');
 const M = await import(G + 'sim/movement.js'), P = await import(G + 'world/collision.js'), { createWater, sourcesOf } = await import(G + 'sim/water.js'), { generatedWater } = await import(G + 'world/terrain.js');
 const SWIM_UP = 4.5, SINK = 3;

@@ -1,5 +1,5 @@
 // Platz um jede Wächtermarke: # fest in Fuß- oder Kopfhöhe, . Boden, ~ Wasser, Leerzeichen Abgrund, W Marke
-const W='/Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/berichte/review/2026-12-22/welt/basis.mjs';
+const W=new URL('../../../../../plan/glimmertal/berichte/review/2026-12-22/welt/basis.mjs', import.meta.url).pathname;
 const { build, at, blocks } = await import(W); const w = build(20261202);
 const gates = { spiegelsee: 1, kammgebirge: 1, daemmermoor: 1, himmelsinseln: 1 };
 for (const [p, a] of [['altwald','waechter'],['spiegelsee','waechter'],['kammgebirge','waechter'],['daemmermoor','waechterin'],['himmelsinseln','waechter']]) { const m = w.world.anchors().find((q) => q.placeId === p && q.id === a).pos; console.log(p, a, m);

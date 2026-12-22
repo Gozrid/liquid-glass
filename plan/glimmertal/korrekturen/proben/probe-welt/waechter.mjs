@@ -1,5 +1,5 @@
 // Entwurf Wächterkampf durchgerechnet: echte Orte, echte Bewegung (stepActor + moveBody), zwei Figuren als Automaten.
-const R = '/Users/fsenftleben/Projekte/Privat/Fable5_2Test/', G = R + 'assets/js/os/store/apps/glimmer/';
+const R = new URL('../../../../../', import.meta.url).pathname, G = R + 'assets/js/os/store/apps/glimmer/';
 const { build } = await import(R + 'plan/glimmertal/berichte/review/2026-12-22/welt/basis.mjs');
 const { stepActor } = await import(G + 'sim/movement.js'); const physics = await import(G + 'world/collision.js');
 const w = build(20261202), T = 0.05;

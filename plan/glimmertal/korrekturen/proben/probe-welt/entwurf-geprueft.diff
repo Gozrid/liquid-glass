@@ -1,4 +1,4 @@
---- /Users/fsenftleben/Projekte/Privat/Fable5_2Test/assets/js/os/store/apps/glimmer/content/creatures.js	2026-12-07 22:36:34
+--- assets/js/os/store/apps/glimmer/content/creatures.js	2026-12-07 22:36:34
 +++ /tmp/g3/assets/js/os/store/apps/glimmer/content/creatures.js	2026-12-23 00:31:07
 @@ -38,6 +38,7 @@
    CAVE_SKY: 6,        // Himmelslicht höchstens so hoch und eine feste Decke über dem Kopf: Höhle
@@ -49,7 +49,7 @@
  ]);
  const WEAPON_BY_ID = new Map(WEAPONS.map((w) => [w.id, w]));
  /** null → HAND, bekannte Kennung → Waffe, sonst null. */
---- /Users/fsenftleben/Projekte/Privat/Fable5_2Test/assets/js/os/store/apps/glimmer/sim/creatures.js	2026-12-07 22:36:34
+--- assets/js/os/store/apps/glimmer/sim/creatures.js	2026-12-07 22:36:34
 +++ /tmp/g3/assets/js/os/store/apps/glimmer/sim/creatures.js	2026-12-23 00:31:07
 @@ -265,7 +265,11 @@
      return null;
@@ -92,7 +92,7 @@
        leg: { from: round(pos), to: round(to), at: tick, dur: C.KNOCK },
      }));
    }
---- /Users/fsenftleben/Projekte/Privat/Fable5_2Test/assets/js/os/store/apps/glimmer/world/features.js	2026-12-07 17:06:55
+--- assets/js/os/store/apps/glimmer/world/features.js	2026-12-07 17:06:55
 +++ /tmp/g3/assets/js/os/store/apps/glimmer/world/features.js	2026-12-23 00:24:39
 @@ -38,8 +38,8 @@
    [-16, -16, 31, 31],   // weidenhang (mit stollen)
