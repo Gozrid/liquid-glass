@@ -37,5 +37,5 @@ Zum Anhören gibt es eine [Hörprobe](glimmertal/hoerprobe-stimmen/LIESMICH.md) 
 
 **Offene Fragen**
 
-- Gefällt es, und welche Klangart nehmen wir: fließend mit `klatt-syn` oder Einzellaute aus dem eigenen Klangkern?
+- Der Klang gefällt nach dem Senken des Rauschens (22.12.2026). Welche Klangart nehmen wir: fließend mit `klatt-syn` oder Einzellaute aus dem eigenen Klangkern?
 - `klatt-syn` wäre die erste fremde Bibliothek im Spiel. Der Hauptplan und die README nennen bisher „keine Abhängigkeiten“.

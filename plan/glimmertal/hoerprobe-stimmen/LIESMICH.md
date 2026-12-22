@@ -31,8 +31,8 @@ Dann <http://127.0.0.1:8070/plan/glimmertal/hoerprobe-stimmen/index.html> öffne
 - 6 von 6 reinen Prüfungen bestanden: Lautregeln, lückenloser Text, Frage und Aussage, Pegel, Grenzwerte der Regler, Rauschen.
 - Stumm in Chromium durchgespielt: Text läuft mit, Überspringen, Stimmen- und Klangwechsel, Regler, gemerkte Werte, Breite 390 px. Keine Fehlermeldungen.
 - Ein Satz von knapp 5 Sekunden war in etwa 15 bis 20 ms berechnet.
-- Der Klang ist nur gemessen (Pegel je Laut, Spektrogramme), nicht angehört. Ob er gefällt, ist offen.
+- Der Klang wurde beim Bauen nur gemessen (Pegel je Laut, Spektrogramme). Angehört hat ihn die Person, die den Auftrag gab, siehe Rückmeldungen.
 
 ## Rückmeldungen
 
-- 22.12.2026, „das hat so ein Rauschen mit dabei“: Ursache waren vor allem Zischlaute und Platzer (s, sch, ch, f, t, k), etwa ein Drittel der Sprechzeit, dazu leichter Hauch in der fließenden Stimme. Neuer Regler „Rauschen“ (`hiss`), Vorgabe 15 %, also gut 16 dB leiser als vorher. Weiche Stimme füllt die Zischlaute. Erneutes Anhören steht aus.
+- 22.12.2026, „das hat so ein Rauschen mit dabei“: Ursache waren vor allem Zischlaute und Platzer (s, sch, ch, f, t, k), etwa ein Drittel der Sprechzeit, dazu leichter Hauch in der fließenden Stimme. Neuer Regler „Rauschen“ (`hiss`), Vorgabe 15 %, also gut 16 dB leiser als vorher. Weiche Stimme füllt die Zischlaute. Danach angehört: „so ist gut“.
