@@ -15,7 +15,7 @@
 
 **Gefunden und behoben.** Chromium verweigert Flächen außerhalb des Vollbilds den Fokus. Die Suche von fableOS (Strg/Cmd+K) öffnete sich deshalb unsichtbar hinter dem Spiel. Jetzt beenden Systemkürzel das Vollbild. Das Suchfeld braucht danach einen Klick.
 
-**Weitere Prüfungen am selben Stand.** Siehe unten „Regression“.
+**Weitere Prüfungen auf demselben Zweig.** Alle fehlerfrei: 769 reine Prüfungen (vor der Änderung an den Systemkürzeln), dazu die Tore `0b-u` 75, `1i-start` 28, `1k-u` 104, `1u` 130, `3ui` 29 und `1i-abnahme` 92. Die übrigen Tore der Prüfreihe liefen nicht. In `1k`, `2i-hof`, `4i`, `5i`, `6i` und `7a` ist nur die erwartete Fassung auf 1.0.1 gesetzt.
 
 **Offen.**
 
