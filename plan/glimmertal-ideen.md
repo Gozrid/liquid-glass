@@ -25,4 +25,4 @@ Wichtige Begegnungen mit Bewohnern laufen als kleine animierte Szene statt nur i
 
 **Offene Fragen**
 
-- Mit welchen Szenen fangen wir an, etwa Heddas Empfang in der Bruchlandung oder der Wurzelwächter?
+- Mit welchen Szenen fangen wir an, etwa Heddas Empfang in der Bruchlandung oder der Wurzelwächter? Eine Auswahl mit vorgeschlagener Reihenfolge steht in [Mögliche Cutscenes](glimmertal/cutscenes.md).
