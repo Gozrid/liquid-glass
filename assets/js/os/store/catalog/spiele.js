@@ -86,13 +86,13 @@ export default [
     name: 'Glimmertal',
     tagline: 'Zu zweit ein Tal wieder zum Leuchten bringen',
     category: 'Spiele',
-    version: '1.0.1',          // gleich VERSIONS.app in store/apps/glimmer/versions.js
+    version: '1.1',            // gleich VERSIONS.app in store/apps/glimmer/versions.js
     colors: ['#ffd27a', '#2f7d6b'],
     // geteilter Glimmstein
     glyph: svg('<path d="M11.300 3.200 6.500 8.800l4.800 11.600zM12.700 3.200l4.800 5.600-4.800 11.600z"/><path d="M6.500 8.800h4.800M12.700 8.800h4.800"/><path d="M3.200 5.200l1.400 1M20.800 5.200l-1.400 1"/>'),
     keywords: 'glimmertal glimmer koop zu zweit blockwelt bauen hof farm dorf abenteuer geschichte mehrspieler',
     description: 'Ein Koop-Spiel für genau zwei: Nach einer Bruchlandung übernehmt ihr einen verwilderten Hof in einem Tal, dessen Licht erlischt – und baut euch eine Welt aus Blöcken. Die Geschichte führt in sieben Kapiteln vom Altwald über Spiegelsee, Tiefmine und Dämmermoor zu den Himmelsinseln, wo ihr das Herz des Tals wieder entzündet. Den Wächtern begegnet ihr friedlich oder im Kampf, und fünf Gaben der Former begleiten euch nach Hause: Linien und Flächen bauen, Quellen setzen, Gelände formen, Lichtsaat pflanzen, Bauwerke kopieren und spiegeln. Am Hof Weidenhang wachsen vierzig Pflanzen durch vier Jahreszeiten, in der Küche entstehen Gerichte mit eigenen Stärken, und aus über hundert Blockarten mit Möbeln, Lampen und Farben wird euer Zuhause. Der Kiesweg führt nach Lindhain zu zwölf Bewohnern mit eigenen Tagesabläufen, Aufträgen, Läden und einem Fest in jeder Jahreszeit. Nachts ziehen Schatten auf, die ihr mit Licht fernhaltet oder gemeinsam vertreibt. Wer mag, schaltet die Gefahr im Tagebuch mit „Friedlich“ ab. Nach dem Abspann geht das Jahr weiter, mit Nebengeschichten, Glimmerwesen und einer Wildnis voller Seen, Ruinen und Schatzkisten. Im Baumeister könnt ihr Hof und Dorf bearbeiten und eure Entwürfe zu zweit besuchen.',
-    features: ['Welten anlegen, dauerhaft speichern und als Datei weitergeben', 'Zu zweit über Einladungscodes, direkt von Gerät zu Gerät', 'Geschichte in sieben Kapiteln mit fünf Former-Gaben, friedlich oder im Kampf', 'Hofleben: 40 Pflanzen, Jahreszeiten, Wetter, Tiere, Bienen und Wasser', 'Herstellen, Kochen mit Stärken und Verkaufen über die Versandkiste', 'Über 100 Blockarten mit Möbeln, Lampen und Farben', 'Lindhain mit Gesprächen, Aufträgen, Dorfläden und vier Festen', 'Freies Formen: Bauwerke kopieren, drehen und spiegeln', 'Karte mit eigenen Markierungen, Tagebuch und Inschriften der Wildnis', 'Figuren mit Namen und Kleidung, Gesten, Bauvorschläge und Fotos', 'Tag und Nacht in wählbarer Länge, Laternen, Schulterkamera und Ich-Sicht', 'Gefahr bei Nacht, abschaltbar über „Friedlich“', 'Glimmerwesen als Begleiter nach dem Finale', 'Klänge und Musik aus Code, je Ort eine eigene Musik', 'Maus und Tastatur oder Touch', 'Baumeister: Hof und Lindhain umbauen, Entwurf sichern, exportieren und als Testwelt öffnen', 'Hofprobe: Fadenlicht, Saatgut und das erste Beet zu zweit'],
+    features: ['Welten anlegen, dauerhaft speichern und als Datei weitergeben', 'Zu zweit über Einladungscodes, direkt von Gerät zu Gerät', 'Geschichte in sieben Kapiteln mit fünf Former-Gaben, friedlich oder im Kampf', 'Hofleben: 40 Pflanzen, Jahreszeiten, Wetter, Tiere, Bienen und Wasser', 'Herstellen, Kochen mit Stärken und Verkaufen über die Versandkiste', 'Über 100 Blockarten mit Möbeln, Lampen und Farben', 'Lindhain mit Gesprächen, Aufträgen, Dorfläden und vier Festen', 'Freies Formen: Bauwerke kopieren, drehen und spiegeln', 'Karte mit eigenen Markierungen, Tagebuch und Inschriften der Wildnis', 'Figuren mit Namen und Kleidung, Gesten, Bauvorschläge und Fotos', 'Tag und Nacht in wählbarer Länge, Laternen, Schulterkamera und Ich-Sicht', 'Gefahr bei Nacht, abschaltbar über „Friedlich“', 'Glimmerwesen als Begleiter nach dem Finale', 'Klänge und Musik aus Code, je Ort eine eigene Musik', 'Eigene Stimmen für Bewohner und Wächter', 'Szenen der Geschichte gemeinsam ansehen, im Tagebuch noch einmal', 'Maus und Tastatur oder Touch', 'Baumeister: Hof und Lindhain umbauen, Entwurf sichern, exportieren und als Testwelt öffnen', 'Hofprobe: Fadenlicht, Saatgut und das erste Beet zu zweit'],
     privacy: ['Zu zweit: Verbindung direkt zwischen den Geräten (WebRTC)', 'Beim Eröffnen oder Beitreten hilft stun.l.google.com, die Geräte zu finden'],
     // Jede ausgelieferte Datei unter store/apps/glimmer/ steht hier (auch Worker und später geladene Inhalte).
     parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/stage.js', 'glimmer/play.js', 'glimmer/hof.js', 'glimmer/ui/start.js', 'glimmer/ui/fullscreen.js', 'glimmer/ui/input.js', 'glimmer/ui/hud.js', 'glimmer/ui/item-icons.js', 'glimmer/ui/pixels.js', 'glimmer/ui/theme.js', 'glimmer/ui/valley.js', 'glimmer/ui/lobby.js', 'glimmer/ui/avatar.js', 'glimmer/ui/photo.js', 'glimmer/ui/panels.js', 'glimmer/ui/village.js', 'glimmer/ui/journal.js', 'glimmer/ui/credits.js',
@@ -108,7 +108,25 @@ export default [
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/features.js', 'glimmer/world/chunks.js', 'glimmer/world/light.js', 'glimmer/world/collision.js',
       'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js', 'glimmer/sim/clock.js', 'glimmer/sim/building.js', 'glimmer/sim/thread.js', 'glimmer/sim/farm.js', 'glimmer/sim/story.js',
       'glimmer/sim/water.js', 'glimmer/sim/crafting.js', 'glimmer/sim/trade.js', 'glimmer/sim/village.js',
-      'glimmer/audio/sounds.js', 'glimmer/audio/music.js',
+      'glimmer/audio/sounds.js', 'glimmer/audio/music.js', 'glimmer/audio/speech.js', 'glimmer/audio/voice.js', 'glimmer/content/voices.js', 'glimmer/vendor/klatt-syn.js',
+      'glimmer/scene/format.js', 'glimmer/scene/cast.js', 'glimmer/scene/shots.js', 'glimmer/scene/timeline.js', 'glimmer/scene/setting.js', 'glimmer/scene/list.js', 'glimmer/scene/picture.js', 'glimmer/scene/player.js',
+      'glimmer/sim/scenes.js', 'glimmer/ui/scene.js', 'glimmer/render/props/scene.js', 'glimmer/content/scenes/index.js',
+      // Szenen B · Vorlagen und Prolog
+
+      // Szenen C · Altwald
+
+      // Szenen D · Spiegelsee
+
+      // Szenen E · Kammgebirge
+
+      // Szenen F · Dämmermoor
+
+      // Szenen G · Finale
+
+      // Szenen H · Feste im Jahr danach
+
+      // Szenen I · Nebengeschichten der Bewohner
+
       'glimmer/render/mesh.js', 'glimmer/render/mesh-worker.js', 'glimmer/render/atlas.js', 'glimmer/render/actors.js',
       'glimmer/render/camera.js', 'glimmer/render/renderer.js', 'glimmer/render/sky.js', 'glimmer/render/figure.js'],
   },

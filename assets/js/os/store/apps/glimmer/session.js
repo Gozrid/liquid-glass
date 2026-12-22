@@ -708,7 +708,7 @@ export function createSession({ win, root, args = {} }) {
         { id: 'resume', label: 'Weiter', primary: true, run: closeMenu },
         { id: 'save', label: 'Gemeinsam sichern', run: () => { closeMenu(); askSave(); } },
         { id: 'avatar', label: 'Figur gestalten', run: () => { closeMenu(); net?.play?.openAvatar(); } },
-        ...(audio ? [volume('sound', 'Klang'), volume('music', 'Musik')] : []),
+        ...(audio ? [volume('sound', 'Klang'), volume('music', 'Musik'), volume('voice', 'Stimmen')] : []),
         ...(screen.supported ? [{ id: 'fullscreen', label: screen.label, run: () => { screen.toggle(); closeMenu(); } }] : []),
         { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
       ],

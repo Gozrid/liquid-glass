@@ -12,7 +12,7 @@
 // links (aus play.js)
 //   main() → Datensatz scene.main oder null · how(id) → sceneSeen[id].how · records() · actorId · other() → Name der anderen
 //   send(kind, payload) → boolean   sendet, wenn gerade keine Aktion offen ist · compile(scene) → fertige Szene (scene/timeline.js)
-//   real(castId) → { pos, yaw } oder null    wirklicher Stand einer Spielfigur · face(castId) → { look } | { guardian } | {}
+//   real(castId) → { pos, yaw } oder null    wirklicher Stand einer Figur (Spielfigur, Bewohner, Wächter), null: nicht da · face(castId) → { look } | { guardian } | {}
 //   onBegin(scene, view) · onEnd(scene) · notify(text) · onMenu()
 //
 // Gemeinsamer Ablauf: Der Datensatz scene.main (sim/scenes.js) nennt Szene, Abschnitt und Zustimmungen. Jedes Gerät spielt Abschnitte ohne Text
@@ -57,16 +57,16 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     else {
       live.compiled = links.compile(scene);
       const st = sceneAt(live.compiled, first(live), 0, { aspect: aspect() });
-      const close = close2(st), eye = stage.camera2?.() ?? null;
+      const close = close2(st), eye = stage.own()?.eye ?? null;
       const soft = scene.start ? scene.start === 'weich' : close && (!eye || dist(eye, st.camera.eye) < 16);
       live.glide = soft && from === 0 && black === 0 && !calm.matches;
       if (!live.glide) { live.phase = 'zu'; live.goal = 1; }
     }
   }
   const first = (l) => { let i = l.from; while (i < l.compiled.beats.length && l.compiled.beats[i].off) i += 1; return i; };
-  /** Stehen die sichtbaren Spielfiguren der Szene nah an ihrem wirklichen Platz? */
+  /** Stehen alle sichtbaren Figuren der Szene nah an ihrem wirklichen Platz? Wer dort nicht ist, würde sonst im Bild auftauchen. */
   function close2(st) {
-    return st.figures.every((f) => { const real = links.real(f.id); return !real || !f.visible || dist(real.pos, f.pos) < NEAR; });
+    return st.figures.every((f) => { const real = links.real(f.id); return !f.visible || (!!real && dist(real.pos, f.pos) < NEAR); });
   }
 
   // ---------- Umgebung ----------
@@ -120,8 +120,8 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
   function leave(l, { hard = false } = {}) {
     if (l.phase === 'raus' || l.phase === 'zurueck' || l.phase === 'heim' || l.phase === 'auf') return;
     voice.stop();
-    const st = l.state, own = stage.camera2?.() ?? null;
-    const soft = !hard && st && st.fade.black < 0.05 && !calm.matches && l.scene.end !== 'blende' && close2(st) && (!own || dist(own, st.camera.eye) < 16) && st.sky === null && st.weather === null;
+    const st = l.state, own = stage.own()?.eye ?? null;
+    const soft = !hard && st && st.fade.black < 0.05 && !calm.matches && (l.scene.end ? l.scene.end === 'weich' : close2(st) && (!own || dist(own, st.camera.eye) < 16) && st.sky === null && st.weather === null);
     l.wait = 0;
     if (soft) { l.phase = 'zurueck'; l.k = 1; } else { l.phase = 'raus'; l.goal = 1; }
   }

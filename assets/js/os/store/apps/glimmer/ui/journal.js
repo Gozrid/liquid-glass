@@ -10,6 +10,7 @@
 //   onFreeform(event) meldet Ereignisse für freeformNext: { type: 'copy', hold: true } · { type: 'copy' } · { type: 'pick', id }
 //   · { type: 'turn' } · { type: 'mirror', axis } · { type: 'hold' }. hold: Gabe in die Hand nehmen und das Tagebuch schließen.
 //   onCredits() Abspann zeigen: beim Schritt finale/abspann statt „Zustimmen“, nach dem Finale als „Abspann wiedersehen“.
+//   Seite „Szenen“ (17.9): nur mit data.scenes = [{ id, name }…], den gesehenen Szenen; onScene(id) zeigt eine noch einmal.
 //   helpers = { blueprintCells, blueprintNeed } aus sim/building.js; ohne blueprintCells keine Draufsicht.
 // Rein: journalActors · journalPins (Orte, Himmelsinseln kind 'sky', Ballon kind 'balloon') · journalHistory · CREDITS_STEP
 //   · isCreditsStep(view) · creditsSeen(records) · journalLore(lore, records) · mapView(points, seen, grid) · compass(from, to)
@@ -384,12 +385,12 @@ export const isCreditsStep = (view) => view?.chapterId === CREDITS_STEP.chapterI
 export const creditsSeen = (records) => Boolean(records?.story?.[CREDITS_STEP.chapterId]?.done?.includes(CREDITS_STEP.stepId));
 
 export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onForm = () => {}, onGift = () => {}, onFreeform = () => {},
-  onCredits = () => {}, blocks = null, items = itemDef, helpers = {}, map = null } = {}) {
+  onCredits = () => {}, onScene = () => {}, blocks = null, items = itemDef, helpers = {}, map = null } = {}) {
   const button = (text, key, props) => h('button', { type: 'button', dataset: { key }, ...props }, text);
   const body = h('div.glim-journal-body');
   const feedback = h('p.glim-journal-feedback', { role: 'status' });
   const closeButton = button('×', 'close', { 'aria-label': 'Tagebuch schließen', onclick: () => close(true) });
-  const tabs = new Map([['chapter', 'Kapitel'], ['map', 'Karte'], ['history', 'Verlauf'], ['village', 'Dorf'], ['lore', 'Inschriften'],
+  const tabs = new Map([['chapter', 'Kapitel'], ['map', 'Karte'], ['history', 'Verlauf'], ['village', 'Dorf'], ['lore', 'Inschriften'], ['scenes', 'Szenen'],
     ['blueprints', 'Blaupausen']].map(([key, name]) => [
     key, button(name, `tab-${key}`, { onclick: () => select(key) }),
   ]));
@@ -754,6 +755,13 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
             h('small.glim-journal-small', titles ? 'Mira kennt den Titel. Die Inschrift selbst müsst ihr noch finden.' : 'Eine Lücke in der Geschichte. Vielleicht in einer Ruine der Former?')]))));
   }
 
+  /** Szenen (17.9): alles, was ihr gesehen habt, zum Wiedersehen. Nur auf diesem Gerät, ohne Wirkung auf die Welt. */
+  function scenesPage() {
+    return h('section.glim-inset.glim-journal-card', { dataset: { view: 'scenes' } }, h('h3', 'Szenen'),
+      h('p.glim-journal-small', 'Seht euch eine Szene noch einmal an. Sie läuft nur auf deinem Gerät und ändert nichts an eurer Welt.'),
+      h('div.glim-journal-actions', {}, data.scenes.map((s) => button(s.name, `scene-${s.id}`, { onclick: () => onScene(s.id) }))));
+  }
+
   function render() {
     const { view, actors, actorId, records, chapters, anchors, target } = data;
     const peaceful = view?.peaceful ?? data.peaceful ?? false;
@@ -768,6 +776,10 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     tabs.get('lore').hidden = !hasLore;
     tabs.get('lore').disabled = !hasLore;
     if (page === 'lore' && !hasLore) page = 'chapter';
+    const hasScenes = !!data.scenes?.length;
+    tabs.get('scenes').hidden = !hasScenes;
+    tabs.get('scenes').disabled = !hasScenes;
+    if (page === 'scenes' && !hasScenes) page = 'chapter';
     map?.update(records ?? {});
     for (const [key, tab] of tabs) tab.setAttribute('aria-pressed', String(page === key));
     const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors, balloon: data.balloon ?? null }) : null;
@@ -778,6 +790,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       creditsSeen(records)], page === 'history' && creditsSeen(records),
       page === 'map' && [records?.mapMark, records?.mapSeen, spot, renaming?.id ?? null, removing, map?.ready() ?? true, markLimit(records ?? {})],
       page === 'village' && records?.villageReputation,
+      page === 'scenes' && data.scenes,
       page === 'lore' && [data.lore?.map((e) => e.id), records?.lore, friendUnlocked(records ?? {}, 'mira.1')]]);
     if (signature === next) return;
     signature = next;
@@ -788,6 +801,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const content = page === 'map' ? mapPage(pins)
       : page === 'village' ? villagePage()
       : page === 'lore' ? lorePage()
+      : page === 'scenes' ? scenesPage()
       : page === 'blueprints' ? blueprintPage()
       : page === 'history' ? [historyCard(history, opened, (id, on) => on ? opened.add(id) : opened.delete(id), recap),
         creditsSeen(records) ? h('section.glim-inset.glim-journal-card', {}, h('h4', 'Abspann'),

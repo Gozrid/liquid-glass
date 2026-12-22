@@ -11,7 +11,7 @@
 //   setSave(kind)                           Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error'
 //   notify(text)                            kurze Meldung im HUD
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
-//   audio({ sound?, music? }) → { sound, music }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
+//   audio({ sound?, music?, voice? }) → { sound, music, voice }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
 //   closeViews() → boolean                  schließt Rad, Inventar und Figuren-Editor; true, wenn etwas offen war
 //   debug                                   Prüfhaken, siehe unten
 //   dispose()
@@ -36,8 +36,7 @@
 // tut. Kiste und Stationen öffnen Tafeln (ui/panels.js), jede bestätigte Revision spielt ihren Klang (audio/).
 
 import { store as prefs } from '../../../../core/util.js';
-import { blockTable, WORLD, startBar, CHAPTERS, STORY_CHAPTERS, chapterOf, playablePlaces } from './content/catalog.js';
-import altwald from './content/places/altwald.js';
+import { blockTable, WORLD, startBar, CHAPTERS, STORY_CHAPTERS, chapterOf } from './content/catalog.js';
 import { HOF_PATCHES } from './content/places/weidenhang.js';
 import { CHEST_BLOCK } from './content/blocks.js';
 import { CHEST_PLAN_HINT, chestPlanUnlocked, recipeLock, recipesAt } from './content/recipes.js';
@@ -54,7 +53,7 @@ import { craftRules } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
-import { CONTENT, contentOf, upgradeContent, storyPlacement, regionPlacements } from './save/migrations.js';
+import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
 import { withStory, chapterView, storyView, travelUse } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
@@ -102,6 +101,17 @@ import { friendshipSystem, friendNews, friendRecipeLock } from './sim/village.js
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
 import { wildSites } from './world/terrain.js';
+// Szenen (technik.md 17)
+import { allScenes } from './scene/list.js';
+import { settingOf, sceneEnv, figureOf } from './scene/setting.js';
+import { compileScene } from './scene/timeline.js';
+import { createPlayer } from './scene/player.js';
+import { picture } from './scene/picture.js';
+import { createSceneRules } from './sim/scenes.js';
+import { mountScene } from './ui/scene.js';
+import { createVoice } from './audio/voice.js';
+import { voiceOf } from './content/voices.js';
+import { personDef } from './content/people/index.js';
 
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
 const POSE_JUMP = 8;            // Blöcke zwischen zwei Ständen, ab denen eine Figur als versetzt gilt (Ballonfahrt)
@@ -121,10 +131,13 @@ const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', '
   'world',                            // 7N: world.info trägt die Tageslänge (Uhr der Welt auf beiden Geräten)
   'buff',                             // 7G: laufende Stärke eines Gerichts je Figur (Licht, Anzeige)
   'mapSeen', 'mapMark',               // 7M: besuchte Flächen und Markierungen der Karte
+  'scene', 'sceneSeen',               // laufende Szene, gesehene Szenen
   ...COMBAT_RECORDS, 'pet'];          // 7F: Glimmerwesen der Figuren
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
-const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5 });
+const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5, voice: 0.8 });
+const SCENES_KEY = 'glimmer.scenes';    // 'aus' bei der Gastgeberin: Szenen beginnen nicht von selbst (Prüfungen des übrigen Spiels)
+const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
 const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar'];
 const GIFT_HINTS = { wasserform: 'Wasserform · Quelle setzen / stoppen', steinruf: 'Steinruf · Gelände heben / senken',
@@ -170,22 +183,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const blocks = blockTable();
   const defOf = (blockId) => blocks.list[blocks.index[blockId]] || null;
   const meta = { seed: checkpoint.seed, generator: checkpoint.generator, bounds: checkpoint.bounds };
-  const placement = storyPlacement(checkpoint);
-  const basePlaces = playablePlaces(checkpoint);
-  const regions = regionPlacements(checkpoint, placement);
-  const withAltwald = placement && !basePlaces.some(({ place }) => place.id === altwald.id)
-    ? [...basePlaces, { origin: placement.origin, place: altwald }] : basePlaces;
-  const places = [...withAltwald, ...regions.filter((region) => !withAltwald.some(({ place }) => place.id === region.place.id))];
+  const setting = settingOf(checkpoint);
+  const { places, placement, regions } = setting;
   const farmPlace = places.find(({ place }) => place.id === 'weidenhang');   // Ortsbox des Hofs für die Schatten (hof.js)
   const moor = regions.find(({ place }) => place.id === 'daemmermoor');
   const world = createWorld({ meta, places, blocks, edits: checkpoint.blockEdits });
-  const anchors = world.anchors().filter((a) => world.inBounds(...a.pos));
-  for (const [key, pos] of Object.entries(placement?.anchors ?? {})) {
-    const [placeId, id] = key.split('/');
-    anchors.push({ placeId, id, pos });
-  }
-  const byAnchor = new Map(anchors.map((a) => [a.placeId + '/' + a.id, a.pos]));
-  const anchor = (placeId, id) => byAnchor.get(placeId + '/' + id) ?? null;
+  const { list: anchors, anchor } = setting.anchorsOf(world);
+  const scenes = allScenes(globalThis.glimmerProbe?.scenes ?? []);         // Prüfungen reichen ihre Probeszene so herein
+  const sceneRules = createSceneRules({ scenes, anchor, places });
   const hasStory = !!(placement || checkpoint.records.story?.prolog);
   const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places, records: () => rec }) : null;
   const config = { ...WORLD.config, village, hives: hiveSites(places), creatures: creatureConfig({ places, anchors }) };
@@ -208,7 +213,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     },
   };
   const sim = createSimulation({
-    world, state: checkpoint, rules: withStory(RULES, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
+    world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
     systems: host ? [contentSystem, daySystem, createCreatureSystem(), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
   });
   const TICK = 1 / config.tickRate;
@@ -348,7 +353,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function closeTop() {
     if (journal.isOpen()) { journal.close(); return true; }
     if (closeAvatar()) return true;
-    if (villagePanel.isOpen()) { villagePanel.close(); panel = null; return true; }
+    if (villagePanel.isOpen()) { villagePanel.close(); panel = null; voice.stop(); return true; }
     if (panels.isOpen()) { panels.close(); return true; }
     if (views.wheel.isOpen()) { views.wheel.close(); return true; }
     if (views.inventory.isOpen()) { views.inventory.close(); return true; }
@@ -359,7 +364,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     while (closeTop()) any = true;
     return any;
   }
-  const viewOpen = () => !!avatar || credits.isOpen() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
+  const viewOpen = () => !!avatar || credits.isOpen() || player.busy() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
   function openInventory() {
     if (!running || views.inventory.isOpen()) { views.inventory.close(); return; }
     closeViews();
@@ -413,7 +418,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     onClose: () => { panel = null; },
   });
   const villagePanel = mountVillagePanel(el, {
-    blocks, onAct: (kind, payload) => request(kind, payload), onClose: () => { panel = null; },
+    blocks, onAct: (kind, payload) => request(kind, payload), onClose: () => { panel = null; voice.stop(); },
   });
   /** Bedienimpulse der Gabe Freies Formen aus Tagebuch und HUD (ui/hud.js · freeformNext). */
   function onFreeform(e) {
@@ -434,6 +439,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   valley.update(rec);
   const journal = mountJournal(el, {
     blocks, helpers: FREEFORM, onFreeform,
+    onScene(id) { journal.close(); if (!player.view(id)) hud.setStatus('Gerade lässt sich keine Szene ansehen.'); },
     map: valley,
     onCredits() { journal.close(); credits.play(creditsFor()); },
     onAct(kind, payload) { journalFeedback = ''; request(kind, payload); },
@@ -462,6 +468,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, target: journalTarget, anchors,
       feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful, freeform,
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
+      scenes: scenes.filter((s) => rec.sceneSeen[s.id] && rec.sceneSeen[s.id].how !== 'fehler').map((s) => ({ id: s.id, name: s.name })),
       lore: wildSites(meta) ? LORE : null,                    // 7M: Inschriften nur in Welten mit Wildnis
     };
   }
@@ -524,13 +531,20 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     panel = next;
     if (next.kind === 'village') {
       dialogNotice = '';
-      villagePanel.open(panelData());
+      const data = panelData();
+      villagePanel.open(data);
+      speak(data);
     } else if (next.kind === 'chest') panels.openChest(panelData());
     else if (next.kind === 'crate') panels.openCrate(panelData());
     else panels.openCraft(panelData());
   }
+  /** Der Gesprächstext der offenen Tafel mit der Stimme der Person, jeder Text einmal je Öffnen. */
+  function speak(data) {
+    const c = data?.conversation;
+    if (c?.text) voice.say(addressText(c.text), voiceOf(c.id), { key: `${c.id}|${c.text}` });
+  }
   function refreshPanel() {
-    if (panel && villagePanel.isOpen()) villagePanel.update(panelData());
+    if (panel && villagePanel.isOpen()) { const data = panelData(); villagePanel.update(data); speak(data); }
     if (panel?.kind === 'chest' && world.getBlock(...panel.pos) !== CHEST_BLOCK) {
       panels.close();
       panel = null;
@@ -542,6 +556,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const volume = { ...AUDIO_DEFAULT, ...(prefs.get(AUDIO_KEY, null) || {}) };
   volume.sound = unit(volume.sound);
   volume.music = unit(volume.music);
+  volume.voice = unit(volume.voice);
   let audioContext = null;        // ein Audiokontext für Klang und Musik, entsteht erst mit der ersten Eingabe
   const audioOf = () => {
     if (!audioContext) { const AC = globalThis.AudioContext || globalThis.webkitAudioContext; audioContext = AC ? new AC() : null; }
@@ -549,14 +564,16 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   };
   const sounds = createSounds({ context: audioOf });
   const music = createMusic({ context: audioOf });
+  const voice = createVoice({ context: audioOf });         // Stimmen in Gesprächen und Szenen (technik.md 17.7)
   sounds.setVolume(volume.sound);
   music.setVolume(volume.music);
+  voice.setVolume(volume.voice);
   let awake = false;
   /** Der Audiokontext entsteht erst mit der ersten Eingabe der Spielerin (technik.md 11.6). */
   function wake() {
     if (awake || disposed) return;
     awake = true;
-    try { sounds.resume(); music.resume(); } catch (err) { console.warn('[glimmer] Klang', err); }
+    try { sounds.resume(); music.resume(); voice.resume(); } catch (err) { console.warn('[glimmer] Klang', err); }
   }
   el.addEventListener('pointerdown', wake, { passive: true });
   /**
@@ -571,6 +588,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const name = soundOfDelta(delta, acted ? kind : null);
     if (!name) return;
     const by = acted ? delta.cause.actorId : null;
+    if (kind === 'village.talk' && by === actorId && volume.voice > 0) return;                   // hier spricht die Person selbst (speak)
     sounds.play(name, by && cur[by] ? { pos: [...cur[by].pos] } : {});
   }
   /** Morgen: die Abrechnung der Nacht im HUD, sobald der Verkauf gebucht ist (technik.md 11.8 showSummary). */
@@ -598,6 +616,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
 
   // ---------- Aktionen ----------
+  let sceneCheck = 0;             // Bild, ab dem die Gastgeberin wieder nach einer fälligen Szene fragt
   let counter = checkpoint.lastActions?.[actorId]?.actionId || 0;
   let pending = null;             // gesendete, noch nicht bestätigte Aktion
   let lastResult = null;          // Ergebnis der letzten eigenen Aktion
@@ -618,6 +637,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Eine Revision dieses Geräts: Spiegel nachführen, Journal benachrichtigen. */
   function record(delta, kind = null) {
     absorb(delta);
+    if (rec.scene.main) placeActors(delta);
+    sceneCheck = 0;
     if (delta.cause === 'sys.day') morningEnergy = rec.energy[actorId]?.value ?? null;
     chime(delta, kind);
     try { onDelta(delta); } catch (err) { console.error('[glimmer] Journal', err); }
@@ -646,6 +667,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const own = sent && sent.actionId === result.actionId ? sent : null;
     pending = null;
     hud.setPending(false);
+    if (own?.kind.startsWith('scene.')) { const next = waiting.shift(); if (next) request(next.kind, next.payload); return; }   // Buchführung der Szene, ohne Meldung
+    if (!result.accepted && own?.kind === 'story.agree' && player.busy()) player.refused(reasonText(result.reason, own?.kind));
     if (result.accepted && own?.kind === 'cache.open') {
       hud.setStatus('Gefunden: ' + lootText(cacheLoot(checkpoint.seed, own.payload.pos), (id) => defOf(id)?.name || itemDef(id)?.name || id));
     }
@@ -991,13 +1014,72 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     } finally { shooting = false; }
   }
 
+  // ---------- Szenen (technik.md 17.8) ----------
+  // Die Gastgeberin fragt nach fälligen Szenen und startet sie als gewöhnliche Aktion. Solange der Datensatz scene.main besteht oder
+  // dieses Gerät noch zeigt, steht ihre Uhr. scene/player.js spielt ab, scene/picture.js übersetzt für die Darstellung.
+  let poses = cur;                // Stand der Figuren im laufenden Bild
+  let resumeDue = !!rec.scene.main;   // eine Szene läuft schon: neu geladen, zurückgekehrt oder Gastgeberin gewechselt
+  const player = createPlayer({
+    scenes, stage, sounds, voice, music,
+    ui: mountScene(el, {
+      onNext() { wake(); player.next(); }, onSkip() { wake(); player.skip(); }, onChoose(id) { wake(); player.choose(id); }, onMenu() { wake(); onMenu(); },
+    }),
+    links: {
+      actorId,
+      main: () => rec.scene.main ?? null,
+      how: (id) => rec.sceneSeen[id]?.how ?? null,
+      records: () => rec,
+      other: () => nameOf(rec.look[otherId]) || '',
+      send: (kind, payload) => running && !pending && !waiting.length && request(kind, payload),
+      compile: (scene) => compileScene(scene, sceneEnv({ world, anchor, raycast: stage.raycast, records: rec, actors: figuresNow(), actorId, people,
+        minute: worldClock().minuteAt(lastTick, 0) % 1440, reduced: !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches })),
+      real(id) {
+        const mine = figureOf(id, { actors: figuresNow(), actorId });
+        return mine ? poses[mine] : people.find((p) => p.id === id) ?? guardians.find((g) => g.id === id) ?? null;
+      },
+      face(id) {
+        const mine = figureOf(id, { actors: figuresNow(), actorId });
+        return GUARDIANS[id] ? { guardian: GUARDIANS[id] } : { look: mine ? rec.look[mine] : personDef(id)?.look };
+      },
+      onBegin() { closeViews(); calm(); offInput?.release(); if (ownThread()) request('thread.release', {}); },
+      onEnd() { hudKey.scene = ''; stepClock = 0; lastOwn = null; sceneCheck = 0; },
+      notify: (text) => hud.setStatus(text),
+    },
+  });
+  function figuresNow() { return Object.fromEntries(Object.entries(poses).map(([id, p]) => [id, { pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, slot: slots[id] }])); }
+  /** Gastgeberin: unbekannte Szenen aufnehmen, die nächste fällige beginnen, eine unterbrochene ab ihrem Abschnitt fortsetzen. */
+  function hostScenes() {
+    if (!host || !running) return;
+    const who = solo ? [actorId] : [actorId, otherId];
+    if (rec.scene.main) { if (resumeDue) { resumeDue = false; request('scene.resume', { who }); } return; }
+    resumeDue = false;
+    if (frames < sceneCheck || player.halted() || credits.isOpen() || avatar) return;
+    sceneCheck = frames + SCENE_EVERY;
+    const off = prefs.get(SCENES_KEY, null) === 'aus', known = rec.scene.meta?.known;
+    if (off && !known) return;
+    if (!known || scenes.some((s) => !known.includes(s.id))) request('scene.sync', {});
+    const id = sceneRules.due({ records: rec, actors: cur, clock: { tick: lastTick }, bounds: meta.bounds }, village);
+    if (!id) return;
+    if (off) request('scene.sync', { off: true }); else request('scene.start', { sceneId: id, who });
+    if (lastResult && !lastResult.accepted) sceneCheck = frames + 60;
+  }
+  /** Ortswechsel bei stehender Uhr: Ohne Schritt und ohne pose kommt der neue Platz nur mit der Revision. */
+  function placeActors(delta) {
+    const moved = (delta.records || []).filter((r) => r.collection === 'actors' && r.value && cur[r.id]);
+    if (!moved.length) return;
+    cur = { ...cur, ...Object.fromEntries(moved.map((r) => [r.id, { ...cur[r.id], pos: [...r.value.pos] }])) };
+    prev = cur;
+    buffer.length = 0;
+  }
+
   // ---------- Eingabe ----------
   offInput = attachInput(el, {
-    onMove(m) { axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; },
+    onMove(m) { if (player.busy()) return; axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; },
     onLook(d) { if (running && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
     onAction(name, detail) {
       wake();
       if (name === 'menu') { if (!closeTop()) onMenu(); return; }
+      if (player.busy()) return;
       if (name === 'journal') { if (journal.isOpen()) journal.close(); else openJournal(); return; }
       if (name === 'slot') pickSlot(detail);
       else if (name === 'camera') camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder');
@@ -1040,7 +1122,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         }
         return true;
       case 'pose':
-        if (!host && m.tick > poseTick) {
+        if (!host && !rec.scene.main && m.tick > poseTick) {
           poseTick = m.tick;
           lastTick = m.tick;
           buffer.push({ at: performance.now(), tick: m.tick, actors: m.actors });
@@ -1210,14 +1292,21 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     return out;
   }
 
+  /** Lichtkreis eines Gegenstands in einer Hand: leuchtendes Material oder die Glimmerlaterne (7K, CARRY_LIGHT). */
+  const glowOf = (held) => defOf(held)?.light || (held && !defOf(held) ? CARRY_LIGHT[held] ?? 0 : 0);
+  /** Uhrzeit zwischen Spiel und Szene auf dem kürzeren Weg, solange die Kamera hinein- oder hinausgleitet. */
+  const turnMinute = (from, to, k) => from + ((((to - from) % 1440) + 2160) % 1440 - 720) * k;
+
   function frame(now) {
     if (disposed) return;
     raf = requestAnimationFrame(frame);
     let dt = (now - (last || now)) / 1000;
     last = now;
     if (dt > 0.25) dt = 0;                       // nach Pause oder Tabwechsel den verstrichenen Zeitraum verwerfen
+    hostScenes();
     if (running) {
-      if (host) {
+      if (host && player.halted()) acc = 0;                    // Szene: Die Uhr steht für beide
+      else if (host) {
         acc += dt;
         let n = 0;
         while (acc >= TICK && n < 5) { stepHost(now); acc -= TICK; n += 1; }
@@ -1227,11 +1316,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         send('fast', { type: 'move', seq: ++moveSeq, axes: { right: axes.right, forward: axes.forward, jump: axes.jump }, yaw: look.yaw, pitch: look.pitch, held: heldOwn() });
       }
     }
-    const poses = posesAt(now);
+    poses = posesAt(now);
     const me = poses[actorId];
     if (!me) return;
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
-    const view = stage.look(pose, dt);
+    const film = player.frame(dt, { running });                // Szene: Bild der Zeitleiste statt des Spiels
+    const scene = film?.state ?? null;
+    const view = stage.look(pose, dt, film?.camera ?? null);
     // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
     // füllt der Kopf ein Drittel des Bilds (Lichtprobe 1I, Standplatz vor der Haustür)
     const hideSelf = camera.mode === 'first' || (!!view && Math.hypot(view.eye[0] - me.pos[0], view.eye[1] - me.pos[1] - EYE, view.eye[2] - me.pos[2]) < SELF_HIDE);
@@ -1241,6 +1332,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (panel.personId ? !speaker || Math.hypot(...speaker.pos.map((v, i) => v - me.pos[i])) > config.reach : !atFestival()) {
         villagePanel.close();
         panel = null;
+        voice.stop();
       }
       else if (lastTick !== dialogTick) {
         if (villageFestival(lastTick, rec)?.id !== villageFestival(dialogTick, rec)?.id) refreshPanel();
@@ -1312,8 +1404,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const lights = [{ pos: [me.pos[0], me.pos[1] + HAND, me.pos[2]], ...OWN_GLOW }];
     for (const [id, p] of Object.entries(poses)) {
       const held = heldOf(id, p);
-      // 7K: die Glimmerlaterne ist kein Block, ihr Lichtkreis steht in CARRY_LIGHT
-      const glow = defOf(held)?.light || (held && !defOf(held) ? CARRY_LIGHT[held] ?? 0 : 0);
+      const glow = glowOf(held);
       if (glow > 0) lights.push({ pos: [p.pos[0], p.pos[1] + HAND, p.pos[2]], radius: glow, strength: 1 });
     }
     // 7G: Stärke „Eigenes Licht“ an jeder Figur, die sie trägt (stärker als das schwache eigene Licht)
@@ -1343,7 +1434,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       marks.push(...freeMarks.marks);
     } else hud.setFreeform(null);
     // Abspann: öffnet sich einmal je Partie, sobald der Schritt finale/abspann die eigene Zustimmung erwartet (ui/credits.js)
-    if (hasStory && !viewOpen()) credits.offer(story, actorId, creditsFor);
+    if (hasStory && !viewOpen() && !(rec.scene.meta && sceneRules.due({ records: rec, actors: cur, clock: { tick: lastTick }, bounds: meta.bounds }, village))) credits.offer(story, actorId, creditsFor);
     const key = story ? JSON.stringify(story) : '';
     if (key !== stepKey) { stepKey = key; stepView = story; hud.setStep?.(hasStory && story ? { ...story, control: null } : story); }
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();
@@ -1351,7 +1442,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const mine = threads.some((t) => t.id === actorId);
     if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
     const minute = clockNow();
-    const sky = skyAt(minute);
+    const sky = skyAt(scene?.sky ? turnMinute(minute, scene.sky.minute, film.k) : minute);
     // Wasser: ein Stück weiterrechnen, geänderte Teilstücke an die Darstellung
     const flow = water.step(WATER_BUDGET);
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
@@ -1369,15 +1460,24 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const moorFog = moor && !rec.story.daemmermoor?.done?.includes('moorlichter')
       && me.pos.every((n, i) => n >= moor.origin[i] && n < moor.origin[i] + moor.place.size[i]);
     const weather = moorFog ? { kind: 'fog', strength: 1 } : date ? { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 } : null;
-    stage.draw({ actors, marks, sky, lights, time: now / 1000, props, weather, season: date ? date.season : null });
-    shown = { view, sky, lights, actors: actors.filter((a) => !a.hidden).map((a) => a.id), threads, marks: marks.map((m) => ({ kind: m.kind, pos: m.pos })), props, weather, season: date ? date.season : null };
+    const image = { actors, marks, sky, lights, time: now / 1000, props, weather, season: date ? date.season : null };
+    if (scene) {
+      const p = picture({ state: scene, k: film.k, scene: film.scene, actorId, actors: figuresNow(), records: rec, people, guardians, glowOf });
+      image.actors = p.actors.map((a) => (a.slot ? { ...a, ...stone } : a));
+      image.marks = p.marks;
+      image.props = [...props.filter((x) => !p.hides(x.kind)), ...p.props];
+      image.lights = [...p.lights, ...lights.slice(0, 1)];
+      if (scene.weather) image.weather = { ...scene.weather, strength: scene.weather.strength * film.k };
+    }
+    stage.draw(image);
+    shown = { ...image, view, actors: image.actors.filter((a) => !a.hidden).map((a) => a.id), threads, marks: image.marks.map((m) => ({ kind: m.kind, pos: m.pos })) };
     nameTagFrame(view, poses);                               // 7N: Name über der Partnerin
     buffFrame();                                             // 7G: laufende Stärke im HUD
     // Klang: Hörposition, Schritte der eigenen Figur, Regen und Wasser als Dauerklang, Musik nach Ort und Zeit
-    sounds.setListener(me.pos, look.yaw);
+    if (scene) sounds.setListener(view.eye, view.yaw); else sounds.setListener(me.pos, look.yaw);
     const moved = lastOwn ? Math.hypot(me.pos[0] - lastOwn[0], me.pos[2] - lastOwn[2]) : 0;
     lastOwn = [me.pos[0], me.pos[1], me.pos[2]];
-    if (dt > 0 && moved / dt > 1.2) { stepClock += dt; if (stepClock >= STEP_EVERY) { stepClock = 0; sounds.play('step', { pos: lastOwn, gain: 0.5 }); } } else stepClock = STEP_EVERY * 0.6;
+    if (dt > 0 && moved / dt > 1.2 && !player.busy()) { stepClock += dt; if (stepClock >= STEP_EVERY) { stepClock = 0; sounds.play('step', { pos: lastOwn, gain: 0.5 }); } } else stepClock = STEP_EVERY * 0.6;
     if (frames % 20 === 0) {
       const near = water.near(me.pos.map(Math.floor), 4) ? 1 : 0;
       if (near !== waterSound) { waterSound = near; sounds.play('water', { gain: near ? 0.35 : 0 }); }
@@ -1391,11 +1491,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         placeId, festival: !!(village && villageFestival(lastTick, rec)), cave: top !== null && top > me.pos[1] + 5, credits: credits.isOpen(),
       });
     }
-    const sceneKey = date ? `${musicPlace}:${date.season}:${date.weather}:${night ? 1 : 0}` : musicPlace;
+    // Szene: eigenes Stück, Stille oder die Musik ihres Orts, dazu ihr Wetter
+    const song = !scene ? musicPlace : scene.music === 'ort' ? sceneOf({ placeId: film.scene.place, festival: false, cave: false, credits: false }) : scene.music;
+    const sound = scene?.weather?.kind ?? date?.weather ?? 'sun';
+    const sceneKey = date || scene ? `${song}:${date?.season}:${sound}:${night ? 1 : 0}` : song;
     if (sceneKey !== hudKey.scene) {
       hudKey.scene = sceneKey;
-      music.setScene({ place: musicPlace, season: date ? date.season : 'spring', weather: date ? date.weather : 'sun', night });
-      const wet = date?.weather === 'storm' ? 0.8 : date?.weather === 'rain' ? 0.5 : 0;
+      music.setScene(song === 'still' ? null : { place: song, season: date ? date.season : 'spring', weather: sound, night });
+      const wet = sound === 'storm' ? 0.8 : sound === 'rain' ? 0.5 : 0;
       sounds.play('rain', { gain: wet });
     }
     frames += 1;
@@ -1432,6 +1535,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       waiting.length = 0;
       hud.setPending(false);
       loadRecords(state);
+      if (host) resumeDue = !!rec.scene.main;                  // die Gegenstelle ist zurück: beide beginnen den Abschnitt gemeinsam
+      if (rec.scene.main) placeActors({ records: Object.entries(state.actors).map(([id, value]) => ({ collection: 'actors', id, value })) });
       valley.update(rec);                                    // 7M
       litKey = '';
       paintSlots();
@@ -1452,15 +1557,16 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       refreshPanel();
     },
     setSave(kind) { if (!disposed) hud.setSave(kind); },
-    /** Lautstärke für Klang und Musik (0 bis 1), je Gerät gemerkt. Ohne Angabe: nur lesen. → { sound, music } */
+    /** Lautstärke für Klang, Musik und Stimmen (0 bis 1), je Gerät gemerkt. Ohne Angabe: nur lesen. → { sound, music, voice } */
     audio(next) {
       if (next && !disposed) {
         if (next.sound !== undefined) { volume.sound = unit(next.sound); sounds.setVolume(volume.sound); }
         if (next.music !== undefined) { volume.music = unit(next.music); music.setVolume(volume.music); }
-        prefs.set(AUDIO_KEY, { sound: volume.sound, music: volume.music });
+        if (next.voice !== undefined) { volume.voice = unit(next.voice); voice.setVolume(volume.voice); }
+        prefs.set(AUDIO_KEY, { ...volume });
         wake();
       }
-      return { sound: volume.sound, music: volume.music };
+      return { ...volume };
     },
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar,
@@ -1506,7 +1612,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       date: () => dateOf({ day: today(), seed: checkpoint.seed }),
       energy: () => plain(rec.energy[actorId] || { value: 100, max: 100 }),
       coins: () => rec.purse.main?.coins ?? null,
-      audio: () => ({ volume: { ...volume }, awake, sounds: sounds.stats(), music: music.stats() }),
+      audio: () => ({ volume: { ...volume }, awake, sounds: sounds.stats(), music: music.stats(), voice: voice.stats() }),
+      /** Szenen: laufende Szene dieses Geräts, Datensätze, Liste; view und start für Prüfungen (start ohne Auslöser, nur Gastgeberin). */
+      film: () => ({ live: player.debug(), main: plain(rec.scene.main ?? null), seen: plain(rec.sceneSeen), known: rec.scene.meta?.known?.length ?? null }),
+      scenes: () => scenes.map((s) => s.id),
+      viewScene: (id) => player.view(id),
+      startScene: (id) => host && request('scene.start', { sceneId: id, who: solo ? [actorId] : [actorId, otherId], probe: true }),
+      player,
       panel: () => (panel ? plain(panel) : null),
       panels,
       thread: () => { const t = ownThread(); return t ? plain(t) : null; },
@@ -1538,12 +1650,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       running = false;
       cancelAnimationFrame(raf);
       closeAvatar();
+      player.dispose();
       for (const v of Object.values(views)) { try { v.dispose(); } catch (err) { console.error('[glimmer] Fläche', err); } }
       try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
       offInput = null;
       el.removeEventListener('pointerdown', wake);
       try { panels.dispose(); villagePanel.dispose(); journal.dispose(); valley.dispose(); credits.dispose(); nameTag.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
-      try { sounds.dispose(); music.dispose(); audioContext?.close?.()?.catch?.(() => {}); } catch (err) { console.error('[glimmer] Klang', err); }
+      try { sounds.dispose(); music.dispose(); voice.dispose(); audioContext?.close?.()?.catch?.(() => {}); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();
     },

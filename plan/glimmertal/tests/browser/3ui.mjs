@@ -123,7 +123,7 @@ try {
     assert.ok(await storeInstall(p.page));
     const version = await inRegistry(p.page, (r) => r.info('glimmer').v);
     metrics.profile[name] = { width, height, hasTouch: touch, version, chromium: p.ctx.browser().version() };
-    check(name + ' · Store-Paket 1.0.1 installiert', version === '1.0.1');
+    check(name + ' · Store-Paket 1.1 installiert', version === '1.1');
     assert.equal(await p.page.evaluate(() => matchMedia('(pointer:coarse)').matches), touch);
     await p.page.mouse.move(0, 0);
     await p.page.locator('#notes .note').first().waitFor({ state: 'hidden', timeout: 15000 });

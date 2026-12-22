@@ -122,10 +122,12 @@ export const MUTE = () => {
   };
 };
 /** Überspringt Einrichtung und Startbild von fableOS (nur beim ersten Start eines Profils). */
-const INIT = () => {
+const INIT = (scenes) => {
   try {
     if (!localStorage.getItem('fableos.settings')) localStorage.setItem('fableos.settings', JSON.stringify({ firstRun: false, saverAfter: 0 }));
     sessionStorage.setItem('fableos.booted', '1');
+    // Die Tore des übrigen Spiels laufen ohne Szenen (technik.md 17.10). Das Szenentor öffnet seine Kontexte mit scenes: true.
+    if (scenes) localStorage.removeItem('glimmer.scenes'); else localStorage.setItem('glimmer.scenes', JSON.stringify('aus'));
   } catch { /* egal */ }
 };
 
@@ -148,8 +150,8 @@ function watch(page, logs, tag) {
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`${tag}${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => logs.push(`${tag}pageerror: ${e.message}\n${(e.stack || '').split('\n').slice(0, 4).join('\n')}`));
 }
-async function prepare(ctx, { init = null } = {}) {
-  await ctx.addInitScript(INIT);
+async function prepare(ctx, { init = null, scenes = false } = {}) {
+  await ctx.addInitScript(INIT, !!scenes);
   if (!TON) await ctx.addInitScript(MUTE);
   if (init) await ctx.addInitScript(init);
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE }).catch(() => {});
@@ -159,9 +161,9 @@ async function prepare(ctx, { init = null } = {}) {
  * Ein frischer Kontext (leerer Speicher) im gestarteten Browser. → { ctx, page, logs, shot(file), close() }
  * tag kennzeichnet die Konsolenmeldungen dieses Kontexts, z. B. 'A: '.
  */
-export async function openContext(browser, { width = 1280, height = 800, hasTouch = false, tag = '', init = null } = {}) {
+export async function openContext(browser, { width = 1280, height = 800, hasTouch = false, tag = '', init = null, scenes = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch });
-  await prepare(ctx, { init });
+  await prepare(ctx, { init, scenes });
   const page = await ctx.newPage();
   const logs = [];
   watch(page, logs, tag);
@@ -172,7 +174,7 @@ export async function openContext(browser, { width = 1280, height = 800, hasTouc
  * Ein dauerhaftes Testprofil unter plan/glimmertal/.lokal/profile/<name>/ – für Prüfungen, die den Browser wirklich schließen
  * und wieder öffnen. fresh: true leert das Profil vorher. → { ctx, page, logs, shot(file), close() }
  */
-export async function openProfile(name, { fresh = false, width = 1280, height = 800, hasTouch = false, tag = `${name}: `, init = null, headless = !process.env.HEADED, args = [] } = {}) {
+export async function openProfile(name, { fresh = false, width = 1280, height = 800, hasTouch = false, tag = `${name}: `, init = null, scenes = false, headless = !process.env.HEADED, args = [] } = {}) {
   const { chromium } = await playwright();
   const dir = path.join(PLAN, '.lokal/profile', name);
   if (fresh) fs.rmSync(dir, { recursive: true, force: true });
@@ -180,7 +182,7 @@ export async function openProfile(name, { fresh = false, width = 1280, height = 
   const ctx = await chromium.launchPersistentContext(dir, {
     executablePath: chromium.executablePath(), headless, args: launchArgs(args), viewport: { width, height }, deviceScaleFactor: 1, hasTouch,
   });
-  await prepare(ctx, { init });
+  await prepare(ctx, { init, scenes });
   const page = ctx.pages()[0] || await ctx.newPage();
   const logs = [];
   watch(page, logs, tag);

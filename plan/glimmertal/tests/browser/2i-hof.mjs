@@ -182,8 +182,8 @@ try {
   t.check('beide Profile laden die App aus dem Store', installs.every(Boolean));
   await newWorld(A, 'Hofjahr im Prüftor');
   await join('neue Welt über Lobbycodes verbunden');
-  t.check('Store und Netz verwenden Fassung 1.0 und Protokoll 9',
-    VERSIONS.app === '1.0.1' && VERSIONS.protocol === 9 && (await catalogEntry())?.version === '1.0.1');
+  t.check('Store und Netz verwenden Fassung 1.0 und Protokoll 10',
+    VERSIONS.app === '1.1' && VERSIONS.protocol === 10 && (await catalogEntry())?.version === '1.1');
   const h = await shared(host, guest);
   worldId = h.worldId;
   await Promise.all([A, B].map((p) => until(p, (d) => d.scene() && d.stats().chunks > 0, null, 25000)));

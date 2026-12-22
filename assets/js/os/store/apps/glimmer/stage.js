@@ -13,6 +13,7 @@
 //                           Kamera nachladen und außerhalb der Sichtweite freigeben. Einmal je Bild, vor draw.
 //   stage.look(pose, dt, (spielkamera) → camera)   Szene (technik.md 17.4): Die Funktion erhält die Kamera des Spiels und liefert
 //                           die fertige { eye, yaw, pitch, fovY }. Die Spielkamera rechnet weiter, damit die Übergabe ruckfrei bleibt.
+//   stage.own() → Spielkamera des letzten Bilds, auch während einer Szene
 //   stage.preload([[x,y,z]…] oder null)   Umgebung dieser Punkte zusätzlich laden und behalten (Schnitt an einen anderen Ort)
 //   stage.ready([x,y,z], radius = 3) → boolean   sind alle Teilstücke im Umkreis (waagerecht, in Teilstücken) gezeichnet?
 //   stage.overlay([[pos, blockId oder null]…] oder null)   Zellen nur im Bild anders zeigen, null am Eintrag: der echte Block.
@@ -196,10 +197,11 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
 
   /** Freier Himmel über der Zelle: Dort fallen Regen und Schnee. */
   const skyOpen = (x, y, z) => { const top = world.skyTop(x, z); return top === null || y > top; };
-  let cam = null;
+  let cam = null, mine = null;
   function look(pose, dt, direct = null) {
     if (disposed) return null;
     const own = camera.update(pose, ray, dt);
+    mine = own;
     cam = direct?.(own) ?? own;
     const c = chunkOf(Math.floor(cam.eye[0]), Math.floor(cam.eye[1]), Math.floor(cam.eye[2]));
     if (!centre || c[0] !== centre[0] || c[1] !== centre[1] || c[2] !== centre[2]) retarget(c);
@@ -224,6 +226,7 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
       draw({ actors, marks, sky, time, lights });
       return c;
     },
+    own: () => mine,
     preload(points) {
       if (disposed) return;
       const next = new Map();

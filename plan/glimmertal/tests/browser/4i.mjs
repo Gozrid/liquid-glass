@@ -29,7 +29,7 @@ async function setup(name) {
   profile.page.setDefaultTimeout(9000);
   await desktop(profile.page);
   assert.ok(await storeInstall(profile.page));
-  assert.equal(await inRegistry(profile.page, (r) => r.info('glimmer').v), '1.0.1');
+  assert.equal(await inRegistry(profile.page, (r) => r.info('glimmer').v), '1.1');
   metrics.chromium = profile.ctx.browser().version();
   return profile;
 }
@@ -139,7 +139,7 @@ async function exportFixture(host, savedHead) {
   const label = 'lindhain-altwald-1.0';
   fs.writeFileSync(path.join(run.dir, label + '.glimmertal.world'), pack.text);
   const expected = {
-    version: '1.0.1',
+    version: '1.1',
     worldId: checkpoint.worldId,
     rev: checkpoint.rev,
     hash,
