@@ -87,3 +87,39 @@ Durchgehend benutzt: Wegsuche und Blickrichtung aus den Prüfhilfen (Tasten sind
 - Der Ballon hinter dem Hof ist groß und schön. (`bilder/20-ballon.jpg`)
 - „Bringt zwei Stoff mit.“ Woher? Wir fragen acht Leute im Dorf. Niemand verkauft Stoff, niemand kennt ihn. Festgehangen, in den Code gesehen: Fabius verkauft ihn, aber nur am 3., 8. und 12. jeder Jahreszeit, 210 Münzen das Stück. Heute ist der 3., er ist da. Wir haben 100 Münzen.
 - Also Saat für alles Geld: Tulpen, Salat, Möhren, Kartoffeln. Zwölf Beete, alle nass.
+
+## 10 · Tag 3 nachmittags und nachts: Geld für den Stoff
+
+- Um 15:39 ins Bett? „Schlafen geht erst ab 18 Uhr.“ Klarer Satz, so muss das sein.
+- Beim Durchsehen der Läden fällt auf: Brannik zahlt **150 Münzen** für einen Glimmerbarren, eine Möhre bringt 20. Wir haben schon ein Glimmererz.
+- In einer Höhle im Kammgebirge steckt grünes Erz überall in der Wand. In 25 Spielminuten bauen wir zu zweit dreizehn Stück ab. Kraft: noch über 50.
+- Zurück geht es nicht: Wir sind in ein Loch gesprungen, drei Blöcke tief. Aus eigenen Steinen eine Treppe gebaut. **Schöner kleiner Moment**, genau dafür sind Blöcke da.
+- Um 23:30 an Branniks Schmiede sechs Barren gegossen, verkauft: **900 Münzen**. Fabius war noch da, zwei Stoff gekauft, der Ballon ist geflickt. Von „unmöglich“ zu „fertig“ in einer Nacht.
+- Hätten wir das Erz nicht bemerkt, hätten wir bis Tag 8 oder 12 gespart.
+- „Spät ins Bett gegangen, heute etwas weniger Kraft.“ 90 von 100. Stimmt so.
+
+## 11 · Finale (Tag 4, 7:00 bis 14:15, echte Zeit etwa vier Minuten ohne Abspann)
+
+- Erste reife Möhre geerntet! Es regnet, die Beete sind nass.
+- B steht im Korb und stimmt zu: „Dieser Kapitelschritt ist noch gesperrt.“ Gesperrt? Wir haben doch alles. Gemeint war, dass A noch draußen steht.
+- Dann stimmen beide zu, und **klack**, wir stehen oben. Kein Abheben, kein Tal, das kleiner wird. Auf diese Fahrt haben wir seit der ersten Minute gewartet. (`bilder/21-ballonflug-ist-ein-schnitt.jpg`)
+- Die Himmelsinseln selbst: **wunderschön**. Der dunkle Baum, die Stege, unter uns Wolken. (`bilder/22-himmelsinseln.jpg`)
+- Zwei Windharfen, jede geht zu einer. Wir sehen uns winzig auf der anderen Insel. Gespielt wird wieder im Tagebuch, Q an der Harfe öffnet das Herstellen.
+- Der Sturmwächter sieht großartig aus. Vier Klicks, 3,6 Sekunden. Dazwischen „schau morgen wieder“. (`bilder/23-sturmwaechter.jpg`)
+- Oben im Baum: Faden spannen. A zielt auf den leuchtenden Wegweiser: „Der Faden braucht ein Ziel in Sicht.“ Man muss den Holzklotz darunter treffen. „Am Tor halten“ steht da, hier ist aber kein Tor.
+- Dann wird die ganze Krone über uns golden. **Der schönste Augenblick im Spiel.** (`bilder/24-krone-leuchtet.jpg`)
+- A haut aus Neugier das „Herz der Krone“ ab. Es war ein Stück Stamm. Es liegt jetzt im Inventar.
+- „Seht gemeinsam zu, wie das Licht ins Tal zurückfließt.“ Den Satz sehen wir erst hinterher, denn der Abspann legt sich sofort über alles.
+- Abspann: beide Figuren mit Namen, alle zwölf aus dem Dorf als Pixelbilder. Sehr lieb. (`bilder/25-abspann.jpg`) Währenddessen laufen im Tal zweieinhalb Stunden weiter.
+- Danach Blick von oben: graue Schleier und Regen. Von einem leuchtenden Tal ist nichts zu sehen.
+- Rückfahrt mit Q am Korb, jederzeit, ein Tastendruck. Prima.
+
+## 12 · Ein Jahr danach (Tag 4 abends bis Tag 12)
+
+- „Lindhain feiert euch.“ Hedda sagt denselben Satz mit der Glocke wie am dritten Tag, Brannik redet vom Schleifen, Pim zählt Fugen. Niemand feiert.
+- Aber die **Nebengeschichten** sind toll geschrieben. Hedda hängt eine Tafel auf, „Runa und Tilda ganz klein unten“, wir müssen beide neben ihr stehen, wenn sie läutet. Genau diese Stimme hat uns in der Hauptgeschichte gefehlt.
+- Bei den meisten steht „Ab gemeinsamem Ruf 3“ oder „4“. Wir haben fast überall 0, weil die Geschichte uns nie zu den Leuten geschickt hat.
+- Freies Formen: zwei Ecken, Namen vergeben („Wegzeichen“), Vorschau, setzen. Sofort verstanden, **beste Gabe von allen**.
+- *Uhr vorgestellt von Tag 5, 8:42 auf Tag 12, 10:00.* Menschen hätten hier sieben Spieltage gegärtnert, etwa zwei Stunden.
+- Blütenfest: Alle zwölf stehen auf dem Marktplatz im Regen, das ist hübsch. (`bilder/26-bluetenfest.jpg`) „Die Blüten am Brunnen leuchten von selbst.“ Wir suchen den Brunnen. Auf dem Platz ist keiner, nur ein Wasserloch hinter Rosweths Haus am Zaun. Blüten gibt es nirgends. Mitfeiern heißt: Knopf, drei Erdbeersamen.
+- Gemeinsam gesichert, Schluss.
