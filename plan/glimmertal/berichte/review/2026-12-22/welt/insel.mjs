@@ -1,0 +1,4 @@
+// Von den Himmelsinseln hinunterlaufen: landet die Figur unverletzt im Tal?
+import { build } from './basis.mjs'; import { stepActor } from '../../../../../../assets/js/os/store/apps/glimmer/sim/movement.js'; import * as physics from '../../../../../../assets/js/os/store/apps/glimmer/world/collision.js';
+const w = build(20261202), an = w.world.anchors().find((a) => a.id === 'korb-inseln').pos; console.log('Korb', an);
+for (let k = 0; k < 8; k++) { let a = { id: 'a', slot: 1, pos: [an[0] + .5, an[1], an[2] + .5], yaw: 0, pitch: 0 }, m = { vel: [0, 0, 0], onGround: true }; let i = 0; for (; i < 600 && a.pos[1] > 35; i++) ({ actor: a, motion: m } = stepActor(w.world, physics, a, m, { forward: 1, jump: true, yaw: k * Math.PI / 4 }, .05)); for (let j = 0; j < 80; j++) ({ actor: a, motion: m } = stepActor(w.world, physics, a, m, {}, .05)); console.log('Richtung', k, 'nach', (i * .05).toFixed(1), 's bei', a.pos.map((v) => v.toFixed(1)).join()); }

@@ -1,0 +1,53 @@
+// Kämpfe und Wesen in der echten Simulation (Szene aus tests/browser/pages/7k-fixture.mjs, Generator 1, 20 Schritte/s).
+import { scene, sceneState, placed, SPOTS, bySlot, standOn, fallState, guardianScene } from '../../../../tests/browser/pages/7k-fixture.mjs';
+import { CREATURES, WEAPONS, HAND, COMBAT } from '../../../../../../assets/js/os/store/apps/glimmer/content/creatures.js';
+import { creatureCenter, mutOf } from '../../../../../../assets/js/os/store/apps/glimmer/sim/creatures.js';
+import { tickAt } from '../../../../../../assets/js/os/store/apps/glimmer/sim/clock.js';
+const part = process.argv[2] ?? 'alles', on = (p) => part === 'alles' || part === p;
+let act = 0; const TICK = 0.05;
+const send = (sim, actorId, kind, payload) => sim.submitAction({ actorId, actionId: ++act, kind, payload });
+const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+if (on('tabelle')) { console.log('\n## Kampfdauer: Schläge / Sekunden vom ersten bis zum letzten Schlag / Kraft');
+  console.log(['Wesen (Leben)', 'Hand', ...WEAPONS.map((w) => w.name)].join(' | '));
+  for (const c of CREATURES) console.log([`${c.name} (${c.hp})`, ...[HAND, ...WEAPONS].map((w) => { const d = c.shy ? w.shy : w.damage; if (!d) return 'nie'; const n = Math.ceil(c.hp / d); return `${n} / ${((n - 1) * w.tempo / 20).toFixed(1)} / ${n * w.kraft}`; })].join(' | ')); }
+
+/** Lauf: beide stehen; fight = Waffe oder null. Zählt Berührungen, Fälle, Funken, Kraft. */
+function stay({ spots, top = 60, from = 21, minutes, weapon = null, kit, seed, wake = true, solo = false, react = 6 }) { const due = {};
+  const st = placed({ hour: from }, spots, top, (s) => { if (seed) s.seed = seed; if (kit) for (const id of Object.keys(s.actors)) s.records.inventory[id] = s.records.inventory[id]; });
+  if (solo) { const [, b] = bySlot(st); b.pos = standOn(scene(st, { host: false }).world, SPOTS.hof[1][0], SPOTS.hof[1][1]); }
+  const { sim } = scene(st), ids = bySlot(st).map((a) => a.id), r = { touches: 0, falls: 0, kills: 0, seen: 0, sec: 0 }, seen = new Set(), hits = {}, downs = {};
+  const kraft0 = ids.map((id) => sim.readState().records.energy?.[id]?.value ?? 100);
+  for (let i = 0; i < minutes * 1200; i++) { const live = sim.step(TICK, {}), t = live.tick; r.sec += TICK; const s = sim.readState();
+    for (const [id, c] of Object.entries(s.records.creature ?? {})) { if (!seen.has(id)) { seen.add(id); r.seen++; } }
+    for (const id of ids) { const f = s.records.fight?.[id]; if (f?.hit && f.hit !== hits[id]) { hits[id] = f.hit; r.touches++; } if (f?.down && f.down.tick !== downs[id]) { downs[id] = f.down.tick; r.falls++; }
+      if (f?.down && wake) send(sim, id, 'combat.wake', {});
+      if (weapon !== null && !f?.down) for (const [cid, c] of Object.entries(sim.readState().records.creature ?? {})) { const w = WEAPONS.find((x) => x.id === weapon) ?? HAND; const a = live.actors[id], key = cid + id; if (D(creatureCenter(c, t, cid), [a.pos[0], a.pos[1] + 1.62, a.pos[2]]) <= w.reach - 0.05) { due[key] ??= t + react; if (t < due[key]) continue; const o = send(sim, id, 'combat.hit', { creatureId: cid, weapon: w.id }); if (o.result.accepted) { if (!sim.readState().records.creature?.[cid]) r.kills++; break; } r[o.result.reason] = (r[o.result.reason] ?? 0) + 1; } } } }
+  const e = sim.readState(); r.sec = Math.round(r.sec); r.kraft = ids.map((id, n) => kraft0[n] - (e.records.energy?.[id]?.value ?? 100)); r.mut = ids.map((id) => mutOf(e.records.fight?.[id], e.clock.tick)); r.uhr = e.clock.tick; return r; }
+if (on('nacht')) { console.log('\n## Ganze Nacht 21:00 an, beide stehen ohne Licht auf der dunklen Wiese');
+  for (const seed of [20261207, 5, 77]) for (const [n, w] of [['ohne Gegenwehr', null], ['Kupferschwert', 'item.weapon.sword.copper'], ['Hand', 'hand']]) console.log(seed, n, JSON.stringify(stay({ spots: SPOTS.wiese, minutes: 3.4, weapon: w, seed, wake: false })));
+  for (const seed of [20261207, 5, 77]) console.log(seed, 'allein auf der Wiese, ohne Gegenwehr', JSON.stringify(stay({ spots: SPOTS.wiese, minutes: 3.4, seed, wake: false, solo: true }))); }
+if (on('stollen')) { console.log('\n## Im Stollen (Tag, 10:00), 5 Minuten stehen');
+  for (const seed of [20261207, 5, 77]) for (const [n, w] of [['ohne Gegenwehr', null], ['Kupferschwert', 'item.weapon.sword.copper']]) console.log(seed, n, JSON.stringify(stay({ spots: SPOTS.stollen, top: 14, from: 10, minutes: 5, weapon: w, seed, wake: false }))); }
+if (on('wand')) { console.log('\n## Berührung durch die Wand: Figur steht 1 Block hinter massiver Steinwand, Schatten von außen');
+  for (const lamp of [false, true]) { const st = placed({ hour: 22 }, SPOTS.wiese); const { world } = scene(st, { host: false }); const [a, b] = bySlot(st), y = a.pos[1], x = Math.floor(a.pos[0]), z = Math.floor(a.pos[2]); b.pos = [x + 1.5, y, z + .5];
+    const edits = []; for (let dy = -1; dy <= 3; dy++) for (let dx = -2; dx <= 3; dx++) for (let dz = -2; dz <= 2; dz++) { const wall = dy === -1 || dy === 3 || dx === -2 || dx === 3 || dz === -2 || dz === 2; edits.push([x + dx, y + dy, z + dz, wall ? 'block.stone' : 'block.air']); }
+    a.pos = [x - .5, y, z + .5]; if (lamp) edits.push([x, y, z + 1, 'block.lantern']);
+    const { sim, world: w2 } = scene(st); w2.applyChanges ? w2.applyChanges(edits.map(([X, Y, Z, blockId]) => ({ pos: [X, Y, Z], blockId }))) : 0;
+    const now = st.clock.tick; const s0 = sim.readState(); console.log('Wand steht:', w2.getBlock(x - 2, y + 1, z), 'Licht in der Figurzelle', JSON.stringify(w2.lightAt(x - 1, y, z)), 'außen', JSON.stringify(w2.lightAt(x - 3, y, z)));
+    st.records.creature = { 'schatten.1.0': { born: now, home: [x - 6.5, y, z + .5], hp: 2, kind: 'schatten', until: now + 1200 } };
+    const sc = scene(st); sc.world.applyChanges(edits.map(([X, Y, Z, blockId]) => ({ pos: [X, Y, Z], blockId }))); let first = null, best = 99;
+    for (let i = 0; i < 1200; i++) { sc.sim.step(TICK, {}); const s = sc.sim.readState(), c = s.records.creature?.['schatten.1.0']; if (c) best = Math.min(best, D(creatureCenter(c, s.clock.tick, 'schatten.1.0'), [a.pos[0], y + .9, a.pos[2]])); if (!first && s.records.fight?.[a.id]?.hit) { first = i * TICK; const cc = creatureCenter(c, s.clock.tick, 'schatten.1.0'); console.log(`Licht ${lamp}: Berührung nach ${first.toFixed(1)} s, Schatten bei x ${cc[0].toFixed(2)} (Wand x ${x - 2}…${x - 1}), Gegenschlag:`, JSON.stringify(send(sc.sim, a.id, 'combat.hit', { creatureId: 'schatten.1.0', weapon: 'item.weapon.staff' }).result)); } }
+    console.log(`Licht ${lamp}: kleinster Abstand ${best.toFixed(2)}, Berührung ${first ?? 'keine'}`); } }
+if (on('hof')) { console.log('\n## Schatten verfolgt Figur auf den Hof (Figur läuft mit 60 % Tempo bzw. bleibt am Hofrand stehen)');
+  const st = placed({ hour: 22 }, SPOTS.hof), { config } = scene(st, { host: false }); console.log('sicherer Bereich', JSON.stringify(config.creatures.safe)); const [a] = bySlot(st), t = st.clock.tick, box = config.creatures.safe[0]; const out = [];
+  for (const [n, px, pz] of [['Hofmitte', -2.5, -2.5], ['Ostrand', box.max[0] - 1.5, 0.5], ['Nordrand', 0.5, box.min[2] + 1.5]]) { const s2 = structuredClone(st), A = bySlot(s2)[0]; const w = scene(s2, { host: false }).world; A.pos = standOn(w, px, pz, 30); const dir = n === 'Nordrand' ? [0, -9] : [9, 0]; s2.records.creature = { 'schatten.1.0': { born: t, home: [A.pos[0] + dir[0], A.pos[1], A.pos[2] + dir[1]], hp: 2, kind: 'schatten', until: t + 1200 } }; const { sim } = scene(s2); let h = null; for (let i = 0; i < 1200 && h === null; i++) { sim.step(TICK, {}); if (sim.readState().records.fight?.[A.id]?.hit) h = i * TICK; } console.log(n, A.pos, 'Berührung nach', h, 's'); } }
+if (on('friedlich')) { console.log('\n## „Friedlich“ mitten im Kampf'); const st = fallState(), { sim } = scene(st), [a] = bySlot(st); for (let i = 0; i < 60; i++) sim.step(TICK, {}); console.log('gefallen', !!sim.readState().records.fight[a.id].down); const o = send(sim, a.id, 'story.peaceful', { enabled: true }); console.log(JSON.stringify(o.result)); for (let i = 0; i < 45; i++) sim.step(TICK, {}); const s = sim.readState(); console.log('danach', JSON.stringify(s.records.fight[a.id]), 'Wesen', Object.keys(s.records.creature ?? {}).length); }
+if (on('waechter')) { console.log('\n## Wächterkampf: abwechselnd schlagen, so schnell die Regel es zulässt (ohne Waffe, 1 Schlag je 0,3 s)');
+  for (const ch of ['altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor', 'finale']) { const { state, step } = guardianScene(ch, false), { sim } = scene(state), ids = bySlot(state).map((a) => a.id), k0 = JSON.stringify(sim.readState().records.energy ?? {}); let n = 0, log = [], sec = 0; const f0 = JSON.stringify(sim.readState().records.fight ?? {});
+    for (let i = 0; i < 200 && !sim.readState().records.story[ch].done.includes(step.id); i++) { sim.step(TICK, {}); sec += TICK; if (i % 6) continue; const o = send(sim, ids[n % 2], 'story.strike', { chapterId: ch, stepId: step.id }); if (o.result.accepted) n++; else log.push(o.result.reason); }
+    const e = sim.readState(); console.log(ch, `gewonnen ${e.records.story[ch].done.includes(step.id)}, ${n} Schläge, ${sec.toFixed(2)} s, Kraft unverändert ${k0 === JSON.stringify(e.records.energy ?? {})}, Mut unverändert ${f0 === JSON.stringify(e.records.fight ?? {})}`, [...new Set(log)].join()); } }
+if (on('insel')) { console.log('\n## Fallen auf den Himmelsinseln, dann Rückreise'); const { state, step } = guardianScene('finale', false), [a, b] = bySlot(state); const ch = 'finale'; const { anchor } = scene(state, { host: false });
+  state.records.fight = { [a.id]: { mut: 0, at: state.clock.tick, down: { tick: state.clock.tick - 700, pos: [...a.pos] } } }; const { sim } = scene(state); console.log('beide oben', a.pos.map(Math.round), b.pos.map(Math.round), 'done', state.records.story.finale.done.join()); console.log('Aufwachen', JSON.stringify(send(sim, a.id, 'combat.wake', {}).result)); let s = sim.readState(); console.log('jetzt', s.actors[a.id].pos, s.actors[b.id].pos);
+  const { STORY_CHAPTERS } = await import('../../../../../../assets/js/os/store/apps/glimmer/content/catalog.js'); const ends = STORY_CHAPTERS.finale.travel.ends; console.log('Enden', JSON.stringify(ends), 'after', STORY_CHAPTERS.finale.travel.after);
+  for (const [who, end] of [[a.id, 0], [b.id, 1]]) { const keys = Object.keys(ends), [here, there] = end ? [...keys].reverse() : keys; const p = anchor(ends[here].placeId, ends[here].anchorId); const st2 = structuredClone(sim.readState()); st2.actors[who].pos = [p[0] + .5, p[1] + 0, p[2] + 1.5]; const { sim: s3 } = scene(st2); console.log('Fahrt von', here, 'nach', there, JSON.stringify(send(s3, who, 'story.travel', { chapterId: 'finale', to: there }).result)); } }

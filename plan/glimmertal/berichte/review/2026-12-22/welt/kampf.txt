@@ -1,0 +1,66 @@
+
+## Kampfdauer: Schläge / Sekunden vom ersten bis zum letzten Schlag / Kraft
+Wesen (Leben) | Hand | Wanderstab | Kupferschwert | Schleuder | Glimmerlaterne
+Schatten (2) | 2 / 0.8 / 2 | 2 / 0.7 / 2 | 1 / 0.0 / 2 | 2 / 1.2 / 4 | 1 / 0.0 / 3
+Moosling (2) | 2 / 0.8 / 2 | 2 / 0.7 / 2 | 1 / 0.0 / 2 | 2 / 1.2 / 4 | nie
+Dornigel (3) | 3 / 1.6 / 3 | 3 / 1.4 / 3 | 2 / 0.4 / 4 | 3 / 2.4 / 6 | nie
+Nebelkröte (2) | 2 / 0.8 / 2 | 2 / 0.7 / 2 | 1 / 0.0 / 2 | 2 / 1.2 / 4 | nie
+Steinkäfer (4) | 4 / 2.4 / 4 | 4 / 2.1 / 4 | 2 / 0.4 / 4 | 4 / 3.6 / 8 | nie
+Nebelfalter (2) | 2 / 0.8 / 2 | 2 / 0.7 / 2 | 1 / 0.0 / 2 | 2 / 1.2 / 4 | nie
+Böenspatz (2) | 2 / 0.8 / 2 | 2 / 0.7 / 2 | 1 / 0.0 / 2 | 2 / 1.2 / 4 | nie
+
+## Ganze Nacht 21:00 an, beide stehen ohne Licht auf der dunklen Wiese
+20261207 ohne Gegenwehr {"touches":12,"falls":2,"kills":0,"seen":8,"sec":204,"kraft":[21,18],"mut":[0,0],"uhr":15640}
+20261207 Kupferschwert {"touches":0,"falls":0,"kills":23,"seen":27,"sec":204,"kraft":[18,28],"mut":[5,5],"uhr":16680}
+20261207 Hand {"touches":0,"falls":0,"kills":21,"seen":25,"sec":204,"not_ready":111,"kraft":[18,24],"mut":[5,5],"uhr":16680}
+5 ohne Gegenwehr {"touches":11,"falls":2,"kills":0,"seen":6,"sec":204,"kraft":[21,15],"mut":[0,0],"uhr":15080}
+5 Kupferschwert {"touches":0,"falls":0,"kills":15,"seen":15,"sec":204,"kraft":[12,18],"mut":[5,5],"uhr":16629}
+5 Hand {"touches":0,"falls":0,"kills":15,"seen":15,"sec":204,"not_ready":75,"kraft":[12,18],"mut":[5,5],"uhr":16634}
+77 ohne Gegenwehr {"touches":11,"falls":2,"kills":0,"seen":7,"sec":204,"kraft":[21,15],"mut":[0,0],"uhr":14320}
+77 Kupferschwert {"touches":0,"falls":0,"kills":31,"seen":32,"sec":204,"not_ready":9,"kraft":[28,34],"mut":[5,5],"uhr":16669}
+77 Hand {"touches":1,"falls":0,"kills":26,"seen":28,"sec":204,"not_ready":148,"kraft":[28,28],"mut":[5,5],"uhr":16672}
+20261207 allein auf der Wiese, ohne Gegenwehr {"touches":5,"falls":1,"kills":0,"seen":5,"sec":204,"kraft":[15,0],"mut":[0,5],"uhr":16080}
+5 allein auf der Wiese, ohne Gegenwehr {"touches":4,"falls":1,"kills":0,"seen":3,"sec":204,"kraft":[15,0],"mut":[0,5],"uhr":14560}
+77 allein auf der Wiese, ohne Gegenwehr {"touches":5,"falls":1,"kills":0,"seen":4,"sec":204,"kraft":[15,0],"mut":[0,5],"uhr":14960}
+
+## Im Stollen (Tag, 10:00), 5 Minuten stehen
+20261207 ohne Gegenwehr {"touches":8,"falls":0,"kills":0,"seen":4,"sec":300,"kraft":[0,24],"mut":[5,3],"uhr":8760}
+20261207 Kupferschwert {"touches":0,"falls":0,"kills":4,"seen":4,"sec":300,"kraft":[0,8],"mut":[5,5],"uhr":8533}
+5 ohne Gegenwehr {"touches":8,"falls":1,"kills":0,"seen":4,"sec":300,"kraft":[6,18],"mut":[3,0],"uhr":8040}
+5 Kupferschwert {"touches":0,"falls":0,"kills":4,"seen":4,"sec":300,"kraft":[0,8],"mut":[5,5],"uhr":7829}
+77 ohne Gegenwehr {"touches":4,"falls":0,"kills":0,"seen":2,"sec":300,"kraft":[0,12],"mut":[5,3],"uhr":8480}
+77 Kupferschwert {"touches":0,"falls":0,"kills":2,"seen":2,"sec":300,"kraft":[0,4],"mut":[5,5],"uhr":8271}
+
+## Berührung durch die Wand: Figur steht 1 Block hinter massiver Steinwand, Schatten von außen
+Wand steht: block.stone Licht in der Figurzelle {"sky":0,"local":0} außen {"sky":15,"local":0}
+Licht false: Berührung nach 4.0 s, Schatten bei x 58.80 (Wand x 58…59), Gegenschlag: {"actorId":"p-eins","actionId":548,"accepted":true,"reason":null,"rev":3}
+Licht false: kleinster Abstand 0.92, Berührung 3.95
+Wand steht: block.stone Licht in der Figurzelle {"sky":0,"local":12} außen {"sky":15,"local":0}
+Licht true: Berührung nach 4.0 s, Schatten bei x 58.80 (Wand x 58…59), Gegenschlag: {"actorId":"p-eins","actionId":549,"accepted":true,"reason":null,"rev":3}
+Licht true: kleinster Abstand 0.92, Berührung 3.95
+
+## Schatten verfolgt Figur auf den Hof (Figur läuft mit 60 % Tempo bzw. bleibt am Hofrand stehen)
+sicherer Bereich [{"min":[-16,19,-16],"max":[32,43,32]}]
+Hofmitte [ -2.5, 20, -2.5 ] Berührung nach null s
+Ostrand [ 30.5, 20, 0.5 ] Berührung nach 5.95 s
+Nordrand [ 0.5, 20, -14.5 ] Berührung nach 5.95 s
+
+## „Friedlich“ mitten im Kampf
+gefallen true
+{"actorId":"p-eins","actionId":550,"accepted":true,"reason":null,"rev":2}
+danach {"at":13520,"mut":5} Wesen 0
+
+## Wächterkampf: abwechselnd schlagen, so schnell die Regel es zulässt (ohne Waffe, 1 Schlag je 0,3 s)
+altwald gewonnen true, 2 Schläge, 0.35 s, Kraft unverändert true, Mut unverändert true 
+spiegelsee gewonnen true, 2 Schläge, 0.35 s, Kraft unverändert true, Mut unverändert true 
+kammgebirge gewonnen true, 2 Schläge, 0.35 s, Kraft unverändert true, Mut unverändert true 
+daemmermoor gewonnen true, 2 Schläge, 0.35 s, Kraft unverändert true, Mut unverändert true 
+finale gewonnen true, 4 Schläge, 0.95 s, Kraft unverändert true, Mut unverändert true 
+
+## Fallen auf den Himmelsinseln, dann Rückreise
+beide oben [ 60, 49, -39 ] [ 64, 49, -39 ] done start,ballon,aufstieg,inseln
+Aufwachen {"actorId":"p-eins","actionId":563,"accepted":true,"reason":null,"rev":1}
+jetzt [ -2.5, 20, -2.5 ] [ 63.5, 49, -39.5 ]
+Enden {"tal":{"placeId":"himmelsinseln","anchorId":"korb-tal","name":"Ballonwiese am Hof"},"himmelsinseln":{"placeId":"himmelsinseln","anchorId":"korb-inseln","name":"Himmelsinseln"}} after aufstieg
+Fahrt von tal nach himmelsinseln {"actorId":"p-eins","actionId":564,"accepted":false,"reason":"out_of_reach","rev":2}
+Fahrt von himmelsinseln nach tal {"actorId":"p-zwei","actionId":565,"accepted":false,"reason":"out_of_reach","rev":2}

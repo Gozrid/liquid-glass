@@ -1,0 +1,5 @@
+// Aufwachen zu Hause, wenn die Startplätze bebaut sind.
+import { scene, fallState, bySlot } from '../../../../tests/browser/pages/7k-fixture.mjs';
+for (const [name, r, dy] of [['nichts gebaut', -1, 0], ['Fläche 3×3 einen Block hoch über beiden Plätzen', 1, 0], ['Fläche 7×7', 3, 0], ['Fläche 11×11', 5, 0], ['Beet/Zaun: nur die zwei Zellen selbst', 0, 0]]) { const st = fallState(), sc = scene(st), [a] = bySlot(st); for (let i = 0; i < 700; i++) sc.sim.step(.05, {});
+  const homes = Object.values(sc.config.creatures.home); const e = []; if (r >= 0) for (const h of homes) for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) for (let y = 0; y < (name[0] === 'F' ? 1 : 2); y++) e.push({ pos: [h[0] + x, h[1] + y, h[2] + z], blockId: 'block.planks' in {} ? '' : 'block.plank' });
+  if (e.length) sc.world.applyChanges(e.filter((v, i) => e.findIndex((q) => q.pos.join() === v.pos.join()) === i)); const o = sc.sim.submitAction({ actorId: a.id, actionId: 1, kind: 'combat.wake', payload: {} }).result; console.log(name, homes.map(String).join(' | '), o.accepted, o.reason, sc.sim.readState().actors[a.id].pos.map((v) => v.toFixed(1)).join()); }

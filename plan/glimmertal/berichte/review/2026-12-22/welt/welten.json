@@ -1,0 +1,911 @@
+{
+ "welten": 400,
+ "startOk": true,
+ "unerreichbar": {
+  "spiegelsee/waechter": 362,
+  "kammgebirge/formerhalle": 400,
+  "kammgebirge/waechter": 400,
+  "himmelsinseln/harfe-nord": 400,
+  "himmelsinseln/harfe-sued": 400,
+  "himmelsinseln/herz": 400,
+  "himmelsinseln/korb-inseln": 400,
+  "himmelsinseln/kronenplatz": 400,
+  "himmelsinseln/waechter": 400,
+  "altwald/schrein": 8,
+  "altwald/waechter": 8,
+  "altwald/wurzel-links": 8,
+  "altwald/wurzel-rechts": 8
+ },
+ "gehzeit": {
+  "weidenhang/bed.1": [
+   2.1,
+   2.1,
+   2.1,
+   2.1,
+   2.1
+  ],
+  "weidenhang/bed.2": [
+   1.7,
+   1.7,
+   1.7,
+   1.7,
+   1.7
+  ],
+  "weidenhang/brook": [
+   3.8,
+   3.8,
+   3.8,
+   3.8,
+   3.8
+  ],
+  "weidenhang/crate": [
+   0.3,
+   0.3,
+   0.3,
+   0.3,
+   0.3
+  ],
+  "weidenhang/door": [
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8
+  ],
+  "weidenhang/path.end": [
+   4.6,
+   4.6,
+   4.6,
+   4.6,
+   4.6
+  ],
+  "weidenhang/path.start": [
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.6
+  ],
+  "weidenhang/spawn.1": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "weidenhang/spawn.2": [
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "weidenhang/trough": [
+   4.6,
+   4.6,
+   4.6,
+   4.6,
+   4.6
+  ],
+  "stollen/biegung": [
+   10,
+   10,
+   10,
+   10,
+   10
+  ],
+  "stollen/eingang": [
+   5,
+   5,
+   5,
+   5,
+   5
+  ],
+  "stollen/nische": [
+   14.4,
+   14.4,
+   14.4,
+   14.4,
+   14.4
+  ],
+  "lindhain/door.anselm": [
+   9.4,
+   9.4,
+   9.4,
+   9.4,
+   9.4
+  ],
+  "lindhain/door.brannik": [
+   9.6,
+   9.6,
+   9.6,
+   9.6,
+   9.6
+  ],
+  "lindhain/door.fabius": [
+   9.8,
+   9.8,
+   9.8,
+   9.8,
+   9.8
+  ],
+  "lindhain/door.gerda": [
+   8.2,
+   8.2,
+   8.2,
+   8.2,
+   8.2
+  ],
+  "lindhain/door.hedda": [
+   8.7,
+   8.7,
+   8.7,
+   8.7,
+   8.7
+  ],
+  "lindhain/door.jorin": [
+   12.5,
+   12.5,
+   12.5,
+   12.5,
+   12.5
+  ],
+  "lindhain/door.lotte": [
+   11,
+   11,
+   11,
+   11,
+   11
+  ],
+  "lindhain/door.mira": [
+   11.6,
+   11.6,
+   11.6,
+   11.6,
+   11.6
+  ],
+  "lindhain/door.ole": [
+   11.7,
+   11.7,
+   11.7,
+   11.7,
+   11.7
+  ],
+  "lindhain/door.pim": [
+   12,
+   12,
+   12,
+   12,
+   12
+  ],
+  "lindhain/door.rosweth": [
+   9.8,
+   9.8,
+   9.8,
+   9.8,
+   9.8
+  ],
+  "lindhain/door.selma": [
+   8.7,
+   8.7,
+   8.7,
+   8.7,
+   8.7
+  ],
+  "lindhain/market": [
+   8.4,
+   8.4,
+   8.4,
+   8.4,
+   8.4
+  ],
+  "lindhain/spawn.1": [
+   6,
+   6,
+   6,
+   6,
+   6
+  ],
+  "lindhain/spawn.2": [
+   6.2,
+   6.2,
+   6.2,
+   6.2,
+   6.2
+  ],
+  "lindhain/work.anselm": [
+   8.3,
+   8.3,
+   8.3,
+   8.3,
+   8.3
+  ],
+  "lindhain/work.brannik": [
+   8.9,
+   8.9,
+   8.9,
+   8.9,
+   8.9
+  ],
+  "lindhain/work.fabius": [
+   8.9,
+   8.9,
+   8.9,
+   8.9,
+   8.9
+  ],
+  "lindhain/work.gerda": [
+   8.3,
+   8.3,
+   8.3,
+   8.3,
+   8.3
+  ],
+  "lindhain/work.hedda": [
+   8.4,
+   8.4,
+   8.4,
+   8.4,
+   8.4
+  ],
+  "lindhain/work.jorin": [
+   11.8,
+   11.8,
+   11.8,
+   11.8,
+   11.8
+  ],
+  "lindhain/work.lotte": [
+   10.2,
+   10.2,
+   10.2,
+   10.2,
+   10.2
+  ],
+  "lindhain/work.mira": [
+   11.5,
+   11.5,
+   11.5,
+   11.5,
+   11.5
+  ],
+  "lindhain/work.ole": [
+   9,
+   9,
+   9,
+   9,
+   9
+  ],
+  "lindhain/work.pim": [
+   11.6,
+   11.6,
+   11.6,
+   11.6,
+   11.6
+  ],
+  "lindhain/work.rosweth": [
+   8.5,
+   8.5,
+   8.5,
+   8.5,
+   8.5
+  ],
+  "lindhain/work.selma": [
+   9,
+   9,
+   9,
+   9,
+   9
+  ],
+  "altwald/bruecke": [
+   5,
+   5,
+   5,
+   5,
+   5
+  ],
+  "altwald/eingang": [
+   3.6,
+   3.6,
+   3.6,
+   3.6,
+   3.6
+  ],
+  "altwald/schrein": [
+   10.4,
+   10.4,
+   10.7,
+   10.8,
+   14.8
+  ],
+  "altwald/story-stein": [
+   4.3,
+   4.3,
+   4.3,
+   4.3,
+   4.3
+  ],
+  "altwald/waechter": [
+   10.8,
+   10.8,
+   11,
+   11.2,
+   14.3
+  ],
+  "altwald/wurzel-links": [
+   10.3,
+   10.3,
+   10.7,
+   10.7,
+   13.8
+  ],
+  "altwald/wurzel-rechts": [
+   10.5,
+   10.5,
+   10.8,
+   10.8,
+   14.7
+  ],
+  "spiegelsee/eingang": [
+   8.7,
+   8.7,
+   8.7,
+   8.9,
+   9.1
+  ],
+  "spiegelsee/schleuse-ost": [
+   11.8,
+   11.8,
+   11.8,
+   12,
+   12
+  ],
+  "spiegelsee/schleuse-west": [
+   11.5,
+   11.5,
+   11.5,
+   11.7,
+   11.7
+  ],
+  "spiegelsee/story-stein": [
+   9.4,
+   9.4,
+   9.4,
+   9.6,
+   9.7
+  ],
+  "spiegelsee/waechter": [
+   18.1,
+   19.3,
+   20.6,
+   22.4,
+   24
+  ],
+  "kammgebirge/eingang": [
+   11.3,
+   11.3,
+   11.3,
+   11.5,
+   11.5
+  ],
+  "kammgebirge/erzader": [
+   15.1,
+   15.1,
+   15.5,
+   15.8,
+   16.3
+  ],
+  "kammgebirge/formerhalle": [],
+  "kammgebirge/gegengewicht": [
+   15.2,
+   15.2,
+   15.6,
+   15.9,
+   16.4
+  ],
+  "kammgebirge/story-stein": [
+   11.5,
+   11.5,
+   11.9,
+   12.1,
+   12.2
+  ],
+  "kammgebirge/waechter": [],
+  "kammgebirge/winde": [
+   16.8,
+   16.8,
+   17.2,
+   17.5,
+   18
+  ],
+  "daemmermoor/eingang": [
+   6,
+   6,
+   6,
+   6.2,
+   6.2
+  ],
+  "daemmermoor/moorlicht-ost": [
+   8.1,
+   8.1,
+   8.1,
+   8.2,
+   8.2
+  ],
+  "daemmermoor/moorlicht-west": [
+   9.9,
+   9.9,
+   9.9,
+   10.2,
+   10.2
+  ],
+  "daemmermoor/story-stein": [
+   6.7,
+   6.7,
+   6.7,
+   6.8,
+   6.8
+  ],
+  "daemmermoor/waechterin": [
+   10.6,
+   10.6,
+   10.6,
+   10.7,
+   10.7
+  ],
+  "himmelsinseln/eingang": [
+   8,
+   8,
+   8,
+   8,
+   8
+  ],
+  "himmelsinseln/harfe-nord": [],
+  "himmelsinseln/harfe-sued": [],
+  "himmelsinseln/herz": [],
+  "himmelsinseln/korb-inseln": [],
+  "himmelsinseln/korb-tal": [
+   10.2,
+   10.2,
+   10.2,
+   10.2,
+   10.2
+  ],
+  "himmelsinseln/kronenplatz": [],
+  "himmelsinseln/story-stein": [
+   8.9,
+   8.9,
+   8.9,
+   8.9,
+   8.9
+  ],
+  "himmelsinseln/waechter": []
+ },
+ "seen": [
+  1,
+  1,
+  2,
+  3,
+  6
+ ],
+ "ruinen": [
+  1,
+  1,
+  3,
+  4,
+  6
+ ],
+ "hoehlen": [
+  1,
+  2,
+  4,
+  6,
+  9
+ ],
+ "inschriften": [
+  1,
+  1,
+  3,
+  4,
+  6
+ ],
+ "ruinenVerteilung": {
+  "1": 62,
+  "2": 117,
+  "3": 123,
+  "4": 65,
+  "5": 25,
+  "6": 8
+ },
+ "loreVerteilung": {
+  "1": 62,
+  "2": 119,
+  "3": 124,
+  "4": 63,
+  "5": 29,
+  "6": 3
+ },
+ "wegRuinen": [
+  15.1,
+  18.9,
+  22.9,
+  29,
+  33.7
+ ],
+ "ruinenOhneWeg": 0,
+ "kistenOhneWeg": 0,
+ "wegHoehlen": [
+  10.8,
+  15.1,
+  21.5,
+  28.8,
+  35.9
+ ],
+ "hoehlenOhneWeg": 0,
+ "hoehlenendeHinein": 375,
+ "hoehlenendeZurueck": 3,
+ "hoehlenGesamt": 1567,
+ "vorkommen": {
+  "ore_copper": [
+   259,
+   388,
+   491,
+   638,
+   806
+  ],
+  "ore_iron": [
+   269,
+   394,
+   511,
+   657,
+   837
+  ],
+  "ore_glimmer": [
+   12,
+   61,
+   126,
+   214,
+   361
+  ],
+  "log": [
+   670,
+   797,
+   1125,
+   1766,
+   2678
+  ],
+  "wild_poppy": [
+   33,
+   117,
+   207,
+   269,
+   321
+  ],
+  "wild_thyme": [
+   5,
+   16,
+   76,
+   184,
+   315
+  ],
+  "wild_fern": [
+   39,
+   79,
+   232,
+   590,
+   917
+  ]
+ },
+ "fallen": {
+  "spiegelsee": {
+   "welten": 400,
+   "zellen": [
+    261,
+    261,
+    261,
+    267,
+    317
+   ],
+   "beispiele": [
+    {
+     "seed": 3320221732,
+     "n": 261,
+     "ex": [
+      -8,
+      14,
+      47
+     ]
+    },
+    {
+     "seed": 1740577527,
+     "n": 261,
+     "ex": [
+      -8,
+      14,
+      47
+     ]
+    },
+    {
+     "seed": 2172093574,
+     "n": 307,
+     "ex": [
+      -8,
+      14,
+      47
+     ]
+    }
+   ]
+  },
+  "daemmermoor": {
+   "welten": 400,
+   "zellen": [
+    14,
+    28,
+    74,
+    74,
+    74
+   ],
+   "beispiele": [
+    {
+     "seed": 3320221732,
+     "n": 74,
+     "ex": [
+      -32,
+      18,
+      17
+     ]
+    },
+    {
+     "seed": 1740577527,
+     "n": 74,
+     "ex": [
+      -32,
+      18,
+      17
+     ]
+    },
+    {
+     "seed": 2172093574,
+     "n": 74,
+     "ex": [
+      -32,
+      18,
+      17
+     ]
+    }
+   ]
+  },
+  "wildnis": {
+   "welten": 121,
+   "zellen": [
+    1,
+    1,
+    2,
+    122,
+    218
+   ],
+   "beispiele": [
+    {
+     "seed": 2172093574,
+     "n": 2,
+     "ex": [
+      88,
+      31,
+      9
+     ]
+    },
+    {
+     "seed": 4003279795,
+     "n": 2,
+     "ex": [
+      -49,
+      20,
+      66
+     ]
+    },
+    {
+     "seed": 3559042732,
+     "n": 1,
+     "ex": [
+      -82,
+      26,
+      18
+     ]
+    }
+   ]
+  }
+ },
+ "ueberhang": {
+  "weidenhang": {
+   "welten": 400,
+   "spalten": [
+    94,
+    94,
+    94,
+    94,
+    94
+   ]
+  },
+  "stollen": {
+   "welten": 400,
+   "spalten": [
+    94,
+    94,
+    94,
+    94,
+    94
+   ]
+  },
+  "spiegelsee": {
+   "welten": 84,
+   "spalten": [
+    2,
+    11,
+    76,
+    256,
+    404
+   ]
+  },
+  "kammgebirge": {
+   "welten": 21,
+   "spalten": [
+    3,
+    3,
+    5,
+    21,
+    25
+   ]
+  }
+ },
+ "schwebend": {
+  "spiegelsee": {
+   "welten": 400,
+   "zellen": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "beispiele": [
+    {
+     "seed": 3320221732,
+     "n": 12,
+     "ex": [
+      -4,
+      17,
+      49,
+      "block.roof"
+     ]
+    },
+    {
+     "seed": 1740577527,
+     "n": 12,
+     "ex": [
+      -4,
+      17,
+      49,
+      "block.roof"
+     ]
+    },
+    {
+     "seed": 2172093574,
+     "n": 12,
+     "ex": [
+      -4,
+      17,
+      49,
+      "block.roof"
+     ]
+    }
+   ]
+  },
+  "himmelsinseln": {
+   "welten": 400,
+   "zellen": [
+    2793,
+    2793,
+    2793,
+    2793,
+    2793
+   ],
+   "beispiele": [
+    {
+     "seed": 3320221732,
+     "n": 2793,
+     "ex": [
+      26,
+      24,
+      -27,
+      "block.envelope"
+     ]
+    },
+    {
+     "seed": 1740577527,
+     "n": 2793,
+     "ex": [
+      26,
+      24,
+      -27,
+      "block.envelope"
+     ]
+    },
+    {
+     "seed": 2172093574,
+     "n": 2793,
+     "ex": [
+      26,
+      24,
+      -27,
+      "block.envelope"
+     ]
+    }
+   ]
+  },
+  "wildnis": {
+   "welten": 378,
+   "zellen": [
+    1,
+    6,
+    20,
+    48,
+    178
+   ],
+   "beispiele": [
+    {
+     "seed": 3320221732,
+     "n": 8,
+     "ex": [
+      -81,
+      33,
+      95,
+      "block.leaves"
+     ]
+    },
+    {
+     "seed": 1740577527,
+     "n": 24,
+     "ex": [
+      -7,
+      28,
+      60,
+      "block.grass"
+     ]
+    },
+    {
+     "seed": 2172093574,
+     "n": 32,
+     "ex": [
+      -60,
+      18,
+      45,
+      "block.grass"
+     ]
+    }
+   ]
+  },
+  "kammgebirge": {
+   "welten": 1,
+   "zellen": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "beispiele": [
+    {
+     "seed": 3669009407,
+     "n": 3,
+     "ex": [
+      18,
+      26,
+      38,
+      "block.grass"
+     ]
+    }
+   ]
+  }
+ },
+ "beispiele": "je Welt: siehe node welten.mjs 400"
+}

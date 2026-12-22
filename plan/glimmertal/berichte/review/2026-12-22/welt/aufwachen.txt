@@ -1,0 +1,5 @@
+nichts gebaut -3,20,-3 | -1,20,-3 true null -2.5,20.0,-2.5
+Fläche 3×3 einen Block hoch über beiden Plätzen -3,20,-3 | -1,20,-3 true null -2.5,21.0,-2.5
+Fläche 7×7 -3,20,-3 | -1,20,-3 true null -2.5,21.0,-2.5
+Fläche 11×11 -3,20,-3 | -1,20,-3 true null -2.5,21.0,-2.5
+Beet/Zaun: nur die zwei Zellen selbst -3,20,-3 | -1,20,-3 true null -3.5,20.0,-3.5

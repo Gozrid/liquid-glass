@@ -1,0 +1,15 @@
+Startwert 20261202 · Moor, Bohlenweg nach Norden: nach dem Sturz auf y 18.00 (Weg y 20), höchster Stand danach 18.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 20261202 · Moor, zwischen den Armen: nach dem Sturz auf y 18.00 (Weg y 20), höchster Stand danach 18.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 20261202 · See, Steg nach Osten: nach dem Sturz auf y 15.00 (Weg y 20), höchster Stand danach 15.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 20261202 · See, Steg nach Westen: nach dem Sturz auf y 16.04 (Weg y 20), höchster Stand danach 16.04, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 20261202 · See, obere Kammer: nach dem Sturz auf y 15.00 (Weg y 20), höchster Stand danach 15.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 7 · Moor, Bohlenweg nach Norden: nach dem Sturz auf y 18.00 (Weg y 20), höchster Stand danach 18.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 7 · Moor, zwischen den Armen: nach dem Sturz auf y 18.00 (Weg y 20), höchster Stand danach 18.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 7 · See, Steg nach Osten: nach dem Sturz auf y 15.00 (Weg y 20), höchster Stand danach 15.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 7 · See, Steg nach Westen: nach dem Sturz auf y 16.04 (Weg y 20), höchster Stand danach 16.04, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 7 · See, obere Kammer: nach dem Sturz auf y 15.00 (Weg y 20), höchster Stand danach 15.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 99 · Moor, Bohlenweg nach Norden: nach dem Sturz auf y 18.00 (Weg y 20), höchster Stand danach 18.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 99 · Moor, zwischen den Armen: nach dem Sturz auf y 18.00 (Weg y 20), höchster Stand danach 18.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 99 · See, Steg nach Osten: nach dem Sturz auf y 15.00 (Weg y 20), höchster Stand danach 15.00, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 99 · See, Steg nach Westen: nach dem Sturz auf y 16.04 (Weg y 20), höchster Stand danach 16.04, 0 von 40 Versuchen zurück auf dem Weg
+Startwert 99 · See, obere Kammer: nach dem Sturz auf y 15.00 (Weg y 20), höchster Stand danach 15.00, 0 von 40 Versuchen zurück auf dem Weg

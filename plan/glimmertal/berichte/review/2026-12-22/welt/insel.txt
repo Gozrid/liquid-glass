@@ -1,0 +1,9 @@
+Korb [ 31, 45, -40 ]
+Richtung 0 nach 3.1 s bei 31.5,26.0,-52.6
+Richtung 1 nach 3.0 s bei 22.5,24.0,-47.0
+Richtung 2 nach 3.1 s bei 18.4,26.0,-39.5
+Richtung 3 nach 3.0 s bei 22.5,20.0,-32.0
+Richtung 4 nach 3.1 s bei 31.5,20.0,-26.4
+Richtung 5 nach 3.0 s bei 40.5,19.0,-32.0
+Richtung 6 nach 30.0 s bei 53.7,47.0,-39.5
+Richtung 7 nach 3.0 s bei 40.5,24.0,-47.0
