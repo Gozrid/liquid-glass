@@ -64,5 +64,13 @@ export function make(g) {
     const c = p.page.locator(b + `[data-act="recipe"][data-recipe="${id}"]`);
     await c.click({ timeout: 4000 }); await g.sleep(250); const m = p.page.locator(b + '[data-act="make"]'); if (!(await m.isVisible())) { await c.click(); await g.sleep(250); }
     for (let i = 0; i < n; i++) { await m.click({ timeout: 4000 }); await g.sleep(450); } };
+  /** Eine Feldzelle bearbeiten, solange Q etwas Bäuerliches vorschlägt */
+  o.tend = async (p, c, max = 4) => { const r = []; const m = await dbg(p, (d) => d.me().pos); if (Math.hypot(c[0] + 0.5 - m[0], c[2] + 0.5 - m[2]) > 3) await h7.go(p, [c[0] + 0.5, c[1] + 1, c[2] - 1.5], { near: 1.2 }).catch((e) => r.push('Weg'));
+    for (let i = 0; i < max; i++) { await h6.lookAt(p, [c[0] + 0.5, c[1] + 0.95, c[2] + 0.5]); await g.sleep(260); const u = await dbg(p, (d) => d.use()); if (!/^farm\./.test(u?.kind ?? '')) { r.push(u?.kind ?? '-'); break; } await p.page.keyboard.press('KeyQ'); await g.sleep(420); r.push(u.kind.slice(5)); const h = await o.hint(p); if (/Kein Wasser/.test(h)) { r.push('leer'); break; } } return r.join('>'); };
+  o.fill = async (p) => { await h7.go(p, [-9.5, 20, 10.2], { near: 0.6 }); await h6.lookAt(p, [-9.5, 19.8, 12.5]); await g.sleep(300); await p.page.keyboard.press('KeyQ'); await g.sleep(500); return o.hint(p); };
+  o.sleepBoth = async () => { const { A, B } = g; const e = [];
+    await Promise.all([[A, -10.5], [B, -8.5]].map(async ([p, z]) => { await h7.go(p, [-3.5, 20, z], { near: 0.5 }).catch((x) => e.push(x.message.slice(0, 120))); await h6.lookAt(p, [-4.5, 20.4, z]); await g.sleep(400); }));
+    const day = await dbg(A, (d) => d.time().day); await A.page.keyboard.press('KeyQ'); await g.sleep(300); await B.page.keyboard.press('KeyQ'); await until(A, (d, n) => d.time().day > n && d.time().hour >= 6, day, 15000); await g.sleep(1200);
+    const t = (await o.text(A)).split('Guten Morgen!')[1] ?? 'keine Morgenkarte'; for (const p of [A, B]) await h7.dismiss(p); return [...e, await o.time(A), t.replace(/\n+/g, ' ')].join(' | '); };
   return o;
 }

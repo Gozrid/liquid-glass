@@ -77,7 +77,7 @@
 ### SP1-11 · Neue Gaben kommen ohne ein Wort (außer dem Formstab)
 - **Schwere:** mittel · **Art:** fachlich
 - **Fundstelle:** `play.js:309` meldet nur den Formstab. Wasserform am Ende des Spiegelsees: keine Meldung.
-- **Was passiert:** Man stimmt zu, die nächste Kapitelkarte erscheint, und dass man die Wasserform jetzt hat und wo man sie findet, erfährt man nur beim Stöbern im Tagebuch.
+- **Was passiert:** Man stimmt zu, die nächste Kapitelkarte erscheint, und dass man die Wasserform jetzt hat und wo man sie findet, erfährt man nur beim Stöbern im Tagebuch. Genauso still werden im Figuren-Editor Blattkranz, Muschelkette, Grubenlampe und Moorlicht freigeschaltet (erst an Tag 3 zufällig gesehen).
 - **Beleg:** nachgestellt, am Code belegt
 - **Vorschlag:** Dieselbe Meldung für alle Gaben, dazu ein kurzer Kapitelabschluss („Was der See vergisst · geschafft“).
 
@@ -129,3 +129,24 @@
 - **Was passiert:** Stehen beide dicht beieinander, ist die Kamera im Kopf der anderen. As Bild war fast ganz einfarbig orange. Die Ichsicht (V) hilft, davon weiß aber niemand etwas (SP1-01).
 - **Beleg:** nachgestellt, `bilder/13-kamera-im-kopf.jpg`, `bilder/17-moorwaechterin.jpg`
 - **Vorschlag:** Die andere Figur ausblenden, wenn die Kamera näher als etwa ein Block an ihr ist.
+
+### SP1-19 · Das Finale verlangt zwei Stoff und sagt nicht, woher
+- **Schwere:** hoch · **Art:** fachlich
+- **Fundstelle:** `content/chapters/finale.js:44-52`, Schritt 2 von 9 „Flicken für Hülle und Korb“.
+- **Was passiert:** Nach vier Kapiteln, die nichts verlangt haben, steht plötzlich eine Preisschranke. Die Karte nennt keine Quelle, Zustimmen ohne Stoff wiederholt nur den Kartentext, im Dorf erwähnt ihn niemand. Tatsächlich gibt es ihn bei Fabius (nur am 3., 8. und 12. einer Jahreszeit, 210 Münzen das Stück, also 420), am Webstuhl aus Wolle (Schaf 400 Münzen) oder zufällig in einer Truhe. Ein Paar, das der Geschichte gefolgt ist, hat an Tag 3 rund 100 Münzen. Das bedeutet mehrere Spieltage Sparen ohne zu wissen, wofür.
+- **Beleg:** nachgestellt (acht Leute befragt, danach in `FABIUS_DAYS` nachgesehen). Der offene Punkt im Plan sagt nur, dass dieser Weg nicht gespielt wurde.
+- **Vorschlag:** Die Quelle in Kartentext und bei Hedda nennen („Fabius bringt am 8. Stoff mit, oder webt ihn aus Wolle“). Stoff schon im Kammgebirge ankündigen oder den Preis deutlich senken.
+
+### SP1-20 · Das Tagebuch schreibt „Du“ und „Andere Figur“, obwohl beide Namen haben
+- **Schwere:** niedrig · **Art:** fachlich
+- **Fundstelle:** Tagebuch, Zustimmungsliste des Kapitels.
+- **Was passiert:** Über den Köpfen und in den Dorfsätzen stehen „Tilda“ und „Runa“, die Zustimmung zeigt „Andere Figur“. Das klingt technisch.
+- **Beleg:** nachgestellt
+- **Vorschlag:** Den gesetzten Namen verwenden.
+
+### SP1-21 · Der Figuren-Editor wird nie angeboten
+- **Schwere:** mittel · **Art:** fachlich
+- **Fundstelle:** Esc-Menü; Start einer neuen Welt.
+- **Was passiert:** Aussehen und Name sind eine der schönsten Sachen im Spiel, wir haben sie erst am dritten Tag zufällig gefunden. Vorher liefen zwei namenlose Standardfiguren durch die ganze Geschichte.
+- **Beleg:** nachgestellt
+- **Vorschlag:** Beim ersten Betreten einer Welt den Editor öffnen (überspringbar).

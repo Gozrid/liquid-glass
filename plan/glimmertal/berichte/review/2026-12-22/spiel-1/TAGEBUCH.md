@@ -11,7 +11,7 @@ Durchgehend benutzt: Wegsuche und Blickrichtung aus den Prüfhilfen (Tasten sind
 - „Neue Welt“ gedrückt: Die Schaltfläche verschwindet, alles rutscht hoch, das Formular klappt ganz unten auf. „Ein Spieltag dauert etwa 14 Minuten. Wie bisher.“ Wie bisher? Wir fangen gerade erst an.
 - Verbinden mit zwei langen Codes: gut erklärt, in unter einer Minute erledigt.
 - Wir stehen vor einem Haus. Kein Ballon, kein Absturz, keine Hedda, nur eine Karte oben links. **Niemand sagt uns, wie man läuft.** Im Menü (Esc) steht nichts zur Steuerung, unter „Hilfe“ in der Menüleiste nur fableOS-Kürzel.
-- Erster Klick ins Bild, damit das Spiel uns hört: Beide reißen damit sofort je eine Planke aus dem Hofhaus.
+- Erster Klick ins Bild, damit das Spiel uns hört: Beide reißen damit sofort je eine Planke aus dem Hofhaus. *(Nachtrag: liegt am Browser ohne Fenster. Mit echtem Zeigerfang schluckt das Spiel diesen ersten Klick, also kein Befund.)*
 - Tagebuch (J) gefunden, „Kapitel beginnen“. Bei B passiert auf dem Bildschirm nichts, sie erfährt nicht, dass A wartet.
 - Nach je zwei Klicks auf „Zustimmen“ ist der Glimmstein „in der ersten Nacht“ zersprungen und der Glimmerfaden freigeschaltet. Es ist 7:19 Uhr morgens bei Sonne, wir haben noch keinen Schritt getan.
 - Dritter Schritt: „Erfüllt zuerst Heddas Auftrag in Lindhain.“ Gute, klare Absage. Karte und Dorfseite im Tagebuch gefallen uns sehr.
@@ -77,3 +77,13 @@ Durchgehend benutzt: Wegsuche und Blickrichtung aus den Prüfhilfen (Tasten sind
 - Menü-Durcheinander: Esc gedrückt, noch mal Esc, Menü bleibt. Losgelaufen, mit Q Selma erwischt, ihre Tafel klemmt unter dem Menü. (`bilder/18-menue-und-tafel-zugleich.jpg`)
 - Ole drei Bretter gebracht: Steg repariert, „Neu im Dorf: Futter für die Tröge“ leuchtet bei beiden auf. So eine Meldung ist schön.
 - Lichtsaat und Steinruf ausprobiert: ein leuchtender grüner Block, ein Loch im Boden. Nett. Wofür, wissen wir noch nicht recht.
+
+## 9 · Tag 3 bis Mittag: Hof, Figuren, Ballon
+
+- Im Esc-Menü zufällig den Figuren-Editor gefunden. Macht richtig Spaß. Warum fragt uns das keiner am Anfang? Die Andenken aus den Kapiteln (Blattkranz, Muschelkette, Grubenlampe, Moorlicht) liegen dort bereit, davon hat uns nie jemand etwas gesagt.
+- Wir heißen jetzt **Tilda** (B) und **Runa** (A). Die Namen stehen über den Figuren, und im Dorf sagen sie „Tilda! …“ und „Ah, Runa!“. **Sehr schön.** Das Tagebuch schreibt weiter „Du“ und „Andere Figur“.
+- Gestenrad (G): neun Gesten. Wir umarmen uns. **Bezaubernd.** (`bilder/19-umarmung.jpg`)
+- Felder zu zweit: eine hackt, sät und gießt links, die andere rechts. Alles mit Q hintereinander weg, sehr angenehm.
+- Der Ballon hinter dem Hof ist groß und schön. (`bilder/20-ballon.jpg`)
+- „Bringt zwei Stoff mit.“ Woher? Wir fragen acht Leute im Dorf. Niemand verkauft Stoff, niemand kennt ihn. Festgehangen, in den Code gesehen: Fabius verkauft ihn, aber nur am 3., 8. und 12. jeder Jahreszeit, 210 Münzen das Stück. Heute ist der 3., er ist da. Wir haben 100 Münzen.
+- Also Saat für alles Geld: Tulpen, Salat, Möhren, Kartoffeln. Zwölf Beete, alle nass.
