@@ -513,10 +513,10 @@ try {
     }, files);
     const v = await inRegistry(p.page, (r) => r.info('glimmer').v);
     check(`Store · ${p === a ? 'A' : 'B'}: installiert ${v}, ${rel.length} Dateien wie ausgeliefert, alle im Offline-Cache`,
-      v === '1.0' && JSON.stringify(rel) === JSON.stringify(['glimmer.js', ...shippedParts()].sort()) && missing.length === 0,
+      v === '1.0.1' && JSON.stringify(rel) === JSON.stringify(['glimmer.js', ...shippedParts()].sort()) && missing.length === 0,
       missing.join(', '));
   }
-  metrics.stations.store = { version: '1.0', files: shippedParts().length + 1 };
+  metrics.stations.store = { version: '1.0.1', files: shippedParts().length + 1 };
   await shot(a, '01-store');
 
   if (from <= 7) { // Stationen 2 bis 7 hängen aneinander; Station 8 beginnt mit einer neuen Welt

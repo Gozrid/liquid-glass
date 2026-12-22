@@ -211,7 +211,7 @@ try {
   const ways = await A.page.$$eval(`${WIN} [data-way]`, (b) => b.map((x) => [x.dataset.way, x.disabled, x.querySelector('span').textContent]));
   t.check('Startmenü bietet „Hofprobe“ zwischen „Neue Welt“ und „Beitreten“ an', j(ways.map((w) => w[0])) === j(['open', 'probe', 'join', 'build']) && ways[1][1] === false && ways[1][2] === 'Hofprobe', j(ways));
   const versions = await ses(A, (s) => s.versions);
-  t.check('Fassung 1.0 mit Protokoll 9', versions.app === '1.0' && versions.protocol === 9, j(versions));
+  t.check('Fassung 1.0.1 mit Protokoll 9', versions.app === '1.0.1' && versions.protocol === 9, j(versions));
   await shot(A, '1-startmenue-A');
   await A.page.click(way('probe'));
   await B.page.click(way('join'));

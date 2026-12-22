@@ -236,7 +236,10 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     let act = null;
     if (/^(Digit|Numpad)[1-9]$/.test(code)) act = ['slot', Math.min(opt.slots, Number(code.slice(-1))) - 1];
     else if (code === KEYS.camera) act = ['camera'];
-    else if (code === KEYS.menu) act = ['menu'];
+    else if (code === KEYS.menu) {
+      act = ['menu'];
+      dispose.release();       // mit Tastatursperre (Vollbild) gibt der Browser den Zeiger bei Esc nicht selbst frei
+    }
     else if (keyAct[code]) act = [keyAct[code]];
     else if (editor && (code === 'KeyB' || (code === 'Tab' && locked()))) act = ['mode'];   // Tab nur eingefangen: sonst Fokuswechsel
     if (!act) return;

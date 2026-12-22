@@ -26,6 +26,7 @@ import { h } from '../../../../core/util.js';
 import { style, download } from '../../../kit.js';
 import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
+import { createFullscreen } from './ui/fullscreen.js';
 import { mountLobby, mountChoice, describePause } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
 import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
@@ -132,6 +133,18 @@ export function createSession({ win, root, args = {} }) {
   const features = { open: true, join: true, build: true };
 
   const alive = (t) => state !== 'closed' && t === token;
+
+  // Vollbild der App-Fläche. Der Browser kann es jederzeit selbst beenden: offene Knöpfe ziehen ihre Beschriftung nach.
+  const screen = createFullscreen({
+    win, root,
+    onChange: () => { for (const b of over.querySelectorAll('[data-act="fullscreen"]')) b.textContent = screen.label; },
+    onError: () => {
+      const text = 'Der Browser hat das Vollbild abgelehnt.';
+      if (menu) menu.notice(text, 'error'); else net?.play?.notify(text);
+    },
+  });
+  /** Angaben für den Knopf „Vollbild“, null ohne Unterstützung im Browser. */
+  const screenButton = () => (screen.supported ? { label: screen.label, run: () => screen.toggle() } : null);
 
   function enter(next, mount = null) {
     if (state === 'closed') return false;
@@ -256,6 +269,7 @@ export function createSession({ win, root, args = {} }) {
         onRemove: (worldId) => removeWorld(worldId),
         onExport: (worldId) => exportWorld(worldId),
         onImport: (text) => importWorld(text),
+        fullscreen: screenButton(),
       });
       menu = view;
       if (note) view.notice(note.text, note.kind);
@@ -272,6 +286,7 @@ export function createSession({ win, root, args = {} }) {
         onProbe: features.open ? () => openProbe({ volatile: true }) : null,
         onJoin: features.join ? () => joinWorld() : null,
         onBuild: features.build ? chooseBuilderPlace : null,
+        fullscreen: screenButton(),
         stage: { label: STAGE.label, note: storeText(err, 'Der Speicher dieses Browsers ist nicht erreichbar. Welten bleiben nur bis zum Schließen bestehen.') },
       });
       return view;
@@ -694,6 +709,7 @@ export function createSession({ win, root, args = {} }) {
         { id: 'save', label: 'Gemeinsam sichern', run: () => { closeMenu(); askSave(); } },
         { id: 'avatar', label: 'Figur gestalten', run: () => { closeMenu(); net?.play?.openAvatar(); } },
         ...(audio ? [volume('sound', 'Klang'), volume('music', 'Musik')] : []),
+        ...(screen.supported ? [{ id: 'fullscreen', label: screen.label, run: () => { screen.toggle(); closeMenu(); } }] : []),
         { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
       ],
     });
@@ -722,6 +738,7 @@ export function createSession({ win, root, args = {} }) {
     get net() { return net; },
     get editor() { return editor; },
     features,
+    screen,
     versions: VERSIONS,
     alive,
     library,
@@ -741,6 +758,7 @@ export function createSession({ win, root, args = {} }) {
       enter('closed');
       clearInterval(keeper);
       document.removeEventListener('visibilitychange', onHide);
+      screen.dispose();
       dropNet();
       const held = db;
       const books = lib;

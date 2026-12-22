@@ -13,6 +13,7 @@
 //                              (sim/clock.js, applyDayLength). Ein Eintrag der Weltliste darf dayLength tragen: dann steht sie
 //                              unter dem Namen, sofern sie nicht 14 ist.
 //     onRemove(worldId)        nach Rückfrage · onExport(worldId) · onImport(text, dateiname)
+//     fullscreen = { label, run }   Knopf „Vollbild“ unter der Liste, ohne Angabe fehlt er
 //   dispose.setWorlds(list)    Liste ersetzen · dispose.notice(text, kind = 'info' | 'error')   Meldung unter der Liste
 // Kennungen für Prüfungen: Wege [data-way="open" | "probe" | "join" | "build"], Formular [data-field="world-name"], Tageslänge
 // [data-field="day-length"] mit Wahlknöpfen [data-day-length="10" | "14" | "20"] (role="radio", aria-checked), [data-act="create" |
@@ -75,7 +76,7 @@ style('glimmer-start', `
 .glim-new-day-opts button small { font-size: 12px; color: #e6decb; }
 .glim-new-day-opts button[aria-checked="true"] { outline: 3px solid #f3c76b; outline-offset: -3px; background: #4b5b3f; }
 .glim-new-day p { font-size: 12.5px; line-height: 1.4; color: #d7d9c6; }
-.glim-start-more { display: flex; justify-content: start; }
+.glim-start-more { display: flex; flex-wrap: wrap; gap: 8px; justify-content: start; }
 .glim-start-note { font-size: 14px; color: #ffe2a6; }
 .glim-start-note[data-kind="error"] { color: #ffb4a2; }
 .glim-start-note:empty, .glim-start [hidden] { display: none !important; }
@@ -105,7 +106,7 @@ const savedText = (w) => (Number.isFinite(w.savedAt) ? `Gesichert ${when.format(
 
 export function mountStart(root, {
   onOpen = null, onJoin = null, onBuild = null, onProbe = null, stage = null,
-  worlds, onNew = null, onWorld = null, onRemove = null, onExport = null, onImport = null,
+  worlds, onNew = null, onWorld = null, onRemove = null, onExport = null, onImport = null, fullscreen = null,
 } = {}) {
   const library = worlds !== undefined;                      // mit Weltliste: „Welt öffnen“ legt eine neue an
   let gone = false;
@@ -210,8 +211,10 @@ export function mountStart(root, {
       try { text = await picked.text(); } catch { setNote('Die Datei ließ sich nicht lesen.', 'error'); return; }
       run(onImport, text, picked.name);
     } });
-  const more = library && onImport ? h('div.glim-start-more', file,
-    h('button', { type: 'button', dataset: { act: 'import-world' }, onclick: () => file.click() }, 'Welt aus Datei laden')) : null;
+  const imports = library && onImport;
+  const more = imports || fullscreen ? h('div.glim-start-more',
+    imports ? [file, h('button', { type: 'button', dataset: { act: 'import-world' }, onclick: () => file.click() }, 'Welt aus Datei laden')] : null,
+    fullscreen ? h('button', { type: 'button', dataset: { act: 'fullscreen' }, onclick: () => run(fullscreen.run) }, fullscreen.label) : null) : null;
 
   function setNote(text, kind = 'info') {
     note.textContent = text || '';
