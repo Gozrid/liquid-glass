@@ -1,0 +1,9 @@
+firefox 159.0 einloesen ENTWURF Router halten 30 s
+   2 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.0:inviting 2.0:connecting 2.0:open | Gast 0.0:joining 2.0:connecting 2.0:open
+  20 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.0:inviting 20.0:connecting 20.0:open | Gast 0.0:joining 20.0:connecting 20.0:open
+  60 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.0:inviting 60.0:connecting 60.0:open | Gast 0.0:joining 60.0:connecting 60.0:open
+ 120 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.0:inviting 120.0:connecting 120.0:open | Gast 0.0:joining 120.0:connecting 120.0:open
+ 300 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.0:inviting 300.0:connecting 300.1:open | Gast 0.0:joining 300.0:connecting 300.0:open
+firefox 159.0 schlaf ENTWURF Router halten 30 s
+  30 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.0:inviting 33.0:connecting 33.0:open | Gast 0.0:joining 33.0:connecting 33.0:open
+  90 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.0:inviting 93.0:connecting 93.0:open | Gast 0.0:joining 93.0:connecting 93.0:open

@@ -1,0 +1,6 @@
+firefox 159.0 ausfall ENTWURF Router halten 30 s
+   5 s: verbunden, 0.0 s nach dem Einlösen; Ausfall 5 s, wieder da nach 0.8 s, [{"n":88,"luecke":false},{"n":88,"luecke":false}] | Gastgeberin 0.0:inviting 1.0:connecting 1.0:open | Gast 0.0:joining 1.0:connecting 1.0:open
+  10 s: verbunden, 0.0 s nach dem Einlösen; Ausfall 10 s, wieder da nach 1.8 s, [{"n":148,"luecke":false},{"n":148,"luecke":false}] | Gastgeberin 0.0:inviting 1.0:connecting 1.1:open | Gast 0.0:joining 1.0:connecting 1.0:open
+  20 s: verbunden, 0.0 s nach dem Einlösen; Ausfall 20 s, wieder da nach 0.8 s, [{"n":238,"luecke":false},{"n":238,"luecke":false}] | Gastgeberin 0.0:inviting 1.0:connecting 1.1:open | Gast 0.0:joining 1.0:connecting 1.0:open
+  30 s: verbunden, 0.0 s nach dem Einlösen; Ausfall 30 s, wieder da nach NIE, [{"n":14,"luecke":false},{"n":14,"luecke":false}] | Gastgeberin 0.0:inviting 1.0:connecting 1.1:open 31.1:closed(lost) | Gast 0.0:joining 1.0:connecting 1.0:open 31.0:closed(lost)
+  60 s: verbunden, 0.0 s nach dem Einlösen; Ausfall 60 s, wieder da nach NIE, [{"n":14,"luecke":false},{"n":14,"luecke":false}] | Gastgeberin 0.0:inviting 1.0:connecting 1.1:open 31.1:closed(lost) | Gast 0.0:joining 1.0:connecting 1.0:open 31.0:closed(lost)

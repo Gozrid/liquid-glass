@@ -1,0 +1,3 @@
+chromium 159.0.8154.6 einloesen ENTWURF Router halten 30 s
+  10 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.1:inviting 10.4:connecting 10.4:open | Gast 0.0:joining 10.2:connecting 10.2:open
+ 240 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.0:inviting 240.3:connecting 240.3:open | Gast 0.0:joining 240.2:connecting 240.2:open

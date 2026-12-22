@@ -1,0 +1,84 @@
+
+## gemütlich (30 Beete, roh verkaufen, Kanne)
+┌─────────┬─────┬──────────┬───────┬────────────┬───────────┐
+│ (index) │ Tag │ Zeit     │ Kasse │ Handgriffe │ Kraft a/b │
+├─────────┼─────┼──────────┼───────┼────────────┼───────────┤
+│ 0       │ 1   │ 'spring' │ 0     │ 41         │ '76/76'   │
+│ 1       │ 3   │ 'spring' │ 0     │ 24         │ '88/90'   │
+│ 2       │ 5   │ 'spring' │ 0     │ 26         │ '88/90'   │
+│ 3       │ 7   │ 'spring' │ 45    │ 68         │ '80/70'   │
+│ 4       │ 10  │ 'spring' │ 29    │ 56         │ '80/80'   │
+│ 5       │ 14  │ 'spring' │ 353   │ 8          │ '98/99'   │
+│ 6       │ 21  │ 'summer' │ 369   │ 55         │ '80/80'   │
+│ 7       │ 28  │ 'summer' │ 1229  │ 3          │ '100/100' │
+│ 8       │ 35  │ 'autumn' │ 1199  │ 55         │ '80/80'   │
+│ 9       │ 42  │ 'autumn' │ 2049  │ 2          │ '100/100' │
+│ 10      │ 49  │ 'winter' │ 1974  │ 64         │ '85/70'   │
+│ 11      │ 56  │ 'winter' │ 3354  │ 3          │ '100/100' │
+└─────────┴─────┴──────────┴───────┴────────────┴───────────┘
+{
+  Kasse: 3354,
+  Einnahmen: { Ernte: 6524, Gericht: 0, Tier: 0 },
+  Saat: 3270,
+  'Tiere und Futter': 0,
+  'Handgriffe höchstens': 68,
+  'ohne Kraft abgelehnt': 0,
+  'kleinste Kraft beim Abendessen': 70,
+  'übrige Saat': {}
+}
+
+## wie ein Hofspiel (45 Beete, 2 Hühner, Ziege, Kuh, Kochen)
+┌─────────┬─────┬──────────┬───────┬────────────┬───────────┐
+│ (index) │ Tag │ Zeit     │ Kasse │ Handgriffe │ Kraft a/b │
+├─────────┼─────┼──────────┼───────┼────────────┼───────────┤
+│ 0       │ 1   │ 'spring' │ 10    │ 41         │ '76/76'   │
+│ 1       │ 3   │ 'spring' │ 10    │ 20         │ '91/91'   │
+│ 2       │ 5   │ 'spring' │ 10    │ 22         │ '91/91'   │
+│ 3       │ 7   │ 'spring' │ 40    │ 24         │ '94/95'   │
+│ 4       │ 10  │ 'spring' │ 46    │ 17         │ '92/94'   │
+│ 5       │ 14  │ 'spring' │ 17    │ 15         │ '95/100'  │
+│ 6       │ 21  │ 'summer' │ 85    │ 15         │ '94/95'   │
+│ 7       │ 28  │ 'summer' │ 9     │ 16         │ '97/98'   │
+│ 8       │ 35  │ 'autumn' │ 4     │ 35         │ '86/85'   │
+│ 9       │ 42  │ 'autumn' │ 0     │ 14         │ '99/99'   │
+│ 10      │ 49  │ 'winter' │ 906   │ 80         │ '65/78'   │
+│ 11      │ 56  │ 'winter' │ 1205  │ 30         │ '89/96'   │
+└─────────┴─────┴──────────┴───────┴────────────┴───────────┘
+{
+  Kasse: 3729,
+  Einnahmen: { Ernte: 5448, Gericht: 1160, Tier: 2796 },
+  Saat: 3825,
+  'Tiere und Futter': 1950,
+  'Handgriffe höchstens': 93,
+  'ohne Kraft abgelehnt': 0,
+  'kleinste Kraft beim Abendessen': 60,
+  'übrige Saat': {}
+}
+
+## fleißig (90 Beete, Weizen zu Brot, Tiere bis 12)
+┌─────────┬─────┬──────────┬───────┬────────────┬───────────┐
+│ (index) │ Tag │ Zeit     │ Kasse │ Handgriffe │ Kraft a/b │
+├─────────┼─────┼──────────┼───────┼────────────┼───────────┤
+│ 0       │ 1   │ 'spring' │ 10    │ 40         │ '76/76'   │
+│ 1       │ 3   │ 'spring' │ 10    │ 18         │ '93/90'   │
+│ 2       │ 5   │ 'spring' │ 10    │ 19         │ '93/90'   │
+│ 3       │ 7   │ 'spring' │ 10    │ 35         │ '95/82'   │
+│ 4       │ 10  │ 'spring' │ 36    │ 14         │ '95/92'   │
+│ 5       │ 14  │ 'spring' │ 2     │ 12         │ '91/100'  │
+│ 6       │ 21  │ 'summer' │ 1330  │ 86         │ '76/75'   │
+│ 7       │ 28  │ 'summer' │ 30    │ 25         │ '96/96'   │
+│ 8       │ 35  │ 'autumn' │ 590   │ 72         │ '71/71'   │
+│ 9       │ 42  │ 'autumn' │ 1845  │ 29         │ '99/98'   │
+│ 10      │ 49  │ 'winter' │ 5425  │ 207        │ '30/55'   │
+│ 11      │ 56  │ 'winter' │ 12010 │ 25         │ '100/100' │
+└─────────┴─────┴──────────┴───────┴────────────┴───────────┘
+{
+  Kasse: 13530,
+  Einnahmen: { Ernte: 13085, Gericht: 7710, Tier: 11940 },
+  Saat: 8915,
+  'Tiere und Futter': 10390,
+  'Handgriffe höchstens': 212,
+  'ohne Kraft abgelehnt': 13,
+  'kleinste Kraft beim Abendessen': 1,
+  'übrige Saat': {}
+}

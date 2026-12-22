@@ -1,0 +1,165 @@
+--- /Users/fsenftleben/Projekte/Privat/Fable5_2Test/assets/js/os/store/apps/glimmer/content/creatures.js	2026-12-07 22:36:34
++++ /tmp/g3/assets/js/os/store/apps/glimmer/content/creatures.js	2026-12-23 00:31:07
+@@ -38,6 +38,7 @@
+   CAVE_SKY: 6,        // Himmelslicht höchstens so hoch und eine feste Decke über dem Kopf: Höhle
+   TOUCH: 1.5,         // Abstand Wesenmitte bis Körpermitte einer Figur, ab dem ein Wesen sie am Ende eines Wegstücks berührt
+   REST: 160,          // nach einer Berührung oder einem Treffer berührt dieses Wesen so lange nicht (8 s)
++  REST_HIT: 30,
+   TOUCHES: 2,         // nach so vielen Berührungen hat ein Wesen genug gespielt und zieht sich zurück
+   WARY: 3,            // so viele Wegstücke am Rand eines Lichtkreises, dann verliert ein Lichtscheues die Lust
+   MUT_MAX: 5,         // Mut einer Figur; jede Berührung kostet Mut, bei 0 fällt sie
+@@ -54,19 +55,19 @@
+ 
+ /** Wesen in fester Reihenfolge. Nur anhängen. */
+ export const CREATURES = freeze([
+-  creature({ id: 'schatten', name: 'Schatten', where: 'shadow', behavior: 'drift', shy: true, hp: 2, speed: 3, notice: 12,
++  creature({ id: 'schatten', name: 'Schatten', where: 'shadow', behavior: 'drift', shy: true, hp: 4, speed: 3, notice: 12,
+     touch: { kraft: 3, mut: 1 }, max: 3, every: 7, time: 'night', size: { r: 0.45, h: 1.2 }, lift: 0.9 }),
+   creature({ id: 'moosling', name: 'Moosling', where: 'altwald', behavior: 'follow', shy: false, hp: 2, speed: 2.4, notice: 8,
+     touch: null, max: 2, every: 4, time: 'day', size: { r: 0.35, h: 0.6 } }),
+-  creature({ id: 'dornigel', name: 'Dornigel', where: 'altwald', behavior: 'charge', shy: false, hp: 3, speed: 5, notice: 5,
++  creature({ id: 'dornigel', name: 'Dornigel', where: 'altwald', behavior: 'charge', shy: false, hp: 5, speed: 5, notice: 5,
+     touch: { kraft: 4, mut: 1 }, max: 1, every: 5, size: { r: 0.4, h: 0.55 }, calmAfter: freeze(['altwald', 'waechter']) }),
+-  creature({ id: 'nebelkroete', name: 'Nebelkröte', where: 'spiegelsee', behavior: 'hop', shy: false, hp: 2, speed: 3, notice: 6,
++  creature({ id: 'nebelkroete', name: 'Nebelkröte', where: 'spiegelsee', behavior: 'hop', shy: false, hp: 4, speed: 3, notice: 6,
+     touch: { kraft: 2, mut: 1 }, max: 2, every: 4, size: { r: 0.4, h: 0.5 }, calmAfter: freeze(['spiegelsee', 'waechter']) }),
+-  creature({ id: 'steinkaefer', name: 'Steinkäfer', where: 'kammgebirge', behavior: 'charge', shy: false, hp: 4, speed: 4, notice: 5,
++  creature({ id: 'steinkaefer', name: 'Steinkäfer', where: 'kammgebirge', behavior: 'charge', shy: false, hp: 7, speed: 4, notice: 5,
+     touch: { kraft: 5, mut: 1 }, max: 2, every: 5, size: { r: 0.5, h: 0.6 }, calmAfter: freeze(['kammgebirge', 'waechter']) }),
+-  creature({ id: 'nebelfalter', name: 'Nebelfalter', where: 'daemmermoor', behavior: 'swoop', shy: false, hp: 2, speed: 4, notice: 7,
++  creature({ id: 'nebelfalter', name: 'Nebelfalter', where: 'daemmermoor', behavior: 'swoop', shy: false, hp: 3, speed: 4, notice: 7,
+     touch: { kraft: 3, mut: 1 }, max: 2, every: 4, size: { r: 0.45, h: 0.5 }, lift: 2.2, calmAfter: freeze(['daemmermoor', 'waechterin']) }),
+-  creature({ id: 'boeenspatz', name: 'Böenspatz', where: 'himmelsinseln', behavior: 'swoop', shy: false, hp: 2, speed: 5, notice: 7,
++  creature({ id: 'boeenspatz', name: 'Böenspatz', where: 'himmelsinseln', behavior: 'swoop', shy: false, hp: 3, speed: 5, notice: 7,
+     touch: { kraft: 2, mut: 1 }, max: 2, every: 4, size: { r: 0.35, h: 0.4 }, lift: 2.6, calmAfter: freeze(['finale', 'krone']) }),
+ ]);
+ 
+@@ -80,10 +81,10 @@
+ export const HAND = weapon({ id: null, name: 'Hand', reach: 2, tempo: 16, damage: 1, kraft: 1, push: 1.5 });
+ /** Waffen in fester Reihenfolge. Nur anhängen. */
+ export const WEAPONS = freeze([
+-  weapon({ id: 'item.weapon.staff', name: 'Wanderstab', reach: 3.2, tempo: 14, damage: 1, kraft: 1, push: 3 }),
+-  weapon({ id: 'item.weapon.sword.copper', name: 'Kupferschwert', reach: 2.4, tempo: 8, damage: 2, kraft: 2, push: 1.2 }),
+-  weapon({ id: 'item.weapon.sling', name: 'Schleuder', reach: 14, tempo: 24, damage: 1, kraft: 2, push: 0.8 }),
+-  weapon({ id: 'item.weapon.lantern', name: 'Glimmerlaterne', reach: 4.5, tempo: 30, damage: 0, shy: 2, kraft: 3, push: 2.5, area: 4.5, light: 4.5 }),
++  weapon({ id: 'item.weapon.staff', name: 'Wanderstab', reach: 3.2, tempo: 14, damage: 2, kraft: 1, push: 3 }),
++  weapon({ id: 'item.weapon.sword.copper', name: 'Kupferschwert', reach: 2.4, tempo: 8, damage: 3, kraft: 2, push: 1.2 }),
++  weapon({ id: 'item.weapon.sling', name: 'Schleuder', reach: 14, tempo: 24, damage: 2, kraft: 2, push: 0.8 }),
++  weapon({ id: 'item.weapon.lantern', name: 'Glimmerlaterne', reach: 4.5, tempo: 30, damage: 0, shy: 4, kraft: 3, push: 2.5, area: 4.5, light: 4.5 }),
+ ]);
+ const WEAPON_BY_ID = new Map(WEAPONS.map((w) => [w.id, w]));
+ /** null → HAND, bekannte Kennung → Waffe, sonst null. */
+--- /Users/fsenftleben/Projekte/Privat/Fable5_2Test/assets/js/os/store/apps/glimmer/sim/creatures.js	2026-12-07 22:36:34
++++ /tmp/g3/assets/js/os/store/apps/glimmer/sim/creatures.js	2026-12-23 00:31:07
+@@ -265,7 +265,11 @@
+     return null;
+   };
+   const minute = timeOf(tick, dayLengthOf(records)).minute;
+-  return { records, tick, actors, local, solid, litByCarry, litByWorld, cave, ground, night: minute >= C.NIGHT_FROM };
++  /** Freie Sicht zwischen zwei Punkten, in Schritten von 0,25. */
++  const sees = (a, b) => { const n = Math.max(1, Math.ceil(dist(a, b) / 0.25)); for (let i = 0; i <= n; i++) { const p = a.map((v, k) => v + (b[k] - v) * i / n); if (solid(...p.map(Math.floor))) return false; } return true; };
++  /** Letzter freier Punkt eines Schwebewegs, sonst ein bis zwei Zellen höher. h = Mitte über pos. */
++  const drift = (from, to, h) => { let best = from; for (const up of [0, 1, 2]) { const goal = [to[0], to[1] + up, to[2]]; let last = from; const n = Math.max(1, Math.ceil(dist(from, goal) / 0.25)); let ok = true; for (let i = 1; i <= n; i++) { const p = from.map((v, k) => v + (goal[k] - v) * i / n); if (solid(Math.floor(p[0]), Math.floor(p[1] + h), Math.floor(p[2]))) { ok = false; break; } last = p; } if (ok) return { to: goal, free: true }; if (dist(from, last) > dist(from, best)) best = last; } return { to: best, free: false }; };
++  return { records, tick, actors, sees, drift, local, solid, litByCarry, litByWorld, cave, ground, night: minute >= C.NIGHT_FROM };
+ }
+ 
+ /** Eine Überlegung der Gastgeberin (reine Funktion von Zustand, Uhr und Welt). */
+@@ -334,7 +338,7 @@
+     };
+ 
+     // Berührung am Ende eines Wegstücks
+-    if (target && def.touch && !calm && !resting && dist(center, target.heart) <= C.TOUCH && !(def.shy && S.litByCarry(pos))) {
++    if (target && def.touch && !calm && !resting && dist(center, target.heart) <= C.TOUCH && S.sees(target.heart, center) && !(def.shy && S.litByCarry(pos))) {
+       const before = fightNow(target.id) ?? defaultFight(tick);
+       const mut = mutOf(before, tick) - def.touch.mut;
+       const e = energy.get(target.id) ?? energyOf(state, target.id);
+@@ -369,6 +373,9 @@
+         to = best ?? away(target.pos, 2);
+         wary += 1;
+       }
++      const way = S.drift(pos, to, def.lift + def.size.h / 2);
++      if (!way.free && dist(pos, way.to) < 0.5) wary += 1;
++      to = way.to;
+       next = { ...c, leg: leg(to, C.LEG), target: target.id, until: tick + C.LIFE, ...(wary ? { wary } : {}) };
+       if (def.shy && S.litByCarry(pos)) next.leg = leg(away(target.pos, 3), C.LEG);
+     } else if (behavior === 'follow' && target) {
+@@ -534,7 +541,7 @@
+     const cell = to.map((n, i) => Math.floor(n + (i === 1 ? 0.5 : 0)));
+     if (!ctx.world.inBounds(...cell) || ctx.blocks.list[ctx.blocks.index[ctx.world.getBlock(...cell)]]?.solid) to = pos;
+     out.push(creatureRecord(id, {
+-      ...v, hp, hurt: tick, rest: tick + C.REST, target: actorId, until: tick + C.LIFE,
++      ...v, hp, hurt: tick, rest: Math.max(v.rest ?? 0, tick + C.REST_HIT), target: actorId, until: tick + C.LIFE,
+       leg: { from: round(pos), to: round(to), at: tick, dur: C.KNOCK },
+     }));
+   }
+--- /Users/fsenftleben/Projekte/Privat/Fable5_2Test/assets/js/os/store/apps/glimmer/world/features.js	2026-12-07 17:06:55
++++ /tmp/g3/assets/js/os/store/apps/glimmer/world/features.js	2026-12-23 00:24:39
+@@ -38,8 +38,8 @@
+   [-16, -16, 31, 31],   // weidenhang (mit stollen)
+   [-21, -51, 21, -15],  // lindhain
+   [-42, -11, -17, 11],  // altwald
+-  [-12, 32, 12, 60],    // spiegelsee
+-  [13, 32, 38, 59],     // kammgebirge
++  [-12, 32, 12, 60, 19],    // spiegelsee
++  [13, 32, 38, 59, 25],     // kammgebirge
+   [-36, 16, -17, 35],   // daemmermoor
+   [22, -60, 69, -17, 33], // himmelsinseln (6FIN): Inseln ab y 34, Gelände darunter
+ ].map(Object.freeze));
+@@ -91,6 +91,13 @@
+   return cap;
+ }
+ 
++function slopeCap(x, z) {
++  let cap = 99;
++  for (const [x0, z0, x1, z1, top] of KEEP) if (top !== undefined && top < 30) cap = Math.min(cap, top + Math.max(x0 - x, 0, x - x1, z0 - z, z - z1));
++  return cap;
++}
++const EDGE = [-96, 95];
++const inland = (x, z, m) => x >= EDGE[0] + m && x <= EDGE[1] - m && z >= EDGE[0] + m && z <= EDGE[1] - m;
+ export function createWildGenerator({ noise, layerSeed, valleyHeight, isqrt }) {
+   const contexts = new Map();
+ 
+@@ -204,7 +211,7 @@
+     C.ruins.set(key, null);
+     const h = hash3(C.ruin, ix, iz, 1);
+     let out = null;
+-    if ((h & 255) < 100) {
++    if ((h & 255) < 200) {
+       const x = ix * RUIN_CELL + 10 + ((h >>> 8) % 28), z = iz * RUIN_CELL + 10 + ((h >>> 14) % 28);
+       const home = homeOf(C);
+       const far = (px, pz, d) => (px - x) * (px - x) + (pz - z) * (pz - z) > d * d;
+@@ -276,6 +283,7 @@
+       const g = valleyHeight(C.seed, x, z);
+       h = g + fdiv((h - g) * d, BLEND);
+     }
++    if (d < BLEND && w < 0) h = Math.min(h, slopeCap(x, z));
+     if (h >= ROCK && top === T_GRASS) top = T_STONE;
+     return { h, top, w, d };
+   }
+@@ -347,7 +355,7 @@
+       const hl = homeOf(C).lake;
+       return Math.abs(px - hl.x) <= hl.r + 6 && Math.abs(pz - hl.z) <= hl.r + 6;
+     };
+-    const blocked = (px, pz) => keepDistance(px, pz) < 8 || lakes(px, pz)
++    const blocked = (px, pz) => !inland(px, pz, 8) || inBox(homeOf(C).caveBox, px, pz, 4) || keepDistance(px, pz) < 8 || lakes(px, pz)
+       || ruinsIn(C, px - 10, pz - 10, px + 10, pz + 10).some((R) => Math.abs(px - R.x) <= 10 && Math.abs(pz - R.z) <= 10);
+     points.push([x, y, z, 2]);
+     let stop = false;
+@@ -389,7 +397,7 @@
+     C.caves.set(key, null);
+     const h = hash3(C.cave, ix, iz, 1);
+     let out = null;
+-    if ((h & 255) < 128) {
++    if ((h & 255) < 190) {
+       const x = ix * CAVE_CELL + 6 + ((h >>> 8) % 36), z = iz * CAVE_CELL + 6 + ((h >>> 14) % 36);
+       const home = homeOf(C);
+       const far = (px, pz, d) => (px - x) * (px - x) + (pz - z) * (pz - z) > d * d;
+@@ -436,7 +444,7 @@
+     const home = homeOf(C);
+     const g = home.grove, dgx = x - g[0], dgz = z - g[1];
+     if (dgx * dgx + dgz * dgz < g[2] * g[2]) p = Math.max(p, 200);
+-    if (((k >>> 8) & 255) < p && keepDistance(x, z) > BLEND + 3) {
++    if (((k >>> 8) & 255) < p && inland(x, z, 2) && keepDistance(x, z) > BLEND + 3) {
+       const col = colAt(C, x, z);
+       const th = 4 + ((k >>> 16) % 3);
+       const fir = col.h >= 30 || ((k >>> 20) & 3) === 0;

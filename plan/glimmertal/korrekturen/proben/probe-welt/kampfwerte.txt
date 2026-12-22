@@ -1,0 +1,37 @@
+
+## Ganze Nacht 21:00 an, beide stehen ohne Licht auf der dunklen Wiese
+20261207 ohne Gegenwehr {"touches":12,"falls":2,"kills":0,"seen":8,"sec":204,"kraft":[21,18],"mut":[0,0],"uhr":15640}
+20261207 Schwert {"touches":0,"falls":0,"kills":23,"seen":27,"sec":204,"not_ready":122,"kraft":[38,54],"mut":[5,5],"uhr":16680}
+20261207 Stab {"touches":0,"falls":0,"kills":22,"seen":26,"sec":204,"not_ready":110,"kraft":[20,24],"mut":[5,5],"uhr":16680}
+20261207 Schleuder {"touches":0,"falls":0,"kills":28,"seen":29,"sec":204,"not_ready":154,"kraft":[56,56],"mut":[5,5],"uhr":16680}
+20261207 Laterne {"touches":0,"falls":0,"kills":23,"seen":27,"sec":204,"kraft":[27,42],"mut":[5,5],"uhr":16680}
+20261207 Hand {"touches":0,"falls":0,"kills":17,"seen":21,"sec":204,"not_ready":205,"kraft":[33,37],"mut":[5,5],"uhr":16680}
+5 ohne Gegenwehr {"touches":11,"falls":2,"kills":0,"seen":6,"sec":204,"kraft":[21,15],"mut":[0,0],"uhr":15080}
+5 Schwert {"touches":0,"falls":0,"kills":15,"seen":15,"sec":204,"not_ready":89,"kraft":[24,36],"mut":[5,5],"uhr":16631}
+5 Stab {"touches":0,"falls":0,"kills":15,"seen":15,"sec":204,"not_ready":51,"kraft":[12,18],"mut":[5,5],"uhr":16625}
+5 Schleuder {"touches":0,"falls":0,"kills":15,"seen":15,"sec":204,"kraft":[30,30],"mut":[5,5],"uhr":16526}
+--- ungeübt: Reaktion 0,7 s, 65 % Treffer
+
+## Ganze Nacht 21:00 an, beide stehen ohne Licht auf der dunklen Wiese
+20261207 ohne Gegenwehr {"touches":12,"falls":2,"kills":0,"seen":8,"sec":204,"kraft":[21,18],"mut":[0,0],"uhr":15640}
+20261207 Schwert {"touches":4,"falls":0,"kills":22,"seen":26,"sec":204,"not_ready":29,"kraft":[52,48],"mut":[5,4],"uhr":16680}
+20261207 Stab {"touches":4,"falls":0,"kills":22,"seen":26,"sec":204,"not_ready":35,"kraft":[33,23],"mut":[5,5],"uhr":16680}
+20261207 Schleuder {"touches":0,"falls":0,"kills":27,"seen":29,"sec":204,"not_ready":58,"kraft":[56,54],"mut":[5,5],"uhr":16680}
+20261207 Laterne {"touches":1,"falls":0,"kills":23,"seen":27,"sec":204,"kraft":[36,36],"mut":[5,5],"uhr":16680}
+20261207 Hand {"touches":12,"falls":0,"kills":17,"seen":21,"sec":204,"not_ready":63,"kraft":[57,49],"mut":[1,4],"uhr":16680}
+5 ohne Gegenwehr {"touches":11,"falls":2,"kills":0,"seen":6,"sec":204,"kraft":[21,15],"mut":[0,0],"uhr":15080}
+5 Schwert {"touches":5,"falls":0,"kills":15,"seen":15,"sec":204,"not_ready":42,"kraft":[32,43],"mut":[4,5],"uhr":16669}
+5 Stab {"touches":3,"falls":0,"kills":14,"seen":15,"sec":204,"not_ready":28,"kraft":[24,14],"mut":[4,5],"uhr":16680}
+5 Schleuder {"touches":0,"falls":0,"kills":15,"seen":15,"sec":204,"not_ready":11,"kraft":[32,28],"mut":[5,5],"uhr":16534}
+
+## Berührung durch die Wand: Figur steht 1 Block hinter massiver Steinwand, Schatten von außen
+Wand steht: block.stone Licht in der Figurzelle {"sky":0,"local":0} außen {"sky":15,"local":0}
+Licht false: kleinster Abstand 2.77, Berührung keine
+Wand steht: block.stone Licht in der Figurzelle {"sky":0,"local":12} außen {"sky":15,"local":0}
+Licht true: kleinster Abstand 2.77, Berührung keine
+
+## Schatten verfolgt Figur auf den Hof (Figur läuft mit 60 % Tempo bzw. bleibt am Hofrand stehen)
+sicherer Bereich [{"min":[-16,19,-16],"max":[32,43,32]}]
+Hofmitte [ -2.5, 20, -2.5 ] Berührung nach null s
+Ostrand [ 30.5, 20, 0.5 ] Berührung nach 5.95 s
+Nordrand [ 0.5, 20, -14.5 ] Berührung nach 5.95 s

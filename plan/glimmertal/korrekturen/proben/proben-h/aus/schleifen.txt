@@ -1,0 +1,82 @@
+
+Nur Einkauf, ohne Ruf
+keine
+
+Einkauf mit Ruf
+keine
+
+Einkauf ohne Ruf, Sand/Erde/Stein gegraben
+keine
+
+Rezepte, deren Ergebnis wieder Zutat eines Vorläufers ist:
+
+Aufwertung (nur Rezepte mit verkäuflichem Ergebnis und Zutaten):
+┌─────────┬───────────────────────────┬─────────────┬──────────┬──────────┬─────────────┐
+│ (index) │ Rezept                    │ Zutatenwert │ Ergebnis │ Faktor   │ Station     │
+├─────────┼───────────────────────────┼─────────────┼──────────┼──────────┼─────────────┤
+│ 0       │ 'Kupferbarren'            │ 0           │ 30       │ Infinity │ 'oven'      │
+│ 1       │ 'Eisenbarren'             │ 0           │ 55       │ Infinity │ 'oven'      │
+│ 2       │ 'Glimmerbarren'           │ 0           │ 60       │ Infinity │ 'forge'     │
+│ 3       │ 'Feldsalat mit Ei'        │ 35          │ 60       │ 1.71     │ 'Hand'      │
+│ 4       │ 'Sonnenblumenbrot'        │ 70          │ 120      │ 1.71     │ 'oven'      │
+│ 5       │ 'Kartoffelpuffer'         │ 42          │ 70       │ 1.67     │ 'stove'     │
+│ 6       │ 'Bauernbrot'              │ 36          │ 60       │ 1.67     │ 'oven'      │
+│ 7       │ 'Rübeneintopf'            │ 70          │ 115      │ 1.64     │ 'stove'     │
+│ 8       │ 'Honigkuchen'             │ 73          │ 120      │ 1.64     │ 'oven'      │
+│ 9       │ 'Sonnenkekse'             │ 97          │ 155      │ 1.6      │ 'oven'      │
+│ 10      │ 'Käsebrot'                │ 103         │ 165      │ 1.6      │ 'oven'      │
+│ 11      │ 'Frühlingssalat'          │ 35          │ 55       │ 1.57     │ 'Hand'      │
+│ 12      │ 'Lauchkuchen'             │ 122         │ 190      │ 1.56     │ 'oven'      │
+│ 13      │ 'Ziegenkäse'              │ 56          │ 85       │ 1.52     │ 'barrel'    │
+│ 14      │ 'Mehl'                    │ 12          │ 18       │ 1.5      │ 'workbench' │
+│ 15      │ 'Möhrensuppe'             │ 40          │ 60       │ 1.5      │ 'stove'     │
+│ 16      │ 'Minztee'                 │ 30          │ 45       │ 1.5      │ 'stove'     │
+│ 17      │ 'Möhrensaft'              │ 40          │ 60       │ 1.5      │ 'Hand'      │
+│ 18      │ 'Omelett'                 │ 30          │ 45       │ 1.5      │ 'stove'     │
+│ 19      │ 'Rübensalat'              │ 47          │ 70       │ 1.49     │ 'Hand'      │
+│ 20      │ 'Minzlimonade'            │ 65          │ 95       │ 1.46     │ 'Hand'      │
+│ 21      │ 'Kartoffelgratin'         │ 72          │ 105      │ 1.46     │ 'oven'      │
+│ 22      │ 'Lauchsuppe'              │ 48          │ 70       │ 1.46     │ 'stove'     │
+│ 23      │ 'Ringelblumensuppe'       │ 62          │ 90       │ 1.45     │ 'stove'     │
+│ 24      │ 'Bergmannseintopf'        │ 86          │ 125      │ 1.45     │ 'stove'     │
+│ 25      │ 'Tomatensalat'            │ 45          │ 65       │ 1.44     │ 'Hand'      │
+│ 26      │ 'Bergkäse'                │ 90          │ 130      │ 1.44     │ 'barrel'    │
+│ 27      │ 'Erdbeeren mit Honig'     │ 97          │ 140      │ 1.44     │ 'Hand'      │
+│ 28      │ 'Erdbeermilch'            │ 56          │ 80       │ 1.43     │ 'Hand'      │
+│ 29      │ 'Kohlrouladen'            │ 70          │ 100      │ 1.43     │ 'stove'     │
+│ 30      │ 'Grünkohlsuppe'           │ 70          │ 100      │ 1.43     │ 'stove'     │
+│ 31      │ 'Maissuppe'               │ 74          │ 105      │ 1.42     │ 'stove'     │
+│ 32      │ 'Gemüseeintopf'           │ 102         │ 145      │ 1.42     │ 'stove'     │
+│ 33      │ 'Goldtee'                 │ 71          │ 100      │ 1.41     │ 'stove'     │
+│ 34      │ 'Weizenbrei'              │ 46          │ 65       │ 1.41     │ 'stove'     │
+│ 35      │ 'Heidelbeerpfannkuchen'   │ 64          │ 90       │ 1.41     │ 'stove'     │
+│ 36      │ 'Melonenschale'           │ 110         │ 155      │ 1.41     │ 'Hand'      │
+│ 37      │ 'Glimmermarmelade'        │ 135         │ 190      │ 1.41     │ 'stove'     │
+│ 38      │ 'Laternensuppe'           │ 125         │ 175      │ 1.4      │ 'stove'     │
+│ 39      │ 'Radieschensalat'         │ 43          │ 60       │ 1.4      │ 'Hand'      │
+│ 40      │ 'Rhabarberkuchen'         │ 68          │ 95       │ 1.4      │ 'oven'      │
+│ 41      │ 'Salbeikartoffeln'        │ 50          │ 70       │ 1.4      │ 'stove'     │
+│ 42      │ 'Rosenkohlauflauf'        │ 82          │ 115      │ 1.4      │ 'oven'      │
+│ 43      │ 'Apfelkuchen'             │ 82          │ 115      │ 1.4      │ 'oven'      │
+│ 44      │ 'Kräutertee'              │ 36          │ 50       │ 1.39     │ 'stove'     │
+│ 45      │ 'Grünkohl mit Kartoffeln' │ 54          │ 75       │ 1.39     │ 'stove'     │
+│ 46      │ 'Gefüllte Paprika'        │ 137         │ 190      │ 1.39     │ 'stove'     │
+│ 47      │ 'Zwiebelkuchen'           │ 72          │ 100      │ 1.39     │ 'oven'      │
+│ 48      │ 'Spinatstrudel'           │ 90          │ 125      │ 1.39     │ 'oven'      │
+│ 49      │ 'Birnenkompott'           │ 101         │ 140      │ 1.39     │ 'stove'     │
+│ 50      │ 'Kamillentee'             │ 36          │ 50       │ 1.39     │ 'stove'     │
+│ 51      │ 'Lavendelhonig'           │ 79          │ 110      │ 1.39     │ 'Hand'      │
+│ 52      │ 'Sternenlimonade'         │ 165         │ 230      │ 1.39     │ 'Hand'      │
+│ 53      │ 'Erdbeerkuchen'           │ 80          │ 110      │ 1.38     │ 'oven'      │
+│ 54      │ 'Maisbrot'                │ 98          │ 135      │ 1.38     │ 'oven'      │
+│ 55      │ 'Gurkensalat'             │ 58          │ 80       │ 1.38     │ 'Hand'      │
+│ 56      │ 'Pastinakensuppe'         │ 69          │ 95       │ 1.38     │ 'stove'     │
+│ 57      │ 'Kirschkuchen'            │ 76          │ 105      │ 1.38     │ 'oven'      │
+│ 58      │ 'Mondtee'                 │ 66          │ 90       │ 1.36     │ 'stove'     │
+│ 59      │ 'Erbsensuppe'             │ 48          │ 65       │ 1.35     │ 'stove'     │
+│ 60      │ 'Kürbisbrot'              │ 123         │ 165      │ 1.34     │ 'oven'      │
+│ 61      │ 'Tomatensuppe'            │ 60          │ 80       │ 1.33     │ 'stove'     │
+│ 62      │ 'Honigmilch'              │ 75          │ 100      │ 1.33     │ 'stove'     │
+│ 63      │ 'Sauerkraut'              │ 88          │ 115      │ 1.31     │ 'barrel'    │
+│ 64      │ 'Stoff'                   │ 150         │ 170      │ 1.13     │ 'loom'      │
+└─────────┴───────────────────────────┴─────────────┴──────────┴──────────┴─────────────┘
