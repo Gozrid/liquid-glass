@@ -1,6 +1,6 @@
 # Glimmertal 1.0 · Review vom 22.12.2026
 
-**Zwischenstand.** Offen sind `netz`, `spiel-2` und der Abschluss von `spiel-1`, danach startet `spass`. Zahlen, Themen und Reihenfolge ändern sich noch.
+**Zwischenstand.** Offen sind `spiel-2` und der Abschluss von `spiel-1`, danach startet `spass`. Zahlen, Themen und Reihenfolge ändern sich noch.
 
 Dies ist das Gesamtdokument. Es fasst die Bereichsberichte zusammen, führt Doppeltes unter einem Thema zusammen und verweist je Befund auf Schritte, Fundstelle und Beleg. Geprüft ist `main` ab `2d88dda` (Store 1.0, Protokoll 9, Inhaltsstand 5). Alle Zeilenangaben gelten für diesen Stand, also vor dem Merge des Vollbildmodus (1.0.1). Am Spielcode wurde nichts geändert.
 
@@ -8,14 +8,14 @@ Dies ist das Gesamtdokument. Es fasst die Bereichsberichte zusammen, führt Dopp
 
 ## Gesamturteil, vorläufig
 
-Die Technik trägt: Regeln, Welterzeugung, Licht und Speicherkern hielten Tausende zufällige Schritte aus, und bisher gibt es keinen kritischen Befund. Hof und Dorf machen den Durchspielern Spaß. Zurück bleibt die Geschichte: wenig Text, kaum Figuren in den Kapiteln, Rätsel als Knöpfe im Tagebuch, Wächter nach zwei Klicks besiegt. Dazu erklärt das Spiel seine Bedienung nicht. Auf dem iPad sind Ton und dauerhafter Speicher die größten offenen Risiken.
+Die Technik trägt: Regeln, Abgleich, Welterzeugung, Licht und Speicherkern hielten Tausende zufällige Schritte aus. Es gibt einen kritischen Befund: Über zwei Internetanschlüsse kommt nach der Nachstellung kaum eine Verbindung zustande ([NETZ-01](netz/BERICHT.md#netz-01--über-zwei-internetanschlüsse-verfällt-der-antwortcode-nach-rund-15-sekunden)). Hof und Dorf machen den Durchspielern Spaß. Zurück bleibt die Geschichte: wenig Text, kaum Figuren in den Kapiteln, Rätsel als Knöpfe im Tagebuch, Wächter nach zwei Klicks besiegt. Dazu erklärt das Spiel seine Bedienung nicht. Auf dem iPad sind Ton und dauerhafter Speicher die größten offenen Risiken.
 
 ## Zahlen
 
 <!-- zahlen -->
 | Bereich | kritisch | hoch | mittel | niedrig | Bericht |
 | --- | --- | --- | --- | --- | --- |
-| netz | – | – | – | – | läuft noch |
+| netz | 1 | 2 | 4 | 5 | [netz](netz/BERICHT.md) |
 | speicher | 0 | 3 | 6 | 5 | [speicher](speicher/BERICHT.md) |
 | hof | 0 | 2 | 7 | 6 | [hof](hof/BERICHT.md) |
 | geschichte | 0 | 7 | 13 | 5 | [geschichte](geschichte/BERICHT.md) |
@@ -26,12 +26,20 @@ Die Technik trägt: Regeln, Welterzeugung, Licht und Speicherkern hielten Tausen
 | spiel-1 | 0 | 10 | 7 | 4 | [spiel-1](spiel-1/BERICHT.md) |
 | spiel-2 | – | – | – | – | läuft noch |
 | spass | – | – | – | – | läuft noch |
-| **Summe, mit Doppelten** | **0** | **35** | **59** | **41** | |
+| **Summe, mit Doppelten** | **1** | **37** | **63** | **46** | |
 <!-- /zahlen -->
 
 ## Themen
 
 Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfolge ist vorläufig.
+
+### 0 · Verbindung
+
+- Über zwei Internetanschlüsse verfällt der Antwortcode nach 11 bis 15 Sekunden: [NETZ-01](netz/BERICHT.md#netz-01--über-zwei-internetanschlüsse-verfällt-der-antwortcode-nach-rund-15-sekunden)
+- Wechselt die Gastgeberin den Tab, friert die Welt des Gasts ohne Hinweis ein: [NETZ-02](netz/BERICHT.md#netz-02--wechselt-die-gastgeberin-den-tab-friert-die-welt-des-gasts-ohne-hinweis-ein)
+- „Gemeinsam sichern“ meldet abweichende Stände, obwohl alles stimmt: [NETZ-03](netz/BERICHT.md#netz-03--gemeinsam-sichern-meldet-verschiedene-stände-wenn-der-gast-dabei-weiterarbeitet)
+- Kurze Aussetzer kosten zwei neue Codes, ein gescheiterter Aufbau hat keinen Knopf: [NETZ-04](netz/BERICHT.md#netz-04--ein-aussetzer-ab-sieben-sekunden-kostet-zwei-neue-codes-obwohl-sich-die-verbindung-selbst-erholt), [NETZ-05](netz/BERICHT.md#netz-05--scheitert-der-aufbau-der-partie-bleibt-der-gast-ohne-ausweg-bei-spielstände-werden-abgeglichen), [SPEI-07](speicher/BERICHT.md#spei-07--scheitert-der-aufbau-der-partie-bleiben-beide-bei-spielstände-werden-abgeglichen-ohne-knopf-hängen)
+- Fehlt ein direkter Weg, rät die Lobby endlos zu neuen Einladungen: [NETZ-07](netz/BERICHT.md#netz-07--fehlt-ein-weg-ins-internet-rät-die-lobby-endlos-zu-neuen-einladungen)
 
 ### 1 · Spielstand und iPad
 
@@ -91,6 +99,7 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 
 | Befund | Ergebnis |
 | --- | --- |
+| [NETZ-01](netz/BERICHT.md#netz-01--über-zwei-internetanschlüsse-verfällt-der-antwortcode-nach-rund-15-sekunden) | am Code bestätigt: `net/peer.js:153-154` beendet beim Gast jeden Versuch mit `failed`, die eigene Wartefrist greift nicht mehr. Skript und Ausgaben der Nachstellung sind schlüssig. An zwei echten Anschlüssen ungeprüft |
 | [HOF-01](hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle) | bestätigt: ein Stamm für 8 Münzen, sechs Planken an der Werkbank, zwei Stäbe zu je 20 (`content/recipes.js`, `content/creatures.js`) |
 | [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü) | bestätigt: allgemeiner Text für `locked` in `ui/hud.js:136` |
 | [GESCH-15](geschichte/BERICHT.md#gesch-15--unter-verlauf-und-wo-waren-wir-steht-das-wort-null) | bestätigt: `replaceChildren` erhält `null`, solange der Abspann nicht gelaufen ist (`ui/journal.js`) |
@@ -107,10 +116,18 @@ Die übrigen kritischen und hohen Befunde folgen, wenn alle Berichte vorliegen. 
 Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2026-12-22/register.py`. Das Programm prüft auch alle Verweise.
 
 <!-- register -->
-### hoch (35)
+### kritisch (1)
 
 | Befund | Aussage |
 | --- | --- |
+| [NETZ-01](netz/BERICHT.md#netz-01--über-zwei-internetanschlüsse-verfällt-der-antwortcode-nach-rund-15-sekunden) | Über zwei Internetanschlüsse verfällt der Antwortcode nach rund 15 Sekunden |
+
+### hoch (37)
+
+| Befund | Aussage |
+| --- | --- |
+| [NETZ-02](netz/BERICHT.md#netz-02--wechselt-die-gastgeberin-den-tab-friert-die-welt-des-gasts-ohne-hinweis-ein) | Wechselt die Gastgeberin den Tab, friert die Welt des Gasts ohne Hinweis ein |
+| [NETZ-03](netz/BERICHT.md#netz-03--gemeinsam-sichern-meldet-verschiedene-stände-wenn-der-gast-dabei-weiterarbeitet) | „Gemeinsam sichern“ meldet verschiedene Stände, wenn der Gast dabei weiterarbeitet |
 | [SPEI-01](speicher/BERICHT.md#spei-01--trennt-der-browser-die-datenbank-sichert-das-gerät-bis-zum-neuladen-nichts-mehr-und-die-weltliste-verschwindet) | Trennt der Browser die Datenbank, sichert das Gerät bis zum Neuladen nichts mehr und die Weltliste verschwindet |
 | [SPEI-02](speicher/BERICHT.md#spei-02--glimmertal-bittet-nie-um-dauerhaften-speicher-safari-kann-die-welten-nach-einer-spielpause-löschen) | Glimmertal bittet nie um dauerhaften Speicher, Safari kann die Welten nach einer Spielpause löschen |
 | [SPEI-03](speicher/BERICHT.md#spei-03--auf-beiden-geräten-gesichert-stimmt-nicht-wenn-ein-gerät-keinen-dauerhaften-speicher-hat) | „Auf beiden Geräten gesichert“ stimmt nicht, wenn ein Gerät keinen dauerhaften Speicher hat |
@@ -147,10 +164,14 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP1-15](spiel-1/BERICHT.md#sp1-15--die-leute-die-uns-losschicken-wissen-nichts-davon) | Die Leute, die uns losschicken, wissen nichts davon |
 | [SP1-19](spiel-1/BERICHT.md#sp1-19--das-finale-verlangt-zwei-stoff-und-sagt-nicht-woher) | Das Finale verlangt zwei Stoff und sagt nicht, woher |
 
-### mittel (59)
+### mittel (63)
 
 | Befund | Aussage |
 | --- | --- |
+| [NETZ-04](netz/BERICHT.md#netz-04--ein-aussetzer-ab-sieben-sekunden-kostet-zwei-neue-codes-obwohl-sich-die-verbindung-selbst-erholt) | Ein Aussetzer ab sieben Sekunden kostet zwei neue Codes, obwohl sich die Verbindung selbst erholt |
+| [NETZ-05](netz/BERICHT.md#netz-05--scheitert-der-aufbau-der-partie-bleibt-der-gast-ohne-ausweg-bei-spielstände-werden-abgeglichen) | Scheitert der Aufbau der Partie, bleibt der Gast ohne Ausweg bei „Spielstände werden abgeglichen“ |
+| [NETZ-06](netz/BERICHT.md#netz-06--die-figur-des-gasts-reagiert-spürbar-später-als-die-der-gastgeberin) | Die Figur des Gasts reagiert spürbar später als die der Gastgeberin |
+| [NETZ-07](netz/BERICHT.md#netz-07--fehlt-ein-weg-ins-internet-rät-die-lobby-endlos-zu-neuen-einladungen) | Fehlt ein Weg ins Internet, rät die Lobby endlos zu neuen Einladungen |
 | [SPEI-04](speicher/BERICHT.md#spei-04--bei-vollem-speicher-verschwindet-die-fehleranzeige-sofort-wieder) | Bei vollem Speicher verschwindet die Fehleranzeige sofort wieder |
 | [SPEI-05](speicher/BERICHT.md#spei-05--öffnet-ein-zweiter-tab-dieselbe-welt-sichert-der-spielende-tab-nie-wieder-der-rat-dazu-hilft-nicht) | Öffnet ein zweiter Tab dieselbe Welt, sichert der spielende Tab nie wieder, der Rat dazu hilft nicht |
 | [SPEI-06](speicher/BERICHT.md#spei-06--eine-welt-aus-der-datei-zurückholen-heißt-erst-löschen-danach-können-die-figuren-dauerhaft-vertauscht-sein) | Eine Welt aus der Datei zurückholen heißt erst löschen, danach können die Figuren dauerhaft vertauscht sein |
@@ -211,10 +232,15 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP1-18](spiel-1/BERICHT.md#sp1-18--in-engen-räumen-füllt-die-andere-figur-das-ganze-bild) | In engen Räumen füllt die andere Figur das ganze Bild |
 | [SP1-21](spiel-1/BERICHT.md#sp1-21--der-figuren-editor-wird-nie-angeboten) | Der Figuren-Editor wird nie angeboten |
 
-### niedrig (41)
+### niedrig (46)
 
 | Befund | Aussage |
 | --- | --- |
+| [NETZ-08](netz/BERICHT.md#netz-08--trifft-beim-schreiben-eine-weitere-revision-ein-verwirft-der-speicher-den-verlauf-der-welt) | Trifft beim Schreiben eine weitere Revision ein, verwirft der Speicher den Verlauf der Welt |
+| [NETZ-09](netz/BERICHT.md#netz-09--einladung-und-antwort-haben-verschiedene-fristen) | Einladung und Antwort haben verschiedene Fristen |
+| [NETZ-10](netz/BERICHT.md#netz-10--der-gast-wird-aufgefordert-eine-einladung-zu-erstellen) | Der Gast wird aufgefordert, eine Einladung zu erstellen |
+| [NETZ-11](netz/BERICHT.md#netz-11--absichtliches-verlassen-sieht-für-die-andere-wie-eine-störung-aus) | Absichtliches Verlassen sieht für die andere wie eine Störung aus |
+| [NETZ-12](netz/BERICHT.md#netz-12--ab-dem-fünften-schnellen-wunsch-gehen-eingaben-des-gasts-still-verloren) | Ab dem fünften schnellen Wunsch gehen Eingaben des Gasts still verloren |
 | [SPEI-10](speicher/BERICHT.md#spei-10--bei-zwei-verschiedenen-ständen-steht-zur-wahl-nur-eine-revisionsnummer) | Bei zwei verschiedenen Ständen steht zur Wahl nur eine Revisionsnummer |
 | [SPEI-11](speicher/BERICHT.md#spei-11--ein-datensatz-mit-der-sammlung-__proto__-verändert-die-ganze-seite) | Ein Datensatz mit der Sammlung `__proto__` verändert die ganze Seite |
 | [SPEI-12](speicher/BERICHT.md#spei-12--weltdateien-mit-unmöglichen-werten-werden-angenommen) | Weltdateien mit unmöglichen Werten werden angenommen |
