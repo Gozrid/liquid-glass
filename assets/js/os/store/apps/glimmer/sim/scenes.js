@@ -1,6 +1,6 @@
 // scenes.js — Glimmertal: Auslöser, Zustimmungen und Gedächtnis der Szenen. Vertrag: technik.md 17.8.
 //
-// Rein: kein DOM, kein Zufall, keine Wanduhr. Die Gastgeberin fragt dueScene nach jeder Revision und sendet die Aktionen. Alles Weitere sind
+// Rein: kein DOM, kein Zufall, keine Wanduhr. Die Gastgeberin fragt due nach jeder Revision und sendet die Aktionen. Alles Weitere sind
 // Regeln wie jede andere Aktion: eine Revision, ein Eintrag im Journal, derselbe Stand auf beiden Geräten. Deshalb übersteht eine laufende
 // Szene Neuladen, Verbindungsabbruch und den Wechsel der Gastgeberin. Szenen ändern weder Blöcke noch Inventar noch Kapitel. Einzige Wirkung
 // auf den Spielstand ist der Ortswechsel vor der Szene (Ergebnisfeld move).
@@ -32,13 +32,14 @@ import { clockFor, dayLengthOf } from './clock.js';
 import { travelCells } from './story.js';
 import { villageFestival } from './village.js';
 import { mapGrid, seenOf, isSeen } from './map.js';
-import { PLAYERS, isStop, nextBeat, whenHolds } from '../scene/format.js';
+import { PLAYERS, beatHolds, isStop, nextBeat, whenHolds } from '../scene/format.js';
 import { SIDE_END } from '../content/people/index.js';
 
 export const FAR = 24;                    // Blöcke zum Szenenort, ab denen eine Figur versetzt wird
+export const CLOSE = 2.5;                 // dasselbe für Szenen mit Entscheidung
 export const FRESH = 1200;                // Schritte (eine Minute), in denen eine Welt als neu gilt
 export const HUG_REST = 24;               // Schritte nach dem gemeinsamen Umarmen, bis dessen Szene beginnt
-const FEST_NEAR = 9, NEAR = 14;
+const FEST_NEAR = 9;
 const deny = (reason) => ({ reject: reason });
 const put = (collection, id, value) => ({ collection, id, value });
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -112,7 +113,9 @@ export function createSceneRules({ scenes, anchor, places }) {
     for (const id of order) { const c = scene.cast[id].at !== undefined ? cell(scene.cast[id].at) : null; if (c) return c; }
     return null;
   }
-  const farFrom = (scene, state, who) => { const c = spotOf(scene); return c ? who.filter((id) => dist(state.actors[id].pos, [c[0] + 0.5, c[1], c[2] + 0.5]) > FAR) : []; };
+  // Eine Entscheidung sendet eine echte Kapitelaktion, dafür stehen beide wirklich am Ziel ihres Schritts
+  const reachOf = (scene, records) => (scene.beats.some((b) => b.choice && beatHolds(b, records)) ? CLOSE : FAR);
+  const farFrom = (scene, state, who) => { const c = spotOf(scene), limit = reachOf(scene, state.records); return c ? who.filter((id) => dist(state.actors[id].pos, [c[0] + 0.5, c[1], c[2] + 0.5]) > limit) : []; };
   const whoOk = (ctx, who) => Array.isArray(who) && who.length >= 1 && who.length <= 2 && new Set(who).size === who.length && who.every((id) => Object.hasOwn(ctx.state.actors, id));
   const begin = (ctx, scene, run, beat, who) => ({ id: scene.id, run, beat, who: [...who].sort(), far: farFrom(scene, ctx.state, who).length > 0, moved: false, open: false, dark: [], there: [], next: [], skip: [] });
   /** Prüft Szene, Nummer und Teilnahme. → { m, scene } oder { reject } */

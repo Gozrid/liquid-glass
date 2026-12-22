@@ -37,7 +37,7 @@
 //   createMusic({ context?, timers? }) → music
 //     context   wie bei createSounds: AudioContext, OfflineAudioContext, Ersatz oder Funktion, die ihn liefert; erst in resume() benutzt
 //     timers    Vorgabe true außer bei OfflineAudioContext: plant alle 250 ms nach. Ohne timers plant pump() von Hand.
-//   music.resume() → boolean · music.setVolume(0…1) · music.dispose()
+//   music.resume() → boolean · music.setVolume(0…1) · music.duck(0…1) leiser unter Sprache · music.dispose()
 //   music.setScene({ place, season, weather, night } oder null)     null blendet aus. Neuer Ort oder neue Jahreszeit: neues Stück,
 //                                     das alte blendet in FADE aus, das neue ein. Nur Wetter oder Nacht: Stimmung gleitet in FADE.
 //   music.pump(ahead = 1.5) → Zahl geplanter Töne      plant bis currentTime + ahead (für OfflineAudioContext vor startRendering)
@@ -434,7 +434,7 @@ const sameScene = (a, b) => (!a && !b) || (a && b && a.place === b.place && a.se
 
 export function createMusic({ context = null, timers } = {}) {
   let ctx = null, own = false, master = null, running = false, disposed = false, timer = null;
-  let volume = 1, scene = null, piece = null, fading = [], notes = [];
+  let volume = 1, ducked = 1, scene = null, piece = null, fading = [], notes = [];
   let phrases = 0, scheduled = 0, skipped = 0, changes = 0;
   const buffers = new Map();
   const now = () => ctx?.currentTime ?? 0;
@@ -595,7 +595,7 @@ export function createMusic({ context = null, timers } = {}) {
       }
     }
     master = ctx.createGain();
-    master.gain.value = volume;
+    master.gain.value = volume * ducked;
     master.connect(ctx.destination);
     if (ctx.state === 'suspended' && !isOffline(ctx) && typeof ctx.resume === 'function') {
       try { const r = ctx.resume(); r?.catch?.(() => {}); } catch { /* egal */ }
@@ -610,7 +610,15 @@ export function createMusic({ context = null, timers } = {}) {
 
   function setVolume(v) {
     volume = clamp01(v);
-    if (master) { const t = now(); master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(volume, t, 0.05); }
+    if (master) { const t = now(); master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(volume * ducked, t, 0.05); }
+  }
+  /** Leiser unter Sprache (Szenen, technik.md 17.7): 1 volle Lautstärke, 0.35 deutlich leiser. Gleitet weich, die Einstellung bleibt. */
+  function duck(k) {
+    const next = clamp01(k);
+    if (next === ducked) return;
+    const down = next < ducked;
+    ducked = next;
+    if (master) { const t = now(); master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(volume * ducked, t, down ? 0.12 : 0.45); }
   }
 
   function stats() {
@@ -621,7 +629,7 @@ export function createMusic({ context = null, timers } = {}) {
       voices: running ? notes.filter((n) => n.start <= t && n.end > t).length : 0,
       piece: piece ? { seed: piece.seed, place: scene.place, season: scene.season, root: piece.style.root, bpm: piece.style.bpm, lead: piece.style.lead, pad: piece.style.pad ?? 'pad' } : null,
       mood: piece ? { ...piece.mood } : null,
-      phrases, scheduled, skipped, changes, fading: fading.filter((f) => f.until > t).length, volume, max: MAX_VOICES,
+      phrases, scheduled, skipped, changes, fading: fading.filter((f) => f.until > t).length, volume, ducked, max: MAX_VOICES,
     };
   }
 
@@ -640,5 +648,5 @@ export function createMusic({ context = null, timers } = {}) {
     buffers.clear();
   }
 
-  return { resume, setScene, setVolume, pump, stats, dispose };
+  return { resume, setScene, setVolume, duck, pump, stats, dispose };
 }

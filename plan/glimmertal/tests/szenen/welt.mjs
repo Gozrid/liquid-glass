@@ -1,0 +1,159 @@
+// welt.mjs — baut zu jeder Szene eine Welt, in der ihr Auslöser gerade gilt. Rein, ohne Browser. Vertrag: technik.md 17.10.
+//
+// sceneWorld(szene, { peaceful = true, day = 3, hour = 10, names }) → Checkpoint
+//   Die Welt kennt alle Szenen (scene.meta.known) und hat alles vor dem Auslöser hinter sich. Ältere Szenen stehen als 'alt' im Gedächtnis,
+//   die gesuchte fehlt dort noch. Öffnet eine Partie diese Welt, beginnt die Szene also von selbst über ihren echten Auslöser:
+//     chapter+step   alle Schritte bis dahin erledigt samt ihren Folgen (Brücke gebaut, Tor offen, Gabe da), beide stehen an der Marke
+//     world          frische Welt, Uhr auf dem ersten Schritt
+//     region         beide stehen am ersten Anker des Gebiets (eingang, spawn.1 …), das Kapitel davor ist fertig
+//     scene          Auslöser der Vorgängerin erledigt, die Vorgängerin selbst schon gesehen
+//     festival       Festtag nach dem Finale, beide auf dem Marktplatz
+//     side           Nebengeschichte abgeschlossen, beide bei der Person
+//     hug            zwei Schritte vor der Umarmung: Die Prüfung sendet sie selbst (gesture.show)
+// playedWorld(chapterId, stepId, opts) → Checkpoint   Stand direkt nach diesem Schritt, ohne Szenen
+// open(checkpoint) → { blocks, world, setting, anchors, anchor, village, sim, ids }   Welt zum Rechnen in Node
+
+import { mod } from '../lib.mjs';
+
+const load = (file) => import(mod(`glimmer/${file}`));
+const { WORLD, STORY_CHAPTERS, blockTable, storyWorld } = await load('content/catalog.js');
+const { newWorld } = await load('state.js');
+const { createWorld } = await load('world/chunks.js');
+const { BODY, moveBody, raycast } = await load('world/collision.js');
+const { createSimulation, baseRules } = await load('sim/actions.js');
+const { withStory, travelCells } = await load('sim/story.js');
+const { createVillage, villageRules, villageFestival } = await load('sim/village.js');
+const { tickAt } = await load('sim/clock.js');
+const { SIDE_END, sideStoryOf } = await load('content/people/index.js');
+const { settingOf } = await load('scene/setting.js');
+const { allScenes } = await load('scene/list.js');
+const { createSceneRules } = await load('sim/scenes.js');
+const { DEFAULT_LOOKS } = await load('content/looks.js');
+const { hashState } = await load('state.js');
+
+const MAIN = ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor', 'finale'];
+const clone = (v) => JSON.parse(JSON.stringify(v));
+
+export function open(checkpoint, { scenes = allScenes() } = {}) {
+  const blocks = blockTable(), setting = settingOf(checkpoint);
+  const world = createWorld({ meta: checkpoint, places: setting.places, blocks, edits: checkpoint.blockEdits });
+  const { list, anchor } = setting.anchorsOf(world);
+  const village = createVillage({ world, places: setting.places });
+  const scene = createSceneRules({ scenes, anchor, places: setting.places });
+  const sim = createSimulation({ world, state: checkpoint, physics: { BODY, moveBody, raycast }, blocks, config: { ...WORLD.config, village },
+    rules: withStory({ ...baseRules, ...villageRules, ...scene.rules, 'pruefung.setzen': (ctx, { payload }) => payload }, STORY_CHAPTERS, { anchor }) });
+  return { blocks, world, setting, anchors: list, anchor, village, scene, sim, ids: Object.keys(checkpoint.actors).sort((a, b) => checkpoint.actors[a].slot - checkpoint.actors[b].slot) };
+}
+
+/** Folgen eines erledigten Schritts, wie sim/story.js sie bucht: Blöcke und Gaben. */
+function effects(w, chapter, step) {
+  const mark = step.mark ? w.anchor(step.mark.placeId, step.mark.anchorId) : null, blocks = [], records = [];
+  for (const e of step.then ?? []) {
+    if (e.op === 'grant') records.push({ collection: 'ability', id: e.abilityId, value: { from: chapter.id } });
+    if (!mark || !e.offsets) continue;
+    for (const o of e.offsets) {
+      const pos = o.map((v, i) => v + mark[i]), was = w.world.getBlock(...pos);
+      if (e.op === 'openPassage' && was === e.blockId) blocks.push({ pos, blockId: 'block.air' });
+      if (e.op === 'swap' && was === e.blockId) blocks.push({ pos, blockId: e.to });
+      if (e.op === 'bridge' && was === 'block.air') blocks.push({ pos, blockId: e.blockId });
+    }
+  }
+  return { blocks, records };
+}
+
+function base({ day, hour, names, peaceful, seed }) {
+  const looks = clone(DEFAULT_LOOKS);
+  for (const [slot, name] of Object.entries(names)) looks[slot].name = name;
+  const state = newWorld({ generator: WORLD.storyGenerator, bounds: WORLD.bounds, ...storyWorld(), seed, name: 'Szenenprobe', looks, tick: tickAt(day, hour) });
+  state.records.storySettings = { main: { peaceful } };
+  for (const key of ['calendar', 'farmday', 'tradeday']) state.records[key] = { main: { day } };
+  return state;
+}
+let counter = 0;
+function put(w, out) {
+  const r = w.sim.submitAction({ actorId: w.ids[0], actionId: ++counter, kind: 'pruefung.setzen', payload: { flush: true, ...out } });
+  if (!r.result.accepted) throw new Error(`Prüfwelt: ${r.result.reason}`);
+}
+/** Beide Figuren an eine Zelle stellen, mit Platz für zwei. */
+function stand(w, cell) {
+  const cells = travelCells((p) => w.world.getBlock(...p), w.blocks, cell, 2);
+  if (!cells) throw new Error(`Kein Platz für zwei an ${cell}`);
+  put(w, { move: Object.fromEntries(w.ids.map((id, i) => [id, [cells[i][0] + 0.5, cells[i][1], cells[i][2] + 0.5]])) });
+}
+
+/** Alle Schritte bis einschließlich stepId erledigen. */
+function play(w, chapterId, stepId) {
+  const order = chapterId === 'folgejahr' ? [...MAIN, 'folgejahr'] : MAIN.slice(0, MAIN.indexOf(chapterId) + 1);
+  let last = null;
+  for (const id of order) {
+    const chapter = STORY_CHAPTERS[id], done = [];
+    for (const step of chapter.steps) {
+      if (step.next === null) break;
+      done.push(step.id);
+      const fx = effects(w, chapter, step);
+      put(w, { blocks: fx.blocks, records: [...fx.records, { collection: 'story', id, value: { step: step.next, done: [...done] } }] });
+      if (step.mark) last = step.mark;
+      if (id === chapterId && step.id === stepId) return last;
+    }
+  }
+  return last;
+}
+const finishAll = (w, until = 'finale') => { const c = STORY_CHAPTERS[until]; return play(w, until, c.steps.at(-2)?.id); };
+/** Vorgängerkapitel eines Gebiets. */
+const before = { altwald: 'prolog', spiegelsee: 'altwald', kammgebirge: 'spiegelsee', daemmermoor: 'kammgebirge', himmelsinseln: 'daemmermoor' };
+
+export function playedWorld(chapterId, stepId, { peaceful = true, day = 3, hour = 10, seed = 20261223, names = { 1: 'Ada', 2: 'Bo' } } = {}) {
+  const w = open(base({ day, hour, names, peaceful, seed }));
+  const mark = chapterId ? play(w, chapterId, stepId) : null, cell = mark && w.anchor(mark.placeId, mark.anchorId);
+  if (cell) stand(w, cell);
+  return clone(w.sim.readState());
+}
+
+export function sceneWorld(scene, { scenes = allScenes([scene]), peaceful = true, day = 3, hour = 10, seed = 20261223, names = { 1: 'Ada', 2: 'Bo' } } = {}) {
+  const byId = new Map(scenes.map((s) => [s.id, s]));
+  let root = scene;
+  const seen = [];
+  while (root.after.scene) { seen.push(root.after.scene); root = byId.get(root.after.scene); if (!root) throw new Error(`Vorgängerin ${seen.at(-1)} fehlt`); }
+  const a = root.after;
+  if (a.world) { day = 1; hour = 6; }
+  const state = base({ day, hour, names, peaceful, seed });
+  if (a.world) state.clock.tick = 0;
+  let w = open(state, { scenes });
+  const at = (placeId, id) => w.anchor(placeId, id);
+  if (a.chapter) { const m = play(w, a.chapter, a.step), cell = m && at(m.placeId, m.anchorId); if (cell) stand(w, cell); }
+  if (a.region) {
+    if (before[a.region]) finishAll(w, before[a.region]);
+    const list = w.anchors.filter((x) => x.placeId === a.region);
+    const cell = (list.find((x) => x.id === 'eingang') ?? list.find((x) => x.id === 'spawn.1') ?? list.find((x) => x.id === 'story-stein') ?? list[0]).pos;
+    stand(w, a.region === 'himmelsinseln' ? at('himmelsinseln', 'korb-inseln') ?? cell : cell);
+  }
+  if (a.festival || a.side) finishAll(w);
+  if (a.festival) {
+    // erster Festtag dieser Jahreszeit, zur Festzeit
+    let tick = null;
+    for (let d = 1; d <= 60 && tick === null; d += 1) for (const h of [18, 19, 17, 20, 12]) { const t = tickAt(d, h), f = villageFestival(t, w.sim.readState().records); if (f?.after && f.season === a.festival) { tick = t; day = d; break; } }
+    if (tick === null) throw new Error(`Kein Fest im ${a.festival} gefunden`);
+    const next = clone(w.sim.readState());
+    next.clock.tick = tick;
+    for (const key of ['calendar', 'farmday', 'tradeday']) next.records[key] = { main: { day } };
+    w = open(next, { scenes });
+    stand(w, w.village.marketAt());
+  }
+  if (a.side) {
+    const story = sideStoryOf(a.side);
+    put(w, { records: [{ collection: 'sideStory', id: a.side, value: { step: SIDE_END, done: story.steps.map((s) => s.id), reward: { ...story.reward, by: w.ids[0], day } } }] });
+    const person = w.village.personAt(a.side, w.sim.readState().clock.tick, w.sim.readState().records);
+    stand(w, person ? person.pos.map(Math.floor) : at('lindhain', 'market'));
+  }
+  const out = clone(w.sim.readState());
+  // Alles andere, was schon gilt, ist alt. Die Vorgängerinnen sind gespielt, die gesuchte Szene steht noch aus.
+  const records = out.records, view = { ...out, bounds: out.bounds };
+  records.sceneSeen = {};
+  for (const s of scenes) if (s.id !== scene.id && !seen.includes(s.id) && (w.scene.holds(s, view, w.village) || w.scene.past(s, view, records.sceneSeen))) records.sceneSeen[s.id] = { day, how: 'alt' };
+  for (const id of seen) records.sceneSeen[id] = { day, how: 'gespielt' };
+  records.scene = { meta: { run: 0, known: scenes.map((s) => s.id).sort() } };
+  out.lastActions = {};
+  out.rev = 0;
+  return out;
+}
+export { hashState };

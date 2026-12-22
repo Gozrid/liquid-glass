@@ -1,4 +1,4 @@
-// cast.js — Glimmertal: Figuren einer Szene: Stellen, Standplätze, Laufwege, Blickrichtungen und Gesten. Vertrag: technik.md 17.5.
+// cast.js — Glimmertal: Figuren einer Szene: Standplätze, Laufwege und Blickrichtungen. Vertrag: technik.md 17.5.
 //
 // Rein: kein DOM, keine Uhr. Die Welt kommt als env.world (getIndex, blocks, bounds). Figuren stehen nur im Bild anders, der Spielstand
 // bleibt unberührt.
@@ -6,9 +6,8 @@
 // standAt(world, [x,y,z]) → [x,y,z]            nächster Standplatz über und unter dem Punkt (Füße auf festem Boden, zwei Zellen frei)
 // findPath(world, from, to, max?) → [[x,y,z]…] oder null     Weg über den Boden: acht Richtungen, eine Stufe hoch, zwei hinab, nie
 //                                              durch Wände, Ecken oder Wasser. Anfang und Ende sind die genauen Punkte.
-// pathOf(points) → { points, dist, length }    Weg mit Längen · pathAt(path, s) → { pos, yaw }     Stelle nach s Blöcken
-// createFigures(szene, env) → Startzustand { [id]: Figur }
-// figuresAt(tracks, t, pointAt) …              siehe timeline.js
+// pathOf(points) → { points, dist, length }    Weg mit Längen · pathAt(path, s) → [x,y,z]     Stelle nach s Blöcken
+// curveOf(points) → Weg als weiche Kurve (Flug, Kamera) · pathYaw(path, s) → Laufrichtung oder null
 // yawTo(from, to) · turn(a, b) kürzester Winkel · smooth(x)
 
 const EPS = 1e-6;

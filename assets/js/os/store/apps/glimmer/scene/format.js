@@ -292,7 +292,7 @@ export function validateScene(scene, refs = {}) {
       fields(l, ['at', 'radius', 'strength', 'start', 'time'], q); spot(l.at, `${q}.at`); number(l.radius, `${q}.radius`, 1, 24); number(l.strength, `${q}.strength`, 0, 1); seconds(l.time, `${q}.time`); seconds(l.start, `${q}.start`);
     }
     if (b.thread !== undefined) for (const [id, v] of figures(b.thread, `${p}.thread`)) if (v !== null) spot(v, `${p}.thread.${id}`);
-    for (const [k, v] of listOf(b.beacon).entries()) if (!(Array.isArray(b.beacon) && k === 1 && isVec(v))) { if (Array.isArray(b.beacon) && isVec(b.beacon[1])) spot(b.beacon, `${p}.beacon`); else spot(v, `${p}.beacon`); }
+    if (b.beacon !== undefined && b.beacon !== null) spot(b.beacon, `${p}.beacon`);
     for (const [k, v] of listOf(b.particles).entries()) {
       const q = Array.isArray(b.particles) ? `${p}.particles[${k}]` : `${p}.particles`;
       if (!isObj(v)) { bad(q, 'not_object', '{ kind, at } erwartet'); continue; }

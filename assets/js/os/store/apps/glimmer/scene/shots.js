@@ -15,7 +15,7 @@
 //
 // Freie Sicht: Verdeckt ein Block das Motiv, prüft jede Gesprächseinstellung erst die andere Seite, dann eine höhere Stelle und rückt sonst
 // heran. Einstellungen mit festen Stellen rücken heran, wenn sie auf eine Figur blicken. Das Auge steckt nie in einem Block. free: true
-// schaltet das Heranrücken für eine Einstellung ab.
+// schaltet das Heranrücken für eine Einstellung ab. Umkreisen sucht vorher einen freien Bogen.
 
 import { curveOf, pathAt, smooth, turn } from './cast.js';
 
@@ -202,24 +202,46 @@ const FIXED = {
     if (!f) return null;
     return { eye: add(f.pos, shot.offset ?? [2.5, 2.4, 4.5]), target: shot.look !== undefined ? now.look(shot.look) : [f.pos[0], f.pos[1] + f.height * 0.7, f.pos[2]] };
   },
-  umkreisen(shot, u, now, env) {
+  umkreisen(shot, u, now, env, { swing = 0, up = 0 } = {}) {
     const time = shotTime(shot), angle = (shot.angle ?? 90) * DEG;
     const k = env.reduced ? 0.5 : easeOf(shot.ease ?? 'sanft', time > 0 ? u / time : 1);
     const target = now.look(shot.look ?? shot.around), mid = now.point(shot.around);
-    const first = typeof shot.around === 'string' ? shot.around : shot.around[0], f = typeof first === 'string' ? env.settled.fig(first) : null;
-    const wide = env.aspect < PORTRAIT ? 1.3 : 1;
-    const dist = (shot.distance ?? (f ? 3.6 * (f.height / 1.8) : 9)) * wide;
+    const ids = [].concat(shot.around).filter((v) => typeof v === 'string'), figs = ids.map((id) => now.fig(id)).filter(Boolean);
+    const f = figs.length ? env.settled.fig(ids[0]) : null;
+    // Mehrere Figuren: so weit weg, dass die ganze Gruppe auch im Hochformat ins Bild passt
+    const wide = env.aspect < PORTRAIT ? 1.3 : 1, half = figs.length ? Math.max(...figs.map((g) => Math.hypot(g.pos[0] - mid[0], g.pos[2] - mid[2]))) : 0;
+    const room = figs.length ? (half + 0.55) / (Math.tan(fitFov(0.95, env.aspect, 0.85) / 2) * env.aspect) + half : 0;
+    const dist = Math.max(room, (shot.distance ?? (f ? 3.6 * (f.height / 1.8) : 9)) * wide);
     const zero = f ? f.yaw : Math.PI;                             // vor der Figur, bei Ankern südlich
-    const a = zero + (shot.von !== undefined ? shot.von * DEG : -angle / 2) + angle * k, d = ahead(a);
-    return { eye: [mid[0] + d[0] * dist, mid[1] + (shot.height ?? (f ? f.height : 3)), mid[2] + d[2] * dist], target };
+    const a = zero + swing + (shot.von !== undefined ? shot.von * DEG : -angle / 2) + angle * k, d = ahead(a), flat = Math.sqrt(Math.max(1, dist * dist - up * up));
+    return { eye: [mid[0] + d[0] * flat, mid[1] + (shot.height ?? (f ? f.height : 3)) + up, mid[2] + d[2] * flat], target, heads: figs.map((g) => [g.pos[0], g.pos[1] + g.height * FACE, g.pos[2]]) };
   },
 };
 /** Blickt die Einstellung auf eine Figur? Nur dann rückt sie vor einer Wand heran. */
 const onFigure = (v, env) => (typeof v === 'string' ? !!env.settled.fig(v) : Array.isArray(v) ? v.some((x) => typeof x === 'string' && !!env.settled.fig(x)) : false);
 
 const SAMPLES = 24;
+/** Umkreisen zwischen Wänden: erst ein anderer Bogen, dann dieselben Bögen von höher oben. Gewählt wird der mit der freiesten Sicht. */
+const ARCS = [0, 2.6, 4.2].flatMap((up) => [0, Math.PI, Math.PI / 2, -Math.PI / 2].map((swing) => ({ swing, up })));
+function arcOf(shot, env) {
+  const key = `bogen|${env.aspect.toFixed(2)}`;
+  if (shot.memo[key]) return shot.memo[key];
+  let best = null;
+  if (!env.raycast || shot.free) return (shot.memo[key] = ARCS[0]);
+  const span = Math.max(0.01, shotTime(shot));
+  for (const [i, arc] of ARCS.entries()) {
+    let low = 1;
+    for (let j = 0; j <= 8 && low > 0.2; j += 1) {
+      const s = (j / 8) * span, c = FIXED.umkreisen(shot, s, env.at(s), env, arc);
+      for (const h of [c.target, ...c.heads]) low = Math.min(low, freeShare(env, h, c.eye));
+    }
+    if (!best || low > best.low + 0.02 + (arc.up > best.arc.up ? 0.08 : 0)) best = { low, arc };
+    if (low >= 0.999 || (i % 4 === 3 && best.low > 0.85)) break;
+  }
+  return (shot.memo[key] = best.arc);
+}
 function fixedCamera(shot, u, env) {
-  const make = FIXED[shot.shot];
+  const make = shot.shot === 'umkreisen' ? (s, x, now, e) => FIXED.umkreisen(s, x, now, e, arcOf(s, e)) : FIXED[shot.shot];
   const raw = make(shot, u, env.at(u), env);
   if (!raw) return null;
   const key = `share|${env.aspect.toFixed(2)}`;

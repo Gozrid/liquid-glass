@@ -67,6 +67,8 @@ export const SOUNDS = Object.freeze([
   'combat.hit', 'combat.dispel', 'combat.touch', 'combat.fall', 'combat.revive', 'combat.wake',
   // 7A · 7F Pflanzen und Glimmerwesen (technik.md 16.4)
   'farm.fertilize', 'pet.adopt', 'pet.pet',
+  // Szenen (technik.md 17.7): Aufschlag des Ballons, zerspringender Stein, Glocke unter Wasser, Dorfglocke, Vogelrufe, rollender Fels, Sturm
+  'scene.crash', 'scene.shatter', 'scene.deepbell', 'scene.bell', 'scene.birds', 'scene.rock', 'scene.storm',
 ]);
 export const LOOPS = Object.freeze(['rain', 'water']);
 export const MAX_VOICES = 16;
@@ -105,6 +107,8 @@ export const KIND_SOUND = Object.freeze({
   'farm.fertilize': 'farm.fertilize', 'pet.adopt': 'pet.adopt', 'pet.pet': 'pet.pet', 'pet.collect': 'farm.harvest',
   // 7A · 7M: Markierungen auf der Karte, leise wie eine Taste
   'map.mark': 'ui.tap', 'map.rename': 'ui.tap', 'map.unmark': 'ui.tap',
+  // Szenen: Ablauf und Zustimmungen still, das Weitertippen klingt nur am eigenen Gerät (scene/player.js)
+  'scene.sync': null, 'scene.start': null, 'scene.resume': null, 'scene.ready': null, 'scene.next': null, 'scene.skip': null, 'scene.fail': null,
 });
 /** Revisionen ohne Figur (cause als String). */
 export const SYSTEM_SOUND = Object.freeze({
@@ -800,11 +804,76 @@ const RECIPES = {
     note(K, a, { f: 1480, f2: 1800, at: 0.52, dur: 0.07, attack: 0.003, tau: 0.02, gain: 0.2 });
     return K.lp(a, { f: 2600 });
   },
+
+  // ---------- Szenen (technik.md 17.7) ----------
+  'scene.crash': (K, rnd) => {        // Aufschlag des Ballons: Holz splittert, dumpfer Schlag, Stoff sackt zusammen
+    const a = K.buf(2.4);
+    note(K, a, { f: 92, f2: 38, dur: 0.6, tau: 0.16, attack: 0.002, gain: 0.95 });
+    hush(K, a, rnd, { dur: 0.5, color: 'brown', lp: 900, attack: 0.002, tau: 0.13, gain: 0.7 });
+    for (const [at, f] of [[0.03, 310], [0.11, 240], [0.2, 420], [0.34, 200], [0.52, 290]]) knock(K, a, rnd, at, [[f, 46, 0.34], [f * 2.3, 24, 0.16]], { click: 0.16 });
+    K.grains(a, rnd, { n: 26, t0: 0.05, t1: 0.9, f0: 400, f1: 1700, d0: 0.004, d1: 0.014, q: 2, gain: 0.3 });
+    hush(K, a, rnd, { at: 0.55, dur: 1.7, color: 'pink', bp: 620, q: 0.6, attack: 0.35, tau: 0.5, gain: 0.3 });
+    return K.lp(a, { f: 3000 });
+  },
+  'scene.shatter': (K, rnd) => {      // Der Glimmstein zerspringt: heller Riss, gläserner Schauer, ein Ton bleibt stehen
+    const a = K.buf(2.6);
+    hush(K, a, rnd, { dur: 0.09, color: 'white', lp: 5200, attack: 0.001, tau: 0.02, gain: 0.5 });
+    note(K, a, { f: 180, f2: 70, dur: 0.35, tau: 0.09, attack: 0.002, gain: 0.5 });
+    [[0, 88], [0.04, 95], [0.09, 91], [0.15, 98], [0.23, 86], [0.33, 93]].forEach(([at, m]) => K.modal(a, { at, modes: [[hz(m), 420, 0.17], [hz(m) * 2.76, 160, 0.06]] }));
+    K.grains(a, rnd, { n: 40, t0: 0.02, t1: 1.3, f0: 2400, f1: 5200, d0: 0.003, d1: 0.01, q: 7, gain: 0.2 });
+    note(K, a, { f: hz(76), at: 0.35, dur: 2.1, attack: 0.3, tau: 0.7, gain: 0.14, vib: 0.004, vibF: 5 });
+    return K.lp(a, { f: 6200 });
+  },
+  'scene.deepbell': (K, rnd) => {     // Glocke unter Wasser: tief, weich, wabernd, ein paar Blasen
+    const a = K.buf(4.6);
+    K.modal(a, { modes: [[131, 2100, 0.6], [262.5, 1300, 0.28], [313, 900, 0.2], [392, 700, 0.12], [525, 420, 0.07]] });
+    K.trem(a, { f: 1.7, depth: 0.32 });
+    hush(K, a, rnd, { dur: 1.6, color: 'brown', lp: 380, attack: 0.12, tau: 0.5, gain: 0.16 });
+    for (const [at, f] of [[0.5, 420], [0.62, 520], [0.71, 610], [1.9, 460], [2.0, 580]]) note(K, a, { f, f2: f * 1.7, at, dur: 0.09, attack: 0.008, tau: 0.03, gain: 0.08 });
+    return K.lp(a, { f: 760 });
+  },
+  'scene.bell': (K, rnd) => {         // Dorfglocke: ein warmer Schlag mit langem Nachklang
+    const a = K.buf(3.8);
+    K.modal(a, { modes: [[294, 1700, 0.34], [587, 1300, 0.4], [699, 900, 0.2], [881, 700, 0.17], [1175, 480, 0.12], [1760, 240, 0.05]] });
+    hush(K, a, rnd, { dur: 0.05, color: 'white', bp: 2100, attack: 0.001, tau: 0.012, gain: 0.16 });
+    return K.lp(a, { f: 3600 });
+  },
+  'scene.birds': (K, rnd) => {        // Vogelrufe: drei Sänger, kurz und weich versetzt
+    const a = K.buf(3.2), chirp = (at, f, f2, dur, gain) => shaped(K, a, { at, f, f2, dur, type: 'sine', vib: 0.03, vibF: 32, pts: [[0, 0], [dur * 0.25, 1], [dur * 0.7, 0.7], [dur, 0]], lp: 6000, gain });
+    for (const t of [0, 1.55]) { chirp(t, 2300, 3100, 0.13, 0.3); chirp(t + 0.18, 2500, 3300, 0.11, 0.28); chirp(t + 0.34, 3300, 2400, 0.2, 0.3); }
+    for (let i = 0; i < 6; i++) chirp(0.8 + i * 0.09, 3900 - i * 60, 3500 - i * 60, 0.06, 0.15);
+    chirp(1.05, 1750, 1500, 0.3, 0.2); chirp(2.35, 1750, 1420, 0.36, 0.2);
+    void rnd;
+    return K.lp(a, { f: 5600 });
+  },
+  'scene.rock': (K, rnd) => {         // Rollender Fels: tiefes Grollen, Brocken poltern hinterher
+    const a = K.buf(3), b = K.noise(K.buf(3), rnd, 'brown');
+    K.lp(b, { f: 210 });
+    K.trem(b, { f: 6.3, depth: 0.45 });
+    K.env(b, [[0, 0.01], [0.5, 0.9], [1.6, 1], [3, 0.01]]);
+    K.mix(a, K.norm(b, 1), { gain: 0.75 });
+    for (const [at, f] of [[0.35, 105], [0.75, 88], [1.05, 122], [1.45, 78], [1.7, 110], [2.1, 92], [2.35, 130]]) knock(K, a, rnd, at, [[f, 85, 0.4], [f * 2.7, 34, 0.14]], { click: 0.05, clickLp: 1100 });
+    K.grains(a, rnd, { n: 40, t0: 0.4, t1: 2.8, f0: 260, f1: 1100, d0: 0.006, d1: 0.02, q: 1.6, gain: 0.24 });
+    return K.lp(a, { f: 1500 });
+  },
+  'scene.storm': (K, rnd) => {        // Sturm: zwei Böen, die auf- und abschwellen, fernes Pfeifen
+    const a = K.buf(5.2);
+    for (const [at, dur, f, f2, gain] of [[0, 3.1, 320, 900, 0.8], [1.9, 3.2, 420, 1150, 0.9]]) {
+      const b = K.noise(K.buf(dur), rnd, 'pink');
+      K.bp(b, { f, f2, q: 0.9 });
+      K.env(b, [[0, 0.01], [dur * 0.45, 1], [dur * 0.65, 0.75], [dur, 0.01]]);
+      K.mix(a, K.norm(b, 1), { at, gain });
+    }
+    shaped(K, a, { at: 0.8, f: 520, f2: 760, dur: 1.6, type: 'sine', vib: 0.02, vibF: 4, pts: [[0, 0], [0.8, 1], [1.6, 0]], lp: 1500, gain: 0.07 });
+    shaped(K, a, { at: 2.7, f: 610, f2: 480, dur: 1.9, type: 'sine', vib: 0.02, vibF: 3.4, pts: [[0, 0], [0.7, 1], [1.9, 0]], lp: 1500, gain: 0.08 });
+    return K.lp(a, { f: 2400 });
+  },
 };
 /** Spitzenpegel je Klang nach dem Normieren: leise Bedienklänge, kräftigere Hofklänge, Dauerklänge darunter. */
 const LEVEL = {
   'ui.tap': 0.3, 'step': 0.28, 'reject': 0.42, 'farm.sow': 0.42, 'rain': 0.4, 'water': 0.4, 'coins': 0.45, 'rest': 0.42,
   'animal.chicken': 0.4, 'animal.goat': 0.4, 'animal.cow': 0.45, 'animal.sheep': 0.4,          // gehaltene Laute klingen lauter
+  'scene.birds': 0.3, 'scene.storm': 0.46,
 };
 const PEAK = 0.5;
 

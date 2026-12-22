@@ -55,7 +55,7 @@ const CLOSED_TEXT = Object.freeze({
 });
 
 // Das Porträt verwendet Frisur und Farben der Figur, die am Dorfweg steht.
-function portrait(look) {
+export function portrait(look) {
   const part = (d, field) => `<path d="${d}" fill="rgb(${LOOKS[field][look[field]].join(' ')})"/>`;
   const hair = {
     lang: 'M3 5h10v8h-2V7H5v6H3z', bob: 'M3 4h10v6h-2V6H5v4H3z',
