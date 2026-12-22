@@ -105,6 +105,7 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 | [HOF-01](hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle) | bestätigt: ein Stamm für 8 Münzen, sechs Planken an der Werkbank, zwei Stäbe zu je 20 (`content/recipes.js`, `content/creatures.js`) |
 | [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü) | bestätigt: allgemeiner Text für `locked` in `ui/hud.js:136` |
 | [GESCH-15](geschichte/BERICHT.md#gesch-15--unter-verlauf-und-wo-waren-wir-steht-das-wort-null) | bestätigt: `replaceChildren` erhält `null`, solange der Abspann nicht gelaufen ist (`ui/journal.js`) |
+| [SP1-26](spiel-1/BERICHT.md#sp1-26--das-herz-der-krone-ist-ein-holzklotz-den-man-abbauen-kann-und-der-wegweiser-zeigt-daneben) | offene Frage geklärt, keine Blockade: Der Faden leuchtet 2,5 Blöcke weit (`content/thread.js`). Fehlt der oberste Stamm am Herz, reicht ein Treffer auf den Stamm darunter, und ein neu gesetzter Block hilft immer. Am Code gelesen, nicht gespielt |
 
 Die übrigen kritischen und hohen Befunde folgen, wenn alle Berichte vorliegen. Bis dahin gilt die Belegstufe aus dem jeweiligen Bereichsbericht.
 
