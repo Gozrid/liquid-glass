@@ -32,3 +32,22 @@ Durchgehend benutzt: Wegsuche und Blickrichtung aus den Prüfhilfen (Tasten sind
 - Brücke: Wir haben die Planken schon, zustimmen, die Lücke schließt sich vor unseren Augen. Hübsch, aber wir hätten gern selbst gebaut.
 - Schrein: Wir wissen nicht, wie man den Faden benutzt. Q öffnet das Herstellen, Klicken baut den Boden ab. **Im Code nachgesehen: T.** (SP1-02)
 - Dann steht plötzlich der Wurzelwächter im Tor. **Toller Moment!** A schlägt: „Zu weit weg.“ Sie steht ihm vor der Nase. B kommt dazu, trifft, schlägt noch einmal: „Noch nicht so weit – schau morgen wieder.“ Morgen?! Zum Glück schlägt A auch, und er ist besiegt. Zwei Klicks insgesamt.
+- Belohnung ist der Formstab, eine Meldung sagt gleich, wie man ihn findet („Öffnet das Tagebuch“). Zwei Ecken gesetzt, ein kleiner Boden aus sechs Planken: **macht sofort Spaß**.
+- Das Kapitel endet ohne Punkt. In derselben Sekunde steht „Oles Nachricht“ da. Der Wald sieht danach aus wie vorher.
+- Ein Moosling hüpft herum. Mit einem Brett auf ihn eingeklopft, „Zu weit weg für einen Schlag“ steht dabei fast durchgehend da, irgendwann ist er weg.
+
+## 4 · Spiegelsee (Tag 1, 17:30 bis 19:15, echte Zeit gut zwei Minuten)
+
+- Der „See“ ist ein Becken von zwölf mal zwölf Blöcken. Darin das versunkene Dorf mit Dächern unter Wasser, sehr hübsch.
+- Am Himmel über den Hügeln hängen kleine grüne Klumpen: Tannenspitzen ohne Stamm. (`bilder/06-schwebende-tannen.jpg`)
+- „Nehmt je einen Uferweg zu den Hebeln.“ Endlich trennen wir uns! Nur: Da ist kein Hebel, bloß ein Fass mit Laterne. Q öffnet das Herstellen. Man bedient den Hebel im Tagebuch, Knopf „Erste Station bedienen · -6 / 20 / 44“. (`bilder/07-kein-hebel.jpg`)
+- Der Schleusenwächter fragt: „Wie schützt ihr das Dorf bei Hochwasser?“ Wir hätten gern geantwortet. Man kann ihn nur schlagen. Beide klicken gleichzeitig, er ist besiegt. Eine Sekunde Kampf.
+- Sonnenuntergang über dem Steg, hinten der rote Ballon und die Himmelsinseln. **Schönster Blick bisher.** (`bilder/08-abend-am-see.jpg`)
+- Für die Wasserform kommt keine Meldung mehr, wir merken nur zufällig, dass wir sie haben.
+
+## 5 · Erste Nacht (Tag 1, 19:50 bis 1:45)
+
+- Werkbank im Haus: 73 Rezepte, davon zwölf herstellbar. Erschlagend, aber die Farben (grün geht, rot fehlt) helfen. Wanderstab, Spitzhacke, Axt und Truhe gebaut.
+- Nachts sieht das Tal wunderbar aus, die Laternen werfen echtes Licht. Auf unserem Beet hockt etwas Schwarzes mit violetten Augen. Schlagen geht nicht, niemand sagt, was es will. Eine Laterne daneben gestellt, es bleibt sitzen.
+- Im dunklen Westen des Altwalds kommen zwei große Schatten. **Echtes Gruseln.** A bleibt stehen und fällt (absichtlich): Karte „Hingefallen“, 30 Sekunden. B sieht „hol sie mit dem Faden (T)“. Da steht die Taste endlich! Beim ersten Versuch geholt, die Schatten sind weg. A steht im Bild übrigens aufrecht, während sie „gefallen“ ist.
+- Zwei Betten nebeneinander. A schläft mit „Zzz“, B liest „Die andere liegt schon im Bett“. **So süß.** Danach die Morgenkarte mit Wetter und Kiste. Genau so eine Meldung fehlt bei den Kapitelschritten.

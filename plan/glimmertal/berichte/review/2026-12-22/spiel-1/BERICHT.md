@@ -53,9 +53,44 @@
 - **Beleg:** nachgestellt
 - **Vorschlag:** Kurzmeldung „… wartet auf deine Zustimmung (J)“ und ein Punkt am Tagebuchknopf.
 
-### SP1-08 · Wächterkampf im Altwald: zwei Klicks, keine Gegenwehr
+### SP1-08 · Wächterkämpfe: zwei Klicks, keine Gegenwehr, und der Text gehört zum Rätsel
 - **Schwere:** mittel · **Art:** fachlich
 - **Fundstelle:** `content/chapters/altwald.js`, Schritt „waechter“ (`hits: 2`).
-- **Was passiert:** Der Wurzelwächter erscheint eindrucksvoll im Tor. Dann schlägt jede einmal, mit einem Brett in der Hand, und er ist weg. Er bewegt sich nicht und kostet keinen Mut. Der Text dazu („Licht fließt durch verwachsene Wurzeln und erlischt an einem Riss“) gehört zum Rätsel der friedlichen Fassung und erklärt den Kampf nicht.
+- **Was passiert:** Der Wurzelwächter erscheint eindrucksvoll im Tor. Dann schlägt jede einmal, mit einem Brett in der Hand, und er ist weg. Er bewegt sich nicht und kostet keinen Mut. Der Schleusenwächter am Spiegelsee ebenso: Beide klicken gleichzeitig, vorbei. Die Texte gehören zum Rätsel der friedlichen Fassung. Der Schleusenwächter fragt „Wie schützt ihr das Dorf bei Hochwasser?“, beantworten kann man das mit Kämpfen nicht, nur zuschlagen.
 - **Beleg:** nachgestellt, `bilder/04-wurzelwaechter.jpg`
 - **Vorschlag:** Mehr Treffer, ein angekündigter Schlag zum Ausweichen, eigener Text für den Kampf.
+
+### SP1-09 · „Nehmt die Hebel“: In der Welt gibt es keinen Hebel, bedient wird im Tagebuch
+- **Schwere:** hoch · **Art:** fachlich
+- **Fundstelle:** Spiegelsee, Schritt 2 „Die Schleuse am Spiegelsee“, ebenso alle Schritte mit Zustimmung; `ui/journal.js` (Knöpfe `mark`, `partnerMark`).
+- **Was passiert:** Wir teilen uns auf und stehen am leuchtenden Ziel. Dort steht ein Fass mit Laterne, kein Hebel. Q öffnet „Von Hand herstellen“, Klicken baut den Kies ab. Bedient wird der Hebel im Tagebuch über „Erste Station bedienen · -6 / 20 / 44“. Welche der beiden die eigene ist, muss man an den Koordinaten erraten, die falsche antwortet „Zu weit weg.“ Damit findet die Geschichte in einem Menü statt und nicht in der Welt.
+- **Beleg:** nachgestellt, `bilder/07-kein-hebel.jpg`
+- **Vorschlag:** Am Zielpunkt Q als „Hebel ziehen“, „Zustimmen“, „Wächter ansprechen“ anbieten (dieselbe Aktion wie der Tagebuchknopf). Im Tagebuch nur die Station anbieten, an der man steht.
+
+### SP1-10 · Q ins Leere öffnet immer das große Herstellen-Fenster
+- **Schwere:** mittel · **Art:** fachlich
+- **Fundstelle:** überall, wo Q kein Ziel hat (Beet knapp verfehlt, Story-Ziel, Schrein).
+- **Was passiert:** Q ist die Taste, die man als Neuling überall ausprobiert. Verfehlt man das Beet um eine Kante, springt ein bildfüllendes Fenster auf und unterbricht. Beim Hacken einer Reihe passiert das ständig.
+- **Beleg:** nachgestellt
+- **Vorschlag:** Herstellen von Hand auf eine eigene Taste oder ins Inventar legen, Q ohne Ziel still lassen.
+
+### SP1-11 · Neue Gaben kommen ohne ein Wort (außer dem Formstab)
+- **Schwere:** mittel · **Art:** fachlich
+- **Fundstelle:** `play.js:309` meldet nur den Formstab. Wasserform am Ende des Spiegelsees: keine Meldung.
+- **Was passiert:** Man stimmt zu, die nächste Kapitelkarte erscheint, und dass man die Wasserform jetzt hat und wo man sie findet, erfährt man nur beim Stöbern im Tagebuch.
+- **Beleg:** nachgestellt, am Code belegt
+- **Vorschlag:** Dieselbe Meldung für alle Gaben, dazu ein kurzer Kapitelabschluss („Was der See vergisst · geschafft“).
+
+### SP1-12 · Am Weltrand schweben Tannenspitzen ohne Stamm
+- **Schwere:** niedrig · **Art:** technisch
+- **Fundstelle:** Randreihe z = 95, zum Beispiel 8/36/95 und -32/42/95 (Welt „Fliederhof“). Der Baum steht bei z = 96 außerhalb der Welt, nur seine Randblätter werden gesetzt.
+- **Was passiert:** Vom Spiegelsee aus hängen mehrere grüne Klumpen frei am Himmel.
+- **Beleg:** nachgestellt, `bilder/06-schwebende-tannen.jpg`
+- **Vorschlag:** Bäume nur pflanzen, wenn Stamm und Krone ganz in der Welt liegen.
+
+### SP1-13 · Eine Gefallene steht im Bild aufrecht
+- **Schwere:** niedrig · **Art:** fachlich
+- **Fundstelle:** Kampf im Altwald, Sicht der Mitspielerin.
+- **Was passiert:** B liest „Die andere ist gefallen“, sieht A aber unverändert mit Stab dastehen. Im Dunkeln zwischen mehreren Figuren ist nicht zu erkennen, wem man helfen soll.
+- **Beleg:** nachgestellt, `bilder/11-gefallen-steht-aufrecht.jpg`
+- **Vorschlag:** Die vorhandene Liegehaltung vom Schlafen (oder Sitzen) verwenden.

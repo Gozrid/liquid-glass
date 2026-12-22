@@ -39,5 +39,30 @@ export function make(g) {
   };
   o.chapterText = async (p) => { await h6.openJournal(p, 'chapter'); await g.sleep(300); return h6.node(p, h6.journal).innerText(); };
   o.agree = async (p) => { await h6.openJournal(p, 'chapter'); await g.sleep(250); await h6.command(p, 'agree').click({ timeout: 5000 }); await g.sleep(700); const t = (await h6.node(p, h6.journal).innerText()).replace(/\n+/g, '\n'); await h6.closeJournal(p); return t; };
+  o.creatures = (p) => dbg(p, (d) => { const m = d.me().pos; return d.scene().props.filter((x) => x.kind === 'creature').map((c) => ({ id: c.id, type: c.type, pos: c.pos, r: +Math.hypot(c.pos[0] - m[0], c.pos[2] - m[2]).toFixed(1) })).sort((a, b) => a.r - b.r); });
+  /** Nächstes Wesen angreifen: hinlaufen (W gehalten) und mit Linksklick schlagen → Verlauf */
+  o.fight = async (p, { ms = 20000, type = null } = {}) => {
+    const log = []; const t0 = Date.now(); let down = false; let id = null;
+    while (Date.now() - t0 < ms) {
+      const list = (await o.creatures(p)).filter((c) => !type || c.type === type); const c = list.find((x) => x.id === id) ?? list[0];
+      if (!c || (id && c.id !== id)) { log.push(id ? `${id} weg` : 'kein Wesen'); break; }
+      id = c.id; const f = await dbg(p, (d) => d.fight()); if (f.fallen) { log.push('gefallen'); break; }
+      await h6.lookAt(p, [c.pos[0], c.pos[1] + 0.5, c.pos[2]]);
+      const far = c.r > 2.2;
+      if (far && !down) { await p.page.keyboard.down('KeyW'); down = true; } if (!far && down) { await p.page.keyboard.up('KeyW'); down = false; }
+      if (!far) { await g.sleep(60); const hi = await o.hint(p); await p.page.mouse.click(612, 397); log.push(`${c.r} mut ${f.mut} ${hi.replace(/\n/g, ' ')}`); await g.sleep(420); } else { if (Math.random() < 0.06) await p.page.keyboard.press('Space'); await g.sleep(60); }
+    }
+    if (down) await p.page.keyboard.up('KeyW');
+    return log;
+  };
+  /** Blöcke in der Nähe nach Art (ohne Boden und Wände) – ersetzt das Umsehen im Raum */
+  o.around = (p, r = 10, rx = null) => dbg(p, (d, [r, rx]) => { const m = d.me().pos.map(Math.floor); const out = {}; const re = rx ? new RegExp(rx) : null;
+    for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) for (let y = -3; y <= 5; y++) { const X = m[0] + x, Y = m[1] + y, Z = m[2] + z; if (!d.world.inBounds(X, Y, Z)) continue; const b = d.block(X, Y, Z);
+      if (re ? !re.test(b) : /air|grass|dirt|stone$|plank$|log|leaves|gravel|cobble|water|sand|roof|brick/.test(b)) continue; (out[b] ??= []).push([X, Y, Z].join()); } for (const k in out) if (out[k].length > 8) out[k] = out[k].slice(0, 8).concat('…' + out[k].length); return out; }, [r, rx]);
+  /** Rezept in der offenen Tafel n-mal herstellen */
+  o.make = async (p, name, n = 1) => { const b = `${WIN} [data-view="craft"][data-open="true"] `; const id = await p.page.evaluate(([b, n]) => [...document.querySelectorAll(b + '[data-act="recipe"]')].find((e) => e.innerText.trim().split('\n')[0].trim() === n)?.dataset.recipe, [b, name]); if (!id) throw new Error('Rezept fehlt: ' + name);
+    const c = p.page.locator(b + `[data-act="recipe"][data-recipe="${id}"]`);
+    await c.click({ timeout: 4000 }); await g.sleep(250); const m = p.page.locator(b + '[data-act="make"]'); if (!(await m.isVisible())) { await c.click(); await g.sleep(250); }
+    for (let i = 0; i < n; i++) { await m.click({ timeout: 4000 }); await g.sleep(450); } };
   return o;
 }
