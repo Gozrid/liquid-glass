@@ -51,3 +51,15 @@ Durchgehend benutzt: Wegsuche und Blickrichtung aus den Prüfhilfen (Tasten sind
 - Nachts sieht das Tal wunderbar aus, die Laternen werfen echtes Licht. Auf unserem Beet hockt etwas Schwarzes mit violetten Augen. Schlagen geht nicht, niemand sagt, was es will. Eine Laterne daneben gestellt, es bleibt sitzen.
 - Im dunklen Westen des Altwalds kommen zwei große Schatten. **Echtes Gruseln.** A bleibt stehen und fällt (absichtlich): Karte „Hingefallen“, 30 Sekunden. B sieht „hol sie mit dem Faden (T)“. Da steht die Taste endlich! Beim ersten Versuch geholt, die Schatten sind weg. A steht im Bild übrigens aufrecht, während sie „gefallen“ ist.
 - Zwei Betten nebeneinander. A schläft mit „Zzz“, B liest „Die andere liegt schon im Bett“. **So süß.** Danach die Morgenkarte mit Wetter und Kiste. Genau so eine Meldung fehlt bei den Kapitelschritten.
+
+## 6 · Kammgebirge (Tag 2, 6:00 bis 11:20, echte Zeit etwa drei Minuten für das Kapitel)
+
+- Morgens Regen, die Felder sind schon nass. Schöne Tropfen im Bild.
+- „Brannik braucht Glimmererz.“ Also zu Brannik: Er redet von Klingen und will zwei Kupferbarren. Vom Erz sagt er kein Wort. Ole kennt seine eigene „Nachricht“ vom Spiegelsee auch nicht.
+- „Reden“ gedrückt: Es erscheint derselbe Satz, der schon dastand, nur der Ruf steigt. Das haben wir jetzt bei Hedda und Ole.
+- Die Tiefmine: Treppe hinab, grün glitzerndes Erz in der Wand, warmes Laternenlicht. **Sehr stimmungsvoll.**
+- Im engen Gang stehen wir ineinander, As ganzes Bild ist orange (Bs Haare von innen). (`bilder/13-kamera-im-kopf.jpg`) Zufällig V gedrückt: Ichsicht, viel besser hier unten. Hätte uns das jemand gesagt!
+- Winde und Gegengewicht: A bedient vorne, dann **lädt B versehentlich die Seite neu**. A sieht „Die Welt hält an“, B hat die Welt noch im Menü, neue Einladung, 40 Sekunden später stehen wir genau dort, wo wir waren, As Zustimmung gilt noch. **Vorbildlich.** B zieht, vor A verschwindet das Holztor. Schönster gemeinsamer Moment der Kapitel bisher. (`bilder/14-gatter-offen.jpg`)
+- Steinwächter: riesig, leuchtende Augen, Kristalle. Zwei Klicks. Schade. (`bilder/15-steinwaechter.jpg`)
+- Gemeinsam gesichert, beide ins Startmenü, jetzt ist **B Gastgeberin**. Klappt beim ersten Mal, Uhr, Taschen, Standort stimmen.
+- Im Weltmenü steht zehn Sekunden nach „Gemeinsam sichern“ schon „gemeinsam gesichert, danach hier weitergespielt“. Das verunsichert etwas, weil es bei beiden steht: Wer hat jetzt den richtigen Stand?
