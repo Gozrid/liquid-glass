@@ -63,3 +63,17 @@ Durchgehend benutzt: Wegsuche und Blickrichtung aus den Prüfhilfen (Tasten sind
 - Steinwächter: riesig, leuchtende Augen, Kristalle. Zwei Klicks. Schade. (`bilder/15-steinwaechter.jpg`)
 - Gemeinsam gesichert, beide ins Startmenü, jetzt ist **B Gastgeberin**. Klappt beim ersten Mal, Uhr, Taschen, Standort stimmen.
 - Im Weltmenü steht zehn Sekunden nach „Gemeinsam sichern“ schon „gemeinsam gesichert, danach hier weitergespielt“. Das verunsichert etwas, weil es bei beiden steht: Wer hat jetzt den richtigen Stand?
+
+## 7 · Dämmermoor (Tag 2, 14:00 bis 16:00, echte Zeit etwa zwei Minuten)
+
+- Im Regen, mit Nebel, toten Bäumen und Bohlenstegen: **sieht am stärksten aus von allen Orten**.
+- Zwei Lichter: A bestätigt am westlichen Licht und läuft dann neugierig zu B. B bestätigt am östlichen: „Zu weit weg.“ Sie steht doch davor?! Im Tagebuch steht A als erledigt. Wir probieren eine Weile herum, bis A aus Langeweile zurückgeht. Da klappt es. (`bilder/16-station-zu-weit-weg.jpg`)
+- Eine Falter-Kreatur beißt B, während sie im Tagebuch liest. Ein Mutpunkt weg, kommt von selbst wieder.
+- „Die Former-Wächterin irrt im Schatten.“ Wir wollen ihr helfen, nicht sie verprügeln. Zwei Schläge, sie ist weg. „Die Wächterin findet heim.“ Das passt nicht zusammen. Der andere Weg („weist ihr mit beiden Lichtern den Heimweg“) steht im Text, aber nirgends, dass man dafür den Schalter „Friedlich“ umlegen muss.
+- Und schon steht „Der Ballon hinter dem Hof“ da. Tag 2, 16 Uhr. Unsere Möhren sind noch nicht reif.
+
+## 8 · Hof und Dorf, Tag 2 abends
+
+- Menü-Durcheinander: Esc gedrückt, noch mal Esc, Menü bleibt. Losgelaufen, mit Q Selma erwischt, ihre Tafel klemmt unter dem Menü. (`bilder/18-menue-und-tafel-zugleich.jpg`)
+- Ole drei Bretter gebracht: Steg repariert, „Neu im Dorf: Futter für die Tröge“ leuchtet bei beiden auf. So eine Meldung ist schön.
+- Lichtsaat und Steinruf ausprobiert: ein leuchtender grüner Block, ein Loch im Boden. Nett. Wofür, wissen wir noch nicht recht.

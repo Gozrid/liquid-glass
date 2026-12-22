@@ -25,12 +25,12 @@
 - **Beleg:** nachgestellt, `bilder/02-schau-morgen-wieder.jpg`
 - **Vorschlag:** `ACTION_REASONS['story.strike']` mit eigenen Sätzen für `not_ready` („Jetzt ist die andere dran.“) und `out_of_reach`.
 
-### SP1-04 · „Zu weit weg.“, obwohl man vor dem Wächter steht
-- **Schwere:** mittel · **Art:** technisch
-- **Fundstelle:** `sim/story.js:724-727` prüft beide Figuren, gemeldet wird der allgemeine Satz `out_of_reach`.
-- **Was passiert:** A steht zwei Blöcke vor dem Wurzelwächter, der Hinweis sagt „Linksklick Schlagen“, die Antwort lautet „Zu weit weg.“ Gemeint ist die Mitspielerin, die sechs Blöcke dahinter wartet. Derselbe Satz kommt am Marktplatz, wenn man selbst zu weit weg ist, dort ohne zu sagen, wovon.
-- **Beleg:** nachgestellt, `bilder/03-zu-weit-weg-vor-der-nase.jpg`
-- **Vorschlag:** Unterscheiden zwischen „Geh näher heran“ und „Deine Mitspielerin muss auch hier sein“.
+### SP1-04 · „Zu weit weg.“, obwohl man genau richtig steht (gemeint ist die Mitspielerin)
+- **Schwere:** hoch · **Art:** technisch
+- **Fundstelle:** `sim/story.js:714` und `:726` prüfen beide Figuren (`available(ctx, ids, …)`), gemeldet wird der allgemeine Satz `out_of_reach`.
+- **Was passiert:** (a) A steht zwei Blöcke vor dem Wurzelwächter, der Hinweis sagt „Linksklick Schlagen“, die Antwort lautet „Zu weit weg.“ Gemeint ist B, die sechs Blöcke dahinter wartet. (b) Dämmermoor, zwei Lichter: A bestätigt ihr Licht und geht B entgegen. B steht an ihrem Licht und bestätigt, Antwort „Zu weit weg.“ Bs Tagebuch zeigt dabei für A weiter „Erste Station“, also erledigt. Nichts weist darauf hin, dass A zurückmuss. Hier standen wir wirklich ratlos.
+- **Beleg:** nachgestellt, `bilder/03-zu-weit-weg-vor-der-nase.jpg`, `bilder/16-station-zu-weit-weg.jpg`
+- **Vorschlag:** Eigene Meldung „Deine Mitspielerin muss auch an ihrem Platz stehen“ und die Zustimmung im Tagebuch als „bestätigt, aber nicht mehr am Platz“ zeigen (oder verfallen lassen).
 
 ### SP1-05 · Der Prolog wird weggeklickt, nicht erlebt
 - **Schwere:** hoch · **Art:** fachlich
@@ -39,12 +39,12 @@
 - **Beleg:** nachgestellt, `bilder/05-glimmstein-am-morgen.jpg`
 - **Vorschlag:** Mindestens: Beginn am Ballon, Hedda steht dort und spricht den Schritt, der Bruch des Steins verlangt Nacht und bekommt eine kleine Szene.
 
-### SP1-06 · Der erste Klick ins Bild reißt eine Planke aus dem Hofhaus
-- **Schwere:** niedrig · **Art:** fachlich
-- **Fundstelle:** erster Klick nach dem Verbinden, Startblick auf die Hauswand.
-- **Was passiert:** Man klickt, um die Maus ans Spiel zu geben. Derselbe Klick baut schon ab. Bei uns fehlten danach zwei Planken in der Wand.
-- **Beleg:** nachgestellt (im kopflosen Browser ohne Zeigerfang, mit echtem Zeigerfang nicht geprüft)
-- **Vorschlag:** Den Klick, der den Zeiger fängt, nicht als Aktion werten.
+### SP1-06 · Bei offenem Menü läuft die Figur weiter, Q öffnet Tafeln dahinter, und Esc schließt das Menü nicht
+- **Schwere:** hoch · **Art:** technisch
+- **Fundstelle:** `play.js:362` (`viewOpen` kennt das Spielmenü nicht), `play.js:1000`, `session.js:678-679` (`gameMenu` kehrt sofort zurück, wenn es schon offen ist).
+- **Was passiert:** Esc öffnet das Menü. Noch einmal Esc: nichts, man muss „Weiter“ anklicken. Drückt man in dem Glauben, wieder im Spiel zu sein, W, läuft die Figur hinter dem Menü los. Q spricht dabei Leute an, die Dorftafel öffnet sich unter dem Menü und ist nicht bedienbar. Auch Zifferntasten wirken. In der Wildnis kann man so in Schatten oder in eine Schlucht laufen.
+- **Beleg:** nachgestellt (Folge: Esc, W 0,7 s, Position ändert sich um 2,6 Blöcke, Q öffnet „Selma“ unter dem Menü), am Code belegt, `bilder/18-menue-und-tafel-zugleich.jpg`
+- **Vorschlag:** Esc bei offenem Menü schließt es, solange es offen ist nimmt `play` keine Eingaben an.
 
 ### SP1-07 · Die Mitspielerin merkt nicht, dass die andere zugestimmt hat
 - **Schwere:** mittel · **Art:** fachlich
@@ -94,3 +94,38 @@
 - **Was passiert:** B liest „Die andere ist gefallen“, sieht A aber unverändert mit Stab dastehen. Im Dunkeln zwischen mehreren Figuren ist nicht zu erkennen, wem man helfen soll.
 - **Beleg:** nachgestellt, `bilder/11-gefallen-steht-aufrecht.jpg`
 - **Vorschlag:** Die vorhandene Liegehaltung vom Schlafen (oder Sitzen) verwenden.
+
+### SP1-14 · Vier Kapitel in anderthalb Spieltagen: Die Geschichte ist nach zwanzig Minuten fast vorbei
+- **Schwere:** hoch · **Art:** fachlich
+- **Fundstelle:** Altwald, Spiegelsee, Kammgebirge, Dämmermoor (`content/chapters/*.js`).
+- **Was passiert:** Von der Landung bis zur Lichtsaat brauchten wir vom 1. Frühling 6:00 bis zum 2. Frühling 16:00, mit Umwegen durchs Dorf, einer durchwachten Nacht und Schlaf. Jedes Kapitel besteht aus fünf kurzen Schritten auf wenigen Metern: hingehen, zweimal „Zustimmen“, zwei Schläge, Gabe annehmen. Kein Schritt verlangt einen Gegenstand vom Hof, einen anderen Tag, eine Unterhaltung oder den Einsatz der gerade erhaltenen Gabe. Die ersten Möhren waren noch nicht reif, da stand schon der Ballon bereit.
+- **Beleg:** nachgestellt (Zeiten im Spieltagebuch)
+- **Vorschlag:** Je Kapitel mindestens einen Schritt, der Hof, Dorf oder die neue Gabe braucht (Brücke mit dem Formstab selbst bauen, Becken mit der Wasserform füllen), und einen, der bis zum nächsten Morgen dauert.
+
+### SP1-15 · Die Leute, die uns losschicken, wissen nichts davon
+- **Schwere:** hoch · **Art:** fachlich
+- **Fundstelle:** Kapitelkarten „Branniks Auftrag“, „Oles Nachricht“, „Hedda bietet euch den alten Hof an“ gegenüber den Gesprächen im Dorf.
+- **Was passiert:** Die Karte sagt „Brannik braucht Glimmererz für seine Schmiede“. Wir gehen zu Brannik: Er spricht über Klingen und will zwei Kupferbarren. Ole erwähnt weder Glocken noch versunkenes Dorf. Nach vier geretteten Landstrichen sagt niemand Danke. Die Geschichte findet nur auf der Karte oben links statt.
+- **Beleg:** nachgestellt (Gesprächstexte im Spieltagebuch, Tag 2)
+- **Vorschlag:** Je Kapitel zwei, drei Sätze für die beteiligte Person (vorher, währenddessen, danach), die beim Ansprechen Vorrang vor den Alltagssätzen haben.
+
+### SP1-16 · „Reden“ wiederholt nur den Satz, der schon dasteht
+- **Schwere:** mittel · **Art:** fachlich
+- **Fundstelle:** Dorftafel, alle elf Personen.
+- **Was passiert:** Q zeigt die Person mit einem Satz. „Reden“ zeigt denselben Satz noch einmal und erhöht still den Ruf. Es wirkt wie ein kaputter Knopf.
+- **Beleg:** nachgestellt (Hedda Tag 1, Ole Tag 2)
+- **Vorschlag:** Beim Ansprechen kurz grüßen, auf „Reden“ einen anderen Satz bringen, danach den Knopf als „heute schon geredet“ zeigen.
+
+### SP1-17 · Der Steinruf antwortet mit Sätzen über Beete
+- **Schwere:** niedrig · **Art:** technisch
+- **Fundstelle:** `sim/building.js:224` (`not_tillable`) mit dem allgemeinen Satz aus `ui/hud.js`.
+- **Was passiert:** Rechtsklick mit Steinruf auf einen ungeeigneten Block meldet „Hier geht kein Beet – such freies Gras ohne etwas darauf.“
+- **Beleg:** nachgestellt
+- **Vorschlag:** Eigene Sätze für die Gaben in `ACTION_REASONS`.
+
+### SP1-18 · In engen Räumen füllt die andere Figur das ganze Bild
+- **Schwere:** mittel · **Art:** technisch
+- **Fundstelle:** Tiefmine, Treppe; Moorwächterin im Tor. Schulterkamera.
+- **Was passiert:** Stehen beide dicht beieinander, ist die Kamera im Kopf der anderen. As Bild war fast ganz einfarbig orange. Die Ichsicht (V) hilft, davon weiß aber niemand etwas (SP1-01).
+- **Beleg:** nachgestellt, `bilder/13-kamera-im-kopf.jpg`, `bilder/17-moorwaechterin.jpg`
+- **Vorschlag:** Die andere Figur ausblenden, wenn die Kamera näher als etwa ein Block an ihr ist.
