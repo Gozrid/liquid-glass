@@ -1,0 +1,14 @@
+Nachfrist wie ausgeliefert (3000 ms)
+{"ausfall":3,"gastgeberin":["open",[],60],"gast":["open",[],60]}
+{"ausfall":5,"gastgeberin":["open",[],70],"gast":["open",[],70]}
+{"ausfall":6,"gastgeberin":["open",[],74],"gast":["open",[],75]}
+{"ausfall":7,"gastgeberin":["open",[],80],"gast":["open",[],80]}
+{"ausfall":8,"gastgeberin":["open",[],85],"gast":["open",[],85]}
+{"ausfall":10,"gastgeberin":["closed",[[8.8,"closed","lost"]],0],"gast":["closed",[[8.8,"closed","lost"]],0]}
+{"ausfall":15,"gastgeberin":["closed",[[8.8,"closed","lost"]],0],"gast":["closed",[[8.8,"closed","lost"]],0]}
+Nachfrist 60000 ms
+{"ausfall":5,"gastgeberin":["open",[],70],"gast":["open",[],70]}
+{"ausfall":8,"gastgeberin":["open",[],85],"gast":["open",[],85]}
+{"ausfall":12,"gastgeberin":["open",[],105],"gast":["open",[],105]}
+{"ausfall":20,"gastgeberin":["closed",[[15.8,"closed","lost"]],0],"gast":["closed",[[15.8,"closed","lost"]],0]}
+{"ausfall":30,"gastgeberin":["closed",[[15.8,"closed","lost"]],0],"gast":["closed",[[15.8,"closed","lost"]],0]}

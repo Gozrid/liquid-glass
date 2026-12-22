@@ -1,0 +1,3 @@
+verbunden {"ok":true,"host":true,"guest":true,"ms":241}
+Gastgeberin · losgehen: Median 32 ms, höchstens 49 ms · stehen bleiben: Median 0 ms, höchstens 0 ms
+Gast · losgehen: Median 131 ms, höchstens 149 ms · stehen bleiben: Median 100 ms, höchstens 150 ms

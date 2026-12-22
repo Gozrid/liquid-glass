@@ -1,0 +1,3 @@
+vorher:              Revision 10 · Belege 10,9,6,3,0 · gemeinsam gesichert 10 · Fingerabdruck zu Rev 5 9152b474
+nach put(11) mit 12: Revision 11 · Belege 11 · gemeinsam gesichert nichts · Fingerabdruck zu Rev 5 unbekannt
+append(13): gap · Delta 12 → 13 schließt nicht an Revision 11 an.

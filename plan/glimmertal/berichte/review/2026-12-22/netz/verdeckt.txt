@@ -1,0 +1,9 @@
+verbunden {"ok":true,"host":true,"guest":true,"ms":292}
+vorher       | Gast {"zustand":"playing","uhr":62,"pos":[-0.5,20,-2.5],"status":"","pause":""} | Gastgeberin "playing"
+verdeckt  1 s | Gast {"zustand":"playing","uhr":62,"pos":[-0.5,20,-2.5],"status":"","pause":""} | Gastgeberin "playing"
+verdeckt  5 s | Gast {"zustand":"playing","uhr":62,"pos":[-0.5,20,-2.5],"status":"","pause":""} | Gastgeberin "playing"
+verdeckt 10 s | Gast {"zustand":"playing","uhr":62,"pos":[-0.5,20,-2.5],"status":"","pause":""} | Gastgeberin "playing"
+verdeckt 20 s | Gast {"zustand":"playing","uhr":62,"pos":[-0.5,20,-2.5],"status":"","pause":""} | Gastgeberin "playing"
+verdeckt 40 s | Gast {"zustand":"playing","uhr":62,"pos":[-0.5,20,-2.5],"status":"","pause":""} | Gastgeberin "playing"
+Wunsch des Gasts währenddessen: {"actionId":1,"accepted":true,"reason":null,"rev":4}
+wieder da    | Gast {"zustand":"playing","uhr":92,"pos":[-0.5,20,-4.7],"status":"","pause":""} | Gastgeberin "playing"

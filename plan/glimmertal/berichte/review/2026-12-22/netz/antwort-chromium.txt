@@ -1,0 +1,11 @@
+chromium 159.0.8154.6 2026-12-22T22:06:13.511Z
+{"sekunden":1,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[5,"joining","",""],[1276,"connecting","",""],[1277,"open","",""]]}
+{"sekunden":8,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[6,"joining","",""],[8142,"connecting","",""],[8143,"open","",""]]}
+{"sekunden":12,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[8,"joining","",""],[12142,"connecting","",""],[12143,"open","",""]]}
+{"sekunden":16,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[8,"joining","",""],[16143,"connecting","",""],[16144,"open","",""]]}
+{"sekunden":20,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[5,"joining","",""],[20137,"connecting","",""],[20138,"open","",""]]}
+{"sekunden":25,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[5,"joining","",""],[25139,"connecting","",""],[25139,"open","",""]]}
+{"sekunden":30,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[6,"joining","",""],[30138,"connecting","",""],[30139,"open","",""]]}
+{"sekunden":40,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[6,"joining","",""],[40138,"connecting","",""],[40138,"open","",""]]}
+{"sekunden":60,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[7,"joining","",""],[60138,"connecting","",""],[60139,"open","",""]]}
+{"sekunden":120,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[7,"joining","",""],[120138,"connecting","",""],[120139,"open","",""]]}

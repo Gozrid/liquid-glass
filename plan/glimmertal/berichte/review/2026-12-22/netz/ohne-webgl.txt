@@ -1,0 +1,6 @@
+verbunden {"ok":false,"host":true,"guest":false,"ms":30031}
+Gastgeberin {"zustand":"playing","text":"","knoepfe":[],"uhr":617}
+Gast {"zustand":"syncing","text":"Spielstände werden abgeglichen\n\nGleich geht es los.","knoepfe":[]}
+Gastgeberin {"zustand":"playing","text":"","knoepfe":[],"uhr":817}
+Gast {"zustand":"syncing","text":"Spielstände werden abgeglichen\n\nGleich geht es los.","knoepfe":[]}
+Konsole ["B: warning: WebGL2 nicht verfügbar – statischer Hintergrund aktiv. Error: WebGL2 nicht verfügbar\n    at new Stage (http://127.0.0.1:8051/assets/js/core/stage.js:268:20)\n    at http://127.0.0.1:8051/assets/js/os/main.js:69:11","B: pageerror: renderer: WebGL 2 nicht verfügbar\nError: renderer: WebGL 2 nicht verfügbar\n    at createRenderer (http://127.0.0.1:8051/assets/js/os/store/apps/glimmer/render/renderer.js:321:18)\n    at createStage (http://127.0.0.1:8051/assets/js/os/store/apps/glimmer/stage.js:50:20)\n    at createPlay (http://127.0.0.1:8051/assets/js/os/store/apps/glimmer/play.js:218:17)"]

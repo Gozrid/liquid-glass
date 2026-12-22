@@ -1,0 +1,3 @@
+verbunden {"ok":true,"host":true,"guest":true,"ms":239}
+60 Sicherungen, Gast handelt alle 150 ms: 13 mal „Stände stimmen nicht überein“, Verlauf verloren: Gastgeberin 0, Gast 0
+A: warning: [glimmer] Gemeinsam sichern NetError: Das andere Gerät hat einen anderen Stand gesichert.

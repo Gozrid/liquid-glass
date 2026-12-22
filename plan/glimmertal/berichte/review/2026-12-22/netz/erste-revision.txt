@@ -1,0 +1,8 @@
+glimmertal-vollversion-1.0.glimmertal.world          Inhaltsstand 5 · erste Revision entfällt · Welt 385223
+hofprobe-0.5.glimmertal.world                        Inhaltsstand 1 · erste Revision 5830 Bytes, 105 Blöcke · Welt 14912
+lindhain-0.7.glimmertal.world                        Inhaltsstand 2 · erste Revision 1118 Bytes, 0 Blöcke · Welt 210185
+lindhain-drei-gaben-0.9.glimmertal.world             Inhaltsstand 4 · erste Revision 410 Bytes, 0 Blöcke · Welt 367466
+lindhain-drei-gaben-inhalt5.glimmertal.world         Inhaltsstand 5 · erste Revision entfällt · Welt 367577
+lindhain-nach-dem-abspann-0.95.glimmertal.world      Inhaltsstand 5 · erste Revision entfällt · Welt 384065
+world-v1.glimmertal.world                            Inhaltsstand 1 · erste Revision 6749 Bytes, 105 Blöcke · Welt 10888
+world-v2.glimmertal.world                            Inhaltsstand 2 · erste Revision 1098 Bytes, 0 Blöcke · Welt 12032

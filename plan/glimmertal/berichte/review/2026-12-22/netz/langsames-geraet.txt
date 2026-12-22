@@ -1,0 +1,8 @@
+×1 gast: spielbereit nach 257 ms (true), 12 s später A=playing B=playing, längste Blockaden 105, 57 ms 
+×4 gast: spielbereit nach 339 ms (true), 12 s später A=playing B=playing, längste Blockaden 202, 124 ms 
+×4 gastgeberin: spielbereit nach 312 ms (true), 12 s später A=playing B=playing, längste Blockaden 240, 124 ms 
+×8 gast: spielbereit nach 627 ms (true), 12 s später A=playing B=playing, längste Blockaden 386, 251, 100 ms 
+×8 gastgeberin: spielbereit nach 623 ms (true), 12 s später A=playing B=playing, längste Blockaden 508, 230, 57 ms 
+×14 gast: spielbereit nach 1235 ms (true), 12 s später A=playing B=playing, längste Blockaden 811, 529, 194 ms 
+×14 gastgeberin: spielbereit nach 1214 ms (true), 12 s später A=playing B=playing, längste Blockaden 962, 551, 103 ms 
+Konsole []

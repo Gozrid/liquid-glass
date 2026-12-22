@@ -1,0 +1,29 @@
+{
+ "runden": 72,
+ "wuensche": 12590,
+ "angenommen": {
+  "rest.stop": 423,
+  "block.remove": 143,
+  "farm.till": 27,
+  "ghost.set": 52,
+  "block.set": 41,
+  "ghost.accept": 21,
+  "thread.hold": 103,
+  "gift.water": 35,
+  "can.fill": 8,
+  "blueprint.copy": 35,
+  "gift.stone": 17,
+  "gift.light": 7,
+  "form.place": 2
+ },
+ "trennungen": 47,
+ "abgleich": {
+  "full": 12,
+  "delta": 39,
+  "same": 21
+ },
+ "revisionen": 11895,
+ "groesstesDelta": 1570,
+ "sekunden": 37
+}
+Keine Abweichung

@@ -1,0 +1,12 @@
+firefox 159.0 2026-12-22T22:08:22.435Z
+{"sekunden":0,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[9,"joining","",""],[59,"connecting","",""],[60,"open","",""]]}
+{"sekunden":1,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[8,"joining","",""],[1031,"connecting","",""],[1031,"open","",""]]}
+{"sekunden":2,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[9,"joining","",""],[2032,"connecting","",""],[2032,"open","",""]]}
+{"sekunden":3,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[8,"joining","",""],[3045,"connecting","",""],[3046,"open","",""]]}
+{"sekunden":4,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[8,"joining","",""],[4031,"connecting","",""],[4032,"open","",""]]}
+{"sekunden":6,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[8,"joining","",""],[6032,"connecting","",""],[6032,"open","",""]]}
+{"sekunden":8,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[8,"joining","",""],[8029,"connecting","",""],[8031,"open","",""]]}
+{"sekunden":12,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[8,"joining","",""],[12034,"connecting","",""],[12035,"open","",""]]}
+{"sekunden":20,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[9,"joining","",""],[20032,"connecting","",""],[20033,"open","",""]]}
+{"sekunden":30,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[9,"joining","",""],[30030,"connecting","",""],[30031,"open","",""]]}
+{"sekunden":60,"gastVorEinloesen":"joining","gastMeldung":"","ergebnis":"verbunden","gastVerlauf":[[9,"joining","",""],[60029,"connecting","",""],[60030,"open","",""]]}

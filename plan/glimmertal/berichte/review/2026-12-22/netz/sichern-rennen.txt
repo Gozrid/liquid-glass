@@ -1,0 +1,10 @@
+verbunden {"ok":true,"host":true,"guest":true,"ms":260}
+  Vorgängerbelege der Gastgeberin nach jeder Sicherung: 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26
+Gast ruht: 25 von 25 gesichert, Dauer 42–51 ms 
+  Vorgängerbelege der Gastgeberin nach jeder Sicherung: 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51
+Gast handelt alle 120 ms: 20 von 25 gesichert, Dauer 41–47 ms Meldung bei Fehlschlag: „Die Stände stimmen nicht überein. Verbindet euch neu, dann wird abgeglichen.“
+  Vorgängerbelege der Gastgeberin nach jeder Sicherung: 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76
+Gast handelt alle 250 ms: 23 von 25 gesichert, Dauer 41–48 ms Meldung bei Fehlschlag: „Die Stände stimmen nicht überein. Verbindet euch neu, dann wird abgeglichen.“
+Speicher danach: Gastgeberin {"belege":76,"gemeinsam":161,"rev":162} Gast {"belege":76,"gemeinsam":161,"rev":162}
+Bestätigte Stände danach gleich: true 162 162
+Konsole ["A: warning: [glimmer] Gemeinsam sichern NetError: Das andere Gerät hat einen anderen Stand gesichert.\n    at netError (http://127.0.0.1:8051/assets/js/os/store/apps/glimmer/net/protocol.js:56:51)\n    at onSavedMsg (http://127.0.0.1:8051/assets/js/os/store/apps/glimmer/net/sync.js:420:30)\n    at onSaveMessage (http://127.0.0.1:8051/assets/js/os/store/apps/glimmer/net/sync.js:433:34)\n    at Object.receive (http://127.0.0.1:8051/assets/js/os/store/apps/glimmer/net/sync.js:565:42)\n    at onMessage (http://127.0.0.1:8051/assets/js/os/store/apps/glimmer/session.js:509:23)\n    at call (http://127.0.0.1:8051/assets/js/os/store/apps/glimmer/net/peer.js:65:45)\n    at ch.onmessage (http://127.0.0.1:8051/assets/js/os/store/apps/glimmer/net/peer.js:140:68)"]
