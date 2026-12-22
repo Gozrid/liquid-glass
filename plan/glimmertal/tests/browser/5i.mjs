@@ -31,7 +31,7 @@ async function setup(name) {
   p.page.setDefaultTimeout(10000);
   await desktop(p.page);
   assert.ok(await storeInstall(p.page));
-  assert.equal(await inRegistry(p.page, (r) => r.info('glimmer').v), '1.0');
+  assert.equal(await inRegistry(p.page, (r) => r.info('glimmer').v), '1.0.1');
   metrics.chromium = p.ctx.browser().version();
   return p;
 }

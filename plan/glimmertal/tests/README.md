@@ -100,6 +100,14 @@ node plan/glimmertal/tests/browser/3i-update.mjs 68659d0 714fd75
 
 Der lokale Store auf Port 8000 installiert die App in zwei frische Prüfprofile. Der Lauf lädt den [Hofexport aus 0.7](fixtures/saves/lindhain-0.7.glimmertal.world), verbindet die Profile und bedient Baumeister, Inventar und Dorfgespräch. Desktop und simuliertes Tablet erhalten eigene Bilder und Messwerte unter `berichte/3ui/<Laufkennung>/`. Die Option `--hochformat` dreht die simulierte Tablet-Fläche von 1180 × 820 auf 820 × 1180 CSS-Pixel. Die Phase-3-Prüfreihe enthält den Durchlauf im Querformat. Der dritte Aufruf spielt das Store-Update von 0.7 auf 0.7.1 an einem eigenen Ursprung durch und startet den bebauten Hof anschließend mit beiden Profilen offline.
 
+## Vollbild
+
+```sh
+GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/vollbild.mjs
+```
+
+Drei Teile mit eigenen Profilen laufen gleichzeitig: Menüs und System, Partie zu zweit mit Touch, Ablehnung durch den Browser. Wie der Browser selbst auf Esc reagiert, lässt sich mit Playwright nicht prüfen. [Bericht](../berichte/vollbild/2026-12-22-01/BERICHT.md)
+
 ## Aufbau
 
 ```text

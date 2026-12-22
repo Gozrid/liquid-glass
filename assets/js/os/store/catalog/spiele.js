@@ -86,7 +86,7 @@ export default [
     name: 'Glimmertal',
     tagline: 'Zu zweit ein Tal wieder zum Leuchten bringen',
     category: 'Spiele',
-    version: '1.0',            // gleich VERSIONS.app in store/apps/glimmer/versions.js
+    version: '1.0.1',          // gleich VERSIONS.app in store/apps/glimmer/versions.js
     colors: ['#ffd27a', '#2f7d6b'],
     // geteilter Glimmstein
     glyph: svg('<path d="M11.300 3.200 6.500 8.800l4.800 11.600zM12.700 3.200l4.800 5.600-4.800 11.600z"/><path d="M6.500 8.800h4.800M12.700 8.800h4.800"/><path d="M3.200 5.200l1.400 1M20.800 5.200l-1.400 1"/>'),
@@ -95,7 +95,7 @@ export default [
     features: ['Welten anlegen, dauerhaft speichern und als Datei weitergeben', 'Zu zweit über Einladungscodes, direkt von Gerät zu Gerät', 'Geschichte in sieben Kapiteln mit fünf Former-Gaben, friedlich oder im Kampf', 'Hofleben: 40 Pflanzen, Jahreszeiten, Wetter, Tiere, Bienen und Wasser', 'Herstellen, Kochen mit Stärken und Verkaufen über die Versandkiste', 'Über 100 Blockarten mit Möbeln, Lampen und Farben', 'Lindhain mit Gesprächen, Aufträgen, Dorfläden und vier Festen', 'Freies Formen: Bauwerke kopieren, drehen und spiegeln', 'Karte mit eigenen Markierungen, Tagebuch und Inschriften der Wildnis', 'Figuren mit Namen und Kleidung, Gesten, Bauvorschläge und Fotos', 'Tag und Nacht in wählbarer Länge, Laternen, Schulterkamera und Ich-Sicht', 'Gefahr bei Nacht, abschaltbar über „Friedlich“', 'Glimmerwesen als Begleiter nach dem Finale', 'Klänge und Musik aus Code, je Ort eine eigene Musik', 'Maus und Tastatur oder Touch', 'Baumeister: Hof und Lindhain umbauen, Entwurf sichern, exportieren und als Testwelt öffnen', 'Hofprobe: Fadenlicht, Saatgut und das erste Beet zu zweit'],
     privacy: ['Zu zweit: Verbindung direkt zwischen den Geräten (WebRTC)', 'Beim Eröffnen oder Beitreten hilft stun.l.google.com, die Geräte zu finden'],
     // Jede ausgelieferte Datei unter store/apps/glimmer/ steht hier (auch Worker und später geladene Inhalte).
-    parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/stage.js', 'glimmer/play.js', 'glimmer/hof.js', 'glimmer/ui/start.js', 'glimmer/ui/input.js', 'glimmer/ui/hud.js', 'glimmer/ui/item-icons.js', 'glimmer/ui/pixels.js', 'glimmer/ui/theme.js', 'glimmer/ui/valley.js', 'glimmer/ui/lobby.js', 'glimmer/ui/avatar.js', 'glimmer/ui/photo.js', 'glimmer/ui/panels.js', 'glimmer/ui/village.js', 'glimmer/ui/journal.js', 'glimmer/ui/credits.js',
+    parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/stage.js', 'glimmer/play.js', 'glimmer/hof.js', 'glimmer/ui/start.js', 'glimmer/ui/fullscreen.js', 'glimmer/ui/input.js', 'glimmer/ui/hud.js', 'glimmer/ui/item-icons.js', 'glimmer/ui/pixels.js', 'glimmer/ui/theme.js', 'glimmer/ui/valley.js', 'glimmer/ui/lobby.js', 'glimmer/ui/avatar.js', 'glimmer/ui/photo.js', 'glimmer/ui/panels.js', 'glimmer/ui/village.js', 'glimmer/ui/journal.js', 'glimmer/ui/credits.js',
       'glimmer/net/protocol.js', 'glimmer/net/invite.js', 'glimmer/net/peer.js', 'glimmer/net/sync.js',
       'glimmer/save/db.js', 'glimmer/save/drafts.js', 'glimmer/save/codec.js', 'glimmer/save/migrations.js', 'glimmer/save/world-store.js', 'glimmer/save/backup.js',
       'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/builder/editor.js', 'glimmer/content/places/weidenhang.js', 'glimmer/content/places/stollen.js', 'glimmer/content/places/lindhain.js', 'glimmer/content/people/index.js', 'glimmer/content/people/folgejahr.js',

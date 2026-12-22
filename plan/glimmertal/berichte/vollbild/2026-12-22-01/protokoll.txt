@@ -1,0 +1,31 @@
+Adresse http://127.0.0.1:8045 · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/vollbild · Node v26.15.1 · Chromium 159.0.8154.6 · 2026-12-22T22:26:52.438Z
+
+OK   Knopf heißt „Vollbild“
+OK   Ablehnung steht im Startmenü
+OK   Klick schaltet das Vollbild ein
+OK   die App-Fläche füllt den Bildschirm — {"on":true,"any":true,"fills":true,"w":1280,"h":800}
+OK   Knopf heißt „Vollbild beenden“
+OK   Esc ist beim Browser angefordert — [["Escape"]]
+OK   zweiter Klick beendet es
+OK   Sperre gelöst, Beschriftung zurück
+OK   beide spielen
+OK   endet das Vollbild ohne den Knopf, folgt die Beschriftung
+OK   Baumeister ist offen
+OK   Menü „Spiel“ → „Vollbild“ wirkt im Baumeister
+OK   und bleibt an
+OK   die Suche des Systems beendet das Vollbild und ist sichtbar
+OK   Spielmenü bietet „Vollbild“
+OK   Partie im Vollbild, Menü zu
+OK   die Zeichenfläche wächst mit — [1280,800,1280,800]
+OK   Klick fängt den Zeiger im Vollbild ein
+OK   Esc öffnet das Menü einmal, gibt den Zeiger frei und lässt das Vollbild an
+OK   Spielmenü bietet „Vollbild beenden“
+OK   ohne Unterstützung fehlt der Knopf
+OK   Inventar erscheint im Vollbild
+OK   Esc schließt das Inventar, das Vollbild bleibt
+OK   die Figur läuft im Vollbild — [[-2.5,20,-2.5],[-2.5,20,0.5099999999999999]]
+OK   Vollbild über das Touch-Menü
+OK   beide spielen weiter
+OK   Fenster schließen beendet das Vollbild
+Konsole: nichts Unerwartetes
+== 27 bestanden, 0 fehlgeschlagen

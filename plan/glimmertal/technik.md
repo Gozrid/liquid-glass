@@ -1550,6 +1550,13 @@ Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sin
 - **Unterbrechung.** Die Welt hält an, solange die Verbindung getrennt ist. Ein Alleingang der Gastgeberin ist nicht vorgesehen. Das Tor `7q` prüft deshalb, dass nach einer Unterbrechung nichts doppelt und nichts verloren ist: der Gast geht nach der ersten Zustimmung, die Gastgeberin schließt ohne gemeinsames Sichern.
 - **Prüfreihe.** `phase2-pruefen.py --phase 7` führt 59 Tore, am Ende `7a`, `7u-editor` und `7q`. Ein ganzer Lauf dauert knapp eine Stunde, `7q` allein knapp zehn Minuten.
 
+### 16.14 · Vollbild (Fassung 1.0.1)
+
+- **Fläche.** `ui/fullscreen.js`: `createFullscreen({ win, root, onChange, onError }) → { supported, active, label, toggle(), exit(), dispose() }`. Vollbild wird `.glim`, also Partie, Tafeln, Startmenü, Lobby und Baumeister zusammen. Neue Ansichten hängen deshalb innerhalb von `.glim`, sonst sind sie im Vollbild unsichtbar. Meldungen laufen über das HUD, nicht über `sys.notify`.
+- **Wege.** Startmenü (`mountStart(…, { fullscreen: { label, run } })`), Spielmenü und Menüleiste „Spiel“. Die Knöpfe tragen `[data-act="fullscreen"]`, die Sitzung zieht ihre Beschriftung nach jedem Wechsel nach. Ohne Unterstützung im Browser fehlen sie.
+- **Esc.** Im Vollbild fordert das Spiel `navigator.keyboard.lock(['Escape'])` an (Chrome, Edge). Esc bleibt damit Menü- und Schließtaste, langes Drücken beendet das Vollbild. Weil der Browser den Mauszeiger dann nicht mehr selbst freigibt, tut es `input.js` bei Esc. Ohne die Sperre beendet Esc zuerst das Vollbild.
+- **Ende.** Schließen der App, ein anderes Fenster im Vordergrund und jedes Kürzel von fableOS beenden das Vollbild.
+
 ### 16.3 · Weitere Pakete
 
 | Paket | Inhalt | Start |

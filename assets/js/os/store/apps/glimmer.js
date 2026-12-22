@@ -11,6 +11,7 @@ import './glimmer/ui/theme.js';
 
 style('glimmer', `
 .glim { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.glim:fullscreen { width: 100vw; height: 100vh; height: 100dvh; }
 `);
 
 export default {
@@ -22,7 +23,11 @@ export default {
     win.body.append(root);
     const session = createSession({ win, root, args });
     root._glimmer = { session };
+    const { screen } = session;
     return {
+      menus: () => [{ label: 'Spiel', items: [
+        { label: 'Vollbild', icon: 'layers', checked: screen.active, disabled: !screen.supported, run: () => screen.toggle() },
+      ] }],
       /** Aufräumen: Eingabe, Bildschleife, Worker, Audio und Verbindung gehören der Sitzung und enden mit ihr. */
       onClose() {
         session.close();
