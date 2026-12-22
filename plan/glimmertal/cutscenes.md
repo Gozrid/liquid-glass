@@ -12,7 +12,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 
 | Stufe | Inhalt | Braucht | Stand |
 |---|---|---|---|
-| **A · System** | A1 bis A9: alles, was Szenen brauchen | – | offen |
+| **A · System** | A1 bis A9: alles, was Szenen brauchen | – | läuft |
 | **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | offen |
 | **C · Altwald** | vier Szenen | B | offen |
 | **D · Spiegelsee** | drei Szenen | B | offen |
