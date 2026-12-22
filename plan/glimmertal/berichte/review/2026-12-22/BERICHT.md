@@ -1,6 +1,6 @@
 # Glimmertal 1.0 · Review vom 22.12.2026
 
-**Zwischenstand.** Offen sind `netz`, `bedienung`, `spiel-2` und der Abschluss von `spiel-1`, danach startet `spass`. Zahlen, Themen und Reihenfolge ändern sich noch.
+**Zwischenstand.** Offen sind `netz`, `spiel-2` und der Abschluss von `spiel-1`, danach startet `spass`. Zahlen, Themen und Reihenfolge ändern sich noch.
 
 Dies ist das Gesamtdokument. Es fasst die Bereichsberichte zusammen, führt Doppeltes unter einem Thema zusammen und verweist je Befund auf Schritte, Fundstelle und Beleg. Geprüft ist `main` ab `2d88dda` (Store 1.0, Protokoll 9, Inhaltsstand 5). Alle Zeilenangaben gelten für diesen Stand, also vor dem Merge des Vollbildmodus (1.0.1). Am Spielcode wurde nichts geändert.
 
@@ -21,12 +21,12 @@ Die Technik trägt: Regeln, Welterzeugung, Licht und Speicherkern hielten Tausen
 | geschichte | 0 | 7 | 13 | 5 | [geschichte](geschichte/BERICHT.md) |
 | welt | 0 | 3 | 5 | 3 | [welt](welt/BERICHT.md) |
 | bild-ton | 0 | 2 | 6 | 7 | [bild-ton](bild-ton/BERICHT.md) |
-| bedienung | – | – | – | – | läuft noch |
+| bedienung | 0 | 5 | 7 | 7 | [bedienung](bedienung/BERICHT.md) |
 | gesamt | 0 | 3 | 8 | 4 | [gesamt](gesamt/BERICHT.md) |
 | spiel-1 | 0 | 10 | 7 | 4 | [spiel-1](spiel-1/BERICHT.md) |
 | spiel-2 | – | – | – | – | läuft noch |
 | spass | – | – | – | – | läuft noch |
-| **Summe, mit Doppelten** | **0** | **30** | **52** | **34** | |
+| **Summe, mit Doppelten** | **0** | **35** | **59** | **41** | |
 <!-- /zahlen -->
 
 ## Themen
@@ -43,8 +43,11 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 
 ### 2 · Einstieg und Bedienung
 
-- Die Steuerung wird nirgends erklärt: [GES-10](gesamt/BERICHT.md#ges-10--das-spiel-erklärt-seine-steuerung-nirgends), [SP1-01](spiel-1/BERICHT.md#sp1-01--das-spiel-erklärt-nirgends-wie-man-es-bedient), [SP1-02](spiel-1/BERICHT.md#sp1-02--in-der-geschichte-nennt-niemand-die-taste-für-den-glimmerfaden)
-- Bei offenem Menü läuft die Figur weiter, Q öffnet Tafeln dahinter: [SP1-06](spiel-1/BERICHT.md#sp1-06--bei-offenem-menü-läuft-die-figur-weiter-q-öffnet-tafeln-dahinter-und-esc-schließt-das-menü-nicht)
+- Die Steuerung wird nirgends erklärt: [GES-10](gesamt/BERICHT.md#ges-10--das-spiel-erklärt-seine-steuerung-nirgends), [SP1-01](spiel-1/BERICHT.md#sp1-01--das-spiel-erklärt-nirgends-wie-man-es-bedient), [SP1-02](spiel-1/BERICHT.md#sp1-02--in-der-geschichte-nennt-niemand-die-taste-für-den-glimmerfaden), [BED-03](bedienung/BERICHT.md#bed-03--das-spiel-erklärt-seine-steuerung-nirgends)
+- Klicks in Tafeln gehen am Computer verloren, während die andere läuft oder baut: [BED-02](bedienung/BERICHT.md#bed-02--am-computer-gehen-klicks-in-tafeln-verloren-während-die-andere-läuft-oder-baut)
+- Nach dem Drehen des iPads auf hoch liegen Aktionsflächen außerhalb des Bildes: [BED-01](bedienung/BERICHT.md#bed-01--nach-dem-drehen-des-ipads-liegen-abbauen-setzen-springen-und-menü-außerhalb-des-bildes)
+- Ungesicherte Arbeit geht verloren, im Baumeister über „Testwelt“ und im Figuren-Editor beim Sichern der anderen: [BED-05](bedienung/BERICHT.md#bed-05--testwelt-im-baumeister-wirft-ungesicherte-änderungen-ohne-warnung-weg), [BED-08](bedienung/BERICHT.md#bed-08--sichert-die-andere-schließen-sich-bei-der-gastgeberin-figuren-editor-und-tafeln)
+- Bei offenem Menü läuft die Figur weiter, Q öffnet Tafeln dahinter: [SP1-06](spiel-1/BERICHT.md#sp1-06--bei-offenem-menü-läuft-die-figur-weiter-q-öffnet-tafeln-dahinter-und-esc-schließt-das-menü-nicht), [BED-06](bedienung/BERICHT.md#bed-06--das-spielmenü-ist-nur-halb-offen-esc-schließt-es-nicht-und-die-figur-läuft-weiter)
 - Meldungen nennen den falschen Grund: [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü), [GESCH-10](geschichte/BERICHT.md#gesch-10--mehrere-ablehnungen-im-tagebuch-nennen-den-falschen-grund), [SP1-03](spiel-1/BERICHT.md#sp1-03--wer-beim-wächter-zweimal-schlägt-liest-noch-nicht-so-weit--schau-morgen-wieder), [SP1-04](spiel-1/BERICHT.md#sp1-04--zu-weit-weg-obwohl-man-genau-richtig-steht-gemeint-ist-die-mitspielerin), [SP1-17](spiel-1/BERICHT.md#sp1-17--der-steinruf-antwortet-mit-sätzen-über-beete)
 - Der Figuren-Editor wird nie angeboten, das Tagebuch nennt keine Namen: [SP1-21](spiel-1/BERICHT.md#sp1-21--der-figuren-editor-wird-nie-angeboten), [SP1-20](spiel-1/BERICHT.md#sp1-20--das-tagebuch-schreibt-du-und-andere-figur-obwohl-beide-namen-haben), [GES-12](gesamt/BERICHT.md#ges-12--das-tagebuch-kennt-die-namen-der-beiden-nicht-und-gibt-einen-falschen-hinweis), [GESCH-22](geschichte/BERICHT.md#gesch-22--das-tagebuch-nennt-die-partnerin-andere-figur)
 
@@ -59,7 +62,7 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 ### 4 · Rätsel und Zusammenspiel
 
 - Stationen bedient man im Tagebuch, nicht in der Welt: [GES-01](gesamt/BERICHT.md#ges-01--die-rätsel-sind-knöpfe-im-tagebuch-nicht-aufgaben-in-der-welt), [SP1-09](spiel-1/BERICHT.md#sp1-09--nehmt-die-hebel-in-der-welt-gibt-es-keinen-hebel-bedient-wird-im-tagebuch), [GESCH-07](geschichte/BERICHT.md#gesch-07--die-rätsel-brauchen-zwei-figuren-aber-keine-zusammenarbeit)
-- Dass man zustimmen muss und dass die andere wartet, steht nirgends: [GESCH-03](geschichte/BERICHT.md#gesch-03--nirgends-steht-dass-man-im-tagebuch-zustimmt-und-die-partnerin-erfährt-nicht-dass-man-wartet), [SP1-07](spiel-1/BERICHT.md#sp1-07--die-mitspielerin-merkt-nicht-dass-die-andere-zugestimmt-hat)
+- Dass man zustimmen muss und dass die andere wartet, steht nirgends: [GESCH-03](geschichte/BERICHT.md#gesch-03--nirgends-steht-dass-man-im-tagebuch-zustimmt-und-die-partnerin-erfährt-nicht-dass-man-wartet), [SP1-07](spiel-1/BERICHT.md#sp1-07--die-mitspielerin-merkt-nicht-dass-die-andere-zugestimmt-hat), [BED-04](bedienung/BERICHT.md#bed-04--niemand-sagt-dass-die-geschichte-nur-über-einen-knopf-im-tagebuch-weitergeht)
 - Falsche Rätselantworten bleiben ohne Reaktion: [GES-06](gesamt/BERICHT.md#ges-06--wählen-beide-dieselbe-falsche-antwort-schweigt-das-spiel), [GESCH-09](geschichte/BERICHT.md#gesch-09--eine-falsche-rätselantwort-bleibt-ohne-reaktion)
 
 ### 5 · Kampf und Erkundung
@@ -104,7 +107,7 @@ Die übrigen kritischen und hohen Befunde folgen, wenn alle Berichte vorliegen. 
 Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2026-12-22/register.py`. Das Programm prüft auch alle Verweise.
 
 <!-- register -->
-### hoch (30)
+### hoch (35)
 
 | Befund | Aussage |
 | --- | --- |
@@ -125,6 +128,11 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [WELT-03](welt/BERICHT.md#welt-03--wächterkämpfe-sind-nach-zwei-klicks-vorbei-ohne-gegenwehr) | Wächterkämpfe sind nach zwei Klicks vorbei, ohne Gegenwehr |
 | [BILD-01](bild-ton/BERICHT.md#bild-01-nach-einer-unterbrechung-bleibt-der-ton-stumm-bis-die-welt-neu-geöffnet-wird) | Nach einer Unterbrechung bleibt der Ton stumm, bis die Welt neu geöffnet wird |
 | [BILD-02](bild-ton/BERICHT.md#bild-02-beim-betreten-eines-gebiets-steht-das-bild-mehrmals-gut-eine-halbe-sekunde) | Beim Betreten eines Gebiets steht das Bild mehrmals gut eine halbe Sekunde |
+| [BED-01](bedienung/BERICHT.md#bed-01--nach-dem-drehen-des-ipads-liegen-abbauen-setzen-springen-und-menü-außerhalb-des-bildes) | Nach dem Drehen des iPads liegen Abbauen, Setzen, Springen und Menü außerhalb des Bildes |
+| [BED-02](bedienung/BERICHT.md#bed-02--am-computer-gehen-klicks-in-tafeln-verloren-während-die-andere-läuft-oder-baut) | Am Computer gehen Klicks in Tafeln verloren, während die andere läuft oder baut |
+| [BED-03](bedienung/BERICHT.md#bed-03--das-spiel-erklärt-seine-steuerung-nirgends) | Das Spiel erklärt seine Steuerung nirgends |
+| [BED-04](bedienung/BERICHT.md#bed-04--niemand-sagt-dass-die-geschichte-nur-über-einen-knopf-im-tagebuch-weitergeht) | Niemand sagt, dass die Geschichte nur über einen Knopf im Tagebuch weitergeht |
+| [BED-05](bedienung/BERICHT.md#bed-05--testwelt-im-baumeister-wirft-ungesicherte-änderungen-ohne-warnung-weg) | „Testwelt“ im Baumeister wirft ungesicherte Änderungen ohne Warnung weg |
 | [GES-01](gesamt/BERICHT.md#ges-01--die-rätsel-sind-knöpfe-im-tagebuch-nicht-aufgaben-in-der-welt) | Die Rätsel sind Knöpfe im Tagebuch, nicht Aufgaben in der Welt |
 | [GES-02](gesamt/BERICHT.md#ges-02--die-geschichte-ist-in-etwa-einer-stunde-vorbei-und-erzählt-fast-nichts) | Die Geschichte ist in etwa einer Stunde vorbei und erzählt fast nichts |
 | [GES-10](gesamt/BERICHT.md#ges-10--das-spiel-erklärt-seine-steuerung-nirgends) | Das Spiel erklärt seine Steuerung nirgends |
@@ -139,7 +147,7 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP1-15](spiel-1/BERICHT.md#sp1-15--die-leute-die-uns-losschicken-wissen-nichts-davon) | Die Leute, die uns losschicken, wissen nichts davon |
 | [SP1-19](spiel-1/BERICHT.md#sp1-19--das-finale-verlangt-zwei-stoff-und-sagt-nicht-woher) | Das Finale verlangt zwei Stoff und sagt nicht, woher |
 
-### mittel (52)
+### mittel (59)
 
 | Befund | Aussage |
 | --- | --- |
@@ -180,6 +188,13 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [BILD-06](bild-ton/BERICHT.md#bild-06-bei-regen-gewitter-und-schnee-wird-die-ferne-zur-strichzeichnung) | Bei Regen, Gewitter und Schnee wird die Ferne zur Strichzeichnung |
 | [BILD-07](bild-ton/BERICHT.md#bild-07-bewohner-gesten-und-der-blick-der-partnerin-rucken-mit-20-schritten-je-sekunde) | Bewohner, Gesten und der Blick der Partnerin rucken mit 20 Schritten je Sekunde |
 | [BILD-08](bild-ton/BERICHT.md#bild-08-der-musikspeicher-wächst-solange-die-welt-offen-ist) | Der Musikspeicher wächst, solange die Welt offen ist |
+| [BED-06](bedienung/BERICHT.md#bed-06--das-spielmenü-ist-nur-halb-offen-esc-schließt-es-nicht-und-die-figur-läuft-weiter) | Das Spielmenü ist nur halb offen: Esc schließt es nicht, und die Figur läuft weiter |
+| [BED-07](bedienung/BERICHT.md#bed-07--die-morgenkarte-verschwindet-beim-laufen-sofort-und-ein-klick-darauf-baut-das-haus-ab) | Die Morgenkarte verschwindet beim Laufen sofort, und ein Klick darauf baut das Haus ab |
+| [BED-08](bedienung/BERICHT.md#bed-08--sichert-die-andere-schließen-sich-bei-der-gastgeberin-figuren-editor-und-tafeln) | Sichert die andere, schließen sich bei der Gastgeberin Figuren-Editor und Tafeln |
+| [BED-09](bedienung/BERICHT.md#bed-09--auf-dem-handy-im-querformat-ist-das-spiel-nicht-bedienbar) | Auf dem Handy im Querformat ist das Spiel nicht bedienbar |
+| [BED-10](bedienung/BERICHT.md#bed-10--fotos-lassen-sich-am-ipad-nicht-aufnehmen) | Fotos lassen sich am iPad nicht aufnehmen |
+| [BED-11](bedienung/BERICHT.md#bed-11--die-karte-nennt-himmelsrichtungen-das-spielbild-kennt-keine) | Die Karte nennt Himmelsrichtungen, das Spielbild kennt keine |
+| [BED-12](bedienung/BERICHT.md#bed-12--73-rezepte-an-der-werkbank-ohne-suche-und-ohne-jetzt-herstellbar) | 73 Rezepte an der Werkbank ohne Suche und ohne „jetzt herstellbar“ |
 | [GES-03](gesamt/BERICHT.md#ges-03--wächter-wehren-sich-nicht-und-fallen-nach-zwei-klicks) | Wächter wehren sich nicht und fallen nach zwei Klicks |
 | [GES-04](gesamt/BERICHT.md#ges-04--vor-dem-finale-steht-unangekündigt-eine-hürde-aus-zwei-stoff) | Vor dem Finale steht unangekündigt eine Hürde aus zwei Stoff |
 | [GES-05](gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz) | Nach dem Auftrag beantwortet jede Person jedes Gespräch mit demselben Satz |
@@ -196,7 +211,7 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP1-18](spiel-1/BERICHT.md#sp1-18--in-engen-räumen-füllt-die-andere-figur-das-ganze-bild) | In engen Räumen füllt die andere Figur das ganze Bild |
 | [SP1-21](spiel-1/BERICHT.md#sp1-21--der-figuren-editor-wird-nie-angeboten) | Der Figuren-Editor wird nie angeboten |
 
-### niedrig (34)
+### niedrig (41)
 
 | Befund | Aussage |
 | --- | --- |
@@ -226,6 +241,13 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [BILD-13](bild-ton/BERICHT.md#bild-13-nach-dem-wechsel-auf-einen-bildschirm-mit-anderer-pixeldichte-bleibt-das-bild-unscharf) | Nach dem Wechsel auf einen Bildschirm mit anderer Pixeldichte bleibt das Bild unscharf |
 | [BILD-14](bild-ton/BERICHT.md#bild-14-am-weltrand-schweben-stücke-von-baumkronen) | Am Weltrand schweben Stücke von Baumkronen |
 | [BILD-15](bild-ton/BERICHT.md#bild-15-gewitter-blitzt-aber-es-donnert-nicht) | Gewitter blitzt, aber es donnert nicht |
+| [BED-13](bedienung/BERICHT.md#bed-13--im-dorfladen-geht-jeder-tipp-nur-für-ein-stück) | Im Dorfladen geht jeder Tipp nur für ein Stück |
+| [BED-14](bedienung/BERICHT.md#bed-14--der-abspann-blättert-allein-weiter-und-lässt-sich-nicht-anhalten) | Der Abspann blättert allein weiter und lässt sich nicht anhalten |
+| [BED-15](bedienung/BERICHT.md#bed-15--texte-nennen-am-tablet-tasten-die-es-dort-nicht-gibt) | Texte nennen am Tablet Tasten, die es dort nicht gibt |
+| [BED-16](bedienung/BERICHT.md#bed-16--was-friedlich-bewirkt-und-ob-es-an-ist-steht-nicht-da) | Was „Friedlich“ bewirkt und ob es an ist, steht nicht da |
+| [BED-17](bedienung/BERICHT.md#bed-17--tab-verlässt-offene-tafeln-und-wandert-ins-dock) | Tab verlässt offene Tafeln und wandert ins Dock |
+| [BED-18](bedienung/BERICHT.md#bed-18--der-baumeister-ist-auf-dem-handy-zugestellt-und-am-tablet-ohne-hilfe) | Der Baumeister ist auf dem Handy zugestellt und am Tablet ohne Hilfe |
+| [BED-19](bedienung/BERICHT.md#bed-19--kleinigkeiten) | Kleinigkeiten |
 | [GES-12](gesamt/BERICHT.md#ges-12--das-tagebuch-kennt-die-namen-der-beiden-nicht-und-gibt-einen-falschen-hinweis) | Das Tagebuch kennt die Namen der beiden nicht und gibt einen falschen Hinweis |
 | [GES-13](gesamt/BERICHT.md#ges-13--das-rezeptbuch-füllt-sich-kaum) | Das Rezeptbuch füllt sich kaum |
 | [GES-14](gesamt/BERICHT.md#ges-14--der-prolog-erzählt-ereignisse-die-nicht-stattfinden) | Der Prolog erzählt Ereignisse, die nicht stattfinden |
