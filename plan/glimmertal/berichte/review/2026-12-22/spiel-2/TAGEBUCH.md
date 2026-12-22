@@ -41,3 +41,23 @@
 - Die Holzspitzhacke baut Eisen und sogar Glimmererz ab. Energie auf 1, „iss etwas oder schlaf dich aus“ ist klar.
 - 8 Kupfer- und 9 Eisenbarren in die Versandkiste: 735 Münzen in einer Nacht. Drei Tage Beetpflege bringen dagegen drei Salate zu 15. Ab hier fühlt sich der Garten wie Deko an, das Geld kommt aus der Höhle.
 - Tag 4: Regen gießt die Felder. Geld 4 → 739.
+
+## Tag 4 (Regen): Tiere, Schmiede, Kapitel 2 „Was der See vergisst“
+
+- Bei Ole Schaf und Huhn gekauft (550). Wie setzt man ein Tier ein? Lina steht im Gehege, Schaf in der Hand, zielt auf die Wiese: kein Hinweis. „Benutzen“ und „Setzen“ hacken stattdessen den Boden um (Bild 02-huhn-hackt-boden). Erst ein Blick in den Code verriet: nur am Futtertrog. Danach stehen beide Tiere da und sind entzückend.
+- Schmiede und Webstuhl gebaut. In der Schmiede ist die Glimmerkanne sofort herstellbar, Kupfer und Eisen überspringt man. An Tag 4 haben wir das beste Werkzeug des Spiels.
+- 11 Glimmerbarren in die Kiste (1650 Münzen).
+- Kapitel 2 mitten im Regen: wunderschöne Stimmung am See, die Lampen spiegeln, der Schleusenwächter wartet auf der Brücke. „Nehmt je einen Uferweg zu den Hebeln“: Hebel gibt es nicht. Man steht an einem Fass und drückt im Tagebuch „Erste Station bedienen · -6 / 20 / 44“. Das Rätsel ist wieder eine Frage mit zwei Antworten. Vom Beginn bis zur Gabe 80 Spielminuten, also unter einer Minute reine Spielzeit für uns, Menschen vielleicht 5 bis 8.
+- Kapitel 3 beginnt sofort mit „Brannik braucht Glimmererz“. Wir haben gerade 11 Glimmerbarren verkauft und dürfen ihm davon nichts geben. Schade.
+- Wir legen die Geschichte jetzt weg und leben auf dem Hof.
+
+## Tag 5 bis 8 (Frühling): Hofalltag
+
+- Morgen-Karte mit „1.650 Münzen verdient“ macht Spaß. 12 Möhren geerntet, Pim, Anselm und Gerda beliefert, jede Lieferung bringt +4 Ruf und sofort zwei Freischaltungen auf einmal.
+- Kürbiskern im Frühling gesät: „Das wächst in dieser Jahreszeit nicht.“ Freundlich, die Saat bleibt. Aber welche Zeit denn? Das steht weder am Tütchen noch im Laden.
+- Strohhut gekauft, Tiere gestreichelt, Eier gesammelt. Tiere haben keine Namen, das vermissen wir.
+- Umarmen geht nur, wenn beide es auslösen. Die andere bekommt aber keinen Hinweis, dass eine Umarmung wartet. Am Telefon geht das, süß ist es sehr.
+- Foto mit P landet in der Fotos-App: prima.
+- Kochen: Möhrensuppe, Puffer, Omelett. Beide am selben Tisch gegessen. Es kommt keine Meldung, dass gemeinsam essen etwas bringt. Wir haben es nicht gemerkt. Bei fast voller Kraft wird das Essen ohne Rückfrage verbraucht.
+- In der engen Stube steht die Kamera hinter der Figur voll in der anderen Spielerin. V (Ich-Sicht) hilft, muss man aber kennen.
+- **[Hilfe]** Vier Nachmittage vorgestellt, zusammen 21 min Menschenzeit.
