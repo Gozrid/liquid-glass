@@ -99,3 +99,23 @@
 - Neuer Abend: Diesmal lädt Lina am Tablet ein, Mara tritt bei. Alles da (Geld, Inventar, Orte). Das ist großartig gelöst. Jedes Mal zwei lange Codes hin und her zu schicken nervt aber.
 - Tablet schläft ein (Prozess von Lina 28 Sekunden angehalten): Nach wenigen Sekunden steht bei Mara „Von der Gastgeberin kam einige Sekunden lang nichts mehr an. Vielleicht ist ihr Gerät eingeschlafen“. Klarer kann man es nicht sagen, und nichts ging verloren. Danach muss man aber wieder beide Codes tauschen.
 - Geld 481 → 837 (Eier, Milch, Sonnenblumen, zwei Stoff bei Jorin).
+
+## Tag 27 bis 30 (Herbst): Moor, Ballon, Finale, Abspann
+
+- Herbst: gelb-rote Bäume, olivfarbenes Gras, tiefer Nebel. Wunderschön, der Hof sieht völlig anders aus. Wieder keine Ankündigung am Vorabend.
+- Rosweth verkauft uns am 1. Herbst vier Tüten Grünkohl (72 Münzen). Beim Säen: „Das wächst in dieser Jahreszeit nicht.“ Wann dann? Steht nirgends.
+- Kapitel 4 „Nebel über dem Moor“: Bohlenwege, Laternen, dunkle Wächterin mit leuchtenden Augen und Händen, im echten Nebel. Von der Stimmung her unser Lieblingsort. Vom Start bis zur Gabe wieder nur 70 Spielminuten (50 Sekunden reine Zeit, für Menschen etwa 5 Minuten). Unterschiedliche Antworten auf die Frage: keine Reaktion.
+- Lichtsaat: Lina zielt auf den Beetrand: „Hier geht kein Beet“. Der Satz passt nicht zu einer Lampe, die man pflanzt.
+- Versandkiste am 1. Herbst: 1.278 Münzen aus Garten, Milch und Eiern. Zum ersten Mal lohnt sich der Hof selbst richtig. Geld 535 → 1.813.
+- Ballon: Der Text sagt, Hedda habe ihn „auf die Wiese bringen lassen“, er steht dort aber seit Tag 1. Zuerst „Etwas steht im Weg – such dir freie Sicht aufs Ziel“ (Laterne vor dem Stein), dann im Korb „Da steht jemand“ (Bild 06, nur bei Lina): Man soll zustimmen, steht aber gerade auf den Löchern, die geflickt werden. Einen Schritt raus, dann ging es.
+- **Bezahlt mit zwei selbst gewebten Stoffen und sechs Planken aus eigenem Holz, ohne jede Hilfe.**
+- Ballonfahrt: Darauf haben wir uns seit Tag 1 gefreut. Man drückt „Zustimmen“, das Tagebuch bleibt offen davor stehen, und dahinter ist man schon oben (Bild 07). Keine Fahrt, kein Blick nach unten. Größte Enttäuschung des Spiels.
+- Himmelsinseln: Wolken aus Blöcken unter uns, schwebende Harfen, violetter Boden. Sehr schön.
+- Sturmwächter: absichtlich falsch („Vorauseilen“), wieder keine Reaktion. Dann „Zusammenstehen“, weg ist er.
+- Herz der Krone: Faden gespannt, beide stimmen zu, und die dunkle Krone über uns wird mit einem Schlag golden (Bild 08). Gänsehaut. Das ist der schönste Moment des Spiels.
+- Beim ersten Versuch ohne Faden: „Eine Figur muss den Glimmerfaden am Tor halten“. Hier gibt es kein Tor.
+- „Seht gemeinsam zu, wie das Licht durch die Wurzeln ins Tal zurückfließt“: In dem Moment, in dem der Satz erscheint, legt sich schon der Abspann über das ganze Bild. Zu sehen ist nichts davon.
+- Abspann: hübsche Pixelbilder, „Ihr beide“ mit unseren Figuren und Namen, alle Leute aus Lindhain, „Danke“. Süß. Beide sehen ihn für sich, nicht im Gleichschritt.
+- Direkt danach, am selben Nachmittag (2. Herbst, Jahr 1), beginnt „Ein Jahr danach“. Im Dorf sieht man nichts vom Feiern oder Leuchten.
+- Heddas Nebengeschichte in drei Schritten: zuhören, sechs Planken, gemeinsam zur Glocke. Unsere Namen kommen darin vor („‚Mara und Lina‘ kann man trotzdem kaum lesen. Gut so.“). Richtig gut geschrieben, wir haben laut gelacht. Solche Aufträge hätten wir gern schon im ersten Frühling gehabt.
+- Rückfahrt: Blick auf den Korb, „Fahren · Ballonwiese am Hof“. Mara drückt, Lina wird ungefragt mitgenommen.
