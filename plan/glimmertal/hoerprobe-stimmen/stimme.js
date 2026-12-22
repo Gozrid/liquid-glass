@@ -2,7 +2,8 @@
 //
 // VOICES                        { hedda, brannik, pim }  Werte je Stimme
 //   pitch  Grundton in Hz · rate  Laute je Sekunde · swing  Melodie in Halbtönen · tract  Klangfarbe (über 1 heller, kleiner Mund)
-//   breath  Hauch in dB · tilt  Dämpfung der Höhen in dB
+//   hiss  Rauschen, 0 bis 1: Stärke von Zischlauten, Platzern und Hauch. Je weniger, desto mehr weiche Stimme füllt diese Laute.
+//   breath  Hauch in dB bei hiss 1 · tilt  Dämpfung der Höhen in dB
 // ENGINES                       ['klatt', 'forge']  fließende Laute (klatt-syn) · Einzellaute (core/forge.js, je Laut ein kurzer Puffer)
 // soundsOf(text)                → [{ s: Laut oder null (Pause), from, to, w: Gewicht der Pause }]   from/to: Stelle im Text
 // planOf(text, voice)           → { units: [{ s, t, dur, f0, gain, to }], dur }   Zeiten in Sekunden
@@ -15,9 +16,9 @@ import { Generator } from './vendor/klatt-syn.js';
 export const SR = 24000;
 export const ENGINES = Object.freeze(['klatt', 'forge']);
 export const VOICES = Object.freeze({
-  hedda: Object.freeze({ pitch: 235, rate: 15, swing: 2.4, tract: 1.04, breath: -24, tilt: 4 }),
-  brannik: Object.freeze({ pitch: 118, rate: 12, swing: 1.8, tract: 0.86, breath: -28, tilt: 7 }),
-  pim: Object.freeze({ pitch: 345, rate: 18, swing: 3.8, tract: 1.26, breath: -24, tilt: 2 }),
+  hedda: Object.freeze({ pitch: 235, rate: 15, swing: 2.4, tract: 1.04, hiss: 0.15, breath: -24, tilt: 4 }),
+  brannik: Object.freeze({ pitch: 118, rate: 12, swing: 1.8, tract: 0.86, hiss: 0.15, breath: -28, tilt: 7 }),
+  pim: Object.freeze({ pitch: 345, rate: 18, swing: 3.8, tract: 1.26, hiss: 0.15, breath: -24, tilt: 2 }),
 });
 
 // ---------- Laute ----------
@@ -43,6 +44,11 @@ export const SOUND = Object.freeze({
   ich: C([300, 2300, 3100], { v: 0, w: 0.7, n: 0.26, nf: 3900, nb: 1400 }), ach: C([500, 1200, 2500], { v: 0, w: 0.7, n: 0.16, nf: 1500, nb: 900 }),
   h: C([550, 1500, 2600], { v: 0, w: 0.5, asp: 0.7 }),
 });
+
+/** Stärken eines Lauts bei gegebenem Rauschen: Stimmlose Laute bekommen umso mehr Stimme, je weniger sie rauschen. */
+function mixOf(d, hiss) {
+  return { v: d.v || 0.3 * (1 - hiss), n: (d.n || 0) * hiss, asp: (d.asp || 0) * hiss };
+}
 
 // ---------- Text zu Lauten ----------
 const VOWELS = 'aeiouäöüy';
@@ -155,12 +161,12 @@ function renderKlatt(plan, voice) {
     const u = plan.units[k], live = t >= u.t && t < u.t + u.dur, d = u.s && live ? SOUND[u.s] : null;
     const goal = { v: 0, n: 0, asp: 0 };
     if (d) {
-      const p = (t - u.t) / u.dur, mix = d.f2 ? Math.min(1, Math.max(0, (p - 0.25) / 0.5)) : 0;
-      for (let i = 0; i < 3; i++) now.f[i] += glideF * (d.f[i] + (d.f2 ? (d.f2[i] - d.f[i]) * mix : 0) - now.f[i]);
-      const closed = d.stop && p < 0.5;
-      goal.v = d.v * u.gain * (closed ? 0.3 : 1);
-      goal.n = closed ? 0 : (d.n || 0) * u.gain;
-      goal.asp = closed ? 0 : (d.asp || 0) * u.gain;
+      const p = (t - u.t) / u.dur, way = d.f2 ? Math.min(1, Math.max(0, (p - 0.25) / 0.5)) : 0;
+      for (let i = 0; i < 3; i++) now.f[i] += glideF * (d.f[i] + (d.f2 ? (d.f2[i] - d.f[i]) * way : 0) - now.f[i]);
+      const closed = d.stop && p < 0.5, mix = mixOf(d, voice.hiss);
+      goal.v = mix.v * u.gain * (closed ? 0.3 : 1);
+      goal.n = closed ? 0 : mix.n * u.gain;
+      goal.asp = closed ? 0 : mix.asp * u.gain;
       if (d.nf) { now.nf = d.nf; now.nb = d.nb; }
       now.f0 += (1 - Math.exp(-FRAME / 0.016)) * (u.f0 - now.f0);
     }
@@ -168,7 +174,7 @@ function renderKlatt(plan, voice) {
     const T = voice.tract, nf = Math.min(9500, now.nf * Math.sqrt(T));
     const F = now.f.map((f, i) => (i === 0 ? Math.max(f * T, now.f0 * 0.95) : f * T));
     gen.generateFrame({
-      duration: FRAME, f0: now.f0, flutterLevel: 0.2, openPhaseRatio: 0.65, breathinessDb: voice.breath, tiltDb: voice.tilt, gainDb: 0, agcRmsLevel: 0,
+      duration: FRAME, f0: now.f0, flutterLevel: 0.2, openPhaseRatio: 0.65, breathinessDb: voice.hiss > 0 ? voice.breath + dB(voice.hiss) : -99, tiltDb: voice.tilt, gainDb: 0, agcRmsLevel: 0,
       nasalFormantFreq: NaN, nasalFormantBw: NaN, nasalAntiformantFreq: NaN, nasalAntiformantBw: NaN, nasalFormantDb: NaN,
       oralFormantFreq: [F[0], F[1], F[2], Math.min(3700 * T, 9000), nf], oralFormantBw: [80, 110, 150, 260, now.nb],
       cascadeEnabled: true, cascadeVoicingDb: dB(now.v), cascadeAspirationDb: dB(now.asp * 0.35 * HUSH), cascadeAspirationMod: 0.3,
@@ -184,21 +190,21 @@ const K = forge(SR);
 const tables = new Map();
 /** Kurzer Puffer eines Lauts auf dem Grundton der Stimme. Abgespielt wird er schneller oder langsamer, das ergibt die Melodie. */
 function pieceOf(name, voice, len) {
-  const key = [name, voice.pitch, voice.tract, voice.tilt, len.toFixed(3)].join('|');
+  const key = [name, voice.pitch, voice.tract, voice.tilt, voice.hiss, len.toFixed(3)].join('|');
   if (tables.has(key)) return tables.get(key);
   if (tables.size > 600) tables.clear();
-  const d = SOUND[name], a = K.buf(len), T = voice.tract, rnd = K.rng(hashStr(name));
-  if (d.v > 0) {
+  const d = SOUND[name], a = K.buf(len), T = voice.tract, rnd = K.rng(hashStr(name)), mix = mixOf(d, voice.hiss);
+  if (mix.v > 0) {
     const src = K.osc(K.buf(len), { type: 'sawtooth', f: voice.pitch, gain: 1 });
     K.lp(src, { f: 2600 * T });
     [1, 0.55, 0.28].forEach((g, i) => {
       const f = Math.max(d.f[i] * T, i ? 0 : voice.pitch), part = Float32Array.from(src);
       K.bp(part, { f, f2: d.f2 ? Math.max(d.f2[i] * T, i ? 0 : voice.pitch) : 0, q: [5, 9, 11][i] });
-      for (let j = 0; j < a.length; j++) a[j] += part[j] * g * d.v * 1.5;
+      for (let j = 0; j < a.length; j++) a[j] += part[j] * g * mix.v * 1.5;
     });
     if (d.stop) K.env(a, [[0, 0.15], [len * 0.45, 0.2], [len * 0.55, 1]]);
   }
-  const hiss = (d.n || 0) + (d.asp || 0) * 0.15;
+  const hiss = mix.n + mix.asp * 0.15;
   if (hiss) {
     const noise = K.noise(K.buf(len), rnd), f = d.nf || d.f[1] * T;
     K.bp(noise, { f: Math.min(9500, f), q: Math.max(0.5, f / (d.nb || 1500)) });

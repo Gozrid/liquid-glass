@@ -80,7 +80,7 @@ const KEY = 'glimmertal.hoerprobe-stimmen';
 const ENGINE = { klatt: 'Fließend (klatt-syn)', forge: 'Einzellaute (eigener Klangkern)' };
 const SLIDERS = [
   ['pitch', 'Tonhöhe', 80, 480, 1, (v) => `${v} Hz`], ['rate', 'Tempo', 7, 26, 0.5, (v) => `${v} Laute je Sekunde`],
-  ['swing', 'Melodie', 0, 7, 0.1, (v) => `± ${v} Halbtöne`], ['tract', 'Klangfarbe', 0.7, 1.5, 0.01, (v) => (v < 0.97 ? `${v} · dunkel` : v > 1.1 ? `${v} · hell` : `${v} · mittel`)],
+  ['swing', 'Melodie', 0, 7, 0.1, (v) => `± ${v} Halbtöne`], ['hiss', 'Rauschen', 0, 1, 0.01, (v) => `${Math.round(v * 100)} %`], ['tract', 'Klangfarbe', 0.7, 1.5, 0.01, (v) => (v < 0.97 ? `${v} · dunkel` : v > 1.1 ? `${v} · hell` : `${v} · mittel`)],
 ];
 const people = Object.keys(VOICES).map((id) => PEOPLE.find((p) => p.id === id));
 let saved = {};

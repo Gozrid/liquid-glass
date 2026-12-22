@@ -40,8 +40,22 @@ test('beide Klangarten: endliche Werte, keine Übersteuerung, gleiche Stärke, n
   }
 });
 test('Grenzwerte der Regler bleiben stabil', () => {
-  for (const engine of ENGINES) for (const pitch of [80, 480]) for (const tract of [0.7, 1.5]) for (const rate of [7, 26]) {
-    const { samples } = render('Zwei Füchse jagen durch das Moor! Wohin?', { ...VOICES.pim, pitch, tract, rate, swing: 7 }, engine);
+  for (const engine of ENGINES) for (const pitch of [80, 480]) for (const tract of [0.7, 1.5]) for (const rate of [7, 26]) for (const hiss of [0, 1]) {
+    const { samples } = render('Zwei Füchse jagen durch das Moor! Wohin?', { ...VOICES.pim, pitch, tract, rate, hiss, swing: 7 }, engine);
     assert.ok(samples.every((x) => Number.isFinite(x) && Math.abs(x) < 0.96), `${engine} ${pitch} ${tract} ${rate}`);
+  }
+});
+test('ohne Rauschen ist über 6 kHz fast nichts, stimmlose Laute bleiben hörbar', () => {
+  for (const engine of ENGINES) {
+    const high = (hiss) => {
+      const { samples, units } = render('Sechs Tassen Kaffee, das ist fast zu viel.', { ...VOICES.hedda, hiss }, engine);
+      let hi = 0, all = 0;
+      for (let i = 3; i < samples.length; i++) { hi += ((samples[i] - 3 * samples[i - 1] + 3 * samples[i - 2] - samples[i - 3]) / 8) ** 2; all += samples[i] ** 2; }
+      const u = units.find((x) => x.s === 's'), part = samples.slice(Math.round(u.t * SR), Math.round((u.t + u.dur) * SR));
+      return { share: hi / all, s: Math.sqrt(part.reduce((a, x) => a + x * x, 0) / part.length) };
+    };
+    assert.ok(high(0).share < high(1).share / 20, `${engine} ${high(0).share} ${high(1).share}`);
+    assert.ok(high(VOICES.hedda.hiss).share < high(1).share / 8);
+    assert.ok(high(0).s > 0.015, `${engine} s ${high(0).s}`);
   }
 });
