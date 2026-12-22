@@ -1,0 +1,7 @@
+355 geänderte Zellen: Datei 0.38 MB · Fingerabdruck 8 ms · structuredClone 12 ms · 400 Deltas nachspielen 3 ms · validateWorld 10 ms
+5000 geänderte Zellen: Datei 0.59 MB · Fingerabdruck 9 ms · structuredClone 13 ms · 400 Deltas nachspielen 5 ms · validateWorld 12 ms
+20000 geänderte Zellen: Datei 1.25 MB · Fingerabdruck 19 ms · structuredClone 20 ms · 400 Deltas nachspielen 11 ms · validateWorld 21 ms
+60000 geänderte Zellen: Datei 3.00 MB · Fingerabdruck 46 ms · structuredClone 38 ms · 400 Deltas nachspielen 30 ms · validateWorld 54 ms
+500 Vorgängerbelege ordnen: 1 ms
+2000 Vorgängerbelege ordnen: 4 ms
+8000 Vorgängerbelege ordnen: 185 ms

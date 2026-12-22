@@ -1,0 +1,21 @@
+unverändert                angenommen, Partie läuft 56 ms
+purse kein Objekt          angenommen, Partie läuft 27 ms
+purse fehlt                angenommen, Partie läuft 18 ms
+story Schritt unbekannt    angenommen, Partie läuft 17 ms
+story ohne done            angenommen, Partie läuft 16 ms
+field Unsinn               angenommen, Partie läuft 15 ms
+calendar negativ           angenommen, Partie läuft 14 ms
+calendar Text              angenommen, Partie läuft 14 ms
+Uhr riesig                 angenommen, Partie läuft 18 ms
+Figur außerhalb            angenommen, Partie läuft 14 ms
+Grenzen riesig             ANGENOMMEN, PARTIE BRICHT AB: Invalid array length | at createWorld (world/chunks.js:78:20)
+inventory fehlt            angenommen, Partie läuft 16 ms
+look Unsinn                angenommen, Partie läuft 13 ms
+energy Text                angenommen, Partie läuft 13 ms
+keine Orte                 angenommen, Partie läuft 1 ms
+Name mit HTML              angenommen, Partie läuft 13 ms
+Name Leerzeichen           angenommen, Partie läuft 15 ms
+dayLength 0                angenommen, Partie läuft 15 ms
+dayLength Text             angenommen, Partie läuft 18 ms
+__proto__ in records: angenommen, eigener Schlüssel: true Object.prototype verändert: false
+Delta mit collection "__proto__": ({}).verseucht = true

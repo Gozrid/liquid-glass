@@ -1,0 +1,10 @@
+Fassung 1: {"dateien":100,"syncNeu":false,"sessionNeu":false,"startet":true,"neu":null}
+Reihenfolge: [["glimmer/session.js",7],["glimmer/net/sync.js",29]]
+Update, Netz weg nach 8 App-Dateien: "update-ready"
+Zwischenspeicher: {"dateien":100,"syncNeu":false,"sessionNeu":true}
+Neustart ohne Netz: {"startet":false,"neu":null}
+Konsole: ["[glimmer] SyntaxError: The requested module './net/sync.js' does not provide an export named 'NEU'"]
+Neustart mit Netz: {"startet":false,"neu":null}
+erneute Suche: "update-ready"
+Zwischenspeicher: {"dateien":100,"syncNeu":true,"sessionNeu":true}
+nächster Neustart: {"startet":true,"neu":2}

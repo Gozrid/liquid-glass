@@ -1,0 +1,5 @@
+Inhaltsstand 6: code invalid_file, reason too_new
+Format 2: code invalid_file, reason too_new
+Generator 3: code invalid_file, reason unsupported_generator
+kaputt: code invalid_file, reason missing_field
+session.js importWorld zeigt storeText(err) = STORE_TEXT[err.code], für alle vier: „Die Datei ist keine Glimmertal-Welt oder beschädigt.“

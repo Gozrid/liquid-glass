@@ -1,0 +1,8 @@
+glimmertal-vollversion-1.0.glimmertal.world Stand 5 nichts zu heben
+hofprobe-0.5.glimmertal.world Stand 1 → 2 wiederholt gleich: true zweites Heben: nichts Datei-Rundlauf: true
+lindhain-0.7.glimmertal.world Stand 2 → 5 wiederholt gleich: true zweites Heben: nichts Datei-Rundlauf: true
+lindhain-drei-gaben-0.9.glimmertal.world Stand 4 → 5 wiederholt gleich: true zweites Heben: nichts Datei-Rundlauf: true
+lindhain-drei-gaben-inhalt5.glimmertal.world Stand 5 nichts zu heben
+lindhain-nach-dem-abspann-0.95.glimmertal.world Stand 5 nichts zu heben
+world-v1.glimmertal.world Stand 1 → 5 wiederholt gleich: true zweites Heben: nichts Datei-Rundlauf: true
+world-v2.glimmertal.world Stand 2 → 5 wiederholt gleich: true zweites Heben: nichts Datei-Rundlauf: true

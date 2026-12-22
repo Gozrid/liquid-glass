@@ -1,0 +1,8 @@
+
+== privat
+verbunden: [true,true]
+saveTogether: true
+A: {"save":"both: Auf beiden Geräten gesichert","status":"Auf beiden Geräten gesichert."}
+B: {"save":"both: Auf beiden Geräten gesichert","status":"Auf beiden Geräten gesichert."}
+Weltliste A: EURE WELTEN Probe Gesichert 22.12.2026, 23:08 gemeinsam gesichert, danach hier weitergespielt Öffnen Datei Löschen
+Startmenü B: Glimmertal Ein Tal, dessen Licht erlischt – und zwei, die es gemeinsam wieder zum Leuchten bringen. Vollversion Der Speicher dieses Browsers ist nicht erreichbar. Welten bleiben nur bis zum Schließen bestehen. Welt öffnen Du lädst ein, die andere tritt bei Hofprobe Kurzer Abend zu zweit, neue Welt Beitreten Mit einem Einladungscode Baumeister Orte allein bearbeiten und ablaufen

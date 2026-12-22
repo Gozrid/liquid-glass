@@ -1,0 +1,11 @@
+
+== verbindung
+verbunden: [true,true]
+vorher: {"rev":3,"hud":{"save":"ausgeblendet","status":""}}
+close ausgelöst: 1
+danach 8 s: {"Anzeige ausgeblendet | Meldung –":4,"Anzeige error: Sichern fehlgeschlagen | Meldung Der Stand ließ sich nicht sichern.":16,"Anzeige error: Sichern fehlgeschlagen | Meldung –":20}
+rev im Spiel: 7
+Startmenü danach: Glimmertal Ein Tal, dessen Licht erlischt – und zwei, die es gemeinsam wieder zum Leuchten bringen. Vollversion Der Speicher dieses Browsers ist nicht erreichbar. Welten bleiben nur bis zum Schließen bestehen. Welt öffnen Du lädst ein, die andere tritt bei Hofprobe Kurzer Abend zu zweit, neue Welt Beitreten Mit einem Einladungscode Baumeister Orte allein bearbeiten und ablaufen
+nach Neuladen A: [{"id":"w-275t0f0p2y5k3j","name":"Probe","rev":3,"confirmed":null,"actorId":"p-4f15381q4c466a"}]
+B hat: 8
+Konsole A: ["A warning: [glimmer] Speicher {code: closed, message: Die Glimmertal-Datenbank ist nicht mehr offen (Der…eendet (Speicher gelöscht oder nicht verfügbar).)}","A warning: [glimmer] Speicher StoreError: Die Glimmertal-Datenbank ist nicht mehr offen (Der Browser hat die Verbindung zur Glimmertal-Datenbank beendet (Speicher gelöscht oder nicht verfügbar).)\n    at wrap (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/save/world-store.js:94:12)\n    at run (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/save/world-store.js:143:71)\n    at async track (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/save/world-store.js:272:23)\n    at async http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/save/world-store.js:384:15","A warning: [glimmer] Speicher für Welten StoreError: Die Glimmertal-Datenbank ist nicht mehr offen (Der Browser hat die Verbindung zur Glimmertal-Datenbank beendet (Speicher gelöscht oder nicht verfügbar).)\n    at wrap (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/save/world-store.js:94:12)\n    at run (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/save/world-store.js:143:71)\n    at async Object.list (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/save/world-store.js:529:20)\n    at async listWorlds (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/session.js:284:14)"]

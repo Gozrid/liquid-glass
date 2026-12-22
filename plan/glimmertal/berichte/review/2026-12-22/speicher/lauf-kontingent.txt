@@ -1,0 +1,9 @@
+
+== kontingent
+verbunden: [true,true]
+10 s bei vollem Kontingent: {"Anzeige ausgeblendet | Meldung –":10,"Anzeige ausgeblendet | Meldung Der Stand ließ sich nicht sichern.":40}
+Speicherstatus: {"worldId":"w-3p0r2t3v502l1p","rev":13,"pending":10,"error":{"code":"write","message":"Schreiben gescheitert, der letzte gesicherte Stand bleibt erhalten (put auf „events“ gescheitert, Transaktion abgebrochen, nichts übernommen (AbortError: The transaction was aborted, so the request cannot be fulfilled.).)."}}
+rev: [3,13]
+Gemeinsam sichern: false
+Anzeige danach: {"save":"error: Sichern fehlgeschlagen","status":"Der Stand ließ sich nicht sichern."}
+Platz wieder da: {"status":{"worldId":"w-3p0r2t3v502l1p","rev":15,"pending":0,"error":null},"hud":{"save":"ausgeblendet","status":"Der Stand ließ sich nicht sichern."}}

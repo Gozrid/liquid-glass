@@ -1,0 +1,8 @@
+
+== tabs
+verbunden: [true,true]
+Tab 2: true
+Tab 1 danach: {"Anzeige ausgeblendet | Meldung –":1,"Anzeige error: Sichern fehlgeschlagen | Meldung Ein anderes Fenster hat diese Welt gerade geändert. Schließe es und versuche es erneut.":24}
+Tab 2 zu, Tab 1: {"status":{"worldId":"w-5m6l4y0r1k1q4q","rev":14,"pending":9,"error":{"code":"conflict","message":"Ein anderes Fenster hat die Welt „Probe“ inzwischen gespeichert (Revision 5, hier 5). Hier wurde nichts geschrieben, bitte die Welt neu öffnen."}},"hud":{"save":"error: Sichern fehlgeschlagen","status":"Ein anderes Fenster hat diese Welt gerade geändert. Schließe es und versuche es erneut."},"rev":14}
+Liste A: [{"id":"w-5m6l4y0r1k1q4q","name":"Probe","rev":5,"confirmed":null,"actorId":"p-50333j6k292w0z"}]
+Liste B: [{"id":"w-5m6l4y0r1k1q4q","name":"Probe","rev":15,"confirmed":null,"actorId":"p-1p114i16413k3j"}]

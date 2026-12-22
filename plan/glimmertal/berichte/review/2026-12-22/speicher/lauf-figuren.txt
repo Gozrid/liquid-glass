@@ -1,0 +1,11 @@
+
+== figuren
+verbunden: [true,true]
+Platz am ersten Tag: {"A":1,"B":2}
+Import bei vorhandener Welt: Diese Welt gibt es auf diesem Gerät schon. Lösche sie zuerst, wenn du den Stand aus der Datei laden möchtest.
+nach Löschen und Import: „Probe“ ist geladen.
+B Liste: [{"id":"w-1h5u0l0z5u0109","name":"Probe","rev":4,"confirmed":null,"actorId":null}]
+verbunden: [true,true]
+Platz, wenn B nach dem Import einlädt: {"A":2,"B":1}
+verbunden: [true,true]
+Platz, wenn wieder A einlädt: {"A":2,"B":1}

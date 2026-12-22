@@ -1,0 +1,8 @@
+
+== datei
+Meldung: „<img src=x onerror=alert(1)>“ ist geladen.
+img im Fenster: 0
+Lobby: true
+spielt: [false,false]
+A: {"state":"syncing","ansicht":"Spielstände werden abgeglichen Gleich geht es los.","knoepfe":0,"log":["A pageerror: Invalid array length\nRangeError: Invalid array length\n    at Array.fill (<anonymous>)\n    at createWorld (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/world/chunks.js:78:44)\n    at createPlay (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/play.js:181:17)"]}
+B: {"state":"syncing","ansicht":"Spielstände werden abgeglichen Gleich geht es los.","knoepfe":0,"log":["B pageerror: Invalid array length\nRangeError: Invalid array length\n    at Array.fill (<anonymous>)\n    at createWorld (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/world/chunks.js:78:44)\n    at createPlay (http://127.0.0.1:8052/assets/js/os/store/apps/glimmer/play.js:181:17)"]}
