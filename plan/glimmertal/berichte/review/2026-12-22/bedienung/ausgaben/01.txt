@@ -1,0 +1,326 @@
+
+===== gross Startmenü
+Flächen 8, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 
+Kontrast < 4.5: 
+Glimmertal
+Glimmertal
+
+Ein Tal, dessen Licht erlischt – und zwei, die es gemeinsam wieder zum Leuchten bringen.
+
+Vollversion
+Die ganze Geschichte von der Bruchlandung bis zum Herz des Tals. Danach geht das Jahr weiter, mit Festen, Nebengeschichten, Glimmerwesen und dem Freien Formen.
+EURE WELTEN
+
+Noch keine Welt auf diesem Gerät. Lege eine neue an oder tritt einer Einladung bei.
+
+Neue Welt
+Du lädst ein, die andere tritt bei
+Hofprobe
+Kurzer Abend zu zweit, neue Welt
+Beitreten
+Mit einem Einladungscode
+Baumeister
+Orte allein bearbeiten und ablaufen
+Welt aus Datei laden
+-- neue Welt
+Flächen 13, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 
+Kontrast < 4.5: 
+Glimmertal
+Glimmertal
+
+Ein Tal, dessen Licht erlischt – und zwei, die es gemeinsam wieder zum Leuchten bringen.
+
+Vollversion
+Die ganze Geschichte von der Bruchlandung bis zum Herz des Tals. Danach geht das Jahr weiter, mit Festen, Nebengeschichten, Glimmerwesen und dem Freien Formen.
+EURE WELTEN
+
+Noch keine Welt auf diesem Gerät. Lege eine neue an oder tritt einer Einladung bei.
+
+Hofprobe
+Kurzer Abend zu zweit, neue Welt
+Beitreten
+Mit einem Einladungscode
+Baumeister
+Orte allein bearbeiten und ablaufen
+Länge eines Spieltags
+10 Min.
+Kurz
+14 Min.
+Mittel
+20 Min.
+Lang
+
+Ein Spieltag dauert etwa 14 Minuten. Wie bisher. Die Wahl gilt für diese Welt und lässt sich später nicht ändern.
+
+Anlegen
+Abbrechen
+Welt aus Datei laden
+-- Lobby
+Flächen 10, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 
+Kontrast < 4.5: 
+Glimmertal
+‹ Zurück
+Welt öffnen · Einladen
+
+Wartet auf Antwort. Schick den Einladungscode an deine Mitspielerin und füge dann ihren Antwortcode ein.
+
+1 · Einladungscode an deine Mitspielerin schicken
+Code kopieren
+Teilen …
+Per Messenger, Mail oder wie ihr mögt. Der Code gilt nur für diese eine Verbindung.
+2 · Antwortcode hier einfügen
+Einfügen
+Verbinden
+[]
+
+===== klein Startmenü
+Flächen 8, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: Welt aus Datei laden@514,498
+Schrift < 12: 
+Kontrast < 4.5: 
+-- neue Welt
+Flächen 13, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: Kurz: ein Spieltag dauert etwa 10 Minute@527,520 | Mittel: ein Spieltag dauert etwa 14 Minu@638,520 | Lang: ein Spieltag dauert etwa 20 Minute@749,520 | Anlegen@527,645 aus | Abbrechen@616,645 aus | Welt aus Datei laden@514,716 aus
+Schrift < 12: 
+Kontrast < 4.5: 
+-- Lobby
+Flächen 10, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: Antwortcode einfügen@209,607 aus | Einfügen@209,725 aus | Verbinden@456,725 aus
+Schrift < 12: 
+Kontrast < 4.5: 
+[]
+
+===== quer Startmenü
+Flächen 8, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 
+Kontrast < 4.5: 
+-- neue Welt
+Flächen 13, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 
+Kontrast < 4.5: 
+-- Lobby
+Flächen 10, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: Einfügen@317,725 | Verbinden@564,725
+Schrift < 12: 
+Kontrast < 4.5: 
+[]
+
+===== hoch Startmenü
+Flächen 8, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 
+Kontrast < 4.5: 
+-- neue Welt
+Flächen 13, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 
+Kontrast < 4.5: 
+-- Lobby
+Flächen 10, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 
+Kontrast < 4.5: 
+[]
+
+===== handy Startmenü
+Flächen 8, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: Minimieren@40,54 | Zoomen@61,54
+Schrift < 12: 
+Kontrast < 4.5: 
+-- neue Welt
+Flächen 13, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: Minimieren@40,54 | Zoomen@61,54 | Kurz: ein Spieltag dauert etwa 10 Minute@37,763 | Mittel: ein Spieltag dauert etwa 14 Minu@144,763 | Lang: ein Spieltag dauert etwa 20 Minute@252,763 | Anlegen@37,888 aus | Abbrechen@126,888 aus | Welt aus Datei laden@24,959 aus
+Schrift < 12: 
+Kontrast < 4.5: 
+-- Lobby
+Flächen 10, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: Antwortcode einfügen@63,731 | Einfügen@63,850 aus | Verbinden@63,906 aus
+Schrift < 12: 
+Kontrast < 4.5: 
+[]
+
+===== handyquer Startmenü
+Flächen 8, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: HofprobeKurzer Abend zu zweit, neue Welt@482,283 | BeitretenMit einem Einladungscode@482,353 aus | BaumeisterOrte allein bearbeiten und abl@482,422 aus | Welt aus Datei laden@482,497 aus
+Schrift < 12: 
+Kontrast < 4.5: 
+-- neue Welt
+Flächen 13, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: BeitretenMit einem Einladungscode@482,283 | BaumeisterOrte allein bearbeiten und abl@482,353 aus | Name der Welt@495,440 aus | Kurz: ein Spieltag dauert etwa 10 Minute@495,518 aus | Mittel: ein Spieltag dauert etwa 14 Minu@599,518 aus | Lang: ein Spieltag dauert etwa 20 Minute@702,518 aus | Anlegen@495,644 aus | Abbrechen@584,644 aus | Welt aus Datei laden@482,715 aus
+Schrift < 12: 
+Kontrast < 4.5: 
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.win[data-app="glimmer"] [data-act="create"]')
+    - locator resolved to <button type="submit" class="primary" data-act="create">Anlegen</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <footer id="dock" class="glass" aria-label="Dock" data-refract="12,30" data-key="launchpad,files,web,notes,calendar,photos,music,terminal,store,settings,glimmer">…</footer> intercepts pointer events
+  - retrying click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - element is outside of the viewport
+  - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <footer id="dock" class="glass" aria-label="Dock" data-refract="12,30" data-key="launchpad,files,web,notes,calendar,photos,music,terminal,store,settings,glimmer">…</footer> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    14 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <footer id="dock" class="glass" aria-label="Dock" data-refract="12,30" data-key="launchpad,files,web,notes,calendar,photos,music,terminal,store,settings,glimmer">…</footer> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - element is outside of the viewport
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <footer id="dock" class="glass" aria-label="Dock" data-refract="12,30" data-key="launchpad,files,web,notes,calendar,photos,music,terminal,store,settings,glimmer">…</footer> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <footer id="dock" class="glass" aria-label="Dock" data-refract="12,30" data-key="launchpad,files,web,notes,calendar,photos,music,terminal,store,settings,glimmer">…</footer> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/berichte/review/2026-12-22/bedienung/skripte/01-start.mjs:16:16 {
+  log: [
+    `  - waiting for locator('.win[data-app="glimmer"] [data-act="create"]')`,
+    '    - locator resolved to <button type="submit" class="primary" data-act="create">Anlegen</button>',
+    '  - attempting click action',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - <footer id="dock" class="glass" aria-label="Dock" data-refract="12,30" data-key="launchpad,files,web,notes,calendar,photos,music,terminal,store,settings,glimmer">…</footer> intercepts pointer events',
+    '  - retrying click action',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - element is outside of the viewport',
+    '  - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <footer id="dock" class="glass" aria-label="Dock" data-refract="12,30" data-key="launchpad,files,web,notes,calendar,photos,music,terminal,store,settings,glimmer">…</footer> intercepts pointer events',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    14 × waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <footer id="dock" class="glass" aria-label="Dock" data-refract="12,30" data-key="launchpad,files,web,notes,calendar,photos,music,terminal,store,settings,glimmer">…</footer> intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - element is outside of the viewport',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <footer id="dock" class="glass" aria-label="Dock" data-refract="12,30" data-key="launchpad,files,web,notes,calendar,photos,music,terminal,store,settings,glimmer">…</footer> intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <footer id="dock" class="glass" aria-label="Dock" data-refract="12,30" data-key="launchpad,files,web,notes,calendar,photos,music,terminal,store,settings,glimmer">…</footer> intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.15.1

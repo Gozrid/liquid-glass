@@ -1,0 +1,12 @@
+Start: 15 Texte, unter 4,5: keine
+Baumeister: 51 Texte, unter 4,5: 1.93 11.5px „Esc“ ()
+Spielbild: 29 Texte, unter 4,5: 1.72 10.14px „J“ ()
+Inventar: 84 Texte, unter 4,5: 1.72 10.14px „J“ () | 4.36 12px „Licht“ (glim-inv-sub) | 4.49 12px „1 Stück“ () | 4.24 13px „Leiste“ ()
+Tagebuch chapter: 60 Texte, unter 4,5: 1.72 10.14px „J“ ()
+Tagebuch map: 75 Texte, unter 4,5: 1.72 10.14px „J“ ()
+Tagebuch history: 121 Texte, unter 4,5: 1.72 10.14px „J“ ()
+Tagebuch village: 103 Texte, unter 4,5: 1.72 10.14px „J“ ()
+Tagebuch lore: 68 Texte, unter 4,5: 1.72 10.14px „J“ ()
+Tagebuch blueprints: 48 Texte, unter 4,5: 1.72 10.14px „J“ ()
+Menü: 37 Texte, unter 4,5: 1.72 10.14px „J“ ()
+Figuren-Editor: 120 Texte, unter 4,5: 1.72 10.14px „J“ () | 1.42 24px „Deine Figur“ () | 1.56 13px „Name“ () | 1.37 12.5px „Bis 16 Zeichen. Die Leute in Lindhain sprechen dic“ (glim-av-name-note) | 1.41 13.5px „So sieht dich deine Mitspielerin im Tal.“ ()

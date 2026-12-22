@@ -1,0 +1,21 @@
+Maus 80 ms, andere steht: map-here 20/20
+Maus 150 ms, andere steht: map-here 20/20
+B [ 47.61, 26, 4.94 ] [ 46.37, 26, 3.24 ]
+Maus 40 ms, andere läuft: map-here 19/20
+Maus 80 ms, andere läuft: map-here 14/20
+Maus 150 ms, andere läuft: map-here 10/20
+Maus 250 ms, andere läuft: map-here 2/20
+Maus 150 ms, andere läuft: Reiter 20/20 · umbenennen 7/20
+Finger 100 ms, andere steht: 20/20
+A [ 50.33, 25, 8.26 ]
+Finger 60 ms, andere läuft: 20/20
+Finger 100 ms, andere läuft: 20/20
+Finger 150 ms, andere läuft: 20/20
+--- Figuren-Editor
+offen [ 'play', 'avatar' ]
+nach Sichern der anderen: [ 'play' ]
+--- Morgenkarte
+Zeiger eingefangen: true
+offen [ 'play' ] Zeiger true
+Klick: {"last":null,"hit":null,"block":null} → {"last":null,"hit":null,"block":null} alte Zelle null offen [ 'play' ]
+[] []

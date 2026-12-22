@@ -1,0 +1,125 @@
+
+== gross
+Flächen 13, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 10.14px „J“ () | 11.5px „Schritt 1 von 4“ (glim-hud-step-count) | 9px „9“ (glim-hud-key) | 11px „6“ (glim-hud-count)
+Kontrast < 4.5: 
+
+== klein
+Flächen 13, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 1: Holzplanke, 48@414,691 aus | 2: Stein, 24@470,693 aus | 3: Gras, 12@526,693 aus | 4: Laterne, 4@582,693 aus | 5: Holzhacke, 1@638,693 aus | 6: Holzkanne, 1@694,693 aus | 7: Möhrensaat, 6@750,693 aus | 8: leer@806,693 aus | 9: leer@862,693 aus
+Schrift < 12: 10.14px „J“ () | 11.5px „Schritt 1 von 4“ (glim-hud-step-count) | 9px „9“ (glim-hud-key) | 11px „6“ (glim-hud-count)
+Kontrast < 4.5: 
+TEXT A: Abbauen · Holzplanke
+06:14
+1. Frühling, Jahr 1
+Sonnig
+100
+100
+TagebuchJ
+Schritt 1 von 4
+Eine ungeplante Landung
+
+Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an.
+
+Holzplanke
+1
+48
+2
+24
+3
+12
+4
+4
+5
+1
+6
+1
+7
+6
+8
+9
+
+== quer coarse=true
+Flächen 24, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 11.5px „Schritt 1 von 4“ (glim-hud-step-count) | 11px „6“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+:13×13@21,56 · :13×13@42,56 · :13×13@63,56 · journal:93×44@20,164 · :52×52@308,659 · :52×52@364,661 · :52×52@420,661 · :52×52@476,661 · :52×52@532,661 · :52×52@588,661 · :52×52@644,661 · :52×52@700,661 · :52×52@756,661 · break:84×84@895,624 · place:84×84@1006,525 · jump:76×76@1014,632 · camera:54×54@827,639 · accept:54×54@910,540 · suggest:54×54@1021,457 · use:54×54@827,540 · thread:54×54@910,457 · inventory:54×54@26,654 · gesture:54×54@26,586 · menu:46×46@1050,96
+
+== hoch coarse=true
+Flächen 24, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: Abbauen@895,624 aus | Setzen@1006,525 aus | Springen@1014,632 aus | Kamera wechseln@827,639 aus | Annehmen@910,540 aus | Vorschlag@1021,457 aus | Benutzen@827,540 aus | Faden@910,457 aus | Menü@1050,96 aus
+Schrift < 12: 11.5px „Schritt 1 von 4“ (glim-hud-step-count) | 11px „6“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handy coarse=true
+Flächen 24, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 2: Stein, 24@364,661 aus | 3: Gras, 12@420,661 aus | 4: Laterne, 4@476,661 aus | 5: Holzhacke, 1@532,661 aus | 6: Holzkanne, 1@588,661 aus | 7: Möhrensaat, 6@644,661 aus | 8: leer@700,661 aus | 9: leer@756,661 aus | Abbauen@895,624 aus | Setzen@1006,525 aus | Springen@1014,632 aus | Kamera wechseln@827,639 aus
+Schrift < 12: 11.5px „Schritt 1 von 4“ (glim-hud-step-count) | 11px „6“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handyquer coarse=true
+Flächen 24, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 1: Holzplanke, 48@308,659 aus | 2: Stein, 24@364,661 aus | 3: Gras, 12@420,661 aus | 4: Laterne, 4@476,661 aus | 5: Holzhacke, 1@532,661 aus | 6: Holzkanne, 1@588,661 aus | 7: Möhrensaat, 6@644,661 aus | 8: leer@700,661 aus | 9: leer@756,661 aus | Abbauen@895,624 aus | Setzen@1006,525 aus | Springen@1014,632 aus
+Schrift < 12: 11.5px „Schritt 1 von 4“ (glim-hud-step-count) | 11px „6“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+TEXT B: Abbauen · Holzplanke
+06:23
+1. Frühling, Jahr 1
+Sonnig
+100
+100
+Tagebuch
+Schritt 1 von 4
+Eine ungeplante Landung
+
+Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an.
+
+Holzplanke
+48
+24
+12
+4
+1
+1
+6
+Abbauen
+Setzen
+Springen
+Kamera
+Annehmen
+Vorschlag
+Benutzen
+Faden
+Inventar
+Geste
+MENÜ: Unser Tal
+
+Die Welt läuft weiter, solange ihr verbunden seid.
+
+Weiter
+Gemeinsam sichern
+Figur gestalten
+Klang: laut
+Musik: mittel
+Zum Startmenü
+[] []

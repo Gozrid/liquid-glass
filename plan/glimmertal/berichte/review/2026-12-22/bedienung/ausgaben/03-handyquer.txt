@@ -1,0 +1,31 @@
+
+== handyquer hud
+Flächen 24, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 1: Holzplanke, 40@208,419 aus | 2: Stein, 24@256,421 aus | 3: Gras, 12@304,421 aus | 4: Laterne, 4@352,421 aus | 5: Holzhacke, 1@400,421 aus | 6: Holzkanne, 1@448,421 aus | 7: Möhrensaat, 6@496,421 aus | 8: Glimmererz, 1@544,421 aus | 9: Erdbeersaat, 3@592,421 aus | Abbauen@674,312 | Kamera wechseln@606,316
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handyquer menue
+Flächen 30, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: TagebuchJ@20,164 | 1: Holzplanke, 40@208,419 aus | 2: Stein, 24@256,421 aus | 3: Gras, 12@304,421 aus | 4: Laterne, 4@352,421 aus | 5: Holzhacke, 1@400,421 aus | 6: Holzkanne, 1@448,421 aus | 7: Möhrensaat, 6@496,421 aus | 8: Glimmererz, 1@544,421 aus | 9: Erdbeersaat, 3@592,421 aus | Abbauen@674,312 | Setzen@756,239
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handyquer inventar
+Flächen 45, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: TagebuchJ@20,164 | 1: Holzplanke, 40@208,419 aus | 2: Stein, 24@256,421 aus | 3: Gras, 12@304,421 aus | 4: Laterne, 4@352,421 aus | 5: Holzhacke, 1@400,421 aus | 6: Holzkanne, 1@448,421 aus | 7: Möhrensaat, 6@496,421 aus | 8: Glimmererz, 1@544,421 aus | 9: Erdbeersaat, 3@592,421 aus | Holzplanke, 40 Stück, auf Platz 1@153,370 aus | Laterne, 4 Stück, auf Platz 4@153,459 aus
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 10.5px „9“ () | 11.5px „3“ () | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 4.36 „Licht“ (glim-inv-sub)* | 4.49 „1 Stück · Platz 5“ () | 4.24 „Leiste“ ()*
+!! nicht antippbar [data-view="inventory"][data-open="true"] [data-act="done"] locator.tap: Timeout 5000ms exceeded. / Call log: /   - waiting for locator('.win[data-app="glimmer"] [data-view="inventory"][data-open="true"] [data-act="done"]').first() /     - locator resolved to <button class="main" type="button" data-act="done">Fertig</button> /   - attempting tap action /     2 × waiting for element to be visible, enabled and stable /       - element is visible, enabled and stable /       - scrolling into view if needed /       - done scrolling
+!! nicht antippbar [data-act="gesture"] locator.tap: Timeout 5000ms exceeded. / Call log: /   - waiting for locator('.win[data-app="glimmer"] [data-act="gesture"]').first() /     - locator resolved to <button type="button" data-kind="wave" data-act="gesture" aria-label="Winken (1)">…</button> /   - attempting tap action /     2 × waiting for element to be visible, enabled and stable /       - element is not visible /     - retrying tap action /     - waiting 20ms
+!! nicht antippbar [data-act="journal"] locator.tap: Timeout 5000ms exceeded. / Call log: /   - waiting for locator('.win[data-app="glimmer"] [data-act="journal"]').first() /     - locator resolved to <button type="button" data-glim-ui="" data-act="journal" aria-keyshortcuts="J" class="glim-hud-journal">…</button> /   - attempting tap action /     2 × waiting for element to be visible, enabled and stable /       - element is visible, enabled and stable /       - scrolling into view if needed /       - done scrolling
+[]

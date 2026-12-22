@@ -1,0 +1,20 @@
+Abspann bei reduzierter Bewegung
+0 s Glimmertal | Eine Reise zu zweit. Das Tal leuchtet wieder. | Zurück | Weiter | Überspringe
+6.2 s STATION 1 VON 6 | Bruchlandung | Hof Weidenhang | Zurück | Weiter | Überspringen
+13.2 s STATION 2 VON 6 | Das flüsternde Holz | Altwald | Zurück | Weiter | Überspringen
+20.1 s STATION 3 VON 6 | Was der See vergisst | Spiegelsee | Zurück | Weiter | Überspringen
+Flächen 3, unter 44: 0
+verdeckt/außerhalb: 
+Schrift < 12: 
+Kontrast < 4.5: 
+Inventar, während die andere setzt und abbaut
+andere steht 150 ms: 15/15
+andere baut 150 ms: 9/30 Revisionen/s 3.7
+Werkbank
+[[3,20,-11],[-3,20,-1],[12,20,-45]]
+73 Rezepte, Liste 2111 px hoch bei 444 px sichtbar, Knöpfe: × · Alle73 · Natur2 · Baustoff16 · Farbe19 · Möbel24 · Licht6 · Gegenstände6 · Fertig
+Flächen 82, unter 44: 0
+verdeckt/außerhalb: Fass, es fehlen 1 Kupferbarren@355,606 | Laterne, es fehlen 1 Kupferbarren und 1 @564,606 | Gemeinschaftstruhe@772,606 | Holzschindeln@355,687 | Gelber Putz, es fehlen 4 Kalkputz und 1 @564,687 | Oranger Putz, es fehlen 4 Kalkputz und 1@772,687 | Roter Putz, es fehlen 4 Kalkputz und 1 T@355,766 | Rosa Putz, es fehlen 4 Kalkputz und 1 Er@564,766 | Violetter Putz, es fehlen 4 Kalkputz und@772,766 | Blauer Putz, es fehlen 4 Kalkputz und 1 @355,844 aus | Minzgrüner Putz, es fehlen 4 Kalkputz un@564,844 aus | Grüner Putz, es fehlen 4 Kalkputz und 1 @772,844 aus
+Schrift < 12: 11.5px „6“ ()
+Kontrast < 4.5: 
+[] []

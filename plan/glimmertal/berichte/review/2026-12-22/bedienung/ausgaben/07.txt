@@ -1,0 +1,31 @@
+Titelzeile Schritt: { step: 'bruchlandung', done: [] }
+T Faden → Den Glimmerfaden erhaltet ihr im Prolog auf Weidenhang. | offen []
+F Vorschlag → Den Glimmerfaden erhaltet ihr im Prolog auf Weidenhang. | offen []
+R Annehmen → Hier ist kein Vorschlag. | offen []
+P Foto → Foto gesichert: Glimmertal 2026-12-22 23.27.05.png | offen []
+V Kamera → Foto gesichert: Glimmertal 2026-12-22 23.27.05.png | offen []
+H → Foto gesichert: Glimmertal 2026-12-22 23.27.05.png | offen []
+F1 → Foto gesichert: Glimmertal 2026-12-22 23.27.05.png | offen []
+Tab →  | offen []
+Touch thread → Den Glimmerfaden erhaltet ihr im Prolog auf Weidenhang. []
+Touch use → Den Glimmerfaden erhaltet ihr im Prolog auf Weidenhang. [ 'craft' ]
+Touch suggest → Den Glimmerfaden erhaltet ihr im Prolog auf Weidenhang. []
+Touch accept → Hier ist kein Vorschlag. []
+Touch camera → Hier ist kein Vorschlag. []
+Tagebuch B: Tagebuch | × | Kapitel | Karte | Verlauf | Dorf | Inschriften | Eine ungeplante Landung | Bruchlandung | Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an. | Du | Offen | Andere Figur | Offen | Kapitel beginnen | Story-Stein hierher rufen | Visiere vor dem Öffnen eine freie Zelle auf festem Boden in eurer gemeinsamen Reichweite an. | Du | Offen | Andere Figur | Offen | Anvisierten Platz vorschlagen | Anvisierter Platz -1 / 21 / -5 | Spielweise | Friedlich | Gaben | Glimmerfaden | Noch verborgen | Formstab | Noch verborgen | Wasserform | Noch verborgen | Steinruf | Noch verborgen | Lichtsaat | Noch verborgen | Freies Formen | Noch verborgen
+B stimmt zu → Hier ist kein Vorschlag. | A sieht: 
+A HUD: Abbauen · Holzplanke | 06:23 | 1. Frühling, Jahr 1 | Sonnig | 100 | 100 | TagebuchJ | Schritt 1 von 4 | Eine ungeplante Landung | Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an. | Foto gesichert: Glimmertal 2026-12-22 23.27.05.png | Holzplanke | 1 | 48 | 2 | 24 | 3 | 12 | 4 | 4 | 5 | 1 | 6 | 1 | 7 | 6 | 8 | 9
+--- Tab-Folge A
+i i i i i i i i i i i i i i i i X:Apps X:Dateien X:Web X:Notizen X:Kalender X:Fotos X:Musik X:Terminal X:App Store X:Einstellungen
+--- Morgenkarte
+Zeiger true Zeit {"day":1,"minute":387,"hour":6,"min":27,"label":"06:27","phase":0.02279761904761905}
+Zeit {"day":2,"minute":377,"hour":6,"min":17,"label":"06:17","phase":0.014285714285714285} Morgenkarte sichtbar 12005 ms, während W gehalten wird
+zweiter Morgen offen [ 'summary' ] Zeiger true
+Klick {"last":null,"hit":[-3,21,-6],"block":"block.plank"} → Block block.air offen [ 'summary' ]
+--- Drehen
+quer außerhalb: nichts
+hoch gedreht außerhalb: break, place, jump, camera, accept, suggest, use, thread, menu
+quer, vergrößert außerhalb: nichts
+vergrößert und gedreht außerhalb: nichts
+Handy quer, vergrößert außerhalb: suggest, thread
+[] []

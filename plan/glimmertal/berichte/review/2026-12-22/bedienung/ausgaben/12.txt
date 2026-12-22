@@ -1,0 +1,13 @@
+dirty nach 600 true
+nach 500 undo: dirty false canUndo false Planke noch da block.plank
+BUFF_KINDS BUFF_NAME CATALOG CHEST_PLAN_HINT DIG DISHES GOODS RECIPES SHOPS STAMINA_FACTOR STATIONS TIERS TOOLS buffOf chestPlanUnlocked digCost effort recipeLock recipeOf recipesAt shopOf stationBlock stationOf toolOf
+{
+  hand: 18,
+  workbench: 73,
+  oven: 18,
+  stove: 19,
+  forge: 17,
+  loom: 19,
+  barrel: 3
+}
+Gegenstände 167 Blöcke 127

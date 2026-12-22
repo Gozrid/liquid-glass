@@ -1,0 +1,15 @@
+Thema light gl false
+A vorher: TagebuchJ || Schritt 1 von 4 Eine ungeplante Landung Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an.
+A nach 0 ms: TagebuchJ || Schritt 1 von 4 Eine ungeplante Landung Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an.
+A nach 500 ms: TagebuchJ || Schritt 1 von 4 Eine ungeplante Landung Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an.
+A nach 1500 ms: TagebuchJ || Schritt 1 von 4 Eine ungeplante Landung Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an.
+B Tagebuch: n | Eine ungeplante Landung | Bruchlandung | Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an. | Du | Zugestimmt | Andere Figur | Offen | Kapitel beginnen | Story-Stein hierher rufen | Visiere vor dem Öffnen eine freie Zelle auf festem Boden in eurer gemeinsamen Reichweite an. | Du | Offen | Andere Figu
+story {"done":[],"step":"bruchlandung","votes":{"start":{"p-4t5a0r0p6u215e":true}}}
+A Tagebuch: n | Eine ungeplante Landung | Bruchlandung | Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz. Hedda bietet euch den alten Hof an. | Du | Offen | Andere Figur | Zugestimmt | Kapitel beginnen | Story-Stein hierher rufen | Visiere vor dem Öffnen eine freie Zelle auf festem Boden in eurer gemeinsamen Reichweite an. | Du | Offen | Andere Figu
+nach beiden: {"done":["bruchlandung"],"step":"glimmerfaden"} | A TagebuchJ || Schritt 2 von 4 Zwei Hälften im Dunkeln In der ersten Nacht zerspringt der Glimmstein. Haltet die Hälften zusammen: Ein heller Faden verbindet euch.
+A Tagebuch jetzt: n | Zwei Hälften im Dunkeln | Bruchlandung | In der ersten Nacht zerspringt der Glimmstein. Haltet die Hälften zusammen: Ein heller Faden verbindet euch. | Du | Offen | Andere Figur | Offen | Zustimmen | Spielweise | Friedlich | Gaben | Glimmerfaden | Noch verborgen | Formstab | Noch verborgen | Wasserform | Noch verborgen | Steinruf | Noch verborgen | Licht
+Schritt 2, ohne Faden benutzt zu haben, stimmt A zu: {"done":["bruchlandung"],"step":"glimmerfaden","votes":{"step":{"p-11421y1u0t276u":true}}}
+B auch: {"done":["bruchlandung","glimmerfaden"],"step":"ankunft"}
+Morgenkarte bei gehaltener Lauftaste (Tastenwiederholung): nie gesehen
+Karte jetzt false
+Esc im Namensfeld: Editor offen false gespeichert {"body":"mittel","skin":0,"hair":"kurz","hairColor":0,"eyes":0,"top":"hemd","topColor":0,"bottomColor":0}

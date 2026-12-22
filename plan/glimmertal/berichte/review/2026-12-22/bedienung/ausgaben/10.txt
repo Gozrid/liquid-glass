@@ -1,0 +1,2 @@
+keine Taste: ["da","weg nach 12000 ms"]
+Taste gehalten: ["da","weg nach 18 ms"]

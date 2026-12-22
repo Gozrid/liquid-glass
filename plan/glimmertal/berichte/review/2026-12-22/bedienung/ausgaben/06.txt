@@ -1,0 +1,86 @@
+
+== gross
+Flächen 27, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 9px „9“ (glim-hud-key) | 11.5px „Zeiger frei“ (glim-ed-help) | 11.5px „Esc“ ()
+Kontrast < 4.5: 
+debug: draft world stage el hud blocks palette origin input ready isReady mode setMode look move pose setPose target act pick selected page setPage setGroup group pageIds tool setTool corner toTop nudge moveSelection clearSelection selection selMarks selectAnchor anchor anchorMarks undo redo save reset back testWorld command dirty state status block cell exportText importText fileName frames stats
+Zeiger true
+Stand: { dirty: true, n: 1270 } Abbauen · Gras | Stein | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Bauen | Auswahl | bed.1 · Weg | bed.2 · Weg | brook · Weg | crate · Weg | door · Tür | path.end · Weg | path.start · Weg | spawn.1 · Startplatz | spawn.2 · Startplatz | trough · Weg | Anker hierher | Natur | Baustoff | Farbe | Möbel | Licht | Blöcke 1/14 | Sichern | geändert | Export | Import | Zurücksetze
+nach Testwelt: ‹ Zurück | Welt öffnen · Einladen |  | Wartet auf Antwort. Schick den Einladungscode an deine Mitspielerin und füge dann ihren Antwortcode ein. |  | 1 · Einladungscode an deine Mitspielerin schicken | Code kopier
+wieder im Baumeister: Stein | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Bauen | Auswahl | bed.1 · Weg | bed.2 · Weg | brook · Weg | crate · Weg | door · Tür | path.end · Weg | path.start · Weg | spawn.1 · Startplatz | spawn.2 · Startplatz | trough · Weg | Anker hierher | Natur | Baustoff | Farbe | Möbel | Licht | Blöcke 1/14 | Sichern | unverändert | Export | Import | Zurücksetzen | Testwelt | M
+[]
+
+== klein
+Flächen 27, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   40×40 1: Gras []
+   40×40 2: Stein []
+   40×40 3: Wasser []
+   40×40 4: Erde []
+   40×40 5: Sand []
+   40×40 6: Kies []
+   40×40 7: Stamm []
+   40×40 8: Laub []
+   40×40 9: Kupfererz []
+verdeckt/außerhalb: 
+Schrift < 12: 9px „9“ (glim-hud-key)
+Kontrast < 4.5: 
+[]
+
+== quer
+Flächen 36, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 11px „Runter“ ()
+Kontrast < 4.5: 
+[]
+
+== hoch
+Flächen 36, unter 44: 3
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+verdeckt/außerhalb: 
+Schrift < 12: 11px „Runter“ ()
+Kontrast < 4.5: 
+[]
+
+== handy
+Flächen 36, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   32×32 1: Gras []
+   32×32 2: Stein []
+   32×32 3: Wasser []
+   32×32 4: Erde []
+   32×32 5: Sand []
+   32×32 6: Kies []
+   32×32 7: Stamm []
+   32×32 8: Laub []
+   32×32 9: Kupfererz []
+verdeckt/außerhalb: 1: Gras@34,715 | 2: Stein@71,713 | Auf den mitgelieferten Ort zurücksetzen @20,744 | Testwelt mit diesem Entwurf anlegen@20,792 | Zurück zum Startmenü@20,840 aus
+Schrift < 12: 11px „Runter“ ()
+Kontrast < 4.5: 
+[]
+FEHLER handyquer locator.tap: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.win[data-app="glimmer"] [data-way="build"]')
+    - locator resolved to <button type="button" data-way="build">…</button>
+  - attempting tap action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - element is outside of the viewport
+    - retrying tap action
+    - waiting 20ms
+    2 × waiting for 

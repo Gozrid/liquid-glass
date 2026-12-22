@@ -1,0 +1,40 @@
+--- 1 Spielmenü
+nach Esc: 7Q – Unser Tal BUTTON[resume]
+W bei offenem Menü: [ 48.5, 25, 7.2 ] → [ 50.9, 25, 9.02 ]
+Fokus auf BUTTON[resume]
+Leertaste auf „Weiter“: Menü noch da? 7Q – Unser Tal Höhe [ 50.9, 25, 9.02 ]
+E bei offenem Menü: offen [ 'inventory' ] Menü 7Q – Unser Tal
+Esc: offen [] Menü 7Q – Unser Tal
+Esc: offen [] Menü 7Q – Unser Tal
+Esc: offen [] Menü 7Q – Unser Tal
+--- 2 Karte, andere läuft
+Schlüssel B:close B:tab-chapter B:tab-map B:tab-history B:tab-village B:tab-lore B:tab-blueprints I:map-mark-name B:map-mark B:map-here B:map-rename-m212 B:map-remove-m212
+steht, 120 ms: keine Symbolknöpfe
+B läuft [ 47.48, 26, 6.26 ] [ 48.22, 26, 5.31 ]
+B läuft im Kreis [ 48.34, 25.12, 6.4 ] [ 49.33, 25, 8.7 ]
+andere läuft, 60 ms: keine Symbolknöpfe
+andere läuft, 120 ms: keine Symbolknöpfe
+andere läuft, 200 ms: keine Symbolknöpfe
+Feld: Beerenstrauch am Bach | noch dasselbe Element? false INPUT[map-mark-name]
+Feld in 3 s ersetzt: 14 mal
+offen []
+--- 3 Sichern bei offenem Figuren-Editor
+offen []
+nach Sichern der anderen offen: [] 23:10 | 1. Sommer, Jahr 1 | Sonnig | 60 | 100 | TagebuchJ | Auf beiden Geräten gesichert | Schritt 1 von 3 | Das Tal leuchtet |  | Lindhain feiert euch. Sprecht mit den Leuten im Dorf: Manche haben noch etwas mit euch vo
+--- 4 Morgenkarte bei eingefangenem Zeiger
+Zeiger eingefangen: true
+Zeit {
+  day: 15,
+  minute: 1391,
+  hour: 23,
+  min: 11,
+  label: '23:11',
+  phase: 0.8595833333333334
+}
+FEHLER page.evaluate: RangeError: tickAt: keine Spielzeit Tag 16 5:59
+    at tickAt (http://127.0.0.1:8057/assets/js/os/store/apps/glimmer/sim/clock.js:116:54)
+    at Object.tickAt (http://127.0.0.1:8057/assets/js/os/store/apps/glimmer/sim/clock.js:133:37)
+    at eval (eval at <anonymous> (eval at evaluate (:370:30)), <anonymous>:3:204)
+    at async <anonymous>:381:23
+    at dbg (~/Projekte/Privat/Fable5_2Test/plan/glimmertal/tests/browser/1i-licht-mess.mjs:13:43)
+    at ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/berichte/review/2026-12-22/bedienung/skripte/04-eingabe.mjs:65:9

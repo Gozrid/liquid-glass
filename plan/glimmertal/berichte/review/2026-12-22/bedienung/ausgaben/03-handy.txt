@@ -1,0 +1,165 @@
+
+== handy hud
+Flächen 24, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   32×32 1: Holzplanke, 40 []
+   32×32 2: Stein, 24 []
+   32×32 3: Gras, 12 []
+   32×32 4: Laterne, 4 []
+   32×32 5: Holzhacke, 1 []
+   32×32 6: Holzkanne, 1 []
+   32×32 7: Möhrensaat, 6 []
+   32×32 8: Glimmererz, 1 []
+   32×32 9: Erdbeersaat, 3 []
+verdeckt/außerhalb: 
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handy menue
+Flächen 30, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   32×32 1: Holzplanke, 40 []
+   32×32 2: Stein, 24 []
+   32×32 3: Gras, 12 []
+   32×32 4: Laterne, 4 []
+   32×32 5: Holzhacke, 1 []
+   32×32 6: Holzkanne, 1 []
+   32×32 7: Möhrensaat, 6 []
+   32×32 8: Glimmererz, 1 []
+   32×32 9: Erdbeersaat, 3 []
+verdeckt/außerhalb: TagebuchJ@18,195 | 1: Holzplanke, 40@34,713 | 2: Stein, 24@71,715 | 3: Gras, 12@107,715 | 4: Laterne, 4@143,715 | 5: Holzhacke, 1@179,715 | 6: Holzkanne, 1@215,715 | 7: Möhrensaat, 6@251,715 | 8: Glimmererz, 1@287,715 | 9: Erdbeersaat, 3@323,715 | Abbauen@222,594 | Setzen@304,521
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handy inventar
+Flächen 45, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   32×32 1: Holzplanke, 40 []
+   32×32 2: Stein, 24 []
+   32×32 3: Gras, 12 []
+   32×32 4: Laterne, 4 []
+   32×32 5: Holzhacke, 1 []
+   32×32 6: Holzkanne, 1 []
+   32×32 7: Möhrensaat, 6 []
+   32×32 8: Glimmererz, 1 []
+   32×32 9: Erdbeersaat, 3 []
+verdeckt/außerhalb: TagebuchJ@18,195 | 1: Holzplanke, 40@34,713 | 2: Stein, 24@71,715 | 3: Gras, 12@107,715 | 4: Laterne, 4@143,715 | 5: Holzhacke, 1@179,715 | 6: Holzkanne, 1@215,715 | 7: Möhrensaat, 6@251,715 | 8: Glimmererz, 1@287,715 | 9: Erdbeersaat, 3@323,715 | Holzkanne, 1 Stück, auf Platz 6@39,726 | Holzhacke, 1 Stück, auf Platz 5@198,726
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 10.5px „9“ () | 11.5px „3“ () | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 4.36 „Licht“ (glim-inv-sub)* | 4.49 „1 Stück · Platz 5“ () | 4.24 „Leiste“ ()*
+!! nicht antippbar [data-act="gesture"] locator.tap: Timeout 5000ms exceeded. / Call log: /   - waiting for locator('.win[data-app="glimmer"] [data-act="gesture"]').first() /     - locator resolved to <button type="button" data-kind="wave" data-act="gesture" aria-label="Winken (1)">…</button> /   - attempting tap action /     2 × waiting for element to be visible, enabled and stable /       - element is not visible /     - retrying tap action /     - waiting 20ms
+tab-chapter tab-map tab-history tab-village tab-lore tab-blueprints
+
+== handy tagebuch-tab-chapter
+Flächen 38, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   32×32 1: Holzplanke, 40 []
+   32×32 2: Stein, 24 []
+   32×32 3: Gras, 12 []
+   32×32 4: Laterne, 4 []
+   32×32 5: Holzhacke, 1 []
+   32×32 6: Holzkanne, 1 []
+   32×32 7: Möhrensaat, 6 []
+   32×32 8: Glimmererz, 1 []
+   32×32 9: Erdbeersaat, 3 []
+verdeckt/außerhalb: TagebuchJ@18,195 | 1: Holzplanke, 40@34,713 | 2: Stein, 24@71,715 | 3: Gras, 12@107,715 | 4: Laterne, 4@143,715 | 5: Holzhacke, 1@179,715 | 6: Holzkanne, 1@215,715 | 7: Möhrensaat, 6@251,715 | 8: Glimmererz, 1@287,715 | 9: Erdbeersaat, 3@323,715 | Steinruf benutzen@45,762 | Lichtsaat benutzen@45,812 aus
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handy tagebuch-tab-map
+Flächen 36, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   32×32 1: Holzplanke, 40 []
+   32×32 2: Stein, 24 []
+   32×32 3: Gras, 12 []
+   32×32 4: Laterne, 4 []
+   32×32 5: Holzhacke, 1 []
+   32×32 6: Holzkanne, 1 []
+   32×32 7: Möhrensaat, 6 []
+   32×32 8: Glimmererz, 1 []
+   32×32 9: Erdbeersaat, 3 []
+verdeckt/außerhalb: TagebuchJ@18,195 | 1: Holzplanke, 40@34,713 | 2: Stein, 24@71,715 | 3: Gras, 12@107,715 | 4: Laterne, 4@143,715 | 5: Holzhacke, 1@179,715 | 6: Holzkanne, 1@215,715 | 7: Möhrensaat, 6@251,715 | 8: Glimmererz, 1@287,715 | 9: Erdbeersaat, 3@323,715 | etwa: Erdbeeren am Bach@45,1099 aus | Markierung setzen@45,1149 aus
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 10px „1“ (glim-journal-pin) | 11.6667px „16 / 24 / -13“ () | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handy tagebuch-tab-history
+Flächen 38, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   32×32 1: Holzplanke, 40 []
+   32×32 2: Stein, 24 []
+   32×32 3: Gras, 12 []
+   32×32 4: Laterne, 4 []
+   32×32 5: Holzhacke, 1 []
+   32×32 6: Holzkanne, 1 []
+   32×32 7: Möhrensaat, 6 []
+   32×32 8: Glimmererz, 1 []
+   32×32 9: Erdbeersaat, 3 []
+verdeckt/außerhalb: TagebuchJ@18,195 | 1: Holzplanke, 40@34,713 | 2: Stein, 24@71,715 | 3: Gras, 12@107,715 | 4: Laterne, 4@143,715 | 5: Holzhacke, 1@179,715 | 6: Holzkanne, 1@215,715 | 7: Möhrensaat, 6@251,715 | 8: Glimmererz, 1@287,715 | 9: Erdbeersaat, 3@323,715 | Das flüsternde Holz · abgeschlossen@45,747 | Was der See vergisst · abgeschlossen@45,1347 aus
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handy tagebuch-tab-village
+Flächen 31, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   32×32 1: Holzplanke, 40 []
+   32×32 2: Stein, 24 []
+   32×32 3: Gras, 12 []
+   32×32 4: Laterne, 4 []
+   32×32 5: Holzhacke, 1 []
+   32×32 6: Holzkanne, 1 []
+   32×32 7: Möhrensaat, 6 []
+   32×32 8: Glimmererz, 1 []
+   32×32 9: Erdbeersaat, 3 []
+verdeckt/außerhalb: TagebuchJ@18,195 | 1: Holzplanke, 40@34,713 | 2: Stein, 24@71,715 | 3: Gras, 12@107,715 | 4: Laterne, 4@143,715 | 5: Holzhacke, 1@179,715 | 6: Holzkanne, 1@215,715 | 7: Möhrensaat, 6@251,715 | 8: Glimmererz, 1@287,715 | 9: Erdbeersaat, 3@323,715 | Abbauen@222,594 | Setzen@304,521
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handy tagebuch-tab-lore
+Flächen 31, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   32×32 1: Holzplanke, 40 []
+   32×32 2: Stein, 24 []
+   32×32 3: Gras, 12 []
+   32×32 4: Laterne, 4 []
+   32×32 5: Holzhacke, 1 []
+   32×32 6: Holzkanne, 1 []
+   32×32 7: Möhrensaat, 6 []
+   32×32 8: Glimmererz, 1 []
+   32×32 9: Erdbeersaat, 3 []
+verdeckt/außerhalb: TagebuchJ@18,195 | 1: Holzplanke, 40@34,713 | 2: Stein, 24@71,715 | 3: Gras, 12@107,715 | 4: Laterne, 4@143,715 | 5: Holzhacke, 1@179,715 | 6: Holzkanne, 1@215,715 | 7: Möhrensaat, 6@251,715 | 8: Glimmererz, 1@287,715 | 9: Erdbeersaat, 3@323,715 | Abbauen@222,594 | Setzen@304,521
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+
+== handy tagebuch-tab-blueprints
+Flächen 34, unter 44: 12
+   13×13 Schließen []
+   13×13 Minimieren []
+   13×13 Zoomen []
+   32×32 1: Holzplanke, 40 []
+   32×32 2: Stein, 24 []
+   32×32 3: Gras, 12 []
+   32×32 4: Laterne, 4 []
+   32×32 5: Holzhacke, 1 []
+   32×32 6: Holzkanne, 1 []
+   32×32 7: Möhrensaat, 6 []
+   32×32 8: Glimmererz, 1 []
+   32×32 9: Erdbeersaat, 3 []
+verdeckt/außerhalb: TagebuchJ@18,195 | 1: Holzplanke, 40@34,713 | 2: Stein, 24@71,715 | 3: Gras, 12@107,715 | 4: Laterne, 4@143,715 | 5: Holzhacke, 1@179,715 | 6: Holzkanne, 1@215,715 | 7: Möhrensaat, 6@251,715 | 8: Glimmererz, 1@287,715 | 9: Erdbeersaat, 3@323,715 | Abbauen@222,594 | Setzen@304,521
+Schrift < 12: 11.5px „Schritt 1 von 3“ (glim-hud-step-count) | 11px „3“ (glim-hud-count) | 11px „Springen“ () | 10px „Geste“ ()
+Kontrast < 4.5: 
+[]
