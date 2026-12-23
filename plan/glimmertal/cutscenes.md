@@ -19,7 +19,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **E · Kammgebirge** | drei Szenen | B | läuft |
 | **F · Dämmermoor** | zwei Szenen | B | offen |
 | **G · Finale** | sechs Szenen | B | läuft |
-| **H · Feste** | vier Szenen | B | läuft |
+| **H · Feste** | vier Szenen | B | fertig · 23.12.2026 · c147d106 |
 | **I · Nebengeschichten** | zwölf Szenen | B | läuft |
 | **J · Gesamtabnahme** | ein ganzer Durchlauf zu zweit | C bis I | offen |
 
@@ -254,10 +254,10 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 Je eine kurze Eröffnung beim ersten Besuch auf dem Marktplatz:
 
-- [ ] **S26 · Blütenfest im Glimmerlicht** (Frühling): Die Blüten am Brunnen leuchten auf.
-- [ ] **S27 · Lange Sommertafel** (Sommer): Fahrt entlang der Tafel, alle sitzen beisammen.
-- [ ] **S28 · Großes Erntefest** (Herbst): volle Körbe, Tanz auf dem Platz
-- [ ] **S29 · Lichterabend im Glimmer** (Winter): Laternen im Schnee, eine brennt für den Leuchtbaum.
+- [x] **S26 · Blütenfest im Glimmerlicht** (Frühling): Die Blüten am Brunnen leuchten auf. · 23.12.2026 · 5422d9a0
+- [x] **S27 · Lange Sommertafel** (Sommer): Fahrt entlang der Tafel, alle sitzen beisammen. · 23.12.2026 · 0e03e79c
+- [x] **S28 · Großes Erntefest** (Herbst): volle Körbe, Tanz auf dem Platz · 23.12.2026 · a9cfc52d
+- [x] **S29 · Lichterabend im Glimmer** (Winter): Laternen im Schnee, eine brennt für den Leuchtbaum. · 23.12.2026 · 0dbd2620
 
 ## I · Nebengeschichten der zwölf Bewohner
 
