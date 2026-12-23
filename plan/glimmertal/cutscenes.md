@@ -13,7 +13,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | Stufe | Inhalt | Braucht | Stand |
 |---|---|---|---|
 | **A · System** | A1 bis A9: alles, was Szenen brauchen | – | fertig · 23.12.2026 · c338e27 |
-| **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | offen |
+| **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | läuft |
 | **C · Altwald** | vier Szenen | B | offen |
 | **D · Spiegelsee** | drei Szenen | B | offen |
 | **E · Kammgebirge** | drei Szenen | B | offen |
@@ -196,12 +196,12 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 **Vorlagen**
 
-- [ ] **S01 · Gabe erhalten:** Beide halten die Gabe hoch, die Kamera umkreist sie, der Name erscheint. Eine Vorlage, fünf Einsätze:
-  - [ ] Formstab (Altwald, nach `gabe`)
-  - [ ] Wasserform (Spiegelsee, nach `gabe`)
-  - [ ] Steinruf (Kammgebirge, nach `gabe`)
-  - [ ] Lichtsaat (Dämmermoor, nach `gabe`)
-  - [ ] Freies Formen (Finale, nach `gabe`)
+- [x] **S01 · Gabe erhalten:** Beide halten die Gabe hoch, die Kamera umkreist sie, der Name erscheint. Eine Vorlage, fünf Einsätze: · 23.12.2026 · f5fbd177
+  - [x] Formstab (Altwald, nach `gabe`) · 23.12.2026 · f5fbd177
+  - [x] Wasserform (Spiegelsee, nach `gabe`) · 23.12.2026 · f5fbd177
+  - [x] Steinruf (Kammgebirge, nach `gabe`) · 23.12.2026 · f5fbd177
+  - [x] Lichtsaat (Dämmermoor, nach `gabe`) · 23.12.2026 · f5fbd177
+  - [x] Freies Formen (Finale, nach `gabe`) · 23.12.2026 · f5fbd177
 - [ ] **S02 · Neues Gebiet betreten:** kurzer Schwenk mit Ortsnamen, beim ersten Betreten:
   - [ ] Altwald
   - [ ] Spiegelsee
