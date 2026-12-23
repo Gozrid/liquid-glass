@@ -123,6 +123,43 @@ await section('Weniger Bewegung', async () => {
   await H.both(pair, H.leave);
 });
 
+await section('Dorfgespräch und offene Eingaben', async () => {
+  // Beide stehen bei Hedda. Wer spricht, hört ihre Stimme, die andere aus der Richtung das kurze „hm-hm“.
+  const near = sceneWorld({ id: 'probe.hedda', name: 'Bei Hedda', place: 'lindhain', after: { side: 'hedda' }, cast: {}, beats: [] }, { scenes });
+  near.worldId = 'w-eingaben';
+  await H.play(A, B, near);
+  await H.until(A, (d) => d.film().known, null, 15000);
+  const heard = (p) => H.dbg(p, (d) => ({ hm: d.audio().sounds.played['village.talk'] ?? 0, said: d.audio().voice.said }));
+  const x = await H.both(pair, heard);
+  await H.dbg(A, (d) => d.request('village.talk', { personId: 'hedda' }));
+  await H.until(B, (d, n) => (d.audio().sounds.played['village.talk'] ?? 0) > n, x[1].hm, 6000);
+  const y = await H.both(pair, heard);
+  t.check('Gespräch: die andere hört „hm-hm“, die Sprechende nicht', y[1].hm === x[1].hm + 1 && y[0].hm === x[0].hm && y[1].said === x[1].said, J([x, y]));
+
+  // Szene beginnt bei gehaltenem Faden, offenem Inventar (A) und gedrückter Lauftaste (B)
+  await H.dbg(A, (d) => { const { pos } = d.me(); return d.request('thread.hold', { target: [pos[0] + 1.5, pos[1] + 1.5, pos[2] + 1.5] }); });
+  const held = !!await H.until(A, (d) => d.thread(), null, 4000);
+  const bag = (p) => p.page.evaluate((w) => document.querySelector(`${w} [data-view="inventory"]`)?.dataset.open === 'true', WIN);
+  await A.page.keyboard.press('KeyE');
+  const open = await bag(A), start = await H.dbg(B, (d) => d.me().pos);
+  await B.page.keyboard.down('KeyW');
+  const walks = !!await H.until(B, (d, p) => Math.hypot(d.me().pos[0] - p[0], d.me().pos[2] - p[2]) > 0.2, start, 3000);
+  await H.dbg(A, (d) => d.startScene('probe.kurz'));
+  await H.both(pair, (p) => H.plays(p, 'probe.kurz'));
+  const p0 = await H.dbg(B, (d) => d.me().pos);
+  await sleep(500);
+  const p1 = await H.dbg(B, (d) => d.me().pos), closed = !(await bag(A));
+  t.check('Inventar zu, Laufen angehalten', open && walks && closed && Math.hypot(...p0.map((v, i) => v - p1[i])) < 0.05, J({ open, walks, closed, p0, p1 }));
+  await H.both(pair, (p) => H.over(p));
+  t.check('der gehaltene Faden ist gelöst', held && !(await H.dbg(A, (d) => d.thread())), J({ held }));
+  await B.page.keyboard.up('KeyW');
+  const from = await H.dbg(B, (d) => d.me().pos);
+  for (const key of ['KeyW', 'KeyS']) { await B.page.keyboard.down(key); await sleep(500); await B.page.keyboard.up(key); if (Math.hypot(...(await H.dbg(B, (d) => d.me().pos)).map((v, i) => v - from[i])) > 0.2) break; }
+  t.check('danach sind Laufen und Inventar wieder frei', Math.hypot(...(await H.dbg(B, (d) => d.me().pos)).map((v, i) => v - from[i])) > 0.2 && (await A.page.keyboard.press('KeyE'), await bag(A)));
+  await A.page.keyboard.press('KeyE');
+  await H.both(pair, H.leave);
+});
+
 await section('Allein', async () => {
   // Die Sitzung verlangt immer zwei. Prüfseiten starten die Partie mit solo: true, dort genügt die eigene Zustimmung.
   const out = await A.page.evaluate(async (state) => {

@@ -16,9 +16,10 @@ Szenen sind jetzt Daten. Das Spiel erkennt ihren Auslöser, spielt sie auf beide
 | --- | --- |
 | Reine Prüfungen | 798 von 798, davon 29 neue für Format, Zeitleiste, Kamera, Regeln und Stimmen |
 | [Prüfreihe `--phase 8`](../../8i/2026-12-23-cs-a-01/messwerte.json) | 62 Tore, 60 im ersten Durchgang grün. `2t` und `7t` fielen an Klanglisten und an der Dauergrenze für Klänge, nach Anpassung der beiden Tore einzeln grün (84/84, 63/63) |
-| Systemtor `cs-system` | 35 von 35: Versetzen hinter der Blende, Vorabladen, stehende Uhr bei wacher Verbindung, Neuladen, Rückkehr, Gastgeberwechsel, fehlerhafte Szene, Stimmenregler, weniger Bewegung, allein, sechs Musterwelten |
+| [Systemtor `cs-system`](../../cs-system/2026-12-23-cs-a-02/protokoll.txt) | in der Reihe 35 von 35, danach um Dorfgespräch, Faden, Inventar und gedrückte Lauftaste ergänzt: 39 von 39. Geprüft: Versetzen hinter der Blende, Vorabladen, stehende Uhr bei wacher Verbindung, Neuladen, Rückkehr, Gastgeberwechsel, fehlerhafte Szene, Stimmenregler, weniger Bewegung, allein, sechs Musterwelten. |
 | Szenentor mit drei Probeszenen | 47 von 47, Bilder aller Abschnitte in vier Formaten angesehen |
 | Werkstatttor `cs-werkstatt` | 20 von 20 |
+| Sichtprüfung der Bausteine | Ballon fliegend, trudelnd und liegend, alle Gegenstände, Statisten, Lichtstrom, Haltungen und die fünf Wächter in der Werkstatt angesehen |
 | Update von [1.0](../../3i-update/2026-12-23-cs-a-01/protokoll.txt) und [1.0.1](../../3i-update/2026-12-23-cs-a-02/protokoll.txt), danach Start ohne Netz | je 26 von 26 |
 | Bildrate im Spiel und in der Szene | je 60 Bilder je Sekunde, 95 % der Bilder unter 16,7 ms (ein Rechner, ohne Fenster) |
 
