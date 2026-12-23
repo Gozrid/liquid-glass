@@ -127,6 +127,7 @@ export default [
       // Szenen G · Finale
 
       // Szenen H · Feste im Jahr danach
+      'glimmer/content/scenes/fest-fruehling.js', 'glimmer/content/scenes/fest-sommer.js', 'glimmer/content/scenes/fest-herbst.js', 'glimmer/content/scenes/fest-winter.js',
 
       // Szenen I · Nebengeschichten der Bewohner
 
