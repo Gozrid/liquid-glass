@@ -113,7 +113,7 @@ export default [
       'glimmer/sim/scenes.js', 'glimmer/ui/scene.js', 'glimmer/render/props/scene.js', 'glimmer/content/scenes/index.js',
       // Szenen B · Vorlagen und Prolog
       'glimmer/content/scenes/gabe.js', 'glimmer/content/scenes/gebiet.js', 'glimmer/content/scenes/umarmung.js',
-      'glimmer/content/scenes/absturz.js',
+      'glimmer/content/scenes/absturz.js', 'glimmer/content/scenes/empfang.js',
 
       // Szenen C · Altwald
 

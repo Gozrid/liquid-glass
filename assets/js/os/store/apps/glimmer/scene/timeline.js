@@ -107,7 +107,8 @@ export function compileScene(scene, env) {
 
   // Gegenstände der Szene stehen schon vor dem ersten Abschnitt
   const seedProps = {};
-  for (const [id, p] of Object.entries(scene.props ?? {})) seedProps[id] = { ...pick(p), at: p.at, age0: 0, ...(p.to !== undefined ? { motion: motionOf(p) } : {}) };
+  // steht schon eine Weile da: Das Wrack liegt, die Karte ist aufgerollt
+  for (const [id, p] of Object.entries(scene.props ?? {})) seedProps[id] = { ...pick(p), at: p.at, age0: p.to === undefined ? 60 : 0, ...(p.to !== undefined ? { motion: motionOf(p) } : {}) };
   state.props = seedProps;
 
   // Nach einer Entscheidung gilt ihr Kapitelschritt als erledigt, wie es die Regeln dann auch sehen
