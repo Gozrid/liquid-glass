@@ -119,3 +119,14 @@
 - Direkt danach, am selben Nachmittag (2. Herbst, Jahr 1), beginnt „Ein Jahr danach“. Im Dorf sieht man nichts vom Feiern oder Leuchten.
 - Heddas Nebengeschichte in drei Schritten: zuhören, sechs Planken, gemeinsam zur Glocke. Unsere Namen kommen darin vor („‚Mara und Lina‘ kann man trotzdem kaum lesen. Gut so.“). Richtig gut geschrieben, wir haben laut gelacht. Solche Aufträge hätten wir gern schon im ersten Frühling gehabt.
 - Rückfahrt: Blick auf den Korb, „Fahren · Ballonwiese am Hof“. Mara drückt, Lina wird ungefragt mitgenommen.
+
+## Tag 30 bis 41 (Herbst nach dem Finale): Nebengeschichten, Erntefest, Funkelfüchse
+
+- Alle zwölf haben jetzt eine eigene kleine Geschichte in zwei, drei Schritten: Pims Drache „Glimmer Zwei“ (zwei Wolle, dann gemeinsam steigen lassen), Miras Abreibungen auf Stoff, Anselms neuer Schwarm, Gerdas rote Suppe, Fabius' Laterne. Das ist mit Abstand der liebste Inhalt im Spiel. Bringen, zuhören, zusammen hingehen: genau das wollen wir.
+- Zu sehen ist davon leider nichts: kein Drache am Himmel, keine Tafel am Rathaus, keine Linden am Hofweg. Es bleibt beim Text.
+- An Tag 39, neun Tage nach dem Abspann, sind alle zwölf erzählt. Danach ist der Auftragskasten leer. Der Schlusstext „Ein volles Jahr“ kam nie auf den Schirm. „Ein Jahr danach“ war nach neun Tagen vorbei, ohne ein einziges Fest.
+- Belohnungen passen oft nicht mehr: Glimmerhacke und Glimmerkanne an Tag 31 und 39, wir hatten die Kanne seit Tag 4. Tomatensaat im Herbst.
+- Rosweth möchte „drei Brocken Erde von eurem Hof“. Auf dem Hof kommt unter dem Gras sofort Stein, Gras gibt Gras. Erde gibt es erst ein Stück weiter draußen. Fünf Minuten gesucht.
+- Erntefest (Tag 40): Zum ersten Mal gab es etwas in die Hand, je drei Kürbissaaten. „Die Körbe sind so voll wie seit Jahren nicht“, zu sehen ist kein Korb und kein Kürbis (Bild 09). Kürbis lässt sich danach drei Tage lang noch säen, reif wird er vor dem Winter nicht mehr.
+- **Funkelfüchse!** Glimmerbeeren bei Fabius gekauft, am Beet mit Lichtsaat gezogen. In der Nacht des sechsten Tages schwebten zwei leuchtende Füchse über den reifen Pflanzen. „Glimmerbeere für Funkelfuchs anbieten“. Seither laufen sie uns nach und tragen morgens leuchtende Mitbringsel. Lina hat gequietscht. **Was hat gefehlt?** Kein Wort im Spiel sagt, dass man nachts zu den reifen Pflanzen gehen muss. Das wusste ich nur aus `content/farm.js`. Wer die Beeren morgens erntet, wie jeder normale Mensch, sieht die Füchse nie.
+- **[Hilfe]** Zehn Nachmittage vorgestellt.
