@@ -202,6 +202,10 @@ function gesturePose(kind, t, ctx) {
     case 'kneel': return { legR: 1.5, legL: -0.95, drop: 0.4, lean: 0.08, armR0: 0.75, armR1: -0.1, armL0: 0.2, head: -0.12 };
     case 'carry': return { armR0: 1.2, armR1: -0.08, armL0: 1.2, armL1: -0.08, lean: -0.05 };
     case 'lift': return { armR0: 2.75, armR1: -0.12, armL0: 2.75, armL1: -0.12, head: 0.26 };
+    // aus dem Sitzen: Becher heben, kurz schwenken, wieder absetzen und sitzen bleiben
+    case 'prost': { const up = smooth(t / 0.6) * (1 - smooth((t - 2.2) / 0.6)); return { ...gesturePose('sit', t, ctx), armR0: 0.7 + 1.35 * up, armR1: 0.05 + 0.12 * up * Math.sin(t * 5), head: 0.16 * up }; }
+    // Hand in Hand hintereinander: der eine Arm reicht nach vorn, der andere zurück
+    case 'reigen': return { armR0: 1.15, armR1: 0.12, armL0: -0.95, armL1: 0.12, drop: -0.07 * Math.abs(Math.sin(t * 7)), roll: 0.05 * Math.sin(t * 7) };
     default: return {};
   }
 }
@@ -351,7 +355,7 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
     const dx = partner[0] - p[0], dz = partner[2] - p[2];
     if (Math.hypot(dx, dz) > 0.05) partnerYaw = Math.atan2(-dx, -dz);
   }
-  const k = g ? smooth(age / 0.3) : 0;
+  const k = g ? (g.kind === 'prost' ? 1 : smooth(age / 0.3)) : 0;
   if (partnerYaw !== null) yaw += Math.atan2(Math.sin(partnerYaw - yaw), Math.cos(partnerYaw - yaw)) * k;
 
   // Zielpunkt im Figurenraum (für Zeigen und den Faden), vom rechten Schultergelenk aus

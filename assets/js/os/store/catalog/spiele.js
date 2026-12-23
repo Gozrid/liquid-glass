@@ -110,7 +110,7 @@ export default [
       'glimmer/sim/water.js', 'glimmer/sim/crafting.js', 'glimmer/sim/trade.js', 'glimmer/sim/village.js',
       'glimmer/audio/sounds.js', 'glimmer/audio/music.js', 'glimmer/audio/speech.js', 'glimmer/audio/voice.js', 'glimmer/content/voices.js', 'glimmer/vendor/klatt-syn.js',
       'glimmer/scene/format.js', 'glimmer/scene/cast.js', 'glimmer/scene/shots.js', 'glimmer/scene/timeline.js', 'glimmer/scene/setting.js', 'glimmer/scene/list.js', 'glimmer/scene/picture.js', 'glimmer/scene/player.js',
-      'glimmer/sim/scenes.js', 'glimmer/ui/scene.js', 'glimmer/render/props/scene.js', 'glimmer/content/scenes/index.js',
+      'glimmer/sim/scenes.js', 'glimmer/ui/scene.js', 'glimmer/render/props/scene.js', 'glimmer/render/props/fest.js', 'glimmer/content/scenes/index.js',
       // Szenen B · Vorlagen und Prolog
       'glimmer/content/scenes/gabe.js', 'glimmer/content/scenes/gebiet.js', 'glimmer/content/scenes/umarmung.js',
       'glimmer/content/scenes/absturz.js', 'glimmer/content/scenes/empfang.js', 'glimmer/content/scenes/glimmstein.js', 'glimmer/content/scenes/lindhain.js',
@@ -120,6 +120,7 @@ export default [
       // Szenen D · Spiegelsee
 
       // Szenen E · Kammgebirge
+      'glimmer/content/scenes/tiefmine.js',
 
       // Szenen F · Dämmermoor
       'glimmer/content/scenes/daemmermoor-rufe.js', 'glimmer/content/scenes/daemmermoor-heimweg.js',

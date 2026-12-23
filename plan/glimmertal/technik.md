@@ -1588,7 +1588,7 @@ Szenen sind Daten. Ein gemeinsames Modul spielt sie auf beiden Geräten ab. Wie 
 | `scene/player.js` | Abspielen in der Partie und beim Wiedersehen |
 | `sim/scenes.js` | Auslöser, Zustimmungen, Gedächtnis (Regeln) |
 | `ui/scene.js` | Balken, Blende, Ortsname, Textfeld, Knöpfe |
-| `render/props/scene.js` | Gegenstände, Statisten, Teilchen |
+| `render/props/scene.js`, `render/props/fest.js` | Gegenstände, Statisten, Teilchen, Festschmuck |
 | `audio/speech.js`, `audio/voice.js`, `vendor/klatt-syn.js` | Laute und Takt, Klang der Stimmen, Synthesizer (MIT, Lizenztext in der Datei) |
 
 1. **Alles auf der Zeitleiste ist eine Funktion der Zeit.** `sceneAt` liefert zu Abschnitt und Sekunde immer dasselbe Bild. Kein Zufall, keine Wanduhr.
@@ -1624,6 +1624,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `cast` | Beteiligte: `{ ich: { at, face, hidden, gesture, hold, free }, … }` | Pflicht |
 | `sky` | `{ hour }` Uhrzeit nur für die Szene | Uhr des Spiels |
 | `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }`. Stärke 0 bis 1, Nebel bis 2: Dann stehen Figuren und Blöcke als dunkle Umrisse vor einer hellen Wand. | Wetter des Spiels |
+| `season` | Jahreszeit im Bild und in der Musik: `'spring'`, `'summer'`, `'autumn'`, `'winter'`. Für Szenen, die auch beim Wiedersehen in ihrer Jahreszeit spielen sollen. Zusammen mit `start` und `end: 'blende'` benutzen, sonst springt die Farbe von Gras und Laub. | Kalender des Spiels |
 | `music` | Stück, `'still'` oder `'ort'` | `'ort'` |
 | `blocks` | Blockgruppen `{ name: { at, cells: [[x, y, z]…], show, only } }`, siehe 17.6 | keine |
 | `props` | Gegenstände, die von Anfang an dastehen | keine |
@@ -1631,6 +1632,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `agree` | `false`: läuft ohne Zustimmung durch, ein Tippen überspringt sie (Feste, kurze Szenen) | `true` |
 | `bars` | `false`: keine Balken | `true` |
 | `alone` | `true`: keine unbeteiligten Bewohner im Bild | `false` |
+| `swap` | `true`: Stehen beide im Spiel näher am `at` der anderen, tauschen `ich` und `du` in der ganzen Szene die Rollen. Für Schritte mit zwei Stationen (`agree: 'stations'`): Jede ist im Bild dort, wo sie wirklich steht. | `false` |
 | `repeat` | `'tag'`: darf an jedem Tag wieder von selbst spielen | einmal |
 | `beats` | 1 bis 40 Abschnitte | Pflicht |
 
@@ -1707,7 +1709,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 ### 17.5 · Figuren und Haltungen
 
 - Gesten des Spiels: `wave`, `heart`, `thumbs`, `come`, `look` (mit `target`), `laugh`, `sit`, `dance`, `hug` (beide gleichzeitig, höchstens 2,5 Blöcke auseinander).
-- Nur in Szenen: `talk`, `nod`, `no`, `startle`, `kneel`, `carry` (zu zweit tragen), `lift` (hochhalten). `sit`, `dance`, `kneel`, `carry` und `lift` halten bis zur nächsten Geste. Gehen beendet alle außer `carry` und `lift`.
+- Nur in Szenen: `talk`, `nod`, `no`, `startle`, `kneel`, `carry` (zu zweit tragen), `lift` (hochhalten), `prost` (im Sitzen den Becher heben, danach sitzt die Figur weiter), `reigen` (beim Gehen Hand in Hand hintereinander). `sit`, `dance`, `kneel`, `carry`, `lift`, `prost` und `reigen` halten bis zur nächsten Geste. Gehen beendet alle außer `carry`, `lift` und `reigen`.
 - Wächter: `schlafen`, `erwachen`, `aufrichten`, `beruhigen`, `sprechen`. Jede hält ihre Endhaltung.
 - Laufwege führen über den Boden um Hindernisse (`findPath`). Gibt es keinen Weg, geht die Figur geradeaus und die Prüfung meldet es. Schritte klingen von selbst. Tempo 2,6 Blöcke je Sekunde. Zu einer Person hin endet der Weg 1,4 Blöcke vor ihr, mit `near` in jedem gewünschten Abstand, auch vor einer Stelle.
 - Bewohner, die nicht mitspielen, gehen im Hintergrund ihrem Tag nach. Wer im Weg stünde, fehlt im Bild. Wesen, Schatten, Glimmerwesen und Wächter des Spiels sind ausgeblendet.
@@ -1729,6 +1731,12 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 | `tafel` | `mode: 'stein'` für eine Steintafel |
 | `vogel`, `fisch` | `count`, `radius`, Vögel mit `mode: 'sitzen'`, Fische mit `mode: 'springen'` |
 | `schatten` | verirrte Schatten, `count` bis 24, `radius`. `mode: 'leuchten'`: Einer nach dem anderen steigt als Licht auf |
+| `laterne` | `mode`: `stehend` (Vorgabe), `stange`, `haengend` (`at` ist der Haken), `glow` 0 (aus) bis 2 |
+| `korb` | `mode`: `aepfel` (Vorgabe), `kuerbis`, `korn`, `kohl`, `blumen`, `brot`, `leer` |
+| `girlande` | `at` ist die Mitte zwischen den Enden, `radius` die halbe Länge, `yaw: 0` verläuft von Westen nach Osten. `mode`: `wimpel` (Vorgabe), `blueten`, `laternen`, dazu `count` und `glow` |
+| `blumen` | Beet mit `count` Blüten im Ring bis `radius`. `mode: 'leuchten'` lässt sie von der Mitte nach außen aufgehen |
+| `festtafel` | gedeckte Tafel mit Bank auf beiden Seiten, `radius` ist die halbe Länge. Wer sitzt, steht mit `free: true` 0,98 neben der Mitte auf y 0,36 und zeigt `sit` |
+| `festbaum` | geschmückter Pfahl, `mode`: `blueten` (Vorgabe) oder `ernte`, `glow` |
 | `lichtstrom` | läuft von `at` über `via` nach `to`, die Spur bleibt stehen |
 
 Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaetter`. Farben als `[r, g, b]` von 0 bis 255.
@@ -1779,7 +1787,7 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 | Einzelbilder | `sperre.py node plan/glimmertal/tests/szenen/bilder.mjs <id> [--format hoch,quer] [--abschnitt 2,3] [--zeit 0.1,0.6,1]` | Bogen aus der Werkstatt ohne Partie, nach `.lokal/bilder/`, zum Nachstellen der Kameras |
 
 - `tests/szenen/welt.mjs` baut zu jeder Szene eine Welt, in der ihr Auslöser gerade gilt: `sceneWorld(szene, { scenes, peaceful, day, hour, names })`, `playedWorld(kapitel, schritt)`, `open(stand)`.
-- `tests/szenen/sicht.js` · `bildHinweise(fertig)` meldet verdeckte oder abgeschnittene Motive, auch hinter Gegenständen (`props`). Das Szenentor prüft zusätzlich, dass Textfeld, Antworten und Knöpfe das Gesicht der sprechenden Figur frei lassen.
+- `tests/szenen/sicht.js` · `bildHinweise(fertig)` meldet verdeckte oder abgeschnittene Motive, auch hinter Gegenständen (`props`), und Figuren, die in Blöcken, Gegenständen oder ineinander stehen. Das Szenentor prüft zusätzlich, dass Textfeld, Antworten und Knöpfe das Gesicht der sprechenden Figur frei lassen.
 - `tests/szenen/probe.js` enthält die Probeszenen. Sie benutzen jeden Baustein und werden nicht ausgeliefert. `globalThis.glimmerProbe = { scenes: […] }` vor dem Start reicht Prüfszenen in eine Partie.
 - **Schalter.** `localStorage['glimmer.scenes'] = 'aus'` bei der Gastgeberin schaltet Szenen ab. `lib.mjs` setzt ihn für alle Prüfungen, damit keine Szene fremde Abläufe unterbricht. Mit `openContext(browser, { scenes: true })` laufen sie.
 - **Szenenlotse.** `GLIMMER_SZENEN=1` vor einem beliebigen Tor schaltet die Szenen ein, und der Lotse in `lib.mjs` bedient sie auf beiden Geräten: Er überspringt sie und spielt Szenen mit einer Entscheidung mit der richtigen Antwort durch. `GLIMMER_SZENEN=ganz` spielt alle durch. Tasten der Prüfung warten so lange, gehaltene Tasten und das offene Tagebuch stellt er danach wieder her. Jede Szene steht im Protokoll. So prüft ein Tor, dass Kapitel und Szenen zusammen laufen, ohne dass es dafür geändert wird.

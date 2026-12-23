@@ -17,6 +17,7 @@ export { default as lindhain } from './lindhain.js';
 // D · Spiegelsee
 
 // E · Kammgebirge
+export { default as tiefmine } from './tiefmine.js';
 
 // F · Dämmermoor
 export { default as daemmermoorRufe } from './daemmermoor-rufe.js';
