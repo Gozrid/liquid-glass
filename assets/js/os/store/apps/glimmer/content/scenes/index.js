@@ -22,6 +22,7 @@ export { default as lindhain } from './lindhain.js';
 
 // G · Finale
 export { default as finaleBallonfahrt } from './finale-ballonfahrt.js';
+export { default as finaleWindharfen } from './finale-windharfen.js';
 
 // H · Feste im Jahr danach
 
