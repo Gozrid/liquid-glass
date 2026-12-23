@@ -36,7 +36,7 @@ export default {
     { camera: { shot: 'fahrt', from: at(0, 3.1, -9.6), to: at(0, 2.6, -6.4), look: at(0, 1.4, -3), lookTo: at(0, 1.6, 0.5), time: 5, free: true }, move: { moorwaechterin: { to: 'waechterin', time: 4.4, face: 0 }, ich: { to: at(-0.85, 0, -2), start: 1.6, time: 2.4 }, du: { to: at(0.85, 0, -2), start: 1.6, time: 2.4 } },
       gesture: { ich: { kind: 'carry', start: 2.4 }, du: { kind: 'carry', start: 2.4 } },
       props: { links: { glow: 1, to: at(-0.18, 1.55, -1.7), start: 2.4, time: 1.8 }, rechts: { glow: 1, to: at(0.18, 1.55, -1.7), start: 2.4, time: 1.8 } }, light: [...lichter(7, 0.8), { at: at(0, 2.5, 0.4), radius: 8, strength: 0.9, start: 2.5, time: 2 }] },
-    { say: 'moorwaechterin', text: 'Euer Stein war einmal das Herz der Krone. Bringt ihn heim.', camera: { shot: 'fahrt', from: at(0, 2.1, -5), to: at(0, 2.05, -4.5), look: at(0, 1.7, 0), time: 4 }, face: { ich: at(0, 0, -1.4), du: at(0, 0, -1.4) },
+    { say: 'moorwaechterin', text: 'Euer Stein war einmal das Herz der Krone. Bringt ihn heim.', camera: { shot: 'fahrt', from: at(0, 2.2, -5.6), to: at(0, 2.15, -5.1), look: at(0, 1.2, -0.6), time: 4 }, face: { ich: at(0, 0, -1.4), du: at(0, 0, -1.4) },
       props: { links: { glow: 1.2 }, rechts: { glow: 1.2 } } },
     // Alle drei unter dem Bogen, über dem Wasser schweben die Lichter
     { camera: { shot: 'fahrt', from: at(0, 2.6, -6), to: at(0, 5.6, -10.5), look: at(0, 1.4, 0), lookTo: at(0, 1.2, -1.5), time: 7, free: true }, gesture: { moorwaechterin: 'beruhigen', ich: { kind: 'nod', start: 0.8 }, du: { kind: 'nod', start: 1.1 } }, face: { ich: 'moorwaechterin', du: 'moorwaechterin' } },

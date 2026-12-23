@@ -19,12 +19,12 @@ export default {
     // Zwei Umrisse kommen über die Bohlen aus dem Nebel
     { camera: { shot: 'fahrt', from: at(-7.4, 2.4, -9.8), to: at(-5.6, 2, -9.4), look: at(0, 1.1, -8.4), time: 5.5 }, move: { ich: { to: at(-0.8, 0, -8.3), speed: 1.15 }, du: { to: at(0.8, 0, -8.3), speed: 1.15 } },
       particles: { kind: 'blasen', at: at(-1, -1, -11.5), radius: 2.5, count: 18 } },
-    { ...RUF, text: 'Wo ist der Baum?', camera: { shot: 'fahrt', from: at(0, 2.2, -4.2), to: at(0, 2, -4.7), look: at(0, 1.4, -9), time: 4 }, gesture: { ich: { kind: 'startle', start: 0.7 }, du: { kind: 'startle', start: 0.9 } }, face: { ich: { to: 0, time: 0.3 }, du: { to: 0, time: 0.3 } } },
+    { ...RUF, text: 'Wo ist der Baum?', camera: { shot: 'fahrt', from: at(0, 2.2, -4.2), to: at(0, 2, -4.7), look: at(0, 1, -9), time: 4 }, gesture: { ich: { kind: 'startle', start: 0.7 }, du: { kind: 'startle', start: 0.9 } }, face: { ich: { to: 0, time: 0.3 }, du: { to: 0, time: 0.3 } } },
     // Eine Gestalt mit einem Licht zieht vorbei, kleine Schatten folgen ihr
-    { ...RUF, text: 'Ich finde den Baum nicht.', camera: { shot: 'fest', at: at(0, 2.1, -5), look: at(0, 1.5, -10) }, show: { moorwaechterin: true }, move: { moorwaechterin: { to: at(4.2, 0, -12), time: 8, ease: 'gleich' } },
+    { ...RUF, text: 'Ich finde den Baum nicht.', camera: { shot: 'fest', at: at(0, 2.1, -5), look: at(0, 1.1, -10) }, show: { moorwaechterin: true }, move: { moorwaechterin: { to: at(4.2, 0, -12), time: 8, ease: 'gleich' } },
       face: { ich: 'moorwaechterin', du: 'moorwaechterin' }, props: { schatten: { kind: 'schatten', count: 3, radius: 1, at: at(-7, -0.1, -12), to: at(1.8, -0.1, -12), time: 8, ease: 'gleich' } } },
     // Sie hält an, dann verliert sie sich
-    { ...RUF, text: 'Zwei Lichter zeigten mir den Weg. Ich sehe sie nicht mehr.', camera: { shot: 'fahrt', from: at(0, 1.9, -7.4), to: at(0, 1.9, -8), look: at(0, 1.6, -12.9), time: 6 }, show: { moorwaechterin: { at: at(0, 0.1, -12.6), face: 180 } },
+    { ...RUF, text: 'Zwei Lichter zeigten mir den Weg. Ich sehe sie nicht mehr.', camera: { shot: 'fahrt', from: at(0, 1.9, -7.4), to: at(0, 1.9, -8), look: at(0, 1.2, -12.9), time: 6 }, show: { moorwaechterin: { at: at(0, 0.1, -12.6), face: 180 } },
       move: { moorwaechterin: { to: at(0, 0.6, -22), start: 4, time: 4.5, ease: 'an' } }, props: { schatten: { at: at(0, 0, -13.6), to: at(0, 0.5, -23), start: 4, time: 4.5, ease: 'an', radius: 1.8 } }, face: { ich: 0, du: 0 } },
     // Links und rechts am Becken geht je ein Licht an
     { camera: { shot: 'fest', at: at(4.6, 2.2, -8.7), look: at(-3, 1.2, -7.6) }, hide: ['moorwaechterin'], props: { schatten: null }, face: { ich: { to: WEST, start: 1.1 }, du: { to: WEST, start: 1.3 } }, build: { west: { start: 0.8, order: 'zugleich' } }, light: schein(WEST, 0.8),
