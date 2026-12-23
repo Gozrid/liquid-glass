@@ -18,6 +18,8 @@ export { default as lindhain } from './lindhain.js';
 
 // E · Kammgebirge
 export { default as tiefmine } from './tiefmine.js';
+export { default as gatter } from './gatter.js';
+export { default as steinherz } from './steinherz.js';
 
 // F · Dämmermoor
 

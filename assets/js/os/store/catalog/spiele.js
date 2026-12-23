@@ -120,7 +120,7 @@ export default [
       // Szenen D · Spiegelsee
 
       // Szenen E · Kammgebirge
-      'glimmer/content/scenes/tiefmine.js',
+      'glimmer/content/scenes/tiefmine.js', 'glimmer/content/scenes/gatter.js', 'glimmer/content/scenes/steinherz.js',
 
       // Szenen F · Dämmermoor
 
