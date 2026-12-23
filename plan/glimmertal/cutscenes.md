@@ -16,7 +16,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | fertig · 23.12.2026 · 10d89179 |
 | **C · Altwald** | vier Szenen | B | läuft |
 | **D · Spiegelsee** | drei Szenen | B | offen | läuft 
-| **E · Kammgebirge** | drei Szenen | B | läuft |
+| **E · Kammgebirge** | drei Szenen | B | fertig · 23.12.2026 · 88aab78d |
 | **F · Dämmermoor** | zwei Szenen | B | offen |
 | **G · Finale** | sechs Szenen | B | läuft |
 | **H · Feste** | vier Szenen | B | fertig · 23.12.2026 · c147d106 |
@@ -232,9 +232,9 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 ## E · Kammgebirge · Herz aus Stein
 
-- [ ] **S15 · Die Tiefmine** (nach `start`): Fahrt die Treppe hinab bis zur glitzernden Ader
-- [ ] **S16 · Das Gatter** (nach `winde`): Schnitt zwischen Winde und Gegengewicht, während es aufgeht
-- [ ] **S17 · Das Herz des Steinwächters** (nach `waechter`): Der Fels löst sich von seinem Herzen. Danach folgt S01.
+- [x] **S15 · Die Tiefmine** (nach `start`): Fahrt die Treppe hinab bis zur glitzernden Ader · 23.12.2026 · 88aab78d
+- [x] **S16 · Das Gatter** (nach `winde`): Schnitt zwischen Winde und Gegengewicht, während es aufgeht · 23.12.2026 · 88aab78d
+- [x] **S17 · Das Herz des Steinwächters** (nach `waechter`): Der Fels löst sich von seinem Herzen. Danach folgt S01. · 23.12.2026 · 88aab78d
 
 ## F · Dämmermoor · Nebel über dem Moor
 
