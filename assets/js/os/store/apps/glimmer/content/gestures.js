@@ -38,6 +38,8 @@ export const SCENE_POSES = Object.freeze([
   def('kneel', 'Knien', { hold: true, settle: 0.7 }),
   def('carry', 'Zu zweit tragen', { hold: true, walk: true, settle: 0.6 }),
   def('lift', 'Hochhalten', { hold: true, walk: true, settle: 0.7 }),
+  def('prost', 'Anstoßen im Sitzen', { hold: true, settle: 2.8 }),
+  def('reigen', 'Reigen', { hold: true, walk: true, settle: 0.6 }),
 ]);
 
 export const GUARDIAN_POSES = Object.freeze([

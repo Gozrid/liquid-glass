@@ -30,7 +30,7 @@ export const SHOTS = Object.freeze({
   alle: ['on', 'side', 'distance', 'height'],
 });
 const SHOT_COMMON = ['shot', 'time', 'zoom', 'shake', 'blend', 'free'];
-const SCENE_FIELDS = ['id', 'name', 'place', 'after', 'order', 'when', 'agree', 'bars', 'start', 'end', 'repeat', 'alone', 'cast', 'sky', 'weather',
+const SCENE_FIELDS = ['id', 'name', 'place', 'after', 'order', 'when', 'agree', 'bars', 'start', 'end', 'repeat', 'alone', 'cast', 'sky', 'weather', 'season',
   'music', 'blocks', 'props', 'beats'];
 const BEAT_FIELDS = ['when', 'time', 'camera', 'say', 'text', 'move', 'show', 'hide', 'face', 'gesture', 'hold', 'sound', 'music', 'sky', 'weather',
   'fade', 'title', 'build', 'props', 'light', 'thread', 'beacon', 'particles', 'choice'];
@@ -220,7 +220,9 @@ export function validateScene(scene, refs = {}) {
     seconds(o.start, `${path}.start`); seconds(o.time, `${path}.time`);
     if (o.target !== undefined) spot(o.target, `${path}.target`);
   }
-  sky(scene.sky, 'sky'); weather(scene.weather, 'weather'); music(scene.music, 'music');
+  sky(scene.sky, 'sky'); weather(scene.weather, 'weather');
+  if (scene.season !== undefined && !SEASONS.includes(scene.season)) bad('season', 'bad_season', `Jahreszeit: ${SEASONS.join(', ')}`);
+  music(scene.music, 'music');
 
   // Blockgruppen: nur im Bild anders
   const groups = isObj(scene.blocks) ? scene.blocks : {};
