@@ -20,7 +20,7 @@ export default {
     { say: 'brannik', text: 'Da unten liegt Glimmererz. Haltet mal das Ohr an den Fels. Er summt.', camera: { shot: 'nah', on: 'brannik' } },
     { say: 'brannik', text: 'Meine Esse braucht ein Stück davon. Nehmt Licht mit und bleibt da unten beieinander.', camera: { shot: 'schulter', from: 'ich', on: 'brannik' }, hold: { ich: 'block.lantern', du: 'block.lantern' } },
     // Von unten gesehen: zwei Lichter vor dem Himmel
-    { camera: { shot: 'fahrt', from: tor(0.2, -1.5, 4.5), to: tor(0, -0.6, 3.4), look: tor(0, 1, -0.6), time: 3.4 }, move: { ich: { to: tor(-0.65, 0, -0.2) }, du: { to: tor(0.65, 0, -0.2) } }, face: { ich: 180, du: 180, brannik: 180 }, music: 'still' },
+    { camera: { shot: 'fahrt', from: tor(0.2, -1.5, 4.5), to: tor(0, -0.6, 3.4), look: tor(0, 1, -0.6), time: 3.4 }, move: { ich: { to: tor(0.65, 0, -0.2) }, du: { to: tor(-0.65, 0, -0.2) } }, face: { ich: 180, du: 180, brannik: 180 }, music: 'still' },
     // Der Blick eilt voraus, die Treppe hinab
     { camera: { shot: 'fahrt', from: tor(0, 1.8, 0.4), via: [tor(0, -1.4, 4.2)], to: ader(0.7, 1.8, -1.2), look: tor(0, -3, 7), lookTo: ader(-1.6, 1.4, -0.35), time: 7 }, sound: { name: 'scene.rock', start: 2.6, gain: 0.12 },
       particles: { kind: 'funken', at: ader(-1.6, 0.8, -0.2), radius: 0.5, count: 12, size: 0.4, color: [130, 235, 205] } },
