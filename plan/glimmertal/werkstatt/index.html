@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szenenwerkstatt · Glimmertal</title>
+<!-- Lokale Entwicklungsseite, wird nicht ausgeliefert. Anleitung: ../szene-schreiben.md · Vertrag: ../technik.md 17.10 -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./werkstatt.css">
+<body>
+<aside id="tafel">
+  <h1>Szenenwerkstatt</h1>
+  <label>Szene <select id="szene"></select></label>
+  <label>Welt <select id="welt"></select></label>
+  <input type="file" id="datei" accept=".world,.json" hidden>
+  <div class="paar">
+    <label>Sicht <select id="sicht"><option value="0">Spielerin 1</option><option value="1">Spielerin 2</option></select></label>
+    <label>Bild <select id="format"><option value="computer">Computer 1280 × 800</option><option value="tablet">Tablet 1180 × 820</option><option value="hoch">Handy hoch 390 × 844</option><option value="quer">Handy quer 844 × 390</option></select></label>
+  </div>
+  <fieldset>
+    <legend>Abspielen</legend>
+    <label class="haken"><input type="checkbox" id="ton"> Ton</label>
+    <label class="haken"><input type="checkbox" id="warten"> an Texten warten</label>
+    <label class="haken"><input type="checkbox" id="ruhig"> weniger Bewegung</label>
+    <label class="haken"><input type="checkbox" id="folge" checked> bei Änderung neu laden</label>
+    <button id="neu" type="button">Dateien neu laden</button>
+  </fieldset>
+  <fieldset>
+    <legend>Kamera hier übernehmen</legend>
+    <label class="haken"><input type="checkbox" id="flug"> frei fliegen (F)</label>
+    <p class="klein">Ziehen dreht, W A S D läuft, Leertaste und C heben und senken, Umschalt ist schneller.</p>
+    <label>Bezug <select id="bezug"></select></label>
+    <div class="knoepfe"><button id="k-fest" type="button">Fest (K)</button><button id="k-von" type="button">Fahrt: Anfang</button><button id="k-bis" type="button">Fahrt: Ende</button><button id="k-boden" type="button">Stelle am Boden (B)</button></div>
+    <textarea id="zeile" rows="4" readonly aria-label="Kopierte Zeile" placeholder="Die fertige Zeile erscheint hier und liegt in der Zwischenablage."></textarea>
+  </fieldset>
+  <fieldset>
+    <legend>Einblenden</legend>
+    <label class="haken"><input type="checkbox" id="anker"> Anker</label>
+    <label class="haken"><input type="checkbox" id="wege"> Laufwege</label>
+    <label class="haken"><input type="checkbox" id="bahn"> Kamerabahn (im freien Flug)</label>
+  </fieldset>
+  <section>
+    <h2>Prüfung</h2>
+    <div class="knoepfe"><button id="pruefen" type="button">Bild in allen Formaten prüfen</button></div>
+    <ol id="meldungen" role="status"></ol>
+    <details><summary>Erlaubte Namen</summary><pre id="namen"></pre></details>
+  </section>
+</aside>
+<main>
+  <div id="schau"><div id="rahmen" class="glim"></div></div>
+  <div id="leiste">
+    <button id="start" type="button">Abspielen</button>
+    <button id="zurueck" type="button" aria-label="Abschnitt zurück">⏮</button>
+    <button id="vor" type="button" aria-label="Abschnitt vor">⏭</button>
+    <output id="stand"></output>
+    <label>Maßstab <input type="range" id="mass" min="8" max="120" value="34"></label>
+  </div>
+  <div id="zeit" tabindex="0" aria-label="Zeitleiste"><div id="spuren"></div></div>
+</main>
+<script type="module" src="./werkstatt.js"></script>

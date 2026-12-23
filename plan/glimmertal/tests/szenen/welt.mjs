@@ -1,4 +1,4 @@
-// welt.mjs — baut zu jeder Szene eine Welt, in der ihr Auslöser gerade gilt. Rein, ohne Browser. Vertrag: technik.md 17.10.
+// welt.mjs — baut zu jeder Szene eine Welt, in der ihr Auslöser gerade gilt. Rein: läuft in Node und in der Werkstatt. Vertrag: technik.md 17.10.
 //
 // sceneWorld(szene, { peaceful = true, day = 3, hour = 10, names }) → Checkpoint
 //   Die Welt kennt alle Szenen (scene.meta.known) und hat alles vor dem Auslöser hinter sich. Ältere Szenen stehen als 'alt' im Gedächtnis,
@@ -13,9 +13,8 @@
 // playedWorld(chapterId, stepId, opts) → Checkpoint   Stand direkt nach diesem Schritt, ohne Szenen
 // open(checkpoint) → { blocks, world, setting, anchors, anchor, village, sim, ids }   Welt zum Rechnen in Node
 
-import { mod } from '../lib.mjs';
-
-const load = (file) => import(mod(`glimmer/${file}`));
+const APP = new URL('../../../../assets/js/os/store/apps/glimmer/', import.meta.url);
+const load = (file) => import(new URL(file, APP).href);
 const { WORLD, STORY_CHAPTERS, blockTable, storyWorld } = await load('content/catalog.js');
 const { newWorld } = await load('state.js');
 const { createWorld } = await load('world/chunks.js');

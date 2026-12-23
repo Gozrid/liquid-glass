@@ -19,7 +19,7 @@ const alles = {
   blocks: { bruecke: { at: 'bruecke', cells: ALTWALD_BRIDGE_OFFSETS.map((c) => [...c]), show: 'block.air' } },
   props: { tafel: { kind: 'tafel', at: ['bruecke', [1, 0, 3]], yaw: 200 } },
   beats: [
-    { camera: { shot: 'fahrt', from: ['bruecke', [7, 6, 5]], via: [['bruecke', [3, 5, 8]]], to: ['bruecke', [1, 3, 6]], look: ['bruecke', [-3, 0, 0]], ease: 'sanft', time: 4 },
+    { camera: { shot: 'fahrt', from: ['bruecke', [-6, 9, 12]], via: [['bruecke', [-5, 7, 10]]], to: ['bruecke', [-4, 4, 7]], look: ['bruecke', [-3, 0, 0]], ease: 'sanft', time: 4 },
       title: { text: 'Altwald', sub: 'Probeszene' }, build: { bruecke: { time: 3, start: 0.5, order: 'liste', sound: 'block.set' } }, sound: 'story.step',
       props: { schwarm: { kind: 'vogel', at: ['bruecke', [6, 4, -8]], to: ['bruecke', [-10, 6, -4]], count: 7, time: 4 } } },
     { camera: { shot: 'fest', at: ['waechter', [4, 4, 6]], look: ['waechter', [0, 1.5, 0]], zoom: [1, 1.5], shake: { strength: 0.6, start: 0.6, time: 1.4 }, time: 3.4 },
@@ -29,7 +29,7 @@ const alles = {
       light: { at: ['wurzelwaechter', [0, 1.6, -0.5]], radius: 9, strength: 0.9, start: 0.5, time: 2 },
       sound: [{ name: 'scene.rock', start: 0.6, at: 'wurzelwaechter' }] },
     { say: 'wurzelwaechter', text: 'Wer weckt mich? {@ und &, ich|Ich} kenne euer Licht.', camera: { shot: 'nah', on: 'wurzelwaechter' }, gesture: { wurzelwaechter: 'sprechen' } },
-    { camera: { shot: 'folgen', on: 'jorin', offset: [2.6, 2.2, 4] }, show: { jorin: { at: ['waechter', [2, 0, 7]] } }, move: { jorin: { to: 'ich', speed: 3.2, face: 'wurzelwaechter' } },
+    { camera: { shot: 'folgen', on: 'jorin', offset: [-3.5, 2, 1] }, show: { jorin: { at: ['waechter', [2, 0, 7]] } }, move: { jorin: { to: 'ich', speed: 3.2, face: 'wurzelwaechter' } },
       hold: { ich: 'block.lantern' }, music: 'ort' },
     { say: 'jorin', text: 'Leise. Er hat lange geschlafen, länger als jede Eiche hier.', camera: { shot: 'schulter', from: 'ich', on: 'jorin', blend: 0.6 } },
     { camera: { shot: 'alle', on: ['ich', 'du', 'jorin'] }, gesture: { ich: 'nod', du: 'no', jorin: 'kneel' }, face: { ich: 'du', du: 'ich' }, time: 2 },

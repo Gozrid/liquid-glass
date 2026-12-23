@@ -238,12 +238,13 @@ function arcOf(shot, env) {
   if (shot.memo[key]) return shot.memo[key];
   let best = null;
   if (!env.raycast || shot.free) return (shot.memo[key] = ARCS[0]);
-  const span = Math.max(0.01, shotTime(shot));
+  const span = Math.max(0.01, shotTime(shot)), around = [].concat(shot.around);
   for (const [i, arc] of ARCS.entries()) {
     let low = 1;
     for (let j = 0; j <= 8 && low > 0.2; j += 1) {
       const s = (j / 8) * span, c = FIXED.umkreisen(shot, s, env.at(s), env, arc);
       for (const h of [c.target, ...c.heads]) low = Math.min(low, freeShare(env, h, c.eye));
+      if (c.heads.some((h) => crossed(env.at(s).figs, around, c.eye, h))) low = Math.min(low, 0.6);       // eine andere Figur steht davor
     }
     if (!best || low > best.low + 0.02 + (arc.up > best.arc.up ? 0.08 : 0)) best = { low, arc };
     if (low >= 0.999 || (i % 4 === 3 && best.low > 0.85)) break;

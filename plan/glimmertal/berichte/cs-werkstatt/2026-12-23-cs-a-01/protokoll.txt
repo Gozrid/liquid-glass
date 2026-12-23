@@ -1,0 +1,22 @@
+OK   Probeszene steht in ihrer Prüfwelt — {"szene":"probe.alles","abschnitt":0,"t":0,"lauf":false,"flug":null,"abschnitte":12,"kamera":{"eye":[-16.5,27,8.5],"target":[-25.5,20,1.5],"yaw":0.9097531579442097,"pitch":-0.550606941251809,"fovY":0.95},"format":"computer","geladen":false,"ton":false}
+OK   keine Fehler gemeldet
+OK   Spuren für Kamera, Figuren, Text und Klang — Abschnitt, Kamera, wurzelwaechter, ich, du, jorin, Text, Klang, Musik, Bild
+OK   vor und zurück ergibt dasselbe Bild
+OK   ein Klick auf die Zeitleiste springt zum Abschnitt — {"szene":"probe.alles","abschnitt":4,"t":0.001,"lauf":false,"flug":null,"abschnitte":12,"kamera":{"eye":[-38.73008716111386,24.03447467729562,1.4999999999999991],"target":[-35.5,21.368,1.5],"yaw":-1.570796326794897,"pitch":-0.6901044261344864,"fovY":0.95},"format":"computer","geladen":true,"ton":false}
+OK   abspielen und anhalten — 1.517700000000001
+OK   nach einem Text läuft es weiter
+OK   Bildausschnitt hoch — 296 × 640
+OK   Bildausschnitt quer — 1154 × 533
+OK   Bildausschnitt tablet — 921 × 640
+OK   frei fliegen: laufen und drehen — {"eye":[-30.984332356811212,25.57229227699301,11.273501464783214],"yaw":0.34800260354756785,"pitch":-0.3737208841379051,"fovY":0.95}
+OK   Anker, Laufwege und Kamerabahn sind eingeblendet
+OK   Kamera übernehmen: fertige Zeile in der Zwischenablage — camera: { shot: 'fest', at: ['schrein', [2.5, 5.6, 9.8]], look: ['schrein', [1.69, 4.62, 7.5]] }
+OK   die Zeile ergibt in einer Szene dieselbe Kamera — [[-31,25.6,11.3],[-30.984332356811212,25.57229227699301,11.273501464783214]]
+OK   Bezug auf eine Figur
+OK   Fahrt aus Anfang und Ende
+OK   geänderte Datei lädt neu, der Fehler nennt die Stelle — ["beats[2].camera.on: „niemand“ steht nicht in cast"]
+OK   nach der Berichtigung ist sie wieder in Ordnung
+OK   Bildprüfung in allen Formaten
+OK   Musterwelt laden
+Konsole: nichts Unerwartetes
+== 20 bestanden, 0 fehlgeschlagen
