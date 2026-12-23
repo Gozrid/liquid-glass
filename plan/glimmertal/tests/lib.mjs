@@ -145,7 +145,8 @@ async function rightAnswers() {
 /**
  * Bedient Szenen in der Seite wie eine Spielerin, über ihre Knöpfe: überspringt sie (Szenen mit einer Entscheidung spielt er durch, damit
  * der Kapitelschritt wirklich erledigt wird) oder spielt sie ganz. Er läuft in jeder Seite für sich, zusammen stimmen also beide zu.
- * Danach stellt er her, was die Szene beendet hat: gedrückte Tasten (Laufwege der Prüfungen) und das offene Tagebuch. window.__lotse zählt mit:
+ * Danach stellt er her, was die Szene beendet hat: gedrückte Tasten (Laufwege der Prüfungen) und das offene Tagebuch. Braucht die
+ * Prüfung es nicht mehr, schließt patient() es vor ihrer nächsten Taste. window.__lotse zählt mit:
  * { scenes: [kennung…], calm: Zeitpunkt, seit dem weder Szene noch Kapitelschritt etwas ändert }
  */
 const PILOT = ({ whole, answers }) => {
@@ -161,7 +162,7 @@ const PILOT = ({ whole, answers }) => {
     const key = JSON.stringify(Object.values(d.records().story ?? {}).map((c) => c.step));
     if (key !== story) { story = key; log.calm = now; }
     if (!live && !main) {
-      if (run !== null) { run = null; if (book) send('KeyJ', 'j'); for (const [code, k] of down) send(code, k); }
+      if (run !== null) { run = null; if (book) { send('KeyJ', 'j'); log.book = true; } for (const [code, k] of down) send(code, k); }
       book = !!document.querySelector('.win[data-app="glimmer"] [data-view="journal"][data-open="true"]');
       return;
     }
@@ -176,14 +177,22 @@ const PILOT = ({ whole, answers }) => {
     else if (live.stop && !live.mine) press('[data-act="next"]');
   }, 50);
 };
-/** Wartet vor jeder Taste, bis keine Szene läuft und nach einem Kapitelschritt auch keine mehr beginnt. Klicks warten über ihre Frist. */
+/** Wartet vor jeder Taste und nach jedem Warten auf die Seite (etwa auf den Beginn der Partie), bis keine Szene läuft und nach einem Kapitelschritt
+ *  auch keine mehr beginnt. Eine angehaltene Partie wartet nicht: Dort ginge auch die Szene nicht weiter. Klicks warten über ihre Frist. */
 function patient(page) {
   const limit = page.setDefaultTimeout.bind(page);
   page.setDefaultTimeout = (ms) => limit(Math.max(ms, 60000));
-  const calm = () => page.waitForFunction(() => !window.__lotse?.calm || performance.now() - window.__lotse.calm > 700, null, { timeout: 120000, polling: 60 }).catch(() => {});
+  const watch = page.waitForFunction.bind(page);
+  const calm = () => watch(() => (window.__lotse?.calm && performance.now() - window.__lotse.calm > 700) || document.querySelector('.win[data-app="glimmer"] .glim')?.dataset.state !== 'playing', null, { timeout: 120000, polling: 60 }).catch(() => {});
+  const tidy = () => page.evaluate(() => {
+    if (!window.__lotse?.book) return;
+    window.__lotse.book = false;
+    document.querySelector('.win[data-app="glimmer"] [data-view="journal"][data-open="true"] [data-key="close"]')?.click();
+  }).catch(() => {});
   for (const [device, names] of [[page.keyboard, ['press', 'down', 'type']], [page.mouse, ['click', 'down']]]) {
-    for (const name of names) { const plain = device[name].bind(device); device[name] = async (...args) => { await calm(); return plain(...args); }; }
+    for (const name of names) { const plain = device[name].bind(device); device[name] = async (...args) => { await calm(); if (device === page.keyboard) await tidy(); return plain(...args); }; }
   }
+  page.waitForFunction = async (...args) => { const out = await watch(...args); await calm(); return out; };
 }
 
 /**
