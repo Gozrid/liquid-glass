@@ -1,0 +1,56 @@
+OK   probe.alles · beginnt auf beiden Geräten von selbst — ""
+OK   probe.alles · HUD ist ausgeblendet
+OK   probe.alles · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   probe.alles · Entscheidung: gemeinsame falsche Antwort nennt einen Grund und hält die Szene an — Dann stirbt sie. Denkt noch einmal nach.
+OK   probe.alles · Entscheidung: gemeinsame richtige Antwort erledigt den Kapitelschritt — altwald/waechter
+OK   probe.alles · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5,6,7,8,9,10,11],"B":[0,1,2,3,4,5,6,7,8,9,10,11]}
+OK   probe.alles · Entscheidung kam vor
+OK   probe.alles · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: probe.kurz · gesehen {"probe.alles":{"day":3,"how":"gespielt"},"probe.kurz":{"day":3,"how":"uebersprungen"}}
+OK   probe.alles · beide kommen ins Spiel zurück
+OK   probe.alles · Uhr läuft wieder, HUD ist da — 36975,36975 → 36993,36993
+OK   probe.alles · Kapitel läuft weiter: beide zeigen denselben Schritt — gabe
+OK   probe.alles · beide Geräte tragen denselben Stand
+OK   probe.alles · Wiedersehen: beginnt aus dem Tagebuch
+OK   probe.alles · Wiedersehen: endet und ändert nichts
+OK   probe.alles · beginnt ein zweites Mal für das Überspringen
+OK   probe.alles · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   probe.alles · Überspringen: lässt sich zurücknehmen
+OK   probe.alles · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   probe.alles · am Ende tragen beide denselben Stand
+     probe.alles: 83 s, 48 Bilder, Bögen in .lokal/szenen/2026-12-23-01-24-45/probe.alles
+OK   probe.kurz · beginnt auf beiden Geräten von selbst — ""
+OK   probe.kurz · HUD ist ausgeblendet
+OK   probe.kurz · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"probe.alles":{"day":3,"how":"gespielt"},"probe.kurz":{"day":3,"how":"gespielt"}}
+OK   probe.kurz · beide kommen ins Spiel zurück
+OK   probe.kurz · Uhr läuft wieder, HUD ist da — 36991,36991 → 37009,37009
+OK   probe.kurz · Kapitel läuft weiter: beide zeigen denselben Schritt — waechter
+OK   probe.kurz · beide Geräte tragen denselben Stand
+OK   probe.kurz · Wiedersehen: beginnt aus dem Tagebuch
+OK   probe.kurz · Wiedersehen: endet und ändert nichts
+OK   probe.kurz · beginnt ein zweites Mal für das Überspringen
+OK   probe.kurz · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   probe.kurz · am Ende tragen beide denselben Stand
+     probe.kurz: 20 s, 8 Bilder, Bögen in .lokal/szenen/2026-12-23-01-24-45/probe.kurz
+OK   probe.fern · beginnt auf beiden Geräten von selbst — ""
+OK   probe.fern · HUD ist ausgeblendet
+OK   probe.fern · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   probe.fern · beide sehen dieselben Abschnitte — {"A":[0,1,2,3],"B":[0,1,2,3]}
+OK   probe.fern · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"probe.alles":{"day":3,"how":"alt"},"probe.kurz":{"day":3,"how":"alt"},"probe.fern":{"day":3,"how":"gespielt"}}
+OK   probe.fern · beide kommen ins Spiel zurück
+OK   probe.fern · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   probe.fern · Kapitel läuft weiter: beide zeigen denselben Schritt — start
+OK   probe.fern · beide Geräte tragen denselben Stand
+OK   probe.fern · Wiedersehen: beginnt aus dem Tagebuch
+OK   probe.fern · Wiedersehen: endet und ändert nichts
+OK   probe.fern · beginnt ein zweites Mal für das Überspringen
+OK   probe.fern · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   probe.fern · Überspringen: lässt sich zurücknehmen
+OK   probe.fern · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   probe.fern · am Ende tragen beide denselben Stand
+     probe.fern: 33 s, 16 Bilder, Bögen in .lokal/szenen/2026-12-23-01-24-45/probe.fern
+Konsole: nichts Unerwartetes
+== 47 bestanden, 0 fehlgeschlagen
+     Dauer 143 s

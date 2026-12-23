@@ -1,0 +1,42 @@
+     Grafik: ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)
+OK   vor dem ersten Renderer: keine GPU-Objekte
+OK   Randszene: Worker rechnet (mode worker) — worker
+OK   Randszene: alle Aufträge erledigt
+OK   Randszene: Teilstück 0 hat 5 Flächen, Teilstück 1 hat 9 (zusammen 14) — 5 + 9
+OK   Pixelprobe: Geometrie statt nur Himmel — 55.9 % der Pixel
+OK   Pixelprobe: Planken sichtbar (Holzfarbe) — 14224 px
+OK   Pixelprobe: Figur auf Platz 1 (Korallenrot) — 1829 px
+OK   Pixelprobe: Figur auf Platz 2 (Türkis) — 195863 px
+OK   Pixelprobe: Zielrahmen (weiß) und Setzrahmen (gelb) — 535 / 866 px
+OK   Zeichnen: Dreiecke gezählt, Bildzeit gemessen — 671 Dreiecke, 1.30 ms
+OK   Reihenfolge: beide Änderungen liegen gleichzeitig beim Worker — 4 Aufträge
+OK   Reihenfolge: nach der jüngeren Antwort gilt die jüngste Fassung
+OK   Reihenfolge: die verspätete ältere Antwort wird verworfen — sichtbar 7/8, verworfen 2
+OK   Reihenfolge: Bild zeigt Gras statt Stein — grün 5871 (vorher 0), grau 268 (Stein 12101)
+OK   Reihenfolge: keine offenen Aufträge
+OK   Zusammenfassen: zehn Aufträge → zwei beim Worker, einer wartet — beim Worker 2, wartend 1
+OK   Zusammenfassen: nur der erste, zweite und neueste Auftrag werden gerechnet — 1000, 1001, 1009
+OK   Zusammenfassen: sichtbar ist der neueste (10 Planken, 42 Flächen) — Auftrag 1009, 42 Flächen
+OK   Kontextverlust: Verlust und Wiederherstellung ausgelöst
+OK   Kontextverlust: Zeichnen während des Verlusts wirft nicht
+OK   Kontextverlust: Netze bleiben im Speicher
+OK   Kontextverlust: nach Wiederherstellung neu hochgeladen und sichtbar — VAOs 2, Geometrie 223735 → 223735 px
+OK   Hauptfaden: Worker startet nicht → mode main, gleiche Flächen, Bild da — main, 14224 px Holz
+OK   dispose 1: Renderer war in Betrieb (Bild, GPU-Objekte, offene Arbeit) — 5 Puffer, 3 VAOs, 2 offen
+OK   dispose 1: Worker beendet, offene Aufträge verworfen
+OK   dispose 1: alle GPU-Ressourcen freigegeben (eigene Zählung) — {"buffers":0,"vaos":0,"textures":0,"programs":0,"boxes":0}
+OK   dispose 1: alle GPU-Objekte im Kontext gelöscht (Zählung der Testseite) — {"buffers":0,"vaos":0,"textures":0,"programs":0,"shaders":0}
+OK   dispose 1: doppelter Aufruf und Aufrufe danach sind harmlos, nichts arbeitet weiter
+OK   dispose 2: Renderer war in Betrieb (Bild, GPU-Objekte, offene Arbeit) — 5 Puffer, 3 VAOs, 2 offen
+OK   dispose 2: Worker beendet, offene Aufträge verworfen
+OK   dispose 2: alle GPU-Ressourcen freigegeben (eigene Zählung) — {"buffers":0,"vaos":0,"textures":0,"programs":0,"boxes":0}
+OK   dispose 2: alle GPU-Objekte im Kontext gelöscht (Zählung der Testseite) — {"buffers":0,"vaos":0,"textures":0,"programs":0,"shaders":0}
+OK   dispose 2: doppelter Aufruf und Aufrufe danach sind harmlos, nichts arbeitet weiter
+     Messung Worker: 432 Teilstücke, 432 mit Netz, alle gerechnet nach 77 ms, offen max 432 · beim Laden Bildabstand ⌀ 9.7 ms / max 16.8 ms · danach Bildabstand ⌀ 16.7 ms (p95 17.9), draw() ⌀ 0.23 ms (p95 0.30), 97202 Dreiecke, GPU 2.7 MiB, CPU-Kopie 4.6 MiB
+     Messung Hauptfaden: 432 Teilstücke, 432 mit Netz, alle gerechnet nach 104 ms, offen max 432 · beim Laden Bildabstand ⌀ 10.7 ms / max 17.3 ms · danach Bildabstand ⌀ 16.7 ms (p95 18.2), draw() ⌀ 0.20 ms (p95 0.30), 97194 Dreiecke, GPU 2.7 MiB, CPU-Kopie 4.6 MiB
+OK   Messung: alle Teilstücke gerechnet, nichts bleibt offen
+OK   Messung: stats() zeigt die offenen Aufträge beim Laden, am Ende liegt nichts mehr beim Worker — erstes Bild 432 offen
+OK   Messung: Zeichnen nach dem Laden unter 4 ms CPU je Bild — 0.23 ms
+Konsole: nichts Unerwartetes
+== 36 bestanden, 0 fehlgeschlagen
+Bericht: plan/glimmertal/berichte/0b-r/2026-12-23-01

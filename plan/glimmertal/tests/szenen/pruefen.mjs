@@ -12,6 +12,7 @@ const { allScenes, sceneRefs } = await import(mod('glimmer/scene/list.js'));
 const { validateScene, isStop } = await import(mod('glimmer/scene/format.js'));
 const { compileScene } = await import(mod('glimmer/scene/timeline.js'));
 const { sceneEnv } = await import(mod('glimmer/scene/setting.js'));
+const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 const { raycast } = await import(mod('glimmer/world/collision.js'));
 const args = process.argv.slice(2), scenes = allScenes(args.some((a) => a.startsWith('probe')) ? PROBE : []);
 const wanted = args.flatMap((a) => (a === 'alle' ? allScenes().map((s) => s.id) : a === 'probe' ? PROBE.map((s) => s.id) : [a]));
@@ -28,6 +29,16 @@ for (const id of wanted) {
     for (const e of errors) fail(id, `${e.path}: ${e.message}`);
     if (errors.length) continue;
     if (!s.after.hug) { const due = w.scene.due(world, w.village); if (due !== id) fail(id, `Auslöser gilt in der Prüfwelt nicht (fällig: ${due ?? 'nichts'})`); }
+    // Entscheidung: genau die Antworten des Kapitelschritts, und die Figuren stehen nah genug für die echte Aktion
+    for (const [i, b] of s.beats.entries()) if (b.choice) {
+      const step = STORY_CHAPTERS[b.choice.chapter].steps.find((x) => x.id === b.choice.step), choices = step.encounter?.choices ?? null, keys = Object.keys(b.choice.options);
+      if (!choices) fail(id, `beats[${i}].choice: der Schritt ${b.choice.chapter}/${b.choice.step} hat keine Antworten`);
+      else if ([...choices].sort().join() !== [...keys].sort().join()) fail(id, `beats[${i}].choice.options: der Kapitelschritt kennt ${choices.join(', ')}`);
+      const mark = w.anchor(step.mark.placeId, step.mark.anchorId), me = s.cast.ich?.at ?? s.cast.eins?.at;
+      const c = me && mark && compileScene(s, sceneEnv({ world: w.world, anchor: w.anchor, records: world.records, actors: world.actors, actorId: w.ids[0] })), at = c?.beats.find((x) => !x.off)?.tracks[s.cast.ich ? 'ich' : 'eins'].start.pos;
+      if (!at) fail(id, `cast.ich.at fehlt, eine Szene mit Entscheidung braucht einen Platz an der Marke ${step.mark.anchorId}`);
+      else if (Math.hypot(at[0] - mark[0] - 0.5, at[1] - mark[1], at[2] - mark[2] - 0.5) > 2.6) fail(id, `cast.ich.at: mehr als 2,5 Blöcke von der Marke ${step.mark.anchorId}, die Entscheidung würde abgelehnt`);
+    }
     const hints = [];
     let line = '';
     for (const peaceful of s.beats.some((b) => b.when) || s.when ? [true, false] : [true]) for (const slot of [0, 1]) {

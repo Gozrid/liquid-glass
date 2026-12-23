@@ -1,0 +1,79 @@
+OK   Computer: ohne Touch-Gerät keine Touch-Flächen
+OK   W bewegt vorwärts — [["move",{"right":0,"forward":1,"jump":false}]]
+OK   gehaltene Taste (Wiederholung) meldet nichts Neues — []
+OK   W+D diagonal auf Länge 1 begrenzt — [["move",{"right":0.7071067811865475,"forward":0.7071067811865475,"jump":false}]]
+OK   Leertaste springt — [["move",{"right":0.7071067811865475,"forward":0.7071067811865475,"jump":true}]]
+OK   Loslassen führt zurück auf Stillstand — [["move",{"right":0.7071067811865475,"forward":0.7071067811865475,"jump":false}],["move",{"right":0,"forward":1,"jump":false}],["move",{"right":0,"forward":0,"jump":false}]]
+OK   Pfeiltasten bewegen wie WASD — [["move",{"right":-1,"forward":0,"jump":false}],["move",{"right":-0.7071067811865475,"forward":-0.7071067811865475,"jump":false}]]
+OK   Fokusverlust · Fenster verliert den Fokus (blur): einmal { right: 0, forward: 0, jump: false } — [["move",{"right":0,"forward":0,"jump":false}]]
+OK     danach zählt nur die neu gedrückte Taste — [["move",{"right":1,"forward":0,"jump":false}]]
+OK   Fokusverlust · Tab wird verborgen (visibilitychange): einmal { right: 0, forward: 0, jump: false } — [["move",{"right":0,"forward":0,"jump":false}]]
+OK     danach zählt nur die neu gedrückte Taste — [["move",{"right":1,"forward":0,"jump":false}]]
+OK   Fokusverlust · fableOS-Fenster verliert den Fokus (is-focused entfällt): einmal { right: 0, forward: 0, jump: false } — [["move",{"right":0,"forward":0,"jump":false}]]
+OK     danach zählt nur die neu gedrückte Taste — [["move",{"right":1,"forward":0,"jump":false}]]
+OK   Fokusverlust · Fokus wandert aus der Fläche ins Eingabefeld: einmal { right: 0, forward: 0, jump: false } — [["move",{"right":0,"forward":0,"jump":false}]]
+OK     danach zählt nur die neu gedrückte Taste — [["move",{"right":1,"forward":0,"jump":false}]]
+OK   Fenster ohne Fokus: Tasten lösen nichts aus — []
+OK   Eingabefeld: Tippen bewegt nicht und landet im Feld — [] · „wasd 1“
+OK   mit Strg/⌘/⌥ bleibt die Taste fableOS überlassen — []
+OK   Ziffer 3 (gehalten) → einmal slot 2, Ziffernblock 9 → slot 8, V → einmal camera, Esc (gehalten) → einmal menu — ["slot:2","slot:8","camera","menu"]
+OK   Mausrad: je Raste genau ein Platz (4 → 5 → 4 → 3) — ["slot:5","slot:4","slot:3"]
+OK   Mausrad läuft von Platz 9 auf Platz 1 um — ["slot:0"]
+OK   erster Klick fängt den Zeiger ein und löst nichts aus — gesperrt=true []
+OK   eingefangen: linke Taste → genau ein break, rechte → genau ein place — ["break","place"]
+OK   eingefangen: Maus nach rechts/oben → Blick nach rechts (dyaw < 0) und oben (dpitch > 0) — [-0.15,0.05]
+OK   Zeigerfreigabe: Bewegung endet einmal, meldet genau ein menu — [["move",{"right":0,"forward":0,"jump":false}],["action","menu",null]]
+OK   release() gibt den Zeiger ohne menu frei — []
+OK   Einfangen kurz nach der Freigabe abgelehnt (Chrome-Sperrfrist): Klick baut nicht ab — []
+OK   Einfangen abgelehnt: Linksklick → genau ein break — ["break"]
+OK   Einfangen bleibt aus: nach der Zeitgrenze genau ein break — ["break"]
+OK   dispose() (zweimal): keine Lauscher und Beobachter übrig — {"vorher":22,"nachher":22,"beobachter":1}
+OK   dispose(): keine Elemente, Klasse entfernt, Zeiger frei — {"touch":false,"cls":"","lock":false}
+OK   nach dispose(): keine Meldungen mehr — []
+OK   ohne Einfangen: Klick links → ein break, rechts → ein place — ["break","place"]
+OK   Rechtsklick: Kontextmenü unterdrückt — true
+OK   ohne Einfangen: Ziehen mit linker Taste dreht den Blick, keine Aktion — [-0.1,0.05]
+OK   ohne Einfangen: Ziehen mit rechter Taste dreht den Blick, keine Aktion — [-0.1,0.05]
+OK   Schnellleiste: 9 Plätze, Platz 3 aktiv, Anzahl sichtbar — [["block.grass","12",false],["block.stone","5",false],["block.plank","3",true],["block.plank","0",false],["",null,false],["",null,false],["",null,false],["",null,false],["",null,false]]
+OK   Farbfeld aus blocks.list[n].color — rgb(186 140 86)
+OK   leerer Bestand gedämpft
+OK   Testort, Abbauen: marks = [{ pos: [16,0,0], kind: hit }] — [{"pos":[16,0,0],"kind":"hit"}]
+OK   Testort, Setzen: marks = [{ pos: [16,1,0], kind: adjacent }] — [{"pos":[16,1,0],"kind":"adjacent"}]
+OK   ohne Ziel keine marks; Modus lässt sich getrennt angeben
+OK   HUD Abbauen: Fadenkreuz markiert 16,0,0 — {"mode":"break","cell":"16,0,0","aim":"Abbauen · Holzplanke"}
+OK   HUD Setzen: Fadenkreuz markiert 16,1,0 mit Block des aktiven Platzes — {"mode":"place","cell":"16,1,0","aim":"Setzen · Holzplanke"}
+OK   Meldung übersetzt Ablehnungsgrund, wartende Aktion sichtbar — {"text":"Zu weit weg.","on":true,"pending":true}
+OK   setTarget(null): Fadenkreuz neutral — {"mode":"none","cell":"","aim":""}
+OK   Setzen ohne Material wird genannt — {"mode":"place","cell":"16,1,0","aim":"Setzen · kein Material"}
+OK   Klick auf einen Platz der Leiste: onSlot(1), keine Bauaktion — [["hudSlot",1]]
+OK   HUD und Eingabe abgebaut: keine Elemente, Lauscher, Beobachter — {"hudLeft":0,"vorher":22,"nachher":22}
+     Touch: (pointer: coarse) im Testkontext = true, Flächen zu Beginn: true
+OK   touch: auto – spätestens die erste Berührung zeigt die Touch-Flächen
+OK   Touch-Flächen gut treffbar (Abbauen/Setzen/Springen ≥ 60 px, Kamera/Menü ≥ 44 px) — {"break":92,"place":92,"jump":83,"camera":59,"menu":46}
+OK   Abbauen, Setzen und Springen überlappen nicht
+OK   Knüppel nach rechts: right ≈ 1, forward ≈ 0 — {"right":1,"forward":0,"jump":false}
+OK   Knüppel nach oben: forward ≈ 1, right ≈ 0 — {"right":0,"forward":1,"jump":false}
+OK   Totzone in der Mitte: Stillstand — [{"right":0,"forward":0,"jump":false}]
+OK   rechter Daumen wischt nach rechts/oben: onLook dyaw < 0, dpitch > 0 — [-0.39,0.156]
+OK   Blick-Wischen ändert die Bewegung nicht — []
+OK   Loslassen setzt den Knüppel zurück: einmal Stillstand — [{"right":0,"forward":0,"jump":false}]
+OK   abgebrochene Berührung (touchcancel): einmal Stillstand — [["move",{"right":0,"forward":0,"jump":false}]]
+OK   Touch-Fläche break: genau eine Aktion — [["action","break",null]]
+OK   Touch-Fläche place: genau eine Aktion — [["action","place",null]]
+OK   Touch-Fläche camera: genau eine Aktion — [["action","camera",null]]
+OK   Touch-Fläche menu: genau eine Aktion — [["action","menu",null]]
+OK   Antippen über den Touch-Treiber (touchscreen.tap): genau ein break — [["action","break",null]]
+OK   Springen gedrückt: jump true — [["move",{"right":0,"forward":0,"jump":true}]]
+OK   Springen losgelassen: jump false — [["move",{"right":0,"forward":0,"jump":false}]]
+OK   zwei Finger auf Abbauen und Setzen: je eine Aktion — [["action","break",null],["action","place",null]]
+OK   HUD-Platz antippen: onSlot(0), keine weitere Aktion — [["hudSlot",0]]
+OK   Touch: dispose() lässt keine Lauscher, Beobachter und Elemente zurück — {"left":0,"vorher":21,"nachher":21}
+OK   Touch: nach dispose() keine Meldungen — []
+OK   fableOS: Glimmertal-Fenster hat den Fokus
+OK   fableOS: W im fokussierten Fenster bewegt — [["move",{"right":0,"forward":1,"jump":false}]]
+OK   fableOS: andere App bekommt den Fokus → einmal Stillstand — [["move",{"right":0,"forward":0,"jump":false}]]
+OK   fableOS: Tasten im fremden Fenster lösen nichts aus — []
+OK   fableOS: zurück im Fenster wirken die Tasten wieder — [["action","slot",3]]
+Konsole: nichts Unerwartetes
+== 75 bestanden, 0 fehlgeschlagen
+Bericht: plan/glimmertal/berichte/0b-u/2026-12-23-01

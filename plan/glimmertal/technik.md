@@ -1567,3 +1567,215 @@ Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sin
 | 7K · Gefahr und Kampf | Schatten nachts und in Höhlen, Wesen je Gegend, Waffen, Fallen mit Aufwachen zu Hause, Wiederbeleben mit dem Faden, Wächter als Wesen, alles abschaltbar über „Friedlich“ | nach 6FIN und 5F-Schatten |
 | 7N · Namen, Kleidung, Tageslänge | Namen der Figuren in Gesprächen, Kleidung aus Laden, Geschichte und Webstuhl, Tageslänge 10, 14 oder 20 Minuten, kleinere Sichtweite auf dem Handy | nach 6D |
 | 7M · Karte und Geschichte | Karte mit Geländebild und eigenen Markierungen, leuchtende Steinhälften, gelesene Inschriften im Tagebuch, Freundschaft schaltet Rezepte und Hofhilfe frei | nach 6U |
+
+## 17 · Cutscenes (23.12.2026)
+
+Szenen sind Daten. Ein gemeinsames Modul spielt sie auf beiden Geräten ab. Wie man eine schreibt, steht in der Anleitung [Eine Szene schreiben](szene-schreiben.md), der Plan aller Szenen in [cutscenes.md](cutscenes.md). Dieser Abschnitt ist der Vertrag: Format, Datensätze, Aktionen und Schnittstellen.
+
+### 17.1 · Dateien und Grundregeln
+
+| Datei | Aufgabe |
+| --- | --- |
+| `content/scenes/index.js` | eine Zeile je Szenendatei, dazu dieselbe Datei im Store-Katalog (`catalog/spiele.js` · `parts`) |
+| `content/voices.js` | Stimmen der Bewohner und Wächter |
+| `scene/format.js` | Format: Vorlagen auflösen, prüfen, Ablauf |
+| `scene/list.js` | alle Szenen als Liste, erlaubte Namen (`sceneRefs`, `allowedNames`) |
+| `scene/setting.js` | Orte, Anker und Figuren einer Welt für Partie, Werkstatt und Prüfungen |
+| `scene/timeline.js` | Zeitleiste: `compileScene`, `sceneAt`, `blockOverlay` |
+| `scene/cast.js` | Laufwege über den Boden, Kurven, Drehen |
+| `scene/shots.js` | Kameraeinstellungen und freie Sicht |
+| `scene/picture.js` | Bild der Zeitleiste als Figuren, Gegenstände und Lichter der Darstellung |
+| `scene/player.js` | Abspielen in der Partie und beim Wiedersehen |
+| `sim/scenes.js` | Auslöser, Zustimmungen, Gedächtnis (Regeln) |
+| `ui/scene.js` | Balken, Blende, Ortsname, Textfeld, Knöpfe |
+| `render/props/scene.js` | Gegenstände, Statisten, Teilchen |
+| `audio/speech.js`, `audio/voice.js`, `vendor/klatt-syn.js` | Laute und Takt, Klang der Stimmen, Synthesizer (MIT, Lizenztext in der Datei) |
+
+1. **Alles auf der Zeitleiste ist eine Funktion der Zeit.** `sceneAt` liefert zu Abschnitt und Sekunde immer dasselbe Bild. Kein Zufall, keine Wanduhr.
+2. **Szenen ändern den Spielstand nicht.** Blöcke, Figuren, Himmel und Wetter einer Szene gibt es nur im Bild. Einzige Wirkung auf die Welt sind der Ortswechsel davor (`move`) und die eigenen Datensätze `scene` und `sceneSeen`. Eine Entscheidung sendet die vorhandene Kapitelaktion.
+3. `scene/format.js`, `list.js`, `setting.js`, `timeline.js`, `cast.js`, `shots.js`, `picture.js`, `sim/scenes.js`, `audio/speech.js` und alle Inhalte laden in Node ohne DOM.
+
+### 17.2 · Format
+
+Eine Szenendatei liefert mit `export default` ein Objekt. `validateScene(szene, refs)` prüft alles und nennt jede Stelle mit Grund, zum Beispiel `beats[2].camera.on: „niemand“ steht nicht in cast`. Unbekannte Felder sind Fehler.
+
+**Stellen.** Überall, wo ein Ort steht, gilt eine dieser Formen:
+
+| Form | Bedeutung |
+| --- | --- |
+| `'waechter'` | Anker am Ort der Szene, Mitte der Zelle, Höhe des Bodens |
+| `'lindhain/market'` | Anker an einem anderen Ort |
+| `'hedda'` | Person aus `cast`, ihr Fußpunkt im laufenden Bild |
+| `['waechter', [2, 0, 1]]` | Stelle mit Versatz in Blöcken: x nach Osten, y nach oben, z nach Süden. Auch Kommazahlen. |
+| `['ich', 'du']` | Mitte mehrerer Personen, auch mit Versatz: `[['ich', 'du'], [0, 2, 0]]` |
+
+Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die Brusthöhe und bei Ankern ein Block über dem Boden. Mit Versatz gilt genau die Stelle. `face` nimmt eine Stelle oder eine Gradzahl: 0 blickt nach Norden (−z), 90 nach Westen, 180 nach Süden, −90 nach Osten.
+
+**Szene**
+
+| Feld | Bedeutung | Vorgabe |
+| --- | --- | --- |
+| `id` | Kennung, klein, `a-z 0-9 . _ -`, höchstens 64 Zeichen. Bleibt für immer, sie steht in Spielständen. | Pflicht |
+| `name` | Name im Tagebuch, höchstens 40 Zeichen | Pflicht |
+| `place` | Ort, dessen Anker ohne Ortsnamen gelten | Pflicht |
+| `after` | Auslöser, siehe 17.8 | Pflicht |
+| `order` | Reihenfolge, wenn mehrere fällig sind, kleinste zuerst, dann nach `id` | 0 |
+| `when` | Bedingung `{ peaceful?: true/false, done?: 'kapitel/schritt' oder Liste, open?: … }` | gilt immer |
+| `cast` | Beteiligte: `{ ich: { at, face, hidden, gesture, hold, free }, … }` | Pflicht |
+| `sky` | `{ hour }` Uhrzeit nur für die Szene | Uhr des Spiels |
+| `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }` | Wetter des Spiels |
+| `music` | Stück, `'still'` oder `'ort'` | `'ort'` |
+| `blocks` | Blockgruppen `{ name: { at, cells: [[x, y, z]…], show } }`, siehe 17.6 | keine |
+| `props` | Gegenstände, die von Anfang an dastehen | keine |
+| `start`, `end` | `'weich'` oder `'blende'` | von selbst: weich, wenn alle Figuren und die Kamera nah an ihrem Platz im Spiel sind |
+| `agree` | `false`: läuft ohne Zustimmung durch, ein Tippen überspringt sie (Feste, kurze Szenen) | `true` |
+| `bars` | `false`: keine Balken | `true` |
+| `alone` | `true`: keine unbeteiligten Bewohner im Bild | `false` |
+| `repeat` | `'tag'`: darf an jedem Tag wieder von selbst spielen | einmal |
+| `beats` | 1 bis 40 Abschnitte | Pflicht |
+
+**Beteiligte.** `ich` und `du` sind auf jedem Gerät verschieden: `ich` ist die Spielerin an diesem Gerät. `eins` und `zwei` meinen auf beiden Geräten dieselben (Gastgeberin zuerst). In einer Szene gilt entweder `ich`/`du` oder `eins`/`zwei`. Mit `ich`/`du` sehen beide Geräte spiegelverkehrte Rollen, jede sich selbst als `ich`. Dazu kommen die zwölf Bewohner und die fünf Wächter mit ihren Kennungen. Ohne `at` steht eine Figur dort, wo sie im Spiel steht (Spielfigur an ihrem Platz, Bewohner auf dem Tagesweg). Ein Wächter braucht `at`. Mit `free: true` darf eine Figur schweben (Ballon), sonst sucht sie den nächsten Boden. Ohne `face` blickt sie zur Mitte der anderen. `hidden: true` lässt sie erst mit `show` auftreten.
+
+**Abschnitt**
+
+| Feld | Bedeutung |
+| --- | --- |
+| `camera` | eine Einstellung oder eine Liste (17.4). Fehlt sie, hält die letzte weiter. Der erste Abschnitt braucht eine. |
+| `say`, `text` | sprechende Person und Text. `text` ohne `say` ist Erzählung ohne Stimme und Porträt. |
+| `move` | `{ person: stelle }` oder `{ to, via, speed, time, start, face, free, ease }` |
+| `show`, `hide` | auftreten `{ person: true / stelle / { at, start, face } }` und verschwinden `['person']` oder `{ person: sekunde }` |
+| `face` | sich zuwenden: `{ person: stelle }` oder `{ to, start, time }` |
+| `gesture` | `{ person: 'nod' }`, `{ kind, start, target, time }` oder `null` (beenden) |
+| `hold` | Gegenstand in der Hand: `{ person: 'block.lantern' }` oder `null`, bleibt bis zur Änderung |
+| `sound` | Name, `{ name, start, at, gain }` oder Liste |
+| `music`, `sky`, `weather` | wie bei der Szene, `sky: { hour, time }` und `weather: { kind, strength, time }` mit Übergang, `null` zurück zum Spiel |
+| `fade` | `'zu'`, `'auf'`, `'weiss'` oder `{ to, start, time }` |
+| `title` | Ortsname: Text oder `{ text, sub, start, time }` |
+| `build` | Blockgruppe in den echten Zustand bringen (17.6) |
+| `props` | Gegenstände setzen, bewegen, mit `null` entfernen |
+| `light` | `{ at, radius, strength, start, time }` oder Liste, bleibt bis zur nächsten Angabe |
+| `thread` | Glimmerfaden `{ person: stelle }` oder `null` |
+| `beacon` | Leuchtpunkt an einer Stelle oder `null` |
+| `particles` | `{ kind, at, start, time, count, radius, color, size }` oder Liste, nur in diesem Abschnitt |
+| `choice` | Entscheidung `{ chapter, step, options, wrong }`, siehe unten |
+| `when` | Bedingung wie oben, der Abschnitt entfällt sonst |
+| `time` | Mindestdauer in Sekunden |
+
+**Entscheidung.** `choice: { chapter: 'altwald', step: 'waechter', options: { verbinden: 'Wieder verbinden', trennen: 'Ganz trennen' }, wrong }`. Die Schlüssel von `options` sind die Antworten des Kapitelschritts, die Texte frei. Beide wählen, das Spiel sendet `story.agree` mit `purpose: 'riddle'`. Bei gemeinsamer falscher Antwort steht der Satz aus `wrong` unter den Knöpfen, und beide wählen neu.
+
+- `wrong: 'Satz'` gilt für jede falsche Antwort.
+- `wrong: { trennen: 'Dann stirbt sie. Denkt noch einmal nach.' }` gibt je Antwort einen eigenen Satz. Antworten ohne Eintrag bekommen die Vorgabe „Das war es nicht. Überlegt noch einmal gemeinsam.“
+- Geprüft wird: Jeder Schlüssel steht in `options` (`unknown_answer`), jeder Satz hat 1 bis 140 Zeichen (`bad_text`), mindestens zwei Antworten, danach folgt noch ein Abschnitt, und die Szene hat Zustimmung.
+- Eine Entscheidung gehört in einen Abschnitt mit `when: { peaceful: true }`, wenn es den Schritt nur im friedlichen Weg gibt.
+- Ist der Kapitelschritt schon erledigt (Wiedersehen), entfällt der Abschnitt. Spätere Abschnitte dürfen mit `when: { done: … }` auf ihn bauen.
+
+**Text.** Höchstens 140 Zeichen in der längsten Fassung. Anrede wie im Dorf: `{@ und &, kommt|Kommt} her.` setzt die Namen ein (`@` die eigene Figur, `&` die andere) und nimmt ohne Namen den Teil hinter dem Strich.
+
+**Vorlagen.** Eine Datei mit `instances: [{ id, values: { … } }…]` ergibt je Eintrag eine Szene. `$name` in Texten, Schlüsseln und Werten wird ersetzt, eine Zeichenkette nur aus `$name` durch den Wert selbst (auch Liste oder Objekt). `values` neben `instances` sind Vorgaben. Jedes Feld der Szene lässt sich je Eintrag überschreiben.
+
+### 17.3 · Zeitleiste
+
+`compileScene(szene, env) → fertig` löst Stellen, Wege und Dauern auf. `sceneEnv({ world, anchor, raycast, records, actors, actorId, people, minute, reduced })` baut `env`. `sceneAt(fertig, abschnitt, sekunde, { aspect, full }) → Bild` liefert Kamera, Figuren, Text, Titel, Blende, Himmel, Wetter, Musik, Blöcke, Gegenstände und Lichter. Alle Felder stehen im Kopf der Dateien.
+
+- Alles in einem Abschnitt beginnt gleichzeitig, verschoben um `start`. Der Abschnitt endet, wenn das Längste fertig ist: Weg, Geste, Fahrt, Bau, Klang, Titel, Text oder `time`.
+- Ein Abschnitt mit Text wartet danach auf beide. Ohne Zustimmung (`agree: false`) bleibt er für die Lesezeit stehen (`readTime`).
+- `folgen`, `nah`, `schulter`, `alle` und `fest` haben keine eigene Dauer, `fahrt` dauert 4 und `umkreisen` 5 Sekunden, wenn `time` fehlt. Ein Abschnitt nur mit Standbild dauert 2,5 Sekunden.
+- Übergänge (`ease`): `gleich`, `an`, `aus`, `sanft` (Vorgabe).
+- Endstand eines Abschnitts ist der Anfang des nächsten: Plätze, Blickrichtung, gehaltene Gesten, Gegenstände, Licht, Himmel, Wetter und Blende.
+- Wer spricht, wendet sich den Spielfiguren zu, und sie sich ihm, wenn nichts anderes angegeben ist. Ohne eigene Geste bewegt sich die sprechende Person passend.
+
+### 17.4 · Kamera und Bühne
+
+| Einstellung | Felder | Wirkung |
+| --- | --- | --- |
+| `fest` | `at`, `look` | steht. Bewegt sich nur mit, wenn `at` oder `look` eine Person nennt. |
+| `fahrt` | `from`, `to`, `look`, `via`, `lookTo`, `ease` | gleitet auf einer Kurve, der Blick wandert mit `lookTo` |
+| `folgen` | `on`, `offset`, `look` | bleibt im festen Versatz zur Person, Vorgabe `[2.5, 2.4, 4.5]` |
+| `umkreisen` | `around`, `angle`, `von`, `distance`, `height`, `look`, `ease` | kreist um Stelle oder Personen, positive Winkel gegen den Uhrzeigersinn |
+| `nah` | `on`, `side`, `distance`, `height` | Gesicht |
+| `schulter` | `from`, `on`, `side` | über die Schulter von `from` auf `on` |
+| `alle` | `on: ['ich', 'du', …]`, `side`, `distance`, `height` | Gruppe im Bild |
+
+Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ strength, start, time }`), `blend` (Sekunden weicher Übergang aus dem letzten Bild, sonst Schnitt), `side: 'links' | 'rechts'` und `free: true` (kein Heranrücken).
+
+- Abstand und Bildwinkel ergeben sich aus Größe der Figuren und Seitenverhältnis. Eine Einstellung passt für Computer, Tablet, Handy hoch und quer.
+- **Freie Sicht.** Gesprächseinstellungen probieren andere Seite, schrägere und höhere Stellen und rücken sonst heran. `umkreisen` sucht einen freien Bogen. `fest`, `fahrt` und `folgen` rücken nur heran, wenn sie auf eine Person blicken. Das Auge steckt nie in einem Block. Gegenstände (`props`) zählen dabei nicht: Ein großes Brot vor der Kamera verdeckt das Bild.
+- **Weniger Bewegung.** Bei `prefers-reduced-motion` gibt es kein Wackeln, Fahrten stehen am Ziel, weiche Übergänge werden kurze Blenden.
+- **Bühne.** `stage.look(pose, dt, kamera)` nimmt eine fertige Kamera an. `stage.preload`, `stage.ready`, `stage.boost` laden entfernte Orte hinter der Blende, `stage.overlay` zeigt Zellen nur im Bild anders.
+
+### 17.5 · Figuren und Haltungen
+
+- Gesten des Spiels: `wave`, `heart`, `thumbs`, `come`, `look` (mit `target`), `laugh`, `sit`, `dance`, `hug` (beide gleichzeitig, höchstens 2,5 Blöcke auseinander).
+- Nur in Szenen: `talk`, `nod`, `no`, `startle`, `kneel`, `carry` (zu zweit tragen), `lift` (hochhalten). `sit`, `dance`, `kneel`, `carry` und `lift` halten bis zur nächsten Geste. Gehen beendet alle außer `carry` und `lift`.
+- Wächter: `schlafen`, `erwachen`, `aufrichten`, `beruhigen`, `sprechen`. Jede hält ihre Endhaltung.
+- Laufwege führen über den Boden um Hindernisse (`findPath`). Gibt es keinen Weg, geht die Figur geradeaus und die Prüfung meldet es. Schritte klingen von selbst. Tempo 2,6 Blöcke je Sekunde. Zu einer Person hin endet der Weg 1,4 Blöcke vor ihr.
+- Bewohner, die nicht mitspielen, gehen im Hintergrund ihrem Tag nach. Wer im Weg stünde, fehlt im Bild. Wesen, Schatten, Glimmerwesen und Wächter des Spiels sind ausgeblendet.
+
+### 17.6 · Fläche, Blöcke und Gegenstände
+
+- **Fläche.** `mountScene(root, { onNext, onSkip, onChoose, onMenu })` zeigt, was `set(bild)` bekommt. Leertaste, Eingabe, Klick und Tippen führen weiter, X überspringt, 1 bis 4 wählen, Esc öffnet das Spielmenü. HUD, Touch-Flächen und Namensschilder sind über `.glim-in-scene` ausgeblendet.
+- **Blockgruppen.** `blocks: { bruecke: { at: 'bruecke', cells: […], show: 'block.air' } }` zeigt die Zellen anders als die Welt, hier noch ohne Brücke. `show` gilt für alle, `[x, y, z, 'block.id']` für eine Zelle. Weil die Szene **nach** dem Schritt spielt, steht in der Welt schon der neue Zustand. `build: { bruecke: { time: 3, order: 'mitte', sound: 'block.set' } }` geht Zelle für Zelle zum echten Block über, mit `to: 'block.id'` zu einem anderen. Reihenfolgen: `liste`, `zurueck`, `unten`, `oben`, `mitte`, `zugleich`. Die Versätze der Kapitel sind aus `content/places/*.js` importierbar (`ALTWALD_BRIDGE_OFFSETS`, `SPIEGELSEE_GATE_OFFSETS`, `DAEMMERMOOR_GATE_OFFSETS`), weitere stehen in `content/chapters/*.js`.
+- **Gegenstände.** `props: { name: { kind, at, to, via, start, time, ease, yaw, turn, size, mode, text, glow, count, radius, color, riders } }`. Der Name bleibt über Abschnitte gleich, spätere Angaben ergänzen ihn. `turn` dreht in Grad je Sekunde.
+
+| `kind` | Besonderes |
+| --- | --- |
+| `ballon` | `mode`: `fliegen` (Vorgabe), `trudeln`, `liegen`. `riders: ['ich', 'du']` stellt beide in den Korb. Danach mit `riders: []` oder ohne den Ballon stehen sie, wo er war: mit `show: { ich: stelle }` neu hinstellen. |
+| `kleinerballon` | Pims Ballon |
+| `glimmstein`, `glimmhaelfte` | `glow` 0 bis 2, Hälfte mit `mode: 'links'` oder `'rechts'` |
+| `brot`, `karte` | `karte` rollt sich auf, `mode: 'gerollt'` bleibt zu |
+| `glocke` | `mode: 'laeuten'` |
+| `tafel` | `mode: 'stein'` für eine Steintafel |
+| `vogel`, `fisch` | `count`, `radius`, Vögel mit `mode: 'sitzen'`, Fische mit `mode: 'springen'` |
+| `lichtstrom` | läuft von `at` über `via` nach `to`, die Spur bleibt stehen |
+
+Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaetter`. Farben als `[r, g, b]` von 0 bis 255.
+
+### 17.7 · Stimmen und Klang
+
+- `content/voices.js` gibt jeder Person ihre Stimme: `pitch`, `rate`, `swing`, `tract`, `hiss`, `breath`, `tilt`. Hedda, Brannik und Pim tragen die Werte der Hörprobe, Vorgabe sind 15 % Rauschen.
+- `audio/speech.js` macht aus Text einen Zeitplan (`planOf`), `shownAt` deckt den Text im selben Takt auf, `audio/voice.js` rechnet den Klang. Text der Spielfiguren und Erzählung bleiben stumm.
+- Eigener Kanal: Es spricht höchstens eine Stimme, sie verdrängt keinen Klang. Stimme, Klänge und Musik teilen sich **einen** `AudioContext` (`audioOf` in `play.js`).
+- Dorfgespräche benutzen dieselben Stimmen. Regler „Stimmen“ im Spielmenü (`audio({ voice })`). Bei 0 kommt das frühere „hm-hm“ zurück.
+- Musik wird unter Sprache leiser (`music.duck`).
+- Klänge für Szenen: `scene.crash`, `scene.shatter`, `scene.deepbell`, `scene.bell`, `scene.birds`, `scene.rock`, `scene.storm`, dazu alle aus `audio/sounds.js`. Mit `at` klingt es aus der Richtung der Stelle.
+
+### 17.8 · Auslöser, Regeln und Abspielen
+
+| `after` | Beginnt |
+| --- | --- |
+| `{ chapter, step }` | wenn der Kapitelschritt erledigt ist |
+| `{ world: 'neu' }` | in einer frischen Welt, in der ersten Spielminute |
+| `{ region: 'altwald' }` | wenn eine Figur das Gebiet zum ersten Mal betritt |
+| `{ scene: 'altwald.erwachen' }` | nach einer anderen Szene, auch wenn diese übersprungen wurde |
+| `{ hug: true }` | nach der gemeinsamen Umarmung |
+| `{ festival: 'spring' }` | beim Fest der Jahreszeit im Jahr danach, wenn jemand am Marktplatz steht |
+| `{ side: 'hedda' }` | wenn die Nebengeschichte der Person fertig ist |
+
+**Datensätze.** `scene.meta = { run, known }`, `scene.main = { id, run, beat, who, far, moved, open, dark, there, next, skip }` nur während einer Szene, `sceneSeen[id] = { day, how }` mit `how` aus `gespielt`, `uebersprungen`, `alt`, `aus`, `fehler`. Beide Sammlungen sind gespiegelt. Bestehende Welten kennen sie nicht: `scene.sync` vermerkt beim ersten Öffnen jede Szene, deren Auslöser schon gilt, als `alt`. Sie steht im Tagebuch und spielt nie von selbst. Dasselbe gilt für Szenen, die eine spätere Fassung mitbringt.
+
+**Aktionen.** `scene.sync { off? }`, `scene.start { sceneId, who, probe? }`, `scene.resume { who }`, `scene.ready { run, stage }`, `scene.next { run, beat }`, `scene.skip { run, on }`, `scene.fail { run }`. Bedeutung und Ablehnungen stehen im Kopf von `sim/scenes.js`.
+
+**Ablauf.** Die Gastgeberin fragt alle zehn Bilder nach der nächsten fälligen Szene und startet sie. Steht jemand mehr als 24 Blöcke vom Szenenort entfernt, werden beide Bilder schwarz, die Regel versetzt die Figur, beide laden die Umgebung, dann geht die Blende auf. Szenen mit einer Entscheidung versetzen schon ab 2,5 Blöcken, weil die Kapitelaktion echte Nähe verlangt. Der Szenenort ist der Anker aus `cast.ich.at`. Bei einer Entscheidung liegt er deshalb **höchstens zwei Blöcke von der Marke des Kapitelschritts**.
+
+Abschnitte ohne Text spielt jedes Gerät sofort weiter, an einem Text warten beide. Solange `scene.main` besteht, steht die Spieluhr. Nach Neuladen, Abbruch oder Gastgeberwechsel beginnt der laufende Abschnitt neu. Eine Szene, die sich nicht zeigen lässt, endet mit `scene.fail` und einer Meldung, das Spiel läuft weiter. Allein in der Welt genügt die eigene Zustimmung.
+
+### 17.9 · Tagebuch
+
+Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkten. „Ansehen“ spielt sie auf diesem Gerät, ohne Datensätze und ohne Wirkung auf die Welt.
+
+### 17.10 · Werkzeuge und Prüfungen
+
+| Werkzeug | Aufruf | Zweck |
+| --- | --- | --- |
+| Reine Prüfung | `node plan/glimmertal/tests/szenen/pruefen.mjs <id>… \| alle \| probe` | Format, Anker, Wege, Auslöser und Bild in vier Formaten, wenige Sekunden je Szene |
+| Werkstatt | `/plan/glimmertal/werkstatt/index.html` am Server der Arbeitskopie | ansehen, spulen, Kamera übernehmen |
+| Szenentor | `sperre.py node plan/glimmertal/tests/browser/szene.mjs <id>… \| alle \| probe [--bericht <ordner>] [--kurz]` | echte Partie mit zwei Profilen, Bilderbögen in vier Formaten |
+| Systemtor | `browser/cs-system.mjs` | Blende, Uhr, Abbruch, Gastgeberwechsel, alte Welten, Bildrate |
+| Werkstatttor | `browser/cs-werkstatt.mjs` | Bedienung der Werkstatt |
+
+- `tests/szenen/welt.mjs` baut zu jeder Szene eine Welt, in der ihr Auslöser gerade gilt: `sceneWorld(szene, { scenes, peaceful, day, hour, names })`, `playedWorld(kapitel, schritt)`, `open(stand)`.
+- `tests/szenen/sicht.js` · `bildHinweise(fertig)` meldet verdeckte oder abgeschnittene Motive.
+- `tests/szenen/probe.js` enthält die Probeszenen. Sie benutzen jeden Baustein und werden nicht ausgeliefert. `globalThis.glimmerProbe = { scenes: […] }` vor dem Start reicht Prüfszenen in eine Partie.
+- **Schalter.** `localStorage['glimmer.scenes'] = 'aus'` bei der Gastgeberin schaltet Szenen ab. `lib.mjs` setzt ihn für alle Prüfungen, damit keine Szene fremde Abläufe unterbricht. Mit `openContext(browser, { scenes: true })` laufen sie.
+- Prüfhaken der Partie: `film()`, `scenes()`, `viewScene(id)`, `startScene(id)` (nur Gastgeberin, ohne Auslöser).
+- Die ganze Reihe: `phase2-pruefen.py --phase 8 <lauf>`.

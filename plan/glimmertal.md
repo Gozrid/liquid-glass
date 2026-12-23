@@ -1,6 +1,6 @@
 # Plan: Glimmertal – ein Koop-Spiel für zwei
 
-Stand 23.12.2026 · Glimmertal 1.0.1 (Vollversion mit Vollbild) auf `main`, lokal geprüft, Geräteabnahme offen · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
+Stand 23.12.2026 · Glimmertal 1.0.1 (Vollversion mit Vollbild) auf `main`, lokal geprüft, Geräteabnahme offen · Fassung 1.1 mit [Cutscenes](glimmertal/cutscenes.md) in Arbeit · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
 
 Idee, Geschichte, Spielsysteme und Phasen sind abgestimmt. Abschnitt 9 beschreibt das App-Paket und die lokalen Spieltests, Abschnitt 10 die Schnittstellen zwischen den Modulen. Abschnitt 11 ordnet die Umsetzung in Arbeitspakete. Die Einstellungen für Sichtweite, Lichtreichweite und Bildrate werden am spielbaren Prototyp geprüft.
 
@@ -400,6 +400,7 @@ Die Fließregeln, der Baumeister und die Lichtstimmung sind abgestimmt. Für ihr
 - **Bedienung.** Am Computer bewegen WASD und Maus die Figur und den Blick. Auf dem Tablet bewegt der linke Daumen die Figur, rechts lässt sich die Kamera drehen. Abbauen und Setzen bekommen getrennte Touch-Aktionen. Der erste Spieltest enthält gezieltes Bauen an einer Kante. Phase 1 ergänzt den Wechsel zwischen Schulterkamera und Ich-Sicht. Das Handy erhält eine geringere Sichtweite.
 - **Licht.** Die Blockwelt berechnet, welche Zellen Licht vom Himmel erreicht und wie weit es von offenen Flächen und Höhleneingängen in Nachbarzellen fällt. Der Renderer färbt diesen Anteil je nach gemeinsamer Spielzeit als Tages- oder Mondlicht. In der Tiefe bleibt ein schwaches Licht im unmittelbaren Umfeld der Figur. Laternen und gesetzte Lampen beleuchten ihre Umgebung bis zur nächsten lichtundurchlässigen Wand. Beim Setzen oder Entfernen einer Lampe oder eines Dachs werden die betroffenen Zellen einschließlich angrenzender Teilstücke neu berechnet. Eine niedrigere Grafikqualität soll den Hofweg und dieselben Höhlenpassagen weiterhin erkennbar halten.
 - **Orte und Kapitel.** Der Generator setzt handgebaute Baupläne an feste Anker. Jeder Bauplan enthält eine Orts-ID, eine Formatversion, die Blockpalette und Positionen relativ zum Ort. Benannte Punkte wie Hauseingang und Story-Stein behalten ihre Kennung, wenn sie versetzt werden. So können Tagesabläufe und Kapitel weiterhin auf sie verweisen. Dialoge und Kapitel beginnen als JS-Datentabellen mit Bedingungen und erlaubten Aktionen, etwa „beide haben zugestimmt“ und „Brücke öffnen“.
+- **Fremder Code.** Nichts zu installieren und kein Nachladen aus dem Netz. Einzige Ausnahme vom eigenen Code ist `glimmer/vendor/klatt-syn.js`, der Sprachsynthesizer der Stimmen (MIT, Lizenztext in der Datei, unverändert gebündelt).
 - **Wiederverwendung.** Vorhandene öffentliche Schnittstellen wie `forge` direkt verwenden. Für Blockwelt und Koop gezielt die kleinen, passenden Teile aus Sperrzone prüfen. Das vollständige App-Modul `shooter.js` als Abhängigkeit würde beide Spiele beim Laden koppeln. Eine Auslagerung gemeinsam genutzter Funktionen nach `core/` braucht einen Offline-Ladetest und einen Funktionstest beider Spiele.
 
 #### Baumeister-Modus

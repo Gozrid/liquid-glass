@@ -1,7 +1,7 @@
 # Fable 5.2 — Liquid Glass zum Anfassen
 
 Ein interaktiver Liquid-Glass-Showcase und ein komplettes Betriebssystem im Browser – im Geist von macOS, mit eigenem Namen, eigenem Zeichen und eigenen Symbolen.
-Reines HTML, CSS und JavaScript: kein Framework, kein Build-Schritt, keine Abhängigkeiten.
+Reines HTML, CSS und JavaScript: kein Framework, kein Build-Schritt, nichts zu installieren. Einziger fremder Code ist der kleine Sprachsynthesizer [klatt-syn](https://github.com/chdh/klatt-syn) (MIT) für die Stimmen in Glimmertal, er liegt samt Lizenztext bei.
 
 **Live:** <https://gozrid.github.io/liquid-glass/> · **fableOS direkt:** <https://gozrid.github.io/liquid-glass/os.html>
 

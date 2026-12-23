@@ -1,0 +1,59 @@
+OK   A: Lobby wartet auf Antwort, Zustand im Klartext — Wartet auf Antwort. Schick den Einladungscode an deine Mitspielerin und füge dann ihren Antwortcode ein.
+OK   A: Einladungscode einzeilig mit Präfix, Art und ID — 400 Zeichen
+OK   B: Antwortcode einzeilig, gleiche Einladungs-ID — 398 Zeichen
+OK   B: Lobby wartet auf die Gastgeberin, Zustand im Klartext — Wartet auf die Gastgeberin. Schick ihr den Antwortcode – sie fügt ihn bei sich ein.
+OK   beide Lobbys zeigen „Verbunden.“
+     Einladung erzeugt → open: 641 ms, → beide bereit: 650 ms (Testtreiber, ohne Messenger-Wechsel)
+OK   Zeit Einladung → open unter 10 s (technischer Anteil des Minutenziels) — 641 ms
+OK   Abgleich: gleicher Kopf auf beiden Seiten — d28ceac04de8
+OK   Abgleich: neuer Gast erhielt den Zwischenstand in mehreren Teilen
+OK   Figuren: Gastgeberin a, neuer Gast b — a/b
+OK   keine Pause im Abgleich
+OK   Runde 1: zuverlässig A→B
+OK   Runde 1: schnell A→B
+OK   Runde 1: zuverlässig B→A
+OK   Runde 1: schnell B→A
+     Rollentausch: Einladung → open 221 ms, → bereit 222 ms
+OK   Rollentausch: B ist Gastgeberin und spielt weiter Figur b, A spielt a
+OK   Rollentausch: gleicher Kopf, keine Übertragung
+OK   Rollentausch: zuverlässig A→B
+OK   Rollentausch: schnell A→B
+OK   Rollentausch: zuverlässig B→A
+OK   Rollentausch: schnell B→A
+OK   Abbruch: B meldet „abgebrochen“ samt „Neue Einladung“ — Die Verbindung ist abgebrochen. Erstelle eine neue Einladung, um weiterzuspielen. · 2 ms
+OK   Abbruch: der Abgleich meldet onPause closed
+OK   neue Einladung hat eine neue ID
+OK   alte Antwort zur vorigen Einladung → „andere Einladung“ — Diese Antwort gehört zu einer anderen Einladung. Deine Mitspielerin braucht deinen aktuellen Einladungscode – oder du erstellst eine neue Einladung.
+OK   neuer Gast nach Abbruch: verbunden und abgeglichen
+OK   neuer Gast übernimmt die freie Figur a
+OK   nach Abbruch: zuverlässig A→B
+OK   nach Abbruch: schnell A→B
+OK   nach Abbruch: zuverlässig B→A
+OK   nach Abbruch: schnell B→A
+OK   Gastgeberin: kein Code → foreign mit Meldung und „Neue Einladung“ — foreign: Das ist kein Glimmertal-Code. Ein Glimmertal-Code beginnt mit „GLIM“.
+OK   Gastgeberin: eigene Einladung ins Antwortfeld → kind mit Meldung und „Neue Einladung“ — kind: Das ist ein Einladungscode. Hier gehört der Antwortcode deiner Mitspielerin hinein.
+OK   Gastgeberin: abgeschnittene Antwort → broken mit Meldung und „Neue Einladung“ — broken: Der Code ist beschädigt oder unvollständig. Kopiere ihn bitte noch einmal ganz – bis zum „=“ am Ende.
+OK   Gastgeberin: Antwort zu einer anderen Einladung → mismatch mit Meldung und „Neue Einladung“ — mismatch: Diese Antwort gehört zu einer anderen Einladung. Deine Mitspielerin braucht deinen aktuellen Einladungscode – oder du erstellst eine neue Einladung.
+OK   Gast: fremder Code → foreign mit Meldung und „Neue Einladung“ — foreign: Das ist kein Glimmertal-Code. Ein Glimmertal-Code beginnt mit „GLIM“.
+OK   Gast: Antwort statt Einladung → kind mit Meldung und „Neue Einladung“ — kind: Das ist ein Antwortcode. Hier gehört der Einladungscode der Gastgeberin hinein.
+OK   Gast: Code einer anderen Fassung → version mit Meldung und „Neue Einladung“ — version: Dieser Code stammt aus einer anderen Glimmertal-Fassung. Aktualisiert beide Glimmertal im App Store.
+OK   nach den Fehlversuchen gilt die Einladung weiter: C und D verbunden
+OK   dritte Antwort bei der Gastgeberin → „schon zu zweit“ — Ihr seid schon zu zweit verbunden. Glimmertal verbindet genau zwei Geräte – ein drittes kann nicht dazukommen.
+OK   dritte Antwort: bestehende Verbindung bleibt offen
+OK   nach dritter Antwort: zuverlässig A→B
+OK   nach dritter Antwort: schnell A→B
+OK   nach dritter Antwort: zuverlässig B→A
+OK   nach dritter Antwort: schnell B→A
+OK   dritter Gast: Meldung „Einladung schon vergeben“ samt „Neue Einladung“ — answer: Die Gastgeberin hat deine Antwort nicht eingelöst. Vielleicht ist die Einladung schon vergeben – Glimmertal verbindet genau zwei Geräte. Bitte um eine neue Einladung.
+OK   Fassung: F (älter) erhält Update-Hinweis für sich — Eure Glimmertal-Fassungen passen nicht zusammen. Aktualisiere Glimmertal im App Store und versucht es dann noch einmal.
+OK   Fassung: G (neuer) erfährt, dass die Mitspielerin aktualisieren muss — Eure Glimmertal-Fassungen passen nicht zusammen. Deine Mitspielerin muss Glimmertal im App Store aktualisieren, dann versucht ihr es noch einmal.
+OK   Fassung: kein Abgleich, keine Bereitschaft
+OK   Fassung: „Neue Einladung“ wird angeboten
+OK   gescheiterter Aufbau: Meldung mit erreichtem Schritt samt „Neue Einladung“ — ice: Die Verbindung kam nicht zustande (Schritt: Verbindung herstellen). Erstelle eine neue Einladung und versucht es noch einmal.
+OK   gescheiterter Aufbau: Einladungscode wird nicht mehr angezeigt
+OK   nach „Neue Einladung“ wartet die Lobby wieder
+OK   harter Verlust: C meldet „abgebrochen“, Abgleich pausiert — 10401 ms
+OK   Lobby entfernen: Ansicht weg, Peer bleibt in seinem Zustand; close() mehrfach — {"left":0,"state":"inviting","closed":"closed"}
+Konsole: nichts Unerwartetes
+== 54 bestanden, 0 fehlgeschlagen
+Lauf 2026-12-23-01: plan/glimmertal/berichte/0d-n/2026-12-23-01

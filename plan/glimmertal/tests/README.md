@@ -108,6 +108,16 @@ GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node p
 
 Drei Teile mit eigenen Profilen laufen gleichzeitig: Menüs und System, Partie zu zweit mit Touch, Ablehnung durch den Browser. Wie der Browser selbst auf Esc reagiert, lässt sich mit Playwright nicht prüfen. [Bericht](../berichte/vollbild/2026-12-22-01/BERICHT.md)
 
+## Cutscenes
+
+```sh
+node plan/glimmertal/tests/szenen/pruefen.mjs alle                                                    # Sekunden, ohne Browser
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/szene.mjs <szene>…          # Szenentor
+python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01                                # alles, dazu cs-system, cs-werkstatt und szene probe
+```
+
+[Anleitung](../szene-schreiben.md) · [Werkzeuge im Vertrag](../technik.md#17--cutscenes-23122026). Alle übrigen Tore laufen mit ausgeschalteten Szenen (`localStorage['glimmer.scenes'] = 'aus'`, gesetzt in `lib.mjs`), damit keine Szene ihre Abläufe unterbricht. `openContext(browser, { scenes: true })` schaltet sie ein.
+
 ## Aufbau
 
 ```text
@@ -122,6 +132,7 @@ fixtures/store-contract.mjs    Prüfreihe des Speichervertrags, läuft in Node u
 fixtures/fake-db.mjs           Ersatz-Datenbank für Node mit der tx-Schnittstelle aus save/db.js, Fassung 2 (1B)
 fixtures/saves/                ab Phase 1: Musterwelten je Speicherformat (world-v1) und fableOS-Sicherungen (backup-v1)
 fixtures/backups/              kleine fableOS-Sicherungen für das Prüftor Systemsicherung: alt-ohne-abschnitt.json, mit-abschnitt.json (make.mjs)
+szenen/                        Prüfwelten, reine Szenenprüfung, Bildhinweise und Probeszenen (Cutscenes)
 unit/<paket>.test.mjs          reine Funktionen, Serialisierung, deterministische Regeln (node --test)
 browser/<paket>.mjs            Prüfungen mit echter App oder Paket-Testseite
 browser/pages/<paket>.html     Paket-Testseite, die Produktionsmodule über relative Pfade lädt
