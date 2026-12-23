@@ -124,7 +124,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     const st = l.state, own = stage.own()?.eye ?? null;
     const soft = !hard && st && st.fade.black < 0.05 && !calm.matches && (l.scene.end ? l.scene.end === 'weich' : close2(st) && (!own || dist(own, st.camera.eye) < 16) && st.sky === null && st.weather === null);
     l.wait = 0;
-    if (soft) { l.phase = 'zurueck'; l.k = 1; } else { l.phase = 'raus'; l.goal = 1; }
+    if (soft) { l.phase = 'zurueck'; l.k = 1; } else { l.phase = 'raus'; l.goal = 1; l.black = Math.max(l.black, st?.fade.black ?? 0); }      // schließt an die Blende der Szene an
   }
   function done(l) {
     stage.overlay(null);
