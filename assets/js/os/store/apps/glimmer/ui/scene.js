@@ -90,7 +90,7 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
   const titleMain = h('b'), titleSub = h('span'), title = h('div.glim-scene-title', {}, titleMain, titleSub);
   const face = h('div.glim-scene-face', { 'aria-hidden': 'true' }), name = h('div.glim-scene-name');
   const said = h('span'), rest = h('i'), text = h('p.glim-scene-text', { 'aria-hidden': 'true' }, said, rest), spoken = h('p', { 'aria-live': 'polite', style: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', margin: 0 } });
-  const box = h('div.glim-scene-box', { hidden: true }, face, name, text);
+  const box = h('div.glim-scene-box', { hidden: true, dataset: { face: 'false' } }, face, name, text);
   const choice = h('div.glim-scene-choice', { hidden: true });
   const status = h('p', { role: 'status' });
   const skip = h('button.glim-scene-skip', { type: 'button', dataset: { act: 'skip' } });

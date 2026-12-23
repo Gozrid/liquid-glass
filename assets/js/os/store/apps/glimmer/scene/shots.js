@@ -145,7 +145,7 @@ const TALK = {
       const eye = add(add(from, dir, -reach * more * Math.cos(swing)), side, s * reach * more * Math.sin(swing));
       eye[1] += 0.2 * big + up;
       const d = len(sub(on, eye)), near = sub(from, eye), front = add(eye, near, d / (len(near) || 1)), look = mix3(on, front, 0.32);
-      return { eye, target: [look[0], on[1] - d * tan * 0.12, look[2]], fovY: fov, on, both: [0.27, -0.27].map((w) => add(on, side, w)) };
+      return { eye, target: [look[0], on[1] - d * tan * (env.aspect > SHORT ? 0.36 : 0.12), look[2]], fovY: fov, on, both: [0.27, -0.27].map((w) => add(on, side, w)) };
     };
     const s = shot.side === 'links' ? -1 : 1;
     return { list: [view(s, 0), view(-s, 0), view(s, 0.8), view(-s, 0.8), view(s, 0.3, 0.55), view(-s, 0.3, 0.55)], subjects: (c) => [c.on, ...c.both, add(from, [0, 0.35, 0])], skip: [shot.from, shot.on], floor: 1.2, toward: from };

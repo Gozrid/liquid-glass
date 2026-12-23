@@ -1,0 +1,13 @@
+{
+  "address": "http://127.0.0.1:8071",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cutscenes",
+  "spiel": {
+    "fps": 60,
+    "p95": 16.7
+  },
+  "blendeBilder": 25,
+  "szene": {
+    "fps": 60,
+    "p95": 16.7
+  }
+}

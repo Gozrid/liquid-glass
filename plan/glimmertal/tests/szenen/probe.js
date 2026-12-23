@@ -69,6 +69,20 @@ const gabe = {
   ],
 };
 
+/** Weit weg vom Auslöser: beide stehen im Altwald, die Szene spielt in Lindhain. Prüft Blende, Versetzen, Vorabladen, Abbruch und Rückkehr. */
+const fern = {
+  id: 'probe.fern', name: 'Weit weg', place: 'lindhain', after: { region: 'spiegelsee' },
+  cast: { ich: { at: 'market' }, du: { at: ['market', [1, 0, 1]] }, hedda: { at: ['market', [0, 0, 3]], face: 'ich' } },
+  beats: [
+    { title: { text: 'Lindhain', sub: 'Marktplatz' }, camera: { shot: 'fahrt', from: ['market', [9, 7, 11]], to: ['market', [5, 4, 7]], look: 'market', time: 3 } },
+    { say: 'hedda', text: 'Da seid ihr ja. {@ und &, setzt euch|Setzt euch} einen Moment.', camera: { shot: 'nah', on: 'hedda' }, gesture: { hedda: 'wave' } },
+    { say: 'hedda', text: 'Der Markt gehört euch, solange die Sonne scheint.', camera: { shot: 'schulter', from: 'ich', on: 'hedda' } },
+    { camera: { shot: 'umkreisen', around: ['ich', 'du'], angle: 60, distance: 4.5, time: 3 }, gesture: { ich: 'dance', du: 'dance' } },
+  ],
+};
+/** Fehlerhaft: Dieser Anker fehlt in jeder Welt. Die Szene muss sich selbst beenden. */
+export const FEHLER = Object.freeze({ id: 'probe.fehler', name: 'Fehlerhaft', place: 'altwald', after: { scene: 'probe.nie' }, cast: { ich: { at: 'gibt-es-nicht' }, du: {} }, beats: [{ camera: { shot: 'nah', on: 'ich' } }] });
+
 export default alles;
-export const PROBE = Object.freeze([alles, kurz]);
+export const PROBE = Object.freeze([alles, kurz, fern]);
 export const VORLAGE = gabe;

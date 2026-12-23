@@ -63,6 +63,16 @@ const press = (p, sel) => p.page.locator(`${WIN} .glim-scene ${sel}`).click({ ti
 export const next = (p) => press(p, '[data-act="next"]');
 export const skip = (p) => press(p, '[data-act="skip"]');
 export const choose = (p, id) => press(p, `[data-answer="${id}"]`);
+/** Stimmt an diesem Abschnitt zu, wie eine Spielerin tippt: erst der ganze Text, dann weiter. key: Taste statt Knopf. */
+export async function agree(p, beat, key = null) {
+  for (let i = 0; i < 20; i++) {
+    const l = (await film(p))?.live;
+    if (!l || l.beat !== beat || l.mine) return;
+    if (l.phase === 'spielt' && l.t > 0.2) { if (key) await p.page.keyboard.press(key); else await next(p).catch(() => {}); }
+    await sleep(120);
+  }
+  throw new Error(`${p.tag}: Zustimmung zu Abschnitt ${beat} kommt nicht an`);
+}
 export const status = (p) => p.page.locator(`${WIN} .glim-scene-row p`).textContent();
 export const hudShown = (p) => p.page.evaluate((w) => { const el = document.querySelector(`${w} .glim-hud`); return !!el && getComputedStyle(el).visibility === 'visible'; }, WIN);
 /** Wartet, bis dieses Gerät die Szene spielt (Umgebung geladen, Blende auf). */
