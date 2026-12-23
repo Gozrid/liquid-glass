@@ -21,9 +21,9 @@ export { default as altwaldVogelrufe } from './altwald-vogelrufe.js';
 // D · Spiegelsee
 
 // E · Kammgebirge
-export { default as tiefmine } from './tiefmine.js';
-export { default as gatter } from './gatter.js';
-export { default as steinherz } from './steinherz.js';
+export { default as kammgebirgeTiefmine } from './kammgebirge-tiefmine.js';
+export { default as kammgebirgeGatter } from './kammgebirge-gatter.js';
+export { default as kammgebirgeHerz } from './kammgebirge-herz.js';
 
 // F · Dämmermoor
 

@@ -1,9 +1,9 @@
-// gatter.js — Glimmertal: Das Gatter (S16), nach kammgebirge/winde. Format: technik.md 17.2.
+// kammgebirge-gatter.js — Glimmertal: Das Gatter (S16), nach kammgebirge/winde. Format: technik.md 17.2.
 //
 // Schnitte zwischen den beiden Stationen und dem Gatter: Jede zieht an ihrem Ende, Reihe um Reihe geht es auf. Am Schluss der erste Blick in
 // die Halle. In der Welt ist das Gatter schon offen, die Stämme und das Gewicht gibt es nur im Bild. swap stellt jede an ihre wirkliche Station.
 import { KAMMGEBIRGE_GATE } from '../places/kammgebirge.js';
-import { FELS } from './steinherz.js';
+import { FELS } from './kammgebirge-herz.js';
 
 const winde = (x, y, z) => ['winde', [x, y, z]];
 const last = (x, y, z) => ['gegengewicht', [x, y, z]];

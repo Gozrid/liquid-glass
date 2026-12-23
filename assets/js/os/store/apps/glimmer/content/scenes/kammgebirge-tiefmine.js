@@ -1,4 +1,4 @@
-// tiefmine.js — Glimmertal: Die Tiefmine (S15), nach kammgebirge/start. Format: technik.md 17.2.
+// kammgebirge-tiefmine.js — Glimmertal: Die Tiefmine (S15), nach kammgebirge/start. Format: technik.md 17.2.
 //
 // Brannik bringt die beiden bis ans Tor des Stollens. Während sie hinunterschauen, fährt der Blick ihnen voraus: die Treppe hinab bis zur
 // glitzernden Ader. Am Ende stehen sie wieder oben, dort geht das Spiel weiter. Die Kameras bleiben auf der Straße und im Treppengang, das

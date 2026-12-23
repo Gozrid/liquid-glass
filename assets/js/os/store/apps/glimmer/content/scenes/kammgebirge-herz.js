@@ -1,10 +1,10 @@
-// steinherz.js — Glimmertal: Das Herz des Steinwächters (S17), nach kammgebirge/waechter. Format: technik.md 17.2.
+// kammgebirge-herz.js — Glimmertal: Das Herz des Steinwächters (S17), nach kammgebirge/waechter. Format: technik.md 17.2.
 //
 // Ein Fels liegt auf der Brust des Wächters. Beide stemmen ihn gemeinsam fort, darunter schlägt wieder ein Licht. Das passt zum Kampf und
 // zum friedlichen Weg: Beides hat den Fels gelockert. Die Szene endet beim Wächter, der Steinruf folgt in gabe.js.
 
 const w = (x, y, z) => ['waechter', [x, y, z]];
-/** Der Fels auf dem Wächter, der nach Norden zum Gatter schaut. Auch gatter.js zeigt ihn. */
+/** Der Fels auf dem Wächter, der nach Norden zum Gatter schaut. Auch kammgebirge-gatter.js zeigt ihn. */
 export const FELS = [[1, 1, -1, 'block.stone'], [-2, 0, -1, 'block.gravel'], [2, 0, 0, 'block.stone'], [2, 0, -1, 'block.gravel'], [-2, 0, 0, 'block.cobble'], [1, 0, -1, 'block.cobble'], [-1, 0, -1, 'block.stone'], [0, 0, -1, 'block.stone']];
 const GEROELL = [[-3, 0, -1], [3, 0, -1], [3, 0, 0], [-3, 0, 1], [4, 0, -2]];
 const HERZ = [130, 245, 220];
