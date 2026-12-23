@@ -79,6 +79,22 @@ Braucht eine Variante eigene Abschnitte, darf ein Wert auch eine ganze Liste sei
 | Kurzer Moment ohne Tippen | `agree: false`, `bars: false`, höchstens zehn Sekunden |
 | Nur beim ersten Fest anders | zwei Szenen mit `when` oder ein Abschnitt mit `when: { open: 'folgejahr/jahr' }` |
 
+## Anschluss an S01 und S02
+
+Die Gaben (S01, `gabe.js`) und die Ankünfte (S02, `gebiet.js`) sind für alle Kapitel fertig. **Beide Dateien nicht mehr anfassen.** Sie beginnen von selbst.
+
+| Stufe | Was schon da ist | Was das für die eigenen Szenen heißt |
+| --- | --- | --- |
+| C bis F | `<ort>.ankunft` beim ersten Betreten des Gebiets, `order: -1` | Sind die Ankunft und S08, S12, S15 oder S18 zugleich fällig, spielt die Ankunft zuerst. Sie zeigt schon den Schwenk mit Ortsnamen. Die eigene Szene beginnt also gleich mit ihrem Motiv, ohne Titel. |
+| C, E, F | `altwald.gabe`, `kammgebirge.gabe`, `daemmermoor.gabe` nach dem Schritt `gabe` | S11, S17 und S19 hängen am Schritt davor (`waechter`, `waechterin`) und zeigen die Gabe nicht. Sie enden bei Wächter und Paar, die Gabe folgt nach der gemeinsamen Zustimmung am Schritt `gabe`. |
+| D | `spiegelsee.gabe` nach `gabe` | S14 endet ebenso ohne Gabe. |
+| G | `finale.gabe` nach `gabe` | S24 (`vereint`) endet mit dem Stein. S25 kommt nach S01: `after: { scene: 'finale.gabe' }`. Der Abspann wartet, bis keine Szene mehr fällig ist. |
+| G | `himmelsinseln.ankunft` nach `aufstieg`, `order: 1` | S20 hängt am selben Schritt und spielt mit `order: 0` (Vorgabe) davor. Sie endet am Korb auf den Inseln (`himmelsinseln/korb-inseln`), dann folgt der Schwenk. |
+
+Das Gebiet `himmelsinseln` reicht bis zur Ballonwiese im Tal. `after: { region: 'himmelsinseln' }` gilt deshalb schon am Hof und taugt nicht als Auslöser.
+
+Auf der Wiese hinter dem Hof steht der Ballon als Blöcke. Wo er stört, blendet ihn `VALLEY_BALLOON_GONE` aus `content/places/himmelsinseln.js` aus. Beispiel in `absturz.js`.
+
 ## Worauf es ankommt
 
 - **Kurz.** Ein Abschnitt zeigt eine Sache. Zwei bis vier Sekunden ohne Text, ein bis zwei Sätze je Text. Gesten und Kamera erzählen mit.
@@ -86,6 +102,7 @@ Braucht eine Variante eigene Abschnitte, darf ein Wert auch eine ganze Liste sei
 - **`ich` und `du` tauschen je Gerät.** Beide sollen gleich stehen können, also symmetrisch stellen. Muss eine bestimmte Figur links stehen, nimm `eins` und `zwei`. Spielfiguren sagen möglichst nichts, sie haben keine Stimme.
 - **Entscheidungen** brauchen die Antworten des Kapitelschritts und beide nah am Ziel: `cast.ich.at` höchstens zwei Blöcke von der Marke des Schritts, mit freier Sicht. `pruefen.mjs` meldet beides. Mit Gefahren statt friedlich entfällt der Abschnitt. Die Szene muss auch ohne ihn verständlich sein, und ein Text danach darf keine Antwort voraussetzen.
 - **Weg vom Rand.** Kopf und Hände der Figuren nicht in Blätter und Wände stellen. Das Spiel sucht freie Sicht, aber ein guter Platz ist besser.
+- **Gegenstände** aus `props` weichen der Kamera nicht aus. Steht einer davor, meldet `pruefen.mjs` einen Bildhinweis. Trotzdem im Bogen nachsehen.
 - **Alte und bebaute Welten.** Rechne damit, dass Spielerinnen am Ort gebaut haben. Prüfe Kameras nah am Boden besonders.
 - **Texte** auf Deutsch, im Ton der Person, höchstens 140 Zeichen. Keine Insider des Paares und keine angenommenen Vorlieben.
 
@@ -110,7 +127,7 @@ Server der Arbeitskopie starten und `http://127.0.0.1:<port>/plan/glimmertal/wer
 - **Prüfung:** Fehler mit Stelle, ein Klick springt hin. „Bild in allen Formaten prüfen“ sucht verdeckte Motive. „Erlaubte Namen“ nennt Anker, Gesten, Klänge und Gegenstände.
 - Eine gespeicherte Szenendatei lädt von selbst neu und bleibt an derselben Stelle.
 
-Wer ohne sichtbaren Browser arbeitet, nimmt `pruefen.mjs` und die Bilder des Szenentors. Zum Nachstellen einzelner Bilder lässt sich die Werkstatt mit Playwright steuern: `window.werkstatt.springe(abschnitt, sekunde)`, warten bis `stand().geladen`, dann ein Foto von `#schau`. [Beispiel im Werkstatttor](tests/browser/cs-werkstatt.mjs).
+Wer ohne sichtbaren Browser arbeitet, nimmt `pruefen.mjs` und `bilder.mjs`: `python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/szenen/bilder.mjs altwald.erwachen --format hoch,quer --abschnitt 2,3 --zeit 0.1,0.6,1` legt in Sekunden einen Bogen nach `.lokal/bilder/`. `hoch` zuerst ansehen: Dort ist das Bild nur etwa so breit wie 0,9 mal der Abstand, zwei Personen brauchen rund fünf Blöcke. Zum Nachstellen einzelner Bilder lässt sich die Werkstatt mit Playwright steuern: `window.werkstatt.springe(abschnitt, sekunde)`, warten bis `stand().geladen`, dann ein Foto von `#schau`. [Beispiel im Werkstatttor](tests/browser/cs-werkstatt.mjs).
 
 ## Szenentor
 
@@ -123,6 +140,7 @@ python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/szene
 - Bilder und Bögen liegen in `plan/glimmertal/.lokal/szenen/<zeit>/<szene>/bogen-<format>.jpg` für `computer`, `tablet`, `hoch` und `quer`. `--bericht <ordner>` legt sie zusätzlich dort ab. `--kurz` lässt Wiedersehen und Überspringen weg.
 - Alle Agents teilen sich **eine Browsersperre**. Mehrere Szenen in einem Aufruf bündeln, vorher mit `pruefen.mjs` aufräumen und den Browser nicht zum Ausprobieren benutzen.
 - Reihenfolge der Kommandos für eine Lieferung: `pruefen.mjs` für die eigenen Szenen, `node --test plan/glimmertal/tests/unit/`, dann das Szenentor.
+- **Bestehende Tore** laufen ohne Szenen und bleiben unverändert. Ob das Kapitel mit den neuen Szenen durchläuft, zeigt dasselbe Tor mit `GLIMMER_SZENEN=1` davor (für Altwald `4i.mjs`, für die übrigen Kapitel `5i.mjs`, für das Finale `6i.mjs`).
 
 ## Fertig ist eine Szene, wenn
 

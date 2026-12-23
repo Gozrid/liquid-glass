@@ -1642,7 +1642,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | --- | --- |
 | `camera` | eine Einstellung oder eine Liste (17.4). Fehlt sie, hält die letzte weiter. Der erste Abschnitt braucht eine. |
 | `say`, `text` | sprechende Person und Text. `text` ohne `say` ist Erzählung ohne Stimme und Porträt. |
-| `move` | `{ person: stelle }` oder `{ to, via, speed, time, start, face, free, ease }` |
+| `move` | `{ person: stelle }` oder `{ to, via, speed, time, start, face, free, ease, near }`. `via` ist eine Liste von Stellen. `near` hält so viele Blöcke vor dem Ziel an. |
 | `show`, `hide` | auftreten `{ person: true / stelle / { at, start, face } }` und verschwinden `['person']` oder `{ person: sekunde }` |
 | `face` | sich zuwenden: `{ person: stelle }` oder `{ to, start, time }` |
 | `gesture` | `{ person: 'nod' }`, `{ kind, start, target, time }` oder `null` (beenden) |
@@ -1650,7 +1650,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `sound` | Name, `{ name, start, at, gain }` oder Liste |
 | `music`, `sky`, `weather` | wie bei der Szene, `sky: { hour, time }` und `weather: { kind, strength, time }` mit Übergang, `null` zurück zum Spiel |
 | `fade` | `'zu'`, `'auf'`, `'weiss'` oder `{ to, start, time }` |
-| `title` | Ortsname: Text oder `{ text, sub, start, time }` |
+| `title` | Ortsname: Text oder `{ text, sub, start, time, low }`. `low: true` setzt ihn ins untere Drittel, wenn in der Mitte Figuren stehen. `sub` höchstens 40 Zeichen. |
 | `build` | Blockgruppe in den echten Zustand bringen (17.6) |
 | `props` | Gegenstände setzen, bewegen, mit `null` entfernen |
 | `light` | `{ at, radius, strength, start, time }` oder Liste, bleibt bis zur nächsten Angabe |
@@ -1699,7 +1699,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ strength, start, time }`), `blend` (Sekunden weicher Übergang aus dem letzten Bild, sonst Schnitt), `side: 'links' | 'rechts'` und `free: true` (kein Heranrücken).
 
 - Abstand und Bildwinkel ergeben sich aus Größe der Figuren und Seitenverhältnis. Eine Einstellung passt für Computer, Tablet, Handy hoch und quer.
-- **Freie Sicht.** Gesprächseinstellungen probieren andere Seite, schrägere und höhere Stellen und rücken sonst heran. `umkreisen` sucht einen freien Bogen. `fest`, `fahrt` und `folgen` rücken nur heran, wenn sie auf eine Person blicken. Das Auge steckt nie in einem Block. Gegenstände (`props`) zählen dabei nicht: Ein großes Brot vor der Kamera verdeckt das Bild.
+- **Freie Sicht.** Gesprächseinstellungen probieren andere Seite, schrägere und höhere Stellen und rücken sonst heran. `umkreisen` sucht einen freien Bogen. `fest`, `fahrt` und `folgen` rücken nur heran, wenn sie auf eine Person blicken. Das Auge steckt nie in einem Block. Gegenstände (`props`) zählen dabei nicht: Ein großes Brot vor der Kamera verdeckt das Bild. `pruefen.mjs` meldet das als Bildhinweis.
 - **Weniger Bewegung.** Bei `prefers-reduced-motion` gibt es kein Wackeln, Fahrten stehen am Ziel, weiche Übergänge werden kurze Blenden.
 - **Bühne.** `stage.look(pose, dt, kamera)` nimmt eine fertige Kamera an. `stage.preload`, `stage.ready`, `stage.boost` laden entfernte Orte hinter der Blende, `stage.overlay` zeigt Zellen nur im Bild anders.
 
@@ -1708,19 +1708,20 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 - Gesten des Spiels: `wave`, `heart`, `thumbs`, `come`, `look` (mit `target`), `laugh`, `sit`, `dance`, `hug` (beide gleichzeitig, höchstens 2,5 Blöcke auseinander).
 - Nur in Szenen: `talk`, `nod`, `no`, `startle`, `kneel`, `carry` (zu zweit tragen), `lift` (hochhalten). `sit`, `dance`, `kneel`, `carry` und `lift` halten bis zur nächsten Geste. Gehen beendet alle außer `carry` und `lift`.
 - Wächter: `schlafen`, `erwachen`, `aufrichten`, `beruhigen`, `sprechen`. Jede hält ihre Endhaltung.
-- Laufwege führen über den Boden um Hindernisse (`findPath`). Gibt es keinen Weg, geht die Figur geradeaus und die Prüfung meldet es. Schritte klingen von selbst. Tempo 2,6 Blöcke je Sekunde. Zu einer Person hin endet der Weg 1,4 Blöcke vor ihr.
+- Laufwege führen über den Boden um Hindernisse (`findPath`). Gibt es keinen Weg, geht die Figur geradeaus und die Prüfung meldet es. Schritte klingen von selbst. Tempo 2,6 Blöcke je Sekunde. Zu einer Person hin endet der Weg 1,4 Blöcke vor ihr, mit `near` in jedem gewünschten Abstand, auch vor einer Stelle.
 - Bewohner, die nicht mitspielen, gehen im Hintergrund ihrem Tag nach. Wer im Weg stünde, fehlt im Bild. Wesen, Schatten, Glimmerwesen und Wächter des Spiels sind ausgeblendet.
 
 ### 17.6 · Fläche, Blöcke und Gegenstände
 
-- **Fläche.** `mountScene(root, { onNext, onSkip, onChoose, onMenu })` zeigt, was `set(bild)` bekommt. Leertaste, Eingabe, Klick und Tippen führen weiter, X überspringt, 1 bis 4 wählen, Esc öffnet das Spielmenü. HUD, Touch-Flächen und Namensschilder sind über `.glim-in-scene` ausgeblendet.
+- **Fläche.** `mountScene(root, { onNext, onSkip, onChoose, onMenu })` zeigt, was `set(bild)` bekommt. Leertaste, Eingabe, Klick und Tippen führen weiter, X überspringt, 1 bis 4 wählen, Esc öffnet das Spielmenü. Auf dem Handy quer steht eine Entscheidung neben dem Text statt darüber, damit das Gesicht frei bleibt. HUD, Touch-Flächen und Namensschilder sind über `.glim-in-scene` ausgeblendet.
 - **Blockgruppen.** `blocks: { bruecke: { at: 'bruecke', cells: […], show: 'block.air' } }` zeigt die Zellen anders als die Welt, hier noch ohne Brücke. `show` gilt für alle, `[x, y, z, 'block.id']` für eine Zelle. Weil die Szene **nach** dem Schritt spielt, steht in der Welt schon der neue Zustand. `build: { bruecke: { time: 3, order: 'mitte', sound: 'block.set' } }` geht Zelle für Zelle zum echten Block über, mit `to: 'block.id'` zu einem anderen. Reihenfolgen: `liste`, `zurueck`, `unten`, `oben`, `mitte`, `zugleich`. Die Versätze der Kapitel sind aus `content/places/*.js` importierbar (`ALTWALD_BRIDGE_OFFSETS`, `SPIEGELSEE_GATE_OFFSETS`, `DAEMMERMOOR_GATE_OFFSETS`), weitere stehen in `content/chapters/*.js`.
-- **Gegenstände.** `props: { name: { kind, at, to, via, start, time, ease, yaw, turn, size, mode, text, glow, count, radius, color, riders } }`. Der Name bleibt über Abschnitte gleich, spätere Angaben ergänzen ihn. `turn` dreht in Grad je Sekunde.
+- **Gegenstände.** `props: { name: { kind, at, to, via, start, time, ease, yaw, turn, size, mode, text, glow, count, radius, color, riders } }`. Der Name bleibt über Abschnitte gleich, spätere Angaben ergänzen ihn. `turn` dreht in Grad je Sekunde. Was schon in `props` der Szene steht, liegt seit einer Weile da: Ein Ballon mit `mode: 'liegen'` ist zusammengefallen. Erst im Abschnitt gesetzt, fällt er vor den Augen der beiden zusammen.
 
 | `kind` | Besonderes |
 | --- | --- |
 | `ballon` | `mode`: `fliegen` (Vorgabe), `trudeln`, `liegen`. `riders: ['ich', 'du']` stellt beide in den Korb. Danach mit `riders: []` oder ohne den Ballon stehen sie, wo er war: mit `show: { ich: stelle }` neu hinstellen. |
 | `kleinerballon` | Pims Ballon |
+| `gabe` | `mode`: Kennung der Gabe (`formstab`, `wasserform`, `steinruf`, `lichtsaat`, `freies-formen`), schwebt und leuchtet mit `glow` |
 | `glimmstein`, `glimmhaelfte` | `glow` 0 bis 2, Hälfte mit `mode: 'links'` oder `'rechts'` |
 | `brot`, `karte` | `karte` rollt sich auf, `mode: 'gerollt'` bleibt zu |
 | `glocke` | `mode: 'laeuten'` |
@@ -1772,10 +1773,13 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 | Szenentor | `sperre.py node plan/glimmertal/tests/browser/szene.mjs <id>… \| alle \| probe [--bericht <ordner>] [--kurz]` | echte Partie mit zwei Profilen, Bilderbögen in vier Formaten |
 | Systemtor | `browser/cs-system.mjs` | Blende, Uhr, Abbruch, Gastgeberwechsel, alte Welten, Bildrate |
 | Werkstatttor | `browser/cs-werkstatt.mjs` | Bedienung der Werkstatt |
+| Prologtor | `browser/cs-prolog.mjs` | neue Welt über das Startmenü, ganzer Prolog mit allen Szenen, Umarmung stört nicht |
+| Einzelbilder | `sperre.py node plan/glimmertal/tests/szenen/bilder.mjs <id> [--format hoch,quer] [--abschnitt 2,3] [--zeit 0.1,0.6,1]` | Bogen aus der Werkstatt ohne Partie, nach `.lokal/bilder/`, zum Nachstellen der Kameras |
 
 - `tests/szenen/welt.mjs` baut zu jeder Szene eine Welt, in der ihr Auslöser gerade gilt: `sceneWorld(szene, { scenes, peaceful, day, hour, names })`, `playedWorld(kapitel, schritt)`, `open(stand)`.
-- `tests/szenen/sicht.js` · `bildHinweise(fertig)` meldet verdeckte oder abgeschnittene Motive.
+- `tests/szenen/sicht.js` · `bildHinweise(fertig)` meldet verdeckte oder abgeschnittene Motive, auch hinter Gegenständen (`props`). Das Szenentor prüft zusätzlich, dass Textfeld, Antworten und Knöpfe das Gesicht der sprechenden Figur frei lassen.
 - `tests/szenen/probe.js` enthält die Probeszenen. Sie benutzen jeden Baustein und werden nicht ausgeliefert. `globalThis.glimmerProbe = { scenes: […] }` vor dem Start reicht Prüfszenen in eine Partie.
 - **Schalter.** `localStorage['glimmer.scenes'] = 'aus'` bei der Gastgeberin schaltet Szenen ab. `lib.mjs` setzt ihn für alle Prüfungen, damit keine Szene fremde Abläufe unterbricht. Mit `openContext(browser, { scenes: true })` laufen sie.
+- **Szenenlotse.** `GLIMMER_SZENEN=1` vor einem beliebigen Tor schaltet die Szenen ein, und der Lotse in `lib.mjs` bedient sie auf beiden Geräten: Er überspringt sie und spielt Szenen mit einer Entscheidung mit der richtigen Antwort durch. `GLIMMER_SZENEN=ganz` spielt alle durch. Tasten der Prüfung warten so lange, gehaltene Tasten und das offene Tagebuch stellt er danach wieder her. Jede Szene steht im Protokoll. So prüft ein Tor, dass Kapitel und Szenen zusammen laufen, ohne dass es dafür geändert wird.
 - Prüfhaken der Partie: `film()`, `scenes()`, `viewScene(id)`, `startScene(id)` (nur Gastgeberin, ohne Auslöser).
 - Die ganze Reihe: `phase2-pruefen.py --phase 8 <lauf>`.

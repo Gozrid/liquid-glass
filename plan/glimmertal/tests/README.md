@@ -113,10 +113,11 @@ Drei Teile mit eigenen Profilen laufen gleichzeitig: Menüs und System, Partie z
 ```sh
 node plan/glimmertal/tests/szenen/pruefen.mjs alle                                                    # Sekunden, ohne Browser
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/szene.mjs <szene>…          # Szenentor
-python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01                                # alles, dazu cs-system, cs-werkstatt und szene probe
+python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01                                # alles, dazu cs-system, cs-werkstatt, cs-prolog und szene probe
+GLIMMER_SZENEN=1 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/4i.mjs      # ein beliebiges Tor mit laufenden Szenen
 ```
 
-[Anleitung](../szene-schreiben.md) · [Werkzeuge im Vertrag](../technik.md#17--cutscenes-23122026). Alle übrigen Tore laufen mit ausgeschalteten Szenen (`localStorage['glimmer.scenes'] = 'aus'`, gesetzt in `lib.mjs`), damit keine Szene ihre Abläufe unterbricht. `openContext(browser, { scenes: true })` schaltet sie ein.
+[Anleitung](../szene-schreiben.md) · [Werkzeuge im Vertrag](../technik.md#17--cutscenes-23122026). Alle übrigen Tore laufen mit ausgeschalteten Szenen (`localStorage['glimmer.scenes'] = 'aus'`, gesetzt in `lib.mjs`), damit keine Szene ihre Abläufe unterbricht. `openContext(browser, { scenes: true })` schaltet sie ein. **Kein Tor muss für Szenen geändert werden:** Mit `GLIMMER_SZENEN=1` laufen sie auch in den übrigen Toren, und der Szenenlotse in `lib.mjs` überspringt sie für beide. Szenen mit einer Entscheidung spielt er mit der richtigen Antwort durch. `GLIMMER_SZENEN=ganz` spielt alles durch und braucht länger.
 
 ## Aufbau
 
