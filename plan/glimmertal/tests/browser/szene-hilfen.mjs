@@ -119,7 +119,8 @@ export async function through(pair, scene, { cam = null, together = true, check 
     await first?.(beat);
     if (wrong) {
       await both(pair, (p) => choose(p, wrong));
-      const note = await until(pair[1], (d) => document.querySelector('.glim-scene-choice p')?.textContent || null, null, 6000);
+      // erst gelten lassen, wenn wirklich beide Stimmen falsch sind: Vorher steht dort noch „nicht einig“
+      const note = await until(pair[1], (d, [ch, wrong]) => (Object.values(d.records().story[ch]?.votes?.riddle ?? {}).filter((v) => v === wrong).length === 2 ? [...document.querySelectorAll('.glim-scene-choice p')].map((x) => x.textContent).find((x) => x && !/nicht einig/.test(x)) || null : null), [c.chapter, wrong], 6000);
       check('Entscheidung: gemeinsame falsche Antwort nennt einen Grund und hält die Szene an', !!note && (await film(pair[0])).live?.beat === beat, note ?? '');
     }
     await both(pair, (p) => choose(p, right));

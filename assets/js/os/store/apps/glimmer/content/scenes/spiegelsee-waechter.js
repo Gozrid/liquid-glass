@@ -4,7 +4,7 @@
 // Gefahren fordert er sie heraus, danach beginnt der Kampf. Die Wasserform gibt es erst nach dem Schritt `gabe` (S01, spiegelsee.gabe).
 
 const am = (x, y, z) => ['waechter', [x, y, z]];                           // Steg über dem Dorf, Wasserspiegel bei −2,1
-const NASS = [176, 222, 255], TIEF = am(3.6, -6.5, -1.5), OBEN = am(3.6, -2.5, -1.5), SPIEGEL = am(3.6, -2, -1.5);
+const NASS = [176, 222, 255], TIEF = am(3.6, -4.95, -1.5), OBEN = am(3.6, -2.5, -1.5), SPIEGEL = am(3.6, -2, -1.5);
 const GELOEST = { peaceful: true, done: 'spiegelsee/waechter' };
 
 export default {

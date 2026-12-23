@@ -8,16 +8,17 @@ const bei = (x, y, z) => ['schleuse-west', [x, y, z]];                     // He
 const TOR = bei(6, 1, 2), AUSLASS = bei(9, -1.6, 2.8);
 const dorf = (x, y, z) => ['waechter', [x, y, z]];
 
-// Auslauf unter der Mauer: So weit trägt das Spiel das Wasser aus der Öffnung (sim/water.js), sechs Zellen im Umkreis. Ein Pfahl steht im Weg.
+// Auslauf unter der Mauer: So weit trägt das Spiel das Wasser aus der Öffnung (sim/water.js), sechs Zellen im Umkreis. Pfähle und Selbstgebautes bleiben stehen.
 const [ox, oy, oz] = SPIEGELSEE_GATE_OFFSETS.find((c) => c[1] < 0);
 const STROM = [];
-for (let weit = 0; weit <= 5; weit += 1) for (let x = -weit; x <= weit; x += 1) if (!(x === -2 && weit === 4)) STROM.push([ox + x, oy, oz + 1 + weit - Math.abs(x)]);
+for (let weit = 0; weit <= 5; weit += 1) for (let x = -weit; x <= weit; x += 1) STROM.push([ox + x, oy, oz + 1 + weit - Math.abs(x)]);
 
 export default {
-  id: 'spiegelsee.schleuse', name: 'Die Schleuse', place: 'spiegelsee', after: { chapter: 'spiegelsee', step: 'schleuse' }, start: 'blende', end: 'blende', alone: true,
-  cast: { ich: { at: 'schleuse-west', face: bei(-1, 0, 1), gesture: 'carry' }, du: { at: 'schleuse-ost', face: bei(13, 0, 1), gesture: 'carry' } },
+  id: 'spiegelsee.schleuse', name: 'Die Schleuse', place: 'spiegelsee', after: { chapter: 'spiegelsee', step: 'schleuse' }, start: 'blende', end: 'blende', alone: true, swap: true,
+  cast: { ich: { at: 'schleuse-west', face: bei(-1, 0, 1), gesture: 'carry' }, du: { at: 'schleuse-ost', face: bei(13, 0, 1), gesture: 'carry' },
+    schleusenwaechter: { at: 'waechter', hidden: true } },                 // im Spiel wartet er schon auf dem Steg, im Bild kommt er erst mit S14
   sky: { hour: 19 }, weather: 'sun', music: 'spiegelsee',
-  blocks: { schuetz: { at: 'schleuse-west', cells: SPIEGELSEE_GATE_OFFSETS.map((c) => [...c]), show: SPIEGELSEE_GATE_BLOCK }, strom: { at: 'schleuse-west', cells: STROM, show: 'block.air' } },
+  blocks: { schuetz: { at: 'schleuse-west', cells: SPIEGELSEE_GATE_OFFSETS.map((c) => [...c]), show: SPIEGELSEE_GATE_BLOCK, only: 'block.air' }, strom: { at: 'schleuse-west', cells: STROM, show: 'block.air', only: 'block.air' } },
   beats: [
     // Eine links, eine rechts, dazwischen das geschlossene Schütz
     { camera: [{ shot: 'fahrt', from: bei(6, 6.5, -13), to: bei(6, 4.8, -10), look: bei(6, 0.6, 1), time: 3.4 }, { shot: 'fest', at: bei(2.6, 1.9, -2.6), look: 'ich', time: 1.5 }, { shot: 'fest', at: bei(9.4, 1.9, -2.6), look: 'du', time: 1.5 }],
