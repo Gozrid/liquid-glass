@@ -7,6 +7,7 @@
 export { default as gabe } from './gabe.js';
 export { default as gebiet } from './gebiet.js';
 export { default as umarmung } from './umarmung.js';
+export { default as absturz } from './absturz.js';
 
 // C · Altwald
 

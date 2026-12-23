@@ -15,6 +15,7 @@
 //                 Treppe von Norden des Sturmplatzes (z −45…−48), davor Sturmwand B bei z −45.
 //
 // Exporte: default (der Ort) · HIMMELSINSELN_ORIGIN · BALLOON_REPAIR (Lücken und Risse relativ zu korb-tal) ·
+//   VALLEY_BALLOON_GONE (Ballonwiese ohne Ballon) ·
 //   STORM_WALL_A (relativ zu harfe-nord) · STORM_WALL_B (relativ zu waechter) · CROWN_LEAVES (relativ zu herz) · BASKET
 //   (Korbzellen relativ zum Korbanker, { min, max }).
 
@@ -96,6 +97,11 @@ export const BALLOON_REPAIR = Object.freeze({
   gaps: Object.freeze(GAPS.map((g) => Object.freeze([...g]))),
   tears: Object.freeze(TEARS.map((pos) => Object.freeze(worldToPlace(VALLEY_BASKET, pos)))),
 });
+
+/** Die Ballonwiese ohne den Ballon, relativ zu korb-tal: für Szenen, die vor seiner Reparatur spielen (blocks, [x, y, z, 'block.id']). */
+export const VALLEY_BALLOON_GONE = Object.freeze([...grid].filter(([, id]) => id === 'block.basket' || id === 'block.envelope').map(([key]) => key.split(',').map(Number))
+  .concat([[-2, -2], [2, -2], [-2, 2], [2, 2]].flatMap(([dx, dz]) => [21, 22, 23].map((y) => [VALLEY_BASKET[0] + dx, y, VALLEY_BASKET[2] + dz])))
+  .map((pos) => Object.freeze([...worldToPlace(VALLEY_BASKET, pos), pos[1] === 19 ? 'block.grass' : 'block.air'])));
 
 // ---------- Inseln ----------
 /** Schwebende Insel: Oberfläche auf top, Kegel aus Himmelsstein darunter, Wolkensaum am Rand. */
