@@ -114,8 +114,21 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen.
 | [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü) | bestätigt: allgemeiner Text für `locked` in `ui/hud.js:136` |
 | [GESCH-15](geschichte/BERICHT.md#gesch-15--unter-verlauf-und-wo-waren-wir-steht-das-wort-null) | bestätigt: `replaceChildren` erhält `null`, solange der Abspann nicht gelaufen ist (`ui/journal.js`) |
 | [SP1-26](spiel-1/BERICHT.md#sp1-26--das-herz-der-krone-ist-ein-holzklotz-den-man-abbauen-kann-und-der-wegweiser-zeigt-daneben) | offene Frage geklärt, keine Blockade: Der Faden leuchtet 2,5 Blöcke weit (`content/thread.js`). Fehlt der oberste Stamm am Herz, reicht ein Treffer auf den Stamm darunter, und ein neu gesetzter Block hilft immer. Am Code gelesen, nicht gespielt |
+| [NETZ-02](netz/BERICHT.md#netz-02--wechselt-die-gastgeberin-den-tab-friert-die-welt-des-gasts-ohne-hinweis-ein) | am Code bestätigt: Die Uhr der Gastgeberin läuft nur in der Bildschleife (`play.js:1213`), im verdeckten Tab steht sie. Der Verbindungstakt läuft getrennt davon weiter |
+| [SPEI-01](speicher/BERICHT.md#spei-01--trennt-der-browser-die-datenbank-sichert-das-gerät-bis-zum-neuladen-nichts-mehr-und-die-weltliste-verschwindet) | am Code bestätigt: Nach `onclose` lehnt `save/db.js` jede Transaktion ab, `session.js` öffnet nur bei einem Fassungswechsel neu |
+| [BED-01](bedienung/BERICHT.md#bed-01--nach-dem-drehen-des-ipads-liegen-abbauen-setzen-springen-und-menü-außerhalb-des-bildes) | am Code bestätigt: `onViewport` in `wm.js` verschiebt Fenster, ändert aber Breite und Höhe nicht |
+| [BED-02](bedienung/BERICHT.md#bed-02--am-computer-gehen-klicks-in-tafeln-verloren-während-die-andere-läuft-oder-baut) | am Code bestätigt: Das offene Tagebuch wird alle zehn Bilder mit `replaceChildren` neu gebaut (`play.js:1349`, `ui/journal.js:797`) |
+| [BED-05](bedienung/BERICHT.md#bed-05--testwelt-im-baumeister-wirft-ungesicherte-änderungen-ohne-warnung-weg) | am Code bestätigt: `testWorld()` fragt nicht nach ungesicherten Änderungen |
+| [WELT-01](welt/BERICHT.md#welt-01--wer-vom-steg-im-spiegelsee-oder-vom-bohlenweg-im-moor-fällt-kommt-nicht-mehr-heraus) | am Code bestätigt: `sim/movement.js` kennt kein Wasser. Die Absturzstellen selbst sind nur vom Prüfer nachgestellt |
+| [WELT-03](welt/BERICHT.md#welt-03--wächterkämpfe-sind-nach-zwei-klicks-vorbei-ohne-gegenwehr) | bestätigt: `hits: 2` in vier Kapiteln, `hits: 4` im Finale, keine Gegenwehr in `sim/encounters.js` |
+| [GESCH-02](geschichte/BERICHT.md#gesch-02--auflösung-und-wegweiser-am-ende-jedes-kapitels-erscheinen-nicht-auf-dem-spielbildschirm) | bestätigt für die Gaben: Nur der Formstab löst eine Meldung aus (`play.js:308`) |
+| [GESCH-04](geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz) | am Code bestätigt: Nach dem Auftrag kommt an normalen Tagen immer `quest.done` (`sim/village.js:363`) |
+| [BILD-01](bild-ton/BERICHT.md#bild-01-nach-einer-unterbrechung-bleibt-der-ton-stumm-bis-die-welt-neu-geöffnet-wird) | am Code bestätigt: `wake()` läuft nur einmal, danach setzt nichts den Tonkontext fort |
+| [BILD-02](bild-ton/BERICHT.md#bild-02-beim-betreten-eines-gebiets-steht-das-bild-mehrmals-gut-eine-halbe-sekunde) | am Code bestätigt: `bufferOf` rechnet neue Töne sofort im Hauptfaden. Die Dauer ist nur vom Prüfer gemessen |
+| [SP1-22](spiel-1/BERICHT.md#sp1-22--ballonfahrt-und-lichtstrom-die-beiden-höhepunkte-des-finales-sieht-man-nicht) | am Code bestätigt: Der Abspann öffnet mit Beginn des Schritts (`play.js:1346`) |
+| [SP2-05](spiel-2/BERICHT.md#sp2-05--ein-gekauftes-tier-lässt-sich-ohne-vorwissen-nicht-einsetzen) | am Code bestätigt: Ein Tier lässt sich nur am Trog einsetzen, auf Gras heißt „Benutzen“ immer Hacken (`hof.js:114-122`) |
 
-Die übrigen kritischen und hohen Befunde folgen, wenn alle Berichte vorliegen. Bis dahin gilt die Belegstufe aus dem jeweiligen Bereichsbericht.
+Die übrigen hohen Befunde hat die Leitung nicht einzeln nachgeprüft. Für sie gilt die Belegstufe aus dem Bereichsbericht. Bei der Gegenprüfung des Korrekturplans wurden alle bis dahin vorliegenden hohen Befunde noch einmal mit ihrer Lösung verglichen.
 
 ## Nicht geprüft
 
