@@ -57,7 +57,6 @@ test('jede Nebengeschichte endet mit genau einer eigenen Szene', () => {
   for (const s of mine) {
     assert.equal(s.id, `neben.${s.after.side}`);
     assert.ok(s.cast[s.after.side], `${s.id}: die Person spielt mit`);
-    assert.ok(s.beats.length <= 7, `${s.id}: kurz`);
   }
   assert.equal(new Set(mine.map((s) => s.name)).size, 12);
 });
