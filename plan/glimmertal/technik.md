@@ -1728,7 +1728,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 | `brot`, `karte` | `karte` rollt sich auf, `mode: 'gerollt'` bleibt zu, `'oben'` entrollt ein zweites Blatt nach oben mit den Himmelsinseln |
 | `glocke` | `mode: 'laeuten'` |
 | `tafel` | `mode: 'stein'` für eine Steintafel, `'wand'` hängt ohne Pfosten an einer Wand |
-| `vogel`, `fisch` | `count`, `radius`, Vögel mit `mode: 'sitzen'`, Fische mit `mode: 'springen'` |
+| `vogel`, `fisch` | `count`, `radius`, Vögel mit `mode: 'sitzen'` (einzelne blicken nach `yaw`), Fische mit `mode: 'springen'` |
 | `drachen` | Drachen mit Schweif, `mode: 'liegen'` flach im Gras, mit `tie` an der Hand |
 | `angel` | Rute in Richtung `yaw`, `tie` ist der Schwimmer, `mode: 'zucken'` zieht `count`-mal |
 | `wagen` | Planwagen, Deichsel nach vorn (−z), die Räder drehen sich mit dem Weg. `glow` über 0 hängt eine Laterne an den Bug |
