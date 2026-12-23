@@ -26,6 +26,7 @@ export { default as finaleWindharfen } from './finale-windharfen.js';
 export { default as finaleSturmwaechter } from './finale-sturmwaechter.js';
 export { default as finaleVersoehnung } from './finale-versoehnung.js';
 export { default as finaleStein } from './finale-stein.js';
+export { default as finaleTal } from './finale-tal.js';
 
 // H · Feste im Jahr danach
 

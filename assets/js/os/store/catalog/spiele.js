@@ -129,6 +129,7 @@ export default [
         'glimmer/content/scenes/finale-sturmwaechter.js',
         'glimmer/content/scenes/finale-versoehnung.js',
         'glimmer/content/scenes/finale-stein.js',
+        'glimmer/content/scenes/finale-tal.js',
 
       // Szenen H · Feste im Jahr danach
 
