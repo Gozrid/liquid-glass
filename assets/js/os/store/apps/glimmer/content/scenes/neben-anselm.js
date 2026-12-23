@@ -12,7 +12,7 @@ export default {
   blocks: { stock: { at: 'work.anselm', cells: [[1, 0, 1, 'block.hive']] } },
   props: { schwarm: { kind: 'biene', mode: 'traube', at: AST, count: 90, radius: 0.3 } },
   beats: [
-    { say: 'anselm', text: 'Langsam. Noch langsamer. So, als hättet ihr heute gar nichts mehr vor.', camera: { shot: 'fahrt', from: at(1.3, 2.2, 2.3), to: at(1.1, 2.1, 1.8), look: at(-0.2, 1.7, -1.6), time: 6, ease: 'gleich' },
+    { say: 'anselm', text: 'Langsam. Noch langsamer. So, als hättet ihr heute gar nichts mehr vor.', camera: { shot: 'fahrt', from: at(1.3, 2.2, 2.3), to: at(1.1, 2.1, 1.8), look: at(-0.2, 1.42, -1.6), time: 6, ease: 'gleich' },
       move: { ich: { to: at(1.1, 0, -2.5), speed: 0.3 }, du: { to: at(2.1, 0, -1.9), speed: 0.3 } }, sound: { name: 'hive.collect', start: 0.6, gain: 0.5 } },
     // Eine Biene sieht nach
     { say: 'anselm', text: 'Stillhalten. Die schaut nur nach, ob ihr Blumen seid.', camera: { shot: 'nah', on: 'ich' }, face: { ich: at(1.8, 0, 1), du: 'ich' }, props: { eine: { kind: 'biene', count: 1, radius: 0.6, size: 1.9, at: ['ich', [0.25, 1.75, 0.35]] } }, sound: { name: 'hive.collect', start: 0.3, gain: 0.35 } },
