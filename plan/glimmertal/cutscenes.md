@@ -18,7 +18,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **D · Spiegelsee** | drei Szenen | B | offen |
 | **E · Kammgebirge** | drei Szenen | B | läuft |
 | **F · Dämmermoor** | zwei Szenen | B | offen |
-| **G · Finale** | sechs Szenen | B | offen |
+| **G · Finale** | sechs Szenen | B | läuft |
 | **H · Feste** | vier Szenen | B | läuft |
 | **I · Nebengeschichten** | zwölf Szenen | B | läuft |
 | **J · Gesamtabnahme** | ein ganzer Durchlauf zu zweit | C bis I | offen |
