@@ -30,6 +30,16 @@ Anlass (23.12.2026): Der Nutzer lässt [cutscenes.md](../../cutscenes.md) komple
 - **B bis I** schreiben Szenen unter `content/scenes/`, ihre Anmeldung, den `parts`-Eintrag und ihre Prüfungen. Fehlt dem System etwas oder hat es einen Fehler, behebst du das dort selbst: klein, allgemein, rückwärtsverträglich, in einem eigenen Commit und mit einer Prüfung. Eine Szene bekommt keinen Sonderweg im System.
 - Kapitelregeln und Spielstand bleiben unverändert (Grundregel 3).
 
+## Verhältnis zum Korrekturplan
+
+[korrekturen.md](../../korrekturen.md) enthält Lösungen aus dem Review. Der Nutzer hat sie noch nicht freigegeben, umgesetzt ist nichts. Deshalb gilt für alle Stufen:
+
+- **Maßgeblich ist das Spiel, wie es auf `glimmer/cutscenes` läuft**, mit seinen heutigen Kapitelschritten, Ankern, Rätseln und Antworten. Setze keine Einträge aus dem Korrekturplan um: keine neuen Rätsel (G2), keine neue Prologfolge (G6), keine dritten Antworten oder Regeländerungen (G10), kein Brunnen in der Welt (G15), kein Herzblock (G17), kein Stamm (P2).
+- **Texte aus G3** sind ein guter Vorschlag für S05 bis S24. Nimm sie als Ausgangspunkt, soweit sie zum heutigen Spiel und zur Person passen, und kürze oder ändere sie, wo die Szene es braucht. Jede Szene erklärt höchstens eine neue Sache.
+- **Reaktionen aus G10** passen zu Entscheidungen in der Szene (S14 und weitere), aber nur für Antworten, die es heute schon gibt.
+- **Szenen, die spätere Korrekturen überstehen:** Orte über Anker statt über feste Zellen. S06 und S07 setzen einander nicht voraus, ihre Reihenfolge könnte sich ändern. S16 und S21 nennen das Rätsel nicht im Einzelnen.
+- **Brunnen (S26, S32):** Auf dem Marktplatz steht heute keiner. Spielt auf der Platzmitte und erwähnt ihn nicht, oder zeigt Schmuck nur im Bild. Die Abweichung vom Plan kommt in den Bericht.
+
 ## Abhaken
 
 - Die Haken stehen auf `main`, denn dort liest der Nutzer den Plan. Bearbeite dafür nur `plan/glimmertal/cutscenes.md` im Hauptcheckout und committe genau diese Datei: `git commit -m "…" -- plan/glimmertal/cutscenes.md`. Auf den Arbeitszweigen bleibt die Datei unberührt, sonst gibt es Konflikte.
