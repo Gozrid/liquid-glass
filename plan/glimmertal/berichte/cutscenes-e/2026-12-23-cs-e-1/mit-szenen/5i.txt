@@ -1,0 +1,27 @@
+OK   0.8-Hof migriert im Store; alter Prolog, Altwald und Gaben sind auf beiden Profilen erhalten
+     5i-2026-12-23-cs-e-1-a: Szene spiegelsee.ankunft
+     5i-2026-12-23-cs-e-1-b: Szene spiegelsee.ankunft
+     5i-2026-12-23-cs-e-1-a: Szene spiegelsee.gabe
+     5i-2026-12-23-cs-e-1-b: Szene spiegelsee.gabe
+OK   spiegelsee · beide Stationen, Gatter, friedlicher Wächter und gemeinsame Gabe
+     5i-2026-12-23-cs-e-1-a: Szene kammgebirge.ankunft
+     5i-2026-12-23-cs-e-1-b: Szene kammgebirge.ankunft
+     5i-2026-12-23-cs-e-1-a: Szene kammgebirge.tiefmine
+     5i-2026-12-23-cs-e-1-b: Szene kammgebirge.tiefmine
+     5i-2026-12-23-cs-e-1-a: Szene kammgebirge.gatter
+     5i-2026-12-23-cs-e-1-b: Szene kammgebirge.gatter
+     5i-2026-12-23-cs-e-1-a: Szene kammgebirge.herz
+     5i-2026-12-23-cs-e-1-b: Szene kammgebirge.herz
+     5i-2026-12-23-cs-e-1-a: Szene kammgebirge.gabe
+     5i-2026-12-23-cs-e-1-b: Szene kammgebirge.gabe
+OK   kammgebirge · beide Stationen, Gatter, friedlicher Wächter und gemeinsame Gabe
+     5i-2026-12-23-cs-e-1-a: Szene daemmermoor.ankunft
+     5i-2026-12-23-cs-e-1-b: Szene daemmermoor.ankunft
+     5i-2026-12-23-cs-e-1-a: Szene daemmermoor.gabe
+     5i-2026-12-23-cs-e-1-b: Szene daemmermoor.gabe
+OK   daemmermoor · beide Stationen, Gatter, friedlicher Wächter und gemeinsame Gabe
+OK   Wasserform, Steinruf und Lichtsaat verändern je eine Hofzelle auf beiden Profilen
+OK   Rollenwechsel, Kapitelfortschritt und Hofänderungen bleiben erhalten
+OK   Wasserform, Steinruf und Lichtsaat wirken nach Rollenwechsel erneut auf je einer Hofzelle
+Konsole: nichts Unerwartetes
+== 7 bestanden, 0 fehlgeschlagen

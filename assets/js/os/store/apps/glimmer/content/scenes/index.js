@@ -21,7 +21,9 @@ export { default as altwaldVogelrufe } from './altwald-vogelrufe.js';
 // D · Spiegelsee
 
 // E · Kammgebirge
-export { default as tiefmine } from './tiefmine.js';
+export { default as kammgebirgeTiefmine } from './kammgebirge-tiefmine.js';
+export { default as kammgebirgeGatter } from './kammgebirge-gatter.js';
+export { default as kammgebirgeHerz } from './kammgebirge-herz.js';
 
 // F · Dämmermoor
 
@@ -34,6 +36,10 @@ export { default as finaleStein } from './finale-stein.js';
 export { default as finaleTal } from './finale-tal.js';
 
 // H · Feste im Jahr danach
+export { default as festFruehling } from './fest-fruehling.js';
+export { default as festSommer } from './fest-sommer.js';
+export { default as festHerbst } from './fest-herbst.js';
+export { default as festWinter } from './fest-winter.js';
 
 // I · Nebengeschichten der Bewohner
 export { default as nebenHedda } from './neben-hedda.js';

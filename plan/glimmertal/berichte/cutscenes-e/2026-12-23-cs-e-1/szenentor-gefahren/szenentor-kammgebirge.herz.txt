@@ -1,0 +1,15 @@
+OK   kammgebirge.herz · beginnt auf beiden Geräten von selbst — ""
+OK   kammgebirge.herz · HUD ist ausgeblendet
+OK   kammgebirge.herz · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   kammgebirge.herz · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5,6],"B":[0,1,2,3,4,5,6]}
+OK   kammgebirge.herz · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   kammgebirge.herz · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"gespielt"}}
+OK   kammgebirge.herz · beide kommen ins Spiel zurück
+OK   kammgebirge.herz · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   kammgebirge.herz · Kapitel läuft weiter: beide zeigen denselben Schritt — gabe
+OK   kammgebirge.herz · beide Geräte tragen denselben Stand
+     kammgebirge.herz: 31 s, 14 Bilder, Bögen in .lokal/szenen/2026-12-23-22-08-53/kammgebirge.herz
+Konsole: nichts Unerwartetes
+== 10 bestanden, 0 fehlgeschlagen
+     Dauer 38 s
