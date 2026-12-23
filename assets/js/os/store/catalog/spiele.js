@@ -116,6 +116,7 @@ export default [
       'glimmer/content/scenes/absturz.js', 'glimmer/content/scenes/empfang.js', 'glimmer/content/scenes/glimmstein.js', 'glimmer/content/scenes/lindhain.js',
 
       // Szenen C · Altwald
+      'glimmer/content/scenes/altwald-stille.js', 'glimmer/content/scenes/altwald-bruecke.js', 'glimmer/content/scenes/altwald-erwachen.js', 'glimmer/content/scenes/altwald-vogelrufe.js',
 
       // Szenen D · Spiegelsee
 

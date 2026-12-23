@@ -13,6 +13,10 @@ export { default as glimmstein } from './glimmstein.js';
 export { default as lindhain } from './lindhain.js';
 
 // C · Altwald
+export { default as altwaldStille } from './altwald-stille.js';
+export { default as altwaldBruecke } from './altwald-bruecke.js';
+export { default as altwaldErwachen } from './altwald-erwachen.js';
+export { default as altwaldVogelrufe } from './altwald-vogelrufe.js';
 
 // D · Spiegelsee
 

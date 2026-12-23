@@ -239,9 +239,9 @@ function birds(prop, time) {
     // ohne eigenen Weg kreist der Schwarm, mit Weg hält er seine Form
     const turnA = moving || sitting ? a : a + w * 1.1;
     const x = Math.cos(turnA) * d, z = Math.sin(turnA) * d, y = sitting ? 0 : (spread(i, 3) - 0.5) * r * 0.7 + 0.15 * Math.sin(time * 2 + i);
-    const yaw = moving ? head + 0.1 * Math.sin(time + i) : sitting ? a : -turnA + Math.PI;
+    const yaw = moving ? head + 0.1 * Math.sin(time + i) : sitting ? (n > 1 ? a : prop.yaw ?? 0) : -turnA + Math.PI;
     const flap = 0.75 * Math.sin(time * 11 + i * 1.7);
-    const root = chain(translate(prop.pos[0] + x, prop.pos[1] + y, prop.pos[2] + z), rotY(yaw), scale(s, s, s));
+    const root = chain(translate(prop.pos[0] + x, prop.pos[1] + y, prop.pos[2] + z), rotY(yaw), ...(sitting ? [rotX(0.32), translate(0, 0.04, 0)] : []), scale(s, s, s));
     const box = (m, size, color) => parts.push({ m: chain(root, m, scale(...size)), color, glow: 0 });
     box(translate(0, 0.08, 0), [0.13, 0.12, 0.3], c);
     box(translate(0, 0.15, -0.18), [0.11, 0.11, 0.11], shade(c, 1.15));
