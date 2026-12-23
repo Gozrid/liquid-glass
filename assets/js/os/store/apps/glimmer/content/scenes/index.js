@@ -19,6 +19,8 @@ export { default as lindhain } from './lindhain.js';
 // E · Kammgebirge
 
 // F · Dämmermoor
+export { default as daemmermoorRufe } from './daemmermoor-rufe.js';
+export { default as daemmermoorHeimweg } from './daemmermoor-heimweg.js';
 
 // G · Finale
 

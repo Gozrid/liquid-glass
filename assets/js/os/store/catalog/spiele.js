@@ -122,6 +122,7 @@ export default [
       // Szenen E · Kammgebirge
 
       // Szenen F · Dämmermoor
+      'glimmer/content/scenes/daemmermoor-rufe.js', 'glimmer/content/scenes/daemmermoor-heimweg.js',
 
       // Szenen G · Finale
 

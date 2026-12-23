@@ -296,7 +296,7 @@ function shades(prop, time, eye) {
     }
     const core = mix([0.78, 0.66, 1], CORE, k), pulse = 0.85 + 0.15 * Math.sin(t * 3);
     box(0, 0.52, 0, [0.2, 0.2, 0.2], core, { glow: 1, alpha: 0.5 + 0.45 * k, add: true });
-    if (k > 0) for (const [w, al] of [[0.42, 0.35], [0.9, 0.12]]) parts.push({ m: chain(root, translate(0, 0.52, 0), rotY(t * 0.5 + w), rotX(0.6), scale(w, w, w)), color: HALO, glow: 1, alpha: al * k * pulse, add: true });
+    if (k > 0) for (const [w, al] of [[0.36, 0.3], [0.6, 0.12], [0.9, 0.06]]) parts.push({ m: chain(root, translate(0, 0.52, 0), rotY(t * 0.5 + w * 7), rotX(0.62), rotZ(0.78 + w), scale(w, w, w)), color: HALO, glow: 1, alpha: al * k * pulse, add: true });
   }
   return parts;
 }

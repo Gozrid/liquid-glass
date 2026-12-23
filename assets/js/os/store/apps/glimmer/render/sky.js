@@ -77,8 +77,9 @@ export function skyAt(minute) {
 
 // ---------- Wetter (technik.md 11.9) ----------
 // WEATHER_KINDS = ['sun', 'rain', 'storm', 'snow', 'fog']
-// weatherLook(weather, { time = 0, fogFar = 112 }) → { kind, strength, grey, dim, far, near, fogMax, flash, rain, snow }
+// weatherLook(weather, { time = 0, fogFar = 112 }) → { kind, strength, grey, dim, far, near, fogMax, even, flash, rain, snow }
 //   weather  { kind, strength: 0…1 } aus draw; fehlt es oder ist die Art unbekannt: Sonne (wie bisher)
+//            Nebel in Szenen bis 2: even 0…1 nimmt dem Dunst die dunklen Stellen unter Dächern und Laub
 //   grey     0…1 wie stark Himmel und Dunst zur gleich hellen Graufarbe gehen (bedeckt), Sonne, Mond und Sterne verblassen mit
 //   dim      Faktor auf das Himmelslicht (Regen 0,82, Gewitter 0,7 bei voller Stärke): das Licht aus sky bleibt maßgeblich
 //   far, near, fogMax   Dunst: Nebel rückt bis 34 Blöcke heran (ab 4 Blöcken), Regen und Schnee auf gut die Hälfte bis zwei Drittel
@@ -100,16 +101,16 @@ export function flashAt(t) {
 export function weatherLook(weather, { time = 0, fogFar = 112 } = {}) {
   const kind = WEATHER_KINDS.includes(weather?.kind) ? weather.kind : 'sun';
   const s = kind === 'sun' ? 0 : Number.isFinite(weather?.strength) ? Math.max(0, Math.min(1, weather.strength)) : 1;
-  const base = { kind, strength: s, grey: 0, dim: 1, far: fogFar, near: fogFar * 0.45, fogMax: 0.92, flash: 0, rain: 0, snow: 0 };
+  const base = { kind, strength: s, grey: 0, dim: 1, far: fogFar, near: fogFar * 0.45, fogMax: 0.92, even: 0, flash: 0, rain: 0, snow: 0 };
   const lerp2 = (a, b) => a + (b - a) * s;
   switch (kind) {
     case 'rain': return { ...base, grey: 0.55 * s, dim: lerp2(1, 0.82), far: lerp2(fogFar, fogFar * 0.6), near: lerp2(fogFar * 0.45, fogFar * 0.15), rain: Math.round(900 * s) };
     case 'storm': return { ...base, grey: 0.75 * s, dim: lerp2(1, 0.7), far: lerp2(fogFar, fogFar * 0.5), near: lerp2(fogFar * 0.45, fogFar * 0.1), rain: Math.round(1300 * s), flash: flashAt(time) * s };
     case 'snow': return { ...base, grey: 0.45 * s, dim: lerp2(1, 0.92), far: lerp2(fogFar, fogFar * 0.6), near: lerp2(fogFar * 0.45, fogFar * 0.12), snow: Math.round(900 * s) };
     case 'fog': {
-      // über 1 (nur Szenen): so dicht, dass nach wenigen Blöcken nur Umrisse bleiben
+      // über 1 (nur Szenen): eine helle, gleichmäßige Wand, vor der Figuren und Blöcke dunkle Umrisse werden
       const thick = Math.max(0, Math.min(1, (weather.strength ?? 1) - 1));
-      return { ...base, grey: 0.7 * s, dim: lerp2(1, 0.9), far: lerp2(fogFar, 34) - 20 * thick, near: lerp2(fogFar * 0.45, 4) - 3 * thick, fogMax: lerp2(0.92, 1) };
+      return { ...base, grey: 0.7 * s, dim: lerp2(1, 0.9) * (1 - 0.55 * thick), far: lerp2(fogFar, 34) - 20 * thick, near: lerp2(fogFar * 0.45, 4) - 3 * thick, fogMax: lerp2(0.92, 1), even: thick };
     }
     default: return base;
   }

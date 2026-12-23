@@ -36,7 +36,8 @@ test('Nebel bis Stärke 2 rückt näher, bis 1 bleibt er wie im Spiel, anderes W
   assert.deepEqual(codes(sceneOf({}, { weather: { kind: 'fog', strength: 2.1 } })), [['weather.strength', 'bad_number']]);
   assert.deepEqual(codes(sceneOf({}, { weather: { kind: 'rain', strength: 1.5 } })), [['weather.strength', 'bad_number']]);
   const [one, mid, two] = [1, 1.5, 2].map((strength) => weatherLook({ kind: 'fog', strength }));
-  assert.deepEqual([one.near, one.far], [4, 34]);
+  assert.deepEqual([one.near, one.far, one.even], [4, 34, 0]);
+  assert.ok(two.even === 1 && two.dim < one.dim * 0.6, 'dunkle Umrisse vor gleichmäßig hellem Nebel');
   assert.ok(two.far < mid.far && mid.far < one.far && two.near > 0 && two.near < two.far);
   assert.deepEqual(weatherLook({ kind: 'rain', strength: 2 }), weatherLook({ kind: 'rain', strength: 1 }));
 });
@@ -45,7 +46,7 @@ test('Schatten: erst dunkel mit Augen, mit mode leuchten steigt jeder als Licht 
   assert.ok(SCENE_PROPS.includes('schatten'));
   const at = (more) => sceneParts({ id: 's', kind: 'schatten', pos: [1, 2, 3], yaw: 0, age: 0, count: 3, ...more }, { time: 2, eye: [0, 3, 0] });
   const dark = at({}), light = at({ mode: 'leuchten', age: 9 }), solid = (parts) => parts.filter((q) => !q.add);
-  assert.ok(solid(dark).length >= 15 && solid(light).length === 0 && light.length === 9);
+  assert.ok(solid(dark).length >= 15 && solid(light).length === 0 && light.length === 12);
   assert.equal(solid(at({ mode: 'leuchten', age: 0 })).length, solid(dark).length, 'beginnt als Schatten');
   const top = (parts) => Math.max(...parts.map((q) => q.m[13]));
   assert.ok(top(light) > top(dark) + 0.4);
