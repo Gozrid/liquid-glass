@@ -122,13 +122,14 @@ export default [
       'glimmer/content/scenes/spiegelsee-nachricht.js', 'glimmer/content/scenes/spiegelsee-schleuse.js', 'glimmer/content/scenes/spiegelsee-waechter.js',
 
       // Szenen E · Kammgebirge
-      'glimmer/content/scenes/tiefmine.js',
+      'glimmer/content/scenes/kammgebirge-tiefmine.js', 'glimmer/content/scenes/kammgebirge-gatter.js', 'glimmer/content/scenes/kammgebirge-herz.js',
 
       // Szenen F · Dämmermoor
 
       // Szenen G · Finale
 
       // Szenen H · Feste im Jahr danach
+      'glimmer/content/scenes/fest-fruehling.js', 'glimmer/content/scenes/fest-sommer.js', 'glimmer/content/scenes/fest-herbst.js', 'glimmer/content/scenes/fest-winter.js',
 
       // Szenen I · Nebengeschichten der Bewohner
       'glimmer/content/scenes/neben-hedda.js', 'glimmer/content/scenes/neben-ole.js', 'glimmer/content/scenes/neben-pim.js',
