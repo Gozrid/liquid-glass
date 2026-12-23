@@ -21,6 +21,7 @@ export { default as altwaldVogelrufe } from './altwald-vogelrufe.js';
 // D · Spiegelsee
 
 // E · Kammgebirge
+export { default as tiefmine } from './tiefmine.js';
 
 // F · Dämmermoor
 
@@ -29,3 +30,6 @@ export { default as altwaldVogelrufe } from './altwald-vogelrufe.js';
 // H · Feste im Jahr danach
 
 // I · Nebengeschichten der Bewohner
+export { default as nebenHedda } from './neben-hedda.js';
+export { default as nebenOle } from './neben-ole.js';
+export { default as nebenPim } from './neben-pim.js';

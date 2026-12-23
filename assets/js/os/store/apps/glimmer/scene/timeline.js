@@ -33,9 +33,13 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const listOf = (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
 const DEG = Math.PI / 180;
 const HOLD_FOREVER = 1e6;
-const PROP_KEEP = ['kind', 'size', 'mode', 'text', 'glow', 'count', 'radius', 'color', 'riders', 'turn', 'yaw'];
+const PROP_KEEP = ['kind', 'size', 'mode', 'text', 'glow', 'count', 'radius', 'color', 'riders', 'turn', 'yaw', 'tie'];
 /** Sekunden zum Lesen eines Texts in Szenen ohne Zustimmung. */
 export const readTime = (text) => Math.max(1.2, text.length * 0.035);
+
+const PARTNER = { ich: 'du', du: 'ich', eins: 'zwei', zwei: 'eins' };
+/** Dieselbe Szene mit vertauschten Spielfiguren, in Schlüsseln wie in Werten. */
+const mirrored = (v) => (typeof v === 'string' ? PARTNER[v] ?? v : Array.isArray(v) ? v.map(mirrored) : isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [PARTNER[k] ?? k, mirrored(x)])) : v);
 
 export function compileScene(scene, env) {
   const ids = Object.keys(scene.cast);
@@ -62,6 +66,15 @@ export function compileScene(scene, env) {
     if (typeof v === 'string') { const p = point(v, at); return [p[0], p[1] + (Object.hasOwn(scene.cast, v) ? heightOf(v) * 0.76 : 1), p[2]]; }
     if (Array.isArray(v) && !isVec(v[1])) { const all = v.map((x) => lookPoint(x, at)); return [0, 1, 2].map((i) => all.reduce((s, p) => s + p[i], 0) / all.length); }
     return point(v, at);
+  }
+
+  // swap: Wer im Spiel am Platz der anderen steht, spielt deren Rolle. Beide Geräte zeigen dann dieselbe Figur an derselben Station
+  if (scene.swap) {
+    const [a, b] = ids.filter((id) => PLAYERS.includes(id)), pa = a && env.start?.(a)?.pos, pb = b && env.start?.(b)?.pos;
+    if (pa && pb && scene.cast[a].at !== undefined && scene.cast[b].at !== undefined) {
+      const from = (id) => point(scene.cast[id].at, (x) => env.start(x)?.pos ?? pa), qa = from(a), qb = from(b), far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+      if (far(pa, qb) + far(pb, qa) + 0.5 < far(pa, qa) + far(pb, qb)) scene = mirrored(scene);
+    }
   }
 
   // ---------- Anfangsstand ----------
@@ -287,6 +300,7 @@ export function compileScene(scene, env) {
       blocks: Object.fromEntries(Object.entries(state.blocks).map(([id, s]) => [id, beat.builds[id] ? { from: beat.builds[id].to, to: beat.builds[id].to } : s])),
       props: Object.fromEntries(Object.entries(nowProps).map(([id, p]) => {
         const { motion: m, from, since, ...rest } = p;
+        if (Array.isArray(rest.glow)) rest.glow = rest.glow[1];
         if (p.kind === 'lichtstrom' && m) return [id, { ...rest, at: p.at, motion: { ...m, t0: m.t0 - T }, age0: (p.age0 ?? 0) + T - (since ?? 0) }];   // die Spur bleibt
         return [id, { ...rest, at: m ? m.to : p.at, age0: (p.age0 ?? 0) + T - (since ?? 0), spin0: (p.spin0 ?? 0) + (p.turn ?? 0) * T }];
       })),
@@ -308,6 +322,8 @@ export function compileScene(scene, env) {
 }
 
 const timeAt = (m, d) => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const k = (lo + hi) / 2; if (easeOf(m.ease, k) * m.path.length < d) lo = k; else hi = k; } return hi * m.time; };
+/** glow: [von, bis] gleitet über time des Gegenstands, sonst über den ganzen Abschnitt. */
+const glowAt = (beat, id, p, t) => { const o = beat.raw.props?.[id], t0 = o?.start ?? 0; return p.glow[0] + (p.glow[1] - p.glow[0]) * smooth((t - t0) / Math.max(0.01, o?.time ?? beat.motion)); };
 function orderCells(cells, order) {
   const list = cells.map((_, i) => i), mid = [0, 1, 2].map((a) => cells.reduce((s, c) => s + c.pos[a], 0) / Math.max(1, cells.length));
   const d = (i) => Math.hypot(...cells[i].pos.map((v, a) => v - mid[a]));
@@ -426,7 +442,7 @@ export function sceneAt(c, index, time, { aspect = 1.6, full = false } = {}) {
     if ((p.from ?? 0) > t) continue;
     const pos = c.propPos(p, t, at), m = p.motion, moving = !!m && t > m.t0 && t < m.t0 + m.time;
     const prev = moving ? c.propPos(p, Math.max(m.t0, t - 0.1), at) : pos;
-    props.push({ id, ...Object.fromEntries(Object.entries(p).filter(([key]) => PROP_KEEP.includes(key))), pos, age: (p.age0 ?? 0) + t - (p.since ?? 0), yaw: ((p.yaw ?? 0) + (p.spin0 ?? 0) + (p.turn ?? 0) * t) * DEG, vel: moving ? pos.map((v, i) => (v - prev[i]) / 0.1) : [0, 0, 0],
+    props.push({ id, ...Object.fromEntries(Object.entries(p).filter(([key]) => PROP_KEEP.includes(key))), ...(p.tie ? { tie: c.point(p.tie, at) } : {}), ...(Array.isArray(p.glow) ? { glow: glowAt(beat, id, p, t) } : {}), pos, age: (p.age0 ?? 0) + t - (p.since ?? 0), yaw: ((p.yaw ?? 0) + (p.spin0 ?? 0) + (p.turn ?? 0) * t) * DEG, vel: moving ? pos.map((v, i) => (v - prev[i]) / 0.1) : [0, 0, 0],
       ...(p.kind === 'lichtstrom' && m ? { pos: c.point(p.at, at), path: c.propPath(p, at).points, k: easeOf(m.ease, m.time > 0 ? (t - m.t0) / m.time : 1) } : {}) });
   }
   for (const p of beat.particles) {
