@@ -34,7 +34,7 @@ if args.phase in {'6', '7', '8'}:
 if args.phase in {'7', '8'}:
     gates.extend(['7t', '7w', '7k', '7f', '7n', '7b', '7m', '7a', '7u-editor', '7q'])
 if args.phase == '8':
-    gates.extend(['cs-system', 'cs-werkstatt', 'szene'])                # Cutscenes; szene spielt die Probeszenen
+    gates.extend(['cs-system', 'cs-werkstatt', 'cs-prolog', 'szene'])                # Cutscenes; szene spielt die Probeszenen
 selected = args.pruefungen or gates
 if args.lauf in {'.', '..'} or Path(args.lauf).name != args.lauf or any(g not in gates for g in selected):
     parser.error('Ungültige Laufkennung oder unbekannte Prüfung')
