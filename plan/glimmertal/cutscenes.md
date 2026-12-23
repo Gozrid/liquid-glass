@@ -12,7 +12,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 
 | Stufe | Inhalt | Braucht | Stand |
 |---|---|---|---|
-| **A · System** | A1 bis A9: alles, was Szenen brauchen | – | läuft |
+| **A · System** | A1 bis A9: alles, was Szenen brauchen | – | fertig · 23.12.2026 · c338e27 |
 | **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | offen |
 | **C · Altwald** | vier Szenen | B | offen |
 | **D · Spiegelsee** | drei Szenen | B | offen |
@@ -63,27 +63,27 @@ Ein Abschnitt (`beat`) endet, wenn alles darin fertig ist. Mit Text geht es weit
 
 Dateien: `scene/format.js`, `scene/timeline.js` · rein, ohne Browser prüfbar
 
-- [ ] Vertrag als Abschnitt 17 in `technik.md`: Format, Datensätze, Aktionen, Schnittstellen der Module
-- [ ] Szene prüfen: unbekannte Felder, Anker, Personen, Gesten, Klänge und zu lange Texte melden Stelle und Grund, wie bei `validateChapter`
-- [ ] `sceneAt`: Zustand zu jedem Zeitpunkt, vor- und rückwärts gleich
-- [ ] Weiche Übergänge (gleichmäßig, sanft an, sanft aus, sanft beides) und gleichzeitige Spuren in einem Abschnitt
-- [ ] Vorlagen: Eine Szene nimmt Werte entgegen, etwa welche Gabe oder welches Gebiet
-- [ ] Texte mit Anrede wie im Dorf (`addressText`), also mit den Namen beider Spielerinnen
+- [x] Vertrag als Abschnitt 17 in `technik.md`: Format, Datensätze, Aktionen, Schnittstellen der Module · 23.12.2026 · c338e27
+- [x] Szene prüfen: unbekannte Felder, Anker, Personen, Gesten, Klänge und zu lange Texte melden Stelle und Grund, wie bei `validateChapter` · 23.12.2026 · c338e27
+- [x] `sceneAt`: Zustand zu jedem Zeitpunkt, vor- und rückwärts gleich · 23.12.2026 · c338e27
+- [x] Weiche Übergänge (gleichmäßig, sanft an, sanft aus, sanft beides) und gleichzeitige Spuren in einem Abschnitt · 23.12.2026 · c338e27
+- [x] Vorlagen: Eine Szene nimmt Werte entgegen, etwa welche Gabe oder welches Gebiet · 23.12.2026 · c338e27
+- [x] Texte mit Anrede wie im Dorf (`addressText`), also mit den Namen beider Spielerinnen · 23.12.2026 · c338e27
 
 ## A2 · Kamera
 
 Dateien: `scene/shots.js` (rein), dazu `stage.js` und `render/camera.js`
 
-- [ ] `stage.js` nimmt eine fertige Kamera an (Auge, Blickrichtung, Bildwinkel). Der Renderer kann das schon.
-- [ ] Einstellungen: **fest**, **Fahrt**, **folgen**, **umkreisen**
-- [ ] Gesprächseinstellungen: **nah**, **über die Schulter**, **alle im Bild**. Abstand und Winkel ergeben sich aus den Figuren.
-- [ ] Zoom über den Bildwinkel, Wackeln, harter Schnitt und weicher Übergang
-- [ ] Blick auf Figur, Anker, Punkt oder die Mitte mehrerer Figuren
-- [ ] Freie Sicht: Verdeckt ein Block das Motiv, rückt die Kamera heran, wechselt die Seite oder steigt höher. Sie steckt nie in einem Block.
-- [ ] Hochformat und Querformat: Das Motiv bleibt auf Handy, Tablet und Computer im Bild
-- [ ] Umgebung vorab laden: Vor einem Schnitt an einen anderen Ort lädt die Fläche dessen Teilstücke, bis dahin bleibt die Blende zu
-- [ ] Ruckfreie Übergabe von der Spielkamera zur Szene und zurück
-- [ ] Weniger Bewegung (`prefers-reduced-motion`): kein Wackeln, Blenden statt schneller Fahrten
+- [x] `stage.js` nimmt eine fertige Kamera an (Auge, Blickrichtung, Bildwinkel). Der Renderer kann das schon. · 23.12.2026 · c338e27
+- [x] Einstellungen: **fest**, **Fahrt**, **folgen**, **umkreisen** · 23.12.2026 · c338e27
+- [x] Gesprächseinstellungen: **nah**, **über die Schulter**, **alle im Bild**. Abstand und Winkel ergeben sich aus den Figuren. · 23.12.2026 · c338e27
+- [x] Zoom über den Bildwinkel, Wackeln, harter Schnitt und weicher Übergang · 23.12.2026 · c338e27
+- [x] Blick auf Figur, Anker, Punkt oder die Mitte mehrerer Figuren · 23.12.2026 · c338e27
+- [x] Freie Sicht: Verdeckt ein Block das Motiv, rückt die Kamera heran, wechselt die Seite oder steigt höher. Sie steckt nie in einem Block. · 23.12.2026 · c338e27
+- [x] Hochformat und Querformat: Das Motiv bleibt auf Handy, Tablet und Computer im Bild · 23.12.2026 · c338e27
+- [x] Umgebung vorab laden: Vor einem Schnitt an einen anderen Ort lädt die Fläche dessen Teilstücke, bis dahin bleibt die Blende zu · 23.12.2026 · c338e27
+- [x] Ruckfreie Übergabe von der Spielkamera zur Szene und zurück · 23.12.2026 · c338e27
+- [x] Weniger Bewegung (`prefers-reduced-motion`): kein Wackeln, Blenden statt schneller Fahrten · 23.12.2026 · c338e27
 
 ## A3 · Stimmen und Klang
 
@@ -91,86 +91,86 @@ Dateien: `audio/voice.js`, `content/voices.js`, `vendor/klatt-syn.js`, dazu `aud
 
 Vorgabe ist die Klangart „Fließend“ mit `klatt-syn` und 15 % Rauschen, wie zuletzt in der Hörprobe.
 
-- [ ] Stimmen aus der Hörprobe ins Spiel übernehmen, Lizenztext von `klatt-syn` mitliefern, „keine Abhängigkeiten“ in README und Hauptplan anpassen
-- [ ] Eigene Stimme für alle zwölf Bewohner. Hedda, Brannik und Pim behalten die Werte der Hörprobe.
-- [ ] Stimmen für die fünf Wächter, tiefer und fremder
-- [ ] Text läuft im Takt mit, einmal Tippen zeigt sofort alles
-- [ ] Eigener Kanal, damit das Gebrabbel keine anderen Klänge verdrängt. Es startet nur bei neuem Text.
-- [ ] Dorf-Dialog spricht mit denselben Stimmen. Die andere Spielerin hört aus der Richtung des Gesprächs weiter das kurze „hm-hm“.
-- [ ] Regler „Stimmen“ im Spielmenü neben Klang und Musik, auch zum Abschalten
-- [ ] Vorhandene Klänge in Szenen, zu einem Zeitpunkt und an einem Ort
-- [ ] Musik je Szene: Stück wählen, leiser unter Sprache, Stille, zurück zur Musik des Orts
-- [ ] Neue Klänge für Szenen: Aufschlag des Ballons, zerspringender Stein, Glocke unter Wasser, Dorfglocke, Vogelrufe, rollender Fels, Sturm
+- [x] Stimmen aus der Hörprobe ins Spiel übernehmen, Lizenztext von `klatt-syn` mitliefern, „keine Abhängigkeiten“ in README und Hauptplan anpassen · 23.12.2026 · c338e27
+- [x] Eigene Stimme für alle zwölf Bewohner. Hedda, Brannik und Pim behalten die Werte der Hörprobe. · 23.12.2026 · c338e27
+- [x] Stimmen für die fünf Wächter, tiefer und fremder · 23.12.2026 · c338e27
+- [x] Text läuft im Takt mit, einmal Tippen zeigt sofort alles · 23.12.2026 · c338e27
+- [x] Eigener Kanal, damit das Gebrabbel keine anderen Klänge verdrängt. Es startet nur bei neuem Text. · 23.12.2026 · c338e27
+- [x] Dorf-Dialog spricht mit denselben Stimmen. Die andere Spielerin hört aus der Richtung des Gesprächs weiter das kurze „hm-hm“. · 23.12.2026 · c338e27
+- [x] Regler „Stimmen“ im Spielmenü neben Klang und Musik, auch zum Abschalten · 23.12.2026 · c338e27
+- [x] Vorhandene Klänge in Szenen, zu einem Zeitpunkt und an einem Ort · 23.12.2026 · c338e27
+- [x] Musik je Szene: Stück wählen, leiser unter Sprache, Stille, zurück zur Musik des Orts · 23.12.2026 · c338e27
+- [x] Neue Klänge für Szenen: Aufschlag des Ballons, zerspringender Stein, Glocke unter Wasser, Dorfglocke, Vogelrufe, rollender Fels, Sturm · 23.12.2026 · c338e27
 
 ## A4 · Bühne und Figuren
 
 Dateien: `scene/cast.js`, `ui/scene.js`, dazu `play.js`, `render/actors.js`, `ui/hud.js`
 
-- [ ] HUD ausblenden, Balken oben und unten, Auf- und Abblende, Ortsname
-- [ ] Textfeld mit Porträt und Namen, lesbar auf dem Handy, bedienbar mit Maus, Tastatur und Tippen
-- [ ] Figuren nur für das Bild versetzen: auftreten, gehen, stehen, sich zuwenden, verschwinden. Bewohner sind auch außerhalb ihres Tageswegs einsetzbar.
-- [ ] Laufwege über den Boden, ohne durch Wände zu gehen, mit Schrittgeräuschen
-- [ ] Gesten für alle Beteiligten, auch für Bewohner
-- [ ] Tageszeit und Wetter nur für die Szene
-- [ ] Blöcke nur im Bild anders zeigen: erst der alte Zustand, dann der neue nach und nach. Nötig für Brücke, Schleuse, Gatter, Sturmwand, Ballon und Krone.
-- [ ] Entscheidung in der Szene: Die Auswahl sendet die vorhandene Kapitelaktion, zum Beispiel die Antwort an einen Wächter
-- [ ] Faden, Leuchtpunkte und Lichter in der Szene
+- [x] HUD ausblenden, Balken oben und unten, Auf- und Abblende, Ortsname · 23.12.2026 · c338e27
+- [x] Textfeld mit Porträt und Namen, lesbar auf dem Handy, bedienbar mit Maus, Tastatur und Tippen · 23.12.2026 · c338e27
+- [x] Figuren nur für das Bild versetzen: auftreten, gehen, stehen, sich zuwenden, verschwinden. Bewohner sind auch außerhalb ihres Tageswegs einsetzbar. · 23.12.2026 · c338e27
+- [x] Laufwege über den Boden, ohne durch Wände zu gehen, mit Schrittgeräuschen · 23.12.2026 · c338e27
+- [x] Gesten für alle Beteiligten, auch für Bewohner · 23.12.2026 · c338e27
+- [x] Tageszeit und Wetter nur für die Szene · 23.12.2026 · c338e27
+- [x] Blöcke nur im Bild anders zeigen: erst der alte Zustand, dann der neue nach und nach. Nötig für Brücke, Schleuse, Gatter, Sturmwand, Ballon und Krone. · 23.12.2026 · c338e27
+- [x] Entscheidung in der Szene: Die Auswahl sendet die vorhandene Kapitelaktion, zum Beispiel die Antwort an einen Wächter · 23.12.2026 · c338e27
+- [x] Faden, Leuchtpunkte und Lichter in der Szene · 23.12.2026 · c338e27
 
 ## A5 · Abspielen zu zweit
 
 Dateien: `scene/player.js`, `sim/scenes.js`, dazu `play.js`, `session.js`, `net/protocol.js`, `versions.js`, `ui/journal.js`
 
-- [ ] Auslöser: Die Gastgeberin erkennt einen gerade erledigten Schritt und startet die Szene. Mehrere Szenen spielen nacheinander.
-- [ ] Datensatz mit laufender Szene, Abschnitt und Zustimmungen, dazu die Liste gesehener Szenen
-- [ ] Aktionen für Weiter und Überspringen. Es geht weiter, wenn beide zugestimmt haben, mit der Anzeige „wartet auf die andere“.
-- [ ] Teleport hinter der Schwarzblende, wenn jemand weit weg ist
-- [ ] Beide Geräte melden „Umgebung geladen“, erst dann öffnet sich die Blende
-- [ ] Die Spieluhr steht. Wesen, Hunger, Schlaf und Tageszeit laufen nicht weiter, die Verbindung bleibt wach.
-- [ ] Offene Fenster, gehaltene Fäden und laufende Eingaben sauber beenden und danach wieder freigeben
-- [ ] Verbindungsabbruch, Neuladen und Gastgeberwechsel: Es geht am Anfang des laufenden Abschnitts weiter
-- [ ] Eine fehlerhafte Szene beendet sich selbst mit einer Meldung im Protokoll, das Spiel läuft weiter
-- [ ] Allein in einer Welt genügt die eigene Zustimmung
-- [ ] Tagebuch: Seite „Szenen“, gesehene Szenen auf dem eigenen Gerät erneut abspielen
-- [ ] Neue Protokollfassung, bestehende Welten bleiben ladbar und spielen alte Szenen nicht nachträglich ab
+- [x] Auslöser: Die Gastgeberin erkennt einen gerade erledigten Schritt und startet die Szene. Mehrere Szenen spielen nacheinander. · 23.12.2026 · c338e27
+- [x] Datensatz mit laufender Szene, Abschnitt und Zustimmungen, dazu die Liste gesehener Szenen · 23.12.2026 · c338e27
+- [x] Aktionen für Weiter und Überspringen. Es geht weiter, wenn beide zugestimmt haben, mit der Anzeige „wartet auf die andere“. · 23.12.2026 · c338e27
+- [x] Teleport hinter der Schwarzblende, wenn jemand weit weg ist · 23.12.2026 · c338e27
+- [x] Beide Geräte melden „Umgebung geladen“, erst dann öffnet sich die Blende · 23.12.2026 · c338e27
+- [x] Die Spieluhr steht. Wesen, Hunger, Schlaf und Tageszeit laufen nicht weiter, die Verbindung bleibt wach. · 23.12.2026 · c338e27
+- [x] Offene Fenster, gehaltene Fäden und laufende Eingaben sauber beenden und danach wieder freigeben · 23.12.2026 · c338e27
+- [x] Verbindungsabbruch, Neuladen und Gastgeberwechsel: Es geht am Anfang des laufenden Abschnitts weiter · 23.12.2026 · c338e27
+- [x] Eine fehlerhafte Szene beendet sich selbst mit einer Meldung im Protokoll, das Spiel läuft weiter · 23.12.2026 · c338e27
+- [x] Allein in einer Welt genügt die eigene Zustimmung · 23.12.2026 · c338e27
+- [x] Tagebuch: Seite „Szenen“, gesehene Szenen auf dem eigenen Gerät erneut abspielen · 23.12.2026 · c338e27
+- [x] Neue Protokollfassung, bestehende Welten bleiben ladbar und spielen alte Szenen nicht nachträglich ab · 23.12.2026 · c338e27
 
 ## A6 · Zusätzliche Bausteine
 
 Dateien: `render/actors.js`, `render/props/…`, `content/gestures.js`
 
-- [ ] Ballon als bewegliches Modell: fliegen, trudeln, aufschlagen, beide im Korb
-- [ ] Neue Haltungen: nicken, Kopf schütteln, erschrecken, knien, zu zweit tragen, etwas hochhalten
-- [ ] Wächter bewegen sich: erwachen, sich aufrichten, sich beruhigen, sprechen
-- [ ] Teilchen: Glimmerfunken, Staub, Splitter, Wolken, Blütenblätter
-- [ ] Vögel und Fische als kleine Statisten
-- [ ] Lichtstrom, der an Wurzeln entlangläuft (Finale)
-- [ ] Gegenstände für Szenen: Glimmstein ganz und in Hälften, großes Brot, Glocke, Tafel, Karte, kleiner Ballon von Pim
+- [x] Ballon als bewegliches Modell: fliegen, trudeln, aufschlagen, beide im Korb · 23.12.2026 · c338e27
+- [x] Neue Haltungen: nicken, Kopf schütteln, erschrecken, knien, zu zweit tragen, etwas hochhalten · 23.12.2026 · c338e27
+- [x] Wächter bewegen sich: erwachen, sich aufrichten, sich beruhigen, sprechen · 23.12.2026 · c338e27
+- [x] Teilchen: Glimmerfunken, Staub, Splitter, Wolken, Blütenblätter · 23.12.2026 · c338e27
+- [x] Vögel und Fische als kleine Statisten · 23.12.2026 · c338e27
+- [x] Lichtstrom, der an Wurzeln entlangläuft (Finale) · 23.12.2026 · c338e27
+- [x] Gegenstände für Szenen: Glimmstein ganz und in Hälften, großes Brot, Glocke, Tafel, Karte, kleiner Ballon von Pim · 23.12.2026 · c338e27
 
 ## A7 · Szenenwerkstatt
 
 Lokale Entwicklungsseite, wird nicht mit dem Spiel ausgeliefert
 
-- [ ] Szene und Musterwelt wählen, abspielen, pausieren, ab einem Abschnitt starten
-- [ ] Zeitleiste zum Spulen, mit den Spuren Kamera, Figuren, Text und Klang
-- [ ] Frei durch die Welt fliegen (vorhanden im Baumeister)
-- [ ] **„Kamera hier übernehmen“**: kopiert die Stelle als fertige Zeile, relativ zum nächsten Anker oder zur gewählten Figur
-- [ ] Anker, Laufwege und Kamerabahn einblenden
-- [ ] Fehler der Szene mit Stelle anzeigen, geänderte Datei neu laden
-- [ ] Bildausschnitt für Handy, Tablet und Computer umschalten
-- [ ] Kurze Anleitung „Eine Szene schreiben“ mit Vorlage zum Kopieren
+- [x] Szene und Musterwelt wählen, abspielen, pausieren, ab einem Abschnitt starten · 23.12.2026 · c338e27
+- [x] Zeitleiste zum Spulen, mit den Spuren Kamera, Figuren, Text und Klang · 23.12.2026 · c338e27
+- [x] Frei durch die Welt fliegen (vorhanden im Baumeister) · 23.12.2026 · c338e27
+- [x] **„Kamera hier übernehmen“**: kopiert die Stelle als fertige Zeile, relativ zum nächsten Anker oder zur gewählten Figur · 23.12.2026 · c338e27
+- [x] Anker, Laufwege und Kamerabahn einblenden · 23.12.2026 · c338e27
+- [x] Fehler der Szene mit Stelle anzeigen, geänderte Datei neu laden · 23.12.2026 · c338e27
+- [x] Bildausschnitt für Handy, Tablet und Computer umschalten · 23.12.2026 · c338e27
+- [x] Kurze Anleitung „Eine Szene schreiben“ mit Vorlage zum Kopieren · 23.12.2026 · c338e27
 
 ## A8 · Probeszene
 
-- [ ] Eine Szene, die jeden Baustein einmal benutzt: alle Einstellungen, Sprache, Klang, Musik, Laufwege, Gesten, Blöcke, Entscheidung
-- [ ] Sie bleibt als Prüfszene bei den Tests und wird nicht ausgeliefert
+- [x] Eine Szene, die jeden Baustein einmal benutzt: alle Einstellungen, Sprache, Klang, Musik, Laufwege, Gesten, Blöcke, Entscheidung · 23.12.2026 · c338e27
+- [x] Sie bleibt als Prüfszene bei den Tests und wird nicht ausgeliefert · 23.12.2026 · c338e27
 
 ## A9 · Abnahme des Systems
 
-- [ ] Reine Prüfungen für Format, Zeitleiste, Kamera, Regeln und Stimmen
-- [ ] Probeszene mit zwei Store-Profilen: Start, Weiter, Überspringen, Teleport, Abbruch und Rückkehr, Gastgeberwechsel
-- [ ] Musterwelten bis Fassung 1.0 laden und weiterspielen
-- [ ] Neue Dateien im Store-Katalog (`parts`), Update von 1.0 und Start ohne Netz
-- [ ] Flüssige Darstellung: Bildrate in der Szene nicht schlechter als im Spiel, keine sichtbaren Ladelücken
-- [ ] Bestehende Prüfreihe bleibt grün
+- [x] Reine Prüfungen für Format, Zeitleiste, Kamera, Regeln und Stimmen · 23.12.2026 · c338e27
+- [x] Probeszene mit zwei Store-Profilen: Start, Weiter, Überspringen, Teleport, Abbruch und Rückkehr, Gastgeberwechsel · 23.12.2026 · c338e27
+- [x] Musterwelten bis Fassung 1.0 laden und weiterspielen · 23.12.2026 · c338e27
+- [x] Neue Dateien im Store-Katalog (`parts`), Update von 1.0 und Start ohne Netz · 23.12.2026 · c338e27
+- [x] Flüssige Darstellung: Bildrate in der Szene nicht schlechter als im Spiel, keine sichtbaren Ladelücken · 23.12.2026 · c338e27
+- [x] Bestehende Prüfreihe bleibt grün · 23.12.2026 · c338e27
 - [ ] **Hörprobe und Sichtprobe durch euch:** Kamera, Tempo und Stimmen gefallen
 
 **Meilenstein:** Ist A9 abgehakt, steht das System. Ab hier entstehen nur noch Szenen.
