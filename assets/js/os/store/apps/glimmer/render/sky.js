@@ -79,7 +79,7 @@ export function skyAt(minute) {
 // WEATHER_KINDS = ['sun', 'rain', 'storm', 'snow', 'fog']
 // weatherLook(weather, { time = 0, fogFar = 112 }) → { kind, strength, grey, dim, far, near, fogMax, even, flash, rain, snow }
 //   weather  { kind, strength: 0…1 } aus draw; fehlt es oder ist die Art unbekannt: Sonne (wie bisher)
-//            Nebel in Szenen bis 2: even 0…1 nimmt dem Dunst die dunklen Stellen unter Dächern und Laub
+//            Nebel in Szenen bis 2: even 0…1 macht den Dunst überall gleich hell, auch unter Dächern und Laub, und schluckt den Schein der Laternen
 //   grey     0…1 wie stark Himmel und Dunst zur gleich hellen Graufarbe gehen (bedeckt), Sonne, Mond und Sterne verblassen mit
 //   dim      Faktor auf das Himmelslicht (Regen 0,82, Gewitter 0,7 bei voller Stärke): das Licht aus sky bleibt maßgeblich
 //   far, near, fogMax   Dunst: Nebel rückt bis 34 Blöcke heran (ab 4 Blöcken), Regen und Schnee auf gut die Hälfte bis zwei Drittel
@@ -110,7 +110,7 @@ export function weatherLook(weather, { time = 0, fogFar = 112 } = {}) {
     case 'fog': {
       // über 1 (nur Szenen): eine helle, gleichmäßige Wand, vor der Figuren und Blöcke dunkle Umrisse werden
       const thick = Math.max(0, Math.min(1, (weather.strength ?? 1) - 1));
-      return { ...base, grey: 0.7 * s, dim: lerp2(1, 0.9) * (1 - 0.55 * thick), far: lerp2(fogFar, 34) - 20 * thick, near: lerp2(fogFar * 0.45, 4) - 3 * thick, fogMax: lerp2(0.92, 1), even: thick };
+      return { ...base, grey: 0.7 * s, dim: lerp2(1, 0.9) * (1 - 0.85 * thick), far: lerp2(fogFar, 34) - 24 * thick, near: lerp2(fogFar * 0.45, 4) - 3 * thick, fogMax: lerp2(0.92, 1), even: Math.min(1, 1.5 * thick) };
     }
     default: return base;
   }

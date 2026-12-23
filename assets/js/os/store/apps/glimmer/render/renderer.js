@@ -185,7 +185,7 @@ void main() {
   float a = mix(c.a, 1.0, uOpaque);
   if (a < 0.02) discard;
   float dist = distance(vWorld, uEye);
-  vec3 light = max(uSkyC * vSky, WARM * (vLoc * (2.0 - vLoc)));
+  vec3 light = max(uSkyC * vSky, WARM * (vLoc * (2.0 - vLoc) * (1.0 - 0.85 * uFogEven)));
   light = max(light, vec3(uMin * mix(1.0, 0.55, smoothstep(8.0, 30.0, dist))));
   for (int i = 0; i < 4; i++) {
     if (i >= uLN) break;
@@ -244,7 +244,7 @@ void main() {
   }
   vec3 col = uWater * (0.84 + 0.32 * ripple);
   float dist = distance(vWorld, uEye);
-  vec3 light = max(uSkyC * vSky, WARM * (vLoc * (2.0 - vLoc)));
+  vec3 light = max(uSkyC * vSky, WARM * (vLoc * (2.0 - vLoc) * (1.0 - 0.85 * uFogEven)));
   light = max(light, vec3(uMin * mix(1.0, 0.55, smoothstep(8.0, 30.0, dist))));
   for (int i = 0; i < 4; i++) {
     if (i >= uLN) break;
@@ -688,7 +688,8 @@ export function createRenderer(canvas, {
     const cx = Math.floor(x / SIZE), cy = Math.floor(y / SIZE), cz = Math.floor(z / SIZE);
     const c = chunks.get(`${cx},${cy},${cz}`);
     if (!c?.light) return 0xf0;
-    return c.light[padIndex(x - cx * SIZE, y - cy * SIZE, z - cz * SIZE)];
+    const v = c.light[padIndex(x - cx * SIZE, y - cy * SIZE, z - cz * SIZE)];
+    return frame.fogEven ? (v & 0xf0) | Math.round((v & 15) * (1 - 0.85 * frame.fogEven)) : v;      // dichter Nebel schluckt den Schein der Laternen
   }
   /** Umgebungslicht einer Figur: das hellere der Zellen an Hüfte und Kopf, wie eine Fläche dort. */
   function ambAt(pos) {
