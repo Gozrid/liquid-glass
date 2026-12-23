@@ -21,6 +21,7 @@ export { default as lindhain } from './lindhain.js';
 // F · Dämmermoor
 
 // G · Finale
+export { default as finaleBallonfahrt } from './finale-ballonfahrt.js';
 
 // H · Feste im Jahr danach
 

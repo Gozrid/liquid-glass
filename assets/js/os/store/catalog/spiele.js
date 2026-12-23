@@ -124,6 +124,7 @@ export default [
       // Szenen F · Dämmermoor
 
       // Szenen G · Finale
+        'glimmer/content/scenes/finale-ballonfahrt.js',
 
       // Szenen H · Feste im Jahr danach
 
