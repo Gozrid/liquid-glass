@@ -25,7 +25,7 @@ export default {
       light: [{ at: TOR, radius: 5, strength: 0.8 }, { at: w(0.8, 0.4, 0), radius: 5, strength: 0.7, start: 1.2, time: 1 }, { at: w(-0.8, 2, 0), radius: 6, strength: 0.9, start: 2.8, time: 1.2 }], sound: [{ name: 'gift.light', start: 0.3 }, { name: 'gift.light', start: 2.6, gain: 0.6 }] },
     // Es erreicht ihn: Erde rieselt, die Augen gehen auf. Schnitt auf die beiden
     { camera: [{ shot: 'fahrt', from: w(3.1, 1, -0.9), to: w(3.4, 1.3, -0.8), look: w(0, 1.3, 0), lookTo: w(0, 1.8, 0), time: 3.2, shake: { strength: 0.5, start: 0.5, time: 2.4 } }, { shot: 'fest', at: w(1.8, 2, 0.1), look: [['ich', 'du'], [0, 1.15, 0]], time: 1.7 }],
-      gesture: { wurzelwaechter: { kind: 'erwachen', start: 0.4 }, ich: { kind: 'startle', start: 3.3 }, du: { kind: 'startle', start: 3.45 } }, thread: { ich: null, du: null },
+      gesture: { wurzelwaechter: { kind: 'erwachen', start: 0.4 }, ich: { kind: 'startle', start: 3.5 }, du: { kind: 'startle', start: 3.65 } }, thread: { ich: null, du: null },
       sound: [{ name: 'scene.rock', start: 0.4, at: 'wurzelwaechter' }], particles: [{ kind: 'staub', at: 'wurzelwaechter', radius: 1.3, start: 0.4, time: 2.6, count: 34 }, { kind: 'blaetter', at: w(0, 0, 0), radius: 2, start: 0.6, time: 4, count: 18, color: [96, 158, 78] }] },
     // Er richtet sich auf
     { camera: [{ shot: 'fest', at: w(7.4, 1.3, 0), look: w(0, 1.7, 0), time: 2, shake: { strength: 0.35, start: 0.2, time: 1.6 } }, { shot: 'fahrt', from: w(3.3, 0.5, 0.9), to: w(3.7, 0.5, 0.7), look: w(0, 1.9, 0), time: 3.8 }], gesture: { wurzelwaechter: { kind: 'aufrichten', start: 0.3 } }, music: 'altwald',

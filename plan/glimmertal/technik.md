@@ -1726,7 +1726,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 | `brot`, `karte` | `karte` rollt sich auf, `mode: 'gerollt'` bleibt zu |
 | `glocke` | `mode: 'laeuten'` |
 | `tafel` | `mode: 'stein'` für eine Steintafel |
-| `vogel`, `fisch` | `count`, `radius`, Vögel mit `mode: 'sitzen'`, Fische mit `mode: 'springen'` |
+| `vogel`, `fisch` | `count`, `radius`, Vögel mit `mode: 'sitzen'` (einzelne blicken nach `yaw`), Fische mit `mode: 'springen'` |
 | `lichtstrom` | läuft von `at` über `via` nach `to`, die Spur bleibt stehen |
 
 Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaetter`. Farben als `[r, g, b]` von 0 bis 255.
