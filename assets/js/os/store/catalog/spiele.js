@@ -127,6 +127,7 @@ export default [
         'glimmer/content/scenes/finale-ballonfahrt.js',
         'glimmer/content/scenes/finale-windharfen.js',
         'glimmer/content/scenes/finale-sturmwaechter.js',
+        'glimmer/content/scenes/finale-versoehnung.js',
 
       // Szenen H · Feste im Jahr danach
 
