@@ -1728,7 +1728,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 | `brot`, `karte` | `karte` rollt sich auf, `mode: 'gerollt'` bleibt zu, `'oben'` entrollt ein zweites Blatt nach oben mit den Himmelsinseln |
 | `glocke` | `mode: 'laeuten'` |
 | `tafel` | `mode: 'stein'` für eine Steintafel, `'wand'` hängt ohne Pfosten an einer Wand |
-| `vogel`, `fisch` | `count`, `radius`, Vögel mit `mode: 'sitzen'`, Fische mit `mode: 'springen'` |
+| `vogel`, `fisch` | `count`, `radius`, Vögel mit `mode: 'sitzen'` (einzelne blicken nach `yaw`), Fische mit `mode: 'springen'` |
 | `drachen` | Drachen mit Schweif, `mode: 'liegen'` flach im Gras, mit `tie` an der Hand |
 | `angel` | Rute in Richtung `yaw`, `tie` ist der Schwimmer, `mode: 'zucken'` zieht `count`-mal |
 | `wagen` | Planwagen, Deichsel nach vorn (−z), die Räder drehen sich mit dem Weg. `glow` über 0 hängt eine Laterne an den Bug |
@@ -1785,7 +1785,7 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 | --- | --- | --- |
 | Reine Prüfung | `node plan/glimmertal/tests/szenen/pruefen.mjs <id>… \| alle \| probe` | Format, Anker, Wege, Auslöser und Bild in vier Formaten, wenige Sekunden je Szene |
 | Werkstatt | `/plan/glimmertal/werkstatt/index.html` am Server der Arbeitskopie | ansehen, spulen, Kamera übernehmen |
-| Szenentor | `sperre.py node plan/glimmertal/tests/browser/szene.mjs <id>… \| alle \| probe [--bericht <ordner>] [--kurz]` | echte Partie mit zwei Profilen, Bilderbögen in vier Formaten |
+| Szenentor | `sperre.py node plan/glimmertal/tests/browser/szene.mjs <id>… \| alle \| probe [--bericht <ordner>] [--kurz] [--gefahren]` | echte Partie mit zwei Profilen, Bilderbögen in vier Formaten |
 | Systemtor | `browser/cs-system.mjs` | Blende, Uhr, Abbruch, Gastgeberwechsel, alte Welten, Bildrate |
 | Werkstatttor | `browser/cs-werkstatt.mjs` | Bedienung der Werkstatt |
 | Prologtor | `browser/cs-prolog.mjs` | neue Welt über das Startmenü, ganzer Prolog mit allen Szenen, Umarmung stört nicht |

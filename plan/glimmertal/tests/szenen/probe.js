@@ -49,7 +49,7 @@ const alles = {
 };
 
 const kurz = {
-  id: 'probe.kurz', name: 'Kurzer Gruß', place: 'altwald', after: { scene: 'probe.alles' }, agree: false, bars: false, repeat: 'tag',
+  id: 'probe.kurz', name: 'Kurzer Gruß', place: 'altwald', after: { scene: 'probe.alles' }, order: -10, agree: false, bars: false, repeat: 'tag',
   cast: { ich: {}, du: {} },
   beats: [
     { camera: { shot: 'umkreisen', around: ['ich', 'du'], angle: 90, distance: 4, time: 2 }, gesture: { ich: 'wave', du: 'wave' } },

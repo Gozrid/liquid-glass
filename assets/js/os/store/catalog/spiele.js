@@ -116,17 +116,19 @@ export default [
       'glimmer/content/scenes/absturz.js', 'glimmer/content/scenes/empfang.js', 'glimmer/content/scenes/glimmstein.js', 'glimmer/content/scenes/lindhain.js',
 
       // Szenen C · Altwald
+      'glimmer/content/scenes/altwald-stille.js', 'glimmer/content/scenes/altwald-bruecke.js', 'glimmer/content/scenes/altwald-erwachen.js', 'glimmer/content/scenes/altwald-vogelrufe.js',
 
       // Szenen D · Spiegelsee
 
       // Szenen E · Kammgebirge
-      'glimmer/content/scenes/tiefmine.js',
+      'glimmer/content/scenes/kammgebirge-tiefmine.js', 'glimmer/content/scenes/kammgebirge-gatter.js', 'glimmer/content/scenes/kammgebirge-herz.js',
 
       // Szenen F · Dämmermoor
 
       // Szenen G · Finale
 
       // Szenen H · Feste im Jahr danach
+      'glimmer/content/scenes/fest-fruehling.js', 'glimmer/content/scenes/fest-sommer.js', 'glimmer/content/scenes/fest-herbst.js', 'glimmer/content/scenes/fest-winter.js',
 
       // Szenen I · Nebengeschichten der Bewohner
       'glimmer/content/scenes/neben-hedda.js', 'glimmer/content/scenes/neben-ole.js', 'glimmer/content/scenes/neben-pim.js',

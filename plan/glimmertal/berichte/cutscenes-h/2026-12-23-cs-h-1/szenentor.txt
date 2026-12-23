@@ -1,0 +1,83 @@
+OK   fest.fruehling · beginnt auf beiden Geräten von selbst — ""
+OK   fest.fruehling · HUD ist ausgeblendet
+OK   fest.fruehling · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   fest.fruehling · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]}
+OK   fest.fruehling · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   fest.fruehling · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":189840,"vorher":189840}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":12,"how":"alt"},"altwald.bruecke":{"day":12,"how":"alt"},"altwald.erwachen":{"day":12,"how":"alt"},"altwald.gabe":{"day":12,"how":"alt"},"altwald.stille":{"day":12,"how":"alt"},"altwald.vogelrufe":{"day":12,"how":"alt"},"daemmermoor.ankunft":{"day":12,"how":"alt"},"daemmermoor.gabe":{"day":12,"how":"alt"},"finale.gabe":{"day":12,"how":"alt"},"himmelsinseln.ankunft":{"day":12,"how":"alt"},"kammgebirge.ankunft":{"day":12,"how":"alt"},"kammgebirge.gabe":{"day":12,"how":"alt"},"kammgebirge.tiefmine":{"day":12,"how":"alt"},"prolog.absturz":{"day":12,"how":"alt"},"prolog.empfang":{"day":12,"how":"alt"},"prolog.glimmstein":{"day":12,"how":"alt"},"prolog.lindhain":{"day":12,"how":"alt"},"spiegelsee.ankunft":{"day":12,"how":"alt"},"spiegelsee.gabe":{"day":12,"how":"alt"},"fest.fruehling":{"day":12,"how":"gespielt"}}
+OK   fest.fruehling · beide kommen ins Spiel zurück
+OK   fest.fruehling · Uhr läuft wieder, HUD ist da — 189870,189870 → 189889,189889
+OK   fest.fruehling · Kapitel läuft weiter: beide zeigen denselben Schritt — jahr
+OK   fest.fruehling · beide Geräte tragen denselben Stand
+OK   fest.fruehling · Wiedersehen: beginnt aus dem Tagebuch
+OK   fest.fruehling · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   fest.fruehling · Wiedersehen: endet und ändert nichts
+OK   fest.fruehling · beginnt ein zweites Mal für das Überspringen
+OK   fest.fruehling · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   fest.fruehling · Überspringen: lässt sich zurücknehmen
+OK   fest.fruehling · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   fest.fruehling · am Ende tragen beide denselben Stand
+     fest.fruehling: 62 s, 24 Bilder, Bögen in .lokal/szenen/2026-12-23-22-12-29/fest.fruehling
+OK   fest.sommer · beginnt auf beiden Geräten von selbst — ""
+OK   fest.sommer · HUD ist ausgeblendet
+OK   fest.sommer · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   fest.sommer · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4],"B":[0,1,2,3,4]}
+OK   fest.sommer · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   fest.sommer · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":425040,"vorher":425040}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":26,"how":"alt"},"altwald.bruecke":{"day":26,"how":"alt"},"altwald.erwachen":{"day":26,"how":"alt"},"altwald.gabe":{"day":26,"how":"alt"},"altwald.stille":{"day":26,"how":"alt"},"altwald.vogelrufe":{"day":26,"how":"alt"},"daemmermoor.ankunft":{"day":26,"how":"alt"},"daemmermoor.gabe":{"day":26,"how":"alt"},"finale.gabe":{"day":26,"how":"alt"},"himmelsinseln.ankunft":{"day":26,"how":"alt"},"kammgebirge.ankunft":{"day":26,"how":"alt"},"kammgebirge.gabe":{"day":26,"how":"alt"},"kammgebirge.tiefmine":{"day":26,"how":"alt"},"prolog.absturz":{"day":26,"how":"alt"},"prolog.empfang":{"day":26,"how":"alt"},"prolog.glimmstein":{"day":26,"how":"alt"},"prolog.lindhain":{"day":26,"how":"alt"},"spiegelsee.ankunft":{"day":26,"how":"alt"},"spiegelsee.gabe":{"day":26,"how":"alt"},"fest.sommer":{"day":26,"how":"gespielt"}}
+OK   fest.sommer · beide kommen ins Spiel zurück
+OK   fest.sommer · Uhr läuft wieder, HUD ist da — 425070,425070 → 425088,425088
+OK   fest.sommer · Kapitel läuft weiter: beide zeigen denselben Schritt — jahr
+OK   fest.sommer · beide Geräte tragen denselben Stand
+OK   fest.sommer · Wiedersehen: beginnt aus dem Tagebuch
+OK   fest.sommer · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   fest.sommer · Wiedersehen: endet und ändert nichts
+OK   fest.sommer · beginnt ein zweites Mal für das Überspringen
+OK   fest.sommer · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   fest.sommer · Überspringen: lässt sich zurücknehmen
+OK   fest.sommer · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   fest.sommer · am Ende tragen beide denselben Stand
+     fest.sommer: 51 s, 20 Bilder, Bögen in .lokal/szenen/2026-12-23-22-12-29/fest.sommer
+OK   fest.herbst · beginnt auf beiden Geräten von selbst — ""
+OK   fest.herbst · HUD ist ausgeblendet
+OK   fest.herbst · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   fest.herbst · beide sehen dieselben Abschnitte — {"A":[0,1,2,3],"B":[0,1,2,3]}
+OK   fest.herbst · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   fest.herbst · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":660241,"vorher":660240}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":40,"how":"alt"},"altwald.bruecke":{"day":40,"how":"alt"},"altwald.erwachen":{"day":40,"how":"alt"},"altwald.gabe":{"day":40,"how":"alt"},"altwald.stille":{"day":40,"how":"alt"},"altwald.vogelrufe":{"day":40,"how":"alt"},"daemmermoor.ankunft":{"day":40,"how":"alt"},"daemmermoor.gabe":{"day":40,"how":"alt"},"finale.gabe":{"day":40,"how":"alt"},"himmelsinseln.ankunft":{"day":40,"how":"alt"},"kammgebirge.ankunft":{"day":40,"how":"alt"},"kammgebirge.gabe":{"day":40,"how":"alt"},"kammgebirge.tiefmine":{"day":40,"how":"alt"},"prolog.absturz":{"day":40,"how":"alt"},"prolog.empfang":{"day":40,"how":"alt"},"prolog.glimmstein":{"day":40,"how":"alt"},"prolog.lindhain":{"day":40,"how":"alt"},"spiegelsee.ankunft":{"day":40,"how":"alt"},"spiegelsee.gabe":{"day":40,"how":"alt"},"fest.herbst":{"day":40,"how":"gespielt"}}
+OK   fest.herbst · beide kommen ins Spiel zurück
+OK   fest.herbst · Uhr läuft wieder, HUD ist da — 660271,660271 → 660289,660289
+OK   fest.herbst · Kapitel läuft weiter: beide zeigen denselben Schritt — jahr
+OK   fest.herbst · beide Geräte tragen denselben Stand
+OK   fest.herbst · Wiedersehen: beginnt aus dem Tagebuch
+OK   fest.herbst · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   fest.herbst · Wiedersehen: endet und ändert nichts
+OK   fest.herbst · beginnt ein zweites Mal für das Überspringen
+OK   fest.herbst · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   fest.herbst · Überspringen: lässt sich zurücknehmen
+OK   fest.herbst · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   fest.herbst · am Ende tragen beide denselben Stand
+     fest.herbst: 49 s, 16 Bilder, Bögen in .lokal/szenen/2026-12-23-22-12-29/fest.herbst
+OK   fest.winter · beginnt auf beiden Geräten von selbst — ""
+OK   fest.winter · HUD ist ausgeblendet
+OK   fest.winter · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   fest.winter · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]}
+OK   fest.winter · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   fest.winter · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":895440,"vorher":895440}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":54,"how":"alt"},"altwald.bruecke":{"day":54,"how":"alt"},"altwald.erwachen":{"day":54,"how":"alt"},"altwald.gabe":{"day":54,"how":"alt"},"altwald.stille":{"day":54,"how":"alt"},"altwald.vogelrufe":{"day":54,"how":"alt"},"daemmermoor.ankunft":{"day":54,"how":"alt"},"daemmermoor.gabe":{"day":54,"how":"alt"},"finale.gabe":{"day":54,"how":"alt"},"himmelsinseln.ankunft":{"day":54,"how":"alt"},"kammgebirge.ankunft":{"day":54,"how":"alt"},"kammgebirge.gabe":{"day":54,"how":"alt"},"kammgebirge.tiefmine":{"day":54,"how":"alt"},"prolog.absturz":{"day":54,"how":"alt"},"prolog.empfang":{"day":54,"how":"alt"},"prolog.glimmstein":{"day":54,"how":"alt"},"prolog.lindhain":{"day":54,"how":"alt"},"spiegelsee.ankunft":{"day":54,"how":"alt"},"spiegelsee.gabe":{"day":54,"how":"alt"},"fest.winter":{"day":54,"how":"gespielt"}}
+OK   fest.winter · beide kommen ins Spiel zurück
+OK   fest.winter · Uhr läuft wieder, HUD ist da — 895470,895470 → 895488,895488
+OK   fest.winter · Kapitel läuft weiter: beide zeigen denselben Schritt — jahr
+OK   fest.winter · beide Geräte tragen denselben Stand
+OK   fest.winter · Wiedersehen: beginnt aus dem Tagebuch
+OK   fest.winter · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   fest.winter · Wiedersehen: endet und ändert nichts
+OK   fest.winter · beginnt ein zweites Mal für das Überspringen
+OK   fest.winter · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   fest.winter · Überspringen: lässt sich zurücknehmen
+OK   fest.winter · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   fest.winter · am Ende tragen beide denselben Stand
+     fest.winter: 64 s, 24 Bilder, Bögen in .lokal/szenen/2026-12-23-22-12-29/fest.winter
+Konsole: nichts Unerwartetes
+== 72 bestanden, 0 fehlgeschlagen
+     Dauer 234 s
