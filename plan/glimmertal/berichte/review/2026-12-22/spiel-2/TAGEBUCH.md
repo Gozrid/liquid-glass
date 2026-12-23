@@ -127,6 +127,19 @@
 - An Tag 39, neun Tage nach dem Abspann, sind alle zwölf erzählt. Danach ist der Auftragskasten leer. Der Schlusstext „Ein volles Jahr“ kam nie auf den Schirm. „Ein Jahr danach“ war nach neun Tagen vorbei, ohne ein einziges Fest.
 - Belohnungen passen oft nicht mehr: Glimmerhacke und Glimmerkanne an Tag 31 und 39, wir hatten die Kanne seit Tag 4. Tomatensaat im Herbst.
 - Rosweth möchte „drei Brocken Erde von eurem Hof“. Auf dem Hof kommt unter dem Gras sofort Stein, Gras gibt Gras. Erde gibt es erst ein Stück weiter draußen. Fünf Minuten gesucht.
-- Erntefest (Tag 40): Zum ersten Mal gab es etwas in die Hand, je drei Kürbissaaten. „Die Körbe sind so voll wie seit Jahren nicht“, zu sehen ist kein Korb und kein Kürbis (Bild 09). Kürbis lässt sich danach drei Tage lang noch säen, reif wird er vor dem Winter nicht mehr.
+- Erntefest (Tag 40): Zum ersten Mal gab es etwas in die Hand, je drei Kürbissaaten. „Die Körbe sind so voll wie seit Jahren nicht“, zu sehen ist kein Korb und kein Kürbis (Bild 09). Die Saat ist fürs nächste Jahr gedacht, das sagt der Text auch.
 - **Funkelfüchse!** Glimmerbeeren bei Fabius gekauft, am Beet mit Lichtsaat gezogen. In der Nacht des sechsten Tages schwebten zwei leuchtende Füchse über den reifen Pflanzen. „Glimmerbeere für Funkelfuchs anbieten“. Seither laufen sie uns nach und tragen morgens leuchtende Mitbringsel. Lina hat gequietscht. **Was hat gefehlt?** Kein Wort im Spiel sagt, dass man nachts zu den reifen Pflanzen gehen muss. Das wusste ich nur aus `content/farm.js`. Wer die Beeren morgens erntet, wie jeder normale Mensch, sieht die Füchse nie.
 - **[Hilfe]** Zehn Nachmittage vorgestellt.
+
+## Tag 42 bis 57 (Winter und der Frühling danach)
+
+- 1. Winter: Schnee auf Wiese und Dächern, dunkle Tannen, dichter Nebel. Mara trägt noch Strohhut. Sehr stimmungsvoll. Geld 1.638 → 3.279, wir wissen nicht mehr, wofür.
+- Beim Säen läuft ein Fuchs vor das Beet, Q streichelt ihn, statt zu säen. Zweimal gelacht, dann etwas genervt.
+- Tag 47: „Freies Formen“ ausprobiert. Zwei Ecken unserer Hütte markiert, „Gästehütte“ genannt, Vorschau als Gitter im Schnee, die Liste sagt „Es fehlt 1 × Tisch“. Tisch gebaut, ein Klick, und das zweite Haus steht samt Möbeln. Das beste Werkzeug im Spiel, mit eigener Leiste im Bild und „Ablegen“. Warum bekommt man es erst, wenn alles vorbei ist?
+- Tag 48 bis 53: Gießen, ernten, streicheln, schlafen. Kein Auftrag, kein Kapitel. Ab hier hätten wir an einem echten Abend aufgehört. **[Hilfe]** Zwölf Nachmittage vorgestellt.
+- Tag 54, Lichterabend: Er heißt Abend, findet aber von 11 bis 17 Uhr statt, bei hellem Himmel und ohne eine Laterne auf dem Platz (Bild 11). Je zwei Laternen geschenkt bekommen. Der Schnee und zwei Füchse mit Leuchtpäckchen zwischen den Leuten sahen trotzdem herrlich aus.
+- Versandkiste mit einem ganzen Winter: 2.281 Münzen, Kontostand 5.364.
+- Tag 57, 1. Frühling, Jahr 2: Blümchen im Gras, Regen, der Fuchs sitzt daneben. Hedda sagt denselben Satz wie am ersten Tag, ihre Bank „steht morgen vor dem Rathaus“. Tagebuch: „Kein offenes Kapitel“.
+- Der „Verlauf“ zeigt nach dem Abspann alle Kapiteltexte zum Nachlesen, das „null“ ist jetzt weg.
+- Gemeinsam gesichert („Auf beiden Geräten gesichert“), Startmenü, Schluss.
+- **[Hilfe]** Uhr insgesamt gut fünf Stunden Menschenzeit vorgestellt. Kein Material gegeben, nichts übersprungen, nicht teleportiert. Konsole beider Browser: kein einziger Eintrag.
