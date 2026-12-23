@@ -27,7 +27,7 @@ export default {
     // Aus der Sicht der beiden über den Tisch
     { say: 'pim', text: 'Und dann? Wie weich sind Wolken wirklich? Habt ihr eine angefasst?', camera: { shot: 'fest', at: at(0, 1.42, 0.75), look: at(0.09, 0.98, -0.98) } },
     { camera: { shot: 'fest', at: at(1, 2.6, 3.6), look: at(0.7, 1.1, -2.2) }, show: { gerda: true }, move: { gerda: { to: at(1.1, 0, -1.9), speed: 2.2 } }, props: { brote: { kind: 'korb', mode: 'brot', at: ['gerda', [0, 0.72, 0.5]] } } },
-    { say: 'gerda', text: 'Lass sie erst essen, Pim. Die Wolken laufen nicht weg, die Suppe wird kalt.', camera: { shot: 'nah', on: 'gerda' }, face: { gerda: 180 } },
+    { say: 'gerda', text: 'Lass sie erst essen, Pim. Die Wolken laufen nicht weg, die Suppe wird kalt.', camera: { shot: 'fest', at: at(1.95, 1.8, 0.2), look: at(1.05, 1.3, -1.9) }, face: { gerda: 180 } },
     // Alle heben die Becher
     { camera: { shot: 'fahrt', from: at(-1.8, 2.4, 4.4), to: at(0.6, 6.6, 7.8), look: at(0, 0.9, 0), time: 6 }, hold: Object.fromEntries(TISCH.map((id) => [id, 'block.barrel'])), gesture: Object.fromEntries(TISCH.map((id, i) => [id, { kind: 'prost', start: 0.2 + i * 0.09 }])), sound: { name: 'gesture', start: 0.5 } },
   ],
