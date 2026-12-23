@@ -9,6 +9,7 @@ export { default as gebiet } from './gebiet.js';
 export { default as umarmung } from './umarmung.js';
 export { default as absturz } from './absturz.js';
 export { default as empfang } from './empfang.js';
+export { default as glimmstein } from './glimmstein.js';
 
 // C · Altwald
 
