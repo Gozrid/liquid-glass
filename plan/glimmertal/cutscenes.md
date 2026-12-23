@@ -215,7 +215,7 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 - [x] ★ **S04 · Absturz** (Beginn einer neuen Welt): Der Ballon trudelt über das Tal und schlägt bei Weidenhang auf. · 23.12.2026 · 081ea1bb
 - [x] ★ **S05 · Heddas Empfang** (nach `bruchlandung`): Hedda kommt den Weg herauf und bietet beiden den alten Hof an. · 23.12.2026 · a80f28ab
 - [x] ★ **S06 · Der Glimmstein zerspringt** (nach `glimmerfaden`): Nacht am Hof, der Stein bricht, beide halten die Hälften zusammen, der Faden leuchtet zum ersten Mal. · 23.12.2026 · 380520c0
-- [ ] **S07 · Ankunft in Lindhain** (nach `ankunft`): Schwenk über den Marktplatz, die Bewohner winken.
+- [x] **S07 · Ankunft in Lindhain** (nach `ankunft`): Schwenk über den Marktplatz, die Bewohner winken. · 23.12.2026 · 0c724ac4
 
 ## C · Altwald · Das flüsternde Holz
 
