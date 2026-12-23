@@ -208,7 +208,7 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
   - [x] Kammgebirge · 23.12.2026 · ebfa6fd9
   - [x] Dämmermoor · 23.12.2026 · ebfa6fd9
   - [x] Himmelsinseln · 23.12.2026 · ebfa6fd9
-- [ ] **S03 · Umarmung:** Die Kamera umkreist beide einmal. Sehr kurz, höchstens einmal am Tag, ohne Zustimmung und ohne Balken.
+- [x] **S03 · Umarmung:** Die Kamera umkreist beide einmal. Sehr kurz, höchstens einmal am Tag, ohne Zustimmung und ohne Balken. · 23.12.2026 · 610cd874
 
 **Prolog · Bruchlandung**
 
