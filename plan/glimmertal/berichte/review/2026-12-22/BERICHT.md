@@ -1,6 +1,6 @@
 # Glimmertal 1.0 · Review vom 22.12.2026
 
-**Zwischenstand.** Offen ist `spiel-2`, danach startet `spass`. Zahlen, Themen und Reihenfolge ändern sich noch.
+**Alle Fachbereiche und beide Durchläufe sind fertig.** Offen ist nur `spass`. Zu jedem Befund gehört eine Lösung im [Korrekturplan](../../../korrekturen.md).
 
 Dies ist das Gesamtdokument. Es fasst die Bereichsberichte zusammen, führt Doppeltes unter einem Thema zusammen und verweist je Befund auf Schritte, Fundstelle und Beleg. Geprüft ist `main` ab `2d88dda` (Store 1.0, Protokoll 9, Inhaltsstand 5). Alle Zeilenangaben gelten für diesen Stand, also vor dem Merge des Vollbildmodus (1.0.1). Am Spielcode wurde nichts geändert.
 
@@ -24,9 +24,9 @@ Die Technik trägt: Regeln, Abgleich, Welterzeugung, Licht und Speicherkern hiel
 | bedienung | 0 | 5 | 7 | 7 | [bedienung](bedienung/BERICHT.md) |
 | gesamt | 0 | 3 | 8 | 4 | [gesamt](gesamt/BERICHT.md) |
 | spiel-1 | 0 | 11 | 10 | 7 | [spiel-1](spiel-1/BERICHT.md) |
-| spiel-2 | – | – | – | – | läuft noch |
+| spiel-2 | 0 | 7 | 12 | 9 | [spiel-2](spiel-2/BERICHT.md) |
 | spass | – | – | – | – | läuft noch |
-| **Summe, mit Doppelten** | **1** | **38** | **66** | **49** | |
+| **Summe, mit Doppelten** | **1** | **45** | **78** | **58** | |
 <!-- /zahlen -->
 
 ## Themen
@@ -51,12 +51,12 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 
 ### 2 · Einstieg und Bedienung
 
-- Die Steuerung wird nirgends erklärt: [GES-10](gesamt/BERICHT.md#ges-10--das-spiel-erklärt-seine-steuerung-nirgends), [SP1-01](spiel-1/BERICHT.md#sp1-01--das-spiel-erklärt-nirgends-wie-man-es-bedient), [SP1-02](spiel-1/BERICHT.md#sp1-02--in-der-geschichte-nennt-niemand-die-taste-für-den-glimmerfaden), [BED-03](bedienung/BERICHT.md#bed-03--das-spiel-erklärt-seine-steuerung-nirgends)
+- Die Steuerung wird nirgends erklärt: [GES-10](gesamt/BERICHT.md#ges-10--das-spiel-erklärt-seine-steuerung-nirgends), [SP1-01](spiel-1/BERICHT.md#sp1-01--das-spiel-erklärt-nirgends-wie-man-es-bedient), [SP1-02](spiel-1/BERICHT.md#sp1-02--in-der-geschichte-nennt-niemand-die-taste-für-den-glimmerfaden), [BED-03](bedienung/BERICHT.md#bed-03--das-spiel-erklärt-seine-steuerung-nirgends), [SP2-19](spiel-2/BERICHT.md#sp2-19--steuerung-und-gaben-erklärt-niemand)
 - Klicks in Tafeln gehen am Computer verloren, während die andere läuft oder baut: [BED-02](bedienung/BERICHT.md#bed-02--am-computer-gehen-klicks-in-tafeln-verloren-während-die-andere-läuft-oder-baut)
 - Nach dem Drehen des iPads auf hoch liegen Aktionsflächen außerhalb des Bildes: [BED-01](bedienung/BERICHT.md#bed-01--nach-dem-drehen-des-ipads-liegen-abbauen-setzen-springen-und-menü-außerhalb-des-bildes)
 - Ungesicherte Arbeit geht verloren, im Baumeister über „Testwelt“ und im Figuren-Editor beim Sichern der anderen: [BED-05](bedienung/BERICHT.md#bed-05--testwelt-im-baumeister-wirft-ungesicherte-änderungen-ohne-warnung-weg), [BED-08](bedienung/BERICHT.md#bed-08--sichert-die-andere-schließen-sich-bei-der-gastgeberin-figuren-editor-und-tafeln)
-- Bei offenem Menü läuft die Figur weiter, Q öffnet Tafeln dahinter: [SP1-06](spiel-1/BERICHT.md#sp1-06--bei-offenem-menü-läuft-die-figur-weiter-q-öffnet-tafeln-dahinter-und-esc-schließt-das-menü-nicht), [BED-06](bedienung/BERICHT.md#bed-06--das-spielmenü-ist-nur-halb-offen-esc-schließt-es-nicht-und-die-figur-läuft-weiter)
-- Meldungen nennen den falschen Grund: [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü), [GESCH-10](geschichte/BERICHT.md#gesch-10--mehrere-ablehnungen-im-tagebuch-nennen-den-falschen-grund), [SP1-03](spiel-1/BERICHT.md#sp1-03--wer-beim-wächter-zweimal-schlägt-liest-noch-nicht-so-weit--schau-morgen-wieder), [SP1-04](spiel-1/BERICHT.md#sp1-04--zu-weit-weg-obwohl-man-genau-richtig-steht-gemeint-ist-die-mitspielerin), [SP1-17](spiel-1/BERICHT.md#sp1-17--der-steinruf-antwortet-mit-sätzen-über-beete), [SP1-23](spiel-1/BERICHT.md#sp1-23--dieser-kapitelschritt-ist-noch-gesperrt-wenn-nur-die-mitspielerin-fehlt)
+- Bei offenem Menü läuft die Figur weiter, Q öffnet Tafeln dahinter: [SP1-06](spiel-1/BERICHT.md#sp1-06--bei-offenem-menü-läuft-die-figur-weiter-q-öffnet-tafeln-dahinter-und-esc-schließt-das-menü-nicht), [BED-06](bedienung/BERICHT.md#bed-06--das-spielmenü-ist-nur-halb-offen-esc-schließt-es-nicht-und-die-figur-läuft-weiter), [SP2-17](spiel-2/BERICHT.md#sp2-17--das-spielmenü-schließt-nicht-mit-esc-und-dahinter-spielt-man-weiter)
+- Meldungen nennen den falschen Grund: [GESCH-06](geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü), [GESCH-10](geschichte/BERICHT.md#gesch-10--mehrere-ablehnungen-im-tagebuch-nennen-den-falschen-grund), [SP1-03](spiel-1/BERICHT.md#sp1-03--wer-beim-wächter-zweimal-schlägt-liest-noch-nicht-so-weit--schau-morgen-wieder), [SP1-04](spiel-1/BERICHT.md#sp1-04--zu-weit-weg-obwohl-man-genau-richtig-steht-gemeint-ist-die-mitspielerin), [SP1-17](spiel-1/BERICHT.md#sp1-17--der-steinruf-antwortet-mit-sätzen-über-beete), [SP1-23](spiel-1/BERICHT.md#sp1-23--dieser-kapitelschritt-ist-noch-gesperrt-wenn-nur-die-mitspielerin-fehlt), [SP2-20](spiel-2/BERICHT.md#sp2-20--da-steht-jemand-beim-flicken-des-ballons), [SP2-21](spiel-2/BERICHT.md#sp2-21--an-der-krone-verlangt-das-spiel-den-faden-am-tor)
 - Der Figuren-Editor wird nie angeboten, das Tagebuch nennt keine Namen: [SP1-21](spiel-1/BERICHT.md#sp1-21--der-figuren-editor-wird-nie-angeboten), [SP1-20](spiel-1/BERICHT.md#sp1-20--das-tagebuch-schreibt-du-und-andere-figur-obwohl-beide-namen-haben), [GES-12](gesamt/BERICHT.md#ges-12--das-tagebuch-kennt-die-namen-der-beiden-nicht-und-gibt-einen-falschen-hinweis), [GESCH-22](geschichte/BERICHT.md#gesch-22--das-tagebuch-nennt-die-partnerin-andere-figur)
 
 ### 3 · Die Geschichte erzählt zu wenig
@@ -64,16 +64,18 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 - Der rote Faden fehlt in den Kapiteln: [GESCH-01](geschichte/BERICHT.md#gesch-01--die-hauptgeschichte-erzählt-ihren-eigenen-roten-faden-nicht), [GES-02](gesamt/BERICHT.md#ges-02--die-geschichte-ist-in-etwa-einer-stunde-vorbei-und-erzählt-fast-nichts), [SP1-14](spiel-1/BERICHT.md#sp1-14--vier-kapitel-in-anderthalb-spieltagen-die-geschichte-ist-nach-zwanzig-minuten-fast-vorbei)
 - Geschriebene Texte erscheinen nicht, neue Gaben kommen ohne Meldung: [GESCH-02](geschichte/BERICHT.md#gesch-02--auflösung-und-wegweiser-am-ende-jedes-kapitels-erscheinen-nicht-auf-dem-spielbildschirm), [SP1-11](spiel-1/BERICHT.md#sp1-11--neue-gaben-kommen-ohne-ein-wort-außer-dem-formstab)
 - Figuren und Dorf nehmen an den Kapiteln nicht teil: [GESCH-05](geschichte/BERICHT.md#gesch-05--die-kapitel-sind-anweisungen-ohne-figuren-und-das-dorf-bemerkt-sie-nicht), [SP1-15](spiel-1/BERICHT.md#sp1-15--die-leute-die-uns-losschicken-wissen-nichts-davon)
-- Der Prolog erzählt, was nicht zu sehen ist: [SP1-05](spiel-1/BERICHT.md#sp1-05--der-prolog-wird-weggeklickt-nicht-erlebt), [GES-14](gesamt/BERICHT.md#ges-14--der-prolog-erzählt-ereignisse-die-nicht-stattfinden)
-- Ballonfahrt und Lichtstrom im Finale sind nicht zu sehen, der Abspann verdeckt den letzten Schritt (im Cutscene-Plan vorgesehen): [SP1-22](spiel-1/BERICHT.md#sp1-22--ballonfahrt-und-lichtstrom-die-beiden-höhepunkte-des-finales-sieht-man-nicht)
+- Der Prolog erzählt, was nicht zu sehen ist: [SP1-05](spiel-1/BERICHT.md#sp1-05--der-prolog-wird-weggeklickt-nicht-erlebt), [GES-14](gesamt/BERICHT.md#ges-14--der-prolog-erzählt-ereignisse-die-nicht-stattfinden), [SP2-16](spiel-2/BERICHT.md#sp2-16--der-prolog-erzählt-was-man-nicht-sieht)
+- Ballonfahrt und Lichtstrom im Finale sind nicht zu sehen, der Abspann verdeckt den letzten Schritt (im Cutscene-Plan vorgesehen): [SP1-22](spiel-1/BERICHT.md#sp1-22--ballonfahrt-und-lichtstrom-die-beiden-höhepunkte-des-finales-sieht-man-nicht), [SP2-06](spiel-2/BERICHT.md#sp2-06--ballonfahrt-und-lichtstrom-die-versprochenen-höhepunkte-sind-nicht-zu-sehen)
 - Das Blütenfest feiert an einem Brunnen, den es nicht gibt (auch der Cutscene-Plan setzt ihn voraus): [SP1-25](spiel-1/BERICHT.md#sp1-25--das-blütenfest-feiert-an-einem-brunnen-den-es-auf-dem-platz-nicht-gibt)
-- Bewohner wiederholen nach ihrem Auftrag einen einzigen Satz: [GESCH-04](geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz), [GES-05](gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz), [SP1-16](spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht)
+- Feste kommen ohne Ankündigung und bestehen aus einem Knopf: [SP2-01](spiel-2/BERICHT.md#sp2-01--feste-kommen-ohne-ankündigung-und-bestehen-aus-einem-knopf), [GESCH-12](geschichte/BERICHT.md#gesch-12--die-festtermine-erfährt-man-nirgends)
+- Nebengeschichten, Freies Formen und Glimmerwesen kommen erst nach dem Abspann, danach fehlt ein Ziel: [SP2-02](spiel-2/BERICHT.md#sp2-02--das-beste-kommt-erst-nach-dem-abspann-und-ist-nach-neun-tagen-vorbei), [SP2-13](spiel-2/BERICHT.md#sp2-13--freundschaft-ist-nach-zwölf-tagen-am-ziel)
+- Bewohner wiederholen nach ihrem Auftrag einen einzigen Satz: [GESCH-04](geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz), [GES-05](gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz), [SP1-16](spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht), [SP2-12](spiel-2/BERICHT.md#sp2-12--reden-sagt-nichts-und-nach-zwei-wochen-kennt-man-jeden-satz)
 
 ### 4 · Rätsel und Zusammenspiel
 
 - Stationen bedient man im Tagebuch, nicht in der Welt: [GES-01](gesamt/BERICHT.md#ges-01--die-rätsel-sind-knöpfe-im-tagebuch-nicht-aufgaben-in-der-welt), [SP1-09](spiel-1/BERICHT.md#sp1-09--nehmt-die-hebel-in-der-welt-gibt-es-keinen-hebel-bedient-wird-im-tagebuch), [GESCH-07](geschichte/BERICHT.md#gesch-07--die-rätsel-brauchen-zwei-figuren-aber-keine-zusammenarbeit)
 - Dass man zustimmen muss und dass die andere wartet, steht nirgends: [GESCH-03](geschichte/BERICHT.md#gesch-03--nirgends-steht-dass-man-im-tagebuch-zustimmt-und-die-partnerin-erfährt-nicht-dass-man-wartet), [SP1-07](spiel-1/BERICHT.md#sp1-07--die-mitspielerin-merkt-nicht-dass-die-andere-zugestimmt-hat), [BED-04](bedienung/BERICHT.md#bed-04--niemand-sagt-dass-die-geschichte-nur-über-einen-knopf-im-tagebuch-weitergeht)
-- Falsche Rätselantworten bleiben ohne Reaktion: [GES-06](gesamt/BERICHT.md#ges-06--wählen-beide-dieselbe-falsche-antwort-schweigt-das-spiel), [GESCH-09](geschichte/BERICHT.md#gesch-09--eine-falsche-rätselantwort-bleibt-ohne-reaktion)
+- Falsche Rätselantworten bleiben ohne Reaktion: [GES-06](gesamt/BERICHT.md#ges-06--wählen-beide-dieselbe-falsche-antwort-schweigt-das-spiel), [GESCH-09](geschichte/BERICHT.md#gesch-09--eine-falsche-rätselantwort-bleibt-ohne-reaktion), [SP2-04](spiel-2/BERICHT.md#sp2-04--friedlich-gespielt-ist-jeder-wächter-eine-frage-mit-zwei-knöpfen)
 
 ### 5 · Kampf und Erkundung
 
@@ -85,11 +87,13 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 
 ### 6 · Hof und Wirtschaft
 
-- Der Wanderstab ist eine unbegrenzte Geldquelle: [HOF-01](hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle), dazu bringt früh abgebautes Glimmererz mehr als der ganze Hof: [SP1-24](spiel-1/BERICHT.md#sp1-24--glimmererz-macht-den-hof-wirtschaftlich-überflüssig)
+- Der Wanderstab ist eine unbegrenzte Geldquelle: [HOF-01](hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle), dazu bringt früh abgebautes Glimmererz mehr als der ganze Hof: [SP1-24](spiel-1/BERICHT.md#sp1-24--glimmererz-macht-den-hof-wirtschaftlich-überflüssig), [SP2-03](spiel-2/BERICHT.md#sp2-03--die-höhle-neben-dem-hof-macht-den-garten-an-tag-3-überflüssig)
 - Vor dem Saatkauf fehlen Jahreszeit und Wachsdauer: [HOF-02](hof/BERICHT.md#hof-02--vor-dem-kauf-steht-nirgends-wann-eine-saat-wächst-und-wie-lange), dazu [HOF-07](hof/BERICHT.md#hof-07--heddas-saat-der-jahreszeit-ist-vor-dem-finale-oft-nicht-säbar)
 - Das Finale verlangt zwei Stoff ohne Vorwarnung: [GES-04](gesamt/BERICHT.md#ges-04--vor-dem-finale-steht-unangekündigt-eine-hürde-aus-zwei-stoff), [SP1-19](spiel-1/BERICHT.md#sp1-19--das-finale-verlangt-zwei-stoff-und-sagt-nicht-woher), [GESCH-11](geschichte/BERICHT.md#gesch-11--beim-ballon-reichen-zwei-stoff-nicht-wenn-jede-einen-trägt)
 - 24 Pflanzen lassen sich nur verkaufen: [HOF-09](hof/BERICHT.md#hof-09--die-24-neuen-pflanzen-kann-man-nur-verkaufen), [GES-07](gesamt/BERICHT.md#ges-07--24-von-40-pflanzen-kann-man-nur-verkaufen)
 - Tiere, Tröge und Obstbäume lassen sich nicht retten oder zurücknehmen: [HOF-04](hof/BERICHT.md#hof-04--ein-versetzter-trog-lässt-seine-tiere-für-immer-hungern), [HOF-05](hof/BERICHT.md#hof-05--abgebaute-tröge-fässer-und-bienenstöcke-verlieren-still-ihren-inhalt), [HOF-06](hof/BERICHT.md#hof-06--ein-gesetzter-obstbaum-lässt-sich-nie-wieder-entfernen)
+- Ein gekauftes Tier lässt sich ohne Vorwissen nicht einsetzen, Glimmerwesen erklärt niemand: [SP2-05](spiel-2/BERICHT.md#sp2-05--ein-gekauftes-tier-lässt-sich-ohne-vorwissen-nicht-einsetzen), [SP2-07](spiel-2/BERICHT.md#sp2-07--von-den-glimmerwesen-erfährt-man-nur-im-startmenü)
+- Nach acht Uhr morgens ist der Hof versorgt, ins Bett geht es erst um 18 Uhr: [SP2-08](spiel-2/BERICHT.md#sp2-08--ab-acht-uhr-morgens-gibt-es-nichts-mehr-zu-tun-ins-bett-geht-es-erst-um-18-uhr)
 
 ### 7 · Bild und Leistung
 
@@ -125,7 +129,7 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | --- | --- |
 | [NETZ-01](netz/BERICHT.md#netz-01--über-zwei-internetanschlüsse-verfällt-der-antwortcode-nach-rund-15-sekunden) | Über zwei Internetanschlüsse verfällt der Antwortcode nach rund 15 Sekunden |
 
-### hoch (38)
+### hoch (45)
 
 | Befund | Aussage |
 | --- | --- |
@@ -167,8 +171,15 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP1-15](spiel-1/BERICHT.md#sp1-15--die-leute-die-uns-losschicken-wissen-nichts-davon) | Die Leute, die uns losschicken, wissen nichts davon |
 | [SP1-19](spiel-1/BERICHT.md#sp1-19--das-finale-verlangt-zwei-stoff-und-sagt-nicht-woher) | Das Finale verlangt zwei Stoff und sagt nicht, woher |
 | [SP1-22](spiel-1/BERICHT.md#sp1-22--ballonfahrt-und-lichtstrom-die-beiden-höhepunkte-des-finales-sieht-man-nicht) | Ballonfahrt und Lichtstrom, die beiden Höhepunkte des Finales, sieht man nicht |
+| [SP2-01](spiel-2/BERICHT.md#sp2-01--feste-kommen-ohne-ankündigung-und-bestehen-aus-einem-knopf) | Feste kommen ohne Ankündigung und bestehen aus einem Knopf |
+| [SP2-02](spiel-2/BERICHT.md#sp2-02--das-beste-kommt-erst-nach-dem-abspann-und-ist-nach-neun-tagen-vorbei) | Das Beste kommt erst nach dem Abspann und ist nach neun Tagen vorbei |
+| [SP2-03](spiel-2/BERICHT.md#sp2-03--die-höhle-neben-dem-hof-macht-den-garten-an-tag-3-überflüssig) | Die Höhle neben dem Hof macht den Garten an Tag 3 überflüssig |
+| [SP2-04](spiel-2/BERICHT.md#sp2-04--friedlich-gespielt-ist-jeder-wächter-eine-frage-mit-zwei-knöpfen) | Friedlich gespielt ist jeder Wächter eine Frage mit zwei Knöpfen |
+| [SP2-05](spiel-2/BERICHT.md#sp2-05--ein-gekauftes-tier-lässt-sich-ohne-vorwissen-nicht-einsetzen) | Ein gekauftes Tier lässt sich ohne Vorwissen nicht einsetzen |
+| [SP2-06](spiel-2/BERICHT.md#sp2-06--ballonfahrt-und-lichtstrom-die-versprochenen-höhepunkte-sind-nicht-zu-sehen) | Ballonfahrt und Lichtstrom, die versprochenen Höhepunkte, sind nicht zu sehen |
+| [SP2-07](spiel-2/BERICHT.md#sp2-07--von-den-glimmerwesen-erfährt-man-nur-im-startmenü) | Von den Glimmerwesen erfährt man nur im Startmenü |
 
-### mittel (66)
+### mittel (78)
 
 | Befund | Aussage |
 | --- | --- |
@@ -238,8 +249,20 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP1-23](spiel-1/BERICHT.md#sp1-23--dieser-kapitelschritt-ist-noch-gesperrt-wenn-nur-die-mitspielerin-fehlt) | „Dieser Kapitelschritt ist noch gesperrt“, wenn nur die Mitspielerin fehlt |
 | [SP1-24](spiel-1/BERICHT.md#sp1-24--glimmererz-macht-den-hof-wirtschaftlich-überflüssig) | Glimmererz macht den Hof wirtschaftlich überflüssig |
 | [SP1-25](spiel-1/BERICHT.md#sp1-25--das-blütenfest-feiert-an-einem-brunnen-den-es-auf-dem-platz-nicht-gibt) | Das Blütenfest feiert an einem Brunnen, den es auf dem Platz nicht gibt |
+| [SP2-08](spiel-2/BERICHT.md#sp2-08--ab-acht-uhr-morgens-gibt-es-nichts-mehr-zu-tun-ins-bett-geht-es-erst-um-18-uhr) | Ab acht Uhr morgens gibt es nichts mehr zu tun, ins Bett geht es erst um 18 Uhr |
+| [SP2-09](spiel-2/BERICHT.md#sp2-09--ein-leerer-trog-sieht-randvoll-aus) | Ein leerer Trog sieht randvoll aus |
+| [SP2-10](spiel-2/BERICHT.md#sp2-10--rosweth-verkauft-saat-die-gerade-nicht-wächst-und-ihr-laden-wirkt-wie-eine-jahreszeitenliste) | Rosweth verkauft Saat, die gerade nicht wächst, und ihr Laden wirkt wie eine Jahreszeitenliste |
+| [SP2-11](spiel-2/BERICHT.md#sp2-11--eine-eingeschaltete-gabe-verschluckt-alle-anderen-hinweise-auch-am-nächsten-tag) | Eine eingeschaltete Gabe verschluckt alle anderen Hinweise, auch am nächsten Tag |
+| [SP2-12](spiel-2/BERICHT.md#sp2-12--reden-sagt-nichts-und-nach-zwei-wochen-kennt-man-jeden-satz) | „Reden“ sagt nichts, und nach zwei Wochen kennt man jeden Satz |
+| [SP2-13](spiel-2/BERICHT.md#sp2-13--freundschaft-ist-nach-zwölf-tagen-am-ziel) | Freundschaft ist nach zwölf Tagen am Ziel |
+| [SP2-14](spiel-2/BERICHT.md#sp2-14--was-die-eine-anstößt-erfährt-die-andere-nicht) | Was die eine anstößt, erfährt die andere nicht |
+| [SP2-15](spiel-2/BERICHT.md#sp2-15--kein-wort-vor-dem-wechsel-der-jahreszeit-und-vor-zwei-uhr-nachts) | Kein Wort vor dem Wechsel der Jahreszeit und vor zwei Uhr nachts |
+| [SP2-16](spiel-2/BERICHT.md#sp2-16--der-prolog-erzählt-was-man-nicht-sieht) | Der Prolog erzählt, was man nicht sieht |
+| [SP2-17](spiel-2/BERICHT.md#sp2-17--das-spielmenü-schließt-nicht-mit-esc-und-dahinter-spielt-man-weiter) | Das Spielmenü schließt nicht mit Esc, und dahinter spielt man weiter |
+| [SP2-18](spiel-2/BERICHT.md#sp2-18--versprochenes-erscheint-nie-in-der-welt) | Versprochenes erscheint nie in der Welt |
+| [SP2-19](spiel-2/BERICHT.md#sp2-19--steuerung-und-gaben-erklärt-niemand) | Steuerung und Gaben erklärt niemand |
 
-### niedrig (49)
+### niedrig (58)
 
 | Befund | Aussage |
 | --- | --- |
@@ -292,4 +315,13 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP1-26](spiel-1/BERICHT.md#sp1-26--das-herz-der-krone-ist-ein-holzklotz-den-man-abbauen-kann-und-der-wegweiser-zeigt-daneben) | Das „Herz der Krone“ ist ein Holzklotz, den man abbauen kann, und der Wegweiser zeigt daneben |
 | [SP1-27](spiel-1/BERICHT.md#sp1-27--stoff-gegen-salat-zwei-aufträge-zahlen-einen-bruchteil-ihres-einsatzes) | Stoff gegen Salat: zwei Aufträge zahlen einen Bruchteil ihres Einsatzes |
 | [SP1-28](spiel-1/BERICHT.md#sp1-28--wesen-beißen-während-man-das-tagebuch-liest) | Wesen beißen, während man das Tagebuch liest |
+| [SP2-20](spiel-2/BERICHT.md#sp2-20--da-steht-jemand-beim-flicken-des-ballons) | „Da steht jemand.“ beim Flicken des Ballons |
+| [SP2-21](spiel-2/BERICHT.md#sp2-21--an-der-krone-verlangt-das-spiel-den-faden-am-tor) | An der Krone verlangt das Spiel den Faden „am Tor“ |
+| [SP2-22](spiel-2/BERICHT.md#sp2-22--der-fuchs-schiebt-sich-zwischen-hand-und-beet) | Der Fuchs schiebt sich zwischen Hand und Beet |
+| [SP2-23](spiel-2/BERICHT.md#sp2-23--kleidung-und-andenken-bekommt-man-ohne-es-zu-merken) | Kleidung und Andenken bekommt man, ohne es zu merken |
+| [SP2-24](spiel-2/BERICHT.md#sp2-24--wie-voll-die-kanne-ist-sieht-man-nicht) | Wie voll die Kanne ist, sieht man nicht |
+| [SP2-25](spiel-2/BERICHT.md#sp2-25--belohnungen-die-niemand-mehr-braucht) | Belohnungen, die niemand mehr braucht |
+| [SP2-26](spiel-2/BERICHT.md#sp2-26--rosweth-bittet-um-erde-von-eurem-hof-dort-gibt-es-keine) | Rosweth bittet um Erde „von eurem Hof“, dort gibt es keine |
+| [SP2-27](spiel-2/BERICHT.md#sp2-27--neu-im-dorf-brot-am-morgen-und-niemand-sagt-was-das-heißt) | „Neu im Dorf: Brot am Morgen“ und niemand sagt, was das heißt |
+| [SP2-28](spiel-2/BERICHT.md#sp2-28--kleinigkeiten) | Kleinigkeiten |
 <!-- /register -->
