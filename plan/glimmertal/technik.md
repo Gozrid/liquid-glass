@@ -1631,6 +1631,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `agree` | `false`: läuft ohne Zustimmung durch, ein Tippen überspringt sie (Feste, kurze Szenen) | `true` |
 | `bars` | `false`: keine Balken | `true` |
 | `alone` | `true`: keine unbeteiligten Bewohner im Bild | `false` |
+| `swap` | `true`: Stehen beide im Spiel näher am `at` der anderen, tauschen `ich` und `du` in der ganzen Szene die Rollen. Für Schritte mit zwei Stationen (`agree: 'stations'`): Jede ist im Bild dort, wo sie wirklich steht. | `false` |
 | `repeat` | `'tag'`: darf an jedem Tag wieder von selbst spielen | einmal |
 | `beats` | 1 bis 40 Abschnitte | Pflicht |
 

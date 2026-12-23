@@ -30,7 +30,7 @@ export const SHOTS = Object.freeze({
   alle: ['on', 'side', 'distance', 'height'],
 });
 const SHOT_COMMON = ['shot', 'time', 'zoom', 'shake', 'blend', 'free'];
-const SCENE_FIELDS = ['id', 'name', 'place', 'after', 'order', 'when', 'agree', 'bars', 'start', 'end', 'repeat', 'alone', 'cast', 'sky', 'weather',
+const SCENE_FIELDS = ['id', 'name', 'place', 'after', 'order', 'when', 'agree', 'bars', 'start', 'end', 'repeat', 'alone', 'swap', 'cast', 'sky', 'weather',
   'music', 'blocks', 'props', 'beats'];
 const BEAT_FIELDS = ['when', 'time', 'camera', 'say', 'text', 'move', 'show', 'hide', 'face', 'gesture', 'hold', 'sound', 'music', 'sky', 'weather',
   'fade', 'title', 'build', 'props', 'light', 'thread', 'beacon', 'particles', 'choice'];
@@ -192,7 +192,7 @@ export function validateScene(scene, refs = {}) {
   }
   when(scene.when, 'when');
   number(scene.order, 'order', -1000, 1000);
-  for (const key of ['agree', 'bars', 'alone']) if (scene[key] !== undefined && typeof scene[key] !== 'boolean') bad(key, 'bad_flag', 'true oder false');
+  for (const key of ['agree', 'bars', 'alone', 'swap']) if (scene[key] !== undefined && typeof scene[key] !== 'boolean') bad(key, 'bad_flag', 'true oder false');
   for (const key of ['start', 'end']) if (scene[key] !== undefined && !['weich', 'blende'].includes(scene[key])) bad(key, 'bad_flag', 'weich oder blende');
   if (scene.repeat !== undefined && scene.repeat !== 'tag') bad('repeat', 'bad_flag', 'nur „tag“');
 
