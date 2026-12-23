@@ -1,0 +1,119 @@
+{
+  "version": "1.1",
+  "worldId": "w-5m4u5p122z3s1x",
+  "rev": 107,
+  "hash": "85ecb2e3167cb4b518841d89ed280922bc83931b7064600d25ce25a809b2c9d4",
+  "story": {
+    "altwald": {
+      "done": [
+        "start",
+        "bruecke",
+        "schrein",
+        "waechter",
+        "gabe"
+      ],
+      "step": "frei",
+      "stone": [
+        -22,
+        20,
+        2
+      ]
+    },
+    "daemmermoor": {
+      "done": [],
+      "step": "start"
+    },
+    "finale": {
+      "done": [],
+      "step": "start"
+    },
+    "folgejahr": {
+      "done": [],
+      "step": "jahr"
+    },
+    "kammgebirge": {
+      "done": [],
+      "step": "start"
+    },
+    "prolog": {
+      "done": [
+        "bruchlandung",
+        "glimmerfaden",
+        "ankunft"
+      ],
+      "step": "frei"
+    },
+    "spiegelsee": {
+      "done": [],
+      "step": "start"
+    }
+  },
+  "ability": {
+    "formstab": {
+      "from": "altwald"
+    },
+    "thread": {
+      "from": "prolog"
+    }
+  },
+  "peaceful": true,
+  "hedda": "completed",
+  "edits": [
+    {
+      "blockId": "block.stone",
+      "pos": [
+        -28,
+        19,
+        1
+      ]
+    },
+    {
+      "blockId": "block.stone",
+      "pos": [
+        -27,
+        19,
+        1
+      ]
+    },
+    {
+      "blockId": "block.stone",
+      "pos": [
+        -26,
+        19,
+        1
+      ]
+    },
+    {
+      "blockId": "block.plank",
+      "pos": [
+        -38,
+        20,
+        -3
+      ]
+    },
+    {
+      "blockId": "block.plank",
+      "pos": [
+        -37,
+        20,
+        -3
+      ]
+    },
+    {
+      "blockId": "block.plank",
+      "pos": [
+        -36,
+        20,
+        -3
+      ]
+    },
+    {
+      "blockId": "block.stone",
+      "pos": [
+        -20,
+        20,
+        1
+      ]
+    }
+  ]
+}
