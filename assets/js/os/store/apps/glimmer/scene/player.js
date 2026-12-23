@@ -6,6 +6,7 @@
 //              beim Hinein- und Hinausgleiten }
 //   view(id) → boolean      Wiedersehen: nur auf diesem Gerät, ohne Datensätze
 //   busy() · halted()       läuft etwas · steht deshalb die Spieluhr (nur gemeinsame Szenen)
+//   closing()               die gemeinsame Szene ist vorbei, ihre Blende deckt noch: Was danach das Bild füllt (Abspann), öffnet sich hier, ohne dass das Spiel aufblitzt
 //   next() · skip() · choose(antwort)         Bedienung (ui/scene.js)
 //   stop()                  bricht ein Wiedersehen ab · debug() → Stand für Prüfungen · dispose() }
 //
@@ -301,6 +302,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
   return {
     frame,
     busy: () => !!live,
+    closing: () => !!live && !live.view && !links.main() && (live.phase === 'heim' || live.phase === 'auf'),
     halted: () => !!links.main() || (!!live && !live.view),
     view(id) {
       const scene = byId.get(id);
