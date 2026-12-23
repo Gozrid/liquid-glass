@@ -15,7 +15,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **A · System** | A1 bis A9: alles, was Szenen brauchen | – | fertig · 23.12.2026 · c338e27 |
 | **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | fertig · 23.12.2026 · 10d89179 |
 | **C · Altwald** | vier Szenen | B | läuft |
-| **D · Spiegelsee** | drei Szenen | B | offen |
+| **D · Spiegelsee** | drei Szenen | B | offen | läuft 
 | **E · Kammgebirge** | drei Szenen | B | läuft |
 | **F · Dämmermoor** | zwei Szenen | B | offen |
 | **G · Finale** | sechs Szenen | B | läuft |
