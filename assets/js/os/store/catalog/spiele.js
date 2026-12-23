@@ -118,6 +118,7 @@ export default [
       // Szenen C · Altwald
 
       // Szenen D · Spiegelsee
+      'glimmer/content/scenes/spiegelsee-nachricht.js', 'glimmer/content/scenes/spiegelsee-schleuse.js', 'glimmer/content/scenes/spiegelsee-waechter.js',
 
       // Szenen E · Kammgebirge
 

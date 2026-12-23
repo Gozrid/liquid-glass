@@ -15,6 +15,9 @@ export { default as lindhain } from './lindhain.js';
 // C · Altwald
 
 // D · Spiegelsee
+export { default as spiegelseeNachricht } from './spiegelsee-nachricht.js';
+export { default as spiegelseeSchleuse } from './spiegelsee-schleuse.js';
+export { default as spiegelseeWaechter } from './spiegelsee-waechter.js';
 
 // E · Kammgebirge
 
