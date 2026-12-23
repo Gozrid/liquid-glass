@@ -1625,7 +1625,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `sky` | `{ hour }` Uhrzeit nur für die Szene | Uhr des Spiels |
 | `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }` | Wetter des Spiels |
 | `music` | Stück, `'still'` oder `'ort'` | `'ort'` |
-| `blocks` | Blockgruppen `{ name: { at, cells: [[x, y, z]…], show } }`, siehe 17.6 | keine |
+| `blocks` | Blockgruppen `{ name: { at, cells: [[x, y, z]…], show, only } }`, siehe 17.6 | keine |
 | `props` | Gegenstände, die von Anfang an dastehen | keine |
 | `start`, `end` | `'weich'` oder `'blende'` | von selbst: weich, wenn alle Figuren und die Kamera nah an ihrem Platz im Spiel sind |
 | `agree` | `false`: läuft ohne Zustimmung durch, ein Tippen überspringt sie (Feste, kurze Szenen) | `true` |
@@ -1714,7 +1714,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 ### 17.6 · Fläche, Blöcke und Gegenstände
 
 - **Fläche.** `mountScene(root, { onNext, onSkip, onChoose, onMenu })` zeigt, was `set(bild)` bekommt. Leertaste, Eingabe, Klick und Tippen führen weiter, X überspringt, 1 bis 4 wählen, Esc öffnet das Spielmenü. Auf dem Handy quer steht eine Entscheidung neben dem Text statt darüber, damit das Gesicht frei bleibt. HUD, Touch-Flächen und Namensschilder sind über `.glim-in-scene` ausgeblendet.
-- **Blockgruppen.** `blocks: { bruecke: { at: 'bruecke', cells: […], show: 'block.air' } }` zeigt die Zellen anders als die Welt, hier noch ohne Brücke. `show` gilt für alle, `[x, y, z, 'block.id']` für eine Zelle. Weil die Szene **nach** dem Schritt spielt, steht in der Welt schon der neue Zustand. `build: { bruecke: { time: 3, order: 'mitte', sound: 'block.set' } }` geht Zelle für Zelle zum echten Block über, mit `to: 'block.id'` zu einem anderen. Reihenfolgen: `liste`, `zurueck`, `unten`, `oben`, `mitte`, `zugleich`. Die Versätze der Kapitel sind aus `content/places/*.js` importierbar (`ALTWALD_BRIDGE_OFFSETS`, `SPIEGELSEE_GATE_OFFSETS`, `DAEMMERMOOR_GATE_OFFSETS`), weitere stehen in `content/chapters/*.js`.
+- **Blockgruppen.** `blocks: { bruecke: { at: 'bruecke', cells: […], show: 'block.air' } }` zeigt die Zellen anders als die Welt, hier noch ohne Brücke. `show` gilt für alle, `[x, y, z, 'block.id']` für eine Zelle. Mit `only: 'block.plank'` zählen nur Zellen, in denen in der Welt gerade dieser Block steht. Was Spielerinnen dort selbst gebaut haben, bleibt so im Bild stehen. Weil die Szene **nach** dem Schritt spielt, steht in der Welt schon der neue Zustand. `build: { bruecke: { time: 3, order: 'mitte', sound: 'block.set' } }` geht Zelle für Zelle zum echten Block über, mit `to: 'block.id'` zu einem anderen. Reihenfolgen: `liste`, `zurueck`, `unten`, `oben`, `mitte`, `zugleich`. Die Versätze der Kapitel sind aus `content/places/*.js` importierbar (`ALTWALD_BRIDGE_OFFSETS`, `SPIEGELSEE_GATE_OFFSETS`, `DAEMMERMOOR_GATE_OFFSETS`), weitere stehen in `content/chapters/*.js`.
 - **Gegenstände.** `props: { name: { kind, at, to, via, start, time, ease, yaw, turn, size, mode, text, glow, count, radius, color, riders } }`. Der Name bleibt über Abschnitte gleich, spätere Angaben ergänzen ihn. `turn` dreht in Grad je Sekunde. Was schon in `props` der Szene steht, liegt seit einer Weile da: Ein Ballon mit `mode: 'liegen'` ist zusammengefallen. Erst im Abschnitt gesetzt, fällt er vor den Augen der beiden zusammen.
 
 | `kind` | Besonderes |

@@ -152,6 +152,21 @@ test('Blöcke nur im Bild: alt, nach und nach neu, am Ende der echte Block', () 
   assert.equal(c.groups.bruecke.cells.every(({ pos }) => w.world.getBlock(...pos) === 'block.plank'), true);
 });
 
+test('Blockgruppe mit only: Selbstgebautes bleibt im Bild stehen', () => {
+  const s = plain(probe); s.blocks.bruecke.only = 'block.plank';
+  assert.deepEqual(validateScene(s, refs), []);
+  const env = envOf(), all = compileScene(s, env).groups.bruecke.cells, own = all[0].pos.join();
+  assert.equal(all.length, compileScene(probe, env).groups.bruecke.cells.length);
+  const world = Object.create(w.world, { getBlock: { value: (...pos) => (pos.join() === own ? 'block.stone' : w.world.getBlock(...pos)) } });
+  const c = compileScene(s, { ...env, world });
+  assert.equal(c.groups.bruecke.cells.length, all.length - 1);
+  assert.ok(blockOverlay(sceneAt(c, 0, 0)).every(([pos]) => pos.join() !== own));
+  const none = compileScene(s, { ...env, world: Object.create(w.world, { getBlock: { value: () => 'block.stone' } }) });
+  assert.deepEqual(blockOverlay(sceneAt(none, 0, 2)), []);
+  s.blocks.bruecke.only = 'block.gibtsnicht';
+  assert.deepEqual(validateScene(s, refs).map((e) => [e.path, e.code]), [['blocks.bruecke.only', 'unknown_block']]);
+});
+
 test('Entscheidung und Bedingungen folgen dem Spielstand', () => {
   const calm = compileScene(probe, envOf()), hot = compileScene(probe, envOf({ records: { ...state.records, storySettings: { main: { peaceful: false } } } }));
   assert.equal(calm.beats[9].off, false);
