@@ -2,7 +2,7 @@
 //
 // Der Wächter erkennt, dass er wirklich zwei vor sich hat. Der Sturm legt sich, die Wand vor der Treppe löst sich auf, der Weg zur Krone ist
 // frei. Passt nach der Antwort in S22 und nach dem Kräftemessen: Beide stehen dicht zusammen, wie es dazu kam, sagt niemand.
-import { STORM_WALL_B } from '../places/himmelsinseln.js';
+import { CROWN_LEAVES, STORM_WALL_B } from '../places/himmelsinseln.js';
 
 const bei = (x, y, z) => ['waechter', [x, y, z]];
 const HERR = 'sturmwaechter';
@@ -11,7 +11,7 @@ export default {
   id: 'finale.versoehnung', name: 'Versöhnung im Sturm', place: 'himmelsinseln', after: { chapter: 'finale', step: 'krone' }, start: 'blende', end: 'blende', alone: true,
   cast: { ich: { at: bei(-1.8, 0, 0.36), face: HERR }, du: { at: bei(-1.8, 0, -0.36), face: HERR }, sturmwaechter: { at: bei(1.1, 0, 0), face: 90, gesture: 'aufrichten' } },
   sky: { hour: 19.1 }, weather: { kind: 'storm', strength: 1 }, music: 'still',
-  blocks: { wand: { at: 'waechter', cells: STORM_WALL_B.map((c) => [...c]), show: 'block.storm' } },
+  blocks: { krone: { at: 'herz', cells: CROWN_LEAVES.map((c) => [...c]), show: 'block.crown_dim' }, wand: { at: 'waechter', cells: STORM_WALL_B.map((c) => [...c]), show: 'block.storm' } },
   beats: [
     // Der Sturm zerrt an ihnen, beide bleiben stehen
     { camera: { shot: 'fahrt', from: bei(-5.4, 2.6, 4), to: bei(-4.6, 2, 2.6), look: bei(-0.6, 1.6, 0), lookTo: ['ich', 'du'], time: 4, shake: { strength: 0.6, time: 3.4 } }, sound: { name: 'scene.storm' }, particles: { kind: 'staub', at: bei(0, 0, 0), radius: 5, count: 80, color: [140, 146, 166], size: 1.5 } },

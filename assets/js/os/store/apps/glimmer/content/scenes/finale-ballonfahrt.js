@@ -3,7 +3,7 @@
 // Antwort auf den Absturz (S04): dieselbe Tageszeit, dieselbe Musik und über dem Tal dieselbe Einstellung wie damals, als der Stein erlosch.
 // Diesmal leuchten seine Hälften, und der Ballon steigt durch die Wolken zu den Inseln. Weite Blicke nur mit Wolken davor.
 // Spätere Fahrten laufen ohne Szene. Danach folgt der Schwenk über die Inseln (himmelsinseln.ankunft in gebiet.js).
-import { BALLOON_REPAIR, VALLEY_BALLOON_GONE } from '../places/himmelsinseln.js';
+import { BALLOON_REPAIR, CROWN_LEAVES, STORM_WALL_A, STORM_WALL_B, VALLEY_BALLOON_GONE } from '../places/himmelsinseln.js';
 
 const auf = ([h, p], x, y, z) => [h, [p[0] + x, p[1] + y, p[2] + z]];
 const WIESE = ['korb-tal', [0, 0, 0]];
@@ -22,7 +22,9 @@ export default {
   cast: { ich: { at: 'korb-inseln', face: 0, free: true }, du: { at: 'korb-inseln', face: 0, free: true }, hedda: { at: ['korb-tal', [2, 0, 3.8]], face: 'korb-tal' } },
   sky: { hour: 7 }, weather: 'sun', music: 'himmelsinseln',
   // Auf der Wiese steht der geflickte Ballon als Blöcke. Im Bild fliegt er davon.
-  blocks: { wiese: { at: 'korb-tal', cells: [...VALLEY_BALLOON_GONE, ...BALLOON_REPAIR.tears, ...BALLOON_REPAIR.gaps].map((c) => [...c]), show: 'block.air' } },
+  blocks: { wiese: { at: 'korb-tal', cells: [...VALLEY_BALLOON_GONE, ...BALLOON_REPAIR.tears, ...BALLOON_REPAIR.gaps].map((c) => [...c]), show: 'block.air' },
+    krone: { at: 'herz', cells: CROWN_LEAVES.map((c) => [...c]), show: 'block.crown_dim' },
+    wand: { at: 'harfe-nord', cells: STORM_WALL_A.map((c) => [...c]), show: 'block.storm' }, steg: { at: 'waechter', cells: STORM_WALL_B.map((c) => [...c]), show: 'block.storm' } },
   props: { ballon: { kind: 'ballon', at: WIESE, riders: ['ich', 'du'] } },
   beats: [
     // Auf der Wiese: Hedda verabschiedet die beiden

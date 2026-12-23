@@ -1,7 +1,10 @@
 // finale-sturmwaechter.js — Glimmertal: Der Sturmwächter (S22), unmittelbar nach den Windharfen (S21). Format: technik.md 17.2.
 //
 // Auftritt vor der Krone. Friedlich treten beide vor ihn und antworten in der Szene. Mit Gefahren bleiben sie auf dem Steg, danach beginnt
-// das Kräftemessen. Der Platz in cast liegt an der Marke des Schritts, weil die Antwort eine echte Kapitelaktion ist.
+// das Kräftemessen. Die richtige Antwort öffnet die Sturmwand zur Krone sofort, im Bild steht sie, bis er sie in S23 selbst ziehen lässt.
+// Der Platz in cast liegt an der Marke des Schritts, weil die Antwort eine echte Kapitelaktion ist.
+import { CROWN_LEAVES, STORM_WALL_B } from '../places/himmelsinseln.js';
+
 const bei = (x, y, z) => ['waechter', [x, y, z]];
 const HERR = 'sturmwaechter';
 const BOEN = { kind: 'staub', at: bei(1, 0, 0), radius: 4, count: 70, color: [140, 146, 166], size: 1.5 };
@@ -9,6 +12,7 @@ const BOEN = { kind: 'staub', at: bei(1, 0, 0), radius: 4, count: 70, color: [14
 export default {
   id: 'finale.sturmwaechter', name: 'Der Sturmwächter', place: 'himmelsinseln', after: { scene: 'finale.windharfen' }, when: { open: 'finale/krone' }, start: 'blende', end: 'blende', alone: true,
   cast: { ich: { at: bei(-1.8, 0, 0.65), face: HERR }, du: { at: bei(-1.8, 0, -0.65), face: HERR }, sturmwaechter: { at: bei(1.1, 0, 0), face: 90, gesture: 'schlafen' } },
+  blocks: { krone: { at: 'herz', cells: CROWN_LEAVES.map((c) => [...c]), show: 'block.crown_dim' }, wand: { at: 'waechter', cells: STORM_WALL_B.map((c) => [...c]), show: 'block.storm' } },
   sky: { hour: 19 }, weather: { kind: 'storm', strength: 0.9 }, music: 'still',
   beats: [
     // Beide kommen über den Steg
