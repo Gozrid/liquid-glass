@@ -143,8 +143,8 @@ async function rightAnswers() {
   return Object.fromEntries(allScenes().flatMap((s) => s.beats.flatMap((b, i) => (b.choice ? [[`${s.id}|${i}`, STORY_CHAPTERS[b.choice.chapter].steps.find((x) => x.id === b.choice.step).encounter.answer]] : []))));
 }
 /**
- * Bedient Szenen in der Seite wie eine Spielerin, über ihre Knöpfe: überspringt sie (Szenen mit einer Entscheidung spielt er durch, damit
- * der Kapitelschritt wirklich erledigt wird) oder spielt sie ganz. Er läuft in jeder Seite für sich, zusammen stimmen also beide zu.
+ * Bedient Szenen in der Seite wie eine Spielerin, über ihre Knöpfe: überspringt sie oder spielt sie ganz. Eine übersprungene Entscheidung
+ * bleibt offen, die Prüfung trifft sie wie bisher im Tagebuch. Er läuft in jeder Seite für sich, zusammen stimmen also beide zu.
  * Danach stellt er her, was die Szene beendet hat: gedrückte Tasten (Laufwege der Prüfungen) und das offene Tagebuch. Braucht die
  * Prüfung es nicht mehr, schließt patient() es vor ihrer nächsten Taste. window.__lotse zählt mit:
  * { scenes: [kennung…], calm: Zeitpunkt, seit dem weder Szene noch Kapitelschritt etwas ändert }
@@ -171,7 +171,7 @@ const PILOT = ({ whole, answers }) => {
     if (run !== live.run) { run = live.run; log.scenes.push(live.id); console.info(`[lotse] ${live.id}`); }
     if (live.phase !== 'spielt' || live.t < 0.2 || !main) return;
     const press = (sel) => el.querySelector(sel)?.click();
-    if (!whole && !live.beats.some((b) => b.choice)) {
+    if (!whole) {
       if (el.dataset.quiet === 'true') el.click(); else if (!main.skip.includes(d.actorId)) press('[data-act="skip"]');
     } else if (live.beats[live.beat]?.choice && live.full) press(`[data-answer="${answers[`${live.id}|${live.beat}`]}"]`);
     else if (live.stop && !live.mine) press('[data-act="next"]');

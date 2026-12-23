@@ -1,0 +1,638 @@
+{
+  "address": "http://127.0.0.1:8074",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cs-d",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "connections": [
+    1161
+  ],
+  "walked": [
+    {
+      "role": "guest",
+      "target": [
+        -35.5,
+        20,
+        -0.5
+      ],
+      "ok": true,
+      "pos": [
+        -35.78035037742643,
+        20,
+        -0.4908761439309797
+      ],
+      "ms": 1192,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -35.5,
+        20,
+        0.5
+      ],
+      "ok": true,
+      "pos": [
+        -35.5462197595204,
+        20,
+        0.3366399306917064
+      ],
+      "ms": 971,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -20.5,
+        20,
+        1.5
+      ],
+      "ok": true,
+      "pos": [
+        -20.60634948395929,
+        20,
+        1.5000000000878493
+      ],
+      "ms": 4147,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -20.5,
+        20,
+        2.5
+      ],
+      "ok": true,
+      "pos": [
+        -20.51540180047301,
+        20,
+        2.3551774780820263
+      ],
+      "ms": 614,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -16.5,
+        20,
+        2.5
+      ],
+      "ok": true,
+      "pos": [
+        -16.647916416699108,
+        20,
+        2.4946651345086037
+      ],
+      "ms": 1141,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -16.5,
+        20,
+        0.5
+      ],
+      "ok": true,
+      "pos": [
+        -16.626915650827385,
+        20,
+        0.4989114401819761
+      ],
+      "ms": 5172,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -16.5,
+        20,
+        15.5
+      ],
+      "ok": true,
+      "pos": [
+        -16.50120751664053,
+        20,
+        15.393830863292882
+      ],
+      "ms": 3396,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -16.5,
+        20,
+        15.5
+      ],
+      "ok": true,
+      "pos": [
+        -16.501409672243504,
+        20,
+        15.333380532446093
+      ],
+      "ms": 4254,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -5.5,
+        20,
+        15.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.751708085688261,
+        20,
+        15.497570845734954
+      ],
+      "ms": 2773,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -5.5,
+        20,
+        16.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.54226548220498,
+        20,
+        16.33167743115803
+      ],
+      "ms": 440,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -2.5,
+        20,
+        16.5
+      ],
+      "ok": true,
+      "pos": [
+        -2.751533700274125,
+        20,
+        16.486083134812485
+      ],
+      "ms": 912,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -2.5,
+        20,
+        19.5
+      ],
+      "ok": true,
+      "pos": [
+        -2.5190783720634564,
+        20,
+        19.27139990681285
+      ],
+      "ms": 912,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -5.5,
+        20,
+        15.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.752642375583551,
+        20,
+        15.496173659616778
+      ],
+      "ms": 3292,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -1.5,
+        20,
+        19.5
+      ],
+      "ok": true,
+      "pos": [
+        -1.4701454455293517,
+        20,
+        19.506696986337012
+      ],
+      "ms": 591,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -1.5,
+        20,
+        20.5
+      ],
+      "ok": true,
+      "pos": [
+        -1.4959817991708233,
+        20,
+        20.366308807353057
+      ],
+      "ms": 430,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        0.5,
+        20,
+        20.5
+      ],
+      "ok": true,
+      "pos": [
+        0.22017287988176915,
+        20,
+        20.48125713298633
+      ],
+      "ms": 720,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -5.5,
+        20,
+        16.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.542743808615442,
+        20,
+        16.33016562095977
+      ],
+      "ms": 1323,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -2.5,
+        20,
+        16.5
+      ],
+      "ok": true,
+      "pos": [
+        -2.537421629843337,
+        20,
+        16.49791126704486
+      ],
+      "ms": 1423,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -2.5,
+        20,
+        19.5
+      ],
+      "ok": true,
+      "pos": [
+        -2.5025841084586804,
+        20,
+        19.29269414718131
+      ],
+      "ms": 1419,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        0.5,
+        20,
+        35.5
+      ],
+      "ok": true,
+      "pos": [
+        0.4965285648031543,
+        20,
+        35.313682846112634
+      ],
+      "ms": 5083,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -1.5,
+        20,
+        19.5
+      ],
+      "ok": true,
+      "pos": [
+        -1.660399263996661,
+        20,
+        19.466833998331133
+      ],
+      "ms": 2979,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        -1.5,
+        20,
+        20.5
+      ],
+      "ok": true,
+      "pos": [
+        -1.5284645821518583,
+        20,
+        20.316653531953726
+      ],
+      "ms": 976,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        0.5,
+        20,
+        20.5
+      ],
+      "ok": true,
+      "pos": [
+        0.39867926259074166,
+        20,
+        20.490841940496626
+      ],
+      "ms": 1179,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        0.5,
+        20,
+        35.5
+      ],
+      "ok": true,
+      "pos": [
+        0.49882204783606165,
+        20,
+        35.32550393268786
+      ],
+      "ms": 4260,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -5.5,
+        20,
+        35.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.305671398089378,
+        20,
+        35.49396204793564
+      ],
+      "ms": 2238,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        6.5,
+        20,
+        35.5
+      ],
+      "ok": true,
+      "pos": [
+        6.301369625715235,
+        20,
+        35.49422443069716
+      ],
+      "ms": 2788,
+      "jumps": 0
+    },
+    {
+      "role": "host",
+      "target": [
+        -5.5,
+        20,
+        44.5
+      ],
+      "ok": true,
+      "pos": [
+        -5.495833597349543,
+        20,
+        44.30691066562171
+      ],
+      "ms": 2319,
+      "jumps": 0
+    },
+    {
+      "role": "guest",
+      "target": [
+        6.5,
+        20,
+        44.5
+      ],
+      "ok": true,
+      "pos": [
+        6.495745003087785,
+        20,
+        44.30708113057999
+      ],
+      "ms": 2828,
+      "jumps": 0
+    }
+  ],
+  "heads": [
+    {
+      "worldId": "w-3m3g641k1d466g",
+      "rev": 40,
+      "hash": "37e954297aad805f6865d14ae82a0a24f38206cd9650ec05179ff7d5d3da1d2e"
+    }
+  ],
+  "chromium": "159.0.8154.6",
+  "imported": [
+    {
+      "role": "host",
+      "rev": 40,
+      "content": 5,
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei",
+          "stone": [
+            -22,
+            20,
+            2
+          ]
+        },
+        "daemmermoor": {
+          "done": [],
+          "step": "start"
+        },
+        "finale": {
+          "done": [],
+          "step": "start"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [],
+          "step": "start"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [],
+          "step": "start"
+        }
+      },
+      "placements": [
+        {
+          "id": "weidenhang",
+          "origin": [
+            -16,
+            19,
+            -16
+          ]
+        },
+        {
+          "id": "stollen",
+          "origin": [
+            4,
+            13,
+            0
+          ]
+        },
+        {
+          "id": "lindhain",
+          "origin": [
+            -21,
+            12,
+            -51
+          ]
+        },
+        {
+          "id": "altwald",
+          "origin": [
+            -42,
+            11,
+            -11
+          ]
+        }
+      ]
+    },
+    {
+      "role": "guest",
+      "rev": 40,
+      "content": 5,
+      "story": {
+        "altwald": {
+          "done": [
+            "start",
+            "bruecke",
+            "schrein",
+            "waechter",
+            "gabe"
+          ],
+          "step": "frei",
+          "stone": [
+            -22,
+            20,
+            2
+          ]
+        },
+        "daemmermoor": {
+          "done": [],
+          "step": "start"
+        },
+        "finale": {
+          "done": [],
+          "step": "start"
+        },
+        "folgejahr": {
+          "done": [],
+          "step": "jahr"
+        },
+        "kammgebirge": {
+          "done": [],
+          "step": "start"
+        },
+        "prolog": {
+          "done": [
+            "bruchlandung",
+            "glimmerfaden",
+            "ankunft"
+          ],
+          "step": "frei"
+        },
+        "spiegelsee": {
+          "done": [],
+          "step": "start"
+        }
+      },
+      "placements": [
+        {
+          "id": "weidenhang",
+          "origin": [
+            -16,
+            19,
+            -16
+          ]
+        },
+        {
+          "id": "stollen",
+          "origin": [
+            4,
+            13,
+            0
+          ]
+        },
+        {
+          "id": "lindhain",
+          "origin": [
+            -21,
+            12,
+            -51
+          ]
+        },
+        {
+          "id": "altwald",
+          "origin": [
+            -42,
+            11,
+            -11
+          ]
+        }
+      ]
+    }
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: spiegelsee erwartet waechter: {\"altwald\":{\"done\":[\"start\",\"bruecke\",\"schrein\",\"waechter\",\"gabe\"],\"step\":\"frei\",\"stone\":[-22,20,2]},\"daemmermoor\":{\"done\":[],\"step\":\"start\"},\"finale\":{\"done\":[],\"step\":\"start\"},\"folgejahr\":{\"done\":[],\"step\":\"jahr\"},\"kammgebirge\":{\"done\":[],\"step\":\"start\"},\"prolog\":{\"done\":[\"bruchlandung\",\"glimmerfaden\",\"ankunft\"],\"step\":\"frei\"},\"spiegelsee\":{\"done\":[\"start\",\"schleuse\",\"waechter\"],\"step\":\"gabe\"}}\n    at step (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cs-d/plan/glimmertal/tests/browser/5i.mjs:101:12)\n    at async explore (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cs-d/plan/glimmertal/tests/browser/5i.mjs:220:3)\n    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cs-d/plan/glimmertal/tests/browser/5i.mjs:284:35"
+}

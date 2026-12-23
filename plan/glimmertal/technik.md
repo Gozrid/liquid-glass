@@ -1711,7 +1711,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 - Nur in Szenen: `talk`, `nod`, `no`, `startle`, `kneel`, `carry` (zu zweit tragen), `lift` (hochhalten), `prost` (im Sitzen den Becher heben, danach sitzt die Figur weiter), `reigen` (beim Gehen Hand in Hand hintereinander). `sit`, `dance`, `kneel`, `carry`, `lift`, `prost` und `reigen` halten bis zur nächsten Geste. Gehen beendet alle außer `carry`, `lift` und `reigen`.
 - Wächter: `schlafen`, `erwachen`, `aufrichten`, `beruhigen`, `sprechen`. Jede hält ihre Endhaltung.
 - Laufwege führen über den Boden um Hindernisse (`findPath`). Gibt es keinen Weg, geht die Figur geradeaus und die Prüfung meldet es. Schritte klingen von selbst. Tempo 2,6 Blöcke je Sekunde. Zu einer Person hin endet der Weg 1,4 Blöcke vor ihr, mit `near` in jedem gewünschten Abstand, auch vor einer Stelle.
-- Bewohner, die nicht mitspielen, gehen im Hintergrund ihrem Tag nach. Wer im Weg stünde, fehlt im Bild. Wesen, Schatten, Glimmerwesen und Wächter des Spiels sind ausgeblendet.
+- Bewohner, die nicht mitspielen, gehen im Hintergrund ihrem Tag nach. Wer im Weg stünde, fehlt im Bild. Wesen, Schatten und Glimmerwesen des Spiels sind ausgeblendet. Ein Wächter, dessen Schritt gerade ansteht, steht dagegen im Bild an seiner Marke. Soll er noch fehlen, gehört er mit `hidden: true` in `cast` (Beispiel: `spiegelsee-schleuse.js`).
 
 ### 17.6 · Fläche, Blöcke und Gegenstände
 
@@ -1791,6 +1791,7 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 | Systemtor | `browser/cs-system.mjs` | Blende, Uhr, Abbruch, Gastgeberwechsel, alte Welten, Bildrate |
 | Werkstatttor | `browser/cs-werkstatt.mjs` | Bedienung der Werkstatt |
 | Prologtor | `browser/cs-prolog.mjs` | neue Welt über das Startmenü, ganzer Prolog mit allen Szenen, Umarmung stört nicht |
+| Spiegelseetor | `browser/cs-spiegelsee.mjs` | ganzes Kapitel mit allen Szenen, friedlich (verschiedene, falsche und richtige Antwort in der Szene) und mit Gefahren (Kampf nach der Szene) |
 | Finaletor | `browser/cs-finale.mjs [--teil ansehen\|springen]` | Ballonfahrt bis Folgejahr am Stück: friedlich angesehen, mit Gefahren übersprungen und unterbrochen, nahtloser Übergang in den Abspann |
 | Einzelbilder | `sperre.py node plan/glimmertal/tests/szenen/bilder.mjs <id> [--format hoch,quer] [--abschnitt 2,3] [--zeit 0.1,0.6,1]` | Bogen aus der Werkstatt ohne Partie, nach `.lokal/bilder/`, zum Nachstellen der Kameras |
 
@@ -1798,6 +1799,6 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 - `tests/szenen/sicht.js` · `bildHinweise(fertig)` meldet verdeckte oder abgeschnittene Motive, auch hinter Gegenständen (`props`), und Figuren, die in Blöcken, Gegenständen oder ineinander stehen. Das Szenentor prüft zusätzlich, dass Textfeld, Antworten und Knöpfe das Gesicht der sprechenden Figur frei lassen.
 - `tests/szenen/probe.js` enthält die Probeszenen. Sie benutzen jeden Baustein und werden nicht ausgeliefert. `globalThis.glimmerProbe = { scenes: […] }` vor dem Start reicht Prüfszenen in eine Partie.
 - **Schalter.** `localStorage['glimmer.scenes'] = 'aus'` bei der Gastgeberin schaltet Szenen ab. `lib.mjs` setzt ihn für alle Prüfungen, damit keine Szene fremde Abläufe unterbricht. Mit `openContext(browser, { scenes: true })` laufen sie.
-- **Szenenlotse.** `GLIMMER_SZENEN=1` vor einem beliebigen Tor schaltet die Szenen ein, und der Lotse in `lib.mjs` bedient sie auf beiden Geräten: Er überspringt sie und spielt Szenen mit einer Entscheidung mit der richtigen Antwort durch. `GLIMMER_SZENEN=ganz` spielt alle durch. Tasten der Prüfung warten so lange, gehaltene Tasten und das offene Tagebuch stellt er danach wieder her. Jede Szene steht im Protokoll. So prüft ein Tor, dass Kapitel und Szenen zusammen laufen, ohne dass es dafür geändert wird.
+- **Szenenlotse.** `GLIMMER_SZENEN=1` vor einem beliebigen Tor schaltet die Szenen ein, und der Lotse in `lib.mjs` bedient sie auf beiden Geräten: Er überspringt sie, eine übersprungene Entscheidung trifft das Tor wie bisher im Tagebuch. `GLIMMER_SZENEN=ganz` spielt alle durch und antwortet richtig, der Kapitelschritt ist danach schon erledigt. Tasten der Prüfung warten so lange, gehaltene Tasten und das offene Tagebuch stellt er danach wieder her. Jede Szene steht im Protokoll. So prüft ein Tor, dass Kapitel und Szenen zusammen laufen, ohne dass es dafür geändert wird.
 - Prüfhaken der Partie: `film()`, `scenes()`, `viewScene(id)`, `startScene(id)` (nur Gastgeberin, ohne Auslöser).
 - Die ganze Reihe: `phase2-pruefen.py --phase 8 <lauf>`.
