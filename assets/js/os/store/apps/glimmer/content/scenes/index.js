@@ -30,6 +30,10 @@ export { default as kammgebirgeHerz } from './kammgebirge-herz.js';
 // G · Finale
 
 // H · Feste im Jahr danach
+export { default as festFruehling } from './fest-fruehling.js';
+export { default as festSommer } from './fest-sommer.js';
+export { default as festHerbst } from './fest-herbst.js';
+export { default as festWinter } from './fest-winter.js';
 
 // I · Nebengeschichten der Bewohner
 export { default as nebenHedda } from './neben-hedda.js';
