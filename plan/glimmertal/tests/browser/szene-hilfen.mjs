@@ -111,7 +111,9 @@ export function camera(dir, taken = []) {
  */
 export async function through(pair, scene, { cam = null, together = true, check = () => {}, formats = [], first = null, timeout = 180000 } = {}) {
   const walked = Object.fromEntries(pair.map((p) => [p.tag, []])), out = { beats: walked, waited: false, answered: false, warnings: [], hidden: [] }, end = Date.now() + timeout;
-  const face = async (p, beat) => { const text = await covered(p); if (text) out.hidden.push(`Abschnitt ${beat}, ${p.format}: ${text}`); };
+  const face = async (p, beat) => { const text = await covered(p); if (text) out.hidden.push(`Abschnitt ${beat}, ${p.format}: ${text}`);
+    const told = scene.beats[beat].text && !scene.beats[beat].say && await p.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-scene-face`)].some((e) => e.getBoundingClientRect().width > 0), WIN);
+    if (told) out.hidden.push(`Abschnitt ${beat}, ${p.format}: Erzählung zeigt ein Porträt`); };
   const answer = async (beat) => {
     const c = scene.beats[beat].choice, step = STORY_CHAPTERS[c.chapter].steps.find((s) => s.id === c.step), right = step.encounter.answer;
     const wrong = Object.keys(c.options).find((id) => id !== right);

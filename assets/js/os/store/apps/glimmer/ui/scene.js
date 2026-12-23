@@ -163,7 +163,7 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
     if (el.contains(document.activeElement)) (before?.isConnected ? before : root).focus?.({ preventScroll: true });
     before = null;
     choiceKey = '';
-    Object.assign(seen, { text: null, shown: -1, face: '', title: '' });
+    Object.assign(seen, { text: null, shown: -1, face: null, title: '' });      // null: Beginnt die nächste Szene mit Erzählung, geht das alte Porträt weg
     put(spoken, '');
   }
   return {
