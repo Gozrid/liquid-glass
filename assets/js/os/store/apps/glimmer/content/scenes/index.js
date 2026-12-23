@@ -5,6 +5,7 @@
 
 // B · Vorlagen und Prolog
 export { default as gabe } from './gabe.js';
+export { default as gebiet } from './gebiet.js';
 
 // C · Altwald
 
