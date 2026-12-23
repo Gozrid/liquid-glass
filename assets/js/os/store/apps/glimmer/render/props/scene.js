@@ -371,7 +371,7 @@ function flowers(prop, time) {
     for (const side of [-1, 1]) box(chain(stem, translate(0, h * 0.4, 0), rotY(i * 1.3), rotZ(side * 0.6), translate(side * 0.1 * s, 0, 0)), [0.2 * s, 0.025, 0.09 * s], leaf, { glow: 0.15 * g });
     for (let k = 0; k < 4; k += 1) box(chain(top, rotY((k * Math.PI) / 4)), [open * 1.9, 0.06 * s, open * 0.62], shade(c, 0.85 + 0.12 * (k % 2)), { glow: Math.min(1, 0.12 + 0.6 * g) });
     box(chain(top, translate(0, 0.045 * s, 0), rotY(0.4)), [open * 0.85, 0.06 * s, open * 0.85], shade(c, 1.12), { glow: Math.min(1, 0.2 + 0.7 * g) });
-    if (g > 0.05) for (const [w, al] of [[2.6, 0.13], [4.6, 0.05]]) box(chain(top, rotX(0.5), rotY(0.5 + time * 0.1)), [open * w, open * w, open * w], c, { glow: 1, alpha: al * g, add: true });
+    if (g > 0.05) for (const [w, al] of [[1.5, 0.12], [2.3, 0.035]]) box(chain(top, rotX(0.5), rotY(0.5 + time * 0.1)), [open * w, open * w, open * w], c, { glow: 1, alpha: al * g, add: true });
   }
   return parts;
 }
