@@ -44,6 +44,24 @@ test('Falsche Antwort: ein Satz für alle oder einer je Antwort, unbekannte Antw
   assert.match(wrongReply({}, 'trennen'), /Überlegt noch einmal/);
 });
 
+test('swap: Wer im Spiel an der Station der anderen steht, spielt deren Rolle, auf beiden Geräten gleich', () => {
+  const s = { ...plain(probe), swap: true, cast: { ich: { at: 'waechter' }, du: { at: 'schrein' } },
+    beats: [{ camera: { shot: 'nah', on: 'ich' }, gesture: { ich: 'wave' } }, { text: 'Weiter.', camera: { shot: 'alle', on: ['ich', 'du'] }, move: { du: { to: 'ich' } } }] };
+  delete s.props; delete s.blocks;
+  assert.deepEqual(validateScene(s, refs), []);
+  assert.ok(validateScene({ ...s, swap: 1 }, refs).some((e) => e.path === 'swap' && e.code === 'bad_flag'));
+  const [a, b] = w.ids, spot = (id) => w.anchor('altwald', id).map((v, i) => v + (i === 1 ? 0 : 0.5));
+  const film = (actorId, atMark, atShrine, over = {}) => compileScene({ ...s, ...over }, envOf({ actorId, actors: { ...state.actors, [atMark]: { ...state.actors[atMark], pos: spot('waechter') }, [atShrine]: { ...state.actors[atShrine], pos: spot('schrein') } } }));
+  const waves = (c) => { const f = sceneAt(c, 0, 0.5, {}).figures.find((x) => x.gesture?.kind === 'wave'); return f.id; };
+  assert.equal(waves(film(a, a, b)), 'ich');
+  assert.equal(waves(film(b, a, b)), 'du', 'auf dem Gerät der anderen winkt dieselbe Figur');
+  assert.equal(waves(film(a, b, a)), 'du');
+  assert.equal(waves(film(a, b, a, { swap: false })), 'ich', 'ohne swap bleibt jede in ihrer Rolle');
+  const c = film(a, b, a), me = c.beats[0].tracks.ich.start.pos;
+  assert.ok(Math.hypot(me[0] - spot('schrein')[0], me[2] - spot('schrein')[2]) < 1.5);
+  assert.ok(c.beats[1].tracks.ich.moves.length === 1 && !c.beats[1].tracks.du.moves.length);
+});
+
 test('Fehler nennen Stelle und Grund', () => {
   const broken = (edit) => { const s = plain(probe); edit(s); return validateScene(s, refs); };
   const at = (list, path, code) => assert.ok(list.some((e) => e.path === path && e.code === code && e.message), `${path} ${code}: ${JSON.stringify(list)}`);
@@ -150,6 +168,21 @@ test('Blöcke nur im Bild: alt, nach und nach neu, am Ende der echte Block', () 
   assert.equal(shown(4), 0);
   assert.equal(shown(1, 5), 0);
   assert.equal(c.groups.bruecke.cells.every(({ pos }) => w.world.getBlock(...pos) === 'block.plank'), true);
+});
+
+test('Blockgruppe mit only: Selbstgebautes bleibt im Bild stehen', () => {
+  const s = plain(probe); s.blocks.bruecke.only = 'block.plank';
+  assert.deepEqual(validateScene(s, refs), []);
+  const env = envOf(), all = compileScene(s, env).groups.bruecke.cells, own = all[0].pos.join();
+  assert.equal(all.length, compileScene(probe, env).groups.bruecke.cells.length);
+  const world = Object.create(w.world, { getBlock: { value: (...pos) => (pos.join() === own ? 'block.stone' : w.world.getBlock(...pos)) } });
+  const c = compileScene(s, { ...env, world });
+  assert.equal(c.groups.bruecke.cells.length, all.length - 1);
+  assert.ok(blockOverlay(sceneAt(c, 0, 0)).every(([pos]) => pos.join() !== own));
+  const none = compileScene(s, { ...env, world: Object.create(w.world, { getBlock: { value: () => 'block.stone' } }) });
+  assert.deepEqual(blockOverlay(sceneAt(none, 0, 2)), []);
+  s.blocks.bruecke.only = 'block.gibtsnicht';
+  assert.deepEqual(validateScene(s, refs).map((e) => [e.path, e.code]), [['blocks.bruecke.only', 'unknown_block']]);
 });
 
 test('Entscheidung und Bedingungen folgen dem Spielstand', () => {

@@ -30,8 +30,8 @@ export const SHOTS = Object.freeze({
   alle: ['on', 'side', 'distance', 'height'],
 });
 const SHOT_COMMON = ['shot', 'time', 'zoom', 'shake', 'blend', 'free'];
-const SCENE_FIELDS = ['id', 'name', 'place', 'after', 'order', 'when', 'agree', 'bars', 'start', 'end', 'repeat', 'alone', 'cast', 'sky', 'weather',
-  'music', 'blocks', 'props', 'beats'];
+const SCENE_FIELDS = ['id', 'name', 'place', 'after', 'order', 'when', 'agree', 'bars', 'start', 'end', 'repeat', 'alone', 'swap', 'cast', 'sky', 'weather',
+  'season', 'music', 'blocks', 'props', 'beats'];
 const BEAT_FIELDS = ['when', 'time', 'camera', 'say', 'text', 'move', 'show', 'hide', 'face', 'gesture', 'hold', 'sound', 'music', 'sky', 'weather',
   'fade', 'title', 'build', 'props', 'light', 'thread', 'beacon', 'particles', 'choice'];
 const AFTER = ['chapter', 'step', 'world', 'region', 'scene', 'festival', 'side', 'hug'];
@@ -165,11 +165,14 @@ export function validateScene(scene, refs = {}) {
   const prop = (o, path, fresh) => {
     if (o === null) return;
     if (!isObj(o)) { bad(path, 'not_object', '{ kind, at } oder null erwartet'); return; }
-    fields(o, ['kind', 'at', 'to', 'via', 'start', 'time', 'ease', 'yaw', 'turn', 'size', 'mode', 'text', 'glow', 'count', 'radius', 'color', 'riders'], path);
+    fields(o, ['kind', 'at', 'to', 'via', 'start', 'time', 'ease', 'yaw', 'turn', 'size', 'mode', 'text', 'glow', 'count', 'radius', 'color', 'riders', 'tie'], path);
     if (o.kind === undefined ? fresh : !known(refs.props, o.kind)) bad(`${path}.kind`, 'unknown_prop', `Gegenstand „${o.kind}“ gibt es nicht`);
     if (o.at !== undefined) spot(o.at, `${path}.at`); else if (fresh) bad(`${path}.at`, 'bad_spot', 'at fehlt');
     if (o.to !== undefined) spot(o.to, `${path}.to`);
     for (const [i, v] of listOf(o.via).entries()) spot(v, `${path}.via[${i}]`);
+    if (o.tie !== undefined && o.tie !== null) spot(o.tie, `${path}.tie`);
+    if (Array.isArray(o.glow) && o.glow.length !== 2) bad(`${path}.glow`, 'bad_number', 'Zahl oder [von, bis]');
+    for (const g of listOf(o.glow)) number(g, `${path}.glow`, 0, 2);
     for (const id of listOf(o.riders)) figure(id, `${path}.riders`);
     seconds(o.start, `${path}.start`); seconds(o.time, `${path}.time`); ease(o.ease, `${path}.ease`);
     number(o.size, `${path}.size`, 0.05, 40); number(o.count, `${path}.count`, 1, 200); number(o.radius, `${path}.radius`, 0, 64);
@@ -192,7 +195,7 @@ export function validateScene(scene, refs = {}) {
   }
   when(scene.when, 'when');
   number(scene.order, 'order', -1000, 1000);
-  for (const key of ['agree', 'bars', 'alone']) if (scene[key] !== undefined && typeof scene[key] !== 'boolean') bad(key, 'bad_flag', 'true oder false');
+  for (const key of ['agree', 'bars', 'alone', 'swap']) if (scene[key] !== undefined && typeof scene[key] !== 'boolean') bad(key, 'bad_flag', 'true oder false');
   for (const key of ['start', 'end']) if (scene[key] !== undefined && !['weich', 'blende'].includes(scene[key])) bad(key, 'bad_flag', 'weich oder blende');
   if (scene.repeat !== undefined && scene.repeat !== 'tag') bad('repeat', 'bad_flag', 'nur „tag“');
 
@@ -220,7 +223,9 @@ export function validateScene(scene, refs = {}) {
     seconds(o.start, `${path}.start`); seconds(o.time, `${path}.time`);
     if (o.target !== undefined) spot(o.target, `${path}.target`);
   }
-  sky(scene.sky, 'sky'); weather(scene.weather, 'weather'); music(scene.music, 'music');
+  sky(scene.sky, 'sky'); weather(scene.weather, 'weather');
+  if (scene.season !== undefined && !SEASONS.includes(scene.season)) bad('season', 'bad_season', `Jahreszeit: ${SEASONS.join(', ')}`);
+  music(scene.music, 'music');
 
   // Blockgruppen: nur im Bild anders
   const groups = isObj(scene.blocks) ? scene.blocks : {};
@@ -228,9 +233,10 @@ export function validateScene(scene, refs = {}) {
   for (const [id, g] of Object.entries(groups)) {
     const p = `blocks.${id}`;
     if (!isObj(g)) { bad(p, 'not_object', '{ at, cells, show } erwartet'); continue; }
-    fields(g, ['at', 'cells', 'show'], p);
+    fields(g, ['at', 'cells', 'show', 'only'], p);
     spot(g.at, `${p}.at`, { figures: false }); cells(g.cells, `${p}.cells`);
     if (g.show !== undefined && !known(refs.blocks, g.show)) bad(`${p}.show`, 'unknown_block', `Block „${g.show}“ gibt es nicht`);
+    if (g.only !== undefined && !known(refs.blocks, g.only)) bad(`${p}.only`, 'unknown_block', `Block „${g.only}“ gibt es nicht`);
   }
   for (const [id, o] of Object.entries(isObj(scene.props) ? scene.props : {})) prop(o, `props.${id}`, true);
 
