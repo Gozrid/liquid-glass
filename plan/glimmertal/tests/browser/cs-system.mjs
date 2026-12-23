@@ -29,7 +29,7 @@ async function reopen(p) { await desktop(p.page); await storeInstall(p.page); if
 
 const [A, B] = await Promise.all([H.profile(browser, 'A', 'computer', extra), H.profile(browser, 'B', 'computer', extra)]), pair = [A, B];
 const world = sceneWorld(byId('probe.alles'), { scenes });
-world.records.sceneSeen = { 'probe.alles': { day: 3, how: 'alt' }, 'probe.kurz': { day: 3, how: 'alt' } };
+world.records.sceneSeen = { ...world.records.sceneSeen, 'probe.alles': { day: 3, how: 'alt' }, 'probe.kurz': { day: 3, how: 'alt' } };
 
 await section('Weit weg', async () => {
   await H.play(A, B, world);
