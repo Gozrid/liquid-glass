@@ -63,8 +63,8 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
 
   const size = () => {
     if (disposed) return;
-    const r = el.getBoundingClientRect();
-    renderer.resize(Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height)), Math.min(2, window.devicePixelRatio || 1));
+    // clientWidth statt getBoundingClientRect: Eine laufende Verkleinerung (Fensteranimation, Vorschau der Werkstatt) meldet sich hinterher nicht
+    renderer.resize(Math.max(1, el.clientWidth), Math.max(1, el.clientHeight), Math.min(2, window.devicePixelRatio || 1));
   };
   const ro = new ResizeObserver(size);
   ro.observe(el);
