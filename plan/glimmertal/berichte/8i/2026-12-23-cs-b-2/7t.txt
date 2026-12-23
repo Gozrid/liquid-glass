@@ -1,0 +1,66 @@
+OK   20 neue Klänge geladen (dahinter die neun aus 7A und die sieben der Szenen) — village.talk, shop.buy, village.gift, village.quest, village.festival, story.agree, story.step, story.chapter, story.gift, story.strike, story.solve, gift.form, gift.water, gift.stone, gift.light, blueprint.copy, blueprint.place, balloon, cache.open, lore.read, combat.hit, combat.dispel, combat.touch, combat.fall, combat.revive, combat.wake, farm.fertilize, pet.adopt, pet.pet, scene.crash, scene.shatter, scene.deepbell, scene.bell, scene.birds, scene.rock, scene.storm
+OK   Klang village.talk — Spitze -9 dBFS, rms (hörbarer Teil) -18.9 dBFS, Einsatz 0.0009 s, hörbar 0.439 s
+OK   Klang shop.buy — Spitze -9 dBFS, rms (hörbarer Teil) -22.9 dBFS, Einsatz 0.0001 s, hörbar 0.777 s
+OK   Klang village.gift — Spitze -9 dBFS, rms (hörbarer Teil) -21.2 dBFS, Einsatz 0.0009 s, hörbar 0.946 s
+OK   Klang village.quest — Spitze -9 dBFS, rms (hörbarer Teil) -20.6 dBFS, Einsatz 0.0006 s, hörbar 1.018 s
+OK   Klang village.festival — Spitze -9 dBFS, rms (hörbarer Teil) -22.7 dBFS, Einsatz 0.0002 s, hörbar 1.247 s
+OK   Klang story.agree — Spitze -9 dBFS, rms (hörbarer Teil) -21.5 dBFS, Einsatz 0.0001 s, hörbar 0.677 s
+OK   Klang story.step — Spitze -9 dBFS, rms (hörbarer Teil) -21.9 dBFS, Einsatz 0.0015 s, hörbar 1.077 s
+OK   Klang story.chapter — Spitze -9 dBFS, rms (hörbarer Teil) -22 dBFS, Einsatz 0.0001 s, hörbar 1.297 s
+OK   Klang story.gift — Spitze -9 dBFS, rms (hörbarer Teil) -24.8 dBFS, Einsatz 0.0023 s, hörbar 1.298 s
+OK   Klang story.strike — Spitze -9 dBFS, rms (hörbarer Teil) -23.3 dBFS, Einsatz 0.0002 s, hörbar 0.555 s
+OK   Klang story.solve — Spitze -9 dBFS, rms (hörbarer Teil) -22.1 dBFS, Einsatz 0.0027 s, hörbar 1.036 s
+OK   Klang gift.form — Spitze -9 dBFS, rms (hörbarer Teil) -22.9 dBFS, Einsatz 0.0001 s, hörbar 0.535 s
+OK   Klang gift.water — Spitze -9 dBFS, rms (hörbarer Teil) -21.7 dBFS, Einsatz 0.0132 s, hörbar 0.714 s
+OK   Klang gift.stone — Spitze -9 dBFS, rms (hörbarer Teil) -21.6 dBFS, Einsatz 0.0008 s, hörbar 0.8 s
+OK   Klang gift.light — Spitze -9 dBFS, rms (hörbarer Teil) -20 dBFS, Einsatz 0.0011 s, hörbar 0.82 s
+OK   Klang blueprint.copy — Spitze -9 dBFS, rms (hörbarer Teil) -23.3 dBFS, Einsatz 0.0014 s, hörbar 0.675 s
+OK   Klang blueprint.place — Spitze -9 dBFS, rms (hörbarer Teil) -21.9 dBFS, Einsatz 0.0001 s, hörbar 0.958 s
+OK   Klang balloon — Spitze -9 dBFS, rms (hörbarer Teil) -22.4 dBFS, Einsatz 0.0052 s, hörbar 1.25 s
+OK   Klang cache.open — Spitze -9 dBFS, rms (hörbarer Teil) -23.7 dBFS, Einsatz 0.0013 s, hörbar 1.017 s
+OK   Klang lore.read — Spitze -9 dBFS, rms (hörbarer Teil) -21.6 dBFS, Einsatz 0.0008 s, hörbar 1.116 s
+OK   Klang combat.hit — Spitze -9 dBFS, rms (hörbarer Teil) -24.7 dBFS, Einsatz 0.0012 s, hörbar 0.332 s
+OK   Klang combat.dispel — Spitze -9 dBFS, rms (hörbarer Teil) -23.1 dBFS, Einsatz 0.0002 s, hörbar 0.918 s
+OK   Klang combat.touch — Spitze -9 dBFS, rms (hörbarer Teil) -21.9 dBFS, Einsatz 0.0008 s, hörbar 0.676 s
+OK   Klang combat.fall — Spitze -9 dBFS, rms (hörbarer Teil) -23 dBFS, Einsatz 0.0005 s, hörbar 0.931 s
+OK   Klang combat.revive — Spitze -9 dBFS, rms (hörbarer Teil) -23.4 dBFS, Einsatz 0.0016 s, hörbar 1.095 s
+OK   Klang combat.wake — Spitze -9 dBFS, rms (hörbarer Teil) -17.5 dBFS, Einsatz 0.001 s, hörbar 0.859 s
+OK   Klang farm.fertilize — Spitze -9 dBFS, rms (hörbarer Teil) -22.3 dBFS, Einsatz 0.0011 s, hörbar 0.513 s
+OK   Klang pet.adopt — Spitze -9 dBFS, rms (hörbarer Teil) -20.7 dBFS, Einsatz 0.0003 s, hörbar 1.048 s
+OK   Klang pet.pet — Spitze -9 dBFS, rms (hörbarer Teil) -23.5 dBFS, Einsatz 0.0011 s, hörbar 0.605 s
+OK   Klang scene.crash — Spitze -9 dBFS, rms (hörbarer Teil) -27 dBFS, Einsatz 0.0004 s, hörbar 1.6 s
+OK   Klang scene.shatter — Spitze -9 dBFS, rms (hörbarer Teil) -25.9 dBFS, Einsatz 0.0001 s, hörbar 1.6 s
+OK   Klang scene.deepbell — Spitze -9 dBFS, rms (hörbarer Teil) -19.7 dBFS, Einsatz 0.0002 s, hörbar 1.6 s
+OK   Klang scene.bell — Spitze -9 dBFS, rms (hörbarer Teil) -20.7 dBFS, Einsatz 0.0001 s, hörbar 1.6 s
+OK   Klang scene.birds — Spitze -13.5 dBFS, rms (hörbarer Teil) -24 dBFS, Einsatz 0.0006 s, hörbar 1.6 s
+OK   Klang scene.rock — Spitze -9 dBFS, rms (hörbarer Teil) -22.6 dBFS, Einsatz 0.0074 s, hörbar 1.6 s
+OK   Klang scene.storm — Spitze -11.1 dBFS, rms (hörbarer Teil) -26.7 dBFS, Einsatz 0.0019 s, hörbar 1.6 s
+OK   Gedränge aller Einzelklänge: höchstens 16 Stimmen, der Rest weicht — 122 Klänge, 16 Stimmen, 106 verdrängt
+OK   Gedränge: kein Übersteuern (Begrenzer höchstens 0,98) — Spitze -0.2 dBFS
+OK   Szene hof: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — harp/pad, 80 bpm, Spitze -13.1 dBFS, rms -27.2 dBFS, klingt 99 %, Stimmen bis 9, 20 Töne
+OK   Szene lindhain: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — lute/pad, 100 bpm, Spitze -12.3 dBFS, rms -28.7 dBFS, klingt 99 %, Stimmen bis 9, 26 Töne
+OK   Szene altwald: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — flute/strings, 68 bpm, Spitze -16.1 dBFS, rms -31.6 dBFS, klingt 99 %, Stimmen bis 8, 14 Töne
+OK   Szene spiegelsee: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — glass/pad, 56 bpm, Spitze -18.5 dBFS, rms -31.7 dBFS, klingt 99 %, Stimmen bis 7, 10 Töne
+OK   Szene kammgebirge: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — horn/drone, 76 bpm, Spitze -15.7 dBFS, rms -30 dBFS, klingt 99 %, Stimmen bis 8, 18 Töne
+OK   Szene daemmermoor: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — reed/drone, 52 bpm, Spitze -16.5 dBFS, rms -31.9 dBFS, klingt 99 %, Stimmen bis 5, 12 Töne
+OK   Szene himmelsinseln: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — celesta/choir, 86 bpm, Spitze -16 dBFS, rms -30.4 dBFS, klingt 93 %, Stimmen bis 6, 13 Töne
+OK   Szene hoehle: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — drop/drone, 46 bpm, Spitze -13.7 dBFS, rms -32.6 dBFS, klingt 93 %, Stimmen bis 4, 8 Töne
+OK   Szene fest: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — fiddle/pad, 116 bpm, Spitze -13.4 dBFS, rms -28.5 dBFS, klingt 99 %, Stimmen bis 12, 73 Töne
+OK   Szene abspann: zehn Sekunden, nicht still, kein Übersteuern, höchstens 16 Stimmen — felt/strings, 64 bpm, Spitze -12.2 dBFS, rms -26.1 dBFS, klingt 99 %, Stimmen bis 9, 17 Töne
+OK   Szenen: Pegel höchstens 9 dB unter und 4 dB über dem Hof — hof 0.0, lindhain -1.5, altwald -4.4, spiegelsee -4.5, kammgebirge -2.8, daemmermoor -4.7, himmelsinseln -3.2, hoehle -5.4, fest -1.3, abspann 1.1
+OK   Szenen: jede mit eigener Melodiefarbe — harp, lute, flute, glass, horn, reed, celesta, drop, fiddle, felt
+OK   Wechsel hof → lindhain bei 6 s: neues Stück, altes blendet aus
+OK   Wechsel hof → lindhain bei 6 s: keine Lücke, kein Sprung, höchstens 16 Stimmen — -36.4 / -28.1 / -28.4 / -26.8 / -27.6 / -30.5 / -35.3 / -30.8 / -30.5 / -28.5 / -28.3 / -26.5 / -27.3 / -29.1 · Stimmen bis 9
+OK   Wechsel lindhain → fest bei 6 s: neues Stück, altes blendet aus
+OK   Wechsel lindhain → fest bei 6 s: keine Lücke, kein Sprung, höchstens 16 Stimmen — -39.6 / -30.8 / -30.5 / -28.5 / -28.3 / -26.5 / -31 / -31.4 / -29.1 / -28.3 / -26.5 / -27.6 / -29.8 / -28.4 · Stimmen bis 12
+OK   Wechsel altwald → hoehle bei 6 s: neues Stück, altes blendet aus
+OK   Wechsel altwald → hoehle bei 6 s: keine Lücke, kein Sprung, höchstens 16 Stimmen — -40.4 / -37.7 / -36.8 / -28.7 / -28.4 / -34.9 / -39.6 / -36.5 / -28 / -32.6 / -34.2 / -28.3 / -34.4 / -34.9 · Stimmen bis 6
+OK   Wechsel spiegelsee → kammgebirge bei 6 s: neues Stück, altes blendet aus
+OK   Wechsel spiegelsee → kammgebirge bei 6 s: keine Lücke, kein Sprung, höchstens 16 Stimmen — -41.9 / -30.8 / -28.1 / -30.8 / -32.6 / -33.6 / -33.3 / -28.9 / -30.7 / -30.9 / -27.6 / -29.9 / -26.9 / -31.1 · Stimmen bis 10
+OK   Wechsel daemmermoor → himmelsinseln bei 6 s: neues Stück, altes blendet aus
+OK   Wechsel daemmermoor → himmelsinseln bei 6 s: keine Lücke, kein Sprung, höchstens 16 Stimmen — -39 / -36.7 / -34.1 / -34.7 / -31.9 / -32.6 / -35 / -30 / -30.5 / -31 / -27.5 / -35.4 / -28.2 / -27.5 · Stimmen bis 7
+OK   Wechsel himmelsinseln → abspann bei 6 s: neues Stück, altes blendet aus
+OK   Wechsel himmelsinseln → abspann bei 6 s: keine Lücke, kein Sprung, höchstens 16 Stimmen — -39.9 / -30 / -30.5 / -31 / -27.5 / -35.4 / -35 / -27.3 / -28.7 / -25.2 / -27 / -26 / -23.3 / -23.4 · Stimmen bis 9
+Konsole: nichts Unerwartetes
+== 63 bestanden, 0 fehlgeschlagen
+Bericht: plan/glimmertal/berichte/7t/2026-12-23-01

@@ -1,0 +1,153 @@
+OK   spiegelsee.ankunft · beginnt auf beiden Geräten von selbst — ""
+OK   spiegelsee.ankunft · HUD ist ausgeblendet
+OK   spiegelsee.ankunft · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"gespielt"}}
+OK   spiegelsee.ankunft · beide kommen ins Spiel zurück
+OK   spiegelsee.ankunft · Uhr läuft wieder, HUD ist da — 36991,36990 → 37009,37009
+OK   spiegelsee.ankunft · Kapitel läuft weiter: beide zeigen denselben Schritt — start
+OK   spiegelsee.ankunft · beide Geräte tragen denselben Stand
+OK   spiegelsee.ankunft · Wiedersehen: beginnt aus dem Tagebuch
+OK   spiegelsee.ankunft · Wiedersehen: endet und ändert nichts
+OK   spiegelsee.ankunft · beginnt ein zweites Mal für das Überspringen
+OK   spiegelsee.ankunft · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   spiegelsee.ankunft · am Ende tragen beide denselben Stand
+     spiegelsee.ankunft: 21 s, 4 Bilder, Bögen in .lokal/szenen/2026-12-23-18-30-29/spiegelsee.ankunft
+OK   kammgebirge.ankunft · beginnt auf beiden Geräten von selbst — ""
+OK   kammgebirge.ankunft · HUD ist ausgeblendet
+OK   kammgebirge.ankunft · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"gespielt"}}
+OK   kammgebirge.ankunft · beide kommen ins Spiel zurück
+OK   kammgebirge.ankunft · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   kammgebirge.ankunft · Kapitel läuft weiter: beide zeigen denselben Schritt — start
+OK   kammgebirge.ankunft · beide Geräte tragen denselben Stand
+OK   kammgebirge.ankunft · Wiedersehen: beginnt aus dem Tagebuch
+OK   kammgebirge.ankunft · Wiedersehen: endet und ändert nichts
+OK   kammgebirge.ankunft · beginnt ein zweites Mal für das Überspringen
+OK   kammgebirge.ankunft · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   kammgebirge.ankunft · am Ende tragen beide denselben Stand
+     kammgebirge.ankunft: 21 s, 4 Bilder, Bögen in .lokal/szenen/2026-12-23-18-30-29/kammgebirge.ankunft
+OK   daemmermoor.ankunft · beginnt auf beiden Geräten von selbst — ""
+OK   daemmermoor.ankunft · HUD ist ausgeblendet
+OK   daemmermoor.ankunft · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"gespielt"}}
+OK   daemmermoor.ankunft · beide kommen ins Spiel zurück
+OK   daemmermoor.ankunft · Uhr läuft wieder, HUD ist da — 36991,36991 → 37009,37009
+OK   daemmermoor.ankunft · Kapitel läuft weiter: beide zeigen denselben Schritt — start
+OK   daemmermoor.ankunft · beide Geräte tragen denselben Stand
+OK   daemmermoor.ankunft · Wiedersehen: beginnt aus dem Tagebuch
+OK   daemmermoor.ankunft · Wiedersehen: endet und ändert nichts
+OK   daemmermoor.ankunft · beginnt ein zweites Mal für das Überspringen
+OK   daemmermoor.ankunft · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   daemmermoor.ankunft · am Ende tragen beide denselben Stand
+     daemmermoor.ankunft: 22 s, 4 Bilder, Bögen in .lokal/szenen/2026-12-23-18-30-29/daemmermoor.ankunft
+OK   himmelsinseln.ankunft · beginnt auf beiden Geräten von selbst — ""
+OK   himmelsinseln.ankunft · HUD ist ausgeblendet
+OK   himmelsinseln.ankunft · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"himmelsinseln.ankunft":{"day":3,"how":"gespielt"}}
+OK   himmelsinseln.ankunft · beide kommen ins Spiel zurück
+OK   himmelsinseln.ankunft · Uhr läuft wieder, HUD ist da — 36990,36990 → 37009,37009
+OK   himmelsinseln.ankunft · Kapitel läuft weiter: beide zeigen denselben Schritt — inseln
+OK   himmelsinseln.ankunft · beide Geräte tragen denselben Stand
+OK   himmelsinseln.ankunft · Wiedersehen: beginnt aus dem Tagebuch
+OK   himmelsinseln.ankunft · Wiedersehen: endet und ändert nichts
+OK   himmelsinseln.ankunft · beginnt ein zweites Mal für das Überspringen
+OK   himmelsinseln.ankunft · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   himmelsinseln.ankunft · am Ende tragen beide denselben Stand
+     himmelsinseln.ankunft: 21 s, 4 Bilder, Bögen in .lokal/szenen/2026-12-23-18-30-29/himmelsinseln.ankunft
+OK   umarmung · beginnt auf beiden Geräten von selbst — ""
+OK   umarmung · HUD ist ausgeblendet
+OK   umarmung · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36987,"vorher":36987}
+     danach: keine weitere Szene · gesehen {"prolog.absturz":{"day":3,"how":"alt"},"umarmung":{"day":3,"how":"gespielt"}}
+OK   umarmung · beide kommen ins Spiel zurück
+OK   umarmung · Uhr läuft wieder, HUD ist da — 37017,37017 → 37036,37036
+OK   umarmung · Kapitel läuft weiter: beide zeigen denselben Schritt — bruchlandung
+OK   umarmung · beide Geräte tragen denselben Stand
+OK   umarmung · Wiedersehen: beginnt aus dem Tagebuch
+OK   umarmung · Wiedersehen: endet und ändert nichts
+OK   umarmung · beginnt ein zweites Mal für das Überspringen
+OK   umarmung · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   umarmung · am Ende tragen beide denselben Stand
+     umarmung: 19 s, 4 Bilder, Bögen in .lokal/szenen/2026-12-23-18-30-29/umarmung
+OK   prolog.absturz · beginnt auf beiden Geräten von selbst — ""
+OK   prolog.absturz · HUD ist ausgeblendet
+OK   prolog.absturz · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   prolog.absturz · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5,6,7,8,9],"B":[0,1,2,3,4,5,6,7,8,9]}
+OK   prolog.absturz · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   prolog.absturz · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":1,"vorher":0}
+     danach: keine weitere Szene · gesehen {"prolog.absturz":{"day":1,"how":"gespielt"}}
+OK   prolog.absturz · beide kommen ins Spiel zurück
+OK   prolog.absturz · Uhr läuft wieder, HUD ist da — 31,31 → 49,49
+OK   prolog.absturz · Kapitel läuft weiter: beide zeigen denselben Schritt — bruchlandung
+OK   prolog.absturz · beide Geräte tragen denselben Stand
+OK   prolog.absturz · Wiedersehen: beginnt aus dem Tagebuch
+OK   prolog.absturz · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   prolog.absturz · Wiedersehen: endet und ändert nichts
+OK   prolog.absturz · beginnt ein zweites Mal für das Überspringen
+OK   prolog.absturz · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   prolog.absturz · Überspringen: lässt sich zurücknehmen
+OK   prolog.absturz · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   prolog.absturz · am Ende tragen beide denselben Stand
+     prolog.absturz: 67 s, 40 Bilder, Bögen in .lokal/szenen/2026-12-23-18-30-29/prolog.absturz
+OK   prolog.empfang · beginnt auf beiden Geräten von selbst — ""
+OK   prolog.empfang · HUD ist ausgeblendet
+OK   prolog.empfang · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   prolog.empfang · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5,6,7],"B":[0,1,2,3,4,5,6,7]}
+OK   prolog.empfang · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   prolog.empfang · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"gespielt"}}
+OK   prolog.empfang · beide kommen ins Spiel zurück
+OK   prolog.empfang · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   prolog.empfang · Kapitel läuft weiter: beide zeigen denselben Schritt — glimmerfaden
+OK   prolog.empfang · beide Geräte tragen denselben Stand
+OK   prolog.empfang · Wiedersehen: beginnt aus dem Tagebuch
+OK   prolog.empfang · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   prolog.empfang · Wiedersehen: endet und ändert nichts
+OK   prolog.empfang · beginnt ein zweites Mal für das Überspringen
+OK   prolog.empfang · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   prolog.empfang · Überspringen: lässt sich zurücknehmen
+OK   prolog.empfang · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   prolog.empfang · am Ende tragen beide denselben Stand
+     prolog.empfang: 66 s, 32 Bilder, Bögen in .lokal/szenen/2026-12-23-18-30-29/prolog.empfang
+OK   prolog.glimmstein · beginnt auf beiden Geräten von selbst — ""
+OK   prolog.glimmstein · HUD ist ausgeblendet
+OK   prolog.glimmstein · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   prolog.glimmstein · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5,6],"B":[0,1,2,3,4,5,6]}
+OK   prolog.glimmstein · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   prolog.glimmstein · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"gespielt"}}
+OK   prolog.glimmstein · beide kommen ins Spiel zurück
+OK   prolog.glimmstein · Uhr läuft wieder, HUD ist da — 36990,36990 → 37009,37009
+OK   prolog.glimmstein · Kapitel läuft weiter: beide zeigen denselben Schritt — ankunft
+OK   prolog.glimmstein · beide Geräte tragen denselben Stand
+OK   prolog.glimmstein · Wiedersehen: beginnt aus dem Tagebuch
+OK   prolog.glimmstein · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   prolog.glimmstein · Wiedersehen: endet und ändert nichts
+OK   prolog.glimmstein · beginnt ein zweites Mal für das Überspringen
+OK   prolog.glimmstein · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   prolog.glimmstein · Überspringen: lässt sich zurücknehmen
+OK   prolog.glimmstein · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   prolog.glimmstein · am Ende tragen beide denselben Stand
+     prolog.glimmstein: 62 s, 28 Bilder, Bögen in .lokal/szenen/2026-12-23-18-30-29/prolog.glimmstein
+OK   prolog.lindhain · beginnt auf beiden Geräten von selbst — ""
+OK   prolog.lindhain · HUD ist ausgeblendet
+OK   prolog.lindhain · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   prolog.lindhain · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5,6,7],"B":[0,1,2,3,4,5,6,7]}
+OK   prolog.lindhain · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   prolog.lindhain · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"gespielt"}}
+OK   prolog.lindhain · beide kommen ins Spiel zurück
+OK   prolog.lindhain · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   prolog.lindhain · Kapitel läuft weiter: beide zeigen denselben Schritt — start
+OK   prolog.lindhain · beide Geräte tragen denselben Stand
+OK   prolog.lindhain · Wiedersehen: beginnt aus dem Tagebuch
+OK   prolog.lindhain · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   prolog.lindhain · Wiedersehen: endet und ändert nichts
+OK   prolog.lindhain · beginnt ein zweites Mal für das Überspringen
+OK   prolog.lindhain · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   prolog.lindhain · Überspringen: lässt sich zurücknehmen
+OK   prolog.lindhain · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   prolog.lindhain · am Ende tragen beide denselben Stand
+     prolog.lindhain: 68 s, 32 Bilder, Bögen in .lokal/szenen/2026-12-23-18-30-29/prolog.lindhain
+Konsole: nichts Unerwartetes
+== 132 bestanden, 0 fehlgeschlagen
+     Dauer 375 s

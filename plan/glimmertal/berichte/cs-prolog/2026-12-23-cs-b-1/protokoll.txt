@@ -1,0 +1,35 @@
+OK   prolog.absturz: beginnt von selbst auf beiden Geräten — nach 0.6 s
+OK   prolog.absturz: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   prolog.absturz: beide sehen alle Abschnitte — [0,1,2,3,4,5,6,7,8,9]
+OK   prolog.absturz: danach läuft das Spiel weiter
+OK   Neue Welt: Die Uhr stand, der Prolog beginnt bei der Bruchlandung — Schritt 0
+OK   Nach dem Absturz: keine weitere Szene — null
+OK   prolog.empfang: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   prolog.empfang: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   prolog.empfang: beide sehen alle Abschnitte — [0,1,2,3,4,5,6,7]
+OK   prolog.empfang: danach läuft das Spiel weiter
+OK   prolog.glimmstein: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   prolog.glimmstein: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   prolog.glimmstein: beide sehen alle Abschnitte — [0,1,2,3,4,5,6]
+OK   prolog.glimmstein: danach läuft das Spiel weiter
+OK   Beide tragen den Glimmerfaden
+OK   Nach dem Glimmstein: keine weitere Szene — null
+OK   prolog.lindhain: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   prolog.lindhain: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   prolog.lindhain: beide sehen alle Abschnitte — [0,1,2,3,4,5,6,7]
+OK   prolog.lindhain: danach läuft das Spiel weiter
+OK   Nach der Ankunft: keine weitere Szene — null
+OK   Jede Prologszene genau einmal gespielt — {"prolog.absturz":{"day":1,"how":"gespielt"},"prolog.empfang":{"day":1,"how":"gespielt"},"prolog.glimmstein":{"day":1,"how":"gespielt"},"prolog.lindhain":{"day":1,"how":"gespielt"}}
+OK   Umarmung: beginnt ohne Zustimmung und ohne Knöpfe
+OK   Umarmung: ist kurz — 5.6 s
+OK   Umarmung: beide stehen und blicken danach wie zuvor — {"before":[{"pos":[-0.537496934706042,20,-30.206156209546634],"yaw":-0.1041637808999562,"eye":[-0.3969832369675146,21.92,-26.962276449021],"tick":690},{"pos":[-1.434349811529678,20,-30.498293149735453],"yaw":1.5650208484155241,"eye":[1.7788630638703375,21.92,-30.964938145785737],"tick":690}],"after":[{"pos":[-0.537496934706042,20,-30.206156209546634],"yaw":-0.1041637808999562,"eye":[-0.3969832369675146,21.92,-26.962276449021],"tick":729},{"pos":[-1.434349811529678,20,-30.498293149735453],"yaw":1.5650208477809833,"eye":[1.7788639174921175,21.92,-30.96493812359228],"tick":729}]}
+OK   Umarmung: Uhr und HUD laufen gleich weiter — 690 → 729
+OK   Umarmung: Laufen ist danach frei
+OK   Zweite Umarmung am selben Tag: keine weitere Szene — null
+OK   Zweite Umarmung am selben Tag: Die Geste selbst zeigt sich weiter
+OK   Umarmung im Haus: Kamera steckt in keinem Block — {"inside":[[-1.498596885247637,20,-8.236290023544647],[-0.4987007474427635,20,-8.307565702741892]],"buried":[null,null,null,null]}
+OK   Umarmung: ein Tippen beendet sie sofort für beide — 824 ms
+OK   Am Ende tragen beide denselben Stand
+Konsole: nichts Unerwartetes
+== 32 bestanden, 0 fehlgeschlagen
+     Dauer 196 s

@@ -1,0 +1,25 @@
+OK   Store · A: installiert 1.1, 119 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: installiert 1.1, 119 Dateien wie ausgeliefert, alle im Offline-Cache
+     6i-2026-12-23-02-a: Szene himmelsinseln.ankunft
+     6i-2026-12-23-02-b: Szene himmelsinseln.ankunft
+     6i-2026-12-23-02-a: Szene finale.gabe
+     6i-2026-12-23-02-b: Szene finale.gabe
+OK   Finale im Kampf · Ballon, Fahrt, Harfen, vier Treffer abwechselnd, Krone, Herz, Abspann je Gerät einmal, Wiedersehen im Tagebuch — Revision 151
+     6i-2026-12-23-02-a: Szene himmelsinseln.ankunft
+     6i-2026-12-23-02-b: Szene himmelsinseln.ankunft
+     6i-2026-12-23-02-b: Szene finale.gabe
+     6i-2026-12-23-02-a: Szene finale.gabe
+OK   Finale friedlich · 0.9-Musterwelt auf Inhaltsstand 5, alle Schritte über Benutzen, Zustimmen, Faden und Abspann — Revision 130
+OK   Beide Wege enden mit denselben Fortschrittskennungen — {"done":["start","ballon","aufstieg","inseln","krone","vereint","gabe","abspann"],"step":"frei"}
+OK   Freies Formen · Bauwerk kopiert, als Blaupause gespeichert, gedreht und gespiegelt gesetzt, Zellen und Material auf beiden Geräten, Löschen fragt nach — bp139 bei 22,20,5
+OK   Rollenwechsel · gleicher Fingerabdruck auf beiden Geräten, B öffnet ihn als Gastgeberin, Kapitel folgejahr läuft, Blaupause da — gemeinsam gesichert 141/9cf96cdb34e9, nach dem Verlassen A 142/8e09518a139a · B 142/8e09518a139a, geöffnet 142/8e09518a139a, laufend 142
+OK   Rollenwechsel · beide besuchen den Hof und fahren mit dem Ballon zu den Himmelsinseln und zurück
+OK   Folgejahr · Blütenfest des Folgejahrs, gemeinsame Gabe, Heddas Nebengeschichte einen Schritt weiter, Musik wechselt zum Fest — Musik lindhain,lindhain → fest,fest, Gabe {"item.seed.strawberry":3}
+OK   Musterwelt 1.0 · Export aus dem Startmenü trägt Bs Kopf nach dem gemeinsamen Sichern und Verlassen, A hält den gesicherten oder denselben — gemeinsam gesichert 163/a9ac07f35752, A 163/a9ac07f35752, B 163/a9ac07f35752, Datei 163/a9ac07f35752
+     6i-2026-12-23-02-a: Szene prolog.absturz
+     6i-2026-12-23-02-b: Szene prolog.absturz
+OK   Neue Welt · Generator 2, Inhaltsstand 5, beide am Hof, Prolog beginnt — w-2a2g1p152z0e2p Startwert 1096910209
+OK   Neue Welt · Schatzkiste der Wildnis geöffnet und Inschrift gelesen, Beute und Datensätze auf beiden Geräten, Meldungen lesbar — Gefunden: Eisenbarren ×1 · Laterne ×2 · Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. …
+OK   Neue Welt · nach Sichern und erneutem Öffnen bleiben Kiste, Beute und Inschrift
+Konsole: nichts Unerwartetes
+== 13 bestanden, 0 fehlgeschlagen

@@ -1,0 +1,15 @@
+OK   Store · A: installiert 1.1, 119 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: installiert 1.1, 119 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Finale im Kampf · Ballon, Fahrt, Harfen, vier Treffer abwechselnd, Krone, Herz, Abspann je Gerät einmal, Wiedersehen im Tagebuch — Revision 148
+OK   Finale friedlich · 0.9-Musterwelt auf Inhaltsstand 5, alle Schritte über Benutzen, Zustimmen, Faden und Abspann — Revision 120
+OK   Beide Wege enden mit denselben Fortschrittskennungen — {"done":["start","ballon","aufstieg","inseln","krone","vereint","gabe","abspann"],"step":"frei"}
+OK   Freies Formen · Bauwerk kopiert, als Blaupause gespeichert, gedreht und gespiegelt gesetzt, Zellen und Material auf beiden Geräten, Löschen fragt nach — bp129 bei 22,20,5
+OK   Rollenwechsel · gleicher Fingerabdruck auf beiden Geräten, B öffnet ihn als Gastgeberin, Kapitel folgejahr läuft, Blaupause da — gemeinsam gesichert 131/ef9dbfaef3c8, nach dem Verlassen A 132/620a44f21304 · B 132/620a44f21304, geöffnet 132/620a44f21304, laufend 132
+OK   Rollenwechsel · beide besuchen den Hof und fahren mit dem Ballon zu den Himmelsinseln und zurück
+OK   Folgejahr · Blütenfest des Folgejahrs, gemeinsame Gabe, Heddas Nebengeschichte einen Schritt weiter, Musik wechselt zum Fest — Musik lindhain,lindhain → fest,fest, Gabe {"item.seed.strawberry":3}
+OK   Musterwelt 1.0 · Export aus dem Startmenü trägt Bs Kopf nach dem gemeinsamen Sichern und Verlassen, A hält den gesicherten oder denselben — gemeinsam gesichert 152/ecea9238eb78, A 152/ecea9238eb78, B 153/76b06b2ebf92, Datei 153/76b06b2ebf92
+OK   Neue Welt · Generator 2, Inhaltsstand 5, beide am Hof, Prolog beginnt — w-545m1x5h6t273c Startwert 2225787861
+OK   Neue Welt · Schatzkiste der Wildnis geöffnet und Inschrift gelesen, Beute und Datensätze auf beiden Geräten, Meldungen lesbar — Gefunden: Tomatensaat ×3 · Honig ×1 · Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. …
+OK   Neue Welt · nach Sichern und erneutem Öffnen bleiben Kiste, Beute und Inschrift
+Konsole: nichts Unerwartetes
+== 13 bestanden, 0 fehlgeschlagen

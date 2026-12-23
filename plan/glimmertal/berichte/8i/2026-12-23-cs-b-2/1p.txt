@@ -1,0 +1,63 @@
+OK   A1 Speichervertrag (IndexedDB): anlegen, auflisten, doppelt anlegen — 36 ms
+OK   A1 Speichervertrag (IndexedDB): Journal überlebt den Neustart, gleicher Fingerabdruck — 34 ms
+OK   A1 Speichervertrag (IndexedDB): Vorgänger, hashAt und deltas — 50 ms
+OK   A1 Speichervertrag (IndexedDB): Lücke und fremde Welt beim Vormerken — 20 ms
+OK   A1 Speichervertrag (IndexedDB): put vor dem Ende beginnt den Verlauf neu, put dahinter lässt die Vorgänger stehen — 40 ms
+OK   A1 Speichervertrag (IndexedDB): Gastprofil: leer, vollständiger Stand, Deltas, Bindung der Figur — 44 ms
+OK   A1 Speichervertrag (IndexedDB): gemeinsam bestätigter Kopf — 31 ms
+OK   A1 Speichervertrag (IndexedDB): eigene Kopie bewahren (fork) und Welt löschen — 38 ms
+OK   A1 Speichervertrag (IndexedDB): Datei-Rundlauf zwischen zwei Profilen — 51 ms
+OK   A1 alle Fälle der Prüfreihe gelaufen — 9 Fälle
+OK   A2 Fassung 1: nur drafts — {"version":1,"stores":["drafts"]}
+OK   A2 Upgrade auf Fassung 2: drafts, events, snapshots, worlds — {"version":2,"stores":["drafts","events","snapshots","worlds"]}
+OK   A2 Entwurf aus Fassung 1 bleibt lesbar und gleich, Speicherzeitpunkt erhalten — [{"placeId":"test.entwurf","savedAt":1798056306483}]
+OK   A2 neue Welt neben dem Entwurf, Entwurf danach weiter lesbar
+OK   A2 Fassung-1-App vor Fassung-2-Datenbank → too_new — Die gespeicherten Glimmertal-Daten stammen von einer neueren Fassung (diese App kennt Fassung 1). Bitte Glimmertal aktualisieren.
+OK   A3 Abbruch (fn wirft nach dem Schreiben): flush und put scheitern mit write — write/Error · write
+OK   A3 Abbruch (fn wirft nach dem Schreiben): status().error nennt es, Vorgemerktes bleibt — {"worldId":"w-3z5a5q2a34370y","rev":5,"pending":1,"error":{"code":"write","message":"Schreiben gescheitert, der letzte gesicherte Stand bleibt erhalten (Absichtlicher Abbruch)."}}
+OK   A3 Abbruch (fn wirft nach dem Schreiben): der letzte vollständige Stand bleibt ladbar — rev 4
+OK   A3 Abbruch (t.abort() nach dem Schreiben): flush und put scheitern mit write — write/aborted · write
+OK   A3 Abbruch (t.abort() nach dem Schreiben): status().error nennt es, Vorgemerktes bleibt — {"worldId":"w-3z5a5q2a34370y","rev":6,"pending":2,"error":{"code":"write","message":"Schreiben gescheitert, der letzte gesicherte Stand bleibt erhalten (Transaktion abgebrochen, nichts übernommen (auf Wunsch).)."}}
+OK   A3 Abbruch (t.abort() nach dem Schreiben): der letzte vollständige Stand bleibt ladbar — rev 4
+OK   A3 Abbruch (gescheiterte Anfrage (add auf vorhandenen Schlüssel)): flush und put scheitern mit write — write/aborted · write
+OK   A3 Abbruch (gescheiterte Anfrage (add auf vorhandenen Schlüssel)): status().error nennt es, Vorgemerktes bleibt — {"worldId":"w-3z5a5q2a34370y","rev":7,"pending":3,"error":{"code":"write","message":"Schreiben gescheitert, der letzte gesicherte Stand bleibt erhalten (add auf „worlds“ gescheitert, Transaktion abgebrochen, nichts übernommen (ConstraintError: Key already exists in the object store.).)."}}
+OK   A3 Abbruch (gescheiterte Anfrage (add auf vorhandenen Schlüssel)): der letzte vollständige Stand bleibt ladbar — rev 4
+OK   A3 nächster Versuch ohne Störung schreibt alles Vorgemerkte, Fehler gelöscht — {"status":{"worldId":"w-3z5a5q2a34370y","rev":7,"pending":0,"error":null},"rev":4}
+OK   A4 gleichzeitiges flush: die eine Verbindung gewinnt, die andere erhält conflict — {"ea":null,"eb":{"name":"StoreError","code":"conflict","message":"Ein anderes Fenster hat die Welt „Zwei Fenster“ inzwischen gespeichert (Revision 3, hier 0). Hier wurde nichts geschrieben, bitte die Welt neu öffnen.","field":null,"reason":null,"cause":null}}
+OK   A4 status().error der unterlegenen nennt conflict, watch meldet es — {"worldId":"w-432p034f063360","rev":2,"pending":2,"error":{"code":"conflict","message":"Ein anderes Fenster hat die Welt „Zwei Fenster“ inzwischen gespeichert (Revision 3, hier 0). Hier wurde nichts geschrieben, bitte die Welt neu öffnen."}}
+OK   A4 die unterlegene kann auch mit put und confirm nichts überschreiben — conflict · conflict
+OK   A4 die gewinnende schreibt weiter — null
+OK   A4 neu geöffnet: Stand der gewinnenden, ladbar und vollständig — {"rev":6,"hash":"9e8a560611af23f1cfc23c12ae4ccb849570cc741c888206e5b817de5483407a","want":"9e8a560611af23f1cfc23c12ae4ccb849570cc741c888206e5b817de5483407a","state":"9e8a560611af23f1cfc23c12ae4ccb849570cc741c888206e5b817de5483407a"}
+OK   A5 nach mehr als compactAfter Deltas liegt ein neuer Schnappschuss vor — Köpfe 0, 14, 14, 28, 28, 42, 42, 56, 56, 70, 70, 84, 84, 95
+OK   A5 hashAt stimmt für alle Revisionen der letzten keepRevs
+OK   A5 deltas(70, 95) stimmt
+OK   A5 Journal verdichtet: nur Deltas nach dem jüngsten Schnappschuss vor dem Fenster — 25 Deltas ab 71
+OK   A5 Älteres als keepRevs darf fehlen (deltas(0, 5) und hashAt(5) → null)
+OK   A5 wenige vollständige Stände, der gemeinsam bestätigte (0) bleibt vollständig — vollständig: 0, 70, 84, 95
+OK   A5 jeder Schnappschuss bleibt als Vorgängerbeleg, bestätigter Kopf unverändert — Belege 95, 84, 70, 56, 42, 28, 14, 0
+OK   A5 neu geöffnet: Kopf, hashAt im Fenster und bestätigter Kopf
+OK   A6 Export: Hülle glimmertal.world, ohne Figurenbindung — {"type":"glimmertal.world","format":1,"world":{"
+OK   A6 Import in ein zweites Profil: gleicher Fingerabdruck, Name, actorId null — 209449 Bytes
+OK   A6 fremde Datei (kaputt) → invalid_file, file: bad_json — invalid_file · file: bad_json
+OK   A6 fremde Datei (ortsdatei) → invalid_file, type: not_world_file — invalid_file · type: not_world_file
+OK   A6 fremde Datei (fassung) → invalid_file, format: too_new — invalid_file · format: too_new
+OK   A6 fremde Datei (generator) → invalid_file, generator: unsupported_generator — invalid_file · generator: unsupported_generator
+OK   A6 fremde Datei (block) → invalid_file, blockEdits[0].blockId: unknown_block — invalid_file · blockEdits[0].blockId: unknown_block
+OK   A6 fremde Datei (ort) → invalid_file, places[0].place.palette[0]: air_first — invalid_file · places[0].place.palette[0]: air_first
+OK   A6 fremde Datei (figuren) → invalid_file, actors: actor_count — invalid_file · actors: actor_count
+OK   A6 abgelehnte Dateien ändern nichts
+OK   A6 Musterwelt world-v1 lädt mit dem erwarteten Fingerabdruck — 8cd0669b4da2fff96c5a8b20a1218e2b1df0052ef63de1d8a794fd5400f92162
+OK   A7 Welt mit 20 000 Blockänderungen angelegt, verdichtet, wieder geöffnet — {"compactHead":650,"raw":{"snaps":3,"events":700}}
+     Messwerte (Median, ms): flush 50 Deltas 0.7 · put (Schnappschuss) 33.7 · anlegen 33 · Verdichtung 400 Deltas 28 · öffnen 4.5 · öffnen mit 50 Deltas im Journal 30 · hashState 10.1 · validateWorld 10.5 · encodeWorld 9.2
+     Größe: Weltdatei 1102273 Bytes · IndexedDB-Belegung nach dem Lauf 1003520 Bytes (3 vollständige Stände, 700 Deltas)
+OK   B Welt angelegt, 30 Deltas dauerhaft geschrieben — {"worldId":"w-4c6o6p4f4o0i62","rev":30,"pending":0,"error":null}
+OK   B Browser geschlossen, Profilordner bleibt — plan/glimmertal/.lokal/profile/1p
+OK   B nach Neustart des Browsers: identischer Fingerabdruck — 9993a33b04369a9ea510193fcd9b27826d50f33936cf3c2557303648842c51c7
+OK   B nach Neustart: Liste und Figurenzuordnung — [["w-4c6o6p4f4o0i62","Neustarthof",30,0]]
+OK   C beide Seiten öffnen denselben Stand
+OK   C Seite 1 schreibt — {"e":null,"status":{"worldId":"w-4c6o6p4f4o0i62","rev":35,"pending":0,"error":null}}
+OK   C Seite 2 schreibt danach auf dem alten Stand → conflict, status().error nennt es — {"name":"StoreError","code":"conflict","message":"Ein anderes Fenster hat die Welt „Neustarthof“ inzwischen gespeichert (Revision 35, hier 30). Hier wurde nichts geschrieben, bitte die Welt neu öffnen.","field":null,"reason":null,"cause":null}
+OK   C neu geladen auf Seite 2: Stand von Seite 1, vollständig
+Konsole: nichts Unerwartetes
+== 58 bestanden, 0 fehlgeschlagen
+Lauf 2026-12-23-01: plan/glimmertal/berichte/1p/2026-12-23-01

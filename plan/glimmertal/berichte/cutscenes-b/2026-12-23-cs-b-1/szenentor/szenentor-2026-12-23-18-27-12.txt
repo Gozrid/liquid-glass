@@ -1,0 +1,113 @@
+OK   altwald.gabe · beginnt auf beiden Geräten von selbst — ""
+OK   altwald.gabe · HUD ist ausgeblendet
+OK   altwald.gabe · beide sehen dieselben Abschnitte — {"A":[0,1,2],"B":[0,1,2]}
+OK   altwald.gabe · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   altwald.gabe · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"gespielt"}}
+OK   altwald.gabe · beide kommen ins Spiel zurück
+OK   altwald.gabe · Uhr läuft wieder, HUD ist da — 36991,36991 → 37009,37009
+OK   altwald.gabe · Kapitel läuft weiter: beide zeigen denselben Schritt — start
+OK   altwald.gabe · beide Geräte tragen denselben Stand
+OK   altwald.gabe · Wiedersehen: beginnt aus dem Tagebuch
+OK   altwald.gabe · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   altwald.gabe · Wiedersehen: endet und ändert nichts
+OK   altwald.gabe · beginnt ein zweites Mal für das Überspringen
+OK   altwald.gabe · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   altwald.gabe · Überspringen: lässt sich zurücknehmen
+OK   altwald.gabe · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   altwald.gabe · am Ende tragen beide denselben Stand
+     altwald.gabe: 33 s, 12 Bilder, Bögen in .lokal/szenen/2026-12-23-18-27-12/altwald.gabe
+OK   spiegelsee.gabe · beginnt auf beiden Geräten von selbst — ""
+OK   spiegelsee.gabe · HUD ist ausgeblendet
+OK   spiegelsee.gabe · beide sehen dieselben Abschnitte — {"A":[0,1,2],"B":[0,1,2]}
+OK   spiegelsee.gabe · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   spiegelsee.gabe · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"gespielt"}}
+OK   spiegelsee.gabe · beide kommen ins Spiel zurück
+OK   spiegelsee.gabe · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   spiegelsee.gabe · Kapitel läuft weiter: beide zeigen denselben Schritt — start
+OK   spiegelsee.gabe · beide Geräte tragen denselben Stand
+OK   spiegelsee.gabe · Wiedersehen: beginnt aus dem Tagebuch
+OK   spiegelsee.gabe · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   spiegelsee.gabe · Wiedersehen: endet und ändert nichts
+OK   spiegelsee.gabe · beginnt ein zweites Mal für das Überspringen
+OK   spiegelsee.gabe · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   spiegelsee.gabe · Überspringen: lässt sich zurücknehmen
+OK   spiegelsee.gabe · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   spiegelsee.gabe · am Ende tragen beide denselben Stand
+     spiegelsee.gabe: 33 s, 12 Bilder, Bögen in .lokal/szenen/2026-12-23-18-27-12/spiegelsee.gabe
+OK   kammgebirge.gabe · beginnt auf beiden Geräten von selbst — ""
+OK   kammgebirge.gabe · HUD ist ausgeblendet
+OK   kammgebirge.gabe · beide sehen dieselben Abschnitte — {"A":[0,1,2],"B":[0,1,2]}
+OK   kammgebirge.gabe · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   kammgebirge.gabe · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"gespielt"}}
+OK   kammgebirge.gabe · beide kommen ins Spiel zurück
+OK   kammgebirge.gabe · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   kammgebirge.gabe · Kapitel läuft weiter: beide zeigen denselben Schritt — start
+OK   kammgebirge.gabe · beide Geräte tragen denselben Stand
+OK   kammgebirge.gabe · Wiedersehen: beginnt aus dem Tagebuch
+OK   kammgebirge.gabe · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   kammgebirge.gabe · Wiedersehen: endet und ändert nichts
+OK   kammgebirge.gabe · beginnt ein zweites Mal für das Überspringen
+OK   kammgebirge.gabe · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   kammgebirge.gabe · Überspringen: lässt sich zurücknehmen
+OK   kammgebirge.gabe · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   kammgebirge.gabe · am Ende tragen beide denselben Stand
+     kammgebirge.gabe: 33 s, 12 Bilder, Bögen in .lokal/szenen/2026-12-23-18-27-12/kammgebirge.gabe
+OK   daemmermoor.gabe · beginnt auf beiden Geräten von selbst — ""
+OK   daemmermoor.gabe · HUD ist ausgeblendet
+OK   daemmermoor.gabe · beide sehen dieselben Abschnitte — {"A":[0,1,2],"B":[0,1,2]}
+OK   daemmermoor.gabe · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   daemmermoor.gabe · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"gespielt"}}
+OK   daemmermoor.gabe · beide kommen ins Spiel zurück
+OK   daemmermoor.gabe · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   daemmermoor.gabe · Kapitel läuft weiter: beide zeigen denselben Schritt — start
+OK   daemmermoor.gabe · beide Geräte tragen denselben Stand
+OK   daemmermoor.gabe · Wiedersehen: beginnt aus dem Tagebuch
+OK   daemmermoor.gabe · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   daemmermoor.gabe · Wiedersehen: endet und ändert nichts
+OK   daemmermoor.gabe · beginnt ein zweites Mal für das Überspringen
+OK   daemmermoor.gabe · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   daemmermoor.gabe · Überspringen: lässt sich zurücknehmen
+OK   daemmermoor.gabe · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   daemmermoor.gabe · am Ende tragen beide denselben Stand
+     daemmermoor.gabe: 34 s, 12 Bilder, Bögen in .lokal/szenen/2026-12-23-18-27-12/daemmermoor.gabe
+OK   finale.gabe · beginnt auf beiden Geräten von selbst — ""
+OK   finale.gabe · HUD ist ausgeblendet
+OK   finale.gabe · beide sehen dieselben Abschnitte — {"A":[0,1,2],"B":[0,1,2]}
+OK   finale.gabe · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   finale.gabe · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"himmelsinseln.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"finale.gabe":{"day":3,"how":"gespielt"}}
+OK   finale.gabe · beide kommen ins Spiel zurück
+OK   finale.gabe · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   finale.gabe · Kapitel läuft weiter: beide zeigen denselben Schritt — abspann
+OK   finale.gabe · beide Geräte tragen denselben Stand
+     Der Abspann hat sich nach der Szene geöffnet und ist übersprungen
+OK   finale.gabe · Wiedersehen: beginnt aus dem Tagebuch
+OK   finale.gabe · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   finale.gabe · Wiedersehen: endet und ändert nichts
+OK   finale.gabe · beginnt ein zweites Mal für das Überspringen
+OK   finale.gabe · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   finale.gabe · Überspringen: lässt sich zurücknehmen
+OK   finale.gabe · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   finale.gabe · am Ende tragen beide denselben Stand
+     finale.gabe: 34 s, 12 Bilder, Bögen in .lokal/szenen/2026-12-23-18-27-12/finale.gabe
+OK   altwald.ankunft · beginnt auf beiden Geräten von selbst — ""
+OK   altwald.ankunft · HUD ist ausgeblendet
+OK   altwald.ankunft · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"altwald.ankunft":{"day":3,"how":"gespielt"}}
+OK   altwald.ankunft · beide kommen ins Spiel zurück
+OK   altwald.ankunft · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   altwald.ankunft · Kapitel läuft weiter: beide zeigen denselben Schritt — start
+OK   altwald.ankunft · beide Geräte tragen denselben Stand
+OK   altwald.ankunft · Wiedersehen: beginnt aus dem Tagebuch
+OK   altwald.ankunft · Wiedersehen: endet und ändert nichts
+OK   altwald.ankunft · beginnt ein zweites Mal für das Überspringen
+OK   altwald.ankunft · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   altwald.ankunft · am Ende tragen beide denselben Stand
+     altwald.ankunft: 21 s, 4 Bilder, Bögen in .lokal/szenen/2026-12-23-18-27-12/altwald.ankunft
+Konsole: nichts Unerwartetes
+== 97 bestanden, 0 fehlgeschlagen
+     Dauer 196 s
