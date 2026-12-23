@@ -13,6 +13,10 @@ export { default as glimmstein } from './glimmstein.js';
 export { default as lindhain } from './lindhain.js';
 
 // C · Altwald
+export { default as altwaldStille } from './altwald-stille.js';
+export { default as altwaldBruecke } from './altwald-bruecke.js';
+export { default as altwaldErwachen } from './altwald-erwachen.js';
+export { default as altwaldVogelrufe } from './altwald-vogelrufe.js';
 
 // D · Spiegelsee
 
@@ -30,3 +34,6 @@ export { default as festHerbst } from './fest-herbst.js';
 export { default as festWinter } from './fest-winter.js';
 
 // I · Nebengeschichten der Bewohner
+export { default as nebenHedda } from './neben-hedda.js';
+export { default as nebenOle } from './neben-ole.js';
+export { default as nebenPim } from './neben-pim.js';
