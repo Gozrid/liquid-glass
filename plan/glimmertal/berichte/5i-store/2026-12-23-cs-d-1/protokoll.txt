@@ -1,0 +1,4 @@
+OK   0.8-Hof migriert im Store; alter Prolog, Altwald und Gaben sind auf beiden Profilen erhalten
+FAIL spiegelsee erwartet waechter: {"altwald":{"done":["start","bruecke","schrein","waechter","gabe"],"step":"frei","stone":[-22,20,2]},"daemmermoor":{"done":[],"step":"start"},"finale":{"done":[],"step":"start"},"folgejahr":{"done":[],"step":"jahr"},"kammgebirge":{"done":[],"step":"start"},"prolog":{"done":["bruchlandung","glimmerfaden","ankunft"],"step":"frei"},"spiegelsee":{"done":["start","schleuse","waechter"],"step":"gabe"}}
+Konsole: nichts Unerwartetes
+== 1 bestanden, 1 fehlgeschlagen

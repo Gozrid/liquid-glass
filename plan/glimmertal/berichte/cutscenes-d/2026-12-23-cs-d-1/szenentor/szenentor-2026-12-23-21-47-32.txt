@@ -1,0 +1,66 @@
+OK   spiegelsee.nachricht · beginnt auf beiden Geräten von selbst — ""
+OK   spiegelsee.nachricht · HUD ist ausgeblendet
+OK   spiegelsee.nachricht · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   spiegelsee.nachricht · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]}
+OK   spiegelsee.nachricht · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   spiegelsee.nachricht · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.nachricht":{"day":3,"how":"gespielt"}}
+OK   spiegelsee.nachricht · beide kommen ins Spiel zurück
+OK   spiegelsee.nachricht · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   spiegelsee.nachricht · Kapitel läuft weiter: beide zeigen denselben Schritt — schleuse
+OK   spiegelsee.nachricht · beide Geräte tragen denselben Stand
+OK   spiegelsee.nachricht · Wiedersehen: beginnt aus dem Tagebuch
+OK   spiegelsee.nachricht · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   spiegelsee.nachricht · Wiedersehen: endet und ändert nichts
+OK   spiegelsee.nachricht · beginnt ein zweites Mal für das Überspringen
+OK   spiegelsee.nachricht · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   spiegelsee.nachricht · Überspringen: lässt sich zurücknehmen
+OK   spiegelsee.nachricht · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   spiegelsee.nachricht · am Ende tragen beide denselben Stand
+     spiegelsee.nachricht: 55 s, 24 Bilder, Bögen in .lokal/szenen/2026-12-23-21-47-32/spiegelsee.nachricht
+OK   spiegelsee.schleuse · beginnt auf beiden Geräten von selbst — ""
+OK   spiegelsee.schleuse · HUD ist ausgeblendet
+OK   spiegelsee.schleuse · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   spiegelsee.schleuse · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4],"B":[0,1,2,3,4]}
+OK   spiegelsee.schleuse · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   spiegelsee.schleuse · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: spiegelsee.waechter · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.nachricht":{"day":3,"how":"alt"},"spiegelsee.schleuse":{"day":3,"how":"gespielt"},"spiegelsee.waechter":{"day":3,"how":"uebersprungen"}}
+OK   spiegelsee.schleuse · beide kommen ins Spiel zurück
+OK   spiegelsee.schleuse · Uhr läuft wieder, HUD ist da — 36976,36976 → 36994,36994
+OK   spiegelsee.schleuse · Kapitel läuft weiter: beide zeigen denselben Schritt — waechter
+OK   spiegelsee.schleuse · beide Geräte tragen denselben Stand
+OK   spiegelsee.schleuse · Wiedersehen: beginnt aus dem Tagebuch
+OK   spiegelsee.schleuse · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   spiegelsee.schleuse · Wiedersehen: endet und ändert nichts
+OK   spiegelsee.schleuse · beginnt ein zweites Mal für das Überspringen
+OK   spiegelsee.schleuse · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   spiegelsee.schleuse · Überspringen: lässt sich zurücknehmen
+OK   spiegelsee.schleuse · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   spiegelsee.schleuse · am Ende tragen beide denselben Stand
+     spiegelsee.schleuse: 52 s, 20 Bilder, Bögen in .lokal/szenen/2026-12-23-21-47-32/spiegelsee.schleuse
+OK   spiegelsee.waechter · beginnt auf beiden Geräten von selbst — ""
+OK   spiegelsee.waechter · HUD ist ausgeblendet
+OK   spiegelsee.waechter · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   spiegelsee.waechter · Entscheidung: gemeinsame falsche Antwort nennt einen Grund und hält die Szene an — Wer das Wasser einsperrt, macht es zornig.
+OK   spiegelsee.waechter · Entscheidung: gemeinsame richtige Antwort erledigt den Kapitelschritt — spiegelsee/waechter
+OK   spiegelsee.waechter · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]}
+OK   spiegelsee.waechter · Entscheidung kam vor
+OK   spiegelsee.waechter · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   spiegelsee.waechter · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.nachricht":{"day":3,"how":"alt"},"spiegelsee.schleuse":{"day":3,"how":"gespielt"},"spiegelsee.waechter":{"day":3,"how":"gespielt"}}
+OK   spiegelsee.waechter · beide kommen ins Spiel zurück
+OK   spiegelsee.waechter · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   spiegelsee.waechter · Kapitel läuft weiter: beide zeigen denselben Schritt — gabe
+OK   spiegelsee.waechter · beide Geräte tragen denselben Stand
+OK   spiegelsee.waechter · Wiedersehen: beginnt aus dem Tagebuch
+OK   spiegelsee.waechter · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   spiegelsee.waechter · Wiedersehen: endet und ändert nichts
+OK   spiegelsee.waechter · beginnt ein zweites Mal für das Überspringen
+OK   spiegelsee.waechter · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   spiegelsee.waechter · Überspringen: lässt sich zurücknehmen
+OK   spiegelsee.waechter · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   spiegelsee.waechter · am Ende tragen beide denselben Stand
+     spiegelsee.waechter: 50 s, 24 Bilder, Bögen in .lokal/szenen/2026-12-23-21-47-32/spiegelsee.waechter
+Konsole: nichts Unerwartetes
+== 57 bestanden, 0 fehlgeschlagen
+     Dauer 164 s
