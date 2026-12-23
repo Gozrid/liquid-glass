@@ -6,6 +6,7 @@
 // B · Vorlagen und Prolog
 export { default as gabe } from './gabe.js';
 export { default as gebiet } from './gebiet.js';
+export { default as umarmung } from './umarmung.js';
 
 // C · Altwald
 
