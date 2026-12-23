@@ -3,7 +3,8 @@
 // Rein: importiert nur die Matrixhelfer. Alles hängt nur von prop.age (Sekunden seit dem Auftreten) und den Feldern ab, kein Zufall:
 // Streuung kommt aus einer festen Streufunktion je Teil.
 //
-// SCENE_PROPS = [Name…]      ballon, kleinerballon, glimmstein, glimmhaelfte, brot, glocke, tafel, karte, vogel, fisch, lichtstrom
+// SCENE_PROPS = [Name…]      ballon, kleinerballon, glimmstein, glimmhaelfte, brot, glocke, tafel, karte, vogel, fisch, lichtstrom, gabe
+// GIFTS = [Name…]            Arten einer Gabe (mode), wie die Freischaltungen: formstab, wasserform, steinruf, lichtsaat, freiform
 // PARTICLES = [Name…]        funken, staub, splitter, wolken, blueten, blasen, blaetter
 // sceneProp(kind) → boolean  gehört diese Art hierher ('teilchen' eingeschlossen)
 // sceneParts(prop, { time, eye }) → [{ m, color, glow, alpha?, add? }…]
@@ -11,7 +12,8 @@
 
 import { mul } from '../camera.js';
 
-export const SCENE_PROPS = Object.freeze(['ballon', 'kleinerballon', 'glimmstein', 'glimmhaelfte', 'brot', 'glocke', 'tafel', 'karte', 'vogel', 'fisch', 'lichtstrom']);
+export const SCENE_PROPS = Object.freeze(['ballon', 'kleinerballon', 'glimmstein', 'glimmhaelfte', 'brot', 'glocke', 'tafel', 'karte', 'vogel', 'fisch', 'lichtstrom', 'gabe']);
+export const GIFTS = Object.freeze(['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
 export const PARTICLES = Object.freeze(['funken', 'staub', 'splitter', 'wolken', 'blueten', 'blasen', 'blaetter']);
 const KINDS = new Set([...SCENE_PROPS, 'teilchen']);
 export const sceneProp = (kind) => KINDS.has(kind);
@@ -122,6 +124,63 @@ function stone(prop, time, half = 0) {
     box(at(cut * 0.35, 0.03, 0), [1, 1.15, 1], HALO, { glow: 1, alpha: 0.16 * g * pulse, add: true });
     box(at(cut * 0.35, 0.03, 0, rotY(0.8)), [1.7, 1.8, 1.7], HALO, { glow: 1, alpha: 0.07 * g * pulse, add: true });
     if (g > 1) for (let i = 0; i < 6; i += 1) box(at(0, 0.03, 0, rotZ((i * Math.PI) / 6 + time * 0.12), rotY(time * 0.2)), [0.05, 3.4 * (g - 0.6), 0.05], WHITE, { glow: 1, alpha: 0.28 * (g - 1), add: true });
+  }
+  return parts;
+}
+
+// ---------- Gaben ----------
+/** Eine Gabe der Wächter, rund um ihre Mitte, etwa einen Block groß. */
+function gift(prop, time) {
+  const s = prop.size ?? 1, bob = 0.04 * Math.sin(time * 1.6), mode = prop.mode ?? 'formstab';
+  const { parts, at, box } = kit(prop, chain(translate(prop.pos[0], prop.pos[1] + bob * s, prop.pos[2]), rotY(prop.yaw ?? 0), scale(s, s, s)));
+  // Schein aus drei gegeneinander gedrehten Hüllen, damit keine Kante als Kasten auffällt
+  const halo = (c, r = 0.8) => { for (const [k, a] of [[1, 0.09], [1.25, 0.05], [1.5, 0.03]]) box(at(0, 0, 0, rotY(time * 0.3 + k * 5), rotX(0.62), rotZ(0.78 + k)), [r * k, r * k, r * k], c, { glow: 1, alpha: a, add: true }); };
+  if (mode === 'formstab') {
+    // Stab mit goldenen Ringen, an der Spitze reihen sich leuchtende Klötze auf
+    const c = [0.78, 0.95, 0.56], rod = at(0, 0, 0, rotZ(-0.5));
+    box(chain(rod, translate(0, -0.12, 0)), [0.1, 1.25, 0.1], WOOD);
+    for (const y of [-0.62, -0.2, 0.36]) box(chain(rod, translate(0, y, 0)), [0.15, 0.07, 0.15], GOLD, { glow: 0.3 });
+    box(chain(rod, translate(0, 0.6, 0), rotY(time)), [0.22, 0.22, 0.22], c, { glow: 1 });
+    for (let i = 0; i < 4; i += 1) { const k = clamp(((time * 0.9) % 3) * 2.2 - i, 0, 1); if (k > 0) box(at(-0.02 - i * 0.24, 0.52, 0), [0.19 * k, 0.19 * k, 0.19 * k], c, { glow: 0.9, alpha: 0.75 }); }
+    halo(c);
+  } else if (mode === 'wasserform') {
+    // Tropfen, um den ein Wasserring läuft
+    const c = [0.42, 0.76, 1];
+    for (const [y, w] of [[-0.34, 0.3], [-0.2, 0.5], [-0.04, 0.58], [0.12, 0.48], [0.26, 0.32], [0.38, 0.18], [0.48, 0.09]]) { box(at(0, y, 0), [w, 0.17, w], shade(c, 0.85 + y * 0.4), { glow: 0.65 }); box(at(0, y, 0, rotY(Math.PI / 4)), [w * 0.94, 0.165, w * 0.94], shade(c, 0.95 + y * 0.4), { glow: 0.65 }); }
+    box(at(-0.13, 0.08, -0.29), [0.09, 0.2, 0.03], WHITE, { glow: 1 });
+    for (let i = 0; i < 12; i += 1) { const a = time * 1.5 + (i * TAU) / 12; box(at(Math.cos(a) * 0.62, 0.02 + 0.07 * Math.sin(a * 3 + time * 2), Math.sin(a) * 0.62, rotY(-a)), [0.09, 0.09, 0.26], [0.7, 0.92, 1], { glow: 0.9, alpha: 0.85 }); }
+    halo(c);
+  } else if (mode === 'steinruf') {
+    // Felsstücke, die um einen leuchtenden Kern schweben
+    const c = [0.52, 1, 0.9], rock = [0.55, 0.56, 0.6];
+    box(at(0, 0, 0, rotY(time * 0.8), rotX(0.6)), [0.3, 0.3, 0.3], c, { glow: 1 });
+    for (let i = 0; i < 6; i += 1) {
+      const a = time * 0.45 + (i * TAU) / 6, y = 0.3 * Math.sin(i * 2.1) + 0.05 * Math.sin(time * 1.4 + i), m = at(Math.cos(a) * 0.44, y, Math.sin(a) * 0.44, rotY(i + time * 0.3), rotX(i * 0.7));
+      box(m, [0.3, 0.26, 0.28], shade(rock, 0.8 + 0.08 * (i % 4)), { glow: 0.12 });
+      box(chain(m, translate(0, 0.02, 0)), [0.31, 0.05, 0.29], c, { glow: 0.8 });
+    }
+    box(at(0, 0.56, 0, rotZ(0.12)), [0.13, 0.32, 0.13], c, { glow: 0.9 });
+    halo(c);
+  } else if (mode === 'lichtsaat') {
+    // Keimling mit leuchtender Knospe über einem Klumpen Erde
+    const c = [0.98, 0.95, 0.55], leaf = [0.52, 0.8, 0.4], sway = 0.08 * Math.sin(time * 1.3);
+    box(at(0, -0.4, 0), [0.42, 0.18, 0.42], [0.38, 0.28, 0.2]); box(at(0, -0.31, 0, rotY(0.6)), [0.34, 0.1, 0.34], [0.46, 0.35, 0.24]);
+    const stem = at(0, -0.28, 0, rotZ(sway));
+    box(chain(stem, translate(0, 0.2, 0)), [0.07, 0.42, 0.07], leaf, { glow: 0.35 });
+    for (const [side, y, r] of [[-1, 0.1, 0.2], [1, 0.18, -0.4]]) box(chain(stem, translate(0, y, 0), rotY(r), rotZ(side * 0.5), translate(side * 0.19, 0, 0)), [0.34, 0.04, 0.17], leaf, { glow: 0.35 });
+    for (const [y, w] of [[0.44, 0.24], [0.56, 0.32], [0.68, 0.24], [0.78, 0.12]]) { box(chain(stem, translate(0, y, 0)), [w, 0.13, w], c, { glow: 1 }); box(chain(stem, translate(0, y, 0), rotY(Math.PI / 4)), [w * 0.95, 0.125, w * 0.95], WHITE, { glow: 1 }); }
+    halo(c);
+  } else {
+    // Ein kleines Haus aus Licht, das sich spiegelt
+    const c = [0.66, 0.52, 0.98], split = 0.36 + 0.1 * Math.sin(time * 0.9);
+    for (const side of [-1, 1]) {
+      const house = at(side * split, 0, 0), more = side < 0 ? { glow: 0.5 } : { glow: 0.9, alpha: 0.6 }, wall = side < 0 ? [0.97, 0.95, 0.9] : shade(c, 1.2);
+      box(chain(house, translate(0, -0.18, 0)), [0.42, 0.36, 0.4], wall, more);
+      box(chain(house, translate(0, 0.04, 0)), [0.52, 0.11, 0.5], c, more); box(chain(house, translate(0, 0.14, 0)), [0.36, 0.11, 0.5], shade(c, 1.1), more); box(chain(house, translate(0, 0.24, 0)), [0.18, 0.1, 0.5], c, more);
+      box(chain(house, translate(-side * 0.02, -0.23, -0.205)), [0.12, 0.24, 0.01], [0.55, 0.36, 0.2], more);
+    }
+    box(at(0, 0, 0), [0.02, 0.95, 0.7], WHITE, { glow: 1, alpha: 0.35, add: true });
+    halo(c, 0.9);
   }
   return parts;
 }
@@ -283,6 +342,7 @@ export function sceneParts(prop, { time = 0 } = {}) {
     case 'kleinerballon': return toyBalloon(prop, time);
     case 'glimmstein': return stone(prop, time);
     case 'glimmhaelfte': return stone(prop, time, prop.mode === 'rechts' ? 1 : -1);
+    case 'gabe': return gift(prop, time);
     case 'brot': return bread(prop);
     case 'glocke': return bell(prop, time);
     case 'tafel': return board(prop);

@@ -12,7 +12,7 @@
 // sceneAt(fertig, abschnitt, t, { aspect = 1.6, full = false }) → Bild
 //   Bild = { camera: { eye, target, yaw, pitch, fovY }, shot  laufende Nummer der Einstellung (ändert sie sich ohne blend, ist es ein Schnitt),
 //     figures: [{ id, kind, pos, yaw, visible, gesture: { kind, age, target?, with?, from? } oder null, held, moving, thread? }…],
-//     text: { who, name, text, shown, done } oder null, title: { text, sub, alpha } oder null, fade: { black, white },
+//     text: { who, name, text, shown, done } oder null, title: { text, sub, low, alpha } oder null, fade: { black, white },
 //     sky: { minute } oder null, weather: { kind, strength } oder null, music: Stück | 'still' | 'ort',
 //     blocks: [{ id, cells: [{ pos, show }…], n, from, to }…], props: [{ id, kind, pos, yaw, age, … }…],
 //     lights: [{ pos, radius, strength }…], beacon: [x,y,z] oder null, choice, done }
@@ -236,7 +236,7 @@ export function compileScene(scene, env) {
       until(w?.time ?? 0);
     }
     if (b.fade !== undefined) { const o = isObj(b.fade) ? b.fade : { to: b.fade }; beat.fade = { to: o.to, t0: o.start ?? 0, time: o.time ?? (o.to === 'weiss' ? 1 : 0.6) }; until(beat.fade.t0 + beat.fade.time); }
-    if (b.title !== undefined) { const o = isObj(b.title) ? b.title : { text: b.title }; beat.title = { text: o.text, sub: o.sub ?? '', t0: o.start ?? 0.4, time: o.time ?? 3.4 }; until(beat.title.t0 + beat.title.time); }
+    if (b.title !== undefined) { const o = isObj(b.title) ? b.title : { text: b.title }; beat.title = { text: o.text, sub: o.sub ?? '', low: o.low === true, t0: o.start ?? 0.4, time: o.time ?? 3.4 }; until(beat.title.t0 + beat.title.time); }
     beat.light = b.light === undefined ? state.light.map((l) => ({ ...l, fresh: false })) : listOf(b.light).map((l) => ({ ...l, fresh: true }));
     if (b.light !== undefined) for (const l of listOf(b.light)) until((l.start ?? 0) + (l.time ?? 0));
     beat.beacon = b.beacon === undefined ? state.beacon : b.beacon;
@@ -440,7 +440,7 @@ export function sceneAt(c, index, time, { aspect = 1.6, full = false } = {}) {
     return { id, cells: g.cells, order: b.order, n, from: b.from, to: b.to };
   });
   const title = beat.title && t >= beat.title.t0 && t <= beat.title.t0 + beat.title.time
-    ? { text: beat.title.text, sub: beat.title.sub, alpha: Math.min(1, smooth((t - beat.title.t0) / 0.6), smooth((beat.title.t0 + beat.title.time - t) / 0.6)) } : null;
+    ? { text: beat.title.text, sub: beat.title.sub, low: beat.title.low, alpha: Math.min(1, smooth((t - beat.title.t0) / 0.6), smooth((beat.title.t0 + beat.title.time - t) / 0.6)) } : null;
   return {
     index, t, camera, shot: s.no, cut: s.blend > 0 ? false : !s.kept,
     figures, text, title, fade: { black: Math.max(st.fade, dip), white: st.white },

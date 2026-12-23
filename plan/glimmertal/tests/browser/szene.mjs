@@ -52,6 +52,7 @@ try {
         const res = await H.through(pair, scene, { cam, check, formats: ['tablet', 'quer'] });
         check('beide sehen dieselben Abschnitte', JSON.stringify(res.beats.A) === JSON.stringify(res.beats.B), JSON.stringify(res.beats));
         if (scene.beats.some((b) => b.choice)) check('Entscheidung kam vor', res.answered);
+        check('Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei', !res.hidden.length, res.hidden.join(' · '));
         for (const w of res.warnings) t.note(`Hinweis: ${w}`);
       }
       const held = await H.until(A, (d, id) => (d.film().seen[id] ? { how: d.film().seen[id].how, tick: d.tick() } : null), id);
@@ -82,13 +83,16 @@ try {
 
       if (!short) {
         // 3 · Wiedersehen
+        if ((await H.both(pair, H.endCredits)).some(Boolean)) t.note('Der Abspann hat sich nach der Szene geöffnet und ist übersprungen');
         await Promise.all([H.setFormat(A, 'tablet'), H.setFormat(B, 'quer')]);
         await sleep(300);
         const before = await H.both(pair, (p) => H.dbg(p, (d) => d.records()));
         await H.both(pair, async (p) => { await H.openJournal(p, 'scenes'); await H.command(p, `scene-${id}`).click(); });
         const seen = await H.both(pair, (p) => H.plays(p, id));
         if (check('Wiedersehen: beginnt aus dem Tagebuch', seen.every((l) => l?.view === true))) {
-          await H.both(pair, (p) => (scene.agree === false ? (async () => { for (;;) { const l = (await H.film(p))?.live; if (!l) return; if (l.phase === 'spielt' && l.beats[l.beat] && l.t >= l.beats[l.beat].dur * 0.6) await cam.shot(p, l.beat); await sleep(50); } })() : H.through([p], scene, { cam, together: false })));
+          const views = await H.both(pair, (p) => (scene.agree === false ? (async () => { for (;;) { const l = (await H.film(p))?.live; if (!l) return; if (l.phase === 'spielt' && l.beats[l.beat] && l.t >= l.beats[l.beat].dur * 0.6) await cam.shot(p, l.beat); await sleep(50); } })() : H.through([p], scene, { cam, together: false })));
+          const hidden = views.flatMap((v) => v?.hidden ?? []);
+          if (scene.agree !== false) check('Wiedersehen: Gesicht der sprechenden Figur bleibt frei', !hidden.length, hidden.join(' · '));
           const after = await H.both(pair, (p) => H.dbg(p, (d) => d.records()));
           check('Wiedersehen: endet und ändert nichts', (await H.both(pair, (p) => H.over(p))).every(Boolean) && before.every((r, i) => story(r) === story(after[i])));
         }

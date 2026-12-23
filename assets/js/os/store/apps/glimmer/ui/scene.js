@@ -2,7 +2,7 @@
 // Überspringen. Vertrag: technik.md 17.6. Kennt weder Sitzung noch Zeitleiste, zeigt nur, was set() bekommt.
 //
 // mountScene(root, { onNext, onSkip, onChoose(answer), onMenu }) → { set(bild oder null), isOpen(), el, dispose() }
-//   bild = { bars, black, white, quiet?, title: { text, sub, alpha } oder null,
+//   bild = { bars, black, white, quiet?, title: { text, sub, low?  im unteren Drittel, alpha } oder null,
 //            text: { who, name, text, shown, done, look?, guardian? } oder null,
 //            next: 'weiter' | 'wartet' | null, choice: { options: [{ id, label, mine, theirs }…], note } oder null,
 //            skip: { mine, theirs } oder null, other: Name der anderen oder '' }
@@ -30,6 +30,7 @@ style('glimmer-scene', `
 .glim-scene-fade.black { background: #05070a; }
 .glim-scene-fade.white { background: #fff8e6; }
 .glim-scene-title { left: 0; right: 0; top: 34cqh; text-align: center; pointer-events: none; opacity: 0; text-shadow: 0 2px 0 #1b1408, 0 0 22px rgba(0, 0, 0, .75), 0 1px 4px #000; padding: 0 16px; }
+.glim-scene-title[data-low="true"] { top: auto; bottom: calc(clamp(22px, 8.5cqh, 92px) + 5cqh); }
 .glim-scene-title b { display: block; font: bold clamp(30px, 7.5cqmin, 58px)/1.1 Georgia, serif; color: #ffe9bd; letter-spacing: .02em; overflow-wrap: anywhere; }
 .glim-scene-title span { display: block; margin-top: 6px; font: 600 clamp(14px, 2.6cqmin, 20px)/1.3 system-ui, sans-serif; color: #fff3d8; }
 .glim-scene-dock { left: 50%; transform: translateX(-50%); bottom: calc(max(clamp(22px, 8.5cqh, 92px) - 26px, 10px) + var(--sb)); width: min(700px, calc(100% - 20px - var(--sl) - var(--sr)));
@@ -65,8 +66,17 @@ style('glimmer-scene', `
 }
 @container (max-height: 460px) {
   .glim-scene-dock { bottom: calc(6px + var(--sb)); gap: 5px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; width: min(810px, calc(100% - 16px - var(--sl) - var(--sr))); }
-  .glim-scene-choice { grid-column: 1 / -1; }
+  /* Eine Entscheidung steht neben dem Text, damit das Gesicht darüber frei bleibt. Überspringen rückt dafür nach oben rechts. */
+  .glim-scene-dock[data-choice="true"] { top: calc(5px + var(--st)); left: calc(8px + var(--sl)); right: calc(8px + var(--sr)); transform: none; width: auto; margin: 0 auto; max-width: 810px;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.35fr) minmax(0, 1fr); }
+  .glim-scene-dock[data-choice="true"] > * { grid-row: 3; }
+  .glim-scene-choice { grid-column: 2; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .glim-scene-choice[data-many="true"] { grid-template-columns: 1fr 1fr; }
+  .glim-scene-choice p { grid-row: 1; padding: 4px 8px; font-size: 13.5px; }
+  .glim .glim-scene-choice button { padding: 3px 10px; font-size: 14.5px; }
+  .glim-scene-choice small { display: inline; margin: 0 0 0 6px; font-size: 12px; }
   .glim-scene-row { grid-column: 2; grid-row: 1; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 4px; }
+  .glim-scene-dock[data-choice="true"] .glim-scene-row { grid-row: 1; grid-column: 1 / -1; flex-direction: row; align-items: center; }
   .glim-scene-row p { margin: 0; text-align: right; }
   .glim .glim-scene-row button { min-height: 44px; padding: 4px 12px; }
   .glim .glim-scene-box { padding: 7px 12px; min-height: 92px; box-sizing: border-box; align-content: start; }
@@ -96,8 +106,9 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
   const skip = h('button.glim-scene-skip', { type: 'button', dataset: { act: 'skip' } });
   const next = h('button.main', { type: 'button', dataset: { act: 'next' } }, 'Weiter');
   const row = h('div.glim-scene-row', {}, status, skip, next);
+  const dock = h('div.glim-scene-dock', { dataset: { choice: 'false' } }, box, choice, row);
   const el = h('div.glim-scene', { hidden: true, tabIndex: -1, role: 'dialog', 'aria-label': 'Szene', dataset: { glimUi: '', view: 'scene', open: 'false', bars: 'false', quiet: 'false' } },
-    barTop, barLow, black, white, title, h('div.glim-scene-dock', {}, box, choice, row), spoken);
+    barTop, barLow, black, white, title, dock, spoken);
   root.append(el);
 
   let release = null, disposed = false, before = null, now = null, choiceKey = '';
@@ -168,6 +179,7 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
       black.style.opacity = view.black > 0.001 ? view.black.toFixed(3) : '0';
       white.style.opacity = view.white > 0.001 ? view.white.toFixed(3) : '0';
       title.style.opacity = view.title ? view.title.alpha.toFixed(3) : '0';
+      if (view.title && title.dataset.low !== String(!!view.title.low)) title.dataset.low = String(!!view.title.low);
       if (view.title && seen.title !== view.title.text + view.title.sub) { seen.title = view.title.text + view.title.sub; put(titleMain, view.title.text); put(titleSub, view.title.sub || ''); }
       const t = view.text;
       box.hidden = !t;
@@ -182,6 +194,8 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
         const focus = choice.contains(document.activeElement) ? document.activeElement.dataset.answer : c && !choiceKey ? c.options[0]?.id : null;
         choiceKey = ck;
         choice.hidden = !c;
+        dock.dataset.choice = String(!!c);
+        choice.dataset.many = String((c?.options.length ?? 0) > 2);
         choice.replaceChildren(...(c ? [...c.options.map((o) => h('button', { type: 'button', dataset: { answer: o.id, mine: String(!!o.mine) } }, o.label,
           o.mine || o.theirs ? h('small', o.mine && o.theirs ? 'Eure gemeinsame Wahl' : o.mine ? 'Deine Wahl' : `Wahl von ${view.other || 'der anderen'}`) : null)), h('p', { role: 'status' }, c.note || '')] : []));
         if (focus) choice.querySelector(`[data-answer="${focus}"]`)?.focus({ preventScroll: true });

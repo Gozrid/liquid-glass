@@ -5,7 +5,8 @@
 // zum Spulen, ohne Partie und ohne Regeln. Blenden am Anfang und Ende, Versetzen und Zustimmungen prüft das Szenentor
 // (tests/browser/szene.mjs). Der Stand steht in der Adresse: #szene=…&welt=…&sicht=0&format=hoch&abschnitt=3&t=1.2
 //
-// Prüfhaken: window.werkstatt = { stand(), springe(abschnitt, t), uebernimm(art), meldungen(), fertig, fehler }
+// Prüfhaken: window.werkstatt = { stand(), springe(abschnitt, t), flieg({ eye, yaw, pitch, fovY } oder null), uebernimm(art), meldungen(), fertig,
+//            fehler }
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -421,7 +422,7 @@ aufloesen();
 requestAnimationFrame(frame);
 beobachte();
 Object.assign(haken, {
-  springe, uebernimm, meldungen: () => meldungen.map((m) => ({ ...m })),
-  stand: () => ({ szene: szene.id, abschnitt, t, lauf, flug: flug && { ...flug }, abschnitte: fertig?.beats.length ?? 0, kamera: bild?.camera ?? null, format: $('format').value, geladen: bild ? stage.ready(bild.camera.eye, 2) && stage.ready(bild.camera.target, 1) : false, ton: !!ton }),
+  springe, uebernimm, flieg: (kamera) => { flug = kamera; }, meldungen: () => meldungen.map((m) => ({ ...m })),
+  stand: () => ({ szene: szene.id, abschnitt, t, lauf, flug: flug && { ...flug }, abschnitte: fertig?.beats.length ?? 0, dauern: fertig?.beats.map((b) => (b.off ? null : b.dur)) ?? [], kamera: bild?.camera ?? null, format: $('format').value, geladen: bild ? stage.ready((flug ?? bild.camera).eye, 2) && stage.ready(bild.camera.target, 1) : false, ton: !!ton }),
   fertig: true,
 });

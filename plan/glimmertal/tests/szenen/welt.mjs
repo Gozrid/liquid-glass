@@ -25,7 +25,7 @@ const { createVillage, villageRules, villageFestival } = await load('sim/village
 const { tickAt } = await load('sim/clock.js');
 const { SIDE_END, sideStoryOf } = await load('content/people/index.js');
 const { settingOf } = await load('scene/setting.js');
-const { allScenes } = await load('scene/list.js');
+const { SCENES, allScenes } = await load('scene/list.js');
 const { createSceneRules } = await load('sim/scenes.js');
 const { DEFAULT_LOOKS } = await load('content/looks.js');
 const { hashState } = await load('state.js');
@@ -108,7 +108,7 @@ export function playedWorld(chapterId, stepId, { peaceful = true, day = 3, hour 
   return clone(w.sim.readState());
 }
 
-export function sceneWorld(scene, { scenes = allScenes([scene]), peaceful = true, day = 3, hour = 10, seed = 20261223, names = { 1: 'Ada', 2: 'Bo' } } = {}) {
+export function sceneWorld(scene, { scenes = allScenes(SCENES.some((s) => s.id === scene.id) ? [] : [scene]), peaceful = true, day = 3, hour = 10, seed = 20261223, names = { 1: 'Ada', 2: 'Bo' } } = {}) {
   const byId = new Map(scenes.map((s) => [s.id, s]));
   let root = scene;
   const seen = [];

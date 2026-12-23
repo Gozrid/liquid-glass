@@ -21,7 +21,7 @@
 
 import { beatHolds, wrongReply } from './format.js';
 import { sceneAt, blockOverlay } from './timeline.js';
-import { mixCamera } from './shots.js';
+import { inFrame, mixCamera } from './shots.js';
 import { smooth } from './cast.js';
 import { voiceOf } from '../content/voices.js';
 
@@ -266,6 +266,14 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     });
   }
 
+  /** Prüfhaken: Scheitel und Kinn der sprechenden Figur in Bildhöhen (0 oben, 1 unten), x von 0 bis 1. */
+  function headOf(st) {
+    const f = st?.text?.who && st.figures.find((x) => x.id === st.text.who);
+    if (!f?.visible) return null;
+    const at = (part) => inFrame(st.camera, aspect(), [f.pos[0], f.pos[1] + f.height * part, f.pos[2]]), a = at(1), b = at(0.76);
+    return a.depth > 0 ? { x: (a.x + 1) / 2, top: (1 - a.y) / 2, chin: (1 - b.y) / 2 } : null;
+  }
+
   function frame(dt, { running = true } = {}) {
     if (dead) return null;
     clock += dt;
@@ -328,7 +336,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     refused(text) { if (live) live.note = text; },
     stop() { if (live?.view) done(live); },
     debug: () => (live ? { id: live.scene.id, view: live.view, run: live.run, beat: live.b, t: live.t, phase: live.phase, black: live.black, full: live.full || !!live.state?.text?.done, mine: live.mine, dur: live.compiled?.beats[live.b]?.dur ?? null,
-      stop: !!live.compiled?.beats[live.b]?.stop, beats: live.compiled?.beats.map((b) => ({ off: !!b.off, stop: !!b.stop, dur: b.dur, choice: !!b.choice, text: !!b.text })) ?? null, warnings: live.compiled?.warnings ?? [], shot: live.state?.shot ?? null } : null),
+      stop: !!live.compiled?.beats[live.b]?.stop, beats: live.compiled?.beats.map((b) => ({ off: !!b.off, stop: !!b.stop, dur: b.dur, choice: !!b.choice, text: !!b.text })) ?? null, warnings: live.compiled?.warnings ?? [], shot: live.state?.shot ?? null, head: headOf(live.state) } : null),
     last: () => last,
     compiled: () => live?.compiled ?? null,
     dispose() { if (dead) return; if (live) { try { done(live); } catch { /* egal */ } } dead = true; ui.dispose(); },

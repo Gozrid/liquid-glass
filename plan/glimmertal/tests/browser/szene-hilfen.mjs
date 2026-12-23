@@ -79,6 +79,15 @@ export const hudShown = (p) => p.page.evaluate((w) => { const el = document.quer
 export const plays = (p, id, timeout = 40000) => until(p, (d, id) => { const l = d.film().live; return l && l.id === id && l.phase === 'spielt' ? l : null; }, id, timeout);
 export const over = (p, timeout = 30000) => until(p, (d) => !d.film().live && !d.film().main, null, timeout);
 
+/** Der Abspann öffnet sich nach finale/gabe von selbst: überspringen, damit die Prüfung weitergehen kann. → true, wenn er offen war */
+export async function endCredits(p) {
+  const open = '[data-view="credits"][data-open="true"]';
+  if (!await p.page.locator(`${WIN} ${open}`).isVisible()) return false;
+  await p.page.locator(`${WIN} ${open} [data-act="skip"]`).click();
+  await p.page.locator(`${WIN} ${open}`).waitFor({ state: 'hidden' });
+  return true;
+}
+
 /** Fotografiert jeden Abschnitt dieses Geräts einmal, sobald seine Bewegung weit genug ist. */
 export function camera(dir, taken = []) {
   fs.mkdirSync(dir, { recursive: true });
@@ -97,14 +106,15 @@ export function camera(dir, taken = []) {
 /**
  * Spielt die laufende Szene auf den genannten Geräten bis zum Ende: fotografiert, tippt sich durch Texte, beantwortet Entscheidungen (erst
  * gemeinsam falsch, dann richtig). together: gemeinsame Szene, sonst Wiedersehen je Gerät für sich.
- * → { beats: { [tag]: [Abschnitt…] }, waited, answered }
+ * → { beats: { [tag]: [Abschnitt…] }, waited, answered, warnings, hidden: verdeckte Gesichter }
  */
 export async function through(pair, scene, { cam = null, together = true, check = () => {}, formats = [], timeout = 180000 } = {}) {
-  const walked = Object.fromEntries(pair.map((p) => [p.tag, []])), out = { beats: walked, waited: false, answered: false, warnings: [] }, end = Date.now() + timeout;
+  const walked = Object.fromEntries(pair.map((p) => [p.tag, []])), out = { beats: walked, waited: false, answered: false, warnings: [], hidden: [] }, end = Date.now() + timeout;
+  const face = async (p, beat) => { const text = await covered(p); if (text) out.hidden.push(`Abschnitt ${beat}, ${p.format}: ${text}`); };
   const answer = async (beat) => {
     const c = scene.beats[beat].choice, step = STORY_CHAPTERS[c.chapter].steps.find((s) => s.id === c.step), right = step.encounter.answer;
     const wrong = Object.keys(c.options).find((id) => id !== right);
-    for (const f of formats) { const p = pair[0], was = p.format; await setFormat(p, f); await sleep(250); await cam?.shot(p, beat, 'x'); await setFormat(p, was); }
+    for (const f of formats) { const p = pair[0], was = p.format; await setFormat(p, f); await sleep(250); await cam?.shot(p, beat, 'x'); await face(p, beat); await setFormat(p, was); }
     if (wrong) {
       await both(pair, (p) => choose(p, wrong));
       const note = await until(pair[1], (d) => document.querySelector('.glim-scene-choice p')?.textContent || null, null, 6000);
@@ -137,6 +147,7 @@ export async function through(pair, scene, { cam = null, together = true, check 
       }
       await until(p, (d, b) => { const l = d.film().live; return !l || l.beat !== b || l.t >= Math.min(l.dur, 3); }, b, 6000);
       await cam?.shot(p, b);
+      await face(p, b);
       if (info.choice) {
         // Nur das erste Gerät antwortet für beide, das zweite wartet hier auf den nächsten Abschnitt
         if (p === pair[0]) { await until(pair[1], (d, b) => d.film().live?.beat === b && !!document.querySelector('.glim-scene-choice:not([hidden])'), b, 15000); await sleep(400); await answer(b); }
@@ -161,6 +172,20 @@ export async function through(pair, scene, { cam = null, together = true, check 
   };
   await both(pair, visit);
   return out;
+}
+
+/** Ist das Gesicht der sprechenden Figur frei von Textfeld, Antworten und Knöpfen? → null (frei oder niemand spricht im Bild) oder ein Satz */
+export async function covered(p) {
+  const head = (await film(p))?.live?.head;
+  if (!head || head.x < 0 || head.x > 1 || head.chin < 0 || head.top > 1) return null;
+  return p.page.evaluate(([w, h]) => {
+    const view = document.querySelector(`${w} .glim-play`).getBoundingClientRect(), x = view.left + h.x * view.width, top = view.top + h.top * view.height, chin = view.top + h.chin * view.height;
+    for (const el of document.querySelectorAll(`${w} .glim-scene-box, ${w} .glim-scene-choice > *, ${w} .glim-scene-row > *`)) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height && getComputedStyle(el).visibility === 'visible' && el.textContent.trim() && r.left < x && r.right > x && r.top < chin && r.bottom > top) return `${el.className || el.tagName} verdeckt das Gesicht um ${Math.round(Math.min(chin, r.bottom) - Math.max(top, r.top))} von ${Math.round(chin - top)} Punkten`;
+    }
+    return null;
+  }, [WIN, head]);
 }
 
 // ---------- Bilderbogen ----------

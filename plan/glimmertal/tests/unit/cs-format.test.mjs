@@ -13,6 +13,8 @@ const { compileScene, sceneAt, blockOverlay } = await load('scene/timeline.js');
 const { inFrame, easeOf } = await load('scene/shots.js');
 const { findPath, pathOf, pathAt } = await load('scene/cast.js');
 const { raycast } = await load('world/collision.js');
+const { GIFTS, SCENE_PROPS, sceneParts } = await load('render/props/scene.js');
+const { bildHinweise } = await import('../szenen/sicht.js');
 
 const scenes = allScenes(PROBE), probe = scenes.find((s) => s.id === 'probe.alles');
 const state = sceneWorld(probe, { scenes }), w = open(state, { scenes });
@@ -169,6 +171,27 @@ test('Kamera: Motiv im Bild und Auge frei, in allen vier Bildformaten und aus be
       }
     }
   }
+});
+
+test('Bildprüfung: ein Gegenstand vor der Figur oder am Auge fällt auf, Schein und Durchsichtiges nicht', () => {
+  const look = { shot: 'fest', at: ['waechter', [0, 1.6, -5]], look: 'ich', time: 2 };
+  const hints = (props) => bildHinweise(compileScene({ id: 'probe.bild', name: 'Bild', place: 'altwald', after: { world: 'neu' }, cast: { ich: { at: ['waechter', [0, 0, -2]] } }, props, beats: [{ camera: look }] }, envOf()), { formate: { computer: 1.6 } }).map((h) => h.text).join(' · ');
+  assert.equal(hints({}).includes('Gegenstand'), false);
+  assert.match(hints({ tafel: { kind: 'tafel', at: ['waechter', [0, 0.5, -3.4]] } }), /„ich“ ist vom Gegenstand „tafel“ verdeckt/);
+  assert.match(hints({ stein: { kind: 'glimmstein', at: ['waechter', [0, 1.5, -4.8]] } }), /Kamera steckt im Gegenstand „stein“/);
+  assert.equal(hints({ funken: { kind: 'lichtstrom', at: ['waechter', [6, 1, -3]], to: ['waechter', [7, 1, -3]] } }).includes('Gegenstand'), false);
+});
+
+test('Gaben: jede Art hat eigene Teile, alle Werte sind endlich', () => {
+  assert.ok(SCENE_PROPS.includes('gabe'));
+  const shapes = GIFTS.map((mode) => sceneParts({ id: 'g', kind: 'gabe', mode, pos: [1, 2, 3], age: 1, yaw: 0 }, { time: 1.5, eye: [0, 0, 0] }));
+  for (const parts of shapes) { assert.ok(parts.length > 5); for (const q of parts) assert.ok([...q.m, ...q.color].every(Number.isFinite)); }
+  assert.equal(new Set(shapes.map((parts) => JSON.stringify(parts.map((q) => q.color)))).size, GIFTS.length);
+});
+
+test('Titel: low setzt ihn ins untere Drittel, sonst steht er oben', () => {
+  const s = plain(probe), i = s.beats.findIndex((b) => b.title), at = (v) => { s.beats[i].title = v; const e = validateScene(s, refs); if (e.length) return e[0].code; const c = compileScene(s, envOf()); return sceneAt(c, i, c.beats[i].title.t0 + 1).title.low; };
+  assert.deepEqual([at('Ort'), at({ text: 'Ort', low: true }), at({ text: 'Ort', low: 1 })], [false, true, 'bad_flag']);
 });
 
 test('Weniger Bewegung: ruhige Kamera, Blende statt Übergang', () => {

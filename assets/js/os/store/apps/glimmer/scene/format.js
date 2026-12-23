@@ -274,7 +274,7 @@ export function validateScene(scene, refs = {}) {
     if (b.sound !== undefined) sound(b.sound, `${p}.sound`);
     music(b.music, `${p}.music`); sky(b.sky, `${p}.sky`); weather(b.weather, `${p}.weather`);
     if (b.fade !== undefined) { const o = isObj(b.fade) ? b.fade : { to: b.fade }; if (isObj(b.fade)) fields(b.fade, ['to', 'start', 'time'], `${p}.fade`); if (!FADES.includes(o.to)) bad(`${p}.fade`, 'bad_fade', `Blende ist eine von ${FADES.join(', ')}`); seconds(o.start, `${p}.fade.start`); seconds(o.time, `${p}.fade.time`); }
-    if (b.title !== undefined) { const o = isObj(b.title) ? b.title : { text: b.title }; if (isObj(b.title)) fields(b.title, ['text', 'sub', 'start', 'time'], `${p}.title`); name(o.text, `${p}.title`); if (o.sub !== undefined) name(o.sub, `${p}.title.sub`); }
+    if (b.title !== undefined) { const o = isObj(b.title) ? b.title : { text: b.title }; if (isObj(b.title)) { fields(b.title, ['text', 'sub', 'start', 'time', 'low'], `${p}.title`); if (o.low !== undefined && typeof o.low !== 'boolean') bad(`${p}.title.low`, 'bad_flag', 'true oder false'); } name(o.text, `${p}.title`); if (o.sub !== undefined) name(o.sub, `${p}.title.sub`); }
     if (b.build !== undefined) {
       if (!isObj(b.build)) bad(`${p}.build`, 'not_object', '{ Gruppe: { time, order } } erwartet');
       else for (const [id, v] of Object.entries(b.build)) {
