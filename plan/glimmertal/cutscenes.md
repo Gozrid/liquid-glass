@@ -15,7 +15,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **A · System** | A1 bis A9: alles, was Szenen brauchen | – | fertig · 23.12.2026 · c338e27 |
 | **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | fertig · 23.12.2026 · 10d89179 |
 | **C · Altwald** | vier Szenen | B | läuft |
-| **D · Spiegelsee** | drei Szenen | B | offen | läuft 
+| **D · Spiegelsee** | drei Szenen | B | fertig · 24.12.2026 · 03eafb2f |
 | **E · Kammgebirge** | drei Szenen | B | fertig · 23.12.2026 · 88aab78d |
 | **F · Dämmermoor** | zwei Szenen | B | offen |
 | **G · Finale** | sechs Szenen | B | läuft |
@@ -226,9 +226,9 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 ## D · Spiegelsee · Was der See vergisst
 
-- [ ] **S12 · Oles Nachricht** (nach `start`): Glocken unter Wasser, Blick vom Steg in die Tiefe, Oles Stimme liest vor.
-- [ ] **S13 · Die Schleuse** (nach `schleuse`): Das Schütz hebt sich, Wasser strömt ins Ruinenbecken. Danach erscheint der Wächter.
-- [ ] **S14 · Der Schleusenwächter fragt** (direkt nach S13): Er stellt seine Frage. Friedlich entscheidet ihr in der Szene, sonst beginnt danach der Kampf.
+- [x] **S12 · Oles Nachricht** (nach `start`): Glocken unter Wasser, Blick vom Steg in die Tiefe, Oles Stimme liest vor. · 24.12.2026 · 03eafb2f
+- [x] **S13 · Die Schleuse** (nach `schleuse`): Das Schütz hebt sich, Wasser strömt ins Ruinenbecken. Danach erscheint der Wächter. · 24.12.2026 · 03eafb2f
+- [x] **S14 · Der Schleusenwächter fragt** (direkt nach S13): Er stellt seine Frage. Friedlich entscheidet ihr in der Szene, sonst beginnt danach der Kampf. · 24.12.2026 · 03eafb2f
 
 ## E · Kammgebirge · Herz aus Stein
 
