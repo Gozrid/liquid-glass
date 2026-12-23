@@ -1623,7 +1623,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `when` | Bedingung `{ peaceful?: true/false, done?: 'kapitel/schritt' oder Liste, open?: … }` | gilt immer |
 | `cast` | Beteiligte: `{ ich: { at, face, hidden, gesture, hold, free }, … }` | Pflicht |
 | `sky` | `{ hour }` Uhrzeit nur für die Szene | Uhr des Spiels |
-| `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }`. Stärke 0 bis 1, Nebel bis 2: Dann stehen Figuren und Blöcke als dunkle Umrisse vor einer hellen Wand. | Wetter des Spiels |
+| `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }`. Stärke 0 bis 1, Nebel bis 2: Dann stehen Figuren und Blöcke als dunkle Umrisse vor einer hellen Wand, auch Laternen werfen kaum noch Schein. | Wetter des Spiels |
 | `season` | Jahreszeit im Bild und in der Musik: `'spring'`, `'summer'`, `'autumn'`, `'winter'`. Für Szenen, die auch beim Wiedersehen in ihrer Jahreszeit spielen sollen. Zusammen mit `start` und `end: 'blende'` benutzen, sonst springt die Farbe von Gras und Laub. | Kalender des Spiels |
 | `music` | Stück, `'still'` oder `'ort'` | `'ort'` |
 | `blocks` | Blockgruppen `{ name: { at, cells: [[x, y, z]…], show, only } }`, siehe 17.6 | keine |
