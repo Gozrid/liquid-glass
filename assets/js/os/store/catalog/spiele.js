@@ -112,6 +112,7 @@ export default [
       'glimmer/scene/format.js', 'glimmer/scene/cast.js', 'glimmer/scene/shots.js', 'glimmer/scene/timeline.js', 'glimmer/scene/setting.js', 'glimmer/scene/list.js', 'glimmer/scene/picture.js', 'glimmer/scene/player.js',
       'glimmer/sim/scenes.js', 'glimmer/ui/scene.js', 'glimmer/render/props/scene.js', 'glimmer/content/scenes/index.js',
       // Szenen B · Vorlagen und Prolog
+      'glimmer/content/scenes/gabe.js',
 
       // Szenen C · Altwald
 

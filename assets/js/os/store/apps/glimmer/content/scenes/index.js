@@ -4,6 +4,7 @@
 // (catalog/spiele.js · parts, unter derselben Stufe). Die Reihenfolge der Zeilen ist ohne Bedeutung, es zählen order und id.
 
 // B · Vorlagen und Prolog
+export { default as gabe } from './gabe.js';
 
 // C · Altwald
 
@@ -18,5 +19,3 @@
 // H · Feste im Jahr danach
 
 // I · Nebengeschichten der Bewohner
-
-export {};
