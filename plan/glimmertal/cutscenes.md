@@ -16,7 +16,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | fertig · 23.12.2026 · 10d89179 |
 | **C · Altwald** | vier Szenen | B | läuft |
 | **D · Spiegelsee** | drei Szenen | B | offen |
-| **E · Kammgebirge** | drei Szenen | B | offen |
+| **E · Kammgebirge** | drei Szenen | B | läuft |
 | **F · Dämmermoor** | zwei Szenen | B | offen |
 | **G · Finale** | sechs Szenen | B | offen |
 | **H · Feste** | vier Szenen | B | offen |
