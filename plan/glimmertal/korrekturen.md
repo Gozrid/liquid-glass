@@ -1,8 +1,8 @@
 # Korrekturen für Glimmertal: Lösungen zum Review vom 22.12.2026
 
-Stand 23.12.2026 · **107 Einträge lösen alle 154 bisherigen Befunde.** Ausgearbeitet, noch nichts umgesetzt. · [Review mit allen Befunden](berichte/review/2026-12-22/BERICHT.md) · [Hauptplan](../glimmertal.md) · [Cutscene-Plan](cutscenes.md)
+Stand 23.12.2026 · **124 Einträge lösen alle 185 Befunde.** Ausgearbeitet, noch nichts umgesetzt. · [Review mit allen Befunden](berichte/review/2026-12-22/BERICHT.md) · [Hauptplan](../glimmertal.md) · [Cutscene-Plan](cutscenes.md)
 
-Die Befunde aus Durchlauf 2 und der Spaß-Prüfung fehlen noch. Sie bekommen hier eigene Einträge.
+**Rat zur Reihenfolge.** Spielt bald einen Probeabend zusammen, in einer Wegwerfwelt: verbinden, Beet, Dorf, Hütte bauen, Altwald. Er zeigt mehr als jeder weitere Bericht. Eure echte Geschichte beginnt erst, wenn Prolog ([G6](#g6)), Rätsel ([G2](#g2)) und Finale ([G9](#g9)) stehen, denn das erste Mal gibt es nur einmal. Mehr dazu im [Fazit der Spaß-Prüfung](berichte/review/2026-12-22/spass/BERICHT.md#ehrliches-fazit). Ihre [acht kleinen Ideen](berichte/review/2026-12-22/spass/BERICHT.md#was-fehlt-ganz), etwa Hinsetzen oder Namen für Tiere, stehen dort und nicht in diesem Plan.
 
 **Abhaken.** Ein Haken heißt: gebaut, geprüft und lokal committet. Dahinter kommen Datum und Commit, zum Beispiel `· 05.01.2027 · abc1234`. Eingerückte Kästchen sind Teilschritte. Zählerstand und Vollständigkeit zeigt vom Wurzelverzeichnis aus:
 
@@ -15,21 +15,21 @@ python3 plan/glimmertal/auftraege/korrekturen/zusammensetzen.py
 | Stufe | Inhalt | Einträge | davon kritisch oder hoch | Umfang klein · mittel · groß |
 |---|---|---|---|---|
 | **1** | Verbinden, sichern, bedienen · ohne neues Protokoll · danach könnt ihr verlässlich zusammen spielen | 30 | 11 | 18 · 12 · 0 |
-| **2** | Verstehen und flüssig spielen · ohne neues Protokoll | 39 | 6 | 24 · 13 · 2 |
-| **3** | Hof, Welt und Kampf · neues Protokoll, Inhaltsstand 6, Generator 3 · erscheint gemeinsam mit Stufe 4 | 25 | 3 | 15 · 9 · 1 |
-| **4** | Geschichte, Rätsel und Dorf · erscheint gemeinsam mit Stufe 3 · Szenen kommen aus dem Cutscene-Plan | 12 | 9 | 3 · 7 · 2 |
+| **2** | Verstehen und flüssig spielen · ohne neues Protokoll | 52 | 8 | 38 · 12 · 2 |
+| **3** | Hof, Welt und Kampf · neues Protokoll, Inhaltsstand 6, Generator 3 · erscheint gemeinsam mit Stufe 4 | 25 | 4 | 13 · 11 · 1 |
+| **4** | Geschichte, Rätsel und Dorf · erscheint gemeinsam mit Stufe 3 · Szenen kommen aus dem Cutscene-Plan | 16 | 11 | 3 · 9 · 4 |
 | **5** | Abnahme mit echter Bedienung | 1 | 0 | 0 · 0 · 1 |
 
-Von oben nach unten arbeiten: Innerhalb und zwischen den Stufen steht jeder Eintrag hinter dem, was er braucht. Der Buchstabe nennt das Gebiet: **N** Netz, **S** Speichern, **B** Bedienung, **G** Geschichte, **H** Hof, **W** Welt und Kampf, **D** Bild und Ton, **P** Plan und Prüfungen.
+Von oben nach unten arbeiten: Innerhalb und zwischen den Stufen steht jeder Eintrag hinter dem, was er braucht. Ohne spürbaren Verlust warten können [B22](#b22), [D8](#d8), [D9](#d9), [D10](#d10), [D12](#d12), [W12](#w12), [H9](#h9), [H12](#h12), [G19](#g19) und [W3](#w3). Der Buchstabe nennt das Gebiet: **N** Netz, **S** Speichern, **B** Bedienung, **G** Geschichte, **H** Hof, **W** Welt und Kampf, **D** Bild und Ton, **P** Plan und Prüfungen.
 
 ## Deine Entscheidungen
 
 Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründung stehen beim Eintrag unter „Entscheidung“. Ohne andere Ansage gilt nichts als beschlossen.
 
-- [ ] **Entscheidung 1 · Vermittlungsserver** ([N6](#n6)): vorerst keiner, dafür klare Hinweise. Erst eine Probe mit euren zwei Anschlüssen zeigt, ob ihr einen braucht.
-- [ ] **Entscheidung 2 · Handy im Querformat** ([B15](#b15)): richtig bedienbar machen, nicht nur um Hochformat bitten.
+- [ ] **Entscheidung 1 · Vermittlungsserver** ([N6](#n6)): vorerst keiner, dafür klare Hinweise. Erst eine Probe mit euren zwei Anschlüssen zeigt, ob ihr einen braucht. Die Spaß-Prüfung stimmt zu, wenn ihr diese Probe einige Tage vor dem ersten Spielabend macht.
+- [ ] **Entscheidung 2 · Handy im Querformat** ([B15](#b15)): nur um Hochformat bitten. Geändert, zuerst war das volle Querformat empfohlen: Die Spaß-Prüfung rät davon ab, weil ihr am Computer und iPad spielt.
 - [ ] **Entscheidung 3 · Rätsel** ([G2](#g2)): alle vier Gegenden bekommen ein eigenes Rätsel zu zweit.
-- [ ] **Entscheidung 4 · Länge der Kapitel** ([G5](#g5)): Kapitel führen auch über Hof, Dorf und eine Nacht.
+- [ ] **Entscheidung 4 · Länge der Kapitel** ([G5](#g5)): Kapitel führen auch über Hof, Dorf und eine Nacht. Die Spaß-Prüfung stimmt nur zu, wenn die neue Gabe einen Wunsch erfüllt statt einer Übung (übernommen) und Entscheidung 15 dazukommt.
 - [ ] **Entscheidung 5 · Wann der Glimmstein zerspringt** ([G6](#g6)): am ersten Abend.
 - [ ] **Entscheidung 6 · Schatten** ([G16](#g16)): lassen sich mit dem Faden heimleuchten.
 - [ ] **Entscheidung 7 · Stoff für den Ballon** ([H2](#h2)): ein Stück geschenkt, eines selbst beschaffen.
@@ -38,22 +38,25 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 - [ ] **Entscheidung 10 · Wächterkämpfe** ([W2](#w2)): Ausweichen und Rollentausch, etwa 15 bis 30 Sekunden.
 - [ ] **Entscheidung 11 · Wildnis** ([W8](#w8)): alle vier Tage ein neuer Fund, in neuen Welten mehr Ruinen.
 - [ ] **Entscheidung 12 · „Zum Hof zurück“** ([W9](#w9)): jederzeit kostenlos.
-- [ ] **Entscheidung 13 · Vier Lücken aus dem Spielplan** ([P2](#p2)): Leuchtbaum bauen, Moorturm streichen, Entscheidungen mit Folgen hinter die Cutscenes verschieben, Baumeister für weitere Orte streichen.
+- [ ] **Entscheidung 13 · Vier Lücken aus dem Spielplan** ([P2](#p2)): Leuchtbaum bauen, Moorturm streichen, Baumeister für weitere Orte streichen. Bei den Entscheidungen mit Folgen wollte die Spaß-Prüfung eine kleine sofort, das ist übernommen: Ihr wählt, wo Jorins Linden stehen ([G22](#g22)). Die großen kommen nach den Cutscenes.
+- [ ] **Entscheidung 14 · Leere Nachmittage** ([H17](#h17)): Ausruhen bis zum nächsten Morgen schon ab 12 Uhr, wenn beide liegen.
+- [ ] **Entscheidung 15 · Nebengeschichten** ([G22](#g22)): sechs schon im ersten Jahr nach den Kapiteln, sechs nach dem Abspann, über drei Wochen verteilt. Laut Spaß-Prüfung der größte Gewinn im ganzen Plan.
+- [ ] **Entscheidung 16 · Ziel ab dem Herbst** ([G25](#g25)): Wünsche am Rathaus und vier Vorhaben fürs Dorf, darunter ein Pavillon für 3.000 Münzen.
 
-**Ohne Entscheidung gesetzt, aber spürbar.** Widersprich, wenn etwas davon nicht passt: Der Figuren-Editor öffnet beim ersten Betreten einer Welt ([B10](#b10)). Q ohne Ziel öffnet kein Herstellen mehr ([B9](#b9)). Musik schweigt in Pause und Hintergrund ([D1](#d1)). Handys starten mit kleinerer Sichtweite ([D8](#d8)). Tiere ohne Zuwendung geben nach einer Weile nur noch den einfachen Ertrag ([H13](#h13)). Honighöfe brauchen mehr Blumen ([H9](#h9)). Der Baumeister sichert einen Entwurf beim Schließen von selbst ([B6](#b6)). Verlässt eine kurz das Spiel, hält die Welt für beide an ([N2](#n2)). Außerdem:
+**Ohne Entscheidung gesetzt, aber spürbar.** Widersprich, wenn etwas davon nicht passt: Der Figuren-Editor öffnet beim ersten Betreten einer Welt ([B10](#b10)). Q ohne Ziel öffnet kein Herstellen mehr ([B9](#b9)). In engen Räumen wechselt die Ansicht von selbst ([D5](#d5)). Ein Wechsel auf der Leiste legt die Gabe ab ([B24](#b24)). Spätere Ballonfahrten starten erst, wenn beide zustimmen ([W7](#w7)). Musik schweigt in Pause und Hintergrund ([D1](#d1)). Handys starten mit kleinerer Sichtweite ([D8](#d8)). Große Honighöfe mit mehr als drei Stöcken brauchen mehr Blumen ([H9](#h9)). Der Baumeister sichert einen Entwurf beim Schließen von selbst ([B6](#b6)). Verlässt eine kurz das Spiel, hält die Welt für beide an ([N2](#n2)). Außerdem:
 
-- **Geld:** Waffen lassen sich nicht mehr verkaufen, Glimmerbarren bringen 60 statt 150 Münzen ([H1](#h1)). Mehl und Bauernbrot bringen weniger ([H6](#h6)). Neue Welten enthalten weniger Glimmererz ([W4](#w4)).
-- **Hof:** Abgebaute Tröge, Fässer und Bienenstöcke geben ihren Inhalt zurück, und Tiere ziehen zum nächsten Trog um ([H7](#h7)).
+- **Geld:** Waffen lassen sich nicht mehr verkaufen, Glimmerbarren bringen 100 statt 150 Münzen, Eisenbarren 40 statt 55. Eisenerz braucht eine Kupferspitzhacke, Glimmererz eine Eisenspitzhacke ([H1](#h1)). Mehl und Bauernbrot bringen weniger ([H6](#h6)). Neue Welten enthalten weniger Glimmererz ([W4](#w4)).
+- **Hof:** Abgebaute Tröge, Fässer und Bienenstöcke geben ihren Inhalt zurück, und Tiere ziehen zum nächsten Trog um ([H7](#h7)). Einmal Füttern legt fünf Futter in den Trog statt alles ([H18](#h18)). Glimmerhacke und Glimmerkanne gibt es erst durch die Geschichten von Brannik und Rosweth ([H5](#h5)).
 - **Gefahr:** Wesen halten mehr aus, bloße Hände sind im Vergleich schwächer, freundliche Wesen kann man nicht mehr schlagen ([W5](#w5)). Auf dem Hof ([W6](#w6)) und am Ziel eines Kapitels ([W10](#w10)) lassen euch die Wesen in Ruhe. Der Knopf „Wächter treffen“ im Tagebuch entfällt ([W2](#w2)).
-- **Geschichte und Dorf:** Kapitel beginnen und enden bei einer Person in Lindhain, und Brannik bekommt ein Stück Glimmererz ([G4](#g4)). „Reden“ geht je Person einmal am Tag und bringt dann einen anderen Satz ([G8](#g8)). Auf dem Marktplatz steht ein Brunnen ([G15](#g15)), und versprochene Dinge wie Heddas Bank erscheinen wirklich ([G14](#g14)).
+- **Geschichte und Dorf:** Kapitel beginnen und enden bei einer Person in Lindhain, und Brannik bekommt ein Stück Glimmererz ([G4](#g4)). „Reden“ geht je Person einmal am Tag und bringt dann einen anderen Satz ([G8](#g8)). Auf dem Marktplatz steht ein Brunnen ([G15](#g15)), und versprochene Dinge wie Heddas Bank erscheinen wirklich ([G14](#g14)). Der Lichterabend läuft von 17 bis 22 Uhr, und auf jedem Fest tragen beide etwas bei ([G21](#g21)). Reden und Schenken zählen je Person einmal pro Woche, dafür gibt es eine dritte Stufe der Freundschaft ([G23](#g23)). Friedlich gespielt beruhigt ihr jeden Wächter nach der richtigen Antwort noch gemeinsam ([G10](#g10)).
 
 ## Gemeinsame Regeln für die Umsetzung
 
 - **Ausgangspunkt.** Die Vollversion mit Vollbild (1.0.1) ist auf `main`, die Zeilenangaben gelten für diesen Stand. Der Zweig `glimmer/cutscenes` ändert gerade dieselben Dateien, vor allem `play.js`, `session.js`, `audio/music.js`, `ui/journal.js` und `versions.js`. Die Umsetzung beginnt deshalb auf einem eigenen Zweig und nimmt die Cutscenes vor der Auslieferung auf. Danach verschieben sich Zeilen, die Funktionsnamen gelten weiter.
 - **Zahlen in `versions.js` einmal heben.** Die Stufen 3 und 4 erscheinen zusammen mit Inhaltsstand 5 → 6, Generator 2 → 3 und der nächsten freien Protokollnummer. Auf `main` gilt 9, der Zweig `glimmer/cutscenes` trägt schon App 1.1 mit Protokoll 10. Erscheinen die Cutscenes zuerst, bekommen die Stufen 3 und 4 die 11, sonst teilen sich beide die 10. „Protokoll 9 → 10“ in den Einträgen meint immer diese eine gemeinsame Erhöhung. Beide müssen dann einmal zusammen aktualisieren. Die Stufen 1 und 2 brauchen keine neue Nummer.
 - **Bestehende Welten bleiben spielbar, eigene Bauten bleiben stehen.** Vor jeder Auslieferung öffnen alle Musterwelten aus `tests/fixtures/saves/`.
-- **Abgleich mit den Cutscenes.** Stimmen (A3) und Szenen (A1, A4, A5) stehen dort im Rohbau. [D1](#d1) und [D2](#d2) stellen deshalb auch `audio/voice.js` um. Die Sätze aus [G3](#g3) und die Antworten aus [G10](#g10) gehören jetzt in die Szenen, die gerade entstehen. Vor S24 und S25 kommen [P2](#p2) und [G17](#g17).
-- **Dieselben Stellen zusammen bauen:** [N3](#n3) mit [B8](#b8) · [S3](#s3) mit [B8](#b8) (nacheinander) · [H3](#h3) mit [B18](#b18) · [W2](#w2) mit [G10](#g10) · [G16](#g16) mit [W5](#w5), [W6](#w6) und [W10](#w10) und in der dort genannten Reihenfolge. [B1](#b1) kommt zuerst, [W2](#w2), [G2](#g2) und [H2](#h2) ersetzen später einzelne Sätze daraus.
+- **Abgleich mit den Cutscenes.** Stimmen (A3) und Szenen (A1, A4, A5) stehen dort im Rohbau. [D1](#d1) und [D2](#d2) stellen deshalb auch `audio/voice.js` um. Die Sätze aus [G3](#g3) und die Antworten aus [G10](#g10) gehören jetzt in die Szenen, die gerade entstehen. [G21](#g21) ändert den Auslöser von S26 bis S29, [G22](#g22) zieht sechs Szenen aus S30 bis S41 vor das Finale. Vor S24 und S25 kommen [P2](#p2) und [G17](#g17).
+- **Dieselben Stellen zusammen bauen:** [N3](#n3) mit [B8](#b8) · [S3](#s3) mit [B8](#b8) (nacheinander) · [H3](#h3) mit [B18](#b18) und [H15](#h15) · [H16](#h16) mit [H19](#h19) · [W2](#w2) mit [G10](#g10) · [G16](#g16) mit [W5](#w5), [W6](#w6) und [W10](#w10) und in der dort genannten Reihenfolge. [B1](#b1) kommt zuerst, [W2](#w2), [G2](#g2) und [H2](#h2) ersetzen später einzelne Sätze daraus.
 - **Teilstücke, die früher gehen:** Von [P1](#p1) entstehen Maus, Touch und Codetausch schon mit Stufe 1.
 - **Texte sind Entwürfe** und werden vor dem Einbau gegengelesen, vor allem die Dorfsätze in [G8](#g8).
 - Entwürfe und Rechenproben liegen unter [korrekturen/proben](korrekturen/proben/).
@@ -363,7 +366,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
 
 - [ ] <a id="b5"></a>**B5 · Das Spielmenü ist eine richtige Tafel: Esc schließt es, dahinter bleibt alles still**
-  - **Behebt:** [BED-06](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-06--das-spielmenü-ist-nur-halb-offen-esc-schließt-es-nicht-und-die-figur-läuft-weiter), [SP1-06](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-06--bei-offenem-menü-läuft-die-figur-weiter-q-öffnet-tafeln-dahinter-und-esc-schließt-das-menü-nicht) (hoch)
+  - **Behebt:** [BED-06](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-06--das-spielmenü-ist-nur-halb-offen-esc-schließt-es-nicht-und-die-figur-läuft-weiter), [SP1-06](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-06--bei-offenem-menü-läuft-die-figur-weiter-q-öffnet-tafeln-dahinter-und-esc-schließt-das-menü-nicht), [SP2-17](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-17--das-spielmenü-schließt-nicht-mit-esc-und-dahinter-spielt-man-weiter) (hoch)
   - **Lösung:** `panel()` in `session.js` erhält einen wahlfreien Parameter `onKey` und ruft damit `panelKeys(el, onKey)` auf. Das Aufräumen löst die Tasten wieder. Nur `gameMenu` nutzt ihn. Damit kommen W, Q, E und Ziffern nicht mehr beim Spiel an, und die Leertaste löst den markierten Knopf aus. `onKey`: Esc schließt, Pfeiltasten wandern (`arrowFocus`), Tab bleibt in der Tafel (`trapTab`, B20). Esc innerhalb von 400 ms nach dem Öffnen zählt nicht, denn die Zeigerfreigabe und die Taste gehören zu einer Betätigung (`ui/input.js` · `menuAt`). `createPlay` erhält `blocked: () => boolean`, die Sitzung übergibt, ob das Menü offen ist. `viewOpen()` berücksichtigt es, und `onAction` lässt dann nur `menu` durch. Beim Öffnen ruft die Sitzung `play.calm()` auf, das Laufen endet sofort. Ein zweites `gameMenu()` schließt das Menü, statt nichts zu tun. `closeMenu` gibt den Fokus an die Spielfläche zurück.
   - **Dateien:** `session.js:94` (`panel`), `:678-705`, `play.js:358`, `:362`, `:998-1013`
   - **Fertig, wenn:** Im Browser: Esc öffnet, Esc schließt. Bei offenem Menü ändern W, Q, E und 3 nichts an Position, Platz und Tafeln. W halten, Esc drücken: Die Figur steht. Die Leertaste auf „Weiter“ schließt. Dasselbe im Vollbild mit Tastatursperre. `vollbild.mjs` bleibt grün.
@@ -444,7 +447,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
 
 - [ ] <a id="b1"></a>**B1 · Jede Ablehnung in der Geschichte nennt den wahren Grund**
-  - **Behebt:** [GESCH-06](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü), [GESCH-10](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-10--mehrere-ablehnungen-im-tagebuch-nennen-den-falschen-grund), [SP1-03](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-03--wer-beim-wächter-zweimal-schlägt-liest-noch-nicht-so-weit--schau-morgen-wieder), [SP1-04](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-04--zu-weit-weg-obwohl-man-genau-richtig-steht-gemeint-ist-die-mitspielerin), [SP1-17](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-17--der-steinruf-antwortet-mit-sätzen-über-beete), [SP1-23](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-23--dieser-kapitelschritt-ist-noch-gesperrt-wenn-nur-die-mitspielerin-fehlt) (hoch)
+  - **Behebt:** [GESCH-06](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-06--aufsteigen-im-finale-verweist-auf-die-hofprobe-im-startmenü), [GESCH-10](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-10--mehrere-ablehnungen-im-tagebuch-nennen-den-falschen-grund), [SP1-03](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-03--wer-beim-wächter-zweimal-schlägt-liest-noch-nicht-so-weit--schau-morgen-wieder), [SP1-04](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-04--zu-weit-weg-obwohl-man-genau-richtig-steht-gemeint-ist-die-mitspielerin), [SP1-17](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-17--der-steinruf-antwortet-mit-sätzen-über-beete), [SP1-23](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-23--dieser-kapitelschritt-ist-noch-gesperrt-wenn-nur-die-mitspielerin-fehlt), [SP2-21](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-21--an-der-krone-verlangt-das-spiel-den-faden-am-tor) (hoch)
   - **Lösung:** Drei Änderungen. Die Regeln melden, wenn es an der anderen liegt. Eine Funktion wählt den Satz. Die Gaben bekommen eigene Sätze.
     - [ ] **Regel.** `REASONS` in `sim/actions.js` hinten um `partner_away` ergänzen. `available()` in `sim/story.js` erhält als letzten Parameter die handelnde Figur. Scheitert eine **andere** Figur mit `out_of_reach` oder `no_sight`, lautet der Grund `partner_away`. Alle anderen Gründe bleiben. Aufrufer: `otherFailure` und `sharedFailure` in `agree`, dazu `attack`. `attack` prüft zuerst die handelnde Figur, dann die andere. In `travel` meldet die Prüfung mit `TRAVEL_NEAR` ebenfalls `partner_away`.
     - [ ] **Satzwahl.** Neue reine Funktion `storyReason(reason, { kind, payload, step, view, peaceful, partner, thread })` in `ui/hud.js`, Ergebnis Satz oder `null`. `step` ist der laufende Schritt aus `STORY_CHAPTERS`, `partner` der Name der anderen oder „Die andere“, `thread` der Text „Taste T“ oder „Fläche „Faden““ (B17). `settle()` in `play.js` bildet damit **einen** Satz: `storyReason(…) ?? reasonText(reason, kind)`. Er gilt im Tagebuch **und** im Spielbild. Die Tabelle `needs` und die Sonderfälle in `play.js:664-676` entfallen. Im Dorfgespräch bleibt „Dafür braucht ihr mehr Ruf.“, künftig auch im Spielbild darunter.
@@ -512,7 +515,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
 
 - [ ] <a id="b4"></a>**B4 · Neulinge lernen die Steuerung beim Spielen und finden sie jederzeit wieder**
-  - **Behebt:** [BED-03](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-03--das-spiel-erklärt-seine-steuerung-nirgends), [GES-10](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-10--das-spiel-erklärt-seine-steuerung-nirgends), [SP1-01](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-01--das-spiel-erklärt-nirgends-wie-man-es-bedient), [SP1-02](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-02--in-der-geschichte-nennt-niemand-die-taste-für-den-glimmerfaden) (hoch)
+  - **Behebt:** [BED-03](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-03--das-spiel-erklärt-seine-steuerung-nirgends), [GES-10](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-10--das-spiel-erklärt-seine-steuerung-nirgends), [SP1-01](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-01--das-spiel-erklärt-nirgends-wie-man-es-bedient), [SP1-02](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-02--in-der-geschichte-nennt-niemand-die-taste-für-den-glimmerfaden), [SP2-19](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-19--steuerung-und-gaben-erklärt-niemand) (hoch)
   - **Lösung:** Drei Teile aus einer Quelle. Neue Datei `ui/controls.js` hält alle Texte, getrennt nach Tastatur und Touch. Welche Fassung gilt, sagt `touchOn()` aus B17.
     - [ ] **Hinweise beim ersten Spielen.** Ein Kasten oben in der Mitte (`div.glim-hud-teach`, `role="status"`) zeigt immer genau einen Hinweis. Er sperrt nichts. Ist die Handlung getan, erscheint nach einer Sekunde der nächste. Nach 45 Sekunden ohne die Handlung geht es ebenfalls weiter. Ein Knopf „Hinweise aus“ beendet die Reihe. Offene Tafeln verdecken den Kasten, seine Zeit läuft dann nicht.
 
@@ -556,7 +559,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Foto | P | Menü, „Foto aufnehmen“ |
       | Menü | Esc | oben rechts |
 
-      Zeilen für noch gesperrte Dinge tragen den Zusatz „später“ (Faden ohne `ability.thread`).
+      In engen Räumen wechselt die Ansicht künftig von selbst, siehe [D5](#d5). Zeilen für noch gesperrte Dinge tragen den Zusatz „später“ (Faden ohne `ability.thread`).
     - [ ] **Taste beim Schritt.** `play.js:1348` setzt `control` nicht mehr immer auf `null`. Hat der laufende Schritt `when.op` gleich `threadAtMark` oder `threadOn` und hält noch niemand den Faden (`role === null`), gilt `control: 'thread'`. Dann zeigt das Spielbild neben dem Schritt „T Faden“ oder die Fläche „Faden“, wie in der Hofprobe. Sonst bleibt `null`. Wie und wo man zustimmt, zeigt [G1](#g1) an derselben Stelle.
     - [ ] **Taste bei den Gaben.** Unter „Gaben“ im Tagebuch steht beim Glimmerfaden „Freigeschaltet · Taste T“ oder „Freigeschaltet · Fläche „Faden““, bei den anderen „Freigeschaltet · unten auswählen“.
 
@@ -609,18 +612,20 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** B1 (Wortlaute der Ablehnungen), B17 (Tasten und Flächen), B9 (ändert dieselbe Stelle in `useAct()`)
 
 - [ ] <a id="g7"></a>**G7 · Jedes Kapitel endet mit einer Karte: was geschafft ist, was ihr bekommen habt und wohin es geht**
-  - **Behebt:** [GESCH-02](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-02--auflösung-und-wegweiser-am-ende-jedes-kapitels-erscheinen-nicht-auf-dem-spielbildschirm), [SP1-11](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-11--neue-gaben-kommen-ohne-ein-wort-außer-dem-formstab) (hoch)
+  - **Behebt:** [GESCH-02](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-02--auflösung-und-wegweiser-am-ende-jedes-kapitels-erscheinen-nicht-auf-dem-spielbildschirm), [SP1-11](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-11--neue-gaben-kommen-ohne-ein-wort-außer-dem-formstab), [SP2-23](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-23--kleidung-und-andenken-bekommt-man-ohne-es-zu-merken), [SPASS-03](berichte/review/2026-12-22/spass/BERICHT.md#spass-03--eure-steinhälften-leuchten-wenn-ihr-euch-nahe-seid-und-niemand-sagt-es-euch) (hoch)
   - **Lösung:** S01 zeigt nur den Namen der Gabe, nicht ihre Bedienung. Abschlusstext und Wegweiser kommen in keiner Szene vor.
     - `storyView` bleibt. `play.js` merkt sich je Kapitel den letzten Stand. Wechselt ein Kapitel auf seinen letzten Schritt, öffnet `hud.showChapter(…)` eine Karte im Stil der Morgenkarte (`openSummary`), auf jedem Gerät für sich. Sie schließt nur auf Klick, Tipp oder Taste, nicht von selbst. Beim Laden erscheint sie nicht.
     - Aufbau: „{Kapitel} · geschafft“ · Text von `frei` · Gabe mit Bedienung · Andenken im Kleiderschrank · Wegweiser.
-    - **Gabe** erscheint zusätzlich sofort als Meldung. Die Sonderzeile für den Formstab (`play.js:308`) wird zur Tabelle. Die Hinweise zu Faden und erster Gabe aus B4 entfallen damit, die Texte liegen in `ui/controls.js` und nennen am Tablet Flächen:
+    - **Gabe** erscheint sofort als Meldung, aber nur, bis S01 läuft. Danach zeigt S01 den Namen und diese Karte die Bedienung, sonst käme dieselbe Gabe viermal (G5). Die Sonderzeile für den Formstab (`play.js:308`) wird zur Tabelle. Die Hinweise zu Faden und erster Gabe aus B4 entfallen damit, die Texte liegen in `ui/controls.js` und nennen am Tablet Flächen:
       - Glimmerfaden: „Ihr habt den Glimmerfaden. {Taste T} spannt ihn auf die Stelle, die du ansiehst.“
       - Formstab: „Ihr habt den Formstab. Im Tagebuch unter Gaben benutzen: Er setzt ganze Linien und Flächen.“
       - Wasserform: „Ihr habt die Wasserform. Im Tagebuch unter Gaben benutzen: Setzen legt eine Quelle, Abbauen nimmt sie fort.“
       - Steinruf: „Ihr habt den Steinruf. Im Tagebuch unter Gaben benutzen: Setzen hebt den Boden, Abbauen senkt ihn.“
       - Lichtsaat: „Ihr habt die Lichtsaat. Im Tagebuch unter Gaben benutzen: Auf Gras oder Erde gepflanzt, hält sie Schatten fern.“
       - Freies Formen: „Ihr könnt frei formen. Im Tagebuch unter Gaben benutzen: zwei Ecken wählen, dann kopieren, drehen, spiegeln.“
-    - **Andenken:** „Neu im Kleiderschrank: {Blattkranz}.“ aus `WARDROBE` mit `source.kind === 'chapter'`.
+    - **Andenken:** „Neu im Kleiderschrank: {Blattkranz}.“ aus `WARDROBE` mit `source.kind === 'chapter'`, daneben der Knopf „Anziehen“. Er öffnet den Figuren-Editor mit dem Stück schon ausgewählt, „Speichern“ übernimmt es.
+    - **Kleidung im Inventar.** Gegenstände `item.wear.*` stehen unter der eigenen Überschrift „Kleidung“ statt unter „Material“. Ist einer gewählt, gibt es denselben Knopf „Anziehen“.
+    - **Die Steinhälften.** Auf der Karte des Prologs steht unter der Gabe: „Kommt euch nahe, dann leuchten eure Hälften.“ Stehen beide danach zum ersten Mal höchstens drei Blöcke beieinander, während es dunkel ist, kommt einmal je Gerät die Meldung „Schau auf eure Anhänger.“ S06 kann denselben Satz als letzten Text tragen.
     - **Wegweiser:** `compass()` aus `ui/journal.js`, gerechnet vom Hof zum Story-Stein des nächsten Kapitels: „Weiter geht es am Story-Stein. Der Spiegelsee liegt vom Hof aus im Süden.“ Sobald G4 gebaut ist, heißt der erste Satz „Weiter geht es bei Ole in Lindhain.“ Eine feste Richtung im Text wäre in Welten mit ausgewichenen Orten falsch.
     - **Neue Abschlusstexte** (höchstens 120 Zeichen):
       - prolog: „Weidenhang ist euer Zuhause, und zwischen euch spannt sich ein Licht. Aber im Altwald ist es still geworden.“
@@ -630,9 +635,18 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       - daemmermoor: „Die Wächterin hat heimgefunden. Euer Stein gehört in die Krone des Leuchtbaums, hoch über den Wolken.“
       - finale: „Das Tal leuchtet wieder. Euer Ballon fährt jederzeit zwischen der Wiese am Hof und den Himmelsinseln.“
       - folgejahr: „Jede Geschichte in Lindhain ist erzählt. Die Feste kommen jedes Jahr wieder, und der Ballon wartet.“ (unverändert)
-  - **Dateien:** `play.js:305-310`, `ui/hud.js` (neben `openSummary`), `content/chapters/*.js`, `content/looks.js:152`, `ui/journal.js:264`
-  - **Fertig, wenn:** Im Node-Durchlauf jedes Kapitelende genau eine Karte mit Text auslöst, auch das Folgejahr nach der zwölften Nebengeschichte. Im Browser bleibt sie bis zum Schließen stehen.
+  - **Dateien:** `play.js:305-310`, `ui/hud.js` (neben `openSummary`), `content/chapters/*.js`, `content/looks.js:152`, `ui/avatar.js` (Vorauswahl), `play.js:881` (`stoneGlow`), `ui/journal.js:264`
+  - **Fertig, wenn:** Im Node-Durchlauf jedes Kapitelende genau eine Karte mit Text auslöst, auch das Folgejahr nach der zwölften Nebengeschichte. Im Browser bleibt sie bis zum Schließen stehen. Strohhut kaufen und über das Inventar anziehen gelingt ohne Umweg über das Menü. Der Satz zu den Hälften steht auf der Prologkarte.
   - **Umfang:** mittel · **Braucht:** B4 (`ui/controls.js`), B17. Mit Szenen erscheint die Karte nach S01, S11, S19 oder S25. Taste oder Fläche je nach Gerät: B17.
+
+- [ ] <a id="g24"></a>**G24 · Beim Flicken sagt das Spiel beiden, wer im Weg steht**
+  - **Behebt:** [SP2-20](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-20--da-steht-jemand-beim-flicken-des-ballons) (niedrig)
+  - **Lösung:** Die Löcher liegen im Korb, und genau dorthin führt der Wegweiser. Die Marke bleibt, weil `aufstieg` und spätere Fahrten sie ebenfalls brauchen.
+    - Jedes Gerät prüft selbst: Hat der laufende Schritt eine Folge `bridge` und steht eine Figur in einer ihrer Zellen, zeigt die Schrittzeile statt „Bereit melden“ einen Satz. Für die eigene Figur: „Tritt einen Schritt aus dem Korb, sonst passt kein Brett hinein.“ Für die andere: „{Name} steht noch im Korb.“ An der Brücke im Altwald heißt es „von der Lücke weg“ und „in der Lücke“.
+    - Lehnt die Regel trotzdem mit `blocked_by_actor` ab, liefert `storyReason` aus B1: „Tretet beide einen Schritt aus dem Korb.“
+  - **Dateien:** `play.js:1333-1348`, `ui/hud.js` (`storyReason`)
+  - **Fertig, wenn:** Steht eine im Korb, lesen beide Geräte den passenden Satz, bevor jemand zustimmt. Nach einem Schritt zur Seite verschwindet er, und das Flicken gelingt.
+  - **Umfang:** klein · **Braucht:** B1, G1
 
 - [ ] <a id="g13"></a>**G13 · Die Schrittanzeige nennt Richtung und Entfernung zum Ziel**
   - **Behebt:** [GESCH-14](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-14--drei-kapitel-sagen-nicht-wo-sie-beginnen) (mittel)
@@ -669,8 +683,56 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Text wechselt auf beiden Geräten nach dem Umschalten. Im Reiter „Dorf“ ist bei 390 Pixeln Breite jeder Erklärsatz lesbar.
   - **Umfang:** klein · **Braucht:** nichts
 
+- [ ] <a id="b26"></a>**B26 · Eine neue Freundschaftsstufe sagt, von wem sie kommt und was sie bringt**
+  - **Behebt:** [SP2-27](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-27--neu-im-dorf-brot-am-morgen-und-niemand-sagt-was-das-heißt) (niedrig)
+  - **Lösung:** Die Meldung nimmt den Satz, den es für jede Stufe schon gibt. `mapAbsorb` zeigt statt „Neu im Dorf: Brot am Morgen“ den Namen und `u.text`, zum Beispiel: „Lotte: Wenn ich zu viel gebacken habe, stelle ich euch ein Maisbrot in die Kiste.“ Sie bleibt 8 statt 4 Sekunden stehen. Kommen mehrere auf einmal, erscheinen sie nacheinander. Ist gerade das Gespräch offen, wartet die Meldung, bis es zu ist. Dauerhaft steht derselbe Satz im Tagebuch unter „Dorf“, das löst B19.
+  - **Dateien:** `play.js:888`, `ui/hud.js` (`setStatus` mit Dauer)
+  - **Fertig, wenn:** Eine reine Prüfung für alle 24 Stufen Person und Satz findet. Zwei Stufen auf einmal erscheinen beide, auf beiden Geräten.
+  - **Umfang:** klein · **Braucht:** nichts
+
+- [ ] <a id="b24"></a>**B24 · Eine Gabe in der Hand verdeckt keine Hinweise mehr und lässt sich sofort ablegen**
+  - **Behebt:** [SP2-11](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-11--eine-eingeschaltete-gabe-verschluckt-alle-anderen-hinweise-auch-am-nächsten-tag) (mittel)
+  - **Lösung:**
+    - **Leiste für alle Gaben.** Formstab, Wasserform, Steinruf und Lichtsaat bekommen dieselbe Zeile wie „Freies Formen“ (`hud.setFreeform`, künftig `setGift`): Name, beide Tasten, Knopf „Ablegen“. Beispiel: „Steinruf · {Rechtsklick} hebt · {Linksklick} senkt · Ablegen“. Am Tablet stehen die Flächen „Setzen“ und „Abbauen“ (B17).
+    - **Hinweis am Fadenkreuz bleibt frei.** Weil die Leiste die Gabe erklärt, entfällt `GIFT_HINTS` an dieser Stelle. Dort steht wieder, was „Benutzen“ tut: „Füttern“, „Ernten“, „Ansprechen“. Beim Freien Formen bleibt der heutige Text, solange „Benutzen“ kein Ziel hat.
+    - **Von selbst ablegen:** beim Wechsel des Leistenplatzes mit Ziffer, Mausrad oder Tipp, beim Schlafengehen und beim Verlassen der Welt. Esc legt zuerst die Gabe ab und öffnet erst danach das Menü. Der Formstab bleibt beim Wechsel an, denn die Leiste wählt sein Material.
+  - **Dateien:** `play.js:421-453`, `:1269-1271`, `:1339-1344`, `ui/hud.js:587`, `:1357`
+  - **Fertig, wenn:** Mit Steinruf in der Hand steht am Trog „Füttern“, am Bewohner „Ansprechen“. Taste 3 legt ihn ab, am nächsten Morgen ist die Hand frei. Jede Gabe zeigt beide Tasten, auf Computer und Tablet passend.
+  - **Umfang:** klein · **Braucht:** B17, B1 (Sätze der Gaben)
+
+- [ ] <a id="b25"></a>**B25 · Was die eine anstößt, erfährt die andere**
+  - **Behebt:** [SP2-14](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-14--was-die-eine-anstößt-erfährt-die-andere-nicht) (mittel)
+  - **Lösung:** Eine einzige kleine Meldung für alles, was auf die andere wartet. `hud.setInvite({ text, control })` steht unter der Schrittzeile, mit Taste oder Fläche, dem Zustimmungsklang und 12 Sekunden Dauer. Sie verschwindet früher, sobald der Anlass vorbei ist. Es gibt immer nur eine, die neuere ersetzt die ältere.
+
+    | Anlass | Text | Quelle im Stand |
+    | --- | --- | --- |
+    | Umarmen und andere Gesten zu zweit | „{Name} möchte dich umarmen. {Taste G}“ | `gesture`, höchstens 10 Blöcke entfernt |
+    | Bauvorschlag | „{Name} schlägt etwas vor. {Taste R} nimmt es an.“ | `ghost`, je Schwung von 10 Sekunden einmal |
+    | Essen am Tisch | „{Name} isst gerade. Iss mit!“ | `meal` (H22) |
+    | Bett | „{Name} möchte bis morgen ausruhen.“ (vor 18 Uhr, H17), danach die vorhandene Zeile „liegt schon im Bett“ | `rest` |
+    | Fest | „{Name} feiert schon mit. Komm auf den Marktplatz.“ | `villageFestival`, ab G21 je Figur |
+    | Ballon | „{Name} möchte losfahren. {Taste Q} fährt mit.“ | `travelAsk`, ab W7 |
+
+    - **Bauvorschläge finden.** Liegt der nächste Vorschlag nicht im Bild, zeigt der vorhandene Wegweiser am Bildrand auf ihn, solange die Meldung steht. Vorschläge schimmern durch Wände.
+    - Den allerersten Vorschlag erklärt weiter B4, Zustimmungen in der Geschichte zeigt G1. Beides erscheint nicht doppelt.
+    - Bei einer Umarmung genügt der anderen ein einzelner Druck auf G, ohne Auswahlrad, solange die Meldung steht.
+  - **Dateien:** `ui/hud.js` (neben `setStatus`), `play.js:397`, `:1004`, `:1205`, `:1255`
+  - **Fertig, wenn:** Zwei Profile: Jede Zeile außer der zum Ballon erscheint auf dem anderen Gerät binnen einer Sekunde und auf dem eigenen nie. Zehn Vorschläge hintereinander geben eine Meldung. Auf dem Tablet verdeckt sie keine Fläche.
+  - **Umfang:** mittel · **Braucht:** B4, B17, G1. Die Zeile zum Fest wird mit G21 genauer, die zum Ballon kommt mit W7 dazu.
+  - **Verträglichkeit:** Alles steht schon in den Datensätzen, die beide Geräte bekommen. Kein neues Protokoll.
+
+- [ ] <a id="b27"></a>**B27 · Drei Kleinigkeiten: leere Plätze, Formstab, Probestollen**
+  - **Behebt:** [SP2-28](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-28--kleinigkeiten) (niedrig)
+  - **Lösung:** Vom Sammelbefund ist manches schon anderswo gelöst: „null“ in B11, „Erste Station bedienen“ in G1, Q am Stuhl in B9, die Abmeldung in N8. Übrig bleiben:
+    - **Leere Leistenplätze.** Ein aufgebrauchter Gegenstand bleibt blass auf seinem Platz, aber ohne „0“, damit Nachschub dorthin zurückkehrt. Ist die Leiste voll, belegt `toBar` künftig den ersten Platz, dessen Gegenstand aufgebraucht ist. Heute kommt Neues dann gar nicht auf die Leiste.
+    - **Formstab.** Ist die erste Ecke gesetzt, verwirft „Abbauen“ sie wieder. Hinweis: „Zweite Ecke setzen · {Linksklick} verwirft die erste“.
+    - **Probestollen.** Er steht nur noch in Welten der Hofprobe auf der Karte. In Geschichtswelten verspricht der Name etwas, das es dort nicht gibt.
+  - **Dateien:** `sim/inventory.js:66`, `ui/hud.js:1215-1240`, `play.js:941-948`, `:1270`, `ui/journal.js:160`
+  - **Fertig, wenn:** Reine Prüfung für `toBar` mit voller Leiste und aufgebrauchtem Platz. Im Browser: keine „0“ in der Leiste, erste Ecke verwerfen, Karte ohne Probestollen.
+  - **Umfang:** klein · **Braucht:** B9, B24 (Zeile des Formstabs)
+
 - [ ] <a id="h3"></a>**H3 · Jede Saat sagt vor dem Kauf, wann sie wächst und wie lange, jedes Gericht vor dem Essen, was es kann**
-  - **Behebt:** [HOF-02](berichte/review/2026-12-22/hof/BERICHT.md#hof-02--vor-dem-kauf-steht-nirgends-wann-eine-saat-wächst-und-wie-lange), [HOF-10](berichte/review/2026-12-22/hof/BERICHT.md#hof-10--die-stärke-eines-gerichts-erfährt-man-erst-nach-dem-essen) (hoch)
+  - **Behebt:** [HOF-02](berichte/review/2026-12-22/hof/BERICHT.md#hof-02--vor-dem-kauf-steht-nirgends-wann-eine-saat-wächst-und-wie-lange), [HOF-10](berichte/review/2026-12-22/hof/BERICHT.md#hof-10--die-stärke-eines-gerichts-erfährt-man-erst-nach-dem-essen), [SP2-10](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-10--rosweth-verkauft-saat-die-gerade-nicht-wächst-und-ihr-laden-wirkt-wie-eine-jahreszeitenliste) (hoch)
   - **Lösung:** Eine reine Funktion `itemInfo(itemId, { day, records })` in einer neuen Datei `ui/item-info.js` liefert `{ text, state }`. Laden, Versandkiste, Kochfenster und Inventar zeigen denselben Text.
     - **Saat, passt** (`state: 'ok'`): „Frühling · reif nach 4 Tagen“, mit Nachwuchs „Sommer · reif nach 7 Tagen, dann alle 3 Tage“. Jahreszeiten aus `sowSeasons(crop)`, Namen aus `SEASON_NAME`.
     - **Saat, zu spät** (`late`): „Frühling · reif nach 6 Tagen. Dafür ist es zu spät, sie würde nicht mehr reif.“ Regel: gesät am Tag D ist sie am Morgen D + `days` reif. Alle Tage von D bis dahin müssen in `crop.seasons` liegen. Die Regel steht als reine Funktion `ripensFrom(crop, day)` in `content/farm.js`, damit auch H10 sie nutzt.
@@ -693,6 +755,18 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Dateien:** `ui/village.js:155-215`, `ui/panels.js:275`, `play.js:607`
   - **Fertig, wenn:** Zwanzig Saaten kosten drei Tipps. Die Prüfungen `2i-hof.mjs`, `3i-dorf.mjs` und `3u.mjs` klicken Waren direkt an und erhalten den zweiten Schritt.
   - **Umfang:** klein · **Braucht:** B2. H3 ändert dieselbe Ladenkarte, beides zusammen bauen.
+
+- [ ] <a id="h15"></a>**H15 · Ein gekauftes Tier findet seinen Platz**
+  - **Behebt:** [SP2-05](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-05--ein-gekauftes-tier-lässt-sich-ohne-vorwissen-nicht-einsetzen) (hoch)
+  - **Lösung:**
+    - **Tier in der Hand.** In `useOf` (`hof.js`) gilt: Ist `heldDef.kind === 'animal'` und täte „Benutzen“ am Ziel nur hacken, säen oder gießen, oder gibt es kein Ziel, liefert es `{ none: true, hint: 'Zum Futtertrog bringen' }`. Der Hinweis erscheint, und weder „Benutzen“ noch „Setzen“ tun etwas. Der Boden bleibt heil. Truhe, Kiste und Bett gehen weiter.
+    - **Weg zum Trog.** Solange ein Tier in der Hand liegt, zeigt der Wegweiser auf den nächsten Trog mit freiem Platz. Gibt es keinen, heißt der Hinweis „Alle Tröge sind voll. Stell noch einen auf.“
+    - **Am Trog:** „Einsetzen · Schaf · noch 2 Plätze frei“. Ist er voll: „Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.“ und keine Aktion.
+    - **Beim Kauf.** Unter jedem Tier steht bei Ole: „Wohnt am Futtertrog. Bei euch sind noch 2 Plätze frei.“ Bei null in Rot: „Bei euch ist kein Platz frei. Baut zuerst einen zweiten Trog.“ Kaufen bleibt möglich. Nach dem Kauf sagt er: „Nehmt es in die Hand und bringt es an den Trog. Den Rest macht es selbst.“
+    - Freie Plätze zählt die reine Funktion `freeStalls(records, troughs)` in `content/farm.js`: vier je Trog (`TROUGH_ANIMALS`) minus die Tiere mit diesem `home`. Tröge kommen aus dem Hof, `world.edits()` und `records.trough`, dieselbe Suche nutzt später H7.
+  - **Dateien:** `hof.js:80-125`, `content/farm.js`, `ui/village.js:155-215`, `play.js:1255-1272` (Hinweis bei `none`)
+  - **Fertig, wenn:** Reine Prüfung: Mit jedem Tier in der Hand liefert keine Bodenart `farm.till`. Im Browser kauft jemand ohne Vorwissen ein Huhn und setzt es ein, nur mit den Texten im Bild, auf Computer und Tablet. Beim fünften Tier steht die Warnung vor dem Kauf.
+  - **Umfang:** klein · **Braucht:** B18, H3 (dieselbe Ladenkarte)
 
 - [ ] <a id="n10"></a>**N10 · Kein Wunsch des Gasts geht still verloren**
   - **Behebt:** [NETZ-12](berichte/review/2026-12-22/netz/BERICHT.md#netz-12--ab-dem-fünften-schnellen-wunsch-gehen-eingaben-des-gasts-still-verloren) (niedrig)
@@ -720,13 +794,93 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `geschenk.mjs` aus dem Hof-Review für vier Jahre „davon nicht säbar 0“ zeigt, vor und nach dem Finale, und kein Setzling mehr dabei ist.
   - **Umfang:** klein · **Braucht:** H3 (Funktion `ripensFrom`)
 
-- [ ] <a id="b15"></a>**B15 · Auf dem Handy im Querformat ist alles erreichbar**
+- [ ] <a id="h19"></a>**H19 · Jahreszeit und Müdigkeit kündigen sich an**
+  - **Behebt:** [SP2-15](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-15--kein-wort-vor-dem-wechsel-der-jahreszeit-und-vor-zwei-uhr-nachts) (mittel)
+  - **Lösung:** `showSummary` bekommt eine Liste `notes` mit höchstens drei Sätzen unter der Abrechnung. G11, G22, H16, H18 und W8 nutzen sie mit. Reihenfolge: Fest, Jahreszeit, Dorf, Hof, Fund.
+    - **Tag 12:** „In drei Tagen beginnt der Sommer.“
+    - **Tag 13:** „Übermorgen beginnt der Sommer. 8 eurer Pflanzen vertragen ihn nicht.“
+    - **Tag 14:** „Morgen beginnt der Sommer. Erntet heute, was reif ist: 8 Pflanzen verdorren über Nacht.“ Die Zahl kommt aus den Feldern, deren `crop.seasons` die nächste Jahreszeit nicht enthält. Bei null entfällt der zweite Satz.
+    - **Am Abend von Tag 14,** 18 Uhr, noch einmal als Meldung, wenn von diesen Pflanzen eine reif ist: „Auf dem Beet ist noch etwas reif. Morgen ist es zu spät.“
+    - **Nacht.** Um 0 Uhr: „Ihr werdet müde. Um zwei Uhr schlaft ihr ein, und morgen fehlt euch Kraft.“ Um 1:30 Uhr: „Gleich fallen euch die Augen zu.“ Beides nur für Figuren, die nicht liegen. Ab 0 Uhr färbt sich die Uhr im HUD.
+  - **Dateien:** `play.js:577-590`, `ui/hud.js` (`openSummary`), neue reine Funktion `dayNotes(day, records)` in `sim/farm.js`
+  - **Fertig, wenn:** Reine Prüfung über ein ganzes Jahr: Die Sätze kommen genau an den Tagen 12, 13 und 14 jeder Jahreszeit, und die angekündigte Zahl stimmt mit den am Morgen verdorrten Pflanzen überein. Die Nachtmeldungen kommen je Nacht einmal, auch nach dem Neuladen.
+  - **Umfang:** klein · **Braucht:** nichts
+
+- [ ] <a id="h16"></a>**H16 · Wer Glimmerbeeren anbaut, erfährt von den Glimmerwesen**
+  - **Behebt:** [SP2-07](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-07--von-den-glimmerwesen-erfährt-man-nur-im-startmenü) (hoch)
+  - **Lösung:** Vier Hinweise auf dem Weg dorthin, jeder an der Stelle, an der man ihn braucht.
+    - **Beim Kauf** sagt Fabius unter der Glimmerbeersaat: „Lasst eine stehen und kommt nachts wieder. Aber leise.“ Der Text gehört zu `itemInfo` (H3) und steht auch im Inventar.
+    - **Morgenkarte,** wenn zum ersten Mal eine Glimmerpflanze reif ist und jemand noch kein Wesen hat: „Eure Glimmerbeeren sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.“
+    - **Am Tag an der reifen Glimmerpflanze:** Der Hinweis „Ernten“ bekommt eine zweite Zeile: „ab 21 Uhr kommt Besuch“. Liegt eine Glimmerbeere in der Hand, erntet „Benutzen“ nicht, sondern zeigt den vorhandenen Satz „Erst in der Nacht …“ (`not_now`). `farmUseOf` liefert dafür `{ none: true, hint }`. Mit anderer oder leerer Hand geht Ernten wie bisher.
+    - **In der Nacht** an derselben Pflanze ohne Beere in der Hand: „Nimm eine Glimmerbeere in die Hand.“
+    - Alle vier gelten nur nach dem Finale und nur, solange die Figur kein eigenes Wesen hat.
+  - **Dateien:** `sim/farm.js:516-545`, `ui/item-info.js` (H3), `play.js:577-590`, `:1271`, `ui/hud.js:161`, `:187-190`
+  - **Fertig, wenn:** Reine Prüfung für `farmUseOf` am Tag und in der Nacht, mit und ohne Beere, mit und ohne eigenes Wesen. Ein Lauf mit zwei Profilen bekommt beide Füchse, ohne das Startmenü zu lesen.
+  - **Umfang:** klein · **Braucht:** H3. Die Zeile auf der Morgenkarte nutzt `notes` aus H19, beides zusammen bauen.
+
+- [ ] <a id="h17"></a>**H17 · Ist alles getan, könnt ihr euch ab Mittag bis zum nächsten Morgen hinlegen**
+  - **Behebt:** [SP2-08](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-08--ab-acht-uhr-morgens-gibt-es-nichts-mehr-zu-tun-ins-bett-geht-es-erst-um-18-uhr) (mittel)
+  - **Lösung:** `BED_FROM` sinkt von 1080 auf **720**, also 12 Uhr. Wie bisher endet der Tag erst, wenn beide liegen. Niemand wird also gegen den eigenen Willen in den nächsten Tag geschickt.
+    - **Texte.** Vor 18 Uhr heißt der Hinweis am Bett „Bis morgen ausruhen“, danach „Schlafen“. Wer allein liegt, liest „Es geht weiter, sobald {Name} auch liegt. Bewegen steht wieder auf.“ Die andere bekommt die Meldung aus B25. `too_early` heißt „Ausruhen geht ab 12 Uhr.“
+    - **Nichts verpassen.** Steht heute noch etwas an, nennt der Hinweis es: „Bis morgen ausruhen · heute ist noch Lichterabend“ oder, solange der Schritt `glimmerfaden` offen ist (G6), „… · ab 18 Uhr geht eure Geschichte weiter“.
+    - **Keine Vorteile.** Die Energie am Morgen ist dieselbe wie bei jedem frühen Schlaf (100). Pflanzen, Tiere und Versand rechnen wie immer beim Tageswechsel ab. Schatten und Glimmerwesen gibt es nur nachts, wer mittags schläft, trifft sie nicht.
+    - **Die Nachmittage füllen sich an anderer Stelle:** mit früheren Nebengeschichten (G22), Wünschen (G25), Festen (G21) und dem wandernden Fund (W8).
+  - **Dateien:** `sim/clock.js:176`, `hof.js:101`, `ui/hud.js:143`, `:1028`, `play.js:903`, `plan/glimmertal/technik.md` (Bett)
+  - **Fertig, wenn:** Reine Prüfung mit 10, 14 und 20 Minuten Tageslänge: um 11:59 abgelehnt, um 12:00 angenommen, eine allein beendet den Tag nicht, beide zusammen starten um 6 Uhr mit 100. Eine Abrechnung nach Mittagsschlaf gleicht der nach Schlaf um 22 Uhr. Prüfungen mit 17:59 sind angepasst.
+  - **Umfang:** klein · **Braucht:** B25 (Meldung)
+  - **Verträglichkeit:** Die Regel läuft bei der Gastgeberin, Nutzdaten und Datensätze bleiben gleich. Kein neues Protokoll, keine Migration.
+  - **Entscheidung:** Was tun mit leeren Nachmittagen?
+    1. **Ausruhen ab 12 Uhr (empfohlen).** Kleinster Umfang, wirkt sofort, und ihr entscheidet selbst, ob ein Nachmittag leer ist.
+    2. Bett bleibt ab 18 Uhr, dafür neue Beschäftigung wie Angeln und Pilze. Schöner, aber ein eigenes größeres Vorhaben mit neuen Gegenständen, Regeln und Bildern.
+    3. Erst 1, später Angeln als eigener Plan.
+
+- [ ] <a id="h18"></a>**H18 · Am Trog sieht man, wie viel Futter noch da ist**
+  - **Behebt:** [SP2-09](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-09--ein-leerer-trog-sieht-randvoll-aus) (mittel)
+  - **Lösung:**
+    - **Bild.** Der Trogblock zeigt innen nur noch Holz (`render/atlas.js:705`, `:922`). Das Stroh liegt als flacher Körper darin, gezeichnet über `props` nach `records.trough`: bei 0 nichts, bis 7 eine dünne Lage, bis 14 halb, darüber voll. Kein neuer Block, der Spielstand bleibt gleich.
+    - **Fadenkreuz.** „Füttern · Futter 3 von 20“, dazu „reicht bis morgen“ oder „reicht 5 Tage“, gerechnet mit den Tieren dieses Trogs. Voll: „Futter 20 von 20“ ohne Aktion. Ohne Futter in der Tasche: „Futter 3 von 20 · du hast keins dabei“.
+    - **Aufteilen.** Einmal „Benutzen“ legt höchstens 5 Futter hinein statt alles. So bleibt etwas für den zweiten Trog, und viermal füllt ihn ganz. Meldung: „5 Futter eingefüllt, 12 übrig.“
+    - Ist am Morgen ein Tier hungrig geblieben, steht es auf der Morgenkarte: „Die Kuh fand nichts im Trog.“
+  - **Dateien:** `render/atlas.js:705`, `:922`, `play.js` (props, Meldung), `hof.js:119`, `sim/farm.js:284-299`, `content/farm.js` (`FEED_STEP = 5`)
+  - **Fertig, wenn:** Bild eines leeren, halben und vollen Trogs. Der neue Trog ist leer zu erkennen. Reine Prüfung: Zwei Tröge mit 10 Futter bekommen je 5, nichts geht verloren.
+  - **Umfang:** klein · **Braucht:** H19 (`notes`). H7 ergänzt später den Hinweis am hungrigen Tier.
+  - **Verträglichkeit:** Kein neues Protokoll. Die Menge bestimmt die Gastgeberin, der Gast sieht das Ergebnis.
+
+- [ ] <a id="h20"></a>**H20 · Mit Saat, Kanne oder Hacke in der Hand geht das Beet vor**
+  - **Behebt:** [SP2-22](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-22--der-fuchs-schiebt-sich-zwischen-hand-und-beet) (niedrig)
+  - **Lösung:** `useNow()` fragt bisher erst das Glimmerwesen, dann den Hof. Neu: Liegt Saat, Kanne, Hacke, Dünger oder Futter in der Hand und liefert `useOf` ohne Tier und Wesen für das Ziel eine Aktion aus `farm.*` oder `animal.feed`, gilt sie. Sonst bleibt die Reihenfolge. Dieselbe Regel gilt für Hoftiere, die vor dem Beet stehen. Ein Wesen mit Mitbringsel und ein Tier mit fertigem Produkt gehen immer vor. Zum Streicheln genügt eine leere Hand oder ein Blick ohne Beet dahinter.
+  - **Dateien:** `play.js:707-728`, `hof.js:80-90`
+  - **Fertig, wenn:** Reine Prüfung mit Fuchs und Schaf zwischen Auge und freiem Feld: Saat sät, Kanne gießt, leere Hand streichelt, Mitbringsel geht vor.
+  - **Umfang:** klein · **Braucht:** nichts
+
+- [ ] <a id="h21"></a>**H21 · An der Kanne sieht man, wie voll sie ist**
+  - **Behebt:** [SP2-24](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-24--wie-voll-die-kanne-ist-sieht-man-nicht) (niedrig)
+  - **Lösung:** Der Leistenplatz einer Kanne trägt unten einen schmalen blauen Balken, gefüllt nach `records.can[actorId].water / can.power`. Ist sie leer, wird der Rand des Platzes gestrichelt. Beim Zielen auf ein trockenes Beet steht „Gießen · noch 7 Mal“, leer „Kanne leer · am Wasser füllen“ statt erst nach dem Drücken „Kein Wasser da“. Inventar und Laden nennen die Größe: „Fasst 80 Mal Gießen.“ (`itemInfo`, H3). `setSlots` bekommt dafür je Platz das Feld `fill` von 0 bis 1.
+  - **Dateien:** `ui/hud.js:1215-1240`, `hof.js:128-132`, `play.js` (Aufbau der Leiste), `ui/item-info.js`
+  - **Fertig, wenn:** Der Balken sinkt mit jedem Gießen und springt am Bach auf voll, auf beiden Geräten. Vorgelesen heißt der Platz „Glimmerkanne, 35 von 80“.
+  - **Umfang:** klein · **Braucht:** H3
+
+- [ ] <a id="h22"></a>**H22 · Wer am selben Tisch isst, merkt, dass es zusammen besser schmeckt**
+  - **Behebt:** [SPASS-01](berichte/review/2026-12-22/spass/BERICHT.md#spass-01--gemeinsam-essen-wird-belohnt-aber-niemand-erfährt-es) (mittel)
+  - **Lösung:** Die Belohnung gibt es schon, sichtbar wird sie erst jetzt.
+    - **Einladen.** Isst eine am Tisch, liest die andere für die 30 Sekunden aus `SHARED_WINDOW` „{Name} isst gerade. Iss mit!“ (B25), wenn sie höchstens 12 Blöcke entfernt ist. Hat sie kein Gericht dabei, entfällt die Meldung.
+    - **Erleben.** Setzt die Regel `meal.shared`, lesen beide „Zusammen schmeckt es besser: +5 Energie für euch beide.“ Über beiden Figuren steigt ein Herz auf, dasselbe wie bei der Umarmung, und es klingt.
+    - **Auch satt.** Am Tisch darf man mit voller Kraft essen, wenn die andere höchstens vier Blöcke vom Tisch entfernt ist (`SHARED_DISTANCE`, bisher ohne Wirkung) oder dort gerade gegessen hat. Sonst bleibt die Ablehnung, damit niemand aus Versehen ein Gericht verschwendet.
+    - **Verraten.** Am Tisch heißt der Hinweis „Essen · Lauchkuchen · zu zweit gibt es mehr“, bis es einmal geklappt hat (`glimmer.hilfe` aus B4).
+  - **Dateien:** `sim/crafting.js:170-205`, `play.js:642-655`, `hof.js:107`, `ui/hud.js`
+  - **Fertig, wenn:** Reine Prüfung: beide satt am selben Tisch, eine satt allein, 31 Sekunden Abstand. Zwei Profile essen zusammen, beide sehen Satz und Herz. `2k` und `7g` bleiben grün.
+  - **Umfang:** klein · **Braucht:** B25
+  - **Verträglichkeit:** Datensatz `meal` und Nutzdaten bleiben gleich. Kein neues Protokoll.
+
+- [ ] <a id="b15"></a>**B15 · Auf dem Handy im Querformat bittet das Spiel um Hochformat**
   - **Behebt:** [BED-09](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-09--auf-dem-handy-im-querformat-ist-das-spiel-nicht-bedienbar) (mittel)
-  - **Lösung:** B3 öffnet unter 500 Pixel Höhe vergrößert. Dazu ordnen sich die Touch-Flächen bei wenig Höhe enger an: in `ui/input.js` `@container (max-height: 420px) { .glim-touch-btn { --tb: 52px; --ts: 46px; --B: calc(10px + var(--sb)); --lift: 0px; } }`. Gerechnet braucht der rechte Block dann 183 Pixel Höhe, das Menü oben 58. Bei 290 Pixeln Fläche passt das. Die Leiste reicht bei 844 Breite bis 596, der Block beginnt bei 646, sie überdecken sich nicht. Das ist gerechnet, nicht gesehen. Das Startmenü bekommt bei wenig Höhe eine eigene Regel: Bild weg, Formular rollt, „Anlegen“ bleibt sichtbar.
-  - **Dateien:** `ui/input.js:100-128`, `ui/start.js:32-90`, `assets/js/os/wm.js:440`
-  - **Fertig, wenn:** Bei 844 × 390 und 667 × 375 liegen alle Flächen ganz im Bild, sind mindestens 44 Pixel groß und überdecken sich nicht. „Anlegen“ ist erreichbar. Bilder angesehen.
-  - **Umfang:** mittel · **Braucht:** B3
-  - **Entscheidung:** 1. Flächen anpassen wie beschrieben (empfohlen: das Vergrößern kommt mit B3 ohnehin, der Rest ist Gestaltung). 2. Nur ein Hinweis „Halte das Handy bitte hochkant“, denn das Handy ist laut Plan Nebengerät.
+  - **Lösung:** Ihr spielt am Computer und am iPad, das Handy ist laut Plan Nebengerät, und hochkant ist dort alles erreichbar. Deshalb genügt ein Hinweis. Ist der Zeiger grob und die Fläche des Fensters höchstens 420 Pixel hoch und breiter als hoch, liegt über Startmenü, Lobby und Spiel eine Tafel: „Halte das Handy bitte hochkant. Quer ist zu wenig Platz für die Tasten.“ Beim Drehen verschwindet sie von selbst. Ein Knopf „Trotzdem weiter“ blendet sie bis zum nächsten Start aus. Die Welt läuft dahinter weiter, damit ein kurzes Kippen die andere nicht anhält. Tablets sind quer höher und sehen sie nie.
+  - **Dateien:** `session.js` (Tafel), `ui/start.js`, `ui/lobby.js`
+  - **Fertig, wenn:** Bei 844 × 390 und 667 × 375 mit grobem Zeiger steht die Tafel, bei 390 × 844, 1024 × 768 und am Computer mit kleinem Fenster nicht. Drehen hin und zurück lässt Stellung und offene Eingaben stehen.
+  - **Umfang:** klein · **Braucht:** nichts
+  - **Entscheidung:** Zuerst war das volle Querformat empfohlen. Die Spaß-Prüfung hat dagegen gestimmt, das überzeugt.
+    1. **Nur der Hinweis (empfohlen).** Kleiner Umfang, und niemand landet mehr auf einem Bild ohne erreichbare Tasten.
+    2. Quer richtig bedienbar machen: Touch-Flächen unter 420 Pixel Höhe enger anordnen (`@container (max-height: 420px) { .glim-touch-btn { --tb: 52px; --ts: 46px; --B: calc(10px + var(--sb)); --lift: 0px; } }` in `ui/input.js`), dazu ein eigenes Startmenü für wenig Höhe. Gerechnet passt das ab B3, gesehen hat es niemand. Umfang mittel. Sinnvoll, falls jemand von euch doch oft am Handy spielt.
 
 - [ ] <a id="b21"></a>**B21 · Der Abspann wartet, wenn man ihn liest**
   - **Behebt:** [BED-14](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-14--der-abspann-blättert-allein-weiter-und-lässt-sich-nicht-anhalten) (niedrig)
@@ -735,12 +889,15 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** „Zurück“ drücken und 15 Sekunden warten: Die Seite steht. Mit reduzierter Bewegung steht schon die erste. `6p.mjs` und `6i.mjs` bleiben grün.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="b22"></a>**B22 · Der Baumeister ist auf kleinen Geräten bedienbar und erklärt sich**
+- [ ] <a id="b22"></a>**B22 · Der Baumeister erklärt sich am Tablet, auf dem Handy verweist er auf ein größeres Gerät**
   - **Behebt:** [BED-18](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-18--der-baumeister-ist-auf-dem-handy-zugestellt-und-am-tablet-ohne-hilfe) (niedrig)
-  - **Lösung:** Unter 720 Pixeln Breite zeigt die Leiste nur Zurücknehmen, Wiederholen, Bauen/Rundgang, Sichern mit Status und den Knopf „Mehr“. „Mehr“ klappt die übrigen Werkzeuge als Raster mit Beschriftung auf, höchstens 60 % der Höhe, darüber hinaus rollt es. Ein Tipp daneben oder Esc schließt es. Die Regel `@container (max-width: 980px)`, die alle Beschriftungen ausblendet, gilt dann nur noch zwischen 720 und 980 Pixeln, dort bleibt zusätzlich der Text bei „Testwelt“ und „Zurück“. Ein Knopf „?“ öffnet auf jedem Gerät die Hilfe. Am Computer steht dort der heutige Text, mit Touch: „Links ziehen: bewegen. Rechts ziehen: umsehen. Abbauen und Setzen liegen rechts, Hoch und Runter daneben. Den Block wählst du unten in der Leiste, weitere Blöcke unter „Mehr“. Auswahl: „Mehr“, „Auswahl“, dann zwei Ecken setzen.“
-  - **Dateien:** `builder/editor.js:80-130`, `:210-235`
-  - **Fertig, wenn:** Bei 390 × 844 sind „Zurücksetzen“, „Testwelt“ und „Zurück“ erreichbar und alle neun Plätze der Leiste frei. Bilder für Handy, Tablet und Computer angesehen.
-  - **Umfang:** mittel · **Braucht:** nichts
+  - **Lösung:** Gekürzt nach der Spaß-Prüfung: Den Baumeister auf Handys umzubauen, bringt euch am Computer und iPad nichts.
+    - Ein Knopf „?“ öffnet auf jedem Gerät die Hilfe. Am Computer steht dort der heutige Text, mit Touch: „Links ziehen: bewegen. Rechts ziehen: umsehen. Abbauen und Setzen liegen rechts, Hoch und Runter daneben. Den Block wählst du unten in der Leiste. Auswahl: „Auswahl“ antippen, dann zwei Ecken setzen.“
+    - Zwischen 720 und 980 Pixeln bleibt der Text bei „Testwelt“ und „Zurück“ stehen, statt mit allen Beschriftungen zu verschwinden (`@container (max-width: 980px)`).
+    - Unter 720 Pixeln Breite steht im Startmenü am Knopf des Baumeisters: „Braucht ein Tablet oder einen Computer.“ Er bleibt drückbar, damit niemand an einen Entwurf nicht mehr herankommt.
+  - **Dateien:** `builder/editor.js:80-130`, `:210-235`, `ui/start.js`
+  - **Fertig, wenn:** Am iPad quer und hochkant sind Hilfe, „Testwelt“ und „Zurück“ lesbar. Bei 390 Pixeln Breite steht der Hinweis. Bilder angesehen.
+  - **Umfang:** klein · **Braucht:** nichts
 
 - [ ] <a id="b23"></a>**B23 · Fünf Kleinigkeiten an Eingabe und Lesbarkeit**
   - **Behebt:** [BED-19](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-19--kleinigkeiten) (niedrig)
@@ -761,16 +918,18 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     - offen: „{Titel} · Schritt 2 von 3“, bei `bring` dazu „braucht 6 × Holzplanke“, bei `together` „kommt beide“
     - fertig: „{Titel} · erzählt“
     - Fabius zusätzlich, wenn er heute nicht da ist: „wieder da am 8. Frühling“
+    - Mit G22 beginnen sechs Geschichten schon vor dem Finale. Dann erscheint die Übersicht ab der ersten offenen und nennt auch den Grund einer Sperre, siehe dort.
     - Offene Einträge stehen oben. Der Schritttext des Kapitels nennt den Ort: „Feiert die Feste und helft allen zwölf im Dorf. Wer noch fehlt, steht im Tagebuch unter Dorf.“
   - **Dateien:** `ui/journal.js:720-742`, `content/chapters/folgejahr.js`
   - **Fertig, wenn:** Reine Prüfung der Zeilen für alle drei Zustände. Der zwölfte Abschluss löst die Karte aus G7 aus.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="g20"></a>**G20 · Rosweth zählt richtig**
-  - **Behebt:** [GESCH-24](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-24--rosweth-zählt-zu-wenige-augen) (niedrig)
+- [ ] <a id="g20"></a>**G20 · Rosweth zählt richtig und bittet um etwas, das der Hof hat**
+  - **Behebt:** [GESCH-24](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-24--rosweth-zählt-zu-wenige-augen), [SP2-26](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-26--rosweth-bittet-um-erde-von-eurem-hof-dort-gibt-es-keine) (niedrig)
   - **Lösung:** Antwort im Schritt `erde`: „Die Keimlinge strecken sich schon. Kommt beide und schaut sie euch an. Vier Augen sehen mehr als meine zwei.“
-  - **Dateien:** `content/people/folgejahr.js:123`
-  - **Fertig, wenn:** Der Satz steht im Spiel, `7n` (Länge) bleibt grün.
+    - Unter der Hofwiese liegt gleich Stein, Erde gibt es dort nicht. Sie bittet deshalb um drei Grasblöcke: `request` wird `block.grass`, Text „Bringt mir drei Grassoden von eurem Hof, mit der Erde daran. Wo eure Lichtsaat stand, sind sie besonders gut.“ Im Gespräch davor heißt es „Mit Grassoden von eurem Hof wachsen sie bestimmt besser.“ Die Schrittkennung `erde` bleibt.
+  - **Dateien:** `content/people/folgejahr.js:117-123`
+  - **Fertig, wenn:** Der Satz steht im Spiel, `7n` (Länge) bleibt grün. Drei Grasblöcke vom Hof schließen die Bitte ab. Wer schon Erde gesammelt hat, behält sie.
   - **Umfang:** klein · **Braucht:** nichts
 
 - [ ] <a id="d2"></a>**D2 · Musik und Klänge entstehen im Worker, ohne das Bild anzuhalten, und der Speicher hat eine Obergrenze**
@@ -801,9 +960,10 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     - In der Ich-Sicht: ausblenden unter 0,5, wieder zeigen ab 0,7. So bleibt die Partnerin bei Umarmung und Handhalten sichtbar.
     - Umsetzung über das vorhandene Feld `hidden` der Figur, damit der Faden weiter gezeichnet wird. Namensschild und Ansprechen bleiben unverändert.
     - Als reine Funktion `tooClose(eye, pos, wasHidden, first)` neben `mix`, damit sie ohne Browser prüfbar ist.
+    - **Enge Räume.** Drückt eine Wand die Schulterkamera eine Sekunde lang auf weniger als 1,6 Blöcke an den Kopf, wechselt das Bild weich in die Ich-Sicht. Ist hinter der Figur eine Sekunde lang wieder mehr als 2,4 Blöcke Platz, geht es zurück. Die gewählte Ansicht bleibt gespeichert. Wer in einem Raum selbst V drückt, behält seine Wahl, bis die Figur ihn verlässt.
     - In Szenen gilt diese Regel nicht. Dort sorgt die „freie Sicht“ aus A2 dafür, dass Figuren nicht im Bild stehen.
   - **Dateien:** `play.js:114`, `play.js:1237`, `play.js:1298`, `play.js:1303`
-  - **Fertig, wenn:** Unit-Prüfung für die vier Grenzen. Am Standplatz „Treppe der Tiefmine“ aus SP1-18 füllt die andere Figur das Bild nicht mehr, und beim Gehen durch die Grenze flackert sie nicht.
+  - **Fertig, wenn:** Unit-Prüfung für die vier Grenzen. Am Standplatz „Treppe der Tiefmine“ aus SP1-18 füllt die andere Figur das Bild nicht mehr, und beim Gehen durch die Grenze flackert sie nicht. In einer Hütte mit 3 × 3 Feldern schaltet das Bild einmal um, vor der Tür einmal zurück.
   - **Umfang:** klein · **Braucht:** nichts
 
 - [ ] <a id="d6"></a>**D6 · Bewohner, Gesten und der Blick der Partnerin bewegen sich in jedem Bild weich**
@@ -840,6 +1000,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     - `stage.setView(n)`: ändert `view`, ruft `retarget` für die aktuelle Mitte auf (zu ferne Teilstücke fallen weg, fehlende werden eingereiht) und setzt den Dunst über das neue `renderer.setFog((n + 1) × CHUNK)`. `fogFar` ist im Renderer dafür kein fester Wert mehr.
     - Vorgabe: 4 auf dem Handy, sonst 6. Handy heißt: grober Zeiger (`coarse` aus `core/util.js`) und kürzere Bildschirmseite unter 600 CSS-Pixel. Tablets behalten 6 und bleiben damit dem Computer gleichwertig.
     - Spielmenü: ein Knopf nach dem Muster der Lautstärke, Beschriftung „Sichtweite: nah“, „Sichtweite: mittel“, „Sichtweite: weit“ für 4, 5 und 6. Er steht hinter „Musik“. Der Wert liegt wie die Lautstärke je Gerät in `prefs`. Neu in `play.js`: `view(next)` nach dem Muster von `audio(next)`.
+    - Die Spaß-Prüfung zählt den Eintrag zu den Arbeiten, die warten können. Für das Handy stimmt das. Er bleibt, weil dieselbe Einstellung auch ein iPad entlastet, das nach einer Stunde warm wird, und das weiß heute niemand.
     - Die Sichtweite ändert nur das Bild. Rechnung, Wesen und Netz bleiben gleich, beide dürfen Verschiedenes wählen.
     - Szenen aus A2 mit weitem Blick können `stage.setView(6)` für ihre Dauer setzen und danach den Gerätewert zurückholen.
   - **Dateien:** `stage.js:46`, `stage.js` (`retarget`), `render/renderer.js:317`, `render/renderer.js:872`, `play.js:218`, `play.js:1455`, `session.js:711`
@@ -876,6 +1037,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     - Durchsichtige Teile gehen weiter über `frame.later`.
     - Figuren außerhalb des Bildausschnitts nicht zeichnen. Ihr Bewegungszustand läuft weiter, damit sie beim Hereinkommen nicht springen.
     - Im selben Schritt `precision highp float` in beiden Fragment-Shadern von `render/actors.js`, denn `mediump` reicht auf manchen Handys nicht für Entfernungen im Dunst.
+    - **Zeitpunkt.** Kann warten, da hat die Spaß-Prüfung recht. Bauen, wenn das echte iPad im Dorf unter 40 Bilder je Sekunde fällt oder die ersten Szenen aus A4 ruckeln. Nur die Zeile mit `highp` kommt gleich mit.
     - Der Gewinn hilft vor allem Szenen aus A4 und A6 mit vielen Figuren.
   - **Dateien:** `render/actors.js:2225` (`each`), `render/actors.js:2368` (`drawActors`)
   - **Fertig, wenn:** Der Dorfplatz aus BILD-12 braucht für Figuren weniger als 20 Zeichenaufrufe (vorher 422). Bildvergleich vorher und nachher für Spielfiguren, Bewohner, Gesten, gehaltene Gegenstände und Kleidung ohne sichtbaren Unterschied. Die Figurenvorschau (`render/figure.js`) bleibt gleich.
@@ -932,17 +1094,19 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
 *Neues Protokoll, Inhaltsstand 6, Generator 3 · erscheint gemeinsam mit Stufe 4*
 
-- [ ] <a id="h1"></a>**H1 · Kaufen, Herstellen und Verkaufen bringt nirgends mehr Gewinn, und Glimmererz ist ein Fund statt eines Einkommens**
-  - **Behebt:** [HOF-01](berichte/review/2026-12-22/hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle), [SP1-24](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-24--glimmererz-macht-den-hof-wirtschaftlich-überflüssig) (hoch)
+- [ ] <a id="h1"></a>**H1 · Kaufen, Herstellen und Verkaufen bringt nirgends mehr Gewinn, und jedes Erz braucht sein Werkzeug**
+  - **Behebt:** [HOF-01](berichte/review/2026-12-22/hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle), [SP1-24](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-24--glimmererz-macht-den-hof-wirtschaftlich-überflüssig), [SP2-03](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-03--die-höhle-neben-dem-hof-macht-den-garten-an-tag-3-überflüssig) (hoch)
   - **Lösung:**
     - Die vier Waffen in `COMBAT_ITEMS` verlieren ihr Feld `sell` (Wanderstab 20, Kupferschwert 70, Schleuder 25, Glimmerlaterne 140). Damit sind sie unverkäuflich wie alle anderen Werkzeuge. Nur der Glimmerfunke behält 12.
-    - Der Glimmerbarren sinkt von 150 auf **60** Münzen (Eisen bleibt 55, Kupfer 30). Die Einkaufspreise bleiben: 300 bei Brannik, 120 je Erz bei Fabius. Dreizehn Erz bringen damit 360 statt 900 Münzen, ein guter Zuschuss für den Ballonstoff (H2), aber kein Ersatz für den Hof.
-    - Erz bleibt mit jedem Werkzeug abbaubar. Eine Sperre bis zur Kupferspitzhacke würde den Schritt „Die glitzernde Ader“ blockieren.
+    - Der Glimmerbarren sinkt von 150 auf **100** Münzen, der Eisenbarren von 55 auf **40**. Kupfer bleibt bei 30. Die Einkaufspreise bleiben: 300 bei Brannik, 120 je Erz bei Fabius. Dreizehn Erz bringen damit 600 statt 900 Münzen, ein guter Zuschuss für den Ballonstoff (H2), aber kein Ersatz für den Hof.
+    - **Jedes Erz braucht sein Werkzeug.** Neue Tabelle `ORE_NEEDS` neben `DIG`: Eisenerz ab der Kupferspitzhacke (`power` 2), Glimmererz ab der Eisenspitzhacke (`power` 3). `block.remove` lehnt sonst mit `no_tool` ab, das HUD sagt „Dafür braucht ihr eine Kupferspitzhacke.“ oder „… eine Eisenspitzhacke.“ Es zählt wie bei der Kraft die beste Spitzhacke im Inventar.
+    - **Drei Ausnahmen:** Kupfererz geht weiter mit allem. Selbst gesetztes Erz lässt sich immer abbauen (dieselbe Prüfung wie in `digEnergy`). Im Ort Kammgebirge, also an der Ader der Geschichte, genügt jedes Werkzeug. So bleiben „Die glitzernde Ader“ und Branniks Stück aus G4 immer lösbar.
+    - **Warum so und nicht billiger.** Die Höhlennacht war in beiden Durchläufen ein Höhepunkt, und die Spaß-Prüfung warnt davor, sie doppelt abzuwerten: W4 legt in neuen Welten schon ein Drittel weniger Glimmererz hinein. Deshalb 100 statt der zuerst geplanten 60. Das Geld an Tag 3 kam aus Kupfer und Eisen. Dort wirkt vor allem die Werkzeugstufe: Acht Kupfer bringen weiter 240, die neun Eisen (360 statt 495) erst nach der ersten Kupferspitzhacke. Glimmerbarren gibt es nach H5 erst nach dem Kammgebirge. Den Garten werten H4 und H5 auf.
     - Neue reine Prüfung `tests/unit/preise.test.mjs`: billigster Einkauf jeder Ware über Läden, Kiste und alle Rezepte (Erde, Sand und Stein kosten nichts), einmal ohne und einmal mit vollem Ruf. Keine Ware darf mehr einbringen, als sie kostet. Vorlage ist `kosten()` in `berichte/review/2026-12-22/hof/skripte/schleifen.mjs`.
-  - **Dateien:** `content/creatures.js:97-100`, `content/recipes.js:175` (Glimmerbarren in `GOODS`), `tests/unit/preise.test.mjs` (neu)
-  - **Fertig, wenn:** die neue Prüfung keine Gewinnkette findet und `ship.put` für einen Wanderstab `not_for_sale` meldet. In einer Kopie mit diesen Zahlen zeigt `schleifen.mjs` in allen drei Fällen „keine“.
-  - **Umfang:** klein · **Braucht:** nichts
-  - **Verträglichkeit:** Keine Migration. Waffen, die beim Update schon in der Versandkiste liegen, bleiben dort liegen und lassen sich zurücknehmen (`tradeSystem` behält Unverkäufliches). Verdientes Geld bleibt. Preise gelten nur, wenn beide dieselbe Fassung haben: `protocol` in `versions.js` steigt einmal gemeinsam für alle Regeländerungen dieses Dokuments.
+  - **Dateien:** `content/creatures.js:97-100`, `content/recipes.js:149`, `:175` (Barren in `GOODS`), `:518-519` (`ORE_NEEDS`), `sim/building.js:437`, `ui/hud.js` (Satz zu `no_tool`), `tests/unit/preise.test.mjs` (neu)
+  - **Fertig, wenn:** die neue Prüfung keine Gewinnkette findet und `ship.put` für einen Wanderstab `not_for_sale` meldet. Eine weitere geht jedes Erz mit jeder Spitzhacke durch, dazu die drei Ausnahmen. In einer Kopie mit diesen Zahlen zeigt `schleifen.mjs` in allen drei Fällen „keine“.
+  - **Umfang:** mittel · **Braucht:** nichts
+  - **Verträglichkeit:** Keine Migration. Waffen, die beim Update schon in der Versandkiste liegen, bleiben dort liegen und lassen sich zurücknehmen (`tradeSystem` behält Unverkäufliches). Verdientes Geld und schon gefundenes Erz bleiben. Preise gelten nur, wenn beide dieselbe Fassung haben: `protocol` in `versions.js` steigt einmal gemeinsam für alle Regeländerungen dieses Dokuments.
 
 - [ ] <a id="h6"></a>**H6 · Kochen lohnt sich überall ähnlich, kein Gericht sticht alle aus**
   - **Behebt:** [HOF-14](berichte/review/2026-12-22/hof/BERICHT.md#hof-14--bauernbrot-ist-im-sommer-konkurrenzlos-einige-aufwendige-waren-lohnen-kaum) (niedrig)
@@ -984,7 +1148,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     | `moon_tea` · Mondtee | Herd | 3 Mondkraut | 31 | 90 | Licht 7200 |
     | `star_lemonade` · Sternenlimonade | Hand | 1 Sternlilie, 1 Minze, 1 Honig | 60 | 230 | Tempo 9600 |
 
-    - **Zweites Lieblingsgeschenk.** `person()` bekommt `alsoLikes: { itemId, text }`. `village.gift` nimmt beide Gegenstände an, weiter höchstens eines am Tag. Die Karte zeigt zwei Knöpfe.
+    - **Zweites Lieblingsgeschenk.** `person()` bekommt `alsoLikes: { itemId, text }`. `village.gift` nimmt beide Gegenstände an, weiter höchstens eines am Tag (mit G23 eines pro Woche). Die Karte zeigt zwei Knöpfe.
       - Hedda, Tulpe: „Tulpen! Die stelle ich auf den Ratstisch, dann reden alle gleich freundlicher.“
       - Brannik, Radieschen: „Scharf und knackig. So muss es an der Esse sein.“
       - Lotte, Apfel: „Daraus wird heute noch ein Blech Kuchen. Der Rand gehört euch.“
@@ -1016,19 +1180,22 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     | Auftrag Anselm | Lavendelhonig |
     | Auftrag Jorin | Birnenkompott |
     | Rosweth ab Ruf 4 (ersetzt „Minzsaat“) | Salbeikartoffeln, Spinatstrudel |
-    | Kammgebirge, Schritt `gabe` | Glimmerbarren, Glimmerhacke, -kanne, -spitzhacke, -axt |
+    | Kammgebirge, Schritt `gabe` | Glimmerbarren, Glimmerspitzhacke, Glimmeraxt |
+    | Nebengeschichte Brannik | Glimmerhacke |
+    | Nebengeschichte Rosweth | Glimmerkanne |
     | Nebengeschichte Mira | Mondtee |
     | Nebengeschichte Selma | Sternenlimonade |
     | Nebengeschichte Pim | Glimmermarmelade |
 
     - Hinweis am gesperrten Rezept: „Lotte zeigt es euch nach ihrem Auftrag ‚Die erste Fuhre‘.“, „Brannik zeigt es euch, wenn der Steinwächter befreit ist.“ Bei Gerichten heißt der kurze Text „Rezept fehlt“ statt „Bauplan fehlt“ (`ui/panels.js:325`).
+    - Glimmerhacke und Glimmerkanne sind der Lohn der beiden Geschichten. Weil es sie vorher nirgends gibt, ist dieser Lohn etwas wert (SP2-25), und die zweite für die andere schmiedet ihr danach selbst. Mit G22 beginnen beide schon vor dem Finale.
     - Beim Freischalten meldet das HUD „Neues Rezept: Apfelkuchen“, über denselben Weg wie `friendNews` (`play.js:888`).
     - **Minzsaat:** `rosweth.1` wird „Kräuter in der Küche“ mit dem Satz „Salbei gehört in die Pfanne, nicht nur ins Beet. Ich zeige euch, wie.“ Minze steht im Laden ab Ruf 0. Die Versandkiste bleibt unverändert, niemand verliert etwas.
     - Von den heute offenen Rezepten werden nur die fünf für Glimmer gesperrt. Hat eine Welt keine Geschichte (`records.story.kammgebirge` fehlt), sind sie offen.
   - **Dateien:** `content/people/unlocks.js:68`, `sim/village.js:507-511`, `sim/crafting.js:125`, `content/recipes.js` (Minze bei Rosweth), `ui/panels.js:325`, `play.js:888`
   - **Fertig, wenn:** eine reine Prüfung für jede Zeile „vorher `recipe_locked`, danach hergestellt“ zeigt und jede Bedingung erreichbar ist. `7m.test.mjs:48` ist an die neue Rosweth-Zeile angepasst.
   - **Umfang:** mittel · **Braucht:** H4
-  - **Verträglichkeit:** Keine Migration, die Sperre leitet sich aus vorhandenen Datensätzen ab. In Welten vor dem Ende des Kammgebirges sind die fünf Glimmerrezepte bis dahin zu, fertige Gegenstände bleiben.
+  - **Verträglichkeit:** Keine Migration, die Sperre leitet sich aus vorhandenen Datensätzen ab. Die fünf Glimmerrezepte sind auch in laufenden Welten zu, bis Kapitel oder Nebengeschichte geschafft ist. Fertige Gegenstände bleiben.
   - **Entscheidung:** Sollen Rezepte verdient werden? **1. Nur neue Gerichte und die fünf Glimmerrezepte (empfohlen):** Es gibt etwas zu entdecken, und fast nichts Vorhandenes wird weggenommen. 2. Auch bekannte Rezepte sperren, etwa Käse, Kuchen und Kerzen: spürbarer Fortschritt, aber laufende Welten verlieren Rezepte. 3. Alles offen lassen: am einfachsten, das Rezeptbuch bleibt ein Nachschlagewerk.
 
 - [ ] <a id="h7"></a>**H7 · Beim Umbauen geht nichts verloren, und die Tiere ziehen mit**
@@ -1054,13 +1221,13 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration, auch alte Bäume lassen sich ausgraben. Protokoll steigt gemeinsam mit H1.
 
-- [ ] <a id="h9"></a>**H9 · Drei Blumen ernähren einen Bienenstock, nicht beliebig viele**
+- [ ] <a id="h9"></a>**H9 · Drei Blumen ernähren bis zu drei Bienenstöcke, nicht beliebig viele**
   - **Behebt:** [HOF-03](berichte/review/2026-12-22/hof/BERICHT.md#hof-03--beliebig-viele-bienenstöcke-leben-von-denselben-drei-blumen) (mittel)
-  - **Lösung:** In `settleDay` zählt jede Blume an einem Morgen nur für einen Stock. Eine Menge `used` läuft über alle Stöcke in der vorhandenen Schlüsselreihenfolge. `flowersNear(fields, pos, used)` sucht freie Blumen ab Stufe 2 im Umkreis, belegt drei davon und liefert `true`, sonst `false`. Honigpreis und Takt bleiben: drei Beete Blumen bringen 90 Münzen in 14 Tagen, so viel wie andere Beete. Hinweis am leeren Stock statt „Schau morgen wieder“: „Die Bienen brauchen drei blühende Blumen im Umkreis, jeder Stock seine eigenen.“
+  - **Lösung:** In `settleDay` zählt jede Blume an einem Morgen für höchstens **drei** Stöcke. Eine Zählung `used` (Blume → Stöcke) läuft über alle Stöcke in der vorhandenen Schlüsselreihenfolge. `flowersNear(fields, pos, used)` sucht Blumen ab Stufe 2 im Umkreis, die noch keine drei Stöcke versorgen, belegt drei davon und liefert `true`, sonst `false`. Honigpreis und Takt bleiben: drei Beete Blumen bringen 90 Münzen in 14 Tagen, so viel wie andere Beete. Hinweis am leeren Stock statt „Schau morgen wieder“: „Die Bienen brauchen mehr blühende Blumen im Umkreis.“ Die Spaß-Prüfung rät, den Eintrag wegzulassen, weil er niemanden störte. Mit drei Stöcken je Blume merkt ein gewöhnlicher Hof davon weiter nichts, nur die unbegrenzte Geldquelle fällt weg, und das ist für das Sparziel aus G25 nötig.
   - **Dateien:** `sim/farm.js:553-563`, `:664-677`, `ui/hud.js` (Text zu `hive.collect` und `not_ready`)
-  - **Fertig, wenn:** `bienen.mjs` aus dem Hof-Review für 1, 10 und 60 Stöcke mit drei Blumen je 90 Münzen zeigt (in einer Kopie bestätigt) und sechs Blumen zwei Stöcke versorgen. `2f.test.mjs` bleibt grün.
+  - **Fertig, wenn:** `bienen.mjs` aus dem Hof-Review mit drei Blumen für einen Stock 90, für drei Stöcke 270 und für 10 und 60 Stöcke ebenfalls 270 Münzen zeigt. Die schärfere Fassung mit einem Stock war in einer Kopie bestätigt, diese ist noch zu rechnen. `2f.test.mjs` bleibt grün.
   - **Umfang:** klein · **Braucht:** nichts
-  - **Verträglichkeit:** Keine Migration. Bestehende Honighöfe liefern weniger, solange nicht mehr Blumen stehen. Protokoll steigt gemeinsam mit H1.
+  - **Verträglichkeit:** Keine Migration. Nur Höfe mit mehr als drei Stöcken je drei Blumen liefern weniger. Protokoll steigt gemeinsam mit H1.
 
 - [ ] <a id="h11"></a>**H11 · Eine bessere Hacke bearbeitet mehrere Felder auf einmal**
   - **Behebt:** [HOF-08](berichte/review/2026-12-22/hof/BERICHT.md#hof-08--die-eisenhacke-kann-nichts-was-die-kupferhacke-nicht-kann) (mittel)
@@ -1081,13 +1248,12 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `baum.mjs` aus dem Hof-Review kein Angebot und keinen Verbrauch mehr zeigt und Rosweth bei vier alten Bäumen und zwei Möhren die Möhren gießt.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="h13"></a>**H13 · Tiere freuen sich auch später noch über Zuwendung**
+- [ ] <a id="h13"></a>**H13 · Tiere verzeihen weiter alles, das ist Absicht**
   - **Behebt:** [HOF-13](berichte/review/2026-12-22/hof/BERICHT.md#hof-13--zweimal-streicheln-genügt-für-immer) (niedrig)
-  - **Lösung:** In `settleDay`: Ist ein sattes Tier seit mindestens drei Tagen nicht gestreichelt (`d - (petted ?? born) > 3`) und liegt die Laune über `MOOD_START` (3), sinkt sie an diesem Morgen um 1, nie unter 3. Einmal Streicheln alle drei Tage hält ein Tier also bei doppeltem Ertrag. Wer eine Woche nichts tut, bekommt das einfache Produkt. Das bleibt sanfter als bei den Glimmerwesen und passt zu „nichts drängt“.
-  - **Dateien:** `sim/farm.js:645-650`
-  - **Fertig, wenn:** eine reine Prüfung zeigt: Streicheln alle drei Tage hält Laune 5, nach fünf Tagen ohne steht sie bei 3 und bleibt dort, Hunger senkt sie weiter bis 0.
+  - **Lösung:** Nichts ändern. Geplant war, dass die Laune ohne Streicheln nach drei Tagen sinkt. Die Spaß-Prüfung hat recht: Das macht aus Zuneigung eine Pflicht, und „Tiere verzeihen“ steht in Durchlauf 2 unter dem, was gut ist. Gestreichelt wird, weil es schön ist, nicht weil sonst Milch fehlt. In `technik.md` 11.3 kommt ein Satz dazu, der das als Entscheidung festhält: „Laune sinkt nur durch Hunger. Zweimal Streicheln genügt für immer.“
+  - **Dateien:** `plan/glimmertal/technik.md` (11.3)
+  - **Fertig, wenn:** der Satz im Vertrag steht.
   - **Umfang:** klein · **Braucht:** nichts
-  - **Verträglichkeit:** Keine Migration. Lange nicht gestreichelte Tiere fallen nach dem Update binnen zwei Tagen auf Laune 3.
 
 - [ ] <a id="h14"></a>**H14 · Kraft bleibt großzügig, das ist Absicht**
   - **Behebt:** [HOF-15](berichte/review/2026-12-22/hof/BERICHT.md#hof-15--kraft-begrenzt-den-tag-kaum) (niedrig)
@@ -1142,12 +1308,13 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 - [ ] <a id="w7"></a>**W7 · Wer allein am Ballon steht, kann zur anderen fahren**
   - **Behebt:** [WELT-07](berichte/review/2026-12-22/welt/BERICHT.md#welt-07--fällt-eine-auf-den-himmelsinseln-sind-beide-getrennt-und-der-ballon-fährt-nicht) (mittel)
   - **Lösung:** In `travel` (`sim/story.js:755`): Steht die andere mehr als `TRAVEL_NEAR` entfernt **und** näher am Zielkorb als am Startkorb, reist nur die Handelnde. `travelCells` sucht dann eine freie Zelle, `move` enthält nur sie. Stehen beide am selben Ende, fahren sie weiter nur gemeinsam. Ist die andere unterwegs im Tal, bleibt die Ablehnung `partner_away` mit dem Satz aus B1 („{P} steht noch nicht am Korb. Kommt beide zum Ballon.“)
+    - **Gemeinsame Fahrt nur mit beiden.** Stehen beide am selben Korb, reist nicht mehr sofort, wer zuerst drückt. `travel` schreibt `travelAsk.main = { by, to, tick }`, die andere liest „{Name} möchte losfahren. {Taste} fährt mit.“ (Meldung aus B25). Drückt sie binnen 30 Sekunden, geht es los. Danach verfällt die Frage. Der Schritt `aufstieg` hat seine eigene Zustimmung und bleibt.
     - Hinweis am Korb im Einzelfall: „Fahren · zu {Name}“.
     - Wer nach einem Sturz zu Hause aufwacht und die andere ist auf den Inseln, liest einmal: „{Name} ist noch auf den Himmelsinseln. Der Ballon hinter dem Hof bringt dich hin.“
   - **Dateien:** `sim/story.js:755-779` und `:837`, `play.js` (`wakeHome`-Ergebnis), `ui/hud.js`
-  - **Fertig, wenn:** Reine Prüfung: eine auf dem Hof, eine auf den Inseln, beide Richtungen fahren einzeln. Beide am selben Korb reisen gemeinsam. Eine am Korb und eine im Dorf wird abgelehnt. Die erste Fahrt (`aufstieg`) bleibt gemeinsam. `6fin.test.mjs:330-440` und `6i` sind angepasst.
-  - **Umfang:** klein · **Braucht:** B1 (Grund `partner_away`)
-  - **Verträglichkeit:** Spielstand unverändert. Die Regel läuft bei der Gastgeberin, Protokoll gemeinsam 9 → 10.
+  - **Fertig, wenn:** Reine Prüfung: eine auf dem Hof, eine auf den Inseln, beide Richtungen fahren einzeln. Beide am selben Korb reisen erst, wenn beide gedrückt haben. Eine am Korb und eine im Dorf wird abgelehnt. Die erste Fahrt (`aufstieg`) bleibt gemeinsam. `6fin.test.mjs:330-440` und `6i` sind angepasst.
+  - **Umfang:** klein · **Braucht:** B1 (Grund `partner_away`), B25 (Meldung)
+  - **Verträglichkeit:** Neue Sammlung `travelAsk`, keine Migration. Die Regel läuft bei der Gastgeberin, Protokoll gemeinsam 9 → 10.
 
 - [ ] <a id="w9"></a>**W9 · „Zum Hof zurück“ hilft aus jedem Loch**
   - **Behebt:** [WELT-10](berichte/review/2026-12-22/welt/BERICHT.md#welt-10--in-drei-von-zehn-welten-gibt-es-in-der-wildnis-löcher-ohne-rückweg) (niedrig)
@@ -1172,7 +1339,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     - [ ] **Einbau.** `GENERATORS`, `SUPPORTED.generator` und `STORY_GENERATORS` um 3 ergänzen, `WORLD.storyGenerator` und `VERSIONS.generator` auf 3. In `world/terrain.js` prüfen fünf Stellen auf `=== 2`, dazu `loreAt` in `sim/wild.js:57`. Alle auf „2 oder 3“ stellen und die Fassung durchreichen.
     - [ ] **Bestehende Welten.** Der Deckel über dem See lässt sich dort über den Ort entfernen: Luftbox in `content/places/spiegelsee.js:31` von Höhe 27 auf 33, `SIZE` von 16 auf 22 Zellen Höhe. In 400 Welten reicht das Gelände dort höchstens bis 32. Eigene Blöcke auf dem Hügel bleiben stehen, sie können danach schweben. Überhänge am Kammgebirge, abgeschnittene Höhlen und schwebende Kronen bleiben in alten Welten, wie sie sind. Die Kronen lassen sich abbauen.
   - **Dateien:** `world/features.js:32-100, 247-285, 350, 439`, `world/terrain.js:93-132`, `versions.js:6,18`, `content/catalog.js:51`, `save/migrations.js:116`, `sim/wild.js:57`, `content/places/spiegelsee.js:5,31`
-  - **Fertig, wenn:** `welten.mjs 400` meldet für Generator 3 keinen Überhang über See und Berg, höchstens 5 unerreichbare Höhlenenden und keine schwebende Baumkrone. Der Entwurf erreicht: Überhang 0 statt 84 und 21 Welten, Höhlenenden 3 statt 375. Schwebende Reste gibt es noch in 132 statt 378 Welten, meist ein einzelner Block Gras, höchstens 11 statt 178 Blöcke. Nebenwirkung: Weil Höhlen am Rand fehlen, liegt weniger Glimmererz in der Welt, im Median 79 statt 126 Blöcke, mindestens weiter 12. Kupfer und Eisen bleiben fast gleich. Das passt zu H1 (Glimmererz ist ein Fund), ist dort aber einzurechnen. Prüfsummen für Generator 0, 1 und 2 sind unverändert, Generator 3 bekommt eine eigene. Alle Musterwelten laden.
+  - **Fertig, wenn:** `welten.mjs 400` meldet für Generator 3 keinen Überhang über See und Berg, höchstens 5 unerreichbare Höhlenenden und keine schwebende Baumkrone. Der Entwurf erreicht: Überhang 0 statt 84 und 21 Welten, Höhlenenden 3 statt 375. Schwebende Reste gibt es noch in 132 statt 378 Welten, meist ein einzelner Block Gras, höchstens 11 statt 178 Blöcke. Nebenwirkung: Weil Höhlen am Rand fehlen, liegt weniger Glimmererz in der Welt, im Median 79 statt 126 Blöcke, mindestens weiter 12. Kupfer und Eisen bleiben fast gleich. Das passt zu H1 (Glimmererz ist ein Fund), und H1 rechnet es ein: Der Barren sinkt deshalb nur auf 100 Münzen. Prüfsummen für Generator 0, 1 und 2 sind unverändert, Generator 3 bekommt eine eigene. Alle Musterwelten laden.
   - **Umfang:** mittel · **Braucht:** W8 (dieselbe Generatorfassung, zusammen ausliefern)
   - **Verträglichkeit:** `VERSIONS.generator` 2 → 3, Protokoll 9 → 10. Ältere Fassungen lehnen neue Welten mit `unsupported_generator` ab, den Text dazu regelt S8. Bestehende Welten behalten ihren Generator, keine Migration. Die größere Luftbox ändert auch die Ortsgröße: `regionPlacements` für alte Welten ohne gespeicherten Ursprung mit allen Musterwelten prüfen.
 
@@ -1197,13 +1364,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
 - [ ] <a id="p2"></a>**P2 · Jede Lücke aus dem Soll-Ist ist entschieden, und der Leuchtbaum steht sichtbar im Tal**
   - **Behebt:** [GES-08](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-08--zwei-lücken-aus-dem-soll-ist-wurden-nie-entschieden) (mittel)
-  - **Lösung:** Gebaut wird der Leuchtbaum. Moorturm und Baumeister für Geschichtsorte werden im Plan gestrichen, Entscheidungen mit Folgen verschoben. Rätsel und Hofbedarf der Kapitel lösen G2, G5 und H2.
+  - **Lösung:** Gebaut wird der Leuchtbaum. Moorturm und Baumeister für Geschichtsorte werden im Plan gestrichen, Entscheidungen mit Folgen bis auf eine kleine verschoben. Rätsel und Hofbedarf der Kapitel lösen G2, G5 und H2.
     - [ ] **Stamm unter der Krone.** Die Krone steht seit Phase 6 um (62, −54), ihr Stamm endet bei y 38 in der Luft. Er wächst nun bis in den Boden, im selben Ort `himmelsinseln`. Dessen Box reicht schon von y 12 bis 63, Größe und Ursprung bleiben. In `content/places/himmelsinseln.js` nach dem Block „Krone des Leuchtbaums“ und vor `CROWN_LEAVES`: für y 12…50 Radius `r = y >= 36 ? 2.3 : 2.3 + (36 - y) * 0.06`, `block.log` auf jede Zelle mit `dx² + dz² <= r²`, nur auf freie Zellen oder `block.cloud`. Dazu acht Wurzeln in den Richtungen (±1,0), (0,±1), (±1,±1) bis zum Abstand `min(6, r + max(0, 36 - y) * 0.2)`. Nur ganzzahlige Richtungen, kein Sinus, damit jedes Gerät dieselben Zellen erhält.
     - [ ] **Leuchtende Adern.** Die äußerste Zelle der vier geraden Wurzeln trägt je Höhe `block.crown_dim`. Neue Ausfuhr `TRUNK_VEINS` (relativ zu `herz`), dieselben Zellen gehören auch zu `CROWN_LEAVES`. Damit färbt der vorhandene `swap` im Schritt `vereint` (`content/chapters/finale.js:95`) sie ohne neue Regel in `block.crown_glow`. Nach dem Finale leuchtet der Baum vom Boden bis zur Krone.
     - [ ] **Bestehende Welten** heben, siehe Verträglichkeit.
     - [ ] **Texte.** `content/lore.js:19`: „Unter den Himmelsinseln pflanzten wir einen Samen aus Glimmer. Daraus wuchs der Leuchtbaum. Seine Wurzeln tragen das Licht in jeden Winkel.“ `plan/glimmertal.md:187`: „in der Talmitte“ wird „unter den Himmelsinseln“.
     - [ ] **Streichungen im Plan.** `plan/glimmertal.md:280`: „der Moorturm, “ entfällt. `:174`: „Hof, Dorf und weitere handgebaute Orte“ wird „Hof und Dorf“. In `berichte/2026-12-07-soll-ist.md` bekommen Punkt 13 und 17 je den Satz „Entschieden am <Datum>, siehe korrekturen.md, P2.“
-    - [ ] **Entscheidungen mit Folgen** als Eintrag in `plan/glimmertal-ideen.md`: „Eine gemeinsame Wahl je Kapitel, an die sich das Dorf später erinnert. Voraussetzung ist die Auswahl in der Szene (Cutscenes, A4).“
+    - [ ] **Eine kleine Entscheidung sofort:** Wo Jorins Linden stehen, wählt ihr gemeinsam. Gebaut wird das mit [G22](#g22) und [G14](#g14).
+    - [ ] **Größere Entscheidungen mit Folgen** als Eintrag in `plan/glimmertal-ideen.md`: „Eine gemeinsame Wahl je Kapitel, an die sich das Dorf später erinnert. Voraussetzung ist die Auswahl in der Szene (Cutscenes, A4).“
   - **Dateien:** `assets/js/os/store/apps/glimmer/content/places/himmelsinseln.js:192-226`, `content/chapters/finale.js:95`, `content/lore.js:19`, `content/catalog.js` (`WORLD.content`), `save/migrations.js:95-114` und `:363`, `versions.js:6` und `:14`, `plan/glimmertal.md:174,187,280`, `plan/glimmertal-ideen.md`, `plan/glimmertal/technik.md` Abschnitt 15.2, `plan/glimmertal/berichte/2026-12-07-soll-ist.md:210,214`
   - **Fertig, wenn:** ein Bild vom Hofplateau nach Nordosten Stamm und Krone am Tag zeigt und nach dem Finale nachts die leuchtenden Adern. Der Abstand beträgt 82 Blöcke, geladen werden 96, der Nebel ist ab 112 dicht. Wie gut der Baum dort zu sehen ist, ist bis zu diesem Bild eine Vermutung. Verdeckt oder verschluckt ihn der Nebel, zählt das Bild von der Ballonwiese. Mit der kleineren Sichtweite am Handy (D8, 64 Blöcke) erscheint der Baum erst auf dem Weg dorthin. Reine Prüfungen: `validatePlace` nimmt den Ort an, `TRUNK_VEINS` sind nach `vereint` alle `crown_glow`, der Sturmplatz und die Treppe bleiben frei. Dazu die unter Verträglichkeit genannten Fälle. `6fin`, `6p`, `6i` und `7q` sind grün.
   - **Umfang:** mittel · **Braucht:** nichts. Vor den Szenen S24 und S25 aus `cutscenes.md` fertigstellen, weil beide die Krone und das Licht in den Wurzeln zeigen.
@@ -1211,7 +1379,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Entscheidung:** je Lücke eine.
     - **Leuchtbaum:** (1) **Stamm unter der Krone bis ins Tal, empfohlen.** Ein kleiner Umbau, die Krone passt weiter zum Finale, und jede bestehende Welt bekommt ihn. Der Baum steht dann im Nordosten, nicht in der Mitte. (2) Zweiter, großer Baum in der Talmitte. Dort liegen Hof und Dorf, alte Welten haben den Platz bebaut, und die Krone im Himmel wäre nicht mehr seine. (3) Streichen und nur den Text ändern.
     - **Moorturm:** (1) **Streichen, empfohlen.** Kein Text im Spiel erwähnt ihn, und kein Rätsel braucht ihn. (2) Trotzdem bauen, als Aussichtspunkt ohne Rätsel. G2 braucht keinen hohen Ort.
-    - **Entscheidungen mit Folgen:** (1) **Verschieben bis nach den Cutscenes, empfohlen.** A4 baut die Auswahl in der Szene ohnehin, und die Reaktion auf falsche Antworten kommt schon mit G10. (2) Streichen.
+    - **Entscheidungen mit Folgen:** (1) **Eine kleine sofort, die großen nach den Cutscenes, empfohlen.** Die Spaß-Prüfung hat das angeregt: „Was nehmen wir?“ ist Gesprächsstoff, und bisher stellt das Spiel keine solche Frage. Jorins Linden kosten fast nichts. A4 baut die Auswahl in der Szene ohnehin, und die Reaktion auf falsche Antworten kommt schon mit G10. (2) Alle verschieben. (3) Streichen.
     - **Baumeister für weitere Orte:** (1) **Streichen, empfohlen.** Die Geschichte rechnet mit festen Abständen zu Mauern, Toren und Laub, ein verschobener Block kann ein Kapitel unlösbar machen. Bauen können beide dort im Spiel trotzdem. (2) Nur den Stollen am Hof zur Auswahl hinzufügen, das ist ein Knopf in `session.js:452`, aber dort liegt die Hofprobe.
     - **Spiegel, Strahlen, Wasserstände, Kristalle, Tauchen:** keine eigene Frage hier, G2 entscheidet das. Bleibt es bei der Empfehlung dort, ändert P2 den Plan so. `plan/glimmertal.md:199`: „Tauchen, Schleusen, Rätsel mit Wasserständen“ wird „Schleusen und zwei Pegel, die nur die andere sieht“. `:213`: „Rätsel für zwei: Eine hält mit dem Faden Licht, die andere geht. Eine sieht, was die andere dreht. Zwei Fäden führen ein Irrlicht. Zwei Harfen klingen im selben Moment.“ Platten, Spiegel, Strahlen und Kristalle entfallen.
 
@@ -1234,7 +1402,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Verträglichkeit:** Lindhain ist in neuen Welten im Spielstand gespeichert. Bestehende bekommen den Brunnen mit Inhaltsstand 6 als Patch wie `HOF_PATCHES`: nur Zellen, die noch den alten Block tragen und nicht selbst bebaut sind. Ist auch nur eine Zelle belegt, entfällt der ganze Brunnen, damit kein halber dasteht. Gemeinsam mit G6 und P2 heben, auch in Welten ohne Platz für die Himmelsinseln (Merker `patched` in P2). Der Anker `brunnen` fehlt in gespeicherten Dörfern. Er wird wie die Marken aus G4 beim Laden ergänzt, und zwar nur, wenn der Brunnen dort steht. Ohne ihn spielt S26 auf der Platzmitte.
 
 - [ ] <a id="g14"></a>**G14 · Was die Bewohner ankündigen, steht danach in der Welt**
-  - **Behebt:** [GESCH-17](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-17--versprochene-dinge-im-dorf-erscheinen-nie) (mittel)
+  - **Behebt:** [GESCH-17](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-17--versprochene-dinge-im-dorf-erscheinen-nie), [SP2-18](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-18--versprochenes-erscheint-nie-in-der-welt) (mittel)
   - **Lösung:** Tabelle `VILLAGE_BUILDS` in `content/people/builds.js`: Auslöser, Anker, Zellen relativ dazu. Ein System der Gastgeberin prüft beim Laden und bei jedem neuen Morgen: Auslöser erfüllt und `villageBuild[id]` fehlt. Es setzt nur Zellen, die noch Luft sind, und schreibt den Vermerk. So erscheint die Bank wirklich „morgen“, und bestehende Welten holen alles nach. Es steht nie mehr da, als gebracht wurde, damit Abbauen kein Gewinn ist. Ausnahmen sind eine Laterne und zwei kleine Linden.
 
     | Auslöser | Bau | Zellen (lokal in Lindhain x/z, Höhe ab Fuß) |
@@ -1242,15 +1410,19 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     | Auftrag Hedda | Bank vor dem Rathaus | 3 Planken auf 2…4 / 21 |
     | Geschichte Hedda | Tafel | 4 Planken auf 3…4 / 22, zwei hoch |
     | Auftrag Jorin | zwei Wegmarken am Waldrand | je 1 Planke, `altwald/eingang` ± 2 in z |
-    | Geschichte Jorin | zwei junge Linden am Weg nach Süden | Stamm und Laub auf 25/25 und 25/28, je zwei Zäune daneben |
+    | Geschichte Jorin, Wahl „Dorf“ | zwei junge Linden am Weg nach Süden | Stamm und Laub auf 25/25 und 25/28, je zwei Zäune daneben |
+    | Geschichte Jorin, Wahl „Hof“ | zwei junge Linden am Hofweg | dieselben Maße beiderseits des Hofwegs am Rand des Plateaus, erste freie Stelle auf Gras |
+    | Auftrag Ole | drei Bretter am Ende vom Steg | 3 Planken als Verlängerung in Laufrichtung, ab `spiegelsee/waechter` + (−1…1, −1, 4) |
     | Geschichte Ole | Licht am Stegende | Stamm und Laterne, `spiegelsee/waechter` + (−1, 0…1, 3) |
     | Geschichte Anselm | zweiter Stock | 2 Stroh übereinander auf 10/20 |
 
-    - Jorins Schritttext nennt den richtigen Ort: „Ein paar davon will ich an den Weg zu eurem Hof setzen.“
+    - **Namen auf der Tafel.** Wer sie ansieht, liest am Fadenkreuz „Tafel · Für {A} und {B}, die das Licht heimgebracht haben. Lindhain“. Ohne Namen: „Für die zwei vom Weidenhang, …“. Reine Anzeige aus `villageBuild` und `playerNames`.
+    - **Pims Drache.** Nach seiner Geschichte steht „Glimmer Zwei“ tagsüber bei Sonne und Wolken über seinem Platz am Himmel, mit Schnur und leichtem Schwanken. Darstellung über `props` wie das Wrack aus G6, das Modell teilt er sich mit S35. Pims Schlusssatz wird: „Nachts hängt Glimmer Zwei über meinem Bett. Am Tag fliegt er.“
+    - **Wohin mit den Linden,** entscheidet ihr. Jorins Schritttext lässt es offen: „Ein paar davon will ich an einen Weg setzen. An welchen, sagt ihr mir nachher.“ Die Wahl selbst kommt mit G22. Bis dahin und in Welten, die seine Geschichte schon hinter sich haben, gilt „Dorf“.
     - Gerdas Satz „Mira sitzt meist am Fenster“ stimmt nicht mit Miras Tagesablauf überein. Neu: „Mira könnte hier am Fenster sitzen, da sieht man die Glocke. Aber sie bleibt lieber bei ihren Steinen.“
     - Glocke: S30 braucht sie als Gegenstand (A6). Dasselbe Modell hängt dauerhaft über der Rathaustür, als Darstellung ohne Block. Den Brunnen löst G15, das Ballonwrack G6.
-  - **Dateien:** neu `content/people/builds.js`; `sim/village.js`, `play.js` (Systeme), `content/people/index.js:89`, `content/people/folgejahr.js` (Jorin)
-  - **Fertig, wenn:** Alle Zellen in einer frischen Welt frei sind und die zwölf Tageswege bestehen bleiben. Beides ist mit einer Probe schon belegt. Eine zugebaute Zelle bleibt unverändert.
+  - **Dateien:** neu `content/people/builds.js`; `sim/village.js`, `play.js` (Systeme), `content/people/index.js:89`, `content/people/folgejahr.js` (Jorin, Pim)
+  - **Fertig, wenn:** Alle Zellen in einer frischen Welt frei sind und die zwölf Tageswege bestehen bleiben. Beides ist mit einer Probe belegt, nur Oles Bretter und die Linden am Hof kamen später dazu und sind noch zu prüfen. Tafel mit Namen und Drache sind im Bild zu sehen. Eine zugebaute Zelle bleibt unverändert.
   - **Umfang:** mittel · **Braucht:** nichts, die Glocke A6
   - **Verträglichkeit:** Neue Sammlung `villageBuild`, Protokoll wie G2. Bestehende Welten bekommen die Bauten am ersten Morgen.
 
@@ -1268,8 +1440,8 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     1. **Verhalten (empfohlen).** Der Faden ist der rote Faden des Spiels, und S19 erzählt genau das. Es gibt eine sanfte Lösung für alle, die nicht schlagen mögen.
     2. Nur den Satz ändern: „Die Schatten sind kein Feind. Es sind Lichter, die ihren Weg verloren haben. Haltet ein Licht bereit, dann bleiben sie fern.“
 
-- [ ] <a id="g10"></a>**G10 · Auf eine falsche Antwort reagiert der Wächter, und ihr könnt neu wählen**
-  - **Behebt:** [GESCH-09](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-09--eine-falsche-rätselantwort-bleibt-ohne-reaktion), [GES-06](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-06--wählen-beide-dieselbe-falsche-antwort-schweigt-das-spiel) (mittel)
+- [ ] <a id="g10"></a>**G10 · Friedlich gespielt reagiert der Wächter auf jede Antwort, und am Ende beruhigt ihr ihn gemeinsam**
+  - **Behebt:** [GESCH-09](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-09--eine-falsche-rätselantwort-bleibt-ohne-reaktion), [GES-06](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-06--wählen-beide-dieselbe-falsche-antwort-schweigt-das-spiel), [SP2-04](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-04--friedlich-gespielt-ist-jeder-wächter-eine-frage-mit-zwei-knöpfen) (hoch)
   - **Lösung:** In `agree` (`sim/story.js:711`): Haben beide dieselbe falsche Antwort gewählt, werden die Stimmen gelöscht und `encounter.wrong = { choice, n }` gespeichert, `n` zählt hoch. Beide Geräte zeigen den Satz des Wächters in der Schrittzeile und im Tagebuch, dazu `sounds.play('reject')`. Wählen beide verschieden, steht dort: „Ihr seid euch noch nicht einig: {Name} will ‚{Antwort}‘.“
     - Je Wächter eine dritte, einleuchtende Antwort. Die Wirkung steht in der Reaktion, daraus lässt sich die richtige erschließen.
 
@@ -1281,12 +1453,24 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Moorwächterin | verbergen · rufen · **heimleuchten** | „Dunkler noch? Dann finde ich nie hinaus.“ · „Ich höre euch von überall. Der Nebel wirft jede Stimme zurück.“ |
       | Sturmwächter | vorauseilen · warten · **zusammenstehen** | „Eine kam an. Eine wehte davon. So war es immer.“ · „Der Sturm wartet auch.“ |
 
+    - **Man sieht die Antwort.** Steigt `wrong.n`, schüttelt der Wächter eine Sekunde lang den Kopf und sein Brustlicht wird matt. Nach der richtigen Antwort senkt er sich und wendet sich euch zu. Beides sind Haltungen in `guardianParts`, ausgelöst aus dem Datensatz.
+    - **Ihr tut, was ihr geantwortet habt.** Die richtige Antwort beendet den Schritt nicht mehr, sie setzt `encounter.calm = { n: 0 }`. Bei der Gastgeberin zählt `n` alle 10 Ticks hoch, solange die Bedingung gilt, und bleibt sonst stehen. Bei 6, also nach drei Sekunden, verneigt er sich, und zwei Sekunden später folgt `then`.
+
+      | Wächter | Bedingung | Text |
+      | --- | --- | --- |
+      | Wurzelwächter | ein Faden trifft den Boden vor ihm, beide stehen höchstens 6 Blöcke entfernt | „Spannt den Faden über den Riss vor ihm und haltet ihn.“ |
+      | Schleusenwächter | beide stehen auf verschiedenen Seiten von ihm, mindestens 3 Blöcke auseinander | „Macht dem Wasser Platz: eine links, eine rechts von ihm.“ |
+      | Steinwächter | beide sehen ihn an, höchstens 3 Blöcke entfernt | „Tretet beide dicht heran und nehmt ihm den Stein ab.“ |
+      | Moorwächterin | beide Fäden treffen den Boden vor ihr | „Leuchtet ihr mit beiden Fäden den Weg.“ |
+      | Sturmwächter | beide höchstens 1,5 Blöcke auseinander und 4 von ihm entfernt | „Stellt euch dicht zusammen und bleibt stehen.“ |
+
+      „Trifft den Boden vor ihm“ heißt: Zielpunkt eines aktiven Fadens höchstens `THREAD_GLOW` von der Marke entfernt. Der Faden haftet nur an festen Flächen.
     - Die Frage im Tagebuch nennt den Wächter statt „Welche Antwort wählt ihr?“: „Wie helft ihr dem Wurzelwächter?“ usw. Beschriftungen kommen aus einer Tabelle statt aus der Kennung.
     - S14 und die Entscheidung in der Szene (A4) nutzen dieselben Texte. Der Rohbau kennt bisher einen Satz `choice.wrong` für alle falschen Antworten. Er muss je Antwort einen aufnehmen.
-  - **Dateien:** `sim/story.js:706-717`, `sim/encounters.js` (`encounterView` reicht `wrong` durch), `content/creatures.js:112` (Texte bei `GUARDIANS`), `content/chapters/*.js`, `ui/journal.js:484-491`
-  - **Fertig, wenn:** Reine Prüfung: zweimal dieselbe falsche Antwort leert die Stimmen und zählt, die richtige löst danach. Kein Wächter bleibt stumm.
-  - **Umfang:** klein · **Braucht:** nichts. W2 (Kämpfe) ändert dieselben `encounter`-Daten, beides zusammen bauen.
-  - **Verträglichkeit:** `spiegelsee.js` behält die Kennung `wasser-ableiten`. Neue Antworten sind neue Kennungen. Offene Einzelstimmen bleiben gültig. Protokoll wie G2.
+  - **Dateien:** `sim/story.js:706-717`, `sim/encounters.js` (`encounterView` reicht `wrong` und `calm` durch, Zähler im System aus W2), `render/actors.js:1775` (`guardianParts`), `content/creatures.js:112` (Texte bei `GUARDIANS`), `content/chapters/*.js`, `ui/journal.js:484-491`
+  - **Fertig, wenn:** Reine Prüfung: zweimal dieselbe falsche Antwort leert die Stimmen und zählt, die richtige führt danach zur Handlung. Jede der fünf Handlungen gelingt zu zweit und keine allein. Weggehen schadet nicht. Kein Wächter bleibt stumm. Bild vom Kopfschütteln und Verneigen auf beiden Geräten.
+  - **Umfang:** mittel · **Braucht:** nichts. W2 (Kämpfe) ändert dieselben `encounter`-Daten, beides zusammen bauen.
+  - **Verträglichkeit:** `spiegelsee.js` behält die Kennung `wasser-ableiten`. Neue Antworten sind neue Kennungen. Offene Einzelstimmen bleiben gültig, gelöste Wächter bleiben gelöst. Wer während der Handlung „Friedlich“ ausschaltet, beginnt den Kampf aus W2. Protokoll wie G2.
 
 - [ ] <a id="w2"></a>**W2 · Jeder Wächter kämpft auf eigene Art, und nur gemeinsam öffnet ihr ihn**
   - **Behebt:** [WELT-03](berichte/review/2026-12-22/welt/BERICHT.md#welt-03--wächterkämpfe-sind-nach-zwei-klicks-vorbei-ohne-gegenwehr), [GES-03](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-03--wächter-wehren-sich-nicht-und-fallen-nach-zwei-klicks), [GESCH-08](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-08--wächter-fallen-nach-zwei-treffern-und-wehren-sich-nicht), [SP1-08](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-08--wächterkämpfe-zwei-klicks-keine-gegenwehr-und-der-text-gehört-zum-rätsel) (hoch)
@@ -1352,7 +1536,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 *Erscheint gemeinsam mit Stufe 3 · Szenen kommen aus dem Cutscene-Plan*
 
 - [ ] <a id="g8"></a>**G8 · Die Bewohner haben über ein Jahr genug zu sagen und reagieren auf Tag, Wetter und Geschichte**
-  - **Behebt:** [GESCH-04](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz), [GES-05](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz), [SP1-16](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht), [GESCH-16](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-16--der-festsatz-steht-noch-wochen-später-im-gespräch) (hoch)
+  - **Behebt:** [GESCH-04](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz), [GES-05](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz), [SP1-16](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht), [GESCH-16](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-16--der-festsatz-steht-noch-wochen-später-im-gespräch), [SP2-12](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-12--reden-sagt-nichts-und-nach-zwei-wochen-kennt-man-jeden-satz) (hoch)
   - **Lösung:** Neue Datei `content/people/lines.js` und eine Auswahlregel in `sim/village.js`.
     - **Menge je Person:** 1 Gruß · 8 Alltag · 4 Jahreszeiten · 2 Wetter (Regen, Schnee) · 6 Kapitel (je abgeschlossenes, von Prolog bis Finale) · 2 nach dem Finale. Zusammen 23, für alle zwölf 276 Sätze. Die vorhandenen `greeting` und `familiar` zählen als zwei der acht Alltagssätze. Höchstens 170 Zeichen mit langen Namen (`7n.test`).
     - **Auswahl beim Reden,** die erste passende Zeile gewinnt:
@@ -1417,11 +1601,13 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
     | Kapitel | `probe` | Bedingung |
     | --- | --- | --- |
-    | altwald | „Setzt am Hof mit dem Formstab eine ganze Reihe Blöcke auf einmal. Tagebuch, Gaben, Formstab benutzen.“ | `did: 'form.place'` |
-    | spiegelsee | „Setzt mit der Wasserform eine Quelle am Hof. Trockene Beete freuen sich.“ | `did: 'gift.water'` |
-    | kammgebirge | „Hebt oder senkt mit dem Steinruf ein Stück Boden am Hof.“ | `did: 'gift.stone'` |
-    | daemmermoor | „Pflanzt am Hof eine Lichtsaat auf Gras oder Erde.“ Danach `nacht`: „Die Lichtsaat braucht eine Nacht. Schlaft euch aus und seht am Morgen nach ihr.“ | `did: 'gift.light'`, dann neue Bedingung `newDay` |
+    | altwald | „Zieht am Hof mit dem Formstab einen Boden, auf dem zwei Stühle Platz haben.“ | `did: 'form.place'` |
+    | spiegelsee | „Legt mit der Wasserform eine Quelle so nah ans Beet, dass ihr nie mehr zum Bach laufen müsst.“ | `did: 'gift.water'` |
+    | kammgebirge | „Hebt mit dem Steinruf am Hof eine Stufe, von der ihr abends ins Tal schauen könnt.“ | `did: 'gift.stone'` |
+    | daemmermoor | „Pflanzt eine Lichtsaat dorthin, wo ihr nachts nach Hause kommt.“ Danach `nacht`: „Die Lichtsaat braucht eine Nacht. Schlaft euch aus und seht am Morgen nach ihr.“ | `did: 'gift.light'`, dann neue Bedingung `newDay` |
 
+    - **Ein Wunsch, keine Übung** (Rat der Spaß-Prüfung). Die Bedingung bleibt so einfach wie vorher: Jede Anwendung zählt, der Boden muss nicht zwei Stühle groß sein. Der Satz gibt nur einen Grund.
+    - **Jede Gabe wird einmal erklärt.** S01 zeigt den Namen, die Karte aus G7 die Bedienung, `probe` den Wunsch. Die Sofortmeldung aus G7 entfällt, sobald S01 läuft.
     - `newDay`: `nextRecord` schreibt beim Betreten eines solchen Schritts den Spieltag als `day` in den Kapitelstand. Erfüllt, sobald ein späterer Tag läuft. Geprüft wird wie überall bei der nächsten angenommenen Aktion.
     - Beide Bedingungen brauchen keine Zustimmung. Eine führt aus, der Schritt gilt für beide.
     - Zusammen mit G2 hat jedes Kapitel damit acht bis neun Schritte statt fünf bis sechs, an drei Orten statt an einem.
@@ -1431,12 +1617,44 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** G4
   - **Verträglichkeit:** wie G4. Eine Gabe, die schon benutzt wurde, muss in laufenden Kapiteln einmal erneut benutzt werden.
   - **Entscheidung:** Soll die Geschichte länger dauern?
-    1. **Ja, über Hof, Dorf und eine Nacht (empfohlen).** Alltag und Geschichte greifen ineinander, und jede Gabe wird sofort ausprobiert. Niemand wird durch Wartezeit gebremst, außer in der einen Nacht.
+    1. **Ja, über Hof, Dorf und eine Nacht (empfohlen).** Die Spaß-Prüfung stimmt nur zu, wenn `probe` ein Wunsch ist und sechs Nebengeschichten ins erste Jahr rücken ([G22](#g22)), sonst wird es nur länger. Beides ist übernommen. Alltag und Geschichte greifen ineinander, und jede Gabe wird sofort ausprobiert. Niemand wird durch Wartezeit gebremst, außer in der einen Nacht.
     2. Nur Auftakt und Heimkehr aus G4. Weniger Schritte, die Geschichte bleibt an einem langen Abend spielbar.
     3. Kapitel an Jahreszeiten binden. Das streckt am meisten, widerspricht aber der früheren Entscheidung „Nichts drängt, nichts läuft ab“.
 
+- [ ] <a id="g22"></a>**G22 · Sechs Nebengeschichten beginnen schon im ersten Jahr, je nach Kapitel, die anderen sechs verteilen sich nach dem Abspann**
+  - **Behebt:** [SP2-02](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-02--das-beste-kommt-erst-nach-dem-abspann-und-ist-nach-neun-tagen-vorbei), [SP2-25](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-25--belohnungen-die-niemand-mehr-braucht) (hoch)
+  - **Lösung:** Laut Spaß-Prüfung die Änderung mit dem größten Gewinn. `villageSideStory` sperrt heute alles bis zum Finale (`sim/village.js:293`). Künftig hat jede Geschichte ein Feld `opens`. Schritte, Kennungen und Ruf-Schwellen bleiben.
+
+    | Geschichte | beginnt | Vorhandener Satz, der sich ändert |
+    | --- | --- | --- |
+    | Pim, „Glimmer Zwei“ | nach dem Prolog | „Ich habe euren Ballon fallen sehen, von ganz oben! Nehmt ihr mich mal mit, wenn er wieder fliegt? Nicht heute. Aber irgendwann?“ |
+    | Jorin, „Linden am Hofweg“ | nach dem Altwald | keiner bei der Eröffnung, der Ort wird zur Wahl (siehe unten) |
+    | Ole, „Ein Licht am Steg“ | nach dem Spiegelsee | „Seit ihr am See wart, läutet die Glocke nur noch bei Nebel. Als wollte sie mir den Heimweg zeigen.“ |
+    | Brannik, „Eine Klinge, die leuchtet“ | nach dem Kammgebirge | „Seit der Steinwächter ruht, singt das Glimmererz anders. Ich höre es schon, wenn ihr es in der Tasche tragt.“ |
+    | Rosweth, „Mutige Ringelblumen“ | nach dem Dämmermoor | Antwort: „Vielleicht hat eure Lichtsaat sich ausgesät. Mit Grassoden von eurem Hof wachsen sie bestimmt besser.“ |
+    | Mira, „Schrift im Licht“ | nach dem Dämmermoor | „Seit die Wächterin heimgefunden hat, glimmen die Kratzer auf den Former-Steinen. Es sind keine Kratzer. Es ist Schrift.“ |
+    | Hedda, Gerda | mit dem Abspann | keiner |
+    | Lotte · Anselm · Selma · Fabius | 5 · 10 · 15 · 20 Tage danach | keiner |
+
+    - **An den Voraussetzungen geprüft.** Alle Bitten sind vor dem Finale erfüllbar: Wolle, Zaun, Glas, ein Stück Glimmererz und zwei Eisenbarren, Gras, Stoff. „Danach“ heißt: Das Kapitel steht auf `frei`, der Dank aus G4 ist also gesagt, bevor die nächste Bitte kommt. Die sechs späteren Texte sprechen vom Leuchten und bleiben deshalb, wo sie sind.
+    - **Miras Stoff** steht in Konkurrenz zum Ballon. Solange der Schritt `ballon` offen ist, sagt sie bei ihrer Bitte dazu: „Erst euer Ballon, dann meine Zettel. Die warten schon länger als ihr alt seid.“ Abgeben geht trotzdem.
+    - **Genug Ruf für alle, die der Geschichte folgen.** Ein solches Paar hat oft Ruf 0 und fände nur „Ab gemeinsamem Ruf 3“. Deshalb gibt jede `heimkehr` aus G4 +3 Ruf bei der Person, die dankt. Mit dem Gespräch zum Auftakt reicht das für Jorin, Ole, Brannik und Mira. Der Abspann hebt den Ruf bei allen zwölf auf mindestens 4.
+    - **Eine Wahl mit Folgen.** Jorin bekommt einen dritten Schritt der neuen Art `choose`: „Wohin mit den Linden? An euren Hofweg oder an den Weg im Dorf? Einigt euch, ich grabe nur einmal.“ Jede wählt, erst dieselbe Antwort zählt, wie bei den Wächtern. Danach steht dort wirklich etwas (G14), und sein Schlusssatz passt dazu. Hof: „Ich gehe den Hofweg jetzt jede Woche ab. Bisher hat keine Linde ein Blatt verloren.“ Dorf: „Pim misst die Linden jeden Morgen. Er sagt, sie wachsen. Ich sage, er wächst.“
+    - **Ankündigung.** Öffnet sich eine Geschichte, steht am nächsten Morgen auf der Karte: „Jorin hat etwas mit euch vor.“ (`notes`, H19) Die Dorfseite zeigt Geschichten ab der ersten offenen, bei gesperrten „nach dem Spiegelsee“, „in 3 Tagen“ oder „noch 2 Herzen“. „Geschichten: 3 von 12 erzählt“ steht dort schon vor dem Finale.
+    - **Lohn, den es sonst nicht gibt.** Glimmerhacke und Glimmerkanne bleiben bei Brannik und Rosweth, sind aber vorher nirgends zu bekommen (H5). Fabius gibt statt Tomatensaat die Kleiderfarbe „Abendrot“ (`item.wear.abendrot`, neue Farbe 16 für Ober- und Unterteil): „Mit der Laterne finde ich den Pass auch bei Regen. Dafür bekommt ihr Abendrot, eine Farbe, die es nur jenseits der Berge gibt.“
+    - **„Ein Jahr danach“:** Weil Geschichten schon vorher zählen, wäre der Schritt `jahr` sofort vorbei. Seine Bedingung wird `did: 'village.talk'` (G4), sein Text passt. `geschichten` verlangt weiter alle zwölf.
+    - Den Tag des Abspanns merkt sich `villagePace.main = { day }`.
+  - **Dateien:** `content/people/folgejahr.js`, `sim/village.js:290-312` und `:397-428`, `content/chapters/folgejahr.js`, `content/looks.js` (Farbe), `play.js:116` (Sammlung `villagePace`), `ui/village.js` (Wahl), `ui/journal.js:720-742`
+  - **Fertig, wenn:** Reine Prüfung für jede Zeile der Tabelle, vorher und nachher. Ein Durchlauf, der nur der Geschichte folgt, findet nach jedem Kapitel eine offene Nebengeschichte und nach dem Abspann keine mit fehlendem Ruf. Vor dem Finale spricht keine Figur vom leuchtenden Baum. Die letzte Geschichte öffnet frühestens 20 Tage nach dem Abspann. Anzupassen sind `6d`, `6p`, `6i-store`, `7n`, `7t` und die Browserläufe `6d`, `6i`, `7q`.
+  - **Umfang:** mittel · **Braucht:** G4 (`did`, `heimkehr`), G8, G12, G14, H5, H19
+  - **Verträglichkeit:** Neue Sammlung, Schrittart und Farbe, Protokoll gemeinsam. Welten mit beendetem Finale ohne `villagePace` behalten alle Geschichten offen. Eine begonnene Geschichte schließt sich nie wieder. Hat Jorins Geschichte ihren alten Schluss erreicht, gilt sie als erzählt, die Wahl entfällt. Von den Szenen S30 bis S41 spielen sechs künftig vor dem Finale: S31, S33, S34, S35, S36 und S39. Das vor ihrem Bau weitergeben.
+  - **Entscheidung:** Wann kommen die Nebengeschichten?
+    1. **Sechs im ersten Jahr nach den Kapiteln, sechs nach dem Abspann, verteilt (empfohlen, ebenso die Spaß-Prüfung).** Nach jedem Kapitel wartet etwas Warmes im Dorf, und nach dem Finale bleibt drei Wochen lang etwas Neues. Dringend, falls Entscheidung 4 die Kapitel verlängert.
+    2. Alle zwölf nach dem Abspann, aber verteilt. Weniger Textarbeit, das erste Jahr bleibt still.
+    3. So lassen. Wer das Finale früh schafft, bekommt alles auf einmal.
+
 - [ ] <a id="g6"></a>**G6 · Der Prolog zeigt, was er erzählt: Absturz, erstes Beet, erste Nacht**
-  - **Behebt:** [SP1-05](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-05--der-prolog-wird-weggeklickt-nicht-erlebt), [GES-14](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-14--der-prolog-erzählt-ereignisse-die-nicht-stattfinden), [GESCH-20](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-20--in-der-ersten-nacht-findet-morgens-um-sechs-statt) (hoch)
+  - **Behebt:** [SP1-05](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-05--der-prolog-wird-weggeklickt-nicht-erlebt), [GES-14](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-14--der-prolog-erzählt-ereignisse-die-nicht-stattfinden), [GESCH-20](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-20--in-der-ersten-nacht-findet-morgens-um-sechs-statt), [SP2-16](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-16--der-prolog-erzählt-was-man-nicht-sieht) (hoch)
   - **Lösung:** S04 (Absturz), S05 (Hedda), S06 (Stein) und S07 (Lindhain) tragen die Bilder. Es bleiben drei Lücken: S06 spielt nachts, der Schritt ist aber morgens um sechs fertig. Das Beet zählt nicht. Nach S04 steht kein Ballon da.
     - **Neue Reihenfolge:** `bruchlandung` → `saat` (neu) → `ankunft` → `glimmerfaden` → `frei`. Der Faden wird erst ab dem Altwald gebraucht.
     - `bruchlandung`: „Euer Ballon ist bei Weidenhang abgestürzt. Trefft euch am Landeplatz und seht nach, was noch heil ist.“
@@ -1535,6 +1753,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 - [ ] <a id="w3"></a>**W3 · In jeder Welt lassen sich alle 14 Inschriften finden, und zwar in der richtigen Reihenfolge**
   - **Behebt:** [WELT-02](berichte/review/2026-12-22/welt/BERICHT.md#welt-02--die-14-inschriften-lassen-sich-in-keiner-welt-vollständig-finden) (hoch)
   - **Lösung:** Fünf Inschriften (03, 07, 08, 10, 14) kommen nach G3 mit den Kapiteln. Für die übrigen neun stehen elf feste Steine in den Gebieten, dazu die Ruinen.
+    - **Warum trotzdem.** Die Spaß-Prüfung merkt an, dass niemand eine Inschrift vermisst hat. Der Eintrag bleibt, weil das Tagebuch heute in jeder Welt Lücken zeigt, die sich nie schließen lassen, und weil G3 fünf der Inschriften in die Kapitel holt. Er darf der letzte der Stufe sein.
     - [ ] **Steine setzen.** Je `block.former_stone` und darauf `block.inscription`. Weltkoordinaten der Standardwelt, in den Ortsdateien relativ zum Ursprung eintragen:
 
       | Ort | Fuß des Steins |
@@ -1554,25 +1773,27 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Verträglichkeit:** Kein neuer Generator nötig. Die vier Orte kommen aus dem Code, die Steine erscheinen deshalb auch in bestehenden Welten, sogar in solchen ohne Wildnis. Hat dort jemand gebaut, bleibt der eigene Block stehen. Dafür gibt es zwei Steine Reserve. Protokoll 9 → 10, gemeinsam.
 
 - [ ] <a id="g9"></a>**G9 · Ballonfahrt und Lichtstrom sind zu sehen, bevor der Abspann kommt**
-  - **Behebt:** [SP1-22](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-22--ballonfahrt-und-lichtstrom-die-beiden-höhepunkte-des-finales-sieht-man-nicht) (hoch)
-  - **Lösung:** S20 zeigt die Fahrt, S25 den Lichtstrom. Drei Lücken bleiben:
+  - **Behebt:** [SP1-22](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-22--ballonfahrt-und-lichtstrom-die-beiden-höhepunkte-des-finales-sieht-man-nicht), [SP2-06](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-06--ballonfahrt-und-lichtstrom-die-versprochenen-höhepunkte-sind-nicht-zu-sehen) (hoch)
+  - **Lösung:** S20 zeigt die Fahrt mit Blick nach unten, S25 den Lichtstrom. Diese Lücken bleiben:
     - **Abspann erst nach dem Bild.** `credits.offer` (`play.js:1346`) wartet, bis keine Szene mehr läuft. S25 steht in cutscenes.md „nach `gabe`, vor dem Abspann“, das passt dann. Bis es S25 gibt: Der Abspann öffnet sich erst, wenn jemand am Herz „Benutzen“ drückt („Zusehen · Herz der Krone“) oder nach 12 Sekunden Ruhe.
     - **Kürzere Schritttexte,** weil sie jetzt wirklich zu lesen sind. `abspann`: „Seht hinunter ins Tal. Das Licht läuft durch die Wurzeln nach Hause.“
     - **Klares Wetter im Finale.** Nur im Bild: Steht die eigene Figur über den Wolken (Ort `himmelsinseln`, Höhe ab 40), zeichnet `play.js:1371` Sonne statt Regen, Schnee oder Gewitter. Ab `vereint` bis zum Ende des Spieltags gilt das überall. Regeln und Felder bleiben beim echten Wetter.
     - **Spätere Fahrten** (`story.travel`) und die erste bis S20: Schwarzblende 0,5 s zu, versetzen, 0,5 s auf, mit dem Ortsnamen. Auslöser ist `travelJumps`, das den Sprung schon erkennt.
+    - **Freie Sicht.** Springt die eigene Figur durch eine Ballonfahrt, schließen sich vorher Tagebuch und Tafeln (`closeViews()`), auf beiden Geräten. Dasselbe gilt beim Betreten des Schritts `abspann`.
+    - **Das Dorf feiert sichtbar.** Am Tag von `abspann` und an den zwei Tagen danach hängen in Lindhain Laternen und Wimpel, mit demselben Baustein wie der Festschmuck aus G15 und nur im Bild. Den Tag merkt sich `villagePace.main` aus G22.
   - **Dateien:** `play.js:1346`, `play.js:1371`, `content/chapters/finale.js:111`, `ui/hud.js` (Blende)
-  - **Fertig, wenn:** Bild aus dem Browser: goldene Krone und klarer Himmel vor dem Abspann, auch an einem Regentag. Fahrt mit Blende auf beiden Geräten.
-  - **Umfang:** mittel · **Braucht:** S20, S25 für das ganze Bild. Blende und Wetter gehen vorher, die Blende aus A4 löst die einfache dann ab. B21 ändert ebenfalls den Abspann.
+  - **Fertig, wenn:** Bild aus dem Browser: goldene Krone und klarer Himmel vor dem Abspann, auch an einem Regentag. Fahrt mit Blende auf beiden Geräten, auch wenn vorher das Tagebuch offen war. Bild vom geschmückten Dorf am Tag danach.
+  - **Umfang:** mittel · **Braucht:** S20, S25 für das ganze Bild. Blende und Wetter gehen vorher, die Blende aus A4 löst die einfache dann ab. B21 ändert ebenfalls den Abspann. Der Schmuck braucht G15 und den Tag aus G22.
 
 - [ ] <a id="g11"></a>**G11 · Das nächste Fest kennt man rechtzeitig**
   - **Behebt:** [GESCH-12](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-12--die-festtermine-erfährt-man-nirgends) (mittel)
-  - **Lösung:** Reine Funktion `nextFestival(day, records)` in `sim/village.js` → `{ name, day, inDays, from: 11, to: 17 }`.
-    - **Morgenkarte:** zwei Tage vorher „Übermorgen ist {Blütenfest}, 11 bis 17 Uhr auf dem Marktplatz.“ Am Festtag: „Heute ist {Blütenfest}! Ab 11 Uhr auf dem Marktplatz in Lindhain.“ `showSummary` bekommt dafür das Feld `event`.
+  - **Lösung:** Reine Funktion `nextFestival(day, records)` in `sim/village.js` → `{ name, day, inDays, from, to }`. Die Uhrzeiten stehen mit G21 je Fest in `FESTIVALS`: 11 bis 17 Uhr, der Lichterabend 17 bis 22 Uhr. Alle Texte unten setzen sie ein.
+    - **Morgenkarte:** zwei Tage vorher „Übermorgen ist {Blütenfest}, 11 bis 17 Uhr auf dem Marktplatz.“ Am Festtag: „Heute ist {Blütenfest}! Ab 11 Uhr auf dem Marktplatz in Lindhain.“ Beides kommt in die Liste `notes`, die [H19](#h19) für die Morgenkarte anlegt.
     - **Dorfseite im Tagebuch,** ganz oben: „Nächstes Fest: Blütenfest am 12. Frühling, in 5 Tagen, 11 bis 17 Uhr auf dem Marktplatz.“ Darunter: „Fabius kommt am 3., 8. und 12. Tag jeder Jahreszeit.“
     - **Hedda** sagt an den zwei Tagen davor statt ihres Alltagssatzes: „Übermorgen um elf auf dem Platz. Wer nichts mitbringt, bringt Hunger mit.“ und „Morgen ist es so weit. Ich habe die Leiter schon bereitgestellt.“
   - **Dateien:** `sim/village.js:50`, `play.js:577-590`, `ui/hud.js` (`openSummary`), `ui/journal.js:720`
   - **Fertig, wenn:** Reine Prüfung über ein ganzes Jahr mit 10, 14 und 20 Minuten Tageslänge. Beide Geräte zeigen den Hinweis.
-  - **Umfang:** klein · **Braucht:** nichts. Heddas Sätze brauchen die Auswahlregel aus G8.
+  - **Umfang:** klein · **Braucht:** H19. Heddas Sätze brauchen die Auswahlregel aus G8.
 
 - [ ] <a id="g18"></a>**G18 · Der Verlauf erzählt nach, was ihr erlebt habt**
   - **Behebt:** [GESCH-21](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-21--verlauf-zeigt-alte-anweisungen-statt-einer-nacherzählung) (niedrig)
@@ -1604,6 +1825,81 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Reine Prüfung: im ersten Folgejahr die alten Sätze, auch nach dem Mitfeiern am selben Tag, im zweiten die neuen. S26 bis S29 spielen nur einmal und bleiben unberührt.
   - **Umfang:** klein · **Braucht:** nichts
   - **Verträglichkeit:** Welten ohne `first`: Ist der Festvermerk in `folgejahr.done` gesetzt, gilt das gespeicherte `year` als erstes Jahr.
+
+- [ ] <a id="g21"></a>**G21 · Jedes Fest hat etwas, das ihr zusammen tut, und der Lichterabend findet im Dunkeln statt**
+  - **Behebt:** [SP2-01](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-01--feste-kommen-ohne-ankündigung-und-bestehen-aus-einem-knopf) (hoch)
+  - **Lösung:** Termin und Ankündigung kommen aus G11, der Schmuck aus G15, die Sätze der Folgejahre aus G19. Hier entsteht das Fest selbst.
+    - [ ] **Uhrzeit je Fest.** `FESTIVALS` bekommt `from` und `to`: 11 bis 17 Uhr, Lichterabend **17 bis 22 Uhr**. `FEST_FROM` und `FEST_TO` in `sim/village.js` entfallen, auch die Tageswege (`:191`, `:268`) lesen die neuen Felder. Alle zwölf bleiben am Lichterabend bis 22 Uhr auf dem Platz.
+    - [ ] **Mitmachen, jede für sich.** `village.festival` nimmt `{ itemId? }` und merkt sich `villageFestival[id].by[actorId] = itemId`. Beim ersten Beitrag gibt es wie bisher +1 Ruf bei allen. Machen beide mit, folgt der gemeinsame Moment. Fehlt die andere, wartet das Fest bis zum Schluss, und sie bekommt die Meldung aus B25. Macht nur eine mit, zählt das Fest trotzdem.
+
+      | Fest | Beitrag | Gemeinsamer Moment |
+      | --- | --- | --- |
+      | Blütenfest | eine Blume aus Beet oder Wiese an den Brunnen stecken | Beide Blüten leuchten auf, Blütenblätter wirbeln über den Platz |
+      | Sommertafel | ein Gericht auf den Tisch stellen | Jede isst, was die andere mitgebracht hat, mit Energie und Stärke dieses Gerichts |
+      | Erntefest | drei Ernten in den Korb legen | Hedda zählt die Sorten: „Fünf Sorten in zwei Körben! Das schreibe ich auf.“ Danach tanzen alle zehn Sekunden |
+      | Lichterabend | eine Laterne aufhängen | Eine hält den Faden auf die große Laterne am Brunnen. Alle Lichter gehen nacheinander an |
+
+    - [ ] **Niemand steht mit leeren Händen da.** Wer nichts Passendes hat, bekommt es geschenkt: Rosweth eine Blume, Gerda eine Schale Suppe, Jorin drei Äpfel, Brannik eine Laterne. Die Leihgabe gilt nur für den Beitrag und kommt nicht ins Inventar.
+    - [ ] **Andenken.** Der gemeinsame Moment gibt vor dem Finale jeder ein Stück für den Hof, in der Reihenfolge Frühling bis Winter: ein Gemälde, zwei Heuballen, zwei Kürbisse, zwei Laternen. Nach dem Finale bleibt die vorhandene Gabe, sie ist jetzt an den gemeinsamen Moment gebunden. Fehlt die andere bis zum Schluss, bekommt sie jede trotzdem am nächsten Morgen.
+    - [ ] **Bild und Ton.** Beiträge stehen für den Rest des Tages am Brunnen, nur im Bild, gelesen aus `by`. Die zwölf klatschen mit der vorhandenen Geste. Festmusik spielt lauter, solange man auf dem Platz ist.
+    - **Knopf am Fadenkreuz:** „Blume an den Brunnen stecken“, „Gericht auftischen“, „Ernte in den Korb legen“, „Laterne aufhängen“ statt „Mitfeiern“. In der Tafel einer Person steht, was noch fehlt.
+  - **Dateien:** `content/people/index.js:116-123`, `sim/village.js:44-74`, `:191`, `:268`, `:429-460`, `play.js:488`, `:707-737`, `ui/village.js`, `content/people/folgejahr.js` (`FESTIVALS_AFTER`), `audio/music.js`
+  - **Fertig, wenn:** Reine Prüfungen: Beitrag einzeln und zu zweit, falscher Gegenstand, leere Hände, Fest endet mit nur einer, Tageswege am Lichterabend. Zwei Profile spielen alle vier Feste mit echter Bedienung, der Lichterabend zeigt Laternen vor dunklem Himmel. Zweimal mitmachen gibt nichts doppelt.
+  - **Umfang:** groß · **Braucht:** G11, G15, G19, B25
+  - **Verträglichkeit:** Neue Nutzdaten und das Feld `by`, Protokoll gemeinsam. Alte Festvermerke ohne `by` gelten als besucht. S26 bis S29 spielen beim ersten Fest nach dem Finale, und zwar jetzt mit dem gemeinsamen Moment statt beim Betreten des Platzes. Das vor dem Bau dieser Szenen weitergeben.
+
+- [ ] <a id="g23"></a>**G23 · Freundschaft wächst über Wochen und hat eine dritte Stufe**
+  - **Behebt:** [SP2-13](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-13--freundschaft-ist-nach-zwölf-tagen-am-ziel) (mittel)
+  - **Lösung:**
+    - **Langsamer, aber ohne Verlust.** Reden bringt je Person einmal **pro Woche** +1 (Tage 1 bis 7 und 8 bis 14 einer Jahreszeit), ein Geschenk einmal pro Woche +2. Weitere Geschenke in derselben Woche lehnt die Karte vorher ab: „Diese Woche habt ihr {Name} schon beschenkt.“ Auftrag +4, Nebengeschichte +3 und Fest +1 bleiben. Gerechnet ohne Geschichte: Wer jemanden jede Woche besucht und beschenkt, steht nach einer Woche bei 7, nach zwei bei 11, nach vier bei 18. Vorhandener Ruf bleibt, keine Stufe geht verloren. Das ersetzt die tägliche Grenze aus H4.
+    - **Neue Sätze gibt es weiter täglich** (G8), nur der Ruf wächst langsamer.
+    - **Dritte Stufe bei Ruf 20,** also ab etwa der fünften Woche, mit den vorhandenen Arten von Hilfe:
+
+      | Person | Stufe 3 | Satz |
+      | --- | --- | --- |
+      | Hedda | ein dritter Wunsch zugleich (G25) | „Ihr schafft auch drei Zettel. Ich habe nachgezählt.“ |
+      | Brannik | alle 4 Tage 1 Eisenbarren | „Bleibt beim Schmieden übrig. Sagt man so.“ |
+      | Lotte | alle 4 Tage 1 Erdbeerkuchen statt Maisbrot | „Das Brot kennt ihr ja. Jetzt kommt der Kuchen.“ |
+      | Ole | jeden Morgen 4 Futter je Trog | „Eure Tiere warten schon am Zaun auf mich.“ |
+      | Mira | alle 5 Tage 1 Mondtee statt Kräutertee | „Für lange Abende. Ich habe auch schon einen getrunken.“ |
+      | Pim | alle 4 Tage 2 Glimmerfunken | „Die habe ich nachts gefunden! Sagt es nicht Hedda.“ |
+      | Rosweth | gießt 8 Beete | „Wo ich schon einmal da bin, nehme ich die zweite Reihe mit.“ |
+      | Anselm | alle 4 Tage 1 Honig | „Die Bienen meinen, das steht euch zu.“ |
+      | Gerda | alle 4 Tage 1 Rübeneintopf | „Ich koche immer zu viel. Jetzt weiß ich, für wen.“ |
+      | Jorin | alle 3 Tage 6 Stämme | „Der Sturm war fleißig. Ich auch.“ |
+      | Selma | zeigt den Fund aus W8 genau statt als Kreis | „Ich habe das Glitzern eingemessen. Dreimal.“ |
+      | Fabius | bei jedem Besuch 1 Stoff | „Stammkundschaft bekommt den Ballen ohne Verhandlung.“ |
+
+    - Entfällt G25 nach der Entscheidung dort, legt Hedda stattdessen alle drei Tage fünf Saaten in die Kiste.
+  - **Dateien:** `sim/village.js:359-381`, `content/people/unlocks.js`, `ui/village.js:100-109`
+  - **Fertig, wenn:** Das Jahresskript zeigt: ohne Kapitel und Nebengeschichten kein Ruf über 12 am Ende der zweiten Woche, Stufe 3 frühestens in der vierten. Bestehende Welten behalten jede Freischaltung. `7m` erwartet 36 statt 24 Zeilen.
+  - **Umfang:** mittel · **Braucht:** H4, G8, G22, W8
+  - **Verträglichkeit:** Protokoll gemeinsam, keine Migration. Wer schon Ruf 20 hat, bekommt Stufe 3 am nächsten Morgen.
+
+- [ ] <a id="g25"></a>**G25 · Das Dorf hat Wünsche und vier Vorhaben, auf die ihr zusammen spart**
+  - **Behebt:** [SPASS-02](berichte/review/2026-12-22/spass/BERICHT.md#spass-02--ab-dem-herbst-wächst-das-geld-und-es-gibt-nichts-worauf-man-spart) (mittel)
+  - **Lösung:** Ein Ziel für Geld und Nachmittage, das man danach im Dorf stehen sieht. Es löst auch den letzten Teil von SP2-02 („danach wechselnde kleine Wünsche am Rathaus“).
+    - [ ] **Wünsche.** Sobald acht der zwölf ersten Aufträge erledigt sind, hängen immer zwei Wünsche aus, bei Hedda und auf der Dorfseite: „Gerda braucht 4 Zwiebeln für die Suppe am Sonntag. Lohn: 90 Münzen“. So füllt sich schon die Mitte des ersten Jahres. Eine Tabelle `WISHES` nennt drei je Person, zusammen 36: Ernten, Gerichte, Stoff, Honig, Holz, Barren. Ernten kommen nur in ihrer Jahreszeit dran. Lohn ist das 1,25-Fache des Verkaufswerts. Es gibt keine Frist, ein erfüllter Wunsch wird am nächsten Morgen ersetzt. Regel `village.wish { n }`, gezahlt wird aus beiden Taschen (`takeShared`, H2). Datensatz `villageWish.main = { n, open, done }`.
+    - [ ] **Vorhaben.** Hedda sammelt dafür in einer Dorfkasse. Einzahlen könnt ihr jederzeit in beliebigen Schritten (`village.fund { amount }`, Datensatz `villageFund.main`). Die Dorfseite zeigt „Pavillon: 1.850 von 3.000 Münzen, noch 2 Wünsche“. Ist beides beisammen, steht der Bau am nächsten Morgen, gesetzt wie in G14.
+
+      | Vorhaben | Münzen | Wünsche insgesamt | Bau |
+      | --- | --- | --- | --- |
+      | Licht für den Heimweg | 500 | 3 | sechs Laternen am Weg zwischen Hof und Dorf |
+      | Ein Platz zum Blühen | 1.000 | 7 | Blumenbeete rund um den Marktplatz |
+      | Der Pavillon | 3.000 | 12 | ein offener Pavillon mit Bänken am Marktplatz |
+      | Ein Bild von euch | 0 | 20 | ein Gemälde über der Rathaustür und ein Abend mit allen zwölf im Pavillon |
+
+      Hedda zum letzten: „Das Dorf hat abgestimmt. Zwölf zu null. Pim hat zweimal die Hand gehoben.“
+    - [ ] **Fabius' Einzelstück.** An jedem Besuchstag liegt ein besonderes Stück in seinem Wagen, das es sonst nirgends gibt, zwischen 600 und 1.200 Münzen: reihum acht neue Kleiderfarben und Möbel. Was verkauft ist, kommt nicht wieder. „Davon gibt es genau eins. Also bis heute Abend.“
+    - Gerechnet: Durchlauf 2 hatte am Ende 5.364 Münzen übrig, die Vorhaben kosten zusammen 4.500. Bei zwei Wünschen am Tag dauern sie mindestens zehn Tage, geruhsam gespielt bis in den Winter.
+  - **Dateien:** neu `content/people/wishes.js`, `content/people/builds.js` (G14), `sim/village.js` (Regeln, Morgensystem), `content/recipes.js:338` (`SHOPS`), `content/looks.js`, `ui/village.js`, `ui/journal.js:720`, `play.js:116`
+  - **Fertig, wenn:** Eine reine Prüfung stellt sicher, dass jeder Wunsch in seiner Jahreszeit erfüllbar ist und `preise.test` (H1) mit ihnen keine Gewinnkette findet. Einzahlen über den Betrag hinaus nimmt nur den Rest. Alle Bauplätze sind in einer frischen Welt frei und versperren keinen Tagesweg. Die Bauplätze sind noch nicht gerechnet.
+  - **Umfang:** groß · **Braucht:** G14, G22, H1, H2, H4
+  - **Verträglichkeit:** Neue Regeln und Sammlungen, Protokoll gemeinsam. Bestehende Welten mit acht Aufträgen bekommen die ersten zwei Wünsche am nächsten Morgen.
+  - **Entscheidung:** Was bleibt ab dem Herbst und nach dem Abspann zu tun?
+    1. **Wünsche, vier Vorhaben und Fabius' Einzelstücke (empfohlen).** Ein gemeinsames Ziel, das man sieht, aus vorhandenen Bausteinen.
+    2. Nur der Pavillon als Sparziel und die Einzelstücke, ohne Wünsche. Etwa die Hälfte der Arbeit, das Geld bekommt einen Sinn, die Nachmittage bleiben, wie sie sind.
+    3. Nichts Neues. Mit Abspann und Nebengeschichten ist das Spiel erzählt, der Hof bleibt zum Bauen.
 
 ## Stufe 5 · Abnahme mit echter Bedienung
 
