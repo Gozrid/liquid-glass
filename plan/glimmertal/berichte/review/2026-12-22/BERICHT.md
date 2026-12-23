@@ -1,14 +1,16 @@
 # Glimmertal 1.0 · Review vom 22.12.2026
 
-**Alle Fachbereiche und beide Durchläufe sind fertig.** Offen ist nur `spass`. Zu jedem Befund gehört eine Lösung im [Korrekturplan](../../../korrekturen.md).
+**Abgeschlossen am 23.12.2026.** Alle Fachbereiche, beide Durchläufe und die Spaß-Prüfung sind fertig. Zu jedem Befund gehört eine Lösung im [Korrekturplan](../../../korrekturen.md).
 
 Dies ist das Gesamtdokument. Es fasst die Bereichsberichte zusammen, führt Doppeltes unter einem Thema zusammen und verweist je Befund auf Schritte, Fundstelle und Beleg. Geprüft ist `main` ab `2d88dda` (Store 1.0, Protokoll 9, Inhaltsstand 5). Alle Zeilenangaben gelten für diesen Stand, also vor dem Merge des Vollbildmodus (1.0.1). Am Spielcode wurde nichts geändert.
 
 [Auftrag](../../../auftraege/review/2026-12-22.md) · [Spielplan](../../../../glimmertal.md) · Spieltagebücher [Durchlauf 1](spiel-1/TAGEBUCH.md) und [Durchlauf 2](spiel-2/TAGEBUCH.md) · [Plan der Cutscenes](../../../cutscenes.md) (eigenes Vorhaben, berührt das Thema Geschichte)
 
-## Gesamturteil, vorläufig
+## Gesamturteil
 
 Die Technik trägt: Regeln, Abgleich, Welterzeugung, Licht und Speicherkern hielten Tausende zufällige Schritte aus. Es gibt einen kritischen Befund: Über zwei Internetanschlüsse kommt nach der Nachstellung kaum eine Verbindung zustande ([NETZ-01](netz/BERICHT.md#netz-01--über-zwei-internetanschlüsse-verfällt-der-antwortcode-nach-rund-15-sekunden)). Hof und Dorf machen den Durchspielern Spaß. Zurück bleibt die Geschichte: wenig Text, kaum Figuren in den Kapiteln, Rätsel als Knöpfe im Tagebuch, Wächter nach zwei Klicks besiegt. Dazu erklärt das Spiel seine Bedienung nicht. Auf dem iPad sind Ton und dauerhafter Speicher die größten offenen Risiken.
+
+**Macht es Spaß?** Nach der [Spaß-Prüfung](spass/BERICHT.md) heute wahrscheinlich für drei bis fünf Abende. Es tragen der Hof, die kleinen Momente zu zweit und die Welt. Der Gipfel (Nebengeschichten, Glimmerfüchse, Freies Formen) liegt nach dem Abspann, um Tag 40 fehlt ein Ziel. Den Beweis bringt nur ein echter Abend zu zweit.
 
 ## Zahlen
 
@@ -25,13 +27,13 @@ Die Technik trägt: Regeln, Abgleich, Welterzeugung, Licht und Speicherkern hiel
 | gesamt | 0 | 3 | 8 | 4 | [gesamt](gesamt/BERICHT.md) |
 | spiel-1 | 0 | 11 | 10 | 7 | [spiel-1](spiel-1/BERICHT.md) |
 | spiel-2 | 0 | 7 | 12 | 9 | [spiel-2](spiel-2/BERICHT.md) |
-| spass | – | – | – | – | läuft noch |
-| **Summe, mit Doppelten** | **1** | **45** | **78** | **58** | |
+| spass | 0 | 0 | 2 | 1 | [spass](spass/BERICHT.md) |
+| **Summe, mit Doppelten** | **1** | **45** | **80** | **59** | |
 <!-- /zahlen -->
 
 ## Themen
 
-Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfolge ist vorläufig.
+Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. 
 
 ### 0 · Verbindung
 
@@ -69,6 +71,8 @@ Gleiche Beobachtungen aus mehreren Bereichen stehen hier zusammen. Die Reihenfol
 - Das Blütenfest feiert an einem Brunnen, den es nicht gibt (auch der Cutscene-Plan setzt ihn voraus): [SP1-25](spiel-1/BERICHT.md#sp1-25--das-blütenfest-feiert-an-einem-brunnen-den-es-auf-dem-platz-nicht-gibt)
 - Feste kommen ohne Ankündigung und bestehen aus einem Knopf: [SP2-01](spiel-2/BERICHT.md#sp2-01--feste-kommen-ohne-ankündigung-und-bestehen-aus-einem-knopf), [GESCH-12](geschichte/BERICHT.md#gesch-12--die-festtermine-erfährt-man-nirgends)
 - Nebengeschichten, Freies Formen und Glimmerwesen kommen erst nach dem Abspann, danach fehlt ein Ziel: [SP2-02](spiel-2/BERICHT.md#sp2-02--das-beste-kommt-erst-nach-dem-abspann-und-ist-nach-neun-tagen-vorbei), [SP2-13](spiel-2/BERICHT.md#sp2-13--freundschaft-ist-nach-zwölf-tagen-am-ziel)
+- Fertige Schätze bleiben unbemerkt, etwa gemeinsames Essen und die leuchtenden Steinhälften: [SPASS-01](spass/BERICHT.md#spass-01--gemeinsam-essen-wird-belohnt-aber-niemand-erfährt-es), [SPASS-03](spass/BERICHT.md#spass-03--eure-steinhälften-leuchten-wenn-ihr-euch-nahe-seid-und-niemand-sagt-es-euch), [SP2-14](spiel-2/BERICHT.md#sp2-14--was-die-eine-anstößt-erfährt-die-andere-nicht)
+- Ab dem Herbst wächst das Geld ohne Sparziel: [SPASS-02](spass/BERICHT.md#spass-02--ab-dem-herbst-wächst-das-geld-und-es-gibt-nichts-worauf-man-spart)
 - Bewohner wiederholen nach ihrem Auftrag einen einzigen Satz: [GESCH-04](geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz), [GES-05](gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz), [SP1-16](spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht), [SP2-12](spiel-2/BERICHT.md#sp2-12--reden-sagt-nichts-und-nach-zwei-wochen-kennt-man-jeden-satz)
 
 ### 4 · Rätsel und Zusammenspiel
@@ -179,7 +183,7 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP2-06](spiel-2/BERICHT.md#sp2-06--ballonfahrt-und-lichtstrom-die-versprochenen-höhepunkte-sind-nicht-zu-sehen) | Ballonfahrt und Lichtstrom, die versprochenen Höhepunkte, sind nicht zu sehen |
 | [SP2-07](spiel-2/BERICHT.md#sp2-07--von-den-glimmerwesen-erfährt-man-nur-im-startmenü) | Von den Glimmerwesen erfährt man nur im Startmenü |
 
-### mittel (78)
+### mittel (80)
 
 | Befund | Aussage |
 | --- | --- |
@@ -261,8 +265,10 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP2-17](spiel-2/BERICHT.md#sp2-17--das-spielmenü-schließt-nicht-mit-esc-und-dahinter-spielt-man-weiter) | Das Spielmenü schließt nicht mit Esc, und dahinter spielt man weiter |
 | [SP2-18](spiel-2/BERICHT.md#sp2-18--versprochenes-erscheint-nie-in-der-welt) | Versprochenes erscheint nie in der Welt |
 | [SP2-19](spiel-2/BERICHT.md#sp2-19--steuerung-und-gaben-erklärt-niemand) | Steuerung und Gaben erklärt niemand |
+| [SPASS-01](spass/BERICHT.md#spass-01--gemeinsam-essen-wird-belohnt-aber-niemand-erfährt-es) | Gemeinsam essen wird belohnt, aber niemand erfährt es |
+| [SPASS-02](spass/BERICHT.md#spass-02--ab-dem-herbst-wächst-das-geld-und-es-gibt-nichts-worauf-man-spart) | Ab dem Herbst wächst das Geld, und es gibt nichts, worauf man spart |
 
-### niedrig (58)
+### niedrig (59)
 
 | Befund | Aussage |
 | --- | --- |
@@ -324,4 +330,5 @@ Erzeugt aus den Bereichsberichten mit `python3 plan/glimmertal/berichte/review/2
 | [SP2-26](spiel-2/BERICHT.md#sp2-26--rosweth-bittet-um-erde-von-eurem-hof-dort-gibt-es-keine) | Rosweth bittet um Erde „von eurem Hof“, dort gibt es keine |
 | [SP2-27](spiel-2/BERICHT.md#sp2-27--neu-im-dorf-brot-am-morgen-und-niemand-sagt-was-das-heißt) | „Neu im Dorf: Brot am Morgen“ und niemand sagt, was das heißt |
 | [SP2-28](spiel-2/BERICHT.md#sp2-28--kleinigkeiten) | Kleinigkeiten |
+| [SPASS-03](spass/BERICHT.md#spass-03--eure-steinhälften-leuchten-wenn-ihr-euch-nahe-seid-und-niemand-sagt-es-euch) | Eure Steinhälften leuchten, wenn ihr euch nahe seid, und niemand sagt es euch |
 <!-- /register -->
