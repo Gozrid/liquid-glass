@@ -202,12 +202,12 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
   - [x] Steinruf (Kammgebirge, nach `gabe`) · 23.12.2026 · f5fbd177
   - [x] Lichtsaat (Dämmermoor, nach `gabe`) · 23.12.2026 · f5fbd177
   - [x] Freies Formen (Finale, nach `gabe`) · 23.12.2026 · f5fbd177
-- [ ] **S02 · Neues Gebiet betreten:** kurzer Schwenk mit Ortsnamen, beim ersten Betreten:
-  - [ ] Altwald
-  - [ ] Spiegelsee
-  - [ ] Kammgebirge
-  - [ ] Dämmermoor
-  - [ ] Himmelsinseln
+- [x] **S02 · Neues Gebiet betreten:** kurzer Schwenk mit Ortsnamen, beim ersten Betreten: · 23.12.2026 · ebfa6fd9
+  - [x] Altwald · 23.12.2026 · ebfa6fd9
+  - [x] Spiegelsee · 23.12.2026 · ebfa6fd9
+  - [x] Kammgebirge · 23.12.2026 · ebfa6fd9
+  - [x] Dämmermoor · 23.12.2026 · ebfa6fd9
+  - [x] Himmelsinseln · 23.12.2026 · ebfa6fd9
 - [ ] **S03 · Umarmung:** Die Kamera umkreist beide einmal. Sehr kurz, höchstens einmal am Tag, ohne Zustimmung und ohne Balken.
 
 **Prolog · Bruchlandung**
