@@ -80,18 +80,21 @@ const trace = (p) => p.page.evaluate((w) => {
   window.__naht = [];
   const f = () => {
     const l = document.querySelector(`${w} .glim`)?._glimmer?.session?.play?.debug?.film().live, open = !!document.querySelector(`${w} [data-view="credits"][data-open="true"]`);
-    window.__naht.push([l?.phase ?? null, l ? Number(l.black.toFixed(2)) : null, open, l?.id ?? null]);
+    const cover = document.querySelector(`${w} .glim-scene-fade.black`), shown = cover?.checkVisibility() ? Number(cover.style.opacity || 0) : 0;
+    window.__naht.push([l?.phase ?? null, shown, open, l?.id ?? null]);
     if (window.__naht.length < 60000 && !window.__nahtAus) requestAnimationFrame(f);
   };
   window.__nahtAus = false;
   f();
 }, WIN);
-async function credits(how) {
+async function credits(how, { faded = false } = {}) {
   for (const p of pair) await node(p, CREDITS).waitFor({ timeout: 30000 });
   await H.both(pair, (p) => p.page.evaluate(() => { window.__nahtAus = true; }));
   for (const p of pair) {
-    const list = await p.page.evaluate(() => window.__naht), last = list.findLastIndex((s) => s[3] === 'finale.tal' && s[0] === 'raus'), gap = list.slice(last).filter((s) => !s[2] && (s[1] ?? 0) < 0.97);
-    t.check(`${how}: ${p.tag} sieht zwischen Szene und Abspann nur Schwarz`, last > 0 && !gap.length, J({ bilder: list.length - last, hell: gap.slice(0, 5) }));
+    const list = await p.page.evaluate(() => window.__naht), end = list.findLastIndex((s) => s[3] === 'finale.tal' && s[0] === 'spielt') + 1;
+    // Übersprungen schließt sich die Blende erst, angesehen endet die Szene schon im Schwarz
+    const dark = faded ? end : end + list.slice(end).findIndex((s) => s[1] >= 0.97), gap = list.slice(dark).filter((s) => !s[2] && s[1] < 0.97);
+    t.check(`${how}: ${p.tag} sieht zwischen Szene und Abspann nur Schwarz`, end > 0 && dark >= end && !gap.length, J({ bilder: list.length - dark, hell: gap.slice(0, 5) }));
   }
   await sleep(900);
   t.check(`${how}: die Musik des Abspanns läuft`, (await H.both(pair, musicOf)).every((m) => m === 'abspann'), J(await H.both(pair, musicOf)));
@@ -151,7 +154,7 @@ await section('ansehen', async () => {
   await agree();
   await watch('finale.gabe');
   await watch('finale.tal');
-  await credits('ansehen');
+  await credits('ansehen', { faded: true });
   // Spätere Fahrten bleiben kurz: hinunter und wieder hinauf ohne Szene
   await ride('korb-inseln', 'korb-tal');
   await quiet('Fahrt ins Tal');
@@ -167,7 +170,8 @@ await section('springen', async () => {
   world.worldId = 'w-csfinale-b';
   await H.play(A, B, world);
   await H.both(pair, watchCredits);
-  await quiet('Alter Stand auf den Inseln');
+  await ride('korb-tal', 'korb-inseln');
+  await quiet('Alter Stand, Fahrt auf die Inseln');
   await harps();
   await jump('finale.windharfen');
   const beats = (await begins('finale.sturmwaechter'))[0].beats;
