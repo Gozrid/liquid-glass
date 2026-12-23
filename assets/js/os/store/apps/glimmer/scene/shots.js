@@ -120,7 +120,7 @@ const TALK = {
     if (!f) return null;
     const k = f.height / 1.8, tall = env.aspect < PORTRAIT, fov = tall ? 0.95 : 0.72, tan = Math.tan(fov / 2);
     const face = [f.pos[0], f.pos[1] + f.height * FACE, f.pos[2]];
-    const dist = shot.distance ?? Math.max(0.68 * k / tan, (tall ? 0.52 : 0.62) * k / (tan * env.aspect));
+    const dist = shot.distance ?? Math.max(0.8 * k / tan, (tall ? 0.56 : 0.66) * k / (tan * env.aspect));
     const yaw = env.settled.fig(shot.on)?.yaw ?? f.yaw;
     const view = (side, up, swing) => {
       const dir = ahead(yaw + side * swing), eye = add(face, [dir[0] * dist, (shot.height ?? 0.06) * k + up, dir[2] * dist]);

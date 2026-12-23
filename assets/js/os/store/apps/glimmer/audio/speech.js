@@ -131,12 +131,12 @@ export function planOf(text, voice) {
     }
     from = to + 1;
   }
-  return { units, dur: t + 0.08 };
+  return { units, dur: t + 0.08, size: text.length };
 }
 
 /** Text im Takt: Ein Laut deckt seine Zeichen auf, sobald er beginnt. */
 export function shownAt(plan, t) {
   let to = 0;
   for (const u of plan.units) { if (u.t > t) break; to = u.to; }
-  return t >= plan.dur ? Infinity : to;
+  return t >= plan.dur ? plan.size : to;
 }
