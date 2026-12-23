@@ -249,7 +249,7 @@ export function compileScene(scene, env) {
     if (b.text) {
       const text = addressText(b.text, env.names ?? {});
       const plan = planOf(text, voiceOf(b.say));
-      beat.text = { who: b.say ?? null, name: b.say ? nameOf(b.say) : '', text, plan, voiced: !!b.say && !PLAYERS.includes(b.say) };
+      beat.text = { who: b.say ?? null, name: b.as ?? (b.say ? nameOf(b.say) : ''), unseen: b.as !== undefined, text, plan, voiced: !!b.say && !PLAYERS.includes(b.say) };
     }
 
     // Kamera: eigene Einstellungen nacheinander, sonst hält die letzte weiter
@@ -419,7 +419,7 @@ export function sceneAt(c, index, time, { aspect = 1.6, full = false } = {}) {
   const at = (id) => st.byId[id].pos;
   const text = beat.text ? (() => {
     const shown = full ? beat.text.text.length : Math.min(beat.text.text.length, shownAt(beat.text.plan, t));
-    return { who: beat.text.who, name: beat.text.name, text: beat.text.text, shown, done: shown >= beat.text.text.length, voiced: beat.text.voiced };
+    return { who: beat.text.who, name: beat.text.name, text: beat.text.text, shown, done: shown >= beat.text.text.length, voiced: beat.text.voiced, unseen: beat.text.unseen };
   })() : null;
   const props = [];
   for (const [id, p] of Object.entries(beat.allProps)) {

@@ -106,7 +106,11 @@ export function weatherLook(weather, { time = 0, fogFar = 112 } = {}) {
     case 'rain': return { ...base, grey: 0.55 * s, dim: lerp2(1, 0.82), far: lerp2(fogFar, fogFar * 0.6), near: lerp2(fogFar * 0.45, fogFar * 0.15), rain: Math.round(900 * s) };
     case 'storm': return { ...base, grey: 0.75 * s, dim: lerp2(1, 0.7), far: lerp2(fogFar, fogFar * 0.5), near: lerp2(fogFar * 0.45, fogFar * 0.1), rain: Math.round(1300 * s), flash: flashAt(time) * s };
     case 'snow': return { ...base, grey: 0.45 * s, dim: lerp2(1, 0.92), far: lerp2(fogFar, fogFar * 0.6), near: lerp2(fogFar * 0.45, fogFar * 0.12), snow: Math.round(900 * s) };
-    case 'fog': return { ...base, grey: 0.7 * s, dim: lerp2(1, 0.9), far: lerp2(fogFar, 34), near: lerp2(fogFar * 0.45, 4), fogMax: lerp2(0.92, 1) };
+    case 'fog': {
+      // über 1 (nur Szenen): so dicht, dass nach wenigen Blöcken nur Umrisse bleiben
+      const thick = Math.max(0, Math.min(1, (weather.strength ?? 1) - 1));
+      return { ...base, grey: 0.7 * s, dim: lerp2(1, 0.9), far: lerp2(fogFar, 34) - 20 * thick, near: lerp2(fogFar * 0.45, 4) - 3 * thick, fogMax: lerp2(0.92, 1) };
+    }
     default: return base;
   }
 }

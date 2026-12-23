@@ -1623,7 +1623,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `when` | Bedingung `{ peaceful?: true/false, done?: 'kapitel/schritt' oder Liste, open?: … }` | gilt immer |
 | `cast` | Beteiligte: `{ ich: { at, face, hidden, gesture, hold, free }, … }` | Pflicht |
 | `sky` | `{ hour }` Uhrzeit nur für die Szene | Uhr des Spiels |
-| `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }` | Wetter des Spiels |
+| `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }`. Stärke 0 bis 1, Nebel bis 2: Dann bleiben nach wenigen Blöcken nur Umrisse. | Wetter des Spiels |
 | `music` | Stück, `'still'` oder `'ort'` | `'ort'` |
 | `blocks` | Blockgruppen `{ name: { at, cells: [[x, y, z]…], show, only } }`, siehe 17.6 | keine |
 | `props` | Gegenstände, die von Anfang an dastehen | keine |
@@ -1642,6 +1642,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | --- | --- |
 | `camera` | eine Einstellung oder eine Liste (17.4). Fehlt sie, hält die letzte weiter. Der erste Abschnitt braucht eine. |
 | `say`, `text` | sprechende Person und Text. `text` ohne `say` ist Erzählung ohne Stimme und Porträt. |
+| `as` | zu `say`: Name im Textfeld für jemanden, den man noch nicht erkennt, zum Beispiel `as: 'Stimme im Nebel'`. Die Stimme bleibt die der Person, das Porträt entfällt. |
 | `move` | `{ person: stelle }` oder `{ to, via, speed, time, start, face, free, ease, near }`. `via` ist eine Liste von Stellen. `near` hält so viele Blöcke vor dem Ziel an. |
 | `show`, `hide` | auftreten `{ person: true / stelle / { at, start, face } }` und verschwinden `['person']` oder `{ person: sekunde }` |
 | `face` | sich zuwenden: `{ person: stelle }` oder `{ to, start, time }` |
@@ -1727,6 +1728,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 | `glocke` | `mode: 'laeuten'` |
 | `tafel` | `mode: 'stein'` für eine Steintafel |
 | `vogel`, `fisch` | `count`, `radius`, Vögel mit `mode: 'sitzen'`, Fische mit `mode: 'springen'` |
+| `schatten` | verirrte Schatten, `count` bis 24, `radius`. `mode: 'leuchten'`: Einer nach dem anderen steigt als Licht auf |
 | `lichtstrom` | läuft von `at` über `via` nach `to`, die Spur bleibt stehen |
 
 Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaetter`. Farben als `[r, g, b]` von 0 bis 255.

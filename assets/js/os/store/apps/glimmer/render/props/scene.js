@@ -3,7 +3,7 @@
 // Rein: importiert nur die Matrixhelfer. Alles hängt nur von prop.age (Sekunden seit dem Auftreten) und den Feldern ab, kein Zufall:
 // Streuung kommt aus einer festen Streufunktion je Teil.
 //
-// SCENE_PROPS = [Name…]      ballon, kleinerballon, glimmstein, glimmhaelfte, brot, glocke, tafel, karte, vogel, fisch, lichtstrom, gabe
+// SCENE_PROPS = [Name…]      ballon, kleinerballon, glimmstein, glimmhaelfte, brot, glocke, tafel, karte, vogel, fisch, lichtstrom, gabe, schatten
 // GIFTS = [Name…]            Arten einer Gabe (mode), wie die Freischaltungen: formstab, wasserform, steinruf, lichtsaat, freiform
 // PARTICLES = [Name…]        funken, staub, splitter, wolken, blueten, blasen, blaetter
 // sceneProp(kind) → boolean  gehört diese Art hierher ('teilchen' eingeschlossen)
@@ -12,7 +12,7 @@
 
 import { mul } from '../camera.js';
 
-export const SCENE_PROPS = Object.freeze(['ballon', 'kleinerballon', 'glimmstein', 'glimmhaelfte', 'brot', 'glocke', 'tafel', 'karte', 'vogel', 'fisch', 'lichtstrom', 'gabe']);
+export const SCENE_PROPS = Object.freeze(['ballon', 'kleinerballon', 'glimmstein', 'glimmhaelfte', 'brot', 'glocke', 'tafel', 'karte', 'vogel', 'fisch', 'lichtstrom', 'gabe', 'schatten']);
 export const GIFTS = Object.freeze(['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
 export const PARTICLES = Object.freeze(['funken', 'staub', 'splitter', 'wolken', 'blueten', 'blasen', 'blaetter']);
 const KINDS = new Set([...SCENE_PROPS, 'teilchen']);
@@ -271,6 +271,36 @@ function fishes(prop, time) {
   return parts;
 }
 
+/**
+ * Verirrte Schatten, dieselbe Gestalt wie nachts im Tal (actors.js · schatten). Unterwegs blicken sie voraus, sonst ungefähr zur Kamera.
+ * mode 'leuchten': Einer nach dem anderen findet zu seinem Licht zurück und steigt als Leuchtpunkt auf.
+ */
+function shades(prop, time, eye) {
+  const n = clamp(Math.round(prop.count ?? 1), 1, 24), r = prop.radius ?? (n > 1 ? 1.6 : 0), s = prop.size ?? 1, parts = [], bright = prop.mode === 'leuchten', dark = [0.12, 0.09, 0.2];
+  const moving = Math.hypot(...(prop.vel ?? [0, 0, 0])) > 0.05;
+  for (let i = 0; i < n; i += 1) {
+    const a = (i + 0.5 * spread(i, 1)) * (TAU / n), d = n > 1 ? r * (0.6 + 0.4 * spread(i, 2)) : 0, t = time + i * 1.7;
+    const k = bright ? smooth(((prop.age ?? 0) - i * 0.35) / 1.8) : 0, solid = 1 - k, up = k * (0.9 + 0.8 * spread(i, 5));
+    const x = prop.pos[0] + Math.cos(a) * d + 0.1 * Math.sin(t * 0.7), z = prop.pos[2] + Math.sin(a) * d + 0.1 * Math.cos(t * 0.6), y = prop.pos[1] + 0.12 + 0.1 * Math.sin(t * 1.8) + up;
+    const yaw = moving ? Math.atan2(-prop.vel[0], -prop.vel[2]) : (eye ? Math.atan2(-(eye[0] - x), -(eye[2] - z)) : prop.yaw ?? 0) + 0.7 * (spread(i, 4) - 0.5);
+    const root = chain(translate(x, y, z), rotY(yaw), scale(s, s, s));
+    const box = (px, py, pz, size, color, more) => parts.push({ m: chain(root, translate(px, py, pz), scale(...size)), color, glow: 0.2, ...more });
+    if (solid > 0.02) {
+      box(0, 0.45, 0, [0.62, 0.6, 0.5], dark, { alpha: 0.82 * solid });
+      box(0, 0.82, 0, [0.46, 0.28, 0.4], dark, { alpha: 0.88 * solid });
+      box(0, 0.1 + 0.04 * Math.sin(t * 2.4), 0.05, [0.32, 0.22, 0.28], dark, { alpha: 0.42 * solid });
+      for (const sx of [-1, 1]) {
+        box(sx * 0.33, 0.36 + 0.04 * Math.sin(t * 2 + sx), 0.02, [0.2, 0.3, 0.28], dark, { alpha: 0.5 * solid });
+        box(sx * 0.12, 0.66, -0.262, [0.11, t % 4.3 < 0.14 ? 0.03 : 0.13, 0.02], [0.74, 0.6, 0.98], { glow: 0.95, alpha: 0.95 * solid });
+      }
+    }
+    const core = mix([0.78, 0.66, 1], CORE, k), pulse = 0.85 + 0.15 * Math.sin(t * 3);
+    box(0, 0.52, 0, [0.2, 0.2, 0.2], core, { glow: 1, alpha: 0.5 + 0.45 * k, add: true });
+    if (k > 0) for (const [w, al] of [[0.42, 0.35], [0.9, 0.12]]) parts.push({ m: chain(root, translate(0, 0.52, 0), rotY(t * 0.5 + w), rotX(0.6), scale(w, w, w)), color: HALO, glow: 1, alpha: al * k * pulse, add: true });
+  }
+  return parts;
+}
+
 /** Lichtstrom: läuft in prop.k (0…1) den Weg prop.path entlang und lässt eine leuchtende Spur zurück. */
 function stream(prop, time) {
   const path = prop.path ?? [prop.pos], k = clamp(prop.k ?? 1, 0, 1), parts = [], w = (prop.size ?? 1) * 0.16, c = colorOf(prop, GOLD);
@@ -335,7 +365,7 @@ function particles(prop, time) {
   return parts;
 }
 
-export function sceneParts(prop, { time = 0 } = {}) {
+export function sceneParts(prop, { time = 0, eye = null } = {}) {
   if (!prop || !Array.isArray(prop.pos) || !prop.pos.every(Number.isFinite)) return [];
   switch (prop.kind) {
     case 'ballon': return balloon(prop, time);
@@ -350,6 +380,7 @@ export function sceneParts(prop, { time = 0 } = {}) {
     case 'vogel': return birds(prop, time);
     case 'fisch': return fishes(prop, time);
     case 'lichtstrom': return stream(prop, time);
+    case 'schatten': return shades(prop, time, eye);
     case 'teilchen': return particles(prop, time);
     default: return [];
   }

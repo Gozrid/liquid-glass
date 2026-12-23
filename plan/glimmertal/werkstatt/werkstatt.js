@@ -348,7 +348,7 @@ function male(dt, jetzt) {
   // Textfeld, Balken, Blende
   if (bild) {
     const b = fertig.beats[abschnitt], who = bild.text?.who, eig = who && M.figureOf(who, { actors: checkpoint.actors, actorId: spieler() });
-    const gesicht = !who ? {} : M.GUARDIANS[who] ? { guardian: M.GUARDIANS[who] } : { look: eig ? checkpoint.records.look?.[eig] : M.personDef(who)?.look };
+    const gesicht = !who || bild.text.unseen ? {} : M.GUARDIANS[who] ? { guardian: M.GUARDIANS[who] } : { look: eig ? checkpoint.records.look?.[eig] : M.personDef(who)?.look };
     ui.set({ bars: szene.bars !== false, black: bild.fade.black, white: bild.fade.white, quiet: szene.agree === false, title: bild.title, text: bild.text && { ...bild.text, ...gesicht },
       next: szene.agree === false || !b.stop || b.choice ? null : 'weiter', choice: b.choice && bild.text?.done !== false ? { options: Object.entries(b.choice.options).map(([id, label]) => ({ id, label, mine: false, theirs: false })), note: '' } : null,
       skip: szene.agree === false ? null : { mine: false, theirs: false }, other: 'Bo' });
