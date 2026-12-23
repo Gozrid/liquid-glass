@@ -6,7 +6,7 @@ import { sceneWorld, open } from '../szenen/welt.mjs';
 import { PROBE, VORLAGE } from '../szenen/probe.js';
 
 const load = (file) => import(mod(`glimmer/${file}`));
-const { expandScene, sceneList, validateScene, SHOTS, EASES } = await load('scene/format.js');
+const { expandScene, sceneList, validateScene, wrongReply, SHOTS, EASES, TEXT_MAX } = await load('scene/format.js');
 const { SCENES, allScenes, sceneRefs } = await load('scene/list.js');
 const { sceneEnv } = await load('scene/setting.js');
 const { compileScene, sceneAt, blockOverlay } = await load('scene/timeline.js');
@@ -25,6 +25,21 @@ const ASPECTS = { hoch: 390 / 844, quer: 844 / 390, tablet: 820 / 1180, computer
 
 test('ausgelieferte Szenen und Probeszenen sind gültig', () => {
   for (const s of [...SCENES, ...scenes]) assert.deepEqual(validateScene(s, refs), [], s.id);
+});
+
+test('Falsche Antwort: ein Satz für alle oder einer je Antwort, unbekannte Antworten und zu lange Sätze fallen auf', () => {
+  const at = probe.beats.findIndex((b) => b.choice), withWrong = (wrong) => { const s = plain(probe); s.beats[at].choice.wrong = wrong; return validateScene(s, refs).map((e) => [e.path, e.code]); };
+  const p = `beats[${at}].choice.wrong`, long = 'x'.repeat(TEXT_MAX + 1);
+  assert.deepEqual(withWrong('Nein.'), []);
+  assert.deepEqual(withWrong({ trennen: 'Nein.' }), []);
+  assert.deepEqual(withWrong({ trennen: 'Nein.', giessen: 'Zu nass.' }), [[`${p}.giessen`, 'unknown_answer']]);
+  assert.deepEqual(withWrong({ trennen: long }), [[`${p}.trennen`, 'bad_text']]);
+  assert.deepEqual(withWrong(long), [[p, 'bad_text']]);
+  assert.deepEqual(withWrong(['Nein.']), [[p, 'bad_text']]);
+  assert.equal(wrongReply({ wrong: 'Nein.' }, 'trennen'), 'Nein.');
+  assert.equal(wrongReply({ wrong: { trennen: 'Dann stirbt sie.' } }, 'trennen'), 'Dann stirbt sie.');
+  assert.match(wrongReply({ wrong: { trennen: 'Dann stirbt sie.' } }, 'anders'), /Überlegt noch einmal/);
+  assert.match(wrongReply({}, 'trennen'), /Überlegt noch einmal/);
 });
 
 test('Fehler nennen Stelle und Grund', () => {

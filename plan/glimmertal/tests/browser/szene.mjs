@@ -68,7 +68,7 @@ try {
         await H.dbg(B, (d, run) => d.request('scene.skip', { run, on: true }), l.run);
         await H.until(A, (d, id) => d.film().main?.id !== id, l.id, 8000);
       }
-      if (follow.length) t.note(`danach: ${follow.join(', ')}`);
+      t.note(`danach: ${follow.join(', ') || 'keine weitere Szene'} · gesehen ${JSON.stringify((await H.film(A)).seen)}`);
       check('beide kommen ins Spiel zurück', (await H.both(pair, (p) => H.over(p))).every(Boolean));
       const from = await H.both(pair, (p) => H.dbg(p, (d) => d.tick()));
       await sleep(900);
@@ -96,8 +96,7 @@ try {
         await H.dbg(A, (d, id) => d.startScene(id), id);
         const again = await H.both(pair, (p) => H.plays(p, id));
         if (check('beginnt ein zweites Mal für das Überspringen', again.every(Boolean))) {
-          if (scene.agree === false) await B.page.locator('.glim-scene').click({ position: { x: 40, y: 60 } });
-          else {
+          if (scene.agree === false) { await sleep(400); await B.page.locator('.glim-scene').click({ position: { x: 40, y: 60 } }); } else {
             await H.skip(A);
             const asked = await H.until(B, () => { const x = document.querySelector('.glim-scene-row p')?.textContent; return /überspringen/.test(x) ? x : null; }, null, 4000);
             check('Überspringen: eine Stimme reicht nicht, die andere erfährt davon', !!asked && !!(await H.film(A)).main, asked ?? '');

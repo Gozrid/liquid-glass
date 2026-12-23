@@ -19,7 +19,7 @@
 // sofort weiter und meldet sie nach. An einem Text warten beide. Deshalb zeigen beide Geräte dasselbe, ohne auf jedes Bild zu warten.
 // Weit weg: beide Bilder werden schwarz (dunkel), die Regel versetzt die Figuren, beide laden die Umgebung (da), dann geht die Blende auf.
 
-import { beatHolds } from './format.js';
+import { beatHolds, wrongReply } from './format.js';
 import { sceneAt, blockOverlay } from './timeline.js';
 import { mixCamera } from './shots.js';
 import { smooth } from './cast.js';
@@ -253,7 +253,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     if (beat?.choice && st?.text?.done !== false) {
       const votes = links.records().story?.[beat.choice.chapter]?.votes?.riddle ?? {}, own = votes[links.actorId], their = Object.entries(votes).find(([id]) => id !== links.actorId)?.[1];
       choice = { options: Object.entries(beat.choice.options).map(([id, label]) => ({ id, label, mine: own === id, theirs: their === id })),
-        note: l.note || (own && their ? (own === their ? beat.choice.wrong ?? 'Das war es nicht. Überlegt noch einmal gemeinsam.' : 'Ihr seid euch noch nicht einig.') : '') };
+        note: l.note || (own && their ? (own === their ? wrongReply(beat.choice, own) : 'Ihr seid euch noch nicht einig.') : '') };
     }
     const t = playing ? st?.text ?? null : null;
     ui.set({
@@ -327,7 +327,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     /** Eine abgelehnte Antwort: der Grund steht unter der Auswahl, damit niemand vor einer stummen Fläche sitzt. */
     refused(text) { if (live) live.note = text; },
     stop() { if (live?.view) done(live); },
-    debug: () => (live ? { id: live.scene.id, view: live.view, run: live.run, beat: live.b, t: live.t, phase: live.phase, black: live.black, full: live.full, mine: live.mine, dur: live.compiled?.beats[live.b]?.dur ?? null,
+    debug: () => (live ? { id: live.scene.id, view: live.view, run: live.run, beat: live.b, t: live.t, phase: live.phase, black: live.black, full: live.full || !!live.state?.text?.done, mine: live.mine, dur: live.compiled?.beats[live.b]?.dur ?? null,
       stop: !!live.compiled?.beats[live.b]?.stop, beats: live.compiled?.beats.map((b) => ({ off: !!b.off, stop: !!b.stop, dur: b.dur, choice: !!b.choice, text: !!b.text })) ?? null, warnings: live.compiled?.warnings ?? [], shot: live.state?.shot ?? null } : null),
     last: () => last,
     compiled: () => live?.compiled ?? null,

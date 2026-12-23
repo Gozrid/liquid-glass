@@ -28,6 +28,7 @@ const mix3 = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2
 /** Blickrichtung wie render/camera.js: yaw 0 schaut nach −Z, positives yaw dreht nach links. */
 const ahead = (yaw) => [-Math.sin(yaw), 0, -Math.cos(yaw)];
 const PORTRAIT = 0.8;
+const SHORT = 1.9;                     // breiter: Handy quer. Dort nimmt das Textfeld fast die halbe Höhe ein
 const FACE = 0.86;                       // Gesicht als Anteil der Figurhöhe
 
 export function easeOf(name, k) {
@@ -87,20 +88,24 @@ function unblock(env, eye, target) {
   for (let up = 0.5; up <= 8; up += 0.5) { const p = add(eye, [0, up, 0]); if (free(p)) return p; }
   return eye;
 }
-/** Steht eine andere Figur auf der Sichtlinie? */
+/** Steht eine andere Figur auf der Sichtlinie oder dicht vor dem Auge? Große Figuren (Wächter) nehmen entsprechend mehr Platz ein. */
 const crossed = (figs, skip, eye, target) => figs.some((f) => {
   if (skip.includes(f.id)) return false;
-  const d = sub(target, eye), l = len(d) || 1, h = [f.pos[0], f.pos[1] + f.height * 0.75, f.pos[2]];
-  const s = Math.max(0, Math.min(1, ((h[0] - eye[0]) * d[0] + (h[1] - eye[1]) * d[1] + (h[2] - eye[2]) * d[2]) / (l * l)));
-  return s > 0.02 && s < 0.95 && len(sub(h, add(eye, d, s))) < 0.55;
+  const d = sub(target, eye), l = len(d) || 1, wide = 0.32 * (f.height / 1.8) ** 1.6 + 0.2;
+  if (Math.hypot(eye[0] - f.pos[0], eye[2] - f.pos[2]) < wide + 0.45 && eye[1] > f.pos[1] - 0.3 && eye[1] < f.pos[1] + f.height + 0.3) return true;
+  return [0.35, 0.6, 0.88].some((part) => {
+    const h = [f.pos[0], f.pos[1] + f.height * part, f.pos[2]];
+    const s = Math.max(0, Math.min(1, ((h[0] - eye[0]) * d[0] + (h[1] - eye[1]) * d[1] + (h[2] - eye[2]) * d[2]) / (l * l)));
+    return s > 0.02 && s < 0.95 && len(sub(h, add(eye, d, s))) < wide;
+  });
 });
 
 /** Beste von mehreren Stellen: die erste mit freier Sicht auf alle Motive, sonst die mit der längsten freien Strecke. */
-function choose(env, list, subjects, figs = [], skip = []) {
+function choose(env, list, subjects, figs = [], skip = [], pairs = null) {
   let best = null;
   for (const [i, c] of list.entries()) {
     const share = Math.min(...subjects(c).map((s) => freeShare(env, s, c.eye)));
-    const score = share - (crossed(figs, skip, c.eye, c.target) ? 0.3 : 0) - i * 0.001;
+    const score = share - (subjects(c).some((s) => crossed(figs, skip, c.eye, s)) ? 0.4 : 0) - (pairs ? pairs(c).filter(([id, s]) => crossed(figs, [id], c.eye, s)).length * 0.12 : 0) - i * 0.001;
     if (share >= 0.999 && score > 0.9) return { index: i, share: 1 };
     if (!best || score > best.score) best = { index: i, share, score };
   }
@@ -119,7 +124,7 @@ const TALK = {
     const yaw = env.settled.fig(shot.on)?.yaw ?? f.yaw;
     const view = (side, up, swing) => {
       const dir = ahead(yaw + side * swing), eye = add(face, [dir[0] * dist, (shot.height ?? 0.06) * k + up, dir[2] * dist]);
-      return { eye, target: [face[0], face[1] - dist * tan * 0.26, face[2]], fovY: fov, face };
+      return { eye, target: [face[0], face[1] - dist * tan * (env.aspect > SHORT ? 0.42 : 0.26), face[2]], fovY: fov, face };
     };
     const s = shot.side === 'links' ? 1 : -1;
     return { list: [view(s, 0, 0.45), view(-s, 0, 0.45), view(s, 0, 0.95), view(-s, 0, 0.95), view(s, 0.9, 0.3), view(-s, 1.3, 0.2)], subjects: (c) => [c.face], skip: [shot.on], floor: 0.95 * k };
@@ -131,15 +136,19 @@ const TALK = {
     const from = [a.pos[0], a.pos[1] + a.height * 0.9, a.pos[2]], on = [b.pos[0], b.pos[1] + b.height * (b.height > 2.2 ? 0.72 : FACE), b.pos[2]];
     const flat = Math.hypot(on[0] - from[0], on[2] - from[2]) || 1;
     const dir = [(on[0] - from[0]) / flat, 0, (on[2] - from[2]) / flat], side = [-dir[2], 0, dir[0]];
-    const back = tall ? 1.7 : 1.35, off = tall ? 0.5 : 0.68;
+    // Stehen die beiden dicht voreinander, schwenkt das Auge weiter zur Seite: Sonst verdeckt der Kopf vorn das Gesicht dahinter
+    const big = Math.max(1, a.height / 1.8), reach = (tall ? 1.75 : 1.5) * big ** 1.4;
+    const apart = Math.max(tall ? 0.32 : 0.44, Math.atan2(big > 1.2 ? 0.8 : 0.24, reach) + (tall ? 0.1 : 0.16));
+    let swing = tall ? 0.3 : 0.45;
+    while (swing < 1.25 && swing - Math.atan2(reach * Math.sin(swing), flat + reach * Math.cos(swing)) < apart) swing += 0.05;
     const view = (s, up, more = 1) => {
-      const eye = add(add(from, dir, -back * more), side, s * off);
-      eye[1] += 0.2 + up;
-      const d = flat + back;
-      return { eye, target: [on[0], on[1] - d * tan * 0.12, on[2]], fovY: fov, on };
+      const eye = add(add(from, dir, -reach * more * Math.cos(swing)), side, s * reach * more * Math.sin(swing));
+      eye[1] += 0.2 * big + up;
+      const d = len(sub(on, eye)), near = sub(from, eye), front = add(eye, near, d / (len(near) || 1)), look = mix3(on, front, 0.32);
+      return { eye, target: [look[0], on[1] - d * tan * 0.12, look[2]], fovY: fov, on, both: [0.27, -0.27].map((w) => add(on, side, w)) };
     };
     const s = shot.side === 'links' ? -1 : 1;
-    return { list: [view(s, 0), view(-s, 0), view(s, 0.8), view(-s, 0.8), view(s, 0.3, 0.55), view(-s, 0.3, 0.55)], subjects: (c) => [c.on, add(from, [0, 0.35, 0])], skip: [shot.from, shot.on], floor: 1.2, toward: from };
+    return { list: [view(s, 0), view(-s, 0), view(s, 0.8), view(-s, 0.8), view(s, 0.3, 0.55), view(-s, 0.3, 0.55)], subjects: (c) => [c.on, ...c.both, add(from, [0, 0.35, 0])], skip: [shot.from, shot.on], floor: 1.2, toward: from };
   },
   alle(shot, now, env) {
     const ids = [].concat(shot.on), figs = ids.map((id) => now.fig(id)).filter(Boolean);
@@ -165,7 +174,8 @@ const TALK = {
       const d = shot.distance ?? Math.min(22, Math.max(w / (tan * env.aspect), (high * 0.68) / tan) + Math.max(0, deep));
       return { eye: [mid[0] + dir[0] * d, mid[1] + high * 0.8 + (shot.height ?? 0.35) + up, mid[2] + dir[2] * d], target: [mid[0], mid[1] + high * 0.5 - d * tan * 0.06, mid[2]], fovY: fov, heads };
     };
-    return { list: [...angles.map((a) => view(a, 0)), ...angles.slice(0, 2).map((a) => view(a, 2.2)), ...angles.slice(0, 2).map((a) => view(a, 4))], subjects: (c) => c.heads, skip: ids, floor: 1.6 };
+    const slant = angles.flatMap((a) => [a + 0.4, a - 0.4]);
+    return { list: [...angles.map((a) => view(a, 0)), ...slant.map((a) => view(a, 0)), ...angles.map((a) => view(a, 2.2)), ...slant.map((a) => view(a, 2.2)), ...angles.map((a) => view(a, 4))], subjects: (c) => c.heads, pairs: (c) => c.heads.map((head, i) => [ids[i], head]), skip: ids, floor: 1.6 };
   },
 };
 
@@ -174,7 +184,7 @@ function talkCamera(shot, u, env) {
   let pick = shot.memo[key];
   if (pick === undefined) {
     const first = make(shot, env.at(0), env);
-    pick = shot.memo[key] = first ? choose(env, first.list, first.subjects, env.at(0).figs, first.skip) : null;
+    pick = shot.memo[key] = first ? choose(env, first.list, first.subjects, env.at(0).figs, first.skip, first.pairs) : null;
   }
   const now = make(shot, env.at(u), env);
   if (!now || !pick) return null;

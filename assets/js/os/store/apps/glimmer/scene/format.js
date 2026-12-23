@@ -12,6 +12,8 @@
 // castKind(id, refs?)                  'ich' | 'spiel' | 'waechter' | 'person'
 // isStop(beat, szene)                  true: der Abschnitt wartet auf Zustimmung (Text oder Entscheidung)
 // whenHolds(when, records)             gilt die Bedingung { peaceful?, done?, open? } im Spielstand?
+// wrongReply(choice, antwort)          Satz zu einer gemeinsamen falschen Antwort: choice.wrong als Text gilt für alle, als { antwort: Satz } je
+//                                      Antwort; sonst eine Vorgabe
 // nextBeat(szene, i, records)          erster Abschnitt ab i, dessen Bedingung gilt; beats.length: Ende
 
 export const PLAYERS = Object.freeze(['ich', 'du', 'eins', 'zwei']);
@@ -91,6 +93,8 @@ export function whenHolds(when, records) {
 }
 /** Eine Entscheidung, deren Kapitelschritt schon erledigt ist (Wiedersehen), entfällt samt ihrem Abschnitt. */
 export const beatHolds = (beat, records) => whenHolds(beat.when, records) && !(beat.choice && stepDone(records, `${beat.choice.chapter}/${beat.choice.step}`));
+const WRONG = 'Das war es nicht. Überlegt noch einmal gemeinsam.';
+export const wrongReply = ({ wrong }, answer) => (typeof wrong === 'string' ? wrong : isObj(wrong) && Object.hasOwn(wrong, answer) ? wrong[answer] : WRONG);
 export function nextBeat(scene, from, records) {
   let i = from;
   while (i < scene.beats.length && !beatHolds(scene.beats[i], records)) i += 1;
@@ -307,7 +311,11 @@ export function validateScene(scene, refs = {}) {
         stepRef(`${b.choice.chapter}/${b.choice.step}`, `${p}.choice`);
         if (!isObj(b.choice.options) || Object.keys(b.choice.options).length < 2) bad(`${p}.choice.options`, 'bad_choice', '{ antwort: Beschriftung } mit mindestens zwei Einträgen');
         else for (const [k, v] of Object.entries(b.choice.options)) name(v, `${p}.choice.options.${k}`);
-        if (b.choice.wrong !== undefined && (typeof b.choice.wrong !== 'string' || b.choice.wrong.length > TEXT_MAX)) bad(`${p}.choice.wrong`, 'bad_text', `höchstens ${TEXT_MAX} Zeichen`);
+        const { wrong } = b.choice, reply = (v, path) => { if (typeof v !== 'string' || !v.trim() || v.length > TEXT_MAX) bad(path, 'bad_text', `1 bis ${TEXT_MAX} Zeichen`); };
+        if (isObj(wrong)) for (const [k, v] of Object.entries(wrong)) {
+          if (!isObj(b.choice.options) || !Object.hasOwn(b.choice.options, k)) bad(`${p}.choice.wrong.${k}`, 'unknown_answer', `Antwort „${k}“ steht nicht in options`);
+          reply(v, `${p}.choice.wrong.${k}`);
+        } else if (wrong !== undefined) reply(wrong, `${p}.choice.wrong`);
         if (scene.agree === false) bad(`${p}.choice`, 'bad_choice', 'eine Entscheidung braucht eine Szene mit Zustimmung');
         if (scene.beats[i + 1] === undefined) bad(`${p}.choice`, 'bad_choice', 'nach einer Entscheidung folgt mindestens ein Abschnitt');
       }

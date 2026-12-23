@@ -41,10 +41,10 @@ const alles = {
       thread: { ich: null, du: null }, beacon: null, fade: { to: 'weiss', start: 3, time: 0.6 } },
     { say: 'ich', text: 'Was braucht dein Holz?', camera: { shot: 'schulter', from: 'wurzelwaechter', on: 'ich', side: 'links' }, gesture: { jorin: null }, hide: ['jorin'] },
     { when: { peaceful: true }, say: 'wurzelwaechter', text: 'Sagt mir: Was hilft einer Wurzel, die gerissen ist?', camera: { shot: 'nah', on: 'wurzelwaechter', side: 'links' },
-      choice: { chapter: 'altwald', step: 'waechter', options: { verbinden: 'Wieder verbinden', trennen: 'Ganz trennen' }, wrong: 'Dann stirbt sie. Denkt noch einmal nach.' } },
+      choice: { chapter: 'altwald', step: 'waechter', options: { verbinden: 'Wieder verbinden', trennen: 'Ganz trennen' }, wrong: { trennen: 'Dann stirbt sie. Denkt noch einmal nach.' } } },
     { camera: { shot: 'alle', on: ['ich', 'du', 'wurzelwaechter'], side: 'links' }, gesture: { wurzelwaechter: 'beruhigen', ich: 'hug', du: 'hug' },
       particles: { kind: 'blueten', at: [['ich', 'du'], [0, 0, 0]], radius: 4 }, props: { ballon: null, strom: null }, weather: { kind: 'sun' }, sky: null, time: 3 },
-    { text: 'Der Wald atmet auf.', camera: { shot: 'fahrt', from: ['waechter', [5, 3, 5]], to: ['waechter', [9, 5, 8]], look: ['waechter', [0, 1.5, 0]], time: 3 }, sound: { name: 'story.solve', gain: 0.8 } },
+    { text: 'Der Wald atmet auf.', camera: { shot: 'fahrt', from: ['waechter', [1, 3, 5]], to: ['waechter', [1, 6, 9]], look: ['waechter', [0, 1.5, 0]], time: 3 }, sound: { name: 'story.solve', gain: 0.8 } },
   ],
 };
 

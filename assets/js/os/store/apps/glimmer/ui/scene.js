@@ -64,8 +64,12 @@ style('glimmer-scene', `
   .glim-scene-text { font-size: 16.5px; min-height: 4.35em; }
 }
 @container (max-height: 460px) {
-  .glim-scene-dock { bottom: calc(6px + var(--sb)); gap: 4px; }
-  .glim .glim-scene-box { padding: 8px 12px; }
+  .glim-scene-dock { bottom: calc(6px + var(--sb)); gap: 5px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; width: min(810px, calc(100% - 16px - var(--sl) - var(--sr))); }
+  .glim-scene-choice { grid-column: 1 / -1; }
+  .glim-scene-row { grid-column: 2; grid-row: 1; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 4px; }
+  .glim-scene-row p { margin: 0; text-align: right; }
+  .glim .glim-scene-row button { min-height: 44px; padding: 4px 12px; }
+  .glim .glim-scene-box { padding: 7px 12px; min-height: 92px; box-sizing: border-box; align-content: start; }
   .glim-scene-face { width: 48px; height: 48px; }
   .glim-scene-text { font-size: 15.5px; line-height: 1.38; min-height: 2.76em; }
   .glim-scene-name { font-size: 15.5px; }
