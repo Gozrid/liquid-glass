@@ -20,7 +20,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **F · Dämmermoor** | zwei Szenen | B | offen |
 | **G · Finale** | sechs Szenen | B | offen |
 | **H · Feste** | vier Szenen | B | läuft |
-| **I · Nebengeschichten** | zwölf Szenen | B | offen |
+| **I · Nebengeschichten** | zwölf Szenen | B | läuft |
 | **J · Gesamtabnahme** | ein ganzer Durchlauf zu zweit | C bis I | offen |
 
 Gebaut wird in dieser Reihenfolge, also entlang der Geschichte. Nach B können C bis I auch gleichzeitig entstehen, weil jede Szene eine eigene Datei ist.
