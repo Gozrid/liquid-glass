@@ -240,13 +240,14 @@ function birds(prop, time) {
     const turnA = moving || sitting ? a : a + w * 1.1;
     const x = Math.cos(turnA) * d, z = Math.sin(turnA) * d, y = sitting ? 0 : (spread(i, 3) - 0.5) * r * 0.7 + 0.15 * Math.sin(time * 2 + i);
     const yaw = moving ? head + 0.1 * Math.sin(time + i) : sitting ? a : -turnA + Math.PI;
-    const flap = sitting ? 1.2 : 0.75 * Math.sin(time * 11 + i * 1.7);
+    const flap = 0.75 * Math.sin(time * 11 + i * 1.7);
     const root = chain(translate(prop.pos[0] + x, prop.pos[1] + y, prop.pos[2] + z), rotY(yaw), scale(s, s, s));
     const box = (m, size, color) => parts.push({ m: chain(root, m, scale(...size)), color, glow: 0 });
     box(translate(0, 0.08, 0), [0.13, 0.12, 0.3], c);
     box(translate(0, 0.15, -0.18), [0.11, 0.11, 0.11], shade(c, 1.15));
     box(translate(0, 0.14, -0.26), [0.04, 0.035, 0.08], [0.95, 0.7, 0.25]);
-    for (const sx of [-1, 1]) box(chain(translate(sx * 0.06, 0.11, 0), rotZ(sx * flap), translate(sx * 0.16, 0, 0.02)), [0.32, 0.025, 0.17], shade(c, sitting ? 0.9 : 0.8));
+    if (sitting) for (const sx of [-1, 1]) box(chain(translate(sx * 0.072, 0.09, 0.05), rotX(-0.12)), [0.024, 0.1, 0.27], shade(c, 0.78));          // Flügel angelegt
+    else for (const sx of [-1, 1]) box(chain(translate(sx * 0.06, 0.11, 0), rotZ(sx * flap), translate(sx * 0.16, 0, 0.02)), [0.32, 0.025, 0.17], shade(c, 0.8));
     box(translate(0, 0.08, 0.2), [0.1, 0.02, 0.14], shade(c, 0.75));
   }
   return parts;
