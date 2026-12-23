@@ -33,7 +33,7 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const listOf = (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
 const DEG = Math.PI / 180;
 const HOLD_FOREVER = 1e6;
-const PROP_KEEP = ['kind', 'size', 'mode', 'text', 'glow', 'count', 'radius', 'color', 'riders', 'turn', 'yaw'];
+const PROP_KEEP = ['kind', 'size', 'mode', 'text', 'glow', 'count', 'radius', 'color', 'riders', 'turn', 'yaw', 'tie'];
 /** Sekunden zum Lesen eines Texts in Szenen ohne Zustimmung. */
 export const readTime = (text) => Math.max(1.2, text.length * 0.035);
 
@@ -287,6 +287,7 @@ export function compileScene(scene, env) {
       blocks: Object.fromEntries(Object.entries(state.blocks).map(([id, s]) => [id, beat.builds[id] ? { from: beat.builds[id].to, to: beat.builds[id].to } : s])),
       props: Object.fromEntries(Object.entries(nowProps).map(([id, p]) => {
         const { motion: m, from, since, ...rest } = p;
+        if (Array.isArray(rest.glow)) rest.glow = rest.glow[1];
         if (p.kind === 'lichtstrom' && m) return [id, { ...rest, at: p.at, motion: { ...m, t0: m.t0 - T }, age0: (p.age0 ?? 0) + T - (since ?? 0) }];   // die Spur bleibt
         return [id, { ...rest, at: m ? m.to : p.at, age0: (p.age0 ?? 0) + T - (since ?? 0), spin0: (p.spin0 ?? 0) + (p.turn ?? 0) * T }];
       })),
@@ -308,6 +309,8 @@ export function compileScene(scene, env) {
 }
 
 const timeAt = (m, d) => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const k = (lo + hi) / 2; if (easeOf(m.ease, k) * m.path.length < d) lo = k; else hi = k; } return hi * m.time; };
+/** glow: [von, bis] gleitet über time des Gegenstands, sonst über den ganzen Abschnitt. */
+const glowAt = (beat, id, p, t) => { const o = beat.raw.props?.[id], t0 = o?.start ?? 0; return p.glow[0] + (p.glow[1] - p.glow[0]) * smooth((t - t0) / Math.max(0.01, o?.time ?? beat.motion)); };
 function orderCells(cells, order) {
   const list = cells.map((_, i) => i), mid = [0, 1, 2].map((a) => cells.reduce((s, c) => s + c.pos[a], 0) / Math.max(1, cells.length));
   const d = (i) => Math.hypot(...cells[i].pos.map((v, a) => v - mid[a]));
@@ -426,7 +429,7 @@ export function sceneAt(c, index, time, { aspect = 1.6, full = false } = {}) {
     if ((p.from ?? 0) > t) continue;
     const pos = c.propPos(p, t, at), m = p.motion, moving = !!m && t > m.t0 && t < m.t0 + m.time;
     const prev = moving ? c.propPos(p, Math.max(m.t0, t - 0.1), at) : pos;
-    props.push({ id, ...Object.fromEntries(Object.entries(p).filter(([key]) => PROP_KEEP.includes(key))), pos, age: (p.age0 ?? 0) + t - (p.since ?? 0), yaw: ((p.yaw ?? 0) + (p.spin0 ?? 0) + (p.turn ?? 0) * t) * DEG, vel: moving ? pos.map((v, i) => (v - prev[i]) / 0.1) : [0, 0, 0],
+    props.push({ id, ...Object.fromEntries(Object.entries(p).filter(([key]) => PROP_KEEP.includes(key))), ...(p.tie ? { tie: c.point(p.tie, at) } : {}), ...(Array.isArray(p.glow) ? { glow: glowAt(beat, id, p, t) } : {}), pos, age: (p.age0 ?? 0) + t - (p.since ?? 0), yaw: ((p.yaw ?? 0) + (p.spin0 ?? 0) + (p.turn ?? 0) * t) * DEG, vel: moving ? pos.map((v, i) => (v - prev[i]) / 0.1) : [0, 0, 0],
       ...(p.kind === 'lichtstrom' && m ? { pos: c.point(p.at, at), path: c.propPath(p, at).points, k: easeOf(m.ease, m.time > 0 ? (t - m.t0) / m.time : 1) } : {}) });
   }
   for (const p of beat.particles) {

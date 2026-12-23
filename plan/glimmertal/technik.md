@@ -1715,7 +1715,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 
 - **Fläche.** `mountScene(root, { onNext, onSkip, onChoose, onMenu })` zeigt, was `set(bild)` bekommt. Leertaste, Eingabe, Klick und Tippen führen weiter, X überspringt, 1 bis 4 wählen, Esc öffnet das Spielmenü. Auf dem Handy quer steht eine Entscheidung neben dem Text statt darüber, damit das Gesicht frei bleibt. HUD, Touch-Flächen und Namensschilder sind über `.glim-in-scene` ausgeblendet.
 - **Blockgruppen.** `blocks: { bruecke: { at: 'bruecke', cells: […], show: 'block.air' } }` zeigt die Zellen anders als die Welt, hier noch ohne Brücke. `show` gilt für alle, `[x, y, z, 'block.id']` für eine Zelle. Mit `only: 'block.plank'` zählen nur Zellen, in denen in der Welt gerade dieser Block steht. Was Spielerinnen dort selbst gebaut haben, bleibt so im Bild stehen. Weil die Szene **nach** dem Schritt spielt, steht in der Welt schon der neue Zustand. `build: { bruecke: { time: 3, order: 'mitte', sound: 'block.set' } }` geht Zelle für Zelle zum echten Block über, mit `to: 'block.id'` zu einem anderen. Reihenfolgen: `liste`, `zurueck`, `unten`, `oben`, `mitte`, `zugleich`. Die Versätze der Kapitel sind aus `content/places/*.js` importierbar (`ALTWALD_BRIDGE_OFFSETS`, `SPIEGELSEE_GATE_OFFSETS`, `DAEMMERMOOR_GATE_OFFSETS`), weitere stehen in `content/chapters/*.js`.
-- **Gegenstände.** `props: { name: { kind, at, to, via, start, time, ease, yaw, turn, size, mode, text, glow, count, radius, color, riders } }`. Der Name bleibt über Abschnitte gleich, spätere Angaben ergänzen ihn. `turn` dreht in Grad je Sekunde. Was schon in `props` der Szene steht, liegt seit einer Weile da: Ein Ballon mit `mode: 'liegen'` ist zusammengefallen. Erst im Abschnitt gesetzt, fällt er vor den Augen der beiden zusammen.
+- **Gegenstände.** `props: { name: { kind, at, to, via, start, time, ease, yaw, turn, size, mode, text, glow, count, radius, color, riders, tie } }`. Der Name bleibt über Abschnitte gleich, spätere Angaben ergänzen ihn. `turn` dreht in Grad je Sekunde. Was schon in `props` der Szene steht, liegt seit einer Weile da: Ein Ballon mit `mode: 'liegen'` ist zusammengefallen. Erst im Abschnitt gesetzt, fällt er vor den Augen der beiden zusammen. `tie: stelle` spannt eine Schnur vom Gegenstand dorthin (`null` löst sie), `glow: [von, bis]` lässt das Leuchten über `time` des Gegenstands gleiten, sonst über den ganzen Abschnitt.
 
 | `kind` | Besonderes |
 | --- | --- |
@@ -1723,13 +1723,20 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 | `kleinerballon` | Pims Ballon |
 | `gabe` | `mode`: Kennung der Gabe (`formstab`, `wasserform`, `steinruf`, `lichtsaat`, `freiform`), schwebt und leuchtet mit `glow` |
 | `glimmstein`, `glimmhaelfte` | `glow` 0 bis 2, Hälfte mit `mode: 'links'` oder `'rechts'` |
-| `brot`, `karte` | `karte` rollt sich auf, `mode: 'gerollt'` bleibt zu |
+| `brot`, `karte` | `karte` rollt sich auf, `mode: 'gerollt'` bleibt zu, `'oben'` entrollt ein zweites Blatt nach oben mit den Himmelsinseln |
 | `glocke` | `mode: 'laeuten'` |
-| `tafel` | `mode: 'stein'` für eine Steintafel |
+| `tafel` | `mode: 'stein'` für eine Steintafel, `'wand'` hängt ohne Pfosten an einer Wand |
 | `vogel`, `fisch` | `count`, `radius`, Vögel mit `mode: 'sitzen'`, Fische mit `mode: 'springen'` |
+| `drachen` | Drachen mit Schweif, `mode: 'liegen'` flach im Gras, mit `tie` an der Hand |
+| `angel` | Rute in Richtung `yaw`, `tie` ist der Schwimmer, `mode: 'zucken'` zieht `count`-mal |
+| `wagen` | Planwagen, Deichsel nach vorn (−z), die Räder drehen sich mit dem Weg. `glow` über 0 hängt eine Laterne an den Bug |
+| `schrift` | Zeile aus `count` Former-Zeichen, die nacheinander erscheinen, `mode`: `hell` oder `dunkel` |
+| `schale` | dampfende Suppe, `mode: 'leer'` |
+| `blume` | Beet aus `count` Ringelblumen im Umkreis `radius`, `glow` 0 bis 2 |
+| `biene` | Schwarm mit `count` und `radius`, `mode: 'traube'` hängt als Klumpen |
 | `lichtstrom` | läuft von `at` über `via` nach `to`, die Spur bleibt stehen |
 
-Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaetter`. Farben als `[r, g, b]` von 0 bis 255.
+Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaetter`, `nebel` (flache Schwaden). Farben als `[r, g, b]` von 0 bis 255.
 
 ### 17.7 · Stimmen und Klang
 

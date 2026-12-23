@@ -3,18 +3,21 @@
 // Rein: importiert nur die Matrixhelfer. Alles hängt nur von prop.age (Sekunden seit dem Auftreten) und den Feldern ab, kein Zufall:
 // Streuung kommt aus einer festen Streufunktion je Teil.
 //
-// SCENE_PROPS = [Name…]      ballon, kleinerballon, glimmstein, glimmhaelfte, brot, glocke, tafel, karte, vogel, fisch, lichtstrom, gabe
+// SCENE_PROPS = [Name…]      ballon, kleinerballon, glimmstein, glimmhaelfte, brot, glocke, tafel, karte, vogel, fisch, lichtstrom, gabe,
+//                            drachen, angel, wagen, schrift, schale, blume, biene
 // GIFTS = [Name…]            Arten einer Gabe (mode), wie die Freischaltungen: formstab, wasserform, steinruf, lichtsaat, freiform
-// PARTICLES = [Name…]        funken, staub, splitter, wolken, blueten, blasen, blaetter
+// PARTICLES = [Name…]        funken, staub, splitter, wolken, blueten, blasen, blaetter, nebel
 // sceneProp(kind) → boolean  gehört diese Art hierher ('teilchen' eingeschlossen)
 // sceneParts(prop, { time, eye }) → [{ m, color, glow, alpha?, add? }…]
-//   prop = { kind, pos, age, yaw (Bogenmaß), vel, size = 1, mode, count, radius, color, glow, life, path?, k? }
+//   prop = { kind, pos, age, yaw (Bogenmaß), vel, size = 1, mode, count, radius, color, glow, life, path?, k?, tie? }
+//   tie = [x, y, z]            Schnur vom Gegenstand zu dieser Stelle, bei der Angel von der Rutenspitze zum Schwimmer
 
 import { mul } from '../camera.js';
 
-export const SCENE_PROPS = Object.freeze(['ballon', 'kleinerballon', 'glimmstein', 'glimmhaelfte', 'brot', 'glocke', 'tafel', 'karte', 'vogel', 'fisch', 'lichtstrom', 'gabe']);
+export const SCENE_PROPS = Object.freeze(['ballon', 'kleinerballon', 'glimmstein', 'glimmhaelfte', 'brot', 'glocke', 'tafel', 'karte', 'vogel', 'fisch', 'lichtstrom', 'gabe',
+  'drachen', 'angel', 'wagen', 'schrift', 'schale', 'blume', 'biene']);
 export const GIFTS = Object.freeze(['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
-export const PARTICLES = Object.freeze(['funken', 'staub', 'splitter', 'wolken', 'blueten', 'blasen', 'blaetter']);
+export const PARTICLES = Object.freeze(['funken', 'staub', 'splitter', 'wolken', 'blueten', 'blasen', 'blaetter', 'nebel']);
 const KINDS = new Set([...SCENE_PROPS, 'teilchen']);
 export const sceneProp = (kind) => KINDS.has(kind);
 
@@ -209,9 +212,17 @@ function bell(prop, time) {
 }
 function board(prop) {
   const s = prop.size ?? 1, { parts, at, box } = kit(prop, chain(translate(...prop.pos), rotY(prop.yaw ?? 0), scale(s, s, s)));
-  for (const sx of [-1, 1]) box(at(sx * 0.62, 0.65, 0), [0.1, 1.3, 0.1], shade(WOOD, 0.8));
-  box(at(0, 1.05, 0), [1.5, 0.9, 0.09], WOOD);
-  box(at(0, 1.05, -0.05), [1.34, 0.74, 0.03], prop.mode === 'stein' ? [0.62, 0.64, 0.62] : [0.9, 0.82, 0.62]);
+  // 'wand': ohne Pfosten, hängt an einer Wand und dabei ein wenig schief
+  const hung = prop.mode === 'wand', tilt = hung ? rotZ(-0.075) : ident();
+  if (!hung) for (const sx of [-1, 1]) box(at(sx * 0.62, 0.65, 0), [0.1, 1.3, 0.1], shade(WOOD, 0.8));
+  box(at(0, 1.05, 0, tilt), [1.5, 0.9, 0.09], WOOD);
+  box(at(0, 1.05, -0.05, tilt), [1.34, 0.74, 0.03], prop.mode === 'stein' ? [0.62, 0.64, 0.62] : [0.9, 0.82, 0.62]);
+  if (hung) {
+    // eine Überschrift, zwei Zeilen und ganz unten zwei winzige Namen
+    for (const [y, w, h] of [[0.23, 0.86, 0.09], [0.06, 1.06, 0.04], [-0.05, 0.94, 0.04]]) box(at(0, 1.05, -0.07, tilt, translate(0, y, 0)), [w, h, 0.012], [0.32, 0.24, 0.16]);
+    for (const x of [0.44, 0.56]) box(at(0, 1.05, -0.07, tilt, translate(-x, -0.3, 0)), [0.085, 0.02, 0.012], [0.32, 0.24, 0.16]);
+    return parts;
+  }
   // Schriftzeilen aus festen Längen: lesbar als Schrift, nicht als Text
   for (let i = 0; i < 4; i += 1) box(at(-0.08 + 0.1 * spread(i, 3), 1.29 - i * 0.16, -0.07), [0.7 + 0.4 * spread(i, 1), 0.045, 0.012], [0.32, 0.24, 0.16]);
   return parts;
@@ -224,7 +235,154 @@ function chart(prop) {
   for (const sx of [-1, 1]) box(at((sx * w) / 2, 0, 0), [0.07, 0.8, 0.07], shade(paper, 0.8));
   if (open > 0.5) {
     for (const [x, y, sx, sy, c] of [[-0.24, 0.1, 0.3, 0.2, [0.5, 0.66, 0.4]], [0.16, 0.14, 0.24, 0.26, [0.6, 0.62, 0.64]], [0.02, -0.14, 0.34, 0.14, [0.42, 0.62, 0.78]], [-0.28, -0.18, 0.18, 0.12, [0.72, 0.56, 0.4]]]) box(at(x * open, y, -0.014), [sx * open, sy, 0.01], c);
+    if (prop.mode === 'oben') {
+      // ein zweites Blatt entrollt sich nach oben: drei Inseln über Wolken und ein winziger Ballon
+      const up = smooth(((prop.age ?? 9) - 0.3) / 1.6), h = 0.62 * up, y0 = 0.37;
+      box(at(0, y0 + h / 2, -0.004), [w * 0.98, h, 0.02], shade(paper, 1.04));
+      box(at(0, y0 + h, 0), [w * 1.03, 0.07, 0.07], shade(paper, 0.8));
+      for (const [x, y, sx, sy, c] of [[-0.3, 0.12, 0.26, 0.05, WHITE], [0.24, 0.1, 0.34, 0.05, WHITE], [-0.26, 0.26, 0.2, 0.08, [0.62, 0.52, 0.8]], [0.02, 0.38, 0.2, 0.08, [0.62, 0.52, 0.8]], [0.32, 0.47, 0.18, 0.09, [0.9, 0.72, 0.34]]]) if (y < h - 0.04) box(at(x, y0 + y, -0.018), [sx, sy, 0.01], c);
+      if (up >= 1) { box(at(-0.1, y0 + 0.23, -0.024), [0.07, 0.075, 0.012], RED); box(at(-0.1, y0 + 0.175, -0.024), [0.035, 0.025, 0.012], WICKER); }
+    }
     for (let i = 0; i < 7; i += 1) box(at((-0.34 + i * 0.11) * open, -0.24 + 0.055 * i + 0.03 * Math.sin(i * 2), -0.022), [0.045, 0.018, 0.01], [0.75, 0.25, 0.2]);
+  }
+  return parts;
+}
+
+/** Schnur von a nach b, sag: Durchhang in Blöcken. */
+function cord(parts, a, b, { sag = 0, width = 0.022, color = [0.94, 0.91, 0.82] } = {}) {
+  const n = sag > 0.02 ? 10 : 4, at = (k) => { const p = mix(a, b, k); p[1] -= sag * 4 * k * (1 - k); return p; };
+  for (let i = 0; i < n; i += 1) {
+    const p = at(i / n), q = at((i + 1) / n), d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d);
+    if (l > 0.001) parts.push({ m: chain(translate(...mix(p, q, 0.5)), rotY(Math.atan2(-d[0], -d[2])), rotX(Math.asin(clamp(d[1] / l, -1, 1))), scale(width, width, l * 1.02)), color, glow: 0.25 });
+  }
+}
+/** Drachen aus vier Stoffflicken mit Schweif, bunt wie der Ballon. mode 'liegen': steckt flach im Gras. */
+function kite(prop, time) {
+  const s = prop.size ?? 1, down = prop.mode === 'liegen', main = colorOf(prop, RED), sway = down ? 0 : 0.16 * Math.sin(time * 1.9) + 0.07 * Math.sin(time * 4.3);
+  const { parts, at, box } = kit(prop, chain(translate(...prop.pos), rotY((prop.yaw ?? 0) + sway * 0.5), rotX(down ? -1.42 : 0.5 + 0.08 * Math.sin(time * 2.7)), rotZ(sway), scale(s, s, s)));
+  const quarter = Math.PI / 4;
+  for (const [x, y, c] of [[0, 0.33, main], [-0.33, 0, CREAM], [0.33, 0, CREAM], [0, -0.33, main]]) box(at(x, y, 0, rotZ(quarter)), [0.455, 0.455, 0.03], c);
+  box(at(0, 0, 0.03), [0.035, 1.34, 0.03], WOOD); box(at(0, 0, 0.035), [1.34, 0.035, 0.03], WOOD);
+  box(at(0, 0, -0.022, rotZ(quarter)), [0.2, 0.2, 0.02], GOLD);
+  let [x, y] = [0, -0.66];
+  for (let i = 0; i < 7; i += 1) {                                            // Schweif mit Schleifen
+    const bend = down ? 0.5 * Math.sin(i * 1.7) : 0.42 * Math.sin(time * 5.2 - i * 0.85) * (0.4 + i * 0.12), nx = x + 0.24 * Math.sin(bend), ny = y - 0.24 * Math.cos(bend);
+    box(at((x + nx) / 2, (y + ny) / 2, 0, rotZ(bend)), [0.025, 0.25, 0.02], ROPE);
+    for (const side of [-1, 1]) box(at(nx, ny, 0, rotZ(bend + side * 0.5), translate(side * 0.08, 0, 0)), [0.13, 0.07, 0.02], i % 2 ? main : GOLD);
+    [x, y] = [nx, ny];
+  }
+  if (prop.tie) cord(parts, prop.pos, prop.tie, { sag: down ? 0.1 : 0.05 * Math.hypot(...prop.pos.map((v, i) => v - prop.tie[i])) });
+  return parts;
+}
+/** Angel: Griff bei pos, die Rute zeigt nach yaw. mode 'zucken' zieht die Schnur count-mal (Vorgabe einmal) nach unten. */
+function rod(prop, time) {
+  const s = prop.size ?? 1, age = prop.age ?? 0, times = prop.mode === 'zucken' ? clamp(Math.round(prop.count ?? 1), 1, 6) : 0;
+  let pull = 0;
+  for (let i = 0; i < times; i += 1) { const k = (age - i * 0.75) / 0.42; if (k > 0 && k < 1) pull = Math.sin(Math.PI * k); }
+  const root = chain(translate(...prop.pos), rotY(prop.yaw ?? 0), rotX(0.62), scale(s, s, s)), { parts, box } = kit(prop, root);
+  let m = root;
+  for (const [l, w, c] of [[0.5, 0.07, shade(WOOD, 0.7)], [0.8, 0.05, WOOD], [0.8, 0.036, shade(WOOD, 1.2)], [0.7, 0.024, shade(WOOD, 1.4)]]) {
+    box(chain(m, translate(0, 0, -l / 2)), [w, w, l], c);
+    m = chain(m, translate(0, 0, -l), rotX(-0.09 - 0.2 * pull));                // die Spitze biegt sich
+  }
+  const tip = [m[12], m[13], m[14]], rest = prop.tie ?? [tip[0], tip[1] - 2, tip[2]], float = [rest[0], rest[1] + 0.02 * Math.sin(time * 1.4) - 0.16 * pull, rest[2]];
+  cord(parts, tip, float, { width: 0.014, sag: 0.12 * (1 - pull) });
+  parts.push({ m: chain(translate(...float), scale(0.1, 0.12, 0.1)), color: RED, glow: 0.2 }, { m: chain(translate(float[0], float[1] + 0.09, float[2]), scale(0.07, 0.07, 0.07)), color: WHITE, glow: 0.3 });
+  for (let i = 0; i < times; i += 1) {                                          // Ringe auf dem Wasser
+    const k = (age - i * 0.75 - 0.15) / 1.6;
+    if (k > 0 && k < 1) for (let j = 0; j < 12; j += 1) { const a = (j / 12) * TAU, r = 0.15 + 0.9 * k; parts.push({ m: chain(translate(rest[0] + Math.cos(a) * r, rest[1] - 0.05, rest[2] + Math.sin(a) * r), rotY(-a), scale(0.03, 0.012, 0.52 * r)), color: [0.8, 0.94, 1], glow: 0.6, alpha: 0.6 * (1 - k) }); }
+  }
+  return parts;
+}
+/** Planwagen eines Händlers, Deichsel nach vorn (−z). glow über 0 hängt eine Laterne an den Bug. Die Räder drehen sich mit dem Weg. */
+function cart(prop, time) {
+  const s = prop.size ?? 1, yaw = prop.yaw ?? 0, moving = Math.hypot(...(prop.vel ?? [0, 0, 0])) > 0.05, way = prop.pos[0] * -Math.sin(yaw) + prop.pos[2] * -Math.cos(yaw);
+  const jolt = 0.018 * Math.sin(way * 5.1), { parts, at, box } = kit(prop, chain(translate(prop.pos[0], prop.pos[1] + Math.abs(jolt), prop.pos[2]), rotY(yaw), rotZ(jolt), scale(s, s, s)));
+  const cloth = colorOf(prop, [0.36, 0.52, 0.44]);
+  box(at(0, 0.62, 0), [1.24, 0.12, 2.1], shade(WOOD, 0.8));
+  for (const sx of [-1, 1]) { box(at(sx * 0.62, 0.86, 0), [0.08, 0.4, 2.1], WOOD); box(at(sx * 0.645, 0.9, 0), [0.05, 0.08, 2.14], shade(WOOD, 0.65)); }
+  for (const sz of [-1, 1]) box(at(0, 0.86, sz * 1.02), [1.24, 0.4, 0.08], shade(WOOD, 0.9));
+  // Plane in Streifen über drei Bögen
+  for (let i = 0; i < 6; i += 1) {
+    const c = i % 2 ? CREAM : cloth, z = -0.86 + i * 0.344;
+    for (const [x, y, r, w] of [[-0.62, 1.32, 0.12, 0.6], [-0.42, 1.78, 0.85, 0.5], [0, 1.95, Math.PI / 2, 0.62], [0.42, 1.78, -0.85, 0.5], [0.62, 1.32, -0.12, 0.6]]) box(at(x, y, z, rotZ(-r)), [0.05, w, 0.35], c);
+  }
+  // Ladung: zwei Kisten und ein Honigglas hinten, Töpfe schaukeln an der Seite
+  box(at(-0.25, 1, 0.55), [0.55, 0.5, 0.6], shade(WICKER, 0.9)); box(at(0.3, 0.95, 0.1), [0.45, 0.4, 0.5], shade(WICKER, 0.75)); box(at(0.26, 1, 0.78), [0.2, 0.26, 0.2], [0.95, 0.66, 0.2], { glow: 0.15 });
+  for (let i = 0; i < 3; i += 1) box(at(0.7, 0.72, -0.5 + i * 0.5, rotX((moving ? 0.3 : 0.05) * Math.sin(time * 6 + i * 2)), translate(0, -0.14, 0)), [0.13, 0.17, 0.17], [[0.72, 0.42, 0.26], [0.5, 0.52, 0.56], [0.72, 0.42, 0.26]][i]);
+  // Räder mit Speichen
+  for (const [z, r] of [[-0.6, 0.4], [0.62, 0.46]]) for (const sx of [-1, 1]) {
+    const hub = at(sx * 0.78, r / 1, z, rotX(-way / (r * s)));
+    for (let k = 0; k < 4; k += 1) box(chain(hub, rotX((k * Math.PI) / 4)), [0.07, r * 1.9, 0.07], shade(WOOD, 0.75));
+    for (let k = 0; k < 8; k += 1) box(chain(hub, rotX((k * Math.PI) / 4), translate(0, r * 0.93, 0)), [0.1, 0.09, r * 0.8], shade(WOOD, 0.55));
+    box(hub, [0.16, 0.15, 0.15], [0.45, 0.46, 0.5]);
+  }
+  for (const sx of [-1, 1]) box(at(sx * 0.36, 0.74, -1.62, rotX(0.12)), [0.07, 0.07, 1.35], WOOD);
+  box(at(0, 0.82, -2.24), [0.8, 0.07, 0.07], shade(WOOD, 0.8));
+  box(at(0.5, 1.75, -1.1), [0.06, 0.9, 0.06], shade(WOOD, 0.7)); box(at(0.5, 2.18, -1.28), [0.06, 0.06, 0.42], shade(WOOD, 0.7));
+  if ((prop.glow ?? 0) > 0) {
+    const hang = at(0.5, 2.16, -1.44, rotX((moving ? 0.22 : 0.05) * Math.sin(time * 3.4)), rotZ(0.06 * Math.sin(time * 2.3)));
+    box(chain(hang, translate(0, -0.08, 0)), [0.02, 0.16, 0.02], ROPE);
+    box(chain(hang, translate(0, -0.32, 0)), [0.24, 0.28, 0.24], [1, 0.84, 0.45], { glow: 1 });
+    for (const y of [-0.16, -0.48]) box(chain(hang, translate(0, y, 0)), [0.3, 0.05, 0.3], [0.3, 0.26, 0.22]);
+    for (const [w, a] of [[0.6, 0.16], [1.1, 0.07]]) box(chain(hang, translate(0, -0.32, 0), rotY(0.6)), [w, w, w], HALO, { glow: 1, alpha: a * Math.min(1.5, prop.glow), add: true });
+  }
+  return parts;
+}
+/** Schriftzeile der Former: count Zeichen, eines nach dem anderen. mode 'hell' leuchtet, 'dunkel' steht als Schatten in einem hellen Band. */
+function script(prop, time) {
+  const s = prop.size ?? 1, n = clamp(Math.round(prop.count ?? 12), 1, 60), dark = prop.mode === 'dunkel', g = prop.glow ?? 1, c = colorOf(prop, GOLD), age = prop.age ?? 9;
+  const { parts, at, box } = kit(prop, chain(translate(...prop.pos), rotY(prop.yaw ?? 0), scale(s, s, s))), pitch = 0.62, left = ((n - 1) * pitch) / 2;
+  for (let i = 0; i < n; i += 1) {
+    const k = smooth((age - i * 0.13) / 0.5), q = i + (dark ? 91 : 7), x = left - i * pitch, y = 0.03 * Math.sin(time * 1.3 + i * 0.7);   // von vorn (−z) gelesen läuft die Zeile nach rechts
+    if (k <= 0) continue;
+    if (dark) { box(at(x, y, 0.05), [pitch * 1.02, 1.16 * k, 0.02], c, { glow: 1, alpha: 0.6 * g * k, add: true }); box(at(x, y, 0.09), [pitch * 1.02, 1.9 * k, 0.02], c, { glow: 1, alpha: 0.13 * g * k, add: true }); }
+    const stroke = (sx, sy, w, h, r = 0) => {
+      box(at(x + sx, y + sy, 0, rotZ(r)), [w * k, h * k, 0.05], dark ? [0.07, 0.06, 0.1] : WHITE, dark ? {} : { glow: 1 });
+      if (!dark) box(at(x + sx, y + sy, 0.02, rotZ(r)), [w * k + 0.12, h * k + 0.12, 0.03], c, { glow: 1, alpha: 0.32 * g * k, add: true });
+    };
+    // Zeichen aus Stab, Winkel und Punkt: vier Bauarten, dazu feste Streuung
+    const kind = Math.floor(spread(q, 1) * 4), side = spread(q, 2) > 0.5 ? 1 : -1;
+    if (kind !== 1) stroke(-0.08 * side, 0, 0.075, 0.8);
+    if (kind === 0) { stroke(0.07 * side, 0.2, 0.3, 0.07, 0.6 * side); stroke(0.07 * side, -0.14, 0.3, 0.07, -0.6 * side); }
+    if (kind === 1) { stroke(0, 0.3, 0.4, 0.075); stroke(0, -0.3, 0.4, 0.075); stroke(0.03 * side, 0, 0.075, 0.6, 0.45 * side); }
+    if (kind === 2) { stroke(0.08 * side, 0.32, 0.26, 0.07); stroke(0.14 * side, -0.12, 0.1, 0.1); }
+    if (kind === 3) { stroke(0.12 * side, 0, 0.07, 0.42); stroke(0.03 * side, 0.21, 0.24, 0.07); stroke(0.03 * side, -0.21, 0.24, 0.07); }
+  }
+  return parts;
+}
+/** Schale mit Löffel. mode 'leer', sonst dampfende Suppe in color. */
+function bowl(prop, time) {
+  const s = prop.size ?? 1, { parts, at, box } = kit(prop, chain(translate(...prop.pos), rotY(prop.yaw ?? 0), scale(s, s, s))), clay = [0.72, 0.5, 0.34], empty = prop.mode === 'leer';
+  for (const turnBy of [0, Math.PI / 4]) { box(at(0, 0.04, 0, rotY(turnBy)), [0.2, 0.07, 0.2], shade(clay, 0.8)); box(at(0, 0.12, 0, rotY(turnBy)), [0.34, 0.1, 0.34], clay); box(at(0, 0.18, 0, rotY(turnBy)), [0.39, 0.03, 0.39], shade(clay, 1.2)); box(at(0, 0.197, 0, rotY(turnBy)), [0.32, 0.01, 0.32], empty ? shade(clay, 0.62) : colorOf(prop, [0.72, 0.16, 0.22])); }
+  box(at(0.14, 0.27, 0.05, rotZ(-0.9)), [0.03, 0.34, 0.05], shade(WOOD, 1.3));
+  if (!empty) for (let i = 0; i < 3; i += 1) { const u = frac(time * 0.35 + i / 3); box(at(0.06 * Math.sin(time * 1.4 + i * 2), 0.28 + u * 0.6, 0.05 * Math.cos(time + i), rotY(i + time * 0.4)), [0.06 + 0.12 * u, 0.09, 0.06 + 0.12 * u], WHITE, { alpha: 0.26 * Math.sin(Math.PI * u) }); }
+  return parts;
+}
+/** Beet aus count Ringelblumen im Umkreis radius. glow 0 bis 2: Die Blüten leuchten und öffnen sich weiter. */
+function flowers(prop, time) {
+  const n = clamp(Math.round(prop.count ?? 5), 1, 60), r = prop.radius ?? 0.8, s = prop.size ?? 1, g = clamp(prop.glow ?? 0, 0, 2), c = colorOf(prop, [1, 0.62, 0.16]), leaf = [0.36, 0.6, 0.3];
+  const { parts, at, box } = kit(prop, chain(translate(...prop.pos), rotY(prop.yaw ?? 0)));
+  for (let i = 0; i < n; i += 1) {
+    const a = i * 2.39996, d = n > 1 ? r * Math.sqrt((i + 0.5) / n) : 0, h = (0.42 + 0.3 * spread(i, 3)) * s, sway = 0.07 * Math.sin(time * 1.2 + i * 1.9), open = (0.2 + 0.075 * Math.min(1.4, g) + 0.05 * spread(i, 4)) * s;
+    const stem = at(Math.cos(a) * d, 0, Math.sin(a) * d, rotZ(sway), rotX(sway * 0.6)), top = chain(stem, translate(0, h, 0), rotY(i), rotX(-0.25));
+    box(chain(stem, translate(0, h / 2, 0)), [0.045 * s, h, 0.045 * s], leaf, { glow: 0.2 * g });
+    for (const side of [-1, 1]) box(chain(stem, translate(0, h * 0.4, 0), rotY(i * 1.3), rotZ(side * 0.6), translate(side * 0.1 * s, 0, 0)), [0.2 * s, 0.025, 0.09 * s], leaf, { glow: 0.15 * g });
+    for (let k = 0; k < 4; k += 1) box(chain(top, rotY((k * Math.PI) / 4)), [open * 1.9, 0.06 * s, open * 0.62], shade(c, 0.85 + 0.12 * (k % 2)), { glow: Math.min(1, 0.12 + 0.6 * g) });
+    box(chain(top, translate(0, 0.045 * s, 0), rotY(0.4)), [open * 0.85, 0.06 * s, open * 0.85], shade(c, 1.12), { glow: Math.min(1, 0.2 + 0.7 * g) });
+    if (g > 0.05) for (const [w, al] of [[2.6, 0.13], [4.6, 0.05]]) box(chain(top, rotX(0.5), rotY(0.5 + time * 0.1)), [open * w, open * w, open * w], c, { glow: 1, alpha: al * g, add: true });
+  }
+  return parts;
+}
+/** Bienenschwarm. mode 'traube': hängt dicht als Klumpen. Unterwegs zieht er sich in die Länge. */
+function bees(prop, time) {
+  const n = clamp(Math.round(prop.count ?? 24), 1, 120), s = prop.size ?? 1, cluster = prop.mode === 'traube', r = prop.radius ?? (cluster ? 0.26 : 0.9), v = prop.vel ?? [0, 0, 0], parts = [];
+  for (let i = 0; i < n; i += 1) {
+    const h = (k) => spread(i, k), a = h(1) * TAU, up = h(2) * 2 - 1, flat = Math.sqrt(1 - up * up), d = r * Math.cbrt(h(3)), buzz = cluster ? 0.02 : 0.16 * Math.min(1, r * 2), late = cluster ? 0 : 0.9 * h(6);
+    const w = 1.6 + 2.2 * h(4), x = Math.cos(a) * flat * d + buzz * Math.sin(time * w * 2.1 + i) - v[0] * late, y = up * d * (cluster ? 1.5 : 0.7) + buzz * Math.sin(time * w * 2.7 + i * 2) - v[1] * late, z = Math.sin(a) * flat * d + buzz * Math.cos(time * w * 1.9 + i * 3) - v[2] * late;
+    const m = chain(translate(prop.pos[0] + x, prop.pos[1] + y, prop.pos[2] + z), rotY(a + time * (cluster ? 0.1 : w * 0.6)), scale(s, s, s));
+    parts.push({ m: chain(m, scale(0.06, 0.055, 0.1)), color: [0.96, 0.7, 0.16], glow: 0.25 }, { m: chain(m, translate(0, 0, 0.012), scale(0.063, 0.058, 0.026)), color: [0.2, 0.14, 0.09], glow: 0 });
+    if (!cluster || i % 3 === 0) parts.push({ m: chain(m, translate(0, 0.045, 0), rotZ(0.5 * Math.sin(time * 38 + i)), scale(0.16, 0.008, 0.05)), color: WHITE, glow: 0.4, alpha: 0.55 });
   }
   return parts;
 }
@@ -295,17 +453,17 @@ function stream(prop, time) {
 // Jede Art: n Teile, Umkreis r, Lebensdauer L und Ort je Teil aus Alter und Streuung. Dauer prop.life: danach entstehen keine neuen.
 function particles(prop, time) {
   const kind = prop.mode, age = prop.age ?? 0, life = prop.life ?? 1e6, parts = [], size = prop.size ?? 1;
-  const P = { funken: [28, 1.2, 2.2], staub: [18, 1.4, 1.8], splitter: [22, 0.3, 1.5], wolken: [14, 7, 14], blueten: [30, 4, 5], blasen: [20, 1, 2.6], blaetter: [24, 4, 4.5] }[kind];
+  const P = { funken: [28, 1.2, 2.2], staub: [18, 1.4, 1.8], splitter: [22, 0.3, 1.5], wolken: [14, 7, 14], blueten: [30, 4, 5], blasen: [20, 1, 2.6], blaetter: [24, 4, 4.5], nebel: [26, 9, 16] }[kind];
   if (!P) return parts;
   const n = clamp(Math.round(prop.count ?? P[0]), 1, 200), r = prop.radius ?? P[1], L = P[2];
   const once = kind === 'splitter' || (kind === 'staub' && life < 1.2);
   for (let i = 0; i < n; i += 1) {
     const s = (k) => spread(i, k), born = once ? 0 : s(0) * L;
     let t = once ? age : age - born;                                       // Alter dieses Teils
-    if (kind === 'wolken') t = age + born;                                 // Wolken sind von Anfang an da
+    if (kind === 'wolken' || kind === 'nebel') t = age + born;             // Wolken und Nebel sind von Anfang an da
     if (t < 0) continue;
     const round = once ? 0 : Math.floor(t / L);
-    if (once ? t > L : kind !== 'wolken' && born + round * L > life) continue;
+    if (once ? t > L : kind !== 'wolken' && kind !== 'nebel' && born + round * L > life) continue;
     const u = once ? t / L : frac(t / L), q = i + round * 57, h = (k) => spread(q, k);
     const a = h(1) * TAU, d = r * Math.sqrt(h(2)), x = Math.cos(a) * d, z = Math.sin(a) * d, soft = Math.sin(Math.PI * Math.min(1, u * 1.02));
     const put = (px, py, pz, sz, color, more = {}, ...turns) => parts.push({ m: chain(translate(prop.pos[0] + px, prop.pos[1] + py, prop.pos[2] + pz), ...turns, scale(...(Array.isArray(sz) ? sz : [sz, sz, sz]))), color, glow: 0, ...more });
@@ -323,6 +481,10 @@ function particles(prop, time) {
     } else if (kind === 'wolken') {
       const c = colorOf(prop, [0.98, 0.98, 1]), drift = (u - 0.5) * r * 0.8, w = size * (1.5 + 2.4 * h(4));
       for (const [ox, oy, k] of [[0, 0, 1], [w * 0.5, -0.12 * w, 0.62], [-w * 0.52, -0.1 * w, 0.7], [0.1 * w, 0.22 * w, 0.55]]) put(x + drift + ox, (h(3) - 0.5) * r * 0.35 + oy, z + ox * 0.2, [w * k, w * 0.4 * k, w * 0.66 * k], c, { alpha: 0.72 * Math.min(1, soft * 2.2), glow: 0.25 });
+    } else if (kind === 'nebel') {
+      // flache Schwaden knapp über dem Boden, viele dünne Lagen statt weniger dichter Klötze
+      const w = size * (2.6 + 3 * h(4)), drift = (u - 0.5) * r * 0.5, y = 0.15 + 1.1 * h(3) * h(5) * size;
+      for (const [ox, oz, k, a] of [[0, 0, 1, 0.1], [0.3, 0.12, 0.72, 0.1], [-0.24, -0.1, 0.5, 0.11]]) put(x + drift + ox * w, y + 0.1 * k, z + oz * w, [w * k, 0.16 * size + 0.1 * k, w * 0.6 * k], colorOf(prop, [0.8, 0.86, 0.92]), { alpha: a * Math.min(1, soft * 1.8), glow: 0.12 }, rotY(0.5 * (h(6) - 0.5)));
     } else if (kind === 'blueten' || kind === 'blaetter') {
       const pal = kind === 'blueten' ? [[1, 0.78, 0.86], [1, 0.9, 0.93], [0.98, 0.66, 0.78]] : [[0.86, 0.52, 0.2], [0.8, 0.36, 0.18], [0.9, 0.72, 0.3]];
       const c = prop.color ? colorOf(prop, pal[0]) : pal[i % 3], fall = r * 1.1 + 1.5;
@@ -337,6 +499,11 @@ function particles(prop, time) {
 
 export function sceneParts(prop, { time = 0 } = {}) {
   if (!prop || !Array.isArray(prop.pos) || !prop.pos.every(Number.isFinite)) return [];
+  const parts = shapeOf(prop, time);
+  if (prop.tie && !['drachen', 'angel'].includes(prop.kind)) cord(parts, prop.pos, prop.tie, { sag: 0.04 });     // die beiden führen ihre Schnur selbst
+  return parts;
+}
+function shapeOf(prop, time) {
   switch (prop.kind) {
     case 'ballon': return balloon(prop, time);
     case 'kleinerballon': return toyBalloon(prop, time);
@@ -350,6 +517,13 @@ export function sceneParts(prop, { time = 0 } = {}) {
     case 'vogel': return birds(prop, time);
     case 'fisch': return fishes(prop, time);
     case 'lichtstrom': return stream(prop, time);
+    case 'drachen': return kite(prop, time);
+    case 'angel': return rod(prop, time);
+    case 'wagen': return cart(prop, time);
+    case 'schrift': return script(prop, time);
+    case 'schale': return bowl(prop, time);
+    case 'blume': return flowers(prop, time);
+    case 'biene': return bees(prop, time);
     case 'teilchen': return particles(prop, time);
     default: return [];
   }
