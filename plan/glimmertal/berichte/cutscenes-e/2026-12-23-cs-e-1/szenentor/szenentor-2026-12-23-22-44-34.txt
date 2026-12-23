@@ -1,0 +1,63 @@
+OK   kammgebirge.tiefmine · beginnt auf beiden Geräten von selbst — ""
+OK   kammgebirge.tiefmine · HUD ist ausgeblendet
+OK   kammgebirge.tiefmine · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   kammgebirge.tiefmine · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5,6,7],"B":[0,1,2,3,4,5,6,7]}
+OK   kammgebirge.tiefmine · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   kammgebirge.tiefmine · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36961,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"gespielt"}}
+OK   kammgebirge.tiefmine · beide kommen ins Spiel zurück
+OK   kammgebirge.tiefmine · Uhr läuft wieder, HUD ist da — 36991,36991 → 37009,37009
+OK   kammgebirge.tiefmine · Kapitel läuft weiter: beide zeigen denselben Schritt — erzader
+OK   kammgebirge.tiefmine · beide Geräte tragen denselben Stand
+OK   kammgebirge.tiefmine · Wiedersehen: beginnt aus dem Tagebuch
+OK   kammgebirge.tiefmine · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   kammgebirge.tiefmine · Wiedersehen: endet und ändert nichts
+OK   kammgebirge.tiefmine · beginnt ein zweites Mal für das Überspringen
+OK   kammgebirge.tiefmine · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   kammgebirge.tiefmine · Überspringen: lässt sich zurücknehmen
+OK   kammgebirge.tiefmine · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   kammgebirge.tiefmine · am Ende tragen beide denselben Stand
+     kammgebirge.tiefmine: 71 s, 32 Bilder, Bögen in .lokal/szenen/2026-12-23-22-44-34/kammgebirge.tiefmine
+OK   kammgebirge.gatter · beginnt auf beiden Geräten von selbst — ""
+OK   kammgebirge.gatter · HUD ist ausgeblendet
+OK   kammgebirge.gatter · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   kammgebirge.gatter · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]}
+OK   kammgebirge.gatter · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   kammgebirge.gatter · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36961,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"gespielt"}}
+OK   kammgebirge.gatter · beide kommen ins Spiel zurück
+OK   kammgebirge.gatter · Uhr läuft wieder, HUD ist da — 36991,36991 → 37009,37009
+OK   kammgebirge.gatter · Kapitel läuft weiter: beide zeigen denselben Schritt — waechter
+OK   kammgebirge.gatter · beide Geräte tragen denselben Stand
+OK   kammgebirge.gatter · Wiedersehen: beginnt aus dem Tagebuch
+OK   kammgebirge.gatter · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   kammgebirge.gatter · Wiedersehen: endet und ändert nichts
+OK   kammgebirge.gatter · beginnt ein zweites Mal für das Überspringen
+OK   kammgebirge.gatter · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   kammgebirge.gatter · Überspringen: lässt sich zurücknehmen
+OK   kammgebirge.gatter · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   kammgebirge.gatter · am Ende tragen beide denselben Stand
+     kammgebirge.gatter: 45 s, 24 Bilder, Bögen in .lokal/szenen/2026-12-23-22-44-34/kammgebirge.gatter
+OK   kammgebirge.herz · beginnt auf beiden Geräten von selbst — ""
+OK   kammgebirge.herz · HUD ist ausgeblendet
+OK   kammgebirge.herz · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   kammgebirge.herz · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5,6],"B":[0,1,2,3,4,5,6]}
+OK   kammgebirge.herz · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   kammgebirge.herz · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36961,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"gespielt"}}
+OK   kammgebirge.herz · beide kommen ins Spiel zurück
+OK   kammgebirge.herz · Uhr läuft wieder, HUD ist da — 36991,36991 → 37009,37009
+OK   kammgebirge.herz · Kapitel läuft weiter: beide zeigen denselben Schritt — gabe
+OK   kammgebirge.herz · beide Geräte tragen denselben Stand
+OK   kammgebirge.herz · Wiedersehen: beginnt aus dem Tagebuch
+OK   kammgebirge.herz · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   kammgebirge.herz · Wiedersehen: endet und ändert nichts
+OK   kammgebirge.herz · beginnt ein zweites Mal für das Überspringen
+OK   kammgebirge.herz · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   kammgebirge.herz · Überspringen: lässt sich zurücknehmen
+OK   kammgebirge.herz · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   kammgebirge.herz · am Ende tragen beide denselben Stand
+     kammgebirge.herz: 60 s, 28 Bilder, Bögen in .lokal/szenen/2026-12-23-22-44-34/kammgebirge.herz
+Konsole: nichts Unerwartetes
+== 54 bestanden, 0 fehlgeschlagen
+     Dauer 182 s

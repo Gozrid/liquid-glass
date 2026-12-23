@@ -1787,7 +1787,7 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 | --- | --- | --- |
 | Reine Prüfung | `node plan/glimmertal/tests/szenen/pruefen.mjs <id>… \| alle \| probe` | Format, Anker, Wege, Auslöser und Bild in vier Formaten, wenige Sekunden je Szene |
 | Werkstatt | `/plan/glimmertal/werkstatt/index.html` am Server der Arbeitskopie | ansehen, spulen, Kamera übernehmen |
-| Szenentor | `sperre.py node plan/glimmertal/tests/browser/szene.mjs <id>… \| alle \| probe [--bericht <ordner>] [--kurz]` | echte Partie mit zwei Profilen, Bilderbögen in vier Formaten |
+| Szenentor | `sperre.py node plan/glimmertal/tests/browser/szene.mjs <id>… \| alle \| probe [--bericht <ordner>] [--kurz] [--gefahren]` | echte Partie mit zwei Profilen, Bilderbögen in vier Formaten |
 | Systemtor | `browser/cs-system.mjs` | Blende, Uhr, Abbruch, Gastgeberwechsel, alte Welten, Bildrate |
 | Werkstatttor | `browser/cs-werkstatt.mjs` | Bedienung der Werkstatt |
 | Prologtor | `browser/cs-prolog.mjs` | neue Welt über das Startmenü, ganzer Prolog mit allen Szenen, Umarmung stört nicht |
