@@ -1721,7 +1721,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 | --- | --- |
 | `ballon` | `mode`: `fliegen` (Vorgabe), `trudeln`, `liegen`. `riders: ['ich', 'du']` stellt beide in den Korb. Danach mit `riders: []` oder ohne den Ballon stehen sie, wo er war: mit `show: { ich: stelle }` neu hinstellen. |
 | `kleinerballon` | Pims Ballon |
-| `gabe` | `mode`: Kennung der Gabe (`formstab`, `wasserform`, `steinruf`, `lichtsaat`, `freies-formen`), schwebt und leuchtet mit `glow` |
+| `gabe` | `mode`: Kennung der Gabe (`formstab`, `wasserform`, `steinruf`, `lichtsaat`, `freiform`), schwebt und leuchtet mit `glow` |
 | `glimmstein`, `glimmhaelfte` | `glow` 0 bis 2, Hälfte mit `mode: 'links'` oder `'rechts'` |
 | `brot`, `karte` | `karte` rollt sich auf, `mode: 'gerollt'` bleibt zu |
 | `glocke` | `mode: 'laeuten'` |
