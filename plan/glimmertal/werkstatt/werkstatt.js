@@ -334,7 +334,7 @@ function male(dt, jetzt) {
   const view = stage.look({ pos: ich.pos, yaw: ich.yaw ?? 0, pitch: 0 }, dt, cam ? () => cam : null);
   const date = M.dateOf({ day, seed: checkpoint.seed });
   const image = { actors: [], marks: [], sky: M.skyAt(bild?.sky ? bild.sky.minute : minute), lights: [], time: jetzt / 1000, props: M.propsOf({ records: checkpoint.records, today: day, weather: date.weather }),
-    weather: { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 }, season: date.season };
+    weather: { kind: date.weather, strength: date.weather === 'sun' ? 0 : 1 }, season: (bild && szene.season) || date.season };
   if (bild) {
     const key = bild.blocks.map((g) => `${g.id}:${g.n}:${g.from}:${g.to}`).join('|');
     if (key !== ueberlagert) { ueberlagert = key; stage.overlay(M.blockOverlay(bild)); }
@@ -356,7 +356,7 @@ function male(dt, jetzt) {
   if (ton) {
     ton.sounds.setListener(view.eye, view.yaw);
     const m = bild?.music === 'ort' ? M.musik.sceneOf({ placeId: szene.place, festival: false, cave: false, credits: false }) : bild?.music ?? null;
-    if (m !== ton.stueck) { ton.stueck = m; ton.music.setScene(!m || m === 'still' ? null : { place: m, season: date.season, weather: bild.weather?.kind ?? 'sun', night: false }); }
+    if (m !== ton.stueck) { ton.stueck = m; ton.music.setScene(!m || m === 'still' ? null : { place: m, season: szene.season ?? date.season, weather: bild.weather?.kind ?? 'sun', night: false }); }
     ton.music.duck(lauf && bild?.text && !bild.text.done ? 0.35 : 1);
   }
   const nadel = $('nadel');
