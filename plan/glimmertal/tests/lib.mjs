@@ -5,6 +5,8 @@
 //   GLIMMER_ROOT   Wurzel der Arbeitskopie, deren Code geprüft wird (Vorgabe: die Kopie, in der diese Datei liegt)
 //   GLIMMER_URL    Adresse des lokalen Servers, der genau diese Arbeitskopie ausliefert (Vorgabe http://127.0.0.1:8000)
 //   GLIMMER_PLAYWRIGHT  Ordner eines installierten playwright-Pakets, falls tests/node_modules fehlt
+//   GLIMMER_SZENEN Szenen in Prüfungen des übrigen Spiels: leer = aus (Vorgabe) · 1 = an, der Lotse überspringt sie für beide ·
+//                  ganz = an, der Lotse spielt sie durch. Beides für jedes Tor, ohne es zu ändern (technik.md 17.10)
 //   HEADED=1       Browser sichtbar starten · GLIMMER_TON=1 Ton einschalten (nur auf ausdrücklichen Wunsch)
 //
 // Playwright wird erst in launch()/openProfile() geladen – reine Node-Prüfungen können die übrigen Helfer ohne Installation nutzen.
@@ -126,10 +128,63 @@ const INIT = (scenes) => {
   try {
     if (!localStorage.getItem('fableos.settings')) localStorage.setItem('fableos.settings', JSON.stringify({ firstRun: false, saverAfter: 0 }));
     sessionStorage.setItem('fableos.booted', '1');
-    // Die Tore des übrigen Spiels laufen ohne Szenen (technik.md 17.10). Das Szenentor öffnet seine Kontexte mit scenes: true.
+    // Die Tore des übrigen Spiels laufen ohne Szenen (technik.md 17.10). Das Szenentor öffnet seine Kontexte mit scenes: true,
+    // GLIMMER_SZENEN schaltet sie für jedes Tor ein, dann bedient der Lotse sie.
     if (scenes) localStorage.removeItem('glimmer.scenes'); else localStorage.setItem('glimmer.scenes', JSON.stringify('aus'));
   } catch { /* egal */ }
 };
+
+// ---------- Szenenlotse ----------
+const LOTSE = process.env.GLIMMER_SZENEN || '';
+if (!['', '1', 'ganz'].includes(LOTSE)) throw new Error('GLIMMER_SZENEN: 1 (überspringen) oder ganz (durchspielen)');
+/** Richtige Antwort je Entscheidung: { '<szene>|<abschnitt>': antwort } */
+async function rightAnswers() {
+  const [{ allScenes }, { STORY_CHAPTERS }] = await Promise.all([import(mod('glimmer/scene/list.js')), import(mod('glimmer/content/catalog.js'))]);
+  return Object.fromEntries(allScenes().flatMap((s) => s.beats.flatMap((b, i) => (b.choice ? [[`${s.id}|${i}`, STORY_CHAPTERS[b.choice.chapter].steps.find((x) => x.id === b.choice.step).encounter.answer]] : []))));
+}
+/**
+ * Bedient Szenen in der Seite wie eine Spielerin, über ihre Knöpfe: überspringt sie (Szenen mit einer Entscheidung spielt er durch, damit
+ * der Kapitelschritt wirklich erledigt wird) oder spielt sie ganz. Er läuft in jeder Seite für sich, zusammen stimmen also beide zu.
+ * Danach stellt er her, was die Szene beendet hat: gedrückte Tasten (Laufwege der Prüfungen) und das offene Tagebuch. window.__lotse zählt mit:
+ * { scenes: [kennung…], calm: Zeitpunkt, seit dem weder Szene noch Kapitelschritt etwas ändert }
+ */
+const PILOT = ({ whole, answers }) => {
+  const log = window.__lotse = { scenes: [], calm: 0 }, down = new Map();
+  let run = null, story = '', book = false;
+  const send = (code, key) => (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true, cancelable: true }));
+  addEventListener('keydown', (e) => { if (e.isTrusted) down.set(e.code, e.key); }, true);
+  addEventListener('keyup', (e) => { down.delete(e.code); }, true);
+  setInterval(() => {
+    const d = document.querySelector('.win[data-app="glimmer"] .glim')?._glimmer?.session?.play?.debug;
+    if (!d?.film) return;
+    const { live, main } = d.film(), now = performance.now(), el = document.querySelector('.win[data-app="glimmer"] .glim-scene');
+    const key = JSON.stringify(Object.values(d.records().story ?? {}).map((c) => c.step));
+    if (key !== story) { story = key; log.calm = now; }
+    if (!live && !main) {
+      if (run !== null) { run = null; if (book) send('KeyJ', 'j'); for (const [code, k] of down) send(code, k); }
+      book = !!document.querySelector('.win[data-app="glimmer"] [data-view="journal"][data-open="true"]');
+      return;
+    }
+    log.calm = now;
+    if (!live || !el || live.view) return;                 // ein Wiedersehen hat die Prüfung selbst geöffnet
+    if (run !== live.run) { run = live.run; log.scenes.push(live.id); console.info(`[lotse] ${live.id}`); }
+    if (live.phase !== 'spielt' || live.t < 0.2 || !main) return;
+    const press = (sel) => el.querySelector(sel)?.click();
+    if (!whole && !live.beats.some((b) => b.choice)) {
+      if (el.dataset.quiet === 'true') el.click(); else if (!main.skip.includes(d.actorId)) press('[data-act="skip"]');
+    } else if (live.beats[live.beat]?.choice && live.full) press(`[data-answer="${answers[`${live.id}|${live.beat}`]}"]`);
+    else if (live.stop && !live.mine) press('[data-act="next"]');
+  }, 50);
+};
+/** Wartet vor jeder Taste, bis keine Szene läuft und nach einem Kapitelschritt auch keine mehr beginnt. Klicks warten über ihre Frist. */
+function patient(page) {
+  const limit = page.setDefaultTimeout.bind(page);
+  page.setDefaultTimeout = (ms) => limit(Math.max(ms, 60000));
+  const calm = () => page.waitForFunction(() => !window.__lotse?.calm || performance.now() - window.__lotse.calm > 700, null, { timeout: 120000, polling: 60 }).catch(() => {});
+  for (const [device, names] of [[page.keyboard, ['press', 'down', 'type']], [page.mouse, ['click', 'down']]]) {
+    for (const name of names) { const plain = device[name].bind(device); device[name] = async (...args) => { await calm(); return plain(...args); }; }
+  }
+}
 
 /**
  * WebRTC auf einem Rechner: Chromium verbirgt lokale Adressen hinter mDNS-Namen (….local). Löst der Rechner sie nicht auf
@@ -147,11 +202,13 @@ export async function launch({ headless = !process.env.HEADED, args = [] } = {})
 }
 
 function watch(page, logs, tag) {
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`${tag}${m.type()}: ${m.text()}`); });
+  page.on('console', (m) => { if (m.text().startsWith('[lotse]')) console.log(`     ${tag}Szene ${m.text().slice(8)}`); if (m.type() === 'error' || m.type() === 'warning') logs.push(`${tag}${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => logs.push(`${tag}pageerror: ${e.message}\n${(e.stack || '').split('\n').slice(0, 4).join('\n')}`));
 }
 async function prepare(ctx, { init = null, scenes = false } = {}) {
-  await ctx.addInitScript(INIT, !!scenes);
+  const pilot = !scenes && !!LOTSE;
+  await ctx.addInitScript(INIT, !!scenes || pilot);
+  if (pilot) await ctx.addInitScript(PILOT, { whole: LOTSE === 'ganz', answers: await rightAnswers() });
   if (!TON) await ctx.addInitScript(MUTE);
   if (init) await ctx.addInitScript(init);
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE }).catch(() => {});
@@ -165,6 +222,7 @@ export async function openContext(browser, { width = 1280, height = 800, hasTouc
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch });
   await prepare(ctx, { init, scenes });
   const page = await ctx.newPage();
+  if (LOTSE && !scenes) patient(page);
   const logs = [];
   watch(page, logs, tag);
   return { ctx, page, logs, shot: (file) => page.screenshot({ path: file }).catch(() => {}), close: () => ctx.close().catch(() => {}) };
@@ -184,6 +242,7 @@ export async function openProfile(name, { fresh = false, width = 1280, height = 
   });
   await prepare(ctx, { init, scenes });
   const page = ctx.pages()[0] || await ctx.newPage();
+  if (LOTSE && !scenes) patient(page);
   const logs = [];
   watch(page, logs, tag);
   return { ctx, page, logs, shot: (file) => page.screenshot({ path: file }).catch(() => {}), close: () => Promise.race([ctx.close(), sleep(6000)]).catch(() => {}) };
