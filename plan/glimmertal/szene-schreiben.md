@@ -68,7 +68,7 @@ Braucht eine Variante eigene Abschnitte, darf ein Wert auch eine ganze Liste sei
 
 | Ich möchte | So |
 | --- | --- |
-| Eine Brücke entsteht vor unseren Augen | `blocks: { bruecke: { at: 'bruecke', cells: ALTWALD_BRIDGE_OFFSETS.map((c) => [...c]), show: 'block.air' } }`, dann im Abschnitt `build: { bruecke: { time: 3, order: 'liste', sound: 'block.set' } }`. Die Versätze kommen per Import aus `content/places/`. |
+| Eine Brücke entsteht vor unseren Augen | `blocks: { bruecke: { at: 'bruecke', cells: ALTWALD_BRIDGE_OFFSETS.map((c) => [...c]), show: 'block.air' } }`, dann im Abschnitt `build: { bruecke: { time: 3, order: 'liste', sound: 'block.set' } }`. Die Versätze kommen per Import aus `content/places/`. Haben Spielerinnen dort vorher selbst gebaut, hält `only: 'block.plank'` ihre Blöcke im Bild. |
 | Ein Tor öffnet sich | dieselben Zellen mit `show: 'block.fence'` (Baumstämme: `block.log`, Sturmwand: `block.storm`) und `build`, denn in der Welt ist es schon offen |
 | Jemand kommt dazu | `cast: { jorin: { at: …, hidden: true } }`, im Abschnitt `show: { jorin: true }, move: { jorin: { to: 'ich' } }` |
 | Beide umarmen sich | nebeneinander stellen (höchstens 2,5 Blöcke), `gesture: { ich: 'hug', du: 'hug' }` |

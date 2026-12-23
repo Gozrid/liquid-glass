@@ -93,7 +93,7 @@ export function compileScene(scene, env) {
   }
   const groups = Object.fromEntries(Object.entries(scene.blocks ?? {}).map(([id, g]) => {
     const base = cellOf(g.at), cells = g.cells.map((c) => ({ pos: [Math.floor(base[0]) + c[0], base[1] + c[1], Math.floor(base[2]) + c[2]], show: c[3] ?? g.show ?? null }));
-    return [id, { cells: cells.filter((c) => { const { min, max } = env.world.bounds; return c.pos.every((v, i) => v >= min[i] && v < max[i]); }) }];
+    return [id, { cells: cells.filter((c) => { const { min, max } = env.world.bounds; return c.pos.every((v, i) => v >= min[i] && v < max[i]) && (g.only === undefined || env.world.getBlock(...c.pos) === g.only); }) }];
   }));
   let state = {
     figures: start, camera: null, music: scene.music ?? 'ort', light: [], beacon: null, fade: 0,

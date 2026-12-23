@@ -228,9 +228,10 @@ export function validateScene(scene, refs = {}) {
   for (const [id, g] of Object.entries(groups)) {
     const p = `blocks.${id}`;
     if (!isObj(g)) { bad(p, 'not_object', '{ at, cells, show } erwartet'); continue; }
-    fields(g, ['at', 'cells', 'show'], p);
+    fields(g, ['at', 'cells', 'show', 'only'], p);
     spot(g.at, `${p}.at`, { figures: false }); cells(g.cells, `${p}.cells`);
     if (g.show !== undefined && !known(refs.blocks, g.show)) bad(`${p}.show`, 'unknown_block', `Block „${g.show}“ gibt es nicht`);
+    if (g.only !== undefined && !known(refs.blocks, g.only)) bad(`${p}.only`, 'unknown_block', `Block „${g.only}“ gibt es nicht`);
   }
   for (const [id, o] of Object.entries(isObj(scene.props) ? scene.props : {})) prop(o, `props.${id}`, true);
 
