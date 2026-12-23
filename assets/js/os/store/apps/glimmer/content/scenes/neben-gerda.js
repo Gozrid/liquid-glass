@@ -14,7 +14,7 @@ export default {
   id: 'neben.gerda', name: 'Die Geschichte am Herd', place: 'lindhain', after: { side: 'gerda' }, start: 'blende', end: 'blende',
   cast: { ich: figur('ich'), du: figur('du'), jorin: figur('jorin'), hedda: figur('hedda'), gerda: { at: at(1, 0, 1.8), face: TOPF } },
   sky: { hour: 21.6 }, weather: 'sun', music: 'still',
-  props: { topf: { kind: 'schale', at: TOPF, size: 2 }, s1: schale('ich'), s2: schale('du'), s3: schale('jorin'), s4: schale('hedda') },
+  props: { topf: { kind: 'schale', at: TOPF, size: 2, yaw: 180 }, s1: schale('ich'), s2: schale('du'), s3: schale('jorin'), s4: schale('hedda') },
   beats: [
     { text: '„… also, zuerst war da der Ballon. Und dann war da kein Ballon mehr.“', camera: { shot: 'fahrt', from: at(0.3, 2.1, -5), to: at(0.2, 1.9, -4.2), look: at(0, 1.35, 0.8), time: 5 }, light: HERD, particles: glut(8),
       props: { bild: { kind: 'kleinerballon', at: at(-0.7, 2.2, 1), to: at(0.5, 1.6, 1), via: [at(-0.1, 2.7, 1)], size: 0.6, start: 0.4, time: 4, ease: 'an' } }, gesture: { ich: 'sit', du: 'sit' } },
@@ -24,7 +24,7 @@ export default {
     { say: 'gerda', text: 'Leer. Dann darf ich jetzt fragen. Wer von euch hat beim Wächter gezögert?', camera: { shot: 'fahrt', from: at(-0.3, 1.5, -1.5), to: at(-0.1, 1.5, -1.1), look: at(0.95, 1.5, 1.8), time: 4 }, light: HERD, particles: glut(5), face: { gerda: ['ich', 'du'] },
       props: { links: null, rechts: null, s1: { mode: 'leer' }, s2: { mode: 'leer' }, s3: { mode: 'leer' }, s4: { mode: 'leer' } } },
     // Keine Antwort ist auch eine
-    { camera: { shot: 'fest', at: at(0.7, 1.35, 0.1), look: at(-1.6, 0.95, -0.4) }, face: { ich: 'du', du: 'ich' }, time: 2.6 },
+    { camera: { shot: 'fest', at: at(0.4, 1.25, 0.3), look: at(-1.55, 0.95, -0.42) }, face: { ich: 'du', du: 'ich' }, time: 2.6 },
     { say: 'gerda', text: 'Aha. Ich verrate es keinem.', camera: { shot: 'fahrt', from: at(0.2, 1.9, -4), to: at(0.3, 2, -4.8), look: at(0, 1.2, 0.8), time: 4 }, music: 'lindhain', gesture: { gerda: { kind: 'laugh', start: 0.8 } }, particles: glut(8) },
   ],
 };

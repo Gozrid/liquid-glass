@@ -14,7 +14,7 @@ export default {
     { say: 'selma', text: 'Beide zeigen. Gleichzeitig. Und nicht voneinander abschauen.', camera: { shot: 'fahrt', from: at(0.6, 1.9, -4.8), to: at(0.4, 1.85, -4), look: at(-0.5, 1.4, 0), time: 4 }, light: { at: at(0, 2, -0.6), radius: 6, strength: 0.6 } },
     // Zwei Finger
     { camera: { shot: 'fahrt', from: at(0.1, 1.9, -2.9), to: at(0.1, 1.75, -2.1), look: at(0, 1.5, 0.4), time: 3.4 }, music: 'still', gesture: { ich: { kind: 'look', target: STELLE, start: 0.5, time: 2.8 }, du: { kind: 'look', target: STELLE, start: 1.1, time: 2.2 } }, sound: { name: 'story.solve', start: 1.4, gain: 0.7 }, time: 3.6 },
-    { say: 'selma', text: 'Zwei Finger, eine Stelle. Dann stimmt es.', camera: { shot: 'nah', on: 'selma' }, face: { selma: { to: STELLE, start: 1.4 } } },
+    { say: 'selma', text: 'Zwei Finger, eine Stelle. Dann stimmt es.', camera: { shot: 'fest', at: at(-0.85, 1.6, -2.1), look: at(-1.1, 1.45, 0.1) }, face: { selma: { to: STELLE, start: 1.4 } } },
     // Das Blatt nach oben
     { camera: { shot: 'fahrt', from: at(0.1, 1.5, -2.4), to: at(0.1, 1.75, -2.9), look: at(0, 1.45, 0.4), lookTo: at(0, 1.95, 0.4), time: 4 }, music: 'himmelsinseln', props: { karte: { mode: 'oben' } }, sound: [{ name: 'lore.read', start: 0.3 }, { name: 'story.gift', start: 1.9, gain: 0.6 }], gesture: { ich: null, du: null }, light: { at: at(0, 2.3, -0.4), radius: 6, strength: 0.95, time: 2 } },
     { say: 'selma', text: 'Das Tal hat also ein Oben. Ich brauche eine höhere Wand.', camera: { shot: 'fahrt', from: at(-0.2, 1.8, -3.6), to: at(-0.2, 1.85, -4.2), look: at(-0.7, 1.6, 0), time: 3.5 }, face: { selma: ['ich', 'du'] } },

@@ -8,7 +8,7 @@ const AMBOSS = at(0, 1.05, 1), GLUT = { at: at(0, 1.2, -0.4), radius: 5, strengt
 const schlag = (n) => ({
   time: 0.95, gesture: { brannik: { kind: 'lift', time: 0.5 } }, sound: { name: 'ship.put', start: 0.55 },
   light: [GLUT, { at: at(0, 1.5, 1), radius: 5 + n, strength: 0.45 + 0.18 * n, time: 0.5 }],
-  particles: [{ kind: 'splitter', at: AMBOSS, radius: 0.3, count: 5 + 3 * n, color: [255, 150, 40], start: 0.52, time: 0.8 }, { kind: 'funken', at: AMBOSS, radius: 0.5 + 0.2 * n, count: 12 * n, color: [255, 170, 60], start: 0.5 }],
+  particles: [{ kind: 'splitter', at: AMBOSS, radius: 0.3, count: 5 + 3 * n, color: [255, 150, 40], start: 0.52, time: 0.8 }, { kind: 'funken', at: AMBOSS, radius: 0.6 + 0.2 * n, count: 14 + 16 * n, color: [255, 170, 60], start: 0.5 }],
 });
 
 export default {

@@ -20,7 +20,7 @@ export default {
     { camera: { shot: 'fahrt', from: at(1.1, 2.4, -9.4), to: at(1.1, 2.1, -7.4), look: at(1, 1.1, -1), lookTo: at(1, 1.1, 4), time: 6.5 }, show: { fabius: { at: at(1, 0, -3.4), face: 180 }, ich: { at: at(-0.2, 0, -4.6), face: 180 }, du: { at: at(2.2, 0, -4.4), face: 180 } }, move: { fabius: { to: at(1, 0, 5.6), speed: 1.45 } },
       gesture: { fabius: 'carry', ich: { kind: 'wave', start: 1.6 }, du: { kind: 'wave', start: 2 } }, props: { wagen: { at: ['fabius', HINTER] } }, light: { at: LICHT, radius: 8, strength: 0.95 }, sky: { hour: 21.8, time: 6 } },
     // Am Pass, im Regen, allein
-    { say: 'fabius', text: 'Also, das war so: Da kam ein Ballon über die Berge, und darin saßen {@ und &|zwei} …', camera: { shot: 'fahrt', from: pass(3.8, 1.5, 0.5), to: pass(4.6, 1.7, 0.3), look: pass(-4, 1.6, -0.9), lookTo: pass(0, 1.5, -0.9), time: 7 }, weather: 'rain', music: 'kammgebirge',
+    { say: 'fabius', text: 'Also, das war so: Da kam ein Ballon über die Berge, und darin saßen {@ und &|zwei} …', camera: { shot: 'fahrt', from: pass(3.8, 1.5, 0.5), to: pass(4.6, 1.7, 0.3), look: pass(-4, 1.6, -0.9), lookTo: pass(0, 1.5, -0.9), time: 7 }, weather: 'rain', music: 'kammgebirge',
       show: { fabius: { at: pass(-6.6, 0, -1), face: -90 } }, move: { fabius: { to: pass(0.6, 0, -1), speed: 1.1 } }, gesture: { fabius: 'carry' }, sky: { hour: 22.6 }, props: { wagen: { at: ['fabius', [-2.62, 0, 0]], yaw: -90 } }, light: [{ at: ['fabius', [-1.2, 1.85, 0.5]], radius: 10, strength: 1 }, { at: ['fabius', [1, 1.8, 0.4]], radius: 5, strength: 0.6 }] },
   ],
 };
