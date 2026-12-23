@@ -9,6 +9,7 @@ const { allScenes, sceneRefs } = await import(mod('glimmer/scene/list.js'));
 const { validateScene } = await import(mod('glimmer/scene/format.js'));
 const { compileScene, sceneAt } = await import(mod('glimmer/scene/timeline.js'));
 const { sceneEnv } = await import(mod('glimmer/scene/setting.js'));
+const { SIDE_STORIES } = await import(mod('glimmer/content/people/folgejahr.js'));
 
 const NEW = ['drachen', 'angel', 'wagen', 'schrift', 'schale', 'blume', 'biene'];
 const parts = (kind, more = {}, time = 2) => sceneParts({ id: 'p', kind, pos: [1, 2, 3], age: 3, yaw: 0, vel: [0, 0, 0], ...more }, { time });
@@ -47,4 +48,16 @@ test('Schnur und gleitendes Leuchten: Format, Zeitleiste und Bild', () => {
   assert.equal(at(1, 0.5).drachen.tie ?? null, null);
   const free = sceneParts(at(1, 0.5).drachen, { time: 1 }).length;
   assert.ok(sceneParts({ ...at(1, 0.5).drachen, tie: [0, 0, 0] }, { time: 1 }).length > free);
+});
+
+test('jede Nebengeschichte endet mit genau einer eigenen Szene', () => {
+  const mine = allScenes([]).filter((s) => s.after?.side), people = SIDE_STORIES.map((s) => s.personId);
+  assert.deepEqual(mine.map((s) => s.after.side).sort(), [...people].sort());
+  assert.equal(mine.length, 12);
+  for (const s of mine) {
+    assert.equal(s.id, `neben.${s.after.side}`);
+    assert.ok(s.cast[s.after.side], `${s.id}: die Person spielt mit`);
+    assert.ok(s.beats.length <= 7, `${s.id}: kurz`);
+  }
+  assert.equal(new Set(mine.map((s) => s.name)).size, 12);
 });

@@ -4,7 +4,7 @@
 // bleiben im Spiel, wo sie sind (cast ohne at).
 
 const at = (x, y, z) => ['altwald/waechter', [x, y, z]];
-const HELL = at(-0.6, 2.75, 0), DUNKEL = at(-0.6, 2.1, 0);
+const HELL = at(-0.6, 3, 0), DUNKEL = at(-0.6, 2.35, 0);
 const glimmen = { kind: 'funken', at: at(-0.6, 0.4, 0), radius: 3.4, count: 30, color: [190, 235, 150] };
 
 export default {
@@ -26,6 +26,6 @@ export default {
     // Zusammen gelesen spannt sich der Faden
     { camera: { shot: 'fahrt', from: at(6.8, 2.2, 0), to: at(5.2, 1.9, 0), look: at(0.4, 1.7, 0), time: 5 }, music: 'altwald', thread: { eins: 'zwei', zwei: 'eins' }, sound: { name: 'story.gift', start: 0.4, gain: 0.7 }, light: { at: at(1, 2, 0), radius: 10, strength: 1, time: 1.5 },
       particles: { ...glimmen, count: 60 } },
-    { say: 'mira', text: 'Zwei Leser. Ich saß jahrelang allein davor und dachte, die Hälfte fehlt.', camera: { shot: 'fahrt', from: at(3.7, 1.7, 0.9), to: at(3.1, 1.65, 0.7), look: at(-0.1, 1.5, 0), time: 5 }, gesture: { mira: null }, thread: { eins: null, zwei: null }, light: [{ at: at(1, 2.2, 0), radius: 9, strength: 1 }, { at: at(1.6, 1.6, 0.4), radius: 5, strength: 1 }], particles: glimmen, face: { mira: at(3, 0, 0.7), eins: 'mira', zwei: 'mira' } },
+    { say: 'mira', text: 'Zwei Leser. Ich saß jahrelang allein davor und dachte, die Hälfte fehlt.', camera: { shot: 'fahrt', from: at(3.7, 1.7, 0.9), to: at(3.1, 1.65, 0.7), look: at(-0.1, 1.5, 0), time: 5 }, gesture: { mira: null }, thread: { eins: null, zwei: null }, light: [{ at: at(1, 2.2, 0), radius: 9, strength: 1 }, { at: at(0.8, 1.7, 0.3), radius: 4, strength: 1 }], particles: glimmen, face: { mira: at(3, 0, 0.7), eins: 'mira', zwei: 'mira' } },
   ],
 };
