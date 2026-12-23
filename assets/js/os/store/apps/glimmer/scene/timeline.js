@@ -37,6 +37,10 @@ const PROP_KEEP = ['kind', 'size', 'mode', 'text', 'glow', 'count', 'radius', 'c
 /** Sekunden zum Lesen eines Texts in Szenen ohne Zustimmung. */
 export const readTime = (text) => Math.max(1.2, text.length * 0.035);
 
+const PARTNER = { ich: 'du', du: 'ich', eins: 'zwei', zwei: 'eins' };
+/** Dieselbe Szene mit vertauschten Spielfiguren, in Schlüsseln wie in Werten. */
+const mirrored = (v) => (typeof v === 'string' ? PARTNER[v] ?? v : Array.isArray(v) ? v.map(mirrored) : isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [PARTNER[k] ?? k, mirrored(x)])) : v);
+
 export function compileScene(scene, env) {
   const ids = Object.keys(scene.cast);
   const guardian = (id) => (env.height ? env.height(id) > 2.2 : /waechter/.test(id));
@@ -62,6 +66,15 @@ export function compileScene(scene, env) {
     if (typeof v === 'string') { const p = point(v, at); return [p[0], p[1] + (Object.hasOwn(scene.cast, v) ? heightOf(v) * 0.76 : 1), p[2]]; }
     if (Array.isArray(v) && !isVec(v[1])) { const all = v.map((x) => lookPoint(x, at)); return [0, 1, 2].map((i) => all.reduce((s, p) => s + p[i], 0) / all.length); }
     return point(v, at);
+  }
+
+  // swap: Wer im Spiel am Platz der anderen steht, spielt deren Rolle. Beide Geräte zeigen dann dieselbe Figur an derselben Station
+  if (scene.swap) {
+    const [a, b] = ids.filter((id) => PLAYERS.includes(id)), pa = a && env.start?.(a)?.pos, pb = b && env.start?.(b)?.pos;
+    if (pa && pb && scene.cast[a].at !== undefined && scene.cast[b].at !== undefined) {
+      const from = (id) => point(scene.cast[id].at, (x) => env.start(x)?.pos ?? pa), qa = from(a), qb = from(b), far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+      if (far(pa, qb) + far(pb, qa) + 0.5 < far(pa, qa) + far(pb, qb)) scene = mirrored(scene);
+    }
   }
 
   // ---------- Anfangsstand ----------
@@ -93,7 +106,7 @@ export function compileScene(scene, env) {
   }
   const groups = Object.fromEntries(Object.entries(scene.blocks ?? {}).map(([id, g]) => {
     const base = cellOf(g.at), cells = g.cells.map((c) => ({ pos: [Math.floor(base[0]) + c[0], base[1] + c[1], Math.floor(base[2]) + c[2]], show: c[3] ?? g.show ?? null }));
-    return [id, { cells: cells.filter((c) => { const { min, max } = env.world.bounds; return c.pos.every((v, i) => v >= min[i] && v < max[i]); }) }];
+    return [id, { cells: cells.filter((c) => { const { min, max } = env.world.bounds; return c.pos.every((v, i) => v >= min[i] && v < max[i]) && (g.only === undefined || env.world.getBlock(...c.pos) === g.only); }) }];
   }));
   let state = {
     figures: start, camera: null, music: scene.music ?? 'ort', light: [], beacon: null, fade: 0,

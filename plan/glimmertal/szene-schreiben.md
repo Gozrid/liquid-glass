@@ -68,12 +68,15 @@ Braucht eine Variante eigene Abschnitte, darf ein Wert auch eine ganze Liste sei
 
 | Ich möchte | So |
 | --- | --- |
-| Eine Brücke entsteht vor unseren Augen | `blocks: { bruecke: { at: 'bruecke', cells: ALTWALD_BRIDGE_OFFSETS.map((c) => [...c]), show: 'block.air' } }`, dann im Abschnitt `build: { bruecke: { time: 3, order: 'liste', sound: 'block.set' } }`. Die Versätze kommen per Import aus `content/places/`. |
+| Eine Brücke entsteht vor unseren Augen | `blocks: { bruecke: { at: 'bruecke', cells: ALTWALD_BRIDGE_OFFSETS.map((c) => [...c]), show: 'block.air' } }`, dann im Abschnitt `build: { bruecke: { time: 3, order: 'liste', sound: 'block.set' } }`. Die Versätze kommen per Import aus `content/places/`. Haben Spielerinnen dort vorher selbst gebaut, hält `only: 'block.plank'` ihre Blöcke im Bild. |
 | Ein Tor öffnet sich | dieselben Zellen mit `show: 'block.fence'` (Baumstämme: `block.log`, Sturmwand: `block.storm`) und `build`, denn in der Welt ist es schon offen |
 | Jemand kommt dazu | `cast: { jorin: { at: …, hidden: true } }`, im Abschnitt `show: { jorin: true }, move: { jorin: { to: 'ich' } }` |
+| Jede steht an ihrer Station (Winde, Schleuse, Harfe) | `swap: true` an der Szene, `cast: { ich: { at: 'winde' }, du: { at: 'gegengewicht' } }`. Steht es im Spiel andersherum, tauschen die Rollen von selbst. |
 | Beide umarmen sich | nebeneinander stellen (höchstens 2,5 Blöcke), `gesture: { ich: 'hug', du: 'hug' }` |
 | Der Ballon fliegt mit uns | `props: { ballon: { kind: 'ballon', at: …, to: …, time: 5, riders: ['ich', 'du'] } }`, in `cast` beide mit `free: true` |
 | Es wird Abend | `sky: { hour: 21, time: 4 }` im Abschnitt. Über Mitternacht weiterzählen: 25 ist ein Uhr. |
+| Es ist immer Winter, auch beim Wiedersehen im Sommer | `season: 'winter'` bei der Szene, dazu `start: 'blende', end: 'blende'` |
+| Volle Körbe, Laternen, Girlanden, eine gedeckte Tafel | `props` mit `korb`, `laterne`, `girlande`, `festtafel` (Arten im [Vertrag 17.6](technik.md)), Beispiele in `fest-*.js` |
 | Zwei Sichten nacheinander | `camera: [{ shot: 'fest', …, time: 2 }, { shot: 'nah', …, blend: 0.8 }]` |
 | Stille vor einem Klang | `music: 'still'`, dann `sound: { name: 'scene.crash', start: 1 }` |
 | Kurzer Moment ohne Tippen | `agree: false`, `bars: false`, höchstens zehn Sekunden |

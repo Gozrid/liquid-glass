@@ -1,6 +1,6 @@
 // scene.js — Glimmertal: Gegenstände, Statisten und Teilchen für Szenen, ganz aus Quadern. Vertrag: technik.md 17.6.
 //
-// Rein: importiert nur die Matrixhelfer. Alles hängt nur von prop.age (Sekunden seit dem Auftreten) und den Feldern ab, kein Zufall:
+// Rein: importiert nur die Matrixhelfer und den Festschmuck (fest.js: laterne, korb, girlande, blumen, festtafel, festbaum). Alles hängt nur von prop.age (Sekunden seit dem Auftreten) und den Feldern ab, kein Zufall:
 // Streuung kommt aus einer festen Streufunktion je Teil.
 //
 // SCENE_PROPS = [Name…]      ballon, kleinerballon, glimmstein, glimmhaelfte, brot, glocke, tafel, karte, vogel, fisch, lichtstrom, gabe
@@ -11,8 +11,9 @@
 //   prop = { kind, pos, age, yaw (Bogenmaß), vel, size = 1, mode, count, radius, color, glow, life, path?, k? }
 
 import { mul } from '../camera.js';
+import { FEST_PROPS, festParts } from './fest.js';
 
-export const SCENE_PROPS = Object.freeze(['ballon', 'kleinerballon', 'glimmstein', 'glimmhaelfte', 'brot', 'glocke', 'tafel', 'karte', 'vogel', 'fisch', 'lichtstrom', 'gabe']);
+export const SCENE_PROPS = Object.freeze(['ballon', 'kleinerballon', 'glimmstein', 'glimmhaelfte', 'brot', 'glocke', 'tafel', 'karte', 'vogel', 'fisch', 'lichtstrom', 'gabe', ...FEST_PROPS]);
 export const GIFTS = Object.freeze(['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
 export const PARTICLES = Object.freeze(['funken', 'staub', 'splitter', 'wolken', 'blueten', 'blasen', 'blaetter']);
 const KINDS = new Set([...SCENE_PROPS, 'teilchen']);
@@ -335,6 +336,7 @@ function particles(prop, time) {
   return parts;
 }
 
+const TOOLS = { kit, chain, translate, scale, rotX, rotY, rotZ, shade, mix, smooth, clamp, spread, colorOf };
 export function sceneParts(prop, { time = 0 } = {}) {
   if (!prop || !Array.isArray(prop.pos) || !prop.pos.every(Number.isFinite)) return [];
   switch (prop.kind) {
@@ -351,6 +353,6 @@ export function sceneParts(prop, { time = 0 } = {}) {
     case 'fisch': return fishes(prop, time);
     case 'lichtstrom': return stream(prop, time);
     case 'teilchen': return particles(prop, time);
-    default: return [];
+    default: return FEST_PROPS.includes(prop.kind) ? festParts(prop, time, TOOLS) : [];
   }
 }

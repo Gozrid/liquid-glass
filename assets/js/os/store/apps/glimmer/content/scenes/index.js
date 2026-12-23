@@ -20,6 +20,7 @@ export { default as spiegelseeSchleuse } from './spiegelsee-schleuse.js';
 export { default as spiegelseeWaechter } from './spiegelsee-waechter.js';
 
 // E · Kammgebirge
+export { default as tiefmine } from './tiefmine.js';
 
 // F · Dämmermoor
 

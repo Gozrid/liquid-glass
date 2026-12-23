@@ -30,8 +30,8 @@ export const SHOTS = Object.freeze({
   alle: ['on', 'side', 'distance', 'height'],
 });
 const SHOT_COMMON = ['shot', 'time', 'zoom', 'shake', 'blend', 'free'];
-const SCENE_FIELDS = ['id', 'name', 'place', 'after', 'order', 'when', 'agree', 'bars', 'start', 'end', 'repeat', 'alone', 'cast', 'sky', 'weather',
-  'music', 'blocks', 'props', 'beats'];
+const SCENE_FIELDS = ['id', 'name', 'place', 'after', 'order', 'when', 'agree', 'bars', 'start', 'end', 'repeat', 'alone', 'swap', 'cast', 'sky', 'weather',
+  'season', 'music', 'blocks', 'props', 'beats'];
 const BEAT_FIELDS = ['when', 'time', 'camera', 'say', 'text', 'move', 'show', 'hide', 'face', 'gesture', 'hold', 'sound', 'music', 'sky', 'weather',
   'fade', 'title', 'build', 'props', 'light', 'thread', 'beacon', 'particles', 'choice'];
 const AFTER = ['chapter', 'step', 'world', 'region', 'scene', 'festival', 'side', 'hug'];
@@ -192,7 +192,7 @@ export function validateScene(scene, refs = {}) {
   }
   when(scene.when, 'when');
   number(scene.order, 'order', -1000, 1000);
-  for (const key of ['agree', 'bars', 'alone']) if (scene[key] !== undefined && typeof scene[key] !== 'boolean') bad(key, 'bad_flag', 'true oder false');
+  for (const key of ['agree', 'bars', 'alone', 'swap']) if (scene[key] !== undefined && typeof scene[key] !== 'boolean') bad(key, 'bad_flag', 'true oder false');
   for (const key of ['start', 'end']) if (scene[key] !== undefined && !['weich', 'blende'].includes(scene[key])) bad(key, 'bad_flag', 'weich oder blende');
   if (scene.repeat !== undefined && scene.repeat !== 'tag') bad('repeat', 'bad_flag', 'nur „tag“');
 
@@ -220,7 +220,9 @@ export function validateScene(scene, refs = {}) {
     seconds(o.start, `${path}.start`); seconds(o.time, `${path}.time`);
     if (o.target !== undefined) spot(o.target, `${path}.target`);
   }
-  sky(scene.sky, 'sky'); weather(scene.weather, 'weather'); music(scene.music, 'music');
+  sky(scene.sky, 'sky'); weather(scene.weather, 'weather');
+  if (scene.season !== undefined && !SEASONS.includes(scene.season)) bad('season', 'bad_season', `Jahreszeit: ${SEASONS.join(', ')}`);
+  music(scene.music, 'music');
 
   // Blockgruppen: nur im Bild anders
   const groups = isObj(scene.blocks) ? scene.blocks : {};
@@ -228,9 +230,10 @@ export function validateScene(scene, refs = {}) {
   for (const [id, g] of Object.entries(groups)) {
     const p = `blocks.${id}`;
     if (!isObj(g)) { bad(p, 'not_object', '{ at, cells, show } erwartet'); continue; }
-    fields(g, ['at', 'cells', 'show'], p);
+    fields(g, ['at', 'cells', 'show', 'only'], p);
     spot(g.at, `${p}.at`, { figures: false }); cells(g.cells, `${p}.cells`);
     if (g.show !== undefined && !known(refs.blocks, g.show)) bad(`${p}.show`, 'unknown_block', `Block „${g.show}“ gibt es nicht`);
+    if (g.only !== undefined && !known(refs.blocks, g.only)) bad(`${p}.only`, 'unknown_block', `Block „${g.only}“ gibt es nicht`);
   }
   for (const [id, o] of Object.entries(isObj(scene.props) ? scene.props : {})) prop(o, `props.${id}`, true);
 
