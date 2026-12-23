@@ -1621,7 +1621,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `after` | Auslöser, siehe 17.8 | Pflicht |
 | `order` | Reihenfolge, wenn mehrere fällig sind, kleinste zuerst, dann nach `id` | 0 |
 | `when` | Bedingung `{ peaceful?: true/false, done?: 'kapitel/schritt' oder Liste, open?: … }` | gilt immer |
-| `cast` | Beteiligte: `{ ich: { at, face, hidden, gesture, hold, free }, … }` | Pflicht |
+| `cast` | Beteiligte: `{ ich: { at, face, hidden, gesture, hold, free }, … }`. Bewohner brauchen `at`: Wer gerade nicht unterwegs ist, hat im Spiel keinen Platz, und die Szene bräche ab. | Pflicht |
 | `sky` | `{ hour }` Uhrzeit nur für die Szene | Uhr des Spiels |
 | `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }` | Wetter des Spiels |
 | `season` | Jahreszeit im Bild und in der Musik: `'spring'`, `'summer'`, `'autumn'`, `'winter'`. Für Szenen, die auch beim Wiedersehen in ihrer Jahreszeit spielen sollen. Zusammen mit `start` und `end: 'blende'` benutzen, sonst springt die Farbe von Gras und Laub. | Kalender des Spiels |
