@@ -212,7 +212,7 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 **Prolog · Bruchlandung**
 
-- [ ] ★ **S04 · Absturz** (Beginn einer neuen Welt): Der Ballon trudelt über das Tal und schlägt bei Weidenhang auf.
+- [x] ★ **S04 · Absturz** (Beginn einer neuen Welt): Der Ballon trudelt über das Tal und schlägt bei Weidenhang auf. · 23.12.2026 · 081ea1bb
 - [ ] ★ **S05 · Heddas Empfang** (nach `bruchlandung`): Hedda kommt den Weg herauf und bietet beiden den alten Hof an.
 - [ ] ★ **S06 · Der Glimmstein zerspringt** (nach `glimmerfaden`): Nacht am Hof, der Stein bricht, beide halten die Hälften zusammen, der Faden leuchtet zum ersten Mal.
 - [ ] **S07 · Ankunft in Lindhain** (nach `ankunft`): Schwenk über den Marktplatz, die Bewohner winken.
