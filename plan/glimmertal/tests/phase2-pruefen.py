@@ -19,20 +19,22 @@ gates = [
     '2u-symbole', '2i-wasser', '2i-hof',
 ]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--phase', choices=['2', '3', '4', '5', '6', '7'], default='2', help='Phase und Zielordner der Nachweise')
+parser.add_argument('--phase', choices=['2', '3', '4', '5', '6', '7', '8'], default='2', help='Phase und Zielordner der Nachweise')
 parser.add_argument('lauf', help='Neue Laufkennung unter berichte/<Phase>i/')
 parser.add_argument('pruefungen', nargs='*', help='Standard: alle Prüftore')
 args = parser.parse_args()
-if args.phase in {'3', '4', '5', '6', '7'}:
+if args.phase in {'3', '4', '5', '6', '7', '8'}:
     gates.extend(['3i-dorf', '3i-fest', '3m', '3u', '3ui'])
-if args.phase in {'4', '5', '6', '7'}:
+if args.phase in {'4', '5', '6', '7', '8'}:
     gates.extend(['4g', '4u', '4p', '4i'])
-if args.phase in {'5', '6', '7'}:
+if args.phase in {'5', '6', '7', '8'}:
     gates.extend(['5see', '5berg', '5moor', '5f-schatten', '5i'])
-if args.phase in {'6', '7'}:
+if args.phase in {'6', '7', '8'}:
     gates.extend(['6fin', '6d', '6u', '6p', '6i'])
-if args.phase == '7':
+if args.phase in {'7', '8'}:
     gates.extend(['7t', '7w', '7k', '7f', '7n', '7b', '7m', '7a', '7u-editor', '7q'])
+if args.phase == '8':
+    gates.extend(['cs-system', 'cs-werkstatt', 'szene'])                # Cutscenes; szene spielt die Probeszenen
 selected = args.pruefungen or gates
 if args.lauf in {'.', '..'} or Path(args.lauf).name != args.lauf or any(g not in gates for g in selected):
     parser.error('Ungültige Laufkennung oder unbekannte Prüfung')
@@ -48,7 +50,7 @@ results = {
 for gate in selected:
     script = '1n' if gate == '1n-idb' else gate
     cmd = ['node', '--test', 'plan/glimmertal/tests/unit/'] if gate == 'unit' else [
-        'node', 'plan/glimmertal/tests/browser/' + script + '.mjs']
+        'node', 'plan/glimmertal/tests/browser/' + script + '.mjs', *(['probe'] if gate == 'szene' else [])]
     proc_env = env | ({'GLIMMER_STORE': 'idb'} if gate == '1n-idb' else {})
     with (nullcontext() if gate == 'unit' else open('/tmp/glimmertal-browser-2i.lock', 'a')) as lock:
         if lock is not None:
