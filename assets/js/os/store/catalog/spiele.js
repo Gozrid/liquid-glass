@@ -124,12 +124,12 @@ export default [
       // Szenen F · Dämmermoor
 
       // Szenen G · Finale
-        'glimmer/content/scenes/finale-ballonfahrt.js',
-        'glimmer/content/scenes/finale-windharfen.js',
-        'glimmer/content/scenes/finale-sturmwaechter.js',
-        'glimmer/content/scenes/finale-versoehnung.js',
-        'glimmer/content/scenes/finale-stein.js',
-        'glimmer/content/scenes/finale-tal.js',
+      'glimmer/content/scenes/finale-ballonfahrt.js',
+      'glimmer/content/scenes/finale-windharfen.js',
+      'glimmer/content/scenes/finale-sturmwaechter.js',
+      'glimmer/content/scenes/finale-versoehnung.js',
+      'glimmer/content/scenes/finale-stein.js',
+      'glimmer/content/scenes/finale-tal.js',
 
       // Szenen H · Feste im Jahr danach
 
