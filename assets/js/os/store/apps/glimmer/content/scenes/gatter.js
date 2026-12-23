@@ -33,6 +33,6 @@ export default {
     { camera: { shot: 'fahrt', from: halle(0.2, 1.4, -1.9), to: halle(0, 1.5, -2.2), look: halle(0, 1.3, -5), time: 3.6 }, build: { oben: { start: 0.2, time: 1, order: 'mitte', sound: 'block.remove' } }, light: { at: winde(0, 1.8, 1.4), radius: 7, strength: 0.8, start: 0.3, time: 1 }, sound: { name: 'story.step', start: 1.1, gain: 0.7 },
       show: { du: winde(-3, 0, -0.6) }, move: { ich: { to: winde(0.75, 0, 0.6), start: 1.2 }, du: { to: winde(-0.75, 0, 0.6), start: 0.4 } }, face: { ich: 180, du: 180 }, gesture: { ich: null, du: null } },
     // Der erste Blick hinein
-    { text: 'Dahinter liegt eine Halle. Und darin atmet der Fels.', camera: { shot: 'fahrt', from: winde(0, 1.75, 0.1), to: winde(0, 1.65, 1.8), look: halle(0, 1, -0.5), time: 5 }, light: { at: halle(0, 2.2, -2.2), radius: 6, strength: 0.5, time: 2 }, sound: [{ name: 'scene.rock', start: 1.2, gain: 0.3 }, { name: 'scene.rock', start: 3.6, gain: 0.2 }] },
+    { text: 'Dahinter liegt eine Halle. Und darin atmet der Fels.', camera: { shot: 'fahrt', from: winde(0, 1.75, 0.1), to: winde(0, 1.65, 1.8), look: halle(0, 1, -0.5), time: 5 }, light: { at: halle(0, 2.2, -2.2), radius: 7, strength: 0.75, time: 2.4 }, sound: [{ name: 'scene.rock', start: 1.2, gain: 0.3 }, { name: 'scene.rock', start: 3.6, gain: 0.2 }] },
   ],
 };
