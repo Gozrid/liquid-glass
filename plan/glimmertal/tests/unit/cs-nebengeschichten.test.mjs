@@ -57,6 +57,8 @@ test('jede Nebengeschichte endet mit genau einer eigenen Szene', () => {
   for (const s of mine) {
     assert.equal(s.id, `neben.${s.after.side}`);
     assert.ok(s.cast[s.after.side], `${s.id}: die Person spielt mit`);
+    // Wer gerade nicht im Dorf unterwegs ist, hat im Spiel keinen Platz: Bewohner brauchen einen eigenen
+    for (const [id, c] of Object.entries(s.cast)) if (!['ich', 'du', 'eins', 'zwei'].includes(id)) assert.ok(c.at, `${s.id}: ${id} hat einen Platz`);
   }
   assert.equal(new Set(mine.map((s) => s.name)).size, 12);
 });

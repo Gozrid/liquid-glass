@@ -11,7 +11,7 @@ const GESICHT = { shot: 'fest', at: at(-3.3, 1.15, P + 0.95), look: at(-1.2, 0.8
 
 export default {
   id: 'neben.ole', name: 'Ein Licht am Steg', place: 'lindhain', after: { side: 'ole' }, start: 'blende', end: 'blende', alone: true,
-  cast: { ich: {}, du: {}, ole: {} },
+  cast: { ich: {}, du: {}, ole: { at: at(-1.1, 0, P) } },
   sky: { hour: 5.55 }, weather: 'fog', music: 'still',
   blocks: { licht: { at: 'spiegelsee/waechter', cells: [[-1, 0, -1, 'block.fence'], [-1, 1, -1, 'block.lantern']] } },
   props: { angel: { kind: 'angel', at: at(-1.35, 0.72, P), yaw: 82, tie: SCHWIMMER } },

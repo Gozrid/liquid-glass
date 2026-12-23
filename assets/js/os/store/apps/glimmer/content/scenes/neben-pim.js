@@ -10,7 +10,7 @@ const HOCH = at(8.5, 16, -3);
 
 export default {
   id: 'neben.pim', name: 'Glimmer Zwei', place: 'lindhain', after: { side: 'pim' }, start: 'blende', end: 'blende', alone: true,
-  cast: { eins: {}, zwei: {}, pim: {} },
+  cast: { eins: {}, zwei: {}, pim: { at: at(6, 0, 9.4) } },
   sky: { hour: 15.5 }, weather: 'sun', music: 'hof',
   beats: [
     // Pim zeigt sein Werk

@@ -9,7 +9,7 @@ const glimmen = { kind: 'funken', at: at(-0.6, 0.4, 0), radius: 3.4, count: 30, 
 
 export default {
   id: 'neben.mira', name: 'Schrift im Licht', place: 'lindhain', after: { side: 'mira' }, start: 'blende', end: 'blende', alone: true,
-  cast: { eins: {}, zwei: {}, mira: {} },
+  cast: { eins: {}, zwei: {}, mira: { at: at(-0.2, 0, 0) } },
   sky: { hour: 23 }, weather: 'sun', music: 'still',
   // Die Laterne des Schreins stünde hinter der Schrift
   blocks: { laterne: { at: 'altwald/waechter', cells: [[-1, 2, 0, 'block.air']] } },

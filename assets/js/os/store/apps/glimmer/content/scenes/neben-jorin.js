@@ -18,7 +18,7 @@ const an = 'weidenhang/path.end', zugleich = (to) => ({ to, order: 'zugleich' })
 
 export default {
   id: 'neben.jorin', name: 'Linden am Hofweg', place: 'lindhain', after: { side: 'jorin' }, start: 'blende', end: 'blende', season: 'summer', alone: true,
-  cast: { ich: {}, du: {}, jorin: {} },
+  cast: { ich: {}, du: {}, jorin: { at: at(-2, 0, 0) } },
   sky: { hour: 9 }, weather: 'sun', music: 'hof',
   blocks: { zaun: { at: an, cells: zaun, show: 'block.fence' }, fuss: { at: an, cells: fuss, show: 'block.log' }, blatt: { at: an, cells: blatt, show: 'block.leaves' }, stamm: { at: an, cells: stamm, show: 'block.air' }, krone: { at: an, cells: krone, show: 'block.air' } },
   beats: [
