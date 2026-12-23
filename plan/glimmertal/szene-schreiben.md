@@ -140,7 +140,7 @@ python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/szene
 ```
 
 - Zwei Profile spielen jede Szene in einer echten Partie: Beginn über den echten Auslöser, Warten auf die andere, falsche und richtige Antwort, Weiterlauf des Spiels, Wiedersehen im Tagebuch, Überspringen.
-- Bilder und Bögen liegen in `plan/glimmertal/.lokal/szenen/<zeit>/<szene>/bogen-<format>.jpg` für `computer`, `tablet`, `hoch` und `quer`. `--bericht <ordner>` legt sie zusätzlich dort ab. `--kurz` lässt Wiedersehen und Überspringen weg. `--gefahren` spielt in einer Welt mit Gefahren statt friedlich.
+- Bilder und Bögen liegen in `plan/glimmertal/.lokal/szenen/<zeit>/<szene>/bogen-<format>.jpg` für `computer`, `tablet`, `hoch` und `quer`. `--bericht <ordner>` legt sie zusätzlich dort ab. `--kurz` lässt Wiedersehen und Überspringen weg, `--gefahren` spielt in einer Welt mit Gefahren statt friedlich.
 - Alle Agents teilen sich **eine Browsersperre**. Mehrere Szenen in einem Aufruf bündeln, vorher mit `pruefen.mjs` aufräumen und den Browser nicht zum Ausprobieren benutzen.
 - Reihenfolge der Kommandos für eine Lieferung: `pruefen.mjs` für die eigenen Szenen, `node --test plan/glimmertal/tests/unit/`, dann das Szenentor.
 - **Bestehende Tore** laufen ohne Szenen und bleiben unverändert. Ob das Kapitel mit den neuen Szenen durchläuft, zeigt dasselbe Tor mit `GLIMMER_SZENEN=1` davor (für Altwald `4i.mjs`, für die übrigen Kapitel `5i.mjs`, für das Finale `6i.mjs`).

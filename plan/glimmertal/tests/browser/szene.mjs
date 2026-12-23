@@ -6,7 +6,7 @@
 // <szene>       Kennung aus content/scenes/, `alle` für jede ausgelieferte, `probe` für die Probeszene
 // --bericht D   legt Bilderbögen und Protokoll zusätzlich im Ordner D ab (sonst nur unter plan/glimmertal/.lokal/szenen/)
 // --kurz        nur Durchspielen ohne Wiedersehen und Überspringen
-// --gefahren    Welt mit Gefahren statt friedlich: Szenen mit `when: { peaceful }` zeigen ihre andere Fassung
+// --gefahren    in einer Welt mit Gefahren statt friedlich, für Szenen nach einem Kampf
 //
 // Je Szene: Prüfwelt aus szenen/welt.mjs, die Szene beginnt von selbst über ihren Auslöser · beide spielen durch (Computer und Handy hoch) mit
 // Warten auf die andere, Entscheidung falsch und richtig · danach läuft das Spiel weiter (Uhr, HUD, gleicher Stand, Kapitelschritt) · Wiedersehen aus dem
@@ -52,7 +52,7 @@ try {
       else {
         const res = await H.through(pair, scene, { cam, check, formats: ['tablet', 'quer'] });
         check('beide sehen dieselben Abschnitte', JSON.stringify(res.beats.A) === JSON.stringify(res.beats.B), JSON.stringify(res.beats));
-        if (scene.beats.some((b) => b.choice && !(b.when?.peaceful && args.includes('--gefahren')))) check('Entscheidung kam vor', res.answered);
+        if (scene.beats.some((b) => b.choice)) check('Entscheidung kam vor', res.answered);
         check('Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei', !res.hidden.length, res.hidden.join(' · '));
         for (const w of res.warnings) t.note(`Hinweis: ${w}`);
       }
