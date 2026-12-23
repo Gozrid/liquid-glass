@@ -75,6 +75,8 @@ Braucht eine Variante eigene Abschnitte, darf ein Wert auch eine ganze Liste sei
 | Beide umarmen sich | nebeneinander stellen (höchstens 2,5 Blöcke), `gesture: { ich: 'hug', du: 'hug' }` |
 | Der Ballon fliegt mit uns | `props: { ballon: { kind: 'ballon', at: …, to: …, time: 5, riders: ['ich', 'du'] } }`, in `cast` beide mit `free: true` |
 | Es wird Abend | `sky: { hour: 21, time: 4 }` im Abschnitt. Über Mitternacht weiterzählen: 25 ist ein Uhr. |
+| Es ist immer Winter, auch beim Wiedersehen im Sommer | `season: 'winter'` bei der Szene, dazu `start: 'blende', end: 'blende'` |
+| Volle Körbe, Laternen, Girlanden, eine gedeckte Tafel | `props` mit `korb`, `laterne`, `girlande`, `festtafel` (Arten im [Vertrag 17.6](technik.md)), Beispiele in `fest-*.js` |
 | Zwei Sichten nacheinander | `camera: [{ shot: 'fest', …, time: 2 }, { shot: 'nah', …, blend: 0.8 }]` |
 | Stille vor einem Klang | `music: 'still'`, dann `sound: { name: 'scene.crash', start: 1 }` |
 | Kurzer Moment ohne Tippen | `agree: false`, `bars: false`, höchstens zehn Sekunden |

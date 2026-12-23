@@ -1467,6 +1467,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       image.marks = p.marks;
       image.props = [...props.filter((x) => !p.hides(x.kind)), ...p.props];
       image.lights = [...p.lights, ...lights.slice(0, 1)];
+      if (film.scene.season) image.season = film.scene.season;
       if (scene.weather) image.weather = { ...scene.weather, strength: scene.weather.strength * film.k };
     }
     stage.draw(image);
@@ -1494,10 +1495,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Szene: eigenes Stück, Stille oder die Musik ihres Orts, dazu ihr Wetter
     const song = !scene ? musicPlace : scene.music === 'ort' ? sceneOf({ placeId: film.scene.place, festival: false, cave: false, credits: false }) : scene.music;
     const sound = scene?.weather?.kind ?? date?.weather ?? 'sun';
-    const sceneKey = date || scene ? `${song}:${date?.season}:${sound}:${night ? 1 : 0}` : song;
+    const season = (scene && film.scene.season) || (date ? date.season : 'spring');
+    const sceneKey = date || scene ? `${song}:${season}:${sound}:${night ? 1 : 0}` : song;
     if (sceneKey !== hudKey.scene) {
       hudKey.scene = sceneKey;
-      music.setScene(song === 'still' ? null : { place: song, season: date ? date.season : 'spring', weather: sound, night });
+      music.setScene(song === 'still' ? null : { place: song, season, weather: sound, night });
       const wet = sound === 'storm' ? 0.8 : sound === 'rain' ? 0.5 : 0;
       sounds.play('rain', { gain: wet });
     }

@@ -28,3 +28,6 @@ export { default as steinherz } from './steinherz.js';
 // H · Feste im Jahr danach
 
 // I · Nebengeschichten der Bewohner
+export { default as nebenHedda } from './neben-hedda.js';
+export { default as nebenOle } from './neben-ole.js';
+export { default as nebenPim } from './neben-pim.js';
