@@ -29,7 +29,7 @@ export default {
   beats: [
     // Dicht an den Körben los, darüber hinweg auf den Tanz
     { camera: { shot: 'fahrt', from: at(0.6, 0.85, 8.6), to: at(0.6, 3.6, 8.4), look: at(0.5, 0.5, 5), lookTo: at(0.2, 1.4, 1), time: 6 }, move: alle((w) => reigen(w, 120, 6)), gesture: alle(() => 'reigen'), title: { text: 'Erntefest', sub: 'Mehr Körbe als Hände', start: 1.6, time: 4 }, particles: laub },
-    { say: 'hedda', text: 'So voll waren die Körbe seit Jahren nicht. Stehen lassen, tanzen! Getragen wird morgen.', camera: { shot: 'nah', on: 'hedda' }, particles: laub },
+    { say: 'hedda', text: 'So voll waren die Körbe seit Jahren nicht. Stehen lassen, tanzen! Getragen wird morgen.', camera: { shot: 'fest', at: at(0.1, 1.75, 6.9), look: at(-1.05, 1.3, 4.8) }, face: { hedda: at(0.6, 0, 7.4) }, particles: laub },
     // Die beiden tanzen in der Mitte, der Reigen zieht vorbei
     { camera: { shot: 'fahrt', from: at(-2.4, 2.9, 5.6), to: at(2.4, 3.1, 5.6), look: ['ich', 'du'], time: 6 }, move: alle((w) => reigen(w + 120, 120, 6)), gesture: { ...alle(() => 'reigen'), ich: 'dance', du: 'dance' }, particles: laub, sound: { name: 'village.festival', start: 0.2, gain: 0.6 } },
     { camera: { shot: 'fahrt', from: at(0.6, 4, 7.6), to: at(1, 8, 11), look: at(0.4, 1, 1.4), time: 5 }, face: alle(() => at(M[0], 0, M[1])), gesture: { ...alle(() => 'dance'), pim: 'dance', gerda: { kind: 'wave', start: 0.6 }, hedda: { kind: 'laugh', start: 1 } }, particles: laub },
