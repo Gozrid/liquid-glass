@@ -134,6 +134,13 @@ test('Laufwege: nie durch Blöcke, immer auf festem Boden', () => {
   assert.ok(bends > 3, 'Wege gehen um Häuser herum');
 });
 
+test('near: der Weg endet im gewünschten Abstand vor dem Ziel, beide treffen sich in der Mitte', () => {
+  const meet = (near) => { const c = compileScene({ id: 'probe.nah', name: 'Nah', place: 'altwald', after: { world: 'neu' }, cast: { ich: { at: ['waechter', [-1.2, 0, -3]] }, du: { at: ['waechter', [1.2, 0, -3]] } },
+    beats: [{ camera: { shot: 'alle', on: ['ich', 'du'] }, move: { ich: { to: [['ich', 'du'], [0, 0, 0]], near }, du: { to: [['ich', 'du'], [0, 0, 0]], near } } }] }, envOf()); const [a, b] = sceneAt(c, 0, c.beats[0].dur).figures; return [Math.hypot(a.pos[0] - b.pos[0], a.pos[2] - b.pos[2]), c.warnings]; };
+  for (const near of [0.4, 0.8]) { const [d, w] = meet(near); assert.ok(Math.abs(d - 2 * near) < 0.05, `${near}: ${d}`); assert.equal(w, undefined); }
+  assert.ok(Math.abs(meet(3)[0] - 2.4) < 0.05, 'schon näher als near: beide bleiben stehen');
+});
+
 test('Blöcke nur im Bild: alt, nach und nach neu, am Ende der echte Block', () => {
   const c = compileScene(probe, envOf()), n = c.groups.bruecke.cells.length, shown = (t, i = 0) => blockOverlay(sceneAt(c, i, t)).filter(([, id]) => id !== null).length;
   assert.ok(n > 0);

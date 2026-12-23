@@ -256,9 +256,9 @@ export function validateScene(scene, refs = {}) {
     if (b.say !== undefined) { if (b.text === undefined) bad(`${p}.text`, 'bad_text', 'say ohne text'); figure(b.say, `${p}.say`); }
     if (b.move !== undefined) for (const [id, v] of figures(b.move, `${p}.move`)) {
       const q = `${p}.move.${id}`, o = isObj(v) ? v : { to: v };
-      if (isObj(v)) fields(v, ['to', 'via', 'speed', 'time', 'start', 'face', 'free', 'ease'], q);
+      if (isObj(v)) fields(v, ['to', 'via', 'speed', 'time', 'start', 'face', 'free', 'ease', 'near'], q);
       spot(o.to, `${q}.to`); for (const [k, w] of listOf(o.via).entries()) spot(w, `${q}.via[${k}]`);
-      number(o.speed, `${q}.speed`, 0.3, 12); seconds(o.time, `${q}.time`, { min: 0.1 }); seconds(o.start, `${q}.start`); ease(o.ease, `${q}.ease`);
+      number(o.speed, `${q}.speed`, 0.3, 12); number(o.near, `${q}.near`, 0, 10); seconds(o.time, `${q}.time`, { min: 0.1 }); seconds(o.start, `${q}.start`); ease(o.ease, `${q}.ease`);
       if (o.face !== undefined && !isNum(o.face)) spot(o.face, `${q}.face`);
     }
     if (b.show !== undefined) for (const [id, v] of figures(b.show, `${p}.show`)) {

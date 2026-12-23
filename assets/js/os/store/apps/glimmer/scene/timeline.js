@@ -162,13 +162,13 @@ export function compileScene(scene, env) {
       const mv = b.move?.[id];
       if (mv !== undefined) {
         const o = isObj(mv) ? mv : { to: mv }, from = tr.shows.at(-1)?.pos ?? posStart(id), t0 = Math.max(o.start ?? 0, tr.shows.at(-1)?.t ?? 0);
-        const goalOf = (v) => {
-          const p = point(v, posStart);
-          if (typeof v !== 'string' || !Object.hasOwn(scene.cast, v)) return p;
+        const goalOf = (v, near = null) => {
+          const p = point(v, posStart), gap = near ?? (typeof v === 'string' && Object.hasOwn(scene.cast, v) ? 1.4 : 0);
+          if (!gap) return p;
           const d = Math.hypot(p[0] - from[0], p[2] - from[2]);           // zu einer Figur: Gesprächsabstand davor
-          return d < 1.4 ? [...from] : [p[0] + ((from[0] - p[0]) / d) * 1.4, p[1], p[2] + ((from[2] - p[2]) / d) * 1.4];
+          return d < gap ? [...from] : [p[0] + ((from[0] - p[0]) / d) * gap, p[1], p[2] + ((from[2] - p[2]) / d) * gap];
         };
-        const stops = [from, ...listOf(o.via).map(goalOf), goalOf(o.to)];
+        const stops = [from, ...listOf(o.via).map((v) => goalOf(v)), goalOf(o.to, o.near)];
         let path;
         if (o.free || s.free) path = curveOf(stops);
         else {
