@@ -31,9 +31,9 @@ export default {
     { camera: [{ shot: 'fest', at: w(7.4, 1.3, 0), look: w(0, 1.7, 0), time: 2, shake: { strength: 0.35, start: 0.2, time: 1.6 } }, { shot: 'fahrt', from: w(3.3, 0.5, 0.9), to: w(3.7, 0.5, 0.7), look: w(0, 1.9, 0), time: 3.8 }], gesture: { wurzelwaechter: { kind: 'aufrichten', start: 0.3 } }, music: 'altwald',
       title: { text: 'Der Wurzelwächter', sub: 'Er hütet den Altwald', low: true, start: 2.1, time: 3.7 }, sound: { name: 'scene.rock', start: 0.2, gain: 0.5, at: 'wurzelwaechter' }, particles: { kind: 'funken', at: w(-0.6, 1.4, 0), radius: 1.8, count: 34, color: GRUEN } },
     // Rechts reißt das Licht ab
-    { text: 'Doch an einem Riss kommt das Licht nicht weiter.', camera: { shot: 'fahrt', from: w(1.5, 1.7, 3.8), to: w(0.9, 1.6, 3.3), look: w(-1.2, 1.45, 1), time: 4 }, gesture: { wurzelwaechter: 'erwachen' }, music: 'still',
+    { text: 'Doch an einem Riss kommt das Licht nicht weiter.', camera: { shot: 'fahrt', from: w(1.5, 1.7, 3.8), to: w(0.9, 1.6, 3.3), look: w(-1.2, 1.15, 1), time: 4 }, gesture: { wurzelwaechter: 'erwachen' }, music: 'still',
       particles: { kind: 'funken', at: w(-1.3, 1, 1), radius: 0.35, count: 26, color: GRUEN }, light: { at: RISS, radius: 4, strength: 0.7 } },
-    { camera: [{ shot: 'fest', at: w(0.9, 1.6, 3.3), look: w(-1.2, 1.45, 1), time: 1.1 }, { shot: 'fest', at: w(3.6, 1.8, 0.2), look: w(0, 1.7, 0), time: 1.6 }], props: { links: null, rechts: null }, light: [],
+    { camera: [{ shot: 'fest', at: w(0.9, 1.6, 3.3), look: w(-1.2, 1.15, 1), time: 1.1 }, { shot: 'fest', at: w(3.6, 1.8, 0.2), look: w(0, 1.7, 0), time: 1.6 }], props: { links: null, rechts: null }, light: [],
       particles: { kind: 'splitter', at: w(-1.3, 1, 1), time: 1, count: 26, size: 0.45, color: GRUEN }, sound: { name: 'scene.shatter', gain: 0.35, at: RISS } },
     { say: 'wurzelwaechter', text: 'Kein Licht. Kein Weg. Wer seid ihr?', camera: { shot: 'nah', on: 'wurzelwaechter' }, light: { at: w(1.6, 2.4, 0), radius: 4, strength: 0.45, time: 0.5 } },
     { when: { peaceful: true }, say: 'wurzelwaechter', text: 'Etwas in mir ist gerissen. Ich weiß nicht mehr, was da hilft.', camera: { shot: 'schulter', from: 'ich', on: 'wurzelwaechter' } },

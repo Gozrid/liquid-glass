@@ -22,7 +22,7 @@ export default {
       particles: { kind: 'staub', at: ost(-4, -0.2, 0), radius: 1.6, start: 0.8, time: 4.4, count: 20, size: 0.6 } },
     // Hinüber
     { camera: { shot: 'fahrt', from: ost(-5.2, 2.3, 4.2), to: ost(-10.2, 2, 3.4), look: BEIDE, time: 3.6 }, gesture: { ich: null, du: null }, move: { ich: { to: west(3.2, 0, -0.65), speed: 2.2, start: 0.3 }, du: { to: west(3.2, 0, 0.65), speed: 2.15, start: 0.5 } } },
-    { text: '{Fünf Planken von dir, fünf von &.|Zehn Planken, vier Hände.} Die Brücke trägt.', camera: { shot: 'fahrt', from: west(-1.6, 2.1, 0.7), to: west(-0.8, 1.9, 0.5), look: BEIDE, time: 4 },
+    { text: '{Fünf Planken von dir, fünf von &.|Zehn Planken, vier Hände.} Die Brücke trägt.', camera: { shot: 'fahrt', from: west(-1.6, 2.1, 0.7), to: west(-0.8, 1.9, 0.5), look: [['ich', 'du'], [0, 0.7, 0]], time: 4 },
       face: { ich: { to: 'du', start: 0.2 }, du: { to: 'ich', start: 0.4 } }, gesture: { ich: { kind: 'laugh', start: 0.9 }, du: { kind: 'thumbs', start: 0.7 } }, sound: { name: 'story.step', start: 0.4, gain: 0.5 } },
   ],
 };

@@ -20,7 +20,7 @@ export default {
     { camera: { shot: 'fahrt', from: ['eingang', [3.8, 2.6, -0.3]], to: ['eingang', [-2.6, 1.9, 0]], look: ['schrein', [0, 1.6, 0]], time: 6, ease: 'aus' },
       move: { ich: { to: vorn(-0.7, 0, -0.7), speed: 1.35, start: 0.4 }, du: { to: vorn(-0.7, 0, 0.7), speed: 1.3, start: 0.6 } }, particles: { kind: 'blaetter', at: vorn(-1, 0, 0), radius: 5, count: 16 } },
     // Oben in der Krone
-    { text: 'Die Vögel sitzen noch in den Kronen. Aber keiner singt.', camera: { shot: 'fahrt', from: vorn(2.7, 7.85, 3.8), to: vorn(2.4, 7.7, 4.1), look: vorn(1.15, 7.18, 5.6), time: 4.5 },
+    { text: 'Die Vögel sitzen noch in den Kronen. Aber keiner singt.', camera: { shot: 'fahrt', from: vorn(2.7, 7.85, 3.8), to: vorn(2.4, 7.7, 4.1), look: vorn(1.15, 6.95, 5.6), time: 4.5 },
       face: { ich: vorn(1, 0, 6), du: vorn(1, 0, 6) } },
     // Langsam über die Schlucht zum Tor
     { text: 'Nur hinter der Schlucht brennt noch Licht.', camera: { shot: 'fahrt', from: vorn(3.4, 2.7, 0), to: vorn(-4.6, 1.9, 0), look: ['schrein', [0, 1.2, 0]], time: 7 }, face: { ich: 90, du: 90 },
