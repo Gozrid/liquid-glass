@@ -1864,7 +1864,7 @@ export function guardianParts(prop, { time = 0, eye = null } = {}) {
     for (const [x, z, r] of [[-0.6, -0.3, 0.5], [0.6, -0.3, -0.5], [-0.55, 0.35, -0.4], [0.55, 0.35, 0.4]]) box(at(x, 0.05, z, rotY(r)), [0.55, 0.1, 0.12], shade(body, 0.7));
   } else if (prop.id === 'schleusenwaechter') {
     for (const y of [1.3, 1.5, 1.85]) box(at(0, y - sit, -0.396), [0.9, 0.05, 0.01], accent, 0.4);
-    box(at(0, 2.45 - sit, -0.352), [0.62, 0.16, 0.01], shade(accent, 0.6), 0.2);
+    box(at(0, 2.45 - sit + nod * 0.4, -0.352 - st.tilt * 0.3), [0.62, 0.16, 0.01], shade(accent, 0.6), 0.2);
   } else if (prop.id === 'steinwaechter') {
     box(at(0.15, 2.88 - sit, 0, rotZ(0.3)), [0.16, 0.38, 0.16], accent, 0.7);
     box(at(-0.12, 2.84 - sit, 0.1, rotZ(-0.35)), [0.12, 0.28, 0.12], accent, 0.7);
