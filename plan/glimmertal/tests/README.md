@@ -108,6 +108,12 @@ Der lokale Store auf Port 8000 installiert die App in zwei frische Prüfprofile.
 GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/vollbild.mjs
 ```
 
+`browser/fenster.mjs` prüft die Fenster von fableOS beim Drehen und auf der Handyfläche, dazu alle Touch-Flächen einer Partie am iPad in beiden Lagen:
+
+```sh
+GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/fenster.mjs
+```
+
 Drei Teile mit eigenen Profilen laufen gleichzeitig: Menüs und System, Partie zu zweit mit Touch, Ablehnung durch den Browser. Wie der Browser selbst auf Esc reagiert, lässt sich mit Playwright nicht prüfen. [Bericht](../berichte/vollbild/2026-12-22-01/BERICHT.md)
 
 ## Cutscenes
