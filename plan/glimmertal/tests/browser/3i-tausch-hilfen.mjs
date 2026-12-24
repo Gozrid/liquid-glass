@@ -157,7 +157,7 @@ export async function tausch({ old, next, check, shot }) {
       (await v.load()).startet && (await v.search()).ergebnis === 'current' && !(await v.stock()).wartet);
     const count = Object.keys(before.files).filter((p) => p.includes('/store/apps/')).length;
     const cuts = [
-      ['Netz weg zwischen den beiden geänderten Modulen', { apps: 25 }],
+      ['Netz weg mitten in den App-Dateien', { apps: 25 }],
       ['Netz weg nach der vorletzten App-Datei', { apps: count - 1 }],
       ['Netz weg im Kern', { all: 12 }],
       ['Server antwortet mit 503', { apps: 30, status: 503 }],
