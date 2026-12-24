@@ -32,7 +32,7 @@ import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTes
 import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
 import { DEFAULT_LOOKS } from './content/looks.js';
 import { validatePlace } from './place-format.js';
-import { openDb } from './save/db.js';
+import { openLasting } from './save/db.js';
 import { createDrafts } from './save/drafts.js';
 import { createWorldLibrary } from './save/world-store.js';
 import { storyPlacement, regionPlacements, storyStartRecords, contentFor } from './save/migrations.js';
@@ -94,9 +94,26 @@ const STORE_TEXT = {
   no_world: 'Diese Welt gibt es auf diesem Gerät nicht mehr.',
   conflict: 'Ein anderes Fenster hat diese Welt gerade geändert. Schließe es und versuche es erneut.',
   blocked: 'Ein anderes Fenster hält den Speicher von Glimmertal noch offen. Schließe es und versuche es erneut.',
+  full: 'Auf diesem Gerät ist kein Platz mehr, hier wird nichts gesichert. Macht Platz auf dem Gerät oder löscht im Startmenü alte Welten.',
+  too_new: 'Eure Welten wurden mit einer neueren Fassung gespeichert. Aktualisiere Glimmertal im App Store, sie sind noch da.',
 };
-const storeText = (err, fallback) => STORE_TEXT[err?.code] || fallback;
+const NEWER_FILE = 'Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.';
+const UNKNOWN_THING = 'In dieser Welt steckt etwas, das deine Fassung nicht kennt. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal. Bewahre die Datei auf.';
+/** Warum eine Weltdatei abgelehnt ist: `reason` aus dem WorldError. Alles andere nennt STORE_TEXT.invalid_file. */
+const FILE_TEXT = {
+  too_new: NEWER_FILE, unsupported_format: NEWER_FILE, unsupported_generator: NEWER_FILE,
+  unknown_block: UNKNOWN_THING, unknown_item: UNKNOWN_THING,
+  bad_json: 'Die Datei ist unvollständig oder beschädigt. Lass sie dir noch einmal schicken.',
+  not_world_file: 'Das ist keine Glimmertal-Welt. Ihr Name endet auf „.glimmertal.world“.',
+};
+/** Code der Datenbank (db.js) hinter einem Fehler, auch wenn ihn der Weltspeicher weiterreicht, sonst null. */
+const dbCode = (err) => { for (let e = err; e; e = e.cause) if (e.name === 'GlimmerDbError') return e.code; return null; };
+/** Satz zu einem Fehler des Speichers: erst der Grund aus der Datei, dann der Code, dann der Code der Datenbank dahinter. */
+const storeText = (err, fallback) => FILE_TEXT[err?.reason] || STORE_TEXT[err?.code] || STORE_TEXT[dbCode(err)] || fallback;
+/** In der laufenden Partie: Die Datenbank ist getrennt und ließ sich nicht neu öffnen (StoreError closed). */
+const LOST_TEXT = 'Glimmertal kommt nicht an seinen Speicher. Sichert gemeinsam auf dem anderen Gerät und lade dann diese Seite neu.';
 const SAVE_TEXT = {
+  full: STORE_TEXT.full,
   save_timeout: 'Die andere Seite hat nicht rechtzeitig geantwortet. Der Stand ist auf diesem Gerät gesichert.',
   save_mismatch: 'Die Stände stimmen nicht überein. Verbindet euch neu, dann wird abgeglichen.',
 };
@@ -123,7 +140,7 @@ export function createSession({ win, root, args = {} }) {
   let state = null;
   let token = 0;                 // wächst mit jedem Zustandswechsel
   let leave = null;              // Aufräumen der sichtbaren Ansicht
-  let net = null;                // { id, role, store, peer, sync, play, head, choice, saved, healing }
+  let net = null;                // { id, role, store, peer, sync, play, head, choice, saved, trouble, healing }
   let attempts = 0;
   let editor = null;             // offener Baumeister
   let db = null;                 // Promise der Datenbank dieses Fensters
@@ -173,10 +190,11 @@ export function createSession({ win, root, args = {} }) {
   }
 
   // ---------- Speicher ----------
-  /** Eine Verbindung zur Datenbank je Fenster. Hebt ein anderes Fenster die Fassung an, öffnet der nächste Zugriff neu. */
+  /** Eine Verbindung zur Datenbank je Fenster. Getrennt oder von einem anderen Fenster angehoben, öffnet sie sich beim nächsten
+   *  Zugriff selbst neu (openLasting). Weltbibliothek und Entwürfe behalten sie. */
   function database() {
     if (!db) {
-      const opening = openDb({ onVersionChange: () => { if (db === opening) { db = null; lib = null; } if (state === 'builder') builderLost(); } });
+      const opening = openLasting({ onVersionChange: () => { if (state === 'builder') builderLost(); } });
       db = opening;
       opening.catch(() => { if (db === opening) db = null; });
     }
@@ -219,21 +237,25 @@ export function createSession({ win, root, args = {} }) {
   }
   function showSave(kind) {
     if (!net) return;
+    if (kind === 'idle' && net.trouble) kind = 'error';                  // der Speicher meldet noch einen Fehler
     net.saved = kind;
-    net.play?.setSave(kind);
+    net.play?.setSave(kind, kind === 'error' && net.trouble === 'full' ? 'Kein Platz zum Sichern' : '');
   }
+  /** Der Speicher meldet einen Fehler: Die Anzeige bleibt stehen, bis watch() Entwarnung gibt. Eine Meldung nur je neuem Code. */
   function storeTrouble(n, err) {
     console.warn('[glimmer] Speicher', err);
     if (n !== net) return;
+    const known = n.trouble;
+    n.trouble = err?.code ?? 'write';
     showSave('error');
-    n.play?.notify(storeText(err, 'Der Stand ließ sich nicht sichern.'));
+    if (n.trouble !== known) n.play?.notify(err?.code === 'closed' ? LOST_TEXT : storeText(err, 'Der Stand ließ sich nicht sichern.'));
   }
   /** Jede Revision dieses Geräts geht ins Journal. Schließt sie nicht an, beginnt der Verlauf mit einem Schnappschuss neu. */
   function journal(n, delta) {
     if (n !== net || n.healing || typeof n.store.append !== 'function') return;
     try {
       n.store.append(delta);
-      if (n.saved !== 'idle') showSave('idle');
+      if (n.saved !== 'idle' && n.saved !== 'error') showSave('idle');
     } catch (err) {
       console.warn('[glimmer] Journal', err);
       n.healing = true;
@@ -341,13 +363,28 @@ export function createSession({ win, root, args = {} }) {
       return view;
     });
   }
+  /**
+   * Es gibt einen Speicher, er antwortet nur nicht: Dort können Welten liegen. Eine Tafel sagt es, statt eine flüchtige Welt
+   * oder eine leere Liste zu zeigen.
+   */
+  function storageSilent(err) {
+    console.warn('[glimmer] Speicher für Welten', err);
+    enter('menu', () => panel(over, {
+      title: dbCode(err) === 'too_new' ? 'Glimmertal ist hier zu alt' : 'Der Speicher antwortet nicht',
+      text: storeText(err, 'Glimmertal kommt gerade nicht an eure Welten. Sie sind nicht gelöscht. Lade die Seite neu, dann sind sie wieder da.'),
+      buttons: [
+        { id: 'reload', label: 'Seite neu laden', primary: true, run: () => location.reload() },
+        { id: 'retry', label: 'Noch einmal versuchen', run: () => showMenu() },
+      ],
+    }));
+  }
   async function listWorlds(t = token) {
     let list;
     try {
       await settling;
       list = await (await library()).list();
     } catch (err) {
-      if (alive(t)) showPlainMenu(err);
+      if (alive(t)) { if (dbCode(err) === 'unavailable') showPlainMenu(err); else storageSilent(err); }
       return;
     }
     if (alive(t) && menu) menu.setWorlds(list.map(rowOf));
@@ -356,13 +393,21 @@ export function createSession({ win, root, args = {} }) {
 
   /** Gastgeberin: Speicher steht, weiter zur Lobby. */
   function host(store) {
-    net = { id: 0, role: 'host', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', healing: false, offWatch: null };
+    net = { id: 0, role: 'host', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', trouble: null, healing: false, offWatch: null };
     watch(net);
     toLobby();
   }
   function watch(n) {
     if (typeof n.store.watch !== 'function') return;
-    n.offWatch = n.store.watch((status) => { if (status?.error) storeTrouble(n, status.error); });
+    n.offWatch = n.store.watch((status) => {
+      if (status?.error) { storeTrouble(n, status.error); return; }
+      // Entwarnung erst, wenn wirklich alles geschrieben ist, nicht schon beim nächsten Vormerken.
+      if (n !== net || status?.pending || !(n.trouble || n.saved === 'error')) return;
+      const known = n.trouble;
+      n.trouble = null;
+      if (n.saved === 'error') showSave('local');
+      if (known) n.play?.notify('Es wird wieder gesichert.');
+    });
   }
   /** Startmenü → neue Welt mit Namen. */
   async function createWorld(name, { dayLength } = {}) {
@@ -497,9 +542,13 @@ export function createSession({ win, root, args = {} }) {
     if (state !== 'menu') return;
     const t = token;
     let store;
-    try { store = (await library()).guest(); } catch (err) { console.warn('[glimmer] Speicher für Welten', err); store = createVolatileStore(); }
+    try { store = (await library()).guest(); } catch (err) {
+      if (dbCode(err) !== 'unavailable') { if (alive(t)) storageSilent(err); return; }
+      console.warn('[glimmer] Speicher für Welten', err);
+      store = createVolatileStore();
+    }
     if (!alive(t)) { store.close?.(); return; }
-    net = { id: 0, role: 'guest', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', healing: false, offWatch: null };
+    net = { id: 0, role: 'guest', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', trouble: null, healing: false, offWatch: null };
     watch(net);
     toLobby();
   }
@@ -534,8 +583,7 @@ export function createSession({ win, root, args = {} }) {
       if (!alive(t)) return;
       enter('menu', () => panel(over, {
         title: 'Der Baumeister braucht Speicher',
-        text: err?.code === 'blocked' ? STORE_TEXT.blocked
-          : 'Der Speicher dieses Browsers ist nicht erreichbar. Im privaten Modus lassen sich Entwürfe nicht sichern.',
+        text: storeText(err, 'Der Speicher dieses Browsers ist nicht erreichbar. Im privaten Modus lassen sich Entwürfe nicht sichern.'),
         buttons: [{ id: 'menu', label: 'Zum Startmenü', primary: true, run: () => showMenu() }],
       }));
       return;

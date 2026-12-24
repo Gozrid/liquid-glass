@@ -4,10 +4,12 @@
 // neue Einladung. Falsche Antwort, dritte Verbindung, unverträgliche Fassung und gescheiterter Aufbau ergeben je einen
 // verständlichen Zustand in der Lobby. Bildschirmfotos und Messwerte landen im Berichtsordner des Laufs.
 
+import dgram from 'node:dgram';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, launch, openContext, runDir, tally, closeAll } from '../lib.mjs';
 import { checkpointFor } from '../fixtures/index.mjs';
+import { lanAddress } from '../router.mjs';
 
 await assertServer();
 const run = runDir('0d-n');
@@ -52,12 +54,16 @@ const alertShown = (p) => p.page.evaluate(() => {
   const a = document.querySelector('.glim-lobby-alert');
   return { visible: !!a && !a.hidden, text: a?.querySelector('p')?.textContent || '', button: a?.querySelector('button[data-act="new"]')?.textContent || '' };
 });
+/** Restzeit unter dem eigenen Code, null ohne Anzeige. */
+const leftOf = (p) => p.page.evaluate(() => document.querySelector('.glim-lobby [data-until]:not([hidden])')?.textContent ?? null);
+/** Der Knopf in der Meldung: Einladen kann nur die Gastgeberin. */
+const AGAIN = { invite: 'Neuen Code einfügen', answer: 'Neue Einladung' };
 async function codeError(p, field, code, act, want) {
   await enter(p, field, code, act);
   await errorIs(p, want, 8000).catch(() => {});
   const s = await st(p);
   const a = await alertShown(p);
-  return { s, a, ok: s.error === want && a.visible && a.text.length > 20 && a.button === 'Neue Einladung' };
+  return { s, a, ok: s.error === want && a.visible && a.text.length > 20 && a.button === AGAIN[field] };
 }
 /** Kopieren über den Knopf in der Lobby, Code aus der Zwischenablage dieses Kontexts lesen. */
 async function copyOut(p, field) {
@@ -69,6 +75,26 @@ async function copyOut(p, field) {
 async function pasteIn(p, code) {
   await p.page.evaluate((c) => navigator.clipboard.writeText(c), code);
   await p.page.click(btn('paste'));
+}
+/** Örtlicher STUN-Dienst: antwortet mit einer erfundenen öffentlichen Adresse, oder gar nicht (mute). → { url, asked, close() } */
+async function stun({ mute = false } = {}) {
+  const s = dgram.createSocket('udp4');
+  const out = { asked: 0, close: () => s.close() };
+  s.on('message', (m, from) => {
+    if (m.length < 20 || m.readUInt16BE(0) !== 0x0001) return;
+    out.asked += 1;
+    if (mute) return;
+    const body = Buffer.from([0x00, 0x20, 0x00, 0x08, 0x00, 0x01, 0, 0, 203, 0, 113, 7]);      // XOR-MAPPED-ADDRESS 203.0.113.7
+    body.writeUInt16BE(from.port ^ 0x2112, 6);
+    for (let i = 0; i < 4; i++) body[8 + i] ^= m[4 + i];
+    const head = Buffer.from(m.subarray(0, 20));
+    head.writeUInt16BE(0x0101, 0);
+    head.writeUInt16BE(body.length, 2);
+    s.send(Buffer.concat([head, body]), from.port, from.address);
+  });
+  await new Promise((r) => s.bind(0, '0.0.0.0', r));
+  out.url = `stun:${await lanAddress()}:${s.address().port}`;
+  return out;
 }
 async function bothReady(A, B) {
   await until(A, () => window.lab.status().ready?.length > 0, 20000);
@@ -101,6 +127,7 @@ try {
   const invA = await copyOut(A, 'invite');
   const PROTO = await A.page.evaluate(() => window.lab.versions.protocol);                // Präfix der Codes: GLIM<Protokoll>-
   t.check('A: Einladungscode einzeilig mit Präfix, Art und ID', new RegExp(`^GLIM${PROTO}-E-[a-z0-9]{8}-[dj][A-Za-z0-9_-]+=$`).test(invA), `${invA.length} Zeichen`);
+  t.check('A: Restzeit steht unter dem Code', (await leftOf(A)) === 'Gilt noch 14 Minuten.', await leftOf(A));
   metrics.inviteLength = invA.length;
   await pasteIn(B, invA);
   await lobbyIs(B, ['waiting']);
@@ -109,6 +136,7 @@ try {
   metrics.answerLength = ansB.length;
   const sb = await st(B);
   t.check('B: Lobby wartet auf die Gastgeberin, Zustand im Klartext', /Wartet auf die Gastgeberin/.test(sb.statusText), sb.statusText);
+  t.check('B: Restzeit steht unter dem Antwortcode', (await leftOf(B)) === 'Gilt noch 14 Minuten.', await leftOf(B));
   await shot(B, '2-gast-antwort.png');
   await pasteIn(A, ansB);
   await lobbyIs(A, ['open']);
@@ -189,7 +217,7 @@ try {
   ];
   for (const [label, code, want] of gcases) {
     const r = await codeError(D, 'invite', code, 'join', want);
-    t.check(`Gast: ${label} → ${want} mit Meldung und „Neue Einladung“`, r.ok && r.s.lobby === 'idle', `${r.s.error}: ${r.a.text}`);
+    t.check(`Gast: ${label} → ${want} mit Meldung und „Neuen Code einfügen“`, r.ok && r.s.lobby === 'idle', `${r.s.error}: ${r.a.text}`);
     if (want === 'version') await shot(D, '5-gast-fassung-code.png');
   }
   await D.page.click(btn('new'));
@@ -211,7 +239,7 @@ try {
   await exchange(C, D, 'nach dritter Antwort');
   await errorIs(E, 'timeout', 10000).catch(() => {});
   const e5 = await st(E);
-  t.check('dritter Gast: Meldung „Einladung schon vergeben“ samt „Neue Einladung“', e5.error === 'timeout' && /zwei Geräte/.test(e5.alert) && e5.peer === 'failed' && e5.failure?.step === 'answer', `${e5.failure?.step}: ${e5.alert}`);
+  t.check('dritter Gast: Meldung „Einladung schon vergeben“ samt „Neuen Code einfügen“', (await alertShown(E)).button === AGAIN.invite && e5.error === 'timeout' && /zwei Geräte/.test(e5.alert) && e5.peer === 'failed' && e5.failure?.step === 'answer', `${e5.failure?.step}: ${e5.alert}`);
   await shot(E, '6-dritter-gast.png');
 
   // ---------- 6 · unverträgliche Fassung ----------
@@ -227,7 +255,7 @@ try {
   t.check('Fassung: F (älter) erhält Update-Hinweis für sich', /Aktualisiere Glimmertal im App Store/.test(f6.alert) && f6.pauses[0]?.update === 'self', f6.alert);
   t.check('Fassung: G (neuer) erfährt, dass die Mitspielerin aktualisieren muss', /Mitspielerin muss Glimmertal/.test(g6.alert) && g6.pauses[0]?.update === 'other', g6.alert);
   t.check('Fassung: kein Abgleich, keine Bereitschaft', !f6.ready.length && !g6.ready.length && f6.sync.transfers === 0);
-  t.check('Fassung: „Neue Einladung“ wird angeboten', (await alertShown(F)).button === 'Neue Einladung' && (await alertShown(G)).button === 'Neue Einladung');
+  t.check('Fassung: „Neue Einladung“ und beim Gast „Neuen Code einfügen“ werden angeboten', (await alertShown(F)).button === AGAIN.answer && (await alertShown(G)).button === AGAIN.invite);
   await shot(F, '7-fassung-gastgeberin.png');
   await shot(G, '7-fassung-gast.png');
 
@@ -246,6 +274,72 @@ try {
   await H.page.click(btn('new'));
   await lobbyIs(H, ['waiting']);
   t.check('nach „Neue Einladung“ wartet die Lobby wieder', (await st(H)).peer === 'inviting');
+  t.check('ein Fehlschlag: noch kein Rat zum Anschluss', !/Eure Anschlüsse/.test(h7.alert));
+  // Falscher Code zählt nicht als Fehlschlag, der zweite gescheiterte Aufbau zeigt den Rat (Korrektur N6)
+  await codeError(H, 'answer', ansI, 'connect', 'mismatch');
+  const I2 = await player('I2', { role: 'guest' });
+  await enter(I2, 'invite', await readCode(H, 'invite'), 'join');
+  const ansI2 = await readCode(I2, 'answer');
+  await I2.close();
+  await enter(H, 'answer', ansI2, 'connect');
+  await errorIs(H, 'failed', 30000).catch(() => {});
+  const h7b = await st(H);
+  t.check('zweiter Fehlschlag in derselben Lobby: Rat statt der allgemeinen Meldung', h7b.error === 'failed'
+    && h7b.alert === 'Eure Anschlüsse lassen gerade keine direkte Verbindung zu. Das hilft oft: beide ins selbe WLAN, ein Gerät über den Hotspot des Handys, ein VPN ausschalten.', h7b.alert);
+  await shot(H, '8-rat-zum-anschluss.png');
+  // Abgelaufene Einladung nach zwei Fehlschlägen: die eigene Meldung bleibt
+  const X = await player('X', { role: 'host', checkpoint: world, actorId: 'a', timeouts: { invite: 1500 } });
+  for (const nr of [1, 2]) {
+    await errorIs(X, 'expired', 15000).catch(() => {});
+    const x = await st(X);
+    t.check(`abgelaufene Einladung (${nr}) nennt den Ablauf, kein Rat zum Anschluss`, x.error === 'expired' && /abgelaufen/.test(x.alert), x.alert);
+    if (nr === 1) { await X.page.click(btn('new')); await lobbyIs(X, ['waiting']); }
+  }
+
+  // ---------- 7b · letzte Minute, langer Aufbau, neuer Code aus dem Warten (Korrektur N1) ----------
+  const K = await player('K', { role: 'host', checkpoint: world, actorId: 'a', timeouts: { invite: 63000, connect: 20000 } });
+  const L = await player('L', { role: 'guest' });
+  const invK = await readCode(K, 'invite');
+  t.check('Restzeit unter zwei Minuten', (await leftOf(K)) === 'Gilt noch eine Minute.', await leftOf(K));
+  await enter(L, 'invite', invK, 'join');
+  const ansL = await readCode(L, 'answer');
+  const last = await until(K, () => document.querySelector('.glim-lobby [data-until]')?.textContent === 'Gilt noch weniger als eine Minute.', 6000).then(() => true, () => false);
+  t.check('Restzeit in der letzten Minute', last, await leftOf(K));
+  t.check('wartender Gast: „Einfügen“ ist gesperrt, der laufende Code bleibt stehen', await L.page.isDisabled(btn('paste')));
+  await L.page.click(btn('again'));
+  await lobbyIs(L, ['idle']);
+  t.check('Gast kann aus dem Warten heraus einen neuen Code einfügen', await L.page.evaluate((sel) => { const a = document.querySelector(sel); return !a.readOnly && a.value === '' && document.activeElement === a; }, area('invite')) && (await alertShown(L)).visible === false);
+  await L.page.waitForTimeout(500);                        // die Gegenstelle gibt ihre Verbindung erst nach 250 ms ganz frei
+  await enter(K, 'answer', ansL, 'connect');
+  await lobbyIs(K, ['connecting']);
+  t.check('Aufbau: zuerst „Verbindet …“, keine Restzeit mehr', (await st(K)).statusText === 'Verbindet …' && (await leftOf(K)) === null);
+  const tSlow = Date.now();
+  const slow = await until(K, () => /^Das dauert länger als sonst\. Lasst Glimmertal auf beiden Geräten offen und sichtbar\.$/.test(window.lab.status().statusText), 19000).then(() => true, () => false);
+  t.check('Aufbau: nach 15 s sagt der Status, was hilft', slow && Date.now() - tSlow > 13000, `${Date.now() - tSlow} ms`);
+  await shot(K, '9-langer-aufbau.png');
+
+  // ---------- 7c · kein Weg ins Internet (Korrektur N6), mit einem örtlichen STUN-Dienst ----------
+  const WARNING = 'Dieses Gerät hat keinen Weg ins Internet gefunden. So klappt es nur im selben WLAN. Prüfe die Verbindung oder schalte ein VPN aus.';
+  const [silent, answering] = await Promise.all([stun({ mute: true }), stun()]);
+  const M = await player('M', { role: 'host', checkpoint: world, actorId: 'a', iceServers: [{ urls: silent.url }] });
+  const N = await player('N', { role: 'guest', iceServers: [{ urls: silent.url }] });
+  await enter(N, 'invite', await readCode(M, 'invite'), 'join');
+  const ansN = await readCode(N, 'answer');
+  const [m7, n7] = [await st(M), await st(N)];
+  t.check('STUN-Dienst stumm: beide warnen unter dem eigenen Code', silent.asked > 0 && m7.reach === 'local' && n7.reach === 'local' && m7.warning === WARNING && n7.warning === WARNING, m7.warning);
+  await shot(M, '10-kein-weg-gastgeberin.png');
+  await shot(N, '10-kein-weg-gast.png');
+  await enter(M, 'answer', ansN, 'connect');
+  await bothReady(M, N);
+  const m7b = await st(M);
+  t.check('trotz Warnung bleibt der Code nutzbar (selbes Netz), danach ist die Warnung weg', m7b.lobby === 'open' && m7b.warning === null);
+  const O = await player('O', { role: 'host', checkpoint: world, actorId: 'a', iceServers: [{ urls: answering.url }] });
+  await readCode(O, 'invite');
+  const o7 = await st(O);
+  t.check('STUN-Dienst antwortet: Weg ins Internet, keine Warnung', answering.asked > 0 && o7.reach === 'internet' && o7.warning === null, `${o7.reach}`);
+  t.check('ohne iceServers: nie eine Warnung', s0.reach === null && s0.warning === null && h7.warning === null && (await st(K)).warning === null);
+  silent.close();
+  answering.close();
 
   // ---------- 8 · harter Verlust ohne pagehide (Absturz der Seite D): C bemerkt ihn über ICE ----------
   const cdp = await D.ctx.newCDPSession(D.page);
