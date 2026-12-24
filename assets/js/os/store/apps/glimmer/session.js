@@ -88,10 +88,12 @@ const PAUSE_TEXT = {
   failed: 'Die Verbindung kam nicht zustande.',
   gap: 'Es fehlen Änderungen der anderen Seite. Verbindet euch neu, dann wird der Stand abgeglichen.',
   left: 'Ihr könnt jederzeit weiterspielen.',
+  start_failed: 'Auf dem anderen Gerät ließ sich die Welt nicht starten.',
 };
 /** Derselbe Text, sobald der eigene Stand wirklich im Speicher steht. */
 const KEPT_TEXT = {
   left: `Euer Stand ist auf diesem Gerät gesichert. ${PAUSE_TEXT.left}`,
+  start_failed: `${PAUSE_TEXT.start_failed} Dein Stand ist gesichert.`,
 };
 const PARTNER = 'Deine Mitspielerin';
 const STORE_TEXT = {
@@ -246,11 +248,12 @@ export function createSession({ win, root, args = {} }) {
   }
   /**
    * Verlässt die Welt: letzter Schnappschuss, Abschied an die Gegenseite (reason), dann Partie, Abgleich und Verbindung freigeben.
+   * Mitten im Abgleich steht der Stand der Partie schon im Speicher (startSync), womöglich hat der Abgleich ihn eben erneuert.
    */
   function dropNet(reason = 'left') {
     if (!net) return;
     const n = net;
-    const kept = n.play ? keep(n, { broadcast: state !== 'closed' }) : Promise.resolve(null);
+    const kept = n.play && state !== 'syncing' ? keep(n, { broadcast: state !== 'closed' }) : Promise.resolve(null);
     n.id = 0;                              // was ab hier noch vom Peer kommt, gehört zu keinem Versuch mehr
     try { n.sync?.leave(reason); } catch (err) { console.error('[glimmer] Abschied', err); }
     dropLink();
@@ -569,7 +572,8 @@ export function createSession({ win, root, args = {} }) {
   /** Beide Kanäle sind offen: Stand festhalten und abgleichen. Die Uhr startet erst nach dem vollständigen Abgleich. */
   async function startSync() {
     const id = net.id;
-    enter('syncing', () => panel(over, { title: 'Spielstände werden abgeglichen', text: 'Gleich geht es los.' }));
+    enter('syncing', () => panel(over, { title: 'Spielstände werden abgeglichen', text: 'Gleich geht es los.', still: true,
+      buttons: [{ id: 'cancel', label: 'Abbrechen', run: () => showMenu() }] }));
     net.early = null;
     try {
       if (net.play) net.head = await net.store.put(net.play.snapshot({ broadcast: false }));
@@ -599,7 +603,28 @@ export function createSession({ win, root, args = {} }) {
     });
   }
 
-  async function ready({ head, actorId }) {
+  /** Der Abgleich ist fertig: Partie aufbauen. Gelingt das nicht, erfahren beide den Grund (technik.md 9.9). */
+  async function ready(info) {
+    const n = net;
+    const id = n.id;
+    try { await startPlay(info); } catch (err) {
+      console.error('[glimmer] Welt starten', err);
+      if (n === net && n.id === id && live()) startFailed(err);
+    }
+  }
+  function startFailed(err) {
+    try { net.play?.dispose(); } catch (e) { console.error('[glimmer] Partie', e); }
+    net.play = null;
+    stage.replaceChildren();               // die Spielfläche hängt schon, bevor der Renderer scheitert
+    dropNet('start_failed');
+    enter('menu', () => panel(over, {
+      title: 'Die Welt startet auf diesem Gerät nicht',
+      text: err?.code === 'no_webgl' ? 'Der Browser stellt keine 3D-Grafik bereit. Schließe andere Tabs, lade die Seite neu oder nimm einen anderen Browser.'
+        : 'Beim Laden der Welt ging etwas schief. Der gespeicherte Stand bleibt erhalten.',
+      buttons: [{ id: 'menu', label: 'Zum Startmenü', primary: true, run: () => showMenu() }],
+    }));
+  }
+  async function startPlay({ head, actorId }) {
     const id = net.id;
     net.store.bind(actorId);
     const checkpoint = await net.store.exportState();
@@ -635,7 +660,7 @@ export function createSession({ win, root, args = {} }) {
   const live = () => state === 'playing' || state === 'syncing' || state === 'saving' || held();
   /**
    * Einen Grund setzen oder aufheben. In der Partie hält der erste an, mit dem letzten geht es weiter. Beim Abgleich und beim Sichern
-   * wird er nur gemerkt, danach entscheiden ready() und saveTogether().
+   * wird er nur gemerkt, danach entscheiden startPlay() und saveTogether().
    */
   function setHold(reason, on) {
     if (!net?.peer || !live() || net.hold.has(reason) === on) return;
