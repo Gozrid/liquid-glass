@@ -1,0 +1,69 @@
+     — Station store
+OK   Store · A: Fassung 1.1 installiert, 148 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: Fassung 1.1 installiert, 148 Dateien wie ausgeliefert, alle im Offline-Cache
+     — Station muster
+OK   Musterwelt glimmertal-vollversion-1.0.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 355 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[264,265],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt hofprobe-0.5.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 2 (Hofprobe: höchstens der Hof, keine Geschichte), 7 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[2,2],"rev":[19,23],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-0.7.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 2 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[10,14],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-drei-gaben-0.9.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 39 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[77,81],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-drei-gaben-inhalt5.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 39 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[80,83],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-nach-dem-abspann-0.95.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 359 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[132,135],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt world-v1.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 36 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[40,44],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt world-v2.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 48 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[46,50],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+OK   Musterwelt lindhain-altwald-0.8.glimmertal.world: im Store importiert und zu zweit geöffnet, Inhaltsstand 5, 13 eigene Bauten, Kapitel und Gepäck erhalten — {"content":[5,5],"rev":[36,40],"kept":[0,0],"story":[[],[]],"lost":[[],[]]}
+     — Station welt
+     7q-2026-12-24-01-a: Szene prolog.absturz
+     7q-2026-12-24-01-b: Szene prolog.absturz
+OK   Neue Welt aus dem Startmenü · Generator 2, Inhaltsstand 5, Tageslänge 20 auf beiden Geräten, beide am Hof, Bruchlandung beginnt — {"meta":{"seed":1770866948,"generator":2},"facts":[{"generator":2,"content":5,"length":20,"prolog":"bruchlandung","home":true},{"generator":2,"content":5,"length":20,"prolog":"bruchlandung","home":true}]}
+OK   Tageslänge 20 · Uhr läuft auf beiden Geräten mit etwa 1,0 Spielminuten je Sekunde (langsamer als 1,43 bei 14) — 1.00 / 1.00
+OK   Namen · „Lena“ und „Tom“ im Figuren-Editor, jedes Gerät zeigt den Namen der anderen über ihrer Figur — {"names":[["Lena","Tom"],["Lena","Tom"]],"tags":["Tom","Lena"]}
+     — Station prolog
+     7q-2026-12-24-01-a: Szene prolog.empfang
+     7q-2026-12-24-01-b: Szene prolog.empfang
+     7q-2026-12-24-01-a: Szene prolog.glimmstein
+     7q-2026-12-24-01-b: Szene prolog.glimmstein
+OK   Musik je Ort · Hof und Lindhain klingen auf beiden Geräten nach ihrem Ort — {"prolog-hof":["hof","hof"],"prolog-dorf":["lindhain","lindhain"]}
+     7q-2026-12-24-01-a: Szene prolog.lindhain
+     7q-2026-12-24-01-b: Szene prolog.lindhain
+OK   Prolog · Bruchlandung, Glimmerfaden, Heddas Auftrag und Ankunft über Tagebuch und Gespräch, auf beiden Geräten — {"done":["bruchlandung","glimmerfaden","ankunft"],"step":"frei"}
+OK   Kleidung · nach dem Prolog trägt Lena die Fliegerbrille, beide Geräte sehen sie
+     — Station beet
+OK   Beet · zwei Möhren gehackt, gesät und gegossen, auf beiden Geräten — [["crop.carrot","crop.carrot"],["crop.carrot","crop.carrot"]]
+     Prüfhilfe: Uhr der Gastgeberin von Morgen zu Morgen vorgestellt (Möhren wachsen vier Tage)
+     Tag 2: wächst 1, wächst 1 · nass, nass
+     Tag 3: wächst 2, wächst 2 · gegossen, gegossen
+     Tag 4: wächst 3, wächst 3 · gegossen, gegossen
+OK   Beet · Möhren am Morgen von Tag 5 reif und geerntet — 0 → 2
+OK   Küche · Möhrensaft von Hand hergestellt (zwei Möhren) — 1
+OK   Stärke „Flinke Füße“ · Möhrensaft getrunken, Stärke auf beiden Geräten, HUD mit Restzeit, Lena läuft schneller — {"pill":"Flinke Füße · 2:30","speed":{"slowA":4.299999999999997,"slowB":4.300000000000003,"fastA":5.590000000000001,"fastB":4.443333333333325}}
+     — Station altwald
+     7q-2026-12-24-01-a: Szene altwald.ankunft
+     7q-2026-12-24-01-b: Szene altwald.ankunft
+     7q-2026-12-24-01-a: Szene altwald.stille
+     7q-2026-12-24-01-b: Szene altwald.stille
+     7q-2026-12-24-01-a: Szene altwald.bruecke
+OK   Altwald · Brücke mit je fünf Planken repariert — 44,48 → 39,43
+     7q-2026-12-24-01-b: Szene altwald.bruecke
+     7q-2026-12-24-01-a: Szene altwald.erwachen
+     7q-2026-12-24-01-b: Szene altwald.erwachen
+     7q-2026-12-24-01-a: Szene altwald.vogelrufe
+     7q-2026-12-24-01-b: Szene altwald.vogelrufe
+     7q-2026-12-24-01-a: Szene altwald.gabe
+     7q-2026-12-24-01-b: Szene altwald.gabe
+OK   Altwald · Stein, Brücke, Schrein mit gehaltenem Faden, friedlicher Wurzelwächter, Formstab für beide, Musik des Altwalds — [{"from":"altwald"},{"from":"altwald"}]
+     — Station wechsel1
+OK   Rollenwechsel wechsel1 · B öffnet als Gastgeberin denselben Fingerabdruck, Figuren gebunden, Kapitel, Gaben, Inventare und Bauten gleich — gesichert 133/7591e9d43b95, A 134/01e9e17b9c1b, B 134/01e9e17b9c1b, geöffnet 134, laufend 135, Bauten 11/11,11
+     — Station spiegelsee
+     7q-2026-12-24-01-b: Szene spiegelsee.ankunft
+     7q-2026-12-24-01-a: Szene spiegelsee.ankunft
+     7q-2026-12-24-01-b: Szene spiegelsee.nachricht
+     7q-2026-12-24-01-a: Szene spiegelsee.nachricht
+     7q-2026-12-24-01-b: Szene spiegelsee.schleuse
+     7q-2026-12-24-01-a: Szene spiegelsee.schleuse
+     7q-2026-12-24-01-a: Szene spiegelsee.waechter
+     7q-2026-12-24-01-b: Szene spiegelsee.waechter
+FAIL Weg nach 0.5,20,54.5 endet bei -4.499998521252148,14,47.3 (Wegpunkt -4.5,20,36.5) · eben: Weg zu -4.5,20,36.5 endet bei -4.499999999992955,15.19,47.3
+Konsole: nichts Unerwartetes
+== 24 bestanden, 1 fehlgeschlagen
+7Q · 2026-12-24-01 · plan/glimmertal/berichte/7q/2026-12-24-01 · 256 s
+ENDE 1

@@ -1,0 +1,69 @@
+OK   neben.rosweth · beginnt auf beiden Geräten von selbst — ""
+OK   neben.rosweth · HUD ist ausgeblendet
+OK   neben.rosweth · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   neben.rosweth · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4],"B":[0,1,2,3,4]}
+OK   neben.rosweth · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   neben.rosweth · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36961,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"finale.gabe":{"day":3,"how":"alt"},"himmelsinseln.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"neben.rosweth":{"day":3,"how":"gespielt"}}
+OK   neben.rosweth · beide kommen ins Spiel zurück
+OK   neben.rosweth · Uhr läuft wieder, HUD ist da — 36991,36991 → 37010,37010
+OK   neben.rosweth · Kapitel läuft weiter: beide zeigen denselben Schritt — geschichten
+OK   neben.rosweth · beide Geräte tragen denselben Stand
+OK   neben.rosweth · Wiedersehen: beginnt aus dem Tagebuch
+OK   neben.rosweth · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   neben.rosweth · Wiedersehen: endet und ändert nichts
+OK   neben.rosweth · beginnt ein zweites Mal für das Überspringen
+OK   neben.rosweth · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   neben.rosweth · Überspringen: lässt sich zurücknehmen
+OK   neben.rosweth · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   neben.rosweth · am Ende tragen beide denselben Stand
+     neben.rosweth: 46 s, 20 Bilder, Bögen in .lokal/szenen/2026-12-23-23-12-07/neben.rosweth
+FAIL neben.mira · beginnt auf beiden Geräten von selbst — {"live":null,"main":null,"seen":{"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"finale.gabe":{"day":3,"how":"alt"},"himmelsinseln.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"neben.mira":{"day":3,"how":"fehler"}},"known":38}
+FAIL neben.mira · Durchlauf ohne Abbruch — Error: Szene beginnt nicht
+    at file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cs-i/plan/glimmertal/tests/browser/szene.mjs:48:147
+     A: {"live":null,"main":null,"seen":{"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"finale.gabe":{"day":3,"how":"alt"},"himmelsinseln.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"neben.mira":{"day":3,"how":"fehler"}},"known":38}
+     B: {"live":null,"main":null,"seen":{"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"finale.gabe":{"day":3,"how":"alt"},"himmelsinseln.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"neben.mira":{"day":3,"how":"fehler"}},"known":38}
+     neben.mira: 41 s, 0 Bilder, Bögen in .lokal/szenen/2026-12-23-23-12-07/neben.mira
+OK   neben.fabius · beginnt auf beiden Geräten von selbst — ""
+OK   neben.fabius · HUD ist ausgeblendet
+OK   neben.fabius · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   neben.fabius · beide sehen dieselben Abschnitte — {"A":[0,1,2,3],"B":[0,1,2,3]}
+OK   neben.fabius · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   neben.fabius · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"finale.gabe":{"day":3,"how":"alt"},"himmelsinseln.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"neben.fabius":{"day":3,"how":"gespielt"}}
+OK   neben.fabius · beide kommen ins Spiel zurück
+OK   neben.fabius · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   neben.fabius · Kapitel läuft weiter: beide zeigen denselben Schritt — geschichten
+OK   neben.fabius · beide Geräte tragen denselben Stand
+OK   neben.fabius · Wiedersehen: beginnt aus dem Tagebuch
+OK   neben.fabius · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   neben.fabius · Wiedersehen: endet und ändert nichts
+OK   neben.fabius · beginnt ein zweites Mal für das Überspringen
+OK   neben.fabius · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   neben.fabius · Überspringen: lässt sich zurücknehmen
+OK   neben.fabius · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   neben.fabius · am Ende tragen beide denselben Stand
+     neben.fabius: 43 s, 16 Bilder, Bögen in .lokal/szenen/2026-12-23-23-12-07/neben.fabius
+FAIL neben.jorin · beginnt auf beiden Geräten von selbst — {"live":null,"main":null,"seen":{"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"finale.gabe":{"day":3,"how":"alt"},"himmelsinseln.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"neben.jorin":{"day":3,"how":"fehler"}},"known":38}
+FAIL neben.jorin · Durchlauf ohne Abbruch — Error: Szene beginnt nicht
+    at file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cs-i/plan/glimmertal/tests/browser/szene.mjs:48:147
+     A: {"live":null,"main":null,"seen":{"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"finale.gabe":{"day":3,"how":"alt"},"himmelsinseln.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"neben.jorin":{"day":3,"how":"fehler"}},"known":38}
+     B: {"live":null,"main":null,"seen":{"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"finale.gabe":{"day":3,"how":"alt"},"himmelsinseln.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"neben.jorin":{"day":3,"how":"fehler"}},"known":38}
+     neben.jorin: 41 s, 0 Bilder, Bögen in .lokal/szenen/2026-12-23-23-12-07/neben.jorin
+--- unerwartete Konsolenmeldungen (2) ---
+A: error: [glimmer] Szene neben.mira abgebrochen Error: Szene neben.mira: Figur mira hat keinen Platz (cast.mira.at fehlt)
+    at compileScene (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/scene/timeline.js:84:44)
+    at Object.compile (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/play.js:1034:27)
+    at begin (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/scene/player.js:58:29)
+    at sync (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/scene/player.js:167:7)
+    at Object.frame (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/scene/player.js:282:7)
+    at frame (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/play.js:1323:25)
+A: error: [glimmer] Szene neben.jorin abgebrochen Error: Szene neben.jorin: Figur jorin hat keinen Platz (cast.jorin.at fehlt)
+    at compileScene (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/scene/timeline.js:84:44)
+    at Object.compile (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/play.js:1034:27)
+    at begin (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/scene/player.js:58:29)
+    at sync (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/scene/player.js:167:7)
+    at Object.frame (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/scene/player.js:282:7)
+    at frame (http://127.0.0.1:8079/assets/js/os/store/apps/glimmer/play.js:1323:25)
+== 36 bestanden, 4 fehlgeschlagen, 2 unerwartete Konsolenmeldungen
+     Dauer 177 s
