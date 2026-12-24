@@ -60,7 +60,8 @@
 //
 // Optionen: createWorker() → Worker-ähnliches Objekt (postMessage, terminate, onmessage, onerror) – Vorgabe ist der Modul-Worker
 //   mesh-worker.js; wirft der Aufruf, rechnet der Hauptfaden. maxInFlight (4) Aufträge liegen gleichzeitig beim Worker.
-//   workerTimeout (2000 ms) bis zur ersten Antwort, sonst Hauptfaden. fogFar (112) Sichtweite in Blöcken, minLight (0,16),
+//   workerTimeout (2000 ms) bis zur ersten Antwort, sonst Hauptfaden. Danach gilt workerSilence (5000 ms): Schweigt der Worker so
+//   lange zu einem offenen Auftrag und sind seitdem 60 Bilder gezeichnet, übernimmt ebenfalls der Hauptfaden. fogFar (112) Sichtweite in Blöcken, minLight (0,16),
 //   mainBudgetMs (6) Rechenzeit je Takt im Hauptfaden.
 // Kontextverlust: die gepackten Netze bleiben im Hauptspeicher und werden nach der Wiederherstellung neu hochgeladen.
 //
@@ -321,7 +322,7 @@ void main() {
 }`;
 
 export function createRenderer(canvas, {
-  blocks, createWorker = defaultWorker, maxInFlight = 4, workerTimeout = 2000, fogFar = 112, minLight = 0.16, mainBudgetMs = 6,
+  blocks, createWorker = defaultWorker, maxInFlight = 4, workerTimeout = 2000, workerSilence = 5000, fogFar = 112, minLight = 0.16, mainBudgetMs = 6,
 } = {}) {
   if (!blocks?.list?.length) throw new Error('renderer: blocks fehlt');
   let gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: false, preserveDrawingBuffer: false });
@@ -345,6 +346,8 @@ export function createRenderer(canvas, {
   let mode = 'main';
   let worker = null;
   let ready = false;
+  let drawn = 0;                     // gezeichnete Bilder
+  let heard = { at: 0, drawn: 0 };   // letzte Antwort des Workers
   let watchdog = 0;
   let mainTimer = 0;
   let why = '';
@@ -581,6 +584,7 @@ export function createRenderer(canvas, {
   function onAnswer(msg) {
     if (disposed || !msg) return;
     if (msg.type === 'ready') { ready = true; clearTimeout(watchdog); watchdog = 0; return; }
+    heard = { at: performance.now(), drawn };
     const job = inFlight.get(msg.ticket);
     if (!job) return;
     inFlight.delete(msg.ticket);
@@ -591,6 +595,14 @@ export function createRenderer(canvas, {
     if (msg.type === 'error') { count$.errors += 1; console.warn(`[glimmer] Mesh-Auftrag ${job.key} gescheitert: ${msg.error}`); }
     else deliver(job, msg);
     pump();
+  }
+  /**
+   * Schweigt der Worker zum ältesten offenen Auftrag, übernimmt der Hauptfaden. Bilder zählen mit, damit Zeit im Hintergrund nichts auslöst.
+   * Solange andere Antworten kommen, arbeitet er noch und ist nur langsam.
+   */
+  function listen() {
+    const oldest = mode === 'worker' ? inFlight.values().next().value : null;
+    if (oldest && performance.now() - Math.max(oldest.sent.at, heard.at) > workerSilence && drawn - Math.max(oldest.sent.drawn, heard.drawn) >= 60) fallback('Worker antwortet nicht');
   }
   function shift() {
     const first = queue.entries().next().value;
@@ -613,6 +625,7 @@ export function createRenderer(canvas, {
       while (inFlight.size < maxInFlight && queue.size) {
         const job = nextForWorker();
         if (!job) break;
+        job.sent = { at: performance.now(), drawn };
         inFlight.set(job.ticket, job);
         const c = chunks.get(job.key);
         if (c) c.flying += 1;
@@ -862,6 +875,8 @@ export function createRenderer(canvas, {
   function draw({ camera, actors = [], sky, time, marks = [], lights, props, weather, season, skyOpen } = {}) {
     if (disposed || lost || !g) return;
     const t0 = performance.now();
+    drawn += 1;
+    if (drawn % 60 === 0) listen();
     const cam = camera || { eye: [0, 2, 0], yaw: 0, pitch: 0, fovY: 1.2 };
     const w = canvas.width || 1, h = canvas.height || 1;
     const now = Number.isFinite(time) ? time : performance.now() / 1000;
