@@ -373,7 +373,7 @@ Am Computer fängt ein Klick in die Fläche den Mauszeiger ein. Linke Taste baut
 Festlegungen aus der Lieferung 0B-U (02.12.2026):
 
 - **Belegung.** WASD oder Pfeile bewegen, Leertaste springt, Ziffern 1–9 und Mausrad wählen den Platz, V wechselt die Kamera, Esc öffnet das Menü. Die Belegung richtet sich nach der Lage der Taste und gilt für QWERTZ und QWERTY gleich.
-- **Menü.** `menu` kommt von Esc oder von der Freigabe des eingefangenen Zeigers. Chrome liefert Esc bei eingefangenem Zeiger nicht als Taste. Ein Klick innerhalb von 1,5 s nach der Freigabe führt nur zurück ins Spiel und baut nicht ab.
+- **Menü.** `menu` kommt von Esc oder von der Freigabe des eingefangenen Zeigers. Chrome liefert Esc bei eingefangenem Zeiger nicht als Taste. Ein Klick innerhalb von 1,5 s nach der Freigabe führt nur zurück ins Spiel und baut nicht ab. Das offene Spielmenü nimmt alle Tasten an sich (`panelKeys`), Esc schließt es, frühestens 400 ms nach dem Öffnen. Solange es offen ist, meldet die Sitzung der Partie `blocked() → true`: Bewegung, Blick und alle Auslöser außer `menu` ruhen, die Welt läuft weiter.
 - **Platzwahl.** `onAction('slot', n)` und `onSlot(n)` des HUD gehen in der Sitzung auf denselben Weg. Er ruft `hud.setSlots(…, n)` und `dispose.setSlot(n)`.
 - **Ebenen.** Die Touch-Ebene hat z-index 4, das HUD z-index 5. Beide hängen in derselben Fläche. Elemente mit `data-glim-ui` gehören nicht zur Spielfläche, Eingaben dort lösen keine Aktion aus.
 - **Anhängen.** Die Sitzung hängt `attachInput` nur im Zustand `playing` an und entscheidet, welche Art (`break` oder `place`) die Zielanzeige zeigt.

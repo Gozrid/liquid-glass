@@ -149,6 +149,126 @@ async function b2(A, B, old) {
 if (on('b2')) await part('B2', [MUSTER], (A, B) => b2(A, B, false));
 if (on('gegenprobe')) await part('Gegenprobe', [MUSTER, true], (A, B) => b2(A, B, true));
 
+// ---------- B20, B5 ----------
+const MENU = '.glim-over .glim-panel';
+const menuOpen = (p) => p.page.locator(`${WIN} ${MENU}`).count().then((n) => n === 1);
+/** Was die Tasten nicht ändern dürfen: Ort, Blick, Platz, offene Flächen, Vorschlagsart, Kamera, letzte Aktion. */
+const calmState = (p) => p.page.evaluate((w) => {
+  const el = document.querySelector(`${w} .glim`), d = el._glimmer.session.play.debug, me = d.me();
+  return JSON.stringify({ pos: me.pos.map((v) => Math.round(v * 100)), yaw: me.yaw, pitch: me.pitch, slot: el.querySelector('.glim-hud-slot.is-active')?.dataset.slot, camera: d.stage.camera.mode, suggest: d.suggest(),
+    open: [...el.querySelectorAll('.glim-stage [data-view][data-open="true"], .glim-av')].map((n) => n.dataset.view), last: d.lastResult()?.actionId ?? null });
+}, WIN);
+async function tabs(p, root) {
+  let away = 0;
+  for (const press of ['Tab', 'Shift+Tab']) for (let i = 0; i < 60; i++) {
+    await p.page.keyboard.press(press);
+    if (!(await p.page.evaluate((sel) => { const box = document.querySelector(sel); return !!box && box !== document.activeElement && box.contains(document.activeElement); }, `${WIN} ${root}`))) away++;
+  }
+  return away;
+}
+if (on('b20') || on('b5')) await part('B20 und B5', [], async (A, B) => {
+  if (on('b20')) {
+    for (const [name, open, root] of [['Inventar', () => key(A, 'KeyE'), '[data-view="inventory"]'], ['Gestenrad', () => key(A, 'KeyG'), '[data-view="gestures"]'], ['Tagebuch', () => key(A, 'KeyJ'), '[data-view="journal"]'],
+      ['Herstellen', () => dbg(A, (d) => { d.look(0, 1.5); }).then(() => sleep(300)).then(() => key(A, 'KeyQ')), '[data-view="craft"]'],
+      ['Figuren-Editor', () => dbg(A, (d) => d.openAvatar()).then(() => sleep(500)), '[data-view="avatar"]'], ['Spielmenü', () => key(A, 'Escape'), MENU]]) {
+      await open();
+      const away = await tabs(A, root);
+      t.check(`B20 · Partie · ${name}: 120-mal Tab und Umschalt+Tab bleiben in der Tafel`, away === 0, `${away}-mal außerhalb`);
+      await sleep(400);
+      await key(A, 'Escape');
+    }
+    t.check('B20 · danach ist alles zu', !(await menuOpen(A)) && J(JSON.parse(await calmState(A)).open) === '[]');
+  }
+  if (!on('b5')) return;
+
+  const still = async (label) => {
+    const before = await calmState(A);
+    for (const code of ['KeyW', 'KeyQ', 'KeyE', 'Digit3', 'KeyA', 'KeyS', 'KeyD', 'KeyV', 'KeyF', 'KeyR', 'KeyT', 'KeyG', 'KeyJ', 'KeyP']) { await A.page.keyboard.down(code); await sleep(code === 'KeyW' ? 700 : 90); await A.page.keyboard.up(code); }
+    await sleep(300);
+    const after = await calmState(A);
+    t.check(`B5 · ${label}: W, Q, E, 3 und die übrigen Spieltasten ändern hinter dem Menü nichts`, before === after && await menuOpen(A), before === after ? '' : `${before} → ${after}`);
+  };
+  const round = async (label) => {
+    await key(A, 'Escape');
+    t.check(`B5 · ${label}: Esc öffnet das Menü, der Fokus steht auf „Weiter“`, await menuOpen(A) && await A.page.evaluate(() => document.activeElement?.dataset.act) === 'resume');
+    await sleep(300);
+    await still(label);
+    await key(A, 'Escape');
+    t.check(`B5 · ${label}: Esc schließt es, der Fokus liegt wieder auf der Spielfläche`, !(await menuOpen(A)) && await A.page.evaluate((w) => document.querySelector(`${w} .glim-play`).contains(document.activeElement), WIN));
+    const from = (await dbg(A, (d) => d.me())).pos;
+    await A.page.keyboard.down('KeyS'); await sleep(500); await A.page.keyboard.up('KeyS');
+    const to = (await dbg(A, (d) => d.me())).pos;
+    t.check(`B5 · ${label}: danach läuft die Figur wieder`, Math.hypot(to[0] - from[0], to[2] - from[2]) > 0.4, J([from, to]));
+
+    await A.page.keyboard.down('KeyW'); await sleep(350);
+    await A.page.keyboard.press('Escape');
+    await sleep(350);                                          // Auslauf der Bewegung
+    const stand = (await dbg(A, (d) => d.me())).pos;
+    await sleep(700);
+    const later = (await dbg(A, (d) => d.me())).pos;
+    await A.page.keyboard.up('KeyW');
+    t.check(`B5 · ${label}: W halten, Esc drücken: Die Figur steht`, await menuOpen(A) && Math.hypot(later[0] - stand[0], later[2] - stand[2]) < 0.02, J([stand, later]));
+    await A.page.keyboard.press('Space');
+    await sleep(300);
+    t.check(`B5 · ${label}: die Leertaste auf „Weiter“ schließt`, !(await menuOpen(A)));
+    await sleep(700);
+    const quiet = (await dbg(A, (d) => d.me())).pos;
+    t.check(`B5 · ${label}: die Figur steht danach weiter und ist nicht gesprungen`, Math.hypot(quiet[0] - later[0], quiet[2] - later[2]) < 0.02 && Math.abs(quiet[1] - later[1]) < 0.02, J([later, quiet]));
+  };
+  await round('Fenster');
+  await A.page.keyboard.press('Escape');
+  await sleep(100);
+  await A.page.keyboard.press('Escape');
+  await sleep(200);
+  t.check('B5 · Esc innerhalb von 400 ms nach dem Öffnen zählt nicht', await menuOpen(A));
+  await sleep(300);
+  await key(A, 'ArrowDown');
+  t.check('B5 · Pfeil nach unten wandert zum nächsten Knopf', await A.page.evaluate(() => document.activeElement?.dataset.act) === 'save');
+  await shot(A, 'b5-menue');
+  const sound = `${WIN} ${MENU} [data-act="sound"]`;
+  const loud = await A.page.textContent(sound);
+  await A.page.click(sound);
+  t.check('B5 · Lautstärke stellt um, das Menü bleibt offen, der Fokus auf dem Knopf', await A.page.textContent(sound) !== loud && await A.page.evaluate(() => document.activeElement?.dataset.act) === 'sound');
+  await key(A, 'Escape');
+  t.check('B5 · danach schließt Esc sofort', !(await menuOpen(A)));
+
+  // Der Zeiger ist gefangen: Der Browser gibt ihn bei Esc selbst frei, erst danach kommt die Taste
+  await A.page.mouse.click(640, 300);
+  const caught = await A.page.waitForFunction(() => !!document.pointerLockElement, null, { timeout: 3000 }).then(() => true, () => false);
+  await sleep(300);
+  await A.page.evaluate(() => document.exitPointerLock());
+  await A.page.waitForFunction(() => !document.pointerLockElement);
+  await sleep(60);
+  await A.page.keyboard.press('Escape');
+  await sleep(300);
+  t.check('B5 · Zeigerfreigabe und Esc einer Betätigung öffnen das Menü genau einmal', caught && await menuOpen(A), J({ caught }));
+  await sleep(300);
+  await A.page.click(`${WIN} ${MENU} [data-act="fullscreen"]`);
+  await A.page.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 5000 });
+  await sleep(500);
+  await round('Vollbild');
+  t.check('B5 · das Vollbild blieb dabei an', await A.page.evaluate(() => !!document.fullscreenElement));
+
+  // Touch: Knüppel gehalten, Menü auf
+  const cdp = await B.ctx.newCDPSession(B.page);
+  const finger = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y, id]) => ({ x, y, id })) });
+  await finger('touchStart', [[250, 600, 1]]);
+  await finger('touchMove', [[250, 560, 1]]);
+  await sleep(500);
+  const walked = (await dbg(B, (d) => d.me())).pos;
+  await B.page.keyboard.press('Escape');                       // zwei Finger kann das Prüfwerkzeug nicht einzeln heben, die Taste öffnet dasselbe Menü
+  await sleep(500);
+  const open = await menuOpen(B);
+  const at = (await dbg(B, (d) => d.me())).pos;
+  for (let i = 0; i < 8; i++) { await finger('touchMove', [[250 + i, 540 + i, 1]]); await sleep(80); }
+  const then = (await dbg(B, (d) => d.me())).pos;
+  await finger('touchEnd', []);
+  t.check('B5 · Tablet: Mit dem Daumen auf dem Knüppel bleibt die Figur hinter dem Menü stehen', open && Math.hypot(then[0] - at[0], then[2] - at[2]) < 0.05, J({ open, walked, at, then }));
+  await B.page.locator(`${WIN} ${MENU} [data-act="resume"]`).tap();
+  await sleep(200);
+  t.check('B5 · Tablet: „Weiter“ schließt, beide spielen', !(await menuOpen(B)) && await stateIs(A, 'playing', 1000) && await stateIs(B, 'playing', 1000));
+});
+
 const failed = t.done(logs);
 if (measured.length) fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${JSON.stringify({ browser: browser.version(), node: process.version, klicks: measured }, null, 1)}\n`);
 fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Adresse ${BASE} · ${WHERE} · Node ${process.version} · Chromium ${browser.version()} · ${new Date().toISOString()}\n\n${t.lines.join('\n')}\n`);
