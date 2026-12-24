@@ -198,7 +198,8 @@ void main() {
   vec3 col = c.rgb * light * vShade;
   if (vGlow > 0.0) col = mix(col, c.rgb * mix(1.0, vShade, 0.3), min(1.0, vGlow * 1.5));
   float f = smoothstep(uFogNear, uFogFar, dist) * uFogMax;
-  vec3 fog = uFog * mix(0.15, 1.0, max(uFogEven, max(vSky, max(vLoc, vGlow))));
+  // Ab halbem Licht gleich hell: Sonst zeichnet die Schattierung der Blockkanten im Dunst dunkle Linien
+  vec3 fog = uFog * mix(0.15, 1.0, smoothstep(0.0, 0.5, max(uFogEven, max(vSky, max(vLoc, vGlow)))));
   o = vec4(mix(col, fog, f), a);
 }`;
 // Wasser (11.9): durchscheinend, Oberfläche wogt, Kräuseln mit der Zeit, fallendes Wasser als Wand mit Streifen nach unten
@@ -262,7 +263,7 @@ void main() {
   float fres = 1.0 - abs(dot(v, vN));
   float a = (vN.y > 0.5 ? 0.56 : 0.5) + 0.3 * fres * fres + vFall * 0.14;
   float f = smoothstep(uFogNear, uFogFar, dist) * uFogMax;
-  vec3 fog = uFog * mix(0.15, 1.0, max(uFogEven, max(vSky, vLoc)));
+  vec3 fog = uFog * mix(0.15, 1.0, smoothstep(0.0, 0.5, max(uFogEven, max(vSky, vLoc))));
   o = vec4(mix(c, fog, f), mix(a, 1.0, f));
 }`;
 // Himmel: ein bildschirmfüllendes Dreieck, die Blickrichtung je Pixel aus der Kamerabasis
