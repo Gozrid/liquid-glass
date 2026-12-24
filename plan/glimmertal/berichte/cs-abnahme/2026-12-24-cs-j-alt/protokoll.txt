@@ -1,0 +1,34 @@
+OK   alt · Welt aus 1.0: keine weitere Szene — null
+OK   alt · Welt aus 1.0: alles Vergangene steht als „alt“ im Tagebuch, nichts wurde nachgeholt — {"prolog.absturz":{"day":15,"how":"alt"},"altwald.ankunft":{"day":15,"how":"alt"},"daemmermoor.ankunft":{"day":15,"how":"alt"},"kammgebirge.ankunft":{"day":15,"how":"alt"},"spiegelsee.ankunft":{"day":15,"how":"alt"},"altwald.bruecke":{"day":15,"how":"alt"},"altwald.erwachen":{"day":15,"how":"alt"},"altwald.gabe":{"day":15,"how":"alt"},"altwald.stille":{"day":15,"how":"alt"},"altwald.vogelrufe":{"day":15,"how":"alt"},"daemmermoor.gabe":{"day":15,"how":"alt"},"daemmermoor.heimweg":{"day":15,"how":"alt"},"daemmermoor.rufe":{"day":15,"how":"alt"},"fest.fruehling":{"day":15,"how":"alt"},"finale.ballonfahrt":{"day":15,"how":"alt"},"finale.gabe":{"day":15,"how":"alt"},"finale.stein":{"day":15,"how":"alt"},"finale.tal":{"day":15,"how":"alt"},"finale.versoehnung":{"day":15,"how":"alt"},"finale.windharfen":{"day":15,"how":"alt"},"kammgebirge.gabe":{"day":15,"how":"alt"},"kammgebirge.gatter":{"day":15,"how":"alt"},"kammgebirge.herz":{"day":15,"how":"alt"},"kammgebirge.tiefmine":{"day":15,"how":"alt"},"prolog.empfang":{"day":15,"how":"alt"},"prolog.glimmstein":{"day":15,"how":"alt"},"prolog.lindhain":{"day":15,"how":"alt"},"spiegelsee.gabe":{"day":15,"how":"alt"},"spiegelsee.nachricht":{"day":15,"how":"alt"},"spiegelsee.schleuse":{"day":15,"how":"alt"},"spiegelsee.waechter":{"day":15,"how":"alt"},"himmelsinseln.ankunft":{"day":15,"how":"alt"}}
+     Prüfhilfe (alt): Uhr auf den nächsten Morgen gestellt (es war Tag 15, 23 Uhr)
+OK   alt · Heddas Holz: keine weitere Szene — null
+OK   alt · neben.hedda: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   alt · neben.hedda: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Tom
+OK   alt · neben.hedda: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4],"B":[0,1,2,3,4]},[],[]]
+OK   alt · neben.hedda: ist als gespielt vermerkt — gespielt
+OK   alt · neben.hedda: danach läuft das Spiel weiter
+OK   alt · neben.hedda: beide kommen von ihrer Stelle weg — [31,31]
+     Prüfhilfe (alt): Uhr auf Tag 26, 12 Uhr gestellt (Sommertafel)
+OK   alt · fest.sommer: beginnt von selbst auf beiden Geräten — nach 10.0 s
+OK   alt · fest.sommer: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Tom
+OK   alt · fest.sommer: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4],"B":[0,1,2,3,4]},[],[]]
+OK   alt · fest.sommer: ist als gespielt vermerkt — gespielt
+OK   alt · fest.sommer: danach läuft das Spiel weiter
+OK   alt · fest.sommer: beide kommen von ihrer Stelle weg — [26,16]
+     alt · Fassung 1.0 nach dem Abspann: 176 s
+OK   alt · Welt nach dem Altwald: keine weitere Szene — null
+OK   alt · Welt nach dem Altwald: alles Vergangene steht als „alt“ im Tagebuch, nichts wurde nachgeholt — {"prolog.absturz":{"day":1,"how":"alt"},"altwald.ankunft":{"day":1,"how":"alt"},"altwald.bruecke":{"day":1,"how":"alt"},"altwald.erwachen":{"day":1,"how":"alt"},"altwald.gabe":{"day":1,"how":"alt"},"altwald.stille":{"day":1,"how":"alt"},"altwald.vogelrufe":{"day":1,"how":"alt"},"prolog.empfang":{"day":1,"how":"alt"},"prolog.glimmstein":{"day":1,"how":"alt"},"prolog.lindhain":{"day":1,"how":"alt"}}
+OK   alt · spiegelsee.ankunft: Springen beim Ankommen wischt sie nicht weg — {"id":"spiegelsee.ankunft","t":0.8665999999999765}
+OK   alt · spiegelsee.ankunft: spielt beim ersten Betreten — gespielt
+OK   alt · spiegelsee.ankunft: danach läuft das Spiel weiter
+OK   alt · spiegelsee.ankunft: beide kommen von ihrer Stelle weg — [44,43]
+OK   alt · spiegelsee.nachricht: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   alt · spiegelsee.nachricht: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   alt · spiegelsee.nachricht: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]},[],[]]
+OK   alt · spiegelsee.nachricht: ist als gespielt vermerkt — gespielt
+OK   alt · spiegelsee.nachricht: danach läuft das Spiel weiter
+OK   alt · spiegelsee.nachricht: beide kommen von ihrer Stelle weg — [44,43]
+     alt · Welt mitten in der Geschichte: 57 s
+Konsole: nichts Unerwartetes
+== 27 bestanden, 0 fehlgeschlagen
+     Dauer 239 s

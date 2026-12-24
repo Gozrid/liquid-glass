@@ -79,7 +79,7 @@ Braucht eine Variante eigene Abschnitte, darf ein Wert auch eine ganze Liste sei
 | Volle Körbe, Laternen, Girlanden, eine gedeckte Tafel | `props` mit `korb`, `laterne`, `girlande`, `festtafel` (Arten im [Vertrag 17.6](technik.md)), Beispiele in `fest-*.js` |
 | Zwei Sichten nacheinander | `camera: [{ shot: 'fest', …, time: 2 }, { shot: 'nah', …, blend: 0.8 }]` |
 | Stille vor einem Klang | `music: 'still'`, dann `sound: { name: 'scene.crash', start: 1 }` |
-| Kurzer Moment ohne Tippen | `agree: false`, `bars: false`, höchstens zehn Sekunden |
+| Kurzer Moment ohne Tippen | `agree: false`, `bars: false`, höchstens zehn Sekunden. Tippen beendet ihn frühestens nach zwei Sekunden. |
 | Nur beim ersten Fest anders | zwei Szenen mit `when` oder ein Abschnitt mit `when: { open: 'folgejahr/jahr' }` |
 
 ## Anschluss an S01 und S02
@@ -130,7 +130,7 @@ Server der Arbeitskopie starten und `http://127.0.0.1:<port>/plan/glimmertal/wer
 - **Prüfung:** Fehler mit Stelle, ein Klick springt hin. „Bild in allen Formaten prüfen“ sucht verdeckte Motive. „Erlaubte Namen“ nennt Anker, Gesten, Klänge und Gegenstände.
 - Eine gespeicherte Szenendatei lädt von selbst neu und bleibt an derselben Stelle.
 
-Wer ohne sichtbaren Browser arbeitet, nimmt `pruefen.mjs` und `bilder.mjs`: `python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/szenen/bilder.mjs altwald.erwachen --format hoch,quer --abschnitt 2,3 --zeit 0.1,0.6,1` legt in Sekunden einen Bogen nach `.lokal/bilder/`. `hoch` zuerst ansehen: Dort ist das Bild nur etwa so breit wie 0,9 mal der Abstand, zwei Personen brauchen rund fünf Blöcke. Zum Nachstellen einzelner Bilder lässt sich die Werkstatt mit Playwright steuern: `window.werkstatt.springe(abschnitt, sekunde)`, warten bis `stand().geladen`, dann ein Foto von `#schau`. [Beispiel im Werkstatttor](tests/browser/cs-werkstatt.mjs).
+Wer ohne sichtbaren Browser arbeitet, nimmt `pruefen.mjs` und `bilder.mjs`: `python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/szenen/bilder.mjs altwald.erwachen --format hoch,quer --abschnitt 2,3 --zeit 0.1,0.6,1` legt in Sekunden einen Bogen nach `.lokal/bilder/`. `quer` ist das fableOS-Fenster auf dem Handy (832 × 220, der Text steht daneben), `vollquer` das Vollbild (844 × 390). `hoch` zuerst ansehen: Dort ist das Bild nur etwa so breit wie 0,9 mal der Abstand, zwei Personen brauchen rund fünf Blöcke. Zum Nachstellen einzelner Bilder lässt sich die Werkstatt mit Playwright steuern: `window.werkstatt.springe(abschnitt, sekunde)`, warten bis `stand().geladen`, dann ein Foto von `#schau`. [Beispiel im Werkstatttor](tests/browser/cs-werkstatt.mjs).
 
 ## Szenentor
 

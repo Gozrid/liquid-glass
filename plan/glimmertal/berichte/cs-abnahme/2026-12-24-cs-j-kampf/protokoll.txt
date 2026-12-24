@@ -1,0 +1,363 @@
+OK   kampf · neue Welt über das Startmenü
+OK   kampf · prolog.absturz: beginnt von selbst auf beiden Geräten — nach 0.6 s
+OK   kampf · prolog.absturz: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · prolog.absturz: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6,7,8,9],"B":[0,1,2,3,4,5,6,7,8,9]},[],[]]
+OK   kampf · prolog.absturz: ist als gespielt vermerkt — gespielt
+OK   kampf · prolog.absturz: danach läuft das Spiel weiter
+OK   kampf · prolog.absturz: beide kommen von ihrer Stelle weg — [1,1]
+OK   kampf · Spielweise: mit Gefahren
+OK   kampf · prolog.empfang: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · prolog.empfang: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · prolog.empfang: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6,7],"B":[0,1,2,3,4,5,6,7]},[],[]]
+OK   kampf · prolog.empfang: ist als gespielt vermerkt — gespielt
+OK   kampf · prolog.empfang: danach läuft das Spiel weiter
+OK   kampf · prolog.empfang: beide kommen von ihrer Stelle weg — [1,1]
+OK   kampf · prolog.glimmstein: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · prolog.glimmstein: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · prolog.glimmstein: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6],"B":[0,1,2,3,4,5,6]},[],[]]
+OK   kampf · prolog.glimmstein: ist als gespielt vermerkt — gespielt
+OK   kampf · prolog.glimmstein: danach läuft das Spiel weiter
+OK   kampf · prolog.glimmstein: beide kommen von ihrer Stelle weg — [1,1]
+OK   kampf · prolog.lindhain: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · prolog.lindhain: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · prolog.lindhain: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6,7],"B":[0,1,2,3,4,5,6,7]},[],[]]
+OK   kampf · prolog.lindhain: ist als gespielt vermerkt — gespielt
+OK   kampf · prolog.lindhain: danach läuft das Spiel weiter
+OK   kampf · prolog.lindhain: beide kommen von ihrer Stelle weg — [32,31]
+OK   kampf · nach der Ankunft in Lindhain: keine weitere Szene — null
+OK   kampf · umarmung: beginnt
+OK   kampf · umarmung: danach läuft das Spiel weiter
+OK   kampf · umarmung: beide kommen von ihrer Stelle weg — [32,33]
+     kampf · prolog: 159 s
+OK   kampf · prolog: beide tragen denselben Stand
+     Prüfhilfe (kampf): Uhr auf Tag 1, 8 Uhr gestellt (es war Tag 1, 6 Uhr)
+OK   kampf · altwald.ankunft: Springen beim Ankommen wischt sie nicht weg — {"id":"altwald.ankunft","t":0.6333999999999942}
+OK   kampf · altwald.ankunft: spielt beim ersten Betreten — gespielt
+OK   kampf · altwald.ankunft: danach läuft das Spiel weiter
+OK   kampf · altwald.ankunft: beide kommen von ihrer Stelle weg — [20,21]
+OK   kampf · altwald.stille: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · altwald.stille: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · altwald.stille: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3],"B":[0,1,2,3]},[],[]]
+OK   kampf · altwald.stille: ist als gespielt vermerkt — gespielt
+OK   kampf · altwald.stille: danach läuft das Spiel weiter
+OK   kampf · altwald.stille: beide kommen von ihrer Stelle weg — [20,21]
+OK   kampf · altwald.bruecke: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · altwald.bruecke: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · altwald.bruecke: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3],"B":[0,1,2,3]},[],[]]
+OK   kampf · altwald.bruecke: ist als gespielt vermerkt — gespielt
+OK   kampf · altwald.bruecke: danach läuft das Spiel weiter
+OK   kampf · altwald.bruecke: beide kommen von ihrer Stelle weg — [22,22]
+OK   kampf · altwald.erwachen: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · altwald.erwachen: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · altwald.erwachen: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6,8,9],"B":[0,1,2,3,4,5,6,8,9]},[],[]]
+OK   kampf · altwald.erwachen: ist als gespielt vermerkt — gespielt
+OK   kampf · altwald.erwachen: danach läuft das Spiel weiter
+OK   kampf · altwald.erwachen: beide kommen von ihrer Stelle weg — [34,34]
+OK   kampf · altwald: vor dem Kampf: keine weitere Szene — null
+OK   kampf · altwald: der erste Schlag auf die Figur zählt — wurzelwaechter nach 1
+OK   kampf · altwald: derselbe Mensch kann nicht zweimal nacheinander schlagen — "not_ready"
+OK   kampf · altwald: die Meldung sagt, wer dran ist — Jetzt ist die andere Figur dran.
+OK   kampf · altwald: 2 Schläge im Wechsel besiegen den Wächter — waechter → gabe
+OK   kampf · altwald.vogelrufe: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · altwald.vogelrufe: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · altwald.vogelrufe: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[1,2,3,4,5,6,7,8],"B":[1,2,3,4,5,6,7,8]},[],[]]
+OK   kampf · altwald.vogelrufe: ist als gespielt vermerkt — gespielt
+OK   kampf · altwald.vogelrufe: danach läuft das Spiel weiter
+OK   kampf · altwald.vogelrufe: beide kommen von ihrer Stelle weg — [38,38]
+OK   kampf · altwald.gabe: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · altwald.gabe: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2],"B":[0,1,2]},[],[]]
+OK   kampf · altwald.gabe: ist als gespielt vermerkt — gespielt
+OK   kampf · altwald.gabe: danach läuft das Spiel weiter
+OK   kampf · altwald.gabe: beide kommen von ihrer Stelle weg — [38,37]
+OK   kampf · Gastgeberwechsel: B führt jetzt, Geschichte und gesehene Szenen sind gleich
+OK   kampf · nach dem Gastgeberwechsel: keine weitere Szene — null
+     kampf · altwald: 226 s
+OK   kampf · altwald: beide tragen denselben Stand
+OK   kampf · spiegelsee.ankunft: Springen beim Ankommen wischt sie nicht weg — {"id":"spiegelsee.ankunft","t":0.8499999999999995}
+OK   kampf · spiegelsee.ankunft: spielt beim ersten Betreten — gespielt
+OK   kampf · spiegelsee.ankunft: danach läuft das Spiel weiter
+OK   kampf · spiegelsee.ankunft: beide kommen von ihrer Stelle weg — [44,43]
+OK   kampf · spiegelsee.nachricht: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · spiegelsee.nachricht: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · spiegelsee.nachricht: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]},[],[]]
+OK   kampf · spiegelsee.nachricht: ist als gespielt vermerkt — gespielt
+OK   kampf · spiegelsee.nachricht: danach läuft das Spiel weiter
+OK   kampf · spiegelsee.nachricht: beide kommen von ihrer Stelle weg — [44,43]
+OK   kampf · spiegelsee.schleuse: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · spiegelsee.schleuse: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · spiegelsee.schleuse: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4],"B":[0,1,2,3,4]},[],[]]
+OK   kampf · spiegelsee.schleuse: ist als gespielt vermerkt — gespielt
+OK   kampf · spiegelsee.waechter: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · Gastgeberin B lädt neu: die andere hält an
+OK   kampf · beide spielen nach der Unterbrechung wieder zusammen
+OK   kampf · spiegelsee.waechter: geht nach der Unterbrechung im selben Abschnitt weiter — {"reached":2,"back":[2,2]}
+OK   kampf · spiegelsee.waechter: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · spiegelsee.waechter: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[2,6,7],"B":[2,6,7]},[],[]]
+OK   kampf · spiegelsee.waechter: ist als gespielt vermerkt — gespielt
+OK   kampf · spiegelsee.waechter: danach läuft das Spiel weiter
+OK   kampf · spiegelsee.waechter: beide kommen von ihrer Stelle weg — [50,54]
+OK   kampf · spiegelsee: vor dem Kampf: keine weitere Szene — null
+OK   kampf · spiegelsee: der erste Schlag auf die Figur zählt — schleusenwaechter nach 1
+OK   kampf · spiegelsee: derselbe Mensch kann nicht zweimal nacheinander schlagen — "not_ready"
+OK   kampf · spiegelsee: die Meldung sagt, wer dran ist — Jetzt ist die andere Figur dran.
+OK   kampf · spiegelsee: 2 Schläge im Wechsel besiegen den Wächter — waechter → gabe
+OK   kampf · spiegelsee.gabe: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · spiegelsee.gabe: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2],"B":[0,1,2]},[],[]]
+OK   kampf · spiegelsee.gabe: ist als gespielt vermerkt — gespielt
+OK   kampf · spiegelsee.gabe: danach läuft das Spiel weiter
+OK   kampf · spiegelsee.gabe: beide kommen von ihrer Stelle weg — [63,64]
+     kampf · spiegelsee: 150 s
+OK   kampf · spiegelsee: beide tragen denselben Stand
+OK   kampf · kammgebirge.ankunft: Springen beim Ankommen wischt sie nicht weg — {"id":"kammgebirge.ankunft","t":0.6333000000000029}
+OK   kampf · kammgebirge.ankunft: spielt beim ersten Betreten — gespielt
+OK   kampf · kammgebirge.ankunft: danach läuft das Spiel weiter
+OK   kampf · kammgebirge.ankunft: beide kommen von ihrer Stelle weg — [58,57]
+OK   kampf · kammgebirge.tiefmine: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · kammgebirge.tiefmine: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · kammgebirge.tiefmine: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6,7],"B":[0,1,2,3,4,5,6,7]},[],[]]
+OK   kampf · kammgebirge.tiefmine: ist als gespielt vermerkt — gespielt
+OK   kampf · kammgebirge.tiefmine: danach läuft das Spiel weiter
+OK   kampf · kammgebirge.tiefmine: beide kommen von ihrer Stelle weg — [58,57]
+OK   kampf · Glimmererz im Blick
+OK   kampf · Glimmererz abgebaut
+OK   kampf · nach der Erzader: keine weitere Szene — null
+OK   kampf · kammgebirge.gatter: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · kammgebirge.gatter: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · kammgebirge.gatter: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]},[],[]]
+OK   kampf · kammgebirge.gatter: ist als gespielt vermerkt — gespielt
+OK   kampf · kammgebirge.gatter: danach läuft das Spiel weiter
+OK   kampf · kammgebirge.gatter: beide kommen von ihrer Stelle weg — [82,74]
+OK   kampf · kammgebirge: vor dem Kampf: keine weitere Szene — null
+OK   kampf · kammgebirge: der erste Schlag auf die Figur zählt — steinwaechter nach 1
+OK   kampf · kammgebirge: derselbe Mensch kann nicht zweimal nacheinander schlagen — "not_ready"
+OK   kampf · kammgebirge: die Meldung sagt, wer dran ist — Jetzt ist die andere Figur dran.
+OK   kampf · Gastgeberin B schließt die App: die andere hält an
+OK   kampf · beide spielen nach der Unterbrechung wieder zusammen
+OK   kampf · der erste Schlag steht nach der Unterbrechung noch — [{"done":["start","erzader","winde"],"encounter":{"hits":1,"last":"p-6o0m3w3o140p10"},"step":"waechter"},{"done":["start","erzader","winde"],"encounter":{"hits":1,"last":"p-6o0m3w3o140p10"},"step":"waechter"}]
+OK   kampf · nach der Unterbrechung im Kampf: keine weitere Szene — null
+OK   kampf · kammgebirge: 2 Schläge im Wechsel besiegen den Wächter — waechter → gabe
+OK   kampf · kammgebirge.herz: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · kammgebirge.herz: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · kammgebirge.herz: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6],"B":[0,1,2,3,4,5,6]},[],[]]
+OK   kampf · kammgebirge.herz: ist als gespielt vermerkt — gespielt
+OK   kampf · kammgebirge.herz: danach läuft das Spiel weiter
+OK   kampf · kammgebirge.herz: beide kommen von ihrer Stelle weg — [88,86]
+OK   kampf · kammgebirge.gabe: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · kammgebirge.gabe: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2],"B":[0,1,2]},[],[]]
+OK   kampf · kammgebirge.gabe: ist als gespielt vermerkt — gespielt
+OK   kampf · kammgebirge.gabe: danach läuft das Spiel weiter
+OK   kampf · kammgebirge.gabe: beide kommen von ihrer Stelle weg — [88,87]
+     kampf · kammgebirge: 142 s
+OK   kampf · kammgebirge: beide tragen denselben Stand
+OK   kampf · daemmermoor.ankunft: Springen beim Ankommen wischt sie nicht weg — {"id":"daemmermoor.ankunft","t":0.6333000000000176}
+OK   kampf · daemmermoor.ankunft: spielt beim ersten Betreten — gespielt
+OK   kampf · daemmermoor.ankunft: danach läuft das Spiel weiter
+OK   kampf · daemmermoor.ankunft: beide kommen von ihrer Stelle weg — [38,37]
+OK   kampf · daemmermoor.rufe: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · daemmermoor.rufe: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · daemmermoor.rufe: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6],"B":[0,1,2,3,4,5,6]},[],[]]
+OK   kampf · daemmermoor.rufe: ist als gespielt vermerkt — gespielt
+OK   kampf · daemmermoor.rufe: danach läuft das Spiel weiter
+OK   kampf · daemmermoor.rufe: beide kommen von ihrer Stelle weg — [38,37]
+OK   kampf · nach den Moorlichtern: keine weitere Szene — null
+OK   kampf · daemmermoor: vor dem Kampf: keine weitere Szene — null
+OK   kampf · daemmermoor: der erste Schlag auf die Figur zählt — moorwaechterin nach 1
+OK   kampf · daemmermoor: derselbe Mensch kann nicht zweimal nacheinander schlagen — "not_ready"
+OK   kampf · daemmermoor: die Meldung sagt, wer dran ist — Jetzt ist die andere Figur dran.
+OK   kampf · daemmermoor: 2 Schläge im Wechsel besiegen den Wächter — waechterin → gabe
+OK   kampf · daemmermoor.heimweg: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · daemmermoor.heimweg: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · daemmermoor.heimweg: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[1,2,3,4,5,6,7,8,9,10],"B":[1,2,3,4,5,6,7,8,9,10]},[],[]]
+OK   kampf · daemmermoor.heimweg: ist als gespielt vermerkt — gespielt
+OK   kampf · daemmermoor.heimweg: danach läuft das Spiel weiter
+OK   kampf · daemmermoor.heimweg: beide kommen von ihrer Stelle weg — [55,52]
+OK   kampf · daemmermoor.gabe: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · daemmermoor.gabe: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2],"B":[0,1,2]},[],[]]
+OK   kampf · daemmermoor.gabe: ist als gespielt vermerkt — gespielt
+OK   kampf · daemmermoor.gabe: danach läuft das Spiel weiter
+OK   kampf · daemmermoor.gabe: beide kommen von ihrer Stelle weg — [54,53]
+     Prüfhilfe (kampf): A bekommt 4 × item.cloth, 6 × block.plank, 1 × block.ore_glimmer, 2 × item.ingot.iron, 3 × item.flour, 2 × block.glass, 2 × item.wool, 3 × block.dirt, 2 × block.thatch, 2 × item.crop.beet, 4 × block.fence, 1 × block.lantern; alle Dorfbewohner bekommen die Freundschaft, ab der ihre Nebengeschichte beginnt
+OK   kampf · Gastgeberwechsel: A führt jetzt, Geschichte und gesehene Szenen sind gleich
+OK   kampf · nach dem Gastgeberwechsel: keine weitere Szene — null
+     kampf · moor: 149 s
+OK   kampf · moor: beide tragen denselben Stand
+OK   kampf · Ballon geflickt: keine weitere Szene — null
+OK   kampf · finale.ballonfahrt: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · finale.ballonfahrt: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · finale.ballonfahrt: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6,7,8,9],"B":[0,1,2,3,4,5,6,7,8,9]},[],[]]
+OK   kampf · finale.ballonfahrt: ist als gespielt vermerkt — gespielt
+OK   kampf · himmelsinseln.ankunft: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · himmelsinseln.ankunft: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0],"B":[0]},[],[]]
+OK   kampf · himmelsinseln.ankunft: ist als gespielt vermerkt — gespielt
+OK   kampf · himmelsinseln.ankunft: danach läuft das Spiel weiter
+OK   kampf · himmelsinseln.ankunft: beide kommen von ihrer Stelle weg — [1,1]
+OK   kampf · finale.windharfen: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · finale.windharfen: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · finale.windharfen: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]},[],[]]
+OK   kampf · finale.windharfen: ist als gespielt vermerkt — gespielt
+OK   kampf · finale.sturmwaechter: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · finale.sturmwaechter: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · finale.sturmwaechter: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,6,7],"B":[0,1,2,6,7]},[],[]]
+OK   kampf · finale.sturmwaechter: ist als gespielt vermerkt — gespielt
+OK   kampf · finale.sturmwaechter: danach läuft das Spiel weiter
+OK   kampf · finale.sturmwaechter: beide kommen von ihrer Stelle weg — [28,28]
+OK   kampf · finale: vor dem Kampf: keine weitere Szene — null
+OK   kampf · finale: der erste Schlag auf die Figur zählt — sturmwaechter nach 1
+OK   kampf · finale: derselbe Mensch kann nicht zweimal nacheinander schlagen — "not_ready"
+OK   kampf · finale: die Meldung sagt, wer dran ist — Jetzt ist die andere Figur dran.
+OK   kampf · finale: 4 Schläge im Wechsel besiegen den Wächter — krone → vereint
+OK   kampf · finale.versoehnung: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · finale.versoehnung: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · finale.versoehnung: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6],"B":[0,1,2,3,4,5,6]},[],[]]
+OK   kampf · finale.versoehnung: ist als gespielt vermerkt — gespielt
+OK   kampf · finale.versoehnung: danach läuft das Spiel weiter
+OK   kampf · finale.versoehnung: beide kommen von ihrer Stelle weg — [27,27]
+OK   kampf · finale.stein: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · finale.stein: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · finale.stein: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]},[],[]]
+OK   kampf · finale.stein: ist als gespielt vermerkt — gespielt
+OK   kampf · finale.stein: danach läuft das Spiel weiter
+OK   kampf · finale.stein: beide kommen von ihrer Stelle weg — [38,37]
+OK   kampf · finale.gabe: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · finale.gabe: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2],"B":[0,1,2]},[],[]]
+OK   kampf · finale.gabe: ist als gespielt vermerkt — gespielt
+OK   kampf · finale.tal: beginnt von selbst auf beiden Geräten — nach 1.0 s
+OK   kampf · finale.tal: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · finale.tal: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"B":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},[],[]]
+OK   kampf · finale.tal: ist als gespielt vermerkt — gespielt
+OK   kampf · nach dem Abspann: danach läuft das Spiel weiter
+OK   kampf · nach dem Abspann: beide kommen von ihrer Stelle weg — [38,37]
+OK   kampf · Folgejahr: keine weitere Szene — null
+OK   kampf · beide fahren zurück ins Tal
+OK   kampf · Rückfahrt: keine weitere Szene — null
+     kampf · finale: 360 s
+OK   kampf · finale: beide tragen denselben Stand
+     Prüfhilfe (kampf): Uhr auf Tag 8, 9 Uhr gestellt (an diesem Tag ist auch Fabius im Dorf)
+OK   kampf · neben.fabius: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · neben.fabius: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.fabius: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3],"B":[0,1,2,3]},[],[]]
+OK   kampf · neben.fabius: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.fabius: danach läuft das Spiel weiter
+OK   kampf · neben.fabius: beide kommen von ihrer Stelle weg — [34,31]
+OK   kampf · Fabius: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+OK   kampf · neben.hedda: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · neben.hedda: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.hedda: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4],"B":[0,1,2,3,4]},[],[]]
+OK   kampf · neben.hedda: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.hedda: danach läuft das Spiel weiter
+OK   kampf · neben.hedda: beide kommen von ihrer Stelle weg — [31,31]
+OK   kampf · Hedda: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+OK   kampf · neben.brannik: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · neben.brannik: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.brannik: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6],"B":[0,1,2,3,4,5,6]},[],[]]
+OK   kampf · neben.brannik: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.brannik: danach läuft das Spiel weiter
+OK   kampf · neben.brannik: beide kommen von ihrer Stelle weg — [33,31]
+OK   kampf · Brannik: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+OK   kampf · neben.lotte: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · neben.lotte: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.lotte: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4],"B":[0,1,2,3,4]},[],[]]
+OK   kampf · neben.lotte: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.lotte: danach läuft das Spiel weiter
+OK   kampf · neben.lotte: beide kommen von ihrer Stelle weg — [43,43]
+OK   kampf · Lotte: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+OK   kampf · neben.ole: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · neben.ole: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.ole: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6,7],"B":[0,1,2,3,4,5,6,7]},[],[]]
+OK   kampf · neben.ole: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.ole: danach läuft das Spiel weiter
+OK   kampf · neben.ole: beide kommen von ihrer Stelle weg — [59,60]
+OK   kampf · Ole: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+OK   kampf · neben.mira: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · neben.mira: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.mira: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4],"B":[0,1,2,3,4]},[],[]]
+OK   kampf · neben.mira: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.mira: danach läuft das Spiel weiter
+OK   kampf · neben.mira: beide kommen von ihrer Stelle weg — [38,39]
+OK   kampf · Mira: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+OK   kampf · neben.pim: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · neben.pim: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.pim: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5,6],"B":[0,1,2,3,4,5,6]},[],[]]
+OK   kampf · neben.pim: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.pim: danach läuft das Spiel weiter
+OK   kampf · neben.pim: beide kommen von ihrer Stelle weg — [33,35]
+OK   kampf · Pim: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+OK   kampf · neben.rosweth: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · neben.rosweth: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.rosweth: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4],"B":[0,1,2,3,4]},[],[]]
+OK   kampf · neben.rosweth: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.rosweth: danach läuft das Spiel weiter
+OK   kampf · neben.rosweth: beide kommen von ihrer Stelle weg — [36,36]
+OK   kampf · Rosweth: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+OK   kampf · neben.anselm: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · neben.anselm: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.anselm: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3],"B":[0,1,2,3]},[],[]]
+OK   kampf · neben.anselm: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.anselm: danach läuft das Spiel weiter
+OK   kampf · neben.anselm: beide kommen von ihrer Stelle weg — [33,33]
+OK   kampf · Anselm: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+     Prüfhilfe (kampf): Uhr auf Tag 9, 8 Uhr gestellt (es war Tag 8, 17 Uhr)
+OK   kampf · neben.gerda: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   kampf · neben.gerda: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.gerda: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4],"B":[0,1,2,3,4]},[],[]]
+OK   kampf · neben.gerda: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.gerda: danach läuft das Spiel weiter
+OK   kampf · neben.gerda: beide kommen von ihrer Stelle weg — [34,34]
+OK   kampf · Gerda: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+OK   kampf · neben.jorin: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · neben.jorin: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.jorin: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3],"B":[0,1,2,3]},[],[]]
+OK   kampf · neben.jorin: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.jorin: danach läuft das Spiel weiter
+OK   kampf · neben.jorin: beide kommen von ihrer Stelle weg — [16,18]
+OK   kampf · Jorin: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+OK   kampf · neben.selma: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   kampf · neben.selma: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · neben.selma: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4],"B":[0,1,2,3,4]},[],[]]
+OK   kampf · neben.selma: ist als gespielt vermerkt — gespielt
+OK   kampf · neben.selma: danach läuft das Spiel weiter
+OK   kampf · neben.selma: beide kommen von ihrer Stelle weg — [38,38]
+OK   kampf · Selma: Nebengeschichte abgeschlossen, das Dorffenster ist zu
+     kampf · neben: 654 s
+OK   kampf · neben: beide tragen denselben Stand
+     Prüfhilfe (kampf): Uhr auf Tag 12, 12 Uhr gestellt (Festtag)
+OK   kampf · Festtag fruehling, noch am Hof: keine weitere Szene — null
+OK   kampf · fest.fruehling: beginnt von selbst auf beiden Geräten — nach 9.4 s
+OK   kampf · fest.fruehling: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · fest.fruehling: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]},[],[]]
+OK   kampf · fest.fruehling: ist als gespielt vermerkt — gespielt
+OK   kampf · fest.fruehling: danach läuft das Spiel weiter
+OK   kampf · fest.fruehling: beide kommen von ihrer Stelle weg — [26,9]
+OK   kampf · Blütenfest: Mitfeiern bleibt nach der Szene möglich
+OK   kampf · nach dem Mitfeiern: keine weitere Szene — null
+     Prüfhilfe (kampf): Uhr auf Tag 26, 12 Uhr gestellt (Festtag)
+OK   kampf · Festtag sommer, noch am Hof: keine weitere Szene — null
+OK   kampf · fest.sommer: beginnt von selbst auf beiden Geräten — nach 9.4 s
+OK   kampf · fest.sommer: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · fest.sommer: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4],"B":[0,1,2,3,4]},[],[]]
+OK   kampf · fest.sommer: ist als gespielt vermerkt — gespielt
+OK   kampf · fest.sommer: danach läuft das Spiel weiter
+OK   kampf · fest.sommer: beide kommen von ihrer Stelle weg — [26,10]
+     Prüfhilfe (kampf): Uhr auf Tag 40, 12 Uhr gestellt (Festtag)
+OK   kampf · Festtag herbst, noch am Hof: keine weitere Szene — null
+OK   kampf · fest.herbst: beginnt von selbst auf beiden Geräten — nach 9.4 s
+OK   kampf · fest.herbst: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · fest.herbst: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3],"B":[0,1,2,3]},[],[]]
+OK   kampf · fest.herbst: ist als gespielt vermerkt — gespielt
+OK   kampf · fest.herbst: danach läuft das Spiel weiter
+OK   kampf · fest.herbst: beide kommen von ihrer Stelle weg — [26,9]
+     Prüfhilfe (kampf): Uhr auf Tag 54, 12 Uhr gestellt (Festtag)
+OK   kampf · Festtag winter, noch am Hof: keine weitere Szene — null
+OK   kampf · fest.winter: beginnt von selbst auf beiden Geräten — nach 9.4 s
+OK   kampf · fest.winter: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf die andere
+OK   kampf · fest.winter: beide sehen dieselben Abschnitte bis zum Schluss, Gesichter frei, keine Meldung — [{"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]},[],[]]
+OK   kampf · fest.winter: ist als gespielt vermerkt — gespielt
+OK   kampf · fest.winter: danach läuft das Spiel weiter
+OK   kampf · fest.winter: beide kommen von ihrer Stelle weg — [26,19]
+     kampf · feste: 309 s
+OK   kampf · feste: beide tragen denselben Stand
+OK   kampf · alle 49 Szenen spielten von selbst, in der richtigen Reihenfolge — ""
+OK   kampf · keine Szene wurde übersprungen — []
+Konsole: nichts Unerwartetes
+== 344 bestanden, 0 fehlgeschlagen
+     Dauer 2156 s

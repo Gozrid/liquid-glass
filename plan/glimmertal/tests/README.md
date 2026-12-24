@@ -113,7 +113,9 @@ Drei Teile mit eigenen Profilen laufen gleichzeitig: Menüs und System, Partie z
 ```sh
 node plan/glimmertal/tests/szenen/pruefen.mjs alle                                                    # Sekunden, ohne Browser
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/szene.mjs <szene>…          # Szenentor
-python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01                                # alles, dazu cs-system, cs-werkstatt, cs-prolog, cs-spiegelsee, cs-finale und szene probe
+python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01                                # alles, dazu cs-system, cs-werkstatt, cs-prolog, cs-spiegelsee, cs-finale, cs-abnahme und szene probe
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/cs-abnahme.mjs                # Gesamtabnahme: Kampf, friedlich, alte Welten, etwa 80 Minuten
+node plan/glimmertal/tests/szenen/texte.mjs                                                            # alle gesprochenen Texte am Stück
 GLIMMER_SZENEN=1 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/4i.mjs      # ein beliebiges Tor mit laufenden Szenen
 ```
 

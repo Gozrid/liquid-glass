@@ -523,6 +523,7 @@ const S = {
 /** Friedliche Frage, die nicht in der Szene gestellt wird: im Tagebuch, beide gleich. */
 async function riddle(chapter, stepId, answer) {
   if ((await records(A)).story[chapter].step !== stepId) return;
+  await meet(chapter, stepId, [1.6, 2.4]);               // beide müssen nah am Wächter stehen
   await journalAction(A, `riddle-${answer}`);
   await last(B, `riddle-${answer}`);
 }
