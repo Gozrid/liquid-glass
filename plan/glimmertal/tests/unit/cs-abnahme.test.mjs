@@ -70,3 +70,39 @@ test('Dunkle Haut: Der Blick bleibt lesbar, Augen ohne Kontrast bekommen einen h
   assert.equal(count(0, 1), plain, 'helle Haut bleibt, wie sie war');
   assert.equal(count(6, 0), plain + 2, 'dunkle Augen auf dunkler Haut');
 });
+
+/** Kommt man zu Fuß von start nach goal? Eine Stufe hinauf, beliebig hinab, wie es Schritt und Sprung im Spiel schaffen. Wasser trägt nicht. */
+function reaches({ world, blocks }, start, goal) {
+  const solid = (x, y, z) => world.inBounds(x, y, z) && !!blocks.list[blocks.index[world.getBlock(x, y, z)]]?.solid, open = (x, y, z) => world.inBounds(x, y, z) && !solid(x, y, z);
+  const seen = new Set([start.join()]), queue = [start], end = goal.join();
+  for (const c of queue) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const x = c[0] + dx, z = c[2] + dz;
+    let y = c[1];
+    if (!open(x, y + 1, z)) { if (!(open(x, y + 2, z) && open(c[0], y + 2, c[2]))) continue; y += 1; } else if (!open(x, y, z)) { if (!open(x, y + 2, z) || !open(c[0], y + 2, c[2])) continue; y += 1; }
+    if (!open(x, y, z) || !open(x, y + 1, z)) continue;
+    while (y > 0 && open(x, y - 1, z)) y -= 1;
+    const key = [x, y, z].join();
+    if (y > 0 && !seen.has(key)) { seen.add(key); queue.push([x, y, z]); }
+    if (key === end) return true;
+  }
+  return false;
+}
+
+test('Nach jeder Szene kommen beide wieder weg, egal wo sie vorher standen', async () => {
+  const { travelCells } = await load('sim/story.js'), bad = [], cell = (p) => [Math.floor(p[0]), Math.round(p[1]), Math.floor(p[2])];
+  for (const s of SCENES) for (const peaceful of [true, false]) for (const from of ['dort', 'hof']) {
+    const st = sceneWorld(s, { peaceful }), q = open(st), [a, b] = q.ids;
+    const door = q.anchor('weidenhang', 'door'), top = q.anchor('himmelsinseln', 'korb-inseln');
+    let n = 90000;
+    const act = (actorId, kind, payload) => q.sim.submitAction({ actorId, actionId: ++n, kind, payload }).result;
+    if (from === 'hof') { const cells = travelCells((p) => q.world.getBlock(...p), q.blocks, door, 2).map((c) => [c[0] + 0.5, c[1], c[2] + 0.5]); act(a, 'pruefung.setzen', { move: { [a]: cells[0], [b]: cells[1] } }); }
+    if (!act(a, 'scene.start', { sceneId: s.id, who: [a, b], probe: true }).accepted) { bad.push(`${s.id}: beginnt nicht`); continue; }
+    for (const stage of ['dunkel', 'da']) for (const id of q.ids) { const m = q.sim.readState().records.scene.main; act(id, 'scene.ready', { run: m.run, stage }); }
+    assert.ok(q.sim.readState().records.scene.main?.open, `${s.id}: offen`);
+    for (const id of q.ids) act(id, 'scene.skip', { run: q.sim.readState().records.scene.main?.run, on: true });
+    const after = q.sim.readState(), goal = (p) => (p[1] > 60 ? top : door);
+    assert.ok(!after.records.scene.main, `${s.id}: beendet`);
+    for (const id of q.ids) { const c = cell(after.actors[id].pos), g = goal(c); if (!reaches(q, c, g)) bad.push(`${s.id} ${peaceful ? 'friedlich' : 'gefahren'} von ${from}: ${c} erreicht ${g} nicht`); }
+  }
+  assert.deepEqual(bad, []);
+});
