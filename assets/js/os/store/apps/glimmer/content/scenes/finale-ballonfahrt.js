@@ -35,10 +35,10 @@ export default {
     { camera: { shot: 'fest', at: ['korb-tal', [-5, 1.6, 11.5]], look: ['ich', [0, 3, 0]], free: true, time: 4.6 }, props: { ballon: { via: [['korb-tal', [0, 3.2, 5.6]]], to: ['korb-tal', [0.5, 13, 7]], time: 4.6, ease: 'an' } },
       gesture: { hedda: { kind: 'wave', start: 0.6 }, ich: { kind: 'wave', start: 1 }, du: { kind: 'wave', start: 1.4 } }, sound: { name: 'balloon', start: 0.1, gain: 0.9 }, particles: { kind: 'blaetter', at: ['korb-tal', [0, 0, 2]], radius: 4, count: 20, color: [120, 170, 90], time: 3 } },
     // Das Tal wird klein
-    { text: 'Der Hof wird klein, dann das Dorf, dann das ganze Tal.', camera: { shot: 'fahrt', from: auf(TAL, -3, -1, 9), to: auf(TAL, 2, 15, 17), look: auf(TAL, 0, -10, -14), lookTo: auf(TAL, -3, -6, -14), time: 6.5 },
+    { text: 'Der Hof wird klein, dann das Dorf, dann das ganze Tal.', camera: { shot: 'fahrt', from: auf(TAL, -3, -1, 9), to: auf(TAL, 2, 15, 17), look: auf(TAL, 0, -13, -14), lookTo: auf(TAL, -3, -10, -14), time: 6.5 },
       props: { ballon: { at: auf(TAL, 0, -8, 0), to: TAL, time: 6, ease: 'aus' } }, face: { ich: 0, du: 0 }, hide: ['hedda'], particles: wolken(auf(TAL, -8, 7, -18), 12, 32, 3) },
     // Dieselbe Einstellung wie beim Absturz
-    { text: 'Hier oben ist der Stein erloschen. Jetzt trägt jede Hälfte ihr eigenes Licht.', camera: { shot: 'fahrt', from: auf(TAL, 0.7, 2.1, -3.1), to: auf(TAL, 0.2, 1.95, -2.9), look: auf(TAL, 0, 1.5, 0), time: 4 },
+    { text: 'Hier oben ist der Stein erloschen. Jetzt trägt jede Hälfte ihr eigenes Licht.', camera: { shot: 'fahrt', from: auf(TAL, 0.7, 2, -3.7), to: auf(TAL, 0.2, 1.85, -3.4), look: auf(TAL, 0, 0.9, 0), time: 4 },
       gesture: { ich: 'carry', du: 'carry' }, props: haelften(TAL, 1), light: { at: auf(TAL, 0, 1.6, -0.8), radius: 5, strength: 0.9, time: 1.2 }, sound: { name: 'story.gift', start: 0.4, gain: 0.7 } },
     // In die Wolken
     { camera: { shot: 'folgen', on: 'ich', offset: [4, -1.5, 8], look: ['ich', [0, 2.6, 0]], free: true }, gesture: { ich: null, du: null }, props: { ballon: { at: TAL, to: auf(TAL, 0, 16, 0), time: 2.9, ease: 'an' }, links: null, rechts: null }, light: [],
@@ -46,7 +46,7 @@ export default {
     // Über den Wolken: die Inseln
     { camera: { shot: 'fahrt', from: auf(OBEN, -9, 3, 11), to: auf(OBEN, -5, 3.4, 9), look: auf(OBEN, 1, 2.6, 0), lookTo: ['herz', [-8, 1, 6]], time: 6.5 }, props: { ballon: { at: auf(OBEN, 0, -5, 0), to: OBEN, time: 5, ease: 'aus' } }, fade: { to: 'weiss', time: 0.8 },
       face: { ich: 'herz', du: 'herz' }, particles: wolken(['korb-inseln', [14, -13, 0]], 110, 44, 4.6) },
-    { text: 'Über den Wolken steht die Krone des Leuchtbaums. Sie schläft.', camera: { shot: 'fahrt', from: ['herz', [-17, -1, 19]], to: ['herz', [-13, 0, 15]], look: ['herz', [0, 1.5, 0]], time: 5 }, particles: wolken(['herz', [0, -21, 0]], 90, 40, 4.6) },
+    { text: 'Über den Wolken steht die Krone des Leuchtbaums. Sie schläft.', camera: { shot: 'fahrt', from: ['herz', [-17, -1, 19]], to: ['herz', [-13, 0, 15]], look: ['herz', [0, -1.2, 0]], time: 5 }, particles: wolken(['herz', [0, -21, 0]], 90, 40, 4.6) },
     // Landung im Korb der Former
     { camera: { shot: 'fest', at: ['korb-inseln', [-10.5, 4.4, 1.5]], look: ['ich', [0, 2.4, 0]], free: true, time: 4.2 }, props: { ballon: { at: ['korb-inseln', [-2, 8, 7]], to: LANDUNG, time: 3.6, ease: 'aus' } }, particles: [wolken(['korb-inseln', [14, -13, -10]], 80, 44, 4.6), { kind: 'staub', at: LANDUNG, radius: 2, count: 24, start: 3.2, time: 1 }],
       sound: { name: 'block.set', start: 3.4 } },

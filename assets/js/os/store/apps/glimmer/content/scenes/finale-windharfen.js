@@ -24,7 +24,7 @@ export default {
     { camera: { shot: 'fahrt', from: sued(3.6, 1.4, -1.8), to: sued(2.9, 1.2, -1.3), look: sued(-0.1, 1.2, 1.2), time: 2.8 }, gesture: { zwei: { kind: 'come', start: 0.2 } }, sound: { name: 'story.agree', start: 0.5 },
       light: { at: sued(0, 1.2, 1.4), radius: 6, strength: 0.9, start: 0.4, time: 0.5 }, particles: { kind: 'funken', at: sued(0, 0.1, 1.4), radius: 0.8, count: 26, color: KLANG, start: 0.4 } },
     // Der Klang läuft zusammen
-    { text: 'Zwei Harfen klingen zusammen, und der Wind dreht sich.', camera: { shot: 'fahrt', from: nord(-6.5, 6.4, -9), to: nord(-5.2, 5.4, -7.6), look: nord(2, 0, 5), time: 5 }, sound: { name: 'thread.hold', start: 0.2 },
+    { text: 'Zwei Harfen klingen zusammen, und der Wind dreht sich.', camera: { shot: 'fahrt', from: nord(-6.5, 6.4, -9), to: nord(-5.2, 5.4, -7.6), look: nord(2, -1.8, 5), time: 5 }, sound: { name: 'thread.hold', start: 0.2 },
       props: { klangnord: { kind: 'lichtstrom', at: nord(0, 1.4, -1.6), via: [nord(3, 2.6, 5)], to: WAND, time: 2.6, color: KLANG, size: 0.8 }, klangsued: { kind: 'lichtstrom', at: sued(0, 1.4, 1.6), via: [sued(3, 2.6, -5)], to: WAND, time: 2.6, color: KLANG, size: 0.8 } },
       light: { at: WAND, radius: 9, strength: 0.8, start: 2.2, time: 0.8 } },
     // Die Wand weicht
