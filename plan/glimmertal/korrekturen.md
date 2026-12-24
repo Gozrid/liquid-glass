@@ -399,7 +399,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Umbauen, „Testwelt“: Die Frage kommt. „Sichern und testen“, zurück in den Baumeister: Der Umbau ist da. Umbauen, Fenster schließen, neu öffnen: Der Umbau ist da. „Verwerfen“: Der alte Stand ist da. Prüfung in `browser/0e-ablage.mjs` oder neu.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="d1"></a>**D1 · Der Ton kommt nach jeder Unterbrechung von selbst zurück und schweigt in Pause und Hintergrund**
+- [x] <a id="d1"></a>**D1 · Der Ton kommt nach jeder Unterbrechung von selbst zurück und schweigt in Pause und Hintergrund** · 24.12.2026 · 55d63a0d (Geräteprobe offen)
   - **Behebt:** [BILD-01](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-01-nach-einer-unterbrechung-bleibt-der-ton-stumm-bis-die-welt-neu-geöffnet-wird), [BILD-10](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-10-musik-spielt-in-der-pause-und-im-hintergrund-weiter) (hoch)
   - **Lösung:** Heute läuft `wake()` nur ein einziges Mal, danach holt niemand den Audiokontext zurück. Neues kleines Modul `audio/context.js` ohne DOM-Zugriff beim Laden: `createAudioGate({ make, visible, now })` besitzt den einen Kontext und bietet `context()`, `wake({ input })`, `hide()`, `dispose()`.
     - `wake()`: Kontext beim ersten Mal anlegen und `sounds.resume()` und `music.resume()` je einmal aufrufen wie heute. Danach bei jedem Aufruf: Ist die Seite sichtbar und `ctx.state` weder `'running'` noch `'closed'` (also `'suspended'` oder der iOS-Zustand `'interrupted'`), `ctx.resume()` aufrufen und einen Fehler still auffangen. Ohne Eingabe höchstens ein Versuch je Sekunde, bei einer Eingabe sofort.
