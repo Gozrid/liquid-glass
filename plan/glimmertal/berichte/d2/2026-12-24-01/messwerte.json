@@ -1,0 +1,471 @@
+{
+  "base": "http://127.0.0.1:8118",
+  "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k18",
+  "when": "2026-12-24T20:34:31.342Z",
+  "rechner": "Apple M4 Pro",
+  "last": {
+    "anfang": [
+      40.1,
+      34.1,
+      25.8
+    ],
+    "vorher": [
+      40.3,
+      34.4,
+      26.1
+    ],
+    "messung": [
+      37.5,
+      34.3,
+      26.3
+    ],
+    "ende": [
+      37,
+      34.4,
+      26.5
+    ]
+  },
+  "ruhe": {
+    "bilder": 182,
+    "luecken": [
+      107
+    ],
+    "kontext": 0,
+    "ton": {
+      "bloecke": [],
+      "groesster": 1.4,
+      "summe": 2.6
+    }
+  },
+  "eingabe": {
+    "bilder": 305,
+    "luecken": [
+      56,
+      213
+    ],
+    "kontext": 207.9,
+    "ton": {
+      "bloecke": [],
+      "groesster": 1.8,
+      "summe": 11.9
+    },
+    "erste": true
+  },
+  "stollen": {
+    "bilder": 938,
+    "luecken": [
+      54
+    ],
+    "kontext": 0,
+    "ton": {
+      "bloecke": [],
+      "groesster": 1.3,
+      "summe": 14.8
+    }
+  },
+  "ton": {
+    "volume": {
+      "sound": 0.8,
+      "music": 0.5,
+      "voice": 0.8
+    },
+    "awake": true,
+    "state": "running",
+    "sounds": {
+      "running": true,
+      "played": {
+        "block.set": 0,
+        "block.remove": 0,
+        "farm.till": 0,
+        "farm.sow": 0,
+        "farm.water": 0,
+        "farm.harvest": 0,
+        "can.fill": 0,
+        "animal.chicken": 0,
+        "animal.goat": 0,
+        "animal.cow": 0,
+        "animal.sheep": 0,
+        "animal.feed": 0,
+        "hive.collect": 0,
+        "craft.make": 0,
+        "food.eat": 0,
+        "ship.put": 0,
+        "coins": 0,
+        "rest": 0,
+        "morning": 0,
+        "thread.hold": 0,
+        "thread.release": 0,
+        "gesture": 0,
+        "reject": 0,
+        "ui.tap": 0,
+        "step": 17,
+        "rain": 0,
+        "water": 0,
+        "village.talk": 0,
+        "shop.buy": 0,
+        "village.gift": 0,
+        "village.quest": 0,
+        "village.festival": 0,
+        "story.agree": 0,
+        "story.step": 0,
+        "story.chapter": 0,
+        "story.gift": 0,
+        "story.strike": 0,
+        "story.solve": 0,
+        "gift.form": 0,
+        "gift.water": 0,
+        "gift.stone": 0,
+        "gift.light": 0,
+        "blueprint.copy": 0,
+        "blueprint.place": 0,
+        "balloon": 0,
+        "cache.open": 0,
+        "lore.read": 0,
+        "combat.hit": 0,
+        "combat.dispel": 0,
+        "combat.touch": 0,
+        "combat.fall": 0,
+        "combat.revive": 0,
+        "combat.wake": 0,
+        "farm.fertilize": 0,
+        "pet.adopt": 0,
+        "pet.pet": 0,
+        "scene.crash": 0,
+        "scene.shatter": 0,
+        "scene.deepbell": 0,
+        "scene.bell": 0,
+        "scene.birds": 0,
+        "scene.rock": 0,
+        "scene.storm": 0,
+        "thunder": 0
+      },
+      "voices": 0,
+      "total": 17,
+      "silent": 0,
+      "evicted": 0,
+      "loops": {
+        "rain": 0,
+        "water": 0
+      },
+      "volume": 0.8,
+      "max": 16,
+      "ready": 64,
+      "direct": 0
+    },
+    "music": {
+      "running": true,
+      "scene": {
+        "place": "hoehle",
+        "season": "summer",
+        "weather": "sun",
+        "night": true
+      },
+      "voices": 3,
+      "piece": {
+        "seed": 4020125957,
+        "place": "hoehle",
+        "season": "summer",
+        "root": 60,
+        "bpm": 46,
+        "lead": "drop",
+        "pad": "drone"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.644,
+        "filter": 3575,
+        "bass": false,
+        "pad": 3
+      },
+      "phrases": 4,
+      "scheduled": 20,
+      "skipped": 13,
+      "changes": 2,
+      "fading": 0,
+      "volume": 0.5,
+      "ducked": 1,
+      "hushed": false,
+      "max": 16,
+      "late": 0,
+      "waiting": false,
+      "bytes": 14313180,
+      "buffers": 23
+    },
+    "voice": {
+      "running": true,
+      "speaking": false,
+      "said": 0,
+      "volume": 0.8,
+      "cached": 0
+    },
+    "tones": {
+      "mode": "worker",
+      "why": null,
+      "waiting": 0,
+      "done": 87,
+      "errors": 0,
+      "slices": 0
+    },
+    "weather": {
+      "roof": 0,
+      "rain": 0,
+      "due": 0
+    }
+  },
+  "pegel": -40.3,
+  "ohneWorker": {
+    "volume": {
+      "sound": 0.8,
+      "music": 0.5,
+      "voice": 0.8
+    },
+    "awake": true,
+    "state": "running",
+    "sounds": {
+      "running": true,
+      "played": {
+        "block.set": 0,
+        "block.remove": 0,
+        "farm.till": 0,
+        "farm.sow": 0,
+        "farm.water": 0,
+        "farm.harvest": 0,
+        "can.fill": 0,
+        "animal.chicken": 0,
+        "animal.goat": 0,
+        "animal.cow": 0,
+        "animal.sheep": 0,
+        "animal.feed": 0,
+        "hive.collect": 0,
+        "craft.make": 0,
+        "food.eat": 0,
+        "ship.put": 0,
+        "coins": 0,
+        "rest": 0,
+        "morning": 0,
+        "thread.hold": 0,
+        "thread.release": 0,
+        "gesture": 0,
+        "reject": 0,
+        "ui.tap": 0,
+        "step": 0,
+        "rain": 0,
+        "water": 0,
+        "village.talk": 0,
+        "shop.buy": 0,
+        "village.gift": 0,
+        "village.quest": 0,
+        "village.festival": 0,
+        "story.agree": 0,
+        "story.step": 0,
+        "story.chapter": 0,
+        "story.gift": 0,
+        "story.strike": 0,
+        "story.solve": 0,
+        "gift.form": 0,
+        "gift.water": 0,
+        "gift.stone": 0,
+        "gift.light": 0,
+        "blueprint.copy": 0,
+        "blueprint.place": 0,
+        "balloon": 0,
+        "cache.open": 0,
+        "lore.read": 0,
+        "combat.hit": 0,
+        "combat.dispel": 0,
+        "combat.touch": 0,
+        "combat.fall": 0,
+        "combat.revive": 0,
+        "combat.wake": 0,
+        "farm.fertilize": 0,
+        "pet.adopt": 0,
+        "pet.pet": 0,
+        "scene.crash": 0,
+        "scene.shatter": 0,
+        "scene.deepbell": 0,
+        "scene.bell": 0,
+        "scene.birds": 0,
+        "scene.rock": 0,
+        "scene.storm": 0,
+        "thunder": 0
+      },
+      "voices": 0,
+      "total": 0,
+      "silent": 0,
+      "evicted": 0,
+      "loops": {
+        "rain": 0,
+        "water": 0
+      },
+      "volume": 0.8,
+      "max": 16,
+      "ready": 64,
+      "direct": 0
+    },
+    "music": {
+      "running": true,
+      "scene": {
+        "place": "hof",
+        "season": "summer",
+        "weather": "sun",
+        "night": true
+      },
+      "voices": 3,
+      "piece": {
+        "seed": 3244302021,
+        "place": "hof",
+        "season": "summer",
+        "root": 60,
+        "bpm": 92,
+        "lead": "marimba",
+        "pad": "pad"
+      },
+      "mood": {
+        "gain": 0.55,
+        "density": 0.42,
+        "filter": 1900,
+        "bass": false,
+        "pad": 2
+      },
+      "phrases": 2,
+      "scheduled": 10,
+      "skipped": 6,
+      "changes": 1,
+      "fading": 0,
+      "volume": 0.5,
+      "ducked": 1,
+      "hushed": false,
+      "max": 16,
+      "late": 0,
+      "waiting": false,
+      "bytes": 3846672,
+      "buffers": 8
+    },
+    "voice": {
+      "running": true,
+      "speaking": false,
+      "said": 0,
+      "volume": 0.8,
+      "cached": 0
+    },
+    "tones": {
+      "mode": "main",
+      "why": "kein Ton-Worker (Prüfung)",
+      "waiting": 5,
+      "done": 72,
+      "errors": 0,
+      "slices": 72
+    },
+    "weather": {
+      "roof": 1,
+      "rain": 0,
+      "due": 0
+    },
+    "pegel": -40.8
+  },
+  "rundgang": {
+    "begin": [
+      119,
+      67,
+      255,
+      119,
+      198,
+      316,
+      124,
+      231,
+      110,
+      321,
+      84,
+      79,
+      276,
+      118,
+      231,
+      316,
+      119,
+      244,
+      110,
+      312,
+      113,
+      85,
+      281,
+      129,
+      228,
+      324,
+      132,
+      239,
+      92,
+      306,
+      123,
+      84,
+      271,
+      136,
+      219,
+      315,
+      129,
+      227,
+      103,
+      304
+    ],
+    "peak": 33546320,
+    "scenes": 40,
+    "gap": 17.900000005960464,
+    "music": {
+      "running": true,
+      "scene": {
+        "place": "abspann",
+        "season": "winter",
+        "weather": "sun",
+        "night": false
+      },
+      "voices": 15,
+      "piece": {
+        "seed": 2486770211,
+        "place": "abspann",
+        "season": "winter",
+        "root": 54,
+        "bpm": 64,
+        "lead": "felt",
+        "pad": "strings"
+      },
+      "mood": {
+        "gain": 1,
+        "density": 0.8280000000000001,
+        "filter": 5850,
+        "bass": true,
+        "pad": 3
+      },
+      "phrases": 197,
+      "scheduled": 1441,
+      "skipped": 205,
+      "changes": 40,
+      "fading": 5,
+      "volume": 1,
+      "ducked": 1,
+      "hushed": false,
+      "max": 16,
+      "late": 0,
+      "waiting": false,
+      "bytes": 32590704,
+      "buffers": 60
+    },
+    "rush": {
+      "ms": 80,
+      "place": "lindhain",
+      "lead": "lute",
+      "late": 0
+    },
+    "voice": {
+      "ms": 14,
+      "speaking": true,
+      "cached": 1
+    },
+    "tones": {
+      "mode": "worker",
+      "why": null,
+      "waiting": 0,
+      "done": 626,
+      "errors": 0,
+      "slices": 0
+    }
+  }
+}

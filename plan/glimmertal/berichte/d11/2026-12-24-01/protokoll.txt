@@ -1,0 +1,14 @@
+Lauf 2026-12-24-01 · http://127.0.0.1:8118
+OK   Gewittertag — Tag 67
+OK   im Freien: Regen in voller Stärke des Gewitters — {"roof":1,"rain":0.8,"due":1,"loop":0.8}
+OK   zu jedem Blitz im Bild genau ein Donner, 0,6 bis 2,5 s später — [1.48,1.25,1.02,2.1]
+OK   im Haus: Regen leiser, passend zum Himmelslicht am Kopf — {"himmel":7,"roof":0.13066666666666668,"rain":0.10453333333333335,"due":0,"loop":0.10453333333333335,"thunder":5,"volume":0.8}
+OK   im Stollen: Regen 0 — {"roof":0,"rain":0,"due":1,"loop":0,"thunder":7,"volume":0.8}
+OK   dort donnert es trotzdem zu jedem Blitz — [1.47,1.15]
+OK   Pause: kein Regen, zwanzig Sekunden ohne Donner — {"roof":1,"rain":0,"due":0,"loop":0,"thunder":10,"volume":0.8}
+OK   danach regnet es wieder
+OK   Sonnentag: kein Regen
+OK   Szene im Sturm: Der Klang nimmt das Wetter des Bilds — {"bild":{"strength":1,"kind":"storm"},"regen":0.8,"dach":1}
+OK   nach der Szene ist der Regen weg
+Konsole: nichts Unerwartetes
+== 11 bestanden, 0 fehlgeschlagen

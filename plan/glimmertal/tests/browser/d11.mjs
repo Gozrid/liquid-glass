@@ -24,10 +24,11 @@ const sound = (p) => dbg(p, (d) => { const a = d.audio(); return { ...a.weather,
 const watch = (p) => p.page.evaluate(async (w) => {
   const { flashAt } = await import('/assets/js/os/store/apps/glimmer/render/sky.js');
   const d = document.querySelector(w)._glimmer.session.play.debug, log = window.__wetter = { on: true, flash: [], thunder: [] };
-  let was = false, n = d.audio().sounds.played.thunder;
+  let was = false, open = false, n = 0;                     // zählt erst, wenn kein früherer Blitz mehr offen ist
   const f = () => {
     const s = d.scene(), on = s?.weather?.kind === 'storm' && flashAt(s.time) > 0, k = d.audio().sounds.played.thunder;
-    if (on && !was) log.flash.push(s.time);
+    if (!open) { open = !on && d.audio().weather.due === 0; n = k; }
+    if (open && on && !was) log.flash.push(s.time);
     for (; n < k; n++) log.thunder.push(s.time);
     was = on;
     if (log.on) requestAnimationFrame(f);
