@@ -359,6 +359,53 @@ await part('B2 · Tagebuch', async (page) => {
   t.check('B2 · Blaupause: Rückfrage und Löschen', J(await page.evaluate(() => window.acts.at(-1))) === J(['blueprint.remove', { id: 'bp1' }]));
 });
 
+// ---------- B20 ----------
+/** 60-mal Tab, 60-mal Umschalt+Tab. → { away: so oft lag der Fokus außerhalb, stops: Zahl der Stationen } */
+async function tabs(page, root) {
+  const seen = new Set();
+  let away = 0;
+  for (const press of ['Tab', 'Shift+Tab']) {
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press(press);
+      const at = await page.evaluate((sel) => { const box = document.querySelector(sel), n = document.activeElement; return box.contains(n) && n !== box ? [...box.querySelectorAll('*')].indexOf(n) : -1; }, root);
+      if (at < 0) away++; else seen.add(at);
+    }
+  }
+  return { away, stops: seen.size };
+}
+for (const [name, root] of [['Inventar', '.glim-inv'], ['Werkbank', '.glim-pan'], ['Kiste', '.glim-pan'], ['Truhe', '.glim-pan'], ['Dorf', '.glim-village'], ['Karte', '.glim-journal'], ['Kapitel', '.glim-journal'], ['Szenen', '.glim-journal']]) {
+  await part(`B20 · ${name}`, async (page) => {
+    await SURFACES[name].open(page);
+    const r = await tabs(page, root);
+    t.check(`B20 · ${name}: 60-mal Tab und 60-mal Umschalt+Tab bleiben in der Tafel`, r.away === 0 && r.stops > 2, J(r));
+    if (name === 'Karte') for (const key of ['history', 'village', 'lore', 'blueprints']) {
+      await tab(page, key);
+      const more = await tabs(page, root);
+      t.check(`B20 · Tagebuch „${key}“ ebenso`, more.away === 0 && more.stops > 2, J(more));
+    }
+    if (name === 'Inventar') {
+      await page.evaluate(() => document.activeElement.blur());
+      await page.keyboard.press('Tab');
+      t.check('B20 · ohne Fokus holt Tab ihn in die Tafel zurück', await page.evaluate(() => document.activeElement === document.querySelector('.glim-inv button')));
+    }
+  });
+}
+await part('B20 · Gesten und Figur', async (page) => {
+  await page.evaluate(async (base) => {
+    await import(`${base}/ui/theme.js`);
+    const { mountGestureWheel, mountAvatar } = await import(`${base}/ui/avatar.js`);
+    const root = document.querySelector('.glim');
+    window.wheel = mountGestureWheel(root);
+    window.dress = () => mountAvatar(root, { slot: 0 });
+    window.wheel.open();
+  }, app);
+  const wheel = await tabs(page, '.glim-wheel');
+  t.check('B20 · Gestenrad ebenso', wheel.away === 0 && wheel.stops > 2, J(wheel));
+  await page.evaluate(() => { window.wheel.close(); window.dress(); });
+  const dress = await tabs(page, '.glim-av');
+  t.check('B20 · Figuren-Editor ebenso', dress.away === 0 && dress.stops > 2, J(dress));
+});
+
 const failed = t.done(logs);
 await closeAll(browser);
 process.exit(failed ? 1 : 0);

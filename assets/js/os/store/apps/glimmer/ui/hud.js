@@ -69,7 +69,7 @@
 // Reine Hilfen (11.8): SEASON_NAME · WEATHER_NAME · dateText(d) → '3. Frühling, Jahr 1' · energyView(e) → { value, max, ratio, low }
 //   · LOW_ENERGY = 20 · HINT_NAME · hintKey(control) → 'Q' | 'Linksklick' | 'Rechtsklick' · SUMMARY_NOTES · noteText(note)
 //   · SUMMARY_TIME · thingDef(blocks, id, items?) → { id, name, color, kind, type, sell?, buy?, energy? } | null
-//   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) (auch für ui/panels.js)
+//   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) · trapTab(box, e) (auch für die anderen Tafeln)
 // buffText({ name, left }) → 'Flinke Füße · 2:05' (7G), ohne Stärke ''
 // reasonText(code, kind?) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · ACTION_REASONS · SAVE_TEXT
 // Freies Formen (15.3, 15.5), rein. Hand = { mode: 'copy', corners: [Zelle…] } | { mode: 'place', id, turn 0–3, mirror null|'x'|'z' }
@@ -669,6 +669,13 @@ export function arrowFocus(box, key) {
     if (score < bestScore) { bestScore = score; best = b; }
   }
   best?.focus();
+  return true;
+}
+/** Tab und Umschalt+Tab wandern im Kreis durch die bedienbaren Elemente der Fläche, der Fokus verlässt sie nicht. → true */
+export function trapTab(box, e) {
+  const all = [...box.querySelectorAll('button, input, select, summary')].filter((n) => !n.disabled && n.tabIndex >= 0 && n.getClientRects().length);
+  const i = all.indexOf(document.activeElement);
+  all[i < 0 ? (e.shiftKey ? all.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + all.length) % all.length]?.focus();
   return true;
 }
 
@@ -1587,6 +1594,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     if (e.key === 'Escape' || e.code === 'KeyE') { hide(true); return true; }
     const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (m) { if (!e.repeat) digit(Number(m[1]) - 1); return true; }
+    if (e.key === 'Tab') return trapTab(box, e);
     return arrowFocus(box, e.key);
   }
   function take(inv) {

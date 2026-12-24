@@ -44,7 +44,7 @@ import { style } from '../../../../kit.js';
 import { LOOKS, LOOK_FIELDS, NAME_MAX, defaultLook, validateLook, sameLook, cleanName, lockKey, openKeys, pieceOf, wardrobeState } from '../content/looks.js';
 import { GESTURES } from '../content/gestures.js';
 import { controlSvg } from './pixels.js';
-import { panelKeys } from './hud.js';
+import { panelKeys, trapTab } from './hud.js';
 
 /** Abschnitte des Editors in LOOK_FIELDS-Reihenfolge: Formen als Wahlknöpfe, Farben als große Farbfelder. */
 const PARTS = [
@@ -395,6 +395,7 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
   });
   function onKey(e) {
     if (e.key === 'Escape') { finish(false); return true; }
+    if (e.key === 'Tab') return trapTab(el, e);
     const b = document.activeElement;
     if (!el.contains(b) || b.getAttribute('role') !== 'radio') return false;
     const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
@@ -474,6 +475,7 @@ export function mountGestureWheel(root, { gestures = GESTURES, onPick = () => {}
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   function onKey(e) {
     if (e.key === 'Escape' || e.code === 'KeyG') { hide(true); return true; }
+    if (e.key === 'Tab') return trapTab(ring, e);
     const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (m) { const g = list[Number(m[1]) - 1]; if (g && !e.repeat) pick(g.id); return true; }
     const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];

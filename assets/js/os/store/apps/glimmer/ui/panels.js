@@ -42,7 +42,7 @@ import { style } from '../../../../kit.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { patch } from './patch.js';
-import { thingDef, panelKeys, arrowFocus, BLOCK_GROUPS, blockGroupOf } from './hud.js';
+import { thingDef, panelKeys, arrowFocus, trapTab, BLOCK_GROUPS, blockGroupOf } from './hud.js';
 
 // ---------- rein ----------
 export const COUNT_MAX = 20;
@@ -496,6 +496,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     if (e.key === 'Escape') { hide(true); return true; }
     if (e.key === '+' || e.code === 'NumpadAdd') { press(box.querySelector('[data-act="more"]')); return true; }
     if (e.key === '-' || e.key === '−' || e.code === 'NumpadSubtract') { press(box.querySelector('[data-act="less"]')); return true; }
+    if (e.key === 'Tab') return trapTab(box, e);
     return arrowFocus(box, e.key);
   }
   function hide(user) {
