@@ -33,6 +33,12 @@ export { default as daemmermoorRufe } from './daemmermoor-rufe.js';
 export { default as daemmermoorHeimweg } from './daemmermoor-heimweg.js';
 
 // G · Finale
+export { default as finaleBallonfahrt } from './finale-ballonfahrt.js';
+export { default as finaleWindharfen } from './finale-windharfen.js';
+export { default as finaleSturmwaechter } from './finale-sturmwaechter.js';
+export { default as finaleVersoehnung } from './finale-versoehnung.js';
+export { default as finaleStein } from './finale-stein.js';
+export { default as finaleTal } from './finale-tal.js';
 
 // H · Feste im Jahr danach
 export { default as festFruehling } from './fest-fruehling.js';

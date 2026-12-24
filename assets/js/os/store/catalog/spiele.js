@@ -128,6 +128,12 @@ export default [
       'glimmer/content/scenes/daemmermoor-rufe.js', 'glimmer/content/scenes/daemmermoor-heimweg.js',
 
       // Szenen G · Finale
+      'glimmer/content/scenes/finale-ballonfahrt.js',
+      'glimmer/content/scenes/finale-windharfen.js',
+      'glimmer/content/scenes/finale-sturmwaechter.js',
+      'glimmer/content/scenes/finale-versoehnung.js',
+      'glimmer/content/scenes/finale-stein.js',
+      'glimmer/content/scenes/finale-tal.js',
 
       // Szenen H · Feste im Jahr danach
       'glimmer/content/scenes/fest-fruehling.js', 'glimmer/content/scenes/fest-sommer.js', 'glimmer/content/scenes/fest-herbst.js', 'glimmer/content/scenes/fest-winter.js',

@@ -1773,6 +1773,8 @@ Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaette
 
 **Aktionen.** `scene.sync { off? }`, `scene.start { sceneId, who, probe? }`, `scene.resume { who }`, `scene.ready { run, stage }`, `scene.next { run, beat }`, `scene.skip { run, on }`, `scene.fail { run }`. Bedeutung und Ablehnungen stehen im Kopf von `sim/scenes.js`.
 
+**Übergang in den Abspann.** Ist die letzte fällige Szene vorbei, öffnet sich der Abspann schon unter ihrer schwarzen Schlussblende (`player.closing()`). Das Spielbild blitzt dazwischen nicht auf.
+
 **Ablauf.** Die Gastgeberin fragt alle zehn Bilder nach der nächsten fälligen Szene und startet sie. Steht jemand mehr als 24 Blöcke vom Szenenort entfernt, werden beide Bilder schwarz, die Regel versetzt die Figur, beide laden die Umgebung, dann geht die Blende auf. Szenen mit einer Entscheidung versetzen schon ab 2,5 Blöcken, weil die Kapitelaktion echte Nähe verlangt. Der Szenenort ist der Anker aus `cast.ich.at`. Bei einer Entscheidung liegt er deshalb **höchstens zwei Blöcke von der Marke des Kapitelschritts**.
 
 Abschnitte ohne Text spielt jedes Gerät sofort weiter, an einem Text warten beide. Solange `scene.main` besteht, steht die Spieluhr. Nach Neuladen, Abbruch oder Gastgeberwechsel beginnt der laufende Abschnitt neu. Eine Szene, die sich nicht zeigen lässt, endet mit `scene.fail` und einer Meldung, das Spiel läuft weiter. Allein in der Welt genügt die eigene Zustimmung.
@@ -1792,6 +1794,7 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 | Werkstatttor | `browser/cs-werkstatt.mjs` | Bedienung der Werkstatt |
 | Prologtor | `browser/cs-prolog.mjs` | neue Welt über das Startmenü, ganzer Prolog mit allen Szenen, Umarmung stört nicht |
 | Spiegelseetor | `browser/cs-spiegelsee.mjs` | ganzes Kapitel mit allen Szenen, friedlich (verschiedene, falsche und richtige Antwort in der Szene) und mit Gefahren (Kampf nach der Szene) |
+| Finaletor | `browser/cs-finale.mjs [--teil ansehen\|springen]` | Ballonfahrt bis Folgejahr am Stück: friedlich angesehen, mit Gefahren übersprungen und unterbrochen, nahtloser Übergang in den Abspann |
 | Einzelbilder | `sperre.py node plan/glimmertal/tests/szenen/bilder.mjs <id> [--format hoch,quer] [--abschnitt 2,3] [--zeit 0.1,0.6,1]` | Bogen aus der Werkstatt ohne Partie, nach `.lokal/bilder/`, zum Nachstellen der Kameras |
 
 - `tests/szenen/welt.mjs` baut zu jeder Szene eine Welt, in der ihr Auslöser gerade gilt: `sceneWorld(szene, { scenes, peaceful, day, hour, names })`, `playedWorld(kapitel, schritt)`, `open(stand)`.

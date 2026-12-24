@@ -100,6 +100,7 @@ async function hop(p, to, guest) {
 /** Geht mit echten Tasten zum Ziel. → { pos, points, ms } Wirft, wenn es keinen Weg gibt oder die Figur ihn nicht schafft. */
 export async function stride(p, goal, { near = 0, log = null } = {}) {
   const t0 = Date.now();
+  await p.page.waitForFunction(() => true);          // mit Szenenlotse: erst wenn keine Szene mehr läuft, denn sie kann die Figur versetzen
   const way = await route(p, goal, { near });
   if (!way || way.error) throw new Error(`Weg nach ${goal}: ${JSON.stringify(way)}`);
   const guest = await dbg(p, (d) => d.role === 'guest');

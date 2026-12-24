@@ -1,0 +1,53 @@
+OK   Store · A: installiert 1.1, 145 Dateien wie ausgeliefert, alle im Offline-Cache
+OK   Store · B: installiert 1.1, 145 Dateien wie ausgeliefert, alle im Offline-Cache
+     6i-2026-12-24-01-a: Szene finale.ballonfahrt
+     6i-2026-12-24-01-b: Szene finale.ballonfahrt
+     6i-2026-12-24-01-a: Szene himmelsinseln.ankunft
+     6i-2026-12-24-01-b: Szene himmelsinseln.ankunft
+     6i-2026-12-24-01-a: Szene finale.windharfen
+     6i-2026-12-24-01-b: Szene finale.windharfen
+     6i-2026-12-24-01-a: Szene finale.sturmwaechter
+     6i-2026-12-24-01-b: Szene finale.sturmwaechter
+     6i-2026-12-24-01-a: Szene finale.versoehnung
+     6i-2026-12-24-01-b: Szene finale.versoehnung
+     6i-2026-12-24-01-a: Szene finale.stein
+     6i-2026-12-24-01-b: Szene finale.stein
+     6i-2026-12-24-01-a: Szene finale.gabe
+     6i-2026-12-24-01-b: Szene finale.gabe
+     6i-2026-12-24-01-a: Szene finale.tal
+     6i-2026-12-24-01-b: Szene finale.tal
+OK   Finale im Kampf · Ballon, Fahrt, Harfen, vier Treffer abwechselnd, Krone, Herz, Abspann je Gerät einmal, Wiedersehen im Tagebuch — Revision 189
+     6i-2026-12-24-01-a: Szene finale.ballonfahrt
+     6i-2026-12-24-01-b: Szene finale.ballonfahrt
+     6i-2026-12-24-01-a: Szene himmelsinseln.ankunft
+     6i-2026-12-24-01-b: Szene himmelsinseln.ankunft
+     6i-2026-12-24-01-a: Szene finale.windharfen
+     6i-2026-12-24-01-b: Szene finale.windharfen
+     6i-2026-12-24-01-a: Szene finale.sturmwaechter
+     6i-2026-12-24-01-b: Szene finale.sturmwaechter
+     6i-2026-12-24-01-a: Szene finale.versoehnung
+     6i-2026-12-24-01-b: Szene finale.versoehnung
+     6i-2026-12-24-01-a: Szene finale.stein
+     6i-2026-12-24-01-b: Szene finale.stein
+     6i-2026-12-24-01-a: Szene finale.gabe
+     6i-2026-12-24-01-b: Szene finale.gabe
+     6i-2026-12-24-01-a: Szene finale.tal
+     6i-2026-12-24-01-b: Szene finale.tal
+OK   Finale friedlich · 0.9-Musterwelt auf Inhaltsstand 5, alle Schritte über Benutzen, Zustimmen, Faden und Abspann — Revision 160
+OK   Beide Wege enden mit denselben Fortschrittskennungen — {"done":["start","ballon","aufstieg","inseln","krone","vereint","gabe","abspann"],"step":"frei"}
+OK   Freies Formen · Bauwerk kopiert, als Blaupause gespeichert, gedreht und gespiegelt gesetzt, Zellen und Material auf beiden Geräten, Löschen fragt nach — bp169 bei 22,20,5
+OK   Rollenwechsel · gleicher Fingerabdruck auf beiden Geräten, B öffnet ihn als Gastgeberin, Kapitel folgejahr läuft, Blaupause da — gemeinsam gesichert 171/fcf4b2f98fc3, nach dem Verlassen A 172/c5a51ed78bb1 · B 172/c5a51ed78bb1, geöffnet 172/c5a51ed78bb1, laufend 172
+OK   Rollenwechsel · beide besuchen den Hof und fahren mit dem Ballon zu den Himmelsinseln und zurück
+     6i-2026-12-24-01-b: Szene fest.fruehling
+     6i-2026-12-24-01-a: Szene fest.fruehling
+OK   Folgejahr · Blütenfest des Folgejahrs, gemeinsame Gabe, Heddas Nebengeschichte einen Schritt weiter, Musik wechselt zum Fest — Musik lindhain,lindhain → fest,fest, Gabe {"item.seed.strawberry":3}
+OK   Musterwelt 1.0 · Export aus dem Startmenü trägt Bs Kopf nach dem gemeinsamen Sichern und Verlassen, A hält den gesicherten oder denselben — gemeinsam gesichert 197/9131134d6910, A 197/9131134d6910, B 198/07a6f801eaf5, Datei 198/07a6f801eaf5
+     6i-2026-12-24-01-a: Szene prolog.absturz
+     6i-2026-12-24-01-b: Szene prolog.absturz
+OK   Neue Welt · Generator 2, Inhaltsstand 5, beide am Hof, Prolog beginnt — w-2j261z084r3o3v Startwert 2120705434
+     6i-2026-12-24-01-a: Szene altwald.ankunft
+     6i-2026-12-24-01-b: Szene altwald.ankunft
+OK   Neue Welt · Schatzkiste der Wildnis geöffnet und Inschrift gelesen, Beute und Datensätze auf beiden Geräten, Meldungen lesbar — Gefunden: Eisenbarren ×1 · Laterne ×2 · Der erste Block: „Am Anfang war das Tal nur Fels und Nebel. …
+OK   Neue Welt · nach Sichern und erneutem Öffnen bleiben Kiste, Beute und Inschrift
+Konsole: nichts Unerwartetes
+== 13 bestanden, 0 fehlgeschlagen
