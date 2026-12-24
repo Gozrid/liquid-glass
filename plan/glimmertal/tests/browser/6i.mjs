@@ -787,6 +787,7 @@ try {
     await store.getByRole('button', { name: `${name} entfernen`, exact: true }).click();
     const box = a.page.getByRole('alertdialog', { name: `„${name}“ entfernen?` });
     await box.waitFor({ timeout: 5000 });
+    await a.page.waitForTimeout(400);
     return { box, text: await box.innerText() };
   };
   const other = await askRemove('Kalender');
