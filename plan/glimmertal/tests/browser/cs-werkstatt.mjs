@@ -52,7 +52,7 @@ try {
   await page.locator('#ton').uncheck();
 
   // Bildformate
-  for (const [format, w, h] of [['hoch', 390, 844], ['quer', 844, 390], ['tablet', 1180, 820]]) {
+  for (const [format, w, h] of [['hoch', 390, 844], ['quer', 832, 220], ['vollquer', 844, 390], ['tablet', 1180, 820]]) {
     await page.locator('#format').selectOption(format);
     await sleep(200);
     const box = await page.locator('#rahmen').boundingBox();

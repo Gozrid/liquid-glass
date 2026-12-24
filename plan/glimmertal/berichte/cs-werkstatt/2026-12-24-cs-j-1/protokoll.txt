@@ -1,0 +1,23 @@
+OK   Probeszene steht in ihrer Prüfwelt — {"szene":"probe.alles","abschnitt":0,"t":0,"lauf":false,"flug":null,"abschnitte":12,"dauern":[4,3.4,5.657142857142857,1.8874999999999997,4.182727272727271,2,5,3.6,1.439285714285714,6.025714285714287,3,3],"kamera":{"eye":[-28.5,29,13.5],"target":[-25.5,20,1.5],"yaw":-0.24497866312686414,"pitch":-0.6290148024266758,"fovY":0.95},"format":"computer","geladen":false,"ton":false}
+OK   keine Fehler gemeldet
+OK   Spuren für Kamera, Figuren, Text und Klang — Abschnitt, Kamera, wurzelwaechter, ich, du, jorin, Text, Klang, Musik, Bild
+OK   vor und zurück ergibt dasselbe Bild
+OK   ein Klick auf die Zeitleiste springt zum Abschnitt — {"szene":"probe.alles","abschnitt":4,"t":0.001,"lauf":false,"flug":null,"abschnitte":12,"dauern":[4,3.4,5.657142857142857,1.8874999999999997,4.182727272727271,2,5,3.6,1.439285714285714,6.025714285714287,3,3],"kamera":{"eye":[-37.11554944214035,26,1.4999999999999996],"target":[-35.5,21.368,1.5],"yaw":-1.570796326794897,"pitch":-1.2352086874675312,"fovY":0.95},"format":"computer","geladen":true,"ton":false}
+OK   abspielen und anhalten — 1.5175000000000003
+OK   nach einem Text läuft es weiter
+OK   Bildausschnitt hoch — 296 × 640
+OK   Bildausschnitt quer — 1154 × 305
+OK   Bildausschnitt vollquer — 1154 × 533
+OK   Bildausschnitt tablet — 921 × 640
+OK   frei fliegen: laufen und drehen — {"eye":[-30.98433235681119,25.57229227699301,11.273501464783212],"yaw":0.34800260354756785,"pitch":-0.3737208841379051,"fovY":0.95}
+OK   Anker, Laufwege und Kamerabahn sind eingeblendet
+OK   Kamera übernehmen: fertige Zeile in der Zwischenablage — camera: { shot: 'fest', at: ['schrein', [2.5, 5.6, 9.8]], look: ['schrein', [1.69, 4.62, 7.5]] }
+OK   die Zeile ergibt in einer Szene dieselbe Kamera — [[-31,25.6,11.3],[-30.98433235681119,25.57229227699301,11.273501464783212]]
+OK   Bezug auf eine Figur
+OK   Fahrt aus Anfang und Ende
+OK   geänderte Datei lädt neu, der Fehler nennt die Stelle — ["beats[2].camera.on: „niemand“ steht nicht in cast"]
+OK   nach der Berichtigung ist sie wieder in Ordnung
+OK   Bildprüfung in allen Formaten
+OK   Musterwelt laden
+Konsole: nichts Unerwartetes
+== 21 bestanden, 0 fehlgeschlagen
