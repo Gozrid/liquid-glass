@@ -90,8 +90,19 @@ const STORE_TEXT = {
   no_world: 'Diese Welt gibt es auf diesem Gerät nicht mehr.',
   conflict: 'Ein anderes Fenster hat diese Welt gerade geändert. Schließe es und versuche es erneut.',
   blocked: 'Ein anderes Fenster hält den Speicher von Glimmertal noch offen. Schließe es und versuche es erneut.',
+  too_new: 'Eure Welten wurden mit einer neueren Fassung gespeichert. Aktualisiere Glimmertal im App Store, sie sind noch da.',
 };
-const storeText = (err, fallback) => STORE_TEXT[err?.code] || fallback;
+const NEWER_FILE = 'Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.';
+const UNKNOWN_THING = 'In dieser Welt steckt etwas, das deine Fassung nicht kennt. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal. Bewahre die Datei auf.';
+/** Warum eine Weltdatei abgelehnt ist: `reason` aus dem WorldError. Alles andere nennt STORE_TEXT.invalid_file. */
+const FILE_TEXT = {
+  too_new: NEWER_FILE, unsupported_format: NEWER_FILE, unsupported_generator: NEWER_FILE,
+  unknown_block: UNKNOWN_THING, unknown_item: UNKNOWN_THING,
+  bad_json: 'Die Datei ist unvollständig oder beschädigt. Lass sie dir noch einmal schicken.',
+  not_world_file: 'Das ist keine Glimmertal-Welt. Ihr Name endet auf „.glimmertal.world“.',
+};
+/** Satz zu einem Fehler des Speichers: erst der Grund aus der Datei, dann der Code. */
+const storeText = (err, fallback) => FILE_TEXT[err?.reason] || STORE_TEXT[err?.code] || fallback;
 const SAVE_TEXT = {
   save_timeout: 'Die andere Seite hat nicht rechtzeitig geantwortet. Der Stand ist auf diesem Gerät gesichert.',
   save_mismatch: 'Die Stände stimmen nicht überein. Verbindet euch neu, dann wird abgeglichen.',
