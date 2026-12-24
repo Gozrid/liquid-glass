@@ -510,3 +510,86 @@ test('world-store: QuotaExceededError → full, das Vorgemerkte bleibt und steht
   assert.deepEqual([store.status().error, store.status().pending], [null, 0]);
   assert.deepEqual([...data.stores.events.values()].map((e) => e.rev), [1, 2]);
 }));
+
+// ---------- Änderungen während put (S9) ----------
+const { checkProfileBackup, exportProfileBackup } = await import(mod('glimmer/save/backup.js'));
+/** Der ganze Bestand besteht die Prüfung der Sicherung: Köpfe, Fingerabdrücke, lückenloses Journal, bestätigter Stand. */
+const sound = async (data) => checkProfileBackup(await exportProfileBackup({ db: { ...fakeDb(data), stores: ['worlds', 'snapshots', 'events'] } }));
+
+for (const compactAfter of [400, 3]) for (const flushFirst of [false, true]) {
+  test(`world-store: put(11), während 12 eintrifft${flushFirst ? ', nach eingereihtem flush' : ''}, compactAfter ${compactAfter}: Verlauf vollständig`, async () => {
+    const data = fakeData();
+    const lib = libOf(data, { compactAfter });
+    const cp = fresh('Rennen');
+    const deltas = sampleDeltas(cp, 20);
+    const at = (n) => S.applyDeltas(cp, deltas.slice(0, n));
+    const store = await lib.create(cp, { actorId: Object.keys(cp.actors)[0] });
+    for (let n = 1; n <= 10; n += 1) { store.append(deltas[n - 1]); if (n % 3 === 0) await store.put(at(n)); }
+    await store.confirm(await store.put(at(10)));
+    const before = await store.ancestors(99);
+    assert.deepEqual(before.map((p) => p.rev), [10, 9, 6, 3, 0]);
+
+    store.append(deltas[10]);
+    const flushed = flushFirst ? store.flush() : null;
+    const saving = store.put(at(11));
+    store.append(deltas[11]);
+    const head = await saving;
+    await flushed;
+    assert.deepEqual(head, { worldId: cp.worldId, rev: 11, hash: await S.hashState(at(11)) }, 'put nennt den gesicherten Stand');
+    const proofs = await store.ancestors(99);
+    for (const p of [...before, { rev: 11, hash: head.hash }]) assert.ok(proofs.some((q) => q.rev === p.rev && q.hash === p.hash), `Beleg ${p.rev} bleibt`);
+    assert.equal(proofs[0].hash, store.head().hash, 'der Kopf steht vorn');
+    assert.ok(store.head().rev >= 11, 'der Kopf geht nicht zurück');
+    assert.equal(store.confirmed().rev, 10, 'der gemeinsame Stand bleibt');
+    assert.equal(store.status().rev, 12);
+    assert.equal(await store.hashAt(5), await S.hashState(at(5)));
+    store.append(deltas[12]);
+    assert.equal(store.status().rev, 13, 'append(13) schließt an');
+    await sound(data);
+    // Weitere Durchgänge verdichten, dann kommt die Bestätigung der anderen Seite für Revision 11.
+    for (let n = 14; n <= 20; n += 1) { store.append(deltas[n - 1]); await store.flush(); }
+    await store.confirm(head);
+    assert.equal(store.confirmed().rev, 11);
+    await sound(data);
+    for (let rev = 11; rev <= 20; rev += 1) assert.equal(await store.hashAt(rev), await S.hashState(at(rev)), `hashAt(${rev})`);
+    assert.deepEqual(await store.deltas(10, 20), deltas.slice(10, 20));
+    const again = await libOf(data, { compactAfter }).open(cp.worldId);
+    assert.deepEqual(await again.exportState(), at(20));
+    assert.equal(again.confirmed().rev, 11);
+  });
+}
+
+test('world-store: put merkt Späteres für den nächsten Durchgang vor und schreibt es von selbst', async () => {
+  const data = fakeData();
+  const cp = fresh('Von selbst');
+  const deltas = sampleDeltas(cp, 3);
+  const store = await libOf(data, { flushEvery: 5 }).create(cp);
+  store.append(deltas[0]);
+  const flushed = store.flush();                          // hält den Zeitgeber an, put muss selbst planen
+  const saving = store.put(S.applyDeltas(cp, deltas.slice(0, 1)));
+  await flushed;
+  store.append(deltas[1]);
+  await saving;
+  const end = Date.now() + 3000;
+  while (store.status().pending && Date.now() < end) await new Promise((r) => { setTimeout(r, 5); });
+  assert.equal(store.status().pending, 0);
+  assert.equal([...data.stores.worlds.values()][0].rev, 2);
+  await sound(data);
+  await store.close();
+});
+
+test('world-store: ein Neubeginn zwischen Aufruf und Schreiben gilt nicht als derselbe Verlauf', async () => {
+  const data = fakeData();
+  const cp = fresh('Rückschritt');
+  const deltas = sampleDeltas(cp, 6);
+  const at = (n) => S.applyDeltas(cp, deltas.slice(0, n));
+  const store = await libOf(data).create(cp);
+  for (const d of deltas) store.append(d);
+  const back = store.put(at(3));
+  const front = store.put(at(6));
+  await back;
+  await front;
+  assert.equal(store.head().rev, 6);
+  assert.equal(await store.deltas(3, 6), null, 'über die Lücke gibt es keine Deltas');
+  await sound(data);
+});

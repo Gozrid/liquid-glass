@@ -38,6 +38,9 @@
 //   Die Sicherung (1B) liest worlds, snapshots, events und drafts in einer Lesetransaktion und ersetzt sie in einer
 //   Schreibtransaktion; die Figurenzuordnung steht in worlds.actorId.
 //
+// put gilt für den Augenblick des Aufrufs: Liegt der Stand dann am Ende des Verlaufs, bleiben Journal, Belege und bestätigter
+// Kopf, auch wenn während des Schreibens weitere Deltas eintreffen. Die stehen dahinter oder bleiben vorgemerkt.
+//
 // Schreiben: append merkt vor und plant nach flushEvery eine Transaktion. Jede Schreibtransaktion liest zuerst den
 // Weltdatensatz und schreibt nur, wenn stamp noch der erwartete ist, sonst StoreError conflict. Journal, Schnappschuss
 // und Kopf wechseln gemeinsam; scheitert die Transaktion, bleibt der letzte vollständige Stand ladbar und das Vorgemerkte
@@ -262,6 +265,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
     let error = null;
     let timer = null;
     let queue = Promise.resolve();
+    let line = 0;                // zählt jeden Neubeginn des Verlaufs (anderer Stand, andere Welt, Lücke, Rückschritt)
     let done = false;
     let closing = null;
     const watchers = new Set();
@@ -271,7 +275,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
     const notify = () => { const s = status(); for (const fn of watchers) { try { fn(s); } catch { /* Anzeige ist Sache der Oberfläche */ } } };
     const usable = () => { alive(); if (done) throw new StoreError('closed', 'Dieser Speicher ist geschlossen.'); };
     const need = () => { usable(); if (!w) throw new StoreError('no_world', 'Kein Stand vorhanden.'); return w; };
-    const adopt = (g) => { w = g.rec; snap = g.state; tail = g.tail; proofs = g.proofs; pending = []; };
+    const adopt = (g) => { line += 1; w = g.rec; snap = g.state; tail = g.tail; proofs = g.proofs; pending = []; };
     const addProof = (head) => { proofs = ordered(proofs, head); };
     /** Arbeit nacheinander ausführen; ein Fehler hält die Folge nicht an. */
     const enqueue = (job) => { const p = queue.then(job); queue = p.catch(() => {}); return p; };
@@ -324,6 +328,34 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
       if (next) { snap = next.state; tail = []; addProof(next.head); } else tail.push(...batch);
       if (pending.length) schedule();
       notify();
+    }
+
+    /**
+     * Schnappschuss auf dem eigenen Verlauf: schreibt das Vorgemerkte bis state.rev mit. Späteres bleibt vorgemerkt oder, wenn
+     * ein eingereihter Durchgang es schon geschrieben hat, im Journal. Hat der den Kopf hinter state.rev verdichtet, kommt der
+     * Stand nur als Schnappschuss und Beleg dazu, der Kopf geht nicht zurück.
+     */
+    async function extend(state, head) {
+      const batch = pending.filter((d) => d.rev <= state.rev);
+      const behind = w.head.rev > state.rev;
+      w = await commit((t, rec) => {
+        for (const d of batch) t.put('events', { worldId: rec.worldId, rev: d.rev, delta: d });
+        rec.kept = [...rec.kept.filter((k) => !sameHead(k, head)), proof(head)].sort(byRev);
+        putSnap(t, head, state);
+        if (behind) return;
+        Object.assign(rec, { head, name: worldName(state), savedAt: now(), rev: Math.max(rec.rev, state.rev) });
+        prune(t, rec);
+      });
+      pending.splice(0, batch.length);
+      if (behind) proofs = ordered([...proofs, head], w.head);
+      else {
+        snap = state;
+        tail = tail.filter((d) => d.rev > state.rev);
+        addProof(head);
+      }
+      if (pending.length) schedule();
+      notify();
+      return { ...head };
     }
 
     /** Vollständigen Stand übernehmen (empfangen oder eine andere Welt): Verlauf = Kopf und Belege, Journal neu. */
@@ -384,17 +416,17 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
         usable();
         checkState(checkpoint, 'put');
         const state = clone(checkpoint);
+        // Beim Aufruf entscheiden: Bis der Stand an der Reihe und sein Fingerabdruck gerechnet ist, kann Späteres eintreffen.
+        const current = w && state.worldId === w.worldId && state.rev === lastRev();
+        const since = line;
         return enqueue(async () => {
           if (!w || state.worldId !== w.worldId) return install(state, []);
           const head = await headFor(state);
           const last = lastRev();
-          const batch = state.rev === last ? pending.slice() : [];
+          if (state.rev === last || (current && since === line)) return extend(state, head);
           w = await commit((t, rec) => {
             Object.assign(rec, { head, name: worldName(state), savedAt: now(), rev: state.rev });
-            if (state.rev === last) {
-              for (const d of batch) t.put('events', { worldId: rec.worldId, rev: d.rev, delta: d });
-              rec.kept = [...rec.kept.filter((k) => !sameHead(k, head)), proof(head)];
-            } else if (state.rev > last) {                           // dahinter: Journal neu, Belege bleiben
+            if (state.rev > last) {                                  // dahinter: Journal neu, Belege bleiben
               t.delete('events', allOf(rec.worldId));
               Object.assign(rec, { from: state.rev, kept: [...rec.kept, proof(head)] });
             } else {                                                 // davor: der ganze Verlauf beginnt neu
@@ -406,7 +438,8 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
             prune(t, rec);
           });
           if (state.rev < last) proofs = [];
-          if (state.rev === last) pending.splice(0, batch.length); else pending = [];
+          line += 1;
+          pending = [];
           snap = state;
           tail = [];
           addProof(head);
@@ -497,7 +530,12 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
         if (!proofs.some((p) => sameHead(p, head))) throw new StoreError('unknown_head', 'Dieser Kopf ist hier nicht belegt.');
         return enqueue(async () => {
           const confirmed = headOf(w.worldId, head.rev, head.hash);
-          w = await commit((t, rec) => { rec.confirmed = confirmed; });
+          // Hat ein Durchgang den Stand seit dem put schon zum Beleg verdichtet, kommt er zurück: Er bleibt ab jetzt gespeichert.
+          const state = w.kept.some((k) => sameHead(k, head)) ? null : await stateAt(head.rev);
+          w = await commit((t, rec) => {
+            rec.confirmed = confirmed;
+            if (state) { putSnap(t, confirmed, state); rec.kept = [...rec.kept, proof(confirmed)].sort(byRev); }
+          });
           notify();
         });
       },
