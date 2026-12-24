@@ -38,12 +38,12 @@ async function schuldige() {
 }
 let M;
 try {
-  const [util, stage, zeit, shots, bild, setting, list, format, szenenflaeche, himmel, uhrwerk, , klang, musik, stimme, stimmen, wesen, leute, wege, hof, stoss] = await Promise.all([
+  const [util, stage, zeit, shots, bild, setting, list, format, szenenflaeche, himmel, uhrwerk, , klang, musik, stimme, stimmen, wesen, leute, wege, hof, stoss, nass, land] = await Promise.all([
     lade('../../../../core/util.js'), lade('stage.js'), lade('scene/timeline.js'), lade('scene/shots.js'), lade('scene/picture.js'), lade('scene/setting.js'), lade('scene/list.js'),
     lade('scene/format.js'), lade('ui/scene.js'), lade('render/sky.js'), lade('sim/clock.js'), lade('ui/theme.js'), lade('audio/sounds.js'), lade('audio/music.js'), lade('audio/voice.js'),
-    lade('content/voices.js'), lade('content/creatures.js'), lade('content/people/index.js'), lade('scene/cast.js'), lade('hof.js'), lade('world/collision.js')]);
+    lade('content/voices.js'), lade('content/creatures.js'), lade('content/people/index.js'), lade('scene/cast.js'), lade('hof.js'), lade('world/collision.js'), lade('sim/water.js'), lade('world/terrain.js')]);
   const [welt, probe, sicht] = await Promise.all([lade('szenen/welt.mjs', TESTS), lade('szenen/probe.js', TESTS), lade('szenen/sicht.js', TESTS)]);
-  M = { ...util, ...stage, ...zeit, ...shots, ...bild, ...setting, ...list, ...format, ...szenenflaeche, ...himmel, ...uhrwerk, ...klang, ...stimme, ...stimmen, ...wesen, ...leute, ...wege, ...hof, ...stoss, ...welt, ...probe, ...sicht, musik };
+  M = { ...util, ...stage, ...zeit, ...shots, ...bild, ...setting, ...list, ...format, ...szenenflaeche, ...himmel, ...uhrwerk, ...klang, ...stimme, ...stimmen, ...wesen, ...leute, ...wege, ...hof, ...stoss, createWater: nass.createWater, sourcesOf: nass.sourcesOf, generatedWater: land.generatedWater, ...welt, ...probe, ...sicht, musik };
 } catch (err) {
   const dateien = await schuldige().catch(() => []);
   haken.fehler = [err.message, ...dateien].join('\n');
@@ -88,7 +88,12 @@ async function weltLaden(datei = null) {
   w = M.open(checkpoint, { scenes: szenen });
   stage?.dispose();
   ui?.dispose();
-  stage = M.createStage({ root: $('rahmen'), blocks: w.blocks, world: w.world, converge: true, stillWater: true, perFrame: 6, dataset: { view: 'werkstatt' } });
+  stage = M.createStage({ root: $('rahmen'), blocks: w.blocks, world: w.world, converge: true, perFrame: 6, dataset: { view: 'werkstatt' } });
+  // Wasser fließt wie in der Partie: Quellen der Welt, bis zur Ruhe gerechnet
+  const wasser = M.createWater({ world: w.world, blocks: w.blocks, sources: [...M.sourcesOf({ world: w.world, places: w.setting.places, edits: checkpoint.blockEdits }),
+    ...M.generatedWater(checkpoint).filter((pos) => w.world.getBlock(...pos) === 'block.water')] });
+  wasser.settle();
+  for (const c of wasser.step().chunks) stage.setWater(c, wasser.cells(c));
   ui = M.mountScene(stage.el, { onNext: weiter });
   ueber = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   ueber.id = 'ueber';
@@ -348,7 +353,7 @@ function male(dt, jetzt) {
   // Textfeld, Balken, Blende
   if (bild) {
     const b = fertig.beats[abschnitt], who = bild.text?.who, eig = who && M.figureOf(who, { actors: checkpoint.actors, actorId: spieler() });
-    const gesicht = !who ? {} : M.GUARDIANS[who] ? { guardian: M.GUARDIANS[who] } : { look: eig ? checkpoint.records.look?.[eig] : M.personDef(who)?.look };
+    const gesicht = !who || bild.text.unseen ? {} : M.GUARDIANS[who] ? { guardian: M.GUARDIANS[who] } : { look: eig ? checkpoint.records.look?.[eig] : M.personDef(who)?.look };
     ui.set({ bars: szene.bars !== false, black: bild.fade.black, white: bild.fade.white, quiet: szene.agree === false, title: bild.title, text: bild.text && { ...bild.text, ...gesicht },
       next: szene.agree === false || !b.stop || b.choice ? null : 'weiter', choice: b.choice && bild.text?.done !== false ? { options: Object.entries(b.choice.options).map(([id, label]) => ({ id, label, mine: false, theirs: false })), note: '' } : null,
       skip: szene.agree === false ? null : { mine: false, theirs: false }, other: 'Bo' });

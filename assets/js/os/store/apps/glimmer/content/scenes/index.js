@@ -19,6 +19,9 @@ export { default as altwaldErwachen } from './altwald-erwachen.js';
 export { default as altwaldVogelrufe } from './altwald-vogelrufe.js';
 
 // D · Spiegelsee
+export { default as spiegelseeNachricht } from './spiegelsee-nachricht.js';
+export { default as spiegelseeSchleuse } from './spiegelsee-schleuse.js';
+export { default as spiegelseeWaechter } from './spiegelsee-waechter.js';
 
 // E · Kammgebirge
 export { default as kammgebirgeTiefmine } from './kammgebirge-tiefmine.js';
@@ -26,6 +29,8 @@ export { default as kammgebirgeGatter } from './kammgebirge-gatter.js';
 export { default as kammgebirgeHerz } from './kammgebirge-herz.js';
 
 // F · Dämmermoor
+export { default as daemmermoorRufe } from './daemmermoor-rufe.js';
+export { default as daemmermoorHeimweg } from './daemmermoor-heimweg.js';
 
 // G · Finale
 
