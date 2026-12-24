@@ -115,6 +115,8 @@ export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, gue
   const t0 = Date.now();
   let down = false;
   let stuck = false;
+  let best = Infinity;
+  let bestAt = Date.now();
   let jumps = 0;
   let pos = null;
   let before = null;
@@ -131,6 +133,7 @@ export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, gue
       if (dist < tol) break;
       if (Date.now() - t0 > timeout) return { ok: false, pos, ms: Date.now() - t0, jumps };
       await dbg(p, (d, [y, pp]) => d.look(y, pp), [Math.atan2(-dx, -dz), pitch]);
+      if (dist < best - 0.1) { best = dist; bestAt = Date.now(); }
       if (stuck) {
         if (down) { await page.keyboard.up('KeyW'); down = false; }
         await page.keyboard.down('Space');
@@ -140,6 +143,7 @@ export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, gue
         await page.keyboard.up('KeyW');
         jumps += 1;
         stuck = false;
+        bestAt = Date.now();
         continue;
       }
       const far = dist > (guest ? 1.1 : 0.7);
@@ -151,6 +155,7 @@ export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, gue
         stuck = how === 'fest';
         if (how === 'szene') {                    // Hände von den Tasten, bis sie vorbei ist: Die Leertaste würde eine Ankunft beenden
           if (!await until(p, (d) => !d.film().live && !d.film().main, null, 40000)) return { ok: false, pos, ms: Date.now() - t0, jumps };
+          bestAt = Date.now();
           continue;
         }
         if (how === 'versetzt') return { ok: false, moved: true, pos: await dbg(p, (d) => d.me().pos), ms: Date.now() - t0, jumps };
@@ -160,6 +165,7 @@ export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, gue
         await sleep(Math.max(25, Math.min(120, (dist / 4.3) * 1000 * 0.6)));
         await page.keyboard.up('KeyW');
         await sleep(settle);
+        stuck = Date.now() - bestAt > 1500;       // auch dicht vor dem Ziel kann eine Stufe liegen
       }
     }
   } finally {
