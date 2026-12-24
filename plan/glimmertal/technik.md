@@ -77,6 +77,8 @@ assets/js/os/store/
         │   └── photo.js          [U] Aufnahme auf Wunsch nach fableOS „Bilder“ schreiben
         ├── audio/                [T] erzeugte Klänge und Musik
         │   ├── context.js            der eine Audiokontext: anlegen, anhalten, zurückholen
+        │   ├── tones.js, tone-worker.js, tone-render.js   Warteschlange und Worker für alles, was der Ton rechnet
+        │   ├── weather.js            Regen und Donner passend zum Bild
         │   ├── sounds.js             Spielereignisse und Hörposition
         │   └── music.js              generative Musik für Orte und Tageszeiten
         └── content/
