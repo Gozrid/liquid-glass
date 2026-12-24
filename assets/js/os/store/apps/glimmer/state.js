@@ -86,7 +86,8 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 
 /**
  * Wendet ein Delta auf `next` an und verändert es. Prüft Welt und Anschluss der Revision. Blockänderungen landen in der
- * Positionstabelle aus `table()`; der Aufrufer schreibt sie am Ende der Folge sortiert nach next.blockEdits zurück.
+ * Positionstabelle aus `table()`. Namen aus Object.prototype (`__proto__`, `constructor` …) lehnt es ab, sonst veränderte ein
+ * fremdes Journal die ganze Seite. Der Aufrufer schreibt sie am Ende der Folge sortiert nach next.blockEdits zurück.
  */
 function fold(next, delta, table) {
   if (!delta || delta.worldId !== next.worldId) throw new Error('Delta gehört zu einer anderen Welt');
@@ -96,6 +97,7 @@ function fold(next, delta, table) {
     for (const e of delta.blocks) { const pos = e.pos.map((n) => n + 0); byPos.set(pos.join(','), { pos, blockId: e.blockId }); }   // n + 0: aus −0 wird 0
   }
   for (const r of delta.records || []) {
+    if (r.collection in Object.prototype || r.id in Object.prototype) throw new Error(`Datensatz mit verbotenem Namen ${r.collection}/${r.id}`);
     const value = r.value === null ? null : plain(r.value);
     if (r.collection === 'clock') { next.clock = value; continue; }
     const map = FIELDS.includes(r.collection) ? next[r.collection] : (next.records[r.collection] ??= {});

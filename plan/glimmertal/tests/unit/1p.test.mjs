@@ -187,6 +187,54 @@ test('codec: validateWorld prüft jedes Feld', () => {
   assert.ok(C.WORLD_REASONS.includes('unknown_block') && Object.isFrozen(C.WORLD_REASONS));
 });
 
+test('codec: unmögliche Grenzen, Namen und Zähler werden abgelehnt (S11)', () => {
+  const cp = built(9);
+  const [a] = Object.keys(cp.actors);
+  const bad = (f, field, reason) => rejects(() => C.validateWorld(patch(cp, f), opts), field, reason);
+  const good = (f) => assert.ok(C.validateWorld(patch(cp, f), opts));
+  // Grenzen: jede Koordinate −512 bis 512, höchstens 128 Höhe
+  bad((c) => { c.bounds = { min: [-1e6, 0, -1e6], max: [1e6, 64, 1e6] }; }, 'bounds', 'bad_bounds');
+  bad((c) => { c.bounds.max[0] = 513; }, 'bounds', 'bad_bounds');
+  bad((c) => { c.bounds.min[2] = -513; }, 'bounds', 'bad_bounds');
+  bad((c) => { c.bounds.min[1] = 0; c.bounds.max[1] = 129; }, 'bounds', 'bad_bounds');
+  good((c) => { c.bounds = { min: [-512, 0, -512], max: [512, 128, 512] }; });
+  // Namen aus Object.prototype, wie sie JSON.parse aus einer Datei liest
+  const raw = (text) => JSON.parse(JSON.stringify(cp).replace('"records":{', `"records":{${text},`));
+  rejects(() => C.validateWorld(raw('"__proto__":{"gift":{"a":1}}'), opts), 'records.__proto__', 'bad_records');
+  rejects(() => C.validateWorld(raw('"constructor":{"gift":{"a":1}}'), opts), 'records.constructor', 'bad_records');
+  rejects(() => C.validateWorld(raw('"mark":{"__proto__":{"a":1}}'), opts), 'records.mark.__proto__', 'bad_record');
+  rejects(() => C.validateWorld(raw('"mark":{"toString":{"a":1}}'), opts), 'records.mark.toString', 'bad_record');
+  bad((c) => { c.actors.constructor = { ...c.actors[a], id: 'constructor' }; delete c.actors[a]; }, 'actors.constructor.id', 'bad_actor');
+  // Jeder Datensatz ist ein Objekt
+  for (const v of [5, 'x', true, [1]]) bad((c) => { c.records.mark = { x: v }; }, 'records.mark.x', 'bad_record');
+  // Fünf Zähler
+  for (const name of ['calendar', 'farmday', 'tradeday']) {
+    for (const day of [0, -5, 1.5, 'x', null, undefined]) bad((c) => { c.records[name] = { main: { day } }; }, `records.${name}.main`, 'bad_record');
+    good((c) => { c.records[name] = { main: { day: 1 } }; });
+  }
+  for (const coins of [-1, 0.5, 'viel', null]) bad((c) => { c.records.purse = { main: { coins } }; }, 'records.purse.main', 'bad_record');
+  good((c) => { c.records.purse = { main: { coins: 0 } }; });
+  for (const v of [{ value: -1, max: 100 }, { value: 'müde', max: 100 }, { value: 5, max: 0 }, { value: 5 }, {}]) bad((c) => { c.records.energy = { [a]: v }; }, `records.energy.${a}`, 'bad_record');
+  good((c) => { c.records.energy = { [a]: { value: 0, max: 100 } }; });
+  // Die übrigen Sammlungen prüft das Spiel beim Lesen, auch die der Szenen aus 1.1
+  good((c) => {
+    c.records.story = { finale: { step: 'gibtsnicht' } };
+    c.records.scene = { meta: { run: 3, known: ['prolog.ankunft'] }, main: { id: 'prolog.ankunft', run: 3, beat: 0, who: [a], there: [], next: [], skip: [] } };
+    c.records.sceneSeen = { 'prolog.ankunft': { day: 1, how: 'gespielt' }, umarmung: { day: 2, how: 'aus' } };
+  });
+});
+
+test('applyDeltas: verbotene Namen brechen ab, Object.prototype bleibt leer (S11)', () => {
+  const cp = built(3);
+  const clean = Object.getOwnPropertyNames(Object.prototype).sort();
+  for (const [collection, id] of [['__proto__', 'verseucht'], ['constructor', 'x'], ['mark', '__proto__'], ['actors', '__proto__'], ['lastActions', 'toString']]) {
+    const delta = JSON.parse(JSON.stringify({ worldId: cp.worldId, prevRev: cp.rev, rev: cp.rev + 1, records: [{ collection, id, value: { a: 1 } }] }));
+    assert.throws(() => S.applyDeltas(cp, [delta]), /verbotene/, `${collection}/${id}`);
+  }
+  assert.deepEqual(Object.getOwnPropertyNames(Object.prototype).sort(), clean);
+  assert.equal({}.verseucht, undefined);
+});
+
 // ---------- migrations.js ----------
 test('migrations: Format 1 ohne Schritte, gleiche Fassung liefert eine Kopie', () => {
   assert.deepEqual([...M.MIGRATIONS], []);
@@ -235,6 +283,15 @@ test('Musterwelt world-v1: lädt, besteht die Prüfung und hat den erwarteten Fi
   assert.deepEqual(Object.keys(world.actors), expect.actors);
   assert.deepEqual(Object.keys(world.records), expect.records);
   assert.equal(C.encodeWorld(world), text, 'Rundlauf ergibt dieselbe Datei');
+});
+
+test('Alle Musterwelten laden mit unverändertem Stand (S11)', () => {
+  const files = fs.readdirSync(path.join(FIXTURES, 'saves')).filter((f) => f.endsWith('.glimmertal.world'));
+  assert.ok(files.length >= 8, `${files.length} Musterwelten`);
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(FIXTURES, 'saves', file), 'utf8');
+    assert.equal(C.encodeWorld(C.decodeWorld(text, opts)), C.encodeWorld(JSON.parse(text).world), file);
+  }
 });
 
 // ---------- db.js Fassung 2 ----------

@@ -20,11 +20,15 @@
 // Geprüft wird: Format und Generator (SUPPORTED aus versions.js), genau die Felder aus 8.4, Welt-ID, Startwert, Grenzen,
 // Revision, Orte (validatePlace; Feld `places[i].place.<Feld des Orts>`, Grund aus PlaceError), Blockänderungen (ganze
 // Zahlen in den Grenzen, bekannte Blockkennung, jede Position einmal), genau zwei Figuren mit Platz 1 und 2, Uhr,
-// Datensätze (Sammlung → ID → Wert ungleich null; inventory und world.info in der Form aus 9.1 und 9.7), lastActions.
+// Grenzen zwischen −512 und 512 bei höchstens 128 Höhe (ausgeliefert werden 192 × 64 × 192), Datensätze (Sammlung → ID →
+// Objekt, keine Namen aus Object.prototype; Zähler calendar, farmday, tradeday, purse und energy; inventory und world.info in der
+// Form aus 9.1 und 9.7), lastActions.
 // Inventare (Posten und Leiste) tragen nur Kennungen, die knownItem (content/items.js) mit der übergebenen Blocktabelle
 // kennt, sonst unknown_item; es gibt keine feste Liste im Codec. world.info.content ist wahlfrei, eine ganze Zahl von 1 bis
 // CONTENT (migrations.js), größer ergibt too_new (diese App kennt den Inhaltsstand nicht), alles andere bad_record.
-// Die übrigen Sammlungen (look, gesture, ghost, die Hofdaten der Phase 2) prüfen ihre Regeln; hier gilt nur die allgemeine Form.
+// Die übrigen Sammlungen (look, gesture, ghost, die Hofdaten der Phase 2, scene) prüfen ihre Regeln beim Lesen und nehmen bei
+// Unsinn den Anfangswert. Hier gilt für sie nur die allgemeine Form: Ein volles Schema müsste mit jeder Fassung mitwachsen und
+// könnte gute Welten abweisen.
 
 import { VERSIONS, SUPPORTED } from '../versions.js';
 import { canonicalJson } from '../state.js';
@@ -50,12 +54,24 @@ const LAST_FIELDS = ['actionId', 'accepted', 'reason', 'rev'];
 const WORLD_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const NAME_MAX = 40;
 const BAR_SLOTS = 9;
+/** Weiteste Koordinate und größte Höhe einer Welt. */
+const REACH = 512;
+const HEIGHT = 128;
 
 const fail = (field, reason, text, extra) => { throw new WorldError(field, reason, text, extra); };
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isInt = (v) => Number.isInteger(v);
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const triple = (v, test) => Array.isArray(v) && v.length === 3 && v.every(test);
+const day = (v) => isInt(v.day) && v.day >= 1;
+/** Zähler, an denen Tage, Geld und Kraft hängen: Sammlung → Prüfung und Satz dazu. */
+const COUNTERS = {
+  calendar: [day, 'Tag muss eine ganze Zahl ab 1 sein'],
+  farmday: [day, 'Tag muss eine ganze Zahl ab 1 sein'],
+  tradeday: [day, 'Tag muss eine ganze Zahl ab 1 sein'],
+  purse: [(v) => isInt(v.coins) && v.coins >= 0, 'Münzen müssen eine ganze Zahl ab 0 sein'],
+  energy: [(v) => isNum(v.value) && v.value >= 0 && isNum(v.max) && v.max > 0, 'Energie braucht value ab 0 und max über 0'],
+};
 /** Genau diese Schlüssel, in beliebiger Reihenfolge. */
 const exactKeys = (obj, keys) => Object.keys(obj).length === keys.length && keys.every((k) => Object.hasOwn(obj, k));
 const comparePos = (a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0];
@@ -105,6 +121,9 @@ export function validateWorld(value, { blocks, validatePlace } = {}) {
   if (!isObj(bounds) || !exactKeys(bounds, ['min', 'max']) || !triple(bounds.min, isInt) || !triple(bounds.max, isInt) || !bounds.min.every((n, i) => n < bounds.max[i])) {
     fail('bounds', 'bad_bounds', 'Grenzen müssen { min, max } aus ganzen Zahlen mit min < max sein');
   }
+  if (![...bounds.min, ...bounds.max].every((n) => Math.abs(n) <= REACH) || bounds.max[1] - bounds.min[1] > HEIGHT) {
+    fail('bounds', 'bad_bounds', `Grenzen müssen zwischen −${REACH} und ${REACH} liegen, bei höchstens ${HEIGHT} Höhe`);
+  }
   const inBounds = (p) => p.every((n, i) => n >= bounds.min[i] && n < bounds.max[i]);
   if (!isInt(cp.rev) || cp.rev < 0) fail('rev', 'bad_rev', 'Revision muss eine ganze Zahl ≥ 0 sein');
 
@@ -145,7 +164,7 @@ export function validateWorld(value, { blocks, validatePlace } = {}) {
     const a = cp.actors[id];
     const field = `actors.${id}`;
     if (!isObj(a) || !exactKeys(a, ACTOR_FIELDS)) fail(field, 'bad_actor', `Figur muss genau { ${ACTOR_FIELDS.join(', ')} } sein`);
-    if (a.id !== id || !WORLD_ID.test(id)) fail(`${field}.id`, 'bad_actor', 'Figuren-ID fehlt, ist ungültig oder passt nicht zum Schlüssel');
+    if (a.id !== id || !WORLD_ID.test(id) || id in Object.prototype) fail(`${field}.id`, 'bad_actor', 'Figuren-ID fehlt, ist ungültig oder passt nicht zum Schlüssel');
     if (a.slot !== 1 && a.slot !== 2) fail(`${field}.slot`, 'bad_actor', 'Platz muss 1 oder 2 sein');
     if (slots.has(a.slot)) fail(`${field}.slot`, 'bad_actor', `Platz ${a.slot} ist doppelt vergeben`);
     slots.add(a.slot);
@@ -157,8 +176,15 @@ export function validateWorld(value, { blocks, validatePlace } = {}) {
 
   if (!isObj(cp.records)) fail('records', 'bad_records', 'Datensätze müssen ein Objekt { Sammlung: { ID: Wert } } sein');
   for (const [name, coll] of Object.entries(cp.records)) {
+    if (name in Object.prototype) fail(`records.${name}`, 'bad_records', 'verbotener Name einer Sammlung');
     if (!isObj(coll)) fail(`records.${name}`, 'bad_records', 'Sammlung muss ein Objekt { ID: Wert } sein');
-    for (const [id, v] of Object.entries(coll)) if (v === null) fail(`records.${name}.${id}`, 'bad_record', 'leerer Datensatz (null)');
+    const counter = Object.hasOwn(COUNTERS, name) ? COUNTERS[name] : null;
+    for (const [id, v] of Object.entries(coll)) {
+      const field = `records.${name}.${id}`;
+      if (id in Object.prototype) fail(field, 'bad_record', 'verbotener Name eines Datensatzes');
+      if (!isObj(v)) fail(field, 'bad_record', 'Datensatz muss ein Objekt sein');
+      if (counter && !counter[0](v)) fail(field, 'bad_record', counter[1]);
+    }
   }
   for (const [id, inv] of Object.entries(cp.records.inventory ?? {})) checkInventory(inv, `records.inventory.${id}`, blocks);
   if (cp.records.world?.info !== undefined) {

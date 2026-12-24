@@ -705,6 +705,7 @@ try {
     ['unbekannter Block', changed((d) => { d.world.blockEdits[0].blockId = 'block.morgen'; }), UNKNOWN],
     ['unbekannter Gegenstand', changed((d) => { Object.values(d.world.records.inventory)[0].items['item.morgen'] = 1; }), UNKNOWN],
     ['Datei eines anderen Programms', '{"kein":"hof"}', 'Das ist keine Glimmertal-Welt. Ihr Name endet auf „.glimmertal.world“.'],
+    ['Welt mit unmöglichen Grenzen (S11)', changed((d) => { d.world.bounds = { min: [-100000, 0, -100000], max: [100000, 64, 100000] }; }), 'Die Datei ist keine Glimmertal-Welt oder beschädigt.'],
     ['fehlendes Feld', changed((d) => { delete d.world.clock; }), 'Die Datei ist keine Glimmertal-Welt oder beschädigt.'],
   ];
   for (const [what, body, want] of files) {

@@ -242,6 +242,30 @@ test('check: ungültiger Ort im Entwurf und in der Welt, ungültiger Weltdatensa
   await rejects(B.checkProfileBackup(head), 'bad_world', { reason: 'bad_head' });
 });
 
+test('check: Journal mit verbotenem Namen wird abgelehnt und verändert die Seite nicht (S11)', async () => {
+  const { section, a } = await sectionOf();
+  for (const [collection, id] of [['__proto__', 'verseucht'], ['mark', '__proto__'], ['constructor', 'x']]) {
+    const bad = structuredClone(section);
+    bad.events[idxOf(bad.events, (e) => e.worldId === a.worldId && e.rev === 30)].delta.records.push({ collection, id, value: 'ja' });
+    await rejects(B.checkProfileBackup(bad), 'bad_history', { reason: 'bad_journal', worldId: a.worldId });
+    assert.equal({}.verseucht, undefined);
+  }
+  const poor = structuredClone(section);
+  poor.events[idxOf(poor.events, (e) => e.worldId === a.worldId && e.rev === 30)].delta.records.push({ collection: 'purse', id: 'main', value: { coins: -1 } });
+  await rejects(B.checkProfileBackup(poor), 'bad_world', { reason: 'bad_record', worldId: a.worldId });
+});
+
+test('Sicherungen aus fixtures/backups bestehen die Prüfung', async () => {
+  let n = 0;
+  for (const file of fs.readdirSync(path.join(FIXTURES, 'backups')).filter((f) => f.endsWith('.json'))) {
+    const section = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'backups', file), 'utf8')).appData?.glimmer;
+    if (!section) continue;
+    assert.equal((await B.checkProfileBackup(section)).worlds.length, section.worlds.length, file);
+    n += 1;
+  }
+  assert.ok(n >= 1, 'mindestens eine Sicherung mit Abschnitt');
+});
+
 test('Mustersicherung backup-v1: besteht die Prüfung mit den erwarteten Fingerabdrücken', async () => {
   const section = fixture();
   assert.equal(section.version, expectFix.version);
