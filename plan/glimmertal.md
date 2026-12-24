@@ -1,6 +1,6 @@
 # Plan: Glimmertal – ein Koop-Spiel für zwei
 
-Stand 23.12.2026 · Glimmertal 1.0.1 (Vollversion mit Vollbild) auf `main`, lokal geprüft, Geräteabnahme offen · Fassung 1.1 mit [Cutscenes](glimmertal/cutscenes.md) in Arbeit · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
+Stand 24.12.2026 · Glimmertal 1.1 (Vollversion mit Vollbild und allen Cutscenes), lokal geprüft, Geräteabnahme offen · App-Kennung `glimmer` · Anzeigename „Glimmertal“ · Rubrik Spiele
 
 Idee, Geschichte, Spielsysteme und Phasen sind abgestimmt. Abschnitt 9 beschreibt das App-Paket und die lokalen Spieltests, Abschnitt 10 die Schnittstellen zwischen den Modulen. Abschnitt 11 ordnet die Umsetzung in Arbeitspakete. Die Einstellungen für Sichtweite, Lichtreichweite und Bildrate werden am spielbaren Prototyp geprüft.
 
@@ -31,11 +31,11 @@ Bei einem Umsetzungsauftrag übernimmst du die Rolle **Integration (I)**. Du ver
 
 - **Review der Vollversion (22.12.2026), abgeschlossen am 23.12.2026:** [Gesamtdokument mit allen Befunden](glimmertal/berichte/review/2026-12-22/BERICHT.md) · [Auftrag](glimmertal/auftraege/review/2026-12-22.md). 185 Befunde, davon 1 kritisch und 45 hoch.
 - **Korrekturen zum Review (23.12.2026), ausgearbeitet und noch nicht umgesetzt:** [abhakbares Dokument mit einer Lösung je Befund](glimmertal/korrekturen.md). Zuerst entscheidet der Nutzer die dort oben gesammelten Punkte.
+- **Cutscenes, Store-Fassung 1.1** (24.12.2026, Zweig `glimmer/cutscenes`): alle Szenen S01 bis S41 spielen in der echten Partie, mit Stimmen und Wiedersehen im Tagebuch. Protokoll 10, Inhaltsstand 5. Lokal geprüft mit zwei Store-Profilen, im Kampf und friedlich. Offen sind Hör- und Sichtprobe auf den echten Geräten. [Plan](glimmertal/cutscenes.md) · [Abnahme](glimmertal/berichte/cutscenes-j/2026-12-24-cs-j-1/BERICHT.md) · [Vertrag](glimmertal/technik.md#17--cutscenes-23122026)
 - **Vollbild, Store-Fassung 1.0.1** (23.12.2026, `bd330c3` auf `main`): Knopf im Startmenü, im Spielmenü und in der Menüleiste. Tor `vollbild` 27 von 27, 769 reine Prüfungen. Offen sind Esc im echten Browserfenster, Safari auf dem iPad und Firefox. [Bericht](glimmertal/berichte/vollbild/2026-12-22-01/BERICHT.md)
 - **`main`** (`655a49b`, Port 8000): die Vollversion. Store-Fassung 1.0, Protokoll 9, Inhaltsstand 5, neue Geschichtswelten mit Generator 2. Alle Pakete der Phase 7 sind zusammengeführt und in der echten Partie spielbar. Phase 7 ist **lokal geprüft, die Geräteabnahme ist offen** ([Abnahme](glimmertal/berichte/7i/2026-12-07-main-01/BERICHT.md)). Der Planstand (diese Datei, Paketstand, Aufträge, Berichte, Vertrag) wird auf `main` gepflegt.
 - **Zweige:** `glimmer/int-next` (Arbeitskopie `plan/glimmertal/.lokal/worktrees/int-next`) ist vollständig in `main` enthalten, ebenso `glimmer/7a`, `glimmer/7u` und `glimmer/7q`. `glimmer/int` trägt den Abnahmestand der Fassung 0.95 und ist ebenfalls enthalten. Die Update-Prüfung nimmt als Ausgangsfassung den Commit `68fb482`. Die Arbeitskopien unter `plan/glimmertal/.lokal/worktrees/` liegen noch auf dem Rechner. Die lokalen Server der Arbeitskopien (8039 bis 8044) sind beendet. Zum Spielen und für einen neuen Lauf genügt `python3 -m http.server 8000 --bind 127.0.0.1` im Projektverzeichnis, der Einstieg ist `http://127.0.0.1:8000/os.html` → App Store → Spiele → Glimmertal.
 - **Nächster Auftrag:** die Geräteabnahme. Sie braucht die beiden Zielgeräte, zwei Internetanschlüsse und einen für beide erreichbaren HTTPS-Teststand, also einen ausdrücklichen Auftrag des Nutzers. Ablauf und Messziele stehen in Abschnitt 9.4 (Geräteprobe 0T) und im [Bericht 7Q](glimmertal/berichte/7q/2026-12-07-22/BERICHT.md) unter „Offen für die Geräteabnahme“.
-- **Neues Vorhaben Cutscenes (22.12.2026):** erst das komplette System mit Kamera, Stimmen und Werkstatt, danach alle 41 Szenen. Plan und abhakbarer Fortschritt: [Cutscenes](glimmertal/cutscenes.md). Noch nicht begonnen, erstes Paket ist A1.
 - **Offen und nicht Teil der lokalen Arbeit:** Geräteprobe 0T und Geräteabnahme auf Desktop-Chrome und iPad Air, Rückmeldung der Spielerinnen (1K), Hörprobe aller Klänge, Firefox-Kurztest.
 - **Offene Punkte am Spiel, je eine Entscheidung oder kleine Nacharbeit:** Zeilen in `FRIEND_UNLOCKS` für Inhalte aus 7G, 7F und 7B (inhaltliche Entscheidung) · die Weltliste nennt die Tageslänge nicht · Hedda wiederholt nach dem erledigten Auftrag ihren Satz in Gruß und Auftragskasten · im schmalen Figuren-Editor weicht die Fokusfolge von der sichtbaren Folge ab · Stoff gibt es nur über Weben oder den Laden, dieser Weg ist im Store-Lauf nicht gespielt.
 
@@ -146,6 +146,7 @@ Port 8000 gehört der Integration, 8019 dem Offline-Lauf.
 - [x] Phase 5 · Kapitel 2–4 · lokal abgenommen am 07.12.2026. [Abnahmelauf](glimmertal/berichte/5i/2026-12-07-07/BERICHT.md)
 - [x] Phase 6 · Finale und danach · lokal abgenommen am 07.12.2026. [Abnahmelauf](glimmertal/berichte/6i/2026-12-07-04/BERICHT.md)
 - [x] Phase 7 · Vollversion 1.0 · lokal geprüft am 07.12.2026, Geräteabnahme offen. [Abnahme 7I](glimmertal/berichte/7i/2026-12-07-main-01/BERICHT.md) · [Abnahme 7Q](glimmertal/berichte/7q/2026-12-07-22/BERICHT.md)
+- [x] Cutscenes · Fassung 1.1 · lokal geprüft am 24.12.2026, Geräteabnahme offen. [Abnahme](glimmertal/berichte/cutscenes-j/2026-12-24-cs-j-1/BERICHT.md)
 - [ ] Geräteabnahme der Vollversion · ganzer Durchlauf und ein Store-Update auf Desktop-Chrome und iPad Air (2022) über echtes Netz, ausstehend bis zum freigegebenen Gerätetermin
 
 ---
