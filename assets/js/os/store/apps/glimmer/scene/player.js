@@ -33,6 +33,7 @@ const RUSH = 4;                   // Tempo, mit dem eine angefangene Bewegung na
 const NEAR = 2.6;                 // so nah stehen Spielstand und Szene, wenn die Kamera weich hinein- und hinausgleitet
 const RETRY = 0.35;               // Sekunden zwischen zwei gleichen Meldungen
 const DUCK = 0.35;
+const HELD = 2;                   // so lange beendet Tippen eine Szene ohne Zustimmung nicht: Wer springend ankommt, drückt noch die Leertaste
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 export function createPlayer({ scenes, stage, ui, sounds, voice, music, links }) {
@@ -324,7 +325,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     next() {
       const l = live;
       if (!l || l.phase !== 'spielt' || l.t < 0.12) return;
-      if (l.quiet) { this.skip(); return; }
+      if (l.quiet) { if (l.view || l.t >= HELD) this.skip(); return; }
       const beat = l.compiled.beats[l.b];
       if (beat.text && !l.full && !l.state?.text?.done) { l.full = true; voice.stop(); sounds.play('ui.tap', { gain: 0.6 }); return; }
       if (beat.choice) return;

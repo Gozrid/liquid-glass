@@ -81,7 +81,7 @@ export const loaded = (p) => until(p, (d) => { const s = d.stats(); return s.que
 /**
  * Hält den Kurs in der Seite selbst, Bild für Bild, und lässt W genau dort los, wo der Weg es verlangt. Schaute nur die Prüfung von außen nach,
  * liefe die Figur unter Last nach dem Ziel weiter und auf schmalen Stegen ins Becken daneben (5I im Dämmermoor).
- * → 'nah' am Ziel · 'fest' ohne Fortschritt · 'versetzt', wenn eine Szene die Figur umgestellt hat · 'weiter'
+ * → 'nah' am Ziel · 'fest' ohne Fortschritt · 'versetzt', wenn eine Szene die Figur umgestellt hat · 'szene' läuft gerade · 'weiter'
  */
 const glide = (p, to, far, pitch) => dbg(p, (d, [to, far, pitch]) => new Promise((resolve) => {
   const t0 = performance.now();
@@ -93,6 +93,7 @@ const glide = (p, to, far, pitch) => dbg(p, (d, [to, far, pitch]) => new Promise
     const dx = to[0] - q[0], dz = to[2] - q[2], dist = Math.hypot(dx, dz);
     if (Math.hypot(q[0] - last[0], q[2] - last[2]) > 3 && d.film?.().main) return end('versetzt');
     last = q;
+    if (d.film?.().live) return end('szene');
     if (dist <= far) return end('nah');
     if (dist < best - 0.1) { best = dist; bestAt = now; }
     if (now - bestAt > 1500) return end('fest');
@@ -148,6 +149,10 @@ export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, gue
         if (how !== 'weiter') { await page.keyboard.up('KeyW'); down = false; }
         if (how === 'nah') await sleep(settle);
         stuck = how === 'fest';
+        if (how === 'szene') {                    // Hände von den Tasten, bis sie vorbei ist: Die Leertaste würde eine Ankunft beenden
+          if (!await until(p, (d) => !d.film().live && !d.film().main, null, 40000)) return { ok: false, pos, ms: Date.now() - t0, jumps };
+          continue;
+        }
         if (how === 'versetzt') return { ok: false, moved: true, pos: await dbg(p, (d) => d.me().pos), ms: Date.now() - t0, jumps };
       } else {
         if (down) { await page.keyboard.up('KeyW'); down = false; await sleep(settle); continue; }
