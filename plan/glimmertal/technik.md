@@ -405,6 +405,7 @@ Festlegungen aus der Lieferung 0D-N (02.12.2026):
 
 ```text
 save/db.js      openDb({ name = 'fableos-glimmer', upgrades, onVersionChange }) → Promise<{ version, stores, closed, tx, close() }>
+                openLasting({ …wie openDb }) → dieselbe Schnittstelle, öffnet eine getrennte Verbindung beim nächsten tx neu (9.2)
                 tx(stores, mode, fn, { durability = 'strict' }) → Promise      löst erst nach `complete` mit dem Rückgabewert von fn
                 fn(t): t = { get, getAll, getAllKeys, count, put, add, delete, clear } je (store, …) → Promise, dazu t.abort()
                 UPGRADES[v] hebt das Schema von Fassung v auf v+1: nur anhängen. Fehler: GlimmerDbError mit `code`.
@@ -460,7 +461,7 @@ Festlegungen aus der Lieferung 0C-B Stufe 2 und ihrem Anschluss (02.12.2026):
 - **Maße.** `REACH = 8` (Auge bis Zellmitte), `FLY_SPEED = 8`. Der Rundgang beginnt auf festem Grund unter der Kamera, sonst am Anker `spawn.1`. Die Bauart rechnet je Bild, der Rundgang nutzt `stepActor` mit dem verstrichenen Zeitraum.
 - **Ein Schritt.** Zurücksetzen und Import ersetzen den ganzen Entwurf als einen zurücknehmbaren Schritt. Ein Import mit fremder Orts-ID oder anderer Größe wird abgelehnt.
 - **Palette.** Alle festen Blöcke der Blocktabelle, im HUD ohne Zahl (`count: null`).
-- **Sitzung.** `session.openBuilder()` öffnet die Datenbank einmal je Fenster (`openDb`), legt die Ablage an und hängt den Editor in die Ebene der Partie. Die Sitzung räumt den Editor ab: bei „Menü“ (`onBack`), bei „Testwelt“ (`onTestWorld`) und beim Schließen des Fensters. Die Datenbank schließt mit dem Fenster. Ohne erreichbaren Speicher zeigt die Sitzung eine Meldung statt des Editors. `session.editor` ist der offene Editor (Prüfhaken `editor.debug`).
+- **Sitzung.** `session.openBuilder()` öffnet die Datenbank einmal je Fenster (`openLasting`), legt die Ablage an und hängt den Editor in die Ebene der Partie. Die Sitzung räumt den Editor ab: bei „Menü“ (`onBack`), bei „Testwelt“ (`onTestWorld`) und beim Schließen des Fensters. Die Datenbank schließt mit dem Fenster. Ohne erreichbaren Speicher zeigt die Sitzung eine Meldung statt des Editors. `session.editor` ist der offene Editor (Prüfhaken `editor.debug`).
 - **Landschaft.** Editor und Testwelt verwenden denselben festen Startwert (`EDITOR_SEED` in `session.js`). Die Testwelt entsteht über `openWorld({ [place.id]: place }, { seed })`, der Entwurf ersetzt darin den mitgelieferten Ort. Das zweite Profil erhält ihn über den Abgleich.
 - **Offen.** Beim Schließen des Fensters mit ungesicherten Änderungen fragt noch niemand nach. Der Export lädt eine Datei aufs Gerät (`download` aus `os/kit.js`). Ein Werkzeug „Ersetzen“ und die rechteckige Auswahl folgen mit 2B.
 
@@ -507,7 +508,7 @@ save/codec.js       encodeWorld(checkpoint) → Text · decodeWorld(text, { bloc
                     WORLD_FILE = 'glimmertal.world' · Hülle { "type": "glimmertal.world", "format": 1, "world": Checkpoint }
 save/migrations.js  migrateWorld(state, target = VERSIONS.world) → Kopie in der Zielfassung · MIGRATIONS[v] hebt Format v auf v+1
 save/world-store.js createWorldLibrary({ db, applyDeltas, hashState, validate, now?, flushEvery = 2000, compactAfter = 400, keepRevs = 2000 }) → library
-                    StoreError { code }: exists · no_world · in_use · gap · wrong_world · unknown_head · conflict · invalid_file · write · closed
+                    StoreError { code }: exists · no_world · in_use · gap · wrong_world · unknown_head · conflict · invalid_file · write · full · closed
 
 library.list()                     → Promise<[{ worldId, name, head, rev, confirmed, savedAt, actorId }…]>     zuletzt gesicherte zuerst
 library.create(checkpoint, { actorId }) → Promise<store>      neue Welt dieses Profils; gibt es sie schon: exists
@@ -548,8 +549,11 @@ store.status() → { worldId, rev, pending, error } · store.watch(fn) → abmel
 - **Ablage.** Datenbank `fableos-glimmer`, Fassung 2, ohne Indizes. `worlds` mit Schlüssel `worldId` und Datensatz `{ worldId, name, actorId, head, rev, from, kept, confirmed, savedAt, stamp }`. `snapshots` mit Schlüssel `[worldId, rev, hash]` und `{ worldId, rev, hash, state }`, `state: null` ist ein bloßer Vorgängerbeleg. `events` mit Schlüssel `[worldId, rev]` und `{ worldId, rev, delta }`. Ab `from` ist das Journal lückenlos, bei `from` liegt ein vollständiger Stand. Bereich einer Welt: `IDBKeyRange.bound([worldId], [worldId, []])`.
 - **Konflikt.** `stamp` zählt die Schreibvorgänge einer Welt. Jede Schreibtransaktion vergleicht ihn mit dem Stand dieses Fensters, nicht nur die Revision. `open` und `use` schreiben einen Schnappschuss, wenn der Kopf hinter dem Journal liegt.
 - **Schließen.** `store.close()` und `library.close()` liefern ein Promise, das auflöst, wenn Vorgemerktes geschrieben ist. Die Sitzung wartet darauf, bevor sie die Datenbank schließt.
-- **Fehler.** `status().error` ist `null` oder `{ code, message }`, `watch(fn)` ruft `fn(status())` bei jeder Änderung. `StoreError invalid_file` trägt `field` und `reason` des `WorldError`. `write` steht auch für gescheitertes Lesen, `closed` auch nach `version_change` und `connection_lost`.
+- **Fehler.** `status().error` ist `null` oder `{ code, message }`, `watch(fn)` ruft `fn(status())` bei jeder Änderung. `StoreError invalid_file` trägt `field` und `reason` des `WorldError`. `write` steht auch für gescheitertes Lesen, `full` für ein volles Gerät (`QuotaExceededError` in der Kette der `cause`, Korrektur S5), `closed` auch für eine getrennte Datenbank, die sich nicht neu öffnen lässt. `cause` ist dann der `GlimmerDbError` mit dem Grund.
+- **Sichern neben laufenden Änderungen (Korrektur S9).** `put` entscheidet beim Aufruf, ob der Stand am Ende des Verlaufs liegt. Treffen danach weitere Deltas ein, bleiben Belege, Journal und gemeinsam bestätigter Kopf erhalten, und das nächste `append` schließt an. Ein echter Rückschritt beginnt den Verlauf weiter neu.
+- **Getrennte Verbindung (Korrektur S1).** Die Sitzung öffnet die Datenbank mit `openLasting`. Endet die Verbindung (`close`-Ereignis, `InvalidStateError`, `versionchange`), öffnet der nächste Zugriff einmal neu und wiederholt seinen Vorgang. Weltbibliothek, laufende Partie und Entwürfe behalten ihre Objekte. Die flüchtige Welt ohne Speicher gibt es nur bei `unavailable`. Jeder andere Fehler beim Öffnen führt im Startmenü zur Tafel „Der Speicher antwortet nicht“, weil dort Welten liegen können.
 - **Prüfung fremder Stände.** `importState`, `importWorld` und `importDeltas` prüfen mit `validate`, bevor sie schreiben. `validateWorld` verlangt genau die Felder aus 8.4 und lehnt unbekannte ab: Figuren haben genau `id, slot, pos, yaw, pitch` (`ACTOR_FIELDS` in `save/codec.js`). Welt-IDs folgen `/^[A-Za-z0-9_-]{1,64}$/`, Namen haben 1 bis 40 Zeichen.
+- **Unmögliche Werte (Korrektur S11).** Jede Koordinate der Grenzen liegt zwischen −512 und 512, die Höhe beträgt höchstens 128 (`bad_bounds`). Jeder Datensatz ist ein Objekt. `calendar`, `farmday` und `tradeday` brauchen einen ganzen `day` ab 1, `purse` ganze `coins` ab 0, `energy` ein `value` ab 0 und ein `max` über 0 (`bad_record`). Sammlungen und IDs dürfen nicht wie ein Name aus `Object.prototype` heißen (`__proto__`, `constructor` …). Das prüfen `validateWorld`, `applyDeltas`, `check` in `net/protocol.js` und die Simulation, wenn sie ein Delta der Gegenstelle einspielt. Alle übrigen Sammlungen prüft das Spiel beim Lesen.
 - **Datei.** `decodeWorld(text, { validate })` nimmt statt `{ blocks, validatePlace }` auch eine fertige Prüffunktion. `encodeWorld` schreibt eine Zeile mit sortierten Schlüsseln, gleicher Stand ergibt gleichen Text. `WorldError` trägt `code` (= `reason`), `WORLD_REASONS` listet die Gründe.
 - **Kopien.** `copy` und `fork` vergeben eine neue Welt-ID und den Namen „… (Kopie)“, gekürzt auf 40 Zeichen.
 - **`applyDeltas`** (`state.js`) baut die Tabelle der Blockänderungen einmal je Folge. Verdichtung, Öffnen mit Journal, `hashAt` und `importDeltas` hängen daran.
@@ -686,7 +690,7 @@ ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, agreed?, names?, o
 attachInput    zusätzliche Auslöser onAction('gesture' | 'inventory' | 'photo' | 'suggest' | 'accept')
                Tasten nach Lage: G Geste, E Inventar, P Foto, F Vorschlagsart an/aus, R Vorschlag annehmen
                Touch: eigene Flächen für Geste, Inventar, Vorschlagsart, Annehmen und Kamerawechsel
-mountHud       zusätzlich setClock({ label, day, night }) · setMode({ suggest }) · setSave('idle' | 'saving' | 'local' | 'both' | 'error')
+mountHud       zusätzlich setClock({ label, day, night }) · setMode({ suggest }) · setSave('idle' | 'saving' | 'local' | 'both' | 'error', text?)
 ui/hud.js      mountInventory(root, { blocks, onBar(bar), onClose }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
 ui/avatar.js   mountAvatar(root, { look, slot, figure, onSave(look), onCancel }) → { dispose, debug }
                  figure = (canvas, { look, slot }) → { setLook, dispose } aus render/figure.js; fehlt es, zeigt der Editor Farbfelder

@@ -129,6 +129,10 @@ test('Protokoll: fehlerhafte Nachrichten nennen Fehler und Feld', () => {
     ['syncEnd', {}, 'id'],
     ['move', { ...VALID.move, yaw: Number.NaN }, 'yaw'],
   ];
+  // S11: Namen aus Object.prototype, wie sie JSON.parse liefert
+  for (const [collection, id] of [['__proto__', 'x'], ['constructor', 'x'], ['field', '__proto__'], ['field', 'toString']]) {
+    bad.push(['delta', { ...VALID.delta, records: [{ collection, id, value: { a: 1 } }] }, 'records']);
+  }
   for (const [type, body, field] of bad) assert.deepEqual(protocol.check({ type, ...body }), { ok: false, error: 'bad_field', field }, `${type}.${field}`);
 });
 

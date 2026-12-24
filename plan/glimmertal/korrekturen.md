@@ -184,7 +184,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Das Router-Tor aus P1 trennt für 10 Sekunden: Beide zeigen die Tafel, danach läuft die Partie ohne neue Codes weiter, und die Fingerabdrücke sind gleich. Nach 150 s Ausfall stehen beide bei „Neue Einladung“ oder „Erneut beitreten“. Neuer Fall in `unit/1n.test.mjs` für `onQuiet`. In `browser/0d-n.mjs` Teil 8 (Absturz der Seite) erhält C `timeouts: { lost: 3000 }`.
   - **Umfang:** mittel · **Braucht:** N1, N2, N3
 
-- [ ] <a id="s1"></a>**S1 · Trennt der Browser die Datenbank, öffnet Glimmertal sie selbst neu und sichert weiter**
+- [x] <a id="s1"></a>**S1 · Trennt der Browser die Datenbank, öffnet Glimmertal sie selbst neu und sichert weiter** · 24.12.2026 · 64bc3920 (Geräteprobe offen)
   - **Behebt:** [SPEI-01](berichte/review/2026-12-22/speicher/BERICHT.md#spei-01--trennt-der-browser-die-datenbank-sichert-das-gerät-bis-zum-neuladen-nichts-mehr-und-die-weltliste-verschwindet) (hoch)
   - **Lösung:** Die Verbindung heilt an einer Stelle, unterhalb von Weltbibliothek und Entwürfen. Laufende Partie, Weltliste und Baumeister brauchen dann keine eigene Behandlung.
     - **Neuer Griff:** `save/db.js` bekommt `openLasting(options)`. Die Funktion wartet auf das erste `openDb` und wirft dessen Fehler wie bisher. Danach liefert sie ein Objekt mit derselben Schnittstelle (`tx`, `close`, `closed`, `version`, `stores`).
@@ -198,7 +198,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Nach einem `close`-Ereignis mitten in der Partie steht die nächste Revision ohne Neuladen in der Datenbank, und die Weltliste ist vollständig. Belege: neue Fälle in `unit/1p.test.mjs` (Trennung zwischen zwei `flush`, zwei gleichzeitige Zugriffe öffnen nur einmal, gescheitertes Öffnen heilt beim nächsten Versuch) und ein neuer Teil in `browser/1i-abnahme.mjs`. Teil 11 dort (Speicher gesperrt) bleibt unverändert grün. Der Kern lief mit der Ersatzdatenbank bereits als Probe.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="s5"></a>**S5 · Solange das Gerät nicht sichern kann, bleibt die Fehleranzeige stehen und nennt den Grund**
+- [x] <a id="s5"></a>**S5 · Solange das Gerät nicht sichern kann, bleibt die Fehleranzeige stehen und nennt den Grund** · 24.12.2026 · 8a411bde
   - **Behebt:** [SPEI-04](berichte/review/2026-12-22/speicher/BERICHT.md#spei-04--bei-vollem-speicher-verschwindet-die-fehleranzeige-sofort-wieder) (mittel)
   - **Lösung:**
     - **Anzeige bleibt:** `journal()` setzt `idle` nur noch, wenn `n.saved` weder `idle` noch `error` ist. Erst wenn der Speicher keinen Fehler mehr meldet, wechselt die Anzeige von `error` auf `local`.
@@ -287,7 +287,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Ablauf aus `berichte/review/2026-12-22/speicher/update-abbruch.mjs` lässt nach dem Netzabriss die alte Fassung starten und meldet kein Update. Nach einer vollständigen Suche startet die neue, auch wenn sie ein zusätzliches Modul mitbringt. Der Ablauf wird Teil von `browser/3i-update.mjs`. Grün bleiben `0a.mjs`, `0e-offline.mjs`, `6i.mjs` und `7q.mjs`.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="s8"></a>**S8 · Eine Datei aus einer neueren Fassung rät zum Aktualisieren, nicht zum Wegwerfen**
+- [x] <a id="s8"></a>**S8 · Eine Datei aus einer neueren Fassung rät zum Aktualisieren, nicht zum Wegwerfen** · 24.12.2026 · 379d3384
   - **Behebt:** [SPEI-09](berichte/review/2026-12-22/speicher/BERICHT.md#spei-09--eine-datei-aus-einer-neueren-fassung-gilt-als-beschädigt) (mittel)
   - **Lösung:** `storeText(err, fallback)` wertet zuerst `err.reason` aus, dann `err.code`. Texte für `importWorld`:
     - `too_new`, `unsupported_format`, `unsupported_generator`: „Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.“
@@ -300,7 +300,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Eine Datei mit höherem Inhaltsstand und eine mit unbekanntem Generator zeigen den Rat zum Aktualisieren. Beleg: Browserprüfung in `browser/1i-abnahme.mjs`, Teil 10. Zeile 693 dort lädt eine halbe Datei und erwartet den alten Satz, sie erwartet künftig den Text zu `bad_json`.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="s9"></a>**S9 · Kommt während des Sicherns eine Änderung dazu, bleibt der Verlauf vollständig**
+- [x] <a id="s9"></a>**S9 · Kommt während des Sicherns eine Änderung dazu, bleibt der Verlauf vollständig** · 24.12.2026 · 88fed252
   - **Behebt:** [NETZ-08](berichte/review/2026-12-22/netz/BERICHT.md#netz-08--trifft-beim-schreiben-eine-weitere-revision-ein-verwirft-der-speicher-den-verlauf-der-welt) (niedrig)
   - **Lösung:** `put()` in `save/world-store.js` entscheidet beim Aufruf, nicht erst nach dem Fingerabdruck.
     - **Festhalten:** Vor dem ersten `await` steht `current = w && state.worldId === w.worldId && state.rev === lastRev()`.
@@ -325,7 +325,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Nach getrenntem Weiterspielen zeigen beide Geräte auf beiden Karten dieselben Angaben. Belege: `unit/1n.test.mjs` (mit und ohne `info`), Wahl-Teil in `browser/1i-abnahme.mjs`.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="s11"></a>**S11 · Weltdateien, Sicherungen und Nachrichten mit unmöglichen Werten werden abgelehnt**
+- [x] <a id="s11"></a>**S11 · Weltdateien, Sicherungen und Nachrichten mit unmöglichen Werten werden abgelehnt** · 24.12.2026 · c733cc25
   - **Behebt:** [SPEI-11](berichte/review/2026-12-22/speicher/BERICHT.md#spei-11--ein-datensatz-mit-der-sammlung-__proto__-verändert-die-ganze-seite) (niedrig), [SPEI-12](berichte/review/2026-12-22/speicher/BERICHT.md#spei-12--weltdateien-mit-unmöglichen-werten-werden-angenommen) (niedrig)
   - **Lösung:** Drei Prüfstellen, alle vorhanden, werden strenger.
     - **Verbotene Namen:** Sammlung oder ID, die `in Object.prototype` liegt (`__proto__`, `constructor`, `toString` …), lehnen ab: `fold` in `state.js` mit einem Fehler, `validateWorld` mit `bad_records` oder `bad_record`, `isRecord` in `net/protocol.js` mit `bad_field`. `fold` braucht die Prüfung selbst, weil Sicherungen ihre Deltas falten, bevor der Stand geprüft wird.
