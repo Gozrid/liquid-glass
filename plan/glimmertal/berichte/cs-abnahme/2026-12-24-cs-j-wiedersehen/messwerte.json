@@ -1,0 +1,10 @@
+{
+  "address": "http://127.0.0.1:8071",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cutscenes",
+  "scenes": {},
+  "stations": {
+    "friedlich wiedersehen": 609
+  },
+  "walked": [],
+  "helpers": []
+}

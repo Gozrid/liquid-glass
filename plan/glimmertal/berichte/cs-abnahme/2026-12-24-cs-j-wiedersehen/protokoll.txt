@@ -1,0 +1,10 @@
+OK   friedlich · das Tagebuch führt alle Szenen mit Namen — 49,49 von 49
+OK   friedlich · Morgen während des Wiedersehens: keine unsichtbare Karte, „Weiter“ gehört der Szene — "spiegelsee.nachricht"
+OK   friedlich · Morgen während des Wiedersehens: die Karte kommt nach der Szene
+OK   friedlich · jede Szene lässt sich aus dem Tagebuch noch einmal ganz ansehen — 49 von 49
+OK   friedlich · Wiedersehen ändert weder Geschichte noch Gedächtnis
+     friedlich · wiedersehen: 609 s
+OK   friedlich · wiedersehen: beide tragen denselben Stand
+Konsole: nichts Unerwartetes
+== 6 bestanden, 0 fehlgeschlagen
+     Dauer 617 s
