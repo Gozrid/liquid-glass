@@ -38,7 +38,7 @@ export default {
     { text: 'Der Hof wird klein, dann das Dorf, dann das ganze Tal.', camera: { shot: 'fahrt', from: auf(TAL, -3, -1, 9), to: auf(TAL, 2, 15, 17), look: auf(TAL, 0, -13, -14), lookTo: auf(TAL, -3, -10, -14), time: 6.5 },
       props: { ballon: { at: auf(TAL, 0, -8, 0), to: TAL, time: 6, ease: 'aus' } }, face: { ich: 0, du: 0 }, hide: ['hedda'], particles: wolken(auf(TAL, -8, 7, -18), 12, 32, 3) },
     // Dieselbe Einstellung wie beim Absturz
-    { text: 'Hier oben ist der Stein erloschen. Jetzt trägt jede Hälfte ihr eigenes Licht.', camera: { shot: 'fahrt', from: auf(TAL, 0.7, 2, -3.7), to: auf(TAL, 0.2, 1.85, -3.4), look: auf(TAL, 0, 0.9, 0), time: 4 },
+    { text: 'Hier oben ist der Stein damals erloschen. Jetzt trägt jede Hälfte ihr eigenes Licht.', camera: { shot: 'fahrt', from: auf(TAL, 0.7, 2, -3.7), to: auf(TAL, 0.2, 1.85, -3.4), look: auf(TAL, 0, 0.9, 0), time: 4 },
       gesture: { ich: 'carry', du: 'carry' }, props: haelften(TAL, 1), light: { at: auf(TAL, 0, 1.6, -0.8), radius: 5, strength: 0.9, time: 1.2 }, sound: { name: 'story.gift', start: 0.4, gain: 0.7 } },
     // In die Wolken
     { camera: { shot: 'folgen', on: 'ich', offset: [4, -1.5, 8], look: ['ich', [0, 2.6, 0]], free: true }, gesture: { ich: null, du: null }, props: { ballon: { at: TAL, to: auf(TAL, 0, 16, 0), time: 2.9, ease: 'an' }, links: null, rechts: null }, light: [],

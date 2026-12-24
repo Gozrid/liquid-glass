@@ -110,6 +110,10 @@ function rotX(a) { const m = ident(); const c = Math.cos(a), s = Math.sin(a); m[
 function rotZ(a) { const m = ident(); const c = Math.cos(a), s = Math.sin(a); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; }
 const chain = (...ms) => ms.reduce((acc, m) => mul(acc, m));
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const EYE_WHITE = [0.9, 0.87, 0.82];
+const brightness = (c) => 0.2126 * c[0] ** 2.2 + 0.7152 * c[1] ** 2.2 + 0.0722 * c[2] ** 2.2;
+/** Heben sich die Augen von dunkler Haut ab? Sonst bekommen sie einen hellen Rand, damit der Blick auch im Schatten lesbar bleibt. */
+export const eyesStandOut = ({ skin, eyes }) => { const a = brightness(skin) + 0.05, b = brightness(eyes) + 0.05; return a > 0.17 || Math.max(a, b) / Math.min(a, b) >= 2.6; };
 const smooth = (t) => { const k = clamp(t, 0, 1); return k * k * (3 - 2 * k); };
 const shade = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
 const point3 = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
@@ -481,6 +485,7 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
   const mouth = actor?.speaking || want.wide ? clamp(want.wide ? 0.8 : 0.5 + 0.5 * Math.sin(time * 19) * Math.sin(time * 6.3), 0, 1) : 0;
   hb(-0.09, laughing ? 0.26 : 0.24, -0.212, [0.07, eyeH, 0.02], col.eyes);            // Augen nach vorn (−Z)
   hb(0.09, laughing ? 0.26 : 0.24, -0.212, [0.07, eyeH, 0.02], col.eyes);
+  if (!laughing && !eyesStandOut(col)) for (const side of [-1, 1]) hb(side * 0.14, 0.24, -0.212, [0.03, eyeH, 0.02], EYE_WHITE);
   if (laughing) {
     hb(0, 0.1, -0.212, [0.16, 0.09, 0.02], [0.62, 0.22, 0.27]);                       // offener, lachender Mund
     hb(0, 0.135, -0.214, [0.12, 0.025, 0.02], [0.98, 0.96, 0.94]);

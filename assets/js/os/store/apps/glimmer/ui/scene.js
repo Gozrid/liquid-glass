@@ -109,6 +109,9 @@ style('glimmer-scene', `
 .glim-scene[data-side="true"] .glim-scene-row p { flex: 1 1 0; min-width: 0; font-size: 13px; line-height: 1.2; }
 .glim .glim-scene[data-side="true"] .glim-scene-row button { padding: 4px 12px; }
 .glim-scene[data-side="true"] .glim-scene-title { top: 26cqh; }
+.glim-scene[data-side="true"] .glim-scene-title[data-low="true"] { top: auto; bottom: calc(clamp(5px, 3cqh, 12px) + 4cqh); }
+.glim-scene[data-side="true"] .glim-scene-title b { font-size: clamp(22px, 11cqh, 38px); }
+.glim-scene[data-side="true"] .glim-scene-title span { margin-top: 2px; font-size: 13px; }
 .glim-scene-edge { visibility: hidden; padding: 0 var(--sr) 0 var(--sl); width: 0; height: 0; }
 @media (prefers-reduced-motion: reduce) { .glim-scene-bar { transition: none; } }
 `);

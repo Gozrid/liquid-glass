@@ -18,7 +18,7 @@ export default {
   beats: [
     { text: '„… also, zuerst war da der Ballon. Und dann war da kein Ballon mehr.“', camera: { shot: 'fahrt', from: at(0.3, 2.1, -5), to: at(0.2, 1.9, -4.2), look: at(0, 1.08, 0.8), time: 5 }, light: HERD, particles: glut(8),
       props: { bild: { kind: 'kleinerballon', at: at(-0.7, 2.2, 1), to: at(0.5, 1.6, 1), via: [at(-0.1, 2.7, 1)], size: 0.6, start: 0.4, time: 4, ease: 'an' } }, gesture: { ich: 'sit', du: 'sit' } },
-    { text: '„Und da lag die eine Hälfte. Und die andere hattet ihr schon!“', camera: { shot: 'fahrt', from: at(-0.6, 1.8, -3.2), to: at(-0.4, 1.75, -2.8), look: at(0.1, 1.4, 1), time: 4 }, particles: glut(16), sound: { name: 'story.gift', start: 2.2, gain: 0.7 }, light: { ...HERD, strength: 1, time: 2 },
+    { text: '„Dann sprang der Stein entzwei. Und jetzt ist er wieder ganz!“', camera: { shot: 'fahrt', from: at(-0.6, 1.8, -3.2), to: at(-0.4, 1.75, -2.8), look: at(0.1, 1.4, 1), time: 4 }, particles: glut(16), sound: { name: 'story.gift', start: 2.2, gain: 0.7 }, light: { ...HERD, strength: 1, time: 2 },
       props: { bild: null, links: { kind: 'glimmhaelfte', mode: 'links', at: at(-0.9, 2, 1), to: DAMPF, start: 0.3, time: 2, size: 0.8, glow: 1 }, rechts: { kind: 'glimmhaelfte', mode: 'rechts', at: at(0.9, 2, 1), to: DAMPF, start: 0.3, time: 2, size: 0.8, glow: 1 } } },
     // Die Schalen sind leer
     { say: 'gerda', text: 'Leer. Dann darf ich jetzt fragen. Wer von euch hat beim Wächter gezögert?', camera: { shot: 'fahrt', from: at(-0.3, 1.5, -1.5), to: at(-0.1, 1.5, -1.1), look: at(0.95, 1.28, 1.8), time: 4 }, light: HERD, particles: glut(5), face: { gerda: ['ich', 'du'] },

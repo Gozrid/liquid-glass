@@ -57,3 +57,16 @@ test('Handy quer: In keiner Szene liegt das Gesicht der sprechenden Figur oder d
   }
   assert.deepEqual(bad, []);
 });
+
+test('Dunkle Haut: Der Blick bleibt lesbar, Augen ohne Kontrast bekommen einen hellen Rand', async () => {
+  const { actorParts, eyesStandOut } = await load('render/actors.js');
+  const { LOOKS } = await load('content/looks.js');
+  const count = (skin, eyes) => actorParts({ id: 'a', slot: 1, pos: [0, 0, 0], look: { body: 'mittel', skin, hair: 'kurz', hairColor: 1, eyes, top: 'hemd', topColor: 0, bottomColor: 0 } }).length;
+  const plain = count(0, 0);
+  LOOKS.skin.forEach((s, skin) => LOOKS.eyes.forEach((e, eyes) => {
+    const n = (c) => c.map((v) => (v > 1 ? v / 255 : v));
+    assert.equal(count(skin, eyes) - plain, eyesStandOut({ skin: n(s), eyes: n(e) }) ? 0 : 2, `Haut ${skin}, Augen ${eyes}`);
+  }));
+  assert.equal(count(0, 1), plain, 'helle Haut bleibt, wie sie war');
+  assert.equal(count(6, 0), plain + 2, 'dunkle Augen auf dunkler Haut');
+});
