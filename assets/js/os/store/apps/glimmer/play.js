@@ -72,6 +72,7 @@ import { mountVillagePanel } from './ui/village.js';
 import { mountJournal } from './ui/journal.js';
 import { bindAudioGate, createAudioGate } from './audio/context.js';
 import { createSounds, soundOfDelta } from './audio/sounds.js';
+import { createTones } from './audio/tones.js';
 import { createMusic, sceneOf, placeAt } from './audio/music.js';
 import { wildRules, wildUse, cacheLoot, lootText } from './sim/wild.js';
 import { generatedWater } from './world/terrain.js';
@@ -561,9 +562,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   volume.voice = unit(volume.voice);
   // Ein Audiokontext für Klang, Musik und Stimmen. Er entsteht mit der ersten Eingabe und kommt nach jeder Unterbrechung zurück.
   const gate = createAudioGate({ start() { sounds.resume(); music.resume(); voice.resume(); } });
-  const sounds = createSounds({ context: gate.context });
-  const music = createMusic({ context: gate.context });
-  const voice = createVoice({ context: gate.context });    // Stimmen in Gesprächen und Szenen (technik.md 17.7)
+  const tones = createTones();                              // ein Worker rechnet für alle drei, er entsteht mit der ersten Eingabe
+  const sounds = createSounds({ context: gate.context, tones });
+  const music = createMusic({ context: gate.context, tones });
+  const voice = createVoice({ context: gate.context, tones });    // Stimmen in Gesprächen und Szenen (technik.md 17.7)
   sounds.setVolume(volume.sound);
   music.setVolume(volume.music);
   voice.setVolume(volume.voice);
@@ -1625,7 +1627,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       date: () => dateOf({ day: today(), seed: checkpoint.seed }),
       energy: () => plain(rec.energy[actorId] || { value: 100, max: 100 }),
       coins: () => rec.purse.main?.coins ?? null,
-      audio: () => ({ volume: { ...volume }, ...gate.stats(), sounds: sounds.stats(), music: music.stats(), voice: voice.stats() }),
+      audio: () => ({ volume: { ...volume }, ...gate.stats(), sounds: sounds.stats(), music: music.stats(), voice: voice.stats(), tones: tones.stats() }),
       /** Szenen: laufende Szene dieses Geräts, Datensätze, Liste; view und start für Prüfungen (start ohne Auslöser, nur Gastgeberin). */
       film: () => ({ live: player.debug(), main: plain(rec.scene.main ?? null), seen: plain(rec.sceneSeen), known: rec.scene.meta?.known?.length ?? null }),
       scenes: () => scenes.map((s) => s.id),
@@ -1669,7 +1671,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       offInput = null;
       offGate();
       try { panels.dispose(); villagePanel.dispose(); journal.dispose(); valley.dispose(); credits.dispose(); nameTag.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
-      try { sounds.dispose(); music.dispose(); voice.dispose(); gate.dispose(); } catch (err) { console.error('[glimmer] Klang', err); }
+      try { sounds.dispose(); music.dispose(); voice.dispose(); tones.dispose(); gate.dispose(); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();
     },
