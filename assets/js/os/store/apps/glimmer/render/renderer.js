@@ -690,10 +690,9 @@ export function createRenderer(canvas, {
   const visible = [];
   const frame = {
     viewProj: null, eye: [0, 0, 0], fog: [0.6, 0.78, 0.95], fogNear: fogFar * 0.45, fogFar, fogMax: 0.92, fogEven: 0, skyLight: 1, minLight,
-    amb: [1, 1, 1], ambAt: null, lights: new Float32Array(MAX_LIGHTS * 4), strengths: new Float32Array(MAX_LIGHTS), lightCount: 0,
+    amb: [1, 1, 1], inSight: null, lights: new Float32Array(MAX_LIGHTS * 4), strengths: new Float32Array(MAX_LIGHTS), lightCount: 0,
     blocks, later: [], view: null, skyC: [1, 1, 1], rawAt: null,
   };
-  const WARM = [1, 0.84, 0.6];
   let skyC = [1, 1, 1];
   const captures = [];               // offene Aufnahmen: { maxWidth, resolve, reject }
 
@@ -717,6 +716,15 @@ export function createRenderer(canvas, {
     return true;
   }
 
+  /** Berührt eine Kugel den Bildausschnitt? */
+  function inSight(p, r) {
+    for (let k = 0; k < 24; k += 4) {
+      const a = planes[k], b = planes[k + 1], c = planes[k + 2];
+      if (a * p[0] + b * p[1] + c * p[2] + planes[k + 3] < -r * Math.hypot(a, b, c)) return false;
+    }
+    return true;
+  }
+
   /** Lichtwert einer Zelle aus dem zuletzt eingereichten Feld ihres Teilstücks: Himmel · 16 + lokal. */
   function rawLight(x, y, z) {
     const cx = Math.floor(x / SIZE), cy = Math.floor(y / SIZE), cz = Math.floor(z / SIZE);
@@ -724,13 +732,6 @@ export function createRenderer(canvas, {
     if (!c?.light) return 0xf0;
     const v = c.light[padIndex(x - cx * SIZE, y - cy * SIZE, z - cz * SIZE)];
     return frame.fogEven ? (v & 0xf0) | Math.round((v & 15) * (1 - 0.85 * frame.fogEven)) : v;      // dichter Nebel schluckt den Schein der Laternen
-  }
-  /** Umgebungslicht einer Figur: das hellere der Zellen an Hüfte und Kopf, wie eine Fläche dort. */
-  function ambAt(pos) {
-    const x = Math.floor(pos[0]), z = Math.floor(pos[2]);
-    const a = rawLight(x, Math.floor(pos[1] + 0.5), z), b = rawLight(x, Math.floor(pos[1] + 1.5), z);
-    const sky = Math.max(a >> 4, b >> 4) / 15, loc = Math.max(a & 15, b & 15) / 15;
-    return [0, 1, 2].map((i) => Math.max(skyC[i] * sky, WARM[i] * loc * (2 - loc), minLight));
   }
   /** Bis zu MAX_LIGHTS Punktlichter, die nächsten zur Kamera zuerst, in die Uniform-Felder. */
   function pickLights(lights, eye) {
@@ -921,7 +922,7 @@ export function createRenderer(canvas, {
     frame.fogEven = look ? look.even : 0;
     if (under) { frame.fogNear = DIVE.near; frame.fogFar = DIVE.far; frame.fogMax = DIVE.fogMax; frame.fogEven = 0; }
     frame.amb = [0, 1, 2].map((i) => Math.max(skyC[i], minLight));
-    frame.ambAt = ambAt;
+    frame.inSight = inSight;
     frame.skyC = skyC;
     frame.rawAt = rawLight;
     frame.later.length = 0;
