@@ -200,6 +200,16 @@ export const ACTION_REASONS = Object.freeze({
     out_of_reach: 'Zu weit weg für einen Schlag – geh näher heran.',
     no_tool: 'Diese Waffe hast du nicht mehr dabei.',
   }),
+  // Geschichte in der Welt (Schlag auf den Wächter, Ballonkorb): Beide müssen da sein, Schläge gehen reihum
+  'story.strike': Object.freeze({
+    not_ready: 'Jetzt ist die andere Figur dran.',
+    out_of_reach: 'Stellt euch beide nah an den Wächter.',
+    locked: 'Im friedlichen Spiel löst ihr den Wächter im Tagebuch.',
+  }),
+  'story.agree': Object.freeze({
+    not_ready: 'Jetzt ist die andere Figur dran.',
+    out_of_reach: 'Stellt euch beide dicht heran.',
+  }),
   'thread.revive': Object.freeze({
     locked: 'Zu spät für den Faden – sie wacht gleich zu Hause auf.',
     out_of_reach: 'Zu weit weg – der Faden reicht 16 Blöcke weit.',

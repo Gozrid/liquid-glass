@@ -488,3 +488,12 @@ test('7A · Tier im Blick nur in Reichweite der Regel: animalAt mit reach misst 
   assert.equal(H.animalAt({ eye, dir, limit: 4.6, animals: { a1: chicken }, tick, reach: 4.6 })?.id, 'a1');
   assert.match(PLAY, /animalAt\(\{[^}]*reach: config\.reach/);
 });
+
+// Stufe J der Szenen: Ein zweiter Schlag derselben Figur meldete in der Welt „schau morgen wieder“.
+test('Wächter und Ballonkorb: Die Ablehnung nennt den Grund dieses Augenblicks', async () => {
+  const { reasonText } = await import(mod('glimmer/ui/hud.js'));
+  for (const kind of ['story.strike', 'story.agree']) {
+    assert.match(reasonText('not_ready', kind), /andere Figur dran/);
+    assert.match(reasonText('out_of_reach', kind), /beide/);
+  }
+});
