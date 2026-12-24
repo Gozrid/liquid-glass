@@ -441,8 +441,9 @@ builder/editor.js   mountEditor(root, { blocks, shipped, origin, drafts, meta, o
   origin            Ursprung des Orts in der Editorwelt, für den Hof WEIDENHANG_ORIGIN
   drafts            Ablage aus createDrafts({ db, validatePlace, blocks })
   meta              { seed, generator, bounds } der Editorwelt
-  onBack()          zurück ins Startmenü; der Editor fragt bei ungesicherten Änderungen vorher nach
-  onTestWorld(place)   „Testwelt mit diesem Entwurf anlegen“: die Sitzung öffnet damit eine neue Welt
+  onBack({ keep })  zurück ins Startmenü; der Editor fragt bei ungesicherten Änderungen vorher nach
+  onTestWorld(place, { keep })   „Testwelt mit diesem Entwurf anlegen“: die Sitzung öffnet damit eine neue Welt; fragt vorher ebenso
+  dispose({ keep = true }) → Promise   räumt ab; sichert dabei einen geänderten Entwurf still, außer mit keep: false
 ```
 
 - **Spielfläche.** Partie und Editor zeichnen über `stage.js`. Die Fläche `.glim-play` trägt Zeichenfläche, Touch-Ebene und HUD. `look` führt die Kamera nach und lädt Teilstücke um sie herum, `dirty` reicht geänderte Teilstücke neu ein.
@@ -459,7 +460,8 @@ Festlegungen aus der Lieferung 0C-B Stufe 2 und ihrem Anschluss (02.12.2026):
 - **Palette.** Alle festen Blöcke der Blocktabelle, im HUD ohne Zahl (`count: null`).
 - **Sitzung.** `session.openBuilder()` öffnet die Datenbank einmal je Fenster (`openDb`), legt die Ablage an und hängt den Editor in die Ebene der Partie. Die Sitzung räumt den Editor ab: bei „Menü“ (`onBack`), bei „Testwelt“ (`onTestWorld`) und beim Schließen des Fensters. Die Datenbank schließt mit dem Fenster. Ohne erreichbaren Speicher zeigt die Sitzung eine Meldung statt des Editors. `session.editor` ist der offene Editor (Prüfhaken `editor.debug`).
 - **Landschaft.** Editor und Testwelt verwenden denselben festen Startwert (`EDITOR_SEED` in `session.js`). Die Testwelt entsteht über `openWorld({ [place.id]: place }, { seed })`, der Entwurf ersetzt darin den mitgelieferten Ort. Das zweite Profil erhält ihn über den Abgleich.
-- **Offen.** Beim Schließen des Fensters mit ungesicherten Änderungen fragt noch niemand nach. Der Export lädt eine Datei aufs Gerät (`download` aus `os/kit.js`). Ein Werkzeug „Ersetzen“ und die rechteckige Auswahl folgen mit 2B.
+- **Ungesicherte Änderungen** (Korrektur B6, 24.12.2026). „Menü“ und „Testwelt“ stellen dieselbe Frage mit eigenen Texten. `keep: false` steht für „Verwerfen“ und „Ohne Sichern testen“ und geht über die Sitzung an `dispose` weiter. Beim Schließen des Fensters sichert `dispose` den geänderten Entwurf still, die Datenbank schließt erst danach (`settling`).
+- **Offen.** Der Export lädt eine Datei aufs Gerät (`download` aus `os/kit.js`). Ein Werkzeug „Ersetzen“ und die rechteckige Auswahl folgen mit 2B.
 
 `blockId: null` entfernt die Zelle (der Untergrund erscheint wieder), `'block.air'` setzt eine ausdrückliche Luftzelle. `toPlace()` sortiert Zellen nach y, z, x und Anker nach ID. `loadDraft` liefert `null`, wenn es keinen Entwurf gibt. Die Ablage speichert die normalisierte Form von `validatePlace` und prüft sie beim Laden erneut. Die Normalisierung muss deshalb bei wiederholter Anwendung dasselbe Ergebnis liefern. Innerhalb von `fn` nur auf Anfragen der Transaktion warten, sonst endet sie vorzeitig (`tx_inactive`).
 

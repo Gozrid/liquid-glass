@@ -114,6 +114,8 @@ GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node p
 GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/fenster.mjs
 ```
 
+`browser/b6-entwurf.mjs` prüft im Baumeister die Fragen bei „Testwelt“ und „Menü“ und das stille Sichern beim Schließen des Fensters, mit einem Profil.
+
 Drei Teile mit eigenen Profilen laufen gleichzeitig: Menüs und System, Partie zu zweit mit Touch, Ablehnung durch den Browser. Wie der Browser selbst auf Esc reagiert, lässt sich mit Playwright nicht prüfen. [Bericht](../berichte/vollbild/2026-12-22-01/BERICHT.md)
 
 ## Cutscenes
