@@ -20,7 +20,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **F · Dämmermoor** | zwei Szenen | B | fertig · 24.12.2026 · 80db2ab5 |
 | **G · Finale** | sechs Szenen | B | fertig · 24.12.2026 · 56fdd8d3 |
 | **H · Feste** | vier Szenen | B | fertig · 23.12.2026 · c147d106 |
-| **I · Nebengeschichten** | zwölf Szenen | B | läuft |
+| **I · Nebengeschichten** | zwölf Szenen | B | fertig · 24.12.2026 · 19dafa03 |
 | **J · Gesamtabnahme** | ein ganzer Durchlauf zu zweit | C bis I | offen |
 
 Gebaut wird in dieser Reihenfolge, also entlang der Geschichte. Nach B können C bis I auch gleichzeitig entstehen, weil jede Szene eine eigene Datei ist.
@@ -263,18 +263,18 @@ Je eine kurze Eröffnung beim ersten Besuch auf dem Marktplatz:
 
 Je der letzte Schritt der Geschichte:
 
-- [ ] **S30 · Hedda, „Eine Tafel am Rathaus“:** Sie läutet zweimal, ihr steht neben ihr.
-- [ ] **S31 · Brannik, „Eine Klinge, die leuchtet“:** Funken an der Esse, die Glimmerhacke singt.
-- [ ] **S32 · Lotte, „Ein Brot für alle“:** Ihr tragt den riesigen Laib zum Brunnen.
-- [ ] **S33 · Ole, „Ein Licht am Steg“:** Stille im Nebel, dann zuckt die Schnur zweimal.
-- [ ] **S34 · Mira, „Schrift im Licht“:** Zwischen euch erscheint die Schrift, eine Zeile hell, eine dunkel.
-- [ ] **S35 · Pim, „Glimmer Zwei“:** Eine hält, die andere rennt, Pims kleiner Ballon steigt.
-- [ ] **S36 · Rosweth, „Mutige Ringelblumen“:** Die Blumen leuchten heller, wenn ihr nah beieinander steht.
-- [ ] **S37 · Anselm, „Ein neuer Schwarm“:** Ganz langsam zieht der Schwarm ein.
-- [ ] **S38 · Gerda, „Die Geschichte am Herd“:** Ihr erzählt am Feuer, die Schalen werden leer.
-- [ ] **S39 · Jorin, „Linden am Hofweg“:** Die jungen Linden stehen geschützt am Weg.
-- [ ] **S40 · Selma, „Das Tal hat ein Oben“:** Zwei Finger zeigen auf dieselbe Stelle der Karte.
-- [ ] **S41 · Fabius, „Ein Licht für den Wagen“:** Sein Wagen fährt mit Laterne in die Nacht.
+- [x] **S30 · Hedda, „Eine Tafel am Rathaus“:** Sie läutet zweimal, ihr steht neben ihr. · 24.12.2026 · 19dafa03
+- [x] **S31 · Brannik, „Eine Klinge, die leuchtet“:** Funken an der Esse, die Glimmerhacke singt. · 24.12.2026 · 19dafa03
+- [x] **S32 · Lotte, „Ein Brot für alle“:** Ihr tragt den riesigen Laib zum Brunnen. · 24.12.2026 · 19dafa03
+- [x] **S33 · Ole, „Ein Licht am Steg“:** Stille im Nebel, dann zuckt die Schnur zweimal. · 24.12.2026 · 19dafa03
+- [x] **S34 · Mira, „Schrift im Licht“:** Zwischen euch erscheint die Schrift, eine Zeile hell, eine dunkel. · 24.12.2026 · 19dafa03
+- [x] **S35 · Pim, „Glimmer Zwei“:** Eine hält, die andere rennt, Pims kleiner Ballon steigt. · 24.12.2026 · 19dafa03
+- [x] **S36 · Rosweth, „Mutige Ringelblumen“:** Die Blumen leuchten heller, wenn ihr nah beieinander steht. · 24.12.2026 · 19dafa03
+- [x] **S37 · Anselm, „Ein neuer Schwarm“:** Ganz langsam zieht der Schwarm ein. · 24.12.2026 · 19dafa03
+- [x] **S38 · Gerda, „Die Geschichte am Herd“:** Ihr erzählt am Feuer, die Schalen werden leer. · 24.12.2026 · 19dafa03
+- [x] **S39 · Jorin, „Linden am Hofweg“:** Die jungen Linden stehen geschützt am Weg. · 24.12.2026 · 19dafa03
+- [x] **S40 · Selma, „Das Tal hat ein Oben“:** Zwei Finger zeigen auf dieselbe Stelle der Karte. · 24.12.2026 · 19dafa03
+- [x] **S41 · Fabius, „Ein Licht für den Wagen“:** Sein Wagen fährt mit Laterne in die Nacht. · 24.12.2026 · 19dafa03
 
 ## J · Gesamtabnahme
 
