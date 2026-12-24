@@ -1,11 +1,12 @@
 // stage.js — Glimmertal: Spielfläche mit Zeichenfläche, Renderer, Kamera und Nachladen der Teilstücke. Eigentümer: Integration (I).
 // Partie (play.js) und Baumeister (builder/editor.js) zeichnen damit dieselbe Welt auf dieselbe Weise.
 //
-// createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label, dataset }) → stage
+// createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label, dataset, onContext }) → stage
 //   converge: true lässt die Schulterkamera auf den Punkt blicken, den der Blickstrahl der Figur trifft (render/camera.js).
 //   Wer so zeichnet, zielt mit aimFrom aus camera.js.
 //   stillWater: true zeigt jede Zelle block.water der Welt als volles, stehendes Wasser (Baumeister: dort rechnet keine
 //   Simulation). Die Fläche liest die Zellen selbst, sobald sie ein Teilstück einreicht; setWater entfällt dann.
+//   onContext(zustand)      'lost' | 'restored' | 'failed', wenn der Browser die Grafik wegnimmt oder zurückgibt (render/renderer.js)
 //   stage.el                Fläche `.glim-play`: hier hängen Eingabe (attachInput) und HUD (mountHud)
 //   stage.canvas, stage.renderer, stage.camera
 //   stage.look(pose, dt?) → camera   Kamera aus der Haltung der eigenen Figur (pose = { pos, yaw, pitch }; mit dt in Sekunden
@@ -51,12 +52,12 @@ export const SKY = Object.freeze({ color: Object.freeze([0.62, 0.78, 0.91]), lig
 const key = (c) => `${c[0]},${c[1]},${c[2]}`;
 const WATER = 'block.water';
 
-export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label = 'Spielwelt', dataset = {} }) {
+export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label = 'Spielwelt', dataset = {}, onContext }) {
   const { index: blockIndex } = blocks;
   const canvas = h('canvas', { tabIndex: 0, 'aria-label': label });
   const el = h('div.glim-play', { dataset }, canvas);
   root.append(el);
-  const renderer = createRenderer(canvas, { blocks, fogFar: (view + 1) * CHUNK });
+  const renderer = createRenderer(canvas, { blocks, fogFar: (view + 1) * CHUNK, onContext });
   const camera = createCamera({ mode, converge });
   const ray = (o, d, max) => raycast(world, o, d, max);
   let disposed = false;

@@ -49,7 +49,7 @@
 //   Schimmer), zuletzt Leuchtpunkte ohne Tiefentest (erst gemischt, dann additiv). Der Faden ändert kein Blocklicht; sein Punktlicht kommt über lights. Teilstücke außerhalb
 //   des Sichtkegels entfallen. Arbeit pro Bild wächst nur mit der Zahl der Teilstücke und Figuren, nie mit der Zahl der Blöcke.
 //   capture({ maxWidth = 1600 }) → Promise<Blob>   PNG des nächsten gezeichneten Bilds, höchstens maxWidth breit (Seitenverhältnis
-//                         bleibt). dispose() lehnt offene Aufnahmen ab.
+//                         bleibt). Ein Kontextverlust und dispose() lehnen offene Aufnahmen ab, ohne Kontext lehnt capture gleich ab.
 //   lightAt(x, y, z) → { sky, local } (0–15) aus dem zuletzt eingereichten Lichtfeld; ohne Teilstück { sky: 15, local: 0 }
 //   resize(width, height, dpr = 1)   CSS-Größe und Pixeldichte → Größe der Zeichenfläche
 //   stats() → { chunks, pendingJobs, triangles, frameMs, mode, queued, inFlight, discarded, meshed, gpu: { buffers, vaos,
@@ -62,7 +62,8 @@
 //   mesh-worker.js; wirft der Aufruf, rechnet der Hauptfaden. maxInFlight (4) Aufträge liegen gleichzeitig beim Worker.
 //   workerTimeout (2000 ms) bis zur ersten Antwort, sonst Hauptfaden. Danach gilt workerSilence (5000 ms): Schweigt der Worker so
 //   lange zu einem offenen Auftrag und sind seitdem 60 Bilder gezeichnet, übernimmt ebenfalls der Hauptfaden. fogFar (112) Sichtweite in Blöcken, minLight (0,16),
-//   mainBudgetMs (6) Rechenzeit je Takt im Hauptfaden.
+//   mainBudgetMs (6) Rechenzeit je Takt im Hauptfaden. onContext(zustand) meldet 'lost', 'restored' und 'failed' (der Neuaufbau
+//   nach der Rückkehr ist gescheitert, es bleibt beim leeren Bild).
 // Kontextverlust: die gepackten Netze bleiben im Hauptspeicher und werden nach der Wiederherstellung neu hochgeladen.
 //
 // GPU-Format je Ecke 8 Bytes: x, y, z (0…16), Normale (0…5), Licht (Himmel·16 + lokal), eigenes Leuchten (0–15), Texturebene (u16).
@@ -323,6 +324,7 @@ void main() {
 
 export function createRenderer(canvas, {
   blocks, createWorker = defaultWorker, maxInFlight = 4, workerTimeout = 2000, workerSilence = 5000, fogFar = 112, minLight = 0.16, mainBudgetMs = 6,
+  onContext = () => {},
 } = {}) {
   if (!blocks?.list?.length) throw new Error('renderer: blocks fehlt');
   let gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: false, preserveDrawingBuffer: false });
@@ -661,6 +663,8 @@ export function createRenderer(canvas, {
     boxes?.lose();
     gpu.buffers = gpu.vaos = gpu.textures = gpu.programs = 0;
     gpuBytes = 0;
+    for (const job of captures.splice(0)) job.reject(new Error('renderer: Grafik verloren'));
+    onContext('lost');
   }
   function onRestored() {
     if (disposed) return;
@@ -671,7 +675,12 @@ export function createRenderer(canvas, {
       for (const w of water.values()) uploadWater(w);
     } catch (err) {
       console.error('[glimmer] Grafik ließ sich nicht wiederherstellen', err);
+      lost = true;                          // nichts zeichnen, nichts hochladen, Aufnahmen ablehnen
+      g = null;
+      onContext('failed');
+      return;
     }
+    onContext('restored');
   }
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
@@ -767,6 +776,7 @@ export function createRenderer(canvas, {
   }
 
   function takeCaptures() {
+    if (gl.isContextLost()) return;         // das Bild ist leer, onLost lehnt die Aufnahmen gleich ab
     const list = captures.splice(0);
     for (const job of list) {
       try {
@@ -1081,6 +1091,7 @@ export function createRenderer(canvas, {
     setWater,
     capture({ maxWidth = 1600 } = {}) {
       if (disposed) return Promise.reject(new Error('renderer: freigegeben'));
+      if (lost || gl.isContextLost()) return Promise.reject(new Error('renderer: Grafik verloren'));
       return new Promise((resolve, reject) => captures.push({ maxWidth: Number(maxWidth) > 0 ? Number(maxWidth) : 1600, resolve, reject }));
     },
     lightAt(x, y, z) {

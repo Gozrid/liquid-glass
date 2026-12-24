@@ -49,6 +49,7 @@ style('glimmer-session', `
 .glim-over > * { pointer-events: auto; }
 .glim-over:empty { display: none; }
 .glim-panel { display: grid; place-items: center; flex: 1; min-height: 0; padding: 24px 18px; background: rgba(12, 22, 36, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #f6f1e4; }
+.glim-panel.graphics { position: absolute; inset: 0; z-index: 1; }
 .glim-panel-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(380px, 100%); padding: 22px 20px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 18px; background: rgba(20, 35, 58, .88); text-align: center; }
 .glim-panel h2 { margin: 0; font-size: 20px; font-weight: 700; }
 .glim-panel p { margin: 0; font-size: 13.5px; line-height: 1.45; color: rgba(246, 241, 228, .8); }
@@ -78,6 +79,9 @@ const ICE = LOCAL ? [] : [{ urls: 'stun:stun.l.google.com:19302' }];
 const EDITOR_SEED = 20261202;
 /** So oft überführt die Gastgeberin Uhr und Figuren in eine Revision (Millisekunden). */
 const KEEP_EVERY = 30000;
+
+/** So lange wartet die Partie auf die Rückkehr der Grafik, bevor eine Tafel erscheint, und beim Neuladen auf den Speicher (Millisekunden). */
+const GRAPHICS_WAIT = 3000;
 
 const PAUSE_TEXT = {
   closed: 'Die Verbindung ist getrennt. Die Welt hält an, bis ihr wieder verbunden seid.',
@@ -237,6 +241,7 @@ export function createSession({ win, root, args = {} }) {
   function dropNet() {
     if (!net) return;
     const n = net;
+    graphics(null);
     const kept = n.play && state !== 'closed' ? keep(n) : n.play ? keep(n, { broadcast: false }) : Promise.resolve(null);
     dropLink();
     try { n.offWatch?.(); } catch (err) { console.error('[glimmer] Speicher', err); }
@@ -244,6 +249,47 @@ export function createSession({ win, root, args = {} }) {
     n.play = null;
     net = null;
     settling = kept.then(() => n.store.close?.()).catch((err) => { console.error('[glimmer] Speicher', err); });
+  }
+
+  // ---------- Grafik verloren ----------
+  let dark = null;                       // { left, off } seit dem Verlust: Rest der Wartezeit, Tafel
+  /** Zustand der Zeichenfläche aus render/renderer.js. Kommt das Bild nicht zurück, erklärt eine Tafel über allem, was zu tun ist. */
+  function graphics(what) {
+    if (what === 'failed' || what === 'lost') {
+      if (!dark) {
+        let last = performance.now();
+        const d = dark = { left: GRAPHICS_WAIT, off: null, timer: 0 };
+        // Nur sichtbare Zeit zählt: Im Hintergrund darf der Browser die Grafik wegnehmen
+        d.timer = setInterval(() => {
+          const now = performance.now();
+          if (document.visibilityState !== 'hidden') d.left -= Math.min(500, now - last);
+          last = now;
+          if (d.left <= 0) showDark(d);
+        }, 200);
+      }
+      if (what === 'failed') showDark(dark);
+      return;
+    }
+    if (!dark) return;
+    clearInterval(dark.timer);
+    dark.off?.();
+    dark = null;
+  }
+  function showDark(d) {
+    if (d.off) return;
+    clearInterval(d.timer);
+    const back = document.activeElement;
+    const off = panel(over, {
+      title: 'Das Bild ist weg',
+      text: 'Der Browser hat die Grafik angehalten. Euer Stand wird gesichert, bevor die Seite neu lädt.',
+      buttons: [{ id: 'reload', label: 'Seite neu laden', primary: true, run: async (e) => {
+        e.currentTarget.disabled = true;
+        await Promise.race([secure(), new Promise((r) => setTimeout(r, GRAPHICS_WAIT))]);
+        location.reload();
+      } }],
+    });
+    over.lastElementChild.classList.add('graphics');
+    d.off = () => { off(); if (back?.isConnected) back.focus({ preventScroll: true }); };
   }
 
   // ---------- Startmenü ----------
@@ -589,7 +635,7 @@ export function createSession({ win, root, args = {} }) {
     const checkpoint = await net.store.exportState();
     if (!net || net.id !== id || state !== 'syncing') return;
     // Hat der Abgleich einen anderen Stand gebracht als den der laufenden Partie, entsteht sie daraus neu.
-    if (net.play && net.head?.hash !== head.hash) { net.play.dispose(); net.play = null; }
+    if (net.play && net.head?.hash !== head.hash) { graphics(null); net.play.dispose(); net.play = null; }
     const n = net;
     if (!n.play) {
       n.play = createPlay({
@@ -598,6 +644,7 @@ export function createSession({ win, root, args = {} }) {
         onGap: () => { if (n === net && n.play && state === 'playing') pause('gap'); },
         onMenu: () => { if (n === net && state === 'playing') gameMenu(); },
         onDelta: (delta) => journal(n, delta),
+        onContext: (what) => { if (n === net) graphics(what); },
       });
     } else n.play.resync();
     n.head = head;
@@ -691,7 +738,7 @@ export function createSession({ win, root, args = {} }) {
 
   /** Esc in der Partie: kleines Menü über der weiterlaufenden Welt. focus: Kennung des Knopfs, der den Fokus erhält. */
   function gameMenu(focus = null) {
-    if (leave || !net) return;
+    if (leave || !net || dark?.off) return;
     let off = null;
     const closeMenu = () => { off?.(); if (leave === closeMenu) leave = null; };
     // Lautstärke je Gerät: ein Druck stellt die nächste Stufe, nach „laut“ folgt „aus“ (technik.md 11.11)
@@ -723,11 +770,12 @@ export function createSession({ win, root, args = {} }) {
     try { net.play.snapshot(); } catch (err) { console.error('[glimmer] Zwischenstand', err); }
   }, KEEP_EVERY);
   /** Verlässt die Spielerin den Tab, steht alles Vorgemerkte dauerhaft. */
-  const onHide = () => {
-    if (document.visibilityState !== 'hidden' || !net?.play) return;
+  const secure = async () => {
+    if (!net?.play) return;
     if (state === 'playing' && net.role === 'host') { try { net.play.snapshot(); } catch (err) { console.error('[glimmer] Zwischenstand', err); } }
-    net.store.flush?.().catch((err) => storeTrouble(net, err));
+    await net.store.flush?.().catch((err) => storeTrouble(net, err));
   };
+  const onHide = () => { if (document.visibilityState === 'hidden') secure(); };
   document.addEventListener('visibilitychange', onHide);
 
   showMenu();

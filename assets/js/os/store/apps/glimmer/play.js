@@ -3,7 +3,7 @@
 // verarbeitet die Nachrichten der Gegenstelle. Die Gastgeberin (role 'host') rechnet die Simulation im festen Schritt und
 // verschickt Stände. Das Gastgerät sendet Eingaben und spielt Bestätigtes ein.
 //
-// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, solo }) → {
+// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, onContext, solo }) → {
 //   receive(channel, message) → boolean     Nachrichten action, delta, result, move, pose
 //   setRunning(boolean)                     Uhr und Eingabe anhalten bzw. fortsetzen (Pause bei Verbindungsverlust)
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
@@ -18,7 +18,7 @@
 // }
 // send(channel, message) → boolean verschickt an die Gegenstelle (fehlt die Verbindung: false). solo: true lässt die
 // Gastgeberin ohne Gegenstelle laufen. onDelta(delta) meldet jede Revision dieses Geräts in ihrer Reihenfolge: die Sitzung
-// schreibt damit das Journal (technik.md 9.2).
+// schreibt damit das Journal (technik.md 9.2). onContext(zustand) reicht Verlust und Rückkehr der Grafik weiter (stage.js).
 // Die Fläche `.glim-play` (stage.js) trägt Zeichenfläche, Touch-Ebene (input.js) und HUD. Eingaben hängen nur an ihr.
 //
 // Phase 1 (technik.md 9.4 bis 9.10): Die Datensätze inventory, look, gesture und ghost spiegelt die Partie aus den Deltas.
@@ -178,7 +178,7 @@ function personInSight(people, eye, dir, limit) {
   return first;
 }
 
-export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, solo = false }) {
+export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, onContext = () => {}, solo = false }) {
   const host = role === 'host';
   const blocks = blockTable();
   const defOf = (blockId) => blocks.list[blocks.index[blockId]] || null;
@@ -220,7 +220,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
 
   // ---------- Fläche ----------
-  const stage = createStage({ root, blocks, world, converge: true, dataset: { view: 'play', role } });
+  const stage = createStage({ root, blocks, world, converge: true, dataset: { view: 'play', role }, onContext });
   const { el, camera } = stage;
   const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n), onWake: () => wakeUp(), onJournal: hasStory ? () => openJournal() : null,
     onFreeform: (e) => onFreeform(e), onHome: () => wakeHome() });
