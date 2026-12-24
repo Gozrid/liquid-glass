@@ -1,0 +1,25 @@
+{
+  "start": "2026-12-24T09:54:52.053376+01:00",
+  "system": "macOS-27.3-arm64-arm-64bit-Mach-O",
+  "node": "v26.15.1",
+  "commit": "7ca702b6d6afa3ea70004ec04a08955ba9085c91",
+  "url": "http://127.0.0.1:8071",
+  "pruefungen": {
+    "2i-wasser": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/2i-wasser.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 81.6
+    },
+    "cs-abnahme": {
+      "aufruf": [
+        "node",
+        "plan/glimmertal/tests/browser/cs-abnahme.mjs"
+      ],
+      "exit": 0,
+      "sekunden": 4736.1
+    }
+  }
+}

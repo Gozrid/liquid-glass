@@ -1,0 +1,92 @@
+OK   Vor dem Aufstieg: keine weitere Szene — null
+OK   finale.ballonfahrt: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   finale.ballonfahrt: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   finale.ballonfahrt: beide sehen alle Abschnitte dieses Wegs — {"A":[0,1,2,3,4,5,6,7,8,9],"B":[0,1,2,3,4,5,6,7,8,9]}
+OK   finale.ballonfahrt: kein Gesicht verdeckt, keine Meldung — [[],[]]
+OK   himmelsinseln.ankunft: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   himmelsinseln.ankunft: beide sehen alle Abschnitte dieses Wegs — {"A":[0],"B":[0]}
+OK   himmelsinseln.ankunft: kein Gesicht verdeckt, keine Meldung — [[],[]]
+OK   Nach der Ballonfahrt: danach läuft das Spiel weiter
+OK   Nach der Ankunft stehen beide sofort auf den Inseln — 0,0 Bilder im Tal
+OK   Auf den Inseln: keine weitere Szene — null
+OK   finale.windharfen: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   finale.windharfen: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   finale.windharfen: beide sehen alle Abschnitte dieses Wegs — {"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]}
+OK   finale.windharfen: kein Gesicht verdeckt, keine Meldung — [[],[]]
+OK   finale.sturmwaechter: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   finale.sturmwaechter: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   finale.sturmwaechter: Entscheidung: gemeinsame falsche Antwort nennt einen Grund und hält die Szene an — Eine kam an. Eine wehte davon. So war es immer.
+OK   finale.sturmwaechter: Entscheidung: gemeinsame richtige Antwort erledigt den Kapitelschritt — finale/krone
+OK   finale.sturmwaechter: beide sehen alle Abschnitte dieses Wegs — {"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]}
+OK   finale.sturmwaechter: kein Gesicht verdeckt, keine Meldung — [[],[]]
+OK   finale.versoehnung: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   finale.versoehnung: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   finale.versoehnung: beide sehen alle Abschnitte dieses Wegs — {"A":[0,1,2,3,4,5,6],"B":[0,1,2,3,4,5,6]}
+OK   finale.versoehnung: kein Gesicht verdeckt, keine Meldung — [[],[]]
+OK   Nach der Versöhnung: danach läuft das Spiel weiter
+OK   Auf dem Weg zur Krone: keine weitere Szene — null
+OK   finale.stein: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   finale.stein: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   finale.stein: beide sehen alle Abschnitte dieses Wegs — {"A":[0,1,2,3,4,5],"B":[0,1,2,3,4,5]}
+OK   finale.stein: kein Gesicht verdeckt, keine Meldung — [[],[]]
+OK   Nach dem Stein: danach läuft das Spiel weiter
+OK   Vor der Gabe: keine weitere Szene — null
+OK   finale.gabe: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   finale.gabe: beide sehen alle Abschnitte dieses Wegs — {"A":[0,1,2],"B":[0,1,2]}
+OK   finale.gabe: kein Gesicht verdeckt, keine Meldung — [[],[]]
+OK   finale.tal: beginnt von selbst auf beiden Geräten — nach 1.0 s
+OK   finale.tal: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   finale.tal: beide sehen alle Abschnitte dieses Wegs — {"A":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"B":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}
+OK   finale.tal: kein Gesicht verdeckt, keine Meldung — [[],[]]
+OK   ansehen: A sieht keinen Abspann, solange eine Szene spielt — 0 Bilder
+OK   ansehen: A sieht zwischen Szene und Abspann nur Schwarz — {"bilder":27,"hell":[]}
+OK   ansehen: B sieht keinen Abspann, solange eine Szene spielt — 0 Bilder
+OK   ansehen: B sieht zwischen Szene und Abspann nur Schwarz — {"bilder":28,"hell":[]}
+OK   ansehen: die Musik des Abspanns läuft — ["abspann","abspann"]
+OK   ansehen: Abspann wartet auf beide Zustimmungen
+OK   ansehen: Abspann je Gerät genau einmal — [["true"],["true"]]
+OK   ansehen, Folgejahr: keine weitere Szene — null
+OK   ansehen: A bedient das Spiel danach mit der Tastatur
+OK   ansehen: B bedient das Spiel danach mit der Tastatur
+OK   ansehen: am Ende tragen beide denselben Stand
+OK   Fahrt ins Tal: keine weitere Szene — null
+OK   Zweite Fahrt hinauf: keine weitere Szene — null
+OK   Jede Finaleszene genau einmal gespielt — ["finale.ballonfahrt:gespielt","finale.gabe:gespielt","finale.stein:gespielt","finale.sturmwaechter:gespielt","finale.tal:gespielt","finale.versoehnung:gespielt","finale.windharfen:gespielt"]
+     ansehen: 312 s
+OK   Alter Stand, Fahrt auf die Inseln: keine weitere Szene — null
+OK   finale.windharfen: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   finale.windharfen: Überspringen beider beendet sie — uebersprungen
+OK   finale.sturmwaechter: beginnt von selbst auf beiden Geräten — nach 1.0 s
+OK   Mit Gefahren stellt der Sturmwächter keine Frage — [{"off":false,"stop":false,"dur":4,"choice":false,"text":false},{"off":false,"stop":false,"dur":4.4,"choice":false,"text":false},{"off":false,"stop":true,"dur":4.540000000000001,"choice":false,"text":true},{"off":true,"stop":false,"dur":0,"choice":false,"text":false},{"off":true,"stop":false,"dur":0,"choice":false,"text":false},{"off":true,"stop":false,"dur":0,"choice":false,"text":false},{"off":false,"stop":true,"dur":5.663333333333332,"choice":false,"text":true},{"off":false,"stop":false,"dur":2.8,"choice":false,"text":false}]
+OK   Nach dem Sturmwächter: danach läuft das Spiel weiter
+OK   finale.versoehnung: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   finale.versoehnung: Überspringen beider beendet sie — uebersprungen
+OK   Nach dem Kampf: danach läuft das Spiel weiter
+OK   finale.stein: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   finale.stein: Überspringen beider beendet sie — uebersprungen
+OK   Nach dem Stein: danach läuft das Spiel weiter
+OK   Nach dem Wiederkommen: keine weitere Szene — null
+OK   finale.gabe: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   finale.gabe: Überspringen beider beendet sie — uebersprungen
+OK   finale.tal: beginnt von selbst auf beiden Geräten — nach 1.7 s
+OK   A lädt mitten in S25 neu: B hält an — Abschnitt 3
+OK   A kommt zurück
+OK   finale.tal: beginnt von selbst auf beiden Geräten — nach 0.6 s
+OK   S25 geht im laufenden Abschnitt weiter, der Abspann wartet — [3,3]
+OK   springen: A sieht keinen Abspann, solange eine Szene spielt — 0 Bilder
+OK   springen: A sieht zwischen Szene und Abspann nur Schwarz — {"bilder":3,"hell":[]}
+OK   springen: B sieht keinen Abspann, solange eine Szene spielt — 0 Bilder
+OK   springen: B sieht zwischen Szene und Abspann nur Schwarz — {"bilder":2,"hell":[]}
+OK   springen: die Musik des Abspanns läuft — ["abspann","abspann"]
+OK   springen: Abspann wartet auf beide Zustimmungen
+OK   springen: Abspann je Gerät genau einmal — [["true"],["true"]]
+OK   springen, Folgejahr: keine weitere Szene — null
+OK   springen: A bedient das Spiel danach mit der Tastatur
+OK   springen: B bedient das Spiel danach mit der Tastatur
+OK   springen: am Ende tragen beide denselben Stand
+OK   Die Ballonfahrt aus der Zeit davor gilt als alt — ["finale.ballonfahrt:alt","finale.gabe:uebersprungen","finale.stein:uebersprungen","finale.sturmwaechter:uebersprungen","finale.tal:uebersprungen","finale.versoehnung:uebersprungen","finale.windharfen:uebersprungen"]
+     springen: 79 s
+Konsole: nichts Unerwartetes
+== 86 bestanden, 0 fehlgeschlagen
+     Dauer 397 s
+Bericht: berichte/cs-finale/2026-12-24-01

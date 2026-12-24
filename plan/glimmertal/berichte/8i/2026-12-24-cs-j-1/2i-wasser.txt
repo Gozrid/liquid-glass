@@ -1,0 +1,10 @@
+OK   Beide Profile laden Glimmertal im Store
+OK   A eröffnet, B tritt über Codes bei — 377 ms
+FAIL Ablauf vollständig — AssertionError [ERR_ASSERTION]: Weg nach -6.5,5.7: {"ok":false,"pos":[-6.499999999850694,20,4.7],"ms":12056,"jumps":0}
+    at go (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cutscenes/plan/glimmertal/tests/browser/2i-wasser-hilfen.mjs:14:3)
+    at async atBrook (file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cutscenes/plan/glimmertal/tests/browser/2i-wasser.mjs:65:3)
+    at async Promise.all (index 1)
+    at async file://~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cutscenes/plan/glimmertal/tests/browser/2i-wasser.mjs:111:3
+OK   Lauf unter sechs Minuten — 24.7 s
+Konsole: nichts Unerwartetes
+== 3 bestanden, 1 fehlgeschlagen

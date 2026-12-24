@@ -1,0 +1,283 @@
+{
+  "address": "http://127.0.0.1:8071",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/cutscenes",
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        35.5
+      ],
+      "pos": [
+        0.5,
+        20,
+        35.295000000000044
+      ],
+      "points": 1,
+      "ms": 900
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        35.5
+      ],
+      "pos": [
+        0.5198345454043067,
+        20,
+        34.55950363621292
+      ],
+      "points": 1,
+      "ms": 1487
+    },
+    {
+      "role": "host",
+      "goal": [
+        -5.5,
+        20,
+        44.5
+      ],
+      "pos": [
+        -5.499203922226372,
+        20,
+        44.43475594562257
+      ],
+      "points": 2,
+      "ms": 3707
+    },
+    {
+      "role": "guest",
+      "goal": [
+        6.5,
+        20,
+        44.5
+      ],
+      "pos": [
+        6.4980940982553745,
+        20,
+        44.41273959341282
+      ],
+      "points": 3,
+      "ms": 5637
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        0.4121677477306426,
+        20,
+        53.412167747730635
+      ],
+      "points": 1,
+      "ms": 534
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        -0.5,
+        20,
+        53.43500000000003
+      ],
+      "points": 1,
+      "ms": 1153
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        35.5
+      ],
+      "pos": [
+        0.5,
+        20,
+        35.51000000000005
+      ],
+      "points": 1,
+      "ms": 921
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        35.5
+      ],
+      "pos": [
+        0.45184557571068573,
+        20,
+        34.35553672713206
+      ],
+      "points": 1,
+      "ms": 1461
+    },
+    {
+      "role": "host",
+      "goal": [
+        -5.5,
+        20,
+        44.5
+      ],
+      "pos": [
+        -5.499584545198422,
+        20,
+        44.444823184276366
+      ],
+      "points": 2,
+      "ms": 3768
+    },
+    {
+      "role": "guest",
+      "goal": [
+        6.5,
+        20,
+        44.5
+      ],
+      "pos": [
+        6.4979924802097235,
+        20,
+        44.41416667592073
+      ],
+      "points": 3,
+      "ms": 5651
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        0.4987376720517363,
+        20,
+        53.27475808965836
+      ],
+      "points": 3,
+      "ms": 7632
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        1.501795020551858,
+        20,
+        53.27020731686287
+      ],
+      "points": 3,
+      "ms": 8945
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        0.4987376720517363,
+        20,
+        53.27475808965836
+      ],
+      "points": 0,
+      "ms": 2
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        1.501795020551858,
+        20,
+        53.27020731686287
+      ],
+      "points": 0,
+      "ms": 2
+    }
+  ],
+  "scenes": {
+    "friedlich spiegelsee.ankunft": 7.321,
+    "friedlich spiegelsee.nachricht": 24.351,
+    "friedlich spiegelsee.schleuse": 23.139,
+    "friedlich spiegelsee.waechter": 24.472,
+    "friedlich spiegelsee.gabe": 13.593,
+    "mit Gefahren spiegelsee.ankunft": 7.323,
+    "mit Gefahren spiegelsee.nachricht": 24.37,
+    "mit Gefahren spiegelsee.schleuse": 23.108,
+    "mit Gefahren spiegelsee.waechter": 17.905,
+    "mit Gefahren spiegelsee.gabe": 13.591
+  },
+  "friedlich spiegelsee.nachricht": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "friedlich spiegelsee.schleuse": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "friedlich spiegelsee.waechter": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "friedlich spiegelsee.gabe": [
+    0,
+    1,
+    2
+  ],
+  "mit Gefahren spiegelsee.nachricht": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "mit Gefahren spiegelsee.schleuse": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "mit Gefahren spiegelsee.waechter": [
+    0,
+    1,
+    2,
+    6,
+    7
+  ],
+  "mit Gefahren spiegelsee.gabe": [
+    0,
+    1,
+    2
+  ]
+}

@@ -1,0 +1,19 @@
+OK   Store-Welt startet für beide in der Bruchlandung
+OK   Karte zeigt den Startstein und Gast liest die Wahl der ersten Figur
+OK   Heddas echter Auftrag öffnet nach beider Wahl den Altwald
+OK   Gemeinsame Versetzung speichert den neuen Marker
+OK   Versetzung zählt für keine Startzustimmung
+OK   Gastgeberrolle wechselt, Figurenbindung bleibt
+OK   Beide öffnen denselben Stand der zuvor gemeinsam gesicherten Welt
+OK   Offene Startzustimmung bleibt nach Wiederbeitritt sichtbar
+OK   Eigener Übergang erreicht die Schreinseite vor der Reparatur
+OK   Das Vorbauen überspringt Brücke und Gabe nicht
+OK   Brückenreparatur kostet je fünf Planken
+OK   Schrein erfordert den gehaltenen Faden und beide Stimmen
+OK   Erste Wahl allein vergibt die Gabe nicht
+OK   Nach der zweiten Wahl entsteht genau eine gemeinsame Formstab-Gabe
+OK   Zwei Setz-Eingaben bauen eine Dreierlinie und kosten drei Planken
+OK   Gabe und Bauten bleiben nach zweitem Rollentausch gespeichert
+Konsole: nichts Unerwartetes
+== 16 bestanden, 0 fehlgeschlagen
+4I · 2026-12-24-02 · plan/glimmertal/berichte/4i-store/2026-12-24-02

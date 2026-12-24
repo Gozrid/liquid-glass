@@ -1,0 +1,51 @@
+OK   beide spielen die entfernte Szene
+OK   versetzt wird hinter der geschlossenen Blende — {"0":"laden","1":1,"2":69,"3":"0,20,-32","jump":24}
+OK   die Blende geht erst auf, wenn die Umgebung geladen ist — ["spielt",1,29,"0,20,-32"]
+OK   beide Figuren stehen wirklich in Lindhain, auf beiden Geräten gleich — {"before":[-33.5,20,1.5],"market":{"a":[-0.5,20,-32.5],"b":[-1.5,20,-33.5],"tick":37042},"other":{"me":[-1.5,20,-33.5],"tick":37042}}
+OK   17 Sekunden an einem Text: die Uhr steht, die Verbindung bleibt wach — 37042 → 37042,37042
+     Weit weg: 26 s
+OK   B lädt neu: A hält an
+OK   B kommt zurück
+OK   es geht am Anfang des laufenden Abschnitts weiter, ohne alte Zustimmung — {"beat":1,"dark":[],"far":false,"id":"probe.fern","moved":false,"next":[],"open":true,"run":2,"skip":[],"there":["p-4j1m3d0p275d2c","p-575p1y4q525k71"],"who":["p-4j1m3d0p275d2c","p-575p1y4q525k71"]}
+     Abbruch und Rückkehr: 4 s
+OK   B führt jetzt
+OK   nach dem Wechsel geht es im selben Abschnitt weiter — {"beat":2,"dark":[],"far":false,"id":"probe.fern","moved":false,"next":[],"open":true,"run":3,"skip":[],"there":["p-4j1m3d0p275d2c","p-575p1y4q525k71"],"who":["p-4j1m3d0p275d2c","p-575p1y4q525k71"]}
+OK   Leertaste und Eingabetaste führen weiter
+OK   die Szene endet, beide spielen am Marktplatz weiter
+OK   gleicher Stand auf beiden Geräten
+OK   Bildrate der Szene nicht schlechter als im Spiel — {"spiel":{"fps":60,"p95":16.8},"szene":{"fps":60,"p95":16.8}}
+     Neustart beider und Wechsel der Gastgeberin: 7 s
+OK   beendet sich auf beiden Geräten von selbst — fehler
+OK   das Spiel läuft weiter
+OK   der Fehler steht im Protokoll
+     Fehlerhafte Szene: 1 s
+OK   Hedda hat gesprochen — {"running":true,"speaking":false,"said":1,"volume":0.8,"cached":0}
+OK   Regler „Stimmen“ im Spielmenü
+OK   er lässt sich abschalten und bleibt gemerkt — Stimmen: aus
+     Stimmen: 0 s
+OK   die Fahrt steht still, die Szene läuft — [[-26.5,24,8.5],[-26.5,24,8.5]]
+OK   Überspringen beendet sie
+     Weniger Bewegung: 3 s
+OK   Gespräch: die andere hört „hm-hm“, die Sprechende nicht — [[{"hm":0,"said":0},{"hm":0,"said":0}],[{"hm":0,"said":0},{"hm":1,"said":0}]]
+OK   Inventar zu, Laufen angehalten — {"open":true,"walks":true,"closed":true,"p0":[-1.5,20,-32.36000000000001],"p1":[-1.5,20,-32.36000000000001]}
+OK   der gehaltene Faden ist gelöst — {"held":true}
+OK   danach sind Laufen und Inventar wieder frei
+     Dorfgespräch und offene Eingaben: 10 s
+OK   allein genügt die eigene Zustimmung — {"began":true,"who":1,"done":true,"how":"uebersprungen"}
+     Allein: 2 s
+OK   glimmertal-vollversion-1.0.glimmertal.world: lädt, spielt weiter und beginnt nichts nachträglich — {"probe.alles":{"day":15,"how":"alt"},"probe.kurz":{"day":15,"how":"alt"},"prolog.absturz":{"day":15,"how":"alt"},"altwald.ankunft":{"day":15,"how":"alt"},"daemmermoor.ankunft":{"day":15,"how":"alt"},"kammgebirge.ankunft":{"day":15,"how":"alt"},"spiegelsee.ankunft":{"day":15,"how":"alt"},"altwald.bruecke":{"day":15,"how":"alt"},"altwald.erwachen":{"day":15,"how":"alt"},"altwald.gabe":{"day":15,"how":"alt"},"altwald.stille":{"day":15,"how":"alt"},"altwald.vogelrufe":{"day":15,"how":"alt"},"daemmermoor.gabe":{"day":15,"how":"alt"},"daemmermoor.heimweg":{"day":15,"how":"alt"},"daemmermoor.rufe":{"day":15,"how":"alt"},"fest.fruehling":{"day":15,"how":"alt"},"finale.ballonfahrt":{"day":15,"how":"alt"},"finale.gabe":{"day":15,"how":"alt"},"finale.stein":{"day":15,"how":"alt"},"finale.tal":{"day":15,"how":"alt"},"finale.versoehnung":{"day":15,"how":"alt"},"finale.windharfen":{"day":15,"how":"alt"},"kammgebirge.gabe":{"day":15,"how":"alt"},"kammgebirge.gatter":{"day":15,"how":"alt"},"kammgebirge.herz":{"day":15,"how":"alt"},"kammgebirge.tiefmine":{"day":15,"how":"alt"},"probe.fern":{"day":15,"how":"alt"},"prolog.empfang":{"day":15,"how":"alt"},"prolog.glimmstein":{"day":15,"how":"alt"},"prolog.lindhain":{"day":15,"how":"alt"},"spiegelsee.gabe":{"day":15,"how":"alt"},"spiegelsee.nachricht":{"day":15,"how":"alt"},"spiegelsee.schleuse":{"day":15,"how":"alt"},"spiegelsee.waechter":{"day":15,"how":"alt"},"himmelsinseln.ankunft":{"day":15,"how":"alt"}}
+OK   glimmertal-vollversion-1.0.glimmertal.world: gleicher Stand auf beiden Geräten
+OK   hofprobe-0.5.glimmertal.world: lädt, spielt weiter und beginnt nichts nachträglich — {"prolog.absturz":{"day":1,"how":"alt"}}
+OK   hofprobe-0.5.glimmertal.world: gleicher Stand auf beiden Geräten
+OK   lindhain-0.7.glimmertal.world: lädt, spielt weiter und beginnt nichts nachträglich — {"prolog.absturz":{"day":1,"how":"alt"}}
+OK   lindhain-0.7.glimmertal.world: gleicher Stand auf beiden Geräten
+OK   lindhain-drei-gaben-0.9.glimmertal.world: lädt, spielt weiter und beginnt nichts nachträglich — {"probe.alles":{"day":1,"how":"alt"},"probe.kurz":{"day":1,"how":"alt"},"prolog.absturz":{"day":1,"how":"alt"},"altwald.ankunft":{"day":1,"how":"alt"},"daemmermoor.ankunft":{"day":1,"how":"alt"},"kammgebirge.ankunft":{"day":1,"how":"alt"},"spiegelsee.ankunft":{"day":1,"how":"alt"},"altwald.bruecke":{"day":1,"how":"alt"},"altwald.erwachen":{"day":1,"how":"alt"},"altwald.gabe":{"day":1,"how":"alt"},"altwald.stille":{"day":1,"how":"alt"},"altwald.vogelrufe":{"day":1,"how":"alt"},"daemmermoor.gabe":{"day":1,"how":"alt"},"daemmermoor.heimweg":{"day":1,"how":"alt"},"daemmermoor.rufe":{"day":1,"how":"alt"},"kammgebirge.gabe":{"day":1,"how":"alt"},"kammgebirge.gatter":{"day":1,"how":"alt"},"kammgebirge.herz":{"day":1,"how":"alt"},"kammgebirge.tiefmine":{"day":1,"how":"alt"},"probe.fern":{"day":1,"how":"alt"},"prolog.empfang":{"day":1,"how":"alt"},"prolog.glimmstein":{"day":1,"how":"alt"},"prolog.lindhain":{"day":1,"how":"alt"},"spiegelsee.gabe":{"day":1,"how":"alt"},"spiegelsee.nachricht":{"day":1,"how":"alt"},"spiegelsee.schleuse":{"day":1,"how":"alt"},"spiegelsee.waechter":{"day":1,"how":"alt"}}
+OK   lindhain-drei-gaben-0.9.glimmertal.world: gleicher Stand auf beiden Geräten
+OK   lindhain-drei-gaben-inhalt5.glimmertal.world: lädt, spielt weiter und beginnt nichts nachträglich — {"probe.alles":{"day":1,"how":"alt"},"probe.kurz":{"day":1,"how":"alt"},"prolog.absturz":{"day":1,"how":"alt"},"altwald.ankunft":{"day":1,"how":"alt"},"daemmermoor.ankunft":{"day":1,"how":"alt"},"kammgebirge.ankunft":{"day":1,"how":"alt"},"spiegelsee.ankunft":{"day":1,"how":"alt"},"altwald.bruecke":{"day":1,"how":"alt"},"altwald.erwachen":{"day":1,"how":"alt"},"altwald.gabe":{"day":1,"how":"alt"},"altwald.stille":{"day":1,"how":"alt"},"altwald.vogelrufe":{"day":1,"how":"alt"},"daemmermoor.gabe":{"day":1,"how":"alt"},"daemmermoor.heimweg":{"day":1,"how":"alt"},"daemmermoor.rufe":{"day":1,"how":"alt"},"kammgebirge.gabe":{"day":1,"how":"alt"},"kammgebirge.gatter":{"day":1,"how":"alt"},"kammgebirge.herz":{"day":1,"how":"alt"},"kammgebirge.tiefmine":{"day":1,"how":"alt"},"probe.fern":{"day":1,"how":"alt"},"prolog.empfang":{"day":1,"how":"alt"},"prolog.glimmstein":{"day":1,"how":"alt"},"prolog.lindhain":{"day":1,"how":"alt"},"spiegelsee.gabe":{"day":1,"how":"alt"},"spiegelsee.nachricht":{"day":1,"how":"alt"},"spiegelsee.schleuse":{"day":1,"how":"alt"},"spiegelsee.waechter":{"day":1,"how":"alt"}}
+OK   lindhain-drei-gaben-inhalt5.glimmertal.world: gleicher Stand auf beiden Geräten
+OK   lindhain-nach-dem-abspann-0.95.glimmertal.world: lädt, spielt weiter und beginnt nichts nachträglich — {"probe.alles":{"day":12,"how":"alt"},"probe.kurz":{"day":12,"how":"alt"},"prolog.absturz":{"day":12,"how":"alt"},"altwald.ankunft":{"day":12,"how":"alt"},"daemmermoor.ankunft":{"day":12,"how":"alt"},"kammgebirge.ankunft":{"day":12,"how":"alt"},"spiegelsee.ankunft":{"day":12,"how":"alt"},"altwald.bruecke":{"day":12,"how":"alt"},"altwald.erwachen":{"day":12,"how":"alt"},"altwald.gabe":{"day":12,"how":"alt"},"altwald.stille":{"day":12,"how":"alt"},"altwald.vogelrufe":{"day":12,"how":"alt"},"daemmermoor.gabe":{"day":12,"how":"alt"},"daemmermoor.heimweg":{"day":12,"how":"alt"},"daemmermoor.rufe":{"day":12,"how":"alt"},"fest.fruehling":{"day":12,"how":"alt"},"finale.ballonfahrt":{"day":12,"how":"alt"},"finale.gabe":{"day":12,"how":"alt"},"finale.stein":{"day":12,"how":"alt"},"finale.tal":{"day":12,"how":"alt"},"finale.versoehnung":{"day":12,"how":"alt"},"finale.windharfen":{"day":12,"how":"alt"},"kammgebirge.gabe":{"day":12,"how":"alt"},"kammgebirge.gatter":{"day":12,"how":"alt"},"kammgebirge.herz":{"day":12,"how":"alt"},"kammgebirge.tiefmine":{"day":12,"how":"alt"},"probe.fern":{"day":12,"how":"alt"},"prolog.empfang":{"day":12,"how":"alt"},"prolog.glimmstein":{"day":12,"how":"alt"},"prolog.lindhain":{"day":12,"how":"alt"},"spiegelsee.gabe":{"day":12,"how":"alt"},"spiegelsee.nachricht":{"day":12,"how":"alt"},"spiegelsee.schleuse":{"day":12,"how":"alt"},"spiegelsee.waechter":{"day":12,"how":"alt"},"himmelsinseln.ankunft":{"day":12,"how":"alt"}}
+OK   lindhain-nach-dem-abspann-0.95.glimmertal.world: gleicher Stand auf beiden Geräten
+     Alte Welten: 14 s
+Konsole: nichts Unerwartetes
+== 39 bestanden, 0 fehlgeschlagen
+Bericht: berichte/cs-system/2026-12-24-02
