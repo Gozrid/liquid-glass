@@ -1,0 +1,157 @@
+// k04-partie.mjs — Glimmertal, Korrekturen B11, B2, B20 und B5 in einer echten Partie zu zweit (Computer und Tablet).
+//
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8104 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k04-partie.mjs [b2] [gegenprobe] [b20] [b5]
+//
+// Ohne Angabe laufen alle Teile. „gegenprobe“ spielt B2 noch einmal ohne Angleichen (k04-hilfen.mjs) und zeigt die verlorenen Klicks.
+// B2 misst wie das Review vom 22.12.2026 (bedienung/skripte/05-karte.mjs und 08-tafeln.mjs): je 20 Klicks mit 40, 80, 150 und 250 ms.
+import fs from 'node:fs';
+import path from 'node:path';
+import { BASE, PLAN, WHERE, assertServer, closeAll, devApp, launch, openContext, runDir, sleep, tally } from '../lib.mjs';
+import { WIN, connect, dbg, loaded, newWorld, stateIs, until, way } from './1i-licht-mess.mjs';
+import { withoutPatch } from './k04-hilfen.mjs';
+
+await assertServer();
+const want = process.argv.slice(2);
+const on = (name) => !want.length || want.includes(name);
+const run = runDir('k04');
+const t = tally();
+const logs = [];
+const J = JSON.stringify;
+const browser = await launch();
+const MUSTER = path.join(PLAN, 'tests/fixtures/saves/glimmertal-vollversion-1.0.glimmertal.world');
+const shot = (p, name) => p.page.screenshot({ path: path.join(run.dir, `${name}.jpg`), type: 'jpeg', quality: 80 });
+const view = (p, name) => p.page.evaluate(([w, n]) => document.querySelector(`${w} .glim-stage [data-view="${n}"]`)?.dataset.open === 'true', [WIN, name]);
+const key = (p, code) => p.page.keyboard.press(code).then(() => sleep(300));
+
+async function match(world = null, old = false) {
+  const A = await openContext(browser, { width: 1440, height: 900, tag: 'A: ' });
+  const B = await openContext(browser, { width: 1180, height: 820, hasTouch: true, tag: 'B: ' });
+  if (old) {
+    await A.page.route('**/ui/patch.js', withoutPatch);
+    // Der Service Worker von fableOS holt Module an page.route vorbei
+    await A.page.addInitScript(() => { navigator.serviceWorker.register = () => Promise.reject(new Error('Gegenprobe ohne Service Worker')); });
+  }
+  await Promise.all([devApp(A.page), devApp(B.page)]);
+  for (const p of [A, B]) { p.page.setDefaultTimeout(15000); await stateIs(p, 'menu'); }
+  if (world) {
+    await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'muster.glimmertal.world', mimeType: 'application/json', buffer: fs.readFileSync(world) });
+    await A.page.locator(`${WIN} .glim-world [data-act="open-world"]`).first().click({ timeout: 30000 });
+  } else await newWorld(A, 'Tafelprobe');
+  await B.page.click(way('join'));
+  if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
+  await loaded(A); await loaded(B);
+  const replaced = await A.page.evaluate(async () => (await import('/assets/js/os/store/apps/glimmer/ui/patch.js')).keyOf(document.body) === '');
+  if (replaced !== old) throw new Error(`Angleichen ${replaced ? 'fehlt' : 'ist an'}, erwartet war das Gegenteil`);
+  return [A, B];
+}
+async function part(name, args, fn) {
+  let pair = [];
+  try { pair = await match(...args); await fn(...pair); } catch (err) {
+    t.check(`${name}: Durchlauf ohne Abbruch`, false, err.stack);
+    for (const [i, p] of pair.entries()) await shot(p, `abbruch-${'ab'[i]}`).catch(() => {});
+  }
+  for (const p of pair) { logs.push(...p.logs.filter((l) => !l.includes('Gegenprobe ohne Service Worker'))); await p.close(); }
+}
+
+// ---------- B2 ----------
+/** n Klicks auf ein Element der Tafel, ms lang gedrückt. → so oft kam der Klick am Element an */
+async function clicks(p, selector, n, ms) {
+  let ok = 0;
+  for (let i = 0; i < n; i++) {
+    const at = await p.page.evaluate(([w, sel]) => {
+      const e = document.querySelector(`${w} .glim-stage ${sel}`);
+      e.scrollIntoView({ block: 'nearest' });
+      window.__got = 0;
+      window.__ear ??= addEventListener('click', (ev) => { if (ev.target.closest?.(window.__sel)) window.__got++; }, true) ?? true;
+      window.__sel = sel;
+      window.__first ??= addEventListener('mousedown', (ev) => { const q = ev.target.closest?.('button')?.getBoundingClientRect(); window.__down = q && [q.x, q.y]; }, true) ?? true;
+      const r = e.getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    }, [WIN, selector]);
+    await p.page.mouse.move(...at); await p.page.mouse.down(); await sleep(ms); await p.page.mouse.up(); await sleep(60);
+    if (await p.page.evaluate(() => window.__got === 1)) ok++;
+    else t.note(`verloren: ${J(await p.page.evaluate(([w, sel]) => { const r = document.querySelector(`${w} .glim-stage ${sel}`)?.getBoundingClientRect(); return { gedrueckt: window.__down, jetzt: r && [r.x, r.y], klicks: window.__got }; }, [WIN, selector]))}`);
+  }
+  return ok;
+}
+const run2 = async (p, go) => {
+  if (go) { await dbg(p, (d) => { window.__turn = setInterval(() => d.look((performance.now() / 700) % 6.28, 0), 50); }); await p.page.keyboard.down('KeyW'); }
+  else { await p.page.keyboard.up('KeyW'); await dbg(p, () => clearInterval(window.__turn)); }
+};
+/** Die Partnerin baut ab und setzt im Wechsel, bis stop() */
+function build(p) {
+  let going = true;
+  const job = (async () => { while (going) { for (const act of ['break', 'place']) { await p.page.locator(`${WIN} .glim-touch-btn[data-act="${act}"]`).tap().catch(() => {}); await sleep(130); } } })();
+  return () => { going = false; return job; };
+}
+const measured = [];
+async function b2(A, B, old) {
+  const tag = old ? 'B2 · Gegenprobe ohne Angleichen' : 'B2';
+  const times = old ? [150] : [40, 80, 150, 250];
+  const verdict = (name, ms, ok) => {
+    measured.push({ fall: name, angleichen: !old, ms, angekommen: ok, von: 20 });
+    t.check(`${tag} · ${name}, ${ms} ms gedrückt: ${old ? 'Klicks gehen verloren' : '20 von 20 Klicks kommen an'}`, old ? ok < 20 : ok === 20, `${ok} von 20`);
+  };
+  await key(A, 'KeyJ');
+  await A.page.click(`${WIN} [data-key="tab-map"]`);
+  await run2(B, true);
+  await sleep(500);
+  const from = await dbg(A, (d) => d.other().pos);
+  await A.page.evaluate((w) => { window.__field = document.querySelector(`${w} [data-key="map-mark-name"]`); }, WIN);
+  await A.page.evaluate((w) => { window.__draws = 0; new MutationObserver(() => { window.__draws++; }).observe(document.querySelector(`${w} .glim-journal-body`), { childList: true, subtree: true, attributes: true, characterData: true }); }, WIN);
+  const since = Date.now(), first = await dbg(A, (d) => d.frames());
+  for (const ms of times) verdict('Karte „An meiner Position“, die andere läuft', ms, await clicks(A, '[data-key="map-here"]', 20, ms));
+  const s = (Date.now() - since) / 1000;
+  t.note(`Karte ${((await A.page.evaluate(() => window.__draws)) / s).toFixed(1)}-mal je Sekunde neu gezeichnet, ${((await dbg(A, (d) => d.frames()) - first) / s).toFixed(0)} Bilder je Sekunde`);
+  const to = await dbg(A, (d) => d.other().pos);
+  t.check(`${tag} · die andere lief dabei wirklich`, from.some((v, i) => Math.abs(v - to[i]) > 0.05), J([from, to]));
+  if (!old) {
+    verdict('Reiter „Karte“, die andere läuft', 150, await clicks(A, '[data-key="tab-map"]', 20, 150));
+    await A.page.click(`${WIN} [data-key="map-mark-name"]`);
+    await A.page.keyboard.type('Erdbeeren am Bach', { delay: 60 });
+    await sleep(3000);
+    const field = await A.page.evaluate((w) => { const f = document.querySelector(`${w} [data-key="map-mark-name"]`); return { same: f === window.__field, focus: document.activeElement === f, value: f.value, caret: f.selectionStart }; }, WIN);
+    t.check('B2 · das Namensfeld bleibt dasselbe Element, mit Text, Cursor und Fokus', field.same && field.focus && field.value === 'Erdbeeren am Bach' && field.caret === 17, J(field));
+    await shot(A, 'b2-karte');
+    await A.page.keyboard.press('Enter');
+    const mark = await until(A, (d) => Object.values(d.records().mapMark ?? {}).at(-1) ?? null);
+    t.check('B2 · die Eingabetaste setzt die Markierung', mark?.name === 'Erdbeeren am Bach', J(mark));
+    // Mitlaufender Punkt: dasselbe Element, andere Stelle
+    const dot = await A.page.evaluate(async (w) => { const pick = () => document.querySelector(`${w} .glim-journal-frame [data-kind="other"]`); const a = pick(), s = a.dataset.pos; for (let i = 0; i < 60 && pick().dataset.pos === s; i++) await new Promise((r) => setTimeout(r, 100)); return { same: a === pick(), moved: pick().dataset.pos !== s }; }, WIN);
+    t.check('B2 · der Punkt der anderen wandert als dasselbe Element', dot.same && dot.moved, J(dot));
+  }
+  await run2(B, false);
+  await key(A, 'Escape');
+
+  await dbg(B, (d) => d.look(0.3, -0.8));
+  await sleep(400);
+  await key(A, 'KeyE');
+  // Zählt, wie oft das Inventar neu gezeichnet wird, wenn nur die andere baut
+  await A.page.evaluate((w) => { window.__draws = 0; new MutationObserver(() => { window.__draws++; }).observe(document.querySelector(`${w} .glim-inv-items`), { childList: true, subtree: true, attributes: true, characterData: true }); }, WIN);
+  const rev = await dbg(A, (d) => d.rev());
+  const stop = build(B);
+  await sleep(600);
+  const quiet = await A.page.evaluate(() => { const n = window.__draws; window.__draws = 0; return n; });
+  const t0 = Date.now();
+  if (old) await sleep(3000); else for (const ms of times) verdict('Inventar, die andere baut', ms, await clicks(A, '.glim-inv [data-act="item"]', 20, ms));
+  const revs = await dbg(A, (d) => d.rev()) - rev;
+  t.check(`${tag} · die andere baute dabei wirklich`, revs > 8, `${revs} Änderungen, ${(revs / ((Date.now() - t0) / 1000)).toFixed(1)} je Sekunde`);
+  t.check(`${tag} · Blöcke der anderen zeichnen das eigene Inventar nicht neu`, quiet === 0, `${quiet} Änderungen am Bild`);
+  // Eigene Änderungen im Takt: hier zeichnet das Inventar wirklich zwischen Drücken und Loslassen neu
+  {
+    await A.page.evaluate((w) => { const d = document.querySelector(`${w} .glim`)._glimmer.session.play.debug; let i = 0; window.__own = setInterval(() => { const bar = d.bar(); i++; d.request('inventory.bar', { bar: [...bar.slice(1), bar[0]] }); }, 90); }, WIN);
+    verdict('Inventar, der eigene Bestand ändert sich', 150, await clicks(A, '.glim-inv [data-act="item"]', 20, 150));
+    await A.page.evaluate(() => clearInterval(window.__own));
+  }
+  await stop();
+  await key(A, 'Escape');
+}
+if (on('b2')) await part('B2', [MUSTER], (A, B) => b2(A, B, false));
+if (on('gegenprobe')) await part('Gegenprobe', [MUSTER, true], (A, B) => b2(A, B, true));
+
+const failed = t.done(logs);
+if (measured.length) fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${JSON.stringify({ browser: browser.version(), node: process.version, klicks: measured }, null, 1)}\n`);
+fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Adresse ${BASE} · ${WHERE} · Node ${process.version} · Chromium ${browser.version()} · ${new Date().toISOString()}\n\n${t.lines.join('\n')}\n`);
+await closeAll(browser);
+console.log(`Belege: berichte/k04/${run.id}/`);
+process.exit(failed ? 1 : 0);

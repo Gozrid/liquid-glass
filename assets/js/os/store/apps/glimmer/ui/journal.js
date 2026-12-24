@@ -42,6 +42,7 @@ import { dayLengthOf, timeOf } from '../sim/clock.js';
 import { arrowFocus, panelKeys, freeformHand, copyCheck, copyPayload, cleanName, blueprintName, blueprintRows, blueprintShape,
   sizeText, turnText, thingDef, COPY_PROBLEMS, FREEFORM_LIMITS } from './hud.js';
 import { itemDef } from '../content/items.js';
+import { keep, patch, runs } from './patch.js';
 
 style('glimmer-journal', `
 .glim-journal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center;
@@ -120,6 +121,8 @@ style('glimmer-journal', `
 .glim-journal-frame .glim-journal-pin { position: absolute; transform: translate(-50%, -50%); }
 .glim-journal-frame .glim-journal-pin[data-kind="goal"] { transform: translate(-50%, -50%) rotate(45deg); }
 .glim-journal-frame .glim-journal-north { z-index: 1; text-shadow: 1px 1px #10201a; }
+.glim-journal-pending { position: absolute; left: 5px; bottom: 5px; z-index: 1; max-width: calc(100% - 10px); box-sizing: border-box; padding: 2px 7px;
+  background: #182b23d9; color: #ebdab8; font-size: 13px; pointer-events: none; }
 .glim-journal-pin[data-kind="mark"] { width: 16px; height: 16px; background: #fff1c4; border: 2px solid #6b3d22; color: #4a2512;
   font: bold 10px/12px ui-monospace, monospace; text-align: center; box-shadow: 0 0 0 1px #fff7dd, 1px 2px 0 #10201a; }
 .glim-journal-pin[data-kind="mark"][data-selected="true"] { background: #ffd467; box-shadow: 0 0 0 2px #fff7dd, 0 0 10px #ffd467; }
@@ -371,10 +374,10 @@ function historyCard(history, opened, onToggle, recap) {
   return h('section.glim-inset.glim-journal-card', {},
     h('h3', recap ? 'Erlebnisse wiederholen' : 'Wo waren wir?'),
     history.length ? history.map(({ id, name, complete, steps }) => {
-      const details = h('details', { open: opened.has(id) }, h('summary', { dataset: { key: `history-${id}` } }, name, complete ? ' · abgeschlossen' : ''),
+      const summary = runs(h('summary', { dataset: { key: `history-${id}` } }, name, complete ? ' · abgeschlossen' : ''),
+        { click: (event) => onToggle(id, !event.currentTarget.parentElement.open) });
+      return h('details', { open: opened.has(id), dataset: { id } }, summary,
         h('ol.glim-journal-memory', {}, steps.map(({ title, text }) => h('li', {}, h('h4', title), h('p', text.both)))));
-      details.querySelector('summary').addEventListener('click', () => onToggle(id, !details.open));
-      return details;
     }) : h('p', 'Eure abgeschlossenen Stationen erscheinen hier.'));
 }
 
@@ -386,7 +389,12 @@ export const creditsSeen = (records) => Boolean(records?.story?.[CREDITS_STEP.ch
 
 export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onForm = () => {}, onGift = () => {}, onFreeform = () => {},
   onCredits = () => {}, onScene = () => {}, blocks = null, items = itemDef, helpers = {}, map = null } = {}) {
-  const button = (text, key, props) => h('button', { type: 'button', dataset: { key }, ...props }, text);
+  const button = (text, key, { onclick, ...props } = {}) => runs(h('button', { type: 'button', dataset: { key }, ...props }, text), { click: onclick });
+  /** Eingabefeld: jede Eingabe an onInput(text), enable(text) schaltet den Knopf mit dem Schlüssel save frei, die Eingabetaste drückt ihn. */
+  const field = (key, value, save, { onInput, enable, ...props }) => runs(h('input', { type: 'text', value, autocomplete: 'off', spellcheck: false,
+    dataset: { key, save }, ...props }), { input: (event) => { onInput(event.target.value); at(save).disabled = !enable(event.target.value); } });
+  /** Das gezeichnete Element zu einem Schlüssel. */
+  const at = (key) => [...body.querySelectorAll('[data-key]')].find((item) => item.dataset.key === key);
   const body = h('div.glim-journal-body');
   const feedback = h('p.glim-journal-feedback', { role: 'status' });
   const closeButton = button('×', 'close', { 'aria-label': 'Tagebuch schließen', onclick: () => close(true) });
@@ -405,6 +413,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
   let release;
   let previousFocus;
   let signature;
+  let drawn = null;              // Seite, die gerade im Bild steht
   let disposed = false;
   let recap = false;
   let confirming = null;         // Blaupause, deren Löschen gerade nachgefragt wird
@@ -445,7 +454,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const own = values?.[data.actorId];
     const other = values?.[figures.find(({ kind }) => kind === 'other')?.id];
     const agree = (text, key, pos, props) => act(text, key, 'story.agree', { ...payload, purpose: 'relocate', target: pos }, props);
-    return h('section.glim-inset.glim-journal-card', {}, h('h4', 'Story-Stein hierher rufen'),
+    return h('section.glim-inset.glim-journal-card', { dataset: { id: 'stone' } }, h('h4', 'Story-Stein hierher rufen'),
       h('p.glim-journal-small', 'Visiere vor dem Öffnen eine freie Zelle auf festem Boden in eurer gemeinsamen Reichweite an.'),
       votes(figures, values, 'Vorschläge für den neuen Story-Stein'),
       h('div.glim-journal-actions', {}, agree('Anvisierten Platz vorschlagen', 'relocate', target,
@@ -457,7 +466,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
   function progression(view, figures, target) {
     const payload = { chapterId: view.chapterId, stepId: view.id };
     const purpose = view.agree;
-    const common = h('section.glim-inset.glim-journal-card', {},
+    const common = h('section.glim-inset.glim-journal-card', { dataset: { id: `${view.chapterId}/${view.id}` } },      // neuer Schritt, neue Knöpfe
       h('h3', view.title), h('p.glim-journal-caption', view.chapterName), h('p', view.text));
     if (isCreditsStep(view)) {
       const values = view.votes?.[purpose || 'step'];
@@ -501,7 +510,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
 
   function settings(abilities, peaceful, formActive) {
     const gifts = { wasserform: 'Wasserform', steinruf: 'Steinruf', lichtsaat: 'Lichtsaat', freiform: 'Freies Formen' };
-    return h('section.glim-inset.glim-journal-card', {},
+    return h('section.glim-inset.glim-journal-card', { dataset: { id: 'settings' } },
       h('div.glim-journal-progress', {}, h('h4', 'Spielweise'),
         act('Friedlich', 'peaceful', 'story.peaceful', { enabled: !peaceful },
           { role: 'switch', 'aria-checked': String(peaceful) })),
@@ -542,11 +551,10 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
         const payload = copyPayload(hand, draft.name);
         if (payload && check.ok) onAct('blueprint.copy', payload);
       } });
-      const input = h('input', { type: 'text', maxLength: FREEFORM_LIMITS.name, value: draft.name, dataset: { key: 'bp-name' }, autocomplete: 'off',
-        spellcheck: false, oninput: (event) => { draft.name = event.target.value; save.disabled = !check.ok || !cleanName(draft.name); } });
-      save.disabled = !check.ok || !cleanName(draft.name);
-      input.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !save.disabled) { event.preventDefault(); save.click(); } });
-      cards.push(h('section.glim-inset.glim-journal-card', { dataset: { view: 'bp-new' } }, h('h4', 'Neue Blaupause'),
+      const enable = (name) => check.ok && !!cleanName(name);
+      const input = field('bp-name', draft.name, 'bp-save', { maxLength: FREEFORM_LIMITS.name, onInput: (name) => { draft.name = name; }, enable });
+      save.disabled = !enable(draft.name);
+      cards.push(h('section.glim-inset.glim-journal-card', { dataset: { id: 'bp-new', view: 'bp-new' } }, h('h4', 'Neue Blaupause'),
         h('p.glim-journal-small', `Von ${coords(hand.corners[0])} bis ${coords(hand.corners[1])} · ${sizeText(check.size)}`),
         check.ok ? null : h('p.glim-journal-ask', COPY_PROBLEMS[check.reason]),
         h('label', {}, 'Name', input),
@@ -571,7 +579,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
         h('div.glim-journal-actions', {}, free('Zum Setzen in die Hand nehmen', 'bp-hold', { type: 'hold' }, { class: 'main' }))));
     }
 
-    cards.push(h('section.glim-inset.glim-journal-card', {}, h('h4', 'Eure Blaupausen'),
+    cards.push(h('section.glim-inset.glim-journal-card', { dataset: { id: 'bp-list' } }, h('h4', 'Eure Blaupausen'),
       rows.length ? h('ul.glim-journal-prints', {}, rows.map((row) => {
         const selected = hand.mode === 'place' && hand.id === row.id;
         const ask = confirming === row.id;
@@ -617,6 +625,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     return svg;
   }
 
+  const ownPos = () => journalActors(data.actors, data.actorId).find(({ kind }) => kind === 'self')?.pos;
   /** Karte (7M): Geländebild der besuchten Flächen mit Stecknadeln und eigenen Markierungen. */
   function mapPage(pins) {
     const records = data.records ?? {};
@@ -629,30 +638,33 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const pct = (v, a, len) => `${(100 * (v + 0.5 - a) / len).toFixed(3)}%`;
     const place = (pos) => ({ left: pct(pos[0], view.x0, view.w), top: pct(pos[2], view.z0, view.d) });
     const pin = (kind, props = {}) => h('i.glim-journal-pin', { 'aria-hidden': 'true', dataset: { kind }, ...props });
+    const idOf = ({ kind, id }) => (kind === 'proposal' ? `ruf-${id}` : id);         // das Rufziel trägt die Kennung seiner Figur
     const ratio = view.w / view.d;
     const frame = h(map ? 'div.glim-journal-map.glim-journal-frame' : 'div.glim-journal-map', {
-      'aria-hidden': 'true', dataset: { view: `${view.x0},${view.z0},${view.w},${view.d}` },
+      'aria-hidden': 'true', dataset: { key: 'map-frame', view: `${view.x0},${view.z0},${view.w},${view.d}` },
       style: { width: `min(100%, ${(56 * ratio).toFixed(2)}vh)`, aspectRatio: `${view.w} / ${view.d}`, minHeight: '0' },
-    }, mapCanvas, h('span.glim-journal-north', '↑ N'),
-    pins.map(({ kind, pos }) => pin(kind, { dataset: { kind, pos: pos.join(',') }, style: place(pos) })),
+    }, mapCanvas && keep(mapCanvas), h('span.glim-journal-north', '↑ N'),
+    pins.map((p) => pin(p.kind, { dataset: { kind: p.kind, id: idOf(p), pos: p.pos.join(',') }, style: place(p.pos) })),
     marks.map((m) => h('i.glim-journal-pin', { 'aria-hidden': 'true', dataset: { kind: 'mark', id: m.id, n: String(m.n), pos: m.pos.join(',') },
       style: place(m.pos) }, String(m.n))),
-    spot ? pin('spot', { dataset: { kind: 'spot', pos: spot.join(',') }, style: place(spot) }) : null);
+    spot ? pin('spot', { dataset: { kind: 'spot', id: 'spot', pos: spot.join(',') }, style: place(spot) }) : null,
+    // im Bild statt darunter: Der Hinweis kommt und geht beim Laufen, die Knöpfe darunter sollen dabei nicht verrutschen
+    map && !map.ready() ? h('span.glim-journal-pending', { dataset: { id: 'pending', view: 'map-pending' } }, 'Die Karte wird noch gezeichnet …') : null);
     if (map) {
-      frame.addEventListener('click', (event) => {
-        const r = frame.getBoundingClientRect();
+      runs(frame, { click: (event) => {
+        const r = event.currentTarget.getBoundingClientRect();
         if (!r.width || !r.height) return;
-        const x = view.x0 + Math.min(view.w - 1, Math.max(0, Math.floor((event.clientX - r.left) / r.width * view.w)));
-        const z = view.z0 + Math.min(view.d - 1, Math.max(0, Math.floor((event.clientY - r.top) / r.height * view.d)));
-        spot = [x, map.heightAt(x, z) ?? Math.floor(me?.pos?.[1] ?? 20), z];
+        const { x0, z0, w, d } = shownView;
+        const x = x0 + Math.min(w - 1, Math.max(0, Math.floor((event.clientX - r.left) / r.width * w)));
+        const z = z0 + Math.min(d - 1, Math.max(0, Math.floor((event.clientY - r.top) / r.height * d)));
+        spot = [x, map.heightAt(x, z) ?? Math.floor(ownPos()?.[1] ?? 20), z];
         signature = null;
         render();
-      });
+      } });
     }
     const card = h('section.glim-inset.glim-journal-card', {}, h('h3', 'Karte des Tals'), frame,
-      map && !map.ready() ? h('p.glim-journal-small', { dataset: { view: 'map-pending' } }, 'Die Karte wird noch gezeichnet …') : null,
-      pins.length ? h('ul.glim-journal-legend', { 'aria-label': 'Orte und Positionen · X / Höhe / Z' }, pins.map(({ kind, name, pos }) =>
-        h('li', { dataset: { kind } }, h('span', {}, pin(kind), name), h('small', coords(pos))))) : h('p', 'Keine Orte eingetragen.'));
+      pins.length ? h('ul.glim-journal-legend', { 'aria-label': 'Orte und Positionen · X / Höhe / Z' }, pins.map((p) =>
+        h('li', { dataset: { kind: p.kind, id: idOf(p) } }, h('span', {}, pin(p.kind), p.name), h('small', coords(p.pos))))) : h('p', 'Keine Orte eingetragen.'));
     return map ? [card, marksCard(marks, limit, me)] : card;
   }
 
@@ -664,20 +676,20 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       onAct('map.mark', { pos: [...spot], name });
       spot = null;
       markDraft = '';
+      at('map-mark-name').value = '';                       // mit der Eingabetaste gesetzt, hat das Feld noch den Fokus
       signature = null;
       render();
     } });
-    const ready = () => { setButton.disabled = !spot || !cleanMarkName(markDraft) || full; };
-    const input = h('input', { type: 'text', maxLength: MARK_NAME, value: markDraft, placeholder: 'etwa: Erdbeeren am Bach', autocomplete: 'off',
-      spellcheck: false, dataset: { key: 'map-mark-name' }, oninput: (event) => { markDraft = event.target.value; ready(); } });
-    input.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !setButton.disabled) { event.preventDefault(); setButton.click(); } });
-    ready();
+    const enable = (name) => !!spot && !!cleanMarkName(name) && !full;
+    const input = field('map-mark-name', markDraft, 'map-mark', { maxLength: MARK_NAME, placeholder: 'etwa: Erdbeeren am Bach',
+      onInput: (name) => { markDraft = name; }, enable });
+    setButton.disabled = !enable(markDraft);
     const who = (by) => (by === data.actorId ? 'von dir' : 'von der anderen');
     return h('section.glim-inset.glim-journal-card', { dataset: { view: 'marks' } },
       h('div.glim-journal-progress', {}, h('h4', 'Eigene Markierungen'), h('span.glim-journal-small', `${marks.length} von ${limit}`)),
       h('p.glim-journal-small', spot ? `Gewählte Stelle ${coords(spot)} · ${compass(me?.pos, spot)}` : 'Tippe auf die Karte, um eine Stelle zu wählen, oder nimm deine Position.'),
       h('div.glim-journal-row', {}, h('label', {}, 'Name', input), setButton,
-        button('An meiner Position', 'map-here', { disabled: !me?.pos, onclick: () => { spot = me.pos.map(Math.floor); signature = null; render(); } })),
+        button('An meiner Position', 'map-here', { disabled: !me?.pos, onclick: () => { spot = ownPos().map(Math.floor); signature = null; render(); } })),
       full ? h('p.glim-journal-ask', 'Alle Plätze sind belegt. Entfernt eine Markierung, bevor ihr eine neue setzt.') : null,
       marks.length ? h('ol.glim-journal-marks', { 'aria-label': 'Eure Markierungen' }, marks.map((m) => {
         const editing = renaming?.id === m.id;
@@ -689,11 +701,10 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
             if (name && name !== m.name) onAct('map.rename', { id: m.id, name });
             renaming = null; signature = null; render();
           } });
-          const field = h('input', { type: 'text', maxLength: MARK_NAME, value: renaming.name, autocomplete: 'off', spellcheck: false,
-            dataset: { key: 'map-rename-name' }, 'aria-label': `Neuer Name für ${m.name}`,
-            oninput: (event) => { renaming.name = event.target.value; save.disabled = !cleanMarkName(renaming.name); } });
-          field.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !save.disabled) { event.preventDefault(); save.click(); } });
-          actions = h('div.glim-journal-row', {}, h('label', {}, 'Neuer Name', field), save,
+          const input = field('map-rename-name', renaming.name, 'map-rename-save', { maxLength: MARK_NAME, 'aria-label': `Neuer Name für ${m.name}`,
+            onInput: (name) => { renaming.name = name; }, enable: (name) => !!cleanMarkName(name) });
+          save.disabled = !cleanMarkName(renaming.name);
+          actions = h('div.glim-journal-row', {}, h('label', {}, 'Neuer Name', input), save,
             button('Abbrechen', 'map-rename-cancel', { onclick: () => { renaming = null; signature = null; render(); } }));
         } else if (asking) {
           actions = [h('p.glim-journal-ask', `„${m.name}“ entfernen? Das gilt für euch beide.`), h('div.glim-journal-actions', {},
@@ -808,14 +819,16 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
           h('div.glim-journal-actions', {}, button('Abspann wiedersehen', 'credits-history', { onclick: () => onCredits() }))) : null]
       : [view ? progression(view, figures, target) : h('section.glim-inset.glim-journal-card', {}, h('h3', 'Kein offenes Kapitel')),
         settings(records?.ability, peaceful, data.formActive)];
-    body.replaceChildren(...[content].flat(2).filter(Boolean));
+    if (drawn !== page) body.replaceChildren();              // eine andere Seite beginnt leer
+    drawn = page;
+    patch(body, content);
     if (page === 'map') drawMap();
-    if (focus) {
+    if (focus && (document.activeElement !== active || active.disabled)) {      // das Element ist weggefallen oder gesperrt
       const match = [...body.querySelectorAll('[data-key]')].find((item) => item.dataset.key === focus && !item.disabled);
       (match ?? tabs.get(page)).focus({ preventScroll: true });
       if (match && caret) match.setSelectionRange(...caret);
     }
-    body.scrollTop = scroll;
+    if (body.scrollTop !== scroll) body.scrollTop = scroll;
   }
 
   function select(key) {
@@ -855,7 +868,13 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     tabs.get(page).focus();
     release = panelKeys(el, (event) => {
       if (event.key === 'Escape') { close(true); return true; }
-      if (event.key !== 'Tab') return event.target?.tagName === 'INPUT' ? false : arrowFocus(dialog, event.key);
+      if (event.key !== 'Tab' && event.target?.tagName === 'INPUT') {
+        // panelKeys hält die Taste vor dem Feld an, deshalb steht die Eingabetaste hier
+        if (event.key !== 'Enter' || event.isComposing) return false;
+        at(event.target.dataset.save)?.click();
+        return true;
+      }
+      if (event.key !== 'Tab') return arrowFocus(dialog, event.key);
       const focusable = [...dialog.querySelectorAll('button:not(:disabled), summary, input')];
       const first = focusable[0];
       const last = focusable.at(-1);

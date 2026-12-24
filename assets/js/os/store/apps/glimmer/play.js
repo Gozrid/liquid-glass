@@ -297,7 +297,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     for (const r of delta.records || []) {
       if (!MIRRORED.includes(r.collection)) continue;
       if (r.value === null) delete rec[r.collection][r.id]; else rec[r.collection][r.id] = plain(r.value);
-      touched.add(r.collection);
+      if (r.collection !== 'inventory' || r.id === actorId) touched.add(r.collection);      // was die andere trägt, zeigt hier keine Fläche
     }
     if (touched.has('ghost')) ghostCount = Object.keys(rec.ghost).length;
     if (touched.has('inventory')) paintSlots();

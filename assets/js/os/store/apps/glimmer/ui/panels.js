@@ -41,6 +41,7 @@ import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
+import { patch } from './patch.js';
 import { thingDef, panelKeys, arrowFocus, BLOCK_GROUPS, blockGroupOf } from './hud.js';
 
 // ---------- rein ----------
@@ -305,13 +306,13 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     el.dataset.group = grouped ? group : '';
     const shownList = grouped && group !== 'all' ? list.filter((r) => recipeGroup(r) === group) : list;
     if (grouped) {
-      body.push(h('div.glim-pan-groups', { role: 'group', 'aria-label': 'Rezeptgruppen' }, ...[{ id: 'all', name: 'Alle' }, ...groupsHere].map((g) =>
+      body.push(h('div.glim-pan-groups', { role: 'group', 'aria-label': 'Rezeptgruppen', dataset: { id: 'groups' } }, ...[{ id: 'all', name: 'Alle' }, ...groupsHere].map((g) =>
         h('button', { type: 'button', dataset: { act: 'group', group: g.id }, 'aria-pressed': String(group === g.id) },
           g.name, h('small', String(g.id === 'all' ? list.length : list.filter((r) => recipeGroup(r) === g.id).length))))));
     }
     if (!list.length) body.push(h('p.glim-pan-empty', 'Hier gibt es noch keine Rezepte.'));
     else {
-      body.push(h('div.glim-pan-list', { role: 'group', 'aria-label': 'Rezepte' }, ...shownList.map((r) => {
+      body.push(h('div.glim-pan-list', { role: 'group', 'aria-label': 'Rezepte', dataset: { id: 'recipes' } }, ...shownList.map((r) => {
         const check = recipeCheck(r, data?.inventory);
         const have = itemsOf(data?.inventory);
         const on = sel?.area === 'recipe' && sel.id === r.id;
@@ -348,10 +349,10 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       ];
     }
     box.setAttribute('aria-label', station?.name || 'Herstellen');
-    box.replaceChildren(head(station?.name ? String(station.name) : 'Von Hand herstellen'),
-      h('div.glim-pan-body', ...body),
+    patch(box, [head(station?.name ? String(station.name) : 'Von Hand herstellen'),
+      h('div.glim-pan-body', { dataset: { id: `craft-${group}` } }, ...body),
       h('div.glim-pan-sel', { dataset: { area: info ? 'recipe' : '' } }, detail),
-      foot(station ? 'Zutaten kommen aus dem Inventar, das Ergebnis landet dort.' : 'Ohne Werkstatt geht nur Einfaches.'));
+      foot(station ? 'Zutaten kommen aus dem Inventar, das Ergebnis landet dort.' : 'Ohne Werkstatt geht nur Einfaches.')]);
   }
 
   function drawCrate() {
@@ -367,10 +368,10 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       const inv = sellable();
       const ship = Object.entries(itemsOf(data?.shipping));
       body.push(h('h3', 'Aus dem Inventar'));
-      body.push(inv.length ? h('div.glim-pan-list', { role: 'group', 'aria-label': 'Verkaufen' }, ...inv.map(({ id, n }) => itemButton('sell', id, `${de(n)} Stück · je ${coinsText(sellOf(id))}`)))
+      body.push(inv.length ? h('div.glim-pan-list', { role: 'group', 'aria-label': 'Verkaufen', dataset: { id: 'sell' } }, ...inv.map(({ id, n }) => itemButton('sell', id, `${de(n)} Stück · je ${coinsText(sellOf(id))}`)))
         : h('p.glim-pan-empty', 'Nichts dabei, was sich verkaufen lässt.'));
       body.push(h('h3', 'In der Kiste'));
-      body.push(ship.length ? h('div.glim-pan-list', { role: 'group', 'aria-label': 'In der Kiste' }, ...ship.map(([id, n]) => itemButton('crate', id, `${de(n)} Stück · ${coinsText(sellOf(id) * n)}`)))
+      body.push(ship.length ? h('div.glim-pan-list', { role: 'group', 'aria-label': 'In der Kiste', dataset: { id: 'crate' } }, ...ship.map(([id, n]) => itemButton('crate', id, `${de(n)} Stück · ${coinsText(sellOf(id) * n)}`)))
         : h('p.glim-pan-empty', 'Die Kiste ist noch leer.'));
       const total = shipValue(data?.shipping, sellOf);
       body.push(h('div.glim-pan-total', { dataset: { value: String(total) } }, 'Erwarteter Erlös:', h('b', coinsText(total)), h('span', '– wird heute Nacht abgeholt.')));
@@ -405,15 +406,15 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
         h('button.main', { type: 'button', dataset: { act: 'pickup' } }, 'Alles abholen'));
     }
     box.setAttribute('aria-label', 'Versandkiste');
-    box.replaceChildren(head('Versandkiste', purse), tabs, h('div.glim-pan-body', { role: 'tabpanel' }, ...body),
-      h('div.glim-pan-sel', { dataset: { area: info ? sel.area : '' } }, detail), foot('Verkauft wird nachts, Bestelltes kommt am Morgen.'));
+    patch(box, [head('Versandkiste', purse), tabs, h('div.glim-pan-body', { role: 'tabpanel', dataset: { id: `crate-${tab}` } }, ...body),
+      h('div.glim-pan-sel', { dataset: { area: info ? sel.area : '' } }, detail), foot('Verkauft wird nachts, Bestelltes kommt am Morgen.')]);
   }
 
   function drawChest() {
     const list = (area, label, empty) => {
       const items = Object.entries(storageItems(area));
       return [h('h3', label), items.length
-        ? h('div.glim-pan-list', { role: 'group', 'aria-label': label }, ...items.map(([id, n]) => itemButton(area, id, `${de(n)} Stück`)))
+        ? h('div.glim-pan-list', { role: 'group', 'aria-label': label, dataset: { id: area } }, ...items.map(([id, n]) => itemButton(area, id, `${de(n)} Stück`)))
         : h('p.glim-pan-empty', empty)];
     };
     const info = selInfo();
@@ -424,10 +425,10 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
           h('button.main', { type: 'button', dataset: { act: deposit ? 'put' : 'take' }, disabled: !info.max }, deposit ? 'Einlagern' : 'Entnehmen'))]
       : h('p', 'Wähle einen Gegenstand zum Einlagern oder Entnehmen.');
     box.setAttribute('aria-label', 'Gemeinschaftstruhe');
-    box.replaceChildren(head('Gemeinschaftstruhe'),
-      h('div.glim-pan-body', ...list('stored', 'In dieser Truhe', 'Die Truhe ist leer.'),
+    patch(box, [head('Gemeinschaftstruhe'),
+      h('div.glim-pan-body', { dataset: { id: 'chest' } }, ...list('stored', 'In dieser Truhe', 'Die Truhe ist leer.'),
         ...list('store', 'Im Inventar', 'Dein Inventar ist leer.')),
-      h('div.glim-pan-sel', detail), foot('Ihr könnt beide auf diese Truhe zugreifen.'));
+      h('div.glim-pan-sel', detail), foot('Ihr könnt beide auf diese Truhe zugreifen.')]);
   }
 
   function render() {

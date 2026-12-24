@@ -109,6 +109,7 @@ import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS } from './input.js';
+import { patch } from './patch.js';
 
 /** Aus Ziel und Modus die Rahmen für den Renderer: Abbauen markiert den Treffer, Setzen die leere Nachbarzelle. */
 export function targetMarks(ziel, mode = ziel?.mode) {
@@ -1228,7 +1229,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       const moved = act !== active;
       slots = (list || []).slice(0, 9);
       active = Math.max(0, Math.min(8, act | 0));
-      bar.replaceChildren(...Array.from({ length: Math.max(slots.length, 1) }, (_, i) => {
+      patch(bar, Array.from({ length: Math.max(slots.length, 1) }, (_, i) => {
         const s = slots[i] || null;
         const d = s ? def(s.blockId) : null;
         const free = !!s && s.count === null;          // unbegrenzt: keine Zahl, nie leer
@@ -1522,16 +1523,16 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       const parts = blockGroups(g.ids, blocks);
       return parts.length < 2 ? g.ids.map(button) : parts.flatMap((p) => [h('h5.glim-inv-sub', { dataset: { blockGroup: p.id } }, p.name), ...p.ids.map(button)]);
     };
-    list.replaceChildren(...(!ids.length ? [h('div.glim-inv-empty', 'Noch nichts gesammelt.')]
+    patch(list, !ids.length ? [h('div.glim-inv-empty', 'Noch nichts gesammelt.')]
       : groups.length < 2 ? blockPart(groups[0])              // eine Art: ohne Überschrift wie bisher
-        : groups.flatMap((g) => [h('h4.glim-inv-group', { dataset: { group: g.type } }, g.name), ...blockPart(g)])));
+        : groups.flatMap((g) => [h('h4.glim-inv-group', { dataset: { group: g.type } }, g.name), ...blockPart(g)]));
     const food = sel?.kind === 'item' ? def(sel.id) : null;
     const canEat = typeof onUse === 'function' && food?.type === 'food';
     eat.hidden = !canEat;
     eat.dataset.item = canEat ? sel.id : '';
     eat.disabled = canEat && !((items[sel.id] | 0) > 0);
-    eat.replaceChildren(...(canEat ? ['Essen', food.energy ? h('small', ` +${food.energy} Energie`) : ''] : []));
-    slots.replaceChildren(...bar.map((id, i) => {
+    patch(eat, canEat ? ['Essen', food.energy ? h('small', ` +${food.energy} Energie`) : null] : []);
+    patch(slots, bar.map((id, i) => {
       const on = sel?.kind === 'slot' && sel.index === i;
       const n = id ? items[id] | 0 : 0;
       return h('button', {
