@@ -52,6 +52,8 @@ const alertShown = (p) => p.page.evaluate(() => {
   const a = document.querySelector('.glim-lobby-alert');
   return { visible: !!a && !a.hidden, text: a?.querySelector('p')?.textContent || '', button: a?.querySelector('button[data-act="new"]')?.textContent || '' };
 });
+/** Restzeit unter dem eigenen Code, null ohne Anzeige. */
+const leftOf = (p) => p.page.evaluate(() => document.querySelector('.glim-lobby [data-until]:not([hidden])')?.textContent ?? null);
 async function codeError(p, field, code, act, want) {
   await enter(p, field, code, act);
   await errorIs(p, want, 8000).catch(() => {});
@@ -101,6 +103,7 @@ try {
   const invA = await copyOut(A, 'invite');
   const PROTO = await A.page.evaluate(() => window.lab.versions.protocol);                // Präfix der Codes: GLIM<Protokoll>-
   t.check('A: Einladungscode einzeilig mit Präfix, Art und ID', new RegExp(`^GLIM${PROTO}-E-[a-z0-9]{8}-[dj][A-Za-z0-9_-]+=$`).test(invA), `${invA.length} Zeichen`);
+  t.check('A: Restzeit steht unter dem Code', (await leftOf(A)) === 'Gilt noch 14 Minuten.', await leftOf(A));
   metrics.inviteLength = invA.length;
   await pasteIn(B, invA);
   await lobbyIs(B, ['waiting']);
@@ -109,6 +112,7 @@ try {
   metrics.answerLength = ansB.length;
   const sb = await st(B);
   t.check('B: Lobby wartet auf die Gastgeberin, Zustand im Klartext', /Wartet auf die Gastgeberin/.test(sb.statusText), sb.statusText);
+  t.check('B: Restzeit steht unter dem Antwortcode', (await leftOf(B)) === 'Gilt noch 14 Minuten.', await leftOf(B));
   await shot(B, '2-gast-antwort.png');
   await pasteIn(A, ansB);
   await lobbyIs(A, ['open']);
@@ -246,6 +250,27 @@ try {
   await H.page.click(btn('new'));
   await lobbyIs(H, ['waiting']);
   t.check('nach „Neue Einladung“ wartet die Lobby wieder', (await st(H)).peer === 'inviting');
+
+  // ---------- 7b · letzte Minute, langer Aufbau, neuer Code aus dem Warten (Korrektur N1) ----------
+  const K = await player('K', { role: 'host', checkpoint: world, actorId: 'a', timeouts: { invite: 63000, connect: 20000 } });
+  const L = await player('L', { role: 'guest' });
+  const invK = await readCode(K, 'invite');
+  t.check('Restzeit unter zwei Minuten', (await leftOf(K)) === 'Gilt noch eine Minute.', await leftOf(K));
+  await enter(L, 'invite', invK, 'join');
+  const ansL = await readCode(L, 'answer');
+  const last = await until(K, () => document.querySelector('.glim-lobby [data-until]')?.textContent === 'Gilt noch weniger als eine Minute.', 6000).then(() => true, () => false);
+  t.check('Restzeit in der letzten Minute', last, await leftOf(K));
+  await L.page.click(btn('again'));
+  await lobbyIs(L, ['idle']);
+  t.check('Gast kann aus dem Warten heraus einen neuen Code einfügen', await L.page.evaluate((sel) => { const a = document.querySelector(sel); return !a.readOnly && a.value === '' && document.activeElement === a; }, area('invite')) && (await alertShown(L)).visible === false);
+  await L.page.waitForTimeout(500);                        // die Gegenstelle gibt ihre Verbindung erst nach 250 ms ganz frei
+  await enter(K, 'answer', ansL, 'connect');
+  await lobbyIs(K, ['connecting']);
+  t.check('Aufbau: zuerst „Verbindet …“, keine Restzeit mehr', (await st(K)).statusText === 'Verbindet …' && (await leftOf(K)) === null);
+  const tSlow = Date.now();
+  const slow = await until(K, () => /^Das dauert länger als sonst\. Lasst Glimmertal auf beiden Geräten offen und sichtbar\.$/.test(window.lab.status().statusText), 19000).then(() => true, () => false);
+  t.check('Aufbau: nach 15 s sagt der Status, was hilft', slow && Date.now() - tSlow > 13000, `${Date.now() - tSlow} ms`);
+  await shot(K, '9-langer-aufbau.png');
 
   // ---------- 8 · harter Verlust ohne pagehide (Absturz der Seite D): C bemerkt ihn über ICE ----------
   const cdp = await D.ctx.newCDPSession(D.page);

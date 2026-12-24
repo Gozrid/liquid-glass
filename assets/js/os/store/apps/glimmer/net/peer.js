@@ -8,7 +8,8 @@
 //   peer.close()                                          räumt alles ab, auch mehrfach; danach ist ein neuer Versuch möglich
 //   peer.state                                            idle · inviting · joining · connecting · open · closed · failed
 // Zusätze (im Übergabebericht genannt):
-//   peer.info → { state, role, id, code, step, failure }  laufender Versuch – eine neu aufgebaute Lobby zeigt damit den noch gültigen Code
+//   peer.info → { state, role, id, code, until, step, failure }  laufender Versuch – eine neu aufgebaute Lobby zeigt damit den noch
+//                                                          gültigen Code. until = Ablauf des eigenen Codes (Date.now()) oder null
 //   peer.failure → { step, code, message } oder null       erreichter Schritt beim letzten Scheitern
 //   peer.watch(fn) → unwatch                               fn(state, info) wie onState, für die Lobby
 //   peer.drain(channel = 'reliable') → Promise             erfüllt, wenn der Rückstau des Kanals abgebaut ist
@@ -17,6 +18,10 @@
 // = { reason: 'lost' | 'local' }. 'open' erst, wenn beide Kanäle offen sind. Verbindungsverlust → 'closed', gescheiterter Aufbau
 // → 'failed' mit Schritt (offer, gather, answer, ice, channels). Zuverlässige Nachrichten warten bei Rückstau (bufferedAmount)
 // in einer Schlange, schnelle werden bei Rückstau verworfen (send liefert false).
+//
+// Nachschub (feed): Zwischen Antwortcode und Einlösen vergehen Minuten, der Router der Gegenseite lässt solange nichts durch und der
+// Browser gäbe nach 11 bis 15 s auf. Beide Seiten bieten ihm deshalb die Wege der Gegenseite alle T.feed ms neu an. So sucht er weiter,
+// und der eigene Router bleibt offen. Vor dem Öffnen beenden den Versuch dann nur die Fristen: wait beim Gast, connect bei der Gastgeberin.
 
 import { decodeCode, encodeCode, newInviteId, matchAnswer } from './invite.js';
 import { netError } from './protocol.js';
@@ -25,7 +30,7 @@ export const STEPS = Object.freeze({
   offer: 'Einladung vorbereiten', gather: 'Verbindungswege sammeln', answer: 'auf die Antwort warten',
   ice: 'Verbindung herstellen', channels: 'Datenkanäle öffnen', open: 'verbunden',
 });
-export const TIMEOUTS = Object.freeze({ gather: 3000, invite: 15 * 60000, wait: 5 * 60000, connect: 20000, lost: 3000 });
+export const TIMEOUTS = Object.freeze({ gather: 3000, invite: 15 * 60000, wait: 15 * 60000, connect: 90000, lost: 3000, feed: 5000 });
 const FAST_LIMIT = 64 * 1024;
 const HIGH = 1024 * 1024;
 const LOW = 256 * 1024;
@@ -104,6 +109,22 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
     teardown(at);
     set('closed', { reason: 'lost' });
   }
+  /** Wege der Gegenseite immer wieder neu anbieten. Unveränderte Kandidaten übergeht Chromium, darum je Runde andere Kennung und Priorität. */
+  function feed(at, sdp) {
+    const list = sdp.split(/\r?\n/).filter((l) => l.startsWith('a=candidate:')).map((l) => l.slice(2).split(' '));
+    const usernameFragment = /^a=ice-ufrag:(\S+)/m.exec(sdp)?.[1];
+    let n = 0;
+    const round = () => {
+      timer(at, 'feed', T.feed, round);
+      if (at.pc.connectionState === 'connected') return;
+      n += 1;
+      for (const [, component, protocol, priority, ...rest] of list) {
+        const candidate = [`candidate:${1000 + n}`, component, protocol, Math.max(1, Number(priority) - n * 256), ...rest].join(' ');
+        at.pc.addIceCandidate({ candidate, sdpMid: '0', sdpMLineIndex: 0, usernameFragment }).catch(() => {});
+      }
+    };
+    timer(at, 'feed', T.feed, round);
+  }
   function channelOpen(at) {
     if (a !== at || state === 'open') return;
     if (Object.values(at.ch).some((ch) => ch.readyState !== 'open')) { at.step = 'channels'; return; }
@@ -125,7 +146,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
     if (typeof RTCPeerConnection !== 'function') throw netError('no_webrtc', PEER_MESSAGES.noWebrtc);
     if (a) { const old = a; a = null; teardown(old); for (const w of old.waiters.splice(0)) w.rej(netError('aborted', PEER_MESSAGES.aborted)); }
     const pc = new RTCPeerConnection({ iceServers });
-    const at = { role, pc, id: null, code: '', step: 'offer', ch: {}, timers: {}, waiters: [], drainers: [], queue: [], answered: false };
+    const at = { role, pc, id: null, code: '', step: 'offer', ch: {}, timers: {}, waiters: [], drainers: [], queue: [], answered: false, until: null };
     // Beide Seiten legen dieselben Kanäle fest an (negotiated) – kein Warten auf ondatachannel.
     const specs = [['reliable', { negotiated: true, id: 0, ordered: true }], ['fast', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }]];
     for (const [name, init] of specs) {
@@ -150,6 +171,8 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
         if (state !== 'open') { at.step = 'channels'; if (state === 'joining') set('connecting'); channelOpen(at); }
       } else if (s === 'disconnected') {
         if (state === 'open') timer(at, 'lost', T.lost, () => lost(at));
+      } else if (s === 'failed' && state !== 'open' && at.timers.feed) {
+        // kein Ende: der nächste Nachschub weckt die Suche wieder
       } else if (s === 'failed' || s === 'closed') {
         if (state === 'open') lost(at); else fail(at, at.step === 'answer' ? 'ice' : at.step, null);
       }
@@ -179,6 +202,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
       alive(at);
       at.code = code;
       at.step = 'answer';
+      at.until = Date.now() + T.invite;
       timer(at, 'invite', T.invite, () => fail(at, 'answer', netError('expired', PEER_MESSAGES.expired, { step: 'answer' })));
       return code;
     } catch (err) {
@@ -194,6 +218,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
     try {
       try { await at.pc.setRemoteDescription({ type: 'offer', sdp: inv.sdp }); } catch { throw netError('bad_offer', PEER_MESSAGES.badOffer, { step: 'offer' }); }
       alive(at);
+      feed(at, inv.sdp);
       await at.pc.setLocalDescription(await at.pc.createAnswer());
       alive(at);
       at.step = 'gather';
@@ -205,6 +230,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
       at.code = answer;
       if (state === 'joining') {
         at.step = 'answer';
+        at.until = Date.now() + T.wait;
         timer(at, 'wait', T.wait, () => fail(at, 'answer', netError('timeout', PEER_MESSAGES.wait, { step: 'answer' })));
       }
       return answer;
@@ -222,12 +248,14 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
     matchAnswer(ans, at.id);                                      // falsche Einladung: der Versuch bleibt gültig
     at.answered = true;
     untime(at, 'invite');
+    at.until = null;
     at.step = 'ice';
     set('connecting');
     timer(at, 'connect', T.connect, () => fail(at, at.step, null));
     const done = new Promise((res, rej) => at.waiters.push({ res, rej }));
     try {
       await at.pc.setRemoteDescription({ type: 'answer', sdp: ans.sdp });
+      if (a === at) feed(at, ans.sdp);
     } catch {
       fail(at, 'ice', netError('bad_answer', PEER_MESSAGES.badAnswer, { step: 'ice' }));
     }
@@ -273,7 +301,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
     createInvite, join, acceptAnswer, send, close, drain,
     get state() { return state; },
     get failure() { return failure; },
-    get info() { return { state, role: a?.role ?? null, id: a?.id ?? null, code: a?.code ?? '', step: a?.step ?? null, failure }; },
+    get info() { return { state, role: a?.role ?? null, id: a?.id ?? null, code: a?.code ?? '', until: a?.until ?? null, step: a?.step ?? null, failure }; },
     watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
   };
 }

@@ -3,6 +3,7 @@
 // mountLobby(root, { peer, role, onConnected, onBack, notice }) → dispose
 //   role 'host': Einladung erzeugen (sofort beim Öffnen), Code zeigen, kopieren oder teilen, Antwortcode einfügen, verbinden.
 //   role 'guest': Einladungscode einfügen, Antwortcode zeigen, kopieren oder teilen, auf die Gastgeberin warten.
+//   Unter dem eigenen Code steht die Restzeit (data-until), solange er gilt.
 //   onConnected(peer) sobald beide Kanäle offen sind. onBack() führt zurück ins Startmenü. dispose() lässt den Peer offen.
 // Zusätze (im Übergabebericht genannt):
 //   notice = Grund aus sync.onPause ({ reason, update, … }) oder { message } – die Lobby öffnet dann mit dieser Meldung samt
@@ -107,9 +108,18 @@ const STATUS = {
     waiting: 'Wartet auf die Gastgeberin. Schick ihr den Antwortcode – sie fügt ihn bei sich ein.',
   },
   connecting: 'Verbindet …',
+  slow: 'Das dauert länger als sonst. Lasst Glimmertal auf beiden Geräten offen und sichtbar.',
   open: 'Verbunden.',
   error: 'Nicht verbunden.',
 };
+
+/** So lange heißt der Aufbau „Verbindet …“, danach sagt der Status, was hilft (Millisekunden). */
+const SLOW = 15000;
+/** Restzeit eines Codes in Worten. */
+function leftText(ms) {
+  const min = Math.floor((ms - 1) / 60000);
+  return min < 1 ? 'Gilt noch weniger als eine Minute.' : `Gilt noch ${min === 1 ? 'eine Minute' : `${min} Minuten`}.`;
+}
 
 export function mountLobby(root, { peer, role = 'host', onConnected = null, onBack = null, notice = null } = {}) {
   if (role !== 'host' && role !== 'guest') throw new TypeError(`Rolle: host oder guest, nicht ${role}`);
@@ -118,6 +128,7 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
   let view = 'idle';
   let tries = 0;
   let wasOpen = false;
+  let since = 0;                                 // Beginn des laufenden Verbindungsaufbaus
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!gone) fn(); }, ms); timers.add(t); };
   const call = (fn, ...args) => { try { fn?.(...args); } catch (err) { console.error('[glimmer/lobby]', err); } };
@@ -175,13 +186,14 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
 
   const inviteArea = field('invite', host, host ? 'Einladungscode' : 'Einladungscode einfügen');
   const answerArea = field('answer', !host, host ? 'Antwortcode einfügen' : 'Antwortcode');
+  const until = h('small', { hidden: true, dataset: { until: '' } });
   let step1;
   let step2;
   let goBtn;
   if (host) {
     goBtn = button('connect', 'Verbinden', () => connect(), 'main');
     const pasteBtn = button('paste', 'Einfügen', () => paste(answerArea, connect, pasteBtn));
-    step1 = h('section.glim-lobby-step', h('label', '1 · Einladungscode an deine Mitspielerin schicken'), inviteArea, codeRow(inviteArea),
+    step1 = h('section.glim-lobby-step', h('label', '1 · Einladungscode an deine Mitspielerin schicken'), inviteArea, codeRow(inviteArea), until,
       h('small', 'Per Messenger, Mail oder wie ihr mögt. Der Code gilt nur für diese eine Verbindung.'));
     step2 = h('section.glim-lobby-step', h('label', '2 · Antwortcode hier einfügen'), answerArea, h('div.glim-lobby-row', pasteBtn, goBtn));
     autoGo(answerArea, connect);
@@ -189,7 +201,9 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
     goBtn = button('join', 'Beitreten', () => joinNow(), 'main');
     const pasteBtn = button('paste', 'Einfügen', () => paste(inviteArea, joinNow, pasteBtn));
     step1 = h('section.glim-lobby-step', h('label', '1 · Einladungscode der Gastgeberin einfügen'), inviteArea, h('div.glim-lobby-row', pasteBtn, goBtn));
-    step2 = h('section.glim-lobby-step', { hidden: true }, h('label', '2 · Antwortcode an die Gastgeberin zurückschicken'), answerArea, codeRow(answerArea));
+    step2 = h('section.glim-lobby-step', { hidden: true }, h('label', '2 · Antwortcode an die Gastgeberin zurückschicken'), answerArea, codeRow(answerArea), until,
+      h('small', 'Hat die Gastgeberin dir inzwischen eine neue Einladung geschickt?'),
+      h('div.glim-lobby-row', button('again', 'Neuen Code einfügen', () => fresh())));
     autoGo(inviteArea, joinNow);
   }
   const el = h('div.glim-lobby', { dataset: { view: 'lobby', role, state: 'idle' } },
@@ -200,8 +214,17 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
       status, alert, step1, step2));
   root.append(el);
 
+  /** Restzeit unter dem eigenen Code und der Hinweis bei langem Aufbau, einmal je Sekunde. */
+  function tick() {
+    const end = view === 'waiting' ? peer.info?.until : null;
+    until.hidden = !end;
+    until.textContent = end ? leftText(end - Date.now()) : '';
+    if (view === 'connecting' && Date.now() - since >= SLOW && statusText.textContent !== STATUS.slow) statusText.textContent = STATUS.slow;
+  }
+  const clock = setInterval(tick, 1000);
   function show(next) {
     view = next;
+    since = next === 'connecting' ? since || Date.now() : 0;
     el.dataset.state = next;
     statusText.textContent = (STATUS[role][next]) || STATUS[next] || '';
     const busy = next === 'connecting' || next === 'open' || next === 'preparing';
@@ -211,6 +234,7 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
     if (next === 'error') { inviteArea.value = host ? '' : inviteArea.value; answerArea.value = ''; }
     step1.hidden = next === 'error';
     step2.hidden = next === 'error' || (!host && !answerArea.value);
+    tick();
   }
   // kind: 'code' (falscher Code, Versuch läuft weiter) · 'failure' (Versuch beendet) · 'notice' (Grund aus dem Abgleich)
   let alertKind = null;
@@ -320,6 +344,7 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
     if (gone) return;
     gone = true;
     unwatch();
+    clearInterval(clock);
     for (const t of timers) clearTimeout(t);
     timers.clear();
     el.remove();
