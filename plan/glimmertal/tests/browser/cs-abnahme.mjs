@@ -502,11 +502,25 @@ const S = {
     const all = allScenes().map((s) => s.id), names = new Map(allScenes().map((s) => [s.id, s.name]));
     const listed = await H.both(pair, async (p) => { await openJournal(p, 'scenes'); const keys = await p.page.evaluate((w) => [...document.querySelectorAll(`${w} [data-view="scenes"] [data-key^="scene-"]`)].map((e) => [e.dataset.key.slice(6), e.textContent]), WIN); await command(p, 'close').click(); return keys; });
     check('das Tagebuch führt alle Szenen mit Namen', listed.every((l) => l.length === all.length && l.every(([id, text]) => text.includes(names.get(id)))), `${listed.map((l) => l.length)} von ${all.length}`);
+    // Der Morgen kommt mitten im Wiedersehen: Die Karte nimmt jede Taste an sich und darf deshalb erst nach der Szene erscheinen.
+    const long = byId.get('spiegelsee.nachricht'), card = '[data-glim-summary]', tomorrow = (await H.dbg(host, (d) => d.time().day)) + 1;
+    await book(A);
+    await command(A, `scene-${long.id}`).click();
+    await H.plays(A, long.id);
+    const [, held] = await Promise.all([
+      H.dbg(host, async (d, day) => { const { clockFor, dayLengthOf } = await import(new URL('assets/js/os/store/apps/glimmer/sim/clock.js', document.baseURI).href); d.setClock(clockFor(dayLengthOf(d.records())).tickAt(day, 6, 0)); }, tomorrow),
+      H.until(A, (d, day) => d.records().ledger.main?.day === day && !document.querySelector('[data-glim-summary]') && d.film().live?.id, tomorrow, 10000)]);
+    await H.agree(A, (await H.film(A)).live.beat, 'Space');
+    check('Morgen während des Wiedersehens: keine unsichtbare Karte, „Weiter“ gehört der Szene', held === long.id, J(held));
+    await H.through([A], long, { together: false });
+    await H.over(A);
+    check('Morgen während des Wiedersehens: die Karte kommt nach der Szene', await node(A, card).waitFor({ timeout: 5000 }).then(() => true, () => false));
+    await H.both(pair, dismiss);
     const before = J((await records(A)).story), seenBefore = J((await records(A)).sceneSeen), done = [], bad = [];
     await H.both(pair, async (p) => {
       for (const [i, id] of all.entries()) {
         if (i % 2 !== (p === A ? 0 : 1)) continue;
-        await openJournal(p, 'scenes');
+        await book(p);
         await command(p, `scene-${id}`).click();
         const l = await H.plays(p, id);
         if (!l?.view) { bad.push(`${id}: beginnt nicht`); continue; }
@@ -520,6 +534,19 @@ const S = {
     check('Wiedersehen ändert weder Geschichte noch Gedächtnis', J((await records(A)).story) === before && J((await records(A)).sceneSeen) === seenBefore);
   },
 };
+/** Morgenkarte wegklicken: Sie nimmt die erste Taste an sich, auch das J für das Tagebuch. */
+async function dismiss(p) {
+  const button = node(p, '[data-glim-summary] [data-act="close"]');
+  if (await button.isVisible().catch(() => false)) await button.click({ timeout: 5000 }).catch(() => {});
+}
+/** Tagebuch bei den Szenen aufschlagen, auch wenn genau jetzt der Morgen kommt. */
+async function book(p) {
+  for (let i = 0; i < 3; i++) {
+    await dismiss(p);
+    if (await openJournal(p, 'scenes').then(() => true, () => false)) return;
+  }
+  await openJournal(p, 'scenes');
+}
 /** Friedliche Frage, die nicht in der Szene gestellt wird: im Tagebuch, beide gleich. */
 async function riddle(chapter, stepId, answer) {
   if ((await records(A)).story[chapter].step !== stepId) return;

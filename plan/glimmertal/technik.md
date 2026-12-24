@@ -1155,6 +1155,7 @@ mountHud       zusätzlich setEnergy({ value, max } oder null) · setCoins(n ode
                setDate({ season, dayOfSeason, year, weather } oder null)       neben der Uhr, mit Namen und Zeichen
                setHint({ text, control: 'use' | 'break' | 'place' } oder null) kurzer Hinweis am Fadenkreuz: was die Taste jetzt tut
                showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note? }) → schließt sich selbst oder auf Eingabe
+               summaryOpen() → boolean                                         Die Karte nimmt jede Taste an sich. Läuft eine Szene, zeigt play.js sie erst danach.
                setRest({ self, other } oder null)                              Ruhe-Anzeige: „Gute Nacht“, wer schon liegt, Aufstehen
 ui/panels.js [U]
   mountPanels(root, { blocks, onAct(kind, payload), onClose }) → { openCraft(data), openCrate(data), update(data), close(), isOpen(), dispose }

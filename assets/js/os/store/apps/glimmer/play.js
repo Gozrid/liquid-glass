@@ -267,6 +267,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let shadowProps = null;
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
   let stopAsked = false;          // rest.stop ist unterwegs
+  let cardShown = null, cardAfter = null;   // zuletzt gezeigte Morgenkarte · Karte, die auf das Ende einer Szene wartet
   let morningEnergy = null;       // Kraft der eigenen Figur direkt nach dem Wecken (für die Morgenkarte)
   let stepClock = 0;
   let waterSound = 0;
@@ -600,13 +601,20 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const woke = morningEnergy ?? energy?.value ?? null;
     const note = woke === null ? null : woke <= MORNING.empty ? 'exhausted' : woke <= MORNING.awake ? 'awake' : woke <= MORNING.late ? 'late' : null;
     morningEnergy = null;
-    hud.showSummary({
+    showMorning({
       day: l.day, date, weather: date.weather, earned: l.earned || 0,
       sold: Object.keys(l.sold || {}).sort().map((itemId) => ({ itemId, n: l.sold[itemId] })),
       energy: energy ? { value: energy.value, max: energy.max } : null,
       ...(note ? { note } : {}),
     });
-    if (l.earned > 0) sounds.play('coins');
+  }
+  /** Die Karte nimmt jede Taste an sich. Unter einer Szene wäre sie unsichtbar, deshalb kommt sie erst danach. */
+  function showMorning(card) {
+    if (player.busy()) { cardAfter = card; return; }
+    cardAfter = null;
+    cardShown = card;
+    hud.showSummary(card);
+    if (card.earned > 0) sounds.play('coins');
   }
   /** „Aufstehen“ im HUD und jede Bewegung im Liegen: die Ruhe beenden, einmal fragen genügt. */
   function wakeUp() {
@@ -1043,8 +1051,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         const mine = figureOf(id, { actors: figuresNow(), actorId });
         return GUARDIANS[id] ? { guardian: GUARDIANS[id] } : { look: mine ? rec.look[mine] : personDef(id)?.look };
       },
-      onBegin() { closeViews(); calm(); offInput?.release(); if (ownThread()) request('thread.release', {}); },
-      onEnd() { hudKey.scene = ''; stepClock = 0; lastOwn = null; sceneCheck = 0; },
+      onBegin() { closeViews(); if (hud.summaryOpen()) { cardAfter = cardShown; hud.showSummary(null); } calm(); offInput?.release(); if (ownThread()) request('thread.release', {}); },
+      onEnd() { hudKey.scene = ''; stepClock = 0; lastOwn = null; sceneCheck = 0; if (cardAfter) showMorning(cardAfter); },
       notify: (text) => hud.setStatus(text),
     },
   });

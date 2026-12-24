@@ -4,7 +4,7 @@
 // mountHud(root, { blocks, onSlot?, onWake?, onJournal?, onFreeform?, items? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
 //                                          setClock(uhr | null), setMode({ suggest }), setSave(state), setStep(view | null),
 //                                          setEnergy(e | null), setCoins(n | null), setDate(d | null), setHint(hint | null),
-//                                          showSummary(morgen | null) → close, setRest(ruhe | null), dispose }
+//                                          showSummary(morgen | null) → close, summaryOpen() → boolean, setRest(ruhe | null), dispose }
 //   blocks  = Blocktabelle { list, index } (8.2); Farbfelder aus blocks.list[n].color
 //   slots   = [{ blockId, count } | null …] höchstens 9, active = Platz 0…8; count: null = unbegrenzt (Baumeister), ohne Zahl.
 //             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0.
@@ -1392,6 +1392,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (!m || typeof m !== 'object') { closeSummary(); return () => {}; }
       return openSummary(m);
     },
+    summaryOpen: () => !!summary,
     // 7K · Mut und Fallen
     setCourage(c) {
       if (gone) return;
