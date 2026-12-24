@@ -636,8 +636,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /** Eine Revision dieses Geräts: Spiegel nachführen, Journal benachrichtigen. */
   function record(delta, kind = null) {
+    const idle = !rec.scene.main;
     absorb(delta);
-    if (rec.scene.main) placeActors(delta);
+    // Beginnt eine Szene gleich nach einem Ortswechsel (Ballonfahrt), kennt kein Schritt mehr den neuen Platz: alle Figuren aus dem Stand
+    if (rec.scene.main) placeActors(idle ? actorsOf(sim.readState()) : delta);
     sceneCheck = 0;
     if (delta.cause === 'sys.day') morningEnergy = rec.energy[actorId]?.value ?? null;
     chime(delta, kind);
@@ -1063,6 +1065,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (off) request('scene.sync', { off: true }); else request('scene.start', { sceneId: id, who });
     if (lastResult && !lastResult.accepted) sceneCheck = frames + 60;
   }
+  const actorsOf = (state) => ({ records: Object.entries(state.actors).map(([id, value]) => ({ collection: 'actors', id, value })) });
   /** Ortswechsel bei stehender Uhr: Ohne Schritt und ohne pose kommt der neue Platz nur mit der Revision. */
   function placeActors(delta) {
     const moved = (delta.records || []).filter((r) => r.collection === 'actors' && r.value && cur[r.id]);
@@ -1539,7 +1542,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       hud.setPending(false);
       loadRecords(state);
       if (host) resumeDue = !!rec.scene.main;                  // die Gegenstelle ist zurück: beide beginnen den Abschnitt gemeinsam
-      if (rec.scene.main) placeActors({ records: Object.entries(state.actors).map(([id, value]) => ({ collection: 'actors', id, value })) });
+      if (rec.scene.main) placeActors(actorsOf(state));
       valley.update(rec);                                    // 7M
       litKey = '';
       paintSlots();

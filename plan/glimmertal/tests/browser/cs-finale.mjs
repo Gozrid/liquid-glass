@@ -135,8 +135,16 @@ await section('ansehen', async () => {
   await aimCell(B, floor);
   await B.page.keyboard.press('KeyQ');
   await watch('finale.ballonfahrt');
+  // Je Bild: Steht eine Figur nach der Ankunft noch im Tal, blitzt es kurz auf
+  await H.both(pair, (p) => H.dbg(p, (d) => {
+    window.__tal = 0;
+    const f = () => { const { live, main } = d.film(); if (!live && !main && d.me().pos[1] < 40) window.__tal += 1; if (window.__tal !== null) requestAnimationFrame(f); };
+    f();
+  }));
   await watch('himmelsinseln.ankunft');
   await free('Nach der Ballonfahrt');
+  const flash = await H.both(pair, (p) => p.page.evaluate(() => { const n = window.__tal; window.__tal = null; return n; }));
+  t.check('Nach der Ankunft stehen beide sofort auf den Inseln', flash.every((n) => n === 0), `${flash} Bilder im Tal`);
   await shot(A, 'ansehen-1-inseln');
   await quiet('Auf den Inseln');
   await harps();
