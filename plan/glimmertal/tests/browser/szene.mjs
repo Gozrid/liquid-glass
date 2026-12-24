@@ -52,7 +52,7 @@ try {
       else {
         const res = await H.through(pair, scene, { cam, check, formats: ['tablet', 'quer'] });
         check('beide sehen dieselben Abschnitte', JSON.stringify(res.beats.A) === JSON.stringify(res.beats.B), JSON.stringify(res.beats));
-        if (scene.beats.some((b) => b.choice)) check('Entscheidung kam vor', res.answered);
+        if (scene.beats.some((b) => b.choice && !(args.includes('--gefahren') && b.when?.peaceful))) check('Entscheidung kam vor', res.answered);
         check('Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei', !res.hidden.length, res.hidden.join(' · '));
         for (const w of res.warnings) t.note(`Hinweis: ${w}`);
       }

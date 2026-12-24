@@ -1,0 +1,8 @@
+OK   Store-Welt startet für beide in der Bruchlandung
+OK   Karte zeigt den Startstein und Gast liest die Wahl der ersten Figur
+FAIL Lauf ohne Abbruch — locator.click: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('.win[data-app="glimmer"] [data-view="village"]:not([hidden]) [data-key^="village.quest.accept:"]')
+
+Konsole: nichts Unerwartetes
+== 2 bestanden, 1 fehlgeschlagen

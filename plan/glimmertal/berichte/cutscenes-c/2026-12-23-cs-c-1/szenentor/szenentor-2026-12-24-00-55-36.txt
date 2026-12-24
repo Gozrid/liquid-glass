@@ -1,0 +1,83 @@
+OK   altwald.stille · beginnt auf beiden Geräten von selbst — ""
+OK   altwald.stille · HUD ist ausgeblendet
+OK   altwald.stille · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   altwald.stille · beide sehen dieselben Abschnitte — {"A":[0,1,2,3],"B":[0,1,2,3]}
+OK   altwald.stille · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   altwald.stille · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"gespielt"}}
+OK   altwald.stille · beide kommen ins Spiel zurück
+OK   altwald.stille · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   altwald.stille · Kapitel läuft weiter: beide zeigen denselben Schritt — bruecke
+OK   altwald.stille · beide Geräte tragen denselben Stand
+OK   altwald.stille · Wiedersehen: beginnt aus dem Tagebuch
+OK   altwald.stille · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   altwald.stille · Wiedersehen: endet und ändert nichts
+OK   altwald.stille · beginnt ein zweites Mal für das Überspringen
+OK   altwald.stille · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   altwald.stille · Überspringen: lässt sich zurücknehmen
+OK   altwald.stille · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   altwald.stille · am Ende tragen beide denselben Stand
+     altwald.stille: 43 s, 16 Bilder, Bögen in .lokal/szenen/2026-12-24-00-55-36/altwald.stille
+OK   altwald.bruecke · beginnt auf beiden Geräten von selbst — ""
+OK   altwald.bruecke · HUD ist ausgeblendet
+OK   altwald.bruecke · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   altwald.bruecke · beide sehen dieselben Abschnitte — {"A":[0,1,2,3],"B":[0,1,2,3]}
+OK   altwald.bruecke · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   altwald.bruecke · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36961,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"gespielt"}}
+OK   altwald.bruecke · beide kommen ins Spiel zurück
+OK   altwald.bruecke · Uhr läuft wieder, HUD ist da — 36991,36991 → 37009,37009
+OK   altwald.bruecke · Kapitel läuft weiter: beide zeigen denselben Schritt — schrein
+OK   altwald.bruecke · beide Geräte tragen denselben Stand
+OK   altwald.bruecke · Wiedersehen: beginnt aus dem Tagebuch
+OK   altwald.bruecke · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   altwald.bruecke · Wiedersehen: endet und ändert nichts
+OK   altwald.bruecke · beginnt ein zweites Mal für das Überspringen
+OK   altwald.bruecke · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   altwald.bruecke · Überspringen: lässt sich zurücknehmen
+OK   altwald.bruecke · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   altwald.bruecke · am Ende tragen beide denselben Stand
+     altwald.bruecke: 42 s, 16 Bilder, Bögen in .lokal/szenen/2026-12-24-00-55-36/altwald.bruecke
+OK   altwald.erwachen · beginnt auf beiden Geräten von selbst — ""
+OK   altwald.erwachen · HUD ist ausgeblendet
+OK   altwald.erwachen · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   altwald.erwachen · beide sehen dieselben Abschnitte — {"A":[0,1,2,3,4,5,6,7,9],"B":[0,1,2,3,4,5,6,7,9]}
+OK   altwald.erwachen · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   altwald.erwachen · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36961,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"gespielt"}}
+OK   altwald.erwachen · beide kommen ins Spiel zurück
+OK   altwald.erwachen · Uhr läuft wieder, HUD ist da — 36991,36991 → 37009,37009
+OK   altwald.erwachen · Kapitel läuft weiter: beide zeigen denselben Schritt — waechter
+OK   altwald.erwachen · beide Geräte tragen denselben Stand
+OK   altwald.erwachen · Wiedersehen: beginnt aus dem Tagebuch
+OK   altwald.erwachen · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   altwald.erwachen · Wiedersehen: endet und ändert nichts
+OK   altwald.erwachen · beginnt ein zweites Mal für das Überspringen
+OK   altwald.erwachen · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   altwald.erwachen · Überspringen: lässt sich zurücknehmen
+OK   altwald.erwachen · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   altwald.erwachen · am Ende tragen beide denselben Stand
+     altwald.erwachen: 80 s, 36 Bilder, Bögen in .lokal/szenen/2026-12-24-00-55-36/altwald.erwachen
+OK   altwald.vogelrufe · beginnt auf beiden Geräten von selbst — ""
+OK   altwald.vogelrufe · HUD ist ausgeblendet
+OK   altwald.vogelrufe · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   altwald.vogelrufe · beide sehen dieselben Abschnitte — {"A":[0,2,3,4,5,6,7,8],"B":[0,2,3,4,5,6,7,8]}
+OK   altwald.vogelrufe · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   altwald.vogelrufe · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"gespielt"}}
+OK   altwald.vogelrufe · beide kommen ins Spiel zurück
+OK   altwald.vogelrufe · Uhr läuft wieder, HUD ist da — 36991,36991 → 37009,37009
+OK   altwald.vogelrufe · Kapitel läuft weiter: beide zeigen denselben Schritt — gabe
+OK   altwald.vogelrufe · beide Geräte tragen denselben Stand
+OK   altwald.vogelrufe · Wiedersehen: beginnt aus dem Tagebuch
+OK   altwald.vogelrufe · Wiedersehen: Gesicht der sprechenden Figur bleibt frei
+OK   altwald.vogelrufe · Wiedersehen: endet und ändert nichts
+OK   altwald.vogelrufe · beginnt ein zweites Mal für das Überspringen
+OK   altwald.vogelrufe · Überspringen: eine Stimme reicht nicht, die andere erfährt davon — Ada möchte überspringen
+OK   altwald.vogelrufe · Überspringen: lässt sich zurücknehmen
+OK   altwald.vogelrufe · Überspringen: beide sind zurück im Spiel — uebersprungen
+OK   altwald.vogelrufe · am Ende tragen beide denselben Stand
+     altwald.vogelrufe: 78 s, 32 Bilder, Bögen in .lokal/szenen/2026-12-24-00-55-36/altwald.vogelrufe
+Konsole: nichts Unerwartetes
+== 72 bestanden, 0 fehlgeschlagen
+     Dauer 249 s

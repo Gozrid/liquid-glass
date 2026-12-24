@@ -6,6 +6,7 @@
 //              beim Hinein- und Hinausgleiten }
 //   view(id) → boolean      Wiedersehen: nur auf diesem Gerät, ohne Datensätze
 //   busy() · halted()       läuft etwas · steht deshalb die Spieluhr (nur gemeinsame Szenen)
+//   closing()               die gemeinsame Szene ist vorbei, ihre Blende deckt noch: Was danach das Bild füllt (Abspann), öffnet sich hier, ohne dass das Spiel aufblitzt
 //   next() · skip() · choose(antwort)         Bedienung (ui/scene.js)
 //   stop()                  bricht ein Wiedersehen ab · debug() → Stand für Prüfungen · dispose() }
 //
@@ -123,7 +124,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     const st = l.state, own = stage.own()?.eye ?? null;
     const soft = !hard && st && st.fade.black < 0.05 && !calm.matches && (l.scene.end ? l.scene.end === 'weich' : close2(st) && (!own || dist(own, st.camera.eye) < 16) && st.sky === null && st.weather === null);
     l.wait = 0;
-    if (soft) { l.phase = 'zurueck'; l.k = 1; } else { l.phase = 'raus'; l.goal = 1; }
+    if (soft) { l.phase = 'zurueck'; l.k = 1; } else { l.phase = 'raus'; l.goal = 1; l.black = Math.max(l.black, st?.fade.black ?? 0); }      // schließt an die Blende der Szene an
   }
   function done(l) {
     stage.overlay(null);
@@ -301,6 +302,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
   return {
     frame,
     busy: () => !!live,
+    closing: () => !!live && !live.view && !links.main() && (live.phase === 'heim' || live.phase === 'auf'),
     halted: () => !!links.main() || (!!live && !live.view),
     view(id) {
       const scene = byId.get(id);
