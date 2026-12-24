@@ -107,6 +107,9 @@ const firstActor = (checkpoint) => Object.values(checkpoint.actors).sort((a, b) 
 /** Lautstärkestufen im Spielmenü. */
 const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, label: 'leise' }, { value: 0.5, label: 'mittel' }, { value: 0.8, label: 'laut' }]);
 
+/** Sichtweiten im Spielmenü, in Teilstücken. */
+const VIEW_STEPS = Object.freeze([{ value: 4, label: 'nah' }, { value: 5, label: 'mittel' }, { value: 6, label: 'weit' }]);
+
 function panel(over, { title, text, buttons = [] }) {
   const el = h('div.glim-panel', { dataset: { view: 'panel' } }, h('div.glim-panel-box',
     h('h2', title), text ? h('p', text) : null,
@@ -748,6 +751,11 @@ export function createSession({ win, root, args = {} }) {
       const next = VOLUME_STEPS[(VOLUME_STEPS.indexOf(now) + 1) % VOLUME_STEPS.length];
       return { id, label: `${name}: ${now.label}`, run: () => { net?.play?.audio({ [id]: next.value }); closeMenu(); gameMenu(id); } };
     };
+    // Sichtweite je Gerät: ein Druck stellt die nächste Stufe, nach „weit“ folgt „nah“
+    const range = () => {
+      const i = VIEW_STEPS.findIndex((s) => s.value === net.play.view());
+      return { id: 'view', label: `Sichtweite: ${VIEW_STEPS[i].label}`, run: () => { net?.play?.view(VIEW_STEPS[(i + 1) % VIEW_STEPS.length].value); closeMenu(); gameMenu('view'); } };
+    };
     off = panel(over, {
       title: worldName(net.store.peek?.() || null),
       text: 'Die Welt läuft weiter, solange ihr verbunden seid.',
@@ -756,6 +764,7 @@ export function createSession({ win, root, args = {} }) {
         { id: 'save', label: 'Gemeinsam sichern', run: () => { closeMenu(); askSave(); } },
         { id: 'avatar', label: 'Figur gestalten', run: () => { closeMenu(); net?.play?.openAvatar(); } },
         ...(audio ? [volume('sound', 'Klang'), volume('music', 'Musik'), volume('voice', 'Stimmen')] : []),
+        ...(net.play ? [range()] : []),
         ...(screen.supported ? [{ id: 'fullscreen', label: screen.label, run: () => { screen.toggle(); closeMenu(); } }] : []),
         { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
       ],

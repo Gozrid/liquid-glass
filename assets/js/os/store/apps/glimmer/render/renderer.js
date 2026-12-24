@@ -1,6 +1,6 @@
 // renderer.js — Glimmertal: WebGL-2-Kontext, Puffer, Zeichenfolge, Aufräumen. Eigentümer: Darstellung (R).
 //
-// createRenderer(canvas, { blocks, … }) → { submitChunk, dropChunk, draw, capture, resize, stats, dispose, mode, meshOf, lightAt }
+// createRenderer(canvas, { blocks, … }) → { submitChunk, dropChunk, draw, capture, resize, setFog, stats, dispose, mode, meshOf, lightAt }
 //   (technik.md 8.5 und 9.4)
 //   submitChunk(input)    input = world.meshInput(chunkPos, jobId). Der Renderer kopiert die Felder; die Welt behält ihre Daten.
 //                         Je Teilstück gilt nur die zuletzt eingereichte Auftragsnummer: ein wartender Auftrag wird ersetzt,
@@ -52,6 +52,7 @@
 //                         bleibt). Ein Kontextverlust und dispose() lehnen offene Aufnahmen ab, ohne Kontext lehnt capture gleich ab.
 //   lightAt(x, y, z) → { sky, local } (0–15) aus dem zuletzt eingereichten Lichtfeld; ohne Teilstück { sky: 15, local: 0 }
 //   resize(width, height, dpr = 1)   CSS-Größe und Pixeldichte → Größe der Zeichenfläche
+//   setFog(far)           Sichtweite in Blöcken ab dem nächsten Bild (Vorgabe: Option fogFar)
 //   stats() → { chunks, pendingJobs, triangles, frameMs, mode, queued, inFlight, discarded, meshed, gpu: { buffers, vaos,
 //               textures, programs }, gpuBytes, cpuBytes, contextLosses, disposed, water: { chunks, meshes, cells, quads },
 //               props, particles, weather, underwater }
@@ -61,7 +62,7 @@
 // Optionen: createWorker() → Worker-ähnliches Objekt (postMessage, terminate, onmessage, onerror) – Vorgabe ist der Modul-Worker
 //   mesh-worker.js; wirft der Aufruf, rechnet der Hauptfaden. maxInFlight (4) Aufträge liegen gleichzeitig beim Worker.
 //   workerTimeout (2000 ms) bis zur ersten Antwort, sonst Hauptfaden. Danach gilt workerSilence (5000 ms): Schweigt der Worker so
-//   lange zu einem offenen Auftrag und sind seitdem 60 Bilder gezeichnet, übernimmt ebenfalls der Hauptfaden. fogFar (112) Sichtweite in Blöcken, minLight (0,16),
+//   lange zu einem offenen Auftrag und sind seitdem 60 Bilder gezeichnet, übernimmt ebenfalls der Hauptfaden. fogFar (112) Sichtweite in Blöcken, später setFog, minLight (0,16),
 //   mainBudgetMs (6) Rechenzeit je Takt im Hauptfaden. onContext(zustand) meldet 'lost', 'restored' und 'failed' (der Neuaufbau
 //   nach der Rückkehr ist gescheitert, es bleibt beim leeren Bild).
 // Kontextverlust: die gepackten Netze bleiben im Hauptspeicher und werden nach der Wiederherstellung neu hochgeladen.
@@ -1104,6 +1105,7 @@ export function createRenderer(canvas, {
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = Math.max(1, Math.round(height * dpr));
     },
+    setFog(far) { if (far > 0) fogFar = far; },
     stats() {
       let meshes = 0;
       for (const c of chunks.values()) if (c.cpu) meshes += 1;

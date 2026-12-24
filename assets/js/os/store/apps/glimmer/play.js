@@ -12,6 +12,7 @@
 //   notify(text)                            kurze Meldung im HUD
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
 //   audio({ sound?, music?, voice? }) → { sound, music, voice }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
+//   view(n?) → 4 | 5 | 6                    Sichtweite in Teilstücken lesen oder stellen, je Gerät gemerkt
 //   closeViews() → boolean                  schließt Rad, Inventar und Figuren-Editor; true, wenn etwas offen war
 //   debug                                   Prüfhaken, siehe unten
 //   dispose()
@@ -35,7 +36,7 @@
 // (sim/water.js) und meldet ihm jede Blockänderung. `use` wirkt nach dem Ziel (hof.js), das HUD nennt vorab, was die Taste
 // tut. Kiste und Stationen öffnen Tafeln (ui/panels.js), jede bestätigte Revision spielt ihren Klang (audio/).
 
-import { store as prefs } from '../../../../core/util.js';
+import { coarse, store as prefs } from '../../../../core/util.js';
 import { blockTable, WORLD, startBar, CHAPTERS, STORY_CHAPTERS, chapterOf } from './content/catalog.js';
 import { HOF_PATCHES } from './content/places/weidenhang.js';
 import { CHEST_BLOCK } from './content/blocks.js';
@@ -136,6 +137,10 @@ const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', '
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
 const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5, voice: 0.8 });
+const VIEW_KEY = 'glimmer.view';        // Sichtweite, je Gerät gemerkt
+const VIEWS = Object.freeze([4, 5, 6]);
+/** Vorgabe ohne eigene Wahl: Handys (grober Zeiger, kurze Bildschirmseite) vier Teilstücke, alles andere sechs. */
+const viewOf = (saved) => (VIEWS.includes(saved) ? saved : coarse.matches && Math.min(screen.width, screen.height) < 600 ? 4 : 6);
 const SCENES_KEY = 'glimmer.scenes';    // 'aus' bei der Gastgeberin: Szenen beginnen nicht von selbst (Prüfungen des übrigen Spiels)
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
@@ -220,7 +225,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
 
   // ---------- Fläche ----------
-  const stage = createStage({ root, blocks, world, converge: true, dataset: { view: 'play', role }, onContext });
+  let sightRange = viewOf(prefs.get(VIEW_KEY, null));
+  const stage = createStage({ root, blocks, world, view: sightRange, converge: true, dataset: { view: 'play', role }, onContext });
   const { el, camera } = stage;
   const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n), onWake: () => wakeUp(), onJournal: hasStory ? () => openJournal() : null,
     onFreeform: (e) => onFreeform(e), onHome: () => wakeHome() });
@@ -1581,6 +1587,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         wake();
       }
       return { ...volume };
+    },
+    /** Sichtweite in Teilstücken (4, 5, 6), je Gerät gemerkt. Ändert nur das Bild. Ohne Angabe: nur lesen. */
+    view(next) {
+      if (VIEWS.includes(next) && !disposed) {
+        sightRange = next;
+        stage.setView(next);
+        prefs.set(VIEW_KEY, next);
+      }
+      return sightRange;
     },
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar,

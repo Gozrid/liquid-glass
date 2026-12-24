@@ -15,6 +15,7 @@
 //   stage.look(pose, dt, (spielkamera) → camera)   Szene (technik.md 17.4): Die Funktion erhält die Kamera des Spiels und liefert
 //                           die fertige { eye, yaw, pitch, fovY }. Die Spielkamera rechnet weiter, damit die Übergabe ruckfrei bleibt.
 //   stage.own() → Spielkamera des letzten Bilds, auch während einer Szene
+//   stage.setView(n)        andere Sichtweite ab dem nächsten Bild: Teilstücke fallen weg oder kommen dazu, der Dunst rückt mit
 //   stage.preload([[x,y,z]…] oder null)   Umgebung dieser Punkte zusätzlich laden und behalten (Schnitt an einen anderen Ort)
 //   stage.ready([x,y,z], radius = 3) → boolean   sind alle Teilstücke im Umkreis (waagerecht, in Teilstücken) gezeichnet?
 //   stage.overlay([[pos, blockId oder null]…] oder null)   Zellen nur im Bild anders zeigen, null am Eintrag: der echte Block.
@@ -30,7 +31,7 @@
 //   stage.capture({ maxWidth }) → Promise<Blob>     PNG des nächsten Bilds ohne HUD
 //   stage.dirty(chunks)     geänderte Teilstücke neu einreichen (Rückgabe von world.applyChanges oder world.setPlaces)
 //   stage.raycast(origin, direction, max)   Blickstrahl gegen diese Welt
-//   stage.stats()           renderer.stats() und { shown, queued }
+//   stage.stats()           renderer.stats() und { shown, queued, view }
 //   stage.dispose()         gibt Renderer, Beobachter und Elemente frei, mehrfach aufrufbar
 //
 // view = Sichtweite in Teilstücken (waagerecht), perFrame = neue Teilstücke je Bild.
@@ -239,6 +240,12 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
       return c;
     },
     own: () => mine,
+    setView(n) {
+      if (disposed || !(n >= 1) || n === view) return;
+      view = Math.floor(n);
+      renderer.setFog((view + 1) * CHUNK);
+      if (centre) retarget(centre);
+    },
     preload(points) {
       if (disposed) return;
       const next = new Map();
@@ -272,7 +279,7 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
       if (disposed) return;
       for (const pos of chunks || []) if (shown.has(key(pos))) submit(pos);
     },
-    stats: () => ({ ...renderer.stats(), mode: renderer.mode(), shown: shown.size, queued: queue.length }),
+    stats: () => ({ ...renderer.stats(), mode: renderer.mode(), shown: shown.size, queued: queue.length, view }),
     dispose() {
       if (disposed) return;
       disposed = true;
