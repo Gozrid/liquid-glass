@@ -1,7 +1,7 @@
 // bilder.mjs — Bilderbögen einer Szene aus der Werkstatt, ohne Partie: schnell genug zum Nachstellen von Kameras. Das Szenentor ersetzt es nicht.
 //
 //   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:<port> GLIMMER_PLAYWRIGHT=<playwright> \
-//     python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/szenen/bilder.mjs <szene>… [--format computer,hoch,quer,tablet]
+//     python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/szenen/bilder.mjs <szene>… [--format computer,hoch,quer,vollquer,tablet]
 //       [--abschnitt 2,3] [--zeit 0.1,0.5,1] [--welt gefahren | <Musterwelt>] [--sicht 1] [--ziel <ordner>] [--gross]
 //
 // Je Szene und Bildformat ein Bogen mit jedem Abschnitt zu den genannten Anteilen seiner Dauer (Vorgabe 0.1, 0.5, 1). Endet mit Pfaden und den
@@ -15,7 +15,7 @@ const wanted = args.filter((a, i) => !a.startsWith('--') && (i === 0 || !args[i 
 const { allScenes } = await import(mod('glimmer/scene/list.js'));
 const ids = wanted.flatMap((a) => (a === 'alle' ? allScenes().map((s) => s.id) : [a]));
 if (!ids.length) { console.error('Welche Szene? Aufruf: bilder.mjs <kennung>… | alle'); process.exit(2); }
-const SIZE = { computer: [1280, 800], tablet: [1180, 820], hoch: [390, 844], quer: [844, 390] };
+const SIZE = { computer: [1280, 800], tablet: [1180, 820], hoch: [390, 844], quer: [832, 220], vollquer: [844, 390] };
 const formats = opt('format', 'computer,hoch,quer,tablet').split(','), parts = opt('zeit', '0.1,0.5,1').split(',').map(Number), only = opt('abschnitt', null)?.split(',').map(Number) ?? null;
 const dir = path.resolve(opt('ziel', path.join(PLAN, '.lokal/bilder'))), big = args.includes('--gross');
 fs.mkdirSync(dir, { recursive: true });
@@ -48,7 +48,7 @@ for (const id of ids) {
         shots.push([`${i} · ${(d * part).toFixed(1)} s`, image]);
       }
     }
-    const width = { computer: 420, tablet: 400, quer: 430, hoch: 200 }[format], cols = Math.min(shots.length, format === 'hoch' ? 9 : Math.max(3, parts.length));
+    const width = { computer: 420, tablet: 400, quer: 430, vollquer: 430, hoch: 200 }[format], cols = Math.min(shots.length, format === 'hoch' ? 9 : Math.max(3, parts.length));
     const ctx = await browser.newContext({ viewport: { width: cols * (width + 8) + 8, height: 400 } }), sheet = await ctx.newPage();
     await sheet.setContent(`<style>body{margin:4px;background:#222;color:#eee;font:13px system-ui}main{display:flex;flex-wrap:wrap;gap:8px}figure{margin:0;width:${width}px}img{width:100%;display:block}</style><main>${shots.map(([t, b]) => `<figure><img src="data:image/jpeg;base64,${b.toString('base64')}">${t}</figure>`).join('')}</main>`);
     const file = path.join(dir, `${id}-${format}.jpg`);

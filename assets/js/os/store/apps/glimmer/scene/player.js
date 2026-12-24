@@ -22,7 +22,7 @@
 
 import { beatHolds, wrongReply } from './format.js';
 import { sceneAt, blockOverlay } from './timeline.js';
-import { inFrame, mixCamera } from './shots.js';
+import { inFrame, mixCamera, roomOf } from './shots.js';
 import { smooth } from './cast.js';
 import { voiceOf } from '../content/voices.js';
 
@@ -39,7 +39,9 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
   const byId = new Map(scenes.map((s) => [s.id, s]));
   const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') ?? { matches: false };
   let live = null, failed = null, dead = false, sentKey = '', sentAt = -1e9, clock = 0, count = 0, last = null;
-  const aspect = () => { const c = stage.el; return Math.max(0.3, c.clientWidth / Math.max(1, c.clientHeight)); };
+  /** Platz für das Bild in Abschnitt i: Auf dem Handy quer steht der Text daneben (scene/shots.js · roomOf). Alle Einstellungen rechnen für den freien Teil. */
+  const room = (l, i) => roomOf({ width: stage.el.clientWidth, height: stage.el.clientHeight, ...ui.insets?.() }, !!l.compiled.beats[i]?.choice);
+  const aspect = (l, i) => room(l, i).aspect;
 
   /** Meldung an die Gastgeberin. Gleiches wiederholt sich erst nach einer kurzen Frist. */
   function tell(kind, payload) {
@@ -51,13 +53,13 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
   // ---------- Anfang ----------
   function begin(scene, { view, main = null, from = 0, black = 0 }) {
     live = { scene, view, run: main?.run ?? 0, from, b: -1, t: 0, phase: 'laden', black, goal: 0, wait: 0, full: false, mine: false, rush: false, over: false, compiled: null, k: 0, glide: false,
-      far: !!main?.far, quiet: scene.agree === false, overlay: '', held: 0, begun: false, state: null, moved: false };
+      far: !!main?.far, quiet: scene.agree === false, overlay: '', held: 0, shift: 0, shot: null, begun: false, state: null, moved: false };
     sentKey = '';
     links.onBegin(scene, view);
     if (view || live.far) { live.phase = 'zu'; live.goal = 1; }
     else {
       live.compiled = links.compile(scene);
-      const st = sceneAt(live.compiled, first(live), 0, { aspect: aspect() });
+      const st = sceneAt(live.compiled, first(live), 0, { aspect: aspect(live, first(live)) });
       const close = close2(st), eye = stage.own()?.eye ?? null;
       const soft = scene.start ? scene.start === 'weich' : close && (!eye || dist(eye, st.camera.eye) < 16);
       live.glide = soft && from === 0 && black === 0 && !calm.matches;
@@ -75,7 +77,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     l.points ??= new Map();
     if (!l.points.has(i)) {
       const out = [], beat = l.compiled.beats[i];
-      if (!beat.off) for (const s of beat.shots) for (const t of [s.begin + 0.001, s.begin + Math.max(0.002, s.span)]) { const { camera } = sceneAt(l.compiled, i, t, { aspect: aspect() }); out.push([camera.eye, 3], [camera.target, 1]); }
+      if (!beat.off) for (const s of beat.shots) for (const t of [s.begin + 0.001, s.begin + Math.max(0.002, s.span)]) { const { camera } = sceneAt(l.compiled, i, t, { aspect: aspect(l, i) }); out.push([camera.eye, 3], [camera.target, 1]); }
       l.points.set(i, out);
     }
     return l.points.get(i);
@@ -192,7 +194,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
         l.begun = true;
         if (first(l) >= l.compiled.beats.length) { if (l.view) leave(l, { hard: true }); else throw new Error('kein Abschnitt gilt in dieser Welt'); return; }
         fetchAhead(l);
-        const st = sceneAt(l.compiled, first(l), 0, { aspect: aspect() });
+        const st = sceneAt(l.compiled, first(l), 0, { aspect: aspect(l, first(l)) });
         stage.overlay(blockOverlay(st));
       }
       const ok = loaded(l, first(l)) || l.wait > PATIENCE;
@@ -244,6 +246,14 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     if (l.phase === 'auf' && l.black <= 0) done(l);
   }
 
+  /** Rückt die Bildmitte neben den Text: mit einem Schnitt sofort, sonst gleitend. */
+  function aside(l, i, dt) {
+    const st = l.state, goal = st.text || st.choice ? room(l, i).shift : 0, cut = l.shot !== st.shot && st.cut;
+    l.shift = cut || calm.matches || Math.abs(goal - l.shift) < 0.002 ? goal : l.shift + (goal - l.shift) * (1 - Math.exp(-dt * 7));
+    l.shot = st.shot;
+    st.camera = { ...st.camera, shift: l.shift };
+  }
+
   function paint(l) {
     const m = l.view ? null : links.main(), mine = m && m.run === l.run ? m : null, other = links.other();
     const playing = l.phase === 'spielt', st = l.state, beat = playing ? l.compiled.beats[l.b] : null;
@@ -263,6 +273,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
       title: playing ? st?.title ?? null : null,
       text: t && { ...t, ...(t.who && !t.unseen ? links.face(t.who) : {}) },
       next: !beat || l.quiet || beat.choice ? null : beat.stop && agreed && !l.view ? 'wartet' : beat.stop ? 'weiter' : null,
+      side: playing ? room(l, l.b).side : null, asks: !!beat?.choice,
       choice, skip: l.quiet || !playing ? null : { mine: !!mine?.skip.includes(links.actorId), theirs: !!mine?.skip.some((id) => id !== links.actorId) }, other,
     });
   }
@@ -271,7 +282,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
   function headOf(st) {
     const f = st?.text?.who && st.figures.find((x) => x.id === st.text.who);
     if (!f?.visible) return null;
-    const at = (part) => inFrame(st.camera, aspect(), [f.pos[0], f.pos[1] + f.height * part, f.pos[2]]), a = at(1), b = at(0.76);
+    const at = (part) => inFrame(st.camera, stage.el.clientWidth / Math.max(1, stage.el.clientHeight), [f.pos[0], f.pos[1] + f.height * part, f.pos[2]]), a = at(1), b = at(0.76);
     return a.depth > 0 ? { x: (a.x + 1) / 2, top: (1 - a.y) / 2, chin: (1 - b.y) / 2 } : null;
   }
 
@@ -288,7 +299,8 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
       if (l.compiled && l.b >= 0 && ['spielt', 'raus', 'zurueck'].includes(l.phase)) {
         const i = Math.min(l.b, l.compiled.beats.length - 1), beat = l.compiled.beats[i];
         if (!beat.off) {
-          l.state = sceneAt(l.compiled, i, l.b >= l.compiled.beats.length ? l.compiled.beats[i].dur : Math.min(l.t, beat.stop && !l.over ? 1e6 : Math.max(beat.dur, l.t)), { aspect: aspect(), full: l.full });
+          l.state = sceneAt(l.compiled, i, l.b >= l.compiled.beats.length ? l.compiled.beats[i].dur : Math.min(l.t, beat.stop && !l.over ? 1e6 : Math.max(beat.dur, l.t)), { aspect: aspect(l, i), full: l.full });
+          aside(l, i, dt);
           const key = l.state.blocks.map((g) => `${g.id}:${g.n}:${g.from}:${g.to}`).join('|');
           if (key !== l.overlay) { l.overlay = key; stage.overlay(blockOverlay(l.state)); }
         }

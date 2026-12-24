@@ -4,9 +4,13 @@
 // mountScene(root, { onNext, onSkip, onChoose(answer), onMenu }) → { set(bild oder null), isOpen(), el, dispose() }
 //   bild = { bars, black, white, quiet?, title: { text, sub, low?  im unteren Drittel, alpha } oder null,
 //            text: { who, name, text, shown, done, look?, guardian? } oder null,
+//            asks?: der Abschnitt hat eine Entscheidung, auch wenn sie noch nicht dasteht, side?: siehe unten,
 //            next: 'weiter' | 'wartet' | null, choice: { options: [{ id, label, mine, theirs }…], note } oder null,
 //            skip: { mine, theirs } oder null, other: Name der anderen oder '' }
 //   quiet  Szene ohne Zustimmung: keine Knöpfe, ein Tippen überspringt sie
+//   side   { text, answers } aus scene/shots.js · roomOf: Handy quer. Text und Knöpfe stehen in Spalten dieser Breite rechts neben dem Bild,
+//          bei einer Entscheidung (asks) der Text links und die Antworten rechts. null: unten
+// insets() → { left, right }   Rand für Kamera und Notch in Pixeln, den roomOf abzieht
 // Bedienung: Tippen, Klicken, Leertaste oder Eingabe: weiter · X: überspringen · 1 bis 4: Entscheidung · Esc: Spielmenü.
 // Solange die Fläche offen ist, sieht input.js keine Taste und keinen Klick. HUD und Touch-Flächen sind ausgeblendet (.glim-in-scene).
 
@@ -64,7 +68,7 @@ style('glimmer-scene', `
   .glim-scene-face { width: 54px; height: 54px; }
   .glim-scene-text { font-size: 16.5px; min-height: 4.35em; }
 }
-@container (max-height: 460px) {
+@container (max-height: 460px) and (max-width: 559.9px) {
   .glim-scene-dock { bottom: calc(6px + var(--sb)); gap: 5px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; width: min(810px, calc(100% - 16px - var(--sl) - var(--sr))); }
   /* Eine Entscheidung steht neben dem Text, damit das Gesicht darüber frei bleibt. Überspringen rückt dafür nach oben rechts. */
   .glim-scene-dock[data-choice="true"] { top: calc(5px + var(--st)); left: calc(8px + var(--sl)); right: calc(8px + var(--sr)); transform: none; width: auto; margin: 0 auto; max-width: 810px;
@@ -85,6 +89,27 @@ style('glimmer-scene', `
   .glim-scene-name { font-size: 15.5px; }
   .glim-scene-title { top: 26cqh; }
 }
+/* Handy quer: Unter dem Bild bliebe kein Platz. Text und Knöpfe stehen daneben, die Kamera rückt das Motiv in den freien Teil (roomOf). */
+.glim-scene[data-side="true"] .glim-scene-bar { --bar: clamp(5px, 3cqh, 12px); }
+.glim-scene[data-side="true"] .glim-scene-dock { left: auto; right: calc(8px + var(--sr)); bottom: calc(7px + var(--sb)); transform: none; width: var(--text); gap: 5px; }
+.glim-scene[data-side="true"] .glim-scene-dock[data-choice="true"] { left: calc(8px + var(--sl)); width: auto; display: grid; grid-template-columns: var(--text) var(--answers); justify-content: space-between; align-items: end; }
+.glim-scene[data-side="true"] .glim-scene-dock[data-choice="true"] > .glim-scene-box { grid-row: 1 / span 2; }
+.glim-scene[data-side="true"] .glim-scene-dock[data-choice="true"] > .glim-scene-choice { grid-area: 1 / 2; }
+.glim-scene[data-side="true"] .glim-scene-dock[data-choice="true"] > .glim-scene-row { grid-area: 2 / 2; }
+.glim-scene[data-side="true"] .glim-scene-box { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; padding: 6px 9px 7px; }
+.glim-scene[data-side="true"] .glim-scene-face { grid-row: 1; width: 30px; height: 30px; padding: 2px; }
+.glim-scene[data-side="true"] .glim-scene-box[data-face="false"] { grid-template-columns: minmax(0, 1fr); }
+.glim-scene[data-side="true"] .glim-scene-name { font-size: 15.5px; }
+.glim-scene[data-side="true"] .glim-scene-text { grid-column: 1 / -1; font-size: 15px; line-height: 1.33; min-height: 0; }
+.glim-scene[data-side="true"] .glim-scene-choice { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.glim-scene[data-side="true"] .glim-scene-choice p { grid-row: 1; padding: 4px 8px; font-size: 13px; line-height: 1.25; }
+.glim .glim-scene[data-side="true"] .glim-scene-choice button { padding: 3px 10px; font-size: 14.5px; }
+.glim-scene[data-side="true"] .glim-scene-choice small { font-size: 12px; margin: 0; }
+.glim-scene[data-side="true"] .glim-scene-row { gap: 6px; }
+.glim-scene[data-side="true"] .glim-scene-row p { flex: 1 1 0; min-width: 0; font-size: 13px; line-height: 1.2; }
+.glim .glim-scene[data-side="true"] .glim-scene-row button { padding: 4px 12px; }
+.glim-scene[data-side="true"] .glim-scene-title { top: 26cqh; }
+.glim-scene-edge { visibility: hidden; padding: 0 var(--sr) 0 var(--sl); width: 0; height: 0; }
 @media (prefers-reduced-motion: reduce) { .glim-scene-bar { transition: none; } }
 `);
 
@@ -107,11 +132,12 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
   const next = h('button.main', { type: 'button', dataset: { act: 'next' } }, 'Weiter');
   const row = h('div.glim-scene-row', {}, status, skip, next);
   const dock = h('div.glim-scene-dock', { dataset: { choice: 'false' } }, box, choice, row);
-  const el = h('div.glim-scene', { hidden: true, tabIndex: -1, role: 'dialog', 'aria-label': 'Szene', dataset: { glimUi: '', view: 'scene', open: 'false', bars: 'false', quiet: 'false' } },
-    barTop, barLow, black, white, title, dock, spoken);
+  const edge = h('i.glim-scene-edge', { 'aria-hidden': 'true' });
+  const el = h('div.glim-scene', { hidden: true, tabIndex: -1, role: 'dialog', 'aria-label': 'Szene', dataset: { glimUi: '', view: 'scene', open: 'false', bars: 'false', quiet: 'false', side: 'false' } },
+    barTop, barLow, black, white, title, dock, spoken, edge);
   root.append(el);
 
-  let release = null, disposed = false, before = null, now = null, choiceKey = '';
+  let release = null, disposed = false, before = null, now = null, choiceKey = '', rim = { key: '', left: 0, right: 0 };
   const seen = { text: null, shown: -1, face: '', title: '' };
   const put = (node, value) => { if (node.textContent !== value) node.textContent = value; };
   // Ein Tippen irgendwo führt weiter. Knöpfe melden sich selbst.
@@ -169,13 +195,20 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
   return {
     el,
     isOpen: () => !!now,
+    insets() {
+      const key = `${root.clientWidth}|${root.clientHeight}|${el.hidden}`;
+      if (key !== rim.key) { const s = getComputedStyle(edge); rim = { key, left: parseFloat(s.paddingLeft) || 0, right: parseFloat(s.paddingRight) || 0 }; }
+      return rim;
+    },
     set(view) {
       if (disposed) return;
       now = view;
       if (!view) { close(); return; }
       if (!release) open();
       const flag = (k, v) => { if (el.dataset[k] !== String(v)) el.dataset[k] = String(v); };
-      flag('bars', !!view.bars); flag('quiet', !!view.quiet);
+      flag('bars', !!view.bars); flag('quiet', !!view.quiet); flag('side', !!view.side);
+      if (view.side) for (const k of ['text', 'answers']) { const v = `${view.side[k]}px`; if (dock.style.getPropertyValue(`--${k}`) !== v) dock.style.setProperty(`--${k}`, v); }
+      if (dock.dataset.choice !== String(!!(view.asks ?? view.choice))) dock.dataset.choice = String(!!(view.asks ?? view.choice));
       black.style.opacity = view.black > 0.001 ? view.black.toFixed(3) : '0';
       white.style.opacity = view.white > 0.001 ? view.white.toFixed(3) : '0';
       title.style.opacity = view.title ? view.title.alpha.toFixed(3) : '0';
@@ -194,7 +227,6 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
         const focus = choice.contains(document.activeElement) ? document.activeElement.dataset.answer : c && !choiceKey ? c.options[0]?.id : null;
         choiceKey = ck;
         choice.hidden = !c;
-        dock.dataset.choice = String(!!c);
         choice.dataset.many = String((c?.options.length ?? 0) > 2);
         choice.replaceChildren(...(c ? [...c.options.map((o) => h('button', { type: 'button', dataset: { answer: o.id, mine: String(!!o.mine) } }, o.label,
           o.mine || o.theirs ? h('small', o.mine && o.theirs ? 'Eure gemeinsame Wahl' : o.mine ? 'Deine Wahl' : `Wahl von ${view.other || 'der anderen'}`) : null)), h('p', { role: 'status' }, c.note || '')] : []));

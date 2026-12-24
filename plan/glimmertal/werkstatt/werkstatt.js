@@ -12,7 +12,7 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const APP = new URL('../../../assets/js/os/store/apps/glimmer/', import.meta.url);
 const TESTS = new URL('../tests/', import.meta.url);
-const FORMAT = { computer: [1280, 800], tablet: [1180, 820], hoch: [390, 844], quer: [844, 390] };
+const FORMAT = { computer: [1280, 800], tablet: [1180, 820], hoch: [390, 844], quer: [832, 220], vollquer: [844, 390] };
 const SAVES = ['glimmertal-vollversion-1.0', 'lindhain-nach-dem-abspann-0.95', 'lindhain-drei-gaben-inhalt5', 'lindhain-drei-gaben-0.9', 'lindhain-0.7', 'hofprobe-0.5'];
 const wert = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
 const haken = window.werkstatt = { fertig: false, fehler: null };
@@ -321,7 +321,7 @@ function frame(jetzt) {
   try { male(dt, jetzt); } catch (err) { if (haken.fehler !== err.message) { haken.fehler = err.message; melde('fehler', err.message, abschnitt); console.error(err); } spiele(false); }
 }
 function male(dt, jetzt) {
-  const [W, H] = FORMAT[$('format').value], aspect = W / H;
+  const [W, H] = FORMAT[$('format').value], platz = M.roomOf({ width: W, height: H }, !!fertig?.beats[abschnitt]?.choice), aspect = platz.aspect;
   if (lauf && fertig) {
     const b = fertig.beats[abschnitt], vor = t;
     if (t < b.dur) { t = Math.min(b.dur, t + dt); klaenge(vor, t); }
@@ -335,6 +335,7 @@ function male(dt, jetzt) {
     if (taste.has('Space')) geh([0, 1, 0], v); if (taste.has('KeyC')) geh([0, 1, 0], -v);
   }
   bild = fertig ? M.sceneAt(fertig, abschnitt, t, { aspect }) : null;
+  if (bild && (bild.text || bild.choice)) bild.camera = { ...bild.camera, shift: platz.shift };                // Handy quer: Motiv neben den Text
   const ich = checkpoint.actors[spieler()], cam = flug ?? bild?.camera ?? null, people = leuteJetzt(), { day, minute } = uhr();
   const view = stage.look({ pos: ich.pos, yaw: ich.yaw ?? 0, pitch: 0 }, dt, cam ? () => cam : null);
   const date = M.dateOf({ day, seed: checkpoint.seed });
@@ -349,12 +350,12 @@ function male(dt, jetzt) {
     if (bild.weather) image.weather = bild.weather;
   }
   stage.draw(image);
-  zeichneUeber(view, aspect);
+  zeichneUeber(view, W / H);
   // Textfeld, Balken, Blende
   if (bild) {
     const b = fertig.beats[abschnitt], who = bild.text?.who, eig = who && M.figureOf(who, { actors: checkpoint.actors, actorId: spieler() });
     const gesicht = !who || bild.text.unseen ? {} : M.GUARDIANS[who] ? { guardian: M.GUARDIANS[who] } : { look: eig ? checkpoint.records.look?.[eig] : M.personDef(who)?.look };
-    ui.set({ bars: szene.bars !== false, black: bild.fade.black, white: bild.fade.white, quiet: szene.agree === false, title: bild.title, text: bild.text && { ...bild.text, ...gesicht },
+    ui.set({ side: platz.side, asks: !!b.choice, bars: szene.bars !== false, black: bild.fade.black, white: bild.fade.white, quiet: szene.agree === false, title: bild.title, text: bild.text && { ...bild.text, ...gesicht },
       next: szene.agree === false || !b.stop || b.choice ? null : 'weiter', choice: b.choice && bild.text?.done !== false ? { options: Object.entries(b.choice.options).map(([id, label]) => ({ id, label, mine: false, theirs: false })), note: '' } : null,
       skip: szene.agree === false ? null : { mine: false, theirs: false }, other: 'Bo' });
   } else ui.set(null);

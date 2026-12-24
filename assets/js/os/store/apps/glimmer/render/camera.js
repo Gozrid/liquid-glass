@@ -15,7 +15,7 @@
 // aimFrom(pose, raycast, reach = 5) → { origin, direction, hit }      Zielstrahl nach 8.1 für beide Arten gleich: vom Auge der
 //   Figur in ihrer Blickrichtung. hit ist das Ergebnis von raycast oder null, wenn nichts in Reichweite (Auge bis Zellmitte) liegt.
 // EYE = 1.62 · forward(yaw, pitch) · right(yaw)
-// Matrixhelfer (spaltenweise, wie WebGL): perspective(fovY, aspect, near, far), viewMatrix(eye, yaw, pitch), mul(a, b)
+// Matrixhelfer (spaltenweise, wie WebGL): perspective(fovY, aspect, near, far, shift?), viewMatrix(eye, yaw, pitch), mul(a, b)
 
 export const EYE = 1.62;
 export const MODES = Object.freeze(['shoulder', 'first']);
@@ -138,11 +138,12 @@ export function createCamera({ mode = 'shoulder', fovY = 1.2, distance = 3.2, si
 }
 
 // ---------- Matrixhelfer ----------
-export function perspective(fovY, aspect, near, far) {
+/** shift: Bildmitte in Bildkoordinaten (−1 links, 1 rechts), wenn das Motiv neben einem Textfeld stehen soll. */
+export function perspective(fovY, aspect, near, far, shift = 0) {
   const f = 1 / Math.tan(fovY / 2);
   const nf = 1 / (near - far);
   const m = new Float32Array(16);
-  m[0] = f / aspect; m[5] = f; m[10] = (far + near) * nf; m[11] = -1; m[14] = 2 * far * near * nf;
+  m[0] = f / aspect; m[5] = f; m[8] = -shift; m[10] = (far + near) * nf; m[11] = -1; m[14] = 2 * far * near * nf;
   return m;
 }
 /** Sichtmatrix aus Auge, yaw und pitch: Kamera schaut entlang forward(yaw, pitch), oben bleibt oben. */

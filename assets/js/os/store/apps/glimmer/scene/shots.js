@@ -11,7 +11,11 @@
 //           settled  dasselbe zum Ende der Einstellung (Blickrichtungen der Figuren) }
 // shotTime(shot, last) → Sekunden oder null    eigene Dauer; null: hält, bis der Abschnitt endet
 // mixCamera(a, b, k) · lookAt(eye, target) → { yaw, pitch } · fitFov(fov, aspect, hmin) · easeOf(name, k)
-// inFrame(cam, aspect, p) → { x, y, depth }    Bildkoordinaten −1…1 eines Weltpunkts, für Prüfungen
+// inFrame(cam, aspect, p) → { x, y, depth }    Bildkoordinaten −1…1 eines Weltpunkts, für Prüfungen. cam.shift zählt mit
+// roomOf({ width, height, left, right }, asks) → { side, aspect, shift }    Platz für das Bild neben dem Text, in CSS-Pixeln der Fläche
+//   side    null: Textfeld unten · { text, answers }: niedrige Fläche (Handy quer), Text und Knöpfe stehen in Spalten dieser Breite am Rand
+//   aspect  Seitenverhältnis, für das die Einstellungen rechnen: das des freien Teils
+//   shift   Bildmitte der Kamera in Bildkoordinaten (0 Mitte, −0,4 weiter links), solange Text zu sehen ist. asks: Abschnitt mit Entscheidung
 //
 // Freie Sicht: Verdeckt ein Block das Motiv, prüft jede Gesprächseinstellung erst die andere Seite, dann eine höhere Stelle und rückt sonst
 // heran. Einstellungen mit festen Stellen rücken heran, wenn sie auf eine Figur blicken. Das Auge steckt nie in einem Block. free: true
@@ -28,7 +32,8 @@ const mix3 = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2
 /** Blickrichtung wie render/camera.js: yaw 0 schaut nach −Z, positives yaw dreht nach links. */
 const ahead = (yaw) => [-Math.sin(yaw), 0, -Math.cos(yaw)];
 const PORTRAIT = 0.8;
-const SHORT = 1.9;                     // breiter: Handy quer. Dort nimmt das Textfeld fast die halbe Höhe ein
+const LOW = 460, BROAD = 560;            // niedriger und breiter: Handy quer. Unter dem Text bliebe dort kaum Bild, er steht deshalb daneben
+const EDGE = 8;                          // Abstand der Spalten zum Rand und zum Bild
 const FACE = 0.86;                       // Gesicht als Anteil der Figurhöhe
 
 export function easeOf(name, k) {
@@ -45,17 +50,25 @@ export function lookAt(eye, target) {
 }
 /** Bildwinkel, der im Hochformat waagerecht wenigstens hmin zeigt. */
 export const fitFov = (fov, aspect, hmin) => Math.min(1.75, Math.max(fov, 2 * Math.atan(Math.tan(hmin / 2) / aspect)));
+const between = (lo, v, hi) => Math.round(Math.max(lo, Math.min(hi, v)));
+export function roomOf({ width, height, left = 0, right = 0 }, asks = false) {
+  const whole = { side: null, aspect: Math.max(0.3, width / Math.max(1, height)), shift: 0 };
+  if (!(height <= LOW && width >= BROAD)) return whole;
+  const text = asks ? between(220, width * 0.32, 290) : between(264, width * 0.39, 330), answers = asks ? between(180, width * 0.26, 240) : 0;
+  const from = asks ? left + EDGE + text + EDGE : 0, to = width - right - EDGE - (asks ? answers : text) - EDGE;
+  return { side: { text, answers }, aspect: (to - from) / height, shift: (from + to) / width - 1 };
+}
 export function mixCamera(a, b, k) {
   return {
     eye: mix3(a.eye, b.eye, k), target: mix3(a.target ?? b.target, b.target ?? a.target, k),
-    yaw: a.yaw + turn(a.yaw, b.yaw) * k, pitch: mix(a.pitch, b.pitch, k), fovY: mix(a.fovY, b.fovY, k),
+    yaw: a.yaw + turn(a.yaw, b.yaw) * k, pitch: mix(a.pitch, b.pitch, k), fovY: mix(a.fovY, b.fovY, k), shift: mix(a.shift ?? 0, b.shift ?? 0, k),
   };
 }
 export function inFrame(cam, aspect, p) {
   const d = sub(p, cam.eye), sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
   const f = [-sy * cp, sp, -cy * cp], r = [cy, 0, -sy], u = [sp * sy, cp, sp * cy];
   const depth = d[0] * f[0] + d[1] * f[1] + d[2] * f[2], h = Math.tan(cam.fovY / 2);
-  return { x: (d[0] * r[0] + d[2] * r[2]) / (depth * h * aspect), y: (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / (depth * h), depth };
+  return { x: (d[0] * r[0] + d[2] * r[2]) / (depth * h * aspect) + (cam.shift ?? 0), y: (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / (depth * h), depth };
 }
 
 const DEFAULT_TIME = { fahrt: 4, umkreisen: 5 };
@@ -124,7 +137,7 @@ const TALK = {
     const yaw = env.settled.fig(shot.on)?.yaw ?? f.yaw;
     const view = (side, up, swing) => {
       const dir = ahead(yaw + side * swing), eye = add(face, [dir[0] * dist, (shot.height ?? 0.06) * k + up, dir[2] * dist]);
-      return { eye, target: [face[0], face[1] - dist * tan * (env.aspect > SHORT ? 0.42 : 0.26), face[2]], fovY: fov, face };
+      return { eye, target: [face[0], face[1] - dist * tan * 0.26, face[2]], fovY: fov, face };
     };
     const s = shot.side === 'links' ? 1 : -1;
     return { list: [view(s, 0, 0.45), view(-s, 0, 0.45), view(s, 0, 0.95), view(-s, 0, 0.95), view(s, 0.9, 0.3), view(-s, 1.3, 0.2)], subjects: (c) => [c.face], skip: [shot.on], floor: 0.95 * k };
@@ -145,7 +158,7 @@ const TALK = {
       const eye = add(add(from, dir, -reach * more * Math.cos(swing)), side, s * reach * more * Math.sin(swing));
       eye[1] += 0.2 * big + up;
       const d = len(sub(on, eye)), near = sub(from, eye), front = add(eye, near, d / (len(near) || 1)), look = mix3(on, front, 0.32);
-      return { eye, target: [look[0], on[1] - d * tan * (env.aspect > SHORT ? 0.36 : 0.12), look[2]], fovY: fov, on, both: [0.27, -0.27].map((w) => add(on, side, w)) };
+      return { eye, target: [look[0], on[1] - d * tan * 0.12, look[2]], fovY: fov, on, both: [0.27, -0.27].map((w) => add(on, side, w)) };
     };
     const s = shot.side === 'links' ? -1 : 1;
     return { list: [view(s, 0), view(-s, 0), view(s, 0.8), view(-s, 0.8), view(s, 0.3, 0.55), view(-s, 0.3, 0.55)], subjects: (c) => [c.on, ...c.both, add(from, [0, 0.35, 0])], skip: [shot.from, shot.on], floor: 1.2, toward: from };

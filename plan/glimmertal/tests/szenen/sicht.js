@@ -2,14 +2,15 @@
 // (szenen/pruefen.mjs) und Szenenwerkstatt benutzen dasselbe. Vertrag: technik.md 17.10. Gegenstände der Szene (props) zählen mit: Ihre Teile
 // kommen aus derselben Funktion wie das Bild (render/props/scene.js), nur Durchsichtiges und Leuchtschein bleiben außen vor.
 //
-// FORMATE = { hoch, quer, tablet, computer } Seitenverhältnisse · bildHinweise(fertig, { formate?, schritte? }) → [{ beat, format, k, text }…]
+// FORMATE = { hoch, quer, vollquer, tablet, computer } Seitenverhältnisse · bildHinweise(fertig, { formate?, schritte? }) → [{ beat, format, k, text }…]
 //   fertig = compileScene(…) (scene/timeline.js) mit raycast in env. Hinweise sind keine Fehler: Manche Bilder verdecken mit Absicht.
 
 import { blockOverlay, sceneAt } from '../../../../assets/js/os/store/apps/glimmer/scene/timeline.js';
-import { inFrame } from '../../../../assets/js/os/store/apps/glimmer/scene/shots.js';
+import { inFrame, roomOf } from '../../../../assets/js/os/store/apps/glimmer/scene/shots.js';
 import { sceneParts } from '../../../../assets/js/os/store/apps/glimmer/render/props/scene.js';
 
-export const FORMATE = Object.freeze({ computer: 1280 / 800, hoch: 390 / 844, quer: 844 / 390, tablet: 1180 / 820 });
+// quer: im Fenster von fableOS, vollquer: im Vollbild. Dort steht der Text neben dem Bild, gerechnet wird für den freien Teil.
+export const FORMATE = Object.freeze({ computer: 1280 / 800, hoch: 390 / 844, quer: roomOf({ width: 832, height: 220 }).aspect, vollquer: roomOf({ width: 844, height: 390 }).aspect, tablet: 1180 / 820 });
 
 /** Trifft die Strecke a → b diesen Quader (Matrix m eines Einheitswürfels)? → Anteil 0…1 oder null */
 function hitBox(m, a, b) {

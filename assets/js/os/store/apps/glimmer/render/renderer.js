@@ -719,14 +719,14 @@ export function createRenderer(canvas, {
     const fov = cam.fovY || 1.2;
     const t = Math.tan(fov / 2);
     const yaw = cam.yaw || 0, pitch = cam.pitch || 0;
-    const f = forward(yaw, pitch), r = right(yaw);
+    const r = right(yaw), off = t * (w / h) * (cam.shift ?? 0), f = forward(yaw, pitch);
     const up = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
     const horizon = frame.fog;
     let zenith = Array.isArray(sky?.zenith) ? sky.zenith : [horizon[0] * 0.72, horizon[1] * 0.84, horizon[2] * 0.97];
     if (look) zenith = weatherColor(zenith, look);
     const clear = look ? 1 - look.grey * 0.95 : 1;     // bedeckt: Sonne, Mond und Sterne verblassen
     gl.useProgram(g.sky.prog);
-    gl.uniform3fv(su.uRight, r); gl.uniform3fv(su.uUp, up); gl.uniform3fv(su.uFwd, f);
+    gl.uniform3fv(su.uRight, r); gl.uniform3fv(su.uUp, up); gl.uniform3fv(su.uFwd, f.map((v, i) => v - r[i] * off));
     gl.uniform2f(su.uTan, t * (w / h), t);
     gl.uniform3fv(su.uHorizon, horizon); gl.uniform3fv(su.uZenith, zenith);
     gl.uniform3fv(su.uSunDir, Array.isArray(sky?.sun) ? sky.sun : [0, 1, 0]);
@@ -870,7 +870,7 @@ export function createRenderer(canvas, {
     gl.disable(gl.BLEND);
     gl.depthFunc(gl.LEQUAL);
 
-    const proj = perspective(cam.fovY || 1.2, w / h, 0.05, fogFar * 1.5);
+    const proj = perspective(cam.fovY || 1.2, w / h, 0.05, fogFar * 1.5, cam.shift ?? 0);
     const vp = mul(proj, viewMatrix(cam.eye, cam.yaw || 0, cam.pitch || 0));
     extractPlanes(vp);
     frame.viewProj = vp; frame.eye = cam.eye; frame.fog = color; frame.skyLight = skyLight;
