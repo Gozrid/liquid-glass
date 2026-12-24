@@ -1,0 +1,15 @@
+OK   finale.sturmwaechter · beginnt auf beiden Geräten von selbst — ""
+OK   finale.sturmwaechter · HUD ist ausgeblendet
+OK   finale.sturmwaechter · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   finale.sturmwaechter · beide sehen dieselben Abschnitte — {"A":[0,1,2,6,7],"B":[0,1,2,6,7]}
+OK   finale.sturmwaechter · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
+OK   finale.sturmwaechter · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+     danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.gabe":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"alt"},"daemmermoor.ankunft":{"day":3,"how":"alt"},"daemmermoor.gabe":{"day":3,"how":"alt"},"daemmermoor.heimweg":{"day":3,"how":"alt"},"daemmermoor.rufe":{"day":3,"how":"alt"},"finale.ballonfahrt":{"day":3,"how":"alt"},"finale.windharfen":{"day":3,"how":"gespielt"},"himmelsinseln.ankunft":{"day":3,"how":"alt"},"kammgebirge.ankunft":{"day":3,"how":"alt"},"kammgebirge.gabe":{"day":3,"how":"alt"},"kammgebirge.gatter":{"day":3,"how":"alt"},"kammgebirge.herz":{"day":3,"how":"alt"},"kammgebirge.tiefmine":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"spiegelsee.ankunft":{"day":3,"how":"alt"},"spiegelsee.gabe":{"day":3,"how":"alt"},"spiegelsee.nachricht":{"day":3,"how":"alt"},"spiegelsee.schleuse":{"day":3,"how":"alt"},"spiegelsee.waechter":{"day":3,"how":"alt"},"finale.sturmwaechter":{"day":3,"how":"gespielt"}}
+OK   finale.sturmwaechter · beide kommen ins Spiel zurück
+OK   finale.sturmwaechter · Uhr läuft wieder, HUD ist da — 36991,36991 → 37008,37008
+OK   finale.sturmwaechter · Kapitel läuft weiter: beide zeigen denselben Schritt — krone
+OK   finale.sturmwaechter · beide Geräte tragen denselben Stand
+     finale.sturmwaechter: 23 s, 10 Bilder, Bögen in .lokal/szenen/2026-12-24-00-42-20/finale.sturmwaechter
+Konsole: nichts Unerwartetes
+== 10 bestanden, 0 fehlgeschlagen
+     Dauer 30 s
