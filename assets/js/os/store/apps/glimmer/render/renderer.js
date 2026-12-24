@@ -36,6 +36,8 @@
 //             sie. Netz aus mesh.js buildWater (Nachbarn über Teilstückgrenzen eingerechnet), durchscheinend nach den festen
 //             Flächen gezeichnet, mit Tiefentest, ohne Tiefe zu schreiben, Wellen im Shader. Licht aus dem eingereichten
 //             Lichtfeld. dropChunk lässt Wasser stehen; die Sitzung entfernt es mit setWater(pos, null).
+//             Liegt das Auge der Kamera in einer Wasserzelle unter ihrem Stand (stats().underwater), gilt für das ganze Bild DIVE:
+//             dichter Dunst in der Wasserfarbe, kein Himmel, kein Regen oder Schnee, die Oberfläche ist von unten zu sehen.
 //   Helligkeit einer Fläche: das Größte aus Himmelslicht · sky.light (getönt mit sky.tint), lokalem Licht (warm), den
 //   Punktlichtern (warm) und minLight. Lokales Licht l = Wert/15 und Punktlicht f = 1 − Abstand/Radius wirken als l·(2 − l):
 //   nah fast voll, nach außen weich auslaufend, eine Laterne und ein gleich weit reichendes Punktlicht leuchten also gleich.
@@ -52,7 +54,7 @@
 //   resize(width, height, dpr = 1)   CSS-Größe und Pixeldichte → Größe der Zeichenfläche
 //   stats() → { chunks, pendingJobs, triangles, frameMs, mode, queued, inFlight, discarded, meshed, gpu: { buffers, vaos,
 //               textures, programs }, gpuBytes, cpuBytes, contextLosses, disposed, water: { chunks, meshes, cells, quads },
-//               props, particles, weather }
+//               props, particles, weather, underwater }
 //   dispose()             beendet Worker und offene Aufträge, gibt alle GPU-Ressourcen frei; wiederholter Aufruf ist harmlos.
 //   mode() → 'worker' | 'main' | 'off'   ·   meshOf([cx,cy,cz]) → { jobId, faces, quads: { opaque, transparent } } oder null
 //
@@ -69,7 +71,7 @@
 // Programme, Puffer und VAOs für Hof, Wasser und Wetter entstehen erst beim ersten Gebrauch: ohne sie bleiben die Zählerstände
 // der Phase 1.
 
-import { buildMesh, materialsFrom, padIndex, SIZE, buildWater, WATER_STRIDE } from './mesh.js';
+import { buildMesh, materialsFrom, padIndex, SIZE, buildWater, waterHeight, WATER_STRIDE } from './mesh.js';
 import { buildAtlas, kindOf, glowOf, seasonOf } from './atlas.js';
 import { perspective, viewMatrix, mul, forward, right } from './camera.js';
 import { createBoxLayer, markParts, INSTANCE_FLOATS } from './actors.js';
@@ -81,6 +83,8 @@ const WORKER_URL = new URL('./mesh-worker.js', import.meta.url);
 const defaultWorker = () => new Worker(WORKER_URL, { type: 'module' });
 const MAX_QUADS = SIZE * SIZE * SIZE * 6;               // mehr Flächen kann ein Teilstück nicht haben
 const STRIDE = 8;
+// Auge unter Wasser: dichter Dunst in der Farbe des Wassers, schon an der Kamera leicht (near < 0), nach 14 Blöcken ist nichts mehr zu sehen
+const DIVE = Object.freeze({ near: -4, far: 14, fogMax: 0.96, dim: 0.55 });
 const PER_CHUNK = 2;                                    // gleichzeitige Aufträge je Teilstück beim Worker
 const keyOf = (p) => `${p[0] | 0},${p[1] | 0},${p[2] | 0}`;
 
@@ -232,6 +236,8 @@ uniform int uLN;
 out vec4 o;
 const vec3 WARM = vec3(1.0, 0.84, 0.6);
 void main() {
+  // Von unten (Auge im Wasser) nur die Oberfläche: Seiten liegen auf den Wänden des Beckens und würden mit ihnen flimmern
+  if (!gl_FrontFacing && vN.y < 0.5) discard;
   float t = uTime;
   vec3 v = normalize(uEye - vWorld);
   float ripple;
@@ -355,7 +361,7 @@ export function createRenderer(canvas, {
   const levels = new Map();          // Zahlschlüssel der Zelle → Stufe
   let wprog = null;                  // Wasserprogramm, erst mit dem ersten Wasser angelegt
   let rainBuf = null;                // Instanzdaten der Wetterteilchen
-  const last = { weather: 'sun', particles: 0, props: 0, crops: 0, animals: 0, flash: 0 };
+  const last = { weather: 'sun', particles: 0, props: 0, crops: 0, animals: 0, flash: 0, underwater: false };
 
   function program(vsSrc, fsSrc, names) {
     const sh = (type, src) => {
@@ -451,6 +457,11 @@ export function createRenderer(canvas, {
   // ---------- Wasser ----------
   const cellKey = (x, y, z) => ((x + 32768) * 65536 + (y + 32768)) * 65536 + (z + 32768);
   const levelOf = (x, y, z) => levels.get(cellKey(x, y, z)) || 0;
+  /** Liegt der Punkt in einer Wasserzelle und unter ihrem Wasserstand? Mit Wasser darüber ist die Zelle voll. */
+  function inWater([x, y, z]) {
+    const cy = Math.floor(y), level = levelOf(Math.floor(x), cy, Math.floor(z));
+    return level > 0 && (levelOf(Math.floor(x), cy + 1, Math.floor(z)) > 0 || y - cy < waterHeight(level));
+  }
   function uploadWater(w) {
     if (w.gpu) { freePart(w.gpu); w.gpu = null; }
     if (!w.cpu || !w.quads || lost || disposed || !g) return;
@@ -834,6 +845,7 @@ export function createRenderer(canvas, {
     gl.uniform1fv(u.uLS, frame.strengths);
     gl.uniform1i(u.uLN, frame.lightCount);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    if (last.underwater) gl.disable(gl.CULL_FACE);     // dieselben Flächen von unten; über Wasser bleiben Rückseiten verborgen
     let tris = 0;
     for (const w of list) {
       gl.uniform3f(u.uOrigin, w.origin[0], w.origin[1], w.origin[2]);
@@ -842,6 +854,7 @@ export function createRenderer(canvas, {
       tris += w.gpu.quads * 2;
     }
     gl.bindVertexArray(null);
+    gl.enable(gl.CULL_FACE);
     gl.depthMask(true); gl.disable(gl.BLEND);
     return tris;
   }
@@ -854,7 +867,7 @@ export function createRenderer(canvas, {
     const now = Number.isFinite(time) ? time : performance.now() / 1000;
     // Wetter (11.9): ohne weather genau wie bisher
     const look = weather && typeof weather === 'object' ? weatherLook(weather, { time: now, fogFar }) : null;
-    const color = look ? weatherColor(sky?.color || [0.62, 0.8, 0.95], look) : sky?.color || [0.62, 0.8, 0.95];
+    let color = look ? weatherColor(sky?.color || [0.62, 0.8, 0.95], look) : sky?.color || [0.62, 0.8, 0.95];
     const skyLight = Number.isFinite(sky?.light) ? Math.max(0, Math.min(1, sky.light)) * (look ? look.dim : 1) : (look ? look.dim : 1);
     const tint = Array.isArray(sky?.tint) ? sky.tint : [1, 1, 1];
     skyC = [tint[0] * skyLight, tint[1] * skyLight, tint[2] * skyLight];
@@ -862,6 +875,8 @@ export function createRenderer(canvas, {
     const seasonIdx = SEASONS.indexOf(season);
     last.weather = look ? look.kind : 'sun';
     last.flash = look ? look.flash : 0;
+    const under = last.underwater = levels.size > 0 && inWater(cam.eye);
+    if (under) color = waterColor.map((v) => v * skyLight * DIVE.dim);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
@@ -869,7 +884,7 @@ export function createRenderer(canvas, {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
     gl.disable(gl.BLEND);
-    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
 
     const proj = perspective(cam.fovY || 1.2, w / h, 0.05, fogFar * 1.5, cam.shift ?? 0);
     const vp = mul(proj, viewMatrix(cam.eye, cam.yaw || 0, cam.pitch || 0));
@@ -879,6 +894,7 @@ export function createRenderer(canvas, {
     frame.fogFar = look ? look.far : fogFar;
     frame.fogMax = look ? look.fogMax : 0.92;
     frame.fogEven = look ? look.even : 0;
+    if (under) { frame.fogNear = DIVE.near; frame.fogFar = DIVE.far; frame.fogMax = DIVE.fogMax; frame.fogEven = 0; }
     frame.amb = [0, 1, 2].map((i) => Math.max(skyC[i], minLight));
     frame.ambAt = ambAt;
     frame.skyC = skyC;
@@ -887,8 +903,8 @@ export function createRenderer(canvas, {
     frame.view = { eye: cam.eye, yaw: cam.yaw || 0, pitch: cam.pitch || 0, fovY: cam.fovY || 1.2, aspect: w / h };
     pickLights(lights, cam.eye);
 
-    // 0 · Himmel
-    drawSky(sky, cam, w, h, now, look);
+    // 0 · Himmel; unter Wasser bleibt es bei der Dunstfarbe, mit der das Bild geleert ist
+    if (!under) drawSky(sky, cam, w, h, now, look);
 
     visible.length = 0;
     const e = cam.eye;
@@ -900,7 +916,7 @@ export function createRenderer(canvas, {
     }
     visible.sort((a, b) => a.dist - b.dist);
 
-    let tris = 1;                    // Himmel
+    let tris = under ? 0 : 1;        // Himmel
     const u = g.u;
     const begin = (opaque) => {
       gl.useProgram(g.prog);
@@ -970,7 +986,7 @@ export function createRenderer(canvas, {
 
     // 4 · durchscheinende Marken mit Tiefentest, additives Leuchten mit Tiefentest, danach Leuchtpunkte durch Wände
     const propSoft = pr?.soft?.count ? pr.soft : null, propGlow = pr?.glow?.count ? pr.glow : null;
-    const rain = look && (look.rain || look.snow) ? particles(look, cam, now, skyOpen) : null;
+    const rain = !under && look && (look.rain || look.snow) ? particles(look, cam, now, skyOpen) : null;
     last.particles = rain ? rain.count : 0;
     if (frame.later.length || propSoft || propGlow || rain?.count) {
       const soft = [], glow = [], xray = [];
@@ -1068,7 +1084,7 @@ export function createRenderer(canvas, {
         chunks: meshes, pendingJobs: queue.size + inFlight.size, triangles: count$.triangles, frameMs: count$.frameMs,
         mode, why, queued: queue.size, inFlight: inFlight.size, discarded: count$.discarded, meshed: count$.meshed, errors: count$.errors,
         gpu: { ...gpu, boxes: boxes ? boxes.objects() : 0 }, gpuBytes, cpuBytes, contextLosses: count$.contextLosses, disposed,
-        water: waterStats(), props: last.props, particles: last.particles, weather: last.weather,
+        water: waterStats(), props: last.props, particles: last.particles, weather: last.weather, underwater: last.underwater,
       };
     },
     mode: () => mode,
