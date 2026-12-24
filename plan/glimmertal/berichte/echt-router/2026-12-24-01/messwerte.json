@@ -1,0 +1,114 @@
+{
+  "gegenprobe": "6921bbd5",
+  "teil1": {
+    "Chromium-5": {
+      "result": "verbunden",
+      "ms": 61,
+      "pakete": {
+        "host": 19,
+        "guest": 101,
+        "dropped": 83
+      },
+      "gastgeberin": "0.1:inviting 5.4:connecting 5.5:open",
+      "gast": "0.0:joining 5.2:connecting 5.2:open"
+    },
+    "Firefox-5": {
+      "result": "verbunden",
+      "ms": 24,
+      "pakete": {
+        "host": 16,
+        "guest": 21,
+        "dropped": 6
+      },
+      "gastgeberin": "0.0:inviting 5.1:connecting 5.1:open",
+      "gast": "0.0:joining 5.0:connecting 5.1:open"
+    },
+    "Firefox-20": {
+      "result": "failed",
+      "ms": 11112,
+      "pakete": {
+        "host": 7,
+        "guest": 7,
+        "dropped": 7
+      },
+      "gastgeberin": "0.0:inviting 20.1:connecting 31.2:failed(failed)",
+      "gast": "0.0:joining 11.1:failed(failed)"
+    },
+    "Chromium-20": {
+      "result": "failed",
+      "ms": 15056,
+      "pakete": {
+        "host": 241,
+        "guest": 241,
+        "dropped": 241
+      },
+      "gastgeberin": "0.0:inviting 20.3:connecting 35.4:failed(failed)",
+      "gast": "0.0:joining 15.1:failed(failed)"
+    },
+    "Firefox-90": {
+      "result": "failed",
+      "ms": 11110,
+      "pakete": {
+        "host": 7,
+        "guest": 7,
+        "dropped": 14
+      },
+      "gastgeberin": "0.0:inviting 90.1:connecting 101.2:failed(failed)",
+      "gast": "0.0:joining 11.1:failed(failed)"
+    },
+    "Chromium-90": {
+      "result": "failed",
+      "ms": 15056,
+      "pakete": {
+        "host": 241,
+        "guest": 241,
+        "dropped": 482
+      },
+      "gastgeberin": "0.0:inviting 90.3:connecting 105.4:failed(failed)",
+      "gast": "0.0:joining 15.1:failed(failed)"
+    },
+    "Firefox-300": {
+      "result": "failed",
+      "ms": 11109,
+      "pakete": {
+        "host": 7,
+        "guest": 7,
+        "dropped": 14
+      },
+      "gastgeberin": "0.0:inviting 300.1:connecting 311.2:failed(failed)",
+      "gast": "0.0:joining 11.1:failed(failed)"
+    },
+    "Chromium-300": {
+      "result": "failed",
+      "ms": 15064,
+      "pakete": {
+        "host": 241,
+        "guest": 241,
+        "dropped": 482
+      },
+      "gastgeberin": "0.0:inviting 300.3:connecting 315.4:failed(failed)",
+      "gast": "0.0:joining 15.1:failed(failed)"
+    }
+  },
+  "teil2": {
+    "ms": 30037,
+    "vorher": [
+      null,
+      null
+    ],
+    "nachher": [
+      null,
+      null
+    ],
+    "pakete": {
+      "host": 241,
+      "guest": 241,
+      "dropped": 482
+    }
+  },
+  "sekunden": 318,
+  "browser": {
+    "chromium": "159.0.8154.6",
+    "firefox": "159.0"
+  }
+}

@@ -124,6 +124,11 @@ async function lobby(browser) {
     const answer = await router.answer(await copied(B, 'answer'));
     const before = [await left(A), await left(B)];
     t.check('Lobby: beide zeigen die Restzeit unter dem eigenen Code', before.every((x) => minutes(x) === 14), before.join(' · '));
+    const inView = await B.page.evaluate((w) => {
+      const r = document.querySelector(`${w} .glim-lobby [data-until]`).getBoundingClientRect(), f = document.querySelector(`${w} .glim`).getBoundingClientRect();
+      return r.height > 0 && r.top >= f.top && r.bottom <= f.bottom;
+    }, WIN);
+    t.check('Lobby: Beim Gast am Tablet steht die Restzeit ohne Scrollen im Fenster', inView);
     await sleep(PAUSE * 1000);
     const after = [await left(A), await left(B)];
     t.check(`Lobby: nach ${PAUSE} s ist die Restzeit gesunken, beide warten noch`, after.every((x) => minutes(x) === 13), after.join(' · '));
