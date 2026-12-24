@@ -137,19 +137,42 @@ async function stance(p) {
   if (!await aim()) throw new Error(`${p.tag}: Wächter nicht im Blick`);
   return { g, aim };
 }
-async function strike(p) {
-  const { g, aim } = await stance(p);
-  await shot(p, `kampf-${g.id}-${g.hits}-${p.tag}`);
-  const hit = await blow(p, aim);
-  if (!hit?.accepted) throw new Error(`${p.tag}: Schlag kommt nicht an: ${J(hit)}`);
-  return { id: g.id, hits: g.hits + 1, aim };
+/** Schatten, die einer Figur zu nah kommen (im Moor am hellen Tag), fliegen sonst vor den Wächter: erst wehren, wie eine Spielerin es täte. */
+async function swat(p) {
+  for (let i = 0; i < 24; i++) {
+    const near = await H.dbg(p, async (d) => {
+      const { creatureCenter } = await import(new URL('assets/js/os/store/apps/glimmer/sim/creatures.js', document.baseURI).href), me = d.me().pos;
+      const all = Object.entries(d.records().creature ?? {}).map(([id, c]) => creatureCenter(c, d.tick(), id)).map((c) => ({ c, d: Math.hypot(c[0] - me[0], c[1] - me[1] - 1, c[2] - me[2]) }));
+      return all.sort((a, b) => a.d - b.d)[0] ?? null;
+    });
+    if (!near || near.d > 4.5) return i;
+    await face(p, near.c);
+    if (await H.until(p, (d) => !!d.sight().creature, null, 250)) await hitKey(p);
+    await sleep(120);
+  }
+  return 24;
+}
+const hitKey = (p) => (p === A ? canvas(p).click() : node(p, '.glim-touch-btn[data-act="break"]').tap());
+async function strike(p, chapter) {
+  let hit = null;
+  for (let i = 0; i < 5; i++) {
+    await swat(p);
+    const { g, aim } = await stance(p).catch((err) => { if (i === 4) throw err; return {}; });
+    if (!g) continue;
+    const was = (await records(p)).story[chapter];
+    await shot(p, `kampf-${g.id}-${g.hits}-${p.tag}`);
+    hit = await blow(p, aim);
+    // Der Schlag kann einen Schatten getroffen haben, der gerade dazwischenflog. Es zählt, was beim Wächter ankommt.
+    if (await H.until(p, (d, [c, s, n]) => { const r = d.records().story[c]; return r.step !== s || (r.encounter?.hits ?? 0) > n; }, [chapter, was.step, was.encounter?.hits ?? 0], 2500)) return { id: g.id, hits: g.hits + 1, aim };
+  }
+  throw new Error(`${p.tag}: Schlag kommt nicht an: ${J(hit)}`);
 }
 /** Ein Schlag (auf den Wächter oder ins Erz). Der erste Mausklick nach einer Szene fängt nur die Maus wieder ein, dann zählt der nächste. → Ergebnis der Aktion oder null */
 async function blow(p, aim) {
   const was = await H.dbg(p, (d) => d.lastResult()?.actionId ?? -1);
   for (let i = 0; i < 4; i++) {
     await aim();
-    if (p === A) await canvas(p).click(); else await node(p, '.glim-touch-btn[data-act="break"]').tap();
+    await hitKey(p);
     const got = await H.until(p, (d, was) => { const r = d.lastResult(); return r && r.actionId !== was && !d.pending() ? r : null; }, was, 1800);
     if (got) return got;
   }
@@ -162,9 +185,10 @@ async function fight(chapter, need, { pause = null } = {}) {
   for (const p of pair) await stance(p);                 // beide müssen nah am Wächter stehen
   for (let i = 0; i < need; i++) {
     const p = pair[i % 2];
-    const { id, hits, aim } = await strike(p);
+    const { id, hits, aim } = await strike(p, chapter);
     if (i === 0) {
       check(`${chapter}: der erste Schlag auf die Figur zählt`, (await H.until(B, (d, c) => d.records().story[c]?.encounter?.hits === 1, chapter, 8000)) === true, `${id} nach ${hits}`);
+      await swat(p);
       const again = await blow(p, aim);
       check(`${chapter}: derselbe Mensch kann nicht zweimal nacheinander schlagen`, !again?.accepted && (await records(B)).story[chapter].encounter.hits === 1, J(again?.reason ?? null));
       check(`${chapter}: die Meldung sagt, wer dran ist`, (await statusText(p)) === 'Jetzt ist die andere Figur dran.', await statusText(p));
