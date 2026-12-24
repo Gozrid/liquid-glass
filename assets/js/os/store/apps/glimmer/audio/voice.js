@@ -14,6 +14,7 @@
 //   voice.resume() · voice.stats() → { running, speaking, said, volume, cached } · voice.dispose()
 
 import { Generator } from '../vendor/klatt-syn.js';
+import { isHeld } from './context.js';
 import { SOUND, mixOf, planOf } from './speech.js';
 
 export const SR = 24000;
@@ -107,6 +108,7 @@ export function createVoice({ context = null } = {}) {
     const v = live;
     live = null;
     try {
+      if (isHeld(ctx)) { v.g.disconnect(); v.src.stop(); return; }         // der Ton steht: Die Blende liefe erst nach der Rückkehr
       const t = ctx.currentTime;
       v.g.gain.cancelScheduledValues(t);
       v.g.gain.setValueAtTime(v.g.gain.value, t);

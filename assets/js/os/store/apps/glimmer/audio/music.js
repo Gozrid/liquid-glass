@@ -38,6 +38,7 @@
 //     context   wie bei createSounds: AudioContext, OfflineAudioContext, Ersatz oder Funktion, die ihn liefert; erst in resume() benutzt
 //     timers    Vorgabe true außer bei OfflineAudioContext: plant alle 250 ms nach. Ohne timers plant pump() von Hand.
 //   music.resume() → boolean · music.setVolume(0…1) · music.duck(0…1) leiser unter Sprache · music.dispose()
+//   music.hush(an)                    Pause: in HUSH Sekunden aus- und wieder einblenden, unabhängig von Lautstärke und duck
 //   music.setScene({ place, season, weather, night } oder null)     null blendet aus. Neuer Ort oder neue Jahreszeit: neues Stück,
 //                                     das alte blendet in FADE aus, das neue ein. Nur Wetter oder Nacht: Stimmung gleitet in FADE.
 //   music.pump(ahead = 1.5) → Zahl geplanter Töne      plant bis currentTime + ahead (für OfflineAudioContext vor startRendering)
@@ -55,6 +56,7 @@ import { SEASONS } from '../sim/clock.js';
 const freeze = (o) => Object.freeze(o);
 export const WEATHERS = freeze(['sun', 'rain', 'storm', 'snow', 'fog']);
 export const FADE = 2;
+const HUSH = 1;                         // Sekunden, in denen die Musik in der Pause aus- und danach wieder einblendet
 export const MAX_VOICES = 16;
 export const PHRASE_BEATS = 8;
 export const SECTION_PHRASES = 4;
@@ -434,6 +436,7 @@ const sameScene = (a, b) => (!a && !b) || (a && b && a.place === b.place && a.se
 
 export function createMusic({ context = null, timers } = {}) {
   let ctx = null, own = false, master = null, running = false, disposed = false, timer = null;
+  let curtain = null, hushed = false, fadeAt = -Infinity;                  // Pause: Blende hinter master, fadeAt ihr rechnerischer Beginn
   let volume = 1, ducked = 1, scene = null, piece = null, fading = [], notes = [];
   let phrases = 0, scheduled = 0, skipped = 0, changes = 0;
   const buffers = new Map();
@@ -596,7 +599,11 @@ export function createMusic({ context = null, timers } = {}) {
     }
     master = ctx.createGain();
     master.gain.value = volume * ducked;
-    master.connect(ctx.destination);
+    curtain = ctx.createGain();
+    curtain.gain.value = hushed ? 0 : 1;
+    fadeAt = -Infinity;
+    master.connect(curtain);
+    curtain.connect(ctx.destination);
     if (ctx.state === 'suspended' && !isOffline(ctx) && typeof ctx.resume === 'function') {
       try { const r = ctx.resume(); r?.catch?.(() => {}); } catch { /* egal */ }
     }
@@ -620,6 +627,17 @@ export function createMusic({ context = null, timers } = {}) {
     ducked = next;
     if (master) { const t = now(); master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(volume * ducked, t, down ? 0.12 : 0.45); }
   }
+  /** Pause (setRunning in play.js): eigener Pegel hinter master, damit das Ende eines Satzes (duck) die Stille nicht aufhebt. */
+  function hush(on) {
+    if (!!on === hushed) return;
+    const t = now(), k = Math.min(1, Math.max(0, (t - fadeAt) / HUSH)), level = hushed ? 1 - k : k;      // Stand der laufenden Blende
+    hushed = !!on;
+    fadeAt = t - HUSH * (hushed ? 1 - level : level);
+    if (!curtain) return;
+    curtain.gain.cancelScheduledValues(t);
+    curtain.gain.setValueAtTime(level, t);
+    curtain.gain.linearRampToValueAtTime(hushed ? 0 : 1, fadeAt + HUSH);
+  }
 
   function stats() {
     const t = now();
@@ -629,7 +647,7 @@ export function createMusic({ context = null, timers } = {}) {
       voices: running ? notes.filter((n) => n.start <= t && n.end > t).length : 0,
       piece: piece ? { seed: piece.seed, place: scene.place, season: scene.season, root: piece.style.root, bpm: piece.style.bpm, lead: piece.style.lead, pad: piece.style.pad ?? 'pad' } : null,
       mood: piece ? { ...piece.mood } : null,
-      phrases, scheduled, skipped, changes, fading: fading.filter((f) => f.until > t).length, volume, ducked, max: MAX_VOICES,
+      phrases, scheduled, skipped, changes, fading: fading.filter((f) => f.until > t).length, volume, ducked, hushed, max: MAX_VOICES,
     };
   }
 
@@ -641,12 +659,12 @@ export function createMusic({ context = null, timers } = {}) {
     notes = [];
     for (const f of fading) { try { f.bus.disconnect(); f.filter?.disconnect(); } catch { /* egal */ } }
     fading = [];
-    try { piece?.bus?.disconnect(); piece?.filter?.disconnect(); master?.disconnect(); } catch { /* egal */ }
+    try { piece?.bus?.disconnect(); piece?.filter?.disconnect(); master?.disconnect(); curtain?.disconnect(); } catch { /* egal */ }
     if (own && ctx && typeof ctx.close === 'function') { try { ctx.close()?.catch?.(() => {}); } catch { /* egal */ } }
     running = false;
     ctx = null;
     buffers.clear();
   }
 
-  return { resume, setScene, setVolume, duck, pump, stats, dispose };
+  return { resume, setScene, setVolume, duck, hush, pump, stats, dispose };
 }
