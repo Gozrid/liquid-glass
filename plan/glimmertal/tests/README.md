@@ -90,6 +90,8 @@ node plan/glimmertal/tests/browser/3i-update.mjs 61c83bd
 
 Der zweite Aufruf installiert zuerst die Fassung 0.6 aus `beebe47` und dann die angegebene 0.7-Fassung. Dafür startet das Programm seinen eigenen Server auf Port 8037 und beendet ihn vor dem Offline-Neustart. [Abnahme und Belege](../berichte/3i/2026-12-03-05/BERICHT.md) · [Wiederholung des Updates](../berichte/3i-update/README.md)
 
+Danach prüft dasselbe Programm den Tausch über den Service Worker auf einer nicht lokalen Adresse (`glimmer.test`, eigener freier Port): Übergang vom früheren Worker, Netzabriss, vollständige Suche, abgerissener Tausch. Nur dieser Teil, ohne Sperre und mit einem Profil: `GLIMMER_3I_NUR=tausch node plan/glimmertal/tests/browser/3i-update.mjs <Zielcommit> [Ausgangscommit]`.
+
 ## Pixeloberfläche 3UI
 
 ```sh
