@@ -143,13 +143,14 @@ async function walk(p, target) {
     return [...turns, [tx, y, tz]];
   }, target);
   assert.ok(route, `Kein ebener Weg von ${await dbg(p, (d) => d.me().pos)} nach ${target}`);
-  await direct(p, ...route);
+  if (await direct(p, ...route) === 'versetzt') await walk(p, target);
 }
 
 async function direct(p, ...points) {
   const guest = await dbg(p, (d) => d.role === 'guest');
   for (const target of points) {
     const moved = await walkTo(p, target, { guest, tol: .3, timeout: 24000 });
+    if (moved.moved) return 'versetzt';                       // eine Szene hat die Figur umgestellt: von dort neu suchen
     assert.ok(moved.ok, `Weg zu ${target} endet bei ${moved.pos}`);
     assert.ok(Math.abs(moved.pos[1] - target[1]) < 0.8, `Füße bei ${moved.pos}, Zielhöhe ${target[1]}`);
     metrics.walked.push({ role: guest ? 'guest' : 'host', target, ...moved });

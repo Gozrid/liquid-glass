@@ -98,7 +98,7 @@ async function hop(p, to, guest) {
 }
 
 /** Geht mit echten Tasten zum Ziel. → { pos, points, ms } Wirft, wenn es keinen Weg gibt oder die Figur ihn nicht schafft. */
-export async function stride(p, goal, { near = 0, log = null } = {}) {
+export async function stride(p, goal, { near = 0, log = null, again = 4 } = {}) {
   const t0 = Date.now();
   await p.page.waitForFunction(() => true);          // mit Szenenlotse: erst wenn keine Szene mehr läuft, denn sie kann die Figur versetzen
   const way = await route(p, goal, { near });
@@ -108,6 +108,7 @@ export async function stride(p, goal, { near = 0, log = null } = {}) {
     const last = k === way.points.length - 1;
     if (point.up) await hop(p, point.pos, guest);
     const moved = await walkTo(p, point.pos, { guest, tol: last ? 0.3 : 0.45, timeout: 40000 });
+    if (moved.moved && again) return stride(p, goal, { near, log, again: again - 1 });        // von der neuen Stelle aus neu suchen
     if (!moved.ok) throw new Error(`Weg nach ${goal} endet bei ${moved.pos} (Wegpunkt ${point.pos})`);
   }
   const pos = await dbg(p, (d) => d.me().pos);

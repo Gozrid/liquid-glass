@@ -202,6 +202,7 @@ async function walk(p, goal, y = 20) {
   points.push(goal);
   for (const [x, z] of points) {
     const moved = await walkTo(p, [x, y, z], { tol: 0.23, timeout: 24000, guest: await dbg(p, (d) => d.role === 'guest') });
+    if (moved.moved) return walk(p, goal, y);                // eine Szene hat die Figur umgestellt: von dort neu suchen
     assert.ok(moved.ok, `Weg zu ${x},${y},${z} blieb bei ${moved.pos}`);
   }
 }
@@ -255,24 +256,28 @@ try {
   assert.ok((await records(a)).ability.thread);
 
   const market = await meetAtMark(a, b, ['lindhain', 'market']);
-  const approach = await dbg(a, (d) => {
-    const person = d.people().find((who) => who.id === 'hedda');
-    if (!person) return null;
-    const [x, y, z] = person.pos.map(Math.floor);
-    const [ownX, , ownZ] = d.me().pos;
-    return [[x, z + 1], [x, z - 1], [x + 1, z], [x - 1, z]]
-      .filter(([sx, sz]) => d.blocks.list[d.world.getIndex(sx, y - 1, sz)]?.solid
-        && d.block(sx, y, sz) === 'block.air' && d.block(sx, y + 1, sz) === 'block.air')
-      .map(([sx, sz]) => [sx + 0.5, sz + 0.5])
-      .sort((a, b) => Math.hypot(a[0] - ownX, a[1] - ownZ) - Math.hypot(b[0] - ownX, b[1] - ownZ));
-  });
-  assert.ok(approach?.length, 'Hedda hat einen begehbaren Nachbarplatz');
-  await walk(a, approach[0]);
-  const person = await dbg(a, (d) => d.people().find((who) => who.id === 'hedda')?.pos);
-  await face(a, [person[0], person[1] + 1.05, person[2]]);
-  assert.ok(await until(a, (d) => d.use()?.personId === 'hedda'), 'Hedda wird per Blick und Q erreicht');
-  await a.page.keyboard.press('KeyQ');
+  // Hedda geht um sieben zur Arbeit: Die Prüfung sucht sie so oft, wie es eine Spielerin täte
   const village = '[data-view="village"]:not([hidden])';
+  for (let attempt = 0; attempt < 8 && !await windowNode(a, village).isVisible(); attempt++) {
+    const approach = await dbg(a, (d) => {
+      const person = d.people().find((who) => who.id === 'hedda');
+      if (!person) return null;
+      const [x, y, z] = person.pos.map(Math.floor);
+      const [ownX, , ownZ] = d.me().pos;
+      return [[x, z + 1], [x, z - 1], [x + 1, z], [x - 1, z]]
+        .filter(([sx, sz]) => d.blocks.list[d.world.getIndex(sx, y - 1, sz)]?.solid
+          && d.block(sx, y, sz) === 'block.air' && d.block(sx, y + 1, sz) === 'block.air')
+        .map(([sx, sz]) => [sx + 0.5, sz + 0.5])
+        .sort((a, b) => Math.hypot(a[0] - ownX, a[1] - ownZ) - Math.hypot(b[0] - ownX, b[1] - ownZ));
+    });
+    if (approach?.length) await walk(a, approach[0]).catch(() => {});
+    const person = await dbg(a, (d) => d.people().find((who) => who.id === 'hedda')?.pos);
+    await face(a, [person[0], person[1] + 1.05, person[2]]);
+    if (!await until(a, (d) => d.use()?.personId === 'hedda', null, 2500)) continue;
+    await a.page.keyboard.press('KeyQ');
+    await windowNode(a, `${village} [data-key^="village.quest.accept:"]`).waitFor({ timeout: 4000 }).catch(() => {});
+  }
+  assert.ok(await windowNode(a, village).isVisible(), 'Hedda wird per Blick und Q erreicht');
   for (const event of ['village.quest.accept', 'village.quest.complete']) {
     assert.equal((await action(a, () => windowNode(a, `${village} [data-key^="${event}:"]`).click())).accepted, true, event);
   }

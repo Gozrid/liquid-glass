@@ -79,31 +79,58 @@ export const loaded = (p) => until(p, (d) => { const s = d.stats(); return s.que
 
 // ---------- Gehen mit echten Tasten ----------
 /**
+ * Hält den Kurs in der Seite selbst, Bild für Bild, und lässt W genau dort los, wo der Weg es verlangt. Schaute nur die Prüfung von außen nach,
+ * liefe die Figur unter Last nach dem Ziel weiter und auf schmalen Stegen ins Becken daneben (5I im Dämmermoor).
+ * → 'nah' am Ziel · 'fest' ohne Fortschritt · 'versetzt', wenn eine Szene die Figur umgestellt hat · 'weiter'
+ */
+const glide = (p, to, far, pitch) => dbg(p, (d, [to, far, pitch]) => new Promise((resolve) => {
+  const t0 = performance.now();
+  let last = d.me().pos, best = Infinity, bestAt = t0;
+  const end = (how) => { if (how !== 'weiter') window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', key: 'w', bubbles: true })); resolve(how); };
+  const frame = () => {
+    const q = d.me()?.pos, now = performance.now();
+    if (!q) return end('weiter');
+    const dx = to[0] - q[0], dz = to[2] - q[2], dist = Math.hypot(dx, dz);
+    if (Math.hypot(q[0] - last[0], q[2] - last[2]) > 3 && d.film?.().main) return end('versetzt');
+    last = q;
+    if (dist <= far) return end('nah');
+    if (dist < best - 0.1) { best = dist; bestAt = now; }
+    if (now - bestAt > 1500) return end('fest');
+    if (now - t0 > 4000) return end('weiter');
+    d.look(Math.atan2(-dx, -dz), pitch);
+    requestAnimationFrame(frame);
+  };
+  frame();
+}), [to, far, pitch]);
+
+/**
  * Geht mit gehaltener W-Taste zur Stelle `to` (nur x und z zählen). Den Blick richtet die Prüfung über debug.look aus – das
  * entspricht dem Drehen mit der Maus, das im kopflosen Browser ohne Zeigerfang nicht zuverlässig geht. Kurz vor dem Ziel
  * geht sie in kurzen Tastenstößen. Kommt die Figur 1,5 s nicht voran, springt sie einmal (Leertaste).
- * → { ok, pos, ms, jumps }
+ * → { ok, pos, ms, jumps, moved? }   moved: Eine Szene hat die Figur umgestellt, der Weg gilt nicht mehr
  */
 export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, guest = false } = {}) {
   const page = p.page;
   const t0 = Date.now();
   let down = false;
-  let best = Infinity;
-  let bestAt = Date.now();
+  let stuck = false;
   let jumps = 0;
   let pos = null;
+  let before = null;
   const settle = guest ? 260 : 90;
   try {
     for (;;) {
-      pos = await dbg(p, (d) => d.me().pos);
+      const now = await dbg(p, (d) => ({ pos: d.me().pos, scenes: window.__lotse?.scenes.length ?? 0 }));
+      pos = now.pos;
+      if (before && now.scenes !== before.scenes && Math.hypot(pos[0] - before.pos[0], pos[2] - before.pos[2]) > 2.2) return { ok: false, moved: true, pos, ms: Date.now() - t0, jumps };
+      before = now;
       const dx = to[0] - pos[0];
       const dz = to[2] - pos[2];
       const dist = Math.hypot(dx, dz);
       if (dist < tol) break;
       if (Date.now() - t0 > timeout) return { ok: false, pos, ms: Date.now() - t0, jumps };
-      if (dist < best - 0.1) { best = dist; bestAt = Date.now(); }
       await dbg(p, (d, [y, pp]) => d.look(y, pp), [Math.atan2(-dx, -dz), pitch]);
-      if (Date.now() - bestAt > 1500) {
+      if (stuck) {
         if (down) { await page.keyboard.up('KeyW'); down = false; }
         await page.keyboard.down('Space');
         await page.keyboard.down('KeyW');
@@ -111,13 +138,17 @@ export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, gue
         await page.keyboard.up('Space');
         await page.keyboard.up('KeyW');
         jumps += 1;
-        bestAt = Date.now();
+        stuck = false;
         continue;
       }
       const far = dist > (guest ? 1.1 : 0.7);
       if (far) {
         if (!down) { await page.keyboard.down('KeyW'); down = true; }
-        await sleep(30);
+        const how = await glide(p, to, guest ? 1.1 : 0.7, pitch);
+        if (how !== 'weiter') { await page.keyboard.up('KeyW'); down = false; }
+        if (how === 'nah') await sleep(settle);
+        stuck = how === 'fest';
+        if (how === 'versetzt') return { ok: false, moved: true, pos: await dbg(p, (d) => d.me().pos), ms: Date.now() - t0, jumps };
       } else {
         if (down) { await page.keyboard.up('KeyW'); down = false; await sleep(settle); continue; }
         await page.keyboard.down('KeyW');
