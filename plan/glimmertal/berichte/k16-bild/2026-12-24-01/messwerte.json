@@ -1,0 +1,226 @@
+{
+  "base": "http://127.0.0.1:8116",
+  "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k16",
+  "when": "2026-12-24T15:14:00.243Z",
+  "d3": {
+    "steps": 23,
+    "darkest": 104,
+    "last": {
+      "css": 860,
+      "canvas": 860
+    }
+  },
+  "dpr": {
+    "before": [
+      860,
+      626,
+      1
+    ],
+    "first": [
+      [
+        2,
+        1720,
+        1252
+      ],
+      [
+        2,
+        1720,
+        1252
+      ],
+      [
+        2,
+        1720,
+        1252
+      ]
+    ]
+  },
+  "d7": {
+    "regen": {
+      "edges": 0.94
+    },
+    "gewitter": {
+      "edges": 0.86
+    },
+    "schnee": {
+      "edges": 2.8
+    }
+  },
+  "d4": {
+    "spot": {
+      "x": -8,
+      "z": 47,
+      "n": 3,
+      "top": 17
+    },
+    "tag-ueber": {
+      "mean": [
+        68,
+        88,
+        114
+      ],
+      "underwater": false,
+      "particles": 416
+    },
+    "tag-unter": {
+      "mean": [
+        53,
+        73,
+        99
+      ],
+      "underwater": true,
+      "particles": 0
+    },
+    "nacht-ueber": {
+      "mean": [
+        52,
+        60,
+        58
+      ],
+      "underwater": false,
+      "particles": 416
+    },
+    "nacht-unter": {
+      "mean": [
+        36,
+        43,
+        47
+      ],
+      "underwater": true,
+      "particles": 0
+    },
+    "first": 0,
+    "pool": {
+      "3": {
+        "contrast": 35.3,
+        "mean": [
+          103,
+          105,
+          106
+        ],
+        "underwater": true,
+        "chunks": 8
+      },
+      "14": {
+        "contrast": 1.7,
+        "mean": [
+          44,
+          75,
+          110
+        ],
+        "underwater": true,
+        "chunks": 8
+      },
+      "nacht": {
+        "contrast": 10.5,
+        "mean": [
+          30,
+          35,
+          42
+        ],
+        "underwater": true,
+        "chunks": 8
+      },
+      "ueber": {
+        "contrast": 37.7,
+        "mean": [
+          101,
+          127,
+          156
+        ],
+        "underwater": false,
+        "chunks": 8
+      }
+    }
+  },
+  "d10": {
+    "aussehen-720": {
+      "draws": 1,
+      "before": 658,
+      "parts": 658,
+      "soft": 0,
+      "worst": 1,
+      "differing": 0,
+      "seen": 110676
+    },
+    "aussehen-30": {
+      "draws": 1,
+      "before": 658,
+      "parts": 658,
+      "soft": 0,
+      "worst": 0,
+      "differing": 0,
+      "seen": 110676
+    },
+    "gesten-720": {
+      "draws": 1,
+      "before": 367,
+      "parts": 367,
+      "soft": 30,
+      "worst": 0,
+      "differing": 0,
+      "seen": 95257
+    },
+    "gehalten-1200": {
+      "draws": 1,
+      "before": 493,
+      "parts": 493,
+      "soft": 214,
+      "worst": 1,
+      "differing": 0,
+      "seen": 113107
+    },
+    "town": {
+      "figures": 14,
+      "draws": 5,
+      "all": 99,
+      "away": 0
+    }
+  },
+  "d8": {
+    "shown": {
+      "4": [
+        324
+      ],
+      "5": [
+        484
+      ],
+      "6": [
+        576,
+        576
+      ]
+    }
+  },
+  "d12": {
+    "mute": {
+      "ms": 6001,
+      "modes": [
+        {
+          "mode": "worker",
+          "ms": 15,
+          "answered": 0
+        },
+        {
+          "mode": "main",
+          "ms": 5983,
+          "answered": 7
+        }
+      ],
+      "answered": 7,
+      "why": "Worker antwortet nicht",
+      "all": true
+    },
+    "slow": {
+      "ms": 9044,
+      "modes": [
+        {
+          "mode": "worker",
+          "ms": 6,
+          "answered": 0
+        }
+      ],
+      "answered": 9,
+      "why": "",
+      "all": true
+    }
+  }
+}
