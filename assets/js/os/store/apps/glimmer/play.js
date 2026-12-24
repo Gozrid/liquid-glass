@@ -5,7 +5,7 @@
 //
 // createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, onContext, solo }) → {
 //   receive(channel, message) → boolean     Nachrichten action, delta, result, move, pose
-//   setRunning(boolean)                     Uhr und Eingabe anhalten bzw. fortsetzen (Pause bei Verbindungsverlust)
+//   setRunning(boolean, { keep? })          Uhr und Eingabe anhalten bzw. fortsetzen (Pause bei Verbindungsverlust). keep: Musik spielt weiter
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
 //   resync()                                nach einem erneuten Abgleich: offene Bauwünsche verwerfen
 //   setSave(kind)                           Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error'
@@ -71,6 +71,7 @@ import { mountCredits, creditsData } from './ui/credits.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
 import { mountJournal } from './ui/journal.js';
+import { bindAudioGate, createAudioGate } from './audio/context.js';
 import { createSounds, soundOfDelta } from './audio/sounds.js';
 import { createMusic, sceneOf, placeAt } from './audio/music.js';
 import { wildRules, wildUse, cacheLoot, lootText } from './sim/wild.js';
@@ -276,7 +277,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let cardShown = null, cardAfter = null;   // zuletzt gezeigte Morgenkarte · Karte, die auf das Ende einer Szene wartet
   let morningEnergy = null;       // Kraft der eigenen Figur direkt nach dem Wecken (für die Morgenkarte)
   let stepClock = 0;
-  let waterSound = 0;
+  let waterSound = 0;             // zuletzt gestellter Dauerklang: 1 am Wasser, 0 nicht, -1 neu stellen
   let musicPlace = 'hof';         // Szene des Musikstücks am Ort der eigenen Figur (audio/music.js · sceneOf)
   let lastOwn = null;             // Ort der eigenen Figur im letzten Bild (Schrittklang)
 
@@ -564,25 +565,22 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   volume.sound = unit(volume.sound);
   volume.music = unit(volume.music);
   volume.voice = unit(volume.voice);
-  let audioContext = null;        // ein Audiokontext für Klang und Musik, entsteht erst mit der ersten Eingabe
-  const audioOf = () => {
-    if (!audioContext) { const AC = globalThis.AudioContext || globalThis.webkitAudioContext; audioContext = AC ? new AC() : null; }
-    return audioContext;
-  };
-  const sounds = createSounds({ context: audioOf });
-  const music = createMusic({ context: audioOf });
-  const voice = createVoice({ context: audioOf });         // Stimmen in Gesprächen und Szenen (technik.md 17.7)
+  // Ein Audiokontext für Klang, Musik und Stimmen. Er entsteht mit der ersten Eingabe und kommt nach jeder Unterbrechung zurück.
+  const gate = createAudioGate({ start() { sounds.resume(); music.resume(); voice.resume(); } });
+  const sounds = createSounds({ context: gate.context });
+  const music = createMusic({ context: gate.context });
+  const voice = createVoice({ context: gate.context });    // Stimmen in Gesprächen und Szenen (technik.md 17.7)
   sounds.setVolume(volume.sound);
   music.setVolume(volume.music);
   voice.setVolume(volume.voice);
-  let awake = false;
-  /** Der Audiokontext entsteht erst mit der ersten Eingabe der Spielerin (technik.md 11.6). */
-  function wake() {
-    if (awake || disposed) return;
-    awake = true;
-    try { sounds.resume(); music.resume(); voice.resume(); } catch (err) { console.warn('[glimmer] Klang', err); }
+  const offGate = bindAudioGate(gate, el);
+  /** Eingabe der Spielerin, die nicht über el kommt (Menü, Szene, Tastatur). */
+  const wake = () => gate.wake({ input: true });
+  /** Pause: Musik und Dauerklänge schweigen, Klänge der Bedienung bleiben. Danach stellt das nächste Bild die Dauerklänge neu. */
+  function still(on) {
+    music.hush(on);
+    if (on) { sounds.play('rain', { gain: 0 }); sounds.play('water', { gain: 0 }); } else { hudKey.scene = ''; waterSound = -1; }
   }
-  el.addEventListener('pointerdown', wake, { passive: true });
   /**
    * Klang einer bestätigten Revision, genau einer je Gerät: am Ort der Figur, die gehandelt hat, sonst bei der Hörerin.
    * Die Gastgeberin übermittelt die Aktionsart mit der Live-Nachricht. Ältere Nachrichten liefern den Klang aus dem Delta.
@@ -1497,7 +1495,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const moved = lastOwn ? Math.hypot(me.pos[0] - lastOwn[0], me.pos[2] - lastOwn[2]) : 0;
     lastOwn = [me.pos[0], me.pos[1], me.pos[2]];
     if (dt > 0 && moved / dt > 1.2 && !player.busy()) { stepClock += dt; if (stepClock >= STEP_EVERY) { stepClock = 0; sounds.play('step', { pos: lastOwn, gain: 0.5 }); } } else stepClock = STEP_EVERY * 0.6;
-    if (frames % 20 === 0) {
+    if (running && frames % 20 === 0) {
       const near = water.near(me.pos.map(Math.floor), 4) ? 1 : 0;
       if (near !== waterSound) { waterSound = near; sounds.play('water', { gain: near ? 0.35 : 0 }); }
     }
@@ -1519,7 +1517,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       hudKey.scene = sceneKey;
       music.setScene(song === 'still' ? null : { place: song, season, weather: sound, night });
       const wet = sound === 'storm' ? 0.8 : sound === 'rain' ? 0.5 : 0;
-      sounds.play('rain', { gain: wet });
+      if (running) sounds.play('rain', { gain: wet });      // in der Pause schweigt er, still(false) stellt ihn danach neu
     }
     frames += 1;
   }
@@ -1528,8 +1526,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
   return {
     receive,
-    setRunning(on) {
+    setRunning(on, { keep = false } = {}) {
       running = !!on;
+      still(!running && !keep);                                // keep: gemeinsames Sichern, die Musik spielt weiter
       if (!running) { axes.right = 0; axes.forward = 0; axes.jump = false; acc = 0; closeViews(); offInput?.release(); }
       last = 0;
     },
@@ -1641,7 +1640,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       date: () => dateOf({ day: today(), seed: checkpoint.seed }),
       energy: () => plain(rec.energy[actorId] || { value: 100, max: 100 }),
       coins: () => rec.purse.main?.coins ?? null,
-      audio: () => ({ volume: { ...volume }, awake, sounds: sounds.stats(), music: music.stats(), voice: voice.stats() }),
+      audio: () => ({ volume: { ...volume }, ...gate.stats(), sounds: sounds.stats(), music: music.stats(), voice: voice.stats() }),
       /** Szenen: laufende Szene dieses Geräts, Datensätze, Liste; view und start für Prüfungen (start ohne Auslöser, nur Gastgeberin). */
       film: () => ({ live: player.debug(), main: plain(rec.scene.main ?? null), seen: plain(rec.sceneSeen), known: rec.scene.meta?.known?.length ?? null }),
       scenes: () => scenes.map((s) => s.id),
@@ -1683,9 +1682,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       for (const v of Object.values(views)) { try { v.dispose(); } catch (err) { console.error('[glimmer] Fläche', err); } }
       try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
       offInput = null;
-      el.removeEventListener('pointerdown', wake);
+      offGate();
       try { panels.dispose(); villagePanel.dispose(); journal.dispose(); valley.dispose(); credits.dispose(); nameTag.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
-      try { sounds.dispose(); music.dispose(); voice.dispose(); audioContext?.close?.()?.catch?.(() => {}); } catch (err) { console.error('[glimmer] Klang', err); }
+      try { sounds.dispose(); music.dispose(); voice.dispose(); gate.dispose(); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();
     },
