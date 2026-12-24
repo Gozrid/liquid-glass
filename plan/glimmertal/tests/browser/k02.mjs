@@ -234,18 +234,23 @@ await section('pause', async () => {
   await back(A);
   t.check('kein Wunsch rund um die Pause geht verloren', await until(B, (d, r) => d.lastResult()?.actionId === r + 3 && d.lastResult().accepted && !d.pending(), r0, 3000) === true, J(await dbg(B, (d) => d.lastResult())));
 
-  // Verdeckt während des Sicherns: Danach steht die Welt, bis beide da sind
+  // Verdeckt während des Sicherns: Danach steht die Welt, bis beide da sind. Die Musik spielt beim Sichern und schweigt in der Pause (D1)
+  const hushed = (p) => dbg(p, (d) => d.audio().music.hushed);
   for (const [p, o] of [[A, B], [B, A]]) {
     await slow(B, 900);
     const saving = ses(A, (s) => s.saveTogether());
     await stateIs(A, 'saving', 2000);
     await hide(p, true);
     t.check(`${p.tag} verdeckt beim Sichern: Der Zustand bleibt saving`, await stateIs(A, 'saving', 50));
+    t.check('die Musik spielt beim Sichern weiter', await hushed(A) === false);
     t.check('das Sichern gelingt trotzdem', await saving === true);
     t.check('danach steht die Welt für beide', await stateIs(A, 'paused', 1000) && await stateIs(B, 'paused', 1000) && !await dbg(A, (d) => d.running()) && !await dbg(B, (d) => d.running()));
+    t.check('und die Musik schweigt auf beiden', await hushed(A) && await hushed(B));
+    t.check('aus der Pause heraus lässt sich nicht sichern, sie bleibt still', await ses(A, (s) => s.saveTogether()) === false && await hushed(A) && await stateIs(A, 'paused', 50));
     await fast(B);
     await hide(o, false);
     await back(p);
+    t.check('danach spielt sie wieder', !await hushed(A) && !await hushed(B));
   }
 
   // Verbindungsende während der Pause: neue Codes statt endloser Pause

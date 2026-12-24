@@ -1,0 +1,31 @@
+Lauf 2026-12-24-01 · http://127.0.0.1:8106
+OK   beide spielen
+OK   vor der ersten Eingabe kein AudioContext, auch nicht bei Rückkehr
+OK   ein Tastendruck legt genau einen an, Klang, Musik und Stimmen laufen
+OK   alle drei hängen am selben Kontext — [true,true,true]
+OK   auf dem Gastgerät legt ein Tipp ihn an
+OK   ctx.suspend() von außen: der Zustandswechsel holt ihn zurück
+OK   abgelehntes resume(): das Spiel bleibt stumm und ohne Meldung
+OK   von selbst wiederholt es sich nicht
+OK   nach einem Tastendruck ist der Zustand running
+OK   nach einem Tipp ebenso (Touch)
+OK   Seite unsichtbar: der Kontext steht
+OK   er bleibt stehen, auch wenn Klänge anfallen, und staut keine Stimmen — Klänge 0 → 6, Stimmen 0 → 0
+OK   zurück: er läuft ohne Eingabe weiter
+OK   ein zweiter schneller Wechsel endet ebenfalls laufend
+OK   Regentag am Bach: beide Dauerklänge laufen — ["rain",{"rain":0.5,"water":0.35}]
+OK   das Spiel klingt (Pegel vor der Stummschaltung) — -29.5 dBFS
+OK   keep (gemeinsames Sichern): Musik und Dauerklänge laufen weiter — -28.4 dBFS
+OK   Pause: Musik aus, Regen und Wasser auf 0 — {"rain":0,"water":0}
+OK   Pause: am Ausgang ist es still — -200 dBFS
+OK   Pause: das Bild läuft weiter, die Lautstärke bleibt eingestellt, der Kontext läuft für die Bedienung
+OK   danach sind Musik, Regen und Wasser wieder da — {"rain":0.5,"water":0.35}, -29.4 dBFS
+OK   Gegenseite weg: die Partie hält an
+OK   die Musik verstummt — -200 dBFS
+OK   neu verbunden
+OK   Musik und Dauerklänge kommen zurück
+OK   das Spiel klingt wieder — -28.8 dBFS
+OK   auch nach einer geschlossenen Fläche holt schon eine Laufwegtaste den Ton — BODY.os is-on
+OK   Partie verlassen schließt den Kontext, es gab nur einen
+Konsole: nichts Unerwartetes
+== 28 bestanden, 0 fehlgeschlagen
