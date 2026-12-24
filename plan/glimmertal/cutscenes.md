@@ -18,7 +18,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **D · Spiegelsee** | drei Szenen | B | fertig · 24.12.2026 · 03eafb2f |
 | **E · Kammgebirge** | drei Szenen | B | fertig · 23.12.2026 · 88aab78d |
 | **F · Dämmermoor** | zwei Szenen | B | fertig · 24.12.2026 · 80db2ab5 |
-| **G · Finale** | sechs Szenen | B | läuft |
+| **G · Finale** | sechs Szenen | B | fertig · 24.12.2026 · 56fdd8d3 |
 | **H · Feste** | vier Szenen | B | fertig · 23.12.2026 · c147d106 |
 | **I · Nebengeschichten** | zwölf Szenen | B | läuft |
 | **J · Gesamtabnahme** | ein ganzer Durchlauf zu zweit | C bis I | offen |
@@ -243,12 +243,12 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 ## G · Finale · Über den Wolken
 
-- [ ] ★ **S20 · Ballonfahrt** (nach `aufstieg`): Aufstieg durch die Wolken, das Tal wird klein. Nur beim ersten Mal, spätere Fahrten bleiben kurz.
-- [ ] **S21 · Die Windharfen** (nach `inseln`): Der Wind treibt die Sturmwand vom Steg.
-- [ ] **S22 · Der Sturmwächter** (direkt nach S21): Auftritt an der Krone
-- [ ] **S23 · Versöhnung im Sturm** (nach `krone`): Der Sturm legt sich.
-- [ ] ★ **S24 · Ein Stein aus zwei Hälften** (nach `vereint`): Die Hälften fügen sich zusammen, die Krone leuchtet auf. Danach folgt S01.
-- [ ] ★ **S25 · Das Tal leuchtet** (nach `gabe`, vor dem Abspann): Das Licht fließt durch die Wurzeln, Schnitte zu allen Gebieten und zum Hof. Danach öffnet sich der vorhandene Abspann.
+- [x] ★ **S20 · Ballonfahrt** (nach `aufstieg`): Aufstieg durch die Wolken, das Tal wird klein. Nur beim ersten Mal, spätere Fahrten bleiben kurz. · 24.12.2026 · 56fdd8d3
+- [x] **S21 · Die Windharfen** (nach `inseln`): Der Wind treibt die Sturmwand vom Steg. · 24.12.2026 · 56fdd8d3
+- [x] **S22 · Der Sturmwächter** (direkt nach S21): Auftritt an der Krone · 24.12.2026 · 56fdd8d3
+- [x] **S23 · Versöhnung im Sturm** (nach `krone`): Der Sturm legt sich. · 24.12.2026 · 56fdd8d3
+- [x] ★ **S24 · Ein Stein aus zwei Hälften** (nach `vereint`): Die Hälften fügen sich zusammen, die Krone leuchtet auf. Danach folgt S01. · 24.12.2026 · 56fdd8d3
+- [x] ★ **S25 · Das Tal leuchtet** (nach `gabe`, vor dem Abspann): Das Licht fließt durch die Wurzeln, Schnitte zu allen Gebieten und zum Hof. Danach öffnet sich der vorhandene Abspann. · 24.12.2026 · 56fdd8d3
 
 ## H · Feste im Jahr danach
 
