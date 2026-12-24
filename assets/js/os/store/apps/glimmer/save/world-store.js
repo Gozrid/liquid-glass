@@ -4,7 +4,7 @@
 // fremder Stände kommen als Parameter. Kennt weder Oberfläche noch Netz.
 //
 // createWorldLibrary({ db, applyDeltas, hashState, validate, now?, flushEvery = 2000, compactAfter = 400, keepRevs = 2000 })
-//   db           Objekt aus openDb (save/db.js)       applyDeltas, hashState  aus state.js
+//   db           Objekt aus openLasting (save/db.js)  applyDeltas, hashState  aus state.js
 //   validate     Prüfung eines fremden Stands, die Sitzung übergibt (cp) => validateWorld(cp, { blocks, validatePlace })
 //   now          Uhr für savedAt (ms)                 flushEvery  Abstand der Journal-Transaktionen nach append (ms)
 //   compactAfter Deltas seit dem letzten Schnappschuss, ab denen der Speicher selbst einen anlegt
@@ -52,7 +52,8 @@
 //   conflict      ein anderes Fenster hat inzwischen geschrieben, hier wurde nichts geschrieben
 //   invalid_file  fremder Stand, Datei oder Belege bestehen die Prüfung nicht (field, reason aus WorldError)
 //   write         die Datenbank hat Lesen oder Schreiben abgelehnt (cause: GlimmerDbError)
-//   closed        Bibliothek, Speicher oder Datenbank geschlossen
+//   closed        Bibliothek oder Speicher geschlossen, oder die Datenbank ist getrennt und lässt sich nicht öffnen
+//                 (cause: GlimmerDbError nennt den Grund). Der nächste Zugriff versucht es wieder, Vorgemerktes bleibt liegen
 
 import { encodeWorld, decodeWorld } from './codec.js';
 import { worldName } from '../state.js';
@@ -88,10 +89,13 @@ function ordered(list, head) {
   return out;
 }
 
+/** Fehler aus db.js, nach denen es gerade keine offene Datenbank gibt (getrennt oder erneutes Öffnen gescheitert). */
+const NO_DB = ['closed', 'version_change', 'connection_lost', 'unavailable', 'blocked', 'too_new', 'open_failed', 'upgrade_failed'];
+
 function wrap(err, verb) {
   if (err instanceof StoreError) return err;
-  if (err?.name === 'GlimmerDbError' && ['closed', 'version_change', 'connection_lost'].includes(err.code)) {
-    return new StoreError('closed', `Die Glimmertal-Datenbank ist nicht mehr offen (${err.message})`, { cause: err });
+  if (err?.name === 'GlimmerDbError' && NO_DB.includes(err.code)) {
+    return new StoreError('closed', `Die Glimmertal-Datenbank ist nicht offen (${err.message})`, { cause: err });
   }
   return new StoreError('write', `${verb} gescheitert, der letzte gesicherte Stand bleibt erhalten (${err?.message ?? err}).`, { cause: err });
 }

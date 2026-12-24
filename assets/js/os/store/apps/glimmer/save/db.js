@@ -8,6 +8,12 @@
 //   Fassung 2: `worlds` (Schlüssel worldId), `snapshots` (Schlüssel [worldId, rev, hash]), `events` (Schlüssel
 //   [worldId, rev]), ohne Indizes. Datensätze und Bereiche je Welt beschreibt world-store.js.
 //
+// openLasting({ …wie openDb }) → Promise<Objekt mit derselben Schnittstelle>
+//   Wartet auf das erste openDb und wirft dessen Fehler. Trennt danach der Browser die Verbindung oder hebt ein anderes Fenster
+//   die Fassung an, öffnet der nächste tx einmal neu und wiederholt den Vorgang einmal: Bei `connection_lost` und
+//   `version_change` hat die Transaktion nicht begonnen, doppelt geschrieben wird also nie. Gleichzeitige Aufrufe teilen sich
+//   das Öffnen. Scheitert es, geht sein Fehler hinaus, der nächste tx versucht es wieder. Nach close() öffnet nichts mehr neu.
+//
 // tx(stores, mode, fn): fn(t) läuft in einer Transaktion über stores (Name oder Liste), mode 'readonly' | 'readwrite'.
 //   Löst erst nach `complete` auf, mit dem Rückgabewert von fn. Wirft fn, scheitert eine Anfrage oder ruft fn t.abort(),
 //   wird nichts übernommen und das Promise scheitert (mit dem Fehler von fn bzw. GlimmerDbError 'aborted').
@@ -114,6 +120,41 @@ export function openDb({ name = DB_NAME, upgrades = UPGRADES, blockedWait = 3000
   });
 }
 
+/** Fehler, bei denen die Transaktion nicht begonnen hat und eine neue Verbindung hilft. */
+const LOST = ['connection_lost', 'version_change'];
+
+export async function openLasting(options = {}) {
+  let db = await openDb(options);
+  let opening = null;            // laufendes Öffnen, das sich alle Wartenden teilen
+  let ended = false;             // eigenes close()
+  const over = () => new GlimmerDbError('closed', STATE.closed);
+  /** Ersetzt die getrennte Verbindung `old`. Hat das inzwischen ein anderer Aufruf getan, gilt dessen Verbindung. */
+  function renew(old) {
+    if (db !== old) return null;
+    opening ??= openDb(options).then((next) => {
+      if (ended) { next.close(); throw over(); }
+      db = next;
+    }).finally(() => { opening = null; });
+    return opening;
+  }
+  return {
+    name: db.name,
+    get version() { return db.version; },
+    get stores() { return db.stores; },
+    get closed() { return ended ? 'closed' : db.closed; },
+    async tx(...args) {
+      if (ended) throw over();
+      const used = db;
+      try { return await used.tx(...args); } catch (err) {
+        if (ended || !(err instanceof GlimmerDbError) || !LOST.includes(err.code)) throw err;
+      }
+      await renew(used);
+      return db.tx(...args);
+    },
+    close() { ended = true; db.close(); },
+  };
+}
+
 function wrap(db, name, onVersionChange) {
   let state = null; // null = offen, sonst Schlüssel aus STATE
   const shut = (code) => {
@@ -127,13 +168,15 @@ function wrap(db, name, onVersionChange) {
   };
   db.onclose = () => shut('connection_lost');
 
+  const lost = () => Promise.reject(new GlimmerDbError(state, STATE[state]));
   function tx(stores, mode, fn, { durability = 'strict' } = {}) {
-    if (state) return Promise.reject(new GlimmerDbError(state, STATE[state]));
+    if (state) return lost();
     if (typeof fn !== 'function') return Promise.reject(new GlimmerDbError('bad_request', 'tx braucht eine Funktion.'));
     let t;
     try {
       t = mode === 'readwrite' ? db.transaction(stores, mode, { durability }) : db.transaction(stores, mode);
     } catch (err) {
+      if (err?.name === 'InvalidStateError') { shut('connection_lost'); return lost(); }   // getrennt, ohne dass `close` ankam
       return Promise.reject(new GlimmerDbError('bad_request', `Transaktion über ${JSON.stringify(stores)} (${mode}) ist nicht möglich (${what(err)}).`, { cause: err }));
     }
     return new Promise((resolve, reject) => {

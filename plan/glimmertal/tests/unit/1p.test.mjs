@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { mod } from '../lib.mjs';
 import { FIXTURES } from '../fixtures/index.mjs';
+import { fakeIdb } from '../fixtures/fake-idb.mjs';
 
 // ---------- Ersatz-Datenbank mit der tx-Schnittstelle aus db.js ----------
 // Schlüsselvergleich wie IndexedDB (Zahl < Text < Liste, Listen elementweise), IDBKeyRange.bound, Transaktionen laufen
@@ -67,7 +68,7 @@ const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const { VERSIONS, SUPPORTED } = await import(mod('glimmer/versions.js'));
 const C = await import(mod('glimmer/save/codec.js'));
 const M = await import(mod('glimmer/save/migrations.js'));
-const { UPGRADES } = await import(mod('glimmer/save/db.js'));
+const { UPGRADES, openDb, openLasting } = await import(mod('glimmer/save/db.js'));
 const { createWorldLibrary, StoreError } = await import(mod('glimmer/save/world-store.js'));
 const { storeCases, sampleDeltas } = await import('../fixtures/store-contract.mjs');
 
@@ -373,4 +374,115 @@ test('world-store: Kopie und fork bekommen eine neue Welt-ID w-…, Name bleibt 
   await lib.close();
   assert.throws(() => lib.guest(), (e) => e.code === 'closed');
   await assert.rejects(store.exportState(), (e) => e.code === 'closed');
+});
+
+// ---------- db.js: Die Verbindung heilt sich selbst (S1) ----------
+/** Das echte db.js über einem Ersatz für indexedDB, dazu die Bibliothek darauf. */
+async function onIdb(run, options) {
+  const data = { stores: Object.fromEntries(['worlds', 'snapshots', 'events', 'drafts'].map((s) => [s, new Map()])), lock: Promise.resolve() };
+  const idb = fakeIdb(data);
+  const before = globalThis.indexedDB;
+  globalThis.indexedDB = idb;
+  try {
+    const db = await openLasting(options);
+    const lib = createWorldLibrary({ db, applyDeltas: S.applyDeltas, hashState: S.hashState, validate, flushEvery: 60000 });
+    await run({ data, idb, db, lib });
+    db.close();
+    assert.equal(idb.connections, 0, 'keine Verbindung bleibt offen');
+  } finally { if (before === undefined) delete globalThis.indexedDB; else globalThis.indexedDB = before; }
+}
+const dbFails = (p, code) => assert.rejects(p, (e) => e.name === 'GlimmerDbError' && e.code === code, code);
+
+for (const [how, cut] of Object.entries({
+  'close-Ereignis': (idb) => idb.lose(),
+  'InvalidStateError ohne close': (idb) => idb.lose({ silent: true }),
+  versionchange: (idb) => idb.upgradeElsewhere(),
+})) {
+  test(`openLasting: Trennung zwischen zwei flush (${how}) → die nächste Revision steht in der Datenbank`, () => onIdb(async ({ data, idb, db, lib }) => {
+    const cp = fresh('Getrennt');
+    const deltas = sampleDeltas(cp, 4);
+    const store = await lib.create(cp);
+    store.append(deltas[0]);
+    await store.flush();
+    cut(idb);
+    store.append(deltas[1]);
+    await store.flush();
+    assert.equal(idb.opens, 2, 'einmal neu geöffnet');
+    assert.equal(store.status().error, null);
+    assert.deepEqual([...data.stores.events.values()].map((e) => e.rev), [1, 2], 'jede Revision genau einmal');
+    assert.equal([...data.stores.worlds.values()][0].stamp, 3, 'anlegen, zwei Schreibvorgänge');
+    assert.deepEqual((await lib.list()).map((w) => [w.name, w.rev]), [['Getrennt', 2]], 'die Weltliste ist vollständig');
+    assert.equal(db.closed, null);
+    assert.equal(db.version, 2);
+    assert.ok(db.stores.includes('worlds'));
+  }));
+}
+
+test('openLasting: gleichzeitige Zugriffe öffnen nur einmal, je Verbindung eine Meldung', () => {
+  const told = [];
+  return onIdb(async ({ idb, db }) => {
+    idb.upgradeElsewhere();
+    assert.equal(told.length, 1);
+    const read = () => db.tx('worlds', 'readonly', (t) => t.getAll('worlds'));
+    assert.deepEqual(await Promise.all([read(), read(), read()]), [[], [], []]);
+    assert.equal(idb.opens, 2);
+    assert.equal(idb.connections, 1);
+    idb.upgradeElsewhere();
+    assert.equal(told.length, 2, 'auch die neue Verbindung meldet sich');
+    await read();
+    assert.equal(idb.opens, 3);
+  }, { onVersionChange: (e) => told.push(e) });
+});
+
+test('openLasting: gescheitertes Öffnen geht hinaus, der nächste Versuch heilt, nichts Vorgemerktes fehlt', () => onIdb(async ({ data, idb, db, lib }) => {
+  const cp = fresh('Später');
+  const deltas = sampleDeltas(cp, 3);
+  const store = await lib.create(cp);
+  idb.lose();
+  for (const [name, code] of [['UnknownError', 'open_failed'], ['VersionError', 'too_new']]) {
+    idb.failOpen = name;
+    if (!store.status().pending) store.append(deltas[0]);
+    await assert.rejects(store.flush(), (e) => e instanceof StoreError && e.code === 'closed' && e.cause.code === code);
+    assert.equal(store.status().error.code, 'closed');
+    await assert.rejects(lib.list(), (e) => e.code === 'closed' && e.cause.code === code);
+    await dbFails(db.tx('worlds', 'readonly', (t) => t.getAll('worlds')), code);
+  }
+  idb.failOpen = null;
+  store.append(deltas[1]);
+  await store.flush();
+  assert.equal(store.status().error, null);
+  assert.deepEqual([...data.stores.events.values()].map((e) => e.rev), [1, 2]);
+}));
+
+test('openLasting: erstes Öffnen scheitert wie openDb, nach close() öffnet nichts neu, andere Fehler wiederholen nichts', async () => {
+  await dbFails(openLasting(), 'unavailable');
+  await onIdb(async ({ idb, db }) => {
+    let runs = 0;
+    await assert.rejects(db.tx('worlds', 'readwrite', () => { runs += 1; throw new Error('Absicht'); }), /Absicht/);
+    assert.equal(runs, 1);
+    await dbFails(db.tx('worlds', 'readwrite', (t) => { runs += 1; t.abort(); }), 'aborted');
+    assert.equal(runs, 2);
+    assert.equal(idb.opens, 1);
+    // close() trifft ein laufendes Öffnen: die späte Verbindung schließt sich
+    idb.lose();
+    const waiting = db.tx('worlds', 'readonly', (t) => t.getAll('worlds'));
+    await Promise.resolve();
+    db.close();
+    await dbFails(waiting, 'closed');
+    await dbFails(db.tx('worlds', 'readonly', (t) => t.getAll('worlds')), 'closed');
+    assert.equal(db.closed, 'closed');
+    assert.ok(idb.opens <= 2);
+    // getrennt und dann selbst geschlossen
+    const again = await openLasting();
+    idb.lose();
+    again.close();
+    const n = idb.opens;
+    await dbFails(again.tx('worlds', 'readonly', (t) => t.getAll('worlds')), 'closed');
+    assert.equal(idb.opens, n);
+    // openDb selbst heilt nicht
+    const plain = await openDb();
+    idb.lose({ silent: true });
+    await dbFails(plain.tx('worlds', 'readonly', (t) => t.getAll('worlds')), 'connection_lost');
+    assert.equal(plain.closed, 'connection_lost');
+  });
 });

@@ -1,0 +1,192 @@
+// 1I · Speicher unter Störung (Korrekturen S1 und S5). 1i-abnahme.mjs ruft die Teile als 12 und 13, einzeln läuft die Datei so:
+//   GLIMMER_URL=http://127.0.0.1:8003 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/1i-speicher.mjs
+// Teile:
+//   trennung  Der Browser beendet die Datenbankverbindung mitten in der Partie: Die nächste Revision steht ohne Neuladen in der
+//             Datenbank, die Weltliste ist vollständig. Lässt sich die Datenbank nicht öffnen, sagt es eine Tafel.
+// Die Störung sitzt unter der App: `close` löst die Prüfung an der echten Verbindung aus, ein verweigertes Öffnen ersetzt sie
+// durch eine Anfrage, die mit dem Fehler des Browsers scheitert. Den Bestand liest sie über eine eigene Verbindung.
+
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { BASE, ROOT, WHERE, assertServer, launch, openContext, closeAll, desktop, storeInstall, runDir, tally, sleep } from '../lib.mjs';
+
+const WIN = '.win[data-app="glimmer"]';
+const DB = 'fableos-glimmer';
+const area = (f) => `${WIN} .glim-lobby textarea[data-field="${f}"]`;
+const btn = (a) => `${WIN} .glim-lobby button[data-act="${a}"]`;
+const panelBtn = (a) => `${WIN} .glim-panel button[data-act="${a}"]`;
+
+/** Vor der Seite: offene Verbindungen merken, Öffnen verweigern, Schreiben am Kontingent scheitern lassen. */
+const HOOKS = () => {
+  const open = IDBFactory.prototype.open;
+  const h = window.__db = { conns: [], opens: 0, refuse: null, full: false, raw: (name, v) => open.call(indexedDB, name, v) };
+  IDBFactory.prototype.open = function (name, ...rest) {
+    if (name !== 'fableos-glimmer') return open.call(this, name, ...rest);
+    h.opens += 1;
+    if (h.refuse) {
+      const r = { error: new DOMException('Internal error opening backing store', h.refuse), result: null };
+      setTimeout(() => r.onerror?.({ preventDefault() {} }));
+      return r;
+    }
+    const r = open.call(this, name, ...rest);
+    r.addEventListener('success', () => h.conns.push(r.result));
+    return r;
+  };
+  h.lose = () => { for (const d of h.conns.splice(0)) { d.close(); d.dispatchEvent(new Event('close')); } };
+};
+
+const ses = (p, fn, arg) => p.page.evaluate(([src, a]) => {
+  const s = document.querySelector('.win[data-app="glimmer"] .glim')?._glimmer?.session;
+  return s ? new Function('s', 'arg', `return (${src})(s, arg)`)(s, a) : null;
+}, [fn.toString(), arg]);
+const stateIs = (p, want, timeout = 20000) => p.page.waitForFunction(([w, s]) => s.includes(document.querySelector(`${w} .glim`)?.dataset.state), [WIN, [].concat(want)], { timeout }).then(() => true, () => false);
+const stateOf = (p) => p.page.evaluate((w) => document.querySelector(`${w} .glim`)?.dataset.state, WIN);
+async function code(p, f) {
+  await p.page.waitForFunction((sel) => /=\s*$/.test(document.querySelector(sel)?.value || ''), area(f), { timeout: 20000 });
+  return p.page.inputValue(area(f));
+}
+/** Zwei Kontexte, A legt eine Welt an, B tritt bei. → [A, B] */
+async function pair(browser, name) {
+  const [A, B] = [await openContext(browser, { tag: 'S1: ', init: HOOKS }), await openContext(browser, { tag: 'S2: ' })];
+  for (const p of [A, B]) { await desktop(p.page); await storeInstall(p.page); }
+  await A.page.click(`${WIN} [data-way="open"]`);
+  await A.page.fill(`${WIN} [data-field="world-name"]`, name);
+  await A.page.click(`${WIN} [data-act="create"]`);
+  await B.page.click(`${WIN} [data-way="join"]`);
+  const invite = await code(A, 'invite');
+  await B.page.fill(area('invite'), invite);
+  await B.page.click(btn('join'));
+  await A.page.fill(area('answer'), await code(B, 'answer'));
+  await A.page.click(btn('connect'));
+  const ok = (await Promise.all([stateIs(A, 'playing'), stateIs(B, 'playing')])).every(Boolean);
+  return { A, B, ok };
+}
+/** Eine Revision durch eine echte Aktion (Leiste umbelegen). */
+const act = (p) => ses(p, (s) => { const d = s.play.debug; const bar = d.records().inventory[d.actorId].bar.slice(); bar.push(bar.shift()); return d.request('inventory.bar', { bar }); });
+const rev = (p) => ses(p, (s) => s.play?.debug.rev() ?? null);
+/** Letzte Revision und Zahl der Journaleinträge auf der Platte, an der App vorbei gelesen. */
+const onDisk = (p) => p.page.evaluate(async (name) => {
+  const ask = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const db = await ask(window.__db.raw(name));
+  const t = db.transaction(['worlds', 'events']);
+  const [worlds, events] = await Promise.all([ask(t.objectStore('worlds').getAll()), ask(t.objectStore('events').getAll())]);
+  db.close();
+  return { rev: worlds[0]?.rev ?? null, last: Math.max(...events.map((e) => e.rev), -1) };
+}, DB);
+/** Wartet, bis die Platte mindestens Revision n trägt. */
+async function diskReaches(p, n, timeout = 6000) {
+  const end = Date.now() + timeout;
+  for (;;) { const d = await onDisk(p); if (d.rev >= n || Date.now() > end) return d; await sleep(100); }
+}
+const hud = (p) => p.page.evaluate((w) => {
+  const e = document.querySelector(`${w} .glim-hud-save`);
+  const s = document.querySelector(`${w} .glim-hud-status.is-on`);
+  return { kind: e && !e.hidden ? e.dataset.state : 'aus', text: e && !e.hidden ? e.textContent : '', status: s?.textContent ?? '' };
+}, WIN);
+const says = (p, text, timeout = 6000) => p.page.waitForFunction(([w, x]) => document.querySelector(`${w} .glim-hud-status.is-on`)?.textContent === x, [WIN, text], { timeout }).then(() => true, () => false);
+const panelText = (p) => p.page.evaluate((w) => { const b = document.querySelector(`${w} .glim-panel-box`); return b && { title: b.querySelector('h2')?.textContent, text: b.querySelector('p')?.textContent, acts: [...b.querySelectorAll('button')].map((x) => `${x.dataset.act}:${x.textContent}`) }; }, WIN);
+const rows = (p) => p.page.waitForFunction((w) => { const x = document.querySelector(`${w} .glim-worlds`); return x && x.dataset.count !== ''; }, WIN, { timeout: 10000 })
+  .then(() => p.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-world b`)].map((b) => b.textContent), WIN), () => null);
+const shot = async (p, dir, name) => { try { await p.page.screenshot({ path: path.join(dir, `${name}.jpg`), type: 'jpeg', quality: 78 }); } catch { /* Fenster weg */ } };
+async function toMenu(p) {
+  await p.page.keyboard.press('Escape');
+  await p.page.click(panelBtn('menu'));
+  return stateIs(p, 'menu');
+}
+
+const SILENT = { title: 'Der Speicher antwortet nicht', text: 'Glimmertal kommt gerade nicht an eure Welten. Sie sind nicht gelöscht. Lade die Seite neu, dann sind sie wieder da.', acts: ['reload:Seite neu laden', 'retry:Noch einmal versuchen'] };
+const LOST = 'Glimmertal kommt nicht an seinen Speicher. Sichert gemeinsam auf dem anderen Gerät und lade dann diese Seite neu.';
+const TOO_NEW = 'Eure Welten wurden mit einer neueren Fassung gespeichert. Aktualisiere Glimmertal im App Store, sie sind noch da.';
+const j = (v) => JSON.stringify(v);
+
+/** Erwartete Warnungen der Störungen: die Sitzung protokolliert jede. */
+export const EXPECTED = [[/^S\d: warning: \[glimmer\] Speicher/, 'gestörter Speicher: die Sitzung meldet ihn als Warnung']];
+
+export async function trennung(browser, t, dir) {
+  const { A, B, ok } = await pair(browser, 'Hof am Kabel');
+  t.check('zwei Geräte spielen eine neue Welt', ok);
+  await act(A);
+  const r0 = await rev(A);
+  const d0 = await diskReaches(A, r0);
+  t.check('vor der Trennung steht die Revision auf der Platte', d0.rev >= r0, `Spiel ${r0}, Platte ${d0.rev}`);
+
+  const opens = await A.page.evaluate(() => { window.__db.lose(); return window.__db.opens; });
+  await act(A);
+  const r1 = await rev(A);
+  const d1 = await diskReaches(A, r1);
+  t.check('nach `close` mitten in der Partie steht die nächste Revision ohne Neuladen auf der Platte', r1 > r0 && d1.rev >= r1 && d1.last === d1.rev, `Spiel ${r1}, Platte ${d1.rev}, Journal bis ${d1.last}`);
+  t.check('dafür hat Glimmertal genau einmal neu geöffnet, ohne Fehleranzeige', (await A.page.evaluate(() => window.__db.opens)) === opens + 1 && (await hud(A)).kind !== 'error', j(await hud(A)));
+
+  // Das erneute Öffnen scheitert: Die Partie sagt, was zu tun ist, und heilt, sobald es wieder geht.
+  await A.page.evaluate(() => { window.__db.refuse = 'UnknownError'; window.__db.lose(); });
+  await act(A);
+  t.check('lässt sich die Datenbank nicht öffnen, nennt die Partie den Ausweg', await says(A, LOST), (await hud(A)).status);
+  await sleep(400);
+  await shot(A, dir, '12-speicher-getrennt-Partie');
+  await A.page.evaluate(() => { window.__db.refuse = null; });
+  await act(A);
+  const r2 = await rev(A);
+  const d2 = await diskReaches(A, r2);
+  t.check('geht es wieder, stehen auch die Revisionen dazwischen auf der Platte', d2.rev >= r2 && d2.last === d2.rev, `Spiel ${r2}, Platte ${d2.rev}`);
+
+  await toMenu(A);
+  t.check('die Weltliste ist vollständig', j(await rows(A)) === j(['Hof am Kabel']), j(await rows(A)));
+
+  // Weltliste ohne Datenbank: Tafel statt flüchtiger Welt
+  const again = async () => { await A.page.click(`${WIN} [data-way="join"]`); await stateIs(A, 'lobby'); await A.page.click(btn('back')); await stateIs(A, 'menu'); };
+  await A.page.evaluate(() => { window.__db.refuse = 'UnknownError'; window.__db.lose(); });
+  await again();
+  const seen = await A.page.waitForSelector(panelBtn('retry'), { timeout: 8000 }).then(() => panelText(A), () => null);
+  t.check('antwortet der Speicher im Startmenü nicht, erscheint die Tafel, keine flüchtige Welt', j(seen) === j(SILENT) && !(await A.page.$(`${WIN} [data-way]`)), j(seen));
+  await shot(A, dir, '12-speicher-antwortet-nicht');
+  await A.page.click(panelBtn('retry'));
+  await sleep(400);
+  t.check('„Noch einmal versuchen“ ohne Erfolg zeigt die Tafel wieder', j(await panelText(A)) === j(SILENT));
+  await A.page.evaluate(() => { window.__db.refuse = null; });
+  await A.page.click(panelBtn('retry'));
+  t.check('„Noch einmal versuchen“ mit Erfolg zeigt alle Welten', j(await rows(A)) === j(['Hof am Kabel']));
+
+  // Ein anderes Fenster hebt die Datenbank an
+  await A.page.evaluate((name) => new Promise((res, rej) => { const r = window.__db.raw(name, 99); r.onsuccess = () => { r.result.close(); res(); }; r.onerror = () => rej(r.error); }), DB);
+  await again();
+  const newer = await A.page.waitForSelector(panelBtn('reload'), { timeout: 8000 }).then(() => panelText(A), () => null);
+  t.check('sind die Welten mit einer neueren Fassung gespeichert, rät die Tafel zum Aktualisieren', newer?.text === TOO_NEW, j(newer));
+  await shot(A, dir, '12-speicher-neuer');
+  const [loaded] = await Promise.all([A.page.waitForEvent('load', { timeout: 15000 }).then(() => true, () => false), A.page.click(panelBtn('reload'))]);
+  t.check('„Seite neu laden“ lädt die Seite', loaded);
+
+  // Schon das erste Öffnen scheitert: auch der Beitritt weicht nicht auf einen flüchtigen Speicher aus
+  const N = await openContext(browser, { tag: 'S3: ', init: `(${HOOKS})(); window.__db.refuse = 'UnknownError';` });
+  await desktop(N.page);
+  await storeInstall(N.page);
+  await N.page.waitForSelector(panelBtn('retry'), { timeout: 8000 }).catch(() => {});
+  await ses(N, (s) => s.joinWorld());
+  t.check('scheitert schon das erste Öffnen, bleibt es bei der Tafel, auch beim Beitreten', j(await panelText(N)) === j(SILENT) && (await stateOf(N)) === 'menu');
+  await N.page.evaluate(() => { window.__db.refuse = null; });
+  await N.page.click(panelBtn('retry'));
+  t.check('danach öffnet das gewöhnliche Startmenü', j(await rows(N)) === '[]' && !!(await N.page.$(`${WIN} [data-way="join"]`)));
+  const logs = [A, B, N].flatMap((p) => p.logs);
+  for (const p of [A, B, N]) await p.close();
+  return logs;
+}
+
+const PARTS = { trennung };
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await assertServer();
+  const run = runDir('1i-speicher');
+  const t = tally();
+  t.note(`Aufruf: GLIMMER_ROOT=${WHERE} GLIMMER_URL=${BASE} node plan/glimmertal/tests/browser/1i-speicher.mjs ${process.argv.slice(2).join(' ')}`);
+  const browser = await launch();
+  const logs = [];
+  for (const [name, part] of Object.entries(PARTS)) {
+    if (process.argv.length > 2 && !process.argv.includes(name)) continue;
+    t.note(`== ${name}`);
+    try { logs.push(...await part(browser, t, run.dir)); } catch (err) { t.check(`${name} ohne Abbruch: ${String(err?.message || err).split('\n')[0]}`, false, (err?.stack || '').split('\n').slice(1, 4).join(' | ')); }
+  }
+  await closeAll(browser);
+  const failed = t.done(logs.filter((l) => !EXPECTED.some(([re]) => re.test(l))));
+  const fs = await import('node:fs');
+  fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `${new Date().toISOString()} · Node ${process.version}\n\n${t.lines.join('\n')}\n`);
+  console.log(`Lauf ${run.id}: ${path.relative(ROOT, run.dir)}`);
+  process.exit(failed ? 1 : 0);
+}
