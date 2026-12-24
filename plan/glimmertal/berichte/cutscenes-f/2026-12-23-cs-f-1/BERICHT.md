@@ -22,7 +22,7 @@ Alle Abschnitte in vier Formaten: [Bilderbögen](szenentor/)
 | Reine Prüfungen | 825 von 825, davon drei neue in `cs-stimmung` |
 | `pruefen.mjs alle` | alles in Ordnung. Ein Bildhinweis zu S19, Abschnitt 0 und 1: Die Kamera steht hinter dem Torrahmen und blickt hindurch, das ist gewollt. |
 | Szenentor, S18 und S19 | [36 von 36](szenentor/szenentor-2026-12-23-23-39-03.txt) |
-| Kapiteltor `5i` mit laufenden Szenen (`GLIMMER_SZENEN=1`) | [7 von 7](mit-szenen/5i.txt) im zweiten Lauf. Der [erste Lauf](../../5i-store/2026-12-23-cs-f-1/protokoll.txt) brach im Moor ab, siehe „Grenzen und offen“. |
+| Kapiteltor `5i` mit laufenden Szenen (`GLIMMER_SZENEN=1`) | [7 von 7](mit-szenen/5i.txt) auf dem zusammengeführten Stand `b1379570`, vorher [7 von 7](../../5i-store/2026-12-23-cs-f-2/protokoll.txt). Der [erste Lauf](../../5i-store/2026-12-23-cs-f-1/protokoll.txt) brach im Moor ab, siehe „Grenzen und offen“. |
 
 Bilder aller Abschnitte sind in vier Formaten angesehen. Die Kampf-Fassung und die Sicht des zweiten Geräts sind auf dem Handy hoch aus der Werkstatt angesehen.
 
@@ -43,5 +43,5 @@ Bilder aller Abschnitte sind in vier Formaten angesehen. Die Kampf-Fassung und d
 
 - Hör- und Sichtprobe durch euch stehen aus. Alle Läufe waren stumm.
 - Nur Chromium auf einem Rechner. Echte Handys und Tablets, Safari und Firefox sind ungeprüft, auch die Helligkeit des Nebels auf echten Bildschirmen.
-- **`5i` mit Szenen** fiel in einem von zwei Läufen. Die Gastfigur kam auf dem Weg von der Station zur Wächterin ins Torfbecken und nicht mehr heraus. Zu dem Zeitpunkt lief keine Szene, S18 war vorbei und S19 noch nicht dran. Vermutlich ist sie beim Laufen unter Last über den Rand gerutscht. Bewiesen ist das nicht, und am Ausgangsstand `10d89179` ist es nicht nachgestellt. Beide Läufe prüften denselben Code.
+- **`5i` mit Szenen** fiel in einem von drei Läufen. Die Gastfigur kam auf dem Weg von der Station zur Wächterin ins Torfbecken und nicht mehr heraus. Zu dem Zeitpunkt lief keine Szene, S18 war vorbei und S19 noch nicht dran. Vermutlich ist sie beim Laufen unter Last über den Rand gerutscht. Bewiesen ist das nicht, und am Ausgangsstand `10d89179` ist es nicht nachgestellt. Der grüne zweite Lauf prüfte denselben Code.
 - **Handy quer:** Das Spielfenster ist dort sehr flach. Bei Text bleibt etwa die obere Hälfte des Bildes frei, zu Beginn von S19 sind die beiden Figuren deshalb verdeckt. Gesichter, Lichter und Stein sind zu sehen.
