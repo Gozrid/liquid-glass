@@ -22,7 +22,8 @@ const text = fs.readFileSync(path.join(PLAN, 'tests/fixtures/saves/glimmertal-vo
 const worldId = JSON.parse(text).world.worldId;
 
 const button = (p) => p.page.locator(`${WIN} .glim-panel [data-act="view"]`);
-const menu = async (p) => { await ses(p, () => document.querySelector('.win[data-app="glimmer"] .glim-play canvas').focus()); await p.page.keyboard.press('Escape'); await button(p).waitFor({ timeout: 5000 }); };
+// Zwei Menütasten innerhalb von 400 ms zählen als eine (ui/input.js, Esc und Zeigerfreigabe), so schnell drückt nur die Prüfung
+const menu = async (p) => { await sleep(450); await ses(p, () => document.querySelector('.win[data-app="glimmer"] .glim-play canvas').focus()); await p.page.keyboard.press('Escape'); await button(p).waitFor({ timeout: 5000 }); };
 const resume = (p) => p.page.locator(`${WIN} .glim-panel [data-act="resume"]`).click();
 const stats = (p) => dbg(p, (d) => { const s = d.stats(); return { view: s.view, shown: s.shown, chunks: s.chunks, triangles: s.triangles }; });
 const lose = (p) => dbg(p, (d) => { window.__lose = d.stage.canvas.getContext('webgl2').getExtension('WEBGL_lose_context'); window.__lose.loseContext(); return true; });
@@ -112,7 +113,9 @@ try {
   await shot(A, 'bild-weg');
   t.check('D9: bleibt die Grafik weg, erscheint die Tafel nach 3 s', ms > 2300 && ms < 4500, `${ms} ms`);
   t.check('D9: die Tafel sagt, was zu tun ist', /Das Bild ist weg/.test(words) && /Der Browser hat die Grafik angehalten\. Euer Stand wird gesichert, bevor die Seite neu lädt\./.test(words) && /Seite neu laden/.test(words), J(words));
+  await sleep(450);
   await A.page.keyboard.press('Escape');
+  await sleep(300);
   t.check('D9: Esc öffnet kein Spielmenü darunter', await A.page.locator(`${WIN} .glim-panel`).count() === 1);
   t.check('D9: B spielt derweil weiter', await stateIs(B, 'playing', 500) && await tafel(B) === null);
   await back(A);
