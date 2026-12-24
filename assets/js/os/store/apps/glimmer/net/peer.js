@@ -48,7 +48,9 @@ export const PEER_MESSAGES = Object.freeze({
   aborted: 'Dieser Versuch wurde beendet.',
   closed: 'Die Verbindung wurde beendet.',
 });
-const failedError = (step) => netError('failed', `Die Verbindung kam nicht zustande (Schritt: ${STEPS[step] || step}). Erstelle eine neue Einladung und versucht es noch einmal.`, { step });
+/** Allgemeine Meldung zum erreichten Schritt. Einladen kann nur die Gastgeberin, der Gast liest deshalb, was er selbst tun kann. */
+const failedError = (step, role) => netError('failed', `Die Verbindung kam nicht zustande (Schritt: ${STEPS[step] || step}). ${role === 'guest'
+  ? 'Bitte um eine neue Einladung und füge sie hier ein.' : 'Erstelle eine neue Einladung und versucht es noch einmal.'}`, { step });
 
 /** Wartet, bis der Browser seine Verbindungswege gesammelt hat – höchstens `ms` (ohne Netz kommt nie ein „fertig“). */
 const gathered = (pc, ms) => new Promise((resolve) => {
@@ -97,14 +99,14 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
     if (a !== at) return;
     a = null;
     teardown(at);
-    const e = err?.code ? err : failedError(step);
+    const e = err?.code ? err : failedError(step, at.role);
     failure = { step, code: e.code, message: e.message };
     for (const w of at.waiters.splice(0)) w.rej(e);
     set('failed', failure);
   }
   function lost(at) {
     if (a !== at) return;
-    if (state !== 'open') { fail(at, at.step, failedError(at.step)); return; }
+    if (state !== 'open') { fail(at, at.step, null); return; }
     a = null;
     teardown(at);
     set('closed', { reason: 'lost' });
@@ -206,7 +208,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
       timer(at, 'invite', T.invite, () => fail(at, 'answer', netError('expired', PEER_MESSAGES.expired, { step: 'answer' })));
       return code;
     } catch (err) {
-      throw crash(at, err, failedError(at.step));
+      throw crash(at, err, failedError(at.step, at.role));
     }
   }
 
@@ -235,7 +237,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
       }
       return answer;
     } catch (err) {
-      throw crash(at, err, failedError(at.step));
+      throw crash(at, err, failedError(at.step, at.role));
     }
   }
 

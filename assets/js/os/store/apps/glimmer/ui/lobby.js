@@ -7,7 +7,7 @@
 //   onConnected(peer) sobald beide Kanäle offen sind. onBack() führt zurück ins Startmenü. dispose() lässt den Peer offen.
 // Zusätze (im Übergabebericht genannt):
 //   notice = Grund aus sync.onPause ({ reason, update, … }) oder { message } – die Lobby öffnet dann mit dieser Meldung samt
-//   „Neue Einladung“ und erzeugt keine Einladung von selbst. dispose.notice(info) zeigt eine solche Meldung nachträglich.
+//   „Neue Einladung“ (Gast: „Neuen Code einfügen“) und erzeugt keine Einladung von selbst. dispose.notice(info) zeigt eine solche Meldung nachträglich.
 //   describePause(info, role) → verständlicher Text zu einem Grund aus sync.onPause (auch diverged und Stille).
 // Zustand für Prüfungen am Wurzelelement: data-state = idle · preparing · waiting · connecting · open · error,
 // data-error = Fehlercode der letzten Meldung. Textfelder data-field="invite" | "answer", Knöpfe data-act.
@@ -182,7 +182,7 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
   const statusText = h('span');
   const status = h('p.glim-lobby-status', { role: 'status', 'aria-live': 'polite' }, dot, statusText);
   const alertText = h('p');
-  const alert = h('div.glim-lobby-alert', { role: 'alert', hidden: true }, alertText, button('new', 'Neue Einladung', () => fresh(), 'main'));
+  const alert = h('div.glim-lobby-alert', { role: 'alert', hidden: true }, alertText, button('new', host ? 'Neue Einladung' : 'Neuen Code einfügen', () => fresh(), 'main'));
 
   const inviteArea = field('invite', host, host ? 'Einladungscode' : 'Einladungscode einfügen');
   const answerArea = field('answer', !host, host ? 'Antwortcode einfügen' : 'Antwortcode');
@@ -230,7 +230,7 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
     const busy = next === 'connecting' || next === 'open' || next === 'preparing';
     goBtn.disabled = host ? next !== 'waiting' && next !== 'open' : busy || next === 'waiting';
     if (!host) inviteArea.readOnly = busy || next === 'waiting';
-    // Nach einem Abbruch ist der alte Code verbraucht: nur Meldung und „Neue Einladung“ zeigen.
+    // Nach einem Abbruch ist der alte Code verbraucht: nur Meldung und „Neue Einladung“ (Gast: „Neuen Code einfügen“) zeigen.
     if (next === 'error') { inviteArea.value = host ? '' : inviteArea.value; answerArea.value = ''; }
     step1.hidden = next === 'error';
     step2.hidden = next === 'error' || (!host && !answerArea.value);
@@ -252,7 +252,7 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
   }
   function failed(info) {
     show('error');
-    warn(info?.message || 'Die Verbindung kam nicht zustande. Erstelle eine neue Einladung.', info?.code || 'failed');
+    warn(info?.message || `Die Verbindung kam nicht zustande. ${host ? 'Erstelle eine neue Einladung.' : 'Bitte um eine neue Einladung und füge sie hier ein.'}`, info?.code || 'failed');
   }
 
   // ---------- Abläufe ----------

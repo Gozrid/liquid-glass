@@ -54,12 +54,14 @@ const alertShown = (p) => p.page.evaluate(() => {
 });
 /** Restzeit unter dem eigenen Code, null ohne Anzeige. */
 const leftOf = (p) => p.page.evaluate(() => document.querySelector('.glim-lobby [data-until]:not([hidden])')?.textContent ?? null);
+/** Der Knopf in der Meldung: Einladen kann nur die Gastgeberin. */
+const AGAIN = { invite: 'Neuen Code einfügen', answer: 'Neue Einladung' };
 async function codeError(p, field, code, act, want) {
   await enter(p, field, code, act);
   await errorIs(p, want, 8000).catch(() => {});
   const s = await st(p);
   const a = await alertShown(p);
-  return { s, a, ok: s.error === want && a.visible && a.text.length > 20 && a.button === 'Neue Einladung' };
+  return { s, a, ok: s.error === want && a.visible && a.text.length > 20 && a.button === AGAIN[field] };
 }
 /** Kopieren über den Knopf in der Lobby, Code aus der Zwischenablage dieses Kontexts lesen. */
 async function copyOut(p, field) {
@@ -193,7 +195,7 @@ try {
   ];
   for (const [label, code, want] of gcases) {
     const r = await codeError(D, 'invite', code, 'join', want);
-    t.check(`Gast: ${label} → ${want} mit Meldung und „Neue Einladung“`, r.ok && r.s.lobby === 'idle', `${r.s.error}: ${r.a.text}`);
+    t.check(`Gast: ${label} → ${want} mit Meldung und „Neuen Code einfügen“`, r.ok && r.s.lobby === 'idle', `${r.s.error}: ${r.a.text}`);
     if (want === 'version') await shot(D, '5-gast-fassung-code.png');
   }
   await D.page.click(btn('new'));
@@ -215,7 +217,7 @@ try {
   await exchange(C, D, 'nach dritter Antwort');
   await errorIs(E, 'timeout', 10000).catch(() => {});
   const e5 = await st(E);
-  t.check('dritter Gast: Meldung „Einladung schon vergeben“ samt „Neue Einladung“', e5.error === 'timeout' && /zwei Geräte/.test(e5.alert) && e5.peer === 'failed' && e5.failure?.step === 'answer', `${e5.failure?.step}: ${e5.alert}`);
+  t.check('dritter Gast: Meldung „Einladung schon vergeben“ samt „Neuen Code einfügen“', (await alertShown(E)).button === AGAIN.invite && e5.error === 'timeout' && /zwei Geräte/.test(e5.alert) && e5.peer === 'failed' && e5.failure?.step === 'answer', `${e5.failure?.step}: ${e5.alert}`);
   await shot(E, '6-dritter-gast.png');
 
   // ---------- 6 · unverträgliche Fassung ----------
@@ -231,7 +233,7 @@ try {
   t.check('Fassung: F (älter) erhält Update-Hinweis für sich', /Aktualisiere Glimmertal im App Store/.test(f6.alert) && f6.pauses[0]?.update === 'self', f6.alert);
   t.check('Fassung: G (neuer) erfährt, dass die Mitspielerin aktualisieren muss', /Mitspielerin muss Glimmertal/.test(g6.alert) && g6.pauses[0]?.update === 'other', g6.alert);
   t.check('Fassung: kein Abgleich, keine Bereitschaft', !f6.ready.length && !g6.ready.length && f6.sync.transfers === 0);
-  t.check('Fassung: „Neue Einladung“ wird angeboten', (await alertShown(F)).button === 'Neue Einladung' && (await alertShown(G)).button === 'Neue Einladung');
+  t.check('Fassung: „Neue Einladung“ und beim Gast „Neuen Code einfügen“ werden angeboten', (await alertShown(F)).button === AGAIN.answer && (await alertShown(G)).button === AGAIN.invite);
   await shot(F, '7-fassung-gastgeberin.png');
   await shot(G, '7-fassung-gast.png');
 
