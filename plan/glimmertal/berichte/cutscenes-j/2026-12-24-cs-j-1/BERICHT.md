@@ -18,7 +18,7 @@ Ein Bild je Szene in der Reihenfolge der Geschichte, aufgenommen in der echten P
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| Reine Prüfungen | 833 von 833 |
+| Reine Prüfungen | 833 von 833. Bei hoher Fremdlast des Rechners fallen gelegentlich zwei Zeitgrenzen (siehe „Offen“) |
 | [Ganze Abnahme `cs-abnahme`](../../cs-abnahme/2026-12-24-cs-j-ganz/protokoll.txt) am Endstand | 699 von 699 in 79 Minuten: Durchlauf mit Kampf, Durchlauf friedlich mit Wiedersehen aller 49 Szenen, zwei alte Welten. Keine Szene übersprungen, Reihenfolge stimmt. |
 | [Szenentor, alle 49 Szenen](szenentor.txt) | 847 von 847, vier Bildformate |
 | [Szenentor, sieben Kampf-Fassungen](szenentor-kampf.txt) | 126 von 126 |
@@ -72,3 +72,4 @@ Der Spielcode ist seit `f7a4fa15` unverändert.
 - Ansehen und Anhören auf den beiden echten Geräten, dazu die Hör- und Sichtprobe aus A9. Alle Läufe waren stumm.
 - Safari, Firefox und echtes Netz.
 - `5i` unter künstlicher Volllast (zehn Endlosschleifen auf 14 Kernen): zwei von drei Läufen grün. Einmal lief eine Figur ins Torfbecken, aus dem kein Weg herausführt. Das Becken ohne Ausstieg ist W1 im Korrekturplan und unverändert.
+- Zwei reine Prüfungen haben feste Zeitgrenzen: 30 ms je Blockänderung in `1w` und 57 s für das Hofjahr in `2i-jahr`. In elf Läufen direkt vor der Übergabe rissen sie viermal, während andere Programme den Rechner auslasteten (Lastwerte zwischen 28 und 50, das Hofjahr brauchte 29 bis 57 s). Einer dieser vier Läufe wurde nicht namentlich festgehalten. Der Szenencode berührt beide Stellen nicht, die Grenzen sind unverändert.
