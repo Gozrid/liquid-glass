@@ -21,11 +21,13 @@ Alle Abschnitte in vier Bildformaten: [Bilderbögen](szenentor/)
 
 ## Prüfungen
 
+Alle Zahlen gelten für den zusammengeführten Stand `d52e851f` (mit den Stufen B, D bis H).
+
 | Prüfung | Ergebnis |
 | --- | --- |
-| Reine Prüfungen, nach dem Zusammenführen | @REIN@ |
+| Reine Prüfungen, nach dem Zusammenführen | 825 von 825 |
 | `pruefen.mjs` für die vier Szenen | alles in Ordnung, keine Bildhinweise |
-| Szenentor, vier Szenen, friedlich | [72 von 72](szenentor/szenentor-2026-12-23-21-53-34.txt) |
+| Szenentor, vier Szenen, friedlich | [72 von 72](szenentor/szenentor-2026-12-24-00-55-36.txt) |
 | Szenentor, S10 und S11 mit Gefahren | [20 von 20](szenentor/mit-gefahren.txt) |
 | Kapiteltor `4i` mit laufenden Szenen (`GLIMMER_SZENEN=1`) | [16 von 16](mit-szenen/4i.txt), alle vier Szenen, S02 und S01 an ihrer Stelle |
 
@@ -44,10 +46,10 @@ Neu ist `unit/cs-altwald.test.mjs`: Planken einzeln und von der Hofseite aus, vo
 - Blockgruppen kennen `only: 'block.…'`: Nur Zellen, in denen dieser Block steht, zählen.
 - Sitzende Vögel legen die Flügel an und sitzen aufrecht, ein einzelner blickt nach `yaw`.
 - Behoben: Begann eine Szene mit Erzähltext, stand noch das Porträt der vorigen Szene daneben. Das Szenentor prüft das jetzt.
-- `szene.mjs --gefahren` spielt Szenen in einer Welt ohne friedliche Spielweise.
 - `probe.kurz` hat `order: -10`, weil S11 am selben Kapitelschritt hängt wie die Entscheidung der Probeszene.
 
 ## Offen
 
+- **Zeitrennen im Tor `4i`, nicht aus dieser Stufe:** Ein Lauf am Stand `ac3f342e` [brach im Prolog ab](mit-szenen/4i-abbruch-prolog.txt), zwei weitere danach bestanden mit 16 von 16. Hedda geht um 7:00 Uhr Spielzeit von der Haustür zum Arbeitsplatz. Kommt die Prüfung genau dann an, läuft Hedda vor dem Tastendruck davon. `4i.mjs` und die Dorfregeln sind seit `10d89179` unverändert, das Tor blieb deshalb, wie es ist. Abhilfe wäre, dort zu warten, bis Hedda steht.
 - Hör- und Sichtprobe durch euch stehen aus. Alle Läufe waren stumm.
 - Nur Chromium auf einem Rechner. Echte Handys und Tablets, Safari und Firefox sind ungeprüft.

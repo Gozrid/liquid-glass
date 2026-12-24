@@ -9,19 +9,19 @@ OK   altwald.erwachen · beide kommen ins Spiel zurück
 OK   altwald.erwachen · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
 OK   altwald.erwachen · Kapitel läuft weiter: beide zeigen denselben Schritt — waechter
 OK   altwald.erwachen · beide Geräte tragen denselben Stand
-     altwald.erwachen: 41 s, 18 Bilder, Bögen in .lokal/szenen/2026-12-23-22-33-03/altwald.erwachen
+     altwald.erwachen: 41 s, 18 Bilder, Bögen in .lokal/szenen/2026-12-24-00-59-45/altwald.erwachen
 OK   altwald.vogelrufe · beginnt auf beiden Geräten von selbst — ""
 OK   altwald.vogelrufe · HUD ist ausgeblendet
 OK   altwald.vogelrufe · Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
 OK   altwald.vogelrufe · beide sehen dieselben Abschnitte — {"A":[1,2,3,4,5,6,7,8],"B":[1,2,3,4,5,6,7,8]}
 OK   altwald.vogelrufe · Textfeld und Antworten lassen das Gesicht der sprechenden Figur frei
-OK   altwald.vogelrufe · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36960,"vorher":36960}
+OK   altwald.vogelrufe · endet als gespielt, die Uhr stand — {"how":"gespielt","tick":36961,"vorher":36960}
      danach: keine weitere Szene · gesehen {"altwald.ankunft":{"day":3,"how":"alt"},"altwald.bruecke":{"day":3,"how":"alt"},"altwald.erwachen":{"day":3,"how":"alt"},"altwald.stille":{"day":3,"how":"alt"},"prolog.absturz":{"day":3,"how":"alt"},"prolog.empfang":{"day":3,"how":"alt"},"prolog.glimmstein":{"day":3,"how":"alt"},"prolog.lindhain":{"day":3,"how":"alt"},"altwald.vogelrufe":{"day":3,"how":"gespielt"}}
 OK   altwald.vogelrufe · beide kommen ins Spiel zurück
-OK   altwald.vogelrufe · Uhr läuft wieder, HUD ist da — 36990,36990 → 37008,37008
+OK   altwald.vogelrufe · Uhr läuft wieder, HUD ist da — 36991,36991 → 37009,37009
 OK   altwald.vogelrufe · Kapitel läuft weiter: beide zeigen denselben Schritt — gabe
 OK   altwald.vogelrufe · beide Geräte tragen denselben Stand
-     altwald.vogelrufe: 41 s, 16 Bilder, Bögen in .lokal/szenen/2026-12-23-22-33-03/altwald.vogelrufe
+     altwald.vogelrufe: 41 s, 16 Bilder, Bögen in .lokal/szenen/2026-12-24-00-59-45/altwald.vogelrufe
 Konsole: nichts Unerwartetes
 == 20 bestanden, 0 fehlgeschlagen
-     Dauer 89 s
+     Dauer 88 s
