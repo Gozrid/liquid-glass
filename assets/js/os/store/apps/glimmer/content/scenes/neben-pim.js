@@ -16,7 +16,7 @@ export default {
     // Pim zeigt sein Werk
     { say: 'pim', text: 'Das ist Glimmer Zwei! Eine hält, die andere rennt. Ich zähle, das ist das Schwerste.',
       show: { eins: { at: at(4.3, 0, 11), face: 'pim' }, zwei: { at: at(7.7, 0, 11), face: 'pim' }, pim: { at: at(6, 0, 9.4), face: at(6, 0, 14) } }, gesture: { pim: 'lift' },
-      props: { drachen: { kind: 'drachen', at: ['pim', [0, 2.75, 0]], yaw: 180, size: 0.9 } }, camera: { shot: 'fahrt', from: at(6.6, 1.2, 15.4), to: at(6.1, 1.45, 14), look: at(6, 1.75, 9.6), time: 4 } },
+      props: { drachen: { kind: 'drachen', at: ['pim', [0, 2.75, 0]], yaw: 180, size: 0.9 } }, camera: { shot: 'fahrt', from: at(6.6, 1.2, 15.4), to: at(6.1, 1.45, 14), look: at(6, 1.48, 9.6), time: 4 } },
     // Anlauf eins: mit Schwung ins Gras
     { title: { text: 'Anlauf eins', low: true, start: 0.1, time: 2.6 }, camera: { shot: 'fest', at: at(5.6, 1.7, 17.2), look: at(5.6, 1.7, 9.6) },
       show: { eins: { at: at(2.6, 0, 9.8), face: -90 }, zwei: { at: at(9.8, 0, 9.4), face: 90 }, pim: { at: at(6.6, 0, 7), face: 180 } }, move: { zwei: { to: at(5, 0, 9.4), speed: 4.6 } }, gesture: { pim: 'wave', zwei: 'lift', eins: 'carry' },
@@ -33,7 +33,7 @@ export default {
     { camera: { shot: 'fahrt', from: at(1.2, 1, 17.4), to: at(0.6, 0.9, 18.4), look: at(6.4, 5, 5), lookTo: at(7, 8.4, 0), time: 4.4 }, music: 'himmelsinseln', sound: { name: 'story.step', start: 1.4, gain: 0.7 },
       show: { eins: { at: at(2.6, 0, 9.6), face: HOCH }, zwei: { at: at(5, 0, 10.2), face: HOCH }, pim: { at: at(7, 0, 9), face: HOCH } }, gesture: { eins: 'lift', zwei: { kind: 'wave', start: 1.8 }, pim: { kind: 'dance', start: 1.6 } },
       props: { drachen: { at: at(6.4, 6.5, 5), to: HOCH, time: 4.2, ease: 'aus', yaw: 200, size: 1.5, tie: ['eins', [0, 2, 0]] } } },
-    { say: 'pim', text: 'Er fliegt! Er kann eure Inseln sehen! Die sehen ihn bestimmt auch!', camera: { shot: 'fest', at: ['pim', [0.5, 0.35, 2.5]], look: ['pim', [-0.2, 1.75, 0]] }, face: { pim: { to: at(6, 0, 16), start: 0.1 } }, gesture: { pim: 'dance' } },
+    { say: 'pim', text: 'Er fliegt! Er kann eure Inseln sehen! Die sehen ihn bestimmt auch!', camera: { shot: 'fest', at: ['pim', [0.5, 0.35, 2.5]], look: ['pim', [-0.2, 1.42, 0]] }, face: { pim: { to: at(6, 0, 16), start: 0.1 } }, gesture: { pim: 'dance' } },
     // Von dort oben: drei winzige Leute auf einer Wiese
     { say: 'pim', text: 'Sieben Anläufe! Das muss auf die Karte.', camera: { shot: 'fahrt', from: at(9.2, 17.2, -5.2), to: at(9.8, 18.2, -6.2), look: at(6.6, 7, 3), time: 5 }, face: { pim: HOCH }, gesture: { eins: 'lift', zwei: 'wave', pim: 'wave' } },
   ],
