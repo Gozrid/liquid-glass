@@ -72,7 +72,7 @@ test('Rezepte: jeder Klang rechnet sich bestimmt, ist hörbar, kurz, weich und o
       steps.sort((x, y) => x - y);
       assert.ok(Math.abs(a[0] - a[a.length - 1]) <= steps[Math.floor(steps.length * 0.999)], `${name}: Naht der Schleife springt`);
     } else {
-      assert.ok(dur >= 0.05 && dur <= (name.startsWith('scene.') ? 5.5 : 1.3), `${name}: Dauer ${dur.toFixed(2)} s`);
+      assert.ok(dur >= 0.05 && dur <= (name.startsWith('scene.') ? 5.5 : name === 'thunder' ? 3 : 1.3), `${name}: Dauer ${dur.toFixed(2)} s`);
       assert.ok(Math.abs(a[0]) < 1e-3 && Math.abs(a[a.length - 1]) < 1e-3, `${name}: Rand nicht still`);
     }
     feats.push({ name, dur, c, r });

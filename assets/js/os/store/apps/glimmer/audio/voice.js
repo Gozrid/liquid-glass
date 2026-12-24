@@ -107,7 +107,7 @@ export function createVoice({ context = null, tones = null } = {}) {
       if (due?.id !== id) return;
       const { from, at } = due, wait = ctx.currentTime - at;
       due = null;
-      if (data) begin(data, from + (wait > LAG ? wait : from ? 0 : Math.min(wait, LEAD)));
+      if (data) begin(data, from + (from || wait > LAG ? wait : Math.min(wait, LEAD)));
     });
   }
   function begin(data, from) {

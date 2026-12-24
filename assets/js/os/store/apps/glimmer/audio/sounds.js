@@ -74,6 +74,8 @@ export const SOUNDS = Object.freeze([
   'farm.fertilize', 'pet.adopt', 'pet.pet',
   // Szenen (technik.md 17.7): Aufschlag des Ballons, zerspringender Stein, Glocke unter Wasser, Dorfglocke, Vogelrufe, rollender Fels, Sturm
   'scene.crash', 'scene.shatter', 'scene.deepbell', 'scene.bell', 'scene.birds', 'scene.rock', 'scene.storm',
+  // Donner zum Blitz (audio/weather.js, Korrektur D11)
+  'thunder',
 ]);
 export const LOOPS = Object.freeze(['rain', 'water']);
 export const MAX_VOICES = 16;
@@ -872,6 +874,13 @@ const RECIPES = {
     shaped(K, a, { at: 0.8, f: 520, f2: 760, dur: 1.6, type: 'sine', vib: 0.02, vibF: 4, pts: [[0, 0], [0.8, 1], [1.6, 0]], lp: 1500, gain: 0.07 });
     shaped(K, a, { at: 2.7, f: 610, f2: 480, dur: 1.9, type: 'sine', vib: 0.02, vibF: 3.4, pts: [[0, 0], [0.7, 1], [1.9, 0]], lp: 1500, gain: 0.08 });
     return K.lp(a, { f: 2400 });
+  },
+  thunder: (K, rnd) => {              // Donner: kurzer dumpfer Anschlag, dann rollt er in drei Wellen aus
+    const a = K.buf(2.8);
+    hush(K, a, rnd, { dur: 0.45, color: 'brown', lp: 420, lp2: 130, attack: 0.012, tau: 0.13, gain: 0.8 });
+    for (const [at, dur, lp, gain] of [[0.06, 1.3, 210, 1], [0.6, 1.5, 150, 0.75], [1.25, 1.5, 115, 0.5]]) hush(K, a, rnd, { at, dur, color: 'brown', lp, attack: 0.16, tau: 0.42, gain });
+    K.trem(a, { f: 5.1, depth: 0.22 });
+    return K.lp(a, { f: 600 });
   },
 };
 /** Spitzenpegel je Klang nach dem Normieren: leise Bedienklänge, kräftigere Hofklänge, Dauerklänge darunter. */
