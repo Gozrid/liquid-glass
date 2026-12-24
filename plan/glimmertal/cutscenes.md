@@ -17,7 +17,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **C · Altwald** | vier Szenen | B | läuft |
 | **D · Spiegelsee** | drei Szenen | B | fertig · 24.12.2026 · 03eafb2f |
 | **E · Kammgebirge** | drei Szenen | B | fertig · 23.12.2026 · 88aab78d |
-| **F · Dämmermoor** | zwei Szenen | B | offen |
+| **F · Dämmermoor** | zwei Szenen | B | fertig · 24.12.2026 · 80db2ab5 |
 | **G · Finale** | sechs Szenen | B | läuft |
 | **H · Feste** | vier Szenen | B | fertig · 23.12.2026 · c147d106 |
 | **I · Nebengeschichten** | zwölf Szenen | B | läuft |
@@ -238,8 +238,8 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 ## F · Dämmermoor · Nebel über dem Moor
 
-- [ ] **S18 · Rufe im Nebel** (nach `start`): nur Umrisse, Lichter und eine Stimme
-- [ ] ★ **S19 · Die Wächterin findet heim** (nach `waechterin`): Zwei Lichter weisen ihr den Weg aus dem Schatten. Danach folgt S01.
+- [x] **S18 · Rufe im Nebel** (nach `start`): nur Umrisse, Lichter und eine Stimme · 24.12.2026 · 80db2ab5
+- [x] ★ **S19 · Die Wächterin findet heim** (nach `waechterin`): Zwei Lichter weisen ihr den Weg aus dem Schatten. Danach folgt S01. · 24.12.2026 · 80db2ab5
 
 ## G · Finale · Über den Wolken
 
