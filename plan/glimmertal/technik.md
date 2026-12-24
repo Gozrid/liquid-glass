@@ -1563,6 +1563,23 @@ Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sin
 - **Esc.** Im Vollbild fordert das Spiel `navigator.keyboard.lock(['Escape'])` an (Chrome, Edge). Esc bleibt damit Menü- und Schließtaste, langes Drücken beendet das Vollbild. Weil der Browser den Mauszeiger dann nicht mehr selbst freigibt, tut es `input.js` bei Esc. Ohne die Sperre beendet Esc zuerst das Vollbild.
 - **Ende.** Schließen der App, ein anderes Fenster im Vordergrund und jedes Kürzel von fableOS beenden das Vollbild.
 
+### 16.15 · Bild und Grafik (Korrekturen D3, D4, D7 bis D10, D12)
+
+```text
+stage.setView(n)                     Sichtweite in Teilstücken, wirkt sofort und führt fogFar mit · stats().view
+renderer.setFog(far)                 Dunstgrenze in Blöcken
+createStage / createRenderer({ onContext(kind) })     'lost' | 'restored' | 'failed'
+stats().underwater                   Kamera steht im Wasser
+play.view(next?) → { id, … }         Sichtweite dieses Geräts lesen oder stellen, gemerkt unter glimmer.view
+```
+
+- **Größe.** Der ResizeObserver merkt nur das neue Maß. Zeichenfläche und Pixeldichte stellt `stage.js` unmittelbar vor dem nächsten Bild ein, sonst löscht die Größenänderung das Bild und es flackert.
+- **Unter Wasser.** Liegt das Auge in einer Wasserzelle unter der Oberfläche, gilt `DIVE` aus `renderer.js`: dichter, blauer Dunst ab der Kamera, kein Himmel, kein Regen, kein Schnee. Der Wasserdurchgang zeichnet dann auch die Oberfläche von unten.
+- **Grafikverlust.** Ein Verlust lehnt offene Aufnahmen ab, `capture()` lehnt ohne Kontext sofort ab. Bleibt das Bild 3 Sekunden sichtbarer Zeit weg oder scheitert der Neuaufbau, zeigt die Sitzung die Tafel „Das Bild ist weg“ mit `[data-act="reload"]`: sichern, dann Seite neu laden. Im Hintergrund zählt die Zeit nicht.
+- **Netz-Worker.** Antwortet der Worker bei offenen Aufträgen 5 Sekunden und 60 Bilder lang gar nicht mehr, übernimmt der Hauptfaden. Ein langsamer Worker, der noch antwortet, bleibt.
+- **Figuren.** Feste Teile aller Figuren stehen in einem Instanzpuffer und kosten zusammen einen Zeichenaufruf. Durchsichtige und leuchtende Teile laufen weiter einzeln über `frame.later`. Figuren außerhalb des Bilds (Kugel mit `REACH` um die Hüfte) werden nicht gepackt, ihr Bewegungszustand läuft weiter. Wer eine Figur mit weiter ausladenden Teilen baut, prüft `REACH`.
+- **Sichtweite.** Das Spielmenü bietet nah, mittel und weit (4, 5, 6 Teilstücke). Vorgabe: 4 auf Handys (grober Zeiger, kurze Bildschirmseite unter 600), sonst 6. Der Baumeister bleibt bei 6.
+
 ### 16.3 · Weitere Pakete
 
 | Paket | Inhalt | Start |

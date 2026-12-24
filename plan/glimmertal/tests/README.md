@@ -116,6 +116,15 @@ GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node p
 
 Zwei frische Profile, stumm. Hält den Audiokontext von außen an und holt ihn mit Taste, Tipp und Rückkehr zurück, misst den Pegel in Pause, beim Sichern (`keep`) und nach einem Verbindungsverlust. Der Messknoten sitzt vor der Stummschaltung. Hintergrund ist nachgestellt, Anruf und Bildschirmsperre brauchen echte Geräte. [Bericht](../berichte/d1/2026-12-24-01/BERICHT.md)
 
+## Bild und Grafik (D3, D4, D7 bis D10, D12)
+
+```sh
+GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/k16-bild.mjs                                          # ein Profil; größe | seite wählt einen Teil
+GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k16-partie.mjs  # zwei Profile
+```
+
+`k16-bild` misst am Fenster das Flackern beim Ziehen und auf der Prüfseite Dunst, Unterwasserbild, stillen Worker, Figuren und Sichtweite. `K16_APP=<Wurzel>` lädt eine andere Fassung der App für den Vergleich vorher und nachher. `k16-partie` spielt zu zweit, B als nachgestelltes Handy: Sichtweite im Spielmenü und nach dem Neustart, Grafikverlust mit Rückkehr, Tafel, Hintergrund und Neuladen. Die Bildrate auf echten Geräten misst beides nicht.
+
 ## Cutscenes
 
 ```sh
