@@ -245,6 +245,7 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
     step1.hidden = next === 'error';
     step2.hidden = next === 'error' || (!host && !answerArea.value);
     tick();
+    if (!host && next === 'waiting') step2.scrollIntoView({ block: 'nearest' });      // Antwortcode samt Restzeit und Warnung ins Bild
   }
   // kind: 'code' (falscher Code, Versuch läuft weiter) · 'failure' (Versuch beendet) · 'notice' (Grund aus dem Abgleich)
   let alertKind = null;
