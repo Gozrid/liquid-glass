@@ -1,0 +1,229 @@
+Glimmertal · alle Texte der Cutscenes in der Reihenfolge der Geschichte
+Namen im Beispiel: Ada und Bo.
+
+S04 · Absturz   (prolog.absturz)
+   Einblendung: Glimmertal
+   Erzählung: Seit Tagen trägt euch der Glimmstein über die Wolken.
+   Erzählung: Dann liegt ein Tal unter euch, das auf keiner Karte steht.
+
+S05 · Heddas Empfang   (prolog.empfang)
+   Hedda: Ihr lebt! Und euer Stein leuchtet noch. So ein Licht habe ich hier lange nicht gesehen.
+   Hedda: Früher kam es vom Leuchtbaum, durch die Wurzeln bis in jeden Keller. Jetzt wird es jedes Jahr dunkler.
+   Hedda: Der Hof Weidenhang steht leer. Bleibt, so lange ihr wollt. Euren Ballon ziehen wir auf die Wiese dahinter.
+   Einblendung: Weidenhang · Ein Hof für euch beide
+
+S06 · Der Glimmstein zerspringt   (prolog.glimmstein)
+   Erzählung: Der Glimmstein zerbricht. In jeder Hälfte bleibt ein Licht.
+   Erzählung: Kommen sich die Hälften nah, spannt sich ein Faden.
+   Einblendung: Glimmerfaden · Er verbindet euch
+
+S07 · Ankunft in Lindhain   (prolog.lindhain)
+   Einblendung: Lindhain · Zwölf Türen, zwölf Nachbarn
+   Mira: Die Former haben dieses Tal gebaut, Block für Block. Dann sind sie gegangen.
+   Mira: Ihre Wächter sind geblieben. Aber seit der Baum müde wird, erkennen sie niemanden mehr.
+
+S03 · Umarmung   (umarmung)
+   (ohne Text)
+
+S02 · Ankunft: Altwald   (altwald.ankunft)
+   Einblendung: Altwald · Das flüsternde Holz
+
+S08 · Stille am Waldrand   (altwald.stille)
+   Erzählung: Die Vögel sitzen noch in den Kronen. Aber keiner singt.
+   Erzählung: Nur hinter der Schlucht brennt noch Licht.
+
+S09 · Die Brücke   (altwald.bruecke)
+   Erzählung: Fünf Planken von dir, fünf von Bo. Die Brücke trägt.
+
+S10 · Der Wurzelwächter erwacht   (altwald.erwachen)
+   Einblendung: Der Wurzelwächter · Er hütet den Altwald
+   Erzählung: Doch an einem Riss kommt das Licht nicht weiter.
+   Wurzelwächter: Kein Licht. Kein Weg. Wer seid ihr?
+   [friedlich] Wurzelwächter: Etwas in mir ist gerissen. Ich weiß nicht mehr, was da hilft.
+   [mit Gefahren] Wurzelwächter: Zurück! An diese Wurzeln kommt niemand mehr heran.
+
+S11 · Vogelrufe   (altwald.vogelrufe)
+   [friedlich] Wurzelwächter: Verbinden. Ja. So hat es der Baum immer gemacht.
+   [mit Gefahren] Wurzelwächter: Haltet ein. Das ist kein Feuer in euren Händen. Das ist Licht.
+   Wurzelwächter: Hört ihr? Sie haben nur auf das Licht gewartet.
+   Wurzelwächter: Folgt den Wurzeln. Sie führen zum Baum, und seine Krone steht über den Wolken.
+
+S01 · Gabe: Formstab   (altwald.gabe)
+   Einblendung: Formstab · Setzt Blöcke in Linien und Flächen
+
+S02 · Ankunft: Spiegelsee   (spiegelsee.ankunft)
+   Einblendung: Spiegelsee · Was der See vergisst
+
+S12 · Oles Nachricht   (spiegelsee.nachricht)
+   Ole: Ihr zwei, gestern lag meine Leine ganz still. Trotzdem hat es unter dem See geläutet.
+   Ole: Einmal, das wäre das Wasser gewesen. Es war aber dreimal, und immer unter dem Steg.
+   Ole: Mein Steg führt zum versunkenen Dorf. Nur das Schütz davor geht allein nicht auf. Euer Ole
+
+S13 · Die Schleuse   (spiegelsee.schleuse)
+   Erzählung: Das Wasser hat seinen alten Weg wieder. Unten im Dorf antwortet eine Glocke.
+
+S14 · Der Schleusenwächter fragt   (spiegelsee.waechter)
+   Schleusenwächter: Ohne Licht vergisst der See. Zuerst die Lieder, dann die Häuser.
+   [friedlich] Schleusenwächter: Bald steigt das Wasser wieder. Wie schützt ihr das Dorf?
+      Antworten: Das Wasser stauen / Das Wasser ableiten
+      Bei falscher Antwort: Wer das Wasser einsperrt, macht es zornig.
+   [friedlich] Schleusenwächter: Ihr gebt dem Wasser einen Weg und dem Dorf seine Ruhe. So dachten auch die Former.
+   [mit Gefahren] Schleusenwächter: Das Wasser gehorcht nur zweien. Zeigt mir, dass ihr zwei seid: Schlagt im Wechsel.
+
+S01 · Gabe: Wasserform   (spiegelsee.gabe)
+   Einblendung: Wasserform · Setzt eine Quelle oder hält sie an
+
+S02 · Ankunft: Kammgebirge   (kammgebirge.ankunft)
+   Einblendung: Kammgebirge · Herz aus Stein
+
+S15 · Die Tiefmine   (kammgebirge.tiefmine)
+   Brannik: Da unten liegt Glimmererz. Haltet mal das Ohr an den Fels. Er summt.
+   Brannik: Meine Esse braucht ein Stück davon. Nehmt Licht mit und bleibt da unten beieinander.
+   Erzählung: Glimmer im Fels. Nirgends im Tal liegt er so dicht.
+   Brannik: Ich heize schon mal die Esse an.
+
+S16 · Das Gatter   (kammgebirge.gatter)
+   Erzählung: Dahinter liegt eine Halle. Und darin atmet der Fels.
+
+S17 · Das Herz des Steinwächters   (kammgebirge.herz)
+   Steinwächter: So leicht war mir seit hundert Wintern nicht.
+   Steinwächter: Ich hielt den Berg zu, damit das letzte Licht nicht versiegt. Jetzt haltet ihr es.
+
+S01 · Gabe: Steinruf   (kammgebirge.gabe)
+   Einblendung: Steinruf · Hebt und senkt das Gelände
+
+S02 · Ankunft: Dämmermoor   (daemmermoor.ankunft)
+   Einblendung: Dämmermoor · Nebel über dem Moor
+
+S18 · Rufe im Nebel   (daemmermoor.rufe)
+   Stimme im Nebel: Wo ist der Baum?
+   Stimme im Nebel: Ich finde den Baum nicht.
+   Stimme im Nebel: Zwei Lichter zeigten mir den Weg. Ich sehe sie nicht mehr.
+
+S19 · Die Wächterin findet heim   (daemmermoor.heimweg)
+   [friedlich] Erzählung: Sie hat euch verstanden. Aber im Nebel sieht sie den Heimweg nicht.
+   [mit Gefahren] Erzählung: Der Kampf ist vorbei. Aber im Nebel sieht sie den Heimweg nicht.
+   Moorwächterin: Zwei Lichter. So wie früher.
+   Moorwächterin: Fürchtet euch nicht vor ihnen. Sie sind nur verirrt, so wie ich.
+   Moorwächterin: Euer Stein war einmal das Herz der Krone. Bringt ihn heim.
+
+S01 · Gabe: Lichtsaat   (daemmermoor.gabe)
+   Einblendung: Lichtsaat · Hält Schatten fern, hilft beim Wachsen
+
+S20 · Ballonfahrt   (finale.ballonfahrt)
+   Hedda: Vier Risse, und jeder hält. Winkt mir von oben! Ich sehe euch nicht, aber ich winke zurück.
+   Erzählung: Der Hof wird klein, dann das Dorf, dann das ganze Tal.
+   Erzählung: Hier oben ist der Stein damals erloschen. Jetzt trägt jede Hälfte ihr eigenes Licht.
+   Erzählung: Über den Wolken steht die Krone des Leuchtbaums. Sie schläft.
+
+S02 · Ankunft: Himmelsinseln   (himmelsinseln.ankunft)
+   Einblendung: Himmelsinseln · Über den Wolken
+
+S21 · Die Windharfen   (finale.windharfen)
+   Erzählung: Zwei Harfen klingen zusammen, und der Wind dreht sich.
+
+S22 · Der Sturmwächter   (finale.sturmwaechter)
+   Sturmwächter: Die Krone schläft. Allein lasse ich niemanden zu ihr.
+   [friedlich] Sturmwächter: Viele kamen zu zweit herauf. Dann kam der Wind. Was tut ihr, wenn er kommt?
+      Antworten: Dicht zusammenstehen / Eine eilt voraus
+      Bei falscher Antwort: Eine kam an. Eine wehte davon. So war es immer.
+   [mit Gefahren] Sturmwächter: Zwei Gestalten im Sturm. Zeigt mir, dass ihr zusammengehört.
+
+S23 · Versöhnung im Sturm   (finale.versoehnung)
+   Sturmwächter: Zwei. Ihr seid wirklich zwei.
+   Sturmwächter: Ich hielt den Sturm fest, damit die Krone schlafen kann. Jetzt darf er ziehen, und ich auch.
+   Sturmwächter: Geht hinauf. Sie wartet länger auf euch, als ihr sie sucht.
+
+S24 · Ein Stein aus zwei Hälften   (finale.stein)
+   Erzählung: Seit der Nacht am Hof habt ihr den Stein geteilt getragen.
+   Erzählung: Zwei Hälften, ein Stein. Das Herz der Krone schlägt wieder.
+
+S01 · Gabe: Freies Formen   (finale.gabe)
+   Einblendung: Freies Formen · Kopiert, dreht und spiegelt Bauwerke
+
+S25 · Das Tal leuchtet   (finale.tal)
+   Pim: Hedda! Der Boden leuchtet! Unter meinen Füßen!
+   Hedda: Das sind die Wurzeln, Pim. Und da oben, das sind die beiden.
+   Erzählung: Zuletzt läuft es den Hofweg hinauf, bis vor eure Tür.
+   Erzählung: Irgendwo dort unten leuchtet jetzt ein Fenster. Es ist eures.
+   Einblendung: Das Tal leuchtet
+
+S26 · Blütenfest im Glimmerlicht   (fest.fruehling)
+   Einblendung: Blütenfest · Der erste Frühling nach dem Leuchten
+   Rosweth: Gesteckt habe ich hier keine einzige. Seid mal still, gleich gehen sie auf.
+   Pim: Die sind für euch aufgegangen! Oder für mich. Na gut, für alle.
+
+S27 · Lange Sommertafel   (fest.sommer)
+   Einblendung: Sommertafel · Bis zum anderen Ende vom Platz
+   Pim: Und dann? Wie weich sind Wolken wirklich? Habt ihr eine angefasst?
+   Gerda: Lass sie erst essen, Pim. Die Wolken laufen nicht weg, die Suppe wird kalt.
+
+S28 · Großes Erntefest   (fest.herbst)
+   Einblendung: Erntefest · Mehr Körbe als Hände
+   Hedda: So voll waren die Körbe seit Jahren nicht. Stehen lassen, tanzen! Getragen wird morgen.
+
+S29 · Lichterabend im Glimmer   (fest.winter)
+   Einblendung: Lichterabend · Zwölf Türen, zwölf Laternen
+   Hedda: Eine Laterne für jede Tür. Und die in der Mitte brennt für den Leuchtbaum. Zündet ihr sie an?
+   Gerda: Die darf brennen, bis es hell wird. Ich bin sowieso als Erste wach.
+
+S30 · Eine Tafel am Rathaus   (neben.hedda)
+   Hedda: Zweimal. Fürs dritte Mal müsste ich die Leiter holen, und Brannik sieht zu.
+   Erzählung: Auf der Tafel steht, was mit dem Baum war. Eure Namen stehen ganz unten, ganz klein.
+   Hedda: Lindhain prahlt nicht. Aber ich lese sie jeden Morgen.
+
+S31 · Eine Klinge, die leuchtet   (neben.brannik)
+   Brannik: Gehärtet. Und leuchtet trotzdem. Ist gut geworden.
+   Erzählung: Für Brannik war das eine Rede.
+
+S32 · Ein Brot für alle   (neben.lotte)
+   Lotte: Links! Nein, mein Links!
+   Pim: Das Brot hat vier Beine!
+   Lotte: Der rissige Rand ist für euch. Der ist der beste, aber das bleibt unter uns.
+
+S33 · Ein Licht am Steg   (neben.ole)
+   Ole: Jetzt ganz still. Auch die Zehen.
+   Ole: Das war nicht das Wasser.
+   Ole: Sie hat gemerkt, dass hier wieder ein Licht brennt.
+
+S34 · Schrift im Licht   (neben.mira)
+   Mira: Eine liest die helle Zeile, die andere die dunkle. Und langsam, sonst kleckse ich.
+   Erzählung: „Wer teilt, was leuchtet …“
+   Erzählung: „… verliert nichts davon.“
+   Mira: Zwei Leser. Ich saß jahrelang allein davor und dachte, die Hälfte fehlt.
+
+S35 · Glimmer Zwei   (neben.pim)
+   Pim: Das ist Glimmer Zwei! Eine hält, die andere rennt. Ich zähle, das ist das Schwerste.
+   Einblendung: Anlauf eins
+   Einblendung: Anlauf zwei
+   Einblendung: Anlauf sieben
+   Pim: Er fliegt! Er kann eure Inseln sehen! Die sehen ihn bestimmt auch!
+   Pim: Sieben Anläufe! Das muss auf die Karte.
+
+S36 · Mutige Ringelblumen   (neben.rosweth)
+   Rosweth: Schaut auf die Blumen, nicht auf mich. Und jetzt kommt langsam zusammen.
+   Rosweth: Gewöhnliche Ringelblumen. Aber wenn zwei nah beieinander stehen, trauen sie sich was.
+
+S37 · Ein neuer Schwarm   (neben.anselm)
+   Anselm: Langsam. Noch langsamer. So, als hättet ihr heute gar nichts mehr vor.
+   Anselm: Stillhalten. Die schaut nur nach, ob ihr Blumen seid.
+   Anselm: Eingezogen. Ihr dürft jetzt wieder atmen.
+
+S38 · Die Geschichte am Herd   (neben.gerda)
+   Erzählung: „… also, zuerst war da der Ballon. Und dann war da kein Ballon mehr.“
+   Erzählung: „Dann sprang der Stein entzwei. Und jetzt ist er wieder ganz!“
+   Gerda: Leer. Dann darf ich jetzt fragen. Wer von euch hat beim Wächter gezögert?
+   Gerda: Aha. Ich verrate es keinem.
+
+S39 · Linden am Hofweg   (neben.jorin)
+   Jorin: So. In zwanzig Jahren geht ihr hier im Schatten.
+   Jorin: Bis dahin müsst ihr gießen.
+
+S40 · Das Tal hat ein Oben   (neben.selma)
+   Selma: Beide zeigen. Gleichzeitig. Und nicht voneinander abschauen.
+   Selma: Zwei Finger, eine Stelle. Dann stimmt es.
+   Selma: Das Tal hat also ein Oben. Ich brauche eine höhere Wand.
+
+S41 · Ein Licht für den Wagen   (neben.fabius)
+   Fabius: Seht ihr? Ab heute muss ich gar nichts mehr erzählen. Ich zeige einfach nach vorn.
+   Fabius: Also, das war so: Da kam ein Ballon über die Berge, und darin saßen zwei …
