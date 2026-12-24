@@ -15,7 +15,7 @@
 <body>
 <div id="app"><div id="root"></div><div id="sync">Abgleich: –</div></div>
 <script type="module">
-// Testseite für 0D-N: Lobby, echter Peer (iceServers: []) und Abgleich mit einem flüchtigen Speicher – wie die Sitzung sie
+// Testseite für 0D-N: Lobby, echter Peer (iceServers: [], wenn die Prüfung nichts anderes vorgibt) und Abgleich mit einem flüchtigen Speicher – wie die Sitzung sie
 // verdrahtet. Gesteuert von browser/0d-n.mjs über window.lab.
 import { createPeer } from '../../../../../assets/js/os/store/apps/glimmer/net/peer.js';
 import { createSync } from '../../../../../assets/js/os/store/apps/glimmer/net/sync.js';
@@ -59,10 +59,10 @@ const syncLine = document.getElementById('sync');
 const lab = { log: [], versions: versions.VERSIONS };
 let cur = null;
 
-function wire({ role, timeouts = {}, versionsOverride = null }) {
+function wire({ role, timeouts = {}, versionsOverride = null, iceServers = [] }) {
   const s = { role, ready: [], pauses: [], got: [], states: [], marks: { mount: Date.now() } };
   s.peer = createPeer({
-    iceServers: [],
+    iceServers,
     timeouts,
     onMessage: (ch, m) => { if (!s.sync.receive(ch, m)) s.got.push({ ch, m }); },
     onState: (st, info) => { s.states.push(st); s.sync.connection(st); if (st === 'closed' || st === 'failed') s.marks[st] = Date.now(); },
@@ -84,11 +84,11 @@ function wire({ role, timeouts = {}, versionsOverride = null }) {
   return s;
 }
 
-lab.start = async ({ role, checkpoint = null, actorId = null, timeouts = {}, versionsOverride = null, keepStore = false }) => {
+lab.start = async ({ role, checkpoint = null, actorId = null, timeouts = {}, versionsOverride = null, keepStore = false, iceServers = [] }) => {
   lab.stop();
   if (!keepStore || !lab.store) lab.store = await memoryStore(checkpoint, actorId);
   syncLine.textContent = 'Abgleich: –';
-  cur = wire({ role, timeouts, versionsOverride });
+  cur = wire({ role, timeouts, versionsOverride, iceServers });
   return true;
 };
 lab.stop = () => {
@@ -104,6 +104,7 @@ lab.status = () => {
   return {
     lobby: el?.dataset.state ?? null, error: el?.dataset.error ?? null, alert: el?.querySelector('.glim-lobby-alert:not([hidden]) p')?.textContent ?? '',
     statusText: el?.querySelector('.glim-lobby-status span')?.textContent ?? '',
+    reach: cur?.peer.info.reach, warning: el?.querySelector('[data-reach]:not([hidden])')?.textContent ?? null,
     peer: cur?.peer.state, failure: cur?.peer.failure, sync: cur?.sync.status, ready: cur?.ready, pauses: cur?.pauses, got: cur?.got,
     states: cur?.states, marks: cur?.marks, head: lab.store?.head(), actorId: lab.store?.actorId(),
   };

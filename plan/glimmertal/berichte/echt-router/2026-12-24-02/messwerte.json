@@ -1,0 +1,114 @@
+{
+  "gegenprobe": "ohne",
+  "teil1": {
+    "Chromium-5": {
+      "result": "verbunden",
+      "ms": 66,
+      "pakete": {
+        "host": 19,
+        "guest": 102,
+        "dropped": 83
+      },
+      "gastgeberin": "0.2:inviting 5.6:connecting 5.7:open",
+      "gast": "0.0:joining 5.2:connecting 5.2:open"
+    },
+    "Firefox-5": {
+      "result": "verbunden",
+      "ms": 22,
+      "pakete": {
+        "host": 16,
+        "guest": 22,
+        "dropped": 6
+      },
+      "gastgeberin": "0.0:inviting 5.2:connecting 5.2:open",
+      "gast": "0.0:joining 5.1:connecting 5.1:open"
+    },
+    "Chromium-20": {
+      "result": "verbunden",
+      "ms": 60,
+      "pakete": {
+        "host": 21,
+        "guest": 262,
+        "dropped": 241
+      },
+      "gastgeberin": "0.0:inviting 20.4:connecting 20.5:open",
+      "gast": "0.0:joining 20.2:connecting 20.2:open"
+    },
+    "Firefox-20": {
+      "result": "failed",
+      "ms": 11107,
+      "pakete": {
+        "host": 7,
+        "guest": 7,
+        "dropped": 7
+      },
+      "gastgeberin": "0.0:inviting 20.1:connecting 31.2:failed(failed)",
+      "gast": "0.0:joining 11.1:failed(failed)"
+    },
+    "Firefox-90": {
+      "result": "failed",
+      "ms": 11118,
+      "pakete": {
+        "host": 7,
+        "guest": 7,
+        "dropped": 14
+      },
+      "gastgeberin": "0.0:inviting 90.1:connecting 101.2:failed(failed)",
+      "gast": "0.0:joining 11.1:failed(failed)"
+    },
+    "Chromium-90": {
+      "result": "failed",
+      "ms": 90005,
+      "pakete": {
+        "host": 241,
+        "guest": 241,
+        "dropped": 482
+      },
+      "gastgeberin": "0.0:inviting 90.4:connecting 180.4:failed(failed)",
+      "gast": "0.0:joining"
+    },
+    "Firefox-300": {
+      "result": "failed",
+      "ms": 11112,
+      "pakete": {
+        "host": 7,
+        "guest": 7,
+        "dropped": 14
+      },
+      "gastgeberin": "0.0:inviting 300.1:connecting 311.3:failed(failed)",
+      "gast": "0.0:joining 11.1:failed(failed)"
+    },
+    "Chromium-300": {
+      "result": "failed",
+      "ms": 90003,
+      "pakete": {
+        "host": 241,
+        "guest": 241,
+        "dropped": 482
+      },
+      "gastgeberin": "0.0:inviting 300.4:connecting 390.4:failed(failed)",
+      "gast": "0.0:joining"
+    }
+  },
+  "teil2": {
+    "ms": 30072,
+    "vorher": [
+      "Gilt noch 14 Minuten.",
+      "Gilt noch 14 Minuten."
+    ],
+    "nachher": [
+      "Gilt noch 13 Minuten.",
+      "Gilt noch 13 Minuten."
+    ],
+    "pakete": {
+      "host": 241,
+      "guest": 240,
+      "dropped": 481
+    }
+  },
+  "sekunden": 397,
+  "browser": {
+    "chromium": "159.0.8154.6",
+    "firefox": "159.0"
+  }
+}
