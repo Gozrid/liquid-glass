@@ -97,7 +97,7 @@ export async function assertServer() {
 }
 
 // ---------- Browser ----------
-async function playwright() {
+export async function playwright() {
   const tries = ['playwright'];
   if (process.env.GLIMMER_PLAYWRIGHT) tries.push(pathToFileURL(path.join(process.env.GLIMMER_PLAYWRIGHT, 'index.mjs')).href);
   for (const spec of tries) {

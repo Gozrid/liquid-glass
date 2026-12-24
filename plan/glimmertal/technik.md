@@ -76,6 +76,7 @@ assets/js/os/store/
         │   ├── journal.js        [U] Tagebuch, Karte und Kapitelentscheidungen
         │   └── photo.js          [U] Aufnahme auf Wunsch nach fableOS „Bilder“ schreiben
         ├── audio/                [T] erzeugte Klänge und Musik
+        │   ├── context.js            der eine Audiokontext: anlegen, anhalten, zurückholen
         │   ├── sounds.js             Spielereignisse und Hörposition
         │   └── music.js              generative Musik für Orte und Tageszeiten
         └── content/
@@ -394,9 +395,11 @@ Festlegungen aus der Lieferung 0D-N (02.12.2026):
 - **Peer.** `createPeer({ iceServers = [], onMessage, onState, timeouts })` liefert `createInvite()`, `join(invite)`, `acceptAnswer(code)`, `send(channel, msg) → boolean`, `close()`, `state`, dazu `info`, `failure`, `watch(fn)` und `drain(channel)`. `onState(state, info)` nennt bei `failed` den erreichten Schritt (`offer`, `gather`, `answer`, `ice`, `channels`) und bei `closed` den Grund `lost` oder `local`. Zuverlässige Nachrichten warten bei Rückstau, schnelle werden verworfen. Nach `close()` ist ein neuer Versuch auf demselben Objekt möglich.
 - **Abgleich.** `createSync({ peer, store, versions, onReady, onPause, partBytes = 12288, retries = 2 })`. `versions` ist das Modul `{ VERSIONS, compatible }`, die Vorgabe ist `versions.js`. Zusätze: `connection(state)` und `status`. Gründe für `onPause`: `closed`, `version`, `no_world`, `transfer`, `mismatch`, `store` sowie Gründe aus einem empfangenen `bye`. Phase 0 überträgt immer den vollständigen Zwischenstand in Teilen bis 12 288 Bytes. Der Abgleich setzt voraus, dass `store.hash(await store.exportState())` gleich `store.head().hash` ist.
 - **Figuren.** Die Gastgeberin spielt die Figur aus ihrem `hello`. Das Gastgerät behält seine, sofern sie im Stand existiert und frei ist, sonst erhält es die andere. Die Sitzung übernimmt die Figur aus `onReady.actorId` in ihren Speicher (`store.bind`), ab Phase 1 dauerhaft im Profil.
-- **Lobby.** `mountLobby(root, { peer, role, onConnected, onBack, notice }) → dispose`, dazu `dispose.notice(info)` und `describePause(info, role)`. Für Prüfungen trägt das Wurzelelement `data-state` (`idle`, `preparing`, `waiting`, `connecting`, `open`, `error`) und `data-error`. Textfelder heißen `data-field="invite" | "answer"`, Knöpfe `data-act` (`copy`, `paste`, `join`, `connect`, `new`, `back`).
+- **Lobby.** `mountLobby(root, { peer, role, onConnected, onBack, notice }) → dispose`, dazu `dispose.notice(info)` und `describePause(info, role)`. Für Prüfungen trägt das Wurzelelement `data-state` (`idle`, `preparing`, `waiting`, `connecting`, `open`, `error`) und `data-error`. Textfelder heißen `data-field="invite" | "answer"`, Knöpfe `data-act` (`copy`, `paste`, `join`, `connect`, `new`, `again`, `back`). `new` heißt bei der Gastgeberin „Neue Einladung“ und beim Gast „Neuen Code einfügen“, `again` bietet dem wartenden Gast dasselbe an (Korrekturen N1 und N9).
 - **Verdrahtung in der Sitzung.** `onMessage` geht zuerst an `sync.receive`, `onState` an `sync.connection`. `onConnected` startet `sync.begin(role)`. Meldet `onPause` einen anderen Grund als `closed`, zeigt die Sitzung erst die Meldung und schließt dann den Peer.
-- **Fristen.** Sammeln der Kandidaten 3 s, Einladung 15 min, Warten auf die Gegenseite 5 min, Aufbau 20 s, Nachfrist bei Verlust 6 s. Einen harten Verlust ohne Abmeldung erkennt der Peer nach etwa 10 s. Ein eigener Herzschlag ist eine Entscheidung für Phase 1.
+- **Fristen.** Sammeln der Kandidaten 3 s, Einladung und Antwort je 15 min (`info.until` nennt den Ablauf, die Lobby zeigt die Restzeit), Aufbau 90 s, Nachfrist bei Verlust 3 s. Einen harten Verlust ohne Abmeldung erkennt der Peer nach etwa 10 s. Ein eigener Herzschlag ist eine Entscheidung für Phase 1.
+- **Nachschub (Korrektur N1, 24.12.2026).** Alle 5 s (`T.feed`) bieten beide Geräte ihrem Browser die Wege der Gegenseite neu an: `addIceCandidate` je Kandidat mit neuer Kennung und um 256 kleinerer Priorität, denn unveränderte Kandidaten übergeht Chromium. Der Gast beginnt mit der Einladung, die Gastgeberin mit der Antwort. So sucht der Browser über die 15 Minuten weiter, und der eigene Router bleibt offen. `connectionState === 'failed'` beendet den Versuch vor dem Öffnen nicht mehr, das tun nur `wait` beim Gast und `connect` bei der Gastgeberin. Prüftor: `browser/echt-router.mjs`.
+- **Weg ins Internet (Korrektur N6, 24.12.2026).** Einen Vermittlungsserver (TURN) gibt es vorerst nicht. `hasWayOut(pc)` sucht im eigenen Code einen Weg vom Typ `srflx` oder `relay` oder eine öffentliche Adresse des Geräts. `info.reach` ist danach `'internet'` oder `'local'`, ohne `iceServers` immer `null`. Bei `'local'` warnt die Lobby unter dem Code, der Code bleibt nutzbar. Ab dem zweiten gescheiterten Aufbau (`failed` bei `ice` oder `channels`) in derselben Lobby ersetzt ein Rat zu WLAN, Hotspot und VPN die allgemeine Meldung.
 
 ### 8.8 · Speicher und Baumeister
 
@@ -1130,15 +1133,19 @@ order.collect { pos }                      … · nothing_there (keine Lieferung
 ### 11.6 · Klang (T)
 
 ```text
+audio/context.js [T]  createAudioGate({ make, start, visible, now, later }) → { context(), wake({ input }), hide(), stats(), dispose() }
+  bindAudioGate(gate, el) → abmelden()     Eingaben, Sichtbarkeit und Rückkehr der Seite · isHeld(ctx) · openContext()
 audio/sounds.js [T]   SOUNDS = [name…]
   createSounds({ context? }) → { resume(), play(name, { pos?, gain? }), setListener(pos, yaw), setVolume(0…1), stats(), dispose() }
   soundOf(cause) → name oder null          Klang zu delta.cause, z. B. 'farm.till'
 audio/music.js [T]
-  createMusic({ context? }) → { resume(), setScene({ place, season, weather, night }), setVolume(0…1), stats(), dispose() }
+  createMusic({ context? }) → { resume(), setScene({ place, season, weather, night }), setVolume(0…1), duck(0…1), hush(an), stats(), dispose() }
   stats() → { running, played: { [name]: n }, voices }  bzw.  { running, scene, voices }
 ```
 
 - Alles entsteht aus Code (Oszillatoren, Rauschen, Hüllkurven), es gibt keine Klangdateien. Der Audiokontext entsteht erst mit `resume()` nach einer Nutzereingabe. Ohne Kontext, vor `resume()` und bei Lautstärke 0 zählt `stats()` weiter, es entsteht kein Ton.
+- **Ein Kontext.** `audio/context.js` besitzt den einen Kontext für Klänge, Musik und Stimmen. Nur die erste Eingabe legt ihn an. Hält der Browser ihn an (`suspended`, auf iOS `interrupted`), setzt ihn jede Eingabe sofort fort, Rückkehr zur Seite und Zustandswechsel höchstens einmal je Sekunde. Ein abgelehntes Fortsetzen bleibt ohne Meldung. Ist die Seite unsichtbar, steht der Kontext. Solange er steht, legt `sounds.play` keine Stimme an, sonst klänge bei der Rückkehr alles auf einmal.
+- **Pause.** `play.setRunning(false)` blendet die Musik mit `music.hush(true)` aus und beendet `rain` und `water`, `setRunning(true)` holt beides zurück. `setRunning(false, { keep: true })` (gemeinsames Sichern) lässt den Ton laufen. `hush` und `duck` wirken unabhängig voneinander. Klänge der Bedienung bleiben hörbar.
 - **Mindestumfang** `SOUNDS`: `block.set`, `block.remove`, `farm.till`, `farm.sow`, `farm.water`, `farm.harvest`, `can.fill`, `animal.chicken`, `animal.goat`, `animal.cow`, `animal.sheep`, `animal.feed`, `hive.collect`, `craft.make`, `food.eat`, `ship.put`, `coins`, `rest`, `morning`, `thread.hold`, `thread.release`, `gesture`, `reject`, `ui.tap`, `step`, `rain`, `water`. `soundOf` kennt jede Aktionsart aus 8 bis 11.
 - **Ort.** `pos` und die Hörposition bestimmen Lautstärke und Seite, weiter als 24 Blöcke ist ein Klang still. `rain` und `water` sind Dauerklänge: `play(name, { gain })` stellt ihre Stärke, 0 beendet sie.
 - **Musik.** Ruhige, erzeugte Stücke für den Hof, je Jahreszeit eine eigene Färbung, nachts leiser und spärlicher, bei Regen zurückhaltend. Übergänge blenden.
@@ -1279,7 +1286,7 @@ Festgehalten am 02.12.2026 beim Anschluss aller neun Lieferungen. Wo dieser Absc
 
 **Klang (zu 11.6, 11.11)**
 
-- Klang und Musik teilen sich einen `AudioContext`, den `play.js` mit der ersten Eingabe anlegt.
+- Klang und Musik teilen sich einen `AudioContext`, den `audio/context.js` mit der ersten Eingabe anlegt.
 - Eine Revision spielt höchstens einen Klang: `soundOfDelta(delta, kind)`. `sys.trade` bleibt stumm, die Münzen klingen mit der Morgenkarte, wenn es einen Erlös gab. Eine abgelehnte Aktion klingt nur bei der Handelnden (`reject`).
 - Schritte, Regen und das Rauschen von Wasser in der Nähe kommen aus dem Bild, nicht aus Revisionen.
 
@@ -1758,7 +1765,7 @@ Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaette
 
 - `content/voices.js` gibt jeder Person ihre Stimme: `pitch`, `rate`, `swing`, `tract`, `hiss`, `breath`, `tilt`. Hedda, Brannik und Pim tragen die Werte der Hörprobe, Vorgabe sind 15 % Rauschen.
 - `audio/speech.js` macht aus Text einen Zeitplan (`planOf`), `shownAt` deckt den Text im selben Takt auf, `audio/voice.js` rechnet den Klang. Text der Spielfiguren und Erzählung bleiben stumm.
-- Eigener Kanal: Es spricht höchstens eine Stimme, sie verdrängt keinen Klang. Stimme, Klänge und Musik teilen sich **einen** `AudioContext` (`audioOf` in `play.js`).
+- Eigener Kanal: Es spricht höchstens eine Stimme, sie verdrängt keinen Klang. Stimme, Klänge und Musik teilen sich **einen** `AudioContext` (`audio/context.js`).
 - Dorfgespräche benutzen dieselben Stimmen. Regler „Stimmen“ im Spielmenü (`audio({ voice })`). Bei 0 kommt das frühere „hm-hm“ zurück.
 - Musik wird unter Sprache leiser (`music.duck`).
 - Klänge für Szenen: `scene.crash`, `scene.shatter`, `scene.deepbell`, `scene.bell`, `scene.birds`, `scene.rock`, `scene.storm`, dazu alle aus `audio/sounds.js`. Mit `at` klingt es aus der Richtung der Stelle.
