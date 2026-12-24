@@ -14,7 +14,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 |---|---|---|---|
 | **A · System** | A1 bis A9: alles, was Szenen brauchen | – | fertig · 23.12.2026 · c338e27 |
 | **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | fertig · 23.12.2026 · 10d89179 |
-| **C · Altwald** | vier Szenen | B | läuft |
+| **C · Altwald** | vier Szenen | B | fertig · 24.12.2026 · babc8304 |
 | **D · Spiegelsee** | drei Szenen | B | fertig · 24.12.2026 · 03eafb2f |
 | **E · Kammgebirge** | drei Szenen | B | fertig · 23.12.2026 · 88aab78d |
 | **F · Dämmermoor** | zwei Szenen | B | fertig · 24.12.2026 · 80db2ab5 |
@@ -219,10 +219,10 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 ## C · Altwald · Das flüsternde Holz
 
-- [ ] **S08 · Stille am Waldrand** (nach `start`): langsame Fahrt in den verstummten Wald
-- [ ] **S09 · Die Brücke** (nach `bruecke`): Die Planken setzen sich nacheinander über die Schlucht.
-- [ ] ★ **S10 · Der Wurzelwächter erwacht** (nach `schrein`): Licht läuft durch die Wurzeln, er richtet sich auf.
-- [ ] ★ **S11 · Vogelrufe** (nach `waechter`): Er beruhigt sich, die Vögel kehren zurück. Danach folgt S01.
+- [x] **S08 · Stille am Waldrand** (nach `start`): langsame Fahrt in den verstummten Wald · 24.12.2026 · babc8304
+- [x] **S09 · Die Brücke** (nach `bruecke`): Die Planken setzen sich nacheinander über die Schlucht. · 24.12.2026 · babc8304
+- [x] ★ **S10 · Der Wurzelwächter erwacht** (nach `schrein`): Licht läuft durch die Wurzeln, er richtet sich auf. · 24.12.2026 · babc8304
+- [x] ★ **S11 · Vogelrufe** (nach `waechter`): Er beruhigt sich, die Vögel kehren zurück. Danach folgt S01. · 24.12.2026 · babc8304
 
 ## D · Spiegelsee · Was der See vergisst
 
