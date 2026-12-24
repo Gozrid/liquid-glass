@@ -61,14 +61,24 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
   const ray = (o, d, max) => raycast(world, o, d, max);
   let disposed = false;
 
+  // Eine neue Größe leert die Zeichenfläche. Der Beobachter merkt sie deshalb nur, gesetzt wird sie unmittelbar vor dem nächsten Zeichnen.
+  let room = [1, 1];
+  let fitted = [0, 0, 0];
   const size = () => {
-    if (disposed) return;
     // clientWidth statt getBoundingClientRect: Eine laufende Verkleinerung (Fensteranimation, Vorschau der Werkstatt) meldet sich hinterher nicht
-    renderer.resize(Math.max(1, el.clientWidth), Math.max(1, el.clientHeight), Math.min(2, window.devicePixelRatio || 1));
+    if (!disposed) room = [Math.max(1, el.clientWidth), Math.max(1, el.clientHeight)];
+  };
+  /** Zeichenfläche an Größe und Pixeldichte anpassen. Die Dichte wird je Bild gelesen: Ein Bildschirmwechsel meldet sich nicht. */
+  const fit = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (room[0] === fitted[0] && room[1] === fitted[1] && dpr === fitted[2]) return;
+    fitted = [room[0], room[1], dpr];
+    renderer.resize(room[0], room[1], dpr);
   };
   const ro = new ResizeObserver(size);
   ro.observe(el);
   size();
+  fit();
 
   // ---------- Teilstücke um die Kamera ----------
   const shown = new Map();        // Schlüssel → Teilstück, eingereicht
@@ -213,6 +223,7 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
   }
   function draw({ actors = [], marks = [], sky = SKY, time = 0, lights = [], props = [], weather = null, season = null } = {}) {
     if (disposed || !cam) return;
+    fit();
     renderer.draw({ camera: cam, actors, sky, time, marks, lights, props, weather, season, skyOpen });
   }
 
