@@ -1,0 +1,162 @@
+// k16-partie.mjs — Glimmertal, Korrekturen am Bild in der echten Partie: D9 Grafikverlust, D8 Sichtweite je Gerät. Zwei Profile mit echter
+// Verbindung, stumm: A am Computer, B am nachgestellten Handy (390 × 844, grober Zeiger).
+//
+//   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8116 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k16-partie.mjs
+//
+// Verlust und Rückkehr stellt WEBGL_lose_context nach, den gescheiterten Neuaufbau ein Shader, der sich nicht übersetzen lässt, den Hintergrund
+// ein gesetztes visibilityState. Die Bildrate auf einem echten Handy misst das hier nicht.
+import fs from 'node:fs';
+import path from 'node:path';
+import { BASE, PLAN, WHERE, assertServer, closeAll, devApp, launch, openContext, runDir, sleep, tally } from '../lib.mjs';
+import { WIN, dbg, loaded, ses, stateIs, until } from './1i-licht-mess.mjs';
+import { importWorld, openSaved, pair } from './7q-hilfen.mjs';
+
+await assertServer();
+const run = runDir('k16-partie', new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()));
+const t = tally(), logs = [], J = JSON.stringify;
+const metrics = { base: BASE, root: WHERE, when: new Date().toISOString() };
+const browser = await launch();
+const shot = (p, name) => p.page.screenshot({ path: path.join(run.dir, `${name}.jpg`), type: 'jpeg', quality: 80 }).catch(() => {});
+const TAFEL = `${WIN} .glim-panel.graphics`;
+const text = fs.readFileSync(path.join(PLAN, 'tests/fixtures/saves/glimmertal-vollversion-1.0.glimmertal.world'), 'utf8');
+const worldId = JSON.parse(text).world.worldId;
+
+const button = (p) => p.page.locator(`${WIN} .glim-panel [data-act="view"]`);
+const menu = async (p) => { await ses(p, () => document.querySelector('.win[data-app="glimmer"] .glim-play canvas').focus()); await p.page.keyboard.press('Escape'); await button(p).waitFor({ timeout: 5000 }); };
+const resume = (p) => p.page.locator(`${WIN} .glim-panel [data-act="resume"]`).click();
+const stats = (p) => dbg(p, (d) => { const s = d.stats(); return { view: s.view, shown: s.shown, chunks: s.chunks, triangles: s.triangles }; });
+const lose = (p) => dbg(p, (d) => { window.__lose = d.stage.canvas.getContext('webgl2').getExtension('WEBGL_lose_context'); window.__lose.loseContext(); return true; });
+const back = (p) => p.page.evaluate(() => window.__lose.restoreContext());
+const tafel = (p) => p.page.evaluate((s) => document.querySelector(s)?.innerText ?? null, TAFEL);
+/** Wartet auf die Tafel. → Millisekunden bis dahin oder null */
+const appears = async (p, limit) => { const t0 = Date.now(); while (Date.now() - t0 < limit) { if (await tafel(p)) return Date.now() - t0; await sleep(40); } return null; };
+const see = (p, visible) => p.page.evaluate((v) => {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'visible' : 'hidden') });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, visible);
+/** Helligkeit und Streuung des nächsten Bilds, über den Aufnahmeweg der Fotos. */
+const picture = (p) => dbg(p, async (d) => {
+  const img = await createImageBitmap(await d.stage.capture({ maxWidth: 120 })), c = document.createElement('canvas');
+  c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const a = g.getImageData(0, 0, c.width, c.height).data, lum = [];
+  for (let i = 0; i < a.length; i += 4) lum.push((a[i] + a[i + 1] + a[i + 2]) / 3);
+  const mean = lum.reduce((s, v) => s + v, 0) / lum.length;
+  return { mean: Math.round(mean), spread: Math.round(Math.sqrt(lum.reduce((s, v) => s + (v - mean) ** 2, 0) / lum.length)) };
+});
+const status = (p) => p.page.evaluate((w) => document.querySelector(`${w} .glim-hud`)?.innerText ?? '', WIN);
+const says = async (p, want, limit = 5000) => { const t0 = Date.now(); while (Date.now() - t0 < limit) { if ((await status(p)).includes(want)) return true; await sleep(50); } return false; };
+
+const A = await openContext(browser, { width: 1280, height: 800, tag: 'A: ' });
+let B = null;
+try {
+  // Handy: Playwright setzt den groben Zeiger nur mit isMobile, das openContext nicht kennt
+  B = await openContext({ newContext: (o) => browser.newContext({ ...o, isMobile: true }) }, { width: 390, height: 844, hasTouch: true, tag: 'B: ' });
+  for (const p of [A, B]) p.page.setDefaultTimeout(15000);
+  await Promise.all([devApp(A.page), devApp(B.page)]);
+  await importWorld(A, 'muster.glimmertal.world', text);
+  await A.page.waitForSelector(`${WIN} .glim-world[data-world="${worldId}"]`);
+  await openSaved(A, worldId);
+  await pair(A, B);
+  await Promise.all([loaded(A), loaded(B)]);
+
+  // ---------- D8 ----------
+  const device = await B.page.evaluate(() => ({ coarse: matchMedia('(hover: none), (pointer: coarse)').matches, side: Math.min(screen.width, screen.height), saved: localStorage.getItem('glimmer.view') }));
+  const first = { A: await stats(A), B: await stats(B) };
+  metrics.d8 = { device, first };
+  t.check('D8: das Handy startet mit vier Teilstücken, der Computer mit sechs', device.coarse && device.side < 600 && first.B.view === 4 && first.A.view === 6, J({ device, first }));
+  t.check('D8: das Handy hält deutlich weniger Teilstücke', first.B.shown < first.A.shown * 0.7, `${first.B.shown} statt ${first.A.shown}`);
+  await shot(B, 'handy-nah');
+  await menu(B);
+  t.check('D8: das Spielmenü nennt die Sichtweite', await button(B).textContent() === 'Sichtweite: nah', await button(B).textContent());
+  await shot(B, 'handy-menue');
+  const acts = await B.page.locator(`${WIN} .glim-panel button`).evaluateAll((l) => l.map((b) => b.dataset.act));
+  t.check('D8: der Knopf steht hinter der Musik', acts.indexOf('view') > acts.indexOf('music') && acts.indexOf('music') >= 0, acts.join(' '));
+  const seen = [];
+  for (const want of ['mittel', 'weit']) { await button(B).click(); await B.page.waitForFunction(([s, w]) => document.querySelector(s)?.textContent === `Sichtweite: ${w}`, [`${WIN} .glim-panel [data-act="view"]`, want]); seen.push([want, (await loaded(B), await stats(B)).shown]); }
+  t.check('D8: der Fokus bleibt auf dem Knopf', await B.page.evaluate(() => document.activeElement?.dataset.act) === 'view');
+  await resume(B);
+  await shot(B, 'handy-weit');
+  await menu(B);
+  await button(B).click();
+  await resume(B);
+  await until(B, (d) => !d.stats().queued && !d.stats().pendingJobs);
+  seen.push(['nah', (await stats(B)).shown]);
+  metrics.d8.steps = seen;
+  t.check('D8: die Sichtweite wirkt ohne Neuladen in beide Richtungen', seen[0][1] > first.B.shown && seen[1][1] > seen[0][1] && seen[2][1] === first.B.shown && await dbg(B, (d) => d.stats().view) === 4, J(seen));
+  t.check('D8: A bleibt davon unberührt', (await stats(A)).view === 6);
+  await menu(B); await button(B).click(); await resume(B);              // „mittel“ für den Neustart
+
+  // ---------- D9 ----------
+  const before = await picture(A);
+  await lose(A);
+  const quick = [];
+  const photo = dbg(A, (d) => d.photo());
+  t.check('D9: ein Foto während des Verlusts endet mit der Meldung', await says(A, 'Das Foto ließ sich nicht sichern.') && await photo === null);
+  await sleep(700);
+  await back(A);
+  for (let i = 0; i < 50; i++) { quick.push(await tafel(A)); await sleep(80); }
+  await loaded(A);
+  const after = await picture(A);
+  metrics.d9 = { before, after };
+  t.check('D9: Rückkehr nach 1 s zeigt keine Tafel', quick.every((x) => x === null));
+  t.check('D9: danach ist das volle Bild wieder da', Math.abs(after.mean - before.mean) < 12 && Math.abs(after.spread - before.spread) < 12, J({ before, after }));
+  const saved = await dbg(A, (d) => d.photo());
+  t.check('D9: das nächste Foto gelingt', !!saved?.name && await says(A, 'Foto gesichert'), J(saved?.name ?? null));
+
+  await lose(A);
+  const open = dbg(A, (d) => d.stage.capture().then(() => 'fertig', (err) => err.message));
+  t.check('D9: capture lehnt ohne Kontext sofort ab', await open === 'renderer: Grafik verloren', await open);
+  const ms = await appears(A, 8000), words = await tafel(A);
+  metrics.d9.panelMs = ms;
+  await shot(A, 'bild-weg');
+  t.check('D9: bleibt die Grafik weg, erscheint die Tafel nach 3 s', ms > 2300 && ms < 4500, `${ms} ms`);
+  t.check('D9: die Tafel sagt, was zu tun ist', /Das Bild ist weg/.test(words) && /Der Browser hat die Grafik angehalten\. Euer Stand wird gesichert, bevor die Seite neu lädt\./.test(words) && /Seite neu laden/.test(words), J(words));
+  await A.page.keyboard.press('Escape');
+  t.check('D9: Esc öffnet kein Spielmenü darunter', await A.page.locator(`${WIN} .glim-panel`).count() === 1);
+  t.check('D9: B spielt derweil weiter', await stateIs(B, 'playing', 500) && await tafel(B) === null);
+  await back(A);
+  t.check('D9: kommt das Bild doch zurück, schließt sich die Tafel', await A.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 }).then(() => true, () => false) && (await picture(A)).spread > 10);
+
+  await see(A, false);
+  await lose(A);
+  t.check('D9: im Hintergrund zählt die Zeit nicht', await appears(A, 4500) === null);
+  await see(A, true);
+  const shownAfter = await appears(A, 6000);
+  t.check('D9: sichtbar zählt sie wieder', shownAfter > 2300 && shownAfter < 4500, `${shownAfter} ms`);
+  await back(A);
+  await A.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 });
+
+  // Neuaufbau scheitert: Tafel sofort, der Knopf sichert und lädt neu
+  await lose(A);
+  await sleep(200);
+  await A.page.evaluate(() => { WebGL2RenderingContext.prototype.getShaderParameter = () => false; window.__alt = true; });
+  await back(A);
+  const failed = await appears(A, 2500);
+  t.check('D9: scheitert der Neuaufbau, erscheint die Tafel gleich', failed !== null && failed < 1500, `${failed} ms`);
+  const was = await ses(A, (s) => ({ rev: s.play.debug.rev(), tick: s.play.debug.tick() }));
+  await Promise.all([A.page.waitForFunction(() => !window.__alt && document.readyState === 'complete', null, { timeout: 20000 }), A.page.locator(`${TAFEL} [data-act="reload"]`).click()]);
+  await devApp(A.page);
+  await A.page.waitForSelector(`${WIN} .glim-world[data-world="${worldId}"]`);
+  const now = await ses(A, async (s, id) => { const st = await (await s.library()).open(id), cp = st.peek(), out = { rev: cp.rev, tick: cp.clock.tick }; await st.close?.(); return out; }, worldId);
+  metrics.d9.reload = { was, now };
+  t.check('D9: „Seite neu laden“ sichert den Stand und lädt neu', now.rev >= was.rev && now.tick >= was.tick, J({ was, now }));
+
+  // Neustart: Die Sichtweite von B ist noch „mittel“
+  await devApp(B.page);
+  await A.page.waitForTimeout(300);
+  await openSaved(A, worldId);
+  await pair(A, B);
+  t.check('D8: die Wahl gilt nach dem Neustart weiter, der Computer bleibt bei seiner Vorgabe', (await stats(B)).view === 5 && (await stats(A)).view === 6, J([await stats(A), await stats(B)]));
+} catch (err) {
+  t.check('Durchlauf ohne Abbruch', false, err.stack);
+  await shot(A, 'abbruch-A'); if (B) await shot(B, 'abbruch-B');
+}
+logs.push(...A.logs, ...(B?.logs ?? []));
+// Erwartet: die nachgestellten Verluste selbst, das abgelehnte Foto und der absichtlich gescheiterte Neuaufbau
+const bad = t.done(logs, /WebGL warning|pointer lock|GPU stall due to ReadPixels|Automatic fallback to software WebGL|CONTEXT_LOST_WEBGL|\[glimmer\] Foto|Grafik ließ sich nicht wiederherstellen/);
+fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J(metrics, null, 2)}\n`);
+fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `${t.lines.join('\n')}\n`);
+console.log(run.dir);
+await closeAll(browser);
+process.exit(bad ? 1 : 0);
