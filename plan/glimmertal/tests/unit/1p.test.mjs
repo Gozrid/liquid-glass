@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { mod } from '../lib.mjs';
 import { FIXTURES } from '../fixtures/index.mjs';
+import { fakeIdb } from '../fixtures/fake-idb.mjs';
 
 // ---------- Ersatz-Datenbank mit der tx-Schnittstelle aus db.js ----------
 // Schlüsselvergleich wie IndexedDB (Zahl < Text < Liste, Listen elementweise), IDBKeyRange.bound, Transaktionen laufen
@@ -67,7 +68,7 @@ const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const { VERSIONS, SUPPORTED } = await import(mod('glimmer/versions.js'));
 const C = await import(mod('glimmer/save/codec.js'));
 const M = await import(mod('glimmer/save/migrations.js'));
-const { UPGRADES } = await import(mod('glimmer/save/db.js'));
+const { UPGRADES, openDb, openLasting } = await import(mod('glimmer/save/db.js'));
 const { createWorldLibrary, StoreError } = await import(mod('glimmer/save/world-store.js'));
 const { storeCases, sampleDeltas } = await import('../fixtures/store-contract.mjs');
 
@@ -186,6 +187,54 @@ test('codec: validateWorld prüft jedes Feld', () => {
   assert.ok(C.WORLD_REASONS.includes('unknown_block') && Object.isFrozen(C.WORLD_REASONS));
 });
 
+test('codec: unmögliche Grenzen, Namen und Zähler werden abgelehnt (S11)', () => {
+  const cp = built(9);
+  const [a] = Object.keys(cp.actors);
+  const bad = (f, field, reason) => rejects(() => C.validateWorld(patch(cp, f), opts), field, reason);
+  const good = (f) => assert.ok(C.validateWorld(patch(cp, f), opts));
+  // Grenzen: jede Koordinate −512 bis 512, höchstens 128 Höhe
+  bad((c) => { c.bounds = { min: [-1e6, 0, -1e6], max: [1e6, 64, 1e6] }; }, 'bounds', 'bad_bounds');
+  bad((c) => { c.bounds.max[0] = 513; }, 'bounds', 'bad_bounds');
+  bad((c) => { c.bounds.min[2] = -513; }, 'bounds', 'bad_bounds');
+  bad((c) => { c.bounds.min[1] = 0; c.bounds.max[1] = 129; }, 'bounds', 'bad_bounds');
+  good((c) => { c.bounds = { min: [-512, 0, -512], max: [512, 128, 512] }; });
+  // Namen aus Object.prototype, wie sie JSON.parse aus einer Datei liest
+  const raw = (text) => JSON.parse(JSON.stringify(cp).replace('"records":{', `"records":{${text},`));
+  rejects(() => C.validateWorld(raw('"__proto__":{"gift":{"a":1}}'), opts), 'records.__proto__', 'bad_records');
+  rejects(() => C.validateWorld(raw('"constructor":{"gift":{"a":1}}'), opts), 'records.constructor', 'bad_records');
+  rejects(() => C.validateWorld(raw('"mark":{"__proto__":{"a":1}}'), opts), 'records.mark.__proto__', 'bad_record');
+  rejects(() => C.validateWorld(raw('"mark":{"toString":{"a":1}}'), opts), 'records.mark.toString', 'bad_record');
+  bad((c) => { c.actors.constructor = { ...c.actors[a], id: 'constructor' }; delete c.actors[a]; }, 'actors.constructor.id', 'bad_actor');
+  // Jeder Datensatz ist ein Objekt
+  for (const v of [5, 'x', true, [1]]) bad((c) => { c.records.mark = { x: v }; }, 'records.mark.x', 'bad_record');
+  // Fünf Zähler
+  for (const name of ['calendar', 'farmday', 'tradeday']) {
+    for (const day of [0, -5, 1.5, 'x', null, undefined]) bad((c) => { c.records[name] = { main: { day } }; }, `records.${name}.main`, 'bad_record');
+    good((c) => { c.records[name] = { main: { day: 1 } }; });
+  }
+  for (const coins of [-1, 0.5, 'viel', null]) bad((c) => { c.records.purse = { main: { coins } }; }, 'records.purse.main', 'bad_record');
+  good((c) => { c.records.purse = { main: { coins: 0 } }; });
+  for (const v of [{ value: -1, max: 100 }, { value: 'müde', max: 100 }, { value: 5, max: 0 }, { value: 5 }, {}]) bad((c) => { c.records.energy = { [a]: v }; }, `records.energy.${a}`, 'bad_record');
+  good((c) => { c.records.energy = { [a]: { value: 0, max: 100 } }; });
+  // Die übrigen Sammlungen prüft das Spiel beim Lesen, auch die der Szenen aus 1.1
+  good((c) => {
+    c.records.story = { finale: { step: 'gibtsnicht' } };
+    c.records.scene = { meta: { run: 3, known: ['prolog.ankunft'] }, main: { id: 'prolog.ankunft', run: 3, beat: 0, who: [a], there: [], next: [], skip: [] } };
+    c.records.sceneSeen = { 'prolog.ankunft': { day: 1, how: 'gespielt' }, umarmung: { day: 2, how: 'aus' } };
+  });
+});
+
+test('applyDeltas: verbotene Namen brechen ab, Object.prototype bleibt leer (S11)', () => {
+  const cp = built(3);
+  const clean = Object.getOwnPropertyNames(Object.prototype).sort();
+  for (const [collection, id] of [['__proto__', 'verseucht'], ['constructor', 'x'], ['mark', '__proto__'], ['actors', '__proto__'], ['lastActions', 'toString']]) {
+    const delta = JSON.parse(JSON.stringify({ worldId: cp.worldId, prevRev: cp.rev, rev: cp.rev + 1, records: [{ collection, id, value: { a: 1 } }] }));
+    assert.throws(() => S.applyDeltas(cp, [delta]), /verbotene/, `${collection}/${id}`);
+  }
+  assert.deepEqual(Object.getOwnPropertyNames(Object.prototype).sort(), clean);
+  assert.equal({}.verseucht, undefined);
+});
+
 // ---------- migrations.js ----------
 test('migrations: Format 1 ohne Schritte, gleiche Fassung liefert eine Kopie', () => {
   assert.deepEqual([...M.MIGRATIONS], []);
@@ -234,6 +283,15 @@ test('Musterwelt world-v1: lädt, besteht die Prüfung und hat den erwarteten Fi
   assert.deepEqual(Object.keys(world.actors), expect.actors);
   assert.deepEqual(Object.keys(world.records), expect.records);
   assert.equal(C.encodeWorld(world), text, 'Rundlauf ergibt dieselbe Datei');
+});
+
+test('Alle Musterwelten laden mit unverändertem Stand (S11)', () => {
+  const files = fs.readdirSync(path.join(FIXTURES, 'saves')).filter((f) => f.endsWith('.glimmertal.world'));
+  assert.ok(files.length >= 8, `${files.length} Musterwelten`);
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(FIXTURES, 'saves', file), 'utf8');
+    assert.equal(C.encodeWorld(C.decodeWorld(text, opts)), C.encodeWorld(JSON.parse(text).world), file);
+  }
 });
 
 // ---------- db.js Fassung 2 ----------
@@ -373,4 +431,222 @@ test('world-store: Kopie und fork bekommen eine neue Welt-ID w-…, Name bleibt 
   await lib.close();
   assert.throws(() => lib.guest(), (e) => e.code === 'closed');
   await assert.rejects(store.exportState(), (e) => e.code === 'closed');
+});
+
+// ---------- db.js: Die Verbindung heilt sich selbst (S1) ----------
+/** Das echte db.js über einem Ersatz für indexedDB, dazu die Bibliothek darauf. */
+async function onIdb(run, options) {
+  const data = { stores: Object.fromEntries(['worlds', 'snapshots', 'events', 'drafts'].map((s) => [s, new Map()])), lock: Promise.resolve() };
+  const idb = fakeIdb(data);
+  const before = globalThis.indexedDB;
+  globalThis.indexedDB = idb;
+  try {
+    const db = await openLasting(options);
+    const lib = createWorldLibrary({ db, applyDeltas: S.applyDeltas, hashState: S.hashState, validate, flushEvery: 60000 });
+    await run({ data, idb, db, lib });
+    db.close();
+    assert.equal(idb.connections, 0, 'keine Verbindung bleibt offen');
+  } finally { if (before === undefined) delete globalThis.indexedDB; else globalThis.indexedDB = before; }
+}
+const dbFails = (p, code) => assert.rejects(p, (e) => e.name === 'GlimmerDbError' && e.code === code, code);
+
+for (const [how, cut] of Object.entries({
+  'close-Ereignis': (idb) => idb.lose(),
+  'InvalidStateError ohne close': (idb) => idb.lose({ silent: true }),
+  versionchange: (idb) => idb.upgradeElsewhere(),
+})) {
+  test(`openLasting: Trennung zwischen zwei flush (${how}) → die nächste Revision steht in der Datenbank`, () => onIdb(async ({ data, idb, db, lib }) => {
+    const cp = fresh('Getrennt');
+    const deltas = sampleDeltas(cp, 4);
+    const store = await lib.create(cp);
+    store.append(deltas[0]);
+    await store.flush();
+    cut(idb);
+    store.append(deltas[1]);
+    await store.flush();
+    assert.equal(idb.opens, 2, 'einmal neu geöffnet');
+    assert.equal(store.status().error, null);
+    assert.deepEqual([...data.stores.events.values()].map((e) => e.rev), [1, 2], 'jede Revision genau einmal');
+    assert.equal([...data.stores.worlds.values()][0].stamp, 3, 'anlegen, zwei Schreibvorgänge');
+    assert.deepEqual((await lib.list()).map((w) => [w.name, w.rev]), [['Getrennt', 2]], 'die Weltliste ist vollständig');
+    assert.equal(db.closed, null);
+    assert.equal(db.version, 2);
+    assert.ok(db.stores.includes('worlds'));
+  }));
+}
+
+test('openLasting: gleichzeitige Zugriffe öffnen nur einmal, je Verbindung eine Meldung', () => {
+  const told = [];
+  return onIdb(async ({ idb, db }) => {
+    idb.upgradeElsewhere();
+    assert.equal(told.length, 1);
+    const read = () => db.tx('worlds', 'readonly', (t) => t.getAll('worlds'));
+    assert.deepEqual(await Promise.all([read(), read(), read()]), [[], [], []]);
+    assert.equal(idb.opens, 2);
+    assert.equal(idb.connections, 1);
+    idb.upgradeElsewhere();
+    assert.equal(told.length, 2, 'auch die neue Verbindung meldet sich');
+    await read();
+    assert.equal(idb.opens, 3);
+  }, { onVersionChange: (e) => told.push(e) });
+});
+
+test('openLasting: gescheitertes Öffnen geht hinaus, der nächste Versuch heilt, nichts Vorgemerktes fehlt', () => onIdb(async ({ data, idb, db, lib }) => {
+  const cp = fresh('Später');
+  const deltas = sampleDeltas(cp, 3);
+  const store = await lib.create(cp);
+  idb.lose();
+  for (const [name, code] of [['UnknownError', 'open_failed'], ['VersionError', 'too_new']]) {
+    idb.failOpen = name;
+    if (!store.status().pending) store.append(deltas[0]);
+    await assert.rejects(store.flush(), (e) => e instanceof StoreError && e.code === 'closed' && e.cause.code === code);
+    assert.equal(store.status().error.code, 'closed');
+    await assert.rejects(lib.list(), (e) => e.code === 'closed' && e.cause.code === code);
+    await dbFails(db.tx('worlds', 'readonly', (t) => t.getAll('worlds')), code);
+  }
+  idb.failOpen = null;
+  store.append(deltas[1]);
+  await store.flush();
+  assert.equal(store.status().error, null);
+  assert.deepEqual([...data.stores.events.values()].map((e) => e.rev), [1, 2]);
+}));
+
+test('openLasting: erstes Öffnen scheitert wie openDb, nach close() öffnet nichts neu, andere Fehler wiederholen nichts', async () => {
+  await dbFails(openLasting(), 'unavailable');
+  await onIdb(async ({ idb, db }) => {
+    let runs = 0;
+    await assert.rejects(db.tx('worlds', 'readwrite', () => { runs += 1; throw new Error('Absicht'); }), /Absicht/);
+    assert.equal(runs, 1);
+    await dbFails(db.tx('worlds', 'readwrite', (t) => { runs += 1; t.abort(); }), 'aborted');
+    assert.equal(runs, 2);
+    assert.equal(idb.opens, 1);
+    // close() trifft ein laufendes Öffnen: die späte Verbindung schließt sich
+    idb.lose();
+    const waiting = db.tx('worlds', 'readonly', (t) => t.getAll('worlds'));
+    await Promise.resolve();
+    db.close();
+    await dbFails(waiting, 'closed');
+    await dbFails(db.tx('worlds', 'readonly', (t) => t.getAll('worlds')), 'closed');
+    assert.equal(db.closed, 'closed');
+    assert.ok(idb.opens <= 2);
+    // getrennt und dann selbst geschlossen
+    const again = await openLasting();
+    idb.lose();
+    again.close();
+    const n = idb.opens;
+    await dbFails(again.tx('worlds', 'readonly', (t) => t.getAll('worlds')), 'closed');
+    assert.equal(idb.opens, n);
+    // openDb selbst heilt nicht
+    const plain = await openDb();
+    idb.lose({ silent: true });
+    await dbFails(plain.tx('worlds', 'readonly', (t) => t.getAll('worlds')), 'connection_lost');
+    assert.equal(plain.closed, 'connection_lost');
+  });
+});
+
+// ---------- Voller Speicher (S5) ----------
+test('world-store: QuotaExceededError → full, das Vorgemerkte bleibt und steht nach der Freigabe in der Datenbank', () => onIdb(async ({ data, idb, lib }) => {
+  const cp = fresh('Voll');
+  const deltas = sampleDeltas(cp, 4);
+  const store = await lib.create(cp);
+  const seen = [];
+  store.watch((s) => seen.push(s.error?.code ?? null));
+  idb.failCommit = 'QuotaExceededError';
+  store.append(deltas[0]);
+  await assert.rejects(store.flush(), (e) => e instanceof StoreError && e.code === 'full' && e.cause.code === 'aborted' && e.cause.cause.name === 'QuotaExceededError');
+  store.append(deltas[1]);
+  await assert.rejects(store.put(S.applyDeltas(cp, deltas.slice(0, 2))), (e) => e.code === 'full');
+  assert.deepEqual(seen, [null, 'full', 'full', 'full'], 'vormerken, scheitern, vormerken, scheitern: der Fehler bleibt stehen');
+  assert.equal(store.status().pending, 2);
+  assert.equal(data.stores.events.size, 0);
+  await assert.rejects(lib.importWorld(C.encodeWorld(fresh('Datei'))), (e) => e.code === 'full');
+  idb.failCommit = 'UnknownError';
+  await assert.rejects(store.flush(), (e) => e.code === 'write', 'jeder andere Abbruch bleibt write');
+  idb.failCommit = null;
+  await store.flush();
+  assert.deepEqual([store.status().error, store.status().pending], [null, 0]);
+  assert.deepEqual([...data.stores.events.values()].map((e) => e.rev), [1, 2]);
+}));
+
+// ---------- Änderungen während put (S9) ----------
+const { checkProfileBackup, exportProfileBackup } = await import(mod('glimmer/save/backup.js'));
+/** Der ganze Bestand besteht die Prüfung der Sicherung: Köpfe, Fingerabdrücke, lückenloses Journal, bestätigter Stand. */
+const sound = async (data) => checkProfileBackup(await exportProfileBackup({ db: { ...fakeDb(data), stores: ['worlds', 'snapshots', 'events'] } }));
+
+for (const compactAfter of [400, 3]) for (const flushFirst of [false, true]) {
+  test(`world-store: put(11), während 12 eintrifft${flushFirst ? ', nach eingereihtem flush' : ''}, compactAfter ${compactAfter}: Verlauf vollständig`, async () => {
+    const data = fakeData();
+    const lib = libOf(data, { compactAfter });
+    const cp = fresh('Rennen');
+    const deltas = sampleDeltas(cp, 20);
+    const at = (n) => S.applyDeltas(cp, deltas.slice(0, n));
+    const store = await lib.create(cp, { actorId: Object.keys(cp.actors)[0] });
+    for (let n = 1; n <= 10; n += 1) { store.append(deltas[n - 1]); if (n % 3 === 0) await store.put(at(n)); }
+    await store.confirm(await store.put(at(10)));
+    const before = await store.ancestors(99);
+    assert.deepEqual(before.map((p) => p.rev), [10, 9, 6, 3, 0]);
+
+    store.append(deltas[10]);
+    const flushed = flushFirst ? store.flush() : null;
+    const saving = store.put(at(11));
+    store.append(deltas[11]);
+    const head = await saving;
+    await flushed;
+    assert.deepEqual(head, { worldId: cp.worldId, rev: 11, hash: await S.hashState(at(11)) }, 'put nennt den gesicherten Stand');
+    const proofs = await store.ancestors(99);
+    for (const p of [...before, { rev: 11, hash: head.hash }]) assert.ok(proofs.some((q) => q.rev === p.rev && q.hash === p.hash), `Beleg ${p.rev} bleibt`);
+    assert.equal(proofs[0].hash, store.head().hash, 'der Kopf steht vorn');
+    assert.ok(store.head().rev >= 11, 'der Kopf geht nicht zurück');
+    assert.equal(store.confirmed().rev, 10, 'der gemeinsame Stand bleibt');
+    assert.equal(store.status().rev, 12);
+    assert.equal(await store.hashAt(5), await S.hashState(at(5)));
+    store.append(deltas[12]);
+    assert.equal(store.status().rev, 13, 'append(13) schließt an');
+    await sound(data);
+    // Weitere Durchgänge verdichten, dann kommt die Bestätigung der anderen Seite für Revision 11.
+    for (let n = 14; n <= 20; n += 1) { store.append(deltas[n - 1]); await store.flush(); }
+    await store.confirm(head);
+    assert.equal(store.confirmed().rev, 11);
+    await sound(data);
+    for (let rev = 11; rev <= 20; rev += 1) assert.equal(await store.hashAt(rev), await S.hashState(at(rev)), `hashAt(${rev})`);
+    assert.deepEqual(await store.deltas(10, 20), deltas.slice(10, 20));
+    const again = await libOf(data, { compactAfter }).open(cp.worldId);
+    assert.deepEqual(await again.exportState(), at(20));
+    assert.equal(again.confirmed().rev, 11);
+  });
+}
+
+test('world-store: put merkt Späteres für den nächsten Durchgang vor und schreibt es von selbst', async () => {
+  const data = fakeData();
+  const cp = fresh('Von selbst');
+  const deltas = sampleDeltas(cp, 3);
+  const store = await libOf(data, { flushEvery: 5 }).create(cp);
+  store.append(deltas[0]);
+  const flushed = store.flush();                          // hält den Zeitgeber an, put muss selbst planen
+  const saving = store.put(S.applyDeltas(cp, deltas.slice(0, 1)));
+  await flushed;
+  store.append(deltas[1]);
+  await saving;
+  const end = Date.now() + 3000;
+  while (store.status().pending && Date.now() < end) await new Promise((r) => { setTimeout(r, 5); });
+  assert.equal(store.status().pending, 0);
+  assert.equal([...data.stores.worlds.values()][0].rev, 2);
+  await sound(data);
+  await store.close();
+});
+
+test('world-store: ein Neubeginn zwischen Aufruf und Schreiben gilt nicht als derselbe Verlauf', async () => {
+  const data = fakeData();
+  const cp = fresh('Rückschritt');
+  const deltas = sampleDeltas(cp, 6);
+  const at = (n) => S.applyDeltas(cp, deltas.slice(0, n));
+  const store = await libOf(data).create(cp);
+  for (const d of deltas) store.append(d);
+  const back = store.put(at(3));
+  const front = store.put(at(6));
+  await back;
+  await front;
+  assert.equal(store.head().rev, 6);
+  assert.equal(await store.deltas(3, 6), null, 'über die Lücke gibt es keine Deltas');
+  await sound(data);
 });

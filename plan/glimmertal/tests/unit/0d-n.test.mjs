@@ -13,6 +13,7 @@ const protocol = await import(mod('glimmer/net/protocol.js'));
 const invite = await import(mod('glimmer/net/invite.js'));
 const { createSync, splitUtf8, utf8Length, assignActors } = await import(mod('glimmer/net/sync.js'));
 const versions = await import(mod('glimmer/versions.js'));
+const { hasWayOut } = await import(mod('glimmer/net/peer.js'));
 
 // ---------- Hilfen ----------
 const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
@@ -128,6 +129,10 @@ test('Protokoll: fehlerhafte Nachrichten nennen Fehler und Feld', () => {
     ['syncEnd', {}, 'id'],
     ['move', { ...VALID.move, yaw: Number.NaN }, 'yaw'],
   ];
+  // S11: Namen aus Object.prototype, wie sie JSON.parse liefert
+  for (const [collection, id] of [['__proto__', 'x'], ['constructor', 'x'], ['field', '__proto__'], ['field', 'toString']]) {
+    bad.push(['delta', { ...VALID.delta, records: [{ collection, id, value: { a: 1 } }] }, 'records']);
+  }
   for (const [type, body, field] of bad) assert.deepEqual(protocol.check({ type, ...body }), { ok: false, error: 'bad_field', field }, `${type}.${field}`);
 });
 
@@ -400,4 +405,22 @@ test('Abgleich: receive verbraucht nur Abgleichnachrichten; dispose ist wiederho
   sync.dispose();
   sync.dispose();
   assert.equal(sync.receive('reliable', { type: 'hello', ...VALID.hello }), false);
+});
+
+// ---------- Weg ins Internet (Korrektur N6) ----------
+test('hasWayOut: erkennt am eigenen Code, ob ein Weg ins Internet führt', async () => {
+  const way = (address, type = 'typ host') => `a=candidate:1 1 udp 2113937151 ${address} 50000 ${type} generation 0 network-cost 999`;
+  const pc = (...ways) => ({ localDescription: { sdp: ['v=0', 'a=ice-options:trickle', ...ways, 'a=end-of-candidates', ''].join('\r\n') } });
+  const REFLEX = way('203.0.113.7', 'typ srflx raddr 192.168.1.20 rport 50000');
+  const yes = [['STUN', way('192.168.1.20'), REFLEX], ['STUN hinter verborgener Adresse', way('7f0a1b2c-1111-4222-8333-444455556666.local'), way('203.0.113.7', 'typ srflx raddr 0.0.0.0 rport 0')],
+    ['Vermittler', way('203.0.113.9', 'typ relay raddr 0.0.0.0 rport 0')], ['öffentliche IPv6-Adresse', way('192.168.1.20'), way('2a02:8108:1234::1')], ['öffentliche IPv4-Adresse', way('93.184.216.34')]];
+  for (const [name, ...ways] of yes) assert.equal(hasWayOut(pc(...ways)), true, name);
+  const no = [['nur WLAN', way('192.168.1.20')], ['verborgene Adresse', way('7f0a1b2c-1111-4222-8333-444455556666.local')], ['10er-Netz', way('10.8.0.2')], ['172.16 bis 172.31', way('172.16.0.4'), way('172.31.9.9')],
+    ['Netz des Anbieters', way('100.64.0.1'), way('100.127.255.1')], ['VPN-Tunnel', way('198.18.0.1')], ['ohne Netz', way('169.254.10.10'), way('127.0.0.1')],
+    ['IPv6 im Haus', way('fd00::1'), way('fe80::1'), way('::1')], ['kein Weg']];
+  for (const [name, ...ways] of no) assert.equal(hasWayOut(pc(...ways)), false, name);
+  assert.equal(hasWayOut({ localDescription: null }), false);
+  // Auch nach dem Weg durch einen echten Code bleibt die Aussage gleich
+  const code = await invite.encodeCode({ kind: 'invite', id: 'abcd1234', sdp: pc(way('192.168.1.20'), REFLEX).localDescription.sdp });
+  assert.equal(hasWayOut({ localDescription: await invite.decodeCode(code, { expect: 'invite' }) }), true);
 });
