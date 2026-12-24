@@ -640,7 +640,7 @@ export function createSession({ win, root, args = {} }) {
     const n = net;
     const id = n.id;
     enter('saving');
-    n.play.setRunning(false);
+    n.play.setRunning(false, { keep: true });
     showSave('saving');
     let ok = false;
     let why = null;
