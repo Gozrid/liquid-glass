@@ -45,6 +45,8 @@ Das Ergebnis steht als PR-Kommentar: erste Zeile `Bewertung: ★★★`, `★★
 
 **Bei 1 oder 2 Sternen** wird nicht gemergt. Ein neuer Subagent behebt alle nummerierten Mängel auf demselben Zweig und antwortet im PR je Nummer. Danach prüft wieder ein anderer.
 
+**Alles steht im PR (Vorgabe des Nutzers, 24.12.2026).** Jede Prüfrunde wird als eigener Kommentar gepostet (`gh pr comment <nr> --body-file <datei>`), auch bei 3 Sternen und vor dem Merge. Der Nachbesserer postet nach dem Push einen kurzen Kommentar, was er je Mangel getan hat, mit Commit. Darauf folgt die nächste Prüfrunde als neuer Kommentar, bis 3 Sterne erreicht sind. Dann darf gemergt werden.
+
 ## Pakete
 
 | Nr. | Einträge | Port | Nach |
