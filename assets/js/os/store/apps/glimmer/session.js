@@ -87,6 +87,11 @@ const PAUSE_TEXT = {
   closed: 'Die Verbindung ist getrennt. Die Welt hält an, bis ihr wieder verbunden seid.',
   failed: 'Die Verbindung kam nicht zustande.',
   gap: 'Es fehlen Änderungen der anderen Seite. Verbindet euch neu, dann wird der Stand abgeglichen.',
+  left: 'Ihr könnt jederzeit weiterspielen.',
+};
+/** Derselbe Text, sobald der eigene Stand wirklich im Speicher steht. */
+const KEPT_TEXT = {
+  left: `Euer Stand ist auf diesem Gerät gesichert. ${PAUSE_TEXT.left}`,
 };
 const PARTNER = 'Deine Mitspielerin';
 const STORE_TEXT = {
@@ -239,11 +244,15 @@ export function createSession({ win, root, args = {} }) {
       Promise.resolve().then(() => keep(n, { broadcast: false })).finally(() => { n.healing = false; });
     }
   }
-  /** Verlässt die Welt: letzter Schnappschuss, dann Partie, Abgleich und Verbindung freigeben. */
-  function dropNet() {
+  /**
+   * Verlässt die Welt: letzter Schnappschuss, Abschied an die Gegenseite (reason), dann Partie, Abgleich und Verbindung freigeben.
+   */
+  function dropNet(reason = 'left') {
     if (!net) return;
     const n = net;
-    const kept = n.play && state !== 'closed' ? keep(n) : n.play ? keep(n, { broadcast: false }) : Promise.resolve(null);
+    const kept = n.play ? keep(n, { broadcast: state !== 'closed' }) : Promise.resolve(null);
+    n.id = 0;                              // was ab hier noch vom Peer kommt, gehört zu keinem Versuch mehr
+    try { n.sync?.leave(reason); } catch (err) { console.error('[glimmer] Abschied', err); }
     dropLink();
     try { n.offWatch?.(); } catch (err) { console.error('[glimmer] Speicher', err); }
     try { n.play?.dispose(); } catch (err) { console.error('[glimmer] Partie', err); }
@@ -675,18 +684,25 @@ export function createSession({ win, root, args = {} }) {
     if (!net || state === 'closed' || (state === 'paused' && !held())) return;
     net.hold.clear();
     net.play?.setRunning(false);
-    if (net.play && reason !== 'gap' && reason !== 'store') keep(net, { broadcast: false });
+    const kept = !net.play ? Promise.resolve(net.store.head?.() ?? null)
+      : reason !== 'gap' && reason !== 'store' ? keep(net, { broadcast: false }) : Promise.resolve(null);
     if (!(reason in PAUSE_TEXT)) { toLobby(info || { reason }); return; }
     dropLink();
     const again = net.role === 'host' ? 'Neue Einladung' : 'Erneut beitreten';
+    const left = reason === 'left';
+    const buttons = [
+      { id: 'again', label: again, primary: !left, run: () => toLobby() },
+      { id: 'menu', label: 'Zum Startmenü', primary: left, run: () => showMenu() },
+    ];
     enter('paused', () => panel(over, {
-      title: net.play ? 'Die Welt hält an' : 'Keine Verbindung',
+      title: left ? `${net.play?.partnerName() || PARTNER} hat das Spiel verlassen` : net.play ? 'Die Welt hält an' : 'Keine Verbindung',
       text: info?.silent ? describePause(info, net.role) : PAUSE_TEXT[reason] || describePause(info || { reason }, net.role),
-      buttons: [
-        { id: 'again', label: again, primary: true, run: () => toLobby() },
-        { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
-      ],
+      still: left,
+      buttons: left ? buttons.reverse() : buttons,
     }));
+    // „Gesichert“ steht erst da, wenn es stimmt: nach dem Schreiben und nur mit einem Speicher, der das Schließen übersteht
+    const t = token;
+    if (KEPT_TEXT[reason] && net.store.flush) kept.then((head) => { if (head && alive(t)) over.querySelector('.glim-panel p').textContent = KEPT_TEXT[reason]; });
   }
 
   // ---------- Gemeinsam sichern (technik.md 9.9) ----------
@@ -788,6 +804,9 @@ export function createSession({ win, root, args = {} }) {
     tellAway();
   };
   document.addEventListener('visibilitychange', onHide);
+  // Neuladen und geschlossener Tab: Dieser Lauscher steht vor dem des Peers, der die Verbindung schließt
+  const onLeave = () => { net?.sync?.leave('left'); };
+  window.addEventListener('pagehide', onLeave);
 
   showMenu();
 
@@ -817,6 +836,7 @@ export function createSession({ win, root, args = {} }) {
       enter('closed');
       clearInterval(keeper);
       document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onLeave);
       screen.dispose();
       dropNet();
       const held = db;

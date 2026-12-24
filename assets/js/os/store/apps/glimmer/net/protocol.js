@@ -17,6 +17,7 @@
 // Zusatz zu 8.7: `bye { reason, field?, mine?, theirs? }` (zuverlässig) – der Abgleich nennt der Gegenseite den Grund, bevor
 // die Sitzung die Verbindung beendet (z. B. unverträgliche Fassung oder auseinandergelaufene Stände ohne Wahl).
 //
+// Dazu, nach dem Abgleich: `left` (die Gegenseite geht) und `start_failed` (ihre Welt startet nicht).
 //
 // `away { away }` (zuverlässig): Die Seite der Absenderin ist verdeckt (true) oder wieder da (false). Die Sitzung hält damit beide
 // Partien an, die Verbindung bleibt offen. Ältere Fassungen übergehen die Art.
