@@ -808,7 +808,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
           h('div.glim-journal-actions', {}, button('Abspann wiedersehen', 'credits-history', { onclick: () => onCredits() }))) : null]
       : [view ? progression(view, figures, target) : h('section.glim-inset.glim-journal-card', {}, h('h3', 'Kein offenes Kapitel')),
         settings(records?.ability, peaceful, data.formActive)];
-    body.replaceChildren(...[content].flat(2));
+    body.replaceChildren(...[content].flat(2).filter(Boolean));
     if (page === 'map') drawMap();
     if (focus) {
       const match = [...body.querySelectorAll('[data-key]')].find((item) => item.dataset.key === focus && !item.disabled);
