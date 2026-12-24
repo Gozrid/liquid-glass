@@ -138,7 +138,7 @@ precision mediump sampler2DArray;
 in vec2 vUV; flat in float vLayer; in float vSky; in float vLoc; flat in float vShade; flat in float vGlow; flat in vec3 vN; in vec3 vWorld; flat in float vKind;
 uniform sampler2DArray uTex;
 uniform vec3 uFog, uEye, uSkyC;
-uniform float uMin, uFogNear, uFogFar, uFogMax, uOpaque;
+uniform float uMin, uFogNear, uFogFar, uFogMax, uFogEven, uOpaque;
 uniform int uSeason;
 uniform vec4 uLP[4];
 uniform float uLS[4];
@@ -185,7 +185,7 @@ void main() {
   float a = mix(c.a, 1.0, uOpaque);
   if (a < 0.02) discard;
   float dist = distance(vWorld, uEye);
-  vec3 light = max(uSkyC * vSky, WARM * (vLoc * (2.0 - vLoc)));
+  vec3 light = max(uSkyC * vSky, WARM * (vLoc * (2.0 - vLoc) * (1.0 - 0.85 * uFogEven)));
   light = max(light, vec3(uMin * mix(1.0, 0.55, smoothstep(8.0, 30.0, dist))));
   for (int i = 0; i < 4; i++) {
     if (i >= uLN) break;
@@ -198,7 +198,7 @@ void main() {
   vec3 col = c.rgb * light * vShade;
   if (vGlow > 0.0) col = mix(col, c.rgb * mix(1.0, vShade, 0.3), min(1.0, vGlow * 1.5));
   float f = smoothstep(uFogNear, uFogFar, dist) * uFogMax;
-  vec3 fog = uFog * mix(0.15, 1.0, max(vSky, max(vLoc, vGlow)));
+  vec3 fog = uFog * mix(0.15, 1.0, max(uFogEven, max(vSky, max(vLoc, vGlow))));
   o = vec4(mix(col, fog, f), a);
 }`;
 // Wasser (11.9): durchscheinend, Oberfläche wogt, Kräuseln mit der Zeit, fallendes Wasser als Wand mit Streifen nach unten
@@ -224,7 +224,7 @@ const WFS = `#version 300 es
 precision highp float;
 in vec3 vWorld; in float vSky; in float vLoc; flat in vec3 vN; flat in float vFall;
 uniform vec3 uWater, uFog, uEye, uSkyC, uSunDir;
-uniform float uMin, uFogNear, uFogFar, uFogMax, uTime, uSun;
+uniform float uMin, uFogNear, uFogFar, uFogMax, uFogEven, uTime, uSun;
 uniform vec4 uLP[4];
 uniform float uLS[4];
 uniform int uLN;
@@ -244,7 +244,7 @@ void main() {
   }
   vec3 col = uWater * (0.84 + 0.32 * ripple);
   float dist = distance(vWorld, uEye);
-  vec3 light = max(uSkyC * vSky, WARM * (vLoc * (2.0 - vLoc)));
+  vec3 light = max(uSkyC * vSky, WARM * (vLoc * (2.0 - vLoc) * (1.0 - 0.85 * uFogEven)));
   light = max(light, vec3(uMin * mix(1.0, 0.55, smoothstep(8.0, 30.0, dist))));
   for (int i = 0; i < 4; i++) {
     if (i >= uLN) break;
@@ -262,7 +262,7 @@ void main() {
   float fres = 1.0 - abs(dot(v, vN));
   float a = (vN.y > 0.5 ? 0.56 : 0.5) + 0.3 * fres * fres + vFall * 0.14;
   float f = smoothstep(uFogNear, uFogFar, dist) * uFogMax;
-  vec3 fog = uFog * mix(0.15, 1.0, max(vSky, vLoc));
+  vec3 fog = uFog * mix(0.15, 1.0, max(uFogEven, max(vSky, vLoc)));
   o = vec4(mix(c, fog, f), mix(a, 1.0, f));
 }`;
 // Himmel: ein bildschirmfüllendes Dreieck, die Blickrichtung je Pixel aus der Kamerabasis
@@ -377,7 +377,7 @@ export function createRenderer(canvas, {
   }
 
   function initGL() {
-    const { prog, u } = program(VS, FS, ['uViewProj', 'uOrigin', 'uSkyC', 'uMin', 'uTex', 'uFog', 'uEye', 'uFogNear', 'uFogFar', 'uFogMax', 'uOpaque', 'uLP', 'uLS', 'uLN', 'uSeason']);
+    const { prog, u } = program(VS, FS, ['uViewProj', 'uOrigin', 'uSkyC', 'uMin', 'uTex', 'uFog', 'uEye', 'uFogNear', 'uFogFar', 'uFogMax', 'uFogEven', 'uOpaque', 'uLP', 'uLS', 'uLN', 'uSeason']);
     const sky = program(SKY_VS, SKY_FS, ['uRight', 'uUp', 'uFwd', 'uTan', 'uHorizon', 'uZenith', 'uSunDir', 'uMoonDir', 'uSun', 'uMoon', 'uStars', 'uTime']);
 
     const tex = gl.createTexture();
@@ -655,7 +655,7 @@ export function createRenderer(canvas, {
   const planes = new Float32Array(24);
   const visible = [];
   const frame = {
-    viewProj: null, eye: [0, 0, 0], fog: [0.6, 0.78, 0.95], fogNear: fogFar * 0.45, fogFar, fogMax: 0.92, skyLight: 1, minLight,
+    viewProj: null, eye: [0, 0, 0], fog: [0.6, 0.78, 0.95], fogNear: fogFar * 0.45, fogFar, fogMax: 0.92, fogEven: 0, skyLight: 1, minLight,
     amb: [1, 1, 1], ambAt: null, lights: new Float32Array(MAX_LIGHTS * 4), strengths: new Float32Array(MAX_LIGHTS), lightCount: 0,
     blocks, later: [], view: null, skyC: [1, 1, 1], rawAt: null,
   };
@@ -688,7 +688,8 @@ export function createRenderer(canvas, {
     const cx = Math.floor(x / SIZE), cy = Math.floor(y / SIZE), cz = Math.floor(z / SIZE);
     const c = chunks.get(`${cx},${cy},${cz}`);
     if (!c?.light) return 0xf0;
-    return c.light[padIndex(x - cx * SIZE, y - cy * SIZE, z - cz * SIZE)];
+    const v = c.light[padIndex(x - cx * SIZE, y - cy * SIZE, z - cz * SIZE)];
+    return frame.fogEven ? (v & 0xf0) | Math.round((v & 15) * (1 - 0.85 * frame.fogEven)) : v;      // dichter Nebel schluckt den Schein der Laternen
   }
   /** Umgebungslicht einer Figur: das hellere der Zellen an Hüfte und Kopf, wie eine Fläche dort. */
   function ambAt(pos) {
@@ -812,7 +813,7 @@ export function createRenderer(canvas, {
       list.push(w);
     }
     if (!list.length) return 0;
-    if (!wprog) wprog = program(WVS, WFS, ['uViewProj', 'uOrigin', 'uTime', 'uWater', 'uFog', 'uEye', 'uSkyC', 'uSunDir', 'uMin', 'uFogNear', 'uFogFar', 'uFogMax', 'uSun', 'uLP', 'uLS', 'uLN']);
+    if (!wprog) wprog = program(WVS, WFS, ['uViewProj', 'uOrigin', 'uTime', 'uWater', 'uFog', 'uEye', 'uSkyC', 'uSunDir', 'uMin', 'uFogNear', 'uFogFar', 'uFogMax', 'uFogEven', 'uSun', 'uLP', 'uLS', 'uLN']);
     list.sort((a, b) => b.dist - a.dist);
     const u = wprog.u;
     gl.useProgram(wprog.prog);
@@ -827,7 +828,7 @@ export function createRenderer(canvas, {
     gl.uniform1f(u.uMin, minLight);
     gl.uniform1f(u.uFogNear, frame.fogNear);
     gl.uniform1f(u.uFogFar, frame.fogFar);
-    gl.uniform1f(u.uFogMax, frame.fogMax);
+    gl.uniform1f(u.uFogMax, frame.fogMax); gl.uniform1f(u.uFogEven, frame.fogEven);
     gl.uniform4fv(u.uLP, frame.lights);
     gl.uniform1fv(u.uLS, frame.strengths);
     gl.uniform1i(u.uLN, frame.lightCount);
@@ -876,6 +877,7 @@ export function createRenderer(canvas, {
     frame.fogNear = look ? look.near : fogFar * 0.45;
     frame.fogFar = look ? look.far : fogFar;
     frame.fogMax = look ? look.fogMax : 0.92;
+    frame.fogEven = look ? look.even : 0;
     frame.amb = [0, 1, 2].map((i) => Math.max(skyC[i], minLight));
     frame.ambAt = ambAt;
     frame.skyC = skyC;
@@ -911,7 +913,7 @@ export function createRenderer(canvas, {
       gl.uniform3fv(u.uEye, e);
       gl.uniform1f(u.uFogNear, frame.fogNear);
       gl.uniform1f(u.uFogFar, frame.fogFar);
-      gl.uniform1f(u.uFogMax, frame.fogMax);
+      gl.uniform1f(u.uFogMax, frame.fogMax); gl.uniform1f(u.uFogEven, frame.fogEven);
       gl.uniform1f(u.uOpaque, opaque ? 1 : 0);
       gl.uniform4fv(u.uLP, frame.lights);
       gl.uniform1fv(u.uLS, frame.strengths);

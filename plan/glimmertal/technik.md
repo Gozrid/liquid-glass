@@ -1623,7 +1623,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `when` | Bedingung `{ peaceful?: true/false, done?: 'kapitel/schritt' oder Liste, open?: … }` | gilt immer |
 | `cast` | Beteiligte: `{ ich: { at, face, hidden, gesture, hold, free }, … }`. Bewohner brauchen `at`: Wer gerade nicht unterwegs ist, hat im Spiel keinen Platz, und die Szene bräche ab. | Pflicht |
 | `sky` | `{ hour }` Uhrzeit nur für die Szene | Uhr des Spiels |
-| `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }` | Wetter des Spiels |
+| `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }`. Stärke 0 bis 1, Nebel bis 2: Dann stehen Figuren und Blöcke als dunkle Umrisse vor einer hellen Wand, auch Laternen werfen kaum noch Schein. | Wetter des Spiels |
 | `season` | Jahreszeit im Bild und in der Musik: `'spring'`, `'summer'`, `'autumn'`, `'winter'`. Für Szenen, die auch beim Wiedersehen in ihrer Jahreszeit spielen sollen. Zusammen mit `start` und `end: 'blende'` benutzen, sonst springt die Farbe von Gras und Laub. | Kalender des Spiels |
 | `music` | Stück, `'still'` oder `'ort'` | `'ort'` |
 | `blocks` | Blockgruppen `{ name: { at, cells: [[x, y, z]…], show, only } }`, siehe 17.6 | keine |
@@ -1644,6 +1644,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | --- | --- |
 | `camera` | eine Einstellung oder eine Liste (17.4). Fehlt sie, hält die letzte weiter. Der erste Abschnitt braucht eine. |
 | `say`, `text` | sprechende Person und Text. `text` ohne `say` ist Erzählung ohne Stimme und Porträt. |
+| `as` | zu `say`: Name im Textfeld für jemanden, den man noch nicht erkennt, zum Beispiel `as: 'Stimme im Nebel'`. Die Stimme bleibt die der Person, das Porträt entfällt. |
 | `move` | `{ person: stelle }` oder `{ to, via, speed, time, start, face, free, ease, near }`. `via` ist eine Liste von Stellen. `near` hält so viele Blöcke vor dem Ziel an. |
 | `show`, `hide` | auftreten `{ person: true / stelle / { at, start, face } }` und verschwinden `['person']` oder `{ person: sekunde }` |
 | `face` | sich zuwenden: `{ person: stelle }` oder `{ to, start, time }` |
@@ -1711,7 +1712,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 - Nur in Szenen: `talk`, `nod`, `no`, `startle`, `kneel`, `carry` (zu zweit tragen), `lift` (hochhalten), `prost` (im Sitzen den Becher heben, danach sitzt die Figur weiter), `reigen` (beim Gehen Hand in Hand hintereinander). `sit`, `dance`, `kneel`, `carry`, `lift`, `prost` und `reigen` halten bis zur nächsten Geste. Gehen beendet alle außer `carry`, `lift` und `reigen`.
 - Wächter: `schlafen`, `erwachen`, `aufrichten`, `beruhigen`, `sprechen`. Jede hält ihre Endhaltung.
 - Laufwege führen über den Boden um Hindernisse (`findPath`). Gibt es keinen Weg, geht die Figur geradeaus und die Prüfung meldet es. Schritte klingen von selbst. Tempo 2,6 Blöcke je Sekunde. Zu einer Person hin endet der Weg 1,4 Blöcke vor ihr, mit `near` in jedem gewünschten Abstand, auch vor einer Stelle.
-- Bewohner, die nicht mitspielen, gehen im Hintergrund ihrem Tag nach. Wer im Weg stünde, fehlt im Bild. Wesen, Schatten, Glimmerwesen und Wächter des Spiels sind ausgeblendet.
+- Bewohner, die nicht mitspielen, gehen im Hintergrund ihrem Tag nach. Wer im Weg stünde, fehlt im Bild. Wesen, Schatten und Glimmerwesen des Spiels sind ausgeblendet. Ein Wächter, dessen Schritt gerade ansteht, steht dagegen im Bild an seiner Marke. Soll er noch fehlen, gehört er mit `hidden: true` in `cast` (Beispiel: `spiegelsee-schleuse.js`).
 
 ### 17.6 · Fläche, Blöcke und Gegenstände
 
@@ -1736,6 +1737,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 | `schale` | dampfende Suppe, `mode: 'leer'` |
 | `blume` | Beet aus `count` Ringelblumen im Umkreis `radius`, `glow` 0 bis 2 |
 | `biene` | Schwarm mit `count` und `radius`, `mode: 'traube'` hängt als Klumpen |
+| `schatten` | verirrte Schatten, `count` bis 24, `radius`. `mode: 'leuchten'`: Einer nach dem anderen steigt als Licht auf |
 | `laterne` | `mode`: `stehend` (Vorgabe), `stange`, `haengend` (`at` ist der Haken), `glow` 0 (aus) bis 2 |
 | `korb` | `mode`: `aepfel` (Vorgabe), `kuerbis`, `korn`, `kohl`, `blumen`, `brot`, `leer` |
 | `girlande` | `at` ist die Mitte zwischen den Enden, `radius` die halbe Länge, `yaw: 0` verläuft von Westen nach Osten. `mode`: `wimpel` (Vorgabe), `blueten`, `laternen`, dazu `count` und `glow` |
@@ -1789,12 +1791,13 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 | Systemtor | `browser/cs-system.mjs` | Blende, Uhr, Abbruch, Gastgeberwechsel, alte Welten, Bildrate |
 | Werkstatttor | `browser/cs-werkstatt.mjs` | Bedienung der Werkstatt |
 | Prologtor | `browser/cs-prolog.mjs` | neue Welt über das Startmenü, ganzer Prolog mit allen Szenen, Umarmung stört nicht |
+| Spiegelseetor | `browser/cs-spiegelsee.mjs` | ganzes Kapitel mit allen Szenen, friedlich (verschiedene, falsche und richtige Antwort in der Szene) und mit Gefahren (Kampf nach der Szene) |
 | Einzelbilder | `sperre.py node plan/glimmertal/tests/szenen/bilder.mjs <id> [--format hoch,quer] [--abschnitt 2,3] [--zeit 0.1,0.6,1]` | Bogen aus der Werkstatt ohne Partie, nach `.lokal/bilder/`, zum Nachstellen der Kameras |
 
 - `tests/szenen/welt.mjs` baut zu jeder Szene eine Welt, in der ihr Auslöser gerade gilt: `sceneWorld(szene, { scenes, peaceful, day, hour, names })`, `playedWorld(kapitel, schritt)`, `open(stand)`.
 - `tests/szenen/sicht.js` · `bildHinweise(fertig)` meldet verdeckte oder abgeschnittene Motive, auch hinter Gegenständen (`props`), und Figuren, die in Blöcken, Gegenständen oder ineinander stehen. Das Szenentor prüft zusätzlich, dass Textfeld, Antworten und Knöpfe das Gesicht der sprechenden Figur frei lassen.
 - `tests/szenen/probe.js` enthält die Probeszenen. Sie benutzen jeden Baustein und werden nicht ausgeliefert. `globalThis.glimmerProbe = { scenes: […] }` vor dem Start reicht Prüfszenen in eine Partie.
 - **Schalter.** `localStorage['glimmer.scenes'] = 'aus'` bei der Gastgeberin schaltet Szenen ab. `lib.mjs` setzt ihn für alle Prüfungen, damit keine Szene fremde Abläufe unterbricht. Mit `openContext(browser, { scenes: true })` laufen sie.
-- **Szenenlotse.** `GLIMMER_SZENEN=1` vor einem beliebigen Tor schaltet die Szenen ein, und der Lotse in `lib.mjs` bedient sie auf beiden Geräten: Er überspringt sie und spielt Szenen mit einer Entscheidung mit der richtigen Antwort durch. `GLIMMER_SZENEN=ganz` spielt alle durch. Tasten der Prüfung warten so lange, gehaltene Tasten und das offene Tagebuch stellt er danach wieder her. Jede Szene steht im Protokoll. So prüft ein Tor, dass Kapitel und Szenen zusammen laufen, ohne dass es dafür geändert wird.
+- **Szenenlotse.** `GLIMMER_SZENEN=1` vor einem beliebigen Tor schaltet die Szenen ein, und der Lotse in `lib.mjs` bedient sie auf beiden Geräten: Er überspringt sie, eine übersprungene Entscheidung trifft das Tor wie bisher im Tagebuch. `GLIMMER_SZENEN=ganz` spielt alle durch und antwortet richtig, der Kapitelschritt ist danach schon erledigt. Tasten der Prüfung warten so lange, gehaltene Tasten und das offene Tagebuch stellt er danach wieder her. Jede Szene steht im Protokoll. So prüft ein Tor, dass Kapitel und Szenen zusammen laufen, ohne dass es dafür geändert wird.
 - Prüfhaken der Partie: `film()`, `scenes()`, `viewScene(id)`, `startScene(id)` (nur Gastgeberin, ohne Auslöser).
 - Die ganze Reihe: `phase2-pruefen.py --phase 8 <lauf>`.

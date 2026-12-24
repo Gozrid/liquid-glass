@@ -1,0 +1,55 @@
+OK   friedlich · spiegelsee.ankunft: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   friedlich · Ankunft: beide sind zurück im Spiel
+OK   friedlich · spiegelsee.nachricht: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   friedlich · spiegelsee.nachricht: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   friedlich · spiegelsee.nachricht: beide sehen dieselben Abschnitte, Gesichter frei — [0,1,2,3,4,5]
+OK   friedlich · Oles Nachricht: beide sind zurück im Spiel
+OK   friedlich · Vor den Hebeln: keine weitere Szene — null
+OK   friedlich · spiegelsee.schleuse: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   friedlich · spiegelsee.schleuse: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   friedlich · spiegelsee.schleuse: beide sehen dieselben Abschnitte, Gesichter frei — [0,1,2,3,4]
+OK   friedlich · spiegelsee.waechter: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   friedlich · spiegelsee.waechter: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   friedlich · verschiedene Antworten: Die Szene bleibt stehen, beide erfahren es — ["Ihr seid euch noch nicht einig.","Ihr seid euch noch nicht einig."]
+OK   friedlich · spiegelsee.waechter: Entscheidung: gemeinsame falsche Antwort nennt einen Grund und hält die Szene an — Ihr seid euch noch nicht einig.
+OK   friedlich · spiegelsee.waechter: Entscheidung: gemeinsame richtige Antwort erledigt den Kapitelschritt — spiegelsee/waechter
+OK   friedlich · spiegelsee.waechter: beide sehen dieselben Abschnitte, Gesichter frei — [0,1,2,3,4,5]
+OK   friedlich · Der Wächter: beide sind zurück im Spiel
+OK   friedlich · Das Wasser fließt im Spiel dort, wo die Szene es zeigt — {"dry":[0,0],"wet":[[6,4],[6,4]]}
+OK   friedlich · Die Frage kam in der Szene, der Schritt ist damit erledigt — [0,1,2,3,4,5]
+OK   friedlich · Die Wasserform fehlt noch
+OK   friedlich · Vor der Gabe: keine weitere Szene — null
+OK   friedlich · spiegelsee.gabe: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   friedlich · spiegelsee.gabe: beide sehen dieselben Abschnitte, Gesichter frei — [0,1,2]
+OK   friedlich · Die Gabe: beide sind zurück im Spiel
+OK   friedlich · Beide tragen die Wasserform
+OK   friedlich · Jede Szene des Kapitels genau einmal gespielt — ["spiegelsee.ankunft:gespielt","spiegelsee.gabe:gespielt","spiegelsee.nachricht:gespielt","spiegelsee.schleuse:gespielt","spiegelsee.waechter:gespielt"]
+OK   friedlich · Am Ende tragen beide denselben Stand
+OK   mit Gefahren · spiegelsee.ankunft: beginnt von selbst auf beiden Geräten — nach 0.6 s
+OK   mit Gefahren · Ankunft: beide sind zurück im Spiel
+OK   mit Gefahren · spiegelsee.nachricht: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   mit Gefahren · spiegelsee.nachricht: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   mit Gefahren · spiegelsee.nachricht: beide sehen dieselben Abschnitte, Gesichter frei — [0,1,2,3,4,5]
+OK   mit Gefahren · Oles Nachricht: beide sind zurück im Spiel
+OK   mit Gefahren · Vor den Hebeln: keine weitere Szene — null
+OK   mit Gefahren · spiegelsee.schleuse: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   mit Gefahren · spiegelsee.schleuse: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   mit Gefahren · spiegelsee.schleuse: beide sehen dieselben Abschnitte, Gesichter frei — [0,1,2,3,4]
+OK   mit Gefahren · spiegelsee.waechter: beginnt von selbst auf beiden Geräten — nach 0.4 s
+OK   mit Gefahren · spiegelsee.waechter: Weiter: eine Zustimmung reicht nicht, Anzeige nennt die andere — Wartet auf Bo
+OK   mit Gefahren · spiegelsee.waechter: beide sehen dieselben Abschnitte, Gesichter frei — [0,1,2,6,7]
+OK   mit Gefahren · Der Wächter: beide sind zurück im Spiel
+OK   mit Gefahren · Das Wasser fließt im Spiel dort, wo die Szene es zeigt — {"dry":[0,0],"wet":[[6,4],[6,4]]}
+OK   mit Gefahren · Keine Frage, der Kampf steht noch aus — {"seen":[0,1,2,6,7],"story":{"done":["start","schleuse"],"step":"waechter"}}
+OK   mit Gefahren · Vor dem Kampf: keine weitere Szene — null
+OK   mit Gefahren · Zwei Schläge im Wechsel beenden den Kampf
+OK   mit Gefahren · Vor der Gabe: keine weitere Szene — null
+OK   mit Gefahren · spiegelsee.gabe: beginnt von selbst auf beiden Geräten — nach 0.5 s
+OK   mit Gefahren · spiegelsee.gabe: beide sehen dieselben Abschnitte, Gesichter frei — [0,1,2]
+OK   mit Gefahren · Die Gabe: beide sind zurück im Spiel
+OK   mit Gefahren · Beide tragen die Wasserform
+OK   mit Gefahren · Jede Szene des Kapitels genau einmal gespielt — ["spiegelsee.ankunft:gespielt","spiegelsee.gabe:gespielt","spiegelsee.nachricht:gespielt","spiegelsee.schleuse:gespielt","spiegelsee.waechter:gespielt"]
+OK   mit Gefahren · Am Ende tragen beide denselben Stand
+Konsole: nichts Unerwartetes
+== 52 bestanden, 0 fehlgeschlagen
+     Dauer 221 s
