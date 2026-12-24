@@ -8,7 +8,7 @@
 //   setRunning(boolean, { keep? })          Uhr und Eingabe anhalten bzw. fortsetzen (Pause bei Verbindungsverlust). keep: Musik spielt weiter
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
 //   resync()                                nach einem erneuten Abgleich: offene Bauwünsche verwerfen
-//   setSave(kind)                           Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error'
+//   setSave(kind, text?)                    Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error'
 //   notify(text)                            kurze Meldung im HUD
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
 //   audio({ sound?, music?, voice? }) → { sound, music, voice }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
@@ -1576,7 +1576,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       village?.changed();
       refreshPanel();
     },
-    setSave(kind) { if (!disposed) hud.setSave(kind); },
+    setSave(kind, text) { if (!disposed) hud.setSave(kind, text); },
     /** Lautstärke für Klang, Musik und Stimmen (0 bis 1), je Gerät gemerkt. Ohne Angabe: nur lesen. → { sound, music, voice } */
     audio(next) {
       if (next && !disposed) {

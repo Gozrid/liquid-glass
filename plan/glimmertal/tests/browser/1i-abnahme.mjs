@@ -10,12 +10,14 @@
 //   5 weiterbauen ohne Sichern, A hart schließen, B danach   6 Tag 2: B lädt ein, A tritt bei, alles ist da
 //   7 weiterbauen mit vertauschten Rollen, sichern, beenden  8 das Profil mit dem älteren Stand eröffnet
 //   9 auseinandergelaufene Stände und Wahl                   10 Datei: Export, Import im frischen Profil, kaputte Datei
-//   11 Welt löschen, Speicher nicht verfügbar
+//   11 Welt löschen, Speicher nicht verfügbar                12 Datenbank getrennt (1i-speicher.mjs)
+//   13 kein Platz mehr auf dem Gerät (1i-speicher.mjs)
 // ABN_BIS=<n> beendet den Lauf nach Teil n (zum Eingrenzen).
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, openProfile, launch, openContext, closeAll, desktop, storeInstall, closeApp, runDir, tally, sleep } from '../lib.mjs';
+import { trennung, platz, EXPECTED as STORAGE_EXPECTED } from './1i-speicher.mjs';
 
 await assertServer();
 const run = runDir('1i-abnahme');
@@ -690,8 +692,29 @@ try {
   expected.push([/^C: warning: \[glimmer\] Welt aus Datei/, 'kaputte Datei: die Sitzung meldet den abgelehnten Import als Warnung']);
   const noteSeen = await C.page.evaluate((w) => { const n = document.querySelector(`${w} .glim-start-note`).getBoundingClientRect(); const b = document.querySelector(`${w} .glim-start`).getBoundingClientRect(); return n.height > 0 && n.top >= b.top - 1 && n.bottom <= b.bottom + 1; }, WIN);
   t.check('die Meldung steht sichtbar im Fenster (ohne Rollen)', noteSeen);
-  t.check('C: eine kaputte Datei wird mit verständlicher Meldung abgelehnt, nichts ändert sich', bad.kind === 'error' && bad.note === 'Die Datei ist keine Glimmertal-Welt oder beschädigt.' && bad.rows === 0 && (bad.db.missing || bad.db.stores.worlds.count === 0), `„${bad.note}“`);
+  t.check('C: eine kaputte Datei wird mit verständlicher Meldung abgelehnt, nichts ändert sich', bad.kind === 'error' && bad.note === 'Die Datei ist unvollständig oder beschädigt. Lass sie dir noch einmal schicken.' && bad.rows === 0 && (bad.db.missing || bad.db.stores.worlds.count === 0), `„${bad.note}“`);
   await shot(C, '10-kaputte-datei-C');
+  // Dateien, die nicht kaputt sind: neuere Fassung, Unbekanntes, etwas ganz anderes (S8)
+  const NEWER = 'Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.';
+  const UNKNOWN = 'In dieser Welt steckt etwas, das deine Fassung nicht kennt. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal. Bewahre die Datei auf.';
+  const changed = (f) => { const doc = JSON.parse(text); f(doc); return JSON.stringify(doc); };
+  const files = [
+    ['höherer Inhaltsstand', changed((d) => { d.world.records.world.info.content = 99; }), NEWER],
+    ['unbekannter Generator', changed((d) => { d.world.generator = 99; }), NEWER],
+    ['neueres Weltformat', changed((d) => { d.format = 99; d.world.format = 99; }), NEWER],
+    ['unbekannter Block', changed((d) => { d.world.blockEdits[0].blockId = 'block.morgen'; }), UNKNOWN],
+    ['unbekannter Gegenstand', changed((d) => { Object.values(d.world.records.inventory)[0].items['item.morgen'] = 1; }), UNKNOWN],
+    ['Datei eines anderen Programms', '{"kein":"hof"}', 'Das ist keine Glimmertal-Welt. Ihr Name endet auf „.glimmertal.world“.'],
+    ['Welt mit unmöglichen Grenzen (S11)', changed((d) => { d.world.bounds = { min: [-100000, 0, -100000], max: [100000, 64, 100000] }; }), 'Die Datei ist keine Glimmertal-Welt oder beschädigt.'],
+    ['fehlendes Feld', changed((d) => { delete d.world.clock; }), 'Die Datei ist keine Glimmertal-Welt oder beschädigt.'],
+  ];
+  for (const [what, body, want] of files) {
+    await C.page.setInputFiles(`${WIN} [data-field="world-file"]`, { name: 'neu.glimmertal.world', mimeType: 'application/json', buffer: Buffer.from(body) });
+    await C.page.waitForFunction(([w, x]) => document.querySelector(`${w} .glim-start-note`)?.textContent === x, [WIN, want], { timeout: 8000 }).catch(() => {});
+    const note = await C.page.textContent(`${WIN} .glim-start-note`);
+    t.check(`C: ${what} nennt den passenden Rat, nichts wird geladen`, note === want && (await menuReady(C)).length === 0, `„${note}“`);
+    if (what === 'höherer Inhaltsstand') await shot(C, '10-neuere-fassung-C');
+  }
   await C.page.setInputFiles(`${WIN} [data-field="world-file"]`, { name: dl.suggestedFilename(), mimeType: 'application/json', buffer: Buffer.from(text) });
   await C.page.waitForSelector(rowSel(W.worldId), { timeout: 8000 }).catch(() => {});
   const rowsC = await menuReady(C);
@@ -755,6 +778,19 @@ try {
   keep(N);
   await N.close();
   await hN.close();
+  until_(11);
+
+  // ====================================================================
+  part(12, 'Der Browser trennt die Datenbank mitten in der Partie');
+  // ====================================================================
+  expected.push(...STORAGE_EXPECTED);
+  logs.push(...await trennung(H, t, run.dir));
+  until_(12);
+
+  // ====================================================================
+  part(13, 'Kein Platz mehr auf dem Gerät');
+  // ====================================================================
+  logs.push(...await platz(H, t, run.dir));
   metrics.db.final = { a: await dbInfo(A), b: await dbInfo(B) };
 } catch (err) {
   if (!(err instanceof Stop)) {

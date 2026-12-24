@@ -143,6 +143,7 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     if (!Array.isArray(list)) throw new TypeError('Delta: records muss eine Liste sein');
     for (const r of list) {
       if (typeof r?.collection !== 'string' || !r.collection || typeof r.id !== 'string') throw new TypeError('Datensatz ohne collection oder id');
+      if (r.collection in Object.prototype || r.id in Object.prototype) throw new TypeError(`Datensatz mit verbotenem Namen ${r.collection}/${r.id}`);
       if (r.value !== null && (typeof r.value !== 'object' || Array.isArray(r.value))) throw new TypeError(`Datensatz ${r.collection}/${r.id}: value muss Objekt oder null sein`);
       if (fromRule && SIM_ONLY.includes(r.collection)) throw new Error(`${r.collection} schreibt allein die Simulation, nie eine Regel`);
       if (r.collection === 'clock' && (r.id !== 'world' || !Number.isSafeInteger(r.value?.tick))) throw new Error('clock braucht id "world" und eine ganze tick-Zahl');
