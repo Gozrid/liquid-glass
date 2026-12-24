@@ -3,8 +3,8 @@
 //
 //   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8118 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/d2.mjs
 //
-// Gemessen: erste Eingabe und der Weg vom Hof in den Stollen (BILD-02). Zu jeder Bildlücke über 40 ms sagt der Profiler, wie lange der
-// Hauptfaden am Stück in audio/ oder core/forge.js rechnete. Mit D2_NUR_MESSEN=1 läuft nur dieser Teil, auch auf einem Stand vor D2.
+// Gemessen: erste Eingabe und der Weg vom Hof in den Stollen (BILD-02). Neben den Bildlücken über 40 ms sagt der Profiler, wie lange der
+// Hauptfaden am Stück in audio/ oder core/forge.js rechnete. Das Öffnen des Tongeräts (new AudioContext) zählt er getrennt. Mit D2_NUR_MESSEN=1 läuft nur dieser Teil, auch auf einem Stand vor D2.
 // Geprüft: Das Gastgerät bekommt keinen Worker und klingt trotzdem · Rundgang durch alle Orte und Jahreszeiten mit echtem Worker und
 // echten Puffern: Speicher, ausgelassene Töne · schneller Szenenwechsel · Stimme aus dem Worker.
 import fs from 'node:fs';
@@ -62,17 +62,20 @@ async function measure(p, fn) {
   const gaps = await p.page.evaluate(() => { window.__gap.on = false; return { list: window.__gap.list, frames: window.__gap.frames }; });
   await cdp.detach();
   const nodes = new Map(profile.nodes.map((n) => [n.id, n])), sound = new Map();
-  const mark = (n, inside) => { const mine = inside || /\/glimmer\/(audio|vendor)\/|\/core\/forge\.js/.test(n.callFrame.url); sound.set(n.id, mine); for (const c of n.children ?? []) mark(nodes.get(c), mine); };
+  // Das Anlegen des AudioContext öffnet das Tongerät und ist keine Tonberechnung: eigene Zahl
+  const opening = new Set();
+  const mark = (n, inside) => { if (n.callFrame.functionName === 'openContext') { const all = (x) => { opening.add(x.id); for (const c of x.children ?? []) all(nodes.get(c)); }; all(n); return; } const mine = inside || /\/glimmer\/(audio|vendor)\/|\/core\/forge\.js/.test(n.callFrame.url); sound.set(n.id, mine); for (const c of n.children ?? []) mark(nodes.get(c), mine); };
   mark(profile.nodes[0], false);
   const blocks = [];
-  let cur = 0;
+  let cur = 0, device = 0;
   profile.samples.forEach((id, i) => {
     const d = (profile.timeDeltas[i + 1] ?? 0) / 1000;
+    if (opening.has(id)) device += d;
     if (sound.get(id)) cur += d; else if (cur) { blocks.push(cur); cur = 0; }
   });
   if (cur) blocks.push(cur);
   const round = (x) => Math.round(x * 10) / 10;
-  return { bilder: gaps.frames, luecken: gaps.list, ton: { bloecke: blocks.filter((b) => b > 4).sort((a, b) => b - a).slice(0, 8).map(round), groesster: round(Math.max(0, ...blocks)), summe: round(blocks.reduce((a, b) => a + b, 0)) } };
+  return { bilder: gaps.frames, luecken: gaps.list, kontext: round(device), ton: { bloecke: blocks.filter((b) => b > 4).sort((a, b) => b - a).slice(0, 8).map(round), groesster: round(Math.max(0, ...blocks)), summe: round(blocks.reduce((a, b) => a + b, 0)) } };
 }
 
 const browser = await launch();
@@ -108,7 +111,7 @@ try {
   t.check('der Weg führt vom Stück des Hofs in das der Höhle', metrics.ton.music.scene?.place === 'hoehle', J(metrics.ton.music.scene));
   if (!ONLY) {
     // Lücken anderer Herkunft (Netze, Fremdlast) stehen im Bericht. Hier zählt, was der Ton selbst am Hauptfaden rechnet
-    t.check('erste Eingabe: kein Stück Tonberechnung über 50 ms im Hauptfaden', metrics.eingabe.ton.groesster < 50, `größtes ${metrics.eingabe.ton.groesster} ms, zusammen ${metrics.eingabe.ton.summe} ms`);
+    t.check('erste Eingabe: kein Stück Tonberechnung über 50 ms im Hauptfaden', metrics.eingabe.ton.groesster < 50, `größtes ${metrics.eingabe.ton.groesster} ms, zusammen ${metrics.eingabe.ton.summe} ms, dazu ${metrics.eingabe.kontext} ms für das Tongerät`);
     t.check('Weg in den Stollen: ebenso', metrics.stollen.ton.groesster < 50, `größtes ${metrics.stollen.ton.groesster} ms, zusammen ${metrics.stollen.ton.summe} ms`);
     const { tones, music, sounds } = metrics.ton;
     t.check('der Worker rechnet, der Hauptfaden keinen Musikton', tones.mode === 'worker' && tones.slices === 0 && tones.errors === 0, J(tones));
