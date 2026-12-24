@@ -261,7 +261,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
       bars: l.scene.bars !== false && ['spielt', 'laden', 'zu', 'dunkel'].includes(l.phase) && !(l.phase === 'zurueck'),
       black: Math.max(l.black, playing ? st?.fade.black ?? 0 : 0), white: playing ? st?.fade.white ?? 0 : 0, quiet: l.quiet,
       title: playing ? st?.title ?? null : null,
-      text: t && { ...t, ...(t.who ? links.face(t.who) : {}) },
+      text: t && { ...t, ...(t.who && !t.unseen ? links.face(t.who) : {}) },
       next: !beat || l.quiet || beat.choice ? null : beat.stop && agreed && !l.view ? 'wartet' : beat.stop ? 'weiter' : null,
       choice, skip: l.quiet || !playing ? null : { mine: !!mine?.skip.includes(links.actorId), theirs: !!mine?.skip.some((id) => id !== links.actorId) }, other,
     });

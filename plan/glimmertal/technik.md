@@ -1623,7 +1623,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `when` | Bedingung `{ peaceful?: true/false, done?: 'kapitel/schritt' oder Liste, open?: … }` | gilt immer |
 | `cast` | Beteiligte: `{ ich: { at, face, hidden, gesture, hold, free }, … }` | Pflicht |
 | `sky` | `{ hour }` Uhrzeit nur für die Szene | Uhr des Spiels |
-| `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }` | Wetter des Spiels |
+| `weather` | `'sun'`, `'rain'`, `'storm'`, `'snow'`, `'fog'` oder `{ kind, strength }`. Stärke 0 bis 1, Nebel bis 2: Dann stehen Figuren und Blöcke als dunkle Umrisse vor einer hellen Wand, auch Laternen werfen kaum noch Schein. | Wetter des Spiels |
 | `season` | Jahreszeit im Bild und in der Musik: `'spring'`, `'summer'`, `'autumn'`, `'winter'`. Für Szenen, die auch beim Wiedersehen in ihrer Jahreszeit spielen sollen. Zusammen mit `start` und `end: 'blende'` benutzen, sonst springt die Farbe von Gras und Laub. | Kalender des Spiels |
 | `music` | Stück, `'still'` oder `'ort'` | `'ort'` |
 | `blocks` | Blockgruppen `{ name: { at, cells: [[x, y, z]…], show, only } }`, siehe 17.6 | keine |
@@ -1644,6 +1644,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | --- | --- |
 | `camera` | eine Einstellung oder eine Liste (17.4). Fehlt sie, hält die letzte weiter. Der erste Abschnitt braucht eine. |
 | `say`, `text` | sprechende Person und Text. `text` ohne `say` ist Erzählung ohne Stimme und Porträt. |
+| `as` | zu `say`: Name im Textfeld für jemanden, den man noch nicht erkennt, zum Beispiel `as: 'Stimme im Nebel'`. Die Stimme bleibt die der Person, das Porträt entfällt. |
 | `move` | `{ person: stelle }` oder `{ to, via, speed, time, start, face, free, ease, near }`. `via` ist eine Liste von Stellen. `near` hält so viele Blöcke vor dem Ziel an. |
 | `show`, `hide` | auftreten `{ person: true / stelle / { at, start, face } }` und verschwinden `['person']` oder `{ person: sekunde }` |
 | `face` | sich zuwenden: `{ person: stelle }` oder `{ to, start, time }` |
@@ -1736,6 +1737,7 @@ Dazu bei jeder: `time`, `zoom` (Zahl oder `[von, bis]`), `shake` (Zahl oder `{ s
 | `schale` | dampfende Suppe, `mode: 'leer'` |
 | `blume` | Beet aus `count` Ringelblumen im Umkreis `radius`, `glow` 0 bis 2 |
 | `biene` | Schwarm mit `count` und `radius`, `mode: 'traube'` hängt als Klumpen |
+| `schatten` | verirrte Schatten, `count` bis 24, `radius`. `mode: 'leuchten'`: Einer nach dem anderen steigt als Licht auf |
 | `laterne` | `mode`: `stehend` (Vorgabe), `stange`, `haengend` (`at` ist der Haken), `glow` 0 (aus) bis 2 |
 | `korb` | `mode`: `aepfel` (Vorgabe), `kuerbis`, `korn`, `kohl`, `blumen`, `brot`, `leer` |
 | `girlande` | `at` ist die Mitte zwischen den Enden, `radius` die halbe Länge, `yaw: 0` verläuft von Westen nach Osten. `mode`: `wimpel` (Vorgabe), `blueten`, `laternen`, dazu `count` und `glow` |

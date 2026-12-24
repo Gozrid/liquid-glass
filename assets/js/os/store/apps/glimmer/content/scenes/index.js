@@ -29,6 +29,8 @@ export { default as kammgebirgeGatter } from './kammgebirge-gatter.js';
 export { default as kammgebirgeHerz } from './kammgebirge-herz.js';
 
 // F · Dämmermoor
+export { default as daemmermoorRufe } from './daemmermoor-rufe.js';
+export { default as daemmermoorHeimweg } from './daemmermoor-heimweg.js';
 
 // G · Finale
 export { default as finaleBallonfahrt } from './finale-ballonfahrt.js';

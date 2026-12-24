@@ -32,7 +32,7 @@ export const SHOTS = Object.freeze({
 const SHOT_COMMON = ['shot', 'time', 'zoom', 'shake', 'blend', 'free'];
 const SCENE_FIELDS = ['id', 'name', 'place', 'after', 'order', 'when', 'agree', 'bars', 'start', 'end', 'repeat', 'alone', 'swap', 'cast', 'sky', 'weather',
   'season', 'music', 'blocks', 'props', 'beats'];
-const BEAT_FIELDS = ['when', 'time', 'camera', 'say', 'text', 'move', 'show', 'hide', 'face', 'gesture', 'hold', 'sound', 'music', 'sky', 'weather',
+const BEAT_FIELDS = ['when', 'time', 'camera', 'say', 'as', 'text', 'move', 'show', 'hide', 'face', 'gesture', 'hold', 'sound', 'music', 'sky', 'weather',
   'fade', 'title', 'build', 'props', 'light', 'thread', 'beacon', 'particles', 'choice'];
 const AFTER = ['chapter', 'step', 'world', 'region', 'scene', 'festival', 'side', 'hug'];
 const WEATHERS = ['sun', 'rain', 'storm', 'snow', 'fog'];
@@ -152,7 +152,7 @@ export function validateScene(scene, refs = {}) {
   };
   const music = (v, path) => { if (v !== undefined && v !== 'still' && v !== 'ort' && !known(refs.music, v)) bad(path, 'unknown_music', `Stück „${v}“ gibt es nicht (dazu: still, ort)`); };
   const sky = (v, path) => { if (v === undefined || v === null) return; if (!isObj(v)) { bad(path, 'bad_sky', '{ hour } erwartet'); return; } fields(v, ['hour', 'time'], path); if (!isNum(v.hour) || v.hour < 0 || v.hour > 48) bad(`${path}.hour`, 'bad_number', 'Uhrzeit von 0 bis 24 (bis 48 für eine Fahrt über Mitternacht)'); seconds(v.time, `${path}.time`); };
-  const weather = (v, path) => { if (v === undefined || v === null) return; const kind = typeof v === 'string' ? v : v?.kind; if (!WEATHERS.includes(kind)) bad(path, 'bad_weather', `Wetter ist eines von ${WEATHERS.join(', ')}`); if (isObj(v)) { fields(v, ['kind', 'strength', 'time'], path); number(v.strength, `${path}.strength`, 0, 1); seconds(v.time, `${path}.time`); } };
+  const weather = (v, path) => { if (v === undefined || v === null) return; const kind = typeof v === 'string' ? v : v?.kind; if (!WEATHERS.includes(kind)) bad(path, 'bad_weather', `Wetter ist eines von ${WEATHERS.join(', ')}`); if (isObj(v)) { fields(v, ['kind', 'strength', 'time'], path); number(v.strength, `${path}.strength`, 0, kind === 'fog' ? 2 : 1); seconds(v.time, `${path}.time`); } };
   const cells = (v, path) => { if (!Array.isArray(v) || !v.length || v.length > 4096 || !v.every((c) => isVec(c) || (Array.isArray(c) && c.length === 4 && isVec(c.slice(0, 3)) && typeof c[3] === 'string'))) bad(path, 'bad_cells', 'Liste von [x, y, z] relativ zum Anker, wahlweise [x, y, z, Block]'); else for (const c of v) if (c[3] !== undefined && !known(refs.blocks, c[3])) { bad(path, 'unknown_block', `Block „${c[3]}“ gibt es nicht`); break; } };
   const when = (v, path) => {
     if (v === undefined) return;
@@ -260,6 +260,7 @@ export function validateScene(scene, refs = {}) {
       }
     }
     if (b.say !== undefined) { if (b.text === undefined) bad(`${p}.text`, 'bad_text', 'say ohne text'); figure(b.say, `${p}.say`); }
+    if (b.as !== undefined) { if (b.say === undefined) bad(`${p}.as`, 'bad_text', 'as ohne say'); name(b.as, `${p}.as`); }
     if (b.move !== undefined) for (const [id, v] of figures(b.move, `${p}.move`)) {
       const q = `${p}.move.${id}`, o = isObj(v) ? v : { to: v };
       if (isObj(v)) fields(v, ['to', 'via', 'speed', 'time', 'start', 'face', 'free', 'ease', 'near'], q);

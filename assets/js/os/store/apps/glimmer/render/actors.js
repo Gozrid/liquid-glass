@@ -2401,7 +2401,7 @@ export function createBoxLayer(gl) {
         // 7K: Licht an der Körpermitte (Schweber höher); Leuchtteile halten Wesen auch in dunkler Nacht sichtbar
         sort(propParts(prop, { time: now, eye: frame.eye }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.5 + (Number(prop.lift) || 0)), Math.floor(p[2])));
       } else if (sceneProp(prop.kind)) {
-        sort(sceneParts(prop, { time: now }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.6), Math.floor(p[2])));
+        sort(sceneParts(prop, { time: now, eye: frame.eye }), raw(Math.floor(p[0]), Math.floor(p[1] + 0.6), Math.floor(p[2])));
       }
     }
     for (const k of herd.keys()) if (!taken.has(k)) herd.delete(k);
