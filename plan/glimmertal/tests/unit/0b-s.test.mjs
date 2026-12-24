@@ -302,6 +302,18 @@ test('Gast spielt alle Deltas ein und liefert denselben readState; doppeltes Del
   assert.throws(() => guest.sim.applyDelta({ ...skip, worldId: 'fremd' }), /Welt/);
 });
 
+test('Gast: ein Delta mit einem Namen aus Object.prototype wirkt nicht und verändert die Seite nicht (S11)', () => {
+  const { sim, world } = setup();
+  const before = sim.readState();
+  for (const [collection, id] of [['__proto__', 'verseucht'], ['mark', '__proto__'], ['constructor', 'x']]) {
+    const delta = JSON.parse(JSON.stringify({ worldId: before.worldId, prevRev: before.rev, rev: before.rev + 1, cause: 'sim.flush', blocks: [], records: [{ collection, id, value: { a: 1 } }] }));
+    assert.throws(() => sim.applyDelta(delta), /verbotene/, `${collection}/${id}`);
+    assert.equal({}.verseucht, undefined);
+  }
+  assert.deepEqual(sim.readState(), before);
+  assert.equal(world.calls.length, 0);
+});
+
 test('readState: unabhängige Kopie, Schlüssel sortiert, blockEdits wie world.edits()', () => {
   const { sim, world } = setup();
   sim.submitAction(act('a', 1, 'block.set', { pos: [16, 1, 0], blockId: 'block.plank' }));
