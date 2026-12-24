@@ -21,7 +21,7 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 | **G · Finale** | sechs Szenen | B | fertig · 24.12.2026 · 56fdd8d3 |
 | **H · Feste** | vier Szenen | B | fertig · 23.12.2026 · c147d106 |
 | **I · Nebengeschichten** | zwölf Szenen | B | fertig · 24.12.2026 · 19dafa03 |
-| **J · Gesamtabnahme** | ein ganzer Durchlauf zu zweit | C bis I | offen |
+| **J · Gesamtabnahme** | ein ganzer Durchlauf zu zweit | C bis I | lokal fertig, echte Geräte offen · 24.12.2026 · 188f47a6 |
 
 Gebaut wird in dieser Reihenfolge, also entlang der Geschichte. Nach B können C bis I auch gleichzeitig entstehen, weil jede Szene eine eigene Datei ist.
 
@@ -278,13 +278,13 @@ Je der letzte Schritt der Geschichte:
 
 ## J · Gesamtabnahme
 
-- [ ] Ganzer Durchlauf zu zweit vom Absturz bis zur letzten Nebengeschichte, alle Szenen an ihrer Stelle
-- [ ] Derselbe Lauf mit friedlicher Spielweise für die Wächter
-- [ ] Mindestens zwei Gastgeberwechsel und zwei Unterbrechungen, davon eine mitten in einer Szene
-- [ ] Alte Welt aus Fassung 1.0 fortsetzen
-- [ ] Alle Szenen im Tagebuch wiedersehen
+- [x] Ganzer Durchlauf zu zweit vom Absturz bis zur letzten Nebengeschichte, alle Szenen an ihrer Stelle · 24.12.2026 · 188f47a6
+- [x] Derselbe Lauf mit friedlicher Spielweise für die Wächter · 24.12.2026 · 188f47a6
+- [x] Mindestens zwei Gastgeberwechsel und zwei Unterbrechungen, davon eine mitten in einer Szene · 24.12.2026 · 188f47a6
+- [x] Alte Welt aus Fassung 1.0 fortsetzen · 24.12.2026 · 188f47a6
+- [x] Alle Szenen im Tagebuch wiedersehen · 24.12.2026 · 188f47a6
 - [ ] Auf den beiden echten Geräten ansehen und anhören
-- [ ] README, Hauptplan und Store-Katalog aktualisiert
+- [x] README, Hauptplan und Store-Katalog aktualisiert · 24.12.2026 · 188f47a6
 
 ---
 
