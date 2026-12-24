@@ -101,7 +101,14 @@ try {
         await H.dbg(A, (d, id) => d.startScene(id), id);
         const again = await H.both(pair, (p) => H.plays(p, id));
         if (check('beginnt ein zweites Mal für das Überspringen', again.every(Boolean))) {
-          if (scene.agree === false) { await H.until(B, (d) => d.film().live?.t >= 2.1); await B.page.locator('.glim-scene').click({ position: { x: 40, y: 60 } }); } else {
+          if (scene.agree === false) {
+            await H.until(B, (d) => d.film().live?.t >= 0.4);
+            await B.page.keyboard.press('Space');            // wer springend ankommt, drückt noch die Leertaste
+            await sleep(400);
+            const early = await H.film(B);
+            check('zu früh getippt läuft sie weiter', early.live?.id === id && early.live.t < 2 && early.live.phase === 'spielt', JSON.stringify([early.live?.t, early.live?.phase]));
+            await H.until(B, (d) => d.film().live?.t >= 2.1); await B.page.locator('.glim-scene').click({ position: { x: 40, y: 60 } });
+          } else {
             await H.skip(A);
             const asked = await H.until(B, () => { const x = document.querySelector('.glim-scene-row p')?.textContent; return /überspringen/.test(x) ? x : null; }, null, 4000);
             check('Überspringen: eine Stimme reicht nicht, die andere erfährt davon', !!asked && !!(await H.film(A)).main, asked ?? '');
