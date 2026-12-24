@@ -123,7 +123,7 @@ export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, gue
   const settle = guest ? 260 : 90;
   try {
     for (;;) {
-      const now = await dbg(p, (d) => ({ pos: d.me().pos, scenes: window.__lotse?.scenes.length ?? 0 }));
+      const now = await dbg(p, (d) => ({ pos: d.me().pos, scenes: window.__lotse?.scenes.length ?? 0, live: !!d.film?.().live }));
       pos = now.pos;
       if (before && now.scenes !== before.scenes && Math.hypot(pos[0] - before.pos[0], pos[2] - before.pos[2]) > 2.2) return { ok: false, moved: true, pos, ms: Date.now() - t0, jumps };
       before = now;
@@ -131,6 +131,12 @@ export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, gue
       const dz = to[2] - pos[2];
       const dist = Math.hypot(dx, dz);
       if (dist < tol) break;
+      if (now.live) {                             // Hände von den Tasten, bis sie vorbei ist: Die Leertaste würde eine Ankunft beenden
+        if (down) { await page.keyboard.up('KeyW'); down = false; }
+        if (!await until(p, (d) => !d.film().live && !d.film().main, null, 40000)) return { ok: false, pos, ms: Date.now() - t0, jumps };
+        bestAt = Date.now();
+        continue;
+      }
       if (Date.now() - t0 > timeout) return { ok: false, pos, ms: Date.now() - t0, jumps };
       await dbg(p, (d, [y, pp]) => d.look(y, pp), [Math.atan2(-dx, -dz), pitch]);
       if (dist < best - 0.1) { best = dist; bestAt = Date.now(); }
@@ -153,11 +159,7 @@ export async function walkTo(p, to, { tol = 0.3, timeout = 25000, pitch = 0, gue
         if (how !== 'weiter') { await page.keyboard.up('KeyW'); down = false; }
         if (how === 'nah') await sleep(settle);
         stuck = how === 'fest';
-        if (how === 'szene') {                    // Hände von den Tasten, bis sie vorbei ist: Die Leertaste würde eine Ankunft beenden
-          if (!await until(p, (d) => !d.film().live && !d.film().main, null, 40000)) return { ok: false, pos, ms: Date.now() - t0, jumps };
-          bestAt = Date.now();
-          continue;
-        }
+        if (how === 'szene') continue;
         if (how === 'versetzt') return { ok: false, moved: true, pos: await dbg(p, (d) => d.me().pos), ms: Date.now() - t0, jumps };
       } else {
         if (down) { await page.keyboard.up('KeyW'); down = false; await sleep(settle); continue; }
