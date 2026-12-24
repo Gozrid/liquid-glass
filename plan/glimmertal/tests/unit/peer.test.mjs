@@ -99,3 +99,18 @@ test('offene Verbindung: „failed“ beendet sie weiterhin', async () => {
   last.go('failed');
   assert.deepEqual(states, ['joining', 'connecting', 'open', 'closed']);
 });
+
+test('Weg ins Internet: gemeldet mit STUN-Dienst, ohne iceServers nie', async () => {
+  const home = [WAYS[0]];
+  for (const [iceServers, ways, want] of [[[], home, null], [[{ urls: 'stun:x' }], home, 'local'], [[{ urls: 'stun:x' }], WAYS, 'internet']]) {
+    own = ways;
+    const host = createPeer({ iceServers });
+    await host.createInvite();
+    const guest = createPeer({ iceServers });
+    await guest.join(await invite());
+    assert.deepEqual([host.info.reach, guest.info.reach], [want, want], `${iceServers.length} Dienste, ${ways.length} Wege`);
+    host.close(); guest.close();
+    assert.equal(host.info.reach, null);
+  }
+  own = WAYS;
+});

@@ -8,8 +8,9 @@
 //   peer.close()                                          räumt alles ab, auch mehrfach; danach ist ein neuer Versuch möglich
 //   peer.state                                            idle · inviting · joining · connecting · open · closed · failed
 // Zusätze (im Übergabebericht genannt):
-//   peer.info → { state, role, id, code, until, step, failure }  laufender Versuch – eine neu aufgebaute Lobby zeigt damit den noch
-//                                                          gültigen Code. until = Ablauf des eigenen Codes (Date.now()) oder null
+//   peer.info → { state, role, id, code, until, reach, step, failure }  laufender Versuch – eine neu aufgebaute Lobby zeigt damit den noch
+//                                                          gültigen Code. until = Ablauf des eigenen Codes (Date.now()) oder null,
+//                                                          reach = 'internet' | 'local' (nur im selben Netz) | null (ohne iceServers)
 //   peer.failure → { step, code, message } oder null       erreichter Schritt beim letzten Scheitern
 //   peer.watch(fn) → unwatch                               fn(state, info) wie onState, für die Lobby
 //   peer.drain(channel = 'reliable') → Promise             erfüllt, wenn der Rückstau des Kanals abgebaut ist
@@ -61,6 +62,15 @@ const gathered = (pc, ms) => new Promise((resolve) => {
   pc.addEventListener('icegatheringstatechange', check);
 });
 const hasWay = (pc) => /^a=candidate:/m.test(pc.localDescription?.sdp || '');
+/** IPv4-Bereiche, die nur im eigenen Netz, im Netz des Anbieters oder in einem VPN gelten. */
+const INNER = /^(?:0|10|127|169\.254|172\.(?:1[6-9]|2\d|3[01])|192\.168|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])|198\.1[89])\./;
+/** Führt ein Weg im eigenen Code ins Internet? Entweder hat der STUN-Dienst einen gemeldet, oder das Gerät hat selbst eine öffentliche Adresse. */
+export function hasWayOut(pc) {
+  return (pc.localDescription?.sdp || '').split(/\r?\n/).filter((l) => l.startsWith('a=candidate:')).some((l) => {
+    const f = l.split(' ');
+    return f[7] === 'srflx' || f[7] === 'relay' || /^[23][0-9a-f]{3}:/i.test(f[4]) || (/^\d+\.\d+\.\d+\.\d+$/.test(f[4]) && !INNER.test(f[4]));
+  });
+}
 
 export function createPeer({ iceServers = [], onMessage = null, onState = null, timeouts = {} } = {}) {
   const T = { ...TIMEOUTS, ...timeouts };
@@ -148,7 +158,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
     if (typeof RTCPeerConnection !== 'function') throw netError('no_webrtc', PEER_MESSAGES.noWebrtc);
     if (a) { const old = a; a = null; teardown(old); for (const w of old.waiters.splice(0)) w.rej(netError('aborted', PEER_MESSAGES.aborted)); }
     const pc = new RTCPeerConnection({ iceServers });
-    const at = { role, pc, id: null, code: '', step: 'offer', ch: {}, timers: {}, waiters: [], drainers: [], queue: [], answered: false, until: null };
+    const at = { role, pc, id: null, code: '', step: 'offer', ch: {}, timers: {}, waiters: [], drainers: [], queue: [], answered: false, until: null, reach: null };
     // Beide Seiten legen dieselben Kanäle fest an (negotiated) – kein Warten auf ondatachannel.
     const specs = [['reliable', { negotiated: true, id: 0, ordered: true }], ['fast', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }]];
     for (const [name, init] of specs) {
@@ -200,6 +210,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
       await gathered(at.pc, T.gather);
       alive(at);
       if (!hasWay(at.pc)) throw netError('no_route', PEER_MESSAGES.noRoute);
+      at.reach = !iceServers.length ? null : hasWayOut(at.pc) ? 'internet' : 'local';
       const code = await encodeCode({ kind: 'invite', id: at.id, sdp: at.pc.localDescription.sdp });
       alive(at);
       at.code = code;
@@ -227,6 +238,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
       await gathered(at.pc, T.gather);
       alive(at);
       if (!hasWay(at.pc)) throw netError('no_route', PEER_MESSAGES.noRoute);
+      at.reach = !iceServers.length ? null : hasWayOut(at.pc) ? 'internet' : 'local';
       const answer = await encodeCode({ kind: 'answer', id: inv.id, sdp: at.pc.localDescription.sdp });
       alive(at);
       at.code = answer;
@@ -303,7 +315,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
     createInvite, join, acceptAnswer, send, close, drain,
     get state() { return state; },
     get failure() { return failure; },
-    get info() { return { state, role: a?.role ?? null, id: a?.id ?? null, code: a?.code ?? '', until: a?.until ?? null, step: a?.step ?? null, failure }; },
+    get info() { return { state, role: a?.role ?? null, id: a?.id ?? null, code: a?.code ?? '', until: a?.until ?? null, reach: a?.reach ?? null, step: a?.step ?? null, failure }; },
     watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
   };
 }
