@@ -46,7 +46,7 @@ export default {
     // Über den Wolken: die Inseln
     { camera: { shot: 'fahrt', from: auf(OBEN, -9, 3, 11), to: auf(OBEN, -5, 3.4, 9), look: auf(OBEN, 1, 2.6, 0), lookTo: ['herz', [-8, 1, 6]], time: 6.5 }, props: { ballon: { at: auf(OBEN, 0, -5, 0), to: OBEN, time: 5, ease: 'aus' } }, fade: { to: 'weiss', time: 0.8 },
       face: { ich: 'herz', du: 'herz' }, particles: wolken(['korb-inseln', [14, -13, 0]], 110, 44, 4.6) },
-    { text: 'Über den Wolken steht die Krone des Leuchtbaums. Sie schläft.', camera: { shot: 'fahrt', from: ['herz', [-17, -1, 19]], to: ['herz', [-13, 0, 15]], look: ['herz', [0, -1.2, 0]], time: 5 }, particles: wolken(['herz', [0, -21, 0]], 90, 40, 4.6) },
+    { text: 'Über den Wolken steht die Krone des Leuchtbaums. Sie schläft.', camera: { shot: 'fahrt', from: ['herz', [-17, -1, 19]], to: ['herz', [-13, 0, 15]], look: ['herz', [0, 0.2, 0]], time: 5 }, particles: wolken(['herz', [0, -21, 0]], 90, 40, 4.6) },
     // Landung im Korb der Former
     { camera: { shot: 'fest', at: ['korb-inseln', [-10.5, 4.4, 1.5]], look: ['ich', [0, 2.4, 0]], free: true, time: 4.2 }, props: { ballon: { at: ['korb-inseln', [-2, 8, 7]], to: LANDUNG, time: 3.6, ease: 'aus' } }, particles: [wolken(['korb-inseln', [14, -13, -10]], 80, 44, 4.6), { kind: 'staub', at: LANDUNG, radius: 2, count: 24, start: 3.2, time: 1 }],
       sound: { name: 'block.set', start: 3.4 } },
