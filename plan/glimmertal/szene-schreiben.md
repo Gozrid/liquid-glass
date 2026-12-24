@@ -1,6 +1,6 @@
 # Eine Szene schreiben
 
-Kurze Anleitung für eine neue Cutscene in Glimmertal. Alle Felder stehen im [Vertrag, Abschnitt 17](technik.md#17--cutscenes-23122026), was erzählt wird, im [Cutscene-Plan](cutscenes.md).
+Kurze Anleitung für eine neue Cutscene in Glimmertal. Alle Felder stehen im [Vertrag, Abschnitt 17](technik.md#17--cutscenes-23122026), was erzählt wird, im [Cutscene-Plan](cutscenes.md). Wie Szenen aussehen, klingen und sprechen, legt der [Szenen-Stil](szenen-stil.md) fest: vor dem Schreiben lesen.
 
 ## In fünf Schritten
 
