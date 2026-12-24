@@ -1,0 +1,8 @@
+hin 1 ms ± 2, Verlust 0 %: Abweichung Median 0.000, 95 % 0.00, höchstens 0.00 Blöcke; harte Sprünge 0 in 300 s; 1 s nach dem Anhalten höchstens 0.000 daneben
+hin 1 ms ± 2, Verlust 0 %: Abweichung Median 0.000, 95 % 0.00, höchstens 0.00 Blöcke; harte Sprünge 0 in 300 s; 1 s nach dem Anhalten höchstens 0.000 daneben
+hin 20 ms ± 10, Verlust 0 %: Abweichung Median 0.000, 95 % 0.00, höchstens 0.38 Blöcke; harte Sprünge 0 in 300 s; 1 s nach dem Anhalten höchstens 0.000 daneben
+hin 20 ms ± 10, Verlust 0 %: Abweichung Median 0.000, 95 % 0.00, höchstens 0.00 Blöcke; harte Sprünge 0 in 300 s; 1 s nach dem Anhalten höchstens 0.000 daneben
+hin 50 ms ± 30, Verlust 1 %: Abweichung Median 0.056, 95 % 0.31, höchstens 1.57 Blöcke; harte Sprünge 2 in 300 s; 1 s nach dem Anhalten höchstens 0.003 daneben
+hin 50 ms ± 30, Verlust 1 %: Abweichung Median 0.063, 95 % 0.29, höchstens 1.51 Blöcke; harte Sprünge 1 in 300 s; 1 s nach dem Anhalten höchstens 0.007 daneben
+hin 100 ms ± 60, Verlust 3 %: Abweichung Median 0.060, 95 % 0.47, höchstens 1.47 Blöcke; harte Sprünge 0 in 300 s; 1 s nach dem Anhalten höchstens 0.007 daneben
+hin 100 ms ± 60, Verlust 3 %: Abweichung Median 0.072, 95 % 0.39, höchstens 1.72 Blöcke; harte Sprünge 3 in 300 s; 1 s nach dem Anhalten höchstens 0.017 daneben

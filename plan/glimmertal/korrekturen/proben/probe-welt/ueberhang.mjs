@@ -1,0 +1,4 @@
+// Überhang über Spiegelsee und Kammgebirge: Höhe des Geländes, Wirkung einer höheren Luftbox, Generator 1 und 2
+const R = new URL('../../../../../', import.meta.url).pathname; const { build, at, SEEDS, places } = await import(R + 'plan/glimmertal/berichte/review/2026-12-22/welt/basis.mjs'); const { valleyHeight, terrainHeight } = await import(R + 'assets/js/os/store/apps/glimmer/world/terrain.js');
+const box = { spiegelsee: [-12, 32, 12, 60, 27], kammgebirge: [13, 32, 38, 59, 36] };
+for (const g of [1, 2]) for (const [k, [x0, z0, x1, z1, top]] of Object.entries(box)) { let n = 0, max = 0, seeds = [], stufe = []; for (const s of SEEDS(400)) { let h = 0, c = 0; for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const y = terrainHeight({ seed: s, generator: g }, x, z); h = Math.max(h, y); if (y > top) c++; } if (c) { n++; seeds.push([s, c]); } max = Math.max(max, h); } console.log('Generator', g, k, n, 'von 400 Welten, höchstes Gelände', max); }

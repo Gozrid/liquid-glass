@@ -1,0 +1,9 @@
+chromium 159.0.8154.6 einloesen ENTWURF Router halten 30 s
+   2 s: verbunden, 0.1 s nach dem Einlösen | Gastgeberin 0.1:inviting 2.3:connecting 2.4:open | Gast 0.0:joining 2.2:connecting 2.2:open
+  20 s: verbunden, 0.1 s nach dem Einlösen | Gastgeberin 0.0:inviting 20.3:connecting 20.3:open | Gast 0.0:joining 20.2:connecting 20.2:open
+  60 s: verbunden, 0.1 s nach dem Einlösen | Gastgeberin 0.0:inviting 60.3:connecting 60.3:open | Gast 0.0:joining 60.2:connecting 60.2:open
+ 120 s: verbunden, 0.1 s nach dem Einlösen | Gastgeberin 0.0:inviting 120.3:connecting 120.3:open | Gast 0.0:joining 120.2:connecting 120.2:open
+ 300 s: verbunden, 0.1 s nach dem Einlösen | Gastgeberin 0.0:inviting 300.3:connecting 300.3:open | Gast 0.0:joining 300.2:connecting 300.2:open
+chromium 159.0.8154.6 schlaf ENTWURF Router halten 30 s
+  30 s: verbunden, 0.1 s nach dem Einlösen | Gastgeberin 0.1:inviting 33.3:connecting 33.4:open | Gast 0.0:joining 33.2:connecting 33.2:open
+  90 s: verbunden, 0.1 s nach dem Einlösen | Gastgeberin 0.0:inviting 93.3:connecting 93.3:open | Gast 0.0:joining 93.2:connecting 93.2:open

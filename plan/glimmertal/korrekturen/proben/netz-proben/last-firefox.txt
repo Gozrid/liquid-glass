@@ -1,0 +1,3 @@
+firefox 159.0 einloesen ENTWURF Router halten 30 s
+  10 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.0:inviting 10.0:connecting 10.1:open | Gast 0.0:joining 10.0:connecting 10.0:open
+ 240 s: verbunden, 0.0 s nach dem Einlösen | Gastgeberin 0.0:inviting 240.0:connecting 240.0:open | Gast 0.0:joining 240.0:connecting 240.0:open

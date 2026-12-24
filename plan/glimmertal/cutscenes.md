@@ -12,15 +12,15 @@ grep -c '^ *- \[x\]' plan/glimmertal/cutscenes.md; grep -c '^ *- \[ \]' plan/gli
 
 | Stufe | Inhalt | Braucht | Stand |
 |---|---|---|---|
-| **A · System** | A1 bis A9: alles, was Szenen brauchen | – | offen |
-| **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | offen |
-| **C · Altwald** | vier Szenen | B | offen |
-| **D · Spiegelsee** | drei Szenen | B | offen |
-| **E · Kammgebirge** | drei Szenen | B | offen |
-| **F · Dämmermoor** | zwei Szenen | B | offen |
-| **G · Finale** | sechs Szenen | B | offen |
-| **H · Feste** | vier Szenen | B | offen |
-| **I · Nebengeschichten** | zwölf Szenen | B | offen |
+| **A · System** | A1 bis A9: alles, was Szenen brauchen | – | fertig · 23.12.2026 · c338e27 |
+| **B · Vorlagen und Prolog** | Gabe, neues Gebiet, Umarmung, vier Prologszenen | A | fertig · 23.12.2026 · 10d89179 |
+| **C · Altwald** | vier Szenen | B | fertig · 24.12.2026 · babc8304 |
+| **D · Spiegelsee** | drei Szenen | B | fertig · 24.12.2026 · 03eafb2f |
+| **E · Kammgebirge** | drei Szenen | B | fertig · 23.12.2026 · 88aab78d |
+| **F · Dämmermoor** | zwei Szenen | B | fertig · 24.12.2026 · 80db2ab5 |
+| **G · Finale** | sechs Szenen | B | fertig · 24.12.2026 · 56fdd8d3 |
+| **H · Feste** | vier Szenen | B | fertig · 23.12.2026 · c147d106 |
+| **I · Nebengeschichten** | zwölf Szenen | B | fertig · 24.12.2026 · 19dafa03 |
 | **J · Gesamtabnahme** | ein ganzer Durchlauf zu zweit | C bis I | offen |
 
 Gebaut wird in dieser Reihenfolge, also entlang der Geschichte. Nach B können C bis I auch gleichzeitig entstehen, weil jede Szene eine eigene Datei ist.
@@ -63,27 +63,27 @@ Ein Abschnitt (`beat`) endet, wenn alles darin fertig ist. Mit Text geht es weit
 
 Dateien: `scene/format.js`, `scene/timeline.js` · rein, ohne Browser prüfbar
 
-- [ ] Vertrag als Abschnitt 17 in `technik.md`: Format, Datensätze, Aktionen, Schnittstellen der Module
-- [ ] Szene prüfen: unbekannte Felder, Anker, Personen, Gesten, Klänge und zu lange Texte melden Stelle und Grund, wie bei `validateChapter`
-- [ ] `sceneAt`: Zustand zu jedem Zeitpunkt, vor- und rückwärts gleich
-- [ ] Weiche Übergänge (gleichmäßig, sanft an, sanft aus, sanft beides) und gleichzeitige Spuren in einem Abschnitt
-- [ ] Vorlagen: Eine Szene nimmt Werte entgegen, etwa welche Gabe oder welches Gebiet
-- [ ] Texte mit Anrede wie im Dorf (`addressText`), also mit den Namen beider Spielerinnen
+- [x] Vertrag als Abschnitt 17 in `technik.md`: Format, Datensätze, Aktionen, Schnittstellen der Module · 23.12.2026 · c338e27
+- [x] Szene prüfen: unbekannte Felder, Anker, Personen, Gesten, Klänge und zu lange Texte melden Stelle und Grund, wie bei `validateChapter` · 23.12.2026 · c338e27
+- [x] `sceneAt`: Zustand zu jedem Zeitpunkt, vor- und rückwärts gleich · 23.12.2026 · c338e27
+- [x] Weiche Übergänge (gleichmäßig, sanft an, sanft aus, sanft beides) und gleichzeitige Spuren in einem Abschnitt · 23.12.2026 · c338e27
+- [x] Vorlagen: Eine Szene nimmt Werte entgegen, etwa welche Gabe oder welches Gebiet · 23.12.2026 · c338e27
+- [x] Texte mit Anrede wie im Dorf (`addressText`), also mit den Namen beider Spielerinnen · 23.12.2026 · c338e27
 
 ## A2 · Kamera
 
 Dateien: `scene/shots.js` (rein), dazu `stage.js` und `render/camera.js`
 
-- [ ] `stage.js` nimmt eine fertige Kamera an (Auge, Blickrichtung, Bildwinkel). Der Renderer kann das schon.
-- [ ] Einstellungen: **fest**, **Fahrt**, **folgen**, **umkreisen**
-- [ ] Gesprächseinstellungen: **nah**, **über die Schulter**, **alle im Bild**. Abstand und Winkel ergeben sich aus den Figuren.
-- [ ] Zoom über den Bildwinkel, Wackeln, harter Schnitt und weicher Übergang
-- [ ] Blick auf Figur, Anker, Punkt oder die Mitte mehrerer Figuren
-- [ ] Freie Sicht: Verdeckt ein Block das Motiv, rückt die Kamera heran, wechselt die Seite oder steigt höher. Sie steckt nie in einem Block.
-- [ ] Hochformat und Querformat: Das Motiv bleibt auf Handy, Tablet und Computer im Bild
-- [ ] Umgebung vorab laden: Vor einem Schnitt an einen anderen Ort lädt die Fläche dessen Teilstücke, bis dahin bleibt die Blende zu
-- [ ] Ruckfreie Übergabe von der Spielkamera zur Szene und zurück
-- [ ] Weniger Bewegung (`prefers-reduced-motion`): kein Wackeln, Blenden statt schneller Fahrten
+- [x] `stage.js` nimmt eine fertige Kamera an (Auge, Blickrichtung, Bildwinkel). Der Renderer kann das schon. · 23.12.2026 · c338e27
+- [x] Einstellungen: **fest**, **Fahrt**, **folgen**, **umkreisen** · 23.12.2026 · c338e27
+- [x] Gesprächseinstellungen: **nah**, **über die Schulter**, **alle im Bild**. Abstand und Winkel ergeben sich aus den Figuren. · 23.12.2026 · c338e27
+- [x] Zoom über den Bildwinkel, Wackeln, harter Schnitt und weicher Übergang · 23.12.2026 · c338e27
+- [x] Blick auf Figur, Anker, Punkt oder die Mitte mehrerer Figuren · 23.12.2026 · c338e27
+- [x] Freie Sicht: Verdeckt ein Block das Motiv, rückt die Kamera heran, wechselt die Seite oder steigt höher. Sie steckt nie in einem Block. · 23.12.2026 · c338e27
+- [x] Hochformat und Querformat: Das Motiv bleibt auf Handy, Tablet und Computer im Bild · 23.12.2026 · c338e27
+- [x] Umgebung vorab laden: Vor einem Schnitt an einen anderen Ort lädt die Fläche dessen Teilstücke, bis dahin bleibt die Blende zu · 23.12.2026 · c338e27
+- [x] Ruckfreie Übergabe von der Spielkamera zur Szene und zurück · 23.12.2026 · c338e27
+- [x] Weniger Bewegung (`prefers-reduced-motion`): kein Wackeln, Blenden statt schneller Fahrten · 23.12.2026 · c338e27
 
 ## A3 · Stimmen und Klang
 
@@ -91,86 +91,86 @@ Dateien: `audio/voice.js`, `content/voices.js`, `vendor/klatt-syn.js`, dazu `aud
 
 Vorgabe ist die Klangart „Fließend“ mit `klatt-syn` und 15 % Rauschen, wie zuletzt in der Hörprobe.
 
-- [ ] Stimmen aus der Hörprobe ins Spiel übernehmen, Lizenztext von `klatt-syn` mitliefern, „keine Abhängigkeiten“ in README und Hauptplan anpassen
-- [ ] Eigene Stimme für alle zwölf Bewohner. Hedda, Brannik und Pim behalten die Werte der Hörprobe.
-- [ ] Stimmen für die fünf Wächter, tiefer und fremder
-- [ ] Text läuft im Takt mit, einmal Tippen zeigt sofort alles
-- [ ] Eigener Kanal, damit das Gebrabbel keine anderen Klänge verdrängt. Es startet nur bei neuem Text.
-- [ ] Dorf-Dialog spricht mit denselben Stimmen. Die andere Spielerin hört aus der Richtung des Gesprächs weiter das kurze „hm-hm“.
-- [ ] Regler „Stimmen“ im Spielmenü neben Klang und Musik, auch zum Abschalten
-- [ ] Vorhandene Klänge in Szenen, zu einem Zeitpunkt und an einem Ort
-- [ ] Musik je Szene: Stück wählen, leiser unter Sprache, Stille, zurück zur Musik des Orts
-- [ ] Neue Klänge für Szenen: Aufschlag des Ballons, zerspringender Stein, Glocke unter Wasser, Dorfglocke, Vogelrufe, rollender Fels, Sturm
+- [x] Stimmen aus der Hörprobe ins Spiel übernehmen, Lizenztext von `klatt-syn` mitliefern, „keine Abhängigkeiten“ in README und Hauptplan anpassen · 23.12.2026 · c338e27
+- [x] Eigene Stimme für alle zwölf Bewohner. Hedda, Brannik und Pim behalten die Werte der Hörprobe. · 23.12.2026 · c338e27
+- [x] Stimmen für die fünf Wächter, tiefer und fremder · 23.12.2026 · c338e27
+- [x] Text läuft im Takt mit, einmal Tippen zeigt sofort alles · 23.12.2026 · c338e27
+- [x] Eigener Kanal, damit das Gebrabbel keine anderen Klänge verdrängt. Es startet nur bei neuem Text. · 23.12.2026 · c338e27
+- [x] Dorf-Dialog spricht mit denselben Stimmen. Die andere Spielerin hört aus der Richtung des Gesprächs weiter das kurze „hm-hm“. · 23.12.2026 · c338e27
+- [x] Regler „Stimmen“ im Spielmenü neben Klang und Musik, auch zum Abschalten · 23.12.2026 · c338e27
+- [x] Vorhandene Klänge in Szenen, zu einem Zeitpunkt und an einem Ort · 23.12.2026 · c338e27
+- [x] Musik je Szene: Stück wählen, leiser unter Sprache, Stille, zurück zur Musik des Orts · 23.12.2026 · c338e27
+- [x] Neue Klänge für Szenen: Aufschlag des Ballons, zerspringender Stein, Glocke unter Wasser, Dorfglocke, Vogelrufe, rollender Fels, Sturm · 23.12.2026 · c338e27
 
 ## A4 · Bühne und Figuren
 
 Dateien: `scene/cast.js`, `ui/scene.js`, dazu `play.js`, `render/actors.js`, `ui/hud.js`
 
-- [ ] HUD ausblenden, Balken oben und unten, Auf- und Abblende, Ortsname
-- [ ] Textfeld mit Porträt und Namen, lesbar auf dem Handy, bedienbar mit Maus, Tastatur und Tippen
-- [ ] Figuren nur für das Bild versetzen: auftreten, gehen, stehen, sich zuwenden, verschwinden. Bewohner sind auch außerhalb ihres Tageswegs einsetzbar.
-- [ ] Laufwege über den Boden, ohne durch Wände zu gehen, mit Schrittgeräuschen
-- [ ] Gesten für alle Beteiligten, auch für Bewohner
-- [ ] Tageszeit und Wetter nur für die Szene
-- [ ] Blöcke nur im Bild anders zeigen: erst der alte Zustand, dann der neue nach und nach. Nötig für Brücke, Schleuse, Gatter, Sturmwand, Ballon und Krone.
-- [ ] Entscheidung in der Szene: Die Auswahl sendet die vorhandene Kapitelaktion, zum Beispiel die Antwort an einen Wächter
-- [ ] Faden, Leuchtpunkte und Lichter in der Szene
+- [x] HUD ausblenden, Balken oben und unten, Auf- und Abblende, Ortsname · 23.12.2026 · c338e27
+- [x] Textfeld mit Porträt und Namen, lesbar auf dem Handy, bedienbar mit Maus, Tastatur und Tippen · 23.12.2026 · c338e27
+- [x] Figuren nur für das Bild versetzen: auftreten, gehen, stehen, sich zuwenden, verschwinden. Bewohner sind auch außerhalb ihres Tageswegs einsetzbar. · 23.12.2026 · c338e27
+- [x] Laufwege über den Boden, ohne durch Wände zu gehen, mit Schrittgeräuschen · 23.12.2026 · c338e27
+- [x] Gesten für alle Beteiligten, auch für Bewohner · 23.12.2026 · c338e27
+- [x] Tageszeit und Wetter nur für die Szene · 23.12.2026 · c338e27
+- [x] Blöcke nur im Bild anders zeigen: erst der alte Zustand, dann der neue nach und nach. Nötig für Brücke, Schleuse, Gatter, Sturmwand, Ballon und Krone. · 23.12.2026 · c338e27
+- [x] Entscheidung in der Szene: Die Auswahl sendet die vorhandene Kapitelaktion, zum Beispiel die Antwort an einen Wächter · 23.12.2026 · c338e27
+- [x] Faden, Leuchtpunkte und Lichter in der Szene · 23.12.2026 · c338e27
 
 ## A5 · Abspielen zu zweit
 
 Dateien: `scene/player.js`, `sim/scenes.js`, dazu `play.js`, `session.js`, `net/protocol.js`, `versions.js`, `ui/journal.js`
 
-- [ ] Auslöser: Die Gastgeberin erkennt einen gerade erledigten Schritt und startet die Szene. Mehrere Szenen spielen nacheinander.
-- [ ] Datensatz mit laufender Szene, Abschnitt und Zustimmungen, dazu die Liste gesehener Szenen
-- [ ] Aktionen für Weiter und Überspringen. Es geht weiter, wenn beide zugestimmt haben, mit der Anzeige „wartet auf die andere“.
-- [ ] Teleport hinter der Schwarzblende, wenn jemand weit weg ist
-- [ ] Beide Geräte melden „Umgebung geladen“, erst dann öffnet sich die Blende
-- [ ] Die Spieluhr steht. Wesen, Hunger, Schlaf und Tageszeit laufen nicht weiter, die Verbindung bleibt wach.
-- [ ] Offene Fenster, gehaltene Fäden und laufende Eingaben sauber beenden und danach wieder freigeben
-- [ ] Verbindungsabbruch, Neuladen und Gastgeberwechsel: Es geht am Anfang des laufenden Abschnitts weiter
-- [ ] Eine fehlerhafte Szene beendet sich selbst mit einer Meldung im Protokoll, das Spiel läuft weiter
-- [ ] Allein in einer Welt genügt die eigene Zustimmung
-- [ ] Tagebuch: Seite „Szenen“, gesehene Szenen auf dem eigenen Gerät erneut abspielen
-- [ ] Neue Protokollfassung, bestehende Welten bleiben ladbar und spielen alte Szenen nicht nachträglich ab
+- [x] Auslöser: Die Gastgeberin erkennt einen gerade erledigten Schritt und startet die Szene. Mehrere Szenen spielen nacheinander. · 23.12.2026 · c338e27
+- [x] Datensatz mit laufender Szene, Abschnitt und Zustimmungen, dazu die Liste gesehener Szenen · 23.12.2026 · c338e27
+- [x] Aktionen für Weiter und Überspringen. Es geht weiter, wenn beide zugestimmt haben, mit der Anzeige „wartet auf die andere“. · 23.12.2026 · c338e27
+- [x] Teleport hinter der Schwarzblende, wenn jemand weit weg ist · 23.12.2026 · c338e27
+- [x] Beide Geräte melden „Umgebung geladen“, erst dann öffnet sich die Blende · 23.12.2026 · c338e27
+- [x] Die Spieluhr steht. Wesen, Hunger, Schlaf und Tageszeit laufen nicht weiter, die Verbindung bleibt wach. · 23.12.2026 · c338e27
+- [x] Offene Fenster, gehaltene Fäden und laufende Eingaben sauber beenden und danach wieder freigeben · 23.12.2026 · c338e27
+- [x] Verbindungsabbruch, Neuladen und Gastgeberwechsel: Es geht am Anfang des laufenden Abschnitts weiter · 23.12.2026 · c338e27
+- [x] Eine fehlerhafte Szene beendet sich selbst mit einer Meldung im Protokoll, das Spiel läuft weiter · 23.12.2026 · c338e27
+- [x] Allein in einer Welt genügt die eigene Zustimmung · 23.12.2026 · c338e27
+- [x] Tagebuch: Seite „Szenen“, gesehene Szenen auf dem eigenen Gerät erneut abspielen · 23.12.2026 · c338e27
+- [x] Neue Protokollfassung, bestehende Welten bleiben ladbar und spielen alte Szenen nicht nachträglich ab · 23.12.2026 · c338e27
 
 ## A6 · Zusätzliche Bausteine
 
 Dateien: `render/actors.js`, `render/props/…`, `content/gestures.js`
 
-- [ ] Ballon als bewegliches Modell: fliegen, trudeln, aufschlagen, beide im Korb
-- [ ] Neue Haltungen: nicken, Kopf schütteln, erschrecken, knien, zu zweit tragen, etwas hochhalten
-- [ ] Wächter bewegen sich: erwachen, sich aufrichten, sich beruhigen, sprechen
-- [ ] Teilchen: Glimmerfunken, Staub, Splitter, Wolken, Blütenblätter
-- [ ] Vögel und Fische als kleine Statisten
-- [ ] Lichtstrom, der an Wurzeln entlangläuft (Finale)
-- [ ] Gegenstände für Szenen: Glimmstein ganz und in Hälften, großes Brot, Glocke, Tafel, Karte, kleiner Ballon von Pim
+- [x] Ballon als bewegliches Modell: fliegen, trudeln, aufschlagen, beide im Korb · 23.12.2026 · c338e27
+- [x] Neue Haltungen: nicken, Kopf schütteln, erschrecken, knien, zu zweit tragen, etwas hochhalten · 23.12.2026 · c338e27
+- [x] Wächter bewegen sich: erwachen, sich aufrichten, sich beruhigen, sprechen · 23.12.2026 · c338e27
+- [x] Teilchen: Glimmerfunken, Staub, Splitter, Wolken, Blütenblätter · 23.12.2026 · c338e27
+- [x] Vögel und Fische als kleine Statisten · 23.12.2026 · c338e27
+- [x] Lichtstrom, der an Wurzeln entlangläuft (Finale) · 23.12.2026 · c338e27
+- [x] Gegenstände für Szenen: Glimmstein ganz und in Hälften, großes Brot, Glocke, Tafel, Karte, kleiner Ballon von Pim · 23.12.2026 · c338e27
 
 ## A7 · Szenenwerkstatt
 
 Lokale Entwicklungsseite, wird nicht mit dem Spiel ausgeliefert
 
-- [ ] Szene und Musterwelt wählen, abspielen, pausieren, ab einem Abschnitt starten
-- [ ] Zeitleiste zum Spulen, mit den Spuren Kamera, Figuren, Text und Klang
-- [ ] Frei durch die Welt fliegen (vorhanden im Baumeister)
-- [ ] **„Kamera hier übernehmen“**: kopiert die Stelle als fertige Zeile, relativ zum nächsten Anker oder zur gewählten Figur
-- [ ] Anker, Laufwege und Kamerabahn einblenden
-- [ ] Fehler der Szene mit Stelle anzeigen, geänderte Datei neu laden
-- [ ] Bildausschnitt für Handy, Tablet und Computer umschalten
-- [ ] Kurze Anleitung „Eine Szene schreiben“ mit Vorlage zum Kopieren
+- [x] Szene und Musterwelt wählen, abspielen, pausieren, ab einem Abschnitt starten · 23.12.2026 · c338e27
+- [x] Zeitleiste zum Spulen, mit den Spuren Kamera, Figuren, Text und Klang · 23.12.2026 · c338e27
+- [x] Frei durch die Welt fliegen (vorhanden im Baumeister) · 23.12.2026 · c338e27
+- [x] **„Kamera hier übernehmen“**: kopiert die Stelle als fertige Zeile, relativ zum nächsten Anker oder zur gewählten Figur · 23.12.2026 · c338e27
+- [x] Anker, Laufwege und Kamerabahn einblenden · 23.12.2026 · c338e27
+- [x] Fehler der Szene mit Stelle anzeigen, geänderte Datei neu laden · 23.12.2026 · c338e27
+- [x] Bildausschnitt für Handy, Tablet und Computer umschalten · 23.12.2026 · c338e27
+- [x] Kurze Anleitung „Eine Szene schreiben“ mit Vorlage zum Kopieren · 23.12.2026 · c338e27
 
 ## A8 · Probeszene
 
-- [ ] Eine Szene, die jeden Baustein einmal benutzt: alle Einstellungen, Sprache, Klang, Musik, Laufwege, Gesten, Blöcke, Entscheidung
-- [ ] Sie bleibt als Prüfszene bei den Tests und wird nicht ausgeliefert
+- [x] Eine Szene, die jeden Baustein einmal benutzt: alle Einstellungen, Sprache, Klang, Musik, Laufwege, Gesten, Blöcke, Entscheidung · 23.12.2026 · c338e27
+- [x] Sie bleibt als Prüfszene bei den Tests und wird nicht ausgeliefert · 23.12.2026 · c338e27
 
 ## A9 · Abnahme des Systems
 
-- [ ] Reine Prüfungen für Format, Zeitleiste, Kamera, Regeln und Stimmen
-- [ ] Probeszene mit zwei Store-Profilen: Start, Weiter, Überspringen, Teleport, Abbruch und Rückkehr, Gastgeberwechsel
-- [ ] Musterwelten bis Fassung 1.0 laden und weiterspielen
-- [ ] Neue Dateien im Store-Katalog (`parts`), Update von 1.0 und Start ohne Netz
-- [ ] Flüssige Darstellung: Bildrate in der Szene nicht schlechter als im Spiel, keine sichtbaren Ladelücken
-- [ ] Bestehende Prüfreihe bleibt grün
+- [x] Reine Prüfungen für Format, Zeitleiste, Kamera, Regeln und Stimmen · 23.12.2026 · c338e27
+- [x] Probeszene mit zwei Store-Profilen: Start, Weiter, Überspringen, Teleport, Abbruch und Rückkehr, Gastgeberwechsel · 23.12.2026 · c338e27
+- [x] Musterwelten bis Fassung 1.0 laden und weiterspielen · 23.12.2026 · c338e27
+- [x] Neue Dateien im Store-Katalog (`parts`), Update von 1.0 und Start ohne Netz · 23.12.2026 · c338e27
+- [x] Flüssige Darstellung: Bildrate in der Szene nicht schlechter als im Spiel, keine sichtbaren Ladelücken · 23.12.2026 · c338e27
+- [x] Bestehende Prüfreihe bleibt grün · 23.12.2026 · c338e27
 - [ ] **Hörprobe und Sichtprobe durch euch:** Kamera, Tempo und Stimmen gefallen
 
 **Meilenstein:** Ist A9 abgehakt, steht das System. Ab hier entstehen nur noch Szenen.
@@ -196,85 +196,85 @@ Der Haken kommt erst, wenn alle Punkte stimmen:
 
 **Vorlagen**
 
-- [ ] **S01 · Gabe erhalten:** Beide halten die Gabe hoch, die Kamera umkreist sie, der Name erscheint. Eine Vorlage, fünf Einsätze:
-  - [ ] Formstab (Altwald, nach `gabe`)
-  - [ ] Wasserform (Spiegelsee, nach `gabe`)
-  - [ ] Steinruf (Kammgebirge, nach `gabe`)
-  - [ ] Lichtsaat (Dämmermoor, nach `gabe`)
-  - [ ] Freies Formen (Finale, nach `gabe`)
-- [ ] **S02 · Neues Gebiet betreten:** kurzer Schwenk mit Ortsnamen, beim ersten Betreten:
-  - [ ] Altwald
-  - [ ] Spiegelsee
-  - [ ] Kammgebirge
-  - [ ] Dämmermoor
-  - [ ] Himmelsinseln
-- [ ] **S03 · Umarmung:** Die Kamera umkreist beide einmal. Sehr kurz, höchstens einmal am Tag, ohne Zustimmung und ohne Balken.
+- [x] **S01 · Gabe erhalten:** Beide halten die Gabe hoch, die Kamera umkreist sie, der Name erscheint. Eine Vorlage, fünf Einsätze: · 23.12.2026 · f5fbd177
+  - [x] Formstab (Altwald, nach `gabe`) · 23.12.2026 · f5fbd177
+  - [x] Wasserform (Spiegelsee, nach `gabe`) · 23.12.2026 · f5fbd177
+  - [x] Steinruf (Kammgebirge, nach `gabe`) · 23.12.2026 · f5fbd177
+  - [x] Lichtsaat (Dämmermoor, nach `gabe`) · 23.12.2026 · f5fbd177
+  - [x] Freies Formen (Finale, nach `gabe`) · 23.12.2026 · f5fbd177
+- [x] **S02 · Neues Gebiet betreten:** kurzer Schwenk mit Ortsnamen, beim ersten Betreten: · 23.12.2026 · ebfa6fd9
+  - [x] Altwald · 23.12.2026 · ebfa6fd9
+  - [x] Spiegelsee · 23.12.2026 · ebfa6fd9
+  - [x] Kammgebirge · 23.12.2026 · ebfa6fd9
+  - [x] Dämmermoor · 23.12.2026 · ebfa6fd9
+  - [x] Himmelsinseln · 23.12.2026 · ebfa6fd9
+- [x] **S03 · Umarmung:** Die Kamera umkreist beide einmal. Sehr kurz, höchstens einmal am Tag, ohne Zustimmung und ohne Balken. · 23.12.2026 · 610cd874
 
 **Prolog · Bruchlandung**
 
-- [ ] ★ **S04 · Absturz** (Beginn einer neuen Welt): Der Ballon trudelt über das Tal und schlägt bei Weidenhang auf.
-- [ ] ★ **S05 · Heddas Empfang** (nach `bruchlandung`): Hedda kommt den Weg herauf und bietet beiden den alten Hof an.
-- [ ] ★ **S06 · Der Glimmstein zerspringt** (nach `glimmerfaden`): Nacht am Hof, der Stein bricht, beide halten die Hälften zusammen, der Faden leuchtet zum ersten Mal.
-- [ ] **S07 · Ankunft in Lindhain** (nach `ankunft`): Schwenk über den Marktplatz, die Bewohner winken.
+- [x] ★ **S04 · Absturz** (Beginn einer neuen Welt): Der Ballon trudelt über das Tal und schlägt bei Weidenhang auf. · 23.12.2026 · 081ea1bb
+- [x] ★ **S05 · Heddas Empfang** (nach `bruchlandung`): Hedda kommt den Weg herauf und bietet beiden den alten Hof an. · 23.12.2026 · a80f28ab
+- [x] ★ **S06 · Der Glimmstein zerspringt** (nach `glimmerfaden`): Nacht am Hof, der Stein bricht, beide halten die Hälften zusammen, der Faden leuchtet zum ersten Mal. · 23.12.2026 · 380520c0
+- [x] **S07 · Ankunft in Lindhain** (nach `ankunft`): Schwenk über den Marktplatz, die Bewohner winken. · 23.12.2026 · 0c724ac4
 
 ## C · Altwald · Das flüsternde Holz
 
-- [ ] **S08 · Stille am Waldrand** (nach `start`): langsame Fahrt in den verstummten Wald
-- [ ] **S09 · Die Brücke** (nach `bruecke`): Die Planken setzen sich nacheinander über die Schlucht.
-- [ ] ★ **S10 · Der Wurzelwächter erwacht** (nach `schrein`): Licht läuft durch die Wurzeln, er richtet sich auf.
-- [ ] ★ **S11 · Vogelrufe** (nach `waechter`): Er beruhigt sich, die Vögel kehren zurück. Danach folgt S01.
+- [x] **S08 · Stille am Waldrand** (nach `start`): langsame Fahrt in den verstummten Wald · 24.12.2026 · babc8304
+- [x] **S09 · Die Brücke** (nach `bruecke`): Die Planken setzen sich nacheinander über die Schlucht. · 24.12.2026 · babc8304
+- [x] ★ **S10 · Der Wurzelwächter erwacht** (nach `schrein`): Licht läuft durch die Wurzeln, er richtet sich auf. · 24.12.2026 · babc8304
+- [x] ★ **S11 · Vogelrufe** (nach `waechter`): Er beruhigt sich, die Vögel kehren zurück. Danach folgt S01. · 24.12.2026 · babc8304
 
 ## D · Spiegelsee · Was der See vergisst
 
-- [ ] **S12 · Oles Nachricht** (nach `start`): Glocken unter Wasser, Blick vom Steg in die Tiefe, Oles Stimme liest vor.
-- [ ] **S13 · Die Schleuse** (nach `schleuse`): Das Schütz hebt sich, Wasser strömt ins Ruinenbecken. Danach erscheint der Wächter.
-- [ ] **S14 · Der Schleusenwächter fragt** (direkt nach S13): Er stellt seine Frage. Friedlich entscheidet ihr in der Szene, sonst beginnt danach der Kampf.
+- [x] **S12 · Oles Nachricht** (nach `start`): Glocken unter Wasser, Blick vom Steg in die Tiefe, Oles Stimme liest vor. · 24.12.2026 · 03eafb2f
+- [x] **S13 · Die Schleuse** (nach `schleuse`): Das Schütz hebt sich, Wasser strömt ins Ruinenbecken. Danach erscheint der Wächter. · 24.12.2026 · 03eafb2f
+- [x] **S14 · Der Schleusenwächter fragt** (direkt nach S13): Er stellt seine Frage. Friedlich entscheidet ihr in der Szene, sonst beginnt danach der Kampf. · 24.12.2026 · 03eafb2f
 
 ## E · Kammgebirge · Herz aus Stein
 
-- [ ] **S15 · Die Tiefmine** (nach `start`): Fahrt die Treppe hinab bis zur glitzernden Ader
-- [ ] **S16 · Das Gatter** (nach `winde`): Schnitt zwischen Winde und Gegengewicht, während es aufgeht
-- [ ] **S17 · Das Herz des Steinwächters** (nach `waechter`): Der Fels löst sich von seinem Herzen. Danach folgt S01.
+- [x] **S15 · Die Tiefmine** (nach `start`): Fahrt die Treppe hinab bis zur glitzernden Ader · 23.12.2026 · 88aab78d
+- [x] **S16 · Das Gatter** (nach `winde`): Schnitt zwischen Winde und Gegengewicht, während es aufgeht · 23.12.2026 · 88aab78d
+- [x] **S17 · Das Herz des Steinwächters** (nach `waechter`): Der Fels löst sich von seinem Herzen. Danach folgt S01. · 23.12.2026 · 88aab78d
 
 ## F · Dämmermoor · Nebel über dem Moor
 
-- [ ] **S18 · Rufe im Nebel** (nach `start`): nur Umrisse, Lichter und eine Stimme
-- [ ] ★ **S19 · Die Wächterin findet heim** (nach `waechterin`): Zwei Lichter weisen ihr den Weg aus dem Schatten. Danach folgt S01.
+- [x] **S18 · Rufe im Nebel** (nach `start`): nur Umrisse, Lichter und eine Stimme · 24.12.2026 · 80db2ab5
+- [x] ★ **S19 · Die Wächterin findet heim** (nach `waechterin`): Zwei Lichter weisen ihr den Weg aus dem Schatten. Danach folgt S01. · 24.12.2026 · 80db2ab5
 
 ## G · Finale · Über den Wolken
 
-- [ ] ★ **S20 · Ballonfahrt** (nach `aufstieg`): Aufstieg durch die Wolken, das Tal wird klein. Nur beim ersten Mal, spätere Fahrten bleiben kurz.
-- [ ] **S21 · Die Windharfen** (nach `inseln`): Der Wind treibt die Sturmwand vom Steg.
-- [ ] **S22 · Der Sturmwächter** (direkt nach S21): Auftritt an der Krone
-- [ ] **S23 · Versöhnung im Sturm** (nach `krone`): Der Sturm legt sich.
-- [ ] ★ **S24 · Ein Stein aus zwei Hälften** (nach `vereint`): Die Hälften fügen sich zusammen, die Krone leuchtet auf. Danach folgt S01.
-- [ ] ★ **S25 · Das Tal leuchtet** (nach `gabe`, vor dem Abspann): Das Licht fließt durch die Wurzeln, Schnitte zu allen Gebieten und zum Hof. Danach öffnet sich der vorhandene Abspann.
+- [x] ★ **S20 · Ballonfahrt** (nach `aufstieg`): Aufstieg durch die Wolken, das Tal wird klein. Nur beim ersten Mal, spätere Fahrten bleiben kurz. · 24.12.2026 · 56fdd8d3
+- [x] **S21 · Die Windharfen** (nach `inseln`): Der Wind treibt die Sturmwand vom Steg. · 24.12.2026 · 56fdd8d3
+- [x] **S22 · Der Sturmwächter** (direkt nach S21): Auftritt an der Krone · 24.12.2026 · 56fdd8d3
+- [x] **S23 · Versöhnung im Sturm** (nach `krone`): Der Sturm legt sich. · 24.12.2026 · 56fdd8d3
+- [x] ★ **S24 · Ein Stein aus zwei Hälften** (nach `vereint`): Die Hälften fügen sich zusammen, die Krone leuchtet auf. Danach folgt S01. · 24.12.2026 · 56fdd8d3
+- [x] ★ **S25 · Das Tal leuchtet** (nach `gabe`, vor dem Abspann): Das Licht fließt durch die Wurzeln, Schnitte zu allen Gebieten und zum Hof. Danach öffnet sich der vorhandene Abspann. · 24.12.2026 · 56fdd8d3
 
 ## H · Feste im Jahr danach
 
 Je eine kurze Eröffnung beim ersten Besuch auf dem Marktplatz:
 
-- [ ] **S26 · Blütenfest im Glimmerlicht** (Frühling): Die Blüten am Brunnen leuchten auf.
-- [ ] **S27 · Lange Sommertafel** (Sommer): Fahrt entlang der Tafel, alle sitzen beisammen.
-- [ ] **S28 · Großes Erntefest** (Herbst): volle Körbe, Tanz auf dem Platz
-- [ ] **S29 · Lichterabend im Glimmer** (Winter): Laternen im Schnee, eine brennt für den Leuchtbaum.
+- [x] **S26 · Blütenfest im Glimmerlicht** (Frühling): Die Blüten am Brunnen leuchten auf. · 23.12.2026 · 5422d9a0
+- [x] **S27 · Lange Sommertafel** (Sommer): Fahrt entlang der Tafel, alle sitzen beisammen. · 23.12.2026 · 0e03e79c
+- [x] **S28 · Großes Erntefest** (Herbst): volle Körbe, Tanz auf dem Platz · 23.12.2026 · a9cfc52d
+- [x] **S29 · Lichterabend im Glimmer** (Winter): Laternen im Schnee, eine brennt für den Leuchtbaum. · 23.12.2026 · 0dbd2620
 
 ## I · Nebengeschichten der zwölf Bewohner
 
 Je der letzte Schritt der Geschichte:
 
-- [ ] **S30 · Hedda, „Eine Tafel am Rathaus“:** Sie läutet zweimal, ihr steht neben ihr.
-- [ ] **S31 · Brannik, „Eine Klinge, die leuchtet“:** Funken an der Esse, die Glimmerhacke singt.
-- [ ] **S32 · Lotte, „Ein Brot für alle“:** Ihr tragt den riesigen Laib zum Brunnen.
-- [ ] **S33 · Ole, „Ein Licht am Steg“:** Stille im Nebel, dann zuckt die Schnur zweimal.
-- [ ] **S34 · Mira, „Schrift im Licht“:** Zwischen euch erscheint die Schrift, eine Zeile hell, eine dunkel.
-- [ ] **S35 · Pim, „Glimmer Zwei“:** Eine hält, die andere rennt, Pims kleiner Ballon steigt.
-- [ ] **S36 · Rosweth, „Mutige Ringelblumen“:** Die Blumen leuchten heller, wenn ihr nah beieinander steht.
-- [ ] **S37 · Anselm, „Ein neuer Schwarm“:** Ganz langsam zieht der Schwarm ein.
-- [ ] **S38 · Gerda, „Die Geschichte am Herd“:** Ihr erzählt am Feuer, die Schalen werden leer.
-- [ ] **S39 · Jorin, „Linden am Hofweg“:** Die jungen Linden stehen geschützt am Weg.
-- [ ] **S40 · Selma, „Das Tal hat ein Oben“:** Zwei Finger zeigen auf dieselbe Stelle der Karte.
-- [ ] **S41 · Fabius, „Ein Licht für den Wagen“:** Sein Wagen fährt mit Laterne in die Nacht.
+- [x] **S30 · Hedda, „Eine Tafel am Rathaus“:** Sie läutet zweimal, ihr steht neben ihr. · 24.12.2026 · 19dafa03
+- [x] **S31 · Brannik, „Eine Klinge, die leuchtet“:** Funken an der Esse, die Glimmerhacke singt. · 24.12.2026 · 19dafa03
+- [x] **S32 · Lotte, „Ein Brot für alle“:** Ihr tragt den riesigen Laib zum Brunnen. · 24.12.2026 · 19dafa03
+- [x] **S33 · Ole, „Ein Licht am Steg“:** Stille im Nebel, dann zuckt die Schnur zweimal. · 24.12.2026 · 19dafa03
+- [x] **S34 · Mira, „Schrift im Licht“:** Zwischen euch erscheint die Schrift, eine Zeile hell, eine dunkel. · 24.12.2026 · 19dafa03
+- [x] **S35 · Pim, „Glimmer Zwei“:** Eine hält, die andere rennt, Pims kleiner Ballon steigt. · 24.12.2026 · 19dafa03
+- [x] **S36 · Rosweth, „Mutige Ringelblumen“:** Die Blumen leuchten heller, wenn ihr nah beieinander steht. · 24.12.2026 · 19dafa03
+- [x] **S37 · Anselm, „Ein neuer Schwarm“:** Ganz langsam zieht der Schwarm ein. · 24.12.2026 · 19dafa03
+- [x] **S38 · Gerda, „Die Geschichte am Herd“:** Ihr erzählt am Feuer, die Schalen werden leer. · 24.12.2026 · 19dafa03
+- [x] **S39 · Jorin, „Linden am Hofweg“:** Die jungen Linden stehen geschützt am Weg. · 24.12.2026 · 19dafa03
+- [x] **S40 · Selma, „Das Tal hat ein Oben“:** Zwei Finger zeigen auf dieselbe Stelle der Karte. · 24.12.2026 · 19dafa03
+- [x] **S41 · Fabius, „Ein Licht für den Wagen“:** Sein Wagen fährt mit Laterne in die Nacht. · 24.12.2026 · 19dafa03
 
 ## J · Gesamtabnahme
 
