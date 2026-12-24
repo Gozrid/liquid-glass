@@ -5,7 +5,7 @@
 // Stationen: 1 Store (1.0, Paket offline vollständig) · 3 Finale im Kampf (eigene Kopie der 0.9-Musterwelt) · 2 Finale friedlich
 // (die 0.9-Musterwelt) · 4 Freies Formen am Hof · 5 Rollenwechsel mit Hof und Himmelsinseln · 6 Folgejahr: Fest, Nebengeschichte,
 // Festmusik · 7 Musterwelt 1.0 über „Datei“ im Startmenü · 8 neue Welt (Generator 2): Schatzkiste und Inschrift, nach erneutem
-// Öffnen erhalten · 9 Konsole beider Profile.
+// Öffnen erhalten · 9 Entfernen im App Store und erneutes Laden: die Welten bleiben (S13) · 10 Konsole beider Profile.
 //
 // Prüfhilfen (im Bericht aufgeführt): Die Musterwelt erhält vor dem Import zwei Stoff für die Ballonreparatur, weil 100 Münzen
 // für Fabius’ Stoff (210 je Stück) nicht reichen. Die Kampfkopie trägt eine eigene Welt-ID. Den Blick richtet die Prüfung über
@@ -13,7 +13,7 @@
 // Abspann, Dorf-Dialog, Sichern, Export und Einladung laufen über die Bedienung (Tasten, Mausklicks, Knöpfe).
 //
 // Nur für die Entwicklung: GLIMMER_6I_OHNE_KAMPF=1 lässt Station 3 aus, GLIMMER_6I_BIS=<n> endet nach Station n,
-// GLIMMER_6I_AB=8 geht nach dem Store gleich zur neuen Welt.
+// GLIMMER_6I_AB=8 geht nach dem Store gleich zur neuen Welt, GLIMMER_6I_AB=9 gleich zum Entfernen.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -695,6 +695,7 @@ try {
 
   }
 
+  if (from <= 8) {
   // 8 · Neue Welt mit Generator 2: Hof, Prolog, Schatzkiste und Inschrift
   await newWorld(a, '6I – Neue Wildnis');
   await pair(a, b);
@@ -763,6 +764,46 @@ try {
   metrics.stations.wildnis = { worldId: fresh.worldId, seed: meta.seed, ruin, loot, loreId, found, reading };
   await settled(b);
   await shot(b, '08-wieder-offen');
+  await leave(a);
+  await leave(b);
+  }
+  if (until < 9) throw Object.assign(new Error('Ende nach Station ' + until), { planned: true });
+
+  // 9 · Entfernen im App Store: Der Dialog sagt, was bleibt, und nach dem erneuten Laden ist alles wieder da
+  if (from > 8) {
+    await newWorld(a, '6I – bleibt liegen');
+    assert.ok(await stateIs(a, 'lobby'), 'Lobby der neuen Welt');
+    await node(a, '[data-act="back"]').first().click();
+  }
+  assert.ok(await stateIs(a, 'menu'), 'Startmenü vor dem Entfernen');
+  const worldsOf = (p) => ses(p, async (s) => (await (await s.library()).list()).map((w) => `${w.worldId}/${w.head?.rev}/${w.head?.hash}`).sort());
+  const shelf = await worldsOf(a);
+  assert.ok(shelf.length, 'mindestens eine Welt');
+  /** Fragt über den Papierkorb in „Installiert“ nach dem Entfernen. → Text des Dialogs, der offen bleibt */
+  const askRemove = async (name) => {
+    const store = a.page.locator('.win[data-app="store"]');
+    await a.page.locator('#dock .dock-item[data-app="store"]').click();
+    await store.getByRole('button', { name: /^Installiert/ }).click();
+    await store.getByRole('button', { name: `${name} entfernen`, exact: true }).click();
+    const box = a.page.getByRole('alertdialog', { name: `„${name}“ entfernen?` });
+    await box.waitFor({ timeout: 5000 });
+    return { box, text: await box.innerText() };
+  };
+  const other = await askRemove('Kalender');
+  check('Entfernen · bei einer anderen App gilt der bisherige Text',
+    other.text.includes('Die App und ihre gespeicherten Daten werden von diesem Gerät gelöscht.'), other.text.replace(/\s+/g, ' '));
+  await other.box.getByRole('button', { name: 'Abbrechen' }).click();
+  const own = await askRemove('Glimmertal');
+  check('Entfernen · Glimmertal sagt, dass Welten und Entwürfe auf dem Gerät bleiben',
+    own.text.includes('eure Welten und Baumeister-Entwürfe bleiben auf diesem Gerät. Lädst du Glimmertal wieder, sind sie noch da.') && !own.text.includes('Daten werden'), own.text.replace(/\s+/g, ' '));
+  await shot(a, '09-entfernen');
+  await own.box.getByRole('button', { name: 'Entfernen' }).click();
+  await a.page.waitForFunction(() => !document.querySelector('.win[data-app="glimmer"]'), null, { timeout: 10000 });
+  assert.equal(await inRegistry(a.page, (r) => r.isInstalled('glimmer')), false, 'Glimmertal entfernt');
+  assert.ok(await storeInstall(a.page), 'erneut aus dem Store geladen');
+  for (const entry of shelf) await node(a, `.glim-world[data-world="${entry.split('/')[0]}"]`).waitFor({ timeout: 10000 });
+  check('Entfernen · nach dem erneuten Laden stehen alle Welten unverändert in der Liste', JSON.stringify(await worldsOf(a)) === JSON.stringify(shelf), `${shelf.length} Welten`);
+  await shot(a, '09-wieder-da');
 } catch (error) {
   if (!error.planned) {
     metrics.error = portable(error.stack ?? error.message);
