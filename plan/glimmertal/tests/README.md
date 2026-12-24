@@ -117,6 +117,14 @@ python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k04-p
 
 Beide drücken Knöpfe, während die Tafel neu zeichnet. Die Gegenprobe ersetzt `ui/patch.js` durch einen Neubau wie vor der Korrektur und muss Klicks verlieren.
 
+## Ton nach Unterbrechungen (D1)
+
+```sh
+GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/d1.mjs
+```
+
+Zwei frische Profile, stumm. Hält den Audiokontext von außen an und holt ihn mit Taste, Tipp und Rückkehr zurück, misst den Pegel in Pause, beim Sichern (`keep`) und nach einem Verbindungsverlust. Der Messknoten sitzt vor der Stummschaltung. Hintergrund ist nachgestellt, Anruf und Bildschirmsperre brauchen echte Geräte. [Bericht](../berichte/d1/2026-12-24-01/BERICHT.md)
+
 ## Cutscenes
 
 ```sh

@@ -1,0 +1,11 @@
+{
+  "base": "http://127.0.0.1:8106",
+  "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k06",
+  "when": "2026-12-24T14:14:14.010Z",
+  "spielt": -29.5,
+  "sichern": -28.4,
+  "pause": -200,
+  "danach": -29.4,
+  "verlust": -200,
+  "wieder": -28.8
+}

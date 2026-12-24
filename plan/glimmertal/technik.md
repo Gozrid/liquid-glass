@@ -76,6 +76,7 @@ assets/js/os/store/
         │   ├── journal.js        [U] Tagebuch, Karte und Kapitelentscheidungen
         │   └── photo.js          [U] Aufnahme auf Wunsch nach fableOS „Bilder“ schreiben
         ├── audio/                [T] erzeugte Klänge und Musik
+        │   ├── context.js            der eine Audiokontext: anlegen, anhalten, zurückholen
         │   ├── sounds.js             Spielereignisse und Hörposition
         │   └── music.js              generative Musik für Orte und Tageszeiten
         └── content/
@@ -1127,15 +1128,19 @@ order.collect { pos }                      … · nothing_there (keine Lieferung
 ### 11.6 · Klang (T)
 
 ```text
+audio/context.js [T]  createAudioGate({ make, start, visible, now, later }) → { context(), wake({ input }), hide(), stats(), dispose() }
+  bindAudioGate(gate, el) → abmelden()     Eingaben, Sichtbarkeit und Rückkehr der Seite · isHeld(ctx) · openContext()
 audio/sounds.js [T]   SOUNDS = [name…]
   createSounds({ context? }) → { resume(), play(name, { pos?, gain? }), setListener(pos, yaw), setVolume(0…1), stats(), dispose() }
   soundOf(cause) → name oder null          Klang zu delta.cause, z. B. 'farm.till'
 audio/music.js [T]
-  createMusic({ context? }) → { resume(), setScene({ place, season, weather, night }), setVolume(0…1), stats(), dispose() }
+  createMusic({ context? }) → { resume(), setScene({ place, season, weather, night }), setVolume(0…1), duck(0…1), hush(an), stats(), dispose() }
   stats() → { running, played: { [name]: n }, voices }  bzw.  { running, scene, voices }
 ```
 
 - Alles entsteht aus Code (Oszillatoren, Rauschen, Hüllkurven), es gibt keine Klangdateien. Der Audiokontext entsteht erst mit `resume()` nach einer Nutzereingabe. Ohne Kontext, vor `resume()` und bei Lautstärke 0 zählt `stats()` weiter, es entsteht kein Ton.
+- **Ein Kontext.** `audio/context.js` besitzt den einen Kontext für Klänge, Musik und Stimmen. Nur die erste Eingabe legt ihn an. Hält der Browser ihn an (`suspended`, auf iOS `interrupted`), setzt ihn jede Eingabe sofort fort, Rückkehr zur Seite und Zustandswechsel höchstens einmal je Sekunde. Ein abgelehntes Fortsetzen bleibt ohne Meldung. Ist die Seite unsichtbar, steht der Kontext. Solange er steht, legt `sounds.play` keine Stimme an, sonst klänge bei der Rückkehr alles auf einmal.
+- **Pause.** `play.setRunning(false)` blendet die Musik mit `music.hush(true)` aus und beendet `rain` und `water`, `setRunning(true)` holt beides zurück. `setRunning(false, { keep: true })` (gemeinsames Sichern) lässt den Ton laufen. `hush` und `duck` wirken unabhängig voneinander. Klänge der Bedienung bleiben hörbar.
 - **Mindestumfang** `SOUNDS`: `block.set`, `block.remove`, `farm.till`, `farm.sow`, `farm.water`, `farm.harvest`, `can.fill`, `animal.chicken`, `animal.goat`, `animal.cow`, `animal.sheep`, `animal.feed`, `hive.collect`, `craft.make`, `food.eat`, `ship.put`, `coins`, `rest`, `morning`, `thread.hold`, `thread.release`, `gesture`, `reject`, `ui.tap`, `step`, `rain`, `water`. `soundOf` kennt jede Aktionsart aus 8 bis 11.
 - **Ort.** `pos` und die Hörposition bestimmen Lautstärke und Seite, weiter als 24 Blöcke ist ein Klang still. `rain` und `water` sind Dauerklänge: `play(name, { gain })` stellt ihre Stärke, 0 beendet sie.
 - **Musik.** Ruhige, erzeugte Stücke für den Hof, je Jahreszeit eine eigene Färbung, nachts leiser und spärlicher, bei Regen zurückhaltend. Übergänge blenden.
@@ -1276,7 +1281,7 @@ Festgehalten am 02.12.2026 beim Anschluss aller neun Lieferungen. Wo dieser Absc
 
 **Klang (zu 11.6, 11.11)**
 
-- Klang und Musik teilen sich einen `AudioContext`, den `play.js` mit der ersten Eingabe anlegt.
+- Klang und Musik teilen sich einen `AudioContext`, den `audio/context.js` mit der ersten Eingabe anlegt.
 - Eine Revision spielt höchstens einen Klang: `soundOfDelta(delta, kind)`. `sys.trade` bleibt stumm, die Münzen klingen mit der Morgenkarte, wenn es einen Erlös gab. Eine abgelehnte Aktion klingt nur bei der Handelnden (`reject`).
 - Schritte, Regen und das Rauschen von Wasser in der Nähe kommen aus dem Bild, nicht aus Revisionen.
 
@@ -1755,7 +1760,7 @@ Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaette
 
 - `content/voices.js` gibt jeder Person ihre Stimme: `pitch`, `rate`, `swing`, `tract`, `hiss`, `breath`, `tilt`. Hedda, Brannik und Pim tragen die Werte der Hörprobe, Vorgabe sind 15 % Rauschen.
 - `audio/speech.js` macht aus Text einen Zeitplan (`planOf`), `shownAt` deckt den Text im selben Takt auf, `audio/voice.js` rechnet den Klang. Text der Spielfiguren und Erzählung bleiben stumm.
-- Eigener Kanal: Es spricht höchstens eine Stimme, sie verdrängt keinen Klang. Stimme, Klänge und Musik teilen sich **einen** `AudioContext` (`audioOf` in `play.js`).
+- Eigener Kanal: Es spricht höchstens eine Stimme, sie verdrängt keinen Klang. Stimme, Klänge und Musik teilen sich **einen** `AudioContext` (`audio/context.js`).
 - Dorfgespräche benutzen dieselben Stimmen. Regler „Stimmen“ im Spielmenü (`audio({ voice })`). Bei 0 kommt das frühere „hm-hm“ zurück.
 - Musik wird unter Sprache leiser (`music.duck`).
 - Klänge für Szenen: `scene.crash`, `scene.shatter`, `scene.deepbell`, `scene.bell`, `scene.birds`, `scene.rock`, `scene.storm`, dazu alle aus `audio/sounds.js`. Mit `at` klingt es aus der Richtung der Stelle.
