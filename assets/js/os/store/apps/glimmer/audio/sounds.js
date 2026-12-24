@@ -44,7 +44,7 @@
 //   sounds.setVolume(0…1)              Gesamtlautstärke, 0 stumm (es entstehen keine neuen Stimmen)
 //   sounds.stats() → { running, played: { [name]: n }, voices, total, silent, evicted, loops: { rain, water }, volume, max }
 //               voices   Stimmen, die jetzt klingen (Dauerklänge eingeschlossen) · total  Summe von played
-//               silent   gezählte Klänge ohne Stimme (kein Kontext, Lautstärke 0, zu weit) · evicted  verdrängte Stimmen
+//               silent   gezählte Klänge ohne Stimme (kein Kontext, Kontext angehalten, Lautstärke 0, zu weit) · evicted  verdrängte Stimmen
 //   sounds.dispose()                   beendet alle Stimmen, schließt einen selbst angelegten Kontext. Danach spielt nichts mehr.
 //
 // Stimmenbegrenzung: Beim 17. Klang weicht die älteste leise Stimme: die mit dem kleinsten geschätzten Restpegel (Pegel mal noch
@@ -52,6 +52,7 @@
 // Zeit kommt nur aus context.currentTime. Keine Zufallszahlen: Rauschen und Körner aus festen Startwerten je Name.
 
 import { forge } from '../../../../../core/forge.js';
+import { isHeld } from './context.js';
 
 export const SOUNDS = Object.freeze([
   'block.set', 'block.remove', 'farm.till', 'farm.sow', 'farm.water', 'farm.harvest', 'can.fill',
@@ -1035,7 +1036,7 @@ export function createSounds({ context = null } = {}) {
     }
     played[name] += 1;
     const sp = spatial(pos, listener, yaw), level = g0 * sp.gain;
-    if (!running || volume <= 0 || level <= 0.001) { silent += 1; return true; }
+    if (!running || volume <= 0 || level <= 0.001 || isHeld(ctx)) { silent += 1; return true; }
     prune();
     if (voices.length >= MAX_VOICES) evict();
     const t = now();
