@@ -193,3 +193,16 @@ test('Szenen ändern nur ihre eigenen Datensätze: Blöcke, Inventar und Kapitel
   const after = g.read(), strip = (x) => { const y = JSON.parse(JSON.stringify(x)); delete y.records.scene; delete y.records.sceneSeen; delete y.lastActions; delete y.rev; return y; };
   return Promise.all([hashState(strip(before)), hashState(strip(after))]).then(([x, y]) => assert.equal(x, y));
 });
+
+test('Der Abspann wartet, solange die letzte Szene fällig ist oder läuft', () => {
+  const all = allScenes(), tal = all.find((s) => s.id === 'finale.tal'), g = game(sceneWorld(tal, { scenes: all }), all);
+  const ahead = () => g.scene.ahead(g.read(), g.village);
+  assert.equal(g.due(), 'finale.tal');
+  assert.equal(ahead(), true, 'fällig');
+  g.act(g.a, 'scene.start', { sceneId: 'finale.tal', who: [g.a, g.b] });
+  assert.equal(g.due(), null);
+  assert.equal(ahead(), true, 'läuft: In echter Partie öffnete sich hier der Abspann unter der Szene');
+  for (const id of [g.a, g.b]) g.act(id, 'scene.skip', { run: g.main()?.run ?? 0, on: true });
+  assert.equal(g.main(), null);
+  assert.equal(ahead(), false, 'vorbei');
+});

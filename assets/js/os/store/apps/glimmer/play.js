@@ -1435,7 +1435,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     } else hud.setFreeform(null);
     // Abspann: öffnet sich einmal je Partie, sobald der Schritt finale/abspann die eigene Zustimmung erwartet (ui/credits.js),
     // nach einer Szene schon unter ihrer Blende
-    if (hasStory && (!viewOpen() || player.closing()) && !(rec.scene.meta && sceneRules.due({ records: rec, actors: cur, clock: { tick: lastTick }, bounds: meta.bounds }, village))) credits.offer(story, actorId, creditsFor);
+    if (hasStory && (!viewOpen() || player.closing()) && !(rec.scene.meta && sceneRules.ahead({ records: rec, actors: cur, clock: { tick: lastTick }, bounds: meta.bounds }, village))) credits.offer(story, actorId, creditsFor);
     const key = story ? JSON.stringify(story) : '';
     if (key !== stepKey) { stepKey = key; stepView = story; hud.setStep?.(hasStory && story ? { ...story, control: null } : story); }
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();

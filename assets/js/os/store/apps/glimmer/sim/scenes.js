@@ -23,9 +23,11 @@
 //   scene.skip { run, on }                  Zustimmung zum Überspringen setzen oder zurücknehmen; mit allen endet die Szene
 //   scene.fail { run }                      die Szene ist fehlerhaft und endet
 //
-// createSceneRules({ scenes, anchor, places }) → { rules, due(state, village), holds(scene, state, village), scene(id) }
+// createSceneRules({ scenes, anchor, places }) → { rules, due(state, village), ahead(state, village), holds(scene, state, village), scene(id) }
 //   scenes  aufgelöste Liste (scene/format.js · sceneList) · anchor(placeId, id) → Zelle oder null · places [{ origin, place }…]
 //   due → id oder null    die nächste fällige Szene; null, solange eine läuft oder eine Figur schläft oder gefallen ist
+//   ahead → boolean       eine Szene läuft oder ist fällig: Der Abspann wartet. due allein genügt dafür nicht, zwischen zwei Szenen zeigt ein
+//                         Gerät für ein Bild keine, obwohl die nächste schon läuft
 
 import { hasFields } from './building.js';
 import { clockFor, dayLengthOf } from './clock.js';
@@ -98,6 +100,7 @@ export function createSceneRules({ scenes, anchor, places }) {
     if (Object.keys(r.rest ?? {}).length || Object.values(r.fight ?? {}).some((f) => f?.down)) return null;
     return scenes.find((s) => r.scene.meta.known.includes(s.id) && fresh(s, state) && holds(s, state, village))?.id ?? null;
   }
+  const ahead = (state, village = null) => !!state.records.scene?.main || due(state, village) !== null;
 
   // ---------- Regeln ----------
   const main = (ctx) => ctx.state.records.scene?.main ?? null;
@@ -209,7 +212,7 @@ export function createSceneRules({ scenes, anchor, places }) {
       return reject ? deny(reject) : finish(ctx, m, 'fehler');
     },
   };
-  return { rules: Object.freeze(rules), due, holds, past, scene: (id) => byId.get(id) ?? null };
+  return { rules: Object.freeze(rules), due, ahead, holds, past, scene: (id) => byId.get(id) ?? null };
 }
 /** Laufende Szene aus den Datensätzen (oder null), für Darstellung und Prüfungen. */
 export const sceneState = (records) => (isObj(records?.scene?.main) ? records.scene.main : null);

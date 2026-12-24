@@ -91,6 +91,8 @@ async function credits(how, { faded = false } = {}) {
   for (const p of pair) await node(p, CREDITS).waitFor({ timeout: 30000 });
   await H.both(pair, (p) => p.page.evaluate(() => { window.__nahtAus = true; }));
   for (const p of pair) {
+    const early = await p.page.evaluate(() => window.__naht.filter((s) => s[2] && s[0] === 'spielt').length);
+    t.check(`${how}: ${p.tag} sieht keinen Abspann, solange eine Szene spielt`, early === 0, `${early} Bilder`);
     const list = await p.page.evaluate(() => window.__naht), end = list.findLastIndex((s) => s[3] === 'finale.tal' && s[0] === 'spielt') + 1;
     // Übersprungen schließt sich die Blende erst, angesehen endet die Szene schon im Schwarz
     const dark = faded ? end : end + list.slice(end).findIndex((s) => s[1] >= 0.97), gap = list.slice(dark).filter((s) => !s[2] && s[1] < 0.97);
