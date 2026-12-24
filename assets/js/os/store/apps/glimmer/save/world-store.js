@@ -52,6 +52,7 @@
 //   conflict      ein anderes Fenster hat inzwischen geschrieben, hier wurde nichts geschrieben
 //   invalid_file  fremder Stand, Datei oder Belege bestehen die Prüfung nicht (field, reason aus WorldError)
 //   write         die Datenbank hat Lesen oder Schreiben abgelehnt (cause: GlimmerDbError)
+//   full          das Gerät hat keinen Platz mehr (QuotaExceededError in der Kette der cause), nichts wurde geschrieben
 //   closed        Bibliothek oder Speicher geschlossen, oder die Datenbank ist getrennt und lässt sich nicht öffnen
 //                 (cause: GlimmerDbError nennt den Grund). Der nächste Zugriff versucht es wieder, Vorgemerktes bleibt liegen
 
@@ -94,6 +95,9 @@ const NO_DB = ['closed', 'version_change', 'connection_lost', 'unavailable', 'bl
 
 function wrap(err, verb) {
   if (err instanceof StoreError) return err;
+  for (let e = err; e; e = e.cause) {
+    if (e.name === 'QuotaExceededError') return new StoreError('full', `${verb} gescheitert, der Speicher dieses Geräts ist voll. Der letzte gesicherte Stand bleibt erhalten.`, { cause: err });
+  }
   if (err?.name === 'GlimmerDbError' && NO_DB.includes(err.code)) {
     return new StoreError('closed', `Die Glimmertal-Datenbank ist nicht offen (${err.message})`, { cause: err });
   }

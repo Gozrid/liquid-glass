@@ -201,7 +201,9 @@ function wrap(db, name, onVersionChange) {
       };
       t.onabort = () => {
         ended = true;
-        settle(failure || new GlimmerDbError('aborted', `Transaktion abgebrochen, nichts übernommen (${t.error ? what(t.error) : 'auf Wunsch'}).`, { cause: t.error || undefined }));
+        // Am vollen Speicher scheitern offene Anfragen vorab mit AbortError. Den Grund nennt erst die Transaktion.
+        const first = t.error?.name === 'QuotaExceededError' ? null : failure;
+        settle(first || new GlimmerDbError('aborted', `Transaktion abgebrochen, nichts übernommen (${t.error ? what(t.error) : 'auf Wunsch'}).`, { cause: t.error || undefined }));
       };
 
       const request = (store, op, args) => {

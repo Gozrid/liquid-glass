@@ -90,6 +90,7 @@ const STORE_TEXT = {
   no_world: 'Diese Welt gibt es auf diesem Gerät nicht mehr.',
   conflict: 'Ein anderes Fenster hat diese Welt gerade geändert. Schließe es und versuche es erneut.',
   blocked: 'Ein anderes Fenster hält den Speicher von Glimmertal noch offen. Schließe es und versuche es erneut.',
+  full: 'Auf diesem Gerät ist kein Platz mehr, hier wird nichts gesichert. Macht Platz auf dem Gerät oder löscht im Startmenü alte Welten.',
   too_new: 'Eure Welten wurden mit einer neueren Fassung gespeichert. Aktualisiere Glimmertal im App Store, sie sind noch da.',
 };
 const NEWER_FILE = 'Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.';
@@ -108,6 +109,7 @@ const storeText = (err, fallback) => FILE_TEXT[err?.reason] || STORE_TEXT[err?.c
 /** In der laufenden Partie: Die Datenbank ist getrennt und ließ sich nicht neu öffnen (StoreError closed). */
 const LOST_TEXT = 'Glimmertal kommt nicht an seinen Speicher. Sichert gemeinsam auf dem anderen Gerät und lade dann diese Seite neu.';
 const SAVE_TEXT = {
+  full: STORE_TEXT.full,
   save_timeout: 'Die andere Seite hat nicht rechtzeitig geantwortet. Der Stand ist auf diesem Gerät gesichert.',
   save_mismatch: 'Die Stände stimmen nicht überein. Verbindet euch neu, dann wird abgeglichen.',
 };
@@ -131,7 +133,7 @@ export function createSession({ win, root, args = {} }) {
   let state = null;
   let token = 0;                 // wächst mit jedem Zustandswechsel
   let leave = null;              // Aufräumen der sichtbaren Ansicht
-  let net = null;                // { id, role, store, peer, sync, play, head, choice, saved, healing }
+  let net = null;                // { id, role, store, peer, sync, play, head, choice, saved, trouble, healing }
   let attempts = 0;
   let editor = null;             // offener Baumeister
   let db = null;                 // Promise der Datenbank dieses Fensters
@@ -228,21 +230,25 @@ export function createSession({ win, root, args = {} }) {
   }
   function showSave(kind) {
     if (!net) return;
+    if (kind === 'idle' && net.trouble) kind = 'error';                  // der Speicher meldet noch einen Fehler
     net.saved = kind;
-    net.play?.setSave(kind);
+    net.play?.setSave(kind, kind === 'error' && net.trouble === 'full' ? 'Kein Platz zum Sichern' : '');
   }
+  /** Der Speicher meldet einen Fehler: Die Anzeige bleibt stehen, bis watch() Entwarnung gibt. Eine Meldung nur je neuem Code. */
   function storeTrouble(n, err) {
     console.warn('[glimmer] Speicher', err);
     if (n !== net) return;
+    const known = n.trouble;
+    n.trouble = err?.code ?? 'write';
     showSave('error');
-    n.play?.notify(err?.code === 'closed' ? LOST_TEXT : storeText(err, 'Der Stand ließ sich nicht sichern.'));
+    if (n.trouble !== known) n.play?.notify(err?.code === 'closed' ? LOST_TEXT : storeText(err, 'Der Stand ließ sich nicht sichern.'));
   }
   /** Jede Revision dieses Geräts geht ins Journal. Schließt sie nicht an, beginnt der Verlauf mit einem Schnappschuss neu. */
   function journal(n, delta) {
     if (n !== net || n.healing || typeof n.store.append !== 'function') return;
     try {
       n.store.append(delta);
-      if (n.saved !== 'idle') showSave('idle');
+      if (n.saved !== 'idle' && n.saved !== 'error') showSave('idle');
     } catch (err) {
       console.warn('[glimmer] Journal', err);
       n.healing = true;
@@ -338,13 +344,21 @@ export function createSession({ win, root, args = {} }) {
 
   /** Gastgeberin: Speicher steht, weiter zur Lobby. */
   function host(store) {
-    net = { id: 0, role: 'host', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', healing: false, offWatch: null };
+    net = { id: 0, role: 'host', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', trouble: null, healing: false, offWatch: null };
     watch(net);
     toLobby();
   }
   function watch(n) {
     if (typeof n.store.watch !== 'function') return;
-    n.offWatch = n.store.watch((status) => { if (status?.error) storeTrouble(n, status.error); });
+    n.offWatch = n.store.watch((status) => {
+      if (status?.error) { storeTrouble(n, status.error); return; }
+      // Entwarnung erst, wenn wirklich alles geschrieben ist, nicht schon beim nächsten Vormerken.
+      if (n !== net || status?.pending || !(n.trouble || n.saved === 'error')) return;
+      const known = n.trouble;
+      n.trouble = null;
+      if (n.saved === 'error') showSave('local');
+      if (known) n.play?.notify('Es wird wieder gesichert.');
+    });
   }
   /** Startmenü → neue Welt mit Namen. */
   async function createWorld(name, { dayLength } = {}) {
@@ -485,7 +499,7 @@ export function createSession({ win, root, args = {} }) {
       store = createVolatileStore();
     }
     if (!alive(t)) { store.close?.(); return; }
-    net = { id: 0, role: 'guest', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', healing: false, offWatch: null };
+    net = { id: 0, role: 'guest', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', trouble: null, healing: false, offWatch: null };
     watch(net);
     toLobby();
   }

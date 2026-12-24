@@ -3,8 +3,11 @@
 // Teile:
 //   trennung  Der Browser beendet die Datenbankverbindung mitten in der Partie: Die nächste Revision steht ohne Neuladen in der
 //             Datenbank, die Weltliste ist vollständig. Lässt sich die Datenbank nicht öffnen, sagt es eine Tafel.
+//   platz     Das Gerät hat keinen Platz mehr: Die Fehleranzeige steht in jeder von 50 Ablesungen, die Meldung kommt einmal, nach
+//             der Freigabe folgt „Es wird wieder gesichert.“
 // Die Störung sitzt unter der App: `close` löst die Prüfung an der echten Verbindung aus, ein verweigertes Öffnen ersetzt sie
-// durch eine Anfrage, die mit dem Fehler des Browsers scheitert. Den Bestand liest sie über eine eigene Verbindung.
+// durch eine Anfrage, die mit dem Fehler des Browsers scheitert. Bei vollem Speicher bricht jede Schreibtransaktion mit
+// QuotaExceededError ab (die Quotenvorgabe von CDP greift bei IndexedDB nicht). Den Bestand liest sie über eine eigene Verbindung.
 
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -30,6 +33,17 @@ const HOOKS = () => {
     }
     const r = open.call(this, name, ...rest);
     r.addEventListener('success', () => h.conns.push(r.result));
+    return r;
+  };
+  const put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (...a) {
+    const r = put.apply(this, a);
+    const t = this.transaction;
+    if (h.full && t.db.name === 'fableos-glimmer' && !t.__voll) {
+      t.__voll = true;
+      Object.defineProperty(t, 'error', { value: new DOMException('Encountered full disk', 'QuotaExceededError') });
+      queueMicrotask(() => { try { t.abort(); } catch { /* schon beendet */ } });
+    }
     return r;
   };
   h.lose = () => { for (const d of h.conns.splice(0)) { d.close(); d.dispatchEvent(new Event('close')); } };
@@ -100,7 +114,7 @@ const TOO_NEW = 'Eure Welten wurden mit einer neueren Fassung gespeichert. Aktua
 const j = (v) => JSON.stringify(v);
 
 /** Erwartete Warnungen der Störungen: die Sitzung protokolliert jede. */
-export const EXPECTED = [[/^S\d: warning: \[glimmer\] Speicher/, 'gestörter Speicher: die Sitzung meldet ihn als Warnung']];
+export const EXPECTED = [[/^S\d: warning: \[glimmer\] (Speicher|Gemeinsam sichern StoreError)/, 'gestörter Speicher: die Sitzung meldet ihn als Warnung']];
 
 export async function trennung(browser, t, dir) {
   const { A, B, ok } = await pair(browser, 'Hof am Kabel');
@@ -170,7 +184,48 @@ export async function trennung(browser, t, dir) {
   return logs;
 }
 
-const PARTS = { trennung };
+export async function platz(browser, t, dir) {
+  const FULL = 'Auf diesem Gerät ist kein Platz mehr, hier wird nichts gesichert. Macht Platz auf dem Gerät oder löscht im Startmenü alte Welten.';
+  const { A, B, ok } = await pair(browser, 'Voller Hof');
+  t.check('zwei Geräte spielen eine neue Welt', ok);
+  await act(A);
+  const before = await diskReaches(A, await rev(A));
+  await ses(A, (s) => { const p = s.play; const say = p.notify; window.__said = []; p.notify = (x) => { window.__said.push(x); say(x); }; });
+  const said = () => A.page.evaluate(() => window.__said);
+  await A.page.evaluate(() => { window.__db.full = true; });
+  await act(A);
+  const shown = await says(A, FULL);
+  await sleep(400);
+  await shot(A, dir, '13-kein-platz');
+  const seen = {};
+  for (let i = 0; i < 50; i += 1) {
+    if (i % 5 === 0) await act(A);
+    const h = await hud(A);
+    seen[`${h.kind}: ${h.text}`] = (seen[`${h.kind}: ${h.text}`] || 0) + 1;
+    await sleep(200);
+  }
+  t.check('der Fehler steht in jeder von 50 Ablesungen da und nennt den Grund', seen['error: Kein Platz zum Sichern'] === 50, j(seen));
+  t.check('die Meldung kommt genau einmal', shown && j(await said()) === j([FULL]), j(await said()));
+  const still = await onDisk(A);
+  t.check('nichts Halbes auf der Platte', still.rev === before.rev && still.last === before.last, `Platte ${still.rev}, Spiel ${await rev(A)}`);
+  t.check('„Gemeinsam sichern“ behauptet nichts und nennt denselben Grund', (await ses(A, (s) => s.saveTogether())) === false && (await hud(A)).kind === 'error' && (await said()).at(-1) === FULL, j(await hud(A)));
+  await A.page.evaluate(() => { window.__db.full = false; window.__said.length = 0; });
+  await act(A);
+  const r = await rev(A);
+  const after = await diskReaches(A, r);
+  const calm = await A.page.waitForFunction((w) => document.querySelector(`${w} .glim-hud-save`)?.dataset.state === 'local', WIN, { timeout: 6000 }).then(() => true, () => false);
+  t.check('nach der Freigabe steht alles auf der Platte', after.rev >= r && after.last === after.rev, `Spiel ${r}, Platte ${after.rev}`);
+  t.check('… die Anzeige wechselt auf „Auf diesem Gerät gesichert“, die Partie sagt einmal „Es wird wieder gesichert.“', calm && j(await said()) === j(['Es wird wieder gesichert.']), `${j(await hud(A))} · ${j(await said())}`);
+  await act(A);
+  await sleep(300);
+  t.check('danach gilt wieder die gewöhnliche Anzeige', (await hud(A)).kind === 'aus');
+  t.check('„Gemeinsam sichern“ gelingt', (await ses(A, (s) => s.saveTogether())) === true);
+  const logs = [A, B].flatMap((p) => p.logs);
+  for (const p of [A, B]) await p.close();
+  return logs;
+}
+
+const PARTS = { trennung, platz };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await assertServer();
   const run = runDir('1i-speicher');

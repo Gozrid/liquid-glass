@@ -18,7 +18,7 @@
 //   onSlot(n)  optional: Tippen/Klicken auf einen Platz der Leiste (gleiche Bedeutung wie onAction('slot', n) aus input.js)
 //   uhr     = { label: 'HH:MM', day: ab 1, night: boolean } (timeOf aus sim/clock.js, 9.4) – zeigt Uhrzeit und Tag, null blendet aus
 //   setMode({ suggest })   zeigt die Vorschlagsart deutlich an: Hinweis oben links, Fadenkreuz und Zielanzeige in Hellblau
-//   setSave(state)  'saving' wird gesichert · 'local' auf diesem Gerät gesichert · 'both' auf beiden Geräten gesichert · 'error'
+//   setSave(state, text?)  text ersetzt den Satz des Stands. 'saving' wird gesichert · 'local' auf diesem Gerät gesichert · 'both' auf beiden Geräten gesichert · 'error'
 //                   · 'idle' (oder Unbekanntes) blendet aus
 //   setStep(view)   Schritt eines Kapitels (View aus chapterView, 10.4) oben links unter Uhr und Sicherungsstand: Zähler, Titel,
 //                   Text und daneben die passende Bedienung (stepControl), am Computer mit Taste, bei Touch mit Flächenname.
@@ -1282,9 +1282,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       el.classList.toggle('is-suggest', suggest);
       drawTarget();
     },
-    setSave(state) {
+    setSave(state, words = '') {
       if (gone) return;
-      const text = Object.hasOwn(SAVE_TEXT, state) ? SAVE_TEXT[state] : '';
+      const text = Object.hasOwn(SAVE_TEXT, state) ? words || SAVE_TEXT[state] : '';
       save.hidden = !text;
       save.dataset.state = text ? state : 'idle';
       saveText.textContent = text || '';

@@ -11,12 +11,13 @@
 //   7 weiterbauen mit vertauschten Rollen, sichern, beenden  8 das Profil mit dem älteren Stand eröffnet
 //   9 auseinandergelaufene Stände und Wahl                   10 Datei: Export, Import im frischen Profil, kaputte Datei
 //   11 Welt löschen, Speicher nicht verfügbar                12 Datenbank getrennt (1i-speicher.mjs)
+//   13 kein Platz mehr auf dem Gerät (1i-speicher.mjs)
 // ABN_BIS=<n> beendet den Lauf nach Teil n (zum Eingrenzen).
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, openProfile, launch, openContext, closeAll, desktop, storeInstall, closeApp, runDir, tally, sleep } from '../lib.mjs';
-import { trennung, EXPECTED as STORAGE_EXPECTED } from './1i-speicher.mjs';
+import { trennung, platz, EXPECTED as STORAGE_EXPECTED } from './1i-speicher.mjs';
 
 await assertServer();
 const run = runDir('1i-abnahme');
@@ -783,6 +784,12 @@ try {
   // ====================================================================
   expected.push(...STORAGE_EXPECTED);
   logs.push(...await trennung(H, t, run.dir));
+  until_(12);
+
+  // ====================================================================
+  part(13, 'Kein Platz mehr auf dem Gerät');
+  // ====================================================================
+  logs.push(...await platz(H, t, run.dir));
   metrics.db.final = { a: await dbInfo(A), b: await dbInfo(B) };
 } catch (err) {
   if (!(err instanceof Stop)) {

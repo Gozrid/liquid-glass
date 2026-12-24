@@ -486,3 +486,27 @@ test('openLasting: erstes Öffnen scheitert wie openDb, nach close() öffnet nic
     assert.equal(plain.closed, 'connection_lost');
   });
 });
+
+// ---------- Voller Speicher (S5) ----------
+test('world-store: QuotaExceededError → full, das Vorgemerkte bleibt und steht nach der Freigabe in der Datenbank', () => onIdb(async ({ data, idb, lib }) => {
+  const cp = fresh('Voll');
+  const deltas = sampleDeltas(cp, 4);
+  const store = await lib.create(cp);
+  const seen = [];
+  store.watch((s) => seen.push(s.error?.code ?? null));
+  idb.failCommit = 'QuotaExceededError';
+  store.append(deltas[0]);
+  await assert.rejects(store.flush(), (e) => e instanceof StoreError && e.code === 'full' && e.cause.code === 'aborted' && e.cause.cause.name === 'QuotaExceededError');
+  store.append(deltas[1]);
+  await assert.rejects(store.put(S.applyDeltas(cp, deltas.slice(0, 2))), (e) => e.code === 'full');
+  assert.deepEqual(seen, [null, 'full', 'full', 'full'], 'vormerken, scheitern, vormerken, scheitern: der Fehler bleibt stehen');
+  assert.equal(store.status().pending, 2);
+  assert.equal(data.stores.events.size, 0);
+  await assert.rejects(lib.importWorld(C.encodeWorld(fresh('Datei'))), (e) => e.code === 'full');
+  idb.failCommit = 'UnknownError';
+  await assert.rejects(store.flush(), (e) => e.code === 'write', 'jeder andere Abbruch bleibt write');
+  idb.failCommit = null;
+  await store.flush();
+  assert.deepEqual([store.status().error, store.status().pending], [null, 0]);
+  assert.deepEqual([...data.stores.events.values()].map((e) => e.rev), [1, 2]);
+}));
