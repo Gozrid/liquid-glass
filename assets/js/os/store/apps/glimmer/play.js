@@ -1556,6 +1556,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         nextWish();
       } else if (!saving) { axes.right = 0; axes.forward = 0; axes.jump = false; acc = 0; closeViews(); offInput?.release(); }
     },
+    /** Name der anderen Figur, leer ohne Namen. */
+    partnerName: () => nameOf(rec.look[otherId]) || '',
     /**
      * Gastgeberin: Uhr und Figurenstände in eine Revision überführen, dann den Stand lesen. broadcast: false behält das Delta
      * für sich – vor einem neuen Abgleich, der die Gegenstelle ohnehin auf diesen Stand bringt. Das Journal erfährt es immer.

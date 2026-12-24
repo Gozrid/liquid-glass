@@ -85,6 +85,7 @@ const VALID = {
   syncEnd: { id: 'x-1' },
   saveAt: { head: HEAD },
   saved: { head: HEAD },
+  away: { away: true },
   move: { seq: 4, axes: { right: 0, forward: 1, jump: false }, yaw: 0.5, pitch: -0.1 },
   pose: { tick: 20, actors: { a: { pos: [0, 20, 0], yaw: 0, pitch: 0 } } },
 };
@@ -126,6 +127,8 @@ test('Protokoll: fehlerhafte Nachrichten nennen Fehler und Feld', () => {
     ['syncBegin', { ...VALID.syncBegin, parts: 0 }, 'parts'],
     ['syncPart', { id: 'x', index: 0 }, 'data'],
     ['syncEnd', {}, 'id'],
+    ['away', {}, 'away'],
+    ['away', { away: 1 }, 'away'],
     ['move', { ...VALID.move, yaw: Number.NaN }, 'yaw'],
   ];
   for (const [type, body, field] of bad) assert.deepEqual(protocol.check({ type, ...body }), { ok: false, error: 'bad_field', field }, `${type}.${field}`);
