@@ -472,14 +472,16 @@ await section('szene', async () => {
   await hide(B, true);
   t.check('direkt nach der Szene: Pause', await textIs(A, 'ist gerade nicht am Spiel') !== null);
   await back(B, 'direkt nach der Szene');
-  // Die Prüfwelt hat danach noch fällige Szenen. Wer sie überspringt, landet im Spiel.
+  // Die Prüfwelt hat danach noch fällige Szenen. Wer sie überspringt, landet im Spiel. Zwischen zwei Szenen liegen ein, zwei Bilder ohne
+  // Szene: Vorbei ist es erst, wenn das Ende eine Sekunde hält.
   for (const until = Date.now() + 60000; Date.now() < until;) {
-    if ((await H.both(two, (p) => H.over(p, 900))).every(Boolean)) break;
+    if ((await H.both(two, (p) => H.over(p, 900))).every(Boolean)) { await sleep(1000); if ((await H.both(two, (p) => H.over(p, 50))).every(Boolean)) break; }
     if (await H.plays(A, (await main(A))?.id, 5000) && await H.plays(B, (await main(B))?.id, 5000)) await H.both(two, (p) => H.skip(p).catch(() => {}));
     await sleep(600);
   }
   const c0 = await dbg(A, (d) => d.tick());
-  t.check('die Spieluhr läuft wieder, auf beiden Geräten', !!await until(A, (d, c) => d.tick() > c + 10, c0, 4000) && !!await until(B, (d, c) => d.tick() > c + 10, c0, 4000));
+  t.check('die Spieluhr läuft wieder, auf beiden Geräten', !!await until(A, (d, c) => d.tick() > c + 10, c0, 4000) && !!await until(B, (d, c) => d.tick() > c + 10, c0, 4000),
+    J(await H.both(two, async (p) => ({ zustand: await ses(p, (s) => s.state), laeuft: await dbg(p, (d) => d.running()), uhr: await dbg(p, (d) => d.tick()) - c0, szene: (await main(p))?.id ?? null }))));
   t.check('gemeinsam sichern gelingt', await ses(A, (s) => s.saveTogether()) === true);
   const bar = await dbg(B, (d) => { const b = d.bar(); const want = [...b.slice(1), b[0]]; d.request('inventory.bar', { bar: want }); return want; });
   t.check('Wünsche von B gelten wieder', await until(B, (d, want) => JSON.stringify(d.bar()) === JSON.stringify(want), bar, 3000) === true);
