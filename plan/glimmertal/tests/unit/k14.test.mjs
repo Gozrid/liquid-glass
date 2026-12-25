@@ -185,3 +185,19 @@ test('H10 · Heddas Saat wird an jedem Tag aus vier Jahren noch reif, vor und na
     assert.equal([...seen].some((id) => F.cropOfSeed(id).glimmer), story === DONE);
   }
 });
+
+// ---------- H21 ----------
+const { canLevel } = await import(mod('glimmer/hof.js'));
+test('H21 · Gießen sagt, wie oft es noch geht, leer führt der Hinweis zum Wasser, jede Kanne nennt ihre Größe', () => {
+  const can = { items: { 'item.tool.can.glimmer': 1, 'item.tool.can.wood': 1 } };
+  const use = (water, more = {}) => useOf({ target: at('block.soil_sown'), inventory: can, records: { can: { a: { water } } }, actorId: 'a', today: 5, ...more });
+  assert.equal(hintOf(use(7)), 'Gießen · noch 7 Mal');
+  assert.equal(use(0).kind, 'farm.water', 'die Taste fragt weiter die Regel');
+  assert.equal(hintOf(use(0)), 'Kanne leer · am Wasser füllen');
+  assert.equal(hintOf(useOf({ target: at('block.soil'), records: {} })), 'Gießen', 'ohne Kanne wie bisher');
+  assert.deepEqual(use(0, { held: 'item.animal.cow', stalls: 2 }), { none: true, hint: 'Zum Futtertrog bringen' });
+  assert.deepEqual(canLevel(can, { can: { a: { water: 35 } } }, 'a'), { water: 35, power: 80 });
+  assert.deepEqual(canLevel(can, {}, 'a'), { water: 0, power: 80 });
+  assert.equal(canLevel({ items: {} }, {}, 'a'), null);
+  assert.deepEqual(['wood', 'copper', 'iron', 'glimmer'].map((x) => itemInfo(`item.tool.can.${x}`).text), [10, 20, 40, 80].map((n) => `Fasst ${n} Mal Gießen.`));
+});

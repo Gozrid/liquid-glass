@@ -20,11 +20,14 @@
 //           | { panel: 'clock', pos, verb }                  Uhr ablesen (7B, Anzeige in play.js)
 //           | { none: true }                                 hier gibt es heute nichts mehr zu tun (Tier schon gestreichelt)
 //           | { none: true, hint }                          tut nichts, sagt aber, warum oder was stattdessen hilft
+//       Beim Gießen sagt what, wie oft es noch geht. Mit leerer Kanne steht hint daneben (H21): Der Hinweis nennt den Weg zum
+//       Wasser, die Taste löst weiter die Aktion aus, und die Regel antwortet.
 //       Mit einem Tier in der Hand (H15) bleibt der Boden heil: Statt Hacken, Säen, Gießen oder nichts kommt der Hinweis auf den
 //       Trog. stalls = freie Plätze an allen Trögen (freeStalls), 0: alle sind voll.
 //       verb und what sind die Worte für den Hinweis am Fadenkreuz („Gießen“, „Säen · Möhrensaat“).
 //       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
 //   clearOf(target, records) → { kind: 'farm.clear', payload, verb } oder null     „Abbauen“ auf leerem Ackerboden
+//   canLevel(inventory, records, actorId) → { water, power } der besten Kanne oder null (Balken in der Leiste)
 //   hintOf(use) → String                                     Text für hud.setHint
 //   propsOf({ records, today, weather }) → [prop…]                    Felder, Pflanzen und laufende Aufträge für renderer.draw (11.9)
 //   animalProps({ records, tick }) → [prop…]                 Tiere an ihrem Ort zur Uhr tick (ändert sich je Bild)
@@ -84,18 +87,24 @@ export function waterAt({ eye, dir, limit, world, water }) {
   return null;
 }
 
+/** Wasser und Größe der besten Kanne einer Figur (alle ihre Kannen teilen sich das Wasser), oder null ohne Kanne. */
+export function canLevel(inventory, records = {}, actorId = null) {
+  const can = toolOf(inventory, 'can');
+  return can && { water: Math.min(can.power, records.can?.[actorId]?.water ?? 0), power: can.power };
+}
+
 /** Fasst die Kanne der Figur noch Wasser? Ohne Kanne nein: dann lohnt der Griff zum Wasser nicht. */
 function canTakesWater(inventory, records, actorId) {
   const can = toolOf(inventory, 'can');
   if (!can) return false;
-  return (records.can?.[actorId]?.water ?? 0) < can.power;
+  return canLevel(inventory, records, actorId).water < can.power;
 }
 
 const SOIL_WORK = new Set(['farm.till', 'farm.sow', 'farm.water']);
 export function useOf(view = {}) {
   const use = plainUse(view);
   if (view.animal || !view.held || itemDef(view.held)?.kind !== 'animal') return use;
-  if (use && !use.none && !SOIL_WORK.has(use.kind) || use?.hint) return use;
+  if (use && !use.none && !SOIL_WORK.has(use.kind) || use?.none && use.hint) return use;
   return { none: true, hint: view.stalls === 0 ? 'Alle Tröge sind voll. Stell noch einen auf.' : 'Zum Futtertrog bringen' };
 }
 
@@ -144,7 +153,9 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
     }
     if (id === 'block.soil' || id === 'block.soil_sown') {
       if (wetsFields(weather) || records.field?.[key(pos)]?.wet === today) return { none: true };
-      return { kind: 'farm.water', payload: { pos }, verb: 'Gießen' };
+      const water = { kind: 'farm.water', payload: { pos }, verb: 'Gießen' }, can = canLevel(inventory, records, actorId);
+      if (!can) return water;
+      return can.water > 0 ? { ...water, what: `noch ${can.water} Mal` } : { ...water, hint: 'Kanne leer · am Wasser füllen' };
     }
   }
   // 12 · Gericht in der Hand, kein Ziel, an dem die Taste etwas anderes täte

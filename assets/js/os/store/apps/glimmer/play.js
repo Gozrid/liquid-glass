@@ -40,7 +40,7 @@ import { store as prefs } from '../../../../core/util.js';
 import { blockTable, WORLD, startBar, CHAPTERS, STORY_CHAPTERS, chapterOf } from './content/catalog.js';
 import { HOF_PATCHES } from './content/places/weidenhang.js';
 import { CHEST_BLOCK } from './content/blocks.js';
-import { CHEST_PLAN_HINT, chestPlanUnlocked, recipeLock, recipesAt } from './content/recipes.js';
+import { CHEST_PLAN_HINT, chestPlanUnlocked, recipeLock, recipesAt, TOOLS } from './content/recipes.js';
 import { gestureDef, gestureActive } from './content/gestures.js';
 import { itemDef } from './content/items.js';
 import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/thread.js';
@@ -59,7 +59,7 @@ import { withStory, chapterView, storyView, travelUse } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { animalAt, waterAt, useOf, clearOf, hintOf, canLevel, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -311,7 +311,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (r.collection !== 'inventory' || r.id === actorId) touched.add(r.collection);      // was die andere trägt, zeigt hier keine Fläche
     }
     if (touched.has('ghost')) ghostCount = Object.keys(rec.ghost).length;
-    if (touched.has('inventory')) paintSlots();
+    if (touched.has('inventory') || touched.has('can')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
@@ -332,10 +332,16 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
   // ---------- Material, Leiste und HUD ----------
   const inventory = () => rec.inventory[actorId] || { items: {} };
+  const CANS = new Set(TOOLS.filter((x) => x.kind === 'can').map((x) => x.id));
   /** Neun Plätze: die eigene Ordnung der Figur, sonst die Reihenfolge des Katalogs. */
   const hotbar = () => {
     const inv = inventory();
-    return barOf(inv, BAR_FALLBACK).map((blockId) => (blockId ? { blockId, count: inv.items?.[blockId] || 0 } : null));
+    const can = canLevel(inv, rec, actorId);
+    const level = can && { fill: can.water / can.power, fillText: `${can.water} von ${can.power}` };
+    return barOf(inv, BAR_FALLBACK).map((blockId) => {
+      const count = inv.items?.[blockId] || 0;
+      return blockId ? { blockId, count, ...(count > 0 && CANS.has(blockId) ? level : null) } : null;
+    });
   };
   function paintSlots() {
     hud.setSlots(hotbar(), slot);

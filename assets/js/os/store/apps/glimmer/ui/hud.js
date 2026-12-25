@@ -10,6 +10,8 @@
 //             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0.
 //             blockId darf auch eine Kennung aus ITEMS sein (content/items.js, 10.5): Name und Farbe aus itemDef, Symbol nach Art
 //             statt Würfelfeld, Platz mit data-kind="item" (Blöcke: data-kind="block").
+//             fill 0…1 (wahlfrei, H21): blauer Balken unten im Platz, bei 0 gestrichelter Rand (data-fill). fillText ersetzt in der
+//             Vorlesefassung die Anzahl: „1: Glimmerkanne, 35 von 80“.
 //   ziel    = { hit, adjacent, mode: 'break' | 'place', blockId? } – zeigt, welche Zelle die nächste Aktion trifft; null = neutral
 //             ziel.verb (wahlfrei, seit 1K): eigenes Verb der Zielanzeige statt „Abbauen“/„Setzen“, z. B. 'Benutzen' bei einem
 //             Block, der sich nicht abbauen, aber benutzen lässt; '' zeigt nur den Namen. Am Element steht es als data-verb.
@@ -730,6 +732,9 @@ style('glimmer-hud', `
 .glim-hud-swatch.is-item { inset: 14%; }
 .glim-hud-slot.is-empty .glim-hud-swatch { opacity: .32; }
 .glim-hud-count { position: absolute; right: 3px; bottom: 1px; font-size: 11px; font-weight: 700; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
+.glim-hud-fill { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 5px; overflow: hidden; background: rgba(6, 14, 24, .75); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55); }
+.glim-hud-fill i { display: block; height: 100%; background: #6cc3ff; transition: width .2s; }
+.glim-hud-slot.is-dry::after { content: ''; position: absolute; inset: 1px; border: 2px dashed #a8d8f5; pointer-events: none; }
 .glim-hud-key { position: absolute; left: 4px; top: 2px; font-size: 9px; opacity: .7; text-shadow: 0 0 2px #000; }
 .glim-hud-name { position: absolute; left: 50%; bottom: calc(var(--slot) + 26px); transform: translateX(-50%); padding: 2px 10px; border-radius: 9px; white-space: nowrap;
   background: rgba(10, 16, 26, .55); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); font-weight: 600; opacity: 0; transition: opacity .3s; }
@@ -924,7 +929,7 @@ style('glimmer-hud', `
   font: 700 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
 .glim-sum button:hover { background: #ffd98a; }
 .glim-sum button:focus-visible { outline: 2.5px solid #ffe2a6; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .glim-hud-energy[data-low="true"] { animation: none; } .glim-rest, .glim-sum { animation: none; } .glim-hud-meter > span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .glim-hud-energy[data-low="true"] { animation: none; } .glim-rest, .glim-sum { animation: none; } .glim-hud-meter > span, .glim-hud-fill i { transition: none; } }
 
 .glim-inv { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 16px; box-sizing: border-box;
   background: rgba(6, 10, 18, .5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: #f6f1e4;
@@ -1258,14 +1263,16 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
         const d = s ? def(s.blockId) : null;
         const free = !!s && s.count === null;          // unbegrenzt: keine Zahl, nie leer
         const count = s ? s.count | 0 : 0;
+        const fill = d && Number.isFinite(s.fill) ? Math.max(0, Math.min(1, s.fill)) : null;
         return h('button.glim-hud-slot', {
-          type: 'button', tabIndex: -1, dataset: { slot: i, block: s?.blockId || '', kind: d?.kind || '' },
-          class: [i === active ? 'is-active' : '', !s || (!free && count <= 0) ? 'is-empty' : ''].filter(Boolean).join(' '),
-          'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${count}`) : 'leer'}`, 'aria-pressed': String(i === active),
+          type: 'button', tabIndex: -1, dataset: { slot: i, block: s?.blockId || '', kind: d?.kind || '', ...(fill === null ? {} : { fill: fill.toFixed(3) }) },
+          class: [i === active ? 'is-active' : '', !s || (!free && count <= 0) ? 'is-empty' : '', fill === 0 ? 'is-dry' : ''].filter(Boolean).join(' '),
+          'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${s.fillText || count}`) : 'leer'}`, 'aria-pressed': String(i === active),
         },
         h('span.glim-hud-key', String(i + 1)),
         d ? h('span.glim-hud-swatch', { class: d.kind === 'item' ? 'is-item' : '', html: itemSvg(d), style: swatchStyle(d) }) : null,
-        d && !free ? h('span.glim-hud-count', String(count)) : null);
+        d && !free && fill === null ? h('span.glim-hud-count', String(count)) : null,
+        fill === null ? null : h('span.glim-hud-fill', h('i', { style: { width: `${fill * 100}%` } })));
       }));
       if (moved || before !== slots[active]?.blockId) showName();
       drawTarget();

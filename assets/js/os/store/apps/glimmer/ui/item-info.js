@@ -20,7 +20,7 @@
 
 import { cropOfSeed, finaleDone, ripensFrom, sowSeasons } from '../content/farm.js';
 import { itemDef } from '../content/items.js';
-import { BUFF_NAME, RECIPES } from '../content/recipes.js';
+import { BUFF_NAME, RECIPES, TOOLS } from '../content/recipes.js';
 import { calendarOf } from '../sim/clock.js';
 
 export const SEASON_NAME = Object.freeze({ spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' });
@@ -71,11 +71,12 @@ function useInfo(itemId, def) {
   return [list ? `Zutat für ${list}` : '', def?.sell > 0 ? `Verkauf: ${def.sell === 1 ? '1 Münze' : `${def.sell.toLocaleString('de-DE')} Münzen`}` : ''].filter(Boolean).join(' · ');
 }
 
+const CAN_POWER = new Map(TOOLS.filter((t) => t.kind === 'can').map((t) => [t.id, t.power]));
 export function itemInfo(itemId, { day = null, records = {}, stalls = null } = {}) {
   const crop = cropOfSeed(itemId);
   const def = itemDef(itemId);
   const main = crop ? seedInfo(crop, day, records) : def?.kind === 'animal' ? animalInfo(stalls)
-    : { text: def?.kind === 'food' ? foodInfo(def) : '', state: null };
+    : { text: def?.kind === 'food' ? foodInfo(def) : CAN_POWER.has(itemId) ? `Fasst ${CAN_POWER.get(itemId)} Mal Gießen.` : '', state: null };
   return { ...main, use: useInfo(itemId, def) };
 }
 export function infoLine(itemId, stand) {
