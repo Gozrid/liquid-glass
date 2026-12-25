@@ -1,0 +1,243 @@
+{
+  "base": "http://127.0.0.1:8119",
+  "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k19",
+  "when": "2026-12-25T22:46:44.846Z",
+  "d8": {
+    "device": {
+      "coarse": true,
+      "side": 390,
+      "saved": null
+    },
+    "first": {
+      "A": {
+        "view": 6,
+        "shown": 480,
+        "chunks": 480,
+        "triangles": 21787
+      },
+      "B": {
+        "view": 4,
+        "shown": 288,
+        "chunks": 288,
+        "triangles": 14627
+      }
+    },
+    "szenen": {
+      "start": [
+        6,
+        6
+      ],
+      "springen": [
+        [
+          1,
+          [
+            4,
+            4
+          ],
+          [
+            6,
+            4
+          ]
+        ],
+        [
+          1,
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            6
+          ]
+        ],
+        [
+          1,
+          [
+            6,
+            6
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      ],
+      "stop": [
+        [
+          6,
+          6
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "weich": {
+        "bilder": 57,
+        "sprung": 0.05266661279838125,
+        "danach": [
+          4,
+          4
+        ]
+      },
+      "gemeinsam": [
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "abbruch": [
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ]
+    },
+    "steps": [
+      [
+        "mittel",
+        360
+      ],
+      [
+        "weit",
+        440
+      ],
+      [
+        "nah",
+        288
+      ]
+    ]
+  },
+  "d9": {
+    "before": {
+      "mean": 59,
+      "spread": 28
+    },
+    "after": {
+      "mean": 59,
+      "spread": 28
+    },
+    "panelMs": 3024,
+    "darunter": {
+      "menue": [
+        true,
+        [
+          "Das Bild ist weg"
+        ],
+        "tafel"
+      ],
+      "tasten": [
+        "tafel:reload",
+        "tafel:reload",
+        "tafel:reload"
+      ],
+      "weg": 0,
+      "zu": [
+        [],
+        "spiel"
+      ],
+      "tagebuch": [
+        "tafel:reload",
+        "tafel:reload",
+        "tafel:reload",
+        true
+      ],
+      "szene": [
+        "tafel:reload",
+        "tafel:reload",
+        true
+      ]
+    },
+    "pause": {
+      "darunter": [
+        [
+          [
+            "Das Bild ist weg",
+            true,
+            true
+          ],
+          [
+            "Kurze Pause",
+            false,
+            false
+          ]
+        ],
+        "tafel"
+      ],
+      "danach": [
+        [
+          [
+            "Kurze Pause",
+            true,
+            true
+          ]
+        ],
+        "pause"
+      ],
+      "weiter": [
+        true,
+        []
+      ],
+      "darueber": [
+        [
+          [
+            "Kurze Pause",
+            false,
+            false
+          ],
+          [
+            "Das Bild ist weg",
+            true,
+            true
+          ]
+        ],
+        "tafel"
+      ],
+      "ohnePause": [
+        true,
+        [
+          [
+            "Das Bild ist weg",
+            true,
+            true
+          ]
+        ],
+        "tafel"
+      ],
+      "ende": [
+        [],
+        true
+      ]
+    },
+    "reload": {
+      "was": {
+        "rev": 283,
+        "tick": 357390
+      },
+      "now": {
+        "rev": 284,
+        "tick": 357390
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "platform": "darwin arm64",
+  "node": "v26.15.1",
+  "browser": "159.0.8154.6",
+  "screens": [
+    {
+      "mode": "Desktop",
+      "width": 1024,
+      "height": 720
+    },
+    {
+      "mode": "Touch hochkant",
+      "width": 390,
+      "height": 740
+    },
+    {
+      "mode": "Touch quer",
+      "width": 740,
+      "height": 390
+    }
+  ],
+  "shots": [
+    "blaupause-neu-desktop.png",
+    "blaupause-vorlage-desktop.png",
+    "hud-freiform-desktop.png",
+    "karte-himmelsinseln-desktop.png",
+    "abspann-titel-desktop.png",
+    "abspann-altwald-desktop.png",
+    "abspann-finale-desktop.png",
+    "abspann-figures-desktop.png",
+    "abspann-people-desktop.png",
+    "abspann-thanks-desktop.png",
+    "blaupause-neu-hoch.png",
+    "blaupause-vorlage-hoch.png",
+    "hud-freiform-hoch.png",
+    "karte-himmelsinseln-hoch.png",
+    "abspann-titel-hoch.png",
+    "abspann-altwald-hoch.png",
+    "abspann-finale-hoch.png",
+    "abspann-figures-hoch.png",
+    "abspann-people-hoch.png",
+    "abspann-thanks-hoch.png",
+    "blaupause-neu-quer.png",
+    "blaupause-vorlage-quer.png",
+    "hud-freiform-quer.png",
+    "karte-himmelsinseln-quer.png",
+    "abspann-titel-quer.png",
+    "abspann-altwald-quer.png",
+    "abspann-finale-quer.png",
+    "abspann-figures-quer.png",
+    "abspann-people-quer.png",
+    "abspann-thanks-quer.png"
+  ]
+}

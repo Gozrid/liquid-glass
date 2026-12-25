@@ -1,0 +1,19 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8119 node plan/glimmertal/tests/browser/b6-entwurf.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k19
+Node v26.15.1
+
+OK   ohne Änderungen öffnet „Testwelt“ sofort
+OK   Umbauen, „Testwelt“: Die Frage kommt im Wortlaut — {"offen":true,"text":"Der Entwurf hat Änderungen, die noch nicht gesichert sind. In der Testwelt sind sie zu sehen, im Baumeister gehen sie sonst verloren.","knoepfe":["Weiterbauen","Ohne Sichern testen","Sichern und testen"]}
+OK   „Weiterbauen“ bleibt im Baumeister, der Umbau steht noch
+OK   „Sichern und testen“: Umbau in der Testwelt und danach im Baumeister — "block.plank"
+OK   „Ohne Sichern testen“: Im Baumeister liegt der gesicherte Stand — block.plank
+OK   „Menü“ fragt weiter mit den bisherigen Texten — {"offen":true,"text":"Der Entwurf hat Änderungen, die noch nicht gesichert sind. Ohne Sichern gehen sie verloren.","knoepfe":["Weiterbauen","Verwerfen","Sichern und zurück"]}
+OK   „Verwerfen“: Der alte Stand ist da — block.plank
+OK   Umbauen, Fenster schließen, neu öffnen: Der Umbau ist da — block.stone
+OK   Schließen mitten im Sichern: Der jüngste Stand gewinnt — block.glass
+OK   ohne Änderungen schreibt das Schließen nichts
+OK   Sichern scheitert: Der Baumeister bleibt offen und meldet es — Sichern fehlgeschlagen: put auf „drafts“ ist nicht möglich (QuotaExceededError: Kein Platz).
+OK   zweiter Versuch: Testwelt öffnet
+     Ausgangsstand der Prüfzelle: null
+Konsole: nichts Unerwartetes
+== 12 bestanden, 0 fehlgeschlagen

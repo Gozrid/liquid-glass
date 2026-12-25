@@ -1,0 +1,220 @@
+{
+  "node": "v26.15.1",
+  "url": "http://127.0.0.1:8037",
+  "old": {
+    "sha": "beebe47e8770357db26652acf76b9120209f98ba"
+  },
+  "updated": {
+    "sha": "dc487969a410d2960b02a7a4a5d7058a368714a3"
+  },
+  "offline": null,
+  "tausch": {
+    "Übergang": {
+      "alt": {
+        "startet": true,
+        "app": null,
+        "kern": null
+      },
+      "abweichendJeAufruf": [
+        1,
+        0
+      ],
+      "worker": "activated",
+      "neu": {
+        "startet": true,
+        "app": null,
+        "kern": null
+      },
+      "waits": false
+    },
+    "Übergang mit Netzabriss nach 40 App-Dateien": {
+      "alt": {
+        "startet": true,
+        "app": null,
+        "kern": null
+      },
+      "abweichendJeAufruf": [
+        20,
+        19,
+        0
+      ],
+      "worker": "activated",
+      "neu": {
+        "startet": true,
+        "app": null,
+        "kern": null
+      },
+      "waits": false
+    },
+    "stand": {
+      "kern": 69,
+      "apps": 166
+    },
+    "mischung": {
+      "keineMarke": [
+        1,
+        1
+      ],
+      "voll": [
+        2,
+        2,
+        2
+      ],
+      "umzugBei50KB": true,
+      "vollBestand": {
+        "fableos-core-v1": {
+          "2": 56
+        },
+        "fableos-apps": {
+          "2": 166
+        }
+      },
+      "vorUmzug": 3,
+      "zerrissen": {
+        "fableos-core-v1": {
+          "2": 19,
+          "3": 19
+        },
+        "fableos-apps": {
+          "2": 55,
+          "3": 57
+        },
+        "fableos-next": {
+          "3": 222
+        }
+      },
+      "nachAbriss": 3,
+      "aufgehalten": "held",
+      "danach": 3,
+      "fertig": {
+        "fableos-core-v1": {
+          "3": 56
+        },
+        "fableos-apps": {
+          "3": 166
+        }
+      },
+      "beendet": [
+        {
+          "ms": 10,
+          "soll": 2,
+          "ist": 2,
+          "suche": "update",
+          "umzugOffen": true,
+          "bestand": {
+            "fableos-core-v1": {
+              "2": 56
+            },
+            "fableos-apps": {
+              "2": 166
+            }
+          }
+        },
+        {
+          "ms": 80,
+          "soll": 3,
+          "ist": 3,
+          "suche": "update",
+          "umzugOffen": true,
+          "bestand": {
+            "fableos-core-v1": {
+              "3": 56
+            },
+            "fableos-apps": {
+              "3": 166
+            }
+          }
+        },
+        {
+          "ms": 300,
+          "soll": 4,
+          "ist": 4,
+          "suche": "update",
+          "umzugOffen": true,
+          "bestand": {
+            "fableos-core-v1": {
+              "4": 56
+            },
+            "fableos-apps": {
+              "4": 166
+            }
+          }
+        },
+        {
+          "ms": 1200,
+          "soll": 5,
+          "ist": 5,
+          "suche": "update",
+          "umzugOffen": true,
+          "bestand": {
+            "fableos-core-v1": {
+              "5": 56
+            },
+            "fableos-apps": {
+              "5": 166
+            }
+          }
+        },
+        {
+          "ms": 1600,
+          "soll": 6,
+          "ist": 6,
+          "suche": "update",
+          "umzugOffen": false,
+          "bestand": {
+            "fableos-core-v1": {
+              "6": 56
+            },
+            "fableos-apps": {
+              "6": 166
+            }
+          }
+        },
+        {
+          "ms": 2000,
+          "soll": 7,
+          "ist": 7,
+          "suche": "update",
+          "umzugOffen": false,
+          "bestand": {
+            "fableos-core-v1": {
+              "7": 56
+            },
+            "fableos-apps": {
+              "7": 166
+            }
+          }
+        },
+        {
+          "ms": 2500,
+          "soll": 8,
+          "ist": 8,
+          "suche": "update",
+          "umzugOffen": false,
+          "bestand": {
+            "fableos-core-v1": {
+              "8": 56
+            },
+            "fableos-apps": {
+              "8": 166
+            }
+          }
+        }
+      ],
+      "fenster": {
+        "neu": 2,
+        "alt": 1,
+        "neuWieder": 2,
+        "danach": 2,
+        "bestand": {
+          "fableos-core-v1": {
+            "2": 56
+          },
+          "fableos-apps": {
+            "2": 166
+          }
+        }
+      }
+    }
+  }
+}

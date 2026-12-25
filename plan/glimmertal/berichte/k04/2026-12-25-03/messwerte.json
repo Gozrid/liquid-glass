@@ -1,0 +1,90 @@
+{
+ "browser": "159.0.8154.6",
+ "node": "v26.15.1",
+ "klicks": [
+  {
+   "fall": "Karte „An meiner Position“, die andere läuft",
+   "angleichen": true,
+   "ms": 40,
+   "angekommen": 20,
+   "von": 20
+  },
+  {
+   "fall": "Karte „An meiner Position“, die andere läuft",
+   "angleichen": true,
+   "ms": 80,
+   "angekommen": 20,
+   "von": 20
+  },
+  {
+   "fall": "Karte „An meiner Position“, die andere läuft",
+   "angleichen": true,
+   "ms": 150,
+   "angekommen": 20,
+   "von": 20
+  },
+  {
+   "fall": "Karte „An meiner Position“, die andere läuft",
+   "angleichen": true,
+   "ms": 250,
+   "angekommen": 20,
+   "von": 20
+  },
+  {
+   "fall": "Reiter „Karte“, die andere läuft",
+   "angleichen": true,
+   "ms": 150,
+   "angekommen": 20,
+   "von": 20
+  },
+  {
+   "fall": "Inventar, die andere baut",
+   "angleichen": true,
+   "ms": 40,
+   "angekommen": 20,
+   "von": 20
+  },
+  {
+   "fall": "Inventar, die andere baut",
+   "angleichen": true,
+   "ms": 80,
+   "angekommen": 20,
+   "von": 20
+  },
+  {
+   "fall": "Inventar, die andere baut",
+   "angleichen": true,
+   "ms": 150,
+   "angekommen": 20,
+   "von": 20
+  },
+  {
+   "fall": "Inventar, die andere baut",
+   "angleichen": true,
+   "ms": 250,
+   "angekommen": 20,
+   "von": 20
+  },
+  {
+   "fall": "Inventar, der eigene Bestand ändert sich",
+   "angleichen": true,
+   "ms": 150,
+   "angekommen": 20,
+   "von": 20
+  },
+  {
+   "fall": "Karte „An meiner Position“, die andere läuft",
+   "angleichen": false,
+   "ms": 150,
+   "angekommen": 5,
+   "von": 20
+  },
+  {
+   "fall": "Inventar, der eigene Bestand ändert sich",
+   "angleichen": false,
+   "ms": 150,
+   "angekommen": 0,
+   "von": 20
+  }
+ ]
+}
