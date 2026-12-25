@@ -27,3 +27,226 @@ test('W12: Bilder alle 0,3 s bewegen die Uhr mit fünf Schritten je Bild, eine P
   assert.equal(steps([5]), 0, 'fünf Sekunden Pause bewegen nichts');
   assert.equal(steps(Array(60).fill(1 / 60)), 20, 'gewöhnliche Bildrate wie bisher');
 });
+
+// ---------- N7 · Vorausrechnen beim Gast ----------
+const C = await import(mod('glimmer/content/catalog.js'));
+const { createWorld } = await import(mod('glimmer/world/chunks.js'));
+const { moveBody, BODY, solidAt } = await import(mod('glimmer/world/collision.js'));
+const { stepActor } = await import(mod('glimmer/sim/movement.js'));
+const { newWorld } = await import(mod('glimmer/state.js'));
+const { createForecast } = await import(mod('glimmer/sim/forecast.js'));
+const { check } = await import(mod('glimmer/net/protocol.js'));
+
+const physics = { moveBody, BODY, solidAt };
+const rng = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+const quantile = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) * p)]; };
+const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const STAND = Object.freeze({ right: 0, forward: 0, jump: false, yaw: 0, pitch: 0 });
+
+const blocks = C.blockTable();
+const checkpoint = newWorld({ seed: 20261202, generator: C.WORLD.generator, bounds: C.WORLD.bounds, places: C.worldPlaces(), startItems: C.WORLD.startItems });
+const world = createWorld({ meta: { seed: checkpoint.seed, generator: checkpoint.generator, bounds: checkpoint.bounds }, places: checkpoint.places, blocks, edits: checkpoint.blockEdits });
+const START = Object.values(checkpoint.actors)[1].pos;
+
+/** Ebene aus festem Boden bei y = 0 mit festen Zellen set ('x,y,z') darauf: für Kanten, die sich genau stellen lassen. */
+function flat(cells = []) {
+  const set = new Set(cells.map(String));
+  return {
+    set, bounds: { min: [-512, 0, -512], max: [512, 64, 512] }, blocks: { list: [{ solid: false }, { solid: true }] },
+    getIndex: (x, y, z) => (y < 1 || set.has(`${x},${y},${z}`) ? 1 : 0),
+  };
+}
+
+/**
+ * Beide Geräte in einer Zeitachse (ms): Der Gast rechnet alle 50 ms, die Gastgeberin drift schneller, die Schritte wandern also gegeneinander
+ * wie auf zwei echten Geräten. Dazwischen eine Leitung mit Laufzeit, Schwankung und Verlust. Das Bild des Gasts entsteht alle 15 ms wie in play.js.
+ * plan(t, api) → Eingabe des Gasts, darf über api eingreifen: hold (Gastgeberin steht), off (Gast rechnet nicht voraus), put (versetzen)
+ */
+function duel({ world: w = world, guestWorld = w, start = START, lat = 0, jit = 0, loss = 0, drift = 0.005, seed = 1, ms = 60000, plan }) {
+  const r = rng(seed);
+  const f = createForecast({ world: guestWorld, physics, dt: TICK });
+  let host = { pos: [...start], yaw: 0, pitch: 0 }, motion = { vel: [0, 0, 0], onGround: false };
+  const remote = { input: STAND, seq: -1, hop: false };
+  const api = { hold: false, off: false, host: () => host.pos, forecast: f, put(pos) { host = { ...host, pos: [...pos] }; motion = { vel: [0, 0, 0], onGround: false }; } };
+  let up = [], down = [], due = 35, seq = 0, tick = 0, got = -1, last = null, seen = null, input = STAND;
+  const out = { gaps: [], jerks: [], path: [], snaps: 0, api };
+  for (let t = 0; t < ms; t += 5) {
+    if (t % 50 === 15) {
+      input = plan(t, api) ?? STAND;
+      if (api.off) f.stop();
+      seq += 1;
+      f.step(seq, input);
+      if (r() >= loss) up.push({ at: t + lat + r() * jit, seq, input });
+    }
+    for (const m of up.filter((m) => m.at <= t)) if (m.seq > remote.seq) { remote.seq = m.seq; remote.input = m.input; remote.hop ||= m.input.jump; }
+    up = up.filter((m) => m.at > t);
+    const turn = t >= due;
+    if (turn) due += 50 * (1 - drift);
+    if (turn && !api.hold) {
+      ({ actor: host, motion } = stepActor(w, physics, host, motion, { ...remote.input, jump: remote.input.jump || remote.hop }, TICK));
+      remote.hop = false;
+      tick += 1;
+      if (r() >= loss) down.push({ at: t + lat + r() * jit, tick, ack: remote.seq >= 0 ? remote.seq : undefined, pos: [...host.pos] });
+    }
+    for (const m of down.filter((m) => m.at <= t)) {
+      if (m.tick <= got) continue;
+      if (api.off) f.stop();
+      else {
+        f.confirm({ ack: m.ack, pos: m.pos, rise: last && m.tick - last.tick <= 3 ? (m.pos[1] - last.pos[1]) / ((m.tick - last.tick) * TICK) : 0 });
+        out.gaps.push(f.stats().off);
+      }
+      got = m.tick;
+      last = m;
+    }
+    down = down.filter((m) => m.at > t);
+    if (t % 15 === 0 && last) {
+      const pos = f.show(f.running() ? f.at(((t - 15) % 50 + 50) % 50 / 50) : last.pos, 0.015);
+      if (seen) out.jerks.push(apart(pos, seen));
+      seen = pos;
+      out.path.push({ t, pos, host: [...host.pos], on: f.running() });
+    }
+  }
+  out.snaps = f.stats().snaps;
+  return out;
+}
+/** Zufälliges Laufen, Drehen und Springen mit Pausen. */
+function wander(seed) {
+  const r = rng(seed + 100);
+  let until = 0, input = STAND;
+  const stops = [];
+  const plan = (t) => {
+    if (t >= until) {
+      const go = r() < 0.7;
+      input = { right: go && r() < 0.4 ? (r() < 0.5 ? 1 : -1) : 0, forward: go ? (r() < 0.8 ? 1 : -1) : 0, jump: go && r() < 0.35, yaw: r() * 6.283, pitch: 0 };
+      until = t + (go ? 200 + r() * 1800 : 1600);
+      if (!go) stops.push(t);
+    }
+    return input;
+  };
+  return { plan, stops };
+}
+
+const LINES = [
+  { lat: 1, jit: 2, loss: 0, most: 0.15 }, { lat: 20, jit: 10, loss: 0, most: 0.25 }, { lat: 50, jit: 30, loss: 0.01, most: 0.4 }, { lat: 100, jit: 60, loss: 0.03, most: 0.6 },
+];
+const leaps = (d) => d.jerks.filter((v) => v > 0.5).length;       // ein Bild trägt beim Laufen 0,06, im Fall höchstens 0,6 Blöcke
+const settled = (d, t) => { const p = d.path.find((x) => x.t >= t); return apart(p.pos, p.host); };
+
+test('N7: zufälliges Laufen und Springen in der echten Welt, je Leitung fünf Minuten', () => {
+  for (const { lat, jit, loss, most } of LINES) {
+    for (const seed of [1, 2]) {
+      const { plan, stops } = wander(seed);
+      const d = duel({ lat, jit, loss, seed, ms: 300000, plan });
+      const m = quantile(d.gaps, 0.5), p95 = quantile(d.gaps, 0.95);
+      const after = stops.filter((t) => t + 1500 < 300000).map((t) => settled(d, t + 1450 + lat));
+      const line = `${lat} ms ± ${jit}, Verlust ${loss * 100} %, Lauf ${seed}: Median ${m.toFixed(3)}, 95 % ${p95.toFixed(2)}, Neuanfänge ${d.snaps}, Sprünge im Bild ${leaps(d)}, nach dem Anhalten höchstens ${Math.max(...after).toFixed(3)}`;
+      console.log(`    ${line}`);
+      assert.ok(m <= 0.1 && p95 <= most && d.snaps <= 10 && leaps(d) <= 2, line);
+      assert.ok(after.length > 20 && Math.max(...after) <= 0.02, line);
+    }
+  }
+});
+
+test('N7: im Wasser wie an Land', () => {
+  const w = world, pond = [];
+  for (let x = -60; x < 60 && pond.length < 1; x += 1) for (let z = -60; z < 60; z += 1) for (let y = 30; y > 5; y -= 1) {
+    if (w.getBlock(x, y, z) === 'block.water' && !solidAt(w, x, y + 1, z) && !solidAt(w, x + 1, y, z) && !solidAt(w, x, y, z + 1)) { pond.push([x + 0.5, y, z + 0.5]); break; }
+  }
+  assert.ok(pond.length, 'die Welt hat Wasser');
+  const { plan } = wander(5);
+  const d = duel({ start: pond[0], lat: 50, jit: 30, loss: 0.01, seed: 5, ms: 20000, plan });
+  assert.ok(quantile(d.gaps, 0.95) <= 0.5 && leaps(d) <= 1);
+});
+
+test('N7: Kante. Landet nur eine der beiden Rechnungen auf der Stufe, stehen sie nach einer Sekunde wieder gleich', () => {
+  const ledge = [];
+  for (let x = -4; x <= 4; x++) for (let z = -9; z <= -3; z++) ledge.push([x, 1, z]);
+  const w = flat(ledge);
+  for (const { lat, jit, loss } of LINES) for (let seed = 1; seed <= 20; seed++) {
+    // Anlauf und Sprung auf eine Stufe, jedes Mal ein wenig anders, dann loslassen
+    const hop = 300 + seed * 15;
+    const d = duel({ world: w, start: [0.5, 1, 1.5], lat, jit, loss, seed, ms: 4000, plan: (t) => (t < 200 || t > 1900 ? STAND : { ...STAND, forward: 1, jump: t > hop }) });
+    assert.ok(settled(d, 3600) <= 0.02, `${lat} ms, Lauf ${seed}: ${settled(d, 3600)}`);
+    assert.ok(leaps(d) <= 1);
+  }
+});
+
+test('N7: Sturz von einer Kante, ohne durch den Boden zu fallen', () => {
+  const tower = [];
+  for (let x = -1; x <= 1; x++) for (let z = -2; z <= 1; z++) tower.push([x, 20, z]);
+  const w = flat(tower);
+  for (const { lat, jit, loss } of LINES) for (let seed = 1; seed <= 10; seed++) {
+    const d = duel({ world: w, start: [0.5, 21, 0.5], lat, jit, loss, seed, ms: 5000, plan: (t) => (t < 200 || t > 2200 ? STAND : { ...STAND, forward: 1 }) });
+    assert.ok(d.path.every((p) => p.pos[1] >= 0.99), 'nie im Boden');
+    assert.ok(Math.abs(d.path.at(-1).host[1] - 1) < 1e-6 && settled(d, 4500) <= 0.02);
+  }
+});
+
+test('N7: Versetzen (Ballonfahrt, Aufwachen zu Hause) springt einmal und läuft am neuen Ort weiter', () => {
+  const w = flat();
+  for (const { lat, jit, loss } of LINES) {
+    let done = false;
+    const d = duel({ world: w, start: [0.5, 1, 0.5], lat, jit, loss, seed: 3, ms: 6000, plan: (t, api) => { if (t > 2000 && !done) { done = true; api.put([200.5, 1, 200.5]); } return t < 4000 ? { ...STAND, forward: 1 } : STAND; } });
+    assert.equal(leaps(d), 1, `${lat} ms: ein Sprung im Bild`);
+    const between = d.path.filter((p) => p.pos[0] > 5 && p.pos[0] < 195);
+    assert.equal(between.length, 0, 'kein Gleiten zwischen den Orten');
+    assert.ok(settled(d, 5500) <= 0.02);
+  }
+});
+
+test('N7: Sichern hält die Gastgeberin kurz an. Der Gast läuft höchstens 0,4 s voraus und danach gleich weiter', () => {
+  const w = flat();
+  for (const { lat, jit, loss } of LINES) for (const pause of [100, 300, 1500]) {
+    const d = duel({ world: w, start: [0.5, 1, 0.5], lat, jit, loss, seed: 4, ms: 8000, plan: (t, api) => { api.hold = t >= 2000 && t < 2000 + pause; return t < 6000 ? { ...STAND, forward: 1 } : STAND; } });
+    const far = Math.max(...d.path.filter((p) => p.t > 2000 && p.t < 2000 + pause + 200).map((p) => apart(p.pos, p.host)));
+    assert.ok(far < 4.3 * (0.45 + 4 * (lat + jit) / 1000) + 0.3, `${lat} ms, Pause ${pause}: ${far.toFixed(2)}`);
+    if (pause === 1500) assert.ok(settled(d, 2000 + pause - 50) < 0.05, 'wer wartet, steht am bestätigten Ort');
+    assert.ok(settled(d, 7500) <= 0.02);
+    assert.ok(d.path.some((p) => p.t > 2000 + pause + 600 && p.on), 'danach rechnet er wieder voraus');
+  }
+});
+
+test('N7: Pause, Ruhe, gefallen und Szene rechnen nicht voraus, danach beginnt es am bestätigten Ort', () => {
+  const w = flat();
+  const d = duel({ world: w, start: [0.5, 1, 0.5], lat: 50, jit: 30, loss: 0.01, ms: 6000, plan: (t, api) => { api.off = t >= 2000 && t < 3000; api.hold = api.off; return t < 5000 && !api.off ? { ...STAND, forward: 1 } : STAND; } });
+  const inside = d.path.filter((p) => p.t > 2100 && p.t < 2950);
+  assert.ok(inside.every((p) => !p.on), 'steht');
+  assert.ok(apart(inside.at(-1).pos, inside.at(-1).host) < 0.01, 'am bestätigten Ort');
+  assert.ok(d.path.some((p) => p.t > 3200 && p.on) && settled(d, 5800) <= 0.02 && leaps(d) === 0);
+});
+
+test('N7: Ein Block entsteht dort, wo die Figur schon steht: Sie folgt der Gastgeberin, statt darin festzustecken', () => {
+  const guest = flat([[0, 1, 0]]), pos = [0.5, 1, 0.5];
+  const f = createForecast({ world: flat(), physics, dt: TICK });
+  for (let seq = 1; seq <= 3; seq++) f.step(seq, STAND);
+  f.confirm({ ack: 3, pos });
+  assert.ok(f.running());
+  const g = createForecast({ world: guest, physics, dt: TICK });
+  g.step(1, STAND);
+  g.confirm({ ack: 1, pos });                                // in der Zelle
+  g.step(2, STAND);
+  g.confirm({ ack: 2, pos: [0.5, 2, 0.5] });                 // die Gastgeberin steht schon darauf
+  assert.deepEqual(g.at(1), [0.5, 2, 0.5]);
+  assert.equal(g.stats().snaps, 1);
+});
+
+test('N7: Ohne ack (ältere Gastgeberin) oder mit vergessener Nummer rechnet der Gast nicht voraus', () => {
+  const f = createForecast({ world: flat(), physics, dt: TICK });
+  for (let seq = 1; seq <= 100; seq++) f.step(seq, { ...STAND, forward: 1 });
+  f.confirm({ ack: undefined, pos: [0.5, 1, 0.5] });
+  assert.equal(f.running(), false);
+  f.confirm({ ack: 30, pos: [0.5, 1, 0.5] });
+  assert.equal(f.running(), false, 'die Eingaben seit 30 sind nicht mehr vollständig da');
+  f.confirm({ ack: 98, pos: [0.5, 1, 0.5] });
+  assert.equal(f.running(), true);
+  assert.ok(Math.abs(f.at(1)[2] - (0.5 - 2 * 4.3 * TICK)) < 1e-9, 'zwei Eingaben sind noch unterwegs');
+  f.reset();
+  assert.equal(f.running(), false);
+});
+
+test('N7: ack ist wahlfrei, das Protokoll bleibt gleich', () => {
+  const pose = { type: 'pose', tick: 4, actors: {} };
+  assert.equal(check(pose, 'fast').ok, true);
+  assert.equal(check({ ...pose, ack: 7 }, 'fast').ok, true);
+  assert.equal(check({ ...pose, ack: -1 }, 'fast').ok, false);
+});

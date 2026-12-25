@@ -45,7 +45,7 @@ import { itemDef } from './content/items.js';
 import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/thread.js';
 import { SEED_SOURCES, cropOfSeed, weatherOf } from './content/farm.js';
 import { createWorld } from './world/chunks.js';
-import { moveBody, BODY, raycast } from './world/collision.js';
+import { moveBody, BODY, raycast, solidAt } from './world/collision.js';
 import { createSimulation, baseRules, formRules, giftRules } from './sim/actions.js';
 import { blueprintRules, blueprintCells, blueprintNeed, blueprintSkips } from './sim/building.js';
 import { farmRules, farmSystem, hiveSites } from './sim/farm.js';
@@ -55,7 +55,8 @@ import { createVillage, villageRules, villageConversation, villageFestival } fro
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
 import { withStory, chapterView, storyView, travelUse } from './sim/story.js';
-import { PITCH_LIMIT } from './sim/movement.js';
+import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
+import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, MORNING } from './sim/clock.js';
 import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
@@ -117,7 +118,6 @@ import { personDef } from './content/people/index.js';
 
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
 const POSE_JUMP = 8;            // Blöcke zwischen zwei Ständen, ab denen eine Figur als versetzt gilt (Ballonfahrt)
-const MOVE_EVERY = 1000 / 30;   // ms zwischen zwei Bewegungsmeldungen des Gastgeräts
 const STALE_INPUT = 500;        // ms ohne Bewegungsmeldung, nach denen die andere Figur stehen bleibt
 // Schwaches Licht an der eigenen Figur (technik.md 9.4). Mit 4,5/0,3 lag es schon ab zwei Blöcken unter minLight des Renderers
 // (0,16): Boden und Wand in Griffweite waren in der Tiefe nicht heller als die Biegung zehn Blöcke voraus (Lichtprobe 1I).
@@ -237,9 +237,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let offInput = null;
   const look = { yaw: checkpoint.actors[actorId].yaw, pitch: checkpoint.actors[actorId].pitch };
   const axes = { right: 0, forward: 0, jump: false };
-  const remote = { right: 0, forward: 0, jump: false, yaw: checkpoint.actors[otherId].yaw, pitch: checkpoint.actors[otherId].pitch, held: null, seq: -1, at: 0 };
+  const remote = { right: 0, forward: 0, jump: false, hop: false, yaw: checkpoint.actors[otherId].yaw, pitch: checkpoint.actors[otherId].pitch, held: null, seq: -1, at: 0 };
   let moveSeq = 0;
-  let moveAt = 0;
+  // Das Gastgerät rechnet die eigene Figur voraus, maßgeblich bleibt die Gastgeberin (N7, sim/forecast.js)
+  const forecast = host ? null : createForecast({ world, physics: { moveBody, BODY, solidAt }, dt: TICK });
   let slot = 0;
   let target = null;              // Zielblock
   let ghostTarget = null;         // Bauvorschlag im Blick (Zelle)
@@ -1098,6 +1099,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     cur = { ...cur, ...Object.fromEntries(moved.map((r) => [r.id, { ...cur[r.id], pos: [...r.value.pos] }])) };
     prev = cur;
     buffer.length = 0;
+    forecast?.place();
   }
 
   // ---------- Eingabe ----------
@@ -1149,13 +1151,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       case 'move':
         if (host && m.seq > remote.seq) {
           Object.assign(remote, { right: m.axes?.right || 0, forward: m.axes?.forward || 0, jump: !!m.axes?.jump, yaw: m.yaw, pitch: m.pitch,
-            held: typeof m.held === 'string' && (defOf(m.held) || itemDef(m.held)) ? m.held : null, seq: m.seq, at: performance.now() });
+            held: typeof m.held === 'string' && (defOf(m.held) || itemDef(m.held)) ? m.held : null, seq: m.seq, at: performance.now(),
+            hop: remote.hop || !!m.axes?.jump });      // ein kurzer Sprung zählt, auch wenn vor dem nächsten Schritt schon die folgende Meldung da ist
         }
         return true;
       case 'pose':
         if (!host && !rec.scene.main && m.tick > poseTick) {
           poseTick = m.tick;
           lastTick = m.tick;
+          foresee(m);
           buffer.push({ at: performance.now(), tick: m.tick, actors: m.actors });
           if (buffer.length > 12) buffer.shift();
         }
@@ -1173,9 +1177,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // 7K: eine gefallene Figur steht still, bis der Faden sie holt oder sie zu Hause aufwacht
     const inputs = {
       [actorId]: rec.rest[actorId] || isDown(rec, actorId) ? still(actorId, look.yaw, look.pitch) : { right: axes.right, forward: axes.forward, jump: axes.jump, yaw: look.yaw, pitch: look.pitch },
-      [otherId]: fresh && !rec.rest[otherId] && !isDown(rec, otherId) ? { right: remote.right, forward: remote.forward, jump: remote.jump, yaw: remote.yaw, pitch: remote.pitch }
+      [otherId]: fresh && !rec.rest[otherId] && !isDown(rec, otherId) ? { right: remote.right, forward: remote.forward, jump: remote.jump || remote.hop, yaw: remote.yaw, pitch: remote.pitch }
         : still(otherId, remote.yaw, remote.pitch),
     };
+    remote.hop = false;
     const out = sim.step(TICK, inputs);
     // Revisionen der Systeme (Inhaltsstand, Morgen, Hof, Handel): senden und sichern wie die einer Aktion
     for (const { delta, chunks } of out.deltas || []) {
@@ -1187,7 +1192,23 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     prev = cur;
     const mine = heldOwn();
     cur = Object.fromEntries(Object.entries(out.actors).map(([id, a]) => [id, poseOf(a, id === actorId ? mine : remote.held)]));
-    if (!solo) send('fast', { type: 'pose', tick: out.tick, actors: cur });
+    if (!solo) send('fast', { type: 'pose', tick: out.tick, actors: cur, ...(remote.seq >= 0 ? { ack: remote.seq } : {}) });
+  }
+  // ---------- N7 · Der Gast rechnet die eigene Figur voraus ----------
+  /** Nicht im Liegen, nicht gefallen, nicht bei stehender Uhr. In einer Szene gehört die Figur der Szene. */
+  const ahead = () => running && !player.halted() && !rec.rest[actorId] && !isDown(rec, actorId);
+  /** Bestätigter Stand: angleichen oder neu beginnen. Aufgerufen, bevor er in den Puffer kommt. */
+  function foresee(m) {
+    if (!ahead()) { forecast.stop(); return; }
+    const own = m.actors[actorId], before = buffer[buffer.length - 1], was = before?.actors[actorId];
+    const ticks = m.tick - (before?.tick ?? 0);
+    forecast.confirm({ ack: m.ack, pos: own.pos, rise: was && ticks <= 3 && !jumped(was, own) ? (own.pos[1] - was.pos[1]) / (ticks * TICK) : 0 });
+  }
+  function stepGuest() {
+    const input = { right: axes.right, forward: axes.forward, jump: axes.jump, yaw: look.yaw, pitch: look.pitch };
+    moveSeq += 1;
+    forecast.step(moveSeq, input, tempoOf(rec, actorId, lastTick));
+    send('fast', { type: 'move', seq: moveSeq, axes: { right: axes.right, forward: axes.forward, jump: axes.jump }, yaw: look.yaw, pitch: look.pitch, held: heldOwn() });
   }
   // Ein Ortswechsel (Ergebnisfeld move, technik.md 15.1) setzt die Figur weiter, als sie in einem Schritt laufen oder fallen
   // kann. Dann springt das Bild auf den neuen Stand, statt über den Abgrund zu gleiten.
@@ -1196,7 +1217,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     pos: jumped(a, b) ? [...b.pos] : [lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t)],
     yaw: b.yaw, pitch: b.pitch, held: b.held ?? null,
   });
-  function posesAt(now) {
+  function posesAt(now, dt) {
     if (host) {
       const t = Math.min(1, acc / TICK);
       return Object.fromEntries(Object.keys(cur).map((id) => [id, mix(prev[id] || cur[id], cur[id], t)]));
@@ -1210,6 +1231,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     const t = b.at > a.at ? Math.max(0, Math.min(1, (at - a.at) / (b.at - a.at))) : 1;
     cur = Object.fromEntries(Object.keys(b.actors).map((id) => [id, mix(a.actors[id] || b.actors[id], b.actors[id], t)]));
+    if (player.halted()) forecast.place();                     // Szene: Figur und Kamera kommen von ihr
+    else if (cur[actorId]) cur[actorId].pos = forecast.show(forecast.running() ? forecast.at(Math.min(1, acc / TICK)) : cur[actorId].pos, dt);
     return cur;
   }
   /**
@@ -1335,19 +1358,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     last = now;
     dt = frameTime(dt);                          // eine Pause verfällt, bei sehr niedriger Bildrate läuft das Spiel langsamer weiter (W12)
     hostScenes();
+    if (!host && !ahead()) forecast.stop();
     if (running) {
       if (host && player.halted()) acc = 0;                    // Szene: Die Uhr steht für beide
-      else if (host) {
+      else {
         acc += dt;
         let n = 0;
-        while (acc >= TICK && n < 5) { stepHost(now); acc -= TICK; n += 1; }
+        while (acc >= TICK && n < 5) { if (host) stepHost(now); else stepGuest(); acc -= TICK; n += 1; }
         if (n === 5) acc = 0;
-      } else if (now - moveAt >= MOVE_EVERY) {
-        moveAt = now;
-        send('fast', { type: 'move', seq: ++moveSeq, axes: { right: axes.right, forward: axes.forward, jump: axes.jump }, yaw: look.yaw, pitch: look.pitch, held: heldOwn() });
       }
     }
-    poses = posesAt(now);
+    poses = posesAt(now, dt);
     const me = poses[actorId];
     if (!me) return;
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
@@ -1590,6 +1611,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       // Bewegung und Stände beginnen dann vorn. Ohne das bliebe ihre Figur stehen, bis der neue Zähler den alten überholt.
       remote.seq = -1;
       remote.at = 0;
+      remote.hop = false;
+      forecast?.reset();
       poseTick = -1;
       buffer.length = 0;
       fixedProps = null;
@@ -1635,6 +1658,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       ghostTarget: () => (ghostTarget ? [...ghostTarget] : null),
       me: () => ({ ...(cur[actorId] || {}), yaw: look.yaw, pitch: look.pitch }),
       other: () => cur[otherId] || null,
+      /** N7: Vorausrechnen des Gastgeräts { running, off, snaps, waiting }, bei der Gastgeberin null. */
+      forecast: () => forecast?.stats() ?? null,
       items: () => ({ ...(inventory().items || {}) }),
       bar: () => hotbar().map((s) => (s ? s.blockId : null)),
       held: () => ({ [actorId]: heldOwn(), [otherId]: (host ? remote.held : cur[otherId]?.held) ?? null }),

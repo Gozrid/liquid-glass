@@ -18,6 +18,7 @@ assets/js/os/store/
         ├── state.js              [I] Zwischenstand anlegen, kanonische Form, Fingerabdruck, flüchtiger Speicher (bis 1P)
         ├── stage.js              [I] Spielfläche: Zeichenfläche, Renderer, Kamera, Teilstücke nachladen (Partie und Baumeister)
         ├── play.js               [I] laufende Partie: Bildschleife, Eingabe zu Aktionen, Nachrichten
+        ├── poses.js              [I] Haltungen zwischen zwei Schritten, was die Kamera davon zeigt (rein)
         ├── place-format.js       [B] reine Ortsprüfung für Editor, Generator und Datei-Import
         ├── world/                [W] Daten und Abfragen der Blockwelt
         │   ├── coords.js             Weltgrenzen, Teilstücke, lokale Indizes
@@ -37,6 +38,7 @@ assets/js/os/store/
         ├── sim/
         │   ├── actions.js        [S] Befehle ordnen, prüfen, einmalig anwenden
         │   ├── movement.js       [S] Bewegung und Kollision im festen Zeitschritt
+        │   ├── forecast.js       [S] eigene Figur beim Gast vorausrechnen und angleichen
         │   ├── inventory.js      [S] Materialmengen und Gegenstandsübertragungen
         │   ├── clock.js          [S] Uhr, Kalender, Schlaf und Energie
         │   ├── farm.js           [F] Felder, Tiere, Ernte, Wetterfolgen
@@ -387,6 +389,7 @@ Festlegungen aus der Lieferung 0B-U (02.12.2026):
 - `mountLobby(root, { peer, role, onConnected, onBack }) → dispose` mit `role: 'host' | 'guest'`.
 - `createSync({ peer, store, versions, onReady, onPause }) → { begin(role), receive(channel, message) → boolean, dispose }`. Die Sitzung besitzt den Peer und reicht jede Nachricht zuerst an `receive`. `true` heißt verbraucht. `onReady({ role, head, actorId })` nennt die eigene Figur, `onPause({ reason })` meldet Verbindungsverlust oder eine Lücke.
 - Der Abgleich liest und schreibt über `store = { head() → Head oder null, actorId() → String oder null, exportState() → Promise<Checkpoint>, importState(checkpoint) → Promise<Head>, hash(checkpoint) → Promise<String> }`. In Phase 0 stellt die Sitzung dafür einen flüchtigen Speicher, ab Phase 1 der IndexedDB-Speicher. `protocol.js` importiert die Fassungen aus `versions.js`.
+- **Eigene Figur beim Gast (Korrektur N7).** Maßgeblich bleibt die Gastgeberin. Das Gastgerät rechnet je `TICK` einen Schritt seiner Figur mit `stepActor` voraus und sendet danach `move`, also 20 Meldungen je Sekunde. `pose.ack` (wahlfrei) nennt die letzte `seq`, die im Stand steckt. `sim/forecast.js` vergleicht den bestätigten Ort mit dem eigenen nach derselben `seq` und zieht ein Fünftel der Abweichung nach, über 1,5 Blöcken beginnt es am bestätigten Ort neu und rechnet die unbestätigten Eingaben nach. Kein Vorausrechnen in Ruhe, gefallen, bei stehender Uhr, in einer Szene, ohne `ack` oder nach acht Schritten ohne neuen Stand (die andere sichert gerade): Dann gilt wie zuvor der Puffer mit 100 ms. Eine ältere Fassung übergeht `ack`, eine Gastgeberin ohne `ack` lässt den Gast spielen wie bisher. Prüfhaken: `debug.forecast()`.
 
 Festlegungen aus der Lieferung 0D-N (02.12.2026):
 

@@ -106,7 +106,7 @@ export default [
       'glimmer/content/chapters/daemmermoor.js', 'glimmer/content/chapters/folgejahr.js', 'glimmer/content/places/daemmermoor.js',
       'glimmer/content/chapters/finale.js', 'glimmer/content/places/himmelsinseln.js', 'glimmer/sim/wild.js', 'glimmer/content/lore.js', 'glimmer/content/creatures.js', 'glimmer/sim/creatures.js', 'glimmer/sim/map.js', 'glimmer/content/people/unlocks.js',
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/features.js', 'glimmer/world/chunks.js', 'glimmer/world/light.js', 'glimmer/world/collision.js',
-      'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/inventory.js', 'glimmer/sim/clock.js', 'glimmer/sim/building.js', 'glimmer/sim/thread.js', 'glimmer/sim/farm.js', 'glimmer/sim/story.js',
+      'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/forecast.js', 'glimmer/sim/inventory.js', 'glimmer/sim/clock.js', 'glimmer/sim/building.js', 'glimmer/sim/thread.js', 'glimmer/sim/farm.js', 'glimmer/sim/story.js',
       'glimmer/sim/water.js', 'glimmer/sim/crafting.js', 'glimmer/sim/trade.js', 'glimmer/sim/village.js',
       'glimmer/audio/context.js', 'glimmer/audio/sounds.js', 'glimmer/audio/music.js', 'glimmer/audio/speech.js', 'glimmer/audio/voice.js', 'glimmer/content/voices.js', 'glimmer/vendor/klatt-syn.js',
       'glimmer/scene/format.js', 'glimmer/scene/cast.js', 'glimmer/scene/shots.js', 'glimmer/scene/timeline.js', 'glimmer/scene/setting.js', 'glimmer/scene/list.js', 'glimmer/scene/picture.js', 'glimmer/scene/player.js',

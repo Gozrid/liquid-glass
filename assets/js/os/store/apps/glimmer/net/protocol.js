@@ -103,7 +103,7 @@ const FIELDS = {
   saved: [['head', isHead], ['error', isStr, true]],
   saveAsk: [],
   move: [['seq', isInt], ['axes', isObj], ['yaw', isNum], ['pitch', isNum]],
-  pose: [['tick', isInt], ['actors', (v) => isObj(v) || Array.isArray(v)]],
+  pose: [['tick', isInt], ['actors', (v) => isObj(v) || Array.isArray(v)], ['ack', isInt, true]],   // ack: letzte verarbeitete seq aus move
   ping: [['t', isNum]],
   pong: [['t', isNum]],
 };
