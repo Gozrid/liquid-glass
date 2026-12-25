@@ -16,7 +16,7 @@
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
-import { arrowFocus, panelKeys } from './hud.js';
+import { arrowFocus, keysAt, panelKeys } from './hud.js';
 import { portrait } from './village.js';
 
 style('glimmer-scene', `
@@ -186,10 +186,17 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
     if (!release) return;
     release();
     release = null;
+    // Vor dem Verbergen fragen, danach liegt der Fokus schon auf der Seite. Dort liegt er auch, wenn der gedrückte Knopf verschwand
+    const held = document.activeElement === document.body || el.contains(document.activeElement);
     el.hidden = true;
     el.dataset.open = 'false';
     root.classList.remove('glim-in-scene');
-    if (el.contains(document.activeElement)) (before?.isConnected ? before : root).focus?.({ preventScroll: true });
+    // Was vorher den Fokus hatte, kann inzwischen weg oder verborgen sein: dann die Spielfläche
+    if (held) for (const to of [before, root.querySelector('canvas')]) {
+      if (!to?.isConnected || to === document.body) continue;
+      to.focus({ preventScroll: true });
+      if (document.activeElement === to) break;
+    }
     before = null;
     choiceKey = '';
     Object.assign(seen, { text: null, shown: -1, face: null, title: '' });      // null: Beginnt die nächste Szene mit Erzählung, geht das alte Porträt weg
@@ -233,7 +240,7 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
         choice.dataset.many = String((c?.options.length ?? 0) > 2);
         choice.replaceChildren(...(c ? [...c.options.map((o) => h('button', { type: 'button', dataset: { answer: o.id, mine: String(!!o.mine) } }, o.label,
           o.mine || o.theirs ? h('small', o.mine && o.theirs ? 'Eure gemeinsame Wahl' : o.mine ? 'Deine Wahl' : `Wahl von ${view.other || 'der anderen'}`) : null)), h('p', { role: 'status' }, c.note || '')] : []));
-        if (focus) choice.querySelector(`[data-answer="${focus}"]`)?.focus({ preventScroll: true });
+        if (focus && keysAt(el)) choice.querySelector(`[data-answer="${focus}"]`)?.focus({ preventScroll: true });
       }
       const other = view.other || 'die andere';
       next.hidden = view.next !== 'weiter';

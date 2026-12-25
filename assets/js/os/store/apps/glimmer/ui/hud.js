@@ -69,7 +69,7 @@
 // Reine Hilfen (11.8): SEASON_NAME · WEATHER_NAME · dateText(d) → '3. Frühling, Jahr 1' · energyView(e) → { value, max, ratio, low }
 //   · LOW_ENERGY = 20 · HINT_NAME · hintKey(control) → 'Q' | 'Linksklick' | 'Rechtsklick' · SUMMARY_NOTES · noteText(note)
 //   · SUMMARY_TIME · thingDef(blocks, id, items?) → { id, name, color, kind, type, sell?, buy?, energy? } | null
-//   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) (auch für ui/panels.js)
+//   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) · trapTab(box, e) (auch für die anderen Tafeln)
 // buffText({ name, left }) → 'Flinke Füße · 2:05' (7G), ohne Stärke ''
 // reasonText(code, kind?) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · ACTION_REASONS · SAVE_TEXT
 // Freies Formen (15.3, 15.5), rein. Hand = { mode: 'copy', corners: [Zelle…] } | { mode: 'place', id, turn 0–3, mirror null|'x'|'z' }
@@ -109,6 +109,7 @@ import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS } from './input.js';
+import { patch } from './patch.js';
 
 /** Aus Ziel und Modus die Rahmen für den Renderer: Abbauen markiert den Treffer, Setzen die leere Nachbarzelle. */
 export function targetMarks(ziel, mode = ziel?.mode) {
@@ -646,6 +647,8 @@ export function panelKeys(el, onKey) {
     if (!panels.length) window.removeEventListener('keydown', panelKey, true);
   };
 }
+/** Gehören die Tasten gerade dieser Fläche? Falsch, solange eine andere darüber offen ist. */
+export const keysAt = (el) => panels.at(-1)?.el === el;
 /** Pfeiltasten: Fokus zum nächsten Bedienelement in dieser Richtung (nach Lage auf dem Bildschirm). */
 export function arrowFocus(box, key) {
   const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
@@ -668,6 +671,13 @@ export function arrowFocus(box, key) {
     if (score < bestScore) { bestScore = score; best = b; }
   }
   best?.focus();
+  return true;
+}
+/** Tab und Umschalt+Tab wandern im Kreis durch die bedienbaren Elemente der Fläche, der Fokus verlässt sie nicht. → true */
+export function trapTab(box, e) {
+  const all = [...box.querySelectorAll('button, input, select, summary')].filter((n) => !n.disabled && n.tabIndex >= 0 && n.getClientRects().length);
+  const i = all.indexOf(document.activeElement);
+  all[i < 0 ? (e.shiftKey ? all.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + all.length) % all.length]?.focus();
   return true;
 }
 
@@ -1228,7 +1238,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       const moved = act !== active;
       slots = (list || []).slice(0, 9);
       active = Math.max(0, Math.min(8, act | 0));
-      bar.replaceChildren(...Array.from({ length: Math.max(slots.length, 1) }, (_, i) => {
+      patch(bar, Array.from({ length: Math.max(slots.length, 1) }, (_, i) => {
         const s = slots[i] || null;
         const d = s ? def(s.blockId) : null;
         const free = !!s && s.count === null;          // unbegrenzt: keine Zahl, nie leer
@@ -1522,16 +1532,16 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       const parts = blockGroups(g.ids, blocks);
       return parts.length < 2 ? g.ids.map(button) : parts.flatMap((p) => [h('h5.glim-inv-sub', { dataset: { blockGroup: p.id } }, p.name), ...p.ids.map(button)]);
     };
-    list.replaceChildren(...(!ids.length ? [h('div.glim-inv-empty', 'Noch nichts gesammelt.')]
+    patch(list, !ids.length ? [h('div.glim-inv-empty', 'Noch nichts gesammelt.')]
       : groups.length < 2 ? blockPart(groups[0])              // eine Art: ohne Überschrift wie bisher
-        : groups.flatMap((g) => [h('h4.glim-inv-group', { dataset: { group: g.type } }, g.name), ...blockPart(g)])));
+        : groups.flatMap((g) => [h('h4.glim-inv-group', { dataset: { group: g.type } }, g.name), ...blockPart(g)]));
     const food = sel?.kind === 'item' ? def(sel.id) : null;
     const canEat = typeof onUse === 'function' && food?.type === 'food';
     eat.hidden = !canEat;
     eat.dataset.item = canEat ? sel.id : '';
     eat.disabled = canEat && !((items[sel.id] | 0) > 0);
-    eat.replaceChildren(...(canEat ? ['Essen', food.energy ? h('small', ` +${food.energy} Energie`) : ''] : []));
-    slots.replaceChildren(...bar.map((id, i) => {
+    patch(eat, canEat ? ['Essen', food.energy ? h('small', ` +${food.energy} Energie`) : null] : []);
+    patch(slots, bar.map((id, i) => {
       const on = sel?.kind === 'slot' && sel.index === i;
       const n = id ? items[id] | 0 : 0;
       return h('button', {
@@ -1586,6 +1596,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     if (e.key === 'Escape' || e.code === 'KeyE') { hide(true); return true; }
     const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (m) { if (!e.repeat) digit(Number(m[1]) - 1); return true; }
+    if (e.key === 'Tab') return trapTab(box, e);
     return arrowFocus(box, e.key);
   }
   function take(inv) {
