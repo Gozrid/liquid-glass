@@ -68,8 +68,9 @@ import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
 import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
-  copyCheck, COPY_PROBLEMS } from './ui/hud.js';
+  copyCheck, COPY_PROBLEMS, touchOn } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
+import { HELP_KEY, createTeacher } from './ui/controls.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
 import { mountJournal } from './ui/journal.js';
@@ -156,6 +157,7 @@ const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...
 // 7K: so lange nach dem Fallen steht die Figur von selbst zu Hause auf, wenn die Partnerin nicht helfen kann (Ticks)
 const WAKE_ALONE = 100;
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+const HAND_GIFTS = ['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform'];   // Gaben mit Knopf „benutzen“ im Tagebuch
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
 
@@ -229,7 +231,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const stage = createStage({ root, blocks, world, converge: true, dataset: { view: 'play', role } });
   const { el, camera } = stage;
   const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n), onWake: () => wakeUp(), onJournal: hasStory ? () => openJournal() : null,
-    onFreeform: (e) => onFreeform(e), onHome: () => wakeHome() });
+    onFreeform: (e) => onFreeform(e), onHome: () => wakeHome(), onTeachOff: () => teacher.stop() });
+  // Hinweise zur Bedienung (ui/controls.js): did() meldet, was die Spielerin schon getan hat, frame() zeigt den nächsten
+  const teacher = createTeacher({ saved: prefs.get(HELP_KEY, null), save: (stand) => prefs.set(HELP_KEY, stand), show: (t) => hud.setTeach(t), without: hasStory ? [] : ['tagebuch'] });
 
   // ---------- Zustand ----------
   let disposed = false;
@@ -281,6 +285,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let stepClock = 0;
   let waterSound = 0;             // zuletzt gestellter Dauerklang: 1 am Wasser, 0 nicht, -1 neu stellen
   let musicPlace = 'hof';         // Szene des Musikstücks am Ort der eigenen Figur (audio/music.js · sceneOf)
+  let lastLook = null;            // Blickrichtung im letzten freien Bild (Hinweise)
   let lastOwn = null;             // Ort der eigenen Figur im letzten Bild (Schrittklang)
 
   // Stände der Figuren: prev/cur für die Gastgeberin (Zwischenbild im Schritt), Puffer mit Empfangszeit für das Gastgerät
@@ -303,12 +308,18 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function absorb(delta) {
     const touched = new Set();
     const repBefore = (delta.records || []).some((r) => r.collection === 'villageReputation') ? { villageReputation: plain(rec.villageReputation) } : null;   // 7M
+    const had = { thread: !!rec.ability.thread, gift: HAND_GIFTS.some((id) => rec.ability[id]) };
     for (const r of delta.records || []) {
       if (!MIRRORED.includes(r.collection)) continue;
       if (r.value === null) delete rec[r.collection][r.id]; else rec[r.collection][r.id] = plain(r.value);
       if (r.collection !== 'inventory' || r.id === actorId) touched.add(r.collection);      // was die andere trägt, zeigt hier keine Fläche
     }
-    if (touched.has('ghost')) ghostCount = Object.keys(rec.ghost).length;
+    if (touched.has('ghost')) {
+      ghostCount = Object.keys(rec.ghost).length;
+      if (othersGhosts()) teacher.news('ghost', nameOf(rec.look[otherId]));
+    }
+    if (!had.thread && rec.ability.thread) teacher.news('thread');
+    if (!had.gift && HAND_GIFTS.some((id) => rec.ability[id])) teacher.news('gift');
     if (touched.has('inventory')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
@@ -379,6 +390,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!active() || views.inventory.isOpen()) { views.inventory.close(); return; }
     closeViews();
     calm();
+    teacher.did('inventar');
     views.inventory.open(plain(inventory()));
   }
   function openWheel() {
@@ -488,6 +500,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (!active() || !hasStory || journal.isOpen()) return;
     closeViews();
     calm();
+    teacher.did('tagebuch');
     journalTarget = target?.adjacent ? [...target.adjacent] : null;
     journalFeedback = '';
     journal.open({ ...journalData(), recap: page ? false : offerRecap, page });
@@ -701,6 +714,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     hud.setPending(false);
     if (own?.kind.startsWith('scene.')) { nextWish(); return; }   // Buchführung der Szene, ohne Meldung
     if (!result.accepted && own?.kind === 'story.agree' && player.busy()) player.refused(reasonText(result.reason, own?.kind));
+    if (result.accepted && (own?.kind === 'block.set' || own?.kind === 'block.remove')) teacher.did('bauen');
     if (result.accepted && own?.kind === 'cache.open') {
       hud.setStatus('Gefunden: ' + lootText(cacheLoot(checkpoint.seed, own.payload.pos), (id) => defOf(id)?.name || itemDef(id)?.name || id));
     }
@@ -792,6 +806,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function useAct() {
     const u = useNow();
     if (!u || u.none) return;
+    teacher.did('benutzen');
     if (u.panel === 'village') { openPanel({ kind: 'village', personId: u.personId }); return; }
     if (u.panel === 'chest') { openPanel({ kind: 'chest', pos: u.pos }); return; }
     if (u.panel === 'crate') { openPanel({ kind: 'crate', pos: u.pos }); return; }
@@ -1284,6 +1299,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (op === 'count') return 'use';
     return view.role === 'light' ? 'thread' : view.role === 'fetch' ? 'use' : 'both';
   }
+  /** Kapitel der Geschichte: Wartet der Schritt auf einen Faden, den noch niemand hält, nennt das HUD ihn. Sonst steht alles im Text. */
+  function storyControl(story) {
+    const op = STORY_CHAPTERS[story.chapterId]?.steps.find((s) => s.id === story.id)?.when?.op;
+    return (op === 'threadAtMark' || op === 'threadOn') && story.role === null ? 'thread' : null;
+  }
   const viewFor = (poses) => {
     const view = chapter ? chapterView(chapter, { records: rec, actors: poses }, actorId) : null;
     return view ? { ...view, control: controlOf(view) } : null;
@@ -1477,9 +1497,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // nach einer Szene schon unter ihrer Blende
     if (hasStory && (!viewOpen() || player.closing()) && !(rec.scene.meta && sceneRules.ahead({ records: rec, actors: cur, clock: { tick: lastTick }, bounds: meta.bounds }, village))) credits.offer(story, actorId, creditsFor);
     const key = story ? JSON.stringify(story) : '';
-    if (key !== stepKey) { stepKey = key; stepView = story; hud.setStep?.(hasStory && story ? { ...story, control: null } : story); }
+    if (key !== stepKey) { stepKey = key; stepView = hasStory && story ? { ...story, control: storyControl(story) } : story; hud.setStep?.(stepView); }
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();
     if (hof || hasStory) combatFrame();                       // 7K: Licht, Aufwachen, Mut und Fallen im HUD
+    // Hinweise zur Bedienung: Ihre Zeit läuft nur, solange nichts den Kasten verdeckt und die Figur sich bewegen kann
+    const free = running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId);
+    if (free) {
+      if (dt > 0 && (axes.right || axes.forward || lastLook !== look.yaw)) teacher.me(me.pos, look.yaw);
+      lastLook = look.yaw;
+      if (axes.jump) teacher.did('springen');
+    }
+    teacher.frame(dt, { visible: free, touch: touchOn(el) });
     const mine = threads.some((t) => t.id === actorId);
     if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
     const minute = clockNow();
@@ -1568,6 +1596,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     },
     /** Name der anderen Figur, leer ohne Namen. */
     partnerName: () => nameOf(rec.look[otherId]) || '',
+    /** Ist diese Gabe freigeschaltet? */
+    has: (ability) => !!rec.ability[ability],
     /**
      * Gastgeberin: Uhr und Figurenstände in eine Revision überführen, dann den Stand lesen. broadcast: false behält das Delta
      * für sich – vor einem neuen Abgleich, der die Gegenstelle ohnehin auf diesen Stand bringt. Das Journal erfährt es immer.
@@ -1654,6 +1684,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       people: () => plain(people),
       /** Hofprobe: Schritt im HUD (View oder null), eigener aktiver Faden, Ziele der Schritte. */
       step: () => (stepView ? plain(stepView) : null),
+      teach: () => teacher.state(),
       /** Hof: was „Benutzen“ jetzt täte, Tier und Wasser im Blick, Wasserstand, Tag, Kraft, Münzen, Klang, offene Tafel. */
       use: () => (use ? plain(use) : null),
       sight: () => ({ animal: sight.animal?.id ?? null, waterCell: sight.waterCell ? [...sight.waterCell] : null,
