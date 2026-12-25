@@ -1,0 +1,64 @@
+Adresse http://127.0.0.1:8104 · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k04 · Node v26.15.1 · Chromium 159.0.8154.6 · 2026-12-25T07:11:00.523Z
+
+OK   B20 · Partie · Inventar: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Gestenrad: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Tagebuch: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Herstellen: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Figuren-Editor: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Spielmenü: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · danach ist alles zu
+OK   B5 · Fenster: Esc öffnet das Menü, der Fokus steht auf „Weiter“
+OK   B5 · Fenster: W, Q, E, 3 und die übrigen Spieltasten ändern hinter dem Menü nichts
+OK   B5 · Fenster: Esc schließt es, der Fokus liegt wieder auf der Spielfläche
+OK   B5 · Fenster: danach läuft die Figur wieder — [[-2.5,20,-2.5],[-2.5,20,-0.3500000000000001]]
+OK   B5 · Fenster: W halten, Esc drücken: Die Figur steht — [[-2.5,20,-1.8550000000000002],[-2.5,20,-1.8550000000000002]]
+OK   B5 · Fenster: die Leertaste auf „Weiter“ schließt
+OK   B5 · Fenster: die Figur steht danach weiter und ist nicht gesprungen — [[-2.5,20,-1.8550000000000002],[-2.5,20,-1.8550000000000002]]
+OK   B5 · Esc innerhalb von 400 ms nach dem Öffnen zählt nicht
+OK   B5 · Pfeil nach unten wandert zum nächsten Knopf
+OK   B5 · Lautstärke stellt um, das Menü bleibt offen, der Fokus auf dem Knopf
+OK   B5 · danach schließt Esc sofort
+OK   B5 · Zeigerfreigabe und Esc einer Betätigung öffnen das Menü genau einmal — {"caught":true}
+OK   B5 · Vollbild: Esc öffnet das Menü, der Fokus steht auf „Weiter“
+OK   B5 · Vollbild: W, Q, E, 3 und die übrigen Spieltasten ändern hinter dem Menü nichts
+OK   B5 · Vollbild: Esc schließt es, der Fokus liegt wieder auf der Spielfläche
+OK   B5 · Vollbild: danach läuft die Figur wieder — [[-2.5,20,-1.8550000000000002],[-2.5,20,0.29499999999999993]]
+OK   B5 · Vollbild: W halten, Esc drücken: Die Figur steht — [[-2.5,20,-1.21],[-2.5,20,-1.21]]
+OK   B5 · Vollbild: die Leertaste auf „Weiter“ schließt
+OK   B5 · Vollbild: die Figur steht danach weiter und ist nicht gesprungen — [[-2.5,20,-1.21],[-2.5,20,-1.21]]
+OK   B5 · das Vollbild blieb dabei an
+OK   B5 · Tablet: Mit dem Daumen auf dem Knüppel bleibt die Figur hinter dem Menü stehen — {"open":true,"walked":[-0.5,20,-3.676082076592404],"at":[-0.5,20,-3.873850000000001],"then":[-0.5,20,-3.873850000000001]}
+OK   B5 · Tablet: „Weiter“ schließt, beide spielen
+OK   Szene ohne Menü: Der Fokus liegt auf der Szene — ["szene","szene"]
+OK   Szene ohne Menü: Danach liegt der Fokus auf der Spielfläche, die Figur läuft — ["spiel","spiel"]
+OK   Szene ohne Menü, über den Knopf beendet: Der Fokus liegt auf der Spielfläche — ["spiel","spiel"]
+OK   B5 · Fenster · Gastgeberin: Beginnt eine Szene, geht das offene Menü zu, der Fokus liegt wie ohne Menü auf der Szene — ["menu:resume","szene"]
+OK   B5 · Fenster · Gastgeberin: Leertaste, Tab und X gelten der sichtbaren Szene — {"next":true,"tabbed":"szene:skip","skipped":["p-2s1c4k6w3f3w69"]}
+OK   B5 · Fenster · Gastgeberin: Über der laufenden Szene geöffnet, behält das Menü Tasten und Fokus — {"first":"menu:resume","away":0,"held":"menu:resume","before":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]},"jetzt":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]}}
+OK   B5 · Fenster · Gastgeberin: Die Leertaste auf „Weiter“ schließt nur das Menü, danach ist die Szene wieder bedienbar — {"back":"szene:skip","same":true}
+OK   B5 · Fenster · Gastgeberin: Endet die Szene hinter dem Menü, bleibt es offen, danach liegt der Fokus auf der Spielfläche und die Figur läuft — {"gone":true,"stays":true,"kept":"menu:resume","last":"spiel"}
+OK   B5 · Fenster · Gast: Beginnt eine Szene, geht das offene Menü zu, der Fokus liegt wie ohne Menü auf der Szene — ["menu:resume","szene"]
+OK   B5 · Fenster · Gast: Leertaste, Tab und X gelten der sichtbaren Szene — {"next":true,"tabbed":"szene:skip","skipped":["p-1g0e0p60400o56"]}
+OK   B5 · Fenster · Gast: Über der laufenden Szene geöffnet, behält das Menü Tasten und Fokus — {"first":"menu:resume","away":0,"held":"menu:resume","before":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]},"jetzt":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]}}
+OK   B5 · Fenster · Gast: Die Leertaste auf „Weiter“ schließt nur das Menü, danach ist die Szene wieder bedienbar — {"back":"szene:skip","same":true}
+OK   B5 · Fenster · Gast: Endet die Szene hinter dem Menü, bleibt es offen, danach liegt der Fokus auf der Spielfläche und die Figur läuft — {"gone":true,"stays":true,"kept":"menu:resume","last":"spiel"}
+OK   B5 · Vollbild · Gastgeberin: Beginnt eine Szene, geht das offene Menü zu, der Fokus liegt wie ohne Menü auf der Szene — ["menu:sound","szene"]
+OK   B5 · Vollbild · Gastgeberin: Leertaste, Tab und X gelten der sichtbaren Szene — {"next":true,"tabbed":"szene:skip","skipped":["p-2s1c4k6w3f3w69"]}
+OK   B5 · Vollbild · Gastgeberin: Über der laufenden Szene geöffnet, behält das Menü Tasten und Fokus — {"first":"menu:resume","away":0,"held":"menu:resume","before":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]},"jetzt":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]}}
+OK   B5 · Vollbild · Gastgeberin: Die Leertaste auf „Weiter“ schließt nur das Menü, danach ist die Szene wieder bedienbar — {"back":"szene:skip","same":true}
+OK   B5 · Vollbild · Gastgeberin: Endet die Szene hinter dem Menü, bleibt es offen, danach liegt der Fokus auf der Spielfläche und die Figur läuft — {"gone":true,"stays":true,"kept":"menu:resume","last":"spiel"}
+OK   B5 · Vollbild · Gastgeberin: Das Vollbild blieb dabei an
+OK   B5 · Vollbild · Gast: Beginnt eine Szene, geht das offene Menü zu, der Fokus liegt wie ohne Menü auf der Szene — ["menu:sound","szene"]
+OK   B5 · Vollbild · Gast: Leertaste, Tab und X gelten der sichtbaren Szene — {"next":true,"tabbed":"szene:skip","skipped":["p-1g0e0p60400o56"]}
+OK   B5 · Vollbild · Gast: Über der laufenden Szene geöffnet, behält das Menü Tasten und Fokus — {"first":"menu:resume","away":0,"held":"menu:resume","before":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]},"jetzt":{"id":"probe.fern","beat":1,"full":true,"mine":false,"skip":[],"next":[]}}
+OK   B5 · Vollbild · Gast: Die Leertaste auf „Weiter“ schließt nur das Menü, danach ist die Szene wieder bedienbar — {"back":"szene:skip","same":true}
+OK   B5 · Vollbild · Gast: Endet die Szene hinter dem Menü, bleibt es offen, danach liegt der Fokus auf der Spielfläche und die Figur läuft — {"gone":true,"stays":true,"kept":"menu:resume","last":"spiel"}
+OK   B5 · Vollbild · Gast: Das Vollbild blieb dabei an
+OK   B5 · Erscheint eine Entscheidung hinter dem Menü, bleibt der Fokus im Menü, auf beiden Seiten — {"early":[{"menu":true,"choice":0},{"menu":true,"choice":0}],"shown":[true,true],"focus":["menu:resume","menu:resume"]}
+OK   B5 · Die Leertaste schließt das Menü, ohne zu antworten, danach steht der Fokus auf der ersten Antwort — {"votes":{},"back":["szene:verbinden","szene:verbinden"]}
+OK   B5 · Danach lässt sich die Entscheidung mit der Leertaste treffen
+OK   B5 · Beginnt der Abspann über dem offenen Menü, geht das Menü zu, der Fokus liegt im Abspann — {"before":true,"shown":true,"inside":true}
+OK   B5 · Nach dem Abspann steht kein Menü da, die Figur läuft
+OK   B5 · Danach öffnet Esc das Menü wieder
+Konsole: nichts Unerwartetes
+== 60 bestanden, 0 fehlgeschlagen

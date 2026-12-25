@@ -1,0 +1,17 @@
+Adresse http://127.0.0.1:8104 · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k04 · Node v26.15.1 · Chromium 159.0.8154.6 · 2026-12-25T06:56:56.727Z
+
+OK   B5 · Die andere sichert: Das Menü der Gastgeberin bleibt offen, der Fokus auf seinem Knopf — menu:save
+OK   B5 · Während des Sicherns bleibt Tab im Menü, dahinter ändert sich nichts — 0-mal außerhalb
+OK   B5 · Während des Sicherns stellt sich die Lautstärke um, das Menü bleibt offen
+OK   B5 · Während des Sicherns schließt und öffnet Esc das Menü, der Fokus lag dazwischen auf der Spielfläche — {"shut":true,"focus":"spiel"}
+OK   B5 · Das Sichern gelingt, das Menü ist danach noch offen
+OK   B5 · Danach schließt Esc das Menü, und die Figur läuft
+OK   B5 · Folgt auf das Sichern eine Pause, geht das Menü zu, nur die Pausentafel steht da — {"during":true,"paused":true}
+OK   B5 · Nach der Pause geht es ohne Menü weiter, die Figur läuft, Esc öffnet das Menü — {"goes":true,"clear":true,"runs":true}
+OK   B5 · Endet die Verbindung beim Sichern, geht das Menü zu, nur die Tafel zum Ende steht da
+OK   B5 · Nach dem neuen Verbinden läuft die Figur, Esc öffnet das Menü — {"again":true,"free":true,"moves":true}
+OK   B5 · „Zum Startmenü“ während des Sicherns führt ins Startmenü, kein Spielmenü bleibt
+OK   B5 · In der wieder geöffneten Welt läuft die Figur, Esc öffnet das Menü — {"fresh":true,"walked":true}
+OK   Sichern · Die Konsole nennt genau die zwei abgebrochenen Sicherungen — 2 Meldungen
+Konsole: nichts Unerwartetes
+== 13 bestanden, 0 fehlgeschlagen
