@@ -82,7 +82,7 @@ const TAP_SLOP = 14;         // CSS-Pixel: weiter gezogen ist eine Berührung au
 style('glimmer-input', `
 .glim-input { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .glim-touch { position: absolute; inset: 0; z-index: 4; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent; container-type: size; --tb: clamp(62px, 13cqmin, 92px); --ts: 60px;
+  -webkit-tap-highlight-color: transparent; container-type: size; --tb: clamp(62px, 13cqmin, 92px); --ts: 66px;
   --bar: calc(9 * clamp(34px, min(7.2cqw, 9.5cqh), 52px) + 42px);
   --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
 .glim-touch-stick { position: absolute; width: ${STICK * 2}px; height: ${STICK * 2}px; margin: -${STICK}px 0 0 -${STICK}px; border-radius: 50%; pointer-events: none;

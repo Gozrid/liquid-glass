@@ -132,9 +132,10 @@ await part('partie', async () => {
   await sleep(500);
   const later = await me();
   const states = await Promise.all([stateIs(A, 'playing', 500), stateIs(B, 'playing', 500)]);
-  const clock = () => A.page.evaluate((w) => document.querySelector(`${w} .glim`)._glimmer.session.play.debug.stats().frames, WIN);
-  const f0 = await clock();
-  await sleep(400);
+  const clock = () => Promise.all([A, B].map((p) => dbg(p, (d) => d.tick())));
+  const t0 = await clock();
+  await sleep(600);
+  const t1 = await clock();
   const b = await board(B);
   await shot(B, 'b15-partie');
   await finger('touchEnd', []);
@@ -142,7 +143,7 @@ await part('partie', async () => {
   const back = await me();
   const far = (p, q) => Math.hypot(p.pos[0] - q.pos[0], p.pos[2] - q.pos[2]);
   t.check('B15 · Partie: Mitten im Lauf gekippt bleibt die Figur stehen, zurückgedreht steht sie noch dort', !!b && far(from, walked) > 0.5 && far(still, later) < 0.05 && far(still, back) < 0.05 && still.yaw === back.yaw, J({ from, walked, still, later, back }));
-  t.check('B15 · Partie: Die Welt läuft auf beiden Geräten weiter', states.every(Boolean) && (await clock()) !== f0, J([states, f0]));
+  t.check('B15 · Partie: Die Welt läuft auf beiden Geräten weiter', states.every(Boolean) && t1.every((n, i) => n > t0[i]), J([states, t0, t1]));
   const p1 = await me();
   await finger('touchStart', [[130, 500, 2]]);
   await finger('touchMove', [[130, 545, 2]]);
