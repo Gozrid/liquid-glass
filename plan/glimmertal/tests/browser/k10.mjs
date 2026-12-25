@@ -2,8 +2,8 @@
 //
 //   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8110 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k10.mjs [b17] [b9] [b12] [b4] [b10] [b7]
 //
-// Ohne Angabe laufen alle Teile. Hinweise und Figuren-Editor sehen nur Kontexte mit hints: true (lib.mjs). Den Blick stellt debug.look, weil der
-// Zeigerfang im Browser ohne Fenster nicht verlässlich ist. Alles andere geht über Tasten, Klicks und Berührungen.
+// Ohne Angabe laufen alle Teile. Hinweise und Figuren-Editor sehen nur Kontexte mit hints: true (lib.mjs). Den Blick am Computer stellt debug.look, das
+// Abbauen dort debug.act, weil der Zeigerfang im Browser ohne Fenster nicht verlässlich ist. Alles andere geht über Tasten, Klicks und Berührungen.
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, WHERE, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
@@ -74,6 +74,7 @@ async function hintIs(p, id, timeout = 6000) {
   for (;;) { const now = await teach(p); if (now?.id === id || Date.now() > end) return now; await sleep(40); }
 }
 const later = (p) => q(p, '.glim-av [data-act="cancel"]', (e) => { e?.click(); return !!e; });
+const walked = async (p) => { const now = await teach(p); return !now || now.id !== 'laufen' || now.done === 'true'; };
 /** Führt die sechs Handlungen aus, wie der Kasten sie nennt, und schaut dabei nach Reihe, Text und Fläche. */
 async function lesson(p, touch, name) {
   const lap = [];
@@ -86,15 +87,18 @@ async function lesson(p, touch, name) {
         const pt = (...a) => p.page.evaluate((x) => window.__pt(...x), a);
         const [x, y] = [box.x + 120, box.y + box.height * 0.6];
         await pt('pointerdown', 7, x, y); await pt('pointermove', 7, x, y - 60);
-        await until(p, (d) => { window.__from ??= d.me().pos; const m = d.me().pos; return Math.hypot(m[0] - window.__from[0], m[2] - window.__from[2]) > 3.3; }, null, 9000);
-        await pt('pointerup', 7, x, y - 60);
+        // Startplatz am Haus: Wischen dreht den Blick, bis der Weg frei ist
         const x2 = box.x + box.width * 0.62;
-        await pt('pointerdown', 8, x2, y); for (let i = 1; i <= 12; i++) await pt('pointermove', 8, x2 - i * 12, y); await pt('pointerup', 8, x2 - 144, y);
+        for (let i = 0; i < 12 && !(await walked(p)); i++) {
+          await sleep(900);
+          await pt('pointerdown', 8, x2, y); for (let k = 1; k <= 12; k++) await pt('pointermove', 8, x2 - k * 12, y); await pt('pointerup', 8, x2 - 144, y);
+        }
+        await pt('pointerup', 7, x, y - 60);
       } else {
-        await p.page.keyboard.down('KeyW'); await sleep(1300); await p.page.keyboard.up('KeyW');
-        const yaw = await dbg(p, (d) => d.me().yaw);
-        await dbg(p, (d, y) => d.look(y, 0), yaw + 0.7);
-        await p.page.keyboard.down('KeyW'); await sleep(900); await p.page.keyboard.up('KeyW');
+        for (let i = 0; i < 12 && !(await walked(p)); i++) {
+          await p.page.keyboard.down('KeyW'); await sleep(900); await p.page.keyboard.up('KeyW');
+          await dbg(p, (d) => d.look(d.me().yaw + 0.8, 0));
+        }
       }
     },
     async springen() {
@@ -107,7 +111,7 @@ async function lesson(p, touch, name) {
     },
     async benutzen() {
       // Der eigene Boden: Wiese lässt sich hacken
-      for (const pitch of [-1.2, -1, -0.8, -0.6]) for (const turn of [0, 1.5, 3, 4.5]) { await dbg(p, (d, [a, b]) => d.look(b, a), [pitch, turn]); await sleep(120); if (await dbg(p, (d) => !!d.use() && !d.use().none)) { if (touch) await face(p, 'use'); else await key(p, 'KeyQ'); return; } }
+      for (const pitch of [-1.2, -1, -0.8, -0.6]) for (const turn of [0, 1.5, 3, 4.5]) { await dbg(p, (d, [a, b]) => d.look(b, a), [pitch, turn]); await sleep(120); if (await dbg(p, (d) => !!d.use() && !d.use().none)) { if (touch) await face(p, 'use'); else await key(p, 'KeyQ'); await sleep(400); await dbg(p, (d) => d.closeViews()); return; } }
       throw new Error('kein Ziel für „Benutzen“');
     },
     async inventar() { if (touch) await face(p, 'inventory'); else await key(p, 'KeyE'); await sleep(400); t.check(`B4 · ${name}: das offene Inventar verdeckt den Kasten`, await teach(p) === null); await clickOn(p, '.glim-inv [data-act="done"]'); },
@@ -184,10 +188,10 @@ await part('b4', { world: playedWorld('altwald', 'bruecke') }, async (A, B) => {
   t.check('B4 · Altwald, Schritt 3: am Computer steht „T Faden“ neben dem Schritt', a?.control === 'thread' && a.text === 'T Faden', J(a));
   t.check('B4 · am Tablet steht dort die Fläche „Faden“', b?.control === 'thread' && b.text === 'Faden', J(b));
   await shot(A, 'b4-altwald');
-  await key(A, 'KeyJ');
+  await key(A, 'KeyJ'); await clickOn(A, '[data-key="tab-chapter"]');
   await A.page.locator(`${WIN} [data-view="journal"] [data-ability="thread"]`).scrollIntoViewIfNeeded().catch(() => {});
   t.check('B4 · Gaben am Computer: „Freigeschaltet · Taste T“', (await textOf(A, '[data-ability="thread"] b')).toLowerCase() === 'freigeschaltet · taste t', await textOf(A, '[data-ability="thread"] b'));
-  await clickOn(B, '.glim-hud-journal'); await sleep(300);
+  await clickOn(B, '.glim-hud-journal'); await clickOn(B, '[data-key="tab-chapter"]'); await sleep(300);
   t.check('B4 · Gaben am Tablet: „Freigeschaltet · Fläche „Faden““', (await textOf(B, '[data-ability="thread"] b')).toLowerCase() === 'freigeschaltet · fläche „faden“', await textOf(B, '[data-ability="thread"] b'));
 });
 
