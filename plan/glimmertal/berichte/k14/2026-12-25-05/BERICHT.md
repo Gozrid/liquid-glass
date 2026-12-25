@@ -1,6 +1,6 @@
 # k14 · Laufbericht zu H3, B18, H15, N10, B14, H10 und H21
 
-Gelaufen am 25.12.2026 am zusammengeführten Stand mit k07, stumm. A ist Computer und Gastgeberin, B Tablet und Gast.
+Gelaufen am 25.12.2026 am Stand 76779345 (zusammengeführt mit k01 bis k07, k12, k16 und k18), stumm. A ist Computer und Gastgeberin, B Tablet und Gast.
 
 | Prüfung | Ergebnis |
 |---|---|
