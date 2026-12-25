@@ -941,7 +941,7 @@ export function createSession({ win, root, args = {} }) {
 
   /** Seite „Steuerung“ (ui/controls.js) über Partie, Startmenü oder Lobby. In der Partie ruht die Bedienung so lange wie beim Spielmenü. */
   function showControls() {
-    if (closeHelp || state === 'closed' || state === 'builder') return;
+    if (closeHelp || dark?.off || state === 'closed' || state === 'builder') return;      // „Das Bild ist weg“ bleibt die oberste Tafel
     closeGameMenu?.();
     const before = document.activeElement;
     const { touch, both } = deviceOf(net?.play ? stage.querySelector('.glim-play') : null);
