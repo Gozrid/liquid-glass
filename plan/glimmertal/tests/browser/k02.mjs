@@ -1,10 +1,10 @@
-// k02.mjs — Tor zu den Korrekturen N3, B8, N2, N8 und N5: gemeinsam sichern, während beide weiterspielen · Pause mit offener Verbindung ·
-// Abschied · Welt startet nicht. Zwei Profile, echte Verbindung, dazu eine laufende Szene. Aufruf vom Wurzelverzeichnis der Arbeitskopie:
+// k02.mjs — Tor zu den Korrekturen N3, B8, N2, N8, N5 und N4: gemeinsam sichern, während beide weiterspielen · Pause mit offener Verbindung ·
+// Abschied · Welt startet nicht · Aussetzer der Leitung (über tests/router.mjs). Zwei Profile, echte Verbindung, dazu eine laufende Szene. Aufruf vom Wurzelverzeichnis der Arbeitskopie:
 //
 //   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:<port> GLIMMER_PLAYWRIGHT=<playwright> \
 //     python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs [teil…]
 //
-// Teile: sichern gestalten pause abschied start szene (ohne Angabe alle). Der Testtreiber hält jede Seite sichtbar. Deshalb überschreibt
+// Teile: sichern gestalten pause abschied start szene ausfall ausfallszene (ohne Angabe alle). Der Testtreiber hält jede Seite sichtbar. Deshalb überschreibt
 // hide() document.visibilityState, hält die Bildschleife an und löst visibilitychange aus. Der echte Tabwechsel gehört in die Geräteprobe 0T.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +13,7 @@ import { WIN, connect, dbg, newWorld, sameLive, ses, stateIs, until, way } from 
 import * as H from './szene-hilfen.mjs';
 import { sceneWorld } from '../szenen/welt.mjs';
 import { PROBE } from '../szenen/probe.js';
+import { createRouter } from '../router.mjs';
 
 await assertServer();
 const only = process.argv.slice(2);
@@ -57,10 +58,10 @@ async function pair(name, { initA = null, initB = null, join = true } = {}) {
   return [A, B];
 }
 /** Nach einem Ende: neue Einladung und Beitritt über die Knöpfe der Tafeln. */
-async function rejoin(A, B) {
+async function rejoin(A, B, router = null) {
   await A.page.click(btn('again'));
   await B.page.click(btn('again'));
-  return (await connect(A, B)).ok;
+  return (await connect(A, B, router)).ok;
 }
 async function end(...people) { for (const p of people) { logs.push(...p.logs); await p.close(); } }
 async function section(name, fn) {
@@ -490,9 +491,145 @@ await section('szene', async () => {
   await end(A, B);
 });
 
+// ---------- N4 · Aussetzer der Leitung ----------
+const HUNG = 'Kurze Pause Die Verbindung hängt gerade. Wir versuchen es weiter, ihr müsst nichts tun.';
+/** Leitung wieder da: Beide laufen ohne Klick weiter, mit demselben Stand. */
+async function heals(A, B, router, what) {
+  const peers = await Promise.all([A, B].map((p) => ses(p, (s) => { window.__peer ??= s.net.peer; return window.__peer === s.net.peer; })));
+  router.cut(false);
+  const t0 = Date.now();
+  const on = await stateIs(A, 'playing', 20000) && await stateIs(B, 'playing', 20000);
+  const ms = Date.now() - t0;
+  const same = await sameLive(A, B, 10000);
+  t.check(`${what}: Leitung wieder da, beide laufen ohne Klick und ohne neue Codes weiter`, on && peers.every(Boolean) && !await text(A) && !await text(B), `${ms} ms`);
+  t.check(`${what}: gleicher Fingerabdruck`, !!same, J(same));
+  return ms;
+}
+await section('ausfall', async () => {
+  const router = await createRouter();
+  const [A, B] = await pair('Aussetzer', { join: false });
+  const both = (f) => Promise.all([A, B].map(f));
+  if (!(await connect(A, B, router)).ok) throw new Error('Die Profile spielen nicht gemeinsam');
+  await dbg(B, (d) => d.request('look.set', { look: { ...d.records().look[d.actorId], name: 'Bo' } }));
+  await until(A, (d) => d.records().look[d.otherId]?.name === 'Bo');
+  const heal = metrics.ausfallHeiltNachMs = {};
+
+  // Kurz: Vier Sekunden merkt niemand
+  await both((p) => ses(p, (s) => { window.__weg = []; s.on((x) => window.__weg.push(x)); }));
+  router.cut(true);
+  await sleep(4000);
+  heal['4 s'] = await heals(A, B, router, '4 s Ausfall');
+  t.check('4 s Ausfall: keine Tafel, die Partie lief durch', (await both((p) => p.page.evaluate(() => window.__weg.length))).every((n) => n === 0));
+
+  // Beide bauen weiter, bis die Partie anhält
+  await both((p) => work(p, 60));
+  await sleep(600);
+  router.cut(true);
+  const hung = await both((p) => textIs(p, HUNG, 12000));
+  t.check('Ausfall: Beide lesen nach gut sieben Sekunden, was los ist', hung.every((ms) => ms > 4500 && ms < 10000), J(hung));
+  t.check('Ausfall: „Neu verbinden“ ist gleich da', (await both(buttons)).every((b) => J(b) === J(['Neu verbinden', 'Zum Startmenü'])), J(await both(buttons)));
+  await both((p) => p.page.evaluate(() => clearInterval(window.__werk.timer)));
+  await shot(A, 'n4-leitung-haengt');
+  const clock = () => both((p) => dbg(p, (d) => d.tick()));
+  const c0 = await clock();
+  await sleep(1200);
+  t.check('Ausfall: beide Uhren stehen', J(c0) === J(await clock()));
+  // B schaut kurz weg und wieder hin: Die Leitung hängt immer noch
+  await hide(B, true);
+  await hide(B, false);
+  t.check('Ausfall: Wer zurückkommt, liest wieder von der Leitung', (await text(B)) === (await text(A)) && (await text(B)).startsWith(HUNG), await text(B));
+  heal['bauen'] = await heals(A, B, router, 'Ausfall beim Bauen');
+  await both((p) => until(p, () => !window.__werk.busy, null, 5000));
+  const done = await both(rest);
+  t.check('Ausfall beim Bauen: Kein Wunsch ging verloren', done.every((d) => d.asked > 3 && d.sure === d.asked && !d.busy), J(done));
+
+  // Abgemeldet und dann verstummt: Sie ist nicht am Spiel
+  await hide(B, true);
+  await textIs(A, 'Bo ist gerade nicht am Spiel');
+  router.cut(true);
+  await sleep(9000);
+  const why = await both((p) => ses(p, (s) => [...s.net.hold].sort()));
+  t.check('abgemeldet, dann Ausfall: Beide Gründe gelten, der Text bleibt bei der Mitspielerin', J(why) === J([['partner', 'quiet'], ['quiet', 'self']]) && (await text(A)).includes('Bo ist gerade nicht am Spiel. Es geht von selbst weiter.'), J(why));
+  await hide(B, false);
+  t.check('B kommt während des Ausfalls zurück und liest von der Leitung', (await text(B)).startsWith(HUNG), await text(B));
+  heal['abgemeldet'] = await heals(A, B, router, 'abgemeldet, dann Ausfall');
+  // Umgekehrt: Während des Ausfalls weg, die Leitung ist vor ihr wieder da
+  router.cut(true);
+  await textIs(A, HUNG, 12000);
+  await hide(A, true);
+  router.cut(false);
+  t.check('A geht während des Ausfalls: B erfährt es, sobald die Leitung wieder da ist', await textIs(B, 'Deine Mitspielerin ist gerade nicht am Spiel', 20000) !== null && await stateIs(A, 'paused', 100), await text(B));
+  heal['zurueck'] = await (await hide(A, false), heals(A, B, router, 'Leitung zuerst, dann A zurück'));
+
+  // Gemeinsam sichern: kurzer Ausfall, langer Ausfall, Bitte des Gasts
+  router.cut(true);
+  let saving = ses(A, (s) => s.saveTogether());
+  await sleep(4000);
+  heal['sichern kurz'] = await heals(A, B, router, 'Sichern mit 4 s Ausfall');
+  t.check('Sichern mit 4 s Ausfall: Es gelingt', await saving === true);
+  router.cut(true);
+  saving = ses(A, async (s) => { const ok = await s.saveTogether(); return { ok, state: s.state, hold: [...s.net.hold] }; });
+  await sleep(8500);
+  t.check('Sichern im Ausfall: Der Grund wird gemerkt, der Zustand bleibt saving', await stateIs(A, 'saving', 100) && J(await ses(A, (s) => [...s.net.hold])) === J(['quiet']));
+  const late = await saving;
+  t.check('Sichern im Ausfall: Es scheitert nach der Frist, danach steht die Welt', J(late) === J({ ok: false, state: 'paused', hold: ['quiet'] }) && (await text(A)).startsWith(HUNG) && !await dbg(A, (d) => d.running()), J(late));
+  heal['sichern lang'] = await heals(A, B, router, 'Sichern im Ausfall');
+  router.cut(true);
+  await ses(B, (s) => s.askSave());
+  await textIs(A, HUNG, 12000);
+  const rev0 = await ses(A, (s) => s.net.store.confirmed()?.rev ?? 0);
+  heal['bitte'] = await heals(A, B, router, 'Bitte um Sichern im Ausfall');
+  t.check('Bitte um Sichern im Ausfall: Sie kommt danach an, beide sichern', await A.page.waitForFunction(([w, r]) => { const s = document.querySelector(`${w} .glim`)._glimmer.session; return s.state === 'playing' && s.net.store.confirmed()?.rev > r; }, [WIN, rev0], { timeout: 8000 }).then(() => true, () => false));
+
+  // „Neu verbinden“, ohne die Frist abzuwarten. Ein offenes Spielmenü weicht der Tafel
+  await A.page.locator(`${WIN} canvas`).first().focus();
+  await A.page.keyboard.press('Escape');
+  await A.page.locator(btn('resume')).waitFor();
+  router.cut(true);
+  await A.page.locator(btn('again')).waitFor({ timeout: 12000 });
+  t.check('offenes Spielmenü beim Ausfall: Es geht zu, nur die Tafel steht da', (await text(A)).startsWith(HUNG) && await A.page.locator(`${WIN} .glim-panel`).count() === 1);
+  await textIs(B, HUNG, 12000);
+  await A.page.click(btn('again'));
+  await B.page.click(btn('again'));
+  t.check('„Neu verbinden“ führt beide sofort in die Lobby', await stateIs(A, 'lobby', 1000) && await stateIs(B, 'lobby', 1000));
+  router.cut(false);
+  t.check('mit neuen Codes geht es weiter', (await connect(A, B, router)).ok && !!await sameLive(A, B));
+  await end(A, B);
+  router.close();
+});
+await section('ausfallszene', async () => {
+  const router = await createRouter();
+  const { allScenes } = await import(mod('glimmer/scene/list.js'));
+  const scenes = allScenes(PROBE);
+  const two = await Promise.all(['A', 'B'].map((tag) => H.profile(browser, tag, 'computer', PROBE))), [A, B] = two;
+  const world = sceneWorld(scenes.find((s) => s.id === 'probe.alles'), { scenes });
+  world.records.sceneSeen = { ...world.records.sceneSeen, 'probe.alles': { day: 3, how: 'alt' }, 'probe.kurz': { day: 3, how: 'alt' } };
+  await H.play(A, B, world, router);
+  await sleep(1500);
+  const beatIs = (p, b, timeout = 40000) => H.until(p, (d, b) => { const l = d.film().live; return l?.phase === 'spielt' && l.beat === b ? l : null; }, b, timeout);
+  await dbg(A, (d) => d.startScene('probe.alles'));
+  await H.both(two, (p) => beatIs(p, 2));
+  router.cut(true);
+  await H.agree(B, 2);                                                     // B stimmt zu, die Meldung hängt in der Leitung
+  t.check('Szene: Beide lesen von der Leitung', (await H.both(two, (p) => textIs(p, HUNG, 12000))).every((ms) => ms !== null));
+  await shot(B, 'n4-szene');
+  const film = () => H.both(two, (p) => dbg(p, (d) => { const { live, main } = d.film(); return [live?.beat, live?.t, main?.next]; }));
+  const f0 = await film();
+  await sleep(900);
+  t.check('Szene: Das Bild steht auf beiden Geräten', J(f0) === J(await film()), J(f0));
+  metrics.szeneHeiltNachMs = await heals(A, B, router, 'Szene');
+  t.check('Szene: Die Zustimmung aus dem Ausfall kommt an', await H.until(A, (d) => d.film().main?.next.length === 1, null, 5000) === true);
+  await H.agree(A, 2);
+  t.check('Szene: Mit A geht es weiter', (await H.both(two, (p) => beatIs(p, 3))).every(Boolean));
+  await H.both(two, (p) => H.skip(p));
+  t.check('Szene: Sie lässt sich danach überspringen', (await H.both(two, (p) => H.until(p, (d) => d.film().seen['probe.alles']?.how === 'uebersprungen', null, 15000))).every(Boolean));
+  await end(A, B);
+  router.close();
+});
+
 // ---------- Ende ----------
 await closeAll(browser);
-const bad = t.done(logs, /WebGL warning|pointer lock|GPU stall due to ReadPixels|Automatic fallback to software WebGL|Probe: voll|statischer Hintergrund aktiv|\[glimmer\] Speicher/);
+const bad = t.done(logs, /WebGL warning|pointer lock|GPU stall due to ReadPixels|Automatic fallback to software WebGL|Probe: voll|statischer Hintergrund aktiv|Gemeinsam sichern NetError: Das andere Gerät hat die Sicherung nicht rechtzeitig bestätigt|\[glimmer\] Speicher/);
 fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${JSON.stringify(metrics, null, 2)}\n`);
 fs.writeFileSync(path.join(run.dir, 'BERICHT.md'), `# K02 · Sichern, Pause, Abschied, Start (${run.id})\n\nGeprüft: ${WHERE} über ${BASE}${only.length ? `, nur ${only.join(', ')}` : ''}. Aufruf und Teile stehen im Kopf von \`tests/browser/k02.mjs\`. Verdeckte Seiten sind nachgebildet, der echte Tabwechsel gehört in die Geräteprobe 0T.\n\n\`\`\`text\n${t.lines.join('\n')}\n\`\`\`\n`);
 process.exit(bad ? 1 : 0);
