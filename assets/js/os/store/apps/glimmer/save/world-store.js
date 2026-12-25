@@ -16,7 +16,7 @@
 // library.exportWorld(worldId) → Text (encodeWorld, ohne Figurenbindung) · importWorld(text, { replace }) → Listeneintrag
 // library.close() → Promise   schließt alle Speicher dieser Bibliothek (Vorgemerktes wird noch geschrieben), nicht db
 //
-// store.head() · actorId() · bind(actorId) · hash(cp) · peek() · use(worldId) · put(cp) · importState(cp, { ancestors })
+// store.durable (immer true) · head() · actorId() · bind(actorId) · hash(cp) · peek() · use(worldId) · put(cp) · importState(cp, { ancestors })
 // store.exportState() · append(delta) · flush() · importDeltas(deltas) · ancestors(limit = 32) · hashAt(rev) · deltas(from, to)
 // store.confirm(head) · confirmed() · fork({ name? }) · status() → { worldId, rev, pending, error } · watch(fn) → abmelden
 // store.close() → Promise   schreibt Vorgemerktes noch, danach wirft jeder Aufruf `closed`
@@ -391,6 +391,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
     }
 
     const api = {
+      durable: true,
       head: () => (w ? { ...w.head } : null),
       actorId: () => mine,
       bind(actorId) {

@@ -417,6 +417,13 @@ test('world-store: importState und importWorld prüfen fremde Stände, bevor sie
   assert.equal(guest.status().rev, 0, 'abgelehnte Deltas sind nicht vorgemerkt');
 });
 
+test('world-store: jeder Speicher der Bibliothek ist dauerhaft (S3)', async () => {
+  const lib = createWorldLibrary({ db: fakeDb(fakeData()), applyDeltas: S.applyDeltas, hashState: S.hashState, validate });
+  const cp = fresh('Dauer');
+  assert.deepEqual([(await lib.create(cp)).durable, (await lib.open(cp.worldId)).durable, lib.guest().durable], [true, true, true]);
+  await lib.close();
+});
+
 test('world-store: Kopie und fork bekommen eine neue Welt-ID w-…, Name bleibt höchstens 40 Zeichen', async () => {
   const lib = libOf(fakeData());
   const cp = fresh('N'.repeat(40));

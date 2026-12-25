@@ -1,6 +1,9 @@
-// 1I · Speicher unter Störung (Korrekturen S1 und S5). 1i-abnahme.mjs ruft die Teile als 12 und 13, einzeln läuft die Datei so:
+// 1I · Speicher unter Störung (Korrekturen S1, S3 und S5). 1i-abnahme.mjs ruft fluechtig in Teil 11, trennung und platz als 12 und
+// 13, einzeln läuft die Datei so (Teile wahlweise als Argumente):
 //   GLIMMER_URL=http://127.0.0.1:8003 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/1i-speicher.mjs
 // Teile:
+//   fluechtig Ein Gerät hat keinen Speicher (gesperrte Datenbank), einmal als Gast, einmal als Gastgeberin: „Gemeinsam sichern“
+//             behauptet auf keinem Gerät „Auf beiden Geräten gesichert“, das Gerät ohne Speicher sagt es durchgehend.
 //   trennung  Der Browser beendet die Datenbankverbindung mitten in der Partie: Die nächste Revision steht ohne Neuladen in der
 //             Datenbank, die Weltliste ist vollständig. Lässt sich die Datenbank nicht öffnen, sagt es eine Tafel.
 //   platz     Das Gerät hat keinen Platz mehr: Die Fehleranzeige steht in jeder von 50 Ablesungen, die Meldung kommt einmal, nach
@@ -49,6 +52,15 @@ const HOOKS = () => {
   h.lose = () => { for (const d of h.conns.splice(0)) { d.close(); d.dispatchEvent(new Event('close')); } };
 };
 
+/** Vor der Seite: Die Datenbank ist gesperrt wie in einem privaten Fenster mit Sperre. */
+export const BLOCK = () => {
+  const open = IDBFactory.prototype.open;
+  IDBFactory.prototype.open = function (name, ...rest) {
+    if (name === 'fableos-glimmer') throw new DOMException('The user denied permission to access the database.', 'SecurityError');
+    return open.call(this, name, ...rest);
+  };
+};
+
 const ses = (p, fn, arg) => p.page.evaluate(([src, a]) => {
   const s = document.querySelector('.win[data-app="glimmer"] .glim')?._glimmer?.session;
   return s ? new Function('s', 'arg', `return (${src})(s, arg)`)(s, a) : null;
@@ -59,21 +71,24 @@ async function code(p, f) {
   await p.page.waitForFunction((sel) => /=\s*$/.test(document.querySelector(sel)?.value || ''), area(f), { timeout: 20000 });
   return p.page.inputValue(area(f));
 }
-/** Zwei Kontexte, A legt eine Welt an, B tritt bei. → [A, B] */
-async function pair(browser, name) {
-  const [A, B] = [await openContext(browser, { tag: 'S1: ', init: HOOKS }), await openContext(browser, { tag: 'S2: ' })];
+/** Zwei Kontexte, A legt eine Welt an, B tritt bei. name null: A hat keinen Speicher und öffnet eine Welt ohne Namen. → { A, B, ok, lobby } */
+async function pair(browser, name, { a = HOOKS, b = null } = {}) {
+  const [A, B] = [await openContext(browser, { tag: 'S1: ', init: a }), await openContext(browser, { tag: 'S2: ', init: b })];
   for (const p of [A, B]) { await desktop(p.page); await storeInstall(p.page); }
   await A.page.click(`${WIN} [data-way="open"]`);
-  await A.page.fill(`${WIN} [data-field="world-name"]`, name);
-  await A.page.click(`${WIN} [data-act="create"]`);
+  if (name !== null) {
+    await A.page.fill(`${WIN} [data-field="world-name"]`, name);
+    await A.page.click(`${WIN} [data-act="create"]`);
+  }
   await B.page.click(`${WIN} [data-way="join"]`);
   const invite = await code(A, 'invite');
+  const lobby = await Promise.all([A, B].map((p) => p.page.evaluate((w) => document.querySelector(`${w} .glim-lobby [data-unsaved]`)?.textContent ?? null, WIN)));
   await B.page.fill(area('invite'), invite);
   await B.page.click(btn('join'));
   await A.page.fill(area('answer'), await code(B, 'answer'));
   await A.page.click(btn('connect'));
   const ok = (await Promise.all([stateIs(A, 'playing'), stateIs(B, 'playing')])).every(Boolean);
-  return { A, B, ok };
+  return { A, B, ok, lobby };
 }
 /** Eine Revision durch eine echte Aktion (Leiste umbelegen). */
 const act = (p) => ses(p, (s) => { const d = s.play.debug; const bar = d.records().inventory[d.actorId].bar.slice(); bar.push(bar.shift()); return d.request('inventory.bar', { bar }); });
@@ -114,7 +129,70 @@ const TOO_NEW = 'Eure Welten wurden mit einer neueren Fassung gespeichert. Aktua
 const j = (v) => JSON.stringify(v);
 
 /** Erwartete Warnungen der Störungen: die Sitzung protokolliert jede. */
-export const EXPECTED = [[/^S\d: warning: \[glimmer\] (Speicher|Gemeinsam sichern StoreError)/, 'gestörter Speicher: die Sitzung meldet ihn als Warnung']];
+export const EXPECTED = [[/^S\d: warning: \[glimmer\] (Speicher|Gemeinsam sichern (StoreError|NetError: Das andere Gerät konnte nicht sichern))/, 'gestörter Speicher: die Sitzung meldet ihn als Warnung']];
+
+/** Merkt sich ab jetzt jeden Text der Sicherungsanzeige und jede Meldung. → window.__seen = { hud: […], said: […] } */
+const listen = (p) => p.page.evaluate((w) => {
+  const seen = window.__seen = { hud: [], said: [] };
+  const look = () => {
+    const e = document.querySelector(`${w} .glim-hud-save`);
+    const s = document.querySelector(`${w} .glim-hud-status.is-on`)?.textContent;
+    const text = e && !e.hidden ? `${e.dataset.state}: ${e.textContent}` : 'aus';
+    if (seen.hud.at(-1) !== text) seen.hud.push(text);
+    if (s && seen.said.at(-1) !== s) seen.said.push(s);
+  };
+  look();
+  new MutationObserver(look).observe(document.querySelector(w), { subtree: true, childList: true, characterData: true, attributes: true });
+}, WIN);
+const heard = (p) => p.page.evaluate(() => window.__seen);
+
+export async function fluechtig(browser, t, dir) {
+  const NONE = 'none: Wird hier nicht gesichert';
+  const HERE = 'Nur auf deinem Gerät gesichert. Das andere Gerät kann hier nichts speichern.';
+  const GUEST = 'Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät.';
+  const HOST = 'Dieses Gerät kann nichts speichern. Lass deine Mitspielerin einladen, wenn ihr die Welt behalten wollt.';
+  const LOBBY = 'Dieser Browser speichert nichts. Du kannst mitspielen, die Welt bleibt aber nur auf dem anderen Gerät. Im privaten Modus hilft ein normales Fenster.';
+  const never = (s) => ![...s.hud, ...s.said].some((x) => /Auf beiden Geräten gesichert/.test(x));
+  const confirmed = (p) => ses(p, (s) => s.library().then((l) => l.list()).then((l) => l.map((w) => !!w.confirmed)));
+  const logs = [];
+
+  // Der Gast hat keinen Speicher
+  const g = await pair(browser, 'Hof mit Gast', { b: BLOCK });
+  t.check('Gast ohne Speicher: die Lobby sagt es vor dem Beitritt, nur dort', g.ok && g.lobby[1] === LOBBY && g.lobby[0] === null, j(g.lobby));
+  for (const p of [g.A, g.B]) await listen(p);
+  t.check('Gastgeberin sichert gemeinsam: Es gelingt nicht auf beiden, sie erfährt den Grund', (await ses(g.A, (s) => s.saveTogether())) === false && await says(g.A, HERE) && (await hud(g.A)).kind === 'local', j(await hud(g.A)));
+  t.check('der Gast erfährt, dass der Stand nur auf dem anderen Gerät bleibt', await says(g.B, GUEST), j(await hud(g.B)));
+  await shot(g.B, dir, '11-gast-ohne-speicher');
+  await sleep(400);
+  await ses(g.B, (s) => s.askSave());
+  await g.A.page.waitForFunction((x) => window.__seen.said.filter((y) => y === x).length > 0, HERE, { timeout: 6000 }).catch(() => {});
+  await act(g.A);
+  await sleep(2600);
+  const [ga, gb] = [await heard(g.A), await heard(g.B)];
+  t.check('auf keinem Gerät stand je „Auf beiden Geräten gesichert“', never(ga) && never(gb), j({ A: ga, B: gb }));
+  t.check('die Anzeige des Gasts sagte durchgehend „Wird hier nicht gesichert“', j(gb.hud) === j([NONE]), j(gb.hud));
+  await toMenu(g.A);
+  await rows(g.A);
+  const where = await g.A.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-world [data-where]`)].map((x) => x.textContent), WIN);
+  t.check('die Weltliste nennt die Welt „nur auf diesem Gerät“', j(where) === j(['nur auf diesem Gerät']) && j(await confirmed(g.A)) === '[false]', j(where));
+  for (const p of [g.A, g.B]) { logs.push(...p.logs); await p.close(); }
+
+  // Die Gastgeberin hat keinen Speicher
+  const h = await pair(browser, null, { a: BLOCK });
+  t.check('Gastgeberin ohne Speicher: beide spielen, der Gast mit Speicher bekommt keinen Hinweis', h.ok && h.lobby.every((x) => x === null), j(h.lobby));
+  for (const p of [h.A, h.B]) await listen(p);
+  t.check('sie sichert gemeinsam: Es bleibt aus, sie erfährt, wer einladen sollte', (await ses(h.A, (s) => s.saveTogether())) === false && await says(h.A, HOST), j(await hud(h.A)));
+  await shot(h.A, dir, '11-gastgeberin-ohne-speicher');
+  await ses(h.B, (s) => s.askSave());
+  await act(h.B);
+  await sleep(2600);
+  const [ha, hb] = [await heard(h.A), await heard(h.B)];
+  t.check('auf keinem Gerät stand je „Auf beiden Geräten gesichert“', never(ha) && never(hb), j({ A: ha, B: hb }));
+  t.check('ihre Anzeige sagte durchgehend „Wird hier nicht gesichert“', j(ha.hud) === j([NONE]), j(ha.hud));
+  t.check('der Gast hat die Welt, aber nicht als gemeinsam gesichert', j(await confirmed(h.B)) === '[false]');
+  for (const p of [h.A, h.B]) { logs.push(...p.logs); await p.close(); }
+  return logs;
+}
 
 export async function trennung(browser, t, dir) {
   const { A, B, ok } = await pair(browser, 'Hof am Kabel');
@@ -225,7 +303,7 @@ export async function platz(browser, t, dir) {
   return logs;
 }
 
-const PARTS = { trennung, platz };
+const PARTS = { fluechtig, trennung, platz };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await assertServer();
   const run = runDir('1i-speicher');

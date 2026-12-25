@@ -566,6 +566,14 @@ test('Gemeinsam sichern: Frist, abweichender Kopf, Schreibfehler, besetzt und oh
   const err2 = await broken.h.host.sync.save(broken.host.head()).catch((e) => e);
   assert.deepEqual([err2.code, err2.remote], ['save_failed', 'write']);
 
+  // Gastgerät ohne dauerhaften Speicher (S3): der Grund kommt an, bestätigt wird auf keiner Seite etwas
+  const fleeting = await readyPair({ saveAt: async () => { throw Object.assign(new Error('kein Speicher'), { code: 'volatile' }); } });
+  const err3 = await fleeting.h.host.sync.save(fleeting.host.head()).catch((e) => e);
+  assert.deepEqual([err3.code, err3.remote], ['save_failed', 'volatile']);
+  await tick();
+  assert.equal(fleeting.h.of('guest', 'saved').length, 0, 'das Gastgerät meldet kein gemeinsames Sichern');
+  assert.equal(createVolatileStore().durable, false, 'daran erkennt die Sitzung den flüchtigen Speicher');
+
   // nach Verbindungsverlust und vor ready
   const gone = await readyPair({ saveAt: () => new Promise(() => {}) });
   const pending = gone.h.host.sync.save(gone.host.head()).catch((e) => e);

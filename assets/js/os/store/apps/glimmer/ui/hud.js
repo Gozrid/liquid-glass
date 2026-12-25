@@ -19,7 +19,7 @@
 //   uhr     = { label: 'HH:MM', day: ab 1, night: boolean } (timeOf aus sim/clock.js, 9.4) – zeigt Uhrzeit und Tag, null blendet aus
 //   setMode({ suggest })   zeigt die Vorschlagsart deutlich an: Hinweis oben links, Fadenkreuz und Zielanzeige in Hellblau
 //   setSave(state, text?)  text ersetzt den Satz des Stands. 'saving' wird gesichert · 'local' auf diesem Gerät gesichert · 'both' auf beiden Geräten gesichert · 'error'
-//                   · 'idle' (oder Unbekanntes) blendet aus
+//                   · 'none' dieses Gerät kann nichts speichern · 'idle' (oder Unbekanntes) blendet aus
 //   setStep(view)   Schritt eines Kapitels (View aus chapterView, 10.4) oben links unter Uhr und Sicherungsstand: Zähler, Titel,
 //                   Text und daneben die passende Bedienung (stepControl), am Computer mit Taste, bei Touch mit Flächenname.
 //                   Kennung [data-glim-step] mit data-step = view.id, data-role = view.role oder '', data-control, data-final.
@@ -299,6 +299,7 @@ export const SAVE_TEXT = {
   local: 'Auf diesem Gerät gesichert',
   both: 'Auf beiden Geräten gesichert',
   error: 'Sichern fehlgeschlagen',
+  none: 'Wird hier nicht gesichert',
 };
 
 /** Was in einem Platz liegt: Block der Tabelle (außer Luft) oder Gegenstand aus ITEMS → { id, name, color, kind } oder null. */
@@ -746,8 +747,8 @@ style('glimmer-hud', `
 .glim-hud-save[data-state="both"] i::after { content: ''; position: absolute; left: 7px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #a6ec9a;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
 .glim-hud-save[data-state="both"] i { margin-right: 7px; }
-.glim-hud-save[data-state="error"] { background: rgba(120, 30, 20, .78); }
-.glim-hud-save[data-state="error"] i { background: #ff8a7a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.glim-hud-save[data-state="error"], .glim-hud-save[data-state="none"] { background: rgba(120, 30, 20, .78); }
+.glim-hud-save[data-state="error"] i, .glim-hud-save[data-state="none"] i { background: #ff8a7a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
 .glim-hud-step { box-sizing: border-box; width: min(320px, calc(50cqw - 40px)); display: flex; flex-direction: column; gap: 3px; padding: 8px 12px 10px;
   border-radius: 14px; border-left: 3px solid #f3c76b; background: rgba(10, 16, 26, .74); white-space: normal; overflow-wrap: break-word;
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22), 0 4px 16px rgba(0, 0, 0, .35); text-shadow: 0 1px 2px rgba(0, 0, 0, .7);

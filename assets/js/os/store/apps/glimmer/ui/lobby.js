@@ -1,6 +1,6 @@
 // lobby.js — Glimmertal: Einladung, Antwort und Verbindungszustand. Eigentümer: N.
 //
-// mountLobby(root, { peer, role, onConnected, onBack, notice }) → dispose
+// mountLobby(root, { peer, role, onConnected, onBack, notice, unsaved }) → dispose
 //   role 'host': Einladung erzeugen (sofort beim Öffnen), Code zeigen, kopieren oder teilen, Antwortcode einfügen, verbinden.
 //   role 'guest': Einladungscode einfügen, Antwortcode zeigen, kopieren oder teilen, auf die Gastgeberin warten.
 //   Unter dem eigenen Code steht die Restzeit (data-until), solange er gilt. Findet das Gerät keinen Weg ins Internet, steht dort
@@ -9,6 +9,7 @@
 // Zusätze (im Übergabebericht genannt):
 //   notice = Grund aus sync.onPause ({ reason, update, … }) oder { message } – die Lobby öffnet dann mit dieser Meldung samt
 //   „Neue Einladung“ (Gast: „Neuen Code einfügen“) und erzeugt keine Einladung von selbst. dispose.notice(info) zeigt eine solche Meldung nachträglich.
+//   unsaved: true  Das Gerät hat keinen dauerhaften Speicher: ein Satz dazu steht über den Schritten (data-unsaved).
 //   describePause(info, role) → verständlicher Text zu einem Grund aus sync.onPause (auch diverged und Stille).
 // Zustand für Prüfungen am Wurzelelement: data-state = idle · preparing · waiting · connecting · open · error,
 // data-error = Fehlercode der letzten Meldung. Textfelder data-field="invite" | "answer", Knöpfe data-act.
@@ -119,13 +120,14 @@ const STATUS = {
 const SLOW = 15000;
 const NO_WAY_OUT = 'Dieses Gerät hat keinen Weg ins Internet gefunden. So klappt es nur im selben WLAN. Prüfe die Verbindung oder schalte ein VPN aus.';
 const ADVICE = 'Eure Anschlüsse lassen gerade keine direkte Verbindung zu. Das hilft oft: beide ins selbe WLAN, ein Gerät über den Hotspot des Handys, ein VPN ausschalten.';
+const UNSAVED = 'Dieser Browser speichert nichts. Du kannst mitspielen, die Welt bleibt aber nur auf dem anderen Gerät. Im privaten Modus hilft ein normales Fenster.';
 /** Restzeit eines Codes in Worten. */
 function leftText(ms) {
   const min = Math.floor((ms - 1) / 60000);
   return min < 1 ? 'Gilt noch weniger als eine Minute.' : `Gilt noch ${min === 1 ? 'eine Minute' : `${min} Minuten`}.`;
 }
 
-export function mountLobby(root, { peer, role = 'host', onConnected = null, onBack = null, notice = null } = {}) {
+export function mountLobby(root, { peer, role = 'host', onConnected = null, onBack = null, notice = null, unsaved = false } = {}) {
   if (role !== 'host' && role !== 'guest') throw new TypeError(`Rolle: host oder guest, nicht ${role}`);
   const host = role === 'host';
   let gone = false;
@@ -220,7 +222,7 @@ export function mountLobby(root, { peer, role = 'host', onConnected = null, onBa
       h('div.glim-lobby-head',
         onBack ? button('back', '‹ Zurück', () => call(onBack)) : null,
         h('h2', host ? 'Welt öffnen · Einladen' : 'Beitreten')),
-      status, alert, step1, step2));
+      status, alert, unsaved ? h('p.glim-lobby-reach', { dataset: { unsaved: '' } }, UNSAVED) : null, step1, step2));
   root.append(el);
 
   /** Restzeit und Warnung unter dem eigenen Code und der Hinweis bei langem Aufbau, einmal je Sekunde. */

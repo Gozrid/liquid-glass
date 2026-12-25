@@ -10,14 +10,14 @@
 //   5 weiterbauen ohne Sichern, A hart schließen, B danach   6 Tag 2: B lädt ein, A tritt bei, alles ist da
 //   7 weiterbauen mit vertauschten Rollen, sichern, beenden  8 das Profil mit dem älteren Stand eröffnet
 //   9 auseinandergelaufene Stände und Wahl                   10 Datei: Export, Import im frischen Profil, kaputte Datei
-//   11 Welt löschen, Speicher nicht verfügbar                12 Datenbank getrennt (1i-speicher.mjs)
+//   11 Welt löschen, Speicher nicht verfügbar (auch 1i-speicher.mjs)   12 Datenbank getrennt (1i-speicher.mjs)
 //   13 kein Platz mehr auf dem Gerät (1i-speicher.mjs)
 // ABN_BIS=<n> beendet den Lauf nach Teil n (zum Eingrenzen).
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, openProfile, launch, openContext, closeAll, desktop, storeInstall, closeApp, runDir, tally, sleep } from '../lib.mjs';
-import { trennung, platz, EXPECTED as STORAGE_EXPECTED } from './1i-speicher.mjs';
+import { fluechtig, trennung, platz, BLOCK, EXPECTED as STORAGE_EXPECTED } from './1i-speicher.mjs';
 
 await assertServer();
 const run = runDir('1i-abnahme');
@@ -752,13 +752,6 @@ try {
     `vorher ${j(Object.fromEntries(Object.entries(dbBefore.stores).map(([k, v]) => [k, v.count])))}, nachher ${j(Object.fromEntries(Object.entries(dbAfter.stores).map(([k, v]) => [k, v.count])))}`);
   keep(C);
   // Speicher gesperrt: IndexedDB fableos-glimmer lässt sich nicht öffnen (wie in einem privaten Fenster mit Sperre)
-  const BLOCK = () => {
-    const open = IDBFactory.prototype.open;
-    IDBFactory.prototype.open = function (name, ...rest) {
-      if (name === 'fableos-glimmer') throw new DOMException('The user denied permission to access the database.', 'SecurityError');
-      return open.call(this, name, ...rest);
-    };
-  };
   const N = await openContext(H, { tag: 'N: ', init: BLOCK });
   await desktop(N.page);
   await storeInstall(N.page);
@@ -778,12 +771,14 @@ try {
   keep(N);
   await N.close();
   await hN.close();
+  // „Gemeinsam sichern“ mit einem Gerät ohne Speicher, beide Rollen (S3)
+  expected.push(...STORAGE_EXPECTED);
+  logs.push(...await fluechtig(H, t, run.dir));
   until_(11);
 
   // ====================================================================
   part(12, 'Der Browser trennt die Datenbank mitten in der Partie');
   // ====================================================================
-  expected.push(...STORAGE_EXPECTED);
   logs.push(...await trennung(H, t, run.dir));
   until_(12);
 

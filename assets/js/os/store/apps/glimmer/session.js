@@ -123,7 +123,15 @@ const LOST_TEXT = 'Glimmertal kommt nicht an seinen Speicher. Sichert gemeinsam 
 const SAVE_TEXT = {
   full: STORE_TEXT.full,
   save_timeout: 'Die andere Seite hat nicht rechtzeitig geantwortet. Der Stand ist auf diesem Gerät gesichert.',
+  volatile: 'Nur auf deinem Gerät gesichert. Das andere Gerät kann hier nichts speichern.',
   save_mismatch: 'Die Stände stimmen nicht überein. Verbindet euch neu, dann wird abgeglichen.',
+};
+
+/** Ein Speicher ohne Dauer (privater Modus): Hier darf nirgends „gesichert“ stehen (S3). */
+const isVolatile = (store) => store?.durable === false;
+const VOLATILE_TEXT = {
+  host: 'Dieses Gerät kann nichts speichern. Lass deine Mitspielerin einladen, wenn ihr die Welt behalten wollt.',
+  guest: 'Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät.',
 };
 
 const fileName = (name) => `${String(name).replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-') || 'welt'}.${WORLD_FILE}`;
@@ -243,6 +251,7 @@ export function createSession({ win, root, args = {} }) {
   }
   function showSave(kind) {
     if (!net) return;
+    if (isVolatile(net.store)) kind = 'none';
     if (kind === 'idle' && net.trouble) kind = 'error';                  // der Speicher meldet noch einen Fehler
     net.saved = kind;
     net.play?.setSave(kind, kind === 'error' && net.trouble === 'full' ? 'Kein Platz zum Sichern' : '');
@@ -611,7 +620,7 @@ export function createSession({ win, root, args = {} }) {
       onSaveAsk: () => { if (mine()) saveTogether(); },
     });
     enter('lobby', () => mountLobby(over, {
-      peer, role: net.role, notice,
+      peer, role: net.role, notice, unsaved: net.role === 'guest' && isVolatile(net.store),
       onConnected: () => { if (mine()) startSync(); },
       onBack: () => { if (mine()) showMenu(); },
     }));
@@ -780,6 +789,7 @@ export function createSession({ win, root, args = {} }) {
     if (!net?.play || !net.sync || net.role !== 'host' || state !== 'playing') return false;
     const n = net;
     const id = n.id;
+    if (isVolatile(n.store)) { n.play.notify(VOLATILE_TEXT.host); return false; }      // auch die Gegenseite bestätigt dann nichts
     enter('saving');
     n.play.setRunning(false, { keep: true });
     showSave('saving');
@@ -795,7 +805,7 @@ export function createSession({ win, root, args = {} }) {
       ok = true;
     } catch (err) {
       console.warn('[glimmer] Gemeinsam sichern', err);
-      why = err?.reason || err?.code || err?.message || null;
+      why = err?.remote === 'volatile' ? 'volatile' : err?.reason || err?.code || err?.message || null;
     }
     if (n !== net || n.id !== id || state !== 'saving') return ok;
     if (n.hold.size) { n.play.setRunning(false); showHold(); } else { enter('playing'); n.play.setRunning(true); }
@@ -803,9 +813,13 @@ export function createSession({ win, root, args = {} }) {
     n.play.notify(ok ? 'Auf beiden Geräten gesichert.' : SAVE_TEXT[why] || (local ? 'Nur auf diesem Gerät gesichert.' : 'Der Stand ließ sich nicht sichern.'));
     return ok;
   }
-  /** Die Gegenseite sichert gemeinsam: den eigenen Stand schreiben und den Kopf melden. */
+  /** Die Gegenseite sichert gemeinsam: den eigenen Stand schreiben und den Kopf melden. Ohne dauerhaften Speicher sagt der Code es ihr. */
   async function saveAt() {
     const n = net;
+    if (isVolatile(n.store)) {
+      n.play?.notify(VOLATILE_TEXT.guest);
+      throw Object.assign(new Error(VOLATILE_TEXT.guest), { code: 'volatile' });
+    }
     showSave('saving');
     const head = n.play ? await n.store.put(n.play.snapshot()) : n.store.head();
     await n.store.flush?.();
