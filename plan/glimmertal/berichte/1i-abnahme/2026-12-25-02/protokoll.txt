@@ -1,0 +1,205 @@
+Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k08 GLIMMER_URL=http://127.0.0.1:8108 node plan/glimmertal/tests/browser/1i-abnahme.mjs
+Profile: plan/glimmertal/.lokal/profile/1i-abn-a, 1i-abn-b, 1i-abn-c (dauerhaft), Hilfsgeräte als frische Kontexte
+Node v26.15.1 · 2026-12-25T21:52:32.663Z · 239 s
+
+     
+     == 1 · Tag 1: A legt eine Welt an, B tritt bei, beide gestalten ihre Figur  (1.2 s)
+OK   A und B: Glimmertal im frischen Profil aus dem Store geladen
+OK   A: Startmenü mit leerer Weltliste
+OK   A lädt ein, B öffnet „Beitreten“
+OK   Codes getauscht, beide spielen — 378 ms
+OK   gleicher Stand (Welt, Revision, Fingerabdruck) — {"worldId":"w-1s6v0a2852521d","rev":0,"hash":"706c342af3215e8de931a2b31b8f8f86daa1ce54440b5f8bf7da0cced5cb0925"}
+OK   A ist Gastgeberin, B Gast, zwei verschiedene Figuren — {"a":"p-5s1a0k632o2n1z","b":"p-640m3n1c6o301o"}
+OK   beide: Welt aufgebaut
+OK   B: Weltname im Spielmenü
+OK   A: Figuren-Editor aus dem Spielmenü, Vorschau figure, Auswahl angezeigt — {"body":"schmal","skin":"0","hair":"zopf","hairColor":"4","eyes":"0","top":"kleid","topColor":"5","bottomColor":"9","extra":"ohne"}
+OK   A: „Speichern“ schließt den Editor
+OK   B: Figuren-Editor aus dem Spielmenü, Vorschau figure, Auswahl angezeigt — {"body":"kraeftig","skin":"1","hair":"locken","hairColor":"7","eyes":"0","top":"latzhose","topColor":"2","bottomColor":"3","extra":"ohne"}
+OK   B: „Speichern“ schließt den Editor
+OK   A sieht das Aussehen von B (Datensatz) — {"body":"kraeftig","bottomColor":3,"eyes":0,"hair":"locken","hairColor":7,"skin":1,"top":"latzhose","topColor":2}
+OK   B sieht das Aussehen von A (Datensatz) — {"body":"schmal","bottomColor":9,"eyes":0,"hair":"zopf","hairColor":4,"skin":0,"top":"kleid","topColor":5}
+OK   beide Geräte führen dieselben Aussehen
+     
+     == 2 · Bauen: setzen, abbauen, Laterne, Leiste, Bauvorschlag, Geste  (14.5 s)
+OK   beide erhalten das Startmaterial für Bau und Hof — {"block.plank":48,"block.stone":24,"block.grass":12,"block.lantern":4,"item.tool.hoe.wood":1,"item.tool.can.wood":1,"item.seed.carrot":6}
+OK   A setzt eine Planke mit der rechten Maustaste, B sieht sie — -2,20,-1
+OK   A: eine Planke weniger
+OK   B zielt auf die Planke und baut sie ab, bei beiden ist die Zelle frei — -2,20,-1
+OK   B hat die Planke erhalten (49)
+OK   A setzt zwei Planken und einen Stein — -2,20,-1 · -4,20,-1 · -3,20,-1
+OK   Taste 4 wählt die Laterne, A setzt sie, B sieht sie leuchten — -1,20,-2 · Licht darüber {"sky":15,"local":13}
+OK   A: Material nimmt ab (45 Planken, 23 Steine, 3 Laternen) — {"block.grass":12,"block.lantern":3,"block.plank":45,"block.stone":23,"item.seed.carrot":6,"item.tool.can.wood":1,"item.tool.hoe.wood":1}
+OK   E öffnet das Inventar, Gras auf Platz 6 gelegt, Leiste und HUD folgen — ["block.plank","block.stone","item.tool.can.wood","block.lantern","item.tool.hoe.wood","block.grass","item.seed.carrot",null,null]
+OK   B führt die neue Leiste von A im Stand
+OK   F schaltet bei B die Vorschlagsart ein, rechte Maustaste schlägt einen Stein vor, A sieht ihn — -1,21,-2 {"blockId":"block.stone","by":"p-640m3n1c6o301o","pos":[-1,21,-2]}
+OK   der Vorschlag kostet B kein Material
+OK   A nimmt mit R an: der Stein steht bei beiden, der Vorschlag ist weg
+OK   Regel 9.8: das Material der Annehmenden (A) sinkt genau um einen Stein, B unverändert — A 23 → 22, B 24 → 24
+OK   ein zweites R ändert nichts („kein Vorschlag“) — Hier ist kein Vorschlag.
+OK   G öffnet das Gestenrad, A winkt, B sieht die Geste
+OK   beide Geräte haben denselben Stand — rev 14 / 14
+     
+     == 3 · Unterbrechung während des Bauens  (16.7 s)
+OK   Verbindung getrennt, während B baut: beide halten an — 14 ms
+OK   die Uhr steht auf beiden Geräten (Schritt und Anzeige) — A 140 06:10, B 140 06:10
+OK   in der Pause geht kein Bauwunsch durch, der Stand bleibt — rev 16
+OK   B liest, dass die Welt anhält, und kann erneut beitreten — Die Welt hält anDie Verbindung ist getrennt. Die Welt hält an, bis ihr wieder ve
+OK   neu verbunden, beide spielen — 295 ms, Übertragung zu B: delta
+OK   nach dem Wiederverbinden: gleicher Fingerabdruck — {"worldId":"w-1s6v0a2852521d","rev":16,"hash":"ad488b4ec9cb1aeae96b234023b6da2215d18d479bf4d88bd790444af1c2928d"}
+OK   Blöcke stimmen überein — 5 Blockänderungen
+OK   Materialmengen beider Figuren stimmen überein
+OK   die Planke aus dem Augenblick der Trennung: gilt sie, hat B genau eine weniger, sonst keine — nicht angekommen, B 49 → 49
+OK   die Uhr läuft dort weiter, wo sie stand — angehalten 140, nach 8.2 s Pause weiter bei 141, 1 s später 225
+     
+     == 4 · Gemeinsam sichern  (24.9 s)
+OK   „Gemeinsam sichern“ im Spielmenü von A: beide HUDs zeigen „Auf beiden Geräten gesichert“ — 137 ms
+OK   die Weltliste beider Profile führt die Welt als gemeinsam gesichert — rev 17 / 17
+OK   die Partie läuft nach dem Sichern weiter
+OK   nach einer neuen Revision zeigt das HUD den gemeinsamen Stand nicht mehr
+OK   „Gemeinsam sichern“ vom Gastgerät erbeten: beide gesichert, neuer gemeinsamer Kopf — 142 ms, Meldung „Sicherung angefragt …“, rev 19
+     
+     == 5 · weiterbauen ohne Sichern, A hart schließen, B danach  (25.7 s)
+OK   A setzt einen Stein, danach B ihr Gras: beide sehen alles, nicht gemeinsam gesichert — -2,20,-2 · -2,20,-3 (block.grass)
+OK   A: Browser hart geschlossen — 121 ms
+OK   B bemerkt den Abbruch und hält an — 125 ms
+OK   B: Fenster geschlossen, Browser beendet
+     
+     == 6 · Tag 2: Browser neu, B öffnet und lädt ein, A tritt bei  (30.3 s)
+OK   beide Profile: Glimmertal ist noch installiert
+OK   die Welt steht in beiden Weltlisten — [{"worldId":"w-1s6v0a2852521d","name":"Wiesenhof am Bach","where":"later","text":"Wiesenhof am BachGesichert 25.12.2026, 22:49gemeinsam gesichert, danach hier weitergespielt"}]
+     Stand vor dem Abgleich: A rev 19 (Journal 20), B rev 21; A hatte zuletzt rev 21 gesehen, B 21
+OK   B öffnet die Welt aus ihrer Liste und lädt ein — 338 ms bis zur Einladung
+OK   A tritt bei, beide spielen, Rollen vertauscht — 450 ms
+OK   wer den älteren Stand hatte, hat den neueren erhalten — älter: A, how A delta / B delta, delta 631 Bytes in 29 ms
+OK   gleicher Fingerabdruck auf beiden — {"worldId":"w-1s6v0a2852521d","rev":21,"hash":"d551e9382a9b1fe5f825a2c897611ebcf0650d19f8d029f76023df82b70e283b"}
+OK   jede spielt dieselbe Figur wie am Vortag — {"a":"p-5s1a0k632o2n1z","b":"p-640m3n1c6o301o"}
+OK   alle Blöcke sind da, auch die nach dem letzten Sichern — 7 Blockänderungen, davon 7 gezielt geprüft
+OK   die Laterne steht und leuchtet
+OK   beide Aussehen sind da
+OK   beide Inventare und Leisten sind da — {"bar":["block.plank","block.stone","item.tool.can.wood","block.lantern","item.tool.hoe.wood","block.grass","item.seed.carrot",null,null],"items":{"block.grass":12,"block.lantern":3,"block.plank":45,"block.stone":21,"item.seed.carrot":6,"item.tool.can.wood":1,"item.tool.hoe.wood":1}}
+OK   die Uhr beginnt dort, wo der letzte gesicherte Stand sie hatte — Tag 2 beginnt bei Schritt 236 (236 beim ersten Lesen); zuletzt sichtbar bei A am Vortag: 292 (06:20), mit dem harten Schließen verloren 56 Schritte = 2.8 s
+OK   und läuft weiter, auf beiden Geräten — 236 → 324 (A 324)
+     
+     == 7 · weiterbauen mit vertauschten Rollen, gemeinsam sichern, beenden  (41.5 s)
+OK   A baut als Gast, B als Gastgeberin, jede sieht es — -4,20,-4 · 0,20,-4
+OK   B sichert als Gastgeberin gemeinsam, beide HUDs zeigen es — 183 ms
+OK   A beendet über das Spielmenü, B hält an und geht ins Startmenü
+     Weltliste nach dem Beenden: A „Wiesenhof am BachGesichert 25.12.2026, 22:49auf beiden Geräten gesichert“ (both), B „Wiesenhof am BachGesichert 25.12.2026, 22:49gemeinsam gesichert, danach hier weitergespielt“ (later)
+OK   Weltliste nach gemeinsamem Sichern und Beenden: gemeinsam gesichert (danach höchstens die Uhr weiter) — A both, B later
+     
+     == 8 · das Profil mit dem älteren Stand eröffnet  (44.7 s)
+OK   B öffnet die Welt, ein Hilfsgerät tritt bei (ohne die andere läuft keine Welt) — 464 ms
+OK   B baut weiter — -2,21,-3
+OK   jetzt hat A nachweislich den älteren Stand — A rev 24, B rev 27
+OK   A eröffnet, erhält den neueren Stand und bleibt Gastgeberin — how delta, delta 1074 Bytes, 384 ms
+OK   gleicher Fingerabdruck, die Planke von B steht bei A
+OK   jede spielt weiter ihre eigene Figur
+     
+     == 9 · auseinandergelaufene Stände  (55.8 s)
+OK   A und B spielen getrennt (je mit einem Hilfsgerät) und bauen je einen Block — A Stein -4,20,-2, B Planke 0,20,-2
+OK   beim Verbinden erscheint die Wahl auf beiden Geräten — 169 ms · „Wiesenhof am Bach“ · 1. Frühling, Jahr 1, Gesichert 25.12.2026, 22:49 | „Wiesenhof am Bach“ · 1. Frühling, Jahr 1, Gesichert 25.12.2026, 22:49
+OK   beide Geräte zeigen auf beiden Karten dieselben Angaben — „Wiesenhof am Bach“ · 1. Frühling, Jahr 1, Gesichert 25.12.2026, 22:49 | „Wiesenhof am Bach“ · 1. Frühling, Jahr 1, Gesichert 25.12.2026, 22:49
+OK   verschiedene Wahlen bleiben auf beiden Geräten sichtbar — Ihr habt verschiedene Stände gewählt. Einigt euch auf einen – jede kann ihre Wahl noch ändern. · Deine Mitspielerin hat diesen Stand gewählt. / Du hast diesen Stand gewählt.
+OK   nach der Einigung spielen beide den gewählten Stand (den von A) — how B chosen
+OK   die unterlegene Kopie steht als eigene Welt in der Liste von B — „Wiesenhof am Bach (Kopie)“ rev 30 (vorher bei B rev 30)
+OK   A hat keine Kopie bekommen
+OK   B sieht im Startmenü beide Welten, der Name der Kopie ist ganz zu lesen — Wiesenhof am Bach · Wiesenhof am Bach (Kopie)
+OK   die Kopie öffnet mit dem Stand von B: eigene Welt-ID, Planke von B, kein Stein von A — rev 30
+     
+     == 10 · Datei: Export, Import im frischen Profil, kaputte Datei  (75.3 s)
+OK   A sichert die Welt als Datei — Wiesenhof-am-Bach.glimmertal.world, 365685 Bytes, „„Wiesenhof am Bach“ liegt als Datei bei deinen Downloads.“
+OK   die Meldung steht sichtbar im Fenster (ohne Rollen)
+OK   C: eine kaputte Datei wird mit verständlicher Meldung abgelehnt, nichts ändert sich — „Die Datei ist unvollständig oder beschädigt. Lass sie dir noch einmal schicken.“
+OK   C: höherer Inhaltsstand nennt den passenden Rat, nichts wird geladen — „Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.“
+OK   C: unbekannter Generator nennt den passenden Rat, nichts wird geladen — „Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.“
+OK   C: neueres Weltformat nennt den passenden Rat, nichts wird geladen — „Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.“
+OK   C: unbekannter Block nennt den passenden Rat, nichts wird geladen — „In dieser Welt steckt etwas, das deine Fassung nicht kennt. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal. Bewahre die Datei auf.“
+OK   C: unbekannter Gegenstand nennt den passenden Rat, nichts wird geladen — „In dieser Welt steckt etwas, das deine Fassung nicht kennt. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal. Bewahre die Datei auf.“
+OK   C: Datei eines anderen Programms nennt den passenden Rat, nichts wird geladen — „Das ist keine Glimmertal-Welt. Ihr Name endet auf „.glimmertal.world“.“
+OK   C: Welt mit unmöglichen Grenzen (S11) nennt den passenden Rat, nichts wird geladen — „Die Datei ist keine Glimmertal-Welt oder beschädigt.“
+OK   C: fehlendes Feld nennt den passenden Rat, nichts wird geladen — „Die Datei ist keine Glimmertal-Welt oder beschädigt.“
+OK   C: ein frisches Profil lädt die Datei, die Welt steht in der Liste — „„Wiesenhof am Bach“ ist geladen.“
+OK   C öffnet sie mit gleichem Fingerabdruck wie bei A — rev 32 49a87ab61c320ebd…
+OK   C spielt die importierte Welt mit einem Hilfsgerät: Blöcke wie in der Datei, Laterne und Stein von A sind da — 11 Blockänderungen
+OK   zwei Geräte spielen eine neue Welt
+OK   A hat danach weitergespielt, ohne nach der Figur gefragt zu werden — Datei 3, hier 6
+OK   die Tafel nennt beide Stände mit Spieltag und Zeit — {"title":"„Unser Hof“ gibt es hier schon","text":["Auf diesem Gerät: 1. Frühling, Jahr 1, gesichert 25.12.2026, 22:50","In der Datei: 1. Frühling, Jahr 1, Datei vom 20.12.2026, 18:02","Die Datei ist älter. Beim Ersetzen verliert dieses Gerät, was danach kam.","Wollt ihr gemeinsam zu einem alten Stand zurück, ladet ihn als Kopie. Beim Ersetzen holt euch der nächste Abgleich wieder auf den neueren Stand."],"acts":["primary:Als Kopie laden","danger:Ersetzen",":Abbrechen"]}
+OK   … sagt, dass die Datei älter ist und was für den gemeinsamen Rückschritt gilt
+OK   „Abbrechen“ ändert nichts
+OK   „Als Kopie laden“, auch doppelt gedrückt: Eine Kopie steht zusätzlich in der Liste, mit derselben Figur — [{"worldId":"w-03251h20320m4d","name":"Unser Hof (Kopie)","rev":3,"actorId":"p-111n566p0d642f"},{"worldId":"w-0m4i4q2f586o04","name":"Unser Hof","rev":6,"actorId":"p-111n566p0d642f"}]
+OK   „Ersetzen“: Der Stand der Datei gilt, die Figur bleibt. „Abbrechen“ nimmt danach nichts mehr an — {"worldId":"w-0m4i4q2f586o04","name":"Unser Hof","rev":3,"actorId":"p-111n566p0d642f"}
+OK   die Löschfrage nennt den Stand auf der Platte, nicht den der alten Liste — auf beiden Geräten gesichert → {"text":"Auf dem anderen Gerät liegt nur ein älterer Stand. Was danach kam, gibt es nur hier.","file":true}
+OK   ändert er sich, solange sie offen ist, löscht „Löschen“ nichts und die Frage kommt mit dem neuen Text wieder — {"text":"Auf dem anderen Gerät liegt nur ein älterer Stand. Was danach kam, gibt es nur hier.","file":true}, Platte 60, erwartet 60
+OK   … sagt, warum, und steht ganz im Blick — {"text":"Diese Welt hat sich inzwischen in einem anderen Fenster geändert. Das ist der neue Stand.","seen":true}
+OK   „Ersetzen“ überschreibt keinen Stand, den die Tafel nicht gezeigt hat: Sie fragt mit den neuen Angaben noch einmal — {"title":"„Unser Hof“ gibt es hier schon","text":["Diese Welt hat sich inzwischen in einem anderen Fenster geändert. Das sind die neuen Angaben:","Auf diesem Gerät: 1. Frühling, Jahr 1, gesichert 25.12.2026, 22:50","In der Datei: 1. Frühling, Jahr 1, Datei vom 20.12.2026, 18:02","Die Datei ist älter. Beim Ersetzen verliert dieses Gerät, was danach kam.","Wollt ihr gemeinsam zu einem alten Stand zurück, ladet ihn als Kopie. Beim Ersetzen holt euch der nächste Abgleich wieder auf den neueren Stand."],"acts":["primary:Als Kopie laden","danger:Ersetzen",":Abbrechen"]}, Platte 90, erwartet 90
+OK   … danach ersetzt es — Platte 60, Datei 60
+OK   hat das andere Fenster die Welt gelöscht, lädt „Ersetzen“ sie aus der Datei — Platte 60
+OK   gelöscht und neu geladen gehört die Welt noch keiner Figur, gefragt wird beim Laden nichts
+OK   B lädt ein: A spielt auf Platz 1, B auf Platz 2 — A 1, B 2
+OK   eröffnet B die Welt aus der Datei, fragt das Spiel nach der Figur — {"title":"Welche Figur spielst du in „Unser Hof“?","acts":["figure-1:Figur 1","figure-2:Figur 2","menu:Zurück"]}
+OK   … mit der Farbe des Oberteils — ["rgb(237, 120, 97)","rgb(74, 173, 168)"]
+OK   „Zurück“ lässt alles offen, danach wählt B die eigene Figur: A bleibt auf Platz 1, B auf Platz 2 — A 1, B 2
+     
+     == 11 · Welt löschen, Speicher nicht verfügbar  (111.4 s)
+OK   Löschen fragt nach und entfernt die Welt aus der Liste — „Wiesenhof am Bach“ löschen?Das ist die einzige Kopie. Danach ist die Welt für immer weg.Erst als Datei sichernLöschenBehalten
+OK   … und aus der Datenbank (Welt, Schnappschüsse, Journal) — vorher {"worlds":1,"snapshots":2,"events":1}, nachher {"worlds":0,"snapshots":0,"events":0}
+OK   Speicher gesperrt: das Startmenü erklärt es und bietet das Spiel ohne Speichern an — VollversionDer Speicher dieses Browsers ist nicht erreichbar. Welten bleiben nur bis zum Schließen bestehen. · open:Welt öffnen:an, probe:Hofprobe:an, join:Beitreten:an, build:Baumeister:an
+OK   ohne Speicher: „Welt öffnen“ lädt ein, eine Mitspielerin tritt bei, beide spielen — 362 ms
+OK   Gast ohne Speicher: die Lobby sagt es vor dem Beitritt, nur dort — [null,"Dieser Browser speichert nichts. Du kannst mitspielen, die Welt bleibt aber nur auf dem anderen Gerät. Im privaten Modus hilft ein normales Fenster."]
+OK   Gastgeberin sichert gemeinsam: Es gelingt nicht auf beiden, sie erfährt den Grund — {"kind":"local","text":"Auf diesem Gerät gesichert","status":"Nur auf deinem Gerät gesichert. Das andere Gerät kann hier nichts speichern."}
+OK   der Gast erfährt, dass der Stand nur auf dem anderen Gerät bleibt — {"kind":"none","text":"Wird hier nicht gesichert","status":"Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät."}
+OK   auf keinem Gerät stand je „Auf beiden Geräten gesichert“ — {"A":{"hud":["aus","local: Auf diesem Gerät gesichert","aus","local: Auf diesem Gerät gesichert"],"said":["Nur auf deinem Gerät gesichert. Das andere Gerät kann hier nichts speichern."]},"B":{"hud":["none: Wird hier nicht gesichert"],"said":["Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät.","Sicherung angefragt …","Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät."]}}
+OK   die Anzeige des Gasts sagte durchgehend „Wird hier nicht gesichert“ — ["none: Wird hier nicht gesichert"]
+OK   die Weltliste nennt die Welt „nur auf diesem Gerät“ — ["nur auf diesem Gerät"]
+OK   Gastgeberin ohne Speicher: beide spielen, der Gast mit Speicher bekommt keinen Hinweis — [null,null]
+OK   sie sichert gemeinsam: Es bleibt aus, sie erfährt, wer einladen sollte — {"kind":"none","text":"Wird hier nicht gesichert","status":"Dieses Gerät kann nichts speichern. Lass deine Mitspielerin einladen, wenn ihr die Welt behalten wollt."}
+OK   bittet der Gast sie darum, erfährt er, dass sie nichts speichern kann — {"kind":"aus","text":"","status":"Das andere Gerät kann nichts speichern. Der Stand bleibt nur auf deinem Gerät."}
+OK   auf keinem Gerät stand je „Auf beiden Geräten gesichert“ — {"A":{"hud":["none: Wird hier nicht gesichert"],"said":["Dieses Gerät kann nichts speichern. Lass deine Mitspielerin einladen, wenn ihr die Welt behalten wollt."]},"B":{"hud":["aus"],"said":["Das andere Gerät kann nichts speichern. Der Stand bleibt nur auf deinem Gerät."]}}
+OK   ihre Anzeige sagte durchgehend „Wird hier nicht gesichert“ — ["none: Wird hier nicht gesichert"]
+OK   der Gast hat die Welt, aber nicht als gemeinsam gesichert
+     
+     == 12 · Der Browser trennt die Datenbank mitten in der Partie  (158.1 s)
+OK   zwei Geräte spielen eine neue Welt
+OK   vor der Trennung steht die Revision auf der Platte — Spiel 3, Platte 3
+OK   nach `close` mitten in der Partie steht die nächste Revision ohne Neuladen auf der Platte — Spiel 4, Platte 4, Journal bis 4
+OK   dafür hat Glimmertal genau einmal neu geöffnet, ohne Fehleranzeige — {"kind":"aus","text":"","status":""}
+OK   lässt sich die Datenbank nicht öffnen, nennt die Partie den Ausweg — Glimmertal kommt nicht an seinen Speicher. Sichert gemeinsam auf dem anderen Gerät und lade dann diese Seite neu.
+OK   geht es wieder, stehen auch die Revisionen dazwischen auf der Platte — Spiel 6, Platte 6
+OK   die Weltliste ist vollständig — ["Hof am Kabel"]
+OK   antwortet der Speicher im Startmenü nicht, erscheint die Tafel, keine flüchtige Welt — {"title":"Der Speicher antwortet nicht","text":"Glimmertal kommt gerade nicht an eure Welten. Sie sind nicht gelöscht. Lade die Seite neu, dann sind sie wieder da.","acts":["reload:Seite neu laden","retry:Noch einmal versuchen"]}
+OK   „Noch einmal versuchen“ ohne Erfolg zeigt die Tafel wieder
+OK   „Noch einmal versuchen“ mit Erfolg zeigt alle Welten
+OK   sind die Welten mit einer neueren Fassung gespeichert, rät die Tafel zum Aktualisieren — {"title":"Glimmertal ist hier zu alt","text":"Eure Welten wurden mit einer neueren Fassung gespeichert. Aktualisiere Glimmertal im App Store, sie sind noch da.","acts":["reload:Seite neu laden","retry:Noch einmal versuchen"]}
+OK   „Seite neu laden“ lädt die Seite
+OK   scheitert schon das erste Öffnen, bleibt es bei der Tafel, auch beim Beitreten
+OK   danach öffnet das gewöhnliche Startmenü
+     
+     == 13 · Kein Platz mehr auf dem Gerät  (185.6 s)
+OK   zwei Geräte spielen eine neue Welt
+OK   der Fehler steht in jeder von 50 Ablesungen da und nennt den Grund — {"error: Kein Platz zum Sichern":50}
+OK   die Meldung kommt genau einmal — ["Auf diesem Gerät ist kein Platz mehr, hier wird nichts gesichert. Macht Platz auf dem Gerät oder löscht im Startmenü alte Welten."]
+OK   nichts Halbes auf der Platte — Platte 3, Spiel 14
+OK   „Gemeinsam sichern“ behauptet nichts und nennt denselben Grund — {"kind":"error","text":"Kein Platz zum Sichern","status":"Auf diesem Gerät ist kein Platz mehr, hier wird nichts gesichert. Macht Platz auf dem Gerät oder löscht im Startmenü alte Welten."}
+OK   nach der Freigabe steht alles auf der Platte — Spiel 16, Platte 16
+OK   … die Anzeige wechselt auf „Auf diesem Gerät gesichert“, die Partie sagt einmal „Es wird wieder gesichert.“ — {"kind":"local","text":"Auf diesem Gerät gesichert","status":"Es wird wieder gesichert."} · ["Es wird wieder gesichert."]
+OK   danach gilt wieder die gewöhnliche Anzeige
+OK   „Gemeinsam sichern“ gelingt
+     
+     == 14 · Zwei Fenster desselben Profils  (213.8 s)
+OK   zwei Geräte spielen eine neue Welt
+OK   das zweite Fenster desselben Profils zeigt die Welt in der Liste
+OK   „Öffnen“ sagt dort, dass sie schon offen ist, und bleibt im Startmenü — Diese Welt ist gerade in einem anderen Fenster offen. Spielt dort weiter oder schließt es, dann könnt ihr sie hier öffnen.
+OK   „Löschen“ auch, und die Welt bleibt — ["Hof mit zwei Fenstern"]
+OK   „Datei“ geht weiter, es liest nur
+OK   „Ersetzen“ aus dieser Datei lehnt mit demselben Satz ab — Diese Welt ist gerade in einem anderen Fenster offen. Spielt dort weiter oder schließt es, dann könnt ihr sie hier öffnen.
+OK   das erste Fenster sichert ohne Unterbrechung weiter, auch gemeinsam — Spiel 4, Platte 4, {"kind":"both","text":"Auf beiden Geräten gesichert","status":"Auf beiden Geräten gesichert."}
+OK   „Zum Startmenü“ und sofort „Öffnen“ gelingt im selben Fenster
+OK   hält ein anderes Fenster des Gasts die Welt, nennt die Lobby denselben Grund — Diese Welt ist gerade in einem anderen Fenster offen. Spielt dort weiter oder schließt es, dann könnt ihr sie hier öffnen.
+OK   nach dem Schließen des ersten Fensters öffnet das zweite die Welt — lobby
+OK   beide spielen in ihren zweiten Fenstern weiter
+OK   sind die Daten der Welt weg, sagt die Partie genau das — Diese Welt wurde auf diesem Gerät gelöscht. Hier wird nichts mehr gesichert. Lass dich von deiner Mitspielerin einladen, dann kommt sie zurück.
+     erwartete Warnung (9×): kaputte Datei: die Sitzung meldet den abgelehnten Import als Warnung
+     erwartete Warnung (1×): gesperrter Speicher: die Sitzung meldet den Rückfall als Warnung
+     erwartete Warnung (36×): gestörter Speicher: die Sitzung meldet ihn als Warnung
+Konsole: nichts Unerwartetes
+== 166 bestanden, 0 fehlgeschlagen
