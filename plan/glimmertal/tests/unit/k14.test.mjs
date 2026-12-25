@@ -74,7 +74,7 @@ test('H3 · Wortlaut für Saat, Baum, Glimmersaat und Gericht', () => {
   assert.equal(says('item.food.mint_tea', 1), '+17 Energie · Flinke Füße für 2 Minuten');
   assert.equal(says('item.food.carrot_juice', 1), '+21 Energie · Flinke Füße für 2½ Minuten');
   assert.match(says('item.food.carrot_soup', 1), /^\+\d+ Energie$/);
-  assert.deepEqual(itemInfo('item.seed.carrot'), { text: '', state: null }, 'ohne Tag kein Satz');
+  assert.deepEqual(itemInfo('item.seed.carrot'), { text: '', state: null, use: '' }, 'ohne Tag kein Satz');
 });
 
 // ---------- H15 ----------
@@ -115,5 +115,46 @@ test('H15 · freeStalls und troughsOf: alle stehenden Tröge aus Vorlage, Änder
   assert.deepEqual(sites, [POS]);
   assert.deepEqual(troughsOf({ world, sites, records: { trough: { a: { pos: other }, b: { pos: gone } } } }), [POS, other]);
   assert.equal(itemInfo('item.animal.cow', { stalls: 2 }).text, 'Wohnt am Futtertrog. Bei euch sind noch 2 Plätze frei.');
-  assert.deepEqual(itemInfo('item.animal.cow', { stalls: 0 }), { text: 'Bei euch ist kein Platz frei. Baut zuerst einen zweiten Trog.', state: 'full' });
+  assert.deepEqual(itemInfo('item.animal.cow', { stalls: 0 }), { text: 'Bei euch ist kein Platz frei. Baut zuerst einen zweiten Trog.', state: 'full', use: '' });
+});
+
+// ---------- B14 ----------
+const { infoLine, searchHit } = await import(mod('glimmer/ui/item-info.js'));
+const { ITEMS } = await import(mod('glimmer/content/items.js'));
+const { RECIPES } = await import(mod('glimmer/content/recipes.js'));
+
+test('B14 · Wozu: Zutat und Verkauf aus Tabellen, ab vier Rezepten gekürzt, hinter dem Text aus H3', () => {
+  const uses = (id) => RECIPES.filter((r) => Object.hasOwn(r.in, id)).map((r) => r.name);
+  const seen = new Set();
+  for (const id of [...ITEMS, ...BLOCKS].map((x) => x.id)) {
+    const names = uses(id), { use } = itemInfo(id);
+    seen.add(Math.min(4, names.length));
+    if (names.length > 3) assert.ok(use.startsWith(`Zutat für ${names[0]}, ${names[1]} und ${names.length - 2} weitere`), use);
+    else for (const n of names) assert.ok(use.includes(n), `${id}: ${use}`);
+    assert.equal(use.includes('Zutat für'), names.length > 0, id);
+  }
+  assert.deepEqual([...seen].sort(), [0, 1, 2, 3, 4]);
+  assert.match(infoLine('item.crop.carrot', { day: 1 }), /Verkauf: \d+ Münzen$/);
+  const seed = infoLine('item.seed.carrot', { day: 1 });
+  assert.ok(seed.startsWith(itemInfo('item.seed.carrot', { day: 1 }).text) && seed.length > 10, seed);
+});
+
+test('B14 · leer bleibt nur, was wirklich zu nichts weiter dient', () => {
+  const stand = { day: 1, records: {}, stalls: 3 };
+  const things = [...ITEMS, ...BLOCKS.filter((b) => b.breakable !== false && b.id !== 'block.air')];
+  const empty = things.filter((x) => !infoLine(x.id, stand)).map((x) => x.id);
+  const items = empty.filter((id) => id.startsWith('item.'));
+  console.log(`${things.length} geprüft, ohne Satz ${empty.length}, davon Gegenstände ${items.length}: ${items.join(' ')}`);
+  for (const id of empty) {
+    assert.ok(!RECIPES.some((r) => Object.hasOwn(r.in, id)), id);
+    const d = ITEMS.find((x) => x.id === id);
+    assert.ok(!d?.sell && !['seed', 'food', 'animal'].includes(d?.kind), id);
+  }
+});
+
+test('B14 · Suche ohne Groß- und Kleinschreibung und Umlaute, jedes Wort muss treffen', () => {
+  for (const q of ['mohre', 'MÖHRE', 'moehre', 'Mo\u0308hre', 'ren', '', ' ']) assert.ok(searchHit(q, ['Möhren']), q);
+  for (const q of ['strasse', 'straße']) assert.ok(searchHit(q, ['Straße']), q);
+  assert.ok(searchHit('tisch planken', ['Tisch', 'Holzplanken']));
+  assert.ok(!searchHit('tisch glas', ['Tisch', 'Holzplanken']));
 });

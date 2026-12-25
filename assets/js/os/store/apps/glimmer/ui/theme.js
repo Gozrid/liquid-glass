@@ -36,7 +36,7 @@ style('glimmer-materials', `
 }
 .glim .glim-start button.danger, .glim .glim-start button.danger:hover { background: #823f33; color: #fff3e1; }
 .glim .glim-start button:disabled { opacity: .5; }
-.glim :is(.glim-board,.glim-start,.glim-lobby,.glim-ed) :is(input:not([type="file"]),textarea,select) {
+.glim :is(.glim-board,.glim-start,.glim-lobby,.glim-inv,.glim-pan,.glim-ed) :is(input:not([type="file"]),textarea,select) {
   color: #fff3dc; background: #25342e; border: 2px solid #7f886f; border-radius: 0; box-shadow: inset 2px 2px #19261f;
 }
 .glim :is(.glim-board,.glim-start,.glim-lobby,.glim-panel,.glim-inv,.glim-pan,.glim-av,.glim-ed,.glim-touch,.glim-wheel,.glim-hud,.glim-sum,.glim-rest)

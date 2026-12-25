@@ -70,7 +70,7 @@ import { mountHud, targetMarks, mountInventory, reasonText, freeformNext, freefo
 import { mountCredits, creditsData } from './ui/credits.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
-import { itemInfo } from './ui/item-info.js';
+import { infoLine } from './ui/item-info.js';
 import { animalOfItem, freeStalls } from './content/farm.js';
 import { mountJournal } from './ui/journal.js';
 import { bindAudioGate, createAudioGate } from './audio/context.js';
@@ -418,7 +418,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     inventory: mountInventory(el, {
       blocks, onBar: (bar) => request('inventory.bar', { bar }), onClose: () => {},
       onUse: (itemId) => { if (itemDef(itemId)?.kind === 'food') request('food.eat', { itemId }); },
-      info: (itemId) => itemInfo(itemId, { day: today(), records: rec, stalls: freeStalls(rec, allTroughs()) }).text,
+      info: (itemId) => infoLine(itemId, { day: today(), records: rec, stalls: freeStalls(rec, allTroughs()) }),
     }),
     wheel: mountGestureWheel(el, { onPick: (kind) => showGesture(kind), onClose: () => {} }),
   };
@@ -670,6 +670,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     sounds.play('reject');
     if (villagePanel.isOpen()) { dialogNotice = text; refreshPanel(); }
     if (journal.isOpen()) { journalFeedback = text; refreshJournal(); }
+    panels.say(text);
+    views.inventory.say(text);
     if (kind === 'inventory.bar') paintSlots();              // das Inventar zeigt die Ordnung schon, sie gilt aber nicht
   }
   /** Den nächsten wartenden Wunsch absenden. In einer Pause bleibt er liegen, setRunning(true) holt ihn nach. */
@@ -720,6 +722,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const own = sent && sent.actionId === result.actionId ? sent : null;
     pending = null;
     hud.setPending(false);
+    if (!waiting.length) { panels.say(''); views.inventory.say(''); }
     if (own?.kind.startsWith('scene.')) { nextWish(); return; }   // Buchführung der Szene, ohne Meldung
     if (!result.accepted && own?.kind === 'story.agree' && player.busy()) player.refused(reasonText(result.reason, own?.kind));
     if (result.accepted && own?.kind === 'cache.open') {

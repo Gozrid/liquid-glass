@@ -19,6 +19,7 @@
 //   Beide nehmen wahlfrei day (Spieltag, für den der Satz gilt: an der Kiste morgen) und records.
 //   update(data)   übernimmt den bestätigten Stand (alle oder einzelne Felder der offenen Tafel), Auswahl, Anzahl und Bereich
 //                  bleiben (die Anzahl rückt höchstens an die neue Grenze). Ohne offene Tafel wirkungslos.
+//   say(text)      Meldung unten in der offenen Tafel, bis zur nächsten Betätigung ('' nimmt sie weg)
 //   close()        schließt ohne Meldung · isOpen() · dispose() entfernt alles, mehrfach aufrufbar
 //   onAct(kind, payload) genau einmal je Betätigung:
 //     'craft.make'    { recipeId, pos?, count }       pos nur an einer Station
@@ -28,12 +29,16 @@
 //   onClose()      Esc, „Fertig“, × oder ein Tipp neben die Tafel
 //
 // Wurzel [data-glim-ui][data-view="craft" | "crate"] mit data-open, data-tab, data-sel ('<bereich>:<kennung>' · ''), data-count.
-// Bedienelemente tragen data-act (recipe · item · tab · group · less · more · max · make · start · collect · put · take · order ·
+// Bedienelemente tragen data-act (recipe · item · tab · group · ready · less · more · max · make · start · collect · put · take · order ·
 // pickup · close · done) und data-recipe, data-item, data-area, data-tab bzw. data-group. Alle Flächen mindestens 44 × 44 CSS-Pixel.
 // Gliederung (7A · 7B): Ab CRAFT_GROUP_MIN Rezepten aus mindestens zwei Gruppen zeigt die Herstelltafel über der Liste eine
 // umbrechende Reihe „Alle · Natur · Baustoff · Farbe · Möbel · Licht · Gegenstände“ (Gruppe des ersten Ergebnisses, blockGroupOf aus
 // ui/hud.js) und zeigt nur die Rezepte der gewählten Gruppe. Wurzel data-group = gewählte Gruppe ('' ohne Gliederung). Die Reihe
 // ist ein Raster gleich breiter Felder (7U-Editor), kein Knopf steht allein über die ganze Breite.
+// Ab CRAFT_GROUP_MIN Rezepten steht vor „Alle“ der Schalter „Herstellbar“ (data-act="ready", Wurzel data-ready): nur Rezepte, für die
+// alles da ist, auch zusammen mit einer Gruppe. Seine Zahl gilt für die gewählte Gruppe. „Alle“ nimmt Gruppe und Schalter zurück.
+// Darüber das Feld „Suchen“ (data-field="search", Wurzel data-find): Name des Ergebnisses und der Zutaten (searchHit). Beides ist beim
+// Öffnen leer. Das Feld bekommt den Fokus nie von selbst, und solange es ihn hat, sind alle Tasten außer Esc und Tab Text.
 // Tasten (solange die Tafel oben liegt, panelKeys aus hud.js): Esc schließt, Pfeiltasten wandern, + und − ändern die Anzahl,
 // Eingabe und Leertaste drücken das fokussierte Element.
 //
@@ -46,8 +51,8 @@ import { style } from '../../../../kit.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { patch } from './patch.js';
-import { itemInfo } from './item-info.js';
-import { thingDef, panelKeys, arrowFocus, trapTab, BLOCK_GROUPS, blockGroupOf } from './hud.js';
+import { itemInfo, searchHit } from './item-info.js';
+import { thingDef, panelKeys, arrowFocus, trapTab, searchField, BLOCK_GROUPS, blockGroupOf } from './hud.js';
 
 // ---------- rein ----------
 export const COUNT_MAX = 20;
@@ -132,6 +137,9 @@ style('glimmer-panels', `
   overflow-wrap: anywhere; }
 .glim-pan-groups button small { font-size: 11.5px; font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
 .glim-pan-groups button[aria-pressed="true"] { background: rgba(255, 226, 166, .3); box-shadow: inset 0 0 0 2.5px #ffe2a6; }
+.glim-pan-groups button[data-act="ready"] { border-color: rgba(166, 236, 154, .62); }
+.glim-pan-groups button[data-act="ready"][aria-pressed="true"] { background: rgba(166, 236, 154, .3); box-shadow: inset 0 0 0 2.5px #a6ec9a; }
+.glim-pan-foot p[data-say] { flex: 1 1 100%; display: block; font-size: 13.5px; }
 .glim-pan-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 196px), 1fr)); gap: 8px; }
 .glim-pan-list button { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 7px 11px 7px 9px; text-align: left; }
 .glim-pan-list button.is-sel { background: rgba(255, 226, 166, .3); box-shadow: inset 0 0 0 2.5px #ffe2a6, 0 0 14px rgba(255, 226, 166, .45); }
@@ -218,6 +226,9 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   let count = 1;
   let release = null;
   let group = 'all';            // 7B: gewählte Rezeptgruppe der Herstelltafel
+  let ready = false;            // nur, was sich jetzt herstellen lässt
+  let find = '';                // Text im Suchfeld
+  let said = '';                // Meldung unten in der Tafel
 
   const box = h('div.glim-pan-box', { role: 'dialog', 'aria-modal': 'true' });
   const el = h('div.glim-pan', { hidden: true, dataset: { glimUi: '', view: '', open: 'false', tab: '', sel: '', count: '' } }, box);
@@ -291,7 +302,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   function head(title, extra = null) {
     return h('div.glim-pan-head', h('h2', title), extra, h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×'));
   }
-  const foot = (text) => h('div.glim-pan-foot', text ? h('p', text) : null, h('button', { type: 'button', dataset: { act: 'done' } }, 'Fertig'));
+  const foot = (text) => h('div.glim-pan-foot', h('p', { role: 'status', class: said ? 'miss' : '', dataset: said ? { id: 'say', say: '' } : { id: 'say' }, hidden: !said }, said), text ? h('p', text) : null, h('button', { type: 'button', dataset: { act: 'done' } }, 'Fertig'));
 
   function drawCraft() {
     const station = data?.station && typeof data.station === 'object' ? data.station : null;
@@ -312,13 +323,25 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     const grouped = list.length >= CRAFT_GROUP_MIN && groupsHere.length >= 2;
     if (!grouped || (group !== 'all' && !groupsHere.some((g) => g.id === group))) group = 'all';
     el.dataset.group = grouped ? group : '';
-    const shownList = grouped && group !== 'all' ? list.filter((r) => recipeGroup(r) === group) : list;
-    if (grouped) {
-      body.push(h('div.glim-pan-groups', { role: 'group', 'aria-label': 'Rezeptgruppen', dataset: { id: 'groups' } }, ...[{ id: 'all', name: 'Alle' }, ...groupsHere].map((g) =>
-        h('button', { type: 'button', dataset: { act: 'group', group: g.id }, 'aria-pressed': String(group === g.id) },
-          g.name, h('small', String(g.id === 'all' ? list.length : list.filter((r) => recipeGroup(r) === g.id).length))))));
+    const long = list.length >= CRAFT_GROUP_MIN;
+    if (!long) { ready = false; find = ''; }
+    el.dataset.ready = String(ready);
+    el.dataset.find = find;
+    const goes = (r) => !r.locked && recipeCheck(r, data?.inventory).max > 0;
+    const inGroup = group === 'all' ? list : list.filter((r) => recipeGroup(r) === group);
+    const fits = ready ? inGroup.filter(goes) : inGroup;
+    const shownList = find ? fits.filter((r) => searchHit(find, [recipeName(r), ...[...Object.keys(r.out || {}), ...Object.keys(r.in || {})].map(nameOf)])) : fits;
+    if (long) {
+      body.push(searchField(find, (text) => { find = text; render(); }));
+      const count = (name, n) => [name, h('small', String(n))];
+      body.push(h('div.glim-pan-groups', { role: 'group', 'aria-label': 'Rezeptgruppen', dataset: { id: 'groups' } },
+        h('button', { type: 'button', dataset: { act: 'ready' }, 'aria-pressed': String(ready) }, count('Herstellbar', inGroup.filter(goes).length)),
+        h('button', { type: 'button', dataset: { act: 'group', group: 'all' }, 'aria-pressed': String(group === 'all' && !ready) }, count('Alle', list.length)),
+        ...(grouped ? groupsHere : []).map((g) => h('button', { type: 'button', dataset: { act: 'group', group: g.id }, 'aria-pressed': String(group === g.id) },
+          count(g.name, list.filter((r) => recipeGroup(r) === g.id).length)))));
     }
     if (!list.length) body.push(h('p.glim-pan-empty', 'Hier gibt es noch keine Rezepte.'));
+    else if (!shownList.length) body.push(h('p.glim-pan-empty', fits.length ? 'Nichts gefunden.' : 'Dafür fehlt noch Material. Unter „Alle“ siehst du, was du brauchst.'));
     else {
       body.push(h('div.glim-pan-list', { role: 'group', 'aria-label': 'Rezepte', dataset: { id: 'recipes' } }, ...shownList.map((r) => {
         const check = recipeCheck(r, data?.inventory);
@@ -463,10 +486,12 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   function press(b) {
     if (!b || gone || !view || b.disabled) return;
     const a = b.dataset.act;
+    said = '';
     const info = selInfo();
     if (a === 'close' || a === 'done') { hide(true); return; }
     if (a === 'tab') { if (b.dataset.tab !== tab) { tab = b.dataset.tab; sel = null; count = 1; render(); } return; }
-    if (a === 'group') { if (b.dataset.group !== group) { group = b.dataset.group; render(); } return; }
+    if (a === 'group') { group = b.dataset.group; if (group === 'all') ready = false; render(); return; }
+    if (a === 'ready') { ready = !ready; render(); return; }
     if (a === 'recipe' || a === 'item') {
       const next = { area: a === 'recipe' ? 'recipe' : b.dataset.area, id: a === 'recipe' ? b.dataset.recipe : b.dataset.item };
       const same = sel && sel.area === next.area && sel.id === next.id;
@@ -506,6 +531,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   function onKey(e) {
     if (e.key === 'Escape') { hide(true); return true; }
+    if (e.key !== 'Tab' && document.activeElement?.tagName === 'INPUT') return false;      // im Suchfeld ist alles andere Text
     if (e.key === '+' || e.code === 'NumpadAdd') { press(box.querySelector('[data-act="more"]')); return true; }
     if (e.key === '-' || e.key === '−' || e.code === 'NumpadSubtract') { press(box.querySelector('[data-act="less"]')); return true; }
     if (e.key === 'Tab') return trapTab(box, e);
@@ -528,6 +554,9 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     if (gone) return;
     const fresh = view !== kind;
     if (fresh || next?.station?.id !== data?.station?.id) group = 'all';   // 7B: andere Tafel, wieder alle Rezepte
+    ready = false;
+    find = '';
+    said = '';
     view = kind;
     data = { ...(next || {}) };
     sel = null;
@@ -552,6 +581,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       data = { ...data, ...d };
       render();
     },
+    say(text) { if (!view || said === text) return; said = text; render(); },
     close() { hide(false); },
     isOpen: () => !!view,
     dispose() {
