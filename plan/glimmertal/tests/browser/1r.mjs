@@ -311,7 +311,7 @@ try {
   t.check('Aufnahme: PNG in Größe der Zeichenfläche', cf.type === 'image/png' && cf.w === s5.canvas[0] && cf.h === s5.canvas[1] && cf.size > 1000, `${cf.w}×${cf.h}, ${cf.size} Bytes`);
   t.check('Aufnahme: höchstens maxWidth breit, Seitenverhältnis bleibt', cs.type === 'image/png' && cs.w === 400 && cs.h === 250, `${cs.w}×${cs.h}`);
   const f = s5.fig;
-  t.check('Vorschau: mountFigure zeichnet eine Figur', f.cover > 0.04 && f.during.programs === 1, `${(f.cover * 100).toFixed(1)} % der Fläche, ${f.during.programs} Programm`);
+  t.check('Vorschau: mountFigure zeichnet eine Figur', f.cover > 0.04 && f.during.programs === 2, `${(f.cover * 100).toFixed(1)} % der Fläche, ${f.during.programs} Programme (Figuren, Durchscheinendes)`);
   t.check('Vorschau: setLook und setGesture ändern das Bild', f.lookDiff > 0.03 && f.gestureDiff > 0.01, `Aussehen ${(f.lookDiff * 100).toFixed(1)} %, Geste ${(f.gestureDiff * 100).toFixed(1)} %`);
   t.check('Vorschau: dispose räumt auf (keine lebenden GPU-Objekte, zweimal harmlos)', Object.values(f.after).every((n) => n === 0), JSON.stringify(f.after));
   await ev(async () => {

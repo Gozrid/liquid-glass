@@ -43,11 +43,13 @@
 // threadParts(from, to, color, { time, eye }) → Teile      Lichtband von from nach to mit Glanz am Ende (alle add)
 // threadStart(view) → [x,y,z]                              Anfang des Bands in der Ich-Sicht: unten rechts im Bild
 // createBoxLayer(gl) → { drawActors(actors, frame, now), drawBoxes(parts, frame), restore(gl), lose(), dispose(), objects() }
-//   frame = { viewProj, eye, fog: [r,g,b], fogNear, fogFar, fogMax, amb: [r,g,b], ambAt?(pos) → [r,g,b], lights: Float32Array(16),
+//   frame = { viewProj, eye, fog: [r,g,b], fogNear, fogFar, fogMax, amb: [r,g,b], rawAt?(x, y, z) → Lichtwert der Zelle, skyC?,
+//             minLight?, inSight?(pos, radius) → boolean, lights: Float32Array(16),
 //             strengths: Float32Array(4), lightCount, blocks?, later?: [], view? }
 //   drawBoxes(parts, frame, { add = false }): add zeichnet Leuchtteile mit Ausblendung im Dunst (Mischung ONE setzt der Aufrufer).
-//   amb ist das Umgebungslicht für Marken, ambAt das an einer Figur. Punktlichter (xyz + Radius, Stärke) beleuchten Figuren und
-//   Marken. drawActors leitet das Schwingen aus der Bewegung je Figur ab (now in Sekunden) und legt durchscheinende und
+//   amb ist das Umgebungslicht für Marken. Eine Figur nimmt das hellere der Zellen an Hüfte und Kopf (rawAt, fehlt es: voller
+//   Himmel), wie eine Fläche dort. drawActors zeichnet die festen Teile aller Figuren in einem Aufruf und lässt Figuren aus, die
+//   inSight verneint. Punktlichter (xyz + Radius, Stärke) beleuchten Figuren und Marken. drawActors leitet das Schwingen aus der Bewegung je Figur ab (now in Sekunden) und legt durchscheinende und
 //   durchsichtbare Teile in frame.later ab (sonst zeichnet es sie gleich mit). drawBoxes zeichnet mit dem eingestellten
 //   GL-Zustand; Mischung und Tiefe wählt der Aufrufer. frame.view ({ eye, yaw, pitch, fovY, aspect }) reicht drawActors an
 //   actorParts weiter, damit das Band einer verborgenen Figur unten rechts im Bild beginnt. lose() vergisst die Handles nach einem Kontextverlust, restore(gl) legt
@@ -2076,7 +2078,7 @@ void main() {
   gl_Position = uViewProj * w;
 }`;
 const FS = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec3 vNor; in vec3 vWorld;
 uniform vec3 uColor, uFog, uEye, uAmb;
 uniform float uGlow, uAlpha, uFogNear, uFogFar, uFogMax, uAdd;
@@ -2124,7 +2126,7 @@ void main() {
   gl_Position = uViewProj * w;
 }`;
 const IFS = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec3 vNor; in vec3 vWorld; in vec4 vColor; in vec4 vInfo;
 uniform vec3 uFog, uEye, uSkyC;
 uniform float uFogNear, uFogFar, uFogMax, uAdd, uMin;
@@ -2170,6 +2172,7 @@ function cube() {
   return { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint16Array(idx) };
 }
 
+const REACH = 2.5;                      // so weit reicht eine Figur um ihre Mitte: Arme, Werkzeug, liegend, Lichthof
 const NO_LIGHTS = new Float32Array(16);
 const NO_STRENGTH = new Float32Array(4);
 
@@ -2184,7 +2187,7 @@ export function createBoxLayer(gl) {
   let herdSeq = 0;
   const pets = new Map();               // 7F · Glimmerwesen: Schlüssel → { x, y, z, yaw, t, phase, walk } (weich nachgeführt)
   const crops = { sig: null, count: 0, data: null, cache: new Map(), dirty: true };
-  let solidBuf = null, softBuf = null, glowBuf = null;
+  let solidBuf = null, softBuf = null, glowBuf = null, actorBuf = null;
 
   function build(ctx) {
     gl = ctx;
@@ -2442,8 +2445,8 @@ export function createBoxLayer(gl) {
     /** → Zahl der gezeichneten Dreiecke */
     drawActors(actors, frame, now) {
       if (!g || !actors?.length) return 0;
-      begin(frame);
-      let tris = 0;
+      const raw = typeof frame.rawAt === 'function' ? frame.rawAt : () => 0xf0;
+      let n = 0;
       const seen = new Set();
       for (const a of actors) {
         if (!a?.pos) continue;
@@ -2462,6 +2465,9 @@ export function createBoxLayer(gl) {
           st.phase += dt * (4 + st.speed * 1.6);
           st.x = a.pos[0]; st.z = a.pos[2]; st.t = now;
         }
+        // Außerhalb des Bilds läuft nur die Bewegung weiter. Faden und Leuchtpunkt reichen weiter als die Figur selbst.
+        const at = point3(a.rest?.bed) ? a.rest.bed : a.pos;
+        if (frame.inSight && !a.thread && !a.gesture?.target && !frame.inSight([at[0], at[1] + 1, at[2]], REACH)) continue;
         const partner = a.gesture?.with ? actors.find((b) => b?.id === a.gesture.with)?.pos || null : null;
         const parts = actorParts(a, { swing: Math.sin(st.phase) * Math.min(1, st.speed / 3), time: now, partner, blocks: frame.blocks, eye: frame.eye });
         const solid = [];
@@ -2469,13 +2475,14 @@ export function createBoxLayer(gl) {
           if ((part.alpha ?? 1) < 1 || part.xray || part.add) { if (frame.later) frame.later.push(part); } else solid.push(part);
         }
         // ruhende Figur: Licht auf dem Bett statt am Fußpunkt
-        const ambPos = point3(a.rest?.bed) ? [a.rest.bed[0] + 0.5, a.rest.bed[1] + 0.6, a.rest.bed[2] + 0.5] : a.pos;
-        gl.uniform3fv(g.u.uAmb, frame.ambAt ? frame.ambAt(ambPos) : frame.amb || [1, 1, 1]);
-        tris += each(frame.later ? solid : parts);
+        const [x, y, z] = point3(a.rest?.bed) ? [a.rest.bed[0] + 0.5, a.rest.bed[1] + 0.6, a.rest.bed[2] + 0.5] : a.pos;
+        const hip = raw(Math.floor(x), Math.floor(y + 0.5), Math.floor(z)), top = raw(Math.floor(x), Math.floor(y + 1.5), Math.floor(z));
+        const list = frame.later ? solid : parts;
+        actorBuf = packParts(list, (Math.max(hip >> 4, top >> 4) << 4) | Math.max(hip & 15, top & 15), actorBuf, n);
+        n += list.length;
       }
       for (const id of motion.keys()) if (!seen.has(id)) motion.delete(id);
-      gl.bindVertexArray(null);
-      return tris;
+      return n ? drawInstances('actors', actorBuf, n, frame) : 0;
     },
     /** add: true zeichnet als additives Leuchten (Mischung setzt der Aufrufer), Dunst blendet dann aus statt einzufärben. */
     drawBoxes(parts, frame, { add = false } = {}) {

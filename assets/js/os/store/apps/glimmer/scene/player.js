@@ -8,6 +8,8 @@
 //   busy() · halted()       läuft etwas · steht deshalb die Spieluhr (nur gemeinsame Szenen)
 //   closing()               die gemeinsame Szene ist vorbei, ihre Blende deckt noch: Was danach das Bild füllt (Abspann), öffnet sich hier, ohne dass das Spiel aufblitzt
 //   next() · skip() · choose(antwort)         Bedienung (ui/scene.js)
+//   wide()                  Szene mit weitem Blick (wide: true): 0…1, wie weit ihr Dunst schon statt dem des Geräts gilt. null: Sichtweite des Geräts.
+//                           Hinter der Blende wechselt es auf einmal, beim weichen Hinein- und Hinausgleiten mit der Kamera
 //   stop()                  bricht ein Wiedersehen ab · debug() → Stand für Prüfungen · dispose() }
 //
 // links (aus play.js)
@@ -316,6 +318,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
   return {
     frame,
     busy: () => !!live,
+    wide: () => (live?.scene.wide && live.begun && live.phase !== 'heim' && live.phase !== 'auf' ? smooth(live.k) : null),
     closing: () => !!live && !live.view && !links.main() && (live.phase === 'heim' || live.phase === 'auf'),
     halted: () => !!links.main() || (!!live && !live.view),
     view(id) {
