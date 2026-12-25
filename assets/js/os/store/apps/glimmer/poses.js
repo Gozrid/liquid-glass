@@ -25,7 +25,7 @@ const TIGHT = 1.6, WIDE = 2.4, HOLD = 1;                    // Blöcke, Blöcke,
 
 export const frameTime = (seconds) => (seconds > PAUSE ? 0 : Math.min(seconds, MAX_FRAME));
 
-const lerp = (a, b, t) => a + (b - a) * t;
+export const lerp = (a, b, t) => a + (b - a) * t;
 export const jumped = (a, b) => Math.hypot(b.pos[0] - a.pos[0], b.pos[1] - a.pos[1], b.pos[2] - a.pos[2]) > POSE_JUMP;
 export function mix(a, b, t) {
   const held = b.held ?? null;

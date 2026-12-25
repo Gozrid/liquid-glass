@@ -66,7 +66,7 @@ import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
-import { createRoomView, frameTime, jumped, mix, tooClose } from './poses.js';
+import { createRoomView, frameTime, jumped, lerp, mix, tooClose } from './poses.js';
 import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS } from './ui/hud.js';

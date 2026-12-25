@@ -38,6 +38,7 @@ export GLIMMER_URL=http://127.0.0.1:8001          # Port der eigenen Arbeitskopi
 
 node --test plan/glimmertal/tests/unit/0b-w.test.mjs     # reine Prüfungen eines Pakets
 node --test plan/glimmertal/tests/unit/                  # alle reinen Prüfungen
+node --test plan/glimmertal/tests/unit/namen.test.mjs    # fehlende und doppelte Namen in allen Modulen, nach jedem Zusammenführen
 node plan/glimmertal/tests/browser/0a.mjs                # Browserprüfung, legt berichte/0a/<lauf>/ an
 ```
 
