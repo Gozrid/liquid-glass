@@ -94,6 +94,8 @@ export function initPWA() {
         state.updateReady = false;      // die Suche hat auch ein schon geladenes Update verworfen
         emit();
         waiting?.('error');
+      } else if (type === 'check-held') {
+        waiting?.('held');              // das letzte Update gilt schon, nur sein Umzug wartet
       } else if (type === 'offline-ready') {
         state.offlineReady = true;
         emit();
@@ -104,7 +106,7 @@ export function initPWA() {
       }
     });
   }
-  /** Sucht nach einer neuen Version → 'update' | 'current' | 'error' */
+  /** Sucht nach einer neuen Version → 'update' | 'current' | 'held' (ein altes Fenster hält das letzte Update auf) | 'error' */
   function check() {
     const sw = reg?.active || navigator.serviceWorker?.controller;
     if (!sw) return Promise.resolve('error');
@@ -115,8 +117,10 @@ export function initPWA() {
       sw.postMessage({ type: 'check' });
     });
   }
-  const statusText = () => {
+  /** Zeile unter „Softwareupdate“. found: Ergebnis der eben beendeten Suche */
+  const statusText = (found = null) => {
     if (!state.supported) return 'Dieser Browser unterstützt keinen Offline-Modus.';
+    if (found === 'held') return 'Ein anderes Fenster von fableOS nutzt noch die alte Version. Schließe es und suche dann noch einmal.';
     if (state.updateReady) return 'Ein Update ist geladen – nach einem Neustart ist es aktiv.';
     if (!state.offlineReady) return 'fableOS wird gerade für die Nutzung ohne Netz gespeichert …';
     return `Auf dem neuesten Stand · offline nutzbar${state.checkedAt ? ` · geprüft um ${new Date(state.checkedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : ''}`;
