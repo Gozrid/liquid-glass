@@ -448,6 +448,8 @@ try {
       d.use()?.kind !== 'farm.water', field.join());
     const hint = await hud(A, 'hint');
     t.check('nasser Acker im Fadenkreuz bietet kein Gießen an', !!target && !/Gießen/.test(hint?.text || ''), j(hint));
+    // Seit D11 stellt das Spiel den Regenklang nur alle 20 Bilder nach dem Licht am Kopf. Bild und Musikszene sind schneller.
+    await Promise.all([A, B].map((p) => until(p, (d) => d.audio().sounds.loops.rain > 0)));
     const rain = await Promise.all([A, B].map((p) => dbg(p, (d, key) => {
       const scene = d.scene();
       return { wet: scene.props.find((q) => q.kind === 'field' && q.pos.join() === key)?.wet,

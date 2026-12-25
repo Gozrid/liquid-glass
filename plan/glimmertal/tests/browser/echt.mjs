@@ -370,11 +370,11 @@ async function legKeys(p, to, up, tol, guest) {
 }
 /** Dieselbe Strecke am Knüppel: Der linke Daumen lenkt und wird vor dem Ziel sachter. sweep: Der rechte Daumen schaut sich dabei um. */
 async function legStick(p, to, up, tol, sweep) {
-  let dist = gap(await standing(p), to), yaw = await read(p, (d) => d.me().yaw);
+  let dist = gap(await standing(p), to);
   const end = limit(dist);
   if (dist <= tol) return 0;
   if (Math.abs((await offset(p, level(to), true))[0]) > 0.5) await turnTouch(p, level(to), { flat: true, tol: 0.05 });
-  let swung = 0, thumb = null, jump = null;
+  let swung = 0, thumb = null, jump = null, yaw = await read(p, (d) => d.me().yaw);
   while (dist > tol) {
     const base = await spot(p, [0.22, 0.7], 'links');
     if (!base) throw new Error('kein Platz für den linken Daumen');
@@ -387,10 +387,11 @@ async function legStick(p, to, up, tol, sweep) {
         const dx = to[0] - now.pos[0], dz = to[2] - now.pos[2], dir = wrap(Math.atan2(-dx, -dz) - now.yaw);
         dist = Math.hypot(dx, dz);
         if (dist <= tol * 0.7) break;
-        swung += Math.abs(wrap(now.yaw - yaw)); yaw = now.yaw;
+        if (thumb) swung += Math.abs(wrap(now.yaw - yaw));
+        yaw = now.yaw;
         const push = STICK * Math.max(0.42, Math.min(1, dist / 1.6));
         await finger(p, LEFT, [base.at[0] - Math.sin(dir) * push, base.at[1] - Math.cos(dir) * push]);
-        if (thumb) await finger(p, RIGHT, [thumb[0] + Math.sin(i / 5) * 60, thumb[1]]);
+        if (thumb) await finger(p, RIGHT, [thumb[0] + Math.sin((i + 1) / 2) * 70, thumb[1]]);
         const state = await watchWalk(p, to, dist > 2 ? 1.6 : tol * 0.7, thumb ? 0.02 : 0.12, dir);
         if (state.how === 'fest') throw new Error(`hängt fest bei ${state.pos.map((v) => v.toFixed(1))} auf dem Weg nach ${to}`);
         if (Date.now() > end) throw new Error(`braucht zu lange nach ${to}`);
