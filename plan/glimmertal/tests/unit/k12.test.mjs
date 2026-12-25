@@ -19,10 +19,12 @@ registerHooks({ resolve(specifier, context, next) {
 } });
 const load = (file) => import(mod(`glimmer/${file}`));
 const { compass, lookOf, turnOf, wayTo } = await load('ui/compass.js');
-const { journalPins, mapView } = await load('ui/journal.js');
+const { journalPins, journalStories, mapView } = await load('ui/journal.js');
 const { storyView, TEXT_MAX } = await load('sim/story.js');
 const { REGIONS, STORY_CHAPTERS, WORLD, storyWorld } = await load('content/catalog.js');
 const { newWorld } = await load('state.js');
+const { fabiusReturn } = await load('sim/village.js');
+const { PEOPLE, SIDE_STORIES } = await load('content/people/index.js');
 const { forwardOf } = await load('sim/movement.js');
 
 const WINDS = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'];
@@ -111,4 +113,41 @@ test('B13 · alle acht Blickrichtungen aus yaw, der Winkel springt in Schritten 
   assert.equal(turnOf(-Math.PI / 2, 15), 90);
   assert.equal(turnOf(-0.2, 15), 15);
   assert.equal(turnOf(0.1, 15), 0);
+});
+
+// ---------- G12 ----------
+const told = () => ({ step: 'frei', done: [], reward: {} });
+const later = (sideStory = {}, reputation = {}) => ({ story: { finale: { step: 'frei', done: ['abspann'] } }, sideStory,
+  villageReputation: Object.fromEntries(PEOPLE.map(({ id }) => [id, { value: reputation[id] ?? 9 }])) });
+
+test('G12 · eine Zeile je Person: gesperrt, offen mit Bitte oder gemeinsamem Gang, erzählt', () => {
+  const nameOf = (id) => ({ 'block.plank': 'Holzplanke' })[id] ?? id;
+  const records = later({ hedda: { step: 'holz', done: ['chronik'] }, lotte: { step: 'tragen', done: ['teig', 'mehl'] }, pim: told(), selma: told() }, { brannik: 2, ole: 3 });
+  const { told: n, count, rows } = journalStories(records, { day: 3, nameOf });
+  const row = (id) => rows.find((r) => r.personId === id).text;
+  assert.deepEqual([n, count, rows.length], [2, 12, 12]);
+  assert.equal(row('hedda'), 'Eine Tafel am Rathaus · Schritt 2 von 3 · braucht 6 × Holzplanke');
+  assert.equal(row('lotte'), 'Ein Brot für alle · Schritt 3 von 3 · kommt beide');
+  assert.equal(row('gerda'), 'Die Geschichte am Herd · Schritt 1 von 3');
+  assert.equal(row('brannik'), 'Eine Klinge, die leuchtet · noch 2 Herzen');
+  assert.equal(row('ole'), 'Ein Licht am Steg · noch 1 Herz');
+  assert.equal(row('pim'), 'Glimmer Zwei · erzählt');
+  assert.deepEqual(rows.map((r) => r.stage), [...Array(8).fill('active'), 'locked', 'locked', 'completed', 'completed'], 'offene oben');
+});
+
+test('G12 · Fabius: heute da ohne Zusatz, sonst sein nächster Tag, auch über die Jahreszeit hinweg', () => {
+  const line = (day) => journalStories(later(), { day }).rows.find((r) => r.personId === 'fabius').text;
+  assert.equal(line(3), 'Ein Licht für den Wagen · Schritt 1 von 2');
+  assert.equal(line(4), 'Ein Licht für den Wagen · Schritt 1 von 2 · wieder da am 8. Frühling');
+  assert.equal(line(13), 'Ein Licht für den Wagen · Schritt 1 von 2 · wieder da am 3. Sommer');
+  assert.deepEqual(fabiusReturn(56), { season: 'spring', dayOfSeason: 3 });
+  assert.equal(fabiusReturn(8), null);
+});
+
+test('G12 · vor dem Finale keine Übersicht, am Ende 12 von 12', () => {
+  assert.deepEqual(journalStories({}), { told: 0, count: 0, rows: [] });
+  assert.equal(journalStories(later(Object.fromEntries(SIDE_STORIES.map(({ personId }) => [personId, told()])))).told, 12);
+  const text = STORY_CHAPTERS.folgejahr.steps[1].text.both;
+  assert.equal(text, 'Feiert die Feste und helft allen zwölf im Dorf. Wer noch fehlt, steht im Tagebuch unter Dorf.');
+  assert.ok(text.length <= TEXT_MAX);
 });
