@@ -255,12 +255,12 @@ export async function useOn(p, cell, kind) {
   if (!target) throw new Error(`Benutzen ${kind} ${cell ?? ''}: im Blick ${JSON.stringify(await dbg(p, (d) => ({ use: d.use(), hit: d.target()?.hit, held: d.held()[d.actorId] })))}`);
   return confirmed(p, () => p.page.keyboard.press('KeyQ'));
 }
-/** Herstellen von Hand: Blick in den Himmel, Q öffnet die Tafel, Rezept wählen, herstellen. */
+/** Herstellen von Hand: Blick in den Himmel, C öffnet die Tafel, Rezept wählen, herstellen. */
 export async function craftByHand(p, recipe) {
   const [x0, , z0] = await dbg(p, (d) => d.me().pos);
   await face(p, [x0, 60, z0 + 0.3]);
   await frames(p, 2);
-  await p.page.keyboard.press('KeyQ');
+  await p.page.keyboard.press('KeyC');
   if (!await until(p, (d) => d.panel()?.kind === 'craft')) throw new Error('Herstellen von Hand öffnet sich nicht');
   await craftAt(p, recipe);
   await p.page.keyboard.press('Escape');

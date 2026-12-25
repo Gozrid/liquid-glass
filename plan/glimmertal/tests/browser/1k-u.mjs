@@ -91,8 +91,8 @@ try {
       await open(page);
       const before = await page.evaluate(() => glim.probe());
       const keys = await page.evaluate(() => ({ use: glim.KEYS.use, thread: glim.KEYS.thread, extra: glim.PLAY_ACTIONS }));
-      t.check('A KEYS: use = KeyQ, thread = KeyT; PLAY_ACTIONS hängt use und thread an die fünf aus 1U',
-        keys.use === 'KeyQ' && keys.thread === 'KeyT' && J(keys.extra) === J(['gesture', 'inventory', 'photo', 'suggest', 'accept', 'use', 'thread']), J(keys));
+      t.check('A KEYS: use = KeyQ, thread = KeyT; PLAY_ACTIONS hängt use, thread und craft an die fünf aus 1U',
+        keys.use === 'KeyQ' && keys.thread === 'KeyT' && J(keys.extra) === J(['gesture', 'inventory', 'photo', 'suggest', 'accept', 'use', 'thread', 'craft']), J(keys));
       await page.evaluate(() => glim.attach({ touch: false }));
       await page.mouse.move(640, 420);
       const press = async (code) => { await page.keyboard.down(code); await page.keyboard.down(code); await page.keyboard.up(code); };

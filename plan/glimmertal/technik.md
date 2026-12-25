@@ -75,6 +75,7 @@ assets/js/os/store/
         │   ├── compass.js        [U] Himmelsrichtungen für Karte, Schrittanzeige und Kompass
         │   ├── panels.js         [U] Tafeln für Herstellen, Versandkiste und Bestellung (ab Phase 2)
         │   ├── journal.js        [U] Tagebuch, Karte und Kapitelentscheidungen
+        │   ├── controls.js       [U] alle Texte zur Bedienung, Hinweise beim ersten Spielen, Seite „Steuerung“
         │   └── photo.js          [U] Aufnahme auf Wunsch nach fableOS „Bilder“ schreiben
         ├── audio/                [T] erzeugte Klänge und Musik
         │   ├── context.js            der eine Audiokontext: anlegen, anhalten, zurückholen
@@ -715,7 +716,13 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 - **Ergänzungen aus 1U.** `attachInput(…, { off: [...] })` schaltet einzelne neue Auslöser ab (`PLAY_ACTIONS` nennt sie), `dispose.setSuggest(on)` zeigt die Vorschlagsart an der Touch-Fläche. `onClose` einer Fläche kommt nur, wenn die Spielerin schließt, nach einer Wahl im Gestenrad kommt nur `onPick`, `close()` und `dispose()` melden nichts. Der Figuren-Editor räumt sich nach Speichern oder Abbrechen selbst ab. Offene Flächen fangen Tasten am Fenster ab. Touch-Flächen lösen beim Loslassen aus, ab 14 Pixel Weg wird daraus Blickdrehen. `ui/hud.js` exportiert die Leistenhilfen `fullBar`, `placeOnBar`, `swapBar`, `clearBar`, dazu `SAVE_TEXT` und `panelKeys`. `ui/photo.js`: `PHOTO_DIR`, `photoName`. Kennzeichen der Flächen: [Bericht 1U](berichte/1u/2026-12-02-01/BERICHT.md).
 - **Vorschlagsart.** Solange sie an ist, erzeugt „Setzen“ einen Bauvorschlag und „Abbauen“ entfernt den Vorschlag im Ziel. „Annehmen“ übernimmt den Vorschlag im Ziel, ohne Ziel alle der anderen. Die Sitzung übersetzt das in die Aktionen aus 9.8.
 - **Touch.** Alle Flächen mindestens 44 × 44 CSS-Pixel, mit Daumen erreichbar, bei 1180 × 820 CSS-Pixeln (iPad Air quer) und 820 × 1180 (hoch) ohne Überdeckung von Leiste und Fadenkreuz. Die Geräteprobe auf dem iPad folgt mit 0T.
-- **Foto.** `photo` nimmt das nächste Bild ohne HUD (`renderer.capture`) und speichert es über `savePhoto`. Die Fotos-App von fableOS öffnet die Datei.
+- **Foto.** `photo` nimmt das nächste Bild ohne HUD (`renderer.capture`) und speichert es über `savePhoto`. Ausgelöst wird es mit P oder im Spielmenü mit „Foto aufnehmen“ (B12). Die Fotos-App von fableOS öffnet die Datei.
+
+- **Taste oder Fläche im Text (Korrekturen B17).** Kein Text nennt eine Taste fest. `touchOn(el)` aus `ui/hud.js` sagt, ob die Spielfläche gerade Touch-Flächen zeigt, `controlText(act, touch)` liefert „Taste T“ oder „Fläche „Faden““. Beide lesen `KEYS` und `faceName(act)` aus `ui/input.js`. Neue Auslöser bekommen dort Taste und Namen.
+- **Texte zur Bedienung (B4).** `ui/controls.js` hält sie alle, je für Tastatur und Touch: `TEACH` und `TEACH_END` (Hinweise beim ersten Spielen), `NEWS` (Hinweise zu Neuem: `thread`, `ghost`, `gift`) und `ROWS` (Seite „Steuerung“). Ein neuer Auslöser braucht eine Zeile in `ROWS`, die Unit-Prüfung `k10.test.mjs` gleicht mit `KEYS` ab. Einen neuen Anlass trägt man in `NEWS` ein und meldet ihn in `play.js` mit `teacher.news(id, name)`. Er kommt je Gerät einmal, zwölf Sekunden lang, und wartet, solange etwas den Kasten verdeckt. Was die Spielerin selbst getan hat, meldet `teacher.did(id)`. Das HUD zeigt den Hinweis mit `setTeach({ id, text, done } oder null)`, `**…**` wird fett.
+- **Seite „Steuerung“ (B4).** `session.showControls()` öffnet sie über Partie, Startmenü und Lobby, im Baumeister nicht. Solange sie offen ist, gilt `blocked()` der Partie wie beim Spielmenü. Eine Szene, der Abspann und jeder Zustandswechsel schließen sie.
+- **Speicher je Gerät.** `glimmer.hilfe` = `{ v: 1, step, seen: [], off }`: step 0 bis 5 der laufende Hinweis, 6 der Schluss, 7 fertig. `glimmer.figur.<worldId>`: Die Frage nach der eigenen Figur ist beantwortet. Mit `off: true` zeigt das Spiel weder Hinweise noch den Editor. So laufen alle Tore, `openContext(…, { hints: true })` schaltet beides ein.
+- **Figur beim ersten Betreten (B10).** Hat noch niemand gewählt (`look` fehlt oder gleicht `defaultLook(slot)`), merkt `play.js` den Editor beim ersten `setRunning(true)` einer Geschichtswelt vor. Er öffnet mit `mountAvatar({ first: true })`, sobald keine Fläche offen ist und keine Szene läuft oder ansteht. Schließt ihn eine Pause oder Szene, kommt er danach wieder. Die Hinweise beginnen erst nach ihm.
 
 ### 9.11 · Aufgaben der Integration (1I)
 
@@ -1186,7 +1193,9 @@ mountHud       zusätzlich setEnergy({ value, max } oder null) · setCoins(n ode
                setDate({ season, dayOfSeason, year, weather } oder null)       neben der Uhr, mit Namen und Zeichen
                setHint({ text, control: 'use' | 'break' | 'place' } oder null) kurzer Hinweis am Fadenkreuz: was die Taste jetzt tut
                showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note? }) → schließt sich selbst oder auf Eingabe
-               summaryOpen() → boolean                                         Die Karte nimmt jede Taste an sich. Läuft eine Szene, zeigt play.js sie erst danach.
+               summaryOpen() → boolean                                         Die Karte nimmt jede Taste an sich, eine neu gedrückte schließt sie (in den ersten 600 ms nur der Knopf).
+                                                                               play.js gibt vorher die Maus frei. Ist etwas offen (Szene, Menü, Tafel), kommt sie erst danach.
+               closeSummary()                                                  schließt sie, closeTop() der Partie ruft das zuerst
                setRest({ self, other } oder null)                              Ruhe-Anzeige: „Gute Nacht“, wer schon liegt, Aufstehen
 ui/panels.js [U]
   mountPanels(root, { blocks, onAct(kind, payload), onClose }) → { openCraft(data), openCrate(data), update(data), close(), isOpen(), dispose }
@@ -1200,7 +1209,7 @@ reasonText     Meldungen für alle Gründe aus 11.2
 - **Flächen.** Jede Fläche trägt `[data-glim-ui][data-view]`, Bedienelemente `data-act` und die Kennung des Gegenstands oder Rezepts als `data-item` bzw. `data-recipe`. Nicht Herstellbares ist erkennbar gesperrt und sagt, was fehlt. `update(data)` übernimmt den bestätigten Stand, ohne die Auswahl zu verlieren. Esc und „Fertig“ schließen.
 - **Anzeige.** Energie als Balken mit Zahl, unter 20 deutlich. Münzen, Datum („3. Frühling, Jahr 1“) und Wetter stehen bei der Uhr. Alle neuen Anzeigen tragen eigene Kennungen `data-glim-energy`, `-coins`, `-date`, `-hint`, `-summary`, `-rest` mit den Werten als `data-`Attributen.
 - **Touch.** „Benutzen“ ist immer da. Alle Flächen der Tafeln mindestens 44 × 44 CSS-Pixel, bedienbar bei 1180 × 820 und 820 × 1180 und bei 390 × 844.
-- `off` in `attachInput` bleibt. Neue Auslöser gibt es nicht: Q tut je nach Ziel das Passende, die Sitzung entscheidet (11.11).
+- `off` in `attachInput` bleibt. Q tut je nach Ziel das Passende, die Sitzung entscheidet (11.11). Ohne Ziel bleibt Q still (B9). „Von Hand herstellen“ öffnet der Auslöser `craft` (C) oder der Knopf im Kopf des Inventars (`mountInventory`: `onCraft()`).
 
 ### 11.9 · Darstellung (R)
 
