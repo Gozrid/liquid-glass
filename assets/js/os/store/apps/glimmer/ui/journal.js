@@ -82,8 +82,9 @@ style('glimmer-journal', `
 .glim-journal-legend li { align-items: center; }
 .glim-journal-legend li span { display: flex; align-items: center; gap: 8px; }
 .glim-journal-legend li small { font-family: ui-monospace, monospace; color: #ebdab8; }
-.glim-journal-legend li b { margin-left: auto; font-weight: 500; color: #f3ead1; }
-.glim-journal-legend li b + small { font-size: 11px; opacity: .8; }
+.glim-journal-legend div { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 10px; flex: 1 1 0; min-width: 160px; text-align: right; }
+.glim-journal-legend b { font-weight: 500; color: #f3ead1; }
+.glim-journal-legend b + small { font-size: 11px; opacity: .8; }
 .glim-journal-map { position: relative; min-height: clamp(155px, 36cqw, 270px); overflow: hidden;
   border: 2px solid #1e3125; background-color: #314c3b;
   background-image: linear-gradient(90deg, #90ac751f 1px, transparent 1px), linear-gradient(#90ac751f 1px, transparent 1px);
@@ -691,7 +692,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const card = h('section.glim-inset.glim-journal-card', {}, h('h3', 'Karte des Tals'), frame,
       pins.length ? h('ul.glim-journal-legend', { 'aria-label': 'Orte und Positionen · X / Höhe / Z' }, pins.map((p) =>
         h('li', { dataset: { kind: p.kind, id: idOf(p) } }, h('span', {}, pin(p.kind, { style: turn(p) }), p.name),
-          p.kind === 'self' ? null : h('b', compass(me?.pos, p.pos)), h('small', coords(p.pos))))) : h('p', 'Keine Orte eingetragen.'));
+          h('div', {}, p.kind === 'self' ? null : h('b', compass(me?.pos, p.pos)), h('small', coords(p.pos)))))) : h('p', 'Keine Orte eingetragen.'));
     return map ? [card, marksCard(marks, limit, me)] : card;
   }
 
