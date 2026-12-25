@@ -12,13 +12,13 @@
 //                              20 Minuten je Spieltag, Vorgabe 14. Die Wahl gilt für die Welt und lässt sich später nicht ändern
 //                              (sim/clock.js, applyDayLength). Ein Eintrag der Weltliste darf dayLength tragen: dann steht sie
 //                              unter dem Namen, sofern sie nicht 14 ist.
-//     onRemove(worldId)        nach Rückfrage · onExport(worldId) · onImport(text, dateiname, File.lastModified)
+//     onRemove(worldId)        nach Rückfrage. Sie sagt, ob es die einzige Kopie ist, und bietet dann erst die Datei an (S12) · onExport(worldId) · onImport(text, dateiname, File.lastModified)
 //     fullscreen = { label, run }   Knopf „Vollbild“ unter der Liste, ohne Angabe fehlt er
 //   dispose.setWorlds(list)    Liste ersetzen · dispose.notice(text, kind = 'info' | 'error')   Meldung unter der Liste
 // Kennungen für Prüfungen: Wege [data-way="open" | "probe" | "join" | "build"], Formular [data-field="world-name"], Tageslänge
 // [data-field="day-length"] mit Wahlknöpfen [data-day-length="10" | "14" | "20"] (role="radio", aria-checked), [data-act="create" |
 // "create-cancel" | "import-world"], je Welt [data-world="<id>"] mit [data-act="open-world" | "export-world" | "remove-world" |
-// "remove-yes" | "remove-no"], Meldung .glim-start-note[data-kind] (rollt ins Bild, wenn sie erscheint). Weltnamen brechen um statt
+// "remove-first-export" | "remove-yes" | "remove-no"], Meldung .glim-start-note[data-kind] (rollt ins Bild, wenn sie erscheint). Weltnamen brechen um statt
 // gekürzt zu werden, damit „… (Kopie)“ lesbar bleibt.
 
 import { h } from '../../../../../core/util.js';
@@ -173,10 +173,15 @@ export function mountStart(root, {
   // ---------- Welten dieses Profils ----------
   const rows = h('div.glim-worlds', { hidden: !library });
   const note = h('p.glim-start-note', { role: 'status' });
+  /** Was beim Löschen verloren geht, je nach Sicherungsstand (S12). */
+  const lossText = (w) => (w.shared ? 'Die Welt verschwindet nur von diesem Gerät. Beim letzten Sichern lag sie auch auf dem anderen.'
+    : w.sharedBefore ? 'Auf dem anderen Gerät liegt nur ein älterer Stand. Was danach kam, gibt es nur hier.'
+      : 'Das ist die einzige Kopie. Danach ist die Welt für immer weg.');
   function row(w) {
     if (asking === w.worldId) {
       return h('div.glim-world', { dataset: { world: w.worldId } },
-        h('div.glim-world-text', h('b', `„${w.name}“ löschen?`), h('small', 'Die Welt verschwindet nur von diesem Gerät.')),
+        h('div.glim-world-text', h('b', `„${w.name}“ löschen?`), h('small', lossText(w))),
+        onExport && !w.shared ? h('button', { type: 'button', dataset: { act: 'remove-first-export' }, onclick: () => run(onExport, w.worldId) }, 'Erst als Datei sichern') : null,
         h('button.danger', { type: 'button', dataset: { act: 'remove-yes' }, onclick: () => { asking = null; run(onRemove, w.worldId); } }, 'Löschen'),
         h('button', { type: 'button', dataset: { act: 'remove-no' }, onclick: () => { asking = null; paint(); } }, 'Behalten'));
     }

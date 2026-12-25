@@ -75,6 +75,24 @@ try {
   console.log(`\n== 3 Löschen mit Rückfrage`);
   await page.click(sel('[data-world="w-zwei"] [data-act="remove-world"]'));
   t.check('Rückfrage nennt die Welt, noch nichts gemeldet', (await page.textContent(sel('[data-world="w-zwei"] b'))).includes('löschen?') && (await calls()).length === 0);
+  const ask3 = (id) => page.evaluate((w) => ({ text: document.querySelector(`#root [data-world="${w}"] small`).textContent, acts: [...document.querySelectorAll(`#root [data-world="${w}"] button`)].map((b) => `${b.dataset.act}:${b.textContent}`) }), id);
+  const withFile = ['remove-first-export:Erst als Datei sichern', 'remove-yes:Löschen', 'remove-no:Behalten'];
+  const only = await ask3('w-zwei');
+  t.check('nie geteilt: Die Frage nennt die einzige Kopie und bietet vor „Löschen“ die Datei an', only.text === 'Das ist die einzige Kopie. Danach ist die Welt für immer weg.' && J(only.acts) === J(withFile), J(only));
+  await A.shot(path.join(dir, '3-loeschen-einzige-kopie.png'));
+  await page.click(sel('[data-world="w-zwei"] [data-act="remove-first-export"]'));
+  await page.evaluate((w) => window.glim.setWorlds(w), worlds);                         // wie nach jeder neuen Liste: Die Frage bleibt offen
+  t.check('„Erst als Datei sichern“ sichert, die Welt ist noch da und die Frage bleibt offen', J(await calls()) === J([['export', 'w-zwei']]) && J(await ask3('w-zwei')) === J(only));
+  await page.click(sel('[data-world="w-zwei"] [data-act="remove-no"]'));
+  await page.click(sel('[data-world="w-eins"] [data-act="remove-world"]'));
+  const twin = await ask3('w-eins');
+  t.check('auf beiden Geräten: Die Frage sagt es, ohne Knopf für die Datei', twin.text === 'Die Welt verschwindet nur von diesem Gerät. Beim letzten Sichern lag sie auch auf dem anderen.' && J(twin.acts) === J(withFile.slice(1)), J(twin));
+  await page.evaluate((w) => window.glim.setWorlds(w), [{ ...worlds[0], shared: false, sharedBefore: true }, worlds[1]]);
+  const later = await ask3('w-eins');
+  t.check('geteilt und danach hier weitergespielt: Die Frage nennt den älteren Stand und bietet die Datei an', later.text === 'Auf dem anderen Gerät liegt nur ein älterer Stand. Was danach kam, gibt es nur hier.' && J(later.acts) === J(withFile), J(later));
+  await page.click(sel('[data-world="w-eins"] [data-act="remove-no"]'));
+  await page.evaluate((w) => window.glim.setWorlds(w), worlds);
+  await page.click(sel('[data-world="w-zwei"] [data-act="remove-world"]'));
   await page.click(sel('[data-world="w-zwei"] [data-act="remove-no"]'));
   t.check('„Behalten“ stellt die Zeile wieder her', (await page.isVisible(sel('[data-world="w-zwei"] [data-act="open-world"]'))) && (await calls()).length === 0);
   await page.click(sel('[data-world="w-zwei"] [data-act="remove-world"]'));
