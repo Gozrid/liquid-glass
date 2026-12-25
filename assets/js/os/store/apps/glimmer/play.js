@@ -64,7 +64,7 @@ import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
-import { frameTime, jumped, mix } from './poses.js';
+import { createRoomView, frameTime, jumped, mix, tooClose } from './poses.js';
 import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS } from './ui/hud.js';
@@ -276,6 +276,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let stepClock = 0;
   let waterSound = 0;             // zuletzt gestellter Dauerklang: 1 am Wasser, 0 nicht, -1 neu stellen
   let musicPlace = 'hof';         // Szene des Musikstücks am Ort der eigenen Figur (audio/music.js · sceneOf)
+  const roomView = createRoomView();              // enge Räume: Ich-Sicht von selbst (D5)
+  const veiled = new Set();       // Figuren, die gerade zu dicht vor dem Auge stehen und deshalb nicht gezeichnet werden
   let lastOwn = null;             // Ort der eigenen Figur im letzten Bild (Schrittklang)
 
   // Stände der Figuren: prev/cur für die Gastgeberin (Zwischenbild im Schritt), Puffer mit Empfangszeit für das Gastgerät
@@ -1111,7 +1113,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (player.busy()) return;
       if (name === 'journal') { if (journal.isOpen()) journal.close(); else openJournal(); return; }
       if (name === 'slot') pickSlot(detail);
-      else if (name === 'camera') camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder');
+      else if (name === 'camera') { camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder'); roomView.choose(); }
       else if (name === 'gesture') openWheel();
       else if (name === 'inventory') openInventory();
       else if (name === 'photo') photo();
@@ -1427,6 +1429,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const restKey = `${resting ? 1 : 0}${rec.rest[otherId] ? 1 : 0}`;
     if (restKey !== hudKey.rest) { hudKey.rest = restKey; hud.setRest(restKey === '00' ? null : { self: resting, other: !!rec.rest[otherId] }); }
 
+    // Die andere Figur und Bewohner entfallen im Bild, solange sie dicht vor dem Auge stehen. In einer Szene zeigt die Zeitleiste ihre Figuren
+    const veil = (id, pos) => {
+      if (view && !scene && !rec.rest[id] && !isDown(rec, id) && tooClose(view.eye, pos, veiled.has(id), camera.mode === 'first')) veiled.add(id); else veiled.delete(id);
+      return veiled.has(id);
+    };
+    if (view && !scene) {
+      const next = roomView.step({ mode: camera.mode, room: camera.room(pose, stage.raycast), dt,
+        eyeDistance: Math.hypot(view.eye[0] - me.pos[0], view.eye[1] - me.pos[1] - EYE, view.eye[2] - me.pos[2]) });
+      if (next) camera.setMode(next);
+    }
+
     const mineHeld = heldOwn();
     const heldOf = (id, p) => (id === actorId ? mineHeld : p.held ?? null);
     // Die ausgeblendete eigene Figur bleibt in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
@@ -1435,13 +1448,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const actors = Object.entries(poses).map(([id, p]) => ({
       id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
       look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
-      hidden: id === actorId && hideSelf,
+      hidden: id === actorId ? hideSelf : veil(id, p.pos),
       ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}),
       ...stone,                                                // 7M: Steinhälfte nach dem Abstand der beiden
     }));
     for (const person of people) {
       if (Math.hypot(person.pos[0] - me.pos[0], person.pos[2] - me.pos[2]) <= 40) {
-        actors.push({ id: 'npc.' + person.id, pos: person.pos, yaw: person.yaw ?? 0, look: person.look });
+        actors.push({ id: 'npc.' + person.id, pos: person.pos, yaw: person.yaw ?? 0, look: person.look, hidden: veil('npc.' + person.id, person.pos) });
       }
     }
     // Aktive Fäden: Band an der Figur (auch an der verborgenen eigenen), Punktlicht am Ziel, Schimmer um beleuchtetes Saatgut
@@ -1653,6 +1666,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       other: () => cur[otherId] || null,
       /** N7: Vorausrechnen des Gastgeräts { running, off, snaps, waiting }, bei der Gastgeberin null. */
       forecast: () => forecast?.stats() ?? null,
+      /** D5: Ansicht der Kamera und ob die Ich-Sicht von selbst kam (enger Raum). */
+      camera: () => ({ mode: camera.mode, auto: roomView.auto() }),
       items: () => ({ ...(inventory().items || {}) }),
       bar: () => hotbar().map((s) => (s ? s.blockId : null)),
       held: () => ({ [actorId]: heldOwn(), [otherId]: (host ? remote.held : cur[otherId]?.held) ?? null }),

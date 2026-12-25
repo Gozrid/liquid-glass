@@ -1,11 +1,12 @@
 // camera.js — Glimmertal: Schulterkamera und Ich-Sicht. Eigentümer: Darstellung (R). Rein: keine Importe, in Node ladbar.
 //
 // createCamera({ mode = 'shoulder', fovY = 1.2, distance = 3.2, side = 0.55, lift = 0.3, converge = false, focus = 24, blend = 0.3 })
-//   → { mode, setMode(mode), update(pose, raycast?, dt?) → { eye: [x,y,z], yaw, pitch, fovY } }
+//   → { mode, setMode(mode), room(pose, raycast), update(pose, raycast?, dt?) → { eye: [x,y,z], yaw, pitch, fovY } }
 //   pose    = { pos: Fußpunkt [x,y,z], yaw, pitch } der eigenen Figur (technik.md 8.1)
 //   raycast = (origin, direction, maxDistance) → { distance, … } oder null, z. B. (o, d, m) => raycast(world, o, d, m)
 //   dt      Sekunden seit dem letzten Aufruf. Mit dt gleitet die Kamera beim Wechsel der Art in `blend` Sekunden zur neuen
 //           Stelle (ruckfrei) und folgt nach dem Heranrücken unabhängig von der Bildrate. Ohne dt wechselt sie sofort (wie 0B-R).
+//   room(pose, raycast) → Blöcke, die die Schulterkamera waagrecht hinter der Figur hätte (0,2 bis `distance`), unabhängig von der Ansicht
 //   'first'    Auge 1,62 über dem Fußpunkt, Blick wie die Figur.
 //   'shoulder' hinter und rechts über der Figur; rückt mit raycast vor Wänden sofort heran und gleitet danach weich zurück.
 //              Das Auge hält seitlich, nach oben und nach unten mindestens CLEAR Abstand zu Wänden (1K: enger Stollen).
@@ -96,7 +97,18 @@ export function createCamera({ mode = 'shoulder', fovY = 1.2, distance = 3.2, si
     return { eye, yaw: Math.atan2(-aim[0], -aim[2]), pitch: clampPitch(Math.asin(aim[1] / len)) };
   }
 
+  /** Platz der Schulterkamera nach hinten bei waagrechtem Blick: Boden und Decke zählen nicht, nur Wände. Gemessen wird senkrecht zur Wand:
+   *  In einem Raum mit drei Feldern sind es nie mehr als 2,4 Blöcke, auch nicht mit schrägem Blick in die Ecke. */
+  function room(pose, raycast) {
+    const yaw = Number(pose?.yaw) || 0, p = pose?.pos || [0, 0, 0], f = forward(yaw);
+    const hit = raycast ? raycast([p[0], p[1] + EYE, p[2]], [-f[0], 0, -f[2]], distance + 0.3) : null;
+    if (!hit || !Number.isFinite(hit.distance)) return distance;
+    const across = hit.normal ? Math.abs(f[0] * hit.normal[0] + f[2] * hit.normal[2]) : 1;
+    return Math.max(0.2, Math.min(distance, hit.distance * across - 0.3));
+  }
+
   const cam = {
+    room,
     get mode() { return current; },
     setMode(next) {
       if (!MODES.includes(next)) return current;

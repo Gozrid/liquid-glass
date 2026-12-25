@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mod } from '../lib.mjs';
 
-const { frameTime, mix, POSE_JUMP } = await import(mod('glimmer/poses.js'));
+const { createRoomView, frameTime, mix, POSE_JUMP, tooClose } = await import(mod('glimmer/poses.js'));
 
 const TICK = 1 / 20;
 
@@ -284,4 +284,80 @@ test('D6: peopleAt mit Bruchteil: 0 gleicht dem ganzen Schritt, 0,5 liegt dazwis
   }
   assert.ok(walking > 20, `${walking} gehende Bewohner geprüft`);
   for (const p of village.peopleAt(day - 1, undefined, 0.9999)) assert.ok(p.pos.every(Number.isFinite), p.id);
+});
+
+// ---------- D5 · Figur vor der Kamera, enge Räume ----------
+const { createCamera, EYE } = await import(mod('glimmer/render/camera.js'));
+const { raycast } = await import(mod('glimmer/world/collision.js'));
+
+test('D5: tooClose an den vier Grenzen, gemessen bis zur Körperachse', () => {
+  const pos = [10, 5, 10], at = (d, y = 6) => [10 + d, y, 10];
+  for (const [first, hide, show] of [[false, 1.2, 1.4], [true, 0.5, 0.7]]) {
+    assert.equal(tooClose(at(hide - 0.01), pos, false, first), true);
+    assert.equal(tooClose(at(hide + 0.01), pos, false, first), false);
+    assert.equal(tooClose(at(show - 0.01), pos, true, first), true, 'verborgen bleibt verborgen');
+    assert.equal(tooClose(at(show + 0.01), pos, true, first), false);
+  }
+  assert.equal(tooClose([10, 5 + 1.8 + 1.19, 10], pos), true, 'über dem Kopf');
+  assert.equal(tooClose([10, 5 + 1.8 + 1.21, 10], pos), false);
+  assert.equal(tooClose([10, 5 + 0.2 - 1.21, 10], pos), false, 'unter den Füßen');
+});
+
+test('D5: Beim Gehen durch die Grenze wechselt die Figur genau einmal', () => {
+  const r = rng(3);
+  let hidden = false, changes = 0;
+  for (let i = 0; i < 400; i++) {
+    const d = 2 - i / 400 * 1.5 + (r() - 0.5) * 0.15;       // Kamera wippt beim Näherkommen
+    const next = tooClose([d, 1, 0], [0, 0, 0], hidden);
+    if (next !== hidden) changes += 1;
+    hidden = next;
+  }
+  assert.equal(changes, 1);
+});
+
+/** Kamera und Raumregel wie in play.js: path(t) → { pos, yaw, press? }. → Liste der Wechsel */
+function filmed(w, seconds, path) {
+  const camera = createCamera({ converge: true }), view = createRoomView(), ray = (o, d, m) => raycast(w, o, d, m), out = [];
+  for (let i = 0; i < seconds * 60; i++) {
+    const t = i / 60, p = path(t), pose = { pos: p.pos, yaw: p.yaw ?? 0, pitch: p.pitch ?? 0 };
+    if (p.press && !out.pressed) { out.pressed = true; camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder'); view.choose(); }
+    const v = camera.update(pose, ray, 1 / 60);
+    const next = view.step({ mode: camera.mode, room: camera.room(pose, ray), dt: 1 / 60, eyeDistance: Math.hypot(v.eye[0] - pose.pos[0], v.eye[1] - pose.pos[1] - EYE, v.eye[2] - pose.pos[2]) });
+    if (next) { camera.setMode(next); out.push([next, Math.round(t * 10) / 10]); }
+  }
+  out.mode = camera.mode;
+  return out;
+}
+/** Hütte mit 3 × 3 Feldern innen (x, z von 0 bis 3), Wänden bis zur Decke bei y = 4 und einer Tür in der Mitte der Südwand (z = 3). */
+function hut() {
+  const cells = [];
+  for (let x = -1; x <= 3; x++) for (let z = -1; z <= 3; z++) {
+    cells.push([x, 4, z]);
+    if (x === -1 || x === 3 || z === -1 || z === 3) for (let y = 1; y <= 3; y++) if (!(x === 1 && z === 3 && y <= 2)) cells.push([x, y, z]);
+  }
+  const w = flat(cells);
+  w.blocks.list[0].id = 'block.air'; w.blocks.list[1].id = 'block.stone';
+  return w;
+}
+const between = (a, b, k) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, k)));
+
+test('D5: In einer Hütte mit 3 × 3 Feldern schaltet das Bild einmal um, vor der Tür einmal zurück', () => {
+  const w = hut();
+  const inside = (t) => (t < 2 ? { pos: between([1.5, 1, 8], [1.5, 1, 1.5], t / 2), yaw: 0 }                // hinein, Blick nach Norden
+    : t < 12 ? { pos: between([1.5, 1, 1.5], [2.6, 1, 0.4], (t - 3) / 2), yaw: (t - 2) * 0.9 }            // umsehen, in eine Ecke gehen
+      : t < 14 ? { pos: between([2.6, 1, 0.4], [1.5, 1, 2], (t - 12) / 2), yaw: Math.PI }
+        : { pos: between([1.5, 1, 2], [1.5, 1, 10], (t - 14) / 2), yaw: Math.PI });                       // hinaus, Blick nach Süden
+  const seen = filmed(w, 20, inside);
+  assert.deepEqual(seen.map(([m]) => m), ['first', 'shoulder'], JSON.stringify(seen));
+  assert.ok(seen[0][1] > 2 && seen[0][1] < 12 && seen[1][1] > 14);
+});
+
+test('D5: Wer im Raum selbst umschaltet, behält die Wahl bis draußen. Draußen und beim Blick nach oben bleibt alles', () => {
+  const w = hut();
+  const stay = (t, press) => ({ pos: t < 10 ? [1.5, 1, 1.5] : between([1.5, 1, 1.5], [1.5, 1, 12], (t - 10) / 2), yaw: Math.PI, press });
+  const seen = filmed(w, 16, (t) => stay(t, t > 3));
+  assert.deepEqual(seen.map(([m]) => m), ['first'], 'nach V bleibt die Schulteransicht');
+  assert.equal(seen.mode, 'shoulder');
+  assert.deepEqual([...filmed(w, 6, () => ({ pos: [30, 1, 30], pitch: 1.3 }))], [], 'Blick steil nach oben drückt die Kamera an den Boden');
+  assert.deepEqual([...filmed(w, 6, () => ({ pos: [30, 1, 30], press: true }))], [], 'selbst gewählte Ich-Sicht im Freien bleibt');
 });
