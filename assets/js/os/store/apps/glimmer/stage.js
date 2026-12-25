@@ -15,7 +15,8 @@
 //   stage.look(pose, dt, (spielkamera) → camera)   Szene (technik.md 17.4): Die Funktion erhält die Kamera des Spiels und liefert
 //                           die fertige { eye, yaw, pitch, fovY }. Die Spielkamera rechnet weiter, damit die Übergabe ruckfrei bleibt.
 //   stage.own() → Spielkamera des letzten Bilds, auch während einer Szene
-//   stage.setView(n)        andere Sichtweite ab dem nächsten Bild: Teilstücke fallen weg oder kommen dazu, der Dunst rückt mit
+//   stage.setView(n, haze = n)   andere Sichtweite ab dem nächsten Bild: Teilstücke fallen weg oder kommen dazu, der Dunst rückt mit.
+//                           haze stellt den Dunst für sich, auch mit Kommazahl (gleitender Wechsel am Rand einer Szene)
 //   stage.preload([[x,y,z]…] oder null)   Umgebung dieser Punkte zusätzlich laden und behalten (Schnitt an einen anderen Ort)
 //   stage.ready([x,y,z], radius = 3) → boolean   sind alle Teilstücke im Umkreis (waagerecht, in Teilstücken) gezeichnet?
 //   stage.overlay([[pos, blockId oder null]…] oder null)   Zellen nur im Bild anders zeigen, null am Eintrag: der echte Block.
@@ -31,7 +32,7 @@
 //   stage.capture({ maxWidth }) → Promise<Blob>     PNG des nächsten Bilds ohne HUD
 //   stage.dirty(chunks)     geänderte Teilstücke neu einreichen (Rückgabe von world.applyChanges oder world.setPlaces)
 //   stage.raycast(origin, direction, max)   Blickstrahl gegen diese Welt
-//   stage.stats()           renderer.stats() und { shown, queued, view }
+//   stage.stats()           renderer.stats() und { shown, queued, view, haze }
 //   stage.dispose()         gibt Renderer, Beobachter und Elemente frei, mehrfach aufrufbar
 //
 // view = Sichtweite in Teilstücken (waagerecht), perFrame = neue Teilstücke je Bild.
@@ -62,6 +63,7 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
   const camera = createCamera({ mode, converge });
   const ray = (o, d, max) => raycast(world, o, d, max);
   let disposed = false;
+  let haze = view;                // Dunst in Teilstücken
 
   // Eine neue Größe leert die Zeichenfläche. Der Beobachter merkt sie deshalb nur, gesetzt wird sie unmittelbar vor dem nächsten Zeichnen.
   let room = [1, 1];
@@ -240,10 +242,11 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
       return c;
     },
     own: () => mine,
-    setView(n) {
-      if (disposed || !(n >= 1) || n === view) return;
+    setView(n, far = n) {
+      if (disposed || !(n >= 1) || !(far >= 1)) return;
+      if (far !== haze) { haze = far; renderer.setFog((haze + 1) * CHUNK); }
+      if (n === view) return;
       view = Math.floor(n);
-      renderer.setFog((view + 1) * CHUNK);
       if (centre) retarget(centre);
     },
     preload(points) {
@@ -279,7 +282,7 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
       if (disposed) return;
       for (const pos of chunks || []) if (shown.has(key(pos))) submit(pos);
     },
-    stats: () => ({ ...renderer.stats(), mode: renderer.mode(), shown: shown.size, queued: queue.length, view }),
+    stats: () => ({ ...renderer.stats(), mode: renderer.mode(), shown: shown.size, queued: queue.length, view, haze }),
     dispose() {
       if (disposed) return;
       disposed = true;

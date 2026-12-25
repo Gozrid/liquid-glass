@@ -71,6 +71,74 @@ try {
   t.check('D8: das Handy startet mit vier Teilstücken, der Computer mit sechs', device.coarse && device.side < 600 && first.B.view === 4 && first.A.view === 6, J({ device, first }));
   t.check('D8: das Handy hält deutlich weniger Teilstücke', first.B.shown < first.A.shown * 0.7, `${first.B.shown} statt ${first.A.shown}`);
   await shot(B, 'handy-nah');
+
+  // Szenen mit weitem Blick (wide: true): auf dem Handy sechs Teilstücke, danach wieder vier. Je Bild mitgeschrieben: Abschnitt der Szene, Schwärze, Sichtweite, Dunst
+  const track = (p) => dbg(p, (d) => { const list = window.__weit = []; const f = () => { if (window.__weit !== list) return; const l = d.film().live, s = d.stats(); list.push([l?.phase ?? null, l?.black ?? 0, s.view, s.haze]); requestAnimationFrame(f); }; f(); return true; });
+  const trace = (p) => p.page.evaluate(() => { const l = window.__weit; window.__weit = null; return l; });
+  const view = (p) => dbg(p, (d) => { const s = d.stats(); return [s.view, s.haze]; });
+  const live = (p, fn, arg, limit = 40000) => until(p, fn, arg, limit);
+  const idle = (p) => live(p, (d) => !d.film().live && !d.film().main);
+  const runs = (p, id) => live(p, (d, id) => { const l = d.film().live; return l?.id === id && l.phase === 'spielt' && l.t > 0.3; }, id);
+  /** Spult ein Wiedersehen bis zu einem Abschnitt vor (null: bis zum Ende), wie jemand, der immer weitertippt. */
+  const forward = async (p, beat) => { for (const end = Date.now() + 120000; Date.now() < end; await sleep(60)) if (await dbg(p, (d, b) => { const l = d.film().live; if (!l || (b !== null && l.beat >= b)) return true; d.player.next(); return false; }, beat)) return true; return false; };
+  /** Wechsel der Sichtweite im Protokoll: [Schwärze dabei, vorher, nachher] */
+  const turns = (list) => list.flatMap((x, i) => (i && (x[2] !== list[i - 1][2] || x[3] !== list[i - 1][3]) ? [[x[1], list[i - 1].slice(2), x.slice(2)]] : []));
+  const FAR = [6, 6], NEAR = [4, 4], same = (a, b) => J(a) === J(b), wide = metrics.d8.szenen = {};
+
+  await track(B);
+  await dbg(B, (d) => d.viewScene('finale.tal'));
+  await runs(B, 'finale.tal');
+  wide.start = await view(B);
+  await forward(B, 12);
+  await live(B, (d) => d.film().live?.t > 4);
+  await shot(B, 'handy-das-tal-leuchtet');
+  await dbg(B, (d) => d.player.skip());
+  await idle(B);
+  wide.springen = turns(await trace(B));
+  t.check('D8: „Das Tal leuchtet“ zeigt auf dem Handy sechs Teilstücke', same(wide.start, FAR), J(wide.start));
+  t.check('D8: gewechselt wird hinter der Blende, nach dem Überspringen gilt der Gerätewert', wide.springen.length >= 2 && wide.springen.every((x) => x[0] >= 0.99) && same(wide.springen[0][1], NEAR) && same(wide.springen.at(-1)[2], NEAR), J(wide.springen));
+
+  await dbg(B, (d) => d.viewScene('finale.ballonfahrt'));
+  await runs(B, 'finale.ballonfahrt');
+  wide.stop = [await view(B)];
+  await dbg(B, (d) => d.player.stop());
+  await sleep(200);
+  wide.stop.push(await view(B));
+  t.check('D8: auch ein Abbruch bringt den Gerätewert zurück', same(wide.stop, [FAR, NEAR]), J(wide.stop));
+
+  await track(B);
+  await dbg(B, (d) => d.viewScene('prolog.absturz'));
+  await forward(B, null);
+  await idle(B);
+  await sleep(200);
+  const soft = (await trace(B)).filter((x) => x[0] === 'zurueck').map((x) => x[3]);
+  wide.weich = { bilder: soft.length, sprung: Math.max(...soft.slice(1).map((v, i) => Math.abs(v - soft[i]))), danach: await view(B) };
+  t.check('D8: endet die Szene weich, gleitet der Dunst zurück', soft.length > 5 && soft.every((v, i) => !i || v <= soft[i - 1]) && wide.weich.sprung < 1 && same(wide.weich.danach, NEAR), J(wide.weich));
+
+  const together = async () => { await dbg(A, (d) => d.startScene('finale.ballonfahrt')); await Promise.all([runs(A, 'finale.ballonfahrt'), runs(B, 'finale.ballonfahrt')]); return view(B); };
+  const skipBoth = async () => { for (const p of [A, B]) await p.page.locator(`${WIN} .glim-scene [data-act="skip"]`).click(); await Promise.all([idle(A), idle(B)]); return view(B); };
+  wide.gemeinsam = [await together()];
+  await ses(B, (s) => s.play.view(5));
+  wide.gemeinsam.push(await view(B));
+  await ses(B, (s) => s.play.view(4));
+  wide.gemeinsam.push(await skipBoth());
+  t.check('D8: gemeinsame Szene, von beiden übersprungen: weit, danach der Gerätewert, auch wenn er währenddessen gestellt wird', same(wide.gemeinsam, [FAR, FAR, NEAR]), J(wide.gemeinsam));
+
+  // Verbindung reißt in der Szene ab, B kommt zurück: Die Szene setzt weit fort und endet mit dem Gerätewert
+  wide.abbruch = [await together()];
+  await ses(A, (s) => s.net.peer.close());
+  if (!(await Promise.all([stateIs(A, 'paused', 30000), stateIs(B, 'paused', 30000)])).every(Boolean)) throw new Error('Die Partie hält nach dem Abbruch nicht an');
+  await B.page.locator(`${WIN} .glim-panel [data-act="menu"]`).click();
+  await A.page.locator(`${WIN} .glim-panel [data-act="again"]`).click();
+  await pair(A, B);
+  await track(B);
+  await runs(B, 'finale.ballonfahrt');
+  wide.abbruch.push(await view(B), await skipBoth());
+  wide.abbruch.push((await trace(B))[0].slice(2));
+  t.check('D8: nach einem Verbindungsabbruch in der Szene gilt der Gerätewert, die fortgesetzte Szene ist wieder weit', same(wide.abbruch, [FAR, FAR, NEAR, NEAR]), J(wide.abbruch));
+  t.check('D8: der gemerkte Wert ändert sich durch Szenen nicht', await B.page.evaluate(() => localStorage.getItem('glimmer.view')) === '4' && await ses(B, (s) => s.play.view()) === 4 && same(await view(A), FAR));
+  await loaded(B);
+
   await menu(B);
   t.check('D8: das Spielmenü nennt die Sichtweite', await button(B).textContent() === 'Sichtweite: nah', await button(B).textContent());
   await shot(B, 'handy-menue');

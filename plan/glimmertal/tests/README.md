@@ -123,7 +123,7 @@ GLIMMER_URL=http://127.0.0.1:8000 node plan/glimmertal/tests/browser/k16-bild.mj
 GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k16-partie.mjs  # zwei Profile
 ```
 
-`k16-bild` misst am Fenster das Flackern beim Ziehen und auf der Prüfseite Dunst, Unterwasserbild, stillen Worker, Figuren und Sichtweite. `K16_APP=<Wurzel>` lädt eine andere Fassung der App für den Vergleich vorher und nachher. `k16-partie` spielt zu zweit, B als nachgestelltes Handy: Sichtweite im Spielmenü und nach dem Neustart, Grafikverlust mit Rückkehr, Tafel, Hintergrund und Neuladen. Die Bildrate auf echten Geräten misst beides nicht.
+`k16-bild` misst am Fenster das Flackern beim Ziehen und auf der Prüfseite Dunst, Unterwasserbild, stillen Worker, Figuren und Sichtweite. `K16_APP=<Wurzel>` lädt eine andere Fassung der App für den Vergleich vorher und nachher. `k16-partie` spielt zu zweit, B als nachgestelltes Handy: Sichtweite im Spielmenü und nach dem Neustart, weite Sicht in Szenen samt Rückkehr zum Gerätewert, Grafikverlust mit Rückkehr, Tafel, Hintergrund und Neuladen. Die Bildrate auf echten Geräten misst beides nicht.
 
 ## Cutscenes
 

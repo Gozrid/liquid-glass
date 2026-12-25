@@ -143,6 +143,7 @@ const VIEW_KEY = 'glimmer.view';        // Sichtweite, je Gerät gemerkt
 const VIEWS = Object.freeze([4, 5, 6]);
 /** Vorgabe ohne eigene Wahl: Handys (grober Zeiger, kurze Bildschirmseite) vier Teilstücke, alles andere sechs. */
 const viewOf = (saved) => (VIEWS.includes(saved) ? saved : coarse.matches && Math.min(screen.width, screen.height) < 600 ? 4 : 6);
+const SCENE_VIEW = 6;                   // Szenen mit weitem Blick (wide: true) zeigen für ihre Dauer mindestens so weit
 const SCENES_KEY = 'glimmer.scenes';    // 'aus' bei der Gastgeberin: Szenen beginnen nicht von selbst (Prüfungen des übrigen Spiels)
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
@@ -230,6 +231,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let sightRange = viewOf(prefs.get(VIEW_KEY, null));
   const stage = createStage({ root, blocks, world, view: sightRange, converge: true, dataset: { view: 'play', role }, onContext });
   const { el, camera } = stage;
+  /** Sichtweite des Geräts, in einer Szene mit weitem Blick deren. Je Bild aus dem Stand der Szene: Wie sie auch endet, danach gilt wieder das Gerät. */
+  const applyView = () => {
+    const k = player.wide(), far = Math.max(sightRange, SCENE_VIEW);
+    if (k === null) stage.setView(sightRange); else stage.setView(far, lerp(sightRange, far, k));
+  };
   const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n), onWake: () => wakeUp(), onJournal: hasStory ? () => openJournal() : null,
     onFreeform: (e) => onFreeform(e), onHome: () => wakeHome() });
 
@@ -1338,6 +1344,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
     const film = player.frame(dt, { running });                // Szene: Bild der Zeitleiste statt des Spiels
     const scene = film?.state ?? null;
+    applyView();
     const view = stage.look(pose, dt, film?.camera ?? null);
     // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
     // füllt der Kopf ein Drittel des Bilds (Lichtprobe 1I, Standplatz vor der Haustür)
@@ -1592,7 +1599,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     view(next) {
       if (VIEWS.includes(next) && !disposed) {
         sightRange = next;
-        stage.setView(next);
+        applyView();
         prefs.set(VIEW_KEY, next);
       }
       return sightRange;
