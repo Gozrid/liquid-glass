@@ -34,15 +34,15 @@ export async function profile(browser, tag, format, extra = []) {
   return p;
 }
 /** Beide im Startmenü: Die Gastgeberin lädt die Prüfwelt und öffnet sie, die andere tritt bei. */
-export async function play(host, guest, world) {
+export async function play(host, guest, world, router = null) {
   await node(host, '[data-field="world-file"]').setInputFiles({ name: 'szene.world', mimeType: 'application/json', buffer: Buffer.from(encodeWorld(world)) });
   await host.page.locator(`${WIN} .glim-world[data-world="${world.worldId}"]`).waitFor();
-  return enter(host, guest, world.worldId);
+  return enter(host, guest, world.worldId, router);
 }
-export async function enter(host, guest, worldId) {
+export async function enter(host, guest, worldId, router = null) {
   await openSaved(host, worldId);
   await guest.page.locator(way('join')).click();
-  const result = await connect(host, guest);
+  const result = await connect(host, guest, router);
   if (!result.ok) throw new Error('Die Profile spielen nicht gemeinsam');
   return result;
 }
