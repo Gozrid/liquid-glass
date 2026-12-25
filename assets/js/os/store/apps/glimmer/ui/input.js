@@ -108,6 +108,12 @@ style('glimmer-input', `
 .glim-touch-btn.small svg { width: 24px; height: 24px; }
 .glim-touch-btn.mid { width: var(--ts); height: var(--ts); font-size: 11px; letter-spacing: 0; font-weight: 650; gap: 1px; border-width: 1.5px; }
 .glim-touch-btn.mid svg { width: calc(var(--ts) * .4); height: calc(var(--ts) * .4); }
+/* Handy quer trotz Hinweis: Für Namen fehlt die Höhe, dort steht nur das Zeichen (der Name bleibt im aria-label) */
+@container (max-height: 420px) {
+  .glim-touch-btn { --ts: 54px; }
+  .glim-touch-btn.mid { font-size: 0; }
+  .glim-touch-btn.mid svg { width: 26px; height: 26px; }
+}
 .glim-touch-btn[data-act="menu"] { right: calc(12px + var(--sr)); }
 .glim-touch-btn[data-act="camera"] { right: calc(66px + var(--sr)); }
 .glim-touch[data-mode="play"] .glim-touch-btn[data-act="camera"] { right: calc(var(--R) + var(--tb) * 2.32 + 14px); bottom: calc(var(--B) + (var(--tb) - var(--ts)) / 2); }

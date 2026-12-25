@@ -190,6 +190,13 @@ await part('partie', async () => {
   await size(B, 390, 844);
   layers.push(await free());
   t.check('B15 · Tafel und „Das Bild ist weg“ zugleich: Darunter bleibt alles gesperrt, am Ende ist alles wieder bedienbar', J(layers) === J(['10110', '11110', '01101', '10110', '00000']), J(layers));
+  // „Trotzdem weiter“ quer: nur Zeichen, die Namen bleiben für Vorlesehilfen
+  await size(B, 844, 390);
+  await B.page.locator(`${TURN} [data-act="sideways"]`).tap();
+  await sleep(200);
+  const signs = await B.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-touch-btn.mid`)].map((b) => ({ name: b.getAttribute('aria-label'), text: b.lastElementChild.getBoundingClientRect().width, zeichen: b.querySelector('svg').getBoundingClientRect().width, breit: b.offsetWidth })), WIN);
+  t.check('B23 · Handy quer: Kleine Flächen zeigen nur das Zeichen, der Name steht im aria-label', signs.length >= 7 && signs.every((x) => x.name && x.text === 0 && x.zeichen >= 20 && x.breit >= 44), J(signs));
+  await shot(B, 'b23-handy-quer');
   await size(B, 820, 1180);
   await shot(B, 'b23-ipad-hochkant');
   await size(B, 1180, 820);
