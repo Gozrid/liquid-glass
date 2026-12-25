@@ -130,6 +130,7 @@ try {
   await click('ask-save');
   await page.waitForFunction((s) => document.querySelector(`${s} .glim-ed-msg`)?.dataset.kind === 'error', ED);
   t.check('Sichern scheitert: Der Baumeister bleibt offen und meldet es', await stateIs(p, 'builder') && await ed((d) => d.dirty()) && await block() === PLANK, await page.textContent(`${ED} .glim-ed-msg`));
+  await page.waitForFunction((s) => getComputedStyle(document.querySelector(`${s} .glim-ed-msg`)).opacity === '1', ED);
   await p.shot(path.join(run.dir, '02-sichern-scheitert.png'));
   await click('test');
   await click('ask-save');
