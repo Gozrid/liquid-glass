@@ -73,7 +73,7 @@ style('glimmer-start', `
 .glim-keep { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-left: 4px solid #f3c76b; }
 .glim-keep p, .glim-keep ol, .glim-keep h3 { flex: 1 1 100%; margin: 0; font-size: 14px; line-height: 1.45; }
 .glim-keep h3 { font-size: 15px; }
-.glim-keep ol { display: grid; gap: 6px; padding-left: 22px; }
+.glim-keep ol { display: grid; gap: 6px; padding-left: 22px; list-style: decimal; }
 .glim-new { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; }
 .glim-new input { flex: 1 1 100%; width: 0; min-height: 44px; padding: 6px 12px; }
 .glim-new-day { flex: 1 1 100%; display: grid; gap: 6px; margin: 2px 0 4px; padding: 0; border: 0; min-width: 0; }
