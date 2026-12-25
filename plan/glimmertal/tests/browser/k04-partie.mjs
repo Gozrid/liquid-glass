@@ -1,13 +1,13 @@
 // k04-partie.mjs — Glimmertal, Korrekturen B11, B2, B20 und B5 in einer echten Partie zu zweit (Computer und Tablet).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8104 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k04-partie.mjs [b2] [gegenprobe] [b20] [b5] [szene]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8104 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k04-partie.mjs [b2] [gegenprobe] [b20] [b5] [sichern] [szene] [abspann]
 //
 // Ohne Angabe laufen alle Teile. „gegenprobe“ spielt B2 noch einmal ohne Angleichen (k04-hilfen.mjs) und zeigt die verlorenen Klicks.
 // B2 misst wie das Review vom 22.12.2026 (bedienung/skripte/05-karte.mjs und 08-tafeln.mjs): je 20 Klicks mit 40, 80, 150 und 250 ms.
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, PLAN, WHERE, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
-import { WIN, connect, dbg, loaded, newWorld, stateIs, until, way } from './1i-licht-mess.mjs';
+import { WIN, connect, dbg, loaded, newWorld, ses, stateIs, until, way } from './1i-licht-mess.mjs';
 import { withoutPatch } from './k04-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
 import { sceneWorld } from '../szenen/welt.mjs';
@@ -272,7 +272,7 @@ if (on('b20') || on('b5')) await part('B20 und B5', [], async (A, B) => {
   t.check('B5 · Tablet: „Weiter“ schließt, beide spielen', !(await menuOpen(B)) && await stateIs(A, 'playing', 1000) && await stateIs(B, 'playing', 1000));
 });
 
-// ---------- B5 und B20 mit Szenen ----------
+// ---------- B5 beim gemeinsamen Sichern ----------
 /** Wo der Fokus liegt: menu:<Knopf>, szene, szene:<Knopf>, spiel oder das Element. */
 const focusAt = (p) => p.page.evaluate((w) => {
   const e = document.activeElement, id = e?.dataset?.act ?? e?.dataset?.answer ?? e?.tagName, root = document.querySelector(w);
@@ -280,6 +280,97 @@ const focusAt = (p) => p.page.evaluate((w) => {
   const scene = root.querySelector('.glim-scene');
   return e === scene ? 'szene' : scene?.contains(e) ? `szene:${id}` : e?.matches?.('.glim-play canvas') ? 'spiel' : String(id);
 }, WIN);
+/** Läuft die Figur auf W, S, A oder D? */
+const walks = async (p) => {
+  const from = (await dbg(p, (d) => d.me())).pos;
+  for (const code of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) { await p.page.keyboard.down(code); await sleep(500); await p.page.keyboard.up(code); const to = (await dbg(p, (d) => d.me())).pos; if (Math.hypot(to[0] - from[0], to[2] - from[2]) > 0.2) return true; }
+  return false;
+};
+/** Der Speicher von p antwortet erst nach ms: So lange dauert das Sichern. 0 stellt ihn zurück. */
+const slow = (p, ms) => ses(p, (s, ms) => { const st = s.net.store, put = st.__put ??= st.put; st.put = ms ? async (cp) => (await Promise.all([put.call(st, cp), new Promise((r) => setTimeout(r, ms))]))[0] : put; }, ms);
+/** Seite verdecken oder wieder zeigen (wie k02.mjs, ohne die Bildschleife). */
+const hide = (p, on) => p.page.evaluate((on) => {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (on ? 'hidden' : 'visible') });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, on);
+if (on('sichern')) await part('Sichern', [], async (A, B) => {
+  const act = (id) => `${WIN} ${MENU} [data-act="${id}"]`;
+  const saved = (p) => p.page.waitForFunction((w) => /Auf beiden Geräten gesichert/.test(document.querySelector(`${w} .glim-hud-status`)?.textContent ?? ''), WIN, { timeout: 8000 }).then(() => true, () => false);
+  const onlyMenu = async () => await menuOpen(A) && await A.page.locator(act('resume')).count() === 1;
+  /** B sichert über ihr Spielmenü, A hat das Menü schon offen. */
+  const ask = async (ms) => {
+    await A.page.locator(`${WIN} .glim-play canvas`).first().focus();
+    await slow(B, ms);
+    await key(A, 'Escape');
+    await key(A, 'ArrowDown');
+    if (!(await onlyMenu())) throw new Error('Menü geht nicht auf');
+    await key(B, 'Escape');
+    await B.page.click(act('save'));
+    if (!await stateIs(A, 'saving', 3000)) throw new Error('Sichern beginnt nicht');
+  };
+  await ask(8500);
+  t.check('B5 · Die andere sichert: Das Menü der Gastgeberin bleibt offen, der Fokus auf seinem Knopf', await onlyMenu() && await focusAt(A) === 'menu:save', await focusAt(A));
+  await shot(A, 'sichern-menue-offen');
+  const quiet = await calmState(A), away = await tabs(A, MENU);
+  for (const code of ['KeyQ', 'KeyE', 'Digit3', 'KeyW']) await key(A, code);
+  t.check('B5 · Während des Sicherns bleibt Tab im Menü, dahinter ändert sich nichts', !away && await calmState(A) === quiet && await onlyMenu(), `${away}-mal außerhalb`);
+  const loud = await A.page.textContent(act('sound'));
+  await A.page.click(act('sound'));
+  t.check('B5 · Während des Sicherns stellt sich die Lautstärke um, das Menü bleibt offen', await onlyMenu() && await A.page.textContent(act('sound')) !== loud);
+  await key(A, 'Escape');
+  const shut = !(await menuOpen(A)), focus = await focusAt(A);
+  await key(A, 'Escape');
+  await sleep(300);
+  t.check('B5 · Während des Sicherns schließt und öffnet Esc das Menü, der Fokus lag dazwischen auf der Spielfläche', shut && focus === 'spiel' && await onlyMenu() && await stateIs(A, 'saving', 100), J({ shut, focus }));
+  t.check('B5 · Das Sichern gelingt, das Menü ist danach noch offen', await saved(A) && await stateIs(A, 'playing', 2000) && await onlyMenu());
+  await key(A, 'Escape');
+  t.check('B5 · Danach schließt Esc das Menü, und die Figur läuft', !(await menuOpen(A)) && await focusAt(A) === 'spiel' && await walks(A));
+
+  // Kurze Pause: Während des Sicherns verdeckt die andere ihre Seite
+  await ask(2500);
+  await hide(B, true);
+  await sleep(300);
+  const during = await onlyMenu();
+  const paused = await stateIs(A, 'paused', 8000);
+  t.check('B5 · Folgt auf das Sichern eine Pause, geht das Menü zu, nur die Pausentafel steht da', during && paused && await A.page.locator(`${WIN} ${MENU}`).count() === 1 && await A.page.locator(act('resume')).count() === 0 && await A.page.locator(act('again')).count() === 1, J({ during, paused }));
+  await hide(B, false);
+  const goes = await stateIs(A, 'playing', 5000) && await stateIs(B, 'playing', 5000), clear = !(await menuOpen(A)), runs = await walks(A);
+  await key(A, 'Escape');
+  t.check('B5 · Nach der Pause geht es ohne Menü weiter, die Figur läuft, Esc öffnet das Menü', goes && clear && runs && await onlyMenu(), J({ goes, clear, runs }));
+  await sleep(300);
+  await key(A, 'Escape');
+
+  // Die andere verlässt das Spiel während des Sicherns
+  await ask(4000);
+  await sleep(400);                                            // zwei Esc binnen 400 ms gelten als eine Betätigung (ui/input.js)
+  await key(B, 'Escape');
+  await B.page.click(act('menu'));
+  const ended = await stateIs(A, 'paused', 8000);
+  t.check('B5 · Endet die Verbindung beim Sichern, geht das Menü zu, nur die Tafel zum Ende steht da', ended && await A.page.locator(`${WIN} ${MENU}`).count() === 1 && await A.page.locator(act('resume')).count() === 0 && await A.page.locator(act('again')).count() === 1);
+  await stateIs(B, 'menu');
+  await A.page.click(act('again'));
+  await B.page.click(way('join'));
+  const again = (await connect(A, B)).ok, free = !(await menuOpen(A)), moves = await walks(A);
+  await key(A, 'Escape');
+  t.check('B5 · Nach dem neuen Verbinden läuft die Figur, Esc öffnet das Menü', again && free && moves && await onlyMenu(), J({ again, free, moves }));
+  await sleep(300);
+  await key(A, 'Escape');
+
+  // Die Gastgeberin geht selbst, über das Menü und während des Sicherns
+  await ask(4000);
+  await A.page.click(act('menu'));
+  t.check('B5 · „Zum Startmenü“ während des Sicherns führt ins Startmenü, kein Spielmenü bleibt', await stateIs(A, 'menu', 5000) && !(await menuOpen(A)));
+  await stateIs(B, 'paused', 8000);
+  await B.page.click(act('menu'));
+  await stateIs(B, 'menu');
+  await A.page.locator(`${WIN} .glim-world [data-act="open-world"]`).first().click();
+  await B.page.click(way('join'));
+  const fresh = (await connect(A, B)).ok, walked = await walks(A);
+  await key(A, 'Escape');
+  t.check('B5 · In der wieder geöffneten Welt läuft die Figur, Esc öffnet das Menü', fresh && walked && await onlyMenu(), J({ fresh, walked }));
+});
+
+// ---------- B5 und B20 mit Szenen ----------
 const filmOf = (p) => H.film(p).then(({ live, main }) => ({ id: live?.id, beat: live?.beat, full: live?.full, mine: live?.mine, skip: main?.skip ?? [], next: main?.next ?? [] }));
 const actorOf = (p) => dbg(p, (d) => d.actorId);
 async function scenePair() {
@@ -297,11 +388,6 @@ if (on('szene')) await part('Szenen', [], async (A, B) => {
   const beat = async (b) => { if (!(await H.both(pair, (p) => until(p, (d, b) => { const l = d.film().live; return l?.phase === 'spielt' && l.beat === b && l.t > 0.3; }, b, 30000))).every(Boolean)) throw new Error(`Abschnitt ${b} fehlt`); };
   const end = async () => { for (const p of pair) if (!(await filmOf(p)).skip.includes(await actorOf(p))) await key(p, 'KeyX'); return (await H.both(pair, (p) => H.over(p))).every(Boolean); };
   const openMenu = async (p) => { await key(p, 'Escape'); if (!(await menuOpen(p))) throw new Error('Menü geht nicht auf'); await sleep(250); };
-  const walks = async (p) => {
-    const from = (await dbg(p, (d) => d.me())).pos;
-    for (const code of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) { await p.page.keyboard.down(code); await sleep(500); await p.page.keyboard.up(code); const to = (await dbg(p, (d) => d.me())).pos; if (Math.hypot(to[0] - from[0], to[2] - from[2]) > 0.2) return true; }
-    return false;
-  };
 
   // Vergleich: dieselbe Szene ohne Menü
   await H.both(pair, (p) => p.page.locator(`${WIN} .glim-play canvas`).first().focus());
@@ -309,6 +395,16 @@ if (on('szene')) await part('Szenen', [], async (A, B) => {
   const plain = await H.both(pair, focusAt);
   await beat(1);
   t.check('Szene ohne Menü: Der Fokus liegt auf der Szene', plain.every((f) => f === 'szene') && await end(), J(plain));
+  const after = await H.both(pair, focusAt);
+  t.check('Szene ohne Menü: Danach liegt der Fokus auf der Spielfläche, die Figur läuft', after.every((f) => f === 'spiel') && await walks(A) && await walks(B), J(after));
+  // Vorher lag der Fokus auf der Seite, und beendet wird mit dem Knopf statt mit der Taste
+  await H.both(pair, (p) => p.page.evaluate(() => document.activeElement.blur()));
+  await start('probe.fern');
+  await beat(1);
+  await H.both(pair, (p) => H.skip(p));
+  await H.both(pair, (p) => H.over(p));
+  const clicked = await H.both(pair, focusAt);
+  t.check('Szene ohne Menü, über den Knopf beendet: Der Fokus liegt auf der Spielfläche', clicked.every((f) => f === 'spiel'), J(clicked));
 
   for (const mode of ['Fenster', 'Vollbild']) for (const [p, o, who] of [[A, B, 'Gastgeberin'], [B, A, 'Gast']]) {
     const tag = `B5 · ${mode} · ${who}`;
@@ -377,6 +473,33 @@ if (on('szene')) await part('Szenen', [], async (A, B) => {
   await H.both(pair, (p) => key(p, 'Space'));
   t.check('B5 · Danach lässt sich die Entscheidung mit der Leertaste treffen', !!await until(B, (d) => d.records().story.altwald?.done?.includes('waechter'), null, 8000));
 }, scenePair);
+
+// ---------- B5 · Abspann ----------
+if (on('abspann')) await part('Abspann', [], async (A, B) => {
+  const open = `${WIN} [data-view="credits"][data-open="true"]`;
+  if (!(await H.both([A, B], (p) => H.plays(p, 'finale.tal'))).every(Boolean)) throw new Error('finale.tal beginnt nicht');
+  await key(A, 'KeyX');
+  await key(A, 'Escape');
+  const before = await menuOpen(A);
+  await key(B, 'KeyX');
+  const shown = await A.page.locator(open).waitFor({ timeout: 30000 }).then(() => true, () => false);
+  await sleep(300);
+  const inside = await A.page.evaluate((sel) => !!document.querySelector(sel)?.contains(document.activeElement), open);
+  t.check('B5 · Beginnt der Abspann über dem offenen Menü, geht das Menü zu, der Fokus liegt im Abspann', before && shown && inside && !(await menuOpen(A)), J({ before, shown, inside }));
+  await shot(A, 'abspann-nach-menue');
+  await H.over(A);
+  await key(A, 'Escape');
+  await A.page.locator(open).waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+  t.check('B5 · Nach dem Abspann steht kein Menü da, die Figur läuft', !(await A.page.locator(open).count()) && !(await menuOpen(A)) && await walks(A));
+  await sleep(400);
+  await key(A, 'Escape');
+  t.check('B5 · Danach öffnet Esc das Menü wieder', await menuOpen(A));
+}, async () => {
+  const { SCENES, allScenes } = await import(mod('glimmer/scene/list.js'));
+  const pair = [await H.profile(browser, 'A', 'computer'), await H.profile(browser, 'B', 'computer')];
+  await H.play(...pair, sceneWorld(SCENES.find((s) => s.id === 'finale.tal'), { scenes: allScenes() }));
+  return pair;
+});
 
 const failed = t.done(logs);
 if (measured.length) fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${JSON.stringify({ browser: browser.version(), node: process.version, klicks: measured }, null, 1)}\n`);
