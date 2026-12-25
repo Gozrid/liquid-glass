@@ -198,6 +198,40 @@ try {
   await back(A);
   t.check('D9: kommt das Bild doch zurück, schließt sich die Tafel', await A.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 }).then(() => true, () => false) && (await picture(A)).spread > 10);
 
+  // Zusammen mit dem Spielmenü und den Flächen der Partie (k04): Das Menü geht zu, Tab, Pfeile und Bewegung erreichen nichts darunter,
+  // auch nicht, wenn das Tagebuch offen ist oder unter der Tafel eine Szene beginnt
+  const under = metrics.d9.darunter = {};
+  const press = async (...keys) => { const seen = []; for (const k of keys) { await A.page.keyboard.press(k); seen.push(await focus(A)); } return seen; };
+  const spot = () => dbg(A, (d) => [...d.me().pos]);
+  await menu(A);
+  under.menue = [await lose(A) && await appears(A, 8000) !== null, (await panels(A)).map((x) => x[0]), await focus(A)];
+  const stood = await spot();
+  under.tasten = await press('Tab', 'Tab', 'ArrowDown');
+  await A.page.keyboard.down('KeyW'); await sleep(700); await A.page.keyboard.up('KeyW');
+  under.weg = Math.hypot(...(await spot()).map((v, i) => v - stood[i]));
+  await back(A);
+  await A.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 });
+  under.zu = [await panels(A), await focus(A)];
+  await loaded(A);
+  t.check('D9 und B2: Geht das Bild bei offenem Spielmenü verloren, weicht es der Tafel. Tab bleibt auf ihr, die Figur steht', same(under.menue, [true, ['Das Bild ist weg'], 'tafel']) && under.tasten.every((x) => x === 'tafel:reload') && under.weg < 0.05 && same(under.zu, [[], 'spiel']), J(under));
+
+  const BOOK = `${WIN} .glim-journal[data-open="true"]`;
+  await A.page.keyboard.press('KeyJ');
+  await A.page.waitForSelector(BOOK, { timeout: 5000 });
+  await lose(A);
+  await appears(A, 8000);
+  under.tagebuch = [...await press('Tab', 'ArrowRight', 'Escape'), await A.page.locator(BOOK).count() === 1];
+  await dbg(A, (d) => d.viewScene('finale.tal'));
+  await until(A, (d) => !!d.film().live, null, 5000);
+  await sleep(200);
+  under.szene = [...await press('Tab', 'Escape'), await dbg(A, (d) => !!d.film().live)];
+  await dbg(A, (d) => d.player.stop());
+  await back(A);
+  await A.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 });
+  await loaded(A);
+  if (await A.page.locator(BOOK).count()) await A.page.locator(`${BOOK} [data-act="close"]`).first().click();
+  t.check('D9 und B2: Über Tagebuch und Szene behält die Tafel die Tasten', same(under.tagebuch, ['tafel:reload', 'tafel:reload', 'tafel:reload', true]) && same(under.szene, ['tafel:reload', 'tafel:reload', true]), J(under));
+
   // Zusammen mit der Pause aus N2: Die andere ist gerade nicht am Spiel. Erst Tafel, dann Pause darunter
   const DARK = 'Das Bild ist weg', REST = 'Kurze Pause', both = metrics.d9.pause = {};
   await lose(A);

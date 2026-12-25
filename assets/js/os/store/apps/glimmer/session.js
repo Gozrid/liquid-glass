@@ -332,12 +332,13 @@ export function createSession({ win, root, args = {} }) {
   }
   /** Solange die Tafel offen ist, bleibt darunter nichts bedienbar: Ein verdeckter Knopf bekäme sonst den Fokus, ohne dass es jemand sieht. */
   function cover(on) {
-    for (const el of over.children) if (!el.classList.contains('graphics')) el.inert = on;
+    for (const el of [stage, ...over.children]) if (!el.classList.contains('graphics')) el.inert = on;
     if (on) over.querySelector('.graphics .glim-panel-box')?.focus({ preventScroll: true });
   }
   function showDark(d) {
     if (d.off) return;
     clearInterval(d.timer);
+    closeGameMenu?.();
     const back = document.activeElement;
     const off = panel(over, {
       title: 'Das Bild ist weg',
@@ -349,8 +350,12 @@ export function createSession({ win, root, args = {} }) {
         location.reload();
       } }],
     });
-    over.lastElementChild.classList.add('graphics');
+    const el = over.lastElementChild;
+    el.classList.add('graphics');
+    // Alle Tasten gehören der Tafel, auch wenn darunter Tagebuch, Inventar oder Szene offen sind oder erst noch aufgehen
+    const release = panelKeys(el, (e) => (e.key === 'Tab' ? trapTab(el, e) : e.key === 'Escape' || arrowFocus(el, e.key)), { top: true });
     d.off = () => {
+      release();
       off();
       cover(false);
       const under = over.querySelector('.glim-panel-box');              // Pause, die unter der Tafel dazukam
@@ -760,7 +765,7 @@ export function createSession({ win, root, args = {} }) {
         send: (channel, message) => (n === net && n.peer ? n.peer.send(channel, message) : false),
         onGap: () => { if (n === net && n.play && (state === 'playing' || held())) pause('gap'); },
         onMenu: () => { if (n === net && inPlay()) gameMenu(); },
-        blocked: () => !!closeGameMenu,
+        blocked: () => !!closeGameMenu || !!dark?.off,
         onScene: () => { if (n === net) closeGameMenu?.(); },       // eine Szene oder der Abspann beginnt: das Menü geht zu wie jede Tafel
         onDelta: (delta) => journal(n, delta),
         onContext: (what) => { if (n === net) graphics(what); },
