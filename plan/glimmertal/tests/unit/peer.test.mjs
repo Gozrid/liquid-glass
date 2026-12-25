@@ -1,4 +1,4 @@
-// Verbindungsaufbau ohne Browser (Korrekturen N1, N9, N6):  node --test plan/glimmertal/tests/unit/peer.test.mjs
+// Verbindungsaufbau und Aussetzer ohne Browser (Korrekturen N1, N9, N6, N4):  node --test plan/glimmertal/tests/unit/peer.test.mjs
 // Eine nachgestellte RTCPeerConnection zeigt, was createPeer dem Browser anbietet und wann ein Versuch endet.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,7 +28,7 @@ const invite = () => encodeCode({ kind: 'invite', id: 'abcd1234', sdp: sdp('host
 async function until(fn, what, ms = 3000) { const end = Date.now() + ms; while (!fn()) { if (Date.now() > end) throw new Error(`kam nicht: ${what}`); await sleep(2); } }
 
 test('Fristen: Einladung und Antwort gelten gleich lang, der Aufbau hat 90 Sekunden', () => {
-  assert.deepEqual({ ...TIMEOUTS }, { gather: 3000, invite: 900000, wait: 900000, connect: 90000, lost: 3000, feed: 5000 });
+  assert.deepEqual({ ...TIMEOUTS }, { gather: 3000, invite: 900000, wait: 900000, connect: 90000, lost: 120000, feed: 5000 });
 });
 
 test('Nachschub beim Gast: jede Runde neue Kennung und Priorität, „failed“ beendet nichts, close() schon', async () => {
@@ -89,15 +89,68 @@ test('Gast: Die Meldung sagt, was er selbst tun kann', async () => {
   assert.equal(peer.failure.message, 'Die Verbindung kam nicht zustande (Schritt: Datenkanäle öffnen). Bitte um eine neue Einladung und füge sie hier ein.');
 });
 
-test('offene Verbindung: „failed“ beendet sie weiterhin', async () => {
+/** Ein verbundener Gast → { peer, pc, states }, states nennt bei 'closed' auch den Grund. */
+async function joined(timeouts) {
   const states = [];
-  const peer = createPeer({ onState: (s) => states.push(s) });
+  const peer = createPeer({ timeouts, onState: (s, i) => states.push(i?.reason ? `${s}:${i.reason}` : s) });
   await peer.join(await invite());
-  last.go('connected');
-  for (const ch of last.channels) ch.readyState = 'open';
-  last.channels[0].onopen();
-  last.go('failed');
-  assert.deepEqual(states, ['joining', 'connecting', 'open', 'closed']);
+  const pc = last;
+  pc.go('connected');
+  for (const ch of pc.channels) ch.readyState = 'open';
+  pc.channels[0].onopen();
+  return { peer, pc, states };
+}
+const OPEN = ['joining', 'connecting', 'open'];
+
+test('Aussetzer: „disconnected“ und „failed“ lassen die Verbindung offen, der Nachschub sucht weiter, „connected“ heilt sie', async () => {
+  const { peer, pc, states } = await joined({ feed: 15, lost: 200 });
+  for (const way of [['disconnected'], ['failed'], ['disconnected', 'connecting', 'failed']]) {
+    const n = pc.fed.length;
+    for (const s of way) pc.go(s);
+    await until(() => pc.fed.length > n, `Nachschub nach ${way}`);
+    assert.equal(peer.state, 'open');
+    pc.go('connected');
+  }
+  await sleep(300);                                   // länger als die Frist: „connected“ hat sie gelöscht
+  assert.deepEqual(states, OPEN);
+  peer.close();
+});
+
+test('Aussetzer: Die Frist zählt ab dem ersten Verlust, danach ist Schluss', async () => {
+  const { peer, pc, states } = await joined({ lost: 200 });
+  const t0 = Date.now();
+  pc.go('disconnected');
+  await sleep(120);
+  pc.go('failed');                                    // beginnt die Frist nicht neu
+  await until(() => peer.state === 'closed', 'Ende');
+  assert.ok(Date.now() - t0 >= 195 && Date.now() - t0 < 310, `${Date.now() - t0} ms`);
+  assert.deepEqual(states, [...OPEN, 'closed:lost']);
+});
+
+test('Aussetzer: Schließt ein Kanal oder die Verbindung selbst, ist sofort Schluss', async () => {
+  for (const end of [(pc) => pc.channels[1].onclose(), (pc) => pc.go('closed')]) {
+    const { pc, states } = await joined();
+    pc.go('disconnected');
+    end(pc);
+    assert.deepEqual(states, [...OPEN, 'closed:lost']);
+  }
+});
+
+test('Antwortcode zweimal eingefügt: Der zweite Versuch wartet mit, eine andere Antwort bekommt den passenden Grund', async () => {
+  const peer = createPeer();
+  const { id } = await decodeCode(await peer.createInvite(), { expect: 'invite' });
+  const pc = last;
+  const answer = await encodeCode({ kind: 'answer', id, sdp: sdp('guest') });
+  const both = [peer.acceptAnswer(answer), peer.acceptAnswer(answer)];
+  await until(() => peer.state === 'connecting', 'Aufbau');
+  await assert.rejects(peer.acceptAnswer(await encodeCode({ kind: 'answer', id, sdp: sdp('dritte') })), { code: 'busy', message: /Eine andere Antwort ist schon eingelöst/ });
+  assert.equal(peer.state, 'connecting');
+  pc.go('connected');
+  for (const ch of pc.channels) ch.readyState = 'open';
+  pc.channels[0].onopen();
+  await Promise.all(both);
+  await assert.rejects(peer.acceptAnswer(answer), { code: 'full' });
+  peer.close();
 });
 
 test('Weg ins Internet: gemeldet mit STUN-Dienst, ohne iceServers nie', async () => {
