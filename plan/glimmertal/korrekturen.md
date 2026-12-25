@@ -947,7 +947,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Weg in den Stollen aus dem Review zeigt mit Musik keine Bildlücke über 50 ms, die auf Tonberechnung zurückgeht (vorher zwei Lücken mit etwa 560 ms). `music.stats().bytes` bleibt nach einem Rundgang durch alle Orte und vier Jahreszeiten unter 32 MB (vorher 422 MB), `late` bleibt dabei nahe 0. Unit-Prüfung für LRU, Szenenwechsel während des Rechnens und Rückfall ohne Worker. `2t.test.mjs` und `7t.test.mjs` bleiben grün. Hörprobe der Flächen mit 24 und 48 kHz im Vergleich.
   - **Umfang:** groß · **Braucht:** D1
 
-- [ ] <a id="d3"></a>**D3 · Größenänderung und Bildschirmwechsel lassen das Bild stehen und machen es sofort wieder scharf**
+- [x] <a id="d3"></a>**D3 · Größenänderung und Bildschirmwechsel lassen das Bild stehen und machen es sofort wieder scharf** · 25.12.2026 · 34bb46bc
   - **Behebt:** [BILD-05](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-05-beim-ändern-der-fenstergröße-wird-die-welt-schwarz), [BILD-13](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-13-nach-dem-wechsel-auf-einen-bildschirm-mit-anderer-pixeldichte-bleibt-das-bild-unscharf) (mittel)
   - **Lösung:** Eine neue Größe leert die Zeichenfläche, gezeichnet wird aber erst im nächsten Bild. Deshalb blitzt die Welt schwarz auf. `size()` in `stage.js` merkt künftig nur noch Breite und Höhe. Zu Beginn von `stage.draw` vergleicht die Fläche gemerkte Breite, Höhe und `Math.min(2, window.devicePixelRatio || 1)` mit den zuletzt gesetzten Werten und ruft `renderer.resize` nur bei einer Änderung auf, unmittelbar vor dem Zeichnen im selben Bild. Weil die Pixeldichte in jedem Bild geprüft wird, ist auch der Wechsel des Bildschirms abgedeckt, ohne eigenen Lauscher. Beim Anlegen der Fläche wird die erste Größe wie heute sofort gesetzt.
   - **Dateien:** `stage.js:55` (`size`), `stage.js` (`draw`)
@@ -977,14 +977,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Unit-Prüfung: `peopleAt(t, r, 0)` gleicht `peopleAt(t, r)`, bei 0,5 liegt ein gehender Bewohner zwischen beiden Schritten, `mix` dreht von 3,1 nach −3,1 über den kurzen Weg. `3k.test.mjs` und die Prüfungen zu 6D bleiben grün. Messung bei 60 Bildern je Sekunde: Ein gehender Bewohner hat in jedem Bild eine neue Position.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="d7"></a>**D7 · Bei Regen, Gewitter und Schnee verschwindet die Ferne gleichmäßig im Dunst**
+- [x] <a id="d7"></a>**D7 · Bei Regen, Gewitter und Schnee verschwindet die Ferne gleichmäßig im Dunst** · 25.12.2026 · 2fc0f453
   - **Behebt:** [BILD-06](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-06-bei-regen-gewitter-und-schnee-wird-die-ferne-zur-strichzeichnung) (mittel)
   - **Lösung:** Der Nebel wird mit dem Licht der Fläche abgedunkelt, damit Höhlen dunkel bleiben. Das Licht enthält aber die Schattierung der Blockkanten, deshalb bleiben im Dunst dunkle Linien stehen. Die Kantenschattierung senkt den Wert bei vollem Himmel nie unter 0,52. In beiden Shadern daher `mix(0.15, 1.0, max(…))` ersetzen durch `mix(0.15, 1.0, smoothstep(0.0, 0.5, max(…)))`. Unter freiem Himmel ist der Nebel damit überall gleich hell, bei Licht 0 bleiben es 15 %.
   - **Dateien:** `render/renderer.js:201` (Blöcke), `render/renderer.js:265` (Wasser)
   - **Fertig, wenn:** Bilder bei Regen, Gewitter und Schnee vom Standplatz aus BILD-06 zeigen in der Ferne keine Kantenlinien. Die Prüfung `1i-licht.mjs` bleibt grün, Höhlen und Stollen sind so dunkel wie vorher. Halbdunkle Übergänge (Höhleneingang) werden im Bild verglichen, dort wird der Dunst etwas heller.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="d4"></a>**D4 · Unter Wasser ist alles blau verschleiert und die Oberfläche von unten zu sehen**
+- [x] <a id="d4"></a>**D4 · Unter Wasser ist alles blau verschleiert und die Oberfläche von unten zu sehen** · 25.12.2026 · 06743b01
   - **Behebt:** [BILD-04](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-04-unter-wasser-ist-kein-wasser-zu-sehen) (mittel)
   - **Lösung:** Der Renderer kennt die Wasserzellen bereits (`levels`). In `draw` prüfen, ob das Auge in einer Wasserzelle und unter deren Wasserstand liegt. Dann gilt für dieses Bild:
     - Dunst: `fogNear` 0, `fogFar` 14, `fogMax` 0,96, Farbe = `waterColor` × Himmelshelligkeit × 0,55. Das gilt auch für Figuren, Gegenstände und den Himmel, der einfarbig in der Dunstfarbe gezeichnet wird. Regen und Schnee entfallen. Die Werte sind Startwerte und werden am Bild geprüft.
@@ -995,7 +995,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Bildvergleich im Spiegelsee mit Auge 0,3 über und 0,3 unter der Oberfläche, bei Tag und Nacht: Unten ist das Bild blau, Boden in 3 Blöcken sichtbar, in 14 Blöcken nicht mehr, die Oberfläche ist von unten zu sehen. Über Wasser ist das Bild unverändert.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="d8"></a>**D8 · Handys zeichnen vier Teilstücke weit, und die Sichtweite ist im Spielmenü einstellbar**
+- [x] <a id="d8"></a>**D8 · Handys zeichnen vier Teilstücke weit, und die Sichtweite ist im Spielmenü einstellbar** · 25.12.2026 · b527f50d (Geräteprobe offen)
   - **Behebt:** [GES-09](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-09--die-kleinere-sichtweite-auf-dem-handy-wurde-beauftragt-aber-nicht-gebaut) (mittel)
   - **Lösung:** 7N hatte eine kleinere Sichtweite auf dem Handy zugesagt, gebaut ist überall 6.
     - `stage.setView(n)`: ändert `view`, ruft `retarget` für die aktuelle Mitte auf (zu ferne Teilstücke fallen weg, fehlende werden eingereiht) und setzt den Dunst über das neue `renderer.setFog((n + 1) × CHUNK)`. `fogFar` ist im Renderer dafür kein fester Wert mehr.
@@ -1008,7 +1008,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Mit nachgestelltem Handy (390 × 844, grober Zeiger) meldet `stage.stats()` nach dem Laden deutlich weniger Teilstücke als mit 6, und der Dunst verdeckt den Rand. Umschalten im Menü wirkt ohne Neuladen in beide Richtungen und bleibt nach dem Neustart erhalten. Bildrate auf einem echten Handy vorher und nachher notieren.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="d9"></a>**D9 · Nach einem Grafikverlust kommt das Bild zurück, oder das Spiel sagt, was zu tun ist**
+- [x] <a id="d9"></a>**D9 · Nach einem Grafikverlust kommt das Bild zurück, oder das Spiel sagt, was zu tun ist** · 25.12.2026 · 968c9059 (Geräteprobe offen)
   - **Behebt:** [BILD-03](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-03-nach-einem-grafikverlust-ohne-rückkehr-bleibt-das-bild-leer-ohne-hinweis-und-fotos-gehen-nicht-mehr) (mittel)
   - **Lösung:**
     - Fotos: `onLost` lehnt alle offenen Aufnahmen mit einem Fehler ab und leert die Liste. `capture()` lehnt sofort ab, solange der Kontext fehlt. `photo()` meldet dann wie heute „Das Foto ließ sich nicht sichern.“ und gibt `shooting` wieder frei.
@@ -1031,7 +1031,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Unit-Prüfung für Dachfaktor und Donnerzeitpunkt. `2t.test.mjs` prüft den Pegel von `thunder` wie bei jedem Klang. Im Spiel mit Gewitter: im Freien laut, im Haus leiser, im Stollen `loops.rain` gleich 0, und zu jedem Blitz zählt `played.thunder` um eins hoch.
   - **Umfang:** klein · **Braucht:** D1
 
-- [ ] <a id="d10"></a>**D10 · Ein einziger Zeichenaufruf für alle Figuren statt Hunderter**
+- [x] <a id="d10"></a>**D10 · Ein einziger Zeichenaufruf für alle Figuren statt Hunderter** · 25.12.2026 · bf250aa2
   - **Behebt:** [BILD-12](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-12-figuren-brauchen-im-dorf-mehr-zeichenaufrufe-als-die-ganze-welt) (niedrig)
   - **Lösung:** `each()` zeichnet jeden Quader einer Figur einzeln, im Dorf 422 Aufrufe je Bild. Für Gegenstände gibt es den schnellen Weg schon.
     - Alle deckenden Teile aller Figuren mit `packParts` in einen gemeinsamen Puffer legen und mit einem `drawInstances('actors', …)` zeichnen. Der Puffer wird wiederverwendet und nur vergrößert, nicht je Bild neu angelegt. Das Licht je Figur kommt wie bei den Gegenständen aus `rawAt`.
@@ -1044,7 +1044,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Dorfplatz aus BILD-12 braucht für Figuren weniger als 20 Zeichenaufrufe (vorher 422). Bildvergleich vorher und nachher für Spielfiguren, Bewohner, Gesten, gehaltene Gegenstände und Kleidung ohne sichtbaren Unterschied. Die Figurenvorschau (`render/figure.js`) bleibt gleich.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="d12"></a>**D12 · Antwortet der Netz-Worker nicht mehr, übernimmt der Hauptfaden**
+- [x] <a id="d12"></a>**D12 · Antwortet der Netz-Worker nicht mehr, übernimmt der Hauptfaden** · 25.12.2026 · 2db2313f
   - **Behebt:** [BILD-11](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-11-stirbt-der-netz-worker-fehlen-neue-teile-der-welt-dauerhaft) (niedrig)
   - **Lösung:** Der Wächter gilt heute nur bis zur ersten Antwort. Künftig merkt sich jeder Auftrag beim Absenden Zeit und Bildnummer. `draw` prüft einmal je 60 Bilder den ältesten offenen Auftrag: Ist er älter als 5 s und sind seitdem mindestens 60 Bilder gezeichnet, ruft es das vorhandene `fallback('Worker antwortet nicht')` auf. Es reicht offene Aufträge schon heute an den Hauptfaden weiter. Weil nur gezeichnete Bilder zählen, löst Zeit im Hintergrund nichts aus. Ein Neustart des Workers ist nicht nötig, der Hauptfaden genügt bis zum nächsten Laden.
   - **Dateien:** `render/renderer.js:568`, `render/renderer.js:597`, `render/renderer.js:847`
