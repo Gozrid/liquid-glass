@@ -108,7 +108,7 @@ export default [
       'glimmer/world/coords.js', 'glimmer/world/terrain.js', 'glimmer/world/features.js', 'glimmer/world/chunks.js', 'glimmer/world/light.js', 'glimmer/world/collision.js',
       'glimmer/sim/actions.js', 'glimmer/sim/movement.js', 'glimmer/sim/forecast.js', 'glimmer/sim/inventory.js', 'glimmer/sim/clock.js', 'glimmer/sim/building.js', 'glimmer/sim/thread.js', 'glimmer/sim/farm.js', 'glimmer/sim/story.js',
       'glimmer/sim/water.js', 'glimmer/sim/crafting.js', 'glimmer/sim/trade.js', 'glimmer/sim/village.js',
-      'glimmer/audio/context.js', 'glimmer/audio/sounds.js', 'glimmer/audio/music.js', 'glimmer/audio/speech.js', 'glimmer/audio/voice.js', 'glimmer/content/voices.js', 'glimmer/vendor/klatt-syn.js',
+      'glimmer/audio/context.js', 'glimmer/audio/tones.js', 'glimmer/audio/tone-worker.js', 'glimmer/audio/tone-render.js', 'glimmer/audio/weather.js', 'glimmer/audio/sounds.js', 'glimmer/audio/music.js', 'glimmer/audio/speech.js', 'glimmer/audio/voice.js', 'glimmer/content/voices.js', 'glimmer/vendor/klatt-syn.js',
       'glimmer/scene/format.js', 'glimmer/scene/cast.js', 'glimmer/scene/shots.js', 'glimmer/scene/timeline.js', 'glimmer/scene/setting.js', 'glimmer/scene/list.js', 'glimmer/scene/picture.js', 'glimmer/scene/player.js',
       'glimmer/sim/scenes.js', 'glimmer/ui/scene.js', 'glimmer/render/props/scene.js', 'glimmer/render/props/fest.js', 'glimmer/content/scenes/index.js',
       // Szenen B · Vorlagen und Prolog
