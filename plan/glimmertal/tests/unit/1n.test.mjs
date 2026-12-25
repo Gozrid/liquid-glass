@@ -554,6 +554,23 @@ async function readyPair(o = {}) {
   return { cp, deltas, host, guest, h };
 }
 
+test('Gerät ohne dauerhaften Speicher (S3): hello trägt durable: false, die Gegenseite erfährt es mit onReady', async () => {
+  const cp = world();
+  const run = async (hostStore) => {
+    const h = harness({ host: { store: hostStore }, guest: { store: (await profileWith(cp, [], 'b')).lib.guest() } });
+    h.pair.connect();
+    await h.bothReady();
+    return { h, lasting: [h.of('host', 'ready')[0].lasting, h.of('guest', 'ready')[0].lasting], hello: h.sent('hello', 'a')[0].message };
+  };
+  const fleeting = createVolatileStore();
+  await fleeting.put(cp);
+  const a = await run(fleeting);
+  assert.deepEqual([a.lasting, a.hello.durable, 'durable' in a.h.sent('hello', 'b')[0].message], [[true, false], false, false]);
+  const b = await run(await (await profileWith(cp, [], 'a')).lib.open(cp.worldId));
+  assert.deepEqual([b.lasting, 'durable' in b.hello], [[true, true], false], 'ohne das Feld (auch Fassung 1.0.1) gilt das Gerät als dauerhaft');
+  assert.equal(protocol.check({ ...b.hello, durable: 'nein' }).field, 'durable');
+});
+
 test('Gemeinsam sichern: beide schreiben, save löst mit dem Kopf auf, der Gast meldet onSaved, danach bestätigen beide', async () => {
   const seen = [];
   const r = await readyPair({ saveAt: async (head, guest) => { seen.push(head); return guest.put(applyDeltas(await guest.exportState(), sampleDeltas(await guest.exportState(), 1))); } });
@@ -752,7 +769,7 @@ test('Flüchtiger Speicher: Abgleich wie in Phase 0, ohne history; die Gastgeber
   assert.equal('history' in h.sent('hello')[0].message, false);
   assert.equal(h.sent('history').length, 0);
   assert.deepEqual(guest.head(), await headOf(cp), 'wie in Phase 0 gilt der Stand der Gastgeberin');
-  assert.deepEqual(h.of('guest', 'ready')[0], { role: 'guest', head: await headOf(cp), actorId: 'b', how: 'full', received: true });
+  assert.deepEqual(h.of('guest', 'ready')[0], { role: 'guest', head: await headOf(cp), actorId: 'b', how: 'full', received: true, lasting: false });
 
   // gemischt: Gastgeberin mit Verlauf, Gast flüchtig → ebenfalls Phase 0, der vollständige Stand trägt die Vorgänger mit
   const A = await profileWith(cp, sampleDeltas(cp, 3), 'a');

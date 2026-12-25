@@ -139,6 +139,7 @@ const isVolatile = (store) => store?.durable === false;
 const VOLATILE_TEXT = {
   host: 'Dieses Gerät kann nichts speichern. Lass deine Mitspielerin einladen, wenn ihr die Welt behalten wollt.',
   guest: 'Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät.',
+  partner: 'Das andere Gerät kann nichts speichern. Der Stand bleibt nur auf deinem Gerät.',
 };
 
 const fileName = (name) => `${String(name).replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-') || 'welt'}.${WORLD_FILE}`;
@@ -828,8 +829,9 @@ export function createSession({ win, root, args = {} }) {
       buttons: [{ id: 'menu', label: 'Zum Startmenü', primary: true, run: () => showMenu() }],
     }));
   }
-  async function startPlay({ head, actorId }) {
+  async function startPlay({ head, actorId, lasting = true }) {
     const id = net.id;
+    net.partnerLasting = lasting;
     net.store.bind(actorId);
     const checkpoint = await net.store.exportState();
     if (!net || net.id !== id || state !== 'syncing') return;
@@ -849,7 +851,7 @@ export function createSession({ win, root, args = {} }) {
     } else n.play.resync();
     n.head = head;
     const both = n.store.confirmed?.();
-    showSave(both && both.hash === head.hash ? 'both' : 'idle');
+    showSave(lasting && both && both.hash === head.hash ? 'both' : 'idle');
     enter('playing');
     // Was seit dem Ende des Abgleichs ankam, in seiner Reihenfolge einspielen (Älteres als der Stand verwirft die Partie selbst)
     const early = n.early || [];
@@ -990,7 +992,8 @@ export function createSession({ win, root, args = {} }) {
     if (!net?.play || state !== 'playing') return;
     if (net.role === 'host') { saveTogether(); return; }
     const sent = net.sync?.askSave?.();
-    net.play.notify(sent ? 'Sicherung angefragt …' : 'Gerade lässt sich nicht sichern.');
+    const text = !net.partnerLasting && !isVolatile(net.store) ? VOLATILE_TEXT.partner : 'Sicherung angefragt …';      // die Gastgeberin erfährt es trotzdem
+    net.play.notify(sent ? text : 'Gerade lässt sich nicht sichern.');
   }
 
   /**

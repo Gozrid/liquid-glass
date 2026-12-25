@@ -225,9 +225,9 @@ test('Abgleich: neuer Gast (head null) erh채lt den Zwischenstand in Teilen und �
   await until(() => h.of('host', 'ready').length && h.of('guest', 'ready').length);
   const [hr] = h.of('host', 'ready');
   const [gr] = h.of('guest', 'ready');
-  // 1N: onReady nennt zus채tzlich, wie abgeglichen wurde und ob dieses Ger채t einen Stand 체bernommen hat
-  assert.deepEqual(hr, { role: 'host', head: hostStore.head(), actorId: 'a', how: 'full', received: false });
-  assert.deepEqual(gr, { role: 'guest', head: hostStore.head(), actorId: 'b', how: 'full', received: true });
+  // 1N: onReady nennt zus채tzlich, wie abgeglichen wurde und ob dieses Ger채t einen Stand 체bernommen hat, S3 ob die Gegenseite dauerhaft speichert
+  assert.deepEqual(hr, { role: 'host', head: hostStore.head(), actorId: 'a', how: 'full', received: false, lasting: true });
+  assert.deepEqual(gr, { role: 'guest', head: hostStore.head(), actorId: 'b', how: 'full', received: true, lasting: true });
   assert.deepEqual(guestStore.head(), hostStore.head());
   assert.deepEqual(guestStore.state, cp);
   const begin = h.sent('syncBegin')[0].message;

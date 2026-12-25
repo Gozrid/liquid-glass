@@ -21,7 +21,8 @@
 //                                    transfer: letzte Übertragung { dir: 'in' | 'out', mode, bytes, parts, done, ms }
 //   sync.dispose()                   beendet alles, auch mehrfach; eine laufende Sicherung endet mit save_closed
 //
-// Rückrufe: onReady({ role, head, actorId, how: 'same' | 'delta' | 'full' | 'chosen', received }) · onPause({ reason, … })
+// Rückrufe: onReady({ role, head, actorId, how: 'same' | 'delta' | 'full' | 'chosen', received, lasting }) · onPause({ reason, … })
+//     lasting: false, wenn die Gegenseite im hello durable: false nannte (kein dauerhafter Speicher, S3), sonst true
 //   onQuiet(quiet)                   true nach `silence` ms ohne Nachricht, false mit der nächsten. Fehlt er, führt Stille zu onPause
 //   onChoice({ role, mine, theirs, picked: { mine, theirs }, agreed }) bei jeder Änderung der Wahl (agreed: beide gleich)
 //   mineInfo, theirsInfo: { savedAt, day, chapter } oder null, was beide über ihren Stand gesagt haben
@@ -298,7 +299,7 @@ export function createSync({
     me.how = me.chosen ? 'chosen' : me.received || me.sentMode || 'same';
     me.heard = clock.now();
     plan(me, heartbeat);
-    call(onReady, { role: me.role, head, actorId: me.actorId, how: me.how, received: !!me.received });
+    call(onReady, { role: me.role, head, actorId: me.actorId, how: me.how, received: !!me.received, lasting: me.theirs?.durable !== false });
   }
 
   // ---------- Verlauf vergleichen ----------
@@ -562,7 +563,7 @@ export function createSync({
         beat: null, due: 0, heard: 0, quiet: false, saving: null, peerSave: null,
       };
       cur = me;
-      me.mine = hello({ actorId: store.actorId(), head: store.head(), history: withHistory }, versions);
+      me.mine = hello({ actorId: store.actorId(), head: store.head(), history: withHistory, durable: store.durable !== false }, versions);
       const queued = early;
       early = [];
       if (!send(me, me.mine)) return;

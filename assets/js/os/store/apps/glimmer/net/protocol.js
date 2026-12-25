@@ -9,7 +9,7 @@
 //   PART_BYTES              12288 – Startwert der Nutzdaten je syncPart (Bytes UTF-8)
 //   channelOf(type)         → 'reliable' | 'fast' | null
 //   check(message, channel?) → { ok: true, type, channel } | { ok: false, error, field }
-//   hello({ actorId, head, history }, versions?) → hello-Nachricht mit den Fassungen aus ../versions.js
+//   hello({ actorId, head, history, durable }, versions?) → hello-Nachricht mit den Fassungen aus ../versions.js
 //   sameHead(a, b)          → boolean   gleiche Welt, Revision und Fingerabdruck
 //   isHead(value)           → boolean   { worldId: String, rev: ganze Zahl ≥ 0, hash: String }
 //   NetError, netError(code, message, extra) – benannte Fehler der Netzschicht (Feld `code`)
@@ -23,7 +23,8 @@
 // Partien an, die Verbindung bleibt offen. Ältere Fassungen übergehen die Art.
 //
 // Nachrichten des Abgleichs ab Phase 1 (9.9). Felder mit ? sind wahlfrei; ältere Gegenstellen senden sie nicht.
-//   hello     { protocol, format, generator, actorId, head, history? }   history: true = der Speicher kann Verlauf (9.2)
+//   hello     { protocol, format, generator, actorId, head, history?, durable? }   history: true = der Speicher kann Verlauf (9.2),
+//                                                                      durable: false = dieses Gerät kann nichts speichern (S3)
 //   history   { head, ancestors: [{ rev, hash }…], actorId? }          eigener Kopf, belegte Vorgänger, Figur nach store.use
 //   request   { from, to, mode }                                       „ich liege nicht vorn“: from = eigene Revision dieser
 //                                                                      Welt oder null, to = Revision der anderen
@@ -86,7 +87,7 @@ const isMode = (v) => REQUEST_MODES.includes(v);
 // Je Art: [Feld, Prüfung, wahlfrei]. Zusätzliche Felder sind erlaubt (spätere Fassungen dürfen ergänzen).
 const FIELDS = {
   hello: [['protocol', isInt], ['format', isInt], ['generator', isInt], ['actorId', orNull(isStr)], ['head', orNull(isHead)],
-    ['history', (v) => typeof v === 'boolean', true]],
+    ['history', (v) => typeof v === 'boolean', true], ['durable', (v) => typeof v === 'boolean', true]],
   ready: [['head', isHead]],
   bye: [['reason', isStr]],
   action: [['actorId', isStr], ['actionId', isInt], ['kind', isStr], ['payload', isObj]],
@@ -126,11 +127,12 @@ export function check(message, channel = null) {
 
 /**
  * Begrüßung mit den eigenen Fassungen. versions = { VERSIONS } (Vorgabe: ../versions.js). history: true kündigt den Abgleich
- * über den Verlauf an; ohne diese Angabe gleicht die Gegenseite wie in Phase 0 ab.
+ * über den Verlauf an; ohne diese Angabe gleicht die Gegenseite wie in Phase 0 ab. durable: false sagt, dass dieses Gerät nichts speichern kann.
  */
-export function hello({ actorId = null, head = null, history = false } = {}, versions = { VERSIONS }) {
+export function hello({ actorId = null, head = null, history = false, durable = true } = {}, versions = { VERSIONS }) {
   const v = versions.VERSIONS;
   const msg = { type: 'hello', protocol: v.protocol, format: v.world, generator: v.generator, actorId, head };
   if (history) msg.history = true;
+  if (!durable) msg.durable = false;
   return msg;
 }

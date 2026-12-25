@@ -192,6 +192,7 @@ export async function fluechtig(browser, t, dir) {
   t.check('sie sichert gemeinsam: Es bleibt aus, sie erfährt, wer einladen sollte', (await ses(h.A, (s) => s.saveTogether())) === false && await says(h.A, HOST), j(await hud(h.A)));
   await shot(h.A, dir, '11-gastgeberin-ohne-speicher');
   await ses(h.B, (s) => s.askSave());
+  t.check('bittet der Gast sie darum, erfährt er, dass sie nichts speichern kann', await says(h.B, 'Das andere Gerät kann nichts speichern. Der Stand bleibt nur auf deinem Gerät.'), j(await hud(h.B)));
   await act(h.B);
   await sleep(2600);
   const [ha, hb] = [await heard(h.A), await heard(h.B)];
