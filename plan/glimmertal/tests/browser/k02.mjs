@@ -581,9 +581,14 @@ await section('ausfall', async () => {
   heal['bitte'] = await heals(A, B, router, 'Bitte um Sichern im Ausfall');
   t.check('Bitte um Sichern im Ausfall: Sie kommt danach an, beide sichern', await A.page.waitForFunction(([w, r]) => { const s = document.querySelector(`${w} .glim`)._glimmer.session; return s.state === 'playing' && s.net.store.confirmed()?.rev > r; }, [WIN, rev0], { timeout: 8000 }).then(() => true, () => false));
 
-  // „Neu verbinden“, ohne die Frist abzuwarten
+  // „Neu verbinden“, ohne die Frist abzuwarten. Ein offenes Spielmenü weicht der Tafel
+  await A.page.locator(`${WIN} canvas`).first().focus();
+  await A.page.keyboard.press('Escape');
+  await A.page.locator(btn('resume')).waitFor();
   router.cut(true);
-  await both((p) => textIs(p, HUNG, 12000));
+  await A.page.locator(btn('again')).waitFor({ timeout: 12000 });
+  t.check('offenes Spielmenü beim Ausfall: Es geht zu, nur die Tafel steht da', (await text(A)).startsWith(HUNG) && await A.page.locator(`${WIN} .glim-panel`).count() === 1);
+  await textIs(B, HUNG, 12000);
   await A.page.click(btn('again'));
   await B.page.click(btn('again'));
   t.check('„Neu verbinden“ führt beide sofort in die Lobby', await stateIs(A, 'lobby', 1000) && await stateIs(B, 'lobby', 1000));

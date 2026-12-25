@@ -5,12 +5,12 @@
     {
       "takt": 60,
       "gesichert": 20,
-      "laengste": 58,
+      "laengste": 57,
       "done": [
         {
           "tag": "B",
-          "asked": 61,
-          "sure": 61,
+          "asked": 51,
+          "sure": 51,
           "no": [],
           "busy": false
         }
@@ -20,12 +20,12 @@
     {
       "takt": 0,
       "gesichert": 20,
-      "laengste": 51,
+      "laengste": 54,
       "done": [
         {
           "tag": "B",
-          "asked": 256,
-          "sure": 256,
+          "asked": 234,
+          "sure": 234,
           "no": [],
           "busy": false
         }
@@ -35,19 +35,19 @@
     {
       "takt": 40,
       "gesichert": 20,
-      "laengste": 72,
+      "laengste": 63,
       "done": [
         {
           "tag": "A",
-          "asked": 85,
-          "sure": 85,
+          "asked": 83,
+          "sure": 83,
           "no": [],
           "busy": false
         },
         {
           "tag": "B",
-          "asked": 102,
-          "sure": 102,
+          "asked": 97,
+          "sure": 97,
           "no": [],
           "busy": false
         }
@@ -56,21 +56,21 @@
     }
   ],
   "sichernSekunden": 18,
-  "gestaltenSekunden": 9,
+  "gestaltenSekunden": 10,
   "pauseSekunden": 24,
-  "abschiedSekunden": 32,
-  "startSekunden": 13,
-  "szeneSekunden": 50,
+  "abschiedSekunden": 31,
+  "startSekunden": 16,
+  "szeneSekunden": 51,
   "ausfallHeiltNachMs": {
-    "4 s": 1,
-    "bauen": 958,
-    "abgemeldet": 1168,
+    "4 s": 2,
+    "bauen": 934,
+    "abgemeldet": 1191,
     "zurueck": 2,
-    "sichern kurz": 141,
-    "sichern lang": 969,
-    "bitte": 1898
+    "sichern kurz": 143,
+    "sichern lang": 986,
+    "bitte": 1910
   },
   "ausfallSekunden": 69,
-  "szeneHeiltNachMs": 935,
+  "szeneHeiltNachMs": 919,
   "ausfallszeneSekunden": 25
 }
