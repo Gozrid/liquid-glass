@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mod } from '../lib.mjs';
 
-const { frameTime } = await import(mod('glimmer/poses.js'));
+const { frameTime, mix, POSE_JUMP } = await import(mod('glimmer/poses.js'));
 
 const TICK = 1 / 20;
 
@@ -249,4 +249,39 @@ test('N7: ack ist wahlfrei, das Protokoll bleibt gleich', () => {
   assert.equal(check(pose, 'fast').ok, true);
   assert.equal(check({ ...pose, ack: 7 }, 'fast').ok, true);
   assert.equal(check({ ...pose, ack: -1 }, 'fast').ok, false);
+});
+
+// ---------- D6 · weiche Bewegung in jedem Bild ----------
+const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} statt ${b}`);
+test('D6: mix dreht über den kurzen Weg, blendet pitch über und springt nach einem Ortswechsel', () => {
+  const a = { pos: [0, 0, 0], yaw: 3.1, pitch: 0 }, b = { pos: [1, 2, 3], yaw: -3.1, pitch: 0.4, held: 'block.plank' };
+  const half = mix(a, b, 0.5);
+  near(Math.cos(half.yaw), -1);
+  near(half.yaw, Math.PI);
+  assert.deepEqual([half.pos, half.pitch, half.held], [[0.5, 1, 1.5], 0.2, 'block.plank']);
+  near(Math.sin(mix(a, b, 1).yaw), Math.sin(b.yaw));
+  near(mix(b, a, 0.5).yaw, -Math.PI);
+  const far = { pos: [POSE_JUMP + 1, 0, 0], yaw: 1, pitch: 0.3 };
+  assert.deepEqual(mix(a, far, 0.1), { ...far, held: null });
+});
+
+test('D6: peopleAt mit Bruchteil: 0 gleicht dem ganzen Schritt, 0,5 liegt dazwischen, auch am Tagesende', async () => {
+  const { open, playedWorld } = await import('../szenen/welt.mjs');
+  const { village } = open(playedWorld('prolog', 'bruchlandung'));
+  const { clockFor } = await import(mod('glimmer/sim/clock.js'));
+  const day = clockFor(20).dayTicks;
+  let walking = 0;
+  for (let t = 0; t < day * 2; t += 487) {
+    const now = village.peopleAt(t), next = village.peopleAt(t + 1);
+    assert.deepEqual(village.peopleAt(t, undefined, 0), now);
+    for (const p of village.peopleAt(t, undefined, 0.5)) {
+      const a = now.find((q) => q.id === p.id), b = next.find((q) => q.id === p.id);
+      if (!b || a.activity !== 'walking' || b.activity !== 'walking' || a.yaw !== b.yaw) continue;
+      walking += 1;
+      p.pos.forEach((v, i) => near(v, (a.pos[i] + b.pos[i]) / 2, 1e-6));
+      assert.ok(apart(a.pos, b.pos) > 0, 'er geht');
+    }
+  }
+  assert.ok(walking > 20, `${walking} gehende Bewohner geprüft`);
+  for (const p of village.peopleAt(day - 1, undefined, 0.9999)) assert.ok(p.pos.every(Number.isFinite), p.id);
 });

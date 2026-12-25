@@ -64,7 +64,7 @@ import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
-import { frameTime } from './poses.js';
+import { frameTime, jumped, mix } from './poses.js';
 import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS } from './ui/hud.js';
@@ -117,7 +117,6 @@ import { voiceOf } from './content/voices.js';
 import { personDef } from './content/people/index.js';
 
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
-const POSE_JUMP = 8;            // Blöcke zwischen zwei Ständen, ab denen eine Figur als versetzt gilt (Ballonfahrt)
 const STALE_INPUT = 500;        // ms ohne Bewegungsmeldung, nach denen die andere Figur stehen bleibt
 // Schwaches Licht an der eigenen Figur (technik.md 9.4). Mit 4,5/0,3 lag es schon ab zwei Blöcken unter minLight des Renderers
 // (0,16): Boden und Wand in Griffweite waren in der Tiefe nicht heller als die Biegung zehn Blöcke voraus (Lichtprobe 1I).
@@ -155,7 +154,6 @@ const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
 
-const lerp = (a, b, t) => a + (b - a) * t;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const cellKey = (c) => `${c[0]},${c[1]},${c[2]}`;
 
@@ -1059,7 +1057,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         const same = (w) => w?.kind === kind && JSON.stringify(w.payload) === JSON.stringify(payload);
         return same(pending) || waiting.some(same) || request(kind, payload);
       },
-      compile: (scene) => compileScene(scene, sceneEnv({ world, anchor, raycast: stage.raycast, records: rec, actors: figuresNow(), actorId, people,
+      compile: (scene) => compileScene(scene, sceneEnv({ world, anchor, raycast: stage.raycast, records: rec, actors: figuresNow(), actorId,
+        people: village?.peopleAt(lastTick) ?? [],               // ganzer Schritt: beide Geräte bilden dieselbe Szene
         minute: worldClock().minuteAt(lastTick, 0) % 1440, reduced: !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches })),
       real(id) {
         const mine = figureOf(id, { actors: figuresNow(), actorId });
@@ -1210,13 +1209,6 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     forecast.step(moveSeq, input, tempoOf(rec, actorId, lastTick));
     send('fast', { type: 'move', seq: moveSeq, axes: { right: axes.right, forward: axes.forward, jump: axes.jump }, yaw: look.yaw, pitch: look.pitch, held: heldOwn() });
   }
-  // Ein Ortswechsel (Ergebnisfeld move, technik.md 15.1) setzt die Figur weiter, als sie in einem Schritt laufen oder fallen
-  // kann. Dann springt das Bild auf den neuen Stand, statt über den Abgrund zu gleiten.
-  const jumped = (a, b) => Math.hypot(b.pos[0] - a.pos[0], b.pos[1] - a.pos[1], b.pos[2] - a.pos[2]) > POSE_JUMP;
-  const mix = (a, b, t) => ({
-    pos: jumped(a, b) ? [...b.pos] : [lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t)],
-    yaw: b.yaw, pitch: b.pitch, held: b.held ?? null,
-  });
   function posesAt(now, dt) {
     if (host) {
       const t = Math.min(1, acc / TICK);
@@ -1336,11 +1328,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     return minute % 1440;
   }
+  let part = 0;                   // Bruchteil des laufenden Schritts im Bild: Bewohner, Gesten, Tiere und Wesen gleiten damit (D6)
   /** Geste einer Figur für die Darstellung, solange sie gilt (technik.md 9.6). */
   function gestureOf(id, pos) {
     const g = rec.gesture[id];
     if (!g || !gestureActive(g, lastTick, pos)) return null;
-    const out = { kind: g.kind, age: Math.max(0, (lastTick - g.tick) * TICK) };
+    const out = { kind: g.kind, age: Math.max(0, (lastTick + part - g.tick) * TICK) };
     if (g.target) out.target = g.target;
     if (g.with) out.with = g.with;
     return out;
@@ -1369,6 +1362,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       }
     }
     poses = posesAt(now, dt);
+    const lastPose = buffer[buffer.length - 1];
+    part = host ? Math.min(1, acc / TICK) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
     const me = poses[actorId];
     if (!me) return;
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
@@ -1378,7 +1373,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
     // füllt der Kopf ein Drittel des Bilds (Lichtprobe 1I, Standplatz vor der Haustür)
     const hideSelf = camera.mode === 'first' || (!!view && Math.hypot(view.eye[0] - me.pos[0], view.eye[1] - me.pos[1] - EYE, view.eye[2] - me.pos[2]) < SELF_HIDE);
-    people = village?.peopleAt(lastTick) ?? [];
+    people = village?.peopleAt(lastTick, rec, part) ?? [];
     if (panel?.kind === 'village') {
       const speaker = people.find((person) => person.id === panel.personId);
       if (panel.personId ? !speaker || Math.hypot(...speaker.pos.map((v, i) => v - me.pos[i])) > config.reach : !atFestival()) {
@@ -1501,8 +1496,6 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
     if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day, weather: date?.weather }); propsDay = day; }
-    const lastPose = buffer[buffer.length - 1];
-    const part = host ? (running ? Math.min(1, acc / TICK) : 0) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
     const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
     props.push(...pets);                                                                    // 7F: Glimmerwesen
