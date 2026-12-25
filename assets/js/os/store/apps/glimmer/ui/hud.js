@@ -4,7 +4,7 @@
 // mountHud(root, { blocks, onSlot?, onWake?, onJournal?, onFreeform?, items? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
 //                                          setClock(uhr | null), setMode({ suggest }), setSave(state), setStep(view | null),
 //                                          setEnergy(e | null), setCoins(n | null), setDate(d | null), setHint(hint | null),
-//                                          showSummary(morgen | null) → close, summaryOpen() → boolean, setRest(ruhe | null), dispose }
+//                                          showSummary(morgen | null) → close, summaryOpen() → boolean, closeSummary(), setRest(ruhe | null), dispose }
 //   blocks  = Blocktabelle { list, index } (8.2); Farbfelder aus blocks.list[n].color
 //   slots   = [{ blockId, count } | null …] höchstens 9, active = Platz 0…8; count: null = unbegrenzt (Baumeister), ohne Zahl.
 //             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0.
@@ -15,6 +15,8 @@
 //             Block, der sich nicht abbauen, aber benutzen lässt; '' zeigt nur den Namen. Am Element steht es als data-verb.
 //   setStatus(text) zeigt eine kurze Meldung (Ablehnungskennungen aus 8.4 werden übersetzt, '' blendet aus)
 //   setPending(true) zeigt eine gesendete, noch nicht bestätigte Aktion
+//   setTeach({ id, text, done } | null)   ein Hinweis zur Bedienung oben in der Mitte (ui/controls.js, B4), **fett** wird fett. Sperrt nichts. Je Bild
+//                   rufbar. Knopf „Hinweise aus“ meldet onTeachOff() · [data-glim-teach] data-id, data-done; Knopf [data-glim-ui] data-act="teach-off"
 //   onSlot(n)  optional: Tippen/Klicken auf einen Platz der Leiste (gleiche Bedeutung wie onAction('slot', n) aus input.js)
 //   uhr     = { label: 'HH:MM', day: ab 1, night: boolean } (timeOf aus sim/clock.js, 9.4) – zeigt Uhrzeit und Tag, null blendet aus
 //   setCompass(yaw) kleiner Kompass neben der Uhr: Die Nadel zeigt nach Norden, daneben steht die Blickrichtung kurz (N, NO, O …). Ändert das DOM
@@ -42,7 +44,8 @@
 //   showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note? })   Morgenkarte: Tag und Datum, Wetter, was
 //                               verkauft wurde und der Erlös, Energie (Zahl oder { value, max }) mit Hinweis. note: Kennung aus
 //                               SUMMARY_NOTES ('late' · 'awake' · 'exhausted') oder eigener Satz. Schließt sich nach SUMMARY_TIME ms
-//                               selbst oder auf Klick, Tipp oder Taste (die Taste wird verbraucht) · [data-glim-ui][data-view="summary"]
+//                               selbst oder auf Klick, Tipp oder neu gedrückte Taste (die Taste wird verbraucht, eine gehaltene zählt nicht). In den ersten
+//                               SUMMARY_GUARD ms schließt nur der Knopf. Danach liegt der Fokus auf der Spielfläche · [data-glim-ui][data-view="summary"]
 //                               [data-glim-summary] data-day, data-earned, data-energy, data-weather, data-note. → close()
 //   setRest({ self, other })    self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
@@ -60,7 +63,7 @@
 //   7K · Gefahr und Kampf (technik.md 16.8):
 //   setCourage({ mut, max, hit } | null)   Mut als max Punkte neben der Energie · [data-glim-courage] data-value, data-max. Ändert
 //                               sich hit (Uhr der letzten Berührung), leuchten Mut und Energie kurz auf (data-hit am Mut, Klasse is-hit).
-//   setDown({ self, left, canWake } | null)   self: Karte „Gefallen“ mit Restzeit left (Sekunden) und, wenn canWake, Knopf
+//   setDown({ self, left, canWake, name } | null)   name: Name der anderen, leer „Die andere“. self: Karte „Gefallen“ mit Restzeit left (Sekunden) und, wenn canWake, Knopf
 //                               „Zu Hause aufwachen“ (onHome()) · [data-glim-down] data-self, data-left, data-wake; Knopf data-act="home".
 //                               self false: kleiner Hinweis bei der Uhr, dass die andere gefallen ist und der Faden sie holt
 //                               · [data-glim-partner] data-left.
@@ -85,12 +88,15 @@
 //   · blueprintShape · selectionBox · cleanName · blueprintName · sizeText · turnText · FREEFORM_LIMITS · PREVIEW_MAX
 //   blueprintCells und blueprintNeed kommen aus sim/building.js (6S) und werden als Parameter hereingereicht.
 // stepControl(view) → 'thread' | 'use' | 'both' | null   rein: Bedienung neben dem Schritt (view.control, sonst nach role)
+// touchOn(el) → boolean   Zeigt die Spielfläche von el Touch-Flächen? · controlText(act, touch) → 'Taste T' | 'Fläche „Faden“'
+//   Jeder Text, der eine Bedienung nennt, nimmt diese beiden (Korrekturen B17).
 // slotDef(blocks, id) → { id, name, color, kind: 'block' | 'item' } | null   rein: Block (außer Luft) oder Gegenstand aus ITEMS
 //
-// mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), items? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
+// mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), onCraft?(), items? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
 //   inventory = { items: { [itemId]: anzahl }, bar?: [itemId | null × 9] } (9.7). Fehlt bar oder ist sie ungültig, gilt fullBar().
 //   Zeigt alle Gegenstände mit Menge, nach Art gruppiert (ITEM_GROUPS, Überschriften ab zwei Gruppen), und die neun Plätze.
 //   Ist ein Gericht ('food') gewählt, steht unten „Essen“ (data-act="use", data-item): meldet onUse(itemId) (11.8).
+//   Im Kopf steht mit onCraft „Von Hand herstellen“ (data-act="craft", auch Taste C): meldet onCraft(), das Inventar bleibt Sache der Sitzung.
 //   Ordnen: Gegenstand wählen, dann Platz (oder umgekehrt); zwei Plätze
 //   nacheinander tauschen; „Platz leeren“ nimmt den gewählten Platz frei. Am Computer legen die Ziffern 1–9 den gewählten oder
 //   fokussierten Gegenstand auf den Platz. Jede Änderung meldet onBar(bar) mit allen neun Plätzen (jede Kennung höchstens
@@ -113,7 +119,7 @@ import { controlPath } from './pixels.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
-import { KEYS } from './input.js';
+import { KEYS, faceName } from './input.js';
 import { patch } from './patch.js';
 import { lookOf } from './compass.js';
 
@@ -274,6 +280,8 @@ export const SUMMARY_NOTES = Object.freeze({
 export const noteText = (note) => (typeof note !== 'string' ? '' : SUMMARY_NOTES[note] || note);
 /** So lange bleibt die Morgenkarte ohne Eingabe stehen (ms). */
 export const SUMMARY_TIME = 12000;
+/** So lange schließt nur der Knopf die Morgenkarte (ms): Ein gerade gedrücktes W wischt sie nicht weg. */
+export const SUMMARY_GUARD = 600;
 
 // ---------- Dinge im Inventar (rein) ----------
 /** Block der Tabelle (außer Luft) oder Gegenstand → { id, name, color, kind: 'block' | 'item', type, sell?, buy?, energy? } oder null.
@@ -338,6 +346,15 @@ export function stepControl(view) {
 const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control'];
 const sameStep = (a, b) => !!a && !!b && STEP_FIELDS.every((f) => (a[f] ?? null) === (b[f] ?? null));
 const keyName = (act) => String(KEYS[act] || '').replace(/^Key/, '');
+/** Zeigt die Spielfläche, zu der el gehört, gerade Touch-Flächen? Texte nennen dann Flächen statt Tasten. */
+export const touchOn = (el) => !!el?.closest?.('.glim-input')?.querySelector(':scope > .glim-touch');
+const KEY_TEXT = { Space: 'Leertaste', Escape: 'Taste Esc' };
+/** Wie eine Bedienung heißt: 'Taste T' am Computer, 'Fläche „Faden“' bei Touch. '' ohne eigene Taste oder Fläche. */
+export function controlText(act, touch) {
+  if (touch) return faceName(act) && `Fläche „${faceName(act)}“`;
+  const mouse = { break: 'Linksklick', place: 'Rechtsklick' }[act];
+  return mouse || KEY_TEXT[KEYS[act]] || (/^Key[A-Z]$/.test(KEYS[act]) ? `Taste ${keyName(act)}` : '');
+}
 const CONTROL_NAME = { thread: 'Faden', use: 'Benutzen' };
 
 // ---------- Leiste ordnen (rein) ----------
@@ -717,7 +734,17 @@ style('glimmer-hud', `
   background: rgba(10, 16, 26, .55); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); font-size: 12px; opacity: 0; transition: opacity .15s; }
 .glim-hud-aim.is-on { opacity: 1; }
 .glim-hud-aim em { font-style: normal; color: #ffe2a6; }
-.glim-hud-status { position: absolute; left: 50%; top: 14px; max-width: min(92%, 440px); transform: translate(-50%, -6px); padding: 7px 14px; border-radius: 12px;
+.glim-hud-teach { position: absolute; left: 50%; top: 14px; width: max-content; max-width: min(420px, calc(100cqw - 2 * 412px)); box-sizing: border-box;
+  transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 14px; border-radius: 12px; border: 2px solid #f3c76b;
+  background: rgba(10, 16, 26, .86); box-shadow: 0 4px 18px rgba(0, 0, 0, .4); }
+.glim-hud-teach[hidden] { display: none; }
+.glim-hud-teach p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.35; }
+.glim-hud-teach b { color: #ffe2a6; font-weight: 700; }
+.glim .glim-hud-teach[data-done="true"] { box-shadow: inset 0 0 0 2px #a6ec9a; }
+.glim-hud-teach button { flex: none; pointer-events: auto; min-height: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, .12); color: inherit;
+  font: 600 12.5px/1.2 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
+.glim-hud-teach button:hover { background: rgba(255, 255, 255, .22); }
+.glim-hud-status { position: absolute; left: 50%; top: calc(14px + var(--teach, 0px)); max-width: min(92%, 440px); transform: translate(-50%, -6px); padding: 7px 14px; border-radius: 12px;
   background: rgba(10, 16, 26, .72); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22), 0 4px 18px rgba(0, 0, 0, .35); text-align: center;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .7); opacity: 0; transition: opacity .2s, transform .2s; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .glim-hud-status.is-on { opacity: 1; transform: translate(-50%, 0); }
@@ -749,6 +776,7 @@ style('glimmer-hud', `
   font: 700 13px/1.1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
 .glim-hud-journal kbd { margin-left: 7px; color: #ffe3af; }
 @media (hover: none), (pointer: coarse) { .glim-hud-journal kbd { display: none; } }
+.glim-input:has(> .glim-touch) .glim-hud-journal kbd { display: none; }
 .glim-hud-pill { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 13px; background: rgba(10, 16, 26, .66);
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22), 0 4px 14px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); white-space: nowrap; }
@@ -849,13 +877,24 @@ style('glimmer-hud', `
 .glim-hud-hint .glim-hud-hint-ctl[hidden], .glim-hud-hint kbd[hidden] { display: none; }
 /* Schmale Fläche: die Meldung weicht Uhr, Datum und Energie aus. Bis 899 px rechts oben (bei Touch unter dem Menü), bis 599 px
    in der rechten Hälfte über dem Fadenkreuz, wo zwischen Anzeigen oben und Touch-Flächen unten Platz ist. */
+@container (max-width: 1099px) {
+  .glim-hud-teach { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); max-width: min(420px, calc(50cqw - 20px)); transform: none; }
+  .glim-input:has(> .glim-touch) .glim-hud-teach { top: calc(66px + env(safe-area-inset-top, 0px)); }
+}
 @container (max-width: 899px) {
   .glim-hud-status { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); max-width: calc(50cqw - 20px); transform: translateY(-6px); text-align: right; }
   .glim-hud-status.is-on { transform: none; }
-  .glim-input:has(> .glim-touch) .glim-hud-status { top: calc(66px + env(safe-area-inset-top, 0px)); }
+  .glim-input:has(> .glim-touch) .glim-hud-status { top: calc(66px + var(--teach, 0px) + env(safe-area-inset-top, 0px)); }
+}
+/* Handy quer: Der Hinweis passt zwischen Datum und Menü und lässt die Touch-Flächen darunter frei */
+@container (min-width: 600px) and (max-width: 1099px) and (max-height: 480px) {
+  .glim-input:has(> .glim-touch) .glim-hud-teach { top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(66px + env(safe-area-inset-right, 0px)); max-width: min(420px, calc(100cqw - 404px)); padding: 3px 5px 3px 10px; }
+  .glim-hud-teach p { font-size: 13px; line-height: 1.25; }
 }
 @container (max-width: 599px) {
-  .glim-hud-status, .glim-input:has(> .glim-touch) .glim-hud-status { top: auto; bottom: calc(50% + 34px); max-width: calc(50cqw - 26px); }
+  .glim-hud-status, .glim-input:has(> .glim-touch) .glim-hud-status { top: auto; bottom: calc(50% + 34px + var(--teach, 0px)); max-width: calc(50cqw - 26px); }
+  .glim-hud-teach, .glim-input:has(> .glim-touch) .glim-hud-teach { top: auto; bottom: calc(50% + 34px); max-width: calc(50cqw - 26px); flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
+  .glim .glim-hud-teach button { width: 100%; }
   .glim-hud-info { max-width: calc(100cqw - 82px); }
   .glim-hud.is-resting .glim-hud-status { visibility: hidden; }        /* dort steht die Karte „Gute Nacht“ */
 }
@@ -954,6 +993,7 @@ style('glimmer-hud', `
 .glim-inv button:focus-visible { outline: 2.5px solid #ffe2a6; outline-offset: 2px; }
 .glim-inv button.main { padding: 0 20px; background: #f3c76b; color: #1b2a36; border-color: #f3c76b; }
 .glim-inv button.main:not(:disabled):hover { background: #ffd98a; }
+.glim-inv-head button[data-act="craft"] { padding: 0 12px; font-size: 13.5px; }
 .glim-inv button[data-act="close"] { width: 44px; padding: 0; font-size: 22px; line-height: 1; }
 .glim-inv-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .glim-inv-items button { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 12px 8px 9px; text-align: left; }
@@ -1028,7 +1068,7 @@ const icon = (name, label = '') => h('span', { style: { display: 'contents' },
   html: `<svg class="glim-hud-ico" viewBox="-1 -1 10 10" shape-rendering="crispEdges" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${ICONS[name] || ''}</svg>` });
 const de = (n) => Math.round(n).toLocaleString('de-DE');
 
-export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal = null, onFreeform = null, onHome = null, items = itemDef } = {}) {
+export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal = null, onFreeform = null, onHome = null, onTeachOff = null, items = itemDef } = {}) {
   const def = (id) => thingDef(blocks, id, items);
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
@@ -1043,6 +1083,14 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const cross = h('div.glim-hud-cross', { dataset: { mode: 'none' } }, h('i'), ring);
   const aim = h('div.glim-hud-aim', { 'aria-hidden': 'true' });
   const status = h('div.glim-hud-status', { role: 'status', 'aria-live': 'polite' });
+  const formHold = (e) => e.preventDefault();                               // kein Fokus: Tasten bleiben beim Spiel
+  const teachText = h('p');
+  const teachOff = h('button', { type: 'button', tabIndex: -1, dataset: { glimUi: '', act: 'teach-off' } }, 'Hinweise aus');
+  const teachPick = (e) => { e.preventDefault(); if (!gone && typeof onTeachOff === 'function') onTeachOff(); };
+  teachOff.addEventListener('mousedown', formHold);        // kein Fokus: Tasten bleiben beim Spiel
+  teachOff.addEventListener('click', teachPick);
+  const teach = h('div.glim-hud-teach', { hidden: true, role: 'status', dataset: { glimTeach: '', id: '', done: 'false' } }, teachText, teachOff);
+  let teachKey = '';
   const bar = h('div.glim-hud-bar', { dataset: { glimUi: '' }, role: 'toolbar', 'aria-label': 'Schnellleiste' });
   const name = h('div.glim-hud-name', { 'aria-hidden': 'true' });
   const clockTime = h('b');
@@ -1079,7 +1127,6 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const formBtns = h('div.glim-hud-form-btns', { role: 'toolbar', 'aria-label': 'Freies Formen' });
   const form = h('section.glim-hud-pill.glim-hud-form', { hidden: true, dataset: { glimUi: '', glimFreeform: '', mode: '' }, 'aria-label': 'Freies Formen' },
     h('div.glim-hud-form-head', h('b', 'Freies Formen'), formText), formNote, formBtns);
-  const formHold = (e) => e.preventDefault();                               // kein Fokus: Tasten bleiben beim Spiel
   const formPick = (e) => {
     const b = e.target.closest('button[data-act]');
     if (!b || gone || typeof onFreeform !== 'function') return;
@@ -1111,11 +1158,16 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   let hintNow = null;          // { text, control }
   let shown = { energy: null, coins: null, date: null, rest: null, turn: null };   // zuletzt gezeichnete Werte (je Bild gerufen: nichts doppelt)
   let summary = null;          // { el, release, timer }
-  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, fallen, cross, aim, hint, info, status, name, bar);
+  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, fallen, cross, aim, hint, info, teach, status, name, bar);
   let courageKey = null;       // 7K: zuletzt gezeichneter Mut und Fallen
   let courageHit = null;
   let downKey = null;
   root.append(el);
+  // Die Meldung steht unter dem Hinweis, wie hoch er auch gerade ist
+  const teachSize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+    el.style.setProperty('--teach', teach.offsetHeight ? `${teach.offsetHeight + 8}px` : '0px');
+  }) : null;
+  teachSize?.observe(teach);
   const pick = (e) => {
     const b = e.target.closest('.glim-hud-slot');
     if (!b || gone || typeof onSlot !== 'function') return;
@@ -1168,8 +1220,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     s.release?.();
     clearTimeout(s.timer);
     timers.delete(s.timer);
-    if (s.el.contains(document.activeElement)) document.activeElement.blur();
+    const held = s.el.contains(document.activeElement);
     s.el.remove();
+    if (held) root.querySelector('canvas')?.focus?.({ preventScroll: true });
   }
   function openSummary(m) {
     closeSummary();
@@ -1198,11 +1251,13 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       done);
     const box = h('div.glim-sum', { dataset: { glimUi: '', view: 'summary', glimSummary: '', open: 'true', day: Number.isFinite(m.day) ? String(m.day) : '',
       earned: String(earned), energy: en ? String(en.value) : '', weather: wx, note: typeof m.note === 'string' ? m.note : '' } }, card);
-    box.addEventListener('click', (e) => { e.preventDefault(); closeSummary(); });      // Klick oder Tipp irgendwo schließt
+    const openedAt = performance.now();
+    const early = () => performance.now() - openedAt < SUMMARY_GUARD;
+    box.addEventListener('click', (e) => { e.preventDefault(); if (!early() || done.contains(e.target)) closeSummary(); });      // Klick oder Tipp irgendwo schließt
     el.append(box);
     const s = { el: box, release: null, timer: 0 };
     summary = s;
-    s.release = panelKeys(box, () => { closeSummary(); return true; });   // jede Taste schließt und wird verbraucht
+    s.release = panelKeys(box, (e) => { if (!e.repeat && !early()) closeSummary(); return true; });   // jede Taste wird verbraucht, eine neu gedrückte schließt
     s.timer = later(() => { if (summary === s) closeSummary(); }, SUMMARY_TIME);
     return closeSummary;
   }
@@ -1345,6 +1400,16 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       save.dataset.state = text ? state : 'idle';
       saveText.textContent = text || '';
     },
+    setTeach(t) {
+      if (gone) return;
+      const key = t ? `${t.id}|${t.done ? 1 : 0}|${t.text}` : '';
+      if (key === teachKey) return;
+      teachKey = key;
+      teach.hidden = !t;
+      if (!t) return;
+      Object.assign(teach.dataset, { id: t.id, done: String(!!t.done) });
+      teachText.replaceChildren(...String(t.text).split('**').map((part, i) => (i % 2 ? h('b', part) : part)));
+    },
     setStep(view) {
       if (gone) return;
       if (!view || typeof view !== 'object') { dropStep(); return; }
@@ -1449,6 +1514,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       return openSummary(m);
     },
     summaryOpen: () => !!summary,
+    closeSummary,
     // 7K · Mut und Fallen
     setCourage(c) {
       if (gone) return;
@@ -1487,14 +1553,16 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (gone) return;
       const self = !!d?.self;
       const left = Number.isFinite(d?.left) ? Math.max(0, Math.round(d.left)) : 0;
-      const key = d ? `${self}/${left}/${!!d.canWake}` : null;
+      const who = d?.name || 'Die andere';
+      const reach = d && !self ? controlText('thread', touchOn(root)) : '';
+      const key = d ? `${self}/${left}/${!!d.canWake}/${who}/${reach}` : null;
       if (key === downKey) return;
       downKey = key;
       el.classList.toggle('is-down', !!d && self);
       partner.hidden = !d || self;
       if (d && !self) {
         partner.dataset.left = String(left);
-        partnerText.textContent = `Die andere ist gefallen – hol sie mit dem Faden (${keyName('thread')}) · ${left} s`;
+        partnerText.textContent = `${who} ist gefallen. Hilf mit dem Glimmerfaden auf (${reach}) · ${left} s`;
       }
       if (!d || !self) { fallen.hidden = true; fallen.replaceChildren(); return; }
       Object.assign(fallen.dataset, { self: 'true', left: String(left), wake: String(!!d.canWake) });
@@ -1504,7 +1572,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       fallen.replaceChildren(h('div.glim-rest-card', { role: 'status', 'aria-live': 'polite' },
         icon('moon'), h('h2', 'Hingefallen'),
         h('p', d.canWake ? 'Gleich wachst du zu Hause wieder auf – deine Sachen bleiben bei dir.'
-          : `Die andere kann dich mit dem Glimmerfaden wieder aufhelfen · noch ${left} s`),
+          : `${who} kann dir mit dem Glimmerfaden aufhelfen · noch ${left} s`),
         home));
       fallen.hidden = false;
     },
@@ -1521,6 +1589,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       gone = true;
       for (const t of timers) clearTimeout(t);
       timers.clear();
+      teachSize?.disconnect();
+      teachOff.removeEventListener('mousedown', formHold);
+      teachOff.removeEventListener('click', teachPick);
       bar.removeEventListener('click', pick);
       formBtns.removeEventListener('mousedown', formHold);
       formBtns.removeEventListener('click', formPick);
@@ -1529,7 +1600,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   };
 }
 
-export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, items: lookup = itemDef } = {}) {
+export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, onCraft = null, items: lookup = itemDef } = {}) {
   const order = blocks?.index || {};
   const def = (id) => thingDef(blocks, id, lookup);
   const nameOf = (id) => def(id)?.name || id;
@@ -1546,7 +1617,8 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   const clear = h('button', { type: 'button', dataset: { act: 'clear' }, disabled: true }, 'Platz leeren');
   const eat = h('button.eat', { type: 'button', hidden: true, dataset: { act: 'use', item: '' } });
   const box = h('div.glim-inv-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Inventar' },
-    h('div.glim-inv-head', h('h2', 'Inventar'), h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×')),
+    h('div.glim-inv-head', h('h2', 'Inventar'),
+      typeof onCraft === 'function' ? h('button', { type: 'button', dataset: { act: 'craft' }, 'aria-keyshortcuts': 'C' }, 'Von Hand herstellen') : null, h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×')),
     h('div.glim-inv-scroll',                                 // rollt bei vielen Gegenständen, Kopf und Fuß bleiben stehen
       h('p', 'Wähle einen Gegenstand und dann einen Platz der Leiste. Zwei Plätze nacheinander tauschen. Am Computer gehen auch die Ziffern 1–9.'),
       list,
@@ -1610,6 +1682,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     if (!b || gone || !shown) return;
     const act = b.dataset.act;
     if (act === 'close' || act === 'done') { hide(true); return; }
+    if (act === 'craft') { call(onCraft); return; }
     if (act === 'clear') { if (sel?.kind === 'slot') commit(clearBar(bar, sel.index)); return; }
     if (act === 'use') { if (!b.disabled && b.dataset.item && typeof onUse === 'function') call(onUse, b.dataset.item); return; }
     if (act === 'item') {
@@ -1640,6 +1713,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   function onKey(e) {
     if (e.key === 'Escape' || e.code === 'KeyE') { hide(true); return true; }
+    if (e.code === KEYS.craft && typeof onCraft === 'function') { if (!e.repeat) call(onCraft); return true; }
     const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (m) { if (!e.repeat) digit(Number(m[1]) - 1); return true; }
     if (e.key === 'Tab') return trapTab(box, e);

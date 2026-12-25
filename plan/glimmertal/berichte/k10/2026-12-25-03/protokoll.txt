@@ -1,0 +1,81 @@
+Adresse http://127.0.0.1:8110 · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k10 · Node v26.15.1 · Chromium 159.0.8154.6 · 2026-12-25T19:38:55.848Z
+
+OK   B4 · Computer: Hinweis „laufen“ steht da, im Wortlaut — {"id":"laufen","done":"false","text":"Klick ins Bild und schau dich mit der Maus um. Mit W A S D läufst du."}
+OK   B4 · Computer: Hinweis „springen“ steht da, im Wortlaut — {"id":"springen","done":"false","text":"Leertaste springt."}
+OK   B4 · Computer: Hinweis „bauen“ steht da, im Wortlaut — {"id":"bauen","done":"false","text":"Linksklick baut ab, Rechtsklick setzt. Mit 1 bis 9 wählst du, was du in der Hand hast."}
+OK   B4 · Computer: der Kasten verdeckt weder Uhr noch Kompass, Datum, Schritt oder Fläche
+OK   B4 · Computer: Hinweis „benutzen“ steht da, im Wortlaut — {"id":"benutzen","done":"false","text":"Q benutzt, was du ansiehst: Leute, Felder, Truhen."}
+OK   B4 · Computer: Hinweis „inventar“ steht da, im Wortlaut — {"id":"inventar","done":"false","text":"E öffnet dein Inventar."}
+OK   B4 · Computer: das offene Inventar verdeckt den Kasten
+OK   B4 · Computer: Hinweis „tagebuch“ steht da, im Wortlaut — {"id":"tagebuch","done":"false","text":"J öffnet das Tagebuch. Dort steht, wie eure Geschichte weitergeht."}
+OK   B4 · Computer: am Ende nennt der Schluss die Seite „Steuerung“ — {"id":"schluss","done":"false","text":"Alle Tasten stehen im Menü unter „Steuerung“. Das Menü öffnet Esc."}
+     Computer: laufen → springen → bauen → benutzen → inventar → tagebuch (1280 × 800)
+OK   B4 · Tablet: Hinweis „laufen“ steht da, im Wortlaut — {"id":"laufen","done":"false","text":"Zieh links im Bild zum Laufen und rechts zum Umsehen."}
+OK   B4 · Tablet: Hinweis „springen“ steht da, im Wortlaut — {"id":"springen","done":"false","text":"Springen liegt rechts unten."}
+OK   B4 · Tablet: Hinweis „bauen“ steht da, im Wortlaut — {"id":"bauen","done":"false","text":"Abbauen und Setzen liegen rechts. Tipp unten auf die Leiste, um zu wählen, was du in der Hand hast."}
+OK   B4 · Tablet: der Kasten verdeckt weder Uhr noch Kompass, Datum, Schritt oder Fläche
+OK   B4 · Tablet: Hinweis „benutzen“ steht da, im Wortlaut — {"id":"benutzen","done":"false","text":"Benutzen wirkt auf das, was du ansiehst: Leute, Felder, Truhen."}
+OK   B4 · Tablet: Hinweis „inventar“ steht da, im Wortlaut — {"id":"inventar","done":"false","text":"Inventar liegt links unten."}
+OK   B4 · Tablet: das offene Inventar verdeckt den Kasten
+OK   B4 · Tablet: Hinweis „tagebuch“ steht da, im Wortlaut — {"id":"tagebuch","done":"false","text":"Tagebuch liegt oben links. Dort steht, wie eure Geschichte weitergeht."}
+OK   B4 · Tablet: am Ende nennt der Schluss die Seite „Steuerung“ — {"id":"schluss","done":"false","text":"Alles Weitere steht im Menü oben rechts unter „Steuerung“."}
+     Tablet: laufen → springen → bauen → benutzen → inventar → tagebuch (1180 × 820)
+OK   B4 · nach acht Sekunden ist der Kasten weg
+OK   B4 · nach dem Neuladen kommen die Hinweise nicht wieder — {"v":1,"step":7,"seen":[],"off":false}
+OK   B4 · der erste Bauvorschlag der anderen erklärt sich — {"id":"ghost","done":"false","text":"Die andere schlägt dir etwas zum Bauen vor. R nimmt es an."}
+OK   B4 · „Hinweise aus“ gilt sofort und für dieses Gerät
+OK   B4 · die Seite „Steuerung“ steht im Spielmenü und zeigt am Computer Tasten
+OK   B4 · der Glimmerfaden trägt vor dem Prolog den Zusatz „später“ — Glimmerfaden halten und lösen, der anderen aufhelfenspäter
+T
+OK   B4 · hinter der Seite bewegt sich nichts
+OK   B4 · Esc schließt sie, der Fokus liegt auf der Spielfläche
+OK   B4 · am Tablet zeigt sie die Flächen
+OK   B4 · Handy hoch: „Steuerung“ steht im Startmenü
+OK   B4 · Handy hoch: danach steht das Startmenü wieder da, der Fokus auf dem Knopf
+OK   B4 · Handy quer: „Steuerung“ steht im Startmenü
+OK   B4 · Handy quer: danach steht das Startmenü wieder da, der Fokus auf dem Knopf
+OK   B4 · kann das Gerät beides, schaltet ein Knopf auf „Tastatur“ um
+OK   B4 · Altwald, Schritt 3: am Computer steht „T Faden“ neben dem Schritt — {"control":"thread","text":"T Faden","step":"schrein"}
+OK   B4 · am Tablet steht dort die Fläche „Faden“ — {"control":"thread","text":"Faden","step":"schrein"}
+OK   B4 · Gaben am Computer: „Freigeschaltet · Taste T“ — Freigeschaltet · Taste T
+OK   B4 · Gaben am Tablet: „Freigeschaltet · Fläche „Faden““ — Freigeschaltet · Fläche „Faden“
+     Spielbild: 31 Texte
+     Inventar: 73 Texte
+     Gestenrad: 41 Texte
+     Herstellen: 108 Texte
+     Spielmenü: 43 Texte
+     Figur gestalten: 137 Texte
+     Steuerung: 67 Texte
+     Tagebuch: 53 Texte
+OK   B17 · mit Touch nennt kein sichtbarer Text eine Taste
+OK   B9 · Q ohne Ziel öffnet nichts — 4 Blicke ohne Ziel
+OK   B9 · C öffnet „Von Hand herstellen“
+OK   B9 · Futter lässt sich herstellen
+OK   B9 · Dünger lässt sich herstellen
+OK   B9 · ein zweites C schließt die Tafel
+OK   B9 · am Tablet öffnet sie der Knopf im Inventar
+OK   B12 · Tablet: Menü, „Foto aufnehmen“ legt ein Bild unter ~/Bilder/Glimmertal/ ab — Glimmertal 2026-12-25 20.37.25.png
+OK   B12 · die Meldung nennt den Ort — Foto gesichert. Du findest es in der App Fotos unter „Glimmertal“.
+OK   B12 · P arbeitet wie bisher
+OK   B10 · neue Welt: beide sehen den Figuren-Editor
+OK   B10 · mit eigenem Text, „Später“ und dem Fokus im Namensfeld
+OK   B10 · die Hinweise warten so lange
+OK   B10 · danach beginnen die Hinweise
+OK   B10 · der Name kommt bei der anderen an
+OK   B10 · nach „Später“ oder „Speichern“ und dem Neuladen kommt er nicht wieder
+OK   B10 · eine Welt mit gewähltem Namen öffnet ihn nie
+OK   B10 · die Ankunftsszene kommt zuerst, ohne Editor und Hinweis darüber
+OK   B10 · nach der Szene öffnet er sich bei beiden
+OK   B7 · bei offenem Spielmenü wartet die Morgenkarte
+OK   B7 · das Menü behält die Tasten
+OK   B7 · danach erscheint sie
+OK   B7 · „Los geht’s“ schließt sofort, der Fokus liegt auf der Spielfläche
+     Zeiger vorher gefangen: true
+OK   B7 · mit gehaltenem W steht die Karte nach zwei Sekunden noch
+OK   B7 · der Zeiger ist frei
+OK   B7 · ein Klick auf die Karte schließt sie und ändert keinen Block — [{"last":2,"edits":2},{"last":2,"edits":2}]
+OK   B7 · der Abspann öffnet sich nach der Szene, der Zeiger ist frei
+OK   B7 · er ist mit der Maus bedienbar
+OK   B7 · nach dem Abspann liegt der Fokus auf der Spielfläche — CANVAS
+Konsole: nichts Unerwartetes
+== 65 bestanden, 0 fehlgeschlagen

@@ -173,7 +173,7 @@ async function tabs(p, root) {
 if (on('b20') || on('b5')) await part('B20 und B5', [], async (A, B) => {
   if (on('b20')) {
     for (const [name, open, root] of [['Inventar', () => key(A, 'KeyE'), '[data-view="inventory"]'], ['Gestenrad', () => key(A, 'KeyG'), '[data-view="gestures"]'], ['Tagebuch', () => key(A, 'KeyJ'), '[data-view="journal"]'],
-      ['Herstellen', () => dbg(A, (d) => { d.look(0, 1.5); }).then(() => sleep(300)).then(() => key(A, 'KeyQ')), '[data-view="craft"]'],
+      ['Herstellen', () => dbg(A, (d) => { d.look(0, 1.5); }).then(() => sleep(300)).then(() => key(A, 'KeyC')), '[data-view="craft"]'],
       ['Figuren-Editor', () => dbg(A, (d) => d.openAvatar()).then(() => sleep(500)), '[data-view="avatar"]'], ['Spielmenü', () => key(A, 'Escape'), MENU]]) {
       await open();
       const away = await tabs(A, root);

@@ -131,7 +131,7 @@ const savedText = (w) => (Number.isFinite(w.savedAt) ? `Gesichert ${stampText(w.
 
 export function mountStart(root, {
   onOpen = null, onJoin = null, onBuild = null, onProbe = null, stage = null,
-  worlds, onNew = null, onWorld = null, onAsk = null, onRemove = null, onExport = null, onImport = null, onLater = null, fullscreen = null,
+  worlds, onNew = null, onWorld = null, onAsk = null, onRemove = null, onExport = null, onImport = null, onLater = null, fullscreen = null, onControls = null,
 } = {}) {
   const library = worlds !== undefined;                      // mit Weltliste: „Welt öffnen“ legt eine neue an
   let gone = false;
@@ -277,9 +277,10 @@ export function mountStart(root, {
       run(onImport, text, picked.name, picked.lastModified);
     } });
   const imports = library && onImport;
-  const more = imports || fullscreen ? h('div.glim-start-more',
+  const more = imports || fullscreen || onControls ? h('div.glim-start-more',
     imports ? [file, h('button', { type: 'button', dataset: { act: 'import-world' }, onclick: () => file.click() }, 'Welt aus Datei laden')] : null,
-    fullscreen ? h('button', { type: 'button', dataset: { act: 'fullscreen' }, onclick: () => run(fullscreen.run) }, fullscreen.label) : null) : null;
+    fullscreen ? h('button', { type: 'button', dataset: { act: 'fullscreen' }, onclick: () => run(fullscreen.run) }, fullscreen.label) : null,
+    onControls ? h('button', { type: 'button', dataset: { act: 'controls' }, onclick: () => run(onControls) }, 'Steuerung') : null) : null;
 
   function setNote(text, kind = 'info') {
     note.textContent = text || '';
