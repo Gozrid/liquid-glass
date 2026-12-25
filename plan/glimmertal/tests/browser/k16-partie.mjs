@@ -31,6 +31,10 @@ const back = (p) => p.page.evaluate(() => window.__lose.restoreContext());
 const tafel = (p) => p.page.evaluate((s) => document.querySelector(s)?.innerText ?? null, TAFEL);
 /** Wartet auf die Tafel. → Millisekunden bis dahin oder null */
 const appears = async (p, limit) => { const t0 = Date.now(); while (Date.now() - t0 < limit) { if (await tafel(p)) return Date.now() - t0; await sleep(40); } return null; };
+/** Wo der Fokus liegt: 'tafel' (Bild weg), 'pause' (andere Tafel), dahinter der Knopf, sonst 'spiel'. */
+const focus = (p) => p.page.evaluate(() => { const e = document.activeElement, box = e?.closest('.glim-panel'); return `${box ? (box.classList.contains('graphics') ? 'tafel' : 'pause') : 'spiel'}${e?.dataset?.act ? `:${e.dataset.act}` : ''}`; });
+/** Alle offenen Tafeln: Titel, ob bedienbar, ob oben liegend. */
+const panels = (p) => p.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-panel`)].map((e) => { const b = e.querySelector('h2').getBoundingClientRect(); return [e.querySelector('h2').textContent, !e.inert, e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))]; }), WIN);
 /** Klickt in die Welt, bis der Zeiger gefangen ist, wie beim Spielen. */
 const held = (p) => p.page.evaluate(() => document.pointerLockElement?.className ?? null);
 const grab = async (p) => { const b = await p.page.locator(`${WIN} .glim-play canvas`).boundingBox(); await p.page.mouse.click(b.x + b.width / 2, b.y + b.height / 3); for (let i = 0; i < 40 && !await held(p); i++) await sleep(50); return held(p); };
@@ -194,6 +198,34 @@ try {
   await back(A);
   t.check('D9: kommt das Bild doch zurück, schließt sich die Tafel', await A.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 }).then(() => true, () => false) && (await picture(A)).spread > 10);
 
+  // Zusammen mit der Pause aus N2: Die andere ist gerade nicht am Spiel. Erst Tafel, dann Pause darunter
+  const DARK = 'Das Bild ist weg', REST = 'Kurze Pause', both = metrics.d9.pause = {};
+  await lose(A);
+  await appears(A, 8000);
+  await see(B, false);
+  await stateIs(A, 'paused', 10000);
+  both.darunter = [await panels(A), await focus(A)];
+  await shot(A, 'bild-weg-in-der-pause');
+  await back(A);
+  await A.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 });
+  both.danach = [await panels(A), await focus(A)];
+  await see(B, true);
+  both.weiter = [await stateIs(A, 'playing', 10000) && await stateIs(B, 'playing', 10000), await panels(A)];
+  t.check('D9 und N2: Kommt die Pause zur offenen Tafel dazu, bleibt die Tafel oben und allein bedienbar', same(both.darunter, [[[REST, false, false], [DARK, true, true]], 'tafel']) || same(both.darunter, [[[DARK, true, true], [REST, false, false]], 'tafel']), J(both.darunter));
+  t.check('D9 und N2: Ist das Bild wieder da, steht die Pause frei, danach geht es von selbst weiter', same(both.danach, [[[REST, true, true]], 'pause']) && same(both.weiter, [true, []]), J([both.danach, both.weiter]));
+  // Erst Pause, dann Tafel
+  await see(B, false);
+  await stateIs(A, 'paused', 10000);
+  await lose(A);
+  await appears(A, 8000);
+  both.darueber = [await panels(A), await focus(A)];
+  await see(B, true);
+  both.ohnePause = [await stateIs(A, 'playing', 10000), await panels(A), await focus(A)];
+  await back(A);
+  await A.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 });
+  both.ende = [await panels(A), (await picture(A)).spread > 10];
+  t.check('D9 und N2: Geht das Bild in der Pause verloren, liegt die Tafel darüber und überdauert das Ende der Pause', same(both.darueber, [[[REST, false, false], [DARK, true, true]], 'tafel']) && same(both.ohnePause, [true, [[DARK, true, true]], 'tafel']) && same(both.ende, [[], true]), J(both));
+
   await see(A, false);
   await lose(A);
   t.check('D9: im Hintergrund zählt die Zeit nicht', await appears(A, 4500) === null);
@@ -224,16 +256,15 @@ try {
   t.check('D9: „Seite neu laden“ sichert den Stand und lädt neu', now.rev >= was.rev && now.tick >= was.tick, J({ was, now }));
 
   // Verbindung reißt bei offener Tafel ab (B hat keine Grafik mehr, A ist schon neu geladen): Die Pause darunter bekommt keinen Fokus
-  const focus = () => B.page.evaluate(() => { const e = document.activeElement; return { act: e?.dataset?.act ?? null, tafel: !!e?.closest('.graphics') }; });
   const hidden = { state: await stateIs(B, 'paused', 30000), before: null, after: null };
   await B.page.locator(`${WIN} .glim-panel [data-act="again"]`).waitFor();
-  hidden.before = await focus();
+  hidden.before = await focus(B);
   await B.page.keyboard.press('Tab');
-  hidden.tab = await focus();
+  hidden.tab = await focus(B);
   await back(B);
   await B.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 });
-  hidden.after = await focus();
-  t.check('D9: reißt bei offener Tafel die Verbindung ab, bleibt der Fokus auf der Tafel und geht danach an die Pause', hidden.state && hidden.before.act === 'reload' && hidden.tab.act !== 'again' && hidden.tab.act !== 'menu' && hidden.after.act === 'again', J(hidden));
+  hidden.after = await focus(B);
+  t.check('D9: reißt bei offener Tafel die Verbindung ab, bleibt der Fokus auf der Tafel und geht danach an die Pause', hidden.state && hidden.before === 'tafel' && hidden.tab === 'tafel:reload' && hidden.after === 'pause', J(hidden));
 
   // Neustart: Die Sichtweite von B ist noch „mittel“
   await devApp(B.page);
