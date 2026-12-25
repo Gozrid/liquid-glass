@@ -125,6 +125,15 @@ GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node p
 
 `k16-bild` misst am Fenster das Flackern beim Ziehen und auf der Prüfseite Dunst, Unterwasserbild, stillen Worker, Figuren und Sichtweite. `K16_APP=<Wurzel>` lädt eine andere Fassung der App für den Vergleich vorher und nachher. `k16-partie` spielt zu zweit, B als nachgestelltes Handy: Sichtweite im Spielmenü und nach dem Neustart, weite Sicht in Szenen samt Rückkehr zum Gerätewert, Grafikverlust mit Rückkehr, Tafel, Hintergrund und Neuladen. Die Bildrate auf echten Geräten misst beides nicht.
 
+## Ton aus dem Worker, Regen und Donner (D2, D11)
+
+```sh
+GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/d2.mjs
+GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/d11.mjs
+```
+
+`d2` misst mit dem Profiler, wie lange der Hauptfaden am Ton rechnet, und die Bildlücken bei der ersten Eingabe und auf dem Weg in den Stollen (`D2_NUR_MESSEN=1`: nur messen, auch auf einem alten Stand). Dazu ein Gastgerät ohne Worker und ein Rundgang durch alle Musikorte. `d11` zählt an einem Gewittertag Blitze im Bild und Donner im Ton. Die Last des Rechners steht bei den Messwerten. Berichte: [D2](../berichte/d2/2026-12-24-02/BERICHT.md), [D11](../berichte/d11/2026-12-24-01/BERICHT.md)
+
 ## Cutscenes
 
 ```sh
