@@ -13,7 +13,7 @@ const run = runDir('fenster');
 const t = tally();
 const J = JSON.stringify;
 const metrics = {};
-const QUER = { width: 1180, height: 820 }, HOCH = { width: 820, height: 1180 }, HANDY = { width: 390, height: 844 }, HANDYQUER = { width: 844, height: 390 };
+const QUER = { width: 1180, height: 820 }, HOCH = { width: 820, height: 1180 }, HANDY = { width: 390, height: 844 }, HANDYQUER = { width: 844, height: 390 }, LAPTOP = { width: 1280, height: 610 };
 const NOTES = '.win[data-app="notes"]';
 
 const turn = async (p, size) => { await p.page.setViewportSize(size); await sleep(500); };
@@ -121,6 +121,17 @@ try {
   const tiny = await rect(p, NOTES);
   await turn(p, QUER);
   t.check('im Handy-Querformat geöffnet: vergrößert, auf großer Fläche in eigener Größe', tiny.max && size(await rect(p, NOTES)) === size(notes) && (await rect(p, NOTES)).innen, J([tiny, await rect(p, NOTES)]));
+
+  // Flacher Laptop: normale Fenster wie vor B3, ganz im Bild
+  await wm((w) => w.closeAll());
+  await turn(p, LAPTOP);
+  await sysOpen(p.page, 'notes');
+  await sysOpen(p.page, 'glimmer');
+  await sleep(700);
+  const flat = [await rect(p), await rect(p, NOTES)];
+  await turn(p, { ...LAPTOP, height: 560 });
+  await turn(p, LAPTOP);
+  t.check('1280 × 610: Fenster öffnen in eigener Größe und nicht vergrößert, auch nach einer Änderung der Höhe', flat.every((x) => !x.max && x.innen) && flat[1].w === notes.w && J([await rect(p), await rect(p, NOTES)]) === J(flat), J(flat));
   logs.push(...p.logs);
   await p.close();
 

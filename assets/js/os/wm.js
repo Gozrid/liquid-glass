@@ -11,8 +11,8 @@ const KEEP = 70;       // so viel Fenster bleibt immer greifbar
 const GAP = 6;
 const MAX_SPACES = 6;
 const SESSION = 'fableos.session';
-/** Auf so kleiner Fläche (Handy hochkant oder quer) liegt jedes Fenster vergrößert. */
-const isSmall = (A) => A.w < 720 || A.h < 500;
+/** Auf so kleinem Bildschirm (Handy hochkant oder quer) liegt jedes Fenster vergrößert. Ein flacher Laptop zählt nicht dazu. */
+const isSmall = () => innerWidth < 720 || innerHeight < 500;
 const menubarH = () => document.getElementById('menubar')?.offsetHeight || 34;
 
 const ZONES = [
@@ -30,7 +30,7 @@ export class WM {
     this.focused = null;
     this.overview = false;
     this.space = 0;
-    this.small = false;           // kleine Fläche (isSmall) beim letzten Öffnen oder Ändern
+    this.small = false;           // kleiner Bildschirm (isSmall) beim letzten Öffnen oder Ändern
     this.spaceCount = clamp(store.get('fableos.spaces', 1) | 0, 1, MAX_SPACES);
     this.iconRect = () => null;   // setzt das Dock: App-ID → Rechteck des Symbols
     this.strip = h('div#spaces', { hidden: true, 'aria-label': 'Schreibtische' });
@@ -315,7 +315,7 @@ export class WM {
   onViewport() {
     if (this.overview) this.toggleOverview(false);
     const shrunk = !this.small;          // nur der Wechsel vergrößert: Wer danach selbst anordnet, behält das
-    this.small = isSmall(this.area());
+    this.small = isSmall();
     for (const w of this.wins) {
       if (this.small && shrunk) w.autoSnap();
       else if (!this.small && w.autoMax) { w.autoBack(); continue; }
@@ -447,7 +447,7 @@ class Win {
       this.body.replaceChildren(h('div.win-error', appIcon(app), h('b', `„${app.name}“ ist abgestürzt.`), h('pre.mono', String(err?.message || err)),
         h('button.kit-btn', { type: 'button', onclick: () => { const id = app.id; this.close(); setTimeout(() => sys.open(id), 250); } }, 'Erneut öffnen')));
     }
-    wm.small = isSmall(A);
+    wm.small = isSmall();
     if (wm.small || opts?.snapped) {
       this.snapped = wm.small ? 'max' : opts.snapped;
       this.autoMax = wm.small && opts?.snapped !== 'max';
