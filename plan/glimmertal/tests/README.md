@@ -125,6 +125,15 @@ GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node p
 
 Zwei frische Profile, stumm. Hält den Audiokontext von außen an und holt ihn mit Taste, Tipp und Rückkehr zurück, misst den Pegel in Pause, beim Sichern (`keep`) und nach einem Verbindungsverlust. Der Messknoten sitzt vor der Stummschaltung. Hintergrund ist nachgestellt, Anruf und Bildschirmsperre brauchen echte Geräte. [Bericht](../berichte/d1/2026-12-24-01/BERICHT.md)
 
+## Ton aus dem Worker, Regen und Donner (D2, D11)
+
+```sh
+GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/d2.mjs
+GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/d11.mjs
+```
+
+`d2` misst mit dem Profiler, wie lange der Hauptfaden am Ton rechnet, und die Bildlücken bei der ersten Eingabe und auf dem Weg in den Stollen (`D2_NUR_MESSEN=1`: nur messen, auch auf einem alten Stand). Dazu ein Gastgerät ohne Worker und ein Rundgang durch alle Musikorte. `d11` zählt an einem Gewittertag Blitze im Bild und Donner im Ton. Die Last des Rechners steht bei den Messwerten. Berichte: [D2](../berichte/d2/2026-12-24-02/BERICHT.md), [D11](../berichte/d11/2026-12-24-01/BERICHT.md)
+
 ## Cutscenes
 
 ```sh

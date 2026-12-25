@@ -1,0 +1,20 @@
+Lauf 2026-12-24-02 · http://127.0.0.1:8118
+     Last 9.2 9.5 15.5 · Ruhe {"bilder":182,"luecken":[108],"kontext":0,"ton":{"bloecke":[],"groesster":0,"summe":0}}
+     erste Eingabe {"bilder":303,"luecken":[45,145],"kontext":141.2,"ton":{"bloecke":[],"groesster":1.5,"summe":9},"erste":true}
+     Weg in den Stollen {"bilder":938,"luecken":[49],"kontext":0,"ton":{"bloecke":[],"groesster":1.5,"summe":10.3}}
+OK   der Weg führt vom Stück des Hofs in das der Höhle — {"place":"hoehle","season":"summer","weather":"sun","night":true}
+OK   erste Eingabe: kein Stück Tonberechnung über 50 ms im Hauptfaden — größtes 1.5 ms, zusammen 9 ms, dazu 141.2 ms für das Tongerät
+OK   Weg in den Stollen: ebenso — größtes 1.5 ms, zusammen 10.3 ms
+OK   der Worker rechnet, der Hauptfaden keinen Musikton — {"mode":"worker","why":null,"waiting":0,"done":87,"errors":0,"slices":0}
+OK   kein Musikton kam zu spät, das Stück läuft — 20 geplant, 0 zu spät, 13.7 MB
+OK   alle Klänge liegen bereit — 64 fertig, davon 0 vorab im Hauptfaden
+OK   es klingt (Pegel vor der Stummschaltung) — -40.3 dBFS
+OK   ohne Worker rechnet der Hauptfaden in Scheiben, Musik und Klänge sind da — {"mode":"main","why":"kein Ton-Worker (Prüfung)","waiting":3,"done":74,"errors":0,"slices":74}, -41.2 dBFS
+OK   Rundgang durch alle Orte und Jahreszeiten: Musikpuffer unter 32 MB — Spitze 32.0 MB, 626 Töne gerechnet
+OK   dabei kommt kein Ton zu spät, alle aus dem Worker — 1440 geplant, 0 zu spät
+     Beginn eines neuen Stücks nach 60 bis 269 ms · größte Bildlücke 18 ms
+OK   jedes Stück beginnt vor der Frist von vier Sekunden
+OK   fünf schnelle Wechsel: Es gilt der letzte — {"ms":43,"place":"lindhain","lead":"lute","late":0}
+OK   eine Stimme kommt aus dem Worker — nach 14 ms
+Konsole: nichts Unerwartetes
+== 13 bestanden, 0 fehlgeschlagen

@@ -4,11 +4,13 @@
 //
 // SR = 24000
 // renderVoice(text, stimme) → Float32Array         rein bis auf das Rauschen des Synthesizers, knapp 20 ms für fünf Sekunden
-// createVoice({ context }) → voice                 context wie bei createSounds (Funktion oder AudioContext), eigener Kanal: Die Stimme
+// createVoice({ context, tones? }) → voice         context wie bei createSounds (Funktion oder AudioContext), eigener Kanal: Die Stimme
 //                                                  verdrängt keine Klänge und wird von keinem verdrängt. Es spricht höchstens eine.
+//                                                  tones: Warteschlange aus audio/tones.js. Mit ihr rechnet der Worker, ein Satz ohne
+//                                                  Vorlauf beginnt, sobald er fertig ist. Ohne sie rechnet say() ihn sofort.
 //   voice.say(text, stimme, { key?, from? }) → boolean   beginnt zu sprechen, wenn der Text neu ist: Derselbe key (Vorgabe: der Text)
 //                                                  startet nicht noch einmal. from: Sekunden, die schon vorbei sind.
-//   voice.prepare(text, stimme)                    rechnet den Klang vorab in einer Pause des Browsers
+//   voice.prepare(text, stimme)                    rechnet den Klang vorab, im Worker oder in einer Pause des Browsers
 //   voice.stop()                                   blendet in 60 ms aus und vergisst den key · voice.forget() vergisst nur den key
 //   voice.setVolume(0…1) · voice.setPlace({ gain, pan })   Lautstärke des Reglers „Stimmen“ · Ort der Stimme
 //   voice.resume() · voice.stats() → { running, speaking, said, volume, cached } · voice.dispose()
@@ -75,23 +77,52 @@ export function renderVoice(text, voice) {
 
 // ---------- Wiedergabe ----------
 const CACHE = 12;
+const LEAD = 0.03;                      // stiller Vorlauf jedes Satzes (planOf): So viel Verspätung holt ein Satz aus dem Worker unhörbar auf
+const LAG = 0.4;                        // bis dahin beginnt er nur später. Kommt er noch später, setzt er mitten im Text ein, passend zur Anzeige
 const GAIN = 1.5;                       // die Stimme liegt über den Ereignisklängen, die Musik weicht ihr (music.duck)
 const clamp01 = (v) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
 
-export function createVoice({ context = null } = {}) {
-  const cache = new Map();
+export function createVoice({ context = null, tones = null } = {}) {
+  const cache = new Map(), asked = new Map();                            // fertige Sätze · bestellte Sätze { ticket, rank }
   let ctx = null, master = null, volume = 1, place = { gain: 1, pan: 0 }, live = null, key = null, said = 0, disposed = false;
+  let due = null;                                                        // angesagter Satz, der noch gerechnet wird
   const idle = new Set();
 
-  function samplesOf(text, voice) {
-    const id = JSON.stringify([text, voice]);
-    let a = cache.get(id);
-    if (!a) {
-      a = renderVoice(text, voice);
-      if (cache.size >= CACHE) cache.delete(cache.keys().next().value);
-      cache.set(id, a);
-    }
+  const idOf = (text, voice) => JSON.stringify([text, voice]);
+  function keep(id, a) {
+    if (cache.size >= CACHE) cache.delete(cache.keys().next().value);
+    cache.set(id, a);
     return a;
+  }
+  const samplesOf = (text, voice, id = idOf(text, voice)) => cache.get(id) ?? keep(id, renderVoice(text, voice));
+  function order(text, voice, id, rank) {
+    const open = asked.get(id);
+    if (cache.has(id) || (open && (open.rank === rank || rank !== 'say' || !tones.cancel(open.ticket)))) return;
+    const entry = { rank, ticket: 0 };
+    asked.set(id, entry);
+    entry.ticket = tones.ask({ art: 'voice', text, voice }, rank, (data) => {
+      asked.delete(id);
+      if (disposed) return;
+      if (data) keep(id, data);
+      if (due?.id !== id) return;
+      const { from, at } = due, wait = ctx.currentTime - at;
+      due = null;
+      if (data) begin(data, from + (from || wait > LAG ? wait : Math.min(wait, LEAD)));
+    });
+  }
+  function begin(data, from) {
+    if (from >= data.length / SR - 0.05) return;
+    const buf = ctx.createBuffer(1, data.length, SR);
+    buf.getChannelData(0).set(data);
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf;
+    g.gain.value = GAIN * place.gain;
+    src.connect(g);
+    let p = null;
+    if (typeof ctx.createStereoPanner === 'function') { p = ctx.createStereoPanner(); p.pan.value = place.pan; g.connect(p); p.connect(master); } else g.connect(master);
+    src.onended = () => { if (live?.src === src) live = null; try { src.disconnect(); g.disconnect(); p?.disconnect(); } catch { /* egal */ } };
+    src.start(ctx.currentTime, Math.max(0, from));
+    live = { src, g, p };
   }
   function resume() {
     if (disposed) return false;
@@ -104,6 +135,7 @@ export function createVoice({ context = null } = {}) {
     return true;
   }
   function hush() {
+    due = null;
     if (!live) return;
     const v = live;
     live = null;
@@ -123,23 +155,13 @@ export function createVoice({ context = null } = {}) {
       key = next;
       said += 1;
       if (!ctx || volume <= 0) return true;
-      const data = samplesOf(text, voice);
-      if (from >= data.length / SR - 0.05) return true;
-      const buf = ctx.createBuffer(1, data.length, SR);
-      buf.getChannelData(0).set(data);
-      const src = ctx.createBufferSource(), g = ctx.createGain();
-      src.buffer = buf;
-      g.gain.value = GAIN * place.gain;
-      src.connect(g);
-      let p = null;
-      if (typeof ctx.createStereoPanner === 'function') { p = ctx.createStereoPanner(); p.pan.value = place.pan; g.connect(p); p.connect(master); } else g.connect(master);
-      src.onended = () => { if (live?.src === src) live = null; try { src.disconnect(); g.disconnect(); p?.disconnect(); } catch { /* egal */ } };
-      src.start(ctx.currentTime, Math.max(0, from));
-      live = { src, g, p };
+      const id = idOf(text, voice);
+      if (tones && !cache.has(id)) { due = { id, from, at: ctx.currentTime }; order(text, voice, id, 'say'); } else begin(samplesOf(text, voice, id), from);
       return true;
     },
     prepare(text, voice) {
       if (disposed || !text || !voice || volume <= 0 || !ctx) return;
+      if (tones) { order(text, voice, idOf(text, voice), 'next'); return; }
       const ask = globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 30));
       const id = ask(() => { idle.delete(id); if (!disposed) samplesOf(text, voice); });
       idle.add(id);
@@ -156,13 +178,14 @@ export function createVoice({ context = null } = {}) {
       if (live && ctx) { live.g.gain.setTargetAtTime(GAIN * place.gain, ctx.currentTime, 0.08); live.p?.pan.setTargetAtTime(place.pan, ctx.currentTime, 0.08); }
     },
     resume,
-    stats: () => ({ running: !!ctx, speaking: !!live, said, volume, cached: cache.size }),
+    stats: () => ({ running: !!ctx, speaking: !!(live || due), said, volume, cached: cache.size }),
     dispose() {
       if (disposed) return;
       hush();
       disposed = true;
       const drop = globalThis.cancelIdleCallback ?? clearTimeout;
       for (const id of idle) drop(id);
+      for (const { ticket } of asked.values()) tones.cancel(ticket);
       try { master?.disconnect(); } catch { /* egal */ }
       cache.clear();
       ctx = null;
