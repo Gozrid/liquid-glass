@@ -145,6 +145,7 @@ style('glimmer-journal', `
 .glim-journal-people .glim-journal-print-head h4 { font-size: 15px; }
 .glim-journal-unlocks { list-style: none; padding: 0; display: grid; gap: 3px; font-size: 13px; }
 .glim-journal-unlocks li { padding-left: 16px; position: relative; color: #d9ccb0; }
+.glim-journal-unlocks small { display: block; color: #ebdab8; font-size: 12px; }
 .glim-journal-unlocks li::before { content: '·'; position: absolute; left: 4px; color: #9fb093; }
 .glim-journal-unlocks li[data-unlocked="true"] { color: #caf0ad; }
 .glim-journal-unlocks li[data-unlocked="true"]::before { content: '✓'; color: #caf0ad; left: 1px; }
@@ -506,8 +507,9 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const gifts = { wasserform: 'Wasserform', steinruf: 'Steinruf', lichtsaat: 'Lichtsaat', freiform: 'Freies Formen' };
     return h('section.glim-inset.glim-journal-card', { dataset: { id: 'settings' } },
       h('div.glim-journal-progress', {}, h('h4', 'Spielweise'),
-        act('Friedlich', 'peaceful', 'story.peaceful', { enabled: !peaceful },
+        act(`Friedlich: ${peaceful ? 'an' : 'aus'}`, 'peaceful', 'story.peaceful', { enabled: !peaceful },
           { role: 'switch', 'aria-checked': String(peaceful) })),
+      h('p.glim-journal-small', 'Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederzeit wechseln.'),
       h('h4', 'Gaben'), h('ul.glim-journal-gifts', {}, [['thread', 'Glimmerfaden'], ['formstab', 'Formstab'], ...Object.entries(gifts)].map(([id, name]) =>
         h('li', { dataset: { ability: id, unlocked: String(Boolean(abilities?.[id])) } }, name,
           h('b', abilities?.[id] ? 'Freigeschaltet' : 'Noch verborgen')))),
@@ -740,8 +742,8 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
         h('ul.glim-journal-people', {}, people.map((p) => h('li', { dataset: { person: p.personId } },
           h('div.glim-journal-print-head', {}, h('h4', p.name), h('small.glim-journal-small', p.role)),
           h('div.glim-journal-progress', {}, hearts(p.reputation), h('small.glim-journal-small', `Ruf ${p.reputation}`)),
-          h('ul.glim-journal-unlocks', {}, p.unlocks.map((u) => h('li', { dataset: { id: u.id, unlocked: String(u.unlocked) }, title: u.text },
-            u.unlocked ? u.title : `${u.title} · noch ${heartsText(u.missing)}`))),
+          h('ul.glim-journal-unlocks', {}, p.unlocks.map((u) => h('li', { dataset: { id: u.id, unlocked: String(u.unlocked) } },
+            u.unlocked ? u.title : `${u.title} · noch ${heartsText(u.missing)}`, h('small', u.text)))),
           p.next ? null : h('p.glim-journal-small', 'Beide Stufen freigeschaltet.'))))),
     ];
   }
