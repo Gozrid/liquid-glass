@@ -53,7 +53,8 @@ const LOCKED = ['top.strickjacke', 'top.mantel', 'top.kittel', 'top.umhang', 'to
   'topColor.12', 'topColor.13', 'topColor.14', 'topColor.15', 'bottomColor.12', 'bottomColor.13', 'bottomColor.14', 'bottomColor.15',
   'extra.strohhut', 'extra.halstuch'];
 const TAB_ORDER = ['name', 'random', 'cancel', 'save', 'body', 'skin', 'hair', 'hairColor', 'eyes', 'top', 'topColor', 'bottomColor', 'extra'];
-const GROUPS = ['all', 'nature', 'build', 'color', 'furniture', 'light', 'item'];
+// Seit Korrektur B14 steht vor „Alle“ der Schalter „Herstellbar“ (hier 'ready') und über der Reihe das Feld „Suchen“
+const GROUPS = ['ready', 'all', 'nature', 'build', 'color', 'furniture', 'light', 'item'];
 // Messwerte aus Teil 1 (Lauf 2026-12-07-01, vor der Hülle für geringe Höhe): die übrigen Größen bleiben dabei
 const TEIL1_FILE = path.join(PLAN, 'berichte/7u-editor/2026-12-07-01/messwerte.json');
 const TEIL1 = fs.existsSync(TEIL1_FILE) ? JSON.parse(fs.readFileSync(TEIL1_FILE, 'utf8')) : null;
@@ -207,7 +208,7 @@ const measureGroups = (p) => p.page.evaluate(([win, GEO]) => {
   const style = getComputedStyle(row);
   const gap = parseFloat(style.columnGap) || 0;
   const inner = rowBox.w - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  const buttons = [...row.querySelectorAll('[data-act="group"]')].map((b) => {
+  const buttons = [...row.querySelectorAll('button')].map((b) => {
     const r = box(b);
     // natürliche Breite: Beschriftung in einer Zeile samt Innenabstand und Rahmen
     const probe = b.cloneNode(true);
@@ -215,7 +216,7 @@ const measureGroups = (p) => p.page.evaluate(([win, GEO]) => {
     row.append(probe);
     const natural = probe.getBoundingClientRect().width;
     probe.remove();
-    return { group: b.dataset.group, ...round(r), natural: Math.round(natural * 10) / 10, clipped: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 };
+    return { group: b.dataset.group || b.dataset.act, ...round(r), natural: Math.round(natural * 10) / 10, clipped: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 };
   });
   const lines = [];
   for (const b of buttons) {
@@ -374,7 +375,7 @@ async function craftAt(p, size) {
   await sleep(150);
   const g = await measureGroups(p);
   const shown = await p.page.$$eval(`${board} [data-act="recipe"]`, (bs) => bs.map((b) => b.dataset.recipe));
-  t.check(`${P}sieben Gruppen in fester Folge, „Licht“ gewählt filtert die Rezepte`,
+  t.check(`${P}„Herstellbar“ und sieben Gruppen in fester Folge, „Licht“ gewählt filtert die Rezepte`,
     J(g.buttons.map((b) => b.group)) === J(GROUPS) && g.pressed === 'light' && shown.includes('recipe.candle') && !shown.includes('recipe.chair'), J({ groups: g.buttons.map((b) => b.group), pressed: g.pressed, n: shown.length }));
   t.check(`${P}Gruppenknöpfe ≥ 44 × 44, Beschriftung ganz`, g.small.length === 0 && g.clipped.length === 0, J({ small: g.small, clipped: g.clipped }));
   t.check(`${P}kein Gruppenknopf breiter als die halbe Reihe (zwei passen nebeneinander: ${g.twoFit})`, g.wide.length === 0, J({ wide: g.wide, lines: g.lines, inner: g.inner }));
@@ -382,10 +383,10 @@ async function craftAt(p, size) {
   t.note(`${P}Zeilen ${J(g.lines)}, Reihe zu ${g.rowVisible} % im Blick, rollende Liste ${g.bodyHeight} px hoch (Auskunft)`);
   await shot(p, size, 'werkbank');
   if (!size.touch) {
-    await p.page.focus(`${board} [data-act="group"][data-group="all"]`);
+    await p.page.focus(`${board} [data-act="ready"]`);
     const order = [];
     for (let i = 0; i < GROUPS.length; i++) {
-      order.push(await p.page.evaluate(() => document.activeElement.dataset.group ?? ''));
+      order.push(await p.page.evaluate(() => document.activeElement.dataset.group || document.activeElement.dataset.act || ''));
       await p.page.keyboard.press('Tab');
     }
     t.check(`${P}Tab durch die Gruppen in ihrer Folge`, J(order) === J(GROUPS), J(order));
@@ -510,9 +511,12 @@ async function sizeRun(p, size) {
   // Teil 2: in allen Größen außer Handy quer bleibt die Werkbank bei den Messwerten aus Teil 1
   const before = TEIL1?.sizes?.[size.id]?.groups;
   if (before && size.id !== 'handy-quer') {
-    const same = J(before.lines) === J(groups.lines) && before.buttons.every((b, i) => Math.abs(b.w - groups.buttons[i].w) <= 0.5 && Math.abs(b.t - groups.buttons[i].t) <= 0.5)
-      && Math.abs(before.bodyHeight - groups.bodyHeight) <= 1;
-    t.check(`${size.label} · Werkbank: Gruppenreihe und Liste wie in Teil 1 (Zeilen, Breiten, Lage, Listenhöhe ${before.bodyHeight} px)`, same,
+    // B14: ein Feld mehr in der Reihe, die Reihe rückt unter das Suchfeld. Spalten, Breiten und Zeilenabstand bleiben, die Liste wird nicht kürzer.
+    const cols = Math.max(...before.lines.map((l) => l.length)), step = 50, top = groups.buttons[0].t;
+    const lines = Array.from({ length: Math.ceil(GROUPS.length / cols) }, (_, i) => GROUPS.slice(i * cols, (i + 1) * cols));
+    const same = J(lines) === J(groups.lines) && groups.buttons.every((b, i) => Math.abs(b.w - before.buttons[0].w) <= 0.5 && Math.abs(b.t - top - step * Math.floor(i / cols)) <= 0.5)
+      && top > before.buttons[0].t && groups.bodyHeight >= before.bodyHeight - 1;
+    t.check(`${size.label} · Werkbank: Spalten, Breiten und Zeilen wie in Teil 1, Liste mindestens ${before.bodyHeight} px`, same,
       J({ lines: groups.lines, w: groups.buttons.map((b) => b.w), t: groups.buttons.map((b) => b.t), bodyHeight: groups.bodyHeight }));
   }
   metrics.sizes[size.id] = { label: size.label, viewport: [size.width, size.height], touch: size.touch, maximized: size.max, window: win, editor, groups, crate, chest, village };

@@ -46,7 +46,7 @@ const items = (id) => STUB[id] || itemDef(id);
 test('Herkunft: panels.js nur mit erlaubten Importen, Rezepte nur über Parameter; Köpfe nennen 11.8', () => {
   const root = path.join(APPS, 'glimmer');
   const src = fs.readFileSync(path.join(root, 'ui/panels.js'), 'utf8');
-  const allowed = ['../../../../../core/util.js', '../../../../kit.js', '../content/items.js', './hud.js', './item-icons.js', './patch.js'];
+  const allowed = ['../../../../../core/util.js', '../../../../kit.js', '../content/items.js', './hud.js', './item-info.js', './item-icons.js', './patch.js'];
   const specs = [...src.matchAll(/^\s*import\s[^'"]*['"]([^'"]+)['"]/gm)].map((m) => m[1]);
   assert.deepEqual(specs.sort(), [...allowed].sort());
   for (const s of specs) assert.ok(fs.existsSync(path.resolve(path.join(root, 'ui'), s)), s);

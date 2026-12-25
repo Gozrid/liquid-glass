@@ -48,7 +48,10 @@ style('glimmer-village-panel', `
 .glim-village small.miss { color: #ffb3a6; }
 .glim-village .glim-village-pick { box-sizing: border-box; min-height: 112px; }
 .glim-village .glim-village-pick[hidden] { display: none; }
-@container (max-height: 480px) { .glim-village .glim-village-pick { position: sticky; bottom: 0; min-height: 0; } }
+/* Wenig Höhe: Erst mit einer gewählten Ware bleibt der Kasten unten stehen, sonst verdeckte er Knöpfe der rollenden Tafel. */
+@container (max-height: 480px) { .glim-village .glim-village-pick { min-height: 0; }
+  .glim-village:not([data-sel=""]) .glim-village-pick { position: sticky; bottom: 0; }
+  .glim-village:not([data-sel=""]) .glim-pan-box { scroll-padding-bottom: 120px; } }
 .glim-village .glim-village-status:empty { display: none; }
 .glim-village .glim-village-status { color: #ffe2a6; }
 .glim-village .glim-village-side, .glim .glim-village .glim-village-side { border-color: #8f7445;

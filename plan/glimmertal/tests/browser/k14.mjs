@@ -38,7 +38,7 @@ const LAG = `{ const send = RTCDataChannel.prototype.send; let last = 0;
   }; }`;
 
 /** Die Prüfwelt. more(records, a, b) ändert den Stand, a gehört der Gastgeberin. */
-function worldWith(more = () => {}) {
+function worldWith(more) {
   const base = playedWorld('prolog', 'frei', { hour: 8 });
   let day = 3;
   while (weatherOf(base.seed, day) !== 'sun') day++;
@@ -50,7 +50,7 @@ function worldWith(more = () => {}) {
   Object.assign(s.actors[b], { pos: [-13.5, 20, -33.6] });
   s.records.purse.main.coins = 5000;
   s.records.field = Object.fromEntries(BEDS.map((pos) => [pos.join(), { pos, tilled: s.clock.tick, crop: { id: 'crop.carrot', by: a, days: 0 } }]));
-  more(s.records, a, b);
+  more?.(s.records, a, b);
   return s;
 }
 async function part(name, more, fn) {
@@ -230,7 +230,8 @@ await part('schlange', (r, a, b) => {
     if (p === A) { await leave(B); await visit(A, 'rosweth'); await tap(A, `${SHOP} [data-key="shop.buy:item.seed.carrot"]`); }
     const had = (await items(p))['item.seed.carrot'], money = await coins(p), count = (await pick(p)).count;
     const saving = ses(A, (s) => s.saveTogether());
-    if (!await stateIs(p, 'saving', 4000)) throw new Error('Sichern beginnt nicht');
+    if (!await stateIs(A, 'saving', 4000)) throw new Error(`Sichern beginnt nicht: ${await A.page.evaluate((w) => document.querySelector(`${w} .glim`).dataset.state, WIN)}`);
+    await sleep(400);
     const open = await p.page.evaluate(([w, s]) => { const b = document.querySelector(`${w} ${s} [data-act="trade"]`); for (let i = 0; i < 3; i++) document.querySelector(`${w} ${s} [data-act="trade"]`).click(); return !!b; }, [WIN, SHOP]);
     const ok = await saving;
     await sleep(2600); await settled(p);
@@ -259,10 +260,6 @@ await part('kanne', (r, a, b) => { r.can = { [a]: { water: 3 }, [b]: { water: 1 
       t.check(`${p.tag} · nach dem Gießen sinkt der Balken`, s.fill === left / 10 && Math.abs(s.breit - left * 10) <= 2 && s.dry === (left === 0), J(s));
     }
     await shot(p, `kanne-${p.tag}`);
-    if (p === B) {
-      await aim(p, [BEDS[1][0], BEDS[1][1] + 0.1, BEDS[1][2]]);
-      await dbg(A, (d) => 0);
-    }
     await aim(p, [WELL[0], WELL[1] - 0.1, WELL[2]]);
     t.check(`${p.tag} · am Wasser: „Kanne füllen“`, await hintIs(p, /Kanne füllen/), await hint(p));
     await dbg(p, (d) => d.act('use')); await settled(p); await sleep(350);
