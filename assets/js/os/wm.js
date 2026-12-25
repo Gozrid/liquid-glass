@@ -11,6 +11,8 @@ const KEEP = 70;       // so viel Fenster bleibt immer greifbar
 const GAP = 6;
 const MAX_SPACES = 6;
 const SESSION = 'fableos.session';
+/** Auf so kleinem Bildschirm (Handy hochkant oder quer) liegt jedes Fenster vergrößert. Ein flacher Laptop zählt nicht dazu. */
+const isSmall = () => innerWidth < 720 || innerHeight < 500;
 const menubarH = () => document.getElementById('menubar')?.offsetHeight || 34;
 
 const ZONES = [
@@ -28,6 +30,7 @@ export class WM {
     this.focused = null;
     this.overview = false;
     this.space = 0;
+    this.small = false;           // kleiner Bildschirm (isSmall) beim letzten Öffnen oder Ändern
     this.spaceCount = clamp(store.get('fableos.spaces', 1) | 0, 1, MAX_SPACES);
     this.iconRect = () => null;   // setzt das Dock: App-ID → Rechteck des Symbols
     this.strip = h('div#spaces', { hidden: true, 'aria-label': 'Schreibtische' });
@@ -311,13 +314,13 @@ export class WM {
 
   onViewport() {
     if (this.overview) this.toggleOverview(false);
-    const A = this.area();
+    const shrunk = !this.small;          // nur der Wechsel vergrößert: Wer danach selbst anordnet, behält das
+    this.small = isSmall();
     for (const w of this.wins) {
-      if (w.snapped) { w.setRect(this.rectFor(w.snapped)); continue; }
-      w.setRect({
-        x: clamp(w.rect.x, -w.rect.w + KEEP, innerWidth - KEEP),
-        y: clamp(w.rect.y, A.y, Math.max(A.y, innerHeight - 60)),
-      });
+      if (this.small && shrunk) w.autoSnap();
+      else if (!this.small && w.autoMax) { w.autoBack(); continue; }
+      if (w.snapped) w.setRect(this.rectFor(w.snapped));
+      else w.fit({ ...w.rect, ...w.wish }, { whole: true });
     }
   }
 
@@ -327,7 +330,7 @@ export class WM {
     store.set(SESSION, this.wins.filter((w) => !w.closed && !w.app.noRestore).sort((a, b) => a.z - b.z).map((w) => {
       let args = null;
       try { args = w.hooks.state?.() || null; } catch { /* ohne Zustand */ }
-      return { app: w.app.id, rect: w.snapped && w.restoreRect ? w.restoreRect : w.rect, snapped: w.snapped, space: w.space, min: w.min, args };
+      return { app: w.app.id, rect: w.snapped && w.restoreRect ? w.restoreRect : { ...w.rect, ...w.wish }, snapped: w.autoMax ? w.autoZone : w.snapped, space: w.space, min: w.min, args };
     }));
   }
   /** Öffnet die Fenster der letzten Sitzung wieder. Liefert, wie viele es waren. */
@@ -378,6 +381,9 @@ class Win {
     this.snapped = null;
     this.closed = false;
     this.restoreRect = null;
+    this.wish = null;          // { w, h, x?, y? }: gewünschte Lage, solange die Fläche dafür nicht reicht
+    this.autoMax = false;      // vergrößert, weil die Fläche klein ist, nicht auf Wunsch
+    this.autoZone = null;      // Einrastung, die dabei wartet
     this.space = opts?.space != null ? clamp(opts.space | 0, 0, wm.spaceCount - 1) : wm.space;
     this.minW = app.minW || 300;
     this.minH = app.minH || 200;
@@ -412,6 +418,8 @@ class Win {
         y: Math.round(clamp(A.y + (A.h - hgt) / 2 - 16 + (k - 2) * 24, A.y + 8, Math.max(A.y + 8, A.y + A.h - hgt - 8))),
         w, h: hgt,
       };
+    const wish = { w: Math.max(this.minW, r?.w || app.width || 640), h: Math.max(this.minH, r?.h || app.height || 440) };
+    if (wish.w > w || wish.h > hgt) this.wish = r ? { ...wish, x: r.x, y: r.y } : wish;
     this.paint();
 
     this.el.addEventListener('pointerdown', () => { if (!wm.overview) wm.focus(this); }, true);
@@ -439,9 +447,12 @@ class Win {
       this.body.replaceChildren(h('div.win-error', appIcon(app), h('b', `„${app.name}“ ist abgestürzt.`), h('pre.mono', String(err?.message || err)),
         h('button.kit-btn', { type: 'button', onclick: () => { const id = app.id; this.close(); setTimeout(() => sys.open(id), 250); } }, 'Erneut öffnen')));
     }
-    if (innerWidth < 720 || opts?.snapped) {
-      this.snapped = innerWidth < 720 ? 'max' : opts.snapped;
-      this.restoreRect = { ...this.rect };
+    wm.small = isSmall();
+    if (wm.small || opts?.snapped) {
+      this.snapped = wm.small ? 'max' : opts.snapped;
+      this.autoMax = wm.small && opts?.snapped !== 'max';
+      this.autoZone = (this.autoMax && opts?.snapped) || null;
+      this.restoreRect = { ...this.rect, ...this.wish };
       this.el.classList.toggle('is-max', this.snapped === 'max');
       this.setRect(wm.rectFor(this.snapped) || wm.rectFor('max'));
     }
@@ -461,7 +472,9 @@ class Win {
     s.width = `${Math.round(w)}px`;
     s.height = `${Math.round(hgt)}px`;
   }
+  /** Wer die Größe setzt, legt sie neu fest: Eine gemerkte Wunschgröße gilt dann nicht mehr. Verschieben behält sie. */
   setRect(r, animate = false) {
+    if (this.wish) this.wish = 'w' in r || 'h' in r ? null : { w: this.wish.w, h: this.wish.h };
     Object.assign(this.rect, r);
     if (animate && !reducedMotion.matches) {
       this.el.classList.add('is-anim');
@@ -470,6 +483,41 @@ class Win {
     }
     this.paint();
     this.wm.saveSession();
+  }
+
+  /**
+   * Lage setzen und dabei auf die freie Fläche begrenzen. Reicht sie nicht, merkt sich das Fenster die gewünschte.
+   * Ein verkleinertes Fenster liegt ganz im Bild. Mit whole gilt das für jede geänderte Größe, sonst bleibt nur ein Stück greifbar.
+   */
+  fit(r, { whole = false, animate = false } = {}) {
+    const A = this.wm.area();
+    const w = Math.min(r.w, A.w - 16);
+    const hgt = Math.min(r.h, A.h - 16);
+    const short = w < r.w || hgt < r.h;
+    const inside = short || (whole && (w !== this.rect.w || hgt !== this.rect.h));
+    this.setRect({
+      x: inside ? clamp(r.x, A.x + 8, A.x + A.w - w - 8) : clamp(r.x, -w + KEEP, innerWidth - KEEP),
+      y: inside ? clamp(r.y, A.y + 8, A.y + A.h - hgt - 8) : clamp(r.y, A.y, Math.max(A.y, innerHeight - 60)),
+      w, h: hgt,
+    }, animate);
+    if (short) this.wish = { w: r.w, h: r.h, x: r.x, y: r.y };
+  }
+  /** Die Fläche ist klein geworden: ein normales oder an der Seite eingerastetes Fenster vergrößern. */
+  autoSnap() {
+    if (this.snapped === 'max') return;
+    if (!this.snapped) this.restoreRect = { ...this.rect, ...this.wish };
+    this.autoZone = this.snapped;
+    this.snapped = 'max';
+    this.autoMax = true;
+    this.el.classList.add('is-max');
+  }
+  /** Die Fläche reicht wieder: zurück zur früheren Lage oder Einrastung. */
+  autoBack() {
+    this.snapped = this.autoZone;
+    this.autoMax = false;
+    this.autoZone = null;
+    this.el.classList.toggle('is-max', this.snapped === 'max');
+    if (this.snapped) this.setRect(this.wm.rectFor(this.snapped)); else this.fit(this.restoreRect);
   }
 
   initDrag() {
@@ -489,11 +537,12 @@ class Win {
             // lösen: alte Größe zurück, der Zeiger bleibt an derselben relativen Stelle
             const r = this.restoreRect;
             const fx = (e.clientX - this.rect.x) / this.rect.w;
-            d.x = e.clientX - fx * r.w - c.dx;
             d.y = this.rect.y;
             this.snapped = null;
+            this.autoMax = false;
             this.el.classList.remove('is-max');
-            this.setRect({ w: r.w, h: r.h });
+            this.fit({ ...this.rect, w: r.w, h: r.h });
+            d.x = e.clientX - fx * this.rect.w - c.dx;
           }
         }
         const A = this.wm.area();
@@ -521,6 +570,7 @@ class Win {
         if (this.wm.overview) return false;
         s = { ...this.rect };
         this.snapped = null;
+        this.autoMax = false;
         this.el.classList.remove('is-max');
         this.el.classList.add('is-drag');
         return true;
@@ -546,14 +596,16 @@ class Win {
   snap(zone) {
     if (!this.snapped) this.restoreRect = { ...this.rect };
     this.snapped = zone;
+    this.autoMax = false;
     this.el.classList.toggle('is-max', zone === 'max');
     this.setRect(this.wm.rectFor(zone), true);
   }
   toggleMax() {
     if (this.snapped) {
       this.snapped = null;
+      this.autoMax = false;
       this.el.classList.remove('is-max');
-      if (this.restoreRect) this.setRect(this.restoreRect, true);
+      if (this.restoreRect) this.fit(this.restoreRect, { animate: true });
     } else this.snap('max');
   }
 

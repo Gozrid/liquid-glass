@@ -44,6 +44,11 @@ test('Falsche Antwort: ein Satz für alle oder einer je Antwort, unbekannte Antw
   assert.match(wrongReply({}, 'trennen'), /Überlegt noch einmal/);
 });
 
+test('wide: Szenen mit weitem Blick übers Tal oder zu den Inseln zeigen auch auf dem Handy sechs Teilstücke', () => {
+  assert.deepEqual(SCENES.filter((s) => s.wide).map((s) => s.id).sort(), ['finale.ballonfahrt', 'finale.tal', 'neben.pim', 'prolog.absturz']);
+  assert.ok(validateScene({ ...plain(probe), wide: 6 }, refs).some((e) => e.path === 'wide' && e.code === 'bad_flag'));
+});
+
 test('swap: Wer im Spiel an der Station der anderen steht, spielt deren Rolle, auf beiden Geräten gleich', () => {
   const s = { ...plain(probe), swap: true, cast: { ich: { at: 'waechter' }, du: { at: 'schrein' } },
     beats: [{ camera: { shot: 'nah', on: 'ich' }, gesture: { ich: 'wave' } }, { text: 'Weiter.', camera: { shot: 'alle', on: ['ich', 'du'] }, move: { du: { to: 'ich' } } }] };

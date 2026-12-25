@@ -510,12 +510,15 @@ async function sizeRun(p, size) {
   const village = await villageAt(p, size);
   // Teil 2: in allen Größen außer Handy quer bleibt die Werkbank bei den Messwerten aus Teil 1
   const before = TEIL1?.sizes?.[size.id]?.groups;
+  // Die Werkbank liegt mittig: Ein höheres Fenster schiebt sie um die Hälfte. Seit B3 öffnet das iPad-Fenster in der gewünschten
+  // Höhe (646 statt 626), weil die Sitzung nicht mehr die am Computer verkleinerte Größe behält.
+  const shift = before ? (win[1] - TEIL1.sizes[size.id].window[1]) / 2 : 0;
   if (before && size.id !== 'handy-quer') {
     // B14: ein Feld mehr in der Reihe, die Reihe rückt unter das Suchfeld. Spalten, Breiten und Zeilenabstand bleiben, die Liste wird nicht kürzer.
     const cols = Math.max(...before.lines.map((l) => l.length)), step = 50, top = groups.buttons[0].t;
     const lines = Array.from({ length: Math.ceil(GROUPS.length / cols) }, (_, i) => GROUPS.slice(i * cols, (i + 1) * cols));
     const same = J(lines) === J(groups.lines) && groups.buttons.every((b, i) => Math.abs(b.w - before.buttons[0].w) <= 0.5 && Math.abs(b.t - top - step * Math.floor(i / cols)) <= 0.5)
-      && top > before.buttons[0].t && groups.bodyHeight >= before.bodyHeight - 1;
+      && top > before.buttons[0].t + shift && groups.bodyHeight >= before.bodyHeight - 1;
     t.check(`${size.label} · Werkbank: Spalten, Breiten und Zeilen wie in Teil 1, Liste mindestens ${before.bodyHeight} px`, same,
       J({ lines: groups.lines, w: groups.buttons.map((b) => b.w), t: groups.buttons.map((b) => b.t), bodyHeight: groups.bodyHeight }));
   }

@@ -18,7 +18,7 @@ const wolken = (ort, count, radius, size = 4) => ({ kind: 'wolken', at: ort, rad
 const NAH = { shot: 'fest', at: auf(TAL, 0.7, 2.1, -3.1), look: auf(TAL, 0, 1.5, 0) };
 
 export default {
-  id: 'prolog.absturz', name: 'Absturz', place: 'weidenhang', after: { world: 'neu' }, order: -10, start: 'blende', end: 'weich', alone: true,
+  id: 'prolog.absturz', name: 'Absturz', place: 'weidenhang', after: { world: 'neu' }, order: -10, start: 'blende', end: 'weich', alone: true, wide: true,
   cast: { ich: { at: 'spawn.1', face: WRACK, free: true }, du: { at: 'spawn.2', face: WRACK, free: true } },
   sky: { hour: 6.9 }, weather: 'sun', music: 'himmelsinseln',
   blocks: { wiese: { at: 'himmelsinseln/korb-tal', cells: VALLEY_BALLOON_GONE.map((c) => [...c]), show: 'block.air' } },

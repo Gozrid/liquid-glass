@@ -10,9 +10,11 @@
 //   origin       Ursprung des Orts in der Editorwelt, für den Hof WEIDENHANG_ORIGIN
 //   drafts       Ablage aus createDrafts({ db, validatePlace, blocks }) (loadDraft, putDraft)
 //   meta         { seed, generator, bounds } der Editorwelt
-//   onBack()     zurück ins Startmenü; bei ungesicherten Änderungen fragt der Editor vorher nach
-//   onTestWorld(place)   „Testwelt anlegen“: geprüfter, unabhängiger Ort (validatePlace) aus dem aktuellen Entwurf
-//   dispose()    beendet Bildschleife, Eingabe, Zeitgeber, gibt die Fläche frei; mehrfach aufrufbar
+//   onBack({ keep })     zurück ins Startmenü; bei ungesicherten Änderungen fragt der Editor vorher nach
+//   onTestWorld(place, { keep })   „Testwelt anlegen“: geprüfter, unabhängiger Ort (validatePlace) aus dem aktuellen Entwurf;
+//                fragt vorher ebenso. keep: false heißt „Verwerfen“ oder „Ohne Sichern testen“ und geht an dispose weiter
+//   dispose({ keep = true })   beendet Bildschleife, Eingabe, Zeitgeber, gibt die Fläche frei; mehrfach aufrufbar. Ein geänderter
+//                Entwurf wird dabei still gesichert, außer mit keep: false. → Promise, erfüllt nach dem Sichern
 //   debug        Prüfhaken (unten bei `debug`); die Spielerin erreicht dasselbe über Eingabe, Schnellleiste und Werkzeugleiste
 //
 // Ablauf: Laden über drafts.loadDraft(shipped.id) (null → shipped; ungültig → Meldung, mitgelieferter Ort, Datensatz bleibt
@@ -229,8 +231,9 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     h('div.glim-ed-card', h('b', 'Ungesicherte Änderungen'), askText,
       h('div',
         h('button.glim-ed-btn', { type: 'button', dataset: { act: 'ask-cancel' } }, 'Weiterbauen'),
-        h('button.glim-ed-btn', { type: 'button', dataset: { act: 'ask-discard' } }, 'Verwerfen'),
-        h('button.glim-ed-btn', { type: 'button', dataset: { act: 'ask-save' } }, 'Sichern und zurück'))));
+        h('button.glim-ed-btn', { type: 'button', dataset: { act: 'ask-discard' } }),
+        h('button.glim-ed-btn', { type: 'button', dataset: { act: 'ask-save' } }))));
+  let askFor = 'back';                     // wohin es nach der Frage geht: 'back' · 'test'
   const ui = h('div.glim-ed', { dataset: { glimUi: '' } }, bar, selBar, msg, help, ask);
   el.append(ui);
   const placeBar = () => {
@@ -282,9 +285,9 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
       case 'page-prev': return setPage(page - 1);
       case 'page-next': return setPage(page + 1);
       case 'ask-cancel': hideAsk(); return null;
-      case 'ask-discard': hideAsk(); onBack(); return null;
+      case 'ask-discard': hideAsk(); go(askFor, { keep: false }); return null;
       case 'ask-save':
-        return save().then((r) => { if (r.ok && !disposed) { hideAsk(); onBack(); } else hideAsk(); return r; });
+        return save().then((r) => { hideAsk(); if (r.ok && !disposed) go(askFor); return r; });
       default: return null;
     }
   }
@@ -633,15 +636,35 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     say(changed ? 'Bauplan importiert. „Zurücknehmen“ holt den vorigen Stand zurück.' : 'Die Datei entspricht schon dem Entwurf.');
     return { ok: true, changed };
   }
-  function testWorld() {
-    if (!ready) return null;
-    let place;
-    try { place = validatePlace(draft.toPlace(), blocks); } catch (err) { say(`Der Entwurf ist nicht gültig: ${err?.message || err}`, 'error'); return null; }
-    onTestWorld(place);
-    return place;
+  const ASK = {
+    back: { text: 'Der Entwurf hat Änderungen, die noch nicht gesichert sind. Ohne Sichern gehen sie verloren.', discard: 'Verwerfen', save: 'Sichern und zurück' },
+    test: {
+      text: 'Der Entwurf hat Änderungen, die noch nicht gesichert sind. In der Testwelt sind sie zu sehen, im Baumeister gehen sie sonst verloren.',
+      discard: 'Ohne Sichern testen', save: 'Sichern und testen',
+    },
+  };
+  /** Der geprüfte Ort des Entwurfs oder null mit Meldung. */
+  function checkedPlace() {
+    try { return validatePlace(draft.toPlace(), blocks); } catch (err) { say(`Der Entwurf ist nicht gültig: ${err?.message || err}`, 'error'); return null; }
   }
-  function showAsk() {
-    askText.textContent = saving ? 'Der Entwurf wird gerade gesichert.' : 'Der Entwurf hat Änderungen, die noch nicht gesichert sind. Ohne Sichern gehen sie verloren.';
+  /** Verlässt den Baumeister. keep: false lässt ungesicherte Änderungen fallen. */
+  function go(goal, { keep = true } = {}) {
+    if (goal === 'back') { onBack({ keep }); return; }
+    const place = checkedPlace();
+    if (place) onTestWorld(place, { keep });
+  }
+  /** Testwelt öffnen: ohne ungesicherte Änderungen sofort, sonst erst nachfragen. → 'left' | 'asked' | null (nicht möglich) */
+  function testWorld() {
+    if (!ready || !checkedPlace()) return null;
+    if (draft.dirty || saving) { showAsk('test'); return 'asked'; }
+    go('test');
+    return 'left';
+  }
+  function showAsk(goal) {
+    askFor = goal;
+    askText.textContent = saving ? 'Der Entwurf wird gerade gesichert.' : ASK[goal].text;
+    ask.querySelector('[data-act="ask-discard"]').textContent = ASK[goal].discard;
+    ask.querySelector('[data-act="ask-save"]').textContent = ASK[goal].save;
     ask.hidden = false;
     offInput?.release();
     ask.querySelector('[data-act="ask-save"]').focus({ preventScroll: true });
@@ -653,8 +676,8 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   }
   /** Zurück zum Startmenü: ohne ungesicherte Änderungen sofort, sonst erst nachfragen. → 'left' | 'asked' */
   function back() {
-    if (ready && (draft.dirty || saving)) { showAsk(); return 'asked'; }
-    onBack();
+    if (ready && (draft.dirty || saving)) { showAsk('back'); return 'asked'; }
+    go('back');
     return 'left';
   }
 
@@ -857,9 +880,14 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   })();
 
   // ---------- Aufräumen ----------
-  function dispose() {
-    if (disposed) return;
+  let kept = Promise.resolve();
+  function dispose({ keep = true } = {}) {
+    if (disposed) return kept;
     disposed = true;
+    if (keep && ready && draft.dirty) {
+      const place = draft.toPlace();
+      kept = Promise.resolve(saving).then(() => drafts.putDraft(place)).then(() => {}, (err) => console.warn('[glimmer] Entwurf beim Schließen', err));
+    } else if (saving) kept = saving.then(() => {});
     cancelAnimationFrame(raf);
     el.removeEventListener('keydown', onKey);
     try { offInput?.(); } catch (err) { console.error('[glimmer] Eingabe', err); }
@@ -870,6 +898,7 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     barObserver.disconnect();
     ui.remove();
     stage.dispose();
+    return kept;
   }
 
   /** Prüfhaken für die Browserprüfungen. */

@@ -1,6 +1,6 @@
 // renderer.js — Glimmertal: WebGL-2-Kontext, Puffer, Zeichenfolge, Aufräumen. Eigentümer: Darstellung (R).
 //
-// createRenderer(canvas, { blocks, … }) → { submitChunk, dropChunk, draw, capture, resize, stats, dispose, mode, meshOf, lightAt }
+// createRenderer(canvas, { blocks, … }) → { submitChunk, dropChunk, draw, capture, resize, setFog, stats, dispose, mode, meshOf, lightAt }
 //   (technik.md 8.5 und 9.4)
 //   submitChunk(input)    input = world.meshInput(chunkPos, jobId). Der Renderer kopiert die Felder; die Welt behält ihre Daten.
 //                         Je Teilstück gilt nur die zuletzt eingereichte Auftragsnummer: ein wartender Auftrag wird ersetzt,
@@ -36,6 +36,8 @@
 //             sie. Netz aus mesh.js buildWater (Nachbarn über Teilstückgrenzen eingerechnet), durchscheinend nach den festen
 //             Flächen gezeichnet, mit Tiefentest, ohne Tiefe zu schreiben, Wellen im Shader. Licht aus dem eingereichten
 //             Lichtfeld. dropChunk lässt Wasser stehen; die Sitzung entfernt es mit setWater(pos, null).
+//             Liegt das Auge der Kamera in einer Wasserzelle unter ihrem Stand (stats().underwater), gilt für das ganze Bild DIVE:
+//             dichter Dunst in der Wasserfarbe, kein Himmel, kein Regen oder Schnee, die Oberfläche ist von unten zu sehen.
 //   Helligkeit einer Fläche: das Größte aus Himmelslicht · sky.light (getönt mit sky.tint), lokalem Licht (warm), den
 //   Punktlichtern (warm) und minLight. Lokales Licht l = Wert/15 und Punktlicht f = 1 − Abstand/Radius wirken als l·(2 − l):
 //   nah fast voll, nach außen weich auslaufend, eine Laterne und ein gleich weit reichendes Punktlicht leuchten also gleich.
@@ -47,19 +49,22 @@
 //   Schimmer), zuletzt Leuchtpunkte ohne Tiefentest (erst gemischt, dann additiv). Der Faden ändert kein Blocklicht; sein Punktlicht kommt über lights. Teilstücke außerhalb
 //   des Sichtkegels entfallen. Arbeit pro Bild wächst nur mit der Zahl der Teilstücke und Figuren, nie mit der Zahl der Blöcke.
 //   capture({ maxWidth = 1600 }) → Promise<Blob>   PNG des nächsten gezeichneten Bilds, höchstens maxWidth breit (Seitenverhältnis
-//                         bleibt). dispose() lehnt offene Aufnahmen ab.
+//                         bleibt). Ein Kontextverlust und dispose() lehnen offene Aufnahmen ab, ohne Kontext lehnt capture gleich ab.
 //   lightAt(x, y, z) → { sky, local } (0–15) aus dem zuletzt eingereichten Lichtfeld; ohne Teilstück { sky: 15, local: 0 }
 //   resize(width, height, dpr = 1)   CSS-Größe und Pixeldichte → Größe der Zeichenfläche
+//   setFog(far)           Sichtweite in Blöcken ab dem nächsten Bild (Vorgabe: Option fogFar)
 //   stats() → { chunks, pendingJobs, triangles, frameMs, mode, queued, inFlight, discarded, meshed, gpu: { buffers, vaos,
 //               textures, programs }, gpuBytes, cpuBytes, contextLosses, disposed, water: { chunks, meshes, cells, quads },
-//               props, particles, weather }
+//               props, particles, weather, underwater }
 //   dispose()             beendet Worker und offene Aufträge, gibt alle GPU-Ressourcen frei; wiederholter Aufruf ist harmlos.
 //   mode() → 'worker' | 'main' | 'off'   ·   meshOf([cx,cy,cz]) → { jobId, faces, quads: { opaque, transparent } } oder null
 //
 // Optionen: createWorker() → Worker-ähnliches Objekt (postMessage, terminate, onmessage, onerror) – Vorgabe ist der Modul-Worker
 //   mesh-worker.js; wirft der Aufruf, rechnet der Hauptfaden. maxInFlight (4) Aufträge liegen gleichzeitig beim Worker.
-//   workerTimeout (2000 ms) bis zur ersten Antwort, sonst Hauptfaden. fogFar (112) Sichtweite in Blöcken, minLight (0,16),
-//   mainBudgetMs (6) Rechenzeit je Takt im Hauptfaden.
+//   workerTimeout (2000 ms) bis zur ersten Antwort, sonst Hauptfaden. Danach gilt workerSilence (5000 ms): Schweigt der Worker so
+//   lange zu einem offenen Auftrag und sind seitdem 60 Bilder gezeichnet, übernimmt ebenfalls der Hauptfaden. fogFar (112) Sichtweite in Blöcken, später setFog, minLight (0,16),
+//   mainBudgetMs (6) Rechenzeit je Takt im Hauptfaden. onContext(zustand) meldet 'lost', 'restored' und 'failed' (der Neuaufbau
+//   nach der Rückkehr ist gescheitert, es bleibt beim leeren Bild).
 // Kontextverlust: die gepackten Netze bleiben im Hauptspeicher und werden nach der Wiederherstellung neu hochgeladen.
 //
 // GPU-Format je Ecke 8 Bytes: x, y, z (0…16), Normale (0…5), Licht (Himmel·16 + lokal), eigenes Leuchten (0–15), Texturebene (u16).
@@ -69,7 +74,7 @@
 // Programme, Puffer und VAOs für Hof, Wasser und Wetter entstehen erst beim ersten Gebrauch: ohne sie bleiben die Zählerstände
 // der Phase 1.
 
-import { buildMesh, materialsFrom, padIndex, SIZE, buildWater, WATER_STRIDE } from './mesh.js';
+import { buildMesh, materialsFrom, padIndex, SIZE, buildWater, waterHeight, WATER_STRIDE } from './mesh.js';
 import { buildAtlas, kindOf, glowOf, seasonOf } from './atlas.js';
 import { perspective, viewMatrix, mul, forward, right } from './camera.js';
 import { createBoxLayer, markParts, INSTANCE_FLOATS } from './actors.js';
@@ -81,6 +86,8 @@ const WORKER_URL = new URL('./mesh-worker.js', import.meta.url);
 const defaultWorker = () => new Worker(WORKER_URL, { type: 'module' });
 const MAX_QUADS = SIZE * SIZE * SIZE * 6;               // mehr Flächen kann ein Teilstück nicht haben
 const STRIDE = 8;
+// Auge unter Wasser: dichter Dunst in der Farbe des Wassers, schon an der Kamera leicht (near < 0), nach 14 Blöcken ist nichts mehr zu sehen
+const DIVE = Object.freeze({ near: -4, far: 14, fogMax: 0.96, dim: 0.55 });
 const PER_CHUNK = 2;                                    // gleichzeitige Aufträge je Teilstück beim Worker
 const keyOf = (p) => `${p[0] | 0},${p[1] | 0},${p[2] | 0}`;
 
@@ -198,7 +205,8 @@ void main() {
   vec3 col = c.rgb * light * vShade;
   if (vGlow > 0.0) col = mix(col, c.rgb * mix(1.0, vShade, 0.3), min(1.0, vGlow * 1.5));
   float f = smoothstep(uFogNear, uFogFar, dist) * uFogMax;
-  vec3 fog = uFog * mix(0.15, 1.0, max(uFogEven, max(vSky, max(vLoc, vGlow))));
+  // Ab halbem Licht gleich hell: Sonst zeichnet die Schattierung der Blockkanten im Dunst dunkle Linien
+  vec3 fog = uFog * mix(0.15, 1.0, smoothstep(0.0, 0.5, max(uFogEven, max(vSky, max(vLoc, vGlow)))));
   o = vec4(mix(col, fog, f), a);
 }`;
 // Wasser (11.9): durchscheinend, Oberfläche wogt, Kräuseln mit der Zeit, fallendes Wasser als Wand mit Streifen nach unten
@@ -231,6 +239,8 @@ uniform int uLN;
 out vec4 o;
 const vec3 WARM = vec3(1.0, 0.84, 0.6);
 void main() {
+  // Von unten (Auge im Wasser) nur die Oberfläche: Seiten liegen auf den Wänden des Beckens und würden mit ihnen flimmern
+  if (!gl_FrontFacing && vN.y < 0.5) discard;
   float t = uTime;
   vec3 v = normalize(uEye - vWorld);
   float ripple;
@@ -262,7 +272,7 @@ void main() {
   float fres = 1.0 - abs(dot(v, vN));
   float a = (vN.y > 0.5 ? 0.56 : 0.5) + 0.3 * fres * fres + vFall * 0.14;
   float f = smoothstep(uFogNear, uFogFar, dist) * uFogMax;
-  vec3 fog = uFog * mix(0.15, 1.0, max(uFogEven, max(vSky, vLoc)));
+  vec3 fog = uFog * mix(0.15, 1.0, smoothstep(0.0, 0.5, max(uFogEven, max(vSky, vLoc))));
   o = vec4(mix(c, fog, f), mix(a, 1.0, f));
 }`;
 // Himmel: ein bildschirmfüllendes Dreieck, die Blickrichtung je Pixel aus der Kamerabasis
@@ -314,7 +324,8 @@ void main() {
 }`;
 
 export function createRenderer(canvas, {
-  blocks, createWorker = defaultWorker, maxInFlight = 4, workerTimeout = 2000, fogFar = 112, minLight = 0.16, mainBudgetMs = 6,
+  blocks, createWorker = defaultWorker, maxInFlight = 4, workerTimeout = 2000, workerSilence = 5000, fogFar = 112, minLight = 0.16, mainBudgetMs = 6,
+  onContext = () => {},
 } = {}) {
   if (!blocks?.list?.length) throw new Error('renderer: blocks fehlt');
   let gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: false, preserveDrawingBuffer: false });
@@ -338,6 +349,8 @@ export function createRenderer(canvas, {
   let mode = 'main';
   let worker = null;
   let ready = false;
+  let drawn = 0;                     // gezeichnete Bilder
+  let heard = { at: 0, drawn: 0 };   // letzte Antwort des Workers
   let watchdog = 0;
   let mainTimer = 0;
   let why = '';
@@ -354,7 +367,7 @@ export function createRenderer(canvas, {
   const levels = new Map();          // Zahlschlüssel der Zelle → Stufe
   let wprog = null;                  // Wasserprogramm, erst mit dem ersten Wasser angelegt
   let rainBuf = null;                // Instanzdaten der Wetterteilchen
-  const last = { weather: 'sun', particles: 0, props: 0, crops: 0, animals: 0, flash: 0 };
+  const last = { weather: 'sun', particles: 0, props: 0, crops: 0, animals: 0, flash: 0, underwater: false };
 
   function program(vsSrc, fsSrc, names) {
     const sh = (type, src) => {
@@ -450,6 +463,11 @@ export function createRenderer(canvas, {
   // ---------- Wasser ----------
   const cellKey = (x, y, z) => ((x + 32768) * 65536 + (y + 32768)) * 65536 + (z + 32768);
   const levelOf = (x, y, z) => levels.get(cellKey(x, y, z)) || 0;
+  /** Liegt der Punkt in einer Wasserzelle und unter ihrem Wasserstand? Mit Wasser darüber ist die Zelle voll. */
+  function inWater([x, y, z]) {
+    const cy = Math.floor(y), level = levelOf(Math.floor(x), cy, Math.floor(z));
+    return level > 0 && (levelOf(Math.floor(x), cy + 1, Math.floor(z)) > 0 || y - cy < waterHeight(level));
+  }
   function uploadWater(w) {
     if (w.gpu) { freePart(w.gpu); w.gpu = null; }
     if (!w.cpu || !w.quads || lost || disposed || !g) return;
@@ -569,6 +587,7 @@ export function createRenderer(canvas, {
   function onAnswer(msg) {
     if (disposed || !msg) return;
     if (msg.type === 'ready') { ready = true; clearTimeout(watchdog); watchdog = 0; return; }
+    heard = { at: performance.now(), drawn };
     const job = inFlight.get(msg.ticket);
     if (!job) return;
     inFlight.delete(msg.ticket);
@@ -579,6 +598,14 @@ export function createRenderer(canvas, {
     if (msg.type === 'error') { count$.errors += 1; console.warn(`[glimmer] Mesh-Auftrag ${job.key} gescheitert: ${msg.error}`); }
     else deliver(job, msg);
     pump();
+  }
+  /**
+   * Schweigt der Worker zum ältesten offenen Auftrag, übernimmt der Hauptfaden. Bilder zählen mit, damit Zeit im Hintergrund nichts auslöst.
+   * Solange andere Antworten kommen, arbeitet er noch und ist nur langsam.
+   */
+  function listen() {
+    const oldest = mode === 'worker' ? inFlight.values().next().value : null;
+    if (oldest && performance.now() - Math.max(oldest.sent.at, heard.at) > workerSilence && drawn - Math.max(oldest.sent.drawn, heard.drawn) >= 60) fallback('Worker antwortet nicht');
   }
   function shift() {
     const first = queue.entries().next().value;
@@ -601,6 +628,7 @@ export function createRenderer(canvas, {
       while (inFlight.size < maxInFlight && queue.size) {
         const job = nextForWorker();
         if (!job) break;
+        job.sent = { at: performance.now(), drawn };
         inFlight.set(job.ticket, job);
         const c = chunks.get(job.key);
         if (c) c.flying += 1;
@@ -636,6 +664,8 @@ export function createRenderer(canvas, {
     boxes?.lose();
     gpu.buffers = gpu.vaos = gpu.textures = gpu.programs = 0;
     gpuBytes = 0;
+    for (const job of captures.splice(0)) job.reject(new Error('renderer: Grafik verloren'));
+    onContext('lost');
   }
   function onRestored() {
     if (disposed) return;
@@ -646,7 +676,12 @@ export function createRenderer(canvas, {
       for (const w of water.values()) uploadWater(w);
     } catch (err) {
       console.error('[glimmer] Grafik ließ sich nicht wiederherstellen', err);
+      lost = true;                          // nichts zeichnen, nichts hochladen, Aufnahmen ablehnen
+      g = null;
+      onContext('failed');
+      return;
     }
+    onContext('restored');
   }
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
@@ -656,10 +691,9 @@ export function createRenderer(canvas, {
   const visible = [];
   const frame = {
     viewProj: null, eye: [0, 0, 0], fog: [0.6, 0.78, 0.95], fogNear: fogFar * 0.45, fogFar, fogMax: 0.92, fogEven: 0, skyLight: 1, minLight,
-    amb: [1, 1, 1], ambAt: null, lights: new Float32Array(MAX_LIGHTS * 4), strengths: new Float32Array(MAX_LIGHTS), lightCount: 0,
+    amb: [1, 1, 1], inSight: null, lights: new Float32Array(MAX_LIGHTS * 4), strengths: new Float32Array(MAX_LIGHTS), lightCount: 0,
     blocks, later: [], view: null, skyC: [1, 1, 1], rawAt: null,
   };
-  const WARM = [1, 0.84, 0.6];
   let skyC = [1, 1, 1];
   const captures = [];               // offene Aufnahmen: { maxWidth, resolve, reject }
 
@@ -683,6 +717,15 @@ export function createRenderer(canvas, {
     return true;
   }
 
+  /** Berührt eine Kugel den Bildausschnitt? */
+  function inSight(p, r) {
+    for (let k = 0; k < 24; k += 4) {
+      const a = planes[k], b = planes[k + 1], c = planes[k + 2];
+      if (a * p[0] + b * p[1] + c * p[2] + planes[k + 3] < -r * Math.hypot(a, b, c)) return false;
+    }
+    return true;
+  }
+
   /** Lichtwert einer Zelle aus dem zuletzt eingereichten Feld ihres Teilstücks: Himmel · 16 + lokal. */
   function rawLight(x, y, z) {
     const cx = Math.floor(x / SIZE), cy = Math.floor(y / SIZE), cz = Math.floor(z / SIZE);
@@ -690,13 +733,6 @@ export function createRenderer(canvas, {
     if (!c?.light) return 0xf0;
     const v = c.light[padIndex(x - cx * SIZE, y - cy * SIZE, z - cz * SIZE)];
     return frame.fogEven ? (v & 0xf0) | Math.round((v & 15) * (1 - 0.85 * frame.fogEven)) : v;      // dichter Nebel schluckt den Schein der Laternen
-  }
-  /** Umgebungslicht einer Figur: das hellere der Zellen an Hüfte und Kopf, wie eine Fläche dort. */
-  function ambAt(pos) {
-    const x = Math.floor(pos[0]), z = Math.floor(pos[2]);
-    const a = rawLight(x, Math.floor(pos[1] + 0.5), z), b = rawLight(x, Math.floor(pos[1] + 1.5), z);
-    const sky = Math.max(a >> 4, b >> 4) / 15, loc = Math.max(a & 15, b & 15) / 15;
-    return [0, 1, 2].map((i) => Math.max(skyC[i] * sky, WARM[i] * loc * (2 - loc), minLight));
   }
   /** Bis zu MAX_LIGHTS Punktlichter, die nächsten zur Kamera zuerst, in die Uniform-Felder. */
   function pickLights(lights, eye) {
@@ -742,6 +778,7 @@ export function createRenderer(canvas, {
   }
 
   function takeCaptures() {
+    if (gl.isContextLost()) return;         // das Bild ist leer, onLost lehnt die Aufnahmen gleich ab
     const list = captures.splice(0);
     for (const job of list) {
       try {
@@ -833,6 +870,7 @@ export function createRenderer(canvas, {
     gl.uniform1fv(u.uLS, frame.strengths);
     gl.uniform1i(u.uLN, frame.lightCount);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    if (last.underwater) gl.disable(gl.CULL_FACE);     // dieselben Flächen von unten; über Wasser bleiben Rückseiten verborgen
     let tris = 0;
     for (const w of list) {
       gl.uniform3f(u.uOrigin, w.origin[0], w.origin[1], w.origin[2]);
@@ -841,6 +879,7 @@ export function createRenderer(canvas, {
       tris += w.gpu.quads * 2;
     }
     gl.bindVertexArray(null);
+    gl.enable(gl.CULL_FACE);
     gl.depthMask(true); gl.disable(gl.BLEND);
     return tris;
   }
@@ -848,12 +887,14 @@ export function createRenderer(canvas, {
   function draw({ camera, actors = [], sky, time, marks = [], lights, props, weather, season, skyOpen } = {}) {
     if (disposed || lost || !g) return;
     const t0 = performance.now();
+    drawn += 1;
+    if (drawn % 60 === 0) listen();
     const cam = camera || { eye: [0, 2, 0], yaw: 0, pitch: 0, fovY: 1.2 };
     const w = canvas.width || 1, h = canvas.height || 1;
     const now = Number.isFinite(time) ? time : performance.now() / 1000;
     // Wetter (11.9): ohne weather genau wie bisher
     const look = weather && typeof weather === 'object' ? weatherLook(weather, { time: now, fogFar }) : null;
-    const color = look ? weatherColor(sky?.color || [0.62, 0.8, 0.95], look) : sky?.color || [0.62, 0.8, 0.95];
+    let color = look ? weatherColor(sky?.color || [0.62, 0.8, 0.95], look) : sky?.color || [0.62, 0.8, 0.95];
     const skyLight = Number.isFinite(sky?.light) ? Math.max(0, Math.min(1, sky.light)) * (look ? look.dim : 1) : (look ? look.dim : 1);
     const tint = Array.isArray(sky?.tint) ? sky.tint : [1, 1, 1];
     skyC = [tint[0] * skyLight, tint[1] * skyLight, tint[2] * skyLight];
@@ -861,6 +902,8 @@ export function createRenderer(canvas, {
     const seasonIdx = SEASONS.indexOf(season);
     last.weather = look ? look.kind : 'sun';
     last.flash = look ? look.flash : 0;
+    const under = last.underwater = levels.size > 0 && inWater(cam.eye);
+    if (under) color = waterColor.map((v) => v * skyLight * DIVE.dim);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
@@ -868,7 +911,7 @@ export function createRenderer(canvas, {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
     gl.disable(gl.BLEND);
-    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
 
     const proj = perspective(cam.fovY || 1.2, w / h, 0.05, fogFar * 1.5, cam.shift ?? 0);
     const vp = mul(proj, viewMatrix(cam.eye, cam.yaw || 0, cam.pitch || 0));
@@ -878,16 +921,17 @@ export function createRenderer(canvas, {
     frame.fogFar = look ? look.far : fogFar;
     frame.fogMax = look ? look.fogMax : 0.92;
     frame.fogEven = look ? look.even : 0;
+    if (under) { frame.fogNear = DIVE.near; frame.fogFar = DIVE.far; frame.fogMax = DIVE.fogMax; frame.fogEven = 0; }
     frame.amb = [0, 1, 2].map((i) => Math.max(skyC[i], minLight));
-    frame.ambAt = ambAt;
+    frame.inSight = inSight;
     frame.skyC = skyC;
     frame.rawAt = rawLight;
     frame.later.length = 0;
     frame.view = { eye: cam.eye, yaw: cam.yaw || 0, pitch: cam.pitch || 0, fovY: cam.fovY || 1.2, aspect: w / h };
     pickLights(lights, cam.eye);
 
-    // 0 · Himmel
-    drawSky(sky, cam, w, h, now, look);
+    // 0 · Himmel; unter Wasser bleibt es bei der Dunstfarbe, mit der das Bild geleert ist
+    if (!under) drawSky(sky, cam, w, h, now, look);
 
     visible.length = 0;
     const e = cam.eye;
@@ -899,7 +943,7 @@ export function createRenderer(canvas, {
     }
     visible.sort((a, b) => a.dist - b.dist);
 
-    let tris = 1;                    // Himmel
+    let tris = under ? 0 : 1;        // Himmel
     const u = g.u;
     const begin = (opaque) => {
       gl.useProgram(g.prog);
@@ -969,7 +1013,7 @@ export function createRenderer(canvas, {
 
     // 4 · durchscheinende Marken mit Tiefentest, additives Leuchten mit Tiefentest, danach Leuchtpunkte durch Wände
     const propSoft = pr?.soft?.count ? pr.soft : null, propGlow = pr?.glow?.count ? pr.glow : null;
-    const rain = look && (look.rain || look.snow) ? particles(look, cam, now, skyOpen) : null;
+    const rain = !under && look && (look.rain || look.snow) ? particles(look, cam, now, skyOpen) : null;
     last.particles = rain ? rain.count : 0;
     if (frame.later.length || propSoft || propGlow || rain?.count) {
       const soft = [], glow = [], xray = [];
@@ -1049,6 +1093,7 @@ export function createRenderer(canvas, {
     setWater,
     capture({ maxWidth = 1600 } = {}) {
       if (disposed) return Promise.reject(new Error('renderer: freigegeben'));
+      if (lost || gl.isContextLost()) return Promise.reject(new Error('renderer: Grafik verloren'));
       return new Promise((resolve, reject) => captures.push({ maxWidth: Number(maxWidth) > 0 ? Number(maxWidth) : 1600, resolve, reject }));
     },
     lightAt(x, y, z) {
@@ -1060,6 +1105,7 @@ export function createRenderer(canvas, {
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = Math.max(1, Math.round(height * dpr));
     },
+    setFog(far) { if (far > 0) fogFar = far; },
     stats() {
       let meshes = 0;
       for (const c of chunks.values()) if (c.cpu) meshes += 1;
@@ -1067,7 +1113,7 @@ export function createRenderer(canvas, {
         chunks: meshes, pendingJobs: queue.size + inFlight.size, triangles: count$.triangles, frameMs: count$.frameMs,
         mode, why, queued: queue.size, inFlight: inFlight.size, discarded: count$.discarded, meshed: count$.meshed, errors: count$.errors,
         gpu: { ...gpu, boxes: boxes ? boxes.objects() : 0 }, gpuBytes, cpuBytes, contextLosses: count$.contextLosses, disposed,
-        water: waterStats(), props: last.props, particles: last.particles, weather: last.weather,
+        water: waterStats(), props: last.props, particles: last.particles, weather: last.weather, underwater: last.underwater,
       };
     },
     mode: () => mode,

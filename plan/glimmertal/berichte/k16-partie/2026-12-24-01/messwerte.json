@@ -1,0 +1,61 @@
+{
+  "base": "http://127.0.0.1:8116",
+  "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k16",
+  "when": "2026-12-24T15:17:48.930Z",
+  "d8": {
+    "device": {
+      "coarse": true,
+      "side": 390,
+      "saved": null
+    },
+    "first": {
+      "A": {
+        "view": 6,
+        "shown": 480,
+        "chunks": 480,
+        "triangles": 21787
+      },
+      "B": {
+        "view": 4,
+        "shown": 288,
+        "chunks": 288,
+        "triangles": 14627
+      }
+    },
+    "steps": [
+      [
+        "mittel",
+        396
+      ],
+      [
+        "weit",
+        480
+      ],
+      [
+        "nah",
+        288
+      ]
+    ]
+  },
+  "d9": {
+    "before": {
+      "mean": 29,
+      "spread": 13
+    },
+    "after": {
+      "mean": 29,
+      "spread": 14
+    },
+    "panelMs": 3037,
+    "reload": {
+      "was": {
+        "rev": 265,
+        "tick": 356612
+      },
+      "now": {
+        "rev": 266,
+        "tick": 356613
+      }
+    }
+  }
+}

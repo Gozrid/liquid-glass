@@ -21,7 +21,7 @@ export default freeze({
     {
       id: 'start',
       title: 'Branniks Auftrag',
-      text: { both: 'Brannik braucht Glimmererz für seine Schmiede. Trefft euch am Story-Stein vor der Tiefmine.' },
+      text: { both: 'Brannik braucht Glimmererz aus der Tiefmine im Kammgebirge. Trefft euch davor am Story-Stein.' },
       mark: mark('story-stein'),
       agree: 'start',
       when: null,

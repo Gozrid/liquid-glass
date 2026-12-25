@@ -29,7 +29,7 @@ export default freeze({
     {
       id: 'geschichten',
       title: 'Geschichten aus Lindhain',
-      text: { both: 'Feiert die Feste auf dem Marktplatz und helft allen zwölf im Dorf, bis jede Geschichte erzählt ist.' },
+      text: { both: 'Feiert die Feste und helft allen zwölf im Dorf. Wer noch fehlt, steht im Tagebuch unter Dorf.' },
       mark: market,
       when: { op: 'count', collection: 'sideStory', has: 'reward', min: 12 },
       next: 'frei',

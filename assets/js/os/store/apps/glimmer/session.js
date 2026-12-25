@@ -53,6 +53,7 @@ style('glimmer-session', `
 .glim-over > * { pointer-events: auto; }
 .glim-over:empty { display: none; }
 .glim-panel { display: grid; place-items: center; flex: 1; min-height: 0; padding: 24px 18px; background: rgba(12, 22, 36, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #f6f1e4; }
+.glim-panel.graphics { position: absolute; inset: 0; z-index: 1; }
 .glim-panel-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(380px, 100%); padding: 22px 20px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 18px; background: rgba(20, 35, 58, .88); text-align: center; }
 .glim-panel-box:focus { outline: none; }
 .glim-panel h2 { margin: 0; font-size: 20px; font-weight: 700; }
@@ -83,6 +84,9 @@ const ICE = LOCAL ? [] : [{ urls: 'stun:stun.l.google.com:19302' }];
 const EDITOR_SEED = 20261202;
 /** So oft überführt die Gastgeberin Uhr und Figuren in eine Revision (Millisekunden). */
 const KEEP_EVERY = 30000;
+
+/** So lange wartet die Partie auf die Rückkehr der Grafik, bevor eine Tafel erscheint, und beim Neuladen auf den Speicher (Millisekunden). */
+const GRAPHICS_WAIT = 3000;
 
 const PAUSE_TEXT = {
   closed: 'Die Verbindung ist getrennt. Die Welt hält an, bis ihr wieder verbunden seid.',
@@ -132,6 +136,9 @@ const firstActor = (checkpoint) => Object.values(checkpoint.actors).sort((a, b) 
 
 /** Lautstärkestufen im Spielmenü. */
 const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, label: 'leise' }, { value: 0.5, label: 'mittel' }, { value: 0.8, label: 'laut' }]);
+
+/** Sichtweiten im Spielmenü, in Teilstücken. */
+const VIEW_STEPS = Object.freeze([{ value: 4, label: 'nah' }, { value: 5, label: 'mittel' }, { value: 6, label: 'weit' }]);
 
 /**
  * onKey(e): Die Fläche nimmt alle Tasten an sich, bis sie schließt (panelKeys aus ui/hud.js).
@@ -201,6 +208,7 @@ export function createSession({ win, root, args = {} }) {
     root.dataset.state = next;
     if (mount) {
       try { leave = mount(token) || null; } catch (err) { console.error(`[glimmer] ${next}`, err); }
+      if (dark?.off) cover(true);            // die neue Ansicht liegt unter der Tafel
     }
     for (const fn of [...listeners]) { try { fn(next); } catch (err) { console.error(err); } }
     return true;
@@ -286,6 +294,7 @@ export function createSession({ win, root, args = {} }) {
   function dropNet(reason = 'left') {
     if (!net) return;
     const n = net;
+    graphics(null);
     const kept = n.play && state !== 'syncing' ? keep(n, { broadcast: state !== 'closed' }) : Promise.resolve(null);
     n.id = 0;                              // was ab hier noch vom Peer kommt, gehört zu keinem Versuch mehr
     try { n.sync?.leave(reason); } catch (err) { console.error('[glimmer] Abschied', err); }
@@ -295,6 +304,65 @@ export function createSession({ win, root, args = {} }) {
     n.play = null;
     net = null;
     settling = kept.then(() => n.store.close?.()).catch((err) => { console.error('[glimmer] Speicher', err); });
+  }
+
+  // ---------- Grafik verloren ----------
+  let dark = null;                       // { left, off } seit dem Verlust: Rest der Wartezeit, Tafel
+  /** Zustand der Zeichenfläche aus render/renderer.js. Kommt das Bild nicht zurück, erklärt eine Tafel über allem, was zu tun ist. */
+  function graphics(what) {
+    if (what === 'failed' || what === 'lost') {
+      if (!dark) {
+        let last = performance.now();
+        const d = dark = { left: GRAPHICS_WAIT, off: null, timer: 0 };
+        // Nur sichtbare Zeit zählt: Im Hintergrund darf der Browser die Grafik wegnehmen
+        d.timer = setInterval(() => {
+          const now = performance.now();
+          if (document.visibilityState !== 'hidden') d.left -= Math.min(500, now - last);
+          last = now;
+          if (d.left <= 0) showDark(d);
+        }, 200);
+      }
+      if (what === 'failed') showDark(dark);
+      return;
+    }
+    if (!dark) return;
+    clearInterval(dark.timer);
+    dark.off?.();
+    dark = null;
+  }
+  /** Solange die Tafel offen ist, bleibt darunter nichts bedienbar: Ein verdeckter Knopf bekäme sonst den Fokus, ohne dass es jemand sieht. */
+  function cover(on) {
+    for (const el of [stage, ...over.children]) if (!el.classList.contains('graphics')) el.inert = on;
+    if (on) over.querySelector('.graphics .glim-panel-box')?.focus({ preventScroll: true });
+  }
+  function showDark(d) {
+    if (d.off) return;
+    clearInterval(d.timer);
+    closeGameMenu?.();
+    const back = document.activeElement;
+    const off = panel(over, {
+      title: 'Das Bild ist weg',
+      text: 'Der Browser hat die Grafik angehalten. Euer Stand wird gesichert, bevor die Seite neu lädt.',
+      still: true,
+      buttons: [{ id: 'reload', label: 'Seite neu laden', primary: true, run: async (e) => {
+        e.currentTarget.disabled = true;
+        await Promise.race([secure(), new Promise((r) => setTimeout(r, GRAPHICS_WAIT))]);
+        location.reload();
+      } }],
+    });
+    const el = over.lastElementChild;
+    el.classList.add('graphics');
+    // Alle Tasten gehören der Tafel, auch wenn darunter Tagebuch, Inventar oder Szene offen sind oder erst noch aufgehen
+    const release = panelKeys(el, (e) => (e.key === 'Tab' ? trapTab(el, e) : e.key === 'Escape' || arrowFocus(el, e.key)), { top: true });
+    d.off = () => {
+      release();
+      off();
+      cover(false);
+      const under = over.querySelector('.glim-panel-box');              // Pause, die unter der Tafel dazukam
+      (back?.isConnected && (!under || over.contains(back)) ? back : under)?.focus({ preventScroll: true });
+    };
+    cover(true);
+    net?.play?.calm();                     // sonst bleibt der Mauszeiger in der Partie gefangen und erreicht den Knopf nicht
   }
 
   // ---------- Startmenü ----------
@@ -511,7 +579,7 @@ export function createSession({ win, root, args = {} }) {
       host(store);
     } catch (err) {
       console.warn('[glimmer] Testwelt', err);
-      if (alive(t)) openVolatile(overrides, { seed, name, spawnPlace });
+      if (alive(t)) await openVolatile(overrides, { seed, name, spawnPlace });
     }
   }
   /** Entfernt ältere Testwelten dieses Geräts, `keepId` bleibt. */
@@ -572,14 +640,24 @@ export function createSession({ win, root, args = {} }) {
     const shipped = PLACES[placeId];
     const origin = WORLD.places.find((p) => p.placeId === placeId).origin;
     enter('builder', () => {
+      let keep = true;                   // ungesicherte Änderungen beim Verlassen still sichern
       const ed = mountEditor(stage, {
         blocks, shipped, origin, drafts,
         meta: { seed: EDITOR_SEED, generator: WORLD.generator, bounds: WORLD.bounds },
-        onBack: () => { if (editor === ed) showMenu(); },
-        onTestWorld: (place) => { if (editor === ed) openTestWorld({ [place.id]: place }, { seed: EDITOR_SEED, name: 'Testwelt aus dem Baumeister', spawnPlace: place.id }); },
+        onBack: (how) => { if (editor === ed) { keep = how.keep; showMenu(); } },
+        async onTestWorld(place, how) {
+          if (editor !== ed) return;
+          keep = how.keep;
+          try { await openTestWorld({ [place.id]: place }, { seed: EDITOR_SEED, name: 'Testwelt aus dem Baumeister', spawnPlace: place.id }); }
+          finally { keep = true; }       // kam die Testwelt nicht zustande, steht der Baumeister noch offen
+        },
       });
       editor = ed;
-      return () => { if (editor === ed) editor = null; ed.dispose(); };
+      return () => {
+        if (editor === ed) editor = null;
+        const kept = ed.dispose({ keep });
+        settling = settling.then(() => kept);         // die Datenbank schließt erst danach
+      };
     });
   }
 
@@ -690,7 +768,7 @@ export function createSession({ win, root, args = {} }) {
     const checkpoint = await net.store.exportState();
     if (!net || net.id !== id || state !== 'syncing') return;
     // Hat der Abgleich einen anderen Stand gebracht als den der laufenden Partie, entsteht sie daraus neu.
-    if (net.play && net.head?.hash !== head.hash) { net.play.dispose(); net.play = null; }
+    if (net.play && net.head?.hash !== head.hash) { graphics(null); net.play.dispose(); net.play = null; }
     const n = net;
     if (!n.play) {
       n.play = createPlay({
@@ -698,9 +776,10 @@ export function createSession({ win, root, args = {} }) {
         send: (channel, message) => (n === net && n.peer ? n.peer.send(channel, message) : false),
         onGap: () => { if (n === net && n.play && (state === 'playing' || held())) pause('gap'); },
         onMenu: () => { if (n === net && inPlay()) gameMenu(); },
-        blocked: () => !!closeGameMenu,
+        blocked: () => !!closeGameMenu || !!dark?.off,
         onScene: () => { if (n === net) closeGameMenu?.(); },       // eine Szene oder der Abspann beginnt: das Menü geht zu wie jede Tafel
         onDelta: (delta) => journal(n, delta),
+        onContext: (what) => { if (n === net) graphics(what); },
       });
     } else n.play.resync();
     n.head = head;
@@ -851,7 +930,7 @@ export function createSession({ win, root, args = {} }) {
    */
   function gameMenu(focus = null) {
     if (closeGameMenu) { closeGameMenu(); return; }
-    if (leave || !net) return;
+    if (leave || !net || dark?.off) return;
     let off = null;
     const openedAt = focus ? -Infinity : performance.now();
     const before = document.activeElement;
@@ -884,6 +963,11 @@ export function createSession({ win, root, args = {} }) {
       const next = VOLUME_STEPS[(VOLUME_STEPS.indexOf(now) + 1) % VOLUME_STEPS.length];
       return { id, label: `${name}: ${now.label}`, run: () => { net?.play?.audio({ [id]: next.value }); closeMenu(); gameMenu(id); } };
     };
+    // Sichtweite je Gerät: ein Druck stellt die nächste Stufe, nach „weit“ folgt „nah“
+    const range = () => {
+      const i = VIEW_STEPS.findIndex((s) => s.value === net.play.view());
+      return { id: 'view', label: `Sichtweite: ${VIEW_STEPS[i].label}`, run: () => { net?.play?.view(VIEW_STEPS[(i + 1) % VIEW_STEPS.length].value); closeMenu(); gameMenu('view'); } };
+    };
     off = panel(over, {
       title: worldName(net.store.peek?.() || null),
       text: 'Die Welt läuft weiter, solange ihr verbunden seid.',
@@ -892,6 +976,7 @@ export function createSession({ win, root, args = {} }) {
         { id: 'save', label: 'Gemeinsam sichern', run: () => { closeMenu(); askSave(); } },
         { id: 'avatar', label: 'Figur gestalten', run: () => { closeMenu(); net?.play?.openAvatar(); } },
         ...(audio ? [volume('sound', 'Klang'), volume('music', 'Musik'), volume('voice', 'Stimmen')] : []),
+        ...(net.play ? [range()] : []),
         ...(screen.supported ? [{ id: 'fullscreen', label: screen.label, run: () => { screen.toggle(); closeMenu(); } }] : []),
         { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
       ],
@@ -907,14 +992,17 @@ export function createSession({ win, root, args = {} }) {
     if (state !== 'playing' || net?.role !== 'host' || !net.play) return;
     try { net.play.snapshot(); } catch (err) { console.error('[glimmer] Zwischenstand', err); }
   }, KEEP_EVERY);
+  /** Alles Vorgemerkte dauerhaft schreiben. */
+  const secure = async () => {
+    if (!net?.play) return;
+    const n = net;
+    if (state === 'playing' && n.role === 'host') { try { n.play.snapshot(); } catch (err) { console.error('[glimmer] Zwischenstand', err); } }
+    await n.store.flush?.().catch((err) => storeTrouble(n, err));
+  };
   /** Verlässt die Spielerin den Tab, steht alles Vorgemerkte dauerhaft, und beide Partien halten an, bis sie zurück ist. */
   const onHide = () => {
     if (!net?.play) return;
-    if (document.visibilityState === 'hidden') {
-      const n = net;
-      if (state === 'playing' && n.role === 'host') { try { n.play.snapshot(); } catch (err) { console.error('[glimmer] Zwischenstand', err); } }
-      n.store.flush?.().catch((err) => storeTrouble(n, err));
-    }
+    if (document.visibilityState === 'hidden') secure();
     tellAway();
   };
   document.addEventListener('visibilitychange', onHide);

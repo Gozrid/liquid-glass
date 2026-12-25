@@ -21,7 +21,7 @@ export default freeze({
     {
       id: 'start',
       title: 'Oles Nachricht',
-      text: { both: 'Ole hat euch eine Nachricht hinterlassen: „Unter dem See läuten Glocken. Folgt meinem Steg zum versunkenen Dorf.“' },
+      text: { both: 'Am Spiegelsee führt Oles Steg über das versunkene Dorf. Trefft euch dort am Story-Stein.' },
       mark: mark('story-stein'),
       agree: 'start',
       when: null,

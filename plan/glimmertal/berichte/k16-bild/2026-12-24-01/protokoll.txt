@@ -1,0 +1,21 @@
+OK   D3: beim Ziehen des Fensters ist die Bildmitte in keinem Bild schwarz — {"steps":23,"darkest":104,"last":{"css":860,"canvas":860}}
+OK   D3: danach passt die Zeichenfläche zur neuen Größe — {"css":860,"canvas":860}
+OK   D3: Pixeldichte 1 → 2 verdoppelt die Auflösung spätestens im nächsten Bild — {"before":[860,626,1],"first":[[2,1720,1252],[2,1720,1252],[2,1720,1252]]}
+OK   D7: bei Regen, Gewitter und Schnee bleiben am fernen Hang keine Kantenlinien stehen — {"regen":{"edges":0.94},"gewitter":{"edges":0.86},"schnee":{"edges":2.8}}
+OK   D4: über der Oberfläche gilt das gewöhnliche Bild, darunter das Bild im Wasser
+OK   D4: unter Wasser ist das Bild blau, bei Tag und Nacht — [[53,73,99],[36,43,47]]
+OK   D4: unter Wasser fällt kein Regen
+OK   D4: der Boden ist in 3 Blöcken zu sehen, in 14 nicht mehr — {"3":{"contrast":35.3,"mean":[103,105,106],"underwater":true,"chunks":8},"14":{"contrast":1.7,"mean":[44,75,110],"underwater":true,"chunks":8},"nacht":{"contrast":10.5,"mean":[30,35,42],"underwater":true,"chunks":8},"ueber":{"contrast":37.7,"mean":[101,127,156],"underwater":false,"chunks":8}}
+OK   D4: das erste Bild überhaupt unter Wasser gleicht jedem späteren — größter Unterschied 0
+OK   D10: aussehen (Uhr 12): ein Aufruf statt 658, dasselbe Bild — {"draws":1,"before":658,"parts":658,"soft":0,"worst":1,"differing":0,"seen":110676}
+OK   D10: aussehen (Uhr 0): ein Aufruf statt 658, dasselbe Bild — {"draws":1,"before":658,"parts":658,"soft":0,"worst":0,"differing":0,"seen":110676}
+OK   D10: gesten (Uhr 12): ein Aufruf statt 367, dasselbe Bild — {"draws":1,"before":367,"parts":367,"soft":30,"worst":0,"differing":0,"seen":95257}
+OK   D10: gehalten (Uhr 20): ein Aufruf statt 493, dasselbe Bild — {"draws":1,"before":493,"parts":493,"soft":214,"worst":1,"differing":0,"seen":113107}
+OK   D10: der Dorfplatz braucht für seine Figuren weniger als 20 Zeichenaufrufe — {"figures":14,"draws":5,"all":99,"away":0}
+OK   D10: Figuren hinter der Kamera kosten keinen Aufruf — {"figures":14,"draws":5,"all":99,"away":0}
+OK   D10: wer außerhalb des Bilds läuft, kommt im richtigen Schritt zurück — größter Unterschied 0
+OK   D8: Sichtweite 4 hält deutlich weniger Teilstücke als 6, 5 liegt dazwischen, und zurück sind es wieder alle — {"shown":{"4":[324],"5":[484],"6":[576,576]}}
+OK   D12: verstummt der Worker, übernimmt nach 5 s der Hauptfaden, und alle Teilstücke erscheinen — {"ms":6001,"modes":[{"mode":"worker","ms":15,"answered":0},{"mode":"main","ms":5983,"answered":7}],"answered":7,"why":"Worker antwortet nicht","all":true}
+OK   D12: ein langsamer Worker (1 s je Auftrag) behält die Arbeit — {"ms":9044,"modes":[{"mode":"worker","ms":6,"answered":0}],"answered":9,"why":"","all":true}
+Konsole: nichts Unerwartetes
+== 19 bestanden, 0 fehlgeschlagen
