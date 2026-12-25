@@ -93,7 +93,7 @@ import { farmExtraRules, petProps, wildPetProps, petAt, farmUseOf } from './sim/
 import { sowSeasons, finaleDone } from './content/farm.js';
 // 7N · Namen, Kleidung, Tageslänge
 import { clockFor, dayLengthOf } from './sim/clock.js';
-import { nameOf } from './content/looks.js';
+import { defaultLook, nameOf, sameLook } from './content/looks.js';
 import { mountNameTag, screenOf } from './ui/avatar.js';
 import { playerNames } from './sim/village.js';
 import { addressText } from './content/people/index.js';
@@ -144,6 +144,8 @@ const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
 const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5, voice: 0.8 });
 const SCENES_KEY = 'glimmer.scenes';    // 'aus' bei der Gastgeberin: Szenen beginnen nicht von selbst (Prüfungen des übrigen Spiels)
+const FIGURE_KEY = `glimmer.figur.`;    // + worldId: Dieses Gerät hat die Frage nach der eigenen Figur beantwortet (B10)
+const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf die erste Auskunft über Szenen wartet
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
 const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar'];
@@ -399,7 +401,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     calm();
     views.wheel.open();
   }
-  function openAvatar() {
+  // Beim ersten Betreten einer Geschichtswelt gestaltet jede ihre Figur (B10). Vorgemerkt beim ersten setRunning(true), geöffnet im Bild,
+  // sobald nichts anderes offen ist und keine Szene läuft oder ansteht. Schließt eine Pause oder Szene den Editor, fragt er danach noch einmal.
+  let figureDue = null;           // null: noch nicht geprüft
+  let sceneWait = 0;
+  const figureKey = FIGURE_KEY + checkpoint.worldId;
+  function askFigure() {
+    const mine = rec.look[actorId];
+    figureDue = hasStory && (!mine || (sameLook(mine, defaultLook(slots[actorId])) && !nameOf(mine))) && !prefs.get(figureKey, null) && !prefs.get(HELP_KEY, null)?.off;
+  }
+  function figureDone() { figureDue = false; prefs.set(figureKey, true); }
+  function openAvatar({ first = false } = {}) {
     if (disposed || avatar) return;
     closeViews();
     calm();
@@ -407,8 +419,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     avatar = mountAvatar(el, {
       look: mine ? plain(mine) : undefined, slot: slots[actorId], figure: mountFigure,
       records: plain(rec), inventory: plain(inventory()),          // 7N: freigeschaltete Kleidung
-      onSave: (next) => { closeAvatar(); request('look.set', { look: next }); },
-      onCancel: () => closeAvatar(),
+      first,
+      onSave: (next) => { closeAvatar(); figureDone(); request('look.set', { look: next }); },
+      onCancel: () => { closeAvatar(); if (first) figureDone(); },
     });
   }
   function showGesture(kind) {
@@ -1114,6 +1127,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (off) request('scene.sync', { off: true }); else request('scene.start', { sceneId: id, who });
     if (lastResult && !lastResult.accepted) sceneCheck = frames + 60;
   }
+  /** Läuft eine Szene, oder ist eine fällig? */
+  const sceneAhead = () => sceneRules.ahead({ records: rec, actors: cur, clock: { tick: lastTick }, bounds: meta.bounds }, village);
   const actorsOf = (state) => ({ records: Object.entries(state.actors).map(([id, value]) => ({ collection: 'actors', id, value })) });
   /** Ortswechsel bei stehender Uhr: Ohne Schritt und ohne pose kommt der neue Platz nur mit der Revision. */
   function placeActors(delta) {
@@ -1495,11 +1510,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     } else hud.setFreeform(null);
     // Abspann: öffnet sich einmal je Partie, sobald der Schritt finale/abspann die eigene Zustimmung erwartet (ui/credits.js),
     // nach einer Szene schon unter ihrer Blende
-    if (hasStory && (!viewOpen() || player.closing()) && !(rec.scene.meta && sceneRules.ahead({ records: rec, actors: cur, clock: { tick: lastTick }, bounds: meta.bounds }, village))) credits.offer(story, actorId, creditsFor);
+    if (hasStory && (!viewOpen() || player.closing()) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
     const key = story ? JSON.stringify(story) : '';
     if (key !== stepKey) { stepKey = key; stepView = hasStory && story ? { ...story, control: storyControl(story) } : story; hud.setStep?.(stepView); }
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();
     if (hof || hasStory) combatFrame();                       // 7K: Licht, Aufwachen, Mut und Fallen im HUD
+    if (figureDue && running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId)) {
+      sceneWait += dt;
+      if (rec.scene.meta ? !sceneAhead() : sceneWait > SCENE_WAIT) openAvatar({ first: true });
+    }
     // Hinweise zur Bedienung: Ihre Zeit läuft nur, solange nichts den Kasten verdeckt und die Figur sich bewegen kann
     const free = running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId);
     if (free) {
@@ -1507,7 +1526,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       lastLook = look.yaw;
       if (axes.jump) teacher.did('springen');
     }
-    teacher.frame(dt, { visible: free, touch: touchOn(el) });
+    teacher.frame(dt, { visible: free && !figureDue, touch: touchOn(el) });
     const mine = threads.some((t) => t.id === actorId);
     if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
     const minute = clockNow();
@@ -1590,6 +1609,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       still(!running && !keep);                                // beim gemeinsamen Sichern spielt die Musik weiter (D1)
       last = 0;
       if (running) {
+        if (figureDue === null) askFigure();
         while (running && later.length) apply(later.shift());
         nextWish();
       } else if (!saving) { axes.right = 0; axes.forward = 0; axes.jump = false; acc = 0; closeViews(); offInput?.release(); }
@@ -1655,7 +1675,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       return { ...volume };
     },
     notify(text) { if (!disposed) hud.setStatus(text); },
-    openAvatar,
+    openAvatar: () => openAvatar(),
     photo,
     closeViews,
     calm,

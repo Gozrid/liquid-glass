@@ -1,6 +1,6 @@
 // avatar.js — Glimmertal: Figuren-Editor und Gestenrad. Eigentümer: Bedienung (U). Vertrag: technik.md 9.5, 9.6, 9.10.
 //
-// mountAvatar(root, { look, slot, figure, onSave(look), onCancel, records, inventory }) → { dispose, debug }
+// mountAvatar(root, { look, slot, figure, onSave(look), onCancel, records, inventory, first }) → { dispose, debug }
 //   look     Ausgangsaussehen (Look, 9.5); fehlt es oder ist es ungültig, gilt defaultLook(slot)
 //   records  (7N) Datensätze der Welt (state.records) für den Kleiderschrank: offen ist, was openKeys(records) nennt. Fehlt es,
 //            ist nur offen, was es von Anfang an gibt oder das Ausgangsaussehen schon trägt.
@@ -9,6 +9,7 @@
 //   „Speichern“ auf und zeigt den Grund unter dem Feld (.glim-av-name-note). Gesperrte Wahlknöpfe tragen data-lock="locked"
 //   und aria-disabled="true" und lassen sich nicht wählen; ein Tipp darauf zeigt in .glim-av-hint, woher das Stück kommt.
 //   Jede Gruppe mit gesperrten Stücken listet sie mit Herkunft ([data-locks]). Stücke im Gepäck tragen data-lock="carried".
+//   first    (B10) erstes Betreten einer Welt: eigener Satz unter der Vorschau, Fokus im Namensfeld, „Später“ statt „Abbrechen“
 //   slot     Platz der Figur (1 oder 2), für Vorgabe und Vorschau
 //   figure   (canvas, { look, slot }) → { setLook(look), dispose }   Vorschau aus render/figure.js (mountFigure). Fehlt es oder
 //            scheitert es, zeigt der Editor eine einfache Figur aus Farbfeldern.
@@ -230,7 +231,7 @@ style('glimmer-avatar', `
 @media (hover: none), (pointer: coarse) { .glim-wheel-ring button i { display: none; } }
 `);
 
-export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave = () => {}, onCancel = () => {}, records = null, inventory = null } = {}) {
+export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave = () => {}, onCancel = () => {}, records = null, inventory = null, first = false } = {}) {
   let cur;
   try { cur = validateLook(look); } catch { cur = defaultLook(slot); }
   const start = { ...cur };
@@ -296,6 +297,9 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
     saveButton.disabled = !!nameError;
   }
   nameInput.addEventListener('input', readName);
+  // Beim ersten Betreten öffnet sich der Editor von selbst: Ein noch gehaltenes W schreibt nichts in den Namen
+  let held = first;
+  nameInput.addEventListener('keydown', (e) => { if (!e.repeat) held = false; else if (held) e.preventDefault(); });
   nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); nameInput.blur(); } });
 
   // ---------- Auswahl ----------
@@ -369,8 +373,8 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
           h('h2', 'Deine Figur'),
           h('div.glim-av-name', h('label', { for: 'glim-av-name' }, 'Name'), nameInput, nameNote),
           stage,
-          h('p', 'So sieht dich deine Mitspielerin im Tal.')),
-        h('div.glim-av-dock', hint, h('div.glim-av-foot', btn('random', 'Zufall'), btn('cancel', 'Abbrechen'), saveButton))),
+          h('p', first ? 'So sieht dich die andere. Du kannst das später im Menü unter „Figur gestalten“ ändern.' : 'So sieht dich deine Mitspielerin im Tal.')),
+        h('div.glim-av-dock', hint, h('div.glim-av-foot', btn('random', 'Zufall'), btn('cancel', first ? 'Später' : 'Abbrechen'), saveButton))),
       h('div.glim-av-main', groups.map((g) => g.group))));
   root.append(el);
   readName();
@@ -412,7 +416,7 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
     return true;
   }
   const release = panelKeys(el, onKey);
-  el.querySelector('[role="radio"][aria-checked="true"]')?.focus({ preventScroll: true });
+  (first ? nameInput : el.querySelector('[role="radio"][aria-checked="true"]'))?.focus({ preventScroll: true });
 
   function dispose() {
     if (gone) return;
