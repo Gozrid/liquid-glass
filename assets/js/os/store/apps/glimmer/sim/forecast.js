@@ -34,6 +34,7 @@ const HELD = 0.3, HELD_MAX = 10;   // Abweichung, die so viele Bestätigungen la
 const EASE = 14;                // je Sekunde, mit der ein Rest im Bild ausgleitet
 const GLIDE = 4, RUSH = 12;     // so viele Blöcke gleitet das Bild höchstens, so viele je Sekunde. Sichert die Gastgeberin bei langsamer
                                 // Leitung mitten im Lauf, ist der Gast bis zu drei Blöcke voraus
+const STEP = 1;                 // Höhe einer Stufe, die ein ausgleitendes Bild streifen darf
 const EPS = 1e-6;
 
 export function createForecast({ world, physics, dt }) {
@@ -45,9 +46,9 @@ export function createForecast({ world, physics, dt }) {
   let shown = null, rest = [0, 0, 0], turn = false;   // zuletzt gezeigter Ort · Rest, der noch ausgleitet · Quelle hat gewechselt
 
   const still = (pos) => moveBody(world, { pos, onGround: false }, [0, 0, 0], dt).onGround;
-  function inBlock(pos) {
+  function inBlock(pos, from = 0) {
     const r = BODY.radius - EPS;
-    for (let y = Math.floor(pos[1] + EPS); y < pos[1] + BODY.height - EPS; y++) {
+    for (let y = Math.floor(pos[1] + from + EPS); y < pos[1] + BODY.height - EPS; y++) {
       for (let x = Math.floor(pos[0] - r); x < pos[0] + r; x++) for (let z = Math.floor(pos[2] - r); z < pos[2] + r; z++) if (solidAt(world, x, y, z)) return true;
     }
     return false;
@@ -113,8 +114,14 @@ export function createForecast({ world, physics, dt }) {
       turn = false;
       const far = Math.hypot(...rest), k = far ? Math.max(Math.exp(-EASE * seconds), 1 - RUSH * seconds / far) : 0;
       rest = rest.map((v) => (Math.abs(v * k) < 1e-4 ? 0 : v * k));
+      const low = shown ? Math.min(shown[1], pos[1]) : pos[1];
       shown = pos.map((v, i) => v + rest[i]);
-      if (rest.some((v) => v) && inBlock(shown) && !inBlock(pos)) { rest = [0, 0, 0]; shown = [...pos]; }   // nicht durch Boden oder Wand gleiten
+      if (rest.some((v) => v) && inBlock(shown) && !inBlock(pos)) {
+        // Nicht durch Boden oder Wand gleiten. Über die Kante einer Stufe schon: Nur die Füße streifen sie, tiefer als beide Orte kommen sie nie
+        shown[1] = Math.max(shown[1], low);
+        rest[1] = shown[1] - pos[1];
+        if (inBlock(shown, STEP)) { rest = [0, 0, 0]; shown = [...pos]; }
+      }
       return [...shown];
     },
     place() { shown = null; rest = [0, 0, 0]; turn = false; },

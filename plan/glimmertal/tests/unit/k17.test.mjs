@@ -182,6 +182,24 @@ test('N7: Sturz von einer Kante, ohne durch den Boden zu fallen', () => {
   }
 });
 
+test('N7: Hüpfend die Treppe der Tiefmine hinauf und hinunter gleitet das Bild über die Stufen, statt zu springen', async () => {
+  const { open, playedWorld } = await import('../szenen/welt.mjs');
+  const w = open(playedWorld('kammgebirge', 'start', {})).world;
+  const plan = (t) => { const way = Math.floor(t / 4700), u = t % 4700; return u > 3500 || way > 2 ? STAND : { ...STAND, forward: 1, jump: u >= 200, yaw: way === 1 ? Math.PI : 0 }; };
+  // Bei Verlust kann die Figur zwei Stufen daneben liegen. Dann springt das Bild, statt den Kopf durch die Treppe zu ziehen
+  for (const { loss, most } of [{ loss: 0, most: 0 }, { loss: 0.01, most: 3 }]) {
+    let jumps = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const d = duel({ world: w, start: [21.5, 13, 47.5], lat: 50, jit: 30, loss, seed, ms: 14100, plan });
+      const ys = d.path.map((p) => p.pos[1]);
+      assert.ok(Math.max(...ys) >= 20 && Math.min(...ys) >= 12.99, 'oben gewesen und nie im Boden');
+      if (d.jerks.some((v) => v > 0.6)) jumps += 1;
+      assert.ok(settled(d, 14000) <= 0.02);
+    }
+    assert.ok(jumps <= most, `Verlust ${loss * 100} %: ${jumps} von 60 Läufen mit Sprung`);
+  }
+});
+
 test('N7: Versetzen (Ballonfahrt, Aufwachen zu Hause) springt einmal und läuft am neuen Ort weiter', () => {
   const w = flat();
   for (const { lat, jit, loss } of LINES) {
