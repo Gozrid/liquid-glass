@@ -28,6 +28,8 @@ Anlass (24.12.2026): Der Nutzer hat beauftragt, alles aus [korrekturen.md](../..
 - `GLIMMER_ROOT` ist die Arbeitskopie, `GLIMMER_URL` der eigene Port, `GLIMMER_PLAYWRIGHT=/Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/tests/node_modules/playwright`.
 - Läufe mit zwei Profilen oder Zeitmessung immer unter `tests/sperre.py`. Kurze Läufe mit einem Profil gehen ohne. Alles bleibt stumm (`GLIMMER_TON` nicht setzen).
 - Lange Läufe im Vordergrund abwarten (Bash mit `timeout` bis 600000 ms, sonst im Hintergrund mit Protokolldatei starten und in Vordergrundaufrufen auf das Ende warten). Erst mit fertigem Ergebnis übergeben.
+- **Last begrenzen.** Mehrere Pakete teilen sich den Rechner, bei Last über 40 reißen Zeitgrenzen und Läufe müssen wiederholt werden. Reine Prüfungen deshalb mit `node --test --test-concurrency=4 plan/glimmertal/tests/unit/`, je Arbeitskopie höchstens ein Prüflauf zugleich, und alle Tore eines Durchgangs gebündelt in einem einzigen Aufruf unter der Sperre. Das Ziel nur einmal kurz vor dem PR hineinmergen und danach nur Tore wiederholen, deren Bereich sich dadurch geändert hat.
+- Prozesse nur über die eigene Prozessnummer beenden, Dateien nur mit vollständigem Pfad löschen.
 - Ist ein Tor rot, erst am unveränderten Ziel gegenprüfen, ob es dort auch rot ist. Prüfungen werden nur angepasst, wenn der Eintrag das Verhalten ändert, und nie abgeschwächt.
 - Von neuen Laufbelegen nur `BERICHT.md`, Messwerte und wenige aussagekräftige Bilder committen.
 
@@ -61,8 +63,8 @@ Das Ergebnis steht als PR-Kommentar: erste Zeile `Bewertung: ★★★`, `★★
 | k08 | S3, S4, S6, S10, S12, S2 | 8108 | k02, k03 |
 | k09 | P1: Hilfsdatei, Maus- und Touch-Tor | 8109 | k04, k05 |
 | k10 | B17, B9, B12, B4, B10, B7 | 8110 | k04 |
-| k11 | B1, G1, G24, G7 | 8111 | k10 |
-| k12 | G13, B13, B16, B19, G12, G20 | 8112 | k04, B16 nach k11 |
+| k11 | B1, B16, G1, G24, G7 | 8111 | k10 |
+| k12 | G13, B13, B19, G12, G20 | 8112 | k04 |
 | k13 | B24, B25, B26, B27 | 8113 | k11 |
 | k14 | H3, B18, H15, N10, B14, H10, H21 | 8114 | k04, k02 |
 | k15 | H19, H16, H17, H18, H20, H22 | 8115 | k13, k14 |
