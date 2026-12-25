@@ -111,22 +111,41 @@ style('glimmer-editor', `
 .glim-play:has(.glim-touch) .glim-ed-selbar { max-width: calc(100% - 300px); }
 .glim-ed-selinfo { padding: 0 8px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
 .glim-ed-btn[data-act="sel-move"] { background: rgba(255, 214, 120, .42); }
-.glim-ed-msg { position: absolute; left: 8px; top: calc(var(--glim-ed-bar, 60px) + var(--glim-ed-sel, 0px) + 14px); max-width: min(92%, 520px); padding: 8px 12px; border-radius: 12px;
+.glim-ed-msg { position: absolute; left: 8px; top: calc(var(--glim-ed-bar, 60px) + var(--glim-ed-sel, 0px) + var(--glim-ed-tip, 0px) + 14px); max-width: min(92%, 520px); padding: 8px 12px; border-radius: 12px;
   background: rgba(10, 16, 26, .78); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22), 0 4px 18px rgba(0, 0, 0, .35); text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
   opacity: 0; transition: opacity .2s; pointer-events: none; }
 .glim-ed-msg.is-on { opacity: 1; }
 .glim-ed-msg[data-kind="error"] { box-shadow: 0 0 0 2px #ff9a7a, 0 4px 18px rgba(0, 0, 0, .35); }
-.glim-ed-help { position: absolute; left: 10px; bottom: 10px; max-width: 34%; padding: 5px 9px; border-radius: 10px; font-size: 11.5px; line-height: 1.35;
+.glim-ed-help { position: absolute; left: 10px; bottom: 88px; max-width: 34%; padding: 5px 9px; border-radius: 10px; font-size: 11.5px; line-height: 1.35;
   background: rgba(10, 16, 26, .55); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); pointer-events: none; }
+.glim-ed-help p { margin: 0; }
+.glim-ed-help[data-open="false"], .glim-ed-help .touch, .glim-play:has(.glim-touch) .glim-ed-help .keys { display: none; }
+.glim-play:has(.glim-touch) .glim-ed-help .touch { display: block; }
 .glim-ed-help kbd { font: inherit; font-weight: 700; color: #ffe2a6; }
-.glim-play:has(.glim-touch) .glim-ed-help { display: none; }
+/* Mit Touch und im schmalen Fenster kommt die Hilfe erst mit „?“ und steht dann unter der Leiste */
+.glim-play:has(.glim-touch) .glim-ed-help { left: 8px; top: calc(var(--glim-ed-bar, 60px) + var(--glim-ed-sel, 0px) + 14px); bottom: auto; max-width: min(92%, 460px); padding: 9px 13px; font-size: 14px; line-height: 1.45; }
+.glim-play:has(.glim-touch) .glim-ed-help:not([data-open="true"]) { display: none; }
+.glim-ed-btn[data-act="help"] { justify-content: center; font-size: 17px; }
+.glim-ed-btn[data-act="help"][aria-expanded="true"] { background: rgba(255, 214, 120, .5); }
 .glim-ed-ask { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .45); }
 .glim-ed-ask[hidden] { display: none; }
 .glim-ed-card { width: min(92%, 380px); padding: 18px; border-radius: 16px; background: #1b2330; color: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .15); }
 .glim-ed-card b { display: block; font-size: 16px; margin-bottom: 6px; }
 .glim-ed-card p { margin: 0 0 14px; line-height: 1.4; }
 .glim-ed-card div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-@container (max-width: 980px) { .glim-ed-btn:not([data-act="mode"]):not([data-act="sel-move"]) span { display: none; } .glim-ed-sel { max-width: 124px; } .glim-ed-help { display: none; } }
+@container (max-width: 980px) {
+  .glim-ed-btn:not([data-act="mode"]):not([data-act="sel-move"]):not([data-act="test"]):not([data-act="back"]) span { display: none; }
+  .glim-ed-sel { max-width: 124px; }
+  .glim-ed-help { left: 8px; top: calc(var(--glim-ed-bar, 60px) + var(--glim-ed-sel, 0px) + 14px); bottom: auto; max-width: min(92%, 460px); padding: 9px 13px; font-size: 14px; line-height: 1.45; }
+  .glim-ed-help:not([data-open="true"]) { display: none; }
+}
+/* Handy: Die Leiste ist eine Spalte über die ganze Höhe. „?“ steht oben, die Hilfe liegt darüber und lässt Berührungen durch */
+@container (max-width: 719.98px) {
+  .glim-ed-btn:is([data-act="test"], [data-act="back"]) span { display: none; }
+  .glim-ed-btn[data-act="help"] { order: -1; }
+  .glim-play:has(.glim-touch) .glim-ed-help { top: 66px; }
+  .glim .glim-play:has(.glim-touch) .glim-ed-help { background-color: #22342d; }
+}
 @media (prefers-reduced-motion: reduce) { .glim-ed-btn, .glim-ed-msg { transition: none; } }
 `);
 
@@ -190,7 +209,8 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     import: btn('import', 'Import', 'Bauplan aus einer Datei importieren'),
     reset: btn('reset', 'Zurücksetzen', 'Auf den mitgelieferten Ort zurücksetzen (zurücknehmbar)'),
     test: btn('test', 'Testwelt', 'Testwelt mit diesem Entwurf anlegen'),
-    back: btn('back', 'Menü', 'Zurück zum Startmenü'),
+    back: btn('back', 'Zurück', 'Zurück zum Startmenü'),
+    help: h('button.glim-ed-btn', { type: 'button', dataset: { act: 'help' }, title: 'Hilfe', 'aria-label': 'Hilfe', 'aria-expanded': 'false' }, '?'),
     select: btn('select', 'Auswahl', 'Fläche auswählen und versetzen (F)'),
     pagePrev: btn('page-prev', '', 'Vorige Blockseite'),
     pageNext: btn('page-next', '', 'Nächste Blockseite (N)'),
@@ -219,13 +239,16 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
   const sep = () => h('span.glim-ed-sep', { 'aria-hidden': 'true' });
   const bar = h('div.glim-ed-bar', { role: 'toolbar', 'aria-label': 'Baumeister' },
     b.undo, b.redo, sep(), b.mode, b.select, sep(), anchorSel, b.anchor, sep(), groupSel, b.pagePrev, pagePill, b.pageNext, sep(),
-    b.save, statePill, b.export, b.import, b.reset, b.test, sep(), b.back, file);
+    b.save, statePill, b.export, b.import, b.reset, b.test, sep(), b.back, b.help, file);
   const selBar = h('div.glim-ed-selbar', { role: 'toolbar', 'aria-label': 'Auswahl', hidden: true },
     selInfo, sb.a, sb.b, sb.top, sep(), sb.left, sb.fwd, sb.back, sb.right, sb.up, sb.down, sep(), sb.move, sb.clear);
   const msg = h('div.glim-ed-msg', { role: 'status', 'aria-live': 'polite' });
-  const help = h('div.glim-ed-help', { html: 'Klick links <kbd>abbauen</kbd>, rechts <kbd>setzen</kbd> · <kbd>WASD</kbd> bewegen · '
+  // data-open: '' ist die Vorgabe (sichtbar nur ohne Touch und ab 980 Pixeln Breite), „?“ setzt 'true' oder 'false'
+  const help = h('div.glim-ed-help', { role: 'note', 'aria-label': 'Hilfe zum Baumeister', dataset: { open: '' } }, h('p.keys', { html: 'Klick links <kbd>abbauen</kbd>, rechts <kbd>setzen</kbd> · <kbd>WASD</kbd> bewegen · '
     + '<kbd>Leertaste</kbd>/<kbd>Umschalt</kbd> hoch/runter · <kbd>B</kbd> Bauen/Rundgang · <kbd>1–9</kbd> Block · <kbd>N</kbd> Blockseite · '
-    + '<kbd>F</kbd> Auswahl: <kbd>Q</kbd>/<kbd>E</kbd> Ecken, <kbd>H</kbd> bis oben, <kbd>I J K L U O</kbd> schieben, <kbd>Eingabe</kbd> versetzen · <kbd>Esc</kbd> Zeiger frei' });
+    + '<kbd>F</kbd> Auswahl: <kbd>Q</kbd>/<kbd>E</kbd> Ecken, <kbd>H</kbd> bis oben, <kbd>I J K L U O</kbd> schieben, <kbd>Eingabe</kbd> versetzen · <kbd>Esc</kbd> Zeiger frei' }),
+    h('p.touch', 'Links ziehen: bewegen. Rechts ziehen: umsehen. Abbauen und Setzen liegen rechts, Hoch und Runter daneben. '
+      + 'Den Block wählst du unten in der Leiste. Auswahl: „Auswahl“ antippen, dann zwei Ecken setzen.'));
   const askText = h('p');
   const ask = h('div.glim-ed-ask', { hidden: true, role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'Ungesicherte Änderungen' },
     h('div.glim-ed-card', h('b', 'Ungesicherte Änderungen'), askText,
@@ -240,11 +263,17 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     if (disposed) return;
     ui.style.setProperty('--glim-ed-bar', `${Math.round(bar.offsetHeight)}px`);
     ui.style.setProperty('--glim-ed-sel', selBar.hidden ? '0px' : `${Math.round(selBar.offsetHeight) + 6}px`);
+    // Meldungen rücken unter die Hilfe, wenn beide unter der Leiste stehen
+    const shown = help.offsetHeight > 0;
+    const below = shown && help.offsetTop < ui.offsetHeight / 2;
+    ui.style.setProperty('--glim-ed-tip', below ? `${Math.round(help.offsetHeight) + 6}px` : '0px');
+    b.help.setAttribute('aria-expanded', String(shown));
   };
   placeBar();
   const barObserver = new ResizeObserver(placeBar);
   barObserver.observe(bar);
   barObserver.observe(selBar);
+  barObserver.observe(help);
 
   ui.addEventListener('click', (e) => {
     const t = e.target.closest?.('[data-act]');
@@ -275,6 +304,7 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
       case 'reset': return reset();
       case 'test': return testWorld();
       case 'back': return back();
+      case 'help': help.dataset.open = String(!help.offsetHeight); placeBar(); return null;
       case 'select': return setTool(tool === 'select' ? 'build' : 'select');
       case 'sel-a': return corner('a');
       case 'sel-b': return corner('b');

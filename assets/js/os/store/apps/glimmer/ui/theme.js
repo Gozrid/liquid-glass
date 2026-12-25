@@ -86,6 +86,8 @@ style('glimmer-materials', `
 .glim .glim-av .swatch, .glim .glim-av .swatch:not(:disabled):hover { background: var(--c); }
 @container (max-width: 700px) { .glim .glim-av-dock { background: #2a3c32; box-shadow: inset 0 2px #a48a61, 0 -6px 14px #10191499; } }
 @container (max-height: 480px) { .glim .glim-pan-head { background: #40372e; } .glim .glim-pan-head h2 { font-size: 20px; } }
+/* Tasten: eigene Farben statt der Themenfarben aus core.css */
+.glim kbd { background: #243029; color: #ffe3af; box-shadow: inset 0 0 0 1px #0006; }
 .glim .glim-wheel-ring { background: #3a392bd9; border: 3px solid #8e7854; border-radius: 0; }
 .glim .glim-village .glim-village-card { padding: 14px; }
 .glim .glim-village-card:first-child { border-left: 4px solid #d5b477; }

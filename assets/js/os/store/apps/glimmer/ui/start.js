@@ -58,6 +58,8 @@ style('glimmer-start', `
 .glim-start-list button i svg { display: block; width: 100%; }
 .glim-start-list button span { grid-column: 2; font-size: 16px; font-weight: 700; }
 .glim-start-list button small { grid-column: 2; font-size: 13px; color: #e6decb; }
+.glim-start-list button .glim-start-needs { display: none; color: #ffe2a6; }
+@media (max-width: 719.98px) { .glim-start-list button .glim-start-needs { display: block; } }
 .glim-start-list button::after { content: ''; grid-area: 1 / 3 / 3 / 4; width: 6px; height: 6px; align-self: center;
   border-top: 2px solid #d8c29b; border-right: 2px solid #d8c29b; transform: rotate(45deg); }
 .glim-world { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px; }
@@ -121,7 +123,8 @@ export function mountStart(root, {
     if (id === 'probe' && typeof fn !== 'function') return null;      // die Hofprobe gibt es nur, wenn die Sitzung sie anbietet
     const [text, sub] = labels[id] || [label, hint];
     return h('button', { type: 'button', disabled: typeof fn !== 'function', dataset: { way: id }, onclick: () => run(fn) },
-      h('i', { 'aria-hidden': 'true', html: controlSvg(id) }), h('span', text), h('small', typeof fn === 'function' ? sub : 'folgt'));
+      h('i', { 'aria-hidden': 'true', html: controlSvg(id) }), h('span', text), h('small', typeof fn === 'function' ? sub : 'folgt'),
+      id === 'build' ? h('small.glim-start-needs', 'Braucht ein Tablet oder einen Computer.') : null);
   }));
 
   // ---------- neue Welt ----------

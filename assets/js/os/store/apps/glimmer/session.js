@@ -24,7 +24,7 @@
 // Editor arbeitet allein in einer eigenen Welt mit festem Startwert. „Testwelt anlegen“ öffnet daraus eine neue Koop-Welt
 // mit derselben Landschaft, in der der Entwurf den mitgelieferten Ort ersetzt. Je Gerät bleibt nur die jüngste Testwelt.
 
-import { h } from '../../../../core/util.js';
+import { h, coarse } from '../../../../core/util.js';
 import { style, download } from '../../../kit.js';
 import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
@@ -55,6 +55,8 @@ style('glimmer-session', `
 .glim-panel { display: grid; place-items: center; flex: 1; min-height: 0; padding: 24px 18px; background: rgba(12, 22, 36, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #f6f1e4; }
 .glim-panel.graphics { position: absolute; inset: 0; z-index: 1; }
 .glim-panel-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(380px, 100%); padding: 22px 20px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 18px; background: rgba(20, 35, 58, .88); text-align: center; }
+.glim-turn { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; }
+.glim .glim-turn .glim-panel { padding: 8px 14px; background: #101e19ed; }
 .glim-panel-box:focus { outline: none; }
 .glim-panel h2 { margin: 0; font-size: 20px; font-weight: 700; }
 .glim-panel p { margin: 0; font-size: 13.5px; line-height: 1.45; color: rgba(246, 241, 228, .8); }
@@ -64,6 +66,10 @@ style('glimmer-session', `
 .glim-panel button:hover { filter: brightness(1.12); }
 .glim-panel button:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
 `);
+
+/** Quer gehaltenes Handy: So niedrig (CSS-Pixel) ist die Spielfläche, und so schmal ist die kurze Seite des Bildschirms höchstens. */
+const LOW = 420;
+const PHONE = 500;
 
 const NEXT = {
   menu: ['lobby', 'builder', 'closed'],
@@ -214,6 +220,47 @@ export function createSession({ win, root, args = {} }) {
     return true;
   }
 
+  // ---------- Handy im Querformat ----------
+  let upright = null;                    // nimmt die Tafel „Bitte hochkant“ weg
+  let sideways = false;                  // „Trotzdem weiter“: gilt, bis Glimmertal neu geöffnet wird
+  /**
+   * Quer hat das Handy zu wenig Platz für die Tasten: Eine Tafel über allem bittet um Hochformat. Die Welt läuft dahinter weiter.
+   * Ansichten und Eingaben darunter bleiben stehen und bekommen beim Zurückdrehen den Fokus wieder. Ein kleines Fenster am
+   * Tablet ist kein Handy, deshalb zählt auch die kurze Seite des Bildschirms.
+   */
+  function checkTurn() {
+    const low = coarse.matches && root.clientHeight > 0 && root.clientHeight <= LOW && root.clientWidth > root.clientHeight
+      && Math.min(window.screen.width, window.screen.height) <= PHONE;
+    if (!low || sideways) { upright?.(); return; }
+    if (upright) return;
+    const before = document.activeElement;
+    const mine = !!before && before !== document.body && root.contains(before);
+    net?.play?.calm();                   // ein Daumen auf dem Knüppel liefe sonst unter der Tafel weiter
+    const layer = h('div.glim-turn', { dataset: { view: 'turn' }, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bitte hochkant halten' });
+    root.append(layer);
+    const off = panel(layer, {
+      title: 'Bitte hochkant',
+      text: 'Halte das Handy bitte hochkant. Quer ist zu wenig Platz für die Tasten.',
+      still: true,
+      buttons: [{ id: 'sideways', label: 'Trotzdem weiter', run: () => { sideways = true; checkTurn(); } }],
+    });
+    const release = panelKeys(layer, (e) => (e.key === 'Tab' ? trapTab(layer, e) : e.key === 'Escape' || arrowFocus(layer, e.key)), { top: true });
+    stage.inert = over.inert = true;
+    upright = () => {
+      upright = null;
+      release();
+      off();
+      layer.remove();
+      over.inert = false;
+      stage.inert = false;
+      if (dark?.off) cover(true);        // „Das Bild ist weg“ liegt noch darüber
+      else if (mine && root.contains(before)) before.focus({ preventScroll: true });
+    };
+  }
+  const turnWatch = new ResizeObserver(checkTurn);
+  turnWatch.observe(root);
+  coarse.addEventListener('change', checkTurn);
+
   // ---------- Speicher ----------
   /** Eine Verbindung zur Datenbank je Fenster. Getrennt oder von einem anderen Fenster angehoben, öffnet sie sich beim nächsten
    *  Zugriff selbst neu (openLasting). Weltbibliothek und Entwürfe behalten sie. */
@@ -332,7 +379,7 @@ export function createSession({ win, root, args = {} }) {
   }
   /** Solange die Tafel offen ist, bleibt darunter nichts bedienbar: Ein verdeckter Knopf bekäme sonst den Fokus, ohne dass es jemand sieht. */
   function cover(on) {
-    for (const el of [stage, ...over.children]) if (!el.classList.contains('graphics')) el.inert = on;
+    for (const el of [stage, ...over.children]) if (!el.classList.contains('graphics')) el.inert = on || (el === stage && !!upright);
     if (on) over.querySelector('.graphics .glim-panel-box')?.focus({ preventScroll: true });
   }
   function showDark(d) {
@@ -1039,6 +1086,9 @@ export function createSession({ win, root, args = {} }) {
       clearInterval(keeper);
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', onLeave);
+      turnWatch.disconnect();
+      coarse.removeEventListener('change', checkTurn);
+      upright?.();
       screen.dispose();
       dropNet();
       const held = db;

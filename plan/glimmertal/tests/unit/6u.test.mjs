@@ -8,7 +8,7 @@ import { mod } from '../lib.mjs';
 
 const source = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
 const stubs = {
-  '/assets/js/core/util.js': source("export const h = () => { throw new Error('kein DOM'); }; export const coarse = { matches: false, addEventListener() {} };"),
+  '/assets/js/core/util.js': source("export const h = () => { throw new Error('kein DOM'); }; export const coarse = { matches: false, addEventListener() {} }; export const reducedMotion = { matches: false };"),
   '/assets/js/os/kit.js': source('export const style = () => {};'),
 };
 const hook = registerHooks({ resolve(specifier, context, next) {

@@ -209,7 +209,7 @@ export default {
           upd.textContent = 'Suche nach Updates …';
           const res = await pwa?.check();
           bCheck.disabled = false;
-          upd.textContent = pwa?.statusText() || '';
+          upd.textContent = pwa?.statusText(res) || '';
           if (res === 'update') { bCheck.textContent = 'Jetzt neu starten'; bCheck.classList.add('primary'); }
           else toast(win, res === 'current' ? 'fableOS ist auf dem neuesten Stand' : 'Die Suche war gerade nicht möglich');
         }, pwa?.state.updateReady ? '.primary' : '');

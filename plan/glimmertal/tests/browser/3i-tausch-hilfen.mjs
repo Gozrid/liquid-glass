@@ -378,6 +378,8 @@ async function mix({ visit, next, set, base, check }) {
   out.nachAbriss = await v.boot();
   check.check('Umzug mittendrin abgerissen, die festen Caches sind gemischt: Es startet ohne Netz vollständig die neue Fassung',
     found.ergebnis === 'update' && out.vorUmzug === 3 && out.zerrissen['fableos-core-v1'][2] > 0 && out.zerrissen['fableos-core-v1'][3] > 0 && out.nachAbriss === 3, J([out.vorUmzug, out.zerrissen, out.nachAbriss]));
+  out.aufgehalten = (await v.search()).ergebnis;
+  check.check('solange das alte Fenster offen ist, nennt die Suche es als Grund', out.aufgehalten === 'held', out.aufgehalten);
   await other.close();
   out.danach = await v.boot();
   await v.settled();
