@@ -477,7 +477,7 @@ export const villageRules = Object.freeze({
 //   delivery.main (Versandkiste, order.collect), Beete gießen (field.wet = heute, nicht bei Regen), Tröge füllen. Übersprungene Tage
 //   geben nichts nach. Ohne calendar.main nichts.
 import { FRIEND_UNLOCKS, MARK_LIMIT } from '../content/people/unlocks.js';
-import { CROPS, TROUGH_MAX, weatherOf, wetsFields } from '../content/farm.js';
+import { CROPS, FEED, TROUGH_MAX, ripensFrom, weatherOf, wetsFields } from '../content/farm.js';
 
 const friendRep = (records, personId) => villageReputation({ records }, personId);
 
@@ -520,15 +520,16 @@ export function friendHelps(records, help) {
 
 export const markLimit = (records) => friendHelps(records, 'marks').reduce((n, u) => Math.max(n, u.limit), MARK_LIMIT);
 
-/** Geschenk eines Morgens: Gegenstände oder Saat der Jahreszeit, nach Plan der Person (ganzzahlig, für beide Geräte gleich). */
-function giftOf(unlock, day) {
-  const { seasonIndex, season, dayOfSeason } = calendarOf(day);
+/** Geschenk eines Morgens: Gegenstände oder Saat, nach Plan der Person (ganzzahlig, für beide Geräte gleich). Saat nur, wenn sie ab
+ *  heute noch reif wird: keine Bäume, Glimmersaat erst nach dem Finale. Wird am Ende der Jahreszeit nichts mehr reif, gibt es Futter. */
+function giftOf(unlock, day, records) {
+  const { seasonIndex, dayOfSeason } = calendarOf(day);
   if (unlock.visit) return dayOfSeason === FABIUS_DAYS[0] + 1 ? unlock.items : null;
   const offset = PEOPLE.findIndex((p) => p.id === unlock.personId);
   if ((day + offset) % unlock.every !== 0) return null;
   if (!unlock.seeds) return unlock.items;
-  const seeds = CROPS.filter((c) => c.seasons.includes(season));
-  if (!seeds.length) return null;
+  const seeds = CROPS.filter((c) => !c.tree && (!c.glimmer || finaleDone(records)) && ripensFrom(c, day));
+  if (!seeds.length) return { [FEED]: 3 };
   return { [seeds[(Math.floor(day / unlock.every) + seasonIndex) % seeds.length].seed]: unlock.seeds };
 }
 
@@ -550,7 +551,7 @@ export const friendshipSystem = Object.freeze({
     let delivery = { ...(isObj(records.delivery?.main?.items) ? records.delivery.main.items : {}) };
     let given = false;
     for (const unlock of friendHelps(records, 'gift')) {
-      const items = giftOf(unlock, today);
+      const items = giftOf(unlock, today, records);
       for (const [itemId, n] of Object.entries(items ?? {})) {
         delivery[itemId] = (Number.isSafeInteger(delivery[itemId]) ? delivery[itemId] : 0) + n;
         given = true;

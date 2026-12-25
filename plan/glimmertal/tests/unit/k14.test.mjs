@@ -158,3 +158,30 @@ test('B14 · Suche ohne Groß- und Kleinschreibung und Umlaute, jedes Wort muss 
   assert.ok(searchHit('tisch planken', ['Tisch', 'Holzplanken']));
   assert.ok(!searchHit('tisch glas', ['Tisch', 'Holzplanken']));
 });
+
+// ---------- H10 ----------
+const { friendshipSystem } = await import(mod('glimmer/sim/village.js'));
+test('H10 · Heddas Saat wird an jedem Tag aus vier Jahren noch reif, vor und nach dem Finale', () => {
+  for (const story of [{}, DONE]) {
+    const seen = new Set();
+    let gifts = 0, feed = 0, unripe = 0;
+    for (let day = 2; day <= 224; day++) {
+      const records = { calendar: { main: { day } }, friendHelp: { main: { day: day - 1 } }, villageReputation: { hedda: { value: 8 } }, delivery: { main: { items: {} } }, story };
+      const out = friendshipSystem.run({ state: { seed: 1, records }, world: { getBlock: () => 'block.air' } })?.records ?? [];
+      for (const [id, n] of Object.entries(out.find((r) => r.collection === 'delivery')?.value.items ?? {})) {
+        gifts++;
+        assert.equal(n, 3);
+        if (id === F.FEED) { feed++; assert.ok(!F.CROPS.some((c) => !c.tree && !c.glimmer && F.ripensFrom(c, day)), `Tag ${day}: Futter nur, wenn nichts mehr reif wird`); continue; }
+        const crop = F.cropOfSeed(id);
+        assert.ok(!crop.tree, id);
+        if (!F.ripensFrom(crop, day) || (crop.glimmer && !F.finaleDone(records))) unripe++;
+        seen.add(id);
+      }
+    }
+    console.log(`${gifts} Geschenke, ${feed} mal Futter, ${seen.size} Sorten, davon nicht säbar ${unripe}`);
+    assert.equal(gifts, 56);
+    assert.equal(unripe, 0);
+    assert.ok(seen.size >= 8, `${seen.size}`);
+    assert.equal([...seen].some((id) => F.cropOfSeed(id).glimmer), story === DONE);
+  }
+});
