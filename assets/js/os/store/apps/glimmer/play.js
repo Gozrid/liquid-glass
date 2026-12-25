@@ -58,7 +58,7 @@ import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRule
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
-import { withStory, chapterView, storyView, stationsAway, storyTargetAt, storyReady, travelUse } from './sim/story.js';
+import { withStory, chapterView, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelUse } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, MORNING } from './sim/clock.js';
@@ -68,7 +68,7 @@ import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
 import { attachInput } from './ui/input.js';
-import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
+import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, stuckText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
 import { HELP_KEY, createTeacher } from './ui/controls.js';
@@ -1354,6 +1354,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /** Womit „Benutzen“ am Leuchtpunkt beschriftet ist. Heißen die beiden Stationen verschieden, stehen beide Wörter da. */
   const verbOf = ({ agree, use: { verb, partner } }) => (agree === 'encounter' ? 'Entscheiden' : partner ? `${verb} oder ${partner.verb}` : verb);
+  /** Steht beim Flicken jemand dort, wo ein Brett hin soll, sagt es die Schrittanzeige, bevor jemand zustimmt (Korrekturen G24). */
+  function stuckOf(view, poses, partner) {
+    const step = STORY_CHAPTERS[view.chapterId]?.steps.find((s) => s.id === view.id);
+    if (!step?.then?.some((e) => e.op === 'bridge')) return '';
+    const solid = (pos) => !world.inBounds(...pos) || !!world.blocks.list[world.getIndex(...pos)]?.solid;
+    return stuckText(bridgeBlockers(step, view.mark, poses, { BODY, solid }), actorId, view.chapterId, partner);
+  }
   const viewFor = (poses) => {
     const view = chapter ? chapterView(chapter, { records: rec, actors: poses }, actorId) : null;
     return view ? { ...view, control: controlOf(view) } : null;
@@ -1549,10 +1556,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (hasStory && (!viewOpen() || player.closing()) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
     const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId) : null;
     const partner = ready ? playerNames({ records: rec }, actorId).other : '';
-    const key = story ? JSON.stringify([story, partner]) : '';
+    const stuck = ready ? stuckOf(story, poses, partner) : '';
+    const key = story ? JSON.stringify([story, partner, stuck]) : '';
     if (key !== stepKey) {
       stepKey = key;
-      stepView = hasStory && story ? { ...story, control: storyControl(story), ready, partner, verb: verbOf(story) } : story;
+      stepView = hasStory && story ? { ...story, control: storyControl(story), ready, partner, stuck, verb: verbOf(story) } : story;
       hud.setStep?.(stepView);
       hud.setJournalDot(ready === 'other');
     }

@@ -309,3 +309,30 @@ test('G1: use wird geprüft, der Kopf des Schritts nennt, wer bereit ist, und ga
   assert.equal(wayTo({ mark: [0, 10, 0] }, [0, 22, 0], 'a'), '12 Blöcke weiter unten');
   assert.equal(wayTo({ mark: [0, 26, 0] }, [0, 22, 0], 'a'), '');
 });
+
+// ---------- G24 · Wer beim Flicken im Weg steht ----------
+test('G24: Korb und Brücke nennen, wer im Weg steht, vor der Zustimmung und bei der Ablehnung', () => {
+  for (const [chapterId, before, stepId, own, other, both] of [
+    ['finale', 'start', 'ballon', 'Tritt einen Schritt aus dem Korb, sonst passt kein Brett hinein.', 'Bo steht noch im Korb.', 'Tretet beide einen Schritt aus dem Korb.'],
+    ['altwald', 'start', 'bruecke', 'Tritt einen Schritt von der Lücke weg, sonst passt kein Brett hinein.', 'Bo steht noch in der Lücke.', 'Tretet beide einen Schritt von der Lücke weg.'],
+  ]) {
+    const w = world(chapterId, before);
+    const step = STORY_CHAPTERS[chapterId].steps.find((s) => s.id === stepId), { mark } = w.view();
+    const solid = (pos) => !!w.blocks.list[w.world.getIndex(...pos)]?.solid;
+    const seen = (i) => hud.stuckText(story.bridgeBlockers(step, mark, w.state().actors, { BODY, solid }), w.ids[i], chapterId, i === 0 ? 'Bo' : 'Ada');
+    const gap = step.then.find((e) => e.op === 'bridge').offsets.map((o) => o.map((v, i) => v + mark[i])).find((c) => !solid(c));
+    w.put({ records: w.ids.map((id) => inventory(id, { 'block.plank': 9, 'item.cloth': 2 })) });
+    w.beside(0, mark); w.beside(1, mark, 6);
+    assert.equal(seen(0), '', `${stepId}: niemand im Weg`);
+    w.stand(1, gap);
+    assert.deepEqual([seen(0), seen(1)], [other, own]);
+    // Der Satz zur Ablehnung, falls die Regel trotzdem greift
+    const at = { kind: 'story.agree', payload: w.agree(stepId), step, view: w.view() };
+    assert.equal(hud.storyReason('blocked_by_actor', at), both);
+    w.beside(1, mark, 6);
+    assert.equal(seen(1), '', 'einen Schritt zur Seite, der Satz ist weg');
+    w.ok(0, 'story.agree', w.agree(stepId)); w.ok(1, 'story.agree', w.agree(stepId));
+    assert.ok(solid(gap), 'das Flicken gelingt');
+  }
+  assert.equal(hud.storyReason('blocked_by_actor', { kind: 'story.agree', payload: { purpose: 'relocate' }, step: { then: [] } }), null);
+});

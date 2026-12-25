@@ -32,6 +32,7 @@
 //                   final: zeigt den Abschluss und blendet nach STEP_FADE ms aus (data-gone, hidden). null entfernt die Anzeige.
 //                   view.ready 'none' | 'me' | 'other' mit view.verb und view.partner (Name der anderen): eigene Zeile unter dem Text, wer schon
 //                   bereit ist (readyText), [data-glim-ready] data-ready (Korrekturen G1). „none“ schweigt, solange setWay eine Richtung zeigt.
+//                   view.stuck: Satz statt dieser Zeile, wenn beim Flicken jemand im Weg steht (stuckText, G24), data-ready="stuck"
 //   setJournalDot(on)   Punkt am Knopf „Tagebuch“: Die andere wartet auf dich · data-dot
 //   setWay(text)    Richtung und Entfernung zum Ziel unter dem Schritttext (wayTo aus ui/compass.js), '' blendet aus. Steht außerhalb der
 //                   vorgelesenen Fläche (.glim-hud-step-live) · [data-glim-way]
@@ -276,6 +277,14 @@ function lockedText(when, chapterId, thread) {
     default: return 'Das geht bei diesem Schritt noch nicht.';
   }
 }
+/** Wo beim Flicken jemand im Weg steht (Korrekturen G24): im Korb des Ballons oder in der Lücke der alten Brücke. */
+const gapOf = (chapterId) => (chapterId === 'finale' ? { from: 'aus dem Korb', at: 'im Korb' } : { from: 'von der Lücke weg', at: 'in der Lücke' });
+/** Satz für die Schrittanzeige, die eigene Figur zuerst. blockers aus bridgeBlockers, ohne Hindernis ''. */
+export function stuckText(blockers, actorId, chapterId, partner = '') {
+  if (!blockers.length) return '';
+  if (blockers.includes(actorId)) return `Tritt einen Schritt ${gapOf(chapterId).from}, sonst passt kein Brett hinein.`;
+  return `${partner || 'Die andere'} steht noch ${gapOf(chapterId).at}.`;
+}
 /**
  * Satz zu einer abgelehnten Aktion der Geschichte (Korrekturen B1) oder null, dann gilt reasonText.
  * step: laufender Schritt aus STORY_CHAPTERS · view: storyView · partner: Name der anderen, sonst 'Die andere' ·
@@ -300,6 +309,8 @@ export function storyReason(reason, { kind, payload = {}, step = null, view = nu
       if (purpose === 'stations') return `${P} hat bestätigt, steht aber nicht mehr am Platz. Es geht weiter, wenn ihr beide an eurer Station seid.`;
       if (purpose === 'relocate') return `${P} erreicht diese Stelle nicht. Stellt euch beide in die Nähe.`;
       return `${P} ist noch zu weit weg. Kommt beide zum Leuchtpunkt.`;
+    case 'blocked_by_actor':
+      return step?.then?.some((e) => e.op === 'bridge') ? `Tretet beide einen Schritt ${gapOf(view?.chapterId).from}.` : null;
     case 'out_of_reach':
       return strike ? 'Geh näher an den Wächter.' : 'Geh näher an den Leuchtpunkt.';
     default: return null;
@@ -400,7 +411,7 @@ export function stepControl(view) {
   if (Object.hasOwn(view, 'control')) return CONTROLS.includes(view.control) ? view.control : null;
   return view.role === 'light' ? 'thread' : view.role === 'fetch' ? 'use' : 'both';
 }
-const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control', 'ready', 'verb', 'partner'];
+const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control', 'ready', 'verb', 'partner', 'stuck'];
 const sameStep = (a, b) => !!a && !!b && STEP_FIELDS.every((f) => (a[f] ?? null) === (b[f] ?? null));
 const keyName = (act) => String(KEYS[act] || '').replace(/^Key/, '');
 /** Zeigt die Spielfläche, zu der el gehört, gerade Touch-Flächen? Texte nennen dann Flächen statt Tasten. */
@@ -882,7 +893,7 @@ style('glimmer-hud', `
 .glim-hud-step-way[hidden] { display: none; }
 .glim-hud-step-ready { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: 12.5px; font-weight: 650; line-height: 1.32; color: #c8f5bf; }
 .glim-hud-step-ready[hidden], .glim-hud-step:has(.glim-hud-step-way:not([hidden])) .glim-hud-step-ready[data-ready="none"] { display: none; }
-.glim-hud-step-ready[data-ready="other"] { color: #ffd298; }
+.glim-hud-step-ready[data-ready="other"], .glim-hud-step-ready[data-ready="stuck"] { color: #ffd298; }
 .glim-hud-step-do { display: flex; flex-wrap: wrap; gap: 4px; }
 .glim-hud-step-ctl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 9px; font-size: 12px; font-weight: 650;
   background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); white-space: nowrap; }
@@ -1359,9 +1370,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     Object.assign(el.dataset, { glimStep: '', step: String(v.id ?? ''), role: v.role || '', control: ctl || '', final: String(!!v.final), chapter: String(v.chapterId ?? '') });
     step.live.replaceChildren(h('header', h('span.glim-hud-step-count', count), doEl), h('b.glim-hud-step-title', String(v.title ?? '')),
       v.text ? h('p.glim-hud-step-text', String(v.text)) : '');
-    const said = readyText(v.ready, { verb: v.verb, partner: v.partner });
+    const said = v.stuck ? [v.stuck, ''] : readyText(v.ready, { verb: v.verb, partner: v.partner });
     ready.hidden = !said;
-    ready.dataset.ready = said ? v.ready : '';
+    ready.dataset.ready = said ? (v.stuck ? 'stuck' : v.ready) : '';
     ready.replaceChildren(...(said ? [said[0], said[1] ? chip('use', said[1]) : ''] : []));
     if (!fresh) return;                                       // Rollenwechsel: nur der Inhalt, keine neue Hervorhebung
     delete el.dataset.gone;

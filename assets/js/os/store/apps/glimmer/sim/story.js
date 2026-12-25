@@ -52,6 +52,8 @@
 //     um die Markenzelle (1 Block nach jeder Seite, 2 hoch). limit setzt die Partie auf höchstens einen Block hinter der ersten Wand.
 //     { kind: 'story.agree', payload, verb, what, pos } · friedlicher Wächter { panel: 'chapter', verb: 'Entscheiden', what, pos } ·
 //     selbst schon zugestimmt { none: true, verb: '', what, pos } · kämpferischer Wächter, Schritt ohne Zustimmung: null
+//   bridgeBlockers(step, mark, actors, { BODY, solid }) → [actorId…]   Figuren, die in einer noch offenen Zelle der Folge bridge stehen: Dort passt
+//     kein Brett hinein (Korrekturen G24). solid(pos) sagt, ob die Zelle schon gefüllt ist.
 //   storyReady(view, actorId) → 'none' | 'me' | 'other' | null   wer beim laufenden Schritt schon zugestimmt hat
 //   travelCells(getBlock, blocks, cell, n) → [[x,y,z]…] oder null   n freie Standzellen am Anker: fester Boden, Zelle und
 //     Kopf Luft. Reihenfolge fest: Ring 0 bis 3 um den Anker, je Ring die Höhen 0, +1, −1, darin z, dann x aufsteigend.
@@ -68,7 +70,7 @@
 import { threadActive, litCells, lightsCell } from '../content/thread.js';
 import { knownItem } from '../content/items.js';
 import { AIR, actorInCell, blockDef, checkTarget, hasFields, isCell } from './building.js';
-import { eyeOf } from './movement.js';
+import { bodyOverlapsCell, eyeOf } from './movement.js';
 import { countOf, inventoryOf, inventoryRecord, take } from './inventory.js';
 import { checkEncounter, encounterView, strike } from './encounters.js';
 
@@ -868,6 +870,14 @@ export function storyTargetAt({ eye, dir, limit = 5, view, actorId = null } = {}
   const { verb, what } = hit.key === 'partnerMark' ? base.partner ?? base : base;
   if (stations ? own === hit.key : own === true) return { none: true, verb: '', what, pos };
   return { kind: 'story.agree', payload: { chapterId: view.chapterId, stepId: view.id, purpose, ...(stations ? { station: hit.key } : {}) }, verb, what, pos };
+}
+
+/** Wer beim Flicken im Weg steht. Siehe Kopfkommentar. */
+export function bridgeBlockers(step, mark, actors, { BODY, solid }) {
+  const effects = isCell(mark) ? (step?.then ?? []).filter((e) => e.op === 'bridge') : [];
+  if (!effects.length) return [];
+  const open = effects.flatMap((e) => e.offsets.map((o) => o.map((v, i) => v + mark[i]))).filter((pos) => !solid(pos));
+  return Object.keys(actors).filter((id) => isPos(actors[id]?.pos) && open.some((pos) => bodyOverlapsCell(actors[id].pos, pos, BODY))).sort();
 }
 
 /** Wer beim laufenden Schritt schon zugestimmt hat. Haben es beide und der Schritt steht trotzdem noch, ist das keine Wartezeit: null. */
