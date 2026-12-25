@@ -208,7 +208,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   const nameOf = (id) => defOf(id).name;
   const sellOf = (id) => defOf(id).sell || 0;
   const buyOf = (id) => defOf(id).buy || 0;
-  const infoOf = (id) => itemInfo(id, { day: data?.day, records: data?.records });
+  const infoOf = (id) => itemInfo(id, data ?? {});
   const call = (fn, ...args) => { try { fn(...args); } catch (err) { console.error('[glimmer/tafel]', err); } };
   let gone = false;
   let view = null;              // 'craft' | 'crate' | 'chest' | null

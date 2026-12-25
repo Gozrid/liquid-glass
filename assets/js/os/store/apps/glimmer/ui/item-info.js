@@ -1,12 +1,14 @@
 // item-info.js — Glimmertal: ein kurzer Satz zu jedem Ding, überall derselbe (Laden, Versandkiste, Kochfenster, Inventar).
 // Eigentümer: Bedienung (U). Vertrag: technik.md 11.8. Rein, kennt weder DOM noch Sitzung.
 //
-// itemInfo(itemId, { day, records }) → { text, state }
+// itemInfo(itemId, { day, records, stalls }) → { text, state }
 //   text    der Satz, '' wenn es nichts zu sagen gibt
 //   state   nur bei Saat: 'ok' (heute säen, bei täglichem Gießen wird sie reif) · 'late' (säbar, wird aber nicht mehr reif)
 //           · 'off' (falsche Jahreszeit, oder Glimmersaat vor dem Finale). Sonst null.
+//           Bei Tieren 'full', wenn auf dem Hof kein Platz frei ist (der Laden zeigt es rot).
 //   day     Spieltag, für den der Satz gilt (an der Versandkiste morgen, denn dann kommt die Ware). Ohne day bleibt Saat ohne Satz.
 //   records bestätigte Datensätze (Finale)
+//   stalls  freie Plätze an allen Trögen (content/farm.js · freeStalls). Ohne stalls bleiben Tiere ohne Satz.
 // SEASON_NAME · seasonSpan([season…], im = false) → 'Frühling' · 'Frühling und Sommer' · 'Frühling bis Herbst' · 'Das ganze Jahr'
 //           im: 'im Herbst' · 'im Frühling und Sommer' · 'von Frühling bis Herbst' · 'das ganze Jahr'
 
@@ -47,9 +49,16 @@ function foodInfo(def) {
   return [def.energy ? `+${def.energy} Energie` : '', buff].filter(Boolean).join(' · ');
 }
 
-export function itemInfo(itemId, { day = null, records = {} } = {}) {
+function animalInfo(stalls) {
+  if (!Number.isSafeInteger(stalls)) return { text: '', state: null };
+  if (stalls < 1) return { text: 'Bei euch ist kein Platz frei. Baut zuerst einen zweiten Trog.', state: 'full' };
+  return { text: `Wohnt am Futtertrog. Bei euch ${stalls === 1 ? 'ist noch 1 Platz' : `sind noch ${stalls} Plätze`} frei.`, state: null };
+}
+
+export function itemInfo(itemId, { day = null, records = {}, stalls = null } = {}) {
   const crop = cropOfSeed(itemId);
   if (crop) return seedInfo(crop, day, records);
   const def = itemDef(itemId);
+  if (def?.kind === 'animal') return animalInfo(stalls);
   return { text: def?.kind === 'food' ? foodInfo(def) : '', state: null };
 }

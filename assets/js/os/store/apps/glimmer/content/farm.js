@@ -19,6 +19,8 @@
 //   animalById(id) · animalOfItem(itemId) → Tier oder null
 //   FEED = 'item.feed' · HONEY = 'item.honey'
 //   TROUGH_MAX = 20 · TROUGH_ANIMALS = 4 · HIVE_EVERY = 4 · HIVE_FLOWERS = 3 · HIVE_RADIUS = 5 · MOOD_MAX = 5 · MOOD_START = 3
+//   freeStalls(records, troughs) → freie Plätze an diesen Trögen zusammen: TROUGH_ANIMALS je Trog minus die Tiere mit diesem home.
+//     troughs = [[x,y,z]…], etwa aus sim/farm.js · troughsOf
 //   animalPose(animal, tick) → { pos: [x,y,z], yaw }
 //     animal = Datensatz { id, kind, home } (records.animal), tick = Uhr (auch gebrochen). Rein, für alle Geräte gleich.
 //     Das Tier geht ruhig von Wegpunkt zu Wegpunkt um home (|dx|, |dz| ≤ roam der Art, y = home[1], Mitte der Zelle + Versatz),
@@ -199,6 +201,10 @@ const ANIMAL_BY_ID = new Map(ANIMALS.map((a) => [a.id, a]));
 const ANIMAL_BY_ITEM = new Map(ANIMALS.map((a) => [a.item, a]));
 export const animalById = (id) => (typeof id === 'string' && ANIMAL_BY_ID.get(id)) || null;
 export const animalOfItem = (itemId) => (typeof itemId === 'string' && ANIMAL_BY_ITEM.get(itemId)) || null;
+export function freeStalls(records, troughs) {
+  const homes = Object.values(records?.animal ?? {}).map((a) => (Array.isArray(a?.home) ? a.home.join(',') : ''));
+  return troughs.reduce((sum, pos) => sum + Math.max(0, TROUGH_ANIMALS - homes.filter((home) => home === pos.join(',')).length), 0);
+}
 
 // ---------------------------------------------------------------------------
 // Gegenstände (11.1). Reihenfolge ist dauerhaft: Saat, Ernte, Tierprodukte und Honig, Futter, Tiere. Nur anhängen.

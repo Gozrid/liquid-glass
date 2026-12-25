@@ -14,6 +14,7 @@
 //   Kleidung (7N)       Angebote item.wear.<id> (Kleiderschrank in content/looks.js) tragen den Hinweis, dass man sie im
 //                       Figuren-Editor anzieht; ein Stück, das die Welt schon geöffnet hat, sagt das ([data-wear]).
 //   data.records        wahlfrei: Datensätze der Welt, damit der Laden geöffnete Kleidung erkennt.
+//   data.stalls         freie Plätze an den Trögen: Tiere sagen vor dem Kauf, wo sie wohnen und ob dort Platz ist.
 //   data.day            Spieltag: Saat und Gerichte tragen den Satz aus ui/item-info.js. Passt eine Saat nicht, steht er immer da.
 
 import { h } from '../../../../../core/util.js';
@@ -44,6 +45,7 @@ style('glimmer-village-panel', `
 .glim-village .glim-village-shop .glim-pan-tabs button { flex: 1; }
 .glim-village .glim-village-offer { display: grid; gap: 3px; align-content: center; overflow-wrap: anywhere; }
 .glim-village .glim-village-offer small { color: #e6d9bb; }
+.glim-village small.miss { color: #ffb3a6; }
 .glim-village .glim-village-pick { box-sizing: border-box; min-height: 112px; }
 .glim-village .glim-village-pick[hidden] { display: none; }
 @container (max-height: 480px) { .glim-village .glim-village-pick { position: sticky; bottom: 0; min-height: 0; } }
@@ -175,12 +177,12 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const wear = buying ? pieceOfItem(itemId) : null;
     const worn = wear && wear.unlocks.every((key) => openKeys(data.records).has(key));
     const info = buying ? itemInfo(itemId, data) : { text: '', state: null };
-    const warns = info.state === 'late' || info.state === 'off';
+    const warns = info.state === 'late' || info.state === 'off', animal = defOf(itemId)?.type === 'animal';
     const short = locked ? `Ab Ruf ${requiredReputation}`
       : buying && !affordable ? 'Zu wenig Münzen'
         : wear ? (worn ? 'Schon im Kleiderschrank' : 'Kleidung: im Figuren-Editor anziehen')
           : buying ? '' : `${itemCount(itemId)} im Inventar`;
-    const detail = [short, !short || warns ? info.text : ''].filter(Boolean).join(' · ');
+    const told = !short || warns || animal ? info.text : '';
     const def = defOf(itemId);
     const icon = def ? h('span.glim-pan-sw', { 'aria-hidden': 'true', html: itemSvg(def), style: swatchStyle(def) }) : null;
     const on = sel === itemId;
@@ -191,7 +193,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     },
       icon,
       h('span.glim-village-offer', {}, h('b', {}, itemName(itemId)), h('span', {}, coinsText(price)),
-        detail ? h('small', {}, detail) : null),
+        short ? h('small', {}, short) : null, told ? h('small', { class: info.state === 'full' ? 'miss' : '' }, told) : null),
     ), { click: () => { sel = on ? null : itemId; count = 1; render(); if (sel) at(`shop.${view}:${sel}`)?.scrollIntoView({ block: 'nearest' }); } });
   }
 
@@ -206,10 +208,10 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     if (!offer) return h('p', {}, view === 'buy' ? 'Wähle, was ihr kaufen wollt.' : 'Wähle, was ihr verkaufen wollt.');
     const { itemId, price, max } = offer;
     const def = defOf(itemId);
-    const info = view === 'buy' ? itemInfo(itemId, data).text : '';
+    const info = view === 'buy' ? itemInfo(itemId, data) : null;
     return [
       h('div.glim-pan-what', {}, def ? h('span.glim-pan-sw', { 'aria-hidden': 'true', html: itemSvg(def), style: swatchStyle(def) }) : null,
-        h('div', {}, h('b', {}, itemName(itemId)), h('small', {}, `je ${coinsText(price)} · ${itemCount(itemId)} im Inventar`), info ? h('small', {}, info) : null)),
+        h('div', {}, h('b', {}, itemName(itemId)), h('small', {}, `je ${coinsText(price)} · ${itemCount(itemId)} im Inventar`), info?.text ? h('small', { class: info.state === 'full' ? 'miss' : '' }, info.text) : null)),
       view === 'buy' && max < 1 ? h('p.miss', {}, 'Dafür reicht euer Geld nicht.') : null,
       h('div.glim-pan-do', {}, stepper(count, Math.max(1, max)),
         h('button.main', { type: 'button', dataset: { act: 'trade', item: itemId }, disabled: max < 1 },
@@ -258,7 +260,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const offer = picked();
     if (!offer) sel = null;
     count = Math.max(1, Math.min(Math.max(1, offer?.max ?? 1), count));
-    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.blueprint, data.festivalParticipated, data.items, data.coins, data.day]);
+    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.blueprint, data.festivalParticipated, data.items, data.coins, data.day, data.stalls]);
     if (notice.textContent !== (data.notice || '')) notice.textContent = data.notice || '';
     if (next === signature) return;
     signature = next;

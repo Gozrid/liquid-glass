@@ -76,3 +76,44 @@ test('H3 · Wortlaut für Saat, Baum, Glimmersaat und Gericht', () => {
   assert.match(says('item.food.carrot_soup', 1), /^\+\d+ Energie$/);
   assert.deepEqual(itemInfo('item.seed.carrot'), { text: '', state: null }, 'ohne Tag kein Satz');
 });
+
+// ---------- H15 ----------
+const { useOf, hintOf } = await import(mod('glimmer/hof.js'));
+const { BLOCKS } = await import(mod('glimmer/content/blocks.js'));
+const { troughsOf, troughSites } = await import(mod('glimmer/sim/farm.js'));
+const at = (blockId) => ({ hit: POS, adjacent: [3, 20, 4], blockId });
+const living = (n, home = POS) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${home}#${i}`, { id: `${home}#${i}`, kind: 'animal.chicken', home }]));
+
+test('H15 · mit jedem Tier in der Hand bleibt jeder Boden heil', () => {
+  const inventory = { items: { 'item.tool.can.wood': 1, 'item.seed.carrot': 3 } };
+  const keep = new Set();
+  for (const { item } of F.ANIMALS) for (const block of [null, ...BLOCKS.map((b) => b.id)]) for (const water of [0, 5]) {
+    const u = useOf({ target: block && at(block), held: item, seed: 'item.seed.carrot', inventory, records: { can: { a: { water } } }, actorId: 'a', today: 5, stalls: 2 });
+    assert.ok(u, `${item} auf ${block}`);
+    assert.ok(!['farm.till', 'farm.sow', 'farm.water'].includes(u.kind), `${item} auf ${block}: ${u.kind}`);
+    if (u.none) assert.equal(u.hint, 'Zum Futtertrog bringen', block); else keep.add(u.kind ?? u.panel);
+  }
+  for (const k of ['rest.start', 'chest', 'crate', 'animal.place']) assert.ok(keep.has(k), k);
+  assert.equal(hintOf(useOf({ held: 'item.animal.cow', stalls: 0 })), 'Alle Tröge sind voll. Stell noch einen auf.');
+  assert.equal(useOf({ target: at('block.soil_sown'), held: 'item.animal.cow', records: { field: { [KEY]: { pos: POS, crop: { id: 'crop.carrot', ripe: true } } } } }).kind, 'farm.harvest');
+});
+
+test('H15 · am Trog: freie Plätze, beim fünften Tier keine Aktion', () => {
+  const use = (n) => useOf({ target: at('block.trough'), held: 'item.animal.sheep', records: { animal: living(n) } });
+  assert.equal(hintOf(use(2)), 'Einsetzen · Schaf · noch 2 Plätze frei');
+  assert.equal(hintOf(use(3)), 'Einsetzen · Schaf · noch 1 Platz frei');
+  assert.deepEqual(use(4), { none: true, hint: 'Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.' });
+});
+
+test('H15 · freeStalls und troughsOf: alle stehenden Tröge aus Vorlage, Änderungen und Datensätzen, je einmal', () => {
+  const other = [9, 19, 9], gone = [1, 1, 1];
+  assert.equal(F.freeStalls({ animal: { ...living(4), ...living(1, other) } }, [POS, other]), 3);
+  assert.equal(F.freeStalls({}, []), 0);
+  const world = { getBlock: (...c) => ([POS, other].some((p) => p.join() === c.join()) ? 'block.trough' : 'block.air'),
+    edits: () => [{ pos: other, blockId: 'block.trough' }, { pos: gone, blockId: 'block.air' }] };
+  const sites = troughSites([{ origin: [1, 19, 1], place: { palette: ['block.air', 'block.trough'], cells: [[2, 0, 3, 1], [0, 0, 0, 0]] } }]);
+  assert.deepEqual(sites, [POS]);
+  assert.deepEqual(troughsOf({ world, sites, records: { trough: { a: { pos: other }, b: { pos: gone } } } }), [POS, other]);
+  assert.equal(itemInfo('item.animal.cow', { stalls: 2 }).text, 'Wohnt am Futtertrog. Bei euch sind noch 2 Plätze frei.');
+  assert.deepEqual(itemInfo('item.animal.cow', { stalls: 0 }), { text: 'Bei euch ist kein Platz frei. Baut zuerst einen zweiten Trog.', state: 'full' });
+});
