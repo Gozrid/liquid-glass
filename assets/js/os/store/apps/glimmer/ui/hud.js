@@ -94,8 +94,9 @@
 //   Fläche schließen und melden onClose(); close() schließt ohne Meldung.
 // fullBar(inventory, order?) → [itemId | null × 9]   rein: gültige bar übernehmen, sonst die Gegenstände in Tabellenfolge
 // placeOnBar(bar, itemId, slot) · swapBar(bar, a, b) · clearBar(bar, slot) → neue bar   rein, eine Kennung höchstens einmal
-// panelKeys(el, onKey) → release   Tastenführung offener Flächen (auch für ui/avatar.js): solange el die oberste Fläche ist, gehen
+// panelKeys(el, onKey, { top }?) → release   Tastenführung offener Flächen (auch für ui/avatar.js): solange el die oberste Fläche ist, gehen
 //   alle Tasten ohne Strg/Cmd/Alt an onKey(e) und nicht an input.js; onKey liefert true, wenn es die Taste verbraucht hat.
+//   top: bleibt oben, auch wenn danach weitere Flächen aufgehen („Das Bild ist weg“).
 //
 // Die Ebene lässt Zeigereingaben durch (pointer-events: none); nur die Plätze der Leiste sind mit onSlot bedienbar und tragen
 // [data-glim-ui], damit input.js dort nichts auslöst. Lesbar über heller wie dunkler Szene: helle Zeichen mit dunkler Kontur.
@@ -636,10 +637,11 @@ function panelKey(e) {
   if (top.onKey(e)) e.preventDefault();
   e.stopPropagation();          // die Taste gehört der Fläche: input.js bewegt die Figur nicht und meldet kein 'menu'
 }
-export function panelKeys(el, onKey) {
-  const entry = { el, onKey };
+export function panelKeys(el, onKey, { top = false } = {}) {
+  const entry = { el, onKey, top };
   if (!panels.length) window.addEventListener('keydown', panelKey, true);
-  panels.push(entry);
+  const over = top ? -1 : panels.findIndex((p) => p.top);
+  panels.splice(over < 0 ? panels.length : over, 0, entry);
   return function release() {
     const i = panels.indexOf(entry);
     if (i < 0) return;
