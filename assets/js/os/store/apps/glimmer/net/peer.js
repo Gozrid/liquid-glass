@@ -23,6 +23,8 @@
 // Nachschub (feed): Zwischen Antwortcode und Einlösen vergehen Minuten, der Router der Gegenseite lässt solange nichts durch und der
 // Browser gäbe nach 11 bis 15 s auf. Beide Seiten bieten ihm deshalb die Wege der Gegenseite alle T.feed ms neu an. So sucht er weiter,
 // und der eigene Router bleibt offen. Vor dem Öffnen beenden den Versuch dann nur die Fristen: wait beim Gast, connect bei der Gastgeberin.
+// Aussetzer: Verliert eine offene Verbindung ihren Weg, bleibt sie T.lost ms lang 'open', und der Nachschub weckt sie. Was zuverlässig
+// gesendet wurde, kommt danach in seiner Reihenfolge an. Schließt ein Kanal, ist sofort Schluss.
 
 import { decodeCode, encodeCode, newInviteId, matchAnswer } from './invite.js';
 import { netError } from './protocol.js';
@@ -31,7 +33,7 @@ export const STEPS = Object.freeze({
   offer: 'Einladung vorbereiten', gather: 'Verbindungswege sammeln', answer: 'auf die Antwort warten',
   ice: 'Verbindung herstellen', channels: 'Datenkanäle öffnen', open: 'verbunden',
 });
-export const TIMEOUTS = Object.freeze({ gather: 3000, invite: 15 * 60000, wait: 15 * 60000, connect: 90000, lost: 3000, feed: 5000 });
+export const TIMEOUTS = Object.freeze({ gather: 3000, invite: 15 * 60000, wait: 15 * 60000, connect: 90000, lost: 120000, feed: 5000 });
 const FAST_LIMIT = 64 * 1024;
 const HIGH = 1024 * 1024;
 const LOW = 256 * 1024;
@@ -43,6 +45,7 @@ export const PEER_MESSAGES = Object.freeze({
   badAnswer: 'Mit dieser Antwort lässt sich keine Verbindung aufbauen. Erstelle eine neue Einladung.',
   full: 'Ihr seid schon zu zweit verbunden. Glimmertal verbindet genau zwei Geräte – ein drittes kann nicht dazukommen.',
   noInvite: 'Zu dieser Antwort gibt es keine offene Einladung mehr. Erstelle eine neue Einladung.',
+  busy: 'Eine andere Antwort ist schon eingelöst, die Verbindung wird gerade aufgebaut. Einen Moment, bitte.',
   preparing: 'Die Einladung wird noch vorbereitet. Einen Moment, bitte.',
   expired: 'Die Einladung ist abgelaufen. Erstelle eine neue Einladung.',
   wait: 'Die Gastgeberin hat deine Antwort nicht eingelöst. Vielleicht ist die Einladung schon vergeben – Glimmertal verbindet genau zwei Geräte. Bitte um eine neue Einladung.',
@@ -158,7 +161,7 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
     if (typeof RTCPeerConnection !== 'function') throw netError('no_webrtc', PEER_MESSAGES.noWebrtc);
     if (a) { const old = a; a = null; teardown(old); for (const w of old.waiters.splice(0)) w.rej(netError('aborted', PEER_MESSAGES.aborted)); }
     const pc = new RTCPeerConnection({ iceServers });
-    const at = { role, pc, id: null, code: '', step: 'offer', ch: {}, timers: {}, waiters: [], drainers: [], queue: [], answered: false, until: null, reach: null };
+    const at = { role, pc, id: null, code: '', step: 'offer', ch: {}, timers: {}, waiters: [], drainers: [], queue: [], answer: null, until: null, reach: null };
     // Beide Seiten legen dieselben Kanäle fest an (negotiated) – kein Warten auf ondatachannel.
     const specs = [['reliable', { negotiated: true, id: 0, ordered: true }], ['fast', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }]];
     for (const [name, init] of specs) {
@@ -181,9 +184,9 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
       if (s === 'connected') {
         untime(at, 'lost');
         if (state !== 'open') { at.step = 'channels'; if (state === 'joining') set('connecting'); channelOpen(at); }
-      } else if (s === 'disconnected') {
-        if (state === 'open') timer(at, 'lost', T.lost, () => lost(at));
-      } else if (s === 'failed' && state !== 'open' && at.timers.feed) {
+      } else if (state === 'open' && (s === 'disconnected' || s === 'failed')) {
+        if (!at.timers.lost) timer(at, 'lost', T.lost, () => lost(at));
+      } else if (s === 'failed' && at.timers.feed) {
         // kein Ende: der nächste Nachschub weckt die Suche wieder
       } else if (s === 'failed' || s === 'closed') {
         if (state === 'open') lost(at); else fail(at, at.step === 'answer' ? 'ice' : at.step, null);
@@ -256,11 +259,15 @@ export function createPeer({ iceServers = [], onMessage = null, onState = null, 
   async function acceptAnswer(code) {
     const ans = await decodeCode(code, { expect: 'answer' });
     const at = a;
-    if (state === 'open' || state === 'connecting' || at?.answered) throw netError('full', PEER_MESSAGES.full);
+    if (state === 'open') throw netError('full', PEER_MESSAGES.full);
+    if (at?.answer) {                                             // derselbe Code noch einmal: auf den laufenden Aufbau warten
+      if (at.answer === ans.sdp) return new Promise((res, rej) => at.waiters.push({ res, rej }));
+      throw netError('busy', PEER_MESSAGES.busy);
+    }
     if (!at || at.role !== 'host') throw netError('no_invite', PEER_MESSAGES.noInvite);
     if (!at.code) throw netError('busy', PEER_MESSAGES.preparing);
     matchAnswer(ans, at.id);                                      // falsche Einladung: der Versuch bleibt gültig
-    at.answered = true;
+    at.answer = ans.sdp;
     untime(at, 'invite');
     at.until = null;
     at.step = 'ice';
