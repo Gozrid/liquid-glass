@@ -15,6 +15,8 @@
 // ins Journal. Ein Schnappschuss entsteht bei Pause, beim Verlassen und beim gemeinsamen Sichern. Die Gastgeberin überführt
 // alle 30 Sekunden Uhr und Figuren in eine Revision. Ohne Speicher im Browser (privater Modus) bleibt der Weg der Phase 0:
 // eine Welt, die bis zum Schließen besteht.
+// Anhalten mit offener Verbindung (technik.md 9.9): net.hold sammelt Gründe (self, partner). Solange einer gilt, stehen beide Partien im
+// Zustand paused, danach geht es ohne neuen Abgleich weiter.
 // Hofprobe (technik.md 10.7): „Hofprobe“ im Startmenü legt bei jeder Wahl eine neue Welt aus dem Kapitel `fadenprobe` an
 // (feste Landschaft, Saatgut in der Nische, Datensätze story und ability). Eine begonnene steht danach in der Weltliste.
 //
@@ -41,6 +43,7 @@ import { validateWorld, WORLD_FILE } from './save/codec.js';
 import { mountEditor } from './builder/editor.js';
 import { createPeer } from './net/peer.js';
 import { createSync } from './net/sync.js';
+import { check } from './net/protocol.js';
 import { createPlay } from './play.js';
 
 style('glimmer-session', `
@@ -51,6 +54,7 @@ style('glimmer-session', `
 .glim-panel { display: grid; place-items: center; flex: 1; min-height: 0; padding: 24px 18px; background: rgba(12, 22, 36, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #f6f1e4; }
 .glim-panel.graphics { position: absolute; inset: 0; z-index: 1; }
 .glim-panel-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(380px, 100%); padding: 22px 20px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 18px; background: rgba(20, 35, 58, .88); text-align: center; }
+.glim-panel-box:focus { outline: none; }
 .glim-panel h2 { margin: 0; font-size: 20px; font-weight: 700; }
 .glim-panel p { margin: 0; font-size: 13.5px; line-height: 1.45; color: rgba(246, 241, 228, .8); }
 .glim-panel-btns { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 4px; }
@@ -65,7 +69,7 @@ const NEXT = {
   lobby: ['menu', 'syncing', 'paused', 'closed'],
   syncing: ['playing', 'lobby', 'paused', 'menu', 'closed'],
   playing: ['paused', 'lobby', 'saving', 'menu', 'closed'],
-  paused: ['lobby', 'syncing', 'menu', 'closed'],
+  paused: ['playing', 'lobby', 'syncing', 'menu', 'closed'],
   saving: ['playing', 'paused', 'lobby', 'menu', 'closed'],
   builder: ['menu', 'lobby', 'closed'],
   closed: [],
@@ -87,7 +91,15 @@ const PAUSE_TEXT = {
   closed: 'Die Verbindung ist getrennt. Die Welt hält an, bis ihr wieder verbunden seid.',
   failed: 'Die Verbindung kam nicht zustande.',
   gap: 'Es fehlen Änderungen der anderen Seite. Verbindet euch neu, dann wird der Stand abgeglichen.',
+  left: 'Ihr könnt jederzeit weiterspielen.',
+  start_failed: 'Auf dem anderen Gerät ließ sich die Welt nicht starten.',
 };
+/** Derselbe Text, sobald der eigene Stand wirklich im Speicher steht. */
+const KEPT_TEXT = {
+  left: `Euer Stand ist auf diesem Gerät gesichert. ${PAUSE_TEXT.left}`,
+  start_failed: `${PAUSE_TEXT.start_failed} Dein Stand ist gesichert.`,
+};
+const PARTNER = 'Deine Mitspielerin';
 const STORE_TEXT = {
   exists: 'Diese Welt gibt es auf diesem Gerät schon. Lösche sie zuerst, wenn du den Stand aus der Datei laden möchtest.',
   invalid_file: 'Die Datei ist keine Glimmertal-Welt oder beschädigt.',
@@ -127,12 +139,13 @@ const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, l
 /** Sichtweiten im Spielmenü, in Teilstücken. */
 const VIEW_STEPS = Object.freeze([{ value: 4, label: 'nah' }, { value: 5, label: 'mittel' }, { value: 6, label: 'weit' }]);
 
-function panel(over, { title, text, buttons = [] }) {
-  const el = h('div.glim-panel', { dataset: { view: 'panel' } }, h('div.glim-panel-box',
+/** still: Die Tafel erscheint ungefragt. Der Fokus liegt auf ihr statt auf dem ersten Knopf, damit eine gedrückte Taste nichts auslöst. */
+function panel(over, { title, text, buttons = [], still = false }) {
+  const el = h('div.glim-panel', { dataset: { view: 'panel' } }, h('div.glim-panel-box', { tabIndex: -1 },
     h('h2', title), text ? h('p', text) : null,
     buttons.length ? h('div.glim-panel-btns', buttons.map((b) => h('button', { type: 'button', class: b.primary ? 'primary' : '', dataset: { act: b.id }, onclick: b.run }, b.label))) : null));
   over.append(el);
-  el.querySelector('button')?.focus({ preventScroll: true });
+  el.querySelector(still ? '.glim-panel-box' : 'button')?.focus({ preventScroll: true });
   return () => el.remove();
 }
 
@@ -140,7 +153,7 @@ export function createSession({ win, root, args = {} }) {
   let state = null;
   let token = 0;                 // wächst mit jedem Zustandswechsel
   let leave = null;              // Aufräumen der sichtbaren Ansicht
-  let net = null;                // { id, role, store, peer, sync, play, head, choice, saved, trouble, healing }
+  let net = null;                // { id, role, store, peer, sync, play, head, choice, saved, trouble, healing, hold }
   let attempts = 0;
   let editor = null;             // offener Baumeister
   let db = null;                 // Promise der Datenbank dieses Fensters
@@ -263,12 +276,17 @@ export function createSession({ win, root, args = {} }) {
       Promise.resolve().then(() => keep(n, { broadcast: false })).finally(() => { n.healing = false; });
     }
   }
-  /** Verlässt die Welt: letzter Schnappschuss, dann Partie, Abgleich und Verbindung freigeben. */
-  function dropNet() {
+  /**
+   * Verlässt die Welt: letzter Schnappschuss, Abschied an die Gegenseite (reason), dann Partie, Abgleich und Verbindung freigeben.
+   * Mitten im Abgleich steht der Stand der Partie schon im Speicher (startSync), womöglich hat der Abgleich ihn eben erneuert.
+   */
+  function dropNet(reason = 'left') {
     if (!net) return;
     const n = net;
     graphics(null);
-    const kept = n.play && state !== 'closed' ? keep(n) : n.play ? keep(n, { broadcast: false }) : Promise.resolve(null);
+    const kept = n.play && state !== 'syncing' ? keep(n, { broadcast: state !== 'closed' }) : Promise.resolve(null);
+    n.id = 0;                              // was ab hier noch vom Peer kommt, gehört zu keinem Versuch mehr
+    try { n.sync?.leave(reason); } catch (err) { console.error('[glimmer] Abschied', err); }
     dropLink();
     try { n.offWatch?.(); } catch (err) { console.error('[glimmer] Speicher', err); }
     try { n.play?.dispose(); } catch (err) { console.error('[glimmer] Partie', err); }
@@ -304,7 +322,7 @@ export function createSession({ win, root, args = {} }) {
   /** Solange die Tafel offen ist, bleibt darunter nichts bedienbar: Ein verdeckter Knopf bekäme sonst den Fokus, ohne dass es jemand sieht. */
   function cover(on) {
     for (const el of over.children) if (!el.classList.contains('graphics')) el.inert = on;
-    if (on) over.querySelector('.glim-panel.graphics button')?.focus({ preventScroll: true });
+    if (on) over.querySelector('.graphics .glim-panel-box')?.focus({ preventScroll: true });
   }
   function showDark(d) {
     if (d.off) return;
@@ -313,6 +331,7 @@ export function createSession({ win, root, args = {} }) {
     const off = panel(over, {
       title: 'Das Bild ist weg',
       text: 'Der Browser hat die Grafik angehalten. Euer Stand wird gesichert, bevor die Seite neu lädt.',
+      still: true,
       buttons: [{ id: 'reload', label: 'Seite neu laden', primary: true, run: async (e) => {
         e.currentTarget.disabled = true;
         await Promise.race([secure(), new Promise((r) => setTimeout(r, GRAPHICS_WAIT))]);
@@ -323,7 +342,7 @@ export function createSession({ win, root, args = {} }) {
     d.off = () => {
       off();
       cover(false);
-      const under = over.querySelector('.glim-panel button');            // Pause, die unter der Tafel dazukam
+      const under = over.querySelector('.glim-panel-box');              // Pause, die unter der Tafel dazukam
       (back?.isConnected && (!under || over.contains(back)) ? back : under)?.focus({ preventScroll: true });
     };
     cover(true);
@@ -406,7 +425,7 @@ export function createSession({ win, root, args = {} }) {
 
   /** Gastgeberin: Speicher steht, weiter zur Lobby. */
   function host(store) {
-    net = { id: 0, role: 'host', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', trouble: null, healing: false, offWatch: null };
+    net = { id: 0, role: 'host', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', trouble: null, healing: false, offWatch: null, hold: new Set() };
     watch(net);
     toLobby();
   }
@@ -561,7 +580,7 @@ export function createSession({ win, root, args = {} }) {
       store = createVolatileStore();
     }
     if (!alive(t)) { store.close?.(); return; }
-    net = { id: 0, role: 'guest', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', trouble: null, healing: false, offWatch: null };
+    net = { id: 0, role: 'guest', store, peer: null, sync: null, play: null, head: null, choice: null, saved: 'idle', trouble: null, healing: false, offWatch: null, hold: new Set() };
     watch(net);
     toLobby();
   }
@@ -622,16 +641,17 @@ export function createSession({ win, root, args = {} }) {
    */
   function toLobby(notice = null) {
     if (!net) return;
+    net.hold.clear();
     dropLink();
     const id = ++attempts;
     net.id = id;
     const mine = () => net && net.id === id && state !== 'closed';
-    const live = () => state === 'playing' || state === 'syncing' || state === 'saving';
     const peer = createPeer({
       iceServers: ICE,
       onMessage(channel, message) {
         if (!mine()) return;
         if (net.sync?.receive(channel, message)) return;
+        if (message.type === 'away') { if (check(message, channel).ok) setHold('partner', message.away); return; }
         // Zwischen dem Ende des Abgleichs und der fertigen Partie darf nichts verloren gehen: Die Gastgeberin schickt ihre
         // ersten Revisionen (Inhaltsstand, Morgen), während das Gastgerät seinen Stand noch liest. ready() spielt sie ein.
         if (state === 'syncing' && channel === 'reliable') { (net.early ||= []).push([channel, message]); return; }
@@ -663,7 +683,8 @@ export function createSession({ win, root, args = {} }) {
   /** Beide Kanäle sind offen: Stand festhalten und abgleichen. Die Uhr startet erst nach dem vollständigen Abgleich. */
   async function startSync() {
     const id = net.id;
-    enter('syncing', () => panel(over, { title: 'Spielstände werden abgeglichen', text: 'Gleich geht es los.' }));
+    enter('syncing', () => panel(over, { title: 'Spielstände werden abgeglichen', text: 'Gleich geht es los.', still: true,
+      buttons: [{ id: 'cancel', label: 'Abbrechen', run: () => showMenu() }] }));
     net.early = null;
     try {
       if (net.play) net.head = await net.store.put(net.play.snapshot({ broadcast: false }));
@@ -693,7 +714,28 @@ export function createSession({ win, root, args = {} }) {
     });
   }
 
-  async function ready({ head, actorId }) {
+  /** Der Abgleich ist fertig: Partie aufbauen. Gelingt das nicht, erfahren beide den Grund (technik.md 9.9). */
+  async function ready(info) {
+    const n = net;
+    const id = n.id;
+    try { await startPlay(info); } catch (err) {
+      console.error('[glimmer] Welt starten', err);
+      if (n === net && n.id === id && live()) startFailed(err);
+    }
+  }
+  function startFailed(err) {
+    try { net.play?.dispose(); } catch (e) { console.error('[glimmer] Partie', e); }
+    net.play = null;
+    stage.replaceChildren();               // die Spielfläche hängt schon, bevor der Renderer scheitert
+    dropNet('start_failed');
+    enter('menu', () => panel(over, {
+      title: 'Die Welt startet auf diesem Gerät nicht',
+      text: err?.code === 'no_webgl' ? 'Der Browser stellt keine 3D-Grafik bereit. Schließe andere Tabs, lade die Seite neu oder nimm einen anderen Browser.'
+        : 'Beim Laden der Welt ging etwas schief. Der gespeicherte Stand bleibt erhalten.',
+      buttons: [{ id: 'menu', label: 'Zum Startmenü', primary: true, run: () => showMenu() }],
+    }));
+  }
+  async function startPlay({ head, actorId }) {
     const id = net.id;
     net.store.bind(actorId);
     const checkpoint = await net.store.exportState();
@@ -705,7 +747,7 @@ export function createSession({ win, root, args = {} }) {
       n.play = createPlay({
         root: stage, role: n.role, actorId, checkpoint,
         send: (channel, message) => (n === net && n.peer ? n.peer.send(channel, message) : false),
-        onGap: () => { if (n === net && n.play && state === 'playing') pause('gap'); },
+        onGap: () => { if (n === net && n.play && (state === 'playing' || held())) pause('gap'); },
         onMenu: () => { if (n === net && state === 'playing') gameMenu(); },
         onDelta: (delta) => journal(n, delta),
         onContext: (what) => { if (n === net) graphics(what); },
@@ -719,8 +761,52 @@ export function createSession({ win, root, args = {} }) {
     const early = n.early || [];
     n.early = null;
     for (const [channel, message] of early) { try { n.play.receive(channel, message); } catch (err) { console.error('[glimmer] Nachricht', err); } }
-    n.play.setRunning(true);
+    tellAway();                            // beim ersten Verbinden ist eine oft noch im Messenger
+    if (n === net && state === 'playing') { if (n.hold.size) halt(); else n.play.setRunning(true); }
     if (isTestWorld(head.worldId)) library().then((l) => pruneTests(l, head.worldId)).catch(() => {});
+  }
+
+  // ---------- Anhalten mit offener Verbindung (technik.md 9.9) ----------
+  /** Angehalten, weil ein Grund in net.hold steht. Nach einem Verbindungsende ist die Menge leer. */
+  const held = () => state === 'paused' && !!net?.hold.size;
+  const live = () => state === 'playing' || state === 'syncing' || state === 'saving' || held();
+  /**
+   * Einen Grund setzen oder aufheben. In der Partie hält der erste an, mit dem letzten geht es weiter. Beim Abgleich und beim Sichern
+   * wird er nur gemerkt, danach entscheiden startPlay() und saveTogether().
+   */
+  function setHold(reason, on) {
+    if (!net?.peer || !live() || net.hold.has(reason) === on) return;
+    const was = held();
+    if (on) net.hold.add(reason); else net.hold.delete(reason);
+    if (state === 'playing') halt();
+    else if (was && net.hold.size) showHold();
+    else if (was) { enter('playing'); net.play.setRunning(true); }
+  }
+  /** Anhalten und den Stand schreiben. Die letzte Revision der Gastgeberin geht mit, sonst fehlte sie der Gegenseite beim Weiterspielen. */
+  function halt() {
+    net.play.setRunning(false);
+    showHold();
+    keep(net);
+  }
+  function showHold() {
+    enter('paused', () => panel(over, {
+      title: 'Kurze Pause',
+      text: net.hold.has('partner') ? `${net.play.partnerName() || PARTNER} ist gerade nicht am Spiel. Es geht von selbst weiter.`
+        : 'Du bist gerade nicht am Spiel. Es geht von selbst weiter.',
+      still: true,
+      buttons: [
+        { id: 'again', label: 'Neu verbinden', run: () => toLobby() },
+        { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
+      ],
+    }));
+  }
+  /** Der anderen sagen, ob diese Seite verdeckt ist, und selbst anhalten oder weiterlaufen. */
+  function tellAway() {
+    if (!net?.peer || !net.play || state === 'syncing' || !live()) return;
+    const away = document.visibilityState === 'hidden';
+    if (net.hold.has('self') === away) return;
+    net.peer.send('reliable', { type: 'away', away });
+    setHold('self', away);
   }
 
   /**
@@ -728,20 +814,28 @@ export function createSession({ win, root, args = {} }) {
    * aus dem Abgleich (Fassung, Übertragung, Speicher) öffnet die Lobby gleich mit der passenden Meldung.
    */
   function pause(reason, info = null) {
-    if (!net || state === 'paused' || state === 'closed') return;
+    if (!net || state === 'closed' || (state === 'paused' && !held())) return;
+    net.hold.clear();
     net.play?.setRunning(false);
-    if (net.play && reason !== 'gap' && reason !== 'store') keep(net, { broadcast: false });
+    const kept = !net.play ? Promise.resolve(net.store.head?.() ?? null)
+      : reason !== 'gap' && reason !== 'store' ? keep(net, { broadcast: false }) : Promise.resolve(null);
     if (!(reason in PAUSE_TEXT)) { toLobby(info || { reason }); return; }
     dropLink();
     const again = net.role === 'host' ? 'Neue Einladung' : 'Erneut beitreten';
+    const left = reason === 'left';
+    const buttons = [
+      { id: 'again', label: again, primary: !left, run: () => toLobby() },
+      { id: 'menu', label: 'Zum Startmenü', primary: left, run: () => showMenu() },
+    ];
     enter('paused', () => panel(over, {
-      title: net.play ? 'Die Welt hält an' : 'Keine Verbindung',
+      title: left ? `${net.play?.partnerName() || PARTNER} hat das Spiel verlassen` : net.play ? 'Die Welt hält an' : 'Keine Verbindung',
       text: info?.silent ? describePause(info, net.role) : PAUSE_TEXT[reason] || describePause(info || { reason }, net.role),
-      buttons: [
-        { id: 'again', label: again, primary: true, run: () => toLobby() },
-        { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
-      ],
+      still: left,
+      buttons: left ? buttons.reverse() : buttons,
     }));
+    // „Gesichert“ steht erst da, wenn es stimmt: nach dem Schreiben und nur mit einem Speicher, der das Schließen übersteht
+    const t = token;
+    if (KEPT_TEXT[reason] && net.store.flush) kept.then((head) => { if (head && alive(t)) over.querySelector('.glim-panel p').textContent = KEPT_TEXT[reason]; });
   }
 
   // ---------- Gemeinsam sichern (technik.md 9.9) ----------
@@ -751,7 +845,7 @@ export function createSession({ win, root, args = {} }) {
     const n = net;
     const id = n.id;
     enter('saving');
-    n.play.setRunning(false);
+    n.play.setRunning(false, { keep: true });
     showSave('saving');
     let ok = false;
     let why = null;
@@ -768,8 +862,7 @@ export function createSession({ win, root, args = {} }) {
       why = err?.reason || err?.code || err?.message || null;
     }
     if (n !== net || n.id !== id || state !== 'saving') return ok;
-    enter('playing');
-    n.play.setRunning(true);
+    if (n.hold.size) { n.play.setRunning(false); showHold(); } else { enter('playing'); n.play.setRunning(true); }
     showSave(ok ? 'both' : local ? 'local' : 'error');
     n.play.notify(ok ? 'Auf beiden Geräten gesichert.' : SAVE_TEXT[why] || (local ? 'Nur auf diesem Gerät gesichert.' : 'Der Stand ließ sich nicht sichern.'));
     return ok;
@@ -839,14 +932,23 @@ export function createSession({ win, root, args = {} }) {
     if (state !== 'playing' || net?.role !== 'host' || !net.play) return;
     try { net.play.snapshot(); } catch (err) { console.error('[glimmer] Zwischenstand', err); }
   }, KEEP_EVERY);
-  /** Verlässt die Spielerin den Tab, steht alles Vorgemerkte dauerhaft. */
+  /** Alles Vorgemerkte dauerhaft schreiben. */
   const secure = async () => {
     if (!net?.play) return;
-    if (state === 'playing' && net.role === 'host') { try { net.play.snapshot(); } catch (err) { console.error('[glimmer] Zwischenstand', err); } }
-    await net.store.flush?.().catch((err) => storeTrouble(net, err));
+    const n = net;
+    if (state === 'playing' && n.role === 'host') { try { n.play.snapshot(); } catch (err) { console.error('[glimmer] Zwischenstand', err); } }
+    await n.store.flush?.().catch((err) => storeTrouble(n, err));
   };
-  const onHide = () => { if (document.visibilityState === 'hidden') secure(); };
+  /** Verlässt die Spielerin den Tab, steht alles Vorgemerkte dauerhaft, und beide Partien halten an, bis sie zurück ist. */
+  const onHide = () => {
+    if (!net?.play) return;
+    if (document.visibilityState === 'hidden') secure();
+    tellAway();
+  };
   document.addEventListener('visibilitychange', onHide);
+  // Neuladen und geschlossener Tab: Dieser Lauscher steht vor dem des Peers, der die Verbindung schließt
+  const onLeave = () => { net?.sync?.leave('left'); };
+  window.addEventListener('pagehide', onLeave);
 
   showMenu();
 
@@ -876,6 +978,7 @@ export function createSession({ win, root, args = {} }) {
       enter('closed');
       clearInterval(keeper);
       document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onLeave);
       screen.dispose();
       dropNet();
       const held = db;

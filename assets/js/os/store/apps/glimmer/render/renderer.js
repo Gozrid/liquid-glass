@@ -329,7 +329,7 @@ export function createRenderer(canvas, {
 } = {}) {
   if (!blocks?.list?.length) throw new Error('renderer: blocks fehlt');
   let gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: false, preserveDrawingBuffer: false });
-  if (!gl) throw new Error('renderer: WebGL 2 nicht verfügbar');
+  if (!gl) throw Object.assign(new Error('renderer: WebGL 2 nicht verfügbar'), { code: 'no_webgl' });
 
   const materials = materialsFrom(blocks);
   const atlas = buildAtlas(blocks);
