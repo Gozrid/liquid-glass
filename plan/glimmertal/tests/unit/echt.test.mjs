@@ -151,8 +151,8 @@ test('Berichte nennen Pfade ab dem Projektordner und keinen Kontonamen', async (
   assert.match(files, /plan\/glimmertal\/tests\/unit\/echt\.test\.mjs:\d+/);
 });
 
-test('together erkennt, ob dieser Stand beim ersten Betreten nach der Figur fragt (B10)', () => {
-  const read = (f) => fs.readFileSync(path.join(APPS, 'glimmer', f), 'utf8');
-  assert.equal(ASKS_FIGURE.test(read('play.js')), /\bmountAvatar\(root, \{[^}]*\bfirst = false/.test(read('ui/avatar.js')));
-  assert.ok(ASKS_FIGURE.test('if (x) openAvatar({ first: true });') && !ASKS_FIGURE.test('openAvatar: () => openAvatar(),'));
+test('together verlangt in diesem Stand den Figuren-Editor beim ersten Betreten (B10)', () => {
+  // Greift das Muster nicht mehr, würde together() den Editor nicht mehr verlangen. Nur Gegenproben mit alten Ständen dürfen ohne ihn laufen
+  assert.match(fs.readFileSync(path.join(APPS, 'glimmer/play.js'), 'utf8'), ASKS_FIGURE);
+  assert.ok(!ASKS_FIGURE.test('openAvatar: () => openAvatar(),'));
 });
