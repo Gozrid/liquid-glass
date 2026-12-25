@@ -1,5 +1,5 @@
-// 1I · Speicher unter Störung (Korrekturen S1, S3 und S5). 1i-abnahme.mjs ruft fluechtig in Teil 11, trennung und platz als 12 und
-// 13, einzeln läuft die Datei so (Teile wahlweise als Argumente):
+// 1I · Speicher unter Störung (Korrekturen S1, S3, S4 und S5). 1i-abnahme.mjs ruft fluechtig in Teil 11, trennung, platz und
+// fenster als 12, 13 und 14, einzeln läuft die Datei so (Teile wahlweise als Argumente):
 //   GLIMMER_URL=http://127.0.0.1:8003 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/1i-speicher.mjs
 // Teile:
 //   fluechtig Ein Gerät hat keinen Speicher (gesperrte Datenbank), einmal als Gast, einmal als Gastgeberin: „Gemeinsam sichern“
@@ -8,6 +8,8 @@
 //             Datenbank, die Weltliste ist vollständig. Lässt sich die Datenbank nicht öffnen, sagt es eine Tafel.
 //   platz     Das Gerät hat keinen Platz mehr: Die Fehleranzeige steht in jeder von 50 Ablesungen, die Meldung kommt einmal, nach
 //             der Freigabe folgt „Es wird wieder gesichert.“
+//   fenster   Zwei Seiten desselben Profils: Die zweite kann die offene Welt weder öffnen noch löschen und sagt es, die erste sichert
+//             weiter. Nach dem Schließen der ersten öffnet die zweite sie. Auch ein Gast bekommt den Grund genannt.
 // Die Störung sitzt unter der App: `close` löst die Prüfung an der echten Verbindung aus, ein verweigertes Öffnen ersetzt sie
 // durch eine Anfrage, die mit dem Fehler des Browsers scheitert. Bei vollem Speicher bricht jede Schreibtransaktion mit
 // QuotaExceededError ab (die Quotenvorgabe von CDP greift bei IndexedDB nicht). Den Bestand liest sie über eine eigene Verbindung.
@@ -129,7 +131,7 @@ const TOO_NEW = 'Eure Welten wurden mit einer neueren Fassung gespeichert. Aktua
 const j = (v) => JSON.stringify(v);
 
 /** Erwartete Warnungen der Störungen: die Sitzung protokolliert jede. */
-export const EXPECTED = [[/^S\d: warning: \[glimmer\] (Speicher|Gemeinsam sichern (StoreError|NetError: Das andere Gerät konnte nicht sichern))/, 'gestörter Speicher: die Sitzung meldet ihn als Warnung']];
+export const EXPECTED = [[/^S\db?: warning: \[glimmer\] (Speicher|Gemeinsam sichern (StoreError|NetError: Das andere Gerät konnte nicht sichern)|Welt öffnen StoreError)/, 'gestörter Speicher: die Sitzung meldet ihn als Warnung']];
 
 /** Merkt sich ab jetzt jeden Text der Sicherungsanzeige und jede Meldung. → window.__seen = { hud: […], said: […] } */
 const listen = (p) => p.page.evaluate((w) => {
@@ -303,7 +305,92 @@ export async function platz(browser, t, dir) {
   return logs;
 }
 
-const PARTS = { fluechtig, trennung, platz };
+/** Eine weitere Seite im Profil eines Geräts, Glimmertal ist dort schon installiert. */
+async function secondPage(p, tag) {
+  const page = await p.ctx.newPage();
+  const q = { ctx: p.ctx, page, logs: [], close: () => page.close().catch(() => {}) };
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) q.logs.push(`${tag}${m.type()}: ${m.text()}`); });
+  page.on('pageerror', (e) => q.logs.push(`${tag}pageerror: ${e.message}`));
+  await desktop(page);
+  await storeInstall(page);
+  await rows(q);
+  return q;
+}
+const OPEN = 'Diese Welt ist gerade in einem anderen Fenster offen. Spielt dort weiter oder schließt es, dann könnt ihr sie hier öffnen.';
+const GONE = 'Diese Welt wurde auf diesem Gerät gelöscht. Hier wird nichts mehr gesichert. Lass dich von deiner Mitspielerin einladen, dann kommt sie zurück.';
+const note = (p, text) => p.page.waitForFunction(([w, x]) => document.querySelector(`${w} .glim-start-note`)?.textContent === x, [WIN, text], { timeout: 6000 }).then(() => true, () => false);
+const noteText = (p) => p.page.textContent(`${WIN} .glim-start-note`);
+
+export async function fenster(browser, t, dir) {
+  const { A, B, ok } = await pair(browser, 'Hof mit zwei Fenstern');
+  t.check('zwei Geräte spielen eine neue Welt', ok);
+  await act(A);
+  await diskReaches(A, await rev(A));
+  const A2 = await secondPage(A, 'S1b: ');
+  t.check('das zweite Fenster desselben Profils zeigt die Welt in der Liste', j(await rows(A2)) === j(['Hof mit zwei Fenstern']));
+  await A2.page.click(`${WIN} [data-act="open-world"]`);
+  t.check('„Öffnen“ sagt dort, dass sie schon offen ist, und bleibt im Startmenü', await note(A2, OPEN) && (await stateOf(A2)) === 'menu', await noteText(A2));
+  await shot(A2, dir, '14-zweites-fenster');
+  await A2.page.evaluate((w) => { document.querySelector(`${w} .glim-start-note`).textContent = ''; }, WIN);
+  await A2.page.click(`${WIN} [data-act="remove-world"]`);
+  await A2.page.click(`${WIN} [data-act="remove-yes"]`);
+  await A2.page.waitForFunction((w) => !document.querySelector(`${w} [data-act="remove-yes"]`), WIN, { timeout: 6000 }).catch(() => {});
+  t.check('„Löschen“ auch, und die Welt bleibt', await note(A2, OPEN) && j(await rows(A2)) === j(['Hof mit zwei Fenstern']) && (await onDisk(A)).rev !== null, j(await rows(A2)));
+  const [dl] = await Promise.all([A2.page.waitForEvent('download', { timeout: 8000 }).catch(() => null), A2.page.click(`${WIN} [data-act="export-world"]`)]);
+  t.check('„Datei“ geht weiter, es liest nur', !!dl);
+  await act(A);
+  const r = await rev(A);
+  const d = await diskReaches(A, r);
+  t.check('das erste Fenster sichert ohne Unterbrechung weiter, auch gemeinsam', d.rev >= r && (await hud(A)).kind !== 'error' && (await ses(A, (s) => s.saveTogether())) === true, `Spiel ${r}, Platte ${d.rev}, ${j(await hud(A))}`);
+
+  // Zum Startmenü und sofort wieder öffnen: die eigene Sperre wird gerade frei
+  await toMenu(A);
+  await A.page.click(`${WIN} [data-act="open-world"]`);
+  t.check('„Zum Startmenü“ und sofort „Öffnen“ gelingt im selben Fenster', await stateIs(A, 'lobby', 8000));
+
+  // Gast mit zwei Fenstern: Das eine hält die Welt, das andere will ihr beitreten
+  await stateIs(B, 'paused');
+  const B2 = await secondPage(B, 'S2b: ');
+  await B2.page.click(`${WIN} [data-way="join"]`);
+  await B2.page.fill(area('invite'), await code(A, 'invite'));
+  await B2.page.click(btn('join'));
+  await A.page.fill(area('answer'), await code(B2, 'answer'));
+  await A.page.click(btn('connect'));
+  const told = await B2.page.waitForFunction(([w, x]) => document.querySelector(`${w} .glim-lobby-alert p`)?.textContent === x, [WIN, OPEN], { timeout: 15000 }).then(() => true, () => false);
+  t.check('hält ein anderes Fenster des Gasts die Welt, nennt die Lobby denselben Grund', told, await B2.page.textContent(`${WIN} .glim-lobby-alert p`).catch(() => ''));
+  await shot(B2, dir, '14-gast-zweites-fenster');
+
+  // Nach dem Schließen des ersten Fensters öffnet das zweite
+  await A.page.close();
+  await sleep(300);
+  await A2.page.click(`${WIN} [data-act="open-world"]`);
+  t.check('nach dem Schließen des ersten Fensters öffnet das zweite die Welt', await stateIs(A2, 'lobby', 8000), await stateOf(A2));
+
+  // Websitedaten im laufenden Spiel gelöscht: Der Satz nennt den Verlust, kein anderes Fenster
+  await B.page.close();
+  await sleep(300);
+  await B2.page.click(btn('new'));
+  const invite = await code(A2, 'invite');
+  await B2.page.fill(area('invite'), invite);
+  await B2.page.click(btn('join'));
+  await A2.page.fill(area('answer'), await code(B2, 'answer'));
+  await A2.page.click(btn('connect'));
+  t.check('beide spielen in ihren zweiten Fenstern weiter', (await Promise.all([stateIs(A2, 'playing'), stateIs(B2, 'playing')])).every(Boolean));
+  await A2.page.evaluate(async (name) => {
+    const ask = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const db = await ask(window.__db.raw(name));
+    const tx = db.transaction(['worlds', 'snapshots', 'events'], 'readwrite');
+    await Promise.all(['worlds', 'snapshots', 'events'].map((s) => ask(tx.objectStore(s).clear())));
+    db.close();
+  }, DB);
+  await act(A2);
+  t.check('sind die Daten der Welt weg, sagt die Partie genau das', await says(A2, GONE), (await hud(A2)).status);
+  const logs = [A, B, A2, B2].flatMap((p) => p.logs);
+  for (const p of [A, B]) await p.close();
+  return logs;
+}
+
+const PARTS = { fluechtig, trennung, platz, fenster };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await assertServer();
   const run = runDir('1i-speicher');

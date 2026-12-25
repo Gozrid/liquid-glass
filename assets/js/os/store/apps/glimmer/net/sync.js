@@ -26,7 +26,7 @@
 //   onSaveAt(head) → Promise<Head>   die Gegenseite fordert die Sicherung: die Sitzung schreibt und liefert ihren Kopf
 //   onSaved({ head })                beide Quittungen für denselben Kopf liegen vor (Gerät, das nicht save() gerufen hat)
 //   onSaveAsk()                      Gastgeberin: das Gastgerät bittet um eine gemeinsame Sicherung
-// Gründe für onPause: closed (bei Stille mit silent: true), version, no_world, transfer, mismatch, store, diverged sowie
+// Gründe für onPause: closed (bei Stille mit silent: true), version, no_world, transfer, mismatch, store (code: Kennung des Speicherfehlers), diverged sowie
 // Gründe aus einem empfangenen `bye` (dann mit remote: true).
 // clock = { now() → ms, set(fn, ms) → Kennung, clear(Kennung) } macht die Zeit in Prüfungen steuerbar (Vorgabe: Uhr des Systems).
 //
@@ -135,7 +135,7 @@ export function createSync({
 
   const call = (fn, arg) => { try { fn?.(arg); } catch (err) { console.error('[glimmer/sync]', err); } };
   const stale = (me) => disposed || cur !== me || me.paused;
-  const fail = (me, err) => { if (!stale(me)) pause(me, { reason: 'store', error: String(err?.message || err) }); };
+  const fail = (me, err) => { if (!stale(me)) pause(me, { reason: 'store', error: String(err?.message || err), ...(err?.code ? { code: err.code } : {}) }); };
 
   function send(me, msg) {
     if (stale(me)) return false;

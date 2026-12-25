@@ -11,6 +11,7 @@ import path from 'node:path';
 import { mod } from '../lib.mjs';
 import { FIXTURES } from '../fixtures/index.mjs';
 import { fakeIdb } from '../fixtures/fake-idb.mjs';
+import { fakeLocks } from '../fixtures/fake-locks.mjs';
 
 // ---------- Ersatz-Datenbank mit der tx-Schnittstelle aus db.js ----------
 // Schlüsselvergleich wie IndexedDB (Zahl < Text < Liste, Listen elementweise), IDBKeyRange.bound, Transaktionen laufen
@@ -656,4 +657,116 @@ test('world-store: ein Neubeginn zwischen Aufruf und Schreiben gilt nicht als de
   assert.equal(store.head().rev, 6);
   assert.equal(await store.deltas(3, 6), null, 'über die Lücke gibt es keine Deltas');
   await sound(data);
+});
+
+// ---------- Ein Fenster je Welt (S4) ----------
+const elsewhere = (p, what) => assert.rejects(p, (e) => e instanceof StoreError && e.code === 'open_elsewhere', what);
+const lockName = (cp) => `fableos-glimmer:welt:${cp.worldId}`;
+
+test('world-store: eine offene Welt ist für jedes andere Fenster gesperrt, das erste sichert ungestört weiter (S4)', async () => {
+  const data = fakeData();
+  const locks = fakeLocks();
+  const cp = fresh('Ein Fenster');
+  const deltas = sampleDeltas(cp, 6);
+  const one = libOf(data, { locks: locks.window() });
+  const two = libOf(data, { locks: locks.window() });
+  const store = await one.create(cp, { actorId: Object.keys(cp.actors)[0] });
+  assert.deepEqual(locks.held(), [lockName(cp)]);
+  store.append(deltas[0]);
+  await store.flush();
+
+  const before = JSON.stringify([...data.stores.worlds.values()]);
+  const text = await two.exportWorld(cp.worldId);
+  await elsewhere(two.open(cp.worldId), 'open');
+  await elsewhere(two.remove(cp.worldId), 'remove');
+  await elsewhere(two.importWorld(text, { replace: true }), 'importWorld');
+  const guest = two.guest();
+  await elsewhere(guest.use(cp.worldId), 'use');
+  await elsewhere(guest.importState(S.applyDeltas(cp, deltas)), 'importState');
+  await elsewhere(guest.put(S.applyDeltas(cp, deltas)), 'put eines leeren Speichers');
+  assert.equal(guest.head(), null);
+  assert.equal(JSON.stringify([...data.stores.worlds.values()]), before, 'das zweite Fenster hat nichts geschrieben');
+  assert.equal((await two.list()).length, 1, 'die Liste bleibt lesbar');
+  await two.copy(cp.worldId);
+
+  store.append(deltas[1]);
+  await store.flush();
+  assert.equal(store.status().error, null, 'das erste Fenster sichert weiter');
+  await store.close();
+  assert.deepEqual(locks.held(), [], 'close löst erst auf, wenn die Sperre frei ist');
+  const again = await two.open(cp.worldId);
+  assert.equal(again.head().rev, 2);
+  await elsewhere(one.open(cp.worldId), 'jetzt hält das zweite Fenster sie');
+  await two.close();
+  assert.deepEqual(locks.held(), [], 'das Schließen der Bibliothek gibt alles frei');
+});
+
+test('world-store: Schließen und sofort wieder Öffnen im selben Fenster gelingt, auch beim Löschen (S4)', async () => {
+  const data = fakeData();
+  const locks = fakeLocks();
+  const cp = fresh('Gleiches Fenster');
+  const lib = libOf(data, { locks: locks.window() });
+  const store = await lib.create(cp);
+  store.append(sampleDeltas(cp, 1)[0]);
+  const closing = store.close();
+  const again = await lib.open(cp.worldId);                 // ohne auf closing zu warten
+  assert.equal(again.head().rev, 1, 'das Vorgemerkte des ersten Speichers ist dabei');
+  await closing;
+  // Doppelter Klick auf „Öffnen“: beide bekommen die Welt, frei ist sie erst nach dem letzten
+  const [a, b] = await Promise.all([lib.open(cp.worldId), lib.open(cp.worldId)]);
+  await Promise.all([a.close(), b.close()]);
+  assert.deepEqual(locks.held(), [lockName(cp)]);
+  again.close();
+  assert.equal(await lib.remove(cp.worldId), true);
+  assert.deepEqual(locks.held(), []);
+});
+
+test('world-store: jeder Fehlschlag gibt die Sperre wieder frei (S4)', async () => {
+  const data = fakeData();
+  const locks = fakeLocks();
+  const lib = libOf(data, { locks: locks.window() });
+  const cp = fresh('Erste');
+  const other = fresh('Zweite');
+  await (await lib.create(cp)).close();
+  await assert.rejects(lib.create(cp), (e) => e.code === 'exists');
+  await assert.rejects(lib.importWorld(C.encodeWorld(cp)), (e) => e.code === 'exists');
+  assert.equal(await lib.open('w-gibt-es-nicht'), null);
+  assert.equal(await lib.remove('w-gibt-es-nicht'), false);
+  const guest = lib.guest();
+  assert.equal(await guest.use(other.worldId), null);
+  assert.deepEqual(locks.held(), []);
+  await guest.importState(other);
+  assert.deepEqual(locks.held(), [lockName(other)], 'der Gast hält die empfangene Welt');
+  await guest.put(cp);
+  assert.deepEqual(locks.held(), [lockName(cp)], 'wechselt er die Welt, wandert die Sperre mit');
+  await guest.close();
+  assert.deepEqual(locks.held(), []);
+});
+
+test('world-store: ein abgestürztes Fenster sperrt nicht, eine verweigerte Schnittstelle auch nicht (S4)', async () => {
+  const data = fakeData();
+  const locks = fakeLocks();
+  const cp = fresh('Absturz');
+  const first = locks.window();
+  await libOf(data, { locks: first }).create(cp);
+  const next = libOf(data, { locks: locks.window() });
+  await elsewhere(next.open(cp.worldId), 'noch offen');
+  first.crash();
+  const store = await next.open(cp.worldId);
+  assert.equal(store.head().rev, 0);
+  await store.close();
+  const refusing = libOf(data, { locks: { request: async () => { throw new Error('SecurityError'); } } });
+  const plain = await refusing.open(cp.worldId);
+  assert.equal(plain.head().rev, 0, 'dann gilt allein die Prüfung über stamp');
+  await plain.close();
+});
+
+test('world-store: ist die offene Welt verschwunden, nennt conflict den Grund gone', async () => {
+  const data = fakeData();
+  const cp = fresh('Weg');
+  const store = await libOf(data).create(cp);
+  data.stores.worlds.clear();
+  store.append(sampleDeltas(cp, 1)[0]);
+  await assert.rejects(store.flush(), (e) => e.code === 'conflict' && e.reason === 'gone');
+  assert.equal(store.status().error.reason, 'gone');
 });

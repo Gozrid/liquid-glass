@@ -506,6 +506,17 @@ test('Deltas: Kopf passt danach nicht – einmal der vollständige Stand, danach
   assert.equal(h2.of('host', 'ready').length + h2.of('guest', 'ready').length, 0);
 });
 
+test('Gast: Ein Fehler des Speichers beim Binden der Welt beendet den Abgleich mit seinem Code (S4)', async () => {
+  const cp = world();
+  const A = await profileWith(cp, [], 'a');
+  const guest = library().guest();
+  guest.use = async () => { throw Object.assign(new Error('offen'), { code: 'open_elsewhere' }); };
+  const h = harness({ host: { store: await A.lib.open(cp.worldId) }, guest: { store: guest } });
+  h.pair.connect();
+  await until(() => h.of('guest', 'pause').length);
+  assert.deepEqual(h.of('guest', 'pause'), [{ reason: 'store', error: 'offen', code: 'open_elsewhere' }]);
+});
+
 // ---------- Gemeinsam sichern ----------
 async function readyPair(o = {}) {
   const cp = world();

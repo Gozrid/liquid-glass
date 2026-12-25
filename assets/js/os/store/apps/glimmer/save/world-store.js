@@ -3,9 +3,10 @@
 // Speicher aus db.js (Fassung 2). Importiert codec.js und worldName aus state.js; Nachspielen, Fingerabdruck und die Prüfung
 // fremder Stände kommen als Parameter. Kennt weder Oberfläche noch Netz.
 //
-// createWorldLibrary({ db, applyDeltas, hashState, validate, now?, flushEvery = 2000, compactAfter = 400, keepRevs = 2000 })
+// createWorldLibrary({ db, applyDeltas, hashState, validate, locks?, now?, flushEvery = 2000, compactAfter = 400, keepRevs = 2000 })
 //   db           Objekt aus openLasting (save/db.js)  applyDeltas, hashState  aus state.js
 //   validate     Prüfung eines fremden Stands, die Sitzung übergibt (cp) => validateWorld(cp, { blocks, validatePlace })
+//   locks        navigator.locks oder Gleiches (request mit ifAvailable), siehe „Ein Fenster je Welt“; ohne gilt allein stamp
 //   now          Uhr für savedAt (ms)                 flushEvery  Abstand der Journal-Transaktionen nach append (ms)
 //   compactAfter Deltas seit dem letzten Schnappschuss, ab denen der Speicher selbst einen anlegt
 //   keepRevs     so viele Revisionen bleiben für hashAt und deltas abrufbar; Älteres darf wegfallen
@@ -41,6 +42,11 @@
 // put gilt für den Augenblick des Aufrufs: Liegt der Stand dann am Ende des Verlaufs, bleiben Journal, Belege und bestätigter
 // Kopf, auch wenn während des Schreibens weitere Deltas eintreffen. Die stehen dahinter oder bleiben vorgemerkt.
 //
+// Ein Fenster je Welt (S4): Wer eine Welt anlegt, öffnet, empfängt, ersetzt oder löscht, hält die Sperre `fableos-glimmer:welt:<worldId>`,
+// der Speicher vom ersten Lesen oder Schreiben bis zum Ende von close(). Hält sie ein anderes Fenster, folgt open_elsewhere, bevor
+// etwas geschrieben ist. Der Browser gibt sie auch nach Absturz oder Schließen frei. Dieselbe Bibliothek teilt sich ihre Sperre und
+// wartet, solange eine eigene gerade frei wird. list, copy und exportWorld lesen nur und brauchen keine.
+//
 // Schreiben: append merkt vor und plant nach flushEvery eine Transaktion. Jede Schreibtransaktion liest zuerst den
 // Weltdatensatz und schreibt nur, wenn stamp noch der erwartete ist, sonst StoreError conflict. Journal, Schnappschuss
 // und Kopf wechseln gemeinsam; scheitert die Transaktion, bleibt der letzte vollständige Stand ladbar und das Vorgemerkte
@@ -52,7 +58,8 @@
 //   exists        Welt gibt es hier schon           no_world      keine Welt (unbekannt, leerer Gastspeicher, unvollständig)
 //   in_use        Speicher hält schon eine Welt     gap           Delta schließt nicht an die letzte Revision an
 //   wrong_world   Delta einer anderen Welt          unknown_head  confirm mit einem hier nicht belegten Kopf
-//   conflict      ein anderes Fenster hat inzwischen geschrieben, hier wurde nichts geschrieben
+//   conflict      ein anderes Fenster hat inzwischen geschrieben, hier wurde nichts geschrieben (reason 'gone': die Welt ist weg)
+//   open_elsewhere  ein anderes Fenster hält diese Welt offen, nichts wurde gelesen oder geschrieben
 //   invalid_file  fremder Stand, Datei oder Belege bestehen die Prüfung nicht (field, reason aus WorldError)
 //   write         die Datenbank hat Lesen oder Schreiben abgelehnt (cause: GlimmerDbError)
 //   full          das Gerät hat keinen Platz mehr (QuotaExceededError in der Kette der cause), nichts wurde geschrieben
@@ -65,6 +72,7 @@ import { worldName } from '../state.js';
 const STORES = ['worlds', 'snapshots', 'events'];
 const NAME_MAX = 40;
 const COPY = ' (Kopie)';
+const LOCK = 'fableos-glimmer:welt:';
 const HASH = /^[0-9a-f]{64}$/;
 
 export class StoreError extends Error {
@@ -138,7 +146,7 @@ function checked(fn, what) {
   }
 }
 
-export function createWorldLibrary({ db, applyDeltas, hashState, validate, now = () => Date.now(), flushEvery = 2000, compactAfter = 400, keepRevs = 2000 } = {}) {
+export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks = null, now = () => Date.now(), flushEvery = 2000, compactAfter = 400, keepRevs = 2000 } = {}) {
   if (!db || typeof db.tx !== 'function') throw new TypeError('createWorldLibrary: db mit tx() fehlt');
   if (typeof applyDeltas !== 'function' || typeof hashState !== 'function') throw new TypeError('createWorldLibrary: applyDeltas und hashState sind nötig');
   if (typeof validate !== 'function') throw new TypeError('createWorldLibrary: validate fehlt');
@@ -149,6 +157,38 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
   const live = new Set();                         // offene Speicher (intern)
   const alive = () => { if (closed) throw new StoreError('closed', 'Die Weltbibliothek ist geschlossen.'); };
   const headFor = async (state) => headOf(state.worldId, state.rev, await hashState(state));
+
+  // ---------- Ein Fenster je Welt ----------
+  const held = new Map();                         // worldId → { users, ready, letGo, freed } eigene Sperren
+  /** Sperre einer Welt nehmen. → release() → Promise, sobald sie frei ist. StoreError open_elsewhere, wenn ein anderes Fenster sie hält. */
+  async function hold(worldId) {
+    if (!locks) return async () => {};
+    while (held.get(worldId)?.users === 0) await held.get(worldId).freed;       // eine eigene wird gerade frei
+    let lock = held.get(worldId);
+    if (!lock) {
+      lock = { users: 0, ready: null, letGo: null, freed: null };
+      const mine = lock;
+      const open = new Promise((resolve) => { mine.letGo = resolve; });
+      mine.ready = new Promise((resolve) => {
+        const asked = (async () => locks.request(LOCK + worldId, { ifAvailable: true }, (got) => { resolve(!!got); return got ? open : undefined; }))();
+        // Verweigert der Browser die Schnittstelle selbst, bleibt es wie ohne sie bei der Prüfung über stamp.
+        mine.freed = asked.catch(() => { resolve(true); return open; }).then(() => { if (held.get(worldId) === mine) held.delete(worldId); });
+      });
+      held.set(worldId, mine);
+    }
+    lock.users += 1;
+    if (!await lock.ready) throw new StoreError('open_elsewhere', 'Diese Welt ist in einem anderen Fenster offen.');
+    let given = false;
+    return () => {
+      if (!given) { given = true; lock.users -= 1; if (!lock.users) lock.letGo(); }
+      return lock.users ? Promise.resolve() : lock.freed;
+    };
+  }
+  /** Arbeit an einer Welt, die gerade kein Speicher hält (Löschen, Ersetzen). */
+  async function holding(worldId, fn) {
+    const release = await hold(worldId);
+    try { return await fn(); } finally { await release(); }
+  }
 
   async function run(stores, mode, fn, verb) {
     try { return await db.tx(stores, mode, fn); } catch (err) { throw wrap(err, verb); }
@@ -243,7 +283,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
   function conflict(mine, cur) {
     return new StoreError('conflict', cur
       ? `Ein anderes Fenster hat die Welt „${cur.name}“ inzwischen gespeichert (Revision ${cur.rev}, hier ${mine.rev}). Hier wurde nichts geschrieben, bitte die Welt neu öffnen.`
-      : 'Die Welt wurde in einem anderen Fenster gelöscht. Hier wurde nichts geschrieben.');
+      : 'Die Welt gibt es auf diesem Gerät nicht mehr. Hier wurde nichts geschrieben.', cur ? {} : { reason: 'gone' });
   }
 
   /** Unabhängige Kopie unter neuer Welt-ID, Name mit „(Kopie)“, gleiche Figur. → Listeneintrag */
@@ -255,7 +295,8 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
     return infoOf(await writeWorld(next, { actorId: () => actorId }));
   }
 
-  function makeStore(got) {
+  /** release: Sperre der Welt in got, sie gehört ab jetzt diesem Speicher. */
+  function makeStore(got, release = null) {
     let w = null;                // Weltdatensatz, wie zuletzt geschrieben oder gelesen
     let snap = null;             // Stand am Kopf
     let tail = [];               // dauerhaft geschriebene Deltas nach dem Kopf
@@ -269,9 +310,10 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
     let done = false;
     let closing = null;
     const watchers = new Set();
+    const take = (next) => { const old = release; release = next; old?.(); };
 
     const lastRev = () => (pending.length ? pending[pending.length - 1].rev : w.rev);
-    const status = () => ({ worldId: w?.worldId ?? null, rev: w ? lastRev() : null, pending: pending.length, error: error && { code: error.code, message: error.message } });
+    const status = () => ({ worldId: w?.worldId ?? null, rev: w ? lastRev() : null, pending: pending.length, error: error && { code: error.code, message: error.message, ...(error.reason ? { reason: error.reason } : {}) } });
     const notify = () => { const s = status(); for (const fn of watchers) { try { fn(s); } catch { /* Anzeige ist Sache der Oberfläche */ } } };
     const usable = () => { alive(); if (done) throw new StoreError('closed', 'Dieser Speicher ist geschlossen.'); };
     const need = () => { usable(); if (!w) throw new StoreError('no_world', 'Kein Stand vorhanden.'); return w; };
@@ -362,7 +404,12 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
     async function install(state, ancestors) {
       if (w && w.worldId !== state.worldId && pending.length) await save();
       const same = w?.worldId === state.worldId;
-      const rec = await track(writeWorld(state, { actorId: (old) => mine ?? old?.actorId ?? null, ancestors, replace: true, expect: same ? w : null }));
+      const next = same ? null : await hold(state.worldId);
+      let rec;
+      try {
+        rec = await track(writeWorld(state, { actorId: (old) => mine ?? old?.actorId ?? null, ancestors, replace: true, expect: same ? w : null }));
+      } catch (err) { await next?.(); throw err; }
+      if (next) take(next);
       adopt({ rec, state, tail: [], proofs: ordered(ancestors, rec.head) });
       mine = rec.actorId;
       notify();
@@ -406,9 +453,13 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
         usable();
         if (w) throw new StoreError('in_use', 'Dieser Speicher hält schon eine Welt.');
         return enqueue(async () => {
-          const g = await read(worldId);
-          if (!g) return null;
-          await settle(g);
+          const next = await hold(worldId);
+          try {
+            const g = await read(worldId);
+            if (!g) { await next(); return null; }
+            await settle(g);
+          } catch (err) { if (w) take(next); else await next(); throw err; }
+          take(next);
           return { ...w.head };
         });
       },
@@ -560,7 +611,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
         const last = w && pending.length ? enqueue(() => save()) : queue;
         done = true;
         live.delete(self);
-        closing = last.then(() => {}, () => {});
+        closing = last.then(() => {}, () => {}).then(() => release?.());
         return closing;
       },
     };
@@ -581,21 +632,25 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
       alive();
       checkState(checkpoint, 'create');
       const state = clone(checkpoint);
-      const rec = await writeWorld(state, { actorId: () => actorId });
-      return makeStore({ rec, state, tail: [], proofs: [proof(rec.head)] }).api;
+      const release = await hold(state.worldId);
+      let rec;
+      try { rec = await writeWorld(state, { actorId: () => actorId }); } catch (err) { await release(); throw err; }
+      return makeStore({ rec, state, tail: [], proofs: [proof(rec.head)] }, release).api;
     },
 
     async open(worldId) {
       alive();
       for (let attempt = 0; ; attempt += 1) {
-        const got = await read(worldId);
-        if (!got) return null;
-        const s = makeStore(null);
+        const release = await hold(worldId);
+        let got;
+        try { got = await read(worldId); } catch (err) { await release(); throw err; }
+        if (!got) { await release(); return null; }
+        const s = makeStore(null, release);
         try {
           await s.settle(got);
           return s.api;
         } catch (err) {
-          s.api.close();
+          await s.api.close();
           if (err?.code !== 'conflict' || attempt) throw err;        // ein anderes Fenster hat den Kopf gerade selbst nachgezogen
         }
       }
@@ -605,11 +660,11 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
 
     async remove(worldId) {
       alive();
-      return run(STORES, 'readwrite', async (t) => {
+      return holding(worldId, () => run(STORES, 'readwrite', async (t) => {
         const n = await t.count('worlds', worldId);
         if (n) { t.delete('worlds', worldId); t.delete('snapshots', allOf(worldId)); t.delete('events', allOf(worldId)); }
         return n > 0;
-      }, 'Löschen');
+      }, 'Löschen'));
     },
 
     async copy(worldId, { name } = {}) {
@@ -626,7 +681,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
     async importWorld(text, { replace = false } = {}) {
       alive();
       const state = checked(() => decodeWorld(text, { validate }), 'Die Datei');
-      return infoOf(await writeWorld(state, { actorId: (old) => old?.actorId ?? null, replace }));
+      return infoOf(await holding(state.worldId, () => writeWorld(state, { actorId: (old) => old?.actorId ?? null, replace })));
     },
 
     close() {

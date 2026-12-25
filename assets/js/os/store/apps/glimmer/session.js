@@ -29,7 +29,7 @@ import { style, download } from '../../../kit.js';
 import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
 import { createFullscreen } from './ui/fullscreen.js';
-import { mountLobby, mountChoice, describePause } from './ui/lobby.js';
+import { mountLobby, mountChoice, describePause, OPEN_ELSEWHERE } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
 import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
 import { DEFAULT_LOOKS } from './content/looks.js';
@@ -100,18 +100,20 @@ const STORE_TEXT = {
   exists: 'Diese Welt gibt es auf diesem Gerät schon. Lösche sie zuerst, wenn du den Stand aus der Datei laden möchtest.',
   invalid_file: 'Die Datei ist keine Glimmertal-Welt oder beschädigt.',
   no_world: 'Diese Welt gibt es auf diesem Gerät nicht mehr.',
-  conflict: 'Ein anderes Fenster hat diese Welt gerade geändert. Schließe es und versuche es erneut.',
+  open_elsewhere: OPEN_ELSEWHERE,
+  conflict: 'Diese Welt wurde in einem anderen Fenster weitergespielt. Hier wird nichts mehr gesichert. Geh zum Startmenü und öffne sie neu.',
   blocked: 'Ein anderes Fenster hält den Speicher von Glimmertal noch offen. Schließe es und versuche es erneut.',
   full: 'Auf diesem Gerät ist kein Platz mehr, hier wird nichts gesichert. Macht Platz auf dem Gerät oder löscht im Startmenü alte Welten.',
   too_new: 'Eure Welten wurden mit einer neueren Fassung gespeichert. Aktualisiere Glimmertal im App Store, sie sind noch da.',
 };
 const NEWER_FILE = 'Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.';
 const UNKNOWN_THING = 'In dieser Welt steckt etwas, das deine Fassung nicht kennt. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal. Bewahre die Datei auf.';
-/** Warum eine Weltdatei abgelehnt ist: `reason` aus dem WorldError. Alles andere nennt STORE_TEXT.invalid_file. */
+/** Warum eine Weltdatei abgelehnt ist: `reason` aus dem WorldError, dazu `gone` aus dem StoreError conflict. Alles andere nennt STORE_TEXT.invalid_file. */
 const FILE_TEXT = {
   too_new: NEWER_FILE, unsupported_format: NEWER_FILE, unsupported_generator: NEWER_FILE,
   unknown_block: UNKNOWN_THING, unknown_item: UNKNOWN_THING,
   bad_json: 'Die Datei ist unvollständig oder beschädigt. Lass sie dir noch einmal schicken.',
+  gone: 'Diese Welt wurde auf diesem Gerät gelöscht. Hier wird nichts mehr gesichert. Lass dich von deiner Mitspielerin einladen, dann kommt sie zurück.',
   not_world_file: 'Das ist keine Glimmertal-Welt. Ihr Name endet auf „.glimmertal.world“.',
 };
 /** Code der Datenbank (db.js) hinter einem Fehler, auch wenn ihn der Weltspeicher weiterreicht, sonst null. */
@@ -218,7 +220,7 @@ export function createSession({ win, root, args = {} }) {
   function library() {
     if (!lib) {
       const opening = database().then((d) => createWorldLibrary({
-        db: d, applyDeltas, hashState, validate: (cp) => validateWorld(cp, { blocks, validatePlace }),
+        db: d, locks: navigator.locks ?? null, applyDeltas, hashState, validate: (cp) => validateWorld(cp, { blocks, validatePlace }),
       }));
       lib = opening;
       opening.catch(() => { if (lib === opening) lib = null; });

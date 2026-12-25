@@ -73,6 +73,7 @@ style('glimmer-lobby', `
 .glim-lobby[data-view="choice"][data-differ="1"] .glim-lobby-status i { background: #ff8a7a; }
 `);
 
+export const OPEN_ELSEWHERE = 'Diese Welt ist gerade in einem anderen Fenster offen. Spielt dort weiter oder schließt es, dann könnt ihr sie hier öffnen.';
 const PAUSE_TEXT = {
   closed: { host: 'Die Verbindung ist abgebrochen. Erstelle eine neue Einladung, um weiterzuspielen.', guest: 'Die Verbindung ist abgebrochen. Bitte um eine neue Einladung, um weiterzuspielen.' },
   transfer: 'Der Spielstand kam nicht vollständig an. Versucht es mit einer neuen Einladung noch einmal.',
@@ -88,6 +89,7 @@ const SILENT = {
 /** Verständlicher Text zu einem Grund aus sync.onPause. */
 export function describePause(info = {}, role = 'host') {
   if (info.message) return info.message;
+  if (info.code === 'open_elsewhere') return OPEN_ELSEWHERE;
   if (info.reason === 'closed' && info.silent) return SILENT[role] || SILENT.host;
   if (info.reason === 'version') {
     return info.update === 'self'
