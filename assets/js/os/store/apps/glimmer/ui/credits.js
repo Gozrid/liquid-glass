@@ -1,8 +1,9 @@
 // credits.js — Glimmertal: Abspann nach dem Finale. Eigentümer: Bedienung (U). Vertrag: technik.md 15.2 (Schritt abspann) und 15.5.
 //
 // Ein ruhiger Abspann im Pixelstil der Oberfläche: Titelbild, die Stationen der Reise (Kapitelnamen), beide Figuren, die zwölf
-// Bewohner und der Dank. Jede Seite bleibt CREDITS_PACE ms stehen, die letzte wartet auf „Weiter ins Tal“. Alle Bilder entstehen
-// aus Code (Pixelraster, ui/pixels.js pixelPath).
+// Bewohner und der Dank. Jede Seite bleibt CREDITS_PACE ms stehen, die letzte wartet auf „Weiter ins Tal“. Nach dem ersten
+// „Zurück“, „Weiter“ oder Pfeil und bei reduzierter Bewegung blättert er nicht mehr von selbst. Alle Bilder entstehen aus Code
+// (Pixelraster, ui/pixels.js pixelPath).
 //
 // mountCredits(root, { onAct?, onOpen?, onClose?, pace? }) → { play(data), offer(view, actorId, makeData) → boolean, close(), isOpen(),
 //                                                     page() → Seitenindex, dispose() }
@@ -27,7 +28,7 @@
 //   creditsSlides(data) → [{ key, kind, … }]          Seitenfolge
 //   figureArt(look) · stationArt(id) → { width, height, rows, palette }   artSvg(art, label) → SVG-Text
 
-import { h } from '../../../../../core/util.js';
+import { h, reducedMotion } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { panelKeys } from './hud.js';
 import { pixelPath } from './pixels.js';
@@ -243,8 +244,8 @@ style('glimmer-credits', `
 export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClose = () => {}, pace = CREDITS_PACE } = {}) {
   const stage = h('div.glim-credits-stage', { 'aria-live': 'polite' });
   const dots = h('div.glim-credits-dots', { 'aria-hidden': 'true' });
-  const prev = h('button', { type: 'button', dataset: { act: 'prev' }, onclick: () => go(index - 1) }, 'Zurück');
-  const next = h('button.main', { type: 'button', dataset: { act: 'next' }, onclick: () => (index >= slides.length - 1 ? finish() : go(index + 1)) }, 'Weiter');
+  const prev = h('button', { type: 'button', dataset: { act: 'prev' }, onclick: () => turn(index - 1) }, 'Zurück');
+  const next = h('button.main', { type: 'button', dataset: { act: 'next' }, onclick: () => (index >= slides.length - 1 ? finish() : turn(index + 1)) }, 'Weiter');
   const skip = h('button', { type: 'button', dataset: { act: 'skip' }, onclick: () => finish() }, 'Überspringen');
   const box = h('div.glim-board.glim-credits-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Abspann' },
     stage, dots, h('div.glim-credits-actions', {}, prev, next, skip));
@@ -256,6 +257,7 @@ export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClos
   let agree = null;
   let sent = false;
   let timer = 0;
+  let auto = false;                        // blättert von selbst, bis die Spielerin es selbst tut
   let release = null;
   let previousFocus = null;
   let offered = false;
@@ -287,13 +289,15 @@ export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClos
     skip.hidden = last;
     if (!box.contains(document.activeElement)) next.focus({ preventScroll: true });
     else if (document.activeElement.disabled || document.activeElement.hidden) next.focus({ preventScroll: true });
-    if (!last && pace > 0) timer = setTimeout(() => go(index + 1), pace);
+    if (!last && auto) timer = setTimeout(() => go(index + 1), pace);
   }
   function go(i) {
     if (!isOpen()) return;
     index = Math.max(0, Math.min(slides.length - 1, i));
     draw();
   }
+  /** Blättern durch die Spielerin: Ab jetzt bestimmt sie das Tempo. */
+  function turn(i) { auto = false; go(i); }
   function hide() {
     clearTimeout(timer);
     el.hidden = true;
@@ -320,14 +324,15 @@ export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClos
     sent = false;
     el.dataset.agree = String(Boolean(agree));
     index = 0;
+    auto = pace > 0 && !reducedMotion.matches;
     if (!isOpen()) { onOpen(); previousFocus = document.activeElement; }
     el.hidden = false;
     el.dataset.open = 'true';
     release?.();
     release = panelKeys(el, (event) => {
       if (event.key === 'Escape') { finish(); return true; }
-      if (event.key === 'ArrowRight') { if (index < slides.length - 1) go(index + 1); return true; }
-      if (event.key === 'ArrowLeft') { go(index - 1); return true; }
+      if (event.key === 'ArrowRight') { if (index < slides.length - 1) turn(index + 1); return true; }
+      if (event.key === 'ArrowLeft') { turn(index - 1); return true; }
       if (event.key !== 'Tab') return false;
       const focusable = [...box.querySelectorAll('button:not(:disabled):not([hidden])')];
       const current = document.activeElement;
