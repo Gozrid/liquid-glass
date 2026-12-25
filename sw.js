@@ -119,12 +119,16 @@ self.addEventListener('activate', (e) => {
 // ---------- Aktualität ----------
 let checking = null;
 let turning = null;
-let due = true;                // nach jedem Seitenaufruf ein Versuch, umzuziehen
+let due = true;                // Umzug noch zu versuchen. Fehlt der Platz, erst wieder mit dem nächsten Start des Workers
+let last = 0;                  // Zeitpunkt der letzten Anfrage
 const checked = new Map();     // Adresse → Zeitpunkt der letzten Prüfung
 const before = new Map();      // Fenster und Worker, die mit dem alten Bestand begannen: Kennung → solange ein Fenster noch entsteht, der Zeitpunkt, sonst 0
 /** Suche, Tausch und Umzug laufen nie gleichzeitig, auch nicht in zwei Workern, die sich gerade ablösen. */
 const alone = (fn, opts = {}) => navigator.locks.request('fableos-bestand', opts, fn);
 const everyone = async () => (await self.clients.matchAll({ type: 'all', includeUncontrolled: true })).map((c) => c.id);
+
+/** Wartet, bis eine Sekunde lang nichts geladen wurde: Viele Änderungen am Cache lassen in Chromium sonst einzelne Module scheitern. */
+const calm = async () => { while (Date.now() - last < 1000) await new Promise((ok) => { setTimeout(ok, 200); }); };
 
 /** Das fertig geladene Update (Cache mit Marke) oder null. */
 async function prepared() {
@@ -163,15 +167,15 @@ async function moveIn() {
   const mains = new Set(fresh.filter((url) => isApp(url) && url === mainOf(url)));
   // Wurde eine App seit der Suche entfernt, kommt sie nicht über das Update zurück
   const removed = async (url) => isApp(url) && mains.has(mainOf(url)) && !(await apps.keys(mainOf(url))).length;
-  const todo = [];
-  for (const url of fresh) {
-    if (await removed(url)) continue;
-    const old = await stock(url);
-    if (!old || !same(await body(old), await body(await next.match(url)))) todo.push(url);
+  // Erst alles Alte löschen, damit der Platz auch bei vollem Speicher reicht. Hauptdateien bleiben: An ihnen hängt, was installiert ist.
+  // Auch schon Umgezogenes geht noch einmal: Chromium rechnet die Belegung eines Caches nur neu, wenn sich darin etwas ändert.
+  const parts = fresh.filter((url) => !mains.has(url));
+  for (const url of [...turn.gone, ...parts]) {
+    await calm();
+    await (await stockOf(url)).delete(url);
   }
-  // Erst das Alte löschen, damit der Platz auch bei vollem Speicher reicht. Hauptdateien bleiben: An ihnen hängt, was installiert ist.
-  for (const url of [...turn.gone, ...todo.filter((u) => !mains.has(u))]) await (await stockOf(url)).delete(url);
-  for (const url of [...todo.filter((u) => mains.has(u)), ...todo.filter((u) => !mains.has(u))]) {
+  for (const url of [...mains, ...parts]) {
+    await calm();
     if (!(await removed(url))) await (await stockOf(url)).put(url, await next.match(url));
   }
   await caches.delete(NEXT);
@@ -246,9 +250,9 @@ async function revalidate(key, turn) {
   if (checking || Date.now() - (checked.get(key) || 0) < 60000) return;
   checked.set(key, Date.now());
   try {
-    const cached = await stock(key, turn);
     const res = await fetch(key, { cache: 'no-cache' });
-    if (!cached || !res.ok) return;
+    const cached = res.ok && await stock(key, turn);      // erst jetzt: Ohne Netz bliebe die Antwort ungelesen (siehe body)
+    if (!cached) return;
     const now = await body(res);
     if (same(now, await body(cached))) return;
     const waiting = await (await prepared())?.match(key);
@@ -268,7 +272,7 @@ async function sideOf(e) {
   const born = e.resultingClientId;      // das neue Fenster, der neue Rahmen oder Worker hinter dieser Anfrage
   // Ein eingebetteter Rahmen ist kein Neustart: Er darf einer laufenden App nicht die Dateien wechseln.
   const top = nav && e.request.destination !== 'iframe';
-  if (top) { due = true; await turnOver(); }
+  if (top) await turnOver();
   if (!nav && before.has(e.clientId)) before.set(e.clientId, 0);
   if (born) before.set(born, top ? Date.now() : 0);
   let turn = await turned();
@@ -276,7 +280,7 @@ async function sideOf(e) {
   if (turn && born) before.delete(born);
   if (turn && !nav && due) {
     due = false;
-    e.waitUntil(alone(moveIn).catch((err) => console.warn('Das Update zieht später um.', err)));
+    e.waitUntil(alone(moveIn).then(() => { due = true; }).catch((err) => console.warn('Das Update zieht später um.', err)));
   }
   return turn;
 }
@@ -284,6 +288,7 @@ async function sideOf(e) {
 async function respond(e) {
   const key = keyOf(e.request.url);
   const nav = e.request.mode === 'navigate';
+  last = Date.now();
   const turn = await sideOf(e);
   if (nav && e.request.destination !== 'iframe' && !checking && await stock(OPEN)) e.waitUntil(lookout());
   if (LOCAL) {

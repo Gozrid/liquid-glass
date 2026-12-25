@@ -128,7 +128,7 @@ export async function tausch({ old, next, check, shot }) {
         await cdp.detach();
       };
       /** Wartet, bis das getauschte Update in die festen Caches umgezogen ist. */
-      const settled = async (ms = 15000) => { for (let i = 0; i < ms / 100 && (await stock()).wartet; i += 1) await sleep(100); return stock(); };
+      const settled = async (ms = 15000) => { for (let i = 0; i < ms / 100 && await page.evaluate(() => caches.has('fableos-next')); i += 1) await sleep(100); return stock(); };
       return { ...c, start, load, stock, search, rest, settled };
     };
     const equal = (a, b) => { const x = Object.entries(a.files), n = Object.keys(b.files).length; return x.length === n && x.every(([k, v]) => b.files[k] === v); };
@@ -315,7 +315,20 @@ async function mix({ visit, next, set, base, check }) {
         return ok && got.files > 100 && got.seen.length === 1 && got.probe?.every((n) => String(n) === got.seen[0]) ? Number(got.seen[0]) : (console.log(J({ ok, ...got }), v.logs.slice(-3)), null);
       } catch (err) { console.log(err.message.split('\n')[0]); return null; }
     };
-    v.boot = async () => { await v.page.goto(`${base}/os.html?auto=1`).catch(() => {}); return v.runs(); };
+    // Chromium bricht bei schnellen Neustarts selten einzelne Modulanfragen ab (ERR_ABORTED), auch mit dem Worker aus 1.0
+    // (4 von 450 Starts). Nur dann zählt ein zweiter Versuch, und er steht in den Messwerten. Eine Mischung bricht nichts ab.
+    const aborted = [];
+    v.page.on('requestfailed', (q) => { if (q.failure()?.errorText === 'net::ERR_ABORTED' && q.url().endsWith('.js')) aborted.push(q.url()); });
+    v.boot = async () => {
+      for (let again = false; ; again = true) {
+        await v.page.goto('about:blank').catch(() => {});
+        aborted.length = 0;
+        await v.page.goto(`${base}/os.html?auto=1`).catch(() => {});
+        const got = await v.runs();
+        if (got !== null || again || !aborted.length) return got;
+        out.abgebrocheneStarts = (out.abgebrocheneStarts || 0) + 1;
+      }
+    };
     // Die Prüfdateien gehören zum Bestand wie jedes andere Modul
     await v.page.evaluate(async (list) => { const c = await caches.open('fableos-apps'); for (const [url, text] of list) await c.put(url, new Response(text, { headers: { 'content-type': 'text/javascript' } })); },
       Object.entries(PROBE).map(([url, text]) => [url, text(1)]));
@@ -333,10 +346,12 @@ async function mix({ visit, next, set, base, check }) {
   check.check('Speicher ganz voll, die Marke passt nicht mehr: Zweimal startet ohne Netz vollständig die alte Fassung', found.ergebnis === 'update' && J(out.keineMarke) === '[1,1]', J(out.keineMarke));
   await v.room(50e3);
   out.voll = [await v.boot(), await v.boot()];
-  await v.settled();
+  // Gelöschtes gibt der Browser verzögert frei. Reicht der Platz nicht, versucht es der Worker nach seinem nächsten Start wieder.
+  for (let i = 0; i < 4 && (await v.settled(8000)).wartet; i += 1) { await Promise.race([v.rest(), sleep(3000)]); out.voll.push(await v.boot()); }
+  await sleep(500);
   out.vollBestand = await v.versions();
-  check.check('50 KB frei beim Tausch: Zweimal startet ohne Netz vollständig die neue Fassung', J(out.voll) === '[2,2]', J(out.voll));
-  check.check('der Umzug schafft sich den Platz selbst, danach liegt nur die neue Fassung da', only(out.vollBestand, 2), J(out.vollBestand));
+  check.check('50 KB frei beim Tausch: Jedes Mal startet ohne Netz vollständig die neue Fassung', out.voll.length >= 2 && out.voll.every((x) => x === 2), J(out.voll));
+  check.check('der Umzug schafft sich den Platz selbst, spätestens nach einigen Neustarts liegt nur die neue Fassung da', only(out.vollBestand, 2), J([out.voll.length, out.vollBestand]));
   await v.room(null);
 
   // ---------- Umzug abgerissen, dazu ohne Platz ----------
@@ -374,7 +389,7 @@ async function mix({ visit, next, set, base, check }) {
   v = await visitor();
   out.beendet = [];
   let at = 1;
-  for (const ms of [10, 40, 80, 150, 300, 600, 1000]) {
+  for (const ms of [10, 80, 300, 1200, 1600, 2000, 2500]) {
     at = at % 9 + 1;
     set({ v: at, fest: true });
     await v.start();
