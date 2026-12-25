@@ -56,15 +56,15 @@ async function section(name, fn) {
 }
 /** Leitung mit Laufzeit (ms), Schwankung und Verlust in Senderichtung dieses Geräts. Geordnetes bleibt geordnet und geht nie verloren. */
 const line = (p, lat, jit = 0, loss = 0) => ses(p, (s, [lat, jit, loss]) => {
-  const peer = s.net.peer, send = peer.send;
+  const peer = s.net.peer, send = peer.__send ??= peer.send, queue = [];
   let last = 0;
-  window.__verloren = 0;
   peer.send = (channel, message) => {
-    if (channel === 'fast' && Math.random() < loss) { window.__verloren += 1; return true; }
+    if (channel === 'fast' && Math.random() < loss) return true;
     const now = performance.now();
     let at = now + lat + Math.random() * jit;
-    if (channel !== 'fast') { at = Math.max(at, last); last = at; }
-    setTimeout(() => { if (s.net?.peer === peer) send.call(peer, channel, message); }, at - now);
+    // Zeitgeber runden: Nur die Schlange hält die Reihenfolge, wenn zwei Meldungen fast zugleich fällig sind
+    if (channel !== 'fast') { at = Math.max(at, last); last = at; queue.push([channel, message]); }
+    setTimeout(() => { const [c, m] = channel === 'fast' ? [channel, message] : queue.shift(); if (s.net?.peer === peer) send.call(peer, c, m); }, at - now);
     return true;
   };
 }, [lat, jit, loss]);
@@ -200,7 +200,7 @@ await section('leitung', async () => {
   }
   // Sichern im Lauf: Die Uhr der Gastgeberin steht kurz
   let g;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 12; i++) {
     await go(B, i % 2 ? NORTH : SOUTH, 0, 1);
     await watch(B);
     await sleep(700);
