@@ -647,6 +647,8 @@ export function panelKeys(el, onKey) {
     if (!panels.length) window.removeEventListener('keydown', panelKey, true);
   };
 }
+/** Gehören die Tasten gerade dieser Fläche? Falsch, solange eine andere darüber offen ist. */
+export const keysAt = (el) => panels.at(-1)?.el === el;
 /** Pfeiltasten: Fokus zum nächsten Bedienelement in dieser Richtung (nach Lage auf dem Bildschirm). */
 export function arrowFocus(box, key) {
   const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];

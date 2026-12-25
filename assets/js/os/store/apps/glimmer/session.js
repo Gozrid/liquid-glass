@@ -649,6 +649,7 @@ export function createSession({ win, root, args = {} }) {
         onGap: () => { if (n === net && n.play && state === 'playing') pause('gap'); },
         onMenu: () => { if (n === net && state === 'playing') gameMenu(); },
         blocked: () => !!closeGameMenu,
+        onScene: () => { if (n === net) closeGameMenu?.(); },       // eine Szene beginnt für beide: das Menü geht zu wie jede Tafel
         onDelta: (delta) => journal(n, delta),
       });
     } else n.play.resync();
@@ -745,6 +746,7 @@ export function createSession({ win, root, args = {} }) {
   /**
    * Esc in der Partie: kleines Menü über der weiterlaufenden Welt. focus: Kennung des Knopfs, der den Fokus erhält.
    * Ist es schon offen, schließt der Aufruf es. Solange es offen ist, ruht die Bedienung der Partie (blocked).
+   * Beginnt eine Szene, geht es zu (onScene). Über einer laufenden Szene geöffnet, behält es Tasten und Fokus, bis es zugeht.
    */
   function gameMenu(focus = null) {
     if (closeGameMenu) { closeGameMenu(); return; }
@@ -757,7 +759,14 @@ export function createSession({ win, root, args = {} }) {
       off?.();
       if (leave === closeMenu) leave = null;
       if (closeGameMenu === closeMenu) closeGameMenu = null;
-      if (held) (before?.isConnected && stage.contains(before) ? before : stage.querySelector('.glim-play canvas'))?.focus({ preventScroll: true });
+      if (!held) return;
+      // Was vorher den Fokus hatte, kann inzwischen verborgen sein: dann die laufende Szene (steht eine Entscheidung da, die erste Antwort), sonst die Spielfläche
+      const scene = stage.querySelector('.glim-scene[data-open="true"]');
+      for (const el of [before === scene ? null : before, scene?.querySelector('[data-answer]'), scene, stage.querySelector('.glim-play canvas')]) {
+        if (!el || !stage.contains(el)) continue;
+        el.focus({ preventScroll: true });
+        if (document.activeElement === el) return;
+      }
     };
     const onKey = (e) => {
       if (e.key === 'Escape') {

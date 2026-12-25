@@ -1,14 +1,17 @@
 // k04-partie.mjs — Glimmertal, Korrekturen B11, B2, B20 und B5 in einer echten Partie zu zweit (Computer und Tablet).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8104 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k04-partie.mjs [b2] [gegenprobe] [b20] [b5]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8104 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k04-partie.mjs [b2] [gegenprobe] [b20] [b5] [szene]
 //
 // Ohne Angabe laufen alle Teile. „gegenprobe“ spielt B2 noch einmal ohne Angleichen (k04-hilfen.mjs) und zeigt die verlorenen Klicks.
 // B2 misst wie das Review vom 22.12.2026 (bedienung/skripte/05-karte.mjs und 08-tafeln.mjs): je 20 Klicks mit 40, 80, 150 und 250 ms.
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, PLAN, WHERE, assertServer, closeAll, devApp, launch, openContext, runDir, sleep, tally } from '../lib.mjs';
+import { BASE, PLAN, WHERE, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, newWorld, stateIs, until, way } from './1i-licht-mess.mjs';
 import { withoutPatch } from './k04-hilfen.mjs';
+import * as H from './szene-hilfen.mjs';
+import { sceneWorld } from '../szenen/welt.mjs';
+import { PROBE } from '../szenen/probe.js';
 
 await assertServer();
 const want = process.argv.slice(2);
@@ -44,9 +47,9 @@ async function match(world = null, old = false) {
   if (replaced !== old) throw new Error(`Angleichen ${replaced ? 'fehlt' : 'ist an'}, erwartet war das Gegenteil`);
   return [A, B];
 }
-async function part(name, args, fn) {
+async function part(name, args, fn, open = match) {
   let pair = [];
-  try { pair = await match(...args); await fn(...pair); } catch (err) {
+  try { pair = await open(...args); await fn(...pair); } catch (err) {
     t.check(`${name}: Durchlauf ohne Abbruch`, false, err.stack);
     for (const [i, p] of pair.entries()) await shot(p, `abbruch-${'ab'[i]}`).catch(() => {});
   }
@@ -268,6 +271,112 @@ if (on('b20') || on('b5')) await part('B20 und B5', [], async (A, B) => {
   await sleep(200);
   t.check('B5 · Tablet: „Weiter“ schließt, beide spielen', !(await menuOpen(B)) && await stateIs(A, 'playing', 1000) && await stateIs(B, 'playing', 1000));
 });
+
+// ---------- B5 und B20 mit Szenen ----------
+/** Wo der Fokus liegt: menu:<Knopf>, szene, szene:<Knopf>, spiel oder das Element. */
+const focusAt = (p) => p.page.evaluate((w) => {
+  const e = document.activeElement, id = e?.dataset?.act ?? e?.dataset?.answer ?? e?.tagName, root = document.querySelector(w);
+  if (root.querySelector('.glim-over')?.contains(e)) return `menu:${id}`;
+  const scene = root.querySelector('.glim-scene');
+  return e === scene ? 'szene' : scene?.contains(e) ? `szene:${id}` : e?.matches?.('.glim-play canvas') ? 'spiel' : String(id);
+}, WIN);
+const filmOf = (p) => H.film(p).then(({ live, main }) => ({ id: live?.id, beat: live?.beat, full: live?.full, mine: live?.mine, skip: main?.skip ?? [], next: main?.next ?? [] }));
+const actorOf = (p) => dbg(p, (d) => d.actorId);
+async function scenePair() {
+  const { allScenes } = await import(mod('glimmer/scene/list.js'));
+  const scenes = allScenes([...PROBE]), pair = [await H.profile(browser, 'A', 'computer', [...PROBE]), await H.profile(browser, 'B', 'computer', [...PROBE])];
+  const world = sceneWorld(scenes.find((s) => s.id === 'probe.alles'), { scenes });
+  world.records.sceneSeen = { ...world.records.sceneSeen, 'probe.alles': { day: 3, how: 'alt' }, 'probe.kurz': { day: 3, how: 'alt' } };
+  await H.play(...pair, world);
+  await H.until(pair[0], (d) => d.film().known, null, 15000);
+  return pair;
+}
+if (on('szene')) await part('Szenen', [], async (A, B) => {
+  const pair = [A, B];
+  const start = async (id) => { await dbg(A, (d, id) => d.startScene(id), id); if (!(await H.both(pair, (p) => H.plays(p, id))).every(Boolean)) throw new Error(`${id} beginnt nicht`); };
+  const beat = async (b) => { if (!(await H.both(pair, (p) => until(p, (d, b) => { const l = d.film().live; return l?.phase === 'spielt' && l.beat === b && l.t > 0.3; }, b, 30000))).every(Boolean)) throw new Error(`Abschnitt ${b} fehlt`); };
+  const end = async () => { for (const p of pair) if (!(await filmOf(p)).skip.includes(await actorOf(p))) await key(p, 'KeyX'); return (await H.both(pair, (p) => H.over(p))).every(Boolean); };
+  const openMenu = async (p) => { await key(p, 'Escape'); if (!(await menuOpen(p))) throw new Error('Menü geht nicht auf'); await sleep(250); };
+  const walks = async (p) => {
+    const from = (await dbg(p, (d) => d.me())).pos;
+    for (const code of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) { await p.page.keyboard.down(code); await sleep(500); await p.page.keyboard.up(code); const to = (await dbg(p, (d) => d.me())).pos; if (Math.hypot(to[0] - from[0], to[2] - from[2]) > 0.2) return true; }
+    return false;
+  };
+
+  // Vergleich: dieselbe Szene ohne Menü
+  await H.both(pair, (p) => p.page.locator(`${WIN} .glim-play canvas`).first().focus());
+  await start('probe.fern');
+  const plain = await H.both(pair, focusAt);
+  await beat(1);
+  t.check('Szene ohne Menü: Der Fokus liegt auf der Szene', plain.every((f) => f === 'szene') && await end(), J(plain));
+
+  for (const mode of ['Fenster', 'Vollbild']) for (const [p, o, who] of [[A, B, 'Gastgeberin'], [B, A, 'Gast']]) {
+    const tag = `B5 · ${mode} · ${who}`;
+    if (mode === 'Vollbild') {
+      await openMenu(p);
+      await p.page.click(`${WIN} ${MENU} [data-act="fullscreen"]`);
+      await p.page.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 5000 });
+      await sleep(500);
+    }
+    // Menü offen, dann beginnt die Szene. Im Vollbild ist es über die Lautstärke neu entstanden, der Fokus steht auf diesem Knopf.
+    await openMenu(p);
+    if (mode === 'Vollbild') await p.page.click(`${WIN} ${MENU} [data-act="sound"]`);
+    const was = await focusAt(p), loud = await dbg(p, (d) => d.audio().sounds.volume);
+    await start('probe.fern');
+    const now = await focusAt(p);
+    t.check(`${tag}: Beginnt eine Szene, geht das offene Menü zu, der Fokus liegt wie ohne Menü auf der Szene`, was === (mode === 'Vollbild' ? 'menu:sound' : 'menu:resume') && !(await menuOpen(p)) && now === 'szene' && await focusAt(o) === 'szene', J([was, now]));
+    await beat(1);
+    if (mode === 'Fenster') await shot(p, `szene-nach-menue-${p.tag.toLowerCase()}`);
+    await p.page.keyboard.press('Space');
+    const next = await until(p, (d) => { const l = d.film().live; return l?.full || l?.mine; }, null, 2000);
+    await key(p, 'Tab');
+    const tabbed = await focusAt(p);
+    await key(p, 'KeyX');
+    const skipped = (await filmOf(p)).skip, me = await actorOf(p);
+    t.check(`${tag}: Leertaste, Tab und X gelten der sichtbaren Szene`, !!next && tabbed.startsWith('szene:') && skipped.length === 1 && skipped[0] === me && await dbg(p, (d) => d.audio().sounds.volume) === loud, J({ next, tabbed, skipped }));
+    await key(p, 'KeyX');                                       // „Doch ansehen“
+
+    // Menü über der laufenden Szene
+    const before = await filmOf(p);
+    await openMenu(p);
+    const first = await focusAt(p);
+    const away = await tabs(p, MENU);
+    for (const code of ['KeyX', 'Digit1', 'ArrowDown', 'ArrowUp', 'KeyW', 'KeyE']) await key(p, code);
+    const held = await focusAt(p);
+    t.check(`${tag}: Über der laufenden Szene geöffnet, behält das Menü Tasten und Fokus`, first === 'menu:resume' && !away && held.startsWith('menu:') && await menuOpen(p) && J(await filmOf(p)) === J(before), J({ first, away, held, before, jetzt: await filmOf(p) }));
+    if (mode === 'Fenster') await shot(p, `menue-ueber-szene-${p.tag.toLowerCase()}`);
+    await p.page.locator(`${WIN} ${MENU} [data-act="resume"]`).focus();
+    await key(p, 'Space');
+    const back = await focusAt(p), same = J(await filmOf(p)) === J(before);
+    await key(p, 'KeyX');
+    t.check(`${tag}: Die Leertaste auf „Weiter“ schließt nur das Menü, danach ist die Szene wieder bedienbar`, !(await menuOpen(p)) && back.startsWith('szene') && same && (await filmOf(p)).skip.includes(me), J({ back, same }));
+
+    // Die Szene endet, während das Menü darüber offen ist
+    await openMenu(p);
+    await key(o, 'KeyX');
+    const gone = (await H.both(pair, (q) => H.over(q))).every(Boolean), kept = await focusAt(p), stays = await menuOpen(p);
+    await key(p, 'Escape');
+    const last = await focusAt(p);
+    t.check(`${tag}: Endet die Szene hinter dem Menü, bleibt es offen, danach liegt der Fokus auf der Spielfläche und die Figur läuft`, gone && stays && kept === 'menu:resume' && !(await menuOpen(p)) && last === 'spiel' && await walks(p), J({ gone, stays, kept, last }));
+    if (mode === 'Vollbild') t.check(`${tag}: Das Vollbild blieb dabei an`, await p.page.evaluate(() => !!document.fullscreenElement));
+  }
+
+  // Eine Entscheidung erscheint, während beide das Menü offen haben
+  await start('probe.alles');
+  const list = (await H.film(A)).live.beats, at = list.findIndex((b) => b.choice);
+  for (let b = 0; b < at; b++) if (list[b].stop && !list[b].off) { await beat(b); await H.both(pair, (p) => H.agree(p, b)); }
+  await H.both(pair, (p) => until(p, (d, b) => d.film().live?.beat === b, at, 30000));
+  const early = await H.both(pair, async (p) => { await p.page.keyboard.press('Escape'); return { menu: await menuOpen(p), choice: await p.page.locator(`${WIN} .glim-scene [data-answer]`).count() }; });
+  const shown = await H.both(pair, (p) => p.page.waitForFunction((w) => document.querySelectorAll(`${w} .glim-scene [data-answer]`).length === 2, WIN, { timeout: 15000 }).then(() => true, () => false));
+  await sleep(500);
+  const focus = await H.both(pair, focusAt);
+  await H.both(pair, (p) => key(p, 'Space'));
+  const back = await H.both(pair, focusAt), votes = await dbg(A, (d) => d.records().story.altwald?.votes?.riddle ?? {});
+  t.check('B5 · Erscheint eine Entscheidung hinter dem Menü, bleibt der Fokus im Menü, auf beiden Seiten', early.every((e) => e.menu && e.choice === 0) && shown.every(Boolean) && focus.every((f) => f === 'menu:resume'), J({ early, shown, focus }));
+  t.check('B5 · Die Leertaste schließt das Menü, ohne zu antworten, danach steht der Fokus auf der ersten Antwort', !(await menuOpen(A)) && !(await menuOpen(B)) && !Object.keys(votes).length && back.every((f) => f === 'szene:verbinden'), J({ votes, back }));
+  await H.both(pair, (p) => key(p, 'Space'));
+  t.check('B5 · Danach lässt sich die Entscheidung mit der Leertaste treffen', !!await until(B, (d) => d.records().story.altwald?.done?.includes('waechter'), null, 8000));
+}, scenePair);
 
 const failed = t.done(logs);
 if (measured.length) fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${JSON.stringify({ browser: browser.version(), node: process.version, klicks: measured }, null, 1)}\n`);

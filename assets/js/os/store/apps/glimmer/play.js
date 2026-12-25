@@ -3,7 +3,7 @@
 // verarbeitet die Nachrichten der Gegenstelle. Die Gastgeberin (role 'host') rechnet die Simulation im festen Schritt und
 // verschickt Stände. Das Gastgerät sendet Eingaben und spielt Bestätigtes ein.
 //
-// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, blocked, solo }) → {
+// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, blocked, onScene, solo }) → {
 //   receive(channel, message) → boolean     Nachrichten action, delta, result, move, pose
 //   setRunning(boolean, { keep? })          Uhr und Eingabe anhalten bzw. fortsetzen (Pause bei Verbindungsverlust). keep: Musik spielt weiter
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
@@ -180,7 +180,7 @@ function personInSight(people, eye, dir, limit) {
   return first;
 }
 
-export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, blocked = () => false, solo = false }) {
+export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, blocked = () => false, onScene = () => {}, solo = false }) {
   const host = role === 'host';
   const blocks = blockTable();
   const defOf = (blockId) => blocks.list[blocks.index[blockId]] || null;
@@ -1050,7 +1050,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         const mine = figureOf(id, { actors: figuresNow(), actorId });
         return GUARDIANS[id] ? { guardian: GUARDIANS[id] } : { look: mine ? rec.look[mine] : personDef(id)?.look };
       },
-      onBegin() { closeViews(); if (hud.summaryOpen()) { cardAfter = cardShown; hud.showSummary(null); } calm(); offInput?.release(); if (ownThread()) request('thread.release', {}); },
+      onBegin() { onScene(); closeViews(); if (hud.summaryOpen()) { cardAfter = cardShown; hud.showSummary(null); } calm(); offInput?.release(); if (ownThread()) request('thread.release', {}); },
       onEnd() { hudKey.scene = ''; stepClock = 0; lastOwn = null; sceneCheck = 0; if (cardAfter) showMorning(cardAfter); },
       notify: (text) => hud.setStatus(text),
     },

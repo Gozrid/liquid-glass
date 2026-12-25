@@ -112,10 +112,10 @@ Drei Teile mit eigenen Profilen laufen gleichzeitig: Menüs und System, Partie z
 
 ```sh
 node plan/glimmertal/tests/browser/k04-tafeln.mjs                                                              # ein Profil, gut eine Minute
-python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k04-partie.mjs [b2] [gegenprobe] [b20] [b5]   # zwei Profile
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k04-partie.mjs [b2] [gegenprobe] [b20] [b5] [szene]   # zwei Profile
 ```
 
-Beide drücken Knöpfe, während die Tafel neu zeichnet. Die Gegenprobe ersetzt `ui/patch.js` durch einen Neubau wie vor der Korrektur und muss Klicks verlieren.
+Beide drücken Knöpfe, während die Tafel neu zeichnet. Die Gegenprobe ersetzt `ui/patch.js` durch einen Neubau wie vor der Korrektur und muss Klicks verlieren. „szene“ öffnet das Menü vor und während einer Szene, auf beiden Seiten, im Fenster und im Vollbild.
 
 ## Ton nach Unterbrechungen (D1)
 

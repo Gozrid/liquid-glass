@@ -16,7 +16,7 @@
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
-import { arrowFocus, panelKeys } from './hud.js';
+import { arrowFocus, keysAt, panelKeys } from './hud.js';
 import { portrait } from './village.js';
 
 style('glimmer-scene', `
@@ -233,7 +233,7 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
         choice.dataset.many = String((c?.options.length ?? 0) > 2);
         choice.replaceChildren(...(c ? [...c.options.map((o) => h('button', { type: 'button', dataset: { answer: o.id, mine: String(!!o.mine) } }, o.label,
           o.mine || o.theirs ? h('small', o.mine && o.theirs ? 'Eure gemeinsame Wahl' : o.mine ? 'Deine Wahl' : `Wahl von ${view.other || 'der anderen'}`) : null)), h('p', { role: 'status' }, c.note || '')] : []));
-        if (focus) choice.querySelector(`[data-answer="${focus}"]`)?.focus({ preventScroll: true });
+        if (focus && keysAt(el)) choice.querySelector(`[data-answer="${focus}"]`)?.focus({ preventScroll: true });
       }
       const other = view.other || 'die andere';
       next.hidden = view.next !== 'weiter';
