@@ -186,10 +186,17 @@ export function mountScene(root, { onNext = () => {}, onSkip = () => {}, onChoos
     if (!release) return;
     release();
     release = null;
+    // Vor dem Verbergen fragen, danach liegt der Fokus schon auf der Seite. Dort liegt er auch, wenn der gedrückte Knopf verschwand
+    const held = document.activeElement === document.body || el.contains(document.activeElement);
     el.hidden = true;
     el.dataset.open = 'false';
     root.classList.remove('glim-in-scene');
-    if (el.contains(document.activeElement)) (before?.isConnected ? before : root).focus?.({ preventScroll: true });
+    // Was vorher den Fokus hatte, kann inzwischen weg oder verborgen sein: dann die Spielfläche
+    if (held) for (const to of [before, root.querySelector('canvas')]) {
+      if (!to?.isConnected || to === document.body) continue;
+      to.focus({ preventScroll: true });
+      if (document.activeElement === to) break;
+    }
     before = null;
     choiceKey = '';
     Object.assign(seen, { text: null, shown: -1, face: null, title: '' });      // null: Beginnt die nächste Szene mit Erzählung, geht das alte Porträt weg

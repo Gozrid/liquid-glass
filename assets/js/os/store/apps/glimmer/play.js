@@ -435,7 +435,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (e.type === 'hold' || e.hold) { gift = 'freiform'; formActive = false; formStart = null; setSuggest(false); journal.close(); }
     else refreshJournal();
   }
-  const credits = mountCredits(el, { onAct: (kind, payload) => request(kind, payload) });
+  const credits = mountCredits(el, { onAct: (kind, payload) => request(kind, payload), onOpen: () => onScene() });
   const creditsFor = () => creditsData({
     view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }), chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur,
     names: Object.fromEntries(Object.keys(rec.look).map((id) => [id, nameOf(rec.look[id])])),   // 7N: Namen aus dem bestätigten Datensatz
