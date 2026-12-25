@@ -64,7 +64,7 @@ test('7K · KIND_SOUND: jede Art aus combatRules und reviveRules, Klänge angeh�
 
 test('7K · play.js: Regeln, System der Gastgeberin, gespiegelte Sammlungen, Konfiguration', () => {
   assert.match(PLAY, /\.\.\.combatRules, \.\.\.reviveRules/);
-  assert.match(PLAY, /systems: host \? \[contentSystem, daySystem, createCreatureSystem\(\), farmSystem, tradeSystem[,\]]/);
+  assert.match(PLAY, /systems: host \? \[contentSystem, daySystem, createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, tradeSystem[,\]]/);
   assert.match(PLAY, /const COMBAT_RECORDS = \['creature', 'fight'\]/);
   assert.match(PLAY, /\.\.\.COMBAT_RECORDS[,\]]/);
   assert.match(PLAY, /creatures: creatureConfig\(\{ places, anchors \}\)/);
@@ -453,7 +453,7 @@ test('7M · play.js: Sammlungen, Regeln, Systeme (mit Wesen), Tagebuch mit Karte
   const mirrored = PLAY.match(/const MIRRORED = \[([\s\S]*?)\];/)[1];
   assert.match(mirrored, /'mapSeen', 'mapMark'/);
   assert.match(PLAY, /\.\.\.mapRules/);
-  assert.match(PLAY, /systems: host \? \[contentSystem, daySystem, createCreatureSystem\(\), farmSystem, tradeSystem, createMapSystem\(\{ places \}\), friendshipSystem\]/);
+  assert.match(PLAY, /systems: host \? \[contentSystem, daySystem, createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, tradeSystem, createMapSystem\(\{ places \}\), friendshipSystem\]/);
   assert.match(PLAY, /const valley = createValleyMap\(\{ world, blocks, places \}\);/);
   assert.match(PLAY, /map: valley,/);
   assert.match(PLAY, /valley\.changed\(delta\.blocks\)/);

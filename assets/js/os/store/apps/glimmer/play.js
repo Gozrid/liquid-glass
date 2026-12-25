@@ -54,7 +54,7 @@ import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRule
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
-import { withStory, chapterView, storyView, travelUse } from './sim/story.js';
+import { withStory, chapterView, storyMarks, storyView, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
@@ -215,7 +215,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   };
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [contentSystem, daySystem, createCreatureSystem(), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
+    systems: host ? [contentSystem, daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);

@@ -399,3 +399,83 @@ test('W11: Schlafen im Bett zeichnet dieselben Teile wie vor der Korrektur', () 
   }
   assert.equal(hash.digest('hex').slice(0, 16), '069227e3dbd9c60e');
 });
+
+// ---------- W10 · Ruhe am Ziel eines Kapitels ----------
+const K = await import('../browser/pages/7k-fixture.mjs');
+const { storyMarks, CALM_FIGHT, CALM_RADIUS } = await import(mod('glimmer/sim/story.js'));
+const { COMBAT, CREATURES } = await import(mod('glimmer/content/creatures.js'));
+const flatly = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+
+/** Stand am Schritt stepId eines Kapitels, alle Kapitel davor erledigt. */
+function chapterState(chapterId, stepId, hour) {
+  const state = K.sceneState({ hour }), chapter = C.STORY_CHAPTERS[chapterId];
+  const at = chapter.steps.findIndex((s) => s.id === stepId);
+  state.records.story[chapterId] = { step: stepId, done: chapter.steps.slice(0, at).map((s) => s.id) };
+  for (let prev = C.STORY_CHAPTERS[chapter.requires]; prev; prev = C.STORY_CHAPTERS[prev.requires]) {
+    state.records.story[prev.id] = { step: prev.steps.at(-1).id, done: prev.steps.slice(0, -1).map((s) => s.id) };
+  }
+  return state;
+}
+/** Beide Figuren stehen 60 s in dist Blöcken Abstand zur Marke, ein Wesen der Gegend dicht dabei. → Berührungen, kleinster Abstand eines neuen Wesens */
+function vigil(state, mark, dist, kind, calm) {
+  const { world: w, anchor } = K.scene(state, { host: false });
+  const circles = storyMarks(C.STORY_CHAPTERS, state.records, anchor), spots = [];
+  // im Licht von Leuchtmoos und Laternen vergeht jedes Wesen: der Platz neben der Figur muss dunkel sein
+  const dark = (p) => w.lightAt(Math.floor(p[0] + 1.5), Math.floor(p[1] + 0.5), Math.floor(p[2])).local < COMBAT.LIGHT_SAFE;
+  for (let i = 0; i < 48 && spots.length < 2; i++) {
+    const a = i * Math.PI / 24, p = K.standOn(w, mark[0] + 0.5 + Math.cos(a) * dist, mark[2] + 0.5 + Math.sin(a) * dist, mark[1] + 4);
+    // daneben heißt: auch nicht im Kreis der zweiten Station
+    if (p && Math.abs(p[1] - mark[1]) <= 3 && (dist <= CALM_RADIUS || circles.every((c) => flatly(p, c.pos) > c.radius + 0.5)) && (!dist || dark(p)) && !spots.some((q) => flatly(p, q) < 0.9)) spots.push(p);
+    if (!dist) spots.push([mark[0] + 1.5, mark[1], mark[2] + 0.5]);
+  }
+  K.bySlot(state).forEach((a, i) => { a.pos = spots[i]; });
+  const def = CREATURES.find((c) => c.id === kind), t = state.clock.tick;
+  state.records.creature = { [`${kind}.1.0`]: { kind, home: [spots[0][0] + 1.5, spots[0][1], spots[0][2]], born: t, hp: def.hp, until: t + COMBAT.LIFE } };
+  const { sim } = K.scene(state, { calm });
+  let touches = 0, nearest = Infinity;
+  for (let i = 0; i < 1200; i++) {
+    for (const { delta } of sim.step(TICK, {}).deltas) for (const r of delta.records) {
+      if (r.collection === 'fight' && r.value.hit === sim.readState().clock.tick) touches += 1;
+      if (r.collection === 'creature' && r.value?.born === sim.readState().clock.tick) nearest = Math.min(nearest, flatly(r.value.home, [mark[0] + 0.5, 0, mark[2] + 0.5]));
+    }
+  }
+  return { touches, nearest, spots };
+}
+
+test('W10: storyMarks nennt laufende Marken, beide Stationen, den Wächterplatz und nach der ersten Fahrt beide Körbe', () => {
+  const marksAt = (chapterId, stepId) => {
+    const state = chapterState(chapterId, stepId, 14), { anchor } = K.scene(state, { host: false });
+    return { marks: storyMarks(C.STORY_CHAPTERS, state.records, anchor), at: (place, id) => { const c = anchor(place, id); return [c[0] + 0.5, c[1], c[2] + 0.5]; } };
+  };
+  for (const chapter of Object.values(C.STORY_CHAPTERS).filter((c) => c.format === 2)) for (const step of chapter.steps.slice(0, -1)) {
+    const { marks, at } = marksAt(chapter.id, step.id);
+    for (const mark of [step.mark, step.partnerMark].filter(Boolean)) {
+      const m = marks.find((x) => apart(x.pos, at(mark.placeId, mark.anchorId)) < 1e-9);
+      assert.equal(m?.radius, step.agree === 'encounter' ? CALM_FIGHT : CALM_RADIUS, `${chapter.id}/${step.id}`);
+    }
+  }
+  const baskets = ['korb-tal', 'korb-inseln'];
+  const has = ({ marks, at }) => baskets.filter((id) => marks.some((m) => apart(m.pos, at('himmelsinseln', id)) < 1e-9));
+  assert.deepEqual(has(marksAt('finale', 'inseln')), baskets);
+  const last = C.STORY_CHAPTERS.finale.steps.at(-1).id;
+  assert.deepEqual(has(marksAt('finale', last)), baskets, 'auch nach dem Finale');
+  assert.deepEqual(storyMarks(C.STORY_CHAPTERS, {}), []);
+});
+
+test('W10: Im Moor und am Korb berührt 60 s lang nichts, 8 Blöcke daneben wie bisher', () => {
+  const places = [
+    ['Moor', 'daemmermoor', C.STORY_CHAPTERS.daemmermoor.steps[1].id, 22, 'nebelfalter', (s) => s.mark, 0],
+    ['Korb', 'finale', 'inseln', 12, 'boeenspatz', () => ({ placeId: 'himmelsinseln', anchorId: 'korb-inseln' }), 4],   // direkt am Korb brennt Licht, dort verging der Vogel schon immer
+  ];
+  for (const [name, chapterId, stepId, hour, kind, markOf, close] of places) {
+    const step = C.STORY_CHAPTERS[chapterId].steps.find((s) => s.id === stepId), m = markOf(step);
+    const fresh = () => chapterState(chapterId, stepId, hour);
+    const mark = K.scene(fresh(), { host: false }).anchor(m.placeId, m.anchorId);
+    const calm = vigil(fresh(), mark, close, kind, true), before = vigil(fresh(), mark, close, kind, false), beside = vigil(fresh(), mark, 8, kind, true), usual = vigil(fresh(), mark, 8, kind, false);
+    console.log(`    ${name}: an der Marke ${calm.touches} Berührungen (vorher ${before.touches}), 8 Blöcke daneben ${beside.touches} (vorher ${usual.touches})`);
+    assert.equal(calm.touches, 0, name);
+    assert.ok(before.touches > 0, `${name}: ohne den Kreis biss es`);
+    assert.ok(beside.touches > 0, `${name}: daneben bleibt es gefährlich`);
+    assert.ok(calm.nearest > CALM_RADIUS && beside.nearest > CALM_RADIUS, `${name}: kein Wesen entsteht im Kreis`);
+  }
+});
