@@ -40,6 +40,14 @@ export function initPWA() {
   });
   modes.addEventListener('change', () => { state.standalone = modes.matches; emit(); });
 
+  /** Welcher Browser hier läuft → 'ios' | 'safari' (am Computer) | 'firefox' | 'other' */
+  function platform() {
+    const ua = navigator.userAgent;
+    if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua)) return 'safari';
+    return /firefox|fxios/i.test(ua) ? 'firefox' : 'other';
+  }
+
   async function install() {
     if (state.standalone) {
       dialog({ icon: 'check', title: 'fableOS ist installiert', text: 'Du benutzt gerade die installierte App – mit eigenem Fenster und eigenem Symbol.' });
@@ -54,14 +62,12 @@ export function initPWA() {
       const { outcome } = await ev.userChoice;
       return outcome;
     }
-    const ua = navigator.userAgent;
-    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const safari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
+    const on = platform();
     let text = 'So kommt fableOS als eigene App auf dein Gerät:';
     let steps;
-    if (ios) steps = ['Tippe in Safari auf das Teilen-Symbol.', 'Wähle „Zum Home-Bildschirm“.', 'Bestätige mit „Hinzufügen“.'];
-    else if (safari) steps = ['Öffne in der Menüleiste von Safari das Menü „Ablage“.', 'Wähle „Zum Dock hinzufügen …“.', 'Bestätige mit „Hinzufügen“.'];
-    else if (/firefox|fxios/i.test(ua)) {
+    if (on === 'ios') steps = ['Tippe in Safari auf das Teilen-Symbol.', 'Wähle „Zum Home-Bildschirm“.', 'Bestätige mit „Hinzufügen“.'];
+    else if (on === 'safari') steps = ['Öffne in der Menüleiste von Safari das Menü „Ablage“.', 'Wähle „Zum Dock hinzufügen …“.', 'Bestätige mit „Hinzufügen“.'];
+    else if (on === 'firefox') {
       text = 'Firefox installiert Websites auf dem Computer nicht als App. Öffne fableOS in Chrome, Edge oder Safari – dort genügt ein Klick. Auf Android geht es auch mit Firefox:';
       steps = ['Öffne das Menü (⋮).', 'Wähle „Installieren“ bzw. „Zum Startbildschirm hinzufügen“.'];
     } else {
@@ -149,7 +155,7 @@ export function initPWA() {
   });
 
   sys.pwa = {
-    state, install, check, statusText,
+    state, install, platform, check, statusText,
     canOffer: () => !state.standalone,
     /** main.js ruft das nach dem ersten Entsperren: Wartendes abarbeiten, Installation einmal vorschlagen */
     started() {

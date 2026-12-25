@@ -25,7 +25,8 @@
 // mit derselben Landschaft, in der der Entwurf den mitgelieferten Ort ersetzt. Je Gerät bleibt nur die jüngste Testwelt.
 
 import { h } from '../../../../core/util.js';
-import { style, download } from '../../../kit.js';
+import { style, download, appStore } from '../../../kit.js';
+import { sys } from '../../../sys.js';
 import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
 import { createFullscreen } from './ui/fullscreen.js';
@@ -165,6 +166,9 @@ function panel(over, { title, text, buttons = [], still = false }) {
   el.querySelector(still ? '.glim-panel-box' : 'button')?.focus({ preventScroll: true });
   return () => el.remove();
 }
+
+/** So lange blendet „Später“ den Hinweis auf den Home-Bildschirm aus (S2). */
+const KEEP_LATER = 7 * 24 * 60 * 60 * 1000;
 
 export function createSession({ win, root, args = {} }) {
   let state = null;
@@ -311,6 +315,25 @@ export function createSession({ win, root, args = {} }) {
     settling = kept.then(() => n.store.close?.()).catch((err) => { console.error('[glimmer] Speicher', err); });
   }
 
+  // ---------- Dauerhafter Speicher (S2) ----------
+  const prefs = appStore('glimmer');
+  /** Sagt der Browser zu, die Welten nicht von selbst zu löschen? Fehler und fehlende Schnittstelle zählen als Nein. */
+  const persisted = async () => { try { return (await navigator.storage.persisted()) === true; } catch { return false; } };
+  let asked = null;
+  /** Bittet einmal je Sitzung um dauerhaften Speicher. Nur nach einem Klick rufen: Firefox fragt dabei die Spielerin. */
+  function askPersist() {
+    asked ??= persisted().then(async (yes) => yes || (await navigator.storage.persist()) === true).catch(() => false);
+    return asked;
+  }
+  /** Braucht dieses Gerät den Hinweis auf den Home-Bildschirm? → 'ios' | 'safari' | null */
+  async function keepHint() {
+    const platform = sys.pwa?.platform?.();
+    if (platform !== 'ios' && platform !== 'safari') return null;
+    const since = Date.now() - prefs.get('keepLater', 0);
+    if (sys.pwa.state.standalone || (since >= 0 && since < KEEP_LATER)) return null;
+    return (await asked) || (await persisted()) ? null : platform;
+  }
+
   // ---------- Startmenü ----------
   // Gemeinsam gesichert ist ein Stand nur, solange nichts dazukam. Schon das Beenden überführt die Uhr in eine Revision:
   // dann war die Welt gemeinsam gesichert und wurde hier noch weitergespielt (sharedBefore).
@@ -334,6 +357,7 @@ export function createSession({ win, root, args = {} }) {
         onRemove: (worldId) => removeWorld(worldId),
         onExport: (worldId) => exportWorld(worldId),
         onImport: (text, name, changed) => importWorld(text, changed),
+        onLater: () => prefs.set('keepLater', Date.now()),
         fullscreen: screenButton(),
       });
       menu = view;
@@ -381,7 +405,10 @@ export function createSession({ win, root, args = {} }) {
       if (alive(t)) { if (dbCode(err) === 'unavailable') showPlainMenu(err); else storageSilent(err); }
       return;
     }
-    if (alive(t) && menu) menu.setWorlds(list.map(rowOf));
+    if (!alive(t) || !menu) return;
+    menu.setWorlds(list.map(rowOf));
+    const hint = list.length ? await keepHint() : null;
+    if (alive(t) && menu) menu.setKeep(hint);
   }
   const say = (t, text, kind = 'info') => { if (alive(t) && menu) menu.notice(text, kind); };
 
@@ -406,6 +433,7 @@ export function createSession({ win, root, args = {} }) {
   /** Startmenü → neue Welt mit Namen. */
   async function createWorld(name, { dayLength } = {}) {
     if (state !== 'menu') return;
+    askPersist();
     const t = token;
     try {
       // Die Tageslänge wählt das Startmenü (7N). Kapitel-, Baumeister- und Prüfwelten bleiben beim Standard.
@@ -493,6 +521,7 @@ export function createSession({ win, root, args = {} }) {
   }
   /** Welt aus Datei: Gibt es sie hier schon, entscheidet die Spielerin zwischen Kopie und Ersetzen. changed = File.lastModified. */
   async function importWorld(text, changed = null) {
+    askPersist();
     const t = token;
     try {
       const l = await library();
@@ -585,6 +614,7 @@ export function createSession({ win, root, args = {} }) {
   }
   async function joinWorld() {
     if (state !== 'menu') return;
+    askPersist();
     const t = token;
     let store;
     try { store = (await library()).guest(); } catch (err) {

@@ -14,10 +14,13 @@
 //                              unter dem Namen, sofern sie nicht 14 ist.
 //     onRemove(worldId)        nach Rückfrage. Sie sagt, ob es die einzige Kopie ist, und bietet dann erst die Datei an (S12) · onExport(worldId) · onImport(text, dateiname, File.lastModified)
 //     fullscreen = { label, run }   Knopf „Vollbild“ unter der Liste, ohne Angabe fehlt er
+//     onLater()                „Später“ im Hinweis auf den Home-Bildschirm (S2)
+//   dispose.setKeep(platform)  Hinweis „Eure Welten können verloren gehen.“ über der Weltliste: 'ios' | 'safari' | null (aus)
 //   dispose.setWorlds(list)    Liste ersetzen · dispose.notice(text, kind = 'info' | 'error')   Meldung unter der Liste
 // Kennungen für Prüfungen: Wege [data-way="open" | "probe" | "join" | "build"], Formular [data-field="world-name"], Tageslänge
 // [data-field="day-length"] mit Wahlknöpfen [data-day-length="10" | "14" | "20"] (role="radio", aria-checked), [data-act="create" |
 // "create-cancel" | "import-world"], je Welt [data-world="<id>"] mit [data-act="open-world" | "export-world" | "remove-world" |
+// "keep-how" | "keep-later" im Hinweis [data-field="keep"] |
 // "remove-first-export" | "remove-yes" | "remove-no"], Meldung .glim-start-note[data-kind] (rollt ins Bild, wenn sie erscheint). Weltnamen brechen um statt
 // gekürzt zu werden, damit „… (Kopie)“ lesbar bleibt.
 
@@ -67,6 +70,10 @@ style('glimmer-start', `
 .glim-world-text small { font-size: 12px; line-height: 1.4; color: #d7d9c6; }
 .glim-world-text small.shared { color: #bdd9ad; }
 .glim-world-empty { padding: 12px; font-size: 14px; line-height: 1.4; }
+.glim-keep { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-left: 4px solid #f3c76b; }
+.glim-keep p, .glim-keep ol, .glim-keep h3 { flex: 1 1 100%; margin: 0; font-size: 14px; line-height: 1.45; }
+.glim-keep h3 { font-size: 15px; }
+.glim-keep ol { display: grid; gap: 6px; padding-left: 22px; }
 .glim-new { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; }
 .glim-new input { flex: 1 1 100%; width: 0; min-height: 44px; padding: 6px 12px; }
 .glim-new-day { flex: 1 1 100%; display: grid; gap: 6px; margin: 2px 0 4px; padding: 0; border: 0; min-width: 0; }
@@ -102,11 +109,24 @@ const WAYS = [
 export const DEFAULT_WORLD_NAME = 'Unser Hof';
 export const WORLD_NAME_MAX = 40;
 
+/** Hinweis für Safari (S2): Der Tab darf Welten löschen, die App vom Home-Bildschirm oder aus dem Dock behält sie. */
+const KEEP = {
+  ios: {
+    where: 'Als App auf dem Home-Bildschirm', title: 'Glimmertal auf den Home-Bildschirm',
+    steps: ['Tippe hier in der Weltliste bei jeder Welt auf „Datei“.', 'Tippe in Safari auf das Teilen-Symbol und wähle „Zum Home-Bildschirm“.', 'Öffne fableOS vom Home-Bildschirm und lade Glimmertal im App Store.'],
+  },
+  safari: {
+    where: 'Als App im Dock', title: 'Glimmertal ins Dock',
+    steps: ['Klicke hier in der Weltliste bei jeder Welt auf „Datei“.', 'Öffne in der Menüleiste von Safari das Menü „Ablage“ und wähle „Zum Dock hinzufügen …“.', 'Öffne fableOS aus dem Dock und lade Glimmertal im App Store.'],
+  },
+};
+const KEEP_LAST = ['Wähle „Welt aus Datei laden“. Oder tritt deiner Mitspielerin bei, dann kommt die gemeinsame Welt von selbst.', 'Spiele ab jetzt nur noch dort. Der Safari-Tab bekommt neue Fortschritte nicht mit.'];
+
 const savedText = (w) => (Number.isFinite(w.savedAt) ? `Gesichert ${stampText(w.savedAt)}` : 'Noch nicht gesichert');
 
 export function mountStart(root, {
   onOpen = null, onJoin = null, onBuild = null, onProbe = null, stage = null,
-  worlds, onNew = null, onWorld = null, onRemove = null, onExport = null, onImport = null, fullscreen = null,
+  worlds, onNew = null, onWorld = null, onRemove = null, onExport = null, onImport = null, onLater = null, fullscreen = null,
 } = {}) {
   const library = worlds !== undefined;                      // mit Weltliste: „Welt öffnen“ legt eine neue an
   let gone = false;
@@ -199,12 +219,31 @@ export function mountStart(root, {
     if (!library) return;
     const kids = [h('h2', 'Eure Welten')];
     if (current === null) kids.push(h('p.glim-world-empty', 'Welten werden geladen …'));
-    else if (!current.length) kids.push(h('p.glim-world-empty', 'Noch keine Welt auf diesem Gerät. Lege eine neue an oder tritt einer Einladung bei.'));
+    else if (!current.length) kids.push(h('p.glim-world-empty', 'Noch keine Welt auf diesem Gerät. Lege eine neue an. Habt ihr schon eine gemeinsame, lass dich von deiner Mitspielerin einladen, dann kommt sie zurück.'));
     else kids.push(...current.map(row));
     rows.replaceChildren(...kids);
     rows.dataset.count = current ? String(current.length) : '';
   }
   paint();
+
+  // ---------- Hinweis: Welten in Safari sichern ----------
+  const keep = h('div.glim-inset.glim-keep', { hidden: true, dataset: { field: 'keep' } });
+  function setKeep(platform) {
+    const k = KEEP[platform];
+    if (keep.dataset.platform === (k ? platform : '')) return;            // aufgeklappte Schritte bleiben beim Auffrischen der Liste stehen
+    keep.dataset.platform = k ? platform : '';
+    keep.hidden = !k;
+    if (!k) { keep.replaceChildren(); return; }
+    const steps = h('div', { hidden: true, style: { display: 'contents' } }, h('h3', k.title),
+      h('p', 'Die App hat einen eigenen Speicher und beginnt ohne Welten. Nimm sie deshalb mit:'), h('ol', [...k.steps, ...KEEP_LAST].map((x) => h('li', x))));
+    const how = h('button.primary', { type: 'button', 'aria-expanded': 'false', dataset: { act: 'keep-how' }, onclick: () => {
+      steps.hidden = !steps.hidden;
+      how.setAttribute('aria-expanded', String(!steps.hidden));
+    } }, 'So geht’s');
+    keep.replaceChildren(
+      h('p', h('b', 'Eure Welten können verloren gehen.'), ` Safari löscht Daten von Seiten, die du länger als eine Woche nicht besuchst. ${k.where} bleiben eure Welten erhalten.`),
+      steps, how, h('button', { type: 'button', dataset: { act: 'keep-later' }, onclick: () => { setKeep(null); run(onLater); } }, 'Später'));
+  }
 
   // ---------- Welt aus Datei ----------
   const file = h('input', { type: 'file', accept: '.world,.json,application/json,text/plain', hidden: true, dataset: { field: 'world-file' },
@@ -236,7 +275,7 @@ export function mountStart(root, {
           h('h1', h('span', 'Glimmertal'), h('i', { html: titleMark() })),
           h('p', 'Ein Tal, dessen Licht erlischt – und zwei, die es gemeinsam wieder zum Leuchten bringen.')),
         stage ? h('div.glim-start-stage', h('b', stage.label), stage.note) : null),
-      h('div.glim-start-menu', rows, list, library ? form : null, more, note)));
+      h('div.glim-start-menu', keep, rows, list, library ? form : null, more, note)));
   root.append(el);
   (el.querySelector('[data-act="open-world"]:not(:disabled)') || list.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
 
@@ -246,6 +285,7 @@ export function mountStart(root, {
     el.remove();
   }
   dispose.setWorlds = (next) => { if (gone) return; current = next; if (asking && !next?.some((w) => w.worldId === asking)) asking = null; paint(); };
+  dispose.setKeep = (platform) => { if (!gone) setKeep(platform); };
   dispose.notice = (text, kind) => { if (!gone) setNote(text, kind); };
   return dispose;
 }
