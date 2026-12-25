@@ -17,6 +17,8 @@
 //   setPending(true) zeigt eine gesendete, noch nicht bestätigte Aktion
 //   onSlot(n)  optional: Tippen/Klicken auf einen Platz der Leiste (gleiche Bedeutung wie onAction('slot', n) aus input.js)
 //   uhr     = { label: 'HH:MM', day: ab 1, night: boolean } (timeOf aus sim/clock.js, 9.4) – zeigt Uhrzeit und Tag, null blendet aus
+//   setCompass(yaw) kleiner Kompass neben der Uhr: Die Nadel zeigt nach Norden, daneben steht die Blickrichtung kurz (N, NO, O …). Ändert das DOM
+//                   nur, wenn der auf 5 Grad gerundete Winkel wechselt, null blendet aus · [data-glim-compass] data-turn, data-look
 //   setMode({ suggest })   zeigt die Vorschlagsart deutlich an: Hinweis oben links, Fadenkreuz und Zielanzeige in Hellblau
 //   setSave(state, text?)  text ersetzt den Satz des Stands. 'saving' wird gesichert · 'local' auf diesem Gerät gesichert · 'both' auf beiden Geräten gesichert · 'error'
 //                   · 'idle' (oder Unbekanntes) blendet aus
@@ -112,6 +114,7 @@ import { itemDef } from '../content/items.js';
 import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS } from './input.js';
 import { patch } from './patch.js';
+import { lookOf } from './compass.js';
 
 /** Aus Ziel und Modus die Rahmen für den Renderer: Abbauen markiert den Treffer, Setzen die leere Nachbarzelle. */
 export function targetMarks(ziel, mode = ziel?.mode) {
@@ -749,6 +752,9 @@ style('glimmer-hud', `
 .glim-hud-clock span { font-size: 12px; color: rgba(255, 255, 255, .78); }
 .glim-hud-clock i { background: #ffd36b; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 9px rgba(255, 211, 107, .85); }
 .glim-hud-clock[data-night="true"] i { background: transparent; box-shadow: inset -4px -1px 0 0 #e2e8ff; transform: rotate(-20deg); }
+.glim-hud-compass { gap: 5px; padding: 5px 10px 5px 8px; }
+.glim-hud-compass b { min-width: 2ch; font-size: 13px; font-weight: 700; }
+.glim-hud-compass svg { flex: none; width: 13px; height: 17px; overflow: visible; }
 .glim-hud-mode { flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 13px; border: 2px dashed #9fd4ff; background: rgba(16, 38, 66, .78); }
 .glim-hud-mode b { font-size: 13.5px; color: #dff0ff; }
 .glim-hud-mode span { font-size: 11.5px; color: rgba(223, 240, 255, .82); }
@@ -1036,6 +1042,12 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const clockTime = h('b');
   const clockDay = h('span');
   const clock = h('div.glim-hud-pill.glim-hud-clock', { hidden: true, dataset: { night: 'false' } }, h('i'), clockTime, clockDay);
+  // B13: Nadel nach Norden (rote Spitze), daneben die Blickrichtung
+  const compassText = h('b');
+  const compassPill = h('div.glim-hud-pill.glim-hud-compass', { hidden: true, role: 'img', dataset: { glimCompass: '', turn: '', look: '' } });
+  compassPill.innerHTML = '<svg viewBox="0 0 12 18" aria-hidden="true"><path d="M6 0 12 9H0z" fill="#ff8a6e"/><path d="M6 18 0 9h12z" fill="#eef2f5"/></svg>';
+  const needle = compassPill.firstChild;
+  compassPill.append(compassText);
   const mode = h('div.glim-hud-pill.glim-hud-mode', { hidden: true, role: 'status' }, h('b', 'Vorschlagsart an'), h('span', 'Setzen schlägt vor, Annehmen baut'));
   const saveText = h('span');
   const save = h('div.glim-hud-pill.glim-hud-save', { hidden: true, role: 'status', 'aria-live': 'polite', dataset: { state: 'idle' } }, h('i'), saveText);
@@ -1079,7 +1091,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const buffLabel = h('span');
   const buff = h('div.glim-hud-pill.glim-hud-buff', { hidden: true, role: 'status', dataset: { glimBuff: '', kind: '', left: '' } }, h('i', { 'aria-hidden': 'true' }), buffLabel);
   let buffKey = null;
-  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, date), h('div.glim-hud-row', energy, courage, coins), journal, form, partner, buff, wait, mode, save);
+  const info = h('div.glim-hud-info', h('div.glim-hud-row', clock, compassPill, date), h('div.glim-hud-row', energy, courage, coins), journal, form, partner, buff, wait, mode, save);
   const hintKbd = h('kbd');
   const hintCtl = h('span.glim-hud-hint-ctl', h('i', { 'aria-hidden': 'true' }), h('span'));
   const hintText = h('b');
@@ -1091,7 +1103,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   let formKey = null;
   let suggest = false;
   let hintNow = null;          // { text, control }
-  let shown = { energy: null, coins: null, date: null, rest: null };   // zuletzt gezeichnete Werte (je Bild gerufen: nichts doppelt)
+  let shown = { energy: null, coins: null, date: null, rest: null, turn: null };   // zuletzt gezeichnete Werte (je Bild gerufen: nichts doppelt)
   let summary = null;          // { el, release, timer }
   const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, fallen, cross, aim, hint, info, status, name, bar);
   let courageKey = null;       // 7K: zuletzt gezeichneter Mut und Fallen
@@ -1299,6 +1311,19 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       clockDay.textContent = Number.isFinite(uhr.day) ? `Tag ${uhr.day}` : '';
       clock.dataset.night = String(!!uhr.night);
       clock.setAttribute('aria-label', `${uhr.night ? 'Nacht' : 'Tag'}, ${clockTime.textContent} Uhr${clockDay.textContent ? `, ${clockDay.textContent}` : ''}`);
+    },
+    setCompass(yaw) {
+      if (gone) return;
+      const look = Number.isFinite(yaw) ? lookOf(yaw) : null;
+      if ((look?.turn ?? null) === shown.turn) return;
+      shown.turn = look?.turn ?? null;
+      compassPill.hidden = !look;
+      if (!look) return;
+      Object.assign(compassPill.dataset, { turn: String(look.turn), look: look.short });
+      needle.style.transform = `rotate(${-look.turn}deg)`;
+      if (compassText.textContent === look.short) return;
+      compassText.textContent = look.short;
+      compassPill.setAttribute('aria-label', `Blick nach ${look.name}`);
     },
     setMode({ suggest: on = false } = {}) {
       if (gone) return;

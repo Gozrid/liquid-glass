@@ -71,7 +71,7 @@ import { mountCredits, creditsData } from './ui/credits.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
 import { mountJournal } from './ui/journal.js';
-import { wayTo } from './ui/compass.js';
+import { turnOf, wayTo } from './ui/compass.js';
 import { bindAudioGate, createAudioGate } from './audio/context.js';
 import { createSounds, soundOfDelta } from './audio/sounds.js';
 import { createTones } from './audio/tones.js';
@@ -475,7 +475,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function journalData() {
     return {
       view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }),
-      chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, target: journalTarget, anchors,
+      chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, yaw: turnOf(look.yaw, 15), target: journalTarget, anchors,
       feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful, freeform,
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
       scenes: scenes.filter((s) => rec.sceneSeen[s.id] && rec.sceneSeen[s.id].how !== 'fehler').map((s) => ({ id: s.id, name: s.name })),
@@ -1477,6 +1477,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (hasStory && (!viewOpen() || player.closing()) && !(rec.scene.meta && sceneRules.ahead({ records: rec, actors: cur, clock: { tick: lastTick }, bounds: meta.bounds }, village))) credits.offer(story, actorId, creditsFor);
     const key = story ? JSON.stringify(story) : '';
     if (key !== stepKey) { stepKey = key; stepView = story; hud.setStep?.(hasStory && story ? { ...story, control: null } : story); }
+    hud.setCompass(look.yaw);
     if (now - wayAt >= 500) { wayAt = now; hud.setWay(hasStory ? wayTo(story, me.pos, actorId) : ''); }
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();
     if (hof || hasStory) combatFrame();                       // 7K: Licht, Aufwachen, Mut und Fallen im HUD

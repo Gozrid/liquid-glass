@@ -23,6 +23,7 @@ const { journalPins, mapView } = await load('ui/journal.js');
 const { storyView, TEXT_MAX } = await load('sim/story.js');
 const { REGIONS, STORY_CHAPTERS, WORLD, storyWorld } = await load('content/catalog.js');
 const { newWorld } = await load('state.js');
+const { forwardOf } = await load('sim/movement.js');
 
 const WINDS = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'];
 const fresh = () => newWorld({ generator: WORLD.storyGenerator, bounds: WORLD.bounds, ...storyWorld(), seed: 5, name: 'k12' });
@@ -89,4 +90,25 @@ test('G13 · Starttexte nennen den Namen aus der Karte und keine Himmelsrichtung
     assert.ok(text.includes(name) && text.includes('Story-Stein') && text.length <= TEXT_MAX, text);
     assert.doesNotMatch(text, /Nord|Süd|Ost|West/);
   }
+});
+
+// ---------- B13 ----------
+test('B13 · alle acht Blickrichtungen aus yaw, der Winkel springt in Schritten von 5 Grad', () => {
+  const SHORT = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+  for (let i = 0; i < 8; i++) {
+    for (const off of [-22, 0, 22]) {
+      const yaw = -(i * 45 + off) * Math.PI / 180;            // positives yaw dreht nach links, also gegen den Uhrzeigersinn
+      for (const turns of [0, 2 * Math.PI, -4 * Math.PI]) {
+        const look = lookOf(yaw + turns);
+        assert.equal(look.short, SHORT[i], `${i * 45 + off} Grad`);
+        assert.equal(look.name, WINDS[i]);
+        assert.ok(look.turn % 5 === 0 && look.turn >= 0 && look.turn < 360);
+      }
+    }
+    const yaw = -i * Math.PI / 4, f = forwardOf(yaw);
+    assert.equal(compass([0, 0, 0], f.map((v) => v * 30)), `30 Blöcke Richtung ${lookOf(yaw).name}`, 'Blick und Karte sagen dasselbe');
+  }
+  assert.equal(turnOf(-Math.PI / 2, 15), 90);
+  assert.equal(turnOf(-0.2, 15), 15);
+  assert.equal(turnOf(0.1, 15), 0);
 });

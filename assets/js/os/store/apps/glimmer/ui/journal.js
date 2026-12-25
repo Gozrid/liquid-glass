@@ -2,7 +2,7 @@
 //
 // mountJournal(root, { onAct, onClose, onForm, onGift, onFreeform?, onCredits?, blocks?, items?, helpers? })
 //   → { open(data), update(data), close(), isOpen(), dispose() }
-//   data = { view, chapters, records, actorId, actors, target, anchors, feedback, formActive, gift, peaceful, recap?,
+//   data = { view, chapters, records, actorId, actors, yaw? (Blickrichtung in Grad ab Norden im Uhrzeigersinn, turnOf aus ui/compass.js), target, anchors, feedback, formActive, gift, peaceful, recap?,
 //            page? ('chapter' | 'map' | 'history' | 'blueprints'), freeform? (Hand aus ui/hud.js), balloon? ([{ pos, placeId? }]) }
 //   Seiten: Kapitel, Karte, Verlauf und ab ability.freiform „Blaupausen“ (15.5): zwei Ecken benennen und speichern
 //   (onAct('blueprint.copy', { from, to, name })), Liste mit Größe, Blockzahl und Bedarf gegen records.inventory[actorId],
@@ -79,6 +79,8 @@ style('glimmer-journal', `
 .glim-journal-legend li { align-items: center; }
 .glim-journal-legend li span { display: flex; align-items: center; gap: 8px; }
 .glim-journal-legend li small { font-family: ui-monospace, monospace; color: #ebdab8; }
+.glim-journal-legend li b { margin-left: auto; font-weight: 500; color: #f3ead1; }
+.glim-journal-legend li b + small { font-size: 11px; opacity: .8; }
 .glim-journal-map { position: relative; min-height: clamp(155px, 36cqw, 270px); overflow: hidden;
   border: 2px solid #1e3125; background-color: #314c3b;
   background-image: linear-gradient(90deg, #90ac751f 1px, transparent 1px), linear-gradient(#90ac751f 1px, transparent 1px);
@@ -87,7 +89,9 @@ style('glimmer-journal', `
 .glim-journal-pin { display: inline-block; flex: none; width: 10px; height: 10px; box-sizing: border-box;
   background: #d7bc91; border: 1px solid #25392b; box-shadow: 0 0 0 1px #172a20; }
 .glim-journal-map .glim-journal-pin { position: absolute; transform: translate(-50%, -50%); }
-.glim-journal-pin[data-kind="self"] { background: #b6e4ad; border: 2px solid #f1ffe2; }
+.glim-journal-pin[data-kind="self"] { width: 16px; height: 18px; background: none; border: 0; box-shadow: none; filter: drop-shadow(0 0 1px #0f1a14) drop-shadow(0 0 1px #0f1a14); }
+.glim-journal-pin[data-kind="self"]::before { content: ''; display: block; width: 100%; height: 100%; background: linear-gradient(#f1ffe2, #9be08c);
+  clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); transform: rotate(var(--turn, 0deg)); }
 .glim-journal-pin[data-kind="other"] { background: #a4d3ff; border: 2px solid #e6f4ff; }
 .glim-journal-pin[data-kind="goal"] { width: 13px; height: 13px; background: #ffd467; transform: rotate(45deg); box-shadow: 0 0 0 1px #ffe4a0, 0 0 12px #f7bd4d; }
 .glim-journal-map .glim-journal-pin[data-kind="goal"] { transform: translate(-50%, -50%) rotate(45deg); }
@@ -628,13 +632,14 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const pct = (v, a, len) => `${(100 * (v + 0.5 - a) / len).toFixed(3)}%`;
     const place = (pos) => ({ left: pct(pos[0], view.x0, view.w), top: pct(pos[2], view.z0, view.d) });
     const pin = (kind, props = {}) => h('i.glim-journal-pin', { 'aria-hidden': 'true', dataset: { kind }, ...props });
+    const turn = ({ kind }) => (kind === 'self' ? { '--turn': `${data.yaw ?? 0}deg` } : null);      // der Pfeil zeigt, wohin die eigene Figur schaut
     const idOf = ({ kind, id }) => (kind === 'proposal' ? `ruf-${id}` : id);         // das Rufziel trägt die Kennung seiner Figur
     const ratio = view.w / view.d;
     const frame = h(map ? 'div.glim-journal-map.glim-journal-frame' : 'div.glim-journal-map', {
       'aria-hidden': 'true', dataset: { key: 'map-frame', view: `${view.x0},${view.z0},${view.w},${view.d}` },
       style: { width: `min(100%, ${(56 * ratio).toFixed(2)}vh)`, aspectRatio: `${view.w} / ${view.d}`, minHeight: '0' },
     }, mapCanvas && keep(mapCanvas), h('span.glim-journal-north', '↑ N'),
-    pins.map((p) => pin(p.kind, { dataset: { kind: p.kind, id: idOf(p), pos: p.pos.join(',') }, style: place(p.pos) })),
+    pins.map((p) => pin(p.kind, { dataset: { kind: p.kind, id: idOf(p), pos: p.pos.join(',') }, style: { ...place(p.pos), ...turn(p) } })),
     marks.map((m) => h('i.glim-journal-pin', { 'aria-hidden': 'true', dataset: { kind: 'mark', id: m.id, n: String(m.n), pos: m.pos.join(',') },
       style: place(m.pos) }, String(m.n))),
     spot ? pin('spot', { dataset: { kind: 'spot', id: 'spot', pos: spot.join(',') }, style: place(spot) }) : null,
@@ -654,7 +659,8 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     }
     const card = h('section.glim-inset.glim-journal-card', {}, h('h3', 'Karte des Tals'), frame,
       pins.length ? h('ul.glim-journal-legend', { 'aria-label': 'Orte und Positionen · X / Höhe / Z' }, pins.map((p) =>
-        h('li', { dataset: { kind: p.kind, id: idOf(p) } }, h('span', {}, pin(p.kind), p.name), h('small', coords(p.pos))))) : h('p', 'Keine Orte eingetragen.'));
+        h('li', { dataset: { kind: p.kind, id: idOf(p) } }, h('span', {}, pin(p.kind, { style: turn(p) }), p.name),
+          p.kind === 'self' ? null : h('b', compass(me?.pos, p.pos)), h('small', coords(p.pos))))) : h('p', 'Keine Orte eingetragen.'));
     return map ? [card, marksCard(marks, limit, me)] : card;
   }
 
@@ -789,7 +795,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const prints = page === 'blueprints' ? [records?.blueprint, records?.inventory?.[actorId], data.freeform, confirming] : null;
     const next = JSON.stringify([page, pins, history, figures, prints, page === 'chapter' && [view, target, peaceful, data.formActive, data.gift, records?.ability,
       creditsSeen(records)], page === 'history' && creditsSeen(records),
-      page === 'map' && [records?.mapMark, records?.mapSeen, spot, renaming?.id ?? null, removing, map?.ready() ?? true, markLimit(records ?? {})],
+      page === 'map' && [data.yaw, records?.mapMark, records?.mapSeen, spot, renaming?.id ?? null, removing, map?.ready() ?? true, markLimit(records ?? {})],
       page === 'village' && records?.villageReputation,
       page === 'scenes' && data.scenes,
       page === 'lore' && [data.lore?.map((e) => e.id), records?.lore, friendUnlocked(records ?? {}, 'mira.1')]]);
