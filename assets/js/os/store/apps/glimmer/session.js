@@ -29,6 +29,7 @@ import { style, download } from '../../../kit.js';
 import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
 import { createFullscreen } from './ui/fullscreen.js';
+import { arrowFocus, panelKeys, trapTab } from './ui/hud.js';
 import { mountLobby, mountChoice, describePause } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
 import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
@@ -132,14 +133,19 @@ const firstActor = (checkpoint) => Object.values(checkpoint.actors).sort((a, b) 
 /** Lautstärkestufen im Spielmenü. */
 const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, label: 'leise' }, { value: 0.5, label: 'mittel' }, { value: 0.8, label: 'laut' }]);
 
-/** still: Die Tafel erscheint ungefragt. Der Fokus liegt auf ihr statt auf dem ersten Knopf, damit eine gedrückte Taste nichts auslöst. */
-function panel(over, { title, text, buttons = [], still = false }) {
+/**
+ * onKey(e): Die Fläche nimmt alle Tasten an sich, bis sie schließt (panelKeys aus ui/hud.js).
+ * still: Die Tafel erscheint ungefragt. Der Fokus liegt auf ihr statt auf dem ersten Knopf, damit eine gedrückte Taste nichts auslöst.
+ * → schließen
+ */
+function panel(over, { title, text, buttons = [], onKey = null, still = false }) {
   const el = h('div.glim-panel', { dataset: { view: 'panel' } }, h('div.glim-panel-box', { tabIndex: -1 },
     h('h2', title), text ? h('p', text) : null,
     buttons.length ? h('div.glim-panel-btns', buttons.map((b) => h('button', { type: 'button', class: b.primary ? 'primary' : '', dataset: { act: b.id }, onclick: b.run }, b.label))) : null));
   over.append(el);
   el.querySelector(still ? '.glim-panel-box' : 'button')?.focus({ preventScroll: true });
-  return () => el.remove();
+  const release = onKey && panelKeys(el, onKey);
+  return () => { release?.(); el.remove(); };
 }
 
 export function createSession({ win, root, args = {} }) {
@@ -149,6 +155,7 @@ export function createSession({ win, root, args = {} }) {
   let net = null;                // { id, role, store, peer, sync, play, head, choice, saved, trouble, healing, hold }
   let attempts = 0;
   let editor = null;             // offener Baumeister
+  let closeGameMenu = null;      // schließt das offene Spielmenü
   let db = null;                 // Promise der Datenbank dieses Fensters
   let lib = null;                // Promise der Weltbibliothek dieses Fensters
   let settling = Promise.resolve();      // letzter Schnappschuss beim Verlassen einer Welt
@@ -163,6 +170,8 @@ export function createSession({ win, root, args = {} }) {
   const features = { open: true, join: true, build: true };
 
   const alive = (t) => state !== 'closed' && t === token;
+  /** Beide spielen, auch während gemeinsam gesichert wird. */
+  const inPlay = () => state === 'playing' || state === 'saving';
 
   // Vollbild der App-Fläche. Der Browser kann es jederzeit selbst beenden: offene Knöpfe ziehen ihre Beschriftung nach.
   const screen = createFullscreen({
@@ -182,6 +191,8 @@ export function createSession({ win, root, args = {} }) {
       console.warn(`[glimmer] Wechsel ${state} → ${next} ist nicht vorgesehen`);
       return false;
     }
+    // Das Spielmenü gehört zur Partie: Es bleibt beim gemeinsamen Sichern offen und geht bei jedem anderen Wechsel zu
+    if (!(inPlay() && (next === 'playing' || next === 'saving'))) closeGameMenu?.();
     const prev = leave;
     leave = null;
     try { prev?.(); } catch (err) { console.error('[glimmer] Aufräumen', err); }
@@ -685,7 +696,9 @@ export function createSession({ win, root, args = {} }) {
         root: stage, role: n.role, actorId, checkpoint,
         send: (channel, message) => (n === net && n.peer ? n.peer.send(channel, message) : false),
         onGap: () => { if (n === net && n.play && (state === 'playing' || held())) pause('gap'); },
-        onMenu: () => { if (n === net && state === 'playing') gameMenu(); },
+        onMenu: () => { if (n === net && inPlay()) gameMenu(); },
+        blocked: () => !!closeGameMenu,
+        onScene: () => { if (n === net) closeGameMenu?.(); },       // eine Szene oder der Abspann beginnt: das Menü geht zu wie jede Tafel
         onDelta: (delta) => journal(n, delta),
       });
     } else n.play.resync();
@@ -829,11 +842,39 @@ export function createSession({ win, root, args = {} }) {
     net.play.notify(sent ? 'Sicherung angefragt …' : 'Gerade lässt sich nicht sichern.');
   }
 
-  /** Esc in der Partie: kleines Menü über der weiterlaufenden Welt. focus: Kennung des Knopfs, der den Fokus erhält. */
+  /**
+   * Esc in der Partie: kleines Menü über der weiterlaufenden Welt. focus: Kennung des Knopfs, der den Fokus erhält.
+   * Ist es schon offen, schließt der Aufruf es. Solange es offen ist, ruht die Bedienung der Partie (blocked).
+   * Beginnt eine Szene oder der Abspann, geht es zu (onScene). Über einer laufenden Szene geöffnet, behält es Tasten und Fokus, bis es zugeht.
+   */
   function gameMenu(focus = null) {
+    if (closeGameMenu) { closeGameMenu(); return; }
     if (leave || !net) return;
     let off = null;
-    const closeMenu = () => { off?.(); if (leave === closeMenu) leave = null; };
+    const openedAt = focus ? -Infinity : performance.now();
+    const before = document.activeElement;
+    const closeMenu = () => {
+      const held = document.activeElement === document.body || over.contains(document.activeElement);
+      off?.();
+      if (closeGameMenu === closeMenu) closeGameMenu = null;
+      if (!held) return;
+      // Was vorher den Fokus hatte, kann inzwischen verborgen sein: dann die laufende Szene (steht eine Entscheidung da, die erste Antwort), sonst die Spielfläche
+      const scene = stage.querySelector('.glim-scene[data-open="true"]');
+      for (const el of [before === scene ? null : before, scene?.querySelector('[data-answer]'), scene, stage.querySelector('.glim-play canvas')]) {
+        if (!el || !stage.contains(el)) continue;
+        el.focus({ preventScroll: true });
+        if (document.activeElement === el) return;
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        // Zeigerfreigabe und Taste gehören zu einer Betätigung, gehaltenes Esc ebenso (ui/input.js · menuAt)
+        if (!e.repeat && performance.now() - openedAt >= 400) closeMenu();
+        return true;
+      }
+      const box = over.querySelector('.glim-panel');
+      return e.key === 'Tab' ? trapTab(box, e) : arrowFocus(box, e.key);
+    };
     // Lautstärke je Gerät: ein Druck stellt die nächste Stufe, nach „laut“ folgt „aus“ (technik.md 11.11)
     const audio = net.play?.audio() || null;
     const volume = (id, name) => {
@@ -852,9 +893,11 @@ export function createSession({ win, root, args = {} }) {
         ...(screen.supported ? [{ id: 'fullscreen', label: screen.label, run: () => { screen.toggle(); closeMenu(); } }] : []),
         { id: 'menu', label: 'Zum Startmenü', run: () => showMenu() },
       ],
+      onKey,
     });
+    net.play?.calm();
     if (focus) over.querySelector(`.glim-panel button[data-act="${focus}"]`)?.focus({ preventScroll: true });
-    leave = closeMenu;
+    closeGameMenu = closeMenu;
   }
 
   // Die Gastgeberin überführt regelmäßig Uhr und Figuren in eine Revision: so gehen bei einem Absturz höchstens Sekunden verloren.

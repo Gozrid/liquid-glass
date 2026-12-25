@@ -3,13 +3,14 @@
 // verarbeitet die Nachrichten der Gegenstelle. Die Gastgeberin (role 'host') rechnet die Simulation im festen Schritt und
 // verschickt Stände. Das Gastgerät sendet Eingaben und spielt Bestätigtes ein.
 //
-// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, solo }) → {
+// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, blocked, onScene, solo }) → {
 //   receive(channel, message) → boolean     Nachrichten action, delta, result, move, pose
 //   setRunning(boolean, { keep? })          Uhr und Eingabe anhalten bzw. fortsetzen (Pause). keep: nur zum Sichern, Tafeln, Eingabe und Musik bleiben
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
 //   resync()                                nach einem erneuten Abgleich: offene Bauwünsche verwerfen
 //   setSave(kind, text?)                    Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error'
 //   notify(text)                            kurze Meldung im HUD
+//   calm()                                  Bewegung beenden, Zeiger freigeben, bevor eine Fläche der Sitzung aufgeht
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
 //   audio({ sound?, music?, voice? }) → { sound, music, voice }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
 //   closeViews() → boolean                  schließt Rad, Inventar und Figuren-Editor; true, wenn etwas offen war
@@ -181,7 +182,7 @@ function personInSight(people, eye, dir, limit) {
   return first;
 }
 
-export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, solo = false }) {
+export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, blocked = () => false, onScene = () => {}, solo = false }) {
   const host = role === 'host';
   const blocks = blockTable();
   const defOf = (blockId) => blocks.list[blocks.index[blockId]] || null;
@@ -306,7 +307,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     for (const r of delta.records || []) {
       if (!MIRRORED.includes(r.collection)) continue;
       if (r.value === null) delete rec[r.collection][r.id]; else rec[r.collection][r.id] = plain(r.value);
-      touched.add(r.collection);
+      if (r.collection !== 'inventory' || r.id === actorId) touched.add(r.collection);      // was die andere trägt, zeigt hier keine Fläche
     }
     if (touched.has('ghost')) ghostCount = Object.keys(rec.ghost).length;
     if (touched.has('inventory')) paintSlots();
@@ -351,7 +352,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   // ---------- Flächen über der Partie: Gestenrad, Inventar, Figuren-Editor ----------
   let views = null;
   let avatar = null;
-  const calm = () => { axes.right = 0; axes.forward = 0; axes.jump = false; offInput?.release(); };
+  const calm = () => { offInput?.reset(); axes.right = 0; axes.forward = 0; axes.jump = false; offInput?.release(); };
   function closeAvatar() {
     if (!avatar) return false;
     const a = avatar;
@@ -374,7 +375,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     while (closeTop()) any = true;
     return any;
   }
-  const viewOpen = () => !!avatar || credits.isOpen() || player.busy() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
+  const viewOpen = () => blocked() || !!avatar || credits.isOpen() || player.busy() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
   function openInventory() {
     if (!active() || views.inventory.isOpen()) { views.inventory.close(); return; }
     closeViews();
@@ -439,7 +440,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (e.type === 'hold' || e.hold) { gift = 'freiform'; formActive = false; formStart = null; setSuggest(false); journal.close(); }
     else refreshJournal();
   }
-  const credits = mountCredits(el, { onAct: (kind, payload) => request(kind, payload) });
+  const credits = mountCredits(el, { onAct: (kind, payload) => request(kind, payload), onOpen: () => onScene() });
   const creditsFor = () => creditsData({
     view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }), chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur,
     names: Object.fromEntries(Object.keys(rec.look).map((id) => [id, nameOf(rec.look[id])])),   // 7N: Namen aus dem bestätigten Datensatz
@@ -1077,7 +1078,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         const mine = figureOf(id, { actors: figuresNow(), actorId });
         return GUARDIANS[id] ? { guardian: GUARDIANS[id] } : { look: mine ? rec.look[mine] : personDef(id)?.look };
       },
-      onBegin() { closeViews(); if (hud.summaryOpen()) { cardAfter = cardShown; hud.showSummary(null); } calm(); offInput?.release(); if (ownThread()) request('thread.release', {}); },
+      onBegin() { onScene(); closeViews(); if (hud.summaryOpen()) { cardAfter = cardShown; hud.showSummary(null); } calm(); offInput?.release(); if (ownThread()) request('thread.release', {}); },
       onEnd() { hudKey.scene = ''; stepClock = 0; lastOwn = null; sceneCheck = 0; if (cardAfter) showMorning(cardAfter); },
       notify: (text) => hud.setStatus(text),
     },
@@ -1112,12 +1113,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
   // ---------- Eingabe ----------
   offInput = attachInput(el, {
-    onMove(m) { if (player.busy()) return; axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; },
+    onMove(m) { if (player.busy() || blocked()) return; axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; },
     onLook(d) { if (active() && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
     onAction(name, detail) {
       wake();
-      if (name === 'menu') { if (!closeTop()) onMenu(); return; }
-      if (player.busy()) return;
+      if (name === 'menu') { if (blocked() || !closeTop()) onMenu(); return; }
+      if (player.busy() || blocked()) return;
       if (name === 'journal') { if (journal.isOpen()) journal.close(); else openJournal(); return; }
       if (name === 'slot') pickSlot(detail);
       else if (name === 'camera') { camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder'); roomView.choose(); }
@@ -1659,6 +1660,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar,
     closeViews,
+    calm,
     /** Prüfhaken für die Browserprüfungen. Die Spielerin erreicht dasselbe über Eingabe und HUD. */
     debug: {
       world, sim, stage, blocks, el, hud, role, actorId, otherId,
