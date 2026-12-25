@@ -649,21 +649,22 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let pending = null;             // gesendete, noch nicht bestätigte Aktion
   let lastResult = null;          // Ergebnis der letzten eigenen Aktion
   const waiting = [];             // Wünsche, die auf die Bestätigung der vorigen oder das Ende des Sicherns warten
+  const WAIT_MAX = 8;             // so viele dürfen warten, auch solange die Uhr zum Sichern steht
   const later = [];               // Gastgeberin: Wünsche der anderen, solange die Uhr steht
   /** → true: angenommen (gesendet oder wartend) · false: verfallen, die Spielerin liest warum (busy) */
   function request(kind, payload) {
     if (!running && !saving) return false;
     if (!running || pending) {
-      if (waiting.length >= (running ? 3 : 8)) { busy(kind); return false; }
+      if (waiting.length >= WAIT_MAX) { busy(kind); return false; }
       waiting.push({ kind, payload });
       return true;
     }
     dispatch({ actorId, actionId: ++counter, kind, payload });
     return true;
   }
-  /** Die Schlange ist voll: sagen, dass dieser Wunsch nicht zählt. Buchführung der Szene bleibt still. */
+  /** Die Schlange ist voll: sagen, dass dieser Wunsch nicht zählt. Was niemand gedrückt hat (Buchführung der Szene, Licht), bleibt still. */
   function busy(kind) {
-    if (kind.startsWith('scene.')) return;
+    if (kind.startsWith('scene.') || kind === 'combat.carry') return;
     const text = 'Einen Moment, die Verbindung kommt nicht nach.';
     hud.setStatus(text);
     sounds.play('reject');
@@ -881,8 +882,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Licht nur melden, solange es Gefahr gibt; geht „Friedlich“ aus, gilt es neu
     const key = combatActive(rec) && !down ? light ?? '' : 'off';
     if (running && key !== carrySent) {
-      carrySent = key;
-      if (key !== 'off' && (self?.carry ?? null) !== light) request('combat.carry', { itemId: light });
+      // Unterwegs ist schon ein anderes Licht: Dann zählt der bestätigte Stand nicht. Ist kein Platz, versucht es das nächste Bild.
+      const queued = pending?.kind === 'combat.carry' || waiting.some((w) => w.kind === 'combat.carry');
+      if (key === 'off' || (!queued && (self?.carry ?? null) === light) || request('combat.carry', { itemId: light })) carrySent = key;
     }
     const rate = config.tickRate;
     const partnerCan = !!rec.ability.thread && !isDown(rec, otherId);
