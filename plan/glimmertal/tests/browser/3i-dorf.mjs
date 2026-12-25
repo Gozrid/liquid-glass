@@ -233,6 +233,7 @@ async function buyAtVillage(host, guest, day) {
   const before = await dbg(host, (d, id) => d.items()[id] ?? 0, item);
   await click(host, villagePanel + ' [data-key="buy"]');
   await click(host, villagePanel + ' [data-key="shop.buy:item.seed.carrot"]');
+  await click(host, villagePanel + ' [data-act="trade"]');
   const currentCoins = await until(host, (d, prior) => d.coins() < prior ? d.coins() : null, coins);
   assert.ok(typeof currentCoins === 'number' && currentCoins < coins);
   assert.equal(await dbg(host, (d, id) => d.items()[id] ?? 0, item), before + 1);

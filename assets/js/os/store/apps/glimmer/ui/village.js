@@ -1,6 +1,9 @@
 // Dorf-Dialog. Zeigt bestätigte Daten an und übergibt Aktionen an play.js.
 //
 // mountVillagePanel(root, { blocks, onAct(kind, payload), onClose }) → { open(data), update(data), close, isOpen, dispose }
+// Laden: Tippen auf eine Ware (data-key 'shop.<buy|sell>:<Ware>') wählt sie, der Kasten darunter hat Mengenwahl und Knopf (data-act
+// 'trade'). Erst der Knopf meldet shop.buy oder shop.sell { personId, itemId, count }, einmal je Tipp. Kaufen geht bis 20 Stück auf
+// einmal, Kleidung nur einzeln, Verkaufen bis zum Bestand. Die Ware bleibt danach gewählt. Wurzel data-sel und data-count.
 // data = { conversation?, blueprint?, festival?, festivalParticipated?, shop?, items, coins, notice? }
 //   conversation.side   SideView aus villageConversation (sim/village.js): Karte der Nebengeschichte nach dem Finale.
 //                       Aktion village.side { personId, stepId }.
@@ -11,6 +14,8 @@
 //   Kleidung (7N)       Angebote item.wear.<id> (Kleiderschrank in content/looks.js) tragen den Hinweis, dass man sie im
 //                       Figuren-Editor anzieht; ein Stück, das die Welt schon geöffnet hat, sagt das ([data-wear]).
 //   data.records        wahlfrei: Datensätze der Welt, damit der Laden geöffnete Kleidung erkennt.
+//   data.stalls         freie Plätze an den Trögen: Tiere sagen vor dem Kauf, wo sie wohnen und ob dort Platz ist.
+//   data.day            Spieltag: Saat und Gerichte tragen den Satz aus ui/item-info.js. Passt eine Saat nicht, steht er immer da.
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
@@ -19,7 +24,9 @@ import { patch, runs } from './patch.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { addressText, personDef } from '../content/people/index.js';
 import { LOOKS, openKeys, pieceOfItem } from '../content/looks.js';
-import { coinsText } from './panels.js';
+import { COUNT_MAX, coinsText, stepTo, stepper } from './panels.js';
+import { itemInfo } from './item-info.js';
+import { MAX_COUNT } from '../sim/trade.js';
 
 style('glimmer-village-panel', `
 .glim-village-face { display: grid; width: 52px; height: 52px; padding: 3px; flex: none; align-items: end;
@@ -38,6 +45,13 @@ style('glimmer-village-panel', `
 .glim-village .glim-village-shop .glim-pan-tabs button { flex: 1; }
 .glim-village .glim-village-offer { display: grid; gap: 3px; align-content: center; overflow-wrap: anywhere; }
 .glim-village .glim-village-offer small { color: #e6d9bb; }
+.glim-village small.miss { color: #ffb3a6; }
+.glim-village .glim-village-pick { box-sizing: border-box; min-height: 112px; }
+.glim-village .glim-village-pick[hidden] { display: none; }
+/* Wenig Höhe: Erst mit einer gewählten Ware bleibt der Kasten unten stehen, sonst verdeckte er Knöpfe der rollenden Tafel. */
+@container (max-height: 480px) { .glim-village .glim-village-pick { min-height: 0; }
+  .glim-village:not([data-sel=""]) .glim-village-pick { position: sticky; bottom: 0; }
+  .glim-village:not([data-sel=""]) .glim-pan-box { scroll-padding-bottom: 120px; } }
 .glim-village .glim-village-status:empty { display: none; }
 .glim-village .glim-village-status { color: #ffe2a6; }
 .glim-village .glim-village-side, .glim .glim-village .glim-village-side { border-color: #8f7445;
@@ -76,14 +90,17 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   const purse = h('span.glim-pan-purse');
   const closeButton = h('button', { type: 'button', 'aria-label': 'Dorf-Dialog schließen', dataset: { act: 'close' } }, '×');
   const body = h('div.glim-pan-body');
+  const pick = h('div.glim-pan-sel.glim-village-pick', { hidden: true });
   const notice = h('p.glim-village-status', { role: 'status' });
   const box = h('div.glim-pan-box', { role: 'dialog', 'aria-modal': 'true' },
-    h('header.glim-pan-head', {}, face, title, purse, closeButton), body, notice);
-  const el = h('div.glim-pan.glim-village', { hidden: true, dataset: { glimUi: '', view: 'village', open: 'false' } }, box);
+    h('header.glim-pan-head', {}, face, title, purse, closeButton), body, pick, notice);
+  const el = h('div.glim-pan.glim-village', { hidden: true, dataset: { glimUi: '', view: 'village', open: 'false', sel: '', count: '' } }, box);
   root.append(el);
 
   let data;
   let view = 'buy';
+  let sel = null;                 // gewählte Ware des Bereichs view
+  let count = 1;
   let release;
   let disposed = false;
   let signature = '';
@@ -92,9 +109,9 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   const itemName = (id) => defOf(id)?.name || id;
   const itemCount = (id) => data.items?.[id] || 0;
   const amountText = ({ itemId, count }) => `${count} × ${itemName(itemId)}`;
-  const button = (label, kind, payload, disabled = false, main = false, wear = null) => runs(h('button', {
+  const button = (label, kind, payload, disabled = false, main = false) => runs(h('button', {
     type: 'button', disabled, class: main ? 'main' : '',
-    dataset: { key: [kind, payload.itemId || ''].join(':'), ...(wear ? { wear } : {}) },
+    dataset: { key: [kind, payload.itemId || ''].join(':') },
   }, label), { click: () => onAct(kind, payload) });
 
   function conversationCard(conversation) {
@@ -162,19 +179,56 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const affordable = (data.coins ?? 0) >= price;
     const wear = buying ? pieceOfItem(itemId) : null;
     const worn = wear && wear.unlocks.every((key) => openKeys(data.records).has(key));
-    const detail = locked ? `Ab Ruf ${requiredReputation}`
+    const info = buying ? itemInfo(itemId, data) : { text: '', state: null };
+    const warns = info.state === 'late' || info.state === 'off', animal = defOf(itemId)?.type === 'animal';
+    const short = locked ? `Ab Ruf ${requiredReputation}`
       : buying && !affordable ? 'Zu wenig Münzen'
         : wear ? (worn ? 'Schon im Kleiderschrank' : 'Kleidung: im Figuren-Editor anziehen')
           : buying ? '' : `${itemCount(itemId)} im Inventar`;
+    const told = !short || warns || animal ? info.text : '';
     const def = defOf(itemId);
     const icon = def ? h('span.glim-pan-sw', { 'aria-hidden': 'true', html: itemSvg(def), style: swatchStyle(def) }) : null;
-    return button([
+    const on = sel === itemId;
+    return runs(h('button', {
+      type: 'button', disabled: !!locked || (!buying && !on && itemCount(itemId) < 1), 'aria-pressed': String(on),
+      class: [on ? 'is-sel' : '', (buying ? !affordable : itemCount(itemId) < 1) || warns ? 'is-locked' : ''].filter(Boolean).join(' '),
+      dataset: { key: `shop.${view}:${itemId}`, ...(wear ? { wear: worn ? 'open' : 'new' } : {}) },
+    },
       icon,
       h('span.glim-village-offer', {}, h('b', {}, itemName(itemId)), h('span', {}, coinsText(price)),
-        detail ? h('small', {}, detail) : null),
-    ], `shop.${view}`, { personId: data.shop.personId, itemId, count: 1 },
-    locked || (buying ? !affordable : itemCount(itemId) < 1), false, wear ? (worn ? 'open' : 'new') : null);
+        short ? h('small', {}, short) : null, told ? h('small', { class: info.state === 'full' ? 'miss' : '' }, told) : null),
+    ), { click: () => { sel = on ? null : itemId; count = 1; render(); if (sel) at(`shop.${view}:${sel}`)?.scrollIntoView({ block: 'nearest' }); } });
   }
+
+  /** Gewählte Ware mit ihrer Höchstmenge (0: geht gerade nicht) oder null. */
+  function picked() {
+    const offer = sel && !data.shop?.closed && data.shop?.[view]?.find((x) => x.itemId === sel && !x.locked);
+    if (!offer) return null;
+    const max = view === 'sell' ? Math.min(MAX_COUNT, itemCount(sel)) : Math.min(pieceOfItem(sel) ? 1 : COUNT_MAX, Math.floor((data.coins ?? 0) / offer.price));
+    return { ...offer, max };
+  }
+  function pickBox(offer) {
+    if (!offer) return h('p', {}, view === 'buy' ? 'Wähle, was ihr kaufen wollt.' : 'Wähle, was ihr verkaufen wollt.');
+    const { itemId, price, max } = offer;
+    const def = defOf(itemId);
+    const info = view === 'buy' ? itemInfo(itemId, data) : null;
+    return [
+      h('div.glim-pan-what', {}, def ? h('span.glim-pan-sw', { 'aria-hidden': 'true', html: itemSvg(def), style: swatchStyle(def) }) : null,
+        h('div', {}, h('b', {}, itemName(itemId)), h('small', {}, `je ${coinsText(price)} · ${itemCount(itemId)} im Inventar`), info?.text ? h('small', { class: info.state === 'full' ? 'miss' : '' }, info.text) : null)),
+      view === 'buy' && max < 1 ? h('p.miss', {}, 'Dafür reicht euer Geld nicht.') : null,
+      h('div.glim-pan-do', {}, stepper(count, Math.max(1, max)),
+        h('button.main', { type: 'button', dataset: { act: 'trade', item: itemId }, disabled: max < 1 },
+          view === 'buy' ? 'Kaufen ' : 'Verkaufen ', h('small', {}, `· ${coinsText(price * count)}`))),
+    ];
+  }
+  const at = (key) => [...body.querySelectorAll('button')].find((b) => b.dataset.key === key);
+  function press(b) {
+    const offer = data && picked();
+    if (!b || b.disabled || !offer) return;
+    if (b.dataset.act !== 'trade') { count = stepTo(b.dataset.act, count, Math.max(1, offer.max)); render(); return; }
+    if (offer.max > 0) onAct(`shop.${view}`, { personId: data.shop.personId, itemId: offer.itemId, count: Math.min(count, offer.max) });
+  }
+  pick.addEventListener('click', (e) => press(e.target.closest('button')));
 
   function shopCard(shop) {
     const tabs = h('div.glim-pan-tabs', { role: 'group', 'aria-label': 'Handelsrichtung' });
@@ -182,7 +236,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       tabs.append(runs(h('button', {
         type: 'button', 'aria-pressed': String(view === kind), class: view === kind ? 'main' : '',
         dataset: { key: kind },
-      }, label), { click: () => { view = kind; render(); } }));
+      }, label), { click: () => { if (view !== kind) { view = kind; sel = null; count = 1; } render(); } }));
     }
     const offers = shop[view] || [];
     return h('section.glim-village-card.glim-village-shop', { dataset: { id: 'shop' } },
@@ -206,12 +260,15 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
 
   function render() {
     const { conversation, shop, festival } = data;
-    const next = JSON.stringify([view, conversation, shop, festival, data.blueprint, data.festivalParticipated, data.items, data.coins]);
+    const offer = picked();
+    if (!offer) sel = null;
+    count = Math.max(1, Math.min(Math.max(1, offer?.max ?? 1), count));
+    const next = JSON.stringify([view, sel, count, conversation, shop, festival, data.blueprint, data.festivalParticipated, data.items, data.coins, data.day, data.stalls]);
     if (notice.textContent !== (data.notice || '')) notice.textContent = data.notice || '';
     if (next === signature) return;
     signature = next;
     const focus = document.activeElement;
-    const focusKey = body.contains(focus) ? focus.dataset.key : null;
+    const focusKey = body.contains(focus) ? focus.dataset.key : pick.contains(focus) ? focus.dataset.act : null;
     const scrollTop = body.scrollTop;
 
     const label = conversation?.name || festival?.name || 'Lindhain';
@@ -232,10 +289,13 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       festival && festivalCard(festival),
       shop && shopCard(shop),
     ]);
+    pick.hidden = !shop || !!shop.closed;
+    patch(pick, pick.hidden ? [] : pickBox(offer));
+    Object.assign(el.dataset, { sel: sel || '', count: sel ? String(count) : '' });
     if (body.scrollTop !== scrollTop) body.scrollTop = scrollTop;
     if (focusKey && (document.activeElement !== focus || focus.disabled)) {      // der Knopf ist weggefallen oder gesperrt
-      const match = [...body.querySelectorAll('button:not(:disabled)')].find((item) => item.dataset.key === focusKey);
-      (match || body.querySelector('button:not(:disabled)') || closeButton).focus({ preventScroll: true });
+      const match = [...box.querySelectorAll('button:not(:disabled)')].find((item) => (item.dataset.key ?? item.dataset.act) === focusKey);
+      (match || pick.querySelector('[data-act="trade"]:not(:disabled)') || body.querySelector('button:not(:disabled)') || closeButton).focus({ preventScroll: true });
     }
   }
 
@@ -248,6 +308,8 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     el.hidden = true;
     el.dataset.open = 'false';
     body.replaceChildren();
+    pick.replaceChildren();
+    Object.assign(el.dataset, { sel: '', count: '' });
     notice.textContent = '';
     if (previousFocus?.isConnected && !el.contains(previousFocus)) previousFocus.focus({ preventScroll: true });
     previousFocus = undefined;
@@ -256,6 +318,8 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
 
   function onKey(e) {
     if (e.key === 'Escape') { hide(true); return true; }
+    if (e.key === '+' || e.code === 'NumpadAdd') { press(pick.querySelector('[data-act="more"]')); return true; }
+    if (e.key === '-' || e.key === '−' || e.code === 'NumpadSubtract') { press(pick.querySelector('[data-act="less"]')); return true; }
     if (e.key !== 'Tab') return arrowFocus(box, e.key);
     const focusable = [...box.querySelectorAll('button:not(:disabled)')];
     const current = focusable.indexOf(document.activeElement);
@@ -279,6 +343,8 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       if (!data) previousFocus = document.activeElement;
       data = next;
       view = 'buy';
+      sel = null;
+      count = 1;
       body.scrollTop = 0;
       el.hidden = false;
       el.dataset.open = 'true';

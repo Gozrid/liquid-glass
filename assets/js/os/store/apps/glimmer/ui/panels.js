@@ -14,8 +14,12 @@
 //            'sell'    Inventar mit Preis je Stück (sell) und was in der Kiste liegt (zurücknehmbar) samt erwartetem Erlös
 //            'order'   Katalog mit Preis (buy), das Geld und was für morgen bestellt ist
 //            'collect' nur, wenn eine Lieferung da ist: „Alles abholen“. Mit Lieferung öffnet die Kiste dort.
+//            Saat trägt unter dem Preis den Satz aus ui/item-info.js. Was gerade nicht wächst (late, off), steht abgeblendet unter
+//            „Wächst gerade nicht“ und bleibt bestellbar.
+//   Beide nehmen wahlfrei day (Spieltag, für den der Satz gilt: an der Kiste morgen) und records.
 //   update(data)   übernimmt den bestätigten Stand (alle oder einzelne Felder der offenen Tafel), Auswahl, Anzahl und Bereich
 //                  bleiben (die Anzahl rückt höchstens an die neue Grenze). Ohne offene Tafel wirkungslos.
+//   say(text)      Meldung unten in der offenen Tafel, bis zur nächsten Betätigung ('' nimmt sie weg)
 //   close()        schließt ohne Meldung · isOpen() · dispose() entfernt alles, mehrfach aufrufbar
 //   onAct(kind, payload) genau einmal je Betätigung:
 //     'craft.make'    { recipeId, pos?, count }       pos nur an einer Station
@@ -25,15 +29,20 @@
 //   onClose()      Esc, „Fertig“, × oder ein Tipp neben die Tafel
 //
 // Wurzel [data-glim-ui][data-view="craft" | "crate"] mit data-open, data-tab, data-sel ('<bereich>:<kennung>' · ''), data-count.
-// Bedienelemente tragen data-act (recipe · item · tab · group · less · more · max · make · start · collect · put · take · order ·
+// Bedienelemente tragen data-act (recipe · item · tab · group · ready · less · more · max · make · start · collect · put · take · order ·
 // pickup · close · done) und data-recipe, data-item, data-area, data-tab bzw. data-group. Alle Flächen mindestens 44 × 44 CSS-Pixel.
 // Gliederung (7A · 7B): Ab CRAFT_GROUP_MIN Rezepten aus mindestens zwei Gruppen zeigt die Herstelltafel über der Liste eine
 // umbrechende Reihe „Alle · Natur · Baustoff · Farbe · Möbel · Licht · Gegenstände“ (Gruppe des ersten Ergebnisses, blockGroupOf aus
 // ui/hud.js) und zeigt nur die Rezepte der gewählten Gruppe. Wurzel data-group = gewählte Gruppe ('' ohne Gliederung). Die Reihe
 // ist ein Raster gleich breiter Felder (7U-Editor), kein Knopf steht allein über die ganze Breite.
+// Ab CRAFT_GROUP_MIN Rezepten steht vor „Alle“ der Schalter „Herstellbar“ (data-act="ready", Wurzel data-ready): nur Rezepte, für die
+// alles da ist, auch zusammen mit einer Gruppe. Seine Zahl gilt für die gewählte Gruppe. „Alle“ nimmt Gruppe und Schalter zurück.
+// Darüber das Feld „Suchen“ (data-field="search", Wurzel data-find): Name des Ergebnisses und der Zutaten (searchHit). Beides ist beim
+// Öffnen leer. Das Feld bekommt den Fokus nie von selbst, und solange es ihn hat, sind alle Tasten außer Esc und Tab Text.
 // Tasten (solange die Tafel oben liegt, panelKeys aus hud.js): Esc schließt, Pfeiltasten wandern, + und − ändern die Anzahl,
 // Eingabe und Leertaste drücken das fokussierte Element.
 //
+// stepper(count, max) → Mengenwahl als Element, stepTo(act, count, max) → neue Anzahl. Beide nutzt auch der Dorfladen (ui/village.js).
 // Reine Hilfen: COUNT_MAX = 20 · itemsOf(x) → { [id]: n > 0 } · recipeCheck(recipe, inventory) → { max, missing: [{ id, n }] }
 //   · jobState(job) → { recipeId, left, ready } | null · shipValue(items, price) · listText([{ id, n }], nameOf) · daysText(n) · coinsText(n)
 
@@ -42,7 +51,8 @@ import { style } from '../../../../kit.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { patch } from './patch.js';
-import { thingDef, panelKeys, arrowFocus, trapTab, BLOCK_GROUPS, blockGroupOf } from './hud.js';
+import { itemInfo, searchHit } from './item-info.js';
+import { thingDef, panelKeys, arrowFocus, trapTab, searchField, BLOCK_GROUPS, blockGroupOf } from './hud.js';
 
 // ---------- rein ----------
 export const COUNT_MAX = 20;
@@ -127,6 +137,9 @@ style('glimmer-panels', `
   overflow-wrap: anywhere; }
 .glim-pan-groups button small { font-size: 11.5px; font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
 .glim-pan-groups button[aria-pressed="true"] { background: rgba(255, 226, 166, .3); box-shadow: inset 0 0 0 2.5px #ffe2a6; }
+.glim-pan-groups button[data-act="ready"] { border-color: rgba(166, 236, 154, .62); }
+.glim-pan-groups button[data-act="ready"][aria-pressed="true"] { background: rgba(166, 236, 154, .3); box-shadow: inset 0 0 0 2.5px #a6ec9a; }
+.glim-pan-foot p[data-say] { flex: 1 1 100%; display: block; font-size: 13.5px; }
 .glim-pan-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 196px), 1fr)); gap: 8px; }
 .glim-pan-list button { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 7px 11px 7px 9px; text-align: left; }
 .glim-pan-list button.is-sel { background: rgba(255, 226, 166, .3); box-shadow: inset 0 0 0 2.5px #ffe2a6, 0 0 14px rgba(255, 226, 166, .45); }
@@ -188,11 +201,22 @@ const TABS = [['sell', 'Verkaufen'], ['order', 'Bestellen'], ['collect', 'Abhole
 export const CRAFT_GROUP_MIN = 12;
 const CRAFT_GROUPS = Object.freeze([...BLOCK_GROUPS.map((g) => ({ id: g.id, name: g.name })), { id: 'item', name: 'Gegenstände' }]);
 
+/** Mengenwahl mit −, + und „Alle“ (data-act less · more · max). Bedienen: stepTo(act, count, max). */
+export function stepper(count, max) {
+  return h('div.glim-pan-step', { role: 'group', 'aria-label': 'Anzahl' },
+    h('button', { type: 'button', dataset: { act: 'less' }, disabled: count <= 1, 'aria-label': 'Eins weniger' }, '−'),
+    h('span.glim-pan-count', { 'aria-live': 'polite', dataset: { count: String(count) } }, String(count)),
+    h('button', { type: 'button', dataset: { act: 'more' }, disabled: count >= max, 'aria-label': 'Eins mehr' }, '+'),
+    h('button', { type: 'button', dataset: { act: 'max' }, disabled: count >= max, 'aria-label': `Höchstens ${max}` }, max > 1 ? `Alle ${max}` : 'Alle'));
+}
+export const stepTo = (act, count, max) => (act === 'max' ? max : Math.max(1, Math.min(max, count + (act === 'more' ? 1 : -1))));
+
 export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}, items = itemDef } = {}) {
   const defOf = (id) => thingDef(blocks, id, items) || { id, name: id, color: null, kind: 'item', type: 'item' };
   const nameOf = (id) => defOf(id).name;
   const sellOf = (id) => defOf(id).sell || 0;
   const buyOf = (id) => defOf(id).buy || 0;
+  const infoOf = (id) => itemInfo(id, data ?? {});
   const call = (fn, ...args) => { try { fn(...args); } catch (err) { console.error('[glimmer/tafel]', err); } };
   let gone = false;
   let view = null;              // 'craft' | 'crate' | 'chest' | null
@@ -202,6 +226,9 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   let count = 1;
   let release = null;
   let group = 'all';            // 7B: gewählte Rezeptgruppe der Herstelltafel
+  let ready = false;            // nur, was sich jetzt herstellen lässt
+  let find = '';                // Text im Suchfeld
+  let said = '';                // Meldung unten in der Tafel
 
   const box = h('div.glim-pan-box', { role: 'dialog', 'aria-modal': 'true' });
   const el = h('div.glim-pan', { hidden: true, dataset: { glimUi: '', view: '', open: 'false', tab: '', sel: '', count: '' } }, box);
@@ -272,18 +299,10 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       'aria-pressed': String(on), 'aria-label': `${nameOf(id)}, ${small}` },
     sw(id), h('span.glim-pan-name', nameOf(id), h('small', small)));
   }
-  function stepper(max) {
-    const n = h('span.glim-pan-count', { 'aria-live': 'polite', dataset: { count: String(count) } }, String(count));
-    return h('div.glim-pan-step', { role: 'group', 'aria-label': 'Anzahl' },
-      h('button', { type: 'button', dataset: { act: 'less' }, disabled: count <= 1, 'aria-label': 'Eins weniger' }, '−'),
-      n,
-      h('button', { type: 'button', dataset: { act: 'more' }, disabled: count >= max, 'aria-label': 'Eins mehr' }, '+'),
-      h('button', { type: 'button', dataset: { act: 'max' }, disabled: count >= max, 'aria-label': `Höchstens ${max}` }, max > 1 ? `Alle ${max}` : 'Alle'));
-  }
   function head(title, extra = null) {
     return h('div.glim-pan-head', h('h2', title), extra, h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×'));
   }
-  const foot = (text) => h('div.glim-pan-foot', text ? h('p', text) : null, h('button', { type: 'button', dataset: { act: 'done' } }, 'Fertig'));
+  const foot = (text) => h('div.glim-pan-foot', h('p', { role: 'status', class: said ? 'miss' : '', dataset: said ? { id: 'say', say: '' } : { id: 'say' }, hidden: !said }, said), text ? h('p', text) : null, h('button', { type: 'button', dataset: { act: 'done' } }, 'Fertig'));
 
   function drawCraft() {
     const station = data?.station && typeof data.station === 'object' ? data.station : null;
@@ -304,13 +323,25 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     const grouped = list.length >= CRAFT_GROUP_MIN && groupsHere.length >= 2;
     if (!grouped || (group !== 'all' && !groupsHere.some((g) => g.id === group))) group = 'all';
     el.dataset.group = grouped ? group : '';
-    const shownList = grouped && group !== 'all' ? list.filter((r) => recipeGroup(r) === group) : list;
-    if (grouped) {
-      body.push(h('div.glim-pan-groups', { role: 'group', 'aria-label': 'Rezeptgruppen', dataset: { id: 'groups' } }, ...[{ id: 'all', name: 'Alle' }, ...groupsHere].map((g) =>
-        h('button', { type: 'button', dataset: { act: 'group', group: g.id }, 'aria-pressed': String(group === g.id) },
-          g.name, h('small', String(g.id === 'all' ? list.length : list.filter((r) => recipeGroup(r) === g.id).length))))));
+    const long = list.length >= CRAFT_GROUP_MIN;
+    if (!long) { ready = false; find = ''; }
+    el.dataset.ready = String(ready);
+    el.dataset.find = find;
+    const goes = (r) => !r.locked && recipeCheck(r, data?.inventory).max > 0;
+    const inGroup = group === 'all' ? list : list.filter((r) => recipeGroup(r) === group);
+    const fits = ready ? inGroup.filter(goes) : inGroup;
+    const shownList = find ? fits.filter((r) => searchHit(find, [recipeName(r), ...[...Object.keys(r.out || {}), ...Object.keys(r.in || {})].map(nameOf)])) : fits;
+    if (long) {
+      body.push(searchField(find, (text) => { find = text; render(); }));
+      const count = (name, n) => [name, h('small', String(n))];
+      body.push(h('div.glim-pan-groups', { role: 'group', 'aria-label': 'Rezeptgruppen', dataset: { id: 'groups' } },
+        h('button', { type: 'button', dataset: { act: 'ready' }, 'aria-pressed': String(ready) }, count('Herstellbar', inGroup.filter(goes).length)),
+        h('button', { type: 'button', dataset: { act: 'group', group: 'all' }, 'aria-pressed': String(group === 'all' && !ready) }, count('Alle', list.length)),
+        ...(grouped ? groupsHere : []).map((g) => h('button', { type: 'button', dataset: { act: 'group', group: g.id }, 'aria-pressed': String(group === g.id) },
+          count(g.name, list.filter((r) => recipeGroup(r) === g.id).length)))));
     }
     if (!list.length) body.push(h('p.glim-pan-empty', 'Hier gibt es noch keine Rezepte.'));
+    else if (!shownList.length) body.push(h('p.glim-pan-empty', fits.length ? 'Nichts gefunden.' : 'Dafür fehlt noch Material. Unter „Alle“ siehst du, was du brauchst.'));
     else {
       body.push(h('div.glim-pan-list', { role: 'group', 'aria-label': 'Rezepte', dataset: { id: 'recipes' } }, ...shownList.map((r) => {
         const check = recipeCheck(r, data?.inventory);
@@ -332,19 +363,20 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     else {
       const { r } = info;
       const out = Object.entries(r.out || {});
+      const what = out.map(([id]) => infoOf(id).text).filter(Boolean).join(' · ');
       const have = itemsOf(data?.inventory);
       const k = r.days ? 1 : count;
       const missingNow = info.blocked ? '' : info.max === 0 ? `Es fehlen noch ${listText(info.missing, nameOf)}.` : '';
       const act = r.days ? 'start' : 'make';
       detail = [
         h('div.glim-pan-what', firstOut(r) ? sw(firstOut(r)) : null, h('div', h('b', recipeName(r)),
-          h('small', `Ergibt ${out.map(([id, n]) => `${de(n * k)} ${nameOf(id)}`).join(', ')}${r.days ? ` nach ${r.days === 1 ? '1 Tag' : `${de(r.days)} Tagen`}` : ''}`))),
+          h('small', `Ergibt ${out.map(([id, n]) => `${de(n * k)} ${nameOf(id)}`).join(', ')}${r.days ? ` nach ${r.days === 1 ? '1 Tag' : `${de(r.days)} Tagen`}` : ''}${what ? ` · ${what}` : ''}`))),
         h('div.glim-pan-chips', { 'aria-label': 'Zutaten: vorhanden von gebraucht' }, ...Object.entries(r.in || {}).map(([id, n]) => {
           const got = have[id] || 0;
           return chip(id, `${nameOf(id)} ${got}/${n * k}`, got >= n * k ? 'ok' : 'miss');
         })),
         info.blocked || missingNow ? h('p.miss', { dataset: { missing: '' } }, info.blocked || missingNow) : null,
-        h('div.glim-pan-do', r.days ? null : stepper(Math.max(1, info.max)),
+        h('div.glim-pan-do', r.days ? null : stepper(count, Math.max(1, info.max)),
           h('button.main', { type: 'button', dataset: { act, recipe: r.id }, disabled: info.max === 0 }, r.days ? 'Ansetzen' : count > 1 ? `${de(count)}× herstellen` : 'Herstellen')),
       ];
     }
@@ -377,26 +409,30 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       body.push(h('div.glim-pan-total', { dataset: { value: String(total) } }, 'Erwarteter Erlös:', h('b', coinsText(total)), h('span', '– wird heute Nacht abgeholt.')));
       if (info && sel.area === 'sell') {
         detail = [h('div.glim-pan-what', sw(sel.id), h('div', h('b', nameOf(sel.id)), h('small', `${de(info.have)} im Inventar · je ${coinsText(sellOf(sel.id))}`))),
-          h('div.glim-pan-do', stepper(Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'put', item: sel.id }, disabled: info.max === 0 },
+          h('div.glim-pan-do', stepper(count, Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'put', item: sel.id }, disabled: info.max === 0 },
             'In die Kiste ', h('small', `· ${coinsText(sellOf(sel.id) * count)}`)))];
       } else if (info && sel.area === 'crate') {
         detail = [h('div.glim-pan-what', sw(sel.id), h('div', h('b', nameOf(sel.id)), h('small', `${de(info.have)} in der Kiste · bis heute Nacht zurücknehmbar`))),
-          h('div.glim-pan-do', stepper(Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'take', item: sel.id }, disabled: info.max === 0 }, 'Zurücknehmen'))];
+          h('div.glim-pan-do', stepper(count, Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'take', item: sel.id }, disabled: info.max === 0 }, 'Zurücknehmen'))];
       } else detail = h('p', 'Wähle, was in die Kiste soll – oder etwas aus der Kiste, um es zurückzunehmen.');
     } else if (tab === 'order') {
       const cat = catalog();
       const ordered = Object.entries(itemsOf(data?.order));
       body.push(h('p', `Ihr habt ${coinsText(coins())}. Was ihr bestellt, liegt morgen früh in der Kiste.`));
-      body.push(cat.length ? h('div.glim-pan-list', { role: 'group', 'aria-label': 'Katalog' }, ...cat.map((id) => itemButton('order', id, `je ${coinsText(buyOf(id))}`, { cls: buyOf(id) > coins() ? 'is-locked' : '' })))
+      const wait = cat.filter((id) => ['late', 'off'].includes(infoOf(id).state));
+      const goods = (ids, id, label) => h('div.glim-pan-list', { role: 'group', 'aria-label': label, dataset: { id } }, ...ids.map((x) =>
+        itemButton('order', x, [`je ${coinsText(buyOf(x))}`, infoOf(x).text].filter(Boolean).join(' · '), { cls: buyOf(x) > coins() || wait.includes(x) ? 'is-locked' : '' })));
+      body.push(cat.length ? [goods(cat.filter((id) => !wait.includes(id)), 'goods', 'Katalog'),
+        wait.length ? [h('h3', 'Wächst gerade nicht'), goods(wait, 'wait', 'Wächst gerade nicht')] : null]
         : h('p.glim-pan-empty', 'Heute gibt es nichts zu bestellen.'));
       body.push(h('h3', 'Für morgen bestellt'));
       body.push(ordered.length ? h('div.glim-pan-chips', { dataset: { list: 'order' } }, ...ordered.map(([id, n]) => chip(id, `${de(n)} × ${nameOf(id)}`)))
         : h('p.glim-pan-empty', 'Noch nichts bestellt.'));
       if (info && sel.area === 'order') {
         const cost = info.buy * count;
-        detail = [h('div.glim-pan-what', sw(sel.id), h('div', h('b', nameOf(sel.id)), h('small', `je ${coinsText(info.buy)} · ihr habt ${coinsText(coins())}`))),
+        detail = [h('div.glim-pan-what', sw(sel.id), h('div', h('b', nameOf(sel.id)), h('small', `je ${coinsText(info.buy)} · ihr habt ${coinsText(coins())}`), infoOf(sel.id).text ? h('small', infoOf(sel.id).text) : null)),
           info.max === 0 ? h('p.miss', { dataset: { missing: '' } }, 'Dafür reicht euer Geld nicht.') : null,
-          h('div.glim-pan-do', stepper(Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'order', item: sel.id }, disabled: info.max === 0 },
+          h('div.glim-pan-do', stepper(count, Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'order', item: sel.id }, disabled: info.max === 0 },
             'Bestellen ', h('small', `· ${coinsText(cost)}`)))];
       } else detail = h('p', 'Wähle eine Ware aus dem Katalog.');
     } else {
@@ -421,7 +457,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     const deposit = sel?.area === 'store';
     const detail = info
       ? [h('div.glim-pan-what', sw(sel.id), h('b', nameOf(sel.id))),
-        h('div.glim-pan-do', stepper(info.max),
+        h('div.glim-pan-do', stepper(count, info.max),
           h('button.main', { type: 'button', dataset: { act: deposit ? 'put' : 'take' }, disabled: !info.max }, deposit ? 'Einlagern' : 'Entnehmen'))]
       : h('p', 'Wähle einen Gegenstand zum Einlagern oder Entnehmen.');
     box.setAttribute('aria-label', 'Gemeinschaftstruhe');
@@ -450,10 +486,12 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   function press(b) {
     if (!b || gone || !view || b.disabled) return;
     const a = b.dataset.act;
+    said = '';
     const info = selInfo();
     if (a === 'close' || a === 'done') { hide(true); return; }
     if (a === 'tab') { if (b.dataset.tab !== tab) { tab = b.dataset.tab; sel = null; count = 1; render(); } return; }
-    if (a === 'group') { if (b.dataset.group !== group) { group = b.dataset.group; render(); } return; }
+    if (a === 'group') { group = b.dataset.group; if (group === 'all') ready = false; render(); return; }
+    if (a === 'ready') { ready = !ready; render(); return; }
     if (a === 'recipe' || a === 'item') {
       const next = { area: a === 'recipe' ? 'recipe' : b.dataset.area, id: a === 'recipe' ? b.dataset.recipe : b.dataset.item };
       const same = sel && sel.area === next.area && sel.id === next.id;
@@ -463,8 +501,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       return;
     }
     if (a === 'less' || a === 'more' || a === 'max') {
-      const max = Math.max(1, info?.max ?? 1);
-      count = a === 'max' ? max : Math.max(1, Math.min(max, count + (a === 'more' ? 1 : -1)));
+      count = stepTo(a, count, Math.max(1, info?.max ?? 1));
       render();
       return;
     }
@@ -494,6 +531,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   function onKey(e) {
     if (e.key === 'Escape') { hide(true); return true; }
+    if (e.key !== 'Tab' && document.activeElement?.tagName === 'INPUT') return false;      // im Suchfeld ist alles andere Text
     if (e.key === '+' || e.code === 'NumpadAdd') { press(box.querySelector('[data-act="more"]')); return true; }
     if (e.key === '-' || e.key === '−' || e.code === 'NumpadSubtract') { press(box.querySelector('[data-act="less"]')); return true; }
     if (e.key === 'Tab') return trapTab(box, e);
@@ -516,6 +554,9 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     if (gone) return;
     const fresh = view !== kind;
     if (fresh || next?.station?.id !== data?.station?.id) group = 'all';   // 7B: andere Tafel, wieder alle Rezepte
+    ready = false;
+    find = '';
+    said = '';
     view = kind;
     data = { ...(next || {}) };
     sel = null;
@@ -540,6 +581,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       data = { ...data, ...d };
       render();
     },
+    say(text) { if (!view || said === text) return; said = text; render(); },
     close() { hide(false); },
     isOpen: () => !!view,
     dispose() {

@@ -64,8 +64,10 @@ try {
   await desktop.getByRole('button', { name: 'Auftrag abschließen' }).click();
   assert.ok(await desktop.getByRole('button', { name: /Minzsaat.*Ab Ruf/ }).isDisabled());
   await desktop.getByRole('button', { name: /Möhrensaat/, exact: false }).click();
+  await desktop.getByRole('button', { name: /^Kaufen ·/ }).click();
   await desktop.getByRole('button', { name: 'Verkaufen', exact: true }).click();
   await desktop.getByRole('button', { name: /Möhre.*2 im Inventar/ }).click();
+  await desktop.getByRole('button', { name: /^Verkaufen ·/ }).click();
   await desktop.getByRole('button', { name: 'Mitfeiern' }).click();
   await desktop.evaluate(() => window.panel.update({ festivalParticipated: true, notice: 'Ihr habt mitgefeiert.' }));
   assert.equal(await desktop.getByRole('status').textContent(), 'Ihr habt mitgefeiert.');
@@ -93,6 +95,7 @@ try {
   assert.ok(box.x >= 0 && box.x + box.width <= 390 && box.y + box.height <= 720);
   await mobile.screenshot({ path: path.join(run.dir, 'touch.png') });
   await mobile.getByRole('button', { name: /Möhrensaat/, exact: false }).tap();
+  await mobile.getByRole('button', { name: /^Kaufen ·/ }).tap();
   await mobile.evaluate(() => window.panel.update({ shop: { ...window.view.shop, closed: 'out_of_reach' } }));
   assert.ok(await mobile.getByText('Geht näher heran, um zu handeln.').isVisible());
   assert.equal(await mobile.getByRole('button', { name: /Möhrensaat/ }).count(), 0);
