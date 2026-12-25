@@ -294,7 +294,7 @@ Je der letzte Schritt der Geschichte:
 
 **Wo es schwierig werden kann**
 
-- **Weite Ausblicke:** Das Spiel zeichnet nur etwa sechs Teilstücke weit. Der Blick von oben auf das ganze Tal (S04, S20, S25) braucht Wolken, Dunst oder Schnitte zwischen Orten.
+- **Weite Ausblicke:** Das Spiel zeichnet nur etwa sechs Teilstücke weit. Der Blick von oben auf das ganze Tal (S04, S20, S25) braucht Wolken, Dunst oder Schnitte zwischen Orten. Handys zeichnen vier Teilstücke, Szenen mit `wide: true` (S04, S20, S25, S35) auch dort sechs.
 - **Alter Zustand im Bild:** Die Regeln ändern Blöcke vor der Szene. Erst der Baustein „Blöcke nur im Bild anders zeigen“ aus A4 macht S09, S13, S16, S21 und S24 möglich.
 - **Selbst gebaute Welten:** Spielerinnen können überall bauen. Deshalb gehören die freie Sicht und ein verbauter Weg zu den Prüfungen.
 - **Stehende Uhr:** Zustimmungen müssen ankommen, während die Simulation ruht. A5 prüft das zuerst.

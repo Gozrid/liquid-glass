@@ -20,6 +20,7 @@
 // villageConversation(state, id, actorId) → { …, side: SideView oder null }
 //   Alle Texte der Sicht sind mit den Namen der Figuren ausgefüllt (7N, addressText aus content/people): text, gift.text,
 //   quest.text, quest.done, side.text, side.step.text. Angesprochen wird actorId, die andere Figur ist die Partnerin.
+// fabiusReturn(day) → { season, dayOfSeason } oder null   nächster Besuchstag von Fabius, null: Er ist an diesem Spieltag da
 // playerNames(state, actorId) → { self, other }   Namen aus look[actorId].name und dem Aussehen der anderen Figur, sonst ''
 // Datensätze und Regeln halten die Texte unverändert mit Platzhaltern (villageTalk.text). Wer sie anzeigt, füllt sie mit
 // addressText(text, playerNames(state, actorId)).
@@ -305,6 +306,14 @@ export function villageSideStory(state, personId) {
   if (index < 0) index = steps.findIndex((step) => !finished.includes(step.id));
   if (index < 0) return { ...base, stage: 'completed', index: steps.length, step: null, text: done };
   return { ...base, stage: 'active', index: index + 1, step: sideStep(steps[index]), text: steps[index].text };
+}
+
+export function fabiusReturn(day) {
+  if (!Number.isSafeInteger(day) || day < 1 || FABIUS_DAYS.includes(calendarOf(day).dayOfSeason)) return null;
+  let next = day + 1;
+  while (!FABIUS_DAYS.includes(calendarOf(next).dayOfSeason)) next += 1;
+  const { season, dayOfSeason } = calendarOf(next);
+  return { season, dayOfSeason };
 }
 
 /** Namen für die Anrede: die angesprochene Figur und die andere Figur der Welt. Ohne Namen leere Zeichenfolgen. */

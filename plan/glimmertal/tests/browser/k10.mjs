@@ -130,6 +130,10 @@ async function lesson(p, touch, name) {
     const now = await hintIs(p, step.id);
     lap.push(now?.id);
     t.check(`B4 · ${name}: Hinweis „${step.id}“ steht da, im Wortlaut`, now?.id === step.id && now.text === plainText(step[touch ? 'touch' : 'key']), J(now));
+    if (step.id === 'bauen') t.check(`B4 · ${name}: der Kasten verdeckt weder Uhr noch Kompass, Datum, Schritt oder Fläche`, await q(p, '.glim-hud-teach', (el) => {
+      const a = el.getBoundingClientRect();
+      return [...el.closest('.glim-play').querySelectorAll('.glim-hud-pill, .glim-hud-step, .glim-touch button')].every((x) => { const b = x.getBoundingClientRect(); return !b.width || b.left >= a.right || b.right <= a.left || b.top >= a.bottom || b.bottom <= a.top; });
+    }));
     if (step.id === 'laufen' || step.id === 'bauen') await shot(p, `b4-${name}-${step.id}`);
     await does[step.id]();
     const ok = await hintIs(p, step.id, 200);

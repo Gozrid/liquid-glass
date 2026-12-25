@@ -72,6 +72,7 @@ assets/js/os/store/
         │   ├── input.js          [U] Maus, Tastatur und Touch in Absichten übersetzen
         │   ├── hud.js            [U] Werkzeug, Schnellleiste, Energie und Meldungen
         │   ├── avatar.js         [U] Figuren-Editor und Gestenrad
+        │   ├── compass.js        [U] Himmelsrichtungen für Karte, Schrittanzeige und Kompass
         │   ├── panels.js         [U] Tafeln für Herstellen, Versandkiste und Bestellung (ab Phase 2)
         │   ├── journal.js        [U] Tagebuch, Karte und Kapitelentscheidungen
         │   ├── controls.js       [U] alle Texte zur Bedienung, Hinweise beim ersten Spielen, Seite „Steuerung“
@@ -450,8 +451,9 @@ builder/editor.js   mountEditor(root, { blocks, shipped, origin, drafts, meta, o
   origin            Ursprung des Orts in der Editorwelt, für den Hof WEIDENHANG_ORIGIN
   drafts            Ablage aus createDrafts({ db, validatePlace, blocks })
   meta              { seed, generator, bounds } der Editorwelt
-  onBack()          zurück ins Startmenü; der Editor fragt bei ungesicherten Änderungen vorher nach
-  onTestWorld(place)   „Testwelt mit diesem Entwurf anlegen“: die Sitzung öffnet damit eine neue Welt
+  onBack({ keep })  zurück ins Startmenü; der Editor fragt bei ungesicherten Änderungen vorher nach
+  onTestWorld(place, { keep })   „Testwelt mit diesem Entwurf anlegen“: die Sitzung öffnet damit eine neue Welt; fragt vorher ebenso
+  dispose({ keep = true }) → Promise   räumt ab; sichert dabei einen geänderten Entwurf still, außer mit keep: false
 ```
 
 - **Spielfläche.** Partie und Editor zeichnen über `stage.js`. Die Fläche `.glim-play` trägt Zeichenfläche, Touch-Ebene und HUD. `look` führt die Kamera nach und lädt Teilstücke um sie herum, `dirty` reicht geänderte Teilstücke neu ein.
@@ -468,7 +470,8 @@ Festlegungen aus der Lieferung 0C-B Stufe 2 und ihrem Anschluss (02.12.2026):
 - **Palette.** Alle festen Blöcke der Blocktabelle, im HUD ohne Zahl (`count: null`).
 - **Sitzung.** `session.openBuilder()` öffnet die Datenbank einmal je Fenster (`openLasting`), legt die Ablage an und hängt den Editor in die Ebene der Partie. Die Sitzung räumt den Editor ab: bei „Menü“ (`onBack`), bei „Testwelt“ (`onTestWorld`) und beim Schließen des Fensters. Die Datenbank schließt mit dem Fenster. Ohne erreichbaren Speicher zeigt die Sitzung eine Meldung statt des Editors. `session.editor` ist der offene Editor (Prüfhaken `editor.debug`).
 - **Landschaft.** Editor und Testwelt verwenden denselben festen Startwert (`EDITOR_SEED` in `session.js`). Die Testwelt entsteht über `openWorld({ [place.id]: place }, { seed })`, der Entwurf ersetzt darin den mitgelieferten Ort. Das zweite Profil erhält ihn über den Abgleich.
-- **Offen.** Beim Schließen des Fensters mit ungesicherten Änderungen fragt noch niemand nach. Der Export lädt eine Datei aufs Gerät (`download` aus `os/kit.js`). Ein Werkzeug „Ersetzen“ und die rechteckige Auswahl folgen mit 2B.
+- **Ungesicherte Änderungen** (Korrektur B6, 24.12.2026). „Menü“ und „Testwelt“ stellen dieselbe Frage mit eigenen Texten. `keep: false` steht für „Verwerfen“ und „Ohne Sichern testen“ und geht über die Sitzung an `dispose` weiter. Beim Schließen des Fensters sichert `dispose` den geänderten Entwurf still, die Datenbank schließt erst danach (`settling`).
+- **Offen.** Der Export lädt eine Datei aufs Gerät (`download` aus `os/kit.js`). Ein Werkzeug „Ersetzen“ und die rechteckige Auswahl folgen mit 2B.
 
 `blockId: null` entfernt die Zelle (der Untergrund erscheint wieder), `'block.air'` setzt eine ausdrückliche Luftzelle. `toPlace()` sortiert Zellen nach y, z, x und Anker nach ID. `loadDraft` liefert `null`, wenn es keinen Entwurf gibt. Die Ablage speichert die normalisierte Form von `validatePlace` und prüft sie beim Laden erneut. Die Normalisierung muss deshalb bei wiederholter Anwendung dasselbe Ergebnis liefern. Innerhalb von `fn` nur auf Anfragen der Transaktion warten, sonst endet sie vorzeitig (`tx_inactive`).
 
@@ -708,6 +711,7 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 ```
 
 - **Neuzeichnen ohne Neubau (Korrekturen B2).** Flächen zeichnen bei neuem Stand alles neu und übergeben es `patch(parent, kinder)` aus `ui/patch.js` statt `replaceChildren`. Vorhandene Elemente bleiben stehen und übernehmen Attribute, Text und Handler, damit ein Klick auch dann trifft, wenn zwischen Drücken und Loslassen neu gezeichnet wird. Schlüssel sind `data-key`, `data-act`, `data-item`, `data-area`, `data-recipe`, `data-slot`, `data-id`, `data-tab` und `data-group`. Handler auf gezeichneten Elementen gehen über `runs(el, { click })`, eine feste Zeichenfläche steht als `keep(canvas)` im Bild. Die Regeln für Zeichenfunktionen stehen im Kopf der Datei. Was über Knöpfen kommt und geht, darf sie nicht verschieben.
+- **Richtungen (Korrekturen G13, B13).** Karte, Schrittanzeige und Kompass rechnen mit `ui/compass.js`: Norden ist −Z, `compass(from, to)` nennt Blöcke und Himmelsrichtung. `hud.setWay(text)` zeigt unter dem Schritttext den Weg zur Marke (`wayTo`, bei zwei Stationen die nähere freie, ab 5 Blöcken Nähe nichts), höchstens zweimal je Sekunde und außerhalb der vorgelesenen Fläche. `hud.setCompass(yaw)` steht neben der Uhr und ändert sich in Schritten von 5 Grad. Auf der Karte ist die eigene Figur ein Pfeil (`data.yaw` in Grad ab Norden, auf 15 gerundet), die Legende nennt zu jedem Ort Richtung und Abstand.
 - **Flächen.** Rad, Inventar und Figuren-Editor tragen `data-glim-ui` und `data-view` (`gestures`, `inventory`, `avatar`). Solange eine offen ist, gibt die Sitzung den Zeiger frei (`dispose.release()`) und löst keine Bauaktion aus. Esc schließt die oberste.
 - **Ergänzungen aus 1U.** `attachInput(…, { off: [...] })` schaltet einzelne neue Auslöser ab (`PLAY_ACTIONS` nennt sie), `dispose.setSuggest(on)` zeigt die Vorschlagsart an der Touch-Fläche. `onClose` einer Fläche kommt nur, wenn die Spielerin schließt, nach einer Wahl im Gestenrad kommt nur `onPick`, `close()` und `dispose()` melden nichts. Der Figuren-Editor räumt sich nach Speichern oder Abbrechen selbst ab. Offene Flächen fangen Tasten am Fenster ab. Touch-Flächen lösen beim Loslassen aus, ab 14 Pixel Weg wird daraus Blickdrehen. `ui/hud.js` exportiert die Leistenhilfen `fullBar`, `placeOnBar`, `swapBar`, `clearBar`, dazu `SAVE_TEXT` und `panelKeys`. `ui/photo.js`: `PHOTO_DIR`, `photoName`. Kennzeichen der Flächen: [Bericht 1U](berichte/1u/2026-12-02-01/BERICHT.md).
 - **Vorschlagsart.** Solange sie an ist, erzeugt „Setzen“ einen Bauvorschlag und „Abbauen“ entfernt den Vorschlag im Ziel. „Annehmen“ übernimmt den Vorschlag im Ziel, ohne Ziel alle der anderen. Die Sitzung übersetzt das in die Aktionen aus 9.8.
@@ -1594,6 +1598,23 @@ Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sin
 - **Esc.** Im Vollbild fordert das Spiel `navigator.keyboard.lock(['Escape'])` an (Chrome, Edge). Esc bleibt damit Menü- und Schließtaste, langes Drücken beendet das Vollbild. Weil der Browser den Mauszeiger dann nicht mehr selbst freigibt, tut es `input.js` bei Esc. Ohne die Sperre beendet Esc zuerst das Vollbild.
 - **Ende.** Schließen der App, ein anderes Fenster im Vordergrund und jedes Kürzel von fableOS beenden das Vollbild.
 
+### 16.15 · Bild und Grafik (Korrekturen D3, D4, D7 bis D10, D12)
+
+```text
+stage.setView(n, haze = n)           Sichtweite in Teilstücken, wirkt sofort und führt fogFar mit, haze stellt den Dunst für sich · stats().view, stats().haze
+renderer.setFog(far)                 Dunstgrenze in Blöcken
+createStage / createRenderer({ onContext(kind) })     'lost' | 'restored' | 'failed'
+stats().underwater                   Kamera steht im Wasser
+play.view(next?) → 4 | 5 | 6         Sichtweite dieses Geräts lesen oder stellen, gemerkt unter glimmer.view
+```
+
+- **Größe.** Der ResizeObserver merkt nur das neue Maß. Zeichenfläche und Pixeldichte stellt `stage.js` unmittelbar vor dem nächsten Bild ein, sonst löscht die Größenänderung das Bild und es flackert.
+- **Unter Wasser.** Liegt das Auge in einer Wasserzelle unter der Oberfläche, gilt `DIVE` aus `renderer.js`: dichter, blauer Dunst ab der Kamera, kein Himmel, kein Regen, kein Schnee. Der Wasserdurchgang zeichnet dann auch die Oberfläche von unten.
+- **Grafikverlust.** Ein Verlust lehnt offene Aufnahmen ab, `capture()` lehnt ohne Kontext sofort ab. Bleibt das Bild 3 Sekunden sichtbarer Zeit weg oder scheitert der Neuaufbau, zeigt die Sitzung die Tafel „Das Bild ist weg“ mit `[data-act="reload"]`: sichern, dann Seite neu laden. Die Tafel gibt über `play.calm()` den gefangenen Mauszeiger frei. Sie liegt über jeder anderen Tafel, auch über der Pause (9.9), ein offenes Spielmenü geht zu. Was darunter liegt, auch die Partie, ist so lange `inert`. Alle Tasten gehören der Tafel (`panelKeys(…, { top: true })`), auch wenn darunter noch eine Szene beginnt. Im Hintergrund zählt die Zeit nicht.
+- **Netz-Worker.** Antwortet der Worker bei offenen Aufträgen 5 Sekunden und 60 Bilder lang gar nicht mehr, übernimmt der Hauptfaden. Ein langsamer Worker, der noch antwortet, bleibt.
+- **Figuren.** Feste Teile aller Figuren stehen in einem Instanzpuffer und kosten zusammen einen Zeichenaufruf. Durchsichtige und leuchtende Teile laufen weiter einzeln über `frame.later`. Figuren außerhalb des Bilds (Kugel mit `REACH` um die Hüfte) werden nicht gepackt, ihr Bewegungszustand läuft weiter. Wer eine Figur mit weiter ausladenden Teilen baut, prüft `REACH`.
+- **Sichtweite.** Das Spielmenü bietet nah, mittel und weit (4, 5, 6 Teilstücke). Vorgabe: 4 auf Handys (grober Zeiger, kurze Bildschirmseite unter 600), sonst 6. Der Baumeister bleibt bei 6. Szenen mit `wide: true` (17.2) zeigen für ihre Dauer mindestens 6. Der gemerkte Wert ändert sich dabei nicht: `play.js` leitet die Sichtweite je Bild aus `player.wide()` ab, nach Ende, Überspringen, Abbruch und Rückkehr gilt also von selbst wieder das Gerät. Gewechselt wird hinter der Blende. Endet die Szene weich, gleitet der Dunst mit der Kamera zurück.
+
 ### 16.3 · Weitere Pakete
 
 | Paket | Inhalt | Start |
@@ -1670,6 +1691,7 @@ Als **Blickziel** (`look`, `target`, `thread`, `beacon`) zählt bei Personen die
 | `bars` | `false`: keine Balken | `true` |
 | `alone` | `true`: keine unbeteiligten Bewohner im Bild | `false` |
 | `swap` | `true`: Stehen beide im Spiel näher am `at` der anderen, tauschen `ich` und `du` in der ganzen Szene die Rollen. Für Schritte mit zwei Stationen (`agree: 'stations'`): Jede ist im Bild dort, wo sie wirklich steht. | `false` |
+| `wide` | `true`: weiter Blick. Die Szene zeigt mindestens sechs Teilstücke, auch auf dem Handy, das sonst vier zeichnet (16.15). Für Szenen, deren Motiv mehr als etwa 40 Blöcke entfernt liegt | `false` |
 | `repeat` | `'tag'`: darf an jedem Tag wieder von selbst spielen | einmal |
 | `beats` | 1 bis 40 Abschnitte | Pflicht |
 
