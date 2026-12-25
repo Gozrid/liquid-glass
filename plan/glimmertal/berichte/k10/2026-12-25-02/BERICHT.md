@@ -13,8 +13,11 @@ Am zusammengeführten Stand:
 | `k04-partie.mjs` | 94 / 0 |
 | `2i-hof.mjs` | 187 / 1, siehe unten |
 | `7a.mjs` | 28 / 1, siehe unten |
+| `7a.mjs 7b 7g 7m 7f` | 71 / 0 |
+| `k10.mjs b4` mit neuer Prüfung für den Umschalter „Tastatur“/„Touch“ | 34 / 0 |
+| `2u.mjs`, `1k-u.mjs`, `0b-u.mjs` | 155 / 0, 104 / 0, 75 / 0 |
 
-Vor dem Hineinmergen des Ziels, alle ohne Fehler: 1k 82, cs-system 39, cs-prolog 32, vollbild 27, 7n 49, 7k 8, 4i 16, 2u 155, 1u 130, 1k-u 104, 0b-u 75, k04-tafeln 91, 7u-editor 155, 4u 38, 3u.
+Vor dem Hineinmergen des Ziels, alle ohne Fehler: 1k 82, cs-system 39, cs-prolog 32, vollbild 27, 7n 49, 7k 8, 4i 16, 1u 130, k04-tafeln 91, 7u-editor 155, 4u 38, 3u.
 
 Zwei Fehlschläge sind auch am unveränderten Ziel rot (Gegenläufe von k17 in einer eigenen Arbeitskopie des Ziels):
 
