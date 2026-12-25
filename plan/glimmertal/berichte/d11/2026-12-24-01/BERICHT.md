@@ -13,4 +13,4 @@
 
 In der Szene „Versöhnung im Sturm“ regnet und donnert es auch an einem Sonnentag, danach ist es wieder still. Die Pegel des Donners sind aus dem Dachfaktor gerechnet, geprüft in `unit/d11`.
 
-**Offen.** Den Donner hat noch niemand gehört, Hörprobe wie bei [D2](../../d2/2026-12-24-01/BERICHT.md).
+**Offen.** Den Donner hat noch niemand gehört, Hörprobe wie bei [D2](../../d2/2026-12-24-02/BERICHT.md).
