@@ -44,7 +44,7 @@ import { style } from '../../../../kit.js';
 import { LOOKS, LOOK_FIELDS, NAME_MAX, defaultLook, validateLook, sameLook, cleanName, lockKey, openKeys, pieceOf, wardrobeState } from '../content/looks.js';
 import { GESTURES } from '../content/gestures.js';
 import { controlSvg } from './pixels.js';
-import { panelKeys, trapTab } from './hud.js';
+import { panelKeys, touchOn, trapTab } from './hud.js';
 
 /** Abschnitte des Editors in LOOK_FIELDS-Reihenfolge: Formen als Wahlknöpfe, Farben als große Farbfelder. */
 const PARTS = [
@@ -444,7 +444,8 @@ export function mountGestureWheel(root, { gestures = GESTURES, onPick = () => {}
     type: 'button', dataset: { act: 'gesture', kind: g.id }, 'aria-label': `${g.name}${i < 9 ? ` (${i + 1})` : ''}`,
     style: { '--a': `${(360 / list.length) * i}deg` },
   }, h('span', { 'aria-hidden': 'true', html: GESTURE_SIGNS[g.id] }, GESTURE_SIGNS[g.id] ? null : g.name.slice(0, 1)), h('small', g.name), i < 9 ? h('i', String(i + 1)) : null));
-  const mid = h('button.mid', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Ohne Geste schließen' }, h('b', 'Gesten'), h('small', 'Esc schließt'));
+  const midText = h('small');
+  const mid = h('button.mid', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Ohne Geste schließen' }, h('b', 'Gesten'), midText);
   const ring = h('div.glim-wheel-ring', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Gestenrad' }, mid, keys);
   const el = h('div.glim-wheel', { hidden: true, dataset: { glimUi: '', view: 'gestures', open: 'false' } }, ring);
   root.append(el);
@@ -488,6 +489,7 @@ export function mountGestureWheel(root, { gestures = GESTURES, onPick = () => {}
     open() {
       if (gone || shown) return;
       shown = true;
+      midText.textContent = touchOn(root) ? 'Hier schließen' : 'Esc schließt';
       release = panelKeys(el, onKey);
       el.hidden = false;
       el.dataset.open = 'true';

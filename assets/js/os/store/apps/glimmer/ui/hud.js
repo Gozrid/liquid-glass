@@ -56,7 +56,7 @@
 //   7K · Gefahr und Kampf (technik.md 16.8):
 //   setCourage({ mut, max, hit } | null)   Mut als max Punkte neben der Energie · [data-glim-courage] data-value, data-max. Ändert
 //                               sich hit (Uhr der letzten Berührung), leuchten Mut und Energie kurz auf (data-hit am Mut, Klasse is-hit).
-//   setDown({ self, left, canWake } | null)   self: Karte „Gefallen“ mit Restzeit left (Sekunden) und, wenn canWake, Knopf
+//   setDown({ self, left, canWake, name } | null)   name: Name der anderen, leer „Die andere“. self: Karte „Gefallen“ mit Restzeit left (Sekunden) und, wenn canWake, Knopf
 //                               „Zu Hause aufwachen“ (onHome()) · [data-glim-down] data-self, data-left, data-wake; Knopf data-act="home".
 //                               self false: kleiner Hinweis bei der Uhr, dass die andere gefallen ist und der Faden sie holt
 //                               · [data-glim-partner] data-left.
@@ -81,6 +81,8 @@
 //   · blueprintShape · selectionBox · cleanName · blueprintName · sizeText · turnText · FREEFORM_LIMITS · PREVIEW_MAX
 //   blueprintCells und blueprintNeed kommen aus sim/building.js (6S) und werden als Parameter hereingereicht.
 // stepControl(view) → 'thread' | 'use' | 'both' | null   rein: Bedienung neben dem Schritt (view.control, sonst nach role)
+// touchOn(el) → boolean   Zeigt die Spielfläche von el Touch-Flächen? · controlText(act, touch) → 'Taste T' | 'Fläche „Faden“'
+//   Jeder Text, der eine Bedienung nennt, nimmt diese beiden (Korrekturen B17).
 // slotDef(blocks, id) → { id, name, color, kind: 'block' | 'item' } | null   rein: Block (außer Luft) oder Gegenstand aus ITEMS
 //
 // mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), items? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
@@ -108,7 +110,7 @@ import { controlPath } from './pixels.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
-import { KEYS } from './input.js';
+import { KEYS, faceName } from './input.js';
 import { patch } from './patch.js';
 
 /** Aus Ziel und Modus die Rahmen für den Renderer: Abbauen markiert den Treffer, Setzen die leere Nachbarzelle. */
@@ -328,6 +330,15 @@ export function stepControl(view) {
 const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control'];
 const sameStep = (a, b) => !!a && !!b && STEP_FIELDS.every((f) => (a[f] ?? null) === (b[f] ?? null));
 const keyName = (act) => String(KEYS[act] || '').replace(/^Key/, '');
+/** Zeigt die Spielfläche, zu der el gehört, gerade Touch-Flächen? Texte nennen dann Flächen statt Tasten. */
+export const touchOn = (el) => !!el?.closest?.('.glim-input')?.querySelector(':scope > .glim-touch');
+const KEY_TEXT = { Space: 'Leertaste', Escape: 'Taste Esc' };
+/** Wie eine Bedienung heißt: 'Taste T' am Computer, 'Fläche „Faden“' bei Touch. '' ohne eigene Taste oder Fläche. */
+export function controlText(act, touch) {
+  if (touch) return faceName(act) && `Fläche „${faceName(act)}“`;
+  const mouse = { break: 'Linksklick', place: 'Rechtsklick' }[act];
+  return mouse || KEY_TEXT[KEYS[act]] || (/^Key[A-Z]$/.test(KEYS[act]) ? `Taste ${keyName(act)}` : '');
+}
 const CONTROL_NAME = { thread: 'Faden', use: 'Benutzen' };
 
 // ---------- Leiste ordnen (rein) ----------
@@ -738,6 +749,7 @@ style('glimmer-hud', `
   font: 700 13px/1.1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
 .glim-hud-journal kbd { margin-left: 7px; color: #ffe3af; }
 @media (hover: none), (pointer: coarse) { .glim-hud-journal kbd { display: none; } }
+.glim-input:has(> .glim-touch) .glim-hud-journal kbd { display: none; }
 .glim-hud-pill { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 13px; background: rgba(10, 16, 26, .66);
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22), 0 4px 14px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); white-space: nowrap; }
@@ -1441,14 +1453,16 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (gone) return;
       const self = !!d?.self;
       const left = Number.isFinite(d?.left) ? Math.max(0, Math.round(d.left)) : 0;
-      const key = d ? `${self}/${left}/${!!d.canWake}` : null;
+      const who = d?.name || 'Die andere';
+      const reach = d && !self ? controlText('thread', touchOn(root)) : '';
+      const key = d ? `${self}/${left}/${!!d.canWake}/${who}/${reach}` : null;
       if (key === downKey) return;
       downKey = key;
       el.classList.toggle('is-down', !!d && self);
       partner.hidden = !d || self;
       if (d && !self) {
         partner.dataset.left = String(left);
-        partnerText.textContent = `Die andere ist gefallen – hol sie mit dem Faden (${keyName('thread')}) · ${left} s`;
+        partnerText.textContent = `${who} ist gefallen. Hilf mit dem Glimmerfaden auf (${reach}) · ${left} s`;
       }
       if (!d || !self) { fallen.hidden = true; fallen.replaceChildren(); return; }
       Object.assign(fallen.dataset, { self: 'true', left: String(left), wake: String(!!d.canWake) });
@@ -1458,7 +1472,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       fallen.replaceChildren(h('div.glim-rest-card', { role: 'status', 'aria-live': 'polite' },
         icon('moon'), h('h2', 'Hingefallen'),
         h('p', d.canWake ? 'Gleich wachst du zu Hause wieder auf – deine Sachen bleiben bei dir.'
-          : `Die andere kann dich mit dem Glimmerfaden wieder aufhelfen · noch ${left} s`),
+          : `${who} kann dir mit dem Glimmerfaden aufhelfen · noch ${left} s`),
         home));
       fallen.hidden = false;
     },

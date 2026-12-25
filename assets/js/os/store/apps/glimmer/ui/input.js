@@ -56,6 +56,7 @@ export const KEYS = {
   accept: 'KeyR',
   use: 'KeyQ',
   thread: 'KeyT',
+  journal: 'KeyJ',
 };
 /** Auslöser aus technik.md 9.10 und 10.5: nur ohne editor, einzeln abschaltbar über optionen.off. */
 export const PLAY_ACTIONS = Object.freeze(['gesture', 'inventory', 'photo', 'suggest', 'accept', 'use', 'thread']);
@@ -130,10 +131,13 @@ style('glimmer-input', `
 .glim-touch-btn[data-act="undo"] { right: calc(228px + var(--sr)); }
 `);
 
-const LABELS = { break: 'Abbauen', place: 'Setzen', jump: 'Springen', camera: 'Kamera wechseln', menu: 'Menü',
+/** Namen der Touch-Flächen (aria-label). Was sichtbar auf der Fläche steht, nennt faceName. */
+export const LABELS = { break: 'Abbauen', place: 'Setzen', jump: 'Springen', camera: 'Kamera wechseln', menu: 'Menü',
   up: 'Hoch', down: 'Runter', undo: 'Zurücknehmen', redo: 'Wiederholen', mode: 'Art wechseln',
   gesture: 'Geste', inventory: 'Inventar', suggest: 'Vorschlag', accept: 'Annehmen', use: 'Benutzen', thread: 'Faden' };
 const SHORT = { camera: 'Kamera' };      // Beschriftung auf kleinen Flächen, wo der volle Name nicht passt
+/** Sichtbarer Name der Touch-Fläche eines Auslösers, '' ohne eigene Fläche. */
+export const faceName = (act) => SHORT[act] || LABELS[act] || '';
 const HOLD = { jump: true, up: true, down: true };      // Touch-Flächen, die gehalten werden (Achse statt Aktion)
 
 const editable = (t) => !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''));
@@ -145,7 +149,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
   const editor = opt.editor === true;
   const extra = new Set(editor ? [] : PLAY_ACTIONS.filter((a) => !(Array.isArray(opt.off) && opt.off.includes(a))));
   const keyAct = Object.fromEntries([...extra].map((a) => [KEYS[a], a]));
-  if (!editor && opt.journal) keyAct.KeyJ = 'journal';
+  if (!editor && opt.journal) keyAct[KEYS.journal] = 'journal';
   const win = surface.closest('.win');
   const offs = [];
   const on = (target, type, fn, o) => { target.addEventListener(type, fn, o); offs.push(() => target.removeEventListener(type, fn, o)); };
@@ -378,7 +382,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
   function button(act, size = '') {
     return h('button.glim-touch-btn', { type: 'button', tabIndex: -1, dataset: { act }, 'aria-label': LABELS[act], class: size },
       h('span', { html: controlSvg(act), style: { display: 'contents' } }),
-      size === 'small' ? null : h('span', SHORT[act] || LABELS[act]));
+      size === 'small' ? null : h('span', faceName(act)));
   }
   const toggles = { suggest: false, thread: false };     // Zustand, den die Sitzung an den Flächen anzeigen lässt
   const paint = (act) => {

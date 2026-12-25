@@ -868,8 +868,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const other = fightOf(rec, otherId)?.down;
     const otherLeft = other ? Math.max(0, other.tick + COMBAT.REVIVE_WINDOW - lastTick) : 0;
     hud.setCourage(combatActive(rec) || down ? { mut: mutOf(self, lastTick), max: COMBAT.MUT_MAX, hit: self?.hit ?? null } : null);
-    hud.setDown(down ? { self: true, left: Math.ceil(left / rate), canWake }
-      : other && otherLeft > 0 && !!rec.ability.thread ? { self: false, left: Math.ceil(otherLeft / rate) } : null);
+    const name = nameOf(rec.look[otherId]);
+    hud.setDown(down ? { self: true, left: Math.ceil(left / rate), canWake, name }
+      : other && otherLeft > 0 && !!rec.ability.thread ? { self: false, left: Math.ceil(otherLeft / rate), name } : null);
   }
 
   // ---------- 7F · Pflanzen und Glimmerwesen (technik.md 16.4) ----------
