@@ -28,6 +28,7 @@ import { h } from '../../../../core/util.js';
 import { style, download } from '../../../kit.js';
 import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
+import { deviceOf, mountControls } from './ui/controls.js';
 import { createFullscreen } from './ui/fullscreen.js';
 import { arrowFocus, panelKeys, trapTab } from './ui/hud.js';
 import { mountLobby, mountChoice, describePause } from './ui/lobby.js';
@@ -163,6 +164,7 @@ export function createSession({ win, root, args = {} }) {
   let attempts = 0;
   let editor = null;             // offener Baumeister
   let closeGameMenu = null;      // schließt das offene Spielmenü
+  let closeHelp = null;          // schließt die Seite „Steuerung“
   let db = null;                 // Promise der Datenbank dieses Fensters
   let lib = null;                // Promise der Weltbibliothek dieses Fensters
   let settling = Promise.resolve();      // letzter Schnappschuss beim Verlassen einer Welt
@@ -198,8 +200,8 @@ export function createSession({ win, root, args = {} }) {
       console.warn(`[glimmer] Wechsel ${state} → ${next} ist nicht vorgesehen`);
       return false;
     }
-    // Das Spielmenü gehört zur Partie: Es bleibt beim gemeinsamen Sichern offen und geht bei jedem anderen Wechsel zu
-    if (!(inPlay() && (next === 'playing' || next === 'saving'))) closeGameMenu?.();
+    // Spielmenü und Seite „Steuerung“ gehören zur Partie: Sie bleiben beim gemeinsamen Sichern offen und gehen bei jedem anderen Wechsel zu
+    if (!(inPlay() && (next === 'playing' || next === 'saving'))) { closeGameMenu?.(); closeHelp?.(); }
     const prev = leave;
     leave = null;
     try { prev?.(); } catch (err) { console.error('[glimmer] Aufräumen', err); }
@@ -339,6 +341,7 @@ export function createSession({ win, root, args = {} }) {
     if (d.off) return;
     clearInterval(d.timer);
     closeGameMenu?.();
+    closeHelp?.();
     const back = document.activeElement;
     const off = panel(over, {
       title: 'Das Bild ist weg',
@@ -388,7 +391,7 @@ export function createSession({ win, root, args = {} }) {
         onRemove: (worldId) => removeWorld(worldId),
         onExport: (worldId) => exportWorld(worldId),
         onImport: (text) => importWorld(text),
-        fullscreen: screenButton(),
+        fullscreen: screenButton(), onControls: () => showControls(),
       });
       menu = view;
       if (note) view.notice(note.text, note.kind);
@@ -405,7 +408,7 @@ export function createSession({ win, root, args = {} }) {
         onProbe: features.open ? () => openProbe({ volatile: true }) : null,
         onJoin: features.join ? () => joinWorld() : null,
         onBuild: features.build ? chooseBuilderPlace : null,
-        fullscreen: screenButton(),
+        fullscreen: screenButton(), onControls: () => showControls(),
         stage: { label: STAGE.label, note: storeText(err, 'Der Speicher dieses Browsers ist nicht erreichbar. Welten bleiben nur bis zum Schließen bestehen.') },
       });
       return view;
@@ -776,8 +779,8 @@ export function createSession({ win, root, args = {} }) {
         send: (channel, message) => (n === net && n.peer ? n.peer.send(channel, message) : false),
         onGap: () => { if (n === net && n.play && (state === 'playing' || held())) pause('gap'); },
         onMenu: () => { if (n === net && inPlay()) gameMenu(); },
-        blocked: () => !!closeGameMenu || !!dark?.off,
-        onScene: () => { if (n === net) closeGameMenu?.(); },       // eine Szene oder der Abspann beginnt: das Menü geht zu wie jede Tafel
+        blocked: () => !!(closeGameMenu || closeHelp || dark?.off),
+        onScene: () => { if (n === net) { closeGameMenu?.(); closeHelp?.(); } },       // eine Szene oder der Abspann beginnt: das Menü geht zu wie jede Tafel
         onDelta: (delta) => journal(n, delta),
         onContext: (what) => { if (n === net) graphics(what); },
       });
@@ -924,12 +927,42 @@ export function createSession({ win, root, args = {} }) {
   }
 
   /**
+   * Fokus zurück, wenn eine Fläche über der Partie zugeht. Was ihn vorher hatte, kann inzwischen verborgen sein: dann die laufende
+   * Szene (steht eine Entscheidung da, die erste Antwort), sonst die Spielfläche.
+   */
+  function refocus(before) {
+    const scene = stage.querySelector('.glim-scene[data-open="true"]');
+    for (const el of [before === scene ? null : before, scene?.querySelector('[data-answer]'), scene, stage.querySelector('.glim-play canvas')]) {
+      if (!el || !root.contains(el)) continue;
+      el.focus({ preventScroll: true });
+      if (document.activeElement === el) return;
+    }
+  }
+
+  /** Seite „Steuerung“ (ui/controls.js) über Partie, Startmenü oder Lobby. In der Partie ruht die Bedienung so lange wie beim Spielmenü. */
+  function showControls() {
+    if (closeHelp || state === 'closed' || state === 'builder') return;
+    closeGameMenu?.();
+    const before = document.activeElement;
+    const { touch, both } = deviceOf(net?.play ? stage.querySelector('.glim-play') : null);
+    net?.play?.calm();
+    const done = (close) => () => {
+      const held = document.activeElement === document.body || over.contains(document.activeElement);
+      closeHelp = null;
+      close?.();
+      if (held) refocus(before);
+    };
+    const close = mountControls(over, { touch, both, has: (id) => !net?.play || net.play.has(id), onClose: done(null) });
+    closeHelp = done(close);
+  }
+
+  /**
    * Esc in der Partie: kleines Menü über der weiterlaufenden Welt. focus: Kennung des Knopfs, der den Fokus erhält.
    * Ist es schon offen, schließt der Aufruf es. Solange es offen ist, ruht die Bedienung der Partie (blocked).
    * Beginnt eine Szene oder der Abspann, geht es zu (onScene). Über einer laufenden Szene geöffnet, behält es Tasten und Fokus, bis es zugeht.
    */
   function gameMenu(focus = null) {
-    if (closeGameMenu) { closeGameMenu(); return; }
+    if (closeGameMenu || closeHelp) { (closeGameMenu || closeHelp)(); return; }
     if (leave || !net || dark?.off) return;
     let off = null;
     const openedAt = focus ? -Infinity : performance.now();
@@ -938,14 +971,7 @@ export function createSession({ win, root, args = {} }) {
       const held = document.activeElement === document.body || over.contains(document.activeElement);
       off?.();
       if (closeGameMenu === closeMenu) closeGameMenu = null;
-      if (!held) return;
-      // Was vorher den Fokus hatte, kann inzwischen verborgen sein: dann die laufende Szene (steht eine Entscheidung da, die erste Antwort), sonst die Spielfläche
-      const scene = stage.querySelector('.glim-scene[data-open="true"]');
-      for (const el of [before === scene ? null : before, scene?.querySelector('[data-answer]'), scene, stage.querySelector('.glim-play canvas')]) {
-        if (!el || !stage.contains(el)) continue;
-        el.focus({ preventScroll: true });
-        if (document.activeElement === el) return;
-      }
+      if (held) refocus(before);
     };
     const onKey = (e) => {
       if (e.key === 'Escape') {
@@ -975,6 +1001,8 @@ export function createSession({ win, root, args = {} }) {
         { id: 'resume', label: 'Weiter', primary: true, run: closeMenu },
         { id: 'save', label: 'Gemeinsam sichern', run: () => { closeMenu(); askSave(); } },
         { id: 'avatar', label: 'Figur gestalten', run: () => { closeMenu(); net?.play?.openAvatar(); } },
+        { id: 'photo', label: 'Foto aufnehmen', run: () => { closeMenu(); net?.play?.photo(); } },
+        { id: 'controls', label: 'Steuerung', run: () => showControls() },
         ...(audio ? [volume('sound', 'Klang'), volume('music', 'Musik'), volume('voice', 'Stimmen')] : []),
         ...(net.play ? [range()] : []),
         ...(screen.supported ? [{ id: 'fullscreen', label: screen.label, run: () => { screen.toggle(); closeMenu(); } }] : []),
@@ -1029,6 +1057,7 @@ export function createSession({ win, root, args = {} }) {
     openBuilder,
     saveTogether,
     askSave,
+    showControls,
     /** Löst auf, sobald der letzte Schnappschuss einer verlassenen Welt steht. */
     settled: () => settling,
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },

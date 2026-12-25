@@ -300,8 +300,14 @@ export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClos
     el.dataset.open = 'false';
     release?.();
     release = null;
-    previousFocus?.focus?.({ preventScroll: true });
+    // Unter der Blende einer Szene gehörte der Fokus ihr, sie ist jetzt verborgen: dann bekommt ihn die Spielfläche
+    const back = previousFocus;
     previousFocus = null;
+    for (const target of [back, root.querySelector('canvas')]) {
+      if (!target || target === document.body) continue;
+      target.focus({ preventScroll: true });
+      if (document.activeElement === target) return;
+    }
   }
   /** Ende durch die Spielerin: Zustimmung genau einmal, dann schließen. */
   function finish() {

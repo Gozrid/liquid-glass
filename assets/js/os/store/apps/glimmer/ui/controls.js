@@ -1,0 +1,179 @@
+// controls.js — Glimmertal: alle Texte zur Bedienung aus einer Quelle, je für Tastatur und Touch. Eigentümer: Bedienung (U).
+// Vertrag: technik.md 9.10 (Steuerung und Hinweise, Korrekturen B4).
+//
+// Rein (keine Elemente, kein Speicher):
+//   TEACH       die sechs Hinweise beim ersten Spielen [{ id, key, touch }], TEACH_END der Schluss. **fett** hebt Taste oder Fläche hervor.
+//   NEWS        Hinweise, wenn etwas Neues kommt { thread, ghost, gift }, {Name} steht für die andere
+//   ROWS        Zeilen der Seite „Steuerung“ [{ acts: [Auslöser aus KEYS…], name, key, touch, needs? }], needs: Gabe, ohne die „später“ dabeisteht
+//   createTeacher({ saved, save(stand), show(hinweis | null), without? }) → Ablauf der Hinweise:
+//     did(id)                 die Handlung eines Hinweises ist getan: laufen · springen · bauen · benutzen · inventar · tagebuch
+//     me(pos, yaw)            je Bild Ort und Blick der eigenen Figur, daraus wird „laufen“
+//     news(id, name?)         etwas Neues, jedes höchstens einmal je Gerät. Verdeckt wartet es, bis der Kasten wieder zu sehen ist.
+//     frame(dt, { visible, touch })   Zeit läuft nur, solange der Kasten zu sehen ist
+//     stop()                  „Hinweise aus“: nie wieder auf diesem Gerät
+//     state()                 Kopie des Stands { v: 1, step, seen, off }
+//     without: Kennungen, die es in dieser Welt nicht gibt. Was schon getan ist, bevor sein Hinweis dran war, wird übersprungen.
+//   HELP_KEY    Ablage je Gerät: 'glimmer.hilfe' = { v: 1, step, seen: [], off }
+// deviceOf(surface | null) → { touch, both }   welche Fassung gilt und ob das Gerät beides kann
+// mountControls(root, { touch, both, has?(gabe), onClose }) → close()   die Seite „Steuerung“ als Tafel über root. Esc, „×“, „Fertig“ und ein
+//   Tipp daneben schließen und melden onClose(), close() schließt ohne Meldung.
+//   [data-glim-ui][data-view="controls"] data-device = 'key' | 'touch', Zeilen [data-row], Knöpfe data-act device (mit data-id) · close · done
+
+import { h, coarse } from '../../../../../core/util.js';
+import { style } from '../../../../kit.js';
+import { patch } from './patch.js';
+import { arrowFocus, panelKeys, touchOn, trapTab } from './hud.js';
+
+export const HELP_KEY = 'glimmer.hilfe';
+export const TEACH = Object.freeze([
+  { id: 'laufen', key: 'Klick ins Bild und schau dich mit der Maus um. Mit **W A S D** läufst du.', touch: 'Zieh links im Bild zum Laufen und rechts zum Umsehen.' },
+  { id: 'springen', key: '**Leertaste** springt.', touch: '**Springen** liegt rechts unten.' },
+  { id: 'bauen', key: '**Linksklick** baut ab, **Rechtsklick** setzt. Mit **1** bis **9** wählst du, was du in der Hand hast.',
+    touch: '**Abbauen** und **Setzen** liegen rechts. Tipp unten auf die Leiste, um zu wählen, was du in der Hand hast.' },
+  { id: 'benutzen', key: '**Q** benutzt, was du ansiehst: Leute, Felder, Truhen.', touch: '**Benutzen** wirkt auf das, was du ansiehst: Leute, Felder, Truhen.' },
+  { id: 'inventar', key: '**E** öffnet dein Inventar.', touch: '**Inventar** liegt links unten.' },
+  { id: 'tagebuch', key: '**J** öffnet das Tagebuch. Dort steht, wie eure Geschichte weitergeht.', touch: '**Tagebuch** liegt oben links. Dort steht, wie eure Geschichte weitergeht.' },
+]);
+export const TEACH_END = Object.freeze({ id: 'schluss', key: 'Alle Tasten stehen im Menü unter „Steuerung“. Das Menü öffnet **Esc**.',
+  touch: 'Alles Weitere steht im Menü oben rechts unter „Steuerung“.' });
+export const NEWS = Object.freeze({
+  thread: { key: 'Neu: der Glimmerfaden. Schau eine Stelle an und drück **T**. Noch einmal **T** löst ihn.',
+    touch: 'Neu: der Glimmerfaden. Schau eine Stelle an und tipp **Faden**. Noch einmal tippen löst ihn.' },
+  ghost: { key: '{Name} schlägt dir etwas zum Bauen vor. **R** nimmt es an.', touch: '{Name} schlägt dir etwas zum Bauen vor. **Annehmen** setzt es.' },
+  gift: { key: 'Neue Gabe: Wähl sie im Tagebuch unter „Gaben“. Dann wirken **Linksklick** und **Rechtsklick** mit ihr.',
+    touch: 'Neue Gabe: Wähl sie im Tagebuch unter „Gaben“. Dann wirken **Abbauen** und **Setzen** mit ihr.' },
+});
+export const ROWS = Object.freeze([
+  { acts: ['move'], name: 'Laufen', key: 'W A S D oder Pfeiltasten', touch: 'links ziehen' },
+  { acts: [], name: 'Umsehen', key: 'Maus, nach einem Klick ins Bild', touch: 'rechts ziehen' },
+  { acts: ['jump'], name: 'Springen', key: 'Leertaste', touch: 'Springen' },
+  { acts: [], name: 'Abbauen und schlagen', key: 'Linksklick', touch: 'Abbauen' },
+  { acts: [], name: 'Setzen', key: 'Rechtsklick', touch: 'Setzen' },
+  { acts: ['slot'], name: 'Gegenstand wählen', key: '1 bis 9 oder Mausrad', touch: 'auf die Leiste tippen' },
+  { acts: ['use'], name: 'Benutzen, ansprechen, öffnen', key: 'Q', touch: 'Benutzen' },
+  { acts: ['inventory'], name: 'Inventar', key: 'E', touch: 'Inventar' },
+  { acts: ['craft'], name: 'Von Hand herstellen', key: 'C', touch: 'im Inventar' },
+  { acts: ['journal'], name: 'Tagebuch und Karte', key: 'J', touch: 'Tagebuch' },
+  { acts: ['thread'], name: 'Glimmerfaden halten und lösen, der anderen aufhelfen', key: 'T', touch: 'Faden', needs: 'thread' },
+  { acts: ['suggest'], name: 'Bauvorschläge zeigen statt bauen', key: 'F', touch: 'Vorschlag' },
+  { acts: ['accept'], name: 'Vorschlag annehmen', key: 'R', touch: 'Annehmen' },
+  { acts: ['gesture'], name: 'Geste zeigen', key: 'G', touch: 'Geste' },
+  { acts: ['camera'], name: 'Ansicht wechseln', key: 'V', touch: 'Kamera' },
+  { acts: ['photo'], name: 'Foto', key: 'P', touch: 'Menü, „Foto aufnehmen“' },
+  { acts: ['menu'], name: 'Menü', key: 'Esc', touch: 'oben rechts' },
+]);
+
+// ---------- Ablauf der Hinweise (rein) ----------
+export const TEACH_TIME = Object.freeze({ wait: 45, done: 1, end: 8, news: 12 });     // Sekunden
+const WALK = 3;                        // Blöcke
+const TURN = Math.PI / 6;              // 30 Grad
+const STRIDE = 2;                      // Blöcke in einem Bild: mehr ist ein Ortswechsel und kein Schritt
+const END = TEACH.length;              // step: 0 bis 5 die Hinweise, 6 der Schluss, 7 fertig
+
+export function createTeacher({ saved = null, save = () => {}, show = () => {}, without = [] } = {}) {
+  const step0 = Number.isInteger(saved?.step) ? Math.max(0, Math.min(END + 1, saved.step)) : 0;
+  const s = { v: 1, step: step0, seen: (Array.isArray(saved?.seen) ? saved.seen : []).filter((id) => Object.hasOwn(NEWS, id)), off: saved?.off === true };
+  const done = new Set();
+  const queue = [];                    // Neues, das wartet oder gerade zu sehen ist [{ id, name, left }]
+  let time = 0, after = 0, begun = false, walked = 0, turned = 0, last = null;
+  const state = () => ({ ...s, seen: [...s.seen] });
+  const keep = () => save(state());
+  const text = (entry, touch, name = '') => entry[touch ? 'touch' : 'key'].replace('{Name}', name || 'Die andere');
+  function advance() { s.step += 1; time = after = 0; begun = false; keep(); }
+  return {
+    state,
+    did(id) { done.add(id); },
+    me(pos, yaw) {
+      if (done.has('laufen')) return;
+      if (last) {
+        const d = Math.hypot(pos[0] - last.pos[0], pos[2] - last.pos[2]);
+        if (d < STRIDE) walked += d;
+        turned += Math.abs(Math.atan2(Math.sin(yaw - last.yaw), Math.cos(yaw - last.yaw)));
+      }
+      last = { pos: [...pos], yaw };
+      if (walked >= WALK && turned >= TURN) done.add('laufen');
+    },
+    news(id, name = '') {
+      if (s.off || s.seen.includes(id) || queue.some((n) => n.id === id)) return;
+      queue.push({ id, name, left: TEACH_TIME.news });
+    },
+    frame(dt, { visible = true, touch = false } = {}) {
+      if (s.off || !visible) { show(null); return; }
+      if (queue.length) {
+        const n = queue[0];
+        if (!s.seen.includes(n.id)) { s.seen.push(n.id); keep(); }
+        n.left -= dt;
+        if (n.left > 0) { show({ id: n.id, text: text(NEWS[n.id], touch, n.name), done: false }); return; }
+        queue.shift();
+      }
+      while (s.step < END && !begun && (done.has(TEACH[s.step].id) || without.includes(TEACH[s.step].id))) advance();
+      if (s.step > END) { show(null); return; }
+      begun = true;
+      const entry = s.step === END ? TEACH_END : TEACH[s.step];
+      const ok = s.step < END && done.has(entry.id);
+      if (ok) after += dt; else time += dt;
+      if (ok ? after >= TEACH_TIME.done : time >= (s.step === END ? TEACH_TIME.end : TEACH_TIME.wait)) { advance(); return; }
+      show({ id: entry.id, text: text(entry, touch), done: ok });
+    },
+    stop() { if (s.off) return; s.off = true; queue.length = 0; keep(); show(null); },
+  };
+}
+
+// ---------- Seite „Steuerung“ ----------
+export function deviceOf(surface = null) {
+  const touch = surface ? touchOn(surface) : coarse.matches;
+  const any = (q) => matchMedia(`(any-pointer: ${q})`).matches;
+  return { touch, both: any('fine') && (touch || any('coarse')) };
+}
+
+style('glimmer-controls', `
+.glim .glim-controls { z-index: 12; }
+.glim-controls dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); font-size: 14px; line-height: 1.35; }
+.glim-controls dl > div { display: contents; }
+.glim-controls :is(dt, dd) { margin: 0; padding: 6px 10px; overflow-wrap: break-word; border-bottom: 1px solid rgba(255, 232, 180, .16); }
+.glim-controls dd { font-weight: 700; color: #ffe3af; }
+.glim-controls dt small { margin-left: 6px; padding: 1px 6px; font-size: 12px; font-weight: 600; white-space: nowrap; color: #2e281b; background: #ddba7b; }
+@container (max-width: 520px) { .glim-controls dl { font-size: 13.5px; } .glim-controls :is(dt, dd) { padding: 6px; } }
+`);
+
+export function mountControls(root, { touch = false, both = false, has = () => true, onClose = () => {} } = {}) {
+  let device = touch ? 'touch' : 'key';
+  let gone = false;
+  const body = h('div.glim-pan-body', { dataset: { key: 'body' } });
+  const tabs = both ? h('div.glim-pan-tabs', { role: 'tablist', 'aria-label': 'Gerät' }) : null;
+  const box = h('div.glim-pan-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Steuerung' },
+    h('div.glim-pan-head', h('h2', 'Steuerung'), h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×')),
+    tabs, body, h('div.glim-pan-foot', h('button', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
+  const el = h('div.glim-pan.glim-controls', { dataset: { glimUi: '', view: 'controls', open: 'true', device } }, box);
+  function draw() {
+    el.dataset.device = device;
+    if (tabs) patch(tabs, [['key', 'Tastatur'], ['touch', 'Touch']].map(([id, name]) => h('button', { type: 'button', role: 'tab', dataset: { act: 'device', id }, 'aria-selected': String(id === device) }, name)));
+    patch(body, h('dl', ROWS.map((row) => h('div', { dataset: { row: row.acts[0] ?? '', key: row.name } },
+      h('dt', row.name, row.needs && !has(row.needs) ? h('small', 'später') : null), h('dd', row[device])))));
+  }
+  function close() {
+    if (gone) return false;
+    gone = true;
+    release();
+    el.remove();
+    return true;
+  }
+  const leave = () => { if (close()) onClose(); };
+  el.addEventListener('click', (e) => {
+    if (e.target === el) { leave(); return; }
+    const b = e.target.closest('button');
+    if (b?.dataset.act === 'device') { device = b.dataset.id; draw(); } else if (b) leave();
+  });
+  draw();
+  root.append(el);
+  const release = panelKeys(el, (e) => {
+    if (e.key === 'Escape') { if (!e.repeat) leave(); return true; }
+    if (e.key === 'Tab') return trapTab(box, e);
+    const down = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    const roll = body.scrollHeight > body.clientHeight ? body : box;                // bei wenig Höhe rollt die ganze Tafel
+    if (down && roll.scrollHeight > roll.clientHeight) { roll.scrollTop += down * 48; return true; }
+    return arrowFocus(box, e.key);
+  });
+  box.querySelector('[data-act="done"]').focus({ preventScroll: true });
+  return close;
+}

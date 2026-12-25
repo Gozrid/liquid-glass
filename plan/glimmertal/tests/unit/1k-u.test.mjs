@@ -45,11 +45,11 @@ test('Tasten: Q Benutzen, T Faden nach Lage, an PLAY_ACTIONS angehängt, ohne Ü
   const { KEYS, PLAY_ACTIONS } = input;
   assert.equal(KEYS.use, 'KeyQ');
   assert.equal(KEYS.thread, 'KeyT');
-  assert.deepEqual(PLAY_ACTIONS, ['gesture', 'inventory', 'photo', 'suggest', 'accept', 'use', 'thread']);
+  assert.deepEqual(PLAY_ACTIONS, ['gesture', 'inventory', 'photo', 'suggest', 'accept', 'use', 'thread', 'craft']);
   assert.ok(Object.isFrozen(PLAY_ACTIONS));
   const others = [...Object.keys(KEYS.move), KEYS.jump, KEYS.camera, KEYS.menu, 'KeyB', 'ShiftLeft', 'Tab', 'KeyZ', 'KeyY',
     ...PLAY_ACTIONS.slice(0, 5).map((a) => KEYS[a])];
-  for (const a of ['use', 'thread']) assert.ok(!others.includes(KEYS[a]), `${a}: ${KEYS[a]} ist schon belegt`);
+  for (const a of ['use', 'thread', 'craft']) assert.ok(!others.includes(KEYS[a]), `${a}: ${KEYS[a]} ist schon belegt`);
   assert.equal(new Set(PLAY_ACTIONS.map((a) => KEYS[a])).size, PLAY_ACTIONS.length, 'jede Taste genau einmal');
   for (const a of PLAY_ACTIONS) assert.match(KEYS[a], /^Key[A-Z]$/, `${a}: Taste nach Lage (KeyboardEvent.code)`);
 });

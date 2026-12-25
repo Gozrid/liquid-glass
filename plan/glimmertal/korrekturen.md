@@ -432,7 +432,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
 *Ohne neues Protokoll*
 
-- [ ] <a id="b17"></a>**B17 · Am Tablet nennen Texte Flächen, am Computer Tasten**
+- [x] <a id="b17"></a>**B17 · Am Tablet nennen Texte Flächen, am Computer Tasten** · 26.12.2026 · 63f40630
   - **Behebt:** [BED-15](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-15--texte-nennen-am-tablet-tasten-die-es-dort-nicht-gibt), [GESCH-25](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-25--das-gestenrad-nennt-am-tablet-die-taste-esc) (niedrig)
   - **Lösung:** Zwei Helfer in `ui/hud.js`. `touchOn(el)` ist wahr, wenn die Spielfläche `.glim-input` eine `.glim-touch` als Kind hat. `controlText(act, touch)` liefert „Taste T“ oder „Fläche „Faden““, die Namen kommen aus `KEYS` und `LABELS` (`LABELS` dafür exportieren). Texte:
 
@@ -501,24 +501,24 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** B17
   - **Verträglichkeit:** Spielstand und Protokollfassung bleiben, `result.reason` ist freier Text. Hat nur die Gastgeberin die neue Fassung, zeigt der Gast bis zum Aktualisieren den rohen Code `partner_away`. Hat sie nur der Gast, liest er bei „zu weit weg“ weiter keinen Hinweis auf die andere. Beides stört, bricht aber nichts.
 
-- [ ] <a id="b9"></a>**B9 · Q ohne Ziel bleibt still, Herstellen von Hand hat einen eigenen Platz**
+- [x] <a id="b9"></a>**B9 · Q ohne Ziel bleibt still, Herstellen von Hand hat einen eigenen Platz** · 26.12.2026 · 82896db2
   - **Behebt:** [SP1-10](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-10--q-ins-leere-öffnet-immer-das-große-herstellen-fenster) (mittel)
   - **Lösung:** In `useAct()` entfällt der Zweig, der ohne Ziel die Tafel „Von Hand herstellen“ öffnet, samt Parameter `idle`. Neu ist die Aktion `craft` mit `KEYS.craft = 'KeyC'`, C ist im Spiel frei. Sie öffnet `openPanel({ kind: 'craft', station: null, pos: null })`, ein zweites C schließt. Im Kopf des Inventars steht neben „×“ der Knopf „Von Hand herstellen“ (`data-act="craft"`, neuer Rückruf `onCraft`). So geht es auch am Tablet, ohne eine weitere Fläche. In der Tafel zeigt der Fuß „Ohne Werkstatt geht nur Einfaches.“ wie bisher.
   - **Dateien:** `play.js:738-742`, `:998`, `ui/input.js:45-60`, `ui/hud.js:1464-1490`, Kopfkommentar `play.js`
   - **Fertig, wenn:** Q neben ein Beet drücken: nichts öffnet sich. C und der Knopf im Inventar öffnen die Tafel, Futter und Dünger lassen sich herstellen. Prüfungen, die Q ohne Ziel zum Herstellen nutzen, wechseln auf C.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="b12"></a>**B12 · Fotos gehen auch am Tablet**
+- [x] <a id="b12"></a>**B12 · Fotos gehen auch am Tablet** · 26.12.2026 · 9d57dd77
   - **Behebt:** [BED-10](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-10--fotos-lassen-sich-am-ipad-nicht-aufnehmen) (mittel)
   - **Lösung:** Neuer Eintrag „Foto aufnehmen“ im Spielmenü, nach „Figur gestalten“. Er schließt das Menü und ruft `play.photo()` auf, die Partie gibt die Funktion dafür frei. Das Bild zeigt die Welt ohne Menü und ohne HUD, denn `stage.capture()` nimmt nur die Zeichenfläche auf. Die Meldung heißt „Foto gesichert. Du findest es in der App Fotos unter „Glimmertal“.“ statt des Dateinamens.
   - **Dateien:** `session.js:690`, `play.js:985-996`, `:1466`
   - **Fertig, wenn:** Mit Touch: Menü, „Foto aufnehmen“, die Datei liegt unter `~/Bilder/Glimmertal/` und zeigt kein Menü. P arbeitet wie bisher.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="b4"></a>**B4 · Neulinge lernen die Steuerung beim Spielen und finden sie jederzeit wieder**
+- [x] <a id="b4"></a>**B4 · Neulinge lernen die Steuerung beim Spielen und finden sie jederzeit wieder** · 26.12.2026 · f27ffb19
   - **Behebt:** [BED-03](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-03--das-spiel-erklärt-seine-steuerung-nirgends), [GES-10](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-10--das-spiel-erklärt-seine-steuerung-nirgends), [SP1-01](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-01--das-spiel-erklärt-nirgends-wie-man-es-bedient), [SP1-02](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-02--in-der-geschichte-nennt-niemand-die-taste-für-den-glimmerfaden), [SP2-19](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-19--steuerung-und-gaben-erklärt-niemand) (hoch)
   - **Lösung:** Drei Teile aus einer Quelle. Neue Datei `ui/controls.js` hält alle Texte, getrennt nach Tastatur und Touch. Welche Fassung gilt, sagt `touchOn()` aus B17.
-    - [ ] **Hinweise beim ersten Spielen.** Ein Kasten oben in der Mitte (`div.glim-hud-teach`, `role="status"`) zeigt immer genau einen Hinweis. Er sperrt nichts. Ist die Handlung getan, erscheint nach einer Sekunde der nächste. Nach 45 Sekunden ohne die Handlung geht es ebenfalls weiter. Ein Knopf „Hinweise aus“ beendet die Reihe. Offene Tafeln verdecken den Kasten, seine Zeit läuft dann nicht.
+    - [x] **Hinweise beim ersten Spielen.** Ein Kasten oben in der Mitte (`div.glim-hud-teach`, `role="status"`) zeigt immer genau einen Hinweis. Er sperrt nichts. Ist die Handlung getan, erscheint nach einer Sekunde der nächste. Nach 45 Sekunden ohne die Handlung geht es ebenfalls weiter. Ein Knopf „Hinweise aus“ beendet die Reihe. Offene Tafeln verdecken den Kasten, seine Zeit läuft dann nicht.
 
       | Nr. | Tastatur | Touch | getan, wenn |
       |---|---|---|---|
@@ -530,7 +530,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | 6 | „**J** öffnet das Tagebuch. Dort steht, wie eure Geschichte weitergeht.“ | „**Tagebuch** liegt oben links. Dort steht, wie eure Geschichte weitergeht.“ | Tagebuch geöffnet |
       | Schluss, 8 Sekunden | „Alle Tasten stehen im Menü unter „Steuerung“. Das Menü öffnet **Esc**.“ | „Alles Weitere steht im Menü oben rechts unter „Steuerung“.“ | – |
 
-    - [ ] **Hinweise, wenn etwas Neues kommt.** Je einmal, im selben Kasten, 12 Sekunden. Die Zeilen 1 und 3 gelten nur, bis [G7](#g7) steht: G7 meldet jede neue Gabe mit eigener Bedienung und übernimmt dafür die Texte aus `ui/controls.js`. So kommt nie dieselbe Meldung zweimal.
+    - [x] **Hinweise, wenn etwas Neues kommt.** Je einmal, im selben Kasten, 12 Sekunden. Die Zeilen 1 und 3 gelten nur, bis [G7](#g7) steht: G7 meldet jede neue Gabe mit eigener Bedienung und übernimmt dafür die Texte aus `ui/controls.js`. So kommt nie dieselbe Meldung zweimal.
 
       | Anlass | Tastatur | Touch |
       |---|---|---|
@@ -538,7 +538,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | erster Bauvorschlag der anderen | „{Name} schlägt dir etwas zum Bauen vor. **R** nimmt es an.“ | „{Name} schlägt dir etwas zum Bauen vor. **Annehmen** setzt es.“ |
       | erste Gabe mit Knopf „benutzen“ | „Neue Gabe: Wähl sie im Tagebuch unter „Gaben“. Dann wirken **Linksklick** und **Rechtsklick** mit ihr.“ | „Neue Gabe: Wähl sie im Tagebuch unter „Gaben“. Dann wirken **Abbauen** und **Setzen** mit ihr.“ |
 
-    - [ ] **Seite „Steuerung“.** Eine Tafel wie die anderen, mit `panelKeys`, Esc und „Fertig“. Erreichbar im Spielmenü (nach „Figur gestalten“ und „Foto aufnehmen“), im Startmenü als Knopf neben „Vollbild“ und in der Menüleiste unter „Spiel“ (`glimmer.js` · `menus()`). Sie zeigt die Fassung des Geräts. Hat das Gerät beides, schaltet ein Knopf „Tastatur“ / „Touch“ um.
+    - [x] **Seite „Steuerung“.** Eine Tafel wie die anderen, mit `panelKeys`, Esc und „Fertig“. Erreichbar im Spielmenü (nach „Figur gestalten“ und „Foto aufnehmen“), im Startmenü als Knopf neben „Vollbild“ und in der Menüleiste unter „Spiel“ (`glimmer.js` · `menus()`). Sie zeigt die Fassung des Geräts. Hat das Gerät beides, schaltet ein Knopf „Tastatur“ / „Touch“ um.
 
       | Was | Tastatur | Touch |
       |---|---|---|
@@ -561,15 +561,15 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
       | Menü | Esc | oben rechts |
 
       In engen Räumen wechselt die Ansicht künftig von selbst, siehe [D5](#d5). Zeilen für noch gesperrte Dinge tragen den Zusatz „später“ (Faden ohne `ability.thread`).
-    - [ ] **Taste beim Schritt.** `play.js:1348` setzt `control` nicht mehr immer auf `null`. Hat der laufende Schritt `when.op` gleich `threadAtMark` oder `threadOn` und hält noch niemand den Faden (`role === null`), gilt `control: 'thread'`. Dann zeigt das Spielbild neben dem Schritt „T Faden“ oder die Fläche „Faden“, wie in der Hofprobe. Sonst bleibt `null`. Wie und wo man zustimmt, zeigt [G1](#g1) an derselben Stelle.
-    - [ ] **Taste bei den Gaben.** Unter „Gaben“ im Tagebuch steht beim Glimmerfaden „Freigeschaltet · Taste T“ oder „Freigeschaltet · Fläche „Faden““, bei den anderen „Freigeschaltet · unten auswählen“.
+    - [x] **Taste beim Schritt.** `play.js:1348` setzt `control` nicht mehr immer auf `null`. Hat der laufende Schritt `when.op` gleich `threadAtMark` oder `threadOn` und hält noch niemand den Faden (`role === null`), gilt `control: 'thread'`. Dann zeigt das Spielbild neben dem Schritt „T Faden“ oder die Fläche „Faden“, wie in der Hofprobe. Sonst bleibt `null`. Wie und wo man zustimmt, zeigt [G1](#g1) an derselben Stelle.
+    - [x] **Taste bei den Gaben.** Unter „Gaben“ im Tagebuch steht beim Glimmerfaden „Freigeschaltet · Taste T“ oder „Freigeschaltet · Fläche „Faden““, bei den anderen „Freigeschaltet · unten auswählen“.
 
     Der Stand liegt je Gerät unter `glimmer.hilfe` = `{ v: 1, step, seen: [], off }` im `store` aus `core/util.js`. Wer schon spielt, erledigt die sechs Hinweise nebenbei.
   - **Dateien:** `ui/controls.js` (neu, in `parts` eintragen), `ui/hud.js` (Kasten, `setTeach`), `play.js:902`, `:998`, `:1348`, `session.js:678`, `ui/start.js`, `glimmer.js` · `menus`, `ui/journal.js:501`, `tests/lib.mjs`
   - **Fertig, wenn:** Ein Browserlauf mit leerem Speicher zeigt alle sechs Hinweise nacheinander, einmal mit Tastatur und einmal mit Touch. Nach dem Neuladen kommen sie nicht wieder. Im Altwald steht bei Schritt 3 „T Faden“. Eine Unit-Prüfung gleicht die Seite mit `KEYS` ab: Jede Taste aus `KEYS` kommt vor. `tests/lib.mjs` setzt vor dem Start `glimmer.hilfe` auf `{ v: 1, off: true }`, damit die übrigen Läufe unverändert bleiben.
   - **Umfang:** groß · **Braucht:** B5, B9, B12, B17
 
-- [ ] <a id="b10"></a>**B10 · Beim ersten Betreten einer Welt gestaltet jede ihre Figur**
+- [x] <a id="b10"></a>**B10 · Beim ersten Betreten einer Welt gestaltet jede ihre Figur** · 26.12.2026 · 4762fe95
   - **Behebt:** [SP1-21](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-21--der-figuren-editor-wird-nie-angeboten) (mittel)
   - **Lösung:** Jede neue Welt trägt schon ein Aussehen: `newWorld` schreibt `DEFAULT_LOOKS` für beide Plätze. Maßgeblich ist deshalb, ob noch niemand gewählt hat: `rec.look[actorId]` fehlt, oder es gleicht `defaultLook(slot)` und hat keinen Namen. Dann öffnet die Partie beim ersten `setRunning(true)` einer Geschichtswelt den Figuren-Editor. Er bekommt den Text „So sieht dich die andere. Du kannst das später im Menü unter „Figur gestalten“ ändern.“, das Namensfeld hat den Fokus, der zweite Knopf heißt „Später“ statt „Abbrechen“. „Später“ merkt sich das Gerät unter `glimmer.figur.<worldId>`, danach fragt das Spiel nicht mehr. Die Welt läuft dabei weiter, wie heute beim Gestalten über das Menü. Erst nach dem Schließen beginnen die Hinweise aus B4. Steht `glimmer.hilfe.off`, öffnet sich nichts (Prüfungen).
   - **Dateien:** `play.js:375-388`, `:1408`, `ui/avatar.js`
@@ -577,7 +577,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** B4
   - **Verträglichkeit:** Bestehende Welten mit unverändertem Aussehen ohne Namen fragen je Gerät einmal. Sobald A5 steht, spielt S04 zuerst, dann öffnet der Editor.
 
-- [ ] <a id="b7"></a>**B7 · Morgenkarte und Abspann geben die Maus frei und bleiben stehen**
+- [x] <a id="b7"></a>**B7 · Morgenkarte und Abspann geben die Maus frei und bleiben stehen** · 26.12.2026 · 8c3669fd
   - **Behebt:** [BED-07](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-07--die-morgenkarte-verschwindet-beim-laufen-sofort-und-ein-klick-darauf-baut-das-haus-ab) (mittel)
   - **Lösung:** `morning()` ruft vor `hud.showSummary` `calm()` auf. Ebenso `credits.offer` und `credits.play`, sobald sie wirklich öffnen. `offer` gibt dafür zurück, ob es geöffnet hat. Das HUD erhält `summaryOpen()` und `closeSummary()`. `viewOpen()` berücksichtigt die Karte, `closeTop()` schließt sie zuerst. Damit wirkt kein Klick mehr auf die Welt. Der Tastenhandler der Karte beachtet wiederholte Tasten nicht: `(e) => { if (!e.repeat) closeSummary(); return true; }`. Zusätzlich schließt in den ersten 600 ms nur der Klick auf „Weiter“, damit ein gerade gedrücktes W die Karte nicht wegwischt.
   - **Dateien:** `ui/hud.js:1155-1166`, `play.js:348-362`, `:577-591`, `:1346`, `ui/credits.js`

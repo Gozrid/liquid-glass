@@ -27,6 +27,7 @@ export default {
     return {
       menus: () => [{ label: 'Spiel', items: [
         { label: 'Vollbild', icon: 'layers', checked: screen.active, disabled: !screen.supported, run: () => screen.toggle() },
+        { label: 'Steuerung', icon: 'info', disabled: session.state === 'builder', run: () => session.showControls() },
       ] }],
       /** Aufräumen: Eingabe, Bildschleife, Worker, Audio und Verbindung gehören der Sitzung und enden mit ihr. */
       onClose() {
