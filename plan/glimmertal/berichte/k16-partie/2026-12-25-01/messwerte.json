@@ -1,7 +1,7 @@
 {
   "base": "http://127.0.0.1:8116",
   "root": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k16",
-  "when": "2026-12-25T06:17:50.510Z",
+  "when": "2026-12-25T12:01:18.569Z",
   "d8": {
     "device": {
       "coarse": true,
@@ -137,7 +137,37 @@
       "mean": 59,
       "spread": 28
     },
-    "panelMs": 3021,
+    "panelMs": 3020,
+    "darunter": {
+      "menue": [
+        true,
+        [
+          "Das Bild ist weg"
+        ],
+        "tafel"
+      ],
+      "tasten": [
+        "tafel:reload",
+        "tafel:reload",
+        "tafel:reload"
+      ],
+      "weg": 0,
+      "zu": [
+        [],
+        "spiel"
+      ],
+      "tagebuch": [
+        "tafel:reload",
+        "tafel:reload",
+        "tafel:reload",
+        true
+      ],
+      "szene": [
+        "tafel:reload",
+        "tafel:reload",
+        true
+      ]
+    },
     "pause": {
       "darunter": [
         [
@@ -201,12 +231,12 @@
     },
     "reload": {
       "was": {
-        "rev": 282,
-        "tick": 357237
+        "rev": 283,
+        "tick": 357397
       },
       "now": {
-        "rev": 283,
-        "tick": 357238
+        "rev": 284,
+        "tick": 357397
       }
     }
   }
