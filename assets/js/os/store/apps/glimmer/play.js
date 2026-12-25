@@ -13,6 +13,7 @@
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
 //   audio({ sound?, music?, voice? }) → { sound, music, voice }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
 //   view(n?) → 4 | 5 | 6                    Sichtweite in Teilstücken lesen oder stellen, je Gerät gemerkt
+//   release()                               lässt Gehaltenes los und gibt den Mauszeiger frei, ohne das Spielmenü zu öffnen
 //   closeViews() → boolean                  schließt Rad, Inventar und Figuren-Editor; true, wenn etwas offen war
 //   debug                                   Prüfhaken, siehe unten
 //   dispose()
@@ -1598,6 +1599,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     },
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar,
+    release: calm,
     closeViews,
     /** Prüfhaken für die Browserprüfungen. Die Spielerin erreicht dasselbe über Eingabe und HUD. */
     debug: {

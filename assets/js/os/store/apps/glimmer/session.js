@@ -315,6 +315,7 @@ export function createSession({ win, root, args = {} }) {
     });
     over.lastElementChild.classList.add('graphics');
     d.off = () => { off(); if (back?.isConnected) back.focus({ preventScroll: true }); };
+    net?.play?.release();                  // sonst bleibt der Mauszeiger in der Partie gefangen und erreicht den Knopf nicht
   }
 
   // ---------- Startmenü ----------

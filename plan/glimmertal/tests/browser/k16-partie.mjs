@@ -31,6 +31,9 @@ const back = (p) => p.page.evaluate(() => window.__lose.restoreContext());
 const tafel = (p) => p.page.evaluate((s) => document.querySelector(s)?.innerText ?? null, TAFEL);
 /** Wartet auf die Tafel. → Millisekunden bis dahin oder null */
 const appears = async (p, limit) => { const t0 = Date.now(); while (Date.now() - t0 < limit) { if (await tafel(p)) return Date.now() - t0; await sleep(40); } return null; };
+/** Klickt in die Welt, bis der Zeiger gefangen ist, wie beim Spielen. */
+const held = (p) => p.page.evaluate(() => document.pointerLockElement?.className ?? null);
+const grab = async (p) => { const b = await p.page.locator(`${WIN} .glim-play canvas`).boundingBox(); await p.page.mouse.click(b.x + b.width / 2, b.y + b.height / 3); for (let i = 0; i < 40 && !await held(p); i++) await sleep(50); return held(p); };
 const see = (p, visible) => p.page.evaluate((v) => {
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'visible' : 'hidden') });
   document.dispatchEvent(new Event('visibilitychange'));
@@ -105,6 +108,7 @@ try {
   const saved = await dbg(A, (d) => d.photo());
   t.check('D9: das nächste Foto gelingt', !!saved?.name && await says(A, 'Foto gesichert'), J(saved?.name ?? null));
 
+  const caught = await grab(A);
   await lose(A);
   const open = dbg(A, (d) => d.stage.capture().then(() => 'fertig', (err) => err.message));
   t.check('D9: capture lehnt ohne Kontext sofort ab', await open === 'renderer: Grafik verloren', await open);
@@ -113,6 +117,7 @@ try {
   await shot(A, 'bild-weg');
   t.check('D9: bleibt die Grafik weg, erscheint die Tafel nach 3 s', ms > 2300 && ms < 4500, `${ms} ms`);
   t.check('D9: die Tafel sagt, was zu tun ist', /Das Bild ist weg/.test(words) && /Der Browser hat die Grafik angehalten\. Euer Stand wird gesichert, bevor die Seite neu lädt\./.test(words) && /Seite neu laden/.test(words), J(words));
+  t.check('D9: die Tafel gibt den gefangenen Mauszeiger frei', /glim-play/.test(caught) && await held(A) === null, J([caught, await held(A)]));
   await sleep(450);
   await A.page.keyboard.press('Escape');
   await sleep(300);
@@ -130,15 +135,18 @@ try {
   await back(A);
   await A.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 });
 
-  // Neuaufbau scheitert: Tafel sofort, der Knopf sichert und lädt neu
+  // Neuaufbau scheitert: Tafel sofort, der Knopf sichert und lädt neu. Gefangener Zeiger, echter Mausklick auf die Stelle des Knopfs
+  const again = await grab(A);
   await lose(A);
   await sleep(200);
   await A.page.evaluate(() => { WebGL2RenderingContext.prototype.getShaderParameter = () => false; window.__alt = true; });
   await back(A);
   const failed = await appears(A, 2500);
   t.check('D9: scheitert der Neuaufbau, erscheint die Tafel gleich', failed !== null && failed < 1500, `${failed} ms`);
+  const free = await held(A), knob = await A.page.locator(`${TAFEL} [data-act="reload"]`).boundingBox();
   const was = await ses(A, (s) => ({ rev: s.play.debug.rev(), tick: s.play.debug.tick() }));
-  await Promise.all([A.page.waitForFunction(() => !window.__alt && document.readyState === 'complete', null, { timeout: 20000 }), A.page.locator(`${TAFEL} [data-act="reload"]`).click()]);
+  await Promise.all([A.page.waitForFunction(() => !window.__alt && document.readyState === 'complete', null, { timeout: 20000 }), A.page.mouse.click(knob.x + knob.width / 2, knob.y + knob.height / 2)]);
+  t.check('D9: der Mausklick aus dem Spiel heraus erreicht „Seite neu laden“', /glim-play/.test(again) && free === null, J([again, free]));
   await devApp(A.page);
   await A.page.waitForSelector(`${WIN} .glim-world[data-world="${worldId}"]`);
   const now = await ses(A, async (s, id) => { const st = await (await s.library()).open(id), cp = st.peek(), out = { rev: cp.rev, tick: cp.clock.tick }; await st.close?.(); return out; }, worldId);
