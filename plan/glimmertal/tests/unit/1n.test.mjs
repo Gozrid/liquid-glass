@@ -631,6 +631,36 @@ test('Herzschlag: ein eigener Aussetzer (angehaltener Tab) zählt nicht als Stil
   assert.deepEqual(r.h.of('host', 'pause'), [{ reason: 'closed', silent: true }]);
 });
 
+// ---------- Abschied (Korrektur N8 und N5) ----------
+test('Abschied: bye nach ready beendet die Partie der Gegenseite mit seinem Grund', async () => {
+  for (const [from, to, reason] of [['host', 'guest', 'left'], ['guest', 'host', 'left'], ['guest', 'host', 'start_failed']]) {
+    const r = await readyPair({});
+    assert.equal(r.h[from].sync.leave(reason), true);
+    await until(() => r.h.of(to, 'pause').length);
+    assert.deepEqual(r.h.of(to, 'pause').map((p) => ({ reason: p.reason, remote: p.remote })), [{ reason, remote: true }]);
+    assert.equal(r.h.of(from, 'pause').length, 0, 'wer geht, bekommt keine eigene Pause gemeldet');
+    r.h[from].sync.leave('left');                                     // ein zweiter Abschied ändert den Grund nicht mehr
+    await tick(); await tick();
+    assert.equal(r.h.of(to, 'pause').length, 1);
+    assert.equal(r.h.of(to, 'game').length, 0, 'der Abgleich verbraucht bye');
+  }
+});
+test('Abschied: ein laufendes gemeinsames Sichern endet, ohne Verbindung geht kein Abschied hinaus', async () => {
+  const r = await readyPair({ saveAt: () => new Promise(() => {}) });
+  const saving = r.h.host.sync.save(r.host.head());
+  r.h.guest.sync.leave('left');
+  await assert.rejects(saving, { code: 'save_closed' });
+  assert.equal(r.h.of('host', 'pause')[0].reason, 'left');
+  r.h.guest.sync.dispose();
+  assert.equal(r.h.guest.sync.leave('left'), false);
+});
+test('away gehört der Sitzung: der Abgleich reicht es durch', async () => {
+  const r = await readyPair({});
+  r.h.host.end.send('reliable', { type: 'away', away: true });
+  await until(() => r.h.of('guest', 'game').length);
+  assert.deepEqual(r.h.ev.guest.filter((e) => e[0] === 'game'), [['game', 'reliable', { type: 'away', away: true }]]);
+});
+
 // ---------- Flüchtiger Speicher (Rückwärtsverträglichkeit) ----------
 test('Flüchtiger Speicher: Abgleich wie in Phase 0, ohne history; die Gastgeberin überträgt bei ungleichen Köpfen', async () => {
   const cp = world();

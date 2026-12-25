@@ -1,0 +1,64 @@
+{
+  "adresse": "http://127.0.0.1:8102",
+  "arbeitskopie": "worktrees/k02",
+  "sichern": [
+    {
+      "takt": 60,
+      "gesichert": 20,
+      "laengste": 52,
+      "done": [
+        {
+          "tag": "B",
+          "asked": 53,
+          "sure": 53,
+          "no": [],
+          "busy": false
+        }
+      ],
+      "gleich": true
+    },
+    {
+      "takt": 0,
+      "gesichert": 20,
+      "laengste": 53,
+      "done": [
+        {
+          "tag": "B",
+          "asked": 252,
+          "sure": 252,
+          "no": [],
+          "busy": false
+        }
+      ],
+      "gleich": true
+    },
+    {
+      "takt": 40,
+      "gesichert": 20,
+      "laengste": 54,
+      "done": [
+        {
+          "tag": "A",
+          "asked": 80,
+          "sure": 80,
+          "no": [],
+          "busy": false
+        },
+        {
+          "tag": "B",
+          "asked": 98,
+          "sure": 98,
+          "no": [],
+          "busy": false
+        }
+      ],
+      "gleich": true
+    }
+  ],
+  "sichernSekunden": 17,
+  "gestaltenSekunden": 9,
+  "pauseSekunden": 23,
+  "abschiedSekunden": 31,
+  "startSekunden": 14,
+  "szeneSekunden": 52
+}

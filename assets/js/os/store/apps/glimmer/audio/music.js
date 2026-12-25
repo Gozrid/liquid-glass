@@ -34,17 +34,25 @@
 //   TIMBRES = [Klangfarbe…] · renderNote(timbre, midi, sampleRate = 48000, dur?) → Float32Array
 //     Melodie 'harp', 'marimba', 'piano', 'bell' (Hof), 'lute', 'flute', 'glass', 'horn', 'reed', 'celesta', 'drop', 'fiddle', 'felt'
 //     Fläche 'pad', 'drone', 'choir', 'strings' (dur: gehaltene Länge) · 'bass' · Schlagwerk 'drum', 'shaker'
-//   createMusic({ context?, timers? }) → music
+//   PAD_RATE = 24000                                Abtastrate der Flächen im Spiel: halbe Rechenzeit, halber Speicher. Über 11 kHz haben sie
+//                                                    nichts Hörbares, der Kontext rechnet beim Abspielen um
+//   MAX_BYTES = 32 MB · PATIENCE = 4                 Obergrenze der Musikpuffer · Sekunden, die ein neues Stück höchstens auf Töne wartet
+//   createMusic({ context?, timers?, tones? }) → music
 //     context   wie bei createSounds: AudioContext, OfflineAudioContext, Ersatz oder Funktion, die ihn liefert; erst in resume() benutzt
 //     timers    Vorgabe true außer bei OfflineAudioContext: plant alle 250 ms nach. Ohne timers plant pump() von Hand.
+//     tones     Warteschlange aus audio/tones.js. Mit ihr rechnet die Musik keinen Ton selbst: Sie bestellt die erste Phrase eines neuen
+//               Stücks und danach immer die nächste. Das alte Stück spielt, bis die erste Phrase da ist, höchstens PATIENCE. Fehlt ein
+//               Ton zu seiner Zeit, entfällt er (late). Ohne tones, ohne timers und bei OfflineAudioContext entsteht jeder Ton sofort.
 //   music.resume() → boolean · music.setVolume(0…1) · music.duck(0…1) leiser unter Sprache · music.dispose()
 //   music.hush(an)                    Pause: in HUSH Sekunden aus- und wieder einblenden, unabhängig von Lautstärke und duck
 //   music.setScene({ place, season, weather, night } oder null)     null blendet aus. Neuer Ort oder neue Jahreszeit: neues Stück,
 //                                     das alte blendet in FADE aus, das neue ein. Nur Wetter oder Nacht: Stimmung gleitet in FADE.
 //   music.pump(ahead = 1.5) → Zahl geplanter Töne      plant bis currentTime + ahead (für OfflineAudioContext vor startRendering)
 //   music.stats() → { running, scene, voices, piece: { seed, place, season, root, bpm, lead, pad } oder null, mood, phrases, scheduled,
-//                     skipped, changes, fading, volume, max }
+//                     skipped, changes, fading, volume, max, late, waiting, bytes, buffers }
+//               piece    das gewünschte Stück, auch wenn es noch auf seine Töne wartet (waiting)
 //               voices   Töne, die jetzt klingen · scheduled  geplante Töne · skipped  Töne ohne Stimme (Stimmung, Lautstärke 0)
+//               late     Töne, die nicht rechtzeitig fertig waren · bytes, buffers  Belegung der Musikpuffer
 //
 // Ohne Kontext (Node, vor resume()) rechnet setScene Stück, Startwert und Stimmung, stats() zeigt sie, es entsteht kein Ton.
 // Stimmen: höchstens MAX_VOICES Töne gleichzeitig, die älteste leise weicht (kleinster Restpegel, dann die älteste).
@@ -60,6 +68,9 @@ const HUSH = 1;                         // Sekunden, in denen die Musik in der P
 export const MAX_VOICES = 16;
 export const PHRASE_BEATS = 8;
 export const SECTION_PHRASES = 4;
+export const PAD_RATE = 24000;
+export const MAX_BYTES = 32 * 1048576;
+export const PATIENCE = 4;
 /** Grundpegel der Musik, damit sie unter den Ereignisklängen bleibt. */
 export const LEVEL = 0.32;
 
@@ -337,7 +348,7 @@ export function renderNote(timbre, midi, sampleRate = 48000, dur = 4) {
       K.mix(a, body, { gain: 0.8 });
       const air = K.noise(K.buf(dur + rel), rnd, 'white');
       K.bp(air, { f: 2400, q: 2 });
-      K.mix(a, air, { gain: 0.02 });
+      K.mix(a, air, { gain: 0.02 * Math.sqrt(sampleRate / 48000) });       // bei halber Rate liegt das Rauschen doppelt dicht
       padShape(a, dur, rel, Math.min(1.4, dur * 0.45), sampleRate);
     } else {                                                               // strings: Altwald und Abspann, drei verstimmte Sägezähne
       K.osc(a, { type: 'sawtooth', f: f * 0.995, gain: 0.35 });
@@ -434,24 +445,92 @@ const isOffline = (ctx) => typeof ctx?.startRendering === 'function';
 const clamp01 = (v) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
 const sameScene = (a, b) => (!a && !b) || (a && b && a.place === b.place && a.season === b.season && a.weather === b.weather && a.night === b.night);
 
-export function createMusic({ context = null, timers } = {}) {
+export function createMusic({ context = null, timers, tones = null } = {}) {
   let ctx = null, own = false, master = null, running = false, disposed = false, timer = null;
   let curtain = null, hushed = false, fadeAt = -Infinity;                  // Pause: Blende hinter master, fadeAt ihr rechnerischer Beginn
   let volume = 1, ducked = 1, scene = null, piece = null, fading = [], notes = [];
-  let phrases = 0, scheduled = 0, skipped = 0, changes = 0;
-  const buffers = new Map();
+  let phrases = 0, scheduled = 0, skipped = 0, changes = 0, late = 0;
+  let lazy = false, coming = null;                                         // lazy: Töne kommen aus tones · coming: Stück, das auf sie wartet
+  const buffers = new Map(), asked = new Map(), broken = new Set();        // Puffer, zuletzt gebraucht hinten · bestellte Töne · nicht berechenbare
+  let bytes = 0;
   const now = () => ctx?.currentTime ?? 0;
 
-  function bufferOf(timbre, midi, dur) {
-    const key = `${timbre}|${midi}|${PADS.has(timbre) ? dur.toFixed(2) : ''}`;
-    let b = buffers.get(key);
-    if (!b) {
-      const sr = ctx.sampleRate || 48000, data = renderNote(timbre, midi, sr, dur);
-      b = ctx.createBuffer(1, data.length, sr);
-      b.getChannelData(0).set(data);
-      buffers.set(key, b);
-    }
+  /** Klangfarbe, Tonhöhe und Länge eines Tons im Stück p. */
+  function toneOf(p, n) {
+    const timbre = n.part === 'lead' ? p.style.lead : n.part === 'pad' ? p.style.pad ?? 'pad' : n.part === 'bass' ? p.style.bass ?? 'bass' : n.timbre;
+    const dur = (n.len * 60) / p.style.bpm;
+    return { timbre, midi: n.midi, dur, key: `${timbre}|${n.midi}|${PADS.has(timbre) ? dur.toFixed(2) : ''}` };
+  }
+  const rateOf = (timbre) => { const sr = ctx.sampleRate || 48000; return PADS.has(timbre) ? Math.min(PAD_RATE, sr) : sr; };
+  function keep(key, timbre, data) {
+    const b = ctx.createBuffer(1, data.length, rateOf(timbre));
+    b.getChannelData(0).set(data);
+    buffers.set(key, b);
+    bytes += data.length * 4;
+    if (bytes > MAX_BYTES) trim();
     return b;
+  }
+  /** Fertiger Puffer oder null. Ohne Warteschlange rechnet er ihn sofort. */
+  function bufferOf({ timbre, midi, dur, key }) {
+    const b = buffers.get(key);
+    if (b) { buffers.delete(key); buffers.set(key, b); return b; }
+    return lazy ? null : keep(key, timbre, renderNote(timbre, midi, rateOf(timbre), dur));
+  }
+  /** Verwirft die am längsten ungenutzten Puffer. Die laufende und die nächste Phrase bleiben, klingende Quellen halten ihren Puffer selbst. */
+  function trim() {
+    const used = needed();
+    for (const [key, b] of buffers) {
+      if (bytes <= MAX_BYTES) return;
+      if (used.has(key)) continue;
+      buffers.delete(key);
+      bytes -= b.length * 4;
+    }
+  }
+  const phraseTones = (p, ph) => (ph ? ph.notes.filter((n) => n.part !== 'bass' || p.style.bass !== null).map((n) => toneOf(p, n)) : []);
+  /** Kennungen aller Töne der laufenden und der nächsten Phrase, auch des wartenden Stücks. */
+  const needed = () => new Set([piece, coming].flatMap((p) => (p ? [p.phrase, p.ahead, { notes: p.queue.map((x) => x.n) }].flatMap((ph) => phraseTones(p, ph)) : [])).map((x) => x.key));
+  /** Bestellt die fehlenden Töne einer Phrase. Bei Lautstärke 0 entsteht nichts. */
+  function order(p, ph, rank) {
+    if (!lazy || volume <= 0) return;
+    for (const { timbre, midi, dur, key } of phraseTones(p, ph)) {
+      if (buffers.has(key) || broken.has(key)) continue;
+      const open = asked.get(key);
+      if (open && (open.rank === rank || rank === 'later' || !tones.cancel(open.ticket))) continue;
+      const entry = { rank, ticket: 0 };
+      asked.set(key, entry);
+      entry.ticket = tones.ask({ art: 'note', timbre, midi, rate: rateOf(timbre), dur }, rank, (data) => {
+        asked.delete(key);
+        if (disposed) return;
+        if (data) keep(key, timbre, data); else broken.add(key);
+        pump();
+      });
+    }
+  }
+  /** Nimmt wartende Bestellungen zurück, die kein Stück mehr braucht. */
+  function sweep() {
+    const used = needed();
+    for (const [key, { ticket }] of asked) if (!used.has(key) && tones.cancel(ticket)) asked.delete(key);
+  }
+  /** Beginnt das wartende Stück, sobald seine erste Phrase da ist, spätestens zu seiner Frist. → hat es begonnen? */
+  function settle() {
+    if (!coming) return false;
+    const has = ({ key }) => buffers.has(key) || broken.has(key);
+    if (volume > 0 && now() < coming.deadline && !phraseTones(coming, coming.ahead).every(has)) return false;
+    fadeOut(piece);
+    piece = coming;
+    coming = null;
+    attach(piece);
+    sweep();
+    return true;
+  }
+  /** Ein neues Stück: sofort oder, mit Warteschlange, sobald seine ersten Töne da sind. */
+  function begin(p) {
+    if (!lazy) { fadeOut(piece); piece = p; attach(p); return; }
+    coming = p;
+    p.deadline = now() + PATIENCE;
+    order(p, p.ahead, 'next');
+    sweep();
+    settle();
   }
 
   function attach(p) {
@@ -469,6 +548,7 @@ export function createMusic({ context = null, timers } = {}) {
     } else p.bus.connect(master);
     p.phraseAt = t + 0.05;
     p.queue = [];
+    p.phrase = null;
   }
   function fadeOut(p) {
     if (!p?.bus) return;
@@ -492,12 +572,15 @@ export function createMusic({ context = null, timers } = {}) {
     scene = s;
     changes += 1;
     const key = s ? `${s.place ?? ''}|${s.season}` : null;
-    if (!piece || piece.key !== key) {
-      if (running) fadeOut(piece);
-      piece = s ? { key, seed: sceneSeed(s), style: styleOf(s), mood: moodOf(s), bus: null, filter: null, level: 0, queue: [], phraseAt: 0 } : null;
-      if (piece) piece.score = createScore(piece.seed, piece.style);
-      if (piece && running) attach(piece);
+    if (coming && coming.key === key) coming.mood = moodOf(s);
+    else if (!piece || piece.key !== key) {
+      coming = null;                                                      // es gilt nur der letzte Wechsel
+      const p = s ? { key, seed: sceneSeed(s), style: styleOf(s), mood: moodOf(s), bus: null, filter: null, level: 0, queue: [], phraseAt: 0, phrase: null } : null;
+      if (p) { p.score = createScore(p.seed, p.style); p.ahead = p.score.next(); }
+      if (p && running) begin(p);
+      else { if (running) fadeOut(piece); piece = p; if (lazy) sweep(); }
     } else {
+      if (coming) { coming = null; sweep(); }                             // zurück, bevor das andere Stück begonnen hat
       piece.mood = moodOf(s);
       if (running && piece.bus) {                                        // nur Stimmung: gleitet über FADE
         const t = now();
@@ -512,13 +595,16 @@ export function createMusic({ context = null, timers } = {}) {
   }
 
   const rest = (n, t) => n.gain * Math.max(0, (n.end - t) / Math.max(1e-6, n.end - n.start));
+  /** Plant einen Ton ein. false: Er ist noch nicht gerechnet. */
   function play(p, n, time) {
     const m = p.mood, spb = 60 / p.style.bpm;
-    if (n.part === 'lead' && !(n.first || n.k < m.density)) { skipped += 1; return; }
-    if (n.part === 'bass' && !m.bass) { skipped += 1; return; }
-    if (n.part === 'pad' && m.pad < 3 && n.slot === 1) { skipped += 1; return; }
-    if (n.part === 'perc' && n.timbre === 'shaker' && !(n.k < m.density)) { skipped += 1; return; }
-    if (volume <= 0) { skipped += 1; return; }
+    if (n.part === 'lead' && !(n.first || n.k < m.density)) { skipped += 1; return true; }
+    if (n.part === 'bass' && !m.bass) { skipped += 1; return true; }
+    if (n.part === 'pad' && m.pad < 3 && n.slot === 1) { skipped += 1; return true; }
+    if (n.part === 'perc' && n.timbre === 'shaker' && !(n.k < m.density)) { skipped += 1; return true; }
+    if (volume <= 0) { skipped += 1; return true; }
+    const tone = toneOf(p, n), { timbre } = tone, buf = bufferOf(tone);
+    if (!buf) return false;
     const live = notes.filter((o) => o.start <= time && o.end > time);
     if (live.length >= MAX_VOICES) {
       let victim = null;
@@ -532,8 +618,6 @@ export function createMusic({ context = null, timers } = {}) {
       } catch { /* egal */ }
       victim.end = from + 0.035;
     }
-    const timbre = n.part === 'lead' ? p.style.lead : n.part === 'pad' ? p.style.pad ?? 'pad' : n.part === 'bass' ? p.style.bass ?? 'bass' : n.timbre;
-    const buf = bufferOf(timbre, n.midi, n.len * spb);
     const full = buf.duration ?? buf.length / (buf.sampleRate || 48000);
     const life = n.part === 'lead' ? Math.min(full, n.len * spb + 1) : full;
     const color = n.part === 'lead' ? LEAD_GAIN[timbre] : n.part === 'pad' ? PAD_GAIN[timbre] : n.part === 'perc' ? PERC_GAIN[timbre] : 1;
@@ -553,35 +637,40 @@ export function createMusic({ context = null, timers } = {}) {
     src.onended = () => { try { src.disconnect(); g.disconnect(); } catch { /* egal */ } };
     notes.push({ id: scheduled, piece: p, start: time, end: time + life + (life < full ? 0.01 : 0), gain, src, g });
     scheduled += 1;
+    return true;
   }
 
   function pump(ahead = 1.5) {
-    if (!running || !piece?.bus) return 0;
-    const t = now(), until = t + ahead, p = piece, spb = 60 / p.style.bpm;
-    let count = 0;
+    if (!running) return 0;
+    settle();
+    if (!piece?.bus) return 0;
+    const t = now(), until = t + ahead, p = piece, spb = 60 / p.style.bpm, before = scheduled;
     for (;;) {
-      if (!p.queue.length) {
-        if (p.phraseAt < t) p.phraseAt = t + 0.05;                       // nach einer Pause nicht nachholen
-        if (p.phraseAt >= until) break;
-        const ph = p.score.next();
-        phrases += 1;
-        p.queue = ph.notes.map((n) => ({ n, time: p.phraseAt + n.beat * spb })).sort((a, b) => a.time - b.time);
-        p.phraseAt += PHRASE_BEATS * spb;
-      }
-      if (p.queue[0].time >= until) break;
-      const { n, time } = p.queue.shift();
-      if (time < t - 0.05) { skipped += 1; continue; }
-      const before = scheduled;
-      play(p, n, time);
-      count += scheduled - before;
+      if (p.phraseAt < t) p.phraseAt = t + 0.05;                         // nach einer Pause nicht nachholen
+      if (p.phraseAt >= until) break;
+      p.phrase = p.ahead;
+      p.ahead = p.score.next();
+      phrases += 1;
+      p.queue.push(...p.phrase.notes.map((n) => ({ n, time: p.phraseAt + n.beat * spb })).sort((a, b) => a.time - b.time));
+      p.phraseAt += PHRASE_BEATS * spb;
+      order(p, p.phrase, 'next');                                      // schon da, außer nach Lautstärke 0 oder einem Beginn zur Frist
+      order(p, p.ahead, 'later');
     }
+    const missing = [];
+    while (p.queue.length && p.queue[0].time < until) {
+      const item = p.queue.shift();
+      if (item.time < t - 0.05) { if (item.missed) late += 1; else skipped += 1; continue; }
+      if (play(p, item.n, item.time)) continue;
+      if (item.time > t) { item.missed = true; missing.push(item); } else late += 1;       // bis zu seiner Zeit kann er noch kommen
+    }
+    p.queue.unshift(...missing);
     notes = notes.filter((o) => o.end > t - 0.5);
     fading = fading.filter((f) => {
       if (f.until > t) return true;
       try { f.bus.disconnect(); f.filter?.disconnect(); } catch { /* egal */ }
       return false;
     });
-    return count;
+    return scheduled - before;
   }
 
   function resume() {
@@ -608,15 +697,18 @@ export function createMusic({ context = null, timers } = {}) {
       try { const r = ctx.resume(); r?.catch?.(() => {}); } catch { /* egal */ }
     }
     running = true;
-    if (piece) attach(piece);
     const auto = timers ?? !isOffline(ctx);
+    lazy = !!tones && auto && !isOffline(ctx);
+    if (piece) { const p = piece; piece = null; begin(p); }
     if (auto && typeof setInterval === 'function') timer = setInterval(() => pump(), 250);
     pump();
     return true;
   }
 
   function setVolume(v) {
+    const silent = volume <= 0;
     volume = clamp01(v);
+    if (silent && volume > 0) for (const p of [piece, coming]) if (p) { order(p, p.phrase, 'next'); order(p, p.ahead, p === coming ? 'next' : 'later'); }
     if (master) { const t = now(); master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(volume * ducked, t, 0.05); }
   }
   /** Leiser unter Sprache (Szenen, technik.md 17.7): 1 volle Lautstärke, 0.35 deutlich leiser. Gleitet weich, die Einstellung bleibt. */
@@ -640,14 +732,15 @@ export function createMusic({ context = null, timers } = {}) {
   }
 
   function stats() {
-    const t = now();
+    const t = now(), p = coming ?? piece;
     return {
       running,
       scene: scene ? { ...scene } : null,
       voices: running ? notes.filter((n) => n.start <= t && n.end > t).length : 0,
-      piece: piece ? { seed: piece.seed, place: scene.place, season: scene.season, root: piece.style.root, bpm: piece.style.bpm, lead: piece.style.lead, pad: piece.style.pad ?? 'pad' } : null,
-      mood: piece ? { ...piece.mood } : null,
+      piece: p ? { seed: p.seed, place: scene.place, season: scene.season, root: p.style.root, bpm: p.style.bpm, lead: p.style.lead, pad: p.style.pad ?? 'pad' } : null,
+      mood: p ? { ...p.mood } : null,
       phrases, scheduled, skipped, changes, fading: fading.filter((f) => f.until > t).length, volume, ducked, hushed, max: MAX_VOICES,
+      late, waiting: !!coming, bytes, buffers: buffers.size,
     };
   }
 
@@ -661,9 +754,14 @@ export function createMusic({ context = null, timers } = {}) {
     fading = [];
     try { piece?.bus?.disconnect(); piece?.filter?.disconnect(); master?.disconnect(); curtain?.disconnect(); } catch { /* egal */ }
     if (own && ctx && typeof ctx.close === 'function') { try { ctx.close()?.catch?.(() => {}); } catch { /* egal */ } }
+    for (const { ticket } of asked.values()) tones.cancel(ticket);
+    asked.clear();
+    piece = null;
+    coming = null;
     running = false;
     ctx = null;
     buffers.clear();
+    bytes = 0;
   }
 
   return { resume, setScene, setVolume, duck, hush, pump, stats, dispose };

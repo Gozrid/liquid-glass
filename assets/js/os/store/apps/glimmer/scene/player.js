@@ -12,7 +12,8 @@
 //
 // links (aus play.js)
 //   main() → Datensatz scene.main oder null · how(id) → sceneSeen[id].how · records() · actorId · other() → Name der anderen
-//   send(kind, payload) → boolean   sendet, wenn gerade keine Aktion offen ist · compile(scene) → fertige Szene (scene/timeline.js)
+//   send(kind, payload) → boolean   sendet, wenn gerade keine Aktion offen ist · ask(kind, payload) → boolean   ein Druck der Spielerin,
+//   wartet notfalls hinter der offenen Aktion · compile(scene) → fertige Szene (scene/timeline.js)
 //   real(castId) → { pos, yaw } oder null    wirklicher Stand einer Figur (Spielfigur, Bewohner, Wächter), null: nicht da · face(castId) → { look } | { guardian } | {}
 //   onBegin(scene, view) · onEnd(scene) · notify(text) · onMenu()
 //
@@ -337,15 +338,13 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
       if (l.view) { leave(l, { hard: true }); return; }
       const m = links.main();
       if (l.phase !== 'spielt' || !m || m.run !== l.run) return;
-      sentKey = '';
-      tell('scene.skip', { run: l.run, on: !m.skip.includes(links.actorId) });
+      links.ask('scene.skip', { run: l.run, on: !m.skip.includes(links.actorId) });
     },
     choose(answer) {
       const l = live, beat = l?.phase === 'spielt' ? l.compiled.beats[l.b] : null;
       if (!beat?.choice || !Object.hasOwn(beat.choice.options, answer)) return;
       l.note = '';
-      sentKey = '';
-      tell('story.agree', { chapterId: beat.choice.chapter, stepId: beat.choice.step, purpose: 'riddle', choice: answer });
+      links.ask('story.agree', { chapterId: beat.choice.chapter, stepId: beat.choice.step, purpose: 'riddle', choice: answer });
     },
     /** Eine abgelehnte Antwort: der Grund steht unter der Auswahl, damit niemand vor einer stummen Fläche sitzt. */
     refused(text) { if (live) live.note = text; },

@@ -77,6 +77,8 @@ assets/js/os/store/
         │   └── photo.js          [U] Aufnahme auf Wunsch nach fableOS „Bilder“ schreiben
         ├── audio/                [T] erzeugte Klänge und Musik
         │   ├── context.js            der eine Audiokontext: anlegen, anhalten, zurückholen
+        │   ├── tones.js, tone-worker.js, tone-render.js   Warteschlange und Worker für alles, was der Ton rechnet
+        │   ├── weather.js            Regen und Donner passend zum Bild
         │   ├── sounds.js             Spielereignisse und Hörposition
         │   └── music.js              generative Musik für Orte und Tageszeiten
         └── content/
@@ -156,7 +158,7 @@ Die Materialtabelle für Mesh-Aufträge wird beim Worker-Start einmal per `init 
 
 ## 4 · Sitzung und Protokoll
 
-`session.js` führt die Zustände `menu → lobby → syncing → playing → paused`. Aus `paused` führt eine neue Verbindung wieder über `syncing`. `saving` friert beim gemeinsamen Beenden die Zielrevision ein. `builder` ist vom Menü allein erreichbar. `closed` beendet jeden Zweig. Jede asynchrone Rückmeldung gehört zu einer Sitzungsinstanz. Verspätete Zusagen eines vorherigen Beitritts oder eines geschlossenen Fensters werden verworfen.
+`session.js` führt die Zustände `menu → lobby → syncing → playing → paused`. Aus `paused` führt eine neue Verbindung wieder über `syncing`. Bei einer Pause mit offener Verbindung (9.9) geht es ohne Abgleich zurück nach `playing`. `saving` friert beim gemeinsamen Beenden die Zielrevision ein. `builder` ist vom Menü allein erreichbar. `closed` beendet jeden Zweig. Jede asynchrone Rückmeldung gehört zu einer Sitzungsinstanz. Verspätete Zusagen eines vorherigen Beitritts oder eines geschlossenen Fensters werden verworfen.
 
 **Transport.** `createPeer({iceServers,onMessage,onState})` in `peer.js` liefert `createInvite() → Promise<string>`, `join(invite) → Promise<string>`, `acceptAnswer(answer) → Promise<void>`, `send(channel,message)` und `close()`. Beide Kanäle müssen offen sein, bevor `hello` ausgetauscht wird. Manuelle Angebote und Antworten enthalten die gesammelten ICE-Kandidaten, einen Glimmertal-Präfix, Version, Art und Einladungs-ID. Eine Antwort passt nur zur zugehörigen offenen Einladung. Lokale Prüfungen verwenden `iceServers: []` und die beiden Browserprofile auf demselben Rechner.
 
@@ -683,6 +685,9 @@ ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, agreed?, names?, o
 - **Fehler beim gemeinsamen Sichern.** `sync.save` lehnt mit `{ code }` ab: `save_timeout` (Frist `saveTimeout`), `save_mismatch`, `save_failed` (die Gegenseite meldete `saved.error`, Feld `remote`), `save_closed` (Verbindung weg), `save_busy` (eine Sicherung für einen anderen Kopf läuft schon). Für denselben Kopf liefert ein zweiter Aufruf dasselbe Versprechen.
 - **Bereitschaft.** Wer einen Stand übernommen hat, sendet `ready` zuerst, bei gleichen Köpfen das Gastgerät. `onReady` nennt `how` und `received` immer, auch mit dem flüchtigen Speicher (`same` oder `full`).
 - **Stille.** Jede eingehende Nachricht zählt als Lebenszeichen. Der Abgleich schließt den Peer nicht selbst, das macht die Sitzung nach `onPause`. `describePause(info, role)` kennt `silent` und `diverged` (nur ohne `onChoice`).
+- **Wünsche bei stehender Uhr** (Korrekturen N3 und B8). `play.setRunning(on, { keep })`. Steht die Uhr, stellt die Gastgeberin Wünsche der anderen zurück und wendet sie mit `setRunning(true)` der Reihe nach an. So entsteht zwischen ihrer letzten Revision und `saveAt` nichts Neues. `keep: true` gilt beim gemeinsamen Sichern: Tafeln und Eingabe bleiben, höchstens acht eigene Wünsche warten. Sonst schließen die Tafeln, und eigene Wünsche werden abgelehnt.
+- **Pause mit offener Verbindung** (Korrektur N2). `away { away: boolean }` läuft über den zuverlässigen Kanal und meldet, dass die Seite der Absenderin verdeckt oder wieder da ist. Die Sitzung fängt es ab, der Abgleich reicht es durch. Gründe stehen in `net.hold` (`self`, `partner`), gepflegt von `setHold(grund, an)`. Der erste hält beide Partien an (`paused`), der letzte lässt sie ohne Abgleich weiterlaufen. Beim Abgleich und beim Sichern wird ein Grund nur gemerkt. Endet die Verbindung, ist die Menge leer und die Tafel verlangt neue Codes. Ältere Fassungen übergehen `away`.
+- **Abschied** (Korrekturen N8 und N5). `sync.leave(reason) → boolean` sendet `bye { reason }`, bevor die Sitzung die Verbindung beendet: `left` bei Startmenü, geschlossenem Fenster und Neuladen, `start_failed`, wenn die Partie auf diesem Gerät nicht startet. `bye` gilt auch nach `ready` und führt zu `onPause({ reason, remote: true })`. `createRenderer` wirft ohne WebGL 2 einen Fehler mit `code: 'no_webgl'`.
 - **Zeit in Prüfungen.** `clock: { now, set, clear }` ersetzt Uhr und Zeitgeber. `sync.status` nennt zusätzlich `how` und `transfer: { dir, mode, bytes, parts, done, ms }`, neue Phasen sind `history` und `choice`.
 - **Protokollfassung 2.** `VERSIONS.protocol` und `SUPPORTED.protocol` stehen seit der Zusammenführung auf 2, Einladungs- und Antwortcodes beginnen mit `GLIM2-`. Ein Gerät mit Fassung 1 erhält den Update-Hinweis aus 8.7.
 
@@ -1137,17 +1142,24 @@ order.collect { pos }                      … · nothing_there (keine Lieferung
 ```text
 audio/context.js [T]  createAudioGate({ make, start, visible, now, later }) → { context(), wake({ input }), hide(), stats(), dispose() }
   bindAudioGate(gate, el) → abmelden()     Eingaben, Sichtbarkeit und Rückkehr der Seite · isHeld(ctx) · openContext()
+audio/tones.js [T]    createTones({ createWorker, timeout }) → { ask(job, rank, done), cancel(ticket), stats(), dispose() }
+  tone-worker.js rechnet, tone-render.js verteilt { art: 'note' | 'sound' | 'voice', … } auf renderNote, renderSound und renderVoice
+audio/weather.js [T]  createWeatherSound({ play }) → { step({ weather, time, sky, quiet }), stats() } · roofOf(sky)
 audio/sounds.js [T]   SOUNDS = [name…]
-  createSounds({ context? }) → { resume(), play(name, { pos?, gain? }), setListener(pos, yaw), setVolume(0…1), stats(), dispose() }
+  createSounds({ context?, tones? }) → { resume(), play(name, { pos?, gain? }), setListener(pos, yaw), setVolume(0…1), stats(), dispose() }
   soundOf(cause) → name oder null          Klang zu delta.cause, z. B. 'farm.till'
 audio/music.js [T]
-  createMusic({ context? }) → { resume(), setScene({ place, season, weather, night }), setVolume(0…1), duck(0…1), hush(an), stats(), dispose() }
-  stats() → { running, played: { [name]: n }, voices }  bzw.  { running, scene, voices }
+  createMusic({ context?, tones? }) → { resume(), setScene({ place, season, weather, night }), setVolume(0…1), duck(0…1), hush(an), stats(), dispose() }
+  stats() → { running, played: { [name]: n }, voices, ready, direct }  bzw.  { running, scene, voices, waiting, late, bytes }
 ```
 
 - Alles entsteht aus Code (Oszillatoren, Rauschen, Hüllkurven), es gibt keine Klangdateien. Der Audiokontext entsteht erst mit `resume()` nach einer Nutzereingabe. Ohne Kontext, vor `resume()` und bei Lautstärke 0 zählt `stats()` weiter, es entsteht kein Ton.
 - **Ein Kontext.** `audio/context.js` besitzt den einen Kontext für Klänge, Musik und Stimmen. Nur die erste Eingabe legt ihn an. Hält der Browser ihn an (`suspended`, auf iOS `interrupted`), setzt ihn jede Eingabe sofort fort, Rückkehr zur Seite und Zustandswechsel höchstens einmal je Sekunde. Ein abgelehntes Fortsetzen bleibt ohne Meldung. Ist die Seite unsichtbar, steht der Kontext. Solange er steht, legt `sounds.play` keine Stimme an, sonst klänge bei der Rückkehr alles auf einmal.
 - **Pause.** `play.setRunning(false)` blendet die Musik mit `music.hush(true)` aus und beendet `rain` und `water`, `setRunning(true)` holt beides zurück. `setRunning(false, { keep: true })` (gemeinsames Sichern) lässt den Ton laufen. `hush` und `duck` wirken unabhängig voneinander. Klänge der Bedienung bleiben hörbar.
+- **Worker.** Ein Worker rechnet für Musik, Klänge und Stimmen. Er entsteht mit dem ersten Auftrag nach der ersten Eingabe. Bei ihm liegt immer nur ein Auftrag, der Rest wartet nach Vorrang: gesprochener Satz, erste Phrase eines neuen Stücks und folgender Satz, nächste Phrase, Vorrat der Klänge. Startet er nicht oder antwortet er nicht, rechnet der Hauptfaden höchstens einen Auftrag je `setTimeout`-Scheibe. Ohne `tones`, mit `timers: false` und im `OfflineAudioContext` entsteht jeder Ton sofort (Prüfungen).
+- **Musik wartet nie.** `setScene` bestellt die erste Phrase. Das alte Stück spielt weiter, die Überblendung beginnt mit dem letzten Ton der Bestellung, spätestens nach 4 s (`waiting`). Danach ist immer die nächste Phrase vorab bestellt. Fehlt ein Ton zu seiner Zeit, entfällt er (`late`). Flächen entstehen mit 24 kHz. Musikpuffer belegen höchstens 32 MB (`bytes`), der am längsten ungenutzte weicht, Töne der laufenden und der nächsten Phrase bleiben.
+- **Klänge** rechnet der Worker nach der ersten Eingabe alle vor (`ready`). Wird einer vorher gebraucht, entsteht er sofort im Hauptfaden (`direct`).
+- **Wetter.** `audio/weather.js` hört dasselbe Wetter zur selben Zeit wie das Bild, auch in Szenen. Alle 20 Bilder liest `play.js` das Himmelslicht am Kopf. Bei 15 klingt der Regen voll, darunter mit `(sky / 15)² × 0,6`. Zu jedem Blitz kommt nach 0,6 bis 2,5 s genau ein `thunder`. In der Pause schweigt beides.
 - **Mindestumfang** `SOUNDS`: `block.set`, `block.remove`, `farm.till`, `farm.sow`, `farm.water`, `farm.harvest`, `can.fill`, `animal.chicken`, `animal.goat`, `animal.cow`, `animal.sheep`, `animal.feed`, `hive.collect`, `craft.make`, `food.eat`, `ship.put`, `coins`, `rest`, `morning`, `thread.hold`, `thread.release`, `gesture`, `reject`, `ui.tap`, `step`, `rain`, `water`. `soundOf` kennt jede Aktionsart aus 8 bis 11.
 - **Ort.** `pos` und die Hörposition bestimmen Lautstärke und Seite, weiter als 24 Blöcke ist ein Klang still. `rain` und `water` sind Dauerklänge: `play(name, { gain })` stellt ihre Stärke, 0 beendet sie.
 - **Musik.** Ruhige, erzeugte Stücke für den Hof, je Jahreszeit eine eigene Färbung, nachts leiser und spärlicher, bei Regen zurückhaltend. Übergänge blenden.
@@ -1769,8 +1781,9 @@ Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaette
 - `audio/speech.js` macht aus Text einen Zeitplan (`planOf`), `shownAt` deckt den Text im selben Takt auf, `audio/voice.js` rechnet den Klang. Text der Spielfiguren und Erzählung bleiben stumm.
 - Eigener Kanal: Es spricht höchstens eine Stimme, sie verdrängt keinen Klang. Stimme, Klänge und Musik teilen sich **einen** `AudioContext` (`audio/context.js`).
 - Dorfgespräche benutzen dieselben Stimmen. Regler „Stimmen“ im Spielmenü (`audio({ voice })`). Bei 0 kommt das frühere „hm-hm“ zurück.
+- Der Worker aus 11.6 rechnet die Sätze, `voice.prepare` bestellt den nächsten. Ein Satz ohne Vorlauf beginnt, sobald er fertig ist.
 - Musik wird unter Sprache leiser (`music.duck`).
-- Klänge für Szenen: `scene.crash`, `scene.shatter`, `scene.deepbell`, `scene.bell`, `scene.birds`, `scene.rock`, `scene.storm`, dazu alle aus `audio/sounds.js`. Mit `at` klingt es aus der Richtung der Stelle.
+- Klänge für Szenen: `scene.crash`, `scene.shatter`, `scene.deepbell`, `scene.bell`, `scene.birds`, `scene.rock`, `scene.storm`, dazu alle aus `audio/sounds.js`. Regen und Donner einer Szene kommen von selbst aus ihrem `weather` (11.6). Mit `at` klingt es aus der Richtung der Stelle.
 
 ### 17.8 · Auslöser, Regeln und Abspielen
 

@@ -112,7 +112,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     3. **Gemieteter TURN-Dienst.** Betrieb: nur ein Konto. Kosten: meist nach Datenmenge, bei geschätzt 50 MB je Spielstunde wenig. Datenschutz: Ein weiteres Unternehmen sieht IP-Adressen, Zeiten und Datenmenge.
     - Für 2 und 3 gilt: Zugangsdaten gehören nicht in das öffentliche JavaScript. Es genügt, wenn die Gastgeberin sie einmal in der Lobby einträgt und ihr Gerät sie lokal merkt. Ein Vermittler auf einer Seite reicht in der Regel, das ist vor dem Bau zu prüfen.
 
-- [ ] <a id="n3"></a>**N3 · „Gemeinsam sichern“ gelingt auch, während die andere weiterbaut**
+- [x] <a id="n3"></a>**N3 · „Gemeinsam sichern“ gelingt auch, während die andere weiterbaut** · 25.12.2026 · 72df4d93
   - **Behebt:** [NETZ-03](berichte/review/2026-12-22/netz/BERICHT.md#netz-03--gemeinsam-sichern-meldet-verschiedene-stände-wenn-der-gast-dabei-weiterarbeitet) (hoch)
   - **Lösung:** Steht die Uhr der Gastgeberin, nimmt sie keine Wünsche mehr an, sondern hebt sie auf.
     - In `receive`, Fall `action`: Ist `running` falsch, kommt die Nachricht in eine Liste `later` statt zu `apply`. `setRunning(true)` arbeitet sie zuerst der Reihe nach ab. `resync()` und `dispose()` leeren sie.
@@ -123,14 +123,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `netz/sichern-rennen.mjs` aus dem Review läuft mit 60 Sicherungen ohne `save_mismatch`, während der Gast gräbt und baut. Heute scheitern 7 bis 13. Kein Wunsch geht verloren, die Fingerabdrücke sind danach gleich. Am Code hergeleitet, noch nicht als Entwurf gelaufen.
   - **Umfang:** klein · **Braucht:** nichts. B8 ändert `setRunning` und `request()` an denselben Stellen, beides zusammen bauen.
 
-- [ ] <a id="b8"></a>**B8 · Sichern unterbricht niemanden beim Gestalten oder Herstellen**
+- [x] <a id="b8"></a>**B8 · Sichern unterbricht niemanden beim Gestalten oder Herstellen** · 25.12.2026 · 72df4d93
   - **Behebt:** [BED-08](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-08--sichert-die-andere-schließen-sich-bei-der-gastgeberin-figuren-editor-und-tafeln) (mittel)
   - **Lösung:** `setRunning(on, { keep = false })`. `saveTogether()` ruft `setRunning(false, { keep: true })` auf. Dann hält nur die Uhr an, `closeViews()` entfällt. Aktionen aus offenen Tafeln dürfen nicht verloren gehen. Deshalb legt `request()` sie in dieser Zeit in `waiting` (höchstens acht), und `setRunning(true)` schickt die erste los. Der Rest folgt wie gewohnt über `settle()`. Die Musik spielt beim Sichern weiter (D1). Bei Verbindungsverlust, Pause (N2) und beim Verlassen bleibt alles wie heute.
   - **Dateien:** `play.js:605-610`, `:1410`, `session.js:624-655`
   - **Fertig, wenn:** Die Gastgeberin hat den Figuren-Editor offen und eine andere Frisur gewählt, die andere sichert: Der Editor bleibt offen, die Wahl steht. „Speichern“ während des Sicherns kommt danach an. Beide Stände sind gleich (`sameLive`).
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="n2"></a>**N2 · Ist eine gerade nicht am Spiel, hält die Welt für beide sichtbar an und läuft von selbst weiter**
+- [x] <a id="n2"></a>**N2 · Ist eine gerade nicht am Spiel, hält die Welt für beide sichtbar an und läuft von selbst weiter** · 25.12.2026 · 98b258b9 (Geräteprobe offen)
   - **Behebt:** [NETZ-02](berichte/review/2026-12-22/netz/BERICHT.md#netz-02--wechselt-die-gastgeberin-den-tab-friert-die-welt-des-gasts-ohne-hinweis-ein) (hoch)
   - **Lösung:** Eine Pause mit offener Verbindung.
     - **Nachricht:** Neue Art `away { away: boolean }`, zuverlässiger Kanal, in `CHANNEL` und `FIELDS`. `session.js` fängt sie in `onMessage` ab, bevor `net.early` greift.
@@ -146,7 +146,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Verdeckt die Gastgeberin ihre Seite, zeigt der Gast binnen einer Sekunde die Tafel, seine Uhr steht, und kein Bauwunsch wird angenommen. Kehrt sie zurück, laufen beide ohne Klick weiter, mit gleichem Fingerabdruck. Dasselbe umgekehrt und wenn beide gleichzeitig weg sind. Beleg: `netz/verdeckt.mjs` aus dem Review als Tor, das zusätzlich `visibilityState` überschreibt und `visibilitychange` auslöst. Dazu die Art `away` in `unit/0d-n.test.mjs`. Ein echter Tabwechsel gehört in 0T.
   - **Umfang:** mittel · **Braucht:** N3
 
-- [ ] <a id="n8"></a>**N8 · Wer geht, meldet sich ab**
+- [x] <a id="n8"></a>**N8 · Wer geht, meldet sich ab** · 25.12.2026 · e737a8ec
   - **Behebt:** [NETZ-11](berichte/review/2026-12-22/netz/BERICHT.md#netz-11--absichtliches-verlassen-sieht-für-die-andere-wie-eine-störung-aus) (niedrig)
   - **Lösung:**
     - **Abmelden:** `sync.leave(reason)` sendet `bye { reason }`. `dropNet()` ruft es vor `dropLink()` mit `'left'` auf, das deckt Startmenü und Schließen der App ab. Für Neuladen und geschlossene Tabs ruft die Sitzung es bei `pagehide` auf. Ihr Lauscher wird beim Anlegen der Sitzung angemeldet und läuft damit vor dem des Peers, der die Verbindung schließt. `teardown` schließt die Kanäle geordnet und die Verbindung erst 250 ms später, die Nachricht kommt also noch an.
@@ -158,7 +158,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Geht eine ins Startmenü, schließt das Fenster oder lädt neu, liest die andere binnen zwei Sekunden den neuen Text. Zieht man das Netz, erscheint er nicht. Neuer Fall in `unit/1n.test.mjs` (`bye` nach `ready`). Die Abläufe mit `data-act="again"` in `0e`, `1i-abnahme`, `2i-hof` und `7q` bleiben grün.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="n5"></a>**N5 · Startet die Welt auf einem Gerät nicht, erfahren beide den Grund und kommen zurück**
+- [x] <a id="n5"></a>**N5 · Startet die Welt auf einem Gerät nicht, erfahren beide den Grund und kommen zurück** · 25.12.2026 · aff42a96
   - **Behebt:** [NETZ-05](berichte/review/2026-12-22/netz/BERICHT.md#netz-05--scheitert-der-aufbau-der-partie-bleibt-der-gast-ohne-ausweg-bei-spielstände-werden-abgeglichen), [SPEI-07](berichte/review/2026-12-22/speicher/BERICHT.md#spei-07--scheitert-der-aufbau-der-partie-bleiben-beide-bei-spielstände-werden-abgeglichen-ohne-knopf-hängen) (mittel)
   - **Lösung:**
     - **Fehler abfangen:** Der Inhalt von `ready()` läuft in `try/catch`, auf beiden Rollen. Bei einem Fehler: der Gegenseite `bye { reason: 'start_failed' }` senden (`sync.leave` aus N8), `play` freigeben, `stage.replaceChildren()` rufen, denn `createStage` hängt sein Element schon vor dem Fehler ein. Danach `dropNet()` und eine Tafel.
@@ -932,16 +932,16 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Satz steht im Spiel, `7n` (Länge) bleibt grün. Drei Grasblöcke vom Hof schließen die Bitte ab. Wer schon Erde gesammelt hat, behält sie.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="d2"></a>**D2 · Musik und Klänge entstehen im Worker, ohne das Bild anzuhalten, und der Speicher hat eine Obergrenze**
+- [x] <a id="d2"></a>**D2 · Musik und Klänge entstehen im Worker, ohne das Bild anzuhalten, und der Speicher hat eine Obergrenze** · 25.12.2026 · 2eb39abe (Hörprobe und Geräteprobe offen)
   - **Behebt:** [BILD-02](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-02-beim-betreten-eines-gebiets-steht-das-bild-mehrmals-gut-eine-halbe-sekunde), [BILD-08](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-08-der-musikspeicher-wächst-solange-die-welt-offen-ist) (hoch)
   - **Lösung:** Beide Befunde haben eine Ursache: `bufferOf` rechnet jeden neuen Ton sofort im Hauptfaden und behält ihn für immer. Eine Probe in Node auf dem Entwicklungsrechner (`korrekturen/proben/proben-d/ton.mjs`) ergab 56 bis 241 ms und 1,3 MB je Flächenton bei 48 kHz, aber nur 1 bis 8 ms je Melodie- oder Basston. Die erste Phrase kostet je nach Ort 187 bis 879 ms.
-    - [ ] **Worker:** `audio/tone-worker.js` nach dem Muster von `render/mesh-worker.js` (`type: 'module'`, Meldungen `ready` und `error`, übertragbare Puffer). Aufträge `{ ticket, art: 'note' | 'sound', … }`, gerechnet mit den vorhandenen Funktionen `renderNote` und `renderSound`. Der Auftrag ist so offen gebaut, dass die Stimmen aus A3 (`audio/voice.js`, auf `glimmer/cutscenes` im Rohbau) als dritte Art dazukommen können.
-    - [ ] **Flächen mit 24 kHz:** Töne der Klangfarben pad, drone, choir und strings mit halber Abtastrate rechnen und als Puffer mit 24 000 Hz anlegen, der Kontext rechnet beim Abspielen um. Gemessen: ein Drittel bis die Hälfte der Rechenzeit, halber Speicher, Anteil über 11 kHz unter −39 dB (choir), sonst unter −49 dB. Der Unterschied ist voraussichtlich nicht hörbar, eine Hörprobe steht noch aus.
-    - [ ] **Im Voraus:** Beim Szenenwechsel fordert `setScene` zuerst alle Töne der ersten Phrase an. Das alte Stück spielt weiter, die Überblendung (`fadeOut`, `attach`) beginnt erst, wenn sie da sind, spätestens nach 4 s. Danach ist immer die nächste Phrase vorab angefordert. Wechselt die Szene inzwischen erneut, gilt nur die letzte.
-    - [ ] **Nie warten:** Fehlt ein Ton zu seinem Zeitpunkt, entfällt er und zählt in `stats().late`. Mit Worker wird im Hauptfaden kein Musikton gerechnet.
-    - [ ] **Ereignisklänge:** Nach der ersten Eingabe rechnet der Worker alle Namen aus `SOUNDS` vor (56 Stück, zusammen 276 ms und 8,7 MB). Wird ein Klang vorher gebraucht, entsteht er wie heute sofort im Hauptfaden (höchstens 48 ms, einmalig). Sie bleiben dauerhaft im Speicher, ihre Zahl ist fest.
-    - [ ] **Obergrenze:** Musikpuffer als LRU mit höchstens 32 MB. Nach zehn Minuten braucht ein Ort mit den 24-kHz-Flächen 8,6 bis 14,2 MB, zwei Stücke passen also hinein. Verwerfen ist ungefährlich: Eine laufende Quelle hält ihren Puffer selbst. Töne der laufenden und der nächsten Phrase werden nie verworfen. `stats().bytes` nennt die Belegung.
-    - [ ] **Ohne Worker:** Startet er nicht oder meldet einen Fehler, rechnet eine Warteschlange höchstens einen Ton je `setTimeout`-Scheibe. Für `OfflineAudioContext` und `timers: false` bleibt der heutige synchrone Weg, damit `pump()` in den Prüfungen vollständig plant. Die Option heißt `createWorker` wie beim Renderer.
+    - [x] **Worker:** `audio/tone-worker.js` nach dem Muster von `render/mesh-worker.js` (`type: 'module'`, Meldungen `ready` und `error`, übertragbare Puffer). Aufträge `{ ticket, art: 'note' | 'sound', … }`, gerechnet mit den vorhandenen Funktionen `renderNote` und `renderSound`. Der Auftrag ist so offen gebaut, dass die Stimmen aus A3 (`audio/voice.js`, auf `glimmer/cutscenes` im Rohbau) als dritte Art dazukommen können.
+    - [x] **Flächen mit 24 kHz:** Töne der Klangfarben pad, drone, choir und strings mit halber Abtastrate rechnen und als Puffer mit 24 000 Hz anlegen, der Kontext rechnet beim Abspielen um. Gemessen: ein Drittel bis die Hälfte der Rechenzeit, halber Speicher, Anteil über 11 kHz unter −39 dB (choir), sonst unter −49 dB. Der Unterschied ist voraussichtlich nicht hörbar, eine Hörprobe steht noch aus.
+    - [x] **Im Voraus:** Beim Szenenwechsel fordert `setScene` zuerst alle Töne der ersten Phrase an. Das alte Stück spielt weiter, die Überblendung (`fadeOut`, `attach`) beginnt erst, wenn sie da sind, spätestens nach 4 s. Danach ist immer die nächste Phrase vorab angefordert. Wechselt die Szene inzwischen erneut, gilt nur die letzte.
+    - [x] **Nie warten:** Fehlt ein Ton zu seinem Zeitpunkt, entfällt er und zählt in `stats().late`. Mit Worker wird im Hauptfaden kein Musikton gerechnet.
+    - [x] **Ereignisklänge:** Nach der ersten Eingabe rechnet der Worker alle Namen aus `SOUNDS` vor (56 Stück, zusammen 276 ms und 8,7 MB). Wird ein Klang vorher gebraucht, entsteht er wie heute sofort im Hauptfaden (höchstens 48 ms, einmalig). Sie bleiben dauerhaft im Speicher, ihre Zahl ist fest.
+    - [x] **Obergrenze:** Musikpuffer als LRU mit höchstens 32 MB. Nach zehn Minuten braucht ein Ort mit den 24-kHz-Flächen 8,6 bis 14,2 MB, zwei Stücke passen also hinein. Verwerfen ist ungefährlich: Eine laufende Quelle hält ihren Puffer selbst. Töne der laufenden und der nächsten Phrase werden nie verworfen. `stats().bytes` nennt die Belegung.
+    - [x] **Ohne Worker:** Startet er nicht oder meldet einen Fehler, rechnet eine Warteschlange höchstens einen Ton je `setTimeout`-Scheibe. Für `OfflineAudioContext` und `timers: false` bleibt der heutige synchrone Weg, damit `pump()` in den Prüfungen vollständig plant. Die Option heißt `createWorker` wie beim Renderer.
   - **Dateien:** `audio/tone-worker.js` (neu), `audio/music.js:442` (`bufferOf`), `audio/music.js` (`setScene`, `attach`, `pump`, `stats`, `dispose`), `audio/sounds.js` (`bufferOf`), `play.js:549`, `assets/js/os/store/catalog/spiele.js:98` (`parts`)
   - **Fertig, wenn:** Der Weg in den Stollen aus dem Review zeigt mit Musik keine Bildlücke über 50 ms, die auf Tonberechnung zurückgeht (vorher zwei Lücken mit etwa 560 ms). `music.stats().bytes` bleibt nach einem Rundgang durch alle Orte und vier Jahreszeiten unter 32 MB (vorher 422 MB), `late` bleibt dabei nahe 0. Unit-Prüfung für LRU, Szenenwechsel während des Rechnens und Rückfall ohne Worker. `2t.test.mjs` und `7t.test.mjs` bleiben grün. Hörprobe der Flächen mit 24 und 48 kHz im Vergleich.
   - **Umfang:** groß · **Braucht:** D1
@@ -1018,7 +1018,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Browserprüfung mit `WEBGL_lose_context`: Verlust und Rückkehr nach 1 s zeigen keine Tafel und danach das volle Bild. Verlust ohne Rückkehr zeigt nach 3 s die Tafel. Ein Foto während des Verlusts endet mit der Meldung, das nächste nach der Rückkehr gelingt.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="d11"></a>**D11 · Regen klingt unter einem Dach gedämpft, in Höhlen gar nicht, und nach dem Blitz donnert es**
+- [x] <a id="d11"></a>**D11 · Regen klingt unter einem Dach gedämpft, in Höhlen gar nicht, und nach dem Blitz donnert es** · 25.12.2026 · 43c5425c (Hörprobe und Geräteprobe offen)
   - **Behebt:** [BILD-09](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-09-regen-ist-im-stollen-und-im-haus-so-laut-wie-draußen), [BILD-15](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-15-gewitter-blitzt-aber-es-donnert-nicht) (niedrig)
   - **Lösung:**
     - Dachfaktor: alle 20 Bilder das Himmelslicht am Kopf lesen (`world.lightAt(…).sky`, 0 bis 15). Bei 15 ist der Faktor 1, darunter `(sky / 15)² × 0,6`. Tief im Stollen ist er damit 0, am Fenster leise.
