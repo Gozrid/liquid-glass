@@ -4,13 +4,14 @@
 // Bewohner und der Dank. Jede Seite bleibt CREDITS_PACE ms stehen, die letzte wartet auf „Weiter ins Tal“. Alle Bilder entstehen
 // aus Code (Pixelraster, ui/pixels.js pixelPath).
 //
-// mountCredits(root, { onAct?, onClose?, pace? }) → { play(data), offer(view, actorId, makeData) → boolean, close(), isOpen(),
+// mountCredits(root, { onAct?, onOpen?, onClose?, pace? }) → { play(data), offer(view, actorId, makeData) → boolean, close(), isOpen(),
 //                                                     page() → Seitenindex, dispose() }
 //   play(data)      öffnet den Abspann. data aus creditsData(). Trägt data.agree Nutzdaten, sendet das Ende (letzte Seite
 //                   „Weiter ins Tal“, „Überspringen“ oder Escape) genau einmal onAct('story.agree', data.agree). Ohne agree
 //                   (Wiedersehen) sendet nichts.
 //   offer(view, actorId, makeData)   je Bild rufbar: öffnet den Abspann höchstens einmal je Partie, sobald creditsDue(view, actorId)
 //                   gilt, mit play(makeData()). → true, wenn er sich gerade geöffnet hat.
+//   onOpen()        läuft, bevor sich der Abspann öffnet und den Fokus nimmt.
 //   close()         schließt ohne Zustimmung und ohne onClose. onClose() folgt nur auf ein Ende durch die Spielerin.
 //   Kennung [data-glim-ui][data-view="credits"] mit data-open, data-page, data-key (Seite), data-agree ('true' wenn eine Zustimmung
 //   aussteht). Bedienelemente data-act: prev · next · skip. Tasten: ← → blättern, Escape überspringt, Tab bleibt im Dialog.
@@ -239,7 +240,7 @@ style('glimmer-credits', `
 }
 `);
 
-export function mountCredits(root, { onAct = () => {}, onClose = () => {}, pace = CREDITS_PACE } = {}) {
+export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClose = () => {}, pace = CREDITS_PACE } = {}) {
   const stage = h('div.glim-credits-stage', { 'aria-live': 'polite' });
   const dots = h('div.glim-credits-dots', { 'aria-hidden': 'true' });
   const prev = h('button', { type: 'button', dataset: { act: 'prev' }, onclick: () => go(index - 1) }, 'Zurück');
@@ -319,7 +320,7 @@ export function mountCredits(root, { onAct = () => {}, onClose = () => {}, pace 
     sent = false;
     el.dataset.agree = String(Boolean(agree));
     index = 0;
-    if (!isOpen()) previousFocus = document.activeElement;
+    if (!isOpen()) { onOpen(); previousFocus = document.activeElement; }
     el.hidden = false;
     el.dataset.open = 'true';
     release?.();

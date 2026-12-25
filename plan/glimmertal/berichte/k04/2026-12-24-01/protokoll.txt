@@ -1,0 +1,90 @@
+Adresse http://127.0.0.1:8104 · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k04 · Node v26.15.1 · Chromium 159.0.8154.6 · 2026-12-24T20:30:52.323Z
+
+OK   B2 · Karte „An meiner Position“, die andere läuft, 40 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Karte „An meiner Position“, die andere läuft, 80 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Karte „An meiner Position“, die andere läuft, 150 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Karte „An meiner Position“, die andere läuft, 250 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+     Karte 4.6-mal je Sekunde neu gezeichnet, 60 Bilder je Sekunde
+OK   B2 · die andere lief dabei wirklich — [[48.94102052008733,25.58,7.791574120717537],[49.8171875147244,25,6.44680263482522]]
+OK   B2 · Reiter „Karte“, die andere läuft, 150 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · das Namensfeld bleibt dasselbe Element, mit Text, Cursor und Fokus — {"same":true,"focus":true,"value":"Erdbeeren am Bach","caret":17}
+OK   B2 · die Eingabetaste setzt die Markierung — {"by":"p-1e3e3f6x6v2z3s","id":"m268","name":"Erdbeeren am Bach","pos":[48,25,7],"tick":356765}
+OK   B2 · der Punkt der anderen wandert als dasselbe Element — {"same":true,"moved":true}
+OK   B2 · Inventar, die andere baut, 40 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Inventar, die andere baut, 80 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Inventar, die andere baut, 150 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · Inventar, die andere baut, 250 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+OK   B2 · die andere baute dabei wirklich — 87 Änderungen, 5.0 je Sekunde
+OK   B2 · Blöcke der anderen zeichnen das eigene Inventar nicht neu — 0 Änderungen am Bild
+OK   B2 · Inventar, der eigene Bestand ändert sich, 150 ms gedrückt: 20 von 20 Klicks kommen an — 20 von 20
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+     verloren: {"gedrueckt":[781.5625,672.71875],"jetzt":[781.5625,672.71875],"klicks":0}
+OK   B2 · Gegenprobe ohne Angleichen · Karte „An meiner Position“, die andere läuft, 150 ms gedrückt: Klicks gehen verloren — 6 von 20
+     Karte 6.1-mal je Sekunde neu gezeichnet, 59 Bilder je Sekunde
+OK   B2 · Gegenprobe ohne Angleichen · die andere lief dabei wirklich — [[48.258889895234944,25.299999999999997,8.197900546451747],[50.914970225367775,25,9.164500553167027]]
+OK   B2 · Gegenprobe ohne Angleichen · die andere baute dabei wirklich — 18 Änderungen, 6.0 je Sekunde
+OK   B2 · Gegenprobe ohne Angleichen · Blöcke der anderen zeichnen das eigene Inventar nicht neu — 0 Änderungen am Bild
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+     verloren: {"gedrueckt":[395,280.8125],"jetzt":[395,280.8125],"klicks":0}
+OK   B2 · Gegenprobe ohne Angleichen · Inventar, der eigene Bestand ändert sich, 150 ms gedrückt: Klicks gehen verloren — 0 von 20
+OK   B20 · Partie · Inventar: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Gestenrad: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Tagebuch: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Herstellen: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Figuren-Editor: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · Partie · Spielmenü: 120-mal Tab und Umschalt+Tab bleiben in der Tafel — 0-mal außerhalb
+OK   B20 · danach ist alles zu
+OK   B5 · Fenster: Esc öffnet das Menü, der Fokus steht auf „Weiter“
+OK   B5 · Fenster: W, Q, E, 3 und die übrigen Spieltasten ändern hinter dem Menü nichts
+OK   B5 · Fenster: Esc schließt es, der Fokus liegt wieder auf der Spielfläche
+OK   B5 · Fenster: danach läuft die Figur wieder — [[-2.5,20,-2.5],[-2.5,20,-0.3500000000000001]]
+OK   B5 · Fenster: W halten, Esc drücken: Die Figur steht — [[-2.5,20,-1.8550000000000002],[-2.5,20,-1.8550000000000002]]
+OK   B5 · Fenster: die Leertaste auf „Weiter“ schließt
+OK   B5 · Fenster: die Figur steht danach weiter und ist nicht gesprungen — [[-2.5,20,-1.8550000000000002],[-2.5,20,-1.8550000000000002]]
+OK   B5 · Esc innerhalb von 400 ms nach dem Öffnen zählt nicht
+OK   B5 · Pfeil nach unten wandert zum nächsten Knopf
+OK   B5 · Lautstärke stellt um, das Menü bleibt offen, der Fokus auf dem Knopf
+OK   B5 · danach schließt Esc sofort
+OK   B5 · Zeigerfreigabe und Esc einer Betätigung öffnen das Menü genau einmal — {"caught":true}
+OK   B5 · Vollbild: Esc öffnet das Menü, der Fokus steht auf „Weiter“
+OK   B5 · Vollbild: W, Q, E, 3 und die übrigen Spieltasten ändern hinter dem Menü nichts
+OK   B5 · Vollbild: Esc schließt es, der Fokus liegt wieder auf der Spielfläche
+OK   B5 · Vollbild: danach läuft die Figur wieder — [[-2.5,20,-1.8550000000000002],[-2.5,20,0.29499999999999993]]
+OK   B5 · Vollbild: W halten, Esc drücken: Die Figur steht — [[-2.5,20,-1.425],[-2.5,20,-1.425]]
+OK   B5 · Vollbild: die Leertaste auf „Weiter“ schließt
+OK   B5 · Vollbild: die Figur steht danach weiter und ist nicht gesprungen — [[-2.5,20,-1.425],[-2.5,20,-1.425]]
+OK   B5 · das Vollbild blieb dabei an
+OK   B5 · Tablet: Mit dem Daumen auf dem Knüppel bleibt die Figur hinter dem Menü stehen — {"open":true,"walked":[-0.5,20,-3.5724805089870406],"at":[-0.5,20,-3.873850000000001],"then":[-0.5,20,-3.873850000000001]}
+OK   B5 · Tablet: „Weiter“ schließt, beide spielen
+Konsole: nichts Unerwartetes
+== 50 bestanden, 0 fehlgeschlagen

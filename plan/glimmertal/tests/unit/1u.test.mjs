@@ -61,6 +61,7 @@ test('Herkunft: nur relative Importe ausgelieferter Module, nichts aus plan/, ke
     path.join(root, 'content/items.js'),                 // seit 1K: hud.js nimmt Name und Farbe von Gegenständen aus itemDef (10.5)
     path.join(root, 'ui/item-icons.js'),                 // seit 2U-N: gemeinsame Gegenstandssymbole (11.14)
     path.join(root, 'ui/pixels.js'),                     // Pixelzeichen der Touch-Steuerung und des Baumeisters
+    path.join(root, 'ui/patch.js'),                      // seit Korrektur B2: Tafeln und Leiste zeichnen neu, ohne neu zu bauen
     ...UI.map((f) => path.join(root, f)),
   ].map((p) => path.resolve(p));
   for (const rel of UI) {

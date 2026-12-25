@@ -571,6 +571,8 @@ try {
 
       // ---- Tafeln
       const panelCheck = async (name, file) => {
+        // Der eben gedrückte Knopf bleibt seit Korrekturen B2 stehen und federt noch zurück (:active, .12 s): Ruhe abwarten, dann messen
+        await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {}))));
         lay = await layoutOf(page, '.glim-pan');
         const ov = overlaps(lay.buttons);
         const sm = small(lay.buttons);
