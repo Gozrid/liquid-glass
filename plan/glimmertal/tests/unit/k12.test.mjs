@@ -25,6 +25,7 @@ const { REGIONS, STORY_CHAPTERS, WORLD, storyWorld } = await load('content/catal
 const { newWorld } = await load('state.js');
 const { fabiusReturn } = await load('sim/village.js');
 const { PEOPLE, SIDE_STORIES } = await load('content/people/index.js');
+const { tickAt } = await load('sim/clock.js');
 const { forwardOf } = await load('sim/movement.js');
 
 const WINDS = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'];
@@ -150,4 +151,36 @@ test('G12 · vor dem Finale keine Übersicht, am Ende 12 von 12', () => {
   const text = STORY_CHAPTERS.folgejahr.steps[1].text.both;
   assert.equal(text, 'Feiert die Feste und helft allen zwölf im Dorf. Wer noch fehlt, steht im Tagebuch unter Dorf.');
   assert.ok(text.length <= TEXT_MAX);
+});
+
+// ---------- G20 ----------
+test('G20 · drei Grasblöcke vom Hof schließen Rosweths Bitte ab, gesammelte Erde bleibt', () => {
+  const start = atStart(fresh(), 'folgejahr');
+  start.clock.tick = tickAt(3, 10);
+  start.records.villageReputation = { rosweth: { value: 9 } };
+  start.records.sideStory = { rosweth: { step: 'erde', done: ['keim'] } };
+  let w = open(start);
+  const [a, b] = w.ids, [x, y, z] = w.anchor('weidenhang', 'door');
+  start.records.inventory = { [a]: { items: { 'block.dirt': 3 } }, [b]: { items: {} } };
+  const lawn = [];
+  for (let dx = -9; dx <= 9; dx++) for (let dz = -9; dz <= 9; dz++) if (w.world.getBlock(x + dx, y - 1, z + dz) === 'block.grass' && w.world.getBlock(x + dx, y, z + dz) === 'block.air') lawn.push([x + dx, y - 1, z + dz]);
+  const stand = lawn.find(([cx, , cz]) => lawn.filter((c) => Math.hypot(c[0] - cx, c[2] - cz) < 2.3).length > 6);
+  start.actors[a].pos = [stand[0] + 0.5, y, stand[2] + 0.5];
+  let n = 0;
+  const send = (kind, payload) => w.sim.submitAction({ actorId: a, actionId: ++n, kind, payload }).result;
+  const early = structuredClone(start);
+  w = open(early);
+  for (const pos of lawn.filter((c) => c !== stand && Math.hypot(c[0] - stand[0], c[2] - stand[2]) < 2.3).slice(0, 3)) assert.equal(send('block.remove', { pos }).accepted, true);
+  const dug = structuredClone(w.sim.readState());
+  assert.equal(dug.records.inventory[a].items['block.grass'], 3, 'Abbauen am Hof gibt Gras');
+  const person = w.village.personAt('rosweth', dug.clock.tick, dug.records);
+  dug.actors[a].pos = [...person.pos];
+  w = open(dug);
+  const done = send('village.side', { personId: 'rosweth', stepId: 'erde' });
+  assert.equal(done.accepted, true, done.reason);
+  const { records } = w.sim.readState();
+  assert.equal(records.sideStory.rosweth.step, 'beete');
+  assert.equal(records.inventory[a].items['block.grass'] ?? 0, 0);
+  assert.equal(records.inventory[a].items['block.dirt'], 3, 'wer schon Erde gesammelt hat, behält sie');
+  assert.equal(records.villageTalk[a].text, 'Die Keimlinge strecken sich schon. Kommt beide und schaut sie euch an. Vier Augen sehen mehr als meine zwei.');
 });
