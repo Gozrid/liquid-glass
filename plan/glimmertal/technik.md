@@ -77,6 +77,8 @@ assets/js/os/store/
         │   └── photo.js          [U] Aufnahme auf Wunsch nach fableOS „Bilder“ schreiben
         ├── audio/                [T] erzeugte Klänge und Musik
         │   ├── context.js            der eine Audiokontext: anlegen, anhalten, zurückholen
+        │   ├── tones.js, tone-worker.js, tone-render.js   Warteschlange und Worker für alles, was der Ton rechnet
+        │   ├── weather.js            Regen und Donner passend zum Bild
         │   ├── sounds.js             Spielereignisse und Hörposition
         │   └── music.js              generative Musik für Orte und Tageszeiten
         └── content/
@@ -1146,17 +1148,24 @@ order.collect { pos }                      … · nothing_there (keine Lieferung
 ```text
 audio/context.js [T]  createAudioGate({ make, start, visible, now, later }) → { context(), wake({ input }), hide(), stats(), dispose() }
   bindAudioGate(gate, el) → abmelden()     Eingaben, Sichtbarkeit und Rückkehr der Seite · isHeld(ctx) · openContext()
+audio/tones.js [T]    createTones({ createWorker, timeout }) → { ask(job, rank, done), cancel(ticket), stats(), dispose() }
+  tone-worker.js rechnet, tone-render.js verteilt { art: 'note' | 'sound' | 'voice', … } auf renderNote, renderSound und renderVoice
+audio/weather.js [T]  createWeatherSound({ play }) → { step({ weather, time, sky, quiet }), stats() } · roofOf(sky)
 audio/sounds.js [T]   SOUNDS = [name…]
-  createSounds({ context? }) → { resume(), play(name, { pos?, gain? }), setListener(pos, yaw), setVolume(0…1), stats(), dispose() }
+  createSounds({ context?, tones? }) → { resume(), play(name, { pos?, gain? }), setListener(pos, yaw), setVolume(0…1), stats(), dispose() }
   soundOf(cause) → name oder null          Klang zu delta.cause, z. B. 'farm.till'
 audio/music.js [T]
-  createMusic({ context? }) → { resume(), setScene({ place, season, weather, night }), setVolume(0…1), duck(0…1), hush(an), stats(), dispose() }
-  stats() → { running, played: { [name]: n }, voices }  bzw.  { running, scene, voices }
+  createMusic({ context?, tones? }) → { resume(), setScene({ place, season, weather, night }), setVolume(0…1), duck(0…1), hush(an), stats(), dispose() }
+  stats() → { running, played: { [name]: n }, voices, ready, direct }  bzw.  { running, scene, voices, waiting, late, bytes }
 ```
 
 - Alles entsteht aus Code (Oszillatoren, Rauschen, Hüllkurven), es gibt keine Klangdateien. Der Audiokontext entsteht erst mit `resume()` nach einer Nutzereingabe. Ohne Kontext, vor `resume()` und bei Lautstärke 0 zählt `stats()` weiter, es entsteht kein Ton.
 - **Ein Kontext.** `audio/context.js` besitzt den einen Kontext für Klänge, Musik und Stimmen. Nur die erste Eingabe legt ihn an. Hält der Browser ihn an (`suspended`, auf iOS `interrupted`), setzt ihn jede Eingabe sofort fort, Rückkehr zur Seite und Zustandswechsel höchstens einmal je Sekunde. Ein abgelehntes Fortsetzen bleibt ohne Meldung. Ist die Seite unsichtbar, steht der Kontext. Solange er steht, legt `sounds.play` keine Stimme an, sonst klänge bei der Rückkehr alles auf einmal.
 - **Pause.** `play.setRunning(false)` blendet die Musik mit `music.hush(true)` aus und beendet `rain` und `water`, `setRunning(true)` holt beides zurück. `setRunning(false, { keep: true })` (gemeinsames Sichern) lässt den Ton laufen. `hush` und `duck` wirken unabhängig voneinander. Klänge der Bedienung bleiben hörbar.
+- **Worker.** Ein Worker rechnet für Musik, Klänge und Stimmen. Er entsteht mit dem ersten Auftrag nach der ersten Eingabe. Bei ihm liegt immer nur ein Auftrag, der Rest wartet nach Vorrang: gesprochener Satz, erste Phrase eines neuen Stücks und folgender Satz, nächste Phrase, Vorrat der Klänge. Startet er nicht oder antwortet er nicht, rechnet der Hauptfaden höchstens einen Auftrag je `setTimeout`-Scheibe. Ohne `tones`, mit `timers: false` und im `OfflineAudioContext` entsteht jeder Ton sofort (Prüfungen).
+- **Musik wartet nie.** `setScene` bestellt die erste Phrase. Das alte Stück spielt weiter, die Überblendung beginnt mit dem letzten Ton der Bestellung, spätestens nach 4 s (`waiting`). Danach ist immer die nächste Phrase vorab bestellt. Fehlt ein Ton zu seiner Zeit, entfällt er (`late`). Flächen entstehen mit 24 kHz. Musikpuffer belegen höchstens 32 MB (`bytes`), der am längsten ungenutzte weicht, Töne der laufenden und der nächsten Phrase bleiben.
+- **Klänge** rechnet der Worker nach der ersten Eingabe alle vor (`ready`). Wird einer vorher gebraucht, entsteht er sofort im Hauptfaden (`direct`).
+- **Wetter.** `audio/weather.js` hört dasselbe Wetter zur selben Zeit wie das Bild, auch in Szenen. Alle 20 Bilder liest `play.js` das Himmelslicht am Kopf. Bei 15 klingt der Regen voll, darunter mit `(sky / 15)² × 0,6`. Zu jedem Blitz kommt nach 0,6 bis 2,5 s genau ein `thunder`. In der Pause schweigt beides.
 - **Mindestumfang** `SOUNDS`: `block.set`, `block.remove`, `farm.till`, `farm.sow`, `farm.water`, `farm.harvest`, `can.fill`, `animal.chicken`, `animal.goat`, `animal.cow`, `animal.sheep`, `animal.feed`, `hive.collect`, `craft.make`, `food.eat`, `ship.put`, `coins`, `rest`, `morning`, `thread.hold`, `thread.release`, `gesture`, `reject`, `ui.tap`, `step`, `rain`, `water`. `soundOf` kennt jede Aktionsart aus 8 bis 11.
 - **Ort.** `pos` und die Hörposition bestimmen Lautstärke und Seite, weiter als 24 Blöcke ist ein Klang still. `rain` und `water` sind Dauerklänge: `play(name, { gain })` stellt ihre Stärke, 0 beendet sie.
 - **Musik.** Ruhige, erzeugte Stücke für den Hof, je Jahreszeit eine eigene Färbung, nachts leiser und spärlicher, bei Regen zurückhaltend. Übergänge blenden.
@@ -1778,8 +1787,9 @@ Teilchen: `funken`, `staub`, `splitter`, `wolken`, `blueten`, `blasen`, `blaette
 - `audio/speech.js` macht aus Text einen Zeitplan (`planOf`), `shownAt` deckt den Text im selben Takt auf, `audio/voice.js` rechnet den Klang. Text der Spielfiguren und Erzählung bleiben stumm.
 - Eigener Kanal: Es spricht höchstens eine Stimme, sie verdrängt keinen Klang. Stimme, Klänge und Musik teilen sich **einen** `AudioContext` (`audio/context.js`).
 - Dorfgespräche benutzen dieselben Stimmen. Regler „Stimmen“ im Spielmenü (`audio({ voice })`). Bei 0 kommt das frühere „hm-hm“ zurück.
+- Der Worker aus 11.6 rechnet die Sätze, `voice.prepare` bestellt den nächsten. Ein Satz ohne Vorlauf beginnt, sobald er fertig ist.
 - Musik wird unter Sprache leiser (`music.duck`).
-- Klänge für Szenen: `scene.crash`, `scene.shatter`, `scene.deepbell`, `scene.bell`, `scene.birds`, `scene.rock`, `scene.storm`, dazu alle aus `audio/sounds.js`. Mit `at` klingt es aus der Richtung der Stelle.
+- Klänge für Szenen: `scene.crash`, `scene.shatter`, `scene.deepbell`, `scene.bell`, `scene.birds`, `scene.rock`, `scene.storm`, dazu alle aus `audio/sounds.js`. Regen und Donner einer Szene kommen von selbst aus ihrem `weather` (11.6). Mit `at` klingt es aus der Richtung der Stelle.
 
 ### 17.8 · Auslöser, Regeln und Abspielen
 

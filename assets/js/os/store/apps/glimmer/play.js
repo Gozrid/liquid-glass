@@ -72,6 +72,8 @@ import { mountVillagePanel } from './ui/village.js';
 import { mountJournal } from './ui/journal.js';
 import { bindAudioGate, createAudioGate } from './audio/context.js';
 import { createSounds, soundOfDelta } from './audio/sounds.js';
+import { createTones } from './audio/tones.js';
+import { createWeatherSound } from './audio/weather.js';
 import { createMusic, sceneOf, placeAt } from './audio/music.js';
 import { wildRules, wildUse, cacheLoot, lootText } from './sim/wild.js';
 import { generatedWater } from './world/terrain.js';
@@ -564,9 +566,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   volume.voice = unit(volume.voice);
   // Ein Audiokontext für Klang, Musik und Stimmen. Er entsteht mit der ersten Eingabe und kommt nach jeder Unterbrechung zurück.
   const gate = createAudioGate({ start() { sounds.resume(); music.resume(); voice.resume(); } });
-  const sounds = createSounds({ context: gate.context });
-  const music = createMusic({ context: gate.context });
-  const voice = createVoice({ context: gate.context });    // Stimmen in Gesprächen und Szenen (technik.md 17.7)
+  const tones = createTones();                              // ein Worker rechnet für alle drei, er entsteht mit der ersten Eingabe
+  const sounds = createSounds({ context: gate.context, tones });
+  const music = createMusic({ context: gate.context, tones });
+  const voice = createVoice({ context: gate.context, tones });    // Stimmen in Gesprächen und Szenen (technik.md 17.7)
+  const weatherSound = createWeatherSound({ play: sounds.play });
+  let quiet = false;              // Pause: Dauerklänge und Donner schweigen (still)
   sounds.setVolume(volume.sound);
   music.setVolume(volume.music);
   voice.setVolume(volume.voice);
@@ -575,8 +580,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const wake = () => gate.wake({ input: true });
   /** Pause: Musik und Dauerklänge schweigen, Klänge der Bedienung bleiben. Danach stellt das nächste Bild die Dauerklänge neu. */
   function still(on) {
+    quiet = on;
     music.hush(on);
-    if (on) { sounds.play('rain', { gain: 0 }); sounds.play('water', { gain: 0 }); } else { hudKey.scene = ''; waterSound = -1; }
+    if (on) { weatherSound.step({ quiet }); sounds.play('water', { gain: 0 }); } else waterSound = -1;
   }
   /**
    * Klang einer bestätigten Revision, genau einer je Gerät: am Ort der Figur, die gehandelt hat, sonst bei der Hörerin.
@@ -1514,6 +1520,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       const near = water.near(me.pos.map(Math.floor), 4) ? 1 : 0;
       if (near !== waterSound) { waterSound = near; sounds.play('water', { gain: near ? 0.35 : 0 }); }
     }
+    // Regen und Donner: dasselbe Wetter und dieselbe Zeit wie im Bild, gedämpft nach dem Himmelslicht am Kopf
+    const ear = frames % 20 ? null : scene ? view.eye : [me.pos[0], me.pos[1] + EYE, me.pos[2]];
+    weatherSound.step({ weather: image.weather, time: image.time, quiet, sky: ear && world.lightAt(...ear.map(Math.floor)).sky });
     const night = minute >= 1260 || minute < 360;
     if (frames % 20 === 0) {
       // Höhle: in der Wildnis außerhalb aller Orte, mit fester Decke deutlich über dem Kopf. Stollen und Mine nennt sceneOf selbst.
@@ -1531,8 +1540,6 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (sceneKey !== hudKey.scene) {
       hudKey.scene = sceneKey;
       music.setScene(song === 'still' ? null : { place: song, season, weather: sound, night });
-      const wet = sound === 'storm' ? 0.8 : sound === 'rain' ? 0.5 : 0;
-      if (running) sounds.play('rain', { gain: wet });      // in der Pause schweigt er, still(false) stellt ihn danach neu
     }
     frames += 1;
   }
@@ -1657,7 +1664,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       date: () => dateOf({ day: today(), seed: checkpoint.seed }),
       energy: () => plain(rec.energy[actorId] || { value: 100, max: 100 }),
       coins: () => rec.purse.main?.coins ?? null,
-      audio: () => ({ volume: { ...volume }, ...gate.stats(), sounds: sounds.stats(), music: music.stats(), voice: voice.stats() }),
+      audio: () => ({ volume: { ...volume }, ...gate.stats(), sounds: sounds.stats(), music: music.stats(), voice: voice.stats(), tones: tones.stats(), weather: weatherSound.stats() }),
       /** Szenen: laufende Szene dieses Geräts, Datensätze, Liste; view und start für Prüfungen (start ohne Auslöser, nur Gastgeberin). */
       film: () => ({ live: player.debug(), main: plain(rec.scene.main ?? null), seen: plain(rec.sceneSeen), known: rec.scene.meta?.known?.length ?? null }),
       scenes: () => scenes.map((s) => s.id),
@@ -1703,7 +1710,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       offInput = null;
       offGate();
       try { panels.dispose(); villagePanel.dispose(); journal.dispose(); valley.dispose(); credits.dispose(); nameTag.dispose(); } catch (err) { console.error('[glimmer] Tafeln', err); }
-      try { sounds.dispose(); music.dispose(); voice.dispose(); gate.dispose(); } catch (err) { console.error('[glimmer] Klang', err); }
+      try { sounds.dispose(); music.dispose(); voice.dispose(); tones.dispose(); gate.dispose(); } catch (err) { console.error('[glimmer] Klang', err); }
       try { hud.dispose(); } catch (err) { console.error('[glimmer] HUD', err); }
       stage.dispose();
     },

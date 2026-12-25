@@ -1,0 +1,7 @@
+Lauf 2026-12-24-01 · http://127.0.0.1:8118
+     Last 7.4 13.1 16.1 · Ruhe {"bilder":182,"luecken":[105],"ton":{"bloecke":[],"groesster":1.5,"summe":1.5}}
+     erste Eingabe {"bilder":301,"luecken":[45,220,66],"ton":{"bloecke":[150.7,62.4,60.5,4.5],"groesster":150.7,"summe":280.7},"erste":true}
+     Weg in den Stollen {"bilder":937,"luecken":[48,547,523],"ton":{"bloecke":[343.7,314.1,122.3,95.3,79.6,68,19.3],"groesster":343.7,"summe":1048.4}}
+OK   der Weg führt vom Stück des Hofs in das der Höhle — {"place":"hoehle","season":"summer","weather":"sun","night":true}
+Konsole: nichts Unerwartetes
+== 1 bestanden, 0 fehlgeschlagen
