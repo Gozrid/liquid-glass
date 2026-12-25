@@ -484,6 +484,33 @@ test('world-store: inspect sieht eine Datei an, importWorld ersetzt oder legt ei
   assert.equal((await lib.inspect(text)).here.day, null, 'eine unvollständige Welt lässt sich weiter ansehen');
 });
 
+test('world-store: Löschen und Ersetzen gelten nur für den gezeigten Stand, sonst changed und nichts ist geschrieben (S6, S12)', async () => {
+  const data = fakeData();
+  const [one, two] = [libOf(data), libOf(data)];
+  const cp = fresh('Unser Hof');
+  const text = C.encodeWorld(cp);
+  const deltas = sampleDeltas(cp, 2);
+  const play = async (d) => { const s = await one.open(cp.worldId); if (d) s.append(d); else await s.confirm(s.head()); await s.close(); };
+  const is = (p, what) => assert.rejects(p, (e) => e instanceof StoreError && e.code === 'changed', what);
+  const disk = () => JSON.stringify([...data.stores.worlds.values()]);
+  await (await one.create(cp)).close();
+  for (const step of [deltas[0], null, deltas[1]]) {
+    const [seen] = await two.list();
+    const { here } = await two.inspect(text);
+    await play(step);
+    const before = disk();
+    await is(two.remove(cp.worldId, { seen }), 'remove');
+    await is(two.importWorld(text, { replace: true, seen: here }), 'importWorld');
+    assert.equal(disk(), before, 'nichts geändert');
+  }
+  const { here } = await two.inspect(text);
+  assert.equal((await two.importWorld(text, { replace: true, seen: here })).rev, 0, 'mit dem gültigen Stand wird ersetzt');
+  const [seen] = await two.list();
+  assert.equal(await two.remove(cp.worldId, { seen }), true);
+  assert.equal(await two.remove(cp.worldId, { seen }), false, 'schon gelöscht ist kein anderer Stand');
+  await is(two.importWorld(text, { replace: true, seen }), 'was gelöscht ist, wird nicht stillschweigend ersetzt');
+});
+
 test('world-store: Kopie und fork bekommen eine neue Welt-ID w-…, Name bleibt höchstens 40 Zeichen', async () => {
   const lib = libOf(fakeData());
   const cp = fresh('N'.repeat(40));

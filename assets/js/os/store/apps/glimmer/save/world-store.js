@@ -11,11 +11,13 @@
 //   compactAfter Deltas seit dem letzten Schnappschuss, ab denen der Speicher selbst einen anlegt
 //   keepRevs     so viele Revisionen bleiben für hashAt und deltas abrufbar; Älteres darf wegfallen
 //
-// library.list() → [{ worldId, name, head, rev, confirmed, savedAt, actorId }…]   zuletzt gesicherte zuerst
+// library.list() → [{ worldId, name, head, rev, confirmed, savedAt, actorId, stamp }…]   zuletzt gesicherte zuerst
 // library.create(checkpoint, { actorId }) → store · open(worldId) → store oder null (Kopf an der letzten Revision)
-// library.guest() → leerer store · remove(worldId) → boolean · copy(worldId, { name? }) → Listeneintrag
-// library.exportWorld(worldId) → Text (encodeWorld, ohne Figurenbindung) · importWorld(text, { replace, copy }) → Listeneintrag
+// library.guest() → leerer store · remove(worldId, { seen? }) → boolean · copy(worldId, { name? }) → Listeneintrag
+// library.exportWorld(worldId) → Text (encodeWorld, ohne Figurenbindung) · importWorld(text, { replace, copy, seen? }) → Listeneintrag
 //   replace: ersetzt die vorhandene Welt und behält ihre Figur · copy: legt den Stand unter neuer Welt-ID ab, mit derselben Figur
+//   seen (auch bei remove): Listeneintrag, den die Frage gezeigt hat. Die Schreibtransaktion vergleicht ihn mit der Platte. Gilt er
+//   nicht mehr, folgt changed und nichts ist geändert
 // library.inspect(text) → { worldId, name, rev, day, here }   prüft eine Datei, ohne etwas zu schreiben. day = Spieltag oder null,
 //   here = Listeneintrag der vorhandenen Welt samt day oder null
 // library.close() → Promise   schließt alle Speicher dieser Bibliothek (Vorgemerktes wird noch geschrieben), nicht db
@@ -62,6 +64,7 @@
 //   in_use        Speicher hält schon eine Welt     gap           Delta schließt nicht an die letzte Revision an
 //   wrong_world   Delta einer anderen Welt          unknown_head  confirm mit einem hier nicht belegten Kopf
 //   conflict      ein anderes Fenster hat inzwischen geschrieben, hier wurde nichts geschrieben (reason 'gone': die Welt ist weg)
+//   changed       remove oder importWorld mit seen: Der gezeigte Stand gilt nicht mehr, nichts wurde geändert
 //   open_elsewhere  ein anderes Fenster hält diese Welt offen, nichts wurde gelesen oder geschrieben
 //   invalid_file  fremder Stand, Datei oder Belege bestehen die Prüfung nicht (field, reason aus WorldError)
 //   write         die Datenbank hat Lesen oder Schreiben abgelehnt (cause: GlimmerDbError)
@@ -93,6 +96,8 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const headOf = (worldId, rev, hash) => ({ worldId, rev, hash });
 const proof = (p) => ({ rev: p.rev, hash: p.hash });
 const sameHead = (a, b) => !!a && !!b && a.rev === b.rev && a.hash === b.hash;
+/** Liegt noch genau der Stand auf der Platte, den ein Listeneintrag nennt? savedAt trennt eine gelöschte und neu geladene Welt. */
+const sameStand = (rec, seen) => !!rec && rec.stamp === seen.stamp && rec.savedAt === seen.savedAt && sameHead(rec.head, seen.head);
 const dayIn = (state) => state.records.calendar?.main?.day ?? null;
 const byRev = (a, b) => a.rev - b.rev;
 const allOf = (worldId) => IDBKeyRange.bound([worldId], [worldId, []]);
@@ -228,7 +233,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
   function infoOf(rec) {
     let rev = rec.rev;
     for (const s of live) if (s.worldId() === rec.worldId) rev = Math.max(rev, s.lastRev());
-    return { worldId: rec.worldId, name: rec.name, head: { ...rec.head }, rev, confirmed: rec.confirmed ? { ...rec.confirmed } : null, savedAt: rec.savedAt, actorId: rec.actorId };
+    return { worldId: rec.worldId, name: rec.name, head: { ...rec.head }, rev, confirmed: rec.confirmed ? { ...rec.confirmed } : null, savedAt: rec.savedAt, actorId: rec.actorId, stamp: rec.stamp };
   }
 
   /**
@@ -271,18 +276,21 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
     return { worldId: id, name: worldName(state), actorId, head, rev: head.rev, from: head.rev, kept: kept.sort(byRev), confirmed, savedAt: now(), stamp: (old?.stamp ?? 0) + 1 };
   }
 
-  /** Welt schreiben. expect: Weltdatensatz, dessen stamp noch gelten muss (sonst conflict); replace: vorhandene ersetzen. */
-  async function writeWorld(state, { actorId = () => null, ancestors = [], replace = false, expect = null } = {}) {
+  /** Welt schreiben. expect: Weltdatensatz, dessen stamp noch gelten muss (sonst conflict); replace: vorhandene ersetzen; seen: gezeigter Stand (sonst changed). */
+  async function writeWorld(state, { actorId = () => null, ancestors = [], replace = false, expect = null, seen = null } = {}) {
     const head = await headFor(state);
     return run(STORES, 'readwrite', async (t) => {
       const old = (await t.get('worlds', state.worldId)) ?? null;
       if (expect && old?.stamp !== expect.stamp) throw conflict(expect, old);
+      if (seen && !sameStand(old, seen)) throw changed();
       if (old && !replace && !expect) throw new StoreError('exists', 'Diese Welt gibt es hier schon.');
       const rec = await fill(t, old, state, head, actorId(old), ancestors);
       await t.put('worlds', rec);
       return rec;
     }, 'Schreiben');
   }
+
+  const changed = () => new StoreError('changed', 'Die Welt hat auf diesem Gerät inzwischen einen anderen Stand als den gezeigten. Hier wurde nichts geändert.');
 
   function conflict(mine, cur) {
     return new StoreError('conflict', cur
@@ -663,12 +671,16 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
 
     guest() { alive(); return makeStore(null).api; },
 
-    async remove(worldId) {
+    async remove(worldId, { seen = null } = {}) {
       alive();
       return holding(worldId, () => run(STORES, 'readwrite', async (t) => {
-        const n = await t.count('worlds', worldId);
-        if (n) { t.delete('worlds', worldId); t.delete('snapshots', allOf(worldId)); t.delete('events', allOf(worldId)); }
-        return n > 0;
+        const old = await t.get('worlds', worldId);
+        if (!old) return false;
+        if (seen && !sameStand(old, seen)) throw changed();
+        t.delete('worlds', worldId);
+        t.delete('snapshots', allOf(worldId));
+        t.delete('events', allOf(worldId));
+        return true;
       }, 'Löschen'));
     },
 
@@ -696,11 +708,11 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
       return { worldId: state.worldId, name: worldName(state), rev: state.rev, day: dayIn(state), here };
     },
 
-    async importWorld(text, { replace = false, copy = false } = {}) {
+    async importWorld(text, { replace = false, copy = false, seen = null } = {}) {
       alive();
       const state = checked(() => decodeWorld(text, { validate }), 'Die Datei');
       if (copy) return copyOf(state, (await run('worlds', 'readonly', (t) => t.get('worlds', state.worldId), 'Lesen'))?.actorId ?? null);
-      return infoOf(await holding(state.worldId, () => writeWorld(state, { actorId: (old) => old?.actorId ?? null, replace })));
+      return infoOf(await holding(state.worldId, () => writeWorld(state, { actorId: (old) => old?.actorId ?? null, replace, seen })));
     },
 
     close() {

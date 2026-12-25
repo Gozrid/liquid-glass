@@ -1,18 +1,20 @@
 // start.js — Glimmertal: Startmenü. Welten öffnen und anlegen, beitreten, Baumeister starten. Eigentümer: Integration (I).
 //
-// mountStart(root, { onOpen, onJoin, onBuild, onProbe, stage, worlds, onNew, onWorld, onRemove, onExport, onImport }) → dispose
+// mountStart(root, { onOpen, onJoin, onBuild, onProbe, stage, worlds, onNew, onWorld, onAsk, onRemove, onExport, onImport }) → dispose
 //   Ein Weg ist nur anwählbar, wenn sein Rückruf übergeben wurde – so zeigt der lokale Store-Stand genau das, was schon
 //   zusammengeführt ist. stage = { label, note } beschreibt die Ausbaustufe unter den Knöpfen.
 //   onProbe()                Hofprobe (technik.md 10.7): legt bei jedem Klick eine neue Welt an. Der Weg erscheint nur mit Rückruf.
 //   Ohne `worlds` öffnet „Welt öffnen“ sofort eine neue Welt (onOpen). Mit `worlds` zeigt das Menü die Welten dieses Profils:
-//     worlds = null (lädt noch) oder [{ worldId, name, savedAt, shared, sharedBefore? }…]   shared: der Stand ist auf beiden
+//     worlds = null (lädt noch) oder [{ worldId, name, savedAt, shared, sharedBefore?, seen? }…]   shared: der Stand ist auf beiden
 //              Geräten gesichert · sharedBefore: gemeinsam gesichert, danach auf diesem Gerät weitergespielt
 //     onWorld(worldId)         Welt öffnen und einladen
 //     onNew(name, { dayLength })   neue Welt anlegen (Name 1 bis 40 Zeichen, Vorgabe „Unser Hof“). dayLength (7N): 10, 14 oder
 //                              20 Minuten je Spieltag, Vorgabe 14. Die Wahl gilt für die Welt und lässt sich später nicht ändern
 //                              (sim/clock.js, applyDayLength). Ein Eintrag der Weltliste darf dayLength tragen: dann steht sie
 //                              unter dem Namen, sofern sie nicht 14 ist.
-//     onRemove(worldId)        nach Rückfrage. Sie sagt, ob es die einzige Kopie ist, und bietet dann erst die Datei an (S12) · onExport(worldId) · onImport(text, dateiname, File.lastModified)
+//     onAsk(worldId) → Promise vor der Löschfrage: Die Sitzung liest die Liste frisch (setWorlds), erst danach erscheint die Frage.
+//     onRemove(worldId, seen)  nach Rückfrage, seen = das Feld des Eintrags, aus dem die Frage entstand. Sie sagt, ob es die einzige Kopie ist, und bietet dann erst die Datei an (S12) · onExport(worldId) · onImport(text, dateiname, File.lastModified)
+//     dispose.ask(worldId)     Löschfrage noch einmal stellen, weil sich der Stand geändert hat. „Löschen“ gilt erst nach AGAIN_MS
 //     fullscreen = { label, run }   Knopf „Vollbild“ unter der Liste, ohne Angabe fehlt er
 //     onLater()                „Später“ im Hinweis auf den Home-Bildschirm (S2)
 //   dispose.setKeep(platform)  Hinweis „Eure Welten können verloren gehen.“ über der Weltliste: 'ios' | 'safari' | null (aus)
@@ -122,15 +124,19 @@ const KEEP = {
 };
 const KEEP_LAST = ['Wähle „Welt aus Datei laden“. Oder tritt deiner Mitspielerin bei, dann kommt die gemeinsame Welt von selbst.', 'Spiele ab jetzt nur noch dort. Der Safari-Tab bekommt neue Fortschritte nicht mit.'];
 
+/** So lange nimmt eine erneut gestellte Frage kein „Löschen“ an: Der zweite Klick eines Doppelklicks galt noch der alten. */
+export const AGAIN_MS = 600;
+
 const savedText = (w) => (Number.isFinite(w.savedAt) ? `Gesichert ${stampText(w.savedAt)}` : 'Noch nicht gesichert');
 
 export function mountStart(root, {
   onOpen = null, onJoin = null, onBuild = null, onProbe = null, stage = null,
-  worlds, onNew = null, onWorld = null, onRemove = null, onExport = null, onImport = null, onLater = null, fullscreen = null,
+  worlds, onNew = null, onWorld = null, onAsk = null, onRemove = null, onExport = null, onImport = null, onLater = null, fullscreen = null,
 } = {}) {
   const library = worlds !== undefined;                      // mit Weltliste: „Welt öffnen“ legt eine neue an
   let gone = false;
   let asking = null;                                         // Welt-ID, für die gerade die Löschfrage offen ist
+  let settled = 0;                                           // ab dann nimmt sie „Löschen“ an (performance.now)
   const run = (fn, ...args) => { if (!gone && typeof fn === 'function') fn(...args); };
 
   // ---------- Wege ----------
@@ -202,7 +208,7 @@ export function mountStart(root, {
       return h('div.glim-world', { dataset: { world: w.worldId } },
         h('div.glim-world-text', h('b', `„${w.name}“ löschen?`), h('small', lossText(w))),
         onExport && !w.shared ? h('button', { type: 'button', dataset: { act: 'remove-first-export' }, onclick: () => run(onExport, w.worldId) }, 'Erst als Datei sichern') : null,
-        h('button.danger', { type: 'button', dataset: { act: 'remove-yes' }, onclick: () => { asking = null; run(onRemove, w.worldId); } }, 'Löschen'),
+        h('button.danger', { type: 'button', dataset: { act: 'remove-yes' }, onclick: () => { if (performance.now() < settled) return; asking = null; run(onRemove, w.worldId, w.seen); } }, 'Löschen'),
         h('button', { type: 'button', dataset: { act: 'remove-no' }, onclick: () => { asking = null; paint(); } }, 'Behalten'));
     }
     return h('div.glim-world', { dataset: { world: w.worldId } },
@@ -212,9 +218,20 @@ export function mountStart(root, {
           w.shared ? 'auf beiden Geräten gesichert' : w.sharedBefore ? 'gemeinsam gesichert, danach hier weitergespielt' : 'nur auf diesem Gerät')),
       h('button.primary', { type: 'button', disabled: !onWorld, dataset: { act: 'open-world' }, onclick: () => run(onWorld, w.worldId) }, 'Öffnen'),
       onExport ? h('button.quiet', { type: 'button', title: 'Als Datei sichern', 'aria-label': `${w.name} als Datei sichern`, dataset: { act: 'export-world' }, onclick: () => run(onExport, w.worldId) }, 'Datei') : null,
-      onRemove ? h('button.quiet', { type: 'button', title: 'Welt löschen', 'aria-label': `${w.name} löschen`, dataset: { act: 'remove-world' }, onclick: () => { asking = w.worldId; paint(); } }, 'Löschen') : null);
+      onRemove ? h('button.quiet', { type: 'button', title: 'Welt löschen', 'aria-label': `${w.name} löschen`, dataset: { act: 'remove-world' }, onclick: () => question(w.worldId) }, 'Löschen') : null);
   }
   let current = worlds;
+  /** Löschfrage öffnen, mit onAsk erst nach dem frischen Lesen der Liste. */
+  async function question(worldId) {
+    if (onAsk) await onAsk(worldId);
+    ask(worldId);
+  }
+  function ask(worldId, wait = 0) {
+    if (gone || !current?.some((w) => w.worldId === worldId)) return;
+    asking = worldId;
+    settled = performance.now() + wait;
+    paint();
+  }
   function paint() {
     if (!library) return;
     const kids = [h('h2', 'Eure Welten')];
@@ -285,6 +302,7 @@ export function mountStart(root, {
     el.remove();
   }
   dispose.setWorlds = (next) => { if (gone) return; current = next; if (asking && !next?.some((w) => w.worldId === asking)) asking = null; paint(); };
+  dispose.ask = (worldId) => ask(worldId, AGAIN_MS);
   dispose.setKeep = (platform) => { if (!gone) setKeep(platform); };
   dispose.notice = (text, kind) => { if (!gone) setNote(text, kind); };
   return dispose;

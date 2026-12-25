@@ -4,6 +4,8 @@
 // Teile:
 //   datei     Eine Weltdatei, deren Welt es schon gibt: Tafel mit beiden Ständen, Kopie, Ersetzen. Gelöscht und neu geladen fragt das
 //             Spiel, wer man ist, und die Figuren vertauschen sich nicht.
+//             Spielt ein zweites Fenster weiter, während Löschfrage oder Tafel offen sind, fragen sie mit dem neuen Stand noch
+//             einmal. Doppelklick und „Abbrechen“ während des Schreibens ändern nichts.
 //   fluechtig Ein Gerät hat keinen Speicher (gesperrte Datenbank), einmal als Gast, einmal als Gastgeberin: „Gemeinsam sichern“
 //             behauptet auf keinem Gerät „Auf beiden Geräten gesichert“, das Gerät ohne Speicher sagt es durchgehend.
 //   trennung  Der Browser beendet die Datenbankverbindung mitten in der Partie: Die nächste Revision steht ohne Neuladen in der
@@ -432,6 +434,77 @@ async function bothToMenu(p, other) {
   await rows(other);
 }
 
+/** Zweites Fenster desselben Profils: Die Welt rückt um n Revisionen vor, confirm bestätigt den Stand als gemeinsam gesichert. */
+const advance = (p, id, n, confirm = false) => ses(p, async (s, o) => {
+  const store = await (await s.library()).open(o.id);
+  const cp = await store.exportState();
+  cp.rev += o.n;
+  const head = await store.put(cp);
+  if (o.confirm) await store.confirm(head);
+  await store.close();
+  return head.rev;
+}, { id, n, confirm });
+
+/** Löschfrage und Tafel in Fenster A, während ein zweites Fenster dieselbe Welt weiterspielt. */
+async function veraltet(A, t, dir, id, askedPanel) {
+  const LATER = 'Auf dem anderen Gerät liegt nur ein älterer Stand. Was danach kam, gibt es nur hier.';
+  const BOTH = 'Die Welt verschwindet nur von diesem Gerät. Beim letzten Sichern lag sie auch auf dem anderen.';
+  const W2 = await secondPage(A, 'S1c: ');
+  const revOf = async () => (await shelf(W2)).find((w) => w.worldId === id)?.rev ?? null;
+  const row = `${WIN} [data-world="${id}"]`;
+  const question = () => A.page.evaluate((r) => { const e = document.querySelector(r); return { text: e?.querySelector('small')?.textContent, file: !!e?.querySelector('[data-act="remove-first-export"]') }; }, row);
+  const asks = (text) => A.page.waitForFunction(([r, x]) => { const e = document.querySelector(r); return e?.querySelector('[data-act="remove-yes"]') && e.querySelector('small').textContent === x; }, [row, text], { timeout: 6000 }).then(() => true, () => false);
+  const relist = async () => { await A.page.click(`${WIN} [data-way="join"]`); await A.page.click(btn('back')); await rows(A); };
+
+  await advance(W2, id, 1, true);
+  await relist();
+  const listed = await A.page.textContent(`${row} [data-where]`);
+  const r1 = await advance(W2, id, 50);
+  await A.page.click(`${row} [data-act="remove-world"]`);
+  t.check('die Löschfrage nennt den Stand auf der Platte, nicht den der alten Liste', await asks(LATER) && listed === 'auf beiden Geräten gesichert' && (await question()).file, `${listed} → ${j(await question())}`);
+  await A.page.click(`${row} [data-act="remove-no"]`);
+
+  await advance(W2, id, 1, true);
+  await A.page.click(`${row} [data-act="remove-world"]`);
+  const calm = await asks(BOTH);
+  const r2 = await advance(W2, id, 5);
+  await A.page.click(`${row} [data-act="remove-yes"]`);
+  const again = await asks(LATER);
+  await A.page.click(`${row} [data-act="remove-yes"]`);                       // zweiter Klick eines Doppelklicks
+  await sleep(300);
+  t.check('ändert er sich, solange sie offen ist, löscht „Löschen“ nichts und die Frage kommt mit dem neuen Text wieder', calm && again && (await question()).file && (await revOf()) === r2 && r2 > r1, `${j(await question())}, Platte ${await revOf()}, erwartet ${r2}`);
+  t.check('… und sagt, warum', /in einem anderen Fenster geändert/.test(await noteText(A)), await noteText(A));
+  await shot(A, dir, '10-loeschfrage-neuer-stand');
+  await A.page.click(`${row} [data-act="remove-no"]`);
+
+  // „Ersetzen“: Die Tafel zeigt gleiche Stände, dann spielt das andere Fenster weiter
+  const same = await saveFile(A, id);
+  const older = 'Die Datei ist älter. Beim Ersetzen verliert dieses Gerät, was danach kam.';
+  const first = await askedPanel(same);
+  const r3 = await advance(W2, id, 30);
+  await A.page.click(panelBtn('replace'));
+  await A.page.waitForFunction(([w, x]) => [...document.querySelectorAll(`${w} .glim-panel p`)].some((p) => p.textContent === x), [WIN, older], { timeout: 6000 }).catch(() => {});
+  await A.page.click(panelBtn('replace'));                                     // zweiter Klick eines Doppelklicks
+  await sleep(300);
+  const next = await panelTexts(A);
+  t.check('„Ersetzen“ überschreibt keinen Stand, den die Tafel nicht gezeigt hat: Sie fragt mit den neuen Angaben noch einmal', !first.text.includes(older) && next?.text.includes(older) && /in einem anderen Fenster geändert/.test(next.text[0]) && (await revOf()) === r3, `${j(next)}, Platte ${await revOf()}, erwartet ${r3}`);
+  await shot(A, dir, '10-ersetzen-neuer-stand');
+  await sleep(700);
+  await A.page.click(panelBtn('replace'));
+  t.check('… danach ersetzt es', await note(A, '„Unser Hof“ ist geladen.') && (await revOf()) === r2, `Platte ${await revOf()}, Datei ${r2}`);
+
+  // Inzwischen gelöscht: nichts mehr zu ersetzen, die Datei lädt wie eine neue Welt
+  await rows(A);
+  await askedPanel(same);
+  await ses(W2, (s, x) => s.library().then((l) => l.remove(x)), id);
+  await A.page.click(panelBtn('replace'));
+  t.check('hat das andere Fenster die Welt gelöscht, lädt „Ersetzen“ sie aus der Datei', await note(A, '„Unser Hof“ ist geladen.') && (await revOf()) === r2, `Platte ${await revOf()}`);
+  await rows(A);
+  await W2.close();
+  return W2.logs;
+}
+const panelTexts = (p) => p.page.evaluate((w) => { const b = document.querySelector(`${w} .glim-panel-box`); return b && { title: b.querySelector('h2').textContent, text: [...b.querySelectorAll('p')].map((x) => x.textContent), acts: [...b.querySelectorAll('button')].map((x) => `${x.className}:${x.textContent}`) }; }, WIN);
+
 export async function datei(browser, t, dir) {
   const { A, B, ok } = await pair(browser, 'Unser Hof');
   t.check('zwei Geräte spielen eine neue Welt', ok);
@@ -446,10 +519,10 @@ export async function datei(browser, t, dir) {
   t.check('A hat danach weitergespielt, ohne nach der Figur gefragt zu werden', again.ok && !again.asked && later.rev > first.rev, `Datei ${first.rev}, hier ${later.rev}`);
 
   // Die Welt gibt es schon: Tafel mit beiden Ständen
-  const askedPanel = async () => {
-    await loadFile(A, text);
+  const askedPanel = async (from = text) => {
+    await loadFile(A, from);
     await A.page.waitForSelector(panelBtn('replace'), { timeout: 8000 }).catch(() => {});
-    return A.page.evaluate((w) => { const b = document.querySelector(`${w} .glim-panel-box`); return b && { title: b.querySelector('h2').textContent, text: [...b.querySelectorAll('p')].map((x) => x.textContent), acts: [...b.querySelectorAll('button')].map((x) => `${x.className}:${x.textContent}`) }; }, WIN);
+    return panelTexts(A);
   };
   const seen = await askedPanel();
   t.check('die Tafel nennt beide Stände mit Spieltag und Zeit', seen?.title === '„Unser Hof“ gibt es hier schon' && /^Auf diesem Gerät: 1\. Frühling, Jahr 1, gesichert \d\d\.\d\d\.\d{4}, \d\d:\d\d$/.test(seen.text[0])
@@ -462,20 +535,23 @@ export async function datei(browser, t, dir) {
   t.check('„Abbrechen“ ändert nichts', j(await shelf(A)) === j([later]));
 
   await askedPanel();
-  await A.page.click(panelBtn('copy'));
+  await A.page.evaluate((s) => { const b = document.querySelector(s); b.click(); b.click(); }, panelBtn('copy'));
+  await sleep(300);
   const copied = await note(A, '„Unser Hof (Kopie)“ ist geladen.');
   await rows(A);
   const two = await shelf(A);
   const copy = two.find((w) => w.worldId !== first.worldId);
-  t.check('„Als Kopie laden“: Die Kopie steht zusätzlich in der Liste, mit derselben Figur', copied && two.length === 2 && copy?.name === 'Unser Hof (Kopie)' && copy.rev === first.rev && copy.actorId === first.actorId
+  t.check('„Als Kopie laden“, auch doppelt gedrückt: Eine Kopie steht zusätzlich in der Liste, mit derselben Figur', copied && two.length === 2 && copy?.name === 'Unser Hof (Kopie)' && copy.rev === first.rev && copy.actorId === first.actorId
     && j(two.find((w) => w.worldId === first.worldId)) === j(later), j(two));
 
   await askedPanel();
-  await A.page.click(panelBtn('replace'));
+  const kept = await A.page.evaluate(([r, m]) => { document.querySelector(r).click(); document.querySelector(m).click(); return !!document.querySelector(r); }, [panelBtn('replace'), panelBtn('menu')]);
   const replaced = await note(A, '„Unser Hof“ ist geladen.');
   await rows(A);
   const now = (await shelf(A)).find((w) => w.worldId === first.worldId);
-  t.check('„Ersetzen“: Der Stand der Datei gilt, die Figur bleibt', replaced && now.rev === first.rev && now.actorId === first.actorId, j(now));
+  t.check('„Ersetzen“: Der Stand der Datei gilt, die Figur bleibt. „Abbrechen“ nimmt danach nichts mehr an', kept && replaced && now.rev === first.rev && now.actorId === first.actorId, j(now));
+
+  const extra = await veraltet(A, t, dir, first.worldId, askedPanel);
 
   // Gelöscht und aus der Datei zurückgeholt: B lädt ein, A bekommt die freie Figur
   const drop = async (p) => {
@@ -504,7 +580,7 @@ export async function datei(browser, t, dir) {
   await rows(B);
   const m2 = await meet(B, A, first.worldId, 2);
   t.check('„Zurück“ lässt alles offen, danach wählt B die eigene Figur: A bleibt auf Platz 1, B auf Platz 2', m2.ok && m2.asked && (await slotOf(A)) === 1 && (await slotOf(B)) === 2, `A ${await slotOf(A)}, B ${await slotOf(B)}`);
-  const logs = [A, B].flatMap((p) => p.logs);
+  const logs = [...extra, ...[A, B].flatMap((p) => p.logs)];
   for (const p of [A, B]) await p.close();
   return logs;
 }

@@ -101,6 +101,26 @@ try {
   await page.evaluate((w) => window.glim.setWorlds(w), worlds.slice(0, 1));
   t.check('nach dem Löschen steht eine Welt in der Liste', (await page.$$(sel('.glim-world'))).length === 1);
 
+  console.log(`\n== 3b Löschfrage nach frisch gelesener Liste`);
+  const stale = { ...worlds[0], seen: { stamp: 1 } };
+  const now = { ...stale, shared: false, sharedBefore: true, seen: { stamp: 2 } };
+  await page.evaluate(([w, fresh]) => window.glim.mount('list', w, { fresh }), [[stale], [now]]);
+  await page.click(sel('[data-act="remove-world"]'));
+  await page.waitForSelector(sel('[data-act="remove-yes"]'));
+  t.check('die Frage liest erst frisch und nennt dann den neuen Stand samt Datei', J(await calls()) === J([['ask', 'w-eins']]) && J(await ask3('w-eins')) === J(later), J(await ask3('w-eins')));
+  await page.click(sel('[data-act="remove-yes"]'));
+  t.check('„Löschen“ meldet den Stand, den die Frage gezeigt hat', J(await calls()) === J([['remove', 'w-eins', now.seen]]));
+  const early = await page.evaluate(() => { window.glim.ask('w-eins'); document.querySelector('#root [data-act="remove-yes"]').click(); return window.glim.calls(); });
+  await page.waitForTimeout(700);
+  await page.click(sel('[data-act="remove-yes"]'));
+  t.check('erneut gestellt nimmt sie den zweiten Klick eines Doppelklicks nicht an, danach schon', early.length === 0 && (await calls()).length === 1);
+  await page.evaluate((w) => window.glim.mount('list', w, { fresh: [] }), [stale]);
+  await page.click(sel('[data-act="remove-world"]'));
+  await page.waitForFunction(() => document.querySelector('#root .glim-worlds').dataset.count === '0');
+  t.check('ist die Welt inzwischen weg, kommt keine Frage', !(await page.$(sel('[data-act="remove-yes"]'))));
+  await calls();
+  await page.evaluate((w) => window.glim.mount('list', w), worlds.slice(0, 1));
+
   console.log(`\n== 4 Neue Welt`);
   t.check('Formular ist anfangs zu', !(await page.isVisible(sel('.glim-new'))));
   await page.click(sel('[data-way="open"]'));

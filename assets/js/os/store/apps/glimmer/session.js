@@ -28,7 +28,7 @@ import { h } from '../../../../core/util.js';
 import { style, download, appStore } from '../../../kit.js';
 import { sys } from '../../../sys.js';
 import { STAGE, VERSIONS } from './versions.js';
-import { mountStart } from './ui/start.js';
+import { AGAIN_MS, mountStart } from './ui/start.js';
 import { createFullscreen } from './ui/fullscreen.js';
 import { arrowFocus, dateText, panelKeys, stampText, trapTab } from './ui/hud.js';
 import { mountLobby, mountChoice, describePause, OPEN_ELSEWHERE } from './ui/lobby.js';
@@ -63,6 +63,7 @@ style('glimmer-session', `
 .glim-panel button { min-height: 44px; padding: 8px 14px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 12px; background: rgba(255, 244, 214, .12); color: inherit; font: inherit; font-size: 14.5px; font-weight: 600; }
 .glim-panel button.primary { background: #ffd27a; border-color: #ffd27a; color: #2a2210; }
 .glim-panel button i { display: inline-block; width: 18px; height: 18px; margin-right: 10px; border: 2px solid rgba(255, 244, 214, .7); border-radius: 5px; vertical-align: -4px; }
+.glim-panel button:disabled { opacity: .5; }
 .glim-panel button:hover { filter: brightness(1.12); }
 .glim-panel button:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
 `);
@@ -349,7 +350,7 @@ export function createSession({ win, root, args = {} }) {
   // dann war die Welt gemeinsam gesichert und wurde hier noch weitergespielt (sharedBefore).
   const rowOf = (w) => {
     const shared = !!w.confirmed && w.confirmed.hash === w.head?.hash && w.rev === w.head?.rev;
-    return { worldId: w.worldId, name: w.name, savedAt: w.savedAt, shared, sharedBefore: !shared && !!w.confirmed };
+    return { worldId: w.worldId, name: w.name, savedAt: w.savedAt, shared, sharedBefore: !shared && !!w.confirmed, seen: w };
   };
   let menu = null;
   /** note = { text, kind } erscheint unter der Liste. */
@@ -364,7 +365,8 @@ export function createSession({ win, root, args = {} }) {
         onNew: features.open ? (name, opts) => createWorld(name, opts) : null,
         onProbe: features.open ? () => openProbe() : null,
         onWorld: features.open ? (worldId) => openWorld(worldId) : null,
-        onRemove: (worldId) => removeWorld(worldId),
+        onAsk: (worldId) => freshWorld(worldId, t),
+        onRemove: (worldId, seen) => removeWorld(worldId, seen),
         onExport: (worldId) => exportWorld(worldId),
         onImport: (text, name, changed) => importWorld(text, changed),
         onLater: () => prefs.set('keepLater', Date.now()),
@@ -406,17 +408,23 @@ export function createSession({ win, root, args = {} }) {
       ],
     }));
   }
-  async function listWorlds(t = token) {
+  /** Weltliste neu lesen und zeigen. → Liste oder null, wenn es sie nicht gibt oder das Menü weg ist */
+  async function readWorlds(t) {
     let list;
     try {
       await settling;
       list = await (await library()).list();
     } catch (err) {
       if (alive(t)) { if (dbCode(err) === 'unavailable') showPlainMenu(err); else storageSilent(err); }
-      return;
+      return null;
     }
-    if (!alive(t) || !menu) return;
+    if (!alive(t) || !menu) return null;
     menu.setWorlds(list.map(rowOf));
+    return list;
+  }
+  async function listWorlds(t = token) {
+    const list = await readWorlds(t);
+    if (!list) return;
     const hint = list.length ? await keepHint() : null;
     if (alive(t) && menu) menu.setKeep(hint);
   }
@@ -511,9 +519,26 @@ export function createSession({ win, root, args = {} }) {
       return () => { off(); if (!chosen) settling = store.close(); };
     });
   }
-  async function removeWorld(worldId) {
+  /** Vor der Löschfrage: Ein anderes Fenster kann die Welt weitergespielt oder gelöscht haben, die Frage nennt den Stand auf der Platte. */
+  async function freshWorld(worldId, t) {
+    const list = await readWorlds(t);
+    if (list && !list.some((w) => w.worldId === worldId)) say(t, STORE_TEXT.no_world, 'error');
+  }
+  /** seen: Stand, den die Löschfrage gezeigt hat. Gilt er nicht mehr, kommt sie mit den neuen Angaben wieder. */
+  async function removeWorld(worldId, seen) {
     const t = token;
-    try { await (await library()).remove(worldId); } catch (err) { say(t, storeText(err, 'Die Welt ließ sich nicht löschen.'), 'error'); }
+    try {
+      await (await library()).remove(worldId, { seen });
+      say(t, '');
+    } catch (err) {
+      if (err?.code === 'changed') {
+        if (!await readWorlds(t) || !menu) return;
+        menu.ask(worldId);
+        say(t, 'Diese Welt hat sich inzwischen in einem anderen Fenster geändert. Die Frage nennt jetzt den neuen Stand.');
+        return;
+      }
+      say(t, storeText(err, 'Die Welt ließ sich nicht löschen.'), 'error');
+    }
     listWorlds(t);
   }
   async function exportWorld(worldId) {
@@ -545,13 +570,24 @@ export function createSession({ win, root, args = {} }) {
     }
     listWorlds(t);
   }
-  function askImport(text, found, changed) {
+  /** again: Der Stand hat sich geändert, seit die Tafel zuletzt fragte. Ihre Knöpfe gelten dann erst nach AGAIN_MS (Doppelklick). */
+  function askImport(text, found, changed, again = false) {
     const { here } = found;
+    const settled = again ? performance.now() + AGAIN_MS : 0;
     const load = async (how) => {
+      if (performance.now() < settled) return;
+      for (const b of over.querySelectorAll('.glim-panel button')) b.disabled = true;      // auch „Abbrechen“: Es wird schon geschrieben
       const t = token;
       let note;
       try {
-        const info = await (await library()).importWorld(text, how);
+        const l = await library();
+        let info;
+        try { info = await l.importWorld(text, how); } catch (err) {
+          if (err?.code !== 'changed') throw err;
+          const now = await l.inspect(text);
+          if (now.here) { if (alive(t)) askImport(text, now, changed, true); return; }
+          info = await l.importWorld(text);                  // inzwischen gelöscht: Es gibt nichts mehr zu ersetzen
+        }
         note = { text: `„${info.name}“ ist geladen.`, kind: 'info' };
       } catch (err) {
         console.warn('[glimmer] Welt aus Datei', err);
@@ -562,6 +598,7 @@ export function createSession({ win, root, args = {} }) {
     enter('menu', () => panel(over, {
       title: `„${here.name}“ gibt es hier schon`,
       text: [
+        again ? 'Diese Welt hat sich inzwischen in einem anderen Fenster geändert. Das sind die neuen Angaben:' : null,
         standLine('Auf diesem Gerät', here.day, `gesichert ${stampText(here.savedAt)}`),
         standLine('In der Datei', found.day, Number.isFinite(changed) ? `Datei vom ${stampText(changed)}` : ''),
         found.rev < here.rev ? 'Die Datei ist älter. Beim Ersetzen verliert dieses Gerät, was danach kam.' : null,
@@ -569,7 +606,7 @@ export function createSession({ win, root, args = {} }) {
       ],
       buttons: [
         { id: 'copy', label: 'Als Kopie laden', primary: true, run: () => load({ copy: true }) },
-        { id: 'replace', label: 'Ersetzen', danger: true, run: () => load({ replace: true }) },
+        { id: 'replace', label: 'Ersetzen', danger: true, run: () => load({ replace: true, seen: here }) },
         { id: 'menu', label: 'Abbrechen', run: () => showMenu() },
       ],
     }));
