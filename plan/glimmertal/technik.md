@@ -1576,7 +1576,7 @@ stage.setView(n)                     Sichtweite in Teilstücken, wirkt sofort un
 renderer.setFog(far)                 Dunstgrenze in Blöcken
 createStage / createRenderer({ onContext(kind) })     'lost' | 'restored' | 'failed'
 stats().underwater                   Kamera steht im Wasser
-play.view(next?) → { id, … }         Sichtweite dieses Geräts lesen oder stellen, gemerkt unter glimmer.view
+play.view(next?) → 4 | 5 | 6         Sichtweite dieses Geräts lesen oder stellen, gemerkt unter glimmer.view
 ```
 
 - **Größe.** Der ResizeObserver merkt nur das neue Maß. Zeichenfläche und Pixeldichte stellt `stage.js` unmittelbar vor dem nächsten Bild ein, sonst löscht die Größenänderung das Bild und es flackert.
