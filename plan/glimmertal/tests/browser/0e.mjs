@@ -308,7 +308,7 @@ try {
   const tick2 = await dbg(A, (d) => d.tick());
   t.check('A: die Uhr steht während der Pause', tick1 === tick2 && (await dbg(A, (d) => d.running())) === false, `Schritt ${tick1}`);
   const pauseText = await A.page.evaluate((w) => document.querySelector(`${w} .glim-panel`)?.textContent || '', WIN);
-  t.check('A liest, dass die Welt anhält, und kann neu einladen', /hält an/.test(pauseText) && /Neue Einladung/.test(pauseText), pauseText.slice(0, 90));
+  t.check('A liest, dass die andere gegangen ist, und kann neu einladen', /hat das Spiel verlassen/.test(pauseText) && /Neue Einladung/.test(pauseText), pauseText.slice(0, 90));
   await shot(A, '5-pause-A.png');
   await A.page.click(panelBtn('again'));
   await storeInstall(B.page);
