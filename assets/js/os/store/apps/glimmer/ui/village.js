@@ -15,6 +15,7 @@
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { arrowFocus, panelKeys, thingDef } from './hud.js';
+import { patch, runs } from './patch.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { addressText, personDef } from '../content/people/index.js';
 import { LOOKS, openKeys, pieceOfItem } from '../content/looks.js';
@@ -91,15 +92,14 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   const itemName = (id) => defOf(id)?.name || id;
   const itemCount = (id) => data.items?.[id] || 0;
   const amountText = ({ itemId, count }) => `${count} × ${itemName(itemId)}`;
-  const button = (label, kind, payload, disabled = false, main = false, wear = null) => h('button', {
+  const button = (label, kind, payload, disabled = false, main = false, wear = null) => runs(h('button', {
     type: 'button', disabled, class: main ? 'main' : '',
     dataset: { key: [kind, payload.itemId || ''].join(':'), ...(wear ? { wear } : {}) },
-    onclick: () => onAct(kind, payload),
-  }, label);
+  }, label), { click: () => onAct(kind, payload) });
 
   function conversationCard(conversation) {
     const { id: personId, role, text, gift, reputation } = conversation;
-    return h('section.glim-village-card', {},
+    return h('section.glim-village-card', { dataset: { id: 'talk' } },
       h('p.glim-village-details', {}, [role, `Gemeinsamer Ruf ${reputation}`].filter(Boolean).join(' · ')),
       h('p', { dataset: { talk: personId } }, addressText(text)),
       h('div.glim-village-actions', {},
@@ -111,7 +111,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   function questCard(personId, quest, blueprint) {
     const { request, reward, stage } = quest;
     const complete = stage === 'completed';
-    return h('section.glim-village-card', {},
+    return h('section.glim-village-card', { dataset: { id: 'quest' } },
       h('h3', {}, quest.title),
       h('p', {}, complete ? (quest.done || 'Auftrag abgeschlossen.') : quest.text),
       blueprint ? h('p.glim-village-details', {}, blueprint) : null,
@@ -136,17 +136,17 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
       })));
     const head = h('h3', {}, h('small', {}, 'Nebengeschichte'), side.title);
     if (stage === 'locked') {
-      return h('section.glim-village-card.glim-village-side', { dataset: { stage } }, head,
+      return h('section.glim-village-card.glim-village-side', { dataset: { id: 'side', stage } }, head,
         h('p', {}, `${name} hat noch etwas auf dem Herzen.`),
         h('p.glim-village-details', {}, `Ab gemeinsamem Ruf ${side.requiredReputation}`));
     }
     if (stage === 'completed') {
-      return h('section.glim-village-card.glim-village-side', { dataset: { stage } }, head, steps, h('p', {}, side.text),
+      return h('section.glim-village-card.glim-village-side', { dataset: { id: 'side', stage } }, head, steps, h('p', {}, side.text),
         h('p.glim-village-details', {}, `Abgeschlossen · Belohnung ${amountText(reward)} erhalten`));
     }
     const request = step.kind === 'bring' ? step.request : null;
     const missing = request && itemCount(request.itemId) < request.count;
-    return h('section.glim-village-card.glim-village-side', { dataset: { stage, step: step.id } }, head, steps,
+    return h('section.glim-village-card.glim-village-side', { dataset: { id: 'side', stage, step: step.id } }, head, steps,
       h('p', {}, step.text),
       h('p.glim-village-details', {}, `Schritt ${index} von ${count}`),
       request ? h('p.glim-village-details', {}, `Benötigt ${amountText(request)}${missing ? ` · im Inventar ${itemCount(request.itemId)}` : ''}`) : null,
@@ -179,14 +179,13 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   function shopCard(shop) {
     const tabs = h('div.glim-pan-tabs', { role: 'group', 'aria-label': 'Handelsrichtung' });
     for (const [kind, label] of [['buy', 'Kaufen'], ['sell', 'Verkaufen']]) {
-      tabs.append(h('button', {
+      tabs.append(runs(h('button', {
         type: 'button', 'aria-pressed': String(view === kind), class: view === kind ? 'main' : '',
         dataset: { key: kind },
-        onclick: () => { view = kind; render(); },
-      }, label));
+      }, label), { click: () => { view = kind; render(); } }));
     }
     const offers = shop[view] || [];
-    return h('section.glim-village-card.glim-village-shop', {},
+    return h('section.glim-village-card.glim-village-shop', { dataset: { id: 'shop' } },
       h('h3', {}, shop.name),
       h('p', {}, shop.closed ? CLOSED_TEXT[shop.closed] || 'Handel ist hier zurzeit nicht möglich.' : shop.greeting),
       shop.closed ? null : [tabs, offers.length
@@ -197,7 +196,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   function festivalCard(festival) {
     const after = festival.after;
     const visited = data.festivalParticipated && (!after || after.visited);
-    return h('section.glim-village-card', { dataset: { festival: festival.id, after: String(!!after) } },
+    return h('section.glim-village-card', { dataset: { id: 'festival', festival: festival.id, after: String(!!after) } },
       data.conversation ? h('h3', {}, festival.name) : null, h('p', {}, addressText(festival.description)),
       after ? h('p.glim-village-details', {}, after.visited ? `Gemeinsame Gabe erhalten: je ${amountText(after.gift)}`
         : `Gemeinsame Gabe: je ${amountText(after.gift)} für euch beide`) : null,
@@ -226,17 +225,15 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     box.setAttribute('aria-label', label);
     purse.textContent = coinsText(data.coins ?? 0);
     purse.hidden = !shop;
-    body.replaceChildren(
-      ...[
-        conversation && conversationCard(conversation),
-        conversation?.side && sideCard(conversation.id, conversation.name, conversation.side),
-        conversation?.quest && questCard(conversation.id, conversation.quest, data.blueprint),
-        festival && festivalCard(festival),
-        shop && shopCard(shop),
-      ].filter(Boolean),
-    );
-    body.scrollTop = scrollTop;
-    if (focusKey) {
+    patch(body, [
+      conversation && conversationCard(conversation),
+      conversation?.side && sideCard(conversation.id, conversation.name, conversation.side),
+      conversation?.quest && questCard(conversation.id, conversation.quest, data.blueprint),
+      festival && festivalCard(festival),
+      shop && shopCard(shop),
+    ]);
+    if (body.scrollTop !== scrollTop) body.scrollTop = scrollTop;
+    if (focusKey && (document.activeElement !== focus || focus.disabled)) {      // der Knopf ist weggefallen oder gesperrt
       const match = [...body.querySelectorAll('button:not(:disabled)')].find((item) => item.dataset.key === focusKey);
       (match || body.querySelector('button:not(:disabled)') || closeButton).focus({ preventScroll: true });
     }

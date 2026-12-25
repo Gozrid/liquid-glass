@@ -86,7 +86,13 @@ async function inventory(p) {
   if (p.touch) await activate(p, slot);
   else await p.page.keyboard.press('Digit9');
   await measure(p, slot);
-  const selection = await find(p, slot).evaluate((b) => ({ selected: b.getAttribute('aria-pressed'), shadow: getComputedStyle(b).boxShadow }));
+  // Der Platz bleibt seit Korrekturen B2 stehen, sein Rahmen blendet über (.12 s): Ruhe abwarten, dann messen
+  const selection = await find(p, slot).evaluate(async (b) => {
+    const sofort = getComputedStyle(b).boxShadow;
+    await Promise.all(b.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {})));
+    return { selected: b.getAttribute('aria-pressed'), shadow: getComputedStyle(b).boxShadow, sofort };
+  });
+  metrics.messungen.push({ profil: p.name, selector: slot, auswahl: selection });
   check(p.name + ' · Hacke aktiv, ausgewählter Platz mit Glimmerrahmen', selection.selected === 'true' && selection.shadow.includes('rgb(255, 218, 134)'));
   await shot(p, 'partie');
 }

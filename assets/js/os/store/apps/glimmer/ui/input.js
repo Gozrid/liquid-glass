@@ -18,6 +18,7 @@
 //                                               Auslöser aus 9.10 weder als Taste noch als Fläche.
 //   dispose()            entfernt alle Lauscher und Elemente, gibt den Zeiger frei; mehrfach aufrufbar.
 //   dispose.setSlot(n)   gleicht den aktiven Platz ab (Ausgang für das Mausrad), dispose.release() gibt den Zeiger ohne 'menu' frei,
+//   dispose.reset()      lässt alles Gehaltene los, wie bei Fokusverlust. Eine noch gedrückte Taste wirkt mit ihrer Wiederholung neu.
 //   dispose.touch        true, solange die Touch-Flächen angezeigt werden.
 //   dispose.setSuggest(on)  zeigt an der Fläche „Vorschlag“, ob die Vorschlagsart an ist (die Sitzung führt den Zustand).
 //   dispose.setThread(on)   zeigt an der Fläche „Faden“, ob die eigene Figur einen Faden hält (die Sitzung führt den Zustand).
@@ -485,6 +486,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
   }
   dispose.setSlot = (n) => { if (Number.isInteger(n) && n >= 0 && n < opt.slots) slot = n; };
   dispose.release = () => { if (!gone && locked()) { quiet = true; document.exitPointerLock(); } };
+  dispose.reset = () => { if (!gone) reset(); };
   dispose.setSuggest = (on) => { toggles.suggest = !!on; paint('suggest'); };
   dispose.setThread = (on) => { toggles.thread = !!on; paint('thread'); };
   Object.defineProperty(dispose, 'touch', { get: () => !!layer });
