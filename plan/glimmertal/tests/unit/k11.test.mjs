@@ -20,6 +20,7 @@ const hook = registerHooks({ resolve(specifier, context, next) {
   return result;
 } });
 const hud = await load('ui/hud.js');
+const journal = await load('ui/journal.js');
 hook.deregister();
 const { createSimulation, baseRules, formRules, giftRules, REASONS } = await load('sim/actions.js');
 const { farmRules } = await load('sim/farm.js');
@@ -211,4 +212,16 @@ test('B1: Das Tagebuch zeigt, wer seine Station verlassen hat, und play.js bilde
   assert.match(play, /journalFeedback = why;/);
   assert.match(play, /hud\.setStatus\(why\)/);
   assert.doesNotMatch(play, /noch gesperrt|ist am Zug/);
+});
+
+// ---------- B16 · Das Tagebuch nennt die andere beim Namen ----------
+test('B16: Figuren und Rufziel heißen wie im Spiel, ohne Namen „Die andere“', () => {
+  const actors = { a: { pos: [1, 2, 3] }, b: { pos: [4, 5, 6] } };
+  const names = playerNames({ records: { look: { a: { name: 'Lena' }, b: { name: 'Tom' } } } }, 'a');
+  assert.deepEqual(journal.journalActors(actors, 'a', names).map((f) => f.name), ['Du', 'Tom']);
+  assert.deepEqual(journal.journalActors(actors, 'a').map((f) => f.name), ['Du', 'Die andere']);
+  const view = { agree: 'start', mark: [0, 0, 0], votes: { relocate: { b: [7, 8, 9] } } };
+  assert.ok(journal.journalPins({ actors, actorId: 'a', anchors: [], view, names }).some((p) => p.name === 'Tom · Rufziel'));
+  const src = fs.readFileSync(new URL('../../../../assets/js/os/store/apps/glimmer/ui/journal.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /'Andere Figur'/);
 });

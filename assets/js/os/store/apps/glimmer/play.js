@@ -516,7 +516,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function journalData() {
     const view = storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor });
     return {
-      view, away: stationsAway(view, cur, { eye: BODY.eye, reach: config.reach }),
+      view, names: playerNames({ records: rec }, actorId), away: stationsAway(view, cur, { eye: BODY.eye, reach: config.reach }),
       chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, yaw: turnOf(look.yaw, 15), day: today(), target: journalTarget, anchors,
       feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful, freeform,
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,

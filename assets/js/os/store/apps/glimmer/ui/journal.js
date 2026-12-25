@@ -3,7 +3,7 @@
 // mountJournal(root, { onAct, onClose, onForm, onGift, onFreeform?, onCredits?, blocks?, items?, helpers? })
 //   → { open(data), update(data), close(), isOpen(), dispose() }
 //   data = { view, chapters, records, actorId, actors, yaw? (Blickrichtung in Grad ab Norden im Uhrzeigersinn, turnOf aus ui/compass.js), target, anchors, feedback, formActive, gift, peaceful, recap?,
-//            away? ({ [actorId]: true }, stationsAway),
+//            away? ({ [actorId]: true }, stationsAway), names? (playerNames),
 //            page? ('chapter' | 'map' | 'history' | 'blueprints'), freeform? (Hand aus ui/hud.js), balloon? ([{ pos, placeId? }]) }
 //   Seiten: Kapitel, Karte, Verlauf und ab ability.freiform „Blaupausen“ (15.5): zwei Ecken benennen und speichern
 //   (onAct('blueprint.copy', { from, to, name })), Liste mit Größe, Blockzahl und Bedarf gegen records.inventory[actorId],
@@ -178,11 +178,12 @@ const SITES = {
 /** Anker, die den Ballon tragen (Kennung beginnt mit ballon oder korb). Die Partie kann die Orte auch selbst als balloon übergeben. */
 const BALLOON = /^(ballon|korb)/;
 
-export function journalActors(actors, actorId) {
+/** Die eigene Figur zuerst. Die andere heißt wie im Spiel (names aus playerNames), ohne Namen „Die andere“ (Korrekturen B16). */
+export function journalActors(actors, actorId, names = null) {
   return Object.entries(actors ?? {}).map(([id, actor]) => ({
     id,
     kind: id === actorId ? 'self' : 'other',
-    name: id === actorId ? 'Du' : 'Andere Figur',
+    name: id === actorId ? 'Du' : names?.other || 'Die andere',
     pos: hasPos(actor.pos) ? actor.pos.map(Math.floor) : null,
   })).sort((a, b) => Number(b.id === actorId) - Number(a.id === actorId));
 }
@@ -192,7 +193,7 @@ export function journalActors(actors, actorId) {
  * Orte: ein Stecknadel je Ort (Himmelsinseln mit kind 'sky'). Ballon: je Ort ein Pin kind 'balloon' am ersten Anker
  * ballon… oder korb… (genau 'ballon' bevorzugt); balloon = [{ pos, placeId? }] ersetzt diese Ableitung.
  */
-export function journalPins({ actors, actorId, anchors, view, balloon = null }) {
+export function journalPins({ actors, actorId, anchors, view, balloon = null, names = null }) {
   const sites = new Map();
   const balloons = new Map();
   for (const { placeId, id, pos } of anchors ?? []) {
@@ -208,7 +209,7 @@ export function journalPins({ actors, actorId, anchors, view, balloon = null }) 
     name: ships.length > 1 && placeId ? `Ballon · ${SITES[placeId]?.name ?? label(placeId)}` : 'Ballon', pos }));
   const goal = hasPos(view?.mark) ? [{ id: 'goal', kind: 'goal', name: view.agree === 'start' ? 'Story-Stein' : view.title, pos: view.mark }] : [];
   if (hasPos(view?.partnerMark)) goal.push({ id: 'partnerMark', kind: 'goal', name: 'Zweite Station', pos: view.partnerMark });
-  const figures = journalActors(actors, actorId);
+  const figures = journalActors(actors, actorId, names);
   const proposal = (view?.agree === 'start' ? figures : []).flatMap(({ id, name }) => {
     const pos = view.votes?.relocate?.[id];
     return hasPos(pos) ? [{ id, kind: 'proposal', name: `${name} · Rufziel`, pos }] : [];
@@ -473,6 +474,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
   const votes = (figures, values = {}, name = 'Zustimmungen') => h('ul.glim-journal-votes', { 'aria-label': name },
     figures.map(({ id, kind, name }) => h('li', { dataset: { who: kind, voted: String(Object.hasOwn(values, id)) } },
       h('b', name), voteText(values[id]))));
+  const from = () => (data.names?.other ? `von ${data.names.other}` : 'der anderen');
   const act = (text, key, kind, payload, props) => button(text, key, { onclick: () => onAct(kind, payload), ...props });
 
   function stoneCard(view, figures, target, payload) {
@@ -485,7 +487,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       votes(figures, values, 'Vorschläge für den neuen Story-Stein'),
       h('div.glim-journal-actions', {}, agree('Anvisierten Platz vorschlagen', 'relocate', target,
         { disabled: !hasPos(target), 'aria-pressed': String(Boolean(same(own, target))) }),
-      hasPos(other) ? agree('Platz der anderen übernehmen', 'relocate-other', other, { class: 'main' }) : null),
+      hasPos(other) ? agree(`Platz ${from()} übernehmen`, 'relocate-other', other, { class: 'main' }) : null),
       hasPos(target) ? h('p.glim-journal-small', `Anvisierter Platz ${coords(target)}`) : null);
   }
 
@@ -498,7 +500,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       const values = view.votes?.[purpose || 'step'];
       const own = values?.[data.actorId] === true;
       common.append(votes(figures, values),
-        h('p.glim-journal-small', own ? 'Du hast den Abspann gesehen. Sobald die andere ihn auch beendet, geht es weiter.'
+        h('p.glim-journal-small', own ? `Du hast den Abspann gesehen. Sobald ${data.names?.other || 'die andere'} ihn auch beendet, geht es weiter.`
           : 'Schaut euch den Abspann an. Am Ende oder beim Überspringen stimmst du dem Abschluss zu.'),
         h('div.glim-journal-actions', {}, button(own ? 'Abspann noch einmal ansehen' : 'Abspann ansehen', 'credits',
           { class: 'main', onclick: () => onCredits() })));
@@ -528,7 +530,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
             { ...payload, purpose: 'riddle', choice }, { 'aria-pressed': String(values?.[data.actorId] === choice) }))));
       } else {
         const ownTurn = fight.last !== data.actorId;
-        common.append(h('p', {}, `Treffer ${fight.hits} von ${fight.requiredHits}. `, ownTurn ? 'Du bist dran.' : 'Die andere Figur ist dran.'),
+        common.append(h('p', {}, `Treffer ${fight.hits} von ${fight.requiredHits}. `, ownTurn ? 'Du bist dran.' : `${data.names?.other || 'Die andere Figur'} ist dran.`),
           h('div.glim-journal-actions', {}, act('Wächter treffen', 'strike', 'story.strike', payload, { disabled: !ownTurn, class: 'main' })));
       }
     }
@@ -714,7 +716,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const input = field('map-mark-name', markDraft, 'map-mark', { maxLength: MARK_NAME, placeholder: 'etwa: Erdbeeren am Bach',
       onInput: (name) => { markDraft = name; }, enable });
     setButton.disabled = !enable(markDraft);
-    const who = (by) => (by === data.actorId ? 'von dir' : 'von der anderen');
+    const who = (by) => (by === data.actorId ? 'von dir' : `von ${data.names?.other || 'der anderen'}`);
     return h('section.glim-inset.glim-journal-card', { dataset: { view: 'marks' } },
       h('div.glim-journal-progress', {}, h('h4', 'Eigene Markierungen'), h('span.glim-journal-small', `${marks.length} von ${limit}`)),
       h('p.glim-journal-small', spot ? `Gewählte Stelle ${coords(spot)} · ${compass(me?.pos, spot)}` : 'Tippe auf die Karte, um eine Stelle zu wählen, oder nimm deine Position.'),
@@ -794,7 +796,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       h('p.glim-journal-small', 'In Ruinen erzählen alte Steine, wie das Tal entstand. Was ihr gelesen habt, steht hier in der Reihenfolge der Geschichte.'),
       h('ol.glim-journal-lore', {}, entries.map((e) => h('li', { dataset: { id: e.id, read: String(e.read) } },
         e.read ? [h('h4', `${e.n} · ${e.title}`), h('p', e.text),
-          h('small.glim-journal-small', `Gelesen ${e.by === data.actorId ? 'von dir' : 'von der anderen'}${Number.isSafeInteger(e.tick) ? `, Tag ${recordDay(e.tick, data.records)}` : ''}`)]
+          h('small.glim-journal-small', `Gelesen ${e.by === data.actorId ? 'von dir' : `von ${data.names?.other || 'der anderen'}`}${Number.isSafeInteger(e.tick) ? `, Tag ${recordDay(e.tick, data.records)}` : ''}`)]
           : [h('h4', `${e.n} · ${titles ? `„${e.title}“` : 'Noch nicht gefunden'}`),
             h('small.glim-journal-small', titles ? 'Mira kennt den Titel. Die Inschrift selbst müsst ihr noch finden.' : 'Eine Lücke in der Geschichte. Vielleicht in einer Ruine der Former?')]))));
   }
@@ -826,11 +828,11 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     if (page === 'scenes' && !hasScenes) page = 'chapter';
     map?.update(records ?? {});
     for (const [key, tab] of tabs) tab.setAttribute('aria-pressed', String(page === key));
-    const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors, balloon: data.balloon ?? null }) : null;
+    const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors, balloon: data.balloon ?? null, names: data.names }) : null;
     const history = page === 'history' ? journalHistory(chapters, records) : null;
-    const figures = page === 'chapter' ? journalActors(actors, actorId).map(({ id, kind, name }) => ({ id, kind, name })) : null;
+    const figures = page === 'chapter' ? journalActors(actors, actorId, data.names).map(({ id, kind, name }) => ({ id, kind, name })) : null;
     const prints = page === 'blueprints' ? [records?.blueprint, records?.inventory?.[actorId], data.freeform, confirming] : null;
-    const next = JSON.stringify([page, pins, history, figures, prints, page === 'chapter' && [view, target, peaceful, data.away, data.formActive, data.gift, records?.ability,
+    const next = JSON.stringify([page, data.names?.other, pins, history, figures, prints, page === 'chapter' && [view, target, peaceful, data.away, data.formActive, data.gift, records?.ability,
       creditsSeen(records)], page === 'history' && creditsSeen(records),
       page === 'map' && [data.yaw, records?.mapMark, records?.mapSeen, spot, renaming?.id ?? null, removing, map?.ready() ?? true, markLimit(records ?? {})],
       page === 'village' && [records?.villageReputation, records?.sideStory, creditsSeen(records), data.day],
