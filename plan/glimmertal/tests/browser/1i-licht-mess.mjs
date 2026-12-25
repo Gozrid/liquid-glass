@@ -43,13 +43,14 @@ async function code(p, f) {
   await p.page.waitForFunction((sel) => /=\s*$/.test(document.querySelector(sel)?.value || ''), area(f), { timeout: 20000 });
   return p.page.inputValue(area(f));
 }
-/** Codes über die Lobby tauschen, bis beide spielen. */
-export async function connect(host, guest) {
-  const invite = await code(host, 'invite');
+/** Codes über die Lobby tauschen, bis beide spielen. router (router.mjs): Der ganze Verkehr läuft über ihn und lässt sich trennen. */
+export async function connect(host, guest, router = null) {
+  const via = (kind, text) => (router ? router[kind](text) : text);
+  const invite = await via('invite', await code(host, 'invite'));
   const t0 = Date.now();
   await guest.page.fill(area('invite'), invite);
   await guest.page.click(btn('join'));
-  const answer = await code(guest, 'answer');
+  const answer = await via('answer', await code(guest, 'answer'));
   await host.page.fill(area('answer'), answer);
   await host.page.click(btn('connect'));
   const ok = (await Promise.all([stateIs(host, 'playing'), stateIs(guest, 'playing')])).every(Boolean);

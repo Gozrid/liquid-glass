@@ -15,7 +15,7 @@
 // ins Journal. Ein Schnappschuss entsteht bei Pause, beim Verlassen und beim gemeinsamen Sichern. Die Gastgeberin überführt
 // alle 30 Sekunden Uhr und Figuren in eine Revision. Ohne Speicher im Browser (privater Modus) bleibt der Weg der Phase 0:
 // eine Welt, die bis zum Schließen besteht.
-// Anhalten mit offener Verbindung (technik.md 9.9): net.hold sammelt Gründe (self, partner). Solange einer gilt, stehen beide Partien im
+// Anhalten mit offener Verbindung (technik.md 9.9): net.hold sammelt Gründe (self, partner, quiet). Solange einer gilt, stehen beide Partien im
 // Zustand paused, danach geht es ohne neuen Abgleich weiter.
 // Hofprobe (technik.md 10.7): „Hofprobe“ im Startmenü legt bei jeder Wahl eine neue Welt aus dem Kapitel `fadenprobe` an
 // (feste Landschaft, Saatgut in der Nische, Datensätze story und ability). Eine begonnene steht danach in der Weltliste.
@@ -684,6 +684,7 @@ export function createSession({ win, root, args = {} }) {
       peer, store: net.store,
       onReady: (info) => { if (mine()) ready(info); },
       onPause: (info) => { if (mine() && live()) pause(info?.reason || 'closed', info); },
+      onQuiet: (quiet) => { if (mine()) setHold('quiet', quiet); },
       onChoice: (info) => { if (mine()) choice(info); },
       onSaveAt: (head) => (mine() ? saveAt(head) : Promise.reject(new Error('Sitzung beendet'))),
       onSaved: (info) => { if (mine()) saved(info?.head); },
@@ -810,6 +811,7 @@ export function createSession({ win, root, args = {} }) {
     enter('paused', () => panel(over, {
       title: 'Kurze Pause',
       text: net.hold.has('partner') ? `${net.play.partnerName() || PARTNER} ist gerade nicht am Spiel. Es geht von selbst weiter.`
+        : net.hold.has('quiet') ? 'Die Verbindung hängt gerade. Wir versuchen es weiter, ihr müsst nichts tun.'
         : 'Du bist gerade nicht am Spiel. Es geht von selbst weiter.',
       still: true,
       buttons: [
@@ -847,7 +849,7 @@ export function createSession({ win, root, args = {} }) {
     ];
     enter('paused', () => panel(over, {
       title: left ? `${net.play?.partnerName() || PARTNER} hat das Spiel verlassen` : net.play ? 'Die Welt hält an' : 'Keine Verbindung',
-      text: info?.silent ? describePause(info, net.role) : PAUSE_TEXT[reason] || describePause(info || { reason }, net.role),
+      text: PAUSE_TEXT[reason] || describePause(info || { reason }, net.role),
       still: left,
       buttons: left ? buttons.reverse() : buttons,
     }));
