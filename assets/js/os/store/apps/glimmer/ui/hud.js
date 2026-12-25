@@ -66,7 +66,7 @@
 //   items      optional: (id) → ItemDef, Vorgabe itemDef aus content/items.js (Prüfungen reichen hier Ersatz für fehlende Nachbarn)
 //   dispose()  entfernt alle Elemente und Zeitgeber, mehrfach aufrufbar
 // targetMarks(ziel, mode = ziel.mode) → [{ pos, kind: 'hit' | 'adjacent' }]   rein: marks für renderer.draw (8.5)
-// Reine Hilfen (11.8): SEASON_NAME · WEATHER_NAME · dateText(d) → '3. Frühling, Jahr 1' · energyView(e) → { value, max, ratio, low }
+// Reine Hilfen (11.8): SEASON_NAME · WEATHER_NAME · dateText(d) → '3. Frühling, Jahr 1' · stampText(ms) → '22.12.2026, 20:14' · energyView(e) → { value, max, ratio, low }
 //   · LOW_ENERGY = 20 · HINT_NAME · hintKey(control) → 'Q' | 'Linksklick' | 'Rechtsklick' · SUMMARY_NOTES · noteText(note)
 //   · SUMMARY_TIME · thingDef(blocks, id, items?) → { id, name, color, kind, type, sell?, buy?, energy? } | null
 //   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) (auch für ui/panels.js)
@@ -241,6 +241,9 @@ export function dateText(d) {
   if (!d || !Object.hasOwn(SEASON_NAME, d.season) || !posInt(d.dayOfSeason)) return '';
   return `${d.dayOfSeason}. ${SEASON_NAME[d.season]}${posInt(d.year) ? `, Jahr ${d.year}` : ''}`;
 }
+const stamp = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+/** Zeitpunkt in Millisekunden → '22.12.2026, 20:14', sonst ''. */
+export const stampText = (ms) => (Number.isFinite(ms) ? stamp.format(new Date(ms)) : '');
 /** Unter diesem Wert ist die Energie deutlich markiert. */
 export const LOW_ENERGY = 20;
 /** Energie für die Anzeige: { value, max } oder eine Zahl (max 100) → { value, max, ratio 0…1, low } oder null. */

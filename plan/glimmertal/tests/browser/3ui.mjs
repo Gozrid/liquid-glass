@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, PLAN, assertServer, catalogEntry, desktop, inRegistry, mod, openProfile, runDir, shippedParts, storeInstall, tally } from '../lib.mjs';
+import { BASE, PLAN, answerFigure, assertServer, catalogEntry, desktop, inRegistry, mod, openProfile, runDir, shippedParts, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, frames, head, ses, stateIs, until } from './1i-licht-mess.mjs';
 import { face, go, invoke } from './2i-hof-hilfen.mjs';
 
@@ -138,6 +138,7 @@ try {
   }
   const [A, B] = profiles;
   await activate(A, '.glim-world [data-act="open-world"]');
+  await answerFigure(A.page);
   await activate(B, '[data-way="join"]');
   metrics.verbindung = await connect(A, B);
   check('Beide Profile spielen im gespeicherten Hof', metrics.verbindung.ok && (await head(A)).worldId === expected.worldId && (await head(B)).worldId === expected.worldId);

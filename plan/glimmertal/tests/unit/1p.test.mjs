@@ -425,6 +425,38 @@ test('world-store: jeder Speicher der Bibliothek ist dauerhaft (S3)', async () =
   await lib.close();
 });
 
+test('world-store: inspect sieht eine Datei an, importWorld ersetzt oder legt eine Kopie an, die Figur bleibt (S6)', async () => {
+  const data = fakeData();
+  const lib = libOf(data);
+  const cp = fresh('Unser Hof');
+  const actorId = Object.keys(cp.actors)[1];
+  const withDay = (state, day) => patch(state, (c) => { c.records.calendar = { main: { day } }; });
+  const older = withDay(S.applyDeltas(cp, sampleDeltas(cp, 3)), 9);
+  const text = C.encodeWorld(older);
+  assert.deepEqual(await lib.inspect(text), { worldId: cp.worldId, name: 'Unser Hof', rev: 3, day: 9, here: null });
+  await assert.rejects(lib.inspect('kein json'), (e) => e.code === 'invalid_file' && e.reason === 'bad_json');
+  assert.equal(data.stores.worlds.size, 0, 'inspect schreibt nichts');
+
+  const first = await lib.importWorld(text, { copy: true });
+  assert.ok(first.worldId !== cp.worldId && first.name === 'Unser Hof (Kopie)' && first.actorId === null, 'ohne vorhandene Welt gehört die Kopie noch keiner Figur');
+  await lib.remove(first.worldId);
+
+  const store = await lib.create(withDay(cp, 1), { actorId });
+  store.append({ worldId: cp.worldId, prevRev: 0, rev: 1, cause: 'sys.day', blocks: [], records: [{ collection: 'calendar', id: 'main', value: { day: 12 } }] });
+  await store.flush();
+  await store.close();
+  const seen = await lib.inspect(text);
+  assert.deepEqual([seen.rev, seen.day, seen.here.rev, seen.here.day, seen.here.actorId], [3, 9, 1, 12, actorId], 'here nennt den Stand am Ende des Journals');
+
+  const copy = await lib.importWorld(text, { copy: true });
+  assert.deepEqual([copy.name, copy.rev, copy.actorId], ['Unser Hof (Kopie)', 3, actorId], 'die Kopie behält die bisherige Figur');
+  const same = await lib.importWorld(text, { replace: true });
+  assert.deepEqual([same.worldId, same.rev, same.actorId], [cp.worldId, 3, actorId]);
+  assert.equal((await lib.list()).length, 2);
+  data.stores.snapshots.clear();
+  assert.equal((await lib.inspect(text)).here.day, null, 'eine unvollständige Welt lässt sich weiter ansehen');
+});
+
 test('world-store: Kopie und fork bekommen eine neue Welt-ID w-…, Name bleibt höchstens 40 Zeichen', async () => {
   const lib = libOf(fakeData());
   const cp = fresh('N'.repeat(40));

@@ -29,16 +29,17 @@ import { style, download } from '../../../kit.js';
 import { STAGE, VERSIONS } from './versions.js';
 import { mountStart } from './ui/start.js';
 import { createFullscreen } from './ui/fullscreen.js';
+import { dateText, stampText } from './ui/hud.js';
 import { mountLobby, mountChoice, describePause, OPEN_ELSEWHERE } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
 import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
-import { DEFAULT_LOOKS } from './content/looks.js';
+import { DEFAULT_LOOKS, colorOf, nameOf } from './content/looks.js';
 import { validatePlace } from './place-format.js';
 import { openLasting } from './save/db.js';
 import { createDrafts } from './save/drafts.js';
 import { createWorldLibrary } from './save/world-store.js';
 import { storyPlacement, regionPlacements, storyStartRecords, contentFor } from './save/migrations.js';
-import { applyDayLength, DEFAULT_DAY_LENGTH } from './sim/clock.js';
+import { applyDayLength, calendarOf, DEFAULT_DAY_LENGTH } from './sim/clock.js';
 import { validateWorld, WORLD_FILE } from './save/codec.js';
 import { mountEditor } from './builder/editor.js';
 import { createPeer } from './net/peer.js';
@@ -59,6 +60,7 @@ style('glimmer-session', `
 .glim-panel-btns { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 4px; }
 .glim-panel button { min-height: 44px; padding: 8px 14px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 12px; background: rgba(255, 244, 214, .12); color: inherit; font: inherit; font-size: 14.5px; font-weight: 600; }
 .glim-panel button.primary { background: #ffd27a; border-color: #ffd27a; color: #2a2210; }
+.glim-panel button i { display: inline-block; width: 18px; height: 18px; margin-right: 10px; border: 2px solid rgba(255, 244, 214, .7); border-radius: 5px; vertical-align: -4px; }
 .glim-panel button:hover { filter: brightness(1.12); }
 .glim-panel button:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
 `);
@@ -97,7 +99,7 @@ const KEPT_TEXT = {
 };
 const PARTNER = 'Deine Mitspielerin';
 const STORE_TEXT = {
-  exists: 'Diese Welt gibt es auf diesem Gerät schon. Lösche sie zuerst, wenn du den Stand aus der Datei laden möchtest.',
+  exists: 'Diese Welt gibt es auf diesem Gerät schon. Lade die Datei noch einmal, dann kannst du sie ersetzen oder als Kopie laden.',
   invalid_file: 'Die Datei ist keine Glimmertal-Welt oder beschädigt.',
   no_world: 'Diese Welt gibt es auf diesem Gerät nicht mehr.',
   open_elsewhere: OPEN_ELSEWHERE,
@@ -137,16 +139,21 @@ const VOLATILE_TEXT = {
 };
 
 const fileName = (name) => `${String(name).replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-') || 'welt'}.${WORLD_FILE}`;
-const firstActor = (checkpoint) => Object.values(checkpoint.actors).sort((a, b) => a.slot - b.slot)[0].id;
+const actorsOf = (checkpoint) => Object.values(checkpoint.actors).sort((a, b) => a.slot - b.slot);
+const firstActor = (checkpoint) => actorsOf(checkpoint)[0].id;
+/** „Auf diesem Gerät: 12. Frühling, Jahr 1, gesichert 22.12.2026, 20:14“. Ältere Welten haben noch keinen Kalender. */
+const standLine = (where, day, stamp) => `${where}: ${[day ? dateText(calendarOf(day)) : '', stamp].filter(Boolean).join(', ')}`;
 
 /** Lautstärkestufen im Spielmenü. */
 const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, label: 'leise' }, { value: 0.5, label: 'mittel' }, { value: 0.8, label: 'laut' }]);
 
-/** still: Die Tafel erscheint ungefragt. Der Fokus liegt auf ihr statt auf dem ersten Knopf, damit eine gedrückte Taste nichts auslöst. */
+/** text: ein Absatz oder eine Liste davon. Knöpfe: { id, label, run, primary?, danger?, swatch? (CSS-Farbe vor der Beschriftung) }.
+ *  still: Die Tafel erscheint ungefragt. Der Fokus liegt auf ihr statt auf dem ersten Knopf, damit eine gedrückte Taste nichts auslöst. */
 function panel(over, { title, text, buttons = [], still = false }) {
   const el = h('div.glim-panel', { dataset: { view: 'panel' } }, h('div.glim-panel-box', { tabIndex: -1 },
-    h('h2', title), text ? h('p', text) : null,
-    buttons.length ? h('div.glim-panel-btns', buttons.map((b) => h('button', { type: 'button', class: b.primary ? 'primary' : '', dataset: { act: b.id }, onclick: b.run }, b.label))) : null));
+    h('h2', title), [text].flat().filter(Boolean).map((p) => h('p', p)),
+    buttons.length ? h('div.glim-panel-btns', buttons.map((b) => h('button', { type: 'button', class: b.primary ? 'primary' : b.danger ? 'danger' : '', dataset: { act: b.id }, onclick: b.run },
+      b.swatch ? h('i', { 'aria-hidden': 'true', style: { background: b.swatch } }) : null, b.label))) : null));
   over.append(el);
   el.querySelector(still ? '.glim-panel-box' : 'button')?.focus({ preventScroll: true });
   return () => el.remove();
@@ -319,7 +326,7 @@ export function createSession({ win, root, args = {} }) {
         onWorld: features.open ? (worldId) => openWorld(worldId) : null,
         onRemove: (worldId) => removeWorld(worldId),
         onExport: (worldId) => exportWorld(worldId),
-        onImport: (text) => importWorld(text),
+        onImport: (text, name, changed) => importWorld(text, changed),
         fullscreen: screenButton(),
       });
       menu = view;
@@ -436,13 +443,28 @@ export function createSession({ win, root, args = {} }) {
       const store = await (await library()).open(worldId);
       if (!alive(t)) { store?.close?.(); return; }
       if (!store) { say(t, STORE_TEXT.no_world, 'error'); listWorlds(t); return; }
-      // Eine Welt aus einer Datei gehört noch keiner Figur: wer sie eröffnet, spielt die erste.
-      if (!store.actorId()) store.bind(firstActor(store.peek()));
-      host(store);
+      if (store.actorId()) host(store); else askFigure(store);
     } catch (err) {
       console.warn('[glimmer] Welt öffnen', err);
       say(t, storeText(err, 'Die Welt ließ sich nicht öffnen.'), 'error');
     }
+  }
+  /** Eine Welt aus einer Datei gehört auf diesem Gerät noch keiner Figur: Wer sie eröffnet, sagt, wer sie ist. Die andere bekommt die andere. */
+  function askFigure(store) {
+    const world = store.peek();
+    let chosen = false;
+    const button = ({ id, slot }) => {
+      const look = world.records.look?.[id] ?? DEFAULT_LOOKS[slot];
+      return { id: `figure-${slot}`, label: nameOf(look) || `Figur ${slot}`, swatch: `rgb(${colorOf('topColor', look.topColor).map((c) => Math.round(c * 255)).join(' ')})`,
+        run: () => { chosen = true; store.bind(id); host(store); } };
+    };
+    enter('menu', () => {
+      const off = panel(over, {
+        title: `Welche Figur spielst du in „${worldName(world)}“?`,
+        buttons: [...actorsOf(world).map(button), { id: 'menu', label: 'Zurück', run: () => showMenu() }],
+      });
+      return () => { off(); if (!chosen) settling = store.close(); };
+    });
   }
   async function removeWorld(worldId) {
     const t = token;
@@ -462,16 +484,49 @@ export function createSession({ win, root, args = {} }) {
       say(t, storeText(err, 'Die Welt ließ sich nicht als Datei sichern.'), 'error');
     }
   }
-  async function importWorld(text) {
+  /** Welt aus Datei: Gibt es sie hier schon, entscheidet die Spielerin zwischen Kopie und Ersetzen. changed = File.lastModified. */
+  async function importWorld(text, changed = null) {
     const t = token;
     try {
-      const info = await (await library()).importWorld(text);
+      const l = await library();
+      const found = await l.inspect(text);
+      if (found.here) { if (alive(t)) askImport(text, found, changed); return; }
+      const info = await l.importWorld(text);
       say(t, `„${info.name}“ ist geladen.`);
     } catch (err) {
       console.warn('[glimmer] Welt aus Datei', err);
       say(t, storeText(err, STORE_TEXT.invalid_file), 'error');
     }
     listWorlds(t);
+  }
+  function askImport(text, found, changed) {
+    const { here } = found;
+    const load = async (how) => {
+      const t = token;
+      let note;
+      try {
+        const info = await (await library()).importWorld(text, how);
+        note = { text: `„${info.name}“ ist geladen.`, kind: 'info' };
+      } catch (err) {
+        console.warn('[glimmer] Welt aus Datei', err);
+        note = { text: storeText(err, STORE_TEXT.invalid_file), kind: 'error' };
+      }
+      if (alive(t)) showMenu(note);
+    };
+    enter('menu', () => panel(over, {
+      title: `„${here.name}“ gibt es hier schon`,
+      text: [
+        standLine('Auf diesem Gerät', here.day, `gesichert ${stampText(here.savedAt)}`),
+        standLine('In der Datei', found.day, Number.isFinite(changed) ? `Datei vom ${stampText(changed)}` : ''),
+        found.rev < here.rev ? 'Die Datei ist älter. Beim Ersetzen verliert dieses Gerät, was danach kam.' : null,
+        'Wollt ihr gemeinsam zu einem alten Stand zurück, ladet ihn als Kopie. Beim Ersetzen holt euch der nächste Abgleich wieder auf den neueren Stand.',
+      ],
+      buttons: [
+        { id: 'copy', label: 'Als Kopie laden', primary: true, run: () => load({ copy: true }) },
+        { id: 'replace', label: 'Ersetzen', danger: true, run: () => load({ replace: true }) },
+        { id: 'menu', label: 'Abbrechen', run: () => showMenu() },
+      ],
+    }));
   }
   /** Ein Entwurf kann Anker und Bauten versetzt haben. Finde den Kapitelplatz am fertigen Entwurf. */
   function builderWorld(overrides, { seed, name, spawnPlace }) {
@@ -516,7 +571,10 @@ export function createSession({ win, root, args = {} }) {
   }
   /** Entfernt ältere Testwelten dieses Geräts, `keepId` bleibt. */
   async function pruneTests(l, keepId) {
-    for (const w of await l.list()) if (isTestWorld(w.worldId) && w.worldId !== keepId) await l.remove(w.worldId);
+    for (const w of await l.list()) {
+      if (!isTestWorld(w.worldId) || w.worldId === keepId) continue;
+      try { await l.remove(w.worldId); } catch (err) { if (err?.code !== 'open_elsewhere') throw err; }      // ein anderes Fenster spielt sie noch
+    }
   }
   async function joinWorld() {
     if (state !== 'menu') return;

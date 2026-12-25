@@ -16,8 +16,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, WHERE, assertServer, openProfile, launch, openContext, closeAll, desktop, storeInstall, closeApp, runDir, tally, sleep } from '../lib.mjs';
-import { fluechtig, trennung, platz, fenster, BLOCK, EXPECTED as STORAGE_EXPECTED } from './1i-speicher.mjs';
+import { BASE, ROOT, WHERE, assertServer, openProfile, launch, openContext, closeAll, desktop, storeInstall, closeApp, runDir, tally, sleep, answerFigure } from '../lib.mjs';
+import { datei, fluechtig, trennung, platz, fenster, BLOCK, EXPECTED as STORAGE_EXPECTED } from './1i-speicher.mjs';
 
 await assertServer();
 const run = runDir('1i-abnahme');
@@ -123,6 +123,7 @@ async function openFromList(p, worldId) {
   await p.page.waitForSelector(`${rowSel(worldId)} [data-act="open-world"]`, { timeout: 15000 });
   const t0 = Date.now();
   await p.page.click(`${rowSel(worldId)} [data-act="open-world"]`);
+  await answerFigure(p.page);                          // eine Welt aus einer Datei fragt nach der Figur (S6)
   await code(p, 'invite');
   return Date.now() - t0;
 }
@@ -734,6 +735,9 @@ try {
   await toMenu(C);
   await hC.close();
   keep(C);
+  // Welt aus Datei, die es hier schon gibt: ersetzen, als Kopie laden, jede behält ihre Figur (S6)
+  expected.push(...STORAGE_EXPECTED);
+  logs.push(...await datei(H, t, run.dir));
   until_(10);
 
   // ====================================================================
@@ -772,7 +776,6 @@ try {
   await N.close();
   await hN.close();
   // „Gemeinsam sichern“ mit einem Gerät ohne Speicher, beide Rollen (S3)
-  expected.push(...STORAGE_EXPECTED);
   logs.push(...await fluechtig(H, t, run.dir));
   until_(11);
 

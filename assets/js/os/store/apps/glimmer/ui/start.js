@@ -12,7 +12,7 @@
 //                              20 Minuten je Spieltag, Vorgabe 14. Die Wahl gilt für die Welt und lässt sich später nicht ändern
 //                              (sim/clock.js, applyDayLength). Ein Eintrag der Weltliste darf dayLength tragen: dann steht sie
 //                              unter dem Namen, sofern sie nicht 14 ist.
-//     onRemove(worldId)        nach Rückfrage · onExport(worldId) · onImport(text, dateiname)
+//     onRemove(worldId)        nach Rückfrage · onExport(worldId) · onImport(text, dateiname, File.lastModified)
 //     fullscreen = { label, run }   Knopf „Vollbild“ unter der Liste, ohne Angabe fehlt er
 //   dispose.setWorlds(list)    Liste ersetzen · dispose.notice(text, kind = 'info' | 'error')   Meldung unter der Liste
 // Kennungen für Prüfungen: Wege [data-way="open" | "probe" | "join" | "build"], Formular [data-field="world-name"], Tageslänge
@@ -26,6 +26,7 @@ import { style } from '../../../../kit.js';
 
 import { controlSvg } from './pixels.js';
 import { DAY_LENGTHS, DEFAULT_DAY_LENGTH } from '../sim/clock.js';
+import { stampText } from './hud.js';
 import { titleMark, valleyPicture } from './valley.js';
 
 style('glimmer-start', `
@@ -101,8 +102,7 @@ const WAYS = [
 export const DEFAULT_WORLD_NAME = 'Unser Hof';
 export const WORLD_NAME_MAX = 40;
 
-const when = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-const savedText = (w) => (Number.isFinite(w.savedAt) ? `Gesichert ${when.format(new Date(w.savedAt))}` : 'Noch nicht gesichert');
+const savedText = (w) => (Number.isFinite(w.savedAt) ? `Gesichert ${stampText(w.savedAt)}` : 'Noch nicht gesichert');
 
 export function mountStart(root, {
   onOpen = null, onJoin = null, onBuild = null, onProbe = null, stage = null,
@@ -209,7 +209,7 @@ export function mountStart(root, {
       if (!picked || gone) return;
       let text;
       try { text = await picked.text(); } catch { setNote('Die Datei ließ sich nicht lesen.', 'error'); return; }
-      run(onImport, text, picked.name);
+      run(onImport, text, picked.name, picked.lastModified);
     } });
   const imports = library && onImport;
   const more = imports || fullscreen ? h('div.glim-start-more',

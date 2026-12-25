@@ -18,7 +18,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, WHERE, PLAN, MUTE, assertServer, launch, openContext, openProfile, closeAll, desktop, storeInstall, runDir, tally, sleep, mod } from '../lib.mjs';
+import { BASE, ROOT, WHERE, PLAN, MUTE, assertServer, launch, openContext, openProfile, closeAll, desktop, storeInstall, runDir, answerFigure, tally, sleep, mod } from '../lib.mjs';
 import { WIN, dbg, ses, until, frames, way, stateIs, newWorld, connect, head, sameHead, sameLive, loaded } from './1i-licht-mess.mjs';
 
 await assertServer();
@@ -384,6 +384,7 @@ async function menuReady(p) {
 async function openFromList(p, worldId) {
   await p.page.waitForSelector(`${rowSel(worldId)} [data-act="open-world"]`, { timeout: 15000 });
   await p.page.click(`${rowSel(worldId)} [data-act="open-world"]`);
+  await answerFigure(p.page);
   await p.page.waitForFunction((s) => /=\s*$/.test(document.querySelector(s)?.value || ''), area('invite'), { timeout: 20000 });
 }
 async function join(A, B) {

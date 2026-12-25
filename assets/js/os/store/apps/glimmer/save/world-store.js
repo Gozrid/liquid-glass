@@ -14,7 +14,10 @@
 // library.list() → [{ worldId, name, head, rev, confirmed, savedAt, actorId }…]   zuletzt gesicherte zuerst
 // library.create(checkpoint, { actorId }) → store · open(worldId) → store oder null (Kopf an der letzten Revision)
 // library.guest() → leerer store · remove(worldId) → boolean · copy(worldId, { name? }) → Listeneintrag
-// library.exportWorld(worldId) → Text (encodeWorld, ohne Figurenbindung) · importWorld(text, { replace }) → Listeneintrag
+// library.exportWorld(worldId) → Text (encodeWorld, ohne Figurenbindung) · importWorld(text, { replace, copy }) → Listeneintrag
+//   replace: ersetzt die vorhandene Welt und behält ihre Figur · copy: legt den Stand unter neuer Welt-ID ab, mit derselben Figur
+// library.inspect(text) → { worldId, name, rev, day, here }   prüft eine Datei, ohne etwas zu schreiben. day = Spieltag oder null,
+//   here = Listeneintrag der vorhandenen Welt samt day oder null
 // library.close() → Promise   schließt alle Speicher dieser Bibliothek (Vorgemerktes wird noch geschrieben), nicht db
 //
 // store.durable (immer true) · head() · actorId() · bind(actorId) · hash(cp) · peek() · use(worldId) · put(cp) · importState(cp, { ancestors })
@@ -90,6 +93,7 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const headOf = (worldId, rev, hash) => ({ worldId, rev, hash });
 const proof = (p) => ({ rev: p.rev, hash: p.hash });
 const sameHead = (a, b) => !!a && !!b && a.rev === b.rev && a.hash === b.hash;
+const dayIn = (state) => state.records.calendar?.main?.day ?? null;
 const byRev = (a, b) => a.rev - b.rev;
 const allOf = (worldId) => IDBKeyRange.bound([worldId], [worldId, []]);
 const revs = (worldId, lo, hi) => IDBKeyRange.bound([worldId, lo], [worldId, hi]);
@@ -678,9 +682,23 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
       return encodeWorld((await latest(worldId)).state);
     },
 
-    async importWorld(text, { replace = false } = {}) {
+    async inspect(text) {
       alive();
       const state = checked(() => decodeWorld(text, { validate }), 'Die Datei');
+      const rec = await run('worlds', 'readonly', (t) => t.get('worlds', state.worldId), 'Lesen');
+      let here = null;
+      if (rec) {
+        here = { ...infoOf(rec), day: null };
+        // Eine Welt mit unvollständigem Stand lässt sich trotzdem ersetzen, nur ihr Tag fehlt dann.
+        try { here.day = dayIn((await latest(state.worldId)).state); } catch (err) { if (err?.code !== 'no_world') throw err; }
+      }
+      return { worldId: state.worldId, name: worldName(state), rev: state.rev, day: dayIn(state), here };
+    },
+
+    async importWorld(text, { replace = false, copy = false } = {}) {
+      alive();
+      const state = checked(() => decodeWorld(text, { validate }), 'Die Datei');
+      if (copy) return copyOf(state, (await run('worlds', 'readonly', (t) => t.get('worlds', state.worldId), 'Lesen'))?.actorId ?? null);
       return infoOf(await holding(state.worldId, () => writeWorld(state, { actorId: (old) => old?.actorId ?? null, replace })));
     },
 

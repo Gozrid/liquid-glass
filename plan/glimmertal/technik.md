@@ -517,7 +517,8 @@ library.guest()                    → store                     leer; use() ode
 library.remove(worldId)            → Promise<boolean>
 library.copy(worldId, { name? })   → Promise<Listeneintrag>    unabhängige Welt mit neuer Welt-ID
 library.exportWorld(worldId)       → Promise<Text>             encodeWorld des Stands an der letzten Revision, ohne Figurenbindung
-library.importWorld(text, { replace = false }) → Promise<Listeneintrag>      geprüft über decodeWorld; actorId null
+library.importWorld(text, { replace = false, copy = false }) → Promise<Listeneintrag>      geprüft über decodeWorld; actorId null, sonst die bisherige Figur
+library.inspect(text)              → Promise<{ worldId, name, rev, day, here }>      Datei ansehen, ohne zu schreiben; here = Listeneintrag samt day oder null
 library.close()
 
 store.head() → Head oder null       Kopf des letzten Schnappschusses · store.actorId() · store.bind(actorId)   Figur dieses Profils, dauerhaft
@@ -711,7 +712,7 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 
 ### 9.11 · Aufgaben der Integration (1I)
 
-- `ui/start.js`: `mountStart(root, { onOpen, onJoin, onBuild, stage, worlds, onNew(name), onWorld(worldId), onRemove(worldId), onExport(worldId), onImport(text, name) }) → dispose` mit `dispose.setWorlds(list)` und `dispose.notice(text, kind)`. `worlds = [{ worldId, name, savedAt, shared }…]`, `null` heißt „lädt noch“. Ohne `worlds` verhält sich das Menü wie in Phase 0. Kennungen stehen im Kopf der Datei.
+- `ui/start.js`: `mountStart(root, { onOpen, onJoin, onBuild, stage, worlds, onNew(name), onWorld(worldId), onRemove(worldId), onExport(worldId), onImport(text, name, lastModified) }) → dispose` mit `dispose.setWorlds(list)` und `dispose.notice(text, kind)`. `worlds = [{ worldId, name, savedAt, shared }…]`, `null` heißt „lädt noch“. Ohne `worlds` verhält sich das Menü wie in Phase 0. Kennungen stehen im Kopf der Datei.
 - `session.js`: Weltliste im Startmenü (neue Welt mit Namen, öffnen, löschen, Datei-Export und -Import), Speicher aus 9.2 anstelle des flüchtigen, Journal bei jedem Delta, Schnappschuss bei Pause und Verlassen, „Gemeinsam sichern“ im Spielmenü, Wahl bei auseinandergelaufenen Ständen, Figuren-Editor im Spielmenü.
 - `play.js`: Uhr, Himmel, Punktlichter, Gesten, Inventar, Vorschlagsart, Foto, Aussehen und gehaltener Block der anderen Figur.
 - `content/catalog.js`: Laternen im Startmaterial, Probestollen als zweiter Ort (seit 02.12.2026 enthalten). `versions.js`: Protokoll 2, Ausbaustufe.
@@ -723,6 +724,7 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 
 - **Weltliste.** `worlds[i].sharedBefore: true` heißt: Die Welt war gemeinsam gesichert und wurde danach auf diesem Gerät weitergespielt. Die Zeile trägt `data-where` mit `both`, `later` oder `local` und den Text „auf beiden Geräten gesichert“, „gemeinsam gesichert, danach hier weitergespielt“ oder „nur auf diesem Gerät“.
 - **Einstellungen.** `assets/js/os/apps/settings.js` nennt im Dialog vor dem Einspielen, was aus der Sicherung kommt und was auf dem Gerät ersetzt oder gelöscht wird, und weist auf die Ausnahme hin: Fehlt der Glimmertal-Abschnitt, bleibt der Bestand erhalten. Hinweise zur Sicherung bleiben 12 Sekunden stehen. Technische Einzelheiten eines Fehlers (Code, Feld, Grund, Welt oder Ort) gehen in die Konsole mit dem Präfix `[Sicherung]`. Der Export weist auf ein nicht ladbares Modul nur hin, wenn Glimmertal installiert ist.
+- **Welt aus Datei (Korrektur S6).** Gibt es die Welt hier schon, zeigt die Sitzung beide Stände und bietet Kopie und Ersetzen an, beides behält die Figur dieses Geräts. Hat eine Welt hier noch keine Figur (`store.actorId()` ist `null`), fragt `openWorld` danach (`data-act="figure-1"` und `"figure-2"`, in Prüfungen `answerFigure` aus `tests/lib.mjs`).
 - **Prüfungen.** `browser/1i-licht.mjs` (mit den Hilfen in `1i-licht-mess.mjs`), `browser/1i-abnahme.mjs` und `browser/1i-sicherung.mjs` (Mustersicherungen unter `tests/fixtures/backups/`). Alle Browserprüfungen starten Chromium mit echten lokalen Adressen für WebRTC (`tests/README.md`, „Gelerntes“).
 - **Offen aus den Prüftoren.** Der Dialog der Einstellungen warnt nicht eigens, wenn das Gerät einen neueren Stand hält als die Sicherung. Ein zweites Tab desselben Profils kann eingespielte fableOS-Daten überschreiben (fableOS, nicht Glimmertal). Bei hartem Schließen gehen bis zu 30 Sekunden Uhrzeit verloren. `resync()` verwirft einen offenen Bauwunsch.
 
