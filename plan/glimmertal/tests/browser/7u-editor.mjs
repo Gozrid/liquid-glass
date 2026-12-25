@@ -509,8 +509,11 @@ async function sizeRun(p, size) {
   const village = await villageAt(p, size);
   // Teil 2: in allen Größen außer Handy quer bleibt die Werkbank bei den Messwerten aus Teil 1
   const before = TEIL1?.sizes?.[size.id]?.groups;
+  // Die Werkbank liegt mittig: Ein höheres Fenster schiebt sie um die Hälfte. Seit B3 öffnet das iPad-Fenster in der gewünschten
+  // Höhe (646 statt 626), weil die Sitzung nicht mehr die am Computer verkleinerte Größe behält.
+  const shift = before ? (win[1] - TEIL1.sizes[size.id].window[1]) / 2 : 0;
   if (before && size.id !== 'handy-quer') {
-    const same = J(before.lines) === J(groups.lines) && before.buttons.every((b, i) => Math.abs(b.w - groups.buttons[i].w) <= 0.5 && Math.abs(b.t - groups.buttons[i].t) <= 0.5)
+    const same = J(before.lines) === J(groups.lines) && before.buttons.every((b, i) => Math.abs(b.w - groups.buttons[i].w) <= 0.5 && Math.abs(b.t + shift - groups.buttons[i].t) <= 0.5)
       && Math.abs(before.bodyHeight - groups.bodyHeight) <= 1;
     t.check(`${size.label} · Werkbank: Gruppenreihe und Liste wie in Teil 1 (Zeilen, Breiten, Lage, Listenhöhe ${before.bodyHeight} px)`, same,
       J({ lines: groups.lines, w: groups.buttons.map((b) => b.w), t: groups.buttons.map((b) => b.t), bodyHeight: groups.bodyHeight }));
