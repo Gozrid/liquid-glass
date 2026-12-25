@@ -3,7 +3,7 @@
 // Testtransport: gleiche Köpfe, Gast ohne Welt, Gast oder Gastgeberin liegt zurück (Deltas in beide Richtungen), fehlendes
 // Journal, Abstammung nur über hashAt, auseinandergelaufene Stände mit gleicher, verschiedener und gleichzeitiger Wahl,
 // unterbrochene Teilübertragung eines großen Stands, falscher Kopf nach Deltas, gemeinsames Sichern (Erfolg, Frist, anderer
-// Kopf, Fehler, besetzt, Bitte des Gastgeräts), Herzschlag mit gesteuerter Zeit, flüchtiger Speicher wie in Phase 0.
+// Kopf, Fehler, besetzt, Bitte des Gastgeräts), Herzschlag mit gesteuerter Zeit, mit und ohne onQuiet, flüchtiger Speicher wie in Phase 0.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -114,6 +114,7 @@ function harness({ host, guest, auto = true, sync = {} }) {
       peer: s.end, store: o.store, versions: o.versions, clock: o.clock, ...sync,
       onReady: (r) => ev[role].push(['ready', r]),
       onPause: (p) => ev[role].push(['pause', p]),
+      onQuiet: o.quiet ? (q) => ev[role].push(['quiet', q]) : null,
       onChoice: o.choice === false ? null : (c) => ev[role].push(['choice', c]),
       onSaveAt: o.saveAt || null,
       onSaved: (x) => ev[role].push(['saved', x]),
@@ -547,7 +548,7 @@ async function readyPair(o = {}) {
   const B = await profileWith(cp, deltas, 'b');
   const host = await A.lib.open(cp.worldId);
   const guest = B.lib.guest();
-  const h = harness({ host: { store: host, clock: o.hostClock, saveAsk: o.saveAsk && (() => o.saveAsk(h)) }, guest: { store: guest, clock: o.guestClock, saveAt: o.saveAt && ((head) => o.saveAt(head, guest)) } });
+  const h = harness({ host: { store: host, clock: o.hostClock, quiet: o.quiet, saveAsk: o.saveAsk && (() => o.saveAsk(h)) }, guest: { store: guest, clock: o.guestClock, quiet: o.quiet, saveAt: o.saveAt && ((head) => o.saveAt(head, guest)) } });
   h.pair.connect();
   await h.bothReady();
   return { cp, deltas, host, guest, h };
@@ -670,6 +671,40 @@ test('Herzschlag: ein eigener Aussetzer (angehaltener Tab) zählt nicht als Stil
   r.h.pair.hold();
   for (let i = 0; i < 16; i++) { await hc.advance(500); await tick(); }
   assert.deepEqual(r.h.of('host', 'pause'), [{ reason: 'closed', silent: true }]);
+});
+
+test('Stille mit onQuiet: einmal true statt der Pause, der Herzschlag schlägt weiter, die nächste Nachricht meldet false (Korrektur N4)', async () => {
+  const hc = fakeClock();
+  const gc = fakeClock();
+  const r = await readyPair({ hostClock: hc, guestClock: gc, quiet: true });
+  const { of, pair, sent } = r.h;
+  await advanceBoth([hc, gc], 6000);
+  assert.deepEqual(of('host', 'quiet').concat(of('guest', 'quiet')), [], 'solange Nachrichten kommen, ist nichts still');
+  pair.hold();
+  await advanceBoth([hc, gc], 6500);
+  assert.deepEqual(of('host', 'quiet'), []);
+  await advanceBoth([hc, gc], 1000);
+  const pings = sent('ping', 'a').length;
+  await advanceBoth([hc, gc], 60000);
+  assert.deepEqual([of('host', 'quiet'), of('guest', 'quiet')], [[true], [true]], 'eine Minute Stille, eine Meldung');
+  assert.equal(of('host', 'pause').length + of('guest', 'pause').length, 0);
+  assert.ok(sent('ping', 'a').length - pings >= 29, 'alle zwei Sekunden ein Lebenszeichen');
+  await hc.jump(30000);                                               // ein eigener Aussetzer ist noch kein Lebenszeichen der anderen
+  assert.deepEqual(of('host', 'quiet'), [true]);
+  // Die Meldung kommt vor der Nachricht, die sie auslöst
+  r.h.guest.end.send('reliable', { type: 'away', away: true });
+  pair.release();
+  await until(() => of('host', 'game').length && of('guest', 'quiet').length === 2);
+  assert.deepEqual([of('host', 'quiet'), of('guest', 'quiet')], [[true, false], [true, false]]);
+  assert.ok(r.h.ev.host.findIndex((e) => e[0] === 'quiet' && !e[1]) < r.h.ev.host.findIndex((e) => e[0] === 'game'));
+  // Danach zählt die Frist von vorn, und das Ende der Verbindung ist wieder eine Pause
+  pair.hold();
+  await advanceBoth([hc, gc], 7500);
+  assert.deepEqual(of('host', 'quiet'), [true, false, true]);
+  pair.disconnect();
+  assert.deepEqual(of('host', 'pause'), [{ reason: 'closed' }]);
+  await advanceBoth([hc, gc], 20000);
+  assert.equal(hc.pending() + gc.pending(), 0, 'nach der Pause läuft kein Zeitgeber mehr');
 });
 
 // ---------- Abschied (Korrektur N8 und N5) ----------

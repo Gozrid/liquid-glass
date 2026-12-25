@@ -1,7 +1,7 @@
 // sync.js — Glimmertal: Begrüßung, Abgleich über den Verlauf, Wahl bei auseinandergelaufenen Ständen, gemeinsames Sichern und
 // Herzschlag (technik.md 8.7 und 9.9). Eigentümer: N.
 //
-// createSync({ peer, store, versions, onReady, onPause, onChoice, onSaveAt, onSaved, onSaveAsk, describe,
+// createSync({ peer, store, versions, onReady, onPause, onQuiet, onChoice, onSaveAt, onSaved, onSaveAsk, describe,
 //              partBytes = 12288, retries = 2, heartbeat = 2000, silence = 7000, saveTimeout = 10000, clock }) → sync
 //   sync.begin(role)                 role 'host' | 'guest'. Startet einen neuen Durchlauf und sendet `hello`.
 //   sync.receive(channel, message)   → true, wenn die Nachricht zum Abgleich gehört (verbraucht), sonst false
@@ -22,13 +22,14 @@
 //   sync.dispose()                   beendet alles, auch mehrfach; eine laufende Sicherung endet mit save_closed
 //
 // Rückrufe: onReady({ role, head, actorId, how: 'same' | 'delta' | 'full' | 'chosen', received }) · onPause({ reason, … })
+//   onQuiet(quiet)                   true nach `silence` ms ohne Nachricht, false mit der nächsten. Fehlt er, führt Stille zu onPause
 //   onChoice({ role, mine, theirs, picked: { mine, theirs }, agreed }) bei jeder Änderung der Wahl (agreed: beide gleich)
 //   mineInfo, theirsInfo: { savedAt, day, chapter } oder null, was beide über ihren Stand gesagt haben
 //   onSaveAt(head) → Promise<Head>   die Gegenseite fordert die Sicherung: die Sitzung schreibt und liefert ihren Kopf
 //   onSaved({ head })                beide Quittungen für denselben Kopf liegen vor (Gerät, das nicht save() gerufen hat)
 //   onSaveAsk()                      Gastgeberin: das Gastgerät bittet um eine gemeinsame Sicherung
 //   describe() → { savedAt, day, chapter }   beschreibt den eigenen Stand, geht als info mit history hinaus (jeder Wert darf null sein)
-// Gründe für onPause: closed (bei Stille mit silent: true), version, no_world, transfer, mismatch, store (code: Kennung des Speicherfehlers), diverged sowie
+// Gründe für onPause: closed (ohne onQuiet bei Stille mit silent: true), version, no_world, transfer, mismatch, store (code: Kennung des Speicherfehlers), diverged sowie
 // Gründe aus einem empfangenen `bye` (dann mit remote: true).
 // clock = { now() → ms, set(fn, ms) → Kennung, clear(Kennung) } macht die Zeit in Prüfungen steuerbar (Vorgabe: Uhr des Systems).
 //
@@ -63,7 +64,8 @@
 //      unterlegene Gerät seinen Stand mit store.fork() und sendet request { mode: 'full' }, weiter bei 5 (how 'chosen').
 //      Ohne onChoice: bye { reason: 'diverged' } und onPause({ reason: 'diverged' }).
 //   8. Bereit: alle `heartbeat` ms ping { t } über den schnellen Kanal, die Gegenseite antwortet pong { t }. Jede eingehende
-//      Nachricht zählt als Lebenszeichen. Nach `silence` ms ohne eines → onPause({ reason: 'closed', silent: true }). Kommt der
+//      Nachricht zählt als Lebenszeichen. Nach `silence` ms ohne eines → onQuiet(true), der Herzschlag läuft weiter, und die nächste
+//      Nachricht meldet onQuiet(false), bevor sie wirkt. Ohne onQuiet: onPause({ reason: 'closed', silent: true }). Kommt der
 //      eigene Zeitgeber um mehr als `heartbeat` ms zu spät (angehaltener Tab), beginnt die Frist neu.
 //   9. Gemeinsam sichern (nur bereit): save(head) sendet saveAt { head } und saved { head }. Die Gegenseite ruft onSaveAt,
 //      sendet saved { head: ihr Kopf } bzw. saved { head, error } und meldet onSaved, wenn beide Köpfe gleich sind. Das
@@ -122,7 +124,7 @@ const SYSTEM_CLOCK = {
 };
 
 export function createSync({
-  peer, store, versions = VERSIONS_MODULE, onReady = null, onPause = null, onChoice = null, onSaveAt = null, onSaved = null, onSaveAsk = null, describe = null,
+  peer, store, versions = VERSIONS_MODULE, onReady = null, onPause = null, onQuiet = null, onChoice = null, onSaveAt = null, onSaved = null, onSaveAsk = null, describe = null,
   partBytes = PART_BYTES, retries = 2, heartbeat = 2000, silence = 7000, saveTimeout = 10000, clock = SYSTEM_CLOCK,
 } = {}) {
   const tag = Math.random().toString(36).slice(2, 8);
@@ -380,9 +382,16 @@ export function createSync({
     const now = clock.now();
     if (now - me.due > heartbeat) me.heard = now;              // eigener Aussetzer: die Frist beginnt neu
     const quiet = now - me.heard;
-    if (quiet >= silence) { pause(me, { reason: 'closed', silent: true }); return; }
+    if (quiet >= silence && !onQuiet) { pause(me, { reason: 'closed', silent: true }); return; }
+    if (quiet >= silence) hush(me, true);
+    if (stale(me)) return;
     peer.send('fast', { type: 'ping', t: Math.round(now) });  // bei Rückstau verworfen – die Frist deckt das ab
-    plan(me, Math.min(heartbeat, silence - quiet));
+    plan(me, me.quiet ? heartbeat : Math.min(heartbeat, silence - quiet));
+  }
+  function hush(me, quiet) {
+    if (me.quiet === quiet) return;
+    me.quiet = quiet;
+    call(onQuiet, quiet);
   }
 
   // ---------- Gemeinsam sichern ----------
@@ -550,7 +559,7 @@ export function createSync({
         choice: { mine: { pick: null, n: 0 }, theirs: { pick: null, n: 0, seen: 0 }, agreed: false }, chosen: false,
         inbound: null, outbound: null, readySent: null, actors: null, actorId: null, attempts: 0, fullAsked: false,
         sentMode: null, received: null, how: null, done: false, paused: false, chain: Promise.resolve(),
-        beat: null, due: 0, heard: 0, saving: null, peerSave: null,
+        beat: null, due: 0, heard: 0, quiet: false, saving: null, peerSave: null,
       };
       cur = me;
       me.mine = hello({ actorId: store.actorId(), head: store.head(), history: withHistory }, versions);
@@ -562,7 +571,7 @@ export function createSync({
     receive(channel, message) {
       if (disposed || !message) return false;
       const me = cur;
-      if (me && !me.paused) me.heard = clock.now();           // jede Nachricht ist ein Lebenszeichen
+      if (me && !me.paused) { me.heard = clock.now(); hush(me, false); }      // jede Nachricht ist ein Lebenszeichen
       if (!SYNC_TYPES.includes(message.type)) return false;
       if (!check(message, channel).ok) return true;            // kaputte Abgleichnachricht: verbraucht, ohne Wirkung
       if (message.type === 'ping') { peer.send('fast', { type: 'pong', t: message.t }); return true; }
