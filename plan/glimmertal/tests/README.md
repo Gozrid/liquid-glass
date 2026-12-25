@@ -150,20 +150,20 @@ GLIMMER_SZENEN=1 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/te
 ## Korrekturen: Sichern, Pause, Abschied, Start
 
 ```sh
-python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs            # alles, etwa drei Minuten
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs            # alles, etwa fünf Minuten
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs pause szene   # einzelne Teile
 ```
 
-Das Tor bildet eine verdeckte Seite nach: `visibilityState`, `visibilitychange` und angehaltene Bildschleife. Teile: `sichern`, `gestalten`, `pause`, `abschied`, `start`, `szene`.
+Das Tor bildet eine verdeckte Seite nach: `visibilityState`, `visibilitychange` und angehaltene Bildschleife. Teile: `sichern`, `gestalten`, `pause`, `abschied`, `start`, `szene`, `ausfall`, `ausfallszene`. Die letzten beiden trennen die Leitung über `router.mjs`, während gebaut, gesichert oder eine Szene gezeigt wird.
 
-## Codetausch über zwei Router
+## Codetausch und Aussetzer über zwei Router
 
 ```sh
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-router.mjs                              # etwa sechs Minuten
 GLIMMER_GEGENPROBE=ohne python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-router.mjs      # muss rot enden
 ```
 
-Zwei Kontexte auf einem Rechner erreichen sich direkt und zeigen deshalb nicht, was zwischen zwei Internetanschlüssen passiert. `router.mjs` bildet beide Router mit örtlichen UDP-Anschlüssen nach: Herein kommt nur, was in den letzten 30 Sekunden von innen angefragt wurde. Teil 1 prüft `createPeer` in Chromium und Firefox mit 5, 20, 90 und 300 Sekunden zwischen Antwortcode und Einlösen, Teil 2 geht über Store und Lobby. Alle Wartezeiten laufen nebeneinander. Firefox zählt nur mit, wenn Playwright ihn auf dem Rechner hat. `GLIMMER_WARTEN=5,20` kürzt die Wartezeiten, `GLIMMER_TEIL=1` oder `2` wählt einen Teil, `GLIMMER_GEGENPROBE=<Commit>` nimmt `net/peer.js` aus diesem Commit. Safari, echte Router und das iPad im Messenger gehören weiter zur Geräteprobe 0T.
+Zwei Kontexte auf einem Rechner erreichen sich direkt und zeigen deshalb nicht, was zwischen zwei Internetanschlüssen passiert. `router.mjs` bildet beide Router mit örtlichen UDP-Anschlüssen nach: Herein kommt nur, was in den letzten 30 Sekunden von innen angefragt wurde. Teil 1 prüft `createPeer` in Chromium und Firefox mit 5, 20, 90 und 300 Sekunden zwischen Antwortcode und Einlösen, Teil 2 geht über Store und Lobby, danach fällt die Leitung 10 und 150 Sekunden aus. Teil 3 trennt laufende Verbindungen für 5 bis 100 Sekunden, für Firefox zählen nur die Ausfälle bis 20 Sekunden. Alle Wartezeiten laufen nebeneinander. Firefox zählt nur mit, wenn Playwright ihn auf dem Rechner hat. `GLIMMER_WARTEN=5,20` und `GLIMMER_AUSFALL=5,10` kürzen Wartezeiten und Ausfälle, `GLIMMER_TEIL=1`, `2` oder `3` wählt einen Teil, `GLIMMER_GEGENPROBE=<Commit>` nimmt `net/peer.js` aus diesem Commit. Safari, echte Router und das iPad im Messenger gehören weiter zur Geräteprobe 0T.
 
 ## Aufbau
 
