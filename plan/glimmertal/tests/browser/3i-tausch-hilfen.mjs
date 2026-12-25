@@ -35,7 +35,8 @@ function change(rel, text, v) {
  */
 function bind(rel, text, v) {
   if (!rel.endsWith('.js') || rel === 'sw.js') return text;
-  const first = rel.includes('/scenes/') ? null : text.match(/^import [^'"`;]*?['"](\.{1,2}\/[^'"]+)['"]/m)?.[1];
+  if (rel.includes('/scenes/')) return `${text}\n//fassung${v}\n`;      // ihre Exporte sind Szenen
+  const first = text.match(/^import [^'"`;]*?['"](\.{1,2}\/[^'"]+)['"]/m)?.[1];
   const ask = first && !first.includes('scenes/') ? `import { FASSUNG${v} as __f } from '${first}';\n` : '';
   return `${ask}${text}\nexport const FASSUNG${v} = 1;\n//fassung${v}\n`;
 }
@@ -311,7 +312,7 @@ async function mix({ visit, next, set, base, check }) {
           });
           return { files: files.length, seen: [...seen], probe };
         }, APP);
-        return ok && got.files > 100 && got.seen.length === 1 && got.probe?.every((n) => String(n) === got.seen[0]) ? Number(got.seen[0]) : (console.log(J(got)), null);
+        return ok && got.files > 100 && got.seen.length === 1 && got.probe?.every((n) => String(n) === got.seen[0]) ? Number(got.seen[0]) : (console.log(J({ ok, ...got }), v.logs.slice(-3)), null);
       } catch (err) { console.log(err.message.split('\n')[0]); return null; }
     };
     v.boot = async () => { await v.page.goto(`${base}/os.html?auto=1`).catch(() => {}); return v.runs(); };
@@ -340,9 +341,9 @@ async function mix({ visit, next, set, base, check }) {
 
   // ---------- Umzug abgerissen, dazu ohne Platz ----------
   set({ v: 3, fest: true });
-  found = await v.search();
   const other = await v.ctx.newPage();
-  await other.goto(`${base}/404.html`);                  // hält den Umzug auf
+  await other.goto(`${base}/404.html`);                  // schon vor dem Tausch offen: hält den Umzug auf
+  found = await v.search();
   set({ v: 3, fest: true, all: 0 });
   out.vorUmzug = await v.boot();
   await v.page.evaluate(async () => {
@@ -350,8 +351,8 @@ async function mix({ visit, next, set, base, check }) {
     for (const name of ['fableos-core-v1', 'fableos-apps']) {
       const cache = await caches.open(name);
       for (const [i, req] of (await cache.keys()).entries()) {
-        if (i % 3 === 0) await cache.delete(req);
-        else if (i % 3 === 1 && await next.match(req)) await cache.put(req, await next.match(req));
+        if (i % 3 === 0 && !/\/store\/apps\/[^/]+$/.test(req.url)) await cache.delete(req);      // wie moveIn: Hauptdateien bleiben
+        else if (i % 3 < 2 && await next.match(req)) await cache.put(req, await next.match(req));
       }
     }
   });
