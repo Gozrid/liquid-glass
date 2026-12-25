@@ -6,7 +6,7 @@
 //   onLook({ dyaw, dpitch })           Radiant; nach rechts schauen = negatives dyaw (8.1), nach oben = positives dpitch.
 //   onAction(name, detail)             'break' · 'place' · 'slot' (detail = Platz 0…8) · 'camera' · 'menu' – je Betätigung genau einmal.
 //                                      Ohne editor zusätzlich (9.10): 'gesture' · 'inventory' · 'photo' · 'suggest' · 'accept',
-//                                      dazu (10.5, Hofprobe): 'use' (Benutzen) · 'thread' (Faden halten oder loslassen).
+//                                      dazu (10.5, Hofprobe): 'use' (Benutzen) · 'thread' (Faden halten oder loslassen) · 'craft' (von Hand herstellen, ohne Fläche).
 //   optionen = { touch: 'auto' | true | false   Touch-Flächen (auto: grobes Zeigegerät oder erste Berührung; true erzwingt, z. B. für Prüfungen)
 //                lock: true                     Klick fängt den Mauszeiger ein; ohne Einfangen dreht Ziehen mit gedrückter Taste
 //                menuOnUnlock: true             Verlust des eingefangenen Zeigers (Esc im Browser) meldet 'menu'
@@ -57,9 +57,10 @@ export const KEYS = {
   use: 'KeyQ',
   thread: 'KeyT',
   journal: 'KeyJ',
+  craft: 'KeyC',
 };
-/** Auslöser aus technik.md 9.10 und 10.5: nur ohne editor, einzeln abschaltbar über optionen.off. */
-export const PLAY_ACTIONS = Object.freeze(['gesture', 'inventory', 'photo', 'suggest', 'accept', 'use', 'thread']);
+/** Auslöser aus technik.md 9.10 und 10.5, dazu „Von Hand herstellen“ (nur Taste, bei Touch im Inventar): nur ohne editor, einzeln abschaltbar über optionen.off. */
+export const PLAY_ACTIONS = Object.freeze(['gesture', 'inventory', 'photo', 'suggest', 'accept', 'use', 'thread', 'craft']);
 
 /** Zusätzliche Belegung mit der Option editor: true. */
 export const EDITOR_KEYS = {

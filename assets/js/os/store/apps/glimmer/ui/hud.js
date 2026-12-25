@@ -85,10 +85,11 @@
 //   Jeder Text, der eine Bedienung nennt, nimmt diese beiden (Korrekturen B17).
 // slotDef(blocks, id) → { id, name, color, kind: 'block' | 'item' } | null   rein: Block (außer Luft) oder Gegenstand aus ITEMS
 //
-// mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), items? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
+// mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), onCraft?(), items? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
 //   inventory = { items: { [itemId]: anzahl }, bar?: [itemId | null × 9] } (9.7). Fehlt bar oder ist sie ungültig, gilt fullBar().
 //   Zeigt alle Gegenstände mit Menge, nach Art gruppiert (ITEM_GROUPS, Überschriften ab zwei Gruppen), und die neun Plätze.
 //   Ist ein Gericht ('food') gewählt, steht unten „Essen“ (data-act="use", data-item): meldet onUse(itemId) (11.8).
+//   Im Kopf steht mit onCraft „Von Hand herstellen“ (data-act="craft", auch Taste C): meldet onCraft(), das Inventar bleibt Sache der Sitzung.
 //   Ordnen: Gegenstand wählen, dann Platz (oder umgekehrt); zwei Plätze
 //   nacheinander tauschen; „Platz leeren“ nimmt den gewählten Platz frei. Am Computer legen die Ziffern 1–9 den gewählten oder
 //   fokussierten Gegenstand auf den Platz. Jede Änderung meldet onBar(bar) mit allen neun Plätzen (jede Kennung höchstens
@@ -949,6 +950,7 @@ style('glimmer-hud', `
 .glim-inv button:focus-visible { outline: 2.5px solid #ffe2a6; outline-offset: 2px; }
 .glim-inv button.main { padding: 0 20px; background: #f3c76b; color: #1b2a36; border-color: #f3c76b; }
 .glim-inv button.main:not(:disabled):hover { background: #ffd98a; }
+.glim-inv-head button[data-act="craft"] { padding: 0 12px; font-size: 13.5px; }
 .glim-inv button[data-act="close"] { width: 44px; padding: 0; font-size: 22px; line-height: 1; }
 .glim-inv-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .glim-inv-items button { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 12px 8px 9px; text-align: left; }
@@ -1497,7 +1499,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   };
 }
 
-export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, items: lookup = itemDef } = {}) {
+export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, onCraft = null, items: lookup = itemDef } = {}) {
   const order = blocks?.index || {};
   const def = (id) => thingDef(blocks, id, lookup);
   const nameOf = (id) => def(id)?.name || id;
@@ -1514,7 +1516,8 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   const clear = h('button', { type: 'button', dataset: { act: 'clear' }, disabled: true }, 'Platz leeren');
   const eat = h('button.eat', { type: 'button', hidden: true, dataset: { act: 'use', item: '' } });
   const box = h('div.glim-inv-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Inventar' },
-    h('div.glim-inv-head', h('h2', 'Inventar'), h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×')),
+    h('div.glim-inv-head', h('h2', 'Inventar'),
+      typeof onCraft === 'function' ? h('button', { type: 'button', dataset: { act: 'craft' }, 'aria-keyshortcuts': 'C' }, 'Von Hand herstellen') : null, h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×')),
     h('div.glim-inv-scroll',                                 // rollt bei vielen Gegenständen, Kopf und Fuß bleiben stehen
       h('p', 'Wähle einen Gegenstand und dann einen Platz der Leiste. Zwei Plätze nacheinander tauschen. Am Computer gehen auch die Ziffern 1–9.'),
       list,
@@ -1578,6 +1581,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     if (!b || gone || !shown) return;
     const act = b.dataset.act;
     if (act === 'close' || act === 'done') { hide(true); return; }
+    if (act === 'craft') { call(onCraft); return; }
     if (act === 'clear') { if (sel?.kind === 'slot') commit(clearBar(bar, sel.index)); return; }
     if (act === 'use') { if (!b.disabled && b.dataset.item && typeof onUse === 'function') call(onUse, b.dataset.item); return; }
     if (act === 'item') {
@@ -1608,6 +1612,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   function onKey(e) {
     if (e.key === 'Escape' || e.code === 'KeyE') { hide(true); return true; }
+    if (e.code === KEYS.craft && typeof onCraft === 'function') { if (!e.repeat) call(onCraft); return true; }
     const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (m) { if (!e.repeat) digit(Number(m[1]) - 1); return true; }
     if (e.key === 'Tab') return trapTab(box, e);

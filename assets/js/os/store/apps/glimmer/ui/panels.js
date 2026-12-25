@@ -42,6 +42,7 @@ import { style } from '../../../../kit.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { patch } from './patch.js';
+import { KEYS } from './input.js';
 import { thingDef, panelKeys, arrowFocus, trapTab, BLOCK_GROUPS, blockGroupOf } from './hud.js';
 
 // ---------- rein ----------
@@ -494,6 +495,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   function onKey(e) {
     if (e.key === 'Escape') { hide(true); return true; }
+    if (e.code === KEYS.craft && view === 'craft' && !data?.station) { if (!e.repeat) hide(true); return true; }   // ein zweites C schließt
     if (e.key === '+' || e.code === 'NumpadAdd') { press(box.querySelector('[data-act="more"]')); return true; }
     if (e.key === '-' || e.key === '−' || e.code === 'NumpadSubtract') { press(box.querySelector('[data-act="less"]')); return true; }
     if (e.key === 'Tab') return trapTab(box, e);

@@ -12,6 +12,7 @@
 //   notify(text)                            kurze Meldung im HUD
 //   calm()                                  Bewegung beenden, Zeiger freigeben, bevor eine Fläche der Sitzung aufgeht
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
+//   photo() → Promise                       Foto des nächsten Bilds ohne HUD und Menü (Spielmenü der Sitzung, Taste P)
 //   audio({ sound?, music?, voice? }) → { sound, music, voice }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
 //   closeViews() → boolean                  schließt Rad, Inventar und Figuren-Editor; true, wenn etwas offen war
 //   debug                                   Prüfhaken, siehe unten
@@ -27,8 +28,9 @@
 //
 // Hofprobe 1K (technik.md 10.7): Die Regeln sind `withChapter({ ...baseRules, ...farmRules }, Kapitel)`. Die Datensätze thread,
 // field, story und ability spiegelt die Partie wie die der Phase 1. Auslöser `thread` hält den Glimmerfaden auf den Blickpunkt
-// oder löst ihn, `use` wirkt nach dem Zielblock (Saatgut nehmen, Gras hacken, säen). Je Bild gehen aktive Fäden, ihr Punktlicht,
-// beleuchtetes Saatgut und das Ziel des Schritts an die Darstellung, der Schritt ans HUD.
+// oder löst ihn, `use` wirkt nach dem Zielblock (Saatgut nehmen, Gras hacken, säen), `craft` öffnet das Herstellen
+// von Hand. „Benutzen“ ohne Ziel bleibt still. Je Bild gehen aktive Fäden, ihr Punktlicht, beleuchtetes Saatgut und das Ziel
+// des Schritts an die Darstellung, der Schritt ans HUD.
 //
 // Hof, Phase 2 (technik.md 11.11): Regeln `{ ...baseRules, ...farmRules, ...craftRules, ...tradeRules }` mit den Kapiteln. Nur die
 // Gastgeberin fragt die Systeme content (hebt ältere Welten auf den aktuellen Inhaltsstand), day, farm und trade; jede Revision
@@ -413,6 +415,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     inventory: mountInventory(el, {
       blocks, onBar: (bar) => request('inventory.bar', { bar }), onClose: () => {},
       onUse: (itemId) => { if (itemDef(itemId)?.kind === 'food') request('food.eat', { itemId }); },
+      onCraft: () => openPanel({ kind: 'craft', station: null, pos: null }),
     }),
     wheel: mountGestureWheel(el, { onPick: (kind) => showGesture(kind), onClose: () => {} }),
   };
@@ -785,12 +788,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     return market && Math.hypot(market[0] + 0.5 - pos[0], market[1] + 0.5 - pos[1] - BODY.eye,
       market[2] + 0.5 - pos[2]) <= config.reach;
   }
-  /** Auslöser „Benutzen“: wirkt nach dem Ziel. Ohne Ziel öffnet er das Herstellen von Hand. */
-  /** „Benutzen“. Ohne Ziel öffnet nur die Taste selbst das Herstellen von Hand (idle), nicht „Setzen“ mit einem Gegenstand. */
-  function useAct(idle = true) {
+  /** Auslöser „Benutzen“: wirkt nach dem Ziel. Ohne Ziel bleibt er still. */
+  function useAct() {
     const u = useNow();
-    if (!u) { if (idle) openPanel({ kind: 'craft', station: null, pos: null }); return; }
-    if (u.none) return;
+    if (!u || u.none) return;
     if (u.panel === 'village') { openPanel({ kind: 'village', personId: u.personId }); return; }
     if (u.panel === 'chest') { openPanel({ kind: 'chest', pos: u.pos }); return; }
     if (u.panel === 'crate') { openPanel({ kind: 'crate', pos: u.pos }); return; }
@@ -957,6 +958,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (name === 'break' && !suggest && strike()) return;   // 7K: Abbauen auf ein Wesen oder einen Wächter schlägt
     if (name === 'thread') { threadAct(); return; }
     if (name === 'use') { useAct(); return; }
+    if (name === 'craft') { openPanel({ kind: 'craft', station: null, pos: null }); return; }
     if (gift === 'freiform' && (name === 'place' || name === 'break')) {
       // Freies Formen (technik.md 15.3): im Kopiermodus zwei Ecken wählen, sonst die gewählte Vorlage an die freie Zelle setzen
       if (name === 'break') { freeform = freeformNext(freeform, { type: 'copy' }); return; }
@@ -983,7 +985,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       return;
     }
     // Ein Gegenstand ohne Block lässt sich nicht setzen: „Setzen“ benutzt ihn stattdessen.
-    if (name === 'place' && isItem(hotbar()[slot]?.blockId)) { useAct(false); return; }
+    if (name === 'place' && isItem(hotbar()[slot]?.blockId)) { useAct(); return; }
     if (name === 'accept') {
       if (ghostTarget) request('ghost.accept', { pos: [...ghostTarget] });
       else if (othersGhosts()) request('ghost.accept', { all: true });
@@ -1034,7 +1036,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     try {
       const blob = await stage.capture();
       const saved = await savePhoto(blob);
-      if (!disposed) hud.setStatus(`Foto gesichert: ${saved.name}`);
+      if (!disposed) hud.setStatus('Foto gesichert. Du findest es in der App Fotos unter „Glimmertal“.');
       return saved;
     } catch (err) {
       console.warn('[glimmer] Foto', err);
@@ -1624,6 +1626,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     },
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar,
+    photo,
     closeViews,
     calm,
     /** Prüfhaken für die Browserprüfungen. Die Spielerin erreicht dasselbe über Eingabe und HUD. */

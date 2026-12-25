@@ -42,3 +42,12 @@ test('B17 · touchOn fragt die Spielfläche, zu der ein Element gehört', () => 
   assert.equal(hud.touchOn({ closest: () => null }), false);
   assert.equal(hud.touchOn(null), false);
 });
+
+test('B9 · „Von Hand herstellen“ liegt auf C, einer freien Taste, und hat keine eigene Touch-Fläche', () => {
+  assert.equal(KEYS.craft, 'KeyC');
+  assert.ok(PLAY_ACTIONS.includes('craft'), 'über off abschaltbar');
+  const single = Object.values(KEYS).filter((v) => typeof v === 'string' && /^Key/.test(v));
+  assert.equal(new Set(single).size, single.length, 'jede Taste einmal');
+  assert.ok(!Object.hasOwn(KEYS.move, KEYS.craft));
+  assert.equal(LABELS.craft, undefined);
+});
