@@ -3,7 +3,8 @@
 //
 // Rein (keine Elemente, kein Speicher):
 //   TEACH       die sechs Hinweise beim ersten Spielen [{ id, key, touch }], TEACH_END der Schluss. **fett** hebt Taste oder Fläche hervor.
-//   NEWS        Hinweise, wenn etwas Neues kommt { thread, ghost, gift }, {Name} steht für die andere
+//   NEWS        Hinweise, wenn etwas Neues kommt { ghost }, {Name} steht für die andere
+//   GIFTS       Satz je Gabe mit ihrer Bedienung (G7) · giftText(id, touch) setzt Taste oder Fläche ein
 //   ROWS        Zeilen der Seite „Steuerung“ [{ acts: [Auslöser aus KEYS…], name, key, touch, needs? }], needs: Gabe, ohne die „später“ dabeisteht
 //   createTeacher({ saved, save(stand), show(hinweis | null), without? }) → Ablauf der Hinweise:
 //     did(id)                 die Handlung eines Hinweises ist getan: laufen · springen · bauen · benutzen · inventar · tagebuch
@@ -22,7 +23,7 @@
 import { h, coarse } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { patch } from './patch.js';
-import { arrowFocus, panelKeys, touchOn, trapTab } from './hud.js';
+import { arrowFocus, controlText, panelKeys, touchOn, trapTab } from './hud.js';
 
 export const HELP_KEY = 'glimmer.hilfe';
 export const TEACH = Object.freeze([
@@ -37,12 +38,18 @@ export const TEACH = Object.freeze([
 export const TEACH_END = Object.freeze({ id: 'schluss', key: 'Alle Tasten stehen im Menü unter „Steuerung“. Das Menü öffnet **Esc**.',
   touch: 'Alles Weitere steht im Menü oben rechts unter „Steuerung“.' });
 export const NEWS = Object.freeze({
-  thread: { key: 'Neu: der Glimmerfaden. Schau eine Stelle an und drück **T**. Noch einmal **T** löst ihn.',
-    touch: 'Neu: der Glimmerfaden. Schau eine Stelle an und tipp **Faden**. Noch einmal tippen löst ihn.' },
   ghost: { key: '{Name} schlägt dir etwas zum Bauen vor. **R** nimmt es an.', touch: '{Name} schlägt dir etwas zum Bauen vor. **Annehmen** setzt es.' },
-  gift: { key: 'Neue Gabe: Wähl sie im Tagebuch unter „Gaben“. Dann wirken **Linksklick** und **Rechtsklick** mit ihr.',
-    touch: 'Neue Gabe: Wähl sie im Tagebuch unter „Gaben“. Dann wirken **Abbauen** und **Setzen** mit ihr.' },
 });
+/** Was eine Gabe tut und wie man sie bedient (Korrekturen G7): gleich als Meldung und auf der Karte am Ende des Kapitels. */
+export const GIFTS = Object.freeze({
+  thread: 'Ihr habt den Glimmerfaden. {Faden} spannt ihn auf die Stelle, die du ansiehst.',
+  formstab: 'Ihr habt den Formstab. Im Tagebuch unter Gaben benutzen: Er setzt ganze Linien und Flächen.',
+  wasserform: 'Ihr habt die Wasserform. Im Tagebuch unter Gaben benutzen: Setzen legt eine Quelle, Abbauen nimmt sie fort.',
+  steinruf: 'Ihr habt den Steinruf. Im Tagebuch unter Gaben benutzen: Setzen hebt den Boden, Abbauen senkt ihn.',
+  lichtsaat: 'Ihr habt die Lichtsaat. Im Tagebuch unter Gaben benutzen: Auf Gras oder Erde gepflanzt, hält sie Schatten fern.',
+  freiform: 'Ihr könnt frei formen. Im Tagebuch unter Gaben benutzen: zwei Ecken wählen, dann kopieren, drehen, spiegeln.',
+});
+export const giftText = (id, touch) => (GIFTS[id] ?? '').replace('{Faden}', controlText('thread', touch));
 export const ROWS = Object.freeze([
   { acts: ['move'], name: 'Laufen', key: 'W A S D oder Pfeiltasten', touch: 'links ziehen' },
   { acts: [], name: 'Umsehen', key: 'Maus, nach einem Klick ins Bild', touch: 'rechts ziehen' },

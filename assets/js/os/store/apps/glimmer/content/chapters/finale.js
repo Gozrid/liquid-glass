@@ -122,7 +122,7 @@ export default freeze({
     {
       id: 'frei',
       title: 'Über den Wolken zu Hause',
-      text: { both: 'Das Tal leuchtet wieder. Der Ballon fährt euch jederzeit zwischen der Wiese am Hof und den Himmelsinseln.' },
+      text: { both: 'Das Tal leuchtet wieder. Euer Ballon fährt jederzeit zwischen der Wiese am Hof und den Himmelsinseln.' },
       when: null,
       next: null,
     },

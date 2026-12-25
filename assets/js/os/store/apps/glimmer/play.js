@@ -71,7 +71,8 @@ import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, stuckText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
-import { HELP_KEY, createTeacher } from './ui/controls.js';
+import { GIFTS, HELP_KEY, createTeacher, giftText } from './ui/controls.js';
+import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
 import { isCreditsStep, mountJournal } from './ui/journal.js';
@@ -95,7 +96,7 @@ import { farmExtraRules, petProps, wildPetProps, petAt, farmUseOf } from './sim/
 import { sowSeasons, finaleDone } from './content/farm.js';
 // 7N · Namen, Kleidung, Tageslänge
 import { clockFor, dayLengthOf } from './sim/clock.js';
-import { defaultLook, nameOf, sameLook } from './content/looks.js';
+import { defaultLook, nameOf, pieceOfItem, sameLook } from './content/looks.js';
 import { mountNameTag, screenOf } from './ui/avatar.js';
 import { playerNames } from './sim/village.js';
 import { addressText } from './content/people/index.js';
@@ -105,7 +106,7 @@ import { clockReading } from './content/blocks.js';
 import { buffLight, buffOf } from './sim/crafting.js';
 import { BUFF_NAME } from './content/recipes.js';
 // 7M · Karte und Geschichte
-import { mapRules, createMapSystem, stoneGlow, storyPlace } from './sim/map.js';
+import { mapRules, createMapSystem, stoneGlow, storyPlace, GLOW_NEAR } from './sim/map.js';
 import { friendshipSystem, friendNews, friendRecipeLock } from './sim/village.js';
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
@@ -152,6 +153,7 @@ const viewOf = (saved) => (VIEWS.includes(saved) ? saved : coarse.matches && Mat
 const SCENE_VIEW = 6;                   // Szenen mit weitem Blick (wide: true) zeigen für ihre Dauer mindestens so weit
 const SCENES_KEY = 'glimmer.scenes';    // 'aus' bei der Gastgeberin: Szenen beginnen nicht von selbst (Prüfungen des übrigen Spiels)
 const FIGURE_KEY = 'glimmer.figur.';    // + worldId: Dieses Gerät hat die Frage nach der eigenen Figur beantwortet (B10)
+const HALVES_KEY = 'glimmer.anhaenger';  // je Gerät: der Hinweis auf die leuchtenden Steinhälften kam schon
 const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf die erste Auskunft über Szenen wartet
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
@@ -166,7 +168,6 @@ const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...
 // 7K: so lange nach dem Fallen steht die Figur von selbst zu Hause auf, wenn die Partnerin nicht helfen kann (Ticks)
 const WAKE_ALONE = 100;
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
-const HAND_GIFTS = ['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform'];   // Gaben mit Knopf „benutzen“ im Tagebuch
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
 
@@ -297,6 +298,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let shadowProps = null;
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
   let stopAsked = false;          // rest.stop ist unterwegs
+  const cardsDue = [];            // Kapitel, deren Abschlusskarte noch aussteht (G7)
+  let giftDue = null;             // neue Gabe, deren Meldung noch aussteht
   let cardShown = null, cardAfter = null;   // zuletzt gezeigte Morgenkarte · Karte, die wartet, bis nichts mehr offen ist
   let morningEnergy = null;       // Kraft der eigenen Figur direkt nach dem Wecken (für die Morgenkarte)
   let stepClock = 0;
@@ -325,7 +328,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function absorb(delta) {
     const touched = new Set();
     const repBefore = (delta.records || []).some((r) => r.collection === 'villageReputation') ? { villageReputation: plain(rec.villageReputation) } : null;   // 7M
-    const had = { thread: !!rec.ability.thread, gift: HAND_GIFTS.some((id) => rec.ability[id]) };
+    const had = { story: { ...rec.story }, ability: { ...rec.ability } };
     for (const r of delta.records || []) {
       if (!MIRRORED.includes(r.collection)) continue;
       if (r.value === null) delete rec[r.collection][r.id]; else rec[r.collection][r.id] = plain(r.value);
@@ -335,8 +338,6 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       ghostCount = Object.keys(rec.ghost).length;
       if (othersGhosts()) teacher.news('ghost', nameOf(rec.look[otherId]));
     }
-    if (!had.thread && rec.ability.thread) teacher.news('thread');
-    if (!had.gift && HAND_GIFTS.some((id) => rec.ability[id])) teacher.news('gift');
     if (touched.has('inventory')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
@@ -348,9 +349,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (journal.isOpen() && ['story', 'ability', 'storySettings', 'inventory', 'villageQuest', 'blueprint'].some((name) => touched.has(name))) refreshJournal();
     if (touched.has('ledger')) morning();
     mapAbsorb(delta, touched, repBefore);                    // 7M: Karte, Tagebuch, Neuigkeiten der Freundschaft
-    if (touched.has('ability') && delta.records.some((r) => r.collection === 'ability' && r.id === 'formstab')) {
-      hud.setStatus('Ihr habt den Formstab erhalten. Öffnet das Tagebuch, um damit zu bauen.');
-    }
+    if (hasStory && touched.has('story')) cardsDue.push(...chapterEnds(had.story, rec.story, STORY_CHAPTERS));      // Korrekturen G7
+    if (hasStory && touched.has('ability')) giftDue = Object.keys(rec.ability).find((id) => GIFTS[id] && !had.ability[id]) ?? giftDue;
     return touched;
   }
   loadRecords(checkpoint);
@@ -390,6 +390,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Schließt die oberste offene Fläche. → true, wenn eine offen war */
   function closeTop() {
     if (hud.summaryOpen()) { hud.closeSummary(); return true; }
+    if (hud.chapterOpen()) { hud.closeChapter(); return true; }
     if (journal.isOpen()) { journal.close(); return true; }
     if (closeAvatar()) return true;
     if (villagePanel.isOpen()) { villagePanel.close(); panel = null; voice.stop(); return true; }
@@ -403,7 +404,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     while (closeTop()) any = true;
     return any;
   }
-  const viewOpen = () => blocked() || !!avatar || hud.summaryOpen() || credits.isOpen() || player.busy() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
+  const viewOpen = () => blocked() || !!avatar || hud.summaryOpen() || !!hud.chapterOpen() || credits.isOpen() || player.busy() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
   function openInventory() {
     if (!active() || views.inventory.isOpen()) { views.inventory.close(); return; }
     closeViews();
@@ -427,7 +428,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     figureDue = hasStory && (!mine || sameLook(mine, defaultLook(slots[actorId]))) && !prefs.get(figureKey, null) && !prefs.get(HELP_KEY, null)?.off;
   }
   function figureDone() { figureDue = false; prefs.set(figureKey, true); }
-  function openAvatar({ first = false } = {}) {
+  function openAvatar({ first = false, piece = null } = {}) {
     if (disposed || avatar) return;
     closeViews();
     calm();
@@ -435,7 +436,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     avatar = mountAvatar(el, {
       look: mine ? plain(mine) : undefined, slot: slots[actorId], figure: mountFigure,
       records: plain(rec), inventory: plain(inventory()),          // 7N: freigeschaltete Kleidung
-      first,
+      first, piece,
       onSave: (next) => { closeAvatar(); figureDone(); request('look.set', { look: next }); },
       onCancel: () => { closeAvatar(); if (first) figureDone(); },
     });
@@ -456,6 +457,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     inventory: mountInventory(el, {
       blocks, onBar: (bar) => request('inventory.bar', { bar }), onClose: () => {},
       onUse: (itemId) => { if (itemDef(itemId)?.kind === 'food') request('food.eat', { itemId }); },
+      onWear: (itemId) => openAvatar({ piece: pieceOfItem(itemId)?.id }),
       onCraft: () => openPanel({ kind: 'craft', station: null, pos: null }),
     }),
     wheel: mountGestureWheel(el, { onPick: (kind) => showGesture(kind), onClose: () => {} }),
@@ -676,7 +678,35 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (card.earned > 0 && !again) sounds.play('coins');
   }
   /** Vor einer Pause oder Szene: Eine offene Karte kommt danach wieder. */
-  function stashMorning() { if (hud.summaryOpen()) { cardAfter = cardShown; hud.closeSummary(); } }
+  function stashMorning() {
+    if (hud.summaryOpen()) { cardAfter = cardShown; hud.closeSummary(); }
+    if (hud.chapterOpen()) { cardsDue.unshift(hud.chapterOpen()); hud.closeChapter(); }
+  }
+  /**
+   * Gabe und Kapitelende (Korrekturen G7), je Bild. Beides wartet, bis nichts mehr offen ist und keine Szene läuft oder ansteht. Zeigt S01 die
+   * Gabe oder kommt gleich die Karte, entfällt die Meldung. Den Glimmerfaden nennt keine Karte sofort, seine Meldung kommt darum auch nach einer Szene.
+   */
+  function storyNews() {
+    if (!giftDue && !cardsDue.length) return;
+    const scene = player.busy() || !!(rec.scene.meta && sceneAhead());
+    if (giftDue && (cardsDue.length || (scene && giftDue !== 'thread'))) giftDue = null;
+    if (scene || !running || viewOpen() || rec.rest[actorId] || isDown(rec, actorId)) return;
+    if (giftDue) { hud.setStatus(giftText(giftDue, touchOn(el))); giftDue = null; }
+    if (!cardsDue.length) return;
+    calm();
+    hud.showChapter(chapterCard(cardsDue.shift(), { chapters: STORY_CHAPTERS, touch: touchOn(el), anchor }), { onWear: (piece) => openAvatar({ piece }) });
+  }
+  /** Nach dem Prolog einmal je Gerät: Stehen beide im Dunkeln nah beieinander, zeigt eine Meldung auf die leuchtenden Hälften. */
+  let halvesSeen = !!prefs.get(HALVES_KEY, null);
+  function halvesHint(poses) {
+    if (halvesSeen || !hasStory || !rec.story.prolog?.done?.includes('ankunft') || prefs.get(HELP_KEY, null)?.off) return;
+    const { hour } = worldClock().timeOf(lastTick);
+    const [a, b] = Object.values(poses);
+    if ((hour < 21 && hour >= 6) || !b || !running || viewOpen() || Math.hypot(...a.pos.map((v, i) => v - b.pos[i])) > GLOW_NEAR) return;
+    halvesSeen = true;
+    prefs.set(HALVES_KEY, true);
+    hud.setStatus('Schau auf eure Anhänger.');
+  }
   /** „Aufstehen“ im HUD und jede Bewegung im Liegen: die Ruhe beenden, einmal fragen genügt. */
   function wakeUp() {
     if (!rec.rest[actorId] || stopAsked || !running) return;
@@ -1575,6 +1605,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();
     if (hof || hasStory) combatFrame();                       // 7K: Licht, Aufwachen, Mut und Fallen im HUD
     if (cardAfter && running && !viewOpen()) showMorning(cardAfter);
+    storyNews();
+    if (frames % 10 === 0) halvesHint(poses);
     if (figureDue && running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId)) {
       sceneWait += dt;
       if (rec.scene.meta ? !sceneAhead() : sceneWait > SCENE_WAIT) openAvatar({ first: true });

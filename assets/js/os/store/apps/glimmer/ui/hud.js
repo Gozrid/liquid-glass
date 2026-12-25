@@ -51,6 +51,9 @@
 //                               selbst oder auf Klick, Tipp oder neu gedrückte Taste (die Taste wird verbraucht, eine gehaltene zählt nicht). In den ersten
 //                               SUMMARY_GUARD ms schließt nur der Knopf. Danach liegt der Fokus auf der Spielfläche · [data-glim-ui][data-view="summary"]
 //                               [data-glim-summary] data-day, data-earned, data-energy, data-weather, data-note. → close()
+//   showChapter(karte, { onWear(pieceId) })   Karte am Ende eines Kapitels (G7), karte aus chapterCard (ui/chapter-card.js). Im Stil der Morgenkarte, schließt
+//                               aber nie von selbst: Klick, Tipp oder eine neu gedrückte Taste. „Anziehen“ schließt sie und meldet das Andenken.
+//                               chapterOpen() → Kennung des Kapitels | null · closeChapter() · [data-glim-ui][data-view="chapter"] data-chapter
 //   setRest({ self, other })    self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
 //                               beendet. Nur other: kleiner Hinweis bei der Uhr, dass die andere schon liegt.
@@ -101,6 +104,7 @@
 // mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), onCraft?(), items? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
 //   inventory = { items: { [itemId]: anzahl }, bar?: [itemId | null × 9] } (9.7). Fehlt bar oder ist sie ungültig, gilt fullBar().
 //   Zeigt alle Gegenstände mit Menge, nach Art gruppiert (ITEM_GROUPS, Überschriften ab zwei Gruppen), und die neun Plätze.
+//   Ist Kleidung (item.wear.…, Gruppe „Kleidung“) gewählt, steht unten „Anziehen“ (data-act="wear"): meldet onWear(itemId) (G7).
 //   Ist ein Gericht ('food') gewählt, steht unten „Essen“ (data-act="use", data-item): meldet onUse(itemId) (11.8).
 //   Im Kopf steht mit onCraft „Von Hand herstellen“ (data-act="craft", auch Taste C): meldet onCraft(), das Inventar bleibt Sache der Sitzung.
 //   Ordnen: Gegenstand wählen, dann Platz (oder umgekehrt); zwei Plätze
@@ -362,13 +366,13 @@ export function thingDef(blocks, id, items = itemDef) {
   if (b) return { id, name: b.name, color: b.color, kind: 'block', type: 'block' };
   const item = typeof items === 'function' ? items(id) : null;
   if (!item) return null;
-  const out = { id, name: item.name || id, color: item.color, kind: 'item', type: item.kind || 'item' };
+  const out = { id, name: item.name || id, color: item.color, kind: 'item', type: id.startsWith('item.wear.') ? 'wear' : item.kind || 'item' };
   for (const k of ['sell', 'buy', 'energy']) if (Number.isFinite(item[k])) out[k] = item[k];
   return out;
 }
 /** Gruppen des Inventars in dieser Reihenfolge (Blöcke, dann die Arten aus ITEM_KINDS). */
 export const ITEM_GROUPS = Object.freeze([['block', 'Blöcke'], ['seed', 'Saat'], ['crop', 'Ernte'], ['product', 'Tierprodukte'], ['feed', 'Futter'],
-  ['animal', 'Tiere'], ['tool', 'Werkzeuge'], ['material', 'Material'], ['food', 'Gerichte']].map(([type, name]) => Object.freeze({ type, name })));
+  ['animal', 'Tiere'], ['tool', 'Werkzeuge'], ['material', 'Material'], ['food', 'Gerichte'], ['wear', 'Kleidung']].map(([type, name]) => Object.freeze({ type, name })));
 /** Kennungen nach Art gruppieren, Reihenfolge innerhalb einer Gruppe bleibt. Unbekanntes landet unter „Sonstiges“. */
 export function groupIds(ids, defOf) {
   const out = ITEM_GROUPS.map((g) => ({ type: g.type, name: g.name, ids: [] }));
@@ -1050,6 +1054,9 @@ style('glimmer-hud', `
 .glim-sum-energy .glim-hud-ico { color: #ffe08a; fill: currentColor; stroke: none; }
 .glim-sum-energy .glim-hud-meter { width: auto; flex: 1; height: 10px; border-radius: 5px; }
 .glim-sum-note { color: #ffe2a6; }
+.glim-sum-piece { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.glim-sum .glim-sum-piece button { background: rgba(255, 226, 166, .18); color: #ffe2a6; }
+.glim-sum .glim-sum-piece button:hover { background: rgba(255, 226, 166, .3); }
 .glim-sum button { align-self: flex-end; min-width: 44px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 14px; background: #f3c76b; color: #1b2a36;
   font: 700 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
 .glim-sum button:hover { background: #ffd98a; }
@@ -1158,6 +1165,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   let slots = [];
   let active = 0;
   let target = null;
+  let chapterCard = null;                          // offene Karte am Kapitelende: { el, id, release }
   let statusTimer = 0;
   let nameTimer = 0;
 
@@ -1343,6 +1351,40 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     s.release = panelKeys(box, (e) => { if (!e.repeat && !early()) closeSummary(); return true; });   // jede Taste wird verbraucht, eine neu gedrückte schließt
     s.timer = later(() => { if (summary === s) closeSummary(); }, SUMMARY_TIME);
     return closeSummary;
+  }
+  function closeChapter() {
+    if (!chapterCard) return;
+    const s = chapterCard;
+    chapterCard = null;
+    s.release();
+    const held = s.el.contains(document.activeElement);
+    s.el.remove();
+    if (held) root.querySelector('canvas')?.focus?.({ preventScroll: true });
+  }
+  function openChapter(c, { onWear = null } = {}) {
+    closeChapter();
+    const done = h('button', { type: 'button', dataset: { act: 'close' } }, 'Weiter');
+    const wear = (piece) => h('button', { type: 'button', dataset: { act: 'wear', item: piece.id }, onclick: () => { closeChapter(); onWear(piece.id); } }, 'Anziehen');
+    const card = h('div.glim-sum-card', { role: 'dialog', 'aria-modal': 'true', 'aria-label': c.title },
+      h('div.glim-sum-head', icon('sun'), h('div', h('h2', c.title))),
+      h('p', c.text),
+      c.gift ? h('section', { dataset: { part: 'gift' } }, h('h3', 'Eure Gabe'), h('p', c.gift.text), c.halves ? h('p', c.halves) : null) : null,
+      c.pieces.length ? h('section', { dataset: { part: 'piece' } }, h('h3', 'Andenken'),
+        ...c.pieces.map((p) => h('div.glim-sum-piece', h('p', `Neu im Kleiderschrank: ${p.name}.`), typeof onWear === 'function' ? wear(p) : null))) : null,
+      c.way ? h('p.glim-sum-note', c.way) : null,
+      done);
+    const box = h('div.glim-sum', { dataset: { glimUi: '', view: 'chapter', open: 'true', chapter: c.chapterId } }, card);
+    const openedAt = performance.now();
+    const early = () => performance.now() - openedAt < SUMMARY_GUARD;
+    box.addEventListener('click', (e) => { if (!e.target.closest('[data-act="wear"]') && (!early() || done.contains(e.target))) closeChapter(); });
+    el.append(box);
+    const release = panelKeys(box, (e) => {
+      if (e.key === 'Tab') return trapTab(card, e);
+      if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.dataset.act === 'wear') return false;      // der Knopf im Fokus
+      if (!e.repeat && !early()) closeChapter();
+      return true;
+    });
+    chapterCard = { el: box, id: c.chapterId, release };
   }
   function dropStep() {
     if (!step) return;
@@ -1603,6 +1645,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     },
     summaryOpen: () => !!summary,
     closeSummary,
+    showChapter(card, options) { if (!gone && card) openChapter(card, options); },
+    chapterOpen: () => chapterCard?.id ?? null,
+    closeChapter,
     // 7K · Mut und Fallen
     setCourage(c) {
       if (gone) return;
@@ -1673,6 +1718,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     },
     dispose() {
       if (gone) return;
+      closeChapter();
       closeSummary();
       gone = true;
       for (const t of timers) clearTimeout(t);
@@ -1688,7 +1734,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   };
 }
 
-export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, onCraft = null, items: lookup = itemDef } = {}) {
+export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, onWear = null, onCraft = null, items: lookup = itemDef } = {}) {
   const order = blocks?.index || {};
   const def = (id) => thingDef(blocks, id, lookup);
   const nameOf = (id) => def(id)?.name || id;
@@ -1704,6 +1750,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   const slots = h('div.glim-inv-bar', { role: 'group', 'aria-label': 'Leiste' });
   const clear = h('button', { type: 'button', dataset: { act: 'clear' }, disabled: true }, 'Platz leeren');
   const eat = h('button.eat', { type: 'button', hidden: true, dataset: { act: 'use', item: '' } });
+  const wear = h('button.eat', { type: 'button', hidden: true, dataset: { act: 'wear', item: '' } }, 'Anziehen');
   const box = h('div.glim-inv-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Inventar' },
     h('div.glim-inv-head', h('h2', 'Inventar'),
       typeof onCraft === 'function' ? h('button', { type: 'button', dataset: { act: 'craft' }, 'aria-keyshortcuts': 'C' }, 'Von Hand herstellen') : null, h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×')),
@@ -1712,7 +1759,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       list,
       h('h3', 'Leiste'),
       slots),
-    h('div.glim-inv-foot', eat, clear, h('button.main', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
+    h('div.glim-inv-foot', eat, wear, clear, h('button.main', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
   const el = h('div.glim-inv', { hidden: true, dataset: { glimUi: '', view: 'inventory', open: 'false', sel: '' } }, box);
   root.append(el);
 
@@ -1746,6 +1793,9 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     eat.hidden = !canEat;
     eat.dataset.item = canEat ? sel.id : '';
     eat.disabled = canEat && !((items[sel.id] | 0) > 0);
+    const canWear = typeof onWear === 'function' && food?.type === 'wear' && (items[sel.id] | 0) > 0;
+    wear.hidden = !canWear;
+    wear.dataset.item = canWear ? sel.id : '';
     patch(eat, canEat ? ['Essen', food.energy ? h('small', ` +${food.energy} Energie`) : null] : []);
     patch(slots, bar.map((id, i) => {
       const on = sel?.kind === 'slot' && sel.index === i;
@@ -1773,6 +1823,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     if (act === 'craft') { call(onCraft); return; }
     if (act === 'clear') { if (sel?.kind === 'slot') commit(clearBar(bar, sel.index)); return; }
     if (act === 'use') { if (!b.disabled && b.dataset.item && typeof onUse === 'function') call(onUse, b.dataset.item); return; }
+    if (act === 'wear') { call(onWear, b.dataset.item); return; }
     if (act === 'item') {
       const id = b.dataset.item;
       if (sel?.kind === 'slot') { commit(placeOnBar(bar, id, sel.index)); return; }

@@ -62,7 +62,7 @@ export default freeze({
     {
       id: 'frei',
       title: 'Licht über dem Torf',
-      text: { both: 'Das Moor liegt still. Die Wächterin bleibt bei den Lichtern. Pflanzt ihre Lichtsaat am Hof.' },
+      text: { both: 'Die Wächterin hat heimgefunden. Euer Stein gehört in die Krone des Leuchtbaums, hoch über den Wolken.' },
       when: null,
       next: null,
     },

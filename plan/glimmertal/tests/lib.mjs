@@ -133,6 +133,8 @@ const INIT = ({ scenes, hints }) => {
     if (scenes) localStorage.removeItem('glimmer.scenes'); else localStorage.setItem('glimmer.scenes', JSON.stringify('aus'));
     // Hinweise zur Bedienung und der Figuren-Editor beim ersten Betreten gehören dem Neuling: Nur Kontexte mit hints: true zeigen sie
     if (!hints) localStorage.setItem('glimmer.hilfe', JSON.stringify({ v: 1, off: true }));
+    // Die Karte am Kapitelende bleibt stehen, bis jemand sie schließt (Korrekturen G7). Prüfungen ohne Hinweise schließen sie wie eine Spielerin über „Weiter“
+    if (!hints) setInterval(() => document.querySelector('.win[data-app="glimmer"] [data-view="chapter"] [data-act="close"]')?.click(), 100);
   } catch { /* egal */ }
 };
 

@@ -2,6 +2,7 @@
 // Norden ist −Z, Osten +X. Vertrag: technik.md 9.10.
 //
 // compass(from, to) → „23 Blöcke Richtung Nordosten“, unter 3 Blöcken „Hier bei dir“, ohne Ort ''
+// windOf(from, to)  → 'Nordosten', unter 3 Blöcken und ohne Ort ''
 // turnOf(yaw, step) → Blickrichtung in Grad im Uhrzeigersinn ab Norden (0…359), gerundet auf step
 // lookOf(yaw)       → { turn, short, name }   turn auf TURN_STEP Grad gerundet · 'NO' · 'Nordosten'
 // wayTo(view, pos, actorId) → Zeile der Schrittanzeige: compass zur Marke des Schritts, ab WAY_NEAR Blöcken Nähe und ohne Marke ''.
@@ -24,7 +25,11 @@ export function compass(from, to) {
   if (!hasPos(from) || !hasPos(to)) return '';
   const n = Math.round(gap(from, to));
   if (n < 3) return 'Hier bei dir';
-  return `${n} Blöcke Richtung ${WINDS[sector(degrees(to[0] - from[0], to[2] - from[2]))]}`;
+  return `${n} Blöcke Richtung ${windOf(from, to)}`;
+}
+
+export function windOf(from, to) {
+  return hasPos(from) && hasPos(to) && Math.round(gap(from, to)) >= 3 ? WINDS[sector(degrees(to[0] - from[0], to[2] - from[2]))] : '';
 }
 
 export function turnOf(yaw, step = TURN_STEP) {

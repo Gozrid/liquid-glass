@@ -47,7 +47,7 @@ export default freeze({
     {
       id: 'frei',
       title: 'Das Dorf hat euch aufgenommen',
-      text: { both: 'Weidenhang ist euer Zuhause. Westlich vom Hof verstummen die Tiere. Dort wartet der Story-Stein am Altwald.' },
+      text: { both: 'Weidenhang ist euer Zuhause, und zwischen euch spannt sich ein Licht. Aber im Altwald ist es still geworden.' },
       when: null,
       next: null,
     },

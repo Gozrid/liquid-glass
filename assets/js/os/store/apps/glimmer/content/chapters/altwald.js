@@ -76,7 +76,7 @@ export default freeze({
     {
       id: 'frei',
       title: 'Vogelrufe über der Lichtung',
-      text: { both: 'Der Altwald erwacht. Die Lichtung bleibt für euch offen. Probiert den Formstab am Hof oder hier im Wald aus.' },
+      text: { both: 'Die Vögel sind zurück. Der Wächter sagt, die Wurzeln führen zum Baum. Eine verschwindet unter dem See.' },
       when: null,
       next: null,
     },

@@ -68,7 +68,7 @@ export default freeze({
     {
       id: 'frei',
       title: 'Die Glocke unter dem See',
-      text: { both: 'Das Dorf ruht wieder. Der Steg bleibt offen und die Wasserform kommt mit euch nach Hause.' },
+      text: { both: 'Das alte Dorf ruht wieder, und der See erinnert sich. Die Wurzel führt weiter, tief unter den Berg.' },
       when: null,
       next: null,
     },

@@ -73,7 +73,7 @@ export default freeze({
     {
       id: 'frei',
       title: 'Euer Weg zurück',
-      text: { both: 'Das Gatter bleibt offen. Nehmt Branniks Glimmererz mit und probiert den Steinruf unter freiem Himmel aus.' },
+      text: { both: 'Das Licht im Berg ist frei. Nur über dem Moor steht noch Nebel, und jemand ruft darin.' },
       when: null,
       next: null,
     },

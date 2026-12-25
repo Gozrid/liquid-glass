@@ -21,6 +21,8 @@ const hook = registerHooks({ resolve(specifier, context, next) {
 } });
 const hud = await load('ui/hud.js');
 const journal = await load('ui/journal.js');
+const card = await load('ui/chapter-card.js');
+const controls = await load('ui/controls.js');
 hook.deregister();
 const { createSimulation, baseRules, formRules, giftRules, REASONS } = await load('sim/actions.js');
 const { farmRules } = await load('sim/farm.js');
@@ -28,7 +30,8 @@ const { craftRules } = await load('sim/crafting.js');
 const { villageRules, playerNames } = await load('sim/village.js');
 const { eyeOf } = await load('sim/movement.js');
 const { hintOf } = await load('hof.js');
-const { wayTo } = await load('ui/compass.js');
+const { compass, wayTo } = await load('ui/compass.js');
+const { PEOPLE, SIDE_END, sideStoryOf } = await load('content/people/index.js');
 const { STORY_CHAPTERS, WORLD } = await load('content/catalog.js');
 const { BODY, moveBody, raycast } = await load('world/collision.js');
 
@@ -335,4 +338,62 @@ test('G24: Korb und Brücke nennen, wer im Weg steht, vor der Zustimmung und bei
     assert.ok(solid(gap), 'das Flicken gelingt');
   }
   assert.equal(hud.storyReason('blocked_by_actor', { kind: 'story.agree', payload: { purpose: 'relocate' }, step: { then: [] } }), null);
+});
+
+// ---------- G7 · Karte am Ende jedes Kapitels ----------
+test('G7: Jedes Kapitelende löst genau eine Karte mit Text aus, jeder andere Schritt keine', () => {
+  const seen = [];
+  const order = MAIN.flatMap((id) => STORY_CHAPTERS[id].steps.filter((s) => s.next !== null).map((s) => [id, s]));
+  let last = open(playedWorld(null, null), { scenes: [] }).sim.readState().records.story;
+  for (const [id, step] of order) {
+    const now = playedWorld(id, step.id).records.story;
+    const ends = card.chapterEnds(last, now, STORY_CHAPTERS);
+    assert.deepEqual(ends, step.next === 'frei' ? [id] : [], `${id}/${step.id}`);
+    seen.push(...ends);
+    last = now;
+  }
+  // Folgejahr: Die zwölfte Nebengeschichte schließt es ab, über die echte Regel des Kapitels
+  const w = world('finale', 'abspann');
+  const people = PEOPLE.map((p) => p.id).filter(sideStoryOf);
+  assert.equal(people.length, 12);
+  for (const [i, id] of people.entries()) {
+    const before = w.state().records.story;
+    w.put({ records: [{ collection: 'sideStory', id, value: { step: SIDE_END, done: [], reward: { itemId: 'item.cloth', count: 1, by: w.ids[0], day: 3 } } }] });
+    const ends = card.chapterEnds(before, w.state().records.story, STORY_CHAPTERS);
+    assert.deepEqual(ends, i === 11 ? ['folgejahr'] : [], `${i + 1}. Geschichte: ${JSON.stringify(w.state().records.story.folgejahr)}`);
+    seen.push(...ends);
+  }
+  assert.deepEqual(seen, [...MAIN, 'folgejahr']);
+  assert.deepEqual(card.chapterEnds({}, last, STORY_CHAPTERS), [], 'beim Laden keine Karte');
+});
+
+test('G7: Karte nennt Kapitel, Abschluss, Gabe mit Bedienung, Andenken und Wegweiser', () => {
+  const w = open(playedWorld(null, null), { scenes: [] });
+  const of = (id, touch = false) => card.chapterCard(id, { chapters: STORY_CHAPTERS, touch, anchor: w.anchor });
+  const prolog = of('prolog');
+  assert.equal(prolog.title, `${STORY_CHAPTERS.prolog.name} · geschafft`);
+  assert.equal(prolog.text, 'Weidenhang ist euer Zuhause, und zwischen euch spannt sich ein Licht. Aber im Altwald ist es still geworden.');
+  assert.equal(prolog.gift.text, 'Ihr habt den Glimmerfaden. Taste T spannt ihn auf die Stelle, die du ansiehst.');
+  assert.equal(of('prolog', true).gift.text, 'Ihr habt den Glimmerfaden. Fläche „Faden“ spannt ihn auf die Stelle, die du ansiehst.');
+  assert.equal(prolog.halves, 'Kommt euch nahe, dann leuchten eure Hälften.');
+  const pieces = Object.fromEntries([...MAIN, 'folgejahr'].map((id) => [id, of(id).pieces.map((p) => p.name).join()]));
+  assert.deepEqual(pieces, { prolog: 'Fliegerbrille', altwald: 'Blattkranz', spiegelsee: 'Muschelkette', kammgebirge: 'Grubenlampe', daemmermoor: 'Moorlicht', finale: 'Glimmerumhang', folgejahr: 'Festtracht' });
+  // Die Richtung stimmt mit der Karte überein
+  const door = w.anchor('weidenhang', 'door');
+  for (const [id, next, name] of [['prolog', 'altwald', 'Der Altwald'], ['altwald', 'spiegelsee', 'Der Spiegelsee'], ['spiegelsee', 'kammgebirge', 'Das Kammgebirge'],
+    ['kammgebirge', 'daemmermoor', 'Das Dämmermoor'], ['daemmermoor', 'himmelsinseln', 'Die Ballonwiese']]) {
+    const wind = compass(door, w.anchor(next, 'story-stein')).split('Richtung ')[1];
+    assert.equal(of(id).way, `Weiter geht es am Story-Stein. ${name} liegt ${wind ? `vom Hof aus im ${wind}` : 'gleich am Hof'}.`);
+    if (id !== 'prolog') assert.equal(of(id).halves, '');
+  }
+  assert.match(of('finale').way, /^Weiter geht es auf dem Marktplatz\. Lindhain liegt vom Hof aus im /);
+  const end = of('folgejahr');
+  assert.deepEqual([end.gift, end.way], [null, '']);
+  for (const id of ['thread', 'formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']) for (const touch of [false, true]) assert.match(controls.giftText(id, touch), /^Ihr [^{}]+\.$/);
+});
+
+test('G7: Kleidung steht im Inventar unter einer eigenen Überschrift', () => {
+  const { blocks } = open(playedWorld(null, null), { scenes: [] });
+  const groups = hud.groupIds(['block.plank', 'item.cloth', 'item.wear.strohhut'], (id) => hud.thingDef(blocks, id));
+  assert.deepEqual(groups.map((g) => [g.name, g.ids]), [['Blöcke', ['block.plank']], ['Material', ['item.cloth']], ['Kleidung', ['item.wear.strohhut']]]);
 });

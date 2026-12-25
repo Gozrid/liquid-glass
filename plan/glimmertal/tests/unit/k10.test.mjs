@@ -128,7 +128,7 @@ test('B4 · schon Getanes wird übersprungen, ohne Tagebuch entfällt sein Hinwe
   const b = teach();
   b.run(1); b.t.stop();
   assert.equal(b.log.shown, null);
-  b.t.news('thread');
+  b.t.news('ghost');
   assert.equal(b.run(5), null);
   assert.equal(teach({ saved: b.log.saved }).run(5), null);
 });
@@ -136,20 +136,19 @@ test('B4 · schon Getanes wird übersprungen, ohne Tagebuch entfällt sein Hinwe
 test('B4 · Neues kommt einmal je Gerät, 12 Sekunden, vor der Reihe und mit dem Namen der anderen', () => {
   const { t, log, run } = teach();
   run(1);
-  t.news('ghost', 'Mira'); t.news('ghost', 'Mira'); t.news('thread');
+  t.news('ghost', 'Mira'); t.news('ghost', 'Mira');
   assert.equal(run(5, { visible: false }), null, 'wartet verdeckt');
   assert.equal(run(1), 'ghost');
   assert.equal(log.shown.text, 'Mira schlägt dir etwas zum Bauen vor. **R** nimmt es an.');
   assert.equal(run(10.5), 'ghost');
-  assert.equal(run(1), 'thread');
-  assert.equal(run(12), 'laufen');
-  assert.deepEqual(log.saved.seen, ['ghost', 'thread']);
-  t.news('thread');
+  assert.equal(run(1), 'laufen');
+  assert.deepEqual(log.saved.seen, ['ghost']);
+  t.news('ghost', 'Mira');
   assert.equal(run(1), 'laufen');
 });
 
 test('B4 · ein fremder oder kaputter Stand im Speicher stört nicht', () => {
-  for (const saved of [null, 3, 'x', { step: -4 }, { step: 1.5, seen: 'nein' }, { seen: ['quatsch'] }]) {
+  for (const saved of [null, 3, 'x', { step: -4 }, { step: 1.5, seen: 'nein' }, { seen: ['quatsch'] }, { seen: ['thread', 'gift'] }]) {
     const { t, run } = teach({ saved });
     assert.equal(run(0.1), 'laufen');
     assert.deepEqual(t.state().seen, []);

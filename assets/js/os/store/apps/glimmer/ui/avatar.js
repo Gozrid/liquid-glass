@@ -9,6 +9,7 @@
 //   „Speichern“ auf und zeigt den Grund unter dem Feld (.glim-av-name-note). Gesperrte Wahlknöpfe tragen data-lock="locked"
 //   und aria-disabled="true" und lassen sich nicht wählen; ein Tipp darauf zeigt in .glim-av-hint, woher das Stück kommt.
 //   Jede Gruppe mit gesperrten Stücken listet sie mit Herkunft ([data-locks]). Stücke im Gepäck tragen data-lock="carried".
+//   piece    (G7) Kennung eines Stücks aus WARDROBE, das schon ausgewählt sein soll („Anziehen“). „Speichern“ übernimmt es.
 //   first    (B10) erstes Betreten einer Welt: eigener Satz unter der Vorschau, Fokus im Namensfeld, „Später“ statt „Abbrechen“
 //   slot     Platz der Figur (1 oder 2), für Vorgabe und Vorschau
 //   figure   (canvas, { look, slot }) → { setLook(look), dispose }   Vorschau aus render/figure.js (mountFigure). Fehlt es oder
@@ -42,7 +43,7 @@
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
-import { LOOKS, LOOK_FIELDS, NAME_MAX, defaultLook, validateLook, sameLook, cleanName, lockKey, openKeys, pieceOf, wardrobeState } from '../content/looks.js';
+import { LOOKS, LOOK_FIELDS, NAME_MAX, defaultLook, validateLook, sameLook, cleanName, lockKey, openKeys, pieceOf, wardrobeState, WARDROBE } from '../content/looks.js';
 import { GESTURES } from '../content/gestures.js';
 import { controlSvg } from './pixels.js';
 import { panelKeys, touchOn, trapTab } from './hud.js';
@@ -231,7 +232,7 @@ style('glimmer-avatar', `
 @media (hover: none), (pointer: coarse) { .glim-wheel-ring button i { display: none; } }
 `);
 
-export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave = () => {}, onCancel = () => {}, records = null, inventory = null, first = false } = {}) {
+export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave = () => {}, onCancel = () => {}, records = null, inventory = null, first = false, piece = null } = {}) {
   let cur;
   try { cur = validateLook(look); } catch { cur = defaultLook(slot); }
   const start = { ...cur };
@@ -379,6 +380,8 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
   root.append(el);
   readName();
   paint(false);
+  const chosen = WARDROBE.find((p) => p.id === piece)?.unlocks[0].split('.');       // 'extra.strohhut' oder 'topColor.15'
+  if (chosen) set(...chosen);
 
   function finish(saved) {
     if (gone) return;
@@ -416,7 +419,8 @@ export function mountAvatar(root, { look = null, slot = 1, figure = null, onSave
     return true;
   }
   const release = panelKeys(el, onKey);
-  (first ? nameInput : el.querySelector('[role="radio"][aria-checked="true"]'))?.focus({ preventScroll: true });
+  const at = chosen && el.querySelector(`[data-field="${chosen[0]}"] [data-value="${chosen[1]}"]`);
+  (first ? nameInput : at ?? el.querySelector('[role="radio"][aria-checked="true"]'))?.focus({ preventScroll: !at });
 
   function dispose() {
     if (gone) return;
