@@ -1149,7 +1149,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
   // ---------- Eingabe ----------
   offInput = attachInput(el, {
-    onMove(m) { if (player.busy() || blocked()) return; axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; },
+    onMove(m) { if (player.busy() || blocked()) return; axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; if (m.jump && !viewOpen()) teacher.did('springen'); },
     onLook(d) { if (active() && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
     onAction(name, detail) {
       wake();
@@ -1533,7 +1533,6 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (free) {
       if (dt > 0 && (axes.right || axes.forward || lastLook !== look.yaw)) teacher.me(me.pos, look.yaw);
       lastLook = look.yaw;
-      if (axes.jump) teacher.did('springen');
     }
     teacher.frame(dt, { visible: free && !figureDue, touch: touchOn(el) });
     const mine = threads.some((t) => t.id === actorId);
