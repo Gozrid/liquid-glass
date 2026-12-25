@@ -1,0 +1,135 @@
+{
+  "adresse": "http://127.0.0.1:8117",
+  "arbeitskopie": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k17",
+  "bildrate": [
+    {
+      "step": 300,
+      "n": 10,
+      "ticks": 50,
+      "weg": 10.75
+    },
+    {
+      "step": 900,
+      "n": 5,
+      "ticks": 25,
+      "weg": 5.37
+    },
+    {
+      "step": 5000,
+      "n": 3,
+      "ticks": 0,
+      "weg": 0
+    },
+    {
+      "step": 16,
+      "n": 60,
+      "ticks": 19,
+      "weg": 4.08
+    }
+  ],
+  "bildrateSekunden": 6,
+  "verzug": {
+    "gastgeberin": {
+      "los": 30,
+      "losMax": 49,
+      "nach": 0,
+      "nachMax": 0,
+      "rest": 0,
+      "restMax": 0
+    },
+    "gast": {
+      "los": 35,
+      "losMax": 49,
+      "nach": 21,
+      "nachMax": 47,
+      "rest": 0,
+      "restMax": 0
+    },
+    "gastMit100msLaufzeit": {
+      "los": 21,
+      "losMax": 50,
+      "nach": 1214,
+      "nachMax": 1420,
+      "rest": 0.041,
+      "restMax": 0.214
+    }
+  },
+  "verzugSekunden": 75,
+  "leitung": [
+    {
+      "laufzeit": "0+0 ms",
+      "verlust": 0,
+      "bilder": 556,
+      "spruenge": [],
+      "neustarts": 0,
+      "abweichung": 0
+    },
+    {
+      "laufzeit": "30+20 ms",
+      "verlust": 0.01,
+      "bilder": 554,
+      "spruenge": [],
+      "neustarts": 0,
+      "abweichung": 0
+    },
+    {
+      "laufzeit": "70+40 ms",
+      "verlust": 0.03,
+      "bilder": 554,
+      "spruenge": [],
+      "neustarts": 0,
+      "abweichung": 0
+    }
+  ],
+  "leitungSekunden": 53,
+  "treppe": {
+    "hoehen": [
+      20,
+      13,
+      20
+    ],
+    "spruenge": []
+  },
+  "treppeSekunden": 19,
+  "bettSekunden": 7,
+  "szeneSekunden": 13,
+  "bewohner": {
+    "A": {
+      "frames": 240,
+      "moved": 239,
+      "same": 0,
+      "ticks": 80
+    },
+    "B": {
+      "frames": 241,
+      "moved": 240,
+      "same": 0,
+      "ticks": 81
+    }
+  },
+  "bewohnerSekunden": 13,
+  "treppenbild": {
+    "drawn": false,
+    "eye": [
+      20.95,
+      18.36717015048801,
+      42.294040391903145
+    ],
+    "other": [
+      21.5,
+      18,
+      42.5
+    ],
+    "cam": {
+      "mode": "shoulder",
+      "auto": false
+    }
+  },
+  "huette": [
+    "shoulder",
+    "first",
+    "shoulder"
+  ],
+  "kameraSekunden": 22,
+  "gefallenSekunden": 44
+}
