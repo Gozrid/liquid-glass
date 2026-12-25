@@ -182,6 +182,7 @@ try {
         /Guten Morgen!/.test(sum.text) && /Tag 15 · 1\. Sommer, Jahr 1/.test(sum.text) && /Heute: Sonnig/.test(sum.text) && J(sold) === J(['item.crop.carrot:5:5 × Möhre', 'item.egg:2:2 × Ei'])
         && /84 Münzen verdient/.test(sum.text) && /90 von 100/.test(sum.text) && sum.text.includes('Spät ins Bett gegangen'), sum.text);
       await shot(page, 'a-morgen.jpg');
+      await sleep(650);                    // in den ersten 600 ms schließt nur der Knopf (Korrekturen B7)
       await page.click('[data-glim-summary] .glim-sum-card h2');
       await sleep(150);
       let ev = await take(page);
@@ -189,6 +190,14 @@ try {
       await page.evaluate((m) => glim.hud.showSummary({ ...m, sold: [], earned: 0, note: 'Heute ist Markttag.', energy: 60 }), SUMMARY);
       sum = await shown(page, '[data-glim-summary]');
       t.check('A Morgen ohne Verkauf: „Gestern lag nichts in der Kiste.“, eigener Hinweis, Energie als Zahl', /Gestern lag nichts in der Kiste\./.test(sum.text) && !/verdient/.test(sum.text) && /Heute ist Markttag\./.test(sum.text) && /60 von 100/.test(sum.text), sum.text);
+      const early = await page.evaluate((m) => {
+        glim.hud.showSummary(m);
+        const w = (repeat) => document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', key: 'w', bubbles: true, cancelable: true, repeat }));
+        document.querySelector('[data-glim-summary] h2').click(); w(false);
+        const first = glim.hud.summaryOpen();
+        return new Promise((r) => setTimeout(() => { w(true); r([first, glim.hud.summaryOpen()]); }, 700));
+      }, SUMMARY);
+      t.check('A in den ersten 600 ms schließen Klick und Taste die Karte nicht, eine gehaltene Taste nie', J(early) === '[true,true]', J(early));
       await page.keyboard.down('KeyW');
       await page.keyboard.up('KeyW');
       await sleep(100);

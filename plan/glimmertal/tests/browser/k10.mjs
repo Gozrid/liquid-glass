@@ -34,10 +34,12 @@ const textOf = (p, sel) => q(p, sel, (e) => e?.innerText ?? '');
 
 /** Zwei Geräte im Startmenü. Ein Gerät = { width, height, hasTouch }. */
 async function menus({ a = {}, b = {}, hints = false, scenes = false } = {}) {
-  const A = await openContext(browser, { width: 1280, height: 800, tag: 'A: ', hints, scenes, ...a });
-  const B = await openContext(browser, { width: 1180, height: 820, hasTouch: true, tag: 'B: ', hints, scenes, ...b });
+  const A = await openContext(browser, { width: 1280, height: 800, tag: 'A: ', hints, scenes, hasTouch: !!a.hasTouch });
+  const B = await openContext(browser, { width: 1180, height: 820, hasTouch: true, tag: 'B: ', hints, scenes });
   await Promise.all([devApp(A.page), devApp(B.page)]);
-  for (const p of [A, B]) { p.page.setDefaultTimeout(15000); await stateIs(p, 'menu'); }
+  for (const p of [A, B]) { p.page.setDefaultTimeout(15000); await stateIs(p, 'menu'); await p.page.evaluate((w) => document.querySelector(`${w} button.wc.max`).click(), WIN); await sleep(400); }
+  // Geöffnet wird in Computergröße, das volle Fenster folgt dann der Bildgröße (wie szene-hilfen.mjs)
+  for (const [p, size] of [[A, a], [B, b]]) if (size.width) { await p.page.setViewportSize({ width: size.width, height: size.height }); await sleep(400); }
   return [A, B];
 }
 async function together(A, B, world = null) {
