@@ -138,8 +138,11 @@ try {
   t.check('B: Lobby wartet auf die Gastgeberin, Zustand im Klartext', /Wartet auf die Gastgeberin/.test(sb.statusText), sb.statusText);
   t.check('B: Restzeit steht unter dem Antwortcode', (await leftOf(B)) === 'Gilt noch 14 Minuten.', await leftOf(B));
   await shot(B, '2-gast-antwort.png');
-  await pasteIn(A, ansB);
+  await A.page.evaluate((c) => navigator.clipboard.writeText(c), ansB);
+  await A.page.evaluate((sel) => { const b = document.querySelector(sel); b.click(); b.click(); }, btn('paste'));      // ungeduldig: zweimal „Einfügen“
   await lobbyIs(A, ['open']);
+  await A.page.waitForTimeout(100);
+  t.check('zweimal eingefügt: Der zweite Versuch wird still übergangen', (await alertShown(A)).visible === false && (await st(A)).error == null, (await alertShown(A)).text);
   await lobbyIs(B, ['open']);
   let [a1, b1] = await bothReady(A, B);
   t.check('beide Lobbys zeigen „Verbunden.“', a1.statusText === 'Verbunden.' && b1.statusText === 'Verbunden.');
@@ -196,7 +199,7 @@ try {
   await exchange(B, A2, 'nach Abbruch');
 
   // ---------- 4 · falsche, fremde und vertauschte Codes ----------
-  const C = await player('C', { role: 'host', checkpoint: world, actorId: 'a' });
+  const C = await player('C', { role: 'host', checkpoint: world, actorId: 'a', timeouts: { lost: 3000 } });      // kurze Nachfrist für Teil 8
   const D = await player('D', { role: 'guest' });
   const invC = await readCode(C, 'invite');
   const cases = [
@@ -312,6 +315,10 @@ try {
   await L.page.waitForTimeout(500);                        // die Gegenstelle gibt ihre Verbindung erst nach 250 ms ganz frei
   await enter(K, 'answer', ansL, 'connect');
   await lobbyIs(K, ['connecting']);
+  // Im langen Aufbau noch einmal „Einfügen“: derselbe Code ändert nichts, eine andere Antwort bekommt ihren Grund (Korrektur N4)
+  await pasteIn(K, ansL);
+  await K.page.waitForTimeout(300);
+  t.check('Aufbau: derselbe Code noch einmal bleibt ohne Meldung', (await alertShown(K)).visible === false && (await st(K)).lobby === 'connecting', (await alertShown(K)).text);
   t.check('Aufbau: zuerst „Verbindet …“, keine Restzeit mehr', (await st(K)).statusText === 'Verbindet …' && (await leftOf(K)) === null);
   const tSlow = Date.now();
   const slow = await until(K, () => /^Das dauert länger als sonst\. Lasst Glimmertal auf beiden Geräten offen und sichtbar\.$/.test(window.lab.status().statusText), 19000).then(() => true, () => false);
