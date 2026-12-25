@@ -474,7 +474,13 @@ async function veraltet(A, t, dir, id, askedPanel) {
   await A.page.click(`${row} [data-act="remove-yes"]`);                       // zweiter Klick eines Doppelklicks
   await sleep(300);
   t.check('ändert er sich, solange sie offen ist, löscht „Löschen“ nichts und die Frage kommt mit dem neuen Text wieder', calm && again && (await question()).file && (await revOf()) === r2 && r2 > r1, `${j(await question())}, Platte ${await revOf()}, erwartet ${r2}`);
-  t.check('… und sagt, warum', /in einem anderen Fenster geändert/.test(await noteText(A)), await noteText(A));
+  const why = await A.page.evaluate((r) => {
+    const e = document.querySelector(r);
+    const box = e.closest('.glim-start-menu').getBoundingClientRect();
+    const seen = [...e.querySelectorAll('b, small, button')].every((x) => { const b = x.getBoundingClientRect(); return b.top >= box.top - 1 && b.bottom <= box.bottom + 1; });
+    return { text: e.querySelector('[data-field="renewed"]')?.textContent ?? '', seen };
+  }, row);
+  t.check('… sagt, warum, und steht ganz im Blick', /in einem anderen Fenster geändert/.test(why.text) && why.seen, j(why));
   await shot(A, dir, '10-loeschfrage-neuer-stand');
   await A.page.click(`${row} [data-act="remove-no"]`);
 

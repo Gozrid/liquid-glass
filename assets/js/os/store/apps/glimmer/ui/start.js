@@ -14,7 +14,7 @@
 //                              unter dem Namen, sofern sie nicht 14 ist.
 //     onAsk(worldId) → Promise vor der Löschfrage: Die Sitzung liest die Liste frisch (setWorlds), erst danach erscheint die Frage.
 //     onRemove(worldId, seen)  nach Rückfrage, seen = das Feld des Eintrags, aus dem die Frage entstand. Sie sagt, ob es die einzige Kopie ist, und bietet dann erst die Datei an (S12) · onExport(worldId) · onImport(text, dateiname, File.lastModified)
-//     dispose.ask(worldId)     Löschfrage noch einmal stellen, weil sich der Stand geändert hat. „Löschen“ gilt erst nach AGAIN_MS
+//     dispose.ask(worldId)     Löschfrage noch einmal stellen, weil sich der Stand geändert hat. Sie nennt den Grund und rollt in den Blick, „Löschen“ gilt erst nach AGAIN_MS
 //     fullscreen = { label, run }   Knopf „Vollbild“ unter der Liste, ohne Angabe fehlt er
 //     onLater()                „Später“ im Hinweis auf den Home-Bildschirm (S2)
 //   dispose.setKeep(platform)  Hinweis „Eure Welten können verloren gehen.“ über der Weltliste: 'ios' | 'safari' | null (aus)
@@ -136,6 +136,7 @@ export function mountStart(root, {
   const library = worlds !== undefined;                      // mit Weltliste: „Welt öffnen“ legt eine neue an
   let gone = false;
   let asking = null;                                         // Welt-ID, für die gerade die Löschfrage offen ist
+  let renewed = false;                                       // sie steht zum zweiten Mal da, weil sich der Stand geändert hat
   let settled = 0;                                           // ab dann nimmt sie „Löschen“ an (performance.now)
   const run = (fn, ...args) => { if (!gone && typeof fn === 'function') fn(...args); };
 
@@ -206,7 +207,8 @@ export function mountStart(root, {
   function row(w) {
     if (asking === w.worldId) {
       return h('div.glim-world', { dataset: { world: w.worldId } },
-        h('div.glim-world-text', h('b', `„${w.name}“ löschen?`), h('small', lossText(w))),
+        h('div.glim-world-text', h('b', `„${w.name}“ löschen?`), h('small', lossText(w)),
+          renewed ? h('small', { dataset: { field: 'renewed' } }, 'Diese Welt hat sich inzwischen in einem anderen Fenster geändert. Das ist der neue Stand.') : null),
         onExport && !w.shared ? h('button', { type: 'button', dataset: { act: 'remove-first-export' }, onclick: () => run(onExport, w.worldId) }, 'Erst als Datei sichern') : null,
         h('button.danger', { type: 'button', dataset: { act: 'remove-yes' }, onclick: () => { if (performance.now() < settled) return; asking = null; run(onRemove, w.worldId, w.seen); } }, 'Löschen'),
         h('button', { type: 'button', dataset: { act: 'remove-no' }, onclick: () => { asking = null; paint(); } }, 'Behalten'));
@@ -226,11 +228,13 @@ export function mountStart(root, {
     if (onAsk) await onAsk(worldId);
     ask(worldId);
   }
-  function ask(worldId, wait = 0) {
+  function ask(worldId, again = false) {
     if (gone || !current?.some((w) => w.worldId === worldId)) return;
     asking = worldId;
-    settled = performance.now() + wait;
+    renewed = again;
+    settled = again ? performance.now() + AGAIN_MS : 0;
     paint();
+    if (again) rows.querySelector('[data-field="renewed"]').closest('.glim-world').scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   function paint() {
     if (!library) return;
@@ -302,7 +306,7 @@ export function mountStart(root, {
     el.remove();
   }
   dispose.setWorlds = (next) => { if (gone) return; current = next; if (asking && !next?.some((w) => w.worldId === asking)) asking = null; paint(); };
-  dispose.ask = (worldId) => ask(worldId, AGAIN_MS);
+  dispose.ask = (worldId) => ask(worldId, true);
   dispose.setKeep = (platform) => { if (!gone) setKeep(platform); };
   dispose.notice = (text, kind) => { if (!gone) setNote(text, kind); };
   return dispose;

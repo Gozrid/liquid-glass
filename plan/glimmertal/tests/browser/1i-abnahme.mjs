@@ -748,6 +748,7 @@ try {
   await menuReady(C);
   const dbBefore = await dbInfo(C, W.worldId);
   await C.page.click(`${rowSel(W.worldId)} [data-act="remove-world"]`);
+  await C.page.waitForSelector(`${rowSel(W.worldId)} [data-act="remove-yes"]`, { timeout: 8000 });      // die Frage liest die Liste erst frisch (S12)
   const askText = await C.page.textContent(rowSel(W.worldId));
   await C.page.click(`${rowSel(W.worldId)} [data-act="remove-yes"]`);
   await C.page.waitForFunction((s) => !document.querySelector(s), rowSel(W.worldId), { timeout: 8000 }).catch(() => {});

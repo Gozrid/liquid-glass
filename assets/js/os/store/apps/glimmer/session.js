@@ -534,8 +534,8 @@ export function createSession({ win, root, args = {} }) {
     } catch (err) {
       if (err?.code === 'changed') {
         if (!await readWorlds(t) || !menu) return;
+        say(t, '');
         menu.ask(worldId);
-        say(t, 'Diese Welt hat sich inzwischen in einem anderen Fenster geändert. Die Frage nennt jetzt den neuen Stand.');
         return;
       }
       say(t, storeText(err, 'Die Welt ließ sich nicht löschen.'), 'error');
