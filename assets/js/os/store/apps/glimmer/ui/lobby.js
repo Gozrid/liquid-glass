@@ -71,7 +71,7 @@ style('glimmer-lobby', `
 .glim-choice-card h3 { margin: 0; font-size: 16px; font-weight: 700; }
 .glim-choice-card p { margin: 0; font-size: 14px; line-height: 1.4; color: rgba(246, 241, 228, .8); }
 .glim-choice-detail { display: grid; gap: 3px; }
-.glim-choice-detail p:first-child { font-size: 15px; font-weight: 600; color: #f6f1e4; }
+.glim-choice-detail p:first-child { text-wrap: balance; font-size: 15px; font-weight: 600; color: #f6f1e4; }
 .glim-choice-card .glim-choice-more { font-weight: 600; color: #bdd9ad; }
 .glim-choice-card .glim-choice-who { min-height: 20px; font-size: 13.5px; font-weight: 600; color: #ffe2a6; }
 .glim-choice-card button { margin-top: auto; }
