@@ -1,0 +1,30 @@
+2026-12-25T07:00:08.251Z · Node v26.15.1
+
+     Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k08 GLIMMER_URL=http://127.0.0.1:8108 node plan/glimmertal/tests/browser/1i-dauerhaft.mjs
+     == iPad, der Browser sagt Nein
+OK   ohne Welten: kein Hinweis, die leere Liste nennt den Weg zurück
+OK   das Öffnen allein bittet um nichts
+OK   „Anlegen“ bittet einmal um dauerhaften Speicher — 1-mal
+OK   bei Nein steht der Hinweis über der Weltliste — "Eure Welten können verloren gehen. Safari löscht Daten von Seiten, die du länger als eine Woche nicht besuchst. Als App auf dem Home-Bildschirm bleiben eure Welten erhalten."
+OK   „So geht’s“ nennt die fünf Schritte — {"title":"Glimmertal auf den Home-Bildschirm","intro":"Die App hat einen eigenen Speicher und beginnt ohne Welten. Nimm sie deshalb mit:","steps":["Tippe hier in der Weltliste bei jeder Welt auf „Datei“.","Tippe in Safari auf das Teilen-Symbol und wähle „Zum Home-Bildschirm“.","Öffne fableOS vom Home-Bildschirm und lade Glimmertal im App Store.","Wähle „Welt aus Datei laden“. Oder tritt deiner Mitspielerin bei, dann kommt die gemeinsame Welt von selbst.","Spiele ab jetzt nur noch dort. Der Safari-Tab bekommt neue Fortschritte nicht mit."]}
+OK   „Datei“ geht, während die Schritte offen bleiben
+OK   auch auf schmaler Fläche ohne waagerechtes Rollen, Knöpfe mindestens 44 Pixel hoch — {"wide":true,"small":true}
+OK   weitere Welten, Beitreten und Laden bitten in derselben Sitzung nicht noch einmal — 1-mal
+OK   „Später“ blendet den Hinweis aus
+OK   … auch beim nächsten Startmenü
+OK   kurz vor Ablauf von sieben Tagen bleibt er aus
+OK   nach sieben Tagen steht er wieder da
+     == iPad, der Browser sagt Ja
+OK   „Welt aus Datei laden“ bittet einmal, bei Ja steht kein Hinweis
+OK   ist der Speicher schon dauerhaft, wird nicht gefragt
+     == installierte App auf dem iPad
+OK   in der installierten App steht kein Hinweis, auch bei Nein
+     == Safari auf dem Mac
+OK   „Beitreten“ bittet einmal, ohne Welten steht kein Hinweis
+OK   auf dem Mac heißt es „Als App im Dock“ — "Eure Welten können verloren gehen. Safari löscht Daten von Seiten, die du länger als eine Woche nicht besuchst. Als App im Dock bleiben eure Welten erhalten."
+     == andere Browser, fehlende und fehlerhafte Schnittstelle
+OK   Chrome: gefragt wird, einen Hinweis gibt es nicht
+OK   navigator.storage fehlt: zählt als Nein, die Welt entsteht trotzdem
+OK   navigator.storage wirft: zählt als Nein, die Welt entsteht trotzdem
+Konsole: nichts Unerwartetes
+== 20 bestanden, 0 fehlgeschlagen
