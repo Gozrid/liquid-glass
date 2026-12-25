@@ -152,8 +152,9 @@ await section('verzug', async () => {
   const far = await measure(B);
   metrics.verzug = { gastgeberin: host, gast: near, gastMit100msLaufzeit: far };
   t.check('Gast: Losgehen nach höchstens 60 ms (Median aus 15)', near.los <= 60, J(metrics.verzug));
-  t.check('Gast: Nachlauf wie bei der Gastgeberin, höchstens einen Schritt mehr', near.nach <= host.nach + 50, J({ host: host.nach, gast: near.nach }));
-  t.check('mit 80 bis 120 ms Umlaufzeit genauso schnell', far.los <= 60 && far.nach <= host.nach + 50, J(far));
+  t.check('Gast: Nachlauf unter 30 ms (Median), danach steht sie', near.nach < 30 && near.restMax < 0.02, J(near));
+  t.check('mit 80 bis 120 ms Umlaufzeit geht sie genauso schnell los', far.los <= 60, J(far));
+  t.check('und gleitet nach dem Anhalten im Median höchstens 0,1 Blöcke nach', far.rest <= 0.1 && far.restMax <= 0.35, J(far));
   await end(A, B);
 });
 
@@ -251,7 +252,7 @@ await section('treppe', async () => {
   await end(A, B);
 });
 await section('bett', async () => {
-  const bed = [-4, 20, -9];
+  const bed = [-5, 20, -9];
   const [A, B] = await pair(worldWith({ hour: 19, at: [[FIELD.x + 2.5, 20, FIELD.z + 1.5], [-2.5, 20, -7.5]] }));
   await line(B, 40, 20);
   await dbg(B, (d, bed) => { d.move(0, 0); d.request('rest.start', { pos: bed }); }, bed);
@@ -304,19 +305,17 @@ await section('szene', async () => {
 
 // ---------- D6 · Bewohner gehen weich ----------
 await section('bewohner', async () => {
-  // Eine Uhrzeit suchen, zu der in der nächsten Minute jemand durchgehend geht
-  const base = playedWorld('prolog', 'bruchlandung'), { village } = open(base), { tickAt } = await import(mod('glimmer/sim/clock.js'));
-  let best = { n: 0 };
-  for (let m = 7 * 60; m < 18 * 60; m += 3) {
-    const at = tickAt(3, Math.floor(m / 60), m % 60), all = [0, 200, 400, 600, 800].map((k) => village.peopleAt(at + k).filter((p) => p.activity === 'walking').map((p) => p.id));
-    const n = all[0].filter((id) => all.every((l) => l.includes(id))).length;
-    if (n > best.n) best = { n, m };
+  // Zwei Uhrzeiten suchen, zu denen jemand vier Sekunden lang durchgehend geht: eine für jedes Gerät. Die Uhr läuft nur vorwärts
+  const { village } = open(playedWorld('prolog', 'bruchlandung')), { tickAt } = await import(mod('glimmer/sim/clock.js')), starts = [];
+  for (let m = 12 * 60; m < 20 * 60 && starts.length < 2; m++) {
+    const at = tickAt(3, Math.floor(m / 60), m % 60), all = [0, 20, 40, 60, 80, 100].map((k) => village.peopleAt(at + k).filter((p) => p.activity === 'walking').map((p) => p.id));
+    if (all[0].some((id) => all.every((l) => l.includes(id))) && at - (starts[0] ?? -Infinity) > 1000) starts.push(at);
   }
-  const world = worldWith({ at: [[FIELD.x + 2.5, 20, FIELD.z + 1.5], [FIELD.x + 6.5, 20, FIELD.z + 1.5]], hour: Math.floor(best.m / 60) });
-  world.clock.tick = tickAt(3, Math.floor(best.m / 60), best.m % 60);
-  const [A, B] = await pair(world);
-  metrics.bewohner = { gehende: best.n };
-  for (const p of [A, B]) {
+  const [A, B] = await pair(worldWith({ hour: 11, at: [[FIELD.x + 2.5, 20, FIELD.z + 1.5], [FIELD.x + 6.5, 20, FIELD.z + 1.5]] }));
+  metrics.bewohner = {};
+  for (const [i, p] of [A, B].entries()) {
+    await dbg(A, (d, tick) => d.setClock(tick), starts[i]);
+    await until(p, (d, tick) => d.tick() > tick + 2, starts[i], 4000);
     const r = await dbg(p, (d) => new Promise((resolve) => {
       let before = null, frames = 0, moved = 0, same = 0, ticks = d.tick(), t0 = performance.now();
       const f = () => {
@@ -324,7 +323,7 @@ await section('bewohner', async () => {
         if (before) for (const id of Object.keys(now)) if (before[id]) { if (now[id].some((v, i) => v !== before[id][i])) moved += 1; else same += 1; }
         before = now;
         frames += 1;
-        if (performance.now() - t0 < 5000) requestAnimationFrame(f); else resolve({ frames, moved, same, ticks: d.tick() - ticks });
+        if (performance.now() - t0 < 4000) requestAnimationFrame(f); else resolve({ frames, moved, same, ticks: d.tick() - ticks });
       };
       requestAnimationFrame(f);
     }));
@@ -387,7 +386,7 @@ await section('kamera', async () => {
 
 // ---------- W11 · Gefallene ----------
 await section('gefallen', async () => {
-  const world = (hour) => worldWith({ peaceful: false, hour, at: [[FIELD.x + 4.5, 20, FIELD.z + 6.5], [FIELD.x + 4.5, 20, FIELD.z + 2.5]],
+  const world = (hour) => worldWith({ peaceful: false, hour, at: [[FIELD.x + 2.5, 20, FIELD.z + 6.5], [FIELD.x + 4.5, 20, FIELD.z + 2.5]],
     records: (w) => { const tick = w.sim.readState().clock.tick; return [
       { collection: 'ability', id: 'thread', value: { from: 'prolog' } },
       { collection: 'fight', id: w.ids[1], value: { mut: 0, at: tick, hit: tick, down: { tick, pos: [FIELD.x + 4.5, 20, FIELD.z + 2.5] } } }]; } });
@@ -395,7 +394,7 @@ await section('gefallen', async () => {
   for (const how of ['faden', 'zuhause']) {
     const [A, B] = await Promise.all([person('A'), person('B')]);
     await H.play(A, B, world(10));
-    await dbg(A, (d) => d.look(0, -0.35));
+    await dbg(A, (d) => d.look(-0.25, -0.35));
     await until(A, (d) => d.scene()?.actors.includes(d.otherId), null, 8000);
     await sleep(1200);
     const down = await seen(A);
@@ -407,6 +406,7 @@ await section('gefallen', async () => {
     await sleep(500);
     await halt(B);
     t.check('und kommt nicht vom Fleck', Math.hypot(...(await dbg(B, (d) => [...d.me().pos])).map((v, i) => v - was[i])) < 0.01);
+    await sleep(300);                                          // die losgelassene Taste kommt erst mit der nächsten Meldung bei A an
     if (how === 'faden') await dbg(A, (d) => d.request('thread.revive', { actorId: d.otherId }));
     const up = await until(A, (d) => (!d.records().fight?.[d.otherId]?.down ? { pos: d.other().pos } : null), null, 45000);
     await sleep(1200);

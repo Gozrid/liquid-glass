@@ -143,6 +143,7 @@ GLIMMER_SZENEN=1 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/te
 ```sh
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs            # alles, etwa drei Minuten
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs pause szene   # einzelne Teile
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k17.mjs            # Bildrate, Vorausrechnen, Bewohner, Kamera, Gefallene, etwa fünf Minuten
 ```
 
 Das Tor bildet eine verdeckte Seite nach: `visibilityState`, `visibilitychange` und angehaltene Bildschleife. Teile: `sichern`, `gestalten`, `pause`, `abschied`, `start`, `szene`.
