@@ -1,0 +1,35 @@
+Adresse http://127.0.0.1:8112 · ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k12 · Node v26.15.1 · Chromium 159.0.8154.6 · 2026-12-25T13:48:22.323Z
+
+OK   G13 · ausgewichen · altwald · Computer: Schrittanzeige, Legende und Kartenbild nennen dieselbe Richtung — {"text":"31 Blöcke Richtung Südwesten","right":-94.40625,"down":43.921875,"small":"-30 / 20 / 7"}
+OK   G13 · ausgewichen · altwald · Tablet: Schrittanzeige, Legende und Kartenbild nennen dieselbe Richtung — {"text":"30 Blöcke Richtung Südwesten","right":-119.640625,"down":62.140625,"small":"-30 / 20 / 7"}
+OK   G13 · ausgewichen · kammgebirge · Computer: Schrittanzeige, Legende und Kartenbild nennen dieselbe Richtung — {"text":"55 Blöcke Richtung Südosten","right":111.328125,"down":148.65625,"small":"31 / 20 / 38"}
+OK   G13 · ausgewichen · kammgebirge · Tablet: Schrittanzeige, Legende und Kartenbild nennen dieselbe Richtung — {"text":"56 Blöcke Richtung Südosten","right":150.734375,"down":199.71875,"small":"31 / 20 / 38"}
+OK   G13 · ausgewichen · finale · Computer: Schrittanzeige, Legende und Kartenbild nennen dieselbe Richtung — {"text":"52 Blöcke Richtung Osten","right":168.671875,"down":-50.671875,"small":"48 / 20 / -21"}
+OK   G13 · ausgewichen · finale · Tablet: Schrittanzeige, Legende und Kartenbild nennen dieselbe Richtung — {"text":"53 Blöcke Richtung Osten","right":226.09375,"down":-62.125,"small":"48 / 20 / -21"}
+OK   G13 · neu · spiegelsee · Computer: Schrittanzeige, Legende und Kartenbild nennen dieselbe Richtung — {"text":"41 Blöcke Richtung Süden","right":9.25,"down":189.796875,"small":"0 / 20 / 35"}
+OK   G13 · neu · spiegelsee · Tablet: Schrittanzeige, Legende und Kartenbild nennen dieselbe Richtung — {"text":"42 Blöcke Richtung Süden","right":18.234375,"down":255.390625,"small":"0 / 20 / 35"}
+OK   G13 · Die Zeile steht außerhalb der vorgelesenen Fläche, der Schritttext darin
+OK   G13 · Beim Laufen wechselt die Zeile höchstens zweimal je Sekunde — 10 Wechsel in 6 s, kleinster Abstand 500 ms
+OK   G13 · neu · daemmermoor · Computer: Schrittanzeige, Legende und Kartenbild nennen dieselbe Richtung — {"text":"30 Blöcke Richtung Südwesten","right":-60.484375,"down":94.6875,"small":"-18 / 20 / 19"}
+OK   G13 · neu · daemmermoor · Tablet: Schrittanzeige, Legende und Kartenbild nennen dieselbe Richtung — {"text":"30 Blöcke Richtung Südwesten","right":-74.53125,"down":129.375,"small":"-18 / 20 / 19"}
+OK   G13 · Am Ziel verschwindet die Zeile auf beiden Geräten, der Schritt bleibt
+OK   B13 · Computer: Der Kompass zeigt alle acht Richtungen, die Nadel dreht nach Norden zurück — ["N","NO","O","SO","S","SW","W","NW"]
+OK   B13 · Computer: Der Kompass steht in der Zeile mit der Uhr — [[126,96,89],[221,96,54],[280,96,207]]
+OK   B13 · Computer: Blick nach Osten, der Pfeil auf der Karte zeigt nach rechts, die andere bleibt ein Punkt — {"turn":"90deg","arrow":"matrix(0, 1, -1, 0, 0, 0)","clip":true,"other":"none"}
+OK   B13 · Computer: Jeder Ort und das Ziel tragen Richtung und dahinter die Koordinaten — [["place","Hier bei dir","-2 / 20 / -6"],["place","20 Blöcke Richtung Osten","17 / 20 / 1"],["place","27 Blöcke Richtung Norden","-1 / 20 / -33"]]
+OK   B13 · Computer: Die Legende läuft nicht über
+OK   B13 · Tablet: Der Kompass zeigt alle acht Richtungen, die Nadel dreht nach Norden zurück — ["N","NO","O","SO","S","SW","W","NW"]
+OK   B13 · Tablet: Der Kompass steht in der Zeile mit der Uhr — [[20,196,89],[115,196,54],[174,196,207]]
+OK   B13 · Tablet: Blick nach Osten, der Pfeil auf der Karte zeigt nach rechts, die andere bleibt ein Punkt — {"turn":"90deg","arrow":"matrix(0, 1, -1, 0, 0, 0)","clip":true,"other":"none"}
+OK   B13 · Tablet: Jeder Ort und das Ziel tragen Richtung und dahinter die Koordinaten — [["place","Hier bei dir","-2 / 20 / -6"],["place","22 Blöcke Richtung Osten","17 / 20 / 1"],["place","26 Blöcke Richtung Norden","-1 / 20 / -33"]]
+OK   B13 · Tablet: Die Legende läuft nicht über
+OK   B13 · Innerhalb von 5 Grad ändert sich nichts am DOM, darüber schon — 0 Änderungen
+OK   B19 · Computer schaltet um, der Text wechselt auf beiden Geräten — {"start":["Friedlich: aus|switch|false","Friedlich: aus|switch|false"],"now":["Friedlich: an|switch|true","Friedlich: an|switch|true"]}
+OK   B19 · Handy schaltet um, der Text wechselt auf beiden Geräten — {"start":["Friedlich: aus|switch|false","Friedlich: aus|switch|false"],"now":["Friedlich: aus|switch|false","Friedlich: aus|switch|false"]}
+OK   B19 · Die Wirkung steht unter dem Schalter
+OK   B19 · Computer: Alle 24 Erklärsätze stehen lesbar im Reiter „Dorf“, ohne Mauszeiger-Tipp — {"width":1440,"head":true,"over":0,"small":24,"fine":true,"titles":0}
+OK   G12 · Computer: Übersicht mit offenen Geschichten oben — ["Hedda · Eine Tafel am Rathaus · Schritt 2 von 3 · braucht 6 × Holzplanke","Lotte · Ein Brot für alle · Schritt 3 von 3 · kommt beide","Ole · Ein Licht am Steg · Schritt 1 von 3","Mira · Schrift im Licht · Schritt 1 von 3","Rosweth · Mutige Ringelblumen · Schritt 1 von 3","Anselm · Ein neuer Schwarm · Schritt 1 von 3","Gerda · Die Geschichte am Herd · Schritt 1 von 3","Jorin · Linden am Hofweg · Schritt 1 von 2","Fabius · Ein Licht für den Wagen · Schritt 1 von 2 · wieder da am 8. Frühling","Brannik · Eine Klinge, die leuchtet · noch 2 Herzen","Pim · Glimmer Zwei · erzählt","Selma · Das Tal hat ein Oben · erzählt"]
+OK   B19 · Handy: Alle 24 Erklärsätze stehen lesbar im Reiter „Dorf“, ohne Mauszeiger-Tipp — {"width":390,"head":true,"over":0,"small":24,"fine":true,"titles":0}
+OK   G12 · Handy: Übersicht mit offenen Geschichten oben — ["Hedda · Eine Tafel am Rathaus · Schritt 2 von 3 · braucht 6 × Holzplanke","Lotte · Ein Brot für alle · Schritt 3 von 3 · kommt beide","Ole · Ein Licht am Steg · Schritt 1 von 3","Mira · Schrift im Licht · Schritt 1 von 3","Rosweth · Mutige Ringelblumen · Schritt 1 von 3","Anselm · Ein neuer Schwarm · Schritt 1 von 3","Gerda · Die Geschichte am Herd · Schritt 1 von 3","Jorin · Linden am Hofweg · Schritt 1 von 2","Fabius · Ein Licht für den Wagen · Schritt 1 von 2 · wieder da am 8. Frühling","Brannik · Eine Klinge, die leuchtet · noch 2 Herzen","Pim · Glimmer Zwei · erzählt","Selma · Das Tal hat ein Oben · erzählt"]
+Konsole: nichts Unerwartetes
+== 31 bestanden, 0 fehlgeschlagen
