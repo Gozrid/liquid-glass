@@ -47,7 +47,7 @@ import { itemDef } from './content/items.js';
 import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/thread.js';
 import { SEED_SOURCES, cropOfSeed, weatherOf } from './content/farm.js';
 import { createWorld } from './world/chunks.js';
-import { moveBody, BODY, raycast } from './world/collision.js';
+import { moveBody, BODY, raycast, solidAt } from './world/collision.js';
 import { createSimulation, baseRules, formRules, giftRules } from './sim/actions.js';
 import { blueprintRules, blueprintCells, blueprintNeed, blueprintSkips } from './sim/building.js';
 import { farmRules, farmSystem, hiveSites } from './sim/farm.js';
@@ -56,8 +56,9 @@ import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRule
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
-import { withStory, chapterView, storyView, travelUse } from './sim/story.js';
-import { PITCH_LIMIT } from './sim/movement.js';
+import { withStory, chapterView, storyMarks, storyView, travelUse } from './sim/story.js';
+import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
+import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, MORNING } from './sim/clock.js';
 import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
@@ -65,6 +66,7 @@ import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
+import { createRoomView, frameTime, jumped, lerp, mix, tooClose } from './poses.js';
 import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS } from './ui/hud.js';
@@ -120,8 +122,6 @@ import { voiceOf } from './content/voices.js';
 import { personDef } from './content/people/index.js';
 
 const POSE_DELAY = 100;         // ms, die das Gastgerät hinter den empfangenen Ständen zeichnet
-const POSE_JUMP = 8;            // Blöcke zwischen zwei Ständen, ab denen eine Figur als versetzt gilt (Ballonfahrt)
-const MOVE_EVERY = 1000 / 30;   // ms zwischen zwei Bewegungsmeldungen des Gastgeräts
 const STALE_INPUT = 500;        // ms ohne Bewegungsmeldung, nach denen die andere Figur stehen bleibt
 // Schwaches Licht an der eigenen Figur (technik.md 9.4). Mit 4,5/0,3 lag es schon ab zwei Blöcken unter minLight des Renderers
 // (0,16): Boden und Wand in Griffweite waren in der Tiefe nicht heller als die Biegung zehn Blöcke voraus (Lichtprobe 1I).
@@ -160,11 +160,11 @@ const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...
   ...combatRules, ...reviveRules, ...farmExtraRules, ...mapRules };
 // 7K: so lange nach dem Fallen steht die Figur von selbst zu Hause auf, wenn die Partnerin nicht helfen kann (Ticks)
 const WAKE_ALONE = 100;
+const DOWN_LIFT = 1.3;          // Höhe des Leuchtpunkts über einer Gefallenen
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
 
-const lerp = (a, b, t) => a + (b - a) * t;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const cellKey = (c) => `${c[0]},${c[1]},${c[2]}`;
 
@@ -225,7 +225,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   };
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [contentSystem, daySystem, createCreatureSystem(), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
+    systems: host ? [contentSystem, daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -252,9 +252,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let offInput = null;
   const look = { yaw: checkpoint.actors[actorId].yaw, pitch: checkpoint.actors[actorId].pitch };
   const axes = { right: 0, forward: 0, jump: false };
-  const remote = { right: 0, forward: 0, jump: false, yaw: checkpoint.actors[otherId].yaw, pitch: checkpoint.actors[otherId].pitch, held: null, seq: -1, at: 0 };
+  const remote = { right: 0, forward: 0, jump: false, hop: false, yaw: checkpoint.actors[otherId].yaw, pitch: checkpoint.actors[otherId].pitch, held: null, seq: -1, at: 0 };
   let moveSeq = 0;
-  let moveAt = 0;
+  // Das Gastgerät rechnet die eigene Figur voraus, maßgeblich bleibt die Gastgeberin (N7, sim/forecast.js)
+  const forecast = host ? null : createForecast({ world, physics: { moveBody, BODY, solidAt }, dt: TICK });
   let slot = 0;
   let target = null;              // Zielblock
   let ghostTarget = null;         // Bauvorschlag im Blick (Zelle)
@@ -293,6 +294,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let stepClock = 0;
   let waterSound = 0;             // zuletzt gestellter Dauerklang: 1 am Wasser, 0 nicht, -1 neu stellen
   let musicPlace = 'hof';         // Szene des Musikstücks am Ort der eigenen Figur (audio/music.js · sceneOf)
+  const roomView = createRoomView();              // enge Räume: Ich-Sicht von selbst (D5)
+  const veiled = new Set();       // Figuren, die gerade zu dicht vor dem Auge stehen und deshalb nicht gezeichnet werden
   let lastOwn = null;             // Ort der eigenen Figur im letzten Bild (Schrittklang)
 
   // Stände der Figuren: prev/cur für die Gastgeberin (Zwischenbild im Schritt), Puffer mit Empfangszeit für das Gastgerät
@@ -1078,7 +1081,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         const same = (w) => w?.kind === kind && JSON.stringify(w.payload) === JSON.stringify(payload);
         return same(pending) || waiting.some(same) || request(kind, payload);
       },
-      compile: (scene) => compileScene(scene, sceneEnv({ world, anchor, raycast: stage.raycast, records: rec, actors: figuresNow(), actorId, people,
+      compile: (scene) => compileScene(scene, sceneEnv({ world, anchor, raycast: stage.raycast, records: rec, actors: figuresNow(), actorId,
+        people: village?.peopleAt(lastTick) ?? [],               // ganzer Schritt: beide Geräte bilden dieselbe Szene
         minute: worldClock().minuteAt(lastTick, 0) % 1440, reduced: !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches })),
       real(id) {
         const mine = figureOf(id, { actors: figuresNow(), actorId });
@@ -1118,6 +1122,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     cur = { ...cur, ...Object.fromEntries(moved.map((r) => [r.id, { ...cur[r.id], pos: [...r.value.pos] }])) };
     prev = cur;
     buffer.length = 0;
+    forecast?.place();
   }
 
   // ---------- Eingabe ----------
@@ -1130,7 +1135,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (player.busy() || blocked()) return;
       if (name === 'journal') { if (journal.isOpen()) journal.close(); else openJournal(); return; }
       if (name === 'slot') pickSlot(detail);
-      else if (name === 'camera') camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder');
+      else if (name === 'camera') { camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder'); roomView.choose(); }
       else if (name === 'gesture') openWheel();
       else if (name === 'inventory') openInventory();
       else if (name === 'photo') photo();
@@ -1169,13 +1174,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       case 'move':
         if (host && m.seq > remote.seq) {
           Object.assign(remote, { right: m.axes?.right || 0, forward: m.axes?.forward || 0, jump: !!m.axes?.jump, yaw: m.yaw, pitch: m.pitch,
-            held: typeof m.held === 'string' && (defOf(m.held) || itemDef(m.held)) ? m.held : null, seq: m.seq, at: performance.now() });
+            held: typeof m.held === 'string' && (defOf(m.held) || itemDef(m.held)) ? m.held : null, seq: m.seq, at: performance.now(),
+            hop: remote.hop || !!m.axes?.jump });      // ein kurzer Sprung zählt, auch wenn vor dem nächsten Schritt schon die folgende Meldung da ist
         }
         return true;
       case 'pose':
         if (!host && !rec.scene.main && m.tick > poseTick) {
           poseTick = m.tick;
           lastTick = m.tick;
+          foresee(m);
           buffer.push({ at: performance.now(), tick: m.tick, actors: m.actors });
           if (buffer.length > 12) buffer.shift();
         }
@@ -1193,9 +1200,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // 7K: eine gefallene Figur steht still, bis der Faden sie holt oder sie zu Hause aufwacht
     const inputs = {
       [actorId]: rec.rest[actorId] || isDown(rec, actorId) ? still(actorId, look.yaw, look.pitch) : { right: axes.right, forward: axes.forward, jump: axes.jump, yaw: look.yaw, pitch: look.pitch },
-      [otherId]: fresh && !rec.rest[otherId] && !isDown(rec, otherId) ? { right: remote.right, forward: remote.forward, jump: remote.jump, yaw: remote.yaw, pitch: remote.pitch }
+      [otherId]: fresh && !rec.rest[otherId] && !isDown(rec, otherId) ? { right: remote.right, forward: remote.forward, jump: remote.jump || remote.hop, yaw: remote.yaw, pitch: remote.pitch }
         : still(otherId, remote.yaw, remote.pitch),
     };
+    remote.hop = false;
     const out = sim.step(TICK, inputs);
     // Revisionen der Systeme (Inhaltsstand, Morgen, Hof, Handel): senden und sichern wie die einer Aktion
     for (const { delta, chunks } of out.deltas || []) {
@@ -1207,16 +1215,25 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     prev = cur;
     const mine = heldOwn();
     cur = Object.fromEntries(Object.entries(out.actors).map(([id, a]) => [id, poseOf(a, id === actorId ? mine : remote.held)]));
-    if (!solo) send('fast', { type: 'pose', tick: out.tick, actors: cur });
+    if (!solo) send('fast', { type: 'pose', tick: out.tick, actors: cur, ...(remote.seq >= 0 ? { ack: remote.seq } : {}) });
   }
-  // Ein Ortswechsel (Ergebnisfeld move, technik.md 15.1) setzt die Figur weiter, als sie in einem Schritt laufen oder fallen
-  // kann. Dann springt das Bild auf den neuen Stand, statt über den Abgrund zu gleiten.
-  const jumped = (a, b) => Math.hypot(b.pos[0] - a.pos[0], b.pos[1] - a.pos[1], b.pos[2] - a.pos[2]) > POSE_JUMP;
-  const mix = (a, b, t) => ({
-    pos: jumped(a, b) ? [...b.pos] : [lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t)],
-    yaw: b.yaw, pitch: b.pitch, held: b.held ?? null,
-  });
-  function posesAt(now) {
+  // ---------- N7 · Der Gast rechnet die eigene Figur voraus ----------
+  /** Nicht im Liegen, nicht gefallen, nicht bei stehender Uhr. In einer Szene gehört die Figur der Szene. */
+  const ahead = () => running && !player.halted() && !rec.rest[actorId] && !isDown(rec, actorId);
+  /** Bestätigter Stand: angleichen oder neu beginnen. Aufgerufen, bevor er in den Puffer kommt. */
+  function foresee(m) {
+    if (!ahead()) { forecast.stop(); return; }
+    const own = m.actors[actorId], before = buffer[buffer.length - 1], was = before?.actors[actorId];
+    const ticks = m.tick - (before?.tick ?? 0);
+    forecast.confirm({ ack: m.ack, pos: own.pos, rise: was && ticks <= 3 && !jumped(was, own) ? (own.pos[1] - was.pos[1]) / (ticks * TICK) : 0 });
+  }
+  function stepGuest() {
+    const input = { right: axes.right, forward: axes.forward, jump: axes.jump, yaw: look.yaw, pitch: look.pitch };
+    moveSeq += 1;
+    forecast.step(moveSeq, input, tempoOf(rec, actorId, lastTick));
+    send('fast', { type: 'move', seq: moveSeq, axes: { right: axes.right, forward: axes.forward, jump: axes.jump }, yaw: look.yaw, pitch: look.pitch, held: heldOwn() });
+  }
+  function posesAt(now, dt) {
     if (host) {
       const t = Math.min(1, acc / TICK);
       return Object.fromEntries(Object.keys(cur).map((id) => [id, mix(prev[id] || cur[id], cur[id], t)]));
@@ -1230,6 +1247,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     const t = b.at > a.at ? Math.max(0, Math.min(1, (at - a.at) / (b.at - a.at))) : 1;
     cur = Object.fromEntries(Object.keys(b.actors).map((id) => [id, mix(a.actors[id] || b.actors[id], b.actors[id], t)]));
+    if (player.halted()) forecast.place();                     // Szene: Figur und Kamera kommen von ihr
+    else if (cur[actorId]) cur[actorId].pos = forecast.show(forecast.running() ? forecast.at(Math.min(1, acc / TICK)) : cur[actorId].pos, dt);
     return cur;
   }
   /**
@@ -1333,11 +1352,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     return minute % 1440;
   }
+  let part = 0;                   // Bruchteil des laufenden Schritts im Bild: Bewohner, Gesten, Tiere und Wesen gleiten damit (D6)
   /** Geste einer Figur für die Darstellung, solange sie gilt (technik.md 9.6). */
   function gestureOf(id, pos) {
     const g = rec.gesture[id];
     if (!g || !gestureActive(g, lastTick, pos)) return null;
-    const out = { kind: g.kind, age: Math.max(0, (lastTick - g.tick) * TICK) };
+    const out = { kind: g.kind, age: Math.max(0, (lastTick + part - g.tick) * TICK) };
     if (g.target) out.target = g.target;
     if (g.with) out.with = g.with;
     return out;
@@ -1353,21 +1373,21 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     raf = requestAnimationFrame(frame);
     let dt = (now - (last || now)) / 1000;
     last = now;
-    if (dt > 0.25) dt = 0;                       // nach Pause oder Tabwechsel den verstrichenen Zeitraum verwerfen
+    dt = frameTime(dt);                          // eine Pause verfällt, bei sehr niedriger Bildrate läuft das Spiel langsamer weiter (W12)
     hostScenes();
+    if (!host && !ahead()) forecast.stop();
     if (running) {
       if (host && player.halted()) acc = 0;                    // Szene: Die Uhr steht für beide
-      else if (host) {
+      else {
         acc += dt;
         let n = 0;
-        while (acc >= TICK && n < 5) { stepHost(now); acc -= TICK; n += 1; }
+        while (acc >= TICK && n < 5) { if (host) stepHost(now); else stepGuest(); acc -= TICK; n += 1; }
         if (n === 5) acc = 0;
-      } else if (now - moveAt >= MOVE_EVERY) {
-        moveAt = now;
-        send('fast', { type: 'move', seq: ++moveSeq, axes: { right: axes.right, forward: axes.forward, jump: axes.jump }, yaw: look.yaw, pitch: look.pitch, held: heldOwn() });
       }
     }
-    poses = posesAt(now);
+    poses = posesAt(now, dt);
+    const lastPose = buffer[buffer.length - 1];
+    part = host ? Math.min(1, acc / TICK) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
     const me = poses[actorId];
     if (!me) return;
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
@@ -1378,7 +1398,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
     // füllt der Kopf ein Drittel des Bilds (Lichtprobe 1I, Standplatz vor der Haustür)
     const hideSelf = camera.mode === 'first' || (!!view && Math.hypot(view.eye[0] - me.pos[0], view.eye[1] - me.pos[1] - EYE, view.eye[2] - me.pos[2]) < SELF_HIDE);
-    people = village?.peopleAt(lastTick) ?? [];
+    people = village?.peopleAt(lastTick, rec, part) ?? [];
     if (panel?.kind === 'village') {
       const speaker = people.find((person) => person.id === panel.personId);
       if (panel.personId ? !speaker || Math.hypot(...speaker.pos.map((v, i) => v - me.pos[i])) > config.reach : !atFestival()) {
@@ -1432,21 +1452,33 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const restKey = `${resting ? 1 : 0}${rec.rest[otherId] ? 1 : 0}`;
     if (restKey !== hudKey.rest) { hudKey.rest = restKey; hud.setRest(restKey === '00' ? null : { self: resting, other: !!rec.rest[otherId] }); }
 
+    // Die andere Figur und Bewohner entfallen im Bild, solange sie dicht vor dem Auge stehen. In einer Szene zeigt die Zeitleiste ihre Figuren
+    const veil = (id, pos) => {
+      if (view && !scene && !rec.rest[id] && !isDown(rec, id) && tooClose(view.eye, pos, veiled.has(id), camera.mode === 'first')) veiled.add(id); else veiled.delete(id);
+      return veiled.has(id);
+    };
+    if (view && !scene) {
+      const next = roomView.step({ mode: camera.mode, room: camera.room(pose, stage.raycast), dt,
+        eyeDistance: Math.hypot(view.eye[0] - me.pos[0], view.eye[1] - me.pos[1] - EYE, view.eye[2] - me.pos[2]) });
+      if (next) camera.setMode(next);
+    }
+
     const mineHeld = heldOwn();
-    const heldOf = (id, p) => (id === actorId ? mineHeld : p.held ?? null);
+    const heldOf = (id, p) => (isDown(rec, id) ? null : id === actorId ? mineHeld : p.held ?? null);
     // Die ausgeblendete eigene Figur bleibt in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
     const stone = stoneOf(poses);
     lastStone = stone;
     const actors = Object.entries(poses).map(([id, p]) => ({
       id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
-      look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
-      hidden: id === actorId && hideSelf,
+      look: rec.look[id] || undefined, held: heldOf(id, p), gesture: isDown(rec, id) ? null : gestureOf(id, p.pos),
+      hidden: id === actorId ? hideSelf : veil(id, p.pos),
       ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}),
+      ...(isDown(rec, id) ? { fallen: true } : {}),            // W11: liegt am Boden
       ...stone,                                                // 7M: Steinhälfte nach dem Abstand der beiden
     }));
     for (const person of people) {
       if (Math.hypot(person.pos[0] - me.pos[0], person.pos[2] - me.pos[2]) <= 40) {
-        actors.push({ id: 'npc.' + person.id, pos: person.pos, yaw: person.yaw ?? 0, look: person.look });
+        actors.push({ id: 'npc.' + person.id, pos: person.pos, yaw: person.yaw ?? 0, look: person.look, hidden: veil('npc.' + person.id, person.pos) });
       }
     }
     // Aktive Fäden: Band an der Figur (auch an der verborgenen eigenen), Punktlicht am Ziel, Schimmer um beleuchtetes Saatgut
@@ -1472,6 +1504,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const own = hideSelf ? gestureOf(actorId, me.pos) : null;
     if (own?.kind === 'look' && own.target) marks.push({ pos: own.target, kind: 'beacon', slot: slots[actorId] });
     marks.push(...litMarks);
+    // W11: Leuchtpunkt über einer Gefallenen, solange der Faden sie noch holen kann
+    for (const a of actors) {
+      if (a.fallen && !a.hidden && lastTick <= fightOf(rec, a.id).down.tick + COMBAT.REVIVE_WINDOW) marks.push({ pos: [a.pos[0], a.pos[1] + DOWN_LIFT, a.pos[2]], kind: 'beacon', slot: a.slot });
+    }
     // Schritt der Hofprobe: Text ans HUD, Leuchtpunkt über dem Ziel, Zustand des eigenen Fadens an die Touch-Fläche
     const story = hasStory ? storyView(STORY_CHAPTERS, { records: rec, actors: poses }, actorId, { anchor }) : storyDone ? null : viewFor(poses);
     if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
@@ -1503,8 +1539,6 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
     if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day, weather: date?.weather }); propsDay = day; }
-    const lastPose = buffer[buffer.length - 1];
-    const part = host ? (running ? Math.min(1, acc / TICK) : 0) : lastPose ? Math.max(0, Math.min(1, (now - lastPose.at) / (TICK * 1000))) : 0;
     const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
     props.push(...pets);                                                                    // 7F: Glimmerwesen
@@ -1614,6 +1648,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       // Bewegung und Stände beginnen dann vorn. Ohne das bliebe ihre Figur stehen, bis der neue Zähler den alten überholt.
       remote.seq = -1;
       remote.at = 0;
+      remote.hop = false;
+      forecast?.reset();
       poseTick = -1;
       buffer.length = 0;
       fixedProps = null;
@@ -1669,6 +1705,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       ghostTarget: () => (ghostTarget ? [...ghostTarget] : null),
       me: () => ({ ...(cur[actorId] || {}), yaw: look.yaw, pitch: look.pitch }),
       other: () => cur[otherId] || null,
+      /** N7: Vorausrechnen des Gastgeräts { running, off, snaps, waiting }, bei der Gastgeberin null. */
+      forecast: () => forecast?.stats() ?? null,
+      /** D5: Ansicht der Kamera und ob die Ich-Sicht von selbst kam (enger Raum). */
+      camera: () => ({ mode: camera.mode, auto: roomView.auto() }),
       items: () => ({ ...(inventory().items || {}) }),
       bar: () => hotbar().map((s) => (s ? s.blockId : null)),
       held: () => ({ [actorId]: heldOwn(), [otherId]: (host ? remote.held : cur[otherId]?.held) ?? null }),

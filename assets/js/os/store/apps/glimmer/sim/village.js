@@ -1,7 +1,7 @@
 // village.js — Glimmertal: Lindhain mit Tageswegen, Gesprächen, Aufträgen, Festen und dem Jahr nach dem Finale. Eigentümer: Dorf (D).
 // Rein: läuft auf der Gastgeberin, im Gast und in Node. Vertrag: technik.md 12 und 15.4.
 //
-// createVillage({ world, places, records?, dayLength? }) → { personAt(id, tick, records?), peopleAt(tick, records?),
+// createVillage({ world, places, records?, dayLength? }) → { personAt(id, tick, records?, part?), peopleAt(tick, records?, part?),
 //                                                changed(blocks?), marketAt(), rules }
 //   records       wahlfrei: () → aktuelle Datensätze (state.records). Nach dem Finale wechseln einzelne Tagesziele
 //                 (ROUTINES_AFTER). personAt und peopleAt lesen den Stand aus ihrem dritten bzw. zweiten Argument, sonst aus
@@ -257,7 +257,8 @@ export function createVillage({ world, places, records: current = null, dayLengt
 
   const recordsNow = () => (typeof current === 'function' ? current() : undefined);
 
-  function personAt(id, tick, records = recordsNow()) {
+  /** part: Bruchteil des laufenden Schritts, nur fürs Bild. Regeln und Aufträge rechnen mit dem ganzen Schritt. */
+  function personAt(id, tick, records = recordsNow(), part = 0) {
     if (!Number.isSafeInteger(tick) || tick < 0) return null;
     const person = personDef(id);
     if (!person) return null;
@@ -271,10 +272,10 @@ export function createVillage({ world, places, records: current = null, dayLengt
     const key = `${id}:${Boolean(festival)}:${after}:${clock.dayLength}`;
     if (!schedules.has(key)) schedules.set(key, itinerary(after ? { ...route, ...route.after } : route, PEOPLE.indexOf(person), festival, clock));
     const { name, role, look } = person;
-    return { id, name, role, look, ...sample(schedules.get(key), tick % clock.dayTicks) };
+    return { id, name, role, look, ...sample(schedules.get(key), Math.min(tick % clock.dayTicks + part, clock.dayTicks - 0.001)) };
   }
 
-  const peopleAt = (tick, records = recordsNow()) => PEOPLE.map(({ id }) => personAt(id, tick, records)).filter(Boolean);
+  const peopleAt = (tick, records = recordsNow(), part = 0) => PEOPLE.map(({ id }) => personAt(id, tick, records, part)).filter(Boolean);
   return Object.freeze({ personAt, peopleAt, changed, marketAt: () => ensurePlan()?.market?.slice() ?? null, rules: villageRules });
 }
 

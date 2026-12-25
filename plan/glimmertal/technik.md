@@ -18,6 +18,7 @@ assets/js/os/store/
         ├── state.js              [I] Zwischenstand anlegen, kanonische Form, Fingerabdruck, flüchtiger Speicher (bis 1P)
         ├── stage.js              [I] Spielfläche: Zeichenfläche, Renderer, Kamera, Teilstücke nachladen (Partie und Baumeister)
         ├── play.js               [I] laufende Partie: Bildschleife, Eingabe zu Aktionen, Nachrichten
+        ├── poses.js              [I] Haltungen zwischen zwei Schritten, was die Kamera davon zeigt (rein)
         ├── place-format.js       [B] reine Ortsprüfung für Editor, Generator und Datei-Import
         ├── world/                [W] Daten und Abfragen der Blockwelt
         │   ├── coords.js             Weltgrenzen, Teilstücke, lokale Indizes
@@ -37,6 +38,7 @@ assets/js/os/store/
         ├── sim/
         │   ├── actions.js        [S] Befehle ordnen, prüfen, einmalig anwenden
         │   ├── movement.js       [S] Bewegung und Kollision im festen Zeitschritt
+        │   ├── forecast.js       [S] eigene Figur beim Gast vorausrechnen und angleichen
         │   ├── inventory.js      [S] Materialmengen und Gegenstandsübertragungen
         │   ├── clock.js          [S] Uhr, Kalender, Schlaf und Energie
         │   ├── farm.js           [F] Felder, Tiere, Ernte, Wetterfolgen
@@ -390,6 +392,7 @@ Festlegungen aus der Lieferung 0B-U (02.12.2026):
 - `mountLobby(root, { peer, role, onConnected, onBack }) → dispose` mit `role: 'host' | 'guest'`.
 - `createSync({ peer, store, versions, onReady, onPause }) → { begin(role), receive(channel, message) → boolean, dispose }`. Die Sitzung besitzt den Peer und reicht jede Nachricht zuerst an `receive`. `true` heißt verbraucht. `onReady({ role, head, actorId })` nennt die eigene Figur, `onPause({ reason })` meldet Verbindungsverlust oder eine Lücke.
 - Der Abgleich liest und schreibt über `store = { head() → Head oder null, actorId() → String oder null, exportState() → Promise<Checkpoint>, importState(checkpoint) → Promise<Head>, hash(checkpoint) → Promise<String> }`. In Phase 0 stellt die Sitzung dafür einen flüchtigen Speicher, ab Phase 1 der IndexedDB-Speicher. `protocol.js` importiert die Fassungen aus `versions.js`.
+- **Eigene Figur beim Gast (Korrektur N7).** Maßgeblich bleibt die Gastgeberin. Das Gastgerät rechnet je `TICK` einen Schritt seiner Figur mit `stepActor` voraus und sendet danach `move`, also 20 Meldungen je Sekunde. `pose.ack` (wahlfrei) nennt die letzte `seq`, die im Stand steckt. `sim/forecast.js` vergleicht den bestätigten Ort mit dem eigenen nach derselben `seq` und zieht ein Fünftel der Abweichung nach, über 1,5 Blöcken beginnt es am bestätigten Ort neu und rechnet die unbestätigten Eingaben nach. Kein Vorausrechnen in Ruhe, gefallen, bei stehender Uhr, in einer Szene, ohne `ack` oder nach acht Schritten ohne neuen Stand (die andere sichert gerade): Dann gilt wie zuvor der Puffer mit 100 ms. Eine ältere Fassung übergeht `ack`, eine Gastgeberin ohne `ack` lässt den Gast spielen wie bisher. Prüfhaken: `debug.forecast()`. Das Bild gleitet dabei bis zu 4 Blöcke weit aus, mit höchstens 12 Blöcken je Sekunde. Weiter weg wurde die Figur versetzt, dann springt es.
 
 Festlegungen aus der Lieferung 0D-N (02.12.2026):
 
@@ -623,6 +626,7 @@ render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), se
 
 - **Licht an der eigenen Figur.** Radius 6, Stärke 0,45 (`OWN_GLOW` in `play.js`) statt 4,5 und 0,3. Mit den alten Werten blieben Boden und Wand des Stollens in Griffweite unter der geforderten Helligkeit. Nachts liegt dadurch ein schwacher warmer Schein um die eigene Figur.
 - **Verborgene eigene Figur.** `actors[i].hidden: true` heißt: Die Figur wird nicht gezeichnet, zählt aber weiter für Gesten und Umarmungen. `play.js` setzt es für die eigene Figur in der Ich-Sicht und in der Schulterkamera, sobald das Auge der Kamera näher als `SELF_HIDE = 1,2` Blöcke am Kopf steht (Wand im Rücken). Die eigene `look`-Geste zeigt dann eine `beacon`-Marke am Ziel.
+- **Andere Figur vor der Kamera (Korrektur D5).** Dieselbe Regel gilt für die andere Spielerin und Bewohner: `tooClose(eye, pos, wasHidden, first)` in `poses.js` misst bis zur Körperachse, verbirgt in der Schulteransicht unter 1,2 und zeigt ab 1,4 Blöcken, in der Ich-Sicht 0,5 und 0,7. Namensschild, Faden und Ansprechen bleiben. Enge Räume: `createRoomView()` wechselt nach einer Sekunde unter 1,6 Blöcken in die Ich-Sicht und nach einer Sekunde über 2,4 zurück, `camera.room()` misst den Platz waagrecht und senkrecht zur Wand. Wer selbst umschaltet, behält die Wahl bis draußen. In Szenen gilt beides nicht. Prüfhaken: `debug.camera()`.
 - **Prüfhaken.** `play.debug.view()` liefert die Kamera des letzten Bilds (`{ eye, yaw, pitch, fovY }`), `play.debug.scene()` Himmel, Punktlichter und die Kennungen der gezeichneten Figuren. Prüfungen erreichen beide über `root._glimmer.session.play.debug`.
 - **Messwerte.** Im Stollen erreicht das Himmelslicht den Südgang bis z 7. Die Lichtprobe misst deshalb im Westgang. `minLight` lässt dort nur knappen Abstand zur Forderung (1,30 gegen 1,25).
 
@@ -1342,7 +1346,7 @@ Neue Welten speichern die drei mitgelieferten Orte als PlaceV1. Ältere Höfe be
 
 ### Tageswege und gemeinsame Entscheidungen
 
-`createVillage({ world, places })` bestimmt die begehbaren Verbindungen von `door.<personId>` über `work.<personId>` zum `market` aus dem tatsächlichen Bauplan. `peopleAt(tick)` und `personAt(id, tick)` liefern zeitabhängige Weltpositionen. Beide Geräte leiten sie aus denselben Blockdaten und derselben Spieluhr ab. Bei Änderungen an einem begehbaren Standort werden die gespeicherten Wege neu berechnet. Fabius besucht das Dorf am 3., 8. und 12. Tag jeder Jahreszeit. Das Fest der jeweiligen Saison findet am 12. Tag zwischen 11 und 17 Uhr statt. [Bewohnerprüfung](tests/unit/3d.test.mjs)
+`createVillage({ world, places })` bestimmt die begehbaren Verbindungen von `door.<personId>` über `work.<personId>` zum `market` aus dem tatsächlichen Bauplan. `peopleAt(tick)` und `personAt(id, tick)` liefern zeitabhängige Weltpositionen. Nur fürs Bild nehmen beide als letztes Argument den Bruchteil `part` des laufenden Schritts (Korrektur D6), Regeln rechnen mit dem ganzen Schritt. Beide Geräte leiten sie aus denselben Blockdaten und derselben Spieluhr ab. Bei Änderungen an einem begehbaren Standort werden die gespeicherten Wege neu berechnet. Fabius besucht das Dorf am 3., 8. und 12. Tag jeder Jahreszeit. Das Fest der jeweiligen Saison findet am 12. Tag zwischen 11 und 17 Uhr statt. [Bewohnerprüfung](tests/unit/3d.test.mjs)
 
 Die Gastgeberin wertet Gespräche, Geschenke, Aufträge, Festteilnahme und Handel als reguläre Aktionen aus. `villageReputation`, `villageDaily` und `villageQuest` sind nach Person indiziert. `villageTalk` hält die letzte Antwort pro Spielerfigur, `villageFestival` die letzte gemeinsame Teilnahme nach Festkennung. Beide dürfen denselben Auftrag bearbeiten. Für ein Gespräch und ein Geschenk pro Person und Tag lässt sich jeweils einmal Ruf verdienen. Beim Fest wird die Teilnahme einmal pro Jahr für das Paar verbucht. [Koop-Prüfung](berichte/3i-dorf/README.md)
 
@@ -1548,6 +1552,9 @@ Die Blocktabelle wächst am Ende auf etwa 120 Arten. Farben entstehen aus Grunds
 ### 16.8 · Gefahr und Kampf (7K)
 
 Schatten und Wesen entstehen auf der Gastgeberseite bestimmt aus Spieluhr und Weltzustand und reisen als gemeinsamer Zustand zum Gastgerät. Licht hält sie fern. Wer fällt, wacht über das Ergebnisfeld `move` (15.1) zu Hause auf und verliert Kraft, nie Gegenstände. Die Partnerin kann vorher mit dem Faden wiederbeleben. Wächter stehen zusätzlich als Figur in der Welt, der Weg über das Tagebuch und alle Fortschrittskennungen bleiben gültig. Bei „Friedlich“ gibt es weder Schatten noch Wesen.
+
+- **Gefallene (Korrektur W11).** `play.js` gibt ihnen in `actors` `fallen: true`, ohne Gegenstand und Geste. `actorParts` zeichnet sie liegend. Solange die Frist läuft, steht über ihr eine `beacon`-Marke in ihrer Farbe.
+- **Ruhe am Ziel (Korrektur W10).** `storyMarks(chapters, records, anchor)` in `sim/story.js` nennt die Marken der laufenden Kapitelschritte mit Radius: 6 Blöcke, am Wächterplatz 10, dazu beide Ballonkörbe nach der ersten Fahrt. `play.js` reicht sie als `marks` an `createCreatureSystem`. Wesen beachten Figuren in einem solchen Kreis nicht, und keines entsteht dort.
 
 ### 16.9 · Karte und Geschichte (7M)
 

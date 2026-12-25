@@ -38,6 +38,7 @@ export GLIMMER_URL=http://127.0.0.1:8001          # Port der eigenen Arbeitskopi
 
 node --test plan/glimmertal/tests/unit/0b-w.test.mjs     # reine Prüfungen eines Pakets
 node --test plan/glimmertal/tests/unit/                  # alle reinen Prüfungen
+node --test plan/glimmertal/tests/unit/namen.test.mjs    # fehlende und doppelte Namen in allen Modulen, nach jedem Zusammenführen
 node plan/glimmertal/tests/browser/0a.mjs                # Browserprüfung, legt berichte/0a/<lauf>/ an
 ```
 
@@ -171,6 +172,7 @@ GLIMMER_SZENEN=1 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/te
 ```sh
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs            # alles, etwa fünf Minuten
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs pause szene   # einzelne Teile
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k17.mjs            # Bildrate, Vorausrechnen, Bewohner, Kamera, Gefallene, etwa fünf Minuten
 ```
 
 Das Tor bildet eine verdeckte Seite nach: `visibilityState`, `visibilitychange` und angehaltene Bildschleife. Teile: `sichern`, `gestalten`, `pause`, `abschied`, `start`, `szene`, `ausfall`, `ausfallszene`. Die letzten beiden trennen die Leitung über `router.mjs`, während gebaut, gesichert oder eine Szene gezeigt wird.
