@@ -31,8 +31,8 @@ try {
   const scenes = await ev(() => [...T.M.SCENES]);
   // 7A hängt hinter den 20 Klängen aus 7T neun weitere für 7K und 7F an (unit/7a.test.mjs), die Cutscenes sieben für Szenen. Gemessen werden alle.
   const AFTER_7T = ['combat.hit', 'combat.dispel', 'combat.touch', 'combat.fall', 'combat.revive', 'combat.wake', 'farm.fertilize', 'pet.adopt', 'pet.pet',
-    'scene.crash', 'scene.shatter', 'scene.deepbell', 'scene.bell', 'scene.birds', 'scene.rock', 'scene.storm'];
-  t.check('20 neue Klänge geladen (dahinter die neun aus 7A und die sieben der Szenen)', names.length === 20 + AFTER_7T.length && names.slice(0, 20).every((n) => !AFTER_7T.includes(n))
+    'scene.crash', 'scene.shatter', 'scene.deepbell', 'scene.bell', 'scene.birds', 'scene.rock', 'scene.storm', 'thunder'];
+  t.check('20 neue Klänge geladen (dahinter die neun aus 7A, die sieben der Szenen und der Donner)', names.length === 20 + AFTER_7T.length && names.slice(0, 20).every((n) => !AFTER_7T.includes(n))
     && names.slice(20).join() === AFTER_7T.join(), names.join(', '));
 
   // ---------- 1 · neue Klänge ----------
@@ -41,7 +41,7 @@ try {
     const r = await ev((n) => T.sound(n), name);
     metrics.sounds[name] = r;
     shot.push([r.kept, `${name} · ${r.peakDb} dB · ${r.audible} s`]);
-    const ok = r.played === 1 && r.voices === 1 && r.peak > 0.05 && r.peak < 0.6 && r.rmsOnDb > -40 && r.onset !== null && r.onset < 0.03 && r.audible <= (name.startsWith('scene.') ? 5.5 : 1.3);      // Szenenklänge klingen länger aus
+    const ok = r.played === 1 && r.voices === 1 && r.peak > 0.05 && r.peak < 0.6 && r.rmsOnDb > -40 && r.onset !== null && r.onset < 0.03 && r.audible <= (name.startsWith('scene.') || name === 'thunder' ? 5.5 : 1.3);      // Donner und Szenenklänge klingen länger aus
     t.check(`Klang ${name}`, ok, `Spitze ${r.peakDb} dBFS, rms (hörbarer Teil) ${r.rmsOnDb} dBFS, Einsatz ${r.onset} s, hörbar ${r.audible} s`);
   }
   await ev((list) => T.draw(list), shot);
