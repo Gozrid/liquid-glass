@@ -158,7 +158,7 @@ GLIMMER_URL=http://127.0.0.1:8000 python3 plan/glimmertal/tests/sperre.py node p
 ```sh
 node plan/glimmertal/tests/szenen/pruefen.mjs alle                                                    # Sekunden, ohne Browser
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/szene.mjs <szene>…          # Szenentor
-python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01                                # alles, dazu cs-system, cs-werkstatt, cs-prolog, cs-spiegelsee, cs-finale, cs-abnahme und szene probe
+python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01                                # alles, dazu cs-system, cs-werkstatt, cs-prolog, cs-spiegelsee, cs-finale, cs-abnahme, szene probe, vollbild und die Tore mit echter Bedienung
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/cs-abnahme.mjs                # Gesamtabnahme: Kampf, friedlich, alte Welten, etwa 80 Minuten
 node plan/glimmertal/tests/szenen/texte.mjs                                                            # alle gesprochenen Texte am Stück
 GLIMMER_SZENEN=1 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/4i.mjs      # ein beliebiges Tor mit laufenden Szenen
@@ -175,6 +175,41 @@ python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.m
 
 Das Tor bildet eine verdeckte Seite nach: `visibilityState`, `visibilitychange` und angehaltene Bildschleife. Teile: `sichern`, `gestalten`, `pause`, `abschied`, `start`, `szene`, `ausfall`, `ausfallszene`. Die letzten beiden trennen die Leitung über `router.mjs`, während gebaut, gesichert oder eine Szene gezeigt wird.
 
+## Echte Bedienung
+
+```sh
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-maus.mjs      # zwei Computer
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-touch.mjs     # Computer und Tablet, mit Drehen
+GLIMMER_GEGENPROBE=ohne python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-maus.mjs   # muss rot enden
+python3 plan/glimmertal/tests/phase2-pruefen.py --phase 8 JJJJ-MM-TT-01 vollbild echt-maus echt-touch echt-router
+```
+
+Die Tore `echt-*.mjs` spielen zu zweit wie am Gerät: Maus, Tasten und Klicks am Computer, Finger am Tablet. Grundlage ist `browser/echt.mjs`, die Funktionen stehen dort im Kopf. Ein neues Tor sieht so aus:
+
+```js
+import { aim, finish, fromStore, player, press, setBlock, together, tries, view, walk } from './echt.mjs';
+
+const A = await player(browser, { name: 'A' }), B = await player(browser, { name: 'B', touch: true });
+await Promise.all([fromStore(A), fromStore(B)]);
+await together(A, B, 'Probe');                       // danach stehen beide frei im Bild
+await walk(A, [6, 20, -2]);                          // Tasten und Maus am Computer, Knüppel und Daumen am Tablet
+await setBlock(A, [6, 19, 0], 'block.plank');
+await tries('B: Kiste öffnen', async () => {         // eigener Schritt: fn wirft, wenn er misslingt
+  await aim(B, [-4, 20, -5]);
+  await press(B, 'use');
+  if (!await view(B, 'crate', 4000)) throw new Error('geht nicht auf');
+});
+process.exit(await finish(t, run, metrics, logs, 'node …') ? 1 : 0);
+```
+
+- **Lesen ja, handeln nein.** `read()` und `seen()` geben vom Prüfhaken der Partie nur die Auskünfte aus `READABLE` heraus. Verboten sind `debug.look`, `act`, `request`, `move`, `slot`, `setClock` und die Hilfen, die darauf bauen: `lookAt`, `aimCell`, `go`, `stride`, `walkTo`, `clockTo`, `replaceWorld`, ebenso selbst erzeugte Ereignisse. `unit/echt.test.mjs` durchsucht alle `echt*.mjs` danach.
+- **Versuche zählen.** Jeder Schritt läuft über `tries()`. Misslingt er dreimal, ist er rot. Wiederholungen stehen mit Grund im Protokoll und in `messwerte.json`. Nachziehen des Blicks und Lenken beim Laufen gehören zur Bewegung und zählen nicht.
+- **Auf Zustände warten.** Feste Zeiten gibt es nur, wo die Dauer selbst zur Bedienung gehört, etwa die 150 ms eines Mausklicks.
+- **Texte ändern sich.** Knöpfe und Tafeln über `data-act`, `data-key` und `data-view` ansprechen, nicht über den Wortlaut.
+- `echt-maus` zählt 40 Klicks in Tafeln, während die andere läuft, und wiederholt keinen. Es sichert [B2](../korrekturen.md#b2), `echt-touch` mit dem Drehen [B3](../korrekturen.md#b3).
+
+Echte Finger, Safari, das iPad und zwei Internetanschlüsse gehören weiter zur Geräteabnahme 0T.
+
 ## Codetausch und Aussetzer über zwei Router
 
 ```sh
@@ -187,6 +222,7 @@ Zwei Kontexte auf einem Rechner erreichen sich direkt und zeigen deshalb nicht, 
 ## Aufbau
 
 ```text
+browser/echt.mjs               echte Bedienung mit Maus, Tasten und Fingern für die Tore echt-*.mjs
 router.mjs                     zwei nachgebildete Internet-Router für den Codetausch
 lib.mjs                        Serverprüfung, stumme Browser, Kontexte und Profile, fableOS bedienen, Berichtsordner, Zähler
 fixtures/index.mjs             Prüfdaten in Node laden: testBlocks, edgePlace, actionsScript, checkpointFor

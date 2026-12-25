@@ -19,6 +19,7 @@ import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, launch, openContext, playwright, runDir, tally, closeAll, desktop, storeInstall, sleep } from '../lib.mjs';
 import { createRouter } from '../router.mjs';
 import { dbg, sameLive, ses } from './1i-licht-mess.mjs';
+import { asPlayer, hit, press, view } from './echt.mjs';
 
 const DELAYS = (process.env.GLIMMER_WARTEN || '5,20,90,300').split(',').map(Number);
 const CUTS = (process.env.GLIMMER_AUSFALL || '5,10,20,30,60,100').split(',').map(Number);
@@ -164,11 +165,13 @@ async function dropouts(A, B, router) {
   const two = [A, B], both = (fn) => Promise.all(two.map(fn));
   await both((p) => ses(p, (s) => { window.__peer = s.net.peer; }));
   const clock = () => both((p) => dbg(p, (d) => d.tick()));
-  // 10 s: In den ersten Sekunden handeln beide noch, das muss danach auf beiden Geräten stehen
+  // 10 s: In den ersten Sekunden handeln beide noch, das muss danach auf beiden Geräten stehen: Sie tauschen im Inventar zwei Plätze der Leiste
+  const place = (n) => `${WIN} [data-view="inventory"][data-open="true"] [data-act="slot"][data-slot="${n}"]`;
+  await both(async (p) => { await press(p, 'inventory'); await view(p, 'inventory', 5000); });
+  const want = await both((p) => dbg(p, (d) => { const [a, b, ...rest] = d.bar(); return [b, a, ...rest]; }));
   router.cut(true);
   const t0 = Date.now();
-  const turn = (p) => dbg(p, (d) => { const bar = d.bar(), want = [...bar.slice(1), bar[0]]; d.request('inventory.bar', { bar: want }); return want; });
-  const want = await both(turn);
+  await both(async (p) => { await hit(p, place(0)); await hit(p, place(1)); await hit(p, `${WIN} [data-view="inventory"] [data-act="done"]`); });
   const held = await both((p) => stateIs(p, 'paused', 9500));
   const heldMs = Date.now() - t0;
   const cards = await both(card), c0 = await clock();
@@ -208,8 +211,8 @@ async function dropouts(A, B, router) {
 
 async function lobby(browser) {
   const router = await createRouter();
-  const A = await openContext(browser, { tag: 'A: ' });
-  const B = await openContext(browser, { tag: 'B: ', width: 1180, height: 820, hasTouch: true });
+  const A = await asPlayer(await openContext(browser, { tag: 'A: ' }), { name: 'A' });
+  const B = await asPlayer(await openContext(browser, { tag: 'B: ', width: 1180, height: 820, hasTouch: true }), { name: 'B', touch: true });
   try {
     await Promise.all([swapPeer(A.ctx), swapPeer(B.ctx)]);
     await Promise.all([A, B].map(async (p) => { await desktop(p.page); await storeInstall(p.page); }));

@@ -107,7 +107,7 @@ const glide = (p, to, far, pitch) => dbg(p, (d, [to, far, pitch]) => new Promise
 
 /**
  * Geht mit gehaltener W-Taste zur Stelle `to` (nur x und z zählen). Den Blick richtet die Prüfung über debug.look aus – das
- * entspricht dem Drehen mit der Maus, das im kopflosen Browser ohne Zeigerfang nicht zuverlässig geht. Kurz vor dem Ziel
+ * entspricht dem Drehen mit der Maus. Mit gefangenem Zeiger geht das auch im kopflosen Browser verlässlich: echt.mjs. Kurz vor dem Ziel
  * geht sie in kurzen Tastenstößen. Kommt die Figur 1,5 s nicht voran, springt sie einmal (Leertaste).
  * → { ok, pos, ms, jumps, moved? }   moved: Eine Szene hat die Figur umgestellt, der Weg gilt nicht mehr
  */
