@@ -25,14 +25,14 @@ if (COUNTER) t.note(`GEGENPROBE (${COUNTER}): Dieser Lauf muss rot sein.`);
 async function clicks(p, selector, state, arrived) {
   let ok = 0, moved = 0, last = await read(p, (d) => d.other().pos);
   for (let i = 0; i < CLICKS; i++) {
-    const el = p.page.locator(selector).first();
-    await el.scrollIntoViewIfNeeded();
-    const box = await el.boundingBox(), before = await state();
-    await p.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    // Ort in einem Zug lesen: Vor B2 war das Element schon einen Augenblick später ausgetauscht, das soll den Klick kosten und nicht den Lauf
+    const at = await p.page.evaluate((sel) => { const el = document.querySelector(sel); el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, selector);
+    const before = await state();
+    await p.page.mouse.move(...at);
     await p.page.mouse.down();
     await sleep(HELD);
     await p.page.mouse.up();
-    if (await arrived(before)) ok += 1; else t.note(`Klick ${i + 1} auf ${selector} ging verloren`);
+    if (await arrived(before)) ok += 1; else t.note(`Klick ${i + 1} ging verloren: ${selector.replace(`${WIN} `, '')}`);
     const now = await read(p, (d) => d.other().pos);
     if (Math.hypot(now[0] - last[0], now[2] - last[2]) > 0.05) moved += 1;
     last = now;
