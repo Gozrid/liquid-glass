@@ -90,6 +90,10 @@ export function initPWA() {
         state.checkedAt = Date.now();
         emit();
         waiting?.('current');
+      } else if (type === 'check-failed') {
+        state.updateReady = false;      // die Suche hat auch ein schon geladenes Update verworfen
+        emit();
+        waiting?.('error');
       } else if (type === 'offline-ready') {
         state.offlineReady = true;
         emit();

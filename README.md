@@ -128,6 +128,8 @@ export default {
 
 Das Hauptmodul importiert seine Teile ganz normal (`import { mountEditor } from './sfx/editor.js';`). Auch Dateien, die nur zur Laufzeit gebraucht werden (ein Worker), gehören in `parts`, damit sie offline da sind.
 
+**Was beim Entfernen bleibt (`keeps`).** Beim Entfernen löscht der Store alles, was die App über `appStore` abgelegt hat, und sagt das auch. Bleibt etwas absichtlich liegen, etwa Spielwelten in einer eigenen Datenbank, nennt der Katalogeintrag in `keeps` den ganzen Satz, der dann im Dialog steht.
+
 **Klänge (`sounds`).** Eine App mit Klängen beschreibt sie in einer Tabelle auf Modulebene, spielt sie selbst daraus ab und gibt sie heraus – die Bibliothek der Klangschmiede liest diese Tabellen, nichts wird doppelt gepflegt:
 
 ```js

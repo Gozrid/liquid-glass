@@ -1,0 +1,27 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8105 node plan/glimmertal/tests/browser/fenster.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k05
+Node v26.15.1
+
+OK   quer geöffnet: Glimmertal 1100 breit, Notizen in eigener Größe — 1100×688 · 740×500
+OK   hochkant: Glimmertal ist schmaler und liegt ganz im Bild — {"x":8,"y":42,"w":804,"h":720,"max":false,"innen":true}
+OK   hochkant: Notizen ändern sich nicht — 740×500
+OK   hochkant: Die Sitzung merkt sich die gewünschte Größe — {"x":12,"y":42,"w":1100,"h":720}
+OK   zurückgedreht: wieder 1100 breit an der alten Stelle, Notizen unverändert — {"x":12,"y":42,"w":1100,"h":688,"max":false,"innen":true}
+OK   hochkant verschoben: zurückgedreht gilt trotzdem die alte Größe — 142 statt 42
+OK   hochkant selbst schmaler gezogen: Diese Größe bleibt — 704
+OK   quer vergrößert, hochkant verkleinert: ganz im Bild, zurückgedreht wieder so breit wie zuvor — {"wide":1004,"small":{"x":8,"y":42,"w":804,"h":688,"max":false,"innen":true},"back":1004}
+OK   Handy hochkant: beide Fenster vergrößert — {"x":6,"y":40,"w":378,"h":724,"max":true,"innen":true}
+OK   Handy hochkant: gesichert bleibt die normale Lage
+OK   Handy quer: beide Fenster vergrößert — {"x":6,"y":40,"w":832,"h":262,"max":true,"innen":true}
+OK   Handy quer: gesichert bleibt die normale Lage
+OK   Fläche wieder groß: beide Fenster wie zuvor — [{"x":8,"y":42,"w":1004,"h":688,"max":false,"innen":true},{"x":8,"y":42,"w":1004,"h":688,"max":false,"innen":true}]
+OK   links eingerastet: nach der Handyfläche wieder links — {"x":6,"y":40,"w":581,"h":692,"max":false,"innen":true}
+OK   hochkant neu gestartet, dann quer: wieder die alte Größe — 804 → 1004
+OK   im Handy-Querformat geöffnet: vergrößert, auf großer Fläche in eigener Größe — [{"x":6,"y":40,"w":832,"h":262,"max":true,"innen":true},{"x":8,"y":42,"w":740,"h":500,"max":false,"innen":true}]
+OK   1280 × 610: Fenster öffnen in eigener Größe und nicht vergrößert, auch nach einer Änderung der Höhe — [{"x":62,"y":42,"w":1100,"h":478,"max":false,"innen":true},{"x":214,"y":42,"w":740,"h":478,"max":false,"innen":true}]
+OK   Partie quer: alle Touch-Flächen frei im Bild und über dem Dock — 21 Flächen, Fenster 1100×688
+OK   Partie hochkant: alle Touch-Flächen frei im Bild und über dem Dock — 21 Flächen, Fenster 804×720
+OK   Partie zurückgedreht: alle Touch-Flächen frei im Bild und über dem Dock — 21 Flächen, Fenster 1100×688
+OK   Partie wieder hochkant: alle Touch-Flächen frei im Bild und über dem Dock — 21 Flächen, Fenster 804×720
+Konsole: nichts Unerwartetes
+== 21 bestanden, 0 fehlgeschlagen

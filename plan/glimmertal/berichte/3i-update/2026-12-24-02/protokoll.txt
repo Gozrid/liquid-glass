@@ -1,0 +1,56 @@
+GLIMMER_UPDATE_PORT=8205 node plan/glimmertal/tests/browser/3i-update.mjs 954b68f1e439522af15560ac699868fa7638a593 2d88dda321cdf338788829df38560c44b77e5642
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k05
+OK   Version 1.0 im leeren Profil aus dem lokalen Store installiert
+OK   Version 1.0 im leeren Profil aus dem lokalen Store installiert
+OK   1.0: Store-Dateiliste und alle Cache-Inhalte stimmen mit dem Ausgangsstand überein — {"files":95,"catalogMatches":true,"failures":[]}
+OK   1.0: neue Welt über die Lobby zu zweit eröffnet
+OK   1.0: neue Welt hat den Inhaltsstand des Ausgangspakets
+OK   1.0: erzeugte Welt enthält die bestätigte Änderung
+     Store vor der Suche: {"installed":"1.0","catalog":"1.1"}
+OK   Store lädt Katalog 1.1, installierte Fassung bleibt bis zum Update 1.0 — {"installed":"1.0","catalog":"1.1"}
+OK   Store bietet installierter Version 1.0 das Update auf 1.1 an — {"installed":"1.0","catalog":"1.1"}
+     Store vor der Suche: {"installed":"1.0","catalog":"1.1"}
+OK   Store lädt Katalog 1.1, installierte Fassung bleibt bis zum Update 1.0 — {"installed":"1.0","catalog":"1.1"}
+OK   Store bietet installierter Version 1.0 das Update auf 1.1 an — {"installed":"1.0","catalog":"1.1"}
+OK   1.1: alle Paketdateien sind in beiden Profilen offline bytegenau vorhanden — [{"files":155,"catalogMatches":true,"failures":[]},{"files":155,"catalogMatches":true,"failures":[]}]
+OK   Server ist vor dem Neustart vollständig beendet
+OK   1.1: offline aus installiertem Store-Eintrag gestartet
+OK   1.1: offline aus installiertem Store-Eintrag gestartet
+OK   1.1: vollständiger und bytegenauer Cache bleibt in beiden Profilen über den Offline-Neustart erhalten — [{"files":155,"catalogMatches":true,"failures":[]},{"files":155,"catalogMatches":true,"failures":[]}]
+OK   1.1: Welt mit identischer Kennung und Name in der Weltliste
+OK   1.1: bereits gespeicherte Welt ohne Server zu zweit eröffnet
+OK   1.1: beide Renderer laden den Mesh-Worker ohne Server
+OK   1.1: alte Welt auf Inhaltsstand 5 gebracht
+OK   1.1: alle neuen Kapitel, Anker und Ortsursprünge liegen in der Offline-Partie vor — ["altwald","daemmermoor","finale","folgejahr","kammgebirge","prolog","spiegelsee"]
+OK   1.1: alte Welt samt Saatwert und bestätigter Blockänderung erhalten — {"id":"w-512r04341t530o","rev":4,"seed":3964303381,"content":5,"block":"block.plank","savedPlaces":["weidenhang","stollen","lindhain","altwald"],"villageAnchors":["door.anselm","door.brannik","door.fabius","door.gerda","door.hedda","door.jorin","door.lotte","door.mira","door.ole","door.pim","door.rosweth","door.selma","market","spawn.1","spawn.2","work.anselm","work.brannik","work.fabius","work.gerda","work.hedda","work.jorin","work.lotte","work.mira","work.ole","work.pim","work.rosweth","work.selma"],"anchoredPlaces":["altwald","daemmermoor","himmelsinseln","kammgebirge","lindhain","spiegelsee","stollen","weidenhang"],"chapters":["altwald","daemmermoor","finale","folgejahr","kammgebirge","prolog","spiegelsee"],"storyPlace":{"daemmermoor":{"origin":[-36,12,16]},"himmelsinseln":{"origin":[22,12,-60]},"kammgebirge":{"origin":[13,8,32]},"spiegelsee":{"origin":[-12,12,32]}}}
+OK   1.1: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten
+OK   1.1: alte Welt auf Inhaltsstand 5 gebracht
+OK   1.1: alle neuen Kapitel, Anker und Ortsursprünge liegen in der Offline-Partie vor — ["altwald","daemmermoor","finale","folgejahr","kammgebirge","prolog","spiegelsee"]
+OK   1.1: alte Welt samt Saatwert und bestätigter Blockänderung erhalten — {"id":"w-512r04341t530o","rev":4,"seed":3964303381,"content":5,"block":"block.plank","savedPlaces":["weidenhang","stollen","lindhain","altwald"],"villageAnchors":["door.anselm","door.brannik","door.fabius","door.gerda","door.hedda","door.jorin","door.lotte","door.mira","door.ole","door.pim","door.rosweth","door.selma","market","spawn.1","spawn.2","work.anselm","work.brannik","work.fabius","work.gerda","work.hedda","work.jorin","work.lotte","work.mira","work.ole","work.pim","work.rosweth","work.selma"],"anchoredPlaces":["altwald","daemmermoor","himmelsinseln","kammgebirge","lindhain","spiegelsee","stollen","weidenhang"],"chapters":["altwald","daemmermoor","finale","folgejahr","kammgebirge","prolog","spiegelsee"],"storyPlace":{"daemmermoor":{"origin":[-36,12,16]},"himmelsinseln":{"origin":[22,12,-60]},"kammgebirge":{"origin":[13,8,32]},"spiegelsee":{"origin":[-12,12,32]}}}
+OK   1.1: Dorf erscheint in der Spielwelt und die gespeicherten Orte bleiben erhalten
+OK   Übergang: Die bestehende Installation kommt von selbst auf die neue Fassung und startet — {"alt":{"startet":true,"app":null,"kern":null},"abweichendJeAufruf":[1,0],"worker":"activated","neu":{"startet":true,"app":null,"kern":null},"waits":false}
+OK   Übergang: danach startet sie ohne Netz
+OK   Übergang mit Netzabriss nach 40 App-Dateien: Die bestehende Installation kommt von selbst auf die neue Fassung und startet — {"alt":{"startet":true,"app":null,"kern":null},"abweichendJeAufruf":[10,9,0],"worker":"activated","neu":{"startet":true,"app":null,"kern":null},"waits":false}
+OK   Übergang mit Netzabriss nach 40 App-Dateien: danach startet sie ohne Netz
+OK   Tausch: Fassung 1 startet, eine Suche findet nichts Neues
+OK   Netz weg mitten in den App-Dateien: Die Suche meldet „nicht möglich“ und kein Update — {"ergebnis":"error","bereit":false,"hinweise":0}
+OK   Netz weg mitten in den App-Dateien: Der alte Bestand liegt unverändert da, kein halbes Update wartet
+OK   Netz weg mitten in den App-Dateien: Neustart ohne Netz öffnet die alte Fassung — {"startet":true,"app":null,"kern":null}
+OK   Netz weg nach der vorletzten App-Datei: Die Suche meldet „nicht möglich“ und kein Update — {"ergebnis":"error","bereit":false,"hinweise":0}
+OK   Netz weg nach der vorletzten App-Datei: Der alte Bestand liegt unverändert da, kein halbes Update wartet
+OK   Netz weg nach der vorletzten App-Datei: Neustart ohne Netz öffnet die alte Fassung — {"startet":true,"app":null,"kern":null}
+OK   Netz weg im Kern: Die Suche meldet „nicht möglich“ und kein Update — {"ergebnis":"error","bereit":false,"hinweise":0}
+OK   Netz weg im Kern: Der alte Bestand liegt unverändert da, kein halbes Update wartet
+OK   Netz weg im Kern: Neustart ohne Netz öffnet die alte Fassung — {"startet":true,"app":null,"kern":null}
+OK   Server antwortet mit 503: Die Suche meldet „nicht möglich“ und kein Update — {"ergebnis":"error","bereit":false,"hinweise":0}
+OK   Server antwortet mit 503: Der alte Bestand liegt unverändert da, kein halbes Update wartet
+OK   Server antwortet mit 503: Neustart ohne Netz öffnet die alte Fassung — {"startet":true,"app":null,"kern":null}
+OK   vollständige Suche meldet das Update, der laufende Bestand bleibt bis zum Neustart — {"ergebnis":"update","bereit":true,"hinweise":1}
+OK   eine laufende Partie lädt weiter die alten Module, ein eingebetteter Rahmen löst keinen Tausch aus — {"neu":false,"wartet":true}
+OK   der nächste Seitenaufruf tauscht Kern und Apps gemeinsam, samt zusätzlichem Modul und ohne Netz — {"startet":true,"app":{"NEU":2,"ZUSATZ":"da"},"kern":2}
+OK   danach ist nichts mehr offen
+OK   ein abgerissener Tausch wird beim nächsten Aufruf zu Ende gebracht, die weggefallene Datei verschwindet — {"third":{"ergebnis":"update","bereit":true,"hinweise":1},"done":{"startet":true,"app":{"NEU":3,"ZUSATZ":null},"kern":3}}
+OK   eine nach der Suche entfernte App kommt über das Update nicht zurück — []
+OK   mit allen 23 Store-Apps findet die Suche nichts Neues — {"ergebnis":"current","bereit":false,"hinweise":0}
+Konsole: nichts Unerwartetes
+== 50 bestanden, 0 fehlgeschlagen

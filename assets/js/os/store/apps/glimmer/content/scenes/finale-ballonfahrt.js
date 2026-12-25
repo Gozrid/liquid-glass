@@ -18,7 +18,7 @@ const haelften = (ort, glow, more = {}) => ({
 });
 
 export default {
-  id: 'finale.ballonfahrt', name: 'Ballonfahrt', place: 'himmelsinseln', after: { chapter: 'finale', step: 'aufstieg' }, start: 'blende', end: 'blende', alone: true,
+  id: 'finale.ballonfahrt', name: 'Ballonfahrt', place: 'himmelsinseln', after: { chapter: 'finale', step: 'aufstieg' }, start: 'blende', end: 'blende', alone: true, wide: true,
   cast: { ich: { at: 'korb-inseln', face: 0, free: true }, du: { at: 'korb-inseln', face: 0, free: true }, hedda: { at: ['korb-tal', [2, 0, 3.8]], face: 'korb-tal' } },
   sky: { hour: 7 }, weather: 'sun', music: 'himmelsinseln',
   // Auf der Wiese steht der geflickte Ballon als Blöcke. Im Bild fliegt er davon.

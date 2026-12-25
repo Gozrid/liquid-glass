@@ -1,0 +1,40 @@
+OK   D8: das Handy startet mit vier Teilstücken, der Computer mit sechs — {"device":{"coarse":true,"side":390,"saved":null},"first":{"A":{"view":6,"shown":480,"chunks":480,"triangles":21787},"B":{"view":4,"shown":288,"chunks":288,"triangles":14627}}}
+OK   D8: das Handy hält deutlich weniger Teilstücke — 288 statt 480
+OK   D8: „Das Tal leuchtet“ zeigt auf dem Handy sechs Teilstücke — [6,6]
+OK   D8: gewechselt wird hinter der Blende, nach dem Überspringen gilt der Gerätewert — [[1,[4,4],[6,4]],[1,[6,4],[6,6]],[1,[6,6],[4,4]]]
+OK   D8: auch ein Abbruch bringt den Gerätewert zurück — [[6,6],[4,4]]
+OK   D8: endet die Szene weich, gleitet der Dunst zurück — {"bilder":57,"sprung":0.05273140928530928,"danach":[4,4]}
+OK   D8: gemeinsame Szene, von beiden übersprungen: weit, danach der Gerätewert, auch wenn er währenddessen gestellt wird — [[6,6],[6,6],[4,4]]
+OK   D8: nach einem Verbindungsabbruch in der Szene gilt der Gerätewert, die fortgesetzte Szene ist wieder weit — [[6,6],[6,6],[4,4],[4,4]]
+OK   D8: der gemerkte Wert ändert sich durch Szenen nicht
+OK   D8: das Spielmenü nennt die Sichtweite — Sichtweite: nah
+OK   D8: der Knopf steht hinter der Musik — resume save avatar sound music voice view fullscreen menu
+OK   D8: der Fokus bleibt auf dem Knopf
+OK   D8: die Sichtweite wirkt ohne Neuladen in beide Richtungen — [["mittel",360],["weit",440],["nah",288]]
+OK   D8: A bleibt davon unberührt
+OK   D9: ein Foto während des Verlusts endet mit der Meldung
+OK   D9: Rückkehr nach 1 s zeigt keine Tafel
+OK   D9: danach ist das volle Bild wieder da — {"before":{"mean":59,"spread":28},"after":{"mean":59,"spread":28}}
+OK   D9: das nächste Foto gelingt — "Glimmertal 2026-12-25 17.46.58.png"
+OK   D9: capture lehnt ohne Kontext sofort ab — renderer: Grafik verloren
+OK   D9: bleibt die Grafik weg, erscheint die Tafel nach 3 s — 3014 ms
+OK   D9: die Tafel sagt, was zu tun ist — "Das Bild ist weg\n\nDer Browser hat die Grafik angehalten. Euer Stand wird gesichert, bevor die Seite neu lädt.\n\nSeite neu laden"
+OK   D9: die Tafel gibt den gefangenen Mauszeiger frei — ["glim-play glim-input",null]
+OK   D9: Esc öffnet kein Spielmenü darunter
+OK   D9: B spielt derweil weiter
+OK   D9: kommt das Bild doch zurück, schließt sich die Tafel
+OK   D9 und B2: Geht das Bild bei offenem Spielmenü verloren, weicht es der Tafel. Tab bleibt auf ihr, die Figur steht — {"menue":[true,["Das Bild ist weg"],"tafel"],"tasten":["tafel:reload","tafel:reload","tafel:reload"],"weg":0,"zu":[[],"spiel"]}
+OK   D9 und B2: Über Tagebuch und Szene behält die Tafel die Tasten — {"menue":[true,["Das Bild ist weg"],"tafel"],"tasten":["tafel:reload","tafel:reload","tafel:reload"],"weg":0,"zu":[[],"spiel"],"tagebuch":["tafel:reload","tafel:reload","tafel:reload",true],"szene":["tafel:reload","tafel:reload",true]}
+OK   D9 und N2: Kommt die Pause zur offenen Tafel dazu, bleibt die Tafel oben und allein bedienbar — [[["Das Bild ist weg",true,true],["Kurze Pause",false,false]],"tafel"]
+OK   D9 und N2: Ist das Bild wieder da, steht die Pause frei, danach geht es von selbst weiter — [[[["Kurze Pause",true,true]],"pause"],[true,[]]]
+OK   D9 und N2: Geht das Bild in der Pause verloren, liegt die Tafel darüber und überdauert das Ende der Pause — {"darunter":[[["Das Bild ist weg",true,true],["Kurze Pause",false,false]],"tafel"],"danach":[[["Kurze Pause",true,true]],"pause"],"weiter":[true,[]],"darueber":[[["Kurze Pause",false,false],["Das Bild ist weg",true,true]],"tafel"],"ohnePause":[true,[["Das Bild ist weg",true,true]],"tafel"],"ende":[[],true]}
+OK   D9: im Hintergrund zählt die Zeit nicht
+OK   D9: sichtbar zählt sie wieder — 3081 ms
+OK   D9: scheitert der Neuaufbau, erscheint die Tafel gleich — 10 ms
+OK   D9: auch das Handy zeigt die Tafel
+OK   D9: der Mausklick aus dem Spiel heraus erreicht „Seite neu laden“ — ["glim-play glim-input",null]
+OK   D9: „Seite neu laden“ sichert den Stand und lädt neu — {"was":{"rev":283,"tick":357386},"now":{"rev":284,"tick":357386}}
+OK   D9: reißt bei offener Tafel die Verbindung ab, bleibt der Fokus auf der Tafel und geht danach an die Pause — {"state":true,"before":"tafel","after":"pause","tab":"tafel:reload"}
+OK   D8: die Wahl gilt nach dem Neustart weiter, der Computer bleibt bei seiner Vorgabe — [{"view":6,"shown":9,"chunks":7,"triangles":1669},{"view":5,"shown":12,"chunks":6,"triangles":1813}]
+Konsole: nichts Unerwartetes
+== 38 bestanden, 0 fehlgeschlagen

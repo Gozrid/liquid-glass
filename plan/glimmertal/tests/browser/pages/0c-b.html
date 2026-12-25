@@ -95,7 +95,8 @@ window.T = {
     await ed.debug.ready;
     return true;
   },
-  unmount() { ed?.dispose(); db?.close(); db = null; },
+  /** Wie die Sitzung: Der Editor sichert einen geänderten Entwurf still, die Datenbank schließt erst danach. */
+  async unmount(how) { await ed?.dispose(how); db?.close(); db = null; },
   get ed() { return ed; },
   get d() { return ed?.debug; },
   fail(why) { failNext = why; },

@@ -3,7 +3,7 @@
 // verarbeitet die Nachrichten der Gegenstelle. Die Gastgeberin (role 'host') rechnet die Simulation im festen Schritt und
 // verschickt Stände. Das Gastgerät sendet Eingaben und spielt Bestätigtes ein.
 //
-// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, blocked, onScene, solo }) → {
+// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, onContext, blocked, onScene, solo }) → {
 //   receive(channel, message) → boolean     Nachrichten action, delta, result, move, pose
 //   setRunning(boolean, { keep? })          Uhr und Eingabe anhalten bzw. fortsetzen (Pause). keep: nur zum Sichern, Tafeln, Eingabe und Musik bleiben
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
@@ -13,13 +13,14 @@
 //   calm()                                  Bewegung beenden, Zeiger freigeben, bevor eine Fläche der Sitzung aufgeht
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
 //   audio({ sound?, music?, voice? }) → { sound, music, voice }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
+//   view(n?) → 4 | 5 | 6                    Sichtweite in Teilstücken lesen oder stellen, je Gerät gemerkt
 //   closeViews() → boolean                  schließt Rad, Inventar und Figuren-Editor; true, wenn etwas offen war
 //   debug                                   Prüfhaken, siehe unten
 //   dispose()
 // }
 // send(channel, message) → boolean verschickt an die Gegenstelle (fehlt die Verbindung: false). solo: true lässt die
 // Gastgeberin ohne Gegenstelle laufen. onDelta(delta) meldet jede Revision dieses Geräts in ihrer Reihenfolge: die Sitzung
-// schreibt damit das Journal (technik.md 9.2).
+// schreibt damit das Journal (technik.md 9.2). onContext(zustand) reicht Verlust und Rückkehr der Grafik weiter (stage.js).
 // Die Fläche `.glim-play` (stage.js) trägt Zeichenfläche, Touch-Ebene (input.js) und HUD. Eingaben hängen nur an ihr.
 //
 // Phase 1 (technik.md 9.4 bis 9.10): Die Datensätze inventory, look, gesture und ghost spiegelt die Partie aus den Deltas.
@@ -36,7 +37,7 @@
 // (sim/water.js) und meldet ihm jede Blockänderung. `use` wirkt nach dem Ziel (hof.js), das HUD nennt vorab, was die Taste
 // tut. Kiste und Stationen öffnen Tafeln (ui/panels.js), jede bestätigte Revision spielt ihren Klang (audio/).
 
-import { store as prefs } from '../../../../core/util.js';
+import { coarse, store as prefs } from '../../../../core/util.js';
 import { blockTable, WORLD, startBar, CHAPTERS, STORY_CHAPTERS, chapterOf } from './content/catalog.js';
 import { HOF_PATCHES } from './content/places/weidenhang.js';
 import { CHEST_BLOCK } from './content/blocks.js';
@@ -140,6 +141,11 @@ const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', '
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
 const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5, voice: 0.8 });
+const VIEW_KEY = 'glimmer.view';        // Sichtweite, je Gerät gemerkt
+const VIEWS = Object.freeze([4, 5, 6]);
+/** Vorgabe ohne eigene Wahl: Handys (grober Zeiger, kurze Bildschirmseite) vier Teilstücke, alles andere sechs. */
+const viewOf = (saved) => (VIEWS.includes(saved) ? saved : coarse.matches && Math.min(screen.width, screen.height) < 600 ? 4 : 6);
+const SCENE_VIEW = 6;                   // Szenen mit weitem Blick (wide: true) zeigen für ihre Dauer mindestens so weit
 const SCENES_KEY = 'glimmer.scenes';    // 'aus' bei der Gastgeberin: Szenen beginnen nicht von selbst (Prüfungen des übrigen Spiels)
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
@@ -182,7 +188,7 @@ function personInSight(people, eye, dir, limit) {
   return first;
 }
 
-export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, blocked = () => false, onScene = () => {}, solo = false }) {
+export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, onContext = () => {}, blocked = () => false, onScene = () => {}, solo = false }) {
   const host = role === 'host';
   const blocks = blockTable();
   const defOf = (blockId) => blocks.list[blocks.index[blockId]] || null;
@@ -224,8 +230,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
 
   // ---------- Fläche ----------
-  const stage = createStage({ root, blocks, world, converge: true, dataset: { view: 'play', role } });
+  let sightRange = viewOf(prefs.get(VIEW_KEY, null));
+  const stage = createStage({ root, blocks, world, view: sightRange, converge: true, dataset: { view: 'play', role }, onContext });
   const { el, camera } = stage;
+  /** Sichtweite des Geräts, in einer Szene mit weitem Blick deren. Je Bild aus dem Stand der Szene: Wie sie auch endet, danach gilt wieder das Gerät. */
+  const applyView = () => {
+    const k = player.wide(), far = Math.max(sightRange, SCENE_VIEW);
+    if (k === null) stage.setView(sightRange); else stage.setView(far, lerp(sightRange, far, k));
+  };
   const hud = mountHud(el, { blocks, onSlot: (n) => pickSlot(n), onWake: () => wakeUp(), onJournal: hasStory ? () => openJournal() : null,
     onFreeform: (e) => onFreeform(e), onHome: () => wakeHome() });
 
@@ -1379,6 +1391,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
     const film = player.frame(dt, { running: active() });             // Szene: Bild der Zeitleiste statt des Spiels
     const scene = film?.state ?? null;
+    applyView();
     const view = stage.look(pose, dt, film?.camera ?? null);
     // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
     // füllt der Kopf ein Drittel des Bilds (Lichtprobe 1I, Standplatz vor der Haustür)
@@ -1656,6 +1669,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         wake();
       }
       return { ...volume };
+    },
+    /** Sichtweite in Teilstücken (4, 5, 6), je Gerät gemerkt. Ändert nur das Bild. Ohne Angabe: nur lesen. */
+    view(next) {
+      if (VIEWS.includes(next) && !disposed) {
+        sightRange = next;
+        applyView();
+        prefs.set(VIEW_KEY, next);
+      }
+      return sightRange;
     },
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar,
