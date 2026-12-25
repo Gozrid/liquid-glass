@@ -368,6 +368,10 @@ if (on('sichern')) await part('Sichern', [], async (A, B) => {
   const fresh = (await connect(A, B)).ok, walked = await walks(A);
   await key(A, 'Escape');
   t.check('B5 · In der wieder geöffneten Welt läuft die Figur, Esc öffnet das Menü', fresh && walked && await onlyMenu(), J({ fresh, walked }));
+  // Zwei Sicherungen hat dieser Teil selbst abgebrochen (B geht, A geht). Genau diese zwei Meldungen sind erwartet, jede weitere fällt auf
+  const cut = A.logs.filter((l) => l.includes('Gemeinsam sichern NetError: Die Verbindung ist getrennt'));
+  t.check('Sichern · Die Konsole nennt genau die zwei abgebrochenen Sicherungen', cut.length === 2, `${cut.length} Meldungen`);
+  for (const l of cut.slice(0, 2)) A.logs.splice(A.logs.indexOf(l), 1);
 });
 
 // ---------- B5 und B20 mit Szenen ----------
