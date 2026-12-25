@@ -14,17 +14,21 @@
 // Zustand für Prüfungen am Wurzelelement: data-state = idle · preparing · waiting · connecting · open · error,
 // data-error = Fehlercode der letzten Meldung. Textfelder data-field="invite" | "answer", Knöpfe data-act.
 //
-// mountChoice(root, { role, mine, theirs, picked, agreed?, names?, onPick(pick), onBack }) → { update(info), dispose }
+// mountChoice(root, { role, mine, theirs, mineInfo?, theirsInfo?, picked, agreed?, name?, chapters?, onPick(pick), onBack }) → { update(info), dispose }
 //   Wahl bei auseinandergelaufenen Ständen (technik.md 9.9). mine/theirs sind die Köpfe aus sync.onChoice, picked =
-//   { mine, theirs } mit 'host' | 'guest' | null, names = { mine?, theirs? } Weltnamen. update(info) nimmt jedes weitere
+//   { mine, theirs } mit 'host' | 'guest' | null, name der Weltname, mineInfo/theirsInfo = { savedAt, day, chapter } (S10),
+//   chapters = { id: { name } } für den Namen des Kapitels. update(info) nimmt jedes weitere
 //   onChoice entgegen. onPick('host' | 'guest') geht an sync.choose. Fläche mit data-view="choice", data-state="choice",
 //   data-picked (eigene Wahl), data-their-pick, data-agreed="1" nach der Einigung. Knöpfe data-act="pick-host" | "pick-guest"
-//   | "back". Eine Karte je Stand (data-side="host" | "guest") nennt, wessen Stand es ist, Revision und Namen und wer ihn gewählt
-//   hat. Der nicht gewählte Stand bleibt auf dem Gerät, das ihn hatte, als Kopie in der Weltliste erhalten.
+//   | "back". Eine Karte je Stand (data-side="host" | "guest") nennt, wessen Stand es ist, Name, Spieltag, Kapitel und
+//   Speicherzeit und wer ihn gewählt hat. Die höhere Revision trägt „Hier wurde mehr gespielt“ (data-more), nicht die spätere Uhr:
+//   Die Zeit kommt vom jeweiligen Gerät. Der nicht gewählte Stand bleibt auf dem Gerät, das ihn hatte, als Kopie in der Weltliste erhalten.
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { peekCode } from '../net/invite.js';
+import { calendarOf } from '../sim/clock.js';
+import { dateText, stampText } from './hud.js';
 
 style('glimmer-lobby', `
 .glim-lobby { display: flex; justify-content: center; flex: 1; min-height: 0; overflow: auto; padding: 22px 18px 28px; color: #f6f1e4;
@@ -66,6 +70,9 @@ style('glimmer-lobby', `
 .glim-choice-card[data-mine-pick="1"] { border-color: #f3c76b; background: rgba(243, 199, 107, .14); }
 .glim-choice-card h3 { margin: 0; font-size: 16px; font-weight: 700; }
 .glim-choice-card p { margin: 0; font-size: 14px; line-height: 1.4; color: rgba(246, 241, 228, .8); }
+.glim-choice-detail { display: grid; gap: 3px; }
+.glim-choice-detail p:first-child { font-size: 15px; font-weight: 600; color: #f6f1e4; }
+.glim-choice-card .glim-choice-more { font-weight: 600; color: #bdd9ad; }
 .glim-choice-card .glim-choice-who { min-height: 20px; font-size: 13.5px; font-weight: 600; color: #ffe2a6; }
 .glim-choice-card button { margin-top: auto; }
 .glim-lobby[data-view="choice"] .glim-lobby-status i { background: #f3c76b; }
@@ -380,10 +387,10 @@ const CARD_TITLE = {
   theirs: { host: 'Stand der Gastgeberin', guest: 'Stand deiner Mitspielerin (Gast)' },
 };
 
-export function mountChoice(root, { role = 'host', mine, theirs, picked = { mine: null, theirs: null }, agreed = false, names = {}, onPick = null, onBack = null } = {}) {
+export function mountChoice(root, { role = 'host', mine, theirs, mineInfo = null, theirsInfo = null, picked = { mine: null, theirs: null }, agreed = false, name = '', chapters = {}, onPick = null, onBack = null } = {}) {
   if (role !== 'host' && role !== 'guest') throw new TypeError(`Rolle: host oder guest, nicht ${role}`);
   let gone = false;
-  let info = { mine, theirs, picked, agreed, names };
+  let info = { mine, theirs, mineInfo, theirsInfo, picked, agreed };
   const call = (fn, ...args) => { try { fn?.(...args); } catch (err) { console.error('[glimmer/lobby]', err); } };
   const button = (act, label, onclick, cls = '') => h(`button${cls ? `.${cls}` : ''}`, { type: 'button', dataset: { act }, onclick: () => { if (!gone) onclick(); } }, label);
 
@@ -393,10 +400,11 @@ export function mountChoice(root, { role = 'host', mine, theirs, picked = { mine
   const cards = {};
   for (const side of ['host', 'guest']) {
     const title = h('h3');
-    const detail = h('p');
+    const detail = h('div.glim-choice-detail');
+    const more = h('p.glim-choice-more', { hidden: true }, 'Hier wurde mehr gespielt');
     const who = h('p.glim-choice-who');
     const pick = button(`pick-${side}`, 'Diesen Stand nehmen', () => call(onPick, side), 'main');
-    cards[side] = { el: h('section.glim-choice-card', { dataset: { side } }, title, detail, who, pick), title, detail, who, pick };
+    cards[side] = { el: h('section.glim-choice-card', { dataset: { side } }, title, detail, more, who, pick), title, detail, more, who, pick };
   }
   const el = h('div.glim-lobby', { dataset: { view: 'choice', role, state: 'choice' } },
     h('div.glim-lobby-box',
@@ -409,13 +417,18 @@ export function mountChoice(root, { role = 'host', mine, theirs, picked = { mine
       outcome));
   root.append(el);
 
-  function describe(head, name) {
-    if (!head) return 'Noch kein Stand.';
-    return `${name ? `„${name}“ · ` : ''}Revision ${head.rev}`;
+  const UNKNOWN = 'Stand ohne nähere Angaben';
+  /** Zeilen einer Karte: Welt und Spieltag, Kapitel, Speicherzeit. Ein Gerät mit einer älteren Fassung schickt nichts davon. */
+  function describe(head, about) {
+    if (!head) return ['Noch kein Stand.'];
+    const chapter = about?.chapter && Object.hasOwn(chapters, about.chapter) ? chapters[about.chapter].name : '';
+    const saved = stampText(about?.savedAt);
+    const day = about?.day ? dateText(calendarOf(about.day)) : '';
+    if (!day && !chapter && !saved) return [UNKNOWN];
+    return [[name ? `„${name}“` : '', day].filter(Boolean).join(' · '), chapter && `Kapitel: ${chapter}`, saved && `Gesichert ${saved}`].filter(Boolean);
   }
   function render() {
     const p = info.picked || {};
-    const nm = info.names || {};
     el.dataset.picked = p.mine || '';
     el.dataset.theirPick = p.theirs || '';
     if (info.agreed) el.dataset.agreed = '1'; else delete el.dataset.agreed;
@@ -426,7 +439,10 @@ export function mountChoice(root, { role = 'host', mine, theirs, picked = { mine
       const own = side === role;
       const c = cards[side];
       c.title.textContent = CARD_TITLE[own ? 'mine' : 'theirs'][side];
-      c.detail.textContent = describe(own ? info.mine : info.theirs, own ? nm.mine : nm.theirs);
+      const [stand, about, other] = own ? [info.mine, info.mineInfo, info.theirs] : [info.theirs, info.theirsInfo, info.mine];
+      c.detail.replaceChildren(...describe(stand, about).map((line) => h('p', line)));
+      c.more.hidden = !(stand && other && stand.rev > other.rev);
+      c.el.dataset.more = c.more.hidden ? '0' : '1';
       const byMe = p.mine === side;
       const byThem = p.theirs === side;
       c.who.textContent = byMe && byThem ? 'Ihr habt beide diesen Stand gewählt.' : byMe ? 'Du hast diesen Stand gewählt.' : byThem ? 'Deine Mitspielerin hat diesen Stand gewählt.' : '';
@@ -444,14 +460,14 @@ export function mountChoice(root, { role = 'host', mine, theirs, picked = { mine
     const chosen = p.mine && p.mine === p.theirs ? p.mine : null;
     if (!chosen) outcome.textContent = '';
     else if (chosen === role) outcome.textContent = 'Ihr spielt mit deinem Stand weiter. Deine Mitspielerin behält ihren bisherigen Stand als Kopie in ihrer Weltliste.';
-    else outcome.textContent = `Ihr spielt mit dem Stand ${role === 'host' ? 'deiner Mitspielerin' : 'der Gastgeberin'} weiter. Dein bisheriger Stand (${describe(info.mine, nm.mine)}) bleibt als Kopie in deiner Weltliste erhalten.`;
+    else outcome.textContent = `Ihr spielt mit dem Stand ${role === 'host' ? 'deiner Mitspielerin' : 'der Gastgeberin'} weiter. Dein bisheriger Stand (${describe(info.mine, info.mineInfo)[0]}) bleibt als Kopie in deiner Weltliste erhalten.`;
   }
   render();
 
   return {
     update(next = {}) {
       if (gone) return;
-      info = { ...info, ...next, names: next.names || info.names };
+      info = { ...info, ...next };
       render();
     },
     dispose() {

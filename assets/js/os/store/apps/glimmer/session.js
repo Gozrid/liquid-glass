@@ -32,7 +32,7 @@ import { createFullscreen } from './ui/fullscreen.js';
 import { dateText, stampText } from './ui/hud.js';
 import { mountLobby, mountChoice, describePause, OPEN_ELSEWHERE } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
-import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
+import { WORLD, PLACES, CHAPTERS, STORY_CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
 import { DEFAULT_LOOKS, colorOf, nameOf } from './content/looks.js';
 import { validatePlace } from './place-format.js';
 import { openLasting } from './save/db.js';
@@ -41,6 +41,7 @@ import { createWorldLibrary } from './save/world-store.js';
 import { storyPlacement, regionPlacements, storyStartRecords, contentFor } from './save/migrations.js';
 import { applyDayLength, calendarOf, DEFAULT_DAY_LENGTH } from './sim/clock.js';
 import { validateWorld, WORLD_FILE } from './save/codec.js';
+import { journalHistory } from './ui/journal.js';
 import { mountEditor } from './builder/editor.js';
 import { createPeer } from './net/peer.js';
 import { createSync } from './net/sync.js';
@@ -143,6 +144,12 @@ const actorsOf = (checkpoint) => Object.values(checkpoint.actors).sort((a, b) =>
 const firstActor = (checkpoint) => actorsOf(checkpoint)[0].id;
 /** „Auf diesem Gerät: 12. Frühling, Jahr 1, gesichert 22.12.2026, 20:14“. Ältere Welten haben noch keinen Kalender. */
 const standLine = (where, day, stamp) => `${where}: ${[day ? dateText(calendarOf(day)) : '', stamp].filter(Boolean).join(', ')}`;
+
+/** Was die Wahl zwischen zwei Ständen über den eigenen zeigt (S10). → { savedAt, day, chapter } */
+function describeStand(store) {
+  const records = store.peek()?.records ?? {};
+  return { savedAt: store.savedAt?.() ?? null, day: records.calendar?.main?.day ?? null, chapter: journalHistory(STORY_CHAPTERS, records).at(-1)?.id ?? null };
+}
 
 /** Lautstärkestufen im Spielmenü. */
 const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, label: 'leise' }, { value: 0.5, label: 'mittel' }, { value: 0.8, label: 'laut' }]);
@@ -678,6 +685,7 @@ export function createSession({ win, root, args = {} }) {
       onSaveAt: (head) => (mine() ? saveAt(head) : Promise.reject(new Error('Sitzung beendet'))),
       onSaved: (info) => { if (mine()) saved(info?.head); },
       onSaveAsk: () => { if (mine()) saveTogether(); },
+      describe: () => describeStand(net.store),
     });
     enter('lobby', () => mountLobby(over, {
       peer, role: net.role, notice, unsaved: net.role === 'guest' && isVolatile(net.store),
@@ -711,7 +719,8 @@ export function createSession({ win, root, args = {} }) {
     enter('syncing', () => {
       const view = mountChoice(over, {
         ...info,
-        names: { mine: worldName(n.store.peek?.() || null) },
+        name: worldName(n.store.peek?.() || null),                  // beide Stände sind dieselbe Welt
+        chapters: STORY_CHAPTERS,
         onPick: (pick) => { if (n === net) n.sync?.choose(pick); },
         onBack: () => { if (n === net) showMenu(); },
       });

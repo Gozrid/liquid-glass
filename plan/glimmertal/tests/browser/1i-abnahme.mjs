@@ -629,8 +629,10 @@ try {
   const CH = `${WIN} [data-view="choice"]`;
   const choiceBoth = (await Promise.all([A, B].map((p) => p.page.waitForSelector(CH, { timeout: 20000 }).then(() => true, () => false)))).every(Boolean);
   metrics.sync.choiceShownMs = Date.now() - t9;
-  const cards = await A.page.evaluate((s) => [...document.querySelectorAll(`${s} .glim-choice-card`)].map((c) => c.querySelector('p')?.textContent), CH);
+  const cards = await A.page.evaluate((s) => [...document.querySelectorAll(`${s} .glim-choice-card`)].map((c) => [...c.querySelectorAll('.glim-choice-detail p')].map((x) => x.textContent).join(', ')), CH);
+  const cards9 = await B.page.evaluate((s) => [...document.querySelectorAll(`${s} .glim-choice-card`)].map((c) => [...c.querySelectorAll('.glim-choice-detail p')].map((x) => x.textContent).join(', ')), CH);
   t.check('beim Verbinden erscheint die Wahl auf beiden Geräten', choiceBoth, `${metrics.sync.choiceShownMs} ms · ${cards.join(' | ')}`);
+  t.check('beide Geräte zeigen auf beiden Karten dieselben Angaben', cards.length === 2 && j(cards) === j(cards9) && cards.every((x) => /„Wiesenhof am Bach“ · \d+\. .+, Jahr \d+.*Gesichert \d\d\.\d\d\.\d{4}, \d\d:\d\d$/.test(x)), cards9.join(' | '));
   await A.page.click(`${CH} [data-act="pick-host"]`);
   await B.page.click(`${CH} [data-act="pick-guest"]`);
   const differ = (await Promise.all([A, B].map((p) => p.page.waitForSelector(`${CH}[data-differ="1"]`, { timeout: 8000 }).then(() => true, () => false)))).every(Boolean);

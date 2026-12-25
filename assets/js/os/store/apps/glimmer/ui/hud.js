@@ -243,7 +243,7 @@ export function dateText(d) {
 }
 const stamp = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
 /** Zeitpunkt in Millisekunden → '22.12.2026, 20:14', sonst ''. */
-export const stampText = (ms) => (Number.isFinite(ms) ? stamp.format(new Date(ms)) : '');
+export const stampText = (ms) => (Number.isFinite(ms) && Math.abs(ms) <= 8.64e15 ? stamp.format(new Date(ms)) : '');
 /** Unter diesem Wert ist die Energie deutlich markiert. */
 export const LOW_ENERGY = 20;
 /** Energie für die Anzeige: { value, max } oder eine Zahl (max 100) → { value, max, ratio 0…1, low } oder null. */

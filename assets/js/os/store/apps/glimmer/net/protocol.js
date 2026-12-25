@@ -79,6 +79,8 @@ const isName = (v) => isStr(v) && !(v in Object.prototype);
 const isRecord = (v) => isObj(v) && isName(v.collection) && isName(v.id) && 'value' in v;
 const isCause = (v) => isStr(v) || (isObj(v) && isStr(v.actorId) && isInt(v.actionId));
 const isAncestors = (v) => Array.isArray(v) && v.length <= MAX_ANCESTORS && v.every((a) => isObj(a) && isInt(a.rev) && isStr(a.hash));
+/** Beschreibung eines Stands für die Wahl (S10): Speicherzeit, Spieltag, Kapitel. Fehlendes und null heißen: nicht bekannt. */
+const isInfo = (v) => isObj(v) && [['savedAt', isNum], ['day', (n) => isInt(n, 1)], ['chapter', isStr]].every(([k, test]) => v[k] == null || test(v[k]));
 const isMode = (v) => REQUEST_MODES.includes(v);
 
 // Je Art: [Feld, Prüfung, wahlfrei]. Zusätzliche Felder sind erlaubt (spätere Fassungen dürfen ergänzen).
@@ -92,7 +94,7 @@ const FIELDS = {
     ['blocks', (v) => Array.isArray(v) && v.every(isEdit)], ['records', (v) => Array.isArray(v) && v.every(isRecord)]],
   result: [['actionId', isInt], ['accepted', (v) => typeof v === 'boolean'], ['rev', orNull(isInt)], ['reason', orNull(isStr)]],
   away: [['away', (v) => typeof v === 'boolean']],
-  history: [['head', orNull(isHead)], ['ancestors', isAncestors], ['actorId', orNull(isStr), true]],
+  history: [['head', orNull(isHead)], ['ancestors', isAncestors], ['actorId', orNull(isStr), true], ['info', isInfo, true]],
   request: [['from', orNull(isInt)], ['to', orNull(isInt)], ['mode', isMode]],
   syncBegin: [['id', isStr], ['head', isHead], ['bytes', (v) => isInt(v, 1)], ['parts', (v) => isInt(v, 1)],
     ['mode', isMode, true], ['from', isInt, true], ['ancestors', isAncestors, true]],

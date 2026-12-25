@@ -320,6 +320,33 @@ for (const c of storeCases(envFor())) test(`Speichervertrag (Ersatz-DB): ${c.nam
 
 const libOf = (data, extra = {}) => createWorldLibrary({ db: fakeDb(data), applyDeltas: S.applyDeltas, hashState: S.hashState, validate, flushEvery: 60000, ...extra });
 
+test('world-store: savedAt nennt das letzte Sichern, ein Schnappschuss beim Öffnen zählt nicht', async () => {
+  const data = fakeData();
+  const cp = fresh('Uhr');
+  const deltas = sampleDeltas(cp, 3);
+  let time = 1000;
+  const lib = () => libOf(data, { now: () => time, compactAfter: 2 });
+  const guest = lib().guest();
+  assert.equal(guest.savedAt(), null);
+  const first = lib();
+  const store = await first.create(cp);
+  assert.equal(store.savedAt(), 1000);
+  time = 2000;
+  store.append(deltas[0]);
+  await store.flush();
+  assert.equal(store.savedAt(), 2000);
+  time = 3000;                                                       // wie nach einem Absturz: Das Journal reicht über den Schnappschuss hinaus
+  const again = await lib().open(cp.worldId);
+  await again.close();
+  const l = lib();
+  assert.equal((await l.list())[0].savedAt, 2000);
+  const third = await l.open(cp.worldId);
+  assert.deepEqual([third.savedAt(), third.head().rev], [2000, 1]);
+  time = 4000;
+  await third.put(await third.exportState());
+  assert.equal(third.savedAt(), 4000);
+});
+
 test('world-store: zweite Verbindung schreibt dazwischen → conflict, status nennt es, Stand bleibt ladbar', async () => {
   const data = fakeData();
   const cp = fresh('Zwei Fenster');

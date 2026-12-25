@@ -20,7 +20,7 @@
 //   here = Listeneintrag der vorhandenen Welt samt day oder null
 // library.close() → Promise   schließt alle Speicher dieser Bibliothek (Vorgemerktes wird noch geschrieben), nicht db
 //
-// store.durable (immer true) · head() · actorId() · bind(actorId) · hash(cp) · peek() · use(worldId) · put(cp) · importState(cp, { ancestors })
+// store.durable (immer true) · savedAt() → ms oder null (zuletzt gesichert, bloßes Öffnen zählt nicht) · head() · actorId() · bind(actorId) · hash(cp) · peek() · use(worldId) · put(cp) · importState(cp, { ancestors })
 // store.exportState() · append(delta) · flush() · importDeltas(deltas) · ancestors(limit = 32) · hashAt(rev) · deltas(from, to)
 // store.confirm(head) · confirmed() · fork({ name? }) · status() → { worldId, rev, pending, error } · watch(fn) → abmelden
 // store.close() → Promise   schreibt Vorgemerktes noch, danach wirft jeder Aufruf `closed`
@@ -366,7 +366,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
         if (batch.length) { rec.rev = batch[batch.length - 1].rev; rec.savedAt = at; }
         if (next) {
           putSnap(t, next.head, next.state);
-          Object.assign(rec, { head: next.head, name: worldName(next.state), savedAt: at, kept: [...rec.kept.filter((k) => !sameHead(k, next.head)), proof(next.head)] });
+          Object.assign(rec, { head: next.head, name: worldName(next.state), kept: [...rec.kept.filter((k) => !sameHead(k, next.head)), proof(next.head)] });
           prune(t, rec);
         }
       });
@@ -452,6 +452,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
       },
       hash: (checkpoint) => hashState(checkpoint),
       peek: () => (snap ? clone(snap) : null),
+      savedAt: () => w?.savedAt ?? null,
 
       async use(worldId) {
         usable();

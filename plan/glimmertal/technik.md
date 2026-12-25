@@ -651,17 +651,18 @@ render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), se
 ### 9.9 · Abgleich, Wiederaufnahme und gemeinsames Sichern (1N)
 
 ```text
-createSync({ peer, store, versions, onReady, onPause, onChoice, onSaveAt, onSaved, onSaveAsk, partBytes, retries, heartbeat = 2000, silence = 7000, saveTimeout = 10000, clock })
+createSync({ peer, store, versions, onReady, onPause, onChoice, onSaveAt, onSaved, onSaveAsk, describe, partBytes, retries, heartbeat = 2000, silence = 7000, saveTimeout = 10000, clock })
 sync.begin(role) · sync.receive(channel, message) · sync.connection(state) · sync.status · sync.dispose()      wie 8.7
 sync.choose(pick) → boolean        'host' | 'guest': Wahl dieses Geräts bei auseinandergelaufenen Ständen
 sync.save(head) → Promise<Head>    nach dem eigenen Schreiben: sendet saveAt und saved, löst auf, sobald die Gegenseite denselben Kopf quittiert
 sync.askSave() → boolean           Gastgerät: bittet die Gastgeberin mit saveAsk um das gemeinsame Sichern
 onReady({ role, head, actorId, how, received })      how: 'same' | 'delta' | 'full' | 'chosen' · received: dieses Gerät hat einen Stand übernommen
-onChoice({ role, mine: Head, theirs: Head, picked: { mine, theirs }, agreed })      erneut bei jeder Änderung der Wahl
+onChoice({ role, mine: Head, theirs: Head, mineInfo, theirsInfo, picked: { mine, theirs }, agreed })      erneut bei jeder Änderung der Wahl
 onSaveAt(head) → Promise<Head>     die Gegenseite fordert die Sicherung: die Sitzung schreibt (store.put) und liefert ihren Kopf
 onSaved({ head })                  beide Quittungen für denselben Kopf liegen vor (auf dem Gerät, das nicht save() gerufen hat)
 onSaveAsk()                        Gastgeberin: das Gastgerät bittet um das gemeinsame Sichern
-ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, agreed?, names?, onPick(pick), onBack }) → { update(info), dispose }
+describe() → { savedAt, day, chapter }      Beschreibung des eigenen Stands für die Wahl, jeder Wert darf null sein
+ui/lobby.js   mountChoice(root, { role, mine, theirs, mineInfo?, theirsInfo?, picked, agreed?, name?, chapters?, onPick(pick), onBack }) → { update(info), dispose }
               Fläche mit data-view="choice" und data-state="choice", Knöpfe data-act="pick-host" | "pick-guest" | "back"
 ```
 
@@ -679,6 +680,7 @@ ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, agreed?, names?, o
 - **Fähigkeit im `hello`.** `hello.history: true` kündigt den Abgleich über den Verlauf an. `createSync` setzt es, sobald der Speicher `use`, `ancestors`, `hashAt`, `deltas`, `importDeltas` und `fork` hat (`hasHistory(store)`). Fehlt es auf einer Seite, gleichen beide wie in Phase 0 ab.
 - **Urteil ohne eigene Nachricht.** Wer nicht vorn liegt, sendet `request`. Wer vorn liegt, wartet darauf und überträgt erst dann. Erhält eine Seite ein `request`, obwohl sie selbst eines gesendet hat, liegt keine vorn: beide erhalten `onChoice`.
 - **Übertragung.** `syncBegin { mode: 'delta', from }` trägt die Deltas ab `from + 1` als JSON-Liste, `syncBegin { mode: 'full', ancestors }` den vollständigen Stand. `ancestors` und die Liste in `history` haben höchstens 256 Einträge (`MAX_ANCESTORS`). `history` darf `actorId` nennen.
+- **Beschreibung der Stände** (Korrektur S10). `history` darf `info { savedAt, day, chapter }` tragen: Speicherzeit in Millisekunden aus `store.savedAt()`, Spieltag aus `records.calendar.main.day`, ID des letzten Kapitels aus `journalHistory`. Die Karten der Wahl zeigen sie statt der Revision, „Hier wurde mehr gespielt“ folgt der höheren Revision, nicht der Uhr. Ohne `info` (Fassung 1.0.1) steht dort „Stand ohne nähere Angaben“.
 - **Einigung bei der Wahl.** `choose { pick, n, seen }`: `n` zählt die eigenen Wahlen, `seen` nennt die zuletzt erhaltene Wahl der anderen. Einig ist eine Seite erst, wenn die erhaltene Wahl der eigenen gleicht und deren `seen` die eigene letzte Wahl nennt. Gekreuzte Umentscheidungen führen so nie zu zwei verschiedenen Ständen. `agreed` in `onChoice` zeigt die Einigung an.
 - **Fehler beim gemeinsamen Sichern.** `sync.save` lehnt mit `{ code }` ab: `save_timeout` (Frist `saveTimeout`), `save_mismatch`, `save_failed` (die Gegenseite meldete `saved.error`, Feld `remote`), `save_closed` (Verbindung weg), `save_busy` (eine Sicherung für einen anderen Kopf läuft schon). Für denselben Kopf liefert ein zweiter Aufruf dasselbe Versprechen.
 - **Gerät ohne dauerhaften Speicher** (Korrektur S3). `store.durable` ist `true` bei der Weltbibliothek und `false` beim flüchtigen Speicher. Ein flüchtiges Gastgerät lehnt `onSaveAt` mit `code: 'volatile'` ab, bei der Gastgeberin kommt `save_failed` mit `remote: 'volatile'` an, und niemand ruft `confirm`. Eine flüchtige Gastgeberin beginnt das gemeinsame Sichern nicht. Das HUD zeigt dort immer `none`, die Lobby warnt den Gast mit `unsaved: true`.

@@ -1,7 +1,7 @@
 // sync.js — Glimmertal: Begrüßung, Abgleich über den Verlauf, Wahl bei auseinandergelaufenen Ständen, gemeinsames Sichern und
 // Herzschlag (technik.md 8.7 und 9.9). Eigentümer: N.
 //
-// createSync({ peer, store, versions, onReady, onPause, onChoice, onSaveAt, onSaved, onSaveAsk,
+// createSync({ peer, store, versions, onReady, onPause, onChoice, onSaveAt, onSaved, onSaveAsk, describe,
 //              partBytes = 12288, retries = 2, heartbeat = 2000, silence = 7000, saveTimeout = 10000, clock }) → sync
 //   sync.begin(role)                 role 'host' | 'guest'. Startet einen neuen Durchlauf und sendet `hello`.
 //   sync.receive(channel, message)   → true, wenn die Nachricht zum Abgleich gehört (verbraucht), sonst false
@@ -23,9 +23,11 @@
 //
 // Rückrufe: onReady({ role, head, actorId, how: 'same' | 'delta' | 'full' | 'chosen', received }) · onPause({ reason, … })
 //   onChoice({ role, mine, theirs, picked: { mine, theirs }, agreed }) bei jeder Änderung der Wahl (agreed: beide gleich)
+//   mineInfo, theirsInfo: { savedAt, day, chapter } oder null, was beide über ihren Stand gesagt haben
 //   onSaveAt(head) → Promise<Head>   die Gegenseite fordert die Sicherung: die Sitzung schreibt und liefert ihren Kopf
 //   onSaved({ head })                beide Quittungen für denselben Kopf liegen vor (Gerät, das nicht save() gerufen hat)
 //   onSaveAsk()                      Gastgeberin: das Gastgerät bittet um eine gemeinsame Sicherung
+//   describe() → { savedAt, day, chapter }   beschreibt den eigenen Stand, geht als info mit history hinaus (jeder Wert darf null sein)
 // Gründe für onPause: closed (bei Stille mit silent: true), version, no_world, transfer, mismatch, store (code: Kennung des Speicherfehlers), diverged sowie
 // Gründe aus einem empfangenen `bye` (dann mit remote: true).
 // clock = { now() → ms, set(fn, ms) → Kennung, clear(Kennung) } macht die Zeit in Prüfungen steuerbar (Vorgabe: Uhr des Systems).
@@ -38,7 +40,7 @@
 // Nachrichtenfolge (G = Gastgeberin, A = Gastgerät; jede Seite arbeitet die Nachrichten eines Durchlaufs der Reihe nach ab):
 //   1. G und A senden hello. Unverträgliche Fassung → bye { reason: 'version' } und onPause. Hat G keine Welt → bye no_world.
 //   2. Phase 0 (ein Speicher ohne Verlauf): A vergleicht die Köpfe: gleich → ready, sonst request { mode: 'full' } (weiter bei 5).
-//   3. Verlauf: A bindet einen leeren Speicher mit store.use(Welt der G). Dann senden beide history { head, ancestors, actorId }.
+//   3. Verlauf: A bindet einen leeren Speicher mit store.use(Welt der G). Dann senden beide history { head, ancestors, actorId, info? }.
 //   4. Urteil, sobald beide history vorliegen. Gleiche Köpfe: „same“, A sendet ready (weiter bei 6). Sonst führt jede Seite nur
 //      den eigenen Nachweis: sie liegt vorn, wenn ihr Kopf der anderen Welt gehört, die Revision der anderen niedriger ist und
 //      store.hashAt(andere.rev) oder die eigene gesendete Vorgängerliste deren Fingerabdruck belegt (ohne Kopf der anderen
@@ -120,7 +122,7 @@ const SYSTEM_CLOCK = {
 };
 
 export function createSync({
-  peer, store, versions = VERSIONS_MODULE, onReady = null, onPause = null, onChoice = null, onSaveAt = null, onSaved = null, onSaveAsk = null,
+  peer, store, versions = VERSIONS_MODULE, onReady = null, onPause = null, onChoice = null, onSaveAt = null, onSaved = null, onSaveAsk = null, describe = null,
   partBytes = PART_BYTES, retries = 2, heartbeat = 2000, silence = 7000, saveTimeout = 10000, clock = SYSTEM_CLOCK,
 } = {}) {
   const tag = Math.random().toString(36).slice(2, 8);
@@ -304,9 +306,11 @@ export function createSync({
     try { if (head) ancestors = (await store.ancestors()).slice(0, MAX_ANCESTORS).map(({ rev, hash }) => ({ rev, hash })); } catch (err) { fail(me, err); return; }
     if (stale(me)) return;
     me.mine = { ...me.mine, actorId: store.actorId() };
-    me.myHist = { head, ancestors };
+    let info = null;
+    try { info = head && describe ? describe() : null; } catch (err) { console.warn('[glimmer/sync] Beschreibung', err); }
+    me.myHist = { head, ancestors, info };
     me.phase = 'history';
-    if (!send(me, { type: 'history', head, ancestors, actorId: me.mine.actorId })) return;
+    if (!send(me, { type: 'history', head, ancestors, actorId: me.mine.actorId, ...(info ? { info } : {}) })) return;
     if (me.theirHist) await judge(me);
   }
   /** Urteil aus beiden Köpfen und dem eigenen Nachweis (Ablauf, Punkt 4). */
@@ -334,7 +338,7 @@ export function createSync({
   // ---------- Wahl bei auseinandergelaufenen Ständen ----------
   function choiceInfo(me) {
     const c = me.choice;
-    return { role: me.role, mine: me.myHist.head, theirs: me.theirHist.head, picked: { mine: c.mine.pick, theirs: c.theirs.pick }, agreed: c.agreed };
+    return { role: me.role, mine: me.myHist.head, theirs: me.theirHist.head, mineInfo: me.myHist.info, theirsInfo: me.theirHist.info, picked: { mine: c.mine.pick, theirs: c.theirs.pick }, agreed: c.agreed };
   }
   function diverged(me) {
     me.verdict = 'diverged';
@@ -478,7 +482,7 @@ export function createSync({
       }
       case 'history':
         if (!me.history || me.theirHist) return;
-        me.theirHist = { head: m.head, ancestors: m.ancestors };
+        me.theirHist = { head: m.head, ancestors: m.ancestors, info: m.info ?? null };
         me.theirHead = m.head;
         if (m.actorId !== undefined) me.theirs = { ...me.theirs, actorId: m.actorId };
         if (me.myHist) await judge(me);

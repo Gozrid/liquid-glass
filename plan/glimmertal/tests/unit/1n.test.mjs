@@ -99,7 +99,7 @@ async function advanceBoth(clocks, ms, step = 500) {
 
 /**
  * Zwei Sitzungsenden über den Testtransport. Die „Sitzung“ beginnt den Abgleich bei 'open' und reicht Zustände weiter.
- * opts je Seite: { store, versions, clock, choice: true (onChoice vorhanden), saveAt(head) → Promise<Head>, saveAsk }
+ * opts je Seite: { store, versions, clock, choice: true (onChoice vorhanden), saveAt(head) → Promise<Head>, saveAsk, describe }
  */
 function harness({ host, guest, auto = true, sync = {} }) {
   const pair = createTransportPair({ auto });
@@ -118,6 +118,7 @@ function harness({ host, guest, auto = true, sync = {} }) {
       onSaveAt: o.saveAt || null,
       onSaved: (x) => ev[role].push(['saved', x]),
       onSaveAsk: o.saveAsk || null,
+      describe: o.describe || null,
     });
     return s;
   };
@@ -150,6 +151,8 @@ test('Protokoll: neue Arten choose, saveAsk, ping und pong samt Kanal und Feldpr
   ok({ type: 'history', head: H, ancestors: [{ rev: 3, hash: 'ab' }], actorId: null });
   bad({ type: 'history', head: H, ancestors: [{ rev: -1, hash: 'ab' }] }, 'ancestors');
   bad({ type: 'history', head: H, ancestors: Array.from({ length: protocol.MAX_ANCESTORS + 1 }, (_, i) => ({ rev: i, hash: 'x' })) }, 'ancestors');
+  for (const info of [{ savedAt: 1.5, day: 12, chapter: 'daemmermoor' }, { savedAt: null, day: null, chapter: null }, {}]) ok({ type: 'history', head: H, ancestors: [], info });
+  for (const info of [null, 'heute', { savedAt: 'heute' }, { day: 0 }, { day: 1.5 }, { chapter: 3 }]) bad({ type: 'history', head: H, ancestors: [], info }, 'info');
   ok({ type: 'syncBegin', id: 'x', head: H, bytes: 9, parts: 1 });
   ok({ type: 'syncBegin', id: 'x', head: H, bytes: 9, parts: 1, mode: 'delta', from: 1 });
   bad({ type: 'syncBegin', id: 'x', head: H, bytes: 9, parts: 1, mode: 'teil' }, 'mode');
@@ -312,17 +315,36 @@ test('Verlauf: höheres rev ohne Beleg beweist nichts – andere Welt-ID desselb
 });
 
 // ---------- Auseinandergelaufene Stände ----------
-async function divergedPair({ hostChoice = true, guestChoice = true, auto = true } = {}) {
+async function divergedPair({ hostChoice = true, guestChoice = true, auto = true, describe = {} } = {}) {
   const cp = world();
   const common = sampleDeltas(cp, 3);
   const A = await profileWith(cp, [...common, ...sampleDeltas(cp, 3, 3)], 'a');       // Gastgeberin: Revision 6
   const B = await profileWith(cp, [...common, otherDelta(cp, 4)], 'b');               // Gast: anderer Zweig an Revision 4
   const host = spy(await A.lib.open(cp.worldId), ['fork']);
   const guest = spy(B.lib.guest(), ['fork']);
-  const h = harness({ host: { store: host, choice: hostChoice }, guest: { store: guest, choice: guestChoice }, auto });
+  const h = harness({ host: { store: host, choice: hostChoice, describe: describe.host }, guest: { store: guest, choice: guestChoice, describe: describe.guest }, auto });
   return { cp, A, B, host, guest, h, hostHead: host.head() };
 }
 const lastChoice = (h, role) => h.of(role, 'choice').at(-1);
+
+test('Auseinandergelaufen: Beide sehen dieselben Angaben zu beiden Ständen, ein Gerät ohne Angaben stört nicht', async () => {
+  const infoOf = { host: { savedAt: 1766430840000, day: 12, chapter: 'daemmermoor' }, guest: { savedAt: null, day: 3, chapter: null } };
+  const seen = async (describe) => {
+    const { h } = await divergedPair({ describe });
+    h.pair.connect();
+    await until(() => h.of('host', 'choice').length && h.of('guest', 'choice').length);
+    const [a, b] = [lastChoice(h, 'host'), lastChoice(h, 'guest')];
+    assert.deepEqual([a.mineInfo, a.theirsInfo], [b.theirsInfo, b.mineInfo], 'beide Geräte sehen dasselbe');
+    return { a, h };
+  };
+  const both = await seen({ host: () => infoOf.host, guest: () => infoOf.guest });
+  assert.deepEqual([both.a.mineInfo, both.a.theirsInfo], [infoOf.host, infoOf.guest]);
+  const old = await seen({ host: () => infoOf.host });                                    // die andere Seite spielt noch mit 1.0.1
+  assert.deepEqual([old.a.mineInfo, old.a.theirsInfo], [infoOf.host, null]);
+  assert.equal('info' in old.h.sent('history', 'b')[0].message, false);
+  const broken = await seen({ host: () => { throw new Error('Absicht'); }, guest: () => infoOf.guest });
+  assert.deepEqual([broken.a.mineInfo, broken.a.theirsInfo], [null, infoOf.guest], 'eine misslungene Beschreibung hält den Abgleich nicht auf');
+});
 
 test('Auseinandergelaufen: beide erhalten onChoice, gleiche Wahl – das unterlegene Gastgerät bewahrt seinen Stand als Kopie', async () => {
   const d = await divergedPair();
@@ -333,8 +355,8 @@ test('Auseinandergelaufen: beide erhalten onChoice, gleiche Wahl – das unterle
   h.pair.connect();
   await until(() => h.of('host', 'choice').length && h.of('guest', 'choice').length);
   assert.deepEqual(h.sent('request').map((e) => e.from).sort(), ['a', 'b'], 'beide melden, dass sie nicht vorn liegen');
-  assert.deepEqual(lastChoice(h, 'host'), { role: 'host', mine: d.hostHead, theirs: guestHead, picked: { mine: null, theirs: null }, agreed: false });
-  assert.deepEqual(lastChoice(h, 'guest'), { role: 'guest', mine: guestHead, theirs: d.hostHead, picked: { mine: null, theirs: null }, agreed: false });
+  assert.deepEqual(lastChoice(h, 'host'), { role: 'host', mine: d.hostHead, theirs: guestHead, mineInfo: null, theirsInfo: null, picked: { mine: null, theirs: null }, agreed: false });
+  assert.deepEqual(lastChoice(h, 'guest'), { role: 'guest', mine: guestHead, theirs: d.hostHead, mineInfo: null, theirsInfo: null, picked: { mine: null, theirs: null }, agreed: false });
   assert.equal(h.host.sync.status.phase, 'choice');
   assert.equal(h.host.sync.choose('host'), true);
   await until(() => lastChoice(h, 'guest').picked.theirs === 'host');

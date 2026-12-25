@@ -509,7 +509,53 @@ export async function datei(browser, t, dir) {
   return logs;
 }
 
-const PARTS = { datei, fluechtig, trennung, platz, fenster };
+/** Liest die Wahl zwischen zwei Ständen. → [{ side, lines, more }, …] */
+export const choiceCards = (p) => p.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-choice-card`)].map((c) => ({ side: c.dataset.side, lines: [...c.querySelectorAll('.glim-choice-detail p')].map((x) => x.textContent), more: c.dataset.more === '1' })), WIN);
+
+export async function wahl(browser, t, dir) {
+  const { A, B, ok } = await pair(browser, 'Unser Hof');
+  t.check('zwei Geräte spielen eine neue Welt', ok);
+  await bothToMenu(A, B);
+  const [{ worldId }] = await shelf(A);
+  // Beide spielen getrennt weiter, je mit einem Hilfsgerät: A drei Schritte, B einen
+  const logs = [];
+  const alone = async (p, steps) => {
+    const H = await openContext(browser, { tag: 'S9: ' });
+    await desktop(H.page);
+    await storeInstall(H.page);
+    const m = await meet(p, H, worldId);
+    for (let i = 0; i < steps; i += 1) await act(p);
+    await bothToMenu(p, H);
+    logs.push(...H.logs);
+    await H.close();
+    return m.ok;
+  };
+  const both = [await alone(A, 3), await alone(B, 1)];
+  const saved = (p) => ses(p, (s) => s.library().then((l) => l.list()).then((l) => l.map(({ rev, savedAt }) => ({ rev, savedAt }))[0]));
+  const [a, b] = [await saved(A), await saved(B)];
+  t.check('beide spielen getrennt weiter', both.every(Boolean) && a.rev > b.rev, `A ${a.rev}, B ${b.rev}`);
+  await A.page.click(`${WIN} [data-world="${worldId}"] [data-act="open-world"]`);
+  await B.page.click(`${WIN} [data-way="join"]`);
+  await B.page.fill(area('invite'), await code(A, 'invite'));
+  await B.page.click(btn('join'));
+  await A.page.fill(area('answer'), await code(B, 'answer'));
+  await A.page.click(btn('connect'));
+  await Promise.all([A, B].map((p) => p.page.waitForSelector(`${WIN} [data-view="choice"]`, { timeout: 20000 }).catch(() => {})));
+  const [ca, cb] = [await choiceCards(A), await choiceCards(B)];
+  t.check('nach getrenntem Weiterspielen zeigen beide Geräte auf beiden Karten dieselben Angaben', ca.length === 2 && j(ca) === j(cb), j(ca));
+  const stampOf = (ms) => new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+  t.check('jede Karte nennt Welt, Spieltag und die Zeit des letzten Sicherns, keine Revision', [[ca[0], a], [ca[1], b]].every(([c, s]) => c?.lines[0] === '„Unser Hof“ · 1. Frühling, Jahr 1' && c.lines.at(-1) === `Gesichert ${stampOf(s.savedAt)}` && !/Revision/.test(j(c))), j(cb));
+  t.check('nur der weiter gespielte Stand trägt „Hier wurde mehr gespielt“', ca[0]?.side === 'host' && ca[0].more && !ca[1].more);
+  await shot(B, dir, '9-wahl-karten');
+  await A.page.click(`${WIN} [data-act="pick-host"]`);
+  await B.page.click(`${WIN} [data-act="pick-host"]`);
+  t.check('nach der Einigung spielen beide weiter', (await Promise.all([stateIs(A, 'playing'), stateIs(B, 'playing')])).every(Boolean));
+  logs.push(...[A, B].flatMap((p) => p.logs));
+  for (const p of [A, B]) await p.close();
+  return logs;
+}
+
+const PARTS = { datei, fluechtig, trennung, platz, fenster, wahl };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await assertServer();
   const run = runDir('1i-speicher');
