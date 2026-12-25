@@ -13,7 +13,7 @@
 //   Seite „Szenen“ (17.9): nur mit data.scenes = [{ id, name }…], den gesehenen Szenen; onScene(id) zeigt eine noch einmal.
 //   helpers = { blueprintCells, blueprintNeed } aus sim/building.js; ohne blueprintCells keine Draufsicht.
 // Rein: journalActors · journalPins (Orte, Himmelsinseln kind 'sky', Ballon kind 'balloon') · journalHistory · CREDITS_STEP
-//   · isCreditsStep(view) · creditsSeen(records) · journalLore(lore, records) · mapView(points, seen, grid) · compass(from, to)
+//   · isCreditsStep(view) · creditsSeen(records) · journalLore(lore, records) · mapView(points, seen, grid)
 //
 // 7M (technik.md 16.9): mountJournal(root, { …, map? }) und data.lore?
 //   map    Kartenmaler aus createValleyMap. Mit ihm zeigt die Karte das Geländebild der besuchten Flächen (sim/map.js), ohne ihn
@@ -43,6 +43,7 @@ import { arrowFocus, panelKeys, freeformHand, copyCheck, copyPayload, cleanName,
   sizeText, turnText, thingDef, COPY_PROBLEMS, FREEFORM_LIMITS } from './hud.js';
 import { itemDef } from '../content/items.js';
 import { keep, patch, runs } from './patch.js';
+import { compass } from './compass.js';
 
 style('glimmer-journal', `
 .glim-journal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center;
@@ -261,17 +262,6 @@ export function mapView(points, seen = null, grid = null) {
     [z0, z1] = fit(z0, z1, grid.z0, grid.z0 + grid.d);
   }
   return { x0, z0, w: x1 - x0, d: z1 - z0 };
-}
-
-const WINDS = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'];
-/** Richtung und Abstand von from nach to auf der Karte (Norden ist −Z): „23 Blöcke Richtung Nordosten“. */
-export function compass(from, to) {
-  if (!hasPos(from) || !hasPos(to)) return '';
-  const dx = to[0] - from[0], dz = to[2] - from[2];
-  const n = Math.round(Math.hypot(dx, dz));
-  if (n < 3) return 'Hier bei dir';
-  const wind = WINDS[(Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) + 8) % 8];
-  return `${n} Blöcke Richtung ${wind}`;
 }
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());

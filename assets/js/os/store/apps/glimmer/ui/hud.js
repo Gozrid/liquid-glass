@@ -26,6 +26,8 @@
 //                   Gleiche view noch einmal (auch als neues Objekt) ändert nichts am DOM, darf also je Bild gerufen werden.
 //                   Ein neuer Schritt hebt sich kurz hervor (data-fresh), ein Rollenwechsel tauscht nur den Text.
 //                   final: zeigt den Abschluss und blendet nach STEP_FADE ms aus (data-gone, hidden). null entfernt die Anzeige.
+//   setWay(text)    Richtung und Entfernung zum Ziel unter dem Schritttext (wayTo aus ui/compass.js), '' blendet aus. Steht außerhalb der
+//                   vorgelesenen Fläche (.glim-hud-step-live) · [data-glim-way]
 //   Phase 2 (11.8). Jede Anzeige trägt eine eigene Kennung mit den Werten als data-Attributen; gleiche Werte noch einmal ändern
 //   nichts am DOM (alles darf je Bild gerufen werden). null blendet die Anzeige aus.
 //   setEnergy({ value, max })   Balken mit Zahl bei der Uhr, unter LOW_ENERGY deutlich rot · [data-glim-energy] data-value, data-max, data-low
@@ -767,6 +769,9 @@ style('glimmer-hud', `
 .glim-hud-step-count { font-size: 11.5px; font-weight: 650; letter-spacing: .03em; color: #ffe2a6; }
 .glim-hud-step-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
 .glim-hud-step-text { margin: 0; font-size: 13px; line-height: 1.32; color: rgba(255, 255, 255, .9); }
+.glim-hud-step-live { display: flex; flex-direction: column; gap: 3px; }
+.glim-hud-step-way { margin: 2px 0 0; font-size: 12.5px; font-weight: 650; line-height: 1.32; color: #ffe2a6; font-variant-numeric: tabular-nums; }
+.glim-hud-step-way[hidden] { display: none; }
 .glim-hud-step-do { display: flex; flex-wrap: wrap; gap: 4px; }
 .glim-hud-step-ctl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 9px; font-size: 12px; font-weight: 650;
   background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); white-space: nowrap; }
@@ -1081,7 +1086,8 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const hint = h('div.glim-hud-hint', { hidden: true, role: 'status', dataset: { glimHint: '', control: '', text: '' } }, hintKbd, hintCtl, hintText);
   const rest = h('div.glim-rest', { hidden: true, dataset: { glimRest: '', self: 'false', other: 'false' } });
   const fallen = h('div.glim-rest.glim-down', { hidden: true, dataset: { glimDown: '', self: 'true', left: '', wake: 'false' } });   // 7K
-  let step = null;             // { el, view, timer, fresh }
+  let step = null;             // { el, live, view, timer, fresh }
+  const way = h('p.glim-hud-step-way', { hidden: true, dataset: { glimWay: '' } });
   let formKey = null;
   let suggest = false;
   let hintNow = null;          // { text, control }
@@ -1199,10 +1205,14 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     const doEl = ctl ? h('span.glim-hud-step-do', { 'aria-label': `Bedienung: ${ctl === 'both' ? 'Faden oder Benutzen' : CONTROL_NAME[ctl]}` },
       ...(ctl === 'both' ? ['thread', 'use'] : [ctl]).map(chip)) : null;
     let el = step.el;
-    if (!el) { el = step.el = h('section.glim-hud-step', { role: 'status', 'aria-live': 'polite' }); info.append(el); }
+    if (!el) {
+      step.live = h('div.glim-hud-step-live', { role: 'status', 'aria-live': 'polite' });
+      el = step.el = h('section.glim-hud-step', {}, step.live, way);        // die Richtung wechselt beim Gehen und wird nicht vorgelesen
+      info.append(el);
+    }
     el.setAttribute('aria-label', `${v.chapterName || 'Kapitel'}: ${count}`);
     Object.assign(el.dataset, { glimStep: '', step: String(v.id ?? ''), role: v.role || '', control: ctl || '', final: String(!!v.final), chapter: String(v.chapterId ?? '') });
-    el.replaceChildren(h('header', h('span.glim-hud-step-count', count), doEl), h('b.glim-hud-step-title', String(v.title ?? '')),
+    step.live.replaceChildren(h('header', h('span.glim-hud-step-count', count), doEl), h('b.glim-hud-step-title', String(v.title ?? '')),
       v.text ? h('p.glim-hud-step-text', String(v.text)) : '');
     if (!fresh) return;                                       // Rollenwechsel: nur der Inhalt, keine neue Hervorhebung
     delete el.dataset.gone;
@@ -1275,6 +1285,11 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (gone) return;
       el.classList.toggle('is-pending', !!on);
       el.setAttribute('aria-busy', on ? 'true' : 'false');
+    },
+    setWay(text = '') {
+      if (gone || way.textContent === text) return;
+      way.textContent = text;
+      way.hidden = !text;
     },
     setClock(uhr) {
       if (gone) return;

@@ -20,7 +20,7 @@ export default freeze({
     {
       id: 'start',
       title: 'Rufe im Nebel',
-      text: { both: 'Hinter dem alten Steg ruft jemand. Beginnt beide am Story-Stein und folgt den Bohlenwegen zu den Moorlichtern.' },
+      text: { both: 'Im Dämmermoor ruft jemand durch den Nebel. Trefft euch am Story-Stein und folgt den Bohlen.' },
       mark: mark('story-stein'),
       agree: 'start',
       when: null,
