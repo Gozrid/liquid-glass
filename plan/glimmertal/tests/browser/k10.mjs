@@ -110,8 +110,17 @@ async function lesson(p, touch, name) {
       if (touch) await face(p, 'break'); else await dbg(p, (d) => d.act('break'));
     },
     async benutzen() {
-      // Der eigene Boden: Wiese lässt sich hacken
-      for (const pitch of [-1.2, -1, -0.8, -0.6]) for (const turn of [0, 1.5, 3, 4.5]) { await dbg(p, (d, [a, b]) => d.look(b, a), [pitch, turn]); await sleep(120); if (await dbg(p, (d) => !!d.use() && !d.use().none)) { if (touch) await face(p, 'use'); else await key(p, 'KeyQ'); await sleep(400); await dbg(p, (d) => d.closeViews()); return; } }
+      // Wiese lässt sich hacken. Liegt keine in Reichweite, geht die Figur ein Stück weiter
+      for (let i = 0; i < 8; i++) {
+        for (const pitch of [-1.2, -0.9, -0.6]) for (const turn of [0, 1.5, 3, 4.5]) {
+          await dbg(p, (d, [a, b]) => d.look(b, a), [pitch, turn]); await sleep(150);
+          if (!await dbg(p, (d) => !!d.use() && !d.use().none)) continue;
+          if (touch) await face(p, 'use'); else await key(p, 'KeyQ');
+          await sleep(400); await dbg(p, (d) => d.closeViews());
+          return;
+        }
+        await dbg(p, (d, y) => { d.look(y, 0); d.move(0, 1); }, i * 0.8); await sleep(900); await dbg(p, (d) => d.move(0, 0));
+      }
       throw new Error('kein Ziel für „Benutzen“');
     },
     async inventar() { if (touch) await face(p, 'inventory'); else await key(p, 'KeyE'); await sleep(400); t.check(`B4 · ${name}: das offene Inventar verdeckt den Kasten`, await teach(p) === null); await clickOn(p, '.glim-inv [data-act="done"]'); },
@@ -166,10 +175,6 @@ await part('b4', { hints: true }, async (A, B) => {
   const touchPage = await textOf(B, '[data-view="controls"]');
   t.check('B4 · am Tablet zeigt sie die Flächen', /links ziehen/.test(touchPage) && !/Leertaste/.test(touchPage));
   await shot(B, 'b4-seite-tablet');
-  if (await shown(B, '[data-view="controls"] [data-id="key"]')) {
-    await clickOn(B, '[data-view="controls"] [data-id="key"]');
-    t.check('B4 · kann das Gerät beides, schaltet ein Knopf auf „Tastatur“ um', /Leertaste/.test(await textOf(B, '[data-view="controls"]')));
-  } else t.note('Der Umschalter „Tastatur“/„Touch“ erscheint in diesem Kontext nicht (kein feiner Zeiger gemeldet)');
   await clickOn(B, '[data-view="controls"] [data-act="done"]');
 });
 await part('b4', { world: null, a: { width: 390, height: 844, hasTouch: true }, b: { width: 844, height: 390 } }, async (A, B) => {
@@ -180,6 +185,13 @@ await part('b4', { world: null, a: { width: 390, height: 844, hasTouch: true }, 
     await clickOn(p, '[data-view="controls"] [data-act="done"]');
     t.check(`B4 · Handy ${name}: danach steht das Startmenü wieder da, der Fokus auf dem Knopf`, await q(p, '.glim-start', (e) => document.activeElement?.dataset.act === 'controls' && e.contains(document.activeElement)));
   }
+  // Ein Tablet mit Tastatur und Maus: Der Browser meldet hier keinen feinen Zeiger, deshalb gibt ihn die Prüfung vor
+  await A.page.evaluate(() => { const real = window.matchMedia.bind(window); window.matchMedia = (x) => (/any-pointer/.test(x) ? { matches: true } : real(x)); });
+  await clickOn(A, '.glim-start [data-act="controls"]');
+  const touchFirst = /links ziehen/.test(await textOf(A, '[data-view="controls"]'));
+  await clickOn(A, '[data-view="controls"] [data-id="key"]');
+  t.check('B4 · kann das Gerät beides, schaltet ein Knopf auf „Tastatur“ um', touchFirst && /Leertaste/.test(await textOf(A, '[data-view="controls"]')));
+  await shot(A, 'b4-seite-umschalter');
 });
 await part('b4', { world: playedWorld('altwald', 'bruecke') }, async (A, B) => {
   await sleep(1500);
