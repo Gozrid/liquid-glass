@@ -1,0 +1,114 @@
+{
+  "gegenprobe": null,
+  "teil1": {
+    "Chromium-5": {
+      "result": "verbunden",
+      "ms": 54,
+      "pakete": {
+        "host": 19,
+        "guest": 102,
+        "dropped": 83
+      },
+      "gastgeberin": "0.1:inviting 5.4:connecting 5.5:open",
+      "gast": "0.0:joining 5.2:connecting 5.2:open"
+    },
+    "Firefox-5": {
+      "result": "verbunden",
+      "ms": 21,
+      "pakete": {
+        "host": 17,
+        "guest": 24,
+        "dropped": 7
+      },
+      "gastgeberin": "0.0:inviting 5.1:connecting 5.1:open",
+      "gast": "0.0:joining 5.1:connecting 5.1:open"
+    },
+    "Chromium-20": {
+      "result": "verbunden",
+      "ms": 55,
+      "pakete": {
+        "host": 18,
+        "guest": 262,
+        "dropped": 243
+      },
+      "gastgeberin": "0.0:inviting 20.3:connecting 20.4:open",
+      "gast": "0.0:joining 20.2:connecting 20.2:open"
+    },
+    "Firefox-20": {
+      "result": "verbunden",
+      "ms": 13,
+      "pakete": {
+        "host": 17,
+        "guest": 45,
+        "dropped": 28
+      },
+      "gastgeberin": "0.0:inviting 20.1:connecting 20.1:open",
+      "gast": "0.0:joining 20.1:connecting 20.1:open"
+    },
+    "Chromium-90": {
+      "result": "verbunden",
+      "ms": 56,
+      "pakete": {
+        "host": 21,
+        "guest": 1222,
+        "dropped": 1201
+      },
+      "gastgeberin": "0.0:inviting 90.3:connecting 90.4:open",
+      "gast": "0.0:joining 90.2:connecting 90.2:open"
+    },
+    "Firefox-90": {
+      "result": "verbunden",
+      "ms": 11,
+      "pakete": {
+        "host": 17,
+        "guest": 143,
+        "dropped": 126
+      },
+      "gastgeberin": "0.0:inviting 90.1:connecting 90.1:open",
+      "gast": "0.0:joining 90.0:connecting 90.0:open"
+    },
+    "Chromium-300": {
+      "result": "verbunden",
+      "ms": 55,
+      "pakete": {
+        "host": 19,
+        "guest": 3705,
+        "dropped": 3686
+      },
+      "gastgeberin": "0.0:inviting 300.3:connecting 300.4:open",
+      "gast": "0.0:joining 300.2:connecting 300.2:open"
+    },
+    "Firefox-300": {
+      "result": "verbunden",
+      "ms": 12,
+      "pakete": {
+        "host": 17,
+        "guest": 437,
+        "dropped": 420
+      },
+      "gastgeberin": "0.0:inviting 300.1:connecting 300.1:open",
+      "gast": "0.0:joining 300.0:connecting 300.0:open"
+    }
+  },
+  "teil2": {
+    "ms": 346,
+    "vorher": [
+      "Gilt noch 14 Minuten.",
+      "Gilt noch 14 Minuten."
+    ],
+    "nachher": [
+      "Gilt noch 13 Minuten.",
+      "Gilt noch 13 Minuten."
+    ],
+    "pakete": {
+      "host": 409,
+      "guest": 1421,
+      "dropped": 1204
+    }
+  },
+  "sekunden": 303,
+  "browser": {
+    "chromium": "159.0.8154.6",
+    "firefox": "159.0"
+  }
+}

@@ -138,9 +138,19 @@ python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.m
 
 Das Tor bildet eine verdeckte Seite nach: `visibilityState`, `visibilitychange` und angehaltene Bildschleife. Teile: `sichern`, `gestalten`, `pause`, `abschied`, `start`, `szene`.
 
+## Codetausch über zwei Router
+
+```sh
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-router.mjs                              # etwa sechs Minuten
+GLIMMER_GEGENPROBE=ohne python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/echt-router.mjs      # muss rot enden
+```
+
+Zwei Kontexte auf einem Rechner erreichen sich direkt und zeigen deshalb nicht, was zwischen zwei Internetanschlüssen passiert. `router.mjs` bildet beide Router mit örtlichen UDP-Anschlüssen nach: Herein kommt nur, was in den letzten 30 Sekunden von innen angefragt wurde. Teil 1 prüft `createPeer` in Chromium und Firefox mit 5, 20, 90 und 300 Sekunden zwischen Antwortcode und Einlösen, Teil 2 geht über Store und Lobby. Alle Wartezeiten laufen nebeneinander. Firefox zählt nur mit, wenn Playwright ihn auf dem Rechner hat. `GLIMMER_WARTEN=5,20` kürzt die Wartezeiten, `GLIMMER_TEIL=1` oder `2` wählt einen Teil, `GLIMMER_GEGENPROBE=<Commit>` nimmt `net/peer.js` aus diesem Commit. Safari, echte Router und das iPad im Messenger gehören weiter zur Geräteprobe 0T.
+
 ## Aufbau
 
 ```text
+router.mjs                     zwei nachgebildete Internet-Router für den Codetausch
 lib.mjs                        Serverprüfung, stumme Browser, Kontexte und Profile, fableOS bedienen, Berichtsordner, Zähler
 fixtures/index.mjs             Prüfdaten in Node laden: testBlocks, edgePlace, actionsScript, checkpointFor
 fixtures/blocks-v1.json        Testpalette: block.air, block.grass, block.stone, block.plank (mit Feld light)
@@ -150,6 +160,7 @@ fixtures/transport.mjs         steuerbarer Testtransport mit der Schnittstelle v
 fixtures/memory-store.mjs      Speicherersatz mit der Schnittstelle von save/world-store.js (technik.md 9.2)
 fixtures/store-contract.mjs    Prüfreihe des Speichervertrags, läuft in Node und im Browser gegen Ersatz und echten Speicher
 fixtures/fake-db.mjs           Ersatz-Datenbank für Node mit der tx-Schnittstelle aus save/db.js, Fassung 2 (1B)
+fixtures/fake-idb.mjs          Ersatz für indexedDB in Node unter dem echten save/db.js: Verbindung trennen, Öffnen und Schreiben scheitern lassen
 fixtures/saves/                ab Phase 1: Musterwelten je Speicherformat (world-v1) und fableOS-Sicherungen (backup-v1)
 fixtures/backups/              kleine fableOS-Sicherungen für das Prüftor Systemsicherung: alt-ohne-abschnitt.json, mit-abschnitt.json (make.mjs)
 szenen/                        Prüfwelten, reine Szenenprüfung, Bildhinweise und Probeszenen (Cutscenes)

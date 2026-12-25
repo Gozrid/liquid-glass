@@ -75,7 +75,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Eine Browserprüfung öffnet „Verlauf“ vor und nach dem Abspann. Der Text der Seite enthält kein „null“.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="n1"></a>**N1 · Einladung und Antwort gelten je 15 Minuten, auch über zwei Internetanschlüsse**
+- [x] <a id="n1"></a>**N1 · Einladung und Antwort gelten je 15 Minuten, auch über zwei Internetanschlüsse** · 24.12.2026 · f92c05d2 (Geräteprobe offen)
   - **Behebt:** [NETZ-01](berichte/review/2026-12-22/netz/BERICHT.md#netz-01--über-zwei-internetanschlüsse-verfällt-der-antwortcode-nach-rund-15-sekunden), [NETZ-09](berichte/review/2026-12-22/netz/BERICHT.md#netz-09--einladung-und-antwort-haben-verschiedene-fristen) (kritisch)
   - **Lösung:** Der Ablauf mit zwei Codes bleibt. Neu ist ein Nachschub: Beide Geräte bieten ihrem Browser die Wege der Gegenseite alle fünf Sekunden neu an. So sucht er weiter, und der eigene Router bleibt offen. Alles passiert in `net/peer.js`, an den Codes ändert sich nichts.
     - **Fristen:** `TIMEOUTS` wird `{ gather: 3000, invite: 15 * 60000, wait: 15 * 60000, connect: 90000, lost: 3000, feed: 5000 }`. Den Wert `lost` ändert erst N4.
@@ -90,14 +90,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Das Router-Tor aus P1 besteht in Chromium und Firefox mit 5, 20, 90 und 300 s Wartezeit, ohne Nachschub ist es rot. Die Lobby zeigt auf beiden Seiten die Restzeit. `browser/0d-n.mjs` bleibt grün, es setzt `connect` und `wait` selbst. An echten Geräten: Computer und iPad an zwei Anschlüssen, Codes per Messenger, Einlösen nach 1, 5 und 10 Minuten, einmal je Gastgeberin. Beim Weg über den Messenger das iPad einmal wirklich verlassen und einmal „Teilen …“ benutzen.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="n9"></a>**N9 · Der Gast liest, was er selbst tun kann**
+- [x] <a id="n9"></a>**N9 · Der Gast liest, was er selbst tun kann** · 24.12.2026 · 741a9a95
   - **Behebt:** [NETZ-10](berichte/review/2026-12-22/netz/BERICHT.md#netz-10--der-gast-wird-aufgefordert-eine-einladung-zu-erstellen) (niedrig)
   - **Lösung:** `failedError(step, role)` bekommt die Rolle aus `at.role`. Für den Gast lautet der Text: „Die Verbindung kam nicht zustande (Schritt: …). Bitte um eine neue Einladung und füge sie hier ein.“ Der Text der Gastgeberin bleibt. Der Knopf `data-act="new"` heißt beim Gast „Neuen Code einfügen“ und tut dasselbe wie heute: Feld leeren und markieren. Der Ersatztext in `failed()` der Lobby richtet sich ebenso nach der Rolle.
   - **Dateien:** `net/peer.js:46`, `net/peer.js:91`, `net/peer.js:167`, `ui/lobby.js:174`, `ui/lobby.js:229`
   - **Fertig, wenn:** Beim Gast steht in keiner Fehlermeldung „Erstelle eine neue Einladung“ und kein Knopf heißt „Neue Einladung“. `browser/0d-n.mjs:230` erwartet beim Gast noch „Neue Einladung“ und wird angepasst.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="n6"></a>**N6 · Klappt die Direktverbindung nicht, sagt die Lobby warum und was hilft**
+- [x] <a id="n6"></a>**N6 · Klappt die Direktverbindung nicht, sagt die Lobby warum und was hilft** · 24.12.2026 · 274d5420 (Geräteprobe offen)
   - **Behebt:** [NETZ-07](berichte/review/2026-12-22/netz/BERICHT.md#netz-07--fehlt-ein-weg-ins-internet-rät-die-lobby-endlos-zu-neuen-einladungen) (mittel)
   - **Lösung:** Vorerst ohne Vermittlungsserver (TURN), dafür mit klaren Hinweisen. Ob ein Vermittler nötig ist, zeigt 0T.
     - **Weg ins Internet erkennen:** `hasWayOut(pc)` in `net/peer.js` sucht im eigenen Code einen Kandidaten `typ srflx` oder `typ relay` oder eine öffentliche IPv6-Adresse. `peer.info.reach` ist dann `'internet'`, sonst `'local'`. Ohne `iceServers` (lokale Prüfungen) bleibt es `null`.
@@ -184,7 +184,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Das Router-Tor aus P1 trennt für 10 Sekunden: Beide zeigen die Tafel, danach läuft die Partie ohne neue Codes weiter, und die Fingerabdrücke sind gleich. Nach 150 s Ausfall stehen beide bei „Neue Einladung“ oder „Erneut beitreten“. Neuer Fall in `unit/1n.test.mjs` für `onQuiet`. In `browser/0d-n.mjs` Teil 8 (Absturz der Seite) erhält C `timeouts: { lost: 3000 }`.
   - **Umfang:** mittel · **Braucht:** N1, N2, N3
 
-- [ ] <a id="s1"></a>**S1 · Trennt der Browser die Datenbank, öffnet Glimmertal sie selbst neu und sichert weiter**
+- [x] <a id="s1"></a>**S1 · Trennt der Browser die Datenbank, öffnet Glimmertal sie selbst neu und sichert weiter** · 24.12.2026 · 64bc3920 (Geräteprobe offen)
   - **Behebt:** [SPEI-01](berichte/review/2026-12-22/speicher/BERICHT.md#spei-01--trennt-der-browser-die-datenbank-sichert-das-gerät-bis-zum-neuladen-nichts-mehr-und-die-weltliste-verschwindet) (hoch)
   - **Lösung:** Die Verbindung heilt an einer Stelle, unterhalb von Weltbibliothek und Entwürfen. Laufende Partie, Weltliste und Baumeister brauchen dann keine eigene Behandlung.
     - **Neuer Griff:** `save/db.js` bekommt `openLasting(options)`. Die Funktion wartet auf das erste `openDb` und wirft dessen Fehler wie bisher. Danach liefert sie ein Objekt mit derselben Schnittstelle (`tx`, `close`, `closed`, `version`, `stores`).
@@ -198,7 +198,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Nach einem `close`-Ereignis mitten in der Partie steht die nächste Revision ohne Neuladen in der Datenbank, und die Weltliste ist vollständig. Belege: neue Fälle in `unit/1p.test.mjs` (Trennung zwischen zwei `flush`, zwei gleichzeitige Zugriffe öffnen nur einmal, gescheitertes Öffnen heilt beim nächsten Versuch) und ein neuer Teil in `browser/1i-abnahme.mjs`. Teil 11 dort (Speicher gesperrt) bleibt unverändert grün. Der Kern lief mit der Ersatzdatenbank bereits als Probe.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="s5"></a>**S5 · Solange das Gerät nicht sichern kann, bleibt die Fehleranzeige stehen und nennt den Grund**
+- [x] <a id="s5"></a>**S5 · Solange das Gerät nicht sichern kann, bleibt die Fehleranzeige stehen und nennt den Grund** · 24.12.2026 · 8a411bde
   - **Behebt:** [SPEI-04](berichte/review/2026-12-22/speicher/BERICHT.md#spei-04--bei-vollem-speicher-verschwindet-die-fehleranzeige-sofort-wieder) (mittel)
   - **Lösung:**
     - **Anzeige bleibt:** `journal()` setzt `idle` nur noch, wenn `n.saved` weder `idle` noch `error` ist. Erst wenn der Speicher keinen Fehler mehr meldet, wechselt die Anzeige von `error` auf `local`.
@@ -287,7 +287,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Ablauf aus `berichte/review/2026-12-22/speicher/update-abbruch.mjs` lässt nach dem Netzabriss die alte Fassung starten und meldet kein Update. Nach einer vollständigen Suche startet die neue, auch wenn sie ein zusätzliches Modul mitbringt. Der Ablauf wird Teil von `browser/3i-update.mjs`. Grün bleiben `0a.mjs`, `0e-offline.mjs`, `6i.mjs` und `7q.mjs`.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="s8"></a>**S8 · Eine Datei aus einer neueren Fassung rät zum Aktualisieren, nicht zum Wegwerfen**
+- [x] <a id="s8"></a>**S8 · Eine Datei aus einer neueren Fassung rät zum Aktualisieren, nicht zum Wegwerfen** · 24.12.2026 · 379d3384
   - **Behebt:** [SPEI-09](berichte/review/2026-12-22/speicher/BERICHT.md#spei-09--eine-datei-aus-einer-neueren-fassung-gilt-als-beschädigt) (mittel)
   - **Lösung:** `storeText(err, fallback)` wertet zuerst `err.reason` aus, dann `err.code`. Texte für `importWorld`:
     - `too_new`, `unsupported_format`, `unsupported_generator`: „Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.“
@@ -300,7 +300,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Eine Datei mit höherem Inhaltsstand und eine mit unbekanntem Generator zeigen den Rat zum Aktualisieren. Beleg: Browserprüfung in `browser/1i-abnahme.mjs`, Teil 10. Zeile 693 dort lädt eine halbe Datei und erwartet den alten Satz, sie erwartet künftig den Text zu `bad_json`.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="s9"></a>**S9 · Kommt während des Sicherns eine Änderung dazu, bleibt der Verlauf vollständig**
+- [x] <a id="s9"></a>**S9 · Kommt während des Sicherns eine Änderung dazu, bleibt der Verlauf vollständig** · 24.12.2026 · 88fed252
   - **Behebt:** [NETZ-08](berichte/review/2026-12-22/netz/BERICHT.md#netz-08--trifft-beim-schreiben-eine-weitere-revision-ein-verwirft-der-speicher-den-verlauf-der-welt) (niedrig)
   - **Lösung:** `put()` in `save/world-store.js` entscheidet beim Aufruf, nicht erst nach dem Fingerabdruck.
     - **Festhalten:** Vor dem ersten `await` steht `current = w && state.worldId === w.worldId && state.rev === lastRev()`.
@@ -325,7 +325,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Nach getrenntem Weiterspielen zeigen beide Geräte auf beiden Karten dieselben Angaben. Belege: `unit/1n.test.mjs` (mit und ohne `info`), Wahl-Teil in `browser/1i-abnahme.mjs`.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="s11"></a>**S11 · Weltdateien, Sicherungen und Nachrichten mit unmöglichen Werten werden abgelehnt**
+- [x] <a id="s11"></a>**S11 · Weltdateien, Sicherungen und Nachrichten mit unmöglichen Werten werden abgelehnt** · 24.12.2026 · c733cc25
   - **Behebt:** [SPEI-11](berichte/review/2026-12-22/speicher/BERICHT.md#spei-11--ein-datensatz-mit-der-sammlung-__proto__-verändert-die-ganze-seite) (niedrig), [SPEI-12](berichte/review/2026-12-22/speicher/BERICHT.md#spei-12--weltdateien-mit-unmöglichen-werten-werden-angenommen) (niedrig)
   - **Lösung:** Drei Prüfstellen, alle vorhanden, werden strenger.
     - **Verbotene Namen:** Sammlung oder ID, die `in Object.prototype` liegt (`__proto__`, `constructor`, `toString` …), lehnen ab: `fold` in `state.js` mit einem Fehler, `validateWorld` mit `bad_records` oder `bad_record`, `isRecord` in `net/protocol.js` mit `bad_field`. `fold` braucht die Prüfung selbst, weil Sicherungen ihre Deltas falten, bevor der Stand geprüft wird.
@@ -1909,7 +1909,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     - [ ] **Hilfsdatei `echt.mjs`.** Sie liest über `debug` nur (Haltung, Ziel, Datensätze). Bedient wird allein mit `page.mouse`, `page.keyboard`, `page.locator(…).click()` und bei Touch mit CDP `Input.dispatchTouchEvent`. Funktionen: `turnMouse(p, punkt)`, `walkKeys(p, zelle)`, `turnTouch(p, punkt)`, `walkStick(p, zelle)`, `press(p, akt)` für die Touch-Flächen und `tries()`. Die Wegsuche `route` kommt aus `6i-hilfen.mjs`, sie rechnet nur. `debug.look`, `lookAt`, `aimCell`, `go`, `stride`, `clockTo`, `replaceWorld` und direkte Aufrufe von Spielaktionen sind in den neuen Toren verboten. Ein kleiner Test `unit/echt.test.mjs` durchsucht die Dateien `echt*.mjs` nach diesen Namen. Jede Wiederholung zählt `tries()` und steht im Bericht. Braucht ein Schritt mehr als drei Versuche, ist er rot.
     - [ ] **`echt-maus.mjs` (zwei Computer).** Klick fängt den Zeiger, der Blick folgt der echten Maus. Rechnung: 0,0025 rad je Pixel (`ui/input.js:71`), höchstens 300 Pixel je Ereignis (`:494`), also `page.mouse.move` mit passenden `steps`. Probe vom 23.12.2026: Im kopflosen Chromium zählt die Bewegung auch jenseits des Bildrands voll (3000 von 3000 Pixeln). Der Kommentar in `1i-licht-mess.mjs:83`, das gehe nicht zuverlässig, gilt für die gefangene Maus nicht. Ablauf: beide laufen zum Hof, jede setzt zwei Blöcke und baut einen ab, Esc öffnet das Menü. Danach läuft eine dauernd im Kreis, die andere klickt 20-mal mit 150 ms Druckdauer „Meine Position“ auf der Karte und 20-mal einen Gegenstand im Inventar. Alle 40 Klicks müssen ankommen. Das sichert BED-02 ([B2](#b2)).
     - [ ] **`echt-touch.mjs` (Computer als Gastgeberin, Tablet als Gast).** Gast mit `hasTouch`, 1180 × 820, keine Taste und keine Maus. Ablauf: am Knüppel vom Startplatz zum Hof laufen, mit dem rechten Daumen umsehen, gleichzeitig laufen und umsehen, Block setzen und abbauen, Tür oder Truhe benutzen, Gegenstand wählen, einen Bauvorschlag annehmen, Menü öffnen. **Drehen:** mitten in der Partie `page.setViewportSize` auf 820 × 1180. Alle sichtbaren `.glim-touch-btn` und die Leiste liegen vollständig im Bild, danach wieder laufen, setzen und abbauen. Zurück auf 1180 × 820 und dasselbe noch einmal. Das sichert BED-01 ([B3](#b3)) und D3.
-    - [ ] **`echt-router.mjs` (Codetausch über einen nachgebildeten Router).** Grundlage ist `berichte/review/2026-12-22/netz/antwort-hinter-nat.mjs`: Ein örtlicher UDP-Vermittler lässt Pakete des Gasts erst durch, wenn die Gastgeberin gesendet hat. Den Vermittler nach `tests/router.mjs` herauslösen. Teil 1 prüft `createPeer` mit 5, 20, 90 und 300 Sekunden Wartezeit zwischen Antwortcode und Einlösen. Teil 2 geht einmal ganz durch die Lobby: Codes über „Kopieren“ und Einfügefeld, 90 Sekunden Pause, Gast ist das Touch-Profil aus `echt-touch.mjs`. Danach trennt der Vermittler für 10 Sekunden, und die Partie muss danach ohne neue Codes weiterlaufen ([N4](#n4)). Heute scheitert Teil 1 ab 15 Sekunden (NETZ-01). Firefox läuft nur in Teil 1 und nur, wenn Playwright ihn auf dem Rechner hat.
+    - [x] **`echt-router.mjs` (Codetausch über einen nachgebildeten Router).** · 24.12.2026 · cb2fb83d (ohne „10 Sekunden trennen“, das kommt mit [N4](#n4)) · Grundlage ist `berichte/review/2026-12-22/netz/antwort-hinter-nat.mjs`: Ein örtlicher UDP-Vermittler lässt Pakete des Gasts erst durch, wenn die Gastgeberin gesendet hat. Den Vermittler nach `tests/router.mjs` herauslösen. Teil 1 prüft `createPeer` mit 5, 20, 90 und 300 Sekunden Wartezeit zwischen Antwortcode und Einlösen. Teil 2 geht einmal ganz durch die Lobby: Codes über „Kopieren“ und Einfügefeld, 90 Sekunden Pause, Gast ist das Touch-Profil aus `echt-touch.mjs`. Danach trennt der Vermittler für 10 Sekunden, und die Partie muss danach ohne neue Codes weiterlaufen ([N4](#n4)). Heute scheitert Teil 1 ab 15 Sekunden (NETZ-01). Firefox läuft nur in Teil 1 und nur, wenn Playwright ihn auf dem Rechner hat.
     - [ ] **`echt-stoff.mjs` (Stoff und Dorf, Langlauf).** Start mit `tests/fixtures/saves/lindhain-drei-gaben-0.9.glimmertal.world` (100 Münzen, Tag 1, alle Kapitel bis zum Moor fertig). Geld verdienen beide mit eigener Ernte und Verkauf im Laden. Die Tage vergehen durch Spielen und ab 18 Uhr gemeinsames Schlafen, nie durch eine gestellte Uhr. Bis zum Kauf bei Fabius an Tag 3, 8 oder 12 (2 Stoff zu je 210 Münzen) oder bis zum Weben am Webstuhl (2 Wolle je Stoff). Unterwegs: ein Geschenk an eine Bewohnerin, ein Dorfauftrag, der nicht Heddas ist, bis zur Belohnung. Am Ende nimmt der Ballon den Stoff an, der Schritt „Flicken für Hülle und Korb“ ist erledigt. Der Lauf notiert Tag und Münzen jedes Abends. Damit belegt er zugleich, ob das Finale ohne Hilfe in den ersten zwei Wochen erreichbar ist (GES-04, [H2](#h2)). Mit G4 beginnt das Finale bei Hedda: Der Lauf spricht sie zuerst an.
     - [ ] **`echt-kampf.mjs` (Wächter in See, Berg, Moor und Himmel).** „Friedlich“ aus. Start je Gegend mit einem exportierten Stand kurz vor dem Wächter. Diese Stände erzeugt der Lauf `7q` und legt sie unter `tests/fixtures/saves/` ab. Beide laufen mit Maus und Tasten hin und schlagen mit der Waffe in der Welt, nicht über den Knopf im Tagebuch. Geprüft: beide treffen, jede fällt höchstens nach Regel und verliert keinen Gegenstand, das Kapitel geht danach weiter, der Kraftverbrauch stimmt.
     - [ ] **Nebengeschichte.** Eine der zwölf Nebengeschichten aus `content/people/folgejahr.js` bis zur Belohnung, Start mit `glimmertal-vollversion-1.0.glimmertal.world`, als letzte Station von `echt-kampf.mjs`.

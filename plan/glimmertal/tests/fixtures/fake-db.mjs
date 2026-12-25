@@ -16,9 +16,9 @@ export function cmp(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 globalThis.IDBKeyRange ??= { bound: (lower, upper) => ({ lower, upper }) };
-const isRange = (q) => q && typeof q === 'object' && !Array.isArray(q) && 'lower' in q;
+export const isRange = (q) => q && typeof q === 'object' && !Array.isArray(q) && 'lower' in q;
 export const KEYS = { worlds: 'worldId', snapshots: ['worldId', 'rev', 'hash'], events: ['worldId', 'rev'], drafts: 'placeId' };
-const keyOf = (store, v) => (Array.isArray(KEYS[store]) ? KEYS[store].map((k) => v[k]) : v[KEYS[store]]);
+export const keyOf = (store, v) => (Array.isArray(KEYS[store]) ? KEYS[store].map((k) => v[k]) : v[KEYS[store]]);
 const dbError = (code, message) => Object.assign(new Error(message), { name: 'GlimmerDbError', code });
 
 export const fakeData = () => ({ stores: Object.fromEntries(Object.keys(KEYS).map((s) => [s, new Map()])), lock: Promise.resolve() });

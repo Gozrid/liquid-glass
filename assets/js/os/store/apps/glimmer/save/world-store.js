@@ -4,7 +4,7 @@
 // fremder Stände kommen als Parameter. Kennt weder Oberfläche noch Netz.
 //
 // createWorldLibrary({ db, applyDeltas, hashState, validate, now?, flushEvery = 2000, compactAfter = 400, keepRevs = 2000 })
-//   db           Objekt aus openDb (save/db.js)       applyDeltas, hashState  aus state.js
+//   db           Objekt aus openLasting (save/db.js)  applyDeltas, hashState  aus state.js
 //   validate     Prüfung eines fremden Stands, die Sitzung übergibt (cp) => validateWorld(cp, { blocks, validatePlace })
 //   now          Uhr für savedAt (ms)                 flushEvery  Abstand der Journal-Transaktionen nach append (ms)
 //   compactAfter Deltas seit dem letzten Schnappschuss, ab denen der Speicher selbst einen anlegt
@@ -38,6 +38,9 @@
 //   Die Sicherung (1B) liest worlds, snapshots, events und drafts in einer Lesetransaktion und ersetzt sie in einer
 //   Schreibtransaktion; die Figurenzuordnung steht in worlds.actorId.
 //
+// put gilt für den Augenblick des Aufrufs: Liegt der Stand dann am Ende des Verlaufs, bleiben Journal, Belege und bestätigter
+// Kopf, auch wenn während des Schreibens weitere Deltas eintreffen. Die stehen dahinter oder bleiben vorgemerkt.
+//
 // Schreiben: append merkt vor und plant nach flushEvery eine Transaktion. Jede Schreibtransaktion liest zuerst den
 // Weltdatensatz und schreibt nur, wenn stamp noch der erwartete ist, sonst StoreError conflict. Journal, Schnappschuss
 // und Kopf wechseln gemeinsam; scheitert die Transaktion, bleibt der letzte vollständige Stand ladbar und das Vorgemerkte
@@ -52,7 +55,9 @@
 //   conflict      ein anderes Fenster hat inzwischen geschrieben, hier wurde nichts geschrieben
 //   invalid_file  fremder Stand, Datei oder Belege bestehen die Prüfung nicht (field, reason aus WorldError)
 //   write         die Datenbank hat Lesen oder Schreiben abgelehnt (cause: GlimmerDbError)
-//   closed        Bibliothek, Speicher oder Datenbank geschlossen
+//   full          das Gerät hat keinen Platz mehr (QuotaExceededError in der Kette der cause), nichts wurde geschrieben
+//   closed        Bibliothek oder Speicher geschlossen, oder die Datenbank ist getrennt und lässt sich nicht öffnen
+//                 (cause: GlimmerDbError nennt den Grund). Der nächste Zugriff versucht es wieder, Vorgemerktes bleibt liegen
 
 import { encodeWorld, decodeWorld } from './codec.js';
 import { worldName } from '../state.js';
@@ -88,10 +93,16 @@ function ordered(list, head) {
   return out;
 }
 
+/** Fehler aus db.js, nach denen es gerade keine offene Datenbank gibt (getrennt oder erneutes Öffnen gescheitert). */
+const NO_DB = ['closed', 'version_change', 'connection_lost', 'unavailable', 'blocked', 'too_new', 'open_failed', 'upgrade_failed'];
+
 function wrap(err, verb) {
   if (err instanceof StoreError) return err;
-  if (err?.name === 'GlimmerDbError' && ['closed', 'version_change', 'connection_lost'].includes(err.code)) {
-    return new StoreError('closed', `Die Glimmertal-Datenbank ist nicht mehr offen (${err.message})`, { cause: err });
+  for (let e = err; e; e = e.cause) {
+    if (e.name === 'QuotaExceededError') return new StoreError('full', `${verb} gescheitert, der Speicher dieses Geräts ist voll. Der letzte gesicherte Stand bleibt erhalten.`, { cause: err });
+  }
+  if (err?.name === 'GlimmerDbError' && NO_DB.includes(err.code)) {
+    return new StoreError('closed', `Die Glimmertal-Datenbank ist nicht offen (${err.message})`, { cause: err });
   }
   return new StoreError('write', `${verb} gescheitert, der letzte gesicherte Stand bleibt erhalten (${err?.message ?? err}).`, { cause: err });
 }
@@ -254,6 +265,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
     let error = null;
     let timer = null;
     let queue = Promise.resolve();
+    let line = 0;                // zählt jeden Neubeginn des Verlaufs (anderer Stand, andere Welt, Lücke, Rückschritt)
     let done = false;
     let closing = null;
     const watchers = new Set();
@@ -263,7 +275,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
     const notify = () => { const s = status(); for (const fn of watchers) { try { fn(s); } catch { /* Anzeige ist Sache der Oberfläche */ } } };
     const usable = () => { alive(); if (done) throw new StoreError('closed', 'Dieser Speicher ist geschlossen.'); };
     const need = () => { usable(); if (!w) throw new StoreError('no_world', 'Kein Stand vorhanden.'); return w; };
-    const adopt = (g) => { w = g.rec; snap = g.state; tail = g.tail; proofs = g.proofs; pending = []; };
+    const adopt = (g) => { line += 1; w = g.rec; snap = g.state; tail = g.tail; proofs = g.proofs; pending = []; };
     const addProof = (head) => { proofs = ordered(proofs, head); };
     /** Arbeit nacheinander ausführen; ein Fehler hält die Folge nicht an. */
     const enqueue = (job) => { const p = queue.then(job); queue = p.catch(() => {}); return p; };
@@ -316,6 +328,34 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
       if (next) { snap = next.state; tail = []; addProof(next.head); } else tail.push(...batch);
       if (pending.length) schedule();
       notify();
+    }
+
+    /**
+     * Schnappschuss auf dem eigenen Verlauf: schreibt das Vorgemerkte bis state.rev mit. Späteres bleibt vorgemerkt oder, wenn
+     * ein eingereihter Durchgang es schon geschrieben hat, im Journal. Hat der den Kopf hinter state.rev verdichtet, kommt der
+     * Stand nur als Schnappschuss und Beleg dazu, der Kopf geht nicht zurück.
+     */
+    async function extend(state, head) {
+      const batch = pending.filter((d) => d.rev <= state.rev);
+      const behind = w.head.rev > state.rev;
+      w = await commit((t, rec) => {
+        for (const d of batch) t.put('events', { worldId: rec.worldId, rev: d.rev, delta: d });
+        rec.kept = [...rec.kept.filter((k) => !sameHead(k, head)), proof(head)].sort(byRev);
+        putSnap(t, head, state);
+        if (behind) return;
+        Object.assign(rec, { head, name: worldName(state), savedAt: now(), rev: Math.max(rec.rev, state.rev) });
+        prune(t, rec);
+      });
+      pending.splice(0, batch.length);
+      if (behind) proofs = ordered([...proofs, head], w.head);
+      else {
+        snap = state;
+        tail = tail.filter((d) => d.rev > state.rev);
+        addProof(head);
+      }
+      if (pending.length) schedule();
+      notify();
+      return { ...head };
     }
 
     /** Vollständigen Stand übernehmen (empfangen oder eine andere Welt): Verlauf = Kopf und Belege, Journal neu. */
@@ -376,17 +416,17 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
         usable();
         checkState(checkpoint, 'put');
         const state = clone(checkpoint);
+        // Beim Aufruf entscheiden: Bis der Stand an der Reihe und sein Fingerabdruck gerechnet ist, kann Späteres eintreffen.
+        const current = w && state.worldId === w.worldId && state.rev === lastRev();
+        const since = line;
         return enqueue(async () => {
           if (!w || state.worldId !== w.worldId) return install(state, []);
           const head = await headFor(state);
           const last = lastRev();
-          const batch = state.rev === last ? pending.slice() : [];
+          if (state.rev === last || (current && since === line)) return extend(state, head);
           w = await commit((t, rec) => {
             Object.assign(rec, { head, name: worldName(state), savedAt: now(), rev: state.rev });
-            if (state.rev === last) {
-              for (const d of batch) t.put('events', { worldId: rec.worldId, rev: d.rev, delta: d });
-              rec.kept = [...rec.kept.filter((k) => !sameHead(k, head)), proof(head)];
-            } else if (state.rev > last) {                           // dahinter: Journal neu, Belege bleiben
+            if (state.rev > last) {                                  // dahinter: Journal neu, Belege bleiben
               t.delete('events', allOf(rec.worldId));
               Object.assign(rec, { from: state.rev, kept: [...rec.kept, proof(head)] });
             } else {                                                 // davor: der ganze Verlauf beginnt neu
@@ -398,7 +438,8 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
             prune(t, rec);
           });
           if (state.rev < last) proofs = [];
-          if (state.rev === last) pending.splice(0, batch.length); else pending = [];
+          line += 1;
+          pending = [];
           snap = state;
           tail = [];
           addProof(head);
@@ -489,7 +530,12 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, now =
         if (!proofs.some((p) => sameHead(p, head))) throw new StoreError('unknown_head', 'Dieser Kopf ist hier nicht belegt.');
         return enqueue(async () => {
           const confirmed = headOf(w.worldId, head.rev, head.hash);
-          w = await commit((t, rec) => { rec.confirmed = confirmed; });
+          // Hat ein Durchgang den Stand seit dem put schon zum Beleg verdichtet, kommt er zurück: Er bleibt ab jetzt gespeichert.
+          const state = w.kept.some((k) => sameHead(k, head)) ? null : await stateAt(head.rev);
+          w = await commit((t, rec) => {
+            rec.confirmed = confirmed;
+            if (state) { putSnap(t, confirmed, state); rec.kept = [...rec.kept, proof(confirmed)].sort(byRev); }
+          });
           notify();
         });
       },

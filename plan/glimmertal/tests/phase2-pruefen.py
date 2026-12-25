@@ -36,6 +36,7 @@ if args.phase in {'7', '8'}:
 if args.phase == '8':
     gates.extend(['cs-system', 'cs-werkstatt', 'cs-prolog', 'cs-spiegelsee', 'cs-finale', 'cs-abnahme', 'szene'])  # Cutscenes; szene spielt die Probeszenen
     gates.extend(['k02'])  # Korrekturen: Sichern, Pause, Abschied, Start
+    gates.append('echt-router')  # Codetausch über nachgebildete Router, etwa sechs Minuten
 selected = args.pruefungen or gates
 if args.lauf in {'.', '..'} or Path(args.lauf).name != args.lauf or any(g not in gates for g in selected):
     parser.error('Ungültige Laufkennung oder unbekannte Prüfung')

@@ -74,7 +74,9 @@ export const sameHead = (a, b) => isHead(a) && isHead(b) && a.worldId === b.worl
 
 const isPos = (v) => Array.isArray(v) && v.length === 3 && v.every((n) => Number.isInteger(n));
 const isEdit = (v) => isObj(v) && isPos(v.pos) && isStr(v.blockId);
-const isRecord = (v) => isObj(v) && isStr(v.collection) && isStr(v.id) && 'value' in v;
+/** Name eines Datensatzes. `__proto__`, `constructor` und die übrigen Namen aus Object.prototype sind verboten. */
+const isName = (v) => isStr(v) && !(v in Object.prototype);
+const isRecord = (v) => isObj(v) && isName(v.collection) && isName(v.id) && 'value' in v;
 const isCause = (v) => isStr(v) || (isObj(v) && isStr(v.actorId) && isInt(v.actionId));
 const isAncestors = (v) => Array.isArray(v) && v.length <= MAX_ANCESTORS && v.every((a) => isObj(a) && isInt(a.rev) && isStr(a.hash));
 const isMode = (v) => REQUEST_MODES.includes(v);

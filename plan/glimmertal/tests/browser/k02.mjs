@@ -88,7 +88,8 @@ const work = (p, ms) => dbg(p, (d, ms) => {
 }, ms);
 const rest = async (p) => { await p.page.evaluate(() => clearInterval(window.__werk.timer)); await sleep(700); return p.page.evaluate(() => { const { asked, sure, no, busy } = window.__werk; return { asked, sure, no, busy }; }); };
 /** Das Schreiben von B dauert so lange: So bleibt das Fenster „Sichern“ groß genug für eine Bedienung. */
-const slow = (p, ms) => ses(p, (s, ms) => { const st = s.net.store, put = st.put; window.__put = put; st.put = async (cp) => { await new Promise((r) => setTimeout(r, ms)); return put.call(st, cp); }; }, ms);
+// Langsamer Speicher: Er nimmt den Stand sofort an und antwortet spät. Später annehmen darf er nicht, put entscheidet beim Aufruf (S9)
+const slow = (p, ms) => ses(p, (s, ms) => { const st = s.net.store, put = st.put; window.__put = put; st.put = async (cp) => (await Promise.all([put.call(st, cp), new Promise((r) => setTimeout(r, ms))]))[0]; }, ms);
 const fast = (p) => ses(p, (s) => { s.net.store.put = window.__put; });
 
 // ---------- N3 · Gemeinsam sichern, während die andere weiterbaut ----------
