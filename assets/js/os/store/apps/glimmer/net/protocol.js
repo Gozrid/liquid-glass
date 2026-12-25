@@ -17,6 +17,11 @@
 // Zusatz zu 8.7: `bye { reason, field?, mine?, theirs? }` (zuverlässig) – der Abgleich nennt der Gegenseite den Grund, bevor
 // die Sitzung die Verbindung beendet (z. B. unverträgliche Fassung oder auseinandergelaufene Stände ohne Wahl).
 //
+// Dazu, nach dem Abgleich: `left` (die Gegenseite geht) und `start_failed` (ihre Welt startet nicht).
+//
+// `away { away }` (zuverlässig): Die Seite der Absenderin ist verdeckt (true) oder wieder da (false). Die Sitzung hält damit beide
+// Partien an, die Verbindung bleibt offen. Ältere Fassungen übergehen die Art.
+//
 // Nachrichten des Abgleichs ab Phase 1 (9.9). Felder mit ? sind wahlfrei; ältere Gegenstellen senden sie nicht.
 //   hello     { protocol, format, generator, actorId, head, history? }   history: true = der Speicher kann Verlauf (9.2)
 //   history   { head, ancestors: [{ rev, hash }…], actorId? }          eigener Kopf, belegte Vorgänger, Figur nach store.use
@@ -37,7 +42,7 @@ export const PART_BYTES = 12 * 1024;
 
 export const CHANNEL = Object.freeze({
   hello: 'reliable', ready: 'reliable', bye: 'reliable',
-  action: 'reliable', delta: 'reliable', result: 'reliable',
+  action: 'reliable', delta: 'reliable', result: 'reliable', away: 'reliable',
   history: 'reliable', request: 'reliable', syncBegin: 'reliable', syncPart: 'reliable', syncEnd: 'reliable',
   saveAt: 'reliable', saved: 'reliable', saveAsk: 'reliable', choose: 'reliable',
   move: 'fast', pose: 'fast', ping: 'fast', pong: 'fast',
@@ -86,6 +91,7 @@ const FIELDS = {
   delta: [['worldId', isStr], ['prevRev', isInt], ['rev', (v) => isInt(v, 1)], ['cause', isCause], ['kind', isStr, true],
     ['blocks', (v) => Array.isArray(v) && v.every(isEdit)], ['records', (v) => Array.isArray(v) && v.every(isRecord)]],
   result: [['actionId', isInt], ['accepted', (v) => typeof v === 'boolean'], ['rev', orNull(isInt)], ['reason', orNull(isStr)]],
+  away: [['away', (v) => typeof v === 'boolean']],
   history: [['head', orNull(isHead)], ['ancestors', isAncestors], ['actorId', orNull(isStr), true]],
   request: [['from', orNull(isInt)], ['to', orNull(isInt)], ['mode', isMode]],
   syncBegin: [['id', isStr], ['head', isHead], ['bytes', (v) => isInt(v, 1)], ['parts', (v) => isInt(v, 1)],
