@@ -18,7 +18,7 @@ const wolken = (ort, count, radius, size = 4.6) => ({ kind: 'wolken', at: ort, r
 const funken = (ort, radius, count, color, more = {}) => ({ kind: 'funken', at: ort, radius, count, color, size: 1.6, ...more });
 
 export default {
-  id: 'finale.tal', name: 'Das Tal leuchtet', place: 'himmelsinseln', after: { scene: 'finale.gabe' }, start: 'blende', end: 'blende', alone: true,
+  id: 'finale.tal', name: 'Das Tal leuchtet', place: 'himmelsinseln', after: { scene: 'finale.gabe' }, start: 'blende', end: 'blende', alone: true, wide: true,
   cast: {
     ich: { at: herz(-0.95, -1, 1.3), face: 'herz' }, du: { at: herz(0.95, -1, 1.3), face: 'herz' },
     wurzelwaechter: { at: 'altwald/waechter', face: -90, gesture: 'schlafen' }, schleusenwaechter: { at: 'spiegelsee/waechter', face: 0, gesture: 'schlafen' },
