@@ -68,7 +68,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
 *Ohne neues Protokoll · danach könnt ihr verlässlich zusammen spielen*
 
-- [ ] <a id="b11"></a>**B11 · Unter „Verlauf“ steht kein „null“ mehr**
+- [x] <a id="b11"></a>**B11 · Unter „Verlauf“ steht kein „null“ mehr** · 25.12.2026 · d2025002
   - **Behebt:** [GESCH-15](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-15--unter-verlauf-und-wo-waren-wir-steht-das-wort-null) (mittel)
   - **Lösung:** `ui/journal.js:797`: `body.replaceChildren(...[content].flat(2).filter(Boolean))`. Mit B2 übernimmt `patch` das Aussortieren. Die Zeile ist so klein, dass sie vorab einzeln kommen sollte.
   - **Dateien:** `ui/journal.js:797`
@@ -359,14 +359,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Dialog bei Glimmertal den neuen Text zeigt, bei einer anderen App den alten, und nach Entfernen und erneutem Laden die Welt in der Liste steht. Beleg: kurzer neuer Fall in `browser/6i.mjs`.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="b20"></a>**B20 · Tab bleibt in jeder offenen Tafel**
+- [x] <a id="b20"></a>**B20 · Tab bleibt in jeder offenen Tafel** · 25.12.2026 · 821076f6
   - **Behebt:** [BED-17](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-17--tab-verlässt-offene-tafeln-und-wandert-ins-dock) (niedrig)
   - **Lösung:** Neue Hilfe `trapTab(box, e)` neben `arrowFocus` in `ui/hud.js`, übernommen aus `ui/village.js` · `onKey`. Sie wandert durch alle bedienbaren `button`, `input`, `select` und `summary` im Kreis und gibt `true` zurück. Inventar, Werkbank samt Kiste und Truhe, Gestenrad und Spielmenü rufen sie bei `e.key === 'Tab'` auf. Tagebuch, Dorf und Abspann behalten ihre eigene Falle.
   - **Dateien:** `ui/hud.js:640`, `:1574`, `ui/panels.js:494`, `ui/avatar.js` (Gestenrad), `session.js`
   - **Fertig, wenn:** In jeder Tafel 60-mal Tab und 60-mal Umschalt+Tab: Der Fokus verlässt die Tafel nie.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="b5"></a>**B5 · Das Spielmenü ist eine richtige Tafel: Esc schließt es, dahinter bleibt alles still**
+- [x] <a id="b5"></a>**B5 · Das Spielmenü ist eine richtige Tafel: Esc schließt es, dahinter bleibt alles still** · 25.12.2026 · 3d6343d5 (Geräteprobe offen)
   - **Behebt:** [BED-06](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-06--das-spielmenü-ist-nur-halb-offen-esc-schließt-es-nicht-und-die-figur-läuft-weiter), [SP1-06](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-06--bei-offenem-menü-läuft-die-figur-weiter-q-öffnet-tafeln-dahinter-und-esc-schließt-das-menü-nicht), [SP2-17](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-17--das-spielmenü-schließt-nicht-mit-esc-und-dahinter-spielt-man-weiter) (hoch)
   - **Lösung:** `panel()` in `session.js` erhält einen wahlfreien Parameter `onKey` und ruft damit `panelKeys(el, onKey)` auf. Das Aufräumen löst die Tasten wieder. Nur `gameMenu` nutzt ihn. Damit kommen W, Q, E und Ziffern nicht mehr beim Spiel an, und die Leertaste löst den markierten Knopf aus. `onKey`: Esc schließt, Pfeiltasten wandern (`arrowFocus`), Tab bleibt in der Tafel (`trapTab`, B20). Esc innerhalb von 400 ms nach dem Öffnen zählt nicht, denn die Zeigerfreigabe und die Taste gehören zu einer Betätigung (`ui/input.js` · `menuAt`). `createPlay` erhält `blocked: () => boolean`, die Sitzung übergibt, ob das Menü offen ist. `viewOpen()` berücksichtigt es, und `onAction` lässt dann nur `menu` durch. Beim Öffnen ruft die Sitzung `play.calm()` auf, das Laufen endet sofort. Ein zweites `gameMenu()` schließt das Menü, statt nichts zu tun. `closeMenu` gibt den Fokus an die Spielfläche zurück.
   - **Dateien:** `session.js:94` (`panel`), `:678-705`, `play.js:358`, `:362`, `:998-1013`
@@ -381,14 +381,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** nichts
   - **Verträglichkeit:** Betrifft alle Fenster von fableOS, nicht nur Glimmertal. Gespeicherte Fensterlagen bleiben gültig. `persist()` sichert `wish` statt der verkleinerten Größe.
 
-- [ ] <a id="b2"></a>**B2 · Klicks in Tafeln kommen immer an, auch wenn die andere läuft oder baut**
+- [x] <a id="b2"></a>**B2 · Klicks in Tafeln kommen immer an, auch wenn die andere läuft oder baut** · 25.12.2026 · 7e022cf1
   - **Behebt:** [BED-02](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-02--am-computer-gehen-klicks-in-tafeln-verloren-während-die-andere-läuft-oder-baut) (hoch)
   - **Lösung:** Die Zeichenfunktionen bleiben, wie sie sind. Statt `replaceChildren` gleicht eine Hilfe das neue Bild an die vorhandenen Elemente an. Ein gedrückter Knopf bleibt dadurch dasselbe Element, und der Klick trifft. Eine Probe in Chromium (`korrekturen/proben/proben-b/patch.mjs`, Neubau alle 50 ms, Klick 150 ms) ergab: heute 0 von 20, mit Angleichen 20 von 20. Text und Fokus im Eingabefeld bleiben erhalten.
-    - [ ] **Hilfe.** Neue Datei `ui/patch.js` mit `patch(parent, kinder)`, Vorlage ist `proben-b/patch.js`. Schlüssel eines Elements: Tag und `data-key`, `data-act`, `data-item`, `data-area`, `data-recipe`, `data-slot`, `data-id`. Gleicher Schlüssel: Attribute, Text und `disabled` anpassen, Kinder ebenso. Kein Treffer: einfügen. Übrig: entfernen. Bei `INPUT` bleibt `value`, solange es den Fokus hat. `null` und `false` fallen weg.
-    - [ ] **Klickhandler.** Inventar, Werkbank, Kiste und Truhe lesen Klicks schon über `dataset`, dort ist nichts zu tun. In `ui/village.js` und `ui/journal.js` hängen Handler an den Knöpfen. Ihre Helfer `button()` legen den Handler künftig als `el._run` ab und rufen beim Klick `el._run()` auf. `patch` überträgt `_run`. So läuft nie ein veralteter Handler. Die Reiter „Kaufen“ und „Verkaufen“ in `shopCard` nutzen denselben Helfer.
-    - [ ] **Umstellen.** `replaceChildren` ersetzen in `ui/hud.js:1229` (Schnellleiste), `:1516` und `:1523` (Inventar), `ui/panels.js` in `drawCraft`, `drawCrate` und `drawChest`, `ui/village.js:275` und `ui/journal.js:797`. Das Wiederherstellen von Fokus und Cursor danach bleibt für den Fall, dass ein Element wegfällt.
-    - [ ] **Karte.** Pins und Legende erhalten feste Schlüssel `data-id` (Kennung des Pins). Die Figurenpunkte verschieben sich dann nur über `style`. Der Klick auf die Karte liest `shownView` und die aktuelle eigene Position statt der Werte aus dem ersten Zeichnen. Die Zeichenfläche `mapCanvas` ist ein festes Element und wird nur umgehängt.
-    - [ ] **Weniger auslösen.** In `absorb()` (`play.js:297`, `:303`, `:305`) zählt eine Änderung an `inventory` nur, wenn `r.id === actorId`. `paintSlots`, `refreshPanel` und `refreshJournal` laufen dann nicht mehr bei jedem Block der anderen. Gemeinsame Bestände wie Kasse, Truhe und Kiste lösen weiter aus.
+    - [x] **Hilfe.** Neue Datei `ui/patch.js` mit `patch(parent, kinder)`, Vorlage ist `proben-b/patch.js`. Schlüssel eines Elements: Tag und `data-key`, `data-act`, `data-item`, `data-area`, `data-recipe`, `data-slot`, `data-id`. Gleicher Schlüssel: Attribute, Text und `disabled` anpassen, Kinder ebenso. Kein Treffer: einfügen. Übrig: entfernen. Bei `INPUT` bleibt `value`, solange es den Fokus hat. `null` und `false` fallen weg.
+    - [x] **Klickhandler.** Inventar, Werkbank, Kiste und Truhe lesen Klicks schon über `dataset`, dort ist nichts zu tun. In `ui/village.js` und `ui/journal.js` hängen Handler an den Knöpfen. Ihre Helfer `button()` legen den Handler künftig als `el._run` ab und rufen beim Klick `el._run()` auf. `patch` überträgt `_run`. So läuft nie ein veralteter Handler. Die Reiter „Kaufen“ und „Verkaufen“ in `shopCard` nutzen denselben Helfer.
+    - [x] **Umstellen.** `replaceChildren` ersetzen in `ui/hud.js:1229` (Schnellleiste), `:1516` und `:1523` (Inventar), `ui/panels.js` in `drawCraft`, `drawCrate` und `drawChest`, `ui/village.js:275` und `ui/journal.js:797`. Das Wiederherstellen von Fokus und Cursor danach bleibt für den Fall, dass ein Element wegfällt.
+    - [x] **Karte.** Pins und Legende erhalten feste Schlüssel `data-id` (Kennung des Pins). Die Figurenpunkte verschieben sich dann nur über `style`. Der Klick auf die Karte liest `shownView` und die aktuelle eigene Position statt der Werte aus dem ersten Zeichnen. Die Zeichenfläche `mapCanvas` ist ein festes Element und wird nur umgehängt.
+    - [x] **Weniger auslösen.** In `absorb()` (`play.js:297`, `:303`, `:305`) zählt eine Änderung an `inventory` nur, wenn `r.id === actorId`. `paintSlots`, `refreshPanel` und `refreshJournal` laufen dann nicht mehr bei jedem Block der anderen. Gemeinsame Bestände wie Kasse, Truhe und Kiste lösen weiter aus.
   - **Dateien:** `ui/patch.js` (neu, in `parts` im Store-Katalog eintragen), `ui/hud.js`, `ui/panels.js`, `ui/village.js`, `ui/journal.js`, `play.js:285-312`
   - **Fertig, wenn:** Die Messung aus dem Review (`bedienung/skripte/`) mit laufender und bauender Partnerin bei 40, 80, 150 und 250 ms 20 von 20 Klicks zählt, auch im Inventar. Das Namensfeld für Markierungen ist nach drei Sekunden noch dasselbe Element. Eine neue Prüfung für `patch` deckt Einfügen davor, Entfernen, Umordnen und Eingabefelder ab. `1u`, `2u`, `3ui`, `4u`, `7m` und `7u-editor` bleiben grün.
   - **Umfang:** mittel · **Braucht:** nichts
