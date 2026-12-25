@@ -5,12 +5,12 @@
     {
       "takt": 60,
       "gesichert": 20,
-      "laengste": 63,
+      "laengste": 52,
       "done": [
         {
           "tag": "B",
-          "asked": 60,
-          "sure": 60,
+          "asked": 53,
+          "sure": 53,
           "no": [],
           "busy": false
         }
@@ -20,12 +20,12 @@
     {
       "takt": 0,
       "gesichert": 20,
-      "laengste": 65,
+      "laengste": 53,
       "done": [
         {
           "tag": "B",
-          "asked": 194,
-          "sure": 194,
+          "asked": 252,
+          "sure": 252,
           "no": [],
           "busy": false
         }
@@ -35,19 +35,19 @@
     {
       "takt": 40,
       "gesichert": 20,
-      "laengste": 60,
+      "laengste": 54,
       "done": [
         {
           "tag": "A",
-          "asked": 89,
-          "sure": 89,
+          "asked": 80,
+          "sure": 80,
           "no": [],
           "busy": false
         },
         {
           "tag": "B",
-          "asked": 101,
-          "sure": 101,
+          "asked": 98,
+          "sure": 98,
           "no": [],
           "busy": false
         }
@@ -55,10 +55,10 @@
       "gleich": true
     }
   ],
-  "sichernSekunden": 18,
-  "gestaltenSekunden": 10,
-  "pauseSekunden": 24,
-  "abschiedSekunden": 32,
-  "startSekunden": 13,
-  "szeneSekunden": 50
+  "sichernSekunden": 17,
+  "gestaltenSekunden": 9,
+  "pauseSekunden": 23,
+  "abschiedSekunden": 31,
+  "startSekunden": 14,
+  "szeneSekunden": 52
 }
