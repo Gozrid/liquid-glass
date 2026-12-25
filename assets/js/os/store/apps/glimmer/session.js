@@ -184,6 +184,7 @@ export function createSession({ win, root, args = {} }) {
     root.dataset.state = next;
     if (mount) {
       try { leave = mount(token) || null; } catch (err) { console.error(`[glimmer] ${next}`, err); }
+      if (dark?.off) cover(true);            // die neue Ansicht liegt unter der Tafel
     }
     for (const fn of [...listeners]) { try { fn(next); } catch (err) { console.error(err); } }
     return true;
@@ -300,6 +301,11 @@ export function createSession({ win, root, args = {} }) {
     dark.off?.();
     dark = null;
   }
+  /** Solange die Tafel offen ist, bleibt darunter nichts bedienbar: Ein verdeckter Knopf bekäme sonst den Fokus, ohne dass es jemand sieht. */
+  function cover(on) {
+    for (const el of over.children) if (!el.classList.contains('graphics')) el.inert = on;
+    if (on) over.querySelector('.glim-panel.graphics button')?.focus({ preventScroll: true });
+  }
   function showDark(d) {
     if (d.off) return;
     clearInterval(d.timer);
@@ -314,7 +320,13 @@ export function createSession({ win, root, args = {} }) {
       } }],
     });
     over.lastElementChild.classList.add('graphics');
-    d.off = () => { off(); if (back?.isConnected) back.focus({ preventScroll: true }); };
+    d.off = () => {
+      off();
+      cover(false);
+      const under = over.querySelector('.glim-panel button');            // Pause, die unter der Tafel dazukam
+      (back?.isConnected && (!under || over.contains(back)) ? back : under)?.focus({ preventScroll: true });
+    };
+    cover(true);
     net?.play?.release();                  // sonst bleibt der Mauszeiger in der Partie gefangen und erreicht den Knopf nicht
   }
 

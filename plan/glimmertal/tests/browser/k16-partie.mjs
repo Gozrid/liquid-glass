@@ -144,6 +144,8 @@ try {
   const failed = await appears(A, 2500);
   t.check('D9: scheitert der Neuaufbau, erscheint die Tafel gleich', failed !== null && failed < 1500, `${failed} ms`);
   const free = await held(A), knob = await A.page.locator(`${TAFEL} [data-act="reload"]`).boundingBox();
+  await lose(B);
+  t.check('D9: auch das Handy zeigt die Tafel', await appears(B, 8000) !== null);
   const was = await ses(A, (s) => ({ rev: s.play.debug.rev(), tick: s.play.debug.tick() }));
   await Promise.all([A.page.waitForFunction(() => !window.__alt && document.readyState === 'complete', null, { timeout: 20000 }), A.page.mouse.click(knob.x + knob.width / 2, knob.y + knob.height / 2)]);
   t.check('D9: der Mausklick aus dem Spiel heraus erreicht „Seite neu laden“', /glim-play/.test(again) && free === null, J([again, free]));
@@ -152,6 +154,18 @@ try {
   const now = await ses(A, async (s, id) => { const st = await (await s.library()).open(id), cp = st.peek(), out = { rev: cp.rev, tick: cp.clock.tick }; await st.close?.(); return out; }, worldId);
   metrics.d9.reload = { was, now };
   t.check('D9: „Seite neu laden“ sichert den Stand und lädt neu', now.rev >= was.rev && now.tick >= was.tick, J({ was, now }));
+
+  // Verbindung reißt bei offener Tafel ab (B hat keine Grafik mehr, A ist schon neu geladen): Die Pause darunter bekommt keinen Fokus
+  const focus = () => B.page.evaluate(() => { const e = document.activeElement; return { act: e?.dataset?.act ?? null, tafel: !!e?.closest('.graphics') }; });
+  const hidden = { state: await stateIs(B, 'paused', 30000), before: null, after: null };
+  await B.page.locator(`${WIN} .glim-panel [data-act="again"]`).waitFor();
+  hidden.before = await focus();
+  await B.page.keyboard.press('Tab');
+  hidden.tab = await focus();
+  await back(B);
+  await B.page.waitForSelector(TAFEL, { state: 'detached', timeout: 5000 });
+  hidden.after = await focus();
+  t.check('D9: reißt bei offener Tafel die Verbindung ab, bleibt der Fokus auf der Tafel und geht danach an die Pause', hidden.state && hidden.before.act === 'reload' && hidden.tab.act !== 'again' && hidden.tab.act !== 'menu' && hidden.after.act === 'again', J(hidden));
 
   // Neustart: Die Sichtweite von B ist noch „mittel“
   await devApp(B.page);
