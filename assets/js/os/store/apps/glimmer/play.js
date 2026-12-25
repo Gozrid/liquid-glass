@@ -70,6 +70,7 @@ import { mountHud, targetMarks, mountInventory, reasonText, freeformNext, freefo
 import { mountCredits, creditsData } from './ui/credits.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
+import { itemInfo } from './ui/item-info.js';
 import { mountJournal } from './ui/journal.js';
 import { bindAudioGate, createAudioGate } from './audio/context.js';
 import { createSounds, soundOfDelta } from './audio/sounds.js';
@@ -413,6 +414,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     inventory: mountInventory(el, {
       blocks, onBar: (bar) => request('inventory.bar', { bar }), onClose: () => {},
       onUse: (itemId) => { if (itemDef(itemId)?.kind === 'food') request('food.eat', { itemId }); },
+      info: (itemId) => itemInfo(itemId, { day: today(), records: rec }).text,
     }),
     wheel: mountGestureWheel(el, { onPick: (kind) => showGesture(kind), onClose: () => {} }),
   };
@@ -510,7 +512,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         conversation, blueprint, festival,
         festivalParticipated: !!festival && rec.villageFestival[festival.id]?.year === calendarOf(today()).year,
         shop: shopView({ state, world, actor: cur[actorId], config }, panel.personId),
-        items: inventory().items, coins: rec.purse.main?.coins ?? 0, notice: dialogNotice,
+        items: inventory().items, coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec,
       };
     }
     if (panel.kind === 'chest') {
@@ -519,7 +521,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (panel.kind === 'crate') {
       return {
         pos: [...panel.pos], inventory: plain(inventory()), shipping: bagOf('shipping'), delivery: bagOf('delivery'), order: bagOf('order'),
-        catalog: orderCatalog(village), coins: rec.purse.main?.coins ?? 0,
+        catalog: orderCatalog(village), coins: rec.purse.main?.coins ?? 0, day: today() + 1, records: rec,   // die Ware kommt morgen
       };
     }
     const station = panel.station ? { id: panel.station.id, name: panel.station.name, pos: [...panel.pos] } : null;
@@ -527,7 +529,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       const locked = recipeLock(recipe.id, rec) || friendRecipeLock(recipe.id, rec);   // 7M: manche Rezepte öffnet die Freundschaft
       return locked ? { ...recipe, locked } : recipe;
     });
-    const data = { station, recipes, inventory: plain(inventory()) };
+    const data = { station, recipes, inventory: plain(inventory()), day: today(), records: rec };
     const job = station ? rec.station[cellKey(panel.pos)] : null;
     if (job) data.job = { recipeId: job.recipeId, ready: job.ready, today: today() };
     return data;

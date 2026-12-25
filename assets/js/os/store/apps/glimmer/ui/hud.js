@@ -83,10 +83,11 @@
 // stepControl(view) → 'thread' | 'use' | 'both' | null   rein: Bedienung neben dem Schritt (view.control, sonst nach role)
 // slotDef(blocks, id) → { id, name, color, kind: 'block' | 'item' } | null   rein: Block (außer Luft) oder Gegenstand aus ITEMS
 //
-// mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), items? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
+// mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), items?, info? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
 //   inventory = { items: { [itemId]: anzahl }, bar?: [itemId | null × 9] } (9.7). Fehlt bar oder ist sie ungültig, gilt fullBar().
 //   Zeigt alle Gegenstände mit Menge, nach Art gruppiert (ITEM_GROUPS, Überschriften ab zwei Gruppen), und die neun Plätze.
 //   Ist ein Gericht ('food') gewählt, steht unten „Essen“ (data-act="use", data-item): meldet onUse(itemId) (11.8).
+//   info(itemId) → Satz zum gewählten Gegenstand (ui/item-info.js), er steht über den Knöpfen in p.glim-inv-info.
 //   Ordnen: Gegenstand wählen, dann Platz (oder umgekehrt); zwei Plätze
 //   nacheinander tauschen; „Platz leeren“ nimmt den gewählten Platz frei. Am Computer legen die Ziffern 1–9 den gewählten oder
 //   fokussierten Gegenstand auf den Platz. Jede Änderung meldet onBar(bar) mit allen neun Plätzen (jede Kennung höchstens
@@ -107,6 +108,7 @@ import { style } from '../../../../kit.js';
 import { controlPath } from './pixels.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
+import { SEASON_NAME } from './item-info.js';
 import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS } from './input.js';
 import { patch } from './patch.js';
@@ -234,7 +236,7 @@ export const buffText = (b) => {
 export const reasonText = (code, kind = null) => (kind && ACTION_REASONS[kind]?.[code]) || REASONS[code] || String(code ?? '');
 
 // ---------- Hof: Kalender, Energie, Hinweis, Morgen (rein, 11.8) ----------
-export const SEASON_NAME = Object.freeze({ spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' });
+export { SEASON_NAME };
 export const WEATHER_NAME = Object.freeze({ sun: 'Sonnig', rain: 'Regen', storm: 'Gewitter', snow: 'Schnee', fog: 'Nebel' });
 const posInt = (n) => Number.isSafeInteger(n) && n >= 1;
 /** Datum als kurzer Text: '3. Frühling, Jahr 1'; ohne gültige Angaben ''. */
@@ -973,6 +975,7 @@ style('glimmer-hud', `
 .glim-inv-sub { grid-column: 1 / -1; margin: 2px 0 -3px; font-size: 12px; font-weight: 600; color: rgba(255, 226, 166, .78); }
 .glim-inv-group { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(246, 241, 228, .62); }
 .glim-inv-group:first-child { margin-top: 0; }
+.glim-inv .glim-inv-info { flex: 1 1 100%; min-height: 2.7em; align-content: center; overflow-wrap: anywhere; }
 .glim-inv button.eat { margin-right: auto; background: rgba(166, 236, 154, .2); border-color: rgba(166, 236, 154, .62); }
 .glim-inv button.eat:not(:disabled):hover { background: rgba(166, 236, 154, .32); }
 .glim-inv button.eat small { font-size: 12.5px; font-weight: 500; color: rgba(246, 241, 228, .8); }
@@ -1483,7 +1486,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   };
 }
 
-export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, items: lookup = itemDef } = {}) {
+export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, items: lookup = itemDef, info = null } = {}) {
   const order = blocks?.index || {};
   const def = (id) => thingDef(blocks, id, lookup);
   const nameOf = (id) => def(id)?.name || id;
@@ -1498,6 +1501,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   const list = h('div.glim-inv-items', { role: 'group', 'aria-label': 'Gegenstände' });
   const slots = h('div.glim-inv-bar', { role: 'group', 'aria-label': 'Leiste' });
   const clear = h('button', { type: 'button', dataset: { act: 'clear' }, disabled: true }, 'Platz leeren');
+  const what = h('p.glim-inv-info', { 'aria-live': 'polite' });
   const eat = h('button.eat', { type: 'button', hidden: true, dataset: { act: 'use', item: '' } });
   const box = h('div.glim-inv-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Inventar' },
     h('div.glim-inv-head', h('h2', 'Inventar'), h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×')),
@@ -1506,7 +1510,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       list,
       h('h3', 'Leiste'),
       slots),
-    h('div.glim-inv-foot', eat, clear, h('button.main', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
+    h('div.glim-inv-foot', what, eat, clear, h('button.main', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
   const el = h('div.glim-inv', { hidden: true, dataset: { glimUi: '', view: 'inventory', open: 'false', sel: '' } }, box);
   root.append(el);
 
@@ -1541,6 +1545,9 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     eat.dataset.item = canEat ? sel.id : '';
     eat.disabled = canEat && !((items[sel.id] | 0) > 0);
     patch(eat, canEat ? ['Essen', food.energy ? h('small', ` +${food.energy} Energie`) : null] : []);
+    const picked = sel?.kind === 'item' ? sel.id : sel ? bar[sel.index] : null;
+    const says = (picked && typeof info === 'function' && info(picked)) || '';
+    if (what.textContent !== says) what.textContent = says;
     patch(slots, bar.map((id, i) => {
       const on = sel?.kind === 'slot' && sel.index === i;
       const n = id ? items[id] | 0 : 0;

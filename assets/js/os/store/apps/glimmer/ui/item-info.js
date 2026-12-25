@@ -1,0 +1,55 @@
+// item-info.js — Glimmertal: ein kurzer Satz zu jedem Ding, überall derselbe (Laden, Versandkiste, Kochfenster, Inventar).
+// Eigentümer: Bedienung (U). Vertrag: technik.md 11.8. Rein, kennt weder DOM noch Sitzung.
+//
+// itemInfo(itemId, { day, records }) → { text, state }
+//   text    der Satz, '' wenn es nichts zu sagen gibt
+//   state   nur bei Saat: 'ok' (heute säen, bei täglichem Gießen wird sie reif) · 'late' (säbar, wird aber nicht mehr reif)
+//           · 'off' (falsche Jahreszeit, oder Glimmersaat vor dem Finale). Sonst null.
+//   day     Spieltag, für den der Satz gilt (an der Versandkiste morgen, denn dann kommt die Ware). Ohne day bleibt Saat ohne Satz.
+//   records bestätigte Datensätze (Finale)
+// SEASON_NAME · seasonSpan([season…], im = false) → 'Frühling' · 'Frühling und Sommer' · 'Frühling bis Herbst' · 'Das ganze Jahr'
+//           im: 'im Herbst' · 'im Frühling und Sommer' · 'von Frühling bis Herbst' · 'das ganze Jahr'
+
+import { cropOfSeed, finaleDone, ripensFrom, sowSeasons } from '../content/farm.js';
+import { itemDef } from '../content/items.js';
+import { BUFF_NAME } from '../content/recipes.js';
+import { calendarOf } from '../sim/clock.js';
+
+export const SEASON_NAME = Object.freeze({ spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' });
+export function seasonSpan(seasons, im = false) {
+  const names = seasons.map((s) => SEASON_NAME[s]);
+  if (names.length > 3) return im ? 'das ganze Jahr' : 'Das ganze Jahr';
+  if (names.length > 2) return `${im ? 'von ' : ''}${names[0]} bis ${names.at(-1)}`;
+  return `${im ? 'im ' : ''}${names.join(' und ')}`;
+}
+
+/** Dauer einer Stärke in Minuten, halbe als „2½“ (1.200 Schritte sind eine Minute). */
+function minutes(ticks) {
+  const half = Math.max(1, Math.round(ticks / 600));
+  return half === 2 ? '1 Minute' : `${half > 1 ? Math.floor(half / 2) : ''}${half % 2 ? '½' : ''} ${half < 2 ? 'Minute' : 'Minuten'}`;
+}
+
+function seedInfo(crop, day, records) {
+  if (!Number.isSafeInteger(day) || day < 1) return { text: '', state: null };
+  if (crop.glimmer && !finaleDone(records)) return { text: 'Keimt erst, wenn das Tal wieder leuchtet.', state: 'off' };
+  const now = sowSeasons(crop).includes(calendarOf(day).season);
+  if (crop.tree) {
+    return { text: `Pflanzen ${seasonSpan(crop.plant, true)} · trägt ${seasonSpan(crop.seasons, true)}, zum ersten Mal nach ${crop.days} gegossenen Tagen`, state: now ? 'ok' : 'off' };
+  }
+  if (!now) return { text: `Wächst ${seasonSpan(crop.seasons, true)}, nicht jetzt.`, state: 'off' };
+  const base = `${seasonSpan(crop.seasons)} · reif nach ${crop.days} Tagen`;
+  if (!ripensFrom(crop, day)) return { text: `${base}. Dafür ist es zu spät, sie würde nicht mehr reif.`, state: 'late' };
+  return { text: crop.regrow ? `${base}, dann alle ${crop.regrow} Tage` : base, state: 'ok' };
+}
+
+function foodInfo(def) {
+  const buff = def.buff ? `${BUFF_NAME[def.buff.kind]} für ${minutes(def.buff.ticks)}` : '';
+  return [def.energy ? `+${def.energy} Energie` : '', buff].filter(Boolean).join(' · ');
+}
+
+export function itemInfo(itemId, { day = null, records = {} } = {}) {
+  const crop = cropOfSeed(itemId);
+  if (crop) return seedInfo(crop, day, records);
+  const def = itemDef(itemId);
+  return { text: def?.kind === 'food' ? foodInfo(def) : '', state: null };
+}

@@ -11,6 +11,7 @@
 //   Kleidung (7N)       Angebote item.wear.<id> (Kleiderschrank in content/looks.js) tragen den Hinweis, dass man sie im
 //                       Figuren-Editor anzieht; ein Stück, das die Welt schon geöffnet hat, sagt das ([data-wear]).
 //   data.records        wahlfrei: Datensätze der Welt, damit der Laden geöffnete Kleidung erkennt.
+//   data.day            Spieltag: Saat und Gerichte tragen den Satz aus ui/item-info.js. Passt eine Saat nicht, steht er immer da.
 
 import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
@@ -20,6 +21,7 @@ import { itemSvg, swatchStyle } from './item-icons.js';
 import { addressText, personDef } from '../content/people/index.js';
 import { LOOKS, openKeys, pieceOfItem } from '../content/looks.js';
 import { coinsText } from './panels.js';
+import { itemInfo } from './item-info.js';
 
 style('glimmer-village-panel', `
 .glim-village-face { display: grid; width: 52px; height: 52px; padding: 3px; flex: none; align-items: end;
@@ -162,10 +164,13 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const affordable = (data.coins ?? 0) >= price;
     const wear = buying ? pieceOfItem(itemId) : null;
     const worn = wear && wear.unlocks.every((key) => openKeys(data.records).has(key));
-    const detail = locked ? `Ab Ruf ${requiredReputation}`
+    const info = buying ? itemInfo(itemId, data) : { text: '', state: null };
+    const warns = info.state === 'late' || info.state === 'off';
+    const short = locked ? `Ab Ruf ${requiredReputation}`
       : buying && !affordable ? 'Zu wenig Münzen'
         : wear ? (worn ? 'Schon im Kleiderschrank' : 'Kleidung: im Figuren-Editor anziehen')
           : buying ? '' : `${itemCount(itemId)} im Inventar`;
+    const detail = [short, !short || warns ? info.text : ''].filter(Boolean).join(' · ');
     const def = defOf(itemId);
     const icon = def ? h('span.glim-pan-sw', { 'aria-hidden': 'true', html: itemSvg(def), style: swatchStyle(def) }) : null;
     return button([
@@ -206,7 +211,7 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
 
   function render() {
     const { conversation, shop, festival } = data;
-    const next = JSON.stringify([view, conversation, shop, festival, data.blueprint, data.festivalParticipated, data.items, data.coins]);
+    const next = JSON.stringify([view, conversation, shop, festival, data.blueprint, data.festivalParticipated, data.items, data.coins, data.day]);
     if (notice.textContent !== (data.notice || '')) notice.textContent = data.notice || '';
     if (next === signature) return;
     signature = next;

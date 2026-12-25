@@ -14,6 +14,9 @@
 //            'sell'    Inventar mit Preis je Stück (sell) und was in der Kiste liegt (zurücknehmbar) samt erwartetem Erlös
 //            'order'   Katalog mit Preis (buy), das Geld und was für morgen bestellt ist
 //            'collect' nur, wenn eine Lieferung da ist: „Alles abholen“. Mit Lieferung öffnet die Kiste dort.
+//            Saat trägt unter dem Preis den Satz aus ui/item-info.js. Was gerade nicht wächst (late, off), steht abgeblendet unter
+//            „Wächst gerade nicht“ und bleibt bestellbar.
+//   Beide nehmen wahlfrei day (Spieltag, für den der Satz gilt: an der Kiste morgen) und records.
 //   update(data)   übernimmt den bestätigten Stand (alle oder einzelne Felder der offenen Tafel), Auswahl, Anzahl und Bereich
 //                  bleiben (die Anzahl rückt höchstens an die neue Grenze). Ohne offene Tafel wirkungslos.
 //   close()        schließt ohne Meldung · isOpen() · dispose() entfernt alles, mehrfach aufrufbar
@@ -42,6 +45,7 @@ import { style } from '../../../../kit.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { patch } from './patch.js';
+import { itemInfo } from './item-info.js';
 import { thingDef, panelKeys, arrowFocus, trapTab, BLOCK_GROUPS, blockGroupOf } from './hud.js';
 
 // ---------- rein ----------
@@ -193,6 +197,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
   const nameOf = (id) => defOf(id).name;
   const sellOf = (id) => defOf(id).sell || 0;
   const buyOf = (id) => defOf(id).buy || 0;
+  const infoOf = (id) => itemInfo(id, { day: data?.day, records: data?.records });
   const call = (fn, ...args) => { try { fn(...args); } catch (err) { console.error('[glimmer/tafel]', err); } };
   let gone = false;
   let view = null;              // 'craft' | 'crate' | 'chest' | null
@@ -332,13 +337,14 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     else {
       const { r } = info;
       const out = Object.entries(r.out || {});
+      const what = out.map(([id]) => infoOf(id).text).filter(Boolean).join(' · ');
       const have = itemsOf(data?.inventory);
       const k = r.days ? 1 : count;
       const missingNow = info.blocked ? '' : info.max === 0 ? `Es fehlen noch ${listText(info.missing, nameOf)}.` : '';
       const act = r.days ? 'start' : 'make';
       detail = [
         h('div.glim-pan-what', firstOut(r) ? sw(firstOut(r)) : null, h('div', h('b', recipeName(r)),
-          h('small', `Ergibt ${out.map(([id, n]) => `${de(n * k)} ${nameOf(id)}`).join(', ')}${r.days ? ` nach ${r.days === 1 ? '1 Tag' : `${de(r.days)} Tagen`}` : ''}`))),
+          h('small', `Ergibt ${out.map(([id, n]) => `${de(n * k)} ${nameOf(id)}`).join(', ')}${r.days ? ` nach ${r.days === 1 ? '1 Tag' : `${de(r.days)} Tagen`}` : ''}${what ? ` · ${what}` : ''}`))),
         h('div.glim-pan-chips', { 'aria-label': 'Zutaten: vorhanden von gebraucht' }, ...Object.entries(r.in || {}).map(([id, n]) => {
           const got = have[id] || 0;
           return chip(id, `${nameOf(id)} ${got}/${n * k}`, got >= n * k ? 'ok' : 'miss');
@@ -387,14 +393,18 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       const cat = catalog();
       const ordered = Object.entries(itemsOf(data?.order));
       body.push(h('p', `Ihr habt ${coinsText(coins())}. Was ihr bestellt, liegt morgen früh in der Kiste.`));
-      body.push(cat.length ? h('div.glim-pan-list', { role: 'group', 'aria-label': 'Katalog' }, ...cat.map((id) => itemButton('order', id, `je ${coinsText(buyOf(id))}`, { cls: buyOf(id) > coins() ? 'is-locked' : '' })))
+      const wait = cat.filter((id) => ['late', 'off'].includes(infoOf(id).state));
+      const goods = (ids, id, label) => h('div.glim-pan-list', { role: 'group', 'aria-label': label, dataset: { id } }, ...ids.map((x) =>
+        itemButton('order', x, [`je ${coinsText(buyOf(x))}`, infoOf(x).text].filter(Boolean).join(' · '), { cls: buyOf(x) > coins() || wait.includes(x) ? 'is-locked' : '' })));
+      body.push(cat.length ? [goods(cat.filter((id) => !wait.includes(id)), 'goods', 'Katalog'),
+        wait.length ? [h('h3', 'Wächst gerade nicht'), goods(wait, 'wait', 'Wächst gerade nicht')] : null]
         : h('p.glim-pan-empty', 'Heute gibt es nichts zu bestellen.'));
       body.push(h('h3', 'Für morgen bestellt'));
       body.push(ordered.length ? h('div.glim-pan-chips', { dataset: { list: 'order' } }, ...ordered.map(([id, n]) => chip(id, `${de(n)} × ${nameOf(id)}`)))
         : h('p.glim-pan-empty', 'Noch nichts bestellt.'));
       if (info && sel.area === 'order') {
         const cost = info.buy * count;
-        detail = [h('div.glim-pan-what', sw(sel.id), h('div', h('b', nameOf(sel.id)), h('small', `je ${coinsText(info.buy)} · ihr habt ${coinsText(coins())}`))),
+        detail = [h('div.glim-pan-what', sw(sel.id), h('div', h('b', nameOf(sel.id)), h('small', `je ${coinsText(info.buy)} · ihr habt ${coinsText(coins())}`), infoOf(sel.id).text ? h('small', infoOf(sel.id).text) : null)),
           info.max === 0 ? h('p.miss', { dataset: { missing: '' } }, 'Dafür reicht euer Geld nicht.') : null,
           h('div.glim-pan-do', stepper(Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'order', item: sel.id }, disabled: info.max === 0 },
             'Bestellen ', h('small', `· ${coinsText(cost)}`)))];

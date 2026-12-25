@@ -46,6 +46,8 @@
 //                              regrow Tagen (picked = Tag der letzten Ernte). Am Ende der Erntezeit fällt nicht Geerntetes ab.
 //                 glimmer: true  Glimmerpflanze: Saat und Aussaat erst nach dem Finale (finaleDone).
 //   sowSeasons(crop) → [season…]            plant ?? seasons
+//   ripensFrom(crop, day) → Boolean        heute (Spieltag day) gesät und täglich gegossen wird sie noch reif: Gesät am Tag D ist
+//                 sie am Morgen D + days reif, alle Tage bis dahin liegen in seasons. Bäume sterben nie: sobald man sie setzen kann.
 //   stageOf für Bäume: 0 Setzling (days < days/2), 1 Jungbaum, 2 ausgewachsen; Stufe 3 (trägt Früchte) zeigt die Ansicht
 //                 nach crop.ripe (hof.js propsOf).
 //   FERTILIZER = 'item.fertilizer'          Dünger (Ware in content/recipes.js · GOODS, Block 7F): +1 Wachstumstag an jedem
@@ -142,6 +144,14 @@ export const cropOfSeed = (itemId) => (typeof itemId === 'string' && CROP_BY_SEE
 export const cropById = (id) => (typeof id === 'string' && CROP_BY_ID.get(id)) || null;
 /** Jahreszeiten, in denen sich die Pflanze säen oder setzen lässt. */
 export const sowSeasons = (crop) => crop?.plant ?? crop?.seasons ?? [];
+const seasonOn = (day) => SEASON_ORDER[Math.floor(((day - 1) % YEAR_LENGTH) / SEASON_LENGTH)];
+/** Wird eine am Spieltag day gesäte Pflanze bei täglichem Gießen noch reif? (Glimmersaat braucht dazu das Finale, finaleDone.) */
+export function ripensFrom(crop, day) {
+  if (!crop || !Number.isSafeInteger(day) || day < 1) return false;
+  if (crop.tree) return sowSeasons(crop).includes(seasonOn(day));
+  for (let d = day; d <= day + crop.days; d++) if (!crop.seasons.includes(seasonOn(d))) return false;
+  return true;
+}
 
 export const STAGES = 4;
 
