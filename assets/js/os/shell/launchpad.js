@@ -19,7 +19,7 @@ export async function removeApp(id) {
     app, title: `„${app.name}“ entfernen?`, ok: 'Entfernen', danger: true,
     text: app.webApp
       ? 'Die Web-App verschwindet aus fableOS. Die Website selbst bleibt natürlich bestehen.'
-      : 'Die App und ihre gespeicherten Daten werden von diesem Gerät gelöscht. Du kannst sie jederzeit wieder aus dem App Store laden.',
+      : app.keeps || 'Die App und ihre gespeicherten Daten werden von diesem Gerät gelöscht. Du kannst sie jederzeit wieder aus dem App Store laden.',
   });
   if (!yes) return false;
   registry.uninstall(id);

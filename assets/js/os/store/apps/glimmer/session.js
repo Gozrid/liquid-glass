@@ -579,7 +579,7 @@ export function createSession({ win, root, args = {} }) {
       host(store);
     } catch (err) {
       console.warn('[glimmer] Testwelt', err);
-      if (alive(t)) openVolatile(overrides, { seed, name, spawnPlace });
+      if (alive(t)) await openVolatile(overrides, { seed, name, spawnPlace });
     }
   }
   /** Entfernt ältere Testwelten dieses Geräts, `keepId` bleibt. */
@@ -640,14 +640,24 @@ export function createSession({ win, root, args = {} }) {
     const shipped = PLACES[placeId];
     const origin = WORLD.places.find((p) => p.placeId === placeId).origin;
     enter('builder', () => {
+      let keep = true;                   // ungesicherte Änderungen beim Verlassen still sichern
       const ed = mountEditor(stage, {
         blocks, shipped, origin, drafts,
         meta: { seed: EDITOR_SEED, generator: WORLD.generator, bounds: WORLD.bounds },
-        onBack: () => { if (editor === ed) showMenu(); },
-        onTestWorld: (place) => { if (editor === ed) openTestWorld({ [place.id]: place }, { seed: EDITOR_SEED, name: 'Testwelt aus dem Baumeister', spawnPlace: place.id }); },
+        onBack: (how) => { if (editor === ed) { keep = how.keep; showMenu(); } },
+        async onTestWorld(place, how) {
+          if (editor !== ed) return;
+          keep = how.keep;
+          try { await openTestWorld({ [place.id]: place }, { seed: EDITOR_SEED, name: 'Testwelt aus dem Baumeister', spawnPlace: place.id }); }
+          finally { keep = true; }       // kam die Testwelt nicht zustande, steht der Baumeister noch offen
+        },
       });
       editor = ed;
-      return () => { if (editor === ed) editor = null; ed.dispose(); };
+      return () => {
+        if (editor === ed) editor = null;
+        const kept = ed.dispose({ keep });
+        settling = settling.then(() => kept);         // die Datenbank schließt erst danach
+      };
     });
   }
 

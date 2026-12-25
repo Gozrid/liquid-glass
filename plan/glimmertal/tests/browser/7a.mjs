@@ -348,7 +348,7 @@ async function scene7k(A, B) {
   const wakeAfter = await Promise.all(pair.map(played));
   const wakes = wakeAfter.map((a, i) => (a['combat.wake'] || 0) - (wakeBefore[i]['combat.wake'] || 0));
   const kraftAfter = await dbg(sleeper, (d) => d.energy().value);
-  checks.check('nach der Frist wacht die Figur zu Hause auf: Startplatz, Kraft −15, ein Klang je Gerät',
+  checks.check('nach der Frist wacht die Figur zu Hause auf: Startplatz, Kraft −15, auf beiden Geräten gleich viele Klänge, mindestens einer',
     near < 4 && kraftAfter <= kraft - 15 && wakes.every((n) => n >= 1) && wakes[0] === wakes[1], JSON.stringify({ home, near, kraft, kraftAfter, wakes }));
   metrics.sounds.push({ label: 'Aufwachen', delta: wakes });
   await frames(sleeper, 6);

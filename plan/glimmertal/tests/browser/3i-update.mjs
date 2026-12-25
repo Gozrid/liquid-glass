@@ -1,4 +1,6 @@
 // Glimmertal · Store-Update mit bestehender Koop-Welt. Zweiter Commit optional (Vorgabe 0.6).
+// Danach der Tausch über den Service Worker auf einer nicht lokalen Adresse (3i-tausch-hilfen.mjs, Korrektur S7).
+// GLIMMER_3I_NUR=tausch lässt den ersten Teil weg.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,6 +15,7 @@ if (!Number.isSafeInteger(port) || port < 1024 || port > 65535) throw new Error(
 process.env.GLIMMER_URL = `http://127.0.0.1:${port}`;
 
 const { BASE, ROOT, WHERE, runDir, tally, openProfile, desktop, storeInstall, closeApp, inRegistry, sleep } = await import('../lib.mjs');
+const { tausch } = await import('./3i-tausch-hilfen.mjs');
 const { WIN, dbg, ses, until, loaded, connect, way, stateIs } = await import('./1i-licht-mess.mjs');
 const run = runDir('3i-update');
 const check = tally();
@@ -152,9 +155,7 @@ async function backToStart(profile) {
 }
 
 let offline = false;
-try {
-  const old = checkout(oldRef);
-  const next = checkout(newRef);
+async function koop(old, next) {
   const fromSnapshot = (snapshot, file) => import(pathToFileURL(path.join(snapshot.dir, appPath, 'glimmer', file)).href);
   const oldVersion = await fromSnapshot(old, 'versions.js');
   const nextVersion = await fromSnapshot(next, 'versions.js');
@@ -260,6 +261,16 @@ try {
       world?.villageAnchors.includes('door.hedda') && JSON.stringify(world.savedPlaces) === JSON.stringify(metrics.old.world.placeKeys));
   }
   await a.shot(path.join(run.dir, `03-welt-in-${to}-offline.png`));
+}
+try {
+  const old = checkout(oldRef);
+  const next = checkout(newRef);
+  metrics.old = { sha: old.sha };
+  metrics.updated = { sha: next.sha };
+  if (process.env.GLIMMER_3I_NUR !== 'tausch') await koop(old, next);
+  const swap = await tausch({ old, next, check, shot: (page, name) => page.screenshot({ path: path.join(run.dir, name) }) });
+  metrics.tausch = swap.metrics;
+  logs.push(...swap.logs);
 } catch (err) {
   check.check('Prüfung ohne Abbruch', false, err.stack || String(err));
   for (const [i, profile] of active.entries()) await profile.shot(path.join(run.dir, `abbruch-${i}.png`));
