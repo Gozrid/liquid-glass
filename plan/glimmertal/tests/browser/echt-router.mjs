@@ -16,10 +16,10 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, WHERE, assertServer, launch, openContext, playwright, runDir, tally, closeAll, desktop, storeInstall, sleep } from '../lib.mjs';
+import { BASE, ROOT, assertServer, launch, openContext, playwright, runDir, tally, closeAll, desktop, storeInstall, sleep } from '../lib.mjs';
 import { createRouter } from '../router.mjs';
-import { dbg, sameLive, ses } from './1i-licht-mess.mjs';
-import { asPlayer, hit, press, view } from './echt.mjs';
+import { sameLive, ses } from './1i-licht-mess.mjs';
+import { asPlayer, finish, hit, press, read, view } from './echt.mjs';
 
 const DELAYS = (process.env.GLIMMER_WARTEN || '5,20,90,300').split(',').map(Number);
 const CUTS = (process.env.GLIMMER_AUSFALL || '5,10,20,30,60,100').split(',').map(Number);
@@ -164,11 +164,11 @@ const card = (p) => p.page.evaluate((w) => { const el = document.querySelector(`
 async function dropouts(A, B, router) {
   const two = [A, B], both = (fn) => Promise.all(two.map(fn));
   await both((p) => ses(p, (s) => { window.__peer = s.net.peer; }));
-  const clock = () => both((p) => dbg(p, (d) => d.tick()));
+  const clock = () => both((p) => read(p, (d) => d.tick()));
   // 10 s: In den ersten Sekunden handeln beide noch, das muss danach auf beiden Geräten stehen: Sie tauschen im Inventar zwei Plätze der Leiste
   const place = (n) => `${WIN} [data-view="inventory"][data-open="true"] [data-act="slot"][data-slot="${n}"]`;
   await both(async (p) => { await press(p, 'inventory'); await view(p, 'inventory', 5000); });
-  const want = await both((p) => dbg(p, (d) => { const [a, b, ...rest] = d.bar(); return [b, a, ...rest]; }));
+  const want = await both((p) => read(p, (d) => { const [a, b, ...rest] = d.bar(); return [b, a, ...rest]; }));
   router.cut(true);
   const t0 = Date.now();
   await both(async (p) => { await hit(p, place(0)); await hit(p, place(1)); await hit(p, `${WIN} [data-view="inventory"] [data-act="done"]`); });
@@ -187,7 +187,7 @@ async function dropouts(A, B, router) {
   const kept = await both((p) => ses(p, (s) => s.net.peer === window.__peer && !document.querySelector('.win[data-app="glimmer"] .glim-panel')));
   t.check('10 s Ausfall: danach läuft die Partie ohne neue Codes weiter', on.every(Boolean) && kept.every(Boolean), `nach ${healMs} ms`);
   t.check('10 s Ausfall: gleiche Fingerabdrücke', !!live, J(live));
-  const bars = await both((p) => dbg(p, (d) => d.bar()));
+  const bars = await both((p) => read(p, (d) => d.bar()));
   t.check('10 s Ausfall: Was beide währenddessen taten, gilt', J(bars) === J(want));
   const c2 = await clock();
   await sleep(1500);
@@ -265,8 +265,4 @@ metrics.sekunden = Math.round((Date.now() - started) / 1000);
 metrics.browser = { chromium: chromium.version(), firefox: fox?.version() ?? null };
 await Promise.all([closeAll(chromium), fox && closeAll(fox)]);
 
-const failed = t.done(logs);
-fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${JSON.stringify(metrics, null, 2)}\n`);
-fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Aufruf: ${COUNTER ? `GLIMMER_GEGENPROBE=${COUNTER} ` : ''}GLIMMER_URL=${BASE} node plan/glimmertal/tests/browser/echt-router.mjs\nArbeitskopie: ${WHERE}\nNode ${process.version}\n\n${t.lines.join('\n')}\n`);
-console.log(`Lauf ${run.id}: ${path.relative(ROOT, run.dir)}`);
-process.exit(failed ? 1 : 0);
+process.exit(await finish(t, run, metrics, logs, `${COUNTER ? `GLIMMER_GEGENPROBE=${COUNTER} ` : ''}node plan/glimmertal/tests/browser/echt-router.mjs`) ? 1 : 0);

@@ -6,20 +6,20 @@
 //   player(browser, { name, touch?, width?, height? })   Gerät einer Spielerin { page, name, touch, … }. Touch hat weder Maus noch Tasten.
 //   fromStore(p) · together(host, guest, welt)           App Store → Laden → Öffnen · Welt anlegen, Codes über „Kopieren“ und „Einfügen“, bis beide im Bild stehen
 //   read(p, d => …, arg) · seen(p, d => …, arg, ms)      Zustand lesen · warten, bis er wahr ist (sonst null)
-//   tries(schritt, fn) · tries()                         Schritt mit höchstens TRIES Versuchen, fn wirft beim Fehlschlag · alle gezählten Schritte
+//   tries(schritt, fn) · tries()                         Schritt mit höchstens TRIES Versuchen, fn wirft beim Fehlschlag, danach ist das Tor rot · alle gezählten Schritte
 //   turnMouse(p, punkt) · turnTouch(p, punkt)            Blick auf einen Weltpunkt, turn(p, punkt) wählt nach dem Gerät
 //   walkKeys(p, zelle) · walkStick(p, zelle, { sweep })  Weg zu einer Zelle, walk(p, zelle) wählt nach dem Gerät. sweep: schaut sich beim Laufen um
 //   press(p, akt) · hold(p, akt)                         Auslöser am Gerät: Touch-Fläche, Taste oder Maustaste · halten bis zum Aufruf des Ergebnisses
 //   choose(p, blockId) · aim(p, zelle, punkt?)           Platz der Leiste wählen · Zelle ins Fadenkreuz nehmen
 //   setBlock(p, boden, blockId) · breakBlock(p, zelle)   Block auf eine Zelle setzen · Zelle abbauen, wartet auf die Bestätigung
-//   hit(p, auswahl) · view(p, name) · free(p)            Knopf klicken oder antippen · Ist die Tafel offen? · schließt, was offen ist, über den Knopf der Tafel
+//   hit(p, auswahl) · view(p, name) · free(p)            Knopf klicken oder antippen · Ist die Tafel offen? · schließt, was offen ist, über den Knopf der Tafel, jede Tafel ein Schritt
 //   circle(p) → stop()                                   läuft im Kreis, bis stop() (nur Computer)
 //   faces(p)                                             Touch-Flächen und Leiste: Anzahl und was nicht frei im Bild liegt
 //   finish(t, run, werte, logs, aufruf)                  Messwerte und Protokoll schreiben, Zahl der Fehler
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, WHERE, desktop, openContext, sleep } from '../lib.mjs';
+import { BASE, ROOT, WHERE, desktop, openContext, short, sleep } from '../lib.mjs';
 import { WIN, loaded, stateIs, way } from './1i-licht-mess.mjs';
 import { route } from './6i-hilfen.mjs';
 
@@ -61,8 +61,11 @@ const frame = (p) => p.page.evaluate(() => new Promise((r) => requestAnimationFr
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // ---------- Versuche ----------
-const counted = [];
-/** Führt einen Schritt aus. fn wirft, wenn er misslingt. Nach TRIES Versuchen ist er rot. Ohne Angabe: alle Schritte bisher. */
+const counted = [], notes = [];
+/**
+ * Führt einen Schritt aus. fn wirft, wenn er misslingt. Nach TRIES Versuchen ist er rot. Ohne Angabe: alle Schritte bisher.
+ * Rot ist endgültig: Ein Schritt, in dem ein anderer rot wurde, versucht es nicht noch einmal, und finish() zählt jeden roten als Fehler.
+ */
 export async function tries(step, fn) {
   if (!step) return counted.map((c) => ({ ...c }));
   const entry = { schritt: step, versuche: 0 };
@@ -72,7 +75,8 @@ export async function tries(step, fn) {
     try { return await fn(entry.versuche); } catch (err) {
       const why = String(err?.message || err).split('\n')[0];
       (entry.gruende ??= []).push(why);
-      if (entry.versuche >= TRIES) { entry.rot = true; throw new Error(`${step}: auch der ${TRIES}. Versuch misslingt (${entry.gruende.join(' | ')})`); }
+      if (err?.rot) { entry.rot = true; throw err; }
+      if (entry.versuche >= TRIES) { entry.rot = true; throw Object.assign(new Error(`${step}: auch der ${TRIES}. Versuch misslingt (${entry.gruende.join(' | ')})`), { rot: true }); }
     }
   }
 }
@@ -124,6 +128,13 @@ async function pasted(p, code) {
   await p.page.evaluate((c) => navigator.clipboard.writeText(c), code);      // der Weg durch den Messenger
   await hit(p, inLobby('paste'));
 }
+/** Daran ist im ausgelieferten play.js zu sehen, ob das Spiel beim ersten Betreten einer neuen Welt nach der eigenen Figur fragt (B10). */
+export const ASKS_FIGURE = /\bopenAvatar\(\{ first: true \}\)/;
+async function asksFigure() {
+  const res = await fetch(`${BASE}/assets/js/os/store/apps/glimmer/play.js`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`play.js: ${res.status}`);
+  return ASKS_FIGURE.test(await res.text());
+}
 /** Legt eine Welt an (oder öffnet welt.worldId aus der Liste) und verbindet beide. Danach stehen beide frei im Bild. */
 export async function together(host, guest, world = 'Zu zweit') {
   if (typeof world === 'string') {
@@ -136,10 +147,16 @@ export async function together(host, guest, world = 'Zu zweit') {
   await pasted(guest, await copied(host, 'invite'));
   await pasted(host, await copied(guest, 'answer'));
   if (!(await Promise.all([host, guest].map((p) => stateIs(p, 'playing', 45000)))).every(Boolean)) throw new Error('Die beiden kommen nicht zusammen');
+  const asks = await asksFigure(), fresh = typeof world === 'string';
+  if (!asks) notes.push('Dieser Stand fragt beim ersten Betreten nicht nach der Figur (vor B10)');
   await Promise.all([host, guest].map(async (p) => {
     if (!await loaded(p)) throw new Error(`${p.name}: Die Welt baut sich nicht auf`);
-    // Seit B10 fragt das Spiel beim ersten Betreten kurz nach dem Beginn nach der Figur, vorher nie
-    await shown(p, `${WIN} [data-view="avatar"]`, 4000).catch(() => {});
+    // Seit B10 fragt das Spiel kurz nach dem Beginn nach der Figur: in einer neuen Welt immer, in einer alten nur, wer noch keine hat
+    if (asks) {
+      const came = await view(p, 'avatar', fresh ? 20000 : 8000);
+      if (!came && fresh) throw new Error(`${p.name}: Der Figuren-Editor kommt beim ersten Betreten nicht`);
+      notes.push(`${p.name}: Der Figuren-Editor ${came ? 'kommt beim ersten Betreten' : 'kommt in dieser alten Welt nicht'}`);
+    }
     await free(p);
   }));
 }
@@ -150,16 +167,22 @@ const board = (name) => `${WIN} [data-view="${name}"]${name === 'avatar' ? '' : 
 export const view = (p, name, ms = 0) => (ms ? shown(p, name === 'menu' ? `${WIN} .glim-over .glim-panel` : board(name), ms).then(() => true, () => false)
   : p.page.locator(name === 'menu' ? `${WIN} .glim-over .glim-panel` : board(name)).first().isVisible());
 const WAY_OUT = [`${WIN} .glim-over .glim-panel [data-act="resume"]`, `${board('avatar')} [data-act="save"]`, `${WIN} [data-view][data-open="true"] :is([data-act="close"], [data-key="close"])`];
-/** Schließt offene Tafeln über ihren Knopf, wie es eine Spielerin täte, bevor sie weiterläuft. */
+/** Schließt offene Tafeln über ihren Knopf, wie es eine Spielerin täte, bevor sie weiterläuft. Jede Tafel ist ein gezählter Schritt. */
 export async function free(p) {
   for (let i = 0; i < 6; i++) {
     let open = null;
     for (const sel of WAY_OUT) if (!open && await p.page.locator(sel).first().isVisible()) open = sel;
     if (!open) return;
-    await hit(p, open);
-    await p.page.locator(open).first().waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+    // Die letzte Auswahl passt auf jede Tafel: erst feststellen, welche offen ist, damit eine zweite dahinter nicht als dieselbe gilt
+    const name = open === WAY_OUT[0] ? 'menu' : open === WAY_OUT[1] ? 'avatar' : await p.page.locator(open).first().evaluate((el) => el.closest('[data-view]').dataset.view);
+    const button = open === WAY_OUT[2] ? `${board(name)} :is([data-act="close"], [data-key="close"])` : open;
+    await tries(`${p.name}: Tafel „${name}“ schließen`, async () => {
+      if (!await p.page.locator(button).first().isVisible()) return;
+      await hit(p, button);
+      await p.page.locator(button).first().waitFor({ state: 'hidden', timeout: 3000 }).catch(() => { throw new Error('bleibt nach dem Druck auf ihren Knopf offen'); });
+    });
   }
-  throw new Error(`${p.name}: Eine Tafel geht nicht zu`);
+  throw new Error(`${p.name}: Es gehen immer neue Tafeln auf`);
 }
 
 // ---------- Finger ----------
@@ -467,11 +490,15 @@ export const allSee = async (all, cell, id) => (await Promise.all(all.map((p) =>
 
 // ---------- Bericht ----------
 export async function finish(t, run, metrics, logs, call) {
-  const steps = await tries(), again = steps.filter((s) => s.versuche > 1);
-  t.note(`${steps.length} Schritte mit echter Bedienung, ${steps.filter((s) => s.versuche === 1).length} beim ersten Versuch`);
-  for (const s of again) t.note(`${s.versuche} Versuche${s.rot ? ' (rot)' : ''}: ${s.schritt} — ${s.gruende.join(' | ')}`);
+  const steps = await tries(), again = steps.filter((s) => s.versuche > 1 || s.rot);
+  if (steps.length) t.note(`${steps.length} Schritte mit echter Bedienung, ${steps.filter((s) => s.versuche === 1).length} beim ersten Versuch`);
+  for (const note of new Set(notes)) t.note(note);
+  for (const s of steps) {
+    if (s.rot) t.check(`Schritt „${s.schritt}“`, false, `rot nach ${s.versuche} ${s.versuche === 1 ? 'Versuch' : 'Versuchen'}: ${s.gruende.join(' | ')}`);
+    else if (s.versuche > 1) t.note(`${s.versuche} Versuche: ${s.schritt} — ${s.gruende.join(' | ')}`);
+  }
   const failed = t.done(logs);
-  fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, schritte: steps.length, wiederholt: again }, null, 2)}\n`);
+  fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${short(JSON.stringify({ ...metrics, schritte: steps.length, wiederholt: again }, null, 2))}\n`);
   fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Aufruf: GLIMMER_URL=${BASE} ${call}\nArbeitskopie: ${WHERE}\nNode ${process.version}\n\n${t.lines.join('\n')}\n`);
   console.log(`Lauf ${run.id}: ${path.relative(ROOT, run.dir)}`);
   return failed;
