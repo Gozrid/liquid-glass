@@ -630,7 +630,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function wakeUp() {
     if (!rec.rest[actorId] || stopAsked || !running) return;
     stopAsked = true;
-    request('rest.stop', {});
+    if (!request('rest.stop', {})) stopAsked = false;
   }
 
   // ---------- Aktionen ----------
@@ -640,15 +640,26 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let lastResult = null;          // Ergebnis der letzten eigenen Aktion
   const waiting = [];             // Wünsche, die auf die Bestätigung der vorigen oder das Ende des Sicherns warten
   const later = [];               // Gastgeberin: Wünsche der anderen, solange die Uhr steht
+  /** → true: angenommen (gesendet oder wartend) · false: verfallen, die Spielerin liest warum (busy) */
   function request(kind, payload) {
-    if (!running) {
-      if (!saving || waiting.length >= 8) return false;
+    if (!running && !saving) return false;
+    if (!running || pending) {
+      if (waiting.length >= (running ? 3 : 8)) { busy(kind); return false; }
       waiting.push({ kind, payload });
       return true;
     }
-    if (pending) { if (waiting.length < 3) waiting.push({ kind, payload }); return true; }
     dispatch({ actorId, actionId: ++counter, kind, payload });
     return true;
+  }
+  /** Die Schlange ist voll: sagen, dass dieser Wunsch nicht zählt. Buchführung der Szene bleibt still. */
+  function busy(kind) {
+    if (kind.startsWith('scene.')) return;
+    const text = 'Einen Moment, die Verbindung kommt nicht nach.';
+    hud.setStatus(text);
+    sounds.play('reject');
+    if (villagePanel.isOpen()) { dialogNotice = text; refreshPanel(); }
+    if (journal.isOpen()) { journalFeedback = text; refreshJournal(); }
+    if (kind === 'inventory.bar') paintSlots();              // das Inventar zeigt die Ordnung schon, sie gilt aber nicht
   }
   /** Den nächsten wartenden Wunsch absenden. In einer Pause bleibt er liegen, setRunning(true) holt ihn nach. */
   function nextWish() {
@@ -712,7 +723,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       freeMarks.key = '';
     }
     if (villagePanel.isOpen()) {
-      dialogNotice = result.accepted ? '' : result.reason === 'locked' ? 'Dafür braucht ihr mehr Ruf.' : reasonText(result.reason);
+      dialogNotice = result.accepted ? (waiting.length ? dialogNotice : '') : result.reason === 'locked' ? 'Dafür braucht ihr mehr Ruf.' : reasonText(result.reason);
       refreshPanel();
     }
     if (journal.isOpen()) {

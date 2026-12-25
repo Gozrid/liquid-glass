@@ -370,7 +370,8 @@ try {
   await handle.waitFor({ timeout: 5000 });
   t.check('Oles Laden zu Fuß über den Dorf-Dialog erreicht', /Oles Anleger/.test(await handle.textContent()));
   await shot(A, '07-oles-anleger');
-  await change(A, () => click(A, '[data-view="village"] [data-key="shop.buy:' + hen + '"]'));
+  await click(A, '[data-view="village"] [data-key="shop.buy:' + hen + '"]');
+  await change(A, () => click(A, '[data-view="village"] [data-act="trade"]'));
   const purchase = await shared(host, guest);
   const spent = reserve - itemDef(hen).buy - itemDef(seed).buy;
   t.check('Huhn im Laden gekauft und sofort im Inventar, Kasse bei beiden gleich', purchase &&

@@ -37,6 +37,7 @@
 // Tasten (solange die Tafel oben liegt, panelKeys aus hud.js): Esc schließt, Pfeiltasten wandern, + und − ändern die Anzahl,
 // Eingabe und Leertaste drücken das fokussierte Element.
 //
+// stepper(count, max) → Mengenwahl als Element, stepTo(act, count, max) → neue Anzahl. Beide nutzt auch der Dorfladen (ui/village.js).
 // Reine Hilfen: COUNT_MAX = 20 · itemsOf(x) → { [id]: n > 0 } · recipeCheck(recipe, inventory) → { max, missing: [{ id, n }] }
 //   · jobState(job) → { recipeId, left, ready } | null · shipValue(items, price) · listText([{ id, n }], nameOf) · daysText(n) · coinsText(n)
 
@@ -192,6 +193,16 @@ const TABS = [['sell', 'Verkaufen'], ['order', 'Bestellen'], ['collect', 'Abhole
 export const CRAFT_GROUP_MIN = 12;
 const CRAFT_GROUPS = Object.freeze([...BLOCK_GROUPS.map((g) => ({ id: g.id, name: g.name })), { id: 'item', name: 'Gegenstände' }]);
 
+/** Mengenwahl mit −, + und „Alle“ (data-act less · more · max). Bedienen: stepTo(act, count, max). */
+export function stepper(count, max) {
+  return h('div.glim-pan-step', { role: 'group', 'aria-label': 'Anzahl' },
+    h('button', { type: 'button', dataset: { act: 'less' }, disabled: count <= 1, 'aria-label': 'Eins weniger' }, '−'),
+    h('span.glim-pan-count', { 'aria-live': 'polite', dataset: { count: String(count) } }, String(count)),
+    h('button', { type: 'button', dataset: { act: 'more' }, disabled: count >= max, 'aria-label': 'Eins mehr' }, '+'),
+    h('button', { type: 'button', dataset: { act: 'max' }, disabled: count >= max, 'aria-label': `Höchstens ${max}` }, max > 1 ? `Alle ${max}` : 'Alle'));
+}
+export const stepTo = (act, count, max) => (act === 'max' ? max : Math.max(1, Math.min(max, count + (act === 'more' ? 1 : -1))));
+
 export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}, items = itemDef } = {}) {
   const defOf = (id) => thingDef(blocks, id, items) || { id, name: id, color: null, kind: 'item', type: 'item' };
   const nameOf = (id) => defOf(id).name;
@@ -277,14 +288,6 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       'aria-pressed': String(on), 'aria-label': `${nameOf(id)}, ${small}` },
     sw(id), h('span.glim-pan-name', nameOf(id), h('small', small)));
   }
-  function stepper(max) {
-    const n = h('span.glim-pan-count', { 'aria-live': 'polite', dataset: { count: String(count) } }, String(count));
-    return h('div.glim-pan-step', { role: 'group', 'aria-label': 'Anzahl' },
-      h('button', { type: 'button', dataset: { act: 'less' }, disabled: count <= 1, 'aria-label': 'Eins weniger' }, '−'),
-      n,
-      h('button', { type: 'button', dataset: { act: 'more' }, disabled: count >= max, 'aria-label': 'Eins mehr' }, '+'),
-      h('button', { type: 'button', dataset: { act: 'max' }, disabled: count >= max, 'aria-label': `Höchstens ${max}` }, max > 1 ? `Alle ${max}` : 'Alle'));
-  }
   function head(title, extra = null) {
     return h('div.glim-pan-head', h('h2', title), extra, h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×'));
   }
@@ -350,7 +353,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
           return chip(id, `${nameOf(id)} ${got}/${n * k}`, got >= n * k ? 'ok' : 'miss');
         })),
         info.blocked || missingNow ? h('p.miss', { dataset: { missing: '' } }, info.blocked || missingNow) : null,
-        h('div.glim-pan-do', r.days ? null : stepper(Math.max(1, info.max)),
+        h('div.glim-pan-do', r.days ? null : stepper(count, Math.max(1, info.max)),
           h('button.main', { type: 'button', dataset: { act, recipe: r.id }, disabled: info.max === 0 }, r.days ? 'Ansetzen' : count > 1 ? `${de(count)}× herstellen` : 'Herstellen')),
       ];
     }
@@ -383,11 +386,11 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       body.push(h('div.glim-pan-total', { dataset: { value: String(total) } }, 'Erwarteter Erlös:', h('b', coinsText(total)), h('span', '– wird heute Nacht abgeholt.')));
       if (info && sel.area === 'sell') {
         detail = [h('div.glim-pan-what', sw(sel.id), h('div', h('b', nameOf(sel.id)), h('small', `${de(info.have)} im Inventar · je ${coinsText(sellOf(sel.id))}`))),
-          h('div.glim-pan-do', stepper(Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'put', item: sel.id }, disabled: info.max === 0 },
+          h('div.glim-pan-do', stepper(count, Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'put', item: sel.id }, disabled: info.max === 0 },
             'In die Kiste ', h('small', `· ${coinsText(sellOf(sel.id) * count)}`)))];
       } else if (info && sel.area === 'crate') {
         detail = [h('div.glim-pan-what', sw(sel.id), h('div', h('b', nameOf(sel.id)), h('small', `${de(info.have)} in der Kiste · bis heute Nacht zurücknehmbar`))),
-          h('div.glim-pan-do', stepper(Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'take', item: sel.id }, disabled: info.max === 0 }, 'Zurücknehmen'))];
+          h('div.glim-pan-do', stepper(count, Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'take', item: sel.id }, disabled: info.max === 0 }, 'Zurücknehmen'))];
       } else detail = h('p', 'Wähle, was in die Kiste soll – oder etwas aus der Kiste, um es zurückzunehmen.');
     } else if (tab === 'order') {
       const cat = catalog();
@@ -406,7 +409,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
         const cost = info.buy * count;
         detail = [h('div.glim-pan-what', sw(sel.id), h('div', h('b', nameOf(sel.id)), h('small', `je ${coinsText(info.buy)} · ihr habt ${coinsText(coins())}`), infoOf(sel.id).text ? h('small', infoOf(sel.id).text) : null)),
           info.max === 0 ? h('p.miss', { dataset: { missing: '' } }, 'Dafür reicht euer Geld nicht.') : null,
-          h('div.glim-pan-do', stepper(Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'order', item: sel.id }, disabled: info.max === 0 },
+          h('div.glim-pan-do', stepper(count, Math.max(1, info.max)), h('button.main', { type: 'button', dataset: { act: 'order', item: sel.id }, disabled: info.max === 0 },
             'Bestellen ', h('small', `· ${coinsText(cost)}`)))];
       } else detail = h('p', 'Wähle eine Ware aus dem Katalog.');
     } else {
@@ -431,7 +434,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
     const deposit = sel?.area === 'store';
     const detail = info
       ? [h('div.glim-pan-what', sw(sel.id), h('b', nameOf(sel.id))),
-        h('div.glim-pan-do', stepper(info.max),
+        h('div.glim-pan-do', stepper(count, info.max),
           h('button.main', { type: 'button', dataset: { act: deposit ? 'put' : 'take' }, disabled: !info.max }, deposit ? 'Einlagern' : 'Entnehmen'))]
       : h('p', 'Wähle einen Gegenstand zum Einlagern oder Entnehmen.');
     box.setAttribute('aria-label', 'Gemeinschaftstruhe');
@@ -473,8 +476,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       return;
     }
     if (a === 'less' || a === 'more' || a === 'max') {
-      const max = Math.max(1, info?.max ?? 1);
-      count = a === 'max' ? max : Math.max(1, Math.min(max, count + (a === 'more' ? 1 : -1)));
+      count = stepTo(a, count, Math.max(1, info?.max ?? 1));
       render();
       return;
     }
