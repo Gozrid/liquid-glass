@@ -649,7 +649,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Steht eine im Korb, lesen beide Geräte den passenden Satz, bevor jemand zustimmt. Nach einem Schritt zur Seite verschwindet er, und das Flicken gelingt.
   - **Umfang:** klein · **Braucht:** B1, G1
 
-- [ ] <a id="g13"></a>**G13 · Die Schrittanzeige nennt Richtung und Entfernung zum Ziel**
+- [x] <a id="g13"></a>**G13 · Die Schrittanzeige nennt Richtung und Entfernung zum Ziel** · 25.12.2026 · 75668adb (Hinweis unter 5 Blöcken folgt mit G1, Moor mit G2)
   - **Behebt:** [GESCH-14](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-14--drei-kapitel-sagen-nicht-wo-sie-beginnen) (mittel)
   - **Lösung:** Unter dem Schritttext steht eine Zeile aus `compass(eigene Position, view.mark)`: „64 Blöcke Richtung Süden“. Bei zwei Stationen gilt die nähere freie. Ab 5 Blöcken verschwindet sie, dann übernimmt der Hinweis aus G1. Aktualisiert wird höchstens zweimal je Sekunde und nur bei geändertem Text, außerhalb von `aria-live`. `compass` zieht dafür aus `ui/journal.js` in ein kleines Modul, damit das HUD nicht das Tagebuch lädt. Sobald G2 gebaut ist, bekommt sie im Moor nur, wer das Irrlicht sieht.
     - Die Starttexte bleiben ohne Himmelsrichtung, weil Orte in älteren Welten ausweichen können. Sie nennen aber den Namen, der auch auf der Karte steht:
@@ -660,12 +660,12 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Vom Hof aus nennt jedes Kapitel eine Richtung, die mit der Karte übereinstimmt, auch in einer Welt mit ausgewichenen Orten.
   - **Umfang:** klein · **Braucht:** nichts. B13 baut Kompass und Karte, beide nutzen `compass()`
 
-- [ ] <a id="b13"></a>**B13 · Karte und Spielbild sprechen dieselbe Richtung**
+- [x] <a id="b13"></a>**B13 · Karte und Spielbild sprechen dieselbe Richtung** · 25.12.2026 · 8c93b19c
   - **Behebt:** [BED-11](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-11--die-karte-nennt-himmelsrichtungen-das-spielbild-kennt-keine) (mittel)
   - **Lösung:** Drei Stellen.
-    - [ ] **Spielbild:** kleiner Kompass in der Zeile mit Uhr und Datum. Ein Pfeil zeigt nach Norden, daneben steht die Blickrichtung kurz: N, NO, O, SO, S, SW, W, NW. Neue Funktion `hud.setCompass(yaw)`. Blick aus `forwardOf(yaw)`, Sektor wie in `compass()` (Norden ist −Z). Das DOM ändert sich nur, wenn sich der auf 5 Grad gerundete Winkel ändert.
-    - [ ] **Karte:** Die eigene Figur ist ein Pfeil statt eines Punkts, gedreht über `--turn`. `journalData()` liefert dafür `yaw`, gerundet auf 15 Grad. Die andere bleibt ein Punkt.
-    - [ ] **Legende:** Bei jedem Ort und beim Ziel steht `compass(me.pos, pos)`, etwa „23 Blöcke Richtung Nordosten“. Die Koordinaten folgen klein dahinter.
+    - [x] **Spielbild:** kleiner Kompass in der Zeile mit Uhr und Datum. Ein Pfeil zeigt nach Norden, daneben steht die Blickrichtung kurz: N, NO, O, SO, S, SW, W, NW. Neue Funktion `hud.setCompass(yaw)`. Blick aus `forwardOf(yaw)`, Sektor wie in `compass()` (Norden ist −Z). Das DOM ändert sich nur, wenn sich der auf 5 Grad gerundete Winkel ändert.
+    - [x] **Karte:** Die eigene Figur ist ein Pfeil statt eines Punkts, gedreht über `--turn`. `journalData()` liefert dafür `yaw`, gerundet auf 15 Grad. Die andere bleibt ein Punkt.
+    - [x] **Legende:** Bei jedem Ort und beim Ziel steht `compass(me.pos, pos)`, etwa „23 Blöcke Richtung Nordosten“. Die Koordinaten folgen klein dahinter.
   - **Dateien:** `ui/hud.js:1059`, `:1259`, `play.js` (Bildschleife), `ui/journal.js:263`, `:610-660`
   - **Fertig, wenn:** Unit-Prüfung für alle acht Richtungen aus `yaw`. Im Bild: nach Osten schauen, der Kompass zeigt O, der Pfeil auf der Karte zeigt nach rechts.
   - **Umfang:** mittel · **Braucht:** B2
@@ -677,7 +677,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Mit den Namen Lena und Tom steht im ganzen Tagebuch nirgends „Andere Figur“ oder „von der anderen“. Ohne Namen bleiben `7m.mjs:155` und `7q.mjs:990` grün.
   - **Umfang:** klein · **Braucht:** B1
 
-- [ ] <a id="b19"></a>**B19 · „Friedlich“ sagt, ob es an ist und was es bewirkt**
+- [x] <a id="b19"></a>**B19 · „Friedlich“ sagt, ob es an ist und was es bewirkt** · 25.12.2026 · c143b48a
   - **Behebt:** [BED-16](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-16--was-friedlich-bewirkt-und-ob-es-an-ist-steht-nicht-da) (niedrig)
   - **Lösung:** Der Schalter heißt „Friedlich: an“ oder „Friedlich: aus“. Darunter steht: „Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederzeit wechseln.“ `role="switch"` bleibt. Im Reiter „Dorf“ steht der Text einer Freischaltung (`u.text`) klein unter dem Titel statt nur im Mauszeiger-Tipp, `title` entfällt.
   - **Dateien:** `ui/journal.js:494-500`, `:745-760`
@@ -912,7 +912,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Jeder Punkt hat seine genannte Prüfung. Der Punkt zur Cmd-Taste ist an einem echten Mac ausprobiert, das Ergebnis steht im Bericht.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="g12"></a>**G12 · Die Dorfseite zeigt im Folgejahr, wessen Geschichte noch fehlt**
+- [x] <a id="g12"></a>**G12 · Die Dorfseite zeigt im Folgejahr, wessen Geschichte noch fehlt** · 25.12.2026 · b9ff06a9 (Karte nach der zwölften Geschichte folgt mit G7)
   - **Behebt:** [GESCH-13](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-13--das-folgejahr-verlangt-zwölf-nebengeschichten-ohne-übersicht) (mittel)
   - **Lösung:** `villagePage()` ruft je Person das vorhandene `villageSideStory(state, id)` auf. Unter „Lindhain“ steht nach dem Finale „Geschichten: 7 von 12 erzählt“. Je Bewohner eine Zeile:
     - gesperrt: „{Titel} · noch 2 Herzen“
@@ -925,7 +925,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Reine Prüfung der Zeilen für alle drei Zustände. Der zwölfte Abschluss löst die Karte aus G7 aus.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="g20"></a>**G20 · Rosweth zählt richtig und bittet um etwas, das der Hof hat**
+- [x] <a id="g20"></a>**G20 · Rosweth zählt richtig und bittet um etwas, das der Hof hat** · 25.12.2026 · b8d50bd4
   - **Behebt:** [GESCH-24](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-24--rosweth-zählt-zu-wenige-augen), [SP2-26](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-26--rosweth-bittet-um-erde-von-eurem-hof-dort-gibt-es-keine) (niedrig)
   - **Lösung:** Antwort im Schritt `erde`: „Die Keimlinge strecken sich schon. Kommt beide und schaut sie euch an. Vier Augen sehen mehr als meine zwei.“
     - Unter der Hofwiese liegt gleich Stein, Erde gibt es dort nicht. Sie bittet deshalb um drei Grasblöcke: `request` wird `block.grass`, Text „Bringt mir drei Grassoden von eurem Hof, mit der Erde daran. Wo eure Lichtsaat stand, sind sie besonders gut.“ Im Gespräch davor heißt es „Mit Grassoden von eurem Hof wachsen sie bestimmt besser.“ Die Schrittkennung `erde` bleibt.
