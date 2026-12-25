@@ -5,7 +5,7 @@
 //
 // createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, blocked, onScene, solo }) → {
 //   receive(channel, message) → boolean     Nachrichten action, delta, result, move, pose
-//   setRunning(boolean, { keep? })          Uhr und Eingabe anhalten bzw. fortsetzen (Pause bei Verbindungsverlust). keep: Musik spielt weiter
+//   setRunning(boolean, { keep? })          Uhr und Eingabe anhalten bzw. fortsetzen (Pause). keep: nur zum Sichern, Tafeln, Eingabe und Musik bleiben
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
 //   resync()                                nach einem erneuten Abgleich: offene Bauwünsche verwerfen
 //   setSave(kind, text?)                    Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error'
@@ -230,6 +230,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   // ---------- Zustand ----------
   let disposed = false;
   let running = true;
+  let saving = false;             // die Uhr hält nur zum gemeinsamen Sichern: Tafeln bleiben offen, eigene Wünsche warten
   let raf = 0;
   let last = 0;
   let acc = 0;
@@ -255,6 +256,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let offerRecap = checkpoint.rev > 0 && Object.values(checkpoint.records.story ?? {}).some((s) => s.done?.length);
   let frames = 0;
   let shooting = false;
+  /** Darf die Spielerin zielen, Tafeln öffnen und wünschen? Auch während des Sicherns, nicht in einer Pause. */
+  const active = () => running || saving;
   let shown = null;               // Kamera, Himmel und Punktlichter des letzten Bilds (Prüfhaken view, scene)
   let litKey = '';                // für welche Fäden die Marken des beleuchteten Saatguts gelten ('' = neu bilden)
   let litMarks = [];
@@ -369,13 +372,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   const viewOpen = () => blocked() || !!avatar || credits.isOpen() || player.busy() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
   function openInventory() {
-    if (!running || views.inventory.isOpen()) { views.inventory.close(); return; }
+    if (!active() || views.inventory.isOpen()) { views.inventory.close(); return; }
     closeViews();
     calm();
     views.inventory.open(plain(inventory()));
   }
   function openWheel() {
-    if (!running || views.wheel.isOpen()) { views.wheel.close(); return; }
+    if (!active() || views.wheel.isOpen()) { views.wheel.close(); return; }
     closeViews();
     calm();
     views.wheel.open();
@@ -477,7 +480,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   function refreshJournal() { journal.update(journalData()); }
   function openJournal(page = null) {
-    if (!running || !hasStory || journal.isOpen()) return;
+    if (!active() || !hasStory || journal.isOpen()) return;
     closeViews();
     calm();
     journalTarget = target?.adjacent ? [...target.adjacent] : null;
@@ -528,7 +531,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     return data;
   }
   function openPanel(next) {
-    if (!running) return;
+    if (!active()) return;
     closeViews();
     calm();
     panel = next;
@@ -627,12 +630,23 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let counter = checkpoint.lastActions?.[actorId]?.actionId || 0;
   let pending = null;             // gesendete, noch nicht bestätigte Aktion
   let lastResult = null;          // Ergebnis der letzten eigenen Aktion
-  const waiting = [];             // Wünsche, die auf die Bestätigung der vorigen warten
+  const waiting = [];             // Wünsche, die auf die Bestätigung der vorigen oder das Ende des Sicherns warten
+  const later = [];               // Gastgeberin: Wünsche der anderen, solange die Uhr steht
   function request(kind, payload) {
-    if (!running) return false;
+    if (!running) {
+      if (!saving || waiting.length >= 8) return false;
+      waiting.push({ kind, payload });
+      return true;
+    }
     if (pending) { if (waiting.length < 3) waiting.push({ kind, payload }); return true; }
     dispatch({ actorId, actionId: ++counter, kind, payload });
     return true;
+  }
+  /** Den nächsten wartenden Wunsch absenden. In einer Pause bleibt er liegen, setRunning(true) holt ihn nach. */
+  function nextWish() {
+    if (!running || pending) return;
+    const next = waiting.shift();
+    if (next) request(next.kind, next.payload);
   }
   function dispatch(action) {
     sent = action;
@@ -676,7 +690,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const own = sent && sent.actionId === result.actionId ? sent : null;
     pending = null;
     hud.setPending(false);
-    if (own?.kind.startsWith('scene.')) { const next = waiting.shift(); if (next) request(next.kind, next.payload); return; }   // Buchführung der Szene, ohne Meldung
+    if (own?.kind.startsWith('scene.')) { nextWish(); return; }   // Buchführung der Szene, ohne Meldung
     if (!result.accepted && own?.kind === 'story.agree' && player.busy()) player.refused(reasonText(result.reason, own?.kind));
     if (result.accepted && own?.kind === 'cache.open') {
       hud.setStatus('Gefunden: ' + lootText(cacheLoot(checkpoint.seed, own.payload.pos), (id) => defOf(id)?.name || itemDef(id)?.name || id));
@@ -706,8 +720,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       refreshJournal();
     }
     if (!result.accepted) { hud.setStatus(journal.isOpen() ? journalFeedback : result.reason || 'unknown_kind', own?.kind); sounds.play('reject'); }
-    const next = waiting.shift();
-    if (next) request(next.kind, next.payload);
+    nextWish();
   }
   const othersGhosts = () => Object.values(rec.ghost).filter((g) => g.by !== actorId).length;
   /** Eigener Faden, solange die Figur noch an seinem Fußpunkt steht. */
@@ -1039,7 +1052,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       how: (id) => rec.sceneSeen[id]?.how ?? null,
       records: () => rec,
       other: () => nameOf(rec.look[otherId]) || '',
-      send: (kind, payload) => running && !pending && !waiting.length && request(kind, payload),
+      send: (kind, payload) => active() && !pending && !waiting.length && request(kind, payload),
+      // Ein Druck der Spielerin kommt immer an: Ist gerade eine Meldung unterwegs, wartet er dahinter
+      ask(kind, payload) {
+        const same = (w) => w?.kind === kind && JSON.stringify(w.payload) === JSON.stringify(payload);
+        return same(pending) || waiting.some(same) || request(kind, payload);
+      },
       compile: (scene) => compileScene(scene, sceneEnv({ world, anchor, raycast: stage.raycast, records: rec, actors: figuresNow(), actorId, people,
         minute: worldClock().minuteAt(lastTick, 0) % 1440, reduced: !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches })),
       real(id) {
@@ -1085,7 +1103,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   // ---------- Eingabe ----------
   offInput = attachInput(el, {
     onMove(m) { if (player.busy() || blocked()) return; axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; },
-    onLook(d) { if (running && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
+    onLook(d) { if (active() && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
     onAction(name, detail) {
       wake();
       if (name === 'menu') { if (blocked() || !closeTop()) onMenu(); return; }
@@ -1107,7 +1125,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     switch (m.type) {
       case 'action':
         if (!host) return true;
-        if (m.actorId === otherId) apply({ actorId: m.actorId, actionId: m.actionId, kind: m.kind, payload: m.payload });
+        if (m.actorId === otherId) {
+          const action = { actorId: m.actorId, actionId: m.actionId, kind: m.kind, payload: m.payload };
+          if (running) apply(action); else later.push(action);      // die Uhr steht: Der Stand bleibt, wie er ist, der Wunsch wartet
+        }
         return true;
       case 'delta': {
         if (host) return true;
@@ -1330,7 +1351,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const me = poses[actorId];
     if (!me) return;
     const pose = { pos: me.pos, yaw: look.yaw, pitch: look.pitch };
-    const film = player.frame(dt, { running });                // Szene: Bild der Zeitleiste statt des Spiels
+    const film = player.frame(dt, { running: active() });             // Szene: Bild der Zeitleiste statt des Spiels
     const scene = film?.state ?? null;
     const view = stage.look(pose, dt, film?.camera ?? null);
     // Eigene Figur nicht zeichnen: in der Ich-Sicht und wenn die Schulterkamera vor einer Wand dicht an den Kopf rückt – sonst
@@ -1351,8 +1372,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     guardians = guardianProps(STORY_CHAPTERS, rec, anchor);   // 7K: Wächter als Figur, vor dem Zielen
     pets = petsAt(poses);                                      // 7F: Glimmerwesen, vor dem Zielen
-    if (running) target = aim(me); else { target = null; ghostTarget = null; sight = { animal: null, waterCell: null }; }
-    use = running && !viewOpen() && !rec.rest[actorId] ? useNow() : null;
+    if (active()) target = aim(me); else { target = null; ghostTarget = null; sight = { animal: null, waterCell: null }; }
+    use = active() && !viewOpen() && !rec.rest[actorId] ? useNow() : null;
     let ziel = null;
     if (suggest && aimMode === 'break') ziel = ghostTarget ? { hit: ghostTarget, adjacent: null, mode: 'break' } : null;
     else if (target) {
@@ -1521,12 +1542,22 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
   return {
     receive,
+    /**
+     * Uhr anhalten oder weiterlaufen lassen. keep: true hält nur zum Sichern an. Tafeln und Eingabe bleiben, wie sie sind, eigene
+     * Wünsche warten. Beim Weiterlaufen gelten zuerst die zurückgestellten Wünsche der anderen, dann die eigenen.
+     */
     setRunning(on, { keep = false } = {}) {
       running = !!on;
-      still(!running && !keep);                                // keep: gemeinsames Sichern, die Musik spielt weiter
-      if (!running) { axes.right = 0; axes.forward = 0; axes.jump = false; acc = 0; closeViews(); offInput?.release(); }
+      saving = !running && keep;
+      still(!running && !keep);                                // beim gemeinsamen Sichern spielt die Musik weiter (D1)
       last = 0;
+      if (running) {
+        while (running && later.length) apply(later.shift());
+        nextWish();
+      } else if (!saving) { axes.right = 0; axes.forward = 0; axes.jump = false; acc = 0; closeViews(); offInput?.release(); }
     },
+    /** Name der anderen Figur, leer ohne Namen. */
+    partnerName: () => nameOf(rec.look[otherId]) || '',
     /**
      * Gastgeberin: Uhr und Figurenstände in eine Revision überführen, dann den Stand lesen. broadcast: false behält das Delta
      * für sich – vor einem neuen Abgleich, der die Gegenstelle ohnehin auf diesen Stand bringt. Das Journal erfährt es immer.
@@ -1547,6 +1578,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       counter = Math.max(counter, state.lastActions?.[actorId]?.actionId || 0);
       pending = null;
       waiting.length = 0;
+      later.length = 0;
       hud.setPending(false);
       loadRecords(state);
       if (host) resumeDue = !!rec.scene.main;                  // die Gegenstelle ist zurück: beide beginnen den Abschnitt gemeinsam
@@ -1663,6 +1695,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (disposed) return;
       disposed = true;
       running = false;
+      saving = false;
+      later.length = 0;
       cancelAnimationFrame(raf);
       closeAvatar();
       player.dispose();

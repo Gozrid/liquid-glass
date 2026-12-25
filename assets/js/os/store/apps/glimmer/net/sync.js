@@ -14,6 +14,8 @@
 //                                    einen anderen Kopf läuft noch; derselbe Kopf liefert dasselbe Versprechen)
 //   sync.askSave() → boolean         Gastgerät: bittet die Gastgeberin um eine gemeinsame Sicherung (saveAsk). Auf der
 //                                    Gastgeberin, vor ready oder ohne Verbindung: false, es passiert nichts.
+//   sync.leave(reason) → boolean     bye { reason } an die Gegenseite, bevor die Sitzung selbst die Verbindung beendet (left,
+//                                    start_failed). Gilt auch nach ready, die Gegenseite meldet dann onPause mit remote: true
 //   sync.status → { run, role, phase, transfers, how, transfer }
 //                                    phase: idle · hello · history · transfer · choice · confirm · ready · paused
 //                                    transfer: letzte Übertragung { dir: 'in' | 'out', mode, bytes, parts, done, ms }
@@ -436,7 +438,7 @@ export function createSync({
 
   // ---------- Nachrichten eines Durchlaufs (der Reihe nach) ----------
   async function handle(me, m) {
-    if (stale(me) || me.done) return;
+    if (stale(me) || (me.done && m.type !== 'bye')) return;     // Abschied gilt auch in der laufenden Partie
     switch (m.type) {
       case 'hello': {
         me.theirs = m;
@@ -565,7 +567,7 @@ export function createSync({
         if (me && me.done && !stale(me)) onSaveMessage(me, message);
         return true;
       }
-      const accepting = me && !me.paused && !me.done && !early.length && !(message.type === 'hello' && me.theirs);
+      const accepting = me && !me.paused && (!me.done || message.type === 'bye') && !early.length && !(message.type === 'hello' && me.theirs);
       if (accepting) enqueue(me, message);
       else if (message.type === 'hello') early = [message];  // neuer Durchlauf der Gegenseite, bevor begin() kam
       else if (early.length) early.push(message);
@@ -588,6 +590,12 @@ export function createSync({
       if (!send(me, { type: 'choose', pick, n: c.mine.n, seen: c.theirs.n })) return false;
       call(onChoice, choiceInfo(me));
       return true;
+    },
+    /** Der Gegenseite sagen, warum diese Seite gleich die Verbindung beendet. → gesendet? */
+    leave(reason) {
+      const me = cur;
+      if (!me || stale(me)) return false;
+      return peer.send('reliable', { type: 'bye', reason }) !== false;
     },
     save,
     askSave() {

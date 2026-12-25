@@ -138,6 +138,15 @@ GLIMMER_SZENEN=1 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/te
 
 [Anleitung](../szene-schreiben.md) · [Werkzeuge im Vertrag](../technik.md#17--cutscenes-23122026). Alle übrigen Tore laufen mit ausgeschalteten Szenen (`localStorage['glimmer.scenes'] = 'aus'`, gesetzt in `lib.mjs`), damit keine Szene ihre Abläufe unterbricht. `openContext(browser, { scenes: true })` schaltet sie ein. **Kein Tor muss für Szenen geändert werden:** Mit `GLIMMER_SZENEN=1` laufen sie auch in den übrigen Toren, und der Szenenlotse in `lib.mjs` überspringt sie für beide. Szenen mit einer Entscheidung spielt er mit der richtigen Antwort durch. `GLIMMER_SZENEN=ganz` spielt alles durch und braucht länger.
 
+## Korrekturen: Sichern, Pause, Abschied, Start
+
+```sh
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs            # alles, etwa drei Minuten
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs pause szene   # einzelne Teile
+```
+
+Das Tor bildet eine verdeckte Seite nach: `visibilityState`, `visibilitychange` und angehaltene Bildschleife. Teile: `sichern`, `gestalten`, `pause`, `abschied`, `start`, `szene`.
+
 ## Codetausch über zwei Router
 
 ```sh
