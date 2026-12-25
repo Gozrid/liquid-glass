@@ -92,7 +92,7 @@ style('glimmer-journal', `
 .glim-journal-pin { display: inline-block; flex: none; width: 10px; height: 10px; box-sizing: border-box;
   background: #d7bc91; border: 1px solid #25392b; box-shadow: 0 0 0 1px #172a20; }
 .glim-journal-map .glim-journal-pin { position: absolute; transform: translate(-50%, -50%); }
-.glim-journal-pin[data-kind="self"] { width: 16px; height: 18px; background: none; border: 0; box-shadow: none; filter: drop-shadow(0 0 1px #0f1a14) drop-shadow(0 0 1px #0f1a14); }
+.glim-journal-pin[data-kind="self"] { z-index: 1; width: 16px; height: 18px; background: none; border: 0; box-shadow: none; filter: drop-shadow(0 0 1px #0f1a14) drop-shadow(0 0 1px #0f1a14); }
 .glim-journal-pin[data-kind="self"]::before { content: ''; display: block; width: 100%; height: 100%; background: linear-gradient(#f1ffe2, #9be08c);
   clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); transform: rotate(var(--turn, 0deg)); }
 .glim-journal-pin[data-kind="other"] { background: #a4d3ff; border: 2px solid #e6f4ff; }
