@@ -1,0 +1,29 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8109/plan/glimmertal/.lokal/alt node plan/glimmertal/tests/browser/echt-touch.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k09/plan/glimmertal/.lokal/alt
+Node v26.15.1
+
+OK   Gast lädt am Tablet aus dem Store, Codes über „Kopieren“ und „Einfügen“, beide spielen
+OK   Quer: alle Touch-Flächen und die Leiste liegen frei im Bild — {"flaechen":20,"aus":[]}
+OK   Quer: Der Gast läuft am Knüppel — [6.72,20,-1.47]
+OK   Quer: „Setzen“ setzt einen Block, beide sehen ihn — [6,20,0]
+OK   Quer: „Abbauen“ nimmt ihn wieder weg, beide sehen es
+OK   Der rechte Daumen dreht den Blick
+OK   Laufen und Umsehen gehen gleichzeitig — 1.07 rad auf dem Weg
+OK   „Annehmen“ macht aus dem Vorschlag der anderen einen Block, beide sehen ihn
+OK   „Benutzen“ öffnet die Versandkiste
+OK   Die Kiste geht über ihren Knopf wieder zu
+OK   Ein Tipp auf die Leiste nimmt die Laterne in die Hand
+OK   „Inventar“ öffnet das Inventar
+OK   Ein Tipp wählt dort einen Gegenstand
+OK   „Menü“ öffnet das Spielmenü
+FAIL Hochkant: alle Touch-Flächen und die Leiste liegen frei im Bild — {"flaechen":20,"aus":["break","place","jump","camera","accept","suggest","use","thread","menu"]}
+OK   Hochkant: Der Gast läuft am Knüppel — [2.64,20,-2.5]
+FAIL Durchlauf ohne Abbruch — Error: B: block.plank auf 2,19,-1 setzen: auch der 3. Versuch misslingt (B: Fläche „place“ liegt außerhalb des Bilds | B: Fläche „place“ liegt außerhalb des Bilds | B: Fläche „place“ liegt außerhalb des Bilds)
+    at tries (file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k09/plan/glimmertal/tests/browser/echt.mjs:75:62)
+    at async setBlock (file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k09/plan/glimmertal/tests/browser/echt.mjs:448:3)
+    at async playOn (file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k09/plan/glimmertal/tests/browser/echt-touch.mjs:47:16)
+    at async file:///Users/fsenftleben/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k09/plan/glimmertal/tests/browser/echt-touch.mjs:119:5
+     32 Schritte mit echter Bedienung, 31 beim ersten Versuch
+     3 Versuche (rot): B: block.plank auf 2,19,-1 setzen — B: Fläche „place“ liegt außerhalb des Bilds | B: Fläche „place“ liegt außerhalb des Bilds | B: Fläche „place“ liegt außerhalb des Bilds
+Konsole: nichts Unerwartetes
+== 15 bestanden, 2 fehlgeschlagen

@@ -1,0 +1,14 @@
+{
+  "drehen": {
+    "Hochkant": {
+      "flaechen": 20,
+      "aus": []
+    },
+    "Wieder quer": {
+      "flaechen": 20,
+      "aus": []
+    }
+  },
+  "schritte": 39,
+  "wiederholt": []
+}
