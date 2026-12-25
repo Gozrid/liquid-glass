@@ -173,6 +173,22 @@ await part('partie', async () => {
     t.check(`B23 · Tasten in der Partie, Thema ${theme}: Kontrast mindestens 4,5`, c.some((x) => x.text === 'J') && c.every((x) => x.kontrast >= 4.5), J(c));
     await A.page.locator(`${WIN} .glim-hud-journal`).screenshot({ path: path.join(run.dir, `b23-tagebuch-${theme}.png`) });
   }
+  // Quer gekippt, während die Grafik weg ist (D9): Was bedienbar ist, folgt der Tafel, die gerade oben liegt
+  const free = () => B.page.evaluate((w) => { const g = document.querySelector(`${w} .glim`), d = g.querySelector('.glim-panel.graphics'); return [!!g.querySelector('.glim-turn'), !!d, g.querySelector('.glim-stage').inert, g.querySelector('.glim-over').inert, !!d?.contains(document.activeElement)].map(Number).join(''); }, WIN);
+  await size(B, 844, 390);
+  const layers = [await free()];
+  await dbg(B, (d) => { window.k19lose = d.stage.canvas.getContext('webgl2').getExtension('WEBGL_lose_context'); window.k19lose.loseContext(); return true; });
+  await sleep(4500);
+  layers.push(await free());
+  await size(B, 390, 844);
+  layers.push(await free());
+  await size(B, 844, 390);
+  await B.page.evaluate(() => window.k19lose.restoreContext());
+  await sleep(1500);
+  layers.push(await free());
+  await size(B, 390, 844);
+  layers.push(await free());
+  t.check('B15 · Tafel und „Das Bild ist weg“ zugleich: Darunter bleibt alles gesperrt, am Ende ist alles wieder bedienbar', J(layers) === J(['10110', '11110', '01101', '10110', '00000']), J(layers));
   await size(B, 820, 1180);
   await shot(B, 'b23-ipad-hochkant');
   await size(B, 1180, 820);

@@ -243,15 +243,18 @@ export function createSession({ win, root, args = {} }) {
       text: 'Halte das Handy bitte hochkant. Quer ist zu wenig Platz für die Tasten.',
       still: true,
       buttons: [{ id: 'sideways', label: 'Trotzdem weiter', run: () => { sideways = true; checkTurn(); } }],
-      onKey: (e) => (e.key === 'Tab' ? trapTab(layer, e) : e.key === 'Escape' || arrowFocus(layer, e.key)),
     });
+    const release = panelKeys(layer, (e) => (e.key === 'Tab' ? trapTab(layer, e) : e.key === 'Escape' || arrowFocus(layer, e.key)), { top: true });
     stage.inert = over.inert = true;
     upright = () => {
       upright = null;
+      release();
       off();
       layer.remove();
-      stage.inert = over.inert = false;
-      if (mine && root.contains(before)) before.focus({ preventScroll: true });
+      over.inert = false;
+      stage.inert = false;
+      if (dark?.off) cover(true);        // „Das Bild ist weg“ liegt noch darüber
+      else if (mine && root.contains(before)) before.focus({ preventScroll: true });
     };
   }
   const turnWatch = new ResizeObserver(checkTurn);
@@ -376,7 +379,7 @@ export function createSession({ win, root, args = {} }) {
   }
   /** Solange die Tafel offen ist, bleibt darunter nichts bedienbar: Ein verdeckter Knopf bekäme sonst den Fokus, ohne dass es jemand sieht. */
   function cover(on) {
-    for (const el of [stage, ...over.children]) if (!el.classList.contains('graphics')) el.inert = on;
+    for (const el of [stage, ...over.children]) if (!el.classList.contains('graphics')) el.inert = on || (el === stage && !!upright);
     if (on) over.querySelector('.graphics .glim-panel-box')?.focus({ preventScroll: true });
   }
   function showDark(d) {
