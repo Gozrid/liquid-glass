@@ -44,7 +44,7 @@ try {
     shot.push([r.kept, `${name} · ${r.peakDb} dB · ${r.audible} s`]);
     const loop = loops.includes(name);
     const ok = r.played === 1 && r.voices === 1 && r.peak > 0.05 && r.peak < 0.6 && r.rmsOnDb > -40 && r.onset !== null && r.onset < 0.03
-      && (loop ? r.active >= 0.95 : r.audible <= (name.startsWith('scene.') ? 5.5 : 1.3));      // Szenenklänge klingen länger aus, die genaue Dauer prüft unit/2t
+      && (loop ? r.active >= 0.95 : r.audible <= (name.startsWith('scene.') || name === 'thunder' ? 5.5 : 1.3));      // Donner und Szenenklänge klingen länger aus, die genaue Dauer prüft unit/2t
     t.check(`Klang ${name}`, ok, `Spitze ${r.peakDb} dBFS, rms (hörbarer Teil) ${r.rmsOnDb} dBFS, Einsatz ${r.onset} s, hörbar ${r.audible} s${loop ? `, klingt ${Math.round(r.active * 100)} %` : ''}`);
   }
   await ev((list) => T.draw(list), shot);

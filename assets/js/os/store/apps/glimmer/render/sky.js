@@ -98,6 +98,9 @@ export function flashAt(t) {
   return Math.max(Math.exp(-d * 16), d > 0.2 ? 0.75 * Math.exp(-(d - 0.2) * 9) : 0);
 }
 
+/** Sekunden vom Blitz, der zur Zeit t aufhellt, bis zu seinem Donner: 0,6 bis 2,5, fest je Blitz. */
+export const thunderDelay = (t) => 0.6 + 1.9 * hash1(Math.floor(t / 6) * 3 + 3);
+
 export function weatherLook(weather, { time = 0, fogFar = 112 } = {}) {
   const kind = WEATHER_KINDS.includes(weather?.kind) ? weather.kind : 'sun';
   const s = kind === 'sun' ? 0 : Number.isFinite(weather?.strength) ? Math.max(0, Math.min(1, weather.strength)) : 1;

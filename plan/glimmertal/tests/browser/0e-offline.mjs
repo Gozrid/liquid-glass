@@ -91,7 +91,7 @@ try {
   const inCache = await cachedParts(A);
   const missing = shipped.filter((f) => !inCache.includes(f));
   t.check('Paketcache enthält jede ausgelieferte Datei des Spiels', missing.length === 0, `${shipped.length} Dateien${missing.length ? `, es fehlen: ${missing.join(', ')}` : ''}`);
-  t.check('darunter das Worker-Skript', inCache.includes('glimmer/render/mesh-worker.js'));
+  t.check('darunter beide Worker-Skripte', ['glimmer/render/mesh-worker.js', 'glimmer/audio/tone-worker.js'].every((f) => inCache.includes(f)));
   t.check('bis hierher lief keine Partie: der Worker wurde mit Server nie gestartet', !(await hasPlay(A)) && !(await hasPlay(B)));
   const controlled = await A.page.evaluate(() => navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller));
   t.check('Service Worker ist aktiv und führt die Seite', controlled);
@@ -133,6 +133,10 @@ try {
   metrics.statsB = sB;
   t.check('ohne Server: A baut die Welt auf, der Mesh-Worker startet aus dem Cache', !!sA && sA.mode === 'worker' && sA.triangles > 1000, sA ? `${sA.mode}, ${sA.chunks} Teilstücke, ${sA.triangles} Dreiecke` : 'nicht fertig');
   t.check('ohne Server: B baut die Welt auf, der Mesh-Worker startet aus dem Cache', !!sB && sB.mode === 'worker' && sB.triangles > 1000, sB ? `${sB.mode}, ${sB.chunks} Teilstücke, ${sB.triangles} Dreiecke` : 'nicht fertig');
+  await A.page.keyboard.press('Digit2');
+  const ton = await until(A, (d) => { const a = d.audio(); return a.music.scheduled > 0 && a.sounds.ready > 20 ? { ...a.tones, music: a.music.scheduled } : null; }, null, 20000);
+  metrics.ton = ton;
+  t.check('ohne Server: Der Ton-Worker startet aus dem Cache und rechnet Musik und Klänge', ton?.mode === 'worker' && ton.slices === 0 && ton.errors === 0, JSON.stringify(ton));
   await dbg(B, (d, pos) => d.request('block.set', { pos, blockId: 'block.plank' }), P1);
   const seen = await until(A, (d, pos) => d.block(...pos) === 'block.plank', P1);
   t.check('ohne Server: B setzt eine Planke, A sieht sie', !!seen);
