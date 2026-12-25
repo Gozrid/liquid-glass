@@ -2,7 +2,7 @@
 
 **Anlass.** Prüfrunde zu PR #13 mit drei Mängeln zu [D9](../../../korrekturen.md#d9) und [D8](../../../korrekturen.md#d8). Der erste Lauf steht in [2026-12-24-01](../2026-12-24-01/BERICHT.md).
 
-**Geprüfter Stand.** Zweig `glimmer/k16` nach dem Zusammenführen mit k02 (N2, N3, N5, N8, B8), k18 und k04 (B11, B2, B20, B5), [`tests/browser/k16-partie.mjs`](../../../tests/browser/k16-partie.mjs), Port 8116, B als Handy mit 390 × 844. [protokoll.txt](protokoll.txt): 38 von 38. Zahlen in [messwerte.json](messwerte.json).
+**Geprüfter Stand.** Zweig `glimmer/k16` nach dem Zusammenführen mit k02 (N2, N3, N5, N8, B8), k18, k04 (B11, B2, B20, B5) und k07 (N4), [`tests/browser/k16-partie.mjs`](../../../tests/browser/k16-partie.mjs), Port 8116, B als Handy mit 390 × 844. [protokoll.txt](protokoll.txt): 38 von 38. Zahlen in [messwerte.json](messwerte.json).
 
 - **Mauszeiger.** Mit gefangenem Zeiger gibt die Tafel ihn frei, ein echter Mausklick erreicht „Seite neu laden“. Ohne die Korrektur sind beide Prüfungen rot.
 - **Tafel und Pause.** Die Bildtafel liegt in jeder Reihenfolge [über der Pause](bild-weg-in-der-pause.jpg). Was darunter liegt, nimmt weder Fokus noch Tab an.
