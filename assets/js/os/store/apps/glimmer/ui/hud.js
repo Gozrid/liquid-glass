@@ -1060,10 +1060,12 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const cross = h('div.glim-hud-cross', { dataset: { mode: 'none' } }, h('i'), ring);
   const aim = h('div.glim-hud-aim', { 'aria-hidden': 'true' });
   const status = h('div.glim-hud-status', { role: 'status', 'aria-live': 'polite' });
+  const formHold = (e) => e.preventDefault();                               // kein Fokus: Tasten bleiben beim Spiel
   const teachText = h('p');
   const teachOff = h('button', { type: 'button', tabIndex: -1, dataset: { glimUi: '', act: 'teach-off' } }, 'Hinweise aus');
-  teachOff.addEventListener('mousedown', (e) => e.preventDefault());        // kein Fokus: Tasten bleiben beim Spiel
-  teachOff.addEventListener('click', (e) => { e.preventDefault(); if (!gone && typeof onTeachOff === 'function') onTeachOff(); });
+  const teachPick = (e) => { e.preventDefault(); if (!gone && typeof onTeachOff === 'function') onTeachOff(); };
+  teachOff.addEventListener('mousedown', formHold);        // kein Fokus: Tasten bleiben beim Spiel
+  teachOff.addEventListener('click', teachPick);
   const teach = h('div.glim-hud-teach', { hidden: true, role: 'status', dataset: { glimTeach: '', id: '', done: 'false' } }, teachText, teachOff);
   let teachKey = '';
   const bar = h('div.glim-hud-bar', { dataset: { glimUi: '' }, role: 'toolbar', 'aria-label': 'Schnellleiste' });
@@ -1096,7 +1098,6 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const formBtns = h('div.glim-hud-form-btns', { role: 'toolbar', 'aria-label': 'Freies Formen' });
   const form = h('section.glim-hud-pill.glim-hud-form', { hidden: true, dataset: { glimUi: '', glimFreeform: '', mode: '' }, 'aria-label': 'Freies Formen' },
     h('div.glim-hud-form-head', h('b', 'Freies Formen'), formText), formNote, formBtns);
-  const formHold = (e) => e.preventDefault();                               // kein Fokus: Tasten bleiben beim Spiel
   const formPick = (e) => {
     const b = e.target.closest('button[data-act]');
     if (!b || gone || typeof onFreeform !== 'function') return;
@@ -1537,6 +1538,8 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       for (const t of timers) clearTimeout(t);
       timers.clear();
       teachSize?.disconnect();
+      teachOff.removeEventListener('mousedown', formHold);
+      teachOff.removeEventListener('click', teachPick);
       bar.removeEventListener('click', pick);
       formBtns.removeEventListener('mousedown', formHold);
       formBtns.removeEventListener('click', formPick);
