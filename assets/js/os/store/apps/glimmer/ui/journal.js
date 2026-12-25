@@ -3,6 +3,7 @@
 // mountJournal(root, { onAct, onClose, onForm, onGift, onFreeform?, onCredits?, blocks?, items?, helpers? })
 //   → { open(data), update(data), close(), isOpen(), dispose() }
 //   data = { view, chapters, records, actorId, actors, yaw? (Blickrichtung in Grad ab Norden im Uhrzeigersinn, turnOf aus ui/compass.js), target, anchors, feedback, formActive, gift, peaceful, recap?,
+//            away? ({ [actorId]: true }, stationsAway),
 //            page? ('chapter' | 'map' | 'history' | 'blueprints'), freeform? (Hand aus ui/hud.js), balloon? ([{ pos, placeId? }]) }
 //   Seiten: Kapitel, Karte, Verlauf und ab ability.freiform „Blaupausen“ (15.5): zwei Ecken benennen und speichern
 //   (onAct('blueprint.copy', { from, to, name })), Liste mit Größe, Blockzahl und Bedarf gegen records.inventory[actorId],
@@ -512,7 +513,8 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     if (purpose === 'stations') {
       const current = view.votes?.stations ?? {};
       const titles = { mark: 'Erste Station', partnerMark: 'Zweite Station' };
-      common.append(votes(figures, Object.fromEntries(Object.entries(current).map(([id, station]) => [id, titles[station]]))),
+      common.append(votes(figures, Object.fromEntries(Object.entries(current).map(([id, station]) =>
+          [id, data.away?.[id] ? `${titles[station]} · bestätigt, aber nicht mehr am Platz` : titles[station]]))),
         h('div.glim-journal-actions', {}, Object.entries(titles).map(([station, name]) =>
           act(`${name} bedienen · ${coords(view[station])}`, station, 'story.agree', { ...payload, purpose, station },
             { 'aria-pressed': String(current[data.actorId] === station) }))));
@@ -828,7 +830,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const history = page === 'history' ? journalHistory(chapters, records) : null;
     const figures = page === 'chapter' ? journalActors(actors, actorId).map(({ id, kind, name }) => ({ id, kind, name })) : null;
     const prints = page === 'blueprints' ? [records?.blueprint, records?.inventory?.[actorId], data.freeform, confirming] : null;
-    const next = JSON.stringify([page, pins, history, figures, prints, page === 'chapter' && [view, target, peaceful, data.formActive, data.gift, records?.ability,
+    const next = JSON.stringify([page, pins, history, figures, prints, page === 'chapter' && [view, target, peaceful, data.away, data.formActive, data.gift, records?.ability,
       creditsSeen(records)], page === 'history' && creditsSeen(records),
       page === 'map' && [data.yaw, records?.mapMark, records?.mapSeen, spot, renaming?.id ?? null, removing, map?.ready() ?? true, markLimit(records ?? {})],
       page === 'village' && [records?.villageReputation, records?.sideStory, creditsSeen(records), data.day],

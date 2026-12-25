@@ -40,8 +40,12 @@
 //     die wiederholbare Fahrt offen ist.
 //   story.travel { chapterId, to }   Ziel to ist ein Ende. Prüfreihenfolge: invalid (Nutzdaten, Kapitel ohne travel, unbekanntes
 //     Ende) · locked (Kapitel nicht spielbar, after nicht abgeschlossen, nicht genau zwei Figuren) · not_ready (Anker fehlt) ·
-//     out_of_reach (handelnde Figur: Auge bis Mitte des Abfahrtsankers > reach; andere Figur: Fußpunkt weiter als
+//     out_of_reach (Auge bis Mitte des Abfahrtsankers > reach) · partner_away (Fußpunkt der anderen Figur weiter als
 //     TRAVEL_NEAR von der handelnden) · no_room. → move beider Figuren in den Zielkorb, eine Revision.
+//   story.agree und story.strike melden out_of_reach und no_sight nur für die handelnde Figur. Fehlt es an der anderen, lautet
+//     der Grund partner_away (Korrekturen B1).
+//   stationsAway(view, actors, { eye, reach }) → { [actorId]: true }   Figuren, die bei stations zugestimmt haben und deren Auge
+//     weiter als reach von der Mitte ihrer Station entfernt ist. Die Zustimmung verfällt nicht.
 //   travelCells(getBlock, blocks, cell, n) → [[x,y,z]…] oder null   n freie Standzellen am Anker: fester Boden, Zelle und
 //     Kopf Luft. Reihenfolge fest: Ring 0 bis 3 um den Anker, je Ring die Höhen 0, +1, −1, darin z, dann x aufsteigend.
 //     Die erste Zelle gehört der Figur mit der kleineren ID.
@@ -517,11 +521,12 @@ function reachGoal(ctx, actor, pos, free) {
   return hit && !sameCell(hit.hit, pos) ? 'no_sight' : null;
 }
 
-function available(ctx, ids, pos, purpose) {
+/** Prüft die Figuren ids der Reihe nach. Kommt eine andere als actorId nicht heran, liegt es nicht an der handelnden: partner_away. */
+function available(ctx, ids, pos, purpose, actorId) {
   const free = purpose === 'relocate' || purpose === 'start';
   for (const id of ids) {
     const reason = reachGoal(ctx, ctx.state.actors[id], pos, free);
-    if (reason) return { reject: reason };
+    if (reason) return { reject: id !== actorId && (reason === 'out_of_reach' || reason === 'no_sight') ? 'partner_away' : reason };
   }
   if (purpose === 'relocate') {
     const [x, y, z] = pos;
@@ -690,19 +695,19 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
       const positions = { mark, partnerMark: resolved(anchor, step.partnerMark) };
       if (!isCell(mark) || !isCell(positions.partnerMark) || sameCell(mark, positions.partnerMark)) return NOT_READY;
       const station = payload.station;
-      const failure = available(ctx, [actorId], positions[station], purpose);
+      const failure = available(ctx, [actorId], positions[station], purpose, actorId);
       if (failure) return failure;
       const other = ids.find((id) => id !== actorId);
       const votes = { ...rec.votes?.stations, [actorId]: station };
       if (votes[other] && votes[other] !== station) {
-        const otherFailure = available(ctx, [other], positions[votes[other]], purpose);
+        const otherFailure = available(ctx, [other], positions[votes[other]], purpose, actorId);
         if (otherFailure) return otherFailure;
         return complete(ctx, chapter, step, rec, mark, anchor);
       }
       return updateStory(chapter, { ...rec, votes: { ...rec.votes, stations: votes } });
     }
     const pos = target ?? mark;
-    const ownFailure = available(ctx, [actorId], pos, purpose);
+    const ownFailure = available(ctx, [actorId], pos, purpose, actorId);
     if (ownFailure) return ownFailure;
 
     const value = target ? [...target] : choice ?? true;
@@ -712,7 +717,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
       && (purpose !== 'riddle' || choice === step.encounter.answer);
     if (!matched) return updateStory(chapter, { ...rec, votes: { ...rec.votes, [purpose]: votes } });
 
-    const sharedFailure = available(ctx, ids, pos, purpose);
+    const sharedFailure = available(ctx, ids, pos, purpose, actorId);
     if (sharedFailure) return sharedFailure;
     if (purpose !== 'relocate') return complete(ctx, chapter, step, rec, mark, anchor);
     return updateStory(chapter, { step: rec.step, done: rec.done, stone: [...target] });
@@ -723,7 +728,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     const active = current(ctx, payload);
     if (!active || active.step.agree !== 'encounter' || isPeaceful(ctx.state.records)) return LOCKED;
     const { chapter, step, rec, ids, mark } = active;
-    const failure = available(ctx, ids, mark, 'strike');
+    const failure = available(ctx, [actorId, ...ids.filter((id) => id !== actorId)], mark, 'strike', actorId);
     if (failure) return failure;
     const result = strike(step.encounter, rec.encounter, actorId);
     if (!result) return NOT_READY;
@@ -771,7 +776,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     if (reason) return { reject: reason };
     const other = ctx.state.actors[ids.find((id) => id !== actorId)].pos;
     const own = ctx.actor.pos;
-    if (!isPos(other) || Math.hypot(other[0] - own[0], other[1] - own[1], other[2] - own[2]) > TRAVEL_NEAR) return { reject: 'out_of_reach' };
+    if (!isPos(other) || Math.hypot(other[0] - own[0], other[1] - own[1], other[2] - own[2]) > TRAVEL_NEAR) return { reject: 'partner_away' };
     const cells = travelCells((pos) => ctx.world.getBlock(...pos), ctx.blocks, goal, ids.length);
     if (!cells) return { reject: 'no_room' };
     return { flush: true, move: Object.fromEntries(ids.map((id, i) => [id, footOf(cells[i])])) };
@@ -810,6 +815,18 @@ export function storyView(chapters, state = {}, actorId, { anchor = () => null }
     };
   }
   return null;
+}
+
+/** Wer bei stations zugestimmt hat und nicht mehr an seiner Station steht. Siehe Kopfkommentar. */
+export function stationsAway(view, actors = {}, { eye, reach }) {
+  const out = {};
+  if (view?.agree !== 'stations') return out;
+  for (const [id, station] of Object.entries(view.votes?.stations ?? {})) {
+    const cell = view[station];
+    const pos = actors[id]?.pos;
+    if (isCell(cell) && isPos(pos) && Math.hypot(cell[0] + 0.5 - pos[0], cell[1] + 0.5 - pos[1] - eye, cell[2] + 0.5 - pos[2]) > reach) out[id] = true;
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------

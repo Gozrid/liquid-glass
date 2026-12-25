@@ -67,7 +67,7 @@ export const REASONS = Object.freeze(['unknown_actor', 'unknown_kind', 'stale_ac
   'occupied', 'blocked_by_actor', 'no_material', 'nothing_there', 'not_breakable', 'invalid', 'too_many', 'no_ghost',
   'locked', 'no_sight', 'not_lit', 'own_thread', 'not_tillable', 'not_soil',
   'too_early', 'no_energy', 'no_tool', 'no_water', 'not_needed', 'not_ripe', 'wrong_season', 'not_ready', 'no_room',
-  'no_station', 'unknown_recipe', 'no_coins', 'not_for_sale', 'full', 'recipe_locked', 'chest_not_empty', 'chest_full']);
+  'no_station', 'unknown_recipe', 'no_coins', 'not_for_sale', 'full', 'recipe_locked', 'chest_not_empty', 'chest_full', 'partner_away']);
 const DEFAULTS = { reach: 5, tickRate: 20, systemBudget: 4 };
 const FIELDS = ['actors', 'lastActions'];        // Sammlungen, die gleichnamige Felder des Zwischenstands ersetzen
 const SIM_ONLY = ['actors', 'clock', 'lastActions'];   // schreibt allein die Simulation, nie eine Regel

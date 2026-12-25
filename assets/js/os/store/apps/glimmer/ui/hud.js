@@ -79,6 +79,8 @@
 //   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) · trapTab(box, e) (auch für die anderen Tafeln)
 // buffText({ name, left }) → 'Flinke Füße · 2:05' (7G), ohne Stärke ''
 // reasonText(code, kind?) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · ACTION_REASONS · SAVE_TEXT
+// storyReason(code, { kind, payload, step, view, peaceful, partner, thread }) → Satz | null   rein: Ablehnungen der Geschichte mit dem
+//   wahren Grund (Korrekturen B1). null: reasonText gilt.
 // Freies Formen (15.3, 15.5), rein. Hand = { mode: 'copy', corners: [Zelle…] } | { mode: 'place', id, turn 0–3, mirror null|'x'|'z' }
 //   freeformHand(hand) → Hand · freeformNext(hand, event) → Hand (Ereignisse im Kommentar der Funktion)
 //   copyCheck({ hand, blueprints, getBlock?, skips? }) → { ok, reason, from, to, size, blocks } · COPY_PROBLEMS[reason] → Satz
@@ -118,7 +120,7 @@ import { style } from '../../../../kit.js';
 import { controlPath } from './pixels.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
-import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
+import { BLOCKS, groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS, faceName } from './input.js';
 import { patch } from './patch.js';
 import { lookOf } from './compass.js';
@@ -146,7 +148,7 @@ export const REASONS = {
   invalid: 'Das passt so nicht.',
   too_many: 'Schon sehr viele Vorschläge – nimm erst welche an.',
   no_ghost: 'Hier ist kein Vorschlag.',
-  locked: 'Das geht hier noch nicht – starte die Hofprobe im Startmenü.',
+  locked: 'Das geht hier noch nicht.',
   no_sight: 'Etwas steht im Weg – such dir freie Sicht aufs Ziel.',
   not_lit: 'Zu dunkel – erst muss jemand mit dem Faden hinleuchten.',
   own_thread: 'Du leuchtest selbst – die andere greift zu, während du hältst.',
@@ -160,7 +162,7 @@ export const REASONS = {
   not_needed: 'Nicht nötig – das ist heute schon erledigt.',
   not_ripe: 'Noch nicht reif – gieß weiter und hab Geduld.',
   wrong_season: 'Das wächst in dieser Jahreszeit nicht.',
-  not_ready: 'Noch nicht so weit – schau morgen wieder.',
+  not_ready: 'Noch nicht so weit.',
   no_room: 'Hier ist kein Platz mehr frei.',
   no_station: 'Dafür brauchst du die passende Werkstatt.',
   unknown_recipe: 'Dieses Rezept kennt ihr noch nicht.',
@@ -172,6 +174,7 @@ export const REASONS = {
   chest_full: 'Dort passen keine weiteren Stück dieser Ware hinein.',
   cache_open: 'Diese Schatzkiste ist schon offen.',   // 16.1 · Wildnis (sim/wild.js)
   not_now: 'Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.',   // 7A · 7F (pet.adopt)
+  partner_away: 'Die andere ist noch zu weit weg.',    // Korrekturen B1 (sim/story.js)
 };
 /** Eigene Sätze je Aktion (15.3): gleiche Kennung, andere Bedeutung als bei Bauvorschlägen oder der Hofprobe. */
 const BLUEPRINT_COMMON = {
@@ -186,6 +189,7 @@ const BLUEPRINT_COMMON = {
   out_of_bounds: 'Das Bauwerk ragt über den Rand des Tals.',
   invalid: 'Diese Blaupause passt so nicht.',
 };
+const TOMORROW = Object.freeze({ not_ready: 'Noch nicht so weit – schau morgen wieder.' });
 export const ACTION_REASONS = Object.freeze({
   'blueprint.copy': Object.freeze({ ...BLUEPRINT_COMMON,
     nothing_there: 'Zwischen den Ecken steht nichts, was sich kopieren lässt.',
@@ -213,15 +217,26 @@ export const ACTION_REASONS = Object.freeze({
     out_of_reach: 'Zu weit weg für einen Schlag – geh näher heran.',
     no_tool: 'Diese Waffe hast du nicht mehr dabei.',
   }),
-  // Geschichte in der Welt (Schlag auf den Wächter, Ballonkorb): Beide müssen da sein, Schläge gehen reihum
-  'story.strike': Object.freeze({
-    not_ready: 'Jetzt ist die andere Figur dran.',
-    out_of_reach: 'Stellt euch beide nah an den Wächter.',
-    locked: 'Im friedlichen Spiel löst ihr den Wächter im Tagebuch.',
+  // Korrekturen B1: Diese Gründe haben je Aktion eine andere Ursache. Sätze zur Geschichte wählt storyReason.
+  'craft.collect': TOMORROW,
+  'animal.collect': TOMORROW,
+  'hive.collect': TOMORROW,
+  'village.quest.complete': Object.freeze({ not_ready: 'Nehmt den Auftrag zuerst an.' }),
+  'village.festival': Object.freeze({ not_ready: 'Gerade ist kein Fest.' }),
+  'gift.stone': Object.freeze({
+    not_tillable: 'Der Steinruf wirkt nur auf Gras, Erde, Stein, Sand und Kies.',
+    occupied: 'Über dem Block muss es frei sein.',
   }),
-  'story.agree': Object.freeze({
-    not_ready: 'Jetzt ist die andere Figur dran.',
-    out_of_reach: 'Stellt euch beide dicht heran.',
+  'gift.light': Object.freeze({
+    not_tillable: 'Lichtsaat wächst nur auf Gras oder Erde.',
+    nothing_there: 'Hier wächst keine Lichtsaat.',
+  }),
+  'gift.water': Object.freeze({ no_water: 'Hier ist kein Wasser, das du auflösen kannst.' }),
+  'form.place': Object.freeze({
+    occupied: 'In der Fläche steht schon etwas.',
+    out_of_reach: 'Ein Ende liegt zu weit weg. Geh näher heran.',
+    no_material: 'Dein Material reicht nicht für die ganze Fläche.',
+    invalid: 'Der Formstab setzt nur Linien und flache Flächen.',
   }),
   'thread.revive': Object.freeze({
     locked: 'Zu spät für den Faden – sie wacht gleich zu Hause auf.',
@@ -244,6 +259,49 @@ export const buffText = (b) => {
   return `${b.name} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 };
 export const reasonText = (code, kind = null) => (kind && ACTION_REASONS[kind]?.[code]) || REASONS[code] || String(code ?? '');
+
+const thingName = (id) => (itemDef(id) ?? BLOCKS.find((b) => b.id === id))?.name ?? id;
+/** Warum ein laufender Schritt gesperrt ist: der Satz zu seiner Bedingung. */
+function lockedText(when, chapterId, thread) {
+  switch (when?.op) {
+    case 'bothAtMark': return 'Steigt beide in den Korb, dann geht es los.';
+    case 'questDone': return 'Erfüllt zuerst Heddas Auftrag in Lindhain.';
+    case 'hasItem': return when.who === 'both' ? `Jede von euch braucht ${when.min ?? 1} × ${thingName(when.itemId)}.`
+      : `Eine von euch muss ${when.min ?? 1} × ${thingName(when.itemId)} dabeihaben.`;
+    case 'threadAtMark': return `Eine von euch muss den Glimmerfaden auf ${chapterId === 'finale' ? 'das Herz der Krone' : 'den Boden am Tor'
+    } halten (${thread}), bis ihr beide zugestimmt habt.`;
+    default: return 'Das geht bei diesem Schritt noch nicht.';
+  }
+}
+/**
+ * Satz zu einer abgelehnten Aktion der Geschichte (Korrekturen B1) oder null, dann gilt reasonText.
+ * step: laufender Schritt aus STORY_CHAPTERS · view: storyView · partner: Name der anderen, sonst 'Die andere' ·
+ * thread: controlText('thread', …), also 'Taste T' oder 'Fläche „Faden“'.
+ */
+export function storyReason(reason, { kind, payload = {}, step = null, view = null, peaceful = false, partner = '', thread = '' } = {}) {
+  const P = partner || 'Die andere';
+  const { purpose } = payload ?? {};
+  const strike = kind === 'story.strike';
+  if (kind === 'story.travel') return reason === 'partner_away' ? `${P} steht noch nicht am Korb. Kommt beide zum Ballon.` : null;
+  if (!strike && kind !== 'story.agree') return null;
+  switch (reason) {
+    case 'locked':
+      if (payload?.stepId !== view?.id || payload.chapterId !== view.chapterId) return 'Diesen Schritt habt ihr schon geschafft.';
+      if (strike && peaceful) return 'Im friedlichen Spiel löst ihr den Wächter im Tagebuch.';
+      return lockedText(step?.when, view.chapterId, thread);
+    case 'not_ready':
+      if (strike) return `${P} ist dran. Ihr schlagt abwechselnd.`;
+      return purpose === 'relocate' ? 'Dort fehlt fester Boden. Wähle eine freie Stelle auf dem Boden.' : null;
+    case 'partner_away':
+      if (strike) return `${P} steht noch nicht nah genug am Wächter. Schlagen geht nur, wenn ihr beide dort seid.`;
+      if (purpose === 'stations') return `${P} hat bestätigt, steht aber nicht mehr am Platz. Es geht weiter, wenn ihr beide an eurer Station seid.`;
+      if (purpose === 'relocate') return `${P} erreicht diese Stelle nicht. Stellt euch beide in die Nähe.`;
+      return `${P} ist noch zu weit weg. Kommt beide zum Leuchtpunkt.`;
+    case 'out_of_reach':
+      return strike ? 'Geh näher an den Wächter.' : 'Geh näher an den Leuchtpunkt.';
+    default: return null;
+  }
+}
 
 // ---------- Hof: Kalender, Energie, Hinweis, Morgen (rein, 11.8) ----------
 export const SEASON_NAME = Object.freeze({ spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' });

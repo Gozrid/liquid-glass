@@ -1,0 +1,214 @@
+// k11 · Geschichte in der Welt: B1 (wahrer Grund), B16 (Namen), G1 (Benutzen am Leuchtpunkt), G24 (Figur im Weg), G7 (Kapitelkarte, Gaben).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { registerHooks } from 'node:module';
+import { mod } from '../lib.mjs';
+import { playedWorld, open } from '../szenen/welt.mjs';
+
+const load = (file) => import(mod(`glimmer/${file}`));
+const story = await load('sim/story.js');
+// Oberfläche ohne DOM laden, nur ihre reinen Hilfen (wie 6u.test.mjs)
+const source = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
+const stubs = {
+  '/assets/js/core/util.js': source("export const h = () => { throw new Error('kein DOM'); }; export const coarse = { matches: false, addEventListener() {} }; export const reducedMotion = coarse;"),
+  '/assets/js/os/kit.js': source('export const style = () => {};'),
+};
+const hook = registerHooks({ resolve(specifier, context, next) {
+  const result = next(specifier, context);
+  for (const [file, url] of Object.entries(stubs)) if (result.url.endsWith(file)) return { url, format: 'module', shortCircuit: true };
+  return result;
+} });
+const hud = await load('ui/hud.js');
+hook.deregister();
+const { createSimulation, baseRules, formRules, giftRules, REASONS } = await load('sim/actions.js');
+const { farmRules } = await load('sim/farm.js');
+const { craftRules } = await load('sim/crafting.js');
+const { villageRules, playerNames } = await load('sim/village.js');
+const { STORY_CHAPTERS, WORLD } = await load('content/catalog.js');
+const { BODY, moveBody, raycast } = await load('world/collision.js');
+
+const THREAD = 'Taste T';
+/** Eine echte Welt gleich nach dem Schritt after des Kapitels. act(i, …) führt die Regel aus, say(i, …) gibt den Satz wie play.js (refusal). */
+function world(chapterId, after, { peaceful = false, names = { 1: 'Ada', 2: 'Bo' } } = {}) {
+  const checkpoint = playedWorld(chapterId, after, { peaceful, names });
+  checkpoint.lastActions = {};
+  const base = open(checkpoint, { scenes: [] });
+  const { anchor, ids, blocks } = base;
+  const sim = createSimulation({ world: base.world, state: checkpoint, physics: { BODY, moveBody, raycast }, blocks, config: { ...WORLD.config, village: base.village },
+    rules: story.withStory({ ...baseRules, ...formRules, ...giftRules, ...farmRules, ...craftRules, ...villageRules, 'pruefung.setzen': (ctx, { payload }) => payload },
+      STORY_CHAPTERS, { anchor }) });
+  let n = 0;
+  const act = (i, kind, payload) => sim.submitAction({ actorId: ids[i], actionId: ++n, kind, payload }).result;
+  const put = (out) => assert.equal(act(0, 'pruefung.setzen', { flush: true, ...out }).reason ?? null, null);
+  const state = () => sim.readState();
+  const view = (i = 0) => story.storyView(STORY_CHAPTERS, state(), ids[i], { anchor });
+  const at = (id, place = chapterId === 'prolog' ? 'weidenhang' : chapterId) => anchor(place, id);
+  const stand = (i, cell) => put({ move: { [ids[i]]: [cell[0] + 0.5, cell[1], cell[2] + 0.5] } });
+  /** Neben einer Zelle stehen: der erste freie Platz im Umkreis, von dem aus die Zelle zu sehen ist. */
+  const beside = (i, cell, skip = 0) => {
+    const free = story.travelCells((p) => base.world.getBlock(...p), blocks, cell, 2 + skip);
+    assert.ok(free, `Platz an ${cell}`);
+    stand(i, free[i + skip]);
+  };
+  const away = (i) => { const p = state().actors[ids[i]].pos; put({ move: { [ids[i]]: [p[0] + 9, p[1] + 9, p[2]] } }); };
+  const say = (i, kind, payload = {}) => {
+    const before = view(i);
+    const result = act(i, kind, payload);
+    assert.equal(result.accepted, false, `${kind} ${JSON.stringify(payload)} muss abgelehnt werden`);
+    assert.ok(REASONS.includes(result.reason), result.reason);
+    const step = before && STORY_CHAPTERS[before.chapterId].steps.find((s) => s.id === before.id);
+    const text = hud.storyReason(result.reason, { kind, payload, step, view: before, peaceful: before?.peaceful, partner: playerNames(state(), ids[i]).other, thread: THREAD })
+      ?? hud.reasonText(result.reason, kind);
+    return [result.reason, text];
+  };
+  const agree = (stepId, purpose = 'step', extra = {}) => ({ chapterId, stepId, purpose, ...extra });
+  const ok = (i, kind, payload) => { const r = act(i, kind, payload); assert.equal(r.reason ?? null, null, `${kind} ${JSON.stringify(payload)}`); return r; };
+  return { ...base, sim, act, ok, put, state, view, at, stand, beside, away, say, agree, ids };
+}
+const inventory = (id, items) => ({ collection: 'inventory', id, value: { items } });
+
+// ---------- B1 · Jede Ablehnung nennt den wahren Grund ----------
+test('B1: gesperrte Schritte nennen ihre Bedingung', () => {
+  const basket = world('finale', 'ballon');
+  basket.beside(0, basket.at('korb-tal', 'himmelsinseln'));
+  basket.away(1);
+  assert.deepEqual(basket.say(0, 'story.agree', basket.agree('aufstieg')), ['locked', 'Steigt beide in den Korb, dann geht es los.']);
+
+  const gate = world('altwald', 'bruecke');
+  assert.deepEqual(gate.say(0, 'story.agree', gate.agree('schrein')),
+    ['locked', 'Eine von euch muss den Glimmerfaden auf den Boden am Tor halten (Taste T), bis ihr beide zugestimmt habt.']);
+  const crown = world('finale', 'krone');
+  assert.deepEqual(crown.say(0, 'story.agree', crown.agree('vereint')),
+    ['locked', 'Eine von euch muss den Glimmerfaden auf das Herz der Krone halten (Taste T), bis ihr beide zugestimmt habt.']);
+
+  const bridge = world('altwald', 'start');
+  bridge.put({ records: bridge.ids.map((id) => inventory(id, {})) });
+  assert.deepEqual(bridge.say(0, 'story.agree', bridge.agree('bruecke')), ['locked', 'Jede von euch braucht 5 × Holzplanke.']);
+  const cloth = world('finale', 'start');
+  cloth.put({ records: cloth.ids.map((id) => inventory(id, {})) });
+  assert.deepEqual(cloth.say(0, 'story.agree', cloth.agree('ballon')), ['locked', 'Eine von euch muss 2 × Stoff dabeihaben.']);
+
+  const steps = STORY_CHAPTERS.prolog.steps, quest = steps.findIndex((s) => s.when?.op === 'questDone');
+  const hedda = world('prolog', steps[quest - 1].id);
+  hedda.put({ records: [{ collection: 'villageQuest', id: 'hedda', value: null }] });
+  assert.deepEqual(hedda.say(0, 'story.agree', hedda.agree(steps[quest].id)), ['locked', 'Erfüllt zuerst Heddas Auftrag in Lindhain.']);
+});
+
+test('B1: vorbei, friedlich und sonst gesperrt', () => {
+  const run = world('altwald', 'schrein');
+  assert.deepEqual(run.say(0, 'story.agree', run.agree('schrein')), ['locked', 'Diesen Schritt habt ihr schon geschafft.']);
+  // Gleiche Kennung in einem anderen Kapitel zählt nicht als derselbe Schritt
+  assert.deepEqual(run.say(0, 'story.strike', { chapterId: 'spiegelsee', stepId: 'waechter' }), ['locked', 'Diesen Schritt habt ihr schon geschafft.']);
+  assert.deepEqual(run.say(0, 'story.agree', run.agree('waechter')), ['locked', 'Das geht bei diesem Schritt noch nicht.']);
+  const calm = world('altwald', 'schrein', { peaceful: true });
+  assert.deepEqual(calm.say(0, 'story.strike', { chapterId: 'altwald', stepId: 'waechter' }), ['locked', 'Im friedlichen Spiel löst ihr den Wächter im Tagebuch.']);
+});
+
+test('B1: am Wächter – abwechselnd, die andere fehlt, selbst zu weit', () => {
+  const hit = { chapterId: 'altwald', stepId: 'waechter' };
+  const run = world('altwald', 'schrein');
+  const mark = run.view().mark;
+  run.beside(0, mark); run.beside(1, mark);
+  run.ok(0, 'story.strike', hit);
+  assert.deepEqual(run.say(0, 'story.strike', hit), ['not_ready', 'Bo ist dran. Ihr schlagt abwechselnd.']);
+  run.away(1);
+  assert.deepEqual(run.say(0, 'story.strike', hit), ['partner_away', 'Bo steht noch nicht nah genug am Wächter. Schlagen geht nur, wenn ihr beide dort seid.']);
+  // Beide zu weit: Zuerst zählt, wer handelt, unabhängig von der Reihenfolge der Kennungen
+  run.away(0);
+  for (const i of [0, 1]) assert.deepEqual(run.say(i, 'story.strike', hit), ['out_of_reach', 'Geh näher an den Wächter.']);
+});
+
+test('B1: Zustimmen – die andere fehlt, an der Station, beim Rufen des Steins', () => {
+  const run = world('altwald', 'schrein', { peaceful: true });
+  run.put({ records: [{ collection: 'story', id: 'altwald', value: { step: 'gabe', done: ['start', 'bruecke', 'schrein', 'waechter'] } }] });
+  const mark = run.view().mark;
+  run.beside(0, mark); run.beside(1, mark);
+  run.ok(1, 'story.agree', run.agree('gabe'));
+  run.away(1);
+  assert.deepEqual(run.say(0, 'story.agree', run.agree('gabe')), ['partner_away', 'Bo ist noch zu weit weg. Kommt beide zum Leuchtpunkt.']);
+  run.away(0);
+  assert.deepEqual(run.say(0, 'story.agree', run.agree('gabe')), ['out_of_reach', 'Geh näher an den Leuchtpunkt.']);
+
+  const harp = world('finale', 'aufstieg');
+  const { mark: north, partnerMark: south } = harp.view();
+  harp.beside(0, north); harp.beside(1, south);
+  harp.ok(1, 'story.agree', harp.agree('inseln', 'stations', { station: 'partnerMark' }));
+  const reach = { eye: BODY.eye, reach: 5 };
+  assert.deepEqual(story.stationsAway(harp.view(), harp.state().actors, reach), {});
+  harp.away(1);
+  assert.deepEqual(story.stationsAway(harp.view(), harp.state().actors, reach), { [harp.ids[1]]: true });
+  assert.deepEqual(harp.say(0, 'story.agree', harp.agree('inseln', 'stations', { station: 'mark' })),
+    ['partner_away', 'Bo hat bestätigt, steht aber nicht mehr am Platz. Es geht weiter, wenn ihr beide an eurer Station seid.']);
+  assert.deepEqual(Object.keys(harp.view().votes.stations), [harp.ids[1]], 'die Zustimmung der anderen verfällt nicht');
+
+  const stone = world('prolog', STORY_CHAPTERS.prolog.steps.at(-2).id);
+  stone.put({ records: [] });
+  const next = stone.view(), call = (target) => ({ chapterId: next.chapterId, stepId: next.id, purpose: 'relocate', target });
+  assert.equal(next.agree, 'start');
+  stone.beside(0, next.mark); stone.beside(1, next.mark);
+  const foot = stone.state().actors[stone.ids[0]].pos.map(Math.floor);
+  // eine freie Zelle über freier Luft, in Reichweite
+  assert.deepEqual(stone.say(0, 'story.agree', call([foot[0], foot[1] + 4, foot[2]])), ['not_ready', 'Dort fehlt fester Boden. Wähle eine freie Stelle auf dem Boden.']);
+  const cells = story.travelCells((p) => stone.world.getBlock(...p), stone.blocks, next.mark, 12);
+  const target = cells.slice(2).find((c) => { const r = stone.act(1, 'story.agree', call(c)); return r.accepted; });
+  assert.ok(target, 'ein Platz für den Stein');
+  stone.away(1);
+  assert.deepEqual(stone.say(0, 'story.agree', call(target)), ['partner_away', 'Bo erreicht diese Stelle nicht. Stellt euch beide in die Nähe.']);
+});
+
+test('B1: am Ballon fehlt die andere, ohne Namen steht „Die andere“', () => {
+  const run = world('finale', 'aufstieg', { names: { 1: '', 2: '' } });
+  run.beside(0, run.at('korb-inseln', 'himmelsinseln'));
+  run.away(1);
+  assert.deepEqual(run.say(0, 'story.travel', { chapterId: 'finale', to: 'tal' }), ['partner_away', 'Die andere steht noch nicht am Korb. Kommt beide zum Ballon.']);
+});
+
+test('B1: feste Sätze je Aktion, an den echten Regeln', () => {
+  assert.equal(REASONS.at(-1), 'partner_away');
+  assert.equal(hud.reasonText('locked'), 'Das geht hier noch nicht.');
+  assert.equal(hud.reasonText('not_ready'), 'Noch nicht so weit.');
+  assert.equal(hud.reasonText('partner_away'), 'Die andere ist noch zu weit weg.');
+  for (const code of REASONS) assert.notEqual(hud.reasonText(code), code, `${code} hat einen Satz`);
+
+  const run = world('finale', STORY_CHAPTERS.finale.steps.at(-2).id);
+  run.beside(0, run.at('spawn.1', 'weidenhang') ?? run.at('story-stein', 'himmelsinseln'));
+  const [x, y, z] = run.state().actors[run.ids[0]].pos.map(Math.floor);
+  const [stone, air, plant] = [[x + 2, y, z], [x + 2, y + 1, z], [x - 2, y, z]];
+  run.put({ blocks: [{ pos: stone, blockId: 'block.plank' }, { pos: air, blockId: 'block.air' }, { pos: [x + 2, y + 2, z], blockId: 'block.air' }, { pos: plant, blockId: 'block.air' },
+    { pos: [x - 2, y - 1, z], blockId: 'block.stone' }, { pos: [x, y - 1, z + 2], blockId: 'block.stone' }, { pos: [x, y, z + 2], blockId: 'block.plank' },
+    { pos: [x, y, z - 2], blockId: 'block.hive' }, { pos: [x + 1, y, z - 2], blockId: 'block.workbench' }],
+  records: [inventory(run.ids[0], { 'block.plank': 1 }), ...['formstab', 'steinruf', 'wasserform', 'lichtsaat'].map((id) => ({ collection: 'ability', id, value: { from: 'finale' } })),
+    { collection: 'animal', id: 'a9', value: { id: 'a9', kind: 'animal.chicken', home: [x, y, z + 1], born: 1, since: 0, mood: 3 } }] });
+  const line = (from, to) => ({ from, to, blockId: 'block.plank' });
+  for (const [kind, payload, reason, text] of [
+    ['gift.stone', { pos: stone, mode: 'raise' }, 'not_tillable', 'Der Steinruf wirkt nur auf Gras, Erde, Stein, Sand und Kies.'],
+    ['gift.stone', { pos: [x, y - 1, z + 2], mode: 'raise' }, 'occupied', 'Über dem Block muss es frei sein.'],
+    ['gift.light', { pos: plant, mode: 'plant' }, 'not_tillable', 'Lichtsaat wächst nur auf Gras oder Erde.'],
+    ['gift.light', { pos: plant, mode: 'lift' }, 'nothing_there', 'Hier wächst keine Lichtsaat.'],
+    ['gift.water', { pos: plant, mode: 'stop' }, 'no_water', 'Hier ist kein Wasser, das du auflösen kannst.'],
+    ['form.place', line(stone, air), 'occupied', 'In der Fläche steht schon etwas.'],
+    ['form.place', line(air, [x + 20, y + 1, z]), 'out_of_reach', 'Ein Ende liegt zu weit weg. Geh näher heran.'],
+    ['form.place', line(air, [x + 2, y + 2, z]), 'no_material', 'Dein Material reicht nicht für die ganze Fläche.'],
+    ['form.place', line(air, [x + 3, y + 2, z + 1]), 'invalid', 'Der Formstab setzt nur Linien und flache Flächen.'],
+    ['village.festival', {}, 'not_ready', 'Gerade ist kein Fest.'],
+  ]) assert.deepEqual(run.say(0, kind, payload), [reason, text], kind);
+
+  const later = 'Noch nicht so weit – schau morgen wieder.';
+  assert.deepEqual(run.say(0, 'hive.collect', { pos: [x, y, z - 2] }), ['not_ready', later]);
+  const person = run.village.personAt('jorin', run.state().clock.tick, run.state().records);
+  run.put({ records: [{ collection: 'villageQuest', id: 'jorin', value: null }] });
+  run.beside(0, person.pos.map(Math.floor));
+  assert.deepEqual(run.say(0, 'village.quest.complete', { personId: 'jorin' }), ['not_ready', 'Nehmt den Auftrag zuerst an.']);
+  for (const kind of ['craft.collect', 'animal.collect', 'hive.collect']) assert.equal(hud.reasonText('not_ready', kind), later);
+});
+
+test('B1: Das Tagebuch zeigt, wer seine Station verlassen hat, und play.js bildet genau einen Satz', () => {
+  const src = (file) => fs.readFileSync(new URL(`../../../../assets/js/os/store/apps/glimmer/${file}`, import.meta.url), 'utf8');
+  const [play, journal] = [src('play.js'), src('ui/journal.js')];
+  assert.match(journal, /bestätigt, aber nicht mehr am Platz/);
+  assert.match(journal, /\[view, target, peaceful, data\.away,/, 'gehört in die Signatur');
+  assert.match(play, /journalFeedback = why;/);
+  assert.match(play, /hud\.setStatus\(why\)/);
+  assert.doesNotMatch(play, /noch gesperrt|ist am Zug/);
+});

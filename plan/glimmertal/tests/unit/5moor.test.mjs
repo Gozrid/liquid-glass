@@ -93,7 +93,7 @@ function complete(peaceful) {
   assert.equal(run.send(second, { purpose: 'stations', station: partnerMark }).result.reason, 'out_of_reach');
 
   run.at(...(peaceful ? [east, 'eingang'] : ['eingang', east]));
-  assert.equal(run.send(second, { purpose: 'stations', station: partnerMark }).result.reason, 'out_of_reach', 'vorige Zusage räumlich neu prüfen');
+  assert.equal(run.send(second, { purpose: 'stations', station: partnerMark }).result.reason, 'partner_away', 'vorige Zusage räumlich neu prüfen');
   run.at(...(peaceful ? [east, west] : [west, east]));
   run.reload();
   const gate = accept(run.send(second, { purpose: 'stations', station: partnerMark }));

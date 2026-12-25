@@ -327,7 +327,7 @@ test('Fahrt: hin und zurück, verlangt Korb und Nähe, bleibt nach dem Finale of
   const island = stations['korb-inseln'];
   // die andere Figur ist zu weit weg
   run.at('korb-inseln', add(island, [TRAVEL_NEAR + 2, 0, 0]).map((v, i) => (i === 1 ? v : v + 0.5)));
-  assert.equal(run.travel(0, 'tal').result.reason, 'out_of_reach');
+  assert.equal(run.travel(0, 'tal').result.reason, 'partner_away');
   run.at('korb-inseln');
   assert.equal(run.travel(0, 'himmelsinseln').result.reason, 'out_of_reach', 'vom Landekorb geht es nur ins Tal');
   assert.equal(run.act(0, 'story.travel', { chapterId: id, to: 'mond' }).result.reason, 'invalid');

@@ -93,7 +93,7 @@ test('Zwei Zustimmungen auf derselben Seite genügen nicht; eine alte Zustimmung
   assert.equal(scene.view().id, 'schleuse');
   walk(scene, 1, [-6, 20, 19]);
   walk(scene, 2, [-6, 20, 19], [6, 20, 19], [6, 20, 28]);
-  assert.equal(scene.act(2, 'agree', { purpose: 'stations', station: 'partnerMark' }).result.reason, 'out_of_reach');
+  assert.equal(scene.act(2, 'agree', { purpose: 'stations', station: 'partnerMark' }).result.reason, 'partner_away');
   assert.equal(scene.view().id, 'schleuse');
   walk(scene, 1, [-6, 20, 28]);
   agree(scene, 2, 'stations', { station: 'partnerMark' });

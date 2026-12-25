@@ -191,7 +191,7 @@ async function fight(chapter, need, { pause = null } = {}) {
       await swat(p);
       const again = await blow(p, aim);
       check(`${chapter}: derselbe Mensch kann nicht zweimal nacheinander schlagen`, !again?.accepted && (await records(B)).story[chapter].encounter.hits === 1, J(again?.reason ?? null));
-      check(`${chapter}: die Meldung sagt, wer dran ist`, (await statusText(p)) === 'Jetzt ist die andere Figur dran.', await statusText(p));
+      check(`${chapter}: die Meldung sagt, wer dran ist`, / ist dran\. Ihr schlagt abwechselnd\.$/.test(await statusText(p)), await statusText(p));
       await pause?.();
     }
   }

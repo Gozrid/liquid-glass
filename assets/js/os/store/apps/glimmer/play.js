@@ -58,7 +58,7 @@ import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRule
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
-import { withStory, chapterView, storyView, travelUse } from './sim/story.js';
+import { withStory, chapterView, storyView, stationsAway, travelUse } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, MORNING } from './sim/clock.js';
@@ -68,8 +68,8 @@ import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
 import { attachInput } from './ui/input.js';
-import { mountHud, targetMarks, mountInventory, reasonText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
-  copyCheck, COPY_PROBLEMS, touchOn } from './ui/hud.js';
+import { mountHud, targetMarks, mountInventory, reasonText, storyReason, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
+  copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
 import { HELP_KEY, createTeacher } from './ui/controls.js';
 import { mountPanels } from './ui/panels.js';
@@ -514,8 +514,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   });
   let journalTarget = null;
   function journalData() {
+    const view = storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor });
     return {
-      view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }),
+      view, away: stationsAway(view, cur, { eye: BODY.eye, reach: config.reach }),
       chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, yaw: turnOf(look.yaw, 15), day: today(), target: journalTarget, anchors,
       feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful, freeform,
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
@@ -741,6 +742,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (action.actorId !== actorId) send('reliable', { type: 'result', ...result });
     return result;
   }
+  /** Der eine Satz zu einer abgelehnten eigenen Aktion, im Tagebuch, im Dorfgespräch und im Spielbild derselbe (Korrekturen B1). */
+  function refusal(reason, { kind, payload } = {}) {
+    if (villagePanel.isOpen() && reason === 'locked') return 'Dafür braucht ihr mehr Ruf.';
+    const view = kind?.startsWith('story.') ? storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }) : null;
+    return storyReason(reason, {
+      kind, payload, view, step: view && STORY_CHAPTERS[view.chapterId].steps.find((s) => s.id === view.id), peaceful: !!view?.peaceful,
+      partner: playerNames({ records: rec }, actorId).other, thread: controlText('thread', touchOn(root)),
+    }) ?? reasonText(reason || 'unknown_kind', kind);
+  }
   /** Ergebnis der eigenen Aktion: Meldung bei Ablehnung, nächsten wartenden Wunsch absenden. */
   function settle(result) {
     lastResult = { actionId: result.actionId, accepted: !!result.accepted, reason: result.reason ?? null, rev: result.rev ?? null };
@@ -748,7 +758,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     pending = null;
     hud.setPending(false);
     if (own?.kind.startsWith('scene.')) { nextWish(); return; }   // Buchführung der Szene, ohne Meldung
-    if (!result.accepted && own?.kind === 'story.agree' && player.busy()) player.refused(reasonText(result.reason, own?.kind));
+    const why = result.accepted ? '' : refusal(result.reason, own ?? {});
+    if (why && own?.kind === 'story.agree' && player.busy()) player.refused(why);
     if (result.accepted && (own?.kind === 'block.set' || own?.kind === 'block.remove')) teacher.did('bauen');
     if (result.accepted && own?.kind === 'cache.open') {
       hud.setStatus('Gefunden: ' + lootText(cacheLoot(checkpoint.seed, own.payload.pos), (id) => defOf(id)?.name || itemDef(id)?.name || id));
@@ -762,22 +773,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       freeMarks.key = '';
     }
     if (villagePanel.isOpen()) {
-      dialogNotice = result.accepted ? '' : result.reason === 'locked' ? 'Dafür braucht ihr mehr Ruf.' : reasonText(result.reason);
+      dialogNotice = why;
       refreshPanel();
     }
     if (journal.isOpen()) {
-      const step = storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor });
-      const condition = step && STORY_CHAPTERS[step.chapterId].steps.find((s) => s.id === step.id)?.when?.op;
-      const needs = {
-        questDone: 'Erfüllt zuerst Heddas Auftrag in Lindhain.',
-        hasItem: step?.chapterId === 'altwald' ? 'Für die Brücke braucht jede Figur fünf Holzplanken.' : step?.text,
-        threadAtMark: 'Eine Figur muss den Glimmerfaden am Tor halten, bis beide zugestimmt haben.',
-      };
-      journalFeedback = result.accepted ? '' : result.reason === 'locked' ? (needs[condition] || 'Dieser Kapitelschritt ist noch gesperrt.')
-        : result.reason === 'not_ready' ? 'Die andere Figur ist am Zug.' : reasonText(result.reason, own?.kind);
+      journalFeedback = why;
       refreshJournal();
     }
-    if (!result.accepted) { hud.setStatus(journal.isOpen() ? journalFeedback : result.reason || 'unknown_kind', own?.kind); sounds.play('reject'); }
+    if (!result.accepted) { hud.setStatus(why); sounds.play('reject'); }
     nextWish();
   }
   const othersGhosts = () => Object.values(rec.ghost).filter((g) => g.by !== actorId).length;
