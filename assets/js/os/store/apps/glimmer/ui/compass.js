@@ -5,6 +5,7 @@
 // turnOf(yaw, step) → Blickrichtung in Grad im Uhrzeigersinn ab Norden (0…359), gerundet auf step
 // lookOf(yaw)       → { turn, short, name }   turn auf TURN_STEP Grad gerundet · 'NO' · 'Nordosten'
 // wayTo(view, pos, actorId) → Zeile der Schrittanzeige: compass zur Marke des Schritts, ab WAY_NEAR Blöcken Nähe und ohne Marke ''.
+//                     Liegt die Marke gleich hier, aber 5 oder mehr Blöcke höher oder tiefer, steht das da (Minen, Inseln).
 //                     Zwei Stationen: die selbst gewählte, sonst die nähere, die die andere noch nicht gewählt hat.
 
 import { forwardOf } from '../sim/movement.js';
@@ -46,5 +47,8 @@ export function wayTo(view, pos, actorId) {
     goals = taken[actorId] ? [taken[actorId]] : ['mark', 'partnerMark'].filter((s) => !others.includes(s));
   }
   const goal = goals.map((s) => view[s]).filter(hasPos).sort((a, b) => gap(from, a) - gap(from, b))[0];
-  return goal && gap(from, goal) >= WAY_NEAR ? compass(from, goal) : '';
+  if (!goal) return '';
+  if (gap(from, goal) >= WAY_NEAR) return compass(from, goal);
+  const up = goal[1] - from[1];
+  return Math.abs(up) >= WAY_NEAR ? `${Math.abs(up)} Blöcke weiter ${up > 0 ? 'oben' : 'unten'}` : '';
 }

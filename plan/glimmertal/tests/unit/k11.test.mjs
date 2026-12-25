@@ -26,6 +26,9 @@ const { createSimulation, baseRules, formRules, giftRules, REASONS } = await loa
 const { farmRules } = await load('sim/farm.js');
 const { craftRules } = await load('sim/crafting.js');
 const { villageRules, playerNames } = await load('sim/village.js');
+const { eyeOf } = await load('sim/movement.js');
+const { hintOf } = await load('hof.js');
+const { wayTo } = await load('ui/compass.js');
 const { STORY_CHAPTERS, WORLD } = await load('content/catalog.js');
 const { BODY, moveBody, raycast } = await load('world/collision.js');
 
@@ -224,4 +227,85 @@ test('B16: Figuren und Rufziel heißen wie im Spiel, ohne Namen „Die andere“
   assert.ok(journal.journalPins({ actors, actorId: 'a', anchors: [], view, names }).some((p) => p.name === 'Tom · Rufziel'));
   const src = fs.readFileSync(new URL('../../../../assets/js/os/store/apps/glimmer/ui/journal.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /'Andere Figur'/);
+});
+
+// ---------- G1 · „Benutzen“ am Leuchtpunkt ----------
+const MAIN = ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor', 'finale'];
+/** Alle Schritte mit Zustimmung samt dem Schritt davor: { chapter, step, before: [Kapitel, Schritt] | [null] }. */
+const agreements = () => {
+  const out = [];
+  let before = [null, null];
+  for (const id of MAIN) for (const step of STORY_CHAPTERS[id].steps) {
+    if (step.agree) out.push({ chapter: STORY_CHAPTERS[id], step, before });
+    if (step.next !== null) before = [id, step.id];
+  }
+  return out;
+};
+/** Wie aim() in play.js: Strahl von der Figur auf ein Ziel, höchstens einen Block hinter der ersten Wand. */
+function look(w, i, target, view = w.view(i)) {
+  const eye = eyeOf(w.state().actors[w.ids[i]].pos, BODY);
+  const to = target.map((v, k) => v - eye[k]), far = Math.hypot(...to), dir = far < 1e-6 ? [0, 0, 1] : to.map((v) => v / far);
+  const hit = raycast(w.world, eye, dir, 5);
+  return story.storyTargetAt({ eye, dir, limit: hit ? Math.min(5, hit.distance + 1) : 5, view, actorId: w.ids[i] });
+}
+
+test('G1: Jede Marke aller Kapitel ist vom Standplatz aus zu treffen, mit der Aktion und dem Wort des Schritts', () => {
+  const texts = {};
+  for (const { chapter, step, before } of agreements()) {
+    const w = world(before[0] ?? null, before[1], { peaceful: true });
+    const view = w.view();
+    assert.deepEqual([view.chapterId, view.id], [chapter.id, step.id]);
+    for (const key of step.partnerMark ? ['mark', 'partnerMark'] : ['mark']) {
+      const cell = view[key], centre = cell.map((v) => v + 0.5);
+      w.beside(0, cell);
+      const use = look(w, 0, centre);
+      const name = `${chapter.id}/${step.id}/${key}`;
+      assert.ok(use, name);
+      assert.deepEqual(use.pos, cell, name);
+      texts[name] = hintOf(use);
+      if (step.agree === 'encounter') { assert.equal(use.panel, 'chapter'); continue; }
+      assert.deepEqual(use.payload, { chapterId: chapter.id, stepId: step.id, purpose: step.agree, ...(step.partnerMark ? { station: key } : {}) }, name);
+      // Dieselbe Stelle erfüllt auch die Regel: Reichweite und Sicht reichen, höchstens die Bedingung des Schritts fehlt noch
+      const r = w.act(0, use.kind, use.payload);
+      assert.ok(r.accepted || r.reason === 'locked', `${name}: ${r.reason}`);
+      if (r.accepted) assert.deepEqual([look(w, 0, centre).none, story.storyReady(w.view(0), w.ids[0]), story.storyReady(w.view(1), w.ids[1])], [true, 'me', 'other'], name);
+    }
+  }
+  assert.equal(Object.keys(texts).length, 33);
+  assert.equal(texts['prolog/bruchlandung/mark'], 'Umsehen · Landeplatz');
+  assert.equal(texts['altwald/start/mark'], 'Bereit melden · Story-Stein');
+  assert.equal(texts['altwald/waechter/mark'], 'Entscheiden · Wächter');
+  assert.equal(texts['spiegelsee/schleuse/partnerMark'], 'Drehen · Schleusenrad');
+  assert.equal(texts['kammgebirge/winde/mark'], 'Halten · Winde');
+  assert.equal(texts['kammgebirge/winde/partnerMark'], 'Lösen · Gegengewicht');
+  assert.equal(texts['finale/gabe/mark'], 'Annehmen · Freies Formen');
+});
+
+test('G1: hinter einer Wand, zu weit weg und beim Kampf gibt es kein Ziel', () => {
+  const view = { chapterId: 'x', id: 's', agree: 'step', mark: [0, 1, 0], votes: {}, use: { verb: 'Öffnen', what: 'Tor' } };
+  const eye = [0.5, 1.6, 6], dir = [0, 0, -1];
+  assert.equal(story.storyTargetAt({ eye, dir, view })?.verb, 'Öffnen', 'Kasten 1 Block um die Zelle, also ab 4 Blöcken');
+  assert.equal(story.storyTargetAt({ eye: [0.5, 1.6, 7.1], dir, view }), null, 'weiter als 5 Blöcke');
+  assert.equal(story.storyTargetAt({ eye, dir, view, limit: 3 }), null, 'Wand nach 2 Blöcken, der Kasten beginnt nach 4');
+  assert.ok(story.storyTargetAt({ eye, dir, view, limit: 4 }), 'höchstens einen Block hinter der Wand');
+  assert.equal(story.storyTargetAt({ eye, dir: [0, 0, 1], view }), null, 'Blick weg');
+  const fight = { ...view, agree: 'encounter' };
+  assert.equal(story.storyTargetAt({ eye, dir, view: fight }), null);
+  assert.equal(story.storyReady(fight, 'a'), null);
+  assert.equal(story.storyTargetAt({ eye, dir, view: null }), null);
+});
+
+test('G1: use wird geprüft, der Kopf des Schritts nennt, wer bereit ist, und ganz nah zählt auch die Höhe', () => {
+  const { blocks, setting: { places } } = open(playedWorld(null, null), { scenes: [] });
+  const bad = (use) => { const c = structuredClone(STORY_CHAPTERS.altwald); c.steps[1].use = use; return () => story.validateChapter(c, { blocks, places }); };
+  for (const use of [{ verb: 'Öffnen' }, { verb: '', what: 'Tor' }, { verb: 'x'.repeat(25), what: 'Tor' }, { verb: 'a', what: 'b', partner: { verb: 'c', what: 'd' } }]) {
+    assert.throws(bad(use), (e) => e.field.startsWith('steps[1].use'), JSON.stringify(use));
+  }
+  assert.deepEqual(hud.readyText('none', { verb: 'Öffnen' }), ['Geht beide hin:', 'Öffnen']);
+  assert.deepEqual(hud.readyText('me', { partner: 'Tom' })[0], 'Du bist bereit. Jetzt fehlt noch Tom.');
+  assert.deepEqual(hud.readyText('me')[0], 'Du bist bereit. Jetzt fehlt noch die andere.');
+  assert.deepEqual(hud.readyText('other', { partner: 'Lena' })[0], 'Lena ist bereit und wartet auf dich.');
+  assert.equal(hud.readyText(null), null);
+  assert.equal(wayTo({ mark: [0, 10, 0] }, [0, 22, 0], 'a'), '12 Blöcke weiter unten');
+  assert.equal(wayTo({ mark: [0, 26, 0] }, [0, 22, 0], 'a'), '');
 });

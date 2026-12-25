@@ -58,7 +58,7 @@ import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRule
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
-import { withStory, chapterView, storyView, stationsAway, travelUse } from './sim/story.js';
+import { withStory, chapterView, storyView, stationsAway, storyTargetAt, storyReady, travelUse } from './sim/story.js';
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, MORNING } from './sim/clock.js';
@@ -68,13 +68,13 @@ import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
 import { attachInput } from './ui/input.js';
-import { mountHud, targetMarks, mountInventory, reasonText, storyReason, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
+import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
 import { HELP_KEY, createTeacher } from './ui/controls.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
-import { mountJournal } from './ui/journal.js';
+import { isCreditsStep, mountJournal } from './ui/journal.js';
 import { turnOf, wayTo } from './ui/compass.js';
 import { bindAudioGate, createAudioGate } from './audio/context.js';
 import { createSounds, soundOfDelta } from './audio/sounds.js';
@@ -284,6 +284,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let shown = null;               // Kamera, Himmel und Punktlichter des letzten Bilds (Prüfhaken view, scene)
   let litKey = '';                // für welche Fäden die Marken des beleuchteten Saatguts gelten ('' = neu bilden)
   let litMarks = [];
+  let readyTold = '';             // Schritt, zu dem die Meldung „ist bereit und wartet auf dich“ schon kam
   let stepView = null;            // Schritt der Hofprobe, wie ihn das HUD zuletzt erhielt
   let stepKey = '';
   let wayAt = -Infinity;         // letzte Prüfung der Richtungszeile, höchstens zweimal je Sekunde
@@ -812,6 +813,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
   function useNow() {
     if (sight.person) return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
+    // Geschichte: am Leuchtpunkt zustimmen oder bedienen (Korrekturen G1). Wer schon bereit ist, bekommt hier nur nichts Fremdes auf (das Fass am See)
+    const { goal } = sight;
+    if (goal && (!goal.none || (target && goal.pos.every((v, i) => (i === 1 ? target.hit[1] >= v && target.hit[1] < v + 2 : Math.abs(target.hit[i] - v) <= 1))))) return goal;
     if (target && atFestival()) {
       const market = village.marketAt();
       if (target.hit[0] === market[0] && target.hit[2] === market[2]) {
@@ -850,6 +854,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (u.panel === 'crate') { openPanel({ kind: 'crate', pos: u.pos }); return; }
     if (u.panel === 'craft') { openPanel({ kind: 'craft', station: u.station, pos: u.pos }); return; }
     if (u.panel === 'clock') { readClock(); return; }        // 7B
+    if (u.panel === 'chapter') { openJournal('chapter'); return; }
+    if (u.kind === 'story.agree' && [pending, ...waiting].some((w) => w?.kind === u.kind)) return;    // zweimal gedrückt, die erste Antwort steht noch aus
     request(u.kind, u.payload);
   }
   // ---------- 7K · Gefahr und Kampf (technik.md 16.8) ----------
@@ -1298,6 +1304,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const limit = hit ? Math.min(hit.distance, config.reach) : config.reach;
     sight = {
       person: personInSight(people, eye, dir, limit),
+      // Leuchtpunkt der Geschichte: bis 5 Blöcke, höchstens einen Block hinter der ersten Wand. Der Abspann öffnet sich von selbst
+      goal: hasStory && !isCreditsStep(stepView) ? storyTargetAt({ eye, dir, limit: hit ? Math.min(5, hit.distance + 1) : 5, view: stepView, actorId }) : null,
       animal: animalAt({ eye, dir, limit, animals: rec.animal, tick: lastTick, reach: config.reach }),
       waterCell: waterAt({ eye, dir, limit, world, water }),
       ...combatSight(eye, dir),                                // 7K: Wesen und Wächter
@@ -1344,6 +1352,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const op = STORY_CHAPTERS[story.chapterId]?.steps.find((s) => s.id === story.id)?.when?.op;
     return (op === 'threadAtMark' || op === 'threadOn') && story.role === null ? 'thread' : null;
   }
+  /** Womit „Benutzen“ am Leuchtpunkt beschriftet ist. Heißen die beiden Stationen verschieden, stehen beide Wörter da. */
+  const verbOf = ({ agree, use: { verb, partner } }) => (agree === 'encounter' ? 'Entscheiden' : partner ? `${verb} oder ${partner.verb}` : verb);
   const viewFor = (poses) => {
     const view = chapter ? chapterView(chapter, { records: rec, actors: poses }, actorId) : null;
     return view ? { ...view, control: controlOf(view) } : null;
@@ -1537,8 +1547,21 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Abspann: öffnet sich einmal je Partie, sobald der Schritt finale/abspann die eigene Zustimmung erwartet (ui/credits.js),
     // nach einer Szene schon unter ihrer Blende
     if (hasStory && (!viewOpen() || player.closing()) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
-    const key = story ? JSON.stringify(story) : '';
-    if (key !== stepKey) { stepKey = key; stepView = hasStory && story ? { ...story, control: storyControl(story) } : story; hud.setStep?.(stepView); }
+    const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId) : null;
+    const partner = ready ? playerNames({ records: rec }, actorId).other : '';
+    const key = story ? JSON.stringify([story, partner]) : '';
+    if (key !== stepKey) {
+      stepKey = key;
+      stepView = hasStory && story ? { ...story, control: storyControl(story), ready, partner, verb: verbOf(story) } : story;
+      hud.setStep?.(stepView);
+      hud.setJournalDot(ready === 'other');
+    }
+    // Die andere ist bereit: einmal als Meldung, sobald keine Szene mehr davor liegt
+    if (ready !== 'other') readyTold = '';
+    else if (running && !player.busy() && readyTold !== `${story.chapterId}/${story.id}`) {
+      readyTold = `${story.chapterId}/${story.id}`;
+      hud.setStatus(readyText('other', { partner })[0]);
+    }
     hud.setCompass(look.yaw);
     if (now - wayAt >= 500) { wayAt = now; hud.setWay(hasStory ? wayTo(story, me.pos, actorId) : ''); }
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();

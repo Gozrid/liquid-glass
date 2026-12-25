@@ -181,6 +181,22 @@ export async function useAt(p, cell, kind, point) {
   return { use, result };
 }
 
+/**
+ * Beim laufenden Schritt zustimmen oder die Station bedienen: Blick zum Leuchtpunkt, dann „Benutzen“ (Q), ohne Tagebuch (Korrekturen G1).
+ * station 'mark' | 'partnerMark' bei zwei Stationen. Steht jemand aus dem Dorf im Blick, dreht sich die Figur weiter. → Ergebnis
+ */
+export async function agreeHere(p, station = 'mark') {
+  const cell = await wait(p, (d, key) => (d.step()?.agree ? d.step()[key] : null), station, 8000);
+  if (!cell) throw new Error(`Kein Schritt mit Zustimmung: ${JSON.stringify(await dbg(p, (d) => d.step()))}`);
+  const points = [[0.5, 0.5, 0.5], [0.5, 1.4, 0.5], [2.5, 0.5, 0.5], [-1.5, 0.5, 0.5], [0.5, 0.5, 2.5], [0.5, 0.5, -1.5]];
+  for (const point of points) {
+    await lookAt(p, cell.map((v, i) => v + point[i]));
+    const use = await wait(p, (d, key) => { const u = d.use(); return u?.kind === 'story.agree' && (u.payload.station ?? 'mark') === key ? u : null; }, station, 1200);
+    if (use) return confirmed(p, () => p.page.keyboard.press('KeyQ'));
+  }
+  throw new Error(`Benutzen am Leuchtpunkt ${cell}: ${JSON.stringify(await dbg(p, (d) => ({ use: d.use(), pos: d.me().pos, step: d.step()?.id })))}`);
+}
+
 /** Meldung des HUD oder ''. */
 export const statusText = (p) => p.page.evaluate((w) => {
   const el = document.querySelector(`${w} .glim-hud-status`);

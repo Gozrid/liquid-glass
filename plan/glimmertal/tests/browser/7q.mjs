@@ -32,7 +32,7 @@ const { WIN, dbg, frames, loaded, ses, stateIs, until, walkTo, way } = await imp
 const { face, panel } = await import('./2i-hof-hilfen.mjs');
 const H = await import('./7q-hilfen.mjs');
 const S6 = await import('./6i-hilfen.mjs');
-const { aimCell, approach, chooseGift, confirmed, creditsSeen, journalAction, lookAt, statusText, useAt, wait } = S6;
+const { agreeHere, aimCell, approach, chooseGift, confirmed, creditsSeen, journalAction, lookAt, statusText, useAt, wait } = S6;
 const { anchorCell, both, center, clockTo, command, go, hold, journal, node, openJournal, closeJournal, records, step } = H;
 
 const { decodeWorld, encodeWorld } = await import(mod('glimmer/save/codec.js'));
@@ -247,8 +247,8 @@ async function meet(pair, placeId, anchorId, near = [1, 1.8]) {
   await Promise.all(pair.map((p, i) => go(p, center(at), { near: near[i], log: metrics.walked })));
   return at;
 }
-async function agreeBoth(pair, key = 'agree') {
-  for (const p of pair) await journalAction(p, key);
+async function agreeBoth(pair) {
+  for (const p of pair) await agreeHere(p);
 }
 async function talkTo(p, personId) {
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -295,7 +295,7 @@ async function stationProlog() {
   await agreeBoth(pair);
   await step(pair, 'prolog', 'frei');
   const r = await records(b);
-  check('Prolog · Bruchlandung, Glimmerfaden, Heddas Auftrag und Ankunft über Tagebuch und Gespräch, auf beiden Geräten', r.villageQuest?.hedda?.stage === 'completed',
+  check('Prolog · Bruchlandung, Glimmerfaden, Heddas Auftrag und Ankunft über „Benutzen“ und Gespräch, auf beiden Geräten', r.villageQuest?.hedda?.stage === 'completed',
     JSON.stringify(r.story.prolog));
   // Kleidung: das Andenken an die Bruchlandung (Fliegerbrille) ist jetzt offen
   await H.dress(a, { pick: { extra: 'fliegerbrille' } });
@@ -500,8 +500,8 @@ async function stationAltwald() {
   await confirmed(a, () => a.page.keyboard.press('KeyT'));
   assert.ok(await dbg(a, (d) => d.thread()), 'Faden hält');
   await shot(a, '06-schrein-faden');
-  await journalAction(b, 'agree');
-  await journalAction(a, 'agree');
+  await agreeHere(b);
+  await agreeHere(a);
   await step(pair, 'altwald', 'waechter');
   await meet(pair, 'altwald', 'waechter');
   await ensurePeaceful(pair, b, true);
@@ -582,9 +582,9 @@ async function region(chapterId, hooks = {}) {
   await Promise.all([go(pair[0], center(west), { log: metrics.walked }), go(pair[1], center(east), { log: metrics.walked })]);
   const gate = stations.then[0].offsets.map((offset) => offset.map((n, i) => n + west[i]));
   await blocksAre(pair, [gate[0]], stations.then[0].blockId, 'Gatter zu');
-  await journalAction(pair[0], 'mark');
+  await agreeHere(pair[0], 'mark');
   await step(pair, chapter.id, stations.id);
-  await journalAction(pair[1], 'partnerMark');
+  await agreeHere(pair[1], 'partnerMark');
   await step(pair, chapter.id, fight.id);
   await blocksAre(pair, gate, 'block.air', 'Gatter offen');
   await meet(pair, fight.mark.placeId, fight.mark.anchorId);
@@ -605,7 +605,7 @@ async function region(chapterId, hooks = {}) {
 /** Gast schließt die App nach der ersten Zustimmung der Gastgeberin; die Welt hält an, der Gast tritt neu bei. */
 async function guestCloses(chapter, gift) {
   const [host, guest] = pairOf();
-  await journalAction(host, 'agree');
+  await agreeHere(host);
   const hostId = await H.actorOf(host);
   const voted = await wait(guest, (d, [ch, id]) => JSON.stringify(d.records().story?.[ch]?.votes ?? {}).includes(id), [chapter.id, hostId], 10000);
   assert.ok(voted, 'erste Zustimmung auf beiden Geräten');
@@ -624,7 +624,7 @@ async function guestCloses(chapter, gift) {
   await synced(host, guest);
   const kept = await records(guest);
   const stillVoted = JSON.stringify(kept.story[chapter.id].votes ?? {}).includes(hostId) && kept.story[chapter.id].step === 'gabe' && !kept.ability?.[gift];
-  await journalAction(guest, 'agree');
+  await agreeHere(guest);
   await step([host, guest], chapter.id, 'frei');
   const after = await both([host, guest], (p) => records(p));
   const onlyGift = after.every((r) => JSON.stringify(Object.keys(r.ability).sort()) === JSON.stringify([...Object.keys(before.ability), gift].sort()));
@@ -745,9 +745,9 @@ async function stationFinale() {
   const north = await anchorCell(a, 'himmelsinseln', 'harfe-nord');
   const south = await anchorCell(a, 'himmelsinseln', 'harfe-sued');
   await Promise.all([go(a, center(north), { log: metrics.walked }), go(b, center(south), { log: metrics.walked })]);
-  await journalAction(a, 'mark');
+  await agreeHere(a, 'mark');
   await step(pair, 'finale', 'inseln');
-  await journalAction(b, 'partnerMark');
+  await agreeHere(b, 'partnerMark');
   await step(pair, 'finale', 'krone');
   await blocksAre(pair, offset(north, STORM_WALL_A), 'block.air', 'Sturmwand A offen');
   const guard = await anchorCell(a, 'himmelsinseln', 'waechter');

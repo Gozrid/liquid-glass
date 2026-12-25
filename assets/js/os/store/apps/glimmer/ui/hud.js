@@ -30,6 +30,9 @@
 //                   Gleiche view noch einmal (auch als neues Objekt) ändert nichts am DOM, darf also je Bild gerufen werden.
 //                   Ein neuer Schritt hebt sich kurz hervor (data-fresh), ein Rollenwechsel tauscht nur den Text.
 //                   final: zeigt den Abschluss und blendet nach STEP_FADE ms aus (data-gone, hidden). null entfernt die Anzeige.
+//                   view.ready 'none' | 'me' | 'other' mit view.verb und view.partner (Name der anderen): eigene Zeile unter dem Text, wer schon
+//                   bereit ist (readyText), [data-glim-ready] data-ready (Korrekturen G1). „none“ schweigt, solange setWay eine Richtung zeigt.
+//   setJournalDot(on)   Punkt am Knopf „Tagebuch“: Die andere wartet auf dich · data-dot
 //   setWay(text)    Richtung und Entfernung zum Ziel unter dem Schritttext (wayTo aus ui/compass.js), '' blendet aus. Steht außerhalb der
 //                   vorgelesenen Fläche (.glim-hud-step-live) · [data-glim-way]
 //   Phase 2 (11.8). Jede Anzeige trägt eine eigene Kennung mit den Werten als data-Attributen; gleiche Werte noch einmal ändern
@@ -397,7 +400,7 @@ export function stepControl(view) {
   if (Object.hasOwn(view, 'control')) return CONTROLS.includes(view.control) ? view.control : null;
   return view.role === 'light' ? 'thread' : view.role === 'fetch' ? 'use' : 'both';
 }
-const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control'];
+const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control', 'ready', 'verb', 'partner'];
 const sameStep = (a, b) => !!a && !!b && STEP_FIELDS.every((f) => (a[f] ?? null) === (b[f] ?? null));
 const keyName = (act) => String(KEYS[act] || '').replace(/^Key/, '');
 /** Zeigt die Spielfläche, zu der el gehört, gerade Touch-Flächen? Texte nennen dann Flächen statt Tasten. */
@@ -408,6 +411,15 @@ export function controlText(act, touch) {
   if (touch) return faceName(act) && `Fläche „${faceName(act)}“`;
   const mouse = { break: 'Linksklick', place: 'Rechtsklick' }[act];
   return mouse || KEY_TEXT[KEYS[act]] || (/^Key[A-Z]$/.test(KEYS[act]) ? `Taste ${keyName(act)}` : '');
+}
+/** Wer beim Schritt schon bereit ist (Korrekturen G1): [vor der Taste, nach der Taste]. Eine Taste nennt nur „none“. */
+export function readyText(ready, { verb = '', partner = '' } = {}) {
+  switch (ready) {
+    case 'none': return ['Geht beide hin:', verb];
+    case 'me': return [`Du bist bereit. Jetzt fehlt noch ${partner || 'die andere'}.`, ''];
+    case 'other': return [`${partner || 'Die andere'} ist bereit und wartet auf dich.`, ''];
+    default: return null;
+  }
 }
 const CONTROL_NAME = { thread: 'Faden', use: 'Benutzen' };
 
@@ -828,6 +840,8 @@ style('glimmer-hud', `
 .glim .glim-hud-journal { pointer-events: auto; min-height: 44px; padding: 5px 13px; border: 2px solid #262c25;
   border-radius: 0; color: var(--cream, #fff3d8); background: #49564a; box-shadow: inset 2px 2px #74816d, inset -2px -2px #324035;
   font: 700 13px/1.1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.glim-hud-journal[data-dot="true"]::after { content: ''; display: inline-block; width: 10px; height: 10px; margin-left: 8px; border-radius: 50%; vertical-align: 1px;
+  background: #ffcf5a; box-shadow: 0 0 0 2px #262c25, 0 0 8px #ffcf5a; }
 .glim-hud-journal kbd { margin-left: 7px; color: #ffe3af; }
 @media (hover: none), (pointer: coarse) { .glim-hud-journal kbd { display: none; } }
 .glim-input:has(> .glim-touch) .glim-hud-journal kbd { display: none; }
@@ -866,6 +880,9 @@ style('glimmer-hud', `
 .glim-hud-step-live { display: flex; flex-direction: column; gap: 3px; }
 .glim-hud-step-way { margin: 2px 0 0; font-size: 12.5px; font-weight: 650; line-height: 1.32; color: #ffe2a6; font-variant-numeric: tabular-nums; }
 .glim-hud-step-way[hidden] { display: none; }
+.glim-hud-step-ready { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: 12.5px; font-weight: 650; line-height: 1.32; color: #c8f5bf; }
+.glim-hud-step-ready[hidden], .glim-hud-step:has(.glim-hud-step-way:not([hidden])) .glim-hud-step-ready[data-ready="none"] { display: none; }
+.glim-hud-step-ready[data-ready="other"] { color: #ffd298; }
 .glim-hud-step-do { display: flex; flex-wrap: wrap; gap: 4px; }
 .glim-hud-step-ctl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 9px; font-size: 12px; font-weight: 650;
   background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); white-space: nowrap; }
@@ -1207,6 +1224,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const fallen = h('div.glim-rest.glim-down', { hidden: true, dataset: { glimDown: '', self: 'true', left: '', wake: 'false' } });   // 7K
   let step = null;             // { el, live, view, timer, fresh }
   const way = h('p.glim-hud-step-way', { hidden: true, dataset: { glimWay: '' } });
+  const ready = h('p.glim-hud-step-ready', { hidden: true, role: 'status', dataset: { glimReady: '', ready: '' } });
   let formKey = null;
   let suggest = false;
   let hintNow = null;          // { text, control }
@@ -1325,22 +1343,26 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   function drawStep(fresh) {
     const v = step.view;
     const ctl = stepControl(v);
-    const chip = (act) => h('span.glim-hud-step-ctl', { dataset: { act } },
+    const chip = (act, name = CONTROL_NAME[act]) => h('span.glim-hud-step-ctl', { dataset: { act } },
       h('kbd', { dataset: { dev: 'key' }, title: `Taste ${keyName(act)}` }, keyName(act)), h('i', { dataset: { dev: 'touch' }, 'aria-hidden': 'true' }),
-      h('span', CONTROL_NAME[act]));
+      h('span', name));
     const count = v.final ? `${v.chapterName || 'Kapitel'} geschafft` : `Schritt ${v.index} von ${v.count}`;
     const doEl = ctl ? h('span.glim-hud-step-do', { 'aria-label': `Bedienung: ${ctl === 'both' ? 'Faden oder Benutzen' : CONTROL_NAME[ctl]}` },
       ...(ctl === 'both' ? ['thread', 'use'] : [ctl]).map(chip)) : null;
     let el = step.el;
     if (!el) {
       step.live = h('div.glim-hud-step-live', { role: 'status', 'aria-live': 'polite' });
-      el = step.el = h('section.glim-hud-step', {}, step.live, way);        // die Richtung wechselt beim Gehen und wird nicht vorgelesen
+      el = step.el = h('section.glim-hud-step', {}, step.live, ready, way);        // die Richtung wechselt beim Gehen und wird nicht vorgelesen
       info.append(el);
     }
     el.setAttribute('aria-label', `${v.chapterName || 'Kapitel'}: ${count}`);
     Object.assign(el.dataset, { glimStep: '', step: String(v.id ?? ''), role: v.role || '', control: ctl || '', final: String(!!v.final), chapter: String(v.chapterId ?? '') });
     step.live.replaceChildren(h('header', h('span.glim-hud-step-count', count), doEl), h('b.glim-hud-step-title', String(v.title ?? '')),
       v.text ? h('p.glim-hud-step-text', String(v.text)) : '');
+    const said = readyText(v.ready, { verb: v.verb, partner: v.partner });
+    ready.hidden = !said;
+    ready.dataset.ready = said ? v.ready : '';
+    ready.replaceChildren(...(said ? [said[0], said[1] ? chip('use', said[1]) : ''] : []));
     if (!fresh) return;                                       // Rollenwechsel: nur der Inhalt, keine neue Hervorhebung
     delete el.dataset.gone;
     el.hidden = false;
@@ -1413,6 +1435,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       el.classList.toggle('is-pending', !!on);
       el.setAttribute('aria-busy', on ? 'true' : 'false');
     },
+    setJournalDot(on) { if (!gone && journal) journal.dataset.dot = String(!!on); },
     setWay(text = '') {
       if (gone || way.textContent === text) return;
       way.textContent = text;

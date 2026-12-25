@@ -46,6 +46,13 @@
 //     der Grund partner_away (Korrekturen B1).
 //   stationsAway(view, actors, { eye, reach }) → { [actorId]: true }   Figuren, die bei stations zugestimmt haben und deren Auge
 //     weiter als reach von der Mitte ihrer Station entfernt ist. Die Zustimmung verfällt nicht.
+//   Schrittfeld use = { verb, what, partner? } (Korrekturen G1): was „Benutzen“ am Leuchtpunkt heißt, je 1 bis 24 Zeichen. partner
+//     { verb, what } gilt für die zweite Station, wenn sie anders heißt. Ohne use: „Bereit melden · Story-Stein“.
+//   storyTargetAt({ eye, dir, limit = 5, view, actorId }) → Use | null   „Benutzen“ am Leuchtpunkt des Schritts: Strahl gegen einen Kasten
+//     um die Markenzelle (1 Block nach jeder Seite, 2 hoch). limit setzt die Partie auf höchstens einen Block hinter der ersten Wand.
+//     { kind: 'story.agree', payload, verb, what, pos } · friedlicher Wächter { panel: 'chapter', verb: 'Entscheiden', what, pos } ·
+//     selbst schon zugestimmt { none: true, verb: '', what, pos } · kämpferischer Wächter, Schritt ohne Zustimmung: null
+//   storyReady(view, actorId) → 'none' | 'me' | 'other' | null   wer beim laufenden Schritt schon zugestimmt hat
 //   travelCells(getBlock, blocks, cell, n) → [[x,y,z]…] oder null   n freie Standzellen am Anker: fester Boden, Zelle und
 //     Kopf Luft. Reihenfolge fest: Ring 0 bis 3 um den Anker, je Ring die Höhen 0, +1, −1, darin z, dann x aufsteigend.
 //     Die erste Zelle gehört der Figur mit der kleineren ID.
@@ -75,6 +82,8 @@ export const TRAVEL_NEAR = 6;
 export const TEXT_MAX = 120;
 /** Größte Länge von Kapitelname und Schritttitel. */
 const TITLE_MAX = 40;
+const USE_MAX = 24;
+const USE_DEFAULT = Object.freeze({ verb: 'Bereit melden', what: 'Story-Stein' });
 const LATER = ['agree', 'then'];
 const STEP_FIELDS = ['id', 'title', 'text', 'when', 'next', 'mark'];
 const AGREEMENTS = ['start', 'step', 'encounter', 'stations'];
@@ -85,7 +94,7 @@ export const CHAPTER_REASONS = Object.freeze([
   'bad_world', 'bad_place', 'duplicate_place', 'bad_items', 'unknown_item', 'bad_abilities', 'unknown_ability',
   'bad_steps', 'duplicate_step', 'bad_title', 'bad_text', 'text_too_long',
   'bad_cond', 'unknown_op', 'unknown_block', 'unknown_step', 'bad_next', 'bad_mark', 'unknown_place', 'unknown_anchor',
-  'bad_agreement', 'bad_effect', 'bad_encounter', 'bad_requirement',
+  'bad_agreement', 'bad_effect', 'bad_encounter', 'bad_requirement', 'bad_use',
 ]);
 
 export class ChapterError extends Error {
@@ -236,6 +245,17 @@ function checkAgreement(step, field, blocks, anchors) {
   if (step.agree !== undefined && (!AGREEMENTS.includes(step.agree) || !step.mark || step.next === null)) {
     fail(`${field}.agree`, 'bad_agreement', 'eine Zustimmung braucht Art, Weiterführung und Zielanker');
   }
+  if (step.use !== undefined) {
+    const label = (value, at, more = []) => {
+      if (!isObj(value)) fail(at, 'bad_use', 'use muss { verb, what } sein');
+      onlyFields(value, ['verb', 'what', ...more], at);
+      for (const key of ['verb', 'what']) {
+        if (typeof value[key] !== 'string' || !value[key].trim() || value[key].length > USE_MAX) fail(`${at}.${key}`, 'bad_use', `1 bis ${USE_MAX} Zeichen`);
+      }
+    };
+    label(step.use, `${field}.use`, step.partnerMark ? ['partner'] : []);
+    if (step.use.partner !== undefined) label(step.use.partner, `${field}.use.partner`);
+  }
   if ((step.agree === 'stations') !== (step.partnerMark !== undefined)) {
     fail(`${field}.partnerMark`, 'bad_mark', 'Zwei Stationen brauchen einen zweiten Zielanker');
   }
@@ -329,7 +349,7 @@ export function validateChapter(chapter, { blocks, validatePlace = null, places 
   steps.forEach((step, i) => {
     const field = `steps[${i}]`;
     if (!extended) for (const key of LATER) if (key in step) fail(`${field}.${key}`, 'unsupported', `${key} braucht Kapitelfassung 2`);
-    onlyFields(step, extended ? [...STEP_FIELDS, ...LATER, 'encounter', 'partnerMark'] : STEP_FIELDS, field);
+    onlyFields(step, extended ? [...STEP_FIELDS, ...LATER, 'encounter', 'partnerMark', 'use'] : STEP_FIELDS, field);
     if (!isName(step.title)) fail(`${field}.title`, 'bad_title', `Titel muss 1 bis ${TITLE_MAX} Zeichen haben`);
     if (!('when' in step)) fail(`${field}.when`, 'bad_cond', 'when fehlt (Bedingung oder null)');
     if (step.when !== null) checkCond(step.when, `${field}.when`, blocks, extended);
@@ -809,12 +829,52 @@ export function storyView(chapters, state = {}, actorId, { anchor = () => null }
       mark: isCell(mark) ? [...mark] : null,
       ...(step.partnerMark ? { partnerMark: resolved(anchor, step.partnerMark) } : {}),
       agree: step.agree ?? null,
+      use: step.use ?? USE_DEFAULT,
       votes: structuredClone(rec.votes ?? {}),
       peaceful: isPeaceful(records),
       encounter: encounterView(step.encounter, rec.encounter),
     };
   }
   return null;
+}
+
+const purposeOf = (view) => (view.agree === 'encounter' ? 'riddle' : view.agree);
+const inPeace = (view) => view?.agree && (view.agree !== 'encounter' || view.peaceful);
+
+/** Strahl gegen den Kasten um eine Markenzelle → Entfernung des Eintritts (0: das Auge ist darin) oder Infinity. */
+function markDistance(eye, dir, limit, cell) {
+  let near = 0, far = limit;
+  for (let i = 0; i < 3; i++) {
+    const lo = cell[i] - (i === 1 ? 0 : 1), hi = cell[i] + 2;
+    if (Math.abs(dir[i]) < 1e-9) { if (eye[i] < lo || eye[i] > hi) return Infinity; continue; }
+    const a = (lo - eye[i]) / dir[i], b = (hi - eye[i]) / dir[i];
+    near = Math.max(near, Math.min(a, b));
+    far = Math.min(far, Math.max(a, b));
+  }
+  return near <= far ? near : Infinity;
+}
+
+/** „Benutzen“ am Leuchtpunkt des laufenden Schritts. Siehe Kopfkommentar. */
+export function storyTargetAt({ eye, dir, limit = 5, view, actorId = null } = {}) {
+  if (!inPeace(view)) return null;
+  const stations = view.agree === 'stations';
+  const [hit] = (stations ? ['mark', 'partnerMark'] : ['mark']).filter((key) => isCell(view[key]))
+    .map((key) => ({ key, at: markDistance(eye, dir, limit, view[key]) })).filter(({ at }) => at < Infinity).sort((a, b) => a.at - b.at);
+  if (!hit) return null;
+  const pos = [...view[hit.key]];
+  if (view.agree === 'encounter') return { panel: 'chapter', verb: 'Entscheiden', what: 'Wächter', pos };
+  const purpose = purposeOf(view), own = view.votes?.[purpose]?.[actorId];
+  const base = view.use ?? USE_DEFAULT;
+  const { verb, what } = hit.key === 'partnerMark' ? base.partner ?? base : base;
+  if (stations ? own === hit.key : own === true) return { none: true, verb: '', what, pos };
+  return { kind: 'story.agree', payload: { chapterId: view.chapterId, stepId: view.id, purpose, ...(stations ? { station: hit.key } : {}) }, verb, what, pos };
+}
+
+/** Wer beim laufenden Schritt schon zugestimmt hat. Haben es beide und der Schritt steht trotzdem noch, ist das keine Wartezeit: null. */
+export function storyReady(view, actorId) {
+  if (!inPeace(view)) return null;
+  const voted = Object.keys(view.votes?.[purposeOf(view)] ?? {});
+  return !voted.length ? 'none' : voted.length > 1 ? null : voted[0] === actorId ? 'me' : 'other';
 }
 
 /** Wer bei stations zugestimmt hat und nicht mehr an seiner Station steht. Siehe Kopfkommentar. */
