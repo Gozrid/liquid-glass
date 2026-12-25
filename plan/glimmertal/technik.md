@@ -684,6 +684,7 @@ ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, agreed?, names?, o
 - **Bereitschaft.** Wer einen Stand übernommen hat, sendet `ready` zuerst, bei gleichen Köpfen das Gastgerät. `onReady` nennt `how` und `received` immer, auch mit dem flüchtigen Speicher (`same` oder `full`).
 - **Stille.** Jede eingehende Nachricht zählt als Lebenszeichen. Der Abgleich schließt den Peer nicht selbst, das macht die Sitzung nach `onPause`. `describePause(info, role)` kennt `silent` und `diverged` (nur ohne `onChoice`).
 - **Wünsche bei stehender Uhr** (Korrekturen N3 und B8). `play.setRunning(on, { keep })`. Steht die Uhr, stellt die Gastgeberin Wünsche der anderen zurück und wendet sie mit `setRunning(true)` der Reihe nach an. So entsteht zwischen ihrer letzten Revision und `saveAt` nichts Neues. `keep: true` gilt beim gemeinsamen Sichern: Tafeln und Eingabe bleiben, höchstens acht eigene Wünsche warten. Sonst schließen die Tafeln, und eigene Wünsche werden abgelehnt.
+- **Volle Schlange** (Korrekturen B18 und N10). `request(kind, payload)` liefert `true`, wenn der Wunsch gesendet ist oder wartet, und `false`, wenn er verfällt. Hinter einem gesendeten Wunsch warten bis zu acht (`WAIT_MAX`). Ist kein Platz, sagt `busy(kind)` „Einen Moment, die Verbindung kommt nicht nach.“ im HUD und in der offenen Fläche. Still bleibt, was niemand gedrückt hat: `scene.*` und `combat.carry`. Wer sich merkt, was er gemeldet hat (`carrySent`, `stopAsked`), setzt es nur bei `true`.
 - **Pause mit offener Verbindung** (Korrektur N2). `away { away: boolean }` läuft über den zuverlässigen Kanal und meldet, dass die Seite der Absenderin verdeckt oder wieder da ist. Die Sitzung fängt es ab, der Abgleich reicht es durch. Gründe stehen in `net.hold` (`self`, `partner`), gepflegt von `setHold(grund, an)`. Der erste hält beide Partien an (`paused`), der letzte lässt sie ohne Abgleich weiterlaufen. Beim Abgleich und beim Sichern wird ein Grund nur gemerkt. Endet die Verbindung, ist die Menge leer und die Tafel verlangt neue Codes. Ältere Fassungen übergehen `away`.
 - **Abschied** (Korrekturen N8 und N5). `sync.leave(reason) → boolean` sendet `bye { reason }`, bevor die Sitzung die Verbindung beendet: `left` bei Startmenü, geschlossenem Fenster und Neuladen, `start_failed`, wenn die Partie auf diesem Gerät nicht startet. `bye` gilt auch nach `ready` und führt zu `onPause({ reason, remote: true })`. `createRenderer` wirft ohne WebGL 2 einen Fehler mit `code: 'no_webgl'`.
 - **Zeit in Prüfungen.** `clock: { now, set, clear }` ersetzt Uhr und Zeitgeber. `sync.status` nennt zusätzlich `how` und `transfer: { dir, mode, bytes, parts, done, ms }`, neue Phasen sind `history` und `choice`.
@@ -1188,7 +1189,20 @@ ui/panels.js [U]
     onAct      'craft.make' { recipeId, pos?, count } · 'craft.start' · 'craft.collect' · 'ship.put' · 'ship.take' · 'order.place' · 'order.collect'
 mountInventory zusätzlich onUse(itemId): „Essen“ bei Gerichten. Gegenstände nach Art gruppiert, mit Menge.
 reasonText     Meldungen für alle Gründe aus 11.2
+setSlots       je Platz wahlfrei fill (0…1) und fillText: Balken unten im Platz, bei 0 gestrichelter Rand; fillText ersetzt vorgelesen die Anzahl (H21)
+ui/item-info.js [U, rein]
+  itemInfo(itemId, { day, records, stalls }) → { text, state, use }     immer mit allen drei Feldern, '' oder null, wenn es nichts zu sagen gibt
+    text       Saat: Jahreszeit und Dauer · Gericht: Energie und Stärke · Tier: freie Plätze · Kanne: Größe
+    state      Saat: 'ok' | 'late' | 'off' · Tier: 'full' · sonst null. late und off stehen abgeblendet unter „Wächst gerade nicht“, full rot
+    use        „Zutat für Brot, Kuchen und 3 weitere · Verkauf: 12 Münzen“, gerechnet aus RECIPES und sell
+    day        Spieltag, für den der Satz gilt (Versandkiste: morgen) · stalls = freeStalls(records, Tröge)
+  infoLine(itemId, stand) → text und use in einer Zeile (Inventar). Laden, Versandkiste und Kochfenster zeigen nur text.
+  searchHit(suche, [name…]) → boolean · seasonSpan(seasons, im?) · SEASON_NAME
 ```
+
+- **Ein Satz je Ding** (Korrekturen H3, H15, B14, H21). Was ein Gegenstand kann, steht nur in `ui/item-info.js`. Wer eine neue Angabe braucht, ergänzt sie dort aus vorhandenen Tabellen, keinen Text je Gegenstand. Die Datei kennt weder DOM noch Partie und darf nichts aus `ui/hud.js` einführen (Kreis).
+- **Laden** (Korrektur B18). Tippen auf eine Ware wählt sie, der feste Kasten unten zeigt Text, Mengenwahl und den Knopf `data-act="trade"`. Er sendet eine einzige Aktion mit `count`. Mengenwahl: `stepper(count, max)` und `stepTo(act, count, max)` aus `ui/panels.js`.
+- **Lange Listen** (Korrektur B14). Ab zwölf Einträgen steht über der Liste das Feld „Suchen“ (`searchField` aus `ui/hud.js`), an der Werkbank dazu „Herstellbar“ (`data-act="ready"`). Hat das Feld den Fokus, gibt `onKey` für alles außer Esc und Tab `false` zurück. `say(text)` zeigt in Tafel und Inventar eine Meldung bis zur nächsten Betätigung, denn die Statuszeile des HUD liegt dahinter.
 
 - **Flächen.** Jede Fläche trägt `[data-glim-ui][data-view]`, Bedienelemente `data-act` und die Kennung des Gegenstands oder Rezepts als `data-item` bzw. `data-recipe`. Nicht Herstellbares ist erkennbar gesperrt und sagt, was fehlt. `update(data)` übernimmt den bestätigten Stand, ohne die Auswahl zu verlieren. Esc und „Fertig“ schließen.
 - **Anzeige.** Energie als Balken mit Zahl, unter 20 deutlich. Münzen, Datum („3. Frühling, Jahr 1“) und Wetter stehen bei der Uhr. Alle neuen Anzeigen tragen eigene Kennungen `data-glim-energy`, `-coins`, `-date`, `-hint`, `-summary`, `-rest` mit den Werten als `data-`Attributen.
@@ -1286,6 +1300,8 @@ Festgehalten am 02.12.2026 beim Anschluss aller neun Lieferungen. Wo dieser Absc
 
 - Die Auswahl steht in `hof.js` (`useOf`, `clearOf`, `hintOf`), rein und mit `unit/2i-hof.test.mjs` gegen die Regeln aller Rollen geprüft. `play.js` fragt sie je Bild für den Hinweis und beim Tastendruck.
 - `useOf` liefert `{ kind, payload, verb, what? }`, `{ panel: 'crate' | 'craft', pos, … }`, `{ none: true }` (hier gibt es heute nichts mehr zu tun, zum Beispiel ein schon gestreicheltes Tier: kein Hinweis, die Taste tut nichts) oder `null`.
+- `hint` in einem Use ersetzt den Satz aus Verb und Ziel und steht ohne Taste da. `{ none: true, hint }` tut nichts und sagt, was hilft: Mit einem Tier in der Hand (H15) wird nie gehackt, gesät oder gegossen, der Hinweis führt zum Trog. `{ kind: 'farm.water', hint }` heißt „Kanne leer“ (H21), die Taste fragt trotzdem die Regel.
+- Freie Plätze für Tiere: `freeStalls(records, tröge)` (`content/farm.js`), die Tröge der Welt liefert `troughsOf({ world, sites, records })` mit `sites = troughSites(places)` (`sim/farm.js`). `play.js` merkt sie sich, bis sich Blöcke oder Tröge ändern.
 - Ohne Ziel öffnet die Taste „Benutzen“ das Herstellen von Hand (`recipesAt(null)`). „Setzen“ mit einem Gegenstand in der Hand benutzt ihn am Ziel, öffnet aber nie die Tafel.
 - Wer im Bett liegt, handelt nicht. Jede Bewegung sendet `rest.stop`, der Knopf „Aufstehen“ auch.
 - Der Hinweis nennt „Hacken“ nur mit Saat oder Werkzeug in der Hand, sonst stünde er über jedem Stück Wiese.
