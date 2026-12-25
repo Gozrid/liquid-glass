@@ -3,7 +3,7 @@
 //   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8112 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k12.mjs [weg] [nah] [kompass] [friedlich] [dorf]
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, WHERE, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
+import { BASE, WHERE, answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, stateIs, until, way } from './1i-licht-mess.mjs';
 import { ORDER, atStart, movedWorld } from '../fixtures/ausgewichen.mjs';
 import { open } from '../szenen/welt.mjs';
@@ -57,6 +57,7 @@ async function match(world, small = false) {
   for (const p of [A, B]) { p.page.setDefaultTimeout(15000); await stateIs(p, 'menu'); }
   await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'k12.world', mimeType: 'application/json', buffer: Buffer.from(encodeWorld(world)) });
   await A.page.locator(`${WIN} .glim-world [data-act="open-world"]`).first().click({ timeout: 30000 });
+  await answerFigure(A.page);                          // Welt aus einer Datei (S6): Figur 1
   await B.page.click(way('join'));
   if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
   await loaded(A); await loaded(B);
