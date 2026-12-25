@@ -1,0 +1,17 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8109 node plan/glimmertal/tests/browser/echt-maus.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k09
+Node v26.15.1
+
+OK   Beide laden Glimmertal aus dem Store und spielen nach dem Codetausch zusammen
+OK   Beide laufen mit W und der gefangenen Maus auf die Hofwiese — [[6.26,20,-1.54],[10.21,20,-1.54]]
+OK   A: zwei Blöcke gesetzt, einen abgebaut, beide Geräte zeigen dasselbe — [[6,20,0],[7,20,0]]
+OK   B: zwei Blöcke gesetzt, einen abgebaut, beide Geräte zeigen dasselbe — [[10,20,0],[11,20,0]]
+OK   Esc öffnet das Menü und gibt die Maus frei
+OK   „Weiter“ schließt das Menü
+OK   Karte: 20 von 20 Klicks auf die eigene Position kommen an, während die andere läuft — {"angekommen":20,"gelaufen":20,"von":20}
+OK   Inventar: 20 von 20 Klicks auf einen Gegenstand wählen um, während die andere läuft — {"angekommen":20,"gelaufen":20,"von":20}
+OK   Die andere lief dabei ohne Pause — 20 und 20 von 20
+OK   Danach haben beide denselben Stand
+     24 Schritte mit echter Bedienung, 24 beim ersten Versuch
+Konsole: nichts Unerwartetes
+== 10 bestanden, 0 fehlgeschlagen
