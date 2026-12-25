@@ -1536,6 +1536,8 @@ Die Blocktabelle wächst am Ende auf etwa 120 Arten. Farben entstehen aus Grunds
 
 Schatten und Wesen entstehen auf der Gastgeberseite bestimmt aus Spieluhr und Weltzustand und reisen als gemeinsamer Zustand zum Gastgerät. Licht hält sie fern. Wer fällt, wacht über das Ergebnisfeld `move` (15.1) zu Hause auf und verliert Kraft, nie Gegenstände. Die Partnerin kann vorher mit dem Faden wiederbeleben. Wächter stehen zusätzlich als Figur in der Welt, der Weg über das Tagebuch und alle Fortschrittskennungen bleiben gültig. Bei „Friedlich“ gibt es weder Schatten noch Wesen.
 
+- **Gefallene (Korrektur W11).** `play.js` gibt ihnen in `actors` `fallen: true`, ohne Gegenstand und Geste. `actorParts` zeichnet sie liegend. Solange die Frist läuft, steht über ihr eine `beacon`-Marke in ihrer Farbe.
+
 ### 16.9 · Karte und Geschichte (7M)
 
 Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sind gemeinsamer Zustand mit Obergrenze (Regeln in `sim/map.js`). Die Steinhälften leuchten nach Abstand und Ort. Gelesene Inschriften stehen im Tagebuch. Freundschaftsstufen schalten je Person Rezept, Ware oder Hofhilfe frei.

@@ -361,3 +361,41 @@ test('D5: Wer im Raum selbst umschaltet, behält die Wahl bis draußen. Draußen
   assert.deepEqual([...filmed(w, 6, () => ({ pos: [30, 1, 30], pitch: 1.3 }))], [], 'Blick steil nach oben drückt die Kamera an den Boden');
   assert.deepEqual([...filmed(w, 6, () => ({ pos: [30, 1, 30], press: true }))], [], 'selbst gewählte Ich-Sicht im Freien bleibt');
 });
+
+// ---------- W11 · Gefallene liegen am Boden ----------
+const { actorParts } = await import(mod('glimmer/render/actors.js'));
+const { createHash } = await import('node:crypto');
+const sameColor = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+/** Kleinste und größte Ecke aller Teile. */
+function extent(parts) {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const { m } of parts) for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) for (let i = 0; i < 3; i++) {
+    const v = m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i];
+    lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v);
+  }
+  return { lo, hi };
+}
+
+test('W11: fallen ergibt eine liegende Figur mit zwei Beinen, ohne Decke, „Zzz“, Gegenstand und Geste', () => {
+  const pos = [3.5, 7, 4.5], base = { id: 'a', slot: 1, pos, yaw: 0.4, pitch: 0 };
+  const standing = actorParts(base), lying = actorParts({ ...base, fallen: true }), bed = actorParts({ ...base, rest: { bed: [3, 6, 4] } });
+  const { lo, hi } = extent(lying);
+  assert.ok(lo[1] > 6.95 && hi[1] < 7.8, `liegt auf dem Boden: ${lo[1]} bis ${hi[1]}`);
+  assert.ok(hi[2] - lo[2] > 1.6, 'ausgestreckt');
+  assert.ok(extent(standing).hi[1] > 8.6);
+  const pants = standing[0].color;                               // stehend zeichnet sie zuerst die Beine
+  assert.equal(lying.filter((p) => sameColor(p.color, pants)).length, 2, 'zwei Beine in der Farbe der Hose');
+  assert.equal(lying.filter((p) => (p.alpha ?? 1) < 1).length, 0, 'kein „Zzz“');
+  const blanket = [0.77, 0.36, 0.39];
+  assert.ok(bed.some((p) => sameColor(p.color, blanket)) && !lying.some((p) => sameColor(p.color, blanket)), 'keine Decke');
+  assert.equal(actorParts({ ...base, fallen: true, held: 'item.weapon.staff', gesture: { kind: 'wave', age: 1 } }).length, lying.length);
+  assert.deepEqual(actorParts({ ...base, fallen: true, hidden: true }), []);
+});
+
+test('W11: Schlafen im Bett zeichnet dieselben Teile wie vor der Korrektur', () => {
+  const hash = createHash('sha256');
+  for (const slot of [1, 2]) for (const time of [0, 1.7, 40.2]) {
+    for (const p of actorParts({ id: 'a', slot, pos: [3.5, 7, 4.5], yaw: 0.4, pitch: 0, rest: { bed: [3, 6, 4] } }, { time })) hash.update(JSON.stringify([[...p.m].map((v) => v.toFixed(4)), p.color, p.glow, p.alpha ?? 1]));
+  }
+  assert.equal(hash.digest('hex').slice(0, 16), '069227e3dbd9c60e');
+});

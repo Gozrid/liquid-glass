@@ -150,6 +150,7 @@ const RULES = { ...baseRules, ...formRules, ...giftRules, ...blueprintRules, ...
   ...combatRules, ...reviveRules, ...farmExtraRules, ...mapRules };
 // 7K: so lange nach dem Fallen steht die Figur von selbst zu Hause auf, wenn die Partnerin nicht helfen kann (Ticks)
 const WAKE_ALONE = 100;
+const DOWN_LIFT = 1.3;          // Höhe des Leuchtpunkts über einer Gefallenen
 const unit = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 /** Leiste einer Figur ohne eigene Ordnung: die Reihenfolge des Katalogs. */
 const BAR_FALLBACK = Object.freeze(startBar());
@@ -1441,15 +1442,16 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
 
     const mineHeld = heldOwn();
-    const heldOf = (id, p) => (id === actorId ? mineHeld : p.held ?? null);
+    const heldOf = (id, p) => (isDown(rec, id) ? null : id === actorId ? mineHeld : p.held ?? null);
     // Die ausgeblendete eigene Figur bleibt in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
     const stone = stoneOf(poses);
     lastStone = stone;
     const actors = Object.entries(poses).map(([id, p]) => ({
       id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
-      look: rec.look[id] || undefined, held: heldOf(id, p), gesture: gestureOf(id, p.pos),
+      look: rec.look[id] || undefined, held: heldOf(id, p), gesture: isDown(rec, id) ? null : gestureOf(id, p.pos),
       hidden: id === actorId ? hideSelf : veil(id, p.pos),
       ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}),
+      ...(isDown(rec, id) ? { fallen: true } : {}),            // W11: liegt am Boden
       ...stone,                                                // 7M: Steinhälfte nach dem Abstand der beiden
     }));
     for (const person of people) {
@@ -1480,6 +1482,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const own = hideSelf ? gestureOf(actorId, me.pos) : null;
     if (own?.kind === 'look' && own.target) marks.push({ pos: own.target, kind: 'beacon', slot: slots[actorId] });
     marks.push(...litMarks);
+    // W11: Leuchtpunkt über einer Gefallenen, solange der Faden sie noch holen kann
+    for (const a of actors) {
+      if (a.fallen && !a.hidden && lastTick <= fightOf(rec, a.id).down.tick + COMBAT.REVIVE_WINDOW) marks.push({ pos: [a.pos[0], a.pos[1] + DOWN_LIFT, a.pos[2]], kind: 'beacon', slot: a.slot });
+    }
     // Schritt der Hofprobe: Text ans HUD, Leuchtpunkt über dem Ziel, Zustand des eigenen Fadens an die Touch-Fläche
     const story = hasStory ? storyView(STORY_CHAPTERS, { records: rec, actors: poses }, actorId, { anchor }) : storyDone ? null : viewFor(poses);
     if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
