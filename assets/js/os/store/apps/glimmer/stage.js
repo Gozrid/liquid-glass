@@ -1,11 +1,12 @@
 // stage.js — Glimmertal: Spielfläche mit Zeichenfläche, Renderer, Kamera und Nachladen der Teilstücke. Eigentümer: Integration (I).
 // Partie (play.js) und Baumeister (builder/editor.js) zeichnen damit dieselbe Welt auf dieselbe Weise.
 //
-// createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label, dataset }) → stage
+// createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label, dataset, onContext }) → stage
 //   converge: true lässt die Schulterkamera auf den Punkt blicken, den der Blickstrahl der Figur trifft (render/camera.js).
 //   Wer so zeichnet, zielt mit aimFrom aus camera.js.
 //   stillWater: true zeigt jede Zelle block.water der Welt als volles, stehendes Wasser (Baumeister: dort rechnet keine
 //   Simulation). Die Fläche liest die Zellen selbst, sobald sie ein Teilstück einreicht; setWater entfällt dann.
+//   onContext(zustand)      'lost' | 'restored' | 'failed', wenn der Browser die Grafik wegnimmt oder zurückgibt (render/renderer.js)
 //   stage.el                Fläche `.glim-play`: hier hängen Eingabe (attachInput) und HUD (mountHud)
 //   stage.canvas, stage.renderer, stage.camera
 //   stage.look(pose, dt?) → camera   Kamera aus der Haltung der eigenen Figur (pose = { pos, yaw, pitch }; mit dt in Sekunden
@@ -14,6 +15,8 @@
 //   stage.look(pose, dt, (spielkamera) → camera)   Szene (technik.md 17.4): Die Funktion erhält die Kamera des Spiels und liefert
 //                           die fertige { eye, yaw, pitch, fovY }. Die Spielkamera rechnet weiter, damit die Übergabe ruckfrei bleibt.
 //   stage.own() → Spielkamera des letzten Bilds, auch während einer Szene
+//   stage.setView(n, haze = n)   andere Sichtweite ab dem nächsten Bild: Teilstücke fallen weg oder kommen dazu, der Dunst rückt mit.
+//                           haze stellt den Dunst für sich, auch mit Kommazahl (gleitender Wechsel am Rand einer Szene)
 //   stage.preload([[x,y,z]…] oder null)   Umgebung dieser Punkte zusätzlich laden und behalten (Schnitt an einen anderen Ort)
 //   stage.ready([x,y,z], radius = 3) → boolean   sind alle Teilstücke im Umkreis (waagerecht, in Teilstücken) gezeichnet?
 //   stage.overlay([[pos, blockId oder null]…] oder null)   Zellen nur im Bild anders zeigen, null am Eintrag: der echte Block.
@@ -29,7 +32,7 @@
 //   stage.capture({ maxWidth }) → Promise<Blob>     PNG des nächsten Bilds ohne HUD
 //   stage.dirty(chunks)     geänderte Teilstücke neu einreichen (Rückgabe von world.applyChanges oder world.setPlaces)
 //   stage.raycast(origin, direction, max)   Blickstrahl gegen diese Welt
-//   stage.stats()           renderer.stats() und { shown, queued }
+//   stage.stats()           renderer.stats() und { shown, queued, view, haze }
 //   stage.dispose()         gibt Renderer, Beobachter und Elemente frei, mehrfach aufrufbar
 //
 // view = Sichtweite in Teilstücken (waagerecht), perFrame = neue Teilstücke je Bild.
@@ -51,24 +54,35 @@ export const SKY = Object.freeze({ color: Object.freeze([0.62, 0.78, 0.91]), lig
 const key = (c) => `${c[0]},${c[1]},${c[2]}`;
 const WATER = 'block.water';
 
-export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label = 'Spielwelt', dataset = {} }) {
+export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode = 'shoulder', converge = false, stillWater = false, label = 'Spielwelt', dataset = {}, onContext }) {
   const { index: blockIndex } = blocks;
   const canvas = h('canvas', { tabIndex: 0, 'aria-label': label });
   const el = h('div.glim-play', { dataset }, canvas);
   root.append(el);
-  const renderer = createRenderer(canvas, { blocks, fogFar: (view + 1) * CHUNK });
+  const renderer = createRenderer(canvas, { blocks, fogFar: (view + 1) * CHUNK, onContext });
   const camera = createCamera({ mode, converge });
   const ray = (o, d, max) => raycast(world, o, d, max);
   let disposed = false;
+  let haze = view;                // Dunst in Teilstücken
 
+  // Eine neue Größe leert die Zeichenfläche. Der Beobachter merkt sie deshalb nur, gesetzt wird sie unmittelbar vor dem nächsten Zeichnen.
+  let room = [1, 1];
+  let fitted = [0, 0, 0];
   const size = () => {
-    if (disposed) return;
     // clientWidth statt getBoundingClientRect: Eine laufende Verkleinerung (Fensteranimation, Vorschau der Werkstatt) meldet sich hinterher nicht
-    renderer.resize(Math.max(1, el.clientWidth), Math.max(1, el.clientHeight), Math.min(2, window.devicePixelRatio || 1));
+    if (!disposed) room = [Math.max(1, el.clientWidth), Math.max(1, el.clientHeight)];
+  };
+  /** Zeichenfläche an Größe und Pixeldichte anpassen. Die Dichte wird je Bild gelesen: Ein Bildschirmwechsel meldet sich nicht. */
+  const fit = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (room[0] === fitted[0] && room[1] === fitted[1] && dpr === fitted[2]) return;
+    fitted = [room[0], room[1], dpr];
+    renderer.resize(room[0], room[1], dpr);
   };
   const ro = new ResizeObserver(size);
   ro.observe(el);
   size();
+  fit();
 
   // ---------- Teilstücke um die Kamera ----------
   const shown = new Map();        // Schlüssel → Teilstück, eingereicht
@@ -213,6 +227,7 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
   }
   function draw({ actors = [], marks = [], sky = SKY, time = 0, lights = [], props = [], weather = null, season = null } = {}) {
     if (disposed || !cam) return;
+    fit();
     renderer.draw({ camera: cam, actors, sky, time, marks, lights, props, weather, season, skyOpen });
   }
 
@@ -227,6 +242,13 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
       return c;
     },
     own: () => mine,
+    setView(n, far = n) {
+      if (disposed || !(n >= 1) || !(far >= 1)) return;
+      if (far !== haze) { haze = far; renderer.setFog((haze + 1) * CHUNK); }
+      if (n === view) return;
+      view = Math.floor(n);
+      if (centre) retarget(centre);
+    },
     preload(points) {
       if (disposed) return;
       const next = new Map();
@@ -260,7 +282,7 @@ export function createStage({ root, blocks, world, view = 6, perFrame = 3, mode 
       if (disposed) return;
       for (const pos of chunks || []) if (shown.has(key(pos))) submit(pos);
     },
-    stats: () => ({ ...renderer.stats(), mode: renderer.mode(), shown: shown.size, queued: queue.length }),
+    stats: () => ({ ...renderer.stats(), mode: renderer.mode(), shown: shown.size, queued: queue.length, view, haze }),
     dispose() {
       if (disposed) return;
       disposed = true;

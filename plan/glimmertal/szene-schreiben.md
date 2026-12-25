@@ -78,6 +78,7 @@ Braucht eine Variante eigene Abschnitte, darf ein Wert auch eine ganze Liste sei
 | Es ist immer Winter, auch beim Wiedersehen im Sommer | `season: 'winter'` bei der Szene, dazu `start: 'blende', end: 'blende'` |
 | Volle Körbe, Laternen, Girlanden, eine gedeckte Tafel | `props` mit `korb`, `laterne`, `girlande`, `festtafel` (Arten im [Vertrag 17.6](technik.md)), Beispiele in `fest-*.js` |
 | Zwei Sichten nacheinander | `camera: [{ shot: 'fest', …, time: 2 }, { shot: 'nah', …, blend: 0.8 }]` |
+| Weiter Blick übers Tal oder zu den Inseln | `wide: true` bei der Szene, sonst verschluckt der Dunst auf dem Handy das Motiv. Beispiele: `absturz.js`, `finale-tal.js` |
 | Stille vor einem Klang | `music: 'still'`, dann `sound: { name: 'scene.crash', start: 1 }` |
 | Kurzer Moment ohne Tippen | `agree: false`, `bars: false`, höchstens zehn Sekunden. Tippen beendet ihn frühestens nach zwei Sekunden. |
 | Nur beim ersten Fest anders | zwei Szenen mit `when` oder ein Abschnitt mit `when: { open: 'folgejahr/jahr' }` |

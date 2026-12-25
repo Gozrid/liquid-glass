@@ -1,0 +1,24 @@
+OK   D8: das Handy startet mit vier Teilstücken, der Computer mit sechs — {"device":{"coarse":true,"side":390,"saved":null},"first":{"A":{"view":6,"shown":480,"chunks":480,"triangles":21787},"B":{"view":4,"shown":288,"chunks":288,"triangles":14627}}}
+OK   D8: das Handy hält deutlich weniger Teilstücke — 288 statt 480
+OK   D8: das Spielmenü nennt die Sichtweite — Sichtweite: nah
+OK   D8: der Knopf steht hinter der Musik — resume save avatar sound music voice view fullscreen menu
+OK   D8: der Fokus bleibt auf dem Knopf
+OK   D8: die Sichtweite wirkt ohne Neuladen in beide Richtungen — [["mittel",396],["weit",480],["nah",288]]
+OK   D8: A bleibt davon unberührt
+OK   D9: ein Foto während des Verlusts endet mit der Meldung
+OK   D9: Rückkehr nach 1 s zeigt keine Tafel
+OK   D9: danach ist das volle Bild wieder da — {"before":{"mean":29,"spread":13},"after":{"mean":29,"spread":14}}
+OK   D9: das nächste Foto gelingt — "Glimmertal 2026-12-24 16.18.03.png"
+OK   D9: capture lehnt ohne Kontext sofort ab — renderer: Grafik verloren
+OK   D9: bleibt die Grafik weg, erscheint die Tafel nach 3 s — 3037 ms
+OK   D9: die Tafel sagt, was zu tun ist — "Das Bild ist weg\n\nDer Browser hat die Grafik angehalten. Euer Stand wird gesichert, bevor die Seite neu lädt.\n\nSeite neu laden"
+OK   D9: Esc öffnet kein Spielmenü darunter
+OK   D9: B spielt derweil weiter
+OK   D9: kommt das Bild doch zurück, schließt sich die Tafel
+OK   D9: im Hintergrund zählt die Zeit nicht
+OK   D9: sichtbar zählt sie wieder — 3067 ms
+OK   D9: scheitert der Neuaufbau, erscheint die Tafel gleich — 3 ms
+OK   D9: „Seite neu laden“ sichert den Stand und lädt neu — {"was":{"rev":265,"tick":356612},"now":{"rev":266,"tick":356613}}
+OK   D8: die Wahl gilt nach dem Neustart weiter, der Computer bleibt bei seiner Vorgabe — [{"view":6,"shown":6,"chunks":0,"triangles":1669},{"view":5,"shown":9,"chunks":5,"triangles":2267}]
+Konsole: nichts Unerwartetes
+== 22 bestanden, 0 fehlgeschlagen

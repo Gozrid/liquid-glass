@@ -274,7 +274,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Eine neue Browserprüfung mit nachgestelltem `navigator.storage` und iPad-Kennung zeigt: Anlegen fragt einmal, bei Nein steht der Hinweis da, bei Ja und in der installierten App nicht, „Später“ wirkt sieben Tage. `browser/1i-start.mjs:60` sucht „Noch keine Welt“ und bleibt grün. Dazu ein Durchgang auf einem echten iPad: Tab, Datei, Home-Bildschirm, Welt laden, spielen. **Noch nicht belegt** ist, ob der Dateidownload auch in der installierten App klappt. Wenn nicht, dort `navigator.share` mit der Datei nutzen.
   - **Umfang:** mittel · **Braucht:** S6 (fragt nach dem Laden der Datei, wer man ist)
 
-- [ ] <a id="s7"></a>**S7 · Ein Update kommt ganz oder gar nicht, und erst beim Neustart**
+- [x] <a id="s7"></a>**S7 · Ein Update kommt ganz oder gar nicht, und erst beim Neustart** · 25.12.2026 · ed476300 (Geräteprobe offen)
   - **Behebt:** [SPEI-08](berichte/review/2026-12-22/speicher/BERICHT.md#spei-08--bricht-das-netz-beim-update-ab-bleibt-eine-gemischte-fassung-liegen-und-glimmertal-startet-nicht) (mittel)
   - **Lösung:** Der Service Worker lädt Kern und Apps erst vollständig in `fableos-next` und tauscht sie beim nächsten Seitenaufruf gemeinsam.
     - **Sammeln:** `checkAll` holt nach dem Kern jede Datei aus `fableos-apps` frisch und folgt dabei ihren Importen innerhalb von `store/apps/`. So kommen neue Module einer neuen Fassung mit. `links()` bekommt dafür einen Schalter, der App-Adressen zulässt.
@@ -350,7 +350,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Jeder der drei Fälle zeigt seinen Text, und nach „Erst als Datei sichern“ ist die Welt noch da. Beleg: Teil 3 in `browser/1i-start.mjs`. Teil 11 in `1i-abnahme.mjs` sucht nur „löschen?“ und bleibt grün.
   - **Umfang:** klein · **Braucht:** S3 (sonst stimmt „auf beiden“ nicht immer)
 
-- [ ] <a id="s13"></a>**S13 · „Entfernen“ im App Store sagt, dass eure Welten liegen bleiben**
+- [x] <a id="s13"></a>**S13 · „Entfernen“ im App Store sagt, dass eure Welten liegen bleiben** · 25.12.2026 · f855cc00
   - **Behebt:** [SPEI-13](berichte/review/2026-12-22/speicher/BERICHT.md#spei-13--entfernen-im-app-store-verspricht-das-löschen-der-daten-die-welten-bleiben-aber-liegen) (niedrig)
   - **Lösung:** Die Welten bleiben absichtlich. Ein Tipp auf „Entfernen“ darf keine gemeinsame Welt kosten, und nach dem erneuten Laden ist alles wieder da. Falsch ist nur der Text.
     - Der Store-Katalog bekommt das wahlfreie Feld `keeps`, `removeApp` zeigt es statt des Standardsatzes. Für Glimmertal: „Die App wird entfernt, eure Welten und Baumeister-Entwürfe bleiben auf diesem Gerät. Lädst du Glimmertal wieder, sind sie noch da. Willst du sie loswerden, lösche sie vorher im Startmenü des Spiels.“
@@ -373,7 +373,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Im Browser: Esc öffnet, Esc schließt. Bei offenem Menü ändern W, Q, E und 3 nichts an Position, Platz und Tafeln. W halten, Esc drücken: Die Figur steht. Die Leertaste auf „Weiter“ schließt. Dasselbe im Vollbild mit Tastatursperre. `vollbild.mjs` bleibt grün.
   - **Umfang:** klein · **Braucht:** B20
 
-- [ ] <a id="b3"></a>**B3 · Nach dem Drehen passt sich das Fenster an, alle Flächen bleiben erreichbar**
+- [x] <a id="b3"></a>**B3 · Nach dem Drehen passt sich das Fenster an, alle Flächen bleiben erreichbar** · 25.12.2026 · 84df3458 (Geräteprobe offen)
   - **Behebt:** [BED-01](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-01--nach-dem-drehen-des-ipads-liegen-abbauen-setzen-springen-und-menü-außerhalb-des-bildes) (hoch)
   - **Lösung:** `onViewport()` in `wm.js` begrenzt auch die Größe normaler Fenster. Ein Fenster merkt sich in `w.wish` die Größe, bevor es verkleinert wurde. Neue Breite: `min((w.wish ?? w.rect).w, A.w - 16)`, Höhe ebenso mit `A.h - 16`. Danach wird die Lage so geklemmt, dass das Fenster ganz in `area()` liegt, falls die Größe geändert wurde. Beim Zurückdrehen kommt die alte Größe wieder, `wish` wird dann geleert. Zieht jemand das Fenster selbst größer oder kleiner (`handle`), rastet es ein oder vergrößert es, entfällt `wish` ebenfalls. Ist die Fläche unter 720 breit oder unter 500 hoch, gilt die Regel aus `open()`: Das Fenster wird vergrößert (`snapped = 'max'`, `restoreRect` = bisherige Lage, `autoMax = true`). Wird die Fläche wieder größer und steht `autoMax`, kehrt es zurück. Dieselbe Höhengrenze kommt in `open()` neben `innerWidth < 720`.
   - **Dateien:** `assets/js/os/wm.js:312`, `:440`, `:525`
@@ -393,7 +393,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Die Messung aus dem Review (`bedienung/skripte/`) mit laufender und bauender Partnerin bei 40, 80, 150 und 250 ms 20 von 20 Klicks zählt, auch im Inventar. Das Namensfeld für Markierungen ist nach drei Sekunden noch dasselbe Element. Eine neue Prüfung für `patch` deckt Einfügen davor, Entfernen, Umordnen und Eingabefelder ab. `1u`, `2u`, `3ui`, `4u`, `7m` und `7u-editor` bleiben grün.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="b6"></a>**B6 · „Testwelt“ und Fensterschließen verlieren keinen Entwurf mehr**
+- [x] <a id="b6"></a>**B6 · „Testwelt“ und Fensterschließen verlieren keinen Entwurf mehr** · 25.12.2026 · 63b7399a
   - **Behebt:** [BED-05](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-05--testwelt-im-baumeister-wirft-ungesicherte-änderungen-ohne-warnung-weg) (hoch)
   - **Lösung:** `testWorld()` prüft wie `back()` auf `draft.dirty || saving` und öffnet dieselbe Frage. `showAsk(ziel)` merkt sich, wohin es danach geht, und setzt die Texte: bei der Testwelt „Der Entwurf hat Änderungen, die noch nicht gesichert sind. In der Testwelt sind sie zu sehen, im Baumeister gehen sie sonst verloren.“ mit den Knöpfen „Weiterbauen“, „Ohne Sichern testen“ und „Sichern und testen“. Schlägt das Sichern fehl, bleibt der Baumeister offen, die Fehlermeldung steht schon da. Beim Schließen des Fensters kann niemand gefragt werden. `dispose()` sichert dort einen geänderten Entwurf still. Das ist die sichere Seite: Wer verwerfen will, nutzt „Zurück“ und „Verwerfen“. Damit das bei „Verwerfen“ nicht auch greift, übergibt dieser Weg `dispose({ keep: false })`.
   - **Dateien:** `builder/editor.js:224-240`, `:636-660`, `session.js:495-505`
@@ -414,16 +414,16 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Neue Unit-Prüfung mit Ersatzkontext: Nach `'suspended'` und nach `'interrupted'` ruft Eingabe oder Rückkehr `resume()` auf, ein abgelehntes `resume()` wirft nicht und wird später wiederholt, unsichtbar führt zu `suspend()`, vor der ersten Eingabe entsteht kein Kontext. `2t.test.mjs` und `7t.test.mjs` bleiben grün. Stumme Browserprüfung: `ctx.suspend()` von außen, ein Tastendruck, danach ist der Zustand `running`. Geräteprobe auf iPad und Handy: Anruf annehmen und beenden, Bildschirm sperren und entsperren, jeweils danach Ton, und das Gespräch bleibt durchgehend hörbar.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="p3"></a>**P3 · Der Plan-Stand nennt die Prüfhilfen und die aktuelle Fassung**
+- [x] <a id="p3"></a>**P3 · Der Plan-Stand nennt die Prüfhilfen und die aktuelle Fassung** · 25.12.2026 · ee546914
   - **Behebt:** [GES-15](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-15--der-plan-stand-nennt-die-prüfhilfen-nicht) (niedrig)
   - **Lösung:** Nur Text. Gesucht wird nach dem alten Wortlaut, nicht nach der Zeile.
-    - [ ] `plan/glimmertal.md:41`, nach „mit zwei Rollenwechseln, zwei Unterbrechungen und einem Start ohne Server.“ einfügen: „Der Lauf nutzt Prüfhilfen: Die Uhr wurde vorgestellt, zwei Stoff, Dünger und eine Glimmerbeere samt Saat wurden in die Weltdatei geschrieben, alle Wächter wurden friedlich gelöst, und die Blickrichtung setzte ein Prüfhaken statt Maus oder Finger.“
-    - [ ] `:53`, „Zwei getrennte Profile bewirtschafteten den Hof bis zum zweiten Frühling.“ ersetzen durch: „Zwei getrennte Profile bewirtschafteten den Hof gut zwei gerafft gespielte Wochen lang und sprangen danach auf die Tage 29, 43 und 57, bis in den zweiten Frühling. Das volle Jahr rechnet die reine Prüfung `unit/2i-jahr`.“
-    - [ ] `:320`, „Lokal mit zwei Profilen geprüft am 02.12.2026,“ ersetzen durch: „Lokal am 02.12.2026 mit zwei Profilen gerafft geprüft (gut zwei Wochen gespielt, dann Sprünge auf Tag 29, 43 und 57), das ganze Jahr nur gerechnet,“
-    - [ ] `:352`, nach „spielen die ganze Geschichte in einer Welt durch“ einfügen: „, mit den im Abschnitt „Stand“ genannten Prüfhilfen“.
-    - [ ] `:34`, „(`655a49b`, Port 8000): die Vollversion. Store-Fassung 1.0,“ ersetzen durch die dann gültige Fassung, heute „(`bd330c3`, Port 8000): die Vollversion mit Vollbild. Store-Fassung 1.0.1,“.
-    - [ ] `:39`, am Ende ergänzen: „ · Die Lücken aus Punkt 13 und 17 des Soll-Ist und alle Befunde des Reviews stehen mit Lösung in [Korrekturen](glimmertal/korrekturen.md).“
-    - [ ] `plan/glimmertal/tests/browser/7a.mjs:351`, Beschriftung „ein Klang je Gerät“ ersetzen durch „auf beiden Geräten gleich viele Klänge, mindestens einer“. Die Prüfung selbst bleibt.
+    - [x] `plan/glimmertal.md:41`, nach „mit zwei Rollenwechseln, zwei Unterbrechungen und einem Start ohne Server.“ einfügen: „Der Lauf nutzt Prüfhilfen: Die Uhr wurde vorgestellt, zwei Stoff, Dünger und eine Glimmerbeere samt Saat wurden in die Weltdatei geschrieben, alle Wächter wurden friedlich gelöst, und die Blickrichtung setzte ein Prüfhaken statt Maus oder Finger.“
+    - [x] `:53`, „Zwei getrennte Profile bewirtschafteten den Hof bis zum zweiten Frühling.“ ersetzen durch: „Zwei getrennte Profile bewirtschafteten den Hof gut zwei gerafft gespielte Wochen lang und sprangen danach auf die Tage 29, 43 und 57, bis in den zweiten Frühling. Das volle Jahr rechnet die reine Prüfung `unit/2i-jahr`.“
+    - [x] `:320`, „Lokal mit zwei Profilen geprüft am 02.12.2026,“ ersetzen durch: „Lokal am 02.12.2026 mit zwei Profilen gerafft geprüft (gut zwei Wochen gespielt, dann Sprünge auf Tag 29, 43 und 57), das ganze Jahr nur gerechnet,“
+    - [x] `:352`, nach „spielen die ganze Geschichte in einer Welt durch“ einfügen: „, mit den im Abschnitt „Stand“ genannten Prüfhilfen“.
+    - [x] `:34`, „(`655a49b`, Port 8000): die Vollversion. Store-Fassung 1.0,“ ersetzen durch die dann gültige Fassung, heute „(`bd330c3`, Port 8000): die Vollversion mit Vollbild. Store-Fassung 1.0.1,“.
+    - [x] `:39`, am Ende ergänzen: „ · Die Lücken aus Punkt 13 und 17 des Soll-Ist und alle Befunde des Reviews stehen mit Lösung in [Korrekturen](glimmertal/korrekturen.md).“
+    - [x] `plan/glimmertal/tests/browser/7a.mjs:351`, Beschriftung „ein Klang je Gerät“ ersetzen durch „auf beiden Geräten gleich viele Klänge, mindestens einer“. Die Prüfung selbst bleibt.
   - **Dateien:** `plan/glimmertal.md:34,39,41,53,320,352`, `plan/glimmertal/tests/browser/7a.mjs:351`
   - **Fertig, wenn:** `grep -n "Prüfhilfen\|gerafft" plan/glimmertal.md` die vier Stellen zeigt, der Verweis auf `korrekturen.md` öffnet und `node --check plan/glimmertal/tests/browser/7a.mjs` fehlerfrei ist. Nach P1 bekommt der erste Satz den Zusatz, welche Wege inzwischen mit echter Bedienung gespielt sind.
   - **Umfang:** klein · **Braucht:** nichts
@@ -947,7 +947,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Weg in den Stollen aus dem Review zeigt mit Musik keine Bildlücke über 50 ms, die auf Tonberechnung zurückgeht (vorher zwei Lücken mit etwa 560 ms). `music.stats().bytes` bleibt nach einem Rundgang durch alle Orte und vier Jahreszeiten unter 32 MB (vorher 422 MB), `late` bleibt dabei nahe 0. Unit-Prüfung für LRU, Szenenwechsel während des Rechnens und Rückfall ohne Worker. `2t.test.mjs` und `7t.test.mjs` bleiben grün. Hörprobe der Flächen mit 24 und 48 kHz im Vergleich.
   - **Umfang:** groß · **Braucht:** D1
 
-- [ ] <a id="d3"></a>**D3 · Größenänderung und Bildschirmwechsel lassen das Bild stehen und machen es sofort wieder scharf**
+- [x] <a id="d3"></a>**D3 · Größenänderung und Bildschirmwechsel lassen das Bild stehen und machen es sofort wieder scharf** · 25.12.2026 · 34bb46bc
   - **Behebt:** [BILD-05](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-05-beim-ändern-der-fenstergröße-wird-die-welt-schwarz), [BILD-13](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-13-nach-dem-wechsel-auf-einen-bildschirm-mit-anderer-pixeldichte-bleibt-das-bild-unscharf) (mittel)
   - **Lösung:** Eine neue Größe leert die Zeichenfläche, gezeichnet wird aber erst im nächsten Bild. Deshalb blitzt die Welt schwarz auf. `size()` in `stage.js` merkt künftig nur noch Breite und Höhe. Zu Beginn von `stage.draw` vergleicht die Fläche gemerkte Breite, Höhe und `Math.min(2, window.devicePixelRatio || 1)` mit den zuletzt gesetzten Werten und ruft `renderer.resize` nur bei einer Änderung auf, unmittelbar vor dem Zeichnen im selben Bild. Weil die Pixeldichte in jedem Bild geprüft wird, ist auch der Wechsel des Bildschirms abgedeckt, ohne eigenen Lauscher. Beim Anlegen der Fläche wird die erste Größe wie heute sofort gesetzt.
   - **Dateien:** `stage.js:55` (`size`), `stage.js` (`draw`)
@@ -977,14 +977,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Unit-Prüfung: `peopleAt(t, r, 0)` gleicht `peopleAt(t, r)`, bei 0,5 liegt ein gehender Bewohner zwischen beiden Schritten, `mix` dreht von 3,1 nach −3,1 über den kurzen Weg. `3k.test.mjs` und die Prüfungen zu 6D bleiben grün. Messung bei 60 Bildern je Sekunde: Ein gehender Bewohner hat in jedem Bild eine neue Position.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="d7"></a>**D7 · Bei Regen, Gewitter und Schnee verschwindet die Ferne gleichmäßig im Dunst**
+- [x] <a id="d7"></a>**D7 · Bei Regen, Gewitter und Schnee verschwindet die Ferne gleichmäßig im Dunst** · 25.12.2026 · 2fc0f453
   - **Behebt:** [BILD-06](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-06-bei-regen-gewitter-und-schnee-wird-die-ferne-zur-strichzeichnung) (mittel)
   - **Lösung:** Der Nebel wird mit dem Licht der Fläche abgedunkelt, damit Höhlen dunkel bleiben. Das Licht enthält aber die Schattierung der Blockkanten, deshalb bleiben im Dunst dunkle Linien stehen. Die Kantenschattierung senkt den Wert bei vollem Himmel nie unter 0,52. In beiden Shadern daher `mix(0.15, 1.0, max(…))` ersetzen durch `mix(0.15, 1.0, smoothstep(0.0, 0.5, max(…)))`. Unter freiem Himmel ist der Nebel damit überall gleich hell, bei Licht 0 bleiben es 15 %.
   - **Dateien:** `render/renderer.js:201` (Blöcke), `render/renderer.js:265` (Wasser)
   - **Fertig, wenn:** Bilder bei Regen, Gewitter und Schnee vom Standplatz aus BILD-06 zeigen in der Ferne keine Kantenlinien. Die Prüfung `1i-licht.mjs` bleibt grün, Höhlen und Stollen sind so dunkel wie vorher. Halbdunkle Übergänge (Höhleneingang) werden im Bild verglichen, dort wird der Dunst etwas heller.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="d4"></a>**D4 · Unter Wasser ist alles blau verschleiert und die Oberfläche von unten zu sehen**
+- [x] <a id="d4"></a>**D4 · Unter Wasser ist alles blau verschleiert und die Oberfläche von unten zu sehen** · 25.12.2026 · 06743b01
   - **Behebt:** [BILD-04](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-04-unter-wasser-ist-kein-wasser-zu-sehen) (mittel)
   - **Lösung:** Der Renderer kennt die Wasserzellen bereits (`levels`). In `draw` prüfen, ob das Auge in einer Wasserzelle und unter deren Wasserstand liegt. Dann gilt für dieses Bild:
     - Dunst: `fogNear` 0, `fogFar` 14, `fogMax` 0,96, Farbe = `waterColor` × Himmelshelligkeit × 0,55. Das gilt auch für Figuren, Gegenstände und den Himmel, der einfarbig in der Dunstfarbe gezeichnet wird. Regen und Schnee entfallen. Die Werte sind Startwerte und werden am Bild geprüft.
@@ -995,7 +995,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Bildvergleich im Spiegelsee mit Auge 0,3 über und 0,3 unter der Oberfläche, bei Tag und Nacht: Unten ist das Bild blau, Boden in 3 Blöcken sichtbar, in 14 Blöcken nicht mehr, die Oberfläche ist von unten zu sehen. Über Wasser ist das Bild unverändert.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="d8"></a>**D8 · Handys zeichnen vier Teilstücke weit, und die Sichtweite ist im Spielmenü einstellbar**
+- [x] <a id="d8"></a>**D8 · Handys zeichnen vier Teilstücke weit, und die Sichtweite ist im Spielmenü einstellbar** · 25.12.2026 · b527f50d (Geräteprobe offen)
   - **Behebt:** [GES-09](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-09--die-kleinere-sichtweite-auf-dem-handy-wurde-beauftragt-aber-nicht-gebaut) (mittel)
   - **Lösung:** 7N hatte eine kleinere Sichtweite auf dem Handy zugesagt, gebaut ist überall 6.
     - `stage.setView(n)`: ändert `view`, ruft `retarget` für die aktuelle Mitte auf (zu ferne Teilstücke fallen weg, fehlende werden eingereiht) und setzt den Dunst über das neue `renderer.setFog((n + 1) × CHUNK)`. `fogFar` ist im Renderer dafür kein fester Wert mehr.
@@ -1008,7 +1008,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Mit nachgestelltem Handy (390 × 844, grober Zeiger) meldet `stage.stats()` nach dem Laden deutlich weniger Teilstücke als mit 6, und der Dunst verdeckt den Rand. Umschalten im Menü wirkt ohne Neuladen in beide Richtungen und bleibt nach dem Neustart erhalten. Bildrate auf einem echten Handy vorher und nachher notieren.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="d9"></a>**D9 · Nach einem Grafikverlust kommt das Bild zurück, oder das Spiel sagt, was zu tun ist**
+- [x] <a id="d9"></a>**D9 · Nach einem Grafikverlust kommt das Bild zurück, oder das Spiel sagt, was zu tun ist** · 25.12.2026 · 968c9059 (Geräteprobe offen)
   - **Behebt:** [BILD-03](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-03-nach-einem-grafikverlust-ohne-rückkehr-bleibt-das-bild-leer-ohne-hinweis-und-fotos-gehen-nicht-mehr) (mittel)
   - **Lösung:**
     - Fotos: `onLost` lehnt alle offenen Aufnahmen mit einem Fehler ab und leert die Liste. `capture()` lehnt sofort ab, solange der Kontext fehlt. `photo()` meldet dann wie heute „Das Foto ließ sich nicht sichern.“ und gibt `shooting` wieder frei.
@@ -1031,7 +1031,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Unit-Prüfung für Dachfaktor und Donnerzeitpunkt. `2t.test.mjs` prüft den Pegel von `thunder` wie bei jedem Klang. Im Spiel mit Gewitter: im Freien laut, im Haus leiser, im Stollen `loops.rain` gleich 0, und zu jedem Blitz zählt `played.thunder` um eins hoch.
   - **Umfang:** klein · **Braucht:** D1
 
-- [ ] <a id="d10"></a>**D10 · Ein einziger Zeichenaufruf für alle Figuren statt Hunderter**
+- [x] <a id="d10"></a>**D10 · Ein einziger Zeichenaufruf für alle Figuren statt Hunderter** · 25.12.2026 · bf250aa2
   - **Behebt:** [BILD-12](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-12-figuren-brauchen-im-dorf-mehr-zeichenaufrufe-als-die-ganze-welt) (niedrig)
   - **Lösung:** `each()` zeichnet jeden Quader einer Figur einzeln, im Dorf 422 Aufrufe je Bild. Für Gegenstände gibt es den schnellen Weg schon.
     - Alle deckenden Teile aller Figuren mit `packParts` in einen gemeinsamen Puffer legen und mit einem `drawInstances('actors', …)` zeichnen. Der Puffer wird wiederverwendet und nur vergrößert, nicht je Bild neu angelegt. Das Licht je Figur kommt wie bei den Gegenständen aus `rawAt`.
@@ -1044,7 +1044,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Dorfplatz aus BILD-12 braucht für Figuren weniger als 20 Zeichenaufrufe (vorher 422). Bildvergleich vorher und nachher für Spielfiguren, Bewohner, Gesten, gehaltene Gegenstände und Kleidung ohne sichtbaren Unterschied. Die Figurenvorschau (`render/figure.js`) bleibt gleich.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="d12"></a>**D12 · Antwortet der Netz-Worker nicht mehr, übernimmt der Hauptfaden**
+- [x] <a id="d12"></a>**D12 · Antwortet der Netz-Worker nicht mehr, übernimmt der Hauptfaden** · 25.12.2026 · 2db2313f
   - **Behebt:** [BILD-11](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-11-stirbt-der-netz-worker-fehlen-neue-teile-der-welt-dauerhaft) (niedrig)
   - **Lösung:** Der Wächter gilt heute nur bis zur ersten Antwort. Künftig merkt sich jeder Auftrag beim Absenden Zeit und Bildnummer. `draw` prüft einmal je 60 Bilder den ältesten offenen Auftrag: Ist er älter als 5 s und sind seitdem mindestens 60 Bilder gezeichnet, ruft es das vorhandene `fallback('Worker antwortet nicht')` auf. Es reicht offene Aufträge schon heute an den Hauptfaden weiter. Weil nur gezeichnete Bilder zählen, löst Zeit im Hintergrund nichts aus. Ein Neustart des Workers ist nicht nötig, der Hauptfaden genügt bis zum nächsten Laden.
   - **Dateien:** `render/renderer.js:568`, `render/renderer.js:597`, `render/renderer.js:847`

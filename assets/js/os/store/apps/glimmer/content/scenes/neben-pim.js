@@ -9,7 +9,7 @@ const HAND = ['eins', [0.15, 1.2, -0.1]];
 const HOCH = at(8.5, 16, -3);
 
 export default {
-  id: 'neben.pim', name: 'Glimmer Zwei', place: 'lindhain', after: { side: 'pim' }, start: 'blende', end: 'blende', alone: true,
+  id: 'neben.pim', name: 'Glimmer Zwei', place: 'lindhain', after: { side: 'pim' }, start: 'blende', end: 'blende', alone: true, wide: true,
   cast: { eins: {}, zwei: {}, pim: { at: at(6, 0, 9.4) } },
   sky: { hour: 15.5 }, weather: 'sun', music: 'hof',
   beats: [
