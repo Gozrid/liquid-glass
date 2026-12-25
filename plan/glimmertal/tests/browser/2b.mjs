@@ -279,6 +279,7 @@ try {
     await raf(page, 4);
     await shotTo(page, 'e3-maus-versetzt.jpg');
     await page.click(`${ED} [data-act="test"]`);
+    await page.click(`${ED} [data-act="ask-save"]`);       // ungesicherter Entwurf: Die Testwelt fragt vorher (B6)
     await sleep(300);
     const tw = await ev(page, () => T.calls.test.map((p) => ({ id: p.id, door: p.anchors.find((a) => a.id === 'door')?.pos, ok: !!T.format.validatePlace(p, T.blocks) })));
     t.check('„Testwelt“ übergibt den geprüften Entwurf mit versetzter Tür', tw.length === 1 && tw[0].id === 'weidenhang' && J(tw[0].door) === J(MOVED_ANCHORS.door) && tw[0].ok, J(tw));

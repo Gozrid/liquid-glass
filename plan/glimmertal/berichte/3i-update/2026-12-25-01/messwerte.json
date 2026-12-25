@@ -1,0 +1,541 @@
+{
+  "node": "v26.15.1",
+  "url": "http://127.0.0.1:8205",
+  "old": {
+    "sha": "2d88dda321cdf338788829df38560c44b77e5642",
+    "version": "1.0",
+    "content": 5,
+    "cache": {
+      "files": 95,
+      "catalogMatches": true,
+      "failures": []
+    },
+    "world": {
+      "id": "w-0u1g2n2f6a6m14",
+      "rev": 3,
+      "blockAt": [
+        -2,
+        20,
+        -4
+      ],
+      "blockId": "block.plank",
+      "content": 5,
+      "placeKeys": [
+        "weidenhang",
+        "stollen",
+        "lindhain",
+        "altwald"
+      ]
+    }
+  },
+  "updated": {
+    "sha": "00cc31601f54898a3ef9e68a5c8b396449491548",
+    "version": "1.1",
+    "content": 5,
+    "expectedRegions": [
+      "spiegelsee",
+      "kammgebirge",
+      "daemmermoor",
+      "himmelsinseln"
+    ],
+    "expectedChapters": [
+      "prolog",
+      "altwald",
+      "spiegelsee",
+      "kammgebirge",
+      "daemmermoor",
+      "finale",
+      "folgejahr"
+    ],
+    "caches": [
+      {
+        "files": 160,
+        "catalogMatches": true,
+        "failures": []
+      },
+      {
+        "files": 160,
+        "catalogMatches": true,
+        "failures": []
+      }
+    ],
+    "offlineCaches": [
+      {
+        "files": 160,
+        "catalogMatches": true,
+        "failures": []
+      },
+      {
+        "files": 160,
+        "catalogMatches": true,
+        "failures": []
+      }
+    ]
+  },
+  "offline": {
+    "link": {
+      "ok": true,
+      "ms": 386
+    },
+    "render": [
+      {
+        "chunks": 576,
+        "pendingJobs": 0,
+        "triangles": 46887,
+        "frameMs": 0.363199996669759,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 576,
+        "errors": 0,
+        "gpu": {
+          "buffers": 363,
+          "vaos": 362,
+          "textures": 1,
+          "programs": 3,
+          "boxes": 4
+        },
+        "gpuBytes": 2954016,
+        "cpuBytes": 5523744,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 19,
+          "meshes": 19,
+          "cells": 1926,
+          "quads": 2037
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun",
+        "shown": 576
+      },
+      {
+        "chunks": 576,
+        "pendingJobs": 0,
+        "triangles": 50849,
+        "frameMs": 0.4122700014299211,
+        "mode": "worker",
+        "why": "",
+        "queued": 0,
+        "inFlight": 0,
+        "discarded": 0,
+        "meshed": 576,
+        "errors": 0,
+        "gpu": {
+          "buffers": 363,
+          "vaos": 362,
+          "textures": 1,
+          "programs": 3,
+          "boxes": 4
+        },
+        "gpuBytes": 2954016,
+        "cpuBytes": 5523744,
+        "contextLosses": 0,
+        "disposed": false,
+        "water": {
+          "chunks": 19,
+          "meshes": 19,
+          "cells": 1926,
+          "quads": 2037
+        },
+        "props": 0,
+        "particles": 0,
+        "weather": "sun",
+        "shown": 576
+      }
+    ],
+    "worlds": [
+      {
+        "id": "w-0u1g2n2f6a6m14",
+        "rev": 4,
+        "seed": 3747747046,
+        "content": 5,
+        "block": "block.plank",
+        "savedPlaces": [
+          "weidenhang",
+          "stollen",
+          "lindhain",
+          "altwald"
+        ],
+        "villageAnchors": [
+          "door.anselm",
+          "door.brannik",
+          "door.fabius",
+          "door.gerda",
+          "door.hedda",
+          "door.jorin",
+          "door.lotte",
+          "door.mira",
+          "door.ole",
+          "door.pim",
+          "door.rosweth",
+          "door.selma",
+          "market",
+          "spawn.1",
+          "spawn.2",
+          "work.anselm",
+          "work.brannik",
+          "work.fabius",
+          "work.gerda",
+          "work.hedda",
+          "work.jorin",
+          "work.lotte",
+          "work.mira",
+          "work.ole",
+          "work.pim",
+          "work.rosweth",
+          "work.selma"
+        ],
+        "anchoredPlaces": [
+          "altwald",
+          "daemmermoor",
+          "himmelsinseln",
+          "kammgebirge",
+          "lindhain",
+          "spiegelsee",
+          "stollen",
+          "weidenhang"
+        ],
+        "chapters": [
+          "altwald",
+          "daemmermoor",
+          "finale",
+          "folgejahr",
+          "kammgebirge",
+          "prolog",
+          "spiegelsee"
+        ],
+        "storyPlace": {
+          "daemmermoor": {
+            "origin": [
+              -36,
+              12,
+              16
+            ]
+          },
+          "himmelsinseln": {
+            "origin": [
+              22,
+              12,
+              -60
+            ]
+          },
+          "kammgebirge": {
+            "origin": [
+              13,
+              8,
+              32
+            ]
+          },
+          "spiegelsee": {
+            "origin": [
+              -12,
+              12,
+              32
+            ]
+          }
+        }
+      },
+      {
+        "id": "w-0u1g2n2f6a6m14",
+        "rev": 4,
+        "seed": 3747747046,
+        "content": 5,
+        "block": "block.plank",
+        "savedPlaces": [
+          "weidenhang",
+          "stollen",
+          "lindhain",
+          "altwald"
+        ],
+        "villageAnchors": [
+          "door.anselm",
+          "door.brannik",
+          "door.fabius",
+          "door.gerda",
+          "door.hedda",
+          "door.jorin",
+          "door.lotte",
+          "door.mira",
+          "door.ole",
+          "door.pim",
+          "door.rosweth",
+          "door.selma",
+          "market",
+          "spawn.1",
+          "spawn.2",
+          "work.anselm",
+          "work.brannik",
+          "work.fabius",
+          "work.gerda",
+          "work.hedda",
+          "work.jorin",
+          "work.lotte",
+          "work.mira",
+          "work.ole",
+          "work.pim",
+          "work.rosweth",
+          "work.selma"
+        ],
+        "anchoredPlaces": [
+          "altwald",
+          "daemmermoor",
+          "himmelsinseln",
+          "kammgebirge",
+          "lindhain",
+          "spiegelsee",
+          "stollen",
+          "weidenhang"
+        ],
+        "chapters": [
+          "altwald",
+          "daemmermoor",
+          "finale",
+          "folgejahr",
+          "kammgebirge",
+          "prolog",
+          "spiegelsee"
+        ],
+        "storyPlace": {
+          "daemmermoor": {
+            "origin": [
+              -36,
+              12,
+              16
+            ]
+          },
+          "himmelsinseln": {
+            "origin": [
+              22,
+              12,
+              -60
+            ]
+          },
+          "kammgebirge": {
+            "origin": [
+              13,
+              8,
+              32
+            ]
+          },
+          "spiegelsee": {
+            "origin": [
+              -12,
+              12,
+              32
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "tausch": {
+    "Übergang": {
+      "alt": {
+        "startet": true,
+        "app": null,
+        "kern": null
+      },
+      "abweichendJeAufruf": [
+        1,
+        0
+      ],
+      "worker": "activated",
+      "neu": {
+        "startet": true,
+        "app": null,
+        "kern": null
+      },
+      "waits": false
+    },
+    "Übergang mit Netzabriss nach 40 App-Dateien": {
+      "alt": {
+        "startet": true,
+        "app": null,
+        "kern": null
+      },
+      "abweichendJeAufruf": [
+        10,
+        9,
+        0
+      ],
+      "worker": "activated",
+      "neu": {
+        "startet": true,
+        "app": null,
+        "kern": null
+      },
+      "waits": false
+    },
+    "stand": {
+      "kern": 69,
+      "apps": 165
+    },
+    "mischung": {
+      "keineMarke": [
+        1,
+        1
+      ],
+      "voll": [
+        2,
+        2
+      ],
+      "vollBestand": {
+        "fableos-core-v1": {
+          "2": 56
+        },
+        "fableos-apps": {
+          "2": 165
+        }
+      },
+      "vorUmzug": 3,
+      "zerrissen": {
+        "fableos-core-v1": {
+          "2": 18,
+          "3": 20
+        },
+        "fableos-apps": {
+          "2": 55,
+          "3": 57
+        },
+        "fableos-next": {
+          "3": 221
+        }
+      },
+      "nachAbriss": 3,
+      "danach": 3,
+      "fertig": {
+        "fableos-core-v1": {
+          "3": 56
+        },
+        "fableos-apps": {
+          "3": 165
+        }
+      },
+      "beendet": [
+        {
+          "ms": 10,
+          "soll": 2,
+          "ist": 2,
+          "suche": "update",
+          "umzugOffen": true,
+          "bestand": {
+            "fableos-core-v1": {
+              "2": 56
+            },
+            "fableos-apps": {
+              "2": 165
+            }
+          }
+        },
+        {
+          "ms": 80,
+          "soll": 3,
+          "ist": 3,
+          "suche": "update",
+          "umzugOffen": true,
+          "bestand": {
+            "fableos-core-v1": {
+              "3": 56
+            },
+            "fableos-apps": {
+              "3": 165
+            }
+          }
+        },
+        {
+          "ms": 300,
+          "soll": 4,
+          "ist": 4,
+          "suche": "update",
+          "umzugOffen": true,
+          "bestand": {
+            "fableos-core-v1": {
+              "4": 56
+            },
+            "fableos-apps": {
+              "4": 165
+            }
+          }
+        },
+        {
+          "ms": 1200,
+          "soll": 5,
+          "ist": 5,
+          "suche": "update",
+          "umzugOffen": false,
+          "bestand": {
+            "fableos-core-v1": {
+              "5": 56
+            },
+            "fableos-apps": {
+              "5": 165
+            }
+          }
+        },
+        {
+          "ms": 1600,
+          "soll": 6,
+          "ist": 6,
+          "suche": "update",
+          "umzugOffen": false,
+          "bestand": {
+            "fableos-core-v1": {
+              "6": 56
+            },
+            "fableos-apps": {
+              "6": 165
+            }
+          }
+        },
+        {
+          "ms": 2000,
+          "soll": 7,
+          "ist": 7,
+          "suche": "update",
+          "umzugOffen": false,
+          "bestand": {
+            "fableos-core-v1": {
+              "7": 56
+            },
+            "fableos-apps": {
+              "7": 165
+            }
+          }
+        },
+        {
+          "ms": 2500,
+          "soll": 8,
+          "ist": 8,
+          "suche": "update",
+          "umzugOffen": false,
+          "bestand": {
+            "fableos-core-v1": {
+              "8": 56
+            },
+            "fableos-apps": {
+              "8": 165
+            }
+          }
+        }
+      ],
+      "fenster": {
+        "neu": 2,
+        "alt": 1,
+        "neuWieder": 2,
+        "danach": 2,
+        "bestand": {
+          "fableos-core-v1": {
+            "2": 56
+          },
+          "fableos-apps": {
+            "2": 165
+          }
+        }
+      }
+    }
+  }
+}

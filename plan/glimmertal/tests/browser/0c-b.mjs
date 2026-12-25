@@ -356,7 +356,7 @@ try {
     });
     t.check('ungültiger gespeicherter Entwurf: verständliche Meldung, Beginn mit dem mitgelieferten Ort, Datensatz bleibt liegen',
       broken.shipped && broken.kept && broken.msg.kind === 'error' && /nicht mehr gültig/.test(broken.msg.text) && /mitgelieferten Ort/.test(broken.msg.text), broken.msg.text);
-    await ev(page, async () => { T.unmount(); await T.raw({ placeId: 'weidenhang' }); await T.mount(); });
+    await ev(page, async () => { await T.unmount(); await T.raw({ placeId: 'weidenhang' }); await T.mount(); });
     await settle(page);
 
     // --- Rundgang ---
