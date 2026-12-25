@@ -63,6 +63,7 @@ import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
 import { createStage } from './stage.js';
+import { frameTime } from './poses.js';
 import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS } from './ui/hud.js';
@@ -1332,7 +1333,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     raf = requestAnimationFrame(frame);
     let dt = (now - (last || now)) / 1000;
     last = now;
-    if (dt > 0.25) dt = 0;                       // nach Pause oder Tabwechsel den verstrichenen Zeitraum verwerfen
+    dt = frameTime(dt);                          // eine Pause verfällt, bei sehr niedriger Bildrate läuft das Spiel langsamer weiter (W12)
     hostScenes();
     if (running) {
       if (host && player.halted()) acc = 0;                    // Szene: Die Uhr steht für beide
