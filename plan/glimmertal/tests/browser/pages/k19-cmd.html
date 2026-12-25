@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<title>k19 · Cmd-Taste am Mac</title>
+<!-- W halten, Cmd drücken, W loslassen, Cmd loslassen: Kommt das Loslassen von W an, und steht die Figur danach? (Korrektur B23) -->
+<style>body { font: 15px/1.5 system-ui; } #flaeche { height: 200px; background: #cde; } </style>
+<p>W halten, Cmd drücken, W loslassen, Cmd loslassen. Am Ende muss „forward 0“ stehen.</p>
+<div id="flaeche" tabindex="0"></div>
+<pre id="aus"></pre>
+<script type="module">
+import { attachInput } from '../../../../../assets/js/os/store/apps/glimmer/ui/input.js';
+window.log = [];
+window.move = { forward: 0 };
+const show = (text) => { log.push(text); document.getElementById('aus').textContent = log.join('\n'); };
+for (const type of ['keydown', 'keyup']) window.addEventListener(type, (e) => { if (!e.repeat) show(`${type} ${e.code}${e.metaKey ? ' mit Cmd' : ''}`); }, true);
+attachInput(document.getElementById('flaeche'), { onMove: (m) => { window.move = m; show(`  forward ${m.forward}`); } }, { lock: false, touch: false });
+document.getElementById('flaeche').focus();
+window.bereit = true;
+</script>
+</html>

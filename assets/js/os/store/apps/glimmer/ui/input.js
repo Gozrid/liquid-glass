@@ -3,6 +3,7 @@
 // attachInput(surface, { onMove, onLook, onAction }, optionen?) → dispose
 //   onMove({ right, forward, jump })   bei jeder Änderung; Achsen −1…1 relativ zum Blick (Diagonale auf Länge 1 begrenzt).
 //                                      Fokusverlust setzt zurück und meldet einmal { right: 0, forward: 0, jump: false }.
+//                                      Bricht das System eine Berührung ab, endet nur, was dieser Finger tat.
 //   onLook({ dyaw, dpitch })           Radiant; nach rechts schauen = negatives dyaw (8.1), nach oben = positives dpitch.
 //   onAction(name, detail)             'break' · 'place' · 'slot' (detail = Platz 0…8) · 'camera' · 'menu' – je Betätigung genau einmal.
 //                                      Ohne editor zusätzlich (9.10): 'gesture' · 'inventory' · 'photo' · 'suggest' · 'accept',
@@ -81,7 +82,7 @@ const TAP_SLOP = 14;         // CSS-Pixel: weiter gezogen ist eine Berührung au
 style('glimmer-input', `
 .glim-input { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .glim-touch { position: absolute; inset: 0; z-index: 4; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent; container-type: size; --tb: clamp(62px, 13cqmin, 92px); --ts: clamp(54px, 7.4cqmin, 60px);
+  -webkit-tap-highlight-color: transparent; container-type: size; --tb: clamp(62px, 13cqmin, 92px); --ts: 60px;
   --bar: calc(9 * clamp(34px, min(7.2cqw, 9.5cqh), 52px) + 42px);
   --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
 .glim-touch-stick { position: absolute; width: ${STICK * 2}px; height: ${STICK * 2}px; margin: -${STICK}px 0 0 -${STICK}px; border-radius: 50%; pointer-events: none;
@@ -105,7 +106,7 @@ style('glimmer-input', `
 .glim-touch-btn[data-act="jump"] { right: var(--R); bottom: var(--B); width: calc(var(--tb) * .9); height: calc(var(--tb) * .9); }
 .glim-touch-btn.small { width: 46px; height: 46px; top: calc(12px + var(--st)); font-size: 0; }
 .glim-touch-btn.small svg { width: 24px; height: 24px; }
-.glim-touch-btn.mid { width: var(--ts); height: var(--ts); font-size: 10px; letter-spacing: 0; font-weight: 650; gap: 1px; border-width: 1.5px; }
+.glim-touch-btn.mid { width: var(--ts); height: var(--ts); font-size: 11px; letter-spacing: 0; font-weight: 650; gap: 1px; border-width: 1.5px; }
 .glim-touch-btn.mid svg { width: calc(var(--ts) * .4); height: calc(var(--ts) * .4); }
 .glim-touch-btn[data-act="menu"] { right: calc(12px + var(--sr)); }
 .glim-touch-btn[data-act="camera"] { right: calc(66px + var(--sr)); }
@@ -247,7 +248,11 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     e.preventDefault();
     if (!e.repeat) fire(...act);
   });
-  on(window, 'keyup', (e) => { if (held.delete(e.code)) emitMove(); });     // Loslassen immer annehmen, auch ohne Fokus
+  on(window, 'keyup', (e) => {                                              // Loslassen immer annehmen, auch ohne Fokus
+    // macOS meldet das Loslassen anderer Tasten nicht, solange Cmd gedrückt ist. Eine noch gehaltene kommt mit ihrer Wiederholung zurück.
+    if (e.code === 'MetaLeft' || e.code === 'MetaRight') { if (held.size) { held.clear(); emitMove(); } }
+    else if (held.delete(e.code)) emitMove();
+  });
   on(window, 'blur', reset);
   on(document, 'visibilitychange', () => { if (document.hidden) reset(); });
   on(surface, 'focusout', (e) => { if (e.relatedTarget && !surface.contains(e.relatedTarget)) reset(); });
@@ -450,9 +455,12 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     const up = (e) => {
       if (e.pointerType === 'mouse') return;
       touchAt = performance.now();
-      if (e.type === 'pointercancel') { reset(); return; }  // abgebrochene Berührung: wie Fokusverlust
       const t = tap.get(e.pointerId);
-      if (t) { tap.delete(e.pointerId); t.btn.classList.remove('is-down'); fire(t.btn.dataset.act); }
+      if (t) {
+        tap.delete(e.pointerId);
+        t.btn.classList.remove('is-down');
+        if (e.type !== 'pointercancel') fire(t.btn.dataset.act);           // abgebrochen: nur dieser Finger endet, ohne Aktion
+      }
       for (const b of layer.querySelectorAll('.glim-touch-btn.is-down')) {
         if (b._pid !== e.pointerId) continue;
         b.classList.remove('is-down');
