@@ -206,6 +206,18 @@ test('N7: Sichern hält die Gastgeberin kurz an. Der Gast läuft höchstens 0,4 
   }
 });
 
+test('N7: Hält die Gastgeberin bei langsamer Leitung im Lauf an, gleitet der Gast zurück, statt zu springen', () => {
+  const w = flat();
+  let most = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    // Die Meldung zum Sichern kommt erst nach der Laufzeit an: So lange läuft der Gast weiter
+    const d = duel({ world: w, start: [0.5, 1, 0.5], lat: 70, jit: 40, loss: 0.03, seed, ms: 5000, plan: (t, api) => { api.hold = t >= 2000 && t < 2500; api.off = t >= 2000 + 70 + seed * 6 && t < 2600; return t < 4000 ? { ...STAND, forward: 1 } : STAND; } });
+    most = Math.max(most, ...d.jerks);
+    assert.ok(settled(d, 4900) <= 0.02);
+  }
+  assert.ok(most < 0.5, `größter Weg in einem Bild: ${most.toFixed(2)}`);
+});
+
 test('N7: Pause, Ruhe, gefallen und Szene rechnen nicht voraus, danach beginnt es am bestätigten Ort', () => {
   const w = flat();
   const d = duel({ world: w, start: [0.5, 1, 0.5], lat: 50, jit: 30, loss: 0.01, ms: 6000, plan: (t, api) => { api.off = t >= 2000 && t < 3000; api.hold = api.off; return t < 5000 && !api.off ? { ...STAND, forward: 1 } : STAND; } });

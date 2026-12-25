@@ -199,15 +199,19 @@ await section('leitung', async () => {
     t.check('gleicher Fingerabdruck', !!await sameLive(A, B));
   }
   // Sichern im Lauf: Die Uhr der Gastgeberin steht kurz
-  await go(B, SOUTH, 0, 1);
-  await watch(B);
-  await sleep(500);
-  const saved = await ses(A, (s) => s.saveTogether());
-  await sleep(500);
-  await halt(B);
-  await sleep(1500);
-  let w = await watched(B), g = await gap(A, B);
-  t.check('gemeinsam sichern im Lauf: gelingt, ohne Sprung, danach dieselbe Stelle', saved === true && w.jumps.length === 0 && g.ab < 0.05, J({ saved, w, g }));
+  let g;
+  for (let i = 0; i < 5; i++) {
+    await go(B, i % 2 ? NORTH : SOUTH, 0, 1);
+    await watch(B);
+    await sleep(700);
+    const saved = await ses(A, (s) => s.saveTogether());
+    await sleep(500);
+    await halt(B);
+    await sleep(1500);
+    const w = await watched(B);
+    g = await gap(A, B);
+    t.check(`gemeinsam sichern im Lauf ${i + 1}: gelingt, ohne Sprung, danach dieselbe Stelle`, saved === true && w.jumps.length === 0 && g.ab < 0.05, J({ saved, w, g }));
+  }
 
   // Pause: Die Gastgeberin verdeckt das Spiel, das Gastgerät rechnet nicht weiter
   await go(B, NORTH, 0, 1);

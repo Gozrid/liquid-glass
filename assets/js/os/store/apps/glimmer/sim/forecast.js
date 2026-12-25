@@ -13,7 +13,7 @@
 //   running() → boolean
 //   at(t) → [x,y,z]               Ort zwischen den letzten beiden Schritten, t 0 bis 1
 //   show(pos, dt) → [x,y,z]       Ort fürs Bild: Eine Berichtigung und der Wechsel zwischen Vorausrechnen und Puffer gleiten in Bruchteilen
-//                                 einer Sekunde aus. Weiter als SNAP springt das Bild
+//                                 einer Sekunde aus. Weiter als GLIDE springt das Bild: Dann wurde sie versetzt
 //   place()                       die Figur wurde versetzt oder gehört einer Szene: show gleitet nicht vom alten Ort herüber
 //   reset()                       neuer Abgleich: alle Eingaben vergessen
 //   stats() → { running, off, snaps, waiting }   letzte Abweichung in Blöcken, Neuanfänge wegen zu großer Abweichung, unbestätigte Schritte
@@ -32,6 +32,8 @@ export const QUIET = 8;         // Schritte ohne neuen Stand, nach denen es anh�
 const PULL = 0.2;               // Anteil der Abweichung je Bestätigung
 const HELD = 0.3, HELD_MAX = 10;   // Abweichung, die so viele Bestätigungen lang bleibt: Neuanfang
 const EASE = 14;                // je Sekunde, mit der ein Rest im Bild ausgleitet
+const GLIDE = 4, RUSH = 12;     // so viele Blöcke gleitet das Bild höchstens, so viele je Sekunde. Sichert die Gastgeberin bei langsamer
+                                // Leitung mitten im Lauf, ist der Gast bis zu drei Blöcke voraus
 const EPS = 1e-6;
 
 export function createForecast({ world, physics, dt }) {
@@ -106,10 +108,10 @@ export function createForecast({ world, physics, dt }) {
     show(pos, seconds) {
       if (turn && shown) {
         const from = shown.map((v, i) => v - pos[i]);
-        rest = Math.hypot(...from) > SNAP ? [0, 0, 0] : from;
+        rest = Math.hypot(...from) > GLIDE ? [0, 0, 0] : from;
       }
       turn = false;
-      const k = Math.exp(-EASE * seconds);
+      const far = Math.hypot(...rest), k = far ? Math.max(Math.exp(-EASE * seconds), 1 - RUSH * seconds / far) : 0;
       rest = rest.map((v) => (Math.abs(v * k) < 1e-4 ? 0 : v * k));
       shown = pos.map((v, i) => v + rest[i]);
       if (rest.some((v) => v) && inBlock(shown) && !inBlock(pos)) { rest = [0, 0, 0]; shown = [...pos]; }   // nicht durch Boden oder Wand gleiten
