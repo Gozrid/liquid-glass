@@ -729,7 +729,7 @@ style('glimmer-hud', `
 .glim-hud-teach[hidden] { display: none; }
 .glim-hud-teach p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.35; }
 .glim-hud-teach b { color: #ffe2a6; font-weight: 700; }
-.glim-hud-teach[data-done="true"] { border-color: #a6ec9a; }
+.glim .glim-hud-teach[data-done="true"] { box-shadow: inset 0 0 0 2px #a6ec9a; }
 .glim-hud-teach button { flex: none; pointer-events: auto; min-height: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, .12); color: inherit;
   font: 600 12.5px/1.2 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
 .glim-hud-teach button:hover { background: rgba(255, 255, 255, .22); }
@@ -869,9 +869,15 @@ style('glimmer-hud', `
   .glim-hud-status.is-on { transform: none; }
   .glim-input:has(> .glim-touch) .glim-hud-status { top: calc(66px + var(--teach, 0px) + env(safe-area-inset-top, 0px)); }
 }
+/* Handy quer: Der Hinweis passt zwischen Datum und Menü und lässt die Touch-Flächen darunter frei */
+@container (min-width: 600px) and (max-width: 1099px) and (max-height: 480px) {
+  .glim-input:has(> .glim-touch) .glim-hud-teach { top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(66px + env(safe-area-inset-right, 0px)); max-width: min(420px, calc(100cqw - 404px)); padding: 3px 5px 3px 10px; }
+  .glim-hud-teach p { font-size: 13px; line-height: 1.25; }
+}
 @container (max-width: 599px) {
   .glim-hud-status, .glim-input:has(> .glim-touch) .glim-hud-status { top: auto; bottom: calc(50% + 34px + var(--teach, 0px)); max-width: calc(50cqw - 26px); }
   .glim-hud-teach, .glim-input:has(> .glim-touch) .glim-hud-teach { top: auto; bottom: calc(50% + 34px); max-width: calc(50cqw - 26px); flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
+  .glim .glim-hud-teach button { width: 100%; }
   .glim-hud-info { max-width: calc(100cqw - 82px); }
   .glim-hud.is-resting .glim-hud-status { visibility: hidden; }        /* dort steht die Karte „Gute Nacht“ */
 }
