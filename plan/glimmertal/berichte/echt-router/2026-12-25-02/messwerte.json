@@ -1,0 +1,312 @@
+{
+  "gegenprobe": "ohne",
+  "teil1": {},
+  "teil2": null,
+  "teil3": {
+    "Chromium-5": {
+      "geheilt": true,
+      "nachMs": [
+        880,
+        774
+      ],
+      "gesendet": [
+        73,
+        73
+      ],
+      "gastgeberin": {
+        "state": "open",
+        "n": 73,
+        "reihe": true,
+        "log": "0.1:inviting 0.4:connecting 0.4:open",
+        "browser": "0.4:connecting 0.4:connected"
+      },
+      "gast": {
+        "state": "open",
+        "n": 73,
+        "reihe": true,
+        "log": "0.0:joining 0.2:connecting 0.2:open",
+        "browser": "0.0:connecting 0.2:connected"
+      }
+    },
+    "Firefox-5": {
+      "geheilt": true,
+      "nachMs": [
+        813,
+        804
+      ],
+      "gesendet": [
+        73,
+        73
+      ],
+      "gastgeberin": {
+        "state": "open",
+        "n": 73,
+        "reihe": true,
+        "log": "0.0:inviting 0.0:connecting 0.1:open",
+        "browser": "0.0:connecting 0.1:connected"
+      },
+      "gast": {
+        "state": "open",
+        "n": 73,
+        "reihe": true,
+        "log": "0.0:joining 0.0:connecting 0.0:open",
+        "browser": "0.0:connecting 0.0:connected"
+      }
+    },
+    "Chromium-10": {
+      "geheilt": true,
+      "nachMs": [
+        1809,
+        1802
+      ],
+      "gesendet": [
+        133,
+        133
+      ],
+      "gastgeberin": {
+        "state": "open",
+        "n": 133,
+        "reihe": true,
+        "log": "0.0:inviting 0.3:connecting 0.3:open",
+        "browser": "0.3:connecting 0.3:connected 7.6:disconnected 11.9:connected"
+      },
+      "gast": {
+        "state": "open",
+        "n": 133,
+        "reihe": true,
+        "log": "0.0:joining 0.2:connecting 0.2:open",
+        "browser": "0.0:connecting 0.2:connected 7.4:disconnected 11.7:connected"
+      }
+    },
+    "Firefox-10": {
+      "geheilt": true,
+      "nachMs": [
+        1804,
+        1804
+      ],
+      "gesendet": [
+        133,
+        133
+      ],
+      "gastgeberin": {
+        "state": "open",
+        "n": 133,
+        "reihe": true,
+        "log": "0.0:inviting 0.0:connecting 0.1:open",
+        "browser": "0.0:connecting 0.1:connected 9.1:disconnected 14.3:connected"
+      },
+      "gast": {
+        "state": "open",
+        "n": 133,
+        "reihe": true,
+        "log": "0.0:joining 0.0:connecting 0.0:open",
+        "browser": "0.0:connecting 0.0:connected 9.3:disconnected 14.0:connected"
+      }
+    },
+    "Firefox-20": {
+      "geheilt": true,
+      "nachMs": [
+        802,
+        802
+      ],
+      "gesendet": [
+        222,
+        222
+      ],
+      "gastgeberin": {
+        "state": "open",
+        "n": 222,
+        "reihe": true,
+        "log": "0.0:inviting 0.0:connecting 0.1:open",
+        "browser": "0.0:connecting 0.1:connected 10.3:disconnected"
+      },
+      "gast": {
+        "state": "open",
+        "n": 222,
+        "reihe": true,
+        "log": "0.0:joining 0.0:connecting 0.0:open",
+        "browser": "0.0:connecting 0.0:connected 10.8:disconnected"
+      }
+    },
+    "Chromium-20": {
+      "geheilt": false,
+      "nachMs": [
+        null,
+        null
+      ],
+      "gesendet": [
+        465,
+        465
+      ],
+      "gastgeberin": {
+        "state": "open",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:inviting 0.3:connecting 0.3:open",
+        "browser": "0.3:connecting 0.3:connected 7.6:disconnected 17.6:failed"
+      },
+      "gast": {
+        "state": "open",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:joining 0.2:connecting 0.2:open",
+        "browser": "0.0:connecting 0.2:connected 7.4:disconnected 17.4:failed"
+      }
+    },
+    "Chromium-30": {
+      "geheilt": false,
+      "nachMs": [
+        null,
+        null
+      ],
+      "gesendet": [
+        565,
+        565
+      ],
+      "gastgeberin": {
+        "state": "open",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:inviting 0.3:connecting 0.3:open",
+        "browser": "0.3:connecting 0.3:connected 7.6:disconnected 17.6:failed"
+      },
+      "gast": {
+        "state": "open",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:joining 0.2:connecting 0.2:open",
+        "browser": "0.0:connecting 0.2:connected 7.4:disconnected 17.4:failed"
+      }
+    },
+    "Firefox-30": {
+      "geheilt": false,
+      "nachMs": [
+        null,
+        null
+      ],
+      "gesendet": [
+        298,
+        298
+      ],
+      "gastgeberin": {
+        "state": "closed",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:inviting 0.0:connecting 0.1:open 30.1:closed(lost)",
+        "browser": "0.0:connecting 0.1:connected 10.0:disconnected 30.1:failed"
+      },
+      "gast": {
+        "state": "closed",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:joining 0.0:connecting 0.1:open 30.0:closed(lost)",
+        "browser": "0.0:connecting 0.0:connected 9.7:disconnected 30.0:failed"
+      }
+    },
+    "Chromium-60": {
+      "geheilt": false,
+      "nachMs": [
+        null,
+        null
+      ],
+      "gesendet": [
+        865,
+        865
+      ],
+      "gastgeberin": {
+        "state": "open",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:inviting 0.3:connecting 0.3:open",
+        "browser": "0.3:connecting 0.3:connected 7.6:disconnected 17.6:failed"
+      },
+      "gast": {
+        "state": "open",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:joining 0.2:connecting 0.2:open",
+        "browser": "0.0:connecting 0.2:connected 7.4:disconnected 17.4:failed"
+      }
+    },
+    "Firefox-60": {
+      "geheilt": false,
+      "nachMs": [
+        null,
+        null
+      ],
+      "gesendet": [
+        298,
+        298
+      ],
+      "gastgeberin": {
+        "state": "closed",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:inviting 0.0:connecting 0.1:open 30.1:closed(lost)",
+        "browser": "0.0:connecting 0.1:connected 10.7:disconnected 30.1:failed"
+      },
+      "gast": {
+        "state": "closed",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:joining 0.1:open 30.0:closed(lost)",
+        "browser": "0.0:connecting 0.1:connected 11.7:disconnected 30.0:failed"
+      }
+    },
+    "Chromium-100": {
+      "geheilt": false,
+      "nachMs": [
+        null,
+        null
+      ],
+      "gesendet": [
+        1265,
+        1265
+      ],
+      "gastgeberin": {
+        "state": "closed",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:inviting 0.3:connecting 0.3:open 127.6:closed(lost)",
+        "browser": "0.3:connecting 0.3:connected 7.6:disconnected 17.6:failed"
+      },
+      "gast": {
+        "state": "closed",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:joining 0.2:connecting 0.2:open 127.4:closed(lost)",
+        "browser": "0.0:connecting 0.2:connected 7.4:disconnected 17.4:failed"
+      }
+    },
+    "Firefox-100": {
+      "geheilt": false,
+      "nachMs": [
+        null,
+        null
+      ],
+      "gesendet": [
+        298,
+        298
+      ],
+      "gastgeberin": {
+        "state": "closed",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:inviting 0.0:connecting 0.1:open 30.1:closed(lost)",
+        "browser": "0.0:connecting 0.1:connected 11.5:disconnected 30.1:failed"
+      },
+      "gast": {
+        "state": "closed",
+        "n": 14,
+        "reihe": true,
+        "log": "0.0:joining 0.1:open 30.0:closed(lost)",
+        "browser": "0.0:connecting 0.1:connected 10.4:disconnected 30.0:failed"
+      }
+    }
+  },
+  "sekunden": 131,
+  "browser": {
+    "chromium": "159.0.8154.6",
+    "firefox": "159.0"
+  }
+}
