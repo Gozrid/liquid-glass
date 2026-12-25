@@ -3,7 +3,8 @@
 // Eigener Server auf einem freien Port unter glimmer.test → 127.0.0.1, eigener Browserkontext, stumm.
 //
 // Stationen: Übergang vom ausgelieferten alten Worker (glatt und mit Netzabriss) · Netzabriss bei den Apps und im Kern ·
-// gestörter Server (503) · vollständige Suche samt zusätzlichem Modul · weggefallene Datei · abgerissener Tausch.
+// gestörter Server (503) · genannte Datei fehlt (404) · vollständige Suche samt zusätzlichem Modul · weggefallene Datei ·
+// Tausch: kein Platz für die Marke, voller Speicher beim Umzug, abgerissener Umzug, Worker mittendrin beendet, zweites Fenster.
 
 import fs from 'node:fs';
 import http from 'node:http';
@@ -28,9 +29,22 @@ function change(rel, text, v) {
   return text;
 }
 
-/** Ein Server, der Fassungen wechselt und mitten im Laden abreißt. serve = { dir, v, apps, all, status } */
+/**
+ * Für den Tausch: Jedes Modul trägt seine Fassung und verlangt sie von dem ersten Modul, das es einbindet.
+ * Eine Mischung startet so nicht, und `versions` im Bestand zeigt sie auch dann.
+ */
+function bind(rel, text, v) {
+  if (!rel.endsWith('.js') || rel === 'sw.js') return text;
+  const first = rel.includes('/scenes/') ? null : text.match(/^import [^'"`;]*?['"](\.{1,2}\/[^'"]+)['"]/m)?.[1];
+  const ask = first && !first.includes('scenes/') ? `import { FASSUNG${v} as __f } from '${first}';\n` : '';
+  return `${ask}${text}\nexport const FASSUNG${v} = 1;\n//fassung${v}\n`;
+}
+/** Ein Worker mit einem Modul, wie der Netzbau: Er meldet, aus welcher Fassung beide stammen. */
+const PROBE = { [`${APP}/probe-worker.js`]: (v) => `import { V } from './probe-teil.js';\npostMessage([${v}, V]);\n`, [`${APP}/probe-teil.js`]: (v) => `export const V = ${v};\n` };
+
+/** Ein Server, der Fassungen wechselt und mitten im Laden abreißt. serve = { dir, v, apps, all, status, fest: Module fest verbunden (bind), fehlt: diese Datei gibt 404 } */
 async function shop() {
-  const serve = { dir: null, v: 1, apps: Infinity, all: Infinity, status: 0 };
+  const serve = { dir: null, v: 1, apps: Infinity, all: Infinity, status: 0, fest: false, fehlt: null };
   const server = http.createServer((q, r) => {
     const rel = decodeURIComponent(new URL(q.url, 'http://glimmer.test').pathname).slice(1).replace(/^$|\/$/, 'index.html');
     if (serve.all <= 0 || (rel.includes('/store/apps/') && serve.apps <= 0)) {
@@ -41,18 +55,20 @@ async function shop() {
     if (rel.includes('/store/apps/')) serve.apps -= 1;
     const file = path.join(serve.dir, rel);
     let data = null;
-    if (rel === EXTRA && serve.v === 2) data = "export const ZUSATZ = 'da';\n";
+    if (rel === serve.fehlt) data = null;
+    else if (serve.fest && PROBE[rel]) data = PROBE[rel](serve.v);
+    else if (rel === EXTRA && serve.v === 2) data = "export const ZUSATZ = 'da';\n";
     else if (file.startsWith(serve.dir) && fs.existsSync(file) && fs.statSync(file).isFile()) data = fs.readFileSync(file);
     if (data === null) { r.writeHead(404); r.end(); return; }
     const ext = path.extname(rel);
-    if (ext === '.js') data = change(rel, String(data), serve.v);
+    if (ext === '.js' && !(serve.fest && PROBE[rel])) data = serve.fest ? bind(rel, String(data), serve.v) : change(rel, String(data), serve.v);
     r.writeHead(200, { 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': 'no-cache' });
     r.end(data);
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   return {
     serve, base: `http://glimmer.test:${server.address().port}`,
-    set: (next) => Object.assign(serve, { apps: Infinity, all: Infinity, status: 0 }, next),
+    set: (next) => Object.assign(serve, { apps: Infinity, all: Infinity, status: 0, fest: false, fehlt: null }, next),
     close: () => { server.closeAllConnections(); return new Promise((ok) => server.close(ok)); },
   };
 }
@@ -66,7 +82,7 @@ export async function tausch({ old, next, check, shot }) {
   try {
     browser = await launch({ args: ['--host-resolver-rules=MAP glimmer.test 127.0.0.1', `--unsafely-treat-insecure-origin-as-secure=${base}`] });
     /** Frischer Kontext mit installiertem Glimmertal aus `snapshot`. */
-    const visit = async (snapshot) => {
+    const visit = async (snapshot, form = {}) => {
       const c = await openContext(browser, { width: 1000, height: 760, tag: 'Tausch: ' });
       const { page } = c;
       const start = async () => { await page.goto(`${base}/os.html?auto=1`); await page.waitForSelector('#dock .dock-item', { timeout: 30000 }); await sleep(500); };
@@ -88,7 +104,7 @@ export async function tausch({ old, next, check, shot }) {
         const { sys } = await import(new URL('assets/js/os/sys.js', document.baseURI).href);
         return { ergebnis: await sys.pwa.check(), bereit: sys.pwa.state.updateReady, hinweise: [...document.querySelectorAll('.toast, .note, .notif')].map((n) => n.textContent).filter((x) => x.includes('Update bereit')).length };
       });
-      set({ dir: snapshot.dir, v: 1 });
+      set({ dir: snapshot.dir, v: 1, ...form });
       await start();
       await page.evaluate(() => navigator.serviceWorker.ready);
       await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
@@ -110,7 +126,9 @@ export async function tausch({ old, next, check, shot }) {
         await cdp.send('ServiceWorker.stopAllWorkers');
         await cdp.detach();
       };
-      return { ...c, start, load, stock, search, rest };
+      /** Wartet, bis das getauschte Update in die festen Caches umgezogen ist. */
+      const settled = async (ms = 15000) => { for (let i = 0; i < ms / 100 && (await stock()).wartet; i += 1) await sleep(100); return stock(); };
+      return { ...c, start, load, stock, search, rest, settled };
     };
     const equal = (a, b) => { const x = Object.entries(a.files), n = Object.keys(b.files).length; return x.length === n && x.every(([k, v]) => b.files[k] === v); };
     /** Welche Dateien des Bestands weichen vom ausgelieferten Stand ab? */
@@ -139,7 +157,7 @@ export async function tausch({ old, next, check, shot }) {
       const worker = await v.page.evaluate(async () => (await (await fetch('sw.js')).text()).includes('fableos-next') && navigator.serviceWorker.controller?.state);
       await v.start();
       const neu = await v.load();
-      const waits = (await v.stock()).wartet;
+      const waits = (await v.settled()).wartet;
       metrics[name] = { alt, abweichendJeAufruf: seen, worker, neu, waits };
       check.check(`${name}: Die bestehende Installation kommt von selbst auf die neue Fassung und startet`,
         alt.startet && left === 0 && neu.startet && worker === 'activated' && !waits, J(metrics[name]));
@@ -175,6 +193,19 @@ export async function tausch({ old, next, check, shot }) {
       check.check(`${name}: Neustart ohne Netz öffnet die alte Fassung`, run.startet && !run.app && !run.kern, J(run));
       set({ v: 1 });
     }
+    // Was die neue Fassung selbst nennt, ist nicht „weggefallen“: im Kern, über den Store-Katalog und als Hauptdatei einer App
+    for (const fehlt of ['assets/js/os/bus.js', `${APP}/save/backup.js`, `${APP}.js`]) {
+      await v.start();
+      set({ v: 2, fehlt });
+      const found = await v.search();
+      const after = await v.stock();
+      set({ v: 2, all: 0 });
+      await v.start();
+      const run = await v.load();
+      check.check(`404 für ${path.basename(fehlt)}, die noch gebraucht wird: kein Update, die alte Fassung startet ohne Netz`,
+        found.ergebnis === 'error' && equal(before, after) && !after.wartet && run.startet && !run.app && !run.kern, J({ found, run }));
+      set({ v: 1 });
+    }
 
     // Vollständig: Die laufende Seite behält ihre Fassung bis zum Neustart
     await v.start();
@@ -195,26 +226,21 @@ export async function tausch({ old, next, check, shot }) {
     set({ v: 2, all: 0 });
     await v.start();
     const swapped = await v.load();
-    const now = await v.stock();
+    const now = await v.settled();
     check.check('der nächste Seitenaufruf tauscht Kern und Apps gemeinsam, samt zusätzlichem Modul und ohne Netz',
       swapped.startet && swapped.app?.NEU === 2 && swapped.app?.ZUSATZ === 'da' && swapped.kern === 2 && !now.wartet && !!now.files[`/${EXTRA}`], J(swapped));
     set({ v: 2 });
     await v.start();
     check.check('danach ist nichts mehr offen', (await v.search()).ergebnis === 'current');
 
-    // Eine Datei fällt weg, und der Tausch reißt ab
+    // Eine Datei fällt weg
     set({ v: 3 });
     const third = await v.search();
-    await v.page.evaluate(async (rel) => {
-      const next = await caches.open('fableos-next');
-      await next.put('tausch', new Response(''));
-      await (await caches.open('fableos-apps')).put(rel, await next.match(rel));       // nur eines der beiden Module kam an
-    }, `${APP}/net/sync.js`);
     set({ v: 3, all: 0 });
     await v.start();
     const done = await v.load();
-    const last = await v.stock();
-    check.check('ein abgerissener Tausch wird beim nächsten Aufruf zu Ende gebracht, die weggefallene Datei verschwindet',
+    const last = await v.settled();
+    check.check('eine weggefallene Datei verschwindet mit dem Update aus dem Bestand',
       third.ergebnis === 'update' && done.startet && done.app?.NEU === 3 && done.kern === 3 && !last.files[`/${EXTRA}`] && !last.wartet, J({ third, done }));
 
     // Zwischen Suche und Neustart entfernt
@@ -224,7 +250,7 @@ export async function tausch({ old, next, check, shot }) {
     await inRegistry(v.page, (r) => r.uninstall('glimmer'));
     await sleep(500);
     await v.start();
-    const rest = Object.keys((await v.stock()).files).filter((p) => p.includes('/glimmer'));
+    const rest = Object.keys((await v.settled()).files).filter((p) => p.includes('/glimmer'));
     check.check('eine nach der Suche entfernte App kommt über das Update nicht zurück', again.ergebnis === 'update' && !rest.length, J(rest.slice(0, 3)));
 
     // Verweise in anderen Apps dürfen keinen Unterschied vortäuschen
@@ -236,9 +262,156 @@ export async function tausch({ old, next, check, shot }) {
     // Nur der Netzabriss selbst darf in der Konsole stehen
     const logs = v.logs.filter((l) => !/net::ERR_|Failed to load resource/.test(l));
     await v.close();
+    metrics.mischung = await mix({ visit, next, set, base, check });
     return { metrics, logs };
   } finally {
     if (browser) await closeAll(browser);
     await shopped.close();
   }
+}
+
+/** Der Tausch unter Störungen. Alle Module hängen fest an ihrer Fassung (bind): Eine Mischung startet nicht. */
+async function mix({ visit, next, set, base, check }) {
+  const J = JSON.stringify;
+  const out = {};
+  const visitor = async () => {
+    const v = await visit(next, { fest: true });
+    const cdp = await v.ctx.newCDPSession(v.page);
+    /** Freier Speicher: so viele Bytes über der Belegung, null hebt die Grenze auf */
+    v.room = async (extra) => {
+      const { usage } = await cdp.send('Storage.getUsageAndQuota', { origin: base });
+      await cdp.send('Storage.overrideQuotaForOrigin', { origin: base, ...(extra === null ? {} : { quotaSize: usage + extra }) });
+    };
+    /** Wie viele Module je Fassung in jedem Cache liegen */
+    v.versions = (page = v.page) => page.evaluate(async () => {
+      const res = {};
+      for (const name of await caches.keys()) {
+        const cache = await caches.open(name);
+        res[name] = {};
+        for (const req of await cache.keys()) {
+          const f = req.url.endsWith('.js') && (await (await cache.match(req)).text()).match(/\/\/fassung(\d)\n$/)?.[1];
+          if (f) res[name][f] = (res[name][f] || 0) + 1;
+        }
+      }
+      return res;
+    });
+    /** Startet fableOS samt Glimmertal vollständig, und in welcher Fassung? Eine Mischung → null */
+    v.runs = async (page = v.page) => {
+      try {
+        await page.waitForSelector('#dock .dock-item', { timeout: 15000 });
+        const ok = await inRegistry(page, (r) => Promise.race([r.load('glimmer', true), new Promise((no) => { setTimeout(() => no(false), 15000); })]));
+        const got = await page.evaluate(async (app) => {
+          const seen = new Set();
+          const files = performance.getEntriesByType('resource').map((x) => x.name).filter((n) => n.endsWith('.js') && !n.endsWith('/sw.js') && !n.includes('/probe-'));
+          for (const url of files) seen.add((await (await fetch(url)).text()).match(/\/\/fassung(\d)\n$/)?.[1]);
+          const probe = await new Promise((yes) => {
+            const w = new Worker(`${app}/probe-worker.js`, { type: 'module' });
+            w.onmessage = (e) => { w.terminate(); yes(e.data); };
+            w.onerror = () => yes(null);
+          });
+          return { files: files.length, seen: [...seen], probe };
+        }, APP);
+        return ok && got.files > 100 && got.seen.length === 1 && got.probe?.every((n) => String(n) === got.seen[0]) ? Number(got.seen[0]) : (console.log(J(got)), null);
+      } catch (err) { console.log(err.message.split('\n')[0]); return null; }
+    };
+    v.boot = async () => { await v.page.goto(`${base}/os.html?auto=1`).catch(() => {}); return v.runs(); };
+    // Die Prüfdateien gehören zum Bestand wie jedes andere Modul
+    await v.page.evaluate(async (list) => { const c = await caches.open('fableos-apps'); for (const [url, text] of list) await c.put(url, new Response(text, { headers: { 'content-type': 'text/javascript' } })); },
+      Object.entries(PROBE).map(([url, text]) => [url, text(1)]));
+    return v;
+  };
+  const only = (found, v) => Object.keys(found).length === 2 && Object.values(found).every((x) => J(Object.keys(x)) === J([String(v)]));
+
+  // ---------- Voller Speicher ----------
+  let v = await visitor();
+  set({ v: 2, fest: true });
+  let found = await v.search();
+  await v.room(-1000);
+  set({ v: 2, fest: true, all: 0 });
+  out.keineMarke = [await v.boot(), await v.boot()];
+  check.check('Speicher ganz voll, die Marke passt nicht mehr: Zweimal startet ohne Netz vollständig die alte Fassung', found.ergebnis === 'update' && J(out.keineMarke) === '[1,1]', J(out.keineMarke));
+  await v.room(50e3);
+  out.voll = [await v.boot(), await v.boot()];
+  await v.settled();
+  out.vollBestand = await v.versions();
+  check.check('50 KB frei beim Tausch: Zweimal startet ohne Netz vollständig die neue Fassung', J(out.voll) === '[2,2]', J(out.voll));
+  check.check('der Umzug schafft sich den Platz selbst, danach liegt nur die neue Fassung da', only(out.vollBestand, 2), J(out.vollBestand));
+  await v.room(null);
+
+  // ---------- Umzug abgerissen, dazu ohne Platz ----------
+  set({ v: 3, fest: true });
+  found = await v.search();
+  const other = await v.ctx.newPage();
+  await other.goto(`${base}/404.html`);                  // hält den Umzug auf
+  set({ v: 3, fest: true, all: 0 });
+  out.vorUmzug = await v.boot();
+  await v.page.evaluate(async () => {
+    const next = await caches.open('fableos-next');
+    for (const name of ['fableos-core-v1', 'fableos-apps']) {
+      const cache = await caches.open(name);
+      for (const [i, req] of (await cache.keys()).entries()) {
+        if (i % 3 === 0) await cache.delete(req);
+        else if (i % 3 === 1 && await next.match(req)) await cache.put(req, await next.match(req));
+      }
+    }
+  });
+  out.zerrissen = await v.versions();
+  await v.rest();
+  out.nachAbriss = await v.boot();
+  check.check('Umzug mittendrin abgerissen, die festen Caches sind gemischt: Es startet ohne Netz vollständig die neue Fassung',
+    found.ergebnis === 'update' && out.vorUmzug === 3 && out.zerrissen['fableos-core-v1'][2] > 0 && out.zerrissen['fableos-core-v1'][3] > 0 && out.nachAbriss === 3, J([out.vorUmzug, out.zerrissen, out.nachAbriss]));
+  await other.close();
+  out.danach = await v.boot();
+  await v.settled();
+  out.fertig = await v.versions();
+  check.check('der nächste Aufruf bringt den Umzug zu Ende', out.danach === 3 && !('fableos-next' in out.fertig) && J(Object.keys(out.fertig['fableos-core-v1'])) === '["3"]', J(out.fertig));
+  set({ v: 3, fest: true });
+  check.check('danach findet die Suche nichts Neues', (await v.search()).ergebnis === 'current');
+  await v.close();
+
+  // ---------- Worker beendet, während getauscht und umgezogen wird ----------
+  v = await visitor();
+  out.beendet = [];
+  let at = 1;
+  for (const ms of [10, 40, 80, 150, 300, 600, 1000]) {
+    at = at % 9 + 1;
+    set({ v: at, fest: true });
+    await v.start();
+    found = await v.search();
+    set({ v: at, fest: true, all: 0 });
+    const side = await v.ctx.newPage();
+    const kill = await v.ctx.newCDPSession(side);
+    await kill.send('ServiceWorker.enable');
+    const nav = v.page.goto(`${base}/os.html?auto=1`).catch(() => {});
+    await sleep(ms);
+    await Promise.race([kill.send('ServiceWorker.stopAllWorkers'), sleep(1500)]);
+    await Promise.race([nav, sleep(5000)]);
+    const mid = Object.keys(await v.versions(v.page).catch(() => ({})));
+    await side.close();
+    const runs = await v.boot();
+    await v.settled();
+    out.beendet.push({ ms, soll: at, ist: runs, suche: found.ergebnis, umzugOffen: mid.includes('fableos-next'), bestand: await v.versions() });
+  }
+  check.check(`Worker zu ${out.beendet.length} Zeitpunkten nach dem Neustart beendet: Danach startet jedes Mal vollständig die neue Fassung`,
+    out.beendet.every((x) => x.suche === 'update' && x.ist === x.soll && only(x.bestand, x.soll)), J(out.beendet.map((x) => [x.ms, x.soll, x.ist, x.umzugOffen])));
+  await v.close();
+
+  // ---------- Zwei Fenster ----------
+  v = await visitor();
+  const late = await v.ctx.newPage();
+  await late.goto(`${base}/os.html?auto=1`);
+  await late.waitForSelector('#dock .dock-item');
+  set({ v: 2, fest: true });
+  found = await v.search();
+  set({ v: 2, fest: true, all: 0 });
+  out.fenster = { neu: await v.boot(), alt: await v.runs(late), neuWieder: await v.boot() };
+  check.check('ein zweites Fenster war beim Tausch offen: Es lädt weiter vollständig die alte Fassung samt Worker, das neu gestartete die neue',
+    out.fenster.neu === 2 && out.fenster.alt === 1 && out.fenster.neuWieder === 2, J(out.fenster));
+  await late.close();
+  out.fenster.danach = await v.boot();
+  await v.settled();
+  out.fenster.bestand = await v.versions();
+  check.check('ist das alte Fenster zu, zieht das Update um', out.fenster.danach === 2 && only(out.fenster.bestand, 2), J(out.fenster.bestand));
+  await v.close();
+  return out;
 }

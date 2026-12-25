@@ -6,11 +6,14 @@
 //   lädt er alles neu und meldet der Seite „Update bereit“ (Systemeinstellungen → Softwareupdate).
 // · Store-Apps liegen in einem eigenen Cache, den die Seite beim Installieren einer App füllt.
 // · Ein Update kommt ganz oder gar nicht: Kern und Apps sammeln sich vollständig in `fableos-next`, zuletzt kommt die
-//   Fertigmarke dazu. Erst der nächste Seitenaufruf tauscht alles gemeinsam ein. Bricht das Laden ab, bleibt der Bestand.
+//   Fertigmarke dazu. Bricht das Laden ab, bleibt der Bestand.
+// · Der Tausch legt beim nächsten Seitenaufruf nur eine Marke um: Ab dann kommt jede Datei aus `fableos-next`. Fenster, die
+//   schon vorher offen waren, lesen weiter den alten Bestand. Ist keines mehr davon übrig, zieht das Update in die beiden
+//   festen Caches um. Reißt der Umzug ab oder fehlt ihm Platz, gilt weiter `fableos-next`, und er wird später wiederholt.
 
 const CORE = 'fableos-core-v1';
 const APPS = 'fableos-apps';
-const NEXT = 'fableos-next';   // das nächste Update, bis es vollständig ist und eingetauscht wird
+const NEXT = 'fableos-next';   // das nächste Update, vom Laden bis zum Umzug in die beiden festen Caches
 const SCOPE = self.registration.scope;
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
 const ENTRIES = ['./', 'index.html', 'os.html', '404.html', 'manifest.webmanifest',
@@ -18,7 +21,7 @@ const ENTRIES = ['./', 'index.html', 'os.html', '404.html', 'manifest.webmanifes
   'assets/js/core/forge.js', 'assets/js/core/patch.js'];
 const START = new URL('os.html', SCOPE).href;
 const READY = new URL('fertig', SCOPE).href;       // Marke in NEXT: alles da, { gone: weggefallene Adressen }
-const SWAP = new URL('tausch', SCOPE).href;        // Marke in NEXT: der Tausch hat begonnen
+const SWAP = new URL('tausch', SCOPE).href;        // Marke in NEXT: Das Update gilt, { gone, old: Kennungen der Fenster und Worker, die noch die alte Fassung nutzen }
 const OPEN = new URL('pruefung', SCOPE).href;      // Marke in CORE: Der Bestand stammt von einem früheren Worker, eine volle Suche steht aus
 const isApp = (url) => url.includes('/store/apps/');
 /** Zu welcher Store-App eine Adresse gehört: …/store/apps/<id>.js und …/store/apps/<id>/… → <id> */
@@ -46,12 +49,13 @@ function links(text, base, type, withApps = false) {
 }
 
 /**
- * Lädt alles, was von `start` aus erreichbar ist, frisch in einen Cache. → Adressen, die es nicht mehr gibt (404)
+ * Lädt alles, was von `start` aus erreichbar ist, frisch in einen Cache und lässt aus, was schon in `seen` steht.
+ * → { missing: Adressen, die es nicht gibt (404), named: Adressen, auf die eine geladene Datei verweist }
  * strict: jeder andere Fehler bricht ab. Sonst zählt der Rest trotzdem (erste Installation).
  */
-async function crawl(cache, start, strict = false) {
-  const seen = new Set();
-  const gone = [];
+async function crawl(cache, start, { strict = false, seen = new Set() } = {}) {
+  const missing = [];
+  const named = new Set();
   let queue = [...start];
   while (queue.length) {
     const batch = [...new Set(queue)].filter((u) => !seen.has(u)).slice(0, 8);
@@ -60,26 +64,37 @@ async function crawl(cache, start, strict = false) {
       seen.add(url);
       try {
         const res = await fetch(url, { cache: 'no-cache' });
-        if (res.status === 404) { gone.push(url); return; }
+        if (res.status === 404) { missing.push(url); return; }
         if (!res.ok || res.redirected && !res.url.startsWith(SCOPE)) throw new Error(`${url}: ${res.status}`);
         await cache.put(url, res.clone());
         const type = res.headers.get('content-type') || '';
-        if (/html|javascript/.test(type)) queue.push(...links(await res.text(), url, type, isApp(url)));
+        if (/html|javascript/.test(type)) for (const ref of links(await res.text(), url, type, isApp(url))) { named.add(ref); queue.push(ref); }
       } catch (err) {
         if (strict) throw err;
       }
     }));
   }
-  return gone;
+  return { missing, named };
 }
 
 const tell = async (msg) => { for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) c.postMessage(msg); };
 const keyOf = (url) => { const u = new URL(url); u.search = ''; u.hash = ''; return u.href; };
-const body = async (res) => new Uint8Array(await res.clone().arrayBuffer());
+/** Liest die Antwort ganz aus, ohne Kopie: Eine ungelesene hält gelöschte Einträge und damit deren Platz fest. */
+const body = async (res) => new Uint8Array(await res.arrayBuffer());
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-/** Der gültige Bestand: Kern oder Apps, nie das unfertige Update. */
+const urlsIn = async (name) => (await (await caches.open(name)).keys()).map((req) => req.url);
+/** Der feste Cache einer Adresse: Kern oder Apps. */
 const stockOf = (key) => caches.open(isApp(key) ? APPS : CORE);
-const stock = async (key) => (await stockOf(key)).match(key);
+/** Die umgelegte Marke { gone, old }, solange das Update aus NEXT gilt, sonst null. Legt NEXT nicht an. */
+const turned = async () => (await caches.match(SWAP, { cacheName: NEXT }))?.json() ?? null;
+/** Eine Datei aus dem gültigen Bestand. Mit `turn` aus dem Update, das noch in NEXT liegt, sonst aus den festen Caches. */
+async function stock(key, turn = null) {
+  if (turn) {
+    const hit = await caches.match(key, { cacheName: NEXT });
+    if (hit || turn.gone.includes(key)) return hit;
+  }
+  return (await stockOf(key)).match(key);
+}
 const entries = () => ENTRIES.map((u) => new URL(u, SCOPE).href);
 
 self.addEventListener('install', (e) => {
@@ -87,8 +102,8 @@ self.addEventListener('install', (e) => {
     // Löst dieser Worker einen anderen ab, bleibt dessen Bestand unberührt: Neues kommt nur über Suche und Tausch hinein.
     // Der frühere Worker kann ein Update halb eingespielt haben, deshalb folgt beim nächsten Seitenaufruf eine volle Suche.
     const core = await caches.open(CORE);
-    if (!self.registration.active || !(await core.match(START))) await crawl(core, entries());
-    else if (!LOCAL) await core.put(OPEN, new Response(''));
+    if (!self.registration.active || !(await stock(START, await turned()))) await crawl(core, entries());
+    else if (!LOCAL) await core.put(OPEN, new Response('')).catch(() => {});      // kein Platz: Dann stößt eine geänderte Datei die Suche an
     await self.skipWaiting();
   })());
 });
@@ -103,33 +118,75 @@ self.addEventListener('activate', (e) => {
 
 // ---------- Aktualität ----------
 let checking = null;
-let swapping = null;
+let turning = null;
+let due = true;                // nach jedem Seitenaufruf ein Versuch, umzuziehen
 const checked = new Map();     // Adresse → Zeitpunkt der letzten Prüfung
+const before = new Map();      // Fenster und Worker, die mit dem alten Bestand begannen: Kennung → solange ein Fenster noch entsteht, der Zeitpunkt, sonst 0
+/** Suche, Tausch und Umzug laufen nie gleichzeitig, auch nicht in zwei Workern, die sich gerade ablösen. */
+const alone = (fn, opts = {}) => navigator.locks.request('fableos-bestand', opts, fn);
+const everyone = async () => (await self.clients.matchAll({ type: 'all', includeUncontrolled: true })).map((c) => c.id);
 
 /** Das fertig geladene Update (Cache mit Marke) oder null. */
-async function prepared(mark = READY) {
+async function prepared() {
   if (!(await caches.has(NEXT))) return null;
   const next = await caches.open(NEXT);
-  return (await next.match(mark)) ? next : null;
+  return (await next.match(READY)) ? next : null;
 }
 
-/** Tauscht ein fertiges Update ein. Reißt der Tausch ab, steht die Marke noch, und der nächste Aufruf wiederholt ihn. */
-function swap() {
-  swapping ||= (async () => {
-    const next = await prepared();
-    if (!next) return;
-    await next.put(SWAP, new Response(''));
+/** Der Tausch: Ein einziger Eintrag macht das fertige Update gültig. Scheitert er, gilt der alte Bestand ganz weiter. */
+function turnOver() {
+  turning ||= alone(async (free) => {
+    const next = free && await prepared();
+    if (!next || await turned()) return;
     const { gone } = await (await next.match(READY)).json();
-    const apps = new Set((await (await caches.open(APPS)).keys()).map((req) => req.url));
-    const fresh = (await next.keys()).map((req) => req.url).filter((url) => url !== READY && url !== SWAP);
-    // Wurde eine App seit der Suche entfernt, kommt sie nicht über das Update zurück
-    const removed = new Set(fresh.filter((url) => url.endsWith(`/store/apps/${appOf(url)}.js`) && !apps.has(url)).map(appOf));
-    await Promise.all(fresh.filter((url) => !isApp(url) || !removed.has(appOf(url)))
-      .map(async (url) => (await stockOf(url)).put(url, await next.match(url))));
-    for (const url of gone) await (await stockOf(url)).delete(url);
-    await caches.delete(NEXT);
-  })().finally(() => { swapping = null; });
-  return swapping;
+    const old = [...new Set([...await everyone(), ...before.keys()])];
+    await next.put(SWAP, new Response(JSON.stringify({ gone, old })));
+  }, { ifAvailable: true })
+    .catch((err) => console.warn('Der Tausch wird beim nächsten Aufruf wiederholt.', err))
+    .finally(() => { turning = null; });
+  return turning;
+}
+
+/**
+ * Bringt das gültige Update aus NEXT in die festen Caches und löscht NEXT. Bis dahin liest niemand die festen Caches,
+ * ein Abbruch schadet also nicht. Nur unter `alone` aufrufen. → false: Ein Fenster nutzt noch die alte Fassung
+ */
+async function moveIn() {
+  const turn = await turned();
+  if (!turn) return true;
+  const here = new Set(await everyone());
+  if (turn.old.some((id) => here.has(id)) || [...before].some(([id, since]) => here.has(id) || Date.now() - since < 30000)) return false;
+  const next = await caches.open(NEXT);
+  const apps = await caches.open(APPS);
+  const fresh = (await urlsIn(NEXT)).filter((url) => url !== READY && url !== SWAP);
+  const mainOf = (url) => new URL(`assets/js/os/store/apps/${appOf(url)}.js`, SCOPE).href;
+  const mains = new Set(fresh.filter((url) => isApp(url) && url === mainOf(url)));
+  // Wurde eine App seit der Suche entfernt, kommt sie nicht über das Update zurück
+  const removed = async (url) => isApp(url) && mains.has(mainOf(url)) && !(await apps.keys(mainOf(url))).length;
+  const todo = [];
+  for (const url of fresh) {
+    if (await removed(url)) continue;
+    const old = await stock(url);
+    if (!old || !same(await body(old), await body(await next.match(url)))) todo.push(url);
+  }
+  // Erst das Alte löschen, damit der Platz auch bei vollem Speicher reicht. Hauptdateien bleiben: An ihnen hängt, was installiert ist.
+  for (const url of [...turn.gone, ...todo.filter((u) => !mains.has(u))]) await (await stockOf(url)).delete(url);
+  for (const url of [...todo.filter((u) => mains.has(u)), ...todo.filter((u) => !mains.has(u))]) {
+    if (!(await removed(url))) await (await stockOf(url)).put(url, await next.match(url));
+  }
+  await caches.delete(NEXT);
+  return true;
+}
+
+/** Fehlt eine Datei (404), die der neue Store-Katalog noch nennt? */
+async function listed(next, url) {
+  if (!isApp(url)) return false;
+  const rel = url.split('/store/apps/')[1];
+  const id = appOf(url);
+  const quoted = (text) => new RegExp(`['"]${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"]`);
+  const pattern = rel === `${id}.js` ? new RegExp(`\\bid:\\s*${quoted(id).source}`) : quoted(rel);
+  for (const req of await next.keys()) if (req.url.includes('/store/catalog') && pattern.test(await (await next.match(req)).text())) return true;
+  return false;
 }
 
 /**
@@ -137,19 +194,26 @@ function swap() {
  * → 'update-ready' (liegt zum Tausch bereit) · 'up-to-date' · 'check-failed' (abgebrochen, der Bestand bleibt)
  */
 function checkAll() {
-  checking ||= (async () => {
+  checking ||= alone(async () => {
     try {
-      await swapping;
-      if (await prepared(SWAP)) await swap();          // ein abgerissener Tausch wird erst zu Ende gebracht
-    } catch { return 'check-failed'; }
+      if (!(await moveIn())) return 'check-failed';    // NEXT gilt noch und wird gebraucht
+    } catch (err) {
+      console.warn('Das letzte Update ist noch nicht umgezogen.', err);
+      return 'check-failed';
+    }
     try {
       await caches.delete(NEXT);                       // samt Marke: Ab jetzt tauscht niemand mehr etwas Halbes ein
       const next = await caches.open(NEXT);
-      const known = (await (await caches.open(APPS)).keys()).map((req) => req.url);
-      const missing = await crawl(next, [...entries(), ...known], true);
-      if (missing.includes(START)) throw new Error('Unter der Adresse liegt kein fableOS.');
+      const seen = new Set();
+      const main = await crawl(next, [...entries(), ...await urlsIn(APPS)], { strict: true, seen });
+      // Was die neue Fassung selbst nennt, muss da sein. Sonst ist sie noch nicht vollständig veröffentlicht.
+      for (const url of main.missing) {
+        if (main.named.has(url) || entries().includes(url) || await listed(next, url)) throw new Error(`${url} fehlt auf dem Server.`);
+      }
+      // Kerndateien, die erst im Betrieb dazukamen, gehören auch zur Fassung
+      const rest = await crawl(next, (await urlsIn(CORE)).filter((url) => url !== OPEN), { strict: true, seen });
       const gone = [];
-      for (const url of missing) if (await stock(url)) gone.push(url);
+      for (const url of [...main.missing, ...rest.missing]) if (await stock(url)) gone.push(url);
       let changed = gone.length > 0;
       for (const { url } of await next.keys()) {
         if (changed) break;
@@ -161,14 +225,13 @@ function checkAll() {
         if (!(await prepared())) throw new Error('Der Zwischenspeicher wurde geleert.');
       } else await caches.delete(NEXT);
       await (await caches.open(CORE)).delete(OPEN);
-      if (!changed) return 'up-to-date';
-      return 'update-ready';
+      return changed ? 'update-ready' : 'up-to-date';
     } catch (err) {
       console.warn('Update abgebrochen, der bisherige Stand bleibt.', err);
       await caches.delete(NEXT).catch(() => {});
       return 'check-failed';
     }
-  })().finally(() => { checking = null; });
+  }).finally(() => { checking = null; });
   return checking;
 }
 
@@ -179,11 +242,11 @@ async function lookout() {
 }
 
 /** Prüft eine einzelne Datei im Hintergrund (höchstens einmal pro Minute). */
-async function revalidate(key) {
+async function revalidate(key, turn) {
   if (checking || Date.now() - (checked.get(key) || 0) < 60000) return;
   checked.set(key, Date.now());
   try {
-    const cached = await stock(key);
+    const cached = await stock(key, turn);
     const res = await fetch(key, { cache: 'no-cache' });
     if (!cached || !res.ok) return;
     const now = await body(res);
@@ -196,26 +259,49 @@ async function revalidate(key) {
   }
 }
 
+/**
+ * Welche Fassung bekommt diese Anfrage? → die Marke (Update aus NEXT) oder null (feste Caches)
+ * Wer vor dem Tausch geladen wurde, bleibt samt später gestarteten Workern bei der alten.
+ */
+async function sideOf(e) {
+  const nav = e.request.mode === 'navigate';
+  const born = e.resultingClientId;      // das neue Fenster, der neue Rahmen oder Worker hinter dieser Anfrage
+  // Ein eingebetteter Rahmen ist kein Neustart: Er darf einer laufenden App nicht die Dateien wechseln.
+  const top = nav && e.request.destination !== 'iframe';
+  if (top) { due = true; await turnOver(); }
+  if (!nav && before.has(e.clientId)) before.set(e.clientId, 0);
+  if (born) before.set(born, top ? Date.now() : 0);
+  let turn = await turned();
+  if (turn && (turn.old.includes(nav ? born : e.clientId) || !nav && before.has(e.clientId))) turn = null;
+  if (turn && born) before.delete(born);
+  if (turn && !nav && due) {
+    due = false;
+    e.waitUntil(alone(moveIn).catch((err) => console.warn('Das Update zieht später um.', err)));
+  }
+  return turn;
+}
+
 async function respond(e) {
   const key = keyOf(e.request.url);
-  // Ein eingebetteter Rahmen ist kein Neustart: Er darf einer laufenden App nicht die Dateien wechseln.
-  if (e.request.mode === 'navigate' && e.request.destination !== 'iframe' && !checking) {
-    await swap().catch((err) => console.warn('Der Tausch wird beim nächsten Aufruf wiederholt.', err));
-    if (await stock(OPEN)) e.waitUntil(lookout());
-  }
+  const nav = e.request.mode === 'navigate';
+  const turn = await sideOf(e);
+  if (nav && e.request.destination !== 'iframe' && !checking && await stock(OPEN)) e.waitUntil(lookout());
   if (LOCAL) {
     // Entwicklung: immer frisch vom Server, der Cache springt nur ohne Server ein
     try {
       const res = await fetch(e.request);
-      if (res.ok) (await stockOf(key)).put(key, res.clone());
+      if (res.ok) {
+        (await stockOf(key)).put(key, res.clone());
+        if (turn && await caches.has(NEXT)) (await caches.open(NEXT)).put(key, res.clone());
+      }
       return res;
     } catch {
-      return (await stock(key)) || Response.error();
+      return (await stock(key, turn)) || Response.error();
     }
   }
-  const hit = await stock(key);
+  const hit = await stock(key, turn);
   if (hit) {
-    e.waitUntil(revalidate(key));
+    e.waitUntil(revalidate(key, turn));
     return hit;
   }
   try {
@@ -223,7 +309,7 @@ async function respond(e) {
     if (res.ok && res.type === 'basic') (await stockOf(key)).put(key, res.clone());
     return res;
   } catch {
-    if (e.request.mode === 'navigate') return (await stock(START)) || Response.error();
+    if (nav) return (await stock(START, turn)) || Response.error();
     return Response.error();
   }
 }
