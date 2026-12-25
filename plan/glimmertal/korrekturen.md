@@ -274,7 +274,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Eine neue Browserprüfung mit nachgestelltem `navigator.storage` und iPad-Kennung zeigt: Anlegen fragt einmal, bei Nein steht der Hinweis da, bei Ja und in der installierten App nicht, „Später“ wirkt sieben Tage. `browser/1i-start.mjs:60` sucht „Noch keine Welt“ und bleibt grün. Dazu ein Durchgang auf einem echten iPad: Tab, Datei, Home-Bildschirm, Welt laden, spielen. **Noch nicht belegt** ist, ob der Dateidownload auch in der installierten App klappt. Wenn nicht, dort `navigator.share` mit der Datei nutzen.
   - **Umfang:** mittel · **Braucht:** S6 (fragt nach dem Laden der Datei, wer man ist)
 
-- [ ] <a id="s7"></a>**S7 · Ein Update kommt ganz oder gar nicht, und erst beim Neustart**
+- [x] <a id="s7"></a>**S7 · Ein Update kommt ganz oder gar nicht, und erst beim Neustart** · 25.12.2026 · ed476300 (Geräteprobe offen)
   - **Behebt:** [SPEI-08](berichte/review/2026-12-22/speicher/BERICHT.md#spei-08--bricht-das-netz-beim-update-ab-bleibt-eine-gemischte-fassung-liegen-und-glimmertal-startet-nicht) (mittel)
   - **Lösung:** Der Service Worker lädt Kern und Apps erst vollständig in `fableos-next` und tauscht sie beim nächsten Seitenaufruf gemeinsam.
     - **Sammeln:** `checkAll` holt nach dem Kern jede Datei aus `fableos-apps` frisch und folgt dabei ihren Importen innerhalb von `store/apps/`. So kommen neue Module einer neuen Fassung mit. `links()` bekommt dafür einen Schalter, der App-Adressen zulässt.
@@ -350,7 +350,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Jeder der drei Fälle zeigt seinen Text, und nach „Erst als Datei sichern“ ist die Welt noch da. Beleg: Teil 3 in `browser/1i-start.mjs`. Teil 11 in `1i-abnahme.mjs` sucht nur „löschen?“ und bleibt grün.
   - **Umfang:** klein · **Braucht:** S3 (sonst stimmt „auf beiden“ nicht immer)
 
-- [ ] <a id="s13"></a>**S13 · „Entfernen“ im App Store sagt, dass eure Welten liegen bleiben**
+- [x] <a id="s13"></a>**S13 · „Entfernen“ im App Store sagt, dass eure Welten liegen bleiben** · 25.12.2026 · f855cc00
   - **Behebt:** [SPEI-13](berichte/review/2026-12-22/speicher/BERICHT.md#spei-13--entfernen-im-app-store-verspricht-das-löschen-der-daten-die-welten-bleiben-aber-liegen) (niedrig)
   - **Lösung:** Die Welten bleiben absichtlich. Ein Tipp auf „Entfernen“ darf keine gemeinsame Welt kosten, und nach dem erneuten Laden ist alles wieder da. Falsch ist nur der Text.
     - Der Store-Katalog bekommt das wahlfreie Feld `keeps`, `removeApp` zeigt es statt des Standardsatzes. Für Glimmertal: „Die App wird entfernt, eure Welten und Baumeister-Entwürfe bleiben auf diesem Gerät. Lädst du Glimmertal wieder, sind sie noch da. Willst du sie loswerden, lösche sie vorher im Startmenü des Spiels.“
@@ -373,7 +373,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Im Browser: Esc öffnet, Esc schließt. Bei offenem Menü ändern W, Q, E und 3 nichts an Position, Platz und Tafeln. W halten, Esc drücken: Die Figur steht. Die Leertaste auf „Weiter“ schließt. Dasselbe im Vollbild mit Tastatursperre. `vollbild.mjs` bleibt grün.
   - **Umfang:** klein · **Braucht:** B20
 
-- [ ] <a id="b3"></a>**B3 · Nach dem Drehen passt sich das Fenster an, alle Flächen bleiben erreichbar**
+- [x] <a id="b3"></a>**B3 · Nach dem Drehen passt sich das Fenster an, alle Flächen bleiben erreichbar** · 25.12.2026 · 84df3458 (Geräteprobe offen)
   - **Behebt:** [BED-01](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-01--nach-dem-drehen-des-ipads-liegen-abbauen-setzen-springen-und-menü-außerhalb-des-bildes) (hoch)
   - **Lösung:** `onViewport()` in `wm.js` begrenzt auch die Größe normaler Fenster. Ein Fenster merkt sich in `w.wish` die Größe, bevor es verkleinert wurde. Neue Breite: `min((w.wish ?? w.rect).w, A.w - 16)`, Höhe ebenso mit `A.h - 16`. Danach wird die Lage so geklemmt, dass das Fenster ganz in `area()` liegt, falls die Größe geändert wurde. Beim Zurückdrehen kommt die alte Größe wieder, `wish` wird dann geleert. Zieht jemand das Fenster selbst größer oder kleiner (`handle`), rastet es ein oder vergrößert es, entfällt `wish` ebenfalls. Ist die Fläche unter 720 breit oder unter 500 hoch, gilt die Regel aus `open()`: Das Fenster wird vergrößert (`snapped = 'max'`, `restoreRect` = bisherige Lage, `autoMax = true`). Wird die Fläche wieder größer und steht `autoMax`, kehrt es zurück. Dieselbe Höhengrenze kommt in `open()` neben `innerWidth < 720`.
   - **Dateien:** `assets/js/os/wm.js:312`, `:440`, `:525`
@@ -393,7 +393,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Die Messung aus dem Review (`bedienung/skripte/`) mit laufender und bauender Partnerin bei 40, 80, 150 und 250 ms 20 von 20 Klicks zählt, auch im Inventar. Das Namensfeld für Markierungen ist nach drei Sekunden noch dasselbe Element. Eine neue Prüfung für `patch` deckt Einfügen davor, Entfernen, Umordnen und Eingabefelder ab. `1u`, `2u`, `3ui`, `4u`, `7m` und `7u-editor` bleiben grün.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="b6"></a>**B6 · „Testwelt“ und Fensterschließen verlieren keinen Entwurf mehr**
+- [x] <a id="b6"></a>**B6 · „Testwelt“ und Fensterschließen verlieren keinen Entwurf mehr** · 25.12.2026 · 63b7399a
   - **Behebt:** [BED-05](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-05--testwelt-im-baumeister-wirft-ungesicherte-änderungen-ohne-warnung-weg) (hoch)
   - **Lösung:** `testWorld()` prüft wie `back()` auf `draft.dirty || saving` und öffnet dieselbe Frage. `showAsk(ziel)` merkt sich, wohin es danach geht, und setzt die Texte: bei der Testwelt „Der Entwurf hat Änderungen, die noch nicht gesichert sind. In der Testwelt sind sie zu sehen, im Baumeister gehen sie sonst verloren.“ mit den Knöpfen „Weiterbauen“, „Ohne Sichern testen“ und „Sichern und testen“. Schlägt das Sichern fehl, bleibt der Baumeister offen, die Fehlermeldung steht schon da. Beim Schließen des Fensters kann niemand gefragt werden. `dispose()` sichert dort einen geänderten Entwurf still. Das ist die sichere Seite: Wer verwerfen will, nutzt „Zurück“ und „Verwerfen“. Damit das bei „Verwerfen“ nicht auch greift, übergibt dieser Weg `dispose({ keep: false })`.
   - **Dateien:** `builder/editor.js:224-240`, `:636-660`, `session.js:495-505`
@@ -414,7 +414,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Neue Unit-Prüfung mit Ersatzkontext: Nach `'suspended'` und nach `'interrupted'` ruft Eingabe oder Rückkehr `resume()` auf, ein abgelehntes `resume()` wirft nicht und wird später wiederholt, unsichtbar führt zu `suspend()`, vor der ersten Eingabe entsteht kein Kontext. `2t.test.mjs` und `7t.test.mjs` bleiben grün. Stumme Browserprüfung: `ctx.suspend()` von außen, ein Tastendruck, danach ist der Zustand `running`. Geräteprobe auf iPad und Handy: Anruf annehmen und beenden, Bildschirm sperren und entsperren, jeweils danach Ton, und das Gespräch bleibt durchgehend hörbar.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="p3"></a>**P3 · Der Plan-Stand nennt die Prüfhilfen und die aktuelle Fassung**
+- [x] <a id="p3"></a>**P3 · Der Plan-Stand nennt die Prüfhilfen und die aktuelle Fassung** · 25.12.2026 · ee546914
   - **Behebt:** [GES-15](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-15--der-plan-stand-nennt-die-prüfhilfen-nicht) (niedrig)
   - **Lösung:** Nur Text. Gesucht wird nach dem alten Wortlaut, nicht nach der Zeile.
     - [ ] `plan/glimmertal.md:41`, nach „mit zwei Rollenwechseln, zwei Unterbrechungen und einem Start ohne Server.“ einfügen: „Der Lauf nutzt Prüfhilfen: Die Uhr wurde vorgestellt, zwei Stoff, Dünger und eine Glimmerbeere samt Saat wurden in die Weltdatei geschrieben, alle Wächter wurden friedlich gelöst, und die Blickrichtung setzte ein Prüfhaken statt Maus oder Finger.“
