@@ -155,6 +155,7 @@ export function createSession({ win, root, args = {} }) {
   let net = null;                // { id, role, store, peer, sync, play, head, choice, saved, trouble, healing, hold }
   let attempts = 0;
   let editor = null;             // offener Baumeister
+  let closeGameMenu = null;      // schließt das offene Spielmenü
   let db = null;                 // Promise der Datenbank dieses Fensters
   let lib = null;                // Promise der Weltbibliothek dieses Fensters
   let settling = Promise.resolve();      // letzter Schnappschuss beim Verlassen einer Welt
@@ -169,6 +170,8 @@ export function createSession({ win, root, args = {} }) {
   const features = { open: true, join: true, build: true };
 
   const alive = (t) => state !== 'closed' && t === token;
+  /** Beide spielen, auch während gemeinsam gesichert wird. */
+  const inPlay = () => state === 'playing' || state === 'saving';
 
   // Vollbild der App-Fläche. Der Browser kann es jederzeit selbst beenden: offene Knöpfe ziehen ihre Beschriftung nach.
   const screen = createFullscreen({
@@ -188,6 +191,8 @@ export function createSession({ win, root, args = {} }) {
       console.warn(`[glimmer] Wechsel ${state} → ${next} ist nicht vorgesehen`);
       return false;
     }
+    // Das Spielmenü gehört zur Partie: Es bleibt beim gemeinsamen Sichern offen und geht bei jedem anderen Wechsel zu
+    if (!(inPlay() && (next === 'playing' || next === 'saving'))) closeGameMenu?.();
     const prev = leave;
     leave = null;
     try { prev?.(); } catch (err) { console.error('[glimmer] Aufräumen', err); }
@@ -691,9 +696,9 @@ export function createSession({ win, root, args = {} }) {
         root: stage, role: n.role, actorId, checkpoint,
         send: (channel, message) => (n === net && n.peer ? n.peer.send(channel, message) : false),
         onGap: () => { if (n === net && n.play && (state === 'playing' || held())) pause('gap'); },
-        onMenu: () => { if (n === net && state === 'playing') gameMenu(); },
+        onMenu: () => { if (n === net && inPlay()) gameMenu(); },
         blocked: () => !!closeGameMenu,
-        onScene: () => { if (n === net) closeGameMenu?.(); },       // eine Szene beginnt für beide: das Menü geht zu wie jede Tafel
+        onScene: () => { if (n === net) closeGameMenu?.(); },       // eine Szene oder der Abspann beginnt: das Menü geht zu wie jede Tafel
         onDelta: (delta) => journal(n, delta),
       });
     } else n.play.resync();
@@ -837,11 +842,10 @@ export function createSession({ win, root, args = {} }) {
     net.play.notify(sent ? 'Sicherung angefragt …' : 'Gerade lässt sich nicht sichern.');
   }
 
-  let closeGameMenu = null;      // schließt das offene Spielmenü
   /**
    * Esc in der Partie: kleines Menü über der weiterlaufenden Welt. focus: Kennung des Knopfs, der den Fokus erhält.
    * Ist es schon offen, schließt der Aufruf es. Solange es offen ist, ruht die Bedienung der Partie (blocked).
-   * Beginnt eine Szene, geht es zu (onScene). Über einer laufenden Szene geöffnet, behält es Tasten und Fokus, bis es zugeht.
+   * Beginnt eine Szene oder der Abspann, geht es zu (onScene). Über einer laufenden Szene geöffnet, behält es Tasten und Fokus, bis es zugeht.
    */
   function gameMenu(focus = null) {
     if (closeGameMenu) { closeGameMenu(); return; }
@@ -852,7 +856,6 @@ export function createSession({ win, root, args = {} }) {
     const closeMenu = () => {
       const held = document.activeElement === document.body || over.contains(document.activeElement);
       off?.();
-      if (leave === closeMenu) leave = null;
       if (closeGameMenu === closeMenu) closeGameMenu = null;
       if (!held) return;
       // Was vorher den Fokus hatte, kann inzwischen verborgen sein: dann die laufende Szene (steht eine Entscheidung da, die erste Antwort), sonst die Spielfläche
@@ -894,7 +897,7 @@ export function createSession({ win, root, args = {} }) {
     });
     net.play?.calm();
     if (focus) over.querySelector(`.glim-panel button[data-act="${focus}"]`)?.focus({ preventScroll: true });
-    leave = closeGameMenu = closeMenu;
+    closeGameMenu = closeMenu;
   }
 
   // Die Gastgeberin überführt regelmäßig Uhr und Figuren in eine Revision: so gehen bei einem Absturz höchstens Sekunden verloren.
