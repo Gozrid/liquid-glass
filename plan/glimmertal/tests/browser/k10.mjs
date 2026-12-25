@@ -9,7 +9,10 @@ import path from 'node:path';
 import { BASE, WHERE, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, newWorld, stateIs, until, way } from './1i-licht-mess.mjs';
 import { playedWorld, sceneWorld } from '../szenen/welt.mjs';
+import * as H from './szene-hilfen.mjs';
 
+const { tickAt } = await import(mod('glimmer/sim/clock.js'));
+const { SCENES, allScenes } = await import(mod('glimmer/scene/list.js'));
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
 let TEACH, TEACH_END;                    // aus der Seite gelesen, ui/controls.js braucht einen Browser
 await assertServer();
@@ -186,7 +189,178 @@ await part('b4', { world: playedWorld('altwald', 'bruecke') }, async (A, B) => {
   t.check('B4 · Gaben am Tablet: „Freigeschaltet · Fläche „Faden““', (await textOf(B, '[data-ability="thread"] b')).toLowerCase() === 'freigeschaltet · fläche „faden“', await textOf(B, '[data-ability="thread"] b'));
 });
 
-//TEILE
+// ---------- B17 ----------
+await part('b17', { world: playedWorld('altwald', 'bruecke') }, async (A, B) => {
+  const bad = [];
+  const scan = async (name) => {
+    const text = await q(B, '.glim', (e) => [...e.querySelectorAll('*')].flatMap((n) => {
+      const style = getComputedStyle(n);
+      if (!n.getClientRects().length || style.visibility === 'hidden') return [];
+      return [...n.childNodes].filter((c) => c.nodeType === 3 && c.data.trim()).map((c) => c.data.trim());
+    }));
+    for (const s of text) if (/\bEsc\b|\([A-Z]\)|\bTaste|[Ll]inksklick|[Rr]echtsklick/.test(s)) bad.push(`${name}: ${s}`);
+    t.note(`${name}: ${text.length} Texte`);
+  };
+  await scan('Spielbild');
+  for (const [name, open, close] of [
+    ['Inventar', () => face(B, 'inventory'), '.glim-inv [data-act="done"]'],
+    ['Gestenrad', () => face(B, 'gesture'), '[data-view="gestures"] [data-act="close"]'],
+    ['Herstellen', async () => { await face(B, 'inventory'); await clickOn(B, '.glim-inv [data-act="craft"]'); }, '[data-view="craft"] [data-act="done"]'],
+    ['Spielmenü', () => face(B, 'menu'), '.glim-over [data-act="resume"]'],
+    ['Figur gestalten', async () => { await face(B, 'menu'); await clickOn(B, '.glim-over [data-act="avatar"]'); }, '.glim-av [data-act="cancel"]'],
+    ['Steuerung', async () => { await face(B, 'menu'); await clickOn(B, '.glim-over [data-act="controls"]'); }, '[data-view="controls"] [data-act="done"]'],
+    ['Tagebuch', () => clickOn(B, '.glim-hud-journal'), null],
+  ]) { await open(); await sleep(400); await scan(name); if (close) { await clickOn(B, close); await sleep(200); } }
+  t.check('B17 · mit Touch nennt kein sichtbarer Text eine Taste', bad.length === 0, bad.join(' | '));
+});
+
+// ---------- B9 ----------
+const kitchen = playedWorld(null, null, { day: 1, hour: 10 });
+for (const id of Object.keys(kitchen.actors)) { const inv = kitchen.records.inventory[id]; inv.items = { ...inv.items, 'item.crop.wheat': 4, 'block.dirt': 9 }; }
+await part('b9', { world: kitchen }, async (A, B) => {
+  const board = '[data-view="craft"][data-open="true"]';
+  const open = (p) => p.page.locator(`${WIN} ${board}`).count().then((n) => n > 0);
+  let tries = 0;
+  for (const [pitch, yaw] of [[1.3, 0], [0.2, 0], [0.2, 1.6], [-0.3, 3.1], [-1, 0], [-0.8, 1.6]]) {
+    await dbg(A, (d, [a, b]) => d.look(b, a), [pitch, yaw]); await sleep(150);
+    if (await dbg(A, (d) => { const u = d.use(); return !u || !!u.none; })) { tries++; await key(A, 'KeyQ'); if (await open(A)) break; }
+  }
+  t.check('B9 · Q ohne Ziel öffnet nichts', tries > 0 && !(await open(A)), `${tries} Blicke ohne Ziel`);
+  await key(A, 'KeyC');
+  t.check('B9 · C öffnet „Von Hand herstellen“', await open(A));
+  const make = async (p, recipe, item) => {
+    const before = await dbg(p, (d, id) => d.items()[id] ?? 0, item);
+    await clickOn(p, `${board} [data-recipe="${recipe}"]`); await clickOn(p, `${board} [data-act="make"]`);
+    return until(p, (d, [id, n]) => (d.items()[id] ?? 0) > n, [item, before], 5000);
+  };
+  t.check('B9 · Futter lässt sich herstellen', await make(A, 'recipe.feed.wheat', 'item.feed'));
+  t.check('B9 · Dünger lässt sich herstellen', await make(A, 'recipe.fertilizer', 'item.fertilizer'));
+  await key(A, 'KeyC');
+  t.check('B9 · ein zweites C schließt die Tafel', !(await open(A)));
+  await face(B, 'inventory'); await clickOn(B, '.glim-inv [data-act="craft"]');
+  t.check('B9 · am Tablet öffnet sie der Knopf im Inventar', await until(B, (d) => d.panel()?.kind === 'craft'));
+  await shot(B, 'b9-tablet');
+});
+
+// ---------- B12 ----------
+await part('b12', {}, async (A, B) => {
+  const photos = (p) => p.page.evaluate(async () => { const { vfs, HOME } = await import('/assets/js/os/vfs.js'); return (vfs.list(`${HOME}/Bilder/Glimmertal`) ?? []).map((f) => ({ name: f.name, data: vfs.read(`${HOME}/Bilder/Glimmertal/${f.name}`) })); });
+  await face(B, 'menu');
+  await shot(B, 'b12-menue-tablet');
+  await clickOn(B, '.glim-over [data-act="photo"]');
+  await sleep(1500);
+  const list = await photos(B);
+  t.check('B12 · Tablet: Menü, „Foto aufnehmen“ legt ein Bild unter ~/Bilder/Glimmertal/ ab', list.length === 1 && /^data:image\/png/.test(list[0].data), list.map((f) => f.name).join());
+  if (list[0]) fs.writeFileSync(path.join(run.dir, 'b12-foto.png'), Buffer.from(list[0].data.split(',')[1], 'base64'));
+  t.check('B12 · die Meldung nennt den Ort', /App Fotos unter „Glimmertal“/.test(await textOf(B, '.glim-hud-status')), await textOf(B, '.glim-hud-status'));
+  await key(A, 'KeyP'); await sleep(1200);
+  t.check('B12 · P arbeitet wie bisher', (await photos(A)).length === 1);
+});
+
+// ---------- B10 ----------
+const editor = (p, ms = 7000) => until(p, (d) => d.views().avatar, null, ms);
+await part('b10', { hints: true }, async (A, B) => {
+  t.check('B10 · neue Welt: beide sehen den Figuren-Editor', await editor(A) && await editor(B));
+  await sleep(300);
+  t.check('B10 · mit eigenem Text, „Später“ und dem Fokus im Namensfeld', /So sieht dich die andere\. Du kannst das später im Menü unter „Figur gestalten“ ändern\./.test(await textOf(A, '.glim-av'))
+    && await textOf(A, '.glim-av [data-act="cancel"]') === 'Später' && await q(A, '.glim-av [data-field="name"]', (e) => document.activeElement === e));
+  t.check('B10 · die Hinweise warten so lange', await teach(A) === null);
+  await shot(A, 'b10-computer'); await shot(B, 'b10-tablet');
+  await clickOn(A, '.glim-av [data-act="cancel"]');
+  await B.page.locator(`${WIN} .glim-av [data-field="name"]`).fill('Mira');
+  await clickOn(B, '.glim-av [data-act="save"]');
+  t.check('B10 · danach beginnen die Hinweise', (await hintIs(A, 'laufen'))?.id === 'laufen' && (await hintIs(B, 'laufen'))?.id === 'laufen');
+  t.check('B10 · der Name kommt bei der anderen an', await until(A, (d) => d.records().look[d.otherId]?.name === 'Mira'));
+  const worldId = await dbg(A, (d) => d.sim.readState().worldId);
+  await reload(A, B, worldId);
+  t.check('B10 · nach „Später“ oder „Speichern“ und dem Neuladen kommt er nicht wieder', !(await editor(A, 5000)) && !(await editor(B, 500)));
+});
+await part('b10', { hints: true, world: playedWorld('prolog', 'bruchlandung') }, async (A, B) => {
+  t.check('B10 · eine Welt mit gewähltem Namen öffnet ihn nie', !(await editor(A, 5000)) && !(await editor(B, 500)));
+});
+await part('b10', { hints: true, scenes: true, world: sceneWorld(SCENES.find((s) => s.id === 'prolog.absturz'), { scenes: allScenes(), names: {} }) }, async (A, B) => {
+  const seen = await H.plays(A, 'prolog.absturz');
+  t.check('B10 · die Ankunftsszene kommt zuerst, ohne Editor und Hinweis darüber', !!seen && !(await dbg(A, (d) => d.views().avatar)) && await teach(A) === null);
+  for (let i = 0; i < 20 && (await H.film(A))?.live; i++) { await H.skip(A).catch(() => {}); await H.skip(B).catch(() => {}); await sleep(400); }
+  await H.over(A); await H.over(B);
+  t.check('B10 · nach der Szene öffnet er sich bei beiden', await editor(A) && await editor(B));
+});
+
+// ---------- B7 ----------
+const night = playedWorld(null, null, { day: 1, hour: 19 });
+const beds = [[-5, 20, -11], [-5, 20, -9]];
+Object.keys(night.actors).sort((a, b) => night.actors[a].slot - night.actors[b].slot).forEach((id, i) => { night.actors[id].pos = [beds[i][0] + 1.8, 20, beds[i][2] + 0.5]; });
+const card = (p) => shown(p, '[data-glim-summary]');
+const asleep = async (p, i) => { await dbg(p, (d, pos) => d.request('rest.start', { pos }), beds[i]); return until(p, (d) => d.records().rest[d.actorId]); };
+await part('b7', { world: night }, async (A, B) => {
+  // Karte bei offenem Spielmenü
+  if (!await asleep(A, 0)) t.note(J(await dbg(A, (d) => ({ pos: d.me().pos, last: d.lastResult() }))));
+  await sleep(500); await key(A, 'Escape');
+  await sleep(500);
+  await asleep(B, 1);
+  await until(B, (d) => d.day() === 2, null, 10000);
+  await B.page.locator(`${WIN} [data-glim-summary]`).waitFor({ timeout: 8000 });
+  await sleep(700);
+  const menu = () => A.page.locator(`${WIN} .glim-over .glim-panel`).count();
+  t.check('B7 · bei offenem Spielmenü wartet die Morgenkarte', await menu() === 1 && !(await card(A)));
+  await A.page.evaluate((w) => document.querySelector(`${w} .glim-over [data-act="resume"]`).focus(), WIN);
+  await key(A, 'ArrowDown');
+  t.check('B7 · das Menü behält die Tasten', await A.page.evaluate(() => document.activeElement?.dataset.act) === 'save');
+  await key(A, 'Escape');
+  await A.page.locator(`${WIN} [data-glim-summary]`).waitFor({ timeout: 4000 }).catch(() => {});
+  t.check('B7 · danach erscheint sie', await card(A) && await menu() === 0);
+  await clickOn(A, '[data-glim-summary] [data-act="close"]');
+  t.check('B7 · „Los geht’s“ schließt sofort, der Fokus liegt auf der Spielfläche', !(await card(A)) && await q(A, '.glim-play', (e) => e.contains(document.activeElement)));
+  await B.page.locator(`${WIN} [data-glim-summary]`).waitFor({ state: 'hidden', timeout: 15000 });
+
+  // Zweite Nacht: gefangene Maus, gehaltenes W
+  await dbg(A, (d, tick) => d.setClock(tick), tickAt(2, 19));
+  await until(B, (d) => d.time().hour >= 19, null, 6000);
+  await sleep(300);
+  await asleep(B, 1);
+  await dbg(A, (d) => d.look(0, -0.6));
+  await A.page.mouse.click(640, 400); await sleep(400);
+  const locked = await A.page.evaluate(() => !!document.pointerLockElement);
+  t.note(`Zeiger vorher gefangen: ${locked}`);
+  // W geht in dem Bild herunter, in dem die Karte kommt, und bleibt gehalten
+  await A.page.evaluate((w) => {
+    const send = (repeat) => (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', key: 'w', bubbles: true, cancelable: true, repeat }));
+    const id = setInterval(() => { if (!document.querySelector(`${w} [data-glim-summary]`)) return; clearInterval(id); send(false); window.__hold = setInterval(() => send(true), 40); }, 4);
+  }, WIN);
+  await asleep(A, 0);
+  await A.page.locator(`${WIN} [data-glim-summary]`).waitFor({ timeout: 10000 });
+  const before = await dbg(A, (d) => ({ last: d.lastResult()?.actionId, edits: JSON.stringify(d.sim.readState().blockEdits).length }));
+  await sleep(2000);
+  t.check('B7 · mit gehaltenem W steht die Karte nach zwei Sekunden noch', await card(A));
+  t.check('B7 · der Zeiger ist frei', await A.page.evaluate(() => !document.pointerLockElement));
+  await shot(A, 'b7-karte');
+  await A.page.evaluate(() => clearInterval(window.__hold));
+  await A.page.mouse.click(640, 400);
+  await sleep(500);
+  const after = await dbg(A, (d) => ({ last: d.lastResult()?.actionId, edits: JSON.stringify(d.sim.readState().blockEdits).length }));
+  t.check('B7 · ein Klick auf die Karte schließt sie und ändert keinen Block', !(await card(A)) && J(before) === J(after), J([before, after]));
+});
+if (on('b7')) {
+  let pair = [];
+  try {
+    pair = [await H.profile(browser, 'A', 'computer'), await H.profile(browser, 'B', 'computer')];
+    const [A, B] = pair;
+    await H.play(A, B, sceneWorld(SCENES.find((s) => s.id === 'finale.tal'), { scenes: allScenes() }));
+    const open = '[data-view="credits"][data-open="true"]';
+    await H.plays(A, 'finale.tal');
+    for (let i = 0; i < 60 && !(await A.page.locator(`${WIN} ${open}`).count()); i++) { await Promise.all(pair.map((p) => H.skip(p).catch(() => {}))); await sleep(300); }
+    await sleep(1200);
+    t.check('B7 · der Abspann öffnet sich nach der Szene, der Zeiger ist frei', await shown(A, open) && await A.page.evaluate(() => !document.pointerLockElement));
+    const page = await q(A, open, (e) => e.dataset.page);
+    await clickOn(A, `${open} [data-act="next"]`);
+    t.check('B7 · er ist mit der Maus bedienbar', await q(A, open, (e) => e.dataset.page) !== page);
+    await clickOn(A, `${open} [data-act="skip"]`);
+    await sleep(300);
+    t.check('B7 · nach dem Abspann liegt der Fokus auf der Spielfläche', await q(A, '.glim-play', (e) => e.contains(document.activeElement)), await A.page.evaluate(() => document.activeElement?.tagName));
+  } catch (err) { t.check('b7: Abspann ohne Abbruch', false, err.stack); if (pair[0]) await shot(pair[0], 'abbruch-abspann'); }
+  for (const p of pair) { logs.push(...p.logs); await p.close(); }
+}
+
 // ---------- Ende ----------
 const failed = t.done(logs);
 fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `Adresse ${BASE} · ${WHERE} · Node ${process.version} · Chromium ${browser.version()} · ${new Date().toISOString()}\n\n${t.lines.join('\n')}\n`);

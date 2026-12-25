@@ -4,7 +4,7 @@
 // mountHud(root, { blocks, onSlot?, onWake?, onJournal?, onFreeform?, items? }) → { setSlots(slots, active), setTarget(ziel | null), setStatus(text), setPending(boolean),
 //                                          setClock(uhr | null), setMode({ suggest }), setSave(state), setStep(view | null),
 //                                          setEnergy(e | null), setCoins(n | null), setDate(d | null), setHint(hint | null),
-//                                          showSummary(morgen | null) → close, summaryOpen() → boolean, setRest(ruhe | null), dispose }
+//                                          showSummary(morgen | null) → close, summaryOpen() → boolean, closeSummary(), setRest(ruhe | null), dispose }
 //   blocks  = Blocktabelle { list, index } (8.2); Farbfelder aus blocks.list[n].color
 //   slots   = [{ blockId, count } | null …] höchstens 9, active = Platz 0…8; count: null = unbegrenzt (Baumeister), ohne Zahl.
 //             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0.
@@ -40,7 +40,8 @@
 //   showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note? })   Morgenkarte: Tag und Datum, Wetter, was
 //                               verkauft wurde und der Erlös, Energie (Zahl oder { value, max }) mit Hinweis. note: Kennung aus
 //                               SUMMARY_NOTES ('late' · 'awake' · 'exhausted') oder eigener Satz. Schließt sich nach SUMMARY_TIME ms
-//                               selbst oder auf Klick, Tipp oder Taste (die Taste wird verbraucht) · [data-glim-ui][data-view="summary"]
+//                               selbst oder auf Klick, Tipp oder neu gedrückte Taste (die Taste wird verbraucht, eine gehaltene zählt nicht). In den ersten
+//                               SUMMARY_GUARD ms schließt nur der Knopf. Danach liegt der Fokus auf der Spielfläche · [data-glim-ui][data-view="summary"]
 //                               [data-glim-summary] data-day, data-earned, data-energy, data-weather, data-note. → close()
 //   setRest({ self, other })    self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
@@ -270,6 +271,8 @@ export const SUMMARY_NOTES = Object.freeze({
 export const noteText = (note) => (typeof note !== 'string' ? '' : SUMMARY_NOTES[note] || note);
 /** So lange bleibt die Morgenkarte ohne Eingabe stehen (ms). */
 export const SUMMARY_TIME = 12000;
+/** So lange schließt nur der Knopf die Morgenkarte (ms): Ein gerade gedrücktes W wischt sie nicht weg. */
+export const SUMMARY_GUARD = 600;
 
 // ---------- Dinge im Inventar (rein) ----------
 /** Block der Tabelle (außer Luft) oder Gegenstand → { id, name, color, kind: 'block' | 'item', type, sell?, buy?, energy? } oder null.
@@ -1186,8 +1189,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     s.release?.();
     clearTimeout(s.timer);
     timers.delete(s.timer);
-    if (s.el.contains(document.activeElement)) document.activeElement.blur();
+    const held = s.el.contains(document.activeElement);
     s.el.remove();
+    if (held) root.querySelector('canvas')?.focus?.({ preventScroll: true });
   }
   function openSummary(m) {
     closeSummary();
@@ -1216,11 +1220,13 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       done);
     const box = h('div.glim-sum', { dataset: { glimUi: '', view: 'summary', glimSummary: '', open: 'true', day: Number.isFinite(m.day) ? String(m.day) : '',
       earned: String(earned), energy: en ? String(en.value) : '', weather: wx, note: typeof m.note === 'string' ? m.note : '' } }, card);
-    box.addEventListener('click', (e) => { e.preventDefault(); closeSummary(); });      // Klick oder Tipp irgendwo schließt
+    const openedAt = performance.now();
+    const early = () => performance.now() - openedAt < SUMMARY_GUARD;
+    box.addEventListener('click', (e) => { e.preventDefault(); if (!early() || done.contains(e.target)) closeSummary(); });      // Klick oder Tipp irgendwo schließt
     el.append(box);
     const s = { el: box, release: null, timer: 0 };
     summary = s;
-    s.release = panelKeys(box, () => { closeSummary(); return true; });   // jede Taste schließt und wird verbraucht
+    s.release = panelKeys(box, (e) => { if (!e.repeat && !early()) closeSummary(); return true; });   // jede Taste wird verbraucht, eine neu gedrückte schließt
     s.timer = later(() => { if (summary === s) closeSummary(); }, SUMMARY_TIME);
     return closeSummary;
   }
@@ -1455,6 +1461,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       return openSummary(m);
     },
     summaryOpen: () => !!summary,
+    closeSummary,
     // 7K · Mut und Fallen
     setCourage(c) {
       if (gone) return;

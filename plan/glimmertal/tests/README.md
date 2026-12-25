@@ -117,6 +117,14 @@ python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k04-p
 
 Beide drücken Knöpfe, während die Tafel neu zeichnet. Die Gegenprobe ersetzt `ui/patch.js` durch einen Neubau wie vor der Korrektur und muss Klicks verlieren. „szene“ öffnet das Menü vor und während einer Szene, auf beiden Seiten, im Fenster und im Vollbild. „sichern“ lässt die andere sichern, während das Menü offen ist, danach folgen Pause, Verbindungsende und Verlassen. „abspann“ beginnt den Abspann über dem offenen Menü.
 
+## Bedienung lernen (Korrekturen B17, B9, B12, B4, B10, B7)
+
+```sh
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k10.mjs [b17] [b9] [b12] [b4] [b10] [b7]   # Computer und Tablet, rund zehn Minuten
+```
+
+Spielt die sechs Hinweise mit Tastatur und mit Touch durch, lädt neu, öffnet die Seite „Steuerung“ und liest den Schritt im Altwald. Dazu der Figuren-Editor beim ersten Betreten, auch nach der Ankunftsszene, die Morgenkarte mit gehaltenem W und bei offenem Menü und der Abspann nach einer Szene. Alle anderen Tore setzen `glimmer.hilfe` auf `off` (`lib.mjs`). Wer Hinweise und Editor sehen will, öffnet den Kontext mit `hints: true`.
+
 ## Ton nach Unterbrechungen (D1)
 
 ```sh

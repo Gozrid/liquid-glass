@@ -144,7 +144,7 @@ const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
 const AUDIO_DEFAULT = Object.freeze({ sound: 0.8, music: 0.5, voice: 0.8 });
 const SCENES_KEY = 'glimmer.scenes';    // 'aus' bei der Gastgeberin: Szenen beginnen nicht von selbst (Prüfungen des übrigen Spiels)
-const FIGURE_KEY = `glimmer.figur.`;    // + worldId: Dieses Gerät hat die Frage nach der eigenen Figur beantwortet (B10)
+const FIGURE_KEY = 'glimmer.figur.';    // + worldId: Dieses Gerät hat die Frage nach der eigenen Figur beantwortet (B10)
 const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf die erste Auskunft über Szenen wartet
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
@@ -282,7 +282,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let shadowProps = null;
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
   let stopAsked = false;          // rest.stop ist unterwegs
-  let cardShown = null, cardAfter = null;   // zuletzt gezeigte Morgenkarte · Karte, die auf das Ende einer Szene wartet
+  let cardShown = null, cardAfter = null;   // zuletzt gezeigte Morgenkarte · Karte, die wartet, bis nichts mehr offen ist
   let morningEnergy = null;       // Kraft der eigenen Figur direkt nach dem Wecken (für die Morgenkarte)
   let stepClock = 0;
   let waterSound = 0;             // zuletzt gestellter Dauerklang: 1 am Wasser, 0 nicht, -1 neu stellen
@@ -374,6 +374,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /** Schließt die oberste offene Fläche. → true, wenn eine offen war */
   function closeTop() {
+    if (hud.summaryOpen()) { hud.closeSummary(); return true; }
     if (journal.isOpen()) { journal.close(); return true; }
     if (closeAvatar()) return true;
     if (villagePanel.isOpen()) { villagePanel.close(); panel = null; voice.stop(); return true; }
@@ -387,7 +388,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     while (closeTop()) any = true;
     return any;
   }
-  const viewOpen = () => blocked() || !!avatar || credits.isOpen() || player.busy() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
+  const viewOpen = () => blocked() || !!avatar || hud.summaryOpen() || credits.isOpen() || player.busy() || journal.isOpen() || panels.isOpen() || villagePanel.isOpen() || views.wheel.isOpen() || views.inventory.isOpen();
   function openInventory() {
     if (!active() || views.inventory.isOpen()) { views.inventory.close(); return; }
     closeViews();
@@ -408,7 +409,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const figureKey = FIGURE_KEY + checkpoint.worldId;
   function askFigure() {
     const mine = rec.look[actorId];
-    figureDue = hasStory && (!mine || (sameLook(mine, defaultLook(slots[actorId])) && !nameOf(mine))) && !prefs.get(figureKey, null) && !prefs.get(HELP_KEY, null)?.off;
+    figureDue = hasStory && (!mine || sameLook(mine, defaultLook(slots[actorId]))) && !prefs.get(figureKey, null) && !prefs.get(HELP_KEY, null)?.off;
   }
   function figureDone() { figureDue = false; prefs.set(figureKey, true); }
   function openAvatar({ first = false } = {}) {
@@ -465,7 +466,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (e.type === 'hold' || e.hold) { gift = 'freiform'; formActive = false; formStart = null; setSuggest(false); journal.close(); }
     else refreshJournal();
   }
-  const credits = mountCredits(el, { onAct: (kind, payload) => request(kind, payload), onOpen: () => onScene() });
+  const credits = mountCredits(el, { onAct: (kind, payload) => request(kind, payload), onOpen: () => { calm(); onScene(); } });
   const creditsFor = () => creditsData({
     view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }), chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur,
     names: Object.fromEntries(Object.keys(rec.look).map((id) => [id, nameOf(rec.look[id])])),   // 7N: Namen aus dem bestätigten Datensatz
@@ -645,14 +646,21 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       ...(note ? { note } : {}),
     });
   }
-  /** Die Karte nimmt jede Taste an sich. Unter einer Szene wäre sie unsichtbar, deshalb kommt sie erst danach. */
+  /**
+   * Die Karte nimmt jede Taste an sich und gibt die Maus frei. Unter einer Szene, dem Menü oder einer Tafel stört sie oder bleibt
+   * ungesehen: Dann wartet sie, das Bild zeigt sie danach (frame).
+   */
   function showMorning(card) {
-    if (player.busy()) { cardAfter = card; return; }
+    if (!hud.summaryOpen() && viewOpen()) { cardAfter = card; return; }
+    const again = card === cardShown;
     cardAfter = null;
     cardShown = card;
+    calm();
     hud.showSummary(card);
-    if (card.earned > 0) sounds.play('coins');
+    if (card.earned > 0 && !again) sounds.play('coins');
   }
+  /** Vor einer Pause oder Szene: Eine offene Karte kommt danach wieder. */
+  function stashMorning() { if (hud.summaryOpen()) { cardAfter = cardShown; hud.closeSummary(); } }
   /** „Aufstehen“ im HUD und jede Bewegung im Liegen: die Ruhe beenden, einmal fragen genügt. */
   function wakeUp() {
     if (!rec.rest[actorId] || stopAsked || !running) return;
@@ -1105,8 +1113,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         const mine = figureOf(id, { actors: figuresNow(), actorId });
         return GUARDIANS[id] ? { guardian: GUARDIANS[id] } : { look: mine ? rec.look[mine] : personDef(id)?.look };
       },
-      onBegin() { onScene(); closeViews(); if (hud.summaryOpen()) { cardAfter = cardShown; hud.showSummary(null); } calm(); offInput?.release(); if (ownThread()) request('thread.release', {}); },
-      onEnd() { hudKey.scene = ''; stepClock = 0; lastOwn = null; sceneCheck = 0; if (cardAfter) showMorning(cardAfter); },
+      onBegin() { onScene(); stashMorning(); closeViews(); calm(); offInput?.release(); if (ownThread()) request('thread.release', {}); },
+      onEnd() { hudKey.scene = ''; stepClock = 0; lastOwn = null; sceneCheck = 0; },
       notify: (text) => hud.setStatus(text),
     },
   });
@@ -1515,6 +1523,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (key !== stepKey) { stepKey = key; stepView = hasStory && story ? { ...story, control: storyControl(story) } : story; hud.setStep?.(stepView); }
     if (journal.isOpen() && frames % 10 === 0) refreshJournal();
     if (hof || hasStory) combatFrame();                       // 7K: Licht, Aufwachen, Mut und Fallen im HUD
+    if (cardAfter && running && !viewOpen()) showMorning(cardAfter);
     if (figureDue && running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId)) {
       sceneWait += dt;
       if (rec.scene.meta ? !sceneAhead() : sceneWait > SCENE_WAIT) openAvatar({ first: true });
@@ -1612,7 +1621,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         if (figureDue === null) askFigure();
         while (running && later.length) apply(later.shift());
         nextWish();
-      } else if (!saving) { axes.right = 0; axes.forward = 0; axes.jump = false; acc = 0; closeViews(); offInput?.release(); }
+      } else if (!saving) { axes.right = 0; axes.forward = 0; axes.jump = false; acc = 0; stashMorning(); closeViews(); offInput?.release(); }
     },
     /** Name der anderen Figur, leer ohne Namen. */
     partnerName: () => nameOf(rec.look[otherId]) || '',
