@@ -1,11 +1,11 @@
 // k19.mjs — Handy quer, Abspann, Hilfe im Baumeister und Kleinigkeiten der Eingabe (Korrekturen B15, B21, B22, B23).
-//   python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k19.mjs [quer partie abspann baumeister eingabe schrift]
-// Ohne Angabe laufen alle Teile. „partie“ braucht zwei Profile. Abgebrochene Berührungen und das fehlende Loslassen am Mac schickt die
+//   python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k19.mjs [quer andere partie abbruch abspann baumeister eingabe suche]
+// Ohne Angabe laufen alle Teile. „partie“ und „abbruch“ brauchen zwei Profile. Abgebrochene Berührungen und das fehlende Loslassen am Mac schickt die
 // Prüfung als Ereignisse in die Seite, denn beides löst nur das Betriebssystem aus.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, WHERE, assertServer, closeAll, desktop, devApp, launch, openContext, runDir, sleep, storeInstall, sysOpen, tally } from '../lib.mjs';
+import { BASE, ROOT, WHERE, assertServer, closeAll, closeApp, desktop, devApp, inApp, launch, openContext, runDir, sleep, storeInstall, sysOpen, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, newWorld, stateIs, way } from './1i-licht-mess.mjs';
 
 await assertServer();
@@ -90,6 +90,31 @@ await part('quer', async () => {
   await sysOpen(c.page, 'glimmer');
   await sleep(900);
   t.check('B15 · „Trotzdem weiter“ gilt auch nach dem nächsten Drehen, nach dem Neuöffnen steht die Tafel wieder', gone && again && !!(await board(c)), J([gone, again]));
+  await done(c);
+});
+
+// Notizen liegen über Glimmertal: Die Tafel erscheint dahinter, geschrieben wird weiter in den Notizen
+await part('andere', async () => {
+  const c = await open({ width: 390, height: 844, hasTouch: true });
+  await devApp(c.page);
+  await sysOpen(c.page, 'notes');
+  const area = '.win[data-app="notes"] .notes-area';
+  await c.page.waitForSelector(area);
+  await sleep(500);
+  await c.page.focus(area);
+  await c.page.keyboard.type('Ein');
+  const there = () => c.page.evaluate((s) => document.activeElement === document.querySelector(s), area);
+  const seen = [await there()];
+  await size(c, 844, 390);
+  const up = !!(await board(c));
+  seen.push(await there());
+  await c.page.keyboard.type('kauf');
+  await size(c, 390, 844);
+  const down = !(await board(c));
+  seen.push(await there());
+  await c.page.keyboard.type('en');
+  const text = await c.page.inputValue(area);
+  t.check('B15 · Notizen vorn: Drehen lässt Fokus und Eingabe dort, hin wie zurück', up && down && seen.every(Boolean) && text.endsWith('Einkaufen'), J({ up, down, seen, text }));
   await done(c);
 });
 
@@ -201,6 +226,29 @@ await part('partie', async () => {
   await shot(B, 'b23-ipad-hochkant');
   await size(B, 1180, 820);
   await shot(B, 'b23-ipad-quer');
+  await done(A, B);
+});
+
+// Unter der Tafel endet die Verbindung
+await part('abbruch', async () => {
+  const A = await open({ width: 1280, height: 800, tag: 'A: ' });
+  const B = await open({ width: 390, height: 844, hasTouch: true, tag: 'B: ' });
+  await devApp(A.page);
+  await devApp(B.page);
+  await newWorld(A, 'Abbruchprobe');
+  await B.page.locator(way('join')).tap();
+  await stateIs(B, 'lobby');
+  if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
+  await loaded(B);
+  await size(B, 844, 390);
+  const up = !!(await board(B));
+  await closeApp(A.page);
+  const paused = await stateIs(B, 'paused');
+  await sleep(300);
+  const over = (await board(B))?.fokus;
+  await size(B, 390, 844);
+  const at = await B.page.evaluate((w) => { const a = document.activeElement; return { pause: !!a.closest(`${w} .glim-over .glim-panel`), wo: a.className || a.tagName }; }, WIN);
+  t.check('B15 · Verbindung endet unter der Tafel: Der Fokus bleibt auf ihr, hochkant liegt er auf der Pause', up && paused && over && !(await board(B)) && at.pause, J({ up, paused, over, at }));
   await done(A, B);
 });
 
@@ -327,6 +375,33 @@ await part('baumeister', async () => {
   await shot(phone, 'b22-handy');
   await phone.page.locator(`${ED} [data-act="help"]`).tap();
   t.check('B22 · Handy hochkant: „?“ öffnet und schließt die Hilfe, sie liegt ganz im Bild', !!small?.innen && !(await help(phone)), J(small));
+  // Mitten im Flug kippen: Knüppel und „Hoch“ sind noch gehalten
+  const cdp = await phone.ctx.newCDPSession(phone.page);
+  const finger = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y, id]) => ({ x, y, id })) });
+  const eye = () => inApp(phone.page, (x) => x.session.editor.debug.pose().pos);
+  const far = (p, q) => Math.hypot(...p.map((v, i) => v - q[i]));
+  const rise = await phone.page.evaluate((w) => { const r = document.querySelector(`${w} .glim-touch-btn[data-act="up"]`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, WIN);
+  for (const [name, start, move] of [['Knüppel', [130, 500], [130, 455]], ['„Hoch“', rise, null]]) {
+    await size(phone, 390, 844);
+    const from = await eye();
+    await finger('touchStart', [[...start, 1]]);
+    if (move) await finger('touchMove', [[...move, 1]]);
+    await sleep(500);
+    const flown = await eye();
+    await size(phone, 844, 390);
+    const up = !!(await board(phone));
+    const still = await eye();
+    await sleep(700);
+    const later = await eye();
+    await finger('touchEnd', []);
+    await size(phone, 390, 844);
+    const back = await eye();
+    await finger('touchStart', [[...start, 2]]);
+    if (move) await finger('touchMove', [[...move, 2]]);
+    await sleep(500);
+    await finger('touchEnd', []);
+    t.check(`B15 · Baumeister: ${name} gehalten und gekippt, die Kamera bleibt stehen und fliegt danach wieder`, up && far(from, flown) > 0.5 && far(still, later) < 0.01 && far(still, back) < 0.01 && far(back, await eye()) > 0.5, J({ up, from, flown, still, later, back }));
+  }
   await done(phone);
   for (const [w, h, touch, want] of [[390, 844, true, true], [820, 1180, true, false], [1280, 800, false, false]]) {
     const c = await open({ width: w, height: h, hasTouch: touch });
@@ -392,6 +467,35 @@ await part('eingabe', async () => {
   t.check('B23 · Abbruch des Blickfingers: Er dreht nicht mehr, Laufen und Springen bleiben', !r.blick.blick && go(r.blick.move) && r.blick.move.jump, J(r.blick));
   t.check('B23 · Abbruch auf „Springen“ und zuletzt des Daumens: jeweils nur das endet', !r.sprung.jump && go(r.sprung) && r.daumen.forward === 0, J([r.sprung, r.daumen]));
   t.check('B23 · W losgelassen, während Cmd gedrückt ist: Mit dem Loslassen von Cmd steht die Figur, eine gehaltene Taste läuft weiter', r.cmd.geht === 1 && r.cmd.danach === 0 && r.cmd.wiederholung === 1, J(r.cmd));
+  await done(c);
+});
+
+// ---------- Nachtrag zu S7: „held“ ----------
+await part('suche', async () => {
+  const c = await open({ width: 1280, height: 800 });
+  await desktop(c.page);
+  const HELD = 'Ein anderes Fenster von fableOS nutzt noch die alte Version. Schließe es und suche dann noch einmal.';
+  const ERROR = 'Die Suche war gerade nicht möglich';
+  await c.page.evaluate(async () => {
+    const { sys } = await import(new URL('assets/js/os/sys.js', document.baseURI).href);
+    sys.pwa.state.supported = true;
+    sys.pwa.state.updateReady = false;
+    sys.pwa.check = async () => window.k19found;
+  });
+  for (const [app, tab, button] of [['settings', 'Allgemein', 'Nach Updates suchen'], ['store', 'Updates', 'Suchen']]) {
+    await sysOpen(c.page, app);
+    const win = c.page.locator(`.win[data-app="${app}"]`);
+    await win.locator(`nav button:has(span:text-is("${tab}"))`).click();
+    const seen = {};
+    for (const found of ['held', 'error']) {
+      await c.page.evaluate((f) => { window.k19found = f; }, found);
+      await win.locator(`button:text-is("${button}")`).click();
+      await sleep(400);
+      const text = await win.innerText();
+      seen[found] = [text.includes(HELD), text.includes(ERROR)];
+    }
+    t.check(`S7 · ${app}: Hält ein altes Fenster das Update auf, steht nur dieser Grund da, der Fehlersatz nur beim Fehler`, J(seen) === J({ held: [true, false], error: [false, true] }), J(seen));
+  }
   await done(c);
 });
 

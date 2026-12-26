@@ -146,9 +146,13 @@ const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, l
 /** Sichtweiten im Spielmenü, in Teilstücken. */
 const VIEW_STEPS = Object.freeze([{ value: 4, label: 'nah' }, { value: 5, label: 'mittel' }, { value: 6, label: 'weit' }]);
 
+/** Ist das Fenster von el das vordere? Sonst schreibt gerade jemand in einer anderen App, und der Fokus bleibt dort. */
+const inFront = (el) => { const win = el.closest('.win'); return !win || win.classList.contains('is-focused'); };
+
 /**
  * onKey(e): Die Fläche nimmt alle Tasten an sich, bis sie schließt (panelKeys aus ui/hud.js).
  * still: Die Tafel erscheint ungefragt. Der Fokus liegt auf ihr statt auf dem ersten Knopf, damit eine gedrückte Taste nichts auslöst.
+ * Den Fokus bekommt sie nur, wenn Glimmertal vorn ist (inFront).
  * → schließen
  */
 function panel(over, { title, text, buttons = [], onKey = null, still = false }) {
@@ -156,7 +160,7 @@ function panel(over, { title, text, buttons = [], onKey = null, still = false })
     h('h2', title), text ? h('p', text) : null,
     buttons.length ? h('div.glim-panel-btns', buttons.map((b) => h('button', { type: 'button', class: b.primary ? 'primary' : '', dataset: { act: b.id }, onclick: b.run }, b.label))) : null));
   over.append(el);
-  el.querySelector(still ? '.glim-panel-box' : 'button')?.focus({ preventScroll: true });
+  if (inFront(el)) el.querySelector(still ? '.glim-panel-box' : 'button')?.focus({ preventScroll: true });
   const release = onKey && panelKeys(el, onKey);
   return () => { release?.(); el.remove(); };
 }
@@ -234,8 +238,7 @@ export function createSession({ win, root, args = {} }) {
     if (!low || sideways) { upright?.(); return; }
     if (upright) return;
     const before = document.activeElement;
-    const mine = !!before && before !== document.body && root.contains(before);
-    net?.play?.calm();                   // ein Daumen auf dem Knüppel liefe sonst unter der Tafel weiter
+    for (const view of [net?.play, editor]) view?.calm();     // ein Daumen auf dem Knüppel liefe sonst unter der Tafel weiter
     const layer = h('div.glim-turn', { dataset: { view: 'turn' }, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bitte hochkant halten' });
     root.append(layer);
     const off = panel(layer, {
@@ -254,8 +257,14 @@ export function createSession({ win, root, args = {} }) {
       over.inert = false;
       stage.inert = false;
       if (dark?.off) cover(true);        // „Das Bild ist weg“ liegt noch darüber
-      else if (mine && root.contains(before)) before.focus({ preventScroll: true });
+      else giveBack(before);
     };
+  }
+  /** Eine Tafel über allem geht zu: Der Fokus kehrt zu before zurück, außer darunter kam eine Tafel wie die Pause dazu. Dann bekommt sie ihn. */
+  function giveBack(before) {
+    if (!inFront(root)) return;
+    const under = over.querySelector('.glim-panel-box');
+    (before !== document.body && root.contains(before) && (!under || over.contains(before)) ? before : under)?.focus({ preventScroll: true });
   }
   const turnWatch = new ResizeObserver(checkTurn);
   turnWatch.observe(root);
@@ -380,7 +389,7 @@ export function createSession({ win, root, args = {} }) {
   /** Solange die Tafel offen ist, bleibt darunter nichts bedienbar: Ein verdeckter Knopf bekäme sonst den Fokus, ohne dass es jemand sieht. */
   function cover(on) {
     for (const el of [stage, ...over.children]) if (!el.classList.contains('graphics')) el.inert = on || (el === stage && !!upright);
-    if (on) over.querySelector('.graphics .glim-panel-box')?.focus({ preventScroll: true });
+    if (on && inFront(root)) over.querySelector('.graphics .glim-panel-box')?.focus({ preventScroll: true });
   }
   function showDark(d) {
     if (d.off) return;
@@ -405,8 +414,7 @@ export function createSession({ win, root, args = {} }) {
       release();
       off();
       cover(false);
-      const under = over.querySelector('.glim-panel-box');              // Pause, die unter der Tafel dazukam
-      (back?.isConnected && (!under || over.contains(back)) ? back : under)?.focus({ preventScroll: true });
+      giveBack(back);
     };
     cover(true);
     net?.play?.calm();                     // sonst bleibt der Mauszeiger in der Partie gefangen und erreicht den Knopf nicht

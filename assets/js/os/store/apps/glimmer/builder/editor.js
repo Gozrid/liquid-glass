@@ -3,7 +3,7 @@
 // ANCHOR_NAMES, PAGE_SIZE, SELECT_KEYS, editorPalette. Zeichnet über die gemeinsame Spielfläche (stage.js) mit demselben Renderer und derselben Kollision
 // wie die Partie. Kennt weder Sitzung noch Netz: Ablage, Welt-Metadaten und Rückwege kommen als Parameter.
 //
-// mountEditor(root, { blocks, shipped, origin, drafts, meta, onBack, onTestWorld }) → { dispose, debug }
+// mountEditor(root, { blocks, shipped, origin, drafts, meta, onBack, onTestWorld }) → { dispose, calm, debug }
 //   root         Ebene der Sitzung; der Editor legt darin über createStage seine Fläche `.glim-play[data-view="builder"]` an
 //   blocks       Blocktabelle ({ list, index }, technik.md 8.2)
 //   shipped      mitgelieferter Ort (PlaceV1): Ausgangspunkt ohne gesicherten Entwurf und Ziel von „Zurücksetzen“
@@ -15,6 +15,7 @@
 //                fragt vorher ebenso. keep: false heißt „Verwerfen“ oder „Ohne Sichern testen“ und geht an dispose weiter
 //   dispose({ keep = true })   beendet Bildschleife, Eingabe, Zeitgeber, gibt die Fläche frei; mehrfach aufrufbar. Ein geänderter
 //                Entwurf wird dabei still gesichert, außer mit keep: false. → Promise, erfüllt nach dem Sichern
+//   calm()       lässt alles Gehaltene los und gibt den Zeiger frei, bevor eine Fläche der Sitzung aufgeht
 //   debug        Prüfhaken (unten bei `debug`); die Spielerin erreicht dasselbe über Eingabe, Schnellleiste und Werkzeugleiste
 //
 // Ablauf: Laden über drafts.loadDraft(shipped.id) (null → shipped; ungültig → Meldung, mitgelieferter Ort, Datensatz bleibt
@@ -985,5 +986,5 @@ export function mountEditor(root, { blocks, shipped, origin, drafts, meta, onBac
     frames: () => frames,
     stats: () => stage.stats(),
   };
-  return { dispose, debug };
+  return { dispose, calm() { offInput?.reset(); offInput?.release(); }, debug };
 }
