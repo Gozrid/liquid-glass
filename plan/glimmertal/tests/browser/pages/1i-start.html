@@ -17,7 +17,7 @@ html, body { margin: 0; height: 100%; background: #1a1a1a; font: 13px system-ui,
 <body>
 <div class="win is-focused" data-app="glimmer"><div class="win-body"><div class="glim" id="root"></div></div></div>
 <script type="module">
-import { mountStart, DEFAULT_WORLD_NAME, WORLD_NAME_MAX } from '/assets/js/os/store/apps/glimmer/ui/start.js';
+import { mountStart, AGAIN_MS, DEFAULT_WORLD_NAME, WORLD_NAME_MAX } from '/assets/js/os/store/apps/glimmer/ui/start.js';
 import '/assets/js/os/store/apps/glimmer/ui/theme.js';
 
 const root = document.getElementById('root');
@@ -25,17 +25,19 @@ const calls = [];
 let off = null;
 const log = (name) => (...args) => calls.push([name, ...args]);
 window.glim = {
-  DEFAULT_WORLD_NAME, WORLD_NAME_MAX,
+  AGAIN_MS, DEFAULT_WORLD_NAME, WORLD_NAME_MAX,
   calls: () => calls.splice(0),
   pending: () => calls.length,
-  /** mode 'plain': ohne Weltliste wie in Phase 0. Sonst mit Liste (worlds = null oder Array). probe: mit dem Weg „Hofprobe“. */
-  mount(mode, worlds = null, { probe = false } = {}) {
+  /** mode 'plain': ohne Weltliste wie in Phase 0. Sonst mit Liste (worlds = null oder Array). probe: mit dem Weg „Hofprobe“. fresh: Liste, die onAsk vor der Löschfrage liefert. */
+  mount(mode, worlds = null, { probe = false, fresh = null } = {}) {
     off?.();
     const ways = { onOpen: log('open'), onJoin: log('join'), onBuild: log('build'), ...(probe ? { onProbe: log('probe') } : {}), stage: { label: 'Prüfung', note: 'Startmenü' } };
     off = mode === 'plain' ? mountStart(root, ways)
-      : mountStart(root, { ...ways, worlds, onNew: log('new'), onWorld: log('world'), onRemove: log('remove'), onExport: log('export'), onImport: log('import') });
+      : mountStart(root, { ...ways, worlds, onNew: log('new'), onWorld: log('world'), onRemove: (id, ...seen) => calls.push(['remove', id, ...seen.filter((x) => x !== undefined)]),
+        ...(fresh ? { onAsk: async (id) => { calls.push(['ask', id]); await null; off.setWorlds(fresh); } } : {}), onExport: log('export'), onImport: log('import') });
   },
   setWorlds: (list) => off.setWorlds(list),
+  ask: (id) => off.ask(id),
   notice: (text, kind) => off.notice(text, kind),
   dispose() { off?.(); off = null; },
   left: () => root.childElementCount,

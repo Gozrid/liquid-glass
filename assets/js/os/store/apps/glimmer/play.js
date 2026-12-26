@@ -8,7 +8,7 @@
 //   setRunning(boolean, { keep? })          Uhr und Eingabe anhalten bzw. fortsetzen (Pause). keep: nur zum Sichern, Tafeln, Eingabe und Musik bleiben
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
 //   resync()                                nach einem erneuten Abgleich: offene Bauwünsche verwerfen
-//   setSave(kind, text?)                    Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error'
+//   setSave(kind, text?)                    Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error' | 'none'
 //   notify(text)                            kurze Meldung im HUD
 //   calm()                                  Bewegung beenden, Zeiger freigeben, bevor eine Fläche der Sitzung aufgeht
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)

@@ -34,7 +34,7 @@ style('glimmer-materials', `
 .glim :is(.glim-board,.glim-start,.glim-lobby,.glim-panel,.glim-inv,.glim-pan,.glim-av,.glim-ed) button:is(.main,.primary,[data-act="save"],[data-act="sel-move"]):not(:disabled):hover {
   background-color: #e6c690;
 }
-.glim .glim-start button.danger, .glim .glim-start button.danger:hover { background: #823f33; color: #fff3e1; }
+.glim :is(.glim-start,.glim-panel) button.danger, .glim :is(.glim-start,.glim-panel) button.danger:hover { background: #823f33; color: #fff3e1; }
 .glim .glim-start button:disabled { opacity: .5; }
 .glim :is(.glim-board,.glim-start,.glim-lobby,.glim-ed) :is(input:not([type="file"]),textarea,select) {
   color: #fff3dc; background: #25342e; border: 2px solid #7f886f; border-radius: 0; box-shadow: inset 2px 2px #19261f;

@@ -304,6 +304,18 @@ export const sysOpen = (page, id) => page.evaluate(async (app) => {
   const { sys } = await import(new URL('assets/js/os/sys.js', document.baseURI).href);
   sys.open(app);
 }, id);
+/**
+ * Nach „Öffnen“ in der Weltliste: Fragt Glimmertal, welche Figur hier spielt (Welt aus einer Datei, Korrektur S6), wählt die Prüfung
+ * die Figur auf diesem Platz. Eine Welt mit bekannter Figur geht gleich in die Lobby. → true, wenn gefragt wurde
+ */
+export async function answerFigure(page, slot = 1, timeout = 15000) {
+  const win = '.win[data-app="glimmer"]';
+  const ask = `${win} .glim-panel [data-act="figure-${slot}"]`;
+  await page.waitForSelector(`${win} .glim-lobby, ${ask}`, { timeout }).catch(() => {});
+  if (!await page.$(ask)) return false;
+  await page.click(ask);
+  return true;
+}
 /** Schließt alle Fenster einer App über ihren Schließen-Knopf. */
 export async function closeApp(page, id = 'glimmer') {
   for (const b of await page.$$(`.win[data-app="${id}"] .wc.close`)) await b.click();

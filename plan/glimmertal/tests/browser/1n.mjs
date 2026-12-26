@@ -134,8 +134,9 @@ try {
   const F = await player('F');
   const headE = await lab(E, (o) => window.lab.seed(o), { checkpoint: cp3, common: 3, fork: 3, actorId: 'a' });   // Zweig ab Revision 3
   const headF = await lab(F, (o) => window.lab.seed(o), { checkpoint: cp3, common: 5, actorId: 'b' });
-  await start(E, { role: 'host', worldId: cp3.worldId });
-  await start(F, { role: 'guest' });
+  const [infoE, infoF] = [{ savedAt: new Date(2026, 11, 22, 20, 14).getTime(), day: 12, chapter: 'daemmermoor' }, { savedAt: new Date(2026, 11, 24, 9, 5).getTime(), day: 8, chapter: null }];
+  await start(E, { role: 'host', worldId: cp3.worldId, info: infoE });
+  await start(F, { role: 'guest', info: infoF });
   await connect(E, F);
   const choice = '.glim-lobby[data-view="choice"]';
   await E.page.waitForSelector(choice, { timeout: 30000 });
@@ -143,8 +144,12 @@ try {
   const e4 = await st(E);
   const f4 = await st(F);
   t.check('beide sehen die Wahl (data-state="choice"), niemand ist bereit', e4.choice?.state === 'choice' && f4.choice?.state === 'choice' && !e4.ready.length && !f4.ready.length);
-  const cardsF = f4.choice.cards.map((c) => `${c.title}: ${c.detail}`).join(' | ');
-  t.check('die Karten nennen, wessen Stand es ist, mit Revision und Namen', /Dein Stand \(Gast\): „Unser Hof“ · Revision 5/.test(cardsF) && /Stand der Gastgeberin: Revision 6/.test(cardsF), cardsF);
+  const cardOf = (s, side) => s.choice.cards.find((c) => c.side === side);
+  t.check('die Karten nennen, wessen Stand es ist', cardOf(f4, 'guest').title === 'Dein Stand (Gast)' && cardOf(f4, 'host').title === 'Stand der Gastgeberin' && cardOf(e4, 'host').title !== cardOf(f4, 'host').title);
+  const wantE = ['„Unser Hof“ · 12. Frühling, Jahr 1', 'Kapitel: Nebel über dem Moor', 'Gesichert 22.12.2026, 20:14'];
+  const wantF = ['„Unser Hof“ · 8. Frühling, Jahr 1', 'Gesichert 24.12.2026, 09:05'];
+  t.check('beide Geräte zeigen auf beiden Karten dieselben Angaben: Spieltag, Kapitel und Speicherzeit', [e4, f4].every((s) => JSON.stringify([cardOf(s, 'host').detail, cardOf(s, 'guest').detail]) === JSON.stringify([wantE, wantF])), JSON.stringify(f4.choice.cards.map((c) => c.detail)));
+  t.check('„Hier wurde mehr gespielt“ steht beim Stand mit der höheren Revision, nicht bei der späteren Uhrzeit', headE.rev > headF.rev && [e4, f4].every((s) => cardOf(s, 'host').more && !cardOf(s, 'guest').more));
   await E.page.click(`${choice} button[data-act="pick-host"]`);
   await F.page.click(`${choice} button[data-act="pick-guest"]`);
   await until(E, () => window.lab.status().choice?.theirPick === 'guest');
@@ -168,14 +173,15 @@ try {
   const cp4 = world('w-1n-zweig2');
   await lab(E, (o) => window.lab.seed(o), { checkpoint: cp4, common: 2, fork: 2, actorId: 'a' });
   await lab(F, (o) => window.lab.seed(o), { checkpoint: cp4, common: 6, actorId: 'b' });
-  await start(E, { role: 'host', worldId: cp4.worldId });
-  await start(F, { role: 'guest' });
+  await start(E, { role: 'host', worldId: cp4.worldId, info: infoE });
+  await start(F, { role: 'guest' });                                                                                 // wie 1.0.1: ohne info
   await connect(E, F);
   await E.page.waitForSelector(choice, { timeout: 30000 });
   await F.page.waitForSelector(choice, { timeout: 30000 });
   await F.page.click(`${choice} button[data-act="pick-guest"]`);
   await until(E, () => window.lab.status().choice?.theirPick === 'guest');
   const e6b = await st(E);
+  t.check('fehlt die Beschreibung, steht dort „Stand ohne nähere Angaben“', JSON.stringify(cardOf(e6b, 'guest').detail) === '["Stand ohne nähere Angaben"]' && cardOf(e6b, 'host').detail.length === 3, JSON.stringify(e6b.choice.cards.map((c) => c.detail)));
   t.check('die Gastgeberin liest, dass ihre Mitspielerin gewählt hat', /Mitspielerin hat gewählt/.test(e6b.choice.status), e6b.choice.status);
   await shot(E, '2-wahl-gastgeberin.png');
   await E.page.click(`${choice} button[data-act="pick-guest"]`);

@@ -25,23 +25,25 @@
 // mit derselben Landschaft, in der der Entwurf den mitgelieferten Ort ersetzt. Je Gerät bleibt nur die jüngste Testwelt.
 
 import { h } from '../../../../core/util.js';
-import { style, download } from '../../../kit.js';
+import { style, download, appStore } from '../../../kit.js';
+import { sys } from '../../../sys.js';
 import { STAGE, VERSIONS } from './versions.js';
-import { mountStart } from './ui/start.js';
+import { AGAIN_MS, mountStart } from './ui/start.js';
 import { deviceOf, mountControls } from './ui/controls.js';
 import { createFullscreen } from './ui/fullscreen.js';
-import { arrowFocus, panelKeys, trapTab } from './ui/hud.js';
-import { mountLobby, mountChoice, describePause } from './ui/lobby.js';
+import { arrowFocus, dateText, panelKeys, stampText, trapTab } from './ui/hud.js';
+import { mountLobby, mountChoice, describePause, OPEN_ELSEWHERE } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
-import { WORLD, PLACES, CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
-import { DEFAULT_LOOKS } from './content/looks.js';
+import { WORLD, PLACES, CHAPTERS, STORY_CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
+import { DEFAULT_LOOKS, colorOf, nameOf } from './content/looks.js';
 import { validatePlace } from './place-format.js';
 import { openLasting } from './save/db.js';
 import { createDrafts } from './save/drafts.js';
 import { createWorldLibrary } from './save/world-store.js';
 import { storyPlacement, regionPlacements, storyStartRecords, contentFor } from './save/migrations.js';
-import { applyDayLength, DEFAULT_DAY_LENGTH } from './sim/clock.js';
+import { applyDayLength, calendarOf, DEFAULT_DAY_LENGTH } from './sim/clock.js';
 import { validateWorld, WORLD_FILE } from './save/codec.js';
+import { journalHistory } from './ui/journal.js';
 import { mountEditor } from './builder/editor.js';
 import { createPeer } from './net/peer.js';
 import { createSync } from './net/sync.js';
@@ -62,6 +64,8 @@ style('glimmer-session', `
 .glim-panel-btns { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 4px; }
 .glim-panel button { min-height: 44px; padding: 8px 14px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 12px; background: rgba(255, 244, 214, .12); color: inherit; font: inherit; font-size: 14.5px; font-weight: 600; }
 .glim-panel button.primary { background: #ffd27a; border-color: #ffd27a; color: #2a2210; }
+.glim-panel button i { display: inline-block; width: 18px; height: 18px; margin-right: 10px; border: 2px solid rgba(255, 244, 214, .7); border-radius: 5px; vertical-align: -4px; }
+.glim-panel button:disabled { opacity: .5; }
 .glim-panel button:hover { filter: brightness(1.12); }
 .glim-panel button:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
 `);
@@ -103,21 +107,23 @@ const KEPT_TEXT = {
 };
 const PARTNER = 'Deine Mitspielerin';
 const STORE_TEXT = {
-  exists: 'Diese Welt gibt es auf diesem Gerät schon. Lösche sie zuerst, wenn du den Stand aus der Datei laden möchtest.',
+  exists: 'Diese Welt gibt es auf diesem Gerät schon. Lade die Datei noch einmal, dann kannst du sie ersetzen oder als Kopie laden.',
   invalid_file: 'Die Datei ist keine Glimmertal-Welt oder beschädigt.',
   no_world: 'Diese Welt gibt es auf diesem Gerät nicht mehr.',
-  conflict: 'Ein anderes Fenster hat diese Welt gerade geändert. Schließe es und versuche es erneut.',
+  open_elsewhere: OPEN_ELSEWHERE,
+  conflict: 'Diese Welt wurde in einem anderen Fenster weitergespielt. Hier wird nichts mehr gesichert. Geh zum Startmenü und öffne sie neu.',
   blocked: 'Ein anderes Fenster hält den Speicher von Glimmertal noch offen. Schließe es und versuche es erneut.',
   full: 'Auf diesem Gerät ist kein Platz mehr, hier wird nichts gesichert. Macht Platz auf dem Gerät oder löscht im Startmenü alte Welten.',
   too_new: 'Eure Welten wurden mit einer neueren Fassung gespeichert. Aktualisiere Glimmertal im App Store, sie sind noch da.',
 };
 const NEWER_FILE = 'Diese Welt stammt aus einer neueren Fassung von Glimmertal. Die Datei ist in Ordnung. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal.';
 const UNKNOWN_THING = 'In dieser Welt steckt etwas, das deine Fassung nicht kennt. Aktualisiere Glimmertal im App Store und lade sie dann noch einmal. Bewahre die Datei auf.';
-/** Warum eine Weltdatei abgelehnt ist: `reason` aus dem WorldError. Alles andere nennt STORE_TEXT.invalid_file. */
+/** Warum eine Weltdatei abgelehnt ist: `reason` aus dem WorldError, dazu `gone` aus dem StoreError conflict. Alles andere nennt STORE_TEXT.invalid_file. */
 const FILE_TEXT = {
   too_new: NEWER_FILE, unsupported_format: NEWER_FILE, unsupported_generator: NEWER_FILE,
   unknown_block: UNKNOWN_THING, unknown_item: UNKNOWN_THING,
   bad_json: 'Die Datei ist unvollständig oder beschädigt. Lass sie dir noch einmal schicken.',
+  gone: 'Diese Welt wurde auf diesem Gerät gelöscht. Hier wird nichts mehr gesichert. Lass dich von deiner Mitspielerin einladen, dann kommt sie zurück.',
   not_world_file: 'Das ist keine Glimmertal-Welt. Ihr Name endet auf „.glimmertal.world“.',
 };
 /** Code der Datenbank (db.js) hinter einem Fehler, auch wenn ihn der Weltspeicher weiterreicht, sonst null. */
@@ -129,11 +135,29 @@ const LOST_TEXT = 'Glimmertal kommt nicht an seinen Speicher. Sichert gemeinsam 
 const SAVE_TEXT = {
   full: STORE_TEXT.full,
   save_timeout: 'Die andere Seite hat nicht rechtzeitig geantwortet. Der Stand ist auf diesem Gerät gesichert.',
+  volatile: 'Nur auf deinem Gerät gesichert. Das andere Gerät kann hier nichts speichern.',
   save_mismatch: 'Die Stände stimmen nicht überein. Verbindet euch neu, dann wird abgeglichen.',
 };
 
+/** Ein Speicher ohne Dauer (privater Modus): Hier darf nirgends „gesichert“ stehen (S3). */
+const isVolatile = (store) => store?.durable === false;
+const VOLATILE_TEXT = {
+  host: 'Dieses Gerät kann nichts speichern. Lass deine Mitspielerin einladen, wenn ihr die Welt behalten wollt.',
+  guest: 'Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät.',
+  partner: 'Das andere Gerät kann nichts speichern. Der Stand bleibt nur auf deinem Gerät.',
+};
+
 const fileName = (name) => `${String(name).replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-') || 'welt'}.${WORLD_FILE}`;
-const firstActor = (checkpoint) => Object.values(checkpoint.actors).sort((a, b) => a.slot - b.slot)[0].id;
+const actorsOf = (checkpoint) => Object.values(checkpoint.actors).sort((a, b) => a.slot - b.slot);
+const firstActor = (checkpoint) => actorsOf(checkpoint)[0].id;
+/** „Auf diesem Gerät: 12. Frühling, Jahr 1, gesichert 22.12.2026, 20:14“. Ältere Welten haben noch keinen Kalender. */
+const standLine = (where, day, stamp) => `${where}: ${[day ? dateText(calendarOf(day)) : '', stamp].filter(Boolean).join(', ')}`;
+
+/** Was die Wahl zwischen zwei Ständen über den eigenen zeigt (S10). → { savedAt, day, chapter } */
+function describeStand(store) {
+  const records = store.peek()?.records ?? {};
+  return { savedAt: store.savedAt?.() ?? null, day: records.calendar?.main?.day ?? null, chapter: journalHistory(STORY_CHAPTERS, records).at(-1)?.id ?? null };
+}
 
 /** Lautstärkestufen im Spielmenü. */
 const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, label: 'leise' }, { value: 0.5, label: 'mittel' }, { value: 0.8, label: 'laut' }]);
@@ -142,19 +166,24 @@ const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, l
 const VIEW_STEPS = Object.freeze([{ value: 4, label: 'nah' }, { value: 5, label: 'mittel' }, { value: 6, label: 'weit' }]);
 
 /**
+ * text: ein Absatz oder eine Liste davon. Knöpfe: { id, label, run, primary?, danger?, swatch? (CSS-Farbe vor der Beschriftung) }.
  * onKey(e): Die Fläche nimmt alle Tasten an sich, bis sie schließt (panelKeys aus ui/hud.js).
  * still: Die Tafel erscheint ungefragt. Der Fokus liegt auf ihr statt auf dem ersten Knopf, damit eine gedrückte Taste nichts auslöst.
  * → schließen
  */
 function panel(over, { title, text, buttons = [], onKey = null, still = false }) {
   const el = h('div.glim-panel', { dataset: { view: 'panel' } }, h('div.glim-panel-box', { tabIndex: -1 },
-    h('h2', title), text ? h('p', text) : null,
-    buttons.length ? h('div.glim-panel-btns', buttons.map((b) => h('button', { type: 'button', class: b.primary ? 'primary' : '', dataset: { act: b.id }, onclick: b.run }, b.label))) : null));
+    h('h2', title), [text].flat().filter(Boolean).map((p) => h('p', p)),
+    buttons.length ? h('div.glim-panel-btns', buttons.map((b) => h('button', { type: 'button', class: b.primary ? 'primary' : b.danger ? 'danger' : '', dataset: { act: b.id }, onclick: b.run },
+      b.swatch ? h('i', { 'aria-hidden': 'true', style: { background: b.swatch } }) : null, b.label))) : null));
   over.append(el);
   el.querySelector(still ? '.glim-panel-box' : 'button')?.focus({ preventScroll: true });
   const release = onKey && panelKeys(el, onKey);
   return () => { release?.(); el.remove(); };
 }
+
+/** So lange blendet „Später“ den Hinweis auf den Home-Bildschirm aus (S2). */
+const KEEP_LATER = 7 * 24 * 60 * 60 * 1000;
 
 export function createSession({ win, root, args = {} }) {
   let state = null;
@@ -231,7 +260,7 @@ export function createSession({ win, root, args = {} }) {
   function library() {
     if (!lib) {
       const opening = database().then((d) => createWorldLibrary({
-        db: d, applyDeltas, hashState, validate: (cp) => validateWorld(cp, { blocks, validatePlace }),
+        db: d, locks: navigator.locks ?? null, applyDeltas, hashState, validate: (cp) => validateWorld(cp, { blocks, validatePlace }),
       }));
       lib = opening;
       opening.catch(() => { if (lib === opening) lib = null; });
@@ -264,6 +293,7 @@ export function createSession({ win, root, args = {} }) {
   }
   function showSave(kind) {
     if (!net) return;
+    if (isVolatile(net.store)) kind = 'none';
     if (kind === 'idle' && net.trouble) kind = 'error';                  // der Speicher meldet noch einen Fehler
     net.saved = kind;
     net.play?.setSave(kind, kind === 'error' && net.trouble === 'full' ? 'Kein Platz zum Sichern' : '');
@@ -306,6 +336,25 @@ export function createSession({ win, root, args = {} }) {
     n.play = null;
     net = null;
     settling = kept.then(() => n.store.close?.()).catch((err) => { console.error('[glimmer] Speicher', err); });
+  }
+
+  // ---------- Dauerhafter Speicher (S2) ----------
+  const prefs = appStore('glimmer');
+  /** Sagt der Browser zu, die Welten nicht von selbst zu löschen? Fehler und fehlende Schnittstelle zählen als Nein. */
+  const persisted = async () => { try { return (await navigator.storage.persisted()) === true; } catch { return false; } };
+  let asked = null;
+  /** Bittet einmal je Sitzung um dauerhaften Speicher. Nur nach einem Klick rufen: Firefox fragt dabei die Spielerin. */
+  function askPersist() {
+    asked ??= persisted().then(async (yes) => yes || (await navigator.storage.persist()) === true).catch(() => false);
+    return asked;
+  }
+  /** Braucht dieses Gerät den Hinweis auf den Home-Bildschirm? → 'ios' | 'safari' | null */
+  async function keepHint() {
+    const platform = sys.pwa?.platform?.();
+    if (platform !== 'ios' && platform !== 'safari') return null;
+    const since = Date.now() - prefs.get('keepLater', 0);
+    if (sys.pwa.state.standalone || (since >= 0 && since < KEEP_LATER)) return null;
+    return (await asked) || (await persisted()) ? null : platform;
   }
 
   // ---------- Grafik verloren ----------
@@ -373,7 +422,7 @@ export function createSession({ win, root, args = {} }) {
   // dann war die Welt gemeinsam gesichert und wurde hier noch weitergespielt (sharedBefore).
   const rowOf = (w) => {
     const shared = !!w.confirmed && w.confirmed.hash === w.head?.hash && w.rev === w.head?.rev;
-    return { worldId: w.worldId, name: w.name, savedAt: w.savedAt, shared, sharedBefore: !shared && !!w.confirmed };
+    return { worldId: w.worldId, name: w.name, savedAt: w.savedAt, shared, sharedBefore: !shared && !!w.confirmed, seen: w };
   };
   let menu = null;
   /** note = { text, kind } erscheint unter der Liste. */
@@ -388,9 +437,11 @@ export function createSession({ win, root, args = {} }) {
         onNew: features.open ? (name, opts) => createWorld(name, opts) : null,
         onProbe: features.open ? () => openProbe() : null,
         onWorld: features.open ? (worldId) => openWorld(worldId) : null,
-        onRemove: (worldId) => removeWorld(worldId),
+        onAsk: (worldId) => freshWorld(worldId, t),
+        onRemove: (worldId, seen) => removeWorld(worldId, seen),
         onExport: (worldId) => exportWorld(worldId),
-        onImport: (text) => importWorld(text),
+        onImport: (text, name, changed) => importWorld(text, changed),
+        onLater: () => prefs.set('keepLater', Date.now()),
         fullscreen: screenButton(), onControls: () => showControls(),
       });
       menu = view;
@@ -429,16 +480,25 @@ export function createSession({ win, root, args = {} }) {
       ],
     }));
   }
-  async function listWorlds(t = token) {
+  /** Weltliste neu lesen und zeigen. → Liste oder null, wenn es sie nicht gibt oder das Menü weg ist */
+  async function readWorlds(t) {
     let list;
     try {
       await settling;
       list = await (await library()).list();
     } catch (err) {
       if (alive(t)) { if (dbCode(err) === 'unavailable') showPlainMenu(err); else storageSilent(err); }
-      return;
+      return null;
     }
-    if (alive(t) && menu) menu.setWorlds(list.map(rowOf));
+    if (!alive(t) || !menu) return null;
+    menu.setWorlds(list.map(rowOf));
+    return list;
+  }
+  async function listWorlds(t = token) {
+    const list = await readWorlds(t);
+    if (!list) return;
+    const hint = list.length ? await keepHint() : null;
+    if (alive(t) && menu) menu.setKeep(hint);
   }
   const say = (t, text, kind = 'info') => { if (alive(t) && menu) menu.notice(text, kind); };
 
@@ -463,6 +523,7 @@ export function createSession({ win, root, args = {} }) {
   /** Startmenü → neue Welt mit Namen. */
   async function createWorld(name, { dayLength } = {}) {
     if (state !== 'menu') return;
+    askPersist();
     const t = token;
     try {
       // Die Tageslänge wählt das Startmenü (7N). Kapitel-, Baumeister- und Prüfwelten bleiben beim Standard.
@@ -507,17 +568,49 @@ export function createSession({ win, root, args = {} }) {
       const store = await (await library()).open(worldId);
       if (!alive(t)) { store?.close?.(); return; }
       if (!store) { say(t, STORE_TEXT.no_world, 'error'); listWorlds(t); return; }
-      // Eine Welt aus einer Datei gehört noch keiner Figur: wer sie eröffnet, spielt die erste.
-      if (!store.actorId()) store.bind(firstActor(store.peek()));
-      host(store);
+      if (store.actorId()) host(store); else askFigure(store);
     } catch (err) {
       console.warn('[glimmer] Welt öffnen', err);
       say(t, storeText(err, 'Die Welt ließ sich nicht öffnen.'), 'error');
     }
   }
-  async function removeWorld(worldId) {
+  /** Eine Welt aus einer Datei gehört auf diesem Gerät noch keiner Figur: Wer sie eröffnet, sagt, wer sie ist. Die andere bekommt die andere. */
+  function askFigure(store) {
+    const world = store.peek();
+    let chosen = false;
+    const button = ({ id, slot }) => {
+      const look = world.records.look?.[id] ?? DEFAULT_LOOKS[slot];
+      return { id: `figure-${slot}`, label: nameOf(look) || `Figur ${slot}`, swatch: `rgb(${colorOf('topColor', look.topColor).map((c) => Math.round(c * 255)).join(' ')})`,
+        run: () => { chosen = true; store.bind(id); host(store); } };
+    };
+    enter('menu', () => {
+      const off = panel(over, {
+        title: `Welche Figur spielst du in „${worldName(world)}“?`,
+        buttons: [...actorsOf(world).map(button), { id: 'menu', label: 'Zurück', run: () => showMenu() }],
+      });
+      return () => { off(); if (!chosen) settling = store.close(); };
+    });
+  }
+  /** Vor der Löschfrage: Ein anderes Fenster kann die Welt weitergespielt oder gelöscht haben, die Frage nennt den Stand auf der Platte. */
+  async function freshWorld(worldId, t) {
+    const list = await readWorlds(t);
+    if (list && !list.some((w) => w.worldId === worldId)) say(t, STORE_TEXT.no_world, 'error');
+  }
+  /** seen: Stand, den die Löschfrage gezeigt hat. Gilt er nicht mehr, kommt sie mit den neuen Angaben wieder. */
+  async function removeWorld(worldId, seen) {
     const t = token;
-    try { await (await library()).remove(worldId); } catch (err) { say(t, storeText(err, 'Die Welt ließ sich nicht löschen.'), 'error'); }
+    try {
+      await (await library()).remove(worldId, { seen });
+      say(t, '');
+    } catch (err) {
+      if (err?.code === 'changed') {
+        if (!await readWorlds(t) || !menu) return;
+        say(t, '');
+        menu.ask(worldId);
+        return;
+      }
+      say(t, storeText(err, 'Die Welt ließ sich nicht löschen.'), 'error');
+    }
     listWorlds(t);
   }
   async function exportWorld(worldId) {
@@ -533,16 +626,62 @@ export function createSession({ win, root, args = {} }) {
       say(t, storeText(err, 'Die Welt ließ sich nicht als Datei sichern.'), 'error');
     }
   }
-  async function importWorld(text) {
+  /** Welt aus Datei: Gibt es sie hier schon, entscheidet die Spielerin zwischen Kopie und Ersetzen. changed = File.lastModified. */
+  async function importWorld(text, changed = null) {
+    askPersist();
     const t = token;
     try {
-      const info = await (await library()).importWorld(text);
+      const l = await library();
+      const found = await l.inspect(text);
+      if (found.here) { if (alive(t)) askImport(text, found, changed); return; }
+      const info = await l.importWorld(text);
       say(t, `„${info.name}“ ist geladen.`);
     } catch (err) {
       console.warn('[glimmer] Welt aus Datei', err);
       say(t, storeText(err, STORE_TEXT.invalid_file), 'error');
     }
     listWorlds(t);
+  }
+  /** again: Der Stand hat sich geändert, seit die Tafel zuletzt fragte. Ihre Knöpfe gelten dann erst nach AGAIN_MS (Doppelklick). */
+  function askImport(text, found, changed, again = false) {
+    const { here } = found;
+    const settled = again ? performance.now() + AGAIN_MS : 0;
+    const load = async (how) => {
+      if (performance.now() < settled) return;
+      for (const b of over.querySelectorAll('.glim-panel button')) b.disabled = true;      // auch „Abbrechen“: Es wird schon geschrieben
+      const t = token;
+      let note;
+      try {
+        const l = await library();
+        let info;
+        try { info = await l.importWorld(text, how); } catch (err) {
+          if (err?.code !== 'changed') throw err;
+          const now = await l.inspect(text);
+          if (now.here) { if (alive(t)) askImport(text, now, changed, true); return; }
+          info = await l.importWorld(text);                  // inzwischen gelöscht: Es gibt nichts mehr zu ersetzen
+        }
+        note = { text: `„${info.name}“ ist geladen.`, kind: 'info' };
+      } catch (err) {
+        console.warn('[glimmer] Welt aus Datei', err);
+        note = { text: storeText(err, STORE_TEXT.invalid_file), kind: 'error' };
+      }
+      if (alive(t)) showMenu(note);
+    };
+    enter('menu', () => panel(over, {
+      title: `„${here.name}“ gibt es hier schon`,
+      text: [
+        again ? 'Diese Welt hat sich inzwischen in einem anderen Fenster geändert. Das sind die neuen Angaben:' : null,
+        standLine('Auf diesem Gerät', here.day, `gesichert ${stampText(here.savedAt)}`),
+        standLine('In der Datei', found.day, Number.isFinite(changed) ? `Datei vom ${stampText(changed)}` : ''),
+        found.rev < here.rev ? 'Die Datei ist älter. Beim Ersetzen verliert dieses Gerät, was danach kam.' : null,
+        'Wollt ihr gemeinsam zu einem alten Stand zurück, ladet ihn als Kopie. Beim Ersetzen holt euch der nächste Abgleich wieder auf den neueren Stand.',
+      ],
+      buttons: [
+        { id: 'copy', label: 'Als Kopie laden', primary: true, run: () => load({ copy: true }) },
+        { id: 'replace', label: 'Ersetzen', danger: true, run: () => load({ replace: true, seen: here }) },
+        { id: 'menu', label: 'Abbrechen', run: () => showMenu() },
+      ],
+    }));
   }
   /** Ein Entwurf kann Anker und Bauten versetzt haben. Finde den Kapitelplatz am fertigen Entwurf. */
   function builderWorld(overrides, { seed, name, spawnPlace }) {
@@ -587,10 +726,14 @@ export function createSession({ win, root, args = {} }) {
   }
   /** Entfernt ältere Testwelten dieses Geräts, `keepId` bleibt. */
   async function pruneTests(l, keepId) {
-    for (const w of await l.list()) if (isTestWorld(w.worldId) && w.worldId !== keepId) await l.remove(w.worldId);
+    for (const w of await l.list()) {
+      if (!isTestWorld(w.worldId) || w.worldId === keepId) continue;
+      try { await l.remove(w.worldId); } catch (err) { if (err?.code !== 'open_elsewhere') throw err; }      // ein anderes Fenster spielt sie noch
+    }
   }
   async function joinWorld() {
     if (state !== 'menu') return;
+    askPersist();
     const t = token;
     let store;
     try { store = (await library()).guest(); } catch (err) {
@@ -702,9 +845,10 @@ export function createSession({ win, root, args = {} }) {
       onSaveAt: (head) => (mine() ? saveAt(head) : Promise.reject(new Error('Sitzung beendet'))),
       onSaved: (info) => { if (mine()) saved(info?.head); },
       onSaveAsk: () => { if (mine()) saveTogether(); },
+      describe: () => describeStand(net.store),
     });
     enter('lobby', () => mountLobby(over, {
-      peer, role: net.role, notice,
+      peer, role: net.role, notice, unsaved: net.role === 'guest' && isVolatile(net.store),
       onConnected: () => { if (mine()) startSync(); },
       onBack: () => { if (mine()) showMenu(); },
     }));
@@ -735,7 +879,8 @@ export function createSession({ win, root, args = {} }) {
     enter('syncing', () => {
       const view = mountChoice(over, {
         ...info,
-        names: { mine: worldName(n.store.peek?.() || null) },
+        name: worldName(n.store.peek?.() || null),                  // beide Stände sind dieselbe Welt
+        chapters: STORY_CHAPTERS,
         onPick: (pick) => { if (n === net) n.sync?.choose(pick); },
         onBack: () => { if (n === net) showMenu(); },
       });
@@ -765,8 +910,9 @@ export function createSession({ win, root, args = {} }) {
       buttons: [{ id: 'menu', label: 'Zum Startmenü', primary: true, run: () => showMenu() }],
     }));
   }
-  async function startPlay({ head, actorId }) {
+  async function startPlay({ head, actorId, lasting = true }) {
     const id = net.id;
+    net.partnerLasting = lasting;
     net.store.bind(actorId);
     const checkpoint = await net.store.exportState();
     if (!net || net.id !== id || state !== 'syncing') return;
@@ -787,7 +933,7 @@ export function createSession({ win, root, args = {} }) {
     } else n.play.resync();
     n.head = head;
     const both = n.store.confirmed?.();
-    showSave(both && both.hash === head.hash ? 'both' : 'idle');
+    showSave(lasting && both && both.hash === head.hash ? 'both' : 'idle');
     enter('playing');
     // Was seit dem Ende des Abgleichs ankam, in seiner Reihenfolge einspielen (Älteres als der Stand verwirft die Partie selbst)
     const early = n.early || [];
@@ -877,6 +1023,7 @@ export function createSession({ win, root, args = {} }) {
     if (!net?.play || !net.sync || net.role !== 'host' || state !== 'playing') return false;
     const n = net;
     const id = n.id;
+    if (isVolatile(n.store)) { n.play.notify(VOLATILE_TEXT.host); return false; }      // auch die Gegenseite bestätigt dann nichts
     enter('saving');
     n.play.setRunning(false, { keep: true });
     showSave('saving');
@@ -892,7 +1039,7 @@ export function createSession({ win, root, args = {} }) {
       ok = true;
     } catch (err) {
       console.warn('[glimmer] Gemeinsam sichern', err);
-      why = err?.reason || err?.code || err?.message || null;
+      why = err?.remote === 'volatile' ? 'volatile' : err?.reason || err?.code || err?.message || null;
     }
     if (n !== net || n.id !== id || state !== 'saving') return ok;
     if (n.hold.size) { n.play.setRunning(false); showHold(); } else { enter('playing'); n.play.setRunning(true); }
@@ -900,9 +1047,13 @@ export function createSession({ win, root, args = {} }) {
     n.play.notify(ok ? 'Auf beiden Geräten gesichert.' : SAVE_TEXT[why] || (local ? 'Nur auf diesem Gerät gesichert.' : 'Der Stand ließ sich nicht sichern.'));
     return ok;
   }
-  /** Die Gegenseite sichert gemeinsam: den eigenen Stand schreiben und den Kopf melden. */
+  /** Die Gegenseite sichert gemeinsam: den eigenen Stand schreiben und den Kopf melden. Ohne dauerhaften Speicher sagt der Code es ihr. */
   async function saveAt() {
     const n = net;
+    if (isVolatile(n.store)) {
+      n.play?.notify(VOLATILE_TEXT.guest);
+      throw Object.assign(new Error(VOLATILE_TEXT.guest), { code: 'volatile' });
+    }
     showSave('saving');
     const head = n.play ? await n.store.put(n.play.snapshot()) : n.store.head();
     await n.store.flush?.();
@@ -923,7 +1074,8 @@ export function createSession({ win, root, args = {} }) {
     if (!net?.play || state !== 'playing') return;
     if (net.role === 'host') { saveTogether(); return; }
     const sent = net.sync?.askSave?.();
-    net.play.notify(sent ? 'Sicherung angefragt …' : 'Gerade lässt sich nicht sichern.');
+    const text = !net.partnerLasting && !isVolatile(net.store) ? VOLATILE_TEXT.partner : 'Sicherung angefragt …';      // die Gastgeberin erfährt es trotzdem
+    net.play.notify(sent ? text : 'Gerade lässt sich nicht sichern.');
   }
 
   /**
