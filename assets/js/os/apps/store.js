@@ -170,7 +170,7 @@ export default {
           bCheck.disabled = false;
           status.textContent = pwa.statusText(res);
           if (res === 'update') bCheck.textContent = 'Neu starten';
-          else toast(win, res === 'current' ? 'fableOS ist auf dem neuesten Stand' : 'Die Suche war gerade nicht möglich');
+          else if (res !== 'held') toast(win, res === 'current' ? 'fableOS ist auf dem neuesten Stand' : 'Die Suche war gerade nicht möglich');
         });
         const updateAll = async (ids) => {
           for (const id of ids) {
