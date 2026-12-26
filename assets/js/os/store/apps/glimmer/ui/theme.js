@@ -69,7 +69,7 @@ style('glimmer-materials', `
 }
 .glim .glim-hud-slot.is-active { transform: translateY(-2px); background: #61583e; }
 .glim :is(.glim-ed-pill,.glim-hud-key,.glim-hud-count,.glim-hud-clock b,.glim-hud-energy b,.glim-hud-coins b) { font-family: ui-monospace, monospace; }
-.glim :is(.glim-hud-pill,.glim-hud-name,.glim-hud-aim,.glim-hud-step,.glim-hud-hint,.glim-hud-status,.glim-ed-msg,.glim-ed-help) {
+.glim :is(.glim-hud-pill,.glim-hud-name,.glim-hud-aim,.glim-hud-step,.glim-hud-hint,.glim-hud-status,.glim-hud-teach,.glim-ed-msg,.glim-ed-help) {
   border-radius: 0; background-color: #22342dec; box-shadow: inset 2px 0 #af986b, 1px 2px #17251fe0;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }

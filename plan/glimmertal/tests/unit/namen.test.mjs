@@ -13,7 +13,7 @@ import { mod } from '../lib.mjs';
 
 const ROOT = path.dirname(fileURLToPath(mod('glimmer/play.js')));
 // Was der Browser im Fenster oder im Worker bereitstellt und die App benutzt. Ein neuer Name gehört nur hierher, wenn ihn wirklich der Browser stellt.
-const BROWSER = `window document self location screen Node IDBKeyRange requestAnimationFrame cancelAnimationFrame getComputedStyle addEventListener removeEventListener
+const BROWSER = `window document self location screen Node IDBKeyRange requestAnimationFrame cancelAnimationFrame getComputedStyle matchMedia addEventListener removeEventListener
   Worker ImageData ResizeObserver MutationObserver RTCPeerConnection`.split(/\s+/);
 // Von Node selbst, aber nicht im Browser vorhanden
 const NODE_ONLY = ['process', 'global', 'Buffer', 'setImmediate', 'clearImmediate', 'require', 'module', 'exports', '__filename', '__dirname'];

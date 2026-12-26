@@ -339,7 +339,7 @@ try {
 
   await face(A, [-7.3, 32, 1.5]);
   await frames(A, 2);
-  await A.page.keyboard.press('KeyQ');
+  await A.page.keyboard.press('KeyC');
   await until(A, (d) => d.panel()?.kind === 'craft');
   t.check('von Hand eine Werkbank herstellen', await craft(A, 'workbench') === 1 && await items(A, 'block.workbench') === 1);
   await closeBoard(A, 'craft');
