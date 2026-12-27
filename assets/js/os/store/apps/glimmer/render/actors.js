@@ -25,6 +25,7 @@
 //   stone   0…1 Leuchten der eigenen Steinhälfte (7M, Stärke aus stoneGlow in sim/map.js): kleiner Anhänger vor der Brust,
 //           Platz 1 trägt die linke, Platz 2 die rechte Hälfte. Ab 0,05 ein additiver Hof, der mit der Stärke wächst und an
 //           einem Ort der Geschichte (stone ≥ 0,85) leicht pulsiert. Fehlt stone, gibt es keinen Anhänger (bisheriges Bild).
+//   heart   Sekunden seit dem gemeinsamen Essen (H22): Herz wie bei der Geste „Herz“, HEART_TIME lang, ohne deren Haltung
 //   swing (−1…1) schwingt Arme und Beine gegenläufig, time (Sekunden) treibt Herz, Leuchtpunkt und Pulsieren,
 //   eye (Kameraauge) hält Leuchtpunkte aus der Ferne gut sichtbar.
 // markParts(mark, { blocks, time, eye } = {}) → Teile
@@ -104,6 +105,7 @@ const OTHER = { top: [0.7, 0.7, 0.72], bottom: [0.4, 0.4, 0.45], hair: [0.3, 0.3
 const MOUTH = [0.75, 0.32, 0.3];
 const CREAM = [0.96, 0.94, 0.88];
 const HEART = [1, 0.42, 0.6];
+export const HEART_TIME = 3;            // Sekunden: so lange steht das Herz nach dem gemeinsamen Essen
 
 // ---------- kleine Matrixbausteine (spaltenweise) ----------
 const translate = (x, y, z) => { const m = ident(); m[12] = x; m[13] = y; m[14] = z; return m; };
@@ -504,10 +506,12 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
   hairParts(st.hair, col, hb);
   if (st.extra !== 'ohne') extraParts(st.extra, { head, upper, box, W, T, front, col });
 
-  // Herz über dem Kopf
-  if (want.heart && k > 0) {
-    const rise = 2.02 + Math.min(age, 1.2) * 0.12 + 0.04 * Math.sin(age * 4);
-    const pop = k * (1 + 0.18 * Math.sin(age * 9) * Math.exp(-age * 1.5));
+  // Herz über dem Kopf: Geste „Herz“, oder actor.heart = Sekunden seit dem gemeinsamen Essen (H22)
+  const since = want.heart ? age : Number.isFinite(actor?.heart) ? Math.max(0, actor.heart) : null;
+  const beat = want.heart ? k : since === null ? 0 : smooth(since / 0.3) * (1 - smooth((since - HEART_TIME + 0.4) / 0.4));
+  if (beat > 0) {
+    const rise = 2.02 + Math.min(since, 1.2) * 0.12 + 0.04 * Math.sin(since * 4);
+    const pop = beat * (1 + 0.18 * Math.sin(since * 9) * Math.exp(-since * 1.5));
     const px = 0.075 * pop;
     const hm = chain(root, translate(0, rise, 0));
     HEART_ROWS.forEach((row, r) => {

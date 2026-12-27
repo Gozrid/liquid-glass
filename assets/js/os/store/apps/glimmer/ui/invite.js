@@ -35,7 +35,7 @@ export const INVITES = Object.freeze({
   meal: { text: '{Name} isst gerade. Iss mit!',
     holds: ({ records, tick, me, other, hasFood }, { actorId, otherId }) => {
       const m = records.meal[otherId], own = records.meal[actorId];
-      return !!m?.table && hasFood && tick - m.tick <= SHARED_WINDOW && !(own?.table === m.table && own.tick >= m.tick) && far(me, other) <= MEAL_NEAR;
+      return !!m?.table && m.shared !== m.day && hasFood && tick - m.tick <= SHARED_WINDOW && !(own?.table === m.table && own.tick >= m.tick) && far(me, other) <= MEAL_NEAR;
     } },
   rest: { text: '{Name} möchte bis morgen ausruhen.',
     holds: ({ records, hour }, { actorId, otherId }) => !!records.rest[otherId] && !records.rest[actorId] && hour < EVENING },

@@ -122,7 +122,7 @@ function feedUse(pos, records, inventory) {
   return { kind: 'animal.feed', payload: { pos }, verb: 'Füttern', what: level + lasts };
 }
 
-function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun', minute = null, ahead = '' }) {
+function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun', minute = null, ahead = '', tip = false }) {
   // 1 · Tier im Blick
   if (animal) {
     const def = ANIMAL_BY_ID.get(animal.kind);
@@ -146,7 +146,7 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
     if (id === 'block.crate') return { panel: 'crate', pos, verb: 'Kiste öffnen' };
     if (isClock(id)) return { panel: 'clock', pos, verb: 'Uhr ablesen' };          // 7B: Zeit, Tag und Jahreszeit (play.js · readClock)
     // 7G: mit einem Gericht in der Hand am Tisch essen (die Regel nennt den Tisch, gemeinsames Essen gibt beiden mehr)
-    if (id === 'block.table' && heldDef?.kind === 'food') return { kind: 'food.eat', payload: { itemId: held, pos }, verb: 'Essen', what: heldDef.name };
+    if (id === 'block.table' && heldDef?.kind === 'food') return { kind: 'food.eat', payload: { itemId: held, pos }, verb: 'Essen', what: heldDef.name + (tip ? ' · zu zweit gibt es mehr' : '') };
     const station = stationOf(id);
     if (station) return { panel: 'craft', pos, station, verb: 'Herstellen', what: station.name };
     if (id === 'block.trough') {

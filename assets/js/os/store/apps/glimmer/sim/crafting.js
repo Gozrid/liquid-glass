@@ -29,7 +29,8 @@
 //     → inventory (out des Rezepts), station[pos] entfällt
 //   food.eat { itemId, pos? }
 //     invalid (Felder, kein Gegenstand der Art 'food' mit energy, pos keine ganze Zelle) · no_material
-//     · full (Energie ist voll und das Gericht hat keine Stärke; 7G: ein Gericht mit Stärke darf man auch satt essen)
+//     · full (Energie ist voll und das Gericht hat keine Stärke; 7G: ein Gericht mit Stärke darf man auch satt essen.
+//       H22: am Tisch, den pos nennt, auch dann, wenn die andere höchstens SHARED_DISTANCE Blöcke von ihm steht oder dort gerade gegessen hat)
 //     → energy (restore um energy des Gerichts), inventory, meal[actorId] = { tick, day, table? }.
 //       7G · Tisch: pos darf einen block.table in Reichweite nennen. Sonst gilt der nächste Tisch in Reichweite
 //       (checkTarget, Abstand zum Auge, bei Gleichstand y, z, x). meal.table = 'x,y,z' dieses Tischs, ohne Tisch fehlt es.
@@ -40,11 +41,12 @@
 //       je Figur, die neuere ersetzt die ältere. Ein Gericht ohne Stärke lässt den Datensatz stehen.
 //       Datensätze nach Sammlung, dann Figur sortiert.
 //
-// SHARED_WINDOW = 600 · SHARED_DISTANCE = 4 (seit 7G ohne Wirkung, bleibt für Aufrufer) · SHARED_BONUS = 5 · MAX_COUNT = 20
+// SHARED_WINDOW = 600 · SHARED_DISTANCE = 4 (Blöcke zwischen Tischmitte und der anderen) · SHARED_BONUS = 5 · MAX_COUNT = 20
 // TABLE = 'block.table'
 // buffOf(records, actorId, tick) → { kind, until } oder null   (aus content/recipes.js weitergereicht)
 // BUFF_LIGHT = { radius, strength }   Punktlicht einer Figur mit Stärke 'light' für die Darstellung (play.js, OWN_GLOW-Form)
 // buffLight(records, actorId, tick) → BUFF_LIGHT oder null
+// sharedMeal(delta) → Tag oder null     Diese Revision hat beiden den gemeinsamen Bonus gebracht (Satz, Herz und Klang, H22)
 // tableOf(ctx, pos?) → 'x,y,z' des Tischs, an dem die handelnde Figur isst, oder null
 
 import { checkTarget, hasFields, isCell } from './actions.js';
@@ -65,6 +67,14 @@ export const BUFF_LIGHT = Object.freeze({ radius: 12, strength: 0.9 });
 
 /** Punktlicht für eine Figur mit der Stärke 'light' (Darstellung, beide Geräte), sonst null. */
 export const buffLight = (records, actorId, tick) => (buffOf(records, actorId, tick)?.kind === 'light' ? BUFF_LIGHT : null);
+
+/** Steht jemand höchstens SHARED_DISTANCE Blöcke von der Mitte des Tischs 'x,y,z'? */
+const nearTable = (pos, table) => !!table && Math.hypot(...table.split(',').map((v, i) => Number(v) + (i === 1 ? 0 : 0.5) - pos[i])) <= SHARED_DISTANCE;
+/** Nur die Revision des gemeinsamen Essens schreibt zwei Mahlzeiten, beide mit dem Tag des Bonus. */
+export function sharedMeal(delta) {
+  const meals = (delta?.records ?? []).filter((r) => r.collection === 'meal' && r.value);
+  return meals.length > 1 && meals.every((r) => Number.isSafeInteger(r.value.shared) && r.value.shared === meals[0].value.shared) ? meals[0].value.shared : null;
+}
 
 /** Der Tisch, an dem die handelnde Figur isst: pos, wenn dort ein Tisch in Reichweite steht, sonst der nächste in Reichweite. */
 export function tableOf(ctx, pos = null) {
@@ -175,19 +185,17 @@ export const craftRules = Object.freeze({
     if (!left) return { reject: 'no_material' };
     const { value, max } = energyOf(ctx.state, actorId);
     const buff = def.buff && Number.isSafeInteger(def.buff.ticks) && def.buff.ticks > 0 ? def.buff : null;
-    if (value >= max && !buff) return { reject: 'full' };
-
     const tick = ctx.state.clock.tick;
     const today = dayOf(ctx.state);
     const meals = ctx.state.records?.meal ?? {};
     const mine = meals[actorId] ?? null;
     const table = tableOf(ctx, payload.pos ?? null);
-    const partner = !table || mine?.shared === today ? null : Object.keys(ctx.state.actors).sort().find((id) => {
-      const m = meals[id];
-      if (id === actorId || !m || m.shared === today || m.table !== table) return false;
-      const age = tick - m.tick;
-      return age >= 0 && age <= SHARED_WINDOW;
-    }) ?? null;
+    const justAte = (id) => { const m = meals[id], age = tick - m?.tick; return !!table && m?.table === table && age >= 0 && age <= SHARED_WINDOW; };
+    // Satt nur an dem Tisch, den die Aktion nennt: Wer bloß in der Nähe steht, verschwendet nichts aus Versehen
+    const together = () => isCell(payload.pos) && table === key(payload.pos)
+      && Object.keys(ctx.state.actors).some((id) => id !== actorId && (justAte(id) || nearTable(ctx.state.actors[id].pos, table)));
+    if (value >= max && !buff && !together()) return { reject: 'full' };
+    const partner = !table || mine?.shared === today ? null : Object.keys(ctx.state.actors).sort().find((id) => id !== actorId && justAte(id) && meals[id].shared !== today) ?? null;
 
     const keep = Number.isSafeInteger(mine?.shared) ? { shared: mine.shared } : {};
     const records = [

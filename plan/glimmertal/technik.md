@@ -1025,7 +1025,7 @@ sim/clock.js [S]
   SEASONS = ['spring','summer','autumn','winter'] · SEASON_DAYS = 14 · YEAR_DAYS = 56
   calendarOf(day) → { year (ab 1), season, seasonIndex 0…3, dayOfSeason 1…14, dayOfYear 1…56 }
   dayOf(state) → Spieltag der laufenden Uhr                         „heute“ in allen Regeln und Systemen
-  ENERGY_MAX = 100 · BED_FROM = 1080 (18:00) · LATE_FROM = 1440 (00:00)
+  ENERGY_MAX = 100 · BED_FROM = 720 (12:00) · SLEEP_FROM = 1080 (18:00) · LATE_FROM = 1440 (00:00)
   energyOf(state, actorId) → { value, max }                         ohne Datensatz { value: 100, max: 100 }
   spend(state, actorId, n) → { collection: 'energy', id, value } oder null (zu wenig)
   restore(state, actorId, n) → { collection: 'energy', id, value }  höchstens bis max
@@ -1038,8 +1038,8 @@ records.rest[actorId]      = { bed: [x,y,z], tick }
 
 - **Systeme** laufen nur in `step`, also nur auf der Gastgeberin, nach der Bewegung und in der übergebenen Reihenfolge. Jedes System wird je Schritt höchstens einmal gefragt. Liefert es eine Gruppe, entsteht daraus eine eigene Revision mit `cause: 'sys.<id>'`. Sie trägt wie `flush: true` zuerst Uhr und Figurenstände. `step` reicht diese Revisionen in `deltas` zurück, die Sitzung sendet und sichert sie wie die einer Aktion. Ein System liefert `null`, wenn nichts fällig ist, und prüft das billig an einem Datensatz. Das Gastgerät fragt nie ein System.
 - **Kalender.** Tag 1 ist der 1. Frühling im Jahr 1. `calendarOf` ist rein.
-- **`rest.start { pos }`.** `invalid` · `out_of_bounds`, `out_of_reach` (`checkTarget`) · `nothing_there` (kein `block.bed`) · `too_early` (vor 18:00) · `occupied` (die andere Figur ruht in diesem Bett). Schreibt `rest[actorId]` mit `flush: true`. Ruht danach auch die andere Figur, stellt dieselbe Revision die Uhr auf 06:00 des nächsten Tags (`clock`). `rest.stop {}` entfernt den Datensatz, ohne Datensatz angenommen ohne Änderung.
-- **`daySystem`.** Ist `timeOf(tick).day` größer als `calendar.main.day`: eine Revision mit `calendar.main = { day: heute }`, der Energie jeder Figur und ohne `rest`-Datensätze. Energie am Morgen: 100, wer vor 00:00 im Bett lag. 90, wer danach ins Bett ging. 60, wer um 02:00 nicht im Bett lag. Höchstens 50, wessen Energie am Tagesende 0 war. Gegenstände gehen nie verloren. Fehlt `calendar.main` (ältere Welt), schreibt das System nur den heutigen Tag.
+- **`rest.start { pos }`.** `invalid` · `out_of_bounds`, `out_of_reach` (`checkTarget`) · `nothing_there` (kein `block.bed`) · `too_early` (vor 12:00, H17) · `occupied` (die andere Figur ruht in diesem Bett). Schreibt `rest[actorId]` mit `flush: true`. Ruht danach auch die andere Figur, stellt dieselbe Revision die Uhr auf 06:00 des nächsten Tags (`clock`). `rest.stop {}` entfernt den Datensatz, ohne Datensatz angenommen ohne Änderung.
+- **`daySystem`.** Ist `timeOf(tick).day` größer als `calendar.main.day`: eine Revision mit `calendar.main = { day: heute }`, der Energie jeder Figur und ohne `rest`-Datensätze. Wer ab Mittag schläft, bekommt dieselbe Abrechnung wie nach einem Schlaf um 22 Uhr. Energie am Morgen: 100, wer vor 00:00 im Bett lag. 90, wer danach ins Bett ging. 60, wer um 02:00 nicht im Bett lag. Höchstens 50, wessen Energie am Tagesende 0 war. Gegenstände gehen nie verloren. Fehlt `calendar.main` (ältere Welt), schreibt das System nur den heutigen Tag.
 - **Energie.** Regeln, die Kraft kosten, rufen `spend` und lehnen bei `null` mit `no_energy` ab. Der Datensatz gehört in dieselbe Gruppe. Kalender- und Energiehilfen (`calendarOf`, `dayOf`, `energyOf`, `spend`, `restore` samt Konstanten) liegen schon im Basis-Commit, damit F und K dagegen bauen. S ergänzt Ruhe, Tagesabrechnung, Systeme und die Gründe.
 - **Neue Ablehnungsgründe** in `REASONS`, angehängt in dieser Reihenfolge: `too_early`, `no_energy`, `no_tool`, `no_water`, `not_needed`, `not_ripe`, `wrong_season`, `not_ready`, `no_room`, `no_station`, `unknown_recipe`, `no_coins`, `not_for_sale`, `full`.
 - Bestehende Prüfungen bleiben grün. `step` ohne Systeme liefert `deltas: []`.
@@ -1092,7 +1092,7 @@ farm.clear { pos }                    invalid · checkTarget · not_soil (kein F
 animal.place { pos, itemId }          invalid · checkTarget · nothing_there (kein block.trough) · no_material · no_room (schon 4 Tiere an diesem Trog)
                                       → animal['a' + (state.rev + 1)] = { id, kind, home: pos, born: heute, since: 0, mood: 3 }, inventory
 animal.feed { pos }                   invalid · checkTarget · nothing_there · no_material (kein item.feed) · full (Trog voll)
-                                      → trough.feed + so viel wie passt und vorhanden, inventory
+                                      → trough.feed + höchstens FEED_STEP (5), so viel wie passt und vorhanden, inventory (H18)
 animal.pet { id }                     invalid · nothing_there (kein Tier) · out_of_reach (Auge bis animalPose(…).pos) · not_needed (heute schon)   → mood + 1, petted
 animal.collect { id }                 invalid · nothing_there · out_of_reach · not_ready   → Produkt ins Inventar (Laune 5: zwei Stück), ready entfällt, since 0
 hive.collect { pos }                  invalid · checkTarget · nothing_there (kein block.hive) · not_ready   → item.honey, ready entfällt, since 0
@@ -1159,9 +1159,9 @@ craft.make { recipeId, pos?, count = 1 }   invalid · unknown_recipe (auch Rezep
 craft.start { pos, recipeId }              nur Rezepte mit days: invalid · unknown_recipe · no_station · occupied (dort läuft schon etwas) · no_material
                                            → station[pos] = { pos, recipeId, ready: heute + days }, inventory
 craft.collect { pos }                      invalid · no_station · nothing_there (kein Auftrag) · not_ready   → inventory, station[pos] entfällt
-food.eat { itemId }                        invalid (kein 'food') · no_material · full (Energie ist voll)
+food.eat { itemId, pos? }                  invalid (kein 'food') · no_material · full (Energie ist voll, Ausnahme am Tisch in 16.5)
                                            → restore(energy), inventory, meal[actorId]. Hat die andere Figur vor höchstens 600 Schritten
-                                             gegessen und steht höchstens 4 Blöcke entfernt, erhalten beide einmal am Tag 5 Energie dazu (shared).
+                                             am selben Tisch gegessen (16.5), erhalten beide einmal am Tag 5 Energie dazu (shared).
 ship.put { pos, itemId, count }            invalid · checkTarget · nothing_there (kein block.crate) · not_for_sale (kein sell) · no_material
 ship.take { pos, itemId, count }           … · no_material (liegt nicht in der Kiste)
 order.place { pos, itemId, count }         … · not_for_sale (nicht in CATALOG) · no_coins   → purse − buy · count, order + count
@@ -1214,12 +1214,12 @@ audio/music.js [T]
 ```text
 mountHud       zusätzlich setEnergy({ value, max } oder null) · setCoins(n oder null)
                setDate({ season, dayOfSeason, year, weather } oder null)       neben der Uhr, mit Namen und Zeichen
-               setHint({ text, control: 'use' | 'break' | 'place' } oder null) kurzer Hinweis am Fadenkreuz: was die Taste jetzt tut
-               showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note? }) → schließt sich selbst oder auf Eingabe
+               setHint({ text, control: 'use' | 'break' | 'place', note? } oder null) kurzer Hinweis am Fadenkreuz: was die Taste jetzt tut
+               showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note?, notes? }) → schließt sich selbst oder auf Eingabe
                summaryOpen() → boolean                                         Die Karte nimmt jede Taste an sich, eine neu gedrückte schließt sie (in den ersten 600 ms nur der Knopf).
                                                                                play.js gibt vorher die Maus frei. Ist etwas offen (Szene, Menü, Tafel), kommt sie erst danach.
                closeSummary()                                                  schließt sie, closeTop() der Partie ruft das zuerst
-               setRest({ self, other } oder null)                              Ruhe-Anzeige: „Gute Nacht“, wer schon liegt, Aufstehen
+               setRest({ self, other, name } oder null)                        Ruhe-Anzeige: „Gute Nacht“, wer schon liegt, Aufstehen
 ui/panels.js [U]
   mountPanels(root, { blocks, onAct(kind, payload), onClose }) → { openCraft(data), openCrate(data), update(data), close(), isOpen(), dispose }
     openCraft({ station: { id, name, pos } oder null, recipes: [Recipe…], inventory, job?: { recipeId, ready, today } })
@@ -1229,7 +1229,7 @@ mountInventory zusätzlich onUse(itemId): „Essen“ bei Gerichten. Gegenständ
 reasonText     Meldungen für alle Gründe aus 11.2
 setSlots       je Platz wahlfrei fill (0…1) und fillText: Balken unten im Platz, bei 0 gestrichelter Rand; fillText ersetzt vorgelesen die Anzahl (H21)
 ui/item-info.js [U, rein]
-  itemInfo(itemId, { day, records, stalls }) → { text, state, use }     immer mit allen drei Feldern, '' oder null, wenn es nichts zu sagen gibt
+  itemInfo(itemId, { day, records, stalls, actorId }) → { text, state, use }     immer mit allen drei Feldern, '' oder null, wenn es nichts zu sagen gibt
     text       Saat: Jahreszeit und Dauer · Gericht: Energie und Stärke · Tier: freie Plätze · Kanne: Größe
     state      Saat: 'ok' | 'late' | 'off' · Tier: 'full' · sonst null. late und off stehen abgeblendet unter „Wächst gerade nicht“, full rot
     use        „Zutat für Brot, Kuchen und 3 weitere · Verkauf: 12 Münzen“, gerechnet aus RECIPES und sell
@@ -1254,9 +1254,11 @@ renderer.draw({ camera, actors, sky, time, marks, lights, props, weather, season
   props   = [{ kind: 'field', pos: Zelle des Felds, wet }                             jedes Feld, gegossen dunkler
              | { kind: 'crop', pos: Zelle des Felds, id: cropId, stage: 0…3, dead }  Pflanze auf dem Feld
              | { kind: 'animal', id: 'animal.…', pos: [x,y,z], yaw, mood, ready }
-             | { kind: 'job', pos: Zelle der Station, ready }…]                      Fass in Arbeit oder fertig
+             | { kind: 'job', pos: Zelle der Station, ready }                        Fass in Arbeit oder fertig
+             | { kind: 'feed', pos: Trog, level: 1…3 }…]                             Stroh auf dem Trog, leer zeigt er nur Holz (H18)
   weather = { kind: 'sun' | 'rain' | 'storm' | 'snow' | 'fog', strength: 0…1 }
   season  = 'spring' | 'summer' | 'autumn' | 'winter'
+  actors[i].heart   Sekunden seit dem gemeinsamen Essen: Herz über dem Kopf, HEART_TIME lang (H22)
   actors[i].rest    { bed: [x,y,z] } oder fehlt        liegende Figur auf dem Bett
   actors[i].held    Werkzeuge ('tool') als kleines Werkzeug in der Hand
 renderer.setWater([cx,cy,cz], cells oder null)        Wasserflächen eines Teilstücks aus water.cells (11.4), null entfernt sie
@@ -1290,6 +1292,8 @@ records.world.info = { name, content?: Zahl }
 
 - **Katalog.** `WORLD.kit = { each: { [itemId]: n }, shared: { [itemId]: n }, coins }`: je Figur Holzhacke, Holzkanne und sechs Möhrensaat, gemeinsam (im Inventar der Figur auf Platz 1) zwei Betten, Versandkiste, Werkbank und Futtertrog, 100 Münzen. Neue Welten beginnen mit Hof Fassung 2 und Inhaltsstand 2: Betten, Kiste und Werkbank stehen schon, das Inventar bekommt nur `each`, dazu `purse`, `energy`, `calendar`, `farmday` und `tradeday`. Auch eine neue Hofprobe beginnt so.
 - **Partie.** `play.js` setzt zusammen: Regeln `{ ...baseRules, ...farmRules, ...craftRules, ...tradeRules }` mit den Kapiteln, Systeme `[daySystem, farmSystem, tradeSystem]`, je Gerät ein `createWater`. Es sendet und sichert `step().deltas`, meldet Blockänderungen an `water.changed`, ruft je Bild `water.step` und reicht geänderte Teilstücke an `renderer.setWater`.
+- **Vorrang des Beets (Korrekturen H20).** `play.js` ruft `handUse(view)` aus `hof.js`. Mit Saat, Kanne, Hacke, Dünger oder Futter in der Hand geht das Beet oder der Trog im Blick dem Tier oder Glimmerwesen davor vor. Hat das Tier etwas zu geben, bleibt es beim Einsammeln. `useOf` allein kennt keine Glimmerwesen.
+- **Am Bett (Korrekturen H17)** heißt der Hinweis vor `SLEEP_FROM` „Bis morgen ausruhen“ und nennt mit `ahead`, was heute noch ansteht: das Fest (`festivalAhead` aus `sim/village.js`), sonst einen Prologschritt mit der Bedingung `evening` (G6).
 - **Benutzen (Q)** nach Ziel, in dieser Reihenfolge: Tier im Blick (`ready`: `animal.collect`, sonst `animal.pet`) · Wasser im Blickstrahl innerhalb der Reichweite: `can.fill` · `block.bed`: `rest.start` · `block.crate`: Kistentafel · Station: Herstelltafel · `block.trough`: mit Tier in der Hand `animal.place`, sonst `animal.feed` · `block.hive`: `hive.collect` · `block.seeds`: `seed.take` · `block.grass`, `block.dirt`: `farm.till` · `block.soil`: mit Saat in der Hand `farm.sow` · `block.soil_sown`: reif oder tot `farm.harvest`, sonst `farm.water` · Gericht in der Hand ohne Ziel: `food.eat`. Abbauen auf `block.soil`: `farm.clear`. `hud.setHint` nennt vorab, was Q tun wird.
 - **Anzeige und Klang.** HUD aus `energy`, `purse`, `calendar` und `weatherOf`. Morgens `showSummary` aus `ledger`. Jede bestätigte Revision mit `soundOf(cause)` spielt genau einen Klang je Gerät am Ort der Figur, Ablehnungen der eigenen Aktion `reject`. Lautstärke für Klang und Musik im Spielmenü, gemerkt je Gerät.
 - **Ruhe.** Mit `rest[actorId]` hält die Sitzung die eigene Figur an, jede Bewegung sendet `rest.stop`.
@@ -1577,11 +1581,11 @@ Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleibe
 
 ### 16.4 · Pflanzen und Glimmerwesen (7F)
 
-`content/farm.js` wächst auf etwa 40 Pflanzen mit Obstbäumen, Blumen, Kräutern und Glimmerpflanzen. `farm.fertilize { pos }` düngt ein Beet. Glimmerpflanzen und Glimmerwesen öffnen sich mit dem beendeten Finale. `pet[actorId]` hält das Glimmerwesen einer Figur, höchstens eines je Figur. Es folgt seiner Spielerin als Darstellung aus Figurenhaltung und Uhr.
+`content/farm.js` wächst auf etwa 40 Pflanzen mit Obstbäumen, Blumen, Kräutern und Glimmerpflanzen. `farm.fertilize { pos }` düngt ein Beet. Glimmerpflanzen und Glimmerwesen öffnen sich mit dem beendeten Finale. `pet[actorId]` hält das Glimmerwesen einer Figur, höchstens eines je Figur. Es folgt seiner Spielerin als Darstellung aus Figurenhaltung und Uhr. `farmUseOf` liefert zum Hinweis eine zweite Zeile `note` oder `{ none, hint }`, wenn nur etwas fehlt (H16).
 
 ### 16.5 · Küche, Werkzeug und Vorkommen (7G)
 
-Gerichte wachsen auf etwa 40. `buff[actorId] = { kind, until }` hält eine Stärke auf Zeit (Tempo, eigenes Licht, Ausdauer), `buffOf(records, actorId, tick)` liest sie. Der Essensbonus gilt am gemeinsamen Tisch. Die Glimmerstufe der Werkzeuge wird erreichbar, Spitzhacke und Axt kommen hinzu. Das Abbauen gewachsener Blöcke kostet Kraft nach Block und Werkzeugstufe, selbst gesetzte Baustoffe bleiben frei. Die Läden führen Erz, Barren und Stammholz, damit jede Werkzeugstufe auch in Welten mit Generator 1 erreichbar ist.
+Gerichte wachsen auf etwa 40. `buff[actorId] = { kind, until }` hält eine Stärke auf Zeit (Tempo, eigenes Licht, Ausdauer), `buffOf(records, actorId, tick)` liest sie. Der Essensbonus gilt am gemeinsamen Tisch. Satt darf man dort nur essen, wenn `pos` den Tisch nennt und die andere höchstens `SHARED_DISTANCE` (4) Blöcke von ihm steht oder in den letzten `SHARED_WINDOW` Schritten an ihm gegessen hat, sonst `full` (H22). `sharedMeal(delta)` erkennt die Revision des Bonus, daraus kommen auf beiden Geräten Satz, Herz (`actors[i].heart`) und Klang. Bis dahin sagt der Hinweis am Tisch „zu zweit gibt es mehr“, gemerkt als `tisch` in `glimmer.hilfe`. Die Glimmerstufe der Werkzeuge wird erreichbar, Spitzhacke und Axt kommen hinzu. Das Abbauen gewachsener Blöcke kostet Kraft nach Block und Werkzeugstufe, selbst gesetzte Baustoffe bleiben frei. Die Läden führen Erz, Barren und Stammholz, damit jede Werkzeugstufe auch in Welten mit Generator 1 erreichbar ist.
 
 ### 16.6 · Namen, Kleidung und Tageslänge (7N)
 

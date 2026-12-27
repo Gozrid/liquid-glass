@@ -53,7 +53,7 @@ import { moveBody, BODY, raycast, solidAt } from './world/collision.js';
 import { createSimulation, baseRules, formRules, giftRules } from './sim/actions.js';
 import { blueprintRules, blueprintCells, blueprintNeed, blueprintSkips } from './sim/building.js';
 import { farmRules, farmSystem, hiveSites, troughSites, troughsOf } from './sim/farm.js';
-import { craftRules } from './sim/crafting.js';
+import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { createVillage, festivalAhead, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
@@ -67,6 +67,7 @@ import { animalAt, waterAt, handUse, clearOf, hintOf, canLevel, propsOf, troughP
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
+import { HEART_TIME } from './render/actors.js';
 import { createStage } from './stage.js';
 import { createRoomView, frameTime, jumped, lerp, mix, tooClose } from './poses.js';
 import { attachInput } from './ui/input.js';
@@ -814,6 +815,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     hud.setPending(true);
     send('reliable', { type: 'action', ...action });
   }
+  let mealAt = -Infinity;         // Uhr des letzten gemeinsamen Essens: so lange steigen die Herzen auf (H22)
   /** Eine Revision dieses Geräts: Spiegel nachführen, Journal benachrichtigen. */
   function record(delta, kind = null) {
     const idle = !rec.scene.main;
@@ -826,6 +828,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     sceneCheck = 0;
     if (delta.cause === 'sys.day') morningEnergy = rec.energy[actorId]?.value ?? null;
     chime(delta, kind);
+    if (sharedMeal(delta)) {
+      mealAt = lastTick;
+      teacher.learn('tisch');
+      hud.setStatus(`Zusammen schmeckt es besser: +${SHARED_BONUS} Energie für euch beide.`);
+      sounds.play('story.agree');
+    }
     try { onDelta(delta); } catch (err) { console.error('[glimmer] Journal', err); }
   }
   /** Gastgeberin: Aktion prüfen und anwenden, Delta und Ergebnis an die Gegenstelle. → Ergebnis */
@@ -944,7 +952,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const day = today(), time = worldClock().timeOf(lastTick);
     return handUse({
       target, pet: sight.pet ?? null, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(), tick: lastTick,
-      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day), minute: time.minute, ahead: aheadToday(),
+      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day), minute: time.minute, ahead: aheadToday(), tip: !teacher.knows('tisch'),
       stalls: animalOfItem(heldOwn()) ? freeStalls(rec, allTroughs()) : null,
     });
   }
@@ -1664,11 +1672,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Die ausgeblendete eigene Figur bleibt in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
     const stone = stoneOf(poses);
     lastStone = stone;
+    const mealAge = Math.max(0, lastTick + part - mealAt) * TICK;
     const actors = Object.entries(poses).map(([id, p]) => ({
       id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
       look: rec.look[id] || undefined, held: heldOf(id, p), gesture: isDown(rec, id) ? null : gestureOf(id, p.pos),
       hidden: id === actorId ? hideSelf : veil(id, p.pos),
       ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}),
+      ...(mealAge < HEART_TIME ? { heart: mealAge } : {}),
       ...(isDown(rec, id) ? { fallen: true } : {}),            // W11: liegt am Boden
       ...stone,                                                // 7M: Steinhälfte nach dem Abstand der beiden
     }));

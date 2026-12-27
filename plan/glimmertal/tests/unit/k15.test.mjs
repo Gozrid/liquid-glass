@@ -79,6 +79,7 @@ const hook = registerHooks({ resolve(specifier, context, next) {
   return result;
 } });
 const HUD = await import(mod('glimmer/ui/hud.js'));
+const { createTeacher } = await import(mod('glimmer/ui/controls.js'));
 hook.deregister();
 const DONE = { finale: { done: ['abspann'] } }, FRUIT = 'item.crop.glimmerberry', SEED = 'item.seed.glimmerberry';
 const POS = [3, 19, 4], PLANT = { hit: POS, blockId: 'block.soil_sown' };
@@ -270,3 +271,66 @@ test('H17 · Hinweis am Bett: vor 18 Uhr „Bis morgen ausruhen“, dazu, was he
   assert.deepEqual([at(winter, 12, 0, been(1)), at(winter + 56, 12, 0, been(1))], [null, 'Lichterabend'], 'schon mitgefeiert · im nächsten Jahr wieder');
 });
 
+// ---------- H22 ----------
+const C = await import(mod('glimmer/sim/crafting.js'));
+const { energyOf } = K;
+const SOUP = 'item.food.carrot_soup', TABLE = [3, 1, 3];
+/** Zwei Figuren am Tisch, beide satt. eat(id) → Grund oder null, danach gilt das Ergebnis. */
+function meals({ a = [4.5, 1, 3.5], b = [2.5, 1, 3.5], energy = 100 } = {}) {
+  const world = { getBlock: (...p) => (p.join() === TABLE.join() ? 'block.table' : 'block.air'), inBounds: () => true };
+  const actors = { a: { id: 'a', pos: a }, b: { id: 'b', pos: b } };
+  const state = { clock: { tick: tickAt(5, 12) }, actors, records: { inventory: Object.fromEntries(['a', 'b'].map((id) => [id, { items: { [SOUP]: 5 } }])), energy: { a: { value: energy, max: 100 }, b: { value: energy, max: 100 } }, meal: {} } };
+  let last = null;
+  return { state, last: () => last, eat(id, itemId = SOUP) {
+    last = C.craftRules['food.eat']({ state, actor: actors[id], world, config: { reach: 5 }, physics: { BODY: { eye: 1.62 } } }, { actorId: id, payload: { itemId, pos: TABLE } });
+    for (const r of last.records ?? []) (state.records[r.collection] ??= {})[r.id] = r.value;
+    return last.reject ?? null;
+  } };
+}
+
+test('H22 · satt am selben Tisch: beide dürfen, allein bleibt es bei „satt“, nach 31 Sekunden auch', () => {
+  const m = meals();
+  assert.equal(m.eat('a'), null, 'die andere steht am Tisch');
+  assert.equal(C.sharedMeal(m.last()), null, 'eine allein');
+  m.state.clock.tick += 600;
+  assert.equal(m.eat('b'), null);
+  assert.equal(C.sharedMeal(m.last()), 5);
+  assert.deepEqual(['a', 'b'].map((id) => [energyOf(m.state, id).value, m.state.records.meal[id].shared]), [[100, 5], [100, 5]]);
+  assert.equal(m.eat('a'), null);
+  assert.equal(C.sharedMeal(m.last()), null, 'einmal am Tag');
+
+  const alone = meals({ b: [9.5, 1, 3.5] });
+  assert.equal(alone.eat('a'), 'full', 'sechs Blöcke vom Tisch');
+  assert.equal(alone.state.records.inventory.a.items[SOUP], 5, 'nichts verschwendet');
+  alone.state.actors.b.pos = [7.5, 1, 3.5];
+  assert.equal(alone.eat('a'), null, 'genau vier Blöcke');
+
+  // b isst und geht: 30 Sekunden lang darf a mitessen, danach nicht mehr
+  for (const [ticks, reason] of [[600, null], [620, 'full']]) {
+    const left = meals();
+    assert.equal(left.eat('b'), null);
+    left.state.actors.b.pos = [30.5, 1, 3.5];
+    left.state.clock.tick += ticks;
+    assert.equal(left.eat('a'), reason, `${ticks / 20} Sekunden`);
+  }
+  const hungry = meals({ energy: 10 });
+  hungry.eat('b'); hungry.state.clock.tick += 620; hungry.eat('a');
+  assert.equal(C.sharedMeal(hungry.last()), null, '31 Sekunden: kein Bonus');
+});
+
+test('H22 · Hinweis am Tisch, bis es einmal geklappt hat, und das Herz über der Figur', async () => {
+  const use = (tip) => H.hintOf(H.handUse({ target: { hit: TABLE, blockId: 'block.table' }, held: 'item.food.leek_pie', actorId: 'a', tip }));
+  assert.equal(use(true), 'Essen · Lauchkuchen · zu zweit gibt es mehr');
+  assert.equal(use(false), 'Essen · Lauchkuchen');
+  let saved = null;
+  const first = createTeacher({ save: (s) => { saved = s; } });
+  assert.equal(first.knows('tisch'), false);
+  first.learn('tisch');
+  assert.deepEqual([saved.seen, createTeacher({ saved }).knows('tisch')], [['tisch'], true]);
+  const { actorParts, HEART_TIME } = await import(mod('glimmer/render/actors.js'));
+  const count = (more) => actorParts({ id: 'a', slot: 1, pos: [0, 0, 0], yaw: 0, ...more }).length;
+  const heart = count({ gesture: { kind: 'heart', age: 1 } }) - count({});
+  assert.ok(heart > 0);
+  assert.equal(count({ heart: 1 }) - count({}), heart, 'dasselbe Herz wie bei der Geste');
+  assert.equal(count({ heart: HEART_TIME }), count({}));
+});
