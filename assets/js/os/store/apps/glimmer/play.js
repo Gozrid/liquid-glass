@@ -63,7 +63,7 @@ import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, handUse, clearOf, hintOf, canLevel, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { animalAt, waterAt, handUse, clearOf, hintOf, canLevel, propsOf, troughProps, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -78,7 +78,7 @@ import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
 import { infoLine } from './ui/item-info.js';
-import { animalOfItem, freeStalls } from './content/farm.js';
+import { animalOfItem, FEED, freeStalls } from './content/farm.js';
 import { isCreditsStep, mountJournal } from './ui/journal.js';
 import { turnOf, wayTo } from './ui/compass.js';
 import { bindAudioGate, createAudioGate } from './audio/context.js';
@@ -302,6 +302,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
   let propsDay = -1;
   let shadowProps = null;
+  let feedProps = null;           // Futter in den Trögen für die Darstellung (null = neu bilden)
   let troughs = null;             // stehende Tröge der Welt (null = neu suchen)
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
   let stopAsked = false;          // rest.stop ist unterwegs
@@ -352,7 +353,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
     if (touched.has('field') || delta.blocks?.length) shadowProps = null;
-    if (touched.has('trough') || delta.blocks?.length) troughs = null;
+    if (touched.has('trough') || delta.blocks?.length) troughs = feedProps = null;
     if (!rec.rest[actorId]) stopAsked = false;
     if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
     if (touched.has('blueprint')) { freeform = freeformNext(freeform, { type: 'sync', blueprints: rec.blueprint }); freeMarks.key = ''; }
@@ -800,7 +801,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Eine Revision dieses Geräts: Spiegel nachführen, Journal benachrichtigen. */
   function record(delta, kind = null) {
     const idle = !rec.scene.main;
+    const fed = kind === 'animal.feed' && delta.cause?.actorId === actorId ? delta.records?.find((r) => r.collection === 'trough') : null;
+    const had = fed ? rec.trough[fed.id]?.feed ?? 0 : 0;
     absorb(delta);
+    if (fed) hud.setStatus(`${fed.value.feed - had} Futter eingefüllt, ${inventory().items?.[FEED] || 'keins'} übrig.`);
     // Beginnt eine Szene gleich nach einem Ortswechsel (Ballonfahrt), kennt kein Schritt mehr den neuen Platz: alle Figuren aus dem Stand
     if (rec.scene.main) placeActors(idle ? actorsOf(sim.readState()) : delta);
     sceneCheck = 0;
@@ -1718,7 +1722,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
     if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day, weather: date?.weather }); propsDay = day; }
-    const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];
+    feedProps ??= troughProps({ records: rec, troughs: allTroughs() });
+    const props = [...fixedProps, ...feedProps, ...animalProps({ records: rec, tick: lastTick + part })];
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
     props.push(...pets);                                                                    // 7F: Glimmerwesen
     if (shadowsAtNight(rec, minute)) {
@@ -1836,7 +1841,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       buffer.length = 0;
       fixedProps = null;
       shadowProps = null;
-      troughs = null;
+      troughs = feedProps = null;
       stopAsked = false;
       carrySent = 'off';                                       // 7K: gehaltenes Licht nach dem Abgleich neu melden
       wakeAt = -Infinity;

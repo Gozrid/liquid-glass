@@ -32,6 +32,7 @@
 //   canLevel(inventory, records, actorId) → { water, power } der besten Kanne oder null (Balken in der Leiste)
 //   hintOf(use) → String                                     Text für hud.setHint
 //   propsOf({ records, today, weather }) → [prop…]                    Felder, Pflanzen und laufende Aufträge für renderer.draw (11.9)
+//   troughProps({ records, troughs }) → [{ kind: 'feed', pos, level: 1…3 }…]     Stroh in den Trögen (H18)
 //   animalProps({ records, tick }) → [prop…]                 Tiere an ihrem Ort zur Uhr tick (ändert sich je Bild)
 //   shadowsAtNight(records, minute) → Boolean                Nacht 21:00–6:00, Bruchlandung erledigt, „Friedlich“ aus
 //   shadowPropsOf({ records, world, hof }) → [{ kind: 'shadow', pos }…]   bis zu SHADOW_MAX Schatten über freien Hofbeeten
@@ -41,7 +42,7 @@
 //   dateOf({ day, seed }) → { day, season, dayOfSeason, year, weather }            für hud.setDate und die Darstellung
 //   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1 · SHADOW_MAX = 3 · SHADOW_GAP = 3
 
-import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, stageOf, animalPose, freeStalls, weatherOf, wetsFields } from './content/farm.js';
+import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, FEED, TROUGH_MAX, stageOf, animalPose, freeStalls, weatherOf, wetsFields } from './content/farm.js';
 import { itemDef } from './content/items.js';
 import { CHEST_BLOCK, isClock } from './content/blocks.js';
 import { stationOf, toolOf } from './content/recipes.js';
@@ -110,6 +111,17 @@ export function useOf(view = {}) {
   return { none: true, hint: view.stalls === 0 ? 'Alle Tröge sind voll. Stell noch einen auf.' : 'Zum Futtertrog bringen' };
 }
 
+/** Füttern mit Füllstand (H18): wie viel im Trog liegt und wie lange es seinen Tieren reicht. Ist er voll oder die Tasche leer, tut die Taste nichts. */
+function feedUse(pos, records, inventory) {
+  const feed = records.trough?.[key(pos)]?.feed ?? 0, level = `Futter ${feed} von ${TROUGH_MAX}`;
+  if (feed >= TROUGH_MAX) return { none: true, hint: level };
+  if (inventory && !inventory.items?.[FEED]) return { none: true, hint: `${level} · du hast keins dabei` };
+  const eats = Object.values(records.animal || {}).reduce((sum, a) => sum + (Array.isArray(a?.home) && key(a.home) === key(pos) ? ANIMAL_BY_ID.get(a.kind)?.eats ?? 0 : 0), 0);
+  const days = eats ? Math.floor(feed / eats) : 0;
+  const lasts = !eats || !feed ? '' : days > 1 ? ` · reicht ${days} Tage` : days ? ' · reicht bis morgen' : ' · reicht nicht für alle';
+  return { kind: 'animal.feed', payload: { pos }, verb: 'Füttern', what: level + lasts };
+}
+
 function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun' }) {
   // 1 · Tier im Blick
   if (animal) {
@@ -140,7 +152,7 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
         if (!free) return { none: true, hint: 'Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.' };
         return { kind: 'animal.place', payload: { pos, itemId: held }, verb: 'Einsetzen', what: `${heldDef.name} · noch ${free === 1 ? '1 Platz' : `${free} Plätze`} frei` };
       }
-      return { kind: 'animal.feed', payload: { pos }, verb: 'Füttern' };
+      return feedUse(pos, records, inventory);
     }
     if (id === 'block.hive') return { kind: 'hive.collect', payload: { pos }, verb: 'Honig ernten' };
     if (SEED_SOURCES[id]) return { kind: 'seed.take', payload: { pos }, verb: 'Saat nehmen' };
@@ -202,6 +214,12 @@ export function propsOf({ records = {}, today = 0, weather = 'sun' } = {}) {
     if (Array.isArray(s?.pos)) props.push({ kind: 'job', pos: s.pos, ready: s.ready <= today });
   }
   return props;
+}
+
+/** Futter in den stehenden Trögen (sim/farm.js · troughsOf): Lage 1 bis 7 Stück, 2 bis 14, 3 darüber. Leere Tröge zeigen nur Holz. */
+export function troughProps({ records = {}, troughs = [] } = {}) {
+  return troughs.map((pos) => ({ pos, feed: records.trough?.[key(pos)]?.feed ?? 0 })).filter((t) => t.feed > 0)
+    .map(({ pos, feed }) => ({ kind: 'feed', pos, level: feed > 14 ? 3 : feed > 7 ? 2 : 1 }));
 }
 
 export const SHADOW_MAX = 3;

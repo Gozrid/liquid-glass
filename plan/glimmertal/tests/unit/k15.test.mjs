@@ -122,3 +122,55 @@ test('H16 · Fabius an der Glimmerbeersaat und der Satz auf der Morgenkarte', ()
   assert.equal(F.dayNotes(5, { story: DONE, field: ripeField('crop.starlily') }, me)[0].slice(0, 23), 'Eure Glimmerpflanzen si');
   assert.equal(F.dayNotes(14, records, me).length, 2, 'Jahreszeit zuerst, dann der Hof');
 });
+
+// ---------- H18 ----------
+const { FEED } = await import(mod('glimmer/content/farm.js'));
+const TROUGH = { hit: POS, blockId: 'block.trough' };
+const living = (...kinds) => Object.fromEntries(kinds.map((k, i) => [`t${i}`, { id: `t${i}`, kind: `animal.${k}`, home: POS, born: 1, fed: 5, since: 0, mood: 3 }]));
+
+test('H18 · am Trog steht, wie viel drin ist und wie lange es reicht', () => {
+  const see = (feed, animal, items = { [FEED]: 9 }) => H.useOf({ target: TROUGH, inventory: { items }, actorId: 'a', records: { animal, trough: { [POS.join()]: { pos: POS, feed } } } });
+  const text = (...args) => H.hintOf(see(...args));
+  assert.equal(text(3, living('cow')), 'Füttern · Futter 3 von 20 · reicht bis morgen');
+  assert.equal(text(10, living('cow')), 'Füttern · Futter 10 von 20 · reicht 5 Tage');
+  assert.equal(text(10, living('cow', 'chicken', 'sheep', 'goat')), 'Füttern · Futter 10 von 20 · reicht 2 Tage');
+  assert.equal(text(1, living('cow')), 'Füttern · Futter 1 von 20 · reicht nicht für alle');
+  assert.equal(text(0, living('cow')), 'Füttern · Futter 0 von 20');
+  assert.equal(text(3, {}), 'Füttern · Futter 3 von 20', 'ohne Tiere an diesem Trog');
+  assert.deepEqual(see(20, living('cow')), { none: true, hint: 'Futter 20 von 20' });
+  assert.deepEqual(see(3, living('cow'), {}), { none: true, hint: 'Futter 3 von 20 · du hast keins dabei' });
+});
+
+test('H18 · zwei Tröge mit zehn Futter bekommen je fünf, viermal füllt einen Trog', () => {
+  const B = [5, 19, 4], state = { clock: { tick: DAY }, actors: {}, records: { inventory: { a: { items: { [FEED]: 10 } } }, trough: {} } };
+  const ctx = { state, actor: { pos: [4.5, 19, 5.5] }, config: { reach: 6 }, physics: { BODY: { eye: 1.6 } }, world: { inBounds: () => true, getBlock: () => 'block.trough' } };
+  const feed = (pos) => {
+    const out = F.farmRules['animal.feed'](ctx, { actorId: 'a', payload: { pos } });
+    for (const r of out.records ?? []) state.records[r.collection][r.id] = r.value;
+    return out.reject ?? null;
+  };
+  const stand = () => [POS, B].map((p) => state.records.trough[p.join()]?.feed ?? 0).concat(state.records.inventory.a.items[FEED] ?? 0);
+  assert.equal(feed(POS), null); assert.equal(feed(B), null);
+  assert.deepEqual(stand(), [5, 5, 0]);
+  assert.equal(feed(POS), 'no_material');
+  state.records.inventory.a.items = { [FEED]: 40 };
+  for (let i = 0; i < 3; i++) assert.equal(feed(POS), null);
+  assert.deepEqual([stand(), feed(POS)], [[20, 5, 25], 'full']);
+});
+
+test('H18 · Stroh im Bild nach Füllstand, Hunger auf der Morgenkarte', async () => {
+  const levels = [0, 1, 7, 8, 14, 15, 20].map((feed) => H.troughProps({ records: { trough: { [POS.join()]: { pos: POS, feed } } }, troughs: [POS] })[0]?.level ?? 0);
+  assert.deepEqual(levels, [0, 1, 1, 2, 2, 3, 3]);
+  assert.deepEqual(H.troughProps({ records: { trough: { [POS.join()]: { pos: POS, feed: 9 } } }, troughs: [] }), [], 'der Trog steht nicht mehr');
+  const { propParts } = await import(mod('glimmer/render/actors.js'));
+  const height = [1, 2, 3].map((level) => Math.max(...propParts({ kind: 'feed', pos: POS, level }).map((p) => p.m[13] - POS[1] - 1)));
+  assert.ok(height[0] > 0 && height[0] < height[1] && height[1] < height[2] && height[2] < 0.25, String(height));
+  assert.deepEqual(propParts({ kind: 'feed', pos: POS, level: 0 }), []);
+  const at = (animal, day = 6) => F.dayNotes(6, { animal, farmday: { main: { day } } });
+  const hungry = living('cow'), fed = living('cow', 'goat');
+  assert.deepEqual(at(hungry), ['Die Kuh fand nichts im Trog.']);
+  assert.deepEqual(at(fed), ['2 Tiere fanden nichts im Trog.']);
+  fed.t0.fed = 6;
+  assert.deepEqual(at(fed), ['Die Ziege fand nichts im Trog.']);
+  assert.deepEqual([at(hungry, 5), at({ t0: { ...hungry.t0, born: 6 } })], [[], []], 'noch nicht abgerechnet · heute erst gekommen');
+});

@@ -35,7 +35,7 @@
 //   animal.place { pos, itemId } invalid (kein Tier) · checkTarget · nothing_there (kein block.trough) · no_material
 //                                · no_room (TROUGH_ANIMALS Tiere mit home pos) → animal['a' + (rev + 1)], inventory
 //   animal.feed { pos }          invalid · checkTarget · nothing_there · no_material (kein Futter) · full (Trog voll)
-//                                → trough.feed + min(vorhanden, Platz), inventory
+//                                → trough.feed + min(vorhanden, Platz, FEED_STEP), inventory
 //   animal.pet { id }            invalid · nothing_there · out_of_reach (Auge bis animalPose(…).pos > reach) · not_needed
 //                                → mood + 1 (höchstens MOOD_MAX), petted = heute
 //   animal.collect { id }        invalid · nothing_there · out_of_reach · not_ready → Produkt (Laune 5: zwei), ready weg, since 0
@@ -87,7 +87,7 @@ import { itemDef } from '../content/items.js';
 import { SEASON_TEXT } from '../content/blocks.js';
 import {
   cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
-  FEED, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVE_RADIUS, MOOD_MAX, MOOD_START,
+  FEED, FEED_STEP, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVE_RADIUS, MOOD_MAX, MOOD_START,
   sowSeasons, finaleDone, FERTILIZER, GLIMMER_FRUIT, PETS_AT_NIGHT, petById, petOfCrop, petPose, wildPose, petGift, PET_MOOD_START, PET_MOOD_MIN,
 } from '../content/farm.js';
 
@@ -287,7 +287,7 @@ export const farmRules = Object.freeze({
     };
   },
 
-  /** Futter in den Trog: so viel, wie passt und vorhanden ist. */
+  /** Futter in den Trog: höchstens FEED_STEP, so viel, wie passt und vorhanden ist. */
   'animal.feed'(ctx, { actorId, payload }) {
     if (!validPos(payload)) return INVALID;
     const pos = payload.pos;
@@ -298,7 +298,7 @@ export const farmRules = Object.freeze({
     const have = countOf(inv, FEED);
     if (!have) return { reject: 'no_material' };
     const feed = recordsOf(ctx, 'trough')[cellKey(pos)]?.feed ?? 0;
-    const n = Math.min(have, TROUGH_MAX - feed);
+    const n = Math.min(have, TROUGH_MAX - feed, FEED_STEP);
     if (n <= 0) return { reject: 'full' };
     return {
       records: [rec('trough', cellKey(pos), { pos: [...pos], feed: feed + n }), inventoryRecord(actorId, take(inv, FEED, n))],
@@ -772,6 +772,13 @@ function seasonNote(day, records) {
   return `Morgen beginnt der ${name}.${n ? ` Erntet heute, was reif ist: ${n === 1 ? 'Eine Pflanze verdorrt' : `${n} Pflanzen verdorren`} über Nacht.` : ''}`;
 }
 
+const THE_ANIMAL = { 'animal.chicken': 'Das Huhn', 'animal.goat': 'Die Ziege', 'animal.cow': 'Die Kuh', 'animal.sheep': 'Das Schaf' };
+/** Tiere, die am Morgen des Tags nichts zu fressen fanden (H18). Gilt erst, wenn der Hof diesen Tag abgerechnet hat. */
+function hungerNote(day, records) {
+  if (records.farmday?.main?.day !== day) return '';
+  const hungry = Object.values(records.animal ?? {}).filter((a) => animalById(a?.kind) && a.born < day && a.fed !== day);
+  return !hungry.length ? '' : hungry.length > 1 ? `${hungry.length} Tiere fanden nichts im Trog.` : `${THE_ANIMAL[hungry[0].kind] ?? 'Ein Tier'} fand nichts im Trog.`;
+}
 /** Reife Glimmerpflanzen, solange die Figur noch ihr Wesen sucht (H16). Alle drei Arten locken eines an. */
 export function berryNote(records, actorId) {
   const ripe = seeksPet(records, actorId) ? Object.values(records.field ?? {}).filter((f) => wildKindAt(f, SOWN)) : [];
@@ -783,6 +790,7 @@ export function berryNote(records, actorId) {
 /** Sätze für die Morgenkarte des Tags. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
 export function dayNotes(day, records = {}, { actorId = null, berries = false } = {}) {
   const fest = [], dorf = [], hof = [], fund = [];
+  hof.push(hungerNote(day, records));
   if (berries) hof.push(berryNote(records, actorId));
   return [...fest, seasonNote(day, records), ...dorf, ...hof, ...fund].filter(Boolean).slice(0, NOTES_MAX);
 }

@@ -1465,6 +1465,22 @@ export function fieldParts(prop) {
   return [{ m: chain(translate(p[0] + 0.5, p[1] + 1.003, p[2] + 0.5), scale(1, 0.004, 1)), color: [0.1, 0.08, 0.1], glow: 0, alpha: 0.5 }];
 }
 
+const FEED_STRAW = Object.freeze([0.82, 0.68, 0.34]);
+/** Futter im Trog (H18): dünne Lage mit Holz am Rand, halb hoch, voll mit Haube. Halme liegen quer darauf, für jeden Trog etwas anders. */
+export function feedParts(prop) {
+  const p = prop?.pos, k = Math.max(0, Math.min(3, prop?.level | 0));
+  if (!point3(p) || !k) return [];
+  const [w, d, high] = [[0, 0, 0], [0.56, 0.5, 0.02], [0.74, 0.74, 0.07], [0.76, 0.76, 0.13]][k];
+  const at = (x, y, z, ...more) => chain(translate(p[0] + 0.5 + x, p[1] + 1 + y, p[2] + 0.5 + z), ...more);
+  const parts = [{ m: at(0, high / 2, 0, scale(w, high, d)), color: [...FEED_STRAW], glow: 0 }];
+  if (k === 3) parts.push({ m: at(0, high + 0.03, 0, scale(0.5, 0.06, 0.5)), color: shade(FEED_STRAW, 1.08), glow: 0 });
+  for (let i = 0; i < 3 + 3 * k; i += 1) {
+    const a = cellHash(i, p[0], p[2]), b = cellHash(p[2], i, p[0]), top = high + (k === 3 && Math.max(Math.abs(a - 0.5) * w, Math.abs(b - 0.5) * d) < 0.22 ? 0.06 : 0);
+    parts.push({ m: at((a - 0.5) * (w - 0.2), top + 0.008, (b - 0.5) * (d - 0.2), rotY(a * 7 + i), scale(0.26, 0.016, 0.035)), color: shade(FEED_STRAW, i % 2 ? 1.18 : 0.78), glow: 0 });
+  }
+  return parts;
+}
+
 const PRODUCT = Object.freeze({ chicken: 'item.egg', goat: 'item.milk.goat', cow: 'item.milk.cow', sheep: 'item.wool' });
 const PRODUCT_COLOR = Object.freeze({ chicken: [0.98, 0.93, 0.82], goat: [0.98, 0.98, 0.95], cow: [0.98, 0.98, 0.95], sheep: [0.96, 0.92, 0.82] });
 const SIGN = [1, 0.8, 0.28];
@@ -2052,6 +2068,7 @@ export function propParts(prop, { time = 0, walk = 0, phase = 0, eye = null } = 
   switch (prop?.kind) {
     case 'field': return fieldParts(prop);
     case 'crop': return cropParts(prop);
+    case 'feed': return feedParts(prop);
     case 'animal': return animalParts(prop, { walk, phase, time });
     case 'job': return jobParts(prop, { time });
     case 'shadow': return shadowParts(prop, time, eye);
@@ -2417,7 +2434,7 @@ export function createBoxLayer(gl) {
         const st = petState(prop, now, taken);
         const shown = { ...prop, pos: [st.x, st.y, st.z], yaw: st.yaw };
         sort(petParts(shown, { walk: st.walk, phase: st.phase, time: now }), raw(Math.floor(st.x), Math.floor(st.y + 0.3), Math.floor(st.z)));
-      } else if (prop.kind === 'field' || prop.kind === 'job' || prop.kind === 'shadow') {
+      } else if (prop.kind === 'field' || prop.kind === 'feed' || prop.kind === 'job' || prop.kind === 'shadow') {
         sort(propParts(prop, { time: now, eye: frame.eye }), raw(Math.floor(p[0]), Math.floor(p[1]) + 1, Math.floor(p[2])));
       } else if (prop.kind === 'creature' || prop.kind === 'guardian') {
         // 7K: Licht an der Körpermitte (Schweber höher); Leuchtteile halten Wesen auch in dunkler Nacht sichtbar
