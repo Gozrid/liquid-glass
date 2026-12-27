@@ -1406,7 +1406,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       h('span', name));
     const count = v.final ? `${v.chapterName || 'Kapitel'} geschafft` : `Schritt ${v.index} von ${v.count}`;
     const doEl = ctl ? h('span.glim-hud-step-do', { 'aria-label': `Bedienung: ${ctl === 'both' ? 'Faden oder Benutzen' : CONTROL_NAME[ctl]}` },
-      ...(ctl === 'both' ? ['thread', 'use'] : [ctl]).map(chip)) : null;
+      ...(ctl === 'both' ? ['thread', 'use'] : [ctl]).map((act) => chip(act))) : null;
     let el = step.el;
     if (!el) {
       step.live = h('div.glim-hud-step-live', { role: 'status', 'aria-live': 'polite' });
