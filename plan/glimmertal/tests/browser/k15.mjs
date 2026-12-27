@@ -1,0 +1,285 @@
+// k15.mjs — Glimmertal, Korrekturen H19, H16 und H18 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
+//
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog]
+//
+// abend: 13. Frühling kurz vor Mitternacht bis zum 1. Sommer, B lädt dazwischen neu · bett: Wer liegt, liest nichts · wesen: der ganze Weg zu zwei
+// Funkelfüchsen, dazu Karte und Hinweis in vier Formaten · trog: Füllstand in Bild und Hinweis, Hunger am Morgen
+import fs from 'node:fs';
+import path from 'node:path';
+import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
+import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-licht-mess.mjs';
+import { aim, face, panel } from './2i-hof-hilfen.mjs';
+import { open, playedWorld } from '../szenen/welt.mjs';
+
+const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
+const { tickAt } = await import(mod('glimmer/sim/clock.js'));
+const { travelCells } = await import(mod('glimmer/sim/story.js'));
+await assertServer();
+const only = process.argv.slice(2);
+const run = runDir('k15', new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()));
+const t = tally(), J = JSON.stringify, logs = [], metrics = {};
+const browser = await launch();
+const FRUIT = 'item.crop.glimmerberry', FEED = 'item.feed';
+const shot = (p, name) => p.page.screenshot({ path: path.join(run.dir, `${name}.jpg`), type: 'jpeg', quality: 76 });
+const tap = (p, sel) => { const n = p.page.locator(`${WIN} ${sel}`); return p.tablet ? n.tap() : n.click(); };
+const hint = (p) => p.page.evaluate((w) => { const n = document.querySelector(`${w} [data-glim-hint]:not([hidden])`); return n ? [n.dataset.text, n.dataset.note].filter(Boolean).join(' | ') : ''; }, WIN);
+const hintIs = async (p, want) => { for (let i = 0; i < 80; i++) { if (want instanceof RegExp ? want.test(await hint(p)) : await hint(p) === want) return true; await sleep(50); } return false; };
+const settled = (p) => until(p, (d) => !d.pending(), null, 15000);
+const press = async (p) => { await dbg(p, (d) => d.act('use')); await settled(p); };
+const clock = (A, B, day, hour, min = 0) => { const tick = tickAt(day, hour, min); return dbg(A, (d, tick) => d.setClock(tick), tick).then(() => until(B, (d, tick) => d.tick() >= tick, tick)); };
+/** Jede Meldung des HUD, in ihrer Reihenfolge. */
+const listen = (p) => p.page.evaluate((w) => {
+  const n = document.querySelector(`${w} .glim-hud-status`);
+  window.__said = [];
+  new MutationObserver(() => window.__said.push(n.textContent)).observe(n, { childList: true, characterData: true, subtree: true });
+}, WIN);
+const said = (p, text) => p.page.evaluate((text) => window.__said.filter((x) => x === text).length, text);
+const hears = async (p, text, ms = 6000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (await said(p, text)) return true; await sleep(60); } return false; };
+const card = async (p, day) => {
+  const sel = `${WIN} [data-glim-summary][data-day="${day}"]`;
+  await p.page.locator(sel).waitFor({ timeout: 20000 });
+  return p.page.evaluate((sel) => [...document.querySelectorAll(`${sel} [data-part="notes"] p`)].map((n) => n.textContent), sel);
+};
+const dismiss = async (p) => { await tap(p, '[data-glim-summary] [data-act="close"]'); await p.page.locator(`${WIN} [data-glim-summary]`).waitFor({ state: 'detached' }); };
+const hold = (p, item) => dbg(p, async (d, item) => { let i = d.bar().indexOf(item); if (i < 0) { const bar = d.bar(); bar[8] = item; d.request('inventory.bar', { bar }); i = 8; } d.slot(i); }, item).then(() => settled(p));
+
+function put(s, blocks) {
+  for (const [pos, blockId] of blocks) { s.blockEdits = s.blockEdits.filter((e) => e.pos.join() !== pos.join()); s.blockEdits.push({ pos, blockId }); }
+  s.blockEdits.sort((x, y) => x.pos[0] - y.pos[0] || x.pos[1] - y.pos[1] || x.pos[2] - y.pos[2]);
+}
+const clockAt = (s, day, hour, min) => { s.clock.tick = tickAt(day, hour, min); for (const k of ['calendar', 'farmday', 'tradeday']) s.records[k] = { main: { day } }; };
+/** Beide in Lindhain, dazu fertige Blöcke. */
+function lindhain(day, hour, min, more) {
+  const s = playedWorld('prolog', 'frei', { day, hour: 10 }), [a, b] = open(s).ids;
+  clockAt(s, day, hour, min);
+  Object.assign(s.actors[a], { pos: [-13.5, 20, -32.5] });
+  Object.assign(s.actors[b], { pos: [-13.5, 20, -33.6] });
+  more(s, a, b);
+  return s;
+}
+async function part(name, build, fn) {
+  if (only.length && !only.includes(name)) return;
+  t.note(`--- ${name}`);
+  const t0 = Date.now(), pair = [];
+  try {
+    const world = build();
+    for (const [i, size] of [{ width: 1280, height: 800 }, { width: 1180, height: 820, hasTouch: true }].entries()) {
+      const p = await openContext(browser, { ...size, tag: `${'AB'[i]}: ` });
+      p.tablet = !!i;
+      p.tag = 'AB'[i];
+      p.page.setDefaultTimeout(12000);
+      pair.push(p);
+      await devApp(p.page);
+      await stateIs(p, 'menu');
+    }
+    const [A, B] = pair;
+    await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'k15.world', mimeType: 'application/json', buffer: Buffer.from(encodeWorld(world)) });
+    await A.page.locator(`${WIN} .glim-world [data-act="open-world"]`).first().click();
+    await answerFigure(A.page);
+    await B.page.click(way('join'));
+    if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
+    await Promise.all([A, B].map(listen));
+    await loaded(A); await loaded(B);
+    await fn(A, B);
+    t.check(`${name}: beide Welten sind danach gleich`, !!await sameLive(A, B));
+  } catch (err) {
+    t.check(`${name}: ohne Abbruch`, false, err.stack);
+    for (const p of pair) await shot(p, `abbruch-${name}-${p.tag}`).catch(() => {});
+  }
+  metrics[`${name}Sekunden`] = Math.round((Date.now() - t0) / 1000);
+  for (const p of pair) { logs.push(...p.logs); await p.close(); }
+}
+
+// ---------- H19 ----------
+const TIRED = 'Ihr werdet müde. Um zwei Uhr schlaft ihr ein, und morgen fehlt euch Kraft.', EYES = 'Gleich fallen euch die Augen zu.', RIPE = 'Auf dem Beet ist noch etwas reif. Morgen ist es zu spät.';
+const BEDS = [[-13, 19, -32], [-13, 19, -31], [-13, 19, -30]];
+const late = (p) => p.page.evaluate((w) => document.querySelector(`${w} .glim-hud-clock`).dataset.late, WIN);
+await part('abend', () => lindhain(13, 23, 50, (s, a) => {
+  put(s, BEDS.map((pos) => [pos, 'block.soil_sown']));
+  s.records.field = Object.fromEntries(BEDS.map((pos, i) => [pos.join(), { pos, tilled: 0, crop: { id: 'crop.carrot', sown: 0, by: a, days: i ? 1 : 4, ...(i ? {} : { ripe: true }) } }]));
+}), async (A, B) => {
+  const early = await Promise.all([A, B].map(late));
+  await clock(A, B, 13, 0, 0);
+  for (const p of [A, B]) t.check(`${p.tag} · Mitternacht: Meldung und gefärbte Uhr`, await hears(p, TIRED) && await late(p) === 'true' && early.every((x) => x === 'false'), J(early));
+  await Promise.all([A, B].map((p) => shot(p, `abend-mitternacht-${p.tag}`)));
+  await B.page.reload();
+  if (!await stateIs(A, 'paused', 18000)) throw new Error('A wartet nicht auf B');
+  await devApp(B.page);
+  await stateIs(B, 'menu');
+  await A.page.locator(panel('again')).click();
+  await B.page.click(way('join'));
+  if (!(await connect(A, B)).ok) throw new Error('B kommt nicht zurück');
+  await listen(B);
+  await loaded(B);
+  await sleep(2500);
+  t.check('nach dem Neuladen kommt sie nicht noch einmal', await said(B, TIRED) === 0 && await said(A, TIRED) === 1, J([await said(A, TIRED), await said(B, TIRED)]));
+  await clock(A, B, 13, 1, 30);
+  for (const p of [A, B]) t.check(`${p.tag} · halb zwei: „Gleich fallen euch die Augen zu.“`, await hears(p, EYES));
+  await clock(A, B, 13, 1, 58);
+  for (const p of [A, B]) {
+    const notes = await card(p, 14);
+    t.check(`${p.tag} · Morgenkarte am Tag 14 nennt drei Pflanzen`, J(notes) === J(['Morgen beginnt der Sommer. Erntet heute, was reif ist: 3 Pflanzen verdorren über Nacht.']), J(notes));
+    await shot(p, `abend-karte-${p.tag}`);
+    await dismiss(p);
+  }
+  await clock(A, B, 14, 18, 0);
+  for (const p of [A, B]) t.check(`${p.tag} · am Abend vor dem Sommer: Es ist noch etwas reif`, await hears(p, RIPE) && await late(p) === 'false');
+  await clock(A, B, 14, 1, 58);
+  for (const p of [A, B]) {
+    const notes = await card(p, 15);
+    const dead = await dbg(p, (d) => Object.values(d.records().field).filter((f) => f.crop?.dead).length);
+    t.check(`${p.tag} · am Morgen sind genau die drei verdorrt, die Karte schweigt`, dead === 3 && !notes.length, J([dead, notes]));
+    await dismiss(p);
+  }
+});
+await part('bett', () => lindhain(5, 23, 50, (s, a, b) => { s.records.rest = { [b]: { bed: [6, 20, -9], tick: s.clock.tick } }; }), async (A, B) => {
+  await clock(A, B, 5, 0, 0);
+  t.check('A steht und liest sie', await hears(A, TIRED));
+  await sleep(1500);
+  t.check('B liegt und liest nichts', await said(B, TIRED) === 0);
+});
+
+// ---------- H16 ----------
+let plants = [];
+const SHOP = '[data-view="village"]:not([hidden])';
+await part('wesen', () => {
+  const s = playedWorld('finale', 'abspann', { day: 22, hour: 10 }), w = open(s), [a, b] = w.ids;
+  const at = w.village.personAt('fabius', tickAt(22, 9), s.records).pos.map(Math.floor);
+  const near = travelCells((p) => w.world.getBlock(...p), w.blocks, at, 2);
+  const taken = new Set([at, ...near].map((c) => `${c[0]},${c[2]}`)), solid = (p) => w.blocks.list[w.blocks.index[w.world.getBlock(...p)]].solid;
+  const mid = near[0].map((v, i) => (v + near[1][i]) / 2);
+  const cells = [];
+  for (let x = at[0] - 4; x <= at[0] + 4; x++) for (let z = at[2] - 4; z <= at[2] + 4; z++) {
+    const c = [x, near[0][1] - 1, z], far = Math.hypot(x - mid[0], z - mid[2]);
+    if (far > 1.2 && far < 3 && !taken.has(`${x},${z}`) && solid(c) && [1, 2].every((h) => w.world.getBlock(x, c[1] + h, z) === 'block.air')) cells.push([far, c]);
+  }
+  plants = cells.sort((x, y) => x[0] - y[0]).slice(0, 3).map(([, c]) => c);
+  if (plants.length < 3) throw new Error('kein Platz für drei Pflanzen');
+  put(s, plants.map((pos) => [pos, 'block.soil_sown']));
+  clockAt(s, 21, 1, 55);
+  s.records.field = Object.fromEntries(plants.map((pos) => [pos.join(), { pos, tilled: 0, wet: 21, crop: { id: 'crop.glimmerberry', sown: 0, by: a, days: 5 } }]));
+  s.records.purse.main.coins = 5000;
+  s.records.pet = {};
+  [a, b].forEach((id, i) => { Object.assign(s.actors[id], { pos: [near[i][0] + 0.5, near[i][1], near[i][2] + 0.5] }); delete s.records.inventory[id].items[FRUIT]; });
+  return s;
+}, async (A, B) => {
+  const NOTE = 'Eure Glimmerbeeren sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.';
+  const look = (p, pos) => aim(p, [pos[0], pos[1] + 0.12, pos[2]]);
+  for (const p of [A, B]) {
+    const notes = await card(p, 22);
+    t.check(`${p.tag} · die Morgenkarte kündigt den Besuch an`, notes.includes(NOTE), J(notes));
+    await shot(p, `wesen-karte-${p.tag}`);
+    await dismiss(p);
+  }
+  await clock(A, B, 22, 9, 0);
+  for (const p of [B, A]) {
+    const pos = await until(p, (d) => { const x = d.people().find((q) => q.id === 'fabius'); return x?.activity === 'work' ? x.pos : null; }, null, 60000);
+    await face(p, [pos[0], pos[1] + 1.05, pos[2]]);
+    if (!await until(p, (d) => d.use()?.personId === 'fabius')) throw new Error(`Fabius nicht im Fadenkreuz: ${J(await dbg(p, (d) => [d.use(), d.me()]))}`);
+    await dbg(p, (d) => d.act('use'));
+    await tap(p, `${SHOP} [data-key="buy"]`);
+    await tap(p, `${SHOP} [data-key="shop.buy:item.seed.glimmerberry"]`);
+    const text = await p.page.locator(`${WIN} ${SHOP} .glim-village-pick`).innerText();
+    t.check(`${p.tag} · Fabius sagt es beim Kauf`, text.includes('„Lasst eine stehen und kommt nachts wieder. Aber leise.“'), text);
+    await shot(p, `wesen-laden-${p.tag}`);
+    await p.page.keyboard.press('Escape');
+    await p.page.locator(`${WIN} ${SHOP}`).waitFor({ state: 'hidden' });
+  }
+  // Am Tag: Jede erntet eine Pflanze und hat damit ihre Beere, die dritte bleibt stehen
+  for (const [i, p] of [A, B].entries()) {
+    await hold(p, 'block.plank');
+    await look(p, plants[i]);
+    t.check(`${p.tag} · am Tag: Ernten mit zweiter Zeile`, await hintIs(p, 'Ernten · Glimmerbeere | ab 21 Uhr kommt Besuch'), await hint(p));
+    if (i) {
+      for (const [name, size] of Object.entries({ quer: { width: 1180, height: 820 }, hoch: { width: 820, height: 1180 }, handy: { width: 390, height: 844 } })) {
+        await p.page.setViewportSize(size);
+        await sleep(700);
+        await shot(p, `wesen-hinweis-${name}`);
+        await dbg(p, (d) => d.hud.showSummary({ day: 14, weather: 'sun', earned: 84, sold: [{ itemId: 'item.egg', n: 3 }], energy: { value: 60, max: 100 }, note: 'awake',
+          notes: ['Morgen beginnt der Sommer. Erntet heute, was reif ist: 8 Pflanzen verdorren über Nacht.', '2 Tiere fanden nichts im Trog.', 'Eure Glimmerbeeren sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.'] }));
+        await sleep(200);
+        const box = await p.page.evaluate((w) => { const c = document.querySelector(`${w} .glim-sum-card`), r = c.getBoundingClientRect(), g = document.querySelector(`${w} .glim-play`).getBoundingClientRect();
+          return { in: r.left >= g.left && r.right <= g.right && r.top >= g.top && r.bottom <= g.bottom, scrollt: c.scrollHeight - c.clientHeight, breit: c.scrollWidth - c.clientWidth }; }, WIN);
+        t.check(`Morgenkarte mit drei Sätzen · ${name}`, box.in && box.scrollt <= 0 && box.breit <= 0, J(box));
+        await shot(p, `karte-${name}`);
+        await dbg(p, (d) => d.hud.closeSummary());
+      }
+      await p.page.setViewportSize({ width: 1180, height: 820 });
+      await sleep(500);
+    }
+    await press(p);
+    t.check(`${p.tag} · hat ihre Beere`, await until(p, (d, id) => d.items()[id] >= 1, FRUIT) === true);
+    await hold(p, FRUIT);
+    await look(p, plants[2]);
+    t.check(`${p.tag} · am Tag mit der Beere: „Erst in der Nacht“`, await hintIs(p, /^Erst in der Nacht – ab 21 Uhr/), await hint(p));
+    await shot(p, `wesen-tag-beere-${p.tag}`);
+    await press(p);
+    t.check(`${p.tag} · und die Pflanze bleibt stehen`, await dbg(p, (d, k) => d.records().field[k].crop.ripe, plants[2].join()) === true);
+  }
+  await clock(A, B, 22, 21, 5);
+  for (const p of [A, B]) {
+    await hold(p, 'block.plank');
+    await look(p, plants[2]);
+    t.check(`${p.tag} · nachts ohne Beere in der Hand`, await hintIs(p, /Nimm eine Glimmerbeere in die Hand\.$/), await hint(p));
+    await shot(p, `wesen-nacht-${p.tag}`);
+    await hold(p, FRUIT);
+    t.check(`${p.tag} · nachts mit Beere: Anbieten`, await hintIs(p, 'Anbieten · Glimmerbeere für Funkelfuchs'), await hint(p));
+    await press(p);
+    const me = await dbg(p, (d) => d.actorId);
+    for (const q of [A, B]) t.check(`${p.tag} hat ihren Fuchs, ${q.tag} sieht ihn`, await until(q, (d, me) => d.records().pet[me]?.kind === 'pet.fox', me) === true);
+  }
+  await hold(B, 'block.plank');
+  t.check('danach steht an der Pflanze wieder nur „Ernten“', await hintIs(B, 'Ernten · Glimmerbeere') || /Streicheln/.test(await hint(B)), await hint(B));
+  await shot(A, 'wesen-fuechse');
+});
+
+// ---------- H18 ----------
+const TROUGHS = [[-13, 20, -30], [-15, 20, -33]];
+await part('trog', () => lindhain(3, 9, 0, (s, a, b) => {
+  put(s, TROUGHS.map((pos) => [pos, 'block.trough']));
+  s.records.inventory[a].items[FEED] = 40;
+  s.records.inventory[b].items[FEED] = 10;
+  const animal = (id, kind, home) => [id, { id, kind, home, born: 1, since: 0, mood: 3 }];
+  s.records.animal = Object.fromEntries([animal('k15-1', 'animal.cow', TROUGHS[0]), animal('k15-2', 'animal.goat', [-40, 20, -30])]);
+}), async (A, B) => {
+  const [T1, T2] = TROUGHS;
+  for (const p of [A, B]) await hold(p, FEED);
+  await Promise.all([aim(A, T1), aim(B, T1)]);
+  t.check('leerer Trog: „Futter 0 von 20“', await hintIs(A, 'Füttern · Futter 0 von 20') && await hintIs(B, 'Füttern · Futter 0 von 20'), J([await hint(A), await hint(B)]));
+  await shot(A, 'trog-leer');
+  await press(B);
+  t.check('B füllt fünf ein, fünf bleiben', await hears(B, '5 Futter eingefüllt, 5 übrig.') && await said(A, '5 Futter eingefüllt, 5 übrig.') === 0);
+  t.check('A sieht den neuen Stand', await hintIs(A, 'Füttern · Futter 5 von 20 · reicht 2 Tage'), await hint(A));
+  await sleep(300);
+  await shot(A, 'trog-duenn');
+  await aim(B, T2);
+  await hintIs(B, 'Füttern · Futter 0 von 20');
+  await press(B);
+  t.check('der zweite Trog bekommt den Rest', await hears(B, '5 Futter eingefüllt, keins übrig.') && await until(A, (d, [x, y]) => d.records().trough[x]?.feed === 5 && d.records().trough[y]?.feed === 5, [T1.join(), T2.join()]) === true);
+  t.check('ohne Futter in der Tasche steht das da', await hintIs(B, 'Futter 5 von 20 · du hast keins dabei'), await hint(B));
+  await shot(B, 'trog-keins-dabei');
+  await press(A); await sleep(300);
+  await shot(A, 'trog-halb');
+  for (let i = 0; i < 2; i++) { await press(A); await sleep(150); }
+  t.check('nach viermal ist er voll und die Taste tut nichts', await hintIs(A, 'Futter 20 von 20') && await dbg(A, (d) => d.use()?.none) === true && await dbg(A, (d, id) => d.items()[id], FEED) === 25, await hint(A));
+  await sleep(300);
+  await shot(A, 'trog-voll');
+  await aim(B, T1); await sleep(400);
+  await shot(B, 'trog-voll-B');
+  await clock(A, B, 3, 1, 58);
+  for (const p of [A, B]) {
+    const notes = await card(p, 4);
+    t.check(`${p.tag} · am Morgen steht das hungrige Tier auf der Karte`, J(notes) === J(['Die Ziege fand nichts im Trog.']), J(notes));
+    await dismiss(p);
+  }
+  // Abgebauter Trog: Das Stroh bleibt nicht in der Luft
+  await dbg(A, (d, pos) => d.request('block.remove', { pos }), T2);
+  await settled(A);
+  for (const p of [A, B]) t.check(`${p.tag} · ohne Trog kein Stroh`, await until(p, (d) => d.scene().props.filter((x) => x.kind === 'feed').length === 1) === true);
+});
+
+fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
+const failed = t.done(logs);
+await closeAll(browser);
+console.log(run.dir);
+process.exit(failed ? 1 : 0);
