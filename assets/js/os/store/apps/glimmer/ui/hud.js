@@ -60,13 +60,13 @@
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
 //                               beendet. Nur other: kleiner Hinweis bei der Uhr, dass die andere schon liegt.
 //                               · [data-glim-rest] data-self, data-other; Knopf [data-glim-ui] data-act="wake"
-//   setFreeform(view | null)    Freies Formen (15.5): Zeile unter „Tagebuch“ mit Zustand und Knöpfen (≥ 48 × 48, ohne Fokus).
-//                               view aus freeformView(). Kopieren: Kopieren (ab einer Ecke), Vorlagen, Ablegen; Setzen: Drehen,
+//   setGift(view | null)        Gabe in der Hand (15.5, Korrekturen B24): Zeile unter „Tagebuch“ mit Namen, beiden Tasten und „Ablegen“
+//                               (≥ 48 × 48, ohne Fokus). view = { gift, title, keys } aus giftView() (ui/controls.js), beim Freien Formen
+//                               dazu die Felder aus freeformView(). Kopieren: Kopieren (ab einer Ecke), Vorlagen, Ablegen; Setzen: Drehen,
 //                               Spiegeln, Vorlagen, Kopieren, Ablegen. Knopf meldet onFreeform({ type: 'turn' | 'mirror' | 'journal'
-//                               | 'copy' | 'drop' }) · [data-glim-freeform] data-mode, data-id, data-turn, data-mirror, data-corners,
+//                               | 'copy' | 'drop' }) · [data-glim-gift] = Gabe, data-mode, data-id, data-turn, data-mirror, data-corners,
 //                               data-ready, data-problem; Knöpfe data-act turn · mirror · list · copy · drop. null blendet aus.
-//   setStatus(text, kind?)      mit kind (z. B. 'blueprint.place') gelten zuerst die Sätze aus ACTION_REASONS
-//   onFreeform(event) optional: Bedienimpuls der Zeile Freies Formen, Bedeutung wie bei freeformNext
+//   onFreeform(event) optional: Bedienimpuls der Zeile der Gabe, Bedeutung wie bei freeformNext. 'drop' legt jede Gabe ab
 //   onJournal() optional: Tagebuch öffnen
 //   onWake()   optional: „Aufstehen“ gedrückt (die Sitzung sendet rest.stop)
 //   7K · Gefahr und Kampf (technik.md 16.8):
@@ -95,7 +95,7 @@
 //   copyCheck({ hand, blueprints, getBlock?, skips? }) → { ok, reason, from, to, size, blocks } · COPY_PROBLEMS[reason] → Satz
 //   copyPayload(hand, name) → { from, to, name } | null · placePayload(hand, origin) → { id, origin, turn, mirror } | null
 //   freeformMarks({ hand, blueprints, aim, blueprintCells, limit? }) → marks für renderer.draw · freeformView({ hand, blueprints,
-//   inventory, aim?, helpers }) → Anzeige für setFreeform · blueprintRows(blueprints, inventory, blueprintNeed?) · needRows
+//   inventory, aim?, helpers }) → Anzeige für setGift · blueprintRows(blueprints, inventory, blueprintNeed?) · needRows
 //   · blueprintShape · selectionBox · cleanName · blueprintName · sizeText · turnText · FREEFORM_LIMITS · PREVIEW_MAX
 //   blueprintCells und blueprintNeed kommen aus sim/building.js (6S) und werden als Parameter hereingereicht.
 // stepControl(view) → 'thread' | 'use' | 'both' | null   rein: Bedienung neben dem Schritt (view.control, sonst nach role)
@@ -712,7 +712,7 @@ export function turnText(turn = 0, mirror = null) {
 }
 
 /**
- * Anzeige der Gabe am HUD (hud.setFreeform): rein aus Hand, Blaupausen und Bestand.
+ * Anzeige der Gabe Freies Formen am HUD (hud.setGift): rein aus Hand, Blaupausen und Bestand.
  *   Kopieren → { mode: 'copy', corners: 0–2, size (Quader zur zweiten oder anvisierten Ecke) | null, problem: Grund aus copyCheck | null, text }
  *   Setzen   → { mode: 'place', id, name, size (nach Umformung), turn, mirror, blocks, missing: [{ id, n }], ready, text }
  * helpers = { blueprintCells, blueprintNeed } aus sim/building.js (Parameter, damit Prüfungen Ersatz hereinreichen).
@@ -1155,7 +1155,7 @@ const FORM_EVENTS = { turn: () => ({ type: 'turn' }), mirror: () => ({ type: 'mi
   copy: () => ({ type: 'copy' }), drop: () => ({ type: 'drop' }) };
 const FORM_ICONS = { turn: 'redo', mirror: 'mode', list: 'menu', copy: 'select', drop: 'clear' };
 const FORM_LABELS = { turn: ['Drehen', 'Vorlage eine Vierteldrehung drehen'], mirror: ['Spiegeln', 'Vorlage spiegeln: aus, an X, an Z'],
-  list: ['Vorlagen', 'Blaupausen im Tagebuch öffnen'], copy: ['Kopieren', 'Zwei neue Ecken zum Kopieren markieren'], drop: ['Ablegen', 'Freies Formen ablegen'] };
+  list: ['Vorlagen', 'Blaupausen im Tagebuch öffnen'], copy: ['Kopieren', 'Zwei neue Ecken zum Kopieren markieren'], drop: ['Ablegen', 'Gabe ablegen'] };
 
 style('glimmer-hud-freeform', `
 .glim-hud-form { flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 8px; white-space: normal; max-width: 100%; box-sizing: border-box;
@@ -1165,7 +1165,10 @@ style('glimmer-hud-freeform', `
 .glim-hud-form-head b { font-size: 13px; color: #d9f0ff; }
 .glim-hud-form-text { font-size: 12px; color: rgba(255, 255, 255, .88); overflow-wrap: anywhere; }
 .glim-hud-form-note { font-size: 12px; color: #ffc9a8; }
-.glim-hud-form-note[hidden] { display: none; }
+:is(.glim-hud-form-note, .glim-hud-form-text, .glim-hud-form)[hidden] { display: none; }
+/* Eine Gabe mit nur einem Knopf: „Ablegen“ steht rechts neben dem Text, damit die Zeile niedrig bleibt */
+.glim-hud-form[data-mode=""]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
+.glim-hud-form[data-mode=""] .glim-hud-form-btns { grid-area: 1 / 2 / span 2; align-self: center; }
 .glim-hud-form-btns { display: flex; flex-wrap: wrap; gap: 4px; }
 .glim .glim-hud-form-btns button { display: grid; place-items: center; align-content: center; gap: 1px; min-width: 48px; min-height: 48px; padding: 3px 4px;
   border: 2px solid #262c25; border-radius: 0; color: var(--cream, #fff3d8); background: #49564a; box-shadow: inset 2px 2px #74816d, inset -2px -2px #324035;
@@ -1236,12 +1239,14 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     type: 'button', dataset: { glimUi: '', act: 'journal' }, 'aria-keyshortcuts': 'J',
     onclick: () => { if (!gone) onJournal(); },
   }, 'Tagebuch', h('kbd', { 'aria-hidden': 'true' }, 'J')) : null;
-  // Freies Formen (15.5): Zeile mit Zustand und Bedienknöpfen, nur mit Zeiger oder Touch; Tastatur über das Tagebuch
+  // Gabe in der Hand (15.5, B24): Zeile mit Zustand und Bedienknöpfen, nur mit Zeiger oder Touch; Tastatur über Esc, Leiste und Tagebuch
+  const formTitle = h('b');
   const formText = h('span.glim-hud-form-text');
+  const formKeys = h('span.glim-hud-form-text');
   const formNote = h('span.glim-hud-form-note');
-  const formBtns = h('div.glim-hud-form-btns', { role: 'toolbar', 'aria-label': 'Freies Formen' });
-  const form = h('section.glim-hud-pill.glim-hud-form', { hidden: true, dataset: { glimUi: '', glimFreeform: '', mode: '' }, 'aria-label': 'Freies Formen' },
-    h('div.glim-hud-form-head', h('b', 'Freies Formen'), formText), formNote, formBtns);
+  const formBtns = h('div.glim-hud-form-btns', { role: 'toolbar', 'aria-label': 'Gabe in der Hand' });
+  const form = h('section.glim-hud-pill.glim-hud-form', { hidden: true, dataset: { glimUi: '', glimGift: '', mode: '' }, 'aria-label': 'Gabe in der Hand' },
+    h('div.glim-hud-form-head', formTitle, formText), formKeys, formNote, formBtns);
   const formPick = (e) => {
     const b = e.target.closest('button[data-act]');
     if (!b || gone || typeof onFreeform !== 'function') return;
@@ -1642,23 +1647,27 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       }
       drawTarget();
     },
-    setFreeform(view) {
+    setGift(view) {
       if (gone) return;
-      const v = view && (view.mode === 'copy' || view.mode === 'place') ? view : null;
+      const v = view?.gift ? view : null;
       const key = v ? JSON.stringify(v) : null;
       if (key === formKey) return;
       formKey = key;
       form.hidden = !v;
       form.dataset.mode = v?.mode || '';
+      form.dataset.glimGift = v?.gift || '';
       if (!v) { formBtns.replaceChildren(); return; }
       Object.assign(form.dataset, { id: v.id || '', turn: String(v.turn ?? ''), mirror: v.mirror || '', corners: String(v.corners ?? ''),
         ready: String(v.mode === 'place' ? !!v.ready : true), problem: v.problem || '' });
+      formTitle.textContent = v.title;
       formText.textContent = v.text || '';
+      formText.hidden = !v.text;
+      formKeys.textContent = v.keys || '';
       const missing = v.mode === 'place' && v.missing?.length
         ? `Es fehlen ${v.missing.map(({ id, n }) => `${n} × ${def(id)?.name || id}`).join(', ')}` : '';
       formNote.textContent = missing || (v.problem ? COPY_PROBLEMS[v.problem] || '' : '');
       formNote.hidden = !formNote.textContent;
-      const acts = v.mode === 'place' ? ['turn', 'mirror', 'list', 'copy', 'drop'] : [...(v.corners ? ['copy'] : []), 'list', 'drop'];
+      const acts = !v.mode ? ['drop'] : v.mode === 'place' ? ['turn', 'mirror', 'list', 'copy', 'drop'] : [...(v.corners ? ['copy'] : []), 'list', 'drop'];
       formBtns.replaceChildren(...acts.map((act) => h('button', {
         type: 'button', tabIndex: -1, dataset: { act }, 'aria-label': FORM_LABELS[act][1],
         'aria-pressed': act === 'mirror' ? String(!!v.mirror) : null,

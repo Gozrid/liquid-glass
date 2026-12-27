@@ -847,7 +847,7 @@ async function stationFormen() {
   await hold(a, S);
   for (const [x, y, z] of shape.filter((c) => c[3] === S)) await placeBlock(a, [ox + x, 20 + y, oz + z]);
   await chooseGift(a, 'freiform');
-  const strip = node(a, '[data-glim-freeform]');
+  const strip = node(a, '[data-glim-gift]');
   await strip.waitFor();
   await aimCell(a, [ox, 20, oz + 1]);
   await rightClick(a);

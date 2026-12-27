@@ -5,6 +5,9 @@
 //   TEACH       die sechs Hinweise beim ersten Spielen [{ id, key, touch }], TEACH_END der Schluss. **fett** hebt Taste oder Fläche hervor.
 //   NEWS        Hinweise, wenn etwas Neues kommt { ghost }, {Name} steht für die andere
 //   GIFTS       Satz je Gabe mit ihrer Bedienung (G7) · giftText(id, touch) setzt Taste oder Fläche ein
+//   HAND        Was „Setzen“ und „Abbauen“ mit einer Gabe in der Hand tun (B24) · handText(id, touch) setzt Tasten oder Flächen ein
+//   giftView({ gift, form, corner, freeform, touch }) → Ansicht für hud.setGift | null   form: Formstab an, corner: seine erste Ecke steht,
+//               freeform: Ansicht aus freeformView()
 //   ROWS        Zeilen der Seite „Steuerung“ [{ acts: [Auslöser aus KEYS…], name, key, touch, needs? }], needs: Gabe, ohne die „später“ dabeisteht
 //   createTeacher({ saved, save(stand), show(hinweis | null), without? }) → Ablauf der Hinweise:
 //     did(id)                 die Handlung eines Hinweises ist getan: laufen · springen · bauen · benutzen · inventar · tagebuch
@@ -49,6 +52,24 @@ export const GIFTS = Object.freeze({
   lichtsaat: 'Ihr habt die Lichtsaat. Im Tagebuch unter Gaben benutzen: Auf Gras oder Erde gepflanzt, hält sie Schatten fern.',
   freiform: 'Ihr könnt frei formen. Im Tagebuch unter Gaben benutzen: zwei Ecken wählen, dann kopieren, drehen, spiegeln.',
 });
+/** Bedienung der Gabe in der Hand, für die Zeile unter „Tagebuch“ (Korrekturen B24, B27). */
+export const HAND = Object.freeze({
+  formstab: '{Setzen} setzt die erste Ecke · {Abbauen} baut ab',
+  'formstab.ecke': 'Zweite Ecke setzen mit {Setzen} · {Abbauen} verwirft die erste',
+  wasserform: '{Setzen} setzt eine Quelle · {Abbauen} nimmt sie fort',
+  steinruf: '{Setzen} hebt · {Abbauen} senkt',
+  lichtsaat: '{Setzen} pflanzt auf Gras oder Erde · {Abbauen} nimmt sie auf',
+  'freiform.copy': '{Setzen} wählt eine Ecke · {Abbauen} verwirft die Auswahl',
+  'freiform.place': '{Setzen} setzt das Bauwerk · {Abbauen} wählt neue Ecken',
+});
+const GIFT_NAME = { formstab: 'Formstab', wasserform: 'Wasserform', steinruf: 'Steinruf', lichtsaat: 'Lichtsaat', freiform: 'Freies Formen' };
+export const handText = (id, touch) => (HAND[id] ?? '').replace('{Setzen}', controlText('place', touch)).replace('{Abbauen}', controlText('break', touch));
+export function giftView({ gift = null, form = false, corner = false, freeform = null, touch = false } = {}) {
+  const id = form ? 'formstab' : gift;
+  if (!Object.hasOwn(GIFT_NAME, id ?? '')) return null;
+  const now = id === 'freiform' ? `freiform.${freeform?.mode ?? 'copy'}` : corner && form ? 'formstab.ecke' : id;
+  return { ...(id === 'freiform' ? freeform : null), gift: id, title: GIFT_NAME[id], keys: handText(now, touch) };
+}
 export const giftText = (id, touch) => (GIFTS[id] ?? '').replace('{Faden}', controlText('thread', touch));
 export const ROWS = Object.freeze([
   { acts: ['move'], name: 'Laufen', key: 'W A S D oder Pfeiltasten', touch: 'links ziehen' },

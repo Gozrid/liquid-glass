@@ -73,7 +73,7 @@ import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, stuckText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
-import { GIFTS, HELP_KEY, createTeacher, giftText } from './ui/controls.js';
+import { GIFTS, HELP_KEY, createTeacher, giftText, giftView } from './ui/controls.js';
 import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
@@ -345,6 +345,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       ghostCount = Object.keys(rec.ghost).length;
       if (othersGhosts()) teacher.news('ghost', nameOf(rec.look[otherId]));
     }
+    if (touched.has('rest') && rec.rest[actorId]) dropGift();             // B24: am nächsten Morgen ist die Hand frei
     if (touched.has('inventory') || touched.has('can')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
@@ -380,7 +381,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     hud.setSlots(hotbar(), slot);
     if (views?.inventory.isOpen()) views.inventory.update(plain(inventory()));
   }
+  /** Gabe und Formstab ablegen (Korrekturen B24). → true, wenn etwas in der Hand war */
+  function dropGift() {
+    if (!gift && !formActive) return false;
+    gift = null;
+    formActive = false;
+    formStart = null;
+    return true;
+  }
+  /** Die Wahl eines Platzes legt die Gabe ab. Der Formstab bleibt: Die Leiste wählt sein Material. */
   function pickSlot(n) {
+    gift = null;
     slot = ((Number(n) || 0) % 9 + 9) % 9;
     offInput?.setSlot(slot);
     paintSlots();
@@ -491,8 +502,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   });
   /** Bedienimpulse der Gabe Freies Formen aus Tagebuch und HUD (ui/hud.js · freeformNext). */
   function onFreeform(e) {
+    if (e.type === 'drop') { dropGift(); return; }
     if (!rec.ability.freiform) return;
-    if (e.type === 'drop') { gift = null; return; }
     if (e.type === 'journal') { openJournal('blueprints'); return; }
     freeform = freeformNext(freeform, e);
     if (e.type === 'hold' || e.hold) { gift = 'freiform'; formActive = false; formStart = null; setSuggest(false); journal.close(); }
@@ -1244,9 +1255,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   offInput = attachInput(el, {
     onMove(m) { if (player.busy() || blocked()) return; axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; if (m.jump && !viewOpen()) teacher.did('springen'); },
     onLook(d) { if (active() && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
-    onAction(name, detail) {
+    onAction(name, detail, face) {
       wake();
-      if (name === 'menu') { if (blocked() || !closeTop()) onMenu(); return; }
+      // Esc schließt erst, was offen ist, legt dann die Gabe ab und öffnet zuletzt das Menü. Die Fläche „Menü“ öffnet es gleich (B24)
+      if (name === 'menu') { if (blocked() || !(closeTop() || (!face && !player.busy() && dropGift()))) onMenu(); return; }
       if (player.busy() || blocked()) return;
       if (name === 'journal') { if (journal.isOpen()) journal.close(); else openJournal(); return; }
       if (name === 'slot') pickSlot(detail);
@@ -1551,7 +1563,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     else if (target) {
       ziel = { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' };
       // Was sich nicht abbauen lässt, zeigt nicht „Abbauen“: „Benutzen“, wenn Q hier etwas tut, sonst nur den Namen
-      if (ziel.mode === 'break' && world.blocks.list[world.blocks.index[target.blockId]]?.breakable === false) ziel.verb = clearOf(target, rec) ? 'Einebnen' : use && !use.none ? 'Benutzen' : '';
+      // Mit einer Gabe baut „Abbauen“ nichts ab: Dann steht nur der Name da, die Zeile der Gabe nennt beide Tasten (B24)
+      if (gift || (formStart && ziel.mode === 'break')) Object.assign(ziel, { mode: 'break', verb: '' });
+      else if (ziel.mode === 'break' && world.blocks.list[world.blocks.index[target.blockId]]?.breakable === false) ziel.verb = clearOf(target, rec) ? 'Einebnen' : use && !use.none ? 'Benutzen' : '';
     }
     hud.setTarget(ziel);
     // Hinweis am Fadenkreuz: was „Benutzen“ jetzt tut. Hacken nennt er nur, wenn Saat oder Werkzeug in der Hand liegt:
@@ -1561,10 +1575,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const foe = sight.creature ? creatureDef(rec.creature[sight.creature.id]?.kind)?.name
       : sight.guardian && !sight.guardian.peaceful ? GUARDIANS[sight.guardian.id]?.name ?? 'Wächter' : '';
     const fightHint = foe && !isDown(rec, actorId) && !suggest ? `Schlagen · ${foe}` : '';
-    const hint = fightHint || (gift === 'freiform' ? (freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen')
-      : gift ? GIFT_HINTS[gift] : formActive ? (formStart ? 'Formstab · Zweite Ecke setzen' : 'Formstab · Erste Ecke setzen')
-      : use?.hint ? use.hint : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '');
-    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: fightHint ? 'break' : formActive || gift ? 'place' : use?.hint ? null : 'use' } : null); }
+    const useHint = use?.hint ? use.hint : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
+    // Die Gabe erklärt ihre eigene Zeile (B24). Nur Freies Formen sagt hier noch, was „Setzen“ tut, solange „Benutzen“ kein Ziel hat
+    const formHint = gift !== 'freiform' ? '' : freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen';
+    const hint = fightHint || useHint || formHint;
+    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: fightHint ? 'break' : !useHint ? 'place' : use.hint ? null : 'use' } : null); }
 
     // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
     const hof = !!rec.calendar.main;
@@ -1648,12 +1663,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (story?.partnerMark && !stall) marks.push({ pos: story.partnerMark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     if (formActive && formStart) marks.push({ pos: formStart, kind: 'adjacent' });
     // Freies Formen: Zeile am HUD und Vorschau der Ecken oder des Bauwerks. Die Vorschau rechnet nur neu, wenn Hand oder Ziel wechseln.
+    const strip = gift === 'freiform' ? freeformView({ hand: freeform, blueprints: rec.blueprint, inventory: inventory(), aim: target, helpers: FREEFORM }) : null;
+    hud.setGift(giftView({ gift, form: formActive, corner: !!formStart, freeform: strip, touch: touchOn(el) }));
     if (gift === 'freiform') {
-      hud.setFreeform(freeformView({ hand: freeform, blueprints: rec.blueprint, inventory: inventory(), aim: target, helpers: FREEFORM }));
       const freeKey = JSON.stringify([freeform, target?.hit ?? null, target?.adjacent ?? null]);
       if (freeKey !== freeMarks.key) freeMarks = { key: freeKey, marks: freeformMarks({ hand: freeform, blueprints: rec.blueprint, aim: target, blueprintCells }) };
       marks.push(...freeMarks.marks);
-    } else hud.setFreeform(null);
+    }
     // Abspann: öffnet sich einmal je Partie, sobald der Schritt finale/abspann die eigene Zustimmung erwartet (ui/credits.js),
     // nach einer Szene schon unter ihrer Blende
     if (hasStory && (!viewOpen() || player.closing()) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
@@ -1882,6 +1898,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       people: () => plain(people),
       /** Hofprobe: Schritt im HUD (View oder null), eigener aktiver Faden, Ziele der Schritte. */
       step: () => (stepView ? plain(stepView) : null),
+      gift: () => ({ gift, form: formActive, corner: formStart ? [...formStart] : null }),
       teach: () => teacher.state(),
       /** Hof: was „Benutzen“ jetzt täte, Tier und Wasser im Blick, Wasserstand, Tag, Kraft, Münzen, Klang, offene Tafel. */
       use: () => (use ? plain(use) : null),
