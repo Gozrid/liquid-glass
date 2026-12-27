@@ -173,7 +173,7 @@ const SITES = {
   kammgebirge: { name: 'Kammgebirge', anchor: 'eingang' },
   daemmermoor: { name: 'Dämmermoor', anchor: 'eingang' },
   himmelsinseln: { name: 'Himmelsinseln', anchor: 'korb-inseln', kind: 'sky' },
-  stollen: { name: 'Probestollen', anchor: 'eingang' },
+  stollen: { name: 'Probestollen', anchor: 'eingang', trial: true },        // nur in Welten der Hofprobe auf der Karte (B27)
 };
 /** Anker, die den Ballon tragen (Kennung beginnt mit ballon oder korb). Die Partie kann die Orte auch selbst als balloon übergeben. */
 const BALLOON = /^(ballon|korb)/;
@@ -192,13 +192,15 @@ export function journalActors(actors, actorId, names = null) {
  * Der aktuell gültige Marker kommt aus dem Interpreter, auch nach einem Ruf an eine neue Stelle.
  * Orte: ein Stecknadel je Ort (Himmelsinseln mit kind 'sky'). Ballon: je Ort ein Pin kind 'balloon' am ersten Anker
  * ballon… oder korb… (genau 'ballon' bevorzugt); balloon = [{ pos, placeId? }] ersetzt diese Ableitung.
+ * trial: Welt der Hofprobe, nur dort steht der Probestollen auf der Karte.
  */
-export function journalPins({ actors, actorId, anchors, view, balloon = null, names = null }) {
+export function journalPins({ actors, actorId, anchors, view, balloon = null, names = null, trial = false }) {
   const sites = new Map();
   const balloons = new Map();
   for (const { placeId, id, pos } of anchors ?? []) {
     if (!hasPos(pos)) continue;
     const site = SITES[placeId];
+    if (site?.trial && !trial) continue;
     if (!sites.has(placeId) || id === site?.anchor) {
       sites.set(placeId, { id: placeId, kind: site?.kind ?? 'place', name: site?.name ?? label(placeId), pos });
     }
@@ -828,7 +830,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     if (page === 'scenes' && !hasScenes) page = 'chapter';
     map?.update(records ?? {});
     for (const [key, tab] of tabs) tab.setAttribute('aria-pressed', String(page === key));
-    const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors, balloon: data.balloon ?? null, names: data.names }) : null;
+    const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors, balloon: data.balloon ?? null, names: data.names, trial: !!records?.story?.fadenprobe }) : null;
     const history = page === 'history' ? journalHistory(chapters, records) : null;
     const figures = page === 'chapter' ? journalActors(actors, actorId, data.names).map(({ id, kind, name }) => ({ id, kind, name })) : null;
     const prints = page === 'blueprints' ? [records?.blueprint, records?.inventory?.[actorId], data.freeform, confirming] : null;

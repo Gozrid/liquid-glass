@@ -7,7 +7,8 @@
 //                                          showSummary(morgen | null) → close, summaryOpen() → boolean, closeSummary(), setRest(ruhe | null), dispose }
 //   blocks  = Blocktabelle { list, index } (8.2); Farbfelder aus blocks.list[n].color
 //   slots   = [{ blockId, count } | null …] höchstens 9, active = Platz 0…8; count: null = unbegrenzt (Baumeister), ohne Zahl.
-//             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0.
+//             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0
+//             (blass und ohne Zahl, B27).
 //             blockId darf auch eine Kennung aus ITEMS sein (content/items.js, 10.5): Name und Farbe aus itemDef, Symbol nach Art
 //             statt Würfelfeld, Platz mit data-kind="item" (Blöcke: data-kind="block").
 //             fill 0…1 (wahlfrei, H21): blauer Balken unten im Platz, bei 0 gestrichelter Rand (data-fill). fillText ersetzt in der
@@ -1508,11 +1509,11 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
         return h('button.glim-hud-slot', {
           type: 'button', tabIndex: -1, dataset: { slot: i, block: s?.blockId || '', kind: d?.kind || '', ...(fill === null ? {} : { fill: fill.toFixed(3) }) },
           class: [i === active ? 'is-active' : '', !s || (!free && count <= 0) ? 'is-empty' : '', fill === 0 ? 'is-dry' : ''].filter(Boolean).join(' '),
-          'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${s.fillText || count}`) : 'leer'}`, 'aria-pressed': String(i === active),
+          'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${s.fillText || count || 'aufgebraucht'}`) : 'leer'}`, 'aria-pressed': String(i === active),
         },
         h('span.glim-hud-key', String(i + 1)),
         d ? h('span.glim-hud-swatch', { class: d.kind === 'item' ? 'is-item' : '', html: itemSvg(d), style: swatchStyle(d) }) : null,
-        d && !free && fill === null ? h('span.glim-hud-count', String(count)) : null,
+        d && !free && count > 0 && fill === null ? h('span.glim-hud-count', String(count)) : null,
         fill === null ? null : h('span.glim-hud-fill', h('i', { style: { width: `${fill * 100}%` } })));
       }));
       if (moved || before !== slots[active]?.blockId) showName();
@@ -1891,8 +1892,8 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       const n = id ? items[id] | 0 : 0;
       return h('button', {
         type: 'button', dataset: { act: 'slot', slot: i }, class: [on ? 'is-sel' : '', id && !n ? 'is-zero' : ''].filter(Boolean).join(' '),
-        'aria-pressed': String(on), 'aria-label': `Platz ${i + 1}: ${id ? `${nameOf(id)}, ${n} Stück` : 'frei'}`,
-      }, h('i', String(i + 1)), id ? swatch(id) : null, id ? h('b', String(n)) : null);
+        'aria-pressed': String(on), 'aria-label': `Platz ${i + 1}: ${id ? `${nameOf(id)}, ${n ? `${n} Stück` : 'aufgebraucht'}` : 'frei'}`,
+      }, h('i', String(i + 1)), id ? swatch(id) : null, id && n ? h('b', String(n)) : null);
     }));
     clear.disabled = !(sel?.kind === 'slot' && bar[sel.index]);
     el.dataset.sel = sel ? (sel.kind === 'item' ? `item:${sel.id}` : `slot:${sel.index}`) : '';

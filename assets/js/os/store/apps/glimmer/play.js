@@ -505,7 +505,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const villagePanel = mountVillagePanel(el, {
     blocks, onAct: (kind, payload) => request(kind, payload), onClose: () => { panel = null; voice.stop(); },
   });
-  /** Bedienimpulse der Gabe Freies Formen aus Tagebuch und HUD (ui/hud.js · freeformNext). */
+  /** Bedienimpulse der Gabe Freies Formen aus Tagebuch und HUD (ui/hud.js · freeformNext). 'drop' legt jede Gabe ab. */
   function onFreeform(e) {
     if (e.type === 'drop') { dropGift(); return; }
     if (!rec.ability.freiform) return;
@@ -1152,6 +1152,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     if (name !== 'break' && name !== 'place') return;
     aimMode = name;
+    if (formActive && formStart && name === 'break') { formStart = null; return; }      // B27: erste Ecke verwerfen
     if (formActive && name === 'place') {
       const blockId = heldOwn();
       if (!target?.canPlace || !blockId || !defOf(blockId)) { hud.setStatus('Wähle Baumaterial und ziele auf eine freie Zelle.'); return; }

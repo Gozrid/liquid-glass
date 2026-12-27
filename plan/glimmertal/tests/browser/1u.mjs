@@ -111,8 +111,8 @@ try {
       const hudBar = await page.evaluate(() => [...document.querySelectorAll('.glim-hud-slot')].map((s) => ({
         block: s.dataset.block, empty: s.classList.contains('is-empty'), count: s.querySelector('.glim-hud-count')?.textContent ?? null, active: s.classList.contains('is-active'),
       })));
-      t.check('C Leiste: neun Plätze, leere (null) und Menge 0 sichtbar gedämpft, Zahl 0 steht da',
-        hudBar.length === 9 && hudBar[2].empty && hudBar[2].active && hudBar[3].empty && hudBar[3].count === '0' && !hudBar[0].empty && hudBar[8].block === '', J(hudBar));
+      t.check('C Leiste: neun Plätze, leere (null) und Menge 0 sichtbar gedämpft, ohne Zahl (k13, B27)',
+        hudBar.length === 9 && hudBar[2].empty && hudBar[2].active && hudBar[3].empty && !hudBar[3].count && !hudBar[0].empty && hudBar[8].block === '', J(hudBar));
       const hudView = () => page.evaluate(() => {
         const q = (s) => document.querySelector(s);
         return {
