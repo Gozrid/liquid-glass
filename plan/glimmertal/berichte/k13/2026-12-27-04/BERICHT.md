@@ -24,6 +24,6 @@ Gegenprobe: Der Teil `schritt` mit `ui/hud.js` von `767e8701` ergibt 119 / 104, 
 
 ## Offen
 
-- Kleine Handys (360 × 640, 320 × 568): Flächen und Anzeigen haben zusammen keinen Platz, auch ohne Gabe. Die Zeile der Gabe liegt bei 360 × 640 auf „Faden“ und „Vorschlag“, mit langer Meldung auf bis zu neun Flächen.
+- Kleine Handys (360 × 640, 320 × 568): Flächen und Anzeigen haben zusammen keinen Platz, auch ohne Gabe. Die Zeile der Gabe liegt bei 360 × 640 auf „Faden“ und „Vorschlag“, mit langer Meldung auf bis zu sechs Flächen.
 - Ohne Gabe liegt ein so langer Schritt bei 390 × 844 mit 14 px auf „Geste“ und 5 px auf „Benutzen“. Der Teil `schritt` misst das nur.
 - Echte Geräte (0T).
