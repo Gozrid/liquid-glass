@@ -1,29 +1,43 @@
 # K15 · Hof und Alltag: H19, H16, H18, H20, H17, H22 (2026-12-27-01)
 
-Geprüft: Zweig `glimmer/k15` mit k11 aus dem Ziel (4035adc1) und `glimmer/k13` bei 3ea30ebb. Aufruf und Teile stehen im Kopf von `tests/browser/k15.mjs`.
+Geprüft: Zweig `glimmer/k15` mit k11 aus dem Ziel (4035adc1). Aufruf und Teile stehen im Kopf von `tests/browser/k15.mjs`.
+
+Am Endstand, mit `glimmer/k13` bei 1b8b4535:
 
 | Prüfung | bestanden / fehlgeschlagen |
 | --- | --- |
-| Reine Prüfungen | 1019 / 0 |
+| Reine Prüfungen | 1020 / 0 |
 | `szenen/pruefen.mjs alle` | in Ordnung |
-| `k15` (neu, alle neun Teile in einem Aufruf) | 113 / 0 |
+| `k15` (neu, alle zehn Teile in einem Aufruf) | 125 / 0 |
 | `k13` | 137 / 0 |
-| `k11` | 46 / 0 |
+| `2i-hof` | 187 / 0 |
 | `2u` | 155 / 0 |
-| `k14` | 51 / 0 |
-| `k10` | 71 / 0 |
-| `7f` | 17 / 0 |
-| `7q` | 57 / 0 |
-| `2i-wasser` | 36 / 0 |
-| `2i-hof` | 23 / 1, bricht ab |
-| `k17` | fünf Läufe, einer ganz grün, siehe unten |
 
-**`2i-hof`** bricht am unveränderten Ziel (4035adc1) an derselben Stelle ab: An der Versandkiste nimmt „Benutzen“ den Leuchtpunkt am Landeplatz. Das kommt aus G1 und ist hier nicht geändert, weil G1 die Reihenfolge so verlangt. Was im Tor danach käme, ist auf diesem Zweig ungeprüft.
+Mit dem Zusatz zu G1, vor dem letzten Hineinmergen von k13 und der Änderung an der Bettzeile:
 
-**`k17`**, fünf Läufe am Zweig und vier am Ziel:
+| Tor | bestanden / fehlgeschlagen |
+| --- | --- |
+| `k11` | 46 / 0 |
+| `6i` | 16 / 0 |
+| `5i` | 7 / 0 |
+| `echt-maus` | 11 / 0 |
+| `k17` | 66 / 0 |
 
-- Nachgleiten bei 100 ms Laufzeit, Grenze 0,1 Blöcke: am Zweig dreimal darüber (0,104 bis 0,161), am Ziel ebenfalls dreimal (0,105 bis 0,162). Der Wert schwankt also auf beiden Ständen um die Grenze.
-- Sprung auf der Treppe: am Zweig in zwei von fünf Läufen (1,29 und 1,71 Blöcke), beide bei hoher Rechnerlast, am Ziel nie. Danach blieb er aus, in zwei ganzen Läufen und sechsmal nur mit dem Teil `treppe`. Eine Ursache im Zweig ist nicht gefunden, aber auch nicht ausgeschlossen.
+Vor dem Zusatz zu G1, danach nicht wiederholt: `k14` 51 / 0, `k10` 71 / 0, `7f` 17 / 0, `7q` 57 / 0, `2i-wasser` 36 / 0.
+
+**Außerhalb der sechs Einträge: G1.** `2i-hof` brach vorher ab, auch am unveränderten Ziel: Am Landeplatz stimmte „Benutzen“ zu, obwohl der Blick auf der Versandkiste lag. Jetzt gehen Kiste, Truhe, Herstellplatz, Bett, Trog, Bienenstock, Uhr und Saatquelle vor, wenn sie direkt im Blick und außerhalb des Kastens um den Leuchtpunkt stehen.
+
+**`k17`, Sprung auf der Treppe.** Das Tor verliert absichtlich 1 % der Nachrichten.
+
+| Messung | Zweig | Ziel |
+| --- | --- | --- |
+| nur der Teil `treppe`, abwechselnd, Rechner ruhig | 0 von 10 mit Sprung | 1 von 10 (1,55 Blöcke) |
+| derselbe Teil, frühere Reihe | 0 von 6 | 0 von 6 |
+| ganzes Tor, alle Läufe | 2 von 6 (1,29 und 1,71 Blöcke, beide bei hoher Rechnerlast) | 0 von 4 |
+
+Der Sprung kommt also auch ohne k15 vor. Für einen Unterschied zwischen den Ständen sind es zu wenige Läufe.
+
+**`k17`, Nachgleiten bei 100 ms Laufzeit.** Der Median lag in drei von sechs Läufen am Zweig und in drei von vier am Ziel über der Grenze von 0,1 Blöcken. Das klärt k20.
 
 ## Was die Läufe gefunden haben
 
@@ -38,9 +52,11 @@ Im ersten Lauf kam im fünften und sechsten Teil keine Verbindung zustande. Das 
 
 ## Bilder
 
-- `mittag-meldung-B.jpg`, `mittag-hinweis-handy.jpg`, `mittag-karte-hoch.jpg`: Ausruhen ab Mittag (H17)
+- `mittag-hinweis-handy.jpg`, `mittag-karte-hoch.jpg`: Ausruhen ab Mittag (H17)
 - `tisch-herz-A.jpg`, `tisch-herz-B.jpg`, `tisch-meldung-handy.jpg`: gemeinsames Essen (H22)
 - `abend-karte-B.jpg`, `karte-handy.jpg`: Morgenkarte mit „Gut zu wissen“ (H19, H16, H18)
 - `wesen-nacht-A.jpg`: zweite Zeile an der Glimmerpflanze (H16)
 - `trog-leer.jpg`, `trog-voll.jpg`: Futter im Trog (H18)
 - `vorrang-saat-B.jpg`, `vorrang-streicheln-B.jpg`: der Fuchs vor dem Beet (H20)
+- `mittag-meldung-B.jpg`, `mittag-zeile-B.jpg`: erst die Meldung, nach zwölf Sekunden die Zeile bei der Uhr (H17, B25)
+- `kiste-hinweis-A.jpg`, `kiste-hinweis-B.jpg`: Kiste am Landeplatz, Hinweis an Computer und Tablet (G1)
