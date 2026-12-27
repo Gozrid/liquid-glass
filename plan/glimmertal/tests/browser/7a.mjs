@@ -824,6 +824,7 @@ async function scene7b(A, B) {
     shownB.includes('recipe.chair') && !shownB.includes('recipe.candle') && sizes.every(([w, h]) => w >= 44 && h >= 44) && !overflow, JSON.stringify({ n: shownB.length, small: sizes.filter(([w, h]) => w < 44 || h < 44), overflow }));
   await shot(B, 'werkbank-touch-hoch');
   await B.page.setViewportSize({ width: 844, height: 390 });
+  await B.page.tap('.win[data-app="glimmer"] .glim-turn [data-act="sideways"]');      // „Bitte hochkant“ (B15): trotzdem weiter
   await frames(B, 4);
   const overflowQ = await B.page.$eval(`${craftBoard} .glim-pan-box`, (b) => b.scrollWidth > b.clientWidth + 1);
   const lastRecipe = B.page.locator(`${craftBoard} [data-act="recipe"]`).last();
