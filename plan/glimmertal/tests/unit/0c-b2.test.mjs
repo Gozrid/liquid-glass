@@ -55,7 +55,7 @@ test('Zielrahmen unverändert: zwölf Leisten, weiß für hit, gelb für adjacen
 test('Editor: Modulgrenzen und Kopfkommentar', () => {
   const src = fs.readFileSync(path.join(APPS, 'glimmer/builder/editor.js'), 'utf8');
   assert.match(src.split('\n')[0], /^\/\/ editor\.js — /);
-  assert.match(src, /mountEditor\(root, \{ blocks, shipped, origin, drafts, meta, onBack, onTestWorld \}\) → \{ dispose, debug \}/);
+  assert.match(src, /mountEditor\(root, \{ blocks, shipped, origin, drafts, meta, onBack, onTestWorld \}\) → \{ dispose, calm, debug \}/);
   const imports = [...src.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]);
   assert.ok(imports.length > 0);
   for (const spec of imports) assert.ok(spec.startsWith('.'), `nur relative Importe: ${spec}`);

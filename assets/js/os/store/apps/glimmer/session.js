@@ -24,7 +24,7 @@
 // Editor arbeitet allein in einer eigenen Welt mit festem Startwert. „Testwelt anlegen“ öffnet daraus eine neue Koop-Welt
 // mit derselben Landschaft, in der der Entwurf den mitgelieferten Ort ersetzt. Je Gerät bleibt nur die jüngste Testwelt.
 
-import { h } from '../../../../core/util.js';
+import { h, coarse } from '../../../../core/util.js';
 import { style, download, appStore } from '../../../kit.js';
 import { sys } from '../../../sys.js';
 import { STAGE, VERSIONS } from './versions.js';
@@ -58,6 +58,8 @@ style('glimmer-session', `
 .glim-panel { display: grid; place-items: center; flex: 1; min-height: 0; padding: 24px 18px; background: rgba(12, 22, 36, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #f6f1e4; }
 .glim-panel.graphics { position: absolute; inset: 0; z-index: 1; }
 .glim-panel-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(380px, 100%); padding: 22px 20px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 18px; background: rgba(20, 35, 58, .88); text-align: center; }
+.glim-turn { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; }
+.glim .glim-turn .glim-panel { padding: 8px 14px; background: #101e19ed; }
 .glim-panel-box:focus { outline: none; }
 .glim-panel h2 { margin: 0; font-size: 20px; font-weight: 700; }
 .glim-panel p { margin: 0; font-size: 13.5px; line-height: 1.45; color: rgba(246, 241, 228, .8); }
@@ -69,6 +71,10 @@ style('glimmer-session', `
 .glim-panel button:hover { filter: brightness(1.12); }
 .glim-panel button:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
 `);
+
+/** Quer gehaltenes Handy: So niedrig (CSS-Pixel) ist die Spielfläche, und so schmal ist die kurze Seite des Bildschirms höchstens. */
+const LOW = 420;
+const PHONE = 500;
 
 const NEXT = {
   menu: ['lobby', 'builder', 'closed'],
@@ -165,10 +171,14 @@ const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, l
 /** Sichtweiten im Spielmenü, in Teilstücken. */
 const VIEW_STEPS = Object.freeze([{ value: 4, label: 'nah' }, { value: 5, label: 'mittel' }, { value: 6, label: 'weit' }]);
 
+/** Ist das Fenster von el das vordere? Sonst schreibt gerade jemand in einer anderen App, und der Fokus bleibt dort. */
+const inFront = (el) => { const win = el.closest('.win'); return !win || win.classList.contains('is-focused'); };
+
 /**
  * text: ein Absatz oder eine Liste davon. Knöpfe: { id, label, run, primary?, danger?, swatch? (CSS-Farbe vor der Beschriftung) }.
  * onKey(e): Die Fläche nimmt alle Tasten an sich, bis sie schließt (panelKeys aus ui/hud.js).
  * still: Die Tafel erscheint ungefragt. Der Fokus liegt auf ihr statt auf dem ersten Knopf, damit eine gedrückte Taste nichts auslöst.
+ * Den Fokus bekommt sie nur, wenn Glimmertal vorn ist (inFront).
  * → schließen
  */
 function panel(over, { title, text, buttons = [], onKey = null, still = false }) {
@@ -177,7 +187,7 @@ function panel(over, { title, text, buttons = [], onKey = null, still = false })
     buttons.length ? h('div.glim-panel-btns', buttons.map((b) => h('button', { type: 'button', class: b.primary ? 'primary' : b.danger ? 'danger' : '', dataset: { act: b.id }, onclick: b.run },
       b.swatch ? h('i', { 'aria-hidden': 'true', style: { background: b.swatch } }) : null, b.label))) : null));
   over.append(el);
-  el.querySelector(still ? '.glim-panel-box' : 'button')?.focus({ preventScroll: true });
+  if (inFront(el)) el.querySelector(still ? '.glim-panel-box' : 'button')?.focus({ preventScroll: true });
   const release = onKey && panelKeys(el, onKey);
   return () => { release?.(); el.remove(); };
 }
@@ -244,6 +254,69 @@ export function createSession({ win, root, args = {} }) {
     for (const fn of [...listeners]) { try { fn(next); } catch (err) { console.error(err); } }
     return true;
   }
+
+  // ---------- Handy im Querformat ----------
+  let upright = null;                    // nimmt die Tafel „Bitte hochkant“ weg
+  let sideways = false;                  // „Trotzdem weiter“: gilt, bis Glimmertal neu geöffnet wird
+  /**
+   * Quer hat das Handy zu wenig Platz für die Tasten: Eine Tafel über allem bittet um Hochformat. Die Welt läuft dahinter weiter.
+   * Ansichten und Eingaben darunter bleiben stehen und bekommen beim Zurückdrehen den Fokus wieder. Ein kleines Fenster am
+   * Tablet ist kein Handy, deshalb zählt auch die kurze Seite des Bildschirms.
+   */
+  function checkTurn() {
+    const low = coarse.matches && root.clientHeight > 0 && root.clientHeight <= LOW && root.clientWidth > root.clientHeight
+      && Math.min(window.screen.width, window.screen.height) <= PHONE;
+    if (!low || sideways) { upright?.(); return; }
+    if (upright) return;
+    const before = document.activeElement;
+    for (const view of [net?.play, editor]) view?.calm();     // ein Daumen auf dem Knüppel liefe sonst unter der Tafel weiter
+    const layer = h('div.glim-turn', { dataset: { view: 'turn' }, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bitte hochkant halten' });
+    root.append(layer);
+    const off = panel(layer, {
+      title: 'Bitte hochkant',
+      text: 'Halte das Handy bitte hochkant. Quer ist zu wenig Platz für die Tasten.',
+      still: true,
+      buttons: [{ id: 'sideways', label: 'Trotzdem weiter', run: () => { sideways = true; checkTurn(); } }],
+    });
+    const release = panelKeys(layer, (e) => (e.key === 'Tab' ? trapTab(layer, e) : e.key === 'Escape' || arrowFocus(layer, e.key)), { top: true });
+    stage.inert = over.inert = true;
+    upright = () => {
+      upright = null;
+      release();
+      off();
+      layer.remove();
+      over.inert = false;
+      stage.inert = false;
+      if (dark?.off) cover(true);        // „Das Bild ist weg“ liegt noch darüber
+      else giveBack(before);
+    };
+  }
+  /** Eine Tafel über allem geht zu: Der Fokus kehrt zu before zurück, außer darunter kam eine Tafel wie die Pause dazu. Dann bekommt sie ihn. */
+  function giveBack(before) {
+    if (!inFront(root)) return;
+    const under = over.querySelector('.glim-panel-box');
+    if (under && !over.contains(before)) under.focus({ preventScroll: true });
+    else if (root.contains(before) || !over.childElementCount) refocus(before);
+  }
+  /**
+   * Glimmertal kommt wieder nach vorn: Erschien inzwischen eine Tafel, ließ sie den Fokus der anderen App. Jetzt bekommt ihn die
+   * oberste, erst nach dem Klick, der das Fenster nach vorn holte. Trifft er einen Knopf der Tafel, bleibt der Fokus dort.
+   */
+  function focusTop() {
+    if (state === 'closed' || !inFront(root)) return;
+    const box = root.querySelector('.glim-turn .glim-panel-box') || over.querySelector('.graphics .glim-panel-box') || over.lastElementChild?.querySelector('.glim-panel-box');
+    if (box && !box.contains(document.activeElement)) box.focus({ preventScroll: true });
+  }
+  let front = inFront(root);
+  const frontWatch = new MutationObserver(() => {
+    const was = front;
+    front = inFront(root);
+    if (front && !was) setTimeout(focusTop);
+  });
+  if (root.closest('.win')) frontWatch.observe(root.closest('.win'), { attributes: true, attributeFilter: ['class'] });
+  const turnWatch = new ResizeObserver(checkTurn);
+  turnWatch.observe(root);
+  coarse.addEventListener('change', checkTurn);
 
   // ---------- Speicher ----------
   /** Eine Verbindung zur Datenbank je Fenster. Getrennt oder von einem anderen Fenster angehoben, öffnet sie sich beim nächsten
@@ -383,8 +456,8 @@ export function createSession({ win, root, args = {} }) {
   }
   /** Solange die Tafel offen ist, bleibt darunter nichts bedienbar: Ein verdeckter Knopf bekäme sonst den Fokus, ohne dass es jemand sieht. */
   function cover(on) {
-    for (const el of [stage, ...over.children]) if (!el.classList.contains('graphics')) el.inert = on;
-    if (on) over.querySelector('.graphics .glim-panel-box')?.focus({ preventScroll: true });
+    for (const el of [stage, ...over.children]) if (!el.classList.contains('graphics')) el.inert = on || (el === stage && !!upright);
+    if (on && inFront(root)) over.querySelector('.graphics .glim-panel-box')?.focus({ preventScroll: true });
   }
   function showDark(d) {
     if (d.off) return;
@@ -410,8 +483,7 @@ export function createSession({ win, root, args = {} }) {
       release();
       off();
       cover(false);
-      const under = over.querySelector('.glim-panel-box');              // Pause, die unter der Tafel dazukam
-      (back?.isConnected && (!under || over.contains(back)) ? back : under)?.focus({ preventScroll: true });
+      giveBack(back);
     };
     cover(true);
     net?.play?.calm();                     // sonst bleibt der Mauszeiger in der Partie gefangen und erreicht den Knopf nicht
@@ -925,7 +997,8 @@ export function createSession({ win, root, args = {} }) {
         send: (channel, message) => (n === net && n.peer ? n.peer.send(channel, message) : false),
         onGap: () => { if (n === net && n.play && (state === 'playing' || held())) pause('gap'); },
         onMenu: () => { if (n === net && inPlay()) gameMenu(); },
-        blocked: () => !!(closeGameMenu || closeHelp || dark?.off),
+        blocked: () => !!(closeGameMenu || closeHelp || dark?.off || upright),
+        covered: () => !!(dark?.off || upright),       // eine Tafel über allem: Was sich sonst selbst Platz schafft, wartet
         onScene: () => { if (n === net) { closeGameMenu?.(); closeHelp?.(); } },       // eine Szene oder der Abspann beginnt: das Menü geht zu wie jede Tafel
         onDelta: (delta) => journal(n, delta),
         onContext: (what) => { if (n === net) graphics(what); },
@@ -1220,6 +1293,10 @@ export function createSession({ win, root, args = {} }) {
       clearInterval(keeper);
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', onLeave);
+      turnWatch.disconnect();
+      frontWatch.disconnect();
+      coarse.removeEventListener('change', checkTurn);
+      upright?.();
       screen.dispose();
       dropNet();
       const held = db;
