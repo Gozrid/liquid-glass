@@ -562,17 +562,29 @@ function flowersNear(fields, pos) {
   return n;
 }
 
-/** Weltzellen der Bienenstöcke aus den Ortsvorlagen, einmal beim Laden ermittelt. */
-export function hiveSites(places) {
+/** Weltzellen eines Blocks aus den Ortsvorlagen, einmal beim Laden ermittelt: Bienenstöcke, Tröge. */
+export const hiveSites = (places) => sitesOf(places, HIVE);
+export const troughSites = (places) => sitesOf(places, TROUGH);
+function sitesOf(places, blockId) {
   const sites = [];
   for (const { origin, place } of places) {
-    const hive = place.palette.indexOf(HIVE);
-    if (hive === -1) continue;
+    const want = place.palette.indexOf(blockId);
+    if (want === -1) continue;
     for (const [x, y, z, block] of place.cells) {
-      if (block === hive) sites.push([origin[0] + x, origin[1] + y, origin[2] + z]);
+      if (block === want) sites.push([origin[0] + x, origin[1] + y, origin[2] + z]);
     }
   }
   return sites;
+}
+
+/** Alle Tröge, die jetzt stehen, als [[x,y,z]…] nach Zellschlüssel: aus sites (troughSites), den Änderungen der Welt und den Datensätzen. */
+export function troughsOf({ world, sites = [], records = {} }) {
+  const found = new Map();
+  const add = (pos) => { if (Array.isArray(pos) && world.getBlock(...pos) === TROUGH) found.set(cellKey(pos), [...pos]); };
+  sites.forEach(add);
+  for (const e of world.edits?.() ?? []) if (e.blockId === TROUGH) add(e.pos);
+  for (const t of Object.values(records.trough ?? {})) add(t?.pos);
+  return sortedKeys(Object.fromEntries(found)).map((key) => found.get(key));
 }
 
 // Lichtsaat wirkt bis zu drei Blöcke weit, auch jenseits der Teilstückgrenze.

@@ -43,7 +43,7 @@ import { coarse, store as prefs } from '../../../../core/util.js';
 import { blockTable, WORLD, startBar, CHAPTERS, STORY_CHAPTERS, chapterOf } from './content/catalog.js';
 import { HOF_PATCHES } from './content/places/weidenhang.js';
 import { CHEST_BLOCK } from './content/blocks.js';
-import { CHEST_PLAN_HINT, chestPlanUnlocked, recipeLock, recipesAt } from './content/recipes.js';
+import { CHEST_PLAN_HINT, chestPlanUnlocked, recipeLock, recipesAt, TOOLS } from './content/recipes.js';
 import { gestureDef, gestureActive } from './content/gestures.js';
 import { itemDef } from './content/items.js';
 import { THREAD_RANGE, THREAD_LIGHT, threadActive, litCells } from './content/thread.js';
@@ -52,7 +52,7 @@ import { createWorld } from './world/chunks.js';
 import { moveBody, BODY, raycast } from './world/collision.js';
 import { createSimulation, baseRules, formRules, giftRules } from './sim/actions.js';
 import { blueprintRules, blueprintCells, blueprintNeed, blueprintSkips } from './sim/building.js';
-import { farmRules, farmSystem, hiveSites } from './sim/farm.js';
+import { farmRules, farmSystem, hiveSites, troughSites, troughsOf } from './sim/farm.js';
 import { craftRules } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
@@ -62,7 +62,7 @@ import { withStory, chapterView, storyView, stationsAway, storyTargetAt, storyRe
 import { PITCH_LIMIT } from './sim/movement.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, useOf, clearOf, hintOf, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { animalAt, waterAt, useOf, clearOf, hintOf, canLevel, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -75,6 +75,8 @@ import { GIFTS, HELP_KEY, createTeacher, giftText } from './ui/controls.js';
 import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
+import { infoLine } from './ui/item-info.js';
+import { animalOfItem, freeStalls } from './content/farm.js';
 import { isCreditsStep, mountJournal } from './ui/journal.js';
 import { turnOf, wayTo } from './ui/compass.js';
 import { bindAudioGate, createAudioGate } from './audio/context.js';
@@ -157,7 +159,7 @@ const HALVES_KEY = 'glimmer.anhaenger';  // je Gerät: der Hinweis auf die leuch
 const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf die erste Auskunft über Szenen wartet
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
-const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar'];
+const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar', 'animal', 'trough'];
 const GIFT_HINTS = { wasserform: 'Wasserform · Quelle setzen / stoppen', steinruf: 'Steinruf · Gelände heben / senken',
   lichtsaat: 'Lichtsaat · Auf Gras pflanzen / aufnehmen' };
 const FREEFORM = Object.freeze({ blueprintCells, blueprintNeed });   // Hilfen aus 6S für Tagebuch und HUD (technik.md 15.5)
@@ -209,6 +211,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const { list: anchors, anchor } = setting.anchorsOf(world);
   const scenes = allScenes(globalThis.glimmerProbe?.scenes ?? []);         // Prüfungen reichen ihre Probeszene so herein
   const sceneRules = createSceneRules({ scenes, anchor, places });
+  const stalls = troughSites(places);                       // Tröge der Ortsvorlagen (H15)
   const hasStory = !!(placement || checkpoint.records.story?.prolog);
   const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places, records: () => rec }) : null;
   const config = { ...WORLD.config, village, hives: hiveSites(places), creatures: creatureConfig({ places, anchors }) };
@@ -296,6 +299,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
   let propsDay = -1;
   let shadowProps = null;
+  let troughs = null;             // stehende Tröge der Welt (null = neu suchen)
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
   let stopAsked = false;          // rest.stop ist unterwegs
   const cardsDue = [];            // Kapitel, deren Abschlusskarte noch aussteht (G7)
@@ -338,11 +342,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       ghostCount = Object.keys(rec.ghost).length;
       if (othersGhosts()) teacher.news('ghost', nameOf(rec.look[otherId]));
     }
-    if (touched.has('inventory')) paintSlots();
+    if (touched.has('inventory') || touched.has('can')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
     if (touched.has('field') || delta.blocks?.length) shadowProps = null;
+    if (touched.has('trough') || delta.blocks?.length) troughs = null;
     if (!rec.rest[actorId]) stopAsked = false;
     if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
     if (touched.has('blueprint')) { freeform = freeformNext(freeform, { type: 'sync', blueprints: rec.blueprint }); freeMarks.key = ''; }
@@ -357,10 +362,16 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
   // ---------- Material, Leiste und HUD ----------
   const inventory = () => rec.inventory[actorId] || { items: {} };
+  const CANS = new Set(TOOLS.filter((x) => x.kind === 'can').map((x) => x.id));
   /** Neun Plätze: die eigene Ordnung der Figur, sonst die Reihenfolge des Katalogs. */
   const hotbar = () => {
     const inv = inventory();
-    return barOf(inv, BAR_FALLBACK).map((blockId) => (blockId ? { blockId, count: inv.items?.[blockId] || 0 } : null));
+    const can = canLevel(inv, rec, actorId);
+    const level = can && { fill: can.water / can.power, fillText: `${can.water} von ${can.power}` };
+    return barOf(inv, BAR_FALLBACK).map((blockId) => {
+      const count = inv.items?.[blockId] || 0;
+      return blockId ? { blockId, count, ...(count > 0 && CANS.has(blockId) ? level : null) } : null;
+    });
   };
   function paintSlots() {
     hud.setSlots(hotbar(), slot);
@@ -458,6 +469,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       blocks, onBar: (bar) => request('inventory.bar', { bar }), onClose: () => {},
       onUse: (itemId) => { if (itemDef(itemId)?.kind === 'food') request('food.eat', { itemId }); },
       onWear: (itemId) => openAvatar({ piece: pieceOfItem(itemId)?.id }),
+      info: (itemId) => infoLine(itemId, { day: today(), records: rec, stalls: freeStalls(rec, allTroughs()) }),
       onCraft: () => openPanel({ kind: 'craft', station: null, pos: null }),
     }),
     wheel: mountGestureWheel(el, { onPick: (kind) => showGesture(kind), onClose: () => {} }),
@@ -538,6 +550,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     journal.open({ ...journalData(), recap: page ? false : offerRecap, page });
     offerRecap = false;
   }
+  const allTroughs = () => (troughs ??= troughsOf({ world, sites: stalls, records: rec }));
+  /** Mit einem Tier in der Hand: der nächste Trog mit freiem Platz (Wegweiser, H15) oder null. */
+  function stallFor(pos) {
+    const far = (c) => Math.hypot(c[0] - pos[0], c[1] - pos[1], c[2] - pos[2]);
+    return allTroughs().filter((c) => freeStalls(rec, [c]) > 0).sort((a, b) => far(a) - far(b))[0] ?? null;
+  }
   let dialogNotice = '';
   let dialogTick = 0;
   const bagOf = (name) => plain(rec[name].main?.items || {});
@@ -558,7 +576,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         conversation, blueprint, festival,
         festivalParticipated: !!festival && rec.villageFestival[festival.id]?.year === calendarOf(today()).year,
         shop: shopView({ state, world, actor: cur[actorId], config }, panel.personId),
-        items: inventory().items, coins: rec.purse.main?.coins ?? 0, notice: dialogNotice,
+        items: inventory().items, coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec, stalls: freeStalls(rec, allTroughs()),
       };
     }
     if (panel.kind === 'chest') {
@@ -567,7 +585,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (panel.kind === 'crate') {
       return {
         pos: [...panel.pos], inventory: plain(inventory()), shipping: bagOf('shipping'), delivery: bagOf('delivery'), order: bagOf('order'),
-        catalog: orderCatalog(village), coins: rec.purse.main?.coins ?? 0,
+        catalog: orderCatalog(village), coins: rec.purse.main?.coins ?? 0, day: today() + 1, records: rec, stalls: freeStalls(rec, allTroughs()),   // die Ware kommt morgen
       };
     }
     const station = panel.station ? { id: panel.station.id, name: panel.station.name, pos: [...panel.pos] } : null;
@@ -575,7 +593,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       const locked = recipeLock(recipe.id, rec) || friendRecipeLock(recipe.id, rec);   // 7M: manche Rezepte öffnet die Freundschaft
       return locked ? { ...recipe, locked } : recipe;
     });
-    const data = { station, recipes, inventory: plain(inventory()) };
+    const data = { station, recipes, inventory: plain(inventory()), day: today(), records: rec };
     const job = station ? rec.station[cellKey(panel.pos)] : null;
     if (job) data.job = { recipeId: job.recipeId, ready: job.ready, today: today() };
     return data;
@@ -711,7 +729,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function wakeUp() {
     if (!rec.rest[actorId] || stopAsked || !running) return;
     stopAsked = true;
-    request('rest.stop', {});
+    if (!request('rest.stop', {})) stopAsked = false;
   }
 
   // ---------- Aktionen ----------
@@ -720,16 +738,30 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let pending = null;             // gesendete, noch nicht bestätigte Aktion
   let lastResult = null;          // Ergebnis der letzten eigenen Aktion
   const waiting = [];             // Wünsche, die auf die Bestätigung der vorigen oder das Ende des Sicherns warten
+  const WAIT_MAX = 8;             // so viele dürfen warten, auch solange die Uhr zum Sichern steht
   const later = [];               // Gastgeberin: Wünsche der anderen, solange die Uhr steht
+  /** → true: angenommen (gesendet oder wartend) · false: verfallen, die Spielerin liest warum (busy) */
   function request(kind, payload) {
-    if (!running) {
-      if (!saving || waiting.length >= 8) return false;
+    if (!running && !saving) return false;
+    if (!running || pending) {
+      if (waiting.length >= WAIT_MAX) { busy(kind); return false; }
       waiting.push({ kind, payload });
       return true;
     }
-    if (pending) { if (waiting.length < 3) waiting.push({ kind, payload }); return true; }
     dispatch({ actorId, actionId: ++counter, kind, payload });
     return true;
+  }
+  /** Die Schlange ist voll: sagen, dass dieser Wunsch nicht zählt. Was niemand gedrückt hat (Buchführung der Szene, Licht), bleibt still. */
+  function busy(kind) {
+    if (kind.startsWith('scene.') || kind === 'combat.carry') return;
+    const text = 'Einen Moment, die Verbindung kommt nicht nach.';
+    hud.setStatus(text);
+    sounds.play('reject');
+    if (villagePanel.isOpen()) { dialogNotice = text; refreshPanel(); }
+    if (journal.isOpen()) { journalFeedback = text; refreshJournal(); }
+    panels.say(text);
+    views.inventory.say(text);
+    if (kind === 'inventory.bar') paintSlots();              // das Inventar zeigt die Ordnung schon, sie gilt aber nicht
   }
   /** Den nächsten wartenden Wunsch absenden. In einer Pause bleibt er liegen, setRunning(true) holt ihn nach. */
   function nextWish() {
@@ -788,6 +820,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const own = sent && sent.actionId === result.actionId ? sent : null;
     pending = null;
     hud.setPending(false);
+    if (!waiting.length) { panels.say(''); views.inventory.say(''); }
     if (own?.kind.startsWith('scene.')) { nextWish(); return; }   // Buchführung der Szene, ohne Meldung
     const why = result.accepted ? '' : refusal(result.reason, own ?? {});
     if (why && own?.kind === 'story.agree' && player.busy()) player.refused(why);
@@ -804,7 +837,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       freeMarks.key = '';
     }
     if (villagePanel.isOpen()) {
-      dialogNotice = why;
+      dialogNotice = result.accepted ? (waiting.length ? dialogNotice : '') : why;
+      if (result.accepted && own?.kind === 'shop.buy' && animalOfItem(own.payload.itemId)) dialogNotice = 'Nehmt es in die Hand und bringt es an den Trog. Den Rest macht es selbst.';
       refreshPanel();
     }
     if (journal.isOpen()) {
@@ -864,7 +898,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const day = today();
     return useOf({
       target, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(),
-      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day),
+      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day), stalls: animalOfItem(heldOwn()) ? freeStalls(rec, allTroughs()) : null,
     });
   }
   function atFestival() {
@@ -947,8 +981,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Licht nur melden, solange es Gefahr gibt; geht „Friedlich“ aus, gilt es neu
     const key = combatActive(rec) && !down ? light ?? '' : 'off';
     if (running && key !== carrySent) {
-      carrySent = key;
-      if (key !== 'off' && (self?.carry ?? null) !== light) request('combat.carry', { itemId: light });
+      // Unterwegs ist schon ein anderes Licht: Dann zählt der bestätigte Stand nicht. Ist kein Platz, versucht es das nächste Bild.
+      const queued = pending?.kind === 'combat.carry' || waiting.some((w) => w.kind === 'combat.carry');
+      if (key === 'off' || (!queued && (self?.carry ?? null) === light) || request('combat.carry', { itemId: light })) carrySent = key;
     }
     const rate = config.tickRate;
     const partnerCan = !!rec.ability.thread && !isDown(rec, otherId);
@@ -1508,8 +1543,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const fightHint = foe && !isDown(rec, actorId) && !suggest ? `Schlagen · ${foe}` : '';
     const hint = fightHint || (gift === 'freiform' ? (freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen')
       : gift ? GIFT_HINTS[gift] : formActive ? (formStart ? 'Formstab · Zweite Ecke setzen' : 'Formstab · Erste Ecke setzen')
-      : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '');
-    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: fightHint ? 'break' : formActive || gift ? 'place' : 'use' } : null); }
+      : use?.hint ? use.hint : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '');
+    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: fightHint ? 'break' : formActive || gift ? 'place' : use?.hint ? null : 'use' } : null); }
 
     // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
     const hof = !!rec.calendar.main;
@@ -1570,9 +1605,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     marks.push(...litMarks);
     // Schritt der Hofprobe: Text ans HUD, Leuchtpunkt über dem Ziel, Zustand des eigenen Fadens an die Touch-Fläche
     const story = hasStory ? storyView(STORY_CHAPTERS, { records: rec, actors: poses }, actorId, { anchor }) : storyDone ? null : viewFor(poses);
-    if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
+    const stall = animalOfItem(mineHeld) ? stallFor(me.pos) : null;                          // H15: Das Tier in der Hand geht der Geschichte vor
+    if (stall) marks.push({ pos: stall.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
+    else if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     else if (story && !story.final && goals[story.id]) marks.push({ pos: goals[story.id], kind: 'goal' });
-    if (story?.partnerMark) marks.push({ pos: story.partnerMark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
+    if (story?.partnerMark && !stall) marks.push({ pos: story.partnerMark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     if (formActive && formStart) marks.push({ pos: formStart, kind: 'adjacent' });
     // Freies Formen: Zeile am HUD und Vorschau der Ecken oder des Bauwerks. Die Vorschau rechnet nur neu, wenn Hand oder Ziel wechseln.
     if (gift === 'freiform') {
@@ -1745,6 +1782,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       buffer.length = 0;
       fixedProps = null;
       shadowProps = null;
+      troughs = null;
       stopAsked = false;
       carrySent = 'off';                                       // 7K: gehaltenes Licht nach dem Abgleich neu melden
       wakeAt = -Infinity;
