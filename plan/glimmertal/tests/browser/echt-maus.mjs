@@ -12,6 +12,7 @@ import { withoutPatch } from './k04-hilfen.mjs';
 import { WIN, allSee, breakBlock, circle, finish, free, fromStore, hit, player, press, read, seen, setBlock, sleep, together, turnMouse, view, walkKeys } from './echt.mjs';
 
 const CLICKS = 20, HELD = 150;
+const REDRAWN = 8;                                  // So viele Klicks auf die Karte müssen mindestens in ein Neuzeichnen fallen, sonst prüft das Tor nichts
 const COUNTER = process.env.GLIMMER_GEGENPROBE || '';
 await assertServer();
 const run = runDir('echt-maus');
@@ -20,24 +21,34 @@ if (COUNTER) t.note(`GEGENPROBE (${COUNTER}): Dieser Lauf muss rot sein.`);
 
 /**
  * Drückt CLICKS-mal auf einen Knopf der Tafel, während die andere läuft. arrived(vorher) wartet auf die Wirkung.
- * → { angekommen, gelaufen: so oft war die andere seit dem letzten Klick an einem neuen Ort }
+ * Zwischen den Klicks liegt eine wechselnde Pause: Das Tagebuch zeichnet alle 10 Bilder neu, ein Klick dauert 9. Ohne Pause rastet das ein, jeder
+ * Klick passt genau zwischen zwei Neuzeichnungen, und das Tor bliebe auch ohne B2 grün.
+ * → { angekommen, gelaufen: so oft war die andere seit dem letzten Klick an einem neuen Ort, neuGezeichnet: so oft änderte sich die Tafel während des Drucks }
  */
 async function clicks(p, selector, state, arrived) {
-  let ok = 0, moved = 0, last = await read(p, (d) => d.other().pos);
+  let ok = 0, moved = 0, redrawn = 0, last = await read(p, (d) => d.other().pos);
+  await p.page.evaluate((sel) => {
+    window.echtGezeichnet = 0;
+    new MutationObserver(() => { window.echtGezeichnet += 1; }).observe(document.querySelector(sel).closest('[data-view]'), { childList: true, characterData: true, subtree: true });
+  }, selector);
+  const drawn = () => p.page.evaluate(() => window.echtGezeichnet);
   for (let i = 0; i < CLICKS; i++) {
+    await sleep((i * 7) % CLICKS * 9);
     // Ort in einem Zug lesen: Vor B2 war das Element schon einen Augenblick später ausgetauscht, das soll den Klick kosten und nicht den Lauf
     const at = await p.page.evaluate((sel) => { const el = document.querySelector(sel); el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, selector);
     const before = await state();
     await p.page.mouse.move(...at);
     await p.page.mouse.down();
+    const from = await drawn();
     await sleep(HELD);
+    if (await drawn() > from) redrawn += 1;
     await p.page.mouse.up();
     if (await arrived(before)) ok += 1; else t.note(`Klick ${i + 1} ging verloren: ${selector.replace(`${WIN} `, '')}`);
     const now = await read(p, (d) => d.other().pos);
     if (Math.hypot(now[0] - last[0], now[2] - last[2]) > 0.05) moved += 1;
     last = now;
   }
-  return { angekommen: ok, gelaufen: moved, von: CLICKS };
+  return { angekommen: ok, gelaufen: moved, neuGezeichnet: redrawn, von: CLICKS };
 }
 const settles = (p, fn, arg) => p.page.waitForFunction(fn, arg, { timeout: 3000 }).then(() => true, () => false);
 
@@ -89,6 +100,7 @@ try {
     const map = metrics.klicks.karte = await clicks(A, here, () => A.page.evaluate(() => window.echtKlicks), (n) => settles(A, (n) => window.echtKlicks === n + 1, n));
     const pin = await A.page.locator(`${WIN} [data-view="journal"] .glim-journal-pin[data-kind="spot"]`).count();
     t.check('Karte: 20 von 20 Klicks auf die eigene Position kommen an, während die andere läuft', map.angekommen === CLICKS && pin === 1, J(map));
+    t.check(`Die Karte zeichnete sich bei mindestens ${REDRAWN} dieser Klicks während des Drucks neu`, map.neuGezeichnet >= REDRAWN, `${map.neuGezeichnet} von ${CLICKS}`);
     await A.shot(path.join(run.dir, '2-karte.png'));
     await free(A);
     await press(A, 'inventory');

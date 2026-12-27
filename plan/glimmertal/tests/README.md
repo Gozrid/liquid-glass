@@ -215,7 +215,7 @@ process.exit(await finish(t, run, metrics, logs, 'node …') ? 1 : 0);
 - **Auf Zustände warten.** Feste Zeiten gibt es nur, wo die Dauer selbst zur Bedienung gehört, etwa die 150 ms eines Mausklicks.
 - **Figuren-Editor (B10).** `together()` sieht im ausgelieferten `play.js` nach, ob das Spiel beim ersten Betreten nach der Figur fragt. Wenn ja, muss der Editor in einer neuen Welt auf beiden Geräten kommen, sonst bricht das Tor rot ab. Ohne die Frage laufen nur Gegenproben mit älteren Ständen, das steht dann im Protokoll.
 - **Texte ändern sich.** Knöpfe und Tafeln über `data-act`, `data-key` und `data-view` ansprechen, nicht über den Wortlaut.
-- `echt-maus` zählt 40 Klicks in Tafeln, während die andere läuft, und wiederholt keinen. Es sichert [B2](../korrekturen.md#b2), `echt-touch` mit dem Drehen [B3](../korrekturen.md#b3).
+- `echt-maus` zählt 40 Klicks in Tafeln, während die andere läuft, und wiederholt keinen. Die Pausen dazwischen wechseln, damit die Klicks nicht im Takt des Neuzeichnens liegen, und das Tor ist rot, wenn zu wenige Klicks in ein Neuzeichnen fielen. Es sichert [B2](../korrekturen.md#b2), `echt-touch` mit dem Drehen [B3](../korrekturen.md#b3).
 
 Echte Finger, Safari, das iPad und zwei Internetanschlüsse gehören weiter zur Geräteabnahme 0T.
 
