@@ -5,13 +5,14 @@
 // „Zurück“, „Weiter“ oder Pfeil und bei reduzierter Bewegung blättert er nicht mehr von selbst. Alle Bilder entstehen aus Code
 // (Pixelraster, ui/pixels.js pixelPath).
 //
-// mountCredits(root, { onAct?, onOpen?, onClose?, pace? }) → { play(data), offer(view, actorId, makeData) → boolean, close(), isOpen(),
+// mountCredits(root, { onAct?, onOpen?, onClose?, covered?, pace? }) → { play(data), offer(view, actorId, makeData) → boolean, close(), isOpen(),
 //                                                     page() → Seitenindex, dispose() }
 //   play(data)      öffnet den Abspann. data aus creditsData(). Trägt data.agree Nutzdaten, sendet das Ende (letzte Seite
 //                   „Weiter ins Tal“, „Überspringen“ oder Escape) genau einmal onAct('story.agree', data.agree). Ohne agree
 //                   (Wiedersehen) sendet nichts.
 //   offer(view, actorId, makeData)   je Bild rufbar: öffnet den Abspann höchstens einmal je Partie, sobald creditsDue(view, actorId)
 //                   gilt, mit play(makeData()). → true, wenn er sich gerade geöffnet hat.
+//   covered()       → true, solange eine Tafel alles verdeckt: Dann blättert er nicht von selbst.
 //   onOpen()        läuft, bevor sich der Abspann öffnet und den Fokus nimmt.
 //   close()         schließt ohne Zustimmung und ohne onClose. onClose() folgt nur auf ein Ende durch die Spielerin.
 //   Kennung [data-glim-ui][data-view="credits"] mit data-open, data-page, data-key (Seite), data-agree ('true' wenn eine Zustimmung
@@ -241,7 +242,7 @@ style('glimmer-credits', `
 }
 `);
 
-export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClose = () => {}, pace = CREDITS_PACE } = {}) {
+export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClose = () => {}, covered = () => false, pace = CREDITS_PACE } = {}) {
   const stage = h('div.glim-credits-stage', { 'aria-live': 'polite' });
   const dots = h('div.glim-credits-dots', { 'aria-hidden': 'true' });
   const prev = h('button', { type: 'button', dataset: { act: 'prev' }, onclick: () => turn(index - 1) }, 'Zurück');
@@ -289,7 +290,12 @@ export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClos
     skip.hidden = last;
     if (!box.contains(document.activeElement)) next.focus({ preventScroll: true });
     else if (document.activeElement.disabled || document.activeElement.hidden) next.focus({ preventScroll: true });
-    if (!last && auto) timer = setTimeout(() => go(index + 1), pace);
+    if (!last && auto) timer = setTimeout(ahead, pace);
+  }
+  /** Von selbst weiter. Solange eine Tafel alles verdeckt (covered), bleibt die Seite stehen und bekommt danach ihre volle Zeit. */
+  function ahead() {
+    if (!covered()) { go(index + 1); return; }
+    timer = setTimeout(function wait() { timer = covered() ? setTimeout(wait, 250) : setTimeout(ahead, pace); }, 250);
   }
   function go(i) {
     if (!isOpen()) return;

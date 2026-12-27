@@ -1,13 +1,14 @@
 // k19.mjs — Handy quer, Abspann, Hilfe im Baumeister und Kleinigkeiten der Eingabe (Korrekturen B15, B21, B22, B23).
-//   python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k19.mjs [quer andere partie abbruch hilfen abspann baumeister eingabe suche]
-// Ohne Angabe laufen alle Teile. „partie“, „abbruch“ und „hilfen“ brauchen zwei Profile. Abgebrochene Berührungen und das fehlende Loslassen am Mac schickt die
+//   python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k19.mjs [quer andere partie abbruch hilfen finale vorn abspann baumeister eingabe suche]
+// Ohne Angabe laufen alle Teile. „partie“, „abbruch“, „hilfen“, „finale“ und „vorn“ brauchen zwei Profile. Abgebrochene Berührungen und das fehlende Loslassen am Mac schickt die
 // Prüfung als Ereignisse in die Seite, denn beides löst nur das Betriebssystem aus.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, closeAll, closeApp, desktop, devApp, inApp, launch, mod, openContext, runDir, sleep, storeInstall, sysOpen, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, newWorld, stateIs, way } from './1i-licht-mess.mjs';
-import { playedWorld } from '../szenen/welt.mjs';
+import * as H from './szene-hilfen.mjs';
+import { playedWorld, sceneWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
 
@@ -310,6 +311,110 @@ await part('hilfen', async () => {
   await B.page.locator(`${WIN} .glim-panel [data-act="controls"]`).tap();
   const page = await tilt('steuerung', '.glim-controls');
   t.check('B15 · Seite „Steuerung“ in der Partie: Die Tafel deckt sie ganz ab, danach ist sie samt Fokus wie zuvor', page.ok, J(page.seen));
+  await done(A, B);
+});
+
+// Der Abspann beginnt noch unter der Schlussblende der letzten Szene: unter der Tafel wartet er trotzdem
+await part('finale', async () => {
+  const { SCENES, allScenes } = await import(mod('glimmer/scene/list.js'));
+  const A = await H.profile(browser, 'A', 'computer'), B = await H.profile(browser, 'B', 'hoch');
+  await H.play(A, B, sceneWorld(SCENES.find((s) => s.id === 'finale.tal'), { scenes: allScenes() }));
+  if (!(await H.both([A, B], (p) => H.plays(p, 'finale.tal'))).every(Boolean)) throw new Error('finale.tal beginnt nicht');
+  const credits = (p) => p.page.evaluate((w) => { const e = document.querySelector(`${w} [data-view="credits"]`); return { offen: e.dataset.open === 'true', seite: e.dataset.page, fokus: e.contains(document.activeElement) }; }, WIN);
+  const opened = (p) => p.page.waitForSelector(`${WIN} [data-view="credits"][data-open="true"]`, { timeout: 20000 }).then(() => true, () => false);
+  await H.skip(B);
+  await size(B, 844, 390);
+  const up = await board(B);
+  await H.skip(A);
+  const other = await opened(A);
+  await H.over(B);
+  await sleep(9000);
+  const under = await credits(B), still = await board(B);
+  await shot(B, 'b15-abspann-wartet');
+  await size(B, 390, 844);
+  await opened(B);
+  const after = await credits(B);
+  await shot(B, 'b15-abspann-danach');
+  t.check('B15 · Abspann nach der letzten Szene: Unter der Tafel bleibt er zu, am Computer der anderen ist er offen', !!up?.fokus && other && !under.offen && !!still?.fokus, J({ up, other, under, still }));
+  t.check('B15 · Zurückgedreht öffnet er sich auf der ersten Seite, mit dem Fokus darin', after.offen && after.seite === '0' && after.fokus, J(after));
+  // Mitten im Abspann gekippt: Auch dann blättert er nicht ungesehen
+  await size(B, 844, 390);
+  await sleep(9000);
+  const held = await credits(B);
+  await size(B, 390, 844);
+  const back = await credits(B);
+  await sleep(8500);
+  const later = await credits(B);
+  t.check('B15 · Offener Abspann: Unter der Tafel bleibt die Seite stehen, danach blättert er samt Fokus weiter', held.offen && held.seite === '0' && back.seite === '0' && back.fokus && later.seite === '1' && later.fokus, J({ held, back, later }));
+  await done(A, B);
+});
+
+// Eine Tafel erscheint, während die Notizen vorn liegen: Sie lässt ihnen den Fokus und bekommt ihn, sobald Glimmertal wieder vorn ist
+await part('vorn', async () => {
+  const A = await open({ width: 1280, height: 800, tag: 'A: ' });
+  const B = await open({ width: 1280, height: 800, tag: 'B: ' });
+  await devApp(A.page);
+  await devApp(B.page);
+  await newWorld(A, 'Fokusprobe');
+  await B.page.click(way('join'));
+  await stateIs(B, 'lobby');
+  if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
+  await loaded(B);
+  const area = '.win[data-app="notes"] .notes-area';
+  await sysOpen(B.page, 'notes');
+  await B.page.waitForSelector(area);
+  await sleep(500);
+  const at = () => B.page.evaluate(([w, a]) => {
+    const f = document.activeElement, box = document.querySelector(`${w} .glim-over > .glim-panel:last-child .glim-panel-box`);
+    return { tafel: box?.querySelector('h2').textContent ?? '', fokus: f === document.querySelector(a) ? 'notizen' : box?.contains(f) ? (f.dataset.act ?? 'tafel') : f.className || f.tagName };
+  }, [WIN, area]);
+  const write = async (text) => { await B.page.focus(area); await B.page.keyboard.type(text); return (await B.page.inputValue(area)).endsWith(text); };
+  /** Dasselbe Notizfenster wieder nach vorn. sysOpen() öffnete jedes Mal ein neues, und Alt mit der Taste unter Esc holte dann dieses. */
+  const toNotes = async () => {
+    await B.page.evaluate(async () => { const { sys } = await import(new URL('assets/js/os/sys.js', document.baseURI).href); sys.wm.focus(sys.wm.byApp('notes')[0]); });
+    await B.page.focus(area);
+    await sleep(300);
+  };
+  /** Klick auf ein sichtbares Stück der Titelleiste */
+  const bar = async () => {
+    const p = await B.page.evaluate((w) => {
+      const b = document.querySelector(`${w} .win-bar`), r = b.getBoundingClientRect();
+      for (let x = r.left + 100; x < r.right - 10; x += 10) { const e = document.elementFromPoint(x, r.top + 6); if (e && b.contains(e) && !e.closest('button')) return [x, r.top + 6]; }
+      return null;
+    }, WIN);
+    if (!p) throw new Error('Titelleiste verdeckt');
+    await B.page.mouse.click(...p);
+  };
+  const ways = [['Alt und die Taste unter Esc', () => B.page.keyboard.press('Alt+Backquote')], ['Titelleiste', bar], ['Symbol', () => sysOpen(B.page, 'glimmer')]];
+  const away = (hidden) => A.page.evaluate((x) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (x ? 'hidden' : 'visible') }); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
+  const probe = async (title) => {
+    const first = await at(), typed = await write('Einkaufen');
+    t.check(`Fokus · „${title}“ erscheint, während die Notizen vorn liegen: Er bleibt dort, geschrieben wird weiter`, first.tafel === title && first.fokus === 'notizen' && typed, J({ first, typed }));
+    for (const [name, go] of ways) {
+      await toNotes();
+      const before = await at();
+      await go();
+      await sleep(300);
+      const after = await at();
+      t.check(`Fokus · „${title}“, Glimmertal nach vorn über ${name}: Die Tafel bekommt ihn`, before.fokus === 'notizen' && after.fokus === 'tafel', J({ before, after }));
+    }
+    await toNotes();
+  };
+  await write('Milch');
+  await away(true);
+  if (!(await stateIs(B, 'paused'))) throw new Error('keine Pause');
+  await sleep(300);
+  await probe('Kurze Pause');
+  await away(false);
+  if (!(await stateIs(B, 'playing'))) throw new Error('es geht nicht weiter');
+  await sleep(500);
+  t.check('Fokus · Die Pause endet hinter den Notizen: Er bleibt dort', (await at()).fokus === 'notizen', J(await at()));
+  await dbg(B, (d) => { window.k19lose = d.stage.canvas.getContext('webgl2').getExtension('WEBGL_lose_context'); window.k19lose.loseContext(); return true; });
+  await sleep(4500);
+  await probe('Das Bild ist weg');
+  await B.page.evaluate(() => window.k19lose.restoreContext());
+  await sleep(1500);
+  t.check('Fokus · Das Bild kommt hinter den Notizen zurück: Er bleibt dort', J(await at()) === J({ tafel: '', fokus: 'notizen' }), J(await at()));
   await done(A, B);
 });
 

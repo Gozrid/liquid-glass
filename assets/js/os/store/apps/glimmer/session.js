@@ -298,6 +298,22 @@ export function createSession({ win, root, args = {} }) {
     if (under && !over.contains(before)) under.focus({ preventScroll: true });
     else if (root.contains(before) || !over.childElementCount) refocus(before);
   }
+  /**
+   * Glimmertal kommt wieder nach vorn: Erschien inzwischen eine Tafel, ließ sie den Fokus der anderen App. Jetzt bekommt ihn die
+   * oberste, erst nach dem Klick, der das Fenster nach vorn holte. Trifft er einen Knopf der Tafel, bleibt der Fokus dort.
+   */
+  function focusTop() {
+    if (state === 'closed' || !inFront(root)) return;
+    const box = root.querySelector('.glim-turn .glim-panel-box') || over.querySelector('.graphics .glim-panel-box') || over.lastElementChild?.querySelector('.glim-panel-box');
+    if (box && !box.contains(document.activeElement)) box.focus({ preventScroll: true });
+  }
+  let front = inFront(root);
+  const frontWatch = new MutationObserver(() => {
+    const was = front;
+    front = inFront(root);
+    if (front && !was) setTimeout(focusTop);
+  });
+  if (root.closest('.win')) frontWatch.observe(root.closest('.win'), { attributes: true, attributeFilter: ['class'] });
   const turnWatch = new ResizeObserver(checkTurn);
   turnWatch.observe(root);
   coarse.addEventListener('change', checkTurn);
@@ -982,6 +998,7 @@ export function createSession({ win, root, args = {} }) {
         onGap: () => { if (n === net && n.play && (state === 'playing' || held())) pause('gap'); },
         onMenu: () => { if (n === net && inPlay()) gameMenu(); },
         blocked: () => !!(closeGameMenu || closeHelp || dark?.off || upright),
+        covered: () => !!(dark?.off || upright),       // eine Tafel über allem: Was sich sonst selbst Platz schafft, wartet
         onScene: () => { if (n === net) { closeGameMenu?.(); closeHelp?.(); } },       // eine Szene oder der Abspann beginnt: das Menü geht zu wie jede Tafel
         onDelta: (delta) => journal(n, delta),
         onContext: (what) => { if (n === net) graphics(what); },
@@ -1277,6 +1294,7 @@ export function createSession({ win, root, args = {} }) {
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', onLeave);
       turnWatch.disconnect();
+      frontWatch.disconnect();
       coarse.removeEventListener('change', checkTurn);
       upright?.();
       screen.dispose();
