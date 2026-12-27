@@ -210,8 +210,13 @@ export const command = (p, key) => node(p, `${journal} [data-key="${key}"]`);
 
 export async function openJournal(p, tab = 'chapter') {
   if (!await node(p, journal).isVisible()) {
-    await p.page.keyboard.press('KeyJ');
-    await node(p, journal).waitFor({ timeout: 15000 });
+    // Kommt gerade die Karte am Kapitelende (Korrekturen G7), schluckt sie die Taste: dann noch einmal
+    for (let i = 0; i < 3 && !await node(p, journal).isVisible(); i++) {
+      await node(p, '[data-view="chapter"]').waitFor({ state: 'detached', timeout: 15000 });
+      await p.page.keyboard.press('KeyJ');
+      await node(p, journal).waitFor({ timeout: 5000 }).catch(() => {});
+    }
+    await node(p, journal).waitFor({ timeout: 5000 });
   }
   await command(p, `tab-${tab}`).click();
 }

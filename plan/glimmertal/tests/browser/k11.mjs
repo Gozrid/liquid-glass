@@ -6,7 +6,7 @@
 // was die beiden Geräte über Tasten, Klicks und Berührungen tun. Den Blick stellt debug.look. Den ganzen Weg durch Prolog und Altwald ohne Tagebuch geht 5i.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, WHERE, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
+import { BASE, WHERE, answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, ses, stateIs, until, way } from './1i-licht-mess.mjs';
 import { agreeHere, closeJournal, confirmed, lookAt, openJournal, statusText, stride } from './6i-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
@@ -69,6 +69,7 @@ async function pairIn(world, { hints = false, scenes = false } = {}) {
   await B.page.setViewportSize({ width: 1180, height: 820 });
   await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'probe.world', mimeType: 'application/json', buffer: Buffer.from(encodeWorld(world)) });
   await A.page.locator(`${WIN} .glim-world[data-world="${world.worldId}"] [data-act="open-world"]`).click({ timeout: 30000 });
+  if (!await answerFigure(A.page, 1)) throw new Error('Frage nach der Figur fehlt');
   await B.page.click(way('join'));
   if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
   await loaded(A); await loaded(B);
