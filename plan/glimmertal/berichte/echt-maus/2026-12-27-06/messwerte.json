@@ -1,0 +1,17 @@
+{
+  "gegenprobe": null,
+  "klicks": {},
+  "schritte": 26,
+  "wiederholt": [
+    {
+      "schritt": "A: Tafel „menu“ schließen",
+      "versuche": 3,
+      "gruende": [
+        "bleibt nach dem Druck auf ihren Knopf offen",
+        "bleibt nach dem Druck auf ihren Knopf offen",
+        "bleibt nach dem Druck auf ihren Knopf offen"
+      ],
+      "rot": true
+    }
+  ]
+}

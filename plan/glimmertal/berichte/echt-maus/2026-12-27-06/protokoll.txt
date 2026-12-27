@@ -1,0 +1,19 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8109 node plan/glimmertal/tests/browser/echt-maus.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k09
+Node v26.15.1
+
+OK   Beide laden Glimmertal aus dem Store und spielen nach dem Codetausch zusammen
+OK   Beide laufen mit W und der gefangenen Maus auf die Hofwiese — [[6.26,20,-1.54],[10.21,20,-1.54]]
+OK   A: zwei Blöcke gesetzt, einen abgebaut, beide Geräte zeigen dasselbe — [[6,20,0],[7,20,0]]
+OK   B: zwei Blöcke gesetzt, einen abgebaut, beide Geräte zeigen dasselbe — [[10,20,0],[11,20,0]]
+OK   Esc öffnet das Menü und gibt die Maus frei
+FAIL Durchlauf ohne Abbruch — Error: A: Tafel „menu“ schließen: auch der 3. Versuch misslingt (bleibt nach dem Druck auf ihren Knopf offen | bleibt nach dem Druck auf ihren Knopf offen | bleibt nach dem Druck auf ihren Knopf offen)
+    at tries (plan/glimmertal/tests/browser/echt.mjs:79:76)
+    at async free (plan/glimmertal/tests/browser/echt.mjs:179:5)
+    at async file:///private/tmp/k09-pruef.ea9F/maus-verschluckt.mjs:78:3
+     26 Schritte mit echter Bedienung, 25 beim ersten Versuch
+     A: Der Figuren-Editor kommt beim ersten Betreten
+     B: Der Figuren-Editor kommt beim ersten Betreten
+FAIL Schritt „A: Tafel „menu“ schließen“ — rot nach 3 Versuchen: bleibt nach dem Druck auf ihren Knopf offen | bleibt nach dem Druck auf ihren Knopf offen | bleibt nach dem Druck auf ihren Knopf offen
+Konsole: nichts Unerwartetes
+== 5 bestanden, 2 fehlgeschlagen

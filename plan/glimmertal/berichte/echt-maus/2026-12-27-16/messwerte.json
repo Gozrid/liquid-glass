@@ -1,0 +1,19 @@
+{
+  "gegenprobe": null,
+  "klicks": {
+    "karte": {
+      "angekommen": 20,
+      "gelaufen": 20,
+      "neuGezeichnet": 15,
+      "von": 20
+    },
+    "inventar": {
+      "angekommen": 20,
+      "gelaufen": 20,
+      "neuGezeichnet": 0,
+      "von": 20
+    }
+  },
+  "schritte": 29,
+  "wiederholt": []
+}
