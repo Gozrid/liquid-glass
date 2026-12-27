@@ -112,7 +112,7 @@ import { buffLight, buffOf } from './sim/crafting.js';
 import { BUFF_NAME } from './content/recipes.js';
 // 7M · Karte und Geschichte
 import { mapRules, createMapSystem, stoneGlow, storyPlace, GLOW_NEAR } from './sim/map.js';
-import { friendshipSystem, friendNews, friendRecipeLock } from './sim/village.js';
+import { friendshipSystem, friendNews, friendRecipeLock, friendText } from './sim/village.js';
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
 import { wildSites } from './world/terrain.js';
@@ -161,8 +161,7 @@ const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf 
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
 const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar', 'animal', 'trough'];
-const GIFT_HINTS = { wasserform: 'Wasserform · Quelle setzen / stoppen', steinruf: 'Steinruf · Gelände heben / senken',
-  lichtsaat: 'Lichtsaat · Auf Gras pflanzen / aufnehmen' };
+const FRIEND_TIME = 8;           // Sekunden, die der Satz zu einer neuen Freundschaftsstufe steht (B26)
 const FREEFORM = Object.freeze({ blueprintCells, blueprintNeed });   // Hilfen aus 6S für Tagebuch und HUD (technik.md 15.5)
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
@@ -304,6 +303,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let troughs = null;             // stehende Tröge der Welt (null = neu suchen)
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
   let stopAsked = false;          // rest.stop ist unterwegs
+  const friendDue = [];           // Sätze zu neuen Freundschaftsstufen, die noch warten (B26)
+  let friendNow = null;           // { text, left } der Satz, der gerade steht
   const invites = createInvites({ actorId, otherId });      // was die andere anstößt (B25)
   const cardsDue = [];            // Kapitel, deren Abschlusskarte noch aussteht (G7)
   let giftDue = null;             // neue Gabe, deren Meldung noch aussteht
@@ -1081,8 +1082,23 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (journal.isOpen() && (touched.has('mapMark') || touched.has('mapSeen'))) refreshJournal();
     if (repBefore) {
       const news = friendNews(repBefore, rec);
-      if (news.length) hud.setStatus(news.map((u) => `Neu im Dorf: ${u.title}`).join(' · '));
+      friendDue.push(...news.map(friendText));
     }
+  }
+  /**
+   * Neue Freundschaftsstufen (Korrekturen B26), je Bild: ein Satz nach dem anderen, erst wenn nichts offen ist und keine andere Meldung steht.
+   * Verdrängt ihn etwas, bevor er halb gelesen ist, kommt er danach noch einmal.
+   */
+  function friendFrame(dt) {
+    if (friendNow) {
+      friendNow.left -= dt;
+      const seen = !viewOpen() && hud.statusNow() === friendNow.text;
+      if (!seen && friendNow.left > FRIEND_TIME / 2) friendDue.unshift(friendNow.text);
+      if (!seen) friendNow = null;
+    }
+    if (friendNow || !friendDue.length || !running || viewOpen() || hud.statusNow()) return;
+    friendNow = { text: friendDue.shift(), left: FRIEND_TIME };
+    hud.setStatus(friendNow.text, null, FRIEND_TIME * 1000);
   }
   function stoneOf(poses) {
     const ids = Object.keys(poses);
@@ -1699,6 +1715,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (hof || hasStory) combatFrame();                       // 7K: Licht, Aufwachen, Mut und Fallen im HUD
     if (cardAfter && running && !viewOpen()) showMorning(cardAfter);
     storyNews();
+    friendFrame(dt);
     if (frames % 10 === 0) halvesHint(poses);
     if (figureDue && running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId)) {
       sceneWait += dt;

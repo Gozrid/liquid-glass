@@ -66,6 +66,8 @@
 //                               Spiegeln, Vorlagen, Kopieren, Ablegen. Knopf meldet onFreeform({ type: 'turn' | 'mirror' | 'journal'
 //                               | 'copy' | 'drop' }) · [data-glim-gift] = Gabe, data-mode, data-id, data-turn, data-mirror, data-corners,
 //                               data-ready, data-problem; Knöpfe data-act turn · mirror · list · copy · drop. null blendet aus.
+//   setStatus(text, kind?, ms?) mit kind (z. B. 'blueprint.place') gelten zuerst die Sätze aus ACTION_REASONS. ms: feste Dauer statt der nach Länge
+//   statusNow() → String        die Meldung, die gerade dasteht, sonst ''
 //   setInvite({ id, text, act } | null)   Was die andere gerade anstößt (ui/invite.js, B25), unter dem Schritt. {Bedienung} im Text wird zur Taste oder
 //                               Fläche von act. Lässt Zeiger durch · [data-glim-invite] data-id
 //   setGuide(turn | null)       Pfeil um das Fadenkreuz zu etwas außerhalb des Bilds, Grad im Uhrzeigersinn ab oben · [data-glim-guide] data-turn
@@ -1521,7 +1523,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       target = ziel && (ziel.mode === 'break' || ziel.mode === 'place') ? { ...ziel } : null;
       drawTarget();
     },
-    setStatus(text, kind = null) {
+    setStatus(text, kind = null, ms = 0) {
       if (gone) return;
       const msg = reasonText(text, kind);
       clearTimeout(statusTimer);
@@ -1530,8 +1532,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       status.textContent = msg;
       status.classList.add('is-on');
       // Lange Meldungen (etwa eine gelesene Inschrift) bleiben stehen, bis man sie lesen konnte.
-      statusTimer = later(() => status.classList.remove('is-on'), Math.max(3200, msg.length * 60));
+      statusTimer = later(() => status.classList.remove('is-on'), ms || Math.max(3200, msg.length * 60));
     },
+    statusNow: () => (status.classList.contains('is-on') ? status.textContent : ''),
     setPending(on) {
       if (gone) return;
       el.classList.toggle('is-pending', !!on);
