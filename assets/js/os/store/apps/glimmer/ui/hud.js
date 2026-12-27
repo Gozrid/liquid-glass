@@ -1225,6 +1225,14 @@ style('glimmer-hud-freeform', `
      Text und Kopfzeile bleiben für Vorlesehilfen da, sonst läsen sie den Schritt nach jedem Ablegen noch einmal vor */
   .glim-input:has(> .glim-touch) .glim-hud-form:not([hidden]) ~ .glim-hud-step :is(.glim-hud-step-text, .glim-hud-step-live.is-tight header) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .glim-hud-step[data-tight="2"] .glim-hud-step-way, .glim-hud-step[data-tight="3"] { display: none; }
+  /* Der Hinweis am Fadenkreuz wächst nach oben, auf die Zeile der Gabe zu. Reicht der Platz nicht, macht fitHint welchen: 1 nur der Ring statt
+     der Taste, 2 ohne den Text des Freien Formens, 3 ohne zweite Zeile und höchstens zwei Zeilen hoch. Vorgelesen wird immer alles */
+  .glim-hud[data-hint-tight~="1"] .glim-hud-hint { flex-wrap: nowrap; padding: 3px 8px 3px 4px; font-size: 12px; line-height: 1.25; }
+  .glim-hud[data-hint-tight~="1"] .glim-hud-hint-ctl { padding: 2px; }
+  .glim-hud[data-hint-tight~="1"] .glim-hud-hint-ctl span { display: none; }
+  .glim-hud[data-hint-tight~="2"] .glim-hud-form:not([data-mode=""]) > :is(.glim-hud-form-head + .glim-hud-form-text, .glim-hud-form-note) { display: none; }
+  .glim-hud[data-hint-tight~="3"] .glim-hud-hint small { display: none; }
+  .glim-hud[data-hint-tight~="3"] .glim-hud-hint b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }
 `);
 
@@ -1377,7 +1385,15 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     const end = Math.min(...[...faces].map((b) => b.getBoundingClientRect()).filter((b) => b.width && b.left < right && b.right > left).map((b) => b.top));
     for (let n = 1; n <= 3 && box.getBoundingClientRect().bottom > end - 4; n++) tight(n);
   }
-  function layoutInfo() { placeStatus(); fitStep(); }
+  /** Am Handy mit einer Gabe in der Hand: Hinweis und Zeile der Gabe teilen sich den Platz über dem Fadenkreuz (Regeln bei .glim-hud-form). */
+  function fitHint() {
+    if (gone) return;
+    if (el.dataset.hintTight) el.dataset.hintTight = '';
+    if (form.hidden || hint.hidden || el.clientWidth >= 600) return;
+    const meets = () => { const a = hint.getBoundingClientRect(), b = form.getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom + 2; };
+    for (const n of ['1', '1 2', '1 2 3']) { if (!meets()) return; el.dataset.hintTight = n; }
+  }
+  function layoutInfo() { placeStatus(); fitHint(); fitStep(); }
   const saySize = typeof ResizeObserver === 'function' ? new ResizeObserver(layoutInfo) : null;
   saySize?.observe(el);
   saySize?.observe(info);
@@ -1742,6 +1758,8 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
         hint.setAttribute('aria-label', control ? `${HINT_NAME[control]} (${hintKey(control)}): ${all}` : all);
       }
       drawTarget();
+      fitHint();
+      fitStep();
     },
     setGift(view) {
       if (gone) return;
@@ -1752,7 +1770,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       form.hidden = !v;
       form.dataset.mode = v?.mode || '';
       form.dataset.glimGift = v?.gift || '';
-      if (!v) { formBtns.replaceChildren(); fitStep(); return; }
+      if (!v) { formBtns.replaceChildren(); fitHint(); fitStep(); return; }
       Object.assign(form.dataset, { id: v.id || '', turn: String(v.turn ?? ''), mirror: v.mirror || '', corners: String(v.corners ?? ''),
         ready: String(v.mode === 'place' ? !!v.ready : true), problem: v.problem || '' });
       formTitle.textContent = v.title;

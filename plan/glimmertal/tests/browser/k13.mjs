@@ -429,14 +429,19 @@ await part('schritt', () => {
         if (say === at) await shot(B, `schritt-${width}-${gift.replaceAll(' ', '-')}${say ? '-satz' : ''}`);
       }
       // Der Hinweis mit zweiter Zeile (H16) wächst nach oben, auf die Zeile der Gabe zu
-      if (['390 × 844', '375 × 812'].includes(size) && ['lichtsaat', 'freiform'].includes(id)) for (const say of [false, true]) {
+      const both = ['390 × 844', '375 × 812'].includes(size) && ['lichtsaat', 'freiform'].includes(id);
+      if (both) for (const say of [false, true]) {
         await dbg(B, (d, [s, h]) => { d.hud.setHint(h); d.hud.setStatus(s, null, 4000); }, [say ? long : '', { text: 'Ernten · Glimmerbeere', note: 'Nimm eine Glimmerbeere in die Hand.', control: 'use' }]);
         await sleep(300);
         const what = `Schritt · ${size} · ${gift}${say ? ' · mit Meldung' : ''} · Hinweis mit zweiter Zeile`;
         const near = await touching(B, '[data-glim-hint]'), row = await touching(B, '[data-glim-gift]'), at = await box('[data-glim-hint]');
         metrics.schritt[what] = { zeile: await box('[data-glim-gift]'), hinweis: at, schritt: await box('.glim-hud-step'), trifft: near.join(' ') };
-        t.check(`${what}: beide Zeilen sind zu lesen und liegen auf keiner Fläche und keiner Anzeige`, (await hint(B)).endsWith('Nimm eine Glimmerbeere in die Hand.') && !near.length && !row.length, J([at, near, row]));
+        t.check(`${what}: ${say ? 'der Hinweis ist zu lesen' : 'beide Zeilen sind zu lesen'}, nichts liegt aufeinander`, (await hint(B)).includes('Ernten · Glimmerbeere') && (say || (await hint(B)).endsWith('Nimm eine Glimmerbeere in die Hand.')) && !near.length && !row.length, J([at, near, row]));
         await shot(B, `schritt-${width}-${gift.replaceAll(' ', '-')}-zeilen${say ? '-satz' : ''}`);
+      }
+      if (both) {
+        await dbg(B, (d) => d.hud.setStatus('')); await sleep(300);
+        t.check(`Schritt · ${size} · ${gift}: Geht die Meldung, ist die zweite Zeile wieder da`, (await hint(B)).endsWith('Nimm eine Glimmerbeere in die Hand.') && !(await touching(B, '[data-glim-hint]')).length, J(await hint(B)));
       }
       await dbg(B, (d) => { d.hud.setHint(null); d.hud.setStatus(''); });
       await tap(B, '[data-glim-gift] [data-act="drop"]');
