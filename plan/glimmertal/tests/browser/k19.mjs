@@ -258,14 +258,14 @@ await part('hilfen', async () => {
   const B = await open({ width: 390, height: 844, hasTouch: true, tag: 'B: ', hints: true });
   await devApp(A.page);
   await devApp(B.page);
-  /** Kippen und zurück: Deckt die Tafel alles ab, und ist die Fläche danach samt Fokus wie zuvor? */
+  /** Kippen und zurück: Deckt die Tafel alles in Glimmertal ab (Mitteilungen von fableOS dürfen darüberliegen), und ist die Fläche danach samt Fokus wie zuvor? */
   const tilt = async (name, sel, extra = () => null) => {
     const look = () => B.page.evaluate(([w, s]) => { const e = document.querySelector(`${w} ${s}`), a = document.activeElement; return { da: !!e?.getClientRects().length, fokus: !!e?.contains(a) && (a.dataset.act || a.dataset.field || a.tagName), text: e?.innerText ?? '' }; }, [WIN, sel]);
     const before = { ...await look(), extra: await extra() };
     await size(B, 844, 390);
     const free = await B.page.evaluate((w) => {
       const g = document.querySelector(`${w} .glim`).getBoundingClientRect(), out = [];
-      for (let i = 1; i < 12; i += 1) for (let k = 1; k < 8; k += 1) { const e = document.elementFromPoint(g.x + g.width * i / 12, g.y + g.height * k / 8); if (!e?.closest('.glim-turn')) out.push(e?.className || e?.tagName); }
+      for (let i = 1; i < 12; i += 1) for (let k = 1; k < 8; k += 1) { const e = document.elementsFromPoint(g.x + g.width * i / 12, g.y + g.height * k / 8).find((n) => n.closest('.glim')); if (!e?.closest('.glim-turn')) out.push(e?.className || e?.tagName); }
       return out;
     }, WIN);
     const b = await board(B);
@@ -432,6 +432,8 @@ await part('baumeister', async () => {
   const rise = await phone.page.evaluate((w) => { const r = document.querySelector(`${w} .glim-touch-btn[data-act="up"]`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, WIN);
   for (const [name, start, move] of [['Knüppel', [130, 500], [130, 455]], ['„Hoch“', rise, null]]) {
     await size(phone, 390, 844);
+    // Wer nur wischt, hat nirgends den Fokus: Dann löst ihn auch keine Tafel, und die Eingabe endet nicht nebenbei
+    await phone.page.evaluate(() => document.activeElement.blur());
     const from = await eye();
     await finger('touchStart', [[...start, 1]]);
     if (move) await finger('touchMove', [[...move, 1]]);
