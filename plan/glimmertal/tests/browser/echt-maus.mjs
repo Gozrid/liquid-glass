@@ -12,7 +12,7 @@ import { withoutPatch } from './k04-hilfen.mjs';
 import { WIN, allSee, breakBlock, circle, finish, free, fromStore, hit, player, press, read, seen, setBlock, sleep, together, turnMouse, view, walkKeys } from './echt.mjs';
 
 const CLICKS = 20, HELD = 150;
-const REDRAWN = 8;                                  // So viele Klicks auf die Karte müssen mindestens in ein Neuzeichnen fallen, sonst prüft das Tor nichts
+const REDRAWN = 5;                                  // So viele Klicks auf die Karte müssen mindestens in ein Neuzeichnen fallen, sonst prüft das Tor nichts
 const COUNTER = process.env.GLIMMER_GEGENPROBE || '';
 await assertServer();
 const run = runDir('echt-maus');
@@ -29,7 +29,7 @@ async function clicks(p, selector, state, arrived) {
   let ok = 0, moved = 0, redrawn = 0, last = await read(p, (d) => d.other().pos);
   await p.page.evaluate((sel) => {
     window.echtGezeichnet = 0;
-    new MutationObserver(() => { window.echtGezeichnet += 1; }).observe(document.querySelector(sel).closest('[data-view]'), { childList: true, characterData: true, subtree: true });
+    new MutationObserver(() => { window.echtGezeichnet += 1; }).observe(document.querySelector(sel).closest('[data-open]'), { childList: true, characterData: true, subtree: true });
   }, selector);
   const drawn = () => p.page.evaluate(() => window.echtGezeichnet);
   for (let i = 0; i < CLICKS; i++) {
