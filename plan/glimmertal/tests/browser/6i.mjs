@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { BASE, PLAN, ROOT, WHERE, assertServer, desktop, inRegistry, mod, openProfile, runDir, shippedParts, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, newWorld, sameLive, ses, stateIs, way } from './1i-licht-mess.mjs';
 import { openSaved, panel, records } from './2i-hof-hilfen.mjs';
-import { aimCell, approach, chooseGift, closeJournal, command, confirmed, creditsSeen, journal, journalAction, lookAt, node, openJournal,
+import { agreeHere, aimCell, approach, chooseGift, closeJournal, command, confirmed, creditsSeen, journal, journalAction, lookAt, node, openJournal,
   statusText, stride, useAt, wait, watchCredits } from './6i-hilfen.mjs';
 
 await assertServer();
@@ -186,12 +186,12 @@ async function finale(pair, mode) {
   const stone = await anchorCell(a, 'himmelsinseln', 'story-stein');
   await Promise.all([stride(a, center(stone), { near: 1, log: metrics.walked }), stride(b, center(stone), { near: 1.6, log: metrics.walked })]);
   await shot(a, `${tag}-01-ballonwiese`);
-  for (const p of pair) await journalAction(p, 'agree');
+  for (const p of pair) await agreeHere(p);
   await step(pair, 'finale', 'ballon');
   // ballon: Stoff und Planken, Zustimmung am Korb (beide stehen im Korb)
   const before = await both(pair, (p) => Promise.all(actorIds.map((id) => inventoryOf(p, id))));
   const basket = await intoBasket(pair, 'korb-tal');
-  for (const p of pair) await journalAction(p, 'agree');
+  for (const p of pair) await agreeHere(p);
   await step(pair, 'finale', 'aufstieg');
   const tears = offset(basket, BALLOON_REPAIR.tears);
   const gaps = offset(basket, BALLOON_REPAIR.gaps);
@@ -217,9 +217,9 @@ async function finale(pair, mode) {
   const north = await anchorCell(a, 'himmelsinseln', 'harfe-nord');
   const south = await anchorCell(a, 'himmelsinseln', 'harfe-sued');
   await Promise.all([stride(a, center(north), { log: metrics.walked }), stride(b, center(south), { log: metrics.walked })]);
-  await journalAction(a, 'mark');
+  await agreeHere(a, 'mark');
   await step(pair, 'finale', 'inseln');
-  await journalAction(b, 'partnerMark');
+  await agreeHere(b, 'partnerMark');
   await step(pair, 'finale', 'krone');
   await blocksAre(pair, offset(north, STORM_WALL_A), 'block.air', 'Sturmwand A offen');
   await shot(a, `${tag}-03-harfe`);
@@ -249,13 +249,13 @@ async function finale(pair, mode) {
   await aimCell(a, trunk, [trunk[0] + 0.5, trunk[1] + 0.95, trunk[2] + 0.5]);
   await confirmed(a, () => a.page.keyboard.press('KeyT'));
   assert.ok(await dbg(a, (d) => d.thread()), 'Faden hält');
-  for (const p of pair) await journalAction(p, 'agree');
+  for (const p of pair) await agreeHere(p);
   await step(pair, 'finale', 'gabe');
   await blocksAre(pair, offset(heart, CROWN_LEAVES), 'block.crown_glow', 'Krone leuchtet');
   await lookAt(a, [heart[0] + 0.5, heart[1] + 5, heart[2] + 0.5]);
   await shot(a, `${tag}-05-krone`);
   // gabe: Freies Formen für beide
-  for (const p of pair) await journalAction(p, 'agree');
+  for (const p of pair) await agreeHere(p);
   await step(pair, 'finale', 'abspann');
   for (const p of pair) assert.deepEqual((await records(p)).ability.freiform, { from: 'finale' }, 'Gabe freiform');
   // abspann: öffnet sich auf beiden Geräten, A sieht ihn bis zum Ende, B überspringt

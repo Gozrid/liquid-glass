@@ -40,8 +40,21 @@
 //     die wiederholbare Fahrt offen ist.
 //   story.travel { chapterId, to }   Ziel to ist ein Ende. Prüfreihenfolge: invalid (Nutzdaten, Kapitel ohne travel, unbekanntes
 //     Ende) · locked (Kapitel nicht spielbar, after nicht abgeschlossen, nicht genau zwei Figuren) · not_ready (Anker fehlt) ·
-//     out_of_reach (handelnde Figur: Auge bis Mitte des Abfahrtsankers > reach; andere Figur: Fußpunkt weiter als
+//     out_of_reach (Auge bis Mitte des Abfahrtsankers > reach) · partner_away (Fußpunkt der anderen Figur weiter als
 //     TRAVEL_NEAR von der handelnden) · no_room. → move beider Figuren in den Zielkorb, eine Revision.
+//   story.agree und story.strike melden out_of_reach und no_sight nur für die handelnde Figur. Fehlt es an der anderen, lautet
+//     der Grund partner_away (Korrekturen B1).
+//   stationsAway(view, actors, { eye, reach }) → { [actorId]: true }   Figuren, die bei stations zugestimmt haben und deren Auge
+//     weiter als reach von der Mitte ihrer Station entfernt ist. Die Zustimmung verfällt nicht.
+//   Schrittfeld use = { verb, what, partner? } (Korrekturen G1): was „Benutzen“ am Leuchtpunkt heißt, je 1 bis 24 Zeichen. partner
+//     { verb, what } gilt für die zweite Station, wenn sie anders heißt. Ohne use: „Bereit melden · Story-Stein“.
+//   storyTargetAt({ eye, dir, limit = 5, view, actorId }) → Use | null   „Benutzen“ am Leuchtpunkt des Schritts: Strahl gegen einen Kasten
+//     um die Markenzelle (1 Block nach jeder Seite, 2 hoch). limit setzt die Partie auf höchstens einen Block hinter der ersten Wand.
+//     { kind: 'story.agree', payload, verb, what, pos } · friedlicher Wächter { panel: 'chapter', verb: 'Entscheiden', what, pos } ·
+//     selbst schon zugestimmt { none: true, verb: '', what, pos } · kämpferischer Wächter, Schritt ohne Zustimmung: null
+//   bridgeBlockers(step, mark, actors, { BODY, solid }) → [actorId…]   Figuren, die in einer noch offenen Zelle der Folge bridge stehen: Dort passt
+//     kein Brett hinein (Korrekturen G24). solid(pos) sagt, ob die Zelle schon gefüllt ist.
+//   storyReady(view, actorId) → 'none' | 'me' | 'other' | null   wer beim laufenden Schritt schon zugestimmt hat
 //   travelCells(getBlock, blocks, cell, n) → [[x,y,z]…] oder null   n freie Standzellen am Anker: fester Boden, Zelle und
 //     Kopf Luft. Reihenfolge fest: Ring 0 bis 3 um den Anker, je Ring die Höhen 0, +1, −1, darin z, dann x aufsteigend.
 //     Die erste Zelle gehört der Figur mit der kleineren ID.
@@ -58,7 +71,7 @@
 import { threadActive, litCells, lightsCell } from '../content/thread.js';
 import { knownItem } from '../content/items.js';
 import { AIR, actorInCell, blockDef, checkTarget, hasFields, isCell } from './building.js';
-import { eyeOf } from './movement.js';
+import { bodyOverlapsCell, eyeOf } from './movement.js';
 import { countOf, inventoryOf, inventoryRecord, take } from './inventory.js';
 import { checkEncounter, encounterView, strike } from './encounters.js';
 
@@ -75,6 +88,8 @@ export const CALM_FIGHT = 10;
 export const TEXT_MAX = 120;
 /** Größte Länge von Kapitelname und Schritttitel. */
 const TITLE_MAX = 40;
+const USE_MAX = 24;
+const USE_DEFAULT = Object.freeze({ verb: 'Bereit melden', what: 'Story-Stein' });
 const LATER = ['agree', 'then'];
 const STEP_FIELDS = ['id', 'title', 'text', 'when', 'next', 'mark'];
 const AGREEMENTS = ['start', 'step', 'encounter', 'stations'];
@@ -85,7 +100,7 @@ export const CHAPTER_REASONS = Object.freeze([
   'bad_world', 'bad_place', 'duplicate_place', 'bad_items', 'unknown_item', 'bad_abilities', 'unknown_ability',
   'bad_steps', 'duplicate_step', 'bad_title', 'bad_text', 'text_too_long',
   'bad_cond', 'unknown_op', 'unknown_block', 'unknown_step', 'bad_next', 'bad_mark', 'unknown_place', 'unknown_anchor',
-  'bad_agreement', 'bad_effect', 'bad_encounter', 'bad_requirement',
+  'bad_agreement', 'bad_effect', 'bad_encounter', 'bad_requirement', 'bad_use',
 ]);
 
 export class ChapterError extends Error {
@@ -236,6 +251,17 @@ function checkAgreement(step, field, blocks, anchors) {
   if (step.agree !== undefined && (!AGREEMENTS.includes(step.agree) || !step.mark || step.next === null)) {
     fail(`${field}.agree`, 'bad_agreement', 'eine Zustimmung braucht Art, Weiterführung und Zielanker');
   }
+  if (step.use !== undefined) {
+    const label = (value, at, more = []) => {
+      if (!isObj(value)) fail(at, 'bad_use', 'use muss { verb, what } sein');
+      onlyFields(value, ['verb', 'what', ...more], at);
+      for (const key of ['verb', 'what']) {
+        if (typeof value[key] !== 'string' || !value[key].trim() || value[key].length > USE_MAX) fail(`${at}.${key}`, 'bad_use', `1 bis ${USE_MAX} Zeichen`);
+      }
+    };
+    label(step.use, `${field}.use`, step.partnerMark ? ['partner'] : []);
+    if (step.use.partner !== undefined) label(step.use.partner, `${field}.use.partner`);
+  }
   if ((step.agree === 'stations') !== (step.partnerMark !== undefined)) {
     fail(`${field}.partnerMark`, 'bad_mark', 'Zwei Stationen brauchen einen zweiten Zielanker');
   }
@@ -329,7 +355,7 @@ export function validateChapter(chapter, { blocks, validatePlace = null, places 
   steps.forEach((step, i) => {
     const field = `steps[${i}]`;
     if (!extended) for (const key of LATER) if (key in step) fail(`${field}.${key}`, 'unsupported', `${key} braucht Kapitelfassung 2`);
-    onlyFields(step, extended ? [...STEP_FIELDS, ...LATER, 'encounter', 'partnerMark'] : STEP_FIELDS, field);
+    onlyFields(step, extended ? [...STEP_FIELDS, ...LATER, 'encounter', 'partnerMark', 'use'] : STEP_FIELDS, field);
     if (!isName(step.title)) fail(`${field}.title`, 'bad_title', `Titel muss 1 bis ${TITLE_MAX} Zeichen haben`);
     if (!('when' in step)) fail(`${field}.when`, 'bad_cond', 'when fehlt (Bedingung oder null)');
     if (step.when !== null) checkCond(step.when, `${field}.when`, blocks, extended);
@@ -521,11 +547,12 @@ function reachGoal(ctx, actor, pos, free) {
   return hit && !sameCell(hit.hit, pos) ? 'no_sight' : null;
 }
 
-function available(ctx, ids, pos, purpose) {
+/** Prüft die Figuren ids der Reihe nach. Kommt eine andere als actorId nicht heran, liegt es nicht an der handelnden: partner_away. */
+function available(ctx, ids, pos, purpose, actorId) {
   const free = purpose === 'relocate' || purpose === 'start';
   for (const id of ids) {
     const reason = reachGoal(ctx, ctx.state.actors[id], pos, free);
-    if (reason) return { reject: reason };
+    if (reason) return { reject: id !== actorId && (reason === 'out_of_reach' || reason === 'no_sight') ? 'partner_away' : reason };
   }
   if (purpose === 'relocate') {
     const [x, y, z] = pos;
@@ -694,19 +721,19 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
       const positions = { mark, partnerMark: resolved(anchor, step.partnerMark) };
       if (!isCell(mark) || !isCell(positions.partnerMark) || sameCell(mark, positions.partnerMark)) return NOT_READY;
       const station = payload.station;
-      const failure = available(ctx, [actorId], positions[station], purpose);
+      const failure = available(ctx, [actorId], positions[station], purpose, actorId);
       if (failure) return failure;
       const other = ids.find((id) => id !== actorId);
       const votes = { ...rec.votes?.stations, [actorId]: station };
       if (votes[other] && votes[other] !== station) {
-        const otherFailure = available(ctx, [other], positions[votes[other]], purpose);
+        const otherFailure = available(ctx, [other], positions[votes[other]], purpose, actorId);
         if (otherFailure) return otherFailure;
         return complete(ctx, chapter, step, rec, mark, anchor);
       }
       return updateStory(chapter, { ...rec, votes: { ...rec.votes, stations: votes } });
     }
     const pos = target ?? mark;
-    const ownFailure = available(ctx, [actorId], pos, purpose);
+    const ownFailure = available(ctx, [actorId], pos, purpose, actorId);
     if (ownFailure) return ownFailure;
 
     const value = target ? [...target] : choice ?? true;
@@ -716,7 +743,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
       && (purpose !== 'riddle' || choice === step.encounter.answer);
     if (!matched) return updateStory(chapter, { ...rec, votes: { ...rec.votes, [purpose]: votes } });
 
-    const sharedFailure = available(ctx, ids, pos, purpose);
+    const sharedFailure = available(ctx, ids, pos, purpose, actorId);
     if (sharedFailure) return sharedFailure;
     if (purpose !== 'relocate') return complete(ctx, chapter, step, rec, mark, anchor);
     return updateStory(chapter, { step: rec.step, done: rec.done, stone: [...target] });
@@ -727,7 +754,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     const active = current(ctx, payload);
     if (!active || active.step.agree !== 'encounter' || isPeaceful(ctx.state.records)) return LOCKED;
     const { chapter, step, rec, ids, mark } = active;
-    const failure = available(ctx, ids, mark, 'strike');
+    const failure = available(ctx, [actorId, ...ids.filter((id) => id !== actorId)], mark, 'strike', actorId);
     if (failure) return failure;
     const result = strike(step.encounter, rec.encounter, actorId);
     if (!result) return NOT_READY;
@@ -775,7 +802,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     if (reason) return { reject: reason };
     const other = ctx.state.actors[ids.find((id) => id !== actorId)].pos;
     const own = ctx.actor.pos;
-    if (!isPos(other) || Math.hypot(other[0] - own[0], other[1] - own[1], other[2] - own[2]) > TRAVEL_NEAR) return { reject: 'out_of_reach' };
+    if (!isPos(other) || Math.hypot(other[0] - own[0], other[1] - own[1], other[2] - own[2]) > TRAVEL_NEAR) return { reject: 'partner_away' };
     const cells = travelCells((pos) => ctx.world.getBlock(...pos), ctx.blocks, goal, ids.length);
     if (!cells) return { reject: 'no_room' };
     return { flush: true, move: Object.fromEntries(ids.map((id, i) => [id, footOf(cells[i])])) };
@@ -808,12 +835,72 @@ export function storyView(chapters, state = {}, actorId, { anchor = () => null }
       mark: isCell(mark) ? [...mark] : null,
       ...(step.partnerMark ? { partnerMark: resolved(anchor, step.partnerMark) } : {}),
       agree: step.agree ?? null,
+      use: step.use ?? USE_DEFAULT,
       votes: structuredClone(rec.votes ?? {}),
       peaceful: isPeaceful(records),
       encounter: encounterView(step.encounter, rec.encounter),
     };
   }
   return null;
+}
+
+const purposeOf = (view) => (view.agree === 'encounter' ? 'riddle' : view.agree);
+const inPeace = (view) => view?.agree && (view.agree !== 'encounter' || view.peaceful);
+
+/** Strahl gegen den Kasten um eine Markenzelle → Entfernung des Eintritts (0: das Auge ist darin) oder Infinity. */
+function markDistance(eye, dir, limit, cell) {
+  let near = 0, far = limit;
+  for (let i = 0; i < 3; i++) {
+    const lo = cell[i] - (i === 1 ? 0 : 1), hi = cell[i] + 2;
+    if (Math.abs(dir[i]) < 1e-9) { if (eye[i] < lo || eye[i] > hi) return Infinity; continue; }
+    const a = (lo - eye[i]) / dir[i], b = (hi - eye[i]) / dir[i];
+    near = Math.max(near, Math.min(a, b));
+    far = Math.min(far, Math.max(a, b));
+  }
+  return near <= far ? near : Infinity;
+}
+
+/** „Benutzen“ am Leuchtpunkt des laufenden Schritts. Siehe Kopfkommentar. */
+export function storyTargetAt({ eye, dir, limit = 5, view, actorId = null } = {}) {
+  if (!inPeace(view)) return null;
+  const stations = view.agree === 'stations';
+  const [hit] = (stations ? ['mark', 'partnerMark'] : ['mark']).filter((key) => isCell(view[key]))
+    .map((key) => ({ key, at: markDistance(eye, dir, limit, view[key]) })).filter(({ at }) => at < Infinity).sort((a, b) => a.at - b.at);
+  if (!hit) return null;
+  const pos = [...view[hit.key]];
+  if (view.agree === 'encounter') return { panel: 'chapter', verb: 'Entscheiden', what: 'Wächter', pos };
+  const purpose = purposeOf(view), own = view.votes?.[purpose]?.[actorId];
+  const base = view.use ?? USE_DEFAULT;
+  const { verb, what } = hit.key === 'partnerMark' ? base.partner ?? base : base;
+  if (stations ? own === hit.key : own === true) return { none: true, verb: '', what, pos };
+  return { kind: 'story.agree', payload: { chapterId: view.chapterId, stepId: view.id, purpose, ...(stations ? { station: hit.key } : {}) }, verb, what, pos };
+}
+
+/** Wer beim Flicken im Weg steht. Siehe Kopfkommentar. */
+export function bridgeBlockers(step, mark, actors, { BODY, solid }) {
+  const effects = isCell(mark) ? (step?.then ?? []).filter((e) => e.op === 'bridge') : [];
+  if (!effects.length) return [];
+  const open = effects.flatMap((e) => e.offsets.map((o) => o.map((v, i) => v + mark[i]))).filter((pos) => !solid(pos));
+  return Object.keys(actors).filter((id) => isPos(actors[id]?.pos) && open.some((pos) => bodyOverlapsCell(actors[id].pos, pos, BODY))).sort();
+}
+
+/** Wer beim laufenden Schritt schon zugestimmt hat. Haben es beide und der Schritt steht trotzdem noch, ist das keine Wartezeit: null. */
+export function storyReady(view, actorId) {
+  if (!inPeace(view)) return null;
+  const voted = Object.keys(view.votes?.[purposeOf(view)] ?? {});
+  return !voted.length ? 'none' : voted.length > 1 ? null : voted[0] === actorId ? 'me' : 'other';
+}
+
+/** Wer bei stations zugestimmt hat und nicht mehr an seiner Station steht. Siehe Kopfkommentar. */
+export function stationsAway(view, actors = {}, { eye, reach }) {
+  const out = {};
+  if (view?.agree !== 'stations') return out;
+  for (const [id, station] of Object.entries(view.votes?.stations ?? {})) {
+    const cell = view[station];
+    const pos = actors[id]?.pos;
+    if (isCell(cell) && isPos(pos) && Math.hypot(cell[0] + 0.5 - pos[0], cell[1] + 0.5 - pos[1] - eye, cell[2] + 0.5 - pos[2]) > reach) out[id] = true;
+  }
+  return out;
 }
 
 /** Ruhige Kreise um die Orte der Geschichte: um die Marken jedes laufenden Schritts und, sobald gefahren wird, um beide Ballonkörbe.

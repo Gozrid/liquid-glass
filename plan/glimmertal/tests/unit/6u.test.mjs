@@ -186,7 +186,7 @@ test('Bedarf gegen Bestand und Anzeige der Gabe', () => {
 });
 
 test('Ablehnungen der Blaupausen haben eigene Sätze, die bisherigen bleiben', () => {
-  const before = { too_many: 'Schon sehr viele Vorschläge – nimm erst welche an.', locked: 'Das geht hier noch nicht – starte die Hofprobe im Startmenü.' };
+  const before = { too_many: 'Schon sehr viele Vorschläge – nimm erst welche an.', locked: 'Das geht hier noch nicht.' };
   for (const [code, text] of Object.entries(before)) assert.equal(hud.reasonText(code), text);
   for (const kind of ['blueprint.copy', 'blueprint.place', 'blueprint.remove']) {
     for (const code of ['too_many', 'full', 'locked', 'nothing_there', 'occupied', 'blocked_by_actor', 'no_material', 'out_of_reach', 'out_of_bounds', 'invalid']) {

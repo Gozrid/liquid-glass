@@ -6,6 +6,7 @@ import os from 'node:os';
 import { BASE, PLAN, WHERE, assertServer, desktop, inRegistry, mod, openProfile, runDir, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records } from './2i-hof-hilfen.mjs';
+import { agreeHere } from './6i-hilfen.mjs';
 
 await assertServer();
 const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
@@ -158,7 +159,7 @@ async function direct(p, ...points) {
 }
 
 async function actTogether(pair, action) {
-  for (const p of pair) await journalAction(p, action);
+  for (const p of pair) await (action === 'agree' ? agreeHere(p) : journalAction(p, action));      // Rätsel weiter im Tagebuch, Zustimmen mit Q (G1)
 }
 
 async function attend(pair, mark) {
@@ -215,9 +216,9 @@ async function explore(pair, chapter) {
   await Promise.all([walk(pair[0], west), walk(pair[1], east)]);
   const gate = stations.then[0].offsets.map((offset) => offset.map((n, i) => n + Math.floor(west[i])));
   await verifyBlock(pair, gate[0], stations.then[0].blockId);
-  await journalAction(pair[0], 'mark');
+  await agreeHere(pair[0], 'mark');
   await step(pair, chapter.id, stations.id);
-  await journalAction(pair[1], 'partnerMark');
+  await agreeHere(pair[1], 'partnerMark');
   await step(pair, chapter.id, fight.id);
   for (const pos of gate) await verifyBlock(pair, pos, 'block.air');
   await attend(pair, fight.mark);

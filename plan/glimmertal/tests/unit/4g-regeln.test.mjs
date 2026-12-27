@@ -166,7 +166,7 @@ test('Eingemauerter Stein: Versetzung und Start stimmen beide für sich ab', () 
     state.blockEdits = state.blockEdits.filter((e) => e.pos.join() !== head.join());
     state.actors.a.pos = [-10.5, 2, 0.5];
   });
-  assert.equal(reason(run.vote('b', 'altwald', 'start', 'relocate', { target })), 'out_of_reach');
+  assert.equal(reason(run.vote('b', 'altwald', 'start', 'relocate', { target })), 'partner_away');
   run.reopen((state) => { state.actors.a.pos = [-1.5, 2, -2.5]; state.actors.b.pos = [1.5, 2, -1.5]; });
   assert.equal(reason(run.vote('b', 'altwald', 'start', 'relocate', { target })), null);
   assert.equal(run.block(...wall), STONE);
@@ -174,7 +174,7 @@ test('Eingemauerter Stein: Versetzung und Start stimmen beide für sich ab', () 
   assert.deepEqual(run.view().votes, {});
   run.vote('a', 'altwald', 'start', 'start');
   run.reopen((state) => { state.actors.a.pos = [-10.5, 2, 0.5]; });
-  assert.equal(reason(run.vote('b', 'altwald', 'start', 'start')), 'out_of_reach');
+  assert.equal(reason(run.vote('b', 'altwald', 'start', 'start')), 'partner_away');
   run.reopen((state) => { state.actors.a.pos = [-1.5, 2, -2.5]; });
   run.vote('b', 'altwald', 'start', 'start');
   assert.equal(run.view().id, 'bruecke');

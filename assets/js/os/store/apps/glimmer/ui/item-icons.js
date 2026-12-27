@@ -154,3 +154,9 @@ for (const tier of ['wood', 'copper', 'iron', 'glimmer']) {
   byId.set(`item.tool.axe.${tier}`, 'axe');
 }
 for (const id of ['mint_tea', 'golden_tea', 'carrot_juice', 'strawberry_milk', 'mint_lemonade']) byId.set(`item.food.${id}`, 'cup');
+// Korrekturen G7: Die Gruppe „Kleidung“ hat eigene Umrisse. Vorgabe ein Hemd, der Strohhut einen Hut mit Band.
+Object.assign(shapes, {
+  wear:     '.#+..+#. ######## ######## #.####.# ..####.. ..####.. ..####.. ..####..',
+  strohhut: '........ ...++... ..+###.. ..####.. ..****.. ######## .######. ........',
+});
+byId.set('item.wear.strohhut', 'strohhut');

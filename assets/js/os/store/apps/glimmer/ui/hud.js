@@ -32,6 +32,10 @@
 //                   Gleiche view noch einmal (auch als neues Objekt) ändert nichts am DOM, darf also je Bild gerufen werden.
 //                   Ein neuer Schritt hebt sich kurz hervor (data-fresh), ein Rollenwechsel tauscht nur den Text.
 //                   final: zeigt den Abschluss und blendet nach STEP_FADE ms aus (data-gone, hidden). null entfernt die Anzeige.
+//                   view.ready 'none' | 'me' | 'other' mit view.verb und view.partner (Name der anderen): eigene Zeile unter dem Text, wer schon
+//                   bereit ist (readyText), [data-glim-ready] data-ready (Korrekturen G1). „none“ schweigt, solange setWay eine Richtung zeigt.
+//                   view.stuck: Satz statt dieser Zeile, wenn beim Flicken jemand im Weg steht (stuckText, G24), data-ready="stuck"
+//   setJournalDot(on)   Punkt am Knopf „Tagebuch“: Die andere wartet auf dich · data-dot
 //   setWay(text)    Richtung und Entfernung zum Ziel unter dem Schritttext (wayTo aus ui/compass.js), '' blendet aus. Steht außerhalb der
 //                   vorgelesenen Fläche (.glim-hud-step-live) · [data-glim-way]
 //   Phase 2 (11.8). Jede Anzeige trägt eine eigene Kennung mit den Werten als data-Attributen; gleiche Werte noch einmal ändern
@@ -49,6 +53,9 @@
 //                               selbst oder auf Klick, Tipp oder neu gedrückte Taste (die Taste wird verbraucht, eine gehaltene zählt nicht). In den ersten
 //                               SUMMARY_GUARD ms schließt nur der Knopf. Danach liegt der Fokus auf der Spielfläche · [data-glim-ui][data-view="summary"]
 //                               [data-glim-summary] data-day, data-earned, data-energy, data-weather, data-note. → close()
+//   showChapter(karte, { onWear(pieceId) })   Karte am Ende eines Kapitels (G7), karte aus chapterCard (ui/chapter-card.js). Im Stil der Morgenkarte, schließt
+//                               aber nie von selbst: Klick, Tipp oder eine neu gedrückte Taste. „Anziehen“ schließt sie und meldet das Andenken.
+//                               chapterOpen() → Kennung des Kapitels | null · closeChapter() · [data-glim-ui][data-view="chapter"] data-chapter
 //   setRest({ self, other })    self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
 //                               beendet. Nur other: kleiner Hinweis bei der Uhr, dass die andere schon liegt.
@@ -81,6 +88,8 @@
 //   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) · trapTab(box, e) (auch für die anderen Tafeln)
 // buffText({ name, left }) → 'Flinke Füße · 2:05' (7G), ohne Stärke ''
 // reasonText(code, kind?) → deutscher Satz zu einer Ablehnungskennung, sonst code selbst · REASONS · ACTION_REASONS · SAVE_TEXT
+// storyReason(code, { kind, payload, step, view, peaceful, partner, thread }) → Satz | null   rein: Ablehnungen der Geschichte mit dem
+//   wahren Grund (Korrekturen B1). null: reasonText gilt.
 // Freies Formen (15.3, 15.5), rein. Hand = { mode: 'copy', corners: [Zelle…] } | { mode: 'place', id, turn 0–3, mirror null|'x'|'z' }
 //   freeformHand(hand) → Hand · freeformNext(hand, event) → Hand (Ereignisse im Kommentar der Funktion)
 //   copyCheck({ hand, blueprints, getBlock?, skips? }) → { ok, reason, from, to, size, blocks } · COPY_PROBLEMS[reason] → Satz
@@ -97,6 +106,7 @@
 // mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), items?, info? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
 //   inventory = { items: { [itemId]: anzahl }, bar?: [itemId | null × 9] } (9.7). Fehlt bar oder ist sie ungültig, gilt fullBar().
 //   Zeigt alle Gegenstände mit Menge, nach Art gruppiert (ITEM_GROUPS, Überschriften ab zwei Gruppen), und die neun Plätze.
+//   Ist Kleidung (item.wear.…, Gruppe „Kleidung“) gewählt, steht unten „Anziehen“ (data-act="wear"): meldet onWear(itemId) (G7).
 //   Ist ein Gericht ('food') gewählt, steht unten „Essen“ (data-act="use", data-item): meldet onUse(itemId) (11.8).
 //   info(itemId) → Satz zum gewählten Gegenstand (ui/item-info.js), er steht über den Knöpfen in p.glim-inv-info.
 //   Ab FIND_MIN Gegenständen steht über der Liste das Feld „Suchen“ (searchField, auch für ui/panels.js). say(text) zeigt dort, wo
@@ -123,7 +133,7 @@ import { controlPath } from './pixels.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
 import { SEASON_NAME, searchHit } from './item-info.js';
-import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
+import { BLOCKS, groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS, faceName } from './input.js';
 import { patch, runs } from './patch.js';
 import { lookOf } from './compass.js';
@@ -151,7 +161,7 @@ export const REASONS = {
   invalid: 'Das passt so nicht.',
   too_many: 'Schon sehr viele Vorschläge – nimm erst welche an.',
   no_ghost: 'Hier ist kein Vorschlag.',
-  locked: 'Das geht hier noch nicht – starte die Hofprobe im Startmenü.',
+  locked: 'Das geht hier noch nicht.',
   no_sight: 'Etwas steht im Weg – such dir freie Sicht aufs Ziel.',
   not_lit: 'Zu dunkel – erst muss jemand mit dem Faden hinleuchten.',
   own_thread: 'Du leuchtest selbst – die andere greift zu, während du hältst.',
@@ -165,7 +175,7 @@ export const REASONS = {
   not_needed: 'Nicht nötig – das ist heute schon erledigt.',
   not_ripe: 'Noch nicht reif – gieß weiter und hab Geduld.',
   wrong_season: 'Das wächst in dieser Jahreszeit nicht.',
-  not_ready: 'Noch nicht so weit – schau morgen wieder.',
+  not_ready: 'Noch nicht so weit.',
   no_room: 'Hier ist kein Platz mehr frei.',
   no_station: 'Dafür brauchst du die passende Werkstatt.',
   unknown_recipe: 'Dieses Rezept kennt ihr noch nicht.',
@@ -177,6 +187,7 @@ export const REASONS = {
   chest_full: 'Dort passen keine weiteren Stück dieser Ware hinein.',
   cache_open: 'Diese Schatzkiste ist schon offen.',   // 16.1 · Wildnis (sim/wild.js)
   not_now: 'Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.',   // 7A · 7F (pet.adopt)
+  partner_away: 'Die andere ist noch zu weit weg.',    // Korrekturen B1 (sim/story.js)
 };
 /** Eigene Sätze je Aktion (15.3): gleiche Kennung, andere Bedeutung als bei Bauvorschlägen oder der Hofprobe. */
 const BLUEPRINT_COMMON = {
@@ -191,6 +202,7 @@ const BLUEPRINT_COMMON = {
   out_of_bounds: 'Das Bauwerk ragt über den Rand des Tals.',
   invalid: 'Diese Blaupause passt so nicht.',
 };
+const TOMORROW = Object.freeze({ not_ready: 'Noch nicht so weit – schau morgen wieder.' });
 export const ACTION_REASONS = Object.freeze({
   'blueprint.copy': Object.freeze({ ...BLUEPRINT_COMMON,
     nothing_there: 'Zwischen den Ecken steht nichts, was sich kopieren lässt.',
@@ -218,15 +230,26 @@ export const ACTION_REASONS = Object.freeze({
     out_of_reach: 'Zu weit weg für einen Schlag – geh näher heran.',
     no_tool: 'Diese Waffe hast du nicht mehr dabei.',
   }),
-  // Geschichte in der Welt (Schlag auf den Wächter, Ballonkorb): Beide müssen da sein, Schläge gehen reihum
-  'story.strike': Object.freeze({
-    not_ready: 'Jetzt ist die andere Figur dran.',
-    out_of_reach: 'Stellt euch beide nah an den Wächter.',
-    locked: 'Im friedlichen Spiel löst ihr den Wächter im Tagebuch.',
+  // Korrekturen B1: Diese Gründe haben je Aktion eine andere Ursache. Sätze zur Geschichte wählt storyReason.
+  'craft.collect': TOMORROW,
+  'animal.collect': TOMORROW,
+  'hive.collect': TOMORROW,
+  'village.quest.complete': Object.freeze({ not_ready: 'Nehmt den Auftrag zuerst an.' }),
+  'village.festival': Object.freeze({ not_ready: 'Gerade ist kein Fest.' }),
+  'gift.stone': Object.freeze({
+    not_tillable: 'Der Steinruf wirkt nur auf Gras, Erde, Stein, Sand und Kies.',
+    occupied: 'Über dem Block muss es frei sein.',
   }),
-  'story.agree': Object.freeze({
-    not_ready: 'Jetzt ist die andere Figur dran.',
-    out_of_reach: 'Stellt euch beide dicht heran.',
+  'gift.light': Object.freeze({
+    not_tillable: 'Lichtsaat wächst nur auf Gras oder Erde.',
+    nothing_there: 'Hier wächst keine Lichtsaat.',
+  }),
+  'gift.water': Object.freeze({ no_water: 'Hier ist kein Wasser, das du auflösen kannst.' }),
+  'form.place': Object.freeze({
+    occupied: 'In der Fläche steht schon etwas.',
+    out_of_reach: 'Ein Ende liegt zu weit weg. Geh näher heran.',
+    no_material: 'Dein Material reicht nicht für die ganze Fläche.',
+    invalid: 'Der Formstab setzt nur Linien und flache Flächen.',
   }),
   'thread.revive': Object.freeze({
     locked: 'Zu spät für den Faden – sie wacht gleich zu Hause auf.',
@@ -249,6 +272,59 @@ export const buffText = (b) => {
   return `${b.name} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 };
 export const reasonText = (code, kind = null) => (kind && ACTION_REASONS[kind]?.[code]) || REASONS[code] || String(code ?? '');
+
+const thingName = (id) => (itemDef(id) ?? BLOCKS.find((b) => b.id === id))?.name ?? id;
+/** Warum ein laufender Schritt gesperrt ist: der Satz zu seiner Bedingung. */
+function lockedText(when, chapterId, thread) {
+  switch (when?.op) {
+    case 'bothAtMark': return 'Steigt beide in den Korb, dann geht es los.';
+    case 'questDone': return 'Erfüllt zuerst Heddas Auftrag in Lindhain.';
+    case 'hasItem': return when.who === 'both' ? `Jede von euch braucht ${when.min ?? 1} × ${thingName(when.itemId)}.`
+      : `Eine von euch muss ${when.min ?? 1} × ${thingName(when.itemId)} dabeihaben.`;
+    case 'threadAtMark': return `Eine von euch muss den Glimmerfaden auf ${chapterId === 'finale' ? 'das Herz der Krone' : 'den Boden am Tor'
+    } halten (${thread}), bis ihr beide zugestimmt habt.`;
+    default: return 'Das geht bei diesem Schritt noch nicht.';
+  }
+}
+/** Wo beim Flicken jemand im Weg steht (Korrekturen G24): im Korb des Ballons oder in der Lücke der alten Brücke. */
+const gapOf = (chapterId) => (chapterId === 'finale' ? { from: 'aus dem Korb', at: 'im Korb' } : { from: 'von der Lücke weg', at: 'in der Lücke' });
+/** Satz für die Schrittanzeige, die eigene Figur zuerst. blockers aus bridgeBlockers, ohne Hindernis ''. */
+export function stuckText(blockers, actorId, chapterId, partner = '') {
+  if (!blockers.length) return '';
+  if (blockers.includes(actorId)) return `Tritt einen Schritt ${gapOf(chapterId).from}, sonst passt kein Brett hinein.`;
+  return `${partner || 'Die andere'} steht noch ${gapOf(chapterId).at}.`;
+}
+/**
+ * Satz zu einer abgelehnten Aktion der Geschichte (Korrekturen B1) oder null, dann gilt reasonText.
+ * step: laufender Schritt aus STORY_CHAPTERS · view: storyView · partner: Name der anderen, sonst 'Die andere' ·
+ * thread: controlText('thread', …), also 'Taste T' oder 'Fläche „Faden“'.
+ */
+export function storyReason(reason, { kind, payload = {}, step = null, view = null, peaceful = false, partner = '', thread = '' } = {}) {
+  const P = partner || 'Die andere';
+  const { purpose } = payload ?? {};
+  const strike = kind === 'story.strike';
+  if (kind === 'story.travel') return reason === 'partner_away' ? `${P} steht noch nicht am Korb. Kommt beide zum Ballon.` : null;
+  if (!strike && kind !== 'story.agree') return null;
+  switch (reason) {
+    case 'locked':
+      if (payload?.stepId !== view?.id || payload.chapterId !== view.chapterId) return 'Diesen Schritt habt ihr schon geschafft.';
+      if (strike && peaceful) return 'Im friedlichen Spiel löst ihr den Wächter im Tagebuch.';
+      return lockedText(step?.when, view.chapterId, thread);
+    case 'not_ready':
+      if (strike) return `${P} ist dran. Ihr schlagt abwechselnd.`;
+      return purpose === 'relocate' ? 'Dort fehlt fester Boden. Wähle eine freie Stelle auf dem Boden.' : null;
+    case 'partner_away':
+      if (strike) return `${P} steht noch nicht nah genug am Wächter. Schlagen geht nur, wenn ihr beide dort seid.`;
+      if (purpose === 'stations') return `${P} hat bestätigt, steht aber nicht mehr am Platz. Es geht weiter, wenn ihr beide an eurer Station seid.`;
+      if (purpose === 'relocate') return `${P} erreicht diese Stelle nicht. Stellt euch beide in die Nähe.`;
+      return `${P} ist noch zu weit weg. Kommt beide zum Leuchtpunkt.`;
+    case 'blocked_by_actor':
+      return step?.then?.some((e) => e.op === 'bridge') ? `Tretet beide einen Schritt ${gapOf(view?.chapterId).from}.` : null;
+    case 'out_of_reach':
+      return strike ? 'Geh näher an den Wächter.' : 'Geh näher an den Leuchtpunkt.';
+    default: return null;
+  }
+}
 
 // ---------- Hof: Kalender, Energie, Hinweis, Morgen (rein, 11.8) ----------
 export { SEASON_NAME };
@@ -298,13 +374,13 @@ export function thingDef(blocks, id, items = itemDef) {
   if (b) return { id, name: b.name, color: b.color, kind: 'block', type: 'block' };
   const item = typeof items === 'function' ? items(id) : null;
   if (!item) return null;
-  const out = { id, name: item.name || id, color: item.color, kind: 'item', type: item.kind || 'item' };
+  const out = { id, name: item.name || id, color: item.color, kind: 'item', type: id.startsWith('item.wear.') ? 'wear' : item.kind || 'item' };
   for (const k of ['sell', 'buy', 'energy']) if (Number.isFinite(item[k])) out[k] = item[k];
   return out;
 }
 /** Gruppen des Inventars in dieser Reihenfolge (Blöcke, dann die Arten aus ITEM_KINDS). */
 export const ITEM_GROUPS = Object.freeze([['block', 'Blöcke'], ['seed', 'Saat'], ['crop', 'Ernte'], ['product', 'Tierprodukte'], ['feed', 'Futter'],
-  ['animal', 'Tiere'], ['tool', 'Werkzeuge'], ['material', 'Material'], ['food', 'Gerichte']].map(([type, name]) => Object.freeze({ type, name })));
+  ['animal', 'Tiere'], ['tool', 'Werkzeuge'], ['material', 'Material'], ['food', 'Gerichte'], ['wear', 'Kleidung']].map(([type, name]) => Object.freeze({ type, name })));
 /** Kennungen nach Art gruppieren, Reihenfolge innerhalb einer Gruppe bleibt. Unbekanntes landet unter „Sonstiges“. */
 export function groupIds(ids, defOf) {
   const out = ITEM_GROUPS.map((g) => ({ type: g.type, name: g.name, ids: [] }));
@@ -348,7 +424,7 @@ export function stepControl(view) {
   if (Object.hasOwn(view, 'control')) return CONTROLS.includes(view.control) ? view.control : null;
   return view.role === 'light' ? 'thread' : view.role === 'fetch' ? 'use' : 'both';
 }
-const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control'];
+const STEP_FIELDS = ['chapterId', 'chapterName', 'id', 'index', 'count', 'title', 'text', 'role', 'final', 'control', 'ready', 'verb', 'partner', 'stuck'];
 const sameStep = (a, b) => !!a && !!b && STEP_FIELDS.every((f) => (a[f] ?? null) === (b[f] ?? null));
 const keyName = (act) => String(KEYS[act] || '').replace(/^Key/, '');
 /** Zeigt die Spielfläche, zu der el gehört, gerade Touch-Flächen? Texte nennen dann Flächen statt Tasten. */
@@ -359,6 +435,15 @@ export function controlText(act, touch) {
   if (touch) return faceName(act) && `Fläche „${faceName(act)}“`;
   const mouse = { break: 'Linksklick', place: 'Rechtsklick' }[act];
   return mouse || KEY_TEXT[KEYS[act]] || (/^Key[A-Z]$/.test(KEYS[act]) ? `Taste ${keyName(act)}` : '');
+}
+/** Wer beim Schritt schon bereit ist (Korrekturen G1): [vor der Taste, nach der Taste]. Eine Taste nennt nur „none“. */
+export function readyText(ready, { verb = '', partner = '' } = {}) {
+  switch (ready) {
+    case 'none': return ['Geht beide hin:', verb];
+    case 'me': return [`Du bist bereit. Jetzt fehlt noch ${partner || 'die andere'}.`, ''];
+    case 'other': return [`${partner || 'Die andere'} ist bereit und wartet auf dich.`, ''];
+    default: return null;
+  }
 }
 const CONTROL_NAME = { thread: 'Faden', use: 'Benutzen' };
 
@@ -787,6 +872,8 @@ style('glimmer-hud', `
 .glim .glim-hud-journal { pointer-events: auto; min-height: 44px; padding: 5px 13px; border: 2px solid #262c25;
   border-radius: 0; color: var(--cream, #fff3d8); background: #49564a; box-shadow: inset 2px 2px #74816d, inset -2px -2px #324035;
   font: 700 13px/1.1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.glim-hud-journal[data-dot="true"]::after { content: ''; display: inline-block; width: 10px; height: 10px; margin-left: 8px; border-radius: 50%; vertical-align: 1px;
+  background: #ffcf5a; box-shadow: 0 0 0 2px #262c25, 0 0 8px #ffcf5a; }
 .glim-hud-journal kbd { margin-left: 7px; color: #ffe3af; }
 @media (hover: none), (pointer: coarse) { .glim-hud-journal kbd { display: none; } }
 .glim-input:has(> .glim-touch) .glim-hud-journal kbd { display: none; }
@@ -825,6 +912,9 @@ style('glimmer-hud', `
 .glim-hud-step-live { display: flex; flex-direction: column; gap: 3px; }
 .glim-hud-step-way { margin: 2px 0 0; font-size: 12.5px; font-weight: 650; line-height: 1.32; color: #ffe2a6; font-variant-numeric: tabular-nums; }
 .glim-hud-step-way[hidden] { display: none; }
+.glim-hud-step-ready { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: 12.5px; font-weight: 650; line-height: 1.32; color: #c8f5bf; }
+.glim-hud-step-ready[hidden], .glim-hud-step:has(.glim-hud-step-way:not([hidden])) .glim-hud-step-ready[data-ready="none"] { display: none; }
+.glim-hud-step-ready[data-ready="other"], .glim-hud-step-ready[data-ready="stuck"] { color: #ffd298; }
 .glim-hud-step-do { display: flex; flex-wrap: wrap; gap: 4px; }
 .glim-hud-step-ctl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 9px; font-size: 12px; font-weight: 650;
   background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); white-space: nowrap; }
@@ -909,6 +999,7 @@ style('glimmer-hud', `
   .glim-hud-teach, .glim-input:has(> .glim-touch) .glim-hud-teach { top: auto; bottom: calc(50% + 34px); max-width: calc(50cqw - 26px); flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
   .glim .glim-hud-teach button { width: 100%; }
   .glim-hud-info { max-width: calc(100cqw - 82px); }
+  .glim-hud-hint { left: calc(50% - 18px); transform: none; max-width: calc(50cqw + 4px); }        /* links endet der Kasten mit dem Schritt */
   .glim-hud.is-resting .glim-hud-status { visibility: hidden; }        /* dort steht die Karte „Gute Nacht“ */
 }
 .glim-hud.is-resting .glim-hud-cross, .glim-hud.is-resting .glim-hud-aim, .glim-hud.is-resting .glim-hud-hint, .glim-hud.is-resting .glim-hud-step,
@@ -981,6 +1072,9 @@ style('glimmer-hud', `
 .glim-sum-energy .glim-hud-ico { color: #ffe08a; fill: currentColor; stroke: none; }
 .glim-sum-energy .glim-hud-meter { width: auto; flex: 1; height: 10px; border-radius: 5px; }
 .glim-sum-note { color: #ffe2a6; }
+.glim-sum-piece { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.glim-sum .glim-sum-piece button { background: rgba(255, 226, 166, .18); color: #ffe2a6; }
+.glim-sum .glim-sum-piece button:hover { background: rgba(255, 226, 166, .3); }
 .glim-sum button { align-self: flex-end; min-width: 44px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 14px; background: #f3c76b; color: #1b2a36;
   font: 700 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
 .glim-sum button:hover { background: #ffd98a; }
@@ -1096,6 +1190,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   let slots = [];
   let active = 0;
   let target = null;
+  let chapterCard = null;                          // offene Karte am Kapitelende: { el, id, release }
   let statusTimer = 0;
   let nameTimer = 0;
 
@@ -1173,6 +1268,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const fallen = h('div.glim-rest.glim-down', { hidden: true, dataset: { glimDown: '', self: 'true', left: '', wake: 'false' } });   // 7K
   let step = null;             // { el, live, view, timer, fresh }
   const way = h('p.glim-hud-step-way', { hidden: true, dataset: { glimWay: '' } });
+  const ready = h('p.glim-hud-step-ready', { hidden: true, role: 'status', dataset: { glimReady: '', ready: '' } });
   let formKey = null;
   let suggest = false;
   let hintNow = null;          // { text, control }
@@ -1281,6 +1377,40 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     s.timer = later(() => { if (summary === s) closeSummary(); }, SUMMARY_TIME);
     return closeSummary;
   }
+  function closeChapter() {
+    if (!chapterCard) return;
+    const s = chapterCard;
+    chapterCard = null;
+    s.release();
+    const held = s.el.contains(document.activeElement);
+    s.el.remove();
+    if (held) root.querySelector('canvas')?.focus?.({ preventScroll: true });
+  }
+  function openChapter(c, { onWear = null } = {}) {
+    closeChapter();
+    const done = h('button', { type: 'button', dataset: { act: 'close' } }, 'Weiter');
+    const wear = (piece) => h('button', { type: 'button', dataset: { act: 'wear', item: piece.id }, onclick: () => { closeChapter(); onWear(piece.id); } }, 'Anziehen');
+    const card = h('div.glim-sum-card', { role: 'dialog', 'aria-modal': 'true', 'aria-label': c.title },
+      h('div.glim-sum-head', icon('sun'), h('div', h('h2', c.title))),
+      h('p', c.text),
+      c.gift ? h('section', { dataset: { part: 'gift' } }, h('h3', 'Eure Gabe'), h('p', c.gift.text), c.halves ? h('p', c.halves) : null) : null,
+      c.pieces.length ? h('section', { dataset: { part: 'piece' } }, h('h3', 'Andenken'),
+        ...c.pieces.map((p) => h('div.glim-sum-piece', h('p', `Neu im Kleiderschrank: ${p.name}.`), typeof onWear === 'function' ? wear(p) : null))) : null,
+      c.way ? h('p.glim-sum-note', c.way) : null,
+      done);
+    const box = h('div.glim-sum', { dataset: { glimUi: '', view: 'chapter', open: 'true', chapter: c.chapterId } }, card);
+    const openedAt = performance.now();
+    const early = () => performance.now() - openedAt < SUMMARY_GUARD;
+    box.addEventListener('click', (e) => { if (!e.target.closest('[data-act="wear"]') && (!early() || done.contains(e.target))) closeChapter(); });
+    el.append(box);
+    const release = panelKeys(box, (e) => {
+      if (e.key === 'Tab') return trapTab(card, e);
+      if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.dataset.act === 'wear') return false;      // der Knopf im Fokus
+      if (!e.repeat && !early()) closeChapter();
+      return true;
+    });
+    chapterCard = { el: box, id: c.chapterId, release };
+  }
   function dropStep() {
     if (!step) return;
     for (const t of [step.timer, step.fresh]) { clearTimeout(t); timers.delete(t); }
@@ -1291,22 +1421,26 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   function drawStep(fresh) {
     const v = step.view;
     const ctl = stepControl(v);
-    const chip = (act) => h('span.glim-hud-step-ctl', { dataset: { act } },
+    const chip = (act, name = CONTROL_NAME[act]) => h('span.glim-hud-step-ctl', { dataset: { act } },
       h('kbd', { dataset: { dev: 'key' }, title: `Taste ${keyName(act)}` }, keyName(act)), h('i', { dataset: { dev: 'touch' }, 'aria-hidden': 'true' }),
-      h('span', CONTROL_NAME[act]));
+      h('span', name));
     const count = v.final ? `${v.chapterName || 'Kapitel'} geschafft` : `Schritt ${v.index} von ${v.count}`;
     const doEl = ctl ? h('span.glim-hud-step-do', { 'aria-label': `Bedienung: ${ctl === 'both' ? 'Faden oder Benutzen' : CONTROL_NAME[ctl]}` },
-      ...(ctl === 'both' ? ['thread', 'use'] : [ctl]).map(chip)) : null;
+      ...(ctl === 'both' ? ['thread', 'use'] : [ctl]).map((act) => chip(act))) : null;
     let el = step.el;
     if (!el) {
       step.live = h('div.glim-hud-step-live', { role: 'status', 'aria-live': 'polite' });
-      el = step.el = h('section.glim-hud-step', {}, step.live, way);        // die Richtung wechselt beim Gehen und wird nicht vorgelesen
+      el = step.el = h('section.glim-hud-step', {}, step.live, ready, way);        // die Richtung wechselt beim Gehen und wird nicht vorgelesen
       info.append(el);
     }
     el.setAttribute('aria-label', `${v.chapterName || 'Kapitel'}: ${count}`);
     Object.assign(el.dataset, { glimStep: '', step: String(v.id ?? ''), role: v.role || '', control: ctl || '', final: String(!!v.final), chapter: String(v.chapterId ?? '') });
     step.live.replaceChildren(h('header', h('span.glim-hud-step-count', count), doEl), h('b.glim-hud-step-title', String(v.title ?? '')),
       v.text ? h('p.glim-hud-step-text', String(v.text)) : '');
+    const said = v.stuck ? [v.stuck, ''] : readyText(v.ready, { verb: v.verb, partner: v.partner });
+    ready.hidden = !said;
+    ready.dataset.ready = said ? (v.stuck ? 'stuck' : v.ready) : '';
+    ready.replaceChildren(...(said ? [said[0], said[1] ? chip('use', said[1]) : ''] : []));
     if (!fresh) return;                                       // Rollenwechsel: nur der Inhalt, keine neue Hervorhebung
     delete el.dataset.gone;
     el.hidden = false;
@@ -1381,6 +1515,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       el.classList.toggle('is-pending', !!on);
       el.setAttribute('aria-busy', on ? 'true' : 'false');
     },
+    setJournalDot(on) { if (!gone && journal) journal.dataset.dot = String(!!on); },
     setWay(text = '') {
       if (gone || way.textContent === text) return;
       way.textContent = text;
@@ -1537,6 +1672,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     },
     summaryOpen: () => !!summary,
     closeSummary,
+    showChapter(card, options) { if (!gone && card) openChapter(card, options); },
+    chapterOpen: () => chapterCard?.id ?? null,
+    closeChapter,
     // 7K · Mut und Fallen
     setCourage(c) {
       if (gone) return;
@@ -1607,6 +1745,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     },
     dispose() {
       if (gone) return;
+      closeChapter();
       closeSummary();
       gone = true;
       for (const t of timers) clearTimeout(t);
@@ -1623,7 +1762,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
 }
 
 const FIND_MIN = 12;
-export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, onCraft = null, items: lookup = itemDef, info = null } = {}) {
+export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, onWear = null, onCraft = null, items: lookup = itemDef, info = null } = {}) {
   const order = blocks?.index || {};
   const def = (id) => thingDef(blocks, id, lookup);
   const nameOf = (id) => def(id)?.name || id;
@@ -1643,6 +1782,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   const clear = h('button', { type: 'button', dataset: { act: 'clear' }, disabled: true }, 'Platz leeren');
   const what = h('p.glim-inv-info', { 'aria-live': 'polite' });
   const eat = h('button.eat', { type: 'button', hidden: true, dataset: { act: 'use', item: '' } });
+  const wear = h('button.eat', { type: 'button', hidden: true, dataset: { act: 'wear', item: '' } }, 'Anziehen');
   const box = h('div.glim-inv-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Inventar' },
     h('div.glim-inv-head', h('h2', 'Inventar'),
       typeof onCraft === 'function' ? h('button', { type: 'button', dataset: { act: 'craft' }, 'aria-keyshortcuts': 'C' }, 'Von Hand herstellen') : null, h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×')),
@@ -1652,7 +1792,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       list,
       h('h3', 'Leiste'),
       slots),
-    h('div.glim-inv-foot', what, eat, clear, h('button.main', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
+    h('div.glim-inv-foot', what, eat, wear, clear, h('button.main', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
   const el = h('div.glim-inv', { hidden: true, dataset: { glimUi: '', view: 'inventory', open: 'false', sel: '' } }, box);
   root.append(el);
 
@@ -1690,6 +1830,9 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     eat.hidden = !canEat;
     eat.dataset.item = canEat ? sel.id : '';
     eat.disabled = canEat && !((items[sel.id] | 0) > 0);
+    const canWear = typeof onWear === 'function' && food?.type === 'wear' && (items[sel.id] | 0) > 0;
+    wear.hidden = !canWear;
+    wear.dataset.item = canWear ? sel.id : '';
     patch(eat, canEat ? ['Essen', food.energy ? h('small', ` +${food.energy} Energie`) : null] : []);
     const picked = sel?.kind === 'item' ? sel.id : sel ? bar[sel.index] : null;
     const says = said || (picked && typeof info === 'function' && info(picked)) || '';
@@ -1722,6 +1865,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     if (act === 'craft') { call(onCraft); return; }
     if (act === 'clear') { if (sel?.kind === 'slot') commit(clearBar(bar, sel.index)); return; }
     if (act === 'use') { if (!b.disabled && b.dataset.item && typeof onUse === 'function') call(onUse, b.dataset.item); return; }
+    if (act === 'wear') { call(onWear, b.dataset.item); return; }
     if (act === 'item') {
       const id = b.dataset.item;
       if (sel?.kind === 'slot') { commit(placeOnBar(bar, id, sel.index)); return; }

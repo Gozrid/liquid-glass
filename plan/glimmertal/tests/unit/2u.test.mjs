@@ -140,7 +140,7 @@ test('Dinge: thingDef mit Art und Preisen, Blöcke vor Gegenständen, slotDef bl
 
 test('Inventar: Gruppen nach Art in fester Reihenfolge, Reihenfolge innerhalb bleibt, Unbekanntes unter Sonstiges', () => {
   const blocks = createBlocks();
-  assert.deepEqual(hud.ITEM_GROUPS.map((g) => g.type), ['block', 'seed', 'crop', 'product', 'feed', 'animal', 'tool', 'material', 'food']);
+  assert.deepEqual(hud.ITEM_GROUPS.map((g) => g.type), ['block', 'seed', 'crop', 'product', 'feed', 'animal', 'tool', 'material', 'food', 'wear']);
   const ids = ['item.food.soup', 'block.grass', 'item.egg', 'item.seed.carrot', 'block.plank', 'item.crop.carrot', 'item.feed', 'item.tool.hoe.wood', 'x.unbekannt'];
   const groups = hud.groupIds(ids, (id) => hud.thingDef(blocks, id, items));
   assert.deepEqual(groups.map((g) => [g.name, g.ids]), [

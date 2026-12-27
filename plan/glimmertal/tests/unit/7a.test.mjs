@@ -491,9 +491,7 @@ test('7A · Tier im Blick nur in Reichweite der Regel: animalAt mit reach misst 
 
 // Stufe J der Szenen: Ein zweiter Schlag derselben Figur meldete in der Welt „schau morgen wieder“.
 test('Wächter und Ballonkorb: Die Ablehnung nennt den Grund dieses Augenblicks', async () => {
-  const { reasonText } = await import(mod('glimmer/ui/hud.js'));
-  for (const kind of ['story.strike', 'story.agree']) {
-    assert.match(reasonText('not_ready', kind), /andere Figur dran/);
-    assert.match(reasonText('out_of_reach', kind), /beide/);
-  }
+  const { storyReason } = await import(mod('glimmer/ui/hud.js'));     // Satzwahl seit den Korrekturen B1, alle Zeilen in k11.test.mjs
+  assert.match(storyReason('not_ready', { kind: 'story.strike' }), /andere ist dran/);
+  for (const kind of ['story.strike', 'story.agree']) assert.match(storyReason('partner_away', { kind }), /beide/);
 });

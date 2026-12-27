@@ -241,7 +241,9 @@ await part('b17', { world: playedWorld('altwald', 'bruecke') }, async (A, B) => 
 });
 
 // ---------- B9 ----------
-const kitchen = playedWorld(null, null, { day: 1, hour: 10 });
+// Nach dem Hofweg: Am Landeplatz gäbe es überall ein Ziel, dort stimmt „Benutzen“ dem ersten Schritt zu (Korrekturen G1)
+const kitchen = playedWorld('prolog', 'glimmerfaden', { day: 1, hour: 10 });
+kitchen.lastActions = {};
 for (const id of Object.keys(kitchen.actors)) { const inv = kitchen.records.inventory[id]; inv.items = { ...inv.items, 'item.crop.wheat': 4, 'block.dirt': 9 }; }
 await part('b9', { world: kitchen }, async (A, B) => {
   const board = '[data-view="craft"][data-open="true"]';

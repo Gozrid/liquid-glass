@@ -52,6 +52,7 @@ test('threadAtMark benötigt im Kapitelformat 2 einen Ortsanker und keine Blockk
     { ...shrine, mark: { placeId: 'altwald', anchorId: 'schrein' } }, chapter.steps.at(-1),
   ] };
   delete legacy.steps[0].agree;
+  delete legacy.steps[0].use;                    // wie agree nur in Fassung 2 (Korrekturen G1)
   assert.throws(() => validateChapter(legacy, options), { reason: 'unknown_op' });
 });
 
