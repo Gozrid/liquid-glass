@@ -47,11 +47,12 @@
 //   setHint({ text, control: 'use' | 'break' | 'place' })   kurzer Satz am Fadenkreuz: was die Taste jetzt tut, am Computer mit
 //                               Taste („Q Gießen“), bei Touch mit dem Namen der Fläche („Benutzen · Gießen“). Ersetzt die Zielanzeige,
 //                               solange er gesetzt ist · [data-glim-hint] data-control, data-text
-//   showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note? })   Morgenkarte: Tag und Datum, Wetter, was
+//   showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note?, notes? })   Morgenkarte: Tag und Datum, Wetter, was
 //                               verkauft wurde und der Erlös, Energie (Zahl oder { value, max }) mit Hinweis. note: Kennung aus
 //                               SUMMARY_NOTES ('late' · 'awake' · 'exhausted') oder eigener Satz. Schließt sich nach SUMMARY_TIME ms
 //                               selbst oder auf Klick, Tipp oder neu gedrückte Taste (die Taste wird verbraucht, eine gehaltene zählt nicht). In den ersten
 //                               SUMMARY_GUARD ms schließt nur der Knopf. Danach liegt der Fokus auf der Spielfläche · [data-glim-ui][data-view="summary"]
+//                               notes: Sätze unter der Abrechnung (sim/farm.js · dayNotes), je Zeichen bleibt die Karte NOTE_TIME ms länger.
 //                               [data-glim-summary] data-day, data-earned, data-energy, data-weather, data-note. → close()
 //   showChapter(karte, { onWear(pieceId) })   Karte am Ende eines Kapitels (G7), karte aus chapterCard (ui/chapter-card.js). Im Stil der Morgenkarte, schließt
 //                               aber nie von selbst: Klick, Tipp oder eine neu gedrückte Taste. „Anziehen“ schließt sie und meldet das Andenken.
@@ -363,6 +364,8 @@ export const noteText = (note) => (typeof note !== 'string' ? '' : SUMMARY_NOTES
 export const SUMMARY_TIME = 12000;
 /** So lange schließt nur der Knopf die Morgenkarte (ms): Ein gerade gedrücktes W wischt sie nicht weg. */
 export const SUMMARY_GUARD = 600;
+/** Je Zeichen der Sätze unter der Abrechnung bleibt sie länger stehen (ms). */
+const NOTE_TIME = 60;
 
 // ---------- Dinge im Inventar (rein) ----------
 /** Block der Tabelle (außer Luft) oder Gegenstand → { id, name, color, kind: 'block' | 'item', type, sell?, buy?, energy? } oder null.
@@ -885,6 +888,8 @@ style('glimmer-hud', `
 .glim-hud-clock b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .glim-hud-clock span { font-size: 12px; color: rgba(255, 255, 255, .78); }
 .glim-hud-clock i { background: #ffd36b; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 9px rgba(255, 211, 107, .85); }
+.glim-hud-clock[data-late="true"] { background: rgba(112, 26, 18, .86); box-shadow: 0 0 0 1.5px #ff8a7a; }
+.glim-hud-clock[data-late="true"] b { color: #ffd6cf; }
 .glim-hud-clock[data-night="true"] i { background: transparent; box-shadow: inset -4px -1px 0 0 #e2e8ff; transform: rotate(-20deg); }
 .glim-hud-compass { gap: 5px; padding: 5px 10px 5px 8px; }
 .glim-hud-compass b { min-width: 2ch; font-size: 13px; font-weight: 700; }
@@ -1350,6 +1355,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     const earned = Number.isFinite(m.earned) ? Math.max(0, Math.round(m.earned)) : 0;
     const en = energyView(m.energy);
     const note = noteText(m.note);
+    const notes = (Array.isArray(m.notes) ? m.notes : []).filter((n) => typeof n === 'string' && n);
     const done = h('button', { type: 'button', dataset: { act: 'close' } }, 'Los geht’s');
     const card = h('div.glim-sum-card', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Guten Morgen' },
       h('div.glim-sum-head', icon('sun'), h('div', h('h2', 'Guten Morgen!'), when ? h('p', when) : null)),
@@ -1364,6 +1370,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       en ? h('section', h('h3', 'Energie'),
         h('div.glim-sum-energy', { dataset: { low: String(en.low) } }, icon('energy'), h('span.glim-hud-meter', h('span', { style: { '--e': String(en.ratio) } })), `${en.value} von ${en.max}`),
         note ? h('p.glim-sum-note', note) : null) : (note ? h('p.glim-sum-note', note) : null),
+      notes.length ? h('section', { dataset: { part: 'notes' } }, h('h3', 'Gut zu wissen'), ...notes.map((n) => h('p', n))) : null,
       done);
     const box = h('div.glim-sum', { dataset: { glimUi: '', view: 'summary', glimSummary: '', open: 'true', day: Number.isFinite(m.day) ? String(m.day) : '',
       earned: String(earned), energy: en ? String(en.value) : '', weather: wx, note: typeof m.note === 'string' ? m.note : '' } }, card);
@@ -1374,7 +1381,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     const s = { el: box, release: null, timer: 0 };
     summary = s;
     s.release = panelKeys(box, (e) => { if (!e.repeat && !early()) closeSummary(); return true; });   // jede Taste wird verbraucht, eine neu gedrückte schließt
-    s.timer = later(() => { if (summary === s) closeSummary(); }, SUMMARY_TIME);
+    s.timer = later(() => { if (summary === s) closeSummary(); }, SUMMARY_TIME + notes.join('').length * NOTE_TIME);
     return closeSummary;
   }
   function closeChapter() {
@@ -1528,6 +1535,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       clockTime.textContent = String(uhr.label ?? '');
       clockDay.textContent = Number.isFinite(uhr.day) ? `Tag ${uhr.day}` : '';
       clock.dataset.night = String(!!uhr.night);
+      clock.dataset.late = String(!!uhr.late);
       clock.setAttribute('aria-label', `${uhr.night ? 'Nacht' : 'Tag'}, ${clockTime.textContent} Uhr${clockDay.textContent ? `, ${clockDay.textContent}` : ''}`);
     },
     setCompass(yaw) {

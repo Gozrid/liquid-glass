@@ -62,7 +62,7 @@ import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTarge
 import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
-import { daySystem, calendarOf, MORNING } from './sim/clock.js';
+import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
 import { animalAt, waterAt, useOf, clearOf, hintOf, canLevel, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
@@ -96,7 +96,7 @@ import { reviveRules } from './sim/thread.js';
 import { guardianProps, guardianAt, strikeOf } from './sim/encounters.js';
 import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
 // 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
-import { farmExtraRules, petProps, wildPetProps, petAt, farmUseOf } from './sim/farm.js';
+import { farmExtraRules, petProps, wildPetProps, petAt, farmUseOf, dayNotes, eveningNote } from './sim/farm.js';
 import { sowSeasons, finaleDone } from './content/farm.js';
 // 7N · Namen, Kleidung, Tageslänge
 import { clockFor, dayLengthOf } from './sim/clock.js';
@@ -156,6 +156,7 @@ const SCENE_VIEW = 6;                   // Szenen mit weitem Blick (wide: true) 
 const SCENES_KEY = 'glimmer.scenes';    // 'aus' bei der Gastgeberin: Szenen beginnen nicht von selbst (Prüfungen des übrigen Spiels)
 const FIGURE_KEY = 'glimmer.figur.';    // + worldId: Dieses Gerät hat die Frage nach der eigenen Figur beantwortet (B10)
 const HALVES_KEY = 'glimmer.anhaenger';  // je Gerät: der Hinweis auf die leuchtenden Steinhälften kam schon
+const EVENING_KEY = 'glimmer.abend.';   // + worldId: „Tag:Meldung“ der letzten Meldung am Abend, damit sie nach dem Neuladen nicht noch einmal kommt (H19)
 const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf die erste Auskunft über Szenen wartet
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
@@ -683,6 +684,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       sold: Object.keys(l.sold || {}).sort().map((itemId) => ({ itemId, n: l.sold[itemId] })),
       energy: energy ? { value: energy.value, max: energy.max } : null,
       ...(note ? { note } : {}),
+      notes: dayNotes(l.day, rec),
     });
   }
   /**
@@ -727,6 +729,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     halvesSeen = true;
     prefs.set(HALVES_KEY, true);
     hud.setStatus('Schau auf eure Anhänger.');
+  }
+  /** Abend vor der neuen Jahreszeit, Mitternacht, halb zwei (H19): jede Meldung einmal je Tag, sobald die Figur frei steht. */
+  const eveningKey = EVENING_KEY + checkpoint.worldId;
+  let eveningTold = prefs.get(eveningKey, null);
+  function eveningHint() {
+    if (!hasStory && !rec.calendar.main) return;
+    const time = worldClock().timeOf(lastTick), due = eveningNote(time, rec), id = due && `${time.day}:${due.id}`;
+    if (!due || id === eveningTold) return;
+    eveningTold = id;
+    prefs.set(eveningKey, id);
+    hud.setStatus(due.text);
   }
   /** „Aufstehen“ im HUD und jede Bewegung im Liegen: die Ruhe beenden, einmal fragen genügt. */
   function wakeUp() {
@@ -1479,7 +1492,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const t = clock.timeOf(lastTick);
     if (t.label !== clockLabel) {
       clockLabel = t.label;
-      hud.setClock({ label: t.label, day: t.day, night: t.hour >= 21 || t.hour < 6 });
+      hud.setClock({ label: t.label, day: t.day, night: t.hour >= 21 || t.hour < 6, late: t.minute >= LATE_FROM });
     }
     return minute % 1440;
   }
@@ -1686,6 +1699,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     // Hinweise zur Bedienung: Ihre Zeit läuft nur, solange nichts den Kasten verdeckt und die Figur sich bewegen kann
     const free = running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId);
+    if (free && frames % 10 === 0) eveningHint();
     if (free) {
       if (dt > 0 && (axes.right || axes.forward || lastLook !== look.yaw)) teacher.me(me.pos, look.yaw);
       lastLook = look.yaw;

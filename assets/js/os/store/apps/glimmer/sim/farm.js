@@ -65,6 +65,10 @@
 // Hilfen für die Integration (rein): isNight(tick) · petProps({ records, actors, tick }) · wildPetProps({ records, tick })
 //   · petAt({ eye, dir, limit, pets }) · farmUseOf({ target, pet, held, records, actorId, tick }) (Kopfkommentare unten).
 //
+// Ankündigungen (Korrekturen H19, technik.md 11.8, rein, stehen am Ende der Datei)
+//   dayNotes(day, records) → [Satz…]           höchstens NOTES_MAX Einträge für die Morgenkarte
+//   eveningNote({ day, minute }, records) → { id, text } oder null     was am Abend und in der Nacht gerade zu sagen ist
+//
 // farmSystem = { id: 'farm', run(ctx) → { records } oder null }   (11.2, 11.3)
 //   heute = calendar.main.day. Fehlt farmday.main: nur farmday = heute (ohne calendar: dayOf). Sonst bei farmday < heute genau
 //   ein Tag d = farmday + 1 in einer Revision, Vortag d − 1. Reihenfolge der Datensätze: field, animal, trough, hive (je nach
@@ -73,11 +77,12 @@
 
 import { AIR, isCell, checkTarget, hasFields } from './actions.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
-import { spend, dayOf, calendarOf, timeOf, dayLengthOf } from './clock.js';
+import { spend, dayOf, calendarOf, timeOf, dayLengthOf, SEASON_DAYS } from './clock.js';
 import { eyeOf } from './movement.js';
 import { lightersOf } from '../content/thread.js';
 import { toolOf, effort, buffOf } from '../content/recipes.js';
 import { itemDef } from '../content/items.js';
+import { SEASON_TEXT } from '../content/blocks.js';
 import {
   cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
   FEED, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVE_RADIUS, MOOD_MAX, MOOD_START,
@@ -723,3 +728,47 @@ export const farmSystem = Object.freeze({
     return { records: [...settleDay(ctx, d), rec('farmday', 'main', { day: d })] };
   },
 });
+
+// ---------------------------------------------------------------------------
+// Ankündigungen für Morgenkarte und Abend (Korrekturen H19)
+// ---------------------------------------------------------------------------
+export const NOTES_MAX = 3;
+const TURN_DAYS = 3;                // so viele Tage vorher kündigt sich die Jahreszeit an
+const EVENING = 18 * 60, MIDNIGHT = 24 * 60, LAST_CALL = 25 * 60 + 30;
+
+/** Lebende Pflanzen, die beim nächsten Wechsel der Jahreszeit verdorren (settleDay). Bäume überstehen ihn. */
+function doomedBy(season, records) {
+  return Object.values(records.field ?? {}).filter((f) => {
+    const def = cropById(f?.crop?.id);
+    return def && !def.tree && !f.crop.dead && !def.seasons.includes(season);
+  });
+}
+/** Tage bis zum nächsten Wechsel und die Jahreszeit danach. */
+function turnOf(day) {
+  const left = SEASON_DAYS - calendarOf(day).dayOfSeason + 1;
+  return { left, season: seasonOf(day + left) };
+}
+function seasonNote(day, records) {
+  const { left, season } = turnOf(day);
+  if (left > TURN_DAYS) return '';
+  const name = SEASON_TEXT[season];
+  if (left === 3) return `In drei Tagen beginnt der ${name}.`;
+  const n = doomedBy(season, records).length;
+  if (left === 2) return `Übermorgen beginnt der ${name}.${n ? ` ${n === 1 ? 'Eine eurer Pflanzen verträgt' : `${n} eurer Pflanzen vertragen`} ihn nicht.` : ''}`;
+  return `Morgen beginnt der ${name}.${n ? ` Erntet heute, was reif ist: ${n === 1 ? 'Eine Pflanze verdorrt' : `${n} Pflanzen verdorren`} über Nacht.` : ''}`;
+}
+
+/** Sätze für die Morgenkarte des Tags. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
+export function dayNotes(day, records = {}) {
+  const fest = [], dorf = [], hof = [], fund = [];
+  return [...fest, seasonNote(day, records), ...dorf, ...hof, ...fund].filter(Boolean).slice(0, NOTES_MAX);
+}
+
+/** Meldung, die jetzt fällig ist. Sie bleibt es bis zur nächsten, die Partie zeigt jede je Tag und Gerät einmal. */
+export function eveningNote({ day, minute }, records = {}) {
+  if (minute >= LAST_CALL) return { id: 'gleich', text: 'Gleich fallen euch die Augen zu.' };
+  if (minute >= MIDNIGHT) return { id: 'muede', text: 'Ihr werdet müde. Um zwei Uhr schlaft ihr ein, und morgen fehlt euch Kraft.' };
+  const { left, season } = turnOf(day);
+  if (minute < EVENING || left > 1 || !doomedBy(season, records).some((f) => f.crop.ripe)) return null;
+  return { id: 'ernte', text: 'Auf dem Beet ist noch etwas reif. Morgen ist es zu spät.' };
+}
