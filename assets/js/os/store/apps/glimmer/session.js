@@ -31,7 +31,7 @@ import { STAGE, VERSIONS } from './versions.js';
 import { AGAIN_MS, mountStart } from './ui/start.js';
 import { deviceOf, mountControls } from './ui/controls.js';
 import { createFullscreen } from './ui/fullscreen.js';
-import { arrowFocus, dateText, panelKeys, stampText, trapTab } from './ui/hud.js';
+import { arrowFocus, dateText, inFront, panelKeys, stampText, trapTab } from './ui/hud.js';
 import { mountLobby, mountChoice, describePause, OPEN_ELSEWHERE } from './ui/lobby.js';
 import { newWorld, createVolatileStore, applyDeltas, hashState, worldName, isTestWorld } from './state.js';
 import { WORLD, PLACES, CHAPTERS, STORY_CHAPTERS, blockTable, worldPlaces, worldStart, chapterWorld, storyWorld } from './content/catalog.js';
@@ -171,9 +171,6 @@ const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, l
 /** Sichtweiten im Spielmenü, in Teilstücken. */
 const VIEW_STEPS = Object.freeze([{ value: 4, label: 'nah' }, { value: 5, label: 'mittel' }, { value: 6, label: 'weit' }]);
 
-/** Ist das Fenster von el das vordere? Sonst schreibt gerade jemand in einer anderen App, und der Fokus bleibt dort. */
-const inFront = (el) => { const win = el.closest('.win'); return !win || win.classList.contains('is-focused'); };
-
 /**
  * text: ein Absatz oder eine Liste davon. Knöpfe: { id, label, run, primary?, danger?, swatch? (CSS-Farbe vor der Beschriftung) }.
  * onKey(e): Die Fläche nimmt alle Tasten an sich, bis sie schließt (panelKeys aus ui/hud.js).
@@ -305,7 +302,7 @@ export function createSession({ win, root, args = {} }) {
   function focusTop() {
     if (state === 'closed' || !inFront(root)) return;
     const box = root.querySelector('.glim-turn .glim-panel-box') || over.querySelector('.graphics .glim-panel-box') || over.lastElementChild?.querySelector('.glim-panel-box');
-    if (box && !box.contains(document.activeElement)) box.focus({ preventScroll: true });
+    if (box) { if (!box.contains(document.activeElement)) box.focus({ preventScroll: true }); } else net?.play?.focusCredits();
   }
   let front = inFront(root);
   const frontWatch = new MutationObserver(() => {

@@ -742,6 +742,8 @@ export function freeformView({ hand, blueprints, inventory, aim = null, helpers 
 }
 
 // ---------- Tastenführung offener Flächen ----------
+/** Ist das Fenster von el das vordere? Sonst schreibt gerade jemand in einer anderen App, und der Fokus bleibt dort. */
+export const inFront = (el) => { const win = el.closest('.win'); return !win || win.classList.contains('is-focused'); };
 const panels = [];
 const editable = (t) => !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''));
 function panelKey(e) {

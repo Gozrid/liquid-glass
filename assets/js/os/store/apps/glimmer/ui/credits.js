@@ -5,7 +5,7 @@
 // „Zurück“, „Weiter“ oder Pfeil und bei reduzierter Bewegung blättert er nicht mehr von selbst. Alle Bilder entstehen aus Code
 // (Pixelraster, ui/pixels.js pixelPath).
 //
-// mountCredits(root, { onAct?, onOpen?, onClose?, covered?, pace? }) → { play(data), offer(view, actorId, makeData) → boolean, close(), isOpen(),
+// mountCredits(root, { onAct?, onOpen?, onClose?, covered?, pace? }) → { play(data), offer(view, actorId, makeData) → boolean, close(), isOpen(), focus(),
 //                                                     page() → Seitenindex, dispose() }
 //   play(data)      öffnet den Abspann. data aus creditsData(). Trägt data.agree Nutzdaten, sendet das Ende (letzte Seite
 //                   „Weiter ins Tal“, „Überspringen“ oder Escape) genau einmal onAct('story.agree', data.agree). Ohne agree
@@ -14,6 +14,7 @@
 //                   gilt, mit play(makeData()). → true, wenn er sich gerade geöffnet hat.
 //   covered()       → true, solange eine Tafel alles verdeckt: Dann blättert er nicht von selbst.
 //   onOpen()        läuft, bevor sich der Abspann öffnet und den Fokus nimmt.
+//   focus()         holt den Fokus in den offenen Dialog. Von selbst nimmt er ihn nur, wenn Glimmertal vorn liegt (inFront).
 //   close()         schließt ohne Zustimmung und ohne onClose. onClose() folgt nur auf ein Ende durch die Spielerin.
 //   Kennung [data-glim-ui][data-view="credits"] mit data-open, data-page, data-key (Seite), data-agree ('true' wenn eine Zustimmung
 //   aussteht). Bedienelemente data-act: prev · next · skip. Tasten: ← → blättern, Escape überspringt, Tab bleibt im Dialog.
@@ -31,7 +32,7 @@
 
 import { h, reducedMotion } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
-import { panelKeys } from './hud.js';
+import { inFront, panelKeys } from './hud.js';
 import { pixelPath } from './pixels.js';
 import { LOOKS } from '../content/looks.js';
 import { PEOPLE } from '../content/people/index.js';
@@ -268,6 +269,9 @@ export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClos
   const folk = (list, pair) => h(`ul.glim-credits-folk${pair ? '.is-pair' : ''}`, {}, list.map((p) => h('li', { dataset: { id: p.id } },
     h('span', { style: { display: 'contents' }, html: artSvg(figureArt(p.look ?? {})) }), h('b', p.name), p.role ? h('small', p.role) : null)));
 
+  /** Fokus in den Dialog. Schreibt gerade jemand in einer anderen App, bleibt er dort. */
+  const focus = () => { if (inFront(el)) next.focus({ preventScroll: true }); };
+
   function draw() {
     clearTimeout(timer);
     const s = slides[index];
@@ -288,8 +292,8 @@ export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClos
     prev.disabled = index === 0;
     next.textContent = last ? 'Weiter ins Tal' : 'Weiter';
     skip.hidden = last;
-    if (!box.contains(document.activeElement)) next.focus({ preventScroll: true });
-    else if (document.activeElement.disabled || document.activeElement.hidden) next.focus({ preventScroll: true });
+    const at = document.activeElement;
+    if (!box.contains(at) || at.disabled || at.hidden) focus();
     if (!last && auto) timer = setTimeout(ahead, pace);
   }
   /** Von selbst weiter. Solange eine Tafel alles verdeckt (covered), bleibt die Seite stehen und bekommt danach ihre volle Zeit. */
@@ -313,6 +317,7 @@ export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClos
     // Unter der Blende einer Szene gehörte der Fokus ihr, sie ist jetzt verborgen: dann bekommt ihn die Spielfläche
     const back = previousFocus;
     previousFocus = null;
+    if (!inFront(el)) return;
     for (const target of [back, root.querySelector('canvas')]) {
       if (!target || target === document.body) continue;
       target.focus({ preventScroll: true });
@@ -355,7 +360,7 @@ export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClos
       return false;
     });
     draw();
-    next.focus({ preventScroll: true });
+    focus();
   }
   return {
     play,
@@ -367,6 +372,7 @@ export function mountCredits(root, { onAct = () => {}, onOpen = () => {}, onClos
     },
     close: () => { if (isOpen()) hide(); },
     isOpen,
+    focus: () => { if (isOpen() && !box.contains(document.activeElement)) focus(); },
     page: () => index,
     dispose() { if (gone) return; if (isOpen()) hide(); gone = true; el.remove(); },
   };

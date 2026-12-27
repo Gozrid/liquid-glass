@@ -1848,6 +1848,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       }
       return sightRange;
     },
+    /** Glimmertal kommt wieder nach vorn: Ein offener Abspann bekommt den Fokus. */
+    focusCredits() { if (!disposed) credits.focus(); },
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar: () => openAvatar(),
     photo,
