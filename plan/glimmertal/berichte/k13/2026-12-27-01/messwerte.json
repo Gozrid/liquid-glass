@@ -1,0 +1,21 @@
+{
+ "schlafen": {
+  "day": 3
+ },
+ "handSekunden": 37,
+ "ms": {
+  "einladen-a-gesture": 14,
+  "einladen-a-ghost": 10,
+  "einladen-a-meal": 16,
+  "einladen-a-rest": 4,
+  "einladen-a-festival": 18,
+  "einladen-b-gesture": 16,
+  "einladen-b-ghost": 22,
+  "einladen-b-meal": 7,
+  "einladen-b-rest": 14,
+  "einladen-b-festival": 4
+ },
+ "einladen-aSekunden": 28,
+ "einladen-bSekunden": 28,
+ "bildSekunden": 58
+}

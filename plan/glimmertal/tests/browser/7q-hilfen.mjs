@@ -165,8 +165,14 @@ export async function synchronized(a, b, log = null) {
 /** Gemeinsam sichern über das Spielmenü der Gastgeberin. → gemeinsamer Kopf */
 export async function save(host, guest, log = null) {
   await handFree(host);
-  await host.page.keyboard.press('Escape');
-  await host.page.locator(panel('save')).click();
+  const button = host.page.locator(panel('save'));
+  // Kommt gerade die Karte am Kapitelende (Korrekturen G7), schließt Escape nur sie: dann noch einmal
+  for (let i = 0; i < 3 && !await button.isVisible(); i++) {
+    const card = await dbg(host, (d) => d.hud.chapterOpen());
+    await host.page.keyboard.press('Escape');
+    await button.waitFor({ timeout: 1500 }).catch(() => console.log(`     Escape öffnet kein Menü, davor offene Karte: ${card}`));
+  }
+  await button.click();
   await host.page.waitForFunction(() => document.querySelector('.win[data-app="glimmer"] .glim')._glimmer.session.net?.saved === 'both', null,
     { timeout: 30000 });
   return synchronized(host, guest, log);
