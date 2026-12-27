@@ -60,6 +60,8 @@
 //   Instanzprogramm, VAO und Puffer entstehen beim ersten Gebrauch.
 // Hof (technik.md 11.9), alle rein:
 // actorParts mit actor.rest = { bed: [x,y,z] }: liegende Figur, Kopf auf dem Kissen (−z), Decke, Atmen, „Zzz“.
+// actorParts mit actor.fallen: true (Korrektur W11): dieselbe Haltung am Boden, ausgestreckt mit zwei Beinen, ohne Decke und „Zzz“,
+//   ohne Geste und Gegenstand. Den Leuchtpunkt darüber setzt play.js.
 //   actor.held mit Werkzeug (ITEMS kind 'tool'): Hacke oder Gießkanne, Metall in itemDef(id).color. toolKind(id) → 'hoe' | 'can' | null
 // propParts(prop, { time, walk, phase }) → Teile                             je Art wie unten
 // fieldParts({ pos, wet }) → Teile                                           gegossen: dunkle Schicht auf dem Feld, sonst nichts
@@ -348,6 +350,7 @@ export function actorParts(actor, { swing = 0, time = 0, partner = null, blocks 
   const st = styleOf(actor);
   // ruhende Figur (11.9): liegt auf dem Bett, ohne Geste und ohne Gegenstand
   if (point3(actor?.rest?.bed)) return restParts(actor, st, actor.rest.bed, { time, blocks });
+  if (actor?.fallen && point3(actor.pos)) return restParts(actor, st, [actor.pos[0] - 0.5, actor.pos[1] - 1, actor.pos[2] - 0.5], { time, fallen: true });
   const { col } = st;
   const B = BODIES[st.body];
   const p = actor?.pos || [0, 0, 0];
@@ -839,7 +842,7 @@ function toolParts(hand, kind, color, box) {
 }
 
 /** Ruhende Figur: Kopf auf dem Kissen (−z), Oberkörper und Arme auf der Decke, darunter die Beine, leises Atmen, „Zzz“. */
-function restParts(actor, st, bed, { time = 0, blocks = null } = {}) {
+function restParts(actor, st, bed, { time = 0, blocks = null, fallen = false } = {}) {
   const { col } = st;
   const B = BODIES[st.body];
   const [bx, by, bz] = bed;
@@ -850,14 +853,24 @@ function restParts(actor, st, bed, { time = 0, blocks = null } = {}) {
   const idx = blocks?.index?.['block.bed'];
   const bedC = idx !== undefined && blocks.list[idx]?.color ? rgb01(blocks.list[idx].color) : BED_COLOR;
   const breath = 1 + 0.06 * Math.sin(time * 1.6);
-  // Oberkörper und Schultern in der Farbe des Oberteils
-  box(at(0, 0.11 * breath, 0.6), [B.torso[0] * 0.92, 0.22 * breath, 0.3], col.top);
-  // Decke über Bauch und Beinen, mit umgeschlagenem Rand, Füße heben sie am Ende leicht an
-  box(at(0, 0.1 * breath, 0.8), [0.86, 0.2 * breath, 0.42], bedC);
-  box(at(0, 0.2 * breath + 0.012, 0.6), [0.88, 0.03, 0.06], CREAM);
-  box(at(0, 0.13, 0.95), [0.56, 0.26, 0.1], shade(bedC, 0.92));
+  if (fallen) {
+    // am Boden: ganzer Rumpf, Arme daneben, Beine ausgestreckt
+    box(at(0, 0.11 * breath, 0.75), [B.torso[0], 0.22 * breath, B.torso[1]], col.top);
+    for (const sx of [-1, 1]) {
+      box(at(sx * B.legX, B.leg[1] / 2, 1.05 + 0.38), [B.leg[0], B.leg[1], 0.76], col.bottom);
+      box(at(sx * (B.torso[0] / 2 + B.arm * 0.55), B.arm / 2, 0.72), [B.arm, B.arm, 0.46], col.top);
+      box(at(sx * (B.torso[0] / 2 + B.arm * 0.55), B.arm / 2, 1.0), [B.arm * 0.9, B.arm * 0.9, 0.1], col.skin);
+    }
+  } else {
+    // Oberkörper und Schultern in der Farbe des Oberteils
+    box(at(0, 0.11 * breath, 0.6), [B.torso[0] * 0.92, 0.22 * breath, 0.3], col.top);
+    // Decke über Bauch und Beinen, mit umgeschlagenem Rand, Füße heben sie am Ende leicht an
+    box(at(0, 0.1 * breath, 0.8), [0.86, 0.2 * breath, 0.42], bedC);
+    box(at(0, 0.2 * breath + 0.012, 0.6), [0.88, 0.03, 0.06], CREAM);
+    box(at(0, 0.13, 0.95), [0.56, 0.26, 0.1], shade(bedC, 0.92));
+  }
   // Arme auf der Decke
-  for (const sx of [-1, 1]) {
+  if (!fallen) for (const sx of [-1, 1]) {
     box(at(sx * (B.torso[0] * 0.46 + 0.05), 0.2 * breath + 0.03, 0.66), [B.arm, B.arm * 0.8, 0.34], col.top);
     box(at(sx * (B.torso[0] * 0.46 + 0.05), 0.2 * breath + 0.03, 0.86), [B.arm * 0.9, B.arm * 0.75, 0.08], col.skin);
   }
@@ -870,6 +883,7 @@ function restParts(actor, st, bed, { time = 0, blocks = null } = {}) {
   hb(0.09, 0.25, -0.212, [0.08, 0.025, 0.02], col.eyes);
   hb(0, 0.12, -0.212, [0.1, 0.025, 0.02], MOUTH);
   hairParts(st.hair, col, hb);
+  if (fallen) return parts;
   // „Zzz“: drei kleine Z steigen über dem Kopf auf und verblassen
   for (let k = 0; k < 3; k += 1) {
     const rise = ((time * 0.35 + k / 3) % 1 + 1) % 1;

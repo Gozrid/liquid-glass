@@ -22,8 +22,10 @@
 //     hit Uhr der letzten Berührung (Darstellung, Klang) · down gefallen: Uhr und Fußpunkt · revived Wiederbelebung
 //   Pos und Zeiten sind auf 1/100 gerundet, Schlüssel sortiert: beide Geräte schreiben und lesen dieselbe Form.
 //
-// createCreatureSystem() → { id: 'creatures', run(ctx) }     System für die Gastgeberin (technik.md 11.2), nach daySystem
-// creatureStep(ctx) → { records } oder null                  reine Entscheidung zur Uhr ctx.state.clock.tick (wie run, ohne
+// createCreatureSystem({ marks }) → { id: 'creatures', run(ctx) }     System für die Gastgeberin (technik.md 11.2), nach daySystem
+//   marks(records) → [{ pos, radius }…]   ruhige Kreise (storyMarks in sim/story.js, Korrektur W10): Wesen beachten Figuren darin nicht,
+//   und keines entsteht dort. Ohne marks gibt es keine
+// creatureStep(ctx, quiet = []) → { records } oder null                  reine Entscheidung zur Uhr ctx.state.clock.tick (wie run, ohne
 //                                                            die Sperre „einmal je THINK“): Prüfungen und Messungen
 // creatureConfig({ places, anchors }) → { home, safe, regions }   Datenteil für config.creatures (play.js)
 //   places = [{ origin, place }] wie in play.js · anchors = [{ placeId, id, pos }] (world.anchors())
@@ -202,7 +204,7 @@ export function creatureConfig({ places = [], anchors = [] } = {}) {
 // ---------------------------------------------------------------------------
 // System 'creatures'
 // ---------------------------------------------------------------------------
-export function createCreatureSystem() {
+export function createCreatureSystem({ marks = null } = {}) {
   let lastSlot = null;
   return Object.freeze({
     id: 'creatures',
@@ -214,7 +216,7 @@ export function createCreatureSystem() {
       if (lastSlot === null && tick % C.THINK !== 0) { lastSlot = slot; return null; }
       if (slot === lastSlot) return null;
       lastSlot = slot;
-      return creatureStep(ctx);
+      return creatureStep(ctx, marks?.(ctx.state.records ?? {}) ?? []);
     },
   });
 }
@@ -269,7 +271,7 @@ function senses(ctx) {
 }
 
 /** Eine Überlegung der Gastgeberin (reine Funktion von Zustand, Uhr und Welt). */
-export function creatureStep(ctx) {
+export function creatureStep(ctx, quiet = []) {
   const { state, world } = ctx;
   const records = state.records ?? {};
   const tick = state.clock?.tick ?? 0;
@@ -295,6 +297,8 @@ export function creatureStep(ctx) {
   const safe = Array.isArray(areas.safe) ? areas.safe : [];
   const regions = Array.isArray(areas.regions) ? areas.regions : [];
   const standing = S.actors.filter((a) => !a.down);
+  /** Im ruhigen Kreis um ein Ziel der Geschichte: für Wesen ist dort niemand */
+  const inQuiet = (p) => quiet.some(({ pos, radius }) => flat(p, pos) <= radius && Math.abs(p[1] - pos[1]) <= radius);
   const changedFight = new Map();
   const energy = new Map();
   const fightNow = (id) => changedFight.get(id) ?? fights[id] ?? null;
@@ -322,6 +326,7 @@ export function creatureStep(ctx) {
     const behavior = calm ? 'follow' : def.behavior;
     const anchor = behavior === 'charge' ? c.home : pos;
     const target = standing
+      .filter((a) => !inQuiet(a.pos))
       .map((a) => ({ a, d: dist(a.pos, anchor) }))
       .filter(({ d }) => d <= def.notice)
       .sort((x, y) => x.d - y.d || (x.a.id < y.a.id ? -1 : 1))[0]?.a ?? null;
@@ -432,7 +437,7 @@ export function creatureStep(ctx) {
       options.push({ def, k });
     }
     for (const { def, k } of options) {
-      const spot = spawnSpot(S, world, def, a, { seed, slot, k, safe, regions, cave: def.where === 'shadow' && inCave });
+      const spot = spawnSpot(S, world, def, a, { seed, slot, k, safe, regions, inQuiet, cave: def.where === 'shadow' && inCave });
       if (!spot) continue;
       const id = `${def.id}.${tick}.${a.n}`;
       kept.set(id, {
@@ -460,7 +465,7 @@ function fixY(S, def, to, from) {
 }
 
 /** Entstehungsort: Abstand SPAWN_MIN bis SPAWN_MAX von der Figur, frei, dunkel, außerhalb der Hofgrenze, in der Gegend. */
-function spawnSpot(S, world, def, a, { seed, slot, k, safe, regions, cave }) {
+function spawnSpot(S, world, def, a, { seed, slot, k, safe, regions, inQuiet, cave }) {
   const region = def.where === 'shadow' ? null : regions.find((r) => r.id === def.where);
   for (let tryN = 0; tryN < 3; tryN++) {
     const h = mix32(seed, slot, a.n, k, 7 + tryN);
@@ -471,7 +476,7 @@ function spawnSpot(S, world, def, a, { seed, slot, k, safe, regions, cave }) {
     if (y === null) continue;
     const p = [Math.floor(x) + 0.5, y, Math.floor(z) + 0.5];
     if (!world.inBounds(Math.floor(p[0]), y, Math.floor(p[2]))) continue;
-    if (safe.some((box) => within(p, box))) continue;
+    if (safe.some((box) => within(p, box)) || inQuiet(p)) continue;
     if (region && !within(p, region)) continue;
     if (S.actors.some((b) => dist(b.pos, p) < C.SPAWN_MIN)) continue;
     if (S.litByWorld(p) || (def.shy && S.litByCarry(p))) continue;
