@@ -342,7 +342,11 @@ await part('tisch', () => lindhain(5, 10, 0, (s, a, b) => {
   for (const p of [A, B]) { await hold(p, PIE); await aim(p, TROUGHS[0]); }
   for (const p of [A, B]) t.check(`${p.tag} · am Tisch verrät der Hinweis das Mitessen`, await hintIs(p, 'Essen · Lauchkuchen · zu zweit gibt es mehr'), await hint(p));
   await shot(A, 'tisch-hinweis-A');
-  for (const [name, size] of Object.entries(SIZES)) { await B.page.setViewportSize(size); await sleep(600); await shot(B, `tisch-hinweis-${name}`); t.check(`Hinweis am Tisch passt ins Bild · ${name}`, await inside(B, '[data-glim-hint]')); }
+  for (const [name, size] of Object.entries(SIZES)) { await B.page.setViewportSize(size); await sleep(600); await shot(B, `tisch-hinweis-${name}`); t.check(`Hinweis am Tisch passt ins Bild · ${name}`, await inside(B, '[data-glim-hint]'));
+    await dbg(B, (d, text) => d.hud.setStatus(text), TASTY); await sleep(500); await shot(B, `tisch-meldung-${name}`);
+    t.check(`eine Meldung liegt nicht auf dem Hinweis · ${name}`, await B.page.evaluate((w) => { const [a, b] = ['[data-glim-hint]', '.glim-hud-status'].map((s) => document.querySelector(`${w} ${s}`).getBoundingClientRect());
+      return b.height > 0 && (b.bottom <= a.top || b.top >= a.bottom || b.right <= a.left || b.left >= a.right); }, WIN)); }
+  await B.page.evaluate(() => { window.__said = []; });
   await B.page.setViewportSize(SIZES.quer);
   await sleep(400);
   await press(A);

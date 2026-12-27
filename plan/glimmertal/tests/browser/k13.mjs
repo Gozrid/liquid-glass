@@ -288,6 +288,7 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
     await check('festival', `${who} feiert schon mit. Komm auf den Marktplatz.`, () => ask(me, 'village.festival', {}));
     const texts = ['hedda', 'ole'].map((id) => `${personDef(id).name}: ${FRIEND_UNLOCKS.find((u) => u.personId === id && u.reputation === 3).text}`);
     await settle(() => statusText(you), (x) => texts.includes(x));
+    t.check(`B26 · ${name} · der Satz liegt auf keiner Anzeige`, !(await touching(you, '.glim-hud-status')).length, J(await touching(you, '.glim-hud-status')));
     await shot(you, `${name}-freundschaft`);
     await sleep(17500);
     for (const p of pair) {
@@ -320,9 +321,17 @@ await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = und
       await dbg(A, (d, pos) => d.request('ghost.set', { pos, blockId: 'block.plank' }), globalThis.__ghost[n++]);
       await dbg(B, (d) => d.look(d.me().yaw, 0));
       await settle(() => text(B, '[data-glim-invite]'), Boolean, 3000); await sleep(200);
-      const hits = [await touching(B, '[data-glim-invite]'), await touching(B, '[data-glim-gift]')];
-      t.check(`Bild · ${gift} · ${name}: Meldung und Zeile der Gabe frei von Flächen und Anzeigen`, !hits.flat().length, J(hits));
+      const hits = [await touching(B, '[data-glim-invite]'), await touching(B, '[data-glim-gift]'), await hint(B) ? await touching(B, '[data-glim-hint]') : []];
+      t.check(`Bild · ${gift} · ${name}: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen`, !hits.flat().length, J(hits));
       await shot(B, `bild-${gift}-${name}`);
+      await dbg(B, (d, s) => d.hud.setStatus(s, null, 4000), FRIEND_UNLOCKS.map((u) => `${personDef(u.personId).name}: ${u.text}`).sort((x, y) => y.length - x.length)[0]);
+      await sleep(300);
+      // Handy hochkant: Acht Sekunden lang liegt der Satz auf dem Rand der Gabenzeile, „Ablegen“ bleibt darunter tippbar
+      const over = (await touching(B, '.glim-hud-status')).filter((x) => !(name === 'hoch' && x.includes('glim-hud-form')));
+      const reach = await B.page.evaluate((w) => { const e = [...document.querySelectorAll(`${w} [data-glim-gift] button`)].at(-1), r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }, WIN);
+      t.check(`Bild · ${gift} · ${name}: „Ablegen“ ist dabei tippbar`, reach);
+      t.check(`Bild · ${gift} · ${name}: der längste Satz einer Freundschaftsstufe liegt frei`, !over.length, J(over));
+      await shot(B, `bild-${gift}-${name}-satz`);
     }
     await B.page.setViewportSize({ width: 1180, height: 820 }); await sleep(500);
   }
