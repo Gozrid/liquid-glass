@@ -1,0 +1,37 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8109 node plan/glimmertal/tests/browser/echt-router.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k09
+Node v26.15.1
+
+OK   Chromium, 5 s Wartezeit: verbunden, Nachrichten kommen in beide Richtungen an — verbunden nach 63 ms · Gast 0.0:joining 5.2:connecting 5.2:open
+OK   Firefox, 5 s Wartezeit: verbunden, Nachrichten kommen in beide Richtungen an — verbunden nach 21 ms · Gast 0.0:joining 5.0:connecting 5.0:open
+OK   Lobby: beide zeigen die Restzeit unter dem eigenen Code — Gilt noch 14 Minuten. · Gilt noch 14 Minuten.
+OK   Lobby: Beim Gast am Tablet steht die Restzeit ohne Scrollen im Fenster
+OK   Chromium, 5 s Ausfall: heilt von selbst, jede Nachricht kommt der Reihe nach an — 778 / 771 ms · 72 / 72 Nachrichten · Browser 0.4:connecting 0.4:connected
+OK   Firefox, 5 s Ausfall: heilt von selbst, jede Nachricht kommt der Reihe nach an — 812 / 803 ms · 73 / 73 Nachrichten · Browser 0.1:connecting 0.2:connected
+OK   Chromium, 10 s Ausfall: heilt von selbst, jede Nachricht kommt der Reihe nach an — 1792 / 1792 ms · 132 / 132 Nachrichten · Browser 0.3:connecting 0.3:connected 7.6:disconnected 11.9:connected
+OK   Firefox, 10 s Ausfall: heilt von selbst, jede Nachricht kommt der Reihe nach an — 1805 / 1805 ms · 132 / 132 Nachrichten · Browser 0.1:connecting 0.2:connected 8.8:disconnected 14.2:connected
+OK   Chromium, 20 s Wartezeit: verbunden, Nachrichten kommen in beide Richtungen an — verbunden nach 62 ms · Gast 0.0:joining 20.2:connecting 20.2:open
+OK   Firefox, 20 s Wartezeit: verbunden, Nachrichten kommen in beide Richtungen an — verbunden nach 14 ms · Gast 0.0:joining 20.0:connecting 20.0:open
+OK   Chromium, 20 s Ausfall: heilt von selbst, jede Nachricht kommt der Reihe nach an — 870 / 871 ms · 223 / 223 Nachrichten · Browser 0.3:connecting 0.3:connected 7.6:disconnected 17.6:failed 20.3:disconnected 21.9:connected
+OK   Firefox, 20 s Ausfall: heilt von selbst, jede Nachricht kommt der Reihe nach an — 802 / 802 ms · 222 / 222 Nachrichten · Browser 0.1:connecting 0.2:connected 10.9:disconnected
+OK   Chromium, 30 s Ausfall: heilt von selbst, jede Nachricht kommt der Reihe nach an — 2920 / 2918 ms · 344 / 344 Nachrichten · Browser 0.3:connecting 0.3:connected 7.6:disconnected 17.6:failed 20.3:disconnected 31.9:connected
+     Firefox, 30 s Ausfall: nicht geheilt — nie / nie ms · 14 / 14 Nachrichten · Browser 0.1:connecting 0.2:connected 9.4:disconnected 30.2:failed · 0.0:inviting 0.1:connecting 0.2:open 30.2:closed(lost)
+OK   Chromium, 60 s Ausfall: heilt von selbst, jede Nachricht kommt der Reihe nach an — 3070 / 3070 ms · 645 / 645 Nachrichten · Browser 0.3:connecting 0.3:connected 7.6:disconnected 17.6:failed 20.3:disconnected 35.3:failed 40.3:disconnected 55.4:failed 60.3:disconnected 61.9:connected
+     Firefox, 60 s Ausfall: nicht geheilt — nie / nie ms · 14 / 15 Nachrichten · Browser 0.1:connecting 0.2:connected 11.7:disconnected 30.2:failed · 0.0:inviting 0.1:connecting 0.2:open 30.2:closed(lost)
+OK   Chromium, 90 s Wartezeit: verbunden, Nachrichten kommen in beide Richtungen an — verbunden nach 67 ms · Gast 0.0:joining 90.2:connecting 90.2:open
+OK   Firefox, 90 s Wartezeit: verbunden, Nachrichten kommen in beide Richtungen an — verbunden nach 18 ms · Gast 0.0:joining 90.0:connecting 90.0:open
+OK   Lobby: nach 90 s ist die Restzeit gesunken, beide warten noch — Gilt noch 13 Minuten. · Gilt noch 13 Minuten.
+OK   Lobby: Codes über die Zwischenablage, 90 s Pause, danach spielen beide — true/true nach 330 ms
+OK   Lobby: beide haben denselben Stand — c9ad8f664e62 · c9ad8f664e62
+OK   Chromium, 100 s Ausfall: heilt von selbst, jede Nachricht kommt der Reihe nach an — 2253 / 2253 ms · 1037 / 1037 Nachrichten · Browser 0.3:connecting 0.3:connected 7.6:disconnected 17.6:failed 20.3:disconnected 35.3:failed 40.3:disconnected 55.4:failed 60.3:disconnected 75.3:failed 80.3:disconnected 95.3:failed 100.3:disconnected 101.9:connected
+OK   10 s Ausfall: beide zeigen die Tafel, die Uhren stehen — nach 6984 ms · [{"text":"Die Verbindung hängt gerade. Wir versuchen es weiter, ihr müsst nichts tun.","knoepfe":["Neu verbinden","Zum Startmenü"]},{"text":"Die Verbindung hängt gerade. Wir versuchen es weiter, ihr müsst nichts tun.","knoepfe":["Neu verbinden","Zum Startmenü"]}]
+OK   10 s Ausfall: danach läuft die Partie ohne neue Codes weiter — nach 984 ms
+OK   10 s Ausfall: gleiche Fingerabdrücke — {"worldId":"w-594a3o3b2k183j","rev":5,"hash":"fdb375021259230977dbf3a3bcc307e5118fa382d76eefab15926377c462495a"}
+OK   10 s Ausfall: Was beide währenddessen taten, gilt
+OK   10 s Ausfall: beide Uhren laufen wieder
+     Firefox, 100 s Ausfall: nicht geheilt — nie / nie ms · 14 / 15 Nachrichten · Browser 0.1:connecting 0.2:connected 9.1:disconnected 30.2:failed · 0.0:inviting 0.1:connecting 0.2:open 30.2:closed(lost)
+OK   150 s Ausfall: beide stehen bei „Neue Einladung“ und „Erneut beitreten“ — nach 126 / 126 s · [{"text":"Die Verbindung ist getrennt. Die Welt hält an, bis ihr wieder verbunden seid.","knoepfe":["Neue Einladung","Zum Startmenü"]},{"text":"Die Verbindung ist getrennt. Die Welt hält an, bis ihr wieder verbunden seid.","knoepfe":["Erneut beitreten","Zum Startmenü"]}]
+OK   Chromium, 300 s Wartezeit: verbunden, Nachrichten kommen in beide Richtungen an — verbunden nach 62 ms · Gast 0.0:joining 300.2:connecting 300.2:open
+OK   Firefox, 300 s Wartezeit: verbunden, Nachrichten kommen in beide Richtungen an — verbunden nach 21 ms · Gast 0.0:joining 300.0:connecting 300.0:open
+Konsole: nichts Unerwartetes
+== 28 bestanden, 0 fehlgeschlagen
