@@ -1,17 +1,28 @@
-// 1I · Speicher unter Störung (Korrekturen S1 und S5). 1i-abnahme.mjs ruft die Teile als 12 und 13, einzeln läuft die Datei so:
+// 1I · Speicher unter Störung (Korrekturen S1, S3 bis S6). 1i-abnahme.mjs ruft datei in Teil 10, fluechtig in Teil 11, trennung, platz und
+// fenster als 12, 13 und 14, einzeln läuft die Datei so (Teile wahlweise als Argumente):
 //   GLIMMER_URL=http://127.0.0.1:8003 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/1i-speicher.mjs
 // Teile:
+//   datei     Eine Weltdatei, deren Welt es schon gibt: Tafel mit beiden Ständen, Kopie, Ersetzen. Gelöscht und neu geladen fragt das
+//             Spiel, wer man ist, und die Figuren vertauschen sich nicht.
+//             Spielt ein zweites Fenster weiter, während Löschfrage oder Tafel offen sind, fragen sie mit dem neuen Stand noch
+//             einmal. Doppelklick und „Abbrechen“ während des Schreibens ändern nichts.
+//   fluechtig Ein Gerät hat keinen Speicher (gesperrte Datenbank), einmal als Gast, einmal als Gastgeberin: „Gemeinsam sichern“
+//             behauptet auf keinem Gerät „Auf beiden Geräten gesichert“, das Gerät ohne Speicher sagt es durchgehend.
 //   trennung  Der Browser beendet die Datenbankverbindung mitten in der Partie: Die nächste Revision steht ohne Neuladen in der
 //             Datenbank, die Weltliste ist vollständig. Lässt sich die Datenbank nicht öffnen, sagt es eine Tafel.
 //   platz     Das Gerät hat keinen Platz mehr: Die Fehleranzeige steht in jeder von 50 Ablesungen, die Meldung kommt einmal, nach
 //             der Freigabe folgt „Es wird wieder gesichert.“
+//   fenster   Zwei Seiten desselben Profils: Die zweite kann die offene Welt weder öffnen noch löschen und sagt es, die erste sichert
+//             weiter. Nach dem Schließen der ersten öffnet die zweite sie. Auch ein Gast bekommt den Grund genannt.
 // Die Störung sitzt unter der App: `close` löst die Prüfung an der echten Verbindung aus, ein verweigertes Öffnen ersetzt sie
 // durch eine Anfrage, die mit dem Fehler des Browsers scheitert. Bei vollem Speicher bricht jede Schreibtransaktion mit
 // QuotaExceededError ab (die Quotenvorgabe von CDP greift bei IndexedDB nicht). Den Bestand liest sie über eine eigene Verbindung.
 
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { BASE, ROOT, WHERE, assertServer, launch, openContext, closeAll, desktop, storeInstall, runDir, tally, sleep } from '../lib.mjs';
+import { BASE, ROOT, WHERE, assertServer, launch, openContext, closeAll, desktop, storeInstall, runDir, tally, sleep, answerFigure } from '../lib.mjs';
 
 const WIN = '.win[data-app="glimmer"]';
 const DB = 'fableos-glimmer';
@@ -49,6 +60,15 @@ const HOOKS = () => {
   h.lose = () => { for (const d of h.conns.splice(0)) { d.close(); d.dispatchEvent(new Event('close')); } };
 };
 
+/** Vor der Seite: Die Datenbank ist gesperrt wie in einem privaten Fenster mit Sperre. */
+export const BLOCK = () => {
+  const open = IDBFactory.prototype.open;
+  IDBFactory.prototype.open = function (name, ...rest) {
+    if (name === 'fableos-glimmer') throw new DOMException('The user denied permission to access the database.', 'SecurityError');
+    return open.call(this, name, ...rest);
+  };
+};
+
 const ses = (p, fn, arg) => p.page.evaluate(([src, a]) => {
   const s = document.querySelector('.win[data-app="glimmer"] .glim')?._glimmer?.session;
   return s ? new Function('s', 'arg', `return (${src})(s, arg)`)(s, a) : null;
@@ -59,21 +79,24 @@ async function code(p, f) {
   await p.page.waitForFunction((sel) => /=\s*$/.test(document.querySelector(sel)?.value || ''), area(f), { timeout: 20000 });
   return p.page.inputValue(area(f));
 }
-/** Zwei Kontexte, A legt eine Welt an, B tritt bei. → [A, B] */
-async function pair(browser, name) {
-  const [A, B] = [await openContext(browser, { tag: 'S1: ', init: HOOKS }), await openContext(browser, { tag: 'S2: ' })];
+/** Zwei Kontexte, A legt eine Welt an, B tritt bei. name null: A hat keinen Speicher und öffnet eine Welt ohne Namen. → { A, B, ok, lobby } */
+async function pair(browser, name, { a = HOOKS, b = null } = {}) {
+  const [A, B] = [await openContext(browser, { tag: 'S1: ', init: a }), await openContext(browser, { tag: 'S2: ', init: b })];
   for (const p of [A, B]) { await desktop(p.page); await storeInstall(p.page); }
   await A.page.click(`${WIN} [data-way="open"]`);
-  await A.page.fill(`${WIN} [data-field="world-name"]`, name);
-  await A.page.click(`${WIN} [data-act="create"]`);
+  if (name !== null) {
+    await A.page.fill(`${WIN} [data-field="world-name"]`, name);
+    await A.page.click(`${WIN} [data-act="create"]`);
+  }
   await B.page.click(`${WIN} [data-way="join"]`);
   const invite = await code(A, 'invite');
+  const lobby = await Promise.all([A, B].map((p) => p.page.evaluate((w) => document.querySelector(`${w} .glim-lobby [data-unsaved]`)?.textContent ?? null, WIN)));
   await B.page.fill(area('invite'), invite);
   await B.page.click(btn('join'));
   await A.page.fill(area('answer'), await code(B, 'answer'));
   await A.page.click(btn('connect'));
   const ok = (await Promise.all([stateIs(A, 'playing'), stateIs(B, 'playing')])).every(Boolean);
-  return { A, B, ok };
+  return { A, B, ok, lobby };
 }
 /** Eine Revision durch eine echte Aktion (Leiste umbelegen). */
 const act = (p) => ses(p, (s) => { const d = s.play.debug; const bar = d.records().inventory[d.actorId].bar.slice(); bar.push(bar.shift()); return d.request('inventory.bar', { bar }); });
@@ -114,7 +137,71 @@ const TOO_NEW = 'Eure Welten wurden mit einer neueren Fassung gespeichert. Aktua
 const j = (v) => JSON.stringify(v);
 
 /** Erwartete Warnungen der Störungen: die Sitzung protokolliert jede. */
-export const EXPECTED = [[/^S\d: warning: \[glimmer\] (Speicher|Gemeinsam sichern StoreError)/, 'gestörter Speicher: die Sitzung meldet ihn als Warnung']];
+export const EXPECTED = [[/^S\db?: warning: \[glimmer\] (Speicher|Gemeinsam sichern (StoreError|NetError: Das andere Gerät konnte nicht sichern)|Welt (öffnen|aus Datei) StoreError)/, 'gestörter Speicher: die Sitzung meldet ihn als Warnung']];
+
+/** Merkt sich ab jetzt jeden Text der Sicherungsanzeige und jede Meldung. → window.__seen = { hud: […], said: […] } */
+const listen = (p) => p.page.evaluate((w) => {
+  const seen = window.__seen = { hud: [], said: [] };
+  const look = () => {
+    const e = document.querySelector(`${w} .glim-hud-save`);
+    const s = document.querySelector(`${w} .glim-hud-status.is-on`)?.textContent;
+    const text = e && !e.hidden ? `${e.dataset.state}: ${e.textContent}` : 'aus';
+    if (seen.hud.at(-1) !== text) seen.hud.push(text);
+    if (s && seen.said.at(-1) !== s) seen.said.push(s);
+  };
+  look();
+  new MutationObserver(look).observe(document.querySelector(w), { subtree: true, childList: true, characterData: true, attributes: true });
+}, WIN);
+const heard = (p) => p.page.evaluate(() => window.__seen);
+
+export async function fluechtig(browser, t, dir) {
+  const NONE = 'none: Wird hier nicht gesichert';
+  const HERE = 'Nur auf deinem Gerät gesichert. Das andere Gerät kann hier nichts speichern.';
+  const GUEST = 'Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät.';
+  const HOST = 'Dieses Gerät kann nichts speichern. Lass deine Mitspielerin einladen, wenn ihr die Welt behalten wollt.';
+  const LOBBY = 'Dieser Browser speichert nichts. Du kannst mitspielen, die Welt bleibt aber nur auf dem anderen Gerät. Im privaten Modus hilft ein normales Fenster.';
+  const never = (s) => ![...s.hud, ...s.said].some((x) => /Auf beiden Geräten gesichert/.test(x));
+  const confirmed = (p) => ses(p, (s) => s.library().then((l) => l.list()).then((l) => l.map((w) => !!w.confirmed)));
+  const logs = [];
+
+  // Der Gast hat keinen Speicher
+  const g = await pair(browser, 'Hof mit Gast', { b: BLOCK });
+  t.check('Gast ohne Speicher: die Lobby sagt es vor dem Beitritt, nur dort', g.ok && g.lobby[1] === LOBBY && g.lobby[0] === null, j(g.lobby));
+  for (const p of [g.A, g.B]) await listen(p);
+  t.check('Gastgeberin sichert gemeinsam: Es gelingt nicht auf beiden, sie erfährt den Grund', (await ses(g.A, (s) => s.saveTogether())) === false && await says(g.A, HERE) && (await hud(g.A)).kind === 'local', j(await hud(g.A)));
+  t.check('der Gast erfährt, dass der Stand nur auf dem anderen Gerät bleibt', await says(g.B, GUEST), j(await hud(g.B)));
+  await shot(g.B, dir, '11-gast-ohne-speicher');
+  await sleep(400);
+  await ses(g.B, (s) => s.askSave());
+  await g.A.page.waitForFunction((x) => window.__seen.said.filter((y) => y === x).length > 0, HERE, { timeout: 6000 }).catch(() => {});
+  await act(g.A);
+  await sleep(2600);
+  const [ga, gb] = [await heard(g.A), await heard(g.B)];
+  t.check('auf keinem Gerät stand je „Auf beiden Geräten gesichert“', never(ga) && never(gb), j({ A: ga, B: gb }));
+  t.check('die Anzeige des Gasts sagte durchgehend „Wird hier nicht gesichert“', j(gb.hud) === j([NONE]), j(gb.hud));
+  await toMenu(g.A);
+  await rows(g.A);
+  const where = await g.A.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-world [data-where]`)].map((x) => x.textContent), WIN);
+  t.check('die Weltliste nennt die Welt „nur auf diesem Gerät“', j(where) === j(['nur auf diesem Gerät']) && j(await confirmed(g.A)) === '[false]', j(where));
+  for (const p of [g.A, g.B]) { logs.push(...p.logs); await p.close(); }
+
+  // Die Gastgeberin hat keinen Speicher
+  const h = await pair(browser, null, { a: BLOCK });
+  t.check('Gastgeberin ohne Speicher: beide spielen, der Gast mit Speicher bekommt keinen Hinweis', h.ok && h.lobby.every((x) => x === null), j(h.lobby));
+  for (const p of [h.A, h.B]) await listen(p);
+  t.check('sie sichert gemeinsam: Es bleibt aus, sie erfährt, wer einladen sollte', (await ses(h.A, (s) => s.saveTogether())) === false && await says(h.A, HOST), j(await hud(h.A)));
+  await shot(h.A, dir, '11-gastgeberin-ohne-speicher');
+  await ses(h.B, (s) => s.askSave());
+  t.check('bittet der Gast sie darum, erfährt er, dass sie nichts speichern kann', await says(h.B, 'Das andere Gerät kann nichts speichern. Der Stand bleibt nur auf deinem Gerät.'), j(await hud(h.B)));
+  await act(h.B);
+  await sleep(2600);
+  const [ha, hb] = [await heard(h.A), await heard(h.B)];
+  t.check('auf keinem Gerät stand je „Auf beiden Geräten gesichert“', never(ha) && never(hb), j({ A: ha, B: hb }));
+  t.check('ihre Anzeige sagte durchgehend „Wird hier nicht gesichert“', j(ha.hud) === j([NONE]), j(ha.hud));
+  t.check('der Gast hat die Welt, aber nicht als gemeinsam gesichert', j(await confirmed(h.B)) === '[false]');
+  for (const p of [h.A, h.B]) { logs.push(...p.logs); await p.close(); }
+  return logs;
+}
 
 export async function trennung(browser, t, dir) {
   const { A, B, ok } = await pair(browser, 'Hof am Kabel');
@@ -225,7 +312,333 @@ export async function platz(browser, t, dir) {
   return logs;
 }
 
-const PARTS = { trennung, platz };
+/** Eine weitere Seite im Profil eines Geräts, Glimmertal ist dort schon installiert. */
+async function secondPage(p, tag) {
+  const page = await p.ctx.newPage();
+  const q = { ctx: p.ctx, page, logs: [], close: () => page.close().catch(() => {}) };
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) q.logs.push(`${tag}${m.type()}: ${m.text()}`); });
+  page.on('pageerror', (e) => q.logs.push(`${tag}pageerror: ${e.message}`));
+  await desktop(page);
+  await storeInstall(page);
+  await rows(q);
+  return q;
+}
+const OPEN = 'Diese Welt ist gerade in einem anderen Fenster offen. Spielt dort weiter oder schließt es, dann könnt ihr sie hier öffnen.';
+const GONE = 'Diese Welt wurde auf diesem Gerät gelöscht. Hier wird nichts mehr gesichert. Lass dich von deiner Mitspielerin einladen, dann kommt sie zurück.';
+const note = (p, text) => p.page.waitForFunction(([w, x]) => document.querySelector(`${w} .glim-start-note`)?.textContent === x, [WIN, text], { timeout: 6000 }).then(() => true, () => false);
+const noteText = (p) => p.page.textContent(`${WIN} .glim-start-note`);
+
+export async function fenster(browser, t, dir) {
+  const { A, B, ok } = await pair(browser, 'Hof mit zwei Fenstern');
+  t.check('zwei Geräte spielen eine neue Welt', ok);
+  await act(A);
+  await diskReaches(A, await rev(A));
+  const A2 = await secondPage(A, 'S1b: ');
+  t.check('das zweite Fenster desselben Profils zeigt die Welt in der Liste', j(await rows(A2)) === j(['Hof mit zwei Fenstern']));
+  await A2.page.click(`${WIN} [data-act="open-world"]`);
+  t.check('„Öffnen“ sagt dort, dass sie schon offen ist, und bleibt im Startmenü', await note(A2, OPEN) && (await stateOf(A2)) === 'menu', await noteText(A2));
+  await shot(A2, dir, '14-zweites-fenster');
+  await A2.page.evaluate((w) => { document.querySelector(`${w} .glim-start-note`).textContent = ''; }, WIN);
+  await A2.page.click(`${WIN} [data-act="remove-world"]`);
+  await A2.page.click(`${WIN} [data-act="remove-yes"]`);
+  await A2.page.waitForFunction((w) => !document.querySelector(`${w} [data-act="remove-yes"]`), WIN, { timeout: 6000 }).catch(() => {});
+  t.check('„Löschen“ auch, und die Welt bleibt', await note(A2, OPEN) && j(await rows(A2)) === j(['Hof mit zwei Fenstern']) && (await onDisk(A)).rev !== null, j(await rows(A2)));
+  const text = await saveFile(A2, (await shelf(A2))[0].worldId);
+  t.check('„Datei“ geht weiter, es liest nur', text.startsWith('{"type":"glimmertal.world"'));
+  await loadFile(A2, text);
+  await A2.page.click(panelBtn('replace'));
+  t.check('„Ersetzen“ aus dieser Datei lehnt mit demselben Satz ab', await note(A2, OPEN) && j(await rows(A2)) === j(['Hof mit zwei Fenstern']), await noteText(A2));
+  await act(A);
+  const r = await rev(A);
+  const d = await diskReaches(A, r);
+  t.check('das erste Fenster sichert ohne Unterbrechung weiter, auch gemeinsam', d.rev >= r && (await hud(A)).kind !== 'error' && (await ses(A, (s) => s.saveTogether())) === true, `Spiel ${r}, Platte ${d.rev}, ${j(await hud(A))}`);
+
+  // Zum Startmenü und sofort wieder öffnen: die eigene Sperre wird gerade frei
+  await toMenu(A);
+  await A.page.click(`${WIN} [data-act="open-world"]`);
+  t.check('„Zum Startmenü“ und sofort „Öffnen“ gelingt im selben Fenster', await stateIs(A, 'lobby', 8000));
+
+  // Gast mit zwei Fenstern: Das eine hält die Welt, das andere will ihr beitreten
+  await stateIs(B, 'paused');
+  const B2 = await secondPage(B, 'S2b: ');
+  await B2.page.click(`${WIN} [data-way="join"]`);
+  await B2.page.fill(area('invite'), await code(A, 'invite'));
+  await B2.page.click(btn('join'));
+  await A.page.fill(area('answer'), await code(B2, 'answer'));
+  await A.page.click(btn('connect'));
+  const told = await B2.page.waitForFunction(([w, x]) => document.querySelector(`${w} .glim-lobby-alert p`)?.textContent === x, [WIN, OPEN], { timeout: 15000 }).then(() => true, () => false);
+  t.check('hält ein anderes Fenster des Gasts die Welt, nennt die Lobby denselben Grund', told, await B2.page.textContent(`${WIN} .glim-lobby-alert p`).catch(() => ''));
+  await shot(B2, dir, '14-gast-zweites-fenster');
+
+  // Nach dem Schließen des ersten Fensters öffnet das zweite
+  await A.page.close();
+  await sleep(300);
+  await A2.page.click(`${WIN} [data-act="open-world"]`);
+  t.check('nach dem Schließen des ersten Fensters öffnet das zweite die Welt', await stateIs(A2, 'lobby', 8000), await stateOf(A2));
+
+  // Websitedaten im laufenden Spiel gelöscht: Der Satz nennt den Verlust, kein anderes Fenster
+  await B.page.close();
+  await sleep(300);
+  await B2.page.click(btn('new'));
+  const invite = await code(A2, 'invite');
+  await B2.page.fill(area('invite'), invite);
+  await B2.page.click(btn('join'));
+  await A2.page.fill(area('answer'), await code(B2, 'answer'));
+  await A2.page.click(btn('connect'));
+  t.check('beide spielen in ihren zweiten Fenstern weiter', (await Promise.all([stateIs(A2, 'playing'), stateIs(B2, 'playing')])).every(Boolean));
+  await A2.page.evaluate(async (name) => {
+    const ask = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const db = await ask(window.__db.raw(name));
+    const tx = db.transaction(['worlds', 'snapshots', 'events'], 'readwrite');
+    await Promise.all(['worlds', 'snapshots', 'events'].map((s) => ask(tx.objectStore(s).clear())));
+    db.close();
+  }, DB);
+  await act(A2);
+  t.check('sind die Daten der Welt weg, sagt die Partie genau das', await says(A2, GONE), (await hud(A2)).status);
+  const logs = [A, B, A2, B2].flatMap((p) => p.logs);
+  for (const p of [A, B]) await p.close();
+  return logs;
+}
+
+/** „Datei“ in der Weltliste drücken und den Text lesen. */
+async function saveFile(p, id) {
+  const [dl] = await Promise.all([p.page.waitForEvent('download', { timeout: 10000 }), p.page.click(`${WIN} [data-world="${id}"] [data-act="export-world"]`)]);
+  return fs.readFileSync(await dl.path(), 'utf8');
+}
+/** Fester Zeitpunkt der Prüfdatei, wie ihn das Betriebssystem meldet. */
+const FILE_DATE = new Date(2026, 11, 20, 18, 2);
+async function loadFile(p, text) {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'glimmer-datei-')), 'hof.glimmertal.world');
+  fs.writeFileSync(file, text);
+  fs.utimesSync(file, FILE_DATE, FILE_DATE);
+  await p.page.setInputFiles(`${WIN} [data-field="world-file"]`, file);
+}
+const shelf = (p) => ses(p, (s) => s.library().then((l) => l.list()).then((l) => l.map(({ worldId, name, rev, actorId }) => ({ worldId, name, rev, actorId }))));
+const slotOf = (p) => ses(p, (s) => { const d = s.play.debug; return d.sim.readState().actors[d.actorId].slot; });
+/** Beide im Startmenü: host öffnet die Welt (figure = Platz, falls gefragt wird), guest tritt bei. → { ok, asked } */
+async function meet(host, guest, id, figure = 1) {
+  await rows(host);
+  await host.page.click(`${WIN} [data-world="${id}"] [data-act="open-world"]`);
+  const asked = await answerFigure(host.page, figure);
+  await guest.page.click(`${WIN} [data-way="join"]`);
+  await guest.page.fill(area('invite'), await code(host, 'invite'));
+  await guest.page.click(btn('join'));
+  await host.page.fill(area('answer'), await code(guest, 'answer'));
+  await host.page.click(btn('connect'));
+  return { asked, ok: (await Promise.all([stateIs(host, 'playing'), stateIs(guest, 'playing')])).every(Boolean) };
+}
+async function bothToMenu(p, other) {
+  await toMenu(p);
+  await stateIs(other, 'paused');
+  await other.page.click(panelBtn('menu'));
+  await rows(p);
+  await rows(other);
+}
+
+/** Zweites Fenster desselben Profils: Die Welt rückt um n Revisionen vor, confirm bestätigt den Stand als gemeinsam gesichert. */
+const advance = (p, id, n, confirm = false) => ses(p, async (s, o) => {
+  const store = await (await s.library()).open(o.id);
+  const cp = await store.exportState();
+  cp.rev += o.n;
+  const head = await store.put(cp);
+  if (o.confirm) await store.confirm(head);
+  await store.close();
+  return head.rev;
+}, { id, n, confirm });
+
+/** Löschfrage und Tafel in Fenster A, während ein zweites Fenster dieselbe Welt weiterspielt. */
+async function veraltet(A, t, dir, id, askedPanel) {
+  const LATER = 'Auf dem anderen Gerät liegt nur ein älterer Stand. Was danach kam, gibt es nur hier.';
+  const BOTH = 'Die Welt verschwindet nur von diesem Gerät. Beim letzten Sichern lag sie auch auf dem anderen.';
+  const W2 = await secondPage(A, 'S1c: ');
+  const revOf = async () => (await shelf(W2)).find((w) => w.worldId === id)?.rev ?? null;
+  const row = `${WIN} [data-world="${id}"]`;
+  const question = () => A.page.evaluate((r) => { const e = document.querySelector(r); return { text: e?.querySelector('small')?.textContent, file: !!e?.querySelector('[data-act="remove-first-export"]') }; }, row);
+  const asks = (text) => A.page.waitForFunction(([r, x]) => { const e = document.querySelector(r); return e?.querySelector('[data-act="remove-yes"]') && e.querySelector('small').textContent === x; }, [row, text], { timeout: 6000 }).then(() => true, () => false);
+  const relist = async () => { await A.page.click(`${WIN} [data-way="join"]`); await A.page.click(btn('back')); await rows(A); };
+
+  await advance(W2, id, 1, true);
+  await relist();
+  const listed = await A.page.textContent(`${row} [data-where]`);
+  const r1 = await advance(W2, id, 50);
+  await A.page.click(`${row} [data-act="remove-world"]`);
+  t.check('die Löschfrage nennt den Stand auf der Platte, nicht den der alten Liste', await asks(LATER) && listed === 'auf beiden Geräten gesichert' && (await question()).file, `${listed} → ${j(await question())}`);
+  await A.page.click(`${row} [data-act="remove-no"]`);
+
+  await advance(W2, id, 1, true);
+  await A.page.click(`${row} [data-act="remove-world"]`);
+  const calm = await asks(BOTH);
+  const r2 = await advance(W2, id, 5);
+  await A.page.click(`${row} [data-act="remove-yes"]`);
+  const again = await asks(LATER);
+  await A.page.click(`${row} [data-act="remove-yes"]`);                       // zweiter Klick eines Doppelklicks
+  await sleep(300);
+  t.check('ändert er sich, solange sie offen ist, löscht „Löschen“ nichts und die Frage kommt mit dem neuen Text wieder', calm && again && (await question()).file && (await revOf()) === r2 && r2 > r1, `${j(await question())}, Platte ${await revOf()}, erwartet ${r2}`);
+  const why = await A.page.evaluate((r) => {
+    const e = document.querySelector(r);
+    const box = e.closest('.glim-start-menu').getBoundingClientRect();
+    const seen = [...e.querySelectorAll('b, small, button')].every((x) => { const b = x.getBoundingClientRect(); return b.top >= box.top - 1 && b.bottom <= box.bottom + 1; });
+    return { text: e.querySelector('[data-field="renewed"]')?.textContent ?? '', seen };
+  }, row);
+  t.check('… sagt, warum, und steht ganz im Blick', /in einem anderen Fenster geändert/.test(why.text) && why.seen, j(why));
+  await shot(A, dir, '10-loeschfrage-neuer-stand');
+  await A.page.click(`${row} [data-act="remove-no"]`);
+
+  // „Ersetzen“: Die Tafel zeigt gleiche Stände, dann spielt das andere Fenster weiter
+  const same = await saveFile(A, id);
+  const older = 'Die Datei ist älter. Beim Ersetzen verliert dieses Gerät, was danach kam.';
+  const first = await askedPanel(same);
+  const r3 = await advance(W2, id, 30);
+  await A.page.click(panelBtn('replace'));
+  await A.page.waitForFunction(([w, x]) => [...document.querySelectorAll(`${w} .glim-panel p`)].some((p) => p.textContent === x), [WIN, older], { timeout: 6000 }).catch(() => {});
+  await A.page.click(panelBtn('replace'));                                     // zweiter Klick eines Doppelklicks
+  await sleep(300);
+  const next = await panelTexts(A);
+  t.check('„Ersetzen“ überschreibt keinen Stand, den die Tafel nicht gezeigt hat: Sie fragt mit den neuen Angaben noch einmal', !first.text.includes(older) && next?.text.includes(older) && /in einem anderen Fenster geändert/.test(next.text[0]) && (await revOf()) === r3, `${j(next)}, Platte ${await revOf()}, erwartet ${r3}`);
+  await shot(A, dir, '10-ersetzen-neuer-stand');
+  await sleep(700);
+  await A.page.click(panelBtn('replace'));
+  t.check('… danach ersetzt es', await note(A, '„Unser Hof“ ist geladen.') && (await revOf()) === r2, `Platte ${await revOf()}, Datei ${r2}`);
+
+  // Inzwischen gelöscht: nichts mehr zu ersetzen, die Datei lädt wie eine neue Welt
+  await rows(A);
+  await askedPanel(same);
+  await ses(W2, (s, x) => s.library().then((l) => l.remove(x)), id);
+  await A.page.click(panelBtn('replace'));
+  t.check('hat das andere Fenster die Welt gelöscht, lädt „Ersetzen“ sie aus der Datei', await note(A, '„Unser Hof“ ist geladen.') && (await revOf()) === r2, `Platte ${await revOf()}`);
+  await rows(A);
+  await W2.close();
+  return W2.logs;
+}
+const panelTexts = (p) => p.page.evaluate((w) => { const b = document.querySelector(`${w} .glim-panel-box`); return b && { title: b.querySelector('h2').textContent, text: [...b.querySelectorAll('p')].map((x) => x.textContent), acts: [...b.querySelectorAll('button')].map((x) => `${x.className}:${x.textContent}`) }; }, WIN);
+
+export async function datei(browser, t, dir) {
+  const { A, B, ok } = await pair(browser, 'Unser Hof');
+  t.check('zwei Geräte spielen eine neue Welt', ok);
+  await bothToMenu(A, B);
+  const [first] = await shelf(A);
+  const text = await saveFile(A, first.worldId);
+  const again = await meet(A, B, first.worldId);
+  await act(A);
+  await act(A);
+  await bothToMenu(A, B);
+  const [later] = await shelf(A);
+  t.check('A hat danach weitergespielt, ohne nach der Figur gefragt zu werden', again.ok && !again.asked && later.rev > first.rev, `Datei ${first.rev}, hier ${later.rev}`);
+
+  // Die Welt gibt es schon: Tafel mit beiden Ständen
+  const askedPanel = async (from = text) => {
+    await loadFile(A, from);
+    await A.page.waitForSelector(panelBtn('replace'), { timeout: 8000 }).catch(() => {});
+    return panelTexts(A);
+  };
+  const seen = await askedPanel();
+  t.check('die Tafel nennt beide Stände mit Spieltag und Zeit', seen?.title === '„Unser Hof“ gibt es hier schon' && /^Auf diesem Gerät: 1\. Frühling, Jahr 1, gesichert \d\d\.\d\d\.\d{4}, \d\d:\d\d$/.test(seen.text[0])
+    && seen.text[1] === 'In der Datei: 1. Frühling, Jahr 1, Datei vom 20.12.2026, 18:02', j(seen));
+  t.check('… sagt, dass die Datei älter ist und was für den gemeinsamen Rückschritt gilt', seen?.text[2] === 'Die Datei ist älter. Beim Ersetzen verliert dieses Gerät, was danach kam.' && /ladet ihn als Kopie/.test(seen.text[3])
+    && j(seen.acts) === j(['primary:Als Kopie laden', 'danger:Ersetzen', ':Abbrechen']));
+  await shot(A, dir, '10-welt-gibt-es-schon');
+  await A.page.click(panelBtn('menu'));
+  await rows(A);
+  t.check('„Abbrechen“ ändert nichts', j(await shelf(A)) === j([later]));
+
+  await askedPanel();
+  await A.page.evaluate((s) => { const b = document.querySelector(s); b.click(); b.click(); }, panelBtn('copy'));
+  await sleep(300);
+  const copied = await note(A, '„Unser Hof (Kopie)“ ist geladen.');
+  await rows(A);
+  const two = await shelf(A);
+  const copy = two.find((w) => w.worldId !== first.worldId);
+  t.check('„Als Kopie laden“, auch doppelt gedrückt: Eine Kopie steht zusätzlich in der Liste, mit derselben Figur', copied && two.length === 2 && copy?.name === 'Unser Hof (Kopie)' && copy.rev === first.rev && copy.actorId === first.actorId
+    && j(two.find((w) => w.worldId === first.worldId)) === j(later), j(two));
+
+  await askedPanel();
+  const kept = await A.page.evaluate(([r, m]) => { document.querySelector(r).click(); document.querySelector(m).click(); return !!document.querySelector(r); }, [panelBtn('replace'), panelBtn('menu')]);
+  const replaced = await note(A, '„Unser Hof“ ist geladen.');
+  await rows(A);
+  const now = (await shelf(A)).find((w) => w.worldId === first.worldId);
+  t.check('„Ersetzen“: Der Stand der Datei gilt, die Figur bleibt. „Abbrechen“ nimmt danach nichts mehr an', kept && replaced && now.rev === first.rev && now.actorId === first.actorId, j(now));
+
+  const extra = await veraltet(A, t, dir, first.worldId, askedPanel);
+
+  // Gelöscht und aus der Datei zurückgeholt: B lädt ein, A bekommt die freie Figur
+  const drop = async (p) => {
+    await p.page.click(`${WIN} [data-world="${first.worldId}"] [data-act="remove-world"]`);
+    await p.page.click(`${WIN} [data-act="remove-yes"]`);
+    await p.page.waitForSelector(`${WIN} [data-world="${first.worldId}"]`, { state: 'detached', timeout: 8000 });
+    await loadFile(p, text);
+    await p.page.waitForSelector(`${WIN} [data-world="${first.worldId}"]`, { timeout: 8000 });
+  };
+  await drop(A);
+  t.check('gelöscht und neu geladen gehört die Welt noch keiner Figur, gefragt wird beim Laden nichts', (await stateOf(A)) === 'menu' && !(await A.page.$(panelBtn('replace'))) && (await shelf(A)).find((w) => w.worldId === first.worldId)?.actorId === null);
+  const m1 = await meet(B, A, first.worldId);
+  t.check('B lädt ein: A spielt auf Platz 1, B auf Platz 2', m1.ok && !m1.asked && (await slotOf(A)) === 1 && (await slotOf(B)) === 2, `A ${await slotOf(A)}, B ${await slotOf(B)}`);
+  await bothToMenu(B, A);
+
+  // B lädt selbst aus der Datei und eröffnet: Ohne die Frage wären die Figuren jetzt vertauscht
+  await drop(B);
+  await B.page.click(`${WIN} [data-world="${first.worldId}"] [data-act="open-world"]`);
+  await B.page.waitForSelector(panelBtn('figure-2'), { timeout: 8000 }).catch(() => {});
+  const who = await panelText(B);
+  t.check('eröffnet B die Welt aus der Datei, fragt das Spiel nach der Figur', who?.title === 'Welche Figur spielst du in „Unser Hof“?' && j(who.acts) === j(['figure-1:Figur 1', 'figure-2:Figur 2', 'menu:Zurück']), j(who));
+  const colors = await B.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-panel button i`)].map((i) => getComputedStyle(i).backgroundColor), WIN);
+  t.check('… mit der Farbe des Oberteils', colors.length === 2 && colors[0] !== colors[1], j(colors));
+  await shot(B, dir, '10-welche-figur');
+  await B.page.click(panelBtn('menu'));
+  await rows(B);
+  const m2 = await meet(B, A, first.worldId, 2);
+  t.check('„Zurück“ lässt alles offen, danach wählt B die eigene Figur: A bleibt auf Platz 1, B auf Platz 2', m2.ok && m2.asked && (await slotOf(A)) === 1 && (await slotOf(B)) === 2, `A ${await slotOf(A)}, B ${await slotOf(B)}`);
+  const logs = [...extra, ...[A, B].flatMap((p) => p.logs)];
+  for (const p of [A, B]) await p.close();
+  return logs;
+}
+
+/** Liest die Wahl zwischen zwei Ständen. → [{ side, lines, more }, …] */
+export const choiceCards = (p) => p.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-choice-card`)].map((c) => ({ side: c.dataset.side, lines: [...c.querySelectorAll('.glim-choice-detail p')].map((x) => x.textContent), more: c.dataset.more === '1' })), WIN);
+
+export async function wahl(browser, t, dir) {
+  const { A, B, ok } = await pair(browser, 'Unser Hof');
+  t.check('zwei Geräte spielen eine neue Welt', ok);
+  await bothToMenu(A, B);
+  const [{ worldId }] = await shelf(A);
+  // Beide spielen getrennt weiter, je mit einem Hilfsgerät: A drei Schritte, B einen
+  const logs = [];
+  const alone = async (p, steps) => {
+    const H = await openContext(browser, { tag: 'S9: ' });
+    await desktop(H.page);
+    await storeInstall(H.page);
+    const m = await meet(p, H, worldId);
+    for (let i = 0; i < steps; i += 1) await act(p);
+    await bothToMenu(p, H);
+    logs.push(...H.logs);
+    await H.close();
+    return m.ok;
+  };
+  const both = [await alone(A, 3), await alone(B, 1)];
+  const saved = (p) => ses(p, (s) => s.library().then((l) => l.list()).then((l) => l.map(({ rev, savedAt }) => ({ rev, savedAt }))[0]));
+  const [a, b] = [await saved(A), await saved(B)];
+  t.check('beide spielen getrennt weiter', both.every(Boolean) && a.rev > b.rev, `A ${a.rev}, B ${b.rev}`);
+  await A.page.click(`${WIN} [data-world="${worldId}"] [data-act="open-world"]`);
+  await B.page.click(`${WIN} [data-way="join"]`);
+  await B.page.fill(area('invite'), await code(A, 'invite'));
+  await B.page.click(btn('join'));
+  await A.page.fill(area('answer'), await code(B, 'answer'));
+  await A.page.click(btn('connect'));
+  await Promise.all([A, B].map((p) => p.page.waitForSelector(`${WIN} [data-view="choice"]`, { timeout: 20000 }).catch(() => {})));
+  const [ca, cb] = [await choiceCards(A), await choiceCards(B)];
+  t.check('nach getrenntem Weiterspielen zeigen beide Geräte auf beiden Karten dieselben Angaben', ca.length === 2 && j(ca) === j(cb), j(ca));
+  const stampOf = (ms) => new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+  t.check('jede Karte nennt Welt, Spieltag und die Zeit des letzten Sicherns, keine Revision', [[ca[0], a], [ca[1], b]].every(([c, s]) => c?.lines[0] === '„Unser Hof“ · 1. Frühling, Jahr 1' && c.lines.at(-1) === `Gesichert ${stampOf(s.savedAt)}` && !/Revision/.test(j(c))), j(cb));
+  t.check('nur der weiter gespielte Stand trägt „Hier wurde mehr gespielt“', ca[0]?.side === 'host' && ca[0].more && !ca[1].more);
+  await shot(B, dir, '9-wahl-karten');
+  await A.page.click(`${WIN} [data-act="pick-host"]`);
+  await B.page.click(`${WIN} [data-act="pick-host"]`);
+  t.check('nach der Einigung spielen beide weiter', (await Promise.all([stateIs(A, 'playing'), stateIs(B, 'playing')])).every(Boolean));
+  logs.push(...[A, B].flatMap((p) => p.logs));
+  for (const p of [A, B]) await p.close();
+  return logs;
+}
+
+const PARTS = { datei, fluechtig, trennung, platz, fenster, wahl };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await assertServer();
   const run = runDir('1i-speicher');
@@ -240,7 +653,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   await closeAll(browser);
   const failed = t.done(logs.filter((l) => !EXPECTED.some(([re]) => re.test(l))));
-  const fs = await import('node:fs');
   fs.writeFileSync(path.join(run.dir, 'protokoll.txt'), `${new Date().toISOString()} · Node ${process.version}\n\n${t.lines.join('\n')}\n`);
   console.log(`Lauf ${run.id}: ${path.relative(ROOT, run.dir)}`);
   process.exit(failed ? 1 : 0);

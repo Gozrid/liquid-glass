@@ -1,0 +1,80 @@
+     --- computer
+OK   Bestellliste: Wachsendes oben, der Rest abgeblendet und wählbar — {"now":6,"wait":34,"waitAll":34}
+OK   Bestellliste ohne abgeschnittenen Text — []
+OK   beim Öffnen ist „Herstellbar“ aus und das Suchfeld ohne Fokus — {"ready":"false","group":"all","ids":91,"locked":78,"count":13,"focus":"BUTTON"}
+OK   zehn Planken: „Herstellbar“ zeigt nur Passendes, die Zahl stimmt — {"ready":"true","group":"all","ids":["recipe.workbench","recipe.fence","recipe.table","recipe.crate","recipe.trough","recipe.loom","recipe.chest","recipe.shingle","recipe.lattice","recipe.chair","recipe.stool","recipe.settle","recipe.weapon.staff"],"locked":0,"count":13,"focus":"BUTTON"}
+OK   mit einer Gruppe verbunden — {"ready":"true","group":"furniture","ids":["recipe.workbench","recipe.table","recipe.crate","recipe.trough","recipe.loom","recipe.chest","recipe.chair","recipe.stool","recipe.settle"],"locked":0,"count":9,"focus":"BUTTON"}
+OK   „Alle“ nimmt beides zurück
+OK   Ziffern, +, − und E sind im Suchfeld Text, die Tafel bleibt offen — {"value":"plank 1+-e","open":true,"focus":"search","text":"Nichts gefunden."}
+OK   die Suche trifft Ergebnis und Zutat — 33
+OK   Werkbank ohne abgeschnittenen Text — []
+OK   ohne Material steht der Satz da
+OK   die Meldung bei voller Schlange steht sichtbar vor der Tafel — {"text":"Einen Moment, die Verbindung kommt nicht nach.","front":true,"h":18}
+OK   nach der nächsten Betätigung ist sie weg
+OK   Esc schließt
+OK   Inventar: Suchfeld da, ohne Fokus
+OK   „mohre“ findet Möhren — ["Möhrensaat\n6 Stück","Möhre\n4 Stück · Platz 4","Möhrensuppe\n2 Stück"]
+OK   Möhre: Zutat und Verkauf — Zutat für Frühlingssalat, Möhrensuppe und 3 weitere · Verkauf: 20 Münzen
+OK   E und Ziffer schließen und ordnen nichts — mohree3
+OK   Inventar ohne abgeschnittenen Text — []
+OK   Esc schließt aus dem Feld
+     --- tablet
+OK   Bestellliste: Wachsendes oben, der Rest abgeblendet und wählbar — {"now":6,"wait":34,"waitAll":34}
+OK   Bestellliste ohne abgeschnittenen Text — []
+OK   beim Öffnen ist „Herstellbar“ aus und das Suchfeld ohne Fokus — {"ready":"false","group":"all","ids":91,"locked":78,"count":13,"focus":"BUTTON"}
+OK   zehn Planken: „Herstellbar“ zeigt nur Passendes, die Zahl stimmt — {"ready":"true","group":"all","ids":["recipe.workbench","recipe.fence","recipe.table","recipe.crate","recipe.trough","recipe.loom","recipe.chest","recipe.shingle","recipe.lattice","recipe.chair","recipe.stool","recipe.settle","recipe.weapon.staff"],"locked":0,"count":13,"focus":"BUTTON"}
+OK   mit einer Gruppe verbunden — {"ready":"true","group":"furniture","ids":["recipe.workbench","recipe.table","recipe.crate","recipe.trough","recipe.loom","recipe.chest","recipe.chair","recipe.stool","recipe.settle"],"locked":0,"count":9,"focus":"BUTTON"}
+OK   „Alle“ nimmt beides zurück
+OK   Ziffern, +, − und E sind im Suchfeld Text, die Tafel bleibt offen — {"value":"plank 1+-e","open":true,"focus":"search","text":"Nichts gefunden."}
+OK   die Suche trifft Ergebnis und Zutat — 33
+OK   Werkbank ohne abgeschnittenen Text — []
+OK   ohne Material steht der Satz da
+OK   die Meldung bei voller Schlange steht sichtbar vor der Tafel — {"text":"Einen Moment, die Verbindung kommt nicht nach.","front":true,"h":18}
+OK   nach der nächsten Betätigung ist sie weg
+OK   Esc schließt
+OK   Inventar: Suchfeld da, ohne Fokus
+OK   „mohre“ findet Möhren — ["Möhrensaat\n6 Stück","Möhre\n4 Stück · Platz 4","Möhrensuppe\n2 Stück"]
+OK   Möhre: Zutat und Verkauf — Zutat für Frühlingssalat, Möhrensuppe und 3 weitere · Verkauf: 20 Münzen
+OK   E und Ziffer schließen und ordnen nichts — mohree3
+OK   Inventar ohne abgeschnittenen Text — []
+OK   Esc schließt aus dem Feld
+     --- tablet-hoch
+OK   Bestellliste: Wachsendes oben, der Rest abgeblendet und wählbar — {"now":6,"wait":34,"waitAll":34}
+OK   Bestellliste ohne abgeschnittenen Text — []
+OK   beim Öffnen ist „Herstellbar“ aus und das Suchfeld ohne Fokus — {"ready":"false","group":"all","ids":91,"locked":78,"count":13,"focus":"BUTTON"}
+OK   zehn Planken: „Herstellbar“ zeigt nur Passendes, die Zahl stimmt — {"ready":"true","group":"all","ids":["recipe.workbench","recipe.fence","recipe.table","recipe.crate","recipe.trough","recipe.loom","recipe.chest","recipe.shingle","recipe.lattice","recipe.chair","recipe.stool","recipe.settle","recipe.weapon.staff"],"locked":0,"count":13,"focus":"BUTTON"}
+OK   mit einer Gruppe verbunden — {"ready":"true","group":"furniture","ids":["recipe.workbench","recipe.table","recipe.crate","recipe.trough","recipe.loom","recipe.chest","recipe.chair","recipe.stool","recipe.settle"],"locked":0,"count":9,"focus":"BUTTON"}
+OK   „Alle“ nimmt beides zurück
+OK   Ziffern, +, − und E sind im Suchfeld Text, die Tafel bleibt offen — {"value":"plank 1+-e","open":true,"focus":"search","text":"Nichts gefunden."}
+OK   die Suche trifft Ergebnis und Zutat — 33
+OK   Werkbank ohne abgeschnittenen Text — []
+OK   ohne Material steht der Satz da
+OK   die Meldung bei voller Schlange steht sichtbar vor der Tafel — {"text":"Einen Moment, die Verbindung kommt nicht nach.","front":true,"h":18}
+OK   nach der nächsten Betätigung ist sie weg
+OK   Esc schließt
+OK   Inventar: Suchfeld da, ohne Fokus
+OK   „mohre“ findet Möhren — ["Möhrensaat\n6 Stück","Möhre\n4 Stück · Platz 4","Möhrensuppe\n2 Stück"]
+OK   Möhre: Zutat und Verkauf — Zutat für Frühlingssalat, Möhrensuppe und 3 weitere · Verkauf: 20 Münzen
+OK   E und Ziffer schließen und ordnen nichts — mohree3
+OK   Inventar ohne abgeschnittenen Text — []
+OK   Esc schließt aus dem Feld
+     --- handy
+OK   Bestellliste: Wachsendes oben, der Rest abgeblendet und wählbar — {"now":6,"wait":34,"waitAll":34}
+OK   Bestellliste ohne abgeschnittenen Text — []
+OK   beim Öffnen ist „Herstellbar“ aus und das Suchfeld ohne Fokus — {"ready":"false","group":"all","ids":91,"locked":78,"count":13,"focus":"BUTTON"}
+OK   zehn Planken: „Herstellbar“ zeigt nur Passendes, die Zahl stimmt — {"ready":"true","group":"all","ids":["recipe.workbench","recipe.fence","recipe.table","recipe.crate","recipe.trough","recipe.loom","recipe.chest","recipe.shingle","recipe.lattice","recipe.chair","recipe.stool","recipe.settle","recipe.weapon.staff"],"locked":0,"count":13,"focus":"BUTTON"}
+OK   mit einer Gruppe verbunden — {"ready":"true","group":"furniture","ids":["recipe.workbench","recipe.table","recipe.crate","recipe.trough","recipe.loom","recipe.chest","recipe.chair","recipe.stool","recipe.settle"],"locked":0,"count":9,"focus":"BUTTON"}
+OK   „Alle“ nimmt beides zurück
+OK   Ziffern, +, − und E sind im Suchfeld Text, die Tafel bleibt offen — {"value":"plank 1+-e","open":true,"focus":"search","text":"Nichts gefunden."}
+OK   die Suche trifft Ergebnis und Zutat — 33
+OK   Werkbank ohne abgeschnittenen Text — []
+OK   ohne Material steht der Satz da
+OK   die Meldung bei voller Schlange steht sichtbar vor der Tafel — {"text":"Einen Moment, die Verbindung kommt nicht nach.","front":true,"h":18}
+OK   nach der nächsten Betätigung ist sie weg
+OK   Esc schließt
+OK   Inventar: Suchfeld da, ohne Fokus
+OK   „mohre“ findet Möhren — ["Möhrensaat\n6 Stück","Möhre\n4 Stück · Platz 4","Möhrensuppe\n2 Stück"]
+OK   Möhre: Zutat und Verkauf — Zutat für Frühlingssalat, Möhrensuppe und 3 weitere · Verkauf: 20 Münzen
+OK   E und Ziffer schließen und ordnen nichts — mohree3
+OK   Inventar ohne abgeschnittenen Text — []
+OK   Esc schließt aus dem Feld

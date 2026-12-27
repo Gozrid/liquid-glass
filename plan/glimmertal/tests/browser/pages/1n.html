@@ -23,6 +23,7 @@ import { createSync } from '../../../../../assets/js/os/store/apps/glimmer/net/s
 import { mountLobby, mountChoice } from '../../../../../assets/js/os/store/apps/glimmer/ui/lobby.js';
 import { applyDeltas, hashState, worldName } from '../../../../../assets/js/os/store/apps/glimmer/state.js';
 import { createMemoryProfile, createMemoryLibrary } from '../../fixtures/memory-store.mjs';
+import { STORY_CHAPTERS } from '../../../../../assets/js/os/store/apps/glimmer/content/catalog.js';
 import { sampleDeltas } from '../../fixtures/store-contract.mjs';
 
 const root = document.getElementById('root');
@@ -64,7 +65,7 @@ lab.seed = async ({ checkpoint, common = 0, fork = 0, actorId }) => {
 };
 lab.list = () => lib.list();
 
-function wire({ role, store, heartbeat, silence, cutAt }) {
+function wire({ role, store, heartbeat, silence, cutAt, info }) {
   const s = { role, ready: [], pauses: [], choices: [], saved: [], asks: 0, marks: { mount: Date.now() }, store, choice: null };
   s.peer = createPeer({
     iceServers: [],
@@ -95,15 +96,16 @@ function wire({ role, store, heartbeat, silence, cutAt }) {
     },
     onChoice: (c) => {
       s.choices.push(c);
-      const names = { mine: worldName(s.store.peek()), theirs: null };
+      const name = worldName(s.store.peek());
       if (!s.choice) {
         s.lobbyEl().style.display = 'none';           // wie die Sitzung: die Wahl ersetzt die Lobby
-        s.choice = mountChoice(root, { ...c, names, onPick: (pick) => s.sync.choose(pick), onBack: () => { s.back = (s.back || 0) + 1; } });
-      } else s.choice.update({ ...c, names });
+        s.choice = mountChoice(root, { ...c, name, chapters: STORY_CHAPTERS, onPick: (pick) => s.sync.choose(pick), onBack: () => { s.back = (s.back || 0) + 1; } });
+      } else s.choice.update(c);
     },
     onSaveAt: async (head) => { s.marks.saveAt = Date.now(); return s.store.put(await s.store.exportState()); },
     onSaved: async ({ head }) => { await s.store.confirm(head); s.saved.push(head); s.marks.saved = Date.now(); syncLine.textContent = `Auf beiden Geräten gesichert · Revision ${head.rev}`; },
     onSaveAsk: () => { s.asks += 1; lab.save(); },
+    describe: info ? () => info : null,
   });
   s.lobby = mountLobby(root, {
     peer: s.peer, role,
@@ -114,10 +116,10 @@ function wire({ role, store, heartbeat, silence, cutAt }) {
   return s;
 }
 
-lab.start = async ({ role, worldId = null, heartbeat = 0, silence = 0, cutAt = 0 }) => {
+lab.start = async ({ role, worldId = null, heartbeat = 0, silence = 0, cutAt = 0, info = null }) => {
   await lab.stop();
   const store = role === 'host' ? await lib.open(worldId) : lib.guest();
-  cur = wire({ role, store, heartbeat, silence, cutAt });
+  cur = wire({ role, store, heartbeat, silence, cutAt, info });
   syncLine.textContent = 'Abgleich: –';
   return true;
 };
@@ -151,7 +153,7 @@ lab.status = () => {
   const ch = root.querySelector('.glim-lobby[data-view="choice"]');
   return {
     lobby: el?.dataset.state ?? null, error: el?.dataset.error ?? null,
-    choice: ch ? { state: ch.dataset.state, picked: ch.dataset.picked, theirPick: ch.dataset.theirPick, agreed: ch.dataset.agreed === '1', status: ch.querySelector('.glim-lobby-status span')?.textContent, outcome: ch.querySelectorAll('.glim-lobby-intro')[1]?.textContent, cards: [...ch.querySelectorAll('.glim-choice-card')].map((c) => ({ side: c.dataset.side, title: c.querySelector('h3').textContent, detail: c.querySelector('p').textContent, who: c.querySelector('.glim-choice-who').textContent })) } : null,
+    choice: ch ? { state: ch.dataset.state, picked: ch.dataset.picked, theirPick: ch.dataset.theirPick, agreed: ch.dataset.agreed === '1', status: ch.querySelector('.glim-lobby-status span')?.textContent, outcome: ch.querySelectorAll('.glim-lobby-intro')[1]?.textContent, cards: [...ch.querySelectorAll('.glim-choice-card')].map((c) => ({ side: c.dataset.side, title: c.querySelector('h3').textContent, detail: [...c.querySelectorAll('.glim-choice-detail p')].map((x) => x.textContent), more: !c.querySelector('.glim-choice-more').hidden, who: c.querySelector('.glim-choice-who').textContent })) } : null,
     peer: cur?.peer.state, sync: cur?.sync.status, ready: cur?.ready, pauses: cur?.pauses, choices: cur?.choices.length, saved: cur?.saved, asks: cur?.asks,
     marks: cur?.marks, cut: cur?.cut ?? null, head: cur?.store.head() ?? null, confirmed: cur?.store.confirmed?.() ?? null,
   };

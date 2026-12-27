@@ -62,6 +62,7 @@ test('Herkunft: nur relative Importe ausgelieferter Module, nichts aus plan/, ke
     path.join(root, 'ui/item-icons.js'),                 // seit 2U-N: gemeinsame Gegenstandssymbole (11.14)
     path.join(root, 'ui/pixels.js'),                     // Pixelzeichen der Touch-Steuerung und des Baumeisters
     path.join(root, 'ui/patch.js'),                      // seit Korrektur B2: Tafeln und Leiste zeichnen neu, ohne neu zu bauen
+    path.join(root, 'ui/item-info.js'),                  // seit Korrektur H3: ein Satz je Ding, Jahreszeiten und Suche (rein)
     path.join(root, 'ui/compass.js'),                    // seit Korrekturen G13, B13: Himmelsrichtungen für Kompass und Karte
     ...UI.map((f) => path.join(root, f)),
   ].map((p) => path.resolve(p));
@@ -99,7 +100,7 @@ test('Meldungen: neue Ablehnungsgründe und Sicherungsstände', () => {
   }
   assert.equal(hud.reasonText('out_of_reach'), 'Zu weit weg.', 'bisherige Meldungen bleiben');
   assert.equal(hud.reasonText('etwas_neues'), 'etwas_neues');
-  assert.deepEqual(Object.keys(hud.SAVE_TEXT), ['saving', 'local', 'both', 'error']);
+  assert.deepEqual(Object.keys(hud.SAVE_TEXT), ['saving', 'local', 'both', 'error', 'none']);
 });
 
 test('Leiste: fullBar übernimmt nur gültige Leisten, sonst Tabellenfolge', () => {
