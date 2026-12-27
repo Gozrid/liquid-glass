@@ -1,0 +1,39 @@
+Arbeitskopie ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k08, Adresse http://127.0.0.1:8108
+OK   drei Wege, keine Liste
+OK   jeder Weg meldet sich einmal
+OK   ohne Weltliste: „Hofprobe“ steht nach „Welt öffnen“ — [["open",false,"Welt öffnen","Du lädst ein, die andere tritt bei"],["probe",false,"Hofprobe","Kurzer Abend zu zweit, neue Welt"],["join",false,"Beitreten","Mit einem Einladungscode"],["build",false,"Baumeister","Orte allein bearbeiten und ablaufen"]]
+OK   mit Weltliste: „Hofprobe“ steht nach „Neue Welt“ und sagt, dass eine neue Welt entsteht — [["open",false,"Neue Welt","Du lädst ein, die andere tritt bei"],["probe",false,"Hofprobe","Kurzer Abend zu zweit, neue Welt"],["join",false,"Beitreten","Mit einem Einladungscode"],["build",false,"Baumeister","Orte allein bearbeiten und ablaufen"]]
+OK   jeder Klick meldet sich einmal
+OK   der Knopf fasst seinen Erklärsatz, auch auf schmaler Fläche — {"wide":{"w":327,"h":55,"over":false},"slim":{"w":354,"h":55,"over":false}}
+OK   lädt: Hinweis statt Liste
+OK   leer: Hinweis auf neue Welt und Beitritt
+OK   zwei Welten in der gegebenen Reihenfolge mit Name und Sicherungsstand — [{"id":"w-eins","name":"Unser Hof","sub":"Gesichert 02.12.2026, 14:30 · auf beiden Geräten gesichert","shared":true},{"id":"w-zwei","name":"Testwelt mit einem ziemlich langen Namen, der gekürzt wird","sub":"Gesichert 01.12.2026, 10:05 · nur auf diesem Gerät","shared":false}]
+OK   der Weg heißt jetzt „Neue Welt“
+OK   Öffnen und Datei melden die Welt
+OK   Rückfrage nennt die Welt, noch nichts gemeldet
+OK   nie geteilt: Die Frage nennt die einzige Kopie und bietet vor „Löschen“ die Datei an — {"text":"Das ist die einzige Kopie. Danach ist die Welt für immer weg.","acts":["remove-first-export:Erst als Datei sichern","remove-yes:Löschen","remove-no:Behalten"]}
+OK   „Erst als Datei sichern“ sichert, die Welt ist noch da und die Frage bleibt offen
+OK   auf beiden Geräten: Die Frage sagt es, ohne Knopf für die Datei — {"text":"Die Welt verschwindet nur von diesem Gerät. Beim letzten Sichern lag sie auch auf dem anderen.","acts":["remove-yes:Löschen","remove-no:Behalten"]}
+OK   geteilt und danach hier weitergespielt: Die Frage nennt den älteren Stand und bietet die Datei an — {"text":"Auf dem anderen Gerät liegt nur ein älterer Stand. Was danach kam, gibt es nur hier.","acts":["remove-first-export:Erst als Datei sichern","remove-yes:Löschen","remove-no:Behalten"]}
+OK   „Behalten“ stellt die Zeile wieder her
+OK   „Löschen“ meldet die Welt einmal
+OK   nach dem Löschen steht eine Welt in der Liste
+OK   die Frage liest erst frisch und nennt dann den neuen Stand samt Datei — {"text":"Auf dem anderen Gerät liegt nur ein älterer Stand. Was danach kam, gibt es nur hier.","acts":["remove-first-export:Erst als Datei sichern","remove-yes:Löschen","remove-no:Behalten"]}
+OK   „Löschen“ meldet den Stand, den die Frage gezeigt hat
+OK   erneut gestellt nimmt sie den zweiten Klick eines Doppelklicks nicht an, danach schon
+OK   ist die Welt inzwischen weg, kommt keine Frage
+OK   Formular ist anfangs zu
+OK   Formular mit Vorgabename im Fokus, der Weg weicht — {"value":"Unser Hof","focus":"world-name","def":"Unser Hof"}
+OK   Eingabe legt mit dem Vorgabenamen an
+OK   Name ohne Leerraum am Rand
+OK   leerer Name fällt auf die Vorgabe zurück
+OK   Länge begrenzt, Abbrechen schließt ohne Meldung
+OK   Datei wird gelesen und mit Namen gemeldet — [["import","{\"type\":\"glimmertal.world\",\"format\":1,\"world\":{}}","beispiel.glimmertal.world",1798235137972]]
+OK   Meldung erscheint als Fehler
+OK   leere Meldung blendet aus
+OK   alle sichtbaren Knöpfe sind mindestens 40 Pixel hoch und 44 breit — [["open-world",70,44],["export-world",60,44],["remove-world",79,44],["open",327,55],["join",327,55],["build",327,55],["import-world",152,44]]
+OK   lange Namen sprengen die Zeile nicht
+OK   auf schmaler Fläche ohne waagerechtes Rollen
+OK   dispose räumt alles ab, auch doppelt
+Konsole: nichts Unerwartetes
+== 36 bestanden, 0 fehlgeschlagen
