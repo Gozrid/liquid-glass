@@ -7,7 +7,6 @@
 // vorrang: Schaf und Fuchs vor dem Beet, Saat sät, Kanne gießt, sonst wird gestreichelt
 // mittag: am Festtag um 12 Uhr hinlegen, Meldung und Karte in vier Formaten, 6 Uhr mit voller Kraft · tisch: beide satt am selben Tisch
 // karten: Kapitelende und Morgen fallen zusammen, erst die eine Karte, dann die andere
-// Je Aufruf höchstens vier Teile: Danach nimmt der Browser keine weitere Verbindung an.
 import fs from 'node:fs';
 import path from 'node:path';
 import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
