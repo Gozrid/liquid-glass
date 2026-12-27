@@ -186,6 +186,7 @@ await part('b4', { hints: true }, async (A, B) => {
 });
 await part('b4', { world: null, a: { width: 390, height: 844, hasTouch: true }, b: { width: 844, height: 390 } }, async (A, B) => {
   for (const [p, name] of [[A, 'hoch'], [B, 'quer']]) {
+    if (name === 'quer') await clickOn(p, '.glim-turn [data-act="sideways"]');      // „Bitte hochkant“ (B15): trotzdem weiter
     await clickOn(p, '.glim-start [data-act="controls"]');
     t.check(`B4 · Handy ${name}: „Steuerung“ steht im Startmenü`, await shown(p, '[data-view="controls"]'));
     await shot(p, `b4-seite-${name}`);
