@@ -589,8 +589,16 @@ async function scene7f(A, B) {
 // =====================================================================================================================
 const AV = `${WIN} [data-view="avatar"]`;
 const panelBtn = (act) => `${WIN} .glim-panel [data-act="${act}"]`;
+/**
+ * Zeigerfreigabe und Taste zählen im Spiel 400 ms lang als eine Betätigung (ui/input.js · menuAt). Öffnen, „Figur gestalten“ und „Speichern“
+ * schafft die Prüfung schneller, dann ginge ihr nächstes Esc darin unter. Eine Spielerin kommt nie in diese Zeit.
+ */
+const ESC_GAP = 450;
+const escAt = new Map();
 async function gameMenu(p, act) {
+  await sleep(Math.max(0, (escAt.get(p) ?? 0) + ESC_GAP - Date.now()));
   await p.page.keyboard.press('Escape');
+  escAt.set(p, Date.now());
   await p.page.waitForSelector(panelBtn(act), { timeout: 5000 });
   await p.page.click(panelBtn(act));
 }

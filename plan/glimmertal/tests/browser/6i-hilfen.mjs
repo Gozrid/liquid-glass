@@ -111,8 +111,10 @@ export async function stride(p, goal, { near = 0, log = null, again = 4 } = {}) 
     if (moved.moved && again) return stride(p, goal, { near, log, again: again - 1 });        // von der neuen Stelle aus neu suchen
     if (!moved.ok) throw new Error(`Weg nach ${goal} endet bei ${moved.pos} (Wegpunkt ${point.pos})`);
   }
-  const pos = await dbg(p, (d) => d.me().pos);
   const end = way.points.at(-1)?.pos ?? goal;
+  // Über eine Mauer oder Kante hinab ist sie am Ziel noch in der Luft: erst landen lassen
+  await until(p, (d, y) => Math.abs(d.me().pos[1] - y) <= 0.05, end[1], 2000);
+  const pos = await dbg(p, (d) => d.me().pos);
   if (Math.abs(pos[1] - end[1]) > 0.6) throw new Error(`Weg nach ${goal}: Füße bei ${pos}, Zielhöhe ${end[1]}`);
   const out = { role: guest ? 'guest' : 'host', goal, pos, points: way.points.length, ms: Date.now() - t0 };
   log?.push(out);
@@ -146,7 +148,7 @@ export async function approach(p, cell, { log = null } = {}) {
     || (Math.hypot(cell[0] + u[0] + 0.5 - me[0], cell[2] + u[1] + 0.5 - me[2]) - Math.hypot(cell[0] + v[0] + 0.5 - me[0], cell[2] + v[1] + 0.5 - me[2])));
   const tried = [];
   for (const [dx, dz] of spots) {
-    const way = await stride(p, [cell[0] + dx + 0.5, cell[1], cell[2] + dz + 0.5], { near: 0.5, log }).catch(() => null);
+    const way = await stride(p, [cell[0] + dx + 0.5, cell[1], cell[2] + dz + 0.5], { near: 0.5, log }).catch((err) => { tried.push([dx, dz, err.message]); return null; });
     if (!way) continue;
     const side = [cell[0] + 0.5 + Math.sign(dx) * 0.45, cell[1] + 0.5, cell[2] + 0.5 + Math.sign(dz) * 0.45];
     for (const point of [[cell[0] + 0.5, cell[1] + 0.95, cell[2] + 0.5], side]) {
