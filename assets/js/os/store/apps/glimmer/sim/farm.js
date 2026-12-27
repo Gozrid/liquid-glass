@@ -66,7 +66,9 @@
 //   · petAt({ eye, dir, limit, pets }) · farmUseOf({ target, pet, held, records, actorId, tick }) (Kopfkommentare unten).
 //
 // Ankündigungen (Korrekturen H19, technik.md 11.8, rein, stehen am Ende der Datei)
-//   dayNotes(day, records) → [Satz…]           höchstens NOTES_MAX Einträge für die Morgenkarte
+//   dayNotes(day, records, { actorId, berries }) → [Satz…]     höchstens NOTES_MAX Einträge für die Morgenkarte. berries: Dieses Gerät
+//                                              hat noch nicht erfahren, dass reife Glimmerpflanzen Besuch anlocken (H16)
+//   seeksPet(records, actorId) → Boolean       Finale vorbei, die Figur hat noch kein eigenes Glimmerwesen
 //   eveningNote({ day, minute }, records) → { id, text } oder null     was am Abend und in der Nacht gerade zu sagen ist
 //
 // farmSystem = { id: 'farm', run(ctx) → { records } oder null }   (11.2, 11.3)
@@ -86,7 +88,7 @@ import { SEASON_TEXT } from '../content/blocks.js';
 import {
   cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
   FEED, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVE_RADIUS, MOOD_MAX, MOOD_START,
-  sowSeasons, finaleDone, FERTILIZER, GLIMMER_FRUIT, petById, petOfCrop, petPose, wildPose, petGift, PET_MOOD_START, PET_MOOD_MIN,
+  sowSeasons, finaleDone, FERTILIZER, GLIMMER_FRUIT, PETS_AT_NIGHT, petById, petOfCrop, petPose, wildPose, petGift, PET_MOOD_START, PET_MOOD_MIN,
 } from '../content/farm.js';
 
 const GRASS = 'block.grass', DIRT = 'block.dirt', SOIL = 'block.soil', SOWN = 'block.soil_sown';
@@ -518,15 +520,22 @@ export function petAt({ eye, dir, limit, pets = [] } = {}) {
 
 const nameOf = (id) => itemDef(id)?.name ?? '';
 
+const TAKE_FRUIT = 'Nimm eine Glimmerbeere in die Hand.';
+/** Sucht die Figur noch ihr Glimmerwesen? Erst nach dem Finale, höchstens eines je Figur. */
+export const seeksPet = (records, actorId) => !!actorId && finaleDone(records) && !records.pet?.[actorId];
+
 /**
  * Was „Benutzen“ an Glimmerwesen und mit Dünger tut, bevor hof.js · useOf greift. → Use ({ kind, payload, verb, what? }),
  * { none: true } (heute schon gestreichelt) oder null (useOf entscheidet). pet = Ergebnis von petAt, held = Kennung in der Hand,
  * tick = Uhr. Reihenfolge: eigenes Wesen (Mitbringsel, Streicheln), fremdes Wesen (Streicheln), wildes Wesen (Glimmerbeere
  * anbieten), Feld mit Dünger in der Hand (Düngen), Feld mit reifer Glimmerpflanze und Glimmerbeere in der Hand (Anbieten).
+ * Wer nach dem Finale noch kein Wesen hat, erfährt hier davon (H16): Mit der Beere in der Hand bleibt die Pflanze am Tag stehen
+ * ({ none, hint }), sonst trägt das Ernten eine zweite Zeile note. Ob vor der Pflanze etwas anderes dran ist, weiß hof.js · handUse.
  */
 export function farmUseOf({ target = null, pet = null, held = null, records = {}, actorId = null, tick = 0 } = {}) {
   const day = timeOf(Number.isFinite(tick) && tick >= 0 ? tick : 0, dayLengthOf(records)).day;
-  const adopt = (pos, kind) => (finaleDone(records) && isNight(tick, dayLengthOf(records)) && !records.pet?.[actorId] && held === GLIMMER_FRUIT && kind
+  const seeking = seeksPet(records, actorId);
+  const adopt = (pos, kind) => (seeking && isNight(tick, dayLengthOf(records)) && held === GLIMMER_FRUIT && kind
     ? { kind: 'pet.adopt', payload: { pos: [...pos] }, verb: 'Anbieten', what: `${nameOf(GLIMMER_FRUIT)} für ${kind.name}` } : null);
   if (pet && !pet.wild) {
     const own = records.pet?.[pet.owner];
@@ -544,10 +553,15 @@ export function farmUseOf({ target = null, pet = null, held = null, records = {}
     if (held === FERTILIZER && fertilizable(field?.crop)) {
       return { kind: 'farm.fertilize', payload: { pos: [...target.hit] }, verb: 'Düngen', what: cropById(field.crop.id).name };
     }
-    const use = adopt(target.hit, wildKindAt(field, SOWN));
+    const kind = wildKindAt(field, SOWN), use = adopt(target.hit, kind);
     if (use) return use;
+    if (kind && seeking) {
+      const night = isNight(tick, dayLengthOf(records));
+      if (!night && held === GLIMMER_FRUIT) return { none: true, hint: PETS_AT_NIGHT };
+      return { kind: 'farm.harvest', payload: { pos: [...target.hit] }, verb: 'Ernten', what: nameOf(cropById(field.crop.id).produce), note: night ? TAKE_FRUIT : 'ab 21 Uhr kommt Besuch' };
+    }
   }
-  return null;
+  return pet?.wild && seeking && isNight(tick, dayLengthOf(records)) ? { none: true, hint: TAKE_FRUIT } : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -758,9 +772,18 @@ function seasonNote(day, records) {
   return `Morgen beginnt der ${name}.${n ? ` Erntet heute, was reif ist: ${n === 1 ? 'Eine Pflanze verdorrt' : `${n} Pflanzen verdorren`} über Nacht.` : ''}`;
 }
 
+/** Reife Glimmerpflanzen, solange die Figur noch ihr Wesen sucht (H16). Alle drei Arten locken eines an. */
+export function berryNote(records, actorId) {
+  const ripe = seeksPet(records, actorId) ? Object.values(records.field ?? {}).filter((f) => wildKindAt(f, SOWN)) : [];
+  if (!ripe.length) return '';
+  const what = ripe.some((f) => cropById(f.crop.id).produce === GLIMMER_FRUIT) ? 'Glimmerbeeren' : 'Glimmerpflanzen';
+  return `Eure ${what} sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.`;
+}
+
 /** Sätze für die Morgenkarte des Tags. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
-export function dayNotes(day, records = {}) {
+export function dayNotes(day, records = {}, { actorId = null, berries = false } = {}) {
   const fest = [], dorf = [], hof = [], fund = [];
+  if (berries) hof.push(berryNote(records, actorId));
   return [...fest, seasonNote(day, records), ...dorf, ...hof, ...fund].filter(Boolean).slice(0, NOTES_MAX);
 }
 

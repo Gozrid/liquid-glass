@@ -229,6 +229,8 @@ export const FARM_ITEMS = freeze([
 // ---------------------------------------------------------------------------
 export const FERTILIZER = 'item.fertilizer';
 export const GLIMMER_FRUIT = 'item.crop.glimmerberry';
+/** Dieselbe Antwort, ob die Regel pet.adopt am Tag ablehnt (ui/hud.js) oder der Hinweis es schon vorher sagt (sim/farm.js · farmUseOf). */
+export const PETS_AT_NIGHT = 'Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.';
 
 /** Das Finale ist beendet, sobald story.finale.done den Abspann enthält (technik.md 15.2). */
 export const finaleDone = (records) => Array.isArray(records?.story?.finale?.done) && records.story.finale.done.includes('abspann');

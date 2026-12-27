@@ -44,7 +44,7 @@
 //   setCoins(n)                 gemeinsames Geld bei der Uhr · [data-glim-coins] data-value
 //   setDate({ season, dayOfSeason, year, weather })   „3. Frühling, Jahr 1“ und Wetter mit Zeichen und Namen neben der Uhr
 //                               · [data-glim-date] data-season, data-day, data-year, data-weather. Die Uhr zeigt dann kein „Tag n“.
-//   setHint({ text, control: 'use' | 'break' | 'place' })   kurzer Satz am Fadenkreuz: was die Taste jetzt tut, am Computer mit
+//   setHint({ text, control: 'use' | 'break' | 'place', note? })   kurzer Satz am Fadenkreuz: was die Taste jetzt tut, am Computer mit
 //                               Taste („Q Gießen“), bei Touch mit dem Namen der Fläche („Benutzen · Gießen“). Ersetzt die Zielanzeige,
 //                               solange er gesetzt ist · [data-glim-hint] data-control, data-text
 //   showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note?, notes? })   Morgenkarte: Tag und Datum, Wetter, was
@@ -133,6 +133,7 @@ import { style } from '../../../../kit.js';
 import { controlPath } from './pixels.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
+import { PETS_AT_NIGHT } from '../content/farm.js';
 import { SEASON_NAME, searchHit } from './item-info.js';
 import { BLOCKS, groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS, faceName } from './input.js';
@@ -187,7 +188,7 @@ export const REASONS = {
   chest_not_empty: 'Leert zuerst die Gemeinschaftstruhe.',
   chest_full: 'Dort passen keine weiteren Stück dieser Ware hinein.',
   cache_open: 'Diese Schatzkiste ist schon offen.',   // 16.1 · Wildnis (sim/wild.js)
-  not_now: 'Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.',   // 7A · 7F (pet.adopt)
+  not_now: PETS_AT_NIGHT,   // 7A · 7F (pet.adopt)
   partner_away: 'Die andere ist noch zu weit weg.',    // Korrekturen B1 (sim/story.js)
 };
 /** Eigene Sätze je Aktion (15.3): gleiche Kennung, andere Bedeutung als bei Bauvorschlägen oder der Hofprobe. */
@@ -973,6 +974,8 @@ style('glimmer-hud', `
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .24), 0 3px 12px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); font-size: 13px; }
 .glim-hud-hint[hidden] { display: none; }
 .glim-hud-hint b { font-weight: 650; overflow-wrap: anywhere; }
+.glim-hud-hint small { display: block; font-size: 12px; color: #ffe2a6; }
+.glim-hud-hint small[hidden] { display: none; }
 .glim-hud-hint kbd { flex: none; min-width: 22px; padding: 0 6px; border-radius: 6px; box-sizing: border-box; text-align: center; font: 700 12px/21px system-ui, sans-serif;
   color: #1b2a36; background: #f6f1e4; box-shadow: 0 1.5px 0 rgba(0, 0, 0, .55); text-shadow: none; white-space: nowrap; }
 .glim-hud-hint-ctl { flex: none; display: none; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 9px; font-size: 12px; font-weight: 650;
@@ -1268,7 +1271,8 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const hintKbd = h('kbd');
   const hintCtl = h('span.glim-hud-hint-ctl', h('i', { 'aria-hidden': 'true' }), h('span'));
   const hintText = h('b');
-  const hint = h('div.glim-hud-hint', { hidden: true, role: 'status', dataset: { glimHint: '', control: '', text: '' } }, hintKbd, hintCtl, hintText);
+  const hintNote = h('small');
+  const hint = h('div.glim-hud-hint', { hidden: true, role: 'status', dataset: { glimHint: '', control: '', text: '' } }, hintKbd, hintCtl, h('span', hintText, hintNote));
   const rest = h('div.glim-rest', { hidden: true, dataset: { glimRest: '', self: 'false', other: 'false' } });
   const fallen = h('div.glim-rest.glim-down', { hidden: true, dataset: { glimDown: '', self: 'true', left: '', wake: 'false' } });   // 7K
   let step = null;             // { el, live, view, timer, fresh }
@@ -1635,18 +1639,22 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (gone) return;
       const text = typeof x?.text === 'string' ? x.text.trim() : '';
       const control = Object.hasOwn(HINT_NAME, x?.control) ? x.control : '';
-      const next = text ? { text, control } : null;
-      if ((next?.text ?? null) === (hintNow?.text ?? null) && (next?.control ?? null) === (hintNow?.control ?? null)) return;
+      const note = text && typeof x.note === 'string' ? x.note : '';
+      const next = text ? { text, control, note } : null;
+      if ((next?.text ?? null) === (hintNow?.text ?? null) && (next?.note ?? null) === (hintNow?.note ?? null) && (next?.control ?? null) === (hintNow?.control ?? null)) return;
       hintNow = next;
       hint.hidden = !next;
-      Object.assign(hint.dataset, { control: next?.control || '', text: next?.text || '' });
+      Object.assign(hint.dataset, { control: next?.control || '', text: next?.text || '', note });
       if (next) {
         hintKbd.textContent = hintKey(control);
         hintKbd.hidden = !control;
         hintCtl.hidden = !control;
         hintCtl.lastChild.textContent = control ? HINT_NAME[control] : '';
         hintText.textContent = text;
-        hint.setAttribute('aria-label', control ? `${HINT_NAME[control]} (${hintKey(control)}): ${text}` : text);
+        hintNote.textContent = note;
+        hintNote.hidden = !note;
+        const all = note ? `${text}, ${note}` : text;
+        hint.setAttribute('aria-label', control ? `${HINT_NAME[control]} (${hintKey(control)}): ${all}` : all);
       }
       drawTarget();
     },

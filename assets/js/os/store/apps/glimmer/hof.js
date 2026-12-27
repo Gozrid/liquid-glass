@@ -26,6 +26,8 @@
 //       Trog. stalls = freie Plätze an allen Trögen (freeStalls), 0: alle sind voll.
 //       verb und what sind die Worte für den Hinweis am Fadenkreuz („Gießen“, „Säen · Möhrensaat“).
 //       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
+//   handUse({ …, pet, tick }) → Use oder null                 useOf samt Glimmerwesen, Dünger und Glimmerpflanzen (sim/farm.js · farmUseOf)
+//       Use trägt dort wahlfrei note: zweite Zeile unter dem Hinweis.
 //   clearOf(target, records) → { kind: 'farm.clear', payload, verb } oder null     „Abbauen“ auf leerem Ackerboden
 //   canLevel(inventory, records, actorId) → { water, power } der besten Kanne oder null (Balken in der Leiste)
 //   hintOf(use) → String                                     Text für hud.setHint
@@ -44,7 +46,7 @@ import { itemDef } from './content/items.js';
 import { CHEST_BLOCK, isClock } from './content/blocks.js';
 import { stationOf, toolOf } from './content/recipes.js';
 import { calendarOf } from './sim/clock.js';
-import { lightSeedNear } from './sim/farm.js';
+import { farmUseOf, lightSeedNear } from './sim/farm.js';
 
 export const ANIMAL_RADIUS = 0.7;
 export const ANIMAL_LIFT = 0.45;
@@ -167,6 +169,19 @@ export function clearOf(target, records = {}) {
   if (!target || target.blockId !== 'block.soil') return null;
   if (records.field?.[key(target.hit)]?.crop) return null;
   return { kind: 'farm.clear', payload: { pos: [...target.hit] }, verb: 'Einebnen' };
+}
+
+/**
+ * Was „Benutzen“ am Hof tut, Glimmerwesen eingeschlossen: erst farmUseOf (sim/farm.js), dann useOf. view wie für useOf, dazu
+ * pet = Wesen im Blick (petAt) und tick = Uhr.
+ */
+export function handUse(view) {
+  const farm = farmUseOf(view);
+  if (!farm) return useOf(view);
+  if (view.pet || (farm.kind !== 'farm.harvest' && !farm.hint)) return farm;
+  // Was farmUseOf zur reifen Glimmerpflanze sagt, gilt nur, wenn sonst geerntet würde: Tier und Wasser davor gehen wie überall vor
+  const use = useOf(view);
+  return use?.kind === 'farm.harvest' ? farm : use;
 }
 
 export const hintOf = (use) => (use?.hint ? use.hint : use && use.verb ? (use.what ? `${use.verb} · ${use.what}` : use.verb) : '');

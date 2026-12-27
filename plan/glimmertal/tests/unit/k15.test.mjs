@@ -1,6 +1,7 @@
 // k15.test.mjs — Glimmertal, Korrekturen H19, H16, H18 und H20: Ankündigungen, Glimmerwesen, Trog, Vorrang des Beets.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import { mod } from '../lib.mjs';
 
 const F = await import(mod('glimmer/sim/farm.js'));
@@ -61,4 +62,63 @@ test('H19 · am Abend vor dem Wechsel nur bei reifen Pflanzen, um Mitternacht un
   assert.deepEqual([at(14, 17, 59, ripe), at(14, 18, 0, ripe), at(14, 23, 59, ripe)], [null, 'ernte', 'ernte']);
   assert.deepEqual([at(13, 20, 0, ripe), at(14, 20, 0, { field: field('carrot') }), at(14, 20, 0, { field: field('marigold', { ripe: true }) })], [null, null, null]);
   for (const day of [3, 14]) assert.deepEqual([at(day, 23, 59), at(day, 24, 0), at(day, 25, 29), at(day, 25, 30), at(day, 25, 59)], [null, 'muede', 'muede', 'gleich', 'gleich']);
+});
+
+// ---------- H16 ----------
+const H = await import(mod('glimmer/hof.js'));
+const { itemInfo, infoLine } = await import(mod('glimmer/ui/item-info.js'));
+// Oberfläche ohne DOM laden, nur ihre reinen Hilfen (wie k11.test.mjs)
+const source = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
+const stubs = {
+  '/assets/js/core/util.js': source("export const h = () => { throw new Error('kein DOM'); }; export const coarse = { matches: false, addEventListener() {} }; export const reducedMotion = coarse;"),
+  '/assets/js/os/kit.js': source('export const style = () => {};'),
+};
+const hook = registerHooks({ resolve(specifier, context, next) {
+  const result = next(specifier, context);
+  for (const [file, url] of Object.entries(stubs)) if (result.url.endsWith(file)) return { url, format: 'module', shortCircuit: true };
+  return result;
+} });
+const HUD = await import(mod('glimmer/ui/hud.js'));
+hook.deregister();
+const DONE = { finale: { done: ['abspann'] } }, FRUIT = 'item.crop.glimmerberry', SEED = 'item.seed.glimmerberry';
+const POS = [3, 19, 4], PLANT = { hit: POS, blockId: 'block.soil_sown' };
+const ripeField = (id = 'crop.glimmerberry') => ({ [POS.join()]: { pos: POS, crop: { id, days: 6, ripe: true } } });
+const DAY = tickAt(20, 10), NIGHT = tickAt(20, 22);
+
+test('H16 · an der reifen Glimmerpflanze: Tag und Nacht, mit und ohne Beere, mit und ohne eigenes Wesen', () => {
+  const use = (tick, held, more = {}) => F.farmUseOf({ target: PLANT, held, actorId: 'a', tick, records: { story: DONE, field: ripeField(), pet: {}, ...more } });
+  const NIGHT_ONLY = 'Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.', harvest = { kind: 'farm.harvest', payload: { pos: POS }, verb: 'Ernten', what: 'Glimmerbeere' };
+  assert.equal(HUD.reasonText('not_now', 'pet.adopt'), NIGHT_ONLY, 'derselbe Satz wie die Ablehnung');
+  assert.deepEqual(use(DAY, FRUIT), { none: true, hint: NIGHT_ONLY });
+  for (const held of [null, 'item.seed.carrot', 'block.plank']) assert.deepEqual(use(DAY, held), { ...harvest, note: 'ab 21 Uhr kommt Besuch' });
+  assert.equal(use(NIGHT, FRUIT).kind, 'pet.adopt');
+  assert.deepEqual(use(NIGHT, null), { ...harvest, note: 'Nimm eine Glimmerbeere in die Hand.' });
+  // Mit eigenem Wesen, vor dem Finale oder an anderen Pflanzen bleibt es beim schlichten Ernten aus useOf
+  for (const more of [{ pet: { a: { kind: 'pet.fox' } } }, { story: {} }, { field: ripeField('crop.carrot') }]) for (const tick of [DAY, NIGHT]) for (const held of [FRUIT, null]) assert.equal(use(tick, held, more), null);
+  assert.equal(use(DAY, FRUIT, { pet: { b: { kind: 'pet.fox' } } }).none, true, 'das Wesen der anderen zählt nicht');
+  assert.deepEqual(F.farmUseOf({ pet: { wild: true, id: 'pet.fox', field: POS }, held: null, actorId: 'a', tick: NIGHT, records: { story: DONE } }), { none: true, hint: 'Nimm eine Glimmerbeere in die Hand.' });
+});
+
+test('H16 · handUse: Tier und Wasser vor der Pflanze gehen vor', () => {
+  const view = { target: PLANT, held: null, actorId: 'a', tick: DAY, today: 20, records: { story: DONE, field: ripeField() }, inventory: { items: { 'item.tool.can.wood': 1 } } };
+  assert.equal(H.handUse(view).note, 'ab 21 Uhr kommt Besuch');
+  assert.equal(H.hintOf(H.handUse(view)), 'Ernten · Glimmerbeere');
+  assert.equal(H.handUse({ ...view, animal: { id: 'x', kind: 'animal.cow' } }).kind, 'animal.pet');
+  assert.equal(H.handUse({ ...view, held: FRUIT, waterCell: [3, 19, 3] }).kind, 'can.fill');
+  assert.equal(H.handUse({ ...view, held: FRUIT }).none, true);
+});
+
+test('H16 · Fabius an der Glimmerbeersaat und der Satz auf der Morgenkarte', () => {
+  const says = 'Fabius sagt: „Lasst eine stehen und kommt nachts wieder. Aber leise.“', stand = { day: 20, records: { story: DONE }, actorId: 'a' };
+  assert.ok(itemInfo(SEED, stand).text.endsWith(`. ${says}`));
+  assert.ok(!infoLine(SEED, stand).includes('“ ·'));
+  for (const s of [{ ...stand, records: {} }, { ...stand, records: { story: DONE, pet: { a: { kind: 'pet.moth' } } } }]) assert.ok(!itemInfo(SEED, s).text.includes('Fabius'));
+  const note = 'Eure Glimmerbeeren sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.', me = { actorId: 'a', berries: true };
+  const records = { story: DONE, field: ripeField() };
+  assert.deepEqual(F.dayNotes(5, records, me), [note]);
+  assert.deepEqual(F.dayNotes(5, records, { ...me, berries: false }), []);
+  assert.deepEqual(F.dayNotes(5, { ...records, pet: { a: { kind: 'pet.fox' } } }, me), []);
+  assert.deepEqual(F.dayNotes(5, { field: ripeField() }, me), []);
+  assert.equal(F.dayNotes(5, { story: DONE, field: ripeField('crop.starlily') }, me)[0].slice(0, 23), 'Eure Glimmerpflanzen si');
+  assert.equal(F.dayNotes(14, records, me).length, 2, 'Jahreszeit zuerst, dann der Hof');
 });
