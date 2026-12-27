@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { BASE, ROOT, sleep } from '../lib.mjs';
-import { WIN, connect, dbg, frames, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
+import { WIN, connect, dbg, frames, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel } from './2i-hof-hilfen.mjs';
 import { closeJournal, command, confirmed, journal, node, openJournal, stride, wait } from './6i-hilfen.mjs';
 
@@ -164,6 +164,7 @@ export async function synchronized(a, b, log = null) {
 }
 /** Gemeinsam sichern über das Spielmenü der Gastgeberin. → gemeinsamer Kopf */
 export async function save(host, guest, log = null) {
+  await handFree(host);
   await host.page.keyboard.press('Escape');
   await host.page.locator(panel('save')).click();
   await host.page.waitForFunction(() => document.querySelector('.win[data-app="glimmer"] .glim')._glimmer.session.net?.saved === 'both', null,
