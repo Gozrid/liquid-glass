@@ -10,14 +10,14 @@
 //   5 weiterbauen ohne Sichern, A hart schließen, B danach   6 Tag 2: B lädt ein, A tritt bei, alles ist da
 //   7 weiterbauen mit vertauschten Rollen, sichern, beenden  8 das Profil mit dem älteren Stand eröffnet
 //   9 auseinandergelaufene Stände und Wahl                   10 Datei: Export, Import im frischen Profil, kaputte Datei
-//   11 Welt löschen, Speicher nicht verfügbar                12 Datenbank getrennt (1i-speicher.mjs)
-//   13 kein Platz mehr auf dem Gerät (1i-speicher.mjs)
+//   11 Welt löschen, Speicher nicht verfügbar (auch 1i-speicher.mjs)   12 Datenbank getrennt (1i-speicher.mjs)
+//   13 kein Platz mehr auf dem Gerät (1i-speicher.mjs)       14 zwei Fenster desselben Profils (1i-speicher.mjs)
 // ABN_BIS=<n> beendet den Lauf nach Teil n (zum Eingrenzen).
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, WHERE, assertServer, openProfile, launch, openContext, closeAll, desktop, storeInstall, closeApp, runDir, tally, sleep } from '../lib.mjs';
-import { trennung, platz, EXPECTED as STORAGE_EXPECTED } from './1i-speicher.mjs';
+import { BASE, ROOT, WHERE, assertServer, openProfile, launch, openContext, closeAll, desktop, storeInstall, closeApp, runDir, tally, sleep, answerFigure } from '../lib.mjs';
+import { datei, fluechtig, trennung, platz, fenster, BLOCK, EXPECTED as STORAGE_EXPECTED } from './1i-speicher.mjs';
 
 await assertServer();
 const run = runDir('1i-abnahme');
@@ -123,6 +123,7 @@ async function openFromList(p, worldId) {
   await p.page.waitForSelector(`${rowSel(worldId)} [data-act="open-world"]`, { timeout: 15000 });
   const t0 = Date.now();
   await p.page.click(`${rowSel(worldId)} [data-act="open-world"]`);
+  await answerFigure(p.page);                          // eine Welt aus einer Datei fragt nach der Figur (S6)
   await code(p, 'invite');
   return Date.now() - t0;
 }
@@ -628,8 +629,10 @@ try {
   const CH = `${WIN} [data-view="choice"]`;
   const choiceBoth = (await Promise.all([A, B].map((p) => p.page.waitForSelector(CH, { timeout: 20000 }).then(() => true, () => false)))).every(Boolean);
   metrics.sync.choiceShownMs = Date.now() - t9;
-  const cards = await A.page.evaluate((s) => [...document.querySelectorAll(`${s} .glim-choice-card`)].map((c) => c.querySelector('p')?.textContent), CH);
+  const cards = await A.page.evaluate((s) => [...document.querySelectorAll(`${s} .glim-choice-card`)].map((c) => [...c.querySelectorAll('.glim-choice-detail p')].map((x) => x.textContent).join(', ')), CH);
+  const cards9 = await B.page.evaluate((s) => [...document.querySelectorAll(`${s} .glim-choice-card`)].map((c) => [...c.querySelectorAll('.glim-choice-detail p')].map((x) => x.textContent).join(', ')), CH);
   t.check('beim Verbinden erscheint die Wahl auf beiden Geräten', choiceBoth, `${metrics.sync.choiceShownMs} ms · ${cards.join(' | ')}`);
+  t.check('beide Geräte zeigen auf beiden Karten dieselben Angaben', cards.length === 2 && j(cards) === j(cards9) && cards.every((x) => /„Wiesenhof am Bach“ · \d+\. .+, Jahr \d+.*Gesichert \d\d\.\d\d\.\d{4}, \d\d:\d\d$/.test(x)), cards9.join(' | '));
   await A.page.click(`${CH} [data-act="pick-host"]`);
   await B.page.click(`${CH} [data-act="pick-guest"]`);
   const differ = (await Promise.all([A, B].map((p) => p.page.waitForSelector(`${CH}[data-differ="1"]`, { timeout: 8000 }).then(() => true, () => false)))).every(Boolean);
@@ -734,6 +737,9 @@ try {
   await toMenu(C);
   await hC.close();
   keep(C);
+  // Welt aus Datei, die es hier schon gibt: ersetzen, als Kopie laden, jede behält ihre Figur (S6)
+  expected.push(...STORAGE_EXPECTED);
+  logs.push(...await datei(H, t, run.dir));
   until_(10);
 
   // ====================================================================
@@ -742,6 +748,7 @@ try {
   await menuReady(C);
   const dbBefore = await dbInfo(C, W.worldId);
   await C.page.click(`${rowSel(W.worldId)} [data-act="remove-world"]`);
+  await C.page.waitForSelector(`${rowSel(W.worldId)} [data-act="remove-yes"]`, { timeout: 8000 });      // die Frage liest die Liste erst frisch (S12)
   const askText = await C.page.textContent(rowSel(W.worldId));
   await C.page.click(`${rowSel(W.worldId)} [data-act="remove-yes"]`);
   await C.page.waitForFunction((s) => !document.querySelector(s), rowSel(W.worldId), { timeout: 8000 }).catch(() => {});
@@ -752,13 +759,6 @@ try {
     `vorher ${j(Object.fromEntries(Object.entries(dbBefore.stores).map(([k, v]) => [k, v.count])))}, nachher ${j(Object.fromEntries(Object.entries(dbAfter.stores).map(([k, v]) => [k, v.count])))}`);
   keep(C);
   // Speicher gesperrt: IndexedDB fableos-glimmer lässt sich nicht öffnen (wie in einem privaten Fenster mit Sperre)
-  const BLOCK = () => {
-    const open = IDBFactory.prototype.open;
-    IDBFactory.prototype.open = function (name, ...rest) {
-      if (name === 'fableos-glimmer') throw new DOMException('The user denied permission to access the database.', 'SecurityError');
-      return open.call(this, name, ...rest);
-    };
-  };
   const N = await openContext(H, { tag: 'N: ', init: BLOCK });
   await desktop(N.page);
   await storeInstall(N.page);
@@ -778,12 +778,13 @@ try {
   keep(N);
   await N.close();
   await hN.close();
+  // „Gemeinsam sichern“ mit einem Gerät ohne Speicher, beide Rollen (S3)
+  logs.push(...await fluechtig(H, t, run.dir));
   until_(11);
 
   // ====================================================================
   part(12, 'Der Browser trennt die Datenbank mitten in der Partie');
   // ====================================================================
-  expected.push(...STORAGE_EXPECTED);
   logs.push(...await trennung(H, t, run.dir));
   until_(12);
 
@@ -791,6 +792,12 @@ try {
   part(13, 'Kein Platz mehr auf dem Gerät');
   // ====================================================================
   logs.push(...await platz(H, t, run.dir));
+  until_(13);
+
+  // ====================================================================
+  part(14, 'Zwei Fenster desselben Profils');
+  // ====================================================================
+  logs.push(...await fenster(H, t, run.dir));
   metrics.db.final = { a: await dbInfo(A), b: await dbInfo(B) };
 } catch (err) {
   if (!(err instanceof Stop)) {

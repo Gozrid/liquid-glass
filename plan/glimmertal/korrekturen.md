@@ -210,7 +210,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Bei fortlaufend abgebrochenen Schreibvorgängen mit `QuotaExceededError` steht der Fehler in jeder von 50 Ablesungen da, die Meldung kommt genau einmal, und nach der Freigabe folgt „Es wird wieder gesichert.“ Belege: neuer Fall `full` in `unit/1p.test.mjs`, Browserprüfung nach dem Muster aus dem Review. Der Fall „abgebrochene Schreibtransaktion → write“ bleibt unverändert.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="s3"></a>**S3 · „Auf beiden Geräten gesichert“ steht nur da, wenn beide Geräte wirklich auf die Platte geschrieben haben**
+- [x] <a id="s3"></a>**S3 · „Auf beiden Geräten gesichert“ steht nur da, wenn beide Geräte wirklich auf die Platte geschrieben haben** · 27.12.2026 · 039b4859
   - **Behebt:** [SPEI-03](berichte/review/2026-12-22/speicher/BERICHT.md#spei-03--auf-beiden-geräten-gesichert-stimmt-nicht-wenn-ein-gerät-keinen-dauerhaften-speicher-hat) (hoch)
   - **Lösung:** Die Regel: „Auf beiden Geräten gesichert“ erscheint genau dann, wenn beide Speicher dauerhaft sind, beide denselben Kopf geschrieben haben und beide Quittungen da sind. Der letzte Teil gilt schon.
     - **Kennzeichen:** `createVolatileStore` erhält `durable: false`, die Speicher der Weltbibliothek `durable: true`.
@@ -228,7 +228,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Mit gesperrter Datenbank auf einem Gerät zeigt keines der beiden „Auf beiden Geräten gesichert“, die Weltliste nennt die Welt nicht gemeinsam gesichert, und das HUD des Geräts ohne Speicher zeigt durchgehend den Hinweis. Belege: neuer Fall in `unit/1n.test.mjs` (`remote: 'volatile'`), Teil 11 in `browser/1i-abnahme.mjs` um „Gemeinsam sichern“ erweitert, beide Rollen. Anzupassen: `unit/1u.test.mjs:100` (Liste der Schlüssel).
   - **Umfang:** mittel · **Braucht:** S1
 
-- [ ] <a id="s4"></a>**S4 · Eine Welt ist immer nur in einem Fenster offen, das zweite sagt es und lässt das erste in Ruhe**
+- [x] <a id="s4"></a>**S4 · Eine Welt ist immer nur in einem Fenster offen, das zweite sagt es und lässt das erste in Ruhe** · 27.12.2026 · ee83a463
   - **Behebt:** [SPEI-05](berichte/review/2026-12-22/speicher/BERICHT.md#spei-05--öffnet-ein-zweiter-tab-dieselbe-welt-sichert-der-spielende-tab-nie-wieder-der-rat-dazu-hilft-nicht) (mittel)
   - **Lösung:** Die Weltbibliothek sperrt eine offene Welt mit `navigator.locks`. Der Browser gibt die Sperre auch nach einem Absturz oder dem Schließen des Tabs von selbst frei.
     - **Sperre:** `createWorldLibrary` nimmt wahlweise `locks` an, `session.js` übergibt `navigator.locks`. Name: `fableos-glimmer:welt:<worldId>`, angefordert mit `ifAvailable: true`. Gehalten wird sie vom Speicherobjekt, vom ersten Lesen oder Anlegen bis zum Ende von `close()`. Das gilt für `create`, `open`, `use` und `importState`, jeweils **vor** dem ersten Schreiben.
@@ -242,7 +242,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Tab 2 zeigt beim Öffnen der laufenden Welt den Text, Tab 1 sichert ohne Unterbrechung weiter, und nach dem Schließen von Tab 1 öffnet Tab 2 die Welt. Belege: Unit-Prüfung mit nachgebildeten Sperren, neuer Teil in `browser/1i-abnahme.mjs` mit zwei Seiten desselben Profils. Die `conflict`-Fälle in `unit/1p.test.mjs` und `unit/1b.test.mjs` bleiben unverändert grün.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="s6"></a>**S6 · Eine Welt aus der Datei lässt sich ersetzen oder als Kopie laden, und jede behält ihre Figur**
+- [x] <a id="s6"></a>**S6 · Eine Welt aus der Datei lässt sich ersetzen oder als Kopie laden, und jede behält ihre Figur** · 27.12.2026 · fbb05d28
   - **Behebt:** [SPEI-06](berichte/review/2026-12-22/speicher/BERICHT.md#spei-06--eine-welt-aus-der-datei-zurückholen-heißt-erst-löschen-danach-können-die-figuren-dauerhaft-vertauscht-sein) (mittel)
   - **Lösung:** Zwei kleine Fragen ersetzen den Umweg über das Löschen.
     - **Vorher ansehen:** Neue Bibliotheksfunktion `inspect(text)` → `{ worldId, name, rev, day, here }`, `here` ist der Listeneintrag der vorhandenen Welt samt Spieltag oder `null`. Fehlt die Welt, lädt „Welt aus Datei laden“ sie wie bisher ohne Rückfrage.
@@ -256,7 +256,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Ablauf aus dem Review (löschen, Datei laden, B lädt ein) endet mit A auf Platz 1 und B auf Platz 2. Ersetzen ohne Löschen behält die Figur, die Kopie steht zusätzlich in der Liste. Belege: `unit/1p.test.mjs` (`inspect`, `copy`), Teil 10 in `browser/1i-abnahme.mjs`. Dort öffnet C die geladene Welt, die Prüfung muss die neue Frage beantworten.
   - **Umfang:** mittel · **Braucht:** S4
 
-- [ ] <a id="s2"></a>**S2 · Glimmertal bittet um dauerhaften Speicher und sagt auf dem iPad, wie die Welten sicher bleiben**
+- [x] <a id="s2"></a>**S2 · Glimmertal bittet um dauerhaften Speicher und sagt auf dem iPad, wie die Welten sicher bleiben** · 27.12.2026 · 1f9781fa (Geräteprobe offen)
   - **Behebt:** [SPEI-02](berichte/review/2026-12-22/speicher/BERICHT.md#spei-02--glimmertal-bittet-nie-um-dauerhaften-speicher-safari-kann-die-welten-nach-einer-spielpause-löschen) (hoch)
   - **Lösung:** Das Spiel fragt den Browser selbst. Wo das nicht reicht, erklärt es den einen Schritt, den nur die Spielerin tun kann.
     - **Selbst fragen:** Neue Funktion `askPersist()` in `session.js`. Sie ruft erst `navigator.storage.persisted()`, bei Nein `navigator.storage.persist()`, höchstens einmal je Sitzung. Aufrufe: beim Klick auf „Anlegen“, beim Laden aus einer Datei und beim Klick auf „Beitreten“. Fehler und fehlende Schnittstelle zählen als Nein. Firefox fragt dabei die Spielerin, deshalb nur nach einem Klick.
@@ -314,7 +314,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `netz/put-rennen.mjs` aus dem Review zeigt nach `put(11)` mit eintreffendem 12 alle bisherigen Belege, den gemeinsamen Stand und ein angenommenes `append(13)`. Der Ablauf wird ein Fall in `unit/1p.test.mjs`, dazu `flush` vor `put` und `compactAfter: 3`. Als Probe in einer Kopie gelaufen: alle vier Varianten richtig, 769 Unit-Prüfungen grün.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="s10"></a>**S10 · Bei zwei verschiedenen Ständen zeigen die Karten Spieltag, Kapitel und Speicherzeit**
+- [x] <a id="s10"></a>**S10 · Bei zwei verschiedenen Ständen zeigen die Karten Spieltag, Kapitel und Speicherzeit** · 27.12.2026 · 65e9ecbb
   - **Behebt:** [SPEI-10](berichte/review/2026-12-22/speicher/BERICHT.md#spei-10--bei-zwei-verschiedenen-ständen-steht-zur-wahl-nur-eine-revisionsnummer) (niedrig)
   - **Lösung:** Beide Seiten schicken zu ihrem Kopf eine kurze Beschreibung.
     - **Nachricht:** `history` bekommt das wahlfreie Feld `info: { savedAt, day, chapter }`. `savedAt` ist die Speicherzeit in Millisekunden, `day` stammt aus `records.calendar.main.day`, `chapter` ist die ID des letzten begonnenen Kapitels aus `journalHistory`. Jeder Wert darf `null` sein.
@@ -339,7 +339,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `sicherung-proto.mjs` und `import-fremd.mjs` aus dem Review enden mit einer Ablehnung, `Object.prototype` bleibt leer, alle Musterwelten laden. Die Fälle kommen nach `unit/1p.test.mjs`, `unit/1b.test.mjs` und `unit/0d-n.test.mjs`. Als Probe in einer Kopie: 769 Unit-Prüfungen grün, die neuen Ablehnungen selbst sind dort noch nicht geprüft.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="s12"></a>**S12 · Die Löschfrage sagt, ob es die einzige Kopie ist, und bietet die Datei an**
+- [x] <a id="s12"></a>**S12 · Die Löschfrage sagt, ob es die einzige Kopie ist, und bietet die Datei an** · 27.12.2026 · fbb05d28
   - **Behebt:** [SPEI-14](berichte/review/2026-12-22/speicher/BERICHT.md#spei-14--die-löschfrage-verschweigt-dass-es-die-einzige-kopie-ist) (niedrig)
   - **Lösung:** Der Text unter „„Unser Hof“ löschen?“ richtet sich nach dem Sicherungsstand:
     - nie geteilt: „Das ist die einzige Kopie. Danach ist die Welt für immer weg.“
@@ -732,7 +732,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Reine Prüfung für `toBar` mit voller Leiste und aufgebrauchtem Platz. Im Browser: keine „0“ in der Leiste, erste Ecke verwerfen, Karte ohne Probestollen.
   - **Umfang:** klein · **Braucht:** B9, B24 (Zeile des Formstabs)
 
-- [ ] <a id="h3"></a>**H3 · Jede Saat sagt vor dem Kauf, wann sie wächst und wie lange, jedes Gericht vor dem Essen, was es kann**
+- [x] <a id="h3"></a>**H3 · Jede Saat sagt vor dem Kauf, wann sie wächst und wie lange, jedes Gericht vor dem Essen, was es kann** · 27.12.2026 · 8cb92ede
   - **Behebt:** [HOF-02](berichte/review/2026-12-22/hof/BERICHT.md#hof-02--vor-dem-kauf-steht-nirgends-wann-eine-saat-wächst-und-wie-lange), [HOF-10](berichte/review/2026-12-22/hof/BERICHT.md#hof-10--die-stärke-eines-gerichts-erfährt-man-erst-nach-dem-essen), [SP2-10](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-10--rosweth-verkauft-saat-die-gerade-nicht-wächst-und-ihr-laden-wirkt-wie-eine-jahreszeitenliste) (hoch)
   - **Lösung:** Eine reine Funktion `itemInfo(itemId, { day, records })` in einer neuen Datei `ui/item-info.js` liefert `{ text, state }`. Laden, Versandkiste, Kochfenster und Inventar zeigen denselben Text.
     - **Saat, passt** (`state: 'ok'`): „Frühling · reif nach 4 Tagen“, mit Nachwuchs „Sommer · reif nach 7 Tagen, dann alle 3 Tage“. Jahreszeiten aus `sowSeasons(crop)`, Namen aus `SEASON_NAME`.
@@ -750,14 +750,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** eine reine Prüfung alle 40 Pflanzen an jedem Tag des Jahres gegen `farm.sow` und die Tagesabrechnung vergleicht: `ok` heißt säbar und bei täglichem Gießen reif, `late` und `off` nicht. Bild der Bestellliste auf Computer und Tablet: kein Umbruchfehler.
   - **Umfang:** mittel · **Braucht:** nichts. B18 ändert dieselbe Ladenkarte, beides zusammen bauen.
 
-- [ ] <a id="b18"></a>**B18 · Im Dorfladen kauft man mehrere Stück auf einmal**
+- [x] <a id="b18"></a>**B18 · Im Dorfladen kauft man mehrere Stück auf einmal** · 27.12.2026 · 9f4382c6
   - **Behebt:** [BED-13](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-13--im-dorfladen-geht-jeder-tipp-nur-für-ein-stück) (niedrig)
   - **Lösung:** Tippen auf eine Ware wählt sie aus. Darunter erscheint wie an der Versandkiste die Mengenwahl mit −, +, „Alle“ und dem Knopf „Kaufen · 24 Münzen“ oder „Verkaufen · 24 Münzen“. Höchstmenge beim Kaufen: `min(20, Münzen / Preis)`, beim Verkaufen der Bestand. Die Regel nimmt schon bis 999 an (`sim/trade.js:119`). Kleidung geht nur einzeln. `stepper` aus `ui/panels.js` wird dafür ausgelagert und in beiden genutzt. Nach dem Kauf bleibt die Ware gewählt. Läuft in `request()` die Warteschlange voll, verfällt der Wunsch nicht mehr still: Meldung „Einen Moment, die Verbindung kommt nicht nach.“ und Rückgabe `false`.
   - **Dateien:** `ui/village.js:155-215`, `ui/panels.js:275`, `play.js:607`
   - **Fertig, wenn:** Zwanzig Saaten kosten drei Tipps. Die Prüfungen `2i-hof.mjs`, `3i-dorf.mjs` und `3u.mjs` klicken Waren direkt an und erhalten den zweiten Schritt.
   - **Umfang:** klein · **Braucht:** B2. H3 ändert dieselbe Ladenkarte, beides zusammen bauen.
 
-- [ ] <a id="h15"></a>**H15 · Ein gekauftes Tier findet seinen Platz**
+- [x] <a id="h15"></a>**H15 · Ein gekauftes Tier findet seinen Platz** · 27.12.2026 · c29d1f74
   - **Behebt:** [SP2-05](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-05--ein-gekauftes-tier-lässt-sich-ohne-vorwissen-nicht-einsetzen) (hoch)
   - **Lösung:**
     - **Tier in der Hand.** In `useOf` (`hof.js`) gilt: Ist `heldDef.kind === 'animal'` und täte „Benutzen“ am Ziel nur hacken, säen oder gießen, oder gibt es kein Ziel, liefert es `{ none: true, hint: 'Zum Futtertrog bringen' }`. Der Hinweis erscheint, und weder „Benutzen“ noch „Setzen“ tun etwas. Der Boden bleibt heil. Truhe, Kiste und Bett gehen weiter.
@@ -769,7 +769,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Reine Prüfung: Mit jedem Tier in der Hand liefert keine Bodenart `farm.till`. Im Browser kauft jemand ohne Vorwissen ein Huhn und setzt es ein, nur mit den Texten im Bild, auf Computer und Tablet. Beim fünften Tier steht die Warnung vor dem Kauf.
   - **Umfang:** klein · **Braucht:** B18, H3 (dieselbe Ladenkarte)
 
-- [ ] <a id="n10"></a>**N10 · Kein Wunsch des Gasts geht still verloren**
+- [x] <a id="n10"></a>**N10 · Kein Wunsch des Gasts geht still verloren** · 27.12.2026 · b85ba2cb
   - **Behebt:** [NETZ-12](berichte/review/2026-12-22/netz/BERICHT.md#netz-12--ab-dem-fünften-schnellen-wunsch-gehen-eingaben-des-gasts-still-verloren) (niedrig)
   - **Lösung:** Die Meldung bei voller Warteschlange baut B18: „Einen Moment, die Verbindung kommt nicht nach.“ und Rückgabe `false`. Hier kommen zwei Dinge dazu.
     - **Platz:** Es warten bis zu acht statt drei Wünsche, dieselbe Zahl wie in B8.
@@ -778,17 +778,17 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Bei 300 ms künstlicher Laufzeit kommen acht schnelle Klicks auf „Herstellen“ alle an, der zehnte zeigt die Meldung. Wechselt der Gast bei voller Schlange zur Laterne, meldet sein Gerät das Licht nach, sobald Platz ist.
   - **Umfang:** klein · **Braucht:** B18
 
-- [ ] <a id="b14"></a>**B14 · An der Werkbank findet man, was jetzt geht, und im Inventar, wozu etwas gut ist**
+- [x] <a id="b14"></a>**B14 · An der Werkbank findet man, was jetzt geht, und im Inventar, wozu etwas gut ist** · 27.12.2026 · 92da0cbf
   - **Behebt:** [BED-12](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-12--73-rezepte-an-der-werkbank-ohne-suche-und-ohne-jetzt-herstellbar) (mittel)
   - **Lösung:**
-    - [ ] **Filter:** Vor „Alle“ steht der Knopf „Herstellbar“ mit Anzahl (`recipeCheck().max > 0`, nicht gesperrt). Er lässt sich mit einer Gruppe verbinden. Beim Öffnen ist er aus. Ist nichts herstellbar, steht dort „Dafür fehlt noch Material. Unter „Alle“ siehst du, was du brauchst.“
-    - [ ] **Suche:** Ein Feld „Suchen“ über der Liste, ab zwölf Einträgen, in Werkbank und Inventar. Es sucht im Namen des Ergebnisses und der Zutaten, ohne Rücksicht auf Groß- und Kleinschreibung und Umlaute. Steht der Fokus im Feld, wirken `+`, `−`, E und Ziffern als Text: `onKey` gibt für `INPUT` außer bei Esc und Tab `false` zurück. Am Tablet erhält das Feld den Fokus nie von selbst.
-    - [ ] **Wozu:** H3 baut `ui/item-info.js` mit `itemInfo()` für Saat und Gerichte und die Zeile `p.glim-inv-info` im Inventar. Hier kommt für alles andere ein Satz dazu, gebildet aus vorhandenen Daten: „Zutat für Brot, Kuchen und 3 weitere“ (aus `RECIPES`), „Verkauf: 12 Münzen“ (aus `sell`). Bei Saat und Gerichten stehen diese Angaben hinter dem Text aus H3. Kein Text wird je Gegenstand geschrieben.
+    - [x] **Filter:** Vor „Alle“ steht der Knopf „Herstellbar“ mit Anzahl (`recipeCheck().max > 0`, nicht gesperrt). Er lässt sich mit einer Gruppe verbinden. Beim Öffnen ist er aus. Ist nichts herstellbar, steht dort „Dafür fehlt noch Material. Unter „Alle“ siehst du, was du brauchst.“
+    - [x] **Suche:** Ein Feld „Suchen“ über der Liste, ab zwölf Einträgen, in Werkbank und Inventar. Es sucht im Namen des Ergebnisses und der Zutaten, ohne Rücksicht auf Groß- und Kleinschreibung und Umlaute. Steht der Fokus im Feld, wirken `+`, `−`, E und Ziffern als Text: `onKey` gibt für `INPUT` außer bei Esc und Tab `false` zurück. Am Tablet erhält das Feld den Fokus nie von selbst.
+    - [x] **Wozu:** H3 baut `ui/item-info.js` mit `itemInfo()` für Saat und Gerichte und die Zeile `p.glim-inv-info` im Inventar. Hier kommt für alles andere ein Satz dazu, gebildet aus vorhandenen Daten: „Zutat für Brot, Kuchen und 3 weitere“ (aus `RECIPES`), „Verkauf: 12 Münzen“ (aus `sell`). Bei Saat und Gerichten stehen diese Angaben hinter dem Text aus H3. Kein Text wird je Gegenstand geschrieben.
   - **Dateien:** `ui/panels.js:300-360`, `:494`, `ui/hud.js:1464-1600`, `ui/item-info.js` (aus H3)
   - **Fertig, wenn:** Mit zehn Planken zeigt „Herstellbar“ nur passende Rezepte. „mohre“ findet Möhren. Tippen in die Suche schließt nichts. `itemInfo` liefert für alle 167 Gegenstände und setzbaren Blöcke entweder einen Satz oder bewusst keinen, die Prüfung zählt die leeren. `7b` bleibt grün.
   - **Umfang:** mittel · **Braucht:** B2, H3
 
-- [ ] <a id="h10"></a>**H10 · Heddas Saat lässt sich immer säen**
+- [x] <a id="h10"></a>**H10 · Heddas Saat lässt sich immer säen** · 27.12.2026 · 76dc00a1
   - **Behebt:** [HOF-07](berichte/review/2026-12-22/hof/BERICHT.md#hof-07--heddas-saat-der-jahreszeit-ist-vor-dem-finale-oft-nicht-säbar) (mittel)
   - **Lösung:** `giftOf` filtert wie `petGift`: keine Bäume, Glimmersaat nur nach `finaleDone(records)`. Dafür bekommt `giftOf` die `records`. Zusätzlich nur Pflanzen, die ab heute noch reif werden (Regel aus H3). Wird am Ende der Jahreszeit nichts mehr reif, gibt es stattdessen drei Futter.
   - **Dateien:** `sim/village.js:524-533`, `:553`
@@ -854,7 +854,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Reine Prüfung mit Fuchs und Schaf zwischen Auge und freiem Feld: Saat sät, Kanne gießt, leere Hand streichelt, Mitbringsel geht vor.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="h21"></a>**H21 · An der Kanne sieht man, wie voll sie ist**
+- [x] <a id="h21"></a>**H21 · An der Kanne sieht man, wie voll sie ist** · 27.12.2026 · ceb9b718
   - **Behebt:** [SP2-24](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-24--wie-voll-die-kanne-ist-sieht-man-nicht) (niedrig)
   - **Lösung:** Der Leistenplatz einer Kanne trägt unten einen schmalen blauen Balken, gefüllt nach `records.can[actorId].water / can.power`. Ist sie leer, wird der Rand des Platzes gestrichelt. Beim Zielen auf ein trockenes Beet steht „Gießen · noch 7 Mal“, leer „Kanne leer · am Wasser füllen“ statt erst nach dem Drücken „Kein Wasser da“. Inventar und Laden nennen die Größe: „Fasst 80 Mal Gießen.“ (`itemInfo`, H3). `setSlots` bekommt dafür je Platz das Feld `fill` von 0 bis 1.
   - **Dateien:** `ui/hud.js:1215-1240`, `hof.js:128-132`, `play.js` (Aufbau der Leiste), `ui/item-info.js`

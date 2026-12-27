@@ -10,6 +10,8 @@
 //             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0.
 //             blockId darf auch eine Kennung aus ITEMS sein (content/items.js, 10.5): Name und Farbe aus itemDef, Symbol nach Art
 //             statt Würfelfeld, Platz mit data-kind="item" (Blöcke: data-kind="block").
+//             fill 0…1 (wahlfrei, H21): blauer Balken unten im Platz, bei 0 gestrichelter Rand (data-fill). fillText ersetzt in der
+//             Vorlesefassung die Anzahl: „1: Glimmerkanne, 35 von 80“.
 //   ziel    = { hit, adjacent, mode: 'break' | 'place', blockId? } – zeigt, welche Zelle die nächste Aktion trifft; null = neutral
 //             ziel.verb (wahlfrei, seit 1K): eigenes Verb der Zielanzeige statt „Abbauen“/„Setzen“, z. B. 'Benutzen' bei einem
 //             Block, der sich nicht abbauen, aber benutzen lässt; '' zeigt nur den Namen. Am Element steht es als data-verb.
@@ -23,7 +25,7 @@
 //                   nur, wenn der auf 5 Grad gerundete Winkel wechselt, null blendet aus · [data-glim-compass] data-turn, data-look
 //   setMode({ suggest })   zeigt die Vorschlagsart deutlich an: Hinweis oben links, Fadenkreuz und Zielanzeige in Hellblau
 //   setSave(state, text?)  text ersetzt den Satz des Stands. 'saving' wird gesichert · 'local' auf diesem Gerät gesichert · 'both' auf beiden Geräten gesichert · 'error'
-//                   · 'idle' (oder Unbekanntes) blendet aus
+//                   · 'none' dieses Gerät kann nichts speichern · 'idle' (oder Unbekanntes) blendet aus
 //   setStep(view)   Schritt eines Kapitels (View aus chapterView, 10.4) oben links unter Uhr und Sicherungsstand: Zähler, Titel,
 //                   Text und daneben die passende Bedienung (stepControl), am Computer mit Taste, bei Touch mit Flächenname.
 //                   Kennung [data-glim-step] mit data-step = view.id, data-role = view.role oder '', data-control, data-final.
@@ -73,7 +75,7 @@
 //   items      optional: (id) → ItemDef, Vorgabe itemDef aus content/items.js (Prüfungen reichen hier Ersatz für fehlende Nachbarn)
 //   dispose()  entfernt alle Elemente und Zeitgeber, mehrfach aufrufbar
 // targetMarks(ziel, mode = ziel.mode) → [{ pos, kind: 'hit' | 'adjacent' }]   rein: marks für renderer.draw (8.5)
-// Reine Hilfen (11.8): SEASON_NAME · WEATHER_NAME · dateText(d) → '3. Frühling, Jahr 1' · energyView(e) → { value, max, ratio, low }
+// Reine Hilfen (11.8): SEASON_NAME · WEATHER_NAME · dateText(d) → '3. Frühling, Jahr 1' · stampText(ms) → '22.12.2026, 20:14' · energyView(e) → { value, max, ratio, low }
 //   · LOW_ENERGY = 20 · HINT_NAME · hintKey(control) → 'Q' | 'Linksklick' | 'Rechtsklick' · SUMMARY_NOTES · noteText(note)
 //   · SUMMARY_TIME · thingDef(blocks, id, items?) → { id, name, color, kind, type, sell?, buy?, energy? } | null
 //   · ITEM_GROUPS · groupIds(ids, defOf) → [{ type, name, ids }] · arrowFocus(box, key) · trapTab(box, e) (auch für die anderen Tafeln)
@@ -92,11 +94,13 @@
 //   Jeder Text, der eine Bedienung nennt, nimmt diese beiden (Korrekturen B17).
 // slotDef(blocks, id) → { id, name, color, kind: 'block' | 'item' } | null   rein: Block (außer Luft) oder Gegenstand aus ITEMS
 //
-// mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), onCraft?(), items? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
+// mountInventory(root, { blocks, onBar(bar), onClose, onUse?(itemId), items?, info? }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
 //   inventory = { items: { [itemId]: anzahl }, bar?: [itemId | null × 9] } (9.7). Fehlt bar oder ist sie ungültig, gilt fullBar().
 //   Zeigt alle Gegenstände mit Menge, nach Art gruppiert (ITEM_GROUPS, Überschriften ab zwei Gruppen), und die neun Plätze.
 //   Ist ein Gericht ('food') gewählt, steht unten „Essen“ (data-act="use", data-item): meldet onUse(itemId) (11.8).
-//   Im Kopf steht mit onCraft „Von Hand herstellen“ (data-act="craft", auch Taste C): meldet onCraft(), das Inventar bleibt Sache der Sitzung.
+//   info(itemId) → Satz zum gewählten Gegenstand (ui/item-info.js), er steht über den Knöpfen in p.glim-inv-info.
+//   Ab FIND_MIN Gegenständen steht über der Liste das Feld „Suchen“ (searchField, auch für ui/panels.js). say(text) zeigt dort, wo
+//   sonst die Angabe steht, eine Meldung bis zur nächsten Betätigung.
 //   Ordnen: Gegenstand wählen, dann Platz (oder umgekehrt); zwei Plätze
 //   nacheinander tauschen; „Platz leeren“ nimmt den gewählten Platz frei. Am Computer legen die Ziffern 1–9 den gewählten oder
 //   fokussierten Gegenstand auf den Platz. Jede Änderung meldet onBar(bar) mit allen neun Plätzen (jede Kennung höchstens
@@ -118,9 +122,10 @@ import { style } from '../../../../kit.js';
 import { controlPath } from './pixels.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
+import { SEASON_NAME, searchHit } from './item-info.js';
 import { groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS, faceName } from './input.js';
-import { patch } from './patch.js';
+import { patch, runs } from './patch.js';
 import { lookOf } from './compass.js';
 
 /** Aus Ziel und Modus die Rahmen für den Renderer: Abbauen markiert den Treffer, Setzen die leere Nachbarzelle. */
@@ -246,7 +251,7 @@ export const buffText = (b) => {
 export const reasonText = (code, kind = null) => (kind && ACTION_REASONS[kind]?.[code]) || REASONS[code] || String(code ?? '');
 
 // ---------- Hof: Kalender, Energie, Hinweis, Morgen (rein, 11.8) ----------
-export const SEASON_NAME = Object.freeze({ spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' });
+export { SEASON_NAME };
 export const WEATHER_NAME = Object.freeze({ sun: 'Sonnig', rain: 'Regen', storm: 'Gewitter', snow: 'Schnee', fog: 'Nebel' });
 const posInt = (n) => Number.isSafeInteger(n) && n >= 1;
 /** Datum als kurzer Text: '3. Frühling, Jahr 1'; ohne gültige Angaben ''. */
@@ -254,6 +259,9 @@ export function dateText(d) {
   if (!d || !Object.hasOwn(SEASON_NAME, d.season) || !posInt(d.dayOfSeason)) return '';
   return `${d.dayOfSeason}. ${SEASON_NAME[d.season]}${posInt(d.year) ? `, Jahr ${d.year}` : ''}`;
 }
+const stamp = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+/** Zeitpunkt in Millisekunden → '22.12.2026, 20:14', sonst ''. */
+export const stampText = (ms) => (Number.isFinite(ms) && Math.abs(ms) <= 8.64e15 ? stamp.format(new Date(ms)) : '');
 /** Unter diesem Wert ist die Energie deutlich markiert. */
 export const LOW_ENERGY = 20;
 /** Energie für die Anzeige: { value, max } oder eine Zahl (max 100) → { value, max, ratio 0…1, low } oder null. */
@@ -314,6 +322,7 @@ export const SAVE_TEXT = {
   local: 'Auf diesem Gerät gesichert',
   both: 'Auf beiden Geräten gesichert',
   error: 'Sichern fehlgeschlagen',
+  none: 'Wird hier nicht gesichert',
 };
 
 /** Was in einem Platz liegt: Block der Tabelle (außer Luft) oder Gegenstand aus ITEMS → { id, name, color, kind } oder null. */
@@ -705,6 +714,10 @@ export function trapTab(box, e) {
   return true;
 }
 
+/** Feld „Suchen“ über einer langen Liste (Inventar, Herstellen). onFind(text) bei jedem Buchstaben. Nie von selbst fokussieren. */
+export const searchField = (value, onFind) => runs(h('input.glim-find', { type: 'search', value, placeholder: 'Suchen', 'aria-label': 'Suchen', autocomplete: 'off',
+  spellcheck: false, enterkeyhint: 'search', dataset: { key: 'search', field: 'search' } }), { input: (e) => onFind(e.currentTarget.value.trim()) });
+
 const OUT = '0 0 0 1px rgba(0, 0, 0, .55)';
 style('glimmer-hud', `
 .glim-hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; container-type: size; color: #fff;
@@ -756,6 +769,10 @@ style('glimmer-hud', `
 .glim-hud-swatch.is-item { inset: 14%; }
 .glim-hud-slot.is-empty .glim-hud-swatch { opacity: .32; }
 .glim-hud-count { position: absolute; right: 3px; bottom: 1px; font-size: 11px; font-weight: 700; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
+.glim-hud-fill { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 5px; overflow: hidden; background: rgba(6, 14, 24, .75); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55); }
+.glim-hud-fill i { display: block; height: 100%; background: #6cc3ff; transition: width .2s; }
+.glim-hud-slot.is-dry::after { content: ''; position: absolute; inset: 1px; border: 2px dashed #a8d8f5; pointer-events: none; }
+.glim-hud-slot.is-dry.is-active::after { inset: 5px; }
 .glim-hud-key { position: absolute; left: 4px; top: 2px; font-size: 11px; line-height: 1; opacity: .7; text-shadow: 0 0 2px #000; }
 .glim-hud-name { position: absolute; left: 50%; bottom: calc(var(--slot) + 26px); transform: translateX(-50%); padding: 2px 10px; border-radius: 9px; white-space: nowrap;
   background: rgba(10, 16, 26, .55); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); font-weight: 600; opacity: 0; transition: opacity .3s; }
@@ -794,8 +811,8 @@ style('glimmer-hud', `
 .glim-hud-save[data-state="both"] i::after { content: ''; position: absolute; left: 7px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #a6ec9a;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
 .glim-hud-save[data-state="both"] i { margin-right: 7px; }
-.glim-hud-save[data-state="error"] { background: rgba(120, 30, 20, .78); }
-.glim-hud-save[data-state="error"] i { background: #ff8a7a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.glim-hud-save[data-state="error"], .glim-hud-save[data-state="none"] { background: rgba(120, 30, 20, .78); }
+.glim-hud-save[data-state="error"] i, .glim-hud-save[data-state="none"] i { background: #ff8a7a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
 .glim-hud-step { box-sizing: border-box; width: min(320px, calc(50cqw - 40px)); display: flex; flex-direction: column; gap: 3px; padding: 8px 12px 10px;
   border-radius: 14px; border-left: 3px solid #f3c76b; background: rgba(10, 16, 26, .74); white-space: normal; overflow-wrap: break-word;
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22), 0 4px 16px rgba(0, 0, 0, .35); text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
@@ -968,7 +985,7 @@ style('glimmer-hud', `
   font: 700 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
 .glim-sum button:hover { background: #ffd98a; }
 .glim-sum button:focus-visible { outline: 2.5px solid #ffe2a6; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .glim-hud-energy[data-low="true"] { animation: none; } .glim-rest, .glim-sum { animation: none; } .glim-hud-meter > span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .glim-hud-energy[data-low="true"] { animation: none; } .glim-rest, .glim-sum { animation: none; } .glim-hud-meter > span, .glim-hud-fill i { transition: none; } }
 
 .glim-inv { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 16px; box-sizing: border-box;
   background: rgba(6, 10, 18, .5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: #f6f1e4;
@@ -1023,9 +1040,16 @@ style('glimmer-hud', `
   .glim-inv-items .glim-inv-sw.is-item { width: 24px; height: 24px; }
   .glim-inv-bar { grid-template-columns: repeat(5, minmax(44px, 1fr)); }
 }
+.glim-find { flex: none; width: 100%; min-height: 44px; box-sizing: border-box; margin: 0; padding: 0 14px; border: .5px solid rgba(255, 232, 180, .4); border-radius: 14px;
+  background: rgba(0, 0, 0, .28); color: inherit; font: 500 16px/1.3 system-ui, -apple-system, sans-serif; -webkit-appearance: none; appearance: none;
+  -webkit-user-select: text; user-select: text; touch-action: manipulation; }
+.glim-find::placeholder { color: rgba(246, 241, 228, .6); }
+.glim-find:focus-visible { outline: 2.5px solid #ffe2a6; outline-offset: 1px; }
 .glim-inv-sub { grid-column: 1 / -1; margin: 2px 0 -3px; font-size: 12px; font-weight: 600; color: rgba(255, 226, 166, .78); }
 .glim-inv-group { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(246, 241, 228, .62); }
 .glim-inv-group:first-child { margin-top: 0; }
+.glim-inv .glim-inv-info.miss { color: #ffb3a6; }
+.glim-inv .glim-inv-info { flex: 1 1 100%; min-height: 2.7em; align-content: center; overflow-wrap: anywhere; }
 .glim-inv button.eat { margin-right: auto; background: rgba(166, 236, 154, .2); border-color: rgba(166, 236, 154, .62); }
 .glim-inv button.eat:not(:disabled):hover { background: rgba(166, 236, 154, .32); }
 .glim-inv button.eat small { font-size: 12.5px; font-weight: 500; color: rgba(246, 241, 228, .8); }
@@ -1322,14 +1346,16 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
         const d = s ? def(s.blockId) : null;
         const free = !!s && s.count === null;          // unbegrenzt: keine Zahl, nie leer
         const count = s ? s.count | 0 : 0;
+        const fill = d && Number.isFinite(s.fill) ? Math.max(0, Math.min(1, s.fill)) : null;
         return h('button.glim-hud-slot', {
-          type: 'button', tabIndex: -1, dataset: { slot: i, block: s?.blockId || '', kind: d?.kind || '' },
-          class: [i === active ? 'is-active' : '', !s || (!free && count <= 0) ? 'is-empty' : ''].filter(Boolean).join(' '),
-          'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${count}`) : 'leer'}`, 'aria-pressed': String(i === active),
+          type: 'button', tabIndex: -1, dataset: { slot: i, block: s?.blockId || '', kind: d?.kind || '', ...(fill === null ? {} : { fill: fill.toFixed(3) }) },
+          class: [i === active ? 'is-active' : '', !s || (!free && count <= 0) ? 'is-empty' : '', fill === 0 ? 'is-dry' : ''].filter(Boolean).join(' '),
+          'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${s.fillText || count}`) : 'leer'}`, 'aria-pressed': String(i === active),
         },
         h('span.glim-hud-key', String(i + 1)),
         d ? h('span.glim-hud-swatch', { class: d.kind === 'item' ? 'is-item' : '', html: itemSvg(d), style: swatchStyle(d) }) : null,
-        d && !free ? h('span.glim-hud-count', String(count)) : null);
+        d && !free && fill === null ? h('span.glim-hud-count', String(count)) : null,
+        fill === null ? null : h('span.glim-hud-fill', h('i', { style: { width: `${fill * 100}%` } })));
       }));
       if (moved || before !== slots[active]?.blockId) showName();
       drawTarget();
@@ -1596,7 +1622,8 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   };
 }
 
-export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, onCraft = null, items: lookup = itemDef } = {}) {
+const FIND_MIN = 12;
+export function mountInventory(root, { blocks, onBar = () => {}, onClose = () => {}, onUse = null, onCraft = null, items: lookup = itemDef, info = null } = {}) {
   const order = blocks?.index || {};
   const def = (id) => thingDef(blocks, id, lookup);
   const nameOf = (id) => def(id)?.name || id;
@@ -1605,22 +1632,27 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   let items = {};
   let bar = Array(BAR).fill(null);
   let sel = null;                 // { kind: 'item', id } | { kind: 'slot', index }
+  let find = '';                  // Text im Suchfeld (ab FIND_MIN Gegenständen)
+  let said = '';                  // Meldung statt der Angabe, bis zur nächsten Betätigung
   let release = null;
   const call = (fn, ...args) => { try { fn(...args); } catch (err) { console.error('[glimmer/inventar]', err); } };
 
   const list = h('div.glim-inv-items', { role: 'group', 'aria-label': 'Gegenstände' });
+  const seek = h('div.glim-inv-find', { hidden: true });
   const slots = h('div.glim-inv-bar', { role: 'group', 'aria-label': 'Leiste' });
   const clear = h('button', { type: 'button', dataset: { act: 'clear' }, disabled: true }, 'Platz leeren');
+  const what = h('p.glim-inv-info', { 'aria-live': 'polite' });
   const eat = h('button.eat', { type: 'button', hidden: true, dataset: { act: 'use', item: '' } });
   const box = h('div.glim-inv-box', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Inventar' },
     h('div.glim-inv-head', h('h2', 'Inventar'),
       typeof onCraft === 'function' ? h('button', { type: 'button', dataset: { act: 'craft' }, 'aria-keyshortcuts': 'C' }, 'Von Hand herstellen') : null, h('button', { type: 'button', dataset: { act: 'close' }, 'aria-label': 'Schließen' }, '×')),
     h('div.glim-inv-scroll',                                 // rollt bei vielen Gegenständen, Kopf und Fuß bleiben stehen
       h('p', 'Wähle einen Gegenstand und dann einen Platz der Leiste. Zwei Plätze nacheinander tauschen. Am Computer gehen auch die Ziffern 1–9.'),
+      seek,
       list,
       h('h3', 'Leiste'),
       slots),
-    h('div.glim-inv-foot', eat, clear, h('button.main', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
+    h('div.glim-inv-foot', what, eat, clear, h('button.main', { type: 'button', dataset: { act: 'done' } }, 'Fertig')));
   const el = h('div.glim-inv', { hidden: true, dataset: { glimUi: '', view: 'inventory', open: 'false', sel: '' } }, box);
   root.append(el);
 
@@ -1639,7 +1671,10 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
         'aria-label': `${nameOf(id)}, ${n} Stück${at >= 0 ? `, auf Platz ${at + 1}` : ''}`,
       }, swatch(id), h('span.glim-inv-name', nameOf(id), h('small', `${n} Stück${at >= 0 ? ` · Platz ${at + 1}` : ''}`)));
     };
-    const groups = groupIds(ids, def);
+    seek.hidden = !(ids.length >= FIND_MIN || find || seek.contains(document.activeElement));
+    patch(seek, seek.hidden ? [] : [searchField(find, (text) => { find = text; render(); })]);
+    const found = find ? ids.filter((id) => searchHit(find, [nameOf(id)])) : ids;
+    const groups = groupIds(found, def);
     // 7A · 7B: Blöcke zusätzlich nach Blockgruppe (Natur, Baustoff, Farbe, Möbel, Licht), Zwischenüberschrift ab zwei Gruppen
     const blockPart = (g) => {
       if (g.type !== 'block') return g.ids.map(button);
@@ -1647,6 +1682,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       return parts.length < 2 ? g.ids.map(button) : parts.flatMap((p) => [h('h5.glim-inv-sub', { dataset: { blockGroup: p.id } }, p.name), ...p.ids.map(button)]);
     };
     patch(list, !ids.length ? [h('div.glim-inv-empty', 'Noch nichts gesammelt.')]
+      : !found.length ? [h('div.glim-inv-empty', 'Nichts gefunden.')]
       : groups.length < 2 ? blockPart(groups[0])              // eine Art: ohne Überschrift wie bisher
         : groups.flatMap((g) => [h('h4.glim-inv-group', { dataset: { group: g.type } }, g.name), ...blockPart(g)]));
     const food = sel?.kind === 'item' ? def(sel.id) : null;
@@ -1655,6 +1691,10 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
     eat.dataset.item = canEat ? sel.id : '';
     eat.disabled = canEat && !((items[sel.id] | 0) > 0);
     patch(eat, canEat ? ['Essen', food.energy ? h('small', ` +${food.energy} Energie`) : null] : []);
+    const picked = sel?.kind === 'item' ? sel.id : sel ? bar[sel.index] : null;
+    const says = said || (picked && typeof info === 'function' && info(picked)) || '';
+    if (what.textContent !== says) what.textContent = says;
+    what.classList.toggle('miss', !!said);
     patch(slots, bar.map((id, i) => {
       const on = sel?.kind === 'slot' && sel.index === i;
       const n = id ? items[id] | 0 : 0;
@@ -1676,6 +1716,7 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   }
   function choose(b) {
     if (!b || gone || !shown) return;
+    said = '';
     const act = b.dataset.act;
     if (act === 'close' || act === 'done') { hide(true); return; }
     if (act === 'craft') { call(onCraft); return; }
@@ -1708,7 +1749,9 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
   });
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   function onKey(e) {
-    if (e.key === 'Escape' || e.code === 'KeyE') { hide(true); return true; }
+    if (e.key === 'Escape') { hide(true); return true; }
+    if (e.key !== 'Tab' && document.activeElement?.tagName === 'INPUT') return false;      // im Suchfeld ist alles andere Text
+    if (e.code === 'KeyE') { hide(true); return true; }
     if (e.code === KEYS.craft && typeof onCraft === 'function') { if (!e.repeat) call(onCraft); return true; }
     const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (m) { if (!e.repeat) digit(Number(m[1]) - 1); return true; }
@@ -1736,6 +1779,8 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       if (gone) return;
       take(inv);
       sel = null;
+      find = '';
+      said = '';
       if (!shown) { shown = true; release = panelKeys(el, onKey); }
       el.hidden = false;
       el.dataset.open = 'true';
@@ -1748,6 +1793,8 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       if (sel?.kind === 'item' && !(sel.id in items) && !bar.includes(sel.id)) sel = null;
       render();
     },
+    /** Meldung unten im offenen Inventar, bis zur nächsten Betätigung. */
+    say(text) { if (!shown || said === text) return; said = text; render(); },
     close() { hide(false); },
     isOpen: () => shown,
     dispose() {
