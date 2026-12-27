@@ -53,6 +53,7 @@ const touching = (p, sel) => p.page.evaluate(([w, s]) => {
 
 async function pairIn(world, early) {
   const pair = [];
+  let served = 0;
   for (const [i, size] of [{ width: 1280, height: 800 }, { width: 1180, height: 820, hasTouch: true }].entries()) {
     const p = await openContext(browser, { ...size, tag: `${'AB'[i]}: ` });
     p.tablet = !!i;
@@ -61,12 +62,13 @@ async function pairIn(world, early) {
     pair.push(p);
     if (early) {
       const src = fs.readFileSync(path.join(ROOT, 'assets/js/os/store/apps/glimmer/sim/clock.js'), 'utf8');
-      if (!src.includes('BED_FROM = 1080')) throw new Error('BED_FROM ist nicht mehr 1080: Ersatz in dieser Prüfung streichen');
-      await p.page.route('**/glimmer/sim/clock.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: src.replace('BED_FROM = 1080', 'BED_FROM = 360') }));
+      if (!src.includes('export const BED_FROM = 1080')) throw new Error('BED_FROM ist nicht mehr 1080: Ersatz in dieser Prüfung streichen');
+      await p.page.route('**/glimmer/sim/clock.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: src.replace('export const BED_FROM = 1080', 'export const BED_FROM = 360') }).then(() => { served += 1; }));
     }
     await devApp(p.page);
     await stateIs(p, 'menu');
   }
+  if (early && served < 2) throw new Error('sim/clock.js kam nicht aus dem Ersatz dieser Prüfung');
   const [A, B] = pair;
   await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'k13.world', mimeType: 'application/json', buffer: Buffer.from(encodeWorld(world)) });
   await A.page.locator(`${WIN} .glim-world [data-act="open-world"]`).first().click();
@@ -246,7 +248,7 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
       await act();
       const got = await settle(() => seen(you, id), (x) => x.length > before, 4000);
       const ms = got.length > before ? got.at(-1).at - from : null;
-      t.check(`B25 · ${name} · ${id}: Meldung auf dem anderen Gerät in unter einer Sekunde`, ms !== null && ms < 1000, `${ms} ms`);
+      t.check(`B25 · ${name} · ${id}: Meldung auf dem anderen Gerät in unter einer Sekunde`, ms !== null && ms < 1000, `${ms} ms${ms === null ? ` ${J(await dbg(me, (d) => d.lastResult()))}` : ''}`);
       const says = await text(you, '[data-glim-invite]');
       t.check(`B25 · ${name} · ${id}: Wortlaut mit Name und Bedienung`, says === want, J(says));
       t.check(`B25 · ${name} · ${id}: verdeckt keine Fläche und keine Anzeige`, !(await touching(you, '[data-glim-invite]')).length, J(await touching(you, '[data-glim-invite]')));
@@ -300,7 +302,7 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
       const shown = says.map((x, i) => ({ ...x, ms: (says[i + 1]?.at ?? Infinity) - x.at })).filter((x) => texts.includes(x.text));
       t.check(`B26 · ${name} · ${p.tag}: beide Stufen stehen nacheinander je acht Sekunden mit Person und Satz`, shown.length === 2 && new Set(shown.map((x) => x.text)).size === 2 && shown.every((x) => x.ms > 7000 && x.ms < 9500), J(shown));
     }
-    t.check(`B25 · ${name} · die eigene Figur liest nie eine Meldung über sich`, (await me.page.evaluate(() => window.__inv.filter((x) => x.id).length)) === 0, J(await me.page.evaluate(() => window.__inv)));
+    t.check(`B25 · ${name} · die eigene Figur liest nie eine Meldung über sich`, (await me.page.evaluate(() => window.__inv.map((x) => x.text).join())).includes(who) === false, J(await me.page.evaluate(() => window.__inv)));
   });
 }
 
@@ -314,6 +316,11 @@ await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = und
     for (const [name, [width, height]] of Object.entries(FORMATS)) {
       if (name === 'computer') continue;                 // B ist ein Gerät mit Touch, den Computer zeigen die Teile oben
       await B.page.setViewportSize({ width, height }); await sleep(700);
+      if (name === 'quer') {                                 // seit k19 (B15) bittet das Handy quer ums Drehen
+        t.check(`Bild · ${gift} · quer: „Bitte hochkant“ steht über allem`, await B.page.locator(`${WIN} .glim-turn`).count() === 1);
+        await shot(B, `bild-${gift}-quer`);
+        continue;
+      }
       await dbg(A, (d) => d.request('ghost.clear', {})); await until(A, (d) => !d.pending());
       const past = await dbg(A, (d) => d.tick());
       await until(A, (d, x) => d.tick() - x > 205, past, 15000);
