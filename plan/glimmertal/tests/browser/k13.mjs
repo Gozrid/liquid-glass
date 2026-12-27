@@ -241,7 +241,7 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
       await act();
       const got = await settle(() => seen(you, id), (x) => x.length > before, 4000);
       const ms = got.length > before ? got.at(-1).at - from : null;
-      t.check(`B25 · ${name} · ${id}: Meldung auf dem anderen Gerät in unter einer Sekunde`, ms !== null && ms < 1000, `${ms} ms`);
+      t.check(`B25 · ${name} · ${id}: Meldung auf dem anderen Gerät in unter einer Sekunde`, ms !== null && ms < 1000, `${ms} ms${ms === null ? ` ${J(await dbg(me, (d) => d.lastResult()))}` : ''}`);
       const says = await text(you, '[data-glim-invite]');
       t.check(`B25 · ${name} · ${id}: Wortlaut mit Name und Bedienung`, says === want, J(says));
       t.check(`B25 · ${name} · ${id}: verdeckt keine Fläche und keine Anzeige`, !(await touching(you, '[data-glim-invite]')).length, J(await touching(you, '[data-glim-invite]')));
@@ -295,7 +295,7 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
       const shown = says.map((x, i) => ({ ...x, ms: (says[i + 1]?.at ?? Infinity) - x.at })).filter((x) => texts.includes(x.text));
       t.check(`B26 · ${name} · ${p.tag}: beide Stufen stehen nacheinander je acht Sekunden mit Person und Satz`, shown.length === 2 && new Set(shown.map((x) => x.text)).size === 2 && shown.every((x) => x.ms > 7000 && x.ms < 9500), J(shown));
     }
-    t.check(`B25 · ${name} · die eigene Figur liest nie eine Meldung über sich`, (await me.page.evaluate(() => window.__inv.filter((x) => x.id).length)) === 0, J(await me.page.evaluate(() => window.__inv)));
+    t.check(`B25 · ${name} · die eigene Figur liest nie eine Meldung über sich`, (await me.page.evaluate(() => window.__inv.map((x) => x.text).join())).includes(who) === false, J(await me.page.evaluate(() => window.__inv)));
   });
 }
 
@@ -309,6 +309,11 @@ await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = und
     for (const [name, [width, height]] of Object.entries(FORMATS)) {
       if (name === 'computer') continue;                 // B ist ein Gerät mit Touch, den Computer zeigen die Teile oben
       await B.page.setViewportSize({ width, height }); await sleep(700);
+      if (name === 'quer') {                                 // seit k19 (B15) bittet das Handy quer ums Drehen
+        t.check(`Bild · ${gift} · quer: „Bitte hochkant“ steht über allem`, await B.page.locator(`${WIN} .glim-turn`).count() === 1);
+        await shot(B, `bild-${gift}-quer`);
+        continue;
+      }
       await dbg(A, (d) => d.request('ghost.clear', {})); await until(A, (d) => !d.pending());
       const past = await dbg(A, (d) => d.tick());
       await until(A, (d, x) => d.tick() - x > 205, past, 15000);

@@ -932,6 +932,8 @@ style('glimmer-hud', `
   background: rgba(34, 52, 45, .93); font-size: 13.5px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); overflow-wrap: break-word; }
 .glim-hud-invite[hidden], .glim-hud-guide[hidden] { display: none; }
 .glim-hud-invite b { color: #ffe2a6; font-weight: 700; }
+/* Mit der Zeile einer Gabe darüber macht der Schritt der Meldung Platz, sonst läge sie auf „Geste“ */
+.glim-hud-info:has(> .glim-hud-form:not([hidden])):has(> .glim-hud-invite:not([hidden])) .glim-hud-step-text { display: none; }
 .glim-hud-guide { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--turn, 0deg)); }
 .glim-hud-guide i { position: absolute; left: -13px; top: calc(-1 * min(30cqw, 30cqh)); width: 26px; height: 22px; background: #ff9fbd; clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); }
 .glim-hud-guide::before { content: ''; position: absolute; left: -17px; top: calc(-1 * min(30cqw, 30cqh) - 5px); width: 34px; height: 30px; background: rgba(12, 18, 16, .8);
@@ -1022,6 +1024,7 @@ style('glimmer-hud', `
   .glim-hud-teach, .glim-input:has(> .glim-touch) .glim-hud-teach { top: auto; bottom: calc(50% + 34px); max-width: calc(50cqw - 26px); flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
   .glim .glim-hud-teach button { width: 100%; }
   .glim-hud-info { max-width: calc(100cqw - 82px); }
+  .glim-hud-info:has(> .glim-hud-invite:not([hidden])) > .glim-hud-step { display: none; }        /* die Meldung steht so lange an seiner Stelle */
   /* links endet der Kasten mit dem Schritt; passt der Satz nicht neben die Taste, steht er darunter statt mitten im Wort zu brechen */
   .glim-hud-hint { left: calc(50% - 18px); transform: none; max-width: calc(50cqw + 4px); flex-wrap: wrap; row-gap: 2px; }
   .glim-hud.is-resting .glim-hud-status { visibility: hidden; }        /* dort steht die Karte „Gute Nacht“ */
