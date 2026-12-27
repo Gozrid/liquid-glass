@@ -182,6 +182,12 @@ async function moveIn() {
   return true;
 }
 
+/** Ist noch ein Fenster offen, das mit der alten Fassung begann? Sonst wartet der Umzug nur auf eines, das gerade entsteht. */
+async function heldUp() {
+  const here = new Set(await everyone());
+  return ((await turned())?.old ?? []).some((id) => here.has(id));
+}
+
 /** Fehlt eine Datei (404), die der neue Store-Katalog noch nennt? */
 async function listed(next, url) {
   if (!isApp(url)) return false;
@@ -196,11 +202,12 @@ async function listed(next, url) {
 /**
  * Lädt Kern und Apps vollständig nach NEXT und vergleicht sie mit dem Bestand, ohne ihn anzufassen.
  * → 'update-ready' (liegt zum Tausch bereit) · 'up-to-date' · 'check-failed' (abgebrochen, der Bestand bleibt)
+ *   · 'check-held' (ein noch offenes Fenster der alten Fassung hält das letzte Update auf)
  */
 function checkAll() {
   checking ||= alone(async () => {
     try {
-      if (!(await moveIn())) return 'check-failed';    // NEXT gilt noch und wird gebraucht
+      if (!(await moveIn())) return await heldUp() ? 'check-held' : 'check-failed';    // NEXT gilt noch und wird gebraucht
     } catch (err) {
       console.warn('Das letzte Update ist noch nicht umgezogen.', err);
       return 'check-failed';

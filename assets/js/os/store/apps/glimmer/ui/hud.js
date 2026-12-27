@@ -864,7 +864,7 @@ style('glimmer-hud', `
 .glim-hud-fill i { display: block; height: 100%; background: #6cc3ff; transition: width .2s; }
 .glim-hud-slot.is-dry::after { content: ''; position: absolute; inset: 1px; border: 2px dashed #a8d8f5; pointer-events: none; }
 .glim-hud-slot.is-dry.is-active::after { inset: 5px; }
-.glim-hud-key { position: absolute; left: 4px; top: 2px; font-size: 9px; opacity: .7; text-shadow: 0 0 2px #000; }
+.glim-hud-key { position: absolute; left: 4px; top: 2px; font-size: 11px; line-height: 1; opacity: .7; text-shadow: 0 0 2px #000; }
 .glim-hud-name { position: absolute; left: 50%; bottom: calc(var(--slot) + 26px); transform: translateX(-50%); padding: 2px 10px; border-radius: 9px; white-space: nowrap;
   background: rgba(10, 16, 26, .55); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); font-weight: 600; opacity: 0; transition: opacity .3s; }
 .glim-hud-name.is-on { opacity: 1; transition: opacity .1s; }

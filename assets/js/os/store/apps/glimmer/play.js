@@ -3,7 +3,7 @@
 // verarbeitet die Nachrichten der Gegenstelle. Die Gastgeberin (role 'host') rechnet die Simulation im festen Schritt und
 // verschickt Stände. Das Gastgerät sendet Eingaben und spielt Bestätigtes ein.
 //
-// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, onContext, blocked, onScene, solo }) → {
+// createPlay({ root, role, actorId, checkpoint, send, onGap, onMenu, onDelta, onContext, blocked, covered, onScene, solo }) → {
 //   receive(channel, message) → boolean     Nachrichten action, delta, result, move, pose
 //   setRunning(boolean, { keep? })          Uhr und Eingabe anhalten bzw. fortsetzen (Pause). keep: nur zum Sichern, Tafeln, Eingabe und Musik bleiben
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
@@ -198,7 +198,7 @@ function personInSight(people, eye, dir, limit) {
   return first;
 }
 
-export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, onContext = () => {}, blocked = () => false, onScene = () => {}, solo = false }) {
+export function createPlay({ root, role, actorId, checkpoint, send = () => false, onGap = () => {}, onMenu = () => {}, onDelta = () => {}, onContext = () => {}, blocked = () => false, covered = () => false, onScene = () => {}, solo = false }) {
   const host = role === 'host';
   const blocks = blockTable();
   const defOf = (blockId) => blocks.list[blocks.index[blockId]] || null;
@@ -514,7 +514,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (e.type === 'hold' || e.hold) { gift = 'freiform'; formActive = false; formStart = null; setSuggest(false); journal.close(); }
     else refreshJournal();
   }
-  const credits = mountCredits(el, { onAct: (kind, payload) => request(kind, payload), onOpen: () => { calm(); onScene(); } });
+  const credits = mountCredits(el, { covered, onAct: (kind, payload) => request(kind, payload), onOpen: () => { calm(); onScene(); } });
   const creditsFor = () => creditsData({
     view: storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }), chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur,
     names: Object.fromEntries(Object.keys(rec.look).map((id) => [id, nameOf(rec.look[id])])),   // 7N: Namen aus dem bestätigten Datensatz
@@ -1692,8 +1692,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       marks.push(...freeMarks.marks);
     }
     // Abspann: öffnet sich einmal je Partie, sobald der Schritt finale/abspann die eigene Zustimmung erwartet (ui/credits.js),
-    // nach einer Szene schon unter ihrer Blende
-    if (hasStory && (!viewOpen() || player.closing()) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
+    // nach einer Szene schon unter ihrer Blende. Ein offenes Spielmenü schließt er dann, unter einer Tafel über allem wartet er.
+    if (hasStory && (!viewOpen() || (player.closing() && !covered())) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
     const ready = hasStory && !isCreditsStep(story) ? storyReady(story, actorId) : null;
     const partner = ready ? playerNames({ records: rec }, actorId).other : '';
     const stuck = ready ? stuckOf(story, poses, partner) : '';

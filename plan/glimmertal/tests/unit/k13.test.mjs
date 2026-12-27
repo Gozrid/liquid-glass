@@ -53,7 +53,7 @@ test('B26: Alle 24 Freundschaftsstufen nennen Person und Satz, zwei auf einmal e
   }
   assert.equal(new Set(FRIEND_UNLOCKS.map(friendText)).size, 24);
   const [one, two] = ['hedda', 'lotte'].map((id) => FRIEND_UNLOCKS.find((u) => u.personId === id));
-  const rep = (n) => ({ relationship: { [one.personId]: { reputation: n }, [two.personId]: { reputation: n } } });
+  const rep = (n) => ({ villageReputation: { [one.personId]: { value: n }, [two.personId]: { value: n } } });
   const news = friendNews(rep(0), rep(Math.max(one.reputation, two.reputation)));
   assert.ok(news.includes(one) && news.includes(two), 'beide Stufen kommen an');
 });
