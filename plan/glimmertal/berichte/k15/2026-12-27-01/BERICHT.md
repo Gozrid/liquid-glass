@@ -12,6 +12,11 @@ Am Endstand, mit `glimmer/k13` bei 1b8b4535:
 | `k13` | 137 / 0 |
 | `2i-hof` | 187 / 0 |
 | `2u` | 155 / 0 |
+| `k14` | 51 / 0 |
+| `k10` | 71 / 0 |
+| `7f` | 17 / 0 |
+| `7q` | 57 / 0 |
+| `2i-wasser` | 36 / 0 |
 
 Mit dem Zusatz zu G1, vor dem letzten Hineinmergen von k13 und der Änderung an der Bettzeile:
 
@@ -22,8 +27,6 @@ Mit dem Zusatz zu G1, vor dem letzten Hineinmergen von k13 und der Änderung an 
 | `5i` | 7 / 0 |
 | `echt-maus` | 11 / 0 |
 | `k17` | 66 / 0 |
-
-Vor dem Zusatz zu G1, danach nicht wiederholt: `k14` 51 / 0, `k10` 71 / 0, `7f` 17 / 0, `7q` 57 / 0, `2i-wasser` 36 / 0.
 
 **Außerhalb der sechs Einträge: G1.** `2i-hof` brach vorher ab, auch am unveränderten Ziel: Am Landeplatz stimmte „Benutzen“ zu, obwohl der Blick auf der Versandkiste lag. Jetzt gehen Kiste, Truhe, Herstellplatz, Bett, Trog, Bienenstock, Uhr und Saatquelle vor, wenn sie direkt im Blick und außerhalb des Kastens um den Leuchtpunkt stehen.
 
