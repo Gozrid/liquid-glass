@@ -1,10 +1,11 @@
 // k13.mjs — Glimmertal, Korrekturen B24, B25, B26 und B27 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8113 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k13.mjs [hand] [einladen-a] [einladen-b] [bild]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8113 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k13.mjs [hand] [einladen-a] [einladen-b] [bild] [schritt]
 //
 //   hand         jede Gabe in der Hand beider Geräte (B24), erste Ecke des Formstabs, Leiste ohne „0“, Karte ohne Probestollen (B27)
 //   einladen-a   A stößt nacheinander alles an, B bekommt je eine Meldung (B25), dabei zwei Freundschaftsstufen auf einmal (B26). einladen-b umgekehrt
 //   bild         Meldung, Pfeil und Zeile der Gabe in allen vier Formaten
+//   schritt      Handy hochkant in fünf Größen ohne Einladung: Ein Schritt mit drei Sätzen liegt mit keiner Gabe auf einer Fläche (B24)
 // Das Bett nimmt eine Figur erst ab 18 Uhr auf (H17 senkt das). Für die Zeile davor liefert die Prüfung sim/clock.js mit früherer Stunde aus.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,6 +18,7 @@ import { open, playedWorld } from '../szenen/welt.mjs';
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { travelCells } = await import(mod('glimmer/sim/story.js'));
 const { FRIEND_UNLOCKS } = await import(mod('glimmer/content/people/unlocks.js'));
+const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 const { personDef } = await import(mod('glimmer/content/people/index.js'));
 await assertServer();
 const only = process.argv.slice(2);
@@ -389,6 +391,61 @@ await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = und
     }
     await B.page.setViewportSize({ width: 1180, height: 820 }); await sleep(500);
   }
+});
+
+// ---------- Schritt am Handy hochkant: keine Einladung, die ihn ausblendet ----------
+// Auf den beiden kleinen Handys liegen schon Tagebuch und Flächen übereinander. Dort zählt nur, dass der Schritt nichts zusätzlich verdeckt.
+const PHONES = [[390, 844], [375, 812], [430, 932], [360, 640], [320, 568]];
+const PLAN_OF = { id: 'bp1', name: 'Gartenhaus mit Wintertür', size: [1, 1, 1], tick: 1, cells: [[0, 0, 0, 'block.stone']] };
+await part('schritt', () => {
+  const { probe, ...s } = inviteWorld(0);
+  s.records.blueprint = { bp1: { ...PLAN_OF, by: open(s).ids[1] } };
+  return s;
+}, {}, async (A, B) => {
+  const { title, text: said } = STORY_CHAPTERS.daemmermoor.steps.find((s) => s.id === 'gabe');
+  const long = FRIEND_UNLOCKS.map((u) => `${personDef(u.personId).name}: ${u.text}`).sort((x, y) => y.length - x.length)[0];
+  // Die Partie ruft setStep nur, wenn sich der Schritt ändert. Die Richtung darunter kommt weiter aus dem Spiel.
+  const setStep = (ready) => dbg(B, (d, v) => d.hud.setStep(v), { chapterId: 'daemmermoor', chapterName: 'Dämmermoor', id: 'gabe', index: 4, count: 5, title, text: said.both, role: null, control: 'use', ready, partner: NAMES[1] });
+  await setStep('other');
+  const seenParts = () => B.page.evaluate((w) => Object.fromEntries(['title', 'text', 'ready', 'way'].map((k) => {
+    const e = document.querySelector(`${w} .glim-hud-step-${k}`), r = e?.getBoundingClientRect();
+    return [k, !!r && r.width > 4 && r.height > 4];
+  })), WIN);
+  const box = (sel) => B.page.evaluate(([w, s]) => { const r = document.querySelector(`${w} ${s}`)?.getBoundingClientRect(); return r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null; }, [WIN, sel]);
+  const LAID = 'freiform mit Bauwerk';
+  for (const [width, height] of PHONES) {
+    const size = `${width} × ${height}`, small = height < 700;
+    await B.page.setViewportSize({ width, height }); await sleep(700);
+    for (const gift of ['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform', LAID]) {
+      const id = gift === LAID ? 'freiform' : gift;
+      await chooseGift(B, id);
+      if (!(await hand(B)).gift && !(await hand(B)).form) await chooseGift(B, id);
+      if (gift === LAID) {
+        await openJournal(B, 'blueprints');
+        await tap(B, '[data-key="bp-pick-bp1"]');
+        await closeJournal(B);
+      } else if (id === 'freiform' && await settle(() => B.page.locator(`${WIN} [data-glim-gift]`).getAttribute('data-mode'), Boolean) === 'place') await tap(B, '[data-glim-gift] [data-act="copy"]');
+      for (const [say, at] of [[false, false], [false, true], [true, false], [true, true]]) {
+        await dbg(B, (d, [s, at]) => { d.hud.setHint(at); d.hud.setStatus(s, null, 4000); }, [say ? long : '', at ? { text: 'Ansprechen · Fabius', control: 'use' } : null]);
+        await sleep(300);
+        const what = `Schritt · ${size} · ${gift}${say ? ' · mit Meldung' : ''}${at ? ' · mit Hinweis' : ''}`;
+        const on = await seenParts(), hits = on.title ? await touching(B, '.glim-hud-step') : [], row = small ? [] : await touching(B, '[data-glim-gift]');
+        (metrics.schritt ??= {})[what] = { zeile: await box('[data-glim-gift]'), schritt: await box('.glim-hud-step'), geste: await box('.glim-touch-btn[data-act="gesture"]'), benutzen: await box('.glim-touch-btn[data-act="use"]'),
+          zeigt: Object.keys(on).filter((k) => on[k]).join(' '), zeileTrifft: (await touching(B, '[data-glim-gift]')).join(' ') };
+        t.check(`${what}: ${small ? 'der Schritt liegt' : 'Schritt und Zeile der Gabe liegen'} auf keiner Fläche und keiner Anzeige`, !hits.length && !row.length, J([hits, row]));
+        if (!small) t.check(`${what}: Name und „bereit“ bleiben zu sehen`, on.title && on.ready, J(on));
+        if (say === at) await shot(B, `schritt-${width}-${gift.replaceAll(' ', '-')}${say ? '-satz' : ''}`);
+      }
+      await dbg(B, (d) => { d.hud.setHint(null); d.hud.setStatus(''); });
+      await tap(B, '[data-glim-gift] [data-act="drop"]');
+      await until(B, (d) => !d.gift().gift && !d.gift().form); await sleep(200);
+      const back = await seenParts();
+      t.check(`Schritt · ${size} · ${gift}: nach dem Ablegen steht wieder alles da`, Object.values(back).every(Boolean) && await B.page.evaluate((w) => !document.querySelector(`${w} .glim-hud-step`).dataset.tight, WIN), J(back));
+    }
+    metrics.schritt[`${size} ohne Gabe`] = { schritt: await box('.glim-hud-step'), trifft: await touching(B, '.glim-hud-step') };
+    await shot(B, `schritt-${width}-ohne`);
+  }
+  await B.page.setViewportSize({ width: 1180, height: 820 }); await sleep(500);
 });
 
 fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
