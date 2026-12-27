@@ -11,7 +11,7 @@ import path from 'node:path';
 import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, ROOT, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-licht-mess.mjs';
 import { aim, face } from './2i-hof-hilfen.mjs';
-import { chooseGift, closeJournal, lookAt, openJournal, statusText } from './6i-hilfen.mjs';
+import { chooseGift, closeJournal, lookAt, openJournal, statusText, stride } from './6i-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
@@ -43,7 +43,7 @@ const touching = (p, sel) => p.page.evaluate(([w, s]) => {
   if (!el?.getClientRects().length) return ['nicht zu sehen'];
   const a = el.getBoundingClientRect(), win = document.querySelector(`${w} .glim-play`).getBoundingClientRect(), hit = [];
   if (a.left < win.left || a.right > win.right || a.top < win.top || a.bottom > win.bottom) hit.push('Rand');
-  for (const x of document.querySelectorAll(`${w} :is(.glim-touch button, .glim-hud-pill, .glim-hud-journal, .glim-hud-step, .glim-hud-form, .glim-hud-slot, .glim-hud-status.is-on)`)) {
+  for (const x of document.querySelectorAll(`${w} :is(.glim-touch button, .glim-hud-pill, .glim-hud-journal, .glim-hud-step, .glim-hud-form, .glim-hud-slot, .glim-hud-status.is-on, .glim-hud-hint, .glim-hud-invite)`)) {
     if (x === el || el.contains(x) || x.contains(el)) continue;
     const b = x.getBoundingClientRect();
     if (b.width && !(b.left >= a.right || b.right <= a.left || b.top >= a.bottom || b.bottom <= a.top)) hit.push(x.dataset.act || x.className);
@@ -149,12 +149,40 @@ await part('hand', handWorld, {}, async (A, B) => {
       t.check(`B24 · ${p.tag} · das Mausrad legt ab`, (await hand(p)).gift === null);
       await chooseGift(p, 'steinruf'); await key(p, 'Escape');
       t.check(`B24 · ${p.tag} · Esc legt zuerst die Gabe ab`, (await hand(p)).gift === null && await stateIs(p, 'playing', 300));
-      await sleep(500);
+      const menu = p.page.locator(`${WIN} .glim-panel [data-act="menu"]`), opens = () => settle(() => menu.count(), Boolean, 1500);
+      const resume = async () => { await p.page.locator(`${WIN} .glim-panel [data-act="resume"]`).click(); await menu.waitFor({ state: 'detached' }); await stateIs(p, 'playing'); };
       await key(p, 'Escape');
-      t.check(`B24 · ${p.tag} · das zweite Esc öffnet das Menü`, !!await settle(() => p.page.locator(`${WIN} .glim-panel [data-act="menu"]`).count(), Boolean));
-      await sleep(500);
-      await p.page.locator(`${WIN} .glim-panel [data-act="resume"]`).click();
-      await stateIs(p, 'playing');
+      t.check(`B24 · ${p.tag} · das zweite Esc öffnet das Menü, auch gleich danach`, !!await opens());
+      if (await menu.count()) await resume();
+      // Gefangene Maus: Der Browser gibt sie bei Esc frei und meldet die Taste je nach Browser davor, danach oder gar nicht
+      const catchMouse = async () => {
+        await chooseGift(p, 'steinruf');
+        for (let i = 0; i < 6 && !await p.page.evaluate(() => !!document.pointerLockElement); i++) { await sleep(i ? 600 : 50); await p.page.mouse.click(640, 420); await sleep(300); }
+        if (!await p.page.evaluate(() => !!document.pointerLockElement)) throw new Error('Maus nicht gefangen');
+      };
+      for (const how of ['Freigabe, dann Taste', 'nur Freigabe', 'nur Taste']) {
+        await catchMouse();
+        const at = await p.page.evaluate((how) => {
+          const press = () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true, cancelable: true }));
+          if (how === 'nur Taste') { press(); return Date.now(); }
+          return new Promise((done) => {
+            document.addEventListener('pointerlockchange', () => { if (how !== 'nur Freigabe') press(); done(Date.now()); }, { once: true });
+            document.exitPointerLock();
+          });
+        }, how);
+        await sleep(120);
+        const one = { gift: (await hand(p)).gift, menu: await menu.count() };
+        t.check(`B24 · ${p.tag} · gefangene Maus, ${how}: ein Druck auf Esc legt nur die Gabe ab`, one.gift === null && !one.menu, J(one));
+        const gap = await p.page.evaluate((at) => Date.now() - at, at);
+        await p.page.keyboard.press('Escape');
+        t.check(`B24 · ${p.tag} · gefangene Maus, ${how}: der zweite Druck öffnet das Menü`, !!await opens() && gap < 400, `${gap} ms danach`);
+        if (await menu.count()) await resume();
+      }
+      await catchMouse();
+      await p.page.evaluate(() => { document.hasFocus = () => false; document.exitPointerLock(); });
+      t.check(`B24 · ${p.tag} · Fensterwechsel gibt die Maus frei: Das Menü geht auf, die Gabe bleibt`, !!await opens() && (await hand(p)).gift === 'steinruf', J(await hand(p)));
+      await p.page.evaluate(() => { delete document.hasFocus; });
+      if (await menu.count()) await resume();
       await chooseGift(p, 'formstab'); await key(p, 'Digit2');
       t.check(`B24 · ${p.tag} · der Formstab bleibt beim Leistenwechsel an`, (await hand(p)).form === true);
     }
@@ -244,7 +272,7 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
     await watch(me); await watch(you);
     const ask = (p, kind, payload) => dbg(p, (d, [k, x]) => d.request(k, x), [kind, payload]);
     const quiet = (p) => settle(() => text(p, '[data-glim-invite]'), (x) => !x, 14000);
-    async function check(id, want, act) {
+    async function check(id, want, act, tag = id) {
       const before = (await seen(you, id)).length;
       const from = await clock(me);
       await act();
@@ -254,16 +282,29 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
       const says = await text(you, '[data-glim-invite]');
       t.check(`B25 · ${name} · ${id}: Wortlaut mit Name und Bedienung`, says === want, J(says));
       t.check(`B25 · ${name} · ${id}: verdeckt keine Fläche und keine Anzeige`, !(await touching(you, '[data-glim-invite]')).length, J(await touching(you, '[data-glim-invite]')));
-      await shot(you, `${name}-${id}`);
-      (metrics.ms ??= {})[`${name}-${id}`] = ms;
+      await shot(you, `${name}-${tag}`);
+      (metrics.ms ??= {})[`${name}-${tag}`] = ms;
     }
     const [G, R] = you.tablet ? ['Fläche „Geste“', 'Fläche „Annehmen“'] : ['Taste G', 'Taste R'];
-    // Umarmen: ein Druck genügt
-    await check('gesture', `${who} möchte dich umarmen. ${G}`, () => dbg(me, (d) => d.gesture('hug')));
-    if (you.tablet) await tap(you, '.glim-touch-btn[data-act="gesture"]'); else await key(you, 'KeyG');
-    const hug = await until(you, (d) => Object.values(d.records().gesture).filter((g) => g.kind === 'hug').length === 2, null, 3000);
-    t.check(`B25 · ${name} · G antwortet ohne Rad mit der Umarmung`, !!hug && !(await dbg(you, (d) => d.views().gestures)));
+    // Umarmen aus der Ferne: Die Meldung sagt, was fehlt, und bleibt trotz G stehen
+    const answer = () => (you.tablet ? tap(you, '.glim-touch-btn[data-act="gesture"]').then(() => sleep(250)) : key(you, 'KeyG'));
+    const wheel = () => dbg(you, (d) => d.views().gestures);
+    const home = await dbg(you, (d) => d.me().pos), goal = await dbg(me, (d) => d.me().pos);
+    const invite = () => dbg(me, (d) => d.gesture('hug'));
+    await check('gesture', `${who} möchte dich umarmen. Geh näher hin, dann ${G}.`, invite, 'gesture-fern');
+    await answer(); await answer();
+    t.check(`B25 · ${name} · zu weit weg: G lässt die Meldung stehen und öffnet kein Rad`, (await text(you, '[data-glim-invite]')).includes('Geh näher hin') && !await wheel()
+      && await dbg(you, (d) => !d.records().gesture[d.actorId]));
     await quiet(you);
+    // Nah genug: ein Druck genügt
+    await stride(you, goal, { near: 2 });
+    await check('gesture', `${who} möchte dich umarmen. ${G}`, invite);
+    await answer();
+    const hug = await until(you, (d) => Object.values(d.records().gesture).filter((g) => g.kind === 'hug' && g.with).length === 2, null, 3000);
+    t.check(`B25 · ${name} · G antwortet ohne Rad, und die Umarmung kommt zustande`, !!hug && !await wheel(), J(await dbg(you, (d) => d.records().gesture)));
+    t.check(`B25 · ${name} · mit der Umarmung geht die Meldung`, await settle(() => text(you, '[data-glim-invite]'), (x) => !x, 1000) === '');
+    await sleep(2500);
+    await stride(you, home);
     // Zehn Vorschläge
     const sounds = () => dbg(you, (d) => d.audio().sounds.played['story.agree'] || 0);
     const rang = await sounds();
@@ -313,9 +354,9 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
 await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = undefined; delete s.probe; globalThis.__ghost = probe.ghosts; return s; }, {}, async (A, B) => {
   await chooseGift(B, 'freiform'); await sleep(200);
   let n = 0;
-  for (const gift of ['steinruf', 'freiform']) {
+  for (const gift of ['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']) {
     await chooseGift(B, gift);
-    if (!(await hand(B)).gift) await chooseGift(B, gift);
+    if (!(await hand(B)).gift && !(await hand(B)).form) await chooseGift(B, gift);
     for (const [name, [width, height]] of Object.entries(FORMATS)) {
       if (name === 'computer') continue;                 // B ist ein Gerät mit Touch, den Computer zeigen die Teile oben
       await B.page.setViewportSize({ width, height }); await sleep(700);
@@ -333,13 +374,17 @@ await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = und
       const hits = [await touching(B, '[data-glim-invite]'), await touching(B, '[data-glim-gift]'), await hint(B) ? await touching(B, '[data-glim-hint]') : []];
       t.check(`Bild · ${gift} · ${name}: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen`, !hits.flat().length, J(hits));
       await shot(B, `bild-${gift}-${name}`);
-      await dbg(B, (d, s) => d.hud.setStatus(s, null, 4000), FRIEND_UNLOCKS.map((u) => `${personDef(u.personId).name}: ${u.text}`).sort((x, y) => y.length - x.length)[0]);
-      await sleep(300);
-      // Handy hochkant: Acht Sekunden lang liegt der Satz auf dem Rand der Gabenzeile, „Ablegen“ bleibt darunter tippbar
-      const over = (await touching(B, '.glim-hud-status')).filter((x) => !(name === 'hoch' && x.includes('glim-hud-form')));
-      const reach = await B.page.evaluate((w) => { const e = [...document.querySelectorAll(`${w} [data-glim-gift] button`)].at(-1), r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }, WIN);
-      t.check(`Bild · ${gift} · ${name}: „Ablegen“ ist dabei tippbar`, reach);
-      t.check(`Bild · ${gift} · ${name}: der längste Satz einer Freundschaftsstufe liegt frei`, !over.length, J(over));
+      // Der längste Satz einer Freundschaftsstufe, mit und ohne Hinweis am Fadenkreuz (B26)
+      const long = FRIEND_UNLOCKS.map((u) => `${personDef(u.personId).name}: ${u.text}`).sort((x, y) => y.length - x.length)[0];
+      for (const at of [null, { text: 'Ansprechen · Fabius', control: 'use' }]) {
+        await dbg(B, (d, [s, at]) => { d.hud.setHint(at); d.hud.setStatus(s, null, 4000); }, [long, at]);
+        await sleep(300);
+        const what = `Bild · ${gift} · ${name} · ${at ? 'mit' : 'ohne'} Hinweis`;
+        const over = await touching(B, '.glim-hud-status'), row = await touching(B, '[data-glim-gift]');
+        const reach = await B.page.evaluate((w) => { const e = [...document.querySelectorAll(`${w} [data-glim-gift] button`)].at(-1), r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }, WIN);
+        t.check(`${what}: „Ablegen“ ist zu sehen und tippbar`, reach && !row.length, J(row));
+        t.check(`${what}: der längste Satz einer Freundschaftsstufe liegt frei`, !over.length && (await statusText(B)) === long, J(over));
+      }
       await shot(B, `bild-${gift}-${name}-satz`);
     }
     await B.page.setViewportSize({ width: 1180, height: 820 }); await sleep(500);
