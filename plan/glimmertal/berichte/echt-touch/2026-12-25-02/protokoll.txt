@@ -1,0 +1,31 @@
+Aufruf: GLIMMER_URL=http://127.0.0.1:8109 node plan/glimmertal/tests/browser/echt-touch.mjs
+Arbeitskopie: ~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k09
+Node v26.15.1
+
+OK   Gast lädt am Tablet aus dem Store, Codes über „Kopieren“ und „Einfügen“, beide spielen
+OK   Quer: alle Touch-Flächen und die Leiste liegen frei im Bild — {"flaechen":20,"aus":[]}
+OK   Quer: Der Gast läuft am Knüppel — [6.89,20,-1.44]
+OK   Quer: „Setzen“ setzt einen Block, beide sehen ihn — [6,20,0]
+OK   Quer: „Abbauen“ nimmt ihn wieder weg, beide sehen es
+OK   Der rechte Daumen dreht den Blick
+OK   Laufen und Umsehen gehen gleichzeitig — 1.25 rad auf dem Weg
+OK   „Annehmen“ macht aus dem Vorschlag der anderen einen Block, beide sehen ihn
+OK   „Benutzen“ öffnet die Versandkiste
+OK   Die Kiste geht über ihren Knopf wieder zu
+OK   Ein Tipp auf die Leiste nimmt die Laterne in die Hand
+OK   „Inventar“ öffnet das Inventar
+OK   Ein Tipp wählt dort einen Gegenstand
+OK   „Menü“ öffnet das Spielmenü
+OK   Hochkant: alle Touch-Flächen und die Leiste liegen frei im Bild — {"flaechen":20,"aus":[]}
+OK   Hochkant: Der Gast läuft am Knüppel — [2.82,20,-2.5]
+OK   Hochkant: „Setzen“ setzt einen Block, beide sehen ihn — [2,20,-1]
+OK   Hochkant: „Abbauen“ nimmt ihn wieder weg, beide sehen es
+OK   Wieder quer: alle Touch-Flächen und die Leiste liegen frei im Bild — {"flaechen":20,"aus":[]}
+OK   Wieder quer: Der Gast läuft am Knüppel — [6.68,20,-2.5]
+OK   Wieder quer: „Setzen“ setzt einen Block, beide sehen ihn — [6,20,-1]
+OK   Wieder quer: „Abbauen“ nimmt ihn wieder weg, beide sehen es
+OK   Am Tablet kam nichts von Maus oder Tastatur — []
+OK   Danach haben beide denselben Stand
+     39 Schritte mit echter Bedienung, 39 beim ersten Versuch
+Konsole: nichts Unerwartetes
+== 24 bestanden, 0 fehlgeschlagen

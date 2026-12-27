@@ -23,6 +23,9 @@ export const APPS = path.join(ROOT, 'assets/js/os/store/apps');
 export const PLAN = path.join(ROOT, 'plan/glimmertal');
 /** Arbeitskopie für Protokolle: ohne den Heimatordner, damit eingecheckte Berichte keinen Kontonamen tragen. */
 export const WHERE = ROOT.startsWith(os.homedir()) ? `~${ROOT.slice(os.homedir().length)}` : ROOT;
+/** Meldung für Protokolle: Pfade ab dem Projektordner, auch in Fehlerspuren (file://…), sonst ab ~. */
+export const short = (text) => [ROOT, path.resolve(DIR, '../../..')].sort((a, b) => b.length - a.length)
+  .reduce((s, root) => s.replaceAll(`file://${root}/`, '').replaceAll(`${root}/`, ''), text).replaceAll(os.homedir(), '~');
 export const TON = process.env.GLIMMER_TON === '1';
 export const GPU = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -68,7 +71,7 @@ export function tally(prefix = '') {
   let ok = 0;
   let fail = 0;
   const lines = [];
-  const say = (line) => { lines.push(line); console.log(line); };
+  const say = (text) => { const line = short(text); lines.push(line); console.log(line); };
   return {
     lines,
     check(name, cond, extra = '') { if (cond) ok += 1; else fail += 1; say(`${cond ? 'OK  ' : 'FAIL'} ${prefix}${name}${extra ? ` — ${extra}` : ''}`); return !!cond; },
