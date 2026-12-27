@@ -1,9 +1,10 @@
-// k15.mjs — Glimmertal, Korrekturen H19, H16, H18, H17 und H22 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
+// k15.mjs — Glimmertal, Korrekturen H19, H16, H18, H20, H17 und H22 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog] [mittag] [tisch] [karten-a] [karten-b]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog] [vorrang] [mittag] [tisch] [karten-a] [karten-b]
 //
 // abend: 13. Frühling kurz vor Mitternacht bis zum 1. Sommer, B lädt dazwischen neu · bett: Wer liegt, liest nichts · wesen: der ganze Weg zu zwei
 // Funkelfüchsen, dazu Karte und Hinweis in vier Formaten · trog: Füllstand in Bild und Hinweis, Hunger am Morgen
+// vorrang: Schaf und Fuchs vor dem Beet, Saat sät, Kanne gießt, sonst wird gestreichelt
 // mittag: am Festtag um 12 Uhr hinlegen, Meldung und Karte in vier Formaten, 6 Uhr mit voller Kraft · tisch: beide satt am selben Tisch
 // karten: Kapitelende und Morgen fallen zusammen, erst die eine Karte, dann die andere
 // Je Aufruf höchstens vier Teile: Danach nimmt der Browser keine weitere Verbindung an.
@@ -16,6 +17,7 @@ import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { tickAt } = await import(mod('glimmer/sim/clock.js'));
+const { animalPose, petPose } = await import(mod('glimmer/content/farm.js'));
 const { travelCells } = await import(mod('glimmer/sim/story.js'));
 await assertServer();
 const only = process.argv.slice(2);
@@ -281,6 +283,63 @@ await part('trog', () => lindhain(3, 9, 0, (s, a, b) => {
   await dbg(A, (d, pos) => d.request('block.remove', { pos }), T2);
   await settled(A);
   for (const p of [A, B]) t.check(`${p.tag} · ohne Trog kein Stroh`, await until(p, (d) => d.scene().props.filter((x) => x.kind === 'feed').length === 1) === true);
+});
+
+// ---------- H20 ----------
+/** Ein Schaf, das ab halb sieben lange still steht, davor A. Neben A sitzt ihr Fuchs, davor B. Hinter Schaf und Fuchs liegt je ein leeres Beet. */
+const CARROT = 'item.seed.carrot', CAN = 'item.tool.can.wood';
+let front = null;
+await part('vorrang', () => {
+  const from = tickAt(3, 6, 30), HOME = [-15, 20, -33], w = open(playedWorld('prolog', 'frei', { day: 3, hour: 6 }));
+  const kind = (...pos) => w.world.getBlock(...pos), solid = (...pos) => w.blocks.list[w.blocks.index[kind(...pos)]].solid;
+  const free = (c) => solid(Math.floor(c[0]), 19, Math.floor(c[2])) && [20, 21].every((y) => kind(Math.floor(c[0]), y, Math.floor(c[2])) === 'block.air');
+  const people = [0, 400, 800, 1200].flatMap((t) => w.village.peopleAt(from + t).map((q) => q.pos).filter(Boolean));
+  for (let i = 0; i < 200000 && !front; i++) {
+    const sheep = { id: `k15-s${i}`, kind: 'animal.sheep', home: HOME, born: 1, since: 0, mood: 3 };
+    const at = (t) => animalPose(sheep, from + t).pos, S = at(200);
+    // Fast 40 Sekunden am selben Fleck, und die Leute sind noch in ihren Häusern
+    if (people.some((q) => Math.hypot(q[0] - S[0], q[2] - S[2]) < 3)) continue;
+    if ([0, 250, 500, 750].some((t) => Math.hypot(at(t)[0] - S[0], at(t)[2] - S[2]) > 0.05)) continue;
+    const a = [S[0], 20, S[2] + 1.8], F = petPose({ pos: a, yaw: 0 }, from, 'pet.fox').pos, b = [F[0], 20, F[2] + 1.8];
+    const beds = [S, F].map((c) => [Math.floor(c[0]), 19, Math.floor(c[2] - 0.55)]);
+    if ([S, a, F, b, ...beds.map(([x, , z]) => [x + 0.5, 20, z + 0.5])].every(free)) front = { sheep, a, b, beds };
+  }
+  if (!front) throw new Error('kein Schaf, das still steht');
+  return lindhain(3, 6, 30, (s, a, b) => {
+    put(s, front.beds.map((pos) => [pos, 'block.soil']));
+    s.records.field = Object.fromEntries(front.beds.map((pos) => [pos.join(), { pos, tilled: 0 }]));
+    s.records.animal = { [front.sheep.id]: front.sheep };
+    s.records.pet = { [a]: { kind: 'pet.fox', mood: 3, since: 1 } };
+    s.records.can = Object.fromEntries([a, b].map((id) => [id, { water: 5 }]));
+    for (const [id, pos] of [[a, front.a], [b, front.b]]) {
+      Object.assign(s.actors[id], { pos });
+      Object.assign(s.records.inventory[id].items, { [CARROT]: 2, [CAN]: 1 });
+    }
+  });
+}, async (A, B) => {
+  const field = (p, k) => dbg(p, (d, k) => d.records().field[k], k);
+  const petted = (p) => dbg(p, (d) => [Object.values(d.records().animal)[0].petted, Object.values(d.records().pet)[0].petted].map((x) => x === 3));
+  await aim(A, front.beds[0]);
+  for (const [i, p, who] of [[0, A, 'Schaf'], [1, B, 'Funkelfuchs']]) {
+    const bed = front.beds[i], k = bed.join();
+    await aim(p, bed);
+    await hold(p, 'block.plank');
+    t.check(`${p.tag} · ${who} steht vor dem Beet`, await hintIs(p, `Streicheln · ${who}`), await hint(p));
+    await hold(p, CARROT);
+    t.check(`${p.tag} · mit Saat: Säen, am ${who} vorbei`, await hintIs(p, /^Säen · /), await hint(p));
+    await shot(p, `vorrang-saat-${p.tag}`);
+    await press(p);
+    t.check(`${p.tag} · die Saat liegt im Beet`, (await field(p, k)).crop?.id === 'crop.carrot' && !(await petted(p))[i], J(await field(p, k)));
+    await hold(p, CAN);
+    t.check(`${p.tag} · mit Kanne: Gießen`, await hintIs(p, /^Gießen/), await hint(p));
+    await press(p);
+    t.check(`${p.tag} · das Beet ist nass, gestreichelt ist niemand`, (await field(p, k)).wet === 3 && !(await petted(p))[i], J([await field(p, k), await petted(p)]));
+    await hold(p, 'block.plank');
+    t.check(`${p.tag} · ohne Gerät: Streicheln`, await hintIs(p, `Streicheln · ${who}`), await hint(p));
+    await shot(p, `vorrang-streicheln-${p.tag}`);
+    await press(p);
+    t.check(`${p.tag} · ${who} ist gestreichelt`, (await petted(p))[i], J(await petted(p)));
+  }
 });
 
 // ---------- H17 ----------
