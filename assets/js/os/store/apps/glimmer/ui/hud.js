@@ -1196,6 +1196,15 @@ style('glimmer-hud-freeform', `
 .glim .glim-hud-form-btns button[aria-pressed="true"] { box-shadow: var(--lit); }
 .glim-hud-form-btns svg { width: 18px; height: 18px; }
 .glim-hud-form-btns small { font-size: inherit; }
+/* Handy hochkant mit einer Gabe: Über dem Fadenkreuz läge eine Meldung auf „Ablegen“. Sie steht neben „Tagebuch“, die Zeile der Gabe rückt
+   um das tiefer, was dort nicht hinpasst (placeStatus) */
+@container (max-width: 599px) {
+  .glim-hud:has(> .glim-hud-info > .glim-hud-form:not([hidden])) > .glim-hud-status { left: var(--say-left, 12px); right: auto; top: var(--say-top, 12px); bottom: auto;
+    box-sizing: border-box; width: max-content; max-width: calc(100cqw - var(--say-left, 12px) - 12px - env(safe-area-inset-right, 0px)); padding: 5px 10px; text-align: left; }
+  .glim-hud:has(> .glim-hud-status.is-on) .glim-hud-form:not([hidden]) { margin-top: var(--say-room, 0px); }
+  /* Freies Formen hat die Knöpfe unter dem Text und reichte so bis auf den Hinweis am Fadenkreuz: Die Tasten kommen nach der Meldung wieder */
+  .glim-hud:has(> .glim-hud-status.is-on) .glim-hud-form:not([data-mode=""]) > .glim-hud-form-head + .glim-hud-form-text { display: none; }
+}
 `);
 
 export const ICONS = Object.freeze(Object.fromEntries(
@@ -1321,6 +1330,19 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     onSlot(Number(b.dataset.slot));
   };
   bar.addEventListener('click', pick);
+  /** Platz der Meldung neben „Tagebuch“, wenn am Handy eine Gabe in der Hand ist (Regeln bei .glim-hud-form). */
+  const said = {};
+  function placeStatus() {
+    if (gone || !journal || form.hidden || !status.classList.contains('is-on')) return;
+    const put = (key, px) => { if (said[key] !== px) { said[key] = px; el.style.setProperty(key, `${px}px`); } };
+    const top = info.offsetTop + journal.offsetTop;
+    put('--say-left', info.offsetLeft + journal.offsetLeft + journal.offsetWidth + 6);
+    put('--say-top', top);
+    put('--say-room', Math.max(0, status.offsetHeight - journal.offsetHeight));
+  }
+  const saySize = typeof ResizeObserver === 'function' ? new ResizeObserver(placeStatus) : null;
+  saySize?.observe(el);
+  saySize?.observe(info);
 
   function drawTarget() {
     const marks = targetMarks(target);
@@ -1537,6 +1559,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (!msg) { status.classList.remove('is-on'); return; }
       status.textContent = msg;
       status.classList.add('is-on');
+      placeStatus();
       // Lange Meldungen (etwa eine gelesene Inschrift) bleiben stehen, bis man sie lesen konnte.
       statusTimer = later(() => status.classList.remove('is-on'), ms || Math.max(3200, msg.length * 60));
     },
@@ -1699,6 +1722,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
         'aria-pressed': act === 'mirror' ? String(!!v.mirror) : null,
       }, h('span', { style: { display: 'contents' }, html: `<svg viewBox="-1 -1 10 10" shape-rendering="crispEdges" aria-hidden="true">${controlPath(FORM_ICONS[act])}</svg>` }),
       h('small', FORM_LABELS[act][0]))));
+      placeStatus();
     },
     setInvite(x) {
       if (gone) return;
@@ -1805,6 +1829,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       for (const t of timers) clearTimeout(t);
       timers.clear();
       teachSize?.disconnect();
+      saySize?.disconnect();
       teachOff.removeEventListener('mousedown', formHold);
       teachOff.removeEventListener('click', teachPick);
       bar.removeEventListener('click', pick);
