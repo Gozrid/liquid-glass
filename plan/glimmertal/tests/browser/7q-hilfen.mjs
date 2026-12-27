@@ -280,7 +280,13 @@ export async function craftAt(p, recipe) {
 // ---------- Figuren-Editor (wie 7a) ----------
 const AV = `${WIN} [data-view="avatar"]`;
 export async function dress(p, { name = null, pick = {} } = {}) {
-  await p.page.keyboard.press('Escape');
+  // Kommt gerade die Karte am Kapitelende (Korrekturen G7), schließt Escape nur sie: dann noch einmal
+  const menu = p.page.locator(`${WIN} .glim-panel [data-act="avatar"]`);
+  for (let i = 0; i < 3 && !await menu.isVisible(); i++) {
+    await p.page.waitForSelector(`${WIN} [data-view="chapter"]`, { state: 'detached', timeout: 5000 });
+    await p.page.keyboard.press('Escape');
+    await menu.waitFor({ timeout: 2500 }).catch(() => {});
+  }
   await p.page.waitForSelector(`${WIN} .glim-panel [data-act="avatar"]`, { timeout: 5000 });
   await p.page.click(`${WIN} .glim-panel [data-act="avatar"]`);
   await p.page.waitForSelector(AV, { timeout: 5000 });
