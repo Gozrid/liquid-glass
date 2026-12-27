@@ -152,4 +152,4 @@ Beide Umbauten sind vorerst zurückgestellt. Ohne sie ist das Spiel in Ordnung, 
 
 | Nr. | Tor oder Probe | Befund | Behoben in | Offen |
 |---|---|---|---|---|
-| 1 | `1i-speicher`, `k19 finale` | Gegenprobe auf 4035adc1 (ohne die Korrekturen aus k20) am 27.12.2026: Kopie, Meldung und vier Prüfungen zu „Das Bild ist weg“ rot, Abspann hinter den Notizen rot, alles übrige grün | af626666, 995d325a | |
+| 1 | `1i-speicher`, `k19 finale` | Gegenprobe auf 4035adc1 (ohne die Korrekturen aus k20) am 27.12.2026: drei Prüfungen zur Kopie beim Gast und drei zu „Das Bild ist weg“ rot, Abspann hinter den Notizen rot, alles übrige grün | af626666, 995d325a | |
