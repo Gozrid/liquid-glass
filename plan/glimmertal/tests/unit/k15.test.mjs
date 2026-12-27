@@ -1,4 +1,4 @@
-// k15.test.mjs — Glimmertal, Korrekturen H19, H16, H18 und H20: Ankündigungen, Glimmerwesen, Trog, Vorrang des Beets.
+// k15.test.mjs — Glimmertal, Korrekturen H19, H16, H18, H20, H17 und H22: Ankündigungen, Glimmerwesen, Trog, Vorrang des Beets, Mittagsschlaf, gemeinsames Essen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -202,3 +202,71 @@ test('H20 · Fuchs und Schaf zwischen Auge und Beet: Saat sät, Kanne gießt, le
     assert.equal(kind(sheep(true), held), 'animal.collect');
   }
 });
+
+// ---------- H17 ----------
+const { Hofpaar, startWorld, nearBlock, clock: K } = await import('../fixtures/jahr.mjs');
+const V = await import(mod('glimmer/sim/village.js'));
+const BED = { hit: POS, blockId: 'block.bed' };
+const bedsOf = (pair) => ['bed.1', 'bed.2'].map((id) => nearBlock(pair, 'block.bed', pair.anchor(id)));
+
+for (const n of [10, 14, 20]) {
+  test(`H17 · Tageslänge ${n}: 11:59 abgelehnt, 12:00 angenommen, eine allein beendet den Tag nicht, zusammen ist es 6 Uhr mit 100`, (t) => {
+    const c = K.clockFor(n), start = startWorld(t.mock);
+    start.records.world.info.dayLength = n;
+    const pair = new Hofpaar(start), beds = bedsOf(pair);
+    pair.approach(pair.a, beds[0], true);
+    pair.approach(pair.b, beds[1], true);
+    pair.jumpClock(c.tickAt(1, 11, 59));
+    pair.act(pair.a, 'rest.start', { pos: beds[0] }, 'too_early');
+    pair.jumpClock(c.tickAt(1, 12));
+    pair.act(pair.a, 'rest.start', { pos: beds[0] });
+    for (let i = 0; i < 100; i++) pair.step();
+    assert.deepEqual([c.timeOf(pair.tick).day, c.timeOf(pair.tick).hour, !!pair.records.rest?.[pair.a]], [1, 12, true]);
+    pair.act(pair.b, 'rest.start', { pos: beds[1] });
+    assert.equal(pair.tick <= c.tickAt(2, 6) && pair.state.clock.tick, c.tickAt(2, 6));
+    pair.step();
+    assert.deepEqual([pair.a, pair.b].map((id) => K.energyOf(pair.state, id).value), [100, 100]);
+  });
+}
+
+test('H17 · die Abrechnung nach Mittagsschlaf gleicht der nach Schlaf um 22 Uhr', (t) => {
+  const CELLS = [[10, 0, 10], [11, 0, 10]];
+  const start = startWorld(t.mock);
+  start.records.shipping = { main: { items: { 'item.crop.carrot': 4 } } };
+  const probe = new Hofpaar(structuredClone(start)), beds = bedsOf(probe), trough = nearBlock(probe, 'block.crate').map((v, i) => v + (i === 1 ? 3 : 0));
+  start.blockEdits.push({ pos: trough, blockId: 'block.trough' }, ...CELLS.map((_, i) => ({ pos: [trough[0] + 1 + i, trough[1], trough[2]], blockId: 'block.soil_sown' })));
+  start.blockEdits.sort((a, b) => a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2] || a.pos[0] - b.pos[0]);
+  start.records.field = Object.fromEntries(CELLS.map((_, i) => { const pos = [trough[0] + 1 + i, trough[1], trough[2]]; return [pos.join(), { pos, tilled: 0, ...(i ? {} : { wet: 1 }), crop: { id: 'crop.carrot', sown: 0, by: probe.a, days: 1 } }]; }));
+  start.records.trough = { [trough.join()]: { pos: trough, feed: 1 } };
+  start.records.animal = Object.fromEntries(['h1', 'h2'].map((id) => [id, { id, kind: 'animal.chicken', home: trough, born: 1, since: 0, mood: 3 }]));
+  const night = (hour) => {
+    const pair = new Hofpaar(structuredClone(start));
+    pair.approach(pair.a, beds[0], true);
+    pair.approach(pair.b, beds[1], true);
+    pair.jumpClock(K.tickAt(1, hour));
+    pair.act(pair.a, 'rest.start', { pos: beds[0] });
+    pair.act(pair.b, 'rest.start', { pos: beds[1] });
+    for (let i = 0; i < 4; i++) pair.step();
+    return pair.state;
+  };
+  const noon = night(12), late = night(22);
+  assert.deepEqual(noon.records, late.records);
+  assert.equal(noon.clock.tick, late.clock.tick);
+  assert.ok(noon.records.purse.main.coins > start.records.purse.main.coins, 'verkauft');
+  assert.ok(Object.values(noon.records.field).some((f) => f.crop.days > 1), 'gewachsen');
+  assert.ok(Object.values(noon.records.animal).some((a) => a.fed === 2 || a.fed === 1), 'gefressen');
+});
+
+test('H17 · Hinweis am Bett: vor 18 Uhr „Bis morgen ausruhen“, dazu, was heute noch ansteht', () => {
+  const hint = (more) => H.hintOf(H.handUse({ target: BED, actorId: 'a', ...more }));
+  assert.equal(hint({ minute: 720 }), 'Bis morgen ausruhen');
+  assert.equal(hint({ minute: 1079, ahead: 'heute ist noch Lichterabend' }), 'Bis morgen ausruhen · heute ist noch Lichterabend');
+  assert.equal(hint({ minute: 1080, ahead: 'heute ist noch Lichterabend' }), 'Schlafen');
+  assert.equal(hint({ minute: 1500 }), 'Schlafen');
+  const winter = 3 * 14 + 12, at = (day, h, m, records = {}) => V.festivalAhead(tickAt(day, h, m), records);
+  assert.deepEqual([at(winter, 6, 0), at(winter, 12, 0), at(winter, 16, 59)], ['Lichterabend', 'Lichterabend', 'Lichterabend']);
+  assert.deepEqual([at(winter, 17, 0), at(winter, 1, 0), at(winter - 1, 12, 0)], [null, null, null]);
+  const been = (year) => ({ villageFestival: { lanterns: { year, day: winter } } });
+  assert.deepEqual([at(winter, 12, 0, been(1)), at(winter + 56, 12, 0, been(1))], [null, 'Lichterabend'], 'schon mitgefeiert · im nächsten Jahr wieder');
+});
+

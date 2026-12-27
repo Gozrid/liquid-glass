@@ -46,7 +46,7 @@ import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, FEED, FERTILIZER, TROUGH_MAX,
 import { itemDef } from './content/items.js';
 import { CHEST_BLOCK, isClock } from './content/blocks.js';
 import { stationOf, toolOf, TOOLS } from './content/recipes.js';
-import { calendarOf } from './sim/clock.js';
+import { calendarOf, SLEEP_FROM } from './sim/clock.js';
 import { farmUseOf, lightSeedNear } from './sim/farm.js';
 
 export const ANIMAL_RADIUS = 0.7;
@@ -122,7 +122,7 @@ function feedUse(pos, records, inventory) {
   return { kind: 'animal.feed', payload: { pos }, verb: 'Füttern', what: level + lasts };
 }
 
-function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun' }) {
+function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun', minute = null, ahead = '' }) {
   // 1 · Tier im Blick
   if (animal) {
     const def = ANIMAL_BY_ID.get(animal.kind);
@@ -138,7 +138,10 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
     const pos = [...target.hit];
     const id = target.blockId;
     if (id === 'block.water' && canTakesWater(inventory, records, actorId)) return { kind: 'can.fill', payload: { pos }, verb: 'Kanne füllen' };
-    if (id === 'block.bed') return { kind: 'rest.start', payload: { pos }, verb: 'Schlafen' };
+    if (id === 'block.bed') {
+      const early = minute !== null && minute < SLEEP_FROM;
+      return { kind: 'rest.start', payload: { pos }, verb: early ? 'Bis morgen ausruhen' : 'Schlafen', ...(early && ahead ? { what: ahead } : {}) };
+    }
     if (id === CHEST_BLOCK) return { panel: 'chest', pos, verb: 'Truhe öffnen' };
     if (id === 'block.crate') return { panel: 'crate', pos, verb: 'Kiste öffnen' };
     if (isClock(id)) return { panel: 'clock', pos, verb: 'Uhr ablesen' };          // 7B: Zeit, Tag und Jahreszeit (play.js · readClock)

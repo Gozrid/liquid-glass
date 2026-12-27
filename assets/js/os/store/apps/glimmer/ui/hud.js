@@ -58,7 +58,7 @@
 //   showChapter(karte, { onWear(pieceId) })   Karte am Ende eines Kapitels (G7), karte aus chapterCard (ui/chapter-card.js). Im Stil der Morgenkarte, schließt
 //                               aber nie von selbst: Klick, Tipp oder eine neu gedrückte Taste. „Anziehen“ schließt sie und meldet das Andenken.
 //                               chapterOpen() → Kennung des Kapitels | null · closeChapter() · [data-glim-ui][data-view="chapter"] data-chapter
-//   setRest({ self, other })    self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
+//   setRest({ self, other, name })    self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
 //                               beendet. Nur other: kleiner Hinweis bei der Uhr, dass die andere schon liegt.
 //                               · [data-glim-rest] data-self, data-other; Knopf [data-glim-ui] data-act="wake"
@@ -176,7 +176,7 @@ export const REASONS = {
   not_tillable: 'Hier geht kein Beet – such freies Gras ohne etwas darauf.',
   not_soil: 'Säen geht nur auf Ackerboden – grab erst Gras um.',
   // Phase 2 (11.2), in der Reihenfolge der Simulation
-  too_early: 'Schlafen geht erst ab 18 Uhr.',
+  too_early: 'Ausruhen geht ab 12 Uhr.',
   no_energy: 'Dafür fehlt dir die Kraft – iss etwas oder schlaf dich aus.',
   no_tool: 'Dafür brauchst du erst das passende Werkzeug.',
   no_water: 'Kein Wasser da – füll die Kanne am Bach.',
@@ -1359,7 +1359,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     rest.replaceChildren(h('div.glim-rest-card', { role: 'status', 'aria-live': 'polite' },
       icon('moon'), h('h2', 'Gute Nacht'),
       h('div.glim-rest-who', who('Du', true), who('Die andere', other)),
-      h('p', other ? 'Ihr liegt beide – gleich wird es Morgen.' : 'Sobald die andere auch liegt, beginnt der neue Tag.'),
+      h('p', other ? 'Ihr liegt beide – gleich wird es Morgen.' : `Es geht weiter, sobald ${r.name || 'die andere'} auch liegt. Bewegen steht wieder auf.`),
       wake));
     rest.hidden = false;
   }

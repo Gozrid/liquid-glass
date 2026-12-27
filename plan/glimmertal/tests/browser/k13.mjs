@@ -5,10 +5,10 @@
 //   hand         jede Gabe in der Hand beider Geräte (B24), erste Ecke des Formstabs, Leiste ohne „0“, Karte ohne Probestollen (B27)
 //   einladen-a   A stößt nacheinander alles an, B bekommt je eine Meldung (B25), dabei zwei Freundschaftsstufen auf einmal (B26). einladen-b umgekehrt
 //   bild         Meldung, Pfeil und Zeile der Gabe in allen vier Formaten
-// Das Bett nimmt eine Figur erst ab 18 Uhr auf (H17 senkt das). Für die Zeile davor liefert die Prüfung sim/clock.js mit früherer Stunde aus.
+// Das Bett nimmt eine Figur ab 12 Uhr auf (H17), die Meldung dazu kommt vor 18 Uhr.
 import fs from 'node:fs';
 import path from 'node:path';
-import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, ROOT, runDir, sleep, tally } from '../lib.mjs';
+import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-licht-mess.mjs';
 import { aim, face } from './2i-hof-hilfen.mjs';
 import { chooseGift, closeJournal, lookAt, openJournal, statusText } from './6i-hilfen.mjs';
@@ -51,7 +51,7 @@ const touching = (p, sel) => p.page.evaluate(([w, s]) => {
   return hit;
 }, [WIN, sel]);
 
-async function pairIn(world, early) {
+async function pairIn(world) {
   const pair = [];
   for (const [i, size] of [{ width: 1280, height: 800 }, { width: 1180, height: 820, hasTouch: true }].entries()) {
     const p = await openContext(browser, { ...size, tag: `${'AB'[i]}: ` });
@@ -59,11 +59,6 @@ async function pairIn(world, early) {
     p.tag = 'AB'[i];
     p.page.setDefaultTimeout(12000);
     pair.push(p);
-    if (early) {
-      const src = fs.readFileSync(path.join(ROOT, 'assets/js/os/store/apps/glimmer/sim/clock.js'), 'utf8');
-      if (!src.includes('BED_FROM = 1080')) throw new Error('BED_FROM ist nicht mehr 1080: Ersatz in dieser Prüfung streichen');
-      await p.page.route('**/glimmer/sim/clock.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: src.replace('BED_FROM = 1080', 'BED_FROM = 360') }));
-    }
     await devApp(p.page);
     await stateIs(p, 'menu');
   }
@@ -76,13 +71,13 @@ async function pairIn(world, early) {
   await loaded(A); await loaded(B);
   return pair;
 }
-async function part(name, world, opt, fn) {
+async function part(name, world, fn) {
   if (only.length && !only.includes(name)) return;
   t.note(`--- ${name}`);
   const t0 = Date.now();
   let pair = [];
   try {
-    pair = await pairIn(world(), opt.early);
+    pair = await pairIn(world());
     await fn(...pair);
     t.check(`${name}: beide Welten sind danach gleich`, !!await sameLive(...pair));
   } catch (err) {
@@ -105,7 +100,7 @@ function handWorld() {
   for (const id of [a, b]) s.records.inventory[id] = { items: { 'block.plank': 40, 'block.stone': 40 }, bar: ['block.plank', 'block.stone', 'block.lantern', null, null, null, null, null, null] };
   return sorted(s);
 }
-await part('hand', handWorld, {}, async (A, B) => {
+await part('hand', handWorld, async (A, B) => {
   const KEYS = { formstab: ['Formstab', 'setzt die erste Ecke', 'baut ab'], wasserform: ['Wasserform', 'setzt eine Quelle', 'nimmt sie fort'], steinruf: ['Steinruf', 'hebt', 'senkt'],
     lichtsaat: ['Lichtsaat', 'pflanzt auf Gras oder Erde', 'nimmt sie auf'], freiform: ['Freies Formen', 'wählt eine Ecke', 'verwirft die Auswahl'] };
   for (const p of [A, B]) {
@@ -235,7 +230,7 @@ const seen = (p, id) => p.page.evaluate((id) => window.__inv.filter((x) => x.id 
 const clock = (p) => p.page.evaluate(() => Date.now());
 for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
   let probe;
-  await part(name, () => { const { probe: x, ...s } = inviteWorld(host); probe = x; return s; }, { early: true }, async (...pair) => {
+  await part(name, () => { const { probe: x, ...s } = inviteWorld(host); probe = x; return s; }, async (...pair) => {
     const me = pair[host], you = pair[1 - host], who = NAMES[host + 1];
     await watch(me); await watch(you);
     const ask = (p, kind, payload) => dbg(p, (d, [k, x]) => d.request(k, x), [kind, payload]);
@@ -305,7 +300,7 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
 }
 
 // ---------- Bilder in allen Formaten ----------
-await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = undefined; delete s.probe; globalThis.__ghost = probe.ghosts; return s; }, {}, async (A, B) => {
+await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = undefined; delete s.probe; globalThis.__ghost = probe.ghosts; return s; }, async (A, B) => {
   await chooseGift(B, 'freiform'); await sleep(200);
   let n = 0;
   for (const gift of ['steinruf', 'freiform']) {

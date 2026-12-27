@@ -55,7 +55,7 @@ import { blueprintRules, blueprintCells, blueprintNeed, blueprintSkips } from '.
 import { farmRules, farmSystem, hiveSites, troughSites, troughsOf } from './sim/farm.js';
 import { craftRules } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
-import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
+import { createVillage, festivalAhead, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelUse } from './sim/story.js';
@@ -915,6 +915,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const season = calendarOf(today()).season;
     return seeds.find((id) => sowSeasons(cropOfSeed(id)).includes(season)) || seeds[0] || null;
   }
+  /** Was ein Nachmittag im Bett verpassen ließe, für den Hinweis am Bett (H17): das Fest von heute, sonst der Schritt, der auf den Abend wartet (G6). */
+  function aheadToday() {
+    const fest = village ? festivalAhead(lastTick, rec) : null;
+    if (fest) return `heute ist noch ${fest}`;
+    const step = STORY_CHAPTERS.prolog?.steps.find((s) => s.id === rec.story.prolog?.step);
+    return step?.when?.op === 'evening' ? 'ab 18 Uhr geht eure Geschichte weiter' : '';
+  }
   /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
   function useNow() {
     if (sight.person) return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
@@ -934,10 +941,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const wild = target ? wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: target.blockId, pos: target.hit }) : null;
     if (wild) return wild;
     // Hof, davor 7F: Glimmerwesen (Mitbringsel, Streicheln, Anbieten) und Düngen
-    const day = today();
+    const day = today(), time = worldClock().timeOf(lastTick);
     return handUse({
       target, pet: sight.pet ?? null, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(), tick: lastTick,
-      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day), stalls: animalOfItem(heldOwn()) ? freeStalls(rec, allTroughs()) : null,
+      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day), minute: time.minute, ahead: aheadToday(),
+      stalls: animalOfItem(heldOwn()) ? freeStalls(rec, allTroughs()) : null,
     });
   }
   function atFestival() {
@@ -1638,7 +1646,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const resting = !!rec.rest[actorId];
     if (resting && !pending && (axes.right || axes.forward || axes.jump)) wakeUp();
     const restKey = `${resting ? 1 : 0}${rec.rest[otherId] ? 1 : 0}`;
-    if (restKey !== hudKey.rest) { hudKey.rest = restKey; hud.setRest(restKey === '00' ? null : { self: resting, other: !!rec.rest[otherId] }); }
+    if (restKey !== hudKey.rest) { hudKey.rest = restKey; hud.setRest(restKey === '00' ? null : { self: resting, other: !!rec.rest[otherId], name: nameOf(rec.look[otherId]) }); }
 
     // Die andere Figur und Bewohner entfallen im Bild, solange sie dicht vor dem Auge stehen. In einer Szene zeigt die Zeitleiste ihre Figuren
     const veil = (id, pos) => {
