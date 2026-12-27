@@ -1,9 +1,10 @@
-// k15.mjs — Glimmertal, Korrekturen H19, H16 und H18 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
+// k15.mjs — Glimmertal, Korrekturen H19, H16, H18, H17 und H22 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog] [mittag] [tisch]
 //
 // abend: 13. Frühling kurz vor Mitternacht bis zum 1. Sommer, B lädt dazwischen neu · bett: Wer liegt, liest nichts · wesen: der ganze Weg zu zwei
 // Funkelfüchsen, dazu Karte und Hinweis in vier Formaten · trog: Füllstand in Bild und Hinweis, Hunger am Morgen
+// mittag: am Festtag um 12 Uhr hinlegen, Meldung und Karte in vier Formaten, 6 Uhr mit voller Kraft · tisch: beide satt am selben Tisch
 import fs from 'node:fs';
 import path from 'node:path';
 import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
@@ -148,10 +149,15 @@ await part('wesen', () => {
   const near = travelCells((p) => w.world.getBlock(...p), w.blocks, at, 2);
   const taken = new Set([at, ...near].map((c) => `${c[0]},${c[2]}`)), solid = (p) => w.blocks.list[w.blocks.index[w.world.getBlock(...p)]].solid;
   const mid = near[0].map((v, i) => (v + near[1][i]) / 2);
+  // Fabius darf nicht zwischen einer Figur und ihrer Pflanze stehen
+  const clear = (x, z) => near.slice(0, 2).every((n) => {
+    const d = [x - n[0], z - n[2]], f = [at[0] - n[0], at[2] - n[2]], k = Math.max(0, Math.min(1, (d[0] * f[0] + d[1] * f[1]) / (d[0] ** 2 + d[1] ** 2 || 1)));
+    return Math.hypot(f[0] - k * d[0], f[1] - k * d[1]) > 0.9;
+  });
   const cells = [];
   for (let x = at[0] - 4; x <= at[0] + 4; x++) for (let z = at[2] - 4; z <= at[2] + 4; z++) {
     const c = [x, near[0][1] - 1, z], far = Math.hypot(x - mid[0], z - mid[2]);
-    if (far > 1.2 && far < 3 && !taken.has(`${x},${z}`) && solid(c) && [1, 2].every((h) => w.world.getBlock(x, c[1] + h, z) === 'block.air')) cells.push([far, c]);
+    if (far > 1.2 && far < 3 && !taken.has(`${x},${z}`) && clear(x, z) && solid(c) && [1, 2].every((h) => w.world.getBlock(x, c[1] + h, z) === 'block.air')) cells.push([far, c]);
   }
   plants = cells.sort((x, y) => x[0] - y[0]).slice(0, 3).map(([, c]) => c);
   if (plants.length < 3) throw new Error('kein Platz für drei Pflanzen');
@@ -276,6 +282,94 @@ await part('trog', () => lindhain(3, 9, 0, (s, a, b) => {
   await dbg(A, (d, pos) => d.request('block.remove', { pos }), T2);
   await settled(A);
   for (const p of [A, B]) t.check(`${p.tag} · ohne Trog kein Stroh`, await until(p, (d) => d.scene().props.filter((x) => x.kind === 'feed').length === 1) === true);
+});
+
+// ---------- H17 ----------
+const SIZES = { quer: { width: 1180, height: 820 }, hoch: { width: 820, height: 1180 }, handy: { width: 390, height: 844 } };
+const plain = (p, sel) => p.page.evaluate(([w, s]) => { const e = document.querySelector(`${w} ${s}`); return e?.getClientRects().length ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, [WIN, sel]);
+const inside = (p, sel) => p.page.evaluate(([w, s]) => { const r = document.querySelector(`${w} ${s}`)?.getBoundingClientRect(), g = document.querySelector(`${w} .glim-play`).getBoundingClientRect();
+  return !!r?.width && r.left >= g.left - 1 && r.right <= g.right + 1 && r.top >= g.top - 1 && r.bottom <= g.bottom + 1; }, [WIN, sel]);
+const shows = async (p, sel, text, ms = 5000) => { for (const end = Date.now() + ms; Date.now() < end;) { if ((await plain(p, sel)).includes(text)) return true; await sleep(60); } return false; };
+const REST = '[data-glim-rest] .glim-rest-card', INVITE = '[data-glim-invite]';
+await part('mittag', () => lindhain(12, 11, 57, (s) => {
+  put(s, TROUGHS.map((pos) => [pos, 'block.bed']));
+  for (const id of open(s).ids) s.records.energy = { ...s.records.energy, [id]: { value: 40, max: 100 } };
+}), async (A, B) => {
+  const [ada, bo] = [A, B], [BED_A, BED_B] = TROUGHS;
+  await aim(ada, BED_A); await aim(bo, BED_B);
+  t.check('A · vor 12 Uhr abgelehnt: „Ausruhen geht ab 12 Uhr.“', (await press(ada), await hears(ada, 'Ausruhen geht ab 12 Uhr.')));
+  await clock(A, B, 12, 12, 0);
+  for (const p of [A, B]) t.check(`${p.tag} · am Bett: ausruhen, und das Fest steht dabei`, await hintIs(p, 'Bis morgen ausruhen · heute ist noch Blütenfest'), await hint(p));
+  await shot(A, 'mittag-hinweis-A');
+  for (const [name, size] of Object.entries(SIZES)) { await B.page.setViewportSize(size); await sleep(600); await shot(B, `mittag-hinweis-${name}`); t.check(`Hinweis am Bett passt ins Bild · ${name}`, await inside(B, '[data-glim-hint]')); }
+  await B.page.setViewportSize(SIZES.quer);
+  await press(ada);
+  t.check('B liest: „Ada möchte bis morgen ausruhen.“', await shows(B, INVITE, 'Ada möchte bis morgen ausruhen.'), await plain(B, INVITE));
+  await shot(B, 'mittag-meldung-B');
+  t.check('A liest, worauf sie wartet', await shows(A, REST, 'Es geht weiter, sobald Bo auch liegt. Bewegen steht wieder auf.'), await plain(A, REST));
+  await shot(A, 'mittag-karte-A');
+  await sleep(1500);
+  t.check('eine allein beendet den Tag nicht', await dbg(A, (d) => d.records().calendar.main.day) === 12);
+  await A.page.keyboard.down('KeyW'); await sleep(200); await A.page.keyboard.up('KeyW');
+  t.check('Bewegen steht wieder auf, die Meldung geht', await until(B, (d) => !Object.keys(d.records().rest).length) === true && !await plain(B, INVITE));
+  // Jetzt liegt B, in drei Formaten
+  await aim(bo, BED_B); await hintIs(bo, /^Bis morgen/);
+  await press(bo);
+  t.check('A liest: „Bo möchte bis morgen ausruhen.“', await shows(A, INVITE, 'Bo möchte bis morgen ausruhen.'));
+  for (const [name, size] of Object.entries(SIZES)) {
+    await B.page.setViewportSize(size); await sleep(600); await shot(B, `mittag-karte-${name}`);
+    t.check(`Karte im Liegen passt ins Bild · ${name}`, await inside(B, REST) && await shows(B, REST, 'Es geht weiter, sobald Ada auch liegt.'));
+  }
+  await B.page.setViewportSize(SIZES.quer);
+  await aim(ada, BED_A); await hintIs(ada, /^Bis morgen/);
+  await press(ada);
+  for (const p of [A, B]) {
+    await card(p, 13);
+    t.check(`${p.tag} · 6 Uhr am nächsten Morgen mit 100`, await until(p, (d) => d.records().calendar.main.day === 13 && d.records().energy[d.actorId].value === 100) === true);
+    await dismiss(p);
+  }
+});
+
+// ---------- H22 ----------
+const PIE = 'item.food.leek_pie', TASTY = 'Zusammen schmeckt es besser: +5 Energie für euch beide.';
+await part('tisch', () => lindhain(5, 10, 0, (s, a, b) => {
+  put(s, [[TROUGHS[0], 'block.table']]);
+  Object.assign(s.actors[b], { pos: [-15.5, 20, -30.5] });
+  for (const id of [a, b]) s.records.inventory[id].items[PIE] = 4;
+  s.records.energy = { [a]: { value: 100, max: 100 }, [b]: { value: 100, max: 100 } };
+}), async (A, B) => {
+  const pies = (p) => dbg(p, (d, id) => d.items()[id] ?? 0, PIE), bells = (p) => dbg(p, (d) => d.audio().sounds.played['story.agree'] || 0);
+  for (const p of [A, B]) { await hold(p, PIE); await aim(p, TROUGHS[0]); }
+  for (const p of [A, B]) t.check(`${p.tag} · am Tisch verrät der Hinweis das Mitessen`, await hintIs(p, 'Essen · Lauchkuchen · zu zweit gibt es mehr'), await hint(p));
+  await shot(A, 'tisch-hinweis-A');
+  for (const [name, size] of Object.entries(SIZES)) { await B.page.setViewportSize(size); await sleep(600); await shot(B, `tisch-hinweis-${name}`); t.check(`Hinweis am Tisch passt ins Bild · ${name}`, await inside(B, '[data-glim-hint]')); }
+  await B.page.setViewportSize(SIZES.quer);
+  await sleep(400);
+  await press(A);
+  t.check('A isst satt, weil B am Tisch steht', await pies(A) === 3);
+  t.check('B liest: „Ada isst gerade. Iss mit!“', await shows(B, INVITE, 'Ada isst gerade. Iss mit!'), await plain(B, INVITE));
+  await shot(B, 'tisch-einladung-B');
+  const before = await Promise.all([A, B].map(bells));
+  await hintIs(B, /^Essen/);
+  await press(B);
+  const [pa, pb] = await Promise.all([A, B].map((p) => dbg(p, (d) => d.me().pos)));
+  await Promise.all([face(A, [pb[0], pb[1] + 1.8, pb[2]]), face(B, [pa[0], pa[1] + 1.8, pa[2]])]);
+  await sleep(500);
+  await Promise.all([A, B].map((p) => shot(p, `tisch-herz-${p.tag}`)));
+  for (const [i, p] of [A, B].entries()) {
+    t.check(`${p.tag} · liest „Zusammen schmeckt es besser“ und hört es`, await hears(p, TASTY) && await bells(p) > before[i]);
+    t.check(`${p.tag} · wird nicht noch einmal zum Essen gebeten`, !await plain(p, INVITE), await plain(p, INVITE));
+  }
+  for (const p of [A, B]) { await aim(p, TROUGHS[0]); t.check(`${p.tag} · danach sagt der Hinweis nur noch „Essen“`, await hintIs(p, 'Essen · Lauchkuchen'), await hint(p)); }
+  // Allein und satt bleibt es bei der Ablehnung
+  const count = await pies(A);
+  await clock(A, B, 5, 10, 30);
+  await dbg(B, (d) => d.look(Math.PI / 2, 0));
+  await B.page.keyboard.down('KeyW'); await sleep(2200); await B.page.keyboard.up('KeyW');
+  const far = await dbg(B, (d) => d.me().pos);
+  await aim(A, TROUGHS[0]); await hintIs(A, /^Essen/);
+  if (Math.hypot(far[0] + 12.5, far[2] + 29.5) > 4.5) { await press(A); t.check('A · allein und satt: kein Gericht verschwendet', await pies(A) === count, J(far)); await shot(A, 'tisch-satt-allein'); }
+  else t.check('B ist weit genug weg', false, J(far));
 });
 
 fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
