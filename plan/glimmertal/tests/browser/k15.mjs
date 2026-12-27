@@ -149,15 +149,10 @@ await part('wesen', () => {
   const near = travelCells((p) => w.world.getBlock(...p), w.blocks, at, 2);
   const taken = new Set([at, ...near].map((c) => `${c[0]},${c[2]}`)), solid = (p) => w.blocks.list[w.blocks.index[w.world.getBlock(...p)]].solid;
   const mid = near[0].map((v, i) => (v + near[1][i]) / 2);
-  // Fabius darf nicht zwischen einer Figur und ihrer Pflanze stehen
-  const clear = (x, z) => near.slice(0, 2).every((n) => {
-    const d = [x - n[0], z - n[2]], f = [at[0] - n[0], at[2] - n[2]], k = Math.max(0, Math.min(1, (d[0] * f[0] + d[1] * f[1]) / (d[0] ** 2 + d[1] ** 2 || 1)));
-    return Math.hypot(f[0] - k * d[0], f[1] - k * d[1]) > 0.9;
-  });
   const cells = [];
   for (let x = at[0] - 4; x <= at[0] + 4; x++) for (let z = at[2] - 4; z <= at[2] + 4; z++) {
     const c = [x, near[0][1] - 1, z], far = Math.hypot(x - mid[0], z - mid[2]);
-    if (far > 1.2 && far < 3 && !taken.has(`${x},${z}`) && clear(x, z) && solid(c) && [1, 2].every((h) => w.world.getBlock(x, c[1] + h, z) === 'block.air')) cells.push([far, c]);
+    if (far > 1.2 && far < 3 && !taken.has(`${x},${z}`) && solid(c) && [1, 2].every((h) => w.world.getBlock(x, c[1] + h, z) === 'block.air')) cells.push([far, c]);
   }
   plants = cells.sort((x, y) => x[0] - y[0]).slice(0, 3).map(([, c]) => c);
   if (plants.length < 3) throw new Error('kein Platz für drei Pflanzen');
@@ -191,11 +186,13 @@ await part('wesen', () => {
     await p.page.keyboard.press('Escape');
     await p.page.locator(`${WIN} ${SHOP}`).waitFor({ state: 'hidden' });
   }
-  // Am Tag: Jede erntet eine Pflanze und hat damit ihre Beere, die dritte bleibt stehen
+  // Ab 19 Uhr sind Fabius und die Nachbarn fort und stehen nicht mehr vor den Pflanzen
+  await clock(A, B, 22, 19, 30);
+  // Vor der Nacht: Jede erntet eine Pflanze und hat damit ihre Beere, die dritte bleibt stehen
   for (const [i, p] of [A, B].entries()) {
     await hold(p, 'block.plank');
     await look(p, plants[i]);
-    t.check(`${p.tag} · am Tag: Ernten mit zweiter Zeile`, await hintIs(p, 'Ernten · Glimmerbeere | ab 21 Uhr kommt Besuch'), await hint(p));
+    t.check(`${p.tag} · vor 21 Uhr: Ernten mit zweiter Zeile`, await hintIs(p, 'Ernten · Glimmerbeere | ab 21 Uhr kommt Besuch'), await hint(p));
     if (i) {
       for (const [name, size] of Object.entries({ quer: { width: 1180, height: 820 }, hoch: { width: 820, height: 1180 }, handy: { width: 390, height: 844 } })) {
         await p.page.setViewportSize(size);
@@ -203,7 +200,7 @@ await part('wesen', () => {
         await shot(p, `wesen-hinweis-${name}`);
         await dbg(p, (d) => d.hud.showSummary({ day: 14, weather: 'sun', earned: 84, sold: [{ itemId: 'item.egg', n: 3 }], energy: { value: 60, max: 100 }, note: 'awake',
           notes: ['Morgen beginnt der Sommer. Erntet heute, was reif ist: 8 Pflanzen verdorren über Nacht.', '2 Tiere fanden nichts im Trog.', 'Eure Glimmerbeeren sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.'] }));
-        await sleep(200);
+        await sleep(600);
         const box = await p.page.evaluate((w) => { const c = document.querySelector(`${w} .glim-sum-card`), r = c.getBoundingClientRect(), g = document.querySelector(`${w} .glim-play`).getBoundingClientRect();
           return { in: r.left >= g.left && r.right <= g.right && r.top >= g.top && r.bottom <= g.bottom, scrollt: c.scrollHeight - c.clientHeight, breit: c.scrollWidth - c.clientWidth }; }, WIN);
         t.check(`Morgenkarte mit drei Sätzen · ${name}`, box.in && box.scrollt <= 0 && box.breit <= 0, J(box));
@@ -217,7 +214,7 @@ await part('wesen', () => {
     t.check(`${p.tag} · hat ihre Beere`, await until(p, (d, id) => d.items()[id] >= 1, FRUIT) === true);
     await hold(p, FRUIT);
     await look(p, plants[2]);
-    t.check(`${p.tag} · am Tag mit der Beere: „Erst in der Nacht“`, await hintIs(p, /^Erst in der Nacht – ab 21 Uhr/), await hint(p));
+    t.check(`${p.tag} · vor 21 Uhr mit der Beere: „Erst in der Nacht“`, await hintIs(p, /^Erst in der Nacht – ab 21 Uhr/), await hint(p));
     await shot(p, `wesen-tag-beere-${p.tag}`);
     await press(p);
     t.check(`${p.tag} · und die Pflanze bleibt stehen`, await dbg(p, (d, k) => d.records().field[k].crop.ripe, plants[2].join()) === true);
@@ -291,7 +288,7 @@ const inside = (p, sel) => p.page.evaluate(([w, s]) => { const r = document.quer
   return !!r?.width && r.left >= g.left - 1 && r.right <= g.right + 1 && r.top >= g.top - 1 && r.bottom <= g.bottom + 1; }, [WIN, sel]);
 const shows = async (p, sel, text, ms = 5000) => { for (const end = Date.now() + ms; Date.now() < end;) { if ((await plain(p, sel)).includes(text)) return true; await sleep(60); } return false; };
 const REST = '[data-glim-rest] .glim-rest-card', INVITE = '[data-glim-invite]';
-await part('mittag', () => lindhain(12, 11, 57, (s) => {
+await part('mittag', () => lindhain(12, 11, 0, (s) => {
   put(s, TROUGHS.map((pos) => [pos, 'block.bed']));
   for (const id of open(s).ids) s.records.energy = { ...s.records.energy, [id]: { value: 40, max: 100 } };
 }), async (A, B) => {
@@ -363,7 +360,7 @@ await part('tisch', () => lindhain(5, 10, 0, (s, a, b) => {
   for (const p of [A, B]) { await aim(p, TROUGHS[0]); t.check(`${p.tag} · danach sagt der Hinweis nur noch „Essen“`, await hintIs(p, 'Essen · Lauchkuchen'), await hint(p)); }
   // Allein und satt bleibt es bei der Ablehnung
   const count = await pies(A);
-  await clock(A, B, 5, 10, 30);
+  await clock(A, B, 5, 11, 0);                                          // länger als 30 Sekunden her
   await dbg(B, (d) => d.look(Math.PI / 2, 0));
   await B.page.keyboard.down('KeyW'); await sleep(2200); await B.page.keyboard.up('KeyW');
   const far = await dbg(B, (d) => d.me().pos);
