@@ -5,8 +5,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, ROOT, WHERE, assertServer, closeAll, closeApp, desktop, devApp, inApp, launch, openContext, runDir, sleep, storeInstall, sysOpen, tally } from '../lib.mjs';
+import { BASE, ROOT, WHERE, assertServer, closeAll, closeApp, desktop, devApp, inApp, launch, mod, openContext, runDir, sleep, storeInstall, sysOpen, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, newWorld, stateIs, way } from './1i-licht-mess.mjs';
+import { playedWorld } from '../szenen/welt.mjs';
+
+const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
 
 await assertServer();
 const run = runDir('k19');
@@ -252,7 +255,7 @@ await part('abbruch', async () => {
   await done(A, B);
 });
 
-// Was k10 dazugebracht hat: Figuren-Editor beim ersten Betreten, Hinweiskasten, Seite „Steuerung“
+// Was k08 und k10 dazugebracht haben: Frage nach der Figur, Figuren-Editor beim ersten Betreten, Hinweiskasten, Seite „Steuerung“
 await part('hilfen', async () => {
   const A = await open({ width: 1280, height: 800, tag: 'A: ' });
   const B = await open({ width: 390, height: 844, hasTouch: true, tag: 'B: ', hints: true });
@@ -279,6 +282,15 @@ await part('hilfen', async () => {
   const menu = await tilt('steuerung-menue', '.glim-controls');
   t.check('B15 · Seite „Steuerung“ im Startmenü: Die Tafel deckt sie ganz ab, danach ist sie samt Fokus wie zuvor', menu.ok, J(menu.seen));
   await B.page.locator(`${WIN} .glim-controls [data-act="done"]`).tap();
+  // Welt aus einer Datei geöffnet (S6)
+  const world = playedWorld('altwald', 'bruecke');
+  await B.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'probe.world', mimeType: 'application/json', buffer: Buffer.from(encodeWorld(world)) });
+  await B.page.locator(`${WIN} .glim-world[data-world="${world.worldId}"] [data-act="open-world"]`).tap();
+  await B.page.waitForSelector(`${WIN} .glim-over [data-act="figure-1"]`);
+  const who = await tilt('frage', '.glim-over .glim-panel');
+  t.check('B15 · Frage nach der Figur: Die Tafel deckt sie ganz ab, danach ist sie samt Fokus wie zuvor', who.ok && who.seen.after.text.includes('Welche Figur spielst du'), J(who.seen));
+  await B.page.locator(`${WIN} .glim-over .glim-panel [data-act="menu"]`).tap();
+  await stateIs(B, 'menu');
   await newWorld(A, 'Hilfenprobe');
   await B.page.locator(way('join')).tap();
   await stateIs(B, 'lobby');
