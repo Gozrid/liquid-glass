@@ -145,11 +145,20 @@ await section('verzug', async () => {
     const late = trail.find(([at]) => at > 70) ?? trail.at(-1);
     return { los: start && Math.round(start), nach: Math.round(last - t1), rest: Math.round(way(late[1], q) * 1000) / 1000 };
   }, i);
-  const measure = async (p) => { const l = []; for (let i = 0; i < 15; i++) l.push(await one(p, i)); return { los: median(l.map((x) => x.los ?? 9999)), losMax: Math.max(...l.map((x) => x.los ?? 9999)), nach: median(l.map((x) => x.nach)), nachMax: Math.max(...l.map((x) => x.nach)), rest: median(l.map((x) => x.rest)), restMax: Math.max(...l.map((x) => x.rest)) }; };
-  const host = await measure(A), near = await measure(B);
+  const sum = (l) => ({ los: median(l.map((x) => x.los ?? 9999)), losMax: Math.max(...l.map((x) => x.los ?? 9999)), nach: median(l.map((x) => x.nach)), nachMax: Math.max(...l.map((x) => x.nach)), rest: median(l.map((x) => x.rest)), restMax: Math.max(...l.map((x) => x.rest)) });
+  const measure = async (p, n = 15) => { const l = []; for (let i = 0; i < n; i++) l.push(await one(p, i)); return l; };
+  const host = sum(await measure(A)), near = sum(await measure(B));
   await line(A, 40, 20);
   await line(B, 40, 20);
-  const far = await measure(B);
+  // Wie viel nachgleitet, hängt davon ab, wie die Schritte beider Geräte zueinander liegen: Trifft eine Meldung mal vor, mal nach dem Schritt
+  // der Gastgeberin ein, geht ihre Figur einen Schritt (0,215 Blöcke) mehr oder weniger. Die Lage steht je Verbindung fest, eine einzelne ist
+  // also ein Los (reine Rechnung: 9 von 100 über 0,1). Deshalb fünf Lagen, der Median gilt über alle: Ein stockendes Bild verschiebt sie
+  const rounds = [];
+  for (let i = 0; i < 5; i++) {
+    await dbg(A, (d) => { const end = performance.now() + 330 + Math.random() * 50; while (performance.now() < end); });
+    rounds.push(await measure(B, 9));
+  }
+  const far = { ...sum(rounds.flat()), jeLage: rounds.map((l) => median(l.map((x) => x.rest))) };
   metrics.verzug = { gastgeberin: host, gast: near, gastMit100msLaufzeit: far };
   t.check('Gast: Losgehen nach höchstens 60 ms (Median aus 15)', near.los <= 60, J(metrics.verzug));
   // Nach dem Loslassen läuft nur der angefangene Schritt zu Ende (0 bis 50 ms, je nach Zeitpunkt), wie im Bild der Gastgeberin
@@ -237,23 +246,28 @@ await section('leitung', async () => {
 await section('treppe', async () => {
   // Die Treppe der Tiefmine hinauf und hinunter, danach ins Bett, alles mit Laufzeit
   const [A, B] = await pair(worldWith({ chapter: 'kammgebirge', step: 'start', at: [[22.5, 13, 48.5], [21.5, 13, 47.5]] }));
-  await line(A, 50, 30, 0.01);
-  await line(B, 50, 30, 0.01);
-  await watch(B);
-  const ys = [];
-  for (const yaw of [NORTH, SOUTH, NORTH]) {
-    await dbg(B, (d, yaw) => { d.look(yaw, 0); d.move(0, 1); window.__hops = setInterval(() => d.move(0, 1, true), 200); }, yaw);
-    await sleep(3500);
-    await B.page.evaluate(() => clearInterval(window.__hops));
-    await halt(B);
-    await sleep(1200);
-    const g = await gap(A, B);
-    ys.push(g.mine[1]);
-    t.check('Treppe: dieselbe Stelle auf beiden Geräten', g.ab < 0.05, J(g));
+  // N7 lässt bei 1 % Verlust ein bis zwei harte Sprünge in fünf Minuten zu: Fehlt die Meldung mit dem Absprung, liegen beide Rechnungen zwei
+  // Stufen auseinander. Ohne Verlust springt es nie. Reine Rechnung: 0 von 400 Läufen ohne, 37 von 1000 mit Verlust, nie zweimal im selben
+  metrics.treppe = [];
+  for (const [loss, most, name] of [[0, 0, 'ohne Verlust kein sichtbarer Sprung'], [0.01, 1, 'mit 1 % Verlust höchstens ein Sprung']]) {
+    await line(A, 50, 30, loss);
+    await line(B, 50, 30, loss);
+    await watch(B);
+    const ys = [];
+    for (const yaw of [NORTH, SOUTH, NORTH, SOUTH].slice(0, loss ? 3 : 4)) {
+      await dbg(B, (d, yaw) => { d.look(yaw, 0); d.move(0, 1); window.__hops = setInterval(() => d.move(0, 1, true), 200); }, yaw);
+      await sleep(3500);
+      await B.page.evaluate(() => clearInterval(window.__hops));
+      await halt(B);
+      await sleep(1200);
+      const g = await gap(A, B);
+      ys.push(g.mine[1]);
+      t.check(`Treppe, Verlust ${loss * 100} %: dieselbe Stelle auf beiden Geräten`, g.ab < 0.05, J(g));
+    }
+    const w = await watched(B);
+    metrics.treppe.push({ verlust: loss, hoehen: ys, spruenge: w.jumps });
+    t.check(`Treppe: oben und unten gewesen, ${name}`, Math.max(...ys) - Math.min(...ys) >= 3 && w.jumps.length <= most, J(metrics.treppe.at(-1)));
   }
-  const w = await watched(B);
-  metrics.treppe = { hoehen: ys, spruenge: w.jumps };
-  t.check('Treppe: oben und unten gewesen, kein sichtbarer Sprung', Math.max(...ys) - Math.min(...ys) >= 3 && w.jumps.length === 0, J(metrics.treppe));
   await end(A, B);
 });
 await section('bett', async () => {
