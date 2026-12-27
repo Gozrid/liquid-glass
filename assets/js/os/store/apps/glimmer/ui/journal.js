@@ -41,7 +41,7 @@ import { controlSvg } from './pixels.js';
 import { MAP_HALO, TILE, createMapSurface, mapGrid, mapMarks, mapPixels, seenOf, tilesToFill, MARK_NAME, cleanMarkName } from '../sim/map.js';
 import { fabiusReturn, friendHelps, friendNext, friendUnlocked, friendView, markLimit, villageReputation, villageSideStory } from '../sim/village.js';
 import { dayLengthOf, timeOf } from '../sim/clock.js';
-import { arrowFocus, panelKeys, freeformHand, copyCheck, copyPayload, cleanName, blueprintName, blueprintRows, blueprintShape,
+import { arrowFocus, controlText, panelKeys, touchOn, freeformHand, copyCheck, copyPayload, cleanName, blueprintName, blueprintRows, blueprintShape,
   sizeText, turnText, thingDef, SEASON_NAME, COPY_PROBLEMS, FREEFORM_LIMITS } from './hud.js';
 import { itemDef } from '../content/items.js';
 import { PEOPLE } from '../content/people/index.js';
@@ -542,7 +542,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
       h('p.glim-journal-small', 'Gilt für euch beide. Nachts kommen keine Schatten und keine Wesen, und Wächter löst ihr mit einem Rätsel statt mit Schlägen. Ihr könnt jederzeit wechseln.'),
       h('h4', 'Gaben'), h('ul.glim-journal-gifts', {}, [['thread', 'Glimmerfaden'], ['formstab', 'Formstab'], ...Object.entries(gifts)].map(([id, name]) =>
         h('li', { dataset: { ability: id, unlocked: String(Boolean(abilities?.[id])) } }, name,
-          h('b', abilities?.[id] ? 'Freigeschaltet' : 'Noch verborgen')))),
+          h('b', !abilities?.[id] ? 'Noch verborgen' : `Freigeschaltet · ${id === 'thread' ? controlText('thread', touchOn(root)) : 'unten auswählen'}`)))),
       abilities?.formstab ? h('div.glim-journal-actions', {}, button(formActive ? 'Formstab ablegen' : 'Formstab benutzen',
         'formstab', { 'aria-pressed': String(Boolean(formActive)), onclick: () => onForm() })) : null,
       h('div.glim-journal-actions', {}, Object.entries(gifts).filter(([id]) => abilities?.[id]).map(([id, name]) =>
