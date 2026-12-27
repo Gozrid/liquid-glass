@@ -344,6 +344,7 @@ await part('vorrang', () => {
 });
 
 // ---------- H17 ----------
+const settledOff = async (p) => { for (let i = 0; i < 40; i++) { if (!await plain(p, INVITE) && !await plain(p, '.glim-hud-wait')) return true; await sleep(50); } return false; };
 const SIZES = { quer: { width: 1180, height: 820 }, hoch: { width: 820, height: 1180 }, handy: { width: 390, height: 844 } };
 const plain = (p, sel) => p.page.evaluate(([w, s]) => { const e = document.querySelector(`${w} ${s}`); return e?.getClientRects().length ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, [WIN, sel]);
 const inside = (p, sel) => p.page.evaluate(([w, s]) => { const r = document.querySelector(`${w} ${s}`)?.getBoundingClientRect(), g = document.querySelector(`${w} .glim-play`).getBoundingClientRect();
@@ -365,13 +366,15 @@ await part('mittag', () => lindhain(12, 11, 0, (s) => {
   await B.page.setViewportSize(SIZES.quer);
   await press(ada);
   t.check('B liest: „Ada möchte bis morgen ausruhen.“', await shows(B, INVITE, 'Ada möchte bis morgen ausruhen.'), await plain(B, INVITE));
+  t.check('B · daneben steht nicht noch einmal, dass sie liegt', !await plain(B, '.glim-hud-wait'));
   await shot(B, 'mittag-meldung-B');
   t.check('A liest, worauf sie wartet', await shows(A, REST, 'Es geht weiter, sobald Bo auch liegt. Bewegen steht wieder auf.'), await plain(A, REST));
   await shot(A, 'mittag-karte-A');
-  await sleep(1500);
+  t.check('B · nach zwölf Sekunden geht die Meldung, dann steht die Zeile bei der Uhr', await shows(B, '.glim-hud-wait', 'Die andere liegt schon im Bett', 16000) && !await plain(B, INVITE));
+  await shot(B, 'mittag-zeile-B');
   t.check('eine allein beendet den Tag nicht', await dbg(A, (d) => d.records().calendar.main.day) === 12);
   await A.page.keyboard.down('KeyW'); await sleep(200); await A.page.keyboard.up('KeyW');
-  t.check('Bewegen steht wieder auf, die Meldung geht', await until(B, (d) => !Object.keys(d.records().rest).length) === true && !await plain(B, INVITE));
+  t.check('Bewegen steht wieder auf, Meldung und Zeile sind fort', await until(B, (d) => !Object.keys(d.records().rest).length) === true && await settledOff(B));
   // Jetzt liegt B, in drei Formaten
   await aim(bo, BED_B); await hintIs(bo, /^Bis morgen/);
   await press(bo);

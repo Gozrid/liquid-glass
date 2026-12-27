@@ -1654,8 +1654,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Ruhe: Wer liegt, bleibt liegen, bis eine Bewegung rest.stop auslöst
     const resting = !!rec.rest[actorId];
     if (resting && !pending && (axes.right || axes.forward || axes.jump)) wakeUp();
-    const restKey = `${resting ? 1 : 0}${rec.rest[otherId] ? 1 : 0}`;
-    if (restKey !== hudKey.rest) { hudKey.rest = restKey; hud.setRest(restKey === '00' ? null : { self: resting, other: !!rec.rest[otherId], name: nameOf(rec.look[otherId]) }); }
+    // Vor 18 Uhr sagt zuerst die Meldung, dass die andere ausruhen möchte (B25), danach die Zeile bei der Uhr, dass sie liegt. Nie beide zugleich
+    const told = invites.now() === 'rest', restKey = `${resting ? 1 : 0}${rec.rest[otherId] ? 1 : 0}${told ? 1 : 0}`;
+    if (restKey !== hudKey.rest) { hudKey.rest = restKey; hud.setRest(!resting && !rec.rest[otherId] ? null : { self: resting, other: !!rec.rest[otherId], name: nameOf(rec.look[otherId]), told }); }
 
     // Die andere Figur und Bewohner entfallen im Bild, solange sie dicht vor dem Auge stehen. In einer Szene zeigt die Zeitleiste ihre Figuren
     const veil = (id, pos) => {

@@ -58,7 +58,7 @@
 //   showChapter(karte, { onWear(pieceId) })   Karte am Ende eines Kapitels (G7), karte aus chapterCard (ui/chapter-card.js). Im Stil der Morgenkarte, schließt
 //                               aber nie von selbst: Klick, Tipp oder eine neu gedrückte Taste. „Anziehen“ schließt sie und meldet das Andenken.
 //                               chapterOpen() → Kennung des Kapitels | null · closeChapter() · [data-glim-ui][data-view="chapter"] data-chapter
-//   setRest({ self, other, name })    self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
+//   setRest({ self, other, name, told })    told: „möchte bis morgen ausruhen“ steht gerade da (B25), die Zeile bei der Uhr wartet so lange. self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
 //                               beendet. Nur other: kleiner Hinweis bei der Uhr, dass die andere schon liegt.
 //                               · [data-glim-rest] data-self, data-other; Knopf [data-glim-ui] data-act="wake"
@@ -1358,7 +1358,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     rest.dataset.self = String(self);
     rest.dataset.other = String(other);
     el.classList.toggle('is-resting', self);
-    wait.hidden = self || !other;
+    wait.hidden = self || !other || !!r.told;
     if (!self) { rest.hidden = true; rest.replaceChildren(); return; }
     const wake = h('button', { type: 'button', dataset: { glimUi: '', act: 'wake' }, tabIndex: -1 }, 'Aufstehen');
     wake.addEventListener('mousedown', (e) => e.preventDefault());        // kein Fokus: Tasten bleiben beim Spiel
@@ -1811,7 +1811,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     },
     setRest(r) {
       if (gone) return;
-      const key = r && (r.self || r.other) ? `${!!r.self}/${!!r.other}` : null;
+      const key = r && (r.self || r.other) ? `${!!r.self}/${!!r.other}/${!!r.told}` : null;
       if (key === shown.rest) return;
       shown.rest = key;
       drawRest(key ? r : null);
