@@ -1,10 +1,12 @@
 // k15.mjs — Glimmertal, Korrekturen H19, H16, H18, H17 und H22 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog] [mittag] [tisch]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog] [mittag] [tisch] [karten-a] [karten-b]
 //
 // abend: 13. Frühling kurz vor Mitternacht bis zum 1. Sommer, B lädt dazwischen neu · bett: Wer liegt, liest nichts · wesen: der ganze Weg zu zwei
 // Funkelfüchsen, dazu Karte und Hinweis in vier Formaten · trog: Füllstand in Bild und Hinweis, Hunger am Morgen
 // mittag: am Festtag um 12 Uhr hinlegen, Meldung und Karte in vier Formaten, 6 Uhr mit voller Kraft · tisch: beide satt am selben Tisch
+// karten: Kapitelende und Morgen fallen zusammen, erst die eine Karte, dann die andere
+// Je Aufruf höchstens vier Teile: Danach nimmt der Browser keine weitere Verbindung an.
 import fs from 'node:fs';
 import path from 'node:path';
 import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
@@ -58,14 +60,14 @@ function lindhain(day, hour, min, more) {
   more(s, a, b);
   return s;
 }
-async function part(name, build, fn) {
+async function part(name, build, fn, { hints = false } = {}) {
   if (only.length && !only.includes(name)) return;
   t.note(`--- ${name}`);
   const t0 = Date.now(), pair = [];
   try {
     const world = build();
     for (const [i, size] of [{ width: 1280, height: 800 }, { width: 1180, height: 820, hasTouch: true }].entries()) {
-      const p = await openContext(browser, { ...size, tag: `${'AB'[i]}: ` });
+      const p = await openContext(browser, { ...size, tag: `${'AB'[i]}: `, hints });
       p.tablet = !!i;
       p.tag = 'AB'[i];
       p.page.setDefaultTimeout(12000);
@@ -294,6 +296,7 @@ await part('mittag', () => lindhain(12, 11, 0, (s) => {
 }), async (A, B) => {
   const [ada, bo] = [A, B], [BED_A, BED_B] = TROUGHS;
   await aim(ada, BED_A); await aim(bo, BED_B);
+  await hintIs(ada, /^Bis morgen/);
   t.check('A · vor 12 Uhr abgelehnt: „Ausruhen geht ab 12 Uhr.“', (await press(ada), await hears(ada, 'Ausruhen geht ab 12 Uhr.')));
   await clock(A, B, 12, 12, 0);
   for (const p of [A, B]) t.check(`${p.tag} · am Bett: ausruhen, und das Fest steht dabei`, await hintIs(p, 'Bis morgen ausruhen · heute ist noch Blütenfest'), await hint(p));
@@ -368,6 +371,50 @@ await part('tisch', () => lindhain(5, 10, 0, (s, a, b) => {
   if (Math.hypot(far[0] + 12.5, far[2] + 29.5) > 4.5) { await press(A); t.check('A · allein und satt: kein Gericht verschwendet', await pies(A) === count, J(far)); await shot(A, 'tisch-satt-allein'); }
   else t.check('B ist weit genug weg', false, J(far));
 });
+
+// ---------- H19 und G7: Kapitelkarte und Morgenkarte am selben Morgen ----------
+const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
+const CHAPTER = '[data-view="chapter"]', MORNING = '[data-glim-summary]';
+const ending = () => {
+  const s = playedWorld('altwald', 'schrein', { day: 12, hour: 20 }), w = open(s);
+  s.records.story.altwald = { step: 'gabe', done: ['start', 'bruecke', 'schrein', 'waechter'] };
+  travelCells((p) => w.world.getBlock(...p), w.blocks, w.anchor('altwald', 'waechter'), 4).slice(2).forEach((c, i) => { s.actors[w.ids[i]].pos = [c[0] + 0.5, c[1], c[2] + 0.5]; });
+  return s;
+};
+const seenCard = (p, sel) => p.page.evaluate(([w, s]) => !!document.querySelector(`${w} ${s}`)?.getClientRects().length, [WIN, sel]);
+const comes = async (p, sel, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (await seenCard(p, sel)) return true; await sleep(60); } return false; };
+const editorOff = async (p) => { for (let i = 0; i < 12; i++) { await p.page.evaluate((w) => document.querySelector(`${w} .glim-av [data-act="cancel"]`)?.click(), WIN); await sleep(150); } };
+const finish = async (...pair) => {
+  const step = STORY_CHAPTERS.altwald.steps.find((x) => x.id === 'gabe');
+  for (const p of pair) { await dbg(p, (d, payload) => d.request('story.agree', payload), { chapterId: 'altwald', stepId: 'gabe', purpose: step.agree }); await settled(p); }
+};
+await part('karten-a', ending, async (A, B) => {
+  for (const p of [A, B]) await editorOff(p);
+  await finish(A, B);
+  for (const p of [A, B]) t.check(`${p.tag} · die Kapitelkarte steht`, await comes(p, CHAPTER), J(await dbg(p, (d) => [d.lastResult(), d.step()?.id])));
+  await clock(A, B, 12, 1, 58);
+  await until(B, (d) => d.records().ledger.main?.day === 13, null, 15000);
+  await sleep(800);
+  for (const p of [A, B]) {
+    t.check(`${p.tag} · am Morgen wartet die Morgenkarte hinter ihr`, await seenCard(p, CHAPTER) && !await seenCard(p, MORNING));
+    await tap(p, `${CHAPTER} [data-act="close"]`);
+    const notes = await card(p, 13);
+    t.check(`${p.tag} · danach kommt die Morgenkarte mit ihrem Satz`, notes[0]?.startsWith('Übermorgen beginnt der Sommer.'), J(notes));
+    await dismiss(p);
+  }
+}, { hints: true });
+await part('karten-b', ending, async (A, B) => {
+  for (const p of [A, B]) await editorOff(p);
+  await clock(A, B, 12, 1, 58);
+  for (const p of [A, B]) await card(p, 13);
+  await finish(A, B);
+  await sleep(600);
+  for (const p of [A, B]) {
+    t.check(`${p.tag} · die Kapitelkarte wartet hinter der Morgenkarte`, await seenCard(p, MORNING) && !await seenCard(p, CHAPTER));
+    await dismiss(p);
+    t.check(`${p.tag} · danach kommt die Kapitelkarte`, await comes(p, CHAPTER));
+  }
+}, { hints: true });
 
 fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
 const failed = t.done(logs);

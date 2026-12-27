@@ -97,7 +97,7 @@ function handWorld() {
   s.actors[a].pos = [-13.5, 20, -32.5];
   s.actors[b].pos = [-13.5, 20, -33.6];
   s.records.ability = { ...ABILITY };
-  for (const id of [a, b]) s.records.inventory[id] = { items: { 'block.plank': 40, 'block.stone': 40 }, bar: ['block.plank', 'block.stone', 'block.lantern', null, null, null, null, null, null] };
+  for (const id of [a, b]) s.records.inventory[id] = { items: { 'block.plank': 40, 'block.stone': 40, 'item.feed': 5 }, bar: ['block.plank', 'block.stone', 'block.lantern', null, null, null, null, null, null] };
   return sorted(s);
 }
 await part('hand', handWorld, async (A, B) => {
