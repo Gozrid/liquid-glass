@@ -873,7 +873,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** B25
   - **Verträglichkeit:** Datensatz `meal` und Nutzdaten bleiben gleich. Kein neues Protokoll.
 
-- [ ] <a id="b15"></a>**B15 · Auf dem Handy im Querformat bittet das Spiel um Hochformat**
+- [x] <a id="b15"></a>**B15 · Auf dem Handy im Querformat bittet das Spiel um Hochformat** · 27.12.2026 · 3913670d, d8215cc7, 5f1e3779, f51b4fab (echtes Handy offen)
   - **Behebt:** [BED-09](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-09--auf-dem-handy-im-querformat-ist-das-spiel-nicht-bedienbar) (mittel)
   - **Lösung:** Ihr spielt am Computer und am iPad, das Handy ist laut Plan Nebengerät, und hochkant ist dort alles erreichbar. Deshalb genügt ein Hinweis. Ist der Zeiger grob und die Fläche des Fensters höchstens 420 Pixel hoch und breiter als hoch, liegt über Startmenü, Lobby und Spiel eine Tafel: „Halte das Handy bitte hochkant. Quer ist zu wenig Platz für die Tasten.“ Beim Drehen verschwindet sie von selbst. Ein Knopf „Trotzdem weiter“ blendet sie bis zum nächsten Start aus. Die Welt läuft dahinter weiter, damit ein kurzes Kippen die andere nicht anhält. Tablets sind quer höher und sehen sie nie.
   - **Dateien:** `session.js` (Tafel), `ui/start.js`, `ui/lobby.js`
@@ -883,14 +883,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     1. **Nur der Hinweis (empfohlen).** Kleiner Umfang, und niemand landet mehr auf einem Bild ohne erreichbare Tasten.
     2. Quer richtig bedienbar machen: Touch-Flächen unter 420 Pixel Höhe enger anordnen (`@container (max-height: 420px) { .glim-touch-btn { --tb: 52px; --ts: 46px; --B: calc(10px + var(--sb)); --lift: 0px; } }` in `ui/input.js`), dazu ein eigenes Startmenü für wenig Höhe. Gerechnet passt das ab B3, gesehen hat es niemand. Umfang mittel. Sinnvoll, falls jemand von euch doch oft am Handy spielt.
 
-- [ ] <a id="b21"></a>**B21 · Der Abspann wartet, wenn man ihn liest**
+- [x] <a id="b21"></a>**B21 · Der Abspann wartet, wenn man ihn liest** · 27.12.2026 · ee60c5a1, f51b4fab
   - **Behebt:** [BED-14](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-14--der-abspann-blättert-allein-weiter-und-lässt-sich-nicht-anhalten) (niedrig)
   - **Lösung:** Nach dem ersten „Zurück“, „Weiter“ oder Pfeil blättert der Abspann bis zum Schließen nicht mehr von selbst. Bei `prefers-reduced-motion: reduce` blättert er nie von selbst. Umsetzung: Merker `auto` in `mountCredits`, in `play()` auf `pace > 0 && !reducedMotion.matches` gesetzt, bei jeder Eingabe auf `false`. `draw()` startet den Zeitgeber nur, wenn `auto` gilt. Ohne Eingabe bleibt es bei 7 Sekunden.
   - **Dateien:** `ui/credits.js:36`, `:260-300`
   - **Fertig, wenn:** „Zurück“ drücken und 15 Sekunden warten: Die Seite steht. Mit reduzierter Bewegung steht schon die erste. `6p.mjs` und `6i.mjs` bleiben grün.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="b22"></a>**B22 · Der Baumeister erklärt sich am Tablet, auf dem Handy verweist er auf ein größeres Gerät**
+- [x] <a id="b22"></a>**B22 · Der Baumeister erklärt sich am Tablet, auf dem Handy verweist er auf ein größeres Gerät** · 27.12.2026 · cb2e4e12
   - **Behebt:** [BED-18](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-18--der-baumeister-ist-auf-dem-handy-zugestellt-und-am-tablet-ohne-hilfe) (niedrig)
   - **Lösung:** Gekürzt nach der Spaß-Prüfung: Den Baumeister auf Handys umzubauen, bringt euch am Computer und iPad nichts.
     - Ein Knopf „?“ öffnet auf jedem Gerät die Hilfe. Am Computer steht dort der heutige Text, mit Touch: „Links ziehen: bewegen. Rechts ziehen: umsehen. Abbauen und Setzen liegen rechts, Hoch und Runter daneben. Den Block wählst du unten in der Leiste. Auswahl: „Auswahl“ antippen, dann zwei Ecken setzen.“
@@ -900,14 +900,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Am iPad quer und hochkant sind Hilfe, „Testwelt“ und „Zurück“ lesbar. Bei 390 Pixeln Breite steht der Hinweis. Bilder angesehen.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="b23"></a>**B23 · Fünf Kleinigkeiten an Eingabe und Lesbarkeit**
+- [x] <a id="b23"></a>**B23 · Fünf Kleinigkeiten an Eingabe und Lesbarkeit** · 27.12.2026 · e9969b60, dc487969, 202c62f6 (Cmd in WebKit mit nachgestellten Tasten geprüft, mit echter Tastatur offen)
   - **Behebt:** [BED-19](berichte/review/2026-12-22/bedienung/BERICHT.md#bed-19--kleinigkeiten) (niedrig)
   - **Lösung:** Fünf voneinander unabhängige Punkte.
-    - [ ] **Mehr als 500 Änderungen im Entwurf.** Fällt in `apply()` der älteste Schritt weg, wird er zur neuen Grundlage: `floor = undoStack.shift().serial`. `top()` liefert bei leerem Stapel `floor` statt des Anfangswerts. Ist der gesicherte Stand älter als `floor`, passt er nie mehr, und der Entwurf bleibt zu Recht „geändert“. Prüfung: 600 Änderungen, 500-mal zurücknehmen, `dirty` ist wahr. Ohne Kürzen bleibt alles wie heute. Datei `builder/draft.js:180-200`.
-    - [ ] **Tasten im hellen Thema.** `.glim kbd { background: #243029; color: #ffe3af; box-shadow: inset 0 0 0 1px #0006; }` in `ui/theme.js`. Die Regel aus `core.css` greift dann im Spiel nicht mehr. Prüfung: Kontrast mindestens 4,5 zu 1 in beiden Themen, am Tagebuchknopf und in der Hilfe des Baumeisters.
-    - [ ] **Abgebrochene Berührung.** Bei `pointercancel` löst `up()` nur den betroffenen Finger, ohne `reset()`: eine gedrückte Fläche verliert `is-down` und löst nichts aus, der Lauf-Daumen endet nur, wenn er selbst abbrach. Prüfung: zwei Finger, einen abbrechen, der andere läuft weiter. Datei `ui/input.js:449`.
-    - [ ] **Cmd-Taste am Mac.** Vermutung, zuerst am Mac prüfen: W halten, Cmd drücken, W loslassen. Läuft die Figur weiter, leert `keyup` von `MetaLeft` und `MetaRight` die gehaltenen Tasten (`held.clear(); emitMove();`). Datei `ui/input.js:246`.
-    - [ ] **Kleine Schrift.** Ziffern der Schnellleiste 11 statt 9 Pixel, Beschriftung der kleinen Touch-Flächen 11 statt 10. „Vorschlag“ und „Annehmen“ passen dann nicht mehr in 54 Pixel. Deshalb wächst `--ts` auf mindestens 60 Pixel, kürzere Namen wären unklar. Ausnahme ist die niedrige Anordnung aus B15, dort steht nur das Zeichen, der Name bleibt im `aria-label`.
+    - [x] **Mehr als 500 Änderungen im Entwurf.** Fällt in `apply()` der älteste Schritt weg, wird er zur neuen Grundlage: `floor = undoStack.shift().serial`. `top()` liefert bei leerem Stapel `floor` statt des Anfangswerts. Ist der gesicherte Stand älter als `floor`, passt er nie mehr, und der Entwurf bleibt zu Recht „geändert“. Prüfung: 600 Änderungen, 500-mal zurücknehmen, `dirty` ist wahr. Ohne Kürzen bleibt alles wie heute. Datei `builder/draft.js:180-200`.
+    - [x] **Tasten im hellen Thema.** `.glim kbd { background: #243029; color: #ffe3af; box-shadow: inset 0 0 0 1px #0006; }` in `ui/theme.js`. Die Regel aus `core.css` greift dann im Spiel nicht mehr. Prüfung: Kontrast mindestens 4,5 zu 1 in beiden Themen, am Tagebuchknopf und in der Hilfe des Baumeisters.
+    - [x] **Abgebrochene Berührung.** Bei `pointercancel` löst `up()` nur den betroffenen Finger, ohne `reset()`: eine gedrückte Fläche verliert `is-down` und löst nichts aus, der Lauf-Daumen endet nur, wenn er selbst abbrach. Prüfung: zwei Finger, einen abbrechen, der andere läuft weiter. Datei `ui/input.js:449`.
+    - [x] **Cmd-Taste am Mac.** Vermutung, zuerst am Mac prüfen: W halten, Cmd drücken, W loslassen. Läuft die Figur weiter, leert `keyup` von `MetaLeft` und `MetaRight` die gehaltenen Tasten (`held.clear(); emitMove();`). Datei `ui/input.js:246`.
+    - [x] **Kleine Schrift.** Ziffern der Schnellleiste 11 statt 9 Pixel, Beschriftung der kleinen Touch-Flächen 11 statt 10. „Vorschlag“ und „Annehmen“ passen dann nicht mehr in 54 Pixel. Deshalb wächst `--ts` auf mindestens 60 Pixel, kürzere Namen wären unklar. Ausnahme ist die niedrige Anordnung aus B15, dort steht nur das Zeichen, der Name bleibt im `aria-label`.
   - **Dateien:** `builder/draft.js`, `ui/theme.js`, `ui/hud.js` (Schnellleiste), `ui/input.js`
   - **Fertig, wenn:** Jeder Punkt hat seine genannte Prüfung. Der Punkt zur Cmd-Taste ist an einem echten Mac ausprobiert, das Ergebnis steht im Bericht.
   - **Umfang:** klein · **Braucht:** nichts

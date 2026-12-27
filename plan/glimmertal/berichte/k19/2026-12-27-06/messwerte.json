@@ -1,0 +1,72 @@
+{
+  "flaechen": [
+    {
+      "name": "Kamera",
+      "schrift": "11px",
+      "text": 42,
+      "breit": 62,
+      "h": 66,
+      "links": 12
+    },
+    {
+      "name": "Annehmen",
+      "schrift": "11px",
+      "text": 59.1,
+      "breit": 62,
+      "h": 66,
+      "links": 3.5
+    },
+    {
+      "name": "Vorschlag",
+      "schrift": "11px",
+      "text": 55.2,
+      "breit": 62,
+      "h": 66,
+      "links": 5.4
+    },
+    {
+      "name": "Benutzen",
+      "schrift": "11px",
+      "text": 52.1,
+      "breit": 62,
+      "h": 66,
+      "links": 6.9
+    },
+    {
+      "name": "Faden",
+      "schrift": "11px",
+      "text": 33.5,
+      "breit": 62,
+      "h": 66,
+      "links": 16.3
+    },
+    {
+      "name": "Inventar",
+      "schrift": "11px",
+      "text": 45.6,
+      "breit": 62,
+      "h": 66,
+      "links": 10.2
+    },
+    {
+      "name": "Geste",
+      "schrift": "11px",
+      "text": 32.3,
+      "breit": 62,
+      "h": 66,
+      "links": 16.8
+    }
+  ],
+  "kbd-dark": [
+    {
+      "text": "J",
+      "kontrast": 11.02
+    }
+  ],
+  "kbd-light": [
+    {
+      "text": "J",
+      "kontrast": 11.02
+    }
+  ]
+}

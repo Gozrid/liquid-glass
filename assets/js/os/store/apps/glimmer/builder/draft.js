@@ -8,7 +8,8 @@
 //     draft.undo() → result · draft.redo() → result
 //     draft.canUndo, draft.canRedo       boolean (Eigenschaften)
 //     draft.toPlace() → PlaceV1          unabhängige, normalisierte Kopie; besteht validatePlace
-//     draft.dirty · draft.markSaved()    „seit dem letzten Sichern geändert“; Rücknahme bis zum gesicherten Stand ⇒ sauber
+//     draft.dirty · draft.markSaved()    „seit dem letzten Sichern geändert“; Rücknahme bis zum gesicherten Stand ⇒ sauber.
+//                                        Liegt er vor dem ältesten rücknehmbaren Schritt (HISTORY_LIMIT), bleibt der Entwurf geändert
 //     draft.id · draft.size · draft.blockAt(pos) → blockId | null · draft.anchor(id) → { id, kind, pos } | null
 //     draft.anchors() → [{ id, kind, pos }…]   alle Anker nach ID (seit 2B)
 //   boxOf(a, b = a) → { min, max }     Quader aus zwei Ecken (beide eingeschlossen), lokal (seit 2B, technik.md 11.7)
@@ -93,8 +94,9 @@ export function createDraft(place, blocks) {
   const redoStack = [];
   let serial = 0;
   let savedSerial = 0;
+  let floor = 0;                                       // Stand unter dem ältesten rücknehmbaren Schritt
 
-  const top = () => (undoStack.length ? undoStack[undoStack.length - 1].serial : 0);
+  const top = () => (undoStack.length ? undoStack[undoStack.length - 1].serial : floor);
 
   /** Prüft eine Änderung vollständig, ohne etwas zu ändern → { cells, anchors } mit wirksamen Einträgen. */
   function plan(change) {
@@ -189,7 +191,7 @@ export function createDraft(place, blocks) {
       step.serial = ++serial;
       const result = run(step, 'after');
       undoStack.push(step);
-      if (undoStack.length > HISTORY_LIMIT) undoStack.shift();
+      if (undoStack.length > HISTORY_LIMIT) floor = undoStack.shift().serial;
       redoStack.length = 0;
       return result;
     },
