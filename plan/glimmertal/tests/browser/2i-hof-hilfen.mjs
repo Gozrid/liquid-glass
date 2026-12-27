@@ -1,4 +1,5 @@
 import { WIN, dbg, frames, until, walkTo, sameLive, stateIs } from './1i-licht-mess.mjs';
+import { answerFigure } from '../lib.mjs';
 
 export const panel = (act) => WIN + ' .glim-panel [data-act="' + act + '"]';
 export const click = (p, sel) => p.page.locator(WIN + ' ' + sel).click({ timeout: 8000 });
@@ -68,7 +69,11 @@ export async function toMenu(p) {
   await p.page.locator(panel('menu')).click({ timeout: 9000 });
   if (!await stateIs(p, 'menu')) throw new Error('Startmenü fehlt');
 }
-export const openSaved = (p, id) => click(p, '.glim-world[data-world="' + id + '"] [data-act="open-world"]');
+/** Welt aus der Liste öffnen. Kommt sie aus einer Datei, spielt dieses Gerät die erste Figur. */
+export async function openSaved(p, id) {
+  await click(p, '.glim-world[data-world="' + id + '"] [data-act="open-world"]');
+  await answerFigure(p.page);
+}
 export async function shared(a, b) {
   return sameLive(a, b, 12000);
 }

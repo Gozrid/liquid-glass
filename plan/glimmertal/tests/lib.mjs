@@ -124,13 +124,15 @@ export const MUTE = () => {
   };
 };
 /** Überspringt Einrichtung und Startbild von fableOS (nur beim ersten Start eines Profils). */
-const INIT = (scenes) => {
+const INIT = ({ scenes, hints }) => {
   try {
     if (!localStorage.getItem('fableos.settings')) localStorage.setItem('fableos.settings', JSON.stringify({ firstRun: false, saverAfter: 0 }));
     sessionStorage.setItem('fableos.booted', '1');
     // Die Tore des übrigen Spiels laufen ohne Szenen (technik.md 17.10). Das Szenentor öffnet seine Kontexte mit scenes: true,
     // GLIMMER_SZENEN schaltet sie für jedes Tor ein, dann bedient der Lotse sie.
     if (scenes) localStorage.removeItem('glimmer.scenes'); else localStorage.setItem('glimmer.scenes', JSON.stringify('aus'));
+    // Hinweise zur Bedienung und der Figuren-Editor beim ersten Betreten gehören dem Neuling: Nur Kontexte mit hints: true zeigen sie
+    if (!hints) localStorage.setItem('glimmer.hilfe', JSON.stringify({ v: 1, off: true }));
   } catch { /* egal */ }
 };
 
@@ -214,9 +216,9 @@ function watch(page, logs, tag) {
   page.on('console', (m) => { if (m.text().startsWith('[lotse]')) console.log(`     ${tag}Szene ${m.text().slice(8)}`); if (m.type() === 'error' || m.type() === 'warning') logs.push(`${tag}${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => logs.push(`${tag}pageerror: ${e.message}\n${(e.stack || '').split('\n').slice(0, 4).join('\n')}`));
 }
-async function prepare(ctx, { init = null, scenes = false } = {}) {
+async function prepare(ctx, { init = null, scenes = false, hints = false } = {}) {
   const pilot = !scenes && !!LOTSE;
-  await ctx.addInitScript(INIT, !!scenes || pilot);
+  await ctx.addInitScript(INIT, { scenes: !!scenes || pilot, hints: !!hints });
   if (pilot) await ctx.addInitScript(PILOT, { whole: LOTSE === 'ganz', answers: await rightAnswers() });
   if (!TON) await ctx.addInitScript(MUTE);
   if (init) await ctx.addInitScript(init);
@@ -227,9 +229,9 @@ async function prepare(ctx, { init = null, scenes = false } = {}) {
  * Ein frischer Kontext (leerer Speicher) im gestarteten Browser. → { ctx, page, logs, shot(file), close() }
  * tag kennzeichnet die Konsolenmeldungen dieses Kontexts, z. B. 'A: '.
  */
-export async function openContext(browser, { width = 1280, height = 800, hasTouch = false, tag = '', init = null, scenes = false } = {}) {
+export async function openContext(browser, { width = 1280, height = 800, hasTouch = false, tag = '', init = null, scenes = false, hints = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch });
-  await prepare(ctx, { init, scenes });
+  await prepare(ctx, { init, scenes, hints });
   const page = await ctx.newPage();
   if (LOTSE && !scenes) patient(page);
   const logs = [];
@@ -241,7 +243,7 @@ export async function openContext(browser, { width = 1280, height = 800, hasTouc
  * Ein dauerhaftes Testprofil unter plan/glimmertal/.lokal/profile/<name>/ – für Prüfungen, die den Browser wirklich schließen
  * und wieder öffnen. fresh: true leert das Profil vorher. → { ctx, page, logs, shot(file), close() }
  */
-export async function openProfile(name, { fresh = false, width = 1280, height = 800, hasTouch = false, tag = `${name}: `, init = null, scenes = false, headless = !process.env.HEADED, args = [] } = {}) {
+export async function openProfile(name, { fresh = false, width = 1280, height = 800, hasTouch = false, tag = `${name}: `, init = null, scenes = false, hints = false, headless = !process.env.HEADED, args = [] } = {}) {
   const { chromium } = await playwright();
   const dir = path.join(PLAN, '.lokal/profile', name);
   if (fresh) fs.rmSync(dir, { recursive: true, force: true });
@@ -249,7 +251,7 @@ export async function openProfile(name, { fresh = false, width = 1280, height = 
   const ctx = await chromium.launchPersistentContext(dir, {
     executablePath: chromium.executablePath(), headless, args: launchArgs(args), viewport: { width, height }, deviceScaleFactor: 1, hasTouch,
   });
-  await prepare(ctx, { init, scenes });
+  await prepare(ctx, { init, scenes, hints });
   const page = ctx.pages()[0] || await ctx.newPage();
   if (LOTSE && !scenes) patient(page);
   const logs = [];
@@ -302,6 +304,18 @@ export const sysOpen = (page, id) => page.evaluate(async (app) => {
   const { sys } = await import(new URL('assets/js/os/sys.js', document.baseURI).href);
   sys.open(app);
 }, id);
+/**
+ * Nach „Öffnen“ in der Weltliste: Fragt Glimmertal, welche Figur hier spielt (Welt aus einer Datei, Korrektur S6), wählt die Prüfung
+ * die Figur auf diesem Platz. Eine Welt mit bekannter Figur geht gleich in die Lobby. → true, wenn gefragt wurde
+ */
+export async function answerFigure(page, slot = 1, timeout = 15000) {
+  const win = '.win[data-app="glimmer"]';
+  const ask = `${win} .glim-panel [data-act="figure-${slot}"]`;
+  await page.waitForSelector(`${win} .glim-lobby, ${ask}`, { timeout }).catch(() => {});
+  if (!await page.$(ask)) return false;
+  await page.click(ask);
+  return true;
+}
 /** Schließt alle Fenster einer App über ihren Schließen-Knopf. */
 export async function closeApp(page, id = 'glimmer') {
   for (const b of await page.$$(`.win[data-app="${id}"] .wc.close`)) await b.click();

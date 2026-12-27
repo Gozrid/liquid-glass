@@ -209,9 +209,9 @@ async function scene7k(A, B) {
   // Tag: Friedlich aus, Werkbank und Wanderstab
   await peaceful(pair, A, false);
   const [x0, , z0] = await dbg(A, (d) => d.me().pos);
-  await face(A, [x0, 40, z0 + 0.3]);                      // in den Himmel: „Benutzen“ ohne Ziel öffnet das Herstellen von Hand
+  await face(A, [x0, 40, z0 + 0.3]);                      // in den Himmel: kein Ziel im Blick, C öffnet das Herstellen von Hand
   await frames(A, 2);
-  await A.page.keyboard.press('KeyQ');
+  await A.page.keyboard.press('KeyC');
   assert.ok(await until(A, (d) => d.panel()?.kind === 'craft'), 'Herstellen von Hand');
   await craft(pair, A, 'workbench');
   await A.page.keyboard.press('Escape');
@@ -741,7 +741,7 @@ async function scene7b(A, B) {
   const [x0, , z0] = await dbg(A, (d) => d.me().pos);
   await face(A, [x0, 40, z0 + 0.3]);
   await frames(A, 2);
-  await A.page.keyboard.press('KeyQ');
+  await A.page.keyboard.press('KeyC');
   assert.ok(await until(A, (d) => d.panel()?.kind === 'craft'), 'Herstellen von Hand');
   await craft(pair, A, 'workbench');
   await A.page.keyboard.press('Escape');

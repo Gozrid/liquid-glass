@@ -6,7 +6,7 @@
 // B2 misst wie das Review vom 22.12.2026 (bedienung/skripte/05-karte.mjs und 08-tafeln.mjs): je 20 Klicks mit 40, 80, 150 und 250 ms.
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, PLAN, WHERE, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
+import { BASE, PLAN, WHERE, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally, answerFigure } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, newWorld, ses, stateIs, until, way } from './1i-licht-mess.mjs';
 import { withoutPatch } from './k04-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
@@ -39,6 +39,7 @@ async function match(world = null, old = false) {
   if (world) {
     await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'muster.glimmertal.world', mimeType: 'application/json', buffer: fs.readFileSync(world) });
     await A.page.locator(`${WIN} .glim-world [data-act="open-world"]`).first().click({ timeout: 30000 });
+    await answerFigure(A.page);                      // Welt aus einer Datei (S6): Figur 1
   } else await newWorld(A, 'Tafelprobe');
   await B.page.click(way('join'));
   if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
@@ -172,7 +173,7 @@ async function tabs(p, root) {
 if (on('b20') || on('b5')) await part('B20 und B5', [], async (A, B) => {
   if (on('b20')) {
     for (const [name, open, root] of [['Inventar', () => key(A, 'KeyE'), '[data-view="inventory"]'], ['Gestenrad', () => key(A, 'KeyG'), '[data-view="gestures"]'], ['Tagebuch', () => key(A, 'KeyJ'), '[data-view="journal"]'],
-      ['Herstellen', () => dbg(A, (d) => { d.look(0, 1.5); }).then(() => sleep(300)).then(() => key(A, 'KeyQ')), '[data-view="craft"]'],
+      ['Herstellen', () => dbg(A, (d) => { d.look(0, 1.5); }).then(() => sleep(300)).then(() => key(A, 'KeyC')), '[data-view="craft"]'],
       ['Figuren-Editor', () => dbg(A, (d) => d.openAvatar()).then(() => sleep(500)), '[data-view="avatar"]'], ['Spielmenü', () => key(A, 'Escape'), MENU]]) {
       await open();
       const away = await tabs(A, root);

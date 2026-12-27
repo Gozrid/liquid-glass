@@ -34,7 +34,7 @@ style('glimmer-materials', `
 .glim :is(.glim-board,.glim-start,.glim-lobby,.glim-panel,.glim-inv,.glim-pan,.glim-av,.glim-ed) button:is(.main,.primary,[data-act="save"],[data-act="sel-move"]):not(:disabled):hover {
   background-color: #e6c690;
 }
-.glim .glim-start button.danger, .glim .glim-start button.danger:hover { background: #823f33; color: #fff3e1; }
+.glim :is(.glim-start,.glim-panel) button.danger, .glim :is(.glim-start,.glim-panel) button.danger:hover { background: #823f33; color: #fff3e1; }
 .glim .glim-start button:disabled { opacity: .5; }
 .glim :is(.glim-board,.glim-start,.glim-lobby,.glim-inv,.glim-pan,.glim-ed) :is(input:not([type="file"]),textarea,select) {
   color: #fff3dc; background: #25342e; border: 2px solid #7f886f; border-radius: 0; box-shadow: inset 2px 2px #19261f;
@@ -69,7 +69,7 @@ style('glimmer-materials', `
 }
 .glim .glim-hud-slot.is-active { transform: translateY(-2px); background: #61583e; }
 .glim :is(.glim-ed-pill,.glim-hud-key,.glim-hud-count,.glim-hud-clock b,.glim-hud-energy b,.glim-hud-coins b) { font-family: ui-monospace, monospace; }
-.glim :is(.glim-hud-pill,.glim-hud-name,.glim-hud-aim,.glim-hud-step,.glim-hud-hint,.glim-hud-status,.glim-ed-msg,.glim-ed-help) {
+.glim :is(.glim-hud-pill,.glim-hud-name,.glim-hud-aim,.glim-hud-step,.glim-hud-hint,.glim-hud-status,.glim-hud-teach,.glim-ed-msg,.glim-ed-help) {
   border-radius: 0; background-color: #22342dec; box-shadow: inset 2px 0 #af986b, 1px 2px #17251fe0;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }

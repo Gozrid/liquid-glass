@@ -6,7 +6,7 @@
 // Quelle und drei trockene Beete. Künstliche Laufzeit: __lag hält jede Nachricht des Datenkanals so viele Millisekunden zurück.
 import fs from 'node:fs';
 import path from 'node:path';
-import { assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
+import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, sameLive, ses, stateIs, until, way } from './1i-licht-mess.mjs';
 import { aim, face } from './2i-hof-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
@@ -71,6 +71,7 @@ async function part(name, more, fn) {
     const [A, B] = pair;
     await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'k14.world', mimeType: 'application/json', buffer: Buffer.from(encodeWorld(world)) });
     await A.page.locator(`${WIN} .glim-world [data-act="open-world"]`).first().click();
+    await answerFigure(A.page);                          // Welt aus einer Datei (S6): Figur 1
     await B.page.click(way('join'));
     if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
     await loaded(A); await loaded(B);
@@ -179,7 +180,7 @@ await part('schlange', (r, a, b) => {
   // Herstellen von Hand: zehn schnelle Klicks
   await dbg(B, (d) => d.look(0, 0.9));
   await sleep(200);
-  await dbg(B, (d) => d.act('use'));
+  await dbg(B, (d) => d.act('craft'));
   await B.page.locator(`${WIN} [data-view="craft"][data-open="true"]`).waitFor();
   await tap(B, '[data-view="craft"] [data-recipe="recipe.plank"][data-act="recipe"]');
   const before = await items(B);
