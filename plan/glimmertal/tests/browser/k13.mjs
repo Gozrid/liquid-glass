@@ -51,11 +51,13 @@ const touching = (p, sel) => p.page.evaluate(([w, s]) => {
   return hit;
 }, [WIN, sel]);
 
+/** Der Service Worker beantwortet Modulanfragen selbst, am Ersatz von page.route vorbei. Wo etwas ersetzt wird, bleibt er deshalb aus. */
+const NO_WORKER = 'if (navigator.serviceWorker) navigator.serviceWorker.register = () => new Promise(() => {});';
 async function pairIn(world, early) {
   const pair = [];
   let served = 0;
   for (const [i, size] of [{ width: 1280, height: 800 }, { width: 1180, height: 820, hasTouch: true }].entries()) {
-    const p = await openContext(browser, { ...size, tag: `${'AB'[i]}: ` });
+    const p = await openContext(browser, { ...size, tag: `${'AB'[i]}: `, init: early ? { content: NO_WORKER } : null });
     p.tablet = !!i;
     p.tag = 'AB'[i];
     p.page.setDefaultTimeout(12000);
