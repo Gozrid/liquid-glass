@@ -266,7 +266,8 @@ export function createSession({ win, root, args = {} }) {
   function giveBack(before) {
     if (!inFront(root)) return;
     const under = over.querySelector('.glim-panel-box');
-    (before !== document.body && root.contains(before) && (!under || over.contains(before)) ? before : under)?.focus({ preventScroll: true });
+    if (under && !over.contains(before)) under.focus({ preventScroll: true });
+    else if (root.contains(before) || !over.childElementCount) refocus(before);
   }
   const turnWatch = new ResizeObserver(checkTurn);
   turnWatch.observe(root);
@@ -834,7 +835,7 @@ export function createSession({ win, root, args = {} }) {
         send: (channel, message) => (n === net && n.peer ? n.peer.send(channel, message) : false),
         onGap: () => { if (n === net && n.play && (state === 'playing' || held())) pause('gap'); },
         onMenu: () => { if (n === net && inPlay()) gameMenu(); },
-        blocked: () => !!(closeGameMenu || closeHelp || dark?.off),
+        blocked: () => !!(closeGameMenu || closeHelp || dark?.off || upright),
         onScene: () => { if (n === net) { closeGameMenu?.(); closeHelp?.(); } },       // eine Szene oder der Abspann beginnt: das Menü geht zu wie jede Tafel
         onDelta: (delta) => journal(n, delta),
         onContext: (what) => { if (n === net) graphics(what); },

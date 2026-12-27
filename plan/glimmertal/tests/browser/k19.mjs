@@ -1,6 +1,6 @@
 // k19.mjs — Handy quer, Abspann, Hilfe im Baumeister und Kleinigkeiten der Eingabe (Korrekturen B15, B21, B22, B23).
-//   python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k19.mjs [quer andere partie abbruch abspann baumeister eingabe suche]
-// Ohne Angabe laufen alle Teile. „partie“ und „abbruch“ brauchen zwei Profile. Abgebrochene Berührungen und das fehlende Loslassen am Mac schickt die
+//   python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k19.mjs [quer andere partie abbruch hilfen abspann baumeister eingabe suche]
+// Ohne Angabe laufen alle Teile. „partie“, „abbruch“ und „hilfen“ brauchen zwei Profile. Abgebrochene Berührungen und das fehlende Loslassen am Mac schickt die
 // Prüfung als Ereignisse in die Seite, denn beides löst nur das Betriebssystem aus.
 
 import fs from 'node:fs';
@@ -249,6 +249,55 @@ await part('abbruch', async () => {
   await size(B, 390, 844);
   const at = await B.page.evaluate((w) => { const a = document.activeElement; return { pause: !!a.closest(`${w} .glim-over .glim-panel`), wo: a.className || a.tagName }; }, WIN);
   t.check('B15 · Verbindung endet unter der Tafel: Der Fokus bleibt auf ihr, hochkant liegt er auf der Pause', up && paused && over && !(await board(B)) && at.pause, J({ up, paused, over, at }));
+  await done(A, B);
+});
+
+// Was k10 dazugebracht hat: Figuren-Editor beim ersten Betreten, Hinweiskasten, Seite „Steuerung“
+await part('hilfen', async () => {
+  const A = await open({ width: 1280, height: 800, tag: 'A: ' });
+  const B = await open({ width: 390, height: 844, hasTouch: true, tag: 'B: ', hints: true });
+  await devApp(A.page);
+  await devApp(B.page);
+  /** Kippen und zurück: Deckt die Tafel alles ab, und ist die Fläche danach samt Fokus wie zuvor? */
+  const tilt = async (name, sel, extra = () => null) => {
+    const look = () => B.page.evaluate(([w, s]) => { const e = document.querySelector(`${w} ${s}`), a = document.activeElement; return { da: !!e?.getClientRects().length, fokus: !!e?.contains(a) && (a.dataset.act || a.dataset.field || a.tagName), text: e?.innerText ?? '' }; }, [WIN, sel]);
+    const before = { ...await look(), extra: await extra() };
+    await size(B, 844, 390);
+    const free = await B.page.evaluate((w) => {
+      const g = document.querySelector(`${w} .glim`).getBoundingClientRect(), out = [];
+      for (let i = 1; i < 12; i += 1) for (let k = 1; k < 8; k += 1) { const e = document.elementFromPoint(g.x + g.width * i / 12, g.y + g.height * k / 8); if (!e?.closest('.glim-turn')) out.push(e?.className || e?.tagName); }
+      return out;
+    }, WIN);
+    const b = await board(B);
+    const under = await look();
+    await shot(B, `b15-ueber-${name}`);
+    await size(B, 390, 844);
+    const after = { ...await look(), extra: await extra() };
+    return { ok: before.da && !!b?.passt && b.fokus && !free.length && !(await board(B)) && J(before) === J(after), under, seen: { before, b, free, after } };
+  };
+  await B.page.locator(`${WIN} [data-act="controls"]`).tap();
+  const menu = await tilt('steuerung-menue', '.glim-controls');
+  t.check('B15 · Seite „Steuerung“ im Startmenü: Die Tafel deckt sie ganz ab, danach ist sie samt Fokus wie zuvor', menu.ok, J(menu.seen));
+  await B.page.locator(`${WIN} .glim-controls [data-act="done"]`).tap();
+  await newWorld(A, 'Hilfenprobe');
+  await B.page.locator(way('join')).tap();
+  await stateIs(B, 'lobby');
+  if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
+  await loaded(B);
+  await B.page.waitForSelector(`${WIN} .glim-av`);
+  await sleep(500);
+  const name = `${WIN} .glim-av input`;
+  await B.page.fill(name, 'Halb');
+  const figure = await tilt('figur', '.glim-av', () => B.page.inputValue(name));
+  t.check('B15 · Figuren-Editor: Die Tafel deckt ihn ganz ab, danach sind Name und Fokus wie zuvor', figure.ok && figure.seen.after.extra === 'Halb', J(figure.seen));
+  await B.page.locator(`${WIN} .glim-av [data-act="cancel"]`).tap();
+  await B.page.waitForSelector(`${WIN} [data-glim-teach]:not([hidden])`);
+  const hint = await tilt('hinweis', '[data-glim-teach]', () => dbg(B, (d) => d.teach().step));
+  t.check('B15 · Hinweiskasten: Unter der Tafel ist er weg, seine Zeit steht, danach zeigt er denselben Hinweis', hint.ok && !hint.under.da && !!hint.seen.after.text, J(hint));
+  await B.page.locator(`${WIN} .glim-touch-btn[data-act="menu"]`).tap();
+  await B.page.locator(`${WIN} .glim-panel [data-act="controls"]`).tap();
+  const page = await tilt('steuerung', '.glim-controls');
+  t.check('B15 · Seite „Steuerung“ in der Partie: Die Tafel deckt sie ganz ab, danach ist sie samt Fokus wie zuvor', page.ok, J(page.seen));
   await done(A, B);
 });
 
