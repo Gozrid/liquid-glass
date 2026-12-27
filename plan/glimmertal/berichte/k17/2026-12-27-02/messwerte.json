@@ -30,7 +30,7 @@
   "bildrateSekunden": 5,
   "verzug": {
     "gastgeberin": {
-      "los": 38,
+      "los": 24,
       "losMax": 50,
       "nach": 0,
       "nachMax": 0,
@@ -38,20 +38,20 @@
       "restMax": 0
     },
     "gast": {
-      "los": 27,
-      "losMax": 48,
-      "nach": 26,
+      "los": 34,
+      "losMax": 50,
+      "nach": 27,
       "nachMax": 47,
       "rest": 0,
       "restMax": 0
     },
     "gastMit100msLaufzeit": {
-      "los": 31,
-      "losMax": 50,
-      "nach": 1275,
-      "nachMax": 1396,
-      "rest": 0.063,
-      "restMax": 0.189
+      "los": 20,
+      "losMax": 43,
+      "nach": 1206,
+      "nachMax": 1577,
+      "rest": 0.075,
+      "restMax": 0.192
     }
   },
   "verzugSekunden": 76,
@@ -75,10 +75,10 @@
     {
       "laufzeit": "70+40 ms",
       "verlust": 0.03,
-      "bilder": 553,
+      "bilder": 552,
       "spruenge": [],
       "neustarts": 0,
-      "abweichung": 0
+      "abweichung": 0.001
     }
   ],
   "leitungSekunden": 72,
