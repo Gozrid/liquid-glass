@@ -224,6 +224,38 @@ test('N7: Hüpfend die Treppe der Tiefmine hinauf und hinunter gleitet das Bild 
   }
 });
 
+test('N7: Die Treppe hinunter mit fester Taktlage und schwankender Laufzeit: Das Bild gleitet unter dem Sturz hindurch, statt zu springen', async () => {
+  // Hier stößt eine der beiden Rechnungen mit dem Kopf an, die andere nicht: Sie landen zwei Stufen auseinander, auch ohne Verlust
+  const { open, playedWorld } = await import('../szenen/welt.mjs');
+  const w = open(playedWorld('kammgebirge', 'start', {})).world;
+  for (const loss of [0, 0.01]) {
+    let jumps = 0, far = 0, apartAtEnd = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const len = 4700 + (seed * 37) % 100;
+      const plan = (t) => { const way = Math.floor(t / len), u = t % len; return u > 3500 || way > 3 ? STAND : { ...STAND, forward: 1, jump: u >= 200, yaw: way % 2 ? Math.PI : 0 }; };
+      const d = duel({ world: w, start: [21.5, 13, 47.5], lat: 50, jit: 30, loss, drift: 0, due: (seed * 7) % 50, seed, ms: len * 4, plan });
+      const most = Math.max(...d.jerks);
+      if (most > 0.6) jumps += 1;
+      far = Math.max(far, most);
+      apartAtEnd = Math.max(apartAtEnd, settled(d, len * 4 - 100));
+    }
+    const line = `Verlust ${loss * 100} %: ${jumps} von 100 Läufen mit Sprung, größter Schritt im Bild ${far.toFixed(2)}, am Ende höchstens ${apartAtEnd.toFixed(3)} daneben`;
+    console.log(`    ${line}`);
+    assert.ok(jumps <= 2 && far <= 0.8 && apartAtEnd <= 0.02, line);
+  }
+});
+test('N7: Steht das Bild hinter einer Wand, um die es nicht herumkommt, springt es nach kurzer Zeit', () => {
+  // Wand ohne Durchgang zwischen altem und neuem Ort
+  const wall = [];
+  for (let x = -6; x <= 6; x++) for (let y = 1; y < 12; y++) wall.push([x, y, 3]);
+  const f = createForecast({ world: flat(wall), physics, dt: TICK });
+  f.show([0.5, 1, 1.5], 0.015);
+  f.step(1, STAND);
+  f.confirm({ ack: 1, pos: [0.5, 1, 4.5], rise: 0 });
+  let t = 0, pos = null;
+  for (; t < 1; t += 0.015) { pos = f.show(f.at(1), 0.015); if (pos[2] > 4.3) break; assert.ok(pos[2] <= 2.71, `nie in der Wand: ${pos}`); }
+  assert.ok(t <= 0.5, `steht nach ${t.toFixed(2)} s am neuen Ort`);
+});
 test('N7: Versetzen (Ballonfahrt, Aufwachen zu Hause) springt einmal und läuft am neuen Ort weiter', () => {
   const w = flat();
   for (const { lat, jit, loss } of LINES) {

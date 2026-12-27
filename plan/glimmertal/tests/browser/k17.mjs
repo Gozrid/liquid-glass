@@ -246,28 +246,24 @@ await section('leitung', async () => {
 await section('treppe', async () => {
   // Die Treppe der Tiefmine hinauf und hinunter, danach ins Bett, alles mit Laufzeit
   const [A, B] = await pair(worldWith({ chapter: 'kammgebirge', step: 'start', at: [[22.5, 13, 48.5], [21.5, 13, 47.5]] }));
-  // N7 lässt bei 1 % Verlust ein bis zwei harte Sprünge in fünf Minuten zu: Fehlt die Meldung mit dem Absprung, liegen beide Rechnungen zwei
-  // Stufen auseinander. Ohne Verlust springt es nie. Reine Rechnung: 0 von 400 Läufen ohne, 37 von 1000 mit Verlust, nie zweimal im selben
-  metrics.treppe = [];
-  for (const [loss, most, name] of [[0, 0, 'ohne Verlust kein sichtbarer Sprung'], [0.01, 1, 'mit 1 % Verlust höchstens ein Sprung']]) {
-    await line(A, 50, 30, loss);
-    await line(B, 50, 30, loss);
-    await watch(B);
-    const ys = [];
-    for (const yaw of [NORTH, SOUTH, NORTH, SOUTH].slice(0, loss ? 3 : 4)) {
-      await dbg(B, (d, yaw) => { d.look(yaw, 0); d.move(0, 1); window.__hops = setInterval(() => d.move(0, 1, true), 200); }, yaw);
-      await sleep(3500);
-      await B.page.evaluate(() => clearInterval(window.__hops));
-      await halt(B);
-      await sleep(1200);
-      const g = await gap(A, B);
-      ys.push(g.mine[1]);
-      t.check(`Treppe, Verlust ${loss * 100} %: dieselbe Stelle auf beiden Geräten`, g.ab < 0.05, J(g));
-    }
-    const w = await watched(B);
-    metrics.treppe.push({ verlust: loss, hoehen: ys, spruenge: w.jumps });
-    t.check(`Treppe: oben und unten gewesen, ${name}`, Math.max(...ys) - Math.min(...ys) >= 3 && w.jumps.length <= most, J(metrics.treppe.at(-1)));
+  await line(A, 50, 30, 0.01);
+  await line(B, 50, 30, 0.01);
+  await watch(B);
+  const ys = [];
+  // Hinunter trennt der niedrige Sturz die beiden Rechnungen am leichtesten, deshalb zweimal
+  for (const yaw of [NORTH, SOUTH, NORTH, SOUTH]) {
+    await dbg(B, (d, yaw) => { d.look(yaw, 0); d.move(0, 1); window.__hops = setInterval(() => d.move(0, 1, true), 200); }, yaw);
+    await sleep(3500);
+    await B.page.evaluate(() => clearInterval(window.__hops));
+    await halt(B);
+    await sleep(1200);
+    const g = await gap(A, B);
+    ys.push(g.mine[1]);
+    t.check('Treppe: dieselbe Stelle auf beiden Geräten', g.ab < 0.05, J(g));
   }
+  const w = await watched(B);
+  metrics.treppe = { hoehen: ys, spruenge: w.jumps };
+  t.check('Treppe: oben und unten gewesen, kein sichtbarer Sprung', Math.max(...ys) - Math.min(...ys) >= 3 && w.jumps.length === 0, J(metrics.treppe));
   await end(A, B);
 });
 await section('bett', async () => {
