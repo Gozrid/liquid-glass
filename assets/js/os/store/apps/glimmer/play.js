@@ -1278,13 +1278,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     onLook(d) { if (active() && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
     onAction(name, detail, face) {
       wake();
-      // Esc schließt erst, was offen ist, legt dann die Gabe ab und öffnet zuletzt das Menü. Die Fläche „Menü“ öffnet es gleich (B24)
+      // Esc schließt erst, was offen ist, legt dann die Gabe ab und öffnet zuletzt das Menü. Die Fläche „Menü“ und ein Fensterwechsel öffnen es gleich (B24)
       if (name === 'menu') { if (blocked() || !(closeTop() || (!face && !player.busy() && dropGift()))) onMenu(); return; }
       if (player.busy() || blocked()) return;
       if (name === 'journal') { if (journal.isOpen()) journal.close(); else openJournal(); return; }
       if (name === 'slot') pickSlot(detail);
       else if (name === 'camera') { camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder'); roomView.choose(); }
-      else if (name === 'gesture') { if (invites.now() === 'gesture' && !viewOpen()) { invites.clear(); showGesture('hug'); } else openWheel(); }      // B25: ein Druck genügt
+      else if (name === 'gesture') { if (invites.now() !== 'gesture' || viewOpen()) openWheel(); else if (invites.ready()) showGesture('hug'); }      // B25: ein Druck genügt. Aus der Ferne sagt die Meldung, was fehlt
       else if (name === 'inventory') openInventory();
       else if (name === 'photo') photo();
       else if (name === 'suggest') { if (running) setSuggest(!suggest); }
@@ -1931,6 +1931,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       /** Gabe in der Hand und erste Ecke des Formstabs (B24, B27), Meldung über die andere (B25). */
       gift: () => ({ gift, form: formActive, corner: formStart ? [...formStart] : null }),
       invite: () => invites.now(),
+      /** Kapitel, deren Abschlusskarte noch kommt (G7). */
+      cardsDue: () => [...cardsDue],
       teach: () => teacher.state(),
       /** Hof: was „Benutzen“ jetzt täte, Tier und Wasser im Blick, Wasserstand, Tag, Kraft, Münzen, Klang, offene Tafel. */
       use: () => (use ? plain(use) : null),
