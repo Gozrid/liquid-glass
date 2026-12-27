@@ -66,6 +66,9 @@
 //                               Spiegeln, Vorlagen, Kopieren, Ablegen. Knopf meldet onFreeform({ type: 'turn' | 'mirror' | 'journal'
 //                               | 'copy' | 'drop' }) · [data-glim-gift] = Gabe, data-mode, data-id, data-turn, data-mirror, data-corners,
 //                               data-ready, data-problem; Knöpfe data-act turn · mirror · list · copy · drop. null blendet aus.
+//   setInvite({ id, text, act } | null)   Was die andere gerade anstößt (ui/invite.js, B25), unter dem Schritt. {Bedienung} im Text wird zur Taste oder
+//                               Fläche von act. Lässt Zeiger durch · [data-glim-invite] data-id
+//   setGuide(turn | null)       Pfeil um das Fadenkreuz zu etwas außerhalb des Bilds, Grad im Uhrzeigersinn ab oben · [data-glim-guide] data-turn
 //   onFreeform(event) optional: Bedienimpuls der Zeile der Gabe, Bedeutung wie bei freeformNext. 'drop' legt jede Gabe ab
 //   onJournal() optional: Tagebuch öffnen
 //   onWake()   optional: „Aufstehen“ gedrückt (die Sitzung sendet rest.stop)
@@ -915,6 +918,15 @@ style('glimmer-hud', `
 .glim-hud-step-ready { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: 12.5px; font-weight: 650; line-height: 1.32; color: #c8f5bf; }
 .glim-hud-step-ready[hidden], .glim-hud-step:has(.glim-hud-step-way:not([hidden])) .glim-hud-step-ready[data-ready="none"] { display: none; }
 .glim-hud-step-ready[data-ready="other"], .glim-hud-step-ready[data-ready="stuck"] { color: #ffd298; }
+.glim-hud-info > .glim-hud-step { order: 1; }
+.glim-hud-invite { order: 2; box-sizing: border-box; width: fit-content; max-width: min(320px, calc(50cqw - 40px)); margin: 0; padding: 8px 12px; border: 2px solid #f3a9c0;
+  background: rgba(34, 52, 45, .93); font-size: 13.5px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); overflow-wrap: break-word; }
+.glim-hud-invite[hidden], .glim-hud-guide[hidden] { display: none; }
+.glim-hud-invite b { color: #ffe2a6; font-weight: 700; }
+.glim-hud-guide { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--turn, 0deg)); }
+.glim-hud-guide i { position: absolute; left: -13px; top: calc(-1 * min(30cqw, 30cqh)); width: 26px; height: 22px; background: #ff9fbd; clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); }
+.glim-hud-guide::before { content: ''; position: absolute; left: -17px; top: calc(-1 * min(30cqw, 30cqh) - 5px); width: 34px; height: 30px; background: rgba(12, 18, 16, .8);
+  clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%); }
 .glim-hud-step-do { display: flex; flex-wrap: wrap; gap: 4px; }
 .glim-hud-step-ctl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 9px; font-size: 12px; font-weight: 650;
   background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); white-space: nowrap; }
@@ -1275,11 +1287,16 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const way = h('p.glim-hud-step-way', { hidden: true, dataset: { glimWay: '' } });
   const ready = h('p.glim-hud-step-ready', { hidden: true, role: 'status', dataset: { glimReady: '', ready: '' } });
   let formKey = null;
+  const invite = h('p.glim-hud-invite', { hidden: true, role: 'status', 'aria-live': 'polite', dataset: { glimInvite: '', id: '' } });
+  const guide = h('div.glim-hud-guide', { hidden: true, 'aria-hidden': 'true', dataset: { glimGuide: '', turn: '' } }, h('i'));
+  info.append(invite);
+  let inviteKey = null;
+  let guideTurn = null;
   let suggest = false;
   let hintNow = null;          // { text, control }
   let shown = { energy: null, coins: null, date: null, rest: null, turn: null };   // zuletzt gezeichnete Werte (je Bild gerufen: nichts doppelt)
   let summary = null;          // { el, release, timer }
-  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, fallen, cross, aim, hint, info, teach, status, name, bar);
+  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, fallen, cross, guide, aim, hint, info, teach, status, name, bar);
   let courageKey = null;       // 7K: zuletzt gezeichneter Mut und Fallen
   let courageHit = null;
   let downKey = null;
@@ -1673,6 +1690,25 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
         'aria-pressed': act === 'mirror' ? String(!!v.mirror) : null,
       }, h('span', { style: { display: 'contents' }, html: `<svg viewBox="-1 -1 10 10" shape-rendering="crispEdges" aria-hidden="true">${controlPath(FORM_ICONS[act])}</svg>` }),
       h('small', FORM_LABELS[act][0]))));
+    },
+    setInvite(x) {
+      if (gone) return;
+      const control = x?.act ? controlText(x.act, touchOn(root)) : '';
+      const key = x ? `${x.id}|${x.text}|${control}` : null;
+      if (key === inviteKey) return;
+      inviteKey = key;
+      invite.hidden = !x;
+      invite.dataset.id = x?.id || '';
+      invite.replaceChildren(...(x ? String(x.text).split('{Bedienung}').flatMap((part, i) => (i ? [h('b', control), part] : [part])) : []));
+    },
+    setGuide(turn) {
+      if (gone) return;
+      const deg = Number.isFinite(turn) ? Math.round(turn) : null;
+      if (deg === guideTurn) return;
+      guideTurn = deg;
+      guide.hidden = deg === null;
+      guide.dataset.turn = deg === null ? '' : String(deg);
+      if (deg !== null) guide.style.setProperty('--turn', `${deg}deg`);
     },
     showSummary(m) {
       if (gone) return () => {};

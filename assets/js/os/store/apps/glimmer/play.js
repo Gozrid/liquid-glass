@@ -74,6 +74,7 @@ import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyTe
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
 import { GIFTS, HELP_KEY, createTeacher, giftText, giftView } from './ui/controls.js';
+import { createInvites, edgeTurn, nearestGhost } from './ui/invite.js';
 import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
@@ -303,6 +304,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let troughs = null;             // stehende Tröge der Welt (null = neu suchen)
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
   let stopAsked = false;          // rest.stop ist unterwegs
+  const invites = createInvites({ actorId, otherId });      // was die andere anstößt (B25)
   const cardsDue = [];            // Kapitel, deren Abschlusskarte noch aussteht (G7)
   let giftDue = null;             // neue Gabe, deren Meldung noch aussteht
   let cardShown = null, cardAfter = null;   // zuletzt gezeigte Morgenkarte · Karte, die wartet, bis nichts mehr offen ist
@@ -345,6 +347,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       ghostCount = Object.keys(rec.ghost).length;
       if (othersGhosts()) teacher.news('ghost', nameOf(rec.look[otherId]));
     }
+    const help = teacher.state();
+    invites.absorb(delta, { records: rec, tick: lastTick, explained: !help.off && !help.seen.includes('ghost') });
     if (touched.has('rest') && rec.rest[actorId]) dropGift();             // B24: am nächsten Morgen ist die Hand frei
     if (touched.has('inventory') || touched.has('can')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
@@ -1263,7 +1267,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (name === 'journal') { if (journal.isOpen()) journal.close(); else openJournal(); return; }
       if (name === 'slot') pickSlot(detail);
       else if (name === 'camera') { camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder'); roomView.choose(); }
-      else if (name === 'gesture') openWheel();
+      else if (name === 'gesture') { if (invites.now() === 'gesture' && !viewOpen()) { invites.clear(); showGesture('hug'); } else openWheel(); }      // B25: ein Druck genügt
       else if (name === 'inventory') openInventory();
       else if (name === 'photo') photo();
       else if (name === 'suggest') { if (running) setSuggest(!suggest); }
@@ -1707,6 +1711,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       lastLook = look.yaw;
     }
     teacher.frame(dt, { visible: free && !figureDue, touch: touchOn(el) });
+    // Was die andere gerade anstößt (B25): eine Meldung, bei einem Bauvorschlag dazu der Pfeil, solange er nicht im Bild ist
+    const call = invites.frame(dt, { visible: free, name: nameOf(rec.look[otherId]), records: rec, tick: lastTick, hour: worldClock().timeOf(lastTick).hour,
+      me: me.pos, other: poses[otherId]?.pos, festival: village ? villageFestival(lastTick, rec)?.id ?? null : null, atMarket: atFestival(),
+      hasFood: Object.keys(inventory().items ?? {}).some((id) => itemDef(id)?.kind === 'food') });
+    hud.setInvite(call);
+    if (call?.fresh) sounds.play('story.agree');
+    const near = call?.id === 'ghost' ? nearestGhost(rec, otherId, me.pos)?.map((v) => v + 0.5) : null;
+    hud.setGuide(near && view && !screenOf(view, near, el.clientWidth, el.clientHeight) ? edgeTurn(view, near) : null);
     const mine = threads.some((t) => t.id === actorId);
     if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
     const minute = clockNow();
@@ -1898,7 +1910,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       people: () => plain(people),
       /** Hofprobe: Schritt im HUD (View oder null), eigener aktiver Faden, Ziele der Schritte. */
       step: () => (stepView ? plain(stepView) : null),
+      /** Gabe in der Hand und erste Ecke des Formstabs (B24, B27), Meldung über die andere (B25). */
       gift: () => ({ gift, form: formActive, corner: formStart ? [...formStart] : null }),
+      invite: () => invites.now(),
       teach: () => teacher.state(),
       /** Hof: was „Benutzen“ jetzt täte, Tier und Wasser im Blick, Wasserstand, Tag, Kraft, Münzen, Klang, offene Tafel. */
       use: () => (use ? plain(use) : null),
