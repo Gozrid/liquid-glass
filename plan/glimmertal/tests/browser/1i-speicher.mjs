@@ -154,6 +154,16 @@ const listen = (p) => p.page.evaluate((w) => {
 }, WIN);
 const heard = (p) => p.page.evaluate(() => window.__seen);
 
+const DARK = 'Der Browser hat die Grafik angehalten.';
+/** Nimmt der Partie die Grafik, falls sie noch da ist. → Text der Tafel „Das Bild ist weg“ oder null */
+async function dark(p) {
+  await ses(p, (s) => { window.__gl ??= s.play.debug.stage.canvas.getContext('webgl2').getExtension('WEBGL_lose_context'); if (!document.querySelector('.glim-panel.graphics')) window.__gl.loseContext(); });
+  const box = `${WIN} .glim-panel.graphics p`;
+  await p.page.waitForSelector(box, { timeout: 8000 }).catch(() => {});
+  return p.page.evaluate((s) => document.querySelector(s)?.textContent ?? null, box);
+}
+const light = async (p) => { await p.page.evaluate(() => window.__gl.restoreContext()); await p.page.waitForSelector(`${WIN} .glim-panel.graphics`, { state: 'detached', timeout: 8000 }); };
+
 export async function fluechtig(browser, t, dir) {
   const NONE = 'none: Wird hier nicht gesichert';
   const HERE = 'Nur auf deinem Gerät gesichert. Das andere Gerät kann hier nichts speichern.';
@@ -199,7 +209,56 @@ export async function fluechtig(browser, t, dir) {
   t.check('auf keinem Gerät stand je „Auf beiden Geräten gesichert“', never(ha) && never(hb), j({ A: ha, B: hb }));
   t.check('ihre Anzeige sagte durchgehend „Wird hier nicht gesichert“', j(ha.hud) === j([NONE]), j(ha.hud));
   t.check('der Gast hat die Welt, aber nicht als gemeinsam gesichert', j(await confirmed(h.B)) === '[false]');
+
+  // „Das Bild ist weg“ verspricht das Sichern nur, wo es geht (D9)
+  t.check('„Das Bild ist weg“: Die Gastgeberin ohne Speicher erfährt, wo ihr Stand bleibt', await dark(h.A) === `${DARK} Dieses Gerät kann nichts speichern. Euer Stand bleibt auf dem anderen Gerät: Lade die Seite neu und lass dich von dort einladen.`, await dark(h.A));
+  await shot(h.A, dir, '11-bild-weg-ohne-speicher');
+  t.check('… und der Gast mit Speicher, dass gesichert wird', await dark(h.B) === `${DARK} Euer Stand wird gesichert, bevor die Seite neu lädt.`, await dark(h.B));
+  for (const p of [h.A, h.B]) await light(p);
+
+  // Der Gast geht, spielt dieselbe Welt in einem anderen Fenster weiter und kommt in die noch offene Sitzung zurück
+  await toMenu(h.B);
+  await rows(h.B);
+  const own = await ses(h.B, async (s) => {
+    const l = await s.library(), [w] = await l.list(), store = await l.open(w.worldId), cp = await store.exportState(), actor = store.actorId();
+    const head = await store.put({ ...cp, rev: 42, clock: { ...cp.clock, tick: cp.clock.tick + 5000 } });
+    await store.close();
+    return { ...head, actor };
+  });
+  await stateIs(h.A, 'paused');
+  await h.A.page.click(panelBtn('again'));
+  await h.B.page.click(`${WIN} [data-way="join"]`);
+  await h.B.page.fill(area('invite'), await code(h.A, 'invite'));
+  await h.B.page.click(btn('join'));
+  await h.A.page.fill(area('answer'), await code(h.B, 'answer'));
+  await h.A.page.click(btn('connect'));
+  const back = (await Promise.all([stateIs(h.A, 'playing'), stateIs(h.B, 'playing')])).every(Boolean);
+  const told = await says(h.B, 'Auf diesem Gerät lag ein anderer Stand dieser Welt. Er ist nicht verloren: Im Startmenü heißt er „Glimmertal (Kopie)“.');
+  await shot(h.B, dir, '11-eigener-stand-als-kopie');
+  const list = await ses(h.B, async (s) => (await (await s.library()).list()).map((w) => ({ id: w.worldId, name: w.name, rev: w.rev, actor: w.actorId })));
+  const copy = list.find((w) => w.id !== own.worldId);
+  t.check('kommt der Gast mit einem neueren Stand zurück, bleibt seiner als Kopie liegen', back && list.length === 2 && copy?.rev === 42 && copy.actor === own.actor && list.find((w) => w.id === own.worldId).rev < 42, j({ own, list }));
+  t.check('und das Spiel sagt es ihm', told, j(await hud(h.B)));
+  // Noch einmal dasselbe ohne eigenes Weiterspielen: Der Stand der Gastgeberin kommt nach dem eigenen, nichts wird kopiert
+  await toMenu(h.B);
+  await rows(h.B);
+  await stateIs(h.A, 'paused');
+  await h.A.page.click(panelBtn('again'));
+  await h.B.page.click(`${WIN} [data-way="join"]`);
+  await h.B.page.fill(area('invite'), await code(h.A, 'invite'));
+  await h.B.page.click(btn('join'));
+  await h.A.page.fill(area('answer'), await code(h.B, 'answer'));
+  await h.A.page.click(btn('connect'));
+  const again = (await Promise.all([stateIs(h.A, 'playing'), stateIs(h.B, 'playing')])).every(Boolean);
+  t.check('ein gewöhnliches Zurückkommen legt keine weitere Kopie an', again && (await ses(h.B, async (s) => (await (await s.library()).list()).length)) === 2);
   for (const p of [h.A, h.B]) { logs.push(...p.logs); await p.close(); }
+
+  // Kein Gerät hat Speicher
+  const n = await pair(browser, null, { a: BLOCK, b: BLOCK });
+  t.check('„Das Bild ist weg“, wenn kein Gerät speichert: Beide erfahren, was das Neuladen kostet', n.ok
+    && await dark(n.A) === `${DARK} Keines eurer Geräte kann etwas speichern. Beim Neuladen geht eure Welt verloren.`
+    && await dark(n.B) === `${DARK} Keines eurer Geräte kann etwas speichern. Eure Welt bleibt nur, solange sie auf dem anderen Gerät offen ist.`, j([await dark(n.A), await dark(n.B)]));
+  for (const p of [n.A, n.B]) { logs.push(...p.logs); await p.close(); }
   return logs;
 }
 
@@ -295,6 +354,8 @@ export async function platz(browser, t, dir) {
   t.check('die Meldung kommt genau einmal', shown && j(await said()) === j([FULL]), j(await said()));
   const still = await onDisk(A);
   t.check('nichts Halbes auf der Platte', still.rev === before.rev && still.last === before.last, `Platte ${still.rev}, Spiel ${await rev(A)}`);
+  t.check('„Das Bild ist weg“ verspricht hier kein Sichern', await dark(A) === `${DARK} Dieses Gerät kann gerade nichts speichern. Euer Stand bleibt auf dem anderen Gerät: Lade die Seite neu und lass dich von dort einladen.`, await dark(A));
+  await light(A);
   t.check('„Gemeinsam sichern“ behauptet nichts und nennt denselben Grund', (await ses(A, (s) => s.saveTogether())) === false && (await hud(A)).kind === 'error' && (await said()).at(-1) === FULL, j(await hud(A)));
   await A.page.evaluate(() => { window.__db.full = false; window.__said.length = 0; });
   await act(A);

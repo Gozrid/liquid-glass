@@ -456,6 +456,15 @@ export function createSession({ win, root, args = {} }) {
     for (const el of [stage, ...over.children]) if (!el.classList.contains('graphics')) el.inert = on || (el === stage && !!upright);
     if (on && inFront(root)) over.querySelector('.graphics .glim-panel-box')?.focus({ preventScroll: true });
   }
+  /** Was das Neuladen für den Stand heißt. „Wird gesichert“ steht nur da, wo dieses Gerät gerade speichern kann. */
+  function reloadText() {
+    const lost = isVolatile(net.store);
+    if (!lost && !net.trouble) return 'Euer Stand wird gesichert, bevor die Seite neu lädt.';
+    if (net.partnerLasting) return `Dieses Gerät kann ${lost ? '' : 'gerade '}nichts speichern. Euer Stand bleibt auf dem anderen Gerät: Lade die Seite neu und lass dich von dort einladen.`;
+    if (!lost) return 'Dieses Gerät kann gerade nichts speichern. Was zuletzt dazukam, geht beim Neuladen verloren.';
+    return net.role === 'host' ? 'Keines eurer Geräte kann etwas speichern. Beim Neuladen geht eure Welt verloren.'
+      : 'Keines eurer Geräte kann etwas speichern. Eure Welt bleibt nur, solange sie auf dem anderen Gerät offen ist.';
+  }
   function showDark(d) {
     if (d.off) return;
     clearInterval(d.timer);
@@ -464,7 +473,7 @@ export function createSession({ win, root, args = {} }) {
     const back = document.activeElement;
     const off = panel(over, {
       title: 'Das Bild ist weg',
-      text: 'Der Browser hat die Grafik angehalten. Euer Stand wird gesichert, bevor die Seite neu lädt.',
+      text: `Der Browser hat die Grafik angehalten. ${reloadText()}`,
       still: true,
       buttons: [{ id: 'reload', label: 'Seite neu laden', primary: true, run: async (e) => {
         e.currentTarget.disabled = true;
@@ -1003,12 +1012,14 @@ export function createSession({ win, root, args = {} }) {
     } else n.play.resync();
     n.head = head;
     const both = n.store.confirmed?.();
+    const aside = n.store.aside?.();
     showSave(lasting && both && both.hash === head.hash ? 'both' : 'idle');
     enter('playing');
     // Was seit dem Ende des Abgleichs ankam, in seiner Reihenfolge einspielen (Älteres als der Stand verwirft die Partie selbst)
     const early = n.early || [];
     n.early = null;
     for (const [channel, message] of early) { try { n.play.receive(channel, message); } catch (err) { console.error('[glimmer] Nachricht', err); } }
+    if (aside) n.play.notify(`Auf diesem Gerät lag ein anderer Stand dieser Welt. Er ist nicht verloren: Im Startmenü heißt er „${aside.name}“.`);
     tellAway();                            // beim ersten Verbinden ist eine oft noch im Messenger
     if (n === net && state === 'playing') { if (n.hold.size) halt(); else n.play.setRunning(true); }
     if (isTestWorld(head.worldId)) library().then((l) => pruneTests(l, head.worldId)).catch(() => {});
