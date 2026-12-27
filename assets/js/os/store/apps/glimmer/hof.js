@@ -28,6 +28,9 @@
 //       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
 //   handUse({ …, pet, tick }) → Use oder null                 useOf samt Glimmerwesen, Dünger und Glimmerpflanzen (sim/farm.js · farmUseOf)
 //       Use trägt dort wahlfrei note: zweite Zeile unter dem Hinweis.
+//   goalFirst({ goal, target, animal, pet, waterCell }) → Boolean     Geht der Leuchtpunkt im Blick (sim/story.js · storyTargetAt) allem
+//       vor, was hier steht (G1)? Nein, wenn ein Ding mit eigener Bedienung (hasOwnUse) direkt im Blick ist und außerhalb des Kastens
+//       der Marke steht: Wer auf die Kiste schaut, will die Kiste. Im Kasten bleibt es nachrangig (das Fass am Schleusenrad).
 //   clearOf(target, records) → { kind: 'farm.clear', payload, verb } oder null     „Abbauen“ auf leerem Ackerboden
 //   canLevel(inventory, records, actorId) → { water, power } der besten Kanne oder null (Balken in der Leiste)
 //   hintOf(use) → String                                     Text für hud.setHint
@@ -178,6 +181,17 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
   // 12 · Gericht in der Hand, kein Ziel, an dem die Taste etwas anderes täte
   if (heldDef?.kind === 'food') return { kind: 'food.eat', payload: { itemId: held }, verb: 'Essen', what: heldDef.name };
   return null;
+}
+
+/** Kiste, Truhe, Bett, Herstellplatz, Trog, Bienenstock, Uhr und Saatquelle. Boden und Beet gehören nicht dazu. */
+const hasOwnUse = (id) => ['block.bed', 'block.crate', 'block.trough', 'block.hive', CHEST_BLOCK].includes(id) || isClock(id) || !!stationOf(id) || !!SEED_SOURCES[id];
+/** Leuchtpunkt oder das Ding im Blick? Siehe Kopfkommentar. */
+export function goalFirst({ goal, target = null, animal = null, pet = null, waterCell = null }) {
+  if (!goal) return false;
+  // derselbe Kasten wie in sim/story.js · markDistance: ein Block nach jeder Seite, zwei hoch, dazu der Boden darunter
+  const inBox = !!target && goal.pos.every((v, i) => (i === 1 ? target.hit[1] >= v - 1 && target.hit[1] < v + 2 : Math.abs(target.hit[i] - v) <= 1));
+  if (goal.none) return inBox;          // schon bereit: Nur an der Marke selbst löst die Taste nichts Fremdes aus
+  return inBox || !target || !hasOwnUse(target.blockId) || !!(animal || pet || waterCell);
 }
 
 export function clearOf(target, records = {}) {

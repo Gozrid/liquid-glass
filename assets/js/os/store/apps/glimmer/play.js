@@ -63,7 +63,7 @@ import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, handUse, clearOf, hintOf, canLevel, propsOf, troughProps, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { animalAt, waterAt, handUse, goalFirst, clearOf, hintOf, canLevel, propsOf, troughProps, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -935,8 +935,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function useNow() {
     if (sight.person) return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
     // Geschichte: am Leuchtpunkt zustimmen oder bedienen (Korrekturen G1). Wer schon bereit ist, löst hier nichts Fremdes aus (das Fass am See, den Boden darunter)
-    const { goal } = sight;
-    if (goal && (!goal.none || (target && goal.pos.every((v, i) => (i === 1 ? target.hit[1] >= v - 1 && target.hit[1] < v + 2 : Math.abs(target.hit[i] - v) <= 1))))) return goal;
+    // Ein Ding mit eigener Bedienung neben der Marke geht vor, wenn der Blick darauf liegt (die Versandkiste am Landeplatz)
+    if (goalFirst({ goal: sight.goal, target, animal: sight.animal, pet: sight.pet, waterCell: sight.waterCell })) return sight.goal;
     if (target && atFestival()) {
       const market = village.marketAt();
       if (target.hit[0] === market[0] && target.hit[2] === market[2]) {

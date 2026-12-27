@@ -1,12 +1,13 @@
 // k15.mjs — Glimmertal, Korrekturen H19, H16, H18, H20, H17 und H22 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog] [vorrang] [mittag] [tisch] [karten-a] [karten-b]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog] [vorrang] [mittag] [tisch] [karten-a] [karten-b] [kiste]
 //
 // abend: 13. Frühling kurz vor Mitternacht bis zum 1. Sommer, B lädt dazwischen neu · bett: Wer liegt, liest nichts · wesen: der ganze Weg zu zwei
 // Funkelfüchsen, dazu Karte und Hinweis in vier Formaten · trog: Füllstand in Bild und Hinweis, Hunger am Morgen
 // vorrang: Schaf und Fuchs vor dem Beet, Saat sät, Kanne gießt, sonst wird gestreichelt
 // mittag: am Festtag um 12 Uhr hinlegen, Meldung und Karte in vier Formaten, 6 Uhr mit voller Kraft · tisch: beide satt am selben Tisch
 // karten: Kapitelende und Morgen fallen zusammen, erst die eine Karte, dann die andere
+// kiste: am Landeplatz die Kiste oder den Leuchtpunkt ansehen, der Hinweis nennt, was die Taste tut (G1)
 import fs from 'node:fs';
 import path from 'node:path';
 import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
@@ -17,7 +18,8 @@ import { open, playedWorld } from '../szenen/welt.mjs';
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { tickAt } = await import(mod('glimmer/sim/clock.js'));
 const { animalPose, petPose } = await import(mod('glimmer/content/farm.js'));
-const { travelCells } = await import(mod('glimmer/sim/story.js'));
+const { storyView, travelCells } = await import(mod('glimmer/sim/story.js'));
+const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 await assertServer();
 const only = process.argv.slice(2);
 const run = runDir('k15', new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()));
@@ -435,7 +437,6 @@ await part('tisch', () => lindhain(5, 10, 0, (s, a, b) => {
 });
 
 // ---------- H19 und G7: Kapitelkarte und Morgenkarte am selben Morgen ----------
-const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 const CHAPTER = '[data-view="chapter"]', MORNING = '[data-glim-summary]';
 const ending = () => {
   const s = playedWorld('altwald', 'schrein', { day: 12, hour: 20 }), w = open(s);
@@ -479,6 +480,38 @@ await part('karten-b', ending, async (A, B) => {
 }, { hints: true });
 
 fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
+// ---------- G1 · Vorrang neben der Marke ----------
+/** Landeplatz im Prolog: Kiste oder Leuchtpunkt, der Hinweis nennt immer, was die Taste dann tut. A mit Q, B mit der Fläche. */
+let crate = null;
+await part('kiste', () => {
+  const s = playedWorld(null, null), w = open(s), [x, y, z] = storyView(STORY_CHAPTERS, s, w.ids[0], { anchor: w.anchor }).mark;
+  const find = (id) => { for (let i = -3; i <= 3; i++) for (let k = -3; k <= 3; k++) if (w.world.getBlock(x + i, y, z + k) === id) return [x + i, y, z + k]; return null; };
+  crate = find('block.crate');
+  if (!crate) throw new Error('keine Kiste am Landeplatz');
+  // Beide stehen im Kasten der Marke: Von dort traf der Leuchtpunkt früher jeden Blick
+  w.ids.forEach((id, i) => Object.assign(s.actors[id], { pos: [x + 0.2 + i * 0.6, y, z + 0.5] }));
+  return s;
+}, async (A, B) => {
+  const use = (p) => (p.tablet ? p.page.locator(`${WIN} .glim-touch-btn[data-act="use"]`).tap() : p.page.keyboard.press('KeyQ'));
+  const step = await dbg(A, (d) => d.step().id);
+  for (const p of [A, B]) {
+    await aim(p, crate);
+    t.check(`${p.tag} · Blick auf die Kiste: Der Hinweis nennt die Kiste`, await hintIs(p, 'Kiste öffnen') && (await dbg(p, (d) => d.use())).panel === 'crate', await hint(p));
+    await shot(p, `kiste-hinweis-${p.tag}`);
+    await use(p);
+    t.check(`${p.tag} · und die Taste öffnet sie, zugestimmt ist nichts`, await until(p, (d) => d.panel()?.kind === 'crate') === true && await dbg(p, (d) => d.step().id) === step);
+    await p.page.keyboard.press('Escape');
+    await until(p, (d) => !d.panel());
+    const mark = await dbg(p, (d) => d.step().mark);
+    await face(p, [mark[0] + 0.5, mark[1] - 0.1, mark[2] + 0.5]);
+    t.check(`${p.tag} · Blick auf den Leuchtpunkt: Umsehen`, await hintIs(p, 'Umsehen · Landeplatz'), await hint(p));
+    await shot(p, `kiste-marke-${p.tag}`);
+    await use(p);
+    if (!p.tablet) t.check('A · ist bereit', await until(p, (d) => d.use()?.none === true) === true);
+  }
+  for (const p of [A, B]) t.check(`${p.tag} · beide haben zugestimmt, der nächste Schritt läuft`, await until(p, (d, id) => d.step()?.id !== id, step) === true);
+});
+
 const failed = t.done(logs);
 await closeAll(browser);
 console.log(run.dir);

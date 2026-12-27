@@ -29,7 +29,8 @@ const { farmRules } = await load('sim/farm.js');
 const { craftRules } = await load('sim/crafting.js');
 const { villageRules, playerNames } = await load('sim/village.js');
 const { eyeOf } = await load('sim/movement.js');
-const { hintOf } = await load('hof.js');
+const { hintOf, handUse, goalFirst } = await load('hof.js');
+const { CLOCK_BLOCK } = await load('content/blocks.js');
 const { compass, wayTo } = await load('ui/compass.js');
 const { PEOPLE, SIDE_END, sideStoryOf } = await load('content/people/index.js');
 const { STORY_CHAPTERS, WORLD, blockTable } = await load('content/catalog.js');
@@ -282,6 +283,63 @@ test('G1: Jede Marke aller Kapitel ist vom Standplatz aus zu treffen, mit der Ak
   assert.equal(texts['kammgebirge/winde/mark'], 'Halten · Winde');
   assert.equal(texts['kammgebirge/winde/partnerMark'], 'Lösen · Gegengewicht');
   assert.equal(texts['finale/gabe/mark'], 'Annehmen · Freies Formen');
+});
+
+test('G1: Ein Ding mit eigener Bedienung geht vor, wenn es direkt im Blick und außerhalb des Kastens steht', () => {
+  /** Was „Benutzen“ von einer Zelle aus mit Blick auf ein Ding täte, wie useNow() in play.js; null, wenn etwas davor steht. */
+  const from = (w, cell, stand, view) => {
+    const eye = eyeOf([stand[0] + 0.5, stand[1], stand[2] + 0.5], BODY), to = [cell[0] + 0.5 - eye[0], cell[1] + 0.9 - eye[1], cell[2] + 0.5 - eye[2]];
+    const far = Math.hypot(...to), dir = to.map((v) => v / far), hit = raycast(w.world, eye, dir, 5);
+    if (hit?.hit.join() !== cell.join()) return null;
+    const target = { hit: hit.hit, blockId: w.world.getBlock(...hit.hit) };
+    const goal = story.storyTargetAt({ eye, dir, limit: Math.min(5, hit.distance + 1), view, actorId: w.ids[0] });
+    return { goal, use: goalFirst({ goal, target }) ? goal : handUse({ target, records: w.state().records, actorId: w.ids[0] }) };
+  };
+  const looks = (w, cell, view) => {
+    const out = [];
+    for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++) {
+      const c = [cell[0] + x, cell[1], cell[2] + z], solid = (p) => w.blocks.list[w.blocks.index[w.world.getBlock(...p)]].solid;
+      if (solid(c) || solid([c[0], c[1] + 1, c[2]]) || !solid([c[0], c[1] - 1, c[2]])) continue;
+      const r = from(w, cell, c, view);
+      if (r?.goal) out.push(r.use);
+    }
+    return out;
+  };
+  const near = (w, mark, id) => {
+    const out = [];
+    for (let x = -6; x <= 6; x++) for (let y = -1; y <= 2; y++) for (let z = -6; z <= 6; z++) { const c = [mark[0] + x, mark[1] + y, mark[2] + z]; if (w.world.getBlock(...c) === id) out.push(c); }
+    return out;
+  };
+  // Landeplatz: Kiste und Bett öffnen von jedem Platz aus, an dem auch der Leuchtpunkt im Strahl liegt
+  const start = world(null, null), landing = start.view();
+  for (const [id, want] of [['block.crate', (u) => u.panel === 'crate'], ['block.bed', (u) => u.kind === 'rest.start']]) {
+    const uses = near(start, landing.mark, id).flatMap((c) => looks(start, c, landing));
+    assert.ok(uses.length > 0 && uses.every(want), `${id}: ${JSON.stringify(uses.map(hintOf))}`);
+  }
+  // Am Leuchtpunkt selbst bleibt es beim Zustimmen
+  start.beside(0, landing.mark);
+  const goal = look(start, 0, landing.mark.map((v) => v + 0.5));
+  assert.equal(goal.kind, 'story.agree');
+  assert.equal(goalFirst({ goal }), true);
+  // Schleuse: Das Fass steht im Kasten, dort dreht die Taste das Rad
+  const lock = world('spiegelsee', 'start'), wheels = lock.view();
+  for (const key of ['mark', 'partnerMark']) {
+    const barrels = near(lock, wheels[key], 'block.barrel').filter((c) => Math.abs(c[0] - wheels[key][0]) <= 1 && Math.abs(c[2] - wheels[key][2]) <= 1);
+    const uses = barrels.flatMap((c) => looks(lock, c, wheels));
+    assert.ok(uses.length > 0 && uses.every((u) => u.kind === 'story.agree' && u.payload.station === key), `${key}: ${JSON.stringify(uses.map(hintOf))}`);
+  }
+  // Selbst Gebautes: neben dem Kasten geht es vor, im Kasten nicht. Boden und Beet gehen nie vor
+  const [x, y, z] = goal.pos, at = (d, blockId) => ({ hit: [x + d, y, z], blockId });
+  for (const id of ['block.crate', 'block.chest', 'block.workbench', 'block.stove', 'block.barrel', 'block.bed', 'block.trough', 'block.hive', CLOCK_BLOCK, 'block.seeds']) {
+    assert.deepEqual([goalFirst({ goal, target: at(2, id) }), goalFirst({ goal, target: at(1, id) })], [false, true], id);
+    assert.ok(handUse({ target: at(2, id), actorId: 'a' }), `${id} hat eine Bedienung`);
+  }
+  for (const id of ['block.grass', 'block.dirt', 'block.soil', 'block.soil_sown', 'block.table', 'block.stone']) assert.equal(goalFirst({ goal, target: at(2, id) }), true, id);
+  // Steht ein Tier, ein Wesen oder Wasser davor, ist die Kiste nicht direkt im Blick
+  for (const front of [{ animal: {} }, { pet: {} }, { waterCell: [0, 0, 0] }]) assert.equal(goalFirst({ goal, target: at(2, 'block.crate'), ...front }), true);
+  // Schon bereit: an der Marke nichts Fremdes, daneben alles wie sonst
+  const ready = { none: true, pos: goal.pos };
+  assert.deepEqual([goalFirst({ goal: ready, target: at(1, 'block.barrel') }), goalFirst({ goal: ready, target: at(2, 'block.grass') }), goalFirst({ goal: ready }), goalFirst({ goal: null })], [true, false, false, false]);
 });
 
 test('G1: hinter einer Wand, zu weit weg und beim Kampf gibt es kein Ziel', () => {
