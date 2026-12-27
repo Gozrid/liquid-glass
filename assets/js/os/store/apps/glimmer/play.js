@@ -843,9 +843,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
   function useNow() {
     if (sight.person) return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
-    // Geschichte: am Leuchtpunkt zustimmen oder bedienen (Korrekturen G1). Wer schon bereit ist, bekommt hier nur nichts Fremdes auf (das Fass am See)
+    // Geschichte: am Leuchtpunkt zustimmen oder bedienen (Korrekturen G1). Wer schon bereit ist, löst hier nichts Fremdes aus (das Fass am See, den Boden darunter)
     const { goal } = sight;
-    if (goal && (!goal.none || (target && goal.pos.every((v, i) => (i === 1 ? target.hit[1] >= v && target.hit[1] < v + 2 : Math.abs(target.hit[i] - v) <= 1))))) return goal;
+    if (goal && (!goal.none || (target && goal.pos.every((v, i) => (i === 1 ? target.hit[1] >= v - 1 && target.hit[1] < v + 2 : Math.abs(target.hit[i] - v) <= 1))))) return goal;
     if (target && atFestival()) {
       const market = village.marketAt();
       if (target.hit[0] === market[0] && target.hit[2] === market[2]) {

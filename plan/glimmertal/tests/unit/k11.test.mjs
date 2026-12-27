@@ -32,7 +32,7 @@ const { eyeOf } = await load('sim/movement.js');
 const { hintOf } = await load('hof.js');
 const { compass, wayTo } = await load('ui/compass.js');
 const { PEOPLE, SIDE_END, sideStoryOf } = await load('content/people/index.js');
-const { STORY_CHAPTERS, WORLD } = await load('content/catalog.js');
+const { STORY_CHAPTERS, WORLD, blockTable } = await load('content/catalog.js');
 const { BODY, moveBody, raycast } = await load('world/collision.js');
 
 const THREAD = 'Taste T';
@@ -396,4 +396,10 @@ test('G7: Kleidung steht im Inventar unter einer eigenen Überschrift', () => {
   const { blocks } = open(playedWorld(null, null), { scenes: [] });
   const groups = hud.groupIds(['block.plank', 'item.cloth', 'item.wear.strohhut'], (id) => hud.thingDef(blocks, id));
   assert.deepEqual(groups.map((g) => [g.name, g.ids]), [['Blöcke', ['block.plank']], ['Material', ['item.cloth']], ['Kleidung', ['item.wear.strohhut']]]);
+});
+
+test('G7: Kleidung im Inventar hat ein Zeichen', async () => {
+  const { itemIcon } = await load('ui/item-icons.js');
+  const { WARDROBE } = await load('content/looks.js');
+  for (const p of WARDROBE.filter((x) => x.item)) assert.ok(itemIcon(hud.thingDef(blockTable(), p.item)), p.item);
 });

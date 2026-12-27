@@ -982,6 +982,7 @@ style('glimmer-hud', `
   .glim-hud-teach, .glim-input:has(> .glim-touch) .glim-hud-teach { top: auto; bottom: calc(50% + 34px); max-width: calc(50cqw - 26px); flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
   .glim .glim-hud-teach button { width: 100%; }
   .glim-hud-info { max-width: calc(100cqw - 82px); }
+  .glim-hud-hint { left: calc(50% - 18px); transform: none; max-width: calc(50cqw + 4px); }        /* links endet der Kasten mit dem Schritt */
   .glim-hud.is-resting .glim-hud-status { visibility: hidden; }        /* dort steht die Karte „Gute Nacht“ */
 }
 .glim-hud.is-resting .glim-hud-cross, .glim-hud.is-resting .glim-hud-aim, .glim-hud.is-resting .glim-hud-hint, .glim-hud.is-resting .glim-hud-step,

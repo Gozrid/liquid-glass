@@ -160,7 +160,7 @@ await part('g1 formate', () => made('altwald', 'schrein', (w, h) => { beside('al
 // ---------- B1 ----------
 const strikeWorld = (far) => () => made('altwald', 'schrein', (w, h) => {
   beside('altwald', 'waechter')(w, h);
-  if (far) { const c = h.spots(w.anchor('altwald', 'schrein'), 1)[0]; h.at(1, c); }
+  if (far) { const c = h.spots(w.anchor('altwald', 'story-stein'), 1)[0]; h.at(1, c); }
 }, { peaceful: false });
 /** Tagebuchknopf drücken, bis die Aktion beantwortet ist. → Satz im Tagebuch */
 async function pressJournal(p, key) {
@@ -174,8 +174,14 @@ async function pressJournal(p, key) {
 await part('b1 wächter', strikeWorld(false), {}, async (A) => {
   const one = await pressJournal(A, 'strike');
   t.check('B1 · der erste Schlag zählt', one.result?.accepted, J(one.result));
-  const two = await pressJournal(A, 'strike');
-  t.check('B1 · zweimal hintereinander: „Tom ist dran. Ihr schlagt abwechselnd.“ steht im Tagebuch', two.result?.reason === 'not_ready' && two.page.includes('Tom ist dran. Ihr schlagt abwechselnd.'), J(two.result));
+  t.check('B1 · im Tagebuch ist der Knopf gesperrt, solange Tom dran ist', await A.page.locator(`${WIN} [data-view="journal"][data-open="true"] [data-key="strike"]`).isDisabled());
+  await closeJournal(A);
+  // In der Welt bleibt der Schlag möglich: „Abbauen“ auf die Wächterfigur
+  const at = await until(A, (d) => d.fight().guardians[0]?.pos ?? null, null, 5000);
+  for (const up of [1, 1.6, 0.6, 2.2]) { await lookAt(A, [at[0], at[1] + up, at[2]]); if (await until(A, (d) => d.sight().guardian, null, 1200)) break; }
+  const two = await confirmed(A, () => dbg(A, (d) => d.act('break')), { accept: false });
+  const says = 'Tom ist dran. Ihr schlagt abwechselnd.';
+  t.check('B1 · zweimal hintereinander in der Welt: die Meldung nennt den Grund', two?.reason === 'not_ready' && await settle(() => statusText(A), (x) => x === says) === says, J([two, await statusText(A)]));
   await shot(A, 'b1-abwechselnd');
 });
 await part('b1 fern', strikeWorld(true), {}, async (A) => {
@@ -206,7 +212,7 @@ await part('b1 station', () => made('spiegelsee', 'start', (w, { at, spots }) =>
 await part('b16', () => made('altwald', 'schrein', beside('altwald', 'waechter'), { peaceful: true }), {}, async (A, B) => {
   for (const [p, mine, other] of [[A, 'Lena', 'Tom'], [B, 'Tom', 'Lena']]) {
     if (p === B) await clickOn(B, '.glim-hud-journal'); else await openJournal(p, 'chapter');
-    const keys = await p.page.evaluate((w) => [...document.querySelectorAll(`${w} [data-view="journal"][data-open="true"] [data-key^="tab-"]`)].map((e) => e.dataset.key), WIN);
+    const keys = await p.page.evaluate((w) => [...document.querySelectorAll(`${w} [data-view="journal"][data-open="true"] [data-key^="tab-"]`)].filter((e) => !e.hidden).map((e) => e.dataset.key), WIN);
     let all = '';
     for (const key of keys) { await clickOn(p, `[data-view="journal"][data-open="true"] [data-key="${key}"]`); await sleep(200); all += `${await q(p, '[data-view="journal"][data-open="true"]', (e) => `${e.innerText} ${[...e.querySelectorAll('[aria-label],[title]')].map((x) => `${x.getAttribute('aria-label')} ${x.title}`).join(' ')}`)}\n`; }
     t.check(`B16 · Gerät ${mine}: alle ${keys.length} Reiter nennen ${other}, nirgends „Andere Figur“ oder „von der anderen“`, keys.length >= 5 && all.includes(other) && !/andere Figur|von der anderen|Die andere/i.test(all), J(all.match(/.{0,40}(andere Figur|von der anderen|die andere).{0,40}/i)?.[0] ?? ''));
@@ -283,6 +289,7 @@ await part('g7 prolog', () => made('prolog', 'glimmerfaden', (w, h) => {
   await agreeHere(A); await agreeHere(B);
   const c = [await settle(() => cardOf(A), Boolean), await settle(() => cardOf(B), Boolean)];
   t.check('G7 · Prologkarte: Bedienung des Fadens je Gerät und der Satz zu den Hälften', c.every((x) => x?.id === 'prolog' && x.text.includes('Kommt euch nahe, dann leuchten eure Hälften.')) && /Taste T/.test(c[0].text) && !/Taste/.test(c[1].text), J(c));
+  await sleep(600);
   await shot(A, 'g7-prolog');
   await dbg(A, (d, tick) => d.setClock(tick), tickAt(3, 22));
   await until(B, (d) => d.time().hour >= 21, null, 8000);
