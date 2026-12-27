@@ -32,6 +32,13 @@ export const frames = (p, n = 3) => p.page.evaluate((k) => new Promise((r) => { 
 // ---------- Startmenü, Lobby ----------
 const area = (f) => `${WIN} .glim-lobby textarea[data-field="${f}"]`;
 const btn = (a) => `${WIN} .glim-lobby button[data-act="${a}"]`;
+/** Legt eine Gabe oder den Formstab ab, wie eine Spielerin mit Esc (Korrekturen B24): Erst das nächste Esc öffnet dann das Menü. */
+export async function handFree(p) {
+  if (!await dbg(p, (d) => !!(d.gift().gift || d.gift().form))) return;
+  await p.page.keyboard.press('Escape');
+  await until(p, (d) => !d.gift().gift && !d.gift().form);
+  await p.page.waitForTimeout(450);                 // so lange entprellt die Eingabe Esc
+}
 export const way = (w) => `${WIN} [data-way="${w}"]`;
 export const stateIs = (p, want, timeout = 20000) => p.page.waitForFunction(([w, s]) => s.includes(document.querySelector(`${w} .glim`)?.dataset.state), [WIN, [].concat(want)], { timeout }).then(() => true, () => false);
 export async function newWorld(p, name) {
