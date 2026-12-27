@@ -328,7 +328,8 @@ await part('hut', () => made('prolog', 'ankunft', (w, { at, spots, put }) => {
     if (/Ansprechen/.test(await textOf(A, '[data-glim-hint]'))) { await A.page.keyboard.press('KeyQ'); await sleep(500); }
   }
   await clickOn(A, `${panel} [data-key="buy"]`);
-  await confirmed(A, () => clickOn(A, `${panel} [data-key="shop.buy:item.wear.strohhut"]`));
+  await clickOn(A, `${panel} [data-key="shop.buy:item.wear.strohhut"]`);
+  await confirmed(A, () => clickOn(A, `${panel} [data-act="trade"]`));
   await A.page.keyboard.press('Escape'); await sleep(500);
   await A.page.keyboard.press('KeyE');
   await A.page.locator(`${WIN} .glim-inv`).waitFor();
