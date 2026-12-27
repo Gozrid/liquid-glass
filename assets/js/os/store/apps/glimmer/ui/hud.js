@@ -1205,6 +1205,27 @@ style('glimmer-hud-freeform', `
 .glim .glim-hud-form-btns button[aria-pressed="true"] { box-shadow: var(--lit); }
 .glim-hud-form-btns svg { width: 18px; height: 18px; }
 .glim-hud-form-btns small { font-size: inherit; }
+/* Handy hochkant mit einer Gabe: Über dem Fadenkreuz läge eine Meldung auf „Ablegen“. Sie steht neben „Tagebuch“, die Zeile der Gabe rückt
+   um das tiefer, was dort nicht hinpasst (placeStatus) */
+@container (max-width: 599px) {
+  .glim-hud:has(> .glim-hud-info > .glim-hud-form:not([hidden])) > .glim-hud-status { left: var(--say-left, 12px); right: auto; top: var(--say-top, 12px); bottom: auto;
+    box-sizing: border-box; width: max-content; max-width: calc(100cqw - var(--say-left, 12px) - 12px - env(safe-area-inset-right, 0px)); padding: 5px 10px; text-align: left; }
+  .glim-hud:has(> .glim-hud-status.is-on) .glim-hud-form:not([hidden]) { margin-top: var(--say-room, 0px); }
+  /* Freies Formen hat die Knöpfe unter dem Text und reichte so bis auf den Hinweis am Fadenkreuz: Was zwischen Namen und Knöpfen steht,
+     kommt nach der Meldung wieder */
+  .glim-hud:has(> .glim-hud-status.is-on) .glim-hud-form:not([data-mode=""]) > :is(.glim-hud-form-head + .glim-hud-form-text, .glim-hud-form-note) { display: none; }
+  /* Die Zeile der Gabe bleibt niedrig: Sie liegt unter der Menüfläche und darf bis zum Rand reichen, alle fünf Knöpfe eines Bauwerks stehen
+     nebeneinander, und was am Bauwerk fehlt, steht an Stelle der Tasten */
+  .glim-hud-form { width: max-content; max-width: calc(100cqw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
+  .glim-hud-form:not([data-mode=""]) { gap: 1px; padding-block: 3px; }
+  .glim .glim-hud-form:not([data-mode=""]) .glim-hud-form-btns button { padding: 3px 0; font-size: 9px; }
+  .glim-hud-form:not([data-mode=""]):has(> .glim-hud-form-note:not([hidden])) > .glim-hud-form-head + .glim-hud-form-text { display: none; }
+  /* Unter der Zeile der Gabe reichte der Schritt bis auf „Geste“ und „Benutzen“. Sein Text macht Platz und steht weiter im Tagebuch.
+     Name, „bereit“ und Richtung bleiben. Reicht das nicht, kürzt fitStep: 1 ohne Kopfzeile, 2 ohne Richtung, 3 ohne Schritt.
+     Text und Kopfzeile bleiben für Vorlesehilfen da, sonst läsen sie den Schritt nach jedem Ablegen noch einmal vor */
+  .glim-input:has(> .glim-touch) .glim-hud-form:not([hidden]) ~ .glim-hud-step :is(.glim-hud-step-text, .glim-hud-step-live.is-tight header) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .glim-hud-step[data-tight="2"] .glim-hud-step-way, .glim-hud-step[data-tight="3"] { display: none; }
+}
 `);
 
 export const ICONS = Object.freeze(Object.fromEntries(
@@ -1333,6 +1354,33 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     onSlot(Number(b.dataset.slot));
   };
   bar.addEventListener('click', pick);
+  /** Platz der Meldung neben „Tagebuch“, wenn am Handy eine Gabe in der Hand ist (Regeln bei .glim-hud-form). */
+  const said = {};
+  function placeStatus() {
+    if (gone || !journal || form.hidden || !status.classList.contains('is-on')) return;
+    const put = (key, px) => { if (said[key] !== px) { said[key] = px; el.style.setProperty(key, `${px}px`); } };
+    const top = info.offsetTop + journal.offsetTop;
+    put('--say-left', info.offsetLeft + journal.offsetLeft + journal.offsetWidth + 6);
+    put('--say-top', top);
+    put('--say-room', Math.max(0, status.offsetHeight - journal.offsetHeight));
+  }
+  /** Am Handy mit einer Gabe in der Hand: den Schritt so weit kürzen, dass er über den Touch-Flächen endet (Regeln bei .glim-hud-form). */
+  function fitStep() {
+    const box = step?.el;
+    if (gone || !box) return;
+    const tight = (n) => { box.dataset.tight = n || ''; step.live.classList.toggle('is-tight', n > 0); };
+    if (box.dataset.tight) tight(0);
+    const faces = el.closest('.glim-input')?.querySelectorAll(':scope > .glim-touch .glim-touch-btn');
+    if (form.hidden || !faces?.length || el.clientWidth >= 600) return;
+    const { left, right } = box.getBoundingClientRect();
+    if (right <= left) return;                                // eine Einladung steht an seiner Stelle
+    const end = Math.min(...[...faces].map((b) => b.getBoundingClientRect()).filter((b) => b.width && b.left < right && b.right > left).map((b) => b.top));
+    for (let n = 1; n <= 3 && box.getBoundingClientRect().bottom > end - 4; n++) tight(n);
+  }
+  function layoutInfo() { placeStatus(); fitStep(); }
+  const saySize = typeof ResizeObserver === 'function' ? new ResizeObserver(layoutInfo) : null;
+  saySize?.observe(el);
+  saySize?.observe(info);
 
   function drawTarget() {
     const marks = targetMarks(target);
@@ -1551,6 +1599,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (!msg) { status.classList.remove('is-on'); return; }
       status.textContent = msg;
       status.classList.add('is-on');
+      layoutInfo();
       // Lange Meldungen (etwa eine gelesene Inschrift) bleiben stehen, bis man sie lesen konnte.
       statusTimer = later(() => status.classList.remove('is-on'), ms || Math.max(3200, msg.length * 60));
     },
@@ -1565,6 +1614,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (gone || way.textContent === text) return;
       way.textContent = text;
       way.hidden = !text;
+      fitStep();
     },
     setClock(uhr) {
       if (gone) return;
@@ -1626,6 +1676,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       // Kopie der Felder; control nur, wenn die view es nennt (sonst gilt die Rolle, stepControl)
       step.view = STEP_FIELDS.reduce((o, f) => (f !== 'control' || Object.hasOwn(view, f) ? ((o[f] = view[f] ?? null), o) : o), {});
       drawStep(fresh);
+      fitStep();
     },
     setEnergy(e) {
       if (gone) return;
@@ -1701,7 +1752,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       form.hidden = !v;
       form.dataset.mode = v?.mode || '';
       form.dataset.glimGift = v?.gift || '';
-      if (!v) { formBtns.replaceChildren(); return; }
+      if (!v) { formBtns.replaceChildren(); fitStep(); return; }
       Object.assign(form.dataset, { id: v.id || '', turn: String(v.turn ?? ''), mirror: v.mirror || '', corners: String(v.corners ?? ''),
         ready: String(v.mode === 'place' ? !!v.ready : true), problem: v.problem || '' });
       formTitle.textContent = v.title;
@@ -1718,6 +1769,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
         'aria-pressed': act === 'mirror' ? String(!!v.mirror) : null,
       }, h('span', { style: { display: 'contents' }, html: `<svg viewBox="-1 -1 10 10" shape-rendering="crispEdges" aria-hidden="true">${controlPath(FORM_ICONS[act])}</svg>` }),
       h('small', FORM_LABELS[act][0]))));
+      layoutInfo();
     },
     setInvite(x) {
       if (gone) return;
@@ -1824,6 +1876,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       for (const t of timers) clearTimeout(t);
       timers.clear();
       teachSize?.disconnect();
+      saySize?.disconnect();
       teachOff.removeEventListener('mousedown', formHold);
       teachOff.removeEventListener('click', teachPick);
       bar.removeEventListener('click', pick);

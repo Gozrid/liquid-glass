@@ -22,6 +22,7 @@ const { FRIEND_UNLOCKS } = await import(mod('glimmer/content/people/unlocks.js')
 const { PEOPLE } = await import(mod('glimmer/content/people/index.js'));
 const { HAND, giftView } = await import(mod('glimmer/ui/controls.js'));
 const I = await import(mod('glimmer/ui/invite.js'));
+const { HUG_DISTANCE } = await import(mod('glimmer/content/gestures.js'));
 hook.deregister();
 
 // ---------- B27 ----------
@@ -80,7 +81,7 @@ const ID = { actorId: 'a', otherId: 'b' };
 const empty = () => ({ gesture: {}, ghost: {}, meal: {}, rest: {} });
 function table() {
   const inv = I.createInvites(ID), records = empty();
-  const ctx = { visible: true, name: 'Tom', records, tick: 0, hour: 12, day: 3, me: [0, 0, 0], other: [5, 0, 0], festival: null, atMarket: false, hasFood: true };
+  const ctx = { visible: true, name: 'Tom', records, tick: 0, hour: 12, day: 3, me: [0, 0, 0], other: [2, 0, 0], festival: null, atMarket: false, hasFood: true };
   return {
     inv, records, ctx,
     /** Aktion der Figur by, wie sie als Delta auf diesem Gerät ankommt. */
@@ -139,6 +140,21 @@ test('B25: Die Meldung geht nach zwölf Sekunden oder mit ihrem Anlass, wartet a
   assert.equal(t.frame(), null, 'ohne Tisch keine Einladung');
   t.did('meal', 'b', { tick: 1000, day: 3, table: '1,2,3' });
   assert.equal(t.frame(0.1, { hasFood: false }), null, 'ohne Gericht im Gepäck auch nicht');
+});
+
+test('B25: Aus der Ferne sagt die Bitte um eine Umarmung, was fehlt, und steht bis zur Umarmung oder bis ihre Zeit um ist', () => {
+  const t = table();
+  t.did('gesture', 'b', { kind: 'hug', tick: 0 });
+  assert.equal(t.inv.ready(), false, 'vor dem ersten Bild');
+  assert.equal(t.frame(0.1, { other: [6, 0, 0] }).text, 'Tom möchte dich umarmen. Geh näher hin, dann {Bedienung}.');
+  assert.equal(t.inv.ready(), false, 'G kann noch nicht wirken');
+  assert.equal(t.frame(0.1, { other: [HUG_DISTANCE, 0, 0] }).text, 'Tom möchte dich umarmen. {Bedienung}');
+  assert.equal(t.inv.ready(), true);
+  t.did('gesture', 'a', { kind: 'hug', tick: 5 }, 'a');
+  assert.equal(t.frame().id, 'gesture', 'die eigene Geste allein beendet sie nicht');
+  t.records.gesture.b = { kind: 'hug', tick: 5, with: 'a' };
+  assert.equal(t.frame(), null, 'umarmt');
+  assert.equal(t.inv.ready(), false);
 });
 
 test('B25: Zehn Vorschläge hintereinander geben eine Meldung, der erste gehört B4', () => {

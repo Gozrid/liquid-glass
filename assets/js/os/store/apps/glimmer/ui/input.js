@@ -6,7 +6,8 @@
 //                                      Bricht das System eine Berührung ab, endet nur, was dieser Finger tat.
 //   onLook({ dyaw, dpitch })           Radiant; nach rechts schauen = negatives dyaw (8.1), nach oben = positives dpitch.
 //   onAction(name, detail)             'break' · 'place' · 'slot' (detail = Platz 0…8) · 'camera' · 'menu' – je Betätigung genau einmal.
-//                                      Dritter Wert true: über eine Touch-Fläche ausgelöst (Esc legt zuerst die Gabe ab, die Fläche „Menü“ nicht, B24).
+//                                      Dritter Wert true: nicht über Maus oder Taste ausgelöst, sondern über eine Touch-Fläche oder weil das Fenster die
+//                                      gefangene Maus verloren hat (Esc legt zuerst die Gabe ab, diese beiden öffnen gleich das Menü, B24).
 //                                      Ohne editor zusätzlich (9.10): 'gesture' · 'inventory' · 'photo' · 'suggest' · 'accept',
 //                                      dazu (10.5, Hofprobe): 'use' (Benutzen) · 'thread' (Faden halten oder loslassen) · 'craft' (von Hand herstellen, ohne Fläche).
 //   optionen = { touch: 'auto' | true | false   Touch-Flächen (auto: grobes Zeigegerät oder erste Berührung; true erzwingt, z. B. für Prüfungen)
@@ -78,6 +79,8 @@ const TOUCH = 0.0065;        // rad je CSS-Pixel Wischweg
 const DRAG = 5;              // ab hier ist ein Druck ein Ziehen und keine Aktion
 const STICK = 58;            // Radius des Steuerknüppels in Pixeln
 const DEAD = 0.14;           // Totzone des Knüppels
+const UNLOCK_LAG = 400;      // ms: so lange nach der Taste Esc gehört eine Zeigerfreigabe noch zu demselben Druck
+const SAME_PRESS = 50;       // ms: Spielraum, in dem die Taste Esc nach der Freigabe entstanden sein darf und doch derselbe Druck ist
 const WHEEL_STEP = 120;      // Raddrehung je weiterem Platz innerhalb einer Bewegung
 const TOUCH_GHOST = 900;     // ms: so lange nach einer Berührung gelten Maus-Ereignisse als nachgereicht
 const TAP_SLOP = 14;         // CSS-Pixel: weiter gezogen ist eine Berührung auf einer Fläche kein Antippen mehr, sondern Blickdrehen
@@ -198,14 +201,9 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
 
   // ---------- Aktionen ----------
   let slot = 0;
-  let menuAt = -1e9;
+  let escAt = -1e9;            // letzte Taste Esc
   function fire(name, detail, face = false) {
     if (gone) return;
-    if (name === 'menu') {
-      const now = performance.now();
-      if (now - menuAt < 400) return;          // Esc und Zeigerfreigabe gehören zu derselben Betätigung
-      menuAt = now;
-    }
     if (name === 'slot') slot = detail;
     onAction(name, detail, face);
   }
@@ -251,6 +249,8 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     if (/^(Digit|Numpad)[1-9]$/.test(code)) act = ['slot', Math.min(opt.slots, Number(code.slice(-1))) - 1];
     else if (code === KEYS.camera) act = ['camera'];
     else if (code === KEYS.menu) {
+      if (e.repeat) { e.preventDefault(); return; }
+      escAt = performance.now();
       act = ['menu'];
       dispose.release();       // mit Tastatursperre (Vollbild) gibt der Browser den Zeiger bei Esc nicht selbst frei
     }
@@ -258,6 +258,8 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     else if (editor && (code === 'KeyB' || (code === 'Tab' && locked()))) act = ['mode'];   // Tab nur eingefangen: sonst Fokuswechsel
     if (!act) return;
     e.preventDefault();
+    // Hat der Browser mit diesem Druck schon die Maus freigegeben, ist er gemeldet. Ein zweiter Druck entsteht erst danach und zählt
+    if (code === KEYS.menu && e.timeStamp < unlockMenuAt + SAME_PRESS) return;
     if (!e.repeat) fire(...act);
   });
   on(window, 'keyup', (e) => {                                              // Loslassen immer annehmen, auch ohne Fokus
@@ -288,6 +290,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
   const nameOf = (button) => (button === 0 ? 'break' : 'place');
 
   let unlockAt = -1e9;
+  let unlockMenuAt = -1e9;     // Freigabe durch Esc, die 'menu' gemeldet hat
   function lockFailed() {
     clearTimeout(lockTimer);
     if (lockState !== 'pending') return;
@@ -316,7 +319,12 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
     lockState = 'none';
     unlockAt = performance.now();
     reset();
-    if (opt.menuOnUnlock && !quiet) fire('menu');
+    // Kam die Taste Esc zuerst an, ist dieser Druck schon gemeldet. Ohne Fokus hat niemand Esc gedrückt: Das Fenster hat gewechselt
+    if (opt.menuOnUnlock && !quiet && unlockAt - escAt >= UNLOCK_LAG) {
+      const lost = document.hidden || !document.hasFocus();
+      if (!lost) unlockMenuAt = unlockAt;
+      fire('menu', undefined, lost);
+    }
     quiet = false;
   });
   on(document, 'pointerlockerror', lockFailed);

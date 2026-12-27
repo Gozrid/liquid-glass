@@ -3,17 +3,18 @@
 //
 // INVITES   Anlässe { [id]: { text, act?, holds(ctx) → boolean } }. {Name} steht für die andere, {Bedienung} für Taste oder Fläche des Auslösers act.
 //           holds sagt, ob der Anlass noch besteht. Ein neuer Anlass (etwa die Ballonfahrt, W7) braucht eine Zeile hier und eine in absorb().
+//           far(ctx) → Text, solange die Bedienung noch nicht wirken kann. Er sagt, was fehlt.
 //   ctx     { records, tick, hour, day, me: [x,y,z], other: [x,y,z], festival: Kennung des laufenden Fests | null, atMarket, hasFood }
 // createInvites({ actorId, otherId }) → {
 //   absorb(delta, { records, tick, explained })   nach jeder Revision, mit dem Stand danach. explained: Den ersten Bauvorschlag erklärt schon B4.
 //   frame(dt, { visible, ...ctx }) → { id, text, act, name?, fresh } | null    je Bild. Die Zeit läuft nur, solange die Meldung zu sehen ist.
 //                                    fresh: Das ist ihr erstes Bild (Klang)
-//   now() → id | null · clear()      gerade sichtbar oder wartend · beantwortet
+//   now() → id | null · ready()      gerade sichtbar oder wartend · true, wenn ihre Bedienung jetzt wirkt. Sie endet erst mit ihrem Anlass oder ihrer Zeit.
 // }                                  Es gibt immer nur eine Meldung, die neuere ersetzt die ältere.
 // nearestGhost(records, otherId, pos) → Zelle | null                nächster Vorschlag der anderen
 // edgeTurn(view, point) → Grad | null   Richtung im Bild zu einem Punkt außerhalb: 0 oben, 90 rechts. null: genau voraus
 
-import { HUG_WINDOW, gestureDef } from '../content/gestures.js';
+import { HUG_DISTANCE, HUG_WINDOW, gestureDef } from '../content/gestures.js';
 import { SHARED_WINDOW } from '../sim/crafting.js';
 
 export const INVITE_TIME = 12;          // Sekunden
@@ -26,6 +27,7 @@ const far = (a, b) => (a && b ? Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]
 
 export const INVITES = Object.freeze({
   gesture: { text: '{Name} möchte dich umarmen. {Bedienung}', act: 'gesture',
+    far: ({ me, other }) => (far(me, other) > HUG_DISTANCE ? '{Name} möchte dich umarmen. Geh näher hin, dann {Bedienung}.' : null),
     holds: ({ records, tick, me, other }, { otherId }) => {
       const g = records.gesture[otherId];
       return !!gestureDef(g?.kind)?.pair && !g.with && tick - g.tick <= HUG_WINDOW && far(me, other) <= INVITE_NEAR;
@@ -44,9 +46,9 @@ export const INVITES = Object.freeze({
 });
 
 export function createInvites({ actorId, otherId }) {
-  let current = null;                   // { id, key, left, seen }
+  let current = null;                   // { id, key, left, seen, ready }
   let ghostTick = -Infinity;            // letzter Vorschlag der anderen
-  const offer = (id, key = null) => { current = { id, key, left: INVITE_TIME, seen: false }; };
+  const offer = (id, key = null) => { current = { id, key, left: INVITE_TIME, seen: false, ready: false }; };
   return {
     absorb(delta, { records, tick, explained = false }) {
       if (delta?.cause?.actorId !== otherId) return;
@@ -66,14 +68,16 @@ export function createInvites({ actorId, otherId }) {
       if (!current) return null;
       const def = INVITES[current.id];
       if (current.left <= 0 || !def.holds(ctx, { actorId, otherId, key: current.key })) { current = null; return null; }
+      const far = def.far?.(ctx) ?? null;
+      current.ready = !far;
       if (!visible) return null;
       const fresh = !current.seen;
       current.seen = true;
       current.left -= dt;
-      return { id: current.id, text: def.text.replace('{Name}', name || 'Die andere'), act: def.act ?? null, fresh };
+      return { id: current.id, text: (far ?? def.text).replace('{Name}', name || 'Die andere'), act: def.act ?? null, fresh };
     },
     now: () => current?.id ?? null,
-    clear() { current = null; },
+    ready: () => !!current?.ready,
   };
 }
 

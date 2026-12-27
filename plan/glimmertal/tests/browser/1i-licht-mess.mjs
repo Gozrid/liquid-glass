@@ -37,7 +37,6 @@ export async function handFree(p) {
   if (!await dbg(p, (d) => !!(d.gift().gift || d.gift().form))) return;
   await p.page.keyboard.press('Escape');
   await until(p, (d) => !d.gift().gift && !d.gift().form);
-  await p.page.waitForTimeout(450);                 // so lange entprellt die Eingabe Esc
 }
 export const way = (w) => `${WIN} [data-way="${w}"]`;
 export const stateIs = (p, want, timeout = 20000) => p.page.waitForFunction(([w, s]) => s.includes(document.querySelector(`${w} .glim`)?.dataset.state), [WIN, [].concat(want)], { timeout }).then(() => true, () => false);

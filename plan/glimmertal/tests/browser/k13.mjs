@@ -1,22 +1,25 @@
 // k13.mjs — Glimmertal, Korrekturen B24, B25, B26 und B27 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8113 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k13.mjs [hand] [einladen-a] [einladen-b] [bild]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8113 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k13.mjs [hand] [einladen-a] [einladen-b] [bild] [schritt]
 //
 //   hand         jede Gabe in der Hand beider Geräte (B24), erste Ecke des Formstabs, Leiste ohne „0“, Karte ohne Probestollen (B27)
 //   einladen-a   A stößt nacheinander alles an, B bekommt je eine Meldung (B25), dabei zwei Freundschaftsstufen auf einmal (B26). einladen-b umgekehrt
 //   bild         Meldung, Pfeil und Zeile der Gabe in allen vier Formaten
+//   schritt      Handy hochkant in fünf Größen ohne Einladung: Ein Schritt mit drei Sätzen liegt mit keiner Gabe auf einer Fläche (B24),
+//                in den beiden üblichen Größen auch nicht mit dem höchsten Hinweis samt zweiter Zeile (H16)
 // Das Bett nimmt eine Figur ab 12 Uhr auf (H17), die Meldung dazu kommt vor 18 Uhr.
 import fs from 'node:fs';
 import path from 'node:path';
 import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-licht-mess.mjs';
 import { aim, face } from './2i-hof-hilfen.mjs';
-import { chooseGift, closeJournal, lookAt, openJournal, statusText } from './6i-hilfen.mjs';
+import { chooseGift, closeJournal, lookAt, openJournal, statusText, stride } from './6i-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { travelCells } = await import(mod('glimmer/sim/story.js'));
 const { FRIEND_UNLOCKS } = await import(mod('glimmer/content/people/unlocks.js'));
+const { STORY_CHAPTERS } = await import(mod('glimmer/content/catalog.js'));
 const { personDef } = await import(mod('glimmer/content/people/index.js'));
 await assertServer();
 const only = process.argv.slice(2);
@@ -43,7 +46,7 @@ const touching = (p, sel) => p.page.evaluate(([w, s]) => {
   if (!el?.getClientRects().length) return ['nicht zu sehen'];
   const a = el.getBoundingClientRect(), win = document.querySelector(`${w} .glim-play`).getBoundingClientRect(), hit = [];
   if (a.left < win.left || a.right > win.right || a.top < win.top || a.bottom > win.bottom) hit.push('Rand');
-  for (const x of document.querySelectorAll(`${w} :is(.glim-touch button, .glim-hud-pill, .glim-hud-journal, .glim-hud-step, .glim-hud-form, .glim-hud-slot, .glim-hud-status.is-on)`)) {
+  for (const x of document.querySelectorAll(`${w} :is(.glim-touch button, .glim-hud-pill, .glim-hud-journal, .glim-hud-step, .glim-hud-form, .glim-hud-slot, .glim-hud-status.is-on, .glim-hud-hint, .glim-hud-invite)`)) {
     if (x === el || el.contains(x) || x.contains(el)) continue;
     const b = x.getBoundingClientRect();
     if (b.width && !(b.left >= a.right || b.right <= a.left || b.top >= a.bottom || b.bottom <= a.top)) hit.push(x.dataset.act || x.className);
@@ -140,12 +143,40 @@ await part('hand', handWorld, async (A, B) => {
       t.check(`B24 · ${p.tag} · das Mausrad legt ab`, (await hand(p)).gift === null);
       await chooseGift(p, 'steinruf'); await key(p, 'Escape');
       t.check(`B24 · ${p.tag} · Esc legt zuerst die Gabe ab`, (await hand(p)).gift === null && await stateIs(p, 'playing', 300));
-      await sleep(500);
+      const menu = p.page.locator(`${WIN} .glim-panel [data-act="menu"]`), opens = () => settle(() => menu.count(), Boolean, 1500);
+      const resume = async () => { await p.page.locator(`${WIN} .glim-panel [data-act="resume"]`).click(); await menu.waitFor({ state: 'detached' }); await stateIs(p, 'playing'); };
       await key(p, 'Escape');
-      t.check(`B24 · ${p.tag} · das zweite Esc öffnet das Menü`, !!await settle(() => p.page.locator(`${WIN} .glim-panel [data-act="menu"]`).count(), Boolean));
-      await sleep(500);
-      await p.page.locator(`${WIN} .glim-panel [data-act="resume"]`).click();
-      await stateIs(p, 'playing');
+      t.check(`B24 · ${p.tag} · das zweite Esc öffnet das Menü, auch gleich danach`, !!await opens());
+      if (await menu.count()) await resume();
+      // Gefangene Maus: Der Browser gibt sie bei Esc frei und meldet die Taste je nach Browser davor, danach oder gar nicht
+      const catchMouse = async () => {
+        await chooseGift(p, 'steinruf');
+        for (let i = 0; i < 6 && !await p.page.evaluate(() => !!document.pointerLockElement); i++) { await sleep(i ? 600 : 50); await p.page.mouse.click(640, 420); await sleep(300); }
+        if (!await p.page.evaluate(() => !!document.pointerLockElement)) throw new Error('Maus nicht gefangen');
+      };
+      for (const how of ['Freigabe, dann Taste', 'nur Freigabe', 'nur Taste']) {
+        await catchMouse();
+        const at = await p.page.evaluate((how) => {
+          const press = () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true, cancelable: true }));
+          if (how === 'nur Taste') { press(); return Date.now(); }
+          return new Promise((done) => {
+            document.addEventListener('pointerlockchange', () => { if (how !== 'nur Freigabe') press(); done(Date.now()); }, { once: true });
+            document.exitPointerLock();
+          });
+        }, how);
+        await sleep(120);
+        const one = { gift: (await hand(p)).gift, menu: await menu.count() };
+        t.check(`B24 · ${p.tag} · gefangene Maus, ${how}: ein Druck auf Esc legt nur die Gabe ab`, one.gift === null && !one.menu, J(one));
+        const gap = await p.page.evaluate((at) => Date.now() - at, at);
+        await p.page.keyboard.press('Escape');
+        t.check(`B24 · ${p.tag} · gefangene Maus, ${how}: der zweite Druck öffnet das Menü`, !!await opens() && gap < 400, `${gap} ms danach`);
+        if (await menu.count()) await resume();
+      }
+      await catchMouse();
+      await p.page.evaluate(() => { document.hasFocus = () => false; document.exitPointerLock(); });
+      t.check(`B24 · ${p.tag} · Fensterwechsel gibt die Maus frei: Das Menü geht auf, die Gabe bleibt`, !!await opens() && (await hand(p)).gift === 'steinruf', J(await hand(p)));
+      await p.page.evaluate(() => { delete document.hasFocus; });
+      if (await menu.count()) await resume();
       await chooseGift(p, 'formstab'); await key(p, 'Digit2');
       t.check(`B24 · ${p.tag} · der Formstab bleibt beim Leistenwechsel an`, (await hand(p)).form === true);
     }
@@ -235,7 +266,7 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
     await watch(me); await watch(you);
     const ask = (p, kind, payload) => dbg(p, (d, [k, x]) => d.request(k, x), [kind, payload]);
     const quiet = (p) => settle(() => text(p, '[data-glim-invite]'), (x) => !x, 14000);
-    async function check(id, want, act) {
+    async function check(id, want, act, tag = id) {
       const before = (await seen(you, id)).length;
       const from = await clock(me);
       await act();
@@ -245,16 +276,29 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
       const says = await text(you, '[data-glim-invite]');
       t.check(`B25 · ${name} · ${id}: Wortlaut mit Name und Bedienung`, says === want, J(says));
       t.check(`B25 · ${name} · ${id}: verdeckt keine Fläche und keine Anzeige`, !(await touching(you, '[data-glim-invite]')).length, J(await touching(you, '[data-glim-invite]')));
-      await shot(you, `${name}-${id}`);
-      (metrics.ms ??= {})[`${name}-${id}`] = ms;
+      await shot(you, `${name}-${tag}`);
+      (metrics.ms ??= {})[`${name}-${tag}`] = ms;
     }
     const [G, R] = you.tablet ? ['Fläche „Geste“', 'Fläche „Annehmen“'] : ['Taste G', 'Taste R'];
-    // Umarmen: ein Druck genügt
-    await check('gesture', `${who} möchte dich umarmen. ${G}`, () => dbg(me, (d) => d.gesture('hug')));
-    if (you.tablet) await tap(you, '.glim-touch-btn[data-act="gesture"]'); else await key(you, 'KeyG');
-    const hug = await until(you, (d) => Object.values(d.records().gesture).filter((g) => g.kind === 'hug').length === 2, null, 3000);
-    t.check(`B25 · ${name} · G antwortet ohne Rad mit der Umarmung`, !!hug && !(await dbg(you, (d) => d.views().gestures)));
+    // Umarmen aus der Ferne: Die Meldung sagt, was fehlt, und bleibt trotz G stehen
+    const answer = () => (you.tablet ? tap(you, '.glim-touch-btn[data-act="gesture"]').then(() => sleep(250)) : key(you, 'KeyG'));
+    const wheel = () => dbg(you, (d) => d.views().gestures);
+    const home = await dbg(you, (d) => d.me().pos), goal = await dbg(me, (d) => d.me().pos);
+    const invite = () => dbg(me, (d) => d.gesture('hug'));
+    await check('gesture', `${who} möchte dich umarmen. Geh näher hin, dann ${G}.`, invite, 'gesture-fern');
+    await answer(); await answer();
+    t.check(`B25 · ${name} · zu weit weg: G lässt die Meldung stehen und öffnet kein Rad`, (await text(you, '[data-glim-invite]')).includes('Geh näher hin') && !await wheel()
+      && await dbg(you, (d) => !d.records().gesture[d.actorId]));
     await quiet(you);
+    // Nah genug: ein Druck genügt
+    await stride(you, goal, { near: 2 });
+    await check('gesture', `${who} möchte dich umarmen. ${G}`, invite);
+    await answer();
+    const hug = await until(you, (d) => Object.values(d.records().gesture).filter((g) => g.kind === 'hug' && g.with).length === 2, null, 3000);
+    t.check(`B25 · ${name} · G antwortet ohne Rad, und die Umarmung kommt zustande`, !!hug && !await wheel(), J(await dbg(you, (d) => d.records().gesture)));
+    t.check(`B25 · ${name} · mit der Umarmung geht die Meldung`, await settle(() => text(you, '[data-glim-invite]'), (x) => !x, 1000) === '');
+    await sleep(2500);
+    await stride(you, home);
     // Zehn Vorschläge
     const sounds = () => dbg(you, (d) => d.audio().sounds.played['story.agree'] || 0);
     const rang = await sounds();
@@ -304,9 +348,9 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
 await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = undefined; delete s.probe; globalThis.__ghost = probe.ghosts; return s; }, async (A, B) => {
   await chooseGift(B, 'freiform'); await sleep(200);
   let n = 0;
-  for (const gift of ['steinruf', 'freiform']) {
+  for (const gift of ['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']) {
     await chooseGift(B, gift);
-    if (!(await hand(B)).gift) await chooseGift(B, gift);
+    if (!(await hand(B)).gift && !(await hand(B)).form) await chooseGift(B, gift);
     for (const [name, [width, height]] of Object.entries(FORMATS)) {
       if (name === 'computer') continue;                 // B ist ein Gerät mit Touch, den Computer zeigen die Teile oben
       await B.page.setViewportSize({ width, height }); await sleep(700);
@@ -324,17 +368,86 @@ await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = und
       const hits = [await touching(B, '[data-glim-invite]'), await touching(B, '[data-glim-gift]'), await hint(B) ? await touching(B, '[data-glim-hint]') : []];
       t.check(`Bild · ${gift} · ${name}: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen`, !hits.flat().length, J(hits));
       await shot(B, `bild-${gift}-${name}`);
-      await dbg(B, (d, s) => d.hud.setStatus(s, null, 4000), FRIEND_UNLOCKS.map((u) => `${personDef(u.personId).name}: ${u.text}`).sort((x, y) => y.length - x.length)[0]);
-      await sleep(300);
-      // Handy hochkant: Acht Sekunden lang liegt der Satz auf dem Rand der Gabenzeile, „Ablegen“ bleibt darunter tippbar
-      const over = (await touching(B, '.glim-hud-status')).filter((x) => !(name === 'hoch' && x.includes('glim-hud-form')));
-      const reach = await B.page.evaluate((w) => { const e = [...document.querySelectorAll(`${w} [data-glim-gift] button`)].at(-1), r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }, WIN);
-      t.check(`Bild · ${gift} · ${name}: „Ablegen“ ist dabei tippbar`, reach);
-      t.check(`Bild · ${gift} · ${name}: der längste Satz einer Freundschaftsstufe liegt frei`, !over.length, J(over));
+      // Der längste Satz einer Freundschaftsstufe, mit und ohne Hinweis am Fadenkreuz (B26)
+      const long = FRIEND_UNLOCKS.map((u) => `${personDef(u.personId).name}: ${u.text}`).sort((x, y) => y.length - x.length)[0];
+      for (const at of [null, { text: 'Ansprechen · Fabius', control: 'use' }]) {
+        await dbg(B, (d, [s, at]) => { d.hud.setHint(at); d.hud.setStatus(s, null, 4000); }, [long, at]);
+        await sleep(300);
+        const what = `Bild · ${gift} · ${name} · ${at ? 'mit' : 'ohne'} Hinweis`;
+        const over = await touching(B, '.glim-hud-status'), row = await touching(B, '[data-glim-gift]');
+        const reach = await B.page.evaluate((w) => { const e = [...document.querySelectorAll(`${w} [data-glim-gift] button`)].at(-1), r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }, WIN);
+        t.check(`${what}: „Ablegen“ ist zu sehen und tippbar`, reach && !row.length, J(row));
+        t.check(`${what}: der längste Satz einer Freundschaftsstufe liegt frei`, !over.length && (await statusText(B)) === long, J(over));
+      }
       await shot(B, `bild-${gift}-${name}-satz`);
     }
     await B.page.setViewportSize({ width: 1180, height: 820 }); await sleep(500);
   }
+});
+
+// ---------- Schritt am Handy hochkant: keine Einladung, die ihn ausblendet ----------
+// Auf den beiden kleinen Handys liegen schon Tagebuch und Flächen übereinander. Dort zählt nur, dass der Schritt nichts zusätzlich verdeckt.
+const PHONES = [[390, 844], [375, 812], [430, 932], [360, 640], [320, 568]];
+const PLAN_OF = { id: 'bp1', name: 'Gartenhaus mit Wintertür', size: [1, 1, 1], tick: 1, cells: [[0, 0, 0, 'block.stone']] };
+await part('schritt', () => {
+  const { probe, ...s } = inviteWorld(0);
+  s.records.blueprint = { bp1: { ...PLAN_OF, by: open(s).ids[1] } };
+  return s;
+}, async (A, B) => {
+  const { title, text: said } = STORY_CHAPTERS.daemmermoor.steps.find((s) => s.id === 'gabe');
+  const long = FRIEND_UNLOCKS.map((u) => `${personDef(u.personId).name}: ${u.text}`).sort((x, y) => y.length - x.length)[0];
+  // Die Partie ruft setStep nur, wenn sich der Schritt ändert. Die Richtung darunter kommt weiter aus dem Spiel.
+  const setStep = (ready) => dbg(B, (d, v) => d.hud.setStep(v), { chapterId: 'daemmermoor', chapterName: 'Dämmermoor', id: 'gabe', index: 4, count: 5, title, text: said.both, role: null, control: 'use', ready, partner: NAMES[1] });
+  await setStep('other');
+  const seenParts = () => B.page.evaluate((w) => Object.fromEntries(['title', 'text', 'ready', 'way'].map((k) => {
+    const e = document.querySelector(`${w} .glim-hud-step-${k}`), r = e?.getBoundingClientRect();
+    return [k, !!r && r.width > 4 && r.height > 4];
+  })), WIN);
+  const box = (sel) => B.page.evaluate(([w, s]) => { const r = document.querySelector(`${w} ${s}`)?.getBoundingClientRect(); return r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null; }, [WIN, sel]);
+  const LAID = 'freiform mit Bauwerk';
+  for (const [width, height] of PHONES) {
+    const size = `${width} × ${height}`, small = height < 700;
+    await B.page.setViewportSize({ width, height }); await sleep(700);
+    for (const gift of ['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform', LAID]) {
+      const id = gift === LAID ? 'freiform' : gift;
+      await chooseGift(B, id);
+      if (!(await hand(B)).gift && !(await hand(B)).form) await chooseGift(B, id);
+      if (gift === LAID) {
+        await openJournal(B, 'blueprints');
+        await tap(B, '[data-key="bp-pick-bp1"]');
+        await closeJournal(B);
+      } else if (id === 'freiform' && await settle(() => B.page.locator(`${WIN} [data-glim-gift]`).getAttribute('data-mode'), Boolean) === 'place') await tap(B, '[data-glim-gift] [data-act="copy"]');
+      for (const [say, at] of [[false, false], [false, true], [true, false], [true, true]]) {
+        await dbg(B, (d, [s, at]) => { d.hud.setHint(at); d.hud.setStatus(s, null, 4000); }, [say ? long : '', at ? { text: 'Ansprechen · Fabius', control: 'use' } : null]);
+        await sleep(300);
+        const what = `Schritt · ${size} · ${gift}${say ? ' · mit Meldung' : ''}${at ? ' · mit Hinweis' : ''}`;
+        const on = await seenParts(), hits = on.title ? await touching(B, '.glim-hud-step') : [], row = small ? [] : await touching(B, '[data-glim-gift]');
+        (metrics.schritt ??= {})[what] = { zeile: await box('[data-glim-gift]'), schritt: await box('.glim-hud-step'), geste: await box('.glim-touch-btn[data-act="gesture"]'), benutzen: await box('.glim-touch-btn[data-act="use"]'),
+          zeigt: Object.keys(on).filter((k) => on[k]).join(' '), zeileTrifft: (await touching(B, '[data-glim-gift]')).join(' ') };
+        t.check(`${what}: ${small ? 'der Schritt liegt' : 'Schritt und Zeile der Gabe liegen'} auf keiner Fläche und keiner Anzeige`, !hits.length && !row.length, J([hits, row]));
+        if (!small) t.check(`${what}: Name und „bereit“ bleiben zu sehen`, on.title && on.ready, J(on));
+        if (say === at) await shot(B, `schritt-${width}-${gift.replaceAll(' ', '-')}${say ? '-satz' : ''}`);
+      }
+      // Der Hinweis mit zweiter Zeile (H16) wächst nach oben, auf die Zeile der Gabe zu
+      if (['390 × 844', '375 × 812'].includes(size) && ['lichtsaat', 'freiform'].includes(id)) for (const say of [false, true]) {
+        await dbg(B, (d, [s, h]) => { d.hud.setHint(h); d.hud.setStatus(s, null, 4000); }, [say ? long : '', { text: 'Ernten · Glimmerbeere', note: 'Nimm eine Glimmerbeere in die Hand.', control: 'use' }]);
+        await sleep(300);
+        const what = `Schritt · ${size} · ${gift}${say ? ' · mit Meldung' : ''} · Hinweis mit zweiter Zeile`;
+        const near = await touching(B, '[data-glim-hint]'), row = await touching(B, '[data-glim-gift]'), at = await box('[data-glim-hint]');
+        metrics.schritt[what] = { zeile: await box('[data-glim-gift]'), hinweis: at, schritt: await box('.glim-hud-step'), trifft: near.join(' ') };
+        t.check(`${what}: beide Zeilen sind zu lesen und liegen auf keiner Fläche und keiner Anzeige`, (await hint(B)).endsWith('Nimm eine Glimmerbeere in die Hand.') && !near.length && !row.length, J([at, near, row]));
+        await shot(B, `schritt-${width}-${gift.replaceAll(' ', '-')}-zeilen${say ? '-satz' : ''}`);
+      }
+      await dbg(B, (d) => { d.hud.setHint(null); d.hud.setStatus(''); });
+      await tap(B, '[data-glim-gift] [data-act="drop"]');
+      await until(B, (d) => !d.gift().gift && !d.gift().form); await sleep(200);
+      const back = await seenParts();
+      t.check(`Schritt · ${size} · ${gift}: nach dem Ablegen steht wieder alles da`, Object.values(back).every(Boolean) && await B.page.evaluate((w) => !document.querySelector(`${w} .glim-hud-step`).dataset.tight, WIN), J(back));
+    }
+    metrics.schritt[`${size} ohne Gabe`] = { schritt: await box('.glim-hud-step'), trifft: await touching(B, '.glim-hud-step') };
+    await shot(B, `schritt-${width}-ohne`);
+  }
+  await B.page.setViewportSize({ width: 1180, height: 820 }); await sleep(500);
 });
 
 fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
