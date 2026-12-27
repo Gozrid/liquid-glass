@@ -174,3 +174,31 @@ test('H18 · Stroh im Bild nach Füllstand, Hunger auf der Morgenkarte', async (
   assert.deepEqual(at(fed), ['Die Ziege fand nichts im Trog.']);
   assert.deepEqual([at(hungry, 5), at({ t0: { ...hungry.t0, born: 6 } })], [[], []], 'noch nicht abgerechnet · heute erst gekommen');
 });
+
+// ---------- H20 ----------
+test('H20 · Fuchs und Schaf zwischen Auge und Beet: Saat sät, Kanne gießt, leere Hand streichelt, Mitbringsel geht vor', () => {
+  const field = (more = {}) => ({ [POS.join()]: { pos: POS, tilled: 0, ...more } });
+  const free = { hit: POS, blockId: 'block.soil' }, grass = { hit: POS, blockId: 'block.grass' };
+  const items = { 'item.seed.carrot': 3, 'item.tool.can.wood': 1, 'item.tool.hoe.wood': 1, 'item.fertilizer': 2, [FEED]: 4 };
+  const base = { actorId: 'a', tick: DAY, today: 20, inventory: { items }, target: free };
+  const fox = (gift) => ({ pet: { owner: 'a', id: 'pet.fox' }, records: { field: field(), can: { a: { water: 9 } }, pet: { a: { kind: 'pet.fox', mood: 3, ...(gift ? { gift: { itemId: 'item.egg', count: 1 } } : {}) } } } });
+  const sheep = (ready) => ({ animal: { id: 's', kind: 'animal.sheep', mood: 3, ...(ready ? { ready: true } : {}) }, records: { field: field(), can: { a: { water: 9 } } } });
+  const kind = (front, held, more = {}) => H.handUse({ ...base, ...front, held, seed: held?.startsWith('item.seed.') ? held : null, ...more })?.kind;
+  const growing = (front) => ({ target: PLANT, records: { ...front.records, field: field({ crop: { id: 'crop.carrot', days: 1 } }) } });
+  for (const [front, pat] of [[fox(), 'pet.pet'], [sheep(), 'animal.pet']]) {
+    assert.equal(kind(front, 'item.seed.carrot'), 'farm.sow');
+    assert.equal(kind(front, 'item.tool.can.wood'), 'farm.water');
+    assert.equal(kind(front, 'item.tool.hoe.wood', { target: grass }), 'farm.till');
+    assert.equal(kind(front, 'item.fertilizer', growing(front)), 'farm.fertilize');
+    assert.equal(kind(front, FEED, { target: TROUGH }), 'animal.feed');
+    assert.equal(kind(front, null), pat, 'leere Hand');
+    assert.equal(kind(front, 'block.plank'), pat, 'etwas anderes in der Hand');
+    assert.equal(kind(front, 'item.seed.carrot', { target: null }), pat, 'kein Beet dahinter');
+    assert.equal(kind(front, 'item.seed.carrot', { target: grass }), pat, 'Gras ist kein Beet');
+    assert.equal(kind(front, 'item.tool.can.wood', { weather: 'rain' }), pat, 'das Beet ist schon nass');
+  }
+  for (const held of ['item.seed.carrot', 'item.tool.can.wood', null]) {
+    assert.equal(kind(fox(true), held), 'pet.collect');
+    assert.equal(kind(sheep(true), held), 'animal.collect');
+  }
+});

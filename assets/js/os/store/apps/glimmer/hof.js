@@ -42,10 +42,10 @@
 //   dateOf({ day, seed }) → { day, season, dayOfSeason, year, weather }            für hud.setDate und die Darstellung
 //   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1 · SHADOW_MAX = 3 · SHADOW_GAP = 3
 
-import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, FEED, TROUGH_MAX, stageOf, animalPose, freeStalls, weatherOf, wetsFields } from './content/farm.js';
+import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, FEED, FERTILIZER, TROUGH_MAX, stageOf, animalPose, freeStalls, weatherOf, wetsFields } from './content/farm.js';
 import { itemDef } from './content/items.js';
 import { CHEST_BLOCK, isClock } from './content/blocks.js';
-import { stationOf, toolOf } from './content/recipes.js';
+import { stationOf, toolOf, TOOLS } from './content/recipes.js';
 import { calendarOf } from './sim/clock.js';
 import { farmUseOf, lightSeedNear } from './sim/farm.js';
 
@@ -183,11 +183,26 @@ export function clearOf(target, records = {}) {
   return { kind: 'farm.clear', payload: { pos: [...target.hit] }, verb: 'Einebnen' };
 }
 
+const BED_WORK = new Set(['farm.till', 'farm.sow', 'farm.water', 'farm.harvest', 'farm.fertilize', 'animal.feed']);
+const toolKind = (id) => TOOLS.find((t) => t.id === id)?.kind ?? null;
+/** Hält die Figur etwas fürs Beet oder den Trog in der Hand? */
+const tends = (id) => id === FERTILIZER || id === FEED || !!cropOfSeed(id) || ['can', 'hoe'].includes(toolKind(id));
 /**
  * Was „Benutzen“ am Hof tut, Glimmerwesen eingeschlossen: erst farmUseOf (sim/farm.js), dann useOf. view wie für useOf, dazu
- * pet = Wesen im Blick (petAt) und tick = Uhr.
+ * pet = Wesen im Blick (petAt) und tick = Uhr. Mit Saat, Kanne, Hacke, Dünger oder Futter in der Hand geht das Beet dem Tier davor
+ * vor (H20), außer es hat etwas zu geben.
  */
 export function handUse(view) {
+  const { pet, animal, held, records = {}, actorId } = view;
+  const waits = animal?.ready || (pet && pet.owner === actorId && records.pet?.[actorId]?.gift);
+  if ((pet || animal) && !waits) {
+    const work = tends(held) ? usePlain({ ...view, pet: null, animal: null }) : null;
+    // Gras ist noch kein Beet: Nur wer die Hacke hält, hackt es durch ein Tier hindurch
+    if (BED_WORK.has(work?.kind) && (work.kind !== 'farm.till' || toolKind(held) === 'hoe')) return work;
+  }
+  return usePlain(view);
+}
+function usePlain(view) {
   const farm = farmUseOf(view);
   if (!farm) return useOf(view);
   if (view.pet || (farm.kind !== 'farm.harvest' && !farm.hint)) return farm;
