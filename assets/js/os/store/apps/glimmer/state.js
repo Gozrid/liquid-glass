@@ -18,7 +18,7 @@
 //                                            Abgleich spielen damit Änderungen ohne Welt und Regeln nach. Wirft bei einer Lücke.
 // applyDeltas(checkpoint, deltas) → Checkpoint  dasselbe für eine lückenlose Folge; kopiert den Stand nur einmal
 // createVolatileStore({ actorId? }) → Speicher für den Abgleich (technik.md 8.7), hält den Stand nur im Arbeitsspeicher:
-//   { head(), actorId(), bind(actorId), put(checkpoint) → Promise<Head>, exportState(), importState(checkpoint), hash(checkpoint), peek() }
+//   { durable: false, head(), actorId(), bind(actorId), put(checkpoint) → Promise<Head>, exportState(), importState(checkpoint), hash(checkpoint), peek() }
 
 const token = (prefix) => {
   const bytes = crypto.getRandomValues(new Uint8Array(9));
@@ -152,6 +152,7 @@ export function createVolatileStore({ actorId = null } = {}) {
     return { ...h };
   };
   return {
+    durable: false,                      // übersteht das Schließen nicht (S3)
     head: () => (head ? { ...head } : null),
     actorId: () => mine,
     bind(id) { mine = id; },

@@ -515,17 +515,18 @@ save/codec.js       encodeWorld(checkpoint) → Text · decodeWorld(text, { bloc
                     validateWorld(value, { blocks, validatePlace }) → geprüfte, unabhängige Kopie · WorldError { field, reason }
                     WORLD_FILE = 'glimmertal.world' · Hülle { "type": "glimmertal.world", "format": 1, "world": Checkpoint }
 save/migrations.js  migrateWorld(state, target = VERSIONS.world) → Kopie in der Zielfassung · MIGRATIONS[v] hebt Format v auf v+1
-save/world-store.js createWorldLibrary({ db, applyDeltas, hashState, validate, now?, flushEvery = 2000, compactAfter = 400, keepRevs = 2000 }) → library
-                    StoreError { code }: exists · no_world · in_use · gap · wrong_world · unknown_head · conflict · invalid_file · write · full · closed
+save/world-store.js createWorldLibrary({ db, applyDeltas, hashState, validate, locks?, now?, flushEvery = 2000, compactAfter = 400, keepRevs = 2000 }) → library
+                    StoreError { code }: exists · no_world · in_use · gap · wrong_world · unknown_head · conflict · changed · open_elsewhere · invalid_file · write · full · closed
 
-library.list()                     → Promise<[{ worldId, name, head, rev, confirmed, savedAt, actorId }…]>     zuletzt gesicherte zuerst
+library.list()                     → Promise<[{ worldId, name, head, rev, confirmed, savedAt, actorId, stamp }…]>     zuletzt gesicherte zuerst
 library.create(checkpoint, { actorId }) → Promise<store>      neue Welt dieses Profils; gibt es sie schon: exists
 library.open(worldId)              → Promise<store oder null>  Kopf liegt danach an der letzten gesicherten Revision
 library.guest()                    → store                     leer; use() oder importState() füllt ihn
-library.remove(worldId)            → Promise<boolean>
+library.remove(worldId, { seen? })  → Promise<boolean>         seen: gezeigter Listeneintrag, gilt er nicht mehr: changed
 library.copy(worldId, { name? })   → Promise<Listeneintrag>    unabhängige Welt mit neuer Welt-ID
 library.exportWorld(worldId)       → Promise<Text>             encodeWorld des Stands an der letzten Revision, ohne Figurenbindung
-library.importWorld(text, { replace = false }) → Promise<Listeneintrag>      geprüft über decodeWorld; actorId null
+library.importWorld(text, { replace = false, copy = false, seen? }) → Promise<Listeneintrag>      geprüft über decodeWorld; actorId null, sonst die bisherige Figur
+library.inspect(text)              → Promise<{ worldId, name, rev, day, here }>      Datei ansehen, ohne zu schreiben; here = Listeneintrag samt day oder null
 library.close()
 
 store.head() → Head oder null       Kopf des letzten Schnappschusses · store.actorId() · store.bind(actorId)   Figur dieses Profils, dauerhaft
@@ -560,6 +561,8 @@ store.status() → { worldId, rev, pending, error } · store.watch(fn) → abmel
 - **Fehler.** `status().error` ist `null` oder `{ code, message }`, `watch(fn)` ruft `fn(status())` bei jeder Änderung. `StoreError invalid_file` trägt `field` und `reason` des `WorldError`. `write` steht auch für gescheitertes Lesen, `full` für ein volles Gerät (`QuotaExceededError` in der Kette der `cause`, Korrektur S5), `closed` auch für eine getrennte Datenbank, die sich nicht neu öffnen lässt. `cause` ist dann der `GlimmerDbError` mit dem Grund.
 - **Sichern neben laufenden Änderungen (Korrektur S9).** `put` entscheidet beim Aufruf, ob der Stand am Ende des Verlaufs liegt. Treffen danach weitere Deltas ein, bleiben Belege, Journal und gemeinsam bestätigter Kopf erhalten, und das nächste `append` schließt an. Ein echter Rückschritt beginnt den Verlauf weiter neu.
 - **Getrennte Verbindung (Korrektur S1).** Die Sitzung öffnet die Datenbank mit `openLasting`. Endet die Verbindung (`close`-Ereignis, `InvalidStateError`, `versionchange`), öffnet der nächste Zugriff einmal neu und wiederholt seinen Vorgang. Weltbibliothek, laufende Partie und Entwürfe behalten ihre Objekte. Die flüchtige Welt ohne Speicher gibt es nur bei `unavailable`. Jeder andere Fehler beim Öffnen führt im Startmenü zur Tafel „Der Speicher antwortet nicht“, weil dort Welten liegen können.
+- **Ein Fenster je Welt (Korrektur S4).** Mit `locks` (die Sitzung übergibt `navigator.locks`) hält ein Speicher die Sperre `fableos-glimmer:welt:<worldId>` vom ersten Lesen oder Schreiben bis zum Ende von `close()`. `create`, `open`, `use`, `importState`, `remove` und `importWorld` lehnen mit `open_elsewhere` ab, wenn ein anderes Fenster sie hält, und zwar bevor sie schreiben. `list`, `copy` und `exportWorld` lesen nur. Dieselbe Bibliothek wartet auf eine eigene Sperre, die gerade frei wird. Ohne `locks` gilt allein `stamp`. Beim Gast nennt `onPause({ reason: 'store', code })` den Grund. Fehlt der Weltdatensatz einer offenen Welt (gelöschte Websitedaten), trägt `conflict` den `reason: 'gone'`.
+- **Löschen und Ersetzen nur nach dem gezeigten Stand (Korrekturen S6, S12).** Die Fragen übergeben ihren Listeneintrag als `seen` an `remove` und `importWorld`. Weichen `stamp`, `savedAt` oder `head` auf der Platte ab, wirft dieselbe Schreibtransaktion `changed` und ändert nichts. Die Sitzung liest neu und fragt mit den neuen Angaben, ein „Löschen“ oder „Ersetzen“ zählt dann erst nach `AGAIN_MS` (600 ms, zweiter Klick eines Doppelklicks). Vor der Löschfrage liest `onAsk` die Liste frisch.
 - **Prüfung fremder Stände.** `importState`, `importWorld` und `importDeltas` prüfen mit `validate`, bevor sie schreiben. `validateWorld` verlangt genau die Felder aus 8.4 und lehnt unbekannte ab: Figuren haben genau `id, slot, pos, yaw, pitch` (`ACTOR_FIELDS` in `save/codec.js`). Welt-IDs folgen `/^[A-Za-z0-9_-]{1,64}$/`, Namen haben 1 bis 40 Zeichen.
 - **Unmögliche Werte (Korrektur S11).** Jede Koordinate der Grenzen liegt zwischen −512 und 512, die Höhe beträgt höchstens 128 (`bad_bounds`). Jeder Datensatz ist ein Objekt. `calendar`, `farmday` und `tradeday` brauchen einen ganzen `day` ab 1, `purse` ganze `coins` ab 0, `energy` ein `value` ab 0 und ein `max` über 0 (`bad_record`). Sammlungen und IDs dürfen nicht wie ein Name aus `Object.prototype` heißen (`__proto__`, `constructor` …). Das prüfen `validateWorld`, `applyDeltas`, `check` in `net/protocol.js` und die Simulation, wenn sie ein Delta der Gegenstelle einspielt. Alle übrigen Sammlungen prüft das Spiel beim Lesen.
 - **Datei.** `decodeWorld(text, { validate })` nimmt statt `{ blocks, validatePlace }` auch eine fertige Prüffunktion. `encodeWorld` schreibt eine Zeile mit sortierten Schlüsseln, gleicher Stand ergibt gleichen Text. `WorldError` trägt `code` (= `reason`), `WORLD_REASONS` listet die Gründe.
@@ -657,18 +660,19 @@ render/figure.js [R] mountFigure(canvas, { look, slot }) → { setLook(look), se
 ### 9.9 · Abgleich, Wiederaufnahme und gemeinsames Sichern (1N)
 
 ```text
-createSync({ peer, store, versions, onReady, onPause, onQuiet, onChoice, onSaveAt, onSaved, onSaveAsk, partBytes, retries, heartbeat = 2000, silence = 7000, saveTimeout = 10000, clock })
+createSync({ peer, store, versions, onReady, onPause, onQuiet, onChoice, onSaveAt, onSaved, onSaveAsk, describe, partBytes, retries, heartbeat = 2000, silence = 7000, saveTimeout = 10000, clock })
 sync.begin(role) · sync.receive(channel, message) · sync.connection(state) · sync.status · sync.dispose()      wie 8.7
 sync.choose(pick) → boolean        'host' | 'guest': Wahl dieses Geräts bei auseinandergelaufenen Ständen
 sync.save(head) → Promise<Head>    nach dem eigenen Schreiben: sendet saveAt und saved, löst auf, sobald die Gegenseite denselben Kopf quittiert
 sync.askSave() → boolean           Gastgerät: bittet die Gastgeberin mit saveAsk um das gemeinsame Sichern
 onReady({ role, head, actorId, how, received })      how: 'same' | 'delta' | 'full' | 'chosen' · received: dieses Gerät hat einen Stand übernommen
 onQuiet(quiet)                     true nach `silence` ms ohne Nachricht, false mit der nächsten (Korrektur N4)
-onChoice({ role, mine: Head, theirs: Head, picked: { mine, theirs }, agreed })      erneut bei jeder Änderung der Wahl
+onChoice({ role, mine: Head, theirs: Head, mineInfo, theirsInfo, picked: { mine, theirs }, agreed })      erneut bei jeder Änderung der Wahl
 onSaveAt(head) → Promise<Head>     die Gegenseite fordert die Sicherung: die Sitzung schreibt (store.put) und liefert ihren Kopf
 onSaved({ head })                  beide Quittungen für denselben Kopf liegen vor (auf dem Gerät, das nicht save() gerufen hat)
 onSaveAsk()                        Gastgeberin: das Gastgerät bittet um das gemeinsame Sichern
-ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, agreed?, names?, onPick(pick), onBack }) → { update(info), dispose }
+describe() → { savedAt, day, chapter }      Beschreibung des eigenen Stands für die Wahl, jeder Wert darf null sein
+ui/lobby.js   mountChoice(root, { role, mine, theirs, mineInfo?, theirsInfo?, picked, agreed?, name?, chapters?, onPick(pick), onBack }) → { update(info), dispose }
               Fläche mit data-view="choice" und data-state="choice", Knöpfe data-act="pick-host" | "pick-guest" | "back"
 ```
 
@@ -686,8 +690,10 @@ ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, agreed?, names?, o
 - **Fähigkeit im `hello`.** `hello.history: true` kündigt den Abgleich über den Verlauf an. `createSync` setzt es, sobald der Speicher `use`, `ancestors`, `hashAt`, `deltas`, `importDeltas` und `fork` hat (`hasHistory(store)`). Fehlt es auf einer Seite, gleichen beide wie in Phase 0 ab.
 - **Urteil ohne eigene Nachricht.** Wer nicht vorn liegt, sendet `request`. Wer vorn liegt, wartet darauf und überträgt erst dann. Erhält eine Seite ein `request`, obwohl sie selbst eines gesendet hat, liegt keine vorn: beide erhalten `onChoice`.
 - **Übertragung.** `syncBegin { mode: 'delta', from }` trägt die Deltas ab `from + 1` als JSON-Liste, `syncBegin { mode: 'full', ancestors }` den vollständigen Stand. `ancestors` und die Liste in `history` haben höchstens 256 Einträge (`MAX_ANCESTORS`). `history` darf `actorId` nennen.
+- **Beschreibung der Stände** (Korrektur S10). `history` darf `info { savedAt, day, chapter }` tragen: Speicherzeit in Millisekunden aus `store.savedAt()`, Spieltag aus `records.calendar.main.day`, ID des letzten Kapitels aus `journalHistory`. Die Karten der Wahl zeigen sie statt der Revision, „Hier wurde mehr gespielt“ folgt der höheren Revision, nicht der Uhr. Ohne `info` (Fassung 1.0.1) steht dort „Stand ohne nähere Angaben“.
 - **Einigung bei der Wahl.** `choose { pick, n, seen }`: `n` zählt die eigenen Wahlen, `seen` nennt die zuletzt erhaltene Wahl der anderen. Einig ist eine Seite erst, wenn die erhaltene Wahl der eigenen gleicht und deren `seen` die eigene letzte Wahl nennt. Gekreuzte Umentscheidungen führen so nie zu zwei verschiedenen Ständen. `agreed` in `onChoice` zeigt die Einigung an.
 - **Fehler beim gemeinsamen Sichern.** `sync.save` lehnt mit `{ code }` ab: `save_timeout` (Frist `saveTimeout`), `save_mismatch`, `save_failed` (die Gegenseite meldete `saved.error`, Feld `remote`), `save_closed` (Verbindung weg), `save_busy` (eine Sicherung für einen anderen Kopf läuft schon). Für denselben Kopf liefert ein zweiter Aufruf dasselbe Versprechen.
+- **Gerät ohne dauerhaften Speicher** (Korrektur S3). `store.durable` ist `true` bei der Weltbibliothek und `false` beim flüchtigen Speicher. Ein flüchtiges Gastgerät lehnt `onSaveAt` mit `code: 'volatile'` ab, bei der Gastgeberin kommt `save_failed` mit `remote: 'volatile'` an, und niemand ruft `confirm`. Eine flüchtige Gastgeberin beginnt das gemeinsame Sichern nicht. Das HUD zeigt dort immer `none`, die Lobby warnt den Gast mit `unsaved: true`. `hello` trägt dort das wahlfreie `durable: false`, `onReady` meldet es der Gegenseite als `lasting: false`: Sie zeigt nach dem Abgleich kein „Auf beiden Geräten gesichert“, und ein Gast erfährt auf seine Bitte zu sichern, dass die Gastgeberin nichts speichern kann. Fassungen ohne das Feld gelten als dauerhaft und übergehen es.
 - **Bereitschaft.** Wer einen Stand übernommen hat, sendet `ready` zuerst, bei gleichen Köpfen das Gastgerät. `onReady` nennt `how` und `received` immer, auch mit dem flüchtigen Speicher (`same` oder `full`).
 - **Stille.** Jede eingehende Nachricht zählt als Lebenszeichen. Der Abgleich schließt den Peer nicht selbst, das macht die Sitzung nach `onPause`. `describePause(info, role)` kennt `silent` und `diverged` (nur ohne `onChoice`).
 - **Wünsche bei stehender Uhr** (Korrekturen N3 und B8). `play.setRunning(on, { keep })`. Steht die Uhr, stellt die Gastgeberin Wünsche der anderen zurück und wendet sie mit `setRunning(true)` der Reihe nach an. So entsteht zwischen ihrer letzten Revision und `saveAt` nichts Neues. `keep: true` gilt beim gemeinsamen Sichern: Tafeln und Eingabe bleiben, höchstens acht eigene Wünsche warten. Sonst schließen die Tafeln, und eigene Wünsche werden abgelehnt.
@@ -702,7 +708,7 @@ ui/lobby.js   mountChoice(root, { role, mine, theirs, picked, agreed?, names?, o
 attachInput    zusätzliche Auslöser onAction('gesture' | 'inventory' | 'photo' | 'suggest' | 'accept')
                Tasten nach Lage: G Geste, E Inventar, P Foto, F Vorschlagsart an/aus, R Vorschlag annehmen
                Touch: eigene Flächen für Geste, Inventar, Vorschlagsart, Annehmen und Kamerawechsel
-mountHud       zusätzlich setClock({ label, day, night }) · setMode({ suggest }) · setSave('idle' | 'saving' | 'local' | 'both' | 'error', text?)
+mountHud       zusätzlich setClock({ label, day, night }) · setMode({ suggest }) · setSave('idle' | 'saving' | 'local' | 'both' | 'error' | 'none', text?)
 ui/hud.js      mountInventory(root, { blocks, onBar(bar), onClose }) → { open(inventory), update(inventory), close(), isOpen(), dispose }
 ui/avatar.js   mountAvatar(root, { look, slot, figure, onSave(look), onCancel }) → { dispose, debug }
                  figure = (canvas, { look, slot }) → { setLook, dispose } aus render/figure.js; fehlt es, zeigt der Editor Farbfelder
@@ -726,7 +732,9 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 
 ### 9.11 · Aufgaben der Integration (1I)
 
-- `ui/start.js`: `mountStart(root, { onOpen, onJoin, onBuild, stage, worlds, onNew(name), onWorld(worldId), onRemove(worldId), onExport(worldId), onImport(text, name) }) → dispose` mit `dispose.setWorlds(list)` und `dispose.notice(text, kind)`. `worlds = [{ worldId, name, savedAt, shared }…]`, `null` heißt „lädt noch“. Ohne `worlds` verhält sich das Menü wie in Phase 0. Kennungen stehen im Kopf der Datei.
+- `ui/start.js`: `mountStart(root, { onOpen, onJoin, onBuild, stage, worlds, onNew(name), onWorld(worldId), onAsk(worldId), onRemove(worldId, seen), onExport(worldId), onImport(text, name, lastModified) }) → dispose` mit `dispose.setWorlds(list)`, `dispose.ask(worldId)`, `dispose.setKeep(platform)` und `dispose.notice(text, kind)`. `worlds = [{ worldId, name, savedAt, shared }…]`, `null` heißt „lädt noch“. Ohne `worlds` verhält sich das Menü wie in Phase 0. Kennungen stehen im Kopf der Datei.
+- **Löschfrage** (Korrektur S12). Der Text folgt `shared` und `sharedBefore`: einzige Kopie, älterer Stand auf dem anderen Gerät oder auf beiden. In den ersten beiden Fällen steht vor „Löschen“ der Knopf „Erst als Datei sichern“ (`onExport`), die Frage bleibt offen.
+- **Dauerhafter Speicher** (Korrektur S2). „Anlegen“, „Beitreten“ und das Laden aus einer Datei rufen `askPersist()`: erst `navigator.storage.persisted()`, bei Nein `persist()`, höchstens einmal je Sitzung. Sagt der Browser Nein, gibt es Welten und läuft fableOS in Safari oder auf dem iPad/iPhone (`sys.pwa.platform()`: `ios`, `safari`, `firefox`, `other`) nicht als installierte App, zeigt das Startmenü mit `setKeep` den Weg auf den Home-Bildschirm. „Später“ gilt sieben Tage (`appStore('glimmer')`, Schlüssel `keepLater`).
 - `session.js`: Weltliste im Startmenü (neue Welt mit Namen, öffnen, löschen, Datei-Export und -Import), Speicher aus 9.2 anstelle des flüchtigen, Journal bei jedem Delta, Schnappschuss bei Pause und Verlassen, „Gemeinsam sichern“ im Spielmenü, Wahl bei auseinandergelaufenen Ständen, Figuren-Editor im Spielmenü.
 - `play.js`: Uhr, Himmel, Punktlichter, Gesten, Inventar, Vorschlagsart, Foto, Aussehen und gehaltener Block der anderen Figur.
 - `content/catalog.js`: Laternen im Startmaterial, Probestollen als zweiter Ort (seit 02.12.2026 enthalten). `versions.js`: Protokoll 2, Ausbaustufe.
@@ -738,6 +746,7 @@ ui/photo.js    savePhoto(blob, { now? }) → Promise<{ path, name }>      schrei
 
 - **Weltliste.** `worlds[i].sharedBefore: true` heißt: Die Welt war gemeinsam gesichert und wurde danach auf diesem Gerät weitergespielt. Die Zeile trägt `data-where` mit `both`, `later` oder `local` und den Text „auf beiden Geräten gesichert“, „gemeinsam gesichert, danach hier weitergespielt“ oder „nur auf diesem Gerät“.
 - **Einstellungen.** `assets/js/os/apps/settings.js` nennt im Dialog vor dem Einspielen, was aus der Sicherung kommt und was auf dem Gerät ersetzt oder gelöscht wird, und weist auf die Ausnahme hin: Fehlt der Glimmertal-Abschnitt, bleibt der Bestand erhalten. Hinweise zur Sicherung bleiben 12 Sekunden stehen. Technische Einzelheiten eines Fehlers (Code, Feld, Grund, Welt oder Ort) gehen in die Konsole mit dem Präfix `[Sicherung]`. Der Export weist auf ein nicht ladbares Modul nur hin, wenn Glimmertal installiert ist.
+- **Welt aus Datei (Korrektur S6).** Gibt es die Welt hier schon, zeigt die Sitzung beide Stände und bietet Kopie und Ersetzen an, beides behält die Figur dieses Geräts. Hat eine Welt hier noch keine Figur (`store.actorId()` ist `null`), fragt `openWorld` danach (`data-act="figure-1"` und `"figure-2"`, in Prüfungen `answerFigure` aus `tests/lib.mjs`).
 - **Prüfungen.** `browser/1i-licht.mjs` (mit den Hilfen in `1i-licht-mess.mjs`), `browser/1i-abnahme.mjs` und `browser/1i-sicherung.mjs` (Mustersicherungen unter `tests/fixtures/backups/`). Alle Browserprüfungen starten Chromium mit echten lokalen Adressen für WebRTC (`tests/README.md`, „Gelerntes“).
 - **Offen aus den Prüftoren.** Der Dialog der Einstellungen warnt nicht eigens, wenn das Gerät einen neueren Stand hält als die Sicherung. Ein zweites Tab desselben Profils kann eingespielte fableOS-Daten überschreiben (fableOS, nicht Glimmertal). Bei hartem Schließen gehen bis zu 30 Sekunden Uhrzeit verloren. `resync()` verwirft einen offenen Bauwunsch.
 

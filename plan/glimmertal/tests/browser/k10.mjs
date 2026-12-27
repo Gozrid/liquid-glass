@@ -6,8 +6,8 @@
 // Abbauen dort debug.act, weil der Zeigerfang im Browser ohne Fenster nicht verlässlich ist. Alles andere geht über Tasten, Klicks und Berührungen.
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, WHERE, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
-import { WIN, connect, dbg, loaded, newWorld, stateIs, until, way } from './1i-licht-mess.mjs';
+import { BASE, WHERE, answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
+import { WIN, connect, dbg, loaded, newWorld, ses, stateIs, until, way } from './1i-licht-mess.mjs';
 import { playedWorld, sceneWorld } from '../szenen/welt.mjs';
 import * as H from './szene-hilfen.mjs';
 
@@ -42,11 +42,14 @@ async function menus({ a = {}, b = {}, hints = false, scenes = false } = {}) {
   for (const [p, size] of [[A, a], [B, b]]) if (size.width) { await p.page.setViewportSize({ width: size.width, height: size.height }); await sleep(400); }
   return [A, B];
 }
-async function together(A, B, world = null) {
+/** Eine Welt aus einer Datei fragt beim ersten Öffnen nach der Figur (S6): A spielt die auf dem Platz `slot`. asked(): läuft, solange die Frage dasteht. */
+async function together(A, B, world = null, { slot = 1, asked = null } = {}) {
   if (typeof world === 'string') await A.page.locator(`${WIN} .glim-world[data-world="${world}"] [data-act="open-world"]`).click({ timeout: 30000 });
   else if (world) {
     await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'probe.world', mimeType: 'application/json', buffer: Buffer.from(encodeWorld(world)) });
     await A.page.locator(`${WIN} .glim-world[data-world="${world.worldId}"] [data-act="open-world"]`).click({ timeout: 30000 });
+    if (asked) { await A.page.locator(`${WIN} .glim-panel [data-act="figure-1"]`).waitFor(); await asked(); }
+    if (!await answerFigure(A.page, slot)) throw new Error('Frage nach der Figur fehlt');
   } else await newWorld(A, 'Lernprobe');
   await B.page.click(way('join'));
   if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
@@ -299,6 +302,34 @@ await part('b10', { hints: true }, async (A, B) => {
 });
 await part('b10', { hints: true, world: playedWorld('prolog', 'bruchlandung') }, async (A, B) => {
   t.check('B10 · eine Welt mit gewähltem Namen öffnet ihn nie', !(await editor(A, 5000)) && !(await editor(B, 500)));
+});
+// Welt aus einer Datei, noch ohne eigenes Aussehen: erst „Welche Figur spielst du …“ (S6), dann in der Partie der Editor für genau diese Figur
+await part('b10', { hints: true, world: null }, async (A, B) => {
+  const world = playedWorld('prolog', 'bruchlandung', { names: {} });
+  await together(A, B, world, { slot: 2, asked: async () => {
+    const figure = (e) => e.contains(document.activeElement) && document.activeElement !== document.body;
+    await A.page.locator(`${WIN} .glim-panel [data-act="figure-2"]`).focus();
+    await ses(A, (x) => x.showControls());
+    const inHelp = await q(A, '[data-view="controls"]', figure);
+    await key(A, 'Escape');
+    t.check('B10 · „Steuerung“ über der Figurenfrage: Esc schließt nur die Seite, der Fokus kehrt zur Frage zurück',
+      inHelp && !(await q(A, '[data-view="controls"]')) && await q(A, '.glim-panel [data-act="figure-2"]', (e) => document.activeElement === e));
+  } });
+  t.check('B10 · Welt aus einer Datei: Nach der Figurenfrage sehen beide den Editor', await editor(A) && await editor(B));
+  await sleep(300);
+  t.check('B10 · der Fokus liegt im Namensfeld, von der Frage ist nichts mehr da', await q(A, '.glim-av [data-field="name"]', (e) => document.activeElement === e) && !(await q(A, '.glim-panel')));
+  await A.page.locator(`${WIN} .glim-av [data-field="name"]`).fill('Ada');
+  await clickOn(A, '.glim-av [data-act="save"]');
+  await clickOn(B, '.glim-av [data-act="cancel"]');
+  const own = await until(A, (d) => d.records().look[d.actorId]?.name === 'Ada' && { id: d.actorId, slot: d.sim.readState().actors[d.actorId].slot });
+  t.check('B10 · er gestaltet die gewählte Figur, die andere bleibt ohne Namen', own?.slot === 2 && await dbg(A, (d) => !d.records().look[d.otherId]?.name), J(own));
+  await Promise.all([A, B].map(async (p) => { await p.page.reload(); await devApp(p.page); await stateIs(p, 'menu'); }));
+  await A.page.locator(`${WIN} .glim-world[data-world="${world.worldId}"] [data-act="open-world"]`).click({ timeout: 30000 });
+  t.check('B10 · beim zweiten Öffnen fragt niemand mehr nach der Figur', !(await answerFigure(A.page)));
+  await B.page.click(way('join'));
+  if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
+  await loaded(A); await loaded(B);
+  t.check('B10 · auch der Editor kommt nicht wieder, A spielt weiter dieselbe Figur', !(await editor(A, 5000)) && !(await editor(B, 500)) && await dbg(A, (d) => d.actorId) === own?.id);
 });
 await part('b10', { hints: true, scenes: true, world: sceneWorld(SCENES.find((s) => s.id === 'prolog.absturz'), { scenes: allScenes(), names: {} }) }, async (A, B) => {
   const seen = await H.plays(A, 'prolog.absturz');

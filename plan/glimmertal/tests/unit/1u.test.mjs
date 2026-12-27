@@ -99,7 +99,7 @@ test('Meldungen: neue Ablehnungsgründe und Sicherungsstände', () => {
   }
   assert.equal(hud.reasonText('out_of_reach'), 'Zu weit weg.', 'bisherige Meldungen bleiben');
   assert.equal(hud.reasonText('etwas_neues'), 'etwas_neues');
-  assert.deepEqual(Object.keys(hud.SAVE_TEXT), ['saving', 'local', 'both', 'error']);
+  assert.deepEqual(Object.keys(hud.SAVE_TEXT), ['saving', 'local', 'both', 'error', 'none']);
 });
 
 test('Leiste: fullBar übernimmt nur gültige Leisten, sonst Tabellenfolge', () => {

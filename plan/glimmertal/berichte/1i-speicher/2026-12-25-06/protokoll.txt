@@ -1,0 +1,82 @@
+2026-12-25T21:48:10.148Z · Node v26.15.1
+
+     Aufruf: GLIMMER_ROOT=~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k08 GLIMMER_URL=http://127.0.0.1:8108 node plan/glimmertal/tests/browser/1i-speicher.mjs 
+     == datei
+OK   zwei Geräte spielen eine neue Welt
+OK   A hat danach weitergespielt, ohne nach der Figur gefragt zu werden — Datei 3, hier 6
+OK   die Tafel nennt beide Stände mit Spieltag und Zeit — {"title":"„Unser Hof“ gibt es hier schon","text":["Auf diesem Gerät: 1. Frühling, Jahr 1, gesichert 25.12.2026, 22:45","In der Datei: 1. Frühling, Jahr 1, Datei vom 20.12.2026, 18:02","Die Datei ist älter. Beim Ersetzen verliert dieses Gerät, was danach kam.","Wollt ihr gemeinsam zu einem alten Stand zurück, ladet ihn als Kopie. Beim Ersetzen holt euch der nächste Abgleich wieder auf den neueren Stand."],"acts":["primary:Als Kopie laden","danger:Ersetzen",":Abbrechen"]}
+OK   … sagt, dass die Datei älter ist und was für den gemeinsamen Rückschritt gilt
+OK   „Abbrechen“ ändert nichts
+OK   „Als Kopie laden“, auch doppelt gedrückt: Eine Kopie steht zusätzlich in der Liste, mit derselben Figur — [{"worldId":"w-0v6c6e5w6n1144","name":"Unser Hof (Kopie)","rev":3,"actorId":"p-4t6m270v153c69"},{"worldId":"w-4k321y635n642o","name":"Unser Hof","rev":6,"actorId":"p-4t6m270v153c69"}]
+OK   „Ersetzen“: Der Stand der Datei gilt, die Figur bleibt. „Abbrechen“ nimmt danach nichts mehr an — {"worldId":"w-4k321y635n642o","name":"Unser Hof","rev":3,"actorId":"p-4t6m270v153c69"}
+OK   die Löschfrage nennt den Stand auf der Platte, nicht den der alten Liste — auf beiden Geräten gesichert → {"text":"Auf dem anderen Gerät liegt nur ein älterer Stand. Was danach kam, gibt es nur hier.","file":true}
+OK   ändert er sich, solange sie offen ist, löscht „Löschen“ nichts und die Frage kommt mit dem neuen Text wieder — {"text":"Auf dem anderen Gerät liegt nur ein älterer Stand. Was danach kam, gibt es nur hier.","file":true}, Platte 60, erwartet 60
+OK   … sagt, warum, und steht ganz im Blick — {"text":"Diese Welt hat sich inzwischen in einem anderen Fenster geändert. Das ist der neue Stand.","seen":true}
+OK   „Ersetzen“ überschreibt keinen Stand, den die Tafel nicht gezeigt hat: Sie fragt mit den neuen Angaben noch einmal — {"title":"„Unser Hof“ gibt es hier schon","text":["Diese Welt hat sich inzwischen in einem anderen Fenster geändert. Das sind die neuen Angaben:","Auf diesem Gerät: 1. Frühling, Jahr 1, gesichert 25.12.2026, 22:45","In der Datei: 1. Frühling, Jahr 1, Datei vom 20.12.2026, 18:02","Die Datei ist älter. Beim Ersetzen verliert dieses Gerät, was danach kam.","Wollt ihr gemeinsam zu einem alten Stand zurück, ladet ihn als Kopie. Beim Ersetzen holt euch der nächste Abgleich wieder auf den neueren Stand."],"acts":["primary:Als Kopie laden","danger:Ersetzen",":Abbrechen"]}, Platte 90, erwartet 90
+OK   … danach ersetzt es — Platte 60, Datei 60
+OK   hat das andere Fenster die Welt gelöscht, lädt „Ersetzen“ sie aus der Datei — Platte 60
+OK   gelöscht und neu geladen gehört die Welt noch keiner Figur, gefragt wird beim Laden nichts
+OK   B lädt ein: A spielt auf Platz 1, B auf Platz 2 — A 1, B 2
+OK   eröffnet B die Welt aus der Datei, fragt das Spiel nach der Figur — {"title":"Welche Figur spielst du in „Unser Hof“?","acts":["figure-1:Figur 1","figure-2:Figur 2","menu:Zurück"]}
+OK   … mit der Farbe des Oberteils — ["rgb(237, 120, 97)","rgb(74, 173, 168)"]
+OK   „Zurück“ lässt alles offen, danach wählt B die eigene Figur: A bleibt auf Platz 1, B auf Platz 2 — A 1, B 2
+     == fluechtig
+OK   Gast ohne Speicher: die Lobby sagt es vor dem Beitritt, nur dort — [null,"Dieser Browser speichert nichts. Du kannst mitspielen, die Welt bleibt aber nur auf dem anderen Gerät. Im privaten Modus hilft ein normales Fenster."]
+OK   Gastgeberin sichert gemeinsam: Es gelingt nicht auf beiden, sie erfährt den Grund — {"kind":"local","text":"Auf diesem Gerät gesichert","status":"Nur auf deinem Gerät gesichert. Das andere Gerät kann hier nichts speichern."}
+OK   der Gast erfährt, dass der Stand nur auf dem anderen Gerät bleibt — {"kind":"none","text":"Wird hier nicht gesichert","status":"Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät."}
+OK   auf keinem Gerät stand je „Auf beiden Geräten gesichert“ — {"A":{"hud":["aus","local: Auf diesem Gerät gesichert","aus","local: Auf diesem Gerät gesichert"],"said":["Nur auf deinem Gerät gesichert. Das andere Gerät kann hier nichts speichern."]},"B":{"hud":["none: Wird hier nicht gesichert"],"said":["Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät.","Sicherung angefragt …","Dieses Gerät kann nichts speichern. Der Stand bleibt nur auf dem anderen Gerät."]}}
+OK   die Anzeige des Gasts sagte durchgehend „Wird hier nicht gesichert“ — ["none: Wird hier nicht gesichert"]
+OK   die Weltliste nennt die Welt „nur auf diesem Gerät“ — ["nur auf diesem Gerät"]
+OK   Gastgeberin ohne Speicher: beide spielen, der Gast mit Speicher bekommt keinen Hinweis — [null,null]
+OK   sie sichert gemeinsam: Es bleibt aus, sie erfährt, wer einladen sollte — {"kind":"none","text":"Wird hier nicht gesichert","status":"Dieses Gerät kann nichts speichern. Lass deine Mitspielerin einladen, wenn ihr die Welt behalten wollt."}
+OK   bittet der Gast sie darum, erfährt er, dass sie nichts speichern kann — {"kind":"aus","text":"","status":"Das andere Gerät kann nichts speichern. Der Stand bleibt nur auf deinem Gerät."}
+OK   auf keinem Gerät stand je „Auf beiden Geräten gesichert“ — {"A":{"hud":["none: Wird hier nicht gesichert"],"said":["Dieses Gerät kann nichts speichern. Lass deine Mitspielerin einladen, wenn ihr die Welt behalten wollt."]},"B":{"hud":["aus"],"said":["Das andere Gerät kann nichts speichern. Der Stand bleibt nur auf deinem Gerät."]}}
+OK   ihre Anzeige sagte durchgehend „Wird hier nicht gesichert“ — ["none: Wird hier nicht gesichert"]
+OK   der Gast hat die Welt, aber nicht als gemeinsam gesichert
+     == trennung
+OK   zwei Geräte spielen eine neue Welt
+OK   vor der Trennung steht die Revision auf der Platte — Spiel 3, Platte 3
+OK   nach `close` mitten in der Partie steht die nächste Revision ohne Neuladen auf der Platte — Spiel 4, Platte 4, Journal bis 4
+OK   dafür hat Glimmertal genau einmal neu geöffnet, ohne Fehleranzeige — {"kind":"aus","text":"","status":""}
+OK   lässt sich die Datenbank nicht öffnen, nennt die Partie den Ausweg — Glimmertal kommt nicht an seinen Speicher. Sichert gemeinsam auf dem anderen Gerät und lade dann diese Seite neu.
+OK   geht es wieder, stehen auch die Revisionen dazwischen auf der Platte — Spiel 6, Platte 6
+OK   die Weltliste ist vollständig — ["Hof am Kabel"]
+OK   antwortet der Speicher im Startmenü nicht, erscheint die Tafel, keine flüchtige Welt — {"title":"Der Speicher antwortet nicht","text":"Glimmertal kommt gerade nicht an eure Welten. Sie sind nicht gelöscht. Lade die Seite neu, dann sind sie wieder da.","acts":["reload:Seite neu laden","retry:Noch einmal versuchen"]}
+OK   „Noch einmal versuchen“ ohne Erfolg zeigt die Tafel wieder
+OK   „Noch einmal versuchen“ mit Erfolg zeigt alle Welten
+OK   sind die Welten mit einer neueren Fassung gespeichert, rät die Tafel zum Aktualisieren — {"title":"Glimmertal ist hier zu alt","text":"Eure Welten wurden mit einer neueren Fassung gespeichert. Aktualisiere Glimmertal im App Store, sie sind noch da.","acts":["reload:Seite neu laden","retry:Noch einmal versuchen"]}
+OK   „Seite neu laden“ lädt die Seite
+OK   scheitert schon das erste Öffnen, bleibt es bei der Tafel, auch beim Beitreten
+OK   danach öffnet das gewöhnliche Startmenü
+     == platz
+OK   zwei Geräte spielen eine neue Welt
+OK   der Fehler steht in jeder von 50 Ablesungen da und nennt den Grund — {"error: Kein Platz zum Sichern":50}
+OK   die Meldung kommt genau einmal — ["Auf diesem Gerät ist kein Platz mehr, hier wird nichts gesichert. Macht Platz auf dem Gerät oder löscht im Startmenü alte Welten."]
+OK   nichts Halbes auf der Platte — Platte 3, Spiel 14
+OK   „Gemeinsam sichern“ behauptet nichts und nennt denselben Grund — {"kind":"error","text":"Kein Platz zum Sichern","status":"Auf diesem Gerät ist kein Platz mehr, hier wird nichts gesichert. Macht Platz auf dem Gerät oder löscht im Startmenü alte Welten."}
+OK   nach der Freigabe steht alles auf der Platte — Spiel 16, Platte 16
+OK   … die Anzeige wechselt auf „Auf diesem Gerät gesichert“, die Partie sagt einmal „Es wird wieder gesichert.“ — {"kind":"local","text":"Auf diesem Gerät gesichert","status":"Es wird wieder gesichert."} · ["Es wird wieder gesichert."]
+OK   danach gilt wieder die gewöhnliche Anzeige
+OK   „Gemeinsam sichern“ gelingt
+     == fenster
+OK   zwei Geräte spielen eine neue Welt
+OK   das zweite Fenster desselben Profils zeigt die Welt in der Liste
+OK   „Öffnen“ sagt dort, dass sie schon offen ist, und bleibt im Startmenü — Diese Welt ist gerade in einem anderen Fenster offen. Spielt dort weiter oder schließt es, dann könnt ihr sie hier öffnen.
+OK   „Löschen“ auch, und die Welt bleibt — ["Hof mit zwei Fenstern"]
+OK   „Datei“ geht weiter, es liest nur
+OK   „Ersetzen“ aus dieser Datei lehnt mit demselben Satz ab — Diese Welt ist gerade in einem anderen Fenster offen. Spielt dort weiter oder schließt es, dann könnt ihr sie hier öffnen.
+OK   das erste Fenster sichert ohne Unterbrechung weiter, auch gemeinsam — Spiel 4, Platte 4, {"kind":"both","text":"Auf beiden Geräten gesichert","status":"Auf beiden Geräten gesichert."}
+OK   „Zum Startmenü“ und sofort „Öffnen“ gelingt im selben Fenster
+OK   hält ein anderes Fenster des Gasts die Welt, nennt die Lobby denselben Grund — Diese Welt ist gerade in einem anderen Fenster offen. Spielt dort weiter oder schließt es, dann könnt ihr sie hier öffnen.
+OK   nach dem Schließen des ersten Fensters öffnet das zweite die Welt — lobby
+OK   beide spielen in ihren zweiten Fenstern weiter
+OK   sind die Daten der Welt weg, sagt die Partie genau das — Diese Welt wurde auf diesem Gerät gelöscht. Hier wird nichts mehr gesichert. Lass dich von deiner Mitspielerin einladen, dann kommt sie zurück.
+     == wahl
+OK   zwei Geräte spielen eine neue Welt
+OK   beide spielen getrennt weiter — A 7, B 5
+OK   nach getrenntem Weiterspielen zeigen beide Geräte auf beiden Karten dieselben Angaben — [{"side":"host","lines":["„Unser Hof“ · 1. Frühling, Jahr 1","Gesichert 25.12.2026, 22:48"],"more":true},{"side":"guest","lines":["„Unser Hof“ · 1. Frühling, Jahr 1","Gesichert 25.12.2026, 22:48"],"more":false}]
+OK   jede Karte nennt Welt, Spieltag und die Zeit des letzten Sicherns, keine Revision — [{"side":"host","lines":["„Unser Hof“ · 1. Frühling, Jahr 1","Gesichert 25.12.2026, 22:48"],"more":true},{"side":"guest","lines":["„Unser Hof“ · 1. Frühling, Jahr 1","Gesichert 25.12.2026, 22:48"],"more":false}]
+OK   nur der weiter gespielte Stand trägt „Hier wurde mehr gespielt“
+OK   nach der Einigung spielen beide weiter
+Konsole: nichts Unerwartetes
+== 71 bestanden, 0 fehlgeschlagen

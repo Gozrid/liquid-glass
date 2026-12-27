@@ -210,7 +210,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Bei fortlaufend abgebrochenen Schreibvorgängen mit `QuotaExceededError` steht der Fehler in jeder von 50 Ablesungen da, die Meldung kommt genau einmal, und nach der Freigabe folgt „Es wird wieder gesichert.“ Belege: neuer Fall `full` in `unit/1p.test.mjs`, Browserprüfung nach dem Muster aus dem Review. Der Fall „abgebrochene Schreibtransaktion → write“ bleibt unverändert.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="s3"></a>**S3 · „Auf beiden Geräten gesichert“ steht nur da, wenn beide Geräte wirklich auf die Platte geschrieben haben**
+- [x] <a id="s3"></a>**S3 · „Auf beiden Geräten gesichert“ steht nur da, wenn beide Geräte wirklich auf die Platte geschrieben haben** · 27.12.2026 · 039b4859
   - **Behebt:** [SPEI-03](berichte/review/2026-12-22/speicher/BERICHT.md#spei-03--auf-beiden-geräten-gesichert-stimmt-nicht-wenn-ein-gerät-keinen-dauerhaften-speicher-hat) (hoch)
   - **Lösung:** Die Regel: „Auf beiden Geräten gesichert“ erscheint genau dann, wenn beide Speicher dauerhaft sind, beide denselben Kopf geschrieben haben und beide Quittungen da sind. Der letzte Teil gilt schon.
     - **Kennzeichen:** `createVolatileStore` erhält `durable: false`, die Speicher der Weltbibliothek `durable: true`.
@@ -228,7 +228,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Mit gesperrter Datenbank auf einem Gerät zeigt keines der beiden „Auf beiden Geräten gesichert“, die Weltliste nennt die Welt nicht gemeinsam gesichert, und das HUD des Geräts ohne Speicher zeigt durchgehend den Hinweis. Belege: neuer Fall in `unit/1n.test.mjs` (`remote: 'volatile'`), Teil 11 in `browser/1i-abnahme.mjs` um „Gemeinsam sichern“ erweitert, beide Rollen. Anzupassen: `unit/1u.test.mjs:100` (Liste der Schlüssel).
   - **Umfang:** mittel · **Braucht:** S1
 
-- [ ] <a id="s4"></a>**S4 · Eine Welt ist immer nur in einem Fenster offen, das zweite sagt es und lässt das erste in Ruhe**
+- [x] <a id="s4"></a>**S4 · Eine Welt ist immer nur in einem Fenster offen, das zweite sagt es und lässt das erste in Ruhe** · 27.12.2026 · ee83a463
   - **Behebt:** [SPEI-05](berichte/review/2026-12-22/speicher/BERICHT.md#spei-05--öffnet-ein-zweiter-tab-dieselbe-welt-sichert-der-spielende-tab-nie-wieder-der-rat-dazu-hilft-nicht) (mittel)
   - **Lösung:** Die Weltbibliothek sperrt eine offene Welt mit `navigator.locks`. Der Browser gibt die Sperre auch nach einem Absturz oder dem Schließen des Tabs von selbst frei.
     - **Sperre:** `createWorldLibrary` nimmt wahlweise `locks` an, `session.js` übergibt `navigator.locks`. Name: `fableos-glimmer:welt:<worldId>`, angefordert mit `ifAvailable: true`. Gehalten wird sie vom Speicherobjekt, vom ersten Lesen oder Anlegen bis zum Ende von `close()`. Das gilt für `create`, `open`, `use` und `importState`, jeweils **vor** dem ersten Schreiben.
@@ -242,7 +242,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Tab 2 zeigt beim Öffnen der laufenden Welt den Text, Tab 1 sichert ohne Unterbrechung weiter, und nach dem Schließen von Tab 1 öffnet Tab 2 die Welt. Belege: Unit-Prüfung mit nachgebildeten Sperren, neuer Teil in `browser/1i-abnahme.mjs` mit zwei Seiten desselben Profils. Die `conflict`-Fälle in `unit/1p.test.mjs` und `unit/1b.test.mjs` bleiben unverändert grün.
   - **Umfang:** mittel · **Braucht:** nichts
 
-- [ ] <a id="s6"></a>**S6 · Eine Welt aus der Datei lässt sich ersetzen oder als Kopie laden, und jede behält ihre Figur**
+- [x] <a id="s6"></a>**S6 · Eine Welt aus der Datei lässt sich ersetzen oder als Kopie laden, und jede behält ihre Figur** · 27.12.2026 · fbb05d28
   - **Behebt:** [SPEI-06](berichte/review/2026-12-22/speicher/BERICHT.md#spei-06--eine-welt-aus-der-datei-zurückholen-heißt-erst-löschen-danach-können-die-figuren-dauerhaft-vertauscht-sein) (mittel)
   - **Lösung:** Zwei kleine Fragen ersetzen den Umweg über das Löschen.
     - **Vorher ansehen:** Neue Bibliotheksfunktion `inspect(text)` → `{ worldId, name, rev, day, here }`, `here` ist der Listeneintrag der vorhandenen Welt samt Spieltag oder `null`. Fehlt die Welt, lädt „Welt aus Datei laden“ sie wie bisher ohne Rückfrage.
@@ -256,7 +256,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Ablauf aus dem Review (löschen, Datei laden, B lädt ein) endet mit A auf Platz 1 und B auf Platz 2. Ersetzen ohne Löschen behält die Figur, die Kopie steht zusätzlich in der Liste. Belege: `unit/1p.test.mjs` (`inspect`, `copy`), Teil 10 in `browser/1i-abnahme.mjs`. Dort öffnet C die geladene Welt, die Prüfung muss die neue Frage beantworten.
   - **Umfang:** mittel · **Braucht:** S4
 
-- [ ] <a id="s2"></a>**S2 · Glimmertal bittet um dauerhaften Speicher und sagt auf dem iPad, wie die Welten sicher bleiben**
+- [x] <a id="s2"></a>**S2 · Glimmertal bittet um dauerhaften Speicher und sagt auf dem iPad, wie die Welten sicher bleiben** · 27.12.2026 · 1f9781fa (Geräteprobe offen)
   - **Behebt:** [SPEI-02](berichte/review/2026-12-22/speicher/BERICHT.md#spei-02--glimmertal-bittet-nie-um-dauerhaften-speicher-safari-kann-die-welten-nach-einer-spielpause-löschen) (hoch)
   - **Lösung:** Das Spiel fragt den Browser selbst. Wo das nicht reicht, erklärt es den einen Schritt, den nur die Spielerin tun kann.
     - **Selbst fragen:** Neue Funktion `askPersist()` in `session.js`. Sie ruft erst `navigator.storage.persisted()`, bei Nein `navigator.storage.persist()`, höchstens einmal je Sitzung. Aufrufe: beim Klick auf „Anlegen“, beim Laden aus einer Datei und beim Klick auf „Beitreten“. Fehler und fehlende Schnittstelle zählen als Nein. Firefox fragt dabei die Spielerin, deshalb nur nach einem Klick.
@@ -314,7 +314,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `netz/put-rennen.mjs` aus dem Review zeigt nach `put(11)` mit eintreffendem 12 alle bisherigen Belege, den gemeinsamen Stand und ein angenommenes `append(13)`. Der Ablauf wird ein Fall in `unit/1p.test.mjs`, dazu `flush` vor `put` und `compactAfter: 3`. Als Probe in einer Kopie gelaufen: alle vier Varianten richtig, 769 Unit-Prüfungen grün.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="s10"></a>**S10 · Bei zwei verschiedenen Ständen zeigen die Karten Spieltag, Kapitel und Speicherzeit**
+- [x] <a id="s10"></a>**S10 · Bei zwei verschiedenen Ständen zeigen die Karten Spieltag, Kapitel und Speicherzeit** · 27.12.2026 · 65e9ecbb
   - **Behebt:** [SPEI-10](berichte/review/2026-12-22/speicher/BERICHT.md#spei-10--bei-zwei-verschiedenen-ständen-steht-zur-wahl-nur-eine-revisionsnummer) (niedrig)
   - **Lösung:** Beide Seiten schicken zu ihrem Kopf eine kurze Beschreibung.
     - **Nachricht:** `history` bekommt das wahlfreie Feld `info: { savedAt, day, chapter }`. `savedAt` ist die Speicherzeit in Millisekunden, `day` stammt aus `records.calendar.main.day`, `chapter` ist die ID des letzten begonnenen Kapitels aus `journalHistory`. Jeder Wert darf `null` sein.
@@ -339,7 +339,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `sicherung-proto.mjs` und `import-fremd.mjs` aus dem Review enden mit einer Ablehnung, `Object.prototype` bleibt leer, alle Musterwelten laden. Die Fälle kommen nach `unit/1p.test.mjs`, `unit/1b.test.mjs` und `unit/0d-n.test.mjs`. Als Probe in einer Kopie: 769 Unit-Prüfungen grün, die neuen Ablehnungen selbst sind dort noch nicht geprüft.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="s12"></a>**S12 · Die Löschfrage sagt, ob es die einzige Kopie ist, und bietet die Datei an**
+- [x] <a id="s12"></a>**S12 · Die Löschfrage sagt, ob es die einzige Kopie ist, und bietet die Datei an** · 27.12.2026 · fbb05d28
   - **Behebt:** [SPEI-14](berichte/review/2026-12-22/speicher/BERICHT.md#spei-14--die-löschfrage-verschweigt-dass-es-die-einzige-kopie-ist) (niedrig)
   - **Lösung:** Der Text unter „„Unser Hof“ löschen?“ richtet sich nach dem Sicherungsstand:
     - nie geteilt: „Das ist die einzige Kopie. Danach ist die Welt für immer weg.“
