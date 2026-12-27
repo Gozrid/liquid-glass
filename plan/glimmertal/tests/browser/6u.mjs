@@ -19,6 +19,7 @@ async function setup(page) {
   await page.evaluate(async (base) => {
     await import(`${base}/ui/theme.js`);
     const hud = await import(`${base}/ui/hud.js`);
+    const { giftView } = await import(`${base}/ui/controls.js`);
     const { mountJournal } = await import(`${base}/ui/journal.js`);
     const { mountCredits, creditsData } = await import(`${base}/ui/credits.js`);
     const { STORY_CHAPTERS, blockTable } = await import(`${base}/content/catalog.js`);
@@ -70,8 +71,8 @@ async function setup(page) {
     let journal;
     let view;
     const paint = () => {
-      view.setFreeform(data.gift === 'freiform' ? hud.freeformView({ hand: data.freeform, blueprints: data.records.blueprint,
-        inventory: data.records.inventory.a, aim, helpers: { blueprintCells, blueprintNeed } }) : null);
+      view.setGift(giftView({ gift: data.gift, freeform: hud.freeformView({ hand: data.freeform, blueprints: data.records.blueprint,
+        inventory: data.records.inventory.a, aim, helpers: { blueprintCells, blueprintNeed } }) }));
       journal.update(data);
     };
     const freeform = (event) => {
@@ -152,7 +153,7 @@ try {
     await activate(at('freiform'));
     check(`${mode} · Gabe wählen kommt als Impuls an und schließt das Tagebuch`, !await dialog.isVisible()
       && (await page.evaluate(() => window.t.events.splice(0))).some((e) => e.gift === 'freiform'));
-    const strip = page.locator('[data-glim-freeform]');
+    const strip = page.locator('[data-glim-gift]');
     check(`${mode} · HUD zeigt Freies Formen zum Kopieren`, await strip.isVisible() && await strip.getAttribute('data-mode') === 'copy'
       && (await strip.innerText()).includes('erste Ecke'));
 
@@ -218,7 +219,7 @@ try {
       && marks.every((m) => m.kind === 'ghost' && m.mine && m.preview));
     assert.deepEqual(await actions(), [{ kind: 'blueprint.place', payload: { id: 'bp41', origin: [10, 20, 10], turn: 2, mirror: 'z' } }]);
     check(`${mode} · blueprint.place mit id, origin, turn, mirror als Bedienimpuls`, true);
-    check(`${mode} · HUD-Leiste im Fenster, Knöpfe mindestens 44 × 44`, await fits(strip) && await targets('[data-glim-freeform] button') === 0);
+    check(`${mode} · HUD-Leiste im Fenster, Knöpfe mindestens 44 × 44`, await fits(strip) && await targets('[data-glim-gift] button') === 0);
     await shot('hud-freiform');
 
     // 6 · Löschen mit Rückfrage

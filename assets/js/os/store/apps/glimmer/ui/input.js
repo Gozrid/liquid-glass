@@ -6,6 +6,7 @@
 //                                      Bricht das System eine Berührung ab, endet nur, was dieser Finger tat.
 //   onLook({ dyaw, dpitch })           Radiant; nach rechts schauen = negatives dyaw (8.1), nach oben = positives dpitch.
 //   onAction(name, detail)             'break' · 'place' · 'slot' (detail = Platz 0…8) · 'camera' · 'menu' – je Betätigung genau einmal.
+//                                      Dritter Wert true: über eine Touch-Fläche ausgelöst (Esc legt zuerst die Gabe ab, die Fläche „Menü“ nicht, B24).
 //                                      Ohne editor zusätzlich (9.10): 'gesture' · 'inventory' · 'photo' · 'suggest' · 'accept',
 //                                      dazu (10.5, Hofprobe): 'use' (Benutzen) · 'thread' (Faden halten oder loslassen) · 'craft' (von Hand herstellen, ohne Fläche).
 //   optionen = { touch: 'auto' | true | false   Touch-Flächen (auto: grobes Zeigegerät oder erste Berührung; true erzwingt, z. B. für Prüfungen)
@@ -198,7 +199,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
   // ---------- Aktionen ----------
   let slot = 0;
   let menuAt = -1e9;
-  function fire(name, detail) {
+  function fire(name, detail, face = false) {
     if (gone) return;
     if (name === 'menu') {
       const now = performance.now();
@@ -206,7 +207,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
       menuAt = now;
     }
     if (name === 'slot') slot = detail;
-    onAction(name, detail);
+    onAction(name, detail, face);
   }
   const stepSlot = (dir) => fire('slot', (slot + dir + opt.slots) % opt.slots);
 
@@ -470,7 +471,7 @@ export function attachInput(surface, { onMove = () => {}, onLook = () => {}, onA
       if (t) {
         tap.delete(e.pointerId);
         t.btn.classList.remove('is-down');
-        if (e.type !== 'pointercancel') fire(t.btn.dataset.act);           // abgebrochen: nur dieser Finger endet, ohne Aktion
+        if (e.type !== 'pointercancel') fire(t.btn.dataset.act, undefined, true);           // abgebrochen: nur dieser Finger endet, ohne Aktion
       }
       for (const b of layer.querySelectorAll('.glim-touch-btn.is-down')) {
         if (b._pid !== e.pointerId) continue;

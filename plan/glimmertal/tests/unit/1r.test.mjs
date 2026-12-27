@@ -241,12 +241,16 @@ test('Marken: Bauvorschlag durchscheinend in Blockfarbe, eigen und fremd untersc
   const mine = markParts({ pos: [2, 3, 4], kind: 'ghost', blockId: 'block.plank', mine: true }, { blocks });
   const theirs = markParts({ pos: [2, 3, 4], kind: 'ghost', blockId: 'block.plank', mine: false }, { blocks });
   for (const parts of [mine, theirs]) {
-    const body = parts.filter((p) => (p.alpha ?? 1) < 1);
+    const body = parts.filter((p) => (p.alpha ?? 1) < 1 && !p.xray);
     assert.equal(body.length, 1);
     assert.ok(close(body[0].color, [186 / 255, 140 / 255, 86 / 255], 1e-6), 'Farbe der Planke');
     assert.ok(close(centre(body[0]), [2.5, 3.5, 4.5], 1e-6));
-    assert.ok(parts.every((p) => !p.xray));
   }
+  // Seit k13 (B25) schimmert der Vorschlag der anderen durch Wände, der eigene nicht
+  assert.ok(mine.every((p) => !p.xray));
+  const through = theirs.filter((p) => p.xray);
+  assert.equal(through.length, 1);
+  assert.ok(through[0].alpha < 0.3 && close(centre(through[0]), [2.5, 3.5, 4.5], 1e-6));
   assert.notEqual(sig(mine), sig(theirs));
   assert.ok(mine.some((p) => close(p.color, [1, 1, 1], 0)) && !theirs.some((p) => close(p.color, [1, 1, 1], 0)), 'eigene weiß gerahmt, fremde nicht');
   const b1 = markParts({ pos: [1, 2, 3], kind: 'beacon', slot: 1 });

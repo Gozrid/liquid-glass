@@ -183,7 +183,8 @@ test('Inventar: normalize behält nur eine gültige Leiste, barOf liefert neun P
   assert.deepEqual(I.toBar(inv, L).bar, bar(P, L, S));
   assert.deepEqual(I.toBar(inv, S).bar, good, 'liegt schon auf einem Platz');
   assert.equal(JSON.stringify(I.toBar({ items: { [P]: 1 } }, P)), '{"items":{"block.plank":1}}', 'ohne Leiste keine');
-  const full = { items: {}, bar: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'] };
+  const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+  const full = { items: Object.fromEntries(names.map((id) => [id, 1])), bar: names };
   assert.deepEqual(I.toBar(full, P), full, 'volle Leiste bleibt');
 
   // Fingerabdrücke von actions-v1 am Basisstand 632239e (Endstand der sieben Schritte, dann drei Schritte und flush)

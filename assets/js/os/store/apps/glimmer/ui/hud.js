@@ -7,7 +7,8 @@
 //                                          showSummary(morgen | null) → close, summaryOpen() → boolean, closeSummary(), setRest(ruhe | null), dispose }
 //   blocks  = Blocktabelle { list, index } (8.2); Farbfelder aus blocks.list[n].color
 //   slots   = [{ blockId, count } | null …] höchstens 9, active = Platz 0…8; count: null = unbegrenzt (Baumeister), ohne Zahl.
-//             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0.
+//             Die Leiste zeigt so viele Plätze, wie übergeben werden: die Partie gibt alle neun, auch leere (null) und Menge 0
+//             (blass und ohne Zahl, B27).
 //             blockId darf auch eine Kennung aus ITEMS sein (content/items.js, 10.5): Name und Farbe aus itemDef, Symbol nach Art
 //             statt Würfelfeld, Platz mit data-kind="item" (Blöcke: data-kind="block").
 //             fill 0…1 (wahlfrei, H21): blauer Balken unten im Platz, bei 0 gestrichelter Rand (data-fill). fillText ersetzt in der
@@ -61,13 +62,18 @@
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
 //                               beendet. Nur other: kleiner Hinweis bei der Uhr, dass die andere schon liegt.
 //                               · [data-glim-rest] data-self, data-other; Knopf [data-glim-ui] data-act="wake"
-//   setFreeform(view | null)    Freies Formen (15.5): Zeile unter „Tagebuch“ mit Zustand und Knöpfen (≥ 48 × 48, ohne Fokus).
-//                               view aus freeformView(). Kopieren: Kopieren (ab einer Ecke), Vorlagen, Ablegen; Setzen: Drehen,
+//   setGift(view | null)        Gabe in der Hand (15.5, Korrekturen B24): Zeile unter „Tagebuch“ mit Namen, beiden Tasten und „Ablegen“
+//                               (≥ 48 × 48, ohne Fokus). view = { gift, title, keys } aus giftView() (ui/controls.js), beim Freien Formen
+//                               dazu die Felder aus freeformView(). Kopieren: Kopieren (ab einer Ecke), Vorlagen, Ablegen; Setzen: Drehen,
 //                               Spiegeln, Vorlagen, Kopieren, Ablegen. Knopf meldet onFreeform({ type: 'turn' | 'mirror' | 'journal'
-//                               | 'copy' | 'drop' }) · [data-glim-freeform] data-mode, data-id, data-turn, data-mirror, data-corners,
+//                               | 'copy' | 'drop' }) · [data-glim-gift] = Gabe, data-mode, data-id, data-turn, data-mirror, data-corners,
 //                               data-ready, data-problem; Knöpfe data-act turn · mirror · list · copy · drop. null blendet aus.
-//   setStatus(text, kind?)      mit kind (z. B. 'blueprint.place') gelten zuerst die Sätze aus ACTION_REASONS
-//   onFreeform(event) optional: Bedienimpuls der Zeile Freies Formen, Bedeutung wie bei freeformNext
+//   setStatus(text, kind?, ms?) mit kind (z. B. 'blueprint.place') gelten zuerst die Sätze aus ACTION_REASONS. ms: feste Dauer statt der nach Länge
+//   statusNow() → String        die Meldung, die gerade dasteht, sonst ''
+//   setInvite({ id, text, act } | null)   Was die andere gerade anstößt (ui/invite.js, B25), unter dem Schritt. {Bedienung} im Text wird zur Taste oder
+//                               Fläche von act. Lässt Zeiger durch · [data-glim-invite] data-id
+//   setGuide(turn | null)       Pfeil um das Fadenkreuz zu etwas außerhalb des Bilds, Grad im Uhrzeigersinn ab oben · [data-glim-guide] data-turn
+//   onFreeform(event) optional: Bedienimpuls der Zeile der Gabe, Bedeutung wie bei freeformNext. 'drop' legt jede Gabe ab
 //   onJournal() optional: Tagebuch öffnen
 //   onWake()   optional: „Aufstehen“ gedrückt (die Sitzung sendet rest.stop)
 //   7K · Gefahr und Kampf (technik.md 16.8):
@@ -96,7 +102,7 @@
 //   copyCheck({ hand, blueprints, getBlock?, skips? }) → { ok, reason, from, to, size, blocks } · COPY_PROBLEMS[reason] → Satz
 //   copyPayload(hand, name) → { from, to, name } | null · placePayload(hand, origin) → { id, origin, turn, mirror } | null
 //   freeformMarks({ hand, blueprints, aim, blueprintCells, limit? }) → marks für renderer.draw · freeformView({ hand, blueprints,
-//   inventory, aim?, helpers }) → Anzeige für setFreeform · blueprintRows(blueprints, inventory, blueprintNeed?) · needRows
+//   inventory, aim?, helpers }) → Anzeige für setGift · blueprintRows(blueprints, inventory, blueprintNeed?) · needRows
 //   · blueprintShape · selectionBox · cleanName · blueprintName · sizeText · turnText · FREEFORM_LIMITS · PREVIEW_MAX
 //   blueprintCells und blueprintNeed kommen aus sim/building.js (6S) und werden als Parameter hereingereicht.
 // stepControl(view) → 'thread' | 'use' | 'both' | null   rein: Bedienung neben dem Schritt (view.control, sonst nach role)
@@ -716,7 +722,7 @@ export function turnText(turn = 0, mirror = null) {
 }
 
 /**
- * Anzeige der Gabe am HUD (hud.setFreeform): rein aus Hand, Blaupausen und Bestand.
+ * Anzeige der Gabe Freies Formen am HUD (hud.setGift): rein aus Hand, Blaupausen und Bestand.
  *   Kopieren → { mode: 'copy', corners: 0–2, size (Quader zur zweiten oder anvisierten Ecke) | null, problem: Grund aus copyCheck | null, text }
  *   Setzen   → { mode: 'place', id, name, size (nach Umformung), turn, mirror, blocks, missing: [{ id, n }], ready, text }
  * helpers = { blueprintCells, blueprintNeed } aus sim/building.js (Parameter, damit Prüfungen Ersatz hereinreichen).
@@ -921,6 +927,15 @@ style('glimmer-hud', `
 .glim-hud-step-ready { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: 12.5px; font-weight: 650; line-height: 1.32; color: #c8f5bf; }
 .glim-hud-step-ready[hidden], .glim-hud-step:has(.glim-hud-step-way:not([hidden])) .glim-hud-step-ready[data-ready="none"] { display: none; }
 .glim-hud-step-ready[data-ready="other"], .glim-hud-step-ready[data-ready="stuck"] { color: #ffd298; }
+.glim-hud-info > .glim-hud-step { order: 1; }
+.glim-hud-invite { order: 2; box-sizing: border-box; width: fit-content; max-width: min(320px, calc(50cqw - 40px)); margin: 0; padding: 8px 12px; border: 2px solid #f3a9c0;
+  background: rgba(34, 52, 45, .93); font-size: 13.5px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); overflow-wrap: break-word; }
+.glim-hud-invite[hidden], .glim-hud-guide[hidden] { display: none; }
+.glim-hud-invite b { color: #ffe2a6; font-weight: 700; }
+.glim-hud-guide { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--turn, 0deg)); }
+.glim-hud-guide i { position: absolute; left: -13px; top: calc(-1 * min(30cqw, 30cqh)); width: 26px; height: 22px; background: #ff9fbd; clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); }
+.glim-hud-guide::before { content: ''; position: absolute; left: -17px; top: calc(-1 * min(30cqw, 30cqh) - 5px); width: 34px; height: 30px; background: rgba(12, 18, 16, .8);
+  clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%); }
 .glim-hud-step-do { display: flex; flex-wrap: wrap; gap: 4px; }
 .glim-hud-step-ctl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 9px; font-size: 12px; font-weight: 650;
   background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); white-space: nowrap; }
@@ -1163,7 +1178,7 @@ const FORM_EVENTS = { turn: () => ({ type: 'turn' }), mirror: () => ({ type: 'mi
   copy: () => ({ type: 'copy' }), drop: () => ({ type: 'drop' }) };
 const FORM_ICONS = { turn: 'redo', mirror: 'mode', list: 'menu', copy: 'select', drop: 'clear' };
 const FORM_LABELS = { turn: ['Drehen', 'Vorlage eine Vierteldrehung drehen'], mirror: ['Spiegeln', 'Vorlage spiegeln: aus, an X, an Z'],
-  list: ['Vorlagen', 'Blaupausen im Tagebuch öffnen'], copy: ['Kopieren', 'Zwei neue Ecken zum Kopieren markieren'], drop: ['Ablegen', 'Freies Formen ablegen'] };
+  list: ['Vorlagen', 'Blaupausen im Tagebuch öffnen'], copy: ['Kopieren', 'Zwei neue Ecken zum Kopieren markieren'], drop: ['Ablegen', 'Gabe ablegen'] };
 
 style('glimmer-hud-freeform', `
 .glim-hud-form { flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 8px; white-space: normal; max-width: 100%; box-sizing: border-box;
@@ -1173,7 +1188,10 @@ style('glimmer-hud-freeform', `
 .glim-hud-form-head b { font-size: 13px; color: #d9f0ff; }
 .glim-hud-form-text { font-size: 12px; color: rgba(255, 255, 255, .88); overflow-wrap: anywhere; }
 .glim-hud-form-note { font-size: 12px; color: #ffc9a8; }
-.glim-hud-form-note[hidden] { display: none; }
+:is(.glim-hud-form-note, .glim-hud-form-text, .glim-hud-form)[hidden] { display: none; }
+/* Eine Gabe mit nur einem Knopf: „Ablegen“ steht rechts neben dem Text, damit die Zeile niedrig bleibt */
+.glim-hud-form[data-mode=""]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
+.glim-hud-form[data-mode=""] .glim-hud-form-btns { grid-area: 1 / 2 / span 2; align-self: center; }
 .glim-hud-form-btns { display: flex; flex-wrap: wrap; gap: 4px; }
 .glim .glim-hud-form-btns button { display: grid; place-items: center; align-content: center; gap: 1px; min-width: 48px; min-height: 48px; padding: 3px 4px;
   border: 2px solid #262c25; border-radius: 0; color: var(--cream, #fff3d8); background: #49564a; box-shadow: inset 2px 2px #74816d, inset -2px -2px #324035;
@@ -1244,12 +1262,14 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     type: 'button', dataset: { glimUi: '', act: 'journal' }, 'aria-keyshortcuts': 'J',
     onclick: () => { if (!gone) onJournal(); },
   }, 'Tagebuch', h('kbd', { 'aria-hidden': 'true' }, 'J')) : null;
-  // Freies Formen (15.5): Zeile mit Zustand und Bedienknöpfen, nur mit Zeiger oder Touch; Tastatur über das Tagebuch
+  // Gabe in der Hand (15.5, B24): Zeile mit Zustand und Bedienknöpfen, nur mit Zeiger oder Touch; Tastatur über Esc, Leiste und Tagebuch
+  const formTitle = h('b');
   const formText = h('span.glim-hud-form-text');
+  const formKeys = h('span.glim-hud-form-text');
   const formNote = h('span.glim-hud-form-note');
-  const formBtns = h('div.glim-hud-form-btns', { role: 'toolbar', 'aria-label': 'Freies Formen' });
-  const form = h('section.glim-hud-pill.glim-hud-form', { hidden: true, dataset: { glimUi: '', glimFreeform: '', mode: '' }, 'aria-label': 'Freies Formen' },
-    h('div.glim-hud-form-head', h('b', 'Freies Formen'), formText), formNote, formBtns);
+  const formBtns = h('div.glim-hud-form-btns', { role: 'toolbar', 'aria-label': 'Gabe in der Hand' });
+  const form = h('section.glim-hud-pill.glim-hud-form', { hidden: true, dataset: { glimUi: '', glimGift: '', mode: '' }, 'aria-label': 'Gabe in der Hand' },
+    h('div.glim-hud-form-head', formTitle, formText), formKeys, formNote, formBtns);
   const formPick = (e) => {
     const b = e.target.closest('button[data-act]');
     if (!b || gone || typeof onFreeform !== 'function') return;
@@ -1279,11 +1299,16 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const way = h('p.glim-hud-step-way', { hidden: true, dataset: { glimWay: '' } });
   const ready = h('p.glim-hud-step-ready', { hidden: true, role: 'status', dataset: { glimReady: '', ready: '' } });
   let formKey = null;
+  const invite = h('p.glim-hud-invite', { hidden: true, role: 'status', 'aria-live': 'polite', dataset: { glimInvite: '', id: '' } });
+  const guide = h('div.glim-hud-guide', { hidden: true, 'aria-hidden': 'true', dataset: { glimGuide: '', turn: '' } }, h('i'));
+  info.append(invite);
+  let inviteKey = null;
+  let guideTurn = null;
   let suggest = false;
   let hintNow = null;          // { text, control }
   let shown = { energy: null, coins: null, date: null, rest: null, turn: null };   // zuletzt gezeichnete Werte (je Bild gerufen: nichts doppelt)
   let summary = null;          // { el, release, timer }
-  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, fallen, cross, aim, hint, info, teach, status, name, bar);
+  const el = h('div.glim-hud', { class: typeof onSlot === 'function' ? 'can-pick' : '' }, rest, fallen, cross, guide, aim, hint, info, teach, status, name, bar);
   let courageKey = null;       // 7K: zuletzt gezeichneter Mut und Fallen
   let courageHit = null;
   let downKey = null;
@@ -1495,11 +1520,11 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
         return h('button.glim-hud-slot', {
           type: 'button', tabIndex: -1, dataset: { slot: i, block: s?.blockId || '', kind: d?.kind || '', ...(fill === null ? {} : { fill: fill.toFixed(3) }) },
           class: [i === active ? 'is-active' : '', !s || (!free && count <= 0) ? 'is-empty' : '', fill === 0 ? 'is-dry' : ''].filter(Boolean).join(' '),
-          'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${s.fillText || count}`) : 'leer'}`, 'aria-pressed': String(i === active),
+          'aria-label': `${i + 1}: ${d ? (free ? d.name : `${d.name}, ${s.fillText || count || 'aufgebraucht'}`) : 'leer'}`, 'aria-pressed': String(i === active),
         },
         h('span.glim-hud-key', String(i + 1)),
         d ? h('span.glim-hud-swatch', { class: d.kind === 'item' ? 'is-item' : '', html: itemSvg(d), style: swatchStyle(d) }) : null,
-        d && !free && fill === null ? h('span.glim-hud-count', String(count)) : null,
+        d && !free && count > 0 && fill === null ? h('span.glim-hud-count', String(count)) : null,
         fill === null ? null : h('span.glim-hud-fill', h('i', { style: { width: `${fill * 100}%` } })));
       }));
       if (moved || before !== slots[active]?.blockId) showName();
@@ -1510,7 +1535,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       target = ziel && (ziel.mode === 'break' || ziel.mode === 'place') ? { ...ziel } : null;
       drawTarget();
     },
-    setStatus(text, kind = null) {
+    setStatus(text, kind = null, ms = 0) {
       if (gone) return;
       const msg = reasonText(text, kind);
       clearTimeout(statusTimer);
@@ -1519,8 +1544,9 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       status.textContent = msg;
       status.classList.add('is-on');
       // Lange Meldungen (etwa eine gelesene Inschrift) bleiben stehen, bis man sie lesen konnte.
-      statusTimer = later(() => status.classList.remove('is-on'), Math.max(3200, msg.length * 60));
+      statusTimer = later(() => status.classList.remove('is-on'), ms || Math.max(3200, msg.length * 60));
     },
+    statusNow: () => (status.classList.contains('is-on') ? status.textContent : ''),
     setPending(on) {
       if (gone) return;
       el.classList.toggle('is-pending', !!on);
@@ -1658,28 +1684,51 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       }
       drawTarget();
     },
-    setFreeform(view) {
+    setGift(view) {
       if (gone) return;
-      const v = view && (view.mode === 'copy' || view.mode === 'place') ? view : null;
+      const v = view?.gift ? view : null;
       const key = v ? JSON.stringify(v) : null;
       if (key === formKey) return;
       formKey = key;
       form.hidden = !v;
       form.dataset.mode = v?.mode || '';
+      form.dataset.glimGift = v?.gift || '';
       if (!v) { formBtns.replaceChildren(); return; }
       Object.assign(form.dataset, { id: v.id || '', turn: String(v.turn ?? ''), mirror: v.mirror || '', corners: String(v.corners ?? ''),
         ready: String(v.mode === 'place' ? !!v.ready : true), problem: v.problem || '' });
+      formTitle.textContent = v.title;
       formText.textContent = v.text || '';
+      formText.hidden = !v.text;
+      formKeys.textContent = v.keys || '';
       const missing = v.mode === 'place' && v.missing?.length
         ? `Es fehlen ${v.missing.map(({ id, n }) => `${n} × ${def(id)?.name || id}`).join(', ')}` : '';
       formNote.textContent = missing || (v.problem ? COPY_PROBLEMS[v.problem] || '' : '');
       formNote.hidden = !formNote.textContent;
-      const acts = v.mode === 'place' ? ['turn', 'mirror', 'list', 'copy', 'drop'] : [...(v.corners ? ['copy'] : []), 'list', 'drop'];
+      const acts = !v.mode ? ['drop'] : v.mode === 'place' ? ['turn', 'mirror', 'list', 'copy', 'drop'] : [...(v.corners ? ['copy'] : []), 'list', 'drop'];
       formBtns.replaceChildren(...acts.map((act) => h('button', {
         type: 'button', tabIndex: -1, dataset: { act }, 'aria-label': FORM_LABELS[act][1],
         'aria-pressed': act === 'mirror' ? String(!!v.mirror) : null,
       }, h('span', { style: { display: 'contents' }, html: `<svg viewBox="-1 -1 10 10" shape-rendering="crispEdges" aria-hidden="true">${controlPath(FORM_ICONS[act])}</svg>` }),
       h('small', FORM_LABELS[act][0]))));
+    },
+    setInvite(x) {
+      if (gone) return;
+      const control = x?.act ? controlText(x.act, touchOn(root)) : '';
+      const key = x ? `${x.id}|${x.text}|${control}` : null;
+      if (key === inviteKey) return;
+      inviteKey = key;
+      invite.hidden = !x;
+      invite.dataset.id = x?.id || '';
+      invite.replaceChildren(...(x ? String(x.text).split('{Bedienung}').flatMap((part, i) => (i ? [h('b', control), part] : [part])) : []));
+    },
+    setGuide(turn) {
+      if (gone) return;
+      const deg = Number.isFinite(turn) ? Math.round(turn) : null;
+      if (deg === guideTurn) return;
+      guideTurn = deg;
+      guide.hidden = deg === null;
+      guide.dataset.turn = deg === null ? '' : String(deg);
+      if (deg !== null) guide.style.setProperty('--turn', `${deg}deg`);
     },
     showSummary(m) {
       if (gone) return () => {};
@@ -1859,8 +1908,8 @@ export function mountInventory(root, { blocks, onBar = () => {}, onClose = () =>
       const n = id ? items[id] | 0 : 0;
       return h('button', {
         type: 'button', dataset: { act: 'slot', slot: i }, class: [on ? 'is-sel' : '', id && !n ? 'is-zero' : ''].filter(Boolean).join(' '),
-        'aria-pressed': String(on), 'aria-label': `Platz ${i + 1}: ${id ? `${nameOf(id)}, ${n} Stück` : 'frei'}`,
-      }, h('i', String(i + 1)), id ? swatch(id) : null, id ? h('b', String(n)) : null);
+        'aria-pressed': String(on), 'aria-label': `Platz ${i + 1}: ${id ? `${nameOf(id)}, ${n ? `${n} Stück` : 'aufgebraucht'}` : 'frei'}`,
+      }, h('i', String(i + 1)), id ? swatch(id) : null, id && n ? h('b', String(n)) : null);
     }));
     clear.disabled = !(sel?.kind === 'slot' && bar[sel.index]);
     el.dataset.sel = sel ? (sel.kind === 'item' ? `item:${sel.id}` : `slot:${sel.index}`) : '';

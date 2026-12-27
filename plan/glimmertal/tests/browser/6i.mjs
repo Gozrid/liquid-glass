@@ -372,7 +372,7 @@ async function freeform(pair) {
   await shot(a, 'freiform-01-bauwerk');
   // Kopieren: zwei Ecken mit „Setzen“, Name im Tagebuch
   await chooseGift(a, 'freiform');
-  const strip = node(a, '[data-glim-freeform]');
+  const strip = node(a, '[data-glim-gift]');
   await strip.waitFor();
   assert.equal(await strip.getAttribute('data-mode'), 'copy');
   await aimCell(a, [ox, 20, oz + 1]);

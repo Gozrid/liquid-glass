@@ -719,6 +719,8 @@ function ghostParts(mark, blocks) {
     }
     return parts;
   }
+  // Schimmert durch Wände, damit man den Vorschlag der anderen auch hinter einer Mauer findet (Korrekturen B25)
+  parts.push({ m: chain(translate(x + 0.5, y + 0.5, z + 0.5), scale(0.9, 0.9, 0.9)), color: THEIRS, glow: 1, alpha: 0.16, xray: true });
   const arm = 0.24;
   for (const cx of [lo, hi]) {
     for (const cy of [lo, hi]) {

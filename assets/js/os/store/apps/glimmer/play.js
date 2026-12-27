@@ -73,7 +73,8 @@ import { attachInput } from './ui/input.js';
 import { mountHud, targetMarks, mountInventory, reasonText, storyReason, readyText, stuckText, freeformNext, freeformHand, freeformMarks, freeformView, placePayload,
   copyCheck, COPY_PROBLEMS, touchOn, controlText } from './ui/hud.js';
 import { mountCredits, creditsData } from './ui/credits.js';
-import { GIFTS, HELP_KEY, createTeacher, giftText } from './ui/controls.js';
+import { GIFTS, HELP_KEY, createTeacher, giftText, giftView } from './ui/controls.js';
+import { createInvites, edgeTurn, nearestGhost } from './ui/invite.js';
 import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
@@ -111,7 +112,7 @@ import { buffLight, buffOf } from './sim/crafting.js';
 import { BUFF_NAME } from './content/recipes.js';
 // 7M · Karte und Geschichte
 import { mapRules, createMapSystem, stoneGlow, storyPlace, GLOW_NEAR } from './sim/map.js';
-import { friendshipSystem, friendNews, friendRecipeLock } from './sim/village.js';
+import { friendshipSystem, friendNews, friendRecipeLock, friendText } from './sim/village.js';
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
 import { wildSites } from './world/terrain.js';
@@ -162,8 +163,7 @@ const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf 
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
 const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar', 'animal', 'trough'];
-const GIFT_HINTS = { wasserform: 'Wasserform · Quelle setzen / stoppen', steinruf: 'Steinruf · Gelände heben / senken',
-  lichtsaat: 'Lichtsaat · Auf Gras pflanzen / aufnehmen' };
+const FRIEND_TIME = 8;           // Sekunden, die der Satz zu einer neuen Freundschaftsstufe steht (B26)
 const FREEFORM = Object.freeze({ blueprintCells, blueprintNeed });   // Hilfen aus 6S für Tagebuch und HUD (technik.md 15.5)
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
 /** Regeln der Partie: Phase 1, Hof und jedes mitgelieferte Kapitel. Ohne Datensatz in story reicht ein Kapitel alles unverändert durch. */
@@ -306,6 +306,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let troughs = null;             // stehende Tröge der Welt (null = neu suchen)
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
   let stopAsked = false;          // rest.stop ist unterwegs
+  const friendDue = [];           // Sätze zu neuen Freundschaftsstufen, die noch warten (B26)
+  let friendNow = null;           // { text, left } der Satz, der gerade steht
+  const invites = createInvites({ actorId, otherId });      // was die andere anstößt (B25)
   const cardsDue = [];            // Kapitel, deren Abschlusskarte noch aussteht (G7)
   let giftDue = null;             // neue Gabe, deren Meldung noch aussteht
   let cardShown = null, cardAfter = null;   // zuletzt gezeigte Morgenkarte · Karte, die wartet, bis nichts mehr offen ist
@@ -348,6 +351,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       ghostCount = Object.keys(rec.ghost).length;
       if (othersGhosts()) teacher.news('ghost', nameOf(rec.look[otherId]));
     }
+    const help = teacher.state();
+    invites.absorb(delta, { records: rec, tick: lastTick, explained: !help.off && !help.seen.includes('ghost') });
+    if (touched.has('rest') && rec.rest[actorId]) dropGift();             // B24: am nächsten Morgen ist die Hand frei
     if (touched.has('inventory') || touched.has('can')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
@@ -383,7 +389,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     hud.setSlots(hotbar(), slot);
     if (views?.inventory.isOpen()) views.inventory.update(plain(inventory()));
   }
+  /** Gabe und Formstab ablegen (Korrekturen B24). → true, wenn etwas in der Hand war */
+  function dropGift() {
+    if (!gift && !formActive) return false;
+    gift = null;
+    formActive = false;
+    formStart = null;
+    return true;
+  }
+  /** Die Wahl eines Platzes legt die Gabe ab. Der Formstab bleibt: Die Leiste wählt sein Material. */
   function pickSlot(n) {
+    gift = null;
     slot = ((Number(n) || 0) % 9 + 9) % 9;
     offInput?.setSlot(slot);
     paintSlots();
@@ -492,10 +508,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const villagePanel = mountVillagePanel(el, {
     blocks, onAct: (kind, payload) => request(kind, payload), onClose: () => { panel = null; voice.stop(); },
   });
-  /** Bedienimpulse der Gabe Freies Formen aus Tagebuch und HUD (ui/hud.js · freeformNext). */
+  /** Bedienimpulse der Gabe Freies Formen aus Tagebuch und HUD (ui/hud.js · freeformNext). 'drop' legt jede Gabe ab. */
   function onFreeform(e) {
+    if (e.type === 'drop') { dropGift(); return; }
     if (!rec.ability.freiform) return;
-    if (e.type === 'drop') { gift = null; return; }
     if (e.type === 'journal') { openJournal('blueprints'); return; }
     freeform = freeformNext(freeform, e);
     if (e.type === 'hold' || e.hold) { gift = 'freiform'; formActive = false; formStart = null; setSuggest(false); journal.close(); }
@@ -1086,8 +1102,23 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (journal.isOpen() && (touched.has('mapMark') || touched.has('mapSeen'))) refreshJournal();
     if (repBefore) {
       const news = friendNews(repBefore, rec);
-      if (news.length) hud.setStatus(news.map((u) => `Neu im Dorf: ${u.title}`).join(' · '));
+      friendDue.push(...news.map(friendText));
     }
+  }
+  /**
+   * Neue Freundschaftsstufen (Korrekturen B26), je Bild: ein Satz nach dem anderen, erst wenn nichts offen ist und keine andere Meldung steht.
+   * Verdrängt ihn etwas, bevor er halb gelesen ist, kommt er danach noch einmal.
+   */
+  function friendFrame(dt) {
+    if (friendNow) {
+      friendNow.left -= dt;
+      const seen = !viewOpen() && hud.statusNow() === friendNow.text;
+      if (!seen && friendNow.left > FRIEND_TIME / 2) friendDue.unshift(friendNow.text);
+      if (!seen) friendNow = null;
+    }
+    if (friendNow || !friendDue.length || !running || viewOpen() || hud.statusNow()) return;
+    friendNow = { text: friendDue.shift(), left: FRIEND_TIME };
+    hud.setStatus(friendNow.text, null, FRIEND_TIME * 1000);
   }
   function stoneOf(poses) {
     const ids = Object.keys(poses);
@@ -1141,6 +1172,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     if (name !== 'break' && name !== 'place') return;
     aimMode = name;
+    if (formActive && formStart && name === 'break') { formStart = null; return; }      // B27: erste Ecke verwerfen
     if (formActive && name === 'place') {
       const blockId = heldOwn();
       if (!target?.canPlace || !blockId || !defOf(blockId)) { hud.setStatus('Wähle Baumaterial und ziele auf eine freie Zelle.'); return; }
@@ -1264,14 +1296,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   offInput = attachInput(el, {
     onMove(m) { if (player.busy() || blocked()) return; axes.right = m.right; axes.forward = m.forward; axes.jump = !!m.jump; if (m.jump && !viewOpen()) teacher.did('springen'); },
     onLook(d) { if (active() && !viewOpen()) { look.yaw += d.dyaw; look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch + d.dpitch)); } },
-    onAction(name, detail) {
+    onAction(name, detail, face) {
       wake();
-      if (name === 'menu') { if (blocked() || !closeTop()) onMenu(); return; }
+      // Esc schließt erst, was offen ist, legt dann die Gabe ab und öffnet zuletzt das Menü. Die Fläche „Menü“ öffnet es gleich (B24)
+      if (name === 'menu') { if (blocked() || !(closeTop() || (!face && !player.busy() && dropGift()))) onMenu(); return; }
       if (player.busy() || blocked()) return;
       if (name === 'journal') { if (journal.isOpen()) journal.close(); else openJournal(); return; }
       if (name === 'slot') pickSlot(detail);
       else if (name === 'camera') { camera.setMode(camera.mode === 'shoulder' ? 'first' : 'shoulder'); roomView.choose(); }
-      else if (name === 'gesture') openWheel();
+      else if (name === 'gesture') { if (invites.now() === 'gesture' && !viewOpen()) { invites.clear(); showGesture('hug'); } else openWheel(); }      // B25: ein Druck genügt
       else if (name === 'inventory') openInventory();
       else if (name === 'photo') photo();
       else if (name === 'suggest') { if (running) setSuggest(!suggest); }
@@ -1571,7 +1604,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     else if (target) {
       ziel = { hit: target.hit, adjacent: target.adjacent, blockId: target.blockId, mode: aimMode === 'place' && target.canPlace ? 'place' : 'break' };
       // Was sich nicht abbauen lässt, zeigt nicht „Abbauen“: „Benutzen“, wenn Q hier etwas tut, sonst nur den Namen
-      if (ziel.mode === 'break' && world.blocks.list[world.blocks.index[target.blockId]]?.breakable === false) ziel.verb = clearOf(target, rec) ? 'Einebnen' : use && !use.none ? 'Benutzen' : '';
+      // Mit einer Gabe baut „Abbauen“ nichts ab: Dann steht nur der Name da, die Zeile der Gabe nennt beide Tasten (B24)
+      if (gift || (formStart && ziel.mode === 'break')) Object.assign(ziel, { mode: 'break', verb: '' });
+      else if (ziel.mode === 'break' && world.blocks.list[world.blocks.index[target.blockId]]?.breakable === false) ziel.verb = clearOf(target, rec) ? 'Einebnen' : use && !use.none ? 'Benutzen' : '';
     }
     hud.setTarget(ziel);
     // Hinweis am Fadenkreuz: was „Benutzen“ jetzt tut. Hacken nennt er nur, wenn Saat oder Werkzeug in der Hand liegt:
@@ -1581,11 +1616,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const foe = sight.creature ? creatureDef(rec.creature[sight.creature.id]?.kind)?.name
       : sight.guardian && !sight.guardian.peaceful ? GUARDIANS[sight.guardian.id]?.name ?? 'Wächter' : '';
     const fightHint = foe && !isDown(rec, actorId) && !suggest ? `Schlagen · ${foe}` : '';
-    const hint = fightHint || (gift === 'freiform' ? (freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen')
-      : gift ? GIFT_HINTS[gift] : formActive ? (formStart ? 'Formstab · Zweite Ecke setzen' : 'Formstab · Erste Ecke setzen')
-      : use?.hint ? use.hint : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '');
-    const note = !fightHint && !gift && !formActive && hint ? use?.note ?? '' : '', hintKey = note ? `${hint}\n${note}` : hint;
-    if (hintKey !== hudKey.hint) { hudKey.hint = hintKey; hud.setHint(hint ? { text: hint, note, control: fightHint ? 'break' : formActive || gift ? 'place' : use?.hint ? null : 'use' } : null); }
+    const useHint = use?.hint ? use.hint : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
+    // Die Gabe erklärt ihre eigene Zeile (B24). Nur Freies Formen sagt hier noch, was „Setzen“ tut, solange „Benutzen“ kein Ziel hat
+    const formHint = gift !== 'freiform' ? '' : freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen';
+    const hint = fightHint || useHint || formHint;
+    const note = hint && hint === useHint ? use.note ?? '' : '', hintKey = note ? `${hint}\n${note}` : hint;
+    if (hintKey !== hudKey.hint) { hudKey.hint = hintKey; hud.setHint(hint ? { text: hint, note, control: fightHint ? 'break' : !useHint ? 'place' : use.hint ? null : 'use' } : null); }
 
     // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
     const hof = !!rec.calendar.main;
@@ -1669,12 +1705,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (story?.partnerMark && !stall) marks.push({ pos: story.partnerMark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     if (formActive && formStart) marks.push({ pos: formStart, kind: 'adjacent' });
     // Freies Formen: Zeile am HUD und Vorschau der Ecken oder des Bauwerks. Die Vorschau rechnet nur neu, wenn Hand oder Ziel wechseln.
+    const strip = gift === 'freiform' ? freeformView({ hand: freeform, blueprints: rec.blueprint, inventory: inventory(), aim: target, helpers: FREEFORM }) : null;
+    hud.setGift(giftView({ gift, form: formActive, corner: !!formStart, freeform: strip, touch: touchOn(el) }));
     if (gift === 'freiform') {
-      hud.setFreeform(freeformView({ hand: freeform, blueprints: rec.blueprint, inventory: inventory(), aim: target, helpers: FREEFORM }));
       const freeKey = JSON.stringify([freeform, target?.hit ?? null, target?.adjacent ?? null]);
       if (freeKey !== freeMarks.key) freeMarks = { key: freeKey, marks: freeformMarks({ hand: freeform, blueprints: rec.blueprint, aim: target, blueprintCells }) };
       marks.push(...freeMarks.marks);
-    } else hud.setFreeform(null);
+    }
     // Abspann: öffnet sich einmal je Partie, sobald der Schritt finale/abspann die eigene Zustimmung erwartet (ui/credits.js),
     // nach einer Szene schon unter ihrer Blende. Ein offenes Spielmenü schließt er dann, unter einer Tafel über allem wartet er.
     if (hasStory && (!viewOpen() || (player.closing() && !covered())) && !(rec.scene.meta && sceneAhead())) credits.offer(story, actorId, creditsFor);
@@ -1700,6 +1737,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (hof || hasStory) combatFrame();                       // 7K: Licht, Aufwachen, Mut und Fallen im HUD
     if (cardAfter && running && !viewOpen()) showMorning(cardAfter);
     storyNews();
+    friendFrame(dt);
     if (frames % 10 === 0) halvesHint(poses);
     if (figureDue && running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId)) {
       sceneWait += dt;
@@ -1713,6 +1751,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       lastLook = look.yaw;
     }
     teacher.frame(dt, { visible: free && !figureDue, touch: touchOn(el) });
+    // Was die andere gerade anstößt (B25): eine Meldung, bei einem Bauvorschlag dazu der Pfeil, solange er nicht im Bild ist
+    const call = invites.frame(dt, { visible: free, name: nameOf(rec.look[otherId]), records: rec, tick: lastTick, hour: worldClock().timeOf(lastTick).hour,
+      me: me.pos, other: poses[otherId]?.pos, festival: village ? villageFestival(lastTick, rec)?.id ?? null : null, atMarket: atFestival(),
+      hasFood: Object.keys(inventory().items ?? {}).some((id) => itemDef(id)?.kind === 'food') });
+    hud.setInvite(call);
+    if (call?.fresh) sounds.play('story.agree');
+    const near = call?.id === 'ghost' ? nearestGhost(rec, otherId, me.pos)?.map((v) => v + 0.5) : null;
+    hud.setGuide(near && view && !screenOf(view, near, el.clientWidth, el.clientHeight) ? edgeTurn(view, near) : null);
     const mine = threads.some((t) => t.id === actorId);
     if (mine !== holding) { holding = mine; offInput?.setThread?.(holding); }
     const minute = clockNow();
@@ -1905,6 +1951,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       people: () => plain(people),
       /** Hofprobe: Schritt im HUD (View oder null), eigener aktiver Faden, Ziele der Schritte. */
       step: () => (stepView ? plain(stepView) : null),
+      /** Gabe in der Hand und erste Ecke des Formstabs (B24, B27), Meldung über die andere (B25). */
+      gift: () => ({ gift, form: formActive, corner: formStart ? [...formStart] : null }),
+      invite: () => invites.now(),
       teach: () => teacher.state(),
       /** Hof: was „Benutzen“ jetzt täte, Tier und Wasser im Blick, Wasserstand, Tag, Kraft, Münzen, Klang, offene Tafel. */
       use: () => (use ? plain(use) : null),

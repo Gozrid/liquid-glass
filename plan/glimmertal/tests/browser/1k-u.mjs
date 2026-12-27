@@ -254,7 +254,7 @@ try {
       await page.evaluate((id) => glim.hud.setSlots([{ blockId: id, count: 0 }, null, null, null, null, null, null, null, null], 0), SEED);
       sv = await slotView();
       aim = await page.evaluate(() => document.querySelector('.glim-hud-aim').textContent);
-      t.check('B Saat mit Menge 0: gedämpft, Zahl 0, „kein Material“', sv[0].count === '0' && sv[0].item && aim === 'Benutzen · kein Material'
+      t.check('B Saat mit Menge 0: gedämpft, ohne Zahl (k13, B27), „kein Material“', !sv[0].count && sv[0].item && aim === 'Benutzen · kein Material'
         && await page.evaluate(() => document.querySelector('.glim-hud-slot').classList.contains('is-empty')), J({ sv: sv[0], aim }));
       await page.evaluate((id) => glim.hud.setSlots([{ blockId: id, count: 3 }, { blockId: 'block.grass', count: 12 }, { blockId: 'block.plank', count: 48 }, { blockId: 'block.lantern', count: 4 }, null, null, null, null, null], 0), SEED);
       await page.evaluate((x) => { document.body.dataset.scene = 'dunkel'; glim.hud.setStep(x); }, VIEWS[2]);
