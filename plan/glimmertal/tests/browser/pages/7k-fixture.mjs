@@ -3,7 +3,7 @@
 // Bruchlandung erledigt, der Faden freigeschaltet. Regeln und Systeme wie die Partie sie nach dem Anschluss von 7K hätte:
 // baseRules mit Hof und Gaben, combatRules, reviveRules, withStory über alle Kapitel, Systeme day und creatures.
 import { baseRules, createSimulation, formRules, giftRules } from '../../../../../assets/js/os/store/apps/glimmer/sim/actions.js';
-import { withStory, storyView } from '../../../../../assets/js/os/store/apps/glimmer/sim/story.js';
+import { storyMarks, withStory, storyView } from '../../../../../assets/js/os/store/apps/glimmer/sim/story.js';
 import { daySystem, tickAt } from '../../../../../assets/js/os/store/apps/glimmer/sim/clock.js';
 import { farmRules } from '../../../../../assets/js/os/store/apps/glimmer/sim/farm.js';
 import { craftRules } from '../../../../../assets/js/os/store/apps/glimmer/sim/crafting.js';
@@ -53,8 +53,9 @@ export function sceneState({ peaceful = false, hour = 22, min = 0, kit = WEAPONS
   return state;
 }
 
-/** Simulation, Welt und Anker zu einem Stand. host: true fragt die Systeme (Gastgeberin), sonst keine (Gastgerät). */
-export function scene(state, { host = true } = {}) {
+/** Simulation, Welt und Anker zu einem Stand. host: true fragt die Systeme (Gastgeberin), sonst keine (Gastgerät). calm: true mit den
+ *  ruhigen Kreisen um die Ziele der Geschichte wie in der Partie (Korrektur W10). */
+export function scene(state, { host = true, calm = false } = {}) {
   const world = createWorld({ meta: state, places: state.places, edits: state.blockEdits, blocks });
   const anchors = world.anchors();
   const byAnchor = new Map(anchors.map((a) => [a.placeId + '/' + a.id, a.pos]));
@@ -62,7 +63,7 @@ export function scene(state, { host = true } = {}) {
   const config = { ...WORLD.config, creatures: creatureConfig({ places: state.places, anchors }) };
   const rules = withStory(RULES, STORY_CHAPTERS, { anchor });
   const sim = createSimulation({
-    world, state, rules, config, physics, blocks, systems: host ? [daySystem, createCreatureSystem()] : [],
+    world, state, rules, config, physics, blocks, systems: host ? [daySystem, createCreatureSystem(calm ? { marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) } : {})] : [],
   });
   return { world, sim, anchor, anchors, config, view: (actorId) => storyView(STORY_CHAPTERS, sim.readState(), actorId, { anchor }) };
 }

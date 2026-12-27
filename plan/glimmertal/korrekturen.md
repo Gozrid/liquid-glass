@@ -954,7 +954,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Browserprüfung mit einem Profil: Fenster in 20 Schritten ziehen, in jedem Bild ist die Bildmitte nicht schwarz. Danach die Pixeldichte über die Browserwerkzeuge von 1 auf 2 stellen: Die Zeichenfläche hat im nächsten Bild die doppelte Auflösung. Der Baumeister (`builder/editor.js:145`) nutzt dieselbe Fläche und zeigt dasselbe Verhalten.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="d5"></a>**D5 · Steht die andere Figur im Weg der Kamera, wird sie ausgeblendet**
+- [x] <a id="d5"></a>**D5 · Steht die andere Figur im Weg der Kamera, wird sie ausgeblendet** · 27.12.2026 · 5ea0e8ca, 1837ecf3
   - **Behebt:** [SP1-18](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-18--in-engen-räumen-füllt-die-andere-figur-das-ganze-bild) (mittel)
   - **Lösung:** Für die eigene Figur gibt es die Regel schon (`SELF_HIDE = 1.2`). Sie gilt künftig auch für die andere Spielerin und für Bewohner. Gemessen wird der Abstand vom Auge zur Körperachse, also zur Strecke von `pos.y + 0,2` bis `pos.y + 1,8`.
     - In der Schulteransicht: ausblenden unter 1,2 Blöcken, wieder zeigen ab 1,4. Der Unterschied verhindert Flackern an der Grenze.
@@ -967,7 +967,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Unit-Prüfung für die vier Grenzen. Am Standplatz „Treppe der Tiefmine“ aus SP1-18 füllt die andere Figur das Bild nicht mehr, und beim Gehen durch die Grenze flackert sie nicht. In einer Hütte mit 3 × 3 Feldern schaltet das Bild einmal um, vor der Tür einmal zurück.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="d6"></a>**D6 · Bewohner, Gesten und der Blick der Partnerin bewegen sich in jedem Bild weich**
+- [x] <a id="d6"></a>**D6 · Bewohner, Gesten und der Blick der Partnerin bewegen sich in jedem Bild weich** · 27.12.2026 · 9bb0fc51
   - **Behebt:** [BILD-07](berichte/review/2026-12-22/bild-ton/BERICHT.md#bild-07-bewohner-gesten-und-der-blick-der-partnerin-rucken-mit-20-schritten-je-sekunde) (mittel)
   - **Lösung:** Drei Werte springen heute je Rechenschritt. Tiere und Wesen nutzen bereits den Bruchteil `part` aus `play.js:1361`. Ihn an den Anfang des Bildaufbaus ziehen und auch hier verwenden:
     - `mix`: `yaw` auf dem kürzesten Weg überblenden (Differenz in den Bereich −π bis π bringen), `pitch` linear. Bei einem Ortswechsel (`jumped`) gilt weiter sofort der neue Blick. Der eigene Blick kommt wie bisher direkt aus der Eingabe.
@@ -1051,7 +1051,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Prüfung mit einem Ersatz-Worker, der nach der dritten Antwort schweigt: Nach 5 s steht `stats()` auf Hauptfaden, und alle Teilstücke erscheinen. Ein langsamer Worker (1 s je Auftrag) löst nichts aus.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="n7"></a>**N7 · Die eigene Figur reagiert auch beim Gast sofort**
+- [x] <a id="n7"></a>**N7 · Die eigene Figur reagiert auch beim Gast sofort** · 27.12.2026 · b23563ab, 560633f9, ba49a035 (Nachlauf statt unter 30 ms: an der Kamera im Median 33 ms auf beiden Geräten, im Review-Skript 49 ms beim Gast)
   - **Behebt:** [NETZ-06](berichte/review/2026-12-22/netz/BERICHT.md#netz-06--die-figur-des-gasts-reagiert-spürbar-später-als-die-der-gastgeberin) (mittel)
   - **Lösung:** Das Gastgerät rechnet nur die eigene Figur voraus. Maßgeblich bleibt die Gastgeberin.
     - **Vorausrechnen:** `frame` führt beim Gast wie bei der Gastgeberin einen festen Schritt von `TICK`. Je Schritt ruft es `stepActor(world, { moveBody, BODY }, own, ownMotion, eingabe, TICK, tempoOf(rec, actorId, lastTick))` auf und sendet danach `move`. `MOVE_EVERY` entfällt, es sind dann 20 statt 30 Meldungen je Sekunde. Die Position nach jeder `seq` merkt sich ein Ring von 60 Einträgen.
@@ -1066,7 +1066,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `netz/eingabe-verzug.mjs` aus dem Review misst beim Gast höchstens 60 ms im Median bis zum Losgehen (heute 131) und unter 30 ms Nachlaufen (heute 100). Springen, Treppen, Türen, Ballonfahrt, Schlafen und Fallen laufen in `1k`, `2i-hof`, `6i` und `7q` ohne Rucken. Die Probe wird eine reine Prüfung.
   - **Umfang:** mittel · **Braucht:** nichts. Mit A5 abstimmen: Während einer Szene darf der Gast nicht vorausrechnen.
 
-- [ ] <a id="w10"></a>**W10 · Am Ziel eines Kapitels lassen euch die Wesen in Ruhe**
+- [x] <a id="w10"></a>**W10 · Am Ziel eines Kapitels lassen euch die Wesen in Ruhe** · 27.12.2026 · 7c8a9420
   - **Behebt:** [SP1-28](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-28--wesen-beißen-während-man-das-tagebuch-liest) (niedrig)
   - **Lösung:** Um die Marken des laufenden Schritts gilt ein ruhiger Kreis von 6 Blöcken, auch um beide Marken bei zwei Stationen und um die Ballonkörbe nach `aufstieg`. Wesen beachten Figuren darin nicht, und keines entsteht dort. So kann man lesen und zustimmen, ohne dass das Spiel wissen muss, ob ein Tagebuch offen ist. Ein Wächter hält sich daran nicht. Während eines Wächterkampfs (W2) ist der Kreis 10 Blöcke groß, so weit reicht das Kampffeld.
     - Neue reine Funktion `storyMarks(chapters, records, anchor)` in `sim/story.js`, gebaut wie `guardianProps`. `createCreatureSystem({ marks })` erhält sie aus `play.js`. In `creatureStep` gelten Figuren im Kreis als nicht vorhandenes Ziel, in `spawnSpot` ist der Kreis gesperrt. W6 (Hof) nutzt dieselbe Abfrage.
@@ -1075,7 +1075,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Reine Prüfung im Moor und am Korb: 60 s an der Marke ohne Berührung, 8 Blöcke daneben wie bisher. `7k` bleibt grün, die Prüfungen dort rufen das System ohne `marks` auf.
   - **Umfang:** klein · **Braucht:** nichts. G1 verlegt die Zustimmung ans Ziel und verkürzt das Lesen zusätzlich.
 
-- [ ] <a id="w11"></a>**W11 · Wer gefallen ist, liegt sichtbar am Boden**
+- [x] <a id="w11"></a>**W11 · Wer gefallen ist, liegt sichtbar am Boden** · 27.12.2026 · 83a7502d
   - **Behebt:** [SP1-13](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-13--eine-gefallene-steht-im-bild-aufrecht) (niedrig)
   - **Lösung:** `play.js` gibt gefallenen Figuren in der Liste `actors` das Feld `fallen: true` mit. `actorParts` zeichnet dann die vorhandene Liegehaltung: `restParts(actor, st, [x − 0,5, y − 1, z − 0,5], { fallen: true })`. Bei `fallen` entfallen Decke und „Zzz“, dafür kommen zwei Beine in der Farbe der Hose dazu. Gehaltener Gegenstand und Geste entfallen.
     - Über ihr steht ein Leuchtpunkt in ihrer Farbe (`marks`, Art `beacon`), solange die Frist läuft. Er ist auch im Dunkeln und durch die Gruppe hindurch zu sehen.
@@ -1084,7 +1084,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Ein Bild der Szene aus `bilder/11-gefallen-steht-aufrecht.jpg` zeigt die liegende Figur mit Leuchtpunkt. Nach Wiederbeleben und nach dem Aufwachen steht sie wieder. Reine Prüfung: `fallen` ergibt Teile ohne Decke. Schlafen im Bett sieht aus wie vorher.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="w12"></a>**W12 · Auch bei sehr niedriger Bildrate läuft die Welt weiter**
+- [x] <a id="w12"></a>**W12 · Auch bei sehr niedriger Bildrate läuft die Welt weiter** · 27.12.2026 · 3f150bf4
   - **Behebt:** [WELT-11](berichte/review/2026-12-22/welt/BERICHT.md#welt-11--unter-vier-bildern-je-sekunde-bleibt-die-welt-der-gastgeberin-stehen) (niedrig)
   - **Lösung:** In `frame` (`play.js:1218`) wird aus `if (dt > 0.25) dt = 0` die Zeile `dt = dt > 1 ? 0 : Math.min(dt, 0.25)`. Nur eine echte Pause über eine Sekunde verfällt. Dazwischen läuft das Spiel mit höchstens fünf Schritten je Bild langsamer weiter. Die Schleife mit `n < 5` passt schon dazu.
   - **Dateien:** `play.js:1218`

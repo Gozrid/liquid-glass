@@ -51,6 +51,7 @@
 //                                                                                     Zelle am Korb seiner Abfahrt
 //     { none: true, verb: '', what }                                                   Korb ohne mögliche Fahrt
 //     null                                                                             Zelle gehört zu keinem Korb
+//   storyMarks(chapters, records, anchor) → [{ pos, radius }…]   ruhige Kreise für sim/creatures.js (Korrektur W10)
 //   travelJumps(delta, poses, limit = 2) → [actorId…]   Figuren, deren Datensatz actors im Delta weiter als limit von
 //     der gezeigten Haltung liegt (sortiert). play.js setzt sie ohne Übergang neu auf.
 
@@ -67,6 +68,9 @@ const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark'];
 export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
 /** Größter Abstand der anderen Figur vom Fußpunkt der handelnden bei story.travel. */
 export const TRAVEL_NEAR = 6;
+/** Radius des ruhigen Kreises um ein Ziel der Geschichte und während eines Wächterkampfs (Korrektur W10). */
+export const CALM_RADIUS = 6;
+export const CALM_FIGHT = 10;
 /** Größte Länge eines Schritttexts in Zeichen. */
 export const TEXT_MAX = 120;
 /** Größte Länge von Kapitelname und Schritttitel. */
@@ -810,6 +814,26 @@ export function storyView(chapters, state = {}, actorId, { anchor = () => null }
     };
   }
   return null;
+}
+
+/** Ruhige Kreise um die Orte der Geschichte: um die Marken jedes laufenden Schritts und, sobald gefahren wird, um beide Ballonkörbe.
+ *  Wo ein Wächter kämpft, reicht der Kreis so weit wie das Kampffeld. → [{ pos: Fußpunkt der Markenzelle, radius }…] */
+export function storyMarks(chapters, records = {}, anchor = () => null) {
+  const modern = Object.values(chapters).filter((chapter) => chapter?.format === 2);
+  const byId = new Map(modern.map((chapter) => [chapter.id, chapter]));
+  const out = [];
+  const add = (cell, radius) => { if (isCell(cell)) out.push({ pos: footOf(cell), radius }); };
+  for (const chapter of modern) {
+    if (!canPlay(chapter, byId, records)) continue;
+    const { rec, step } = readStep(chapter, records);
+    if (inProgress(chapter, step)) {
+      const radius = step.agree === 'encounter' ? CALM_FIGHT : CALM_RADIUS;
+      add(markOf(anchor, step, rec), radius);
+      add(resolved(anchor, step.partnerMark), radius);
+    }
+    if (chapter.travel && rec?.done?.includes(chapter.travel.after)) for (const end of Object.values(chapter.travel.ends)) add(resolved(anchor, end), CALM_RADIUS);
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
