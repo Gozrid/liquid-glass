@@ -995,13 +995,13 @@ style('glimmer-hud', `
 .glim-input:has(> .glim-touch) .glim-hud-hint kbd { display: none; }
 .glim-input:has(> .glim-touch) .glim-hud-hint-ctl { display: inline-flex; }
 .glim-hud-hint .glim-hud-hint-ctl[hidden], .glim-hud-hint kbd[hidden] { display: none; }
-/* Schmale Fläche: die Meldung weicht Uhr, Datum und Energie aus. Bis 899 px rechts oben (bei Touch unter dem Menü), bis 599 px
+/* Schmale Fläche: die Meldung weicht Uhr, Datum und Energie aus. Bis 1199 px rechts oben (sonst läge ein langer Satz auf dem Datum, B26) (bei Touch unter dem Menü), bis 599 px
    in der rechten Hälfte über dem Fadenkreuz, wo zwischen Anzeigen oben und Touch-Flächen unten Platz ist. */
 @container (max-width: 1099px) {
   .glim-hud-teach { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); max-width: min(420px, calc(50cqw - 20px)); transform: none; }
   .glim-input:has(> .glim-touch) .glim-hud-teach { top: calc(66px + env(safe-area-inset-top, 0px)); }
 }
-@container (max-width: 899px) {
+@container (max-width: 1199px) {
   .glim-hud-status { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); max-width: calc(50cqw - 20px); transform: translateY(-6px); text-align: right; }
   .glim-hud-status.is-on { transform: none; }
   .glim-input:has(> .glim-touch) .glim-hud-status { top: calc(66px + var(--teach, 0px) + env(safe-area-inset-top, 0px)); }
@@ -1012,12 +1012,14 @@ style('glimmer-hud', `
   .glim-hud-teach p { font-size: 13px; line-height: 1.25; }
 }
 @container (max-width: 599px) {
-  .glim-hud-status, .glim-input:has(> .glim-touch) .glim-hud-status { top: auto; bottom: calc(50% + 34px + var(--teach, 0px)); max-width: calc(50cqw - 26px); }
-  .glim-hud-teach, .glim-input:has(> .glim-touch) .glim-hud-teach { top: auto; bottom: calc(50% + 34px); max-width: calc(50cqw - 26px); flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
+  .glim-hud-status, .glim-input:has(> .glim-touch) .glim-hud-status { top: auto; bottom: calc(50% + 34px + var(--hint, 0px) + var(--teach, 0px)); max-width: calc(50cqw - 26px); }
+  .glim-hud-teach, .glim-input:has(> .glim-touch) .glim-hud-teach { top: auto; bottom: calc(50% + 34px + var(--hint, 0px)); max-width: calc(50cqw - 26px); flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
   .glim .glim-hud-teach button { width: 100%; }
   .glim-hud-info { max-width: calc(100cqw - 82px); }
   .glim-hud-info:has(> .glim-hud-invite:not([hidden])) > .glim-hud-step { display: none; }        /* die Meldung steht so lange an seiner Stelle */
-  .glim-hud-hint { left: calc(50% - 18px); transform: none; max-width: calc(50cqw + 4px); }        /* links endet der Kasten mit dem Schritt */
+  /* links endet der Kasten mit dem Schritt, unter dem Fadenkreuz beginnen „Faden“ und „Vorschlag“: Der Hinweis steht darüber, Meldungen über ihm */
+  .glim-hud-hint { left: calc(50% - 18px); top: auto; bottom: calc(50% + 18px); transform: none; max-width: calc(50cqw + 4px); }
+  .glim-hud:has(> .glim-hud-hint:not([hidden])) { --hint: 34px; }
   .glim-hud.is-resting .glim-hud-status { visibility: hidden; }        /* dort steht die Karte „Gute Nacht“ */
 }
 .glim-hud.is-resting .glim-hud-cross, .glim-hud.is-resting .glim-hud-aim, .glim-hud.is-resting .glim-hud-hint, .glim-hud.is-resting .glim-hud-step,
