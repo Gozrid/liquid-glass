@@ -78,20 +78,20 @@ Gegenproben, die rot enden müssen: `GLIMMER_GEGENPROBE=ohne` mit `echt-maus` un
 
 | Weg | Station | Vorlauf (vor k13 und k15) | Abnahme |
 |---|---|---|---|
-| kampf | prolog, altwald | 74/0, 27.12.2026 | |
-| kampf | spiegelsee | 34/0, 27.12.2026 | |
-| kampf | kammgebirge | | |
-| kampf | moor | | |
-| kampf | finale | | |
-| kampf | neben | | |
-| kampf | feste | | |
-| friedlich | prolog, altwald | | |
-| friedlich | spiegelsee bis finale | | |
-| friedlich | neben, feste | | |
-| friedlich | wiedersehen | | |
-| alt | beide Welten | | |
+| kampf | prolog, altwald | 74/0 | |
+| kampf | spiegelsee | 34/0 | |
+| kampf | kammgebirge | 40/0 | |
+| kampf | moor | 30/0 | |
+| kampf | finale | 50/0 | |
+| kampf | neben | 85/0 | |
+| kampf | feste | 31/0 | |
+| friedlich | prolog, altwald | 72/0 | |
+| friedlich | spiegelsee, kammgebirge, moor, finale | 28/0, 31/0, 28/0, 45/0 | |
+| friedlich | neben, feste | 85/0, 31/0 | |
+| friedlich | wiedersehen | 6/0, alle 49 Szenen | |
+| alt | beide Welten | 27/0 | |
 
-Abschnitte setzen mit `--ab`, `--bis` und `--stand` auf dem Stand der Station davor auf. Die Prüfung „alle Szenen spielten von selbst, in der richtigen Reihenfolge“ läuft nur, wenn ein Weg am Stück ab `prolog` bis `feste` geht. Für die Abnahme deshalb mindestens einen Weg ganz laufen lassen (zuletzt rund 40 Minuten je Weg).
+Vorlauf vom 27. und 28.12.2026, Messwerte in den Läufen `cs-abnahme/2026-12-27-01` bis `2026-12-28-03`. „kampf“ bis Altwald lief vor der Treppenkorrektur 7f18c4b2, alles andere danach. Abschnitte setzen mit `--ab`, `--bis` und `--stand` auf dem Stand der Station davor auf. Die Prüfung „alle Szenen spielten von selbst, in der richtigen Reihenfolge“ läuft nur, wenn ein Weg am Stück ab `prolog` bis `feste` geht. Für die Abnahme deshalb mindestens einen Weg ganz laufen lassen (zuletzt rund 40 Minuten je Weg).
 
 ## 4 · Handproben am Rechner
 
@@ -152,4 +152,4 @@ Beide Umbauten sind vorerst zurückgestellt. Ohne sie ist das Spiel in Ordnung, 
 
 | Nr. | Tor oder Probe | Befund | Behoben in | Offen |
 |---|---|---|---|---|
-| | | | | |
+| 1 | `1i-speicher`, `k19 finale` | Gegenprobe auf 4035adc1 (ohne die Korrekturen aus k20) am 27.12.2026: Kopie, Meldung und vier Prüfungen zu „Das Bild ist weg“ rot, Abspann hinter den Notizen rot, alles übrige grün | af626666, 995d325a | |
