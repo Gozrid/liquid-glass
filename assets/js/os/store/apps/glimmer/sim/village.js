@@ -498,6 +498,7 @@ export const villageRules = Object.freeze({
 //   geben nichts nach. Ohne calendar.main nichts.
 import { FRIEND_UNLOCKS, MARK_LIMIT } from '../content/people/unlocks.js';
 import { CROPS, FEED, TROUGH_MAX, ripensFrom, weatherOf, wetsFields } from '../content/farm.js';
+import { needsWater } from '../content/farm.js';
 
 const friendRep = (records, personId) => villageReputation({ records }, personId);
 
@@ -580,13 +581,13 @@ export const friendshipSystem = Object.freeze({
       }
     }
     if (given) out.push(record('delivery', 'main', { items: bagSorted(delivery) }));
-    // Beete gießen (Rosweth): bepflanzt, nicht reif, nicht tot, heute trocken, auf besätem Beet
+    // Beete gießen (Rosweth): bepflanzt, heute trocken, auf besätem Beet, und Wasser hilft noch (H12)
     const beds = friendHelps(records, 'water').reduce((n, u) => n + u.beds, 0);
     if (beds > 0 && !wetsFields(weatherOf(ctx.state.seed, today))) {
       const fields = records.field ?? {};
       const dry = Object.keys(fields).sort().filter((k) => {
         const f = fields[k];
-        return f?.crop && !f.crop.ripe && !f.crop.dead && f.wet !== today && Array.isArray(f.pos)
+        return needsWater(f?.crop) && f.wet !== today && Array.isArray(f.pos)
           && ctx.world.getBlock(...f.pos) === 'block.soil_sown';
       }).slice(0, beds);
       for (const k of dry) out.push(record('field', k, { ...fields[k], wet: today }));

@@ -26,7 +26,8 @@
 //                                Nur das Ziel muss die Prüfungen bestehen, weitere Felder fallen sonst einfach weg
 //   farm.sow { pos, itemId }     invalid (keine Saat aus CROPS) · checkTarget · not_soil (kein block.soil oder kein Feld)
 //                                · wrong_season · no_material → block.soil_sown, field.crop = { id, sown, by }, inventory
-//   farm.water { pos }           invalid · checkTarget · not_soil (kein Feld auf block.soil/soil_sown) · no_tool · no_water
+//   farm.water { pos }           invalid · checkTarget · not_soil (kein Feld auf block.soil/soil_sown) · no_tool
+//                                · not_needed (Regen, oder der Pflanze hilft kein Wasser mehr: needsWater, H12) · no_water
 //                                · not_needed (wet ist heute) · no_energy (Kanne: energy 1) → field.wet = heute, can − 1, energy
 //   can.fill { pos }             invalid · checkTarget · no_tool · no_water (weder block.water noch ctx.water.levelAt > 0)
 //                                → can.water = Füllmenge der besten Kanne
@@ -92,7 +93,7 @@ import { toolOf, effort, buffOf } from '../content/recipes.js';
 import { itemDef } from '../content/items.js';
 import { SEASON_TEXT } from '../content/blocks.js';
 import {
-  cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
+  cropOfSeed, cropById, needsWater, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
   FEED, FEED_STEP, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVES_PER_FLOWER, HIVE_RADIUS, MOOD_MAX, MOOD_START,
   sowSeasons, finaleDone, FERTILIZER, GLIMMER_FRUIT, PETS_AT_NIGHT, petById, petOfCrop, petPose, wildPose, petGift, PET_MOOD_START, PET_MOOD_MIN,
 } from '../content/farm.js';
@@ -229,7 +230,7 @@ export const farmRules = Object.freeze({
     const can = toolOf(inventoryOf(ctx.state, actorId), 'can');
     if (!can) return { reject: 'no_tool' };
     const day = today(ctx);
-    if (wetsFields(weatherOf(ctx.state.seed, day))) return { reject: 'not_needed' };
+    if (wetsFields(weatherOf(ctx.state.seed, day)) || (field.crop && !needsWater(field.crop))) return { reject: 'not_needed' };
     const water = recordsOf(ctx, 'can')[actorId]?.water ?? 0;
     if (!(water >= 1)) return { reject: 'no_water' };
     if (field.wet === day) return { reject: 'not_needed' };

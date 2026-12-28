@@ -54,7 +54,7 @@
 //   dateOf({ day, seed }) → { day, season, dayOfSeason, year, weather }            für hud.setDate und die Darstellung
 //   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1 · SHADOW_MAX = 3 · SHADOW_GAP = 3
 
-import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, FEED, FERTILIZER, TROUGH_MAX, stageOf, animalPose, freeStalls, weatherOf, wetsFields } from './content/farm.js';
+import { cropOfSeed, needsWater, SEED_SOURCES, CROPS, ANIMALS, FEED, FERTILIZER, TROUGH_MAX, stageOf, animalPose, freeStalls, weatherOf, wetsFields } from './content/farm.js';
 import { itemDef } from './content/items.js';
 import { CHEST_BLOCK, isClock } from './content/blocks.js';
 import { stationOf, toolOf, TOOLS } from './content/recipes.js';
@@ -187,7 +187,8 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
       if (crop?.ripe) return { kind: 'farm.harvest', payload: { pos }, verb: 'Ernten', what: nameOf(CROP_BY_ID.get(crop.id)?.produce) };
     }
     if (id === 'block.soil' || id === 'block.soil_sown') {
-      if (wetsFields(weather) || records.field?.[key(pos)]?.wet === today) return { none: true };
+      const bed = records.field?.[key(pos)];
+      if (wetsFields(weather) || bed?.wet === today || (bed?.crop && !needsWater(bed.crop))) return { none: true };
       const water = { kind: 'farm.water', payload: { pos }, verb: 'Gießen' }, can = canLevel(inventory, records, actorId);
       if (!can) return water;
       return can.water > 0 ? { ...water, what: `noch ${can.water} Mal` } : { ...water, hint: 'Kanne leer · am Wasser füllen' };

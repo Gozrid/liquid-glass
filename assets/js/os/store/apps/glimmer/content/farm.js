@@ -12,6 +12,8 @@
 //   cropById(id) → Pflanze oder null
 //   STAGES = 4 · stageOf(crop oder cropId, days) → 0…3     0 Keim, 1 Jungpflanze, 2 groß, 3 reif (days ≥ crop.days).
 //                                                          days fehlt (frisch gesät) oder ist keine Zahl: 0. Unbekannt: 0.
+//   needsWater(crop) → Boolean     Hilft Gießen der Pflanze (records.field[…].crop) noch? Nein, wenn sie reif, verdorrt oder ein
+//                                  ausgewachsener Baum ist (H12). Für leeren Ackerboden nicht fragen: Er lässt sich immer gießen
 //   SEED_SOURCES = { [blockId]: { itemId, each } }          Block, aus dem seed.take Saat holt (10.3)
 //
 // Tiere und Bienen
@@ -166,6 +168,11 @@ export function stageOf(crop, days) {
   if (def.tree) return d >= def.days ? 2 : d * 2 >= def.days ? 1 : 0;
   if (d >= def.days) return STAGES - 1;
   return Math.min(STAGES - 2, Math.floor((d * (STAGES - 1)) / def.days));
+}
+
+export function needsWater(crop) {
+  const def = cropById(crop?.id);
+  return !!def && !crop.ripe && !crop.dead && !(def.tree && (crop.days ?? 0) >= def.days);
 }
 
 export const SEED_SOURCES = freeze({

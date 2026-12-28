@@ -284,3 +284,30 @@ test('H11 · wide und „Hacken · 3 Felder“ nur mit einer Hacke in der Hand, 
   assert.deepEqual(at('item.seed.carrot', { ...IRON, 'item.seed.carrot': 1 }), [undefined, 'Hacken']);
   assert.deepEqual(at(null, IRON), [undefined, 'Hacken']);
 });
+
+// ---------- H12 ----------
+test('H12 · Gießen gibt es nur, wo es wirkt: kein Angebot, kein Verbrauch', () => {
+  const pos = [11, 2, 9], can = { 'item.tool.can.wood': 1 };
+  for (const [name, id, more, waters] of [
+    ['ausgewachsener Baum', 'apple', { days: 20 }, false], ['Baum mit Früchten', 'apple', { days: 20, ripe: true }, false],
+    ['junger Baum', 'apple', { days: 19 }, true], ['wachsende Möhre', 'carrot', {}, true], ['reife Möhre', 'carrot', { days: 4, ripe: true }, false],
+    ['verdorrte Möhre', 'carrot', { dead: true }, false], ['leerer Ackerboden', null, {}, true],
+  ]) {
+    const blockId = id ? 'block.soil_sown' : 'block.soil';
+    const g = field({ set: [[...pos, blockId]], items: can, records: { can: { a: { water: 5 } }, field: bed(pos, id, more) } });
+    const use = HOF.useOf({ target: { hit: pos, blockId }, held: 'item.tool.can.wood', inventory: { items: can }, records: g.rec(), actorId: 'a', today: 1 });
+    assert.equal(use?.kind === 'farm.water', waters, name);
+    assert.equal(g.act('farm.water', { pos }), waters ? 'ok' : 'not_needed', name);
+    assert.deepEqual([g.rec().can.a.water, g.rec().energy?.a.value ?? 100], waters ? [4, 99] : [5, 100], name);
+  }
+  // Nach dem Pflücken bleibt der ausgewachsene Baum ohne Angebot
+  assert.deepEqual(HOF.useOf({ target: { hit: pos, blockId: 'block.soil_sown' }, records: { field: bed(pos, 'apple', { days: 20, picked: 30 }) }, today: 30 }), { none: true });
+});
+test('H12 · Rosweth gießt bei vier alten Bäumen und zwei Möhren die Möhren', () => {
+  const trees = [9, 10, 11, 12].map((x) => [x, 2, 9]), carrots = [[13, 2, 9], [14, 2, 9]];
+  const g = field({ set: [...trees, ...carrots].map((p) => [...p, 'block.soil_sown']),
+    records: { villageReputation: { rosweth: { value: 9 } }, field: Object.assign({}, ...trees.map((p) => bed(p, 'apple', { days: 20 })), ...carrots.map((p) => bed(p, 'carrot'))) } });
+  assert.equal(CF.weatherOf(7, 2), 'sun');
+  g.morning();
+  assert.deepEqual(Object.values(g.rec().field).filter((f) => f.wet === 2).map((f) => key(f.pos)).sort(), carrots.map(key));
+});

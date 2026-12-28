@@ -1088,7 +1088,8 @@ farm.till { pos, wide: true }         dieselben Prüfungen für das Ziel. Mit de
                                       Gesendet wird wide nur mit einer Hacke in der Hand, wenn sie mehr als ein Feld schafft
 farm.sow { pos, itemId }              wie 10.3 ohne locked, dazu wrong_season (heutige Jahreszeit nicht in crop.seasons) vor no_material
                                       → crop = { id, sown, by, days: 0 }
-farm.water { pos }                    invalid · checkTarget · not_soil (kein Feld) · no_tool (keine Kanne) · no_water (Kanne leer)
+farm.water { pos }                    invalid · checkTarget · not_soil (kein Feld) · no_tool (keine Kanne)
+                                      · not_needed (Regen, oder reif, verdorrt, ausgewachsener Baum: `needsWater`, H12) · no_water (Kanne leer)
                                       · not_needed (wet ist heute) · no_energy (Kraft 1)   → field.wet = heute, can − 1, energy
 can.fill { pos }                      invalid · checkTarget · no_tool · no_water (weder block.water noch ctx.water.levelAt(pos) > 0)
                                       → can.water = toolOf(inventory, 'can').power
