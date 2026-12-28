@@ -447,7 +447,7 @@ await part('schritt', () => {
       await tap(B, '[data-glim-gift] [data-act="drop"]');
       await until(B, (d) => !d.gift().gift && !d.gift().form); await sleep(200);
       const back = await seenParts();
-      t.check(`Schritt · ${size} · ${gift}: nach dem Ablegen steht wieder alles da`, Object.values(back).every(Boolean) && await B.page.evaluate((w) => !document.querySelector(`${w} .glim-hud-step`).dataset.tight, WIN), J(back));
+      t.check(`Schritt · ${size} · ${gift}: nach dem Ablegen steht ${height < 600 ? 'der Schritt, wenn Platz ist,' : height < 800 ? 'der Schritt' : 'auch der Text'} wieder da und liegt auf keiner Fläche`, (height < 600 && !back.title) || (back.title && back.ready && back.way && (back.text || height < 800) && !(await touching(B, '.glim-hud-step')).length), J(back));
     }
     metrics.schritt[`${size} ohne Gabe`] = { schritt: await box('.glim-hud-step'), trifft: await touching(B, '.glim-hud-step') };
     await shot(B, `schritt-${width}-ohne`);

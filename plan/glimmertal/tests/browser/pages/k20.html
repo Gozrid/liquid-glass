@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K20 · Anzeigen und Flächen am Handy</title>
+<link rel="icon" href="data:,">
+<!-- HUD und Touch-Flächen dieser Arbeitskopie in derselben Fläche wie in play.js, im Rahmen eines fableOS-Fensters am Handy (Titelleiste oben, Dock
+     unten). Gesteuert von browser/k20.mjs über window.k20. -->
+<style>
+html, body { margin: 0; height: 100%; background: #1c1040; overflow: hidden; }
+.win { position: absolute; left: 6px; right: 6px; top: 82px; bottom: 80px; display: flex; }
+.glim { position: relative; flex: 1; display: flex; min-width: 0; }
+.glim-play { position: relative; flex: 1; overflow: hidden; background: linear-gradient(#8fb0d8, #c9d7dd 54%, #5e8a4b 55%, #37612c); }
+</style>
+</head>
+<body>
+<div class="win is-focused" data-app="glimmer"><div class="glim"><div class="glim-play" id="play"></div></div></div>
+<script type="module">
+import { attachInput } from '../../../../../assets/js/os/store/apps/glimmer/ui/input.js';
+import { mountHud } from '../../../../../assets/js/os/store/apps/glimmer/ui/hud.js';
+import { NEWS, giftView } from '../../../../../assets/js/os/store/apps/glimmer/ui/controls.js';
+import { blockTable } from '../../../../../assets/js/os/store/apps/glimmer/content/catalog.js';
+import '/assets/js/os/store/apps/glimmer/ui/theme.js';
+const root = document.getElementById('play'), hits = [];
+const hud = mountHud(root, { blocks: blockTable(), onSlot: (n) => hits.push(`slot ${n}`), onJournal: () => hits.push('journal'), onFreeform: (e) => hits.push(e?.act ?? e), onTeachOff: () => hits.push('teach-off') });
+attachInput(root, { onAction: (name) => hits.push(name) }, { touch: true, lock: false });
+hud.setClock({ label: '12:10', day: 12 });
+hud.setCompass(0);
+hud.setDate({ season: 'spring', dayOfSeason: 12, year: 1, weather: 'fog' });
+hud.setEnergy({ value: 40, max: 100 });
+hud.setCoins(100);
+hud.setSlots([{ blockId: 'block.plank', count: 40 }], 0);
+window.k20 = { hud, hits, giftView, NEWS };
+</script>
+</body>
+</html>

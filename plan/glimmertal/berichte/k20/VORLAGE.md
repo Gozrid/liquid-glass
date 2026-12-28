@@ -5,17 +5,17 @@ Paket k20, angelegt am 27.12.2026. Die Liste stammt aus [korrekturen.md](../../k
 | Angabe | Wert |
 |---|---|
 | Geprüfter Commit | |
-| Enthalten | k01 bis k19, davon fehlen beim Anlegen k13 und k15 |
+| Enthalten | k01 bis k19, davon fehlt noch k15 |
 | Rechner, Node, Python, Browser | |
 | Beginn, Ende | |
 
 ## 1 · Voraussetzungen
 
-- [ ] k13 und k15 sind in `glimmer/korrekturen`, das Ziel ist in `glimmer/k20` hineingemergt.
-- [ ] Jeder Eintrag der Stufen 1 und 2 ist in `korrekturen.md` abgehakt. Beim Anlegen offen: B24, B25, B26, B27 (k13), H16, H17, H18, H19, H20, H22 (k15).
+- [ ] k15 ist in `glimmer/korrekturen` (k13 ist es), das Ziel ist in `glimmer/k20` hineingemergt.
+- [ ] Jeder Eintrag der Stufen 1 und 2 ist in `korrekturen.md` abgehakt. Noch offen: H16, H17, H18, H19, H20, H22 (k15).
 - [ ] `versions.js` ist unverändert: Die Stufen 1 und 2 brauchen keine neue Protokollnummer.
 - [ ] Neue Dateien der App stehen in `parts` in `catalog/spiele.js`.
-- [ ] **Tor 7a, Esc:** Bis k13 zählte das Spiel zwei Esc binnen 400 ms als eines, `gameMenu` in `7a.mjs` wartet deshalb 450 ms. Mit d7444c1a zählt jedes Esc. Nach dem Merge die Wartezeit (`ESC_GAP`, `escAt`) entfernen und 7n-dorf laufen lassen. Bleibt es ohne Warten rot, geht im Spiel ein Esc verloren.
+- [x] **Tor 7a, Esc:** Die Wartezeit ist entfernt, seit B24 zählt jedes Esc. Szene 7n (mit 7n-dorf) lief danach dreimal grün.
 
 ## 2 · Reine Prüfungen
 
@@ -51,13 +51,14 @@ Diese Tore startet `phase2-pruefen.py --phase 8` nicht, außer `k02`, `6i`, `0d-
 | `k10` | B4, B7, B9, B10, B12, B17 | |
 | `k11` | B1, B16, G1, G7, G24 | |
 | `k12` | G12, G13, G20, B13, B19 | |
-| `k13` (kommt mit k13) | B24 bis B27 | |
+| `k13` | B24 bis B27 | |
 | `k14`, `k14-tafeln` | H3, H10, H15, H21, B14, B18, N10 | |
-| Tor zu k15 (Name beim Merge eintragen) | H16 bis H20, H22 | |
+| `k15` | H16 bis H20, H22 | |
 | `k16-bild`, `k16-partie` | D3, D4, D7, D8, D9, D10, D12 | |
 | `k17` | D5, D6, N7, W10, W11, W12 | |
 | `d2`, `d11` | D2, D11 | |
 | `k19` | B15, B21, B22, B23, Fokus des Abspanns | |
+| `k20` | Anzeigen und Touch-Flächen am Handy hochkant, auch 390 × 664 | |
 
 Gegenproben, die rot enden müssen: `GLIMMER_GEGENPROBE=ohne` mit `echt-maus` und `echt-router`, dazu `k04-partie gegenprobe`.
 
