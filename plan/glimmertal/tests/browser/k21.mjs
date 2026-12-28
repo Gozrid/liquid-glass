@@ -7,6 +7,7 @@
 // 5 Ein Probeschritt, der eine Figur versetzt: Tafel statt Partie, keine Meldung „umgestellt“, die Welt bleibt Stand 5.
 // 6 Die Gastgeberin sichert noch, der Gast geht: nichts umgestellt. Beim zweiten Versuch baut er, während sie sichert: Die Umstellung
 //   ist trotzdem die erste Revision, und kein angenommener Block verschwindet.
+//   Das erste Schreiben danach scheitert: Dann steht auch „umgestellt“ nirgends, das nächste holt es nach.
 // 7 Die Kopie „(vor dem Update)“ öffnen: Sie heißt danach „(weitergespielt)“, jeder Name steht nur einmal in der Liste.
 // Für 5 bis 7 liefert die Prüfung content-6/g6.js selbst aus.
 import assert from 'node:assert/strict';
@@ -81,6 +82,15 @@ const holdBackup = (p) => ses(p, (s) => {
   window.__sichert = false;
   const gate = new Promise((resolve) => { window.__weiter = resolve; });
   store.backup = async () => { window.__sichert = true; await gate; store.backup = backup; return backup.call(store); };
+  return true;
+});
+/** Das nächste Schreiben eines Schnappschusses scheitert. Ab jetzt merkt sich die Seite, ob irgendwo „umgestellt“ stand. */
+const failPut = (p) => ses(p, (s) => {
+  const { store } = s.net, put = store.put;
+  store.put = async () => { store.put = put; window.__gescheitert = true; throw Object.assign(new Error('Probe: Schreiben scheitert'), { code: 'write' }); };
+  window.__umgestellt = false;
+  new MutationObserver(() => { if (/auf die neue Fassung umgestellt/.test(document.body.textContent)) window.__umgestellt = true; })
+    .observe(document.body, { subtree: true, childList: true, characterData: true });
   return true;
 });
 const saving = (p) => p.page.waitForFunction(() => window.__sichert === true, null, { timeout: 20000 });
@@ -202,6 +212,7 @@ try {
 
   await open(early.worldId);
   await holdBackup(a);
+  await failPut(a);
   const joining = connect(a, b);
   await saving(a);
   assert.ok(await stateIs(b, 'playing'), 'der Gast spielt schon');
@@ -218,6 +229,8 @@ try {
   const deltas = await ses(a, (s, [from, to]) => s.net.store.deltas(from, to), [early.rev, built.rev]);
   const accepted = deltas.filter((d) => typeof d.cause === 'object').flatMap((d) => d.blocks);
   const gone = (await Promise.all([a, b].map((p) => dbg(p, (d, list) => list.filter(({ pos, blockId }) => d.block(...pos) !== blockId), accepted)))).flat();
+  const told = await a.page.evaluate(() => [window.__gescheitert, window.__umgestellt]);
+  t.check('das Schreiben nach der Umstellung scheitert: keine Meldung „umgestellt“', told[0] === true && told[1] === false, String(told));
   t.check('Umstellung ist die erste Revision, auch wenn der Gast vorher gebaut hat', deltas[0]?.cause === 'sys.content' && deltas.filter((d) => d.cause === 'sys.content').length === 1, JSON.stringify(deltas.slice(0, 3).map((d) => d.cause)));
   t.check('kein angenommener Block des Gasts verschwindet, der freie Platz ist bebaut', accepted.some(({ pos }) => pos.join() === free.join()) && gone.length === 0, JSON.stringify({ accepted, gone }));
   t.check('der Schritt hat gewirkt, beide Geräte gleich', (await Promise.all([a, b].map((p) => dbg(p, (d, at) => d.block(...at), taken)))).every((id) => id === 'block.lantern'));
@@ -245,7 +258,7 @@ try {
   t.check(portable(error.stack ?? error.message), false);
   for (const [i, p] of profiles.entries()) await shot(p, `fehler-${i}`).catch(() => {});
 } finally {
-  const failures = t.done(profiles.flatMap((p) => p.logs).map(portable).filter((l) => !/Welt starten Error: (Vor der Umstellung ließ sich keine Kopie anlegen|Die Welt ließ sich nicht umstellen)/.test(l)));   // Teile 2 und 5 lösen sie aus
+  const failures = t.done(profiles.flatMap((p) => p.logs).map(portable).filter((l) => !/Welt starten Error: (Vor der Umstellung ließ sich keine Kopie anlegen|Die Welt ließ sich nicht umstellen)|Speicher Error: Probe: Schreiben scheitert/.test(l)));   // Teile 2, 5 und 6 lösen sie aus
   fs.writeFileSync(path.join(run.dir, 'BERICHT.md'), `# k21 · Umstellung einer Welt aus 1.1\n\nLauf ${run.id} · ${WHERE} · ${BASE}\n\n\`\`\`text\n${t.lines.join('\n')}\n\`\`\`\n`);
   await Promise.all(profiles.map((p) => p.ctx.close().catch(() => {})));
   process.exitCode = failures ? 1 : 0;
