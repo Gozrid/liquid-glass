@@ -118,16 +118,16 @@ export default [
       'glimmer/content/scenes/absturz.js', 'glimmer/content/scenes/empfang.js', 'glimmer/content/scenes/glimmstein.js', 'glimmer/content/scenes/lindhain.js',
 
       // Szenen C · Altwald
-      'glimmer/content/scenes/altwald-stille.js', 'glimmer/content/scenes/altwald-bruecke.js', 'glimmer/content/scenes/altwald-erwachen.js', 'glimmer/content/scenes/altwald-vogelrufe.js',
+      'glimmer/content/scenes/altwald-stille.js', 'glimmer/content/scenes/altwald-bruecke.js', 'glimmer/content/scenes/altwald-erwachen.js', 'glimmer/content/scenes/altwald-vogelrufe.js', 'glimmer/content/scenes/altwald-heimkehr.js',
 
       // Szenen D · Spiegelsee
-      'glimmer/content/scenes/spiegelsee-nachricht.js', 'glimmer/content/scenes/spiegelsee-schleuse.js', 'glimmer/content/scenes/spiegelsee-waechter.js',
+      'glimmer/content/scenes/spiegelsee-nachricht.js', 'glimmer/content/scenes/spiegelsee-schleuse.js', 'glimmer/content/scenes/spiegelsee-waechter.js', 'glimmer/content/scenes/spiegelsee-heimkehr.js',
 
       // Szenen E · Kammgebirge
-      'glimmer/content/scenes/kammgebirge-tiefmine.js', 'glimmer/content/scenes/kammgebirge-gatter.js', 'glimmer/content/scenes/kammgebirge-herz.js',
+      'glimmer/content/scenes/kammgebirge-tiefmine.js', 'glimmer/content/scenes/kammgebirge-gatter.js', 'glimmer/content/scenes/kammgebirge-herz.js', 'glimmer/content/scenes/kammgebirge-heimkehr.js',
 
       // Szenen F · Dämmermoor
-      'glimmer/content/scenes/daemmermoor-rufe.js', 'glimmer/content/scenes/daemmermoor-heimweg.js',
+      'glimmer/content/scenes/daemmermoor-rufe.js', 'glimmer/content/scenes/daemmermoor-heimweg.js', 'glimmer/content/scenes/daemmermoor-heimkehr.js',
 
       // Szenen G · Finale
       'glimmer/content/scenes/finale-ballonfahrt.js',
