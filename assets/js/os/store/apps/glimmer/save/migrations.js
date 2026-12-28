@@ -487,9 +487,10 @@ export function upgradeContent(state, { patches = [], kit, getBlock, blocks = sh
     if (current >= next && !more.done.length) return null;             // was noch offen ist, wartet weiter auf seinen Ort
     blockList = [...new Map([...edits, ...more.edits].map((cell) => [keyOf(cell.pos), cell])).values()].sort((a, b) => comparePos(a.pos, b.pos));
     recordList = [...new Map([...records, ...more.records].map((record) => [recordKey(record), record])).values()];
-    info.patched = [...new Set([...(patchedOf(state) ?? []), ...more.done])].sort();
+    const patched = [...new Set([...(patchedOf(state) ?? []), ...more.done])].sort();
+    if (next >= 6 || patched.length) info.patched = patched;
   }
   recordList.push({ collection: 'world', id: 'info', value: { ...info, name: worldName(state), content: next } });
   recordList.sort(byCollectionAndId);
-  return { worldId: state.worldId, prevRev: state.rev, rev: state.rev + 1, cause: `content.${Math.max(next, info.patched ? 6 : 0)}`, blocks: blockList, records: recordList };
+  return { worldId: state.worldId, prevRev: state.rev, rev: state.rev + 1, cause: `content.${next > current ? next : 6}`, blocks: blockList, records: recordList };
 }

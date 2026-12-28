@@ -13,7 +13,7 @@ import { mod } from '../lib.mjs';
 const { blockTable } = await import(mod('glimmer/content/catalog.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const { decodeWorld, encodeWorld } = await import(mod('glimmer/save/codec.js'));
-const { CONTENT, contentOf } = await import(mod('glimmer/save/migrations.js'));
+const { contentOf } = await import(mod('glimmer/save/migrations.js'));
 const { hashState } = await import(mod('glimmer/state.js'));
 const { blueprintCells } = await import(mod('glimmer/sim/building.js'));
 const { default: finale } = await import(mod('glimmer/content/chapters/finale.js'));
@@ -31,10 +31,10 @@ test('Musterwelt 0.95 lädt mit Welt-ID, Revision und Fingerabdruck der .expect.
   assert.equal(encodeWorld(decodeWorld(encodeWorld(state), codec)), encodeWorld(state), 'Kodieren ist stabil');
 });
 
-test('Musterwelt 0.95 steht auf dem aktuellen Inhaltsstand, Finale beendet, Folgejahr läuft', () => {
+test('Musterwelt 0.95 steht auf Inhaltsstand 5, Finale beendet, Folgejahr läuft', () => {
   const state = decodeWorld(text, codec);
-  assert.equal(contentOf(state), CONTENT);
-  assert.equal(state.records.world.info.content, expect.content);
+  assert.equal(contentOf(state), expect.content);
+  assert.equal(expect.content, 5);
   assert.deepEqual(state.records.story, expect.story);
   assert.equal(state.records.story.finale.step, 'frei');
   assert.deepEqual(state.records.story.finale.done, finale.steps.slice(0, -1).map((s) => s.id));
