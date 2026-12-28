@@ -1985,3 +1985,16 @@ In der eigenen Prüfung hebt `liftOf(state, { steps: [schritt] })` nur mit dem e
 | `tal-weit-1.1` | Tag 53, Folgejahr, Winter, Tageslänge 20 | alle Gaben und Aufträge, sechs Nebengeschichten fertig, zwei mittendrin, drei Feste, fünf eigene Bienenstöcke, Fässer (fertig und laufend), Obstbäume, reife und verdorrte Pflanzen, Tiere ohne Trog, Glimmerwesen, Waffe in Versandkiste und Truhe, Ruine mit Kiste und Inschriften, Blaupause, Haus am Fuß des Leuchtbaums, versetzter Story-Stein |
 
 `node plan/glimmertal/tests/fixtures/saves/welten-1.1.make.mjs` rechnet sie neu und vergleicht Byte für Byte, mit `schreiben` legt es sie neu ab. Die Dateien ändern sich nicht mehr: Fehlt ein Fall, baut die Prüfung ihn aus einer der Welten nach oder der Erzeuger bekommt eine weitere Welt.
+
+### 18.5 · Fallen zwischen den Einträgen
+
+Einzelheiten stehen in [korrekturen.md](korrekturen.md) am jeweiligen Eintrag unter „Hinweis aus k21“. Wo ein Eintrag noch „Protokoll 9 → 10“ oder „Protokoll 10“ nennt, gilt 11.
+
+| Einträge | Worauf achten |
+| --- | --- |
+| W4 | `versions.js` ist erledigt, `genGlow` in `world/chunks.js` fehlt in der Dateiliste, Ortsbox Spiegelsee wächst |
+| P2, G17, W1 | Figuren in neuen festen Zellen: Herzblock (62, 54, −54), Simse am Spiegelsee |
+| G15, G4 | neue Anker in gespeicherten Orten: `fallbackAnchors` greift dort nicht |
+| W2, G10 | dieselben `encounter`-Daten |
+| G4, G5, G6 | dieselbe Kapitelfolge und `nextRecord` |
+| G22 | Bedingung des Schritts `jahr` gegenüber gespeicherten Ständen |
