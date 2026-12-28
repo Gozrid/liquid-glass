@@ -61,7 +61,7 @@ function compose(state) {
   return { placement, regions, places, world, anchor: (placeId, id) => byAnchor.get(placeId + '/' + id) ?? null };
 }
 
-/** Das Delta, das die Gastgeberin vor dem ersten Takt schreibt (play.js contentSystem). */
+/** Das Delta, das die Gastgeberin vor dem ersten Takt schreibt (save/lift.js, play.js lift). */
 function lift(state, options = {}) {
   const { placement, regions, world } = compose(state);
   return upgradeContent(state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks, placement, regions, ...options });
