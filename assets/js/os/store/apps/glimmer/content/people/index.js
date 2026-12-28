@@ -118,7 +118,7 @@ export const FESTIVALS = Object.freeze([
   ['summer', 'summer_table', 'Sommertafel', 'Wir essen und erzählen auf dem Marktplatz.'],
   ['autumn', 'harvest', 'Erntefest', 'Wir teilen die Ernte und trocknen Saat für nächstes Jahr.'],
   ['winter', 'lanterns', 'Lichterabend', 'Wir kommen mit Laternen zum Platz.'],
-].map(([season, id, name, description]) => Object.freeze({ season, id, name, description, dayOfSeason: 12 })));
+].map(([season, id, name, description]) => Object.freeze({ season, id, name, description, dayOfSeason: 12, from: 11, to: 17 })));   // from, to: volle Stunden
 
 export const FABIUS_DAYS = Object.freeze([3, 8, 12]);
 

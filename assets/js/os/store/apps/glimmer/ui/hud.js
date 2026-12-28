@@ -242,6 +242,7 @@ export const ACTION_REASONS = Object.freeze({
   'craft.collect': TOMORROW,
   'animal.collect': TOMORROW,
   'hive.collect': TOMORROW,
+  'village.talk': Object.freeze({ not_needed: 'Ihr habt heute schon geredet.' }),
   'village.quest.complete': Object.freeze({ not_ready: 'Nehmt den Auftrag zuerst an.' }),
   'village.festival': Object.freeze({ not_ready: 'Gerade ist kein Fest.' }),
   'gift.stone': Object.freeze({

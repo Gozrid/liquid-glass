@@ -13,6 +13,7 @@ const clock = await load('sim/clock.js');
 const looks = await load('content/looks.js');
 const people = await load('content/people/index.js');
 const folgejahr = await load('content/people/folgejahr.js');
+const { linesOf } = await load('content/people/lines.js');
 const { createVillage, villageFestival, villageConversation, playerNames } = await load('sim/village.js');
 const { WORLD, blockTable, worldPlaces } = await load('content/catalog.js');
 const { createWorld } = await load('world/chunks.js');
@@ -246,6 +247,14 @@ function villageTexts() {
   for (const fest of Object.values(FESTIVALS_AFTER)) {
     out.push(['festival', fest.season, fest.description]);
     for (const [id, line] of Object.entries(fest.lines)) out.push(['festival', id, line]);
+    if (fest.again.description) out.push(['festival', fest.season, fest.again.description]);
+    for (const [id, line] of Object.entries(fest.again.lines ?? {})) out.push(['festival', id, line]);
+  }
+  for (const p of PEOPLE) {                                   // G8, G4: Vorrat aus content/people/lines.js
+    const { hello, daily, seasons, rain, snow, chapters, after, story } = linesOf(p.id);
+    for (const text of [hello, ...daily, ...Object.values(seasons), rain, snow, ...Object.values(chapters), ...after, story?.before, story?.during, story?.home]) {
+      if (text) out.push(['line', p.id, text]);
+    }
   }
   for (const fest of people.FESTIVALS) out.push(['festival', fest.id, fest.description]);
   return out;
@@ -294,10 +303,12 @@ test('Anrede im Gespräch: villageConversation füllt mit Namen, Datensätze beh
     records: { look: { a: { ...DEFAULT_LOOKS[1], ...(names.a ? { name: names.a } : {}) }, b: { ...DEFAULT_LOOKS[2], ...(names.b ? { name: names.b } : {}) } }, ...extra },
   });
   const fabius = people.personDef('fabius');
-  assert.equal(villageConversation(state({ a: 'Lena', b: 'Tom' }), 'fabius', 'a').text, addressText(fabius.greeting, { self: 'Lena', other: 'Tom' }));
-  assert.ok(villageConversation(state({ a: 'Lena' }), 'fabius', 'a').text.startsWith('Ah, Lena! Ich bin'));
-  assert.ok(villageConversation(state({}), 'fabius', 'a').text.startsWith('Ich bin am dritten'));
-  assert.ok(villageConversation(state({ a: 'Lena', b: 'Tom' }), 'fabius', 'b').text.startsWith('Ah, Tom!'), 'die Fragende wird angesprochen');
+  const said = Object.fromEntries(['a', 'b'].map((id) => [id, { personId: 'fabius', text: fabius.greeting, tick: 0 }]));   // heute gehört (G8)
+  assert.equal(villageConversation(state({ a: 'Lena' }), 'fabius', 'a').text, linesOf('fabius').hello, 'vor dem Reden steht der Gruß');
+  assert.equal(villageConversation(state({ a: 'Lena', b: 'Tom' }, { villageTalk: said }), 'fabius', 'a').text, addressText(fabius.greeting, { self: 'Lena', other: 'Tom' }));
+  assert.ok(villageConversation(state({ a: 'Lena' }, { villageTalk: said }), 'fabius', 'a').text.startsWith('Ah, Lena! Ich bin'));
+  assert.ok(villageConversation(state({}, { villageTalk: said }), 'fabius', 'a').text.startsWith('Ich bin am dritten'));
+  assert.ok(villageConversation(state({ a: 'Lena', b: 'Tom' }, { villageTalk: said }), 'fabius', 'b').text.startsWith('Ah, Tom!'), 'die Fragende wird angesprochen');
   const lotte = people.personDef('lotte');
   assert.equal(villageConversation(state({ a: 'Lena', b: 'Tom' }), 'lotte', 'a').gift.text, 'Der kommt auf den noch warmen Kuchen. Bleibt in der Nähe, Lena und Tom.');
   assert.equal(villageConversation(state({ a: 'Lena' }), 'lotte', 'a').gift.text, 'Der kommt auf den noch warmen Kuchen. Bleibt in der Nähe.');
