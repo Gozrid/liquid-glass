@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { BASE, ROOT, sleep } from '../lib.mjs';
-import { WIN, connect, dbg, frames, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
+import { WIN, connect, dbg, frames, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel } from './2i-hof-hilfen.mjs';
 import { closeJournal, command, confirmed, journal, node, openJournal, stride, wait } from './6i-hilfen.mjs';
 
@@ -162,10 +162,20 @@ export async function synchronized(a, b, log = null) {
   log?.push(result);
   return result;
 }
+/** Öffnet das Spielmenü mit genau einem Esc. Vorher legt sie eine Gabe ab und wartet, bis die Karte am Kapitelende (Korrekturen G7) da war und wieder
+ *  weg ist, denn die nimmt jede Taste an sich. Geht danach kein Menü auf, ist im Spiel ein Esc verloren gegangen, und das Tor wird rot. */
+async function openMenu(p, button) {
+  if (await button.isVisible()) return;
+  await handFree(p);
+  if (!await until(p, (d) => !d.cardsDue().length && !d.hud.chapterOpen(), null, 15000)) throw new Error('Die Karte am Kapitelende geht nicht weg');
+  await p.page.keyboard.press('Escape');
+  await button.waitFor({ timeout: 5000 }).catch(() => { throw new Error('Ein Druck auf Esc öffnet das Spielmenü nicht'); });
+}
 /** Gemeinsam sichern über das Spielmenü der Gastgeberin. → gemeinsamer Kopf */
 export async function save(host, guest, log = null) {
-  await host.page.keyboard.press('Escape');
-  await host.page.locator(panel('save')).click();
+  const button = host.page.locator(panel('save'));
+  await openMenu(host, button);
+  await button.click();
   await host.page.waitForFunction(() => document.querySelector('.win[data-app="glimmer"] .glim')._glimmer.session.net?.saved === 'both', null,
     { timeout: 30000 });
   return synchronized(host, guest, log);
@@ -280,14 +290,7 @@ export async function craftAt(p, recipe) {
 // ---------- Figuren-Editor (wie 7a) ----------
 const AV = `${WIN} [data-view="avatar"]`;
 export async function dress(p, { name = null, pick = {} } = {}) {
-  // Kommt gerade die Karte am Kapitelende (Korrekturen G7), schließt Escape nur sie: dann noch einmal
-  const menu = p.page.locator(`${WIN} .glim-panel [data-act="avatar"]`);
-  for (let i = 0; i < 3 && !await menu.isVisible(); i++) {
-    await p.page.waitForSelector(`${WIN} [data-view="chapter"]`, { state: 'detached', timeout: 5000 });
-    await p.page.keyboard.press('Escape');
-    await menu.waitFor({ timeout: 2500 }).catch(() => {});
-  }
-  await p.page.waitForSelector(`${WIN} .glim-panel [data-act="avatar"]`, { timeout: 5000 });
+  await openMenu(p, p.page.locator(`${WIN} .glim-panel [data-act="avatar"]`));
   await p.page.click(`${WIN} .glim-panel [data-act="avatar"]`);
   await p.page.waitForSelector(AV, { timeout: 5000 });
   if (name !== null) await p.page.fill(`${AV} input[data-field="name"]`, name);

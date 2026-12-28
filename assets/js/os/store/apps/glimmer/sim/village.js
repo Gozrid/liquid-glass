@@ -479,6 +479,7 @@ export const villageRules = Object.freeze({
 //                                                   Dorftagebuch in der Reihenfolge von PEOPLE; missing = fehlende Herzen (Ruf)
 // friendNext(records, n = 3) → [Unlock+{ missing, name }]   die n nächsten Freischaltungen über alle Personen (wenigste Herzen zuerst)
 // friendNews(before, after) → [Unlock]              zwischen zwei Ständen neu wirksam gewordene Freischaltungen (für eine Meldung)
+// friendText(unlock) → 'Lotte: …'                   Satz der Person zu ihrer Freischaltung, für die Meldung (Korrekturen B26)
 // friendRecipeLock(recipeId, records) → '' | Hinweis  Rezeptsperre der Freundschaft (ohne die Truhe, die sperrt recipeLock selbst)
 // friendHelps(records, help) → [Unlock]             wirksame Hilfen einer Art, je Person nur die höchste Stufe
 // markLimit(records) → 16 oder 32                   eigene Markierungen auf der Karte (Selma, Stufe 2)
@@ -513,6 +514,8 @@ export function friendNext(records, n = 3) {
 
 export const friendNews = (before, after) => FRIEND_UNLOCKS.filter((u) =>
   friendRep(before, u.personId) < u.reputation && friendRep(after, u.personId) >= u.reputation);
+
+export const friendText = (unlock) => `${personDef(unlock.personId).name}: ${unlock.text}`;
 
 export function friendRecipeLock(recipeId, records) {
   const unlock = FRIEND_UNLOCKS.find((u) => u.kind === 'recipe' && !u.existing && u.recipes.includes(recipeId));

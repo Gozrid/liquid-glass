@@ -21,7 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { BASE, PLAN, ROOT, WHERE, assertServer, desktop, inRegistry, mod, openProfile, runDir, shippedParts, storeInstall, tally } from '../lib.mjs';
-import { WIN, connect, dbg, newWorld, sameLive, ses, stateIs, way } from './1i-licht-mess.mjs';
+import { WIN, connect, dbg, handFree, newWorld, sameLive, ses, stateIs, way } from './1i-licht-mess.mjs';
 import { openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere, aimCell, approach, chooseGift, closeJournal, command, confirmed, creditsSeen, journal, journalAction, lookAt, node, openJournal,
   statusText, stride, useAt, wait, watchCredits } from './6i-hilfen.mjs';
@@ -97,6 +97,7 @@ async function synchronized(a, b) {
   return result;
 }
 async function save(host, guest) {
+  await handFree(host);
   await host.page.keyboard.press('Escape');
   await host.page.locator(panel('save')).click();
   await host.page.waitForFunction(() => document.querySelector('.win[data-app="glimmer"] .glim')._glimmer.session.net?.saved === 'both', null,
@@ -372,7 +373,7 @@ async function freeform(pair) {
   await shot(a, 'freiform-01-bauwerk');
   // Kopieren: zwei Ecken mit „Setzen“, Name im Tagebuch
   await chooseGift(a, 'freiform');
-  const strip = node(a, '[data-glim-freeform]');
+  const strip = node(a, '[data-glim-gift]');
   await strip.waitFor();
   assert.equal(await strip.getAttribute('data-mode'), 'copy');
   await aimCell(a, [ox, 20, oz + 1]);
