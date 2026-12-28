@@ -1,0 +1,3429 @@
+{
+ "390 × 844 · ohne Gabe · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    247,
+    167,
+    483
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · ohne Gabe · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    247,
+    167,
+    483
+   ],
+   "gabe": null,
+   "hinweis": [
+    177,
+    362,
+    370,
+    405
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · ohne Gabe · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    247,
+    167,
+    483
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": [
+    181,
+    294,
+    372,
+    389
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · ohne Gabe · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    247,
+    167,
+    483
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    209,
+    243,
+    372,
+    389
+   ],
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · Steinruf · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    313,
+    167,
+    469
+   ],
+   "gabe": [
+    18,
+    247,
+    369,
+    307
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · Steinruf · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    313,
+    167,
+    469
+   ],
+   "gabe": [
+    18,
+    247,
+    369,
+    307
+   ],
+   "hinweis": [
+    177,
+    362,
+    370,
+    405
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · Steinruf · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    344,
+    167,
+    500
+   ],
+   "gabe": [
+    18,
+    278,
+    369,
+    338
+   ],
+   "hinweis": null,
+   "meldung": [
+    117,
+    197,
+    372,
+    272
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · Steinruf · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    313,
+    167,
+    469
+   ],
+   "gabe": [
+    18,
+    247,
+    369,
+    307
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    129,
+    318,
+    192
+   ],
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · Bauwerk · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    355,
+    167,
+    468
+   ],
+   "gabe": [
+    18,
+    247,
+    372,
+    349
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · Bauwerk · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    355,
+    167,
+    468
+   ],
+   "gabe": [
+    18,
+    247,
+    372,
+    349
+   ],
+   "hinweis": [
+    177,
+    362,
+    370,
+    405
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · Bauwerk · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    355,
+    167,
+    468
+   ],
+   "gabe": [
+    18,
+    278,
+    293,
+    349
+   ],
+   "hinweis": null,
+   "meldung": [
+    117,
+    197,
+    372,
+    272
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "390 × 844 · Bauwerk · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    355,
+    167,
+    468
+   ],
+   "gabe": [
+    18,
+    247,
+    372,
+    349
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    129,
+    318,
+    192
+   ],
+   "geste": [
+    24,
+    510,
+    90,
+    576
+   ],
+   "faden": [
+    220,
+    441,
+    286,
+    507
+   ]
+  }
+ },
+ "375 × 812 · ohne Gabe · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    247,
+    160,
+    465
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · ohne Gabe · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    247,
+    160,
+    465
+   ],
+   "gabe": null,
+   "hinweis": [
+    170,
+    346,
+    355,
+    389
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · ohne Gabe · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    247,
+    160,
+    465
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": [
+    174,
+    262,
+    357,
+    373
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · ohne Gabe · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    247,
+    160,
+    465
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    202,
+    227,
+    357,
+    373
+   ],
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · Steinruf · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    313,
+    160,
+    442
+   ],
+   "gabe": [
+    18,
+    247,
+    357,
+    307
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · Steinruf · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    313,
+    160,
+    442
+   ],
+   "gabe": [
+    18,
+    247,
+    357,
+    307
+   ],
+   "hinweis": [
+    170,
+    346,
+    355,
+    389
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · Steinruf · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    344,
+    160,
+    473
+   ],
+   "gabe": [
+    18,
+    278,
+    357,
+    338
+   ],
+   "hinweis": null,
+   "meldung": [
+    117,
+    197,
+    357,
+    272
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · Steinruf · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    313,
+    160,
+    442
+   ],
+   "gabe": [
+    18,
+    247,
+    357,
+    307
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    129,
+    303,
+    192
+   ],
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · Bauwerk · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    355,
+    160,
+    430
+   ],
+   "gabe": [
+    18,
+    247,
+    357,
+    349
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · Bauwerk · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    355,
+    160,
+    430
+   ],
+   "gabe": [
+    18,
+    247,
+    357,
+    349
+   ],
+   "hinweis": [
+    170,
+    364,
+    329,
+    389
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · Bauwerk · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    355,
+    160,
+    430
+   ],
+   "gabe": [
+    18,
+    278,
+    293,
+    349
+   ],
+   "hinweis": null,
+   "meldung": [
+    117,
+    197,
+    357,
+    272
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "375 × 812 · Bauwerk · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    355,
+    160,
+    430
+   ],
+   "gabe": [
+    18,
+    247,
+    357,
+    349
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    129,
+    303,
+    192
+   ],
+   "geste": [
+    24,
+    478,
+    90,
+    544
+   ],
+   "faden": [
+    205,
+    409,
+    271,
+    475
+   ]
+  }
+ },
+ "430 × 740 · ohne Gabe · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    187,
+    398
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · ohne Gabe · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    187,
+    398
+   ],
+   "gabe": null,
+   "hinweis": [
+    197,
+    289,
+    410,
+    332
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · ohne Gabe · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    187,
+    398
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    358,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · ohne Gabe · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    187,
+    398
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    358,
+    190
+   ],
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · Steinruf · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    263,
+    187,
+    376
+   ],
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · Steinruf · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    263,
+    187,
+    338
+   ],
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": [
+    18,
+    358,
+    254,
+    401
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · Steinruf · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    263,
+    187,
+    376
+   ],
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    358,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · Steinruf · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    263,
+    187,
+    376
+   ],
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    358,
+    190
+   ],
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · Bauwerk · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    257,
+    187,
+    370
+   ],
+   "gabe": [
+    18,
+    197,
+    406,
+    251
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · Bauwerk · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    257,
+    187,
+    332
+   ],
+   "gabe": [
+    18,
+    197,
+    406,
+    251
+   ],
+   "hinweis": [
+    18,
+    358,
+    254,
+    401
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · Bauwerk · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    257,
+    187,
+    370
+   ],
+   "gabe": [
+    18,
+    197,
+    406,
+    251
+   ],
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    358,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "430 × 740 · Bauwerk · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    257,
+    187,
+    370
+   ],
+   "gabe": [
+    18,
+    197,
+    406,
+    251
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    358,
+    190
+   ],
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    260,
+    337,
+    326,
+    403
+   ]
+  }
+ },
+ "390 × 740 · ohne Gabe · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    167,
+    398
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · ohne Gabe · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    167,
+    398
+   ],
+   "gabe": null,
+   "hinweis": [
+    177,
+    289,
+    370,
+    332
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · ohne Gabe · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    167,
+    398
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    318,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · ohne Gabe · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "text",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    167,
+    398
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    318,
+    195
+   ],
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · Steinruf · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    263,
+    167,
+    376
+   ],
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · Steinruf · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    263,
+    167,
+    338
+   ],
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": [
+    18,
+    358,
+    214,
+    401
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · Steinruf · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    263,
+    167,
+    376
+   ],
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    318,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · Steinruf · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    263,
+    167,
+    376
+   ],
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    318,
+    195
+   ],
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · Bauwerk · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    257,
+    167,
+    370
+   ],
+   "gabe": [
+    18,
+    197,
+    372,
+    251
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · Bauwerk · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    257,
+    167,
+    332
+   ],
+   "gabe": [
+    18,
+    197,
+    372,
+    251
+   ],
+   "hinweis": [
+    18,
+    358,
+    214,
+    401
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · Bauwerk · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    257,
+    167,
+    370
+   ],
+   "gabe": [
+    18,
+    197,
+    372,
+    251
+   ],
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    318,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 740 · Bauwerk · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    257,
+    167,
+    370
+   ],
+   "gabe": [
+    18,
+    197,
+    372,
+    251
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    318,
+    195
+   ],
+   "geste": [
+    24,
+    406,
+    90,
+    472
+   ],
+   "faden": [
+    220,
+    337,
+    286,
+    403
+   ]
+  }
+ },
+ "390 × 664 · ohne Gabe · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    167,
+    310
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · ohne Gabe · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    167,
+    310
+   ],
+   "gabe": null,
+   "hinweis": [
+    177,
+    213,
+    370,
+    256
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · ohne Gabe · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    167,
+    310
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    318,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · ohne Gabe · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready",
+   "way"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    167,
+    310
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    318,
+    195
+   ],
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · Steinruf · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · Steinruf · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": [
+    18,
+    282,
+    214,
+    325
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · Steinruf · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    318,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · Steinruf · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    369,
+    257
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    318,
+    195
+   ],
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · Bauwerk · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    372,
+    251
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · Bauwerk · Hinweis": {
+  "blocked": [],
+  "laps": [],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    372,
+    251
+   ],
+   "hinweis": [
+    18,
+    282,
+    214,
+    325
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · Bauwerk · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    372,
+    251
+   ],
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    318,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "390 × 664 · Bauwerk · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    372,
+    251
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    318,
+    195
+   ],
+   "geste": [
+    24,
+    330,
+    90,
+    396
+   ],
+   "faden": [
+    220,
+    261,
+    286,
+    327
+   ]
+  }
+ },
+ "360 × 640 · ohne Gabe · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    152,
+    288
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · ohne Gabe · Hinweis": {
+  "blocked": [],
+  "laps": [
+   "hint auf pill coins"
+  ],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    152,
+    288
+   ],
+   "gabe": null,
+   "hinweis": [
+    162,
+    189,
+    340,
+    232
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · ohne Gabe · Meldung": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    152,
+    288
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    288,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · ohne Gabe · Bauvorschlag": {
+  "blocked": [],
+  "laps": [],
+  "step": [
+   "title",
+   "ready"
+  ],
+  "at": {
+   "schritt": [
+    18,
+    197,
+    152,
+    288
+   ],
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    288,
+    195
+   ],
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · Steinruf · allein": {
+  "blocked": [],
+  "laps": [
+   "pill form auf suggest",
+   "pill form auf thread",
+   "drop auf suggest"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    342,
+    257
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · Steinruf · Hinweis": {
+  "blocked": [],
+  "laps": [
+   "pill form auf suggest",
+   "pill form auf thread",
+   "drop auf suggest"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    342,
+    257
+   ],
+   "hinweis": [
+    18,
+    276,
+    177,
+    301
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · Steinruf · Meldung": {
+  "blocked": [],
+  "laps": [
+   "pill form auf suggest",
+   "pill form auf thread",
+   "drop auf suggest"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    342,
+    257
+   ],
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    288,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · Steinruf · Bauvorschlag": {
+  "blocked": [],
+  "laps": [
+   "pill form auf suggest",
+   "pill form auf thread",
+   "drop auf suggest"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    342,
+    257
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    288,
+    195
+   ],
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · Bauwerk · allein": {
+  "blocked": [],
+  "laps": [
+   "pill form auf suggest",
+   "pill form auf thread",
+   "mirror auf thread",
+   "list auf thread",
+   "copy auf suggest",
+   "copy auf thread",
+   "drop auf suggest"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    342,
+    256
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · Bauwerk · Hinweis": {
+  "blocked": [],
+  "laps": [
+   "pill form auf suggest",
+   "pill form auf thread",
+   "mirror auf thread",
+   "list auf thread",
+   "copy auf suggest",
+   "copy auf thread",
+   "drop auf suggest"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    342,
+    256
+   ],
+   "hinweis": [
+    18,
+    258,
+    184,
+    301
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · Bauwerk · Meldung": {
+  "blocked": [],
+  "laps": [
+   "pill form auf suggest",
+   "pill form auf thread",
+   "mirror auf thread",
+   "list auf thread",
+   "copy auf suggest",
+   "copy auf thread",
+   "drop auf suggest"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    342,
+    256
+   ],
+   "hinweis": null,
+   "meldung": [
+    18,
+    132,
+    288,
+    191
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "360 × 640 · Bauwerk · Bauvorschlag": {
+  "blocked": [],
+  "laps": [
+   "pill form auf suggest",
+   "pill form auf thread",
+   "mirror auf thread",
+   "list auf thread",
+   "copy auf suggest",
+   "copy auf thread",
+   "drop auf suggest"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    197,
+    342,
+    256
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    132,
+    288,
+    195
+   ],
+   "geste": [
+    24,
+    306,
+    90,
+    372
+   ],
+   "faden": [
+    190,
+    237,
+    256,
+    303
+   ]
+  }
+ },
+ "320 × 568 · ohne Gabe · allein": {
+  "blocked": [],
+  "laps": [
+   "pill coins auf thread"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · ohne Gabe · Hinweis": {
+  "blocked": [],
+  "laps": [
+   "hint auf place",
+   "hint auf accept",
+   "hint auf suggest",
+   "hint auf thread",
+   "pill coins auf thread"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": null,
+   "hinweis": [
+    142,
+    224,
+    300,
+    267
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · ohne Gabe · Meldung": {
+  "blocked": [],
+  "laps": [
+   "pill date auf status is-on",
+   "pill energy auf status is-on",
+   "pill coins auf status is-on",
+   "pill coins auf thread",
+   "status is-on auf place",
+   "status is-on auf accept",
+   "status is-on auf suggest",
+   "status is-on auf thread"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": null,
+   "hinweis": null,
+   "meldung": [
+    146,
+    140,
+    302,
+    251
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · ohne Gabe · Bauvorschlag": {
+  "blocked": [],
+  "laps": [
+   "journal auf teach",
+   "teach auf suggest",
+   "teach auf thread"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": null,
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    129,
+    248,
+    224
+   ],
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · Steinruf · allein": {
+  "blocked": [],
+  "laps": [],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    129,
+    150,
+    181
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · Steinruf · Hinweis": {
+  "blocked": [],
+  "laps": [
+   "hint auf place",
+   "hint auf accept",
+   "hint auf suggest",
+   "hint auf thread"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    129,
+    150,
+    181
+   ],
+   "hinweis": [
+    142,
+    224,
+    300,
+    267
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · Steinruf · Meldung": {
+  "blocked": [],
+  "laps": [
+   "status is-on auf place",
+   "status is-on auf accept",
+   "status is-on auf suggest",
+   "status is-on auf use",
+   "status is-on auf thread"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    129,
+    150,
+    181
+   ],
+   "hinweis": null,
+   "meldung": [
+    117,
+    187,
+    302,
+    278
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · Steinruf · Bauvorschlag": {
+  "blocked": [],
+  "laps": [
+   "pill form auf teach",
+   "teach auf drop"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    129,
+    150,
+    181
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    129,
+    248,
+    176
+   ],
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · Bauwerk · allein": {
+  "blocked": [],
+  "laps": [
+   "pill form auf suggest",
+   "pill form auf thread",
+   "list auf thread",
+   "copy auf thread",
+   "drop auf suggest",
+   "drop auf thread"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    129,
+    256,
+    181
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · Bauwerk · Hinweis": {
+  "blocked": [],
+  "laps": [
+   "hint auf place",
+   "hint auf accept",
+   "hint auf suggest",
+   "hint auf thread",
+   "pill form auf suggest",
+   "pill form auf thread",
+   "list auf thread",
+   "copy auf thread",
+   "drop auf suggest",
+   "drop auf thread"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    129,
+    256,
+    181
+   ],
+   "hinweis": [
+    142,
+    224,
+    300,
+    267
+   ],
+   "meldung": null,
+   "lernen": null,
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · Bauwerk · Meldung": {
+  "blocked": [],
+  "laps": [
+   "pill form auf suggest",
+   "pill form auf thread",
+   "status is-on auf place",
+   "status is-on auf accept",
+   "status is-on auf suggest",
+   "status is-on auf use",
+   "status is-on auf thread",
+   "list auf thread",
+   "copy auf thread",
+   "drop auf suggest",
+   "drop auf thread"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    129,
+    256,
+    181
+   ],
+   "hinweis": null,
+   "meldung": [
+    117,
+    187,
+    302,
+    278
+   ],
+   "lernen": null,
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "320 × 568 · Bauwerk · Bauvorschlag": {
+  "blocked": [],
+  "laps": [
+   "pill form auf teach",
+   "pill form auf suggest",
+   "pill form auf thread",
+   "teach auf turn",
+   "teach auf mirror",
+   "teach auf list",
+   "teach auf copy",
+   "teach auf drop",
+   "list auf thread",
+   "copy auf thread",
+   "drop auf suggest",
+   "drop auf thread"
+  ],
+  "step": [],
+  "at": {
+   "schritt": null,
+   "gabe": [
+    18,
+    129,
+    256,
+    181
+   ],
+   "hinweis": null,
+   "meldung": null,
+   "lernen": [
+    18,
+    129,
+    248,
+    176
+   ],
+   "geste": [
+    24,
+    258,
+    78,
+    312
+   ],
+   "faden": [
+    156,
+    177,
+    210,
+    231
+   ]
+  }
+ },
+ "zeilen": [
+  "OK   390 × 844 · ohne Gabe · allein: alles ist zu tippen — []",
+  "OK   390 × 844 · ohne Gabe · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,247,167,483],\"gabe\":null,\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · ohne Gabe · allein: Name, „bereit“ und Richtung des Schritts sind zu sehen, der Text auch — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   390 × 844 · ohne Gabe · Hinweis: alles ist zu tippen — []",
+  "OK   390 × 844 · ohne Gabe · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,247,167,483],\"gabe\":null,\"hinweis\":[177,362,370,405],\"meldung\":null,\"lernen\":null,\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · ohne Gabe · Hinweis: Name, „bereit“ und Richtung des Schritts sind zu sehen, der Text auch — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   390 × 844 · ohne Gabe · Meldung: alles ist zu tippen — []",
+  "OK   390 × 844 · ohne Gabe · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,247,167,483],\"gabe\":null,\"hinweis\":null,\"meldung\":[181,294,372,389],\"lernen\":null,\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · ohne Gabe · Meldung: Name, „bereit“ und Richtung des Schritts sind zu sehen, der Text auch — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   390 × 844 · ohne Gabe · Bauvorschlag: alles ist zu tippen — []",
+  "OK   390 × 844 · ohne Gabe · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,247,167,483],\"gabe\":null,\"hinweis\":null,\"meldung\":null,\"lernen\":[209,243,372,389],\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · ohne Gabe · Bauvorschlag: Name, „bereit“ und Richtung des Schritts sind zu sehen, der Text auch — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   390 × 844 · Steinruf · allein: alles ist zu tippen — []",
+  "OK   390 × 844 · Steinruf · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,313,167,469],\"gabe\":[18,247,369,307],\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · Steinruf · Hinweis: alles ist zu tippen — []",
+  "OK   390 × 844 · Steinruf · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,313,167,469],\"gabe\":[18,247,369,307],\"hinweis\":[177,362,370,405],\"meldung\":null,\"lernen\":null,\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · Steinruf · Meldung: alles ist zu tippen — []",
+  "OK   390 × 844 · Steinruf · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,344,167,500],\"gabe\":[18,278,369,338],\"hinweis\":null,\"meldung\":[117,197,372,272],\"lernen\":null,\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · Steinruf · Bauvorschlag: alles ist zu tippen — []",
+  "OK   390 × 844 · Steinruf · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,313,167,469],\"gabe\":[18,247,369,307],\"hinweis\":null,\"meldung\":null,\"lernen\":[18,129,318,192],\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · Bauwerk · allein: alles ist zu tippen — []",
+  "OK   390 × 844 · Bauwerk · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,355,167,468],\"gabe\":[18,247,372,349],\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · Bauwerk · Hinweis: alles ist zu tippen — []",
+  "OK   390 × 844 · Bauwerk · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,355,167,468],\"gabe\":[18,247,372,349],\"hinweis\":[177,362,370,405],\"meldung\":null,\"lernen\":null,\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · Bauwerk · Meldung: alles ist zu tippen — []",
+  "OK   390 × 844 · Bauwerk · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,355,167,468],\"gabe\":[18,278,293,349],\"hinweis\":null,\"meldung\":[117,197,372,272],\"lernen\":null,\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · Bauwerk · Bauvorschlag: alles ist zu tippen — []",
+  "OK   390 × 844 · Bauwerk · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,355,167,468],\"gabe\":[18,247,372,349],\"hinweis\":null,\"meldung\":null,\"lernen\":[18,129,318,192],\"geste\":[24,510,90,576],\"faden\":[220,441,286,507]}]",
+  "OK   390 × 844 · Steinruf: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   390 × 844 · Bauwerk: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   375 × 812 · ohne Gabe · allein: alles ist zu tippen — []",
+  "OK   375 × 812 · ohne Gabe · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,247,160,465],\"gabe\":null,\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · ohne Gabe · allein: Name, „bereit“ und Richtung des Schritts sind zu sehen, der Text auch — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   375 × 812 · ohne Gabe · Hinweis: alles ist zu tippen — []",
+  "OK   375 × 812 · ohne Gabe · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,247,160,465],\"gabe\":null,\"hinweis\":[170,346,355,389],\"meldung\":null,\"lernen\":null,\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · ohne Gabe · Hinweis: Name, „bereit“ und Richtung des Schritts sind zu sehen, der Text auch — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   375 × 812 · ohne Gabe · Meldung: alles ist zu tippen — []",
+  "OK   375 × 812 · ohne Gabe · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,247,160,465],\"gabe\":null,\"hinweis\":null,\"meldung\":[174,262,357,373],\"lernen\":null,\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · ohne Gabe · Meldung: Name, „bereit“ und Richtung des Schritts sind zu sehen, der Text auch — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   375 × 812 · ohne Gabe · Bauvorschlag: alles ist zu tippen — []",
+  "OK   375 × 812 · ohne Gabe · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,247,160,465],\"gabe\":null,\"hinweis\":null,\"meldung\":null,\"lernen\":[202,227,357,373],\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · ohne Gabe · Bauvorschlag: Name, „bereit“ und Richtung des Schritts sind zu sehen, der Text auch — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   375 × 812 · Steinruf · allein: alles ist zu tippen — []",
+  "OK   375 × 812 · Steinruf · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,313,160,442],\"gabe\":[18,247,357,307],\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · Steinruf · Hinweis: alles ist zu tippen — []",
+  "OK   375 × 812 · Steinruf · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,313,160,442],\"gabe\":[18,247,357,307],\"hinweis\":[170,346,355,389],\"meldung\":null,\"lernen\":null,\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · Steinruf · Meldung: alles ist zu tippen — []",
+  "OK   375 × 812 · Steinruf · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,344,160,473],\"gabe\":[18,278,357,338],\"hinweis\":null,\"meldung\":[117,197,357,272],\"lernen\":null,\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · Steinruf · Bauvorschlag: alles ist zu tippen — []",
+  "OK   375 × 812 · Steinruf · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,313,160,442],\"gabe\":[18,247,357,307],\"hinweis\":null,\"meldung\":null,\"lernen\":[18,129,303,192],\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · Bauwerk · allein: alles ist zu tippen — []",
+  "OK   375 × 812 · Bauwerk · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,355,160,430],\"gabe\":[18,247,357,349],\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · Bauwerk · Hinweis: alles ist zu tippen — []",
+  "OK   375 × 812 · Bauwerk · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,355,160,430],\"gabe\":[18,247,357,349],\"hinweis\":[170,364,329,389],\"meldung\":null,\"lernen\":null,\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · Bauwerk · Meldung: alles ist zu tippen — []",
+  "OK   375 × 812 · Bauwerk · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,355,160,430],\"gabe\":[18,278,293,349],\"hinweis\":null,\"meldung\":[117,197,357,272],\"lernen\":null,\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · Bauwerk · Bauvorschlag: alles ist zu tippen — []",
+  "OK   375 × 812 · Bauwerk · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,355,160,430],\"gabe\":[18,247,357,349],\"hinweis\":null,\"meldung\":null,\"lernen\":[18,129,303,192],\"geste\":[24,478,90,544],\"faden\":[205,409,271,475]}]",
+  "OK   375 × 812 · Steinruf: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   375 × 812 · Bauwerk: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   430 × 740 · ohne Gabe · allein: alles ist zu tippen — []",
+  "OK   430 × 740 · ohne Gabe · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,197,187,398],\"gabe\":null,\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · ohne Gabe · allein: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   430 × 740 · ohne Gabe · Hinweis: alles ist zu tippen — []",
+  "OK   430 × 740 · ohne Gabe · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,197,187,398],\"gabe\":null,\"hinweis\":[197,289,410,332],\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · ohne Gabe · Hinweis: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   430 × 740 · ohne Gabe · Meldung: alles ist zu tippen — []",
+  "OK   430 × 740 · ohne Gabe · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,197,187,398],\"gabe\":null,\"hinweis\":null,\"meldung\":[18,132,358,191],\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · ohne Gabe · Meldung: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   430 × 740 · ohne Gabe · Bauvorschlag: alles ist zu tippen — []",
+  "OK   430 × 740 · ohne Gabe · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,197,187,398],\"gabe\":null,\"hinweis\":null,\"meldung\":null,\"lernen\":[18,132,358,190],\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · ohne Gabe · Bauvorschlag: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   430 × 740 · Steinruf · allein: alles ist zu tippen — []",
+  "OK   430 × 740 · Steinruf · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,263,187,376],\"gabe\":[18,197,369,257],\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · Steinruf · Hinweis: alles ist zu tippen — []",
+  "OK   430 × 740 · Steinruf · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,263,187,338],\"gabe\":[18,197,369,257],\"hinweis\":[18,358,254,401],\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · Steinruf · Meldung: alles ist zu tippen — []",
+  "OK   430 × 740 · Steinruf · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,263,187,376],\"gabe\":[18,197,369,257],\"hinweis\":null,\"meldung\":[18,132,358,191],\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · Steinruf · Bauvorschlag: alles ist zu tippen — []",
+  "OK   430 × 740 · Steinruf · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,263,187,376],\"gabe\":[18,197,369,257],\"hinweis\":null,\"meldung\":null,\"lernen\":[18,132,358,190],\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · Bauwerk · allein: alles ist zu tippen — []",
+  "OK   430 × 740 · Bauwerk · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,257,187,370],\"gabe\":[18,197,406,251],\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · Bauwerk · Hinweis: alles ist zu tippen — []",
+  "OK   430 × 740 · Bauwerk · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,257,187,332],\"gabe\":[18,197,406,251],\"hinweis\":[18,358,254,401],\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · Bauwerk · Meldung: alles ist zu tippen — []",
+  "OK   430 × 740 · Bauwerk · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,257,187,370],\"gabe\":[18,197,406,251],\"hinweis\":null,\"meldung\":[18,132,358,191],\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · Bauwerk · Bauvorschlag: alles ist zu tippen — []",
+  "OK   430 × 740 · Bauwerk · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,257,187,370],\"gabe\":[18,197,406,251],\"hinweis\":null,\"meldung\":null,\"lernen\":[18,132,358,190],\"geste\":[24,406,90,472],\"faden\":[260,337,326,403]}]",
+  "OK   430 × 740 · Steinruf: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   430 × 740 · Bauwerk: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   390 × 740 · ohne Gabe · allein: alles ist zu tippen — []",
+  "OK   390 × 740 · ohne Gabe · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,197,167,398],\"gabe\":null,\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · ohne Gabe · allein: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   390 × 740 · ohne Gabe · Hinweis: alles ist zu tippen — []",
+  "OK   390 × 740 · ohne Gabe · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,197,167,398],\"gabe\":null,\"hinweis\":[177,289,370,332],\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · ohne Gabe · Hinweis: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   390 × 740 · ohne Gabe · Meldung: alles ist zu tippen — []",
+  "OK   390 × 740 · ohne Gabe · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,197,167,398],\"gabe\":null,\"hinweis\":null,\"meldung\":[18,132,318,191],\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · ohne Gabe · Meldung: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   390 × 740 · ohne Gabe · Bauvorschlag: alles ist zu tippen — []",
+  "OK   390 × 740 · ohne Gabe · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,197,167,398],\"gabe\":null,\"hinweis\":null,\"meldung\":null,\"lernen\":[18,132,318,195],\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · ohne Gabe · Bauvorschlag: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"text\",\"ready\",\"way\"]",
+  "OK   390 × 740 · Steinruf · allein: alles ist zu tippen — []",
+  "OK   390 × 740 · Steinruf · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,263,167,376],\"gabe\":[18,197,369,257],\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · Steinruf · Hinweis: alles ist zu tippen — []",
+  "OK   390 × 740 · Steinruf · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,263,167,338],\"gabe\":[18,197,369,257],\"hinweis\":[18,358,214,401],\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · Steinruf · Meldung: alles ist zu tippen — []",
+  "OK   390 × 740 · Steinruf · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,263,167,376],\"gabe\":[18,197,369,257],\"hinweis\":null,\"meldung\":[18,132,318,191],\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · Steinruf · Bauvorschlag: alles ist zu tippen — []",
+  "OK   390 × 740 · Steinruf · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,263,167,376],\"gabe\":[18,197,369,257],\"hinweis\":null,\"meldung\":null,\"lernen\":[18,132,318,195],\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · Bauwerk · allein: alles ist zu tippen — []",
+  "OK   390 × 740 · Bauwerk · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,257,167,370],\"gabe\":[18,197,372,251],\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · Bauwerk · Hinweis: alles ist zu tippen — []",
+  "OK   390 × 740 · Bauwerk · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,257,167,332],\"gabe\":[18,197,372,251],\"hinweis\":[18,358,214,401],\"meldung\":null,\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · Bauwerk · Meldung: alles ist zu tippen — []",
+  "OK   390 × 740 · Bauwerk · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,257,167,370],\"gabe\":[18,197,372,251],\"hinweis\":null,\"meldung\":[18,132,318,191],\"lernen\":null,\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · Bauwerk · Bauvorschlag: alles ist zu tippen — []",
+  "OK   390 × 740 · Bauwerk · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,257,167,370],\"gabe\":[18,197,372,251],\"hinweis\":null,\"meldung\":null,\"lernen\":[18,132,318,195],\"geste\":[24,406,90,472],\"faden\":[220,337,286,403]}]",
+  "OK   390 × 740 · Steinruf: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   390 × 740 · Bauwerk: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   390 × 664 · ohne Gabe · allein: alles ist zu tippen — []",
+  "OK   390 × 664 · ohne Gabe · allein: nichts liegt aufeinander — [[],{\"schritt\":[18,197,167,310],\"gabe\":null,\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · ohne Gabe · allein: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"ready\",\"way\"]",
+  "OK   390 × 664 · ohne Gabe · Hinweis: alles ist zu tippen — []",
+  "OK   390 × 664 · ohne Gabe · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":[18,197,167,310],\"gabe\":null,\"hinweis\":[177,213,370,256],\"meldung\":null,\"lernen\":null,\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · ohne Gabe · Hinweis: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"ready\",\"way\"]",
+  "OK   390 × 664 · ohne Gabe · Meldung: alles ist zu tippen — []",
+  "OK   390 × 664 · ohne Gabe · Meldung: nichts liegt aufeinander — [[],{\"schritt\":[18,197,167,310],\"gabe\":null,\"hinweis\":null,\"meldung\":[18,132,318,191],\"lernen\":null,\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · ohne Gabe · Meldung: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"ready\",\"way\"]",
+  "OK   390 × 664 · ohne Gabe · Bauvorschlag: alles ist zu tippen — []",
+  "OK   390 × 664 · ohne Gabe · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":[18,197,167,310],\"gabe\":null,\"hinweis\":null,\"meldung\":null,\"lernen\":[18,132,318,195],\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · ohne Gabe · Bauvorschlag: Name, „bereit“ und Richtung des Schritts sind zu sehen — [\"title\",\"ready\",\"way\"]",
+  "OK   390 × 664 · Steinruf · allein: alles ist zu tippen — []",
+  "OK   390 × 664 · Steinruf · allein: nichts liegt aufeinander — [[],{\"schritt\":null,\"gabe\":[18,197,369,257],\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · Steinruf · Hinweis: alles ist zu tippen — []",
+  "OK   390 × 664 · Steinruf · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":null,\"gabe\":[18,197,369,257],\"hinweis\":[18,282,214,325],\"meldung\":null,\"lernen\":null,\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · Steinruf · Meldung: alles ist zu tippen — []",
+  "OK   390 × 664 · Steinruf · Meldung: nichts liegt aufeinander — [[],{\"schritt\":null,\"gabe\":[18,197,369,257],\"hinweis\":null,\"meldung\":[18,132,318,191],\"lernen\":null,\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · Steinruf · Bauvorschlag: alles ist zu tippen — []",
+  "OK   390 × 664 · Steinruf · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":null,\"gabe\":[18,197,369,257],\"hinweis\":null,\"meldung\":null,\"lernen\":[18,132,318,195],\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · Bauwerk · allein: alles ist zu tippen — []",
+  "OK   390 × 664 · Bauwerk · allein: nichts liegt aufeinander — [[],{\"schritt\":null,\"gabe\":[18,197,372,251],\"hinweis\":null,\"meldung\":null,\"lernen\":null,\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · Bauwerk · Hinweis: alles ist zu tippen — []",
+  "OK   390 × 664 · Bauwerk · Hinweis: nichts liegt aufeinander — [[],{\"schritt\":null,\"gabe\":[18,197,372,251],\"hinweis\":[18,282,214,325],\"meldung\":null,\"lernen\":null,\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · Bauwerk · Meldung: alles ist zu tippen — []",
+  "OK   390 × 664 · Bauwerk · Meldung: nichts liegt aufeinander — [[],{\"schritt\":null,\"gabe\":[18,197,372,251],\"hinweis\":null,\"meldung\":[18,132,318,191],\"lernen\":null,\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · Bauwerk · Bauvorschlag: alles ist zu tippen — []",
+  "OK   390 × 664 · Bauwerk · Bauvorschlag: nichts liegt aufeinander — [[],{\"schritt\":null,\"gabe\":[18,197,372,251],\"hinweis\":null,\"meldung\":null,\"lernen\":[18,132,318,195],\"geste\":[24,330,90,396],\"faden\":[220,261,286,327]}]",
+  "OK   390 × 664 · Steinruf: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   390 × 664 · Bauwerk: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   360 × 640 · ohne Gabe · allein: alles ist zu tippen — []",
+  "OK   360 × 640 · ohne Gabe · Hinweis: alles ist zu tippen — []",
+  "OK   360 × 640 · ohne Gabe · Meldung: alles ist zu tippen — []",
+  "OK   360 × 640 · ohne Gabe · Bauvorschlag: alles ist zu tippen — []",
+  "OK   360 × 640 · Steinruf · allein: alles ist zu tippen — []",
+  "OK   360 × 640 · Steinruf · Hinweis: alles ist zu tippen — []",
+  "OK   360 × 640 · Steinruf · Meldung: alles ist zu tippen — []",
+  "OK   360 × 640 · Steinruf · Bauvorschlag: alles ist zu tippen — []",
+  "OK   360 × 640 · Bauwerk · allein: alles ist zu tippen — []",
+  "OK   360 × 640 · Bauwerk · Hinweis: alles ist zu tippen — []",
+  "OK   360 × 640 · Bauwerk · Meldung: alles ist zu tippen — []",
+  "OK   360 × 640 · Bauwerk · Bauvorschlag: alles ist zu tippen — []",
+  "OK   360 × 640 · Steinruf: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   360 × 640 · Bauwerk: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   320 × 568 · ohne Gabe · allein: alles ist zu tippen — []",
+  "OK   320 × 568 · ohne Gabe · Hinweis: alles ist zu tippen — []",
+  "OK   320 × 568 · ohne Gabe · Meldung: alles ist zu tippen — []",
+  "OK   320 × 568 · ohne Gabe · Bauvorschlag: alles ist zu tippen — []",
+  "OK   320 × 568 · Steinruf · allein: alles ist zu tippen — []",
+  "OK   320 × 568 · Steinruf · Hinweis: alles ist zu tippen — []",
+  "OK   320 × 568 · Steinruf · Meldung: alles ist zu tippen — []",
+  "OK   320 × 568 · Steinruf · Bauvorschlag: alles ist zu tippen — []",
+  "OK   320 × 568 · Bauwerk · allein: alles ist zu tippen — []",
+  "OK   320 × 568 · Bauwerk · Hinweis: alles ist zu tippen — []",
+  "OK   320 × 568 · Bauwerk · Meldung: alles ist zu tippen — []",
+  "OK   320 × 568 · Bauwerk · Bauvorschlag: alles ist zu tippen — []",
+  "OK   320 × 568 · Steinruf: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]",
+  "OK   320 × 568 · Bauwerk: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus — [\"thread\",\"suggest\",\"place\"]"
+ ]
+}

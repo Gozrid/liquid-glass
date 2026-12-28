@@ -7,6 +7,7 @@
 //              lösen echte Berührungen „Faden“, „Vorschlag“ und „Setzen“ genau einmal aus.
 //   sichtbar   Ab 390 × 664 liegt keine Anzeige auf einer anderen oder auf einer Fläche: weder der lange Schritt ohne Gabe auf „Geste“,
 //              noch der Hinweis des ersten Spielens auf „Ablegen“. Darunter (360 × 640, 320 × 568) genügt tippbar.
+//   Tablet     Ein sehr langer Schritt unter der Zeile der Gabe endet über „Geste“, sein Name bleibt.
 //   Schritt    Der Name bleibt zu sehen, ohne Gabe auch „bereit“ und die Richtung, und am hohen Handy der Text.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -75,6 +76,18 @@ for (const [width, height] of [[390, 844], [375, 812], [430, 740], [390, 740], [
     }
     const hits = await page.evaluate(() => [...k20.hits]);
     t.check(`${size} · ${gift}: „Faden“, „Vorschlag“ und „Setzen“ lösen je einmal aus`, J(hits) === J(['thread', 'suggest', 'place']), J(hits));
+  }
+}
+// Tablet: der längste Schritt dreimal hintereinander, darüber die höchste Zeile einer Gabe
+await page.evaluate(([title, text]) => k20.hud.setStep({ chapterId: 'daemmermoor', chapterName: 'Dämmermoor', id: 'lang', index: 4, count: 5, title, text, role: null, control: 'use', ready: 'other', partner: 'Lena' }), [title, Array(3).fill(text.both).join(' ')]);
+await sleep(2500);
+for (const [width, height] of [[820, 1180], [820, 900], [1180, 820]]) {
+  await page.setViewportSize({ width, height });
+  for (const gift of Object.keys(GIFTS)) {
+    await set(GIFTS[gift], 'allein');
+    const m = await measure(), what = `Tablet ${width} × ${height} · ${gift} · langer Schritt`, laps = m.laps.filter((x) => /step/.test(x));
+    metrics[what] = m;
+    t.check(`${what}: liegt auf keiner Fläche, der Name ist zu sehen`, !laps.length && m.step.includes('title'), J([laps, m.step, m.at]));
   }
 }
 fs.writeFileSync(path.join(run.dir, 'messwerte.json'), `${J({ ...metrics, zeilen: t.lines }, null, 1)}\n`);
