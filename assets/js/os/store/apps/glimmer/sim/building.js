@@ -415,6 +415,23 @@ export const blueprintRules = Object.freeze({
   },
 });
 
+const NOTHING = Object.freeze({ items: Object.freeze([]), records: Object.freeze([]) });
+/** H7: Was in einem Trog, Bienenstock oder Hofgerät liegt und beim Abbauen mitkommt. Alte Datensätze unter anderen Blöcken bleiben unberührt. */
+export function contentsOf(ctx, pos, blockId) {
+  const collection = blockId === 'block.trough' ? 'trough' : blockId === 'block.hive' ? 'hive' : stationOf(blockId) ? 'station' : null;
+  const id = ghostKey(pos), value = collection && ctx.state.records[collection]?.[id];
+  if (!value) return NOTHING;
+  let items = [];
+  if (collection === 'trough') items = value.feed > 0 ? [[FEED, value.feed]] : [];
+  else if (collection === 'hive') items = value.ready ? [[HONEY, 1]] : [];
+  else {
+    const recipe = recipeOf(value.recipeId);
+    if (!recipe) return NOTHING;
+    items = Object.entries(dayOf(ctx.state) >= value.ready ? recipe.out : recipe.in).sort(([a], [b]) => (a < b ? -1 : 1));
+  }
+  return { items, records: [{ collection, id, value: null }] };
+}
+
 /** 7G: Stammt der Block an pos aus einer Spieleränderung (block.set, Bauvorschlag, Gabe, Blaupause)? Ohne edits(): nein. */
 function placedCell(world, pos) {
   if (typeof world.edits !== 'function') return false;
@@ -431,23 +448,6 @@ export function digEnergy({ world, state }, actorId, pos) {
   const stamina = buffOf(state.records, actorId, state.clock.tick)?.kind === 'stamina';
   const cost = digCost(id, inventoryOf(state, actorId), stamina);
   return cost > 0 && !placedCell(world, pos) ? cost : 0;
-}
-
-const NOTHING = Object.freeze({ items: Object.freeze([]), records: Object.freeze([]) });
-/** H7: Was in einem Trog, Bienenstock oder Hofgerät liegt und beim Abbauen mitkommt. Alte Datensätze unter anderen Blöcken bleiben unberührt. */
-export function contentsOf(ctx, pos, blockId) {
-  const collection = blockId === 'block.trough' ? 'trough' : blockId === 'block.hive' ? 'hive' : stationOf(blockId) ? 'station' : null;
-  const id = ghostKey(pos), value = collection && ctx.state.records[collection]?.[id];
-  if (!value) return NOTHING;
-  let items = [];
-  if (collection === 'trough') items = value.feed > 0 ? [[FEED, value.feed]] : [];
-  else if (collection === 'hive') items = value.ready ? [[HONEY, 1]] : [];
-  else {
-    const recipe = recipeOf(value.recipeId);
-    if (!recipe) return NOTHING;
-    items = Object.entries(dayOf(ctx.state) >= value.ready ? recipe.out : recipe.in).sort(([a], [b]) => (a < b ? -1 : 1));
-  }
-  return { items, records: [{ collection, id, value: null }] };
 }
 
 export const buildingRules = Object.freeze({
