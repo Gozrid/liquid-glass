@@ -46,6 +46,13 @@ const closeVillage = async (p) => { await node(p, `${village} [data-act="close"]
 const spoken = (p, id) => node(p, `${village} [data-talk="${id}"]`).innerText();
 const phone = async (p, size, fn) => { const was = p.page.viewportSize(); await p.page.setViewportSize(size); await sleep(500); await fn(); await p.page.setViewportSize(was); await sleep(400); };
 
+/** Merkt sich den Text jeder Karte zum Kapitelende. Ohne Hinweise schließt lib.mjs sie sofort wieder. */
+const collectCards = (p) => p.page.evaluate((w) => {
+  window.__karten = [];
+  new MutationObserver((list) => { for (const m of list) for (const n of m.addedNodes) if (n.dataset?.view === 'chapter') window.__karten.push(n.textContent); }).observe(document.querySelector(w), { childList: true, subtree: true });
+}, WIN);
+const cardsOf = (p) => until(p, () => (window.__karten.length ? window.__karten : null), null, 12000);
+
 async function part(name, build, fn) {
   if (only.length && !only.includes(name.split(' ')[0])) return;
   t.note(`--- ${name}`);
@@ -67,6 +74,7 @@ async function part(name, build, fn) {
     await B.page.click(way('join'));
     if (!(await connect(A, B)).ok) throw new Error('keine gemeinsame Partie');
     await loaded(A); await loaded(B);
+    await Promise.all(pair.map(collectCards));
     await fn(A, B);
     t.check(`${name}: beide Welten sind danach gleich`, !!await sameLive(A, B));
   } catch (err) {
@@ -118,12 +126,8 @@ await part('ole', () => playedWorld('altwald', 'heimkehr', { day: 4, hour: 9, na
   const after = await visit(pair, 'spiegelsee', 'heimkehr', { by: B });
   t.check('G8 · Ole sagt vor, während und nach dem Spiegelsee drei verschiedene Sätze', new Set([before, during, after]).size === 3 && !!after, J([before, during, after]));
   metrics.ole = { before, during, after };
-  const card = node(A, '[data-view="chapter"][data-open="true"]');
-  await card.waitFor();
-  const text = await card.innerText();
-  t.check('G4 · die Karte zum Kapitelende schickt weiter zu Brannik', /geschafft/.test(text) && text.includes('Weiter geht es bei Brannik in Lindhain'), text.replace(/\s+/g, ' '));
-  await shot(A, 'karte-weiter-bei-brannik');
-  for (const p of pair) await node(p, '[data-view="chapter"][data-open="true"] [data-act="close"]').click();
+  const cards = await Promise.all(pair.map(cardsOf));
+  t.check('G4 · auf beiden Geräten schickt die Karte zum Kapitelende weiter zu Brannik', cards.every((c) => c?.length === 1 && /geschafft/.test(c[0]) && c[0].includes('Weiter geht es bei Brannik in Lindhain')), J(cards));
   t.check('G4 · der nächste Schritt steht auf beiden Geräten', (await Promise.all(pair.map((p) => dbg(p, (d) => `${d.step()?.chapterId}/${d.step()?.id}`)))).every((x) => x === 'kammgebirge/auftakt'));
 });
 
@@ -144,11 +148,11 @@ await part('brannik', () => {
     t.check(`G4 · ${p.tag} sieht Brannik an: „Geben · Glimmererz“ geht dem Ansprechen vor`, await hintIs(p, 'Geben · Glimmererz') && (await dbg(p, (d) => d.use()?.kind)) === 'story.agree', await hint(p));
     await shot(p, `brannik-geben-${p.tag}`);
     await p.page.keyboard.press('KeyQ');
-    if (p === A) t.check('G4 · eine Zustimmung reicht nicht, das Erz ist noch da', await until(A, (d) => d.use()?.none === true) === true && J(await amount()) === '[0,2]', J(await amount()));
+    if (p === A) t.check('G4 · eine Zustimmung reicht nicht, das Erz ist noch da', !!await until(B, (d) => Object.keys(d.records().story.kammgebirge?.votes?.step ?? {}).length === 1) && J(await amount()) === '[0,2]', J(await amount()));
   }
   await step(pair, 'kammgebirge', 'frei');
   t.check('G4 · genau ein Stück Glimmererz ist übergeben', J(await amount()) === '[0,1]', J(await amount()));
-  for (const p of pair) await node(p, '[data-view="chapter"][data-open="true"] [data-act="close"]').click();
+  t.check('G4 · danach kommt die Karte zum Kapitelende auf beiden Geräten', (await Promise.all(pair.map(cardsOf))).every((c) => c?.length === 1 && c[0].includes('Mira')));
   await step(pair, 'daemmermoor', 'auftakt');
   const thanks = await say(A, 'brannik');
   t.check('G4 · danach dankt Brannik im Gespräch, das Erz bleibt im Gepäck', thanks === linesOf('brannik').chapters.kammgebirge && J(await amount()) === '[0,1]', J([thanks, await amount()]));
