@@ -71,7 +71,7 @@ async function finishProlog(host, guest, source) {
   await agree('ankunft', 'step', 'frei');
 
   const result = await sample(host, source);
-  assert.deepEqual(result.state.records.story.altwald, { step: 'start', done: [] });
+  assert.deepEqual(result.state.records.story.altwald, { step: 'auftakt', done: [] });
   assert.equal(result.state.records.villageQuest.hedda.stage, 'completed');
   assert.deepEqual(result.state.records.figureNames, source.records.figureNames);
   assert.deepEqual(result.blocks, source.blockEdits.map(({ blockId }) => blockId));
