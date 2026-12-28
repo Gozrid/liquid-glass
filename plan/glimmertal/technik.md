@@ -1082,6 +1082,10 @@ seed.take { pos }                     unverändert (10.3)
 farm.till { pos }                     invalid · checkTarget · not_tillable (kein block.grass und kein block.dirt, oder Zelle darüber nicht Luft) · no_energy
                                       Kraft: Hacke aus toolOf(inventory, 'hoe').energy, ohne Hacke 5. Keine Freischaltung mehr nötig.
                                       → blocks block.soil, field[pos], energy
+farm.till { pos, wide: true }         dieselben Prüfungen für das Ziel. Mit derselben Kraft hackt die beste Hacke `power` Felder (H11, `tillCells`):
+                                      Eisen (3) eine Reihe von der Figur weg, Glimmer (9) drei mal drei mit dem Ziel in der vorderen Mitte.
+                                      Felder auf gleicher Höhe ohne Gras oder Erde, ohne Luft darüber oder außerhalb der Welt fallen weg.
+                                      Gesendet wird wide nur mit einer Hacke in der Hand, wenn sie mehr als ein Feld schafft
 farm.sow { pos, itemId }              wie 10.3 ohne locked, dazu wrong_season (heutige Jahreszeit nicht in crop.seasons) vor no_material
                                       → crop = { id, sown, by, days: 0 }
 farm.water { pos }                    invalid · checkTarget · not_soil (kein Feld) · no_tool (keine Kanne) · no_water (Kanne leer)
@@ -1138,7 +1142,7 @@ createWater({ world, blocks, sources: [[x,y,z]…] }) → water
 ```text
 content/recipes.js [K, Basis I]
   TOOLS   = [{ id, kind: 'hoe' | 'can', tier: 'wood' | 'copper' | 'iron' | 'glimmer', energy, power }]        Basis I
-            item.tool.hoe.<tier>   energy 3 · 2 · 2 · 1      power (Felder je Schlag) 1 · 1 · 1 · 1
+            item.tool.hoe.<tier>   energy 3 · 2 · 2 · 1      power (Felder je Schlag) 1 · 1 · 3 · 9 (H11)
             item.tool.can.<tier>   energy 1                  power (Füllmenge) 10 · 20 · 40 · 80
   toolOf(inventory, kind) → bestes Werkzeug dieser Art im Inventar oder null                                Basis I
   GOODS    = [ItemDef…]              Werkzeuge ('tool'), Material ('material'), Gerichte ('food' mit energy)

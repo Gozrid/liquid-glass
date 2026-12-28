@@ -22,6 +22,8 @@
 //   seed.take { pos }            invalid · out_of_bounds, out_of_reach · nothing_there · not_lit · own_thread          (10.3)
 //   farm.till { pos }            invalid · checkTarget · not_tillable (kein block.grass/block.dirt oder darüber keine Luft)
 //                                · no_energy (Hacke: toolOf(inv,'hoe').energy, ohne 5) → block.soil, field, energy
+//     wide: true                 (H11, wahlfrei) hackt mit derselben Kraft das Muster der besten Hacke (tillCells), das Ziel zuerst.
+//                                Nur das Ziel muss die Prüfungen bestehen, weitere Felder fallen sonst einfach weg
 //   farm.sow { pos, itemId }     invalid (keine Saat aus CROPS) · checkTarget · not_soil (kein block.soil oder kein Feld)
 //                                · wrong_season · no_material → block.soil_sown, field.crop = { id, sown, by }, inventory
 //   farm.water { pos }           invalid · checkTarget · not_soil (kein Feld auf block.soil/soil_sown) · no_tool · no_water
@@ -137,6 +139,22 @@ function reachesAnimal(ctx, animal) {
   return Math.hypot(pos[0] - eye[0], pos[1] - eye[1], pos[2] - eye[2]) <= ctx.config.reach;
 }
 
+const tillable = (ctx, [x, y, z]) => [GRASS, DIRT].includes(ctx.world.getBlock(x, y, z)) && ctx.world.getBlock(x, y + 1, z) === AIR;
+/**
+ * H11: Felder eines Schlags von from (Fußpunkt der Figur) auf target. power 3: eine Reihe aus drei Feldern von der Figur weg, power 9:
+ * drei mal drei mit dem Ziel in der vorderen Mitte, sonst nur das Ziel. Weg heißt: entlang der größeren waagrechten Richtung, bei
+ * Gleichstand entlang x.
+ */
+export function tillCells(from, target, power) {
+  const [x, y, z] = target, dx = x + 0.5 - from[0], dz = z + 0.5 - from[2];
+  const [ax, az] = Math.abs(dx) >= Math.abs(dz) ? [dx < 0 ? -1 : 1, 0] : [0, dz < 0 ? -1 : 1];
+  const cells = [[x, y, z]];
+  for (let far = 0; far < (power >= 3 ? 3 : 1); far++) for (const side of power >= 9 ? [0, -1, 1] : [0]) {
+    if (far || side) cells.push([x + ax * far + az * side, y, z + az * far + ax * side]);
+  }
+  return cells;
+}
+
 export const farmRules = Object.freeze({
   /** Saatgut aus einem beleuchteten Bündel holen: Nehmende und Halterin erhalten je each Samen, das Bündel wird Luft. */
   'seed.take'(ctx, { actorId, payload }) {
@@ -160,17 +178,19 @@ export const farmRules = Object.freeze({
 
   /** Gras oder Erde mit Luft darüber wird Ackerboden. Kraft nach der besten Hacke, von Hand HAND_ENERGY. */
   'farm.till'(ctx, { actorId, payload }) {
-    if (!validPos(payload)) return INVALID;
+    const wide = payload?.wide === true;
+    if (!validPos(payload, wide ? ['wide'] : [])) return INVALID;
     const pos = payload.pos;
     const why = checkTarget(ctx, pos);
     if (why) return { reject: why };
-    const ground = blockAt(ctx, pos);
-    if ((ground !== GRASS && ground !== DIRT) || ctx.world.getBlock(pos[0], pos[1] + 1, pos[2]) !== AIR) return { reject: 'not_tillable' };
-    const energy = spend(ctx.state, actorId, effort(toolOf(inventoryOf(ctx.state, actorId), 'hoe')?.energy ?? HAND_ENERGY, stamina(ctx, actorId)));
+    if (!tillable(ctx, pos)) return { reject: 'not_tillable' };
+    const hoe = toolOf(inventoryOf(ctx.state, actorId), 'hoe');
+    const energy = spend(ctx.state, actorId, effort(hoe?.energy ?? HAND_ENERGY, stamina(ctx, actorId)));
     if (!energy) return { reject: 'no_energy' };
+    const cells = tillCells(ctx.actor.pos, pos, wide ? hoe?.power ?? 1 : 1).filter((c) => ctx.world.inBounds(...c) && tillable(ctx, c));
     return {
-      blocks: [{ pos: [...pos], blockId: SOIL }],
-      records: [fieldRecord(pos, { pos: [...pos], tilled: ctx.state.clock.tick }), energy],
+      blocks: cells.map((c) => ({ pos: c, blockId: SOIL })),
+      records: [...cells.map((c) => fieldRecord(c, { pos: [...c], tilled: ctx.state.clock.tick })), energy],
     };
   },
 

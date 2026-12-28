@@ -237,3 +237,50 @@ test('H9 · Hinweis am leeren Stock: fehlen Blumen, oder sammeln die Bienen noch
   const site = field({ extra: [[10, 3, 14, 'block.hive']] });
   assert.deepEqual([...FARM.hivesFed({ world: site.world, sites: [[10, 3, 14]] }).keys()], ['10,3,14'], 'auch ein Stock aus der Ortsvorlage');
 });
+
+// ---------- H11 ----------
+const IRON = { 'item.tool.hoe.iron': 1 }, GLIMMER = { 'item.tool.hoe.glimmer': 1, 'item.tool.hoe.wood': 1 };
+const soil = (g) => Object.values(g.rec().field ?? {}).map((f) => key(f.pos)).sort();
+const cellsOf = (list) => list.map(([x, z]) => `${x},2,${z}`).sort();
+test('H11 · Kraft und Felder je Hacke', () => {
+  assert.deepEqual(TOOLS.filter((t) => t.kind === 'hoe').map((t) => [t.tier, t.energy, t.power]), [['wood', 3, 1], ['copper', 2, 1], ['iron', 2, 3], ['glimmer', 1, 9]]);
+});
+test('H11 · Eisen eine Dreierreihe, Glimmer drei mal drei, in alle vier Richtungen von der Figur weg', () => {
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const [x, z] = [10 + 2 * dx, 10 + 2 * dz], row = [0, 1, 2].map((n) => [x + dx * n, z + dz * n]);
+    const till = (items, wide = true) => { const g = field({ items }); assert.equal(g.act('farm.till', { pos: [x, 2, z], ...(wide ? { wide } : {}) }), 'ok'); return g; };
+    const iron = till(IRON);
+    assert.deepEqual(soil(iron), cellsOf(row));
+    assert.equal(iron.rec().energy.a.value, 98);
+    assert.ok(row.every(([a, b]) => iron.world.getBlock(a, 2, b) === 'block.soil'));
+    const glimmer = till(GLIMMER);
+    assert.deepEqual(soil(glimmer), cellsOf(row.flatMap(([a, b]) => [-1, 0, 1].map((n) => [a + dz * n, b + dx * n]))));
+    assert.equal(glimmer.rec().energy.a.value, 99);
+    for (const g of [till(IRON, false), till(GLIMMER, false), till({ 'item.tool.hoe.copper': 1 }), till({})]) assert.deepEqual(soil(g), cellsOf([[x, z]]));
+  }
+  assert.deepEqual(FARM.tillCells([10.5, 3, 10.5], [13, 2, 12], 3), [[13, 2, 12], [14, 2, 12], [15, 2, 12]], 'die größere Richtung zählt');
+});
+test('H11 · Hindernisse und Weltrand überspringen nur ihr Feld, das Ziel muss alle Prüfungen bestehen', () => {
+  const extra = [[13, 3, 10, 'block.plank'], [14, 2, 9, 'block.stone'], [12, 2, 11, 'block.dirt'], [12, 2, 9, 'block.soil_sown']];
+  const g = field({ items: GLIMMER, extra, records: { field: bed([12, 2, 9], 'carrot') } });
+  assert.equal(g.act('farm.till', { pos: [12, 2, 10], wide: true }), 'ok');
+  assert.deepEqual(soil(g), cellsOf([[12, 9], [12, 10], [12, 11], [13, 9], [13, 11], [14, 10], [14, 11]]));
+  assert.equal(g.rec().field['12,2,9'].crop.id, 'crop.carrot', 'ein besätes Beet bleibt, wie es ist');
+  for (const [pos, want] of [[[13, 2, 10], 'not_tillable'], [[14, 2, 9], 'not_tillable'], [[12, 2, 10.5], 'invalid']]) assert.equal(g.act('farm.till', { pos, wide: true }), want);
+  assert.equal(g.act('farm.till', { pos: [11, 2, 10], wide: false }), 'invalid');
+  const edge = field({ items: GLIMMER, pos: [2.5, 3, 2.5], min: [0, 0, 0] });
+  assert.equal(edge.act('farm.till', { pos: [1, 2, 0], wide: true }), 'ok');
+  assert.deepEqual(soil(edge), cellsOf([[0, 0], [1, 0], [2, 0]]));
+  const corner = field({ items: IRON, pos: [2.5, 3, 0.5], min: [0, 0, 0] });
+  assert.equal(corner.act('farm.till', { pos: [1, 2, 0], wide: true }), 'ok');
+  assert.deepEqual(soil(corner), cellsOf([[0, 0], [1, 0]]));
+});
+test('H11 · wide und „Hacken · 3 Felder“ nur mit einer Hacke in der Hand, es gilt die beste', () => {
+  const pos = [12, 2, 10], use = (held, items) => HOF.useOf({ target: { hit: pos, blockId: 'block.grass' }, held, inventory: { items } });
+  const at = (held, items) => { const u = use(held, items); return [u.payload.wide, HOF.hintOf(u)]; };
+  assert.deepEqual(at('item.tool.hoe.iron', IRON), [true, 'Hacken · 3 Felder']);
+  assert.deepEqual(at('item.tool.hoe.wood', GLIMMER), [true, 'Hacken · 9 Felder']);
+  assert.deepEqual(at('item.tool.hoe.copper', { 'item.tool.hoe.copper': 1 }), [undefined, 'Hacken']);
+  assert.deepEqual(at('item.seed.carrot', { ...IRON, 'item.seed.carrot': 1 }), [undefined, 'Hacken']);
+  assert.deepEqual(at(null, IRON), [undefined, 'Hacken']);
+});

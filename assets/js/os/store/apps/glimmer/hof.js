@@ -173,7 +173,11 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
     }
     if (id === 'block.hive') return { kind: 'hive.collect', payload: { pos }, verb: 'Honig ernten' };
     if (SEED_SOURCES[id]) return { kind: 'seed.take', payload: { pos }, verb: 'Saat nehmen' };
-    if (id === 'block.grass' || id === 'block.dirt') return { kind: 'farm.till', payload: { pos }, verb: 'Hacken' };
+    if (id === 'block.grass' || id === 'block.dirt') {
+      // H11: Nur mit einer Hacke in der Hand gilt das Muster der besten Hacke, sonst gräbt niemand aus Versehen den Rasen um
+      const power = toolKind(held) === 'hoe' ? toolOf(inventory, 'hoe')?.power ?? 1 : 1;
+      return { kind: 'farm.till', payload: { pos, ...(power > 1 ? { wide: true } : {}) }, verb: 'Hacken', ...(power > 1 ? { what: `${power} Felder` } : {}) };
+    }
     if (id === 'block.soil' && seed && cropOfSeed(seed)) {
       return { kind: 'farm.sow', payload: { pos, itemId: seed }, verb: 'Säen', what: nameOf(seed) };
     }

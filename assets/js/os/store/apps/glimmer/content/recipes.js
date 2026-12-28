@@ -62,10 +62,11 @@ export const TIERS = freeze(['wood', 'copper', 'iron', 'glimmer']);
 const TIER_NAME = freeze({ wood: 'Holz', copper: 'Kupfer', iron: 'Eisen', glimmer: 'Glimmer' });
 const TIER_COLOR = freeze({ wood: [170, 128, 80], copper: [196, 124, 84], iron: [168, 172, 180], glimmer: [255, 214, 120] });
 const HOE_ENERGY = freeze({ wood: 3, copper: 2, iron: 2, glimmer: 1 });
+const HOE_POWER = freeze({ wood: 1, copper: 1, iron: 3, glimmer: 9 });   // Felder je Schlag (H11, sim/farm.js · farm.till mit wide)
 const CAN_POWER = freeze({ wood: 10, copper: 20, iron: 40, glimmer: 80 });
 
 export const TOOLS = freeze([
-  ...TIERS.map((tier) => freeze({ id: `item.tool.hoe.${tier}`, kind: 'hoe', tier, energy: HOE_ENERGY[tier], power: 1 })),
+  ...TIERS.map((tier) => freeze({ id: `item.tool.hoe.${tier}`, kind: 'hoe', tier, energy: HOE_ENERGY[tier], power: HOE_POWER[tier] })),
   ...TIERS.map((tier) => freeze({ id: `item.tool.can.${tier}`, kind: 'can', tier, energy: 1, power: CAN_POWER[tier] })),
   // 7G · Spitzhacke und Axt: Die Kraft je Block steht in DIG, power ist die Stufe 1…4.
   ...TIERS.map((tier, i) => freeze({ id: `item.tool.pick.${tier}`, kind: 'pick', tier, energy: 0, power: i + 1 })),
