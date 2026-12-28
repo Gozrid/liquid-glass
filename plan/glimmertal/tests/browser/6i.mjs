@@ -25,6 +25,7 @@ import { WIN, connect, dbg, handFree, newWorld, sameLive, ses, stateIs, way } fr
 import { openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere, aimCell, approach, chooseGift, closeJournal, command, confirmed, creditsSeen, journal, journalAction, lookAt, node, openJournal,
   statusText, stride, useAt, wait, watchCredits } from './6i-hilfen.mjs';
+import { visit } from './dorf-hilfen.mjs';
 
 await assertServer();
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
@@ -185,6 +186,8 @@ async function finale(pair, mode) {
   } else {
     for (const p of pair) assert.equal((await records(p)).storySettings?.main?.peaceful, true, 'Friedlich an');
   }
+  // auftakt: Hedda schickt beide zum Ballon (Korrekturen G4)
+  await visit(pair, 'finale', 'auftakt');
   // start: Story-Stein neben dem Ballon
   const stone = await anchorCell(a, 'himmelsinseln', 'story-stein');
   await Promise.all([stride(a, center(stone), { near: 1, log: metrics.walked }), stride(b, center(stone), { near: 1.6, log: metrics.walked })]);
