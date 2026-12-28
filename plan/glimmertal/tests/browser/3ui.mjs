@@ -5,6 +5,7 @@ import path from 'node:path';
 import { BASE, PLAN, answerFigure, assertServer, catalogEntry, desktop, inRegistry, mod, openProfile, runDir, shippedParts, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, dbg, frames, head, ses, stateIs, until } from './1i-licht-mess.mjs';
 import { face, go, invoke } from './2i-hof-hilfen.mjs';
+const { VERSIONS } = await import(mod('glimmer/versions.js'));
 
 await assertServer();
 const run = runDir('3ui');
@@ -129,7 +130,7 @@ try {
     assert.ok(await storeInstall(p.page));
     const version = await inRegistry(p.page, (r) => r.info('glimmer').v);
     metrics.profile[name] = { width, height, hasTouch: touch, version, chromium: p.ctx.browser().version() };
-    check(name + ' · Store-Paket 1.1 installiert', version === '1.1');
+    check(name + ` · Store-Paket ${VERSIONS.app} installiert`, version === VERSIONS.app);
     assert.equal(await p.page.evaluate(() => matchMedia('(pointer:coarse)').matches), touch);
     await p.page.mouse.move(0, 0);
     await p.page.locator('#notes .note').first().waitFor({ state: 'hidden', timeout: 15000 });

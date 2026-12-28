@@ -13,6 +13,7 @@ const t = tally();
 const started = performance.now();
 const { tickAt, timeOf } = await import(mod('glimmer/sim/clock.js'));
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
+const { CONTENT } = await import(mod('glimmer/save/migrations.js'));
 const { itemDef } = await import(mod('glimmer/content/items.js'));
 const { animalPose, weatherOf } = await import(mod('glimmer/content/farm.js'));
 const seed = 'item.seed.carrot';
@@ -182,8 +183,8 @@ try {
   t.check('beide Profile laden die App aus dem Store', installs.every(Boolean));
   await newWorld(A, 'Hofjahr im Prüftor');
   await join('neue Welt über Lobbycodes verbunden');
-  t.check('Store und Netz verwenden Fassung 1.0 und Protokoll 10',
-    VERSIONS.app === '1.1' && VERSIONS.protocol === 10 && (await catalogEntry())?.version === '1.1');
+  t.check(`Store und Netz verwenden Fassung ${VERSIONS.app} und Protokoll ${VERSIONS.protocol}`,
+    (await catalogEntry())?.version === VERSIONS.app);
   const h = await shared(host, guest);
   worldId = h.worldId;
   await Promise.all([A, B].map((p) => until(p, (d) => d.scene() && d.stats().chunks > 0, null, 25000)));
@@ -585,7 +586,7 @@ try {
   await A.page.locator(WIN + ' [data-field="world-file"]').setInputFiles(path.join(PLAN, 'tests/fixtures/saves', sample.file));
   await openSaved(A, sample.worldId);
   await join('Musterwelt über Weltdatei geöffnet');
-  const content = await until(A, (d) => d.sim.readState().records.world.info.content === 5 && 5);   // 6P: Inhaltsstand 5
+  const content = await until(A, (d, c) => d.sim.readState().records.world.info.content === c && c, CONTENT);
   const lift = await shared(host, guest);
   // Ursachen der Revisionen seit dem Laden aus dem Journal der Gastgeberin. 7A: Neben der Hebung (sys.content) schreiben die
   // Systeme der Phase 7 schon in den ersten Schritten (sys.map vermerkt besuchte Flächen, sys.creature, sys.friendship).
@@ -596,7 +597,7 @@ try {
     return list ? list.map((x) => (typeof x.cause === 'string' ? x.cause : x.cause?.kind ?? 'aktion')) : null;
   }, [WIN, sample.rev, lift.rev]) : null;
   const LATER = ['sys.map', 'sys.creature', 'sys.friendship'];
-  t.check('ältere Welt einmal auf Inhalt 5 gehoben, mit Bach und Hofausstattung', content === 5 &&
+  t.check(`ältere Welt einmal auf Inhalt ${CONTENT} gehoben, mit Bach und Hofausstattung`, content === CONTENT &&
     causes?.[0] === 'sys.content' && causes.slice(1).every((c) => LATER.includes(c)) &&
     await dbg(A, (d, cell) => d.block(...cell), brook) === 'block.water' &&
     await items(A, 'item.tool.hoe.wood') > 0 && await items(B, 'item.tool.can.wood') > 0, j({ lift, content, causes }));
@@ -608,7 +609,7 @@ try {
   await join('gehobene Musterwelt erneut geöffnet');
   const reopened = await shared(host, guest);
   t.check('zweites Öffnen lässt Inhalt, Startausstattung und Kasse der Musterwelt intakt',
-    !!reopened && await dbg(A, (d) => d.sim.readState().records.world.info.content) === 5 &&
+    !!reopened && await dbg(A, (d) => d.sim.readState().records.world.info.content) === CONTENT &&
     isDeepStrictEqual(await dbg(A, (d) => d.items()), importedKit) && await dbg(A, (d) => d.coins()) === 100,
     j({ erst: lift, wieder: reopened }));
   await pair('Musterwelt erneut geöffnet');

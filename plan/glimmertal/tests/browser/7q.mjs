@@ -40,6 +40,7 @@ const { blockTable } = await import(mod('glimmer/content/catalog.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const { hashState } = await import(mod('glimmer/state.js'));
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
+const { CONTENT } = await import(mod('glimmer/save/migrations.js'));
 const codec = { blocks: blockTable(), validatePlace };
 
 const STATIONS = ['store', 'muster', 'welt', 'prolog', 'beet', 'altwald', 'wechsel1', 'spiegelsee', 'kammgebirge', 'moor', 'material',
@@ -159,8 +160,8 @@ async function stationMuster() {
     await pairUp(a, b);
     // Die Hofprobe (0.5) ist eine Kapitelwelt: Sie bekommt höchstens den Hof (Inhaltsstand 2), keine Geschichte (unit/6p)
     const special = !!state.records.story?.fadenprobe;
-    const target = special ? 2 : 5;
-    if (!special) await both([a, b], (p) => wait(p, (d) => d.sim.readState().records.world?.info?.content === 5, null, 20000));
+    const target = special ? 2 : CONTENT;
+    if (!special) await both([a, b], (p) => wait(p, (d, c) => d.sim.readState().records.world?.info?.content === c, CONTENT, 20000));
     else await sleep(1500);   // eine Hebung auf den Hof käme mit den ersten Schritten der Gastgeberin
     const head = await synced(a, b);
     const content = await both([a, b], (p) => dbg(p, (d) => d.sim.readState().records.world?.info?.content ?? 1));
@@ -180,9 +181,9 @@ async function stationMuster() {
     });
     await loaded(a);
     await shot(a, `02-muster-${sample.file.replace('.glimmertal.world', '')}`);
-    const ok = content[0] === content[1] && content.every((c) => (special ? c >= 1 && c <= 2 : c === 5)) && head.worldId === state.worldId && head.rev >= state.rev && kept.every((n) => n === 0)
+    const ok = content[0] === content[1] && content.every((c) => (special ? c >= 1 && c <= 2 : c === CONTENT)) && head.worldId === state.worldId && head.rev >= state.rev && kept.every((n) => n === 0)
       && story.every((s) => s.length === 0) && lost.every((m) => m.length === 0);
-    checks.check(`Musterwelt ${sample.file}: im Store importiert und zu zweit geöffnet, Inhaltsstand ${special ? `${content[0]} (Hofprobe: höchstens der Hof, keine Geschichte)` : 5}, ${edits.length} eigene Bauten, Kapitel und Gepäck erhalten`,
+    checks.check(`Musterwelt ${sample.file}: im Store importiert und zu zweit geöffnet, Inhaltsstand ${special ? `${content[0]} (Hofprobe: höchstens der Hof, keine Geschichte)` : CONTENT}, ${edits.length} eigene Bauten, Kapitel und Gepäck erhalten`,
       ok, JSON.stringify({ content, rev: [state.rev, head.rev], kept, story, lost: lost.map((m) => m.slice(0, 5)) }));
     out.push({ file: `${sample.from}/${sample.file}`, worldId: state.worldId, rev: state.rev, opened: head.rev, edits: edits.length, ok });
     await H.leave(b);
@@ -214,8 +215,8 @@ async function stationWelt() {
     return { generator: await dbg(p, (d) => d.sim.readState().generator), content: r.world.info.content, length: await dbg(p, (d) => d.dayLength()),
       prolog: r.story.prolog?.step, home: pos.every((q) => q && Math.hypot(q[0] - door[0], q[2] - door[2]) < 25) };
   });
-  check('Neue Welt aus dem Startmenü · Generator 2, Inhaltsstand 5, Tageslänge 20 auf beiden Geräten, beide am Hof, Bruchlandung beginnt',
-    facts.every((f) => f.generator === 2 && f.content === 5 && f.length === 20 && f.prolog === 'bruchlandung' && f.home), JSON.stringify({ meta, facts }));
+  check(`Neue Welt aus dem Startmenü · Generator 2, Inhaltsstand ${CONTENT}, Tageslänge 20 auf beiden Geräten, beide am Hof, Bruchlandung beginnt`,
+    facts.every((f) => f.generator === 2 && f.content === CONTENT && f.length === 20 && f.prolog === 'bruchlandung' && f.home), JSON.stringify({ meta, facts }));
   // Uhr: 20 Spielminuten je Sekunde bei einem Tag von einer Minute (7a: 10 → 2,0 · 14 → 1,43), bei 20 also 1,0
   const read = () => both([a, b], (p) => dbg(p, (d) => ({ minute: d.time().minute + (d.time().day - 1) * 1440, at: performance.now() })));
   const r0 = await read();

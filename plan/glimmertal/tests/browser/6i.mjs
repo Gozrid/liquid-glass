@@ -27,6 +27,8 @@ import { agreeHere, aimCell, approach, chooseGift, closeJournal, command, confir
   statusText, stride, useAt, wait, watchCredits } from './6i-hilfen.mjs';
 
 await assertServer();
+const { VERSIONS } = await import(mod('glimmer/versions.js'));
+const { CONTENT } = await import(mod('glimmer/save/migrations.js'));
 const { decodeWorld, encodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { blockTable } = await import(mod('glimmer/content/catalog.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
@@ -514,10 +516,10 @@ try {
     }, files);
     const v = await inRegistry(p.page, (r) => r.info('glimmer').v);
     check(`Store · ${p === a ? 'A' : 'B'}: installiert ${v}, ${rel.length} Dateien wie ausgeliefert, alle im Offline-Cache`,
-      v === '1.1' && JSON.stringify(rel) === JSON.stringify(['glimmer.js', ...shippedParts()].sort()) && missing.length === 0,
+      v === VERSIONS.app && JSON.stringify(rel) === JSON.stringify(['glimmer.js', ...shippedParts()].sort()) && missing.length === 0,
       missing.join(', '));
   }
-  metrics.stations.store = { version: '1.1', files: shippedParts().length + 1 };
+  metrics.stations.store = { version: VERSIONS.app, files: shippedParts().length + 1 };
   await shot(a, '01-store');
 
   if (from <= 7) { // Stationen 2 bis 7 hängen aneinander; Station 8 beginnt mit einer neuen Welt
@@ -526,7 +528,7 @@ try {
     await importWorld(a, '6i-kampf.glimmertal.world', fight.text);
     await openSaved(a, fight.state.worldId);
     await pair(a, b);
-    for (const p of [a, b]) assert.ok(await wait(p, (d) => d.sim.readState().records.world?.info?.content === 5), 'Inhaltsstand 5');
+    for (const p of [a, b]) assert.ok(await wait(p, (d, c) => d.sim.readState().records.world?.info?.content === c, CONTENT), `Inhaltsstand ${CONTENT}`);
     await synchronized(a, b);
     const result = await finale([a, b], 'kampf');
     metrics.stations.kampf = result;
@@ -541,7 +543,7 @@ try {
   await importWorld(a, 'lindhain-drei-gaben-0.9.glimmertal.world', peaceful.text);
   await openSaved(a, peaceful.state.worldId);
   await pair(a, b);
-  for (const p of [a, b]) assert.ok(await wait(p, (d) => d.sim.readState().records.world?.info?.content === 5), 'Inhaltsstand 5');
+  for (const p of [a, b]) assert.ok(await wait(p, (d, c) => d.sim.readState().records.world?.info?.content === c, CONTENT), `Inhaltsstand ${CONTENT}`);
   await synchronized(a, b);
   const calm = await finale([a, b], 'friedlich');
   metrics.stations.friedlich = calm;
@@ -706,7 +708,7 @@ try {
   for (const p of [a, b]) {
     const r = await records(p);
     assert.equal(await dbg(p, (d) => d.sim.readState().generator), 2, 'Generator 2');
-    assert.equal(r.world.info.content, 5, 'Inhaltsstand 5');
+    assert.equal(r.world.info.content, CONTENT, `Inhaltsstand ${CONTENT}`);
     assert.equal(r.story.prolog?.step, prolog.steps[0].id, 'Prolog beginnt');
     const pos = await dbg(p, (d) => [d.me().pos, d.other()?.pos]);
     assert.ok(pos.every((q) => q && Math.hypot(q[0] - hof[0], q[2] - hof[2]) < 20), `beide am Hof: ${JSON.stringify(pos)}`);

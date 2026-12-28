@@ -7,6 +7,7 @@ import { BASE, PLAN, WHERE, assertServer, desktop, inRegistry, mod, openProfile,
 import { WIN, connect, dbg, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere } from './6i-hilfen.mjs';
+const { VERSIONS } = await import(mod('glimmer/versions.js'));
 
 await assertServer();
 const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
@@ -32,7 +33,7 @@ async function setup(name) {
   p.page.setDefaultTimeout(10000);
   await desktop(p.page);
   assert.ok(await storeInstall(p.page));
-  assert.equal(await inRegistry(p.page, (r) => r.info('glimmer').v), '1.1');
+  assert.equal(await inRegistry(p.page, (r) => r.info('glimmer').v), VERSIONS.app);
   metrics.chromium = p.ctx.browser().version();
   return p;
 }

@@ -7,6 +7,7 @@ import { BASE, ROOT, WHERE, assertServer, desktop, mod, openProfile, runDir, sto
 import { WIN, connect, dbg, sameLive, ses, stateIs, until, way } from './1i-licht-mess.mjs';
 import { go, openSaved } from './2i-hof-hilfen.mjs';
 import { lindhain07, load, legacyFarm } from '../fixtures/saves/4p-hof.mjs';
+const { CONTENT } = await import(mod('glimmer/save/migrations.js'));
 
 await assertServer();
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
@@ -99,8 +100,8 @@ async function play({ id, text }, host, guest) {
     await guest.page.click(way('join'));
     assert.ok((await connect(host, guest)).ok, id + ' · Koop verbunden');
     await Promise.all([host, guest].map(async (p) => {
-      const loaded = await until(p, (d) => d.sim.readState().records.world?.info?.content === 5);   // 6P: Inhaltsstand 5
-      assert.ok(loaded, 'Inhalt 5 auf beiden Profilen');
+      const loaded = await until(p, (d, c) => d.sim.readState().records.world?.info?.content === c, CONTENT);
+      assert.ok(loaded, `Inhalt ${CONTENT} auf beiden Profilen`);
     }));
     const head = await sameLive(host, guest);
     assert.ok(head, id + ' · gleicher bestätigter Fingerabdruck');
@@ -131,7 +132,7 @@ async function play({ id, text }, host, guest) {
   await host.shot(path.join(run.dir, id + '-erstes-oeffnen.png'));
   await closePair();
   const second = await round();
-  assert.equal(second.beforePlay.content, 5, id + ' · Inhalt bereits vor dem neuen Start gespeichert');
+  assert.equal(second.beforePlay.content, CONTENT, id + ' · Inhalt bereits vor dem neuen Start gespeichert');
   assert.deepEqual(second.beforePlay.placement, expectedPlacement);
   const secondCauses = await causesOf(second.beforePlay.revision, second.head.rev);
   assert.ok(Array.isArray(secondCauses) && secondCauses.every((c) => LATER.includes(c)), id + ' · der neue Spielstart erzeugt keine Inhaltsrevision ' + JSON.stringify(secondCauses));
