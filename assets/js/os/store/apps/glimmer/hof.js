@@ -26,10 +26,16 @@
 //       Trog. stalls = freie Plätze an allen Trögen (freeStalls), 0: alle sind voll.
 //       verb und what sind die Worte für den Hinweis am Fadenkreuz („Gießen“, „Säen · Möhrensaat“).
 //       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
+//   handUse({ …, pet, tick }) → Use oder null                 useOf samt Glimmerwesen, Dünger und Glimmerpflanzen (sim/farm.js · farmUseOf)
+//       Use trägt dort wahlfrei note: zweite Zeile unter dem Hinweis.
+//   goalFirst({ goal, target, animal, pet, waterCell }) → Boolean     Geht der Leuchtpunkt im Blick (sim/story.js · storyTargetAt) allem
+//       vor, was hier steht (G1)? Nein, wenn ein Ding mit eigener Bedienung (hasOwnUse) direkt im Blick ist und außerhalb des Kastens
+//       der Marke steht: Wer auf die Kiste schaut, will die Kiste. Im Kasten bleibt es nachrangig (das Fass am Schleusenrad).
 //   clearOf(target, records) → { kind: 'farm.clear', payload, verb } oder null     „Abbauen“ auf leerem Ackerboden
 //   canLevel(inventory, records, actorId) → { water, power } der besten Kanne oder null (Balken in der Leiste)
 //   hintOf(use) → String                                     Text für hud.setHint
 //   propsOf({ records, today, weather }) → [prop…]                    Felder, Pflanzen und laufende Aufträge für renderer.draw (11.9)
+//   troughProps({ records, troughs }) → [{ kind: 'feed', pos, level: 1…3 }…]     Stroh in den Trögen (H18)
 //   animalProps({ records, tick }) → [prop…]                 Tiere an ihrem Ort zur Uhr tick (ändert sich je Bild)
 //   shadowsAtNight(records, minute) → Boolean                Nacht 21:00–6:00, Bruchlandung erledigt, „Friedlich“ aus
 //   shadowPropsOf({ records, world, hof }) → [{ kind: 'shadow', pos }…]   bis zu SHADOW_MAX Schatten über freien Hofbeeten
@@ -39,12 +45,12 @@
 //   dateOf({ day, seed }) → { day, season, dayOfSeason, year, weather }            für hud.setDate und die Darstellung
 //   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1 · SHADOW_MAX = 3 · SHADOW_GAP = 3
 
-import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, stageOf, animalPose, freeStalls, weatherOf, wetsFields } from './content/farm.js';
+import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, FEED, FERTILIZER, TROUGH_MAX, stageOf, animalPose, freeStalls, weatherOf, wetsFields } from './content/farm.js';
 import { itemDef } from './content/items.js';
 import { CHEST_BLOCK, isClock } from './content/blocks.js';
-import { stationOf, toolOf } from './content/recipes.js';
-import { calendarOf } from './sim/clock.js';
-import { lightSeedNear } from './sim/farm.js';
+import { stationOf, toolOf, TOOLS } from './content/recipes.js';
+import { calendarOf, SLEEP_FROM } from './sim/clock.js';
+import { farmUseOf, lightSeedNear } from './sim/farm.js';
 
 export const ANIMAL_RADIUS = 0.7;
 export const ANIMAL_LIFT = 0.45;
@@ -108,7 +114,18 @@ export function useOf(view = {}) {
   return { none: true, hint: view.stalls === 0 ? 'Alle Tröge sind voll. Stell noch einen auf.' : 'Zum Futtertrog bringen' };
 }
 
-function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun' }) {
+/** Füttern mit Füllstand (H18): wie viel im Trog liegt und wie lange es seinen Tieren reicht. Ist er voll oder die Tasche leer, tut die Taste nichts. */
+function feedUse(pos, records, inventory) {
+  const feed = records.trough?.[key(pos)]?.feed ?? 0, level = `Futter ${feed} von ${TROUGH_MAX}`;
+  if (feed >= TROUGH_MAX) return { none: true, hint: level };
+  if (inventory && !inventory.items?.[FEED]) return { none: true, hint: `${level} · du hast keins dabei` };
+  const eats = Object.values(records.animal || {}).reduce((sum, a) => sum + (Array.isArray(a?.home) && key(a.home) === key(pos) ? ANIMAL_BY_ID.get(a.kind)?.eats ?? 0 : 0), 0);
+  const days = eats ? Math.floor(feed / eats) : 0;
+  const lasts = !eats || !feed ? '' : days > 1 ? ` · reicht ${days} Tage` : days ? ' · reicht bis morgen' : ' · reicht nicht für alle';
+  return { kind: 'animal.feed', payload: { pos }, verb: 'Füttern', what: level + lasts };
+}
+
+function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun', minute = null, ahead = '', tip = false }) {
   // 1 · Tier im Blick
   if (animal) {
     const def = ANIMAL_BY_ID.get(animal.kind);
@@ -124,12 +141,15 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
     const pos = [...target.hit];
     const id = target.blockId;
     if (id === 'block.water' && canTakesWater(inventory, records, actorId)) return { kind: 'can.fill', payload: { pos }, verb: 'Kanne füllen' };
-    if (id === 'block.bed') return { kind: 'rest.start', payload: { pos }, verb: 'Schlafen' };
+    if (id === 'block.bed') {
+      const early = minute !== null && minute < SLEEP_FROM;
+      return { kind: 'rest.start', payload: { pos }, verb: early ? 'Bis morgen ausruhen' : 'Schlafen', ...(early && ahead ? { what: ahead } : {}) };
+    }
     if (id === CHEST_BLOCK) return { panel: 'chest', pos, verb: 'Truhe öffnen' };
     if (id === 'block.crate') return { panel: 'crate', pos, verb: 'Kiste öffnen' };
     if (isClock(id)) return { panel: 'clock', pos, verb: 'Uhr ablesen' };          // 7B: Zeit, Tag und Jahreszeit (play.js · readClock)
     // 7G: mit einem Gericht in der Hand am Tisch essen (die Regel nennt den Tisch, gemeinsames Essen gibt beiden mehr)
-    if (id === 'block.table' && heldDef?.kind === 'food') return { kind: 'food.eat', payload: { itemId: held, pos }, verb: 'Essen', what: heldDef.name };
+    if (id === 'block.table' && heldDef?.kind === 'food') return { kind: 'food.eat', payload: { itemId: held, pos }, verb: 'Essen', what: heldDef.name + (tip ? ' · zu zweit gibt es mehr' : '') };
     const station = stationOf(id);
     if (station) return { panel: 'craft', pos, station, verb: 'Herstellen', what: station.name };
     if (id === 'block.trough') {
@@ -138,7 +158,7 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
         if (!free) return { none: true, hint: 'Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.' };
         return { kind: 'animal.place', payload: { pos, itemId: held }, verb: 'Einsetzen', what: `${heldDef.name} · noch ${free === 1 ? '1 Platz' : `${free} Plätze`} frei` };
       }
-      return { kind: 'animal.feed', payload: { pos }, verb: 'Füttern' };
+      return feedUse(pos, records, inventory);
     }
     if (id === 'block.hive') return { kind: 'hive.collect', payload: { pos }, verb: 'Honig ernten' };
     if (SEED_SOURCES[id]) return { kind: 'seed.take', payload: { pos }, verb: 'Saat nehmen' };
@@ -163,10 +183,52 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
   return null;
 }
 
+/** Kiste, Truhe, Bett, Herstellplatz, Trog, Bienenstock, Uhr und Saatquelle. Boden und Beet gehören nicht dazu. */
+const hasOwnUse = (id) => ['block.bed', 'block.crate', 'block.trough', 'block.hive', CHEST_BLOCK].includes(id) || isClock(id) || !!stationOf(id) || !!SEED_SOURCES[id];
+/** Leuchtpunkt oder das Ding im Blick? Siehe Kopfkommentar. */
+export function goalFirst({ goal, target = null, animal = null, pet = null, waterCell = null }) {
+  if (!goal) return false;
+  // derselbe Kasten wie in sim/story.js · markDistance: ein Block nach jeder Seite, zwei hoch, dazu der Boden darunter
+  const inBox = !!target && goal.pos.every((v, i) => (i === 1 ? target.hit[1] >= v - 1 && target.hit[1] < v + 2 : Math.abs(target.hit[i] - v) <= 1));
+  if (goal.none) return inBox;          // schon bereit: Nur an der Marke selbst löst die Taste nichts Fremdes aus
+  return inBox || !target || !hasOwnUse(target.blockId) || !!(animal || pet || waterCell);
+}
+
 export function clearOf(target, records = {}) {
   if (!target || target.blockId !== 'block.soil') return null;
   if (records.field?.[key(target.hit)]?.crop) return null;
   return { kind: 'farm.clear', payload: { pos: [...target.hit] }, verb: 'Einebnen' };
+}
+
+const BED_WORK = new Set(['farm.till', 'farm.sow', 'farm.water', 'farm.harvest', 'farm.fertilize', 'animal.feed']);
+const toolKind = (id) => TOOLS.find((t) => t.id === id)?.kind ?? null;
+/** Hält die Figur etwas fürs Beet oder den Trog in der Hand? */
+const tends = (id) => id === FERTILIZER || id === FEED || !!cropOfSeed(id) || ['can', 'hoe'].includes(toolKind(id));
+/**
+ * Was „Benutzen“ am Hof tut, Glimmerwesen eingeschlossen: erst farmUseOf (sim/farm.js), dann useOf. view wie für useOf, dazu
+ * pet = Wesen im Blick (petAt) und tick = Uhr. Mit Saat, Kanne, Hacke, Dünger oder Futter in der Hand geht das Beet dem Tier davor
+ * vor (H20), außer es hat etwas zu geben.
+ */
+export function handUse(view) {
+  const { pet, animal, held, records = {}, actorId } = view;
+  const waits = animal?.ready || (pet && pet.owner === actorId && records.pet?.[actorId]?.gift);
+  if ((pet || animal) && !waits) {
+    const work = tends(held) ? usePlain({ ...view, pet: null, animal: null }) : null;
+    // Gras ist noch kein Beet: Nur wer die Hacke hält, hackt es durch ein Tier hindurch
+    if (BED_WORK.has(work?.kind) && (work.kind !== 'farm.till' || toolKind(held) === 'hoe')) return work;
+  }
+  return usePlain(view);
+}
+function usePlain(view) {
+  const farm = farmUseOf(view);
+  if (!farm) return useOf(view);
+  if (farm.kind !== 'farm.harvest' && !farm.hint) return farm;
+  const use = useOf(view);
+  // Was farmUseOf zur reifen Glimmerpflanze sagt, gilt nur, wenn sonst geerntet würde: Tier und Wasser davor gehen wie überall vor
+  const plant = view.pet ? farmUseOf({ ...view, pet: null }) : farm;
+  if (plant) return use?.kind === 'farm.harvest' ? plant : use;
+  // Der Satz zum wilden Wesen im Blick sperrt nichts: Er kommt nur, wenn die Taste sonst nichts täte (H16)
+  return use && !use.none ? use : farm;
 }
 
 export const hintOf = (use) => (use?.hint ? use.hint : use && use.verb ? (use.what ? `${use.verb} · ${use.what}` : use.verb) : '');
@@ -187,6 +249,12 @@ export function propsOf({ records = {}, today = 0, weather = 'sun' } = {}) {
     if (Array.isArray(s?.pos)) props.push({ kind: 'job', pos: s.pos, ready: s.ready <= today });
   }
   return props;
+}
+
+/** Futter in den stehenden Trögen (sim/farm.js · troughsOf): Lage 1 bis 7 Stück, 2 bis 14, 3 darüber. Leere Tröge zeigen nur Holz. */
+export function troughProps({ records = {}, troughs = [] } = {}) {
+  return troughs.map((pos) => ({ pos, feed: records.trough?.[key(pos)]?.feed ?? 0 })).filter((t) => t.feed > 0)
+    .map(({ pos, feed }) => ({ kind: 'feed', pos, level: feed > 14 ? 3 : feed > 7 ? 2 : 1 }));
 }
 
 export const SHADOW_MAX = 3;

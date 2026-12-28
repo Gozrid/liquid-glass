@@ -182,12 +182,15 @@ test('7F · KIND_SOUND: jede Art aus farmExtraRules, drei Klänge hinter denen a
   assert.ok(S.AMBIGUOUS.some((g) => g.includes('pet.adopt') && g.includes('pet.collect')));
 });
 
-test('7F · play.js: farmExtraRules, Sammlung pet, farmUseOf vor useOf, Saat nach sowSeasons', () => {
+test('7F · play.js: farmExtraRules, Sammlung pet, farmUseOf vor useOf, Saat nach sowSeasons', async () => {
+  const { handUse } = await import(mod('glimmer/hof.js'));
   assert.match(PLAY, /\.\.\.reviveRules, \.\.\.farmExtraRules[, ]/);
   assert.match(PLAY, /\.\.\.COMBAT_RECORDS, 'pet'\]/);
   const use = PLAY.slice(PLAY.indexOf('function useNow()'), PLAY.indexOf('function atFestival()'));
-  assert.ok(use.indexOf('travelUse') < use.indexOf('wildUse') && use.indexOf('wildUse') < use.indexOf('farmUseOf') && use.indexOf('farmUseOf') < use.indexOf('useOf({'),
-    'Reihenfolge Ballon, Wildnis, Glimmerwesen und Dünger, Hof');
+  assert.ok(use.indexOf('travelUse') < use.indexOf('wildUse') && use.indexOf('wildUse') < use.indexOf('handUse({'), 'Reihenfolge Ballon, Wildnis, Hof');
+  // Glimmerwesen und Dünger vor dem übrigen Hof: hof.js · handUse (H16)
+  const wild = { target: { hit: [1, 2, 3], blockId: 'block.grass' }, pet: { owner: 'b' }, actorId: 'a', tick: 0, today: 1, records: { pet: { b: { kind: 'pet.fox' } } } };
+  assert.equal(handUse(wild).kind, 'pet.pet');
   assert.match(PLAY, /sowSeasons\(cropOfSeed\(id\)\)\.includes\(season\)/);
 });
 

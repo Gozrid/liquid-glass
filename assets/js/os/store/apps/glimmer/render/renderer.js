@@ -21,7 +21,7 @@
 //     lights  [{ pos: [x,y,z], radius, strength 0…1 }] – höchstens MAX_LIGHTS Punktlichter, die nächsten zur Kamera zuerst.
 //             Wände verdecken sie nicht. Sie beleuchten Blöcke und Figuren.
 //   draw({ …, props, weather, season, skyOpen })   Hof (technik.md 11.9); fehlen alle vier, zeichnet draw wie in Phase 1
-//     props   [{ kind: 'field', pos, wet } | { kind: 'crop', pos, id, stage 0…3, dead } | { kind: 'animal', id, pos, yaw, mood,
+//     props   [{ kind: 'field', pos, wet } | { kind: 'feed', pos, level 1…3 } | { kind: 'crop', pos, id, stage 0…3, dead } | { kind: 'animal', id, pos, yaw, mood,
 //             ready, key? } | { kind: 'job', pos, ready }] – Teile aus actors.js (propParts), instanziert gezeichnet; Pflanzen
 //             bleiben auf der GPU, solange sich Zelle, Art, Stufe, tot und Licht nicht ändern. key (wahlfrei) ordnet ein Tier
 //             über Bilder hinweg zu (Laufen aus der Ortsänderung), sonst das nächste Tier derselben Art.

@@ -35,7 +35,7 @@
 //   animal.place { pos, itemId } invalid (kein Tier) · checkTarget · nothing_there (kein block.trough) · no_material
 //                                · no_room (TROUGH_ANIMALS Tiere mit home pos) → animal['a' + (rev + 1)], inventory
 //   animal.feed { pos }          invalid · checkTarget · nothing_there · no_material (kein Futter) · full (Trog voll)
-//                                → trough.feed + min(vorhanden, Platz), inventory
+//                                → trough.feed + min(vorhanden, Platz, FEED_STEP), inventory
 //   animal.pet { id }            invalid · nothing_there · out_of_reach (Auge bis animalPose(…).pos > reach) · not_needed
 //                                → mood + 1 (höchstens MOOD_MAX), petted = heute
 //   animal.collect { id }        invalid · nothing_there · out_of_reach · not_ready → Produkt (Laune 5: zwei), ready weg, since 0
@@ -65,6 +65,12 @@
 // Hilfen für die Integration (rein): isNight(tick) · petProps({ records, actors, tick }) · wildPetProps({ records, tick })
 //   · petAt({ eye, dir, limit, pets }) · farmUseOf({ target, pet, held, records, actorId, tick }) (Kopfkommentare unten).
 //
+// Ankündigungen (Korrekturen H19, technik.md 11.8, rein, stehen am Ende der Datei)
+//   dayNotes(day, records, { actorId, berries }) → [Satz…]     höchstens NOTES_MAX Einträge für die Morgenkarte. berries: Dieses Gerät
+//                                              hat noch nicht erfahren, dass reife Glimmerpflanzen Besuch anlocken (H16)
+//   seeksPet(records, actorId) → Boolean       Finale vorbei, die Figur hat noch kein eigenes Glimmerwesen
+//   eveningNote({ day, minute }, records) → { id, text } oder null     was am Abend und in der Nacht gerade zu sagen ist
+//
 // farmSystem = { id: 'farm', run(ctx) → { records } oder null }   (11.2, 11.3)
 //   heute = calendar.main.day. Fehlt farmday.main: nur farmday = heute (ohne calendar: dayOf). Sonst bei farmday < heute genau
 //   ein Tag d = farmday + 1 in einer Revision, Vortag d − 1. Reihenfolge der Datensätze: field, animal, trough, hive (je nach
@@ -73,15 +79,16 @@
 
 import { AIR, isCell, checkTarget, hasFields } from './actions.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
-import { spend, dayOf, calendarOf, timeOf, dayLengthOf } from './clock.js';
+import { spend, dayOf, calendarOf, timeOf, dayLengthOf, SEASON_DAYS } from './clock.js';
 import { eyeOf } from './movement.js';
 import { lightersOf } from '../content/thread.js';
 import { toolOf, effort, buffOf } from '../content/recipes.js';
 import { itemDef } from '../content/items.js';
+import { SEASON_TEXT } from '../content/blocks.js';
 import {
   cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
-  FEED, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVE_RADIUS, MOOD_MAX, MOOD_START,
-  sowSeasons, finaleDone, FERTILIZER, GLIMMER_FRUIT, petById, petOfCrop, petPose, wildPose, petGift, PET_MOOD_START, PET_MOOD_MIN,
+  FEED, FEED_STEP, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVE_RADIUS, MOOD_MAX, MOOD_START,
+  sowSeasons, finaleDone, FERTILIZER, GLIMMER_FRUIT, PETS_AT_NIGHT, petById, petOfCrop, petPose, wildPose, petGift, PET_MOOD_START, PET_MOOD_MIN,
 } from '../content/farm.js';
 
 const GRASS = 'block.grass', DIRT = 'block.dirt', SOIL = 'block.soil', SOWN = 'block.soil_sown';
@@ -280,7 +287,7 @@ export const farmRules = Object.freeze({
     };
   },
 
-  /** Futter in den Trog: so viel, wie passt und vorhanden ist. */
+  /** Futter in den Trog: höchstens FEED_STEP, so viel, wie passt und vorhanden ist. */
   'animal.feed'(ctx, { actorId, payload }) {
     if (!validPos(payload)) return INVALID;
     const pos = payload.pos;
@@ -291,7 +298,7 @@ export const farmRules = Object.freeze({
     const have = countOf(inv, FEED);
     if (!have) return { reject: 'no_material' };
     const feed = recordsOf(ctx, 'trough')[cellKey(pos)]?.feed ?? 0;
-    const n = Math.min(have, TROUGH_MAX - feed);
+    const n = Math.min(have, TROUGH_MAX - feed, FEED_STEP);
     if (n <= 0) return { reject: 'full' };
     return {
       records: [rec('trough', cellKey(pos), { pos: [...pos], feed: feed + n }), inventoryRecord(actorId, take(inv, FEED, n))],
@@ -513,15 +520,23 @@ export function petAt({ eye, dir, limit, pets = [] } = {}) {
 
 const nameOf = (id) => itemDef(id)?.name ?? '';
 
+const TAKE_FRUIT = 'Nimm eine Glimmerbeere in die Hand.';
+/** Sucht die Figur noch ihr Glimmerwesen? Erst nach dem Finale, höchstens eines je Figur. */
+export const seeksPet = (records, actorId) => !!actorId && finaleDone(records) && !records.pet?.[actorId];
+
 /**
  * Was „Benutzen“ an Glimmerwesen und mit Dünger tut, bevor hof.js · useOf greift. → Use ({ kind, payload, verb, what? }),
  * { none: true } (heute schon gestreichelt) oder null (useOf entscheidet). pet = Ergebnis von petAt, held = Kennung in der Hand,
  * tick = Uhr. Reihenfolge: eigenes Wesen (Mitbringsel, Streicheln), fremdes Wesen (Streicheln), wildes Wesen (Glimmerbeere
  * anbieten), Feld mit Dünger in der Hand (Düngen), Feld mit reifer Glimmerpflanze und Glimmerbeere in der Hand (Anbieten).
+ * Wer nach dem Finale noch kein Wesen hat, erfährt hier davon (H16): Mit der Beere in der Hand bleibt die Pflanze am Tag stehen
+ * ({ none, hint }), sonst trägt das Ernten eine zweite Zeile note. Ob vor der Pflanze oder hinter dem
+ * wilden Wesen etwas anderes dran ist, weiß hof.js · handUse.
  */
 export function farmUseOf({ target = null, pet = null, held = null, records = {}, actorId = null, tick = 0 } = {}) {
   const day = timeOf(Number.isFinite(tick) && tick >= 0 ? tick : 0, dayLengthOf(records)).day;
-  const adopt = (pos, kind) => (finaleDone(records) && isNight(tick, dayLengthOf(records)) && !records.pet?.[actorId] && held === GLIMMER_FRUIT && kind
+  const seeking = seeksPet(records, actorId);
+  const adopt = (pos, kind) => (seeking && isNight(tick, dayLengthOf(records)) && held === GLIMMER_FRUIT && kind
     ? { kind: 'pet.adopt', payload: { pos: [...pos] }, verb: 'Anbieten', what: `${nameOf(GLIMMER_FRUIT)} für ${kind.name}` } : null);
   if (pet && !pet.wild) {
     const own = records.pet?.[pet.owner];
@@ -539,10 +554,15 @@ export function farmUseOf({ target = null, pet = null, held = null, records = {}
     if (held === FERTILIZER && fertilizable(field?.crop)) {
       return { kind: 'farm.fertilize', payload: { pos: [...target.hit] }, verb: 'Düngen', what: cropById(field.crop.id).name };
     }
-    const use = adopt(target.hit, wildKindAt(field, SOWN));
+    const kind = wildKindAt(field, SOWN), use = adopt(target.hit, kind);
     if (use) return use;
+    if (kind && seeking) {
+      const night = isNight(tick, dayLengthOf(records));
+      if (!night && held === GLIMMER_FRUIT) return { none: true, hint: PETS_AT_NIGHT };
+      return { kind: 'farm.harvest', payload: { pos: [...target.hit] }, verb: 'Ernten', what: nameOf(cropById(field.crop.id).produce), note: night ? TAKE_FRUIT : 'ab 21 Uhr kommt Besuch' };
+    }
   }
-  return null;
+  return pet?.wild && seeking && isNight(tick, dayLengthOf(records)) ? { none: true, hint: TAKE_FRUIT } : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -723,3 +743,64 @@ export const farmSystem = Object.freeze({
     return { records: [...settleDay(ctx, d), rec('farmday', 'main', { day: d })] };
   },
 });
+
+// ---------------------------------------------------------------------------
+// Ankündigungen für Morgenkarte und Abend (Korrekturen H19)
+// ---------------------------------------------------------------------------
+export const NOTES_MAX = 3;
+const TURN_DAYS = 3;                // so viele Tage vorher kündigt sich die Jahreszeit an
+const EVENING = 18 * 60, MIDNIGHT = 24 * 60, LAST_CALL = 25 * 60 + 30;
+
+/** Lebende Pflanzen, die beim nächsten Wechsel der Jahreszeit verdorren (settleDay). Bäume überstehen ihn. */
+function doomedBy(season, records) {
+  return Object.values(records.field ?? {}).filter((f) => {
+    const def = cropById(f?.crop?.id);
+    return def && !def.tree && !f.crop.dead && !def.seasons.includes(season);
+  });
+}
+/** Tage bis zum nächsten Wechsel und die Jahreszeit danach. */
+function turnOf(day) {
+  const left = SEASON_DAYS - calendarOf(day).dayOfSeason + 1;
+  return { left, season: seasonOf(day + left) };
+}
+function seasonNote(day, records) {
+  const { left, season } = turnOf(day);
+  if (left > TURN_DAYS) return '';
+  const name = SEASON_TEXT[season];
+  if (left === 3) return `In drei Tagen beginnt der ${name}.`;
+  const n = doomedBy(season, records).length;
+  if (left === 2) return `Übermorgen beginnt der ${name}.${n ? ` ${n === 1 ? 'Eine eurer Pflanzen verträgt' : `${n} eurer Pflanzen vertragen`} ihn nicht.` : ''}`;
+  return `Morgen beginnt der ${name}.${n ? ` Erntet heute, was reif ist: ${n === 1 ? 'Eine Pflanze verdorrt' : `${n} Pflanzen verdorren`} über Nacht.` : ''}`;
+}
+
+const THE_ANIMAL = { 'animal.chicken': 'Das Huhn', 'animal.goat': 'Die Ziege', 'animal.cow': 'Die Kuh', 'animal.sheep': 'Das Schaf' };
+/** Tiere, die am Morgen des Tags nichts zu fressen fanden (H18). Gilt erst, wenn der Hof diesen Tag abgerechnet hat. */
+function hungerNote(day, records) {
+  if (records.farmday?.main?.day !== day) return '';
+  const hungry = Object.values(records.animal ?? {}).filter((a) => animalById(a?.kind) && a.born < day && a.fed !== day);
+  return !hungry.length ? '' : hungry.length > 1 ? `${hungry.length} Tiere fanden nichts im Trog.` : `${THE_ANIMAL[hungry[0].kind] ?? 'Ein Tier'} fand nichts im Trog.`;
+}
+/** Reife Glimmerpflanzen, solange die Figur noch ihr Wesen sucht (H16). Alle drei Arten locken eines an. */
+export function berryNote(records, actorId) {
+  const ripe = seeksPet(records, actorId) ? Object.values(records.field ?? {}).filter((f) => wildKindAt(f, SOWN)) : [];
+  if (!ripe.length) return '';
+  const what = ripe.some((f) => cropById(f.crop.id).produce === GLIMMER_FRUIT) ? 'Glimmerbeeren' : 'Glimmerpflanzen';
+  return `Eure ${what} sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.`;
+}
+
+/** Sätze für die Morgenkarte des Tags. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
+export function dayNotes(day, records = {}, { actorId = null, berries = false } = {}) {
+  const fest = [], dorf = [], hof = [], fund = [];
+  hof.push(hungerNote(day, records));
+  if (berries) hof.push(berryNote(records, actorId));
+  return [...fest, seasonNote(day, records), ...dorf, ...hof, ...fund].filter(Boolean).slice(0, NOTES_MAX);
+}
+
+/** Meldung, die jetzt fällig ist. Sie bleibt es bis zur nächsten, die Partie zeigt jede je Tag und Gerät einmal. */
+export function eveningNote({ day, minute }, records = {}) {
+  if (minute >= LAST_CALL) return { id: 'gleich', text: 'Gleich fallen euch die Augen zu.' };
+  if (minute >= MIDNIGHT) return { id: 'muede', text: 'Ihr werdet müde. Um zwei Uhr schlaft ihr ein, und morgen fehlt euch Kraft.' };
+  const { left, season } = turnOf(day);
+  if (minute < EVENING || left > 1 || !doomedBy(season, records).some((f) => f.crop.ripe)) return null;
+  return { id: 'ernte', text: 'Auf dem Beet ist noch etwas reif. Morgen ist es zu spät.' };
+}

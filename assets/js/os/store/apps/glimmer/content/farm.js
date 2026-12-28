@@ -18,7 +18,7 @@
 //   ANIMALS[i] = { id: 'animal.<art>', name, item: 'item.animal.<art>', product, every: Tage, eats: Futter je Tag, roam: Radius }
 //   animalById(id) · animalOfItem(itemId) → Tier oder null
 //   FEED = 'item.feed' · HONEY = 'item.honey'
-//   TROUGH_MAX = 20 · TROUGH_ANIMALS = 4 · HIVE_EVERY = 4 · HIVE_FLOWERS = 3 · HIVE_RADIUS = 5 · MOOD_MAX = 5 · MOOD_START = 3
+//   TROUGH_MAX = 20 · FEED_STEP = 5 · TROUGH_ANIMALS = 4 · HIVE_EVERY = 4 · HIVE_FLOWERS = 3 · HIVE_RADIUS = 5 · MOOD_MAX = 5 · MOOD_START = 3
 //   freeStalls(records, troughs) → freie Plätze an diesen Trögen zusammen: TROUGH_ANIMALS je Trog minus die Tiere mit diesem home.
 //     troughs = [[x,y,z]…], etwa aus sim/farm.js · troughsOf
 //   animalPose(animal, tick) → { pos: [x,y,z], yaw }
@@ -178,6 +178,7 @@ export const SEED_SOURCES = freeze({
 export const FEED = 'item.feed';
 export const HONEY = 'item.honey';
 export const TROUGH_MAX = 20;
+export const FEED_STEP = 5;         // so viel legt einmal „Füttern“ höchstens in den Trog (H18)
 export const TROUGH_ANIMALS = 4;
 export const HIVE_EVERY = 4;
 export const HIVE_FLOWERS = 3;
@@ -229,6 +230,8 @@ export const FARM_ITEMS = freeze([
 // ---------------------------------------------------------------------------
 export const FERTILIZER = 'item.fertilizer';
 export const GLIMMER_FRUIT = 'item.crop.glimmerberry';
+/** Dieselbe Antwort, ob die Regel pet.adopt am Tag ablehnt (ui/hud.js) oder der Hinweis es schon vorher sagt (sim/farm.js · farmUseOf). */
+export const PETS_AT_NIGHT = 'Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.';
 
 /** Das Finale ist beendet, sobald story.finale.done den Abspann enthält (technik.md 15.2). */
 export const finaleDone = (records) => Array.isArray(records?.story?.finale?.done) && records.story.finale.done.includes('abspann');

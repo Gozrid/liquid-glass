@@ -13,6 +13,8 @@
 // villageFestival(tick, records?, dayLength?) → Fest oder null   mit records nach dem Finale die Fassung des Folgejahrs:
 //                                                       { ...Fest, name, description, after: { marker, gift, visited } }
 //                                                       dayLength fehlt: Tageslänge aus records, sonst 14
+// festivalAhead(tick, records?, dayLength?) → Name oder null  Fest, das heute noch kommt oder läuft und das ihr dieses Jahr noch
+//                                                       nicht mitgefeiert habt (Hinweis am Bett, H17)
 // finaleDone(records) → boolean                          story.finale.done enthält 'abspann'
 // villageSideStory(state, personId) → SideView oder null  vor dem Finale und für Unbekannte null
 //   SideView = { id, personId, title, stage: 'locked' | 'active' | 'completed', requiredReputation, reward, count,
@@ -37,7 +39,7 @@ import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_E
 import folgejahr from '../content/chapters/folgejahr.js';
 import { solidAt } from '../world/collision.js';
 import { checkTarget, hasFields } from './building.js';
-import { calendarOf, clockFor, DAY_START, dayLengthOf, DEFAULT_DAY_LENGTH, timeOf } from './clock.js';
+import { calendarOf, clockFor, DAY_START, dayLengthOf, DEFAULT_DAY_LENGTH, tickAt, timeOf } from './clock.js';
 import { give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js';
 
 const PLACE_ID = 'lindhain';
@@ -72,6 +74,13 @@ export function villageFestival(tick, records, dayLength = dayLengthOf(records))
     ...event, name: after.name, description: after.description,
     after: { marker: after.marker, gift: { ...after.gift }, visited: festVisited(records, after) },
   };
+}
+
+export function festivalAhead(tick, records, dayLength = dayLengthOf(records)) {
+  if (!Number.isSafeInteger(tick) || tick < 0) return null;
+  const { day, minute } = timeOf(tick, dayLength);
+  const event = minute < FEST_TO ? villageFestival(tickAt(day, FEST_FROM / 60, 0, dayLength), records, dayLength) : null;
+  return event && records?.villageFestival?.[event.id]?.year !== calendarOf(day).year ? event.name : null;
 }
 
 function walkable(world, [x, y, z]) {

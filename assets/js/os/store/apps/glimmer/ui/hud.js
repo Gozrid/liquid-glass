@@ -45,19 +45,20 @@
 //   setCoins(n)                 gemeinsames Geld bei der Uhr · [data-glim-coins] data-value
 //   setDate({ season, dayOfSeason, year, weather })   „3. Frühling, Jahr 1“ und Wetter mit Zeichen und Namen neben der Uhr
 //                               · [data-glim-date] data-season, data-day, data-year, data-weather. Die Uhr zeigt dann kein „Tag n“.
-//   setHint({ text, control: 'use' | 'break' | 'place' })   kurzer Satz am Fadenkreuz: was die Taste jetzt tut, am Computer mit
+//   setHint({ text, control: 'use' | 'break' | 'place', note? })   kurzer Satz am Fadenkreuz: was die Taste jetzt tut, am Computer mit
 //                               Taste („Q Gießen“), bei Touch mit dem Namen der Fläche („Benutzen · Gießen“). Ersetzt die Zielanzeige,
 //                               solange er gesetzt ist · [data-glim-hint] data-control, data-text
-//   showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note? })   Morgenkarte: Tag und Datum, Wetter, was
+//   showSummary({ day, date, weather, earned, sold: [{ itemId, n }…], energy, note?, notes? })   Morgenkarte: Tag und Datum, Wetter, was
 //                               verkauft wurde und der Erlös, Energie (Zahl oder { value, max }) mit Hinweis. note: Kennung aus
 //                               SUMMARY_NOTES ('late' · 'awake' · 'exhausted') oder eigener Satz. Schließt sich nach SUMMARY_TIME ms
 //                               selbst oder auf Klick, Tipp oder neu gedrückte Taste (die Taste wird verbraucht, eine gehaltene zählt nicht). In den ersten
 //                               SUMMARY_GUARD ms schließt nur der Knopf. Danach liegt der Fokus auf der Spielfläche · [data-glim-ui][data-view="summary"]
+//                               notes: Sätze unter der Abrechnung (sim/farm.js · dayNotes), je Zeichen bleibt die Karte NOTE_TIME ms länger.
 //                               [data-glim-summary] data-day, data-earned, data-energy, data-weather, data-note. → close()
 //   showChapter(karte, { onWear(pieceId) })   Karte am Ende eines Kapitels (G7), karte aus chapterCard (ui/chapter-card.js). Im Stil der Morgenkarte, schließt
 //                               aber nie von selbst: Klick, Tipp oder eine neu gedrückte Taste. „Anziehen“ schließt sie und meldet das Andenken.
 //                               chapterOpen() → Kennung des Kapitels | null · closeChapter() · [data-glim-ui][data-view="chapter"] data-chapter
-//   setRest({ self, other })    self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
+//   setRest({ self, other, name, told })    told: „möchte bis morgen ausruhen“ steht gerade da (B25), die Zeile bei der Uhr wartet so lange. self: abgedunkelte Fläche „Gute Nacht“, zeigt, ob die andere schon liegt, mit „Aufstehen“ (onWake()).
 //                               Fängt keine Tasten und lässt Berührungen durch: Bewegung geht weiter an die Sitzung, die die Ruhe
 //                               beendet. Nur other: kleiner Hinweis bei der Uhr, dass die andere schon liegt.
 //                               · [data-glim-rest] data-self, data-other; Knopf [data-glim-ui] data-act="wake"
@@ -138,6 +139,7 @@ import { style } from '../../../../kit.js';
 import { controlPath } from './pixels.js';
 import { itemSvg, swatchStyle } from './item-icons.js';
 import { itemDef } from '../content/items.js';
+import { PETS_AT_NIGHT } from '../content/farm.js';
 import { SEASON_NAME, searchHit } from './item-info.js';
 import { BLOCKS, groupIds as blockGroups, groupOf as blockGroupOf, BLOCK_GROUPS } from '../content/blocks.js';
 import { KEYS, faceName } from './input.js';
@@ -174,7 +176,7 @@ export const REASONS = {
   not_tillable: 'Hier geht kein Beet – such freies Gras ohne etwas darauf.',
   not_soil: 'Säen geht nur auf Ackerboden – grab erst Gras um.',
   // Phase 2 (11.2), in der Reihenfolge der Simulation
-  too_early: 'Schlafen geht erst ab 18 Uhr.',
+  too_early: 'Ausruhen geht ab 12 Uhr.',
   no_energy: 'Dafür fehlt dir die Kraft – iss etwas oder schlaf dich aus.',
   no_tool: 'Dafür brauchst du erst das passende Werkzeug.',
   no_water: 'Kein Wasser da – füll die Kanne am Bach.',
@@ -192,7 +194,7 @@ export const REASONS = {
   chest_not_empty: 'Leert zuerst die Gemeinschaftstruhe.',
   chest_full: 'Dort passen keine weiteren Stück dieser Ware hinein.',
   cache_open: 'Diese Schatzkiste ist schon offen.',   // 16.1 · Wildnis (sim/wild.js)
-  not_now: 'Erst in der Nacht – ab 21 Uhr zeigen sich die Glimmerwesen.',   // 7A · 7F (pet.adopt)
+  not_now: PETS_AT_NIGHT,   // 7A · 7F (pet.adopt)
   partner_away: 'Die andere ist noch zu weit weg.',    // Korrekturen B1 (sim/story.js)
 };
 /** Eigene Sätze je Aktion (15.3): gleiche Kennung, andere Bedeutung als bei Bauvorschlägen oder der Hofprobe. */
@@ -369,6 +371,8 @@ export const noteText = (note) => (typeof note !== 'string' ? '' : SUMMARY_NOTES
 export const SUMMARY_TIME = 12000;
 /** So lange schließt nur der Knopf die Morgenkarte (ms): Ein gerade gedrücktes W wischt sie nicht weg. */
 export const SUMMARY_GUARD = 600;
+/** Je Zeichen der Sätze unter der Abrechnung bleibt sie länger stehen (ms). */
+const NOTE_TIME = 60;
 
 // ---------- Dinge im Inventar (rein) ----------
 /** Block der Tabelle (außer Luft) oder Gegenstand → { id, name, color, kind: 'block' | 'item', type, sell?, buy?, energy? } oder null.
@@ -891,6 +895,8 @@ style('glimmer-hud', `
 .glim-hud-clock b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .glim-hud-clock span { font-size: 12px; color: rgba(255, 255, 255, .78); }
 .glim-hud-clock i { background: #ffd36b; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 9px rgba(255, 211, 107, .85); }
+.glim-hud-clock[data-late="true"] { background: rgba(112, 26, 18, .86); box-shadow: 0 0 0 1.5px #ff8a7a; }
+.glim-hud-clock[data-late="true"] b { color: #ffd6cf; }
 .glim-hud-clock[data-night="true"] i { background: transparent; box-shadow: inset -4px -1px 0 0 #e2e8ff; transform: rotate(-20deg); }
 .glim-hud-compass { gap: 5px; padding: 5px 10px 5px 8px; }
 .glim-hud-compass b { min-width: 2ch; font-size: 13px; font-weight: 700; }
@@ -980,11 +986,14 @@ style('glimmer-hud', `
 .glim-hud-coin { flex: none; width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), inset 0 0 0 1.5px rgba(150, 100, 20, .7);
   background: radial-gradient(circle at 36% 30%, #fff4c8 0 16%, #f6cf72 17% 58%, #c8923a 59%); }
 .glim-hud-wait .glim-hud-ico { color: #f4ecc8; }
-.glim-hud-hint { position: absolute; left: 50%; top: calc(50% + 26px); transform: translateX(-50%); display: flex; align-items: center; gap: 7px;
-  max-width: min(86cqw, 380px); box-sizing: border-box; padding: 3px 12px 3px 4px; border-radius: 12px; background: rgba(10, 16, 26, .7);
+/* --hint-side, --hint-down, --hint-room: Am Tablet weicht er den Touch-Flächen aus (dodgeFaces) */
+.glim-hud-hint { position: absolute; left: 50%; top: calc(50% + 26px + var(--hint-down, 0px)); transform: translateX(calc(-50% - var(--hint-side, 0px))); display: flex; align-items: center; gap: 7px;
+  max-width: min(86cqw, 380px, var(--hint-room, 380px)); box-sizing: border-box; padding: 3px 12px 3px 4px; border-radius: 12px; background: rgba(10, 16, 26, .7);
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .24), 0 3px 12px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); font-size: 13px; }
 .glim-hud-hint[hidden] { display: none; }
 .glim-hud-hint b { font-weight: 650; overflow-wrap: anywhere; }
+.glim-hud-hint small { display: block; font-size: 12px; color: #ffe2a6; }
+.glim-hud-hint small[hidden] { display: none; }
 .glim-hud-hint kbd { flex: none; min-width: 22px; padding: 0 6px; border-radius: 6px; box-sizing: border-box; text-align: center; font: 700 12px/21px system-ui, sans-serif;
   color: #1b2a36; background: #f6f1e4; box-shadow: 0 1.5px 0 rgba(0, 0, 0, .55); text-shadow: none; white-space: nowrap; }
 .glim-hud-hint-ctl { flex: none; display: none; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 9px; font-size: 12px; font-weight: 650;
@@ -1017,9 +1026,10 @@ style('glimmer-hud', `
   .glim .glim-hud-teach button { width: 100%; }
   .glim-hud-info { max-width: calc(100cqw - 82px); }
   .glim-hud-info:has(> .glim-hud-invite:not([hidden])) > .glim-hud-step { display: none; }        /* die Meldung steht so lange an seiner Stelle */
-  /* links endet der Kasten mit dem Schritt, unter dem Fadenkreuz beginnen „Faden“ und „Vorschlag“: Der Hinweis steht darüber, Meldungen über ihm */
-  .glim-hud-hint { left: calc(50% - 18px); top: auto; bottom: calc(50% + 18px); transform: none; max-width: calc(50cqw + 4px); }
-  .glim-hud:has(> .glim-hud-hint:not([hidden])) { --hint: 34px; }
+  /* links endet der Kasten mit dem Schritt, unter dem Fadenkreuz beginnen „Faden“ und „Vorschlag“: Der Hinweis steht darüber, Meldungen über ihm.
+     Passt der Satz nicht neben die Taste, steht er darunter, statt mitten im Wort zu brechen */
+  .glim-hud-hint { left: calc(50% - 18px); top: auto; bottom: calc(50% + 18px); transform: none; max-width: calc(50cqw + 4px); flex-wrap: wrap; row-gap: 2px; }
+  .glim-hud:has(> .glim-hud-hint:not([hidden])) { --hint: var(--hint-height, 34px); }
   .glim-hud.is-resting .glim-hud-status { visibility: hidden; }        /* dort steht die Karte „Gute Nacht“ */
 }
 .glim-hud.is-resting .glim-hud-cross, .glim-hud.is-resting .glim-hud-aim, .glim-hud.is-resting .glim-hud-hint, .glim-hud.is-resting .glim-hud-step,
@@ -1216,6 +1226,14 @@ style('glimmer-hud-freeform', `
      Text und Kopfzeile bleiben für Vorlesehilfen da, sonst läsen sie den Schritt nach jedem Ablegen noch einmal vor */
   .glim-input:has(> .glim-touch) .glim-hud-form:not([hidden]) ~ .glim-hud-step :is(.glim-hud-step-text, .glim-hud-step-live.is-tight header) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .glim-hud-step[data-tight="2"] .glim-hud-step-way, .glim-hud-step[data-tight="3"] { display: none; }
+  /* Der Hinweis am Fadenkreuz wächst nach oben, auf die Zeile der Gabe zu. Reicht der Platz nicht, macht fitHint welchen: 1 nur der Ring statt
+     der Taste, 2 ohne den Text des Freien Formens, 3 ohne zweite Zeile und höchstens zwei Zeilen hoch. Vorgelesen wird immer alles */
+  .glim-hud[data-hint-tight~="1"] .glim-hud-hint { flex-wrap: nowrap; padding: 3px 8px 3px 4px; font-size: 12px; line-height: 1.25; }
+  .glim-hud[data-hint-tight~="1"] .glim-hud-hint-ctl { padding: 2px; }
+  .glim-hud[data-hint-tight~="1"] .glim-hud-hint-ctl span { display: none; }
+  .glim-hud[data-hint-tight~="2"] .glim-hud-form:not([data-mode=""]) > :is(.glim-hud-form-head + .glim-hud-form-text, .glim-hud-form-note) { display: none; }
+  .glim-hud[data-hint-tight~="3"] .glim-hud-hint small { display: none; }
+  .glim-hud[data-hint-tight~="3"] .glim-hud-hint b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }
 `);
 
@@ -1309,7 +1327,8 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   const hintKbd = h('kbd');
   const hintCtl = h('span.glim-hud-hint-ctl', h('i', { 'aria-hidden': 'true' }), h('span'));
   const hintText = h('b');
-  const hint = h('div.glim-hud-hint', { hidden: true, role: 'status', dataset: { glimHint: '', control: '', text: '' } }, hintKbd, hintCtl, hintText);
+  const hintNote = h('small');
+  const hint = h('div.glim-hud-hint', { hidden: true, role: 'status', dataset: { glimHint: '', control: '', text: '' } }, hintKbd, hintCtl, h('span', hintText, hintNote));
   const rest = h('div.glim-rest', { hidden: true, dataset: { glimRest: '', self: 'false', other: 'false' } });
   const fallen = h('div.glim-rest.glim-down', { hidden: true, dataset: { glimDown: '', self: 'true', left: '', wake: 'false' } });   // 7K
   let step = null;             // { el, live, view, timer, fresh }
@@ -1333,8 +1352,10 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   // Die Meldung steht unter dem Hinweis, wie hoch er auch gerade ist
   const teachSize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
     el.style.setProperty('--teach', teach.offsetHeight ? `${teach.offsetHeight + 8}px` : '0px');
+    if (hint.offsetHeight) el.style.setProperty('--hint-height', `${hint.offsetHeight}px`);     // am Handy steht sie auch über dem Hinweis am Fadenkreuz
   }) : null;
   teachSize?.observe(teach);
+  teachSize?.observe(hint);
   const pick = (e) => {
     const b = e.target.closest('.glim-hud-slot');
     if (!b || gone || typeof onSlot !== 'function') return;
@@ -1342,6 +1363,29 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     onSlot(Number(b.dataset.slot));
   };
   bar.addEventListener('click', pick);
+  /**
+   * Ab 600 px Breite: Läge der Hinweis unter dem Fadenkreuz auf einer Touch-Fläche (Tablet hochkant), rückt er nach links, bis er davor
+   * endet. Träfe er dort die Anzeigen, steht er unter ihnen, und auf Höhe der linken Flächen zwischen beiden Gruppen.
+   */
+  function dodgeFaces() {
+    const put = (side, down, room) => { for (const [k, px] of [['--hint-side', side], ['--hint-down', down], ['--hint-room', room]]) if (px) hint.style.setProperty(k, `${px}px`); else hint.style.removeProperty(k); };
+    put(0, 0, 0);
+    if (hint.hidden || el.clientWidth < 600) return;
+    const GAP = 6, faces = [...el.closest('.glim-input')?.querySelectorAll(':scope > .glim-touch .glim-touch-btn') ?? []].map((b) => b.getBoundingClientRect()).filter((b) => b.width);
+    const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top - 2;
+    const at = hint.getBoundingClientRect(), hit = faces.filter((b) => meets(at, b));
+    if (!hit.length) return;
+    const end = Math.min(...hit.map((b) => b.left)) - GAP, side = Math.ceil(at.right - end);
+    put(side, 0, 0);
+    const above = info.getBoundingClientRect(), moved = hint.getBoundingClientRect();
+    const down = meets(moved, above) ? Math.ceil(above.bottom + GAP - moved.top) : 0;
+    if (down) put(side, down, 0);
+    const now = hint.getBoundingClientRect(), left = faces.filter((b) => b.right < end && meets(now, b));
+    if (!left.length) return;
+    const room = Math.floor(end - Math.max(...left.map((b) => b.right)) - GAP);
+    put(0, down, room);
+    put(Math.ceil(hint.getBoundingClientRect().right - end), down, room);
+  }
   /** Platz der Meldung neben „Tagebuch“, wenn am Handy eine Gabe in der Hand ist (Regeln bei .glim-hud-form). */
   const said = {};
   function placeStatus() {
@@ -1365,7 +1409,16 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     const end = Math.min(...[...faces].map((b) => b.getBoundingClientRect()).filter((b) => b.width && b.left < right && b.right > left).map((b) => b.top));
     for (let n = 1; n <= 3 && box.getBoundingClientRect().bottom > end - 4; n++) tight(n);
   }
-  function layoutInfo() { placeStatus(); fitStep(); }
+  /** Am Handy mit einer Gabe in der Hand: Hinweis und Zeile der Gabe teilen sich den Platz über dem Fadenkreuz (Regeln bei .glim-hud-form). */
+  function fitHint() {
+    if (gone) return;
+    dodgeFaces();
+    if (el.dataset.hintTight) el.dataset.hintTight = '';
+    if (form.hidden || hint.hidden || el.clientWidth >= 600) return;
+    const meets = () => { const a = hint.getBoundingClientRect(), b = form.getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom + 2; };
+    for (const n of ['1', '1 2', '1 2 3']) { if (!meets()) return; el.dataset.hintTight = n; }
+  }
+  function layoutInfo() { placeStatus(); fitHint(); fitStep(); }
   const saySize = typeof ResizeObserver === 'function' ? new ResizeObserver(layoutInfo) : null;
   saySize?.observe(el);
   saySize?.observe(info);
@@ -1394,7 +1447,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     rest.dataset.self = String(self);
     rest.dataset.other = String(other);
     el.classList.toggle('is-resting', self);
-    wait.hidden = self || !other;
+    wait.hidden = self || !other || !!r.told;
     if (!self) { rest.hidden = true; rest.replaceChildren(); return; }
     const wake = h('button', { type: 'button', dataset: { glimUi: '', act: 'wake' }, tabIndex: -1 }, 'Aufstehen');
     wake.addEventListener('mousedown', (e) => e.preventDefault());        // kein Fokus: Tasten bleiben beim Spiel
@@ -1403,7 +1456,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     rest.replaceChildren(h('div.glim-rest-card', { role: 'status', 'aria-live': 'polite' },
       icon('moon'), h('h2', 'Gute Nacht'),
       h('div.glim-rest-who', who('Du', true), who('Die andere', other)),
-      h('p', other ? 'Ihr liegt beide – gleich wird es Morgen.' : 'Sobald die andere auch liegt, beginnt der neue Tag.'),
+      h('p', other ? 'Ihr liegt beide – gleich wird es Morgen.' : `Es geht weiter, sobald ${r.name || 'die andere'} auch liegt. Bewegen steht wieder auf.`),
       wake));
     rest.hidden = false;
   }
@@ -1428,6 +1481,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     const earned = Number.isFinite(m.earned) ? Math.max(0, Math.round(m.earned)) : 0;
     const en = energyView(m.energy);
     const note = noteText(m.note);
+    const notes = (Array.isArray(m.notes) ? m.notes : []).filter((n) => typeof n === 'string' && n);
     const done = h('button', { type: 'button', dataset: { act: 'close' } }, 'Los geht’s');
     const card = h('div.glim-sum-card', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Guten Morgen' },
       h('div.glim-sum-head', icon('sun'), h('div', h('h2', 'Guten Morgen!'), when ? h('p', when) : null)),
@@ -1442,6 +1496,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       en ? h('section', h('h3', 'Energie'),
         h('div.glim-sum-energy', { dataset: { low: String(en.low) } }, icon('energy'), h('span.glim-hud-meter', h('span', { style: { '--e': String(en.ratio) } })), `${en.value} von ${en.max}`),
         note ? h('p.glim-sum-note', note) : null) : (note ? h('p.glim-sum-note', note) : null),
+      notes.length ? h('section', { dataset: { part: 'notes' } }, h('h3', 'Gut zu wissen'), ...notes.map((n) => h('p', n))) : null,
       done);
     const box = h('div.glim-sum', { dataset: { glimUi: '', view: 'summary', glimSummary: '', open: 'true', day: Number.isFinite(m.day) ? String(m.day) : '',
       earned: String(earned), energy: en ? String(en.value) : '', weather: wx, note: typeof m.note === 'string' ? m.note : '' } }, card);
@@ -1452,7 +1507,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     const s = { el: box, release: null, timer: 0 };
     summary = s;
     s.release = panelKeys(box, (e) => { if (!e.repeat && !early()) closeSummary(); return true; });   // jede Taste wird verbraucht, eine neu gedrückte schließt
-    s.timer = later(() => { if (summary === s) closeSummary(); }, SUMMARY_TIME);
+    s.timer = later(() => { if (summary === s) closeSummary(); }, SUMMARY_TIME + notes.join('').length * NOTE_TIME);
     return closeSummary;
   }
   function closeChapter() {
@@ -1609,6 +1664,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       clockTime.textContent = String(uhr.label ?? '');
       clockDay.textContent = Number.isFinite(uhr.day) ? `Tag ${uhr.day}` : '';
       clock.dataset.night = String(!!uhr.night);
+      clock.dataset.late = String(!!uhr.late);
       clock.setAttribute('aria-label', `${uhr.night ? 'Nacht' : 'Tag'}, ${clockTime.textContent} Uhr${clockDay.textContent ? `, ${clockDay.textContent}` : ''}`);
     },
     setCompass(yaw) {
@@ -1709,20 +1765,26 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       if (gone) return;
       const text = typeof x?.text === 'string' ? x.text.trim() : '';
       const control = Object.hasOwn(HINT_NAME, x?.control) ? x.control : '';
-      const next = text ? { text, control } : null;
-      if ((next?.text ?? null) === (hintNow?.text ?? null) && (next?.control ?? null) === (hintNow?.control ?? null)) return;
+      const note = text && typeof x.note === 'string' ? x.note : '';
+      const next = text ? { text, control, note } : null;
+      if ((next?.text ?? null) === (hintNow?.text ?? null) && (next?.note ?? null) === (hintNow?.note ?? null) && (next?.control ?? null) === (hintNow?.control ?? null)) return;
       hintNow = next;
       hint.hidden = !next;
-      Object.assign(hint.dataset, { control: next?.control || '', text: next?.text || '' });
+      Object.assign(hint.dataset, { control: next?.control || '', text: next?.text || '', note });
       if (next) {
         hintKbd.textContent = hintKey(control);
         hintKbd.hidden = !control;
         hintCtl.hidden = !control;
         hintCtl.lastChild.textContent = control ? HINT_NAME[control] : '';
         hintText.textContent = text;
-        hint.setAttribute('aria-label', control ? `${HINT_NAME[control]} (${hintKey(control)}): ${text}` : text);
+        hintNote.textContent = note;
+        hintNote.hidden = !note;
+        const all = note ? `${text}, ${note}` : text;
+        hint.setAttribute('aria-label', control ? `${HINT_NAME[control]} (${hintKey(control)}): ${all}` : all);
       }
       drawTarget();
+      fitHint();
+      fitStep();
     },
     setGift(view) {
       if (gone) return;
@@ -1733,7 +1795,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       form.hidden = !v;
       form.dataset.mode = v?.mode || '';
       form.dataset.glimGift = v?.gift || '';
-      if (!v) { formBtns.replaceChildren(); fitStep(); return; }
+      if (!v) { formBtns.replaceChildren(); fitHint(); fitStep(); return; }
       Object.assign(form.dataset, { id: v.id || '', turn: String(v.turn ?? ''), mirror: v.mirror || '', corners: String(v.corners ?? ''),
         ready: String(v.mode === 'place' ? !!v.ready : true), problem: v.problem || '' });
       formTitle.textContent = v.title;
@@ -1844,7 +1906,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     },
     setRest(r) {
       if (gone) return;
-      const key = r && (r.self || r.other) ? `${!!r.self}/${!!r.other}` : null;
+      const key = r && (r.self || r.other) ? `${!!r.self}/${!!r.other}/${!!r.told}` : null;
       if (key === shown.rest) return;
       shown.rest = key;
       drawRest(key ? r : null);

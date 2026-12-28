@@ -121,7 +121,7 @@ for (const n of [10, 20]) {
     // Abend und Schlaf: Uhr auf 06:00 des nächsten Tags
     const beds = ['bed.1', 'bed.2'].map((id) => nearBlock(pair, 'block.bed', pair.anchor(id)));
     pair.approach(pair.a, beds[0], true);                 // erst hingehen: Laufen kostet Schritte und damit Spielzeit
-    pair.jumpClock(c.tickAt(2, 17, 59));
+    pair.jumpClock(c.tickAt(2, 11, 59));
     pair.act(pair.a, 'rest.start', { pos: beds[0] }, 'too_early');
     pair.jumpClock(c.tickAt(2, 18));
     pair.act(pair.a, 'rest.start', { pos: beds[0] });
