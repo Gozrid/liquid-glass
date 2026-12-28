@@ -358,7 +358,7 @@ test('Generator 2 erhält Altwald, Gebiete und Himmelsinseln wie Generator 1, Ge
   assert.equal(upgradeContent(flat), null, 'Generator 0 auf Inhaltsstand 2: nichts zu heben');
   const regions = regionPlacements(wild, storyPlacement(wild));
   assert.deepEqual(regions.map(({ place }) => place.id), [...STAND4, 'himmelsinseln']);
-  const delta = upgradeContent(wild, { placement: storyPlacement(wild), regions });
+  const delta = lift(wild);
   assert.equal(delta.cause, 'content.6');
   const after = applyDelta(wild, delta);
   assert.equal(contentOf(after), CONTENT);

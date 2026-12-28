@@ -1510,6 +1510,14 @@ Das Kapitel führt vom Ballonplatz zur Krone des Leuchtbaums. Die Schritte trage
 - Der Ballon steht auf einer eigenen Wiese im Ort und nicht am Prolog-Anker, damit Hofweg und eigene Bauten frei bleiben. `abspann` wird am Anker `herz` bestätigt.
 - Der Schritt `vereint` schreibt 273 Blockänderungen in einer Revision (rund 13,7 KB).
 
+**Stamm und Wurzeln (Korrektur P2, k26).** Unter der Krone steht der Stamm: von y 50 bis zum Boden der Ortsbox (y 12), im selben Ort, Größe und Ursprung unverändert. Er füllt nur freie Zellen und Wolken. `content/places/himmelsinseln.js` führt dazu aus, alles relativ zu `herz`:
+
+- `TRUNK`: jede Zelle des Stamms samt Wurzeln und Adern (1370)
+- `TRUNK_VEINS`: die äußerste Zelle der vier geraden Wurzeln je Höhe (156), vor dem Finale `block.crown_dim`
+- `CROWN_LEAVES`: Kronendach und Adern. Der `swap` im Schritt `vereint` färbt beides in einer Revision (429 Zellen).
+
+Bestehende Welten bekommen den Stamm beim Laden mit dem Ort. `save/content-6/p2.js` räumt dort Zellen neben eigenen Bauten (bis y 45), unter deren Dach und um Figuren frei und lässt nach dem Finale die übrigen Adern leuchten.
+
 ### 15.3 · Freies Formen (S)
 
 `sim/building.js` exportiert `blueprintRules`. Die Partie ergänzt sie wie `formRules`. Alle drei Aktionen verlangen `ability.freiform`.

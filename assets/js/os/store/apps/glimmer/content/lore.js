@@ -16,7 +16,7 @@ export const LORE_TEXT_MAX = 160;
 export const LORE = Object.freeze([
   ['inschrift.01', 'Der erste Block', 'Am Anfang war das Tal nur Fels und Nebel. Wir setzten den ersten Block, und der Nebel wich ein Stück. So begann das Formen.'],
   ['inschrift.02', 'Vom Glimmer', 'Unter dem Fels fanden wir ein warmes Licht. Wir nannten es Glimmer. Es wärmte die Hände und ließ die Saat schneller keimen.'],
-  ['inschrift.03', 'Der Leuchtbaum', 'In der Mitte des Tals pflanzten wir einen Samen aus Glimmer. Daraus wuchs der Leuchtbaum. Seine Wurzeln tragen das Licht in jeden Winkel.'],
+  ['inschrift.03', 'Der Leuchtbaum', 'Unter den Himmelsinseln pflanzten wir einen Samen aus Glimmer. Daraus wuchs der Leuchtbaum. Seine Wurzeln tragen das Licht in jeden Winkel.'],
   ['inschrift.04', 'Wurzeln', 'Folgt den Wurzeln, und ihr findet das Licht. Sie reichen unter Wald und See bis in die Tiefe der Berge.'],
   ['inschrift.05', 'Zu zweit', 'Kein Former formte allein. Eine hielt das Licht, die andere setzte den Stein. Was zwei Hände bauen, hält länger.'],
   ['inschrift.06', 'Die Schreine', 'An den Rändern des Tals bauten wir Schreine. Jeder bewahrt eine Gabe für die, die gemeinsam kommen.'],

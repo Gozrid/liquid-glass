@@ -14,6 +14,8 @@ const { createWorld } = await import(mod('glimmer/world/chunks.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const { default: altwald } = await import(mod('glimmer/content/places/altwald.js'));
 
+const { settingOf } = await import(mod('glimmer/scene/setting.js'));
+
 const blocks = blockTable();
 const codec = { blocks, validatePlace };
 const load = (text) => decodeWorld(text, codec);
@@ -26,6 +28,8 @@ const regionIds = ['spiegelsee', 'kammgebirge', 'daemmermoor', 'himmelsinseln'];
 const journal = (data) => createWorldLibrary({ db: fakeDb(data), validate, applyDeltas, hashState, flushEvery: 60000 });
 const contains = ({ origin, place }, pos) => pos.every((n, i) => n >= origin[i] && n < origin[i] + place.size[i]);
 const origins = (regions) => Object.fromEntries(regions.map(({ place, origin }) => [place.id, origin]));
+/** Heben wie beim Laden: Die Schritte auf Inhaltsstand 6 lesen Zellen der Welt. */
+const upgraded = (state) => upgradeContent(state, { getBlock: createWorld({ meta: state, places: settingOf(state).places, blocks, edits: state.blockEdits }).getBlock });
 const placements = (state) => regionPlacements(state, storyPlacement(state));
 
 function checkRegions(state, regions) {
@@ -82,7 +86,7 @@ test('Bebauter 0.8-Hof findet beim Aktualisieren einen freien, gespeicherten See
   assert.deepEqual(four.records.filter(({ collection }) => collection === 'storyPlace').map(({ id }) => id).sort(),
     regionIds.slice(0, 3).sort(), 'Stand 4 bringt nur die drei Gebiete der Phase 5');
   assert.deepEqual(four.records.filter(({ collection }) => collection === 'story').map(({ id }) => id).sort(), regionIds.slice(0, 3).sort());
-  const delta = upgradeContent(firstLoad);
+  const delta = upgraded(firstLoad);
   assert.equal(delta.cause, 'content.' + CONTENT);
   assert.equal(delta.rev, before.rev + 1);
   assert.deepEqual(delta.blocks, []);
@@ -122,7 +126,7 @@ test('Bebauter 0.8-Hof findet beim Aktualisieren einen freien, gespeicherten See
 test('Die Kapitel sind in Reihenfolge verfügbar und zeigen jeweils nur das nächste offene Gebiet', () => {
   assert.deepEqual(Object.keys(STORY_CHAPTERS), chapterOrder);
   const before = load(read(sample));
-  const state = applyDeltas(before, [upgradeContent(before)]);
+  const state = applyDeltas(before, [upgraded(before)]);
   const actor = Object.keys(state.actors)[0];
   for (const id of chapterOrder.slice(2)) {
     const chapter = STORY_CHAPTERS[id];
