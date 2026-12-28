@@ -98,7 +98,7 @@ import { reviveRules } from './sim/thread.js';
 import { guardianProps, guardianAt, strikeOf } from './sim/encounters.js';
 import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
 // 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
-import { farmExtraRules, petProps, wildPetProps, petAt, dayNotes, berryNote, eveningNote } from './sim/farm.js';
+import { farmExtraRules, petProps, wildPetProps, petAt, dayNotes, berryNote, eveningNote, SHADOW_NOTE } from './sim/farm.js';
 import { sowSeasons, finaleDone } from './content/farm.js';
 // 7N · Namen, Kleidung, Tageslänge
 import { clockFor, dayLengthOf } from './sim/clock.js';
@@ -161,6 +161,7 @@ const FIGURE_KEY = 'glimmer.figur.';    // + worldId: Dieses Gerät hat die Frag
 const HALVES_KEY = 'glimmer.anhaenger';  // je Gerät: der Hinweis auf die leuchtenden Steinhälften kam schon
 const EVENING_KEY = 'glimmer.abend.';   // + worldId: „Tag:Meldung“ der letzten Meldung am Abend, damit sie nach dem Neuladen nicht noch einmal kommt (H19)
 const BERRY_KEY = 'glimmer.beeren.';    // + worldId: Dieses Gerät weiß, dass reife Glimmerpflanzen Besuch anlocken (H16)
+const SHADOW_KEY = 'glimmer.schatten.';  // + worldId, je Gerät (G16): 'gesehen' (die Morgenkarte erzählt vom Faden) · 'gesagt' · 'heim' (ein Schatten fand heim)
 const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf die erste Auskunft über Szenen wartet
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
@@ -355,6 +356,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     const help = teacher.state();
     invites.absorb(delta, { records: rec, tick: lastTick, explained: !help.off && !help.seen.includes('ghost') });
+    if (touched.has('creature')) shadowNews(delta);
     if (touched.has('rest') && rec.rest[actorId]) dropGift();             // B24: am nächsten Morgen ist die Hand frei
     if (touched.has('inventory') || touched.has('can')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
@@ -691,6 +693,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     sounds.play(name, by && cur[by] ? { pos: [...cur[by].pos] } : {});
   }
   const berryKey = BERRY_KEY + checkpoint.worldId;
+  const shadowKey = SHADOW_KEY + checkpoint.worldId;
+  let shadowTold = prefs.get(shadowKey, null);
+  const tellShadow = (value) => { shadowTold = value; prefs.set(shadowKey, value); };
+  /** Schatten dieser Welt auf diesem Gerät (G16): die erste Nacht mit ihnen merken, das erste Heimleuchten melden. */
+  function shadowNews(delta) {
+    if (shadowTold === 'heim') return;
+    if (delta.cause === 'sys.creatures' && delta.records.some((r) => r.collection === 'inventory')) {
+      tellShadow('heim');
+      hud.setStatus('Der Schatten hat sein Licht wiedergefunden.');
+    } else if (!shadowTold && Object.values(rec.creature).some((c) => c.kind === 'schatten' && !c.cave)) tellShadow('gesehen');
+  }
   /** Morgen: die Abrechnung der Nacht im HUD, sobald der Verkauf gebucht ist (technik.md 11.8 showSummary). */
   function morning() {
     const l = rec.ledger.main;
@@ -701,13 +714,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const note = woke === null ? null : woke <= MORNING.empty ? 'exhausted' : woke <= MORNING.awake ? 'awake' : woke <= MORNING.late ? 'late' : null;
     morningEnergy = null;
     const berries = !prefs.get(berryKey, null), berry = berries && berryNote(rec, actorId);
-    const notes = dayNotes(l.day, rec, { actorId, berries });
+    const notes = dayNotes(l.day, rec, { actorId, berries, shadows: shadowTold === 'gesehen' && !!rec.ability.thread });
     showMorning({
       day: l.day, date, weather: date.weather, earned: l.earned || 0,
       sold: Object.keys(l.sold || {}).sort().map((itemId) => ({ itemId, n: l.sold[itemId] })),
       energy: energy ? { value: energy.value, max: energy.max } : null,
       ...(note ? { note } : {}),
-      notes, berries: !!berry && notes.includes(berry),
+      notes, berries: !!berry && notes.includes(berry), shadows: notes.includes(SHADOW_NOTE),
     });
   }
   /**
@@ -722,6 +735,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     calm();
     hud.showSummary(card);
     if (card.berries) prefs.set(berryKey, true);
+    if (card.shadows && shadowTold === 'gesehen') tellShadow('gesagt');
     if (card.earned > 0 && !again) sounds.play('coins');
   }
   /** Vor einer Pause oder Szene: Eine offene Karte kommt danach wieder. */

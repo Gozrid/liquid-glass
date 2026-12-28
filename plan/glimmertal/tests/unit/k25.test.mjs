@@ -199,3 +199,93 @@ test('W6 · der Rückstoß schiebt kein Wesen durch eine Wand', () => {
   assert.ok(push(() => []) > 2.9);
   assert.equal(push((state) => rampart(state, 3, 4)), 0);
 });
+
+// ---------- G16 ----------
+const { soundOfDelta } = await import(mod('glimmer/audio/sounds.js'));
+const { dayNotes } = await import(mod('glimmer/sim/farm.js'));
+/** Faden einer Figur auf den Boden unter dem Punkt. */
+const beam = (state, id, target, tick = state.clock.tick) => { (state.records.thread ??= {})[id] = { target: [...target], pos: [...state.actors[id].pos], tick }; };
+/** Läuft seconds lang. → { sim, deltas der Wesen, gone: Sekunde, in der x verging } */
+function watch(state, seconds, inputs = {}) {
+  const { sim } = scene(state), deltas = [];
+  let gone = null;
+  for (let i = 1; i <= seconds * 20; i++) for (const { delta } of sim.step(0.05, inputs).deltas) {
+    deltas.push(delta);
+    if (delta.records.some((r) => r.collection === 'creature' && r.id === 'x' && r.value === null)) gone ??= i / 20;
+  }
+  return { sim, deltas, gone };
+}
+
+test('G16 · vier Sekunden Faden lösen einen Schatten und geben genau einen Funken', () => {
+  const state = facing('schatten', { dz: 5 }), foot = state.records.creature.x.home, had = [A, B].map((id) => state.records.inventory[id].items[FUNKE] ?? 0);
+  beam(state, B, foot);
+  const { sim, deltas, gone } = watch(state, 6);
+  assert.ok(gone > 2 && gone <= 4.05, `nach ${gone} s`);
+  assert.deepEqual([A, B].map((id) => items(sim, id)[FUNKE] ?? 0), [had[0], had[1] + 1], 'den Funken bekommt, wer den Faden hält');
+  const end = deltas.find((d) => d.records.some((r) => r.id === 'x' && r.value === null));
+  assert.equal(soundOfDelta(end), 'combat.dispel');
+  assert.ok(!deltas.some((d) => d.records.some((r) => r.collection === 'fight')));
+});
+
+test('G16 · im Licht bleibt er stehen und berührt nicht, auch dicht vor der Figur', () => {
+  const state = facing('schatten', { dz: 1 }), foot = state.records.creature.x.home;
+  beam(state, A, foot);
+  const { world, config } = scene(state, { host: false });
+  state.clock.tick -= state.clock.tick % C.THINK;
+  const x = creatureStep({ world, blocks, state, config }).records.find((r) => r.id === 'x').value;
+  assert.equal(x.lit, 1);
+  assert.deepEqual(x.leg.from, x.leg.to);
+  const r = watch(state, 6);
+  assert.equal(recordsOf(r.sim).fight?.[A]?.hit, undefined);
+  // ohne Faden berührt derselbe Schatten sofort
+  const bare = facing('schatten', { dz: 1 });
+  assert.ok(watch(bare, 3).deltas.some((d) => d.records.some((q) => q.collection === 'fight' && q.value.hit)));
+});
+
+test('G16 · zwei Fäden geben nicht zwei Funken, der ältere zählt', () => {
+  const state = facing('schatten', { dz: 5 }), foot = state.records.creature.x.home, had = [A, B].map((id) => state.records.inventory[id].items[FUNKE] ?? 0);
+  beam(state, A, foot);
+  beam(state, B, foot, state.clock.tick - 30);
+  const { sim } = watch(state, 5);
+  assert.deepEqual([A, B].map((id) => items(sim, id)[FUNKE] ?? 0), [had[0], had[1] + 1]);
+});
+
+test('G16 · nur zwei Überlegungen in Folge zählen, ein erloschener Faden und eine Gefallene leuchten nicht', () => {
+  const base = facing('schatten', { dz: 5 }), foot = base.records.creature.x.home;
+  base.clock.tick -= base.clock.tick % C.THINK;
+  const stepX = (edit) => {
+    const state = structuredClone(base);
+    beam(state, A, foot);
+    edit(state);
+    const { world, config } = scene(state, { host: false });
+    return creatureStep({ world, blocks, state, config }).records.find((r) => r.id === 'x')?.value;
+  };
+  assert.equal(stepX(() => {}).lit, 1);
+  assert.equal(stepX((s) => { s.records.creature.x.lit = 1; }), null);
+  assert.equal(stepX((s) => { s.records.creature.x.lit = 1; delete s.records.thread; }).lit, undefined, 'dunkel: es zählt von vorn');
+  assert.equal(stepX((s) => { s.records.thread[A].pos[0] -= 3; }).lit, undefined, 'die Halterin ist weggegangen');
+  assert.equal(stepX((s) => { s.records.fight = { [A]: { mut: 0, at: 1, down: { tick: 1, pos: [0, 0, 0] } } }; }).lit, undefined);
+  assert.equal(stepX((s) => { s.records.thread[A].target[2] += 3; }).lit, undefined, 'zu weit daneben');
+});
+
+test('G16 · Wesen der Gegenden reagieren nicht, Schlagen geht weiter', () => {
+  for (const kind of ['dornigel', 'nebelkroete', 'steinkaefer', 'nebelfalter']) {
+    const state = facing(kind, { dz: 3 });
+    beam(state, A, state.records.creature.x.home);
+    const { world } = scene(state, { host: false }), p = state.actors[A].pos;
+    state.clock.tick -= state.clock.tick % C.THINK;
+    const config = { creatures: { regions: [{ id: creatureDef(kind).where, min: p.map((v) => v - 20), max: p.map((v) => v + 20) }] } };
+    const x = creatureStep({ world, blocks, state, config })?.records.find((r) => r.id === 'x')?.value;
+    assert.ok(x !== null && x?.lit === undefined, kind);
+  }
+  const state = facing('schatten', { dz: 2.5, lit: 1 });
+  beam(state, B, state.records.creature.x.home);
+  const { sim } = scene(state, { host: false });
+  assert.equal(acting(sim)(A, 'combat.hit', { creatureId: 'x', weapon: SLING }).reason, null);
+  assert.equal(recordsOf(sim).creature.x.hp, 2);
+});
+
+test('G16 · der Satz auf der Morgenkarte', () => {
+  assert.deepEqual(dayNotes(5, {}, { shadows: true }), ['Mira meint, die Schatten folgen dem Faden. Probiert es aus.']);
+  assert.deepEqual(dayNotes(5, {}, {}), []);
+});

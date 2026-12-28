@@ -66,8 +66,9 @@
 //   · petAt({ eye, dir, limit, pets }) · farmUseOf({ target, pet, held, records, actorId, tick }) (Kopfkommentare unten).
 //
 // Ankündigungen (Korrekturen H19, technik.md 11.8, rein, stehen am Ende der Datei)
-//   dayNotes(day, records, { actorId, berries }) → [Satz…]     höchstens NOTES_MAX Einträge für die Morgenkarte. berries: Dieses Gerät
-//                                              hat noch nicht erfahren, dass reife Glimmerpflanzen Besuch anlocken (H16)
+//   dayNotes(day, records, { actorId, berries, shadows }) → [Satz…]     höchstens NOTES_MAX Einträge für die Morgenkarte. berries: Dieses
+//                                              Gerät hat noch nicht erfahren, dass reife Glimmerpflanzen Besuch anlocken (H16). shadows:
+//                                              Es hat eine Nacht mit Schatten gesehen und weiß noch nichts vom Faden (G16)
 //   seeksPet(records, actorId) → Boolean       Finale vorbei, die Figur hat noch kein eigenes Glimmerwesen
 //   eveningNote({ day, minute }, records) → { id, text } oder null     was am Abend und in der Nacht gerade zu sagen ist
 //
@@ -787,11 +788,15 @@ export function berryNote(records, actorId) {
   return `Eure ${what} sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.`;
 }
 
+/** Nach der ersten Nacht mit Schatten, sobald es den Glimmerfaden gibt (G16). */
+export const SHADOW_NOTE = 'Mira meint, die Schatten folgen dem Faden. Probiert es aus.';
+
 /** Sätze für die Morgenkarte des Tags. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
-export function dayNotes(day, records = {}, { actorId = null, berries = false } = {}) {
+export function dayNotes(day, records = {}, { actorId = null, berries = false, shadows = false } = {}) {
   const fest = [], dorf = [], hof = [], fund = [];
   hof.push(hungerNote(day, records));
   if (berries) hof.push(berryNote(records, actorId));
+  if (shadows) dorf.push(SHADOW_NOTE);
   return [...fest, seasonNote(day, records), ...dorf, ...hof, ...fund].filter(Boolean).slice(0, NOTES_MAX);
 }
 

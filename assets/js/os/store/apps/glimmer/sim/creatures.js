@@ -12,11 +12,13 @@
 //
 // Datensätze
 //   creature[id] = { kind, home: [x,y,z], born, hp, until, leg?: { from, to, at, dur, arc? }, target?, rest?, wary?, touches?,
-//                    hurt?, cave? }
+//                    hurt?, cave?, lit? }
 //     id 'kind.tick.n' · home Ort beim Entstehen (Bau der Läufer) · until Ende der Lust ohne Begegnung · target Figur, der es
 //     zuletzt galt · rest bis dahin berührt es nicht · wary Wegstücke am Rand eines Lichtkreises oder vor einer Wand · hurt Uhr des letzten
 //     Treffers (Darstellung) · touches Berührungen bisher, nach COMBAT.TOUCHES hat es genug und vergeht mit dem nächsten
 //     Wegstück · cave in einer Höhle entstanden (vergeht nicht im Morgengrauen)
+//     · lit Überlegungen in Folge, bei denen ein Glimmerfaden auf das Lichtscheue leuchtet, bei COMBAT.LIT findet es heim (G16)
+//     leg.yaw Blickrichtung eines Wegstücks auf der Stelle
 //   fight[actorId] = { mut, at, swing?, carry?, hit?, down?: { tick, pos }, revived?: { by, tick } }
 //     mut Mut zur Uhr at, dazu kehrt je COMBAT.MUT_REGEN Ticks einer zurück · swing letzter Schlag · carry gehaltenes Licht
 //     hit Uhr der letzten Berührung (Darstellung, Klang) · down gefallen: Uhr und Fußpunkt · revived Wiederbelebung
@@ -53,6 +55,7 @@
 //   combatActive(records) → boolean   Bruchlandung erledigt und nicht „Friedlich“
 
 import { COMBAT, CREATURES, creatureDef, weaponDef, CARRY_LIGHT } from '../content/creatures.js';
+import { THREAD_GLOW, threadActive } from '../content/thread.js';
 import { hasFields } from './building.js';
 import { eyeOf } from './movement.js';
 import { energyOf, spend, timeOf, dayLengthOf } from './clock.js';
@@ -133,7 +136,7 @@ export function creaturePose(c, tick, id = '') {
     const pos = [0, 1, 2].map((i) => leg.from[i] + (leg.to[i] - leg.from[i]) * e);
     if (leg.arc) pos[1] += Math.sin(Math.PI * t) * leg.arc;
     const dx = leg.to[0] - leg.from[0], dz = leg.to[2] - leg.from[2];
-    return { pos, yaw: Math.hypot(dx, dz) > 1e-3 ? Math.atan2(-dx, -dz) : 0, moving: 1 };
+    return { pos, yaw: Math.hypot(dx, dz) > 1e-3 ? Math.atan2(-dx, -dz) : leg.yaw ?? 0, moving: leg.yaw === undefined ? 1 : 0 };
   }
   const base = leg ? leg.to : isPos(c?.home) ? c.home : [0, 0, 0];
   const since = Math.max(0, tick - (leg ? leg.at + leg.dur : Number(c?.born) || 0));
@@ -261,6 +264,11 @@ function senses(ctx) {
   /** Licht an einem Punkt: gehaltene Lichtkreise (für Lichtscheue) oder lokales Licht der Welt. */
   const litByCarry = (p) => actors.some((a) => !a.down && a.carry > 0 && flat(a.pos, p) < a.carry && Math.abs(a.pos[1] - p[1]) < 4);
   const litByWorld = (p) => local(Math.floor(p[0]), Math.floor(p[1] + 0.5), Math.floor(p[2])).local >= C.LIGHT_SAFE;
+  /** Wer mit einem aktiven Faden auf den Punkt leuchtet: von zweien, wer ihn länger hält. Sonst null. */
+  const guideOf = (p) => actors.filter((a) => {
+    const t = records.thread?.[a.id];
+    return !a.down && threadActive(t, a.pos) && dist(t.target, p) <= THREAD_GLOW;
+  }).sort((a, b) => records.thread[a.id].tick - records.thread[b.id].tick || a.n - b.n)[0]?.id ?? null;
   /** Höhle: feste Decke über dem Kopf und wenig Himmelslicht. */
   const cave = (p) => {
     const x = Math.floor(p[0]), y = Math.floor(p[1]), z = Math.floor(p[2]);
@@ -293,8 +301,11 @@ function senses(ctx) {
     return { to: best, blocked: true };
   };
   const minute = timeOf(tick, dayLengthOf(records)).minute;
-  return { records, tick, actors, sees, glide, local, solid, litByCarry, litByWorld, cave, ground, night: minute >= C.NIGHT_FROM };
+  return { records, tick, actors, sees, glide, local, solid, litByCarry, litByWorld, guideOf, cave, ground, night: minute >= C.NIGHT_FROM };
 }
+
+/** Bestand mit der Beute eines Wesens. Ohne Beute derselbe Bestand. */
+const withLoot = (inv, def) => Object.entries(def.loot ?? {}).reduce((stock, [id, n]) => give(stock, id, n), inv);
 
 /** Eine Überlegung der Gastgeberin (reine Funktion von Zustand, Uhr und Welt). */
 export function creatureStep(ctx, quiet = []) {
@@ -328,15 +339,18 @@ export function creatureStep(ctx, quiet = []) {
   const inQuiet = (p) => quiet.some(({ pos, radius }) => flat(p, pos) <= radius && Math.abs(p[1] - pos[1]) <= radius);
   const changedFight = new Map();
   const energy = new Map();
+  const stocks = new Map();                   // Bestand der Figuren, die einem Schatten heimgeleuchtet haben
   const fightNow = (id) => changedFight.get(id) ?? fights[id] ?? null;
   const kept = new Map();                     // id → Datensatz nach dieser Überlegung (null = vergeht)
 
-  // ---- bestehende Wesen: vergehen, berühren, neues Wegstück ----
+  // ---- bestehende Wesen, in dieser Reihenfolge ----
+  // (1) vergehen · (2) im Faden stehen bleiben oder heimfinden (G16) · (3) Ziel wählen, niemand auf dem Hof (W6) oder im ruhigen Kreis (W10)
+  // · (4) berühren, nur bei freier Sicht (W6) und nach der Pause (W5) · (5) neues Wegstück mit Wandprüfung (W6) · danach (6) Entstehen
   for (const id of Object.keys(all).sort()) {
-    const c = all[id];
+    let c = all[id];
     const def = creatureDef(c?.kind);
     if (!def || !isPos(c.home)) { kept.set(id, null); continue; }
-    const { pos } = creaturePose(c, tick, id);
+    const { pos, yaw } = creaturePose(c, tick, id);
     const body = def.lift + def.size.h / 2;      // Körpermitte über dem Fußpunkt
     const center = [pos[0], pos[1] + body, pos[2]];
     const ended = !c.leg || tick >= c.leg.at + c.leg.dur;
@@ -348,6 +362,16 @@ export function creatureStep(ctx, quiet = []) {
       kept.set(id, null);
       continue;
     }
+    const guide = def.shy ? S.guideOf(center) : null;
+    if (guide) {
+      const lit = (c.lit ?? 0) + 1;
+      if (lit >= C.LIT) {
+        kept.set(id, null);
+        stocks.set(guide, withLoot(stocks.get(guide) ?? inventoryOf(state, guide), def));
+      } else kept.set(id, { ...c, lit, leg: { from: round(pos), to: round(pos), at: tick, dur: C.LEG, yaw: r2(yaw) }, until: tick + C.LIFE });
+      continue;
+    }
+    if (c.lit) { const { lit, ...dark } = c; c = dark; kept.set(id, c); }     // der Faden ist weg, es zählt von vorn
     if (!ended) continue;                     // läuft noch: nichts zu entscheiden
 
     const calm = calmOf(def, records);
@@ -486,6 +510,7 @@ export function creatureStep(ctx, quiet = []) {
   }
   for (const id of [...changedFight.keys()].sort()) out.push(fightRecord(id, changedFight.get(id)));
   for (const id of [...energy.keys()].sort()) out.push({ collection: 'energy', id, value: energy.get(id) });
+  for (const id of [...stocks.keys()].sort()) out.push(inventoryRecord(id, stocks.get(id)));
   return out.length ? { records: out } : null;
 }
 
@@ -522,9 +547,6 @@ function spawnSpot(S, world, def, a, { seed, slot, k, safe, regions, inQuiet, ca
 // ---------------------------------------------------------------------------
 // Regeln
 // ---------------------------------------------------------------------------
-/** Bestand mit der Beute eines Wesens. Ohne Beute derselbe Bestand. */
-const withLoot = (inv, def) => Object.entries(def.loot ?? {}).reduce((stock, [id, n]) => give(stock, id, n), inv);
-
 function hit(ctx, { actorId, payload }) {
   if (!hasFields(payload, ['creatureId', 'weapon']) || typeof payload.creatureId !== 'string') return INVALID;
   const w = weaponDef(payload.weapon);

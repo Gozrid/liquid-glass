@@ -50,6 +50,7 @@ export const COMBAT = Object.freeze({
   REVIVE_WINDOW: 600, // 30 s lang kann die Partnerin mit dem Faden wiederbeleben
   REVIVE_MUT: 2,      // Mut nach dem Wiederbeleben
   WAKE_COST: 15,      // Kraft, die das Aufwachen zu Hause kostet
+  LIT: 2,             // so viele Überlegungen in Folge im Licht eines Glimmerfadens, dann findet ein Schatten heim (G16)
   KNOCK: 12,          // Dauer eines Rückstoßes in Ticks
   SHADOW_CALM: 2,     // nach beruhigter Moorwächterin entstehen Schatten so viel seltener
 });

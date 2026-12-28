@@ -270,11 +270,12 @@ export function milestoneOf(delta) {
   return 'story.step';
 }
 
-/** 7A · 7K: Überlegung der Wesen. Ein Fall (fight.down neu) vor einer Berührung (fight.hit zur Uhr at), sonst still. */
+/** 7A · 7K: Überlegung der Wesen. Ein Fall (fight.down neu) vor einer Berührung (fight.hit zur Uhr at) vor dem Heimleuchten, sonst still. */
 function creatureSound(delta) {
   const fights = (delta.records || []).filter((r) => r?.collection === 'fight' && isObj(r.value)).map((r) => r.value);
   if (fights.some((f) => isObj(f.down) && f.down.tick === f.at)) return 'combat.fall';
   if (fights.some((f) => Number.isFinite(f.hit) && f.hit === f.at)) return 'combat.touch';
+  if ((delta.records || []).some((r) => r?.collection === 'inventory')) return 'combat.dispel';   // ein Schatten fand im Faden heim (G16)
   return SYSTEM_SOUND['sys.creatures'];
 }
 
