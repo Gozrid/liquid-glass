@@ -216,7 +216,7 @@ async function stationWelt() {
       prolog: r.story.prolog?.step, home: pos.every((q) => q && Math.hypot(q[0] - door[0], q[2] - door[2]) < 25) };
   });
   check(`Neue Welt aus dem Startmenü · Generator 2, Inhaltsstand ${CONTENT}, Tageslänge 20 auf beiden Geräten, beide am Hof, Bruchlandung beginnt`,
-    facts.every((f) => f.generator === 2 && f.content === CONTENT && f.length === 20 && f.prolog === 'bruchlandung' && f.home), JSON.stringify({ meta, facts }));
+    facts.every((f) => f.generator === 3 && f.content === CONTENT && f.length === 20 && f.prolog === 'bruchlandung' && f.home), JSON.stringify({ meta, facts }));
   // Uhr: 20 Spielminuten je Sekunde bei einem Tag von einer Minute (7a: 10 → 2,0 · 14 → 1,43), bei 20 also 1,0
   const read = () => both([a, b], (p) => dbg(p, (d) => ({ minute: d.time().minute + (d.time().day - 1) * 1440, at: performance.now() })));
   const r0 = await read();

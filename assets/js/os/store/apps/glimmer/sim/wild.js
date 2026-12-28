@@ -30,7 +30,7 @@
 import { checkTarget, hasFields, isCell } from './building.js';
 import { inventoryOf, give, toBar, inventoryRecord } from './inventory.js';
 import { LORE, LOOT, loreDef } from '../content/lore.js';
-import { wildRuinAt } from '../world/terrain.js';
+import { isWild, wildRuinAt } from '../world/terrain.js';
 
 export const CACHE_BLOCK = 'block.former_cache';
 export const CACHE_OPEN_BLOCK = 'block.former_cache_open';
@@ -54,7 +54,7 @@ export function cacheLoot(seed, pos) {
 }
 
 export function loreAt(seed, pos, generator = 2) {
-  const ruin = generator === 2 ? wildRuinAt({ seed: seed >>> 0, generator: 2, bounds: null }, pos) : null;
+  const ruin = isWild(generator) ? wildRuinAt({ seed: seed >>> 0, generator, bounds: null }, pos) : null;
   if (ruin?.home) return LORE[0].id;
   if (ruin) {
     const n = LORE.length - 1;

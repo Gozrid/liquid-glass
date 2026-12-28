@@ -50,7 +50,7 @@ export const PLACES = Object.freeze({ weidenhang, stollen, lindhain });
 export const WORLD = Object.freeze({
   // generator: Kapitelwelten, Baumeister und Prüfwelten (Tal ohne Wildnis). storyGenerator: neue Geschichtswelten (7W).
   generator: 1,
-  storyGenerator: 2,
+  storyGenerator: 3,
   bounds: Object.freeze({ min: Object.freeze([-96, 0, -96]), max: Object.freeze([96, 64, 96]) }),
   places: Object.freeze([
     Object.freeze({ placeId: 'weidenhang', origin: Object.freeze([...WEIDENHANG_ORIGIN]) }),

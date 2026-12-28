@@ -1579,6 +1579,7 @@ Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleibe
 - **Schatzkiste.** Block `block.former_cache`. `cache.open { pos }` gibt der handelnden Figur einmal je Kiste eine Beute aus einer festen Tabelle, bestimmt aus Startwert und Position. `cache['x,y,z'] = { by, tick }` hält das Öffnen fest. Die Regel liegt in `sim/wild.js`.
 - **Inschrift.** Block `block.inscription`. `content/lore.js` liefert die Texte der Vorgeschichte. Welche Inschrift an einer Position steht, folgt aus Startwert und Position. `lore.read { pos }` vermerkt eine gelesene Inschrift einmal unter `lore[id] = { by, tick }`. Eine reine Hilfe liefert Titel und Text für Anzeige und Tagebuch.
 - **Wasser.** Erzeugte Gewässer verhalten sich wie der Bach am Hof (11.4): Beide Geräte leiten denselben Wasserstand ab.
+- **Generator 3 (Korrekturen W4 und W8, seit 1.2 für neue Geschichtswelten).** Dieselbe Wildnis mit vier Unterschieden, alle in `V3` in `world/features.js`. Der Spiegelsee hat höchstens Geländezelle 19, das Kammgebirge 25, und bis zum Ende der Angleichung steigt das Gelände ringsum höchstens einen Block je Schritt. Bäume stehen mindestens zwei Blöcke vom Weltrand. Höhlen enden acht Blöcke davor und halten vier Blöcke Abstand zur Hofhöhle. Ruinen versuchen es in 200 statt 100 von 256 Rasterzellen, Höhlen in 190 statt 128. `createWildGenerator` bekommt dafür `version`, je Fassung läuft eine eigene Instanz. Wer wissen will, ob eine Welt eine Wildnis hat, fragt `isWild(generator)`. Generator 0 bis 2 bleiben Zelle für Zelle gleich, `k24.test.mjs` hält die Prüfsummen von 2 und 3. Gerechnet über 400 Welten ([Bericht](berichte/k24/BERICHT.md)): kein Überhang mehr, 3 statt 375 abgeschnittene Höhlen, keine schwebende Krone, im Mittel 5 statt 3 Ruinen, Glimmererz im Median 79 statt 126 Blöcke.
 - **Messung.** Zeit je erzeugtem Teilstück und je Rundgang, dazu ein Vorschlag für die Weltgrenzen neuer Welten.
 
 ### 16.2 · Klang und Musik (7T)
@@ -1929,7 +1930,7 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 | `VERSIONS.app` | `1.2` | ohne neue Nummer böte der Store kein Update an |
 | `VERSIONS.protocol` | `11`, lesbar nur `11` | 1.1 (Protokoll 10) und 1.2 lehnen einander vor dem ersten Weltdatum ab, am Einladungscode (`GLIM10-…`) und an der Nachricht `hello`. Beide Seiten lesen, wer aktualisieren muss |
 | `CONTENT`, `WORLD.content` | `6` | Inhaltsstand neuer Welten |
-| `VERSIONS.generator` | `3`, lesbar `0` bis `3` | `WORLD.storyGenerator` bleibt `2`, bis W4 Generator 3 in `terrain.js` baut und die Zahl dort umstellt. Bis dahin entsteht keine Welt mit Generator 3 |
+| `VERSIONS.generator` | `3`, lesbar `0` bis `3` | neue Geschichtswelten entstehen mit `WORLD.storyGenerator` 3 (W4, 16.1), bestehende behalten ihren |
 
 Alle Pakete der Stufen 3 und 4 teilen sich diese Zahlen. Kein weiteres Paket ändert `versions.js` oder `CONTENT`.
 
@@ -1995,7 +1996,6 @@ Einzelheiten stehen in [korrekturen.md](korrekturen.md) am jeweiligen Eintrag un
 
 | Einträge | Worauf achten |
 | --- | --- |
-| W4 | `versions.js` ist erledigt, `genGlow` in `world/chunks.js` fehlt in der Dateiliste, Ortsbox Spiegelsee wächst |
 | P2, G17 | Figuren in der neuen festen Zelle des Herzblocks (62, 54, −54). Für die Simse am Spiegelsee ist es mit `w1.js` gelöst |
 | G15, G4 | neue Anker in gespeicherten Orten: `fallbackAnchors` greift dort nicht |
 | W2, G10 | dieselben `encounter`-Daten |

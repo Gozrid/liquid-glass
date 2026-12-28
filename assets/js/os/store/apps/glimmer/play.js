@@ -220,7 +220,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places, records: () => rec }) : null;
   const config = { ...WORLD.config, village, hives: hiveSites(places), creatures: creatureConfig({ places, anchors }) };
   // Wasser ist abgeleitet: Jedes Gerät rechnet es aus den Quellen der Welt und hält es mit jeder Blockänderung aktuell.
-  // Quellen: Bach, Becken und Gebietsgewässer der Orte, dazu die erzeugten Seen der Wildnis (Generator 2), soweit dort noch Wasser steht
+  // Quellen: Bach, Becken und Gebietsgewässer der Orte, dazu die erzeugten Seen der Wildnis (Generator 2 und 3), soweit dort noch Wasser steht
   const water = createWater({ world, blocks, sources: [
     ...sourcesOf({ world, places, edits: checkpoint.blockEdits }),
     ...generatedWater(meta).filter((pos) => world.getBlock(...pos) === 'block.water'),

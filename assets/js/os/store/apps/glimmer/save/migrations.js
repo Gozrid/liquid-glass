@@ -16,7 +16,7 @@
 //   Kapitel) · 5 Himmelsinseln mit den Kapiteln finale und folgejahr · 6 Korrekturen der Stufen 3 und 4, ohne neues Gebiet: die
 //   Schritte aus content-6/index.js. CONTENT_STEPS nennt Gebiete und Kapitel der Stände ab 4.
 //   storyPlacement(state, { initialize = false }) → { origin, anchors } oder null für Sonderwelten oder fehlenden Platz.
-//       Nur für Generator 1 und 2 mit dem Hof Weidenhang, nie für Generator 0 oder die Hofprobe.
+//       Nur für Generator 1 bis 3 mit dem Hof Weidenhang, nie für Generator 0 oder die Hofprobe.
 //       origin ist der Weltursprung von Altwald. anchors enthält freie Ersatzmarken unter
 //       'placeId/anchorId'. Den Resolver je Öffnen vor dem ersten Simulationstick aufrufen.
 //       initialize prüft einen frischen Baumeisterstand auf Inhalt 3 vor dem Eintragen seiner Kapitel.

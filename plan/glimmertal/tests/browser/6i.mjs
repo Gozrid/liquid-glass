@@ -707,7 +707,7 @@ try {
   const hof = await anchorCell(a, 'weidenhang', 'door');
   for (const p of [a, b]) {
     const r = await records(p);
-    assert.equal(await dbg(p, (d) => d.sim.readState().generator), 2, 'Generator 2');
+    assert.equal(await dbg(p, (d) => d.sim.readState().generator), 3, 'Generator 3');
     assert.equal(r.world.info.content, CONTENT, `Inhaltsstand ${CONTENT}`);
     assert.equal(r.story.prolog?.step, prolog.steps[0].id, 'Prolog beginnt');
     const pos = await dbg(p, (d) => [d.me().pos, d.other()?.pos]);

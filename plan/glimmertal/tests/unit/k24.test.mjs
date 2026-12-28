@@ -19,6 +19,9 @@ const { regionPlacements, storyPlacement } = await import(mod('glimmer/save/migr
 const { liftOf, rehearseLift } = await import(mod('glimmer/save/lift.js'));
 const { applyDelta } = await import(mod('glimmer/state.js'));
 const { default: w1 } = await import(mod('glimmer/save/content-6/w1.js'));
+const T = await import(mod('glimmer/world/terrain.js'));
+const { keepDistance } = await import(mod('glimmer/world/features.js'));
+const { loreAt } = await import(mod('glimmer/sim/wild.js'));
 const lake = await import(mod('glimmer/content/places/spiegelsee.js'));
 
 const blocks = blockTable();
@@ -244,4 +247,60 @@ test('W1: Wer beim Update auf einem neuen Sims steht, bekommt Luft und schwimmt 
   const out = move(world, wet, after.actors[a].pos, (i) => ({ jump: true, forward: 1, yaw: i < 25 ? 0 : Math.PI / 2 }), 100);
   assert.ok(out[1] >= 20 && out[0] < spot[0], `am Ufer: ${out}`);
   assert.deepEqual(applyDelta(state, delta), after);
+});
+
+// ---------- W4/W8 · Generator 3 ----------
+const SEEDS = Array.from({ length: 60 }, (_, i) => (Math.imul(i + 1, 0x9e3779b1) ^ 0x5bd1e995) >>> 0);
+const metaOf = (seed, generator = 3) => ({ seed, generator, bounds: WORLD.bounds });
+const allChunks = (m) => { const out = []; for (let cy = 0; cy < 4; cy++) for (let cz = -6; cz < 6; cz++) for (let cx = -6; cx < 6; cx++) out.push(T.generateChunk(m, [cx, cy, cz], blocks)); return out; };
+
+test('W4: Prüfsummen. Generator 2 wie im Code vor k24, Generator 3 bleibt ab der Auslieferung so', () => {
+  const sums = {
+    2: [193550413, 774709889, 2923957988, 4260272309],           // gerechnet mit dem Code vor k24 (Commit 01c7df17)
+    3: [2070659648, 3211008318, 3516511748, 1976692005],
+  };
+  for (const generator of [2, 3]) {
+    const got = [20261202, 7, 99, 0xfedcba98].map((seed) => { let h = 0x811c9dc5; for (const c of allChunks(metaOf(seed, generator))) for (const v of c) h = Math.imul(h ^ v, 0x01000193); return h >>> 0; });
+    assert.deepEqual(got, sums[generator], `Generator ${generator}`);
+  }
+});
+
+test('W4: Generator 3 lässt See und Berg frei, ringsum steigt das Gelände höchstens einen Block je Schritt', () => {
+  const boxes = [[-12, 32, 12, 60, 19], [13, 32, 38, 59, 25]];
+  for (const seed of SEEDS) for (let z = 20; z <= 72; z++) for (let x = -24; x <= 50; x++) {
+    const h = T.terrainHeight(metaOf(seed), x, z);
+    for (const [x0, z0, x1, z1, top] of boxes) {
+      const away = Math.max(x0 - x, 0, x - x1, z0 - z, z - z1);
+      if (away && keepDistance(x, z) === 0) continue;             // eine andere Ortsfläche mit eigenem Gelände
+      if (away === 0 || (away < 12 && keepDistance(x, z) < 12)) assert.ok(h <= top + away, `Startwert ${seed}: ${h} bei (${x},${z}), ${away} vor dem Ort`);
+    }
+  }
+});
+
+test('W4: Generator 3 hält Bäume 2 und Höhlen 8 Blöcke vom Weltrand, Höhlen kreuzen die Hofhöhle nicht', () => {
+  const log = blocks.index['block.log'];
+  const ruins = [], caves = [];
+  let short = 0;
+  for (const seed of SEEDS) {
+    const m = metaOf(seed), { home, ...sites } = T.wildSites(m);
+    ruins.push(sites.ruins.length); caves.push(sites.caves.length);
+    const [cx, cz] = [home.cave.x, home.cave.z];
+    for (const c of sites.caves) {
+      if (c.x === cx && c.z === cz) continue;
+      for (const [x, , z] of c.points.slice(1)) {
+        assert.ok(Math.min(x, z) >= -88 && Math.max(x, z) <= 87, `Startwert ${seed}: Gang bei (${x},${z})`);
+        assert.ok(home.cave.points.every((p) => Math.max(Math.abs(p[0] - x), Math.abs(p[2] - z)) > 4), `Startwert ${seed}: Gang an der Hofhöhle`);
+      }
+    }
+    const world = createWorld({ meta: m, blocks, cache: 2048 });
+    for (let i = -96; i < 96; i++) for (const edge of [-96, -95, 94, 95]) for (const [x, z] of [[i, edge], [edge, i]]) {
+      for (let y = 1; y < 60; y++) assert.notEqual(world.getIndex(x, y, z), log, `Startwert ${seed}: Stamm bei (${x},${y},${z})`);
+    }
+    if (sites.ruins.length < 3) short += 1;
+    assert.equal(loreAt(seed, home.ruin.inscription, 3), 'inschrift.01', 'Ruine am Hof');
+    assert.ok(new Set(sites.ruins.filter((r) => !r.home).map((r) => loreAt(seed, r.inscription, 3))).size >= Math.min(2, sites.ruins.length - 1));
+  }
+  const median = (v) => [...v].sort((a, b) => a - b)[v.length >> 1];
+  assert.ok(median(ruins) >= 4 && median(caves) >= 4, `im Mittel ${median(ruins)} Ruinen und ${median(caves)} Höhlen`);
+  assert.ok(short <= SEEDS.length / 10, `${short} von ${SEEDS.length} Welten mit weniger als drei Ruinen`);
 });
