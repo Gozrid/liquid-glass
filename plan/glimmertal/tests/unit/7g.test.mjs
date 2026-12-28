@@ -131,10 +131,10 @@ const energy = (a, b = 100) => ({ a: { value: a, max: 100 }, b: { value: b, max:
 const FOODS = R.GOODS.filter((g) => g.kind === 'food');
 const BUFFED = FOODS.filter((f) => f.buff);
 
-test('Tabellen: 40 Gerichte, davon 12 mit Stärke, DISHES ergibt Gegenstand und Rezept', () => {
-  assert.equal(FOODS.length, 40);
-  assert.equal(R.DISHES.length, 24);
-  assert.deepEqual(Object.fromEntries(R.BUFF_KINDS.map((k) => [k, BUFFED.filter((f) => f.buff.kind === k).length])), { speed: 4, light: 4, stamina: 4 });
+test('Tabellen: 60 Gerichte, davon 18 mit Stärke, DISHES ergibt Gegenstand und Rezept', () => {
+  assert.equal(FOODS.length, 60);
+  assert.equal(R.DISHES.length, 44);
+  assert.deepEqual(Object.fromEntries(R.BUFF_KINDS.map((k) => [k, BUFFED.filter((f) => f.buff.kind === k).length])), { speed: 6, light: 6, stamina: 6 });
   for (const d of R.DISHES) {
     const def = itemDef(`item.food.${d.id}`);
     assert.ok(def && def.kind === 'food' && def.energy === d.energy && def.sell === d.sell, d.id);
@@ -145,7 +145,7 @@ test('Tabellen: 40 Gerichte, davon 12 mit Stärke, DISHES ergibt Gegenstand und 
     assert.equal(recipe.days ?? 0, d.days);
     if (d.buff) {
       assert.ok(Object.isFrozen(def.buff) && R.BUFF_KINDS.includes(def.buff.kind), d.id);
-      assert.ok(Number.isSafeInteger(def.buff.ticks) && def.buff.ticks >= 2400 && def.buff.ticks <= 7200, d.id);
+      assert.ok(Number.isSafeInteger(def.buff.ticks) && def.buff.ticks >= 2400 && def.buff.ticks <= 9600, d.id);
     } else assert.equal(def.buff, undefined, d.id);
   }
   // Die 16 Gerichte des Basis-Commits stehen unverändert vorn, alle neuen dahinter.

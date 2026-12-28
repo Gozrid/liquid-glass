@@ -25,7 +25,7 @@
 //
 // 7G · Küche, Werkzeug und Vorkommen (technik.md 16.5), als mit „7G“ kommentierte Anhänge:
 // TOOLS                    + Spitzhacke ('pick') und Axt ('axe') je Stufe: energy 0 (die Kraft steht in DIG), power = Stufe 1…4
-// GOODS                    + acht neue Werkzeuge, Glimmerbarren, 24 Gerichte. Gerichte mit Stärke tragen
+// GOODS                    + acht neue Werkzeuge, Glimmerbarren, die Gerichte aus DISHES (24, seit H4 44). Gerichte mit Stärke tragen
 //                          buff: { kind: 'speed' | 'light' | 'stamina', ticks }  (Dauer in Schritten, 20 je Sekunde)
 // BUFF_KINDS               ['speed', 'light', 'stamina']
 // buffOf(records, actorId, tick) → { kind, until } oder null       records.buff[actorId] = { kind, until }, wirkt solange tick < until
@@ -38,7 +38,7 @@
 // BUFF_NAME                { speed: 'Flinke Füße', light: 'Eigenes Licht', stamina: 'Ausdauer' }
 //                          bestes Werkzeug der passenden Art aus dem Inventar, mit Ausdauer die Hälfte (auf Viertel abgerundet)
 // RECIPES                  + Glimmerbarren an der Schmiede, Glimmerhacke und -kanne, Spitzhacke und Axt aller Stufen,
-//                          Planken aus Stammholz an der Werkbank, 24 Gerichte
+//                          Planken aus Stammholz an der Werkbank, die Gerichte aus DISHES
 // SHOPS                    + Erz, Barren und Werkzeuge bei Brannik, Axt bei Jorin, Glimmererz bei Fabius
 // Stammholz ist der Block block.log, Eisenerz block.ore_iron (beide seit 11.1 in der Blocktabelle).
 
@@ -107,6 +107,7 @@ export function buffOf(records, actorId, tick) {
   if (!buff || !BUFF_KINDS.includes(buff.kind) || !Number.isSafeInteger(buff.until) || !(tick < buff.until)) return null;
   return { kind: buff.kind, until: buff.until };
 }
+// Korrekturen H4: jede Ernte steckt in mindestens einem Gericht, Auftrag oder Lieblingsgeschenk (unit/k22.test.mjs).
 const crop7 = (n) => `item.crop.${n}`;
 const EGG7 = 'item.egg', COW7 = 'item.milk.cow', GOAT7 = 'item.milk.goat', HONEY7 = 'item.honey', FLOUR7 = 'item.flour';
 const dishRow = (id, name, color, energy, sell, station, input, buff = null, days = 0) => freeze({
@@ -141,6 +142,27 @@ export const DISHES = freeze([
   dishRow('mountain_cheese', 'Bergkäse', [240, 210, 140], 40, 130, 'barrel', { [COW7]: 3 }, null, 5),
   dishRow('fruit_salad', 'Erdbeeren mit Honig', [236, 96, 110], 43, 140, null, { [crop7('strawberry')]: 2, [HONEY7]: 1 }),
   dishRow('veggie_stew', 'Gemüseeintopf', [190, 120, 70], 45, 145, 'stove', { [crop7('carrot')]: 1, [crop7('potato')]: 1, [crop7('cabbage')]: 1, [crop7('beet')]: 1 }),
+  // Korrekturen H4 · die 24 Pflanzen aus 7F in der Küche
+  dishRow('radish_salad', 'Radieschensalat', [226, 96, 120], 22, 60, null, { [crop7('radish')]: 2, [crop7('lettuce')]: 1 }),
+  dishRow('pea_soup', 'Erbsensuppe', [140, 184, 92], 24, 65, 'stove', { [crop7('pea')]: 4, [crop7('potato')]: 1 }),
+  dishRow('rhubarb_cake', 'Rhabarberkuchen', [224, 130, 132], 32, 95, 'oven', { [crop7('rhubarb')]: 2, [FLOUR7]: 1, [EGG7]: 1 }),
+  dishRow('cucumber_salad', 'Gurkensalat', [150, 200, 120], 28, 80, null, { [crop7('cucumber')]: 2, [crop7('tomato')]: 1 }),
+  dishRow('blueberry_pancakes', 'Heidelbeerpfannkuchen', [120, 112, 186], 30, 90, 'stove', { [crop7('blueberry')]: 3, [FLOUR7]: 1, [EGG7]: 1 }),
+  dishRow('melon_bowl', 'Melonenschale', [244, 128, 112], 48, 155, null, { [crop7('melon')]: 1, [crop7('mint')]: 1 }, ['speed', 6000]),
+  dishRow('onion_tart', 'Zwiebelkuchen', [232, 196, 120], 33, 100, 'oven', { [crop7('onion')]: 2, [FLOUR7]: 1, [EGG7]: 1 }),
+  dishRow('parsnip_soup', 'Pastinakensuppe', [238, 226, 178], 32, 95, 'stove', { [crop7('parsnip')]: 2, [crop7('thyme')]: 1 }),
+  dishRow('brussels_gratin', 'Rosenkohlauflauf', [158, 184, 100], 37, 115, 'oven', { [crop7('brussels')]: 2, [COW7]: 1 }),
+  dishRow('chamomile_tea', 'Kamillentee', [244, 224, 130], 20, 50, 'stove', { [crop7('chamomile')]: 4 }),
+  dishRow('sage_potatoes', 'Salbeikartoffeln', [206, 196, 120], 25, 70, 'stove', { [crop7('potato')]: 2, [crop7('sage')]: 2 }),
+  dishRow('spinach_pie', 'Spinatstrudel', [108, 150, 84], 40, 125, 'oven', { [crop7('spinach')]: 2, [FLOUR7]: 1, [GOAT7]: 1 }, ['stamina', 4800]),
+  dishRow('apple_pie', 'Apfelkuchen', [226, 164, 92], 37, 115, 'oven', { [crop7('apple')]: 3, [FLOUR7]: 1, [EGG7]: 1 }),
+  dishRow('cherry_cake', 'Kirschkuchen', [196, 60, 76], 35, 105, 'oven', { [crop7('cherry')]: 3, [FLOUR7]: 1, [EGG7]: 1 }),
+  dishRow('pear_compote', 'Birnenkompott', [226, 212, 120], 44, 140, 'stove', { [crop7('pear')]: 2, [HONEY7]: 1 }),
+  dishRow('lavender_honey', 'Lavendelhonig', [196, 160, 206], 36, 110, null, { [crop7('lavender')]: 1, [HONEY7]: 1 }),
+  dishRow('stuffed_peppers', 'Gefüllte Paprika', [222, 72, 48], 58, 190, 'stove', { [crop7('pepper')]: 2, 'item.food.goat_cheese': 1 }, ['stamina', 7200]),
+  dishRow('glimmer_jam', 'Glimmermarmelade', [255, 190, 92], 57, 190, 'stove', { [crop7('glimmerberry')]: 2, [HONEY7]: 1 }, ['light', 9600]),
+  dishRow('moon_tea', 'Mondtee', [196, 204, 250], 31, 90, 'stove', { [crop7('moonherb')]: 3 }, ['light', 7200]),
+  dishRow('star_lemonade', 'Sternenlimonade', [170, 222, 255], 60, 230, null, { [crop7('starlily')]: 1, [crop7('mint')]: 1, [HONEY7]: 1 }, ['speed', 9600]),
 ]);
 const dishGood = (d) => good(`item.food.${d.id}`, d.name, d.color, 'food', { sell: d.sell, energy: d.energy, ...(d.buff ? { buff: d.buff } : {}) });
 
@@ -350,7 +372,7 @@ export const SHOPS = freeze({
   ], offers([COPPER, IRON, GLIMMER])),
   lotte: shop('Lottes Backstube', 'Das Maisbrot ist noch warm. Den Rand teile ich am liebsten.', [
     offer(F('corn_bread'), 160), offer(F('strawberry_cake'), 130), offer(F('leek_pie'), 215, 4),
-  ], offers([C('wheat'), C('strawberry'), FLOUR, EGG])),
+  ], offers([C('wheat'), C('strawberry'), FLOUR, EGG, ...['apple', 'cherry', 'pear', 'rhubarb', 'blueberry'].map(C)])),
   ole: shop('Oles Anleger', 'Die Tränken sind gefüllt. Habt ihr auf dem Hof schon einen Stall gebaut?', [
     offer(animal('chicken')), offer(animal('goat')), offer(animal('cow')), offer(animal('sheep')), offer(FEED),
   ], offers([EGG, GOAT, COW, WOOL])),
@@ -360,10 +382,11 @@ export const SHOPS = freeze({
   ], offers(CROP_NAMES.map(C))),
   anselm: shop('Anselms Imkerei', 'Heute tragen sie Pollen vom Waldrand heim. Seht ihr die gelben Höschen?', [
     offer(HONEY, 65), offer(F('honey_milk'), 115, 3),
-  ], offers([C('marigold'), C('sunflower')])),
+  ], offers([C('marigold'), C('sunflower'), ...['lavender', 'tulip', 'aster', 'snowdrop', 'chamomile'].map(C)])),
   gerda: shop('Zum Kupferkessel', 'Setzt euch an den Herd. Für frierende Hände habe ich immer eine Tasse frei.', [
     offer(F('carrot_soup'), 75), offer(F('herb_tea'), 65), offer(F('beet_stew'), 140, 4),
-  ], offers([C('carrot'), C('beet'), C('mint'), COW, HONEY])),
+  ], offers([C('carrot'), C('beet'), C('mint'), COW, HONEY,
+    ...['onion', 'pea', 'spinach', 'brussels', 'parsnip', 'radish', 'cucumber', 'pepper', 'sage', 'thyme'].map(C)])),
   jorin: shop('Jorins Forsthütte', 'Nehmt Planken vom unteren Stapel. Das Holz oben muss noch trocknen.', [
     offer('block.log', 8), offer(PLANK, 4), offer('block.fence', 9),
     // 7G · Stammholz gibt es oben, die Axt dazu
@@ -377,7 +400,7 @@ export const SHOPS = freeze({
     ...SEED_OFFERS_7F.fabius,
     // 7G · Seltenes aus den Bergen
     offer('block.ore_glimmer', 120, 5),
-  ], offers([CLOTH, IRON, F('leek_pie')])),
+  ], offers([CLOTH, IRON, F('leek_pie'), ...['melon', 'glimmerberry', 'starlily', 'moonherb'].map(C)])),
 });
 
 export const shopOf = (personId) => Object.hasOwn(SHOPS, personId) ? SHOPS[personId] : null;

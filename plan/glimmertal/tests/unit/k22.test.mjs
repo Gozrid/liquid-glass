@@ -13,7 +13,9 @@ const { blockTable } = await load('content/catalog.js');
 const { createSimulation, baseRules } = await load('sim/actions.js');
 const { craftRules } = await load('sim/crafting.js');
 const { tradeRules, tradeSystem } = await load('sim/trade.js');
-const { villageRules } = await load('sim/village.js');
+const { villageConversation, villageRules } = await load('sim/village.js');
+const { PEOPLE, SIDE_STORIES, giftOf, personDef } = await load('content/people/index.js');
+const { CROPS } = await load('content/farm.js');
 const { tickAt } = await load('sim/clock.js');
 const { createWorld } = await load('world/chunks.js');
 const { moveBody, BODY, raycast } = await load('world/collision.js');
@@ -98,4 +100,57 @@ test('H1 · Waffen sind unverkäuflich, Barren billiger, was schon in der Kiste 
   assert.deepEqual(g.state().records.shipping.main.items, { [staff]: 2 });
   assert.equal(g.act('a', 'ship.take', { pos: crate, itemId: staff, count: 2 }), 'ok');
   assert.equal(g.inv('a')[staff], 3);
+});
+
+// ---------- H4 ----------
+const NEW = CROPS.slice(16).map((c) => c.produce);
+/** Prüffeld, auf dem jede Person des Dorfs neben den beiden steht. */
+const village = { personAt: (id) => (personDef(id) ? { id, pos: [4.5, 1, 3.5] } : null), peopleAt: () => [], marketAt: () => null };
+const dorf = (records, more = {}) => start({ records, config: { village }, ...more });
+
+test('H4 · jede der 24 neuen Ernten hat ein Gericht, einen Auftrag oder jemanden, der sie mag, und einen Laden, der sie kauft', () => {
+  assert.equal(NEW.length, 24);
+  const cooked = new Set(R.RECIPES.flatMap((r) => Object.keys(r.in)));
+  const wished = new Set([...PEOPLE.flatMap((p) => [p.gift.itemId, p.alsoLikes.itemId, p.quest.request.itemId]), ...SIDE_STORIES.flatMap((s) => s.steps.flatMap((x) => x.request?.itemId ?? []))]);
+  for (const id of NEW) {
+    assert.ok(cooked.has(id) || wished.has(id), id);
+    const buyers = Object.entries(R.SHOPS).filter(([, shop]) => shop.sell.some((o) => o.itemId === id && o.price === undefined));
+    assert.equal(buyers.length, 1, `${id}: genau ein Laden, zum Listenpreis`);
+  }
+  const count = Object.fromEntries(['lotte', 'gerda', 'anselm', 'fabius'].map((id) => [id, R.SHOPS[id].sell.filter((o) => NEW.includes(o.itemId)).length]));
+  assert.deepEqual(count, { lotte: 5, gerda: 10, anselm: 5, fabius: 4 });
+});
+
+test('H4 · zwei Lieblingsgeschenke je Person, jedes mit eigenem Dank, zusammen eines am Tag', () => {
+  assert.equal(new Set(PEOPLE.map((p) => p.alsoLikes.itemId)).size, 12, 'jede mag etwas anderes');
+  for (const p of PEOPLE) {
+    assert.ok(NEW.includes(p.alsoLikes.itemId) && p.alsoLikes.itemId !== p.gift.itemId, p.id);
+    assert.equal(giftOf(p, 'block.stone'), null);
+    const [first, second] = [p.gift, p.alsoLikes];
+    const g = dorf(bag({ [first.itemId]: 1, [second.itemId]: 2, 'block.stone': 1 }));
+    const give = (itemId) => g.act('a', 'village.gift', { personId: p.id, itemId });
+    assert.equal(give('block.stone'), 'invalid');
+    assert.equal(give(second.itemId), 'ok');
+    assert.equal(g.state().records.villageTalk.a.text, second.text);
+    assert.equal(g.state().records.villageReputation[p.id].value, 2);
+    assert.deepEqual([give(first.itemId), give(second.itemId)], ['not_needed', 'not_needed'], 'heute nichts mehr');
+    assert.equal(g.inv('a')[first.itemId], 1);
+    const next = dorf({ ...g.state().records }, { tick: tickAt(2, 8) });
+    assert.equal(next.act('a', 'village.gift', { personId: p.id, itemId: first.itemId }), 'ok', 'morgen das andere');
+    assert.equal(next.state().records.villageTalk.a.text, first.text);
+    const view = villageConversation(next.state(), p.id, 'a');
+    assert.deepEqual([view.gift.itemId, view.alsoLikes.itemId], [first.itemId, second.itemId]);
+    assert.ok(!view.alsoLikes.text.includes('{'));
+  }
+});
+
+test('H4 · Mira und Selma wünschen sich Blumen statt Stoff, auch wenn der Auftrag schon angenommen war', () => {
+  for (const [personId, itemId, rewardId] of [['mira', 'item.crop.lavender', 'item.food.herb_tea'], ['selma', 'item.crop.aster', 'item.food.spring_salad']]) {
+    const g = dorf(bag({ 'item.cloth': 2, [itemId]: 2 }, { villageQuest: { [personId]: { stage: 'accepted', day: 1 } } }));
+    assert.equal(g.act('a', 'village.quest.complete', { personId }), 'ok');
+    assert.deepEqual(g.inv('a'), { 'item.cloth': 2, [rewardId]: 2 }, 'der Stoff bleibt');
+  }
+  const { quest } = personDef('mira');
+  assert.ok(2 * itemDef(quest.reward.itemId).sell > 2 * itemDef(quest.request.itemId).sell);
+  assert.deepEqual(SIDE_STORIES.find((s) => s.personId === 'mira').steps.find((x) => x.id === 'stoff').request, { itemId: 'item.cloth', count: 1 });
 });

@@ -20,7 +20,7 @@
 //   SideView = { id, personId, title, stage: 'locked' | 'active' | 'completed', requiredReputation, reward, count,
 //                index (ab 1), step: { id, kind, text, label?, request? } oder null, text }
 // villageConversation(state, id, actorId) → { …, side: SideView oder null }
-//   Alle Texte der Sicht sind mit den Namen der Figuren ausgefüllt (7N, addressText aus content/people): text, gift.text,
+//   Alle Texte der Sicht sind mit den Namen der Figuren ausgefüllt (7N, addressText aus content/people): text, gift.text, alsoLikes.text,
 //   quest.text, quest.done, side.text, side.step.text. Angesprochen wird actorId, die andere Figur ist die Partnerin.
 // fabiusReturn(day) → { season, dayOfSeason } oder null   nächster Besuchstag von Fabius, null: Er ist an diesem Spieltag da
 // playerNames(state, actorId) → { self, other }   Namen aus look[actorId].name und dem Aussehen der anderen Figur, sonst ''
@@ -35,7 +35,7 @@
 //   sideStory[personId] = { step, done: [Schritt…] }, abgeschlossen { step: SIDE_END, done, reward: { itemId, count, by, day } }
 //   story.folgejahr.done erhält beim ersten Besuch je Fest 'fest.<jahreszeit>', beide Figuren die gemeinsame Gabe.
 
-import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, personDef, sideStoryOf } from '../content/people/index.js';
+import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, giftOf, personDef, sideStoryOf } from '../content/people/index.js';
 import folgejahr from '../content/chapters/folgejahr.js';
 import { solidAt } from '../world/collision.js';
 import { checkTarget, hasFields } from './building.js';
@@ -338,7 +338,7 @@ export function playerNames(state, actorId) {
 export function villageConversation(state, id, actorId) {
   const person = personDef(id);
   if (!person) return null;
-  const { name, role, gift, quest, greeting, familiar } = person;
+  const { name, role, gift, alsoLikes, quest, greeting, familiar } = person;
   const names = playerNames(state, actorId);
   const fill = (text) => (typeof text === 'string' ? addressText(text, names) : text);
   const reputation = villageReputation(state, id);
@@ -347,7 +347,7 @@ export function villageConversation(state, id, actorId) {
   const text = recent?.personId === id ? recent.text : reputation >= 3 ? familiar : greeting;
   const side = villageSideStory(state, id);
   return {
-    id, name, role, text: fill(text), gift: { ...gift, text: fill(gift.text) },
+    id, name, role, text: fill(text), gift: { ...gift, text: fill(gift.text) }, alsoLikes: { ...alsoLikes, text: fill(alsoLikes.text) },
     quest: { ...quest, text: fill(quest.text), done: fill(quest.done), stage }, reputation,
     side: side && { ...side, text: fill(side.text), step: side.step && { ...side.step, text: fill(side.step.text) } },
   };
@@ -386,8 +386,9 @@ export const villageRules = Object.freeze({
     return records;
   }),
   'village.gift': withPerson(['itemId'], ({ state, actorId, person, tick, day, payload }) => {
-    const { id, gift } = person;
-    if (payload.itemId !== gift.itemId) return { reject: 'invalid' };
+    const { id } = person;
+    const gift = giftOf(person, payload.itemId);
+    if (!gift) return { reject: 'invalid' };
     const daily = state.records.villageDaily?.[id] ?? {};
     if (daily.giftDay === day) return { reject: 'not_needed' };
     const inventory = take(inventoryOf(state, actorId), gift.itemId);
@@ -544,7 +545,7 @@ export const markLimit = (records) => friendHelps(records, 'marks').reduce((n, u
 
 /** Geschenk eines Morgens: Gegenstände oder Saat, nach Plan der Person (ganzzahlig, für beide Geräte gleich). Saat nur, wenn sie ab
  *  heute noch reif wird: keine Bäume, Glimmersaat erst nach dem Finale. Wird am Ende der Jahreszeit nichts mehr reif, gibt es Futter. */
-function giftOf(unlock, day, records) {
+function morningGift(unlock, day, records) {
   const { seasonIndex, dayOfSeason } = calendarOf(day);
   if (unlock.visit) return dayOfSeason === FABIUS_DAYS[0] + 1 ? unlock.items : null;
   const offset = PEOPLE.findIndex((p) => p.id === unlock.personId);
@@ -573,7 +574,7 @@ export const friendshipSystem = Object.freeze({
     let delivery = { ...(isObj(records.delivery?.main?.items) ? records.delivery.main.items : {}) };
     let given = false;
     for (const unlock of friendHelps(records, 'gift')) {
-      const items = giftOf(unlock, today, records);
+      const items = morningGift(unlock, today, records);
       for (const [itemId, n] of Object.entries(items ?? {})) {
         delivery[itemId] = (Number.isSafeInteger(delivery[itemId]) ? delivery[itemId] : 0) + n;
         given = true;
