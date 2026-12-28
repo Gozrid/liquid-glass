@@ -14,6 +14,7 @@
 //   stalls  freie Plätze an allen Trögen (content/farm.js · freeStalls). Ohne stalls bleiben Tiere ohne Satz.
 // infoLine(itemId, stand) → text und use in einer Zeile
 // Gerechnet wird use aus RECIPES und sell. Neue Rezepte und Gegenstände brauchen hier keinen eigenen Text.
+// oreText(blockId) → 'Dafür braucht ihr eine Kupferspitzhacke.' zu einem Erz, das block.remove mit no_tool ablehnt, sonst ''
 // searchHit(suche, [name…]) → true, wenn jedes Wort der Suche in einem der Namen steht, ohne Rücksicht auf Groß- und
 //           Kleinschreibung und Umlaute: „mohre“, „MÖHRE“ und „moehre“ finden Möhren. Leere Suche trifft alles.
 // SEASON_NAME · seasonSpan([season…], im = false) → 'Frühling' · 'Frühling und Sommer' · 'Frühling bis Herbst' · 'Das ganze Jahr'
@@ -21,7 +22,7 @@
 
 import { cropOfSeed, finaleDone, GLIMMER_FRUIT, ripensFrom, sowSeasons } from '../content/farm.js';
 import { itemDef } from '../content/items.js';
-import { BUFF_NAME, RECIPES, TOOLS } from '../content/recipes.js';
+import { BUFF_NAME, ORE_NEEDS, RECIPES, TOOLS } from '../content/recipes.js';
 import { calendarOf } from '../sim/clock.js';
 import { seeksPet } from '../sim/farm.js';
 
@@ -88,6 +89,9 @@ export function infoLine(itemId, stand) {
   const { text, use } = itemInfo(itemId, stand);
   return [text, use].filter(Boolean).join(/[.“]$/.test(text) ? ' ' : ' · ');
 }
+
+/** Welche Spitzhacke ein gewachsenes Erz braucht (Korrekturen H1), '' bei allem anderen. */
+export const oreText = (blockId) => (Object.hasOwn(ORE_NEEDS, blockId) ? `Dafür braucht ihr eine ${itemDef(`item.tool.pick.${ORE_NEEDS[blockId]}`).name}.` : '');
 
 const plainText = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ß/g, 'ss');
 const spelledOut = (s) => plainText(s.toLowerCase().normalize('NFC').replace(/[äöü]/g, (c) => `${plainText(c)}e`));

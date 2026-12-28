@@ -79,7 +79,7 @@ import { createInvites, edgeTurn, nearestGhost } from './ui/invite.js';
 import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
-import { infoLine } from './ui/item-info.js';
+import { infoLine, oreText } from './ui/item-info.js';
 import { animalOfItem, FEED, freeStalls } from './content/farm.js';
 import { isCreditsStep, mountJournal } from './ui/journal.js';
 import { turnOf, wayTo } from './ui/compass.js';
@@ -858,6 +858,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Der eine Satz zu einer abgelehnten eigenen Aktion, im Tagebuch, im Dorfgespräch und im Spielbild derselbe (Korrekturen B1). */
   function refusal(reason, { kind, payload } = {}) {
     if (villagePanel.isOpen() && reason === 'locked') return 'Dafür braucht ihr mehr Ruf.';
+    const ore = kind === 'block.remove' && reason === 'no_tool' ? oreText(world.getBlock(...payload.pos)) : '';
+    if (ore) return ore;
     const view = kind?.startsWith('story.') ? storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }) : null;
     return storyReason(reason, {
       kind, payload, view, step: view && STORY_CHAPTERS[view.chapterId].steps.find((s) => s.id === view.id), peaceful: !!view?.peaceful,

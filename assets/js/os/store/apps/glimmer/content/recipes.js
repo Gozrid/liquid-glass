@@ -31,6 +31,8 @@
 // buffOf(records, actorId, tick) → { kind, until } oder null       records.buff[actorId] = { kind, until }, wirkt solange tick < until
 // DISHES                   [{ id, name, color, energy, sell, station, input, buff, days }…]   Gerichtstabelle 7G, nur anhängen
 // DIG                      { [blockId]: { tool: 'pick' | 'axe', cost: [Hand, Holz, Kupfer, Eisen, Glimmer] } }   gewachsene Blöcke
+// ORE_NEEDS                { [blockId]: Stufe }   gewachsenes Erz, das erst ab dieser Spitzhacke bricht (Korrekturen H1)
+// oreTool(blockId, inventory) → fehlende Spitzhacke (Eintrag aus TOOLS) oder null   zählt wie digCost die beste im Inventar
 // digCost(blockId, inventory, stamina = false) → Kraft für das Abbauen oder 0 (Block steht nicht in DIG)
 // effort(cost, stamina) → cost, mit Ausdauer die Hälfte auf Viertel abgerundet · STAMINA_FACTOR = 0.5
 // BUFF_NAME                { speed: 'Flinke Füße', light: 'Eigenes Licht', stamina: 'Ausdauer' }
@@ -146,7 +148,7 @@ export const GOODS = freeze([
   ...TOOLS.slice(0, 8).map(toolGood),
   // Material
   good('item.ingot.copper', 'Kupferbarren', [206, 128, 82], 'material', { sell: 30 }),
-  good('item.ingot.iron', 'Eisenbarren', [176, 180, 188], 'material', { sell: 55 }),
+  good('item.ingot.iron', 'Eisenbarren', [176, 180, 188], 'material', { sell: 40 }),
   good('item.cloth', 'Stoff', [236, 226, 206], 'material', { sell: 170 }),
   good('item.flour', 'Mehl', [244, 238, 222], 'material', { sell: 30 }),
   // Gerichte: energy 15 bis 60, teurere Zutaten geben mehr
@@ -172,7 +174,7 @@ export const GOODS = freeze([
   ...wearGoods(),                                                            // 7N · Kleidung (Block am Dateiende)
   // 7G · Spitzhacken und Äxte, Glimmerbarren, Gerichte aus DISHES
   ...TOOLS.slice(8).map(toolGood),
-  good('item.ingot.glimmer', 'Glimmerbarren', [150, 222, 208], 'material', { sell: 150 }),
+  good('item.ingot.glimmer', 'Glimmerbarren', [150, 222, 208], 'material', { sell: 100 }),
   ...DISHES.map(dishGood),
 ]);
 
@@ -521,6 +523,14 @@ export const DIG = freeze({
   // Himmelsstein (7W, Himmelsinseln) ist gewachsener Fels und kostet wie Stein. Formerstein und Ruinen bleiben frei.
   'block.skystone': dig('pick', [2, 1, 0.75, 0.5, 0.25]),
 });
+/** Korrekturen H1 · Mindeststufe der Spitzhacke je gewachsenem Erz. Kupfererz geht mit allem. Ausnahmen: sim/building.js · oreNeed. */
+export const ORE_NEEDS = freeze({ 'block.ore_iron': 'copper', 'block.ore_glimmer': 'iron' });
+export function oreTool(blockId, inventory) {
+  const tier = typeof blockId === 'string' && Object.hasOwn(ORE_NEEDS, blockId) ? ORE_NEEDS[blockId] : null;
+  if (!tier) return null;
+  const need = TOOLS.find((t) => t.kind === 'pick' && t.tier === tier);
+  return (toolOf(inventory, 'pick')?.power ?? 0) >= need.power ? null : need;
+}
 /** Ausdauer halbiert die Kraft fürs Abbauen, auf Viertel abgerundet. */
 export const STAMINA_FACTOR = 0.5;
 /** Kraft mit Ausdauer: die Hälfte, auf Viertel abgerundet. Auch für Hacke und Kanne in sim/farm.js gedacht (Anschluss 7F/I). */
