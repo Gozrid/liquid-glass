@@ -26,13 +26,19 @@ const tap = (p, sel) => { const n = p.page.locator(`${WIN} ${sel}`).first(); ret
 const settled = (p) => until(p, (d) => !d.pending(), null, 15000);
 const plain = (p, sel) => p.page.evaluate(([w, s]) => { const e = document.querySelector(`${w} ${s}`); return e?.getClientRects().length ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, [WIN, sel]);
 const shows = async (p, sel, text, ms = 5000) => { for (const end = Date.now() + ms; Date.now() < end;) { if ((await plain(p, sel)).includes(text)) return true; await sleep(60); } return false; };
-/** Liegt sel ganz im Bild und ist es nirgends breiter als sein Kasten? */
+/** Liegt sel ganz im Bild, ist es nirgends breiter als sein Kasten und deckt keine Tafel des Spiels es zu? */
 const fits = (p, sel) => p.page.evaluate(([w, s]) => { const n = document.querySelector(`${w} ${s}`), r = n?.getBoundingClientRect(), g = document.querySelector(`${w} .glim-play`).getBoundingClientRect();
-  return !!r?.width && r.left >= g.left - 1 && r.right <= g.right + 1 && r.top >= g.top - 1 && r.bottom <= g.bottom + 1 && n.scrollWidth <= n.clientWidth + 1; }, [WIN, sel]);
+  return !!r?.width && r.left >= g.left - 1 && r.right <= g.right + 1 && r.top >= g.top - 1 && r.bottom <= g.bottom + 1 && n.scrollWidth <= n.clientWidth + 1 && !document.querySelector(`${w} .glim-turn`); }, [WIN, sel]);
+/** Neues Format. Am Handy quer bittet Glimmertal um Hochformat (B15), dort tippt B einmal „Trotzdem weiter“. */
+async function resize(p, box) {
+  await p.page.setViewportSize(box); await sleep(600);
+  const go = p.page.locator(`${WIN} .glim-turn button`);
+  if (await go.count()) { await go.first().tap(); await sleep(300); }
+}
 /** B in drei Formaten, danach wieder am Tablet. */
 async function formats(p, name, sel) {
   for (const [size, box] of Object.entries(SIZES)) {
-    await p.page.setViewportSize(box); await sleep(600);
+    await resize(p, box);
     await shot(p, `${name}-${size}`);
     t.check(`${name} passt ins Bild · ${size}`, await fits(p, sel));
   }
@@ -122,7 +128,7 @@ for (const [name, blockId, needs, less] of [['eisen', 'block.ore_iron', 'copper'
     t.check(`B · ohne die Spitzhacke: „${text}“`, await hears(B, text), J([await dbg(B, (d) => [d.target(), d.lastResult()])]));
     t.check('B · das Erz steht noch, die Kraft bleibt', await dbg(B, (d, p) => d.block(...p), spot.ore) === blockId && await dbg(B, (d) => d.energy().value) === energy);
     for (const [size, box] of Object.entries(SIZES)) {
-      await B.page.setViewportSize(box); await sleep(600);
+      await resize(B, box);
       await dbg(B, (d) => d.act('break'));
       t.check(`Meldung am Erz passt ins Bild · ${size}`, await shows(B, STATUS, text) && await fits(B, STATUS));
       await shot(B, `erz-${name}-${size}`);
@@ -180,7 +186,7 @@ await part('imker', () => {
   await Promise.all([A, B].map((p) => shot(p, `neues-rezept-${p.tag}`)));
   const LONG = 'Neue Rezepte: Glimmerbarren, Glimmerspitzhacke und Glimmeraxt';
   for (const [size, box] of Object.entries(SIZES)) {
-    await B.page.setViewportSize(box); await sleep(600);
+    await resize(B, box);
     await dbg(B, (d, text) => d.hud.setStatus(text, null, 4000), LONG); await sleep(300);
     t.check(`die längste Meldung passt ins Bild · ${size}`, await shows(B, STATUS, LONG) && await fits(B, STATUS));
     await shot(B, `neue-rezepte-${size}`);
