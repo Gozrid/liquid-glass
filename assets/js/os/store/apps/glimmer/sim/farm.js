@@ -66,7 +66,8 @@
 //   · petAt({ eye, dir, limit, pets }) · farmUseOf({ target, pet, held, records, actorId, tick }) (Kopfkommentare unten).
 //
 // Ankündigungen (Korrekturen H19, technik.md 11.8, rein, stehen am Ende der Datei)
-//   dayNotes(day, records, { actorId, berries }) → [Satz…]     höchstens NOTES_MAX Einträge für die Morgenkarte. berries: Dieses Gerät
+//   dayNotes(day, records, { actorId, berries, village }) → [Satz…]   höchstens NOTES_MAX Einträge für die Morgenkarte. village: Es gibt
+//                                              Lindhain, dann kündigt sie das Fest an (G11): zwei Tage vorher und am Tag selbst. berries: Dieses Gerät
 //                                              hat noch nicht erfahren, dass reife Glimmerpflanzen Besuch anlocken (H16)
 //   seeksPet(records, actorId) → Boolean       Finale vorbei, die Figur hat noch kein eigenes Glimmerwesen
 //   eveningNote({ day, minute }, records) → { id, text } oder null     was am Abend und in der Nacht gerade zu sagen ist
@@ -78,6 +79,7 @@
 //   Ändert keine Blöcke und nie die Uhr.
 
 import { AIR, isCell, checkTarget, hasFields } from './actions.js';
+import { nextFestival } from './village.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
 import { spend, dayOf, calendarOf, timeOf, dayLengthOf, SEASON_DAYS } from './clock.js';
 import { eyeOf } from './movement.js';
@@ -787,9 +789,17 @@ export function berryNote(records, actorId) {
   return `Eure ${what} sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.`;
 }
 
+/** Zwei Tage vor dem Fest und am Festtag (G11). Am Tag davor erinnert Hedda daran. */
+function festivalNote(day, records) {
+  const { short, inDays, from, to } = nextFestival(day, records);
+  if (inDays === 2) return `Übermorgen ist ${short}, ${from} bis ${to} Uhr auf dem Marktplatz.`;
+  return inDays ? '' : `Heute ist ${short}! Ab ${from} Uhr auf dem Marktplatz in Lindhain.`;
+}
+
 /** Sätze für die Morgenkarte des Tags. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
-export function dayNotes(day, records = {}, { actorId = null, berries = false } = {}) {
+export function dayNotes(day, records = {}, { actorId = null, berries = false, village = false } = {}) {
   const fest = [], dorf = [], hof = [], fund = [];
+  if (village) fest.push(festivalNote(day, records));
   hof.push(hungerNote(day, records));
   if (berries) hof.push(berryNote(records, actorId));
   return [...fest, seasonNote(day, records), ...dorf, ...hof, ...fund].filter(Boolean).slice(0, NOTES_MAX);

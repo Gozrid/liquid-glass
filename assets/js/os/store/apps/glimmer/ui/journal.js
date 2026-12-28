@@ -40,7 +40,7 @@ import { h } from '../../../../../core/util.js';
 import { style } from '../../../../kit.js';
 import { controlSvg } from './pixels.js';
 import { MAP_HALO, TILE, createMapSurface, mapGrid, mapMarks, mapPixels, seenOf, tilesToFill, MARK_NAME, cleanMarkName } from '../sim/map.js';
-import { fabiusReturn, friendHelps, friendNext, friendUnlocked, friendView, markLimit, villageReputation, villageSideStory } from '../sim/village.js';
+import { fabiusReturn, friendHelps, friendNext, friendUnlocked, friendView, markLimit, villageDates, villageReputation, villageSideStory } from '../sim/village.js';
 import { dayLengthOf, timeOf } from '../sim/clock.js';
 import { arrowFocus, controlText, panelKeys, touchOn, freeformHand, copyCheck, copyPayload, cleanName, blueprintName, blueprintRows, blueprintShape,
   sizeText, turnText, thingDef, SEASON_NAME, COPY_PROBLEMS, FREEFORM_LIMITS } from './hud.js';
@@ -767,9 +767,11 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const records = data.records ?? {};
     const people = friendView(records);
     const next = friendNext(records, 3);
+    const dates = data.day ? villageDates(data.day, records) : null;
     const stories = journalStories(records, { day: data.day, nameOf: (id) => thingDef(blocks, id, items)?.name ?? id });
     return [
       h('section.glim-inset.glim-journal-card', { dataset: { view: 'village-next' } }, h('h3', 'Lindhain'),
+        dates && [h('p', { dataset: { id: 'fest' } }, dates.fest), h('p.glim-journal-small', { dataset: { id: 'fabius' } }, dates.fabius)],
         h('p.glim-journal-small', 'Gespräche, Geschenke und Aufträge bringen Herzen. Sie zählen für euch beide, und was ihr freischaltet, bleibt.'),
         stories.count ? [h('h4', `Geschichten: ${stories.told} von ${stories.count} erzählt`),
           h('ul.glim-journal-unlocks', { dataset: { id: 'stories' } }, stories.rows.map((s) =>

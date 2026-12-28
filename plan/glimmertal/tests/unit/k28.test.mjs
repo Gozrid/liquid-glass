@@ -175,3 +175,48 @@ test('G19 ältere Welten ohne first: mit Festvermerk gilt das gespeicherte Jahr,
   assert.deepEqual(g.st().records.villageFestival[FESTIVALS[0].id], { year: 2, day: festDay(0, 2), first: 2 });
   assert.equal(villageFestival(tickAt(festDay(0, 3), NOON), g.st().records).description, spring.again.description);
 });
+
+// ---------------------------------------------------------------------------
+// G11 · Das nächste Fest
+// ---------------------------------------------------------------------------
+const { dayNotes } = await load('sim/farm.js');
+const { villageDates } = await load('sim/village.js');
+
+for (const dayLength of [10, 14, 20]) {
+  test(`G11 nächstes Fest: ein Jahr mit ${dayLength} Minuten Tageslänge, Ankündigung und Uhrzeit stimmen mit dem Fest überein`, () => {
+    const clock = clockFor(dayLength);
+    const records = { world: { info: { dayLength } } };
+    const seen = [];
+    for (let day = 1; day <= YEAR; day++) {
+      const next = nextFestival(day, records);
+      assert.ok(next.inDays >= 0 && next.inDays < 14 && next.day === day + next.inDays);
+      const open = (d, hour, min = 0) => villageFestival(clock.tickAt(d, hour, min), records)?.id ?? null;
+      assert.deepEqual([open(next.day, next.from - 1, 59), open(next.day, next.from), open(next.day, next.to - 1, 59), open(next.day, next.to)], [null, next.id, next.id, null]);
+      for (let d = day; d < next.day; d++) assert.equal(open(d, 12), null);
+      const notes = dayNotes(day, records, { village: true }).filter((text) => /Marktplatz/.test(text));
+      assert.equal(notes.length, [0, 2].includes(next.inDays) ? 1 : 0, `Tag ${day}`);
+      if (next.inDays === 2) assert.equal(notes[0], `Übermorgen ist ${next.name}, 11 bis 17 Uhr auf dem Marktplatz.`);
+      if (next.inDays === 0) { assert.equal(notes[0], `Heute ist ${next.name}! Ab 11 Uhr auf dem Marktplatz in Lindhain.`); seen.push(next.name); }
+      assert.deepEqual(dayNotes(day, records).filter((text) => /Marktplatz/.test(text)), [], 'ohne Dorf keine Ankündigung');
+    }
+    assert.deepEqual(seen, FESTIVALS.map((f) => f.name));
+  });
+}
+
+test('G11 Dorfseite und Name nach dem Finale', () => {
+  assert.deepEqual(villageDates(7), { fest: 'Nächstes Fest: Blütenfest am 12. Frühling, in 5 Tagen, 11 bis 17 Uhr auf dem Marktplatz.', fabius: 'Fabius kommt am 3., 8. und 12. Tag jeder Jahreszeit.' });
+  assert.match(villageDates(11).fest, /Frühling, morgen, 11/);
+  assert.match(villageDates(12).fest, /Frühling, heute, 11/);
+  assert.match(villageDates(13).fest, /Sommertafel am 12\. Sommer, in 13 Tagen/);
+  const records = { story: finished() };
+  assert.equal(nextFestival(20, records).name, 'Lange Sommertafel');
+  assert.equal(dayNotes(24, records, { village: true })[0], 'Übermorgen ist Sommertafel, 11 bis 17 Uhr auf dem Marktplatz.');
+});
+
+test('G11 Hedda spricht an den zwei Tagen vor dem Fest davon', () => {
+  const g = partie({ records: { villageHeard: { hedda: { chapter: 'prolog', day: 1 }, gerda: { chapter: 'prolog', day: 1 } } } });
+  const said = [9, 10, 11].map((day) => { at(g, day); return [heard(g, 0, 'hedda'), heard(g, 0, 'gerda')]; });
+  assert.ok(!Object.values(FESTIVAL_EVE).includes(said[0][0]));
+  assert.deepEqual([said[1][0], said[2][0]], [FESTIVAL_EVE[2], FESTIVAL_EVE[1]]);
+  assert.ok(said.every(([, gerda]) => !Object.values(FESTIVAL_EVE).includes(gerda)));
+});

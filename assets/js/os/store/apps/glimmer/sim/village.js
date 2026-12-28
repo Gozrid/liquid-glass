@@ -16,6 +16,7 @@
 // nextFestival(day, records?) → { id, name, short, season, dayOfSeason, day, inDays, from, to }   das nächste Fest ab diesem Spieltag, am Festtag
 //                                                       selbst inDays 0 (G11). name wie auf der Tafel, short der Name im Satz, from
 //                                                       und to volle Stunden aus FESTIVALS
+// villageDates(day, records?) → { fest, fabius }          zwei Sätze für die Dorfseite im Tagebuch
 // festivalAhead(tick, records?, dayLength?) → Name oder null  Fest, das heute noch kommt oder läuft und das ihr dieses Jahr noch
 //                                                       nicht mitgefeiert habt (Hinweis am Bett, H17)
 // finaleDone(records) → boolean                          story.finale.done enthält 'abspann'
@@ -117,6 +118,16 @@ export function nextFestival(day, records) {
   while (!festivalOn(next)) next += 1;
   const { id, season, dayOfSeason, name, from, to } = festivalOn(next);
   return { id, name: finaleDone(records) ? FESTIVALS_AFTER[season].name : name, short: name, season, dayOfSeason, day: next, inDays: next - day, from, to };
+}
+
+/** Kalender der Dorfseite: { fest, fabius }, zwei fertige Sätze (G11). */
+export function villageDates(day, records) {
+  const { short, season, dayOfSeason, inDays, from, to } = nextFestival(day, records);
+  const when = inDays === 0 ? 'heute' : inDays === 1 ? 'morgen' : `in ${inDays} Tagen`;
+  return {
+    fest: `Nächstes Fest: ${short} am ${dayOfSeason}. ${SEASON_TEXT[season]}, ${when}, ${from} bis ${to} Uhr auf dem Marktplatz.`,
+    fabius: `Fabius kommt am ${FABIUS_DAYS.slice(0, -1).map((n) => `${n}.`).join(', ')} und ${FABIUS_DAYS.at(-1)}. Tag jeder Jahreszeit.`,
+  };
 }
 
 export function festivalAhead(tick, records, dayLength = dayLengthOf(records)) {
@@ -619,6 +630,7 @@ export const villageRules = Object.freeze({
 //   delivery.main (Versandkiste, order.collect), Beete gießen (field.wet = heute, nicht bei Regen), Tröge füllen. Übersprungene Tage
 //   geben nichts nach. Ohne calendar.main nichts.
 import { FRIEND_UNLOCKS, MARK_LIMIT } from '../content/people/unlocks.js';
+import { SEASON_TEXT } from '../content/blocks.js';
 import { CROPS, FEED, TROUGH_MAX, ripensFrom, weatherOf, wetsFields } from '../content/farm.js';
 
 const friendRep = (records, personId) => villageReputation({ records }, personId);

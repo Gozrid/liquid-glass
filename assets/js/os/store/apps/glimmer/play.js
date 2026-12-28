@@ -701,7 +701,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const note = woke === null ? null : woke <= MORNING.empty ? 'exhausted' : woke <= MORNING.awake ? 'awake' : woke <= MORNING.late ? 'late' : null;
     morningEnergy = null;
     const berries = !prefs.get(berryKey, null), berry = berries && berryNote(rec, actorId);
-    const notes = dayNotes(l.day, rec, { actorId, berries });
+    const notes = dayNotes(l.day, rec, { actorId, berries, village: !!village });
     showMorning({
       day: l.day, date, weather: date.weather, earned: l.earned || 0,
       sold: Object.keys(l.sold || {}).sort().map((itemId) => ({ itemId, n: l.sold[itemId] })),
@@ -1608,7 +1608,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         voice.stop();
       }
       else if (lastTick !== dialogTick) {
-        if (villageFestival(lastTick, rec)?.id !== villageFestival(dialogTick, rec)?.id) refreshPanel();
+        const [day, before] = [lastTick, dialogTick].map((tick) => worldClock().timeOf(tick).day);   // ein neuer Tag, ein neuer Gruß (G8)
+        if (day !== before || villageFestival(lastTick, rec)?.id !== villageFestival(dialogTick, rec)?.id) refreshPanel();
         dialogTick = lastTick;
       }
     }
