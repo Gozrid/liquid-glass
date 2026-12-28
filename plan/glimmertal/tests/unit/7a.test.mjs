@@ -396,7 +396,7 @@ test('7N × 7F/7K · Nacht nach der Tageslänge der Welt: Glimmerwesen und Schat
 const SRC = (file) => fs.readFileSync(path.join(APPS, 'glimmer', file), 'utf8');
 
 test('7G · Tempo in der Simulation, Stärke gespiegelt, eigenes Licht und Anzeige in der Partie', () => {
-  assert.match(SRC('sim/actions.js'), /stepActor\(world, physics, live\.actors\[id\], motionOf\(id\), input, h, tempoOf\(S\.records, id, live\.tick\)\)/);
+  assert.match(SRC('sim/actions.js'), /stepActor\(world, physics, live\.actors\[id\], motionOf\(id\), input, h, tempoOf\(S\.records, id, live\.tick\), wet\)/);
   const mirrored = PLAY.match(/const MIRRORED = \[([\s\S]*?)\];/)[1];
   assert.match(mirrored, /'buff'/, 'buff gehört in MIRRORED');
   assert.match(PLAY, /const glow = buffLight\(rec, id, lastTick\);/, 'Licht der Stärke je Figur');

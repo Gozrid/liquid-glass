@@ -325,6 +325,7 @@ readState() → Checkpoint                                   bestätigter Stand 
 - **Reihenfolge am Eingang.** `unknown_actor` liefert `rev: null` ohne Delta. Die Wiederholung der zuletzt verbuchten ID wird vor `unknown_kind` erkannt. Verbucht wird nur eine ID, die größer ist als die zuletzt verarbeitete.
 - **Fehlerhafte Daten.** `submitAction` und `applyDelta` werfen bei falsch geformten Daten, fremder Welt oder fehlerhafter Regel und ändern dann nichts. Die Sitzung fängt das ab und gleicht neu ab.
 - **Bewegung.** `sim/movement.js` exportiert `WALK_SPEED` 4,3, `JUMP_SPEED` 9, `GRAVITY` 28, `MAX_FALL` 40, `PITCH_LIMIT` 1,55 und `MAX_DT` 0,1, dazu `lookDir`, `forwardOf`, `rightOf`, `eyeOf(pos, BODY)`, `bodyOverlapsCell(pos, cell, BODY)` und `stepActor`. Figuren behindern einander bei der Bewegung nicht.
+- **Im Wasser (Korrektur W1).** `stepActor` bekommt als letzten Parameter `wet(x, y, z)`, ohne Angabe überall trocken. Die Simulation und das Vorausrechnen beim Gast übergeben `wetOf(water)`: Eine Zelle trägt ab Wasserstufe 4. Es zählen die Zelle der Füße (`y + 0,05`) und die der Brust (`y + 0,9`). „Springen“ gehalten hebt mit `SWIM_UP` 4,5 Blöcken/s, solange die Brust nass ist oder die Füße mehr als 0,3 unter dem Spiegel sind. Darüber stößt sich die Figur ab, die Füße kommen `SWIM_OUT` 1,35 über den Spiegel. So führt jedes Ufer hinaus, das höchstens einen Block über dem Wasser liegt. Ohne „Springen“ sinkt sie höchstens mit `SINK` 3 Blöcken/s, am Grund läuft sie wie an Land. Der Rundgang im Baumeister kennt kein Wasser. Der Hinweis `tauchen` (`ui/controls.js`) kommt je Gerät einmal.
 - **Hilfen für spätere Regeln** aus `sim/actions.js`: `REASONS`, `AIR`, `isCell`, `inReach`, `actorInCell`, `checkTarget`, `blockDef`. `sim/inventory.js` exportiert `inventoryOf`, `countOf`, `normalize`, `take`, `give`, `transfer` und `inventoryRecord`.
 - Die Sitzung legt eine neue Welt an: Welt-ID, zwei Figuren an `spawn.1` und `spawn.2`, Startmaterial. Die Gastgeberin spielt die Figur aus ihrem `hello`, das Gastprofil ohne Zuordnung übernimmt die andere.
 
@@ -1446,6 +1447,8 @@ Ein Schritt mit `agree: 'stations'` nennt zwei verschiedene Anker in `mark` und 
 
 Im Store verwendet Fassung 0.9 Protokoll 7 und Inhaltsstand 4. In der Standardwelt liegen die Gebiete bei `[-12,12,32]`, `[13,8,32]` und `[-36,12,16]`. Die ersten beiden schließen an den Südrand des gesamten Hofbauplans an. Beim Aufwerten eines bebauten Hofs platziert die Gastgeberin die drei Ortsboxen gemeinsam. Vorhandene Ortsboxen, Spieleränderungen einschließlich Luft und die Figuren sind belegt. `records.storyPlace[gebiet].origin` hält den gewählten Platz dauerhaft fest. Für eine zu kleine Welt bleibt die bisherige Inhaltsstufe erhalten. Die Ortsblöcke stammen aus dem Store-Paket und eigene Änderungen aus der Weltdatei.
 
+**Maße des Spiegelsees (Korrekturen W1, W4).** Die Ortsbox reicht seit 1.2 bis y 33 statt 27: In älteren Welten hing sonst in jeder fünften ein Hügel über dem See. `REGIONS[].low` ist derselbe Ort in den früheren Maßen. `regionPlacements` sucht den Platz weiter mit ihnen, jedes Gebiet liegt also in jeder Welt dort, wo es 1.1 hingelegt hätte. Erst danach bekommt der Ort seine volle Höhe. Liegt darüber ein anderer Ort oder die Weltdecke, bleibt er niedrig. Zwei Simse an den Längsseiten des Ruinenbeckens führen aus dem Wasser. Wer beim Update dort im Wasser stand, bekommt durch den Schritt `save/content-6/w1.js` Luft.
+
 Im Tagebuch wählt jede Figur ihre Gabe. Setzen und Abbauen lösen die beiden Werkzeugrichtungen aus. Die Gastgeberin prüft Freischaltung, Ziel, Höhe und Reichweite und bestätigt jeden Eingriff als einzelne Revision.
 
 | Aktion | Ziel und Wirkung |
@@ -1941,7 +1944,7 @@ Scheitert Schritt 2 oder 3, beginnt keine Partie, und eine Tafel nennt den Grund
 
 ### 18.3 · Einen Schritt eintragen
 
-Jeder Eintrag des Korrekturplans, der bestehende Welten ändert, hat eine Datei unter `save/content-6/`. `index.js` legt die Reihenfolge fest: `p2`, `g15`, `g6`. Ein Paket füllt nur `run` in seiner Datei. Zwei Pakete berühren so nie dieselbe Datei. Braucht ein weiterer Eintrag einen Schritt, kommen eine Datei, eine Zeile am Ende der Liste und ein Platz in `parts` (`catalog/spiele.js`) dazu.
+Jeder Eintrag des Korrekturplans, der bestehende Welten ändert, hat eine Datei unter `save/content-6/`. `index.js` legt die Reihenfolge fest: `p2`, `g15`, `g6`, `w1`. Ein Paket füllt nur `run` in seiner Datei. Zwei Pakete berühren so nie dieselbe Datei. Braucht ein weiterer Eintrag einen Schritt, kommen eine Datei, eine Zeile am Ende der Liste und ein Platz in `parts` (`catalog/spiele.js`) dazu.
 
 ```js
 export default Object.freeze({
@@ -1993,7 +1996,7 @@ Einzelheiten stehen in [korrekturen.md](korrekturen.md) am jeweiligen Eintrag un
 | Einträge | Worauf achten |
 | --- | --- |
 | W4 | `versions.js` ist erledigt, `genGlow` in `world/chunks.js` fehlt in der Dateiliste, Ortsbox Spiegelsee wächst |
-| P2, G17, W1 | Figuren in neuen festen Zellen: Herzblock (62, 54, −54), Simse am Spiegelsee |
+| P2, G17 | Figuren in der neuen festen Zelle des Herzblocks (62, 54, −54). Für die Simse am Spiegelsee ist es mit `w1.js` gelöst |
 | G15, G4 | neue Anker in gespeicherten Orten: `fallbackAnchors` greift dort nicht |
 | W2, G10 | dieselben `encounter`-Daten |
 | G4, G5, G6 | dieselbe Kapitelfolge und `nextRecord` |

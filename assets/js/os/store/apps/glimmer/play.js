@@ -59,7 +59,7 @@ import { createVillage, festivalAhead, villageRules, villageConversation, villag
 import { createWater, sourcesOf } from './sim/water.js';
 import { liftDue, upgradeContent } from './save/migrations.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelUse } from './sim/story.js';
-import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
+import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
@@ -226,6 +226,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     ...generatedWater(meta).filter((pos) => world.getBlock(...pos) === 'block.water'),
   ] });
   water.settle();
+  const wet = wetOf(water);
   /** Hebt eine ältere Welt als erste Revision der Partie auf den aktuellen Inhaltsstand (technik.md 11.10). */
   let contentPending = liftDue(checkpoint);
   const contentSystem = {
@@ -271,7 +272,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const remote = { right: 0, forward: 0, jump: false, hop: false, yaw: checkpoint.actors[otherId].yaw, pitch: checkpoint.actors[otherId].pitch, held: null, seq: -1, at: 0 };
   let moveSeq = 0;
   // Das Gastgerät rechnet die eigene Figur voraus, maßgeblich bleibt die Gastgeberin (N7, sim/forecast.js)
-  const forecast = host ? null : createForecast({ world, physics: { moveBody, BODY, solidAt }, dt: TICK });
+  const forecast = host ? null : createForecast({ world, physics: { moveBody, BODY, solidAt }, dt: TICK, wet });
   let slot = 0;
   let target = null;              // Zielblock
   let ghostTarget = null;         // Bauvorschlag im Blick (Zelle)
@@ -1766,6 +1767,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Hinweise zur Bedienung: Ihre Zeit läuft nur, solange nichts den Kasten verdeckt und die Figur sich bewegen kann
     const free = running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId);
     if (free && frames % 10 === 0) eveningHint();
+    if (free && inWater(me.pos, wet).chest) teacher.news('tauchen');       // W1
     if (free) {
       if (dt > 0 && (axes.right || axes.forward || lastLook !== look.yaw)) teacher.me(me.pos, look.yaw);
       lastLook = look.yaw;
