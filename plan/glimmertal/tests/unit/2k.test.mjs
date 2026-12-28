@@ -311,12 +311,12 @@ test('Herstellbarkeit: jedes Rezept aus dem, was der Hof hergibt (Eisenerz erst 
     }
     return done;
   };
-  const farm = reach([...FARM_RAW, ...NATURE]);
+  const farm = reach([...FARM_RAW, ...NATURE, 'item.glimmer.funke']);         // Funken lassen Schatten zurück (W5)
   // 7G: Eisen- und Glimmerstufe brauchen Eisen- bzw. Glimmererz (Läden oder Vorkommen, geprüft in unit/7g.test.mjs).
   assert.deepEqual(R.RECIPES.filter((r) => !farm.has(r.id)).map((r) => r.id), ['recipe.ingot.iron', 'recipe.tool.hoe.iron', 'recipe.tool.can.iron',
     'recipe.tool.pick.iron', 'recipe.tool.axe.iron', 'recipe.ingot.glimmer', 'recipe.tool.hoe.glimmer', 'recipe.tool.can.glimmer',
     'recipe.tool.pick.glimmer', 'recipe.tool.axe.glimmer']);
-  const all = reach([...FARM_RAW, ...NATURE, 'block.ore_iron', 'block.ore_glimmer']);
+  const all = reach([...FARM_RAW, ...NATURE, 'item.glimmer.funke', 'block.ore_iron', 'block.ore_glimmer']);
   assert.equal(all.size, R.RECIPES.length);
 });
 

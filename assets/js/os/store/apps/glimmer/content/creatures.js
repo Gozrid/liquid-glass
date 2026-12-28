@@ -5,12 +5,15 @@
 // COMBAT                  Maße (Ticks bei 20 Schritten je Sekunde, Längen in Blöcken), siehe Kommentare unten
 // CREATURES               [CreatureDef…] in fester Reihenfolge, creatureDef(kind) → Definition oder null
 //   CreatureDef = { id, name, where: 'shadow' | Orts-ID, behavior, shy, hp, speed, notice, touch: { kraft, mut } | null,
-//                   max, every, time: 'night' | 'day' | 'any', size: { r, h }, lift, calmAfter?: [chapterId, stepId] }
+//                   max, every, time: 'night' | 'day' | 'any', size: { r, h }, lift, calmAfter?: [chapterId, stepId],
+//                   loot: { [itemId]: Anzahl } | null }
 //     where     'shadow': nachts im Freien und in Höhlen überall außerhalb von Licht; sonst nur in der Ortsbox dieser Gegend
 //     behavior  'drift' schwebt heran, berührt, weicht zurück · 'follow' folgt neugierig mit Abstand, berührt nie
 //               'charge' bleibt am Bau und rennt kurz auf Nahe zu · 'hop' hüpft in Bögen heran · 'swoop' kreist und stößt herab
 //     shy       scheut Licht: betritt keinen Lichtkreis einer gehaltenen Laterne (bleibt am Rand und verliert die Lust)
-//     hp        Treffer, bis es sich auflöst (Schatten) oder davontrollt (Wesen)
+//     hp        Leben. Jeder Schlag nimmt damage der Waffe, bei 0 löst es sich auf (Schatten) oder trollt sich (Wesen)
+//     touch     null: freundlich, berührt nie und ist kein Ziel für Schläge
+//     loot      was es zurücklässt, für die Figur, die den letzten Schlag setzt (Schatten auch beim Heimleuchten)
 //     speed     Blöcke je Sekunde · notice  bemerkt Figuren in diesem Abstand · max  höchstens so viele dieser Art
 //     every     Entstehungschance je Überlegung und Figur 1 / every · size  Trefferkörper (Radius, Höhe über pos)
 //     lift      Schwebehöhe der Darstellung über dem Fußpunkt (0 für Läufer)
@@ -37,7 +40,8 @@ export const COMBAT = Object.freeze({
   NIGHT_FROM: 1260,   // 21:00 · Nacht bis zum Ende des Spieltags (02:00), wie die Hofschatten in hof.js
   CAVE_SKY: 6,        // Himmelslicht höchstens so hoch und eine feste Decke über dem Kopf: Höhle
   TOUCH: 1.5,         // Abstand Wesenmitte bis Körpermitte einer Figur, ab dem ein Wesen sie am Ende eines Wegstücks berührt
-  REST: 160,          // nach einer Berührung oder einem Treffer berührt dieses Wesen so lange nicht (8 s)
+  REST: 160,          // nach einer Berührung berührt dieses Wesen so lange nicht (8 s)
+  REST_HIT: 30,       // nach einem Treffer nur so lange nicht (1,5 s). Eine längere Pause nach einer Berührung bleibt
   TOUCHES: 2,         // nach so vielen Berührungen hat ein Wesen genug gespielt und zieht sich zurück
   WARY: 3,            // so viele Wegstücke am Rand eines Lichtkreises, dann verliert ein Lichtscheues die Lust
   MUT_MAX: 5,         // Mut einer Figur; jede Berührung kostet Mut, bei 0 fällt sie
@@ -50,40 +54,40 @@ export const COMBAT = Object.freeze({
 });
 
 const freeze = (v) => Object.freeze(v);
-const creature = (def) => freeze({ calmAfter: null, lift: 0, time: 'any', ...def, size: freeze(def.size), touch: def.touch && freeze(def.touch) });
+const creature = (def) => freeze({ calmAfter: null, lift: 0, time: 'any', ...def, size: freeze(def.size), touch: def.touch && freeze(def.touch), loot: def.loot ? freeze(def.loot) : null });
+
+export const FUNKE = 'item.glimmer.funke';
 
 /** Wesen in fester Reihenfolge. Nur anhängen. */
 export const CREATURES = freeze([
-  creature({ id: 'schatten', name: 'Schatten', where: 'shadow', behavior: 'drift', shy: true, hp: 2, speed: 3, notice: 12,
-    touch: { kraft: 3, mut: 1 }, max: 3, every: 7, time: 'night', size: { r: 0.45, h: 1.2 }, lift: 0.9 }),
+  creature({ id: 'schatten', name: 'Schatten', where: 'shadow', behavior: 'drift', shy: true, hp: 4, speed: 3, notice: 12,
+    touch: { kraft: 3, mut: 1 }, max: 3, every: 7, time: 'night', size: { r: 0.45, h: 1.2 }, lift: 0.9, loot: { [FUNKE]: 1 } }),
   creature({ id: 'moosling', name: 'Moosling', where: 'altwald', behavior: 'follow', shy: false, hp: 2, speed: 2.4, notice: 8,
     touch: null, max: 2, every: 4, time: 'day', size: { r: 0.35, h: 0.6 } }),
-  creature({ id: 'dornigel', name: 'Dornigel', where: 'altwald', behavior: 'charge', shy: false, hp: 3, speed: 5, notice: 5,
-    touch: { kraft: 4, mut: 1 }, max: 1, every: 5, size: { r: 0.4, h: 0.55 }, calmAfter: freeze(['altwald', 'waechter']) }),
-  creature({ id: 'nebelkroete', name: 'Nebelkröte', where: 'spiegelsee', behavior: 'hop', shy: false, hp: 2, speed: 3, notice: 6,
-    touch: { kraft: 2, mut: 1 }, max: 2, every: 4, size: { r: 0.4, h: 0.5 }, calmAfter: freeze(['spiegelsee', 'waechter']) }),
-  creature({ id: 'steinkaefer', name: 'Steinkäfer', where: 'kammgebirge', behavior: 'charge', shy: false, hp: 4, speed: 4, notice: 5,
-    touch: { kraft: 5, mut: 1 }, max: 2, every: 5, size: { r: 0.5, h: 0.6 }, calmAfter: freeze(['kammgebirge', 'waechter']) }),
-  creature({ id: 'nebelfalter', name: 'Nebelfalter', where: 'daemmermoor', behavior: 'swoop', shy: false, hp: 2, speed: 4, notice: 7,
-    touch: { kraft: 3, mut: 1 }, max: 2, every: 4, size: { r: 0.45, h: 0.5 }, lift: 2.2, calmAfter: freeze(['daemmermoor', 'waechterin']) }),
-  creature({ id: 'boeenspatz', name: 'Böenspatz', where: 'himmelsinseln', behavior: 'swoop', shy: false, hp: 2, speed: 5, notice: 7,
-    touch: { kraft: 2, mut: 1 }, max: 2, every: 4, size: { r: 0.35, h: 0.4 }, lift: 2.6, calmAfter: freeze(['finale', 'krone']) }),
+  creature({ id: 'dornigel', name: 'Dornigel', where: 'altwald', behavior: 'charge', shy: false, hp: 5, speed: 5, notice: 5,
+    touch: { kraft: 4, mut: 1 }, max: 1, every: 5, size: { r: 0.4, h: 0.55 }, calmAfter: freeze(['altwald', 'waechter']), loot: { 'item.crop.thyme': 2 } }),
+  creature({ id: 'nebelkroete', name: 'Nebelkröte', where: 'spiegelsee', behavior: 'hop', shy: false, hp: 4, speed: 3, notice: 6,
+    touch: { kraft: 2, mut: 1 }, max: 2, every: 4, size: { r: 0.4, h: 0.5 }, calmAfter: freeze(['spiegelsee', 'waechter']), loot: { 'item.crop.mint': 1 } }),
+  creature({ id: 'steinkaefer', name: 'Steinkäfer', where: 'kammgebirge', behavior: 'charge', shy: false, hp: 7, speed: 4, notice: 5,
+    touch: { kraft: 5, mut: 1 }, max: 2, every: 5, size: { r: 0.5, h: 0.6 }, calmAfter: freeze(['kammgebirge', 'waechter']), loot: { 'block.ore_copper': 1 } }),
+  creature({ id: 'nebelfalter', name: 'Nebelfalter', where: 'daemmermoor', behavior: 'swoop', shy: false, hp: 3, speed: 4, notice: 7,
+    touch: { kraft: 3, mut: 1 }, max: 2, every: 4, size: { r: 0.45, h: 0.5 }, lift: 2.2, calmAfter: freeze(['daemmermoor', 'waechterin']), loot: { [FUNKE]: 1 } }),
+  creature({ id: 'boeenspatz', name: 'Böenspatz', where: 'himmelsinseln', behavior: 'swoop', shy: false, hp: 3, speed: 5, notice: 7,
+    touch: { kraft: 2, mut: 1 }, max: 2, every: 4, size: { r: 0.35, h: 0.4 }, lift: 2.6, calmAfter: freeze(['finale', 'krone']), loot: { 'item.seed.sunflower': 1 } }),
 ]);
 
 const BY_KIND = new Map(CREATURES.map((c) => [c.id, c]));
 export const creatureDef = (kind) => (typeof kind === 'string' && BY_KIND.get(kind)) || null;
-
-export const FUNKE = 'item.glimmer.funke';
 
 const weapon = (def) => freeze({ shy: def.damage, push: 1, ...def });
 /** Leere Hände: kurz, schwach, scheucht nur. */
 export const HAND = weapon({ id: null, name: 'Hand', reach: 2, tempo: 16, damage: 1, kraft: 1, push: 1.5 });
 /** Waffen in fester Reihenfolge. Nur anhängen. */
 export const WEAPONS = freeze([
-  weapon({ id: 'item.weapon.staff', name: 'Wanderstab', reach: 3.2, tempo: 14, damage: 1, kraft: 1, push: 3 }),
-  weapon({ id: 'item.weapon.sword.copper', name: 'Kupferschwert', reach: 2.4, tempo: 8, damage: 2, kraft: 2, push: 1.2 }),
-  weapon({ id: 'item.weapon.sling', name: 'Schleuder', reach: 14, tempo: 24, damage: 1, kraft: 2, push: 0.8 }),
-  weapon({ id: 'item.weapon.lantern', name: 'Glimmerlaterne', reach: 4.5, tempo: 30, damage: 0, shy: 2, kraft: 3, push: 2.5, area: 4.5, light: 4.5 }),
+  weapon({ id: 'item.weapon.staff', name: 'Wanderstab', reach: 3.2, tempo: 14, damage: 2, kraft: 1, push: 3 }),
+  weapon({ id: 'item.weapon.sword.copper', name: 'Kupferschwert', reach: 2.4, tempo: 8, damage: 3, kraft: 2, push: 1.2 }),
+  weapon({ id: 'item.weapon.sling', name: 'Schleuder', reach: 14, tempo: 24, damage: 2, kraft: 2, push: 0.8 }),
+  weapon({ id: 'item.weapon.lantern', name: 'Glimmerlaterne', reach: 4.5, tempo: 30, damage: 0, shy: 4, kraft: 3, push: 2.5, area: 4.5, light: 4.5 }),
 ]);
 const WEAPON_BY_ID = new Map(WEAPONS.map((w) => [w.id, w]));
 /** null → HAND, bekannte Kennung → Waffe, sonst null. */

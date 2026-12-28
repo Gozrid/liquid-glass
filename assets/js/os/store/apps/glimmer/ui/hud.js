@@ -235,6 +235,7 @@ export const ACTION_REASONS = Object.freeze({
     locked: 'Im friedlichen Spiel gibt es nichts zu schlagen.',
     not_ready: 'Hol kurz Luft – gleich kannst du wieder schlagen.',
     nothing_there: 'Das Wesen ist schon fort.',
+    not_needed: 'Es tut dir nichts.',
     out_of_reach: 'Zu weit weg für einen Schlag – geh näher heran.',
     no_tool: 'Diese Waffe hast du nicht mehr dabei.',
   }),

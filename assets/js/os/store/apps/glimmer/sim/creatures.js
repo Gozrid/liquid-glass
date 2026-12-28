@@ -34,10 +34,10 @@
 // combatRules = { 'combat.hit', 'combat.carry', 'combat.wake' }   (eingefroren), die Partie ergänzt sie zu ihren Regeln
 //   combat.hit { creatureId, weapon }   weapon Kennung aus WEAPONS oder null (Hand). Prüfreihenfolge:
 //     invalid (Nutzdaten, unbekannte Waffe) · locked („Friedlich“, Figur gefallen) · no_tool (Waffe nicht im Bestand)
-//     · nothing_there (Wesen fehlt) · not_ready (vor swing + tempo) · out_of_reach (Auge bis Wesenmitte > reach)
+//     · nothing_there (Wesen fehlt) · not_needed (freundlich, siehe friendlyOf) · not_ready (vor swing + tempo) · out_of_reach (Auge bis Wesenmitte > reach)
 //     · no_sight (Blickstrahl, braucht physics.raycast) · no_energy (Kraft je Schlag)
-//     → Treffer an diesem Wesen (und bei area an allen im Umkreis): hp sinkt, Rückstoß, rest; bei 0 vergeht es, ein Schatten
-//       lässt einen Glimmerfunken. fight.swing, energy, creature und inventory teilen eine Revision (flush).
+//     → Treffer an diesem Wesen (und bei area an allen im Umkreis, außer freundlichen): hp sinkt, Rückstoß, rest; bei 0 vergeht
+//       es und lässt seine Beute (CREATURES.loot) der Figur, die den letzten Schlag setzt. fight.swing, energy, creature und inventory teilen eine Revision (flush).
 //   combat.carry { itemId }   itemId aus CARRY_LIGHT oder null. invalid · no_material (nicht im Bestand). Bei „Friedlich“
 //     und ohne Änderung angenommen ohne Datensatz. Schreibt fight.carry.
 //   combat.wake {}   invalid · not_needed (nicht gefallen) · not_ready (Frist läuft, die Partnerin kann noch wiederbeleben)
@@ -47,11 +47,12 @@
 //   creaturePose(c, tick) → { pos, yaw, moving }      Fußpunkt (Schweber: unter dem Körper), Gleitkomma-tick erlaubt
 //   creatureCenter(c, tick) → [x,y,z]                 Mitte des Trefferkörpers
 //   creatureProps({ records, tick }) → [{ kind: 'creature', id, type, pos, yaw, moving, lift, hurt, calm }…]   für props
-//   creatureAt({ eye, dir, limit, records, tick }) → { id, distance } oder null   erstes Wesen im Blickstrahl (dir normiert)
+//   creatureAt({ eye, dir, limit, records, tick }) → { id, distance } oder null   erstes Wesen im Blickstrahl (dir normiert), freundliche übergeht es
 //   mutOf(fight, tick) → 0…MUT_MAX · fightOf(records, actorId) → Datensatz oder null · isDown(records, actorId) → boolean
-//   calmOf(def, records) → boolean · combatActive(records) → boolean   Bruchlandung erledigt und nicht „Friedlich“
+//   calmOf(def, records) → boolean   sein Wächter ist beruhigt · friendlyOf(def, records) → boolean   berührt nie: ruhig oder von Natur aus ·
+//   combatActive(records) → boolean   Bruchlandung erledigt und nicht „Friedlich“
 
-import { COMBAT, CREATURES, creatureDef, weaponDef, CARRY_LIGHT, FUNKE } from '../content/creatures.js';
+import { COMBAT, CREATURES, creatureDef, weaponDef, CARRY_LIGHT } from '../content/creatures.js';
 import { hasFields } from './building.js';
 import { eyeOf } from './movement.js';
 import { energyOf, spend, timeOf, dayLengthOf } from './clock.js';
@@ -111,6 +112,8 @@ export function calmOf(def, records) {
   return !!records?.story?.[chapterId]?.done?.includes?.(stepId);
 }
 
+export const friendlyOf = (def, records) => !def?.touch || calmOf(def, records);
+
 const fightRecord = (id, value) => ({ collection: 'fight', id, value });
 const creatureRecord = (id, value) => ({ collection: 'creature', id, value });
 const defaultFight = (tick) => ({ mut: C.MUT_MAX, at: tick });
@@ -168,7 +171,7 @@ export function creatureAt({ eye, dir, limit = 5, records = {}, tick = 0 } = {})
   const all = records.creature ?? {};
   for (const id of Object.keys(all).sort()) {
     const def = creatureDef(all[id]?.kind);
-    if (!def) continue;
+    if (!def || friendlyOf(def, records)) continue;
     const c = creatureCenter(all[id], tick, id);
     const v = [c[0] - eye[0], c[1] - eye[1], c[2] - eye[2]];
     const t = v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2];
@@ -490,6 +493,9 @@ function spawnSpot(S, world, def, a, { seed, slot, k, safe, regions, inQuiet, ca
 // ---------------------------------------------------------------------------
 // Regeln
 // ---------------------------------------------------------------------------
+/** Bestand mit der Beute eines Wesens. Ohne Beute derselbe Bestand. */
+const withLoot = (inv, def) => Object.entries(def.loot ?? {}).reduce((stock, [id, n]) => give(stock, id, n), inv);
+
 function hit(ctx, { actorId, payload }) {
   if (!hasFields(payload, ['creatureId', 'weapon']) || typeof payload.creatureId !== 'string') return INVALID;
   const w = weaponDef(payload.weapon);
@@ -501,6 +507,7 @@ function hit(ctx, { actorId, payload }) {
   const all = records.creature ?? {};
   const c = all[payload.creatureId];
   if (!isObj(c) || !creatureDef(c.kind)) return { reject: 'nothing_there' };
+  if (friendlyOf(creatureDef(c.kind), records)) return { reject: 'not_needed' };
   const tick = ctx.state.clock.tick;
   const before = fightOf(records, actorId) ?? defaultFight(tick);
   if (Number.isFinite(before.swing) && tick < before.swing + w.tempo) return { reject: 'not_ready' };
@@ -517,12 +524,12 @@ function hit(ctx, { actorId, payload }) {
   if (w.area) {
     const heart = [ctx.actor.pos[0], ctx.actor.pos[1] + HEART, ctx.actor.pos[2]];
     for (const id of Object.keys(all).sort()) {
-      if (id !== payload.creatureId && creatureDef(all[id]?.kind) && dist(creatureCenter(all[id], tick, id), heart) <= w.area) victims.push(id);
+      const def = creatureDef(all[id]?.kind);
+      if (id !== payload.creatureId && def && !friendlyOf(def, records) && dist(creatureCenter(all[id], tick, id), heart) <= w.area) victims.push(id);
     }
   }
   const out = [];
   let stock = inv;
-  let sparks = 0;
   for (const id of victims) {
     const v = all[id];
     const def = creatureDef(v.kind);
@@ -530,7 +537,7 @@ function hit(ctx, { actorId, payload }) {
     const hp = v.hp - damage;
     if (hp <= 0) {
       out.push(creatureRecord(id, null));
-      if (def.shy) sparks += 1;
+      stock = withLoot(stock, def);
       continue;
     }
     const { pos } = creaturePose(v, tick, id);
@@ -539,14 +546,11 @@ function hit(ctx, { actorId, payload }) {
     const cell = to.map((n, i) => Math.floor(n + (i === 1 ? 0.5 : 0)));
     if (!ctx.world.inBounds(...cell) || ctx.blocks.list[ctx.blocks.index[ctx.world.getBlock(...cell)]]?.solid) to = pos;
     out.push(creatureRecord(id, {
-      ...v, hp, hurt: tick, rest: tick + C.REST, target: actorId, until: tick + C.LIFE,
+      ...v, hp, hurt: tick, rest: Math.max(v.rest ?? 0, tick + C.REST_HIT), target: actorId, until: tick + C.LIFE,
       leg: { from: round(pos), to: round(to), at: tick, dur: C.KNOCK },
     }));
   }
-  if (sparks) {
-    stock = give(stock, FUNKE, sparks);
-    out.push(inventoryRecord(actorId, stock));
-  }
+  if (stock !== inv) out.push(inventoryRecord(actorId, stock));
   out.push(paid, fightRecord(actorId, { ...before, swing: tick }));
   return { flush: true, records: out };
 }

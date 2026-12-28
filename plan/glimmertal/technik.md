@@ -1606,6 +1606,7 @@ Schatten und Wesen entstehen auf der Gastgeberseite bestimmt aus Spieluhr und We
 
 - **Gefallene (Korrektur W11).** `play.js` gibt ihnen in `actors` `fallen: true`, ohne Gegenstand und Geste. `actorParts` zeichnet sie liegend. Solange die Frist läuft, steht über ihr eine `beacon`-Marke in ihrer Farbe.
 - **Ruhe am Ziel (Korrektur W10).** `storyMarks(chapters, records, anchor)` in `sim/story.js` nennt die Marken der laufenden Kapitelschritte mit Radius: 6 Blöcke, am Wächterplatz 10, dazu beide Ballonkörbe nach der ersten Fahrt. `play.js` reicht sie als `marks` an `createCreatureSystem`. Wesen beachten Figuren in einem solchen Kreis nicht, und keines entsteht dort.
+- **Waffen und Beute (Korrektur W5).** Leben und Schaden stehen in `content/creatures.js`: Schatten 4, Dornigel 5, Nebelkröte 4, Steinkäfer 7, Nebelfalter 3, Böenspatz 3 gegen Hand 1, Stab 2, Schwert 3, Schleuder 2, Glimmerlaterne 4 nur gegen Schatten. Nach einem Treffer berührt ein Wesen `REST_HIT` (1,5 s) lang nicht, eine längere Pause nach einer Berührung (`REST`, 8 s) bleibt. `CREATURES.loot` bekommt, wer den letzten Schlag setzt. Freundliche Wesen (`friendlyOf`: ohne Berührung oder nach ihrem Wächter beruhigt) sind kein Ziel, `combat.hit` lehnt mit `not_needed` ab. Wesen aus einem älteren Stand behalten ihr Leben. Gerechnet wird die Nacht mit `tests/kampf.mjs`.
 
 ### 16.9 · Karte und Geschichte (7M)
 

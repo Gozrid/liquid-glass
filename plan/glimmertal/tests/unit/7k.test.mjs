@@ -116,7 +116,7 @@ test('Waffen sind Gegenstände mit Rezept aus erreichbarem Material und Symbol',
     const r = RECIPES.find((x) => Object.hasOwn(x.out, w.id));
     assert.ok(r, `Rezept für ${w.id}`);
     assert.ok(['workbench', 'forge'].includes(r.station));
-    for (const id of Object.keys(r.in)) assert.ok(knownItem(blocks, id) && id !== FUNKE, `${w.id} braucht bekanntes ${id}`);
+    for (const id of Object.keys(r.in)) assert.ok(knownItem(blocks, id), `${w.id} braucht bekanntes ${id}`);
   }
   assert.equal(itemDef(FUNKE).kind, 'material');
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
@@ -286,7 +286,8 @@ test('combat.hit: Treffer kostet Kraft nach Tabelle, Rückstoß, ein Schatten ve
   const first = accept(run.act(0, 'combat.hit', { creatureId: id, weapon: 'item.weapon.staff' }));
   let s = run.state();
   assert.equal(s.records.energy['p-eins'].value, 100 - KRAFT_TABLE.hit['item.weapon.staff']);
-  assert.equal(s.records.creature[id].hp, 1);
+  assert.equal(s.records.creature[id].hp, 2);
+  assert.equal(s.records.creature[id].rest, t0 + C.REST_HIT);
   assert.equal(s.records.creature[id].hurt, t0);
   assert.equal(s.records.creature[id].leg.dur, C.KNOCK);
   assert.ok(s.records.creature[id].leg.to[2] > s.records.creature[id].leg.from[2], 'weg von der Figur');
@@ -341,7 +342,7 @@ test('Die Glimmerlaterne scheucht alle Schatten im Umkreis auf einmal', () => {
   const a = withShadow(state, { dz: 2.5 });
   const tick = state.clock.tick;
   const p = state.actors['p-eins'].pos;
-  state.records.creature['schatten.1.1'] = { born: tick, home: [p[0] + 2, p[1], p[2] + 1], hp: 2, kind: 'schatten', until: tick + C.LIFE };
+  state.records.creature['schatten.1.1'] = { born: tick, home: [p[0] + 2, p[1], p[2] + 1], hp: 4, kind: 'schatten', until: tick + C.LIFE };
   const run = party(state, { systems: false });
   accept(run.act(0, 'combat.hit', { creatureId: a, weapon: 'item.weapon.lantern' }));
   const s = run.state();

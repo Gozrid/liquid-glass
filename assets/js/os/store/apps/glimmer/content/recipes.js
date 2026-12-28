@@ -263,7 +263,7 @@ export const RECIPES = freeze([
   recipe('weapon.staff', 'Wanderstab', 'workbench', { [PLANK]: 3 }, { 'item.weapon.staff': 1 }),
   recipe('weapon.sling', 'Schleuder', 'workbench', { [PLANK]: 2, 'block.thatch': 1 }, { 'item.weapon.sling': 1 }),
   recipe('weapon.sword.copper', 'Kupferschwert', 'forge', { [COPPER]: 2, [PLANK]: 1 }, { 'item.weapon.sword.copper': 1 }),
-  recipe('weapon.lantern', 'Glimmerlaterne', 'workbench', { 'block.lantern': 1, [COPPER]: 2 }, { 'item.weapon.lantern': 1 }),
+  recipe('weapon.lantern', 'Glimmerlaterne', 'workbench', { 'block.lantern': 1, [COPPER]: 1, 'item.glimmer.funke': 3 }, { 'item.weapon.lantern': 1 }),
   // 7F · Dünger von Hand: zwei Erde und ein Futter ergeben zwei Dünger (Wirkung: sim/farm.js · farm.fertilize)
   recipe('fertilizer', 'Dünger', null, { 'block.dirt': 2, [FEED]: 1 }, { [FERTILIZER_7F]: 2 }),
   ...wearRecipes(),                                                          // 7N · Kleidung am Webstuhl (Block am Dateiende)
@@ -282,6 +282,8 @@ export const RECIPES = freeze([
   recipe('tool.axe.glimmer', 'Glimmeraxt', 'forge', { [GLIMMER]: 2, [IRON]: 1, [PLANK]: 1 }, { 'item.tool.axe.glimmer': 1 }),
   // 7G · Gerichte aus DISHES, in Tabellenreihenfolge
   ...DISHES.map((d) => recipe(`food.${d.id}`, d.name, d.station, d.input, { [F(d.id)]: 1 }, d.days)),
+  // Korrektur W5 · Funken der Schatten düngen von Hand
+  recipe('fertilizer.funke', 'Funkendünger', null, { 'item.glimmer.funke': 2, 'block.dirt': 2 }, { [FERTILIZER_7F]: 4 }),
 ]);
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
