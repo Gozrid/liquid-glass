@@ -222,10 +222,13 @@ export function handUse(view) {
 function usePlain(view) {
   const farm = farmUseOf(view);
   if (!farm) return useOf(view);
-  if (view.pet || (farm.kind !== 'farm.harvest' && !farm.hint)) return farm;
-  // Was farmUseOf zur reifen Glimmerpflanze sagt, gilt nur, wenn sonst geerntet würde: Tier und Wasser davor gehen wie überall vor
+  if (farm.kind !== 'farm.harvest' && !farm.hint) return farm;
   const use = useOf(view);
-  return use?.kind === 'farm.harvest' ? farm : use;
+  // Was farmUseOf zur reifen Glimmerpflanze sagt, gilt nur, wenn sonst geerntet würde: Tier und Wasser davor gehen wie überall vor
+  const plant = view.pet ? farmUseOf({ ...view, pet: null }) : farm;
+  if (plant) return use?.kind === 'farm.harvest' ? plant : use;
+  // Der Satz zum wilden Wesen im Blick sperrt nichts: Er kommt nur, wenn die Taste sonst nichts täte (H16)
+  return use && !use.none ? use : farm;
 }
 
 export const hintOf = (use) => (use?.hint ? use.hint : use && use.verb ? (use.what ? `${use.verb} · ${use.what}` : use.verb) : '');
