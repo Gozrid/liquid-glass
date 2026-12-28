@@ -18,7 +18,7 @@
 //   ANIMALS[i] = { id: 'animal.<art>', name, item: 'item.animal.<art>', product, every: Tage, eats: Futter je Tag, roam: Radius }
 //   animalById(id) · animalOfItem(itemId) → Tier oder null
 //   FEED = 'item.feed' · HONEY = 'item.honey'
-//   TROUGH_MAX = 20 · FEED_STEP = 5 · TROUGH_ANIMALS = 4 · HIVE_EVERY = 4 · HIVE_FLOWERS = 3 · HIVE_RADIUS = 5 · MOOD_MAX = 5 · MOOD_START = 3
+//   TROUGH_MAX = 20 · FEED_STEP = 5 · TROUGH_ANIMALS = 4 · HIVE_EVERY = 4 · HIVE_FLOWERS = 3 · HIVES_PER_FLOWER = 3 · HIVE_RADIUS = 5 · MOOD_MAX = 5 · MOOD_START = 3
 //   freeStalls(records, troughs) → freie Plätze an diesen Trögen zusammen: TROUGH_ANIMALS je Trog minus die Tiere mit diesem home.
 //     troughs = [[x,y,z]…], etwa aus sim/farm.js · troughsOf
 //   animalPose(animal, tick) → { pos: [x,y,z], yaw }
@@ -182,6 +182,7 @@ export const FEED_STEP = 5;         // so viel legt einmal „Füttern“ höchs
 export const TROUGH_ANIMALS = 4;
 export const HIVE_EVERY = 4;
 export const HIVE_FLOWERS = 3;
+export const HIVES_PER_FLOWER = 3;  // so viele Stöcke versorgt eine Blume an einem Morgen höchstens (H9)
 export const HIVE_RADIUS = 5;
 export const MOOD_MAX = 5;
 export const MOOD_START = 3;

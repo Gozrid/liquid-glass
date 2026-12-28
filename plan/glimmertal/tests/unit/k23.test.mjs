@@ -208,3 +208,32 @@ test('H8 · Abbauen fragt erst nach und sendet beim zweiten Mal binnen drei Seku
   assert.equal(HOF.askTwice(first.asked, look('carrot'), 1500).send, false, 'andere Pflanze');
   assert.equal(HOF.askTwice(first.asked, look(null, {}, 'block.soil'), 1500).send, true);
 });
+
+// ---------- H9 ----------
+const HIVES = [];
+for (let y = 3; y < 8; y++) for (let x = 9; x < 16; x++) for (const z of [14, 15]) HIVES.push([x, y, z]);
+const marigolds = (xs, more = {}) => Object.assign({}, ...xs.map((x) => bed([x, 2, 12], 'marigold', { days: 5, ...more })));
+const honeyOf = (hives, xs, days) => {
+  const g = field({ set: [...hives.map((p) => [...p, 'block.hive']), ...xs.map((x) => [x, 2, 12, 'block.soil_sown'])], records: { field: marigolds(xs) } });
+  let n = 0;
+  for (let d = 0; d < days; d++) { g.morning(); for (const pos of hives) if (g.act('hive.collect', { pos }) === 'ok') n++; }
+  return n;
+};
+test('H9 · drei Blumen ernähren höchstens drei Stöcke, sechs Blumen sechs', () => {
+  const [one, three, ten, all] = [1, 3, 10, 60].map((n) => honeyOf(HIVES.slice(0, n), [11, 12, 14], 13));
+  assert.ok(one > 0);
+  assert.deepEqual([three, ten, all], [3 * one, 3 * one, 3 * one]);
+  assert.equal(honeyOf(HIVES.slice(0, 10), [10, 11, 12, 13, 14, 15], 13), 6 * one);
+  assert.equal(honeyOf(HIVES.slice(0, 1), [11, 12], 13), 0, 'zwei Blumen genügen nicht');
+});
+test('H9 · Hinweis am leeren Stock: fehlen Blumen, oder sammeln die Bienen noch?', () => {
+  assert.equal(reasonText('not_ready', 'hive.collect'), 'Die Bienen brauchen mehr blühende Blumen im Umkreis.');
+  assert.equal(reasonText('wait', 'hive.collect'), 'Noch nicht so weit – schau morgen wieder.');
+  const fed = (n, xs, more) => {
+    const g = field({ set: [...HIVES.slice(0, n).map((p) => [...p, 'block.hive']), ...xs.map((x) => [x, 2, 12, 'block.soil_sown'])], records: { field: marigolds(xs, more) } });
+    return [...FARM.hivesFed({ world: g.world, records: g.rec() }).values()].filter((h) => h.fed).length;
+  };
+  assert.deepEqual([fed(2, [11, 12, 14]), fed(5, [11, 12, 14]), fed(1, [11, 12]), fed(1, [11, 12, 14], { days: 0 }), fed(1, [11, 12, 14], { dead: true })], [2, 3, 0, 0, 0]);
+  const site = field({ extra: [[10, 3, 14, 'block.hive']] });
+  assert.deepEqual([...FARM.hivesFed({ world: site.world, sites: [[10, 3, 14]] }).keys()], ['10,3,14'], 'auch ein Stock aus der Ortsvorlage');
+});

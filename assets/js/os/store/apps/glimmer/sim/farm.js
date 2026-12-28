@@ -77,6 +77,7 @@
 //   heute = calendar.main.day. Fehlt farmday.main: nur farmday = heute (ohne calendar: dayOf). Sonst bei farmday < heute genau
 //   ein Tag d = farmday + 1 in einer Revision, Vortag d − 1. Reihenfolge der Datensätze: field, animal, trough, hive (je nach
 //   Kennung), dann farmday. Räumt Felder, Tröge und Stöcke ohne passenden Block ab. Bienenstöcke findet es in world.edits().
+//   Eine Blume versorgt an einem Morgen höchstens HIVES_PER_FLOWER Stöcke (hivesFed, H9).
 //   Tiere ohne Trog an home ziehen vor dem Fressen zum nächsten Trog mit freiem Platz um (nextTrough, Korrekturen H7).
 //   Ändert keine Blöcke und nie die Uhr.
 
@@ -90,7 +91,7 @@ import { itemDef } from '../content/items.js';
 import { SEASON_TEXT } from '../content/blocks.js';
 import {
   cropOfSeed, cropById, stageOf, SEED_SOURCES, animalById, animalOfItem, weatherOf, wetsFields, animalPose,
-  FEED, FEED_STEP, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVE_RADIUS, MOOD_MAX, MOOD_START,
+  FEED, FEED_STEP, HONEY, TROUGH_MAX, TROUGH_ANIMALS, HIVE_EVERY, HIVE_FLOWERS, HIVES_PER_FLOWER, HIVE_RADIUS, MOOD_MAX, MOOD_START,
   sowSeasons, finaleDone, FERTILIZER, GLIMMER_FRUIT, PETS_AT_NIGHT, petById, petOfCrop, petPose, wildPose, petGift, PET_MOOD_START, PET_MOOD_MIN,
 } from '../content/farm.js';
 
@@ -581,16 +582,39 @@ export function farmUseOf({ target = null, pet = null, held = null, records = {}
 // ---------------------------------------------------------------------------
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Blumen ab Stufe 2 im Würfel HIVE_RADIUS um pos (|dx|, |dy|, |dz| ≤ HIVE_RADIUS), lebend. */
-function flowersNear(fields, pos) {
-  let n = 0;
+/**
+ * Findet der Stock an pos HIVE_FLOWERS lebende Blumen ab Stufe 2 im Würfel HIVE_RADIUS (|dx|, |dy|, |dz| ≤ HIVE_RADIUS), die noch keine
+ * HIVES_PER_FLOWER Stöcke versorgen (H9)? Dann belegt er die ersten davon in used (Zellschlüssel der Blume → Stöcke).
+ */
+function flowersNear(fields, pos, used) {
+  const free = [];
   for (const f of fields) {
     const def = cropById(f.crop?.id);
     if (!def || def.kind !== 'flower' || f.crop.dead || !Array.isArray(f.pos)) continue;
     if (f.pos.some((v, i) => Math.abs(v - pos[i]) > HIVE_RADIUS)) continue;
-    if (stageOf(def, f.crop.days) >= 2) n++;
+    const flower = cellKey(f.pos);
+    if (stageOf(def, f.crop.days) < 2 || (used.get(flower) ?? 0) >= HIVES_PER_FLOWER) continue;
+    free.push(flower);
+    if (free.length < HIVE_FLOWERS) continue;
+    for (const k of free) used.set(k, (used.get(k) ?? 0) + 1);
+    return true;
   }
-  return n;
+  return false;
+}
+
+/**
+ * Alle stehenden Bienenstöcke in Schlüsselreihenfolge: Zellschlüssel → { pos, fed }. fed = genug Blumen (flowersNear), über alle Stöcke
+ * zusammen gezählt. Gesucht wird in sites (hiveSites), den Änderungen der Welt und den Datensätzen. Auch die Partie fragt danach, wenn
+ * ein Stock leer ist.
+ */
+export function hivesFed({ world, sites = [], records = {} }, fields = sortedKeys(records.field ?? {}).map((k) => records.field[k])) {
+  const at = new Map();
+  const add = (pos) => { if (Array.isArray(pos) && world.getBlock(...pos) === HIVE) at.set(cellKey(pos), [...pos]); };
+  sites.forEach(add);
+  for (const e of world.edits?.() ?? []) if (e.blockId === HIVE) add(e.pos);
+  for (const h of Object.values(records.hive ?? {})) add(h?.pos);
+  const used = new Map();
+  return new Map([...at.keys()].sort().map((k) => [k, { pos: at.get(k), fed: flowersNear(fields, at.get(k), used) }]));
 }
 
 /** Weltzellen eines Blocks aus den Ortsvorlagen, einmal beim Laden ermittelt: Bienenstöcke, Tröge. */
@@ -724,19 +748,13 @@ function settleDay(ctx, d) {
 
   // Auch Stöcke aus Ortsbauplänen (z. B. Anselms Stand) arbeiten nach denselben Blütenregeln.
   const hives = records.hive ?? {};
-  const placed = new Map();
-  for (const pos of ctx.config?.hives ?? []) placed.set(cellKey(pos), pos);
-  for (const e of ctx.world.edits?.() ?? []) if (e.blockId === HIVE) placed.set(cellKey(e.pos), [...e.pos]);
-  const keys = [...new Set([...Object.keys(hives), ...placed.keys()])].sort();
+  const placed = hivesFed({ world: ctx.world, sites: ctx.config?.hives, records }, flowersBefore);
   const busy = prevSeason !== 'winter' && weather !== 'storm';
-  for (const key of keys) {
-    const h = hives[key] ?? { pos: placed.get(key), since: 0 };
-    if (!Array.isArray(h.pos) || ctx.world.getBlock(...h.pos) !== HIVE) {
-      if (hives[key]) out.push(rec('hive', key, null));
-      continue;
-    }
+  for (const key of Object.keys(hives)) if (!placed.has(key)) out.push(rec('hive', key, null));
+  for (const [key, { pos, fed }] of placed) {
+    const h = hives[key] ?? { pos, since: 0 };
     let next = h;
-    if (busy && flowersNear(flowersBefore, h.pos) >= HIVE_FLOWERS) {
+    if (busy && fed) {
       const since = (h.since ?? 0) + 1;
       next = { ...h, since, ...(since >= HIVE_EVERY ? { ready: true } : {}) };
     }

@@ -53,7 +53,7 @@ import { createWorld } from './world/chunks.js';
 import { moveBody, BODY, raycast, solidAt } from './world/collision.js';
 import { createSimulation, baseRules, formRules, giftRules } from './sim/actions.js';
 import { blueprintRules, blueprintCells, blueprintNeed, blueprintSkips } from './sim/building.js';
-import { farmRules, farmSystem, hiveSites, troughSites, troughsOf } from './sim/farm.js';
+import { farmRules, farmSystem, hiveSites, hivesFed, troughSites, troughsOf } from './sim/farm.js';
 import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { createVillage, festivalAhead, villageRules, villageConversation, villageFestival } from './sim/village.js';
@@ -853,6 +853,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function refusal(reason, { kind, payload } = {}) {
     if (villagePanel.isOpen() && reason === 'locked') return 'Dafür braucht ihr mehr Ruf.';
     const view = kind?.startsWith('story.') ? storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor }) : null;
+    // H9: Fehlen dem leeren Stock Blumen, oder sammeln seine Bienen noch?
+    if (kind === 'hive.collect' && reason === 'not_ready' && hivesFed({ world, sites: config.hives, records: rec }).get(payload.pos.join(','))?.fed) reason = 'wait';
     return storyReason(reason, {
       kind, payload, view, step: view && STORY_CHAPTERS[view.chapterId].steps.find((s) => s.id === view.id), peaceful: !!view?.peaceful,
       partner: playerNames({ records: rec }, actorId).other, thread: controlText('thread', touchOn(root)),
