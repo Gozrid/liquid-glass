@@ -58,7 +58,7 @@ import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRule
 import { createVillage, festivalAhead, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { liftDue, upgradeContent } from './save/migrations.js';
-import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelUse } from './sim/story.js';
+import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelEnd, travelJoin, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
@@ -146,6 +146,7 @@ const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', '
   'buff',                             // 7G: laufende Stärke eines Gerichts je Figur (Licht, Anzeige)
   'mapSeen', 'mapMark',               // 7M: besuchte Flächen und Markierungen der Karte
   'scene', 'sceneSeen',               // laufende Szene, gesehene Szenen
+  'travelAsk',                        // W7: Frage nach der gemeinsamen Ballonfahrt
   'farmday',                          // H18: Ist der Hof heute schon abgerechnet? Erst dann nennt die Morgenkarte hungrige Tiere
   ...COMBAT_RECORDS, 'pet'];          // 7F: Glimmerwesen der Figuren
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
@@ -896,6 +897,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       const lore = wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: 'block.inscription', pos: own.payload.pos })?.lore;
       if (lore) hud.setStatus(`${lore.title}: „${lore.text}“`);
     }
+    // W7: zu Hause, und die andere ist noch oben
+    if (result.accepted && own?.kind === 'combat.wake' && travelEnd(STORY_CHAPTERS, cur[otherId]?.pos, { records: rec, anchor }) === 'himmelsinseln') {
+      hud.setStatus(`${nameOf(rec.look[otherId]) || 'Die andere'} ist noch auf den Himmelsinseln. Der Ballon hinter dem Hof bringt dich hin.`);
+    }
     if (own?.kind.startsWith('blueprint.')) {
       freeform = freeformNext(freeform, { type: 'result', kind: own.kind, payload: own.payload, accepted: !!result.accepted });
       freeMarks.key = '';
@@ -958,7 +963,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       }
     }
     // Ballonkorb: Fahrt zu den Himmelsinseln oder zurück, im Schritt aufstieg die gemeinsame Zustimmung (technik.md 15.1)
-    const ride = target ? travelUse(STORY_CHAPTERS, target.hit, { records: rec, anchor }) : null;
+    const ride = target ? travelUse(STORY_CHAPTERS, target.hit, { records: rec, anchor, actorId, actors: cur, tick: lastTick, partner: nameOf(rec.look[otherId]) || undefined }) : null;
     if (ride) return ride;
     // Wildnis: Schatzkiste öffnen, Inschrift lesen (sim/wild.js, technik.md 16.1)
     const wild = target ? wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: target.blockId, pos: target.hit }) : null;
@@ -971,6 +976,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       stalls: animalOfItem(heldOwn()) ? freeStalls(rec, allTroughs()) : null,
     });
   }
+  const joinRide = () => travelJoin(STORY_CHAPTERS, { records: rec, tick: lastTick, actorId, pos: cur[actorId].pos, anchor, eye: BODY.eye, reach: config.reach });
   function atFestival() {
     if (!village || !villageFestival(lastTick, rec)) return false;
     const market = village.marketAt();
@@ -980,6 +986,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /** Auslöser „Benutzen“: wirkt nach dem Ziel. Ohne Ziel bleibt er still. */
   function useAct() {
+    // W7: Solange die andere zur Fahrt ruft, stimmt „Benutzen“ am Korb zu, wohin man auch schaut
+    const join = invites.now() === 'travel' && invites.ready() && !viewOpen() ? joinRide() : null;
+    if (join) { request('story.travel', join); return; }
     const u = useNow();
     if (!u || u.none) return;
     teacher.did('benutzen');
@@ -1787,7 +1796,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     teacher.frame(dt, { visible: free && !figureDue, touch: touchOn(el) });
     // Was die andere gerade anstößt (B25): eine Meldung, bei einem Bauvorschlag dazu der Pfeil, solange er nicht im Bild ist
     const call = invites.frame(dt, { visible: free, name: nameOf(rec.look[otherId]), records: rec, tick: lastTick, hour: worldClock().timeOf(lastTick).hour,
-      me: me.pos, other: poses[otherId]?.pos, festival: village ? villageFestival(lastTick, rec)?.id ?? null : null, atMarket: atFestival(),
+      me: me.pos, other: poses[otherId]?.pos, festival: village ? villageFestival(lastTick, rec)?.id ?? null : null, atMarket: atFestival(), atBasket: !!rec.travelAsk.main && !!joinRide(),
       hasFood: Object.keys(inventory().items ?? {}).some((id) => itemDef(id)?.kind === 'food') });
     hud.setInvite(call);
     if (call?.fresh) sounds.play('story.agree');

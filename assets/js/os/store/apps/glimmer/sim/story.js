@@ -40,8 +40,12 @@
 //     die wiederholbare Fahrt offen ist.
 //   story.travel { chapterId, to }   Ziel to ist ein Ende. Prüfreihenfolge: invalid (Nutzdaten, Kapitel ohne travel, unbekanntes
 //     Ende) · locked (Kapitel nicht spielbar, after nicht abgeschlossen, nicht genau zwei Figuren) · not_ready (Anker fehlt) ·
-//     out_of_reach (Auge bis Mitte des Abfahrtsankers > reach) · partner_away (Fußpunkt der anderen Figur weiter als
-//     TRAVEL_NEAR von der handelnden) · no_room. → move beider Figuren in den Zielkorb, eine Revision.
+//     out_of_reach (Auge bis Mitte des Abfahrtsankers > reach) · partner_away (die andere ist weder in der Nähe noch am Ziel) ·
+//     no_room. Danach (Korrektur W7):
+//     Die andere steht höchstens TRAVEL_NEAR entfernt: Der erste Druck fragt nur, travelAsk.main = { by, to, tick }. Drückt die andere
+//     binnen TRAVEL_ASK, fahren beide in einer Revision (move) und die Frage entfällt. Fragt dieselbe Figur frühestens nach
+//     TRAVEL_AGAIN noch einmal, beginnt die Frist neu.
+//     Die andere ist schon am anderen Ende (travelEnd): Nur die handelnde Figur fährt, sofort.
 //   story.agree und story.strike melden out_of_reach und no_sight nur für die handelnde Figur. Fehlt es an der anderen, lautet
 //     der Grund partner_away (Korrekturen B1).
 //   stationsAway(view, actors, { eye, reach }) → { [actorId]: true }   Figuren, die bei stations zugestimmt haben und deren Auge
@@ -58,12 +62,17 @@
 //   travelCells(getBlock, blocks, cell, n) → [[x,y,z]…] oder null   n freie Standzellen am Anker: fester Boden, Zelle und
 //     Kopf Luft. Reihenfolge fest: Ring 0 bis 3 um den Anker, je Ring die Höhen 0, +1, −1, darin z, dann x aufsteigend.
 //     Die erste Zelle gehört der Figur mit der kleineren ID.
-//   travelUse(chapters, cell, { records, anchor }) → Use oder null      „Benutzen“ am Korb für play.js (Form wie hof.js useOf):
-//     { kind: 'story.travel', payload: { chapterId, to }, verb: 'Fahren', what }        Fahrt offen
+//   travelUse(chapters, cell, { records, anchor, actorId, actors, tick, partner }) → Use oder null      „Benutzen“ am Korb für play.js (Form
+//     wie hof.js useOf). Ohne actors fehlen „zu {partner}“ und note:
+//     { kind: 'story.travel', payload: { chapterId, to }, verb: 'Fahren', what, note? }        Fahrt offen. note: wer noch gefragt ist
 //     { kind: 'story.agree', payload: { chapterId, stepId, purpose }, verb: 'Aufsteigen', what }   Schritt mit travel-Folge,
 //                                                                                     Zelle am Korb seiner Abfahrt
 //     { none: true, verb: '', what }                                                   Korb ohne mögliche Fahrt
 //     null                                                                             Zelle gehört zu keinem Korb
+//   travelEnd(chapters, pos, { records, anchor }) → Ende oder null   an welchem Ende der Fahrt eine Figur ist: näher daran als am anderen, im Raum
+//     und in der Höhe (wer im Tal unter den Inseln steht, ist im Tal). null, solange die Fahrt nicht offen ist
+//   travelJoin(chapters, { records, tick, actorId, pos, anchor, eye, reach }) → { chapterId, to } oder null   Nutzdaten, mit denen die Figur der
+//     offenen Frage der anderen zustimmt. null ohne Frage oder zu weit vom Korb
 //   storyMarks(chapters, records, anchor) → [{ pos, radius }…]   ruhige Kreise für sim/creatures.js (Korrektur W10)
 //   travelJumps(delta, poses, limit = 2) → [actorId…]   Figuren, deren Datensatz actors im Delta weiter als limit von
 //     der gezeigten Haltung liegt (sortiert). play.js setzt sie ohne Übergang neu auf.
@@ -81,6 +90,13 @@ const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark'];
 export const ABILITIES = Object.freeze(['thread', 'farm', 'formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']);
 /** Größter Abstand der anderen Figur vom Fußpunkt der handelnden bei story.travel. */
 export const TRAVEL_NEAR = 6;
+export const TRAVEL_ASK = 600;           // so lange (30 s) gilt die Frage nach der gemeinsamen Fahrt
+export const TRAVEL_AGAIN = 100;         // so lange (5 s) ändert ein weiterer Druck derselben Figur nichts
+/** Offene Frage nach der Fahrt oder null. */
+export const travelAskOf = (records, tick) => {
+  const ask = records?.travelAsk?.main;
+  return ask && tick >= ask.tick && tick - ask.tick <= TRAVEL_ASK ? ask : null;
+};
 /** Radius des ruhigen Kreises um ein Ziel der Geschichte und während eines Wächterkampfs (Korrektur W10). */
 export const CALM_RADIUS = 6;
 export const CALM_FIGHT = 10;
@@ -785,7 +801,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     return { ...out, flush: true, records: [...records, ...changes] };
   }
 
-  /** Wiederholbare Ballonfahrt (technik.md 15.1): beide Figuren reisen gemeinsam in den Korb am Ziel. */
+  /** Wiederholbare Ballonfahrt (technik.md 15.1): gemeinsam, wenn beide am Korb zugestimmt haben, allein zur anderen (Korrektur W7). */
   function travel(ctx, { actorId, payload }) {
     if (!hasFields(payload, ['chapterId', 'to'])) return INVALID;
     const chapter = byId.get(payload.chapterId);
@@ -800,12 +816,24 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     if (!isCell(start) || !isCell(goal)) return NOT_READY;
     const reason = checkTarget(ctx, start);
     if (reason) return { reject: reason };
-    const other = ctx.state.actors[ids.find((id) => id !== actorId)].pos;
-    const own = ctx.actor.pos;
-    if (!isPos(other) || Math.hypot(other[0] - own[0], other[1] - own[1], other[2] - own[2]) > TRAVEL_NEAR) return { reject: 'partner_away' };
-    const cells = travelCells((pos) => ctx.world.getBlock(...pos), ctx.blocks, goal, ids.length);
+    const otherId = ids.find((id) => id !== actorId);
+    const other = ctx.state.actors[otherId].pos;
+    if (!isPos(other)) return { reject: 'partner_away' };
+    const { records, clock: { tick } } = ctx.state;
+    const askRecord = (value) => ({ collection: 'travelAsk', id: 'main', value });
+    const done = records.travelAsk?.main ? [askRecord(null)] : [];
+    const cellsAt = (n) => travelCells((pos) => ctx.world.getBlock(...pos), ctx.blocks, goal, n);
+    if (spaceOf(other, ctx.actor.pos) > TRAVEL_NEAR) {
+      if (!atEnd(other, goal, start)) return { reject: 'partner_away' };
+      const free = [6, 5, 4, 3, 2, 1].map(cellsAt).find(Boolean)?.map(footOf).find((p) => Math.hypot(p[0] - other[0], p[2] - other[2]) > 0.7);
+      return free ? { flush: true, records: done, move: { [actorId]: free } } : { reject: 'no_room' };
+    }
+    const cells = cellsAt(ids.length);
     if (!cells) return { reject: 'no_room' };
-    return { flush: true, move: Object.fromEntries(ids.map((id, i) => [id, footOf(cells[i])])) };
+    const ask = travelAskOf(records, tick), same = ask?.to === payload.to;
+    if (same && ask.by === actorId && tick - ask.tick < TRAVEL_AGAIN) return {};
+    if (!same || ask.by !== otherId) return { records: [askRecord({ by: actorId, to: payload.to, tick })] };
+    return { flush: true, records: done, move: Object.fromEntries(ids.map((id, i) => [id, footOf(cells[i])])) };
   }
 
   function setPeaceful(ctx, { payload }) {
@@ -927,9 +955,37 @@ export function storyMarks(chapters, records = {}, anchor = () => null) {
 // Ballonfahrt für die Partie (technik.md 15.1)
 // ---------------------------------------------------------------------------
 const within = (cell, base, box) => cell.every((v, i) => v >= base[i] + box.min[i] && v <= base[i] + box.max[i]);
+const spaceOf = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+/** Steht pos am Ende end und nicht am anderen? Im Raum und in der Höhe näher: Unter den Inseln liegt Tal. */
+const atEnd = (pos, end, far) => spaceOf(pos, footOf(end)) < spaceOf(pos, footOf(far)) && Math.abs(pos[1] - end[1]) < Math.abs(pos[1] - far[1]);
+
+/** Das Kapitel mit offener Fahrt und den Zellen seiner Enden, sonst null. */
+function openTravel(chapters, { records = {}, anchor = () => null } = {}) {
+  const modern = Object.values(chapters).filter((chapter) => chapter?.format === 2);
+  const byId = new Map(modern.map((chapter) => [chapter.id, chapter]));
+  const chapter = modern.find((c) => c.travel && records.story?.[c.id]?.done?.includes(c.travel.after) && canPlay(c, byId, records));
+  if (!chapter) return null;
+  const cells = Object.fromEntries(Object.entries(chapter.travel.ends).map(([id, end]) => [id, resolved(anchor, end)]));
+  return Object.values(cells).every(isCell) ? { chapter, cells } : null;
+}
+const farEnd = (cells, id) => cells[Object.keys(cells).find((other) => other !== id)];
+
+/** An welchem Ende der Fahrt eine Figur ist. Siehe Kopfkommentar. */
+export function travelEnd(chapters, pos, options) {
+  const open = isPos(pos) ? openTravel(chapters, options) : null;
+  return open ? Object.keys(open.cells).find((id) => atEnd(pos, open.cells[id], farEnd(open.cells, id))) ?? null : null;
+}
+
+/** Zustimmung zur Frage der anderen. Siehe Kopfkommentar. */
+export function travelJoin(chapters, { records = {}, tick = 0, actorId, pos, anchor, eye, reach }) {
+  const ask = travelAskOf(records, tick), open = ask && ask.by !== actorId ? openTravel(chapters, { records, anchor }) : null;
+  if (!open || !Object.hasOwn(open.cells, ask.to)) return null;
+  const start = footOf(farEnd(open.cells, ask.to));
+  return spaceOf([pos[0], pos[1] + eye, pos[2]], [start[0], start[1] + 0.5, start[2]]) <= reach ? { chapterId: open.chapter.id, to: ask.to } : null;
+}
 
 /** Was „Benutzen“ an der anvisierten Zelle cell eines Korbs täte. Siehe Kopfkommentar. */
-export function travelUse(chapters, cell, { records = {}, anchor = () => null } = {}) {
+export function travelUse(chapters, cell, { records = {}, anchor = () => null, actorId = null, actors = null, tick = 0, partner = 'der anderen' } = {}) {
   if (!isCell(cell)) return null;
   const modern = Object.values(chapters).filter((chapter) => chapter?.format === 2);
   const byId = new Map(modern.map((chapter) => [chapter.id, chapter]));
@@ -945,7 +1001,14 @@ export function travelUse(chapters, cell, { records = {}, anchor = () => null } 
     const what = travel.ends[to].name;
     const rec = records.story?.[chapter.id];
     if (!rec || !canPlay(chapter, byId, records)) return { none: true, verb: '', what: 'Ballonkorb' };
-    if (rec.done?.includes(travel.after)) return { kind: 'story.travel', payload: { chapterId: chapter.id, to }, verb: 'Fahren', what };
+    if (rec.done?.includes(travel.after)) {
+      const ride = { kind: 'story.travel', payload: { chapterId: chapter.id, to }, verb: 'Fahren', what };
+      const me = actors?.[actorId]?.pos, other = actors ? Object.entries(actors).find(([id]) => id !== actorId)?.[1]?.pos : null;
+      if (!isPos(me) || !isPos(other)) return ride;
+      if (spaceOf(me, other) > TRAVEL_NEAR) return travelEnd(chapters, other, { records, anchor }) === to ? { ...ride, what: `zu ${partner}` } : ride;
+      const ask = travelAskOf(records, tick);
+      return ask?.to === to ? { ...ride, note: ask.by === actorId ? `Warte auf ${partner}.` : `${partner} wartet auf dich.` } : ride;
+    }
     const step = chapter.steps.find((s) => s.id === rec.step);
     const ride = step?.then?.find((effect) => effect.op === 'travel');
     const departs = step?.mark && step.mark.placeId === travel.ends[here].placeId && step.mark.anchorId === travel.ends[here].anchorId;

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mod } from '../lib.mjs';
 import { blocks, placed, scene, SPOTS } from '../browser/pages/7k-fixture.mjs';
+import { playedWorld, open as openWorld } from '../szenen/welt.mjs';
 import { CASUAL, night, wall, yard } from '../kampf.mjs';
 
 const { COMBAT: C, CREATURES, FUNKE, HAND, WEAPONS, creatureDef } = await import(mod('glimmer/content/creatures.js'));
@@ -10,6 +11,13 @@ const { creatureAt, creatureStep, friendlyOf } = await import(mod('glimmer/sim/c
 const { RECIPES } = await import(mod('glimmer/content/recipes.js'));
 const { knownItem } = await import(mod('glimmer/content/items.js'));
 const { itemInfo } = await import(mod('glimmer/ui/item-info.js'));
+
+const story = await import(mod('glimmer/sim/story.js'));
+const { baseRules, createSimulation } = await import(mod('glimmer/sim/actions.js'));
+const { combatRules, creatureConfig, homeOf } = await import(mod('glimmer/sim/creatures.js'));
+const { STORY_CHAPTERS, WORLD } = await import(mod('glimmer/content/catalog.js'));
+const { BODY, moveBody, raycast } = await import(mod('glimmer/world/collision.js'));
+const { kindOfDelta, soundOfDelta } = await import(mod('glimmer/audio/sounds.js'));
 
 const [A, B] = ['p-eins', 'p-zwei'];
 const SWORD = 'item.weapon.sword.copper', STAFF = 'item.weapon.staff', LANTERN = 'item.weapon.lantern', SLING = 'item.weapon.sling';
@@ -201,7 +209,6 @@ test('W6 · der Rückstoß schiebt kein Wesen durch eine Wand', () => {
 });
 
 // ---------- G16 ----------
-const { soundOfDelta } = await import(mod('glimmer/audio/sounds.js'));
 const { dayNotes } = await import(mod('glimmer/sim/farm.js'));
 /** Faden einer Figur auf den Boden unter dem Punkt. */
 const beam = (state, id, target, tick = state.clock.tick) => { (state.records.thread ??= {})[id] = { target: [...target], pos: [...state.actors[id].pos], tick }; };
@@ -288,4 +295,108 @@ test('G16 · Wesen der Gegenden reagieren nicht, Schlagen geht weiter', () => {
 test('G16 · der Satz auf der Morgenkarte', () => {
   assert.deepEqual(dayNotes(5, {}, { shadows: true }), ['Mira meint, die Schatten folgen dem Faden. Probiert es aus.']);
   assert.deepEqual(dayNotes(5, {}, {}), []);
+});
+
+// ---------- W7 ----------
+/** Eine Welt nach dem Aufstieg, beide Figuren frei zu stellen. */
+function balloon(after = 'aufstieg') {
+  const checkpoint = playedWorld('finale', after, { names: { 1: 'Ada', 2: 'Bo' } });
+  checkpoint.lastActions = {};
+  const base = openWorld(checkpoint, { scenes: [] }), { anchor, ids } = base;
+  const config = { ...WORLD.config, village: base.village, creatures: creatureConfig({ places: base.setting.places, anchors: base.anchors }) };
+  const sim = createSimulation({ world: base.world, state: checkpoint, physics: { BODY, moveBody, raycast }, blocks: base.blocks, config,
+    rules: { ...story.withStory({ ...baseRules, ...combatRules }, STORY_CHAPTERS, { anchor }), 'pruefung.setzen': (ctx, { payload }) => payload } });
+  let n = 0;
+  const act = (i, kind, payload = {}) => { const { result, delta } = sim.submitAction({ actorId: ids[i], actionId: ++n, kind, payload }); return { reason: result.reason ?? null, delta }; };
+  const at = (id) => anchor('himmelsinseln', id);
+  const put = (i, pos) => assert.equal(act(0, 'pruefung.setzen', { flush: true, move: { [ids[i]]: pos } }).reason, null);
+  const beside = (i, cell) => { const c = story.travelCells((p) => base.world.getBlock(...p), base.blocks, cell, 2)[i]; put(i, [c[0] + 0.5, c[1], c[2] + 0.5]); };
+  const pos = (i) => sim.readState().actors[ids[i]].pos;
+  const ride = (i, to) => act(i, 'story.travel', { chapterId: 'finale', to });
+  const wait = (ticks) => { for (let t = 0; t < ticks; t++) sim.step(0.05, {}); sim.flush(); };
+  const records = () => sim.readState().records;
+  const use = (i, id) => { const c = at(id), s = sim.readState(); return story.travelUse(STORY_CHAPTERS, [c[0], c[1] - 1, c[2]], { records: s.records, anchor, actorId: ids[i], actors: s.actors, tick: s.clock.tick, partner: ['Bo', 'Ada'][i] }); };
+  const join = (i) => { const s = sim.readState(); return story.travelJoin(STORY_CHAPTERS, { records: s.records, tick: s.clock.tick, actorId: ids[i], pos: pos(i), anchor, eye: BODY.eye, reach: WORLD.config.reach }); };
+  return { ...base, sim, config, act, at, put, beside, pos, ride, wait, records, use, join };
+}
+const TAL = 20, OBEN = 45;
+
+test('W7 · eine auf dem Hof, eine auf den Inseln: beide Richtungen gehen allein', () => {
+  const w = balloon(), farm = w.config.creatures.home[2];
+  w.beside(0, w.at('korb-inseln'));
+  w.put(1, [farm[0] + 0.5, farm[1], farm[2] + 0.5]);
+  const stays = w.pos(1);
+  assert.equal(w.use(0, 'korb-inseln').what, 'zu Bo');
+  assert.equal(w.ride(0, 'tal').reason, null);
+  assert.equal(w.pos(0)[1], TAL); assert.deepEqual(w.pos(1), stays);
+  // und hinauf: die andere steht nicht einmal am Korb, sondern bei der Krone
+  const crown = w.at('kronenplatz');
+  w.put(1, [crown[0] + 0.5, crown[1], crown[2] + 0.5]);
+  assert.equal(w.ride(0, 'himmelsinseln').reason, null);
+  assert.equal(w.pos(0)[1], OBEN);
+  assert.equal(w.records().travelAsk?.main, undefined);
+});
+
+test('W7 · wer im Korb am Ziel steht, wird nicht überdeckt', () => {
+  const w = balloon();
+  for (const i of [0, 1]) w.beside(i, w.at(i ? 'korb-tal' : 'korb-inseln'));
+  assert.equal(w.ride(0, 'tal').reason, null);
+  assert.ok(Math.hypot(w.pos(0)[0] - w.pos(1)[0], w.pos(0)[2] - w.pos(1)[2]) > 0.7);
+});
+
+test('W7 · beide am selben Korb: erst fragen, dann fahren', () => {
+  const w = balloon();
+  for (const i of [0, 1]) w.beside(i, w.at('korb-inseln'));
+  assert.equal(w.join(1), null, 'ohne Frage gibt es nichts zuzustimmen');
+  const ask = w.ride(0, 'tal');
+  assert.deepEqual(ask.delta.records.filter((r) => r.collection !== 'lastActions').map((r) => [r.collection, r.id, r.value.by, r.value.to]), [['travelAsk', 'main', w.ids[0], 'tal']]);
+  assert.deepEqual([w.pos(0)[1], w.pos(1)[1]], [OBEN, OBEN]);
+  assert.equal(w.use(0, 'korb-inseln').note, 'Warte auf Bo.');
+  assert.equal(w.use(1, 'korb-inseln').note, 'Ada wartet auf dich.');
+  assert.equal(w.join(0), null, 'die eigene Frage');
+  assert.deepEqual(w.join(1), { chapterId: 'finale', to: 'tal' });
+  assert.equal(w.ride(0, 'tal').delta?.records?.some((r) => r.collection === 'travelAsk') ?? false, false, 'gleich noch einmal ändert nichts');
+  assert.equal(w.ride(1, 'tal').reason, null);
+  assert.deepEqual([w.pos(0)[1], w.pos(1)[1]], [TAL, TAL]);
+  assert.equal(w.records().travelAsk?.main, undefined);
+});
+
+test('W7 · die Frage verfällt nach 30 Sekunden, ein neuer Druck fragt neu', () => {
+  const w = balloon();
+  for (const i of [0, 1]) w.beside(i, w.at('korb-inseln'));
+  w.ride(0, 'tal');
+  w.wait(story.TRAVEL_ASK + 3);
+  assert.equal(w.join(1), null);
+  assert.equal(w.ride(1, 'tal').reason, null);
+  assert.equal(w.pos(0)[1], OBEN, 'der späte Druck fragt selbst');
+  assert.equal(w.records().travelAsk.main.by, w.ids[1]);
+  w.wait(story.TRAVEL_AGAIN + 3);
+  const again = w.records().travelAsk.main.tick;
+  w.ride(1, 'tal');
+  assert.ok(w.records().travelAsk.main.tick > again, 'die Frist beginnt neu');
+  w.ride(0, 'tal');
+  assert.deepEqual([w.pos(0)[1], w.pos(1)[1]], [TAL, TAL]);
+});
+
+test('W7 · eine am Korb, eine im Dorf: abgelehnt, auch direkt unter den Inseln', () => {
+  const w = balloon();
+  w.beside(0, w.at('korb-tal'));
+  const [x, , z] = w.at('korb-inseln'), market = w.anchor('lindhain', 'market');
+  for (const cell of [market, [x, 0, z]]) {
+    let y = cell[1] || 12;
+    while (w.world.getBlock(cell[0], y, cell[2]) !== 'block.air' || w.world.getBlock(cell[0], y + 1, cell[2]) !== 'block.air') y++;
+    w.put(1, [cell[0] + 0.5, y, cell[2] + 0.5]);
+    assert.equal(w.ride(0, 'himmelsinseln').reason, 'partner_away', `${cell} auf ${y}`);
+    assert.equal(w.records().travelAsk?.main, undefined);
+  }
+});
+
+test('W7 · Klang: die Frage tippt, die Fahrt klingt nach Ballon', () => {
+  const w = balloon();
+  for (const i of [0, 1]) w.beside(i, w.at('korb-inseln'));
+  const asked = w.ride(0, 'tal').delta, gone = w.ride(1, 'tal').delta;
+  assert.equal(soundOfDelta(asked, 'story.travel'), 'ui.tap');
+  assert.equal(kindOfDelta(asked), 'story.travel');
+  assert.notEqual(soundOfDelta(gone, 'story.travel'), 'ui.tap');
+  assert.equal(kindOfDelta(gone), 'story.travel');
 });

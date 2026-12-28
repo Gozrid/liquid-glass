@@ -2,9 +2,10 @@
 // Vertrag: technik.md 9.10. Alles kommt aus Datensätzen, die beide Geräte ohnehin erhalten.
 //
 // INVITES   Anlässe { [id]: { text, act?, holds(ctx) → boolean } }. {Name} steht für die andere, {Bedienung} für Taste oder Fläche des Auslösers act.
-//           holds sagt, ob der Anlass noch besteht. Ein neuer Anlass (etwa die Ballonfahrt, W7) braucht eine Zeile hier und eine in absorb().
+//           holds sagt, ob der Anlass noch besteht. Ein neuer Anlass braucht eine Zeile hier und eine in absorb().
 //           far(ctx) → Text, solange die Bedienung noch nicht wirken kann. Er sagt, was fehlt.
-//   ctx     { records, tick, hour, day, me: [x,y,z], other: [x,y,z], festival: Kennung des laufenden Fests | null, atMarket, hasFood }
+//   ctx     { records, tick, hour, day, me: [x,y,z], other: [x,y,z], festival: Kennung des laufenden Fests | null, atMarket, hasFood,
+//             atBasket: Die eigene Figur kann am Korb zustimmen (sim/story.js · travelJoin) }
 // createInvites({ actorId, otherId }) → {
 //   absorb(delta, { records, tick, explained })   nach jeder Revision, mit dem Stand danach. explained: Den ersten Bauvorschlag erklärt schon B4.
 //   frame(dt, { visible, ...ctx }) → { id, text, act, name?, fresh } | null    je Bild. Die Zeit läuft nur, solange die Meldung zu sehen ist.
@@ -16,6 +17,7 @@
 
 import { HUG_DISTANCE, HUG_WINDOW, gestureDef } from '../content/gestures.js';
 import { SHARED_WINDOW } from '../sim/crafting.js';
+import { TRAVEL_NEAR, travelAskOf } from '../sim/story.js';
 
 export const INVITE_TIME = 12;          // Sekunden
 export const INVITE_NEAR = 10;          // Blöcke: so weit reicht die Bitte um eine Umarmung
@@ -43,6 +45,9 @@ export const INVITES = Object.freeze({
     holds: ({ records, hour }, { actorId, otherId }) => !!records.rest[otherId] && !records.rest[actorId] && hour < EVENING },
   festival: { text: '{Name} feiert schon mit. Komm auf den Marktplatz.',
     holds: ({ festival, atMarket }, { key }) => festival === key && !atMarket },
+  travel: { text: '{Name} möchte losfahren. {Bedienung} fährt mit.', act: 'use',
+    far: ({ atBasket }) => (atBasket ? null : '{Name} möchte losfahren. Geh zum Korb, dann {Bedienung}.'),
+    holds: ({ records, tick, me, other }, { otherId }) => travelAskOf(records, tick)?.by === otherId && far(me, other) <= TRAVEL_NEAR },
 });
 
 export function createInvites({ actorId, otherId }) {
@@ -58,6 +63,7 @@ export function createInvites({ actorId, otherId }) {
         else if (collection === 'meal' && id === otherId && value.table) offer('meal');
         else if (collection === 'rest' && id === otherId) offer('rest');
         else if (collection === 'villageFestival') offer('festival', id);
+        else if (collection === 'travelAsk' && value.by === otherId) offer('travel');
         else if (collection === 'ghost' && value.by === otherId && records.ghost[id]) {
           if (tick - ghostTick >= GHOST_PAUSE && !explained) offer('ghost');
           ghostTick = tick;

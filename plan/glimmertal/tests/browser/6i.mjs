@@ -162,6 +162,7 @@ async function ride(pair, driver, from, to, kind = 'story.travel') {
   const c = await anchorCell(driver, 'himmelsinseln', from);
   const goal = await anchorCell(driver, 'himmelsinseln', to);
   const { use } = await useAt(driver, [c[0], c[1] - 1, c[2]], kind);
+  if (kind === 'story.travel') await useAt(pair.find((p) => p !== driver), [c[0], c[1] - 1, c[2]], kind);       // W7: Die Frage braucht den Druck der anderen
   for (const p of pair) {
     const ok = await wait(p, (d, g) => {
       const at = (q) => Math.hypot(q[0] - g[0] - 0.5, q[2] - g[2] - 0.5) <= 3 && Math.abs(q[1] - g[1]) < 1.5;

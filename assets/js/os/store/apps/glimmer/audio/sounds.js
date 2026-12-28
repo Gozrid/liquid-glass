@@ -226,6 +226,7 @@ export function kindOfDelta(delta) {
   if (has('lore')) return 'lore.read';
   if (has('blueprint')) return val('blueprint') ? 'blueprint.copy' : 'blueprint.remove';
   if (has('purse') && has('inventory')) return 'shop.buy';
+  if (has('travelAsk')) return 'story.travel';                                                                 // Korrektur W7
   if (has('storySettings')) return 'story.peaceful';
   if (has('story')) {
     const s = recs.filter((r) => r?.collection === 'story').map((r) => r.value);
@@ -288,6 +289,8 @@ export function soundOfDelta(delta, kind) {
   if (milestone) return milestone;
   const k = typeof kind === 'string' ? kind : kindOfDelta(delta);
   if (k === 'combat.hit' && (delta.records || []).some((r) => r?.collection === 'creature' && r.value === null)) return 'combat.dispel';   // 7A · 7K
+  // Korrektur W7: Die Frage nach der Fahrt tippt nur, der Ballon klingt, wenn er fährt
+  if (k === 'story.travel' && !(delta.records || []).some((r) => r?.collection === 'actors')) return (delta.records || []).some((r) => r?.collection === 'travelAsk') ? 'ui.tap' : null;
   const animal = (delta.records || []).find((r) => r?.collection === 'animal')?.value;
   return k ? soundOf({ kind: k }, k, animal) : null;
 }
