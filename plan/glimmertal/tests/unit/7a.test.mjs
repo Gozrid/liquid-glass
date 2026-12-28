@@ -187,7 +187,7 @@ test('7F · play.js: farmExtraRules, Sammlung pet, farmUseOf vor useOf, Saat nac
   assert.match(PLAY, /\.\.\.reviveRules, \.\.\.farmExtraRules[, ]/);
   assert.match(PLAY, /\.\.\.COMBAT_RECORDS, 'pet'\]/);
   const use = PLAY.slice(PLAY.indexOf('function useNow()'), PLAY.indexOf('function atFestival()'));
-  assert.ok(use.indexOf('travelUse') < use.indexOf('wildUse') && use.indexOf('wildUse') < use.indexOf('handUse({'), 'Reihenfolge Ballon, Wildnis, Hof');
+  assert.ok(use.indexOf('travelUse') < use.indexOf('wildUse') && use.indexOf('wildUse') < use.indexOf('handUse(hand)'), 'Reihenfolge Ballon, Wildnis, Hof');
   // Glimmerwesen und Dünger vor dem übrigen Hof: hof.js · handUse (H16)
   const wild = { target: { hit: [1, 2, 3], blockId: 'block.grass' }, pet: { owner: 'b' }, actorId: 'a', tick: 0, today: 1, records: { pet: { b: { kind: 'pet.fox' } } } };
   assert.equal(handUse(wild).kind, 'pet.pet');
