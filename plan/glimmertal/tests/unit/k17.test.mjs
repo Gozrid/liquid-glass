@@ -548,20 +548,22 @@ test('W10: storyMarks nennt laufende Marken, beide Stationen, den Wächterplatz 
   assert.deepEqual(storyMarks(C.STORY_CHAPTERS, {}), []);
 });
 
-test('W10: Im Moor und am Korb berührt 60 s lang nichts, 8 Blöcke daneben wie bisher', () => {
+test('W10: Im Moor, im Altwald und am Korb berührt 60 s lang nichts, 8 Blöcke daneben wie bisher', () => {
   const places = [
-    ['Moor', 'daemmermoor', C.STORY_CHAPTERS.daemmermoor.steps[1].id, 22, 'nebelfalter', (s) => s.mark, 0],
-    ['Korb', 'finale', 'inseln', 12, 'boeenspatz', () => ({ placeId: 'himmelsinseln', anchorId: 'korb-inseln' }), 4],   // direkt am Korb brennt Licht, dort verging der Vogel schon immer
+    // Seit W6 kommen Schatten nicht mehr durch Wurzeln und Hügel: An der Marke im Moor biss auch ohne Kreis nichts, daneben schon. Im Altwald ist es umgekehrt
+    ['Moor', 'daemmermoor', C.STORY_CHAPTERS.daemmermoor.steps[1].id, 21, 'schatten', (s) => s.mark, 0, 'daneben'],
+    ['Altwald', 'altwald', C.STORY_CHAPTERS.altwald.steps[1].id, 14, 'dornigel', (s) => s.mark, 4, 'marke'],
+    ['Korb', 'finale', 'inseln', 12, 'boeenspatz', () => ({ placeId: 'himmelsinseln', anchorId: 'korb-inseln' }), 4, 'marke daneben'],   // direkt am Korb brennt Licht, dort verging der Vogel schon immer
   ];
-  for (const [name, chapterId, stepId, hour, kind, markOf, close] of places) {
+  for (const [name, chapterId, stepId, hour, kind, markOf, close, bites] of places) {
     const step = C.STORY_CHAPTERS[chapterId].steps.find((s) => s.id === stepId), m = markOf(step);
     const fresh = () => chapterState(chapterId, stepId, hour);
     const mark = K.scene(fresh(), { host: false }).anchor(m.placeId, m.anchorId);
     const calm = vigil(fresh(), mark, close, kind, true), before = vigil(fresh(), mark, close, kind, false), beside = vigil(fresh(), mark, 8, kind, true), usual = vigil(fresh(), mark, 8, kind, false);
     console.log(`    ${name}: an der Marke ${calm.touches} Berührungen (vorher ${before.touches}), 8 Blöcke daneben ${beside.touches} (vorher ${usual.touches})`);
     assert.equal(calm.touches, 0, name);
-    assert.ok(before.touches > 0, `${name}: ohne den Kreis biss es`);
-    assert.ok(beside.touches > 0, `${name}: daneben bleibt es gefährlich`);
+    if (bites.includes('marke')) assert.ok(before.touches > 0, `${name}: ohne den Kreis biss es`);
+    if (bites.includes('daneben')) assert.ok(beside.touches > 0, `${name}: daneben bleibt es gefährlich`);
     assert.ok(calm.nearest > CALM_RADIUS && beside.nearest > CALM_RADIUS, `${name}: kein Wesen entsteht im Kreis`);
   }
 });

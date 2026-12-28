@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mod } from '../lib.mjs';
-import { blocks, placed, scene } from '../browser/pages/7k-fixture.mjs';
-import { CASUAL, night } from '../kampf.mjs';
+import { blocks, placed, scene, SPOTS } from '../browser/pages/7k-fixture.mjs';
+import { CASUAL, night, wall, yard } from '../kampf.mjs';
 
 const { COMBAT: C, CREATURES, FUNKE, HAND, WEAPONS, creatureDef } = await import(mod('glimmer/content/creatures.js'));
 const { creatureAt, creatureStep, friendlyOf } = await import(mod('glimmer/sim/creatures.js'));
@@ -122,4 +122,80 @@ test('W5 · die Nacht bleibt gefährlich, bloße Hände genügen nicht mehr ohne
     assert.ok(Object.entries(casual).every(([weapon, r]) => weapon === 'hand' || !r.falls), text);
     for (const weapon of ['hand', STAFF, SWORD, SLING, LANTERN]) assert.equal(night({ seed, weapon }).touches, 0, `geübt mit ${weapon}`);
   }
+});
+
+// ---------- W6 ----------
+test('W6 · keine Berührung durch die Wand, mit und ohne Laterne: der Schatten bleibt davor und gibt auf', () => {
+  for (const lamp of [false, true]) {
+    const r = wall({ lamp }), text = `Laterne ${lamp}: ${JSON.stringify(r)}`;
+    assert.equal(r.touched, null, text);
+    assert.equal(r.inside, undefined, `nie im Stein · ${text}`);
+    assert.ok(r.least >= 2.7, text);
+    assert.ok(r.gone > 4 && r.gone < 15, `nach drei vergeblichen Wegstücken fort · ${text}`);
+  }
+});
+
+test('W6 · auf dem Hof beachtet kein Schatten die Figur, auch am Rand nicht; davor schon', () => {
+  for (const where of ['mitte', 'ost', 'nord']) assert.equal(yard(where), null, where);
+  // im Stollen unter dem Hof bleibt es gefährlich
+  const stollen = placed({ hour: 12 }, SPOTS.stollen, 15), a = stollen.actors[A], t = stollen.clock.tick;
+  stollen.records.creature = { x: { born: t, home: [a.pos[0] - 0.5, a.pos[1], a.pos[2]], hp: 4, kind: 'schatten', until: t + C.LIFE, cave: true } };
+  const { sim } = scene(stollen);
+  for (let i = 0; i < 600 && !recordsOf(sim).fight?.[A]?.hit && !recordsOf(sim).fight?.[B]?.hit; i++) sim.step(0.05, {});
+  assert.ok(recordsOf(sim).fight?.[A]?.hit || recordsOf(sim).fight?.[B]?.hit);
+});
+
+/** Eine Überlegung zum Stand, mit Blöcken. → Datensatz des Wesens x danach */
+function think(state, edits = []) {
+  state.clock.tick -= state.clock.tick % C.THINK;
+  state.blockEdits = edits;
+  const { sim, world, config } = scene(state, { host: false });
+  const out = creatureStep({ world, blocks, state: sim.readState(), config });
+  return out?.records.find((r) => r.collection === 'creature' && r.id === 'x')?.value;
+}
+/** Mauer quer vor der ersten Figur, high Blöcke hoch, dz Blöcke entfernt. */
+const rampart = (state, dz, high) => {
+  const [x, y, z] = state.actors[A].pos.map(Math.floor), out = [];
+  for (let dx = -6; dx <= 6; dx++) for (let h = -1; h < high; h++) out.push({ pos: [x + dx, y + h, z + dz], blockId: 'block.stone' });
+  return out;
+};
+
+test('W6 · über einen Wall fliegt der Schatten hinweg, vor einer Mauer zählt er mit und gibt nach dem dritten Mal auf', () => {
+  const at = (dz) => { const s = facing('schatten', { dz }); s.actors[B].pos = [...s.actors[A].pos]; return s; };
+  const free = think(at(7)), low = at(7), over = think(low, rampart(low, 4, 2));
+  assert.equal(free.wary, undefined);
+  assert.ok(over.leg.to[1] > free.leg.to[1] && over.leg.to[2] < low.actors[A].pos[2] + 4 && over.wary === undefined, JSON.stringify(over.leg));
+  const high = at(5), stuck = think(high, rampart(high, 4, 8));
+  assert.ok(stuck.leg.to[2] >= high.actors[A].pos[2] + 4.9 && stuck.wary === 1, JSON.stringify(stuck));
+  const tired = at(5);
+  tired.records.creature.x.wary = C.WARY;
+  assert.equal(think(tired, rampart(tired, 4, 8)), null);
+});
+
+test('W6 · auch die Wesen der Gegenden berühren nicht durch eine Wand', () => {
+  for (const [kind, dy] of [['dornigel', 0], ['nebelkroete', 0], ['steinkaefer', 0]]) {
+    const touch = (edits) => {
+      const state = facing(kind, { dz: 1.2 });
+      state.actors[B].pos = [...state.actors[A].pos];
+      const world = scene(state, { host: false }).world, p = state.actors[A].pos;
+      const regions = [{ id: creatureDef(kind).where, min: p.map((v) => v - 20), max: p.map((v) => v + 20) }];
+      state.clock.tick -= state.clock.tick % C.THINK;
+      if (edits) world.applyChanges([{ pos: [Math.floor(p[0]), p[1] + dy, Math.floor(p[2]) + 1], blockId: 'block.stone' }, { pos: [Math.floor(p[0]), p[1] - 1, Math.floor(p[2]) + 1], blockId: 'block.stone' }]);
+      return creatureStep({ world, blocks, state, config: { creatures: { regions } } })?.records.some((r) => r.collection === 'fight' && r.value.hit) ?? false;
+    };
+    assert.deepEqual([touch(false), touch(true)], [true, false], kind);
+  }
+});
+
+test('W6 · der Rückstoß schiebt kein Wesen durch eine Wand', () => {
+  const push = (edits) => {
+    const state = facing('schatten', { dz: 1.5 });
+    state.blockEdits = edits(state);
+    const { sim } = scene(state, { host: false });
+    assert.equal(acting(sim)(A, 'combat.hit', { creatureId: 'x', weapon: STAFF }).reason, null);
+    const { from, to } = recordsOf(sim).creature.x.leg;
+    return to[2] - from[2];
+  };
+  assert.ok(push(() => []) > 2.9);
+  assert.equal(push((state) => rampart(state, 3, 4)), 0);
 });

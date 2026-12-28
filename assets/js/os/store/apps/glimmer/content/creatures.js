@@ -43,7 +43,8 @@ export const COMBAT = Object.freeze({
   REST: 160,          // nach einer Berührung berührt dieses Wesen so lange nicht (8 s)
   REST_HIT: 30,       // nach einem Treffer nur so lange nicht (1,5 s). Eine längere Pause nach einer Berührung bleibt
   TOUCHES: 2,         // nach so vielen Berührungen hat ein Wesen genug gespielt und zieht sich zurück
-  WARY: 3,            // so viele Wegstücke am Rand eines Lichtkreises, dann verliert ein Lichtscheues die Lust
+  WARY: 3,            // so viele Wegstücke am Rand eines Lichtkreises oder vor einer Wand, dann verliert ein Wesen die Lust
+  STUCK: 0.5,         // kommt ein schwebendes Wesen vor einer Wand weniger weit voran, zählt das Wegstück dazu
   MUT_MAX: 5,         // Mut einer Figur; jede Berührung kostet Mut, bei 0 fällt sie
   MUT_REGEN: 400,     // je 20 s ohne Berührung kehrt ein Mut zurück (aus Uhr und Datensatz abgeleitet, ohne Revision)
   REVIVE_WINDOW: 600, // 30 s lang kann die Partnerin mit dem Faden wiederbeleben

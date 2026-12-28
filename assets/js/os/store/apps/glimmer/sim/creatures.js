@@ -14,7 +14,7 @@
 //   creature[id] = { kind, home: [x,y,z], born, hp, until, leg?: { from, to, at, dur, arc? }, target?, rest?, wary?, touches?,
 //                    hurt?, cave? }
 //     id 'kind.tick.n' · home Ort beim Entstehen (Bau der Läufer) · until Ende der Lust ohne Begegnung · target Figur, der es
-//     zuletzt galt · rest bis dahin berührt es nicht · wary Wegstücke am Rand eines Lichtkreises · hurt Uhr des letzten
+//     zuletzt galt · rest bis dahin berührt es nicht · wary Wegstücke am Rand eines Lichtkreises oder vor einer Wand · hurt Uhr des letzten
 //     Treffers (Darstellung) · touches Berührungen bisher, nach COMBAT.TOUCHES hat es genug und vergeht mit dem nächsten
 //     Wegstück · cave in einer Höhle entstanden (vergeht nicht im Morgengrauen)
 //   fight[actorId] = { mut, at, swing?, carry?, hit?, down?: { tick, pos }, revived?: { by, tick } }
@@ -29,7 +29,7 @@
 //                                                            die Sperre „einmal je THINK“): Prüfungen und Messungen
 // creatureConfig({ places, anchors }) → { home, safe, regions }   Datenteil für config.creatures (play.js)
 //   places = [{ origin, place }] wie in play.js · anchors = [{ placeId, id, pos }] (world.anchors())
-//   home   { 1: Zelle von weidenhang/spawn.1, 2: …spawn.2 } · safe [{ min, max }] Hofgrenze (kein Entstehen)
+//   home   { 1: Zelle von weidenhang/spawn.1, 2: …spawn.2 } · safe [{ min, max }] Hofgrenze (kein Entstehen, Figuren darin beachtet kein Wesen, W6)
 //   regions [{ id: Orts-ID, min, max }] Ortsboxen der Gegenden aus CREATURES.where
 // combatRules = { 'combat.hit', 'combat.carry', 'combat.wake' }   (eingefroren), die Partie ergänzt sie zu ihren Regeln
 //   combat.hit { creatureId, weapon }   weapon Kennung aus WEAPONS oder null (Hand). Prüfreihenfolge:
@@ -224,6 +224,14 @@ export function createCreatureSystem({ marks = null } = {}) {
   });
 }
 
+const GAP = 0.5;                                    // so weit vor einer Wand bleibt ein Schwebeweg stehen (Körperradius)
+/** Wie weit es von a nach b frei ist, in Schritten von 0,25: Abstand bis zum letzten freien Punkt, Infinity ohne Hindernis. */
+function reachOf(solid, a, b) {
+  const far = dist(a, b), n = Math.max(1, Math.ceil(far / 0.25));
+  for (let i = 0; i <= n; i++) if (solid(...a.map((v, k) => Math.floor(v + (b[k] - v) * i / n)))) return far * Math.max(0, i - 1) / n;
+  return Infinity;
+}
+
 /** Lesehilfe für eine Überlegung: Licht, Boden, Figuren. Ergebnisse je Zelle zwischengespeichert. */
 function senses(ctx) {
   const { world, blocks, state } = ctx;
@@ -269,8 +277,23 @@ function senses(ctx) {
     }
     return null;
   };
+  /** Freie Sicht von a nach b, in Schritten von 0,25. */
+  const sees = (a, b) => reachOf(solid, a, b) === Infinity;
+  /** Schwebeweg der Körpermitte (lift über dem Fußpunkt): bis ans Ziel, sonst einen oder zwei Blöcke höher über das Hindernis, sonst bis
+   *  kurz davor (GAP). → { to, blocked } blocked: Er endet vor einem festen Block */
+  const glide = (from, to, lift) => {
+    const mid = (p) => [p[0], p[1] + lift, p[2]];
+    let best = null;
+    for (const up of [0, 1, 2]) {
+      const goal = [to[0], to[1] + up, to[2]], far = dist(from, goal), free = reachOf(solid, mid(from), mid(goal));
+      if (free === Infinity) return { to: goal, blocked: false };
+      const go = Math.max(0, free - GAP) / (far || 1);
+      if (!best || go * far > dist(from, best)) best = from.map((v, i) => v + (goal[i] - v) * go);
+    }
+    return { to: best, blocked: true };
+  };
   const minute = timeOf(tick, dayLengthOf(records)).minute;
-  return { records, tick, actors, local, solid, litByCarry, litByWorld, cave, ground, night: minute >= C.NIGHT_FROM };
+  return { records, tick, actors, sees, glide, local, solid, litByCarry, litByWorld, cave, ground, night: minute >= C.NIGHT_FROM };
 }
 
 /** Eine Überlegung der Gastgeberin (reine Funktion von Zustand, Uhr und Welt). */
@@ -300,6 +323,7 @@ export function creatureStep(ctx, quiet = []) {
   const safe = Array.isArray(areas.safe) ? areas.safe : [];
   const regions = Array.isArray(areas.regions) ? areas.regions : [];
   const standing = S.actors.filter((a) => !a.down);
+  const onFarm = (p) => safe.some((box) => within(p, box));
   /** Im ruhigen Kreis um ein Ziel der Geschichte: für Wesen ist dort niemand */
   const inQuiet = (p) => quiet.some(({ pos, radius }) => flat(p, pos) <= radius && Math.abs(p[1] - pos[1]) <= radius);
   const changedFight = new Map();
@@ -313,7 +337,8 @@ export function creatureStep(ctx, quiet = []) {
     const def = creatureDef(c?.kind);
     if (!def || !isPos(c.home)) { kept.set(id, null); continue; }
     const { pos } = creaturePose(c, tick, id);
-    const center = [pos[0], pos[1] + def.lift + def.size.h / 2, pos[2]];
+    const body = def.lift + def.size.h / 2;      // Körpermitte über dem Fußpunkt
+    const center = [pos[0], pos[1] + body, pos[2]];
     const ended = !c.leg || tick >= c.leg.at + c.leg.dur;
     const near = S.actors.some((a) => dist(a.pos, pos) <= C.NEAR);
     const region = def.where === 'shadow' ? null : regions.find((r) => r.id === def.where);
@@ -329,7 +354,7 @@ export function creatureStep(ctx, quiet = []) {
     const behavior = calm ? 'follow' : def.behavior;
     const anchor = behavior === 'charge' ? c.home : pos;
     const target = standing
-      .filter((a) => !inQuiet(a.pos))
+      .filter((a) => !onFarm(a.pos) && !inQuiet(a.pos))
       .map((a) => ({ a, d: dist(a.pos, anchor) }))
       .filter(({ d }) => d <= def.notice)
       .sort((x, y) => x.d - y.d || (x.a.id < y.a.id ? -1 : 1))[0]?.a ?? null;
@@ -342,7 +367,7 @@ export function creatureStep(ctx, quiet = []) {
     };
 
     // Berührung am Ende eines Wegstücks
-    if (target && def.touch && !calm && !resting && dist(center, target.heart) <= C.TOUCH && !(def.shy && S.litByCarry(pos))) {
+    if (target && def.touch && !calm && !resting && dist(center, target.heart) <= C.TOUCH && S.sees(center, target.heart) && !(def.shy && S.litByCarry(pos))) {
       const before = fightNow(target.id) ?? defaultFight(tick);
       const mut = mutOf(before, tick) - def.touch.mut;
       const e = energy.get(target.id) ?? energyOf(state, target.id);
@@ -353,9 +378,10 @@ export function creatureStep(ctx, quiet = []) {
       if (fallen) { target.down = true; standing.splice(standing.indexOf(target), 1); }
       const back = away(target.pos, behavior === 'swoop' ? 2 : 3.5);
       if (behavior === 'swoop') back[1] = c.home[1];
+      const last = behavior === 'drift' ? S.glide(pos, back, body).to : fixY(S, def, back, pos);
       const touches = (c.touches ?? 0) + 1;
       kept.set(id, {
-        ...c, leg: leg(fixY(S, def, back, pos), C.LEG), rest: tick + C.REST, target: target.id, until: tick + C.LIFE, touches,
+        ...c, leg: leg(last, C.LEG), rest: tick + C.REST, target: target.id, until: tick + C.LIFE, touches,
         ...(touches >= C.TOUCHES ? { wary: C.WARY } : {}),
       });
       continue;
@@ -365,8 +391,10 @@ export function creatureStep(ctx, quiet = []) {
     if (behavior === 'drift' && target) {
       const d = dist(pos, target.pos) || 1;
       const go = Math.min(step, Math.max(0, d - 0.7));
-      let to = [pos[0] + (target.pos[0] - pos[0]) / d * go, pos[1] + (target.pos[1] - pos[1]) / d * go, pos[2] + (target.pos[2] - pos[2]) / d * go];
-      let wary = c.wary ?? 0;
+      const way = S.glide(pos, [0, 1, 2].map((i) => pos[i] + (target.pos[i] - pos[i]) / d * go), body);
+      const back = (n) => S.glide(pos, away(target.pos, n), body).to;
+      let to = way.to;
+      let waits = way.blocked && dist(pos, to) < C.STUCK;                      // die Wand hält es auf
       if (def.shy && (S.litByCarry(to) || S.litByWorld(to))) {
         // am Rand des Lichts innehalten: der letzte dunkle Punkt auf dem Weg, sonst zurückweichen
         let best = null;
@@ -374,11 +402,12 @@ export function creatureStep(ctx, quiet = []) {
           const p = pos.map((v, i) => v + (to[i] - v) * k / 5);
           if (!S.litByCarry(p) && !S.litByWorld(p)) { best = p; break; }
         }
-        to = best ?? away(target.pos, 2);
-        wary += 1;
+        to = best ?? back(2);
+        waits = true;
       }
+      if (def.shy && S.litByCarry(pos)) to = back(3);
+      const wary = (c.wary ?? 0) + (waits ? 1 : 0);
       next = { ...c, leg: leg(to, C.LEG), target: target.id, until: tick + C.LIFE, ...(wary ? { wary } : {}) };
-      if (def.shy && S.litByCarry(pos)) next.leg = leg(away(target.pos, 3), C.LEG);
     } else if (behavior === 'follow' && target) {
       const d = flat(pos, target.pos);
       if (d > 3) {
@@ -422,7 +451,7 @@ export function creatureStep(ctx, quiet = []) {
   const moorCalm = !!records.story?.daemmermoor?.done?.includes?.('waechterin');
   for (const a of standing) {
     if (alive() >= C.MAX) break;
-    const inSafe = safe.some((box) => within(a.pos, box));
+    const inSafe = onFarm(a.pos);
     const inCave = S.cave(a.pos);
     const options = [];
     for (let k = 0; k < CREATURES.length; k++) {
@@ -543,8 +572,10 @@ function hit(ctx, { actorId, payload }) {
     const { pos } = creaturePose(v, tick, id);
     const len = flat(pos, ctx.actor.pos) || 1;
     let to = [pos[0] + (pos[0] - ctx.actor.pos[0]) / len * w.push, pos[1], pos[2] + (pos[2] - ctx.actor.pos[2]) / len * w.push];
-    const cell = to.map((n, i) => Math.floor(n + (i === 1 ? 0.5 : 0)));
-    if (!ctx.world.inBounds(...cell) || ctx.blocks.list[ctx.blocks.index[ctx.world.getBlock(...cell)]]?.solid) to = pos;
+    const cell = to.map((n, i) => Math.floor(n + (i === 1 ? 0.5 : 0))), body = def.lift + def.size.h / 2;
+    // Der Rückstoß endet an Wänden: Sonst stünde ein Schatten danach auf der anderen Seite (W6)
+    const solid = (...p) => ctx.world.inBounds(...p) && ctx.blocks.list[ctx.blocks.index[ctx.world.getBlock(...p)]]?.solid === true;
+    if (!ctx.world.inBounds(...cell) || solid(...cell) || reachOf(solid, [pos[0], pos[1] + body, pos[2]], [to[0], to[1] + body, to[2]]) < Infinity) to = pos;
     out.push(creatureRecord(id, {
       ...v, hp, hurt: tick, rest: Math.max(v.rest ?? 0, tick + C.REST_HIT), target: actorId, until: tick + C.LIFE,
       leg: { from: round(pos), to: round(to), at: tick, dur: C.KNOCK },
