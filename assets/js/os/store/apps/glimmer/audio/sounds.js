@@ -110,6 +110,7 @@ export const KIND_SOUND = Object.freeze({
   // 7A · 7K: Schlag (löst sich ein Wesen auf: combat.dispel, soundOfDelta), gehaltenes Licht bewusst still (die Partie meldet es
   // von selbst beim Wechsel der Hand), Aufwachen zu Hause, Wiederbeleben mit dem Faden
   'combat.hit': 'combat.hit', 'combat.carry': null, 'combat.wake': 'combat.wake', 'thread.revive': 'combat.revive',
+  'travel.home': 'combat.wake',                                                               // Korrektur W9
   // 7A · 7F: Düngen, ein Glimmerwesen gewinnen und streicheln, sein Mitbringsel nehmen (wie Einsammeln bei den Tieren)
   'farm.fertilize': 'farm.fertilize', 'pet.adopt': 'pet.adopt', 'pet.pet': 'pet.pet', 'pet.collect': 'farm.harvest',
   // 7A · 7M: Markierungen auf der Karte, leise wie eine Taste
@@ -141,6 +142,7 @@ export const AMBIGUOUS = Object.freeze([
   ['ghost.accept', 'form.place', 'blueprint.place'],          // Blöcke und verschwundene Bauvorschläge
   ['story.agree', 'story.strike'],                            // Kapitelschritt rückt vor (Sieg über den Wächter)
   ['pet.adopt', 'pet.collect'],                               // 7A · 7F: Wesen und Inventar (ein ungestreicheltes Wesen mit Laune 3)
+  ['story.travel', 'travel.home'],                            // Korrektur W9: nur Uhr und Figurenstände
   ['map.mark', 'map.rename'],                                 // 7A · 7M: eine Markierung mit Namen (gleicher Klang)
 ]);
 const ANIMAL_KINDS = new Set(['animal.place', 'animal.pet', 'animal.collect']);

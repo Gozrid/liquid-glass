@@ -775,7 +775,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     const result = strike(step.encounter, rec.encounter, actorId);
     if (!result) return NOT_READY;
     if (result.won) return complete(ctx, chapter, step, rec, mark, anchor);
-    return updateStory(chapter, { ...rec, encounter: { hits: result.hits, last: result.last } });
+    return updateStory(chapter, { ...rec, encounter: { hits: result.hits, last: result.last, at: ctx.state.clock.tick } });
   }
 
   function advance(ctx, out) {

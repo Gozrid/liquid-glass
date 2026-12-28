@@ -17,7 +17,7 @@ const { baseRules, createSimulation } = await import(mod('glimmer/sim/actions.js
 const { combatRules, creatureConfig, homeOf } = await import(mod('glimmer/sim/creatures.js'));
 const { STORY_CHAPTERS, WORLD } = await import(mod('glimmer/content/catalog.js'));
 const { BODY, moveBody, raycast } = await import(mod('glimmer/world/collision.js'));
-const { kindOfDelta, soundOfDelta } = await import(mod('glimmer/audio/sounds.js'));
+const { KIND_SOUND, kindOfDelta, soundOfDelta } = await import(mod('glimmer/audio/sounds.js'));
 
 const [A, B] = ['p-eins', 'p-zwei'];
 const SWORD = 'item.weapon.sword.copper', STAFF = 'item.weapon.staff', LANTERN = 'item.weapon.lantern', SLING = 'item.weapon.sling';
@@ -399,4 +399,62 @@ test('W7 · Klang: die Frage tippt, die Fahrt klingt nach Ballon', () => {
   assert.equal(kindOfDelta(asked), 'story.travel');
   assert.notEqual(soundOfDelta(gone, 'story.travel'), 'ui.tap');
   assert.equal(kindOfDelta(gone), 'story.travel');
+});
+
+// ---------- W9 ----------
+test('W9 · aus einem drei tiefen Loch steht die Figur auf ihrem Startplatz, sonst ändert sich nichts', () => {
+  const w = balloon();
+  for (const i of [0, 1]) {
+    const [x, y, z] = w.at('korb-tal').map((v, k) => v + [4 + i * 3, 0, 4][k]);
+    let top = y + 6;
+    while (w.world.getBlock(x, top - 1, z) === 'block.air') top--;
+    assert.equal(w.act(0, 'pruefung.setzen', { flush: true, blocks: [1, 2, 3].map((d) => ({ pos: [x, top - d, z], blockId: 'block.air' })) }).reason, null);
+    w.put(i, [x + 0.5, top - 3, z + 0.5]);
+    const before = w.sim.readState(), other = w.pos(1 - i);
+    const out = w.act(i, 'travel.home');
+    assert.equal(out.reason, null);
+    const after = w.sim.readState(), home = w.config.creatures.home[i + 1];
+    assert.ok(Math.hypot(w.pos(i)[0] - home[0] - 0.5, w.pos(i)[2] - home[2] - 0.5) < 2 && Math.abs(w.pos(i)[1] - home[1]) < 1.5, `Platz ${i + 1}: ${w.pos(i)}`);
+    assert.deepEqual(w.pos(1 - i), other, 'die andere bleibt stehen');
+    assert.deepEqual(after.records, before.records, 'Kraft, Mut und Gegenstände');
+    assert.equal(soundOfDelta(out.delta, 'travel.home'), KIND_SOUND['combat.wake']);
+  }
+});
+
+test('W9 · abgelehnt: falsche Daten, gefallen, Szene, Berührung, Wächterkampf, kein Platz', () => {
+  const why = (change, payload = {}) => {
+    const w = balloon(), id = w.ids[0], tick = w.sim.readState().clock.tick;
+    const records = change(tick, id, w) ?? [];
+    if (records.length) assert.equal(w.act(0, 'pruefung.setzen', { flush: true, records }).reason, null);
+    return w.act(0, 'travel.home', payload).reason;
+  };
+  const fight = (value) => (t, id) => [{ collection: 'fight', id, value: { mut: 60, at: t, ...value(t) } }];
+  const guardian = (encounter) => (t, id, w) => [{ collection: 'story', id: 'finale', value: { ...w.records().story.finale, encounter: encounter(t) } }];
+  assert.equal(why(() => {}), null);
+  assert.equal(why(() => {}, { x: 1 }), 'invalid');
+  assert.equal(why(fight((t) => ({ mut: 0, down: { tick: t, pos: [0, 20, 0] } }))), 'locked');
+  assert.equal(why(() => [{ collection: 'scene', id: 'main', value: { id: 's', run: 1 } }]), 'locked');
+  assert.equal(why(fight((t) => ({ hit: t - 99 }))), 'not_ready');
+  assert.equal(why(fight((t) => ({ hit: t - 100 }))), null);
+  assert.equal(why(guardian((t) => ({ hits: 1, last: 'x', at: t - 599 }))), 'not_ready');
+  assert.equal(why(guardian((t) => ({ hits: 1, last: 'x', at: t - 600 }))), null, 'ein liegen gebliebener Kampf hält niemanden fest');
+  assert.equal(why(guardian(() => ({ hits: 1, last: 'x' }))), null, 'Spielstände aus 1.1 kennen die Uhr des Treffers nicht');
+  assert.equal(why((t, id, w) => { w.config.creatures.home = {}; }), 'no_room');
+});
+
+test('W9 · der Treffer am Wächter trägt die Uhr, und wer im Bett liegt, steht auf', () => {
+  const w = balloon('inseln'), guard = STORY_CHAPTERS.finale.steps.find((x) => x.agree === 'encounter');
+  for (const i of [0, 1]) w.beside(i, w.anchor(guard.mark.placeId, guard.mark.anchorId));
+  assert.equal(w.act(0, 'pruefung.setzen', { flush: true, records: [{ collection: 'storySettings', id: 'main', value: { peaceful: false } }] }).reason, null);
+  const { step } = w.records().story.finale;
+  assert.equal(step, guard.id);
+  const at = w.sim.readState().clock.tick;
+  assert.equal(w.act(0, 'story.strike', { chapterId: 'finale', stepId: step }).reason, null);
+  assert.equal(w.records().story.finale.encounter.at, at);
+  assert.equal(w.act(1, 'travel.home').reason, 'not_ready');
+
+  const bed = balloon(), id = bed.ids[0];
+  assert.equal(bed.act(0, 'pruefung.setzen', { flush: true, records: [{ collection: 'rest', id, value: { bed: [0, 20, 0], tick: 1 } }] }).reason, null);
+  assert.equal(bed.act(0, 'travel.home').reason, null);
+  assert.equal(bed.records().rest?.[id], undefined);
 });

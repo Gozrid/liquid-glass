@@ -68,6 +68,8 @@ style('glimmer-session', `
 .glim-panel button { min-height: 44px; padding: 8px 14px; border: .5px solid rgba(255, 232, 180, .3); border-radius: 12px; background: rgba(255, 244, 214, .12); color: inherit; font: inherit; font-size: 14.5px; font-weight: 600; }
 .glim-panel button.primary { background: #ffd27a; border-color: #ffd27a; color: #2a2210; }
 .glim-panel button i { display: inline-block; width: 18px; height: 18px; margin-right: 10px; border: 2px solid rgba(255, 244, 214, .7); border-radius: 5px; vertical-align: -4px; }
+/* Zusatz unter der Beschriftung (W9) */
+.glim-panel button small { display: block; margin-top: 1px; font-size: 12px; font-weight: 400; line-height: 1.3; opacity: .8; }
 .glim-panel button:disabled { opacity: .5; }
 .glim-panel button:hover { filter: brightness(1.12); }
 .glim-panel button:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
@@ -180,7 +182,7 @@ const VOLUME_STEPS = Object.freeze([{ value: 0, label: 'aus' }, { value: 0.25, l
 const VIEW_STEPS = Object.freeze([{ value: 4, label: 'nah' }, { value: 5, label: 'mittel' }, { value: 6, label: 'weit' }]);
 
 /**
- * text: ein Absatz oder eine Liste davon. Knöpfe: { id, label, run, primary?, danger?, swatch? (CSS-Farbe vor der Beschriftung) }.
+ * text: ein Absatz oder eine Liste davon. Knöpfe: { id, label, run, primary?, danger?, swatch? (CSS-Farbe vor der Beschriftung), note? (Zusatz darunter) }.
  * onKey(e): Die Fläche nimmt alle Tasten an sich, bis sie schließt (panelKeys aus ui/hud.js).
  * still: Die Tafel erscheint ungefragt. Der Fokus liegt auf ihr statt auf dem ersten Knopf, damit eine gedrückte Taste nichts auslöst.
  * Den Fokus bekommt sie nur, wenn Glimmertal vorn ist (inFront).
@@ -190,7 +192,7 @@ function panel(over, { title, text, buttons = [], onKey = null, still = false })
   const el = h('div.glim-panel', { dataset: { view: 'panel' } }, h('div.glim-panel-box', { tabIndex: -1 },
     h('h2', title), [text].flat().filter(Boolean).map((p) => h('p', p)),
     buttons.length ? h('div.glim-panel-btns', buttons.map((b) => h('button', { type: 'button', class: b.primary ? 'primary' : b.danger ? 'danger' : '', dataset: { act: b.id }, onclick: b.run },
-      b.swatch ? h('i', { 'aria-hidden': 'true', style: { background: b.swatch } }) : null, b.label))) : null));
+      b.swatch ? h('i', { 'aria-hidden': 'true', style: { background: b.swatch } }) : null, b.label, b.note ? h('small', b.note) : null))) : null));
   over.append(el);
   if (inFront(el)) el.querySelector(still ? '.glim-panel-box' : 'button')?.focus({ preventScroll: true });
   const release = onKey && panelKeys(el, onKey);
@@ -1256,6 +1258,7 @@ export function createSession({ win, root, args = {} }) {
         { id: 'resume', label: 'Weiter', primary: true, run: closeMenu },
         { id: 'save', label: 'Gemeinsam sichern', run: () => { closeMenu(); askSave(); } },
         { id: 'avatar', label: 'Figur gestalten', run: () => { closeMenu(); net?.play?.openAvatar(); } },
+        { id: 'home', label: 'Zum Hof zurück', note: 'Wenn du feststeckst: Du stehst sofort wieder am Hof.', run: () => { closeMenu(); net?.play?.goHome(); } },
         { id: 'photo', label: 'Foto aufnehmen', run: () => { closeMenu(); net?.play?.photo(); } },
         { id: 'controls', label: 'Steuerung', run: () => showControls() },
         ...(audio ? [volume('sound', 'Klang'), volume('music', 'Musik'), volume('voice', 'Stimmen')] : []),

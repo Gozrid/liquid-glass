@@ -33,7 +33,7 @@
 //   places = [{ origin, place }] wie in play.js · anchors = [{ placeId, id, pos }] (world.anchors())
 //   home   { 1: Zelle von weidenhang/spawn.1, 2: …spawn.2 } · safe [{ min, max }] Hofgrenze (kein Entstehen, Figuren darin beachtet kein Wesen, W6)
 //   regions [{ id: Orts-ID, min, max }] Ortsboxen der Gegenden aus CREATURES.where
-// combatRules = { 'combat.hit', 'combat.carry', 'combat.wake' }   (eingefroren), die Partie ergänzt sie zu ihren Regeln
+// combatRules = { 'combat.hit', 'combat.carry', 'combat.wake', 'travel.home' }   (eingefroren), die Partie ergänzt sie zu ihren Regeln
 //   combat.hit { creatureId, weapon }   weapon Kennung aus WEAPONS oder null (Hand). Prüfreihenfolge:
 //     invalid (Nutzdaten, unbekannte Waffe) · locked („Friedlich“, Figur gefallen) · no_tool (Waffe nicht im Bestand)
 //     · nothing_there (Wesen fehlt) · not_needed (freundlich, siehe friendlyOf) · not_ready (vor swing + tempo) · out_of_reach (Auge bis Wesenmitte > reach)
@@ -42,6 +42,9 @@
 //       es und lässt seine Beute (CREATURES.loot) der Figur, die den letzten Schlag setzt. fight.swing, energy, creature und inventory teilen eine Revision (flush).
 //   combat.carry { itemId }   itemId aus CARRY_LIGHT oder null. invalid · no_material (nicht im Bestand). Bei „Friedlich“
 //     und ohne Änderung angenommen ohne Datensatz. Schreibt fight.carry.
+//   travel.home {}   „Zum Hof zurück“ (Korrektur W9), jederzeit und kostenlos: invalid · locked (gefallen, oder eine Szene läuft) · not_ready
+//                    (eigene Berührung vor weniger als HOME_CALM Ticks, oder ein Wächterkampf: letzter Treffer vor höchstens GUARDIAN_CALM
+//                    Ticks, story[kapitel].encounter.at) · no_room. → move nur der eigenen Figur an ihren Startplatz; wer ruhte, steht auf
 //   combat.wake {}   invalid · not_needed (nicht gefallen) · not_ready (Frist läuft, die Partnerin kann noch wiederbeleben)
 //     · no_room (kein freier Platz zu Hause). → move auf den Startplatz des eigenen Platzes (travelCells), Kraft −WAKE_COST,
 //     fight ohne down mit vollem Mut. Gegenstände bleiben.
@@ -658,4 +661,18 @@ function wake(ctx, { actorId, payload }) {
   };
 }
 
-export const combatRules = Object.freeze({ 'combat.hit': hit, 'combat.carry': carry, 'combat.wake': wake });
+const HOME_CALM = 100;          // 5 s nach einer Berührung
+const GUARDIAN_CALM = 600;      // 30 s nach dem letzten Treffer am Wächter
+/** „Zum Hof zurück“ (W9). Siehe Kopfkommentar. */
+function goHome(ctx, { actorId, payload }) {
+  if (!hasFields(payload, [])) return INVALID;
+  const records = ctx.state.records ?? {}, { tick } = ctx.state.clock;
+  if (isDown(records, actorId) || records.scene?.main) return LOCKED;
+  const since = (at, ticks) => Number.isFinite(at) && tick - at < ticks;
+  if (since(fightOf(records, actorId)?.hit, HOME_CALM) || Object.values(records.story ?? {}).some((s) => since(s?.encounter?.at, GUARDIAN_CALM))) return { reject: 'not_ready' };
+  const foot = homeOf(ctx, actorId);
+  if (!foot) return { reject: 'no_room' };
+  return { flush: true, move: { [actorId]: foot }, records: records.rest?.[actorId] ? [{ collection: 'rest', id: actorId, value: null }] : [] };
+}
+
+export const combatRules = Object.freeze({ 'combat.hit': hit, 'combat.carry': carry, 'combat.wake': wake, 'travel.home': goHome });

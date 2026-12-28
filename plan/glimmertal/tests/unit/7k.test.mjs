@@ -558,7 +558,7 @@ test('creatureAt: das erste Wesen im Blickstrahl', () => {
 });
 
 test('Regeln liegen außerhalb von baseRules; die Partie ergänzt sie', () => {
-  assert.deepEqual(Object.keys(combatRules).sort(), ['combat.carry', 'combat.hit', 'combat.wake']);
+  assert.deepEqual(Object.keys(combatRules).sort(), ['combat.carry', 'combat.hit', 'combat.wake', 'travel.home']);
   assert.deepEqual(Object.keys(reviveRules), ['thread.revive']);
   assert.ok(Object.isFrozen(combatRules) && Object.isFrozen(reviveRules));
   const system = createCreatureSystem();

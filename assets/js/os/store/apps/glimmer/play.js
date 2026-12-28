@@ -12,6 +12,7 @@
 //   notify(text)                            kurze Meldung im HUD
 //   calm()                                  Bewegung beenden, Zeiger freigeben, bevor eine Fläche der Sitzung aufgeht
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
+//   goHome()                                „Zum Hof zurück“ aus dem Spielmenü (Korrektur W9): sendet travel.home
 //   photo() → Promise                       Foto des nächsten Bilds ohne HUD und Menü (Spielmenü der Sitzung, Taste P)
 //   audio({ sound?, music?, voice? }) → { sound, music, voice }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
 //   view(n?) → 4 | 5 | 6                    Sichtweite in Teilstücken lesen oder stellen, je Gerät gemerkt
@@ -898,7 +899,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (lore) hud.setStatus(`${lore.title}: „${lore.text}“`);
     }
     // W7: zu Hause, und die andere ist noch oben
-    if (result.accepted && own?.kind === 'combat.wake' && travelEnd(STORY_CHAPTERS, cur[otherId]?.pos, { records: rec, anchor }) === 'himmelsinseln') {
+    if (result.accepted && ['combat.wake', 'travel.home'].includes(own?.kind) && travelEnd(STORY_CHAPTERS, cur[otherId]?.pos, { records: rec, anchor }) === 'himmelsinseln') {
       hud.setStatus(`${nameOf(rec.look[otherId]) || 'Die andere'} ist noch auf den Himmelsinseln. Der Ballon hinter dem Hof bringt dich hin.`);
     }
     if (own?.kind.startsWith('blueprint.')) {
@@ -1051,6 +1052,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     wakeAt = lastTick;
     request('combat.wake', {});
   }
+  /** „Zum Hof zurück“ (W9). */
+  const goHome = () => { if (running) request('travel.home', {}); };
   /** Je Bild: gehaltenes Licht melden, nach der Frist aufwachen, Mut und Fallen im HUD. */
   function combatFrame() {
     const self = fightOf(rec, actorId);
@@ -1965,6 +1968,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar: () => openAvatar(),
     photo,
+    goHome,
     closeViews,
     calm,
     /** Prüfhaken für die Browserprüfungen. Die Spielerin erreicht dasselbe über Eingabe und HUD. */

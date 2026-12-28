@@ -270,6 +270,12 @@ export const ACTION_REASONS = Object.freeze({
     not_needed: 'Du stehst ja schon.',
     no_room: 'Zu Hause ist gerade kein Platz frei.',
   }),
+  // Korrektur W9: „Zum Hof zurück“
+  'travel.home': Object.freeze({
+    locked: 'Das geht gerade nicht.',
+    not_ready: 'Nicht mitten im Kampf.',
+    no_room: 'Am Hof ist gerade kein Platz frei.',
+  }),
   // 7A · 7N Namen und Kleidung: gesperrtes Stück im Figuren-Editor
   'look.set': Object.freeze({ locked: 'Dieses Stück habt ihr noch nicht.' }),
 });
