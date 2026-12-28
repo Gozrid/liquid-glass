@@ -1338,7 +1338,7 @@ Festgehalten am 02.12.2026 beim Anschluss aller neun Lieferungen. Wo dieser Absc
 
 **Heben älterer Welten (zu 11.10, 11.11)**
 
-- Die Sitzung hebt nicht vor dem Eröffnen. `play.js` trägt bei der Gastgeberin ein eigenes System `content` vor den anderen (`[contentSystem, daySystem, farmSystem, tradeSystem]`). Es ruft `upgradeContent(state, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock, blocks })` und liefert die Änderung als erste Revision der Partie (`cause: 'sys.content'`). So läuft sie durch Journal, Abgleich und Gastgerät wie jede andere, und ein Gastgerät hebt nie selbst.
+- Die Sitzung hebt nicht vor dem Eröffnen. Seit k21 rechnet sie die Umstellung vorher zur Probe (`save/lift.js`, Abschnitt 18.2) und gibt der Partie der Gastgeberin genau dieses Delta: `play.lift(delta)` spielt es als erste Revision ein (`cause: 'sys.content'`), vor jeder Nachricht und jedem Schritt. Das frühere System `content` in `play.js` gibt es nicht mehr. So läuft sie durch Journal, Abgleich und Gastgerät wie jede andere, und ein Gastgerät hebt nie selbst.
 - Neue Welten beginnen über `worldStart()` aus `content/catalog.js` mit Inhaltsstand 2: nur `kit.each` je Figur, dazu `purse`, `energy`, `calendar`, `farmday` und `tradeday`. `kit.shared` (zwei Betten, Versandkiste, Werkbank, Futtertrog) bekommen nur gehobene Welten, weil ihr gespeicherter Hof Fassung 1 bleibt.
 - `HOF_PATCHES` trägt nur den Bach samt Ufern (105 Zellen). Die neuen Anker von Fassung 2 (`bed.1`, `bed.2`, `crate`, `trough`, `brook`) bekommt eine gehobene Welt nicht. Nichts im Spiel liest sie bisher.
 
@@ -1934,11 +1934,13 @@ Alle Pakete der Stufen 3 und 4 teilen sich diese Zahlen. Kein weiteres Paket än
 ### 18.2 · Ablauf beim Öffnen einer älteren Welt
 
 1. Beide Geräte gleichen den gespeicherten Stand ab wie immer.
-2. Die Gastgeberin rechnet die Umstellung zur Probe (`rehearseLift` in `save/lift.js`): Delta bilden, auf eine Kopie anwenden, wie eine geladene Welt prüfen, und ein zweites Heben darf nichts mehr ändern.
-3. Dann legt `store.backup()` den alten Stand als eigene Welt „<Name> (vor dem Update)“ ab. Derselbe Stand ergibt keine zweite Kopie. Ein Speicher ohne Dauer bekommt keine.
-4. Die Partie beginnt. Ihre erste Revision ist die Umstellung (`sys.content`): ein einziges Delta, das wie jedes andere ins Journal beider Geräte geht. Der Gast rechnet nichts selbst.
+2. Die Gastgeberin rechnet die Umstellung zur Probe (`rehearseLift` in `save/lift.js`): Delta bilden, auf eine Kopie anwenden, wie eine geladene Welt prüfen, dasselbe Delta in einer Simulation wie der der Partie einspielen und denselben Stand verlangen. Ein zweites Heben darf nichts mehr ändern.
+3. Dann legt `store.backup()` den alten Stand als eigene Welt „<Name> (vor dem Update)“ ab. Derselbe Stand ergibt keine zweite Kopie, ein Speicher ohne Dauer bekommt keine. Ist der Name schon vergeben, heißt sie „(vor dem Update 2)“ und so weiter. Stellt jemand eine solche Kopie selbst um, heißt die umgestellte Welt in derselben Revision „<Name> (weitergespielt)“ (`store.liftedName()`): „(vor dem Update)“ trägt nur, was es ist.
+4. Die Partie beginnt. Ihre erste Revision ist die Umstellung (`sys.content`): genau das geprobte Delta, eingespielt mit `play.lift(delta)` über denselben Weg wie beim Gast. Es geht wie jedes andere ins Journal beider Geräte. Der Gast rechnet nichts selbst.
+5. Erst danach gilt, was der Gast inzwischen geschickt hat. Er spielt schon, während die Gastgeberin sichert: Seine Wünsche warten in `net.early` und treffen auf die umgestellte Welt.
+6. Die Gastgeberin schreibt sofort einen Schnappschuss. Erst wenn er steht, meldet sie „umgestellt“.
 
-Scheitert Schritt 2 oder 3, beginnt keine Partie, und eine Tafel nennt den Grund (`LIFT_TEXT` in `session.js`). Bricht das Gerät zwischen 3 und 4 ab, liegt der alte Stand unverändert da, und das nächste Öffnen holt die Umstellung nach.
+Scheitert Schritt 2 oder 3, beginnt keine Partie, und eine Tafel nennt den Grund (`LIFT_TEXT` in `session.js`). Bricht das Gerät oder die Verbindung zwischen 3 und 4 ab, liegt der alte Stand unverändert da, und das nächste Öffnen holt die Umstellung nach.
 
 ### 18.3 · Einen Schritt eintragen
 
@@ -1958,21 +1960,21 @@ export default Object.freeze({
 ```
 
 - `run: null` heißt: noch nicht gebaut. Der Schritt bleibt offen und läuft nach, sobald es ihn gibt, auch in Welten, die schon auf Stand 6 stehen.
-- `ctx` trägt `state`, `blocks`, `getBlock`, `edited`, `placeOf` und `figures`. Frühere Schritte derselben Umstellung sind in `state.records` und `getBlock` eingerechnet. Die Felder beschreibt der Kopf von `content-6/index.js`.
+- `ctx` trägt `state`, `blocks`, `getBlock`, `edited`, `placeOf` und `figures`. Frühere Schritte derselben Umstellung sind in `state.records` und `getBlock` eingerechnet. `ctx` ist bis in die Tiefe eingefroren (Kopien): Direktes Schreiben, auch `sort()` oder `push()` auf einer Liste daraus, wirft einen `TypeError` und bricht die Umstellung schon in der Probe ab. Einen Datensatz baut der Schritt neu: `{ ...alt, step: 'saat' }`. Die Felder beschreibt der Kopf von `content-6/index.js`.
 - Ergebnis: `{ blocks?: [{ pos, blockId }], records?: [{ collection, id, value }] }` oder `null`. Auch `null` gilt als erledigt.
-- Verboten, und die ganze Umstellung bricht ab (`WorldError` `content.6.<id>`, `bad_step`): eine Zelle mit eigener Änderung der Welt überschreiben, eine Zelle oder einen Datensatz zweimal schreiben, `world.info` schreiben, unbekannte Blöcke, Zellen außerhalb der Welt.
+- Verboten, und die ganze Umstellung bricht ab (`WorldError` `content.6.<id>`, `bad_step`): eine Zelle mit eigener Änderung der Welt überschreiben, eine Zelle oder einen Datensatz zweimal schreiben, `world.info`, `actors`, `clock` oder `lastActions` schreiben (`reserved`), Werte, die JSON nicht unverändert übersteht (`NaN`, `undefined`, `Date` …), leere oder verbotene Namen, `run` als `async`, unbekannte Blöcke, Zellen außerhalb der Welt.
 - Keine Uhr, kein Zufall, nichts Gerätespezifisches.
 - `blockEdits` enthält auch, was das Spiel selbst gesetzt hat (Tore, Krone, Wasserläufe). Ein Schritt kann das nicht von Bauten der Spielerinnen unterscheiden und lässt beides stehen.
 - Die Baupläne der Orte (`places`) und die Figuren ändert ein Schritt nicht. Steht eine Figur im Weg (`ctx.figures`), bekommt ihre Zelle Luft.
 
-`world.info.patched` ist die sortierte Liste der erledigten Kennungen. Neue Welten beginnen mit Stand 6 ohne `patched`: Sie haben alles schon aus dem Code, dort läuft kein Schritt. Was eine Umstellung nicht braucht, ist kein Schritt: Regeln, die einen alten Datensatz weiter verstehen, sind einfacher und gehen vor.
+`world.info.patched` ist die sortierte Liste der erledigten Kennungen. Neue Welten beginnen mit Stand 6 ohne `patched`: Sie haben alles schon aus dem Code, dort läuft kein Schritt. Ausnahme: Testwelten des Baumeisters ohne Platz für alle Gebiete beginnen auf einem niedrigeren Stand, dort laufen die Schritte. Was eine Umstellung nicht braucht, ist kein Schritt: Regeln, die einen alten Datensatz weiter verstehen, sind einfacher und gehen vor.
 
 ### 18.4 · Einen Schritt prüfen
 
 ```bash
 node --test plan/glimmertal/tests/unit/k21.test.mjs                 # Vertrag, Abbruch, zweimal heben, alle gebauten Schritte über die Musterwelten 1.1
 node --test plan/glimmertal/tests/unit/<paket>.test.mjs             # eigene Prüfung: was der Schritt ändert und wann er nichts tut
-python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k21.mjs    # Umstellung, Kopie, kein Platz, Code aus 1.1
+python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k21.mjs    # Umstellung, Kopie, kein Platz, Code aus 1.1, Gast baut oder geht während der Sicherung
 ```
 
 In der eigenen Prüfung hebt `liftOf(state, { steps: [schritt] })` nur mit dem eigenen Schritt, `rehearseLift(state, { validate, steps })` mit Prüfung des Ergebnisses. Die anderen Schritte braucht es dafür nicht.

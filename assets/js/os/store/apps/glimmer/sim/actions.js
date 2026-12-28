@@ -70,7 +70,8 @@ export const REASONS = Object.freeze(['unknown_actor', 'unknown_kind', 'stale_ac
   'no_station', 'unknown_recipe', 'no_coins', 'not_for_sale', 'full', 'recipe_locked', 'chest_not_empty', 'chest_full', 'partner_away']);
 const DEFAULTS = { reach: 5, tickRate: 20, systemBudget: 4 };
 const FIELDS = ['actors', 'lastActions'];        // Sammlungen, die gleichnamige Felder des Zwischenstands ersetzen
-const SIM_ONLY = ['actors', 'clock', 'lastActions'];   // schreibt allein die Simulation, nie eine Regel
+/** Sammlungen, die allein die Simulation schreibt: nie eine Regel, nie ein Schritt der Umstellung (save/migrations.js). */
+export const SIM_ONLY = Object.freeze(['actors', 'clock', 'lastActions']);
 
 // ---------------------------------------------------------------------------
 // Kanonische Kopie: Objektschlüssel sortiert, undefined entfällt, Felder in Reihenfolge, −0 wird 0
