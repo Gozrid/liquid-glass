@@ -64,7 +64,7 @@ test('7K · KIND_SOUND: jede Art aus combatRules und reviveRules, Klänge angeh�
 
 test('7K · play.js: Regeln, System der Gastgeberin, gespiegelte Sammlungen, Konfiguration', () => {
   assert.match(PLAY, /\.\.\.combatRules, \.\.\.reviveRules/);
-  assert.match(PLAY, /systems: host \? \[contentSystem, daySystem, createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, createFindSystem\(\{ places \}\), tradeSystem[,\]]/);
+  assert.match(PLAY, /systems: host \? \[daySystem, createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, createFindSystem\(\{ places \}\), tradeSystem[,\]]/);
   assert.match(PLAY, /const COMBAT_RECORDS = \['creature', 'fight'\]/);
   assert.match(PLAY, /\.\.\.COMBAT_RECORDS[,\]]/);
   assert.match(PLAY, /creatures: creatureConfig\(\{ places, anchors \}\)/);
@@ -187,7 +187,7 @@ test('7F · play.js: farmExtraRules, Sammlung pet, farmUseOf vor useOf, Saat nac
   assert.match(PLAY, /\.\.\.reviveRules, \.\.\.farmExtraRules[, ]/);
   assert.match(PLAY, /\.\.\.COMBAT_RECORDS, 'pet'\]/);
   const use = PLAY.slice(PLAY.indexOf('function useNow()'), PLAY.indexOf('function atFestival()'));
-  assert.ok(use.indexOf('travelUse') < use.indexOf('wildUse') && use.indexOf('wildUse') < use.indexOf('handUse({'), 'Reihenfolge Ballon, Wildnis, Hof');
+  assert.ok(use.indexOf('travelUse') < use.indexOf('wildUse') && use.indexOf('wildUse') < use.indexOf('handUse(hand)'), 'Reihenfolge Ballon, Wildnis, Hof');
   // Glimmerwesen und Dünger vor dem übrigen Hof: hof.js · handUse (H16)
   const wild = { target: { hit: [1, 2, 3], blockId: 'block.grass' }, pet: { owner: 'b' }, actorId: 'a', tick: 0, today: 1, records: { pet: { b: { kind: 'pet.fox' } } } };
   assert.equal(handUse(wild).kind, 'pet.pet');
@@ -456,7 +456,7 @@ test('7M · play.js: Sammlungen, Regeln, Systeme (mit Wesen), Tagebuch mit Karte
   const mirrored = PLAY.match(/const MIRRORED = \[([\s\S]*?)\];/)[1];
   assert.match(mirrored, /'mapSeen', 'mapMark'/);
   assert.match(PLAY, /\.\.\.mapRules/);
-  assert.match(PLAY, /systems: host \? \[contentSystem, daySystem, createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, createFindSystem\(\{ places \}\), tradeSystem, createMapSystem\(\{ places \}\), friendshipSystem\]/);
+  assert.match(PLAY, /systems: host \? \[daySystem, createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, createFindSystem\(\{ places \}\), tradeSystem, createMapSystem\(\{ places \}\), friendshipSystem\]/);
   assert.match(PLAY, /const valley = createValleyMap\(\{ world, blocks, places \}\);/);
   assert.match(PLAY, /map: valley,/);
   assert.match(PLAY, /valley\.changed\(delta\.blocks\)/);

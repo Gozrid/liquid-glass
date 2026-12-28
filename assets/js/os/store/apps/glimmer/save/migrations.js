@@ -34,7 +34,7 @@
 //   storyStartRecords(state, placement, regions = []) → Sammlungen story und storyPlace für frische, geeignete Hofentwürfe
 //       und für upgradeContent. Kapitelstarts { step: erster Schritt, done: [] } für prolog, altwald und die Kapitel jedes
 //       vollständig platzierten Stands, storyPlace[id] = { origin } je Gebiet. Vorhandene Einträge bleiben unangetastet.
-//   upgradeContent(state, { patches, kit, getBlock, blocks?, placement = storyPlacement(state), regions?, target = CONTENT })
+//   upgradeContent(state, { patches, kit, getBlock, blocks?, placement = storyPlacement(state), regions?, target = CONTENT, name = null })
 //       → genau ein Delta oder null. 1 → 2 ergänzt Ausstattung, Hofpatches und Tagesdaten.
 //       2 → 3 ergänzt Ortsdatensatz und Kapitelstarts, 3 → 4 die drei Gebiete samt Kapiteln, 4 → 5 storyPlace.himmelsinseln
 //       sowie story.finale und story.folgejahr. Alle offenen Schritte teilen sich eine Revision (cause 'content.<Stand>').
@@ -44,6 +44,7 @@
 //       Schritt wartet auf seine Orte: Ohne Platz für die Himmelsinseln bleibt die Welt auf Stand 4 und bekommt trotzdem alles, was
 //       nicht an ihnen hängt, genau einmal. Kommen die Inseln später, folgt nur noch der Rest.
 //       Wirft ein Schritt oder verstößt er gegen seinen Vertrag, wirft upgradeContent, und es gibt kein Delta.
+//       name: neuer Name der Welt in derselben Revision, sonst behält sie ihren.
 //       target = 2 reproduziert den gespeicherten Stand des früheren Hofaufstiegs, target = 4 den der Fassung 0.9, target = 5 den
 //       der Fassungen 0.95 bis 1.1.
 //   openSteps(state, steps = CONTENT_6) → Schritte, die in dieser Welt noch ausstehen, ohne Blick auf ihre Orte. Eine neue Welt
@@ -65,6 +66,7 @@ import { playablePlaces, REGIONS, STORY_CHAPTERS } from '../content/catalog.js';
 import { createWorld } from '../world/chunks.js';
 import { BODY } from '../world/collision.js';
 import { dayOf, energyOf } from '../sim/clock.js';
+import { SIM_ONLY } from '../sim/actions.js';
 import { CONTENT_6 } from './content-6/index.js';
 
 /** Fehler eines Weltdokuments: `field` nennt die Stelle (`format`, `blockEdits[3].blockId`), `reason` eine feste Kennung. */
@@ -403,10 +405,24 @@ const withRecords = (records, changes) => {
   return next;
 };
 
+/** Tief einfrieren. Nur für eigene Kopien. */
+function freeze(value) {
+  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) { Object.freeze(value); for (const v of Object.values(value)) freeze(v); }
+  return value;
+}
+const frozenCopy = (value) => freeze(structuredClone(value));
+/** Übersteht der Wert JSON unverändert? Sonst stünde nach dem Senden und Speichern etwas anderes da als bei der Gastgeberin. */
+function isData(v) {
+  if (v === null || typeof v === 'string' || typeof v === 'boolean') return true;
+  if (typeof v === 'number') return Number.isFinite(v);
+  if (Array.isArray(v)) return Array.from(v).every(isData);
+  return typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v)) && Object.values(v).every(isData);
+}
+
 /** Beitrag eines Schritts gegen den Vertrag prüfen. wrote: was frühere Schritte dieser Umstellung geschrieben haben. */
 function checkStep(step, out, { state, blocks, own, wrote }) {
   const bad = (what, text) => { throw new WorldError(`content.6.${step.id}`, 'bad_step', `Schritt ${step.id} ${text}`, { what }); };
-  if (!isObj(out) || Object.keys(out).some((key) => key !== 'blocks' && key !== 'records')) bad('shape', 'muss { blocks?, records? } oder null liefern');
+  if (!isObj(out) || Object.getPrototypeOf(out) !== Object.prototype || Object.keys(out).some((key) => key !== 'blocks' && key !== 'records')) bad('shape', 'muss { blocks?, records? } oder null liefern');
   const { blocks: cells = [], records = [] } = out;
   if (!Array.isArray(cells) || !Array.isArray(records)) bad('shape', 'muss Listen liefern');
   const { min, max } = state.bounds;
@@ -419,13 +435,15 @@ function checkStep(step, out, { state, blocks, own, wrote }) {
     wrote.add(key);
   }
   for (const record of records) {
-    if (!isObj(record) || typeof record.collection !== 'string' || typeof record.id !== 'string' || !isObj(record.value)) bad('record', 'liefert einen Datensatz ohne { collection, id, value }');
+    if (!isObj(record) || typeof record.collection !== 'string' || typeof record.id !== 'string' || !isObj(record.value) || !record.collection || !record.id
+      || record.collection in Object.prototype || record.id in Object.prototype || !isData(record.value)) bad('record', 'liefert einen Datensatz ohne { collection, id, value } aus reinen Daten');
     const key = recordKey(record);
+    if (SIM_ONLY.includes(record.collection)) bad('reserved', `darf ${record.collection} nicht schreiben, das tut allein die Simulation`);
     if (key === 'world/info') bad('reserved', 'darf world.info nicht schreiben');
     if (wrote.has(key)) bad('twice', `schreibt den Datensatz ${key} noch einmal`);
     wrote.add(key);
   }
-  return { cells: cells.map(({ pos, blockId }) => ({ pos: pos.map((n) => n + 0), blockId })), records };
+  return { cells: cells.map(({ pos, blockId }) => ({ pos: pos.map((n) => n + 0), blockId })), records: records.map(({ collection, id, value }) => ({ collection, id, value: freeze(JSON.parse(JSON.stringify(value))) })) };
 }
 
 /** Offene Schritte der Reihe nach rechnen. Schreibt nichts. → { edits, records, done: Kennungen, auch solcher ohne Wirkung } */
@@ -435,32 +453,41 @@ function runSteps(state, { steps, getBlock, blocks, places }) {
   const placed = new Map();
   const wrote = new Set();
   const edits = [], records = [], done = [];
-  let now = state;
-  for (const step of openSteps(state, steps)) {
+  const open = openSteps(state, steps);
+  if (!open.length) return { edits, records, done };
+  // Schritte bekommen nur eingefrorene Kopien: Ein direkter Schreibzugriff wirft und bricht die Umstellung schon in der Probe ab
+  let now = frozenCopy(state);
+  const table = frozenCopy(blocks);
+  const spots = new Map();
+  const placeOf = (id) => {
+    if (!spots.has(id)) spots.set(id, frozenCopy(places.find(({ place }) => place.id === id) ?? null));
+    return spots.get(id);
+  };
+  for (const step of open) {
     if (!step.needs.every((id) => here.has(id))) continue;
-    const ctx = {
-      state: now, blocks,
+    const ctx = freeze({
+      state: now, blocks: table,
       getBlock(x, y, z) {
         if (typeof getBlock !== 'function') throw new TypeError('upgradeContent: getBlock fehlt');
         return placed.get(`${x},${y},${z}`) ?? getBlock(x, y, z);
       },
       edited: (x, y, z) => own.has(`${x},${y},${z}`),
-      placeOf: (id) => places.find(({ place }) => place.id === id) ?? null,
+      placeOf,
       figures: Object.values(state.actors).map(figureBox),
-    };
+    });
     const out = step.run(ctx);
     if (out !== null && out !== undefined) {
       const add = checkStep(step, out, { state, blocks, own, wrote });
       for (const cell of add.cells) { placed.set(keyOf(cell.pos), cell.blockId); edits.push(cell); }
       records.push(...add.records);
-      now = { ...now, records: withRecords(now.records, add.records) };
+      now = freeze({ ...now, records: withRecords(now.records, add.records) });
     }
     done.push(step.id);
   }
   return { edits, records, done };
 }
 
-export function upgradeContent(state, { patches = [], kit, getBlock, blocks = shippedBlocks(), placement, regions, target = CONTENT, steps = CONTENT_6 } = {}) {
+export function upgradeContent(state, { patches = [], kit, getBlock, blocks = shippedBlocks(), placement, regions, target = CONTENT, steps = CONTENT_6, name = null } = {}) {
   if (!isObj(state) || !isObj(state.actors) || !isObj(state.records) || !isObj(state.bounds)) throw new WorldError('world', 'not_object', 'kein Zwischenstand');
   const current = contentOf(state);
   const due = target >= 6 && openSteps(state, steps).length > 0;
@@ -500,7 +527,7 @@ export function upgradeContent(state, { patches = [], kit, getBlock, blocks = sh
     const patched = [...new Set([...(patchedOf(state) ?? []), ...more.done])].sort();
     if (next >= 6 || patched.length) info.patched = patched;
   }
-  recordList.push({ collection: 'world', id: 'info', value: { ...info, name: worldName(state), content: next } });
+  recordList.push({ collection: 'world', id: 'info', value: { ...info, name: name ?? worldName(state), content: next } });
   recordList.sort(byCollectionAndId);
   return { worldId: state.worldId, prevRev: state.rev, rev: state.rev + 1, cause: `content.${next > current ? next : 6}`, blocks: blockList, records: recordList };
 }

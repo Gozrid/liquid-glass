@@ -16,6 +16,10 @@ const { createWorldLibrary } = await import(mod('glimmer/save/world-store.js'));
 const { CONTENT, contentOf, liftDue, openSteps } = await import(mod('glimmer/save/migrations.js'));
 const { CONTENT_6 } = await import(mod('glimmer/save/content-6/index.js'));
 const { liftOf, rehearseLift } = await import(mod('glimmer/save/lift.js'));
+const { createSimulation } = await import(mod('glimmer/sim/actions.js'));
+const { createWorld } = await import(mod('glimmer/world/chunks.js'));
+const { moveBody, BODY, raycast } = await import(mod('glimmer/world/collision.js'));
+const { settingOf } = await import(mod('glimmer/scene/setting.js'));
 const { blockTable, WORLD } = await import(mod('glimmer/content/catalog.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
 const { decodeCode, MESSAGES } = await import(mod('glimmer/net/invite.js'));
@@ -130,6 +134,65 @@ test('Vertrag: fremde Zellen, unbekannte Blöcke, doppelte Schreiber und world.i
   fails(state, [{ id: 'a', needs: [], run: () => ({ zellen: [] }) }], 'shape');
 });
 
+test('Die Probe prüft, was die Partie prüft: actors, clock, lastActions und unreine Daten fallen schon dort durch', () => {
+  const state = load(SAMPLES[1].text), before = structuredClone(state);
+  const [id, actor] = Object.entries(state.actors)[0];
+  const refused = [['actors', id, { ...actor, pos: [actor.pos[0], actor.pos[1] + 1, actor.pos[2]] }], ['clock', 'world', { tick: state.clock.tick + 20 }],
+    ['lastActions', id, { actionId: 9999, accepted: true, reason: null, rev: state.rev }]];
+  for (const [collection, rid, value] of refused) {
+    const steps = [probe('a', { records: [{ collection, id: rid, value }] })];
+    fails(state, steps, 'reserved');
+    assert.throws(() => rehearseLift(state, { validate, steps }), (err) => err.code === 'lift_failed' && err.cause.what === 'reserved', collection);
+  }
+  const record = (value, collection = 'story', rid = 'probe') => [probe('a', { records: [{ collection, id: rid, value }] })];
+  for (const value of [{ n: NaN }, { n: Infinity }, { n: undefined }, { n: new Date(0) }, { n: () => 1 }, { n: [undefined] }]) fails(state, record(value), 'record');
+  for (const [collection, rid] of [['', 'x'], ['story', ''], ['constructor', 'x'], ['story', '__proto__']]) fails(state, record({ n: 1 }, collection, rid), 'record');
+  fails(state, [{ id: 'a', needs: [], run: async () => ({ blocks: [] }) }], 'shape');
+  assert.deepEqual(state, before);
+});
+
+test('Das geprobte Delta ergibt in der Simulation der Partie auf beiden Geräten denselben Stand wie die Probe', async () => {
+  for (const { text } of SAMPLES) {
+    const state = load(text);
+    const steps = [probe('a', { at: [cell(0)], records: [{ collection: 'story', id: 'probe', value: { step: 'x', done: [], n: -0 } }] })];
+    const { delta, state: after } = rehearseLift(state, { validate, steps });
+    assert.equal(delta.cause, 'sys.content');
+    for (const sent of [delta, JSON.parse(JSON.stringify(delta))]) {
+      const { places } = settingOf(state);
+      const sim = createSimulation({ world: createWorld({ meta: state, places, blocks, edits: state.blockEdits }), state, blocks, physics: { moveBody, BODY, raycast } });
+      assert.equal(sim.applyDelta(sent).applied, true);
+      assert.equal(await hashState(sim.readState()), await hashState(after));
+    }
+  }
+});
+
+test('Nur lesen ist erzwungen: Jeder direkte Schreibzugriff auf ctx bricht die Probe ab, der Stand bleibt gleich', () => {
+  const state = load(SAMPLES[0].text), before = structuredClone(state);
+  const writes = {
+    'Datensatz in der Tiefe': (ctx) => { ctx.state.records.story.prolog.step = 'saat'; },
+    'Liste im Datensatz': (ctx) => { ctx.state.records.story.prolog.done.push('x'); },
+    'neue Sammlung': (ctx) => { ctx.state.records.neu = {}; },
+    'Figur': (ctx) => { Object.values(ctx.state.actors)[0].pos[1] += 1; },
+    'Uhr': (ctx) => { ctx.state.clock.tick += 1; },
+    'Blockänderungen sortieren': (ctx) => { ctx.state.blockEdits.sort(() => -1); },
+    'Bauplan': (ctx) => { ctx.placeOf('lindhain').place.anchors[0].pos[0] += 1; },
+    'Ursprung': (ctx) => { ctx.placeOf('lindhain').origin[0] += 1; },
+    'Blocktabelle': (ctx) => { ctx.blocks.list[1].solid = false; },
+    'ctx selbst': (ctx) => { ctx.edited = () => false; },
+    'Datensatz eines früheren Schritts': (ctx) => { ctx.state.records.story.probe.step = 'y'; },
+  };
+  const earlier = probe('a', { records: [{ collection: 'story', id: 'probe', value: { step: 'x', done: [] } }] });
+  for (const [what, write] of Object.entries(writes)) {
+    const steps = [earlier, { id: 'b', needs: [], run: (ctx) => { write(ctx); return null; } }];
+    assert.throws(() => rehearseLift(state, { validate, steps }), (err) => err.code === 'lift_failed' && err.cause instanceof TypeError, what);
+    assert.deepEqual(state, before, what);
+  }
+  // Der erlaubte Weg: den Datensatz neu bauen und zurückgeben
+  const right = [{ id: 'b', needs: [], run: (ctx) => ({ records: [{ collection: 'story', id: 'prolog', value: { ...ctx.state.records.story.prolog, step: 'saat' } }] }) }];
+  assert.equal(rehearseLift(state, { validate, steps: right }).state.records.story.prolog.step, 'saat');
+  assert.deepEqual(state, before);
+});
+
 test('Unabhängige Schritte: jede Reihenfolge ergibt dieselbe Welt, spätere sehen frühere', async () => {
   const state = load(SAMPLES[2].text);
   const steps = [probe('a', { at: [cell(0)] }), probe('b', { at: [cell(1)] }), probe('c', { records: [{ collection: 'story', id: 'probe', value: { step: 'x', done: [] } }] })];
@@ -192,6 +255,55 @@ test('Sicherung: Kopie des alten Stands, kein Duplikat, Original unberührt, Abb
   assert.equal(contentOf(kept), 5);
   assert.ok(rehearseLift(kept, { validate }));
   await next.close();
+});
+
+test('Wer eine Sicherung weiterspielt, bekommt einen eigenen Namen: Namen bleiben einmalig, die Sicherung erkennbar', async () => {
+  const lib = journal(fakeData());
+  const { worldId } = await lib.importWorld(SAMPLES[0].text);
+  const names = async () => (await lib.list()).map((w) => w.name).sort();
+  /** Wie die Sitzung: Namen holen, Kopie anlegen, heben, schreiben. */
+  const liftWorld = async (id) => {
+    const store = await lib.open(id);
+    const name = await store.liftedName();
+    const saved = await store.backup();
+    const { state } = rehearseLift(await store.exportState(), { validate, name });
+    await store.put(state);
+    await store.close();
+    return { name, saved, state };
+  };
+  const first = await liftWorld(worldId);
+  assert.equal(first.name, null, 'eine gewöhnliche Welt behält ihren Namen');
+  assert.deepEqual(await names(), ['Früher Abend', 'Früher Abend (vor dem Update)']);
+  // Abbruch zwischen Kopie und Umstellung: schon jetzt keine zwei gleichen Namen, und der nächste Versuch nimmt dieselbe Kopie
+  const stopped = await lib.open(first.saved.worldId);
+  const again = await stopped.backup();
+  await stopped.close();
+  assert.deepEqual(await names(), ['Früher Abend', 'Früher Abend (vor dem Update 2)', 'Früher Abend (vor dem Update)']);
+  const second = await liftWorld(first.saved.worldId);
+  assert.equal(second.saved.worldId, again.worldId);
+  assert.deepEqual([contentOf(second.state), second.state.records.world.info.name], [CONTENT, 'Früher Abend (weitergespielt)']);
+  assert.deepEqual(await names(), ['Früher Abend', 'Früher Abend (vor dem Update 2)', 'Früher Abend (weitergespielt)']);
+  const third = await liftWorld(second.saved.worldId);
+  assert.equal(third.name, 'Früher Abend (weitergespielt 2)');
+  for (const w of await lib.list()) assert.equal(contentOf(load(await lib.exportWorld(w.worldId))) < CONTENT, /\(vor dem Update/.test(w.name), w.name);
+  assert.equal(new Set(await names()).size, 4);
+  await lib.close();
+});
+
+test('Lange Namen: Kopien zweier Welten mit gleichem Anfang heißen verschieden, höchstens 40 Zeichen', async () => {
+  const lib = journal(fakeData());
+  const base = load(SAMPLES[0].text);
+  const names = [];
+  for (const [i, end] of ['eins', 'zwei'].entries()) {
+    const state = structuredClone(base);
+    state.worldId = `w-lang${i}`;
+    infoOf(state).name = `Unser langer gemeinsamer Name 🌙🌙 ${end}`;
+    const store = await lib.create(state, { actorId: null });
+    names.push((await store.backup()).name);
+  }
+  assert.equal(new Set(names).size, 2);
+  for (const name of names) assert.ok(name.length <= 40 && /\(vor dem Update( 2)?\)$/.test(name) && name.isWellFormed(), name);
+  await lib.close();
 });
 
 test('Schreiben scheitert mitten in Sicherung oder Umstellung: alter Stand Byte für Byte, der nächste Start holt es nach', async () => {

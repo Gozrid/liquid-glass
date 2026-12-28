@@ -1,11 +1,12 @@
 // k15.mjs — Glimmertal, Korrekturen H19, H16, H18, H20, H17 und H22 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog] [vorrang] [mittag] [tisch] [karten-a] [karten-b] [kiste]
+//   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8115 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k15.mjs [abend] [bett] [wesen] [trog] [vorrang] [mittag] [tisch] [tablet] [karten-a] [karten-b] [kiste]
 //
 // abend: 13. Frühling kurz vor Mitternacht bis zum 1. Sommer, B lädt dazwischen neu · bett: Wer liegt, liest nichts · wesen: der ganze Weg zu zwei
 // Funkelfüchsen, dazu Karte und Hinweis in vier Formaten · trog: Füllstand in Bild und Hinweis, Hunger am Morgen
 // vorrang: Schaf und Fuchs vor dem Beet, Saat sät, Kanne gießt, sonst wird gestreichelt
 // mittag: am Festtag um 12 Uhr hinlegen, Meldung und Karte in vier Formaten, 6 Uhr mit voller Kraft · tisch: beide satt am selben Tisch
+// tablet: hochkant liegt kein Hinweis auf einer Fläche oder Anzeige, auch mit zwei Zeilen, langem Schritt, Meldung und Gabe
 // karten: Kapitelende und Morgen fallen zusammen, erst die eine Karte, dann die andere
 // kiste: am Landeplatz die Kiste oder den Leuchtpunkt ansehen, der Hinweis nennt, was die Taste tut (G1)
 import fs from 'node:fs';
@@ -13,6 +14,7 @@ import path from 'node:path';
 import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-licht-mess.mjs';
 import { aim, face, panel } from './2i-hof-hilfen.mjs';
+import { chooseGift } from './6i-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
@@ -437,6 +439,63 @@ await part('tisch', () => lindhain(5, 10, 0, (s, a, b) => {
   await aim(A, TROUGHS[0]); await hintIs(A, /^Essen/);
   if (Math.hypot(far[0] + 12.5, far[2] + 29.5) > 4.5) { await press(A); t.check('A · allein und satt: kein Gericht verschwendet', await pies(A) === count, J(far)); await shot(A, 'tisch-satt-allein'); }
   else t.check('B ist weit genug weg', false, J(far));
+});
+
+// ---------- Tablet hochkant: Der Hinweis am Fadenkreuz liegt auf keiner Fläche ----------
+const TABLETS = { hoch: { width: 820, height: 1180 }, schmal: { width: 768, height: 1024 } };
+const HINTS = {
+  bett: { text: 'Bis morgen ausruhen · ab 18 Uhr geht eure Geschichte weiter', control: 'use' },
+  tisch: { text: 'Essen · Lauchkuchen · zu zweit gibt es mehr', control: 'use' },
+  trog: { text: 'Füttern · Futter 5 von 20 · reicht nicht für alle', control: 'use' },
+  beere: { text: 'Ernten · Glimmerbeere', note: 'Nimm eine Glimmerbeere in die Hand.', control: 'use' },
+  voll: { text: 'Hier ist kein Platz mehr frei. Je Trog leben vier Tiere.', control: null },
+  kurz: { text: 'Einsetzen · Kuh · noch 4 Plätze frei', control: 'use' },
+};
+/** Kasten eines Elements, dazu alles, was er berührt: Flächen, Anzeigen, Fadenkreuz, Leiste, Rand. */
+const laid = (p, sel) => p.page.evaluate(([w, s]) => {
+  const el = document.querySelector(`${w} ${s}`), a = el?.getBoundingClientRect(), g = document.querySelector(`${w} .glim-play`).getBoundingClientRect();
+  if (!a?.width) return { box: null, hits: ['nicht zu sehen'] };
+  const hits = a.left < g.left || a.right > g.right || a.top < g.top || a.bottom > g.bottom ? ['Rand'] : [];
+  for (const x of document.querySelectorAll(`${w} :is(.glim-touch button, .glim-hud-cross, .glim-hud-pill, .glim-hud-journal, .glim-hud-step, .glim-hud-form, .glim-hud-slot, .glim-hud-status.is-on, .glim-hud-invite, .glim-hud-teach)`)) {
+    const b = x.getBoundingClientRect();
+    if (x !== el && b.width && !x.contains(el) && !(b.left >= a.right || b.right <= a.left || b.top >= a.bottom || b.bottom <= a.top)) hits.push(x.dataset.act || x.className);
+  }
+  return { box: [a.left - g.left, a.top - g.top, a.right - g.left, a.bottom - g.top].map(Math.round), hits };
+}, [WIN, sel]);
+await part('tablet', () => lindhain(12, 13, 0, (s) => {
+  put(s, [[TROUGHS[1], 'block.bed']]);
+  s.records.ability = Object.fromEntries(['thread', 'freiform'].map((id) => [id, { from: 'prolog' }]));
+}), async (A, B) => {
+  const long = 'Morgen beginnt der Sommer. Erntet heute, was reif ist: 8 Pflanzen verdorren über Nacht.';
+  await aim(B, TROUGHS[1]);
+  t.check('B · am Bett steht der Hinweis', await hintIs(B, 'Bis morgen ausruhen · heute ist noch Blütenfest'), await hint(B));
+  const real = async (name) => { const at = await laid(B, '[data-glim-hint]'); (metrics.tablet ??= {})[name] = at; t.check(`Tablet · ${name}: Der Hinweis liegt auf keiner Fläche und keiner Anzeige`, !at.hits.length, J(at)); };
+  for (const [name, size] of Object.entries(TABLETS)) {
+    await B.page.setViewportSize(size); await sleep(700);
+    await real(`${name} · echtes Bett`);
+    await shot(B, `tablet-${name}-bett`);
+    await dbg(B, (d) => d.hud.setStep({ chapterId: 'daemmermoor', chapterName: 'Dämmermoor', id: 'gabe', index: 4, count: 5, title: 'Lichtsaat für das Moor', text: 'Stellt euch beide an den Leuchtpunkt und nehmt die Gabe an. Danach wächst im Moor wieder Licht, und der Weg nach Hause bleibt hell.', role: null, control: 'use', ready: 'other', partner: 'Ada' }));
+    for (const gift of [false, true]) {
+      if (gift) {
+        await chooseGift(B, 'freiform'); await sleep(300);
+        t.check(`Tablet · ${name}: Die Zeile der Gabe steht da`, !!(await laid(B, '[data-glim-gift]')).box);
+      }
+      for (const [k, h] of Object.entries(HINTS)) for (const say of [false, true]) {
+        await dbg(B, (d, [h, s]) => { d.hud.setHint(h); d.hud.setStatus(s, null, 4000); }, [h, say ? long : '']); await sleep(250);
+        await real(`${name} · ${k}${say ? ' · mit Meldung' : ''}${gift ? ' · mit Gabe' : ''}`);
+        t.check(`Tablet · ${name} · ${k}: Der ganze Satz steht da`, await hint(B) === [h.text, h.note].filter(Boolean).join(' | '), await hint(B));
+        if (say) await shot(B, `tablet-${name}-${k}${gift ? '-gabe' : ''}`);
+      }
+    }
+    metrics.tablet[`${name} · Flächen`] = await B.page.evaluate((w) => { const g = document.querySelector(`${w} .glim-play`).getBoundingClientRect(); return [[g.width, g.height], ...[...document.querySelectorAll(`${w} :is(.glim-touch button, .glim-hud-cross, .glim-hud-step, .glim-hud-form)`)].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.act || b.className, ...[r.left - g.left, r.top - g.top, r.right - g.left, r.bottom - g.top].map(Math.round)]; })]; }, WIN);
+    await dbg(B, (d) => d.hud.setHint(null));
+    await tap(B, '[data-glim-gift] [data-act="drop"]');
+    await B.page.setViewportSize({ width: 1180, height: 820 }); await sleep(500);
+    await dbg(B, (d) => d.look(0, 0)); await sleep(200);
+    await aim(B, TROUGHS[1]); await hintIs(B, /^Bis morgen/);
+    const quer = await laid(B, '[data-glim-hint]'), cross = await laid(B, '.glim-hud-cross');
+    t.check(`Tablet · quer, danach wieder unter dem Fadenkreuz`, !quer.hits.length && quer.box[1] >= cross.box[3], J([quer, cross.box]));
+  }
 });
 
 // ---------- H19 und G7: Kapitelkarte und Morgenkarte am selben Morgen ----------

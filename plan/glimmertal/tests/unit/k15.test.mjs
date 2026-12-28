@@ -109,6 +109,35 @@ test('H16 · handUse: Tier und Wasser vor der Pflanze gehen vor', () => {
   assert.equal(H.handUse({ ...view, held: FRUIT }).none, true);
 });
 
+test('H16 · ein wildes Glimmerwesen im Blick sperrt nichts: Der Satz kommt nur, wenn „Benutzen“ sonst nichts zu tun hätte', () => {
+  const SAY = 'Nimm eine Glimmerbeere in die Hand.', BACK = [3, 19, 3], WELL = [3, 19, 2];
+  const pet = { wild: true, id: 'pet.fox', pos: [3.5, 20, 4.5], field: POS }, carrot = (more) => ({ [BACK.join()]: { pos: BACK, crop: { id: 'crop.carrot', days: 9, ...more } } });
+  const use = ({ target = null, held = null, field = {}, records = {}, ...more } = {}) => H.handUse({ target: target && { hit: BACK, blockId: target }, held, pet, actorId: 'a', tick: NIGHT, today: 20,
+    inventory: { items: { 'item.feed': 3 } }, records: { story: DONE, pet: {}, field: { ...ripeField(), ...field }, ...records }, ...more });
+  const ripe = { target: 'block.soil_sown', field: carrot({ ripe: true }) };
+  for (const held of [null, 'block.plank']) assert.equal(H.hintOf(use({ ...ripe, held })), 'Ernten · Möhre');
+  assert.equal(use({ target: 'block.soil_sown', field: carrot({ dead: true }) }).verb, 'Abräumen');
+  assert.equal(use({ target: 'block.crate' }).panel, 'crate');
+  assert.equal(use({ target: 'block.chest' }).panel, 'chest');
+  assert.equal(use({ target: 'block.bed' }).kind, 'rest.start');
+  assert.equal(use({ target: 'block.trough', held: 'block.plank' }).kind, 'animal.feed');
+  assert.equal(use({ target: 'block.soil' }).kind, 'farm.water');
+  assert.equal(use({ held: 'item.food.leek_pie' }).kind, 'food.eat', 'Essen ohne Ziel');
+  assert.equal(use({ waterCell: WELL, inventory: { items: { 'item.tool.can.wood': 1 } } }).kind, 'can.fill');
+  assert.equal(use({ animal: { id: 'x', kind: 'animal.cow' } }).kind, 'animal.pet');
+  // Sonst nichts zu tun: kein Ziel, nasses Beet, voller Trog, heute schon gestreichelt
+  const nothing = { none: true, hint: SAY };
+  assert.deepEqual(use(), nothing);
+  assert.deepEqual(use({ target: 'block.stone' }), nothing);
+  assert.deepEqual(use({ target: 'block.soil_sown', field: { [BACK.join()]: { pos: BACK, wet: 20, crop: { id: 'crop.carrot', days: 1 } } } }), nothing);
+  assert.deepEqual(use({ target: 'block.trough', records: { trough: { [BACK.join()]: { feed: 20 } } } }), nothing);
+  assert.deepEqual(use({ animal: { id: 'x', kind: 'animal.cow', petted: 20 } }), nothing);
+  const plant = { target: PLANT, pet, actorId: 'a', tick: NIGHT, today: 20, records: { story: DONE, pet: {}, field: ripeField() } };
+  // Mit der Beere in der Hand geht das Wesen vor, an der Pflanze selbst bleibt die zweite Zeile
+  assert.equal(use({ ...ripe, held: FRUIT }).kind, 'pet.adopt');
+  assert.deepEqual([H.hintOf(H.handUse(plant)), H.handUse(plant).note], ['Ernten · Glimmerbeere', SAY]);
+});
+
 test('H16 · Fabius an der Glimmerbeersaat und der Satz auf der Morgenkarte', () => {
   const says = 'Fabius sagt: „Lasst eine stehen und kommt nachts wieder. Aber leise.“', stand = { day: 20, records: { story: DONE }, actorId: 'a' };
   assert.ok(itemInfo(SEED, stand).text.endsWith(`. ${says}`));
