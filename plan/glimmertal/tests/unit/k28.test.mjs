@@ -132,3 +132,46 @@ test('G8 ältere Welten: ohne n und villageHeard kommt zuerst der Satz zum letzt
   at(g, 4);
   assert.ok(!Object.values(linesOf('lotte').chapters).includes(heard(g, 0, 'lotte')));
 });
+
+// ---------------------------------------------------------------------------
+// G19 · Feste ab dem zweiten Jahr
+// ---------------------------------------------------------------------------
+const YEAR = YEAR_DAYS;
+const festDay = (i, year = 1) => (year - 1) * YEAR + i * 14 + 12;
+const finished = () => ({ ...atStep('finale', 'frei'), folgejahr: { step: 'jahr', done: [] } });
+
+test('G19 Feste: im ersten Folgejahr die alten Sätze, auch nach dem Mitfeiern, ab dem zweiten die neuen', () => {
+  const g = partie({ records: { story: finished(), villageQuest: { hedda: { stage: 'completed', day: 1, by: 'a' } } } });
+  for (const [year, i] of [1, 2, 3].flatMap((y) => [0, 1, 2, 3].map((n) => [y, n]))) {
+    const fest = Object.values(FESTIVALS_AFTER)[i];
+    const day = festDay(i, year);
+    at(g, day);
+    const say = (id) => (year > 1 && fest.again.lines?.[id]) || fest.lines[id] || (year > 1 && fest.again.description) || fest.description;
+    const description = (year > 1 && fest.again.description) || fest.description;
+    const [p, q, r] = [Object.keys(fest.again.lines ?? {})[0] ?? 'jorin', Object.keys(fest.lines).at(-1), PEOPLE.find(({ id }) => !fest.lines[id]).id];
+    assert.equal(villageFestival(g.st().clock.tick, g.st().records).description, description, `${fest.name} Jahr ${year}`);
+    assert.equal(heard(g, 0, p), say(p), `${p} Jahr ${year}, vor dem Mitfeiern`);
+    g.beside('hedda');
+    assert.equal(g.act(g.ids[0], 'village.festival', {}), 'ok');
+    assert.equal(g.st().records.villageFestival[FESTIVALS[i].id].first, 1);
+    assert.equal(villageFestival(g.st().clock.tick, g.st().records).description, description, 'nach dem Mitfeiern am selben Tag');
+    assert.equal(heard(g, 1, p), say(p));
+    for (const id of [q, r]) assert.equal(heard(g, 0, id), say(id), `${id} Jahr ${year}`);
+  }
+});
+
+test('G19 ältere Welten ohne first: mit Festvermerk gilt das gespeicherte Jahr, sonst zählt erst das nächste Fest', () => {
+  const spring = FESTIVALS_AFTER.spring;
+  const with1 = { story: { ...finished(), folgejahr: { step: 'jahr', done: [spring.marker] } }, villageFestival: { [FESTIVALS[0].id]: { year: 1, day: 12 } } };
+  assert.equal(villageFestival(tickAt(festDay(0), NOON), with1).description, spring.description);
+  assert.equal(villageFestival(tickAt(festDay(0, 2), NOON), with1).description, spring.again.description);
+  // Vor dem Finale gefeiert, kein Vermerk: das erste Fest danach klingt neu, erst das übernächste nach „wieder“
+  const without = { story: finished(), villageFestival: { [FESTIVALS[0].id]: { year: 1, day: 12 } } };
+  assert.equal(villageFestival(tickAt(festDay(0, 2), NOON), without).description, spring.description);
+  const g = partie({ records: without });
+  at(g, festDay(0, 2));
+  g.beside('hedda');
+  assert.equal(g.act(g.ids[0], 'village.festival', {}), 'ok');
+  assert.deepEqual(g.st().records.villageFestival[FESTIVALS[0].id], { year: 2, day: festDay(0, 2), first: 2 });
+  assert.equal(villageFestival(tickAt(festDay(0, 3), NOON), g.st().records).description, spring.again.description);
+});
