@@ -60,7 +60,7 @@ export const SIDE_STORIES = freeze([
       'Seit dem Leuchten singt das Glimmererz anders. Ich höre es schon, wenn ihr es in der Tasche tragt.',
       'Ich will ein Werkzeug schmieden, das den Glimmer nicht einsperrt. Dafür brauche ich Erz aus dem Kammgebirge.'),
     bring('erz', 'block.ore_glimmer', 1,
-      'Bringt mir ein Stück Glimmererz aus der Tiefmine. Ein einziges reicht, wenn es sauber gebrochen ist.',
+      'Euer erstes Stück hält die Esse am Brennen. Für die Klinge brauche ich noch eins aus der Tiefmine.',
       'Sauber gebrochen. Für den Kern fehlen mir noch zwei Eisenbarren, sonst wird die Schneide zu weich.'),
     bring('kern', 'item.ingot.iron', 2,
       'Zwei Eisenbarren für den Kern, dann lege ich den Glimmer darum. Schlagt ruhig mal mit dem Knöchel dagegen.',

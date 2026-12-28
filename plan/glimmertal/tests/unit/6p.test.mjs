@@ -189,7 +189,7 @@ test('Stand 4 bleibt bei den drei Gebieten der Phase 5, Stand 5 bringt Inseln, f
   assert.deepEqual(delta5.records.map(({ collection, id }) => collection + '.' + id).filter((key) => !key.startsWith('storyPlace.altwald')),
     ['story.finale', 'story.folgejahr', 'storyPlace.himmelsinseln', 'world.info']);
   const at5 = applyDelta(at4, delta5);
-  assert.deepEqual(at5.records.story.finale, { step: 'start', done: [] });
+  assert.deepEqual(at5.records.story.finale, { step: 'auftakt', done: [] });
   assert.deepEqual(at5.records.story.folgejahr, { step: 'jahr', done: [] });
   assert.deepEqual(at5.records.storyPlace.himmelsinseln, { origin: [...HIMMELSINSELN_ORIGIN] });
   const direct = applyDelta(before, upgradeContent(before, { target: 5 }));
@@ -301,7 +301,7 @@ test('Vorhandene Einträge aus 6D und frühere Inselplätze bleiben unangetastet
   const after = applyDelta(before, delta);
   assert.deepEqual(after.records.story.folgejahr, { step: 'jahr', done: ['fest.spring'] });
   assert.deepEqual(after.records.sideStory, before.records.sideStory);
-  assert.deepEqual(after.records.story.finale, { step: 'start', done: [] });
+  assert.deepEqual(after.records.story.finale, { step: 'auftakt', done: [] });
   assert.deepEqual(after.records.storyPlace.himmelsinseln, { origin: saved }, 'gespeicherter Platz gilt');
   assert.ok(delta.records.every(({ collection, id }) => !(collection === 'storyPlace' && id === 'himmelsinseln')));
 });
@@ -336,6 +336,8 @@ test('Musterwelt Inhaltsstand 5: die gehobene 0.9-Welt liegt eingefroren unter f
   assert.equal(upgradeContent(saved, { target: 5 }), null);
   const source = load(read('../fixtures/saves/lindhain-drei-gaben-0.9.glimmertal.world'));
   const pure = applyDelta(source, lift(source, { target: 5 }));
+  assert.deepEqual(pure.records.story.finale, { step: 'auftakt', done: [] });
+  pure.records.story.finale.step = 'start';                    // so begann das Finale, als die Musterwelt entstand (vor Korrekturen G4)
   assert.equal(await hashState(pure), expect.liftedHash, 'die reine Hebung der 0.9-Welt ergibt den erwarteten Fingerabdruck');
   for (const key of ['story', 'storyPlace', 'ability', 'world', 'inventory', 'figureNames']) assert.deepEqual(saved.records[key], pure.records[key], key);
   assert.deepEqual(saved.blockEdits, source.blockEdits);
@@ -363,7 +365,7 @@ test('Generator 2 erhält Altwald, Gebiete und Himmelsinseln wie Generator 1, Ge
   const after = applyDelta(wild, delta);
   assert.equal(contentOf(after), CONTENT);
   assert.equal(after.generator, 2);
-  assert.deepEqual(after.records.story.finale, { step: 'start', done: [] });
+  assert.deepEqual(after.records.story.finale, { step: 'auftakt', done: [] });
   assert.deepEqual(after.records.storyPlace.himmelsinseln, { origin: regions.at(-1).origin });
   assert.deepEqual(after.blockEdits, wild.blockEdits);
   assert.equal(upgradeContent(after), null);

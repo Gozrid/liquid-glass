@@ -58,7 +58,7 @@ import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRule
 import { createVillage, festivalAhead, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { liftDue, upgradeContent } from './save/migrations.js';
-import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelUse } from './sim/story.js';
+import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
@@ -933,7 +933,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
   function useNow() {
-    if (sight.person) return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
+    if (sight.person) {
+      const { chapterId, stepId } = sight.goal?.payload ?? {};
+      const step = STORY_CHAPTERS[chapterId]?.steps.find((s) => s.id === stepId);
+      if (handsTo(step, sight.person.id, sight.goal, { records: rec, actors: cur })) return sight.goal;   // Branniks Erz (G4)
+      return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
+    }
     // Geschichte: am Leuchtpunkt zustimmen oder bedienen (Korrekturen G1). Wer schon bereit ist, löst hier nichts Fremdes aus (das Fass am See, den Boden darunter)
     // Ein Ding mit eigener Bedienung neben der Marke geht vor, wenn der Blick darauf liegt (die Versandkiste am Landeplatz)
     if (goalFirst({ goal: sight.goal, target, animal: sight.animal, pet: sight.pet, waterCell: sight.waterCell })) return sight.goal;

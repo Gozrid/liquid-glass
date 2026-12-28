@@ -412,6 +412,9 @@ function occasions(state, id, tick, day) {
   if (step === 'auftakt') out.push({ key: `${story.chapter}/auftakt`, text: story.before });
   if (step === 'heimkehr') out.push({ key: `${story.chapter}/heimkehr`, text: story.home ?? chapters[story.chapter], heard: story.home ? null : story.chapter });
   const fest = villageFestival(tick, records);
+  // Wer das Kapitel nicht mit einem Gespräch beendet (Brannik bekommt Erz), bedankt sich, sobald man ihn danach anspricht
+  const thanks = story?.home && lastChapter(records) === story.chapter && records.villageHeard?.[id]?.chapter !== story.chapter;
+  if (thanks) out.push({ key: `${story.chapter}/danach`, text: chapters[story.chapter], heard: story.chapter });
   if (fest) out.push({ key: 'fest', text: festivalLine(records, fest, day, id), fest: true });
   return out;
 }

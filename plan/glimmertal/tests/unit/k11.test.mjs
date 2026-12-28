@@ -150,7 +150,7 @@ test('B1: Zustimmen – die andere fehlt, an der Station, beim Rufen des Steins'
     ['partner_away', 'Bo hat bestätigt, steht aber nicht mehr am Platz. Es geht weiter, wenn ihr beide an eurer Station seid.']);
   assert.deepEqual(Object.keys(harp.view().votes.stations), [harp.ids[1]], 'die Zustimmung der anderen verfällt nicht');
 
-  const stone = world('prolog', STORY_CHAPTERS.prolog.steps.at(-2).id);
+  const stone = world('altwald', 'auftakt');
   stone.put({ records: [] });
   const next = stone.view(), call = (target) => ({ chapterId: next.chapterId, stepId: next.id, purpose: 'relocate', target });
   assert.equal(next.agree, 'start');
@@ -275,7 +275,8 @@ test('G1: Jede Marke aller Kapitel ist vom Standplatz aus zu treffen, mit der Ak
       if (r.accepted) assert.deepEqual([look(w, 0, centre).none, story.storyReady(w.view(0), w.ids[0]), story.storyReady(w.view(1), w.ids[1])], [true, 'me', 'other'], name);
     }
   }
-  assert.equal(Object.keys(texts).length, 33);
+  assert.equal(Object.keys(texts).length, 34);
+  assert.equal(texts['kammgebirge/heimkehr/mark'], 'Geben · Glimmererz');
   assert.equal(texts['prolog/bruchlandung/mark'], 'Umsehen · Landeplatz');
   assert.equal(texts['altwald/start/mark'], 'Bereit melden · Story-Stein');
   assert.equal(texts['altwald/waechter/mark'], 'Entscheiden · Wächter');
@@ -438,10 +439,10 @@ test('G7: Karte nennt Kapitel, Abschluss, Gabe mit Bedienung, Andenken und Wegwe
   assert.deepEqual(pieces, { prolog: 'Fliegerbrille', altwald: 'Blattkranz', spiegelsee: 'Muschelkette', kammgebirge: 'Grubenlampe', daemmermoor: 'Moorlicht', finale: 'Glimmerumhang', folgejahr: 'Festtracht' });
   // Die Richtung stimmt mit der Karte überein
   const door = w.anchor('weidenhang', 'door');
-  for (const [id, next, name] of [['prolog', 'altwald', 'Der Altwald'], ['altwald', 'spiegelsee', 'Der Spiegelsee'], ['spiegelsee', 'kammgebirge', 'Das Kammgebirge'],
-    ['kammgebirge', 'daemmermoor', 'Das Dämmermoor'], ['daemmermoor', 'himmelsinseln', 'Die Ballonwiese']]) {
-    const wind = compass(door, w.anchor(next, 'story-stein')).split('Richtung ')[1];
-    assert.equal(of(id).way, `Weiter geht es am Story-Stein. ${name} liegt ${wind ? `vom Hof aus im ${wind}` : 'gleich am Hof'}.`);
+  for (const [id, person, name] of [['prolog', 'jorin', 'Jorin'], ['altwald', 'ole', 'Ole'], ['spiegelsee', 'brannik', 'Brannik'],
+    ['kammgebirge', 'mira', 'Mira'], ['daemmermoor', 'hedda', 'Hedda']]) {
+    const wind = compass(door, w.anchor('lindhain', `work.${person}`)).split('Richtung ')[1];
+    assert.equal(of(id).way, `Weiter geht es bei ${name} in Lindhain. Lindhain liegt ${wind ? `vom Hof aus im ${wind}` : 'gleich am Hof'}.`);
     if (id !== 'prolog') assert.equal(of(id).halves, '');
   }
   assert.match(of('finale').way, /^Weiter geht es auf dem Marktplatz\. Lindhain liegt vom Hof aus im /);

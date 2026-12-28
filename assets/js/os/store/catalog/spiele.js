@@ -102,7 +102,7 @@ export default [
       'glimmer/save/db.js', 'glimmer/save/drafts.js', 'glimmer/save/codec.js', 'glimmer/save/migrations.js', 'glimmer/save/lift.js', 'glimmer/save/content-6/index.js', 'glimmer/save/content-6/p2.js', 'glimmer/save/content-6/g15.js', 'glimmer/save/content-6/g6.js', 'glimmer/save/world-store.js', 'glimmer/save/backup.js',
       'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/builder/editor.js', 'glimmer/content/places/weidenhang.js', 'glimmer/content/places/stollen.js', 'glimmer/content/places/lindhain.js', 'glimmer/content/people/index.js', 'glimmer/content/people/folgejahr.js', 'glimmer/content/people/lines.js',
       'glimmer/content/blocks.js', 'glimmer/content/catalog.js', 'glimmer/content/looks.js', 'glimmer/content/gestures.js', 'glimmer/content/items.js', 'glimmer/content/thread.js', 'glimmer/content/farm.js', 'glimmer/content/recipes.js', 'glimmer/content/chapters/fadenprobe.js',
-      'glimmer/content/chapters/prolog.js', 'glimmer/content/chapters/altwald.js', 'glimmer/content/places/altwald.js', 'glimmer/sim/encounters.js',
+      'glimmer/content/chapters/besuch.js', 'glimmer/content/chapters/prolog.js', 'glimmer/content/chapters/altwald.js', 'glimmer/content/places/altwald.js', 'glimmer/sim/encounters.js',
       'glimmer/content/chapters/spiegelsee.js', 'glimmer/content/places/spiegelsee.js',
       'glimmer/content/chapters/kammgebirge.js', 'glimmer/content/places/kammgebirge.js',
       'glimmer/content/chapters/daemmermoor.js', 'glimmer/content/chapters/folgejahr.js', 'glimmer/content/places/daemmermoor.js',

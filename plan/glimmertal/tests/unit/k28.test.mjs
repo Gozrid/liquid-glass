@@ -220,3 +220,179 @@ test('G11 Hedda spricht an den zwei Tagen vor dem Fest davon', () => {
   assert.deepEqual([said[1][0], said[2][0]], [FESTIVAL_EVE[2], FESTIVAL_EVE[1]]);
   assert.ok(said.every(([, gerda]) => !Object.values(FESTIVAL_EVE).includes(gerda)));
 });
+
+// ---------------------------------------------------------------------------
+// G4 · Auftakt und Heimkehr
+// ---------------------------------------------------------------------------
+const { handsTo, validateChapter, withStory } = await load('sim/story.js');
+const { blockTable, storyWorld, REGIONS } = await load('content/catalog.js');
+const { createSceneRules } = await load('sim/scenes.js');
+const PERSON = { altwald: 'jorin', spiegelsee: 'ole', kammgebirge: 'brannik', daemmermoor: 'mira', finale: 'hedda' };
+const ORE = 'block.ore_glimmer';
+const supplies = { 'block.plank': 40, 'item.cloth': 4, [ORE]: 1 };
+const stepOf = (g, id) => g.st().records.story[id].step;
+
+test('G4 did: Prüfung der Bedingung', () => {
+  const blocks = blockTable();
+  const places = [...storyWorld().places, ...REGIONS];
+  const base = STORY_CHAPTERS.altwald;
+  const with0 = (more) => ({ ...base, steps: [{ ...base.steps[0], ...more }, ...base.steps.slice(1)] });
+  for (const chapter of Object.values(STORY_CHAPTERS)) assert.equal(validateChapter(chapter, { blocks, places }), chapter, chapter.id);
+  assert.ok(validateChapter(with0({ when: { op: 'did', kind: 'gift.stone' } }), { blocks, places }), 'ohne Person');
+  const fails = (more, field) => assert.throws(() => validateChapter(with0(more), { blocks, places }), (err) => err.field === field);
+  fails({ when: { op: 'did' } }, 'steps[0].when.kind');
+  fails({ when: { op: 'did', kind: 'Reden' } }, 'steps[0].when.kind');
+  fails({ when: { op: 'did', kind: 'village.talk', personId: 'Ole!' } }, 'steps[0].when.personId');
+  fails({ when: { op: 'did', kind: 'village.talk', who: 'both' } }, 'steps[0].when.who');
+  fails({ when: { op: 'did', kind: 'village.talk' }, agree: 'step' }, 'steps[0].agree');
+});
+
+test('G4 did: Eine Tat zählt für einen Schritt, nur angenommen, nur mit dieser Person, auch ohne Marke', () => {
+  const did = (id, next, personId) => ({ id, title: id, text: { both: id }, mark: { placeId: 'x', anchorId: 'y' }, when: { op: 'did', kind: 'probe.tat', ...(personId ? { personId } : {}) }, next });
+  const chapter = { format: 2, id: 'probe', name: 'Probe', steps: [did('eins', 'zwei'), did('zwei', 'drei'), did('drei', 'frei', 'ole'), { id: 'frei', title: 'Ende', text: { both: 'Ende' }, when: null, next: null }] };
+  let story = { probe: { step: 'eins', done: [] } };
+  const rules = withStory({ 'probe.tat': (_, { payload }) => (payload.nein ? { reject: 'invalid' } : {}), 'probe.andere': () => ({}) }, [chapter]);
+  const act = (kind, payload = {}) => {
+    const out = rules[kind]({ state: { records: { story }, actors: {} }, world: { getBlock: () => 'block.air' } }, { actorId: 'a', kind, payload });
+    for (const r of out.records ?? []) if (r.collection === 'story') story = { ...story, [r.id]: r.value };
+    return story.probe.step;
+  };
+  assert.equal(act('probe.andere'), 'eins');
+  assert.equal(act('probe.tat', { nein: true }), 'eins');
+  assert.equal(act('probe.tat'), 'zwei');
+  assert.equal(act('probe.tat'), 'drei');
+  assert.equal(act('probe.tat', { personId: 'hedda' }), 'drei');
+  assert.equal(act('probe.tat', { personId: 'ole' }), 'frei');
+  assert.deepEqual(story.probe.done, ['eins', 'zwei', 'drei']);
+});
+
+test('G4 Durchlauf: Jedes Kapitel beginnt und endet mit einem Gespräch, die Sätze passen, Brannik bekommt das Erz', () => {
+  const g = partie({ items: supplies, records: { villageQuest: { hedda: { stage: 'completed', day: 1, by: 'a' } }, storySettings: { main: { peaceful: true } } } });
+  const [a, b] = g.ids;
+  let day = 1;
+  for (const [chapter, personId] of Object.entries(PERSON)) {
+    const { chapters, story } = linesOf(personId);
+    g.until(chapter, 'auftakt');
+    assert.equal(STORY_CHAPTERS[chapter].steps[0].id, 'auftakt');
+    at(g, ++day, 9);
+    assert.equal(g.act(a, 'story.agree', { chapterId: chapter, stepId: 'start', purpose: 'start' }), 'locked', 'ohne Gespräch geht es nicht los');
+    assert.equal(heard(g, 0, 'gerda'), g.said(a));
+    assert.equal(stepOf(g, chapter), 'auftakt', 'Gerda schickt niemanden los');
+    assert.equal(heard(g, 0, personId), story.before);
+    assert.equal(stepOf(g, chapter), 'start');
+    assert.equal(heard(g, 1, personId), story.before, 'die andere hört denselben Satz');
+    if (story.steps?.includes('start') ?? true) { at(g, ++day, 9); assert.equal(heard(g, 0, personId), linesOf(personId).story.during); }
+    if (chapter === 'finale') break;
+    g.until(chapter, 'heimkehr');
+    at(g, ++day, 9);
+    if (chapter === 'kammgebirge') {
+      assert.equal(heard(g, 0, 'brannik'), story.home);
+      assert.equal(stepOf(g, chapter), 'heimkehr', 'Reden allein genügt nicht');
+      assert.deepEqual(g.view().use, { verb: 'Geben', what: 'Glimmererz' });
+      const step = STORY_CHAPTERS.kammgebirge.steps.find((s) => s.id === 'heimkehr'), goal = { kind: 'story.agree', payload: {} };
+      const first = (person, at = goal, now = g.st()) => handsTo(step, person, at, now);
+      assert.deepEqual([first('brannik'), first('ole'), first('brannik', null), first('brannik', { none: true })], [true, false, false, false], 'Geben geht dem Ansprechen vor');
+      const poor = g.st(); for (const id of [a, b]) delete poor.records.inventory[id].items[ORE];
+      assert.equal(first('brannik', goal, poor), false, 'ohne Erz wird er angesprochen');
+      const count = () => [a, b].reduce((n, id) => n + (g.st().records.inventory[id].items[ORE] ?? 0), 0);
+      const before = count();
+      assert.deepEqual(g.solve(), ['ok', 'ok']);
+      assert.equal(count(), before - 1, 'ein Stück Erz bleibt in der Schmiede');
+      assert.equal(stepOf(g, chapter), 'frei');
+      assert.equal(villageConversation(g.st(), 'brannik', a).talkOpen, true, 'sein Dank öffnet das Gespräch noch einmal');
+      assert.equal(heard(g, 0, 'brannik'), chapters.kammgebirge);
+      assert.equal(heard(g, 0, 'brannik'), 'not_needed');
+    } else {
+      assert.equal(heard(g, 1, personId), chapters[chapter]);
+      assert.equal(stepOf(g, chapter), 'frei');
+    }
+    assert.deepEqual(g.st().records.villageHeard[personId], { chapter, day });
+    assert.deepEqual(g.st().records.story[chapter].done, STORY_CHAPTERS[chapter].steps.slice(0, -1).map((s) => s.id));
+  }
+  g.until('folgejahr', 'jahr');
+  assert.deepEqual(g.st().records.story.finale.done, STORY_CHAPTERS.finale.steps.slice(0, -1).map((s) => s.id));
+});
+
+test('G4 Fest: Am Festtag geht der Auftakt vor, danach kommt der Festsatz', () => {
+  const g = partie({ records: { story: atStep('spiegelsee', 'auftakt', []) } });
+  at(g, 12);
+  assert.equal(heard(g, 0, 'ole'), linesOf('ole').story.before);
+  assert.equal(heard(g, 0, 'ole'), villageFestival(g.st().clock.tick, g.st().records).description);
+  assert.equal(heard(g, 0, 'ole'), 'not_needed');
+});
+
+test('G4 alte Welten: Laufende Kapitel gehen weiter, jedes Kapitel von jedem alten Schritt aus bis zum Ende', () => {
+  const NEW = ['auftakt', 'heimkehr'];
+  for (const [chapter, personId] of Object.entries(PERSON)) {
+    const old = STORY_CHAPTERS[chapter].steps.map((s) => s.id).filter((id) => !NEW.includes(id));
+    for (const step of old.slice(0, -1)) {
+      // so schrieb es Fassung 1.1: ohne auftakt in done, spätere Kapitel auf start
+      const story = atStep(chapter, step, old.slice(0, old.indexOf(step)));
+      for (const id of Object.keys(PERSON)) {
+        story[id].done = story[id].done.filter((s) => !NEW.includes(s));
+        if (story[id].step === 'auftakt') story[id].step = 'start';
+      }
+      const g = partie({ items: supplies, records: { story, ability: { thread: { from: 'prolog' } }, storySettings: { main: { peaceful: true } } } });
+      assert.equal(g.view().id, step, `${chapter}/${step} läuft weiter`);
+      if (chapter !== 'finale') {
+        g.until(chapter, 'heimkehr');
+        assert.equal(stepOf(g, chapter), 'heimkehr', `${chapter}/${step}`);
+        assert.deepEqual(g.solve().filter((x) => x !== 'ok'), []);
+        const next = Object.keys(PERSON)[Object.keys(PERSON).indexOf(chapter) + 1];
+        assert.deepEqual(g.st().records.story[next], { step: 'auftakt', done: [] }, `${next} beginnt mit dem Auftakt, obwohl start vermerkt war`);
+        assert.equal(g.talk(g.ids[0], PERSON[next]), 'ok');
+        assert.equal(stepOf(g, next), 'start');
+      } else g.until('folgejahr', 'jahr');
+      assert.equal(stepOf(g, chapter), 'frei');
+      assert.ok(!g.st().records.story[chapter].done.includes('auftakt'), `${personId} schickt niemanden mehr los`);
+    }
+  }
+});
+
+test('G4 alte Welten: Was begonnen hat, bleibt. Ein Kapitel auf start nach fertigem Vorgänger überspringt den Auftakt', () => {
+  const story = atStep('spiegelsee', 'start', []);
+  const g = partie({ records: { story } });
+  g.act(g.ids[0], 'story.peaceful', { enabled: true });
+  assert.equal(heard(g, 0, 'hedda') !== 'not_needed', true);
+  assert.deepEqual(g.st().records.story.spiegelsee, { step: 'start', done: [] });
+  // gerufener Stein oder Zustimmung im nächsten Kapitel: nicht zurücksetzen
+  for (const more of [{ stone: [1, 20, 1] }, { votes: { start: { a: true } } }]) {
+    const h = partie({ records: { story: { ...atStep('altwald', 'heimkehr'), spiegelsee: { step: 'start', done: [], ...more } } } });
+    assert.equal(h.talk(h.ids[0], 'jorin'), 'ok');
+    assert.equal(stepOf(h, 'altwald'), 'frei');
+    assert.deepEqual(h.st().records.story.spiegelsee, { step: 'start', done: [], ...more });
+  }
+});
+
+test('G4 Marken: Jede Welt mit Lindhain hat alle zwölf Arbeitsplätze, auch die frühen Musterwelten', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const { decodeWorld } = await load('save/codec.js');
+  const { validatePlace } = await load('place-format.js');
+  const { createVillage } = await load('sim/village.js');
+  const { createWorld } = await load('world/chunks.js');
+  const dir = new URL('../fixtures/saves/', import.meta.url);
+  const blocks = blockTable();
+  let seen = 0;
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.world'))) {
+    const state = decodeWorld(readFileSync(new URL(file, dir), 'utf8'), { blocks, validatePlace });
+    const placed = state.places.find(({ place }) => place.id === 'lindhain');
+    if (!placed) continue;
+    seen += 1;
+    const ids = new Set(placed.place.anchors.map((x) => x.id));
+    for (const { id } of PEOPLE) assert.ok(ids.has(`work.${id}`), `${file}: work.${id}`);
+    const world = createWorld({ meta: state, places: state.places, edits: state.blockEdits, blocks });
+    const people = createVillage({ world, places: state.places, records: () => state.records }).peopleAt(tickAt(1, NOON)).map((p) => p.id);
+    for (const id of Object.values(PERSON)) assert.ok(people.includes(id), `${file}: ${id}`);
+  }
+  assert.equal(seen, 8);
+});
+
+test('G4 Szenen alter Welten: Heimkehr steht nach dem Ende des Kapitels als alt im Tagebuch und spielt nicht nach', () => {
+  const scenes = [{ id: 'x.heimkehr', after: { chapter: 'altwald', step: 'heimkehr' }, beats: [] }, { id: 'x.gebiet', after: { region: 'spiegelsee' }, beats: [] }];
+  const { past } = createSceneRules({ scenes, anchor: () => null, places: [] });
+  const state = (altwald, spiegelsee) => ({ records: { story: { altwald, spiegelsee } } });
+  assert.equal(past(scenes[0], state({ step: 'frei', done: ['start', 'gabe'] }, { step: 'start', done: [] }), {}), true);
+  assert.equal(past(scenes[0], state({ step: 'heimkehr', done: ['start', 'gabe'] }, { step: 'start', done: [] }), {}), false);
+  assert.equal(past(scenes[1], state({ step: 'frei', done: [] }, { step: 'start', done: ['auftakt'] }), {}), false, 'der Auftakt spielt nicht im Gebiet');
+  assert.equal(past(scenes[1], state({ step: 'frei', done: [] }, { step: 'schleuse', done: ['auftakt', 'start'] }), {}), true);
+});

@@ -89,7 +89,7 @@ for (const [name, make] of [['neue Welt', fresh], ['Welt mit ausgewichenen Orten
 
 test('G13 · Starttexte nennen den Namen aus der Karte und keine Himmelsrichtung', () => {
   for (const [id, name] of [['spiegelsee', 'Am Spiegelsee'], ['kammgebirge', 'im Kammgebirge'], ['daemmermoor', 'Im Dämmermoor']]) {
-    const text = STORY_CHAPTERS[id].steps[0].text.both;
+    const text = STORY_CHAPTERS[id].steps.find((s) => s.id === 'start').text.both;
     assert.ok(text.includes(name) && text.includes('Story-Stein') && text.length <= TEXT_MAX, text);
     assert.doesNotMatch(text, /Nord|Süd|Ost|West/);
   }
