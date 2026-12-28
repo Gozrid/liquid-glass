@@ -477,9 +477,9 @@ const S = {
     if (!peace()) { await step(pair, 'finale', 'krone'); await fight('finale', 4); }
     await scene('finale.versoehnung', { home: ISLAND });
     await step(pair, 'finale', 'vereint');
-    const plaza = await at('kronenplatz'), heart = await at('herz'), trunk = [heart[0], heart[1] - 1, heart[2]];
+    const plaza = await at('kronenplatz'), heart = await at('herz');
     await Promise.all([walk(A, center(plaza)), walk(B, [plaza[0] - 0.5, plaza[1], plaza[2] + 0.5])]);
-    await aimCell(A, trunk, [trunk[0] + 0.5, trunk[1] + 0.95, trunk[2] + 0.5]);
+    await aimCell(A, heart, heart.map((v) => v + 0.5));
     await confirmed(A, () => A.page.keyboard.press('KeyT'));
     await agree();
     await scene('finale.stein', { home: ISLAND });

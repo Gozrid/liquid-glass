@@ -47,7 +47,7 @@ function checkRegions(state, regions) {
     for (const { anchorId } of marks) {
       const anchor = anchors.find(({ id }) => id === anchorId);
       assert.ok(anchor && world.inBounds(...anchor.pos), place.id + '/' + anchorId);
-      assert.equal(world.getBlock(...anchor.pos), 'block.air');
+      assert.equal(world.getBlock(...anchor.pos), anchorId === 'herz' ? 'block.crown_heart' : 'block.air');
       const [x, y, z] = anchor.pos;
       assert.ok(blocks.list[world.getIndex(x, y - 1, z)].solid);
     }

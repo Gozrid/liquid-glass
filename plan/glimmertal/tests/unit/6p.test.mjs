@@ -80,7 +80,7 @@ function checkIslands(state, expectedOrigin) {
   const anchors = new Map(world.anchors().filter(({ placeId }) => placeId === 'himmelsinseln').map((a) => [a.id, a.pos]));
   for (const id of FINALE_MARKS) {
     const [x, y, z] = anchors.get(id);
-    assert.equal(world.getBlock(x, y, z), 'block.air', id);
+    assert.equal(world.getBlock(x, y, z), id === 'herz' ? 'block.crown_heart' : 'block.air', id);
     assert.ok(blocks.list[world.getIndex(x, y - 1, z)].solid, id + ' steht auf festem Grund');
   }
   return islands;

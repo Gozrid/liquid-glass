@@ -4,6 +4,8 @@
 // zuletzt an die eigene Haustür. Jedes Gebiet antwortet mit seinem Wächter, seiner Farbe und dem Klang seiner Gabe. Schnitte statt eines
 // Flugs, weil das Spiel etwa sechs Teilstücke weit zeichnet. Musik ist von Anfang an die des Abspanns, sie läuft über das Ende hinweg.
 // Orte nur über Anker: In älteren Welten liegen die Gebiete woanders. Lichtwege zwischen zwei Orten gibt es deshalb nur von Anker zu Anker.
+import { TRUNK_VEINS } from '../places/himmelsinseln.js';
+
 const ab = (anker) => (x, y, z) => [anker, [x, y, z]];
 const herz = ab('herz'), wald = ab('altwald/waechter'), see = ab('spiegelsee/waechter'), berg = ab('kammgebirge/waechter'), ader = ab('kammgebirge/erzader'), moor = ab('daemmermoor/waechterin'), markt = ab('lindhain/market'), hof = ab('weidenhang/path.start');
 const HOF = 'weidenhang/path.start';
@@ -12,6 +14,8 @@ const strom = (at, via, to, more = {}) => ({ kind: 'lichtstrom', at, via, to, ti
 /** Glimmererz, das im Fördergang aus dem Fels tritt: Zellen beider Wände und der Decke, relativ zu kammgebirge/erzader. */
 const ERZ = [[0, 1, -2], [1, 2, -2], [2, 1, -2], [3, 1, -2], [3, 2, -2], [4, 0, 2], [5, 2, -2], [2, 2, 2], [5, 1, -2], [1, 0, 2], [6, 1, -2], [0, 2, 2], [6, 0, 2],
   [1, 1, 2], [2, 4, 0], [3, 1, 2], [4, 4, 1], [4, 2, 2], [5, 4, -1], [6, 2, 2], [7, 4, 0], [8, 4, 1], [8, 1, -2], [3, 4, -1]];
+/** Adern des Leuchtbaums von der Krone zum Boden: Sie leuchten in der Welt schon und erwachen im Bild mit dem Licht, das hinabläuft. */
+const ADERN = TRUNK_VEINS.map((c) => [...c]).sort((a, b) => b[1] - a[1]);
 /** Lichtader zwischen zwei Orten, leicht gebogen: [seitlich, längs] verschiebt ihre Mitte. */
 const aderZwischen = (von, bis, [x, z], more = {}) => strom([von, [0, 1.2, 0]], [[[von, bis], [x, 2.4, z]]], [bis, [0, 1.2, 0]], { size: 3, ...more });
 const wolken = (ort, count, radius, size = 4.6) => ({ kind: 'wolken', at: ort, radius, count, size, color: [150, 160, 200] });
@@ -28,13 +32,14 @@ export default {
     rosweth: { at: markt(-1.4, 0, -4.4), face: markt(0, 0, 0) }, anselm: { at: markt(-3.4, 0, 3), face: markt(0, 0, 0) }, selma: { at: markt(2.8, 0, -4.6), face: markt(0, 0, 0) }, fabius: { at: markt(-5.6, 0, 2.6), face: markt(0, 0, 0) },
   },
   sky: { hour: 21.6 }, weather: 'sun', music: 'abspann',
-  blocks: { erz: { at: 'kammgebirge/erzader', cells: ERZ } },
-  props: { stein: { kind: 'glimmstein', at: herz(0, 0.75, 0), size: 0.85, glow: 1.2, turn: 20 } },
+  blocks: { erz: { at: 'kammgebirge/erzader', cells: ERZ }, adern: { at: 'herz', cells: ADERN, only: 'block.crown_glow', show: 'block.crown_dim' } },
+  props: { stein: { kind: 'glimmstein', at: herz(0, 1.5, 0), size: 0.85, glow: 1.2, turn: 20 } },
   beats: [
     // 0 · Das Herz schlägt, und das Licht läuft den Stamm hinab
-    { camera: { shot: 'fahrt', from: herz(0.6, 0.8, 5), to: herz(1.6, 1.4, 7), look: herz(0, 0.6, 0), time: 3.4 }, props: { stein: { glow: 1.9 } }, light: { at: herz(0, 0.8, 0), radius: 12, strength: 1, time: 1.4 }, sound: [{ name: 'scene.deepbell', start: 0.4, gain: 0.5 }, { name: 'scene.deepbell', start: 1.8, gain: 0.6 }],
+    { camera: { shot: 'fahrt', from: herz(0.6, 0.8, 5), to: herz(1.6, 1.4, 7), look: herz(0, 0.9, 0), time: 3.4 }, props: { stein: { glow: 1.9 } }, light: { at: herz(0, 1.5, 0), radius: 12, strength: 1, time: 1.4 }, sound: [{ name: 'scene.deepbell', start: 0.4, gain: 0.5 }, { name: 'scene.deepbell', start: 1.8, gain: 0.6 }],
       gesture: { ich: { kind: 'startle', start: 1.9 }, du: { kind: 'startle', start: 2 } }, particles: funken(herz(0, -0.6, 0), 2.4, 40, GOLD) },
-    { camera: { shot: 'fahrt', from: herz(-7, 0.4, 9), to: herz(-6, -13, 10), look: herz(0, 0, 0), lookTo: herz(0, -17, 0), time: 4.6, ease: 'an', free: true }, props: { stein: { glow: 1.4 }, stamm: strom(herz(0, 0.4, 0.6), [herz(0.3, -6, 0.9), herz(-0.4, -13, 0.8)], herz(0, -26, 0), { time: 4.2, ease: 'an', size: 1.8 }) },
+    { camera: { shot: 'fahrt', from: herz(-7, 0.4, 9), to: herz(-6, -13, 10), look: herz(0, 0, 0), lookTo: herz(0, -17, 0), time: 4.6, ease: 'an', free: true }, props: { stein: { glow: 1.4 }, stamm: strom(herz(0, 0.9, 0.7), [herz(0.3, -6, 3.2), herz(-0.4, -13, 3.2)], herz(0, -26, 3.6), { time: 4.2, ease: 'an', size: 1.8 }) },
+      build: { adern: { time: 3.4, start: 0.5, order: 'liste' } },
       sound: { name: 'story.gift', start: 0.3 }, particles: [wolken(herz(0, -19, 0), 90, 36), funken(herz(0, -8, 0), 3, 40, GOLD, { size: 2.4 })], light: { at: herz(0, -2, 1), radius: 12, strength: 1 } },
     // 1 · Altwald
     { camera: { shot: 'fahrt', from: wald(11.5, 3.4, 1.4), to: wald(7.4, 2.4, 0.4), look: wald(1, 0.6, 0), lookTo: wald(0, 1.5, 0), time: 4.8 }, fade: { to: 'weiss', time: 0.8 }, props: { stamm: null, wald: strom(wald(16, 0.12, 0.4), [wald(9, 0.12, -0.5), wald(4, 0.12, 0.4)], wald(0.6, 0.12, 0), { color: LAUB }), waldl: strom(wald(1, 0.12, 0), [wald(0, 0.14, -1.6)], wald(-1.4, 3, -1.2), { start: 2.2, time: 1.6, color: LAUB, size: 0.7 }), waldr: strom(wald(1, 0.12, 0), [wald(0, 0.14, 1.6)], wald(-1.4, 3, 1.2), { start: 2.2, time: 1.6, color: LAUB, size: 0.7 }) },

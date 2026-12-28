@@ -59,5 +59,5 @@ export function standAt(id, slot, spread = 0.9) {
 /** „Benutzen“ am Korb wie in der Partie. */
 export const useAt = (cell, records) => travelUse(chapters, cell, { records, anchor });
 
-/** Ziel des Glimmerfadens für den Schritt vereint: Mitte der Herzzelle. */
-export const heartTarget = () => stations.herz.map((v) => v + 0.5);
+/** Ziel des Glimmerfadens für den Schritt vereint: die Seite des Herzblocks zum Kronenplatz, dort trifft ihn der Blick. */
+export const heartTarget = () => [stations.herz[0] + 0.5, stations.herz[1] + 0.5, stations.herz[2] + 1.02];

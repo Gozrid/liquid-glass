@@ -138,7 +138,8 @@ test('Ort: alle Kapitelanker stehen frei auf festem Boden, die Inseln schweben �
   const { world } = scene(sceneState(file, false));
   for (const [name, [x, y, z]] of Object.entries(stations)) {
     assert.ok(def(world.getBlock(x, y - 1, z)).solid, `${name}: Boden`);
-    assert.equal(world.getBlock(x, y, z), 'block.air', `${name}: Fußzelle`);
+    // Am Herz steht seit G17 der eigene Block: Dort zielt der Faden hin, gestanden wird daneben.
+    assert.equal(world.getBlock(x, y, z), name === 'herz' ? 'block.crown_heart' : 'block.air', `${name}: Fußzelle`);
     assert.equal(world.getBlock(x, y + 1, z), 'block.air', `${name}: Kopfzelle`);
   }
   // Der Stamm des Leuchtbaums steht seit P2 im Gelände und zählt nicht mit.
@@ -380,6 +381,9 @@ test('Inseln und Krone: Harfen öffnen Sturmwand A, Wächter öffnet Sturmwand B
   assert.equal(run.send(0, { purpose: 'step' }).result.reason, 'locked', 'ohne Faden');
   accept(run.act(1, 'thread.hold', { target: heartTarget() }));
   accept(run.send(0, { purpose: 'step' }));
+  run.at([stations.herz[0] + 1.5, stations.herz[1] - 2, stations.herz[2] + 1.5]);
+  assert.equal(run.act(1, 'block.remove', { pos: stations.herz }).result.reason, 'not_breakable', 'das Herz lässt sich nicht abbauen');
+  run.at('kronenplatz');
   const lit = accept(run.send(1, { purpose: 'step' }));
   assert.equal(lit.blocks.length, CROWN_LEAVES.length);
   assert.ok(CROWN_LEAVES.every((cell) => run.world().getBlock(...add(stations.herz, cell)) === 'block.crown_glow'));

@@ -78,7 +78,9 @@ test('Die Wildnis lässt jede Kapitelmarke frei und auf festem Grund, bei jeder 
       const label = `${chapter}: ${placeId}/${anchorId}, Saat ${seed}`;
       assert.ok(pos && world.inBounds(...pos), label);
       const [x, y, z] = pos;
-      assert.ok(!blocks.list[world.getIndex(x, y, z)].solid, label + ' ist frei');
+      // Das Herz der Krone ist seit G17 selbst ein Block, der Faden zielt darauf
+      if (anchorId === 'herz') assert.equal(world.getBlock(x, y, z), 'block.crown_heart', label);
+      else assert.ok(!blocks.list[world.getIndex(x, y, z)].solid, label + ' ist frei');
       assert.ok(blocks.list[world.getIndex(x, y - 1, z)].solid, label + ' steht auf festem Grund');
     }
   }

@@ -69,9 +69,9 @@ async function harps() {
   await command(B, 'partnerMark').click();
 }
 async function crown() {
-  const plaza = await at('kronenplatz'), heart = await at('herz'), trunk = [heart[0], heart[1] - 1, heart[2]];
+  const plaza = await at('kronenplatz'), heart = await at('herz');
   await Promise.all([go(A, center(plaza), { log: metrics.walked }), go(B, [plaza[0] - 0.5, plaza[1], plaza[2] + 0.5], { log: metrics.walked })]);
-  await aimCell(A, trunk, [trunk[0] + 0.5, trunk[1] + 0.95, trunk[2] + 0.5]);
+  await aimCell(A, heart, heart.map((v) => v + 0.5));
   await confirmed(A, () => A.page.keyboard.press('KeyT'));
   await agree();
 }

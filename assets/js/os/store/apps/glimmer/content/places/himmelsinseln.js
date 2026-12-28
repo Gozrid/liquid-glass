@@ -243,6 +243,8 @@ for (let y = 12; y <= 50; y++) {
     if (straight && tip && stem(...tip, 'crown_dim')) VEINS.push(tip);
   }
 }
+// Das Herz: Ziel des Glimmerfadens und Marke der letzten Schritte. Der Anker liegt in dieser Zelle.
+put(...HEART, 'crown_heart');
 const CANOPY = { c: [CROWN[0] + 0.5, 59.5, CROWN[1] + 0.5], r: [6.2, 4, 6.2] };
 const inCanopy = (x, y, z) => ((x + 0.5 - CANOPY.c[0]) / CANOPY.r[0]) ** 2 + ((y + 0.5 - CANOPY.c[1]) / CANOPY.r[1]) ** 2
   + ((z + 0.5 - CANOPY.c[2]) / CANOPY.r[2]) ** 2 <= 1;
@@ -252,6 +254,8 @@ for (let y = 56; y <= 63; y++) for (let z = CROWN[1] - 7; z <= CROWN[1] + 7; z++
   const edge = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].some(([a, b, c]) => !inCanopy(x + a, y + b, z + c));
   if (edge) LEAVES.push([x, y, z]);
 }
+// Über dem Herz war das Dach eine Zelle weit offen. Zu, sonst gilt der Platz auf dem Herz als freier Standplatz und hält dort jemanden fest.
+LEAVES.push([HEART[0], HEART[1] + 2, HEART[2]]);
 for (const [x, y, z] of LEAVES) put(x, y, z, 'crown_dim');
 const fromHeart = (list) => Object.freeze(list.map((pos) => Object.freeze(worldToPlace(HEART, pos))));
 export const TRUNK = fromHeart(STEM);

@@ -101,3 +101,18 @@ test('P2 · Figur im Stamm unter der Erde und in der Herzzelle bekommt Luft', ()
   const { world } = lift(before, p2);
   for (const pos of [[62, 14, -54], [62, 15, -54], HEART, add(HEART, [0, 1, 0])]) assert.equal(def(world.getBlock(...pos)).solid, false, key(pos));
 });
+
+// ---------------------------------------------------------------------------
+// G17 · Herz der Krone
+// ---------------------------------------------------------------------------
+test('G17 · Das Herz ist ein leuchtender Block an der Marke, auf ihm ist kein Standplatz', async () => {
+  const { travelCells } = await import(mod('glimmer/sim/story.js'));
+  const heart = def('block.crown_heart');
+  assert.deepEqual([heart.name, heart.solid, heart.breakable, heart.light], ['Herz der Krone', true, false, 12]);
+  for (const id of ['frueh', 'mitte', 'weit']) {
+    const { world } = lift(read(id), p2);
+    assert.equal(world.getBlock(...HEART), 'block.crown_heart', `tal-${id}`);
+    assert.equal(world.getBlock(...add(HEART, [0, 2, 0])), id === 'weit' ? 'block.crown_glow' : 'block.crown_dim', 'das Dach über dem Herz ist zu');
+    for (const [, y] of travelCells((pos) => world.getBlock(...pos), blocks, HEART, 4)) assert.equal(y, HEART[1] - 1, 'gestanden wird auf der Plattform');
+  }
+});

@@ -3,9 +3,10 @@
 // 1. Platz lassen. Zellen des Stamms werden zu Luft, wenn sie über dem Gelände neben einer eigenen Änderung der Welt liegen (y bis 45)
 //    oder unter einem Dach daraus, und überall neben einer Figur. So steckt kein Haus und niemand im Holz. Der Herzblock aus G17
 //    weicht nur einer Figur, die in seiner Zelle steht.
-// 2. Leuchten. Nach `vereint` stehen die übrigen Adern als block.crown_glow da, wie es der Kapitelschritt in neuen Welten selbst tut.
+// 2. Leuchten. Nach `vereint` steht alles, was am Baum neu ist und schliefe (Adern, die Zelle über dem Herz), als block.crown_glow da,
+//    wie es der Kapitelschritt in neuen Welten selbst tut.
 
-import { TRUNK, TRUNK_VEINS } from '../../content/places/himmelsinseln.js';
+import { CROWN_LEAVES, TRUNK } from '../../content/places/himmelsinseln.js';
 import { terrainHeight } from '../../world/terrain.js';
 
 const TOP = 45;                 // bis hierher zählen eigene Bauten, darüber beginnt die Krone
@@ -24,7 +25,6 @@ function run(ctx) {
   /** Abstand zu den Zellen einer Figur unter pad + 1 Blöcken? */
   const touched = (pos, pad) => ctx.figures.some(({ min, max }) => pos.every((n, i) => n >= min[i] - pad && n < max[i] + pad));
   const ground = (x, z) => terrainHeight(ctx.state, x, z) ?? -Infinity;
-  const veins = new Set(TRUNK_VEINS.map(String));
   const lit = ctx.state.records.story?.finale?.done?.includes('vereint') === true;
 
   const blocks = [];
@@ -33,7 +33,10 @@ function run(ctx) {
     if (ctx.edited(...pos) || now === 'block.air') continue;
     const above = pos[1] > ground(pos[0], pos[2]);
     if (touched(pos, 0) || (above && (touched(pos, 1) || built(pos)))) blocks.push({ pos, blockId: 'block.air' });
-    else if (lit && veins.has(String(offset)) && now === 'block.crown_dim') blocks.push({ pos, blockId: 'block.crown_glow' });
+  }
+  const cleared = new Set(blocks.map(({ pos }) => String(pos)));
+  if (lit) {
+    for (const pos of CROWN_LEAVES.map(cellOf)) if (!ctx.edited(...pos) && !cleared.has(String(pos)) && ctx.getBlock(...pos) === 'block.crown_dim') blocks.push({ pos, blockId: 'block.crown_glow' });
   }
   if (!ctx.edited(...heart) && ctx.getBlock(...heart) === HEART && touched(heart, 0)) blocks.push({ pos: heart, blockId: 'block.air' });
   return blocks.length ? { blocks } : null;
