@@ -95,7 +95,8 @@ const food = (id, name, color, energy, sell) => good(`item.food.${id}`, name, co
 // Weitere Gerichte (etwa mit dem Erntegut aus 7F) werden als neue Zeilen am Ende von DISHES angehängt.
 // Spalten: Kennung (item.food.<id>, recipe.food.<id>), Name, Farbe, energy, sell, Station (null: von Hand), Zutaten,
 // Stärke [kind, Schritte] oder null, days (nur Fass). Regeln für die Werte: Zutaten nur aus Ernte, Tierprodukten oder
-// daraus Hergestelltem. energy liegt bei etwa 0,38 · Zutatenwert + 6 (Zutatenwert = Σ sell), sell bei etwa 1,4 · Zutatenwert.
+// daraus Hergestelltem. energy liegt bei etwa 0,38 · Zutatenwert + 6 (Zutatenwert = Σ sell), sell bei etwa 1,4 · Zutatenwert,
+// für jedes Gericht im Spiel zwischen 1,25 und 1,75 (Korrekturen H6, unit/preise.test.mjs).
 export const BUFF_KINDS = freeze(['speed', 'light', 'stamina']);
 /** Anzeigenamen der Stärken (HUD, Tafeln). */
 export const BUFF_NAME = freeze({ speed: 'Flinke Füße', light: 'Eigenes Licht', stamina: 'Ausdauer' });
@@ -120,23 +121,23 @@ export const DISHES = freeze([
   // Licht
   dishRow('marigold_soup', 'Ringelblumensuppe', [248, 170, 52], 30, 90, 'stove', { [crop7('marigold')]: 1, [crop7('carrot')]: 1, [crop7('potato')]: 1 }, ['light', 4200]),
   dishRow('golden_tea', 'Goldtee', [252, 204, 90], 33, 100, 'stove', { [crop7('marigold')]: 1, [HONEY7]: 1 }, ['light', 4800]),
-  dishRow('sunflower_cookies', 'Sonnenkekse', [236, 190, 96], 47, 155, 'oven', { [crop7('sunflower')]: 1, [FLOUR7]: 1, [HONEY7]: 1 }, ['light', 6000]),
+  dishRow('sunflower_cookies', 'Sonnenkekse', [236, 190, 96], 43, 155, 'oven', { [crop7('sunflower')]: 1, [FLOUR7]: 1, [HONEY7]: 1 }, ['light', 6000]),
   dishRow('lantern_soup', 'Laternensuppe', [240, 150, 60], 54, 175, 'stove', { [crop7('pumpkin')]: 1, [COW7]: 1 }, ['light', 7200]),
   // Ausdauer
   dishRow('cabbage_rolls', 'Kohlrouladen', [150, 182, 120], 33, 100, 'stove', { [crop7('cabbage')]: 1, [crop7('potato')]: 1, [EGG7]: 1 }, ['stamina', 3600]),
   dishRow('potato_gratin', 'Kartoffelgratin', [232, 200, 130], 33, 105, 'oven', { [crop7('potato')]: 2, [COW7]: 1, [EGG7]: 1 }, ['stamina', 4200]),
   dishRow('miner_stew', 'Bergmannseintopf', [130, 120, 84], 39, 125, 'stove', { [crop7('potato')]: 1, [crop7('kale')]: 1, [crop7('leek')]: 1 }, ['stamina', 4800]),
-  dishRow('cheese_bread', 'Käsebrot', [226, 200, 150], 50, 165, 'oven', { 'item.food.goat_cheese': 1, [FLOUR7]: 1 }, ['stamina', 6000]),
+  dishRow('cheese_bread', 'Käsebrot', [226, 200, 150], 45, 165, 'oven', { 'item.food.goat_cheese': 1, [FLOUR7]: 1 }, ['stamina', 6000]),
   // Ohne Stärke
   dishRow('omelette', 'Omelett', [250, 220, 110], 17, 45, 'stove', { [EGG7]: 3 }),
   dishRow('tomato_salad', 'Tomatensalat', [222, 96, 70], 23, 65, null, { [crop7('tomato')]: 1, [crop7('lettuce')]: 1 }),
   dishRow('wheat_porridge', 'Weizenbrei', [232, 218, 184], 23, 65, 'stove', { [crop7('wheat')]: 3, [GOAT7]: 1 }),
   dishRow('beet_salad', 'Rübensalat', [170, 70, 96], 24, 70, null, { [crop7('beet')]: 1, [crop7('lambs_lettuce')]: 1 }),
   dishRow('leek_soup', 'Lauchsuppe', [200, 214, 150], 24, 70, 'stove', { [crop7('leek')]: 1, [crop7('potato')]: 1 }),
-  dishRow('bread', 'Bauernbrot', [196, 150, 96], 29, 85, 'oven', { [FLOUR7]: 2 }),
+  dishRow('bread', 'Bauernbrot', [196, 150, 96], 20, 60, 'oven', { [FLOUR7]: 2 }),
   dishRow('kale_soup', 'Grünkohlsuppe', [80, 132, 86], 33, 100, 'stove', { [crop7('kale')]: 1, [crop7('leek')]: 1 }),
   dishRow('corn_soup', 'Maissuppe', [246, 214, 110], 34, 105, 'stove', { [crop7('corn')]: 1, [COW7]: 1 }),
-  dishRow('honey_cake', 'Honigkuchen', [214, 160, 80], 38, 120, 'oven', { [FLOUR7]: 1, [HONEY7]: 1, [EGG7]: 1 }),
+  dishRow('honey_cake', 'Honigkuchen', [214, 160, 80], 34, 120, 'oven', { [FLOUR7]: 1, [HONEY7]: 1, [EGG7]: 1 }),
   dishRow('mountain_cheese', 'Bergkäse', [240, 210, 140], 40, 130, 'barrel', { [COW7]: 3 }, null, 5),
   dishRow('fruit_salad', 'Erdbeeren mit Honig', [236, 96, 110], 43, 140, null, { [crop7('strawberry')]: 2, [HONEY7]: 1 }),
   dishRow('veggie_stew', 'Gemüseeintopf', [190, 120, 70], 45, 145, 'stove', { [crop7('carrot')]: 1, [crop7('potato')]: 1, [crop7('cabbage')]: 1, [crop7('beet')]: 1 }),
@@ -150,23 +151,23 @@ export const GOODS = freeze([
   good('item.ingot.copper', 'Kupferbarren', [206, 128, 82], 'material', { sell: 30 }),
   good('item.ingot.iron', 'Eisenbarren', [176, 180, 188], 'material', { sell: 40 }),
   good('item.cloth', 'Stoff', [236, 226, 206], 'material', { sell: 170 }),
-  good('item.flour', 'Mehl', [244, 238, 222], 'material', { sell: 30 }),
+  good('item.flour', 'Mehl', [244, 238, 222], 'material', { sell: 18 }),
   // Gerichte: energy 15 bis 60, teurere Zutaten geben mehr
   food('carrot_soup', 'Möhrensuppe', [232, 132, 52], 20, 60),
   food('spring_salad', 'Frühlingssalat', [142, 200, 96], 18, 55),
-  food('potato_pancake', 'Kartoffelpuffer', [214, 170, 92], 22, 85),
-  food('strawberry_cake', 'Erdbeerkuchen', [232, 120, 140], 38, 110),
+  food('potato_pancake', 'Kartoffelpuffer', [214, 170, 92], 22, 70),
+  food('strawberry_cake', 'Erdbeerkuchen', [232, 120, 140], 36, 110),
   food('herb_tea', 'Kräutertee', [168, 196, 120], 15, 50),
   food('tomato_soup', 'Tomatensuppe', [214, 72, 56], 26, 80),
-  food('corn_bread', 'Maisbrot', [238, 196, 84], 36, 105),
-  food('sunflower_bread', 'Sonnenblumenbrot', [176, 132, 76], 44, 135),
-  food('pumpkin_bread', 'Kürbisbrot', [226, 144, 60], 46, 150),
+  food('corn_bread', 'Maisbrot', [238, 196, 84], 43, 135),
+  food('sunflower_bread', 'Sonnenblumenbrot', [176, 132, 76], 33, 120),
+  food('pumpkin_bread', 'Kürbisbrot', [226, 144, 60], 52, 165),
   food('beet_stew', 'Rübeneintopf', [158, 60, 84], 34, 115),
-  food('leek_pie', 'Lauchkuchen', [196, 206, 132], 60, 190),
-  food('sauerkraut', 'Sauerkraut', [218, 214, 164], 36, 110),
+  food('leek_pie', 'Lauchkuchen', [196, 206, 132], 52, 190),
+  food('sauerkraut', 'Sauerkraut', [218, 214, 164], 39, 115),
   food('kale_potatoes', 'Grünkohl mit Kartoffeln', [84, 128, 70], 28, 75),
   food('lambs_lettuce_egg', 'Feldsalat mit Ei', [120, 172, 82], 20, 60),
-  food('honey_milk', 'Honigmilch', [246, 226, 168], 32, 95),
+  food('honey_milk', 'Honigmilch', [246, 226, 168], 35, 100),
   food('goat_cheese', 'Ziegenkäse', [246, 240, 220], 26, 85),
   ...COMBAT_ITEMS,   // 7K · Waffen (Art 'tool') und Glimmerfunke ('material'), Werte in content/creatures.js
   // 7F · Dünger (Wirkung: sim/farm.js · farm.fertilize), bei Rosweth und von Hand
@@ -348,7 +349,7 @@ export const SHOPS = freeze({
     offer('item.tool.pick.iron', 340, 6), offer('item.tool.axe.iron', 300, 6), offer(GLIMMER, 300, 8),
   ], offers([COPPER, IRON, GLIMMER])),
   lotte: shop('Lottes Backstube', 'Das Maisbrot ist noch warm. Den Rand teile ich am liebsten.', [
-    offer(F('corn_bread'), 120), offer(F('strawberry_cake'), 130), offer(F('leek_pie'), 215, 4),
+    offer(F('corn_bread'), 160), offer(F('strawberry_cake'), 130), offer(F('leek_pie'), 215, 4),
   ], offers([C('wheat'), C('strawberry'), FLOUR, EGG])),
   ole: shop('Oles Anleger', 'Die Tränken sind gefüllt. Habt ihr auf dem Hof schon einen Stall gebaut?', [
     offer(animal('chicken')), offer(animal('goat')), offer(animal('cow')), offer(animal('sheep')), offer(FEED),

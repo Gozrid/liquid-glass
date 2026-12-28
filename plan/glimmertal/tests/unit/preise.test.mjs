@@ -48,3 +48,16 @@ test('Die Suche findet die alten Ketten: Waffen aus Planken und ein zu billiges 
   assert.ok(chains(0, old).some((line) => line.startsWith('item.weapon.staff')));
   assert.ok(chains(0, { ...listed, 'item.food.corn_bread': 161 }).some((line) => line.includes('(lotte)')));
 });
+
+test('H6 · jedes Gericht bringt das 1,25- bis 1,75-Fache seiner Zutaten, kein Gericht sticht alle aus', () => {
+  const dishes = RECIPES.filter((r) => Object.keys(r.out)[0].startsWith('item.food.'));
+  for (const r of dishes) {
+    const value = Object.entries(r.in).reduce((sum, [id, n]) => sum + n * itemDef(id).sell, 0);
+    const factor = itemDef(Object.keys(r.out)[0]).sell / value;
+    assert.ok(factor >= 1.25 && factor <= 1.75, `${r.name}: ${factor.toFixed(2)}`);
+  }
+  assert.equal(new Set(dishes.map((r) => Object.keys(r.out)[0])).size, dishes.length);
+  // Weizen als Brot gerechnet: vier Weizen (zwei Mehl) je Laib, so viel wie eine Reihe anderer Gerichte je Zutat
+  assert.equal(itemDef('item.flour').sell, 18);
+  assert.equal(itemDef('item.food.bread').sell, 60);
+});
