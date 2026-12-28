@@ -24,6 +24,8 @@
 //       Wasser, die Taste löst weiter die Aktion aus, und die Regel antwortet.
 //       Mit einem Tier in der Hand (H15) bleibt der Boden heil: Statt Hacken, Säen, Gießen oder nichts kommt der Hinweis auf den
 //       Trog. stalls = freie Plätze an allen Trögen (freeStalls), 0: alle sind voll.
+//       Ein Tier, das heute nichts fand und dessen Laune auf 0 steht, nennt der Hinweis hungrig, mit homeless (an seinem Platz steht kein
+//       Trog mehr) steht dort „Kuh sucht einen Trog“ (H7). Streicheln geht in beiden Fällen.
 //       verb und what sind die Worte für den Hinweis am Fadenkreuz („Gießen“, „Säen · Möhrensaat“).
 //       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
 //   handUse({ …, pet, tick }) → Use oder null                 useOf samt Glimmerwesen, Dünger und Glimmerpflanzen (sim/farm.js · farmUseOf)
@@ -35,6 +37,8 @@
 //   clearOf(target, records) → { kind: 'farm.clear', payload, verb } oder null     „Abbauen“ auf leerem Ackerboden
 //   canLevel(inventory, records, actorId) → { water, power } der besten Kanne oder null (Balken in der Leiste)
 //   hintOf(use) → String                                     Text für hud.setHint
+//   packedText({ before, after, pos, animals }) → String    Meldung nach dem Abbauen (H7): was außer dem Block selbst in die Tasche kam
+//       (before und after = eigene Gegenstände vor und nach der Revision), dazu der Satz zu den Tieren am abgebauten Trog. Sonst ''
 //   propsOf({ records, today, weather }) → [prop…]                    Felder, Pflanzen und laufende Aufträge für renderer.draw (11.9)
 //   troughProps({ records, troughs }) → [{ kind: 'feed', pos, level: 1…3 }…]     Stroh in den Trögen (H18)
 //   animalProps({ records, tick }) → [prop…]                 Tiere an ihrem Ort zur Uhr tick (ändert sich je Bild)
@@ -126,13 +130,15 @@ function feedUse(pos, records, inventory) {
   return { kind: 'animal.feed', payload: { pos }, verb: 'Füttern', what: level + lasts };
 }
 
-function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun', minute = null, ahead = '', tip = false }) {
+function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun', minute = null, ahead = '', tip = false, homeless = false }) {
   // 1 · Tier im Blick
   if (animal) {
     const def = ANIMAL_BY_ID.get(animal.kind);
     if (animal.ready) return { kind: 'animal.collect', payload: { id: animal.id }, verb: 'Einsammeln', what: nameOf(def?.product) };
     if (today !== null && animal.petted === today) return { none: true };
-    return { kind: 'animal.pet', payload: { id: animal.id }, verb: 'Streicheln', what: def?.name || '' };
+    const pet = { kind: 'animal.pet', payload: { id: animal.id }, verb: 'Streicheln', what: def?.name || '' };
+    if (!def || today === null || animal.fed === today || animal.mood !== 0) return pet;
+    return homeless ? { ...pet, hint: `${def.name} sucht einen Trog` } : { ...pet, what: `${def.name}, hungrig` };
   }
   // 2 · Wasser im Blickstrahl, solange die Kanne noch etwas fasst
   if (waterCell && canTakesWater(inventory, records, actorId)) return { kind: 'can.fill', payload: { pos: [...waterCell] }, verb: 'Kanne füllen' };
@@ -241,6 +247,14 @@ function usePlain(view) {
 }
 
 export const hintOf = (use) => (use?.hint ? use.hint : use && use.verb ? (use.what ? `${use.verb} · ${use.what}` : use.verb) : '');
+
+export function packedText({ before = {}, after = {}, pos, animals = {} }) {
+  const gained = (id) => (after[id] ?? 0) - (before[id] ?? 0);
+  const items = Object.keys(after).filter((id) => itemDef(id) && gained(id) > 0).sort().map((id) => `${gained(id)} ${nameOf(id)}`);
+  const left = gained('block.trough') > 0 && Object.values(animals).some((a) => Array.isArray(a?.home) && key(a.home) === key(pos));
+  const sentences = [items.length ? `Eingepackt: ${items.join(' · ')}` : '', left ? 'Die Tiere suchen sich morgen früh den nächsten Trog.' : ''].filter(Boolean);
+  return sentences.join('. ');
+}
 
 export function propsOf({ records = {}, today = 0, weather = 'sun' } = {}) {
   const props = [];

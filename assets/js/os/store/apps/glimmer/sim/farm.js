@@ -75,6 +75,7 @@
 //   heute = calendar.main.day. Fehlt farmday.main: nur farmday = heute (ohne calendar: dayOf). Sonst bei farmday < heute genau
 //   ein Tag d = farmday + 1 in einer Revision, Vortag d − 1. Reihenfolge der Datensätze: field, animal, trough, hive (je nach
 //   Kennung), dann farmday. Räumt Felder, Tröge und Stöcke ohne passenden Block ab. Bienenstöcke findet es in world.edits().
+//   Tiere ohne Trog an home ziehen vor dem Fressen zum nächsten Trog mit freiem Platz um (nextTrough, Korrekturen H7).
 //   Ändert keine Blöcke und nie die Uhr.
 
 import { AIR, isCell, checkTarget, hasFields } from './actions.js';
@@ -618,6 +619,21 @@ export function lightSeedNear(world, [x, y, z]) {
   return false;
 }
 
+/** H7: der nächste Trog für ein Tier ohne Trog: höchstens MOVE_FAR waagrecht und MOVE_HIGH senkrecht entfernt, mit freiem Platz.
+ *  taken = Zellschlüssel → Tiere. Bei gleichem Abstand gilt der kleinere Schlüssel (Reihenfolge von troughs), sonst null. */
+const MOVE_FAR = 16, MOVE_HIGH = 4;
+function nextTrough(home, troughs, taken) {
+  let best = null, bestD = Infinity;
+  for (const pos of troughs) {
+    const [dx, dy, dz] = pos.map((v, i) => v - home[i]);
+    const flat = dx * dx + dz * dz, d = flat + dy * dy;
+    if (flat > MOVE_FAR * MOVE_FAR || Math.abs(dy) > MOVE_HIGH || d >= bestD || (taken[cellKey(pos)] ?? 0) >= TROUGH_ANIMALS) continue;
+    best = pos;
+    bestD = d;
+  }
+  return best;
+}
+
 /** Morgen von Tag d: Felder, Tiere, Tröge, Bienen. → Datensätze ohne farmday */
 function settleDay(ctx, d) {
   const out = [];
@@ -668,10 +684,19 @@ function settleDay(ctx, d) {
     if (!Array.isArray(t?.pos) || ctx.world.getBlock(...t.pos) !== TROUGH) { out.push(rec('trough', key, null)); continue; }
     feed[key] = t.feed ?? 0;
   }
+  const standing = Object.keys(animals).length ? troughsOf({ world: ctx.world, sites: ctx.config?.troughs, records }) : [];
+  const taken = {};                // Tiere je stehendem Trog, Umzüge dieses Morgens eingerechnet
+  for (const pos of standing) taken[cellKey(pos)] = 0;
+  const housed = (a) => Array.isArray(a?.home) && Object.hasOwn(taken, cellKey(a.home));
+  for (const a of Object.values(animals)) if (housed(a)) taken[cellKey(a.home)]++;
   for (const id of sortedKeys(animals)) {
-    const a = animals[id];
+    let a = animals[id];
     const def = animalById(a?.kind);
     if (!def || !Array.isArray(a.home)) continue;
+    if (!housed(a)) {              // H7: Ohne Trog zieht das Tier um und frisst dort gleich mit
+      const home = nextTrough(a.home, standing, taken);
+      if (home) { a = { ...a, home: [...home] }; taken[cellKey(home)]++; }
+    }
     const key = cellKey(a.home);
     let next;
     if (Object.hasOwn(feed, key) && feed[key] >= def.eats) {
@@ -681,7 +706,7 @@ function settleDay(ctx, d) {
     } else {
       next = { ...a, mood: Math.max(0, (a.mood ?? MOOD_START) - 1) };
     }
-    if (!same(next, a)) out.push(rec('animal', id, next));
+    if (!same(next, animals[id])) out.push(rec('animal', id, next));
   }
   for (const key of Object.keys(feed).sort()) {
     if (feed[key] !== (troughs[key].feed ?? 0)) out.push(rec('trough', key, { ...troughs[key], feed: feed[key] }));

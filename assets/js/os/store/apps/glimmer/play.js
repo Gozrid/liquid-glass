@@ -63,7 +63,7 @@ import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, handUse, goalFirst, clearOf, hintOf, canLevel, propsOf, troughProps, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { animalAt, waterAt, handUse, goalFirst, clearOf, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -218,7 +218,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const stalls = troughSites(places);                       // Tröge der Ortsvorlagen (H15)
   const hasStory = !!(placement || checkpoint.records.story?.prolog);
   const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places, records: () => rec }) : null;
-  const config = { ...WORLD.config, village, hives: hiveSites(places), creatures: creatureConfig({ places, anchors }) };
+  const config = { ...WORLD.config, village, hives: hiveSites(places), troughs: stalls, creatures: creatureConfig({ places, anchors }) };
   // Wasser ist abgeleitet: Jedes Gerät rechnet es aus den Quellen der Welt und hält es mit jeder Blockänderung aktuell.
   // Quellen: Bach, Becken und Gebietsgewässer der Orte, dazu die erzeugten Seen der Wildnis (Generator 2), soweit dort noch Wasser steht
   const water = createWater({ world, blocks, sources: [
@@ -811,7 +811,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const idle = !rec.scene.main;
     const fed = kind === 'animal.feed' && delta.cause?.actorId === actorId ? delta.records?.find((r) => r.collection === 'trough') : null;
     const had = fed ? rec.trough[fed.id]?.feed ?? 0 : 0;
+    // H7: Was beim Abbauen aus Trog, Stock oder Fass mitkommt
+    const mine = kind === 'block.remove' && delta.cause?.actorId === actorId ? delta.records?.find((r) => r.collection === 'inventory' && r.id === actorId) : null;
+    const packed = mine ? packedText({ before: inventory().items, after: mine.value.items, pos: delta.blocks[0].pos, animals: rec.animal }) : '';
     absorb(delta);
+    if (packed) hud.setStatus(packed);
     if (fed) hud.setStatus(`${fed.value.feed - had} Futter eingefüllt, ${inventory().items?.[FEED] || 'keins'} übrig.`);
     // Beginnt eine Szene gleich nach einem Ortswechsel (Ballonfahrt), kennt kein Schritt mehr den neuen Platz: alle Figuren aus dem Stand
     if (rec.scene.main) placeActors(idle ? actorsOf(sim.readState()) : delta);
@@ -929,6 +933,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const hand = {
       target, pet: sight.pet ?? null, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(), tick: lastTick,
       inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day), minute: time.minute, ahead: aheadToday(), tip: !teacher.knows('tisch'),
+      homeless: !!sight.animal && Array.isArray(sight.animal.home) && world.getBlock(...sight.animal.home) !== 'block.trough',
       stalls: animalOfItem(heldOwn()) ? freeStalls(rec, allTroughs()) : null,
     };
     if (goalFirst({ goal: sight.goal, ...hand })) return sight.goal;

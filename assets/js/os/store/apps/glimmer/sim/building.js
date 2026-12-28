@@ -26,6 +26,10 @@
 //                                    Inventar, mit Stärke 'stamina' die Hälfte. Der Energiedatensatz gehört in dieselbe Revision.
 //                                    Selbst gesetzte Blöcke (world.edits(), auch über Gaben oder Blaupausen), Baustoffe und Möbel
 //                                    bleiben frei. Ohne Kraft ändert sich nichts.
+//                                    Korrekturen H7: Trog, Bienenstock und Hofgerät geben in derselben Revision her, was in ihnen
+//                                    liegt (contentsOf), und ihr Datensatz entfällt.
+//   contentsOf(ctx, pos, blockId) → { items: [[itemId, n]…], records }   Futter des Trogs, ein Honig aus dem vollen Stock, vom
+//                                    Auftrag am Hofgerät das fertige Gericht oder vorher seine Zutaten. records löscht den Datensatz
 //   digEnergy({ world, state }, actorId, pos) → Kraft, die block.remove dort kosten würde (7G, auch für Hinweise)
 //     ghost.set { pos, blockId }     fester Block, Zelle in Grenzen, Reichweite und leer, kein Material nötig
 //     ghost.remove { pos }           jede Figur darf jeden Vorschlag entfernen
@@ -67,6 +71,9 @@
 //     blueprint.remove { id }             invalid · locked · nothing_there → blueprint[id] entfällt; jede Figur darf
 
 import { eyeOf, bodyOverlapsCell } from './movement.js';
+import { dayOf } from './clock.js';                                   // H7: Ist der Auftrag am Hofgerät fertig?
+import { FEED, HONEY } from '../content/farm.js';
+import { recipeOf, stationOf } from '../content/recipes.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
 import { spend } from './clock.js';                                   // 7G: Kraft fürs Abbauen
 import { buffOf, digCost } from '../content/recipes.js';              // 7G: Tabelle und Stärke, reine Daten
@@ -426,6 +433,23 @@ export function digEnergy({ world, state }, actorId, pos) {
   return cost > 0 && !placedCell(world, pos) ? cost : 0;
 }
 
+const NOTHING = Object.freeze({ items: Object.freeze([]), records: Object.freeze([]) });
+/** H7: Was in einem Trog, Bienenstock oder Hofgerät liegt und beim Abbauen mitkommt. Alte Datensätze unter anderen Blöcken bleiben unberührt. */
+export function contentsOf(ctx, pos, blockId) {
+  const collection = blockId === 'block.trough' ? 'trough' : blockId === 'block.hive' ? 'hive' : stationOf(blockId) ? 'station' : null;
+  const id = ghostKey(pos), value = collection && ctx.state.records[collection]?.[id];
+  if (!value) return NOTHING;
+  let items = [];
+  if (collection === 'trough') items = value.feed > 0 ? [[FEED, value.feed]] : [];
+  else if (collection === 'hive') items = value.ready ? [[HONEY, 1]] : [];
+  else {
+    const recipe = recipeOf(value.recipeId);
+    if (!recipe) return NOTHING;
+    items = Object.entries(dayOf(ctx.state) >= value.ready ? recipe.out : recipe.in).sort(([a], [b]) => (a < b ? -1 : 1));
+  }
+  return { items, records: [{ collection, id, value: null }] };
+}
+
 export const buildingRules = Object.freeze({
   /** Setzen: Ziel leer und frei von Figuren, ein Stück des Blocks wird verbraucht, ein Vorschlag dort verschwindet. */
   'block.set'(ctx, { actorId, payload }) {
@@ -452,6 +476,9 @@ export const buildingRules = Object.freeze({
       if (!energy) return { reject: 'no_energy' };
       records.push(energy);
     }
+    const inside = contentsOf(ctx, pos, id);
+    if (inside.items.length) records[0] = inventoryRecord(actorId, inside.items.reduce((inv, [itemId, n]) => toBar(give(inv, itemId, n), itemId), records[0].value));
+    records.push(...inside.records);
     return { blocks: [{ pos: [...pos], blockId: AIR }], records };
   },
   'ghost.set'(ctx, { actorId, payload }) {
