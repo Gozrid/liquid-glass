@@ -685,14 +685,14 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Text wechselt auf beiden Geräten nach dem Umschalten. Im Reiter „Dorf“ ist bei 390 Pixeln Breite jeder Erklärsatz lesbar.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="b26"></a>**B26 · Eine neue Freundschaftsstufe sagt, von wem sie kommt und was sie bringt**
+- [x] <a id="b26"></a>**B26 · Eine neue Freundschaftsstufe sagt, von wem sie kommt und was sie bringt** · 28.12.2026 · 5cb938a5
   - **Behebt:** [SP2-27](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-27--neu-im-dorf-brot-am-morgen-und-niemand-sagt-was-das-heißt) (niedrig)
   - **Lösung:** Die Meldung nimmt den Satz, den es für jede Stufe schon gibt. `mapAbsorb` zeigt statt „Neu im Dorf: Brot am Morgen“ den Namen und `u.text`, zum Beispiel: „Lotte: Wenn ich zu viel gebacken habe, stelle ich euch ein Maisbrot in die Kiste.“ Sie bleibt 8 statt 4 Sekunden stehen. Kommen mehrere auf einmal, erscheinen sie nacheinander. Ist gerade das Gespräch offen, wartet die Meldung, bis es zu ist. Dauerhaft steht derselbe Satz im Tagebuch unter „Dorf“, das löst B19.
   - **Dateien:** `play.js:888`, `ui/hud.js` (`setStatus` mit Dauer)
   - **Fertig, wenn:** Eine reine Prüfung für alle 24 Stufen Person und Satz findet. Zwei Stufen auf einmal erscheinen beide, auf beiden Geräten.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="b24"></a>**B24 · Eine Gabe in der Hand verdeckt keine Hinweise mehr und lässt sich sofort ablegen**
+- [x] <a id="b24"></a>**B24 · Eine Gabe in der Hand verdeckt keine Hinweise mehr und lässt sich sofort ablegen** · 28.12.2026 · f39381a7
   - **Behebt:** [SP2-11](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-11--eine-eingeschaltete-gabe-verschluckt-alle-anderen-hinweise-auch-am-nächsten-tag) (mittel)
   - **Lösung:**
     - **Leiste für alle Gaben.** Formstab, Wasserform, Steinruf und Lichtsaat bekommen dieselbe Zeile wie „Freies Formen“ (`hud.setFreeform`, künftig `setGift`): Name, beide Tasten, Knopf „Ablegen“. Beispiel: „Steinruf · {Rechtsklick} hebt · {Linksklick} senkt · Ablegen“. Am Tablet stehen die Flächen „Setzen“ und „Abbauen“ (B17).
@@ -702,7 +702,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Mit Steinruf in der Hand steht am Trog „Füttern“, am Bewohner „Ansprechen“. Taste 3 legt ihn ab, am nächsten Morgen ist die Hand frei. Jede Gabe zeigt beide Tasten, auf Computer und Tablet passend.
   - **Umfang:** klein · **Braucht:** B17, B1 (Sätze der Gaben)
 
-- [ ] <a id="b25"></a>**B25 · Was die eine anstößt, erfährt die andere**
+- [x] <a id="b25"></a>**B25 · Was die eine anstößt, erfährt die andere** · 28.12.2026 · 519c7cba
   - **Behebt:** [SP2-14](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-14--was-die-eine-anstößt-erfährt-die-andere-nicht) (mittel)
   - **Lösung:** Eine einzige kleine Meldung für alles, was auf die andere wartet. `hud.setInvite({ text, control })` steht unter der Schrittzeile, mit Taste oder Fläche, dem Zustimmungsklang und 12 Sekunden Dauer. Sie verschwindet früher, sobald der Anlass vorbei ist. Es gibt immer nur eine, die neuere ersetzt die ältere.
 
@@ -723,7 +723,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** B4, B17, G1. Die Zeile zum Fest wird mit G21 genauer, die zum Ballon kommt mit W7 dazu.
   - **Verträglichkeit:** Alles steht schon in den Datensätzen, die beide Geräte bekommen. Kein neues Protokoll.
 
-- [ ] <a id="b27"></a>**B27 · Drei Kleinigkeiten: leere Plätze, Formstab, Probestollen**
+- [x] <a id="b27"></a>**B27 · Drei Kleinigkeiten: leere Plätze, Formstab, Probestollen** · 28.12.2026 · 124d057d
   - **Behebt:** [SP2-28](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-28--kleinigkeiten) (niedrig)
   - **Lösung:** Vom Sammelbefund ist manches schon anderswo gelöst: „null“ in B11, „Erste Station bedienen“ in G1, Q am Stuhl in B9, die Abmeldung in N8. Übrig bleiben:
     - **Leere Leistenplätze.** Ein aufgebrauchter Gegenstand bleibt blass auf seinem Platz, aber ohne „0“, damit Nachschub dorthin zurückkehrt. Ist die Leiste voll, belegt `toBar` künftig den ersten Platz, dessen Gegenstand aufgebraucht ist. Heute kommt Neues dann gar nicht auf die Leiste.
