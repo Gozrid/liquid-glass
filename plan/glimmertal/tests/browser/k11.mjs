@@ -262,7 +262,7 @@ await part('g7', lastWorld, { hints: true }, async (A, B) => {
   await say(A, 'jorin');
   const cards = [await settle(() => cardOf(A), Boolean), await settle(() => cardOf(B), Boolean)];
   t.check('G7 · das Kapitelende öffnet auf jedem Gerät eine Karte: geschafft, Gabe mit Bedienung, Andenken, Wegweiser',
-    cards.every((c) => c?.id === 'altwald' && /· geschafft/.test(c.text) && /Ihr habt den Formstab\./.test(c.text) && /Neu im Kleiderschrank: /.test(c.text) && /Spiegelsee/.test(c.text)), J(cards));
+    cards.every((c) => c?.id === 'altwald' && /· geschafft/.test(c.text) && /Ihr habt den Formstab\./.test(c.text) && /Neu im Kleiderschrank: /.test(c.text) && /Weiter geht es bei Ole in Lindhain\./.test(c.text)), J(cards));
   await sleep(9000);
   t.check('G7 · nach neun Sekunden steht sie noch', !!(await cardOf(A)) && !!(await cardOf(B)));
   t.check('G7 · solange sie steht, liegt kein Hinweis darüber', await q(A, '[data-glim-teach]', (e) => !e || e.hidden || !e.getClientRects().length));

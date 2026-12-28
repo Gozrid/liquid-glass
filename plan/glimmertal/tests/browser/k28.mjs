@@ -36,7 +36,7 @@ const morning = async (p, day, name = null) => {
   const card = p.page.locator(`${WIN} ${SUMMARY}[data-day="${day}"]`);
   await card.waitFor({ timeout: 20000 });
   const lines = await card.locator('[data-part="notes"] p').allTextContents();
-  if (name) await shot(p, name);
+  if (name) { await sleep(600); await shot(p, name); }
   await card.locator('[data-act="close"]').click();
   await card.waitFor({ state: 'detached' });
   return lines;
@@ -44,7 +44,10 @@ const morning = async (p, day, name = null) => {
 const talkButton = async (p) => { const b = node(p, `${village} [data-key="village.talk:"]`); return { text: (await b.textContent()).trim(), off: await b.isDisabled() }; };
 const closeVillage = async (p) => { await node(p, `${village} [data-act="close"]`).click(); await node(p, village).waitFor({ state: 'hidden' }); };
 const spoken = (p, id) => node(p, `${village} [data-talk="${id}"]`).innerText();
-const phone = async (p, size, fn) => { const was = p.page.viewportSize(); await p.page.setViewportSize(size); await sleep(500); await fn(); await p.page.setViewportSize(was); await sleep(400); };
+const phone = async (p, size, fn) => { const was = p.page.viewportSize(); await p.page.setViewportSize(size); await sleep(500);
+  const turn = node(p, '.glim-turn [data-act="sideways"]');      // „Bitte hochkant“ (B15): trotzdem weiter
+  if (await turn.isVisible()) await turn.click();
+  await fn(); await p.page.setViewportSize(was); await sleep(400); };
 
 /** Merkt sich den Text jeder Karte zum Kapitelende. Ohne Hinweise schließt lib.mjs sie sofort wieder. */
 const collectCards = (p) => p.page.evaluate((w) => {
