@@ -796,7 +796,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `geschenk.mjs` aus dem Hof-Review für vier Jahre „davon nicht säbar 0“ zeigt, vor und nach dem Finale, und kein Setzling mehr dabei ist.
   - **Umfang:** klein · **Braucht:** H3 (Funktion `ripensFrom`)
 
-- [ ] <a id="h19"></a>**H19 · Jahreszeit und Müdigkeit kündigen sich an**
+- [x] <a id="h19"></a>**H19 · Jahreszeit und Müdigkeit kündigen sich an** · 28.12.2026 · 904ed220
   - **Behebt:** [SP2-15](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-15--kein-wort-vor-dem-wechsel-der-jahreszeit-und-vor-zwei-uhr-nachts) (mittel)
   - **Lösung:** `showSummary` bekommt eine Liste `notes` mit höchstens drei Sätzen unter der Abrechnung. G11, G22, H16, H18 und W8 nutzen sie mit. Reihenfolge: Fest, Jahreszeit, Dorf, Hof, Fund.
     - **Tag 12:** „In drei Tagen beginnt der Sommer.“
@@ -808,7 +808,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Reine Prüfung über ein ganzes Jahr: Die Sätze kommen genau an den Tagen 12, 13 und 14 jeder Jahreszeit, und die angekündigte Zahl stimmt mit den am Morgen verdorrten Pflanzen überein. Die Nachtmeldungen kommen je Nacht einmal, auch nach dem Neuladen.
   - **Umfang:** klein · **Braucht:** nichts
 
-- [ ] <a id="h16"></a>**H16 · Wer Glimmerbeeren anbaut, erfährt von den Glimmerwesen**
+- [x] <a id="h16"></a>**H16 · Wer Glimmerbeeren anbaut, erfährt von den Glimmerwesen** · 28.12.2026 · 3319c9d7, dab9a0c2
   - **Behebt:** [SP2-07](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-07--von-den-glimmerwesen-erfährt-man-nur-im-startmenü) (hoch)
   - **Lösung:** Vier Hinweise auf dem Weg dorthin, jeder an der Stelle, an der man ihn braucht.
     - **Beim Kauf** sagt Fabius unter der Glimmerbeersaat: „Lasst eine stehen und kommt nachts wieder. Aber leise.“ Der Text gehört zu `itemInfo` (H3) und steht auch im Inventar.
@@ -820,7 +820,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Reine Prüfung für `farmUseOf` am Tag und in der Nacht, mit und ohne Beere, mit und ohne eigenes Wesen. Ein Lauf mit zwei Profilen bekommt beide Füchse, ohne das Startmenü zu lesen.
   - **Umfang:** klein · **Braucht:** H3. Die Zeile auf der Morgenkarte nutzt `notes` aus H19, beides zusammen bauen.
 
-- [ ] <a id="h17"></a>**H17 · Ist alles getan, könnt ihr euch ab Mittag bis zum nächsten Morgen hinlegen**
+- [x] <a id="h17"></a>**H17 · Ist alles getan, könnt ihr euch ab Mittag bis zum nächsten Morgen hinlegen** · 28.12.2026 · 630e76a4, d183eac5
   - **Behebt:** [SP2-08](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-08--ab-acht-uhr-morgens-gibt-es-nichts-mehr-zu-tun-ins-bett-geht-es-erst-um-18-uhr) (mittel)
   - **Lösung:** `BED_FROM` sinkt von 1080 auf **720**, also 12 Uhr. Wie bisher endet der Tag erst, wenn beide liegen. Niemand wird also gegen den eigenen Willen in den nächsten Tag geschickt.
     - **Texte.** Vor 18 Uhr heißt der Hinweis am Bett „Bis morgen ausruhen“, danach „Schlafen“. Wer allein liegt, liest „Es geht weiter, sobald {Name} auch liegt. Bewegen steht wieder auf.“ Die andere bekommt die Meldung aus B25. `too_early` heißt „Ausruhen geht ab 12 Uhr.“
@@ -836,7 +836,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     2. Bett bleibt ab 18 Uhr, dafür neue Beschäftigung wie Angeln und Pilze. Schöner, aber ein eigenes größeres Vorhaben mit neuen Gegenständen, Regeln und Bildern.
     3. Erst 1, später Angeln als eigener Plan.
 
-- [ ] <a id="h18"></a>**H18 · Am Trog sieht man, wie viel Futter noch da ist**
+- [x] <a id="h18"></a>**H18 · Am Trog sieht man, wie viel Futter noch da ist** · 28.12.2026 · e7a0a9fc, d696c182
   - **Behebt:** [SP2-09](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-09--ein-leerer-trog-sieht-randvoll-aus) (mittel)
   - **Lösung:**
     - **Bild.** Der Trogblock zeigt innen nur noch Holz (`render/atlas.js:705`, `:922`). Das Stroh liegt als flacher Körper darin, gezeichnet über `props` nach `records.trough`: bei 0 nichts, bis 7 eine dünne Lage, bis 14 halb, darüber voll. Kein neuer Block, der Spielstand bleibt gleich.
@@ -848,7 +848,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** H19 (`notes`). H7 ergänzt später den Hinweis am hungrigen Tier.
   - **Verträglichkeit:** Kein neues Protokoll. Die Menge bestimmt die Gastgeberin, der Gast sieht das Ergebnis.
 
-- [ ] <a id="h20"></a>**H20 · Mit Saat, Kanne oder Hacke in der Hand geht das Beet vor**
+- [x] <a id="h20"></a>**H20 · Mit Saat, Kanne oder Hacke in der Hand geht das Beet vor** · 28.12.2026 · 4429b8da
   - **Behebt:** [SP2-22](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-22--der-fuchs-schiebt-sich-zwischen-hand-und-beet) (niedrig)
   - **Lösung:** `useNow()` fragt bisher erst das Glimmerwesen, dann den Hof. Neu: Liegt Saat, Kanne, Hacke, Dünger oder Futter in der Hand und liefert `useOf` ohne Tier und Wesen für das Ziel eine Aktion aus `farm.*` oder `animal.feed`, gilt sie. Sonst bleibt die Reihenfolge. Dieselbe Regel gilt für Hoftiere, die vor dem Beet stehen. Ein Wesen mit Mitbringsel und ein Tier mit fertigem Produkt gehen immer vor. Zum Streicheln genügt eine leere Hand oder ein Blick ohne Beet dahinter.
   - **Dateien:** `play.js:707-728`, `hof.js:80-90`
@@ -862,7 +862,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Der Balken sinkt mit jedem Gießen und springt am Bach auf voll, auf beiden Geräten. Vorgelesen heißt der Platz „Glimmerkanne, 35 von 80“.
   - **Umfang:** klein · **Braucht:** H3
 
-- [ ] <a id="h22"></a>**H22 · Wer am selben Tisch isst, merkt, dass es zusammen besser schmeckt**
+- [x] <a id="h22"></a>**H22 · Wer am selben Tisch isst, merkt, dass es zusammen besser schmeckt** · 28.12.2026 · abd0d6fe
   - **Behebt:** [SPASS-01](berichte/review/2026-12-22/spass/BERICHT.md#spass-01--gemeinsam-essen-wird-belohnt-aber-niemand-erfährt-es) (mittel)
   - **Lösung:** Die Belohnung gibt es schon, sichtbar wird sie erst jetzt.
     - **Einladen.** Isst eine am Tisch, liest die andere für die 30 Sekunden aus `SHARED_WINDOW` „{Name} isst gerade. Iss mit!“ (B25), wenn sie höchstens 12 Blöcke entfernt ist. Hat sie kein Gericht dabei, entfällt die Meldung.
