@@ -635,7 +635,7 @@ try {
   for (const p of [a, b]) {
     assert.ok(await wait(p, (d) => d.records().story?.folgejahr?.done?.includes('fest.spring')), 'fest.spring vermerkt');
     const r = await records(p);
-    assert.deepEqual(r.villageFestival.blossom, { year: 1, day: 12 });
+    assert.deepEqual(r.villageFestival.blossom, { year: 1, day: 12, first: 1 });
   }
   const gain = (after, before) => Object.fromEntries(Object.keys(after).filter((k) => after[k] !== (before[k] ?? 0)).map((k) => [k, after[k] - (before[k] ?? 0)]));
   const gifts = [];
