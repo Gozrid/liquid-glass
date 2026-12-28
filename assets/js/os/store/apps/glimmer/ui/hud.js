@@ -1213,6 +1213,10 @@ style('glimmer-hud-freeform', `
 .glim .glim-hud-form-btns button[aria-pressed="true"] { box-shadow: var(--lit); }
 .glim-hud-form-btns svg { width: 18px; height: 18px; }
 .glim-hud-form-btns small { font-size: inherit; }
+/* Reichte der Schritt bis auf eine Touch-Fläche, kürzt fitStep: 1 ohne Kopfzeile, dazu weniger Zeilen Text (data-lines), 2 ohne Richtung, 3 ohne Schritt */
+.glim-hud-step-live.is-tight header, .glim-hud-step[data-lines="0"] .glim-hud-step-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.glim-hud-step[data-lines]:not([data-lines=""], [data-lines="0"]) .glim-hud-step-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
+.glim-hud-step[data-tight="2"] .glim-hud-step-way, .glim-hud-step[data-tight="3"] { display: none; }
 /* Handy hochkant mit einer Gabe: Über dem Fadenkreuz läge eine Meldung auf „Ablegen“. Sie steht neben „Tagebuch“, die Zeile der Gabe rückt
    um das tiefer, was dort nicht hinpasst (placeStatus) */
 @container (max-width: 599px) {
@@ -1229,12 +1233,9 @@ style('glimmer-hud-freeform', `
   .glim .glim-hud-form:not([data-mode=""]) .glim-hud-form-btns button { padding: 3px 0; font-size: 9px; }
   .glim-hud-form:not([data-mode=""]):has(> .glim-hud-form-note:not([hidden])) > .glim-hud-form-head + .glim-hud-form-text { display: none; }
   /* Unter der Zeile der Gabe reichte der Schritt bis auf „Geste“ und „Benutzen“. Sein Text macht Platz und steht weiter im Tagebuch.
-     Name, „bereit“ und Richtung bleiben. Reicht das nicht, kürzt fitStep: 1 ohne Kopfzeile, 2 ohne Richtung, 3 ohne Schritt.
+     Name, „bereit“ und Richtung bleiben. Reicht das nicht, kürzt fitStep.
      Text und Kopfzeile bleiben für Vorlesehilfen da, sonst läsen sie den Schritt nach jedem Ablegen noch einmal vor */
-  .glim-input:has(> .glim-touch) :is(.glim-hud-form:not([hidden]) ~ .glim-hud-step .glim-hud-step-text, .glim-hud-step-live.is-tight header, .glim-hud-step[data-lines="0"] .glim-hud-step-text) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  /* Ohne Gabe bleibt der Text, notfalls mit weniger Zeilen */
-  .glim-hud-step[data-lines]:not([data-lines=""], [data-lines="0"]) .glim-hud-step-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
-  .glim-hud-step[data-tight="2"] .glim-hud-step-way, .glim-hud-step[data-tight="3"] { display: none; }
+  .glim-input:has(> .glim-touch) .glim-hud-form:not([hidden]) ~ .glim-hud-step .glim-hud-step-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Der Hinweis am Fadenkreuz wächst nach oben, auf die Zeile der Gabe zu. Reicht der Platz nicht, macht fitHint welchen: 1 nur der Ring statt
      der Taste, 2 ohne den Text des Freien Formens, 3 ohne zweite Zeile und höchstens zwei Zeilen hoch. Vorgelesen wird immer alles */
   .glim-hud[data-hint-tight~="1"] .glim-hud-hint { flex-wrap: nowrap; padding: 3px 8px 3px 4px; font-size: 12px; line-height: 1.25; }
@@ -1454,10 +1455,11 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     put('--say-top', top);
     put('--say-room', Math.max(0, status.offsetHeight - journal.offsetHeight));
   }
-  const faces = () => (el.clientWidth < 600 ? [...el.closest('.glim-input')?.querySelectorAll(':scope > .glim-touch .glim-touch-btn') ?? []] : []);
+  const faces = () => [...el.closest('.glim-input')?.querySelectorAll(':scope > .glim-touch .glim-touch-btn') ?? []];
+  const narrow = () => el.clientWidth < 600;
   /** Niedriges Handyfenster: wo über den Touch-Flächen Platz für den Hinweis am Fadenkreuz ist, rechts und links (Regeln bei .glim-hud-form). */
   function placeHint() {
-    if (gone || hint.hidden) return;
+    if (gone || hint.hidden || !narrow()) return;
     const all = faces();
     if (!all.length) return;
     const area = el.getBoundingClientRect();
@@ -1468,7 +1470,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     el.style.setProperty('--over-left', `${over(near('gesture', 'use'))}px`);
     el.style.setProperty('--left-room', right.length ? `${Math.round(Math.min(...right.map((r) => r.left)) - area.left - 18)}px` : '50cqw');
   }
-  /** Am Handy den Schritt so weit kürzen, dass er über den Touch-Flächen endet (Regeln bei .glim-hud-form). */
+  /** Am Handy hochkant und am Tablet den Schritt so weit kürzen, dass er über den Touch-Flächen endet (Regeln bei .glim-hud-form). */
   function fitStep() {
     const box = step?.el;
     if (gone || !box) return;
@@ -1476,15 +1478,15 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     if (box.dataset.tight) tight(0);
     if (box.dataset.lines) box.dataset.lines = '';
     const all = faces();
-    if (!all.length) return;
+    if (!all.length || !narrow() && el.clientHeight <= 480) return;      // quer am Handy steht er neben den Flächen
     const { left, right } = box.getBoundingClientRect();
     if (right <= left) return;                                // eine Einladung steht an seiner Stelle
-    const end = Math.min(...[...all, hint].map((b) => b.getBoundingClientRect()).filter((b) => b.width && b.left < right && b.right > left).map((b) => b.top)) - 4;
+    const end = Math.min(...[...all, ...(narrow() ? [hint] : [])].map((b) => b.getBoundingClientRect()).filter((b) => b.width && b.left < right && b.right > left).map((b) => b.top)) - 4;
     const over = () => box.getBoundingClientRect().bottom - end;
     if (over() <= 0) return;
     tight(1);
     const text = box.querySelector('.glim-hud-step-text');
-    if (over() > 0 && form.hidden && text) {
+    if (over() > 0 && text?.offsetHeight > 4) {
       const line = parseFloat(getComputedStyle(text).lineHeight), keep = Math.round(text.offsetHeight / line) - Math.ceil(over() / line);
       box.style.setProperty('--lines', String(keep));
       box.dataset.lines = keep > 0 ? String(keep) : '0';
