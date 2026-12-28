@@ -452,7 +452,7 @@ for (const [id, build] of Object.entries({ frueh, mitte, weit })) {
   if (await hashState(state) !== await hashState(g.st())) throw new Error(`${id}: 1.1 liest die eigene Datei anders`);
   const { records } = state, name = `tal-${id}-1.1`;
   const expect = { file: `${name}.glimmertal.world`, made: MADE, version: VERSIONS.app, worldId: state.worldId, name: records.world.info.name, rev: state.rev,
-    hash: await hashState(state), content: contentOf(state), generator: state.generator, tick: state.clock.tick, day: g.tag(),
+    hash: await hashState(state), content: contentOf(state), generator: state.generator, dayLength: C.dayLengthOf(state), tick: state.clock.tick, day: g.tag(),
     chapter: `${g.view().chapterId}/${g.view().id}`, edits: state.blockEdits.length,
     records: Object.fromEntries(Object.keys(records).sort().map((key) => [key, count(records[key])])) };
   for (const [file, body] of [[expect.file, text], [`${name}.expect.json`, `${JSON.stringify(expect, null, 2)}\n`]]) {

@@ -8,6 +8,7 @@
   "hash": "74aa04a29d112ab443557695250a395eb977b85f1bb7a8704886cbabff58eac8",
   "content": 5,
   "generator": 2,
+  "dayLength": 10,
   "tick": 24005,
   "day": 3,
   "chapter": "spiegelsee/waechter",
