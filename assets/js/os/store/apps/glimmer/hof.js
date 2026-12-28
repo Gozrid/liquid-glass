@@ -28,9 +28,10 @@
 //       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
 //   handUse({ …, pet, tick }) → Use oder null                 useOf samt Glimmerwesen, Dünger und Glimmerpflanzen (sim/farm.js · farmUseOf)
 //       Use trägt dort wahlfrei note: zweite Zeile unter dem Hinweis.
-//   goalFirst({ goal, target, animal, pet, waterCell }) → Boolean     Geht der Leuchtpunkt im Blick (sim/story.js · storyTargetAt) allem
+//   goalFirst({ goal, …wie handUse }) → Boolean     Geht der Leuchtpunkt im Blick (sim/story.js · storyTargetAt) allem
 //       vor, was hier steht (G1)? Nein, wenn ein Ding mit eigener Bedienung (hasOwnUse) direkt im Blick ist und außerhalb des Kastens
-//       der Marke steht: Wer auf die Kiste schaut, will die Kiste. Im Kasten bleibt es nachrangig (das Fass am Schleusenrad).
+//       der Marke steht: Wer auf die Kiste schaut, will die Kiste. Ebenso mit Hacke, Saat oder Kanne in der Hand, wenn sie an der
+//       Stelle im Blick etwas zu tun haben. Im Kasten bleibt beides nachrangig (das Fass am Schleusenrad).
 //   clearOf(target, records) → { kind: 'farm.clear', payload, verb } oder null     „Abbauen“ auf leerem Ackerboden
 //   canLevel(inventory, records, actorId) → { water, power } der besten Kanne oder null (Balken in der Leiste)
 //   hintOf(use) → String                                     Text für hud.setHint
@@ -183,15 +184,16 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
   return null;
 }
 
-/** Kiste, Truhe, Bett, Herstellplatz, Trog, Bienenstock, Uhr und Saatquelle. Boden und Beet gehören nicht dazu. */
+/** Kiste, Truhe, Bett, Herstellplatz, Trog, Bienenstock, Uhr und Saatquelle. Für Boden und Beet gilt fieldWork. */
 const hasOwnUse = (id) => ['block.bed', 'block.crate', 'block.trough', 'block.hive', CHEST_BLOCK].includes(id) || isClock(id) || !!stationOf(id) || !!SEED_SOURCES[id];
 /** Leuchtpunkt oder das Ding im Blick? Siehe Kopfkommentar. */
-export function goalFirst({ goal, target = null, animal = null, pet = null, waterCell = null }) {
+export function goalFirst({ goal, ...view }) {
+  const { target = null, animal = null, pet = null, waterCell = null } = view;
   if (!goal) return false;
   // derselbe Kasten wie in sim/story.js · markDistance: ein Block nach jeder Seite, zwei hoch, dazu der Boden darunter
   const inBox = !!target && goal.pos.every((v, i) => (i === 1 ? target.hit[1] >= v - 1 && target.hit[1] < v + 2 : Math.abs(target.hit[i] - v) <= 1));
   if (goal.none) return inBox;          // schon bereit: Nur an der Marke selbst löst die Taste nichts Fremdes aus
-  return inBox || !target || !hasOwnUse(target.blockId) || !!(animal || pet || waterCell);
+  return inBox || !target || !!(animal || pet || waterCell) || !hasOwnUse(target.blockId) && !fieldWork(view);
 }
 
 export function clearOf(target, records = {}) {
@@ -202,6 +204,13 @@ export function clearOf(target, records = {}) {
 
 const BED_WORK = new Set(['farm.till', 'farm.sow', 'farm.water', 'farm.harvest', 'farm.fertilize', 'animal.feed']);
 const toolKind = (id) => TOOLS.find((t) => t.id === id)?.kind ?? null;
+/** Tut „Benutzen“ mit Hacke, Saat oder Kanne in der Hand an dieser Stelle Feldarbeit? Gras zählt nur mit der Hacke. */
+function fieldWork(view) {
+  const { held } = view, tool = toolKind(held);
+  if (!['hoe', 'can'].includes(tool) && !cropOfSeed(held)) return false;
+  const { kind } = handUse(view) ?? {};
+  return ['farm.sow', 'farm.water', 'farm.harvest'].includes(kind) || kind === 'farm.till' && tool === 'hoe';
+}
 /** Hält die Figur etwas fürs Beet oder den Trog in der Hand? */
 const tends = (id) => id === FERTILIZER || id === FEED || !!cropOfSeed(id) || ['can', 'hoe'].includes(toolKind(id));
 /**
@@ -222,10 +231,13 @@ export function handUse(view) {
 function usePlain(view) {
   const farm = farmUseOf(view);
   if (!farm) return useOf(view);
-  if (view.pet || (farm.kind !== 'farm.harvest' && !farm.hint)) return farm;
-  // Was farmUseOf zur reifen Glimmerpflanze sagt, gilt nur, wenn sonst geerntet würde: Tier und Wasser davor gehen wie überall vor
+  if (farm.kind !== 'farm.harvest' && !farm.hint) return farm;
   const use = useOf(view);
-  return use?.kind === 'farm.harvest' ? farm : use;
+  // Was farmUseOf zur reifen Glimmerpflanze sagt, gilt nur, wenn sonst geerntet würde: Tier und Wasser davor gehen wie überall vor
+  const plant = view.pet ? farmUseOf({ ...view, pet: null }) : farm;
+  if (plant) return use?.kind === 'farm.harvest' ? plant : use;
+  // Der Satz zum wilden Wesen im Blick sperrt nichts: Er kommt nur, wenn die Taste sonst nichts täte (H16)
+  return use && !use.none ? use : farm;
 }
 
 export const hintOf = (use) => (use?.hint ? use.hint : use && use.verb ? (use.what ? `${use.verb} · ${use.what}` : use.verb) : '');
