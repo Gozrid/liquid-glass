@@ -39,6 +39,8 @@ const FULL = () => {
     return r;
   };
 };
+/** Seite neu laden und das installierte Glimmertal öffnen. */
+const reopen = async (p) => { await desktop(p.page); await storeInstall(p.page); await p.page.locator(way('join')).waitFor(); };
 const worlds = (p) => p.page.evaluate((w) => [...document.querySelectorAll(`${w} .glim-world[data-world]`)].map((el) => ({ id: el.dataset.world, name: el.querySelector('b')?.textContent ?? '' })), WIN);
 const stored = (p) => ses(p, async (s) => { const c = await s.net.store.exportState(); return { rev: c.rev, content: c.records.world.info.content, edits: c.blockEdits.length }; });
 const causes = (p, from, to) => ses(p, async (s, [a, b]) => (await s.net.store.deltas(a, b))?.map((d) => (typeof d.cause === 'string' ? d.cause : d.cause?.kind ?? 'aktion')) ?? null, [from, to]);
@@ -68,9 +70,7 @@ try {
   const refused = await b.page.locator(`${WIN} .glim-lobby`).filter({ hasText: 'Aktualisiert beide Glimmertal im App Store' }).waitFor({ timeout: 6000 }).then(() => true, () => false);
   t.check('Einladungscode aus 1.1: Meldung nennt die andere Fassung und den App Store', refused);
   await shot(b, '1-code-aus-1.1');
-  await b.page.reload();
-  await desktop(b.page);
-  assert.ok(await storeInstall(b.page));
+  await reopen(b);
 
   // 2 · Kein Platz für die Kopie
   await a.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: file, mimeType: 'application/json', buffer: Buffer.from(text) });
@@ -87,7 +87,7 @@ try {
   await shot(a, '2-kein-platz');
   await shot(b, '2-kein-platz-gast');
   await a.page.evaluate(() => { window.__voll = false; });
-  for (const p of [a, b]) { await p.page.reload(); await desktop(p.page); assert.ok(await storeInstall(p.page)); }
+  for (const p of [a, b]) await reopen(p);
   t.check('danach liegt dieselbe eine Welt in der Liste, keine halbe Kopie', (await worlds(a)).length === count, JSON.stringify(await worlds(a)));
 
   // 3 · Umstellung mit Kopie
@@ -123,7 +123,7 @@ try {
   t.check(portable(error.stack ?? error.message), false);
   for (const [i, p] of profiles.entries()) await shot(p, `fehler-${i}`).catch(() => {});
 } finally {
-  const failures = t.done(profiles.flatMap((p) => p.logs).map(portable));
+  const failures = t.done(profiles.flatMap((p) => p.logs).map(portable).filter((l) => !/Welt starten Error: Vor der Umstellung ließ sich keine Kopie anlegen/.test(l)));   // Teil 2 löst sie aus
   fs.writeFileSync(path.join(run.dir, 'BERICHT.md'), `# k21 · Umstellung einer Welt aus 1.1\n\nLauf ${run.id} · ${WHERE} · ${BASE}\n\n\`\`\`text\n${t.lines.join('\n')}\n\`\`\`\n`);
   await Promise.all(profiles.map((p) => p.ctx.close().catch(() => {})));
   process.exitCode = failures ? 1 : 0;
