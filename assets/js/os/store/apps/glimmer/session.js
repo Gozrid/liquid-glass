@@ -1001,13 +1001,23 @@ export function createSession({ win, root, args = {} }) {
   }
   /**
    * Eine Welt älterer Fassung vor der ersten Partie: Umstellung zur Probe rechnen, dann den alten Stand als Kopie ablegen (technik.md 18).
-   * Gelingt eines davon nicht, beginnt die Partie nicht, und die Welt bleibt, wie sie war. → Listeneintrag der Kopie oder null
+   * Gelingt eines davon nicht, beginnt die Partie nicht, und die Welt bleibt, wie sie war. Öffnet jemand eine solche Kopie, bekommt die
+   * umgestellte Welt einen eigenen Namen: „(vor dem Update)“ heißt nur, was es ist.
+   * → { delta, name, saved } oder null: Delta der Umstellung, neuer Name oder null, Listeneintrag der Kopie oder null
    */
   async function beforeLift(store, checkpoint) {
-    if (!rehearseLift(checkpoint, { validate: (cp) => validateWorld(cp, { blocks, validatePlace }) }) || isVolatile(store)) return null;
-    try { return await store.backup(); } catch (cause) {
+    const rehearse = (name) => rehearseLift(checkpoint, { name, validate: (cp) => validateWorld(cp, { blocks, validatePlace }) });
+    const plain = rehearse(null);
+    if (!plain) return null;
+    if (isVolatile(store)) return { delta: plain.delta, name: null, saved: null };
+    let name, saved;
+    try {
+      name = await store.liftedName();
+      saved = await store.backup();
+    } catch (cause) {
       throw Object.assign(new Error('Vor der Umstellung ließ sich keine Kopie anlegen', { cause }), { code: 'lift_backup' });
     }
+    return { delta: name ? rehearse(name).delta : plain.delta, name, saved };
   }
   async function startPlay({ head, actorId, lasting = true }) {
     const id = net.id;
@@ -1018,7 +1028,7 @@ export function createSession({ win, root, args = {} }) {
     // Hat der Abgleich einen anderen Stand gebracht als den der laufenden Partie, entsteht sie daraus neu.
     if (net.play && net.head?.hash !== head.hash) { graphics(null); net.play.dispose(); net.play = null; }
     const n = net;
-    const saved = !n.play && n.role === 'host' ? await beforeLift(n.store, checkpoint) : null;
+    const lift = !n.play && n.role === 'host' ? await beforeLift(n.store, checkpoint) : null;
     if (n !== net || n.id !== id || state !== 'syncing') return;
     if (!n.play) {
       n.play = createPlay({
@@ -1034,6 +1044,12 @@ export function createSession({ win, root, args = {} }) {
       });
     } else n.play.resync();
     n.head = head;
+    // Die Umstellung kommt vor allem, was die andere inzwischen geschickt hat: Sie rechnet mit dem abgeglichenen Stand
+    let lifted = null;
+    if (lift) {
+      n.play.lift(lift.delta);
+      lifted = keep(n);                    // gleich schreiben: Erst dann heißt die Welt umgestellt, und die Liste kennt ihren Namen
+    }
     const both = n.store.confirmed?.();
     const aside = n.store.aside?.();
     showSave(lasting && both && both.hash === head.hash ? 'both' : 'idle');
@@ -1043,7 +1059,9 @@ export function createSession({ win, root, args = {} }) {
     n.early = null;
     for (const [channel, message] of early) { try { n.play.receive(channel, message); } catch (err) { console.error('[glimmer] Nachricht', err); } }
     if (aside) n.play.notify(`Auf diesem Gerät lag ein anderer Stand dieser Welt. Er ist nicht verloren: Im Startmenü heißt er „${aside.name}“.`);
-    if (saved) n.play.notify(`Eure Welt ist auf die neue Fassung umgestellt. Der Stand von vorher liegt im Startmenü als „${saved.name}“.`);
+    if (lift?.saved) lifted.then((done) => {
+      if (done && n === net) n.play?.notify(`Eure Welt ist auf die neue Fassung umgestellt${lift.name ? ` und heißt jetzt „${lift.name}“` : ''}. Der Stand von vorher liegt im Startmenü als „${lift.saved.name}“.`);
+    });
     tellAway();                            // beim ersten Verbinden ist eine oft noch im Messenger
     if (n === net && state === 'playing') { if (n.hold.size) halt(); else n.play.setRunning(true); }
     if (isTestWorld(head.worldId)) library().then((l) => pruneTests(l, head.worldId)).catch(() => {});

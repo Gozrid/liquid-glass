@@ -25,8 +25,11 @@
 // store.durable (immer true) · savedAt() → ms oder null (zuletzt gesichert, bloßes Öffnen zählt nicht) · head() · actorId() · bind(actorId) · hash(cp) · peek() · use(worldId) · put(cp) · importState(cp, { ancestors })
 // store.exportState() · append(delta) · flush() · importDeltas(deltas) · ancestors(limit = 32) · hashAt(rev) · deltas(from, to)
 // store.backup() → Listeneintrag   Kopie des letzten Stands, bevor die Welt auf einen neuen Inhaltsstand gehoben wird (technik.md 18).
-//   Eigene Welt mit gleicher Figur, Name mit „(vor dem Update)“, bleibt beim alten Stand. Ihre Welt-ID folgt aus dem Fingerabdruck:
-//   Derselbe Stand ergibt keine zweite Kopie, auch nach einem Abbruch
+//   Eigene Welt mit gleicher Figur, bleibt beim alten Stand. Ihr Name endet auf „(vor dem Update)“ und ist in der Liste einmalig, die
+//   nächste heißt „(vor dem Update 2)“. Ihre Welt-ID folgt aus dem Fingerabdruck: Derselbe Stand ergibt keine zweite Kopie, auch nach
+//   einem Abbruch
+// store.liftedName() → String oder null   Name, den die Welt mit der Umstellung bekommt, wenn sie selbst eine solche Kopie ist:
+//   „(weitergespielt)“, ebenfalls einmalig. null: Sie behält ihren Namen
 // store.confirm(head) · confirmed() · fork({ name? }) · status() → { worldId, rev, pending, error } · watch(fn) → abmelden
 // store.aside() → Listeneintrag oder null   Kopie, die importState vor dem Überschreiben eines anderen Stands angelegt hat (siehe
 //   „Nichts geht still verloren“). Meldet jede nur einmal
@@ -87,7 +90,9 @@ import { worldName } from '../state.js';
 const STORES = ['worlds', 'snapshots', 'events'];
 const NAME_MAX = 40;
 const COPY = ' (Kopie)';
-const BACKUP = ' (vor dem Update)';
+const BACKUP = 'vor dem Update';
+const PLAYED = 'weitergespielt';
+const BACKUP_NAME = /^(.*) \(vor dem Update(?: \d+)?\)$/su;
 const LOCK = 'fableos-glimmer:welt:';
 const HASH = /^[0-9a-f]{64}$/;
 
@@ -104,6 +109,16 @@ export class StoreError extends Error {
 const clone = (v) => structuredClone(v);
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const headOf = (worldId, rev, hash) => ({ worldId, rev, hash });
+/** Name ohne den Zusatz einer Kopie vor dem Update, null ohne solchen Zusatz. */
+const backupBase = (name) => { const m = BACKUP_NAME.exec(name); return m && (m[1].trim() || 'Glimmertal'); };
+/** „base (word)“, sonst „base (word 2)“ und so weiter: der erste Name, den taken nicht enthält. Höchstens NAME_MAX Zeichen. */
+function freeName(base, word, taken) {
+  for (let n = 1; ; n += 1) {
+    const end = n === 1 ? ` (${word})` : ` (${word} ${n})`;
+    const name = base.slice(0, NAME_MAX - end.length).replace(/[\uD800-\uDBFF]$/, '').trimEnd() + end;
+    if (!taken.has(name)) return name;
+  }
+}
 const proof = (p) => ({ rev: p.rev, hash: p.hash });
 const sameHead = (a, b) => !!a && !!b && a.rev === b.rev && a.hash === b.hash;
 /** Liegt noch genau der Stand auf der Platte, den ein Listeneintrag nennt? savedAt trennt eine gelöschte und neu geladene Welt. */
@@ -326,17 +341,23 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
     return infoOf(await writeWorld(next, { actorId: () => actorId }));
   }
 
+  /** Namen aller Welten dieses Geräts, ohne die Welt but. */
+  const namesHere = async (but = null) => new Set((await run('worlds', 'readonly', (t) => t.getAll('worlds'), 'Lesen')).filter((r) => r.worldId !== but).map((r) => r.name));
+
   /** Kopie vor einer Umstellung. Liegt genau diese Kopie noch unverändert da, gilt sie. → Listeneintrag */
   async function backupOf(state, actorId) {
-    const base = worldName(state);
-    const name = base.endsWith(BACKUP) ? base : `${base.slice(0, NAME_MAX - BACKUP.length).trimEnd()}${BACKUP}`;
-    const next = clone(state);
-    next.worldId = `v-${(await hashState(state)).slice(0, 20)}`;
-    next.records = { ...next.records, world: { ...next.records?.world, info: { ...next.records?.world?.info, name } } };
-    try { return infoOf(await writeWorld(next, { actorId: () => actorId })); } catch (err) {
+    const worldId = `v-${(await hashState(state)).slice(0, 20)}`;
+    const named = (name) => ({ ...clone(state), worldId, records: { ...clone(state.records), world: { ...state.records?.world, info: { ...state.records?.world?.info, name } } } });
+    const old = await run('worlds', 'readonly', (t) => t.get('worlds', worldId), 'Lesen');
+    if (old) {
+      const same = named(old.name);
+      if (old.rev === same.rev && sameHead(old.head, await headFor(same))) return infoOf(old);
+    }
+    const name = freeName(backupBase(worldName(state)) ?? worldName(state), BACKUP, await namesHere());
+    if (old) return copyOf(state, actorId, name);                    // jemand hat die Kopie weitergespielt
+    try { return infoOf(await writeWorld(named(name), { actorId: () => actorId })); } catch (err) {
       if (err?.code !== 'exists') throw err;
-      const old = await run('worlds', 'readonly', (t) => t.get('worlds', next.worldId), 'Lesen');
-      return sameHead(old?.head, await headFor(next)) && old.rev === next.rev ? infoOf(old) : copyOf(state, actorId, name);
+      return backupOf(state, actorId);                               // ein anderes Fenster war gerade schneller
     }
   }
 
@@ -659,6 +680,12 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
           await save();
           return backupOf(tail.length ? applyDeltas(snap, tail) : snap, mine);
         });
+      },
+
+      async liftedName() {
+        const { worldId } = need();
+        const base = backupBase(worldName(snap));
+        return base === null ? null : freeName(base, PLAYED, await namesHere(worldId));
       },
 
       async fork({ name } = {}) {

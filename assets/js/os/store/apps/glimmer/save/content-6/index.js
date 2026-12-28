@@ -13,13 +13,17 @@
 //
 // ctx = {
 //   state               der Stand mit allem, was frühere Schritte dieser Umstellung geschrieben haben. blockEdits: die Blockänderungen
-//                       der Welt vor der Umstellung. Nur lesen.
-//   blocks              Blocktabelle { list, index }
+//                       der Welt vor der Umstellung. Eine tief eingefrorene Kopie: Wer hineinschreibt, bekommt einen TypeError, auch
+//                       mit sort() oder push(). Geänderte Datensätze baut ein Schritt neu, { ...alt, step: 'saat' }.
+//   blocks              Blocktabelle { list, index }, eingefroren
 //   getBlock(x, y, z)   → blockId, frühere Schritte eingerechnet
 //   edited(x, y, z)     Hat die Welt hier eine eigene Änderung, auch Luft? Dort darf kein Schritt schreiben.
-//   placeOf(placeId)    → { origin, place } oder null
+//   placeOf(placeId)    → { origin, place } oder null, eingefroren
 //   figures             [{ min, max }…] Zellen, die die Figuren belegen (max ausgeschlossen)
 // }
+//
+// Datensätze sind reine JSON-Daten. actors, clock und lastActions schreibt allein die Simulation, world.info die Umstellung: Eine
+// Figur versetzt kein Schritt, er räumt ihre Zelle frei.
 //
 // Regeln: keine Uhr, kein Zufall, gleiche Eingabe ergibt gleiche Ausgabe. Ein zweiter Lauf auf dem Ergebnis ändert nichts. Zwei
 // Schritte schreiben nie dieselbe Zelle oder denselben Datensatz. Ein Verstoß bricht die ganze Umstellung ab, die Welt bleibt, wie

@@ -7,6 +7,8 @@
 //   receive(channel, message) → boolean     Nachrichten action, delta, result, move, pose
 //   setRunning(boolean, { keep? })          Uhr und Eingabe anhalten bzw. fortsetzen (Pause). keep: nur zum Sichern, Tafeln, Eingabe und Musik bleiben
 //   snapshot({ broadcast }) → Checkpoint    Gastgeberin: Uhr und Figuren in eine Revision überführen, dann den Stand lesen
+//   lift(delta)                             Gastgeberin: Umstellung einer älteren Welt als erste Revision, vor jeder Nachricht und jedem Schritt
+//                                           (rehearseLift, technik.md 18). Wirft Error { code: 'lift_failed' }, dann ist nichts geändert
 //   resync()                                nach einem erneuten Abgleich: offene Bauwünsche verwerfen
 //   setSave(kind, text?)                    Sicherungsanzeige im HUD: 'idle' | 'saving' | 'local' | 'both' | 'error' | 'none'
 //   notify(text)                            kurze Meldung im HUD
@@ -35,14 +37,13 @@
 // des Schritts an die Darstellung, der Schritt ans HUD.
 //
 // Hof, Phase 2 (technik.md 11.11): Regeln `{ ...baseRules, ...farmRules, ...craftRules, ...tradeRules }` mit den Kapiteln. Nur die
-// Gastgeberin fragt die Systeme content (hebt ältere Welten auf den aktuellen Inhaltsstand), day, farm und trade; jede Revision
+// Gastgeberin fragt die Systeme day, farm und trade (ältere Welten hebt vorher lift); jede Revision
 // aus `step().deltas` geht an die Gegenstelle und ins Journal wie die einer Aktion. Jedes Gerät rechnet das Wasser selbst
 // (sim/water.js) und meldet ihm jede Blockänderung. `use` wirkt nach dem Ziel (hof.js), das HUD nennt vorab, was die Taste
 // tut. Kiste und Stationen öffnen Tafeln (ui/panels.js), jede bestätigte Revision spielt ihren Klang (audio/).
 
 import { coarse, store as prefs } from '../../../../core/util.js';
 import { blockTable, WORLD, startBar, CHAPTERS, STORY_CHAPTERS, chapterOf } from './content/catalog.js';
-import { HOF_PATCHES } from './content/places/weidenhang.js';
 import { CHEST_BLOCK } from './content/blocks.js';
 import { CHEST_PLAN_HINT, chestPlanUnlocked, recipeLock, recipesAt, TOOLS } from './content/recipes.js';
 import { gestureDef, gestureActive } from './content/gestures.js';
@@ -58,7 +59,6 @@ import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { createVillage, festivalAhead, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
-import { liftDue, upgradeContent } from './save/migrations.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelEnd, travelJoin, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
@@ -229,20 +229,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     ...generatedWater(meta).filter((pos) => world.getBlock(...pos) === 'block.water'),
   ] });
   water.settle();
-  /** Hebt eine ältere Welt als erste Revision der Partie auf den aktuellen Inhaltsstand (technik.md 11.10). */
-  let contentPending = liftDue(checkpoint);
-  const contentSystem = {
-    id: 'content',
-    run(ctx) {
-      if (!contentPending) return null;
-      contentPending = false;                     // ein Versuch je Partie: Scheitert er, überspringt die Simulation ihn ohne Änderung
-      const lift = upgradeContent({ ...ctx.state, blockEdits: checkpoint.blockEdits }, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks, placement, regions });
-      return lift ? { blocks: lift.blocks, records: lift.records } : null;
-    },
-  };
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [contentSystem, daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
+    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -1417,7 +1406,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     };
     remote.hop = false;
     const out = sim.step(TICK, inputs);
-    // Revisionen der Systeme (Inhaltsstand, Morgen, Hof, Handel): senden und sichern wie die einer Aktion
+    // Revisionen der Systeme (Morgen, Hof, Handel): senden und sichern wie die einer Aktion
     for (const { delta, chunks } of out.deltas || []) {
       send('reliable', { type: 'delta', ...delta });
       stage.dirty(chunks);
@@ -1877,6 +1866,21 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
 
   return {
     receive,
+    /**
+     * Die zur Probe gerechnete Umstellung einspielen, über denselben Weg wie das Gastgerät. Sie muss die erste Revision der Partie sein:
+     * Sie rechnet mit dem Stand, aus dem die Partie entstand. Was die andere schon geschickt hat, kommt danach (session.js · startPlay).
+     */
+    lift(delta) {
+      let r;
+      try {
+        if (!host) throw new Error('nur die Gastgeberin stellt um');
+        r = sim.applyDelta(delta);
+        if (!r.applied) throw new Error(`Umstellung ${delta.prevRev} → ${delta.rev} passt nicht auf Revision ${sim.readState().rev}`);
+      } catch (cause) { throw Object.assign(new Error(`Die Welt ließ sich nicht umstellen (${cause?.message ?? cause})`, { cause }), { code: 'lift_failed' }); }
+      send('reliable', { type: 'delta', ...delta });
+      stage.dirty(r.chunks);
+      record(delta);
+    },
     /**
      * Uhr anhalten oder weiterlaufen lassen. keep: true hält nur zum Sichern an. Tafeln und Eingabe bleiben, wie sie sind, eigene
      * Wünsche warten. Beim Weiterlaufen gelten zuerst die zurückgestellten Wünsche der anderen, dann die eigenen.
