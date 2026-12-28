@@ -57,7 +57,7 @@ import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
 import { createVillage, festivalAhead, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
-import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
+import { liftDue, upgradeContent } from './save/migrations.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
@@ -227,13 +227,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   ] });
   water.settle();
   /** Hebt eine ältere Welt als erste Revision der Partie auf den aktuellen Inhaltsstand (technik.md 11.10). */
-  let contentPending = contentOf(checkpoint) < CONTENT;
+  let contentPending = liftDue(checkpoint);
   const contentSystem = {
     id: 'content',
     run(ctx) {
       if (!contentPending) return null;
+      contentPending = false;                     // ein Versuch je Partie: Scheitert er, überspringt die Simulation ihn ohne Änderung
       const lift = upgradeContent({ ...ctx.state, blockEdits: checkpoint.blockEdits }, { patches: HOF_PATCHES, kit: WORLD.kit, getBlock: world.getBlock, blocks, placement, regions });
-      contentPending = false;
       return lift ? { blocks: lift.blocks, records: lift.records } : null;
     },
   };

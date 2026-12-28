@@ -86,7 +86,7 @@ export default [
     name: 'Glimmertal',
     tagline: 'Zu zweit ein Tal wieder zum Leuchten bringen',
     category: 'Spiele',
-    version: '1.1',            // gleich VERSIONS.app in store/apps/glimmer/versions.js
+    version: '1.2',            // gleich VERSIONS.app in store/apps/glimmer/versions.js
     colors: ['#ffd27a', '#2f7d6b'],
     // geteilter Glimmstein
     glyph: svg('<path d="M11.300 3.200 6.500 8.800l4.800 11.600zM12.700 3.200l4.800 5.600-4.800 11.600z"/><path d="M6.500 8.800h4.800M12.700 8.800h4.800"/><path d="M3.200 5.200l1.400 1M20.800 5.200l-1.400 1"/>'),
@@ -99,7 +99,7 @@ export default [
     // Jede ausgelieferte Datei unter store/apps/glimmer/ steht hier (auch Worker und später geladene Inhalte).
     parts: ['glimmer/versions.js', 'glimmer/session.js', 'glimmer/state.js', 'glimmer/stage.js', 'glimmer/play.js', 'glimmer/poses.js', 'glimmer/hof.js', 'glimmer/ui/start.js', 'glimmer/ui/fullscreen.js', 'glimmer/ui/input.js', 'glimmer/ui/hud.js', 'glimmer/ui/item-icons.js', 'glimmer/ui/item-info.js', 'glimmer/ui/pixels.js', 'glimmer/ui/theme.js', 'glimmer/ui/valley.js', 'glimmer/ui/lobby.js', 'glimmer/ui/avatar.js', 'glimmer/ui/photo.js', 'glimmer/ui/patch.js', 'glimmer/ui/compass.js', 'glimmer/ui/invite.js', 'glimmer/ui/panels.js', 'glimmer/ui/village.js', 'glimmer/ui/journal.js', 'glimmer/ui/credits.js', 'glimmer/ui/controls.js', 'glimmer/ui/chapter-card.js',
       'glimmer/net/protocol.js', 'glimmer/net/invite.js', 'glimmer/net/peer.js', 'glimmer/net/sync.js',
-      'glimmer/save/db.js', 'glimmer/save/drafts.js', 'glimmer/save/codec.js', 'glimmer/save/migrations.js', 'glimmer/save/world-store.js', 'glimmer/save/backup.js',
+      'glimmer/save/db.js', 'glimmer/save/drafts.js', 'glimmer/save/codec.js', 'glimmer/save/migrations.js', 'glimmer/save/lift.js', 'glimmer/save/content-6/index.js', 'glimmer/save/content-6/p2.js', 'glimmer/save/content-6/g15.js', 'glimmer/save/content-6/g6.js', 'glimmer/save/world-store.js', 'glimmer/save/backup.js',
       'glimmer/place-format.js', 'glimmer/builder/draft.js', 'glimmer/builder/editor.js', 'glimmer/content/places/weidenhang.js', 'glimmer/content/places/stollen.js', 'glimmer/content/places/lindhain.js', 'glimmer/content/people/index.js', 'glimmer/content/people/folgejahr.js',
       'glimmer/content/blocks.js', 'glimmer/content/catalog.js', 'glimmer/content/looks.js', 'glimmer/content/gestures.js', 'glimmer/content/items.js', 'glimmer/content/thread.js', 'glimmer/content/farm.js', 'glimmer/content/recipes.js', 'glimmer/content/chapters/fadenprobe.js',
       'glimmer/content/chapters/prolog.js', 'glimmer/content/chapters/altwald.js', 'glimmer/content/places/altwald.js', 'glimmer/sim/encounters.js',
