@@ -297,6 +297,9 @@ const sideStep = ({ id, kind, text, label, request }) => ({
   id, kind, text, ...(label ? { label } : {}), ...(request ? { request: { ...request } } : {}),
 });
 
+/** Ist eine Nebengeschichte zu Ende erzählt (Datensatz aus sideStory)? */
+const sideTold = (saved) => isObj(saved) && (saved.step === SIDE_END || isObj(saved.reward));
+
 /** Stand der Nebengeschichte für Regel und Gespräch. Vor dem Finale gibt es keine. */
 export function villageSideStory(state, personId) {
   const records = state?.records;
@@ -306,7 +309,7 @@ export function villageSideStory(state, personId) {
   const saved = isObj(records.sideStory?.[personId]) ? records.sideStory[personId] : null;
   const finished = doneOf(saved);
   const base = { id, personId, title, requiredReputation: story.reputation, reward: { ...reward }, count: steps.length };
-  if (saved && (saved.step === SIDE_END || isObj(saved.reward))) {
+  if (sideTold(saved)) {
     return { ...base, stage: 'completed', index: steps.length, step: null, text: done };
   }
   if (!saved && villageReputation(state, personId) < story.reputation) {
@@ -490,14 +493,16 @@ export const villageRules = Object.freeze({
 // friendNext(records, n = 3) → [Unlock+{ missing, name }]   die n nächsten Freischaltungen über alle Personen (wenigste Herzen zuerst)
 // friendNews(before, after) → [Unlock]              zwischen zwei Ständen neu wirksam gewordene Freischaltungen (für eine Meldung)
 // friendText(unlock) → 'Lotte: …'                   Satz der Person zu ihrer Freischaltung, für die Meldung (Korrekturen B26)
-// friendRecipeLock(recipeId, records) → '' | Hinweis  Rezeptsperre der Freundschaft (ohne die Truhe, die sperrt recipeLock selbst)
+// friendRecipeLock(recipeId, records) → '' | Hinweis  Rezeptsperre der Freundschaft (ohne die Truhe, die sperrt recipeLock selbst) und der
+//                                                   verdienten Rezepte aus RECIPE_GIFTS (Korrekturen H5)
+// recipeNews(before, after) → [recipeId…]           zwischen zwei Ständen neu offene Rezepte beider Tabellen, für „Neues Rezept: …“
 // friendHelps(records, help) → [Unlock]             wirksame Hilfen einer Art, je Person nur die höchste Stufe
 // markLimit(records) → 16 oder 32                   eigene Markierungen auf der Karte (Selma, Stufe 2)
 // friendshipSystem = { id: 'friendship', run(ctx) }  Morgenhilfen. friendHelp.main = { day }: Tag der letzten Hilfe. Fehlt der
 //   Datensatz (ältere Welt), nur friendHelp = heute. Sonst einmal je neuem Tag (calendar.main.day) eine Gruppe: Geschenke in
 //   delivery.main (Versandkiste, order.collect), Beete gießen (field.wet = heute, nicht bei Regen), Tröge füllen. Übersprungene Tage
 //   geben nichts nach. Ohne calendar.main nichts.
-import { FRIEND_UNLOCKS, MARK_LIMIT } from '../content/people/unlocks.js';
+import { FRIEND_UNLOCKS, MARK_LIMIT, RECIPE_GIFTS } from '../content/people/unlocks.js';
 import { CROPS, FEED, TROUGH_MAX, ripensFrom, weatherOf, wetsFields } from '../content/farm.js';
 
 const friendRep = (records, personId) => villageReputation({ records }, personId);
@@ -527,7 +532,20 @@ export const friendNews = (before, after) => FRIEND_UNLOCKS.filter((u) =>
 
 export const friendText = (unlock) => `${personDef(unlock.personId).name}: ${unlock.text}`;
 
+/** Ist die Bedingung einer Zeile aus RECIPE_GIFTS erfüllt? Alles steht schon in den Datensätzen, nichts wird dafür gespeichert. */
+function giftEarned({ quest, side, chapter, storyOnly }, records) {
+  if (storyOnly && !records?.story?.kammgebirge) return true;
+  if (quest) return records?.villageQuest?.[quest]?.stage === 'completed';
+  if (side) return sideTold(records?.sideStory?.[side]);
+  return doneOf(records?.story?.[chapter.id]).includes(chapter.step);
+}
+
+const EARNED = [...FRIEND_UNLOCKS.filter((u) => u.kind === 'recipe' && !u.existing), ...RECIPE_GIFTS].flatMap((u) => u.recipes);
+export const recipeNews = (before, after) => EARNED.filter((id) => friendRecipeLock(id, before) && !friendRecipeLock(id, after));
+
 export function friendRecipeLock(recipeId, records) {
+  const gift = RECIPE_GIFTS.find((g) => g.recipes.includes(recipeId));
+  if (gift) return giftEarned(gift, records) ? '' : gift.hint;
   const unlock = FRIEND_UNLOCKS.find((u) => u.kind === 'recipe' && !u.existing && u.recipes.includes(recipeId));
   if (!unlock || friendRep(records, unlock.personId) >= unlock.reputation) return '';
   return `Rezept ab gemeinsamem Ruf ${unlock.reputation} bei ${personDef(unlock.personId).name}.`;

@@ -190,7 +190,7 @@ export const REASONS = {
   no_coins: 'Dafür reicht euer Geld nicht.',
   not_for_sale: 'Das lässt sich hier nicht handeln.',
   full: 'Schon voll – mehr passt gerade nicht.',
-  recipe_locked: 'Hedda hat euch diesen Bauplan noch nicht gegeben.',
+  recipe_locked: 'Dieses Rezept hat euch noch niemand gezeigt.',
   chest_not_empty: 'Leert zuerst die Gemeinschaftstruhe.',
   chest_full: 'Dort passen keine weiteren Stück dieser Ware hinein.',
   cache_open: 'Diese Schatzkiste ist schon offen.',   // 16.1 · Wildnis (sim/wild.js)

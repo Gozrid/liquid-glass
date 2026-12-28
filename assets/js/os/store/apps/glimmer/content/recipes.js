@@ -377,7 +377,7 @@ export const SHOPS = freeze({
     offer(animal('chicken')), offer(animal('goat')), offer(animal('cow')), offer(animal('sheep')), offer(FEED),
   ], offers([EGG, GOAT, COW, WOOL])),
   rosweth: shop('Rosweths Gärtnerei', 'Die Minze lasse ich bis zum Frost stehen. Dann duftet der Weg bis zur Tür.', [
-    ...offers(CROP_NAMES.filter((name) => name !== 'mint').map(seed)), offer(seed('mint'), undefined, 4), ...wearOffers('rosweth'),
+    ...offers(CROP_NAMES.filter((name) => name !== 'mint').map(seed)), offer(seed('mint')), ...wearOffers('rosweth'),
     ...SEED_OFFERS_7F.rosweth,
   ], offers(CROP_NAMES.map(C))),
   anselm: shop('Anselms Imkerei', 'Heute tragen sie Pollen vom Waldrand heim. Seht ihr die gelben Höschen?', [

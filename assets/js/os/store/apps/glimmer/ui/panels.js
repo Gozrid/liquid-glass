@@ -354,7 +354,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
         const reason = r.locked ? `. ${r.locked}` : locked ? `, es fehlen ${listText(check.missing, nameOf)}` : '';
         return h('button', { type: 'button', dataset: { act: 'recipe', recipe: r.id, locked: String(locked) }, class: [on ? 'is-sel' : '', locked ? 'is-locked' : ''].filter(Boolean).join(' '),
           'aria-pressed': String(on), 'aria-label': recipeName(r) + reason },
-        out ? sw(out) : null, h('span.glim-pan-name', recipeName(r), r.locked ? h('small', 'Bauplan fehlt') : small));
+        out ? sw(out) : null, h('span.glim-pan-name', recipeName(r), r.locked ? h('small', out?.startsWith('item.food.') ? 'Rezept fehlt' : 'Bauplan fehlt') : small));
       })));
     }
     const info = selInfo();

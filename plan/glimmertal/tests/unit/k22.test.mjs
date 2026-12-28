@@ -13,13 +13,15 @@ const { blockTable } = await load('content/catalog.js');
 const { createSimulation, baseRules } = await load('sim/actions.js');
 const { craftRules } = await load('sim/crafting.js');
 const { tradeRules, tradeSystem } = await load('sim/trade.js');
-const { villageConversation, villageRules } = await load('sim/village.js');
-const { PEOPLE, SIDE_STORIES, giftOf, personDef } = await load('content/people/index.js');
+const { friendRecipeLock, recipeNews, villageConversation, villageRules } = await load('sim/village.js');
+const { PEOPLE, SIDE_END, SIDE_STORIES, giftOf, personDef } = await load('content/people/index.js');
+const { FRIEND_UNLOCKS, RECIPE_GIFTS } = await load('content/people/unlocks.js');
+const { STORY_CHAPTERS } = await load('content/catalog.js');
 const { CROPS } = await load('content/farm.js');
 const { tickAt } = await load('sim/clock.js');
 const { createWorld } = await load('world/chunks.js');
 const { moveBody, BODY, raycast } = await load('world/collision.js');
-const { oreText } = await load('ui/item-info.js');
+const { oreText, recipeNewsText } = await load('ui/item-info.js');
 
 const blocks = blockTable();
 const physics = { moveBody, BODY, raycast };
@@ -153,4 +155,74 @@ test('H4 · Mira und Selma wünschen sich Blumen statt Stoff, auch wenn der Auft
   const { quest } = personDef('mira');
   assert.ok(2 * itemDef(quest.reward.itemId).sell > 2 * itemDef(quest.request.itemId).sell);
   assert.deepEqual(SIDE_STORIES.find((s) => s.personId === 'mira').steps.find((x) => x.id === 'stoff').request, { itemId: 'item.cloth', count: 1 });
+});
+
+// ---------- H5 ----------
+const STATION_AT = [5, 1, 3];
+const stationBlockOf = (id) => Object.entries(R.STATIONS).find(([, s]) => s.id === id)?.[0];
+const STORY = { kammgebirge: { step: 'gipfel', done: [] } };
+/** Jede verdiente Freischaltung mit den Datensätzen davor und danach. */
+const EARNED = [
+  ...RECIPE_GIFTS.map((g) => {
+    if (g.quest) return { name: `Auftrag ${g.quest}`, recipes: g.recipes, before: { villageQuest: { [g.quest]: { stage: 'accepted', day: 1 } } }, after: { villageQuest: { [g.quest]: { stage: 'completed', day: 1 } } } };
+    if (g.side) return { name: `Geschichte ${g.side}`, recipes: g.recipes, before: { story: STORY, sideStory: { [g.side]: { step: 'x', done: [] } } }, after: { story: STORY, sideStory: { [g.side]: { step: SIDE_END } } } };
+    return { name: `Kapitel ${g.chapter.id}`, recipes: g.recipes, before: { story: STORY }, after: { story: { [g.chapter.id]: { step: 'frei', done: [g.chapter.step] } } } };
+  }),
+  { name: 'Rosweth ab Ruf 4', recipes: ['recipe.food.sage_potatoes', 'recipe.food.spinach_pie'], before: { villageReputation: { rosweth: { value: 3 } } }, after: { villageReputation: { rosweth: { value: 4 } } } },
+];
+
+test('H5 · jede Zeile: vorher recipe_locked und nichts verbraucht, danach hergestellt, dazu die Meldung', () => {
+  assert.equal(EARNED.length, 11);
+  assert.equal(EARNED.flatMap((e) => e.recipes).length, 15);
+  for (const { name, recipes, before, after } of EARNED) {
+    for (const id of recipes) {
+      const r = R.recipeOf(id), station = stationBlockOf(r.station);
+      const make = (records) => {
+        const g = start({ extra: station ? [[...STATION_AT, station]] : [], records: bag({ ...r.in }, records) });
+        const reason = g.act('a', r.days ? 'craft.start' : 'craft.make', { recipeId: id, ...(station ? { pos: STATION_AT } : {}) });
+        return [reason, g.inv('a')];
+      };
+      assert.deepEqual(make(before), ['recipe_locked', { ...r.in }], `${name}: ${id} vorher`);
+      assert.deepEqual(make(after), ['ok', r.days ? {} : { ...r.out }], `${name}: ${id} danach`);
+      assert.match(friendRecipeLock(id, before), /zeigt es euch|^Rezept ab gemeinsamem Ruf 4 bei Rosweth\.$/);
+    }
+    assert.deepEqual(new Set(recipeNews(before, after)), new Set(recipes), `${name}: Meldung`);
+    assert.deepEqual(recipeNews(after, after), [], 'nur einmal');
+  }
+  assert.equal(recipeNewsText(['recipe.food.pear_compote']), 'Neues Rezept: Birnenkompott');
+  assert.equal(recipeNewsText(['recipe.food.apple_pie', 'recipe.food.cherry_cake']), 'Neue Rezepte: Apfelkuchen und Kirschkuchen');
+  assert.equal(recipeNewsText([]), '');
+});
+
+test('H5 · jede Bedingung ist erreichbar, der Hinweis nennt sie beim Namen, kein Rezept steht zweimal', () => {
+  for (const g of RECIPE_GIFTS) {
+    assert.equal(['quest', 'side', 'chapter'].filter((k) => g[k]).length, 1);
+    if (g.quest) assert.ok(g.hint.includes(personDef(g.quest).name) && g.hint.includes(`„${personDef(g.quest).quest.title}“`), g.hint);
+    if (g.side) {
+      const story = SIDE_STORIES.find((s) => s.personId === g.side);
+      assert.ok(story.steps.length && g.hint.includes(personDef(g.side).name) && g.hint.includes(`„${story.title}“`), g.hint);
+    }
+    if (g.chapter) assert.ok(JSON.stringify(STORY_CHAPTERS[g.chapter.id]).includes(`"id":"${g.chapter.step}"`), g.chapter.step);
+  }
+  const all = [...FRIEND_UNLOCKS.filter((u) => u.kind === 'recipe'), ...RECIPE_GIFTS].flatMap((u) => u.recipes);
+  assert.equal(new Set(all).size, all.length);
+  for (const id of all) assert.ok(R.recipeOf(id), id);
+});
+
+test('H5 · nur neue Gerichte und die fünf Glimmerrezepte sind neu gesperrt, ohne Kammgebirge ist Glimmer offen', () => {
+  const GLIMMER = ['ingot', 'tool.hoe', 'tool.can', 'tool.pick', 'tool.axe'].map((x) => (x === 'ingot' ? 'recipe.ingot.glimmer' : `recipe.${x}.glimmer`));
+  const OLD = ['recipe.tool.hoe.iron', 'recipe.tool.can.iron', 'recipe.food.honey_milk', 'recipe.food.beet_stew'];      // schon vor H5 ab Ruf
+  const fresh = new Set(R.DISHES.slice(24).map((d) => `recipe.food.${d.id}`));
+  const locked = (records) => R.RECIPES.map((r) => r.id).filter((id) => friendRecipeLock(id, records));
+  const story = locked({ story: STORY });
+  for (const id of story) assert.ok(fresh.has(id) || GLIMMER.includes(id) || OLD.includes(id), id);
+  assert.deepEqual(new Set(story.filter((id) => GLIMMER.includes(id))), new Set(GLIMMER));
+  assert.deepEqual(locked({}).filter((id) => GLIMMER.includes(id)), [], 'Welt ohne Kammgebirge');
+});
+
+test('H5 · Minzsaat gibt es bei Rosweth ab Ruf 0, die Versandkiste führt sie weiter', () => {
+  const mint = R.SHOPS.rosweth.buy.find((o) => o.itemId === 'item.seed.mint');
+  assert.equal(mint.requiredReputation, 0);
+  assert.ok(R.CATALOG.includes('item.seed.mint'));
+  assert.ok(!FRIEND_UNLOCKS.some((u) => u.offers?.includes('item.seed.mint')));
 });

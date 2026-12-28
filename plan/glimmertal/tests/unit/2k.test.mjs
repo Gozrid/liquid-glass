@@ -64,8 +64,11 @@ const tmod = (rel) => pathToFileURL(path.join(TMP, 'glimmer', rel)).href;
 
 const R = await import(tmod('content/recipes.js'));
 // 7M: manche Rezepte öffnet erst der Ruf im Dorf (friendRecipeLock). Die Prüfung „jedes Rezept einmal“ gibt dafür den nötigen Ruf.
-const { FRIEND_UNLOCKS } = await import(tmod('content/people/unlocks.js'));
+const { FRIEND_UNLOCKS, RECIPE_GIFTS } = await import(tmod('content/people/unlocks.js'));
 const FRIEND_REP = Object.fromEntries(FRIEND_UNLOCKS.filter((u) => u.kind === 'recipe').map((u) => [u.personId, { value: u.reputation }]));
+// Korrekturen H5: Aufträge und Nebengeschichten, die Rezepte öffnen
+const QUESTS_DONE = Object.fromEntries(['hedda', ...RECIPE_GIFTS.flatMap((g) => g.quest ?? [])].map((id) => [id, { stage: 'completed', day: 1 }]));
+const SIDES_DONE = Object.fromEntries(RECIPE_GIFTS.flatMap((g) => g.side ?? []).map((id) => [id, { step: 'frei' }]));
 const { ITEMS, itemDef } = await import(tmod('content/items.js'));
 const { createBlocks } = await import(tmod('content/blocks.js'));
 const { createSimulation, baseRules } = await import(tmod('sim/actions.js'));
@@ -381,7 +384,7 @@ test('craft.make: count, von Hand mit beliebigem pos, neue Posten auf die Leiste
 
 test('jedes Rezept einmal herstellen: Zutaten genau verbraucht, Ergebnis genau erhalten', () => {
   for (const r of R.RECIPES) {
-    const h = host({ records: { ...inventory({ ...r.in }), villageQuest: { hedda: { stage: 'completed', day: 1 } }, villageReputation: FRIEND_REP }, day: 3 });
+    const h = host({ records: { ...inventory({ ...r.in }), villageQuest: QUESTS_DONE, sideStory: SIDES_DONE, villageReputation: FRIEND_REP }, day: 3 });
     const pos = r.station ? AT[r.station] : undefined;
     if (!r.days) {
       h.ok('a', 'craft.make', { recipeId: r.id, ...(pos ? { pos } : {}) });
