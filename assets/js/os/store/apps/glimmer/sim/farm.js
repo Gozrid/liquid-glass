@@ -532,7 +532,8 @@ export const seeksPet = (records, actorId) => !!actorId && finaleDone(records) &
  * tick = Uhr. Reihenfolge: eigenes Wesen (Mitbringsel, Streicheln), fremdes Wesen (Streicheln), wildes Wesen (Glimmerbeere
  * anbieten), Feld mit Dünger in der Hand (Düngen), Feld mit reifer Glimmerpflanze und Glimmerbeere in der Hand (Anbieten).
  * Wer nach dem Finale noch kein Wesen hat, erfährt hier davon (H16): Mit der Beere in der Hand bleibt die Pflanze am Tag stehen
- * ({ none, hint }), sonst trägt das Ernten eine zweite Zeile note. Ob vor der Pflanze etwas anderes dran ist, weiß hof.js · handUse.
+ * ({ none, hint }), sonst trägt das Ernten eine zweite Zeile note. Ob vor der Pflanze oder hinter dem
+ * wilden Wesen etwas anderes dran ist, weiß hof.js · handUse.
  */
 export function farmUseOf({ target = null, pet = null, held = null, records = {}, actorId = null, tick = 0 } = {}) {
   const day = timeOf(Number.isFinite(tick) && tick >= 0 ? tick : 0, dayLengthOf(records)).day;

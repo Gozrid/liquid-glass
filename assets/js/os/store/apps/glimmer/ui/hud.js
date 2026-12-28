@@ -989,8 +989,9 @@ style('glimmer-hud', `
 .glim-hud-coin { flex: none; width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), inset 0 0 0 1.5px rgba(150, 100, 20, .7);
   background: radial-gradient(circle at 36% 30%, #fff4c8 0 16%, #f6cf72 17% 58%, #c8923a 59%); }
 .glim-hud-wait .glim-hud-ico { color: #f4ecc8; }
-.glim-hud-hint { position: absolute; left: 50%; top: calc(50% + 26px); transform: translateX(-50%); display: flex; align-items: center; gap: 7px;
-  max-width: min(86cqw, 380px); box-sizing: border-box; padding: 3px 12px 3px 4px; border-radius: 12px; background: rgba(10, 16, 26, .7);
+/* --hint-side, --hint-down, --hint-room: Am Tablet weicht er den Touch-Flächen aus (dodgeFaces) */
+.glim-hud-hint { position: absolute; left: 50%; top: calc(50% + 26px + var(--hint-down, 0px)); transform: translateX(calc(-50% - var(--hint-side, 0px))); display: flex; align-items: center; gap: 7px;
+  max-width: min(86cqw, 380px, var(--hint-room, 380px)); box-sizing: border-box; padding: 3px 12px 3px 4px; border-radius: 12px; background: rgba(10, 16, 26, .7);
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .24), 0 3px 12px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .8); font-size: 13px; }
 .glim-hud-hint[hidden] { display: none; }
 .glim-hud-hint b { font-weight: 650; overflow-wrap: anywhere; }
@@ -1421,6 +1422,29 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     onSlot(Number(b.dataset.slot));
   };
   bar.addEventListener('click', pick);
+  /**
+   * Ab 600 px Breite: Läge der Hinweis unter dem Fadenkreuz auf einer Touch-Fläche (Tablet hochkant), rückt er nach links, bis er davor
+   * endet. Träfe er dort die Anzeigen, steht er unter ihnen, und auf Höhe der linken Flächen zwischen beiden Gruppen.
+   */
+  function dodgeFaces() {
+    const put = (side, down, room) => { for (const [k, px] of [['--hint-side', side], ['--hint-down', down], ['--hint-room', room]]) if (px) hint.style.setProperty(k, `${px}px`); else hint.style.removeProperty(k); };
+    put(0, 0, 0);
+    if (hint.hidden || el.clientWidth < 600) return;
+    const GAP = 6, faces = [...el.closest('.glim-input')?.querySelectorAll(':scope > .glim-touch .glim-touch-btn') ?? []].map((b) => b.getBoundingClientRect()).filter((b) => b.width);
+    const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top - 2;
+    const at = hint.getBoundingClientRect(), hit = faces.filter((b) => meets(at, b));
+    if (!hit.length) return;
+    const end = Math.min(...hit.map((b) => b.left)) - GAP, side = Math.ceil(at.right - end);
+    put(side, 0, 0);
+    const above = info.getBoundingClientRect(), moved = hint.getBoundingClientRect();
+    const down = meets(moved, above) ? Math.ceil(above.bottom + GAP - moved.top) : 0;
+    if (down) put(side, down, 0);
+    const now = hint.getBoundingClientRect(), left = faces.filter((b) => b.right < end && meets(now, b));
+    if (!left.length) return;
+    const room = Math.floor(end - Math.max(...left.map((b) => b.right)) - GAP);
+    put(0, down, room);
+    put(Math.ceil(hint.getBoundingClientRect().right - end), down, room);
+  }
   /** Platz der Meldung neben „Tagebuch“, wenn am Handy eine Gabe in der Hand ist (Regeln bei .glim-hud-form). */
   const said = {};
   function placeStatus() {
@@ -1471,6 +1495,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
   /** Am Handy mit einer Gabe in der Hand: Hinweis und Zeile der Gabe teilen sich den Platz über dem Fadenkreuz (Regeln bei .glim-hud-form). */
   function fitHint() {
     if (gone) return;
+    dodgeFaces();
     if (el.dataset.hintTight) el.dataset.hintTight = '';
     if (form.hidden || hint.hidden || el.clientWidth >= 600) return;
     const meets = () => { const a = hint.getBoundingClientRect(), b = form.getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom + 2; };
