@@ -154,3 +154,57 @@ test('H7 · Meldung beim Abbauen und Hinweis am hungrigen Tier', () => {
   assert.deepEqual(hint({ mood: 0, fed: 4 }), ['animal.pet', 'Streicheln · Kuh']);
   assert.deepEqual(hint({ mood: 1, fed: 2 }, true), ['animal.pet', 'Streicheln · Kuh']);
 });
+
+// ---------- H8 ----------
+const bed = (pos, id, more = {}, rest = {}) => ({ [key(pos)]: { pos, tilled: 5, ...rest, ...(id ? { crop: { id: `crop.${id}`, sown: 6, by: 'a', days: 1, ...more } } : {}) } });
+test('H8 · Ausgraben: der Baum gibt genau einen Setzling, das Beet ist sofort wieder besäbar', () => {
+  const pos = [11, 2, 9], build = (id, more) => field({ set: [[...pos, 'block.soil_sown']], records: { field: bed(pos, id, more, { wet: 1 }) }, items: { 'item.seed.carrot': 1 } });
+  for (const [name, days] of [['apple', 3], ['cherry', 18], ['pear', 0]]) {
+    const g = build(name, { days, fertilized: true });
+    assert.equal(g.act('farm.clear', { pos, uproot: true }), 'ok');
+    assert.deepEqual(g.items(), { 'item.seed.carrot': 1, [`item.seed.${name}`]: 1 });
+    assert.deepEqual(g.rec().field[key(pos)], { pos, tilled: 5, wet: 1 });
+    assert.equal(g.world.getBlock(...pos), 'block.soil');
+    assert.equal(g.act('farm.clear', { pos, uproot: true }), 'not_soil', 'ein zweites Mal gibt es nichts');
+    assert.equal(g.act('farm.sow', { pos, itemId: `item.seed.${name}` }), 'ok');
+    assert.equal(g.rec().field[key(pos)].crop.days, undefined, 'das Wachstum beginnt neu');
+    assert.equal(g.rec().energy, undefined, 'ohne Kraft');
+  }
+  const carrot = build('carrot');
+  assert.equal(carrot.act('farm.clear', { pos, uproot: true }), 'ok');
+  assert.deepEqual(carrot.items(), { 'item.seed.carrot': 1 });
+  assert.equal(carrot.act('farm.sow', { pos, itemId: 'item.seed.carrot' }), 'ok');
+});
+test('H8 · Reifes und Verdorrtes lehnt die Regel ab, ohne uproot bleibt alles beim Alten', () => {
+  const pos = [11, 2, 9], build = (more) => field({ set: [[...pos, 'block.soil_sown']], records: { field: bed(pos, 'apple', more) } });
+  for (const [more, payload, want] of [
+    [{ days: 20, ripe: true }, { pos, uproot: true }, 'not_needed'], [{ dead: true }, { pos, uproot: true }, 'not_needed'],
+    [{}, { pos }, 'not_soil'], [{}, { pos, uproot: false }, 'invalid'], [{}, { pos, uproot: true, more: 1 }, 'invalid'],
+  ]) {
+    const g = build(more), before = g.rec();
+    assert.equal(g.act('farm.clear', payload), want);
+    assert.deepEqual(g.rec().field, before.field);
+  }
+  const far = field({ reach: 5, set: [[30, 2, 9, 'block.soil_sown']], records: { field: bed([30, 2, 9], 'apple') } });
+  assert.equal(far.act('farm.clear', { pos: [30, 2, 9], uproot: true }), 'out_of_reach');
+  const empty = field({ set: [[...pos, 'block.soil']], records: { field: bed(pos, null) } });
+  assert.equal(empty.act('farm.clear', { pos, uproot: true }), 'not_soil');
+  assert.equal(empty.act('farm.clear', { pos }), 'ok');
+  assert.equal(empty.world.getBlock(...pos), 'block.grass');
+});
+test('H8 · Abbauen fragt erst nach und sendet beim zweiten Mal binnen drei Sekunden auf dieselbe Pflanze', () => {
+  const pos = [11, 2, 9], look = (id, more, blockId = 'block.soil_sown', at = pos) => HOF.clearOf({ hit: at, blockId }, { field: bed(at, id, more) });
+  assert.deepEqual(look('apple'), { kind: 'farm.clear', payload: { pos, uproot: true }, verb: 'Ausgraben', confirm: 'Apfelbaum ausgraben? Noch einmal abbauen.' });
+  assert.equal(look('carrot').confirm, 'Möhre ausreißen? Noch einmal abbauen.');
+  assert.deepEqual(look('carrot', { ripe: true }), { none: true, hint: 'Erst ernten.' });
+  assert.deepEqual(look('carrot', { dead: true }), { kind: 'farm.harvest', payload: { pos }, verb: 'Abräumen' });
+  assert.equal(look(null, {}, 'block.soil').verb, 'Einebnen');
+  assert.equal(HOF.clearOf({ hit: pos, blockId: 'block.soil_sown' }, {}), null);
+  const apple = look('apple'), first = HOF.askTwice(null, apple, 1000);
+  assert.equal(first.send, false);
+  assert.deepEqual(HOF.askTwice(first.asked, apple, 4000), { asked: null, send: true });
+  assert.equal(HOF.askTwice(first.asked, apple, 4001).send, false, 'zu spät: neue Rückfrage');
+  assert.equal(HOF.askTwice(first.asked, look('apple', {}, 'block.soil_sown', [12, 2, 9]), 1500).send, false, 'andere Zelle');
+  assert.equal(HOF.askTwice(first.asked, look('carrot'), 1500).send, false, 'andere Pflanze');
+  assert.equal(HOF.askTwice(first.asked, look(null, {}, 'block.soil'), 1500).send, true);
+});

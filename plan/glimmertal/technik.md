@@ -1092,6 +1092,9 @@ farm.harvest { pos }                  invalid · checkTarget · not_soil (kein F
                                       reif: Ernte ins Inventar (give, toBar). Trägt sie erneut: days = crop.days − regrow, ripe entfällt.
                                       Sonst und bei dead (ohne Ernte, ohne Kraft): Pflanze weg, Block wieder block.soil.
 farm.clear { pos }                    invalid · checkTarget · not_soil (kein Feld oder Feld mit Pflanze)   → Feld weg, Block block.grass
+farm.clear { pos, uproot: true }      invalid · checkTarget · not_soil (kein Feld mit Pflanze auf block.soil_sown) · not_needed (reif oder verdorrt)
+                                      → Pflanze weg, Block block.soil, tilled und wet bleiben. Ein Baum gibt seinen Setzling zurück (H8).
+                                      „Abbauen“ fragt vorher nach und sendet erst beim zweiten Mal binnen drei Sekunden (hof.js · clearOf, askTwice)
 animal.place { pos, itemId }          invalid · checkTarget · nothing_there (kein block.trough) · no_material · no_room (schon 4 Tiere an diesem Trog)
                                       → animal['a' + (state.rev + 1)] = { id, kind, home: pos, born: heute, since: 0, mood: 3 }, inventory
 animal.feed { pos }                   invalid · checkTarget · nothing_there · no_material (kein item.feed) · full (Trog voll)

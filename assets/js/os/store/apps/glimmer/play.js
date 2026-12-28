@@ -63,7 +63,7 @@ import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, handUse, goalFirst, clearOf, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { animalAt, waterAt, handUse, goalFirst, clearOf, askTwice, CONFIRM_MS, hintOf, canLevel, packedText, propsOf, troughProps, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
@@ -299,6 +299,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let stopAsked = false;          // rest.stop ist unterwegs
   const friendDue = [];           // Sätze zu neuen Freundschaftsstufen, die noch warten (B26)
   let friendNow = null;           // { text, left } der Satz, der gerade steht
+  let digAsked = null;            // Rückfrage vor dem Ausgraben, die noch gilt (H8, hof.js · askTwice)
   const invites = createInvites({ actorId, otherId });      // was die andere anstößt (B25)
   const cardsDue = [];            // Kapitel, deren Abschlusskarte noch aussteht (G7)
   let giftDue = null;             // neue Gabe, deren Meldung noch aussteht
@@ -1205,8 +1206,15 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     if (!target) return;
     if (name === 'break') {
-      const clear = clearOf(target, rec);          // leerer Ackerboden wird wieder Gras
-      if (clear) request(clear.kind, clear.payload); else request('block.remove', { pos: [...target.hit] });
+      const clear = clearOf(target, rec);          // Beet: einebnen, abräumen oder nach einer Rückfrage ausgraben (H8)
+      if (clear?.none) { hud.setStatus(clear.hint); return; }
+      if (clear) {
+        const step = askTwice(digAsked, clear, performance.now());
+        digAsked = step.asked;
+        if (!step.send) { hud.setStatus(clear.confirm, null, CONFIRM_MS); return; }
+        if (clear.confirm) hud.setStatus('');
+        request(clear.kind, clear.payload);
+      } else request('block.remove', { pos: [...target.hit] });
       return;
     }
     const s = hotbar()[slot];
@@ -1618,7 +1626,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       // Was sich nicht abbauen lässt, zeigt nicht „Abbauen“: „Benutzen“, wenn Q hier etwas tut, sonst nur den Namen
       // Mit einer Gabe baut „Abbauen“ nichts ab: Dann steht nur der Name da, die Zeile der Gabe nennt beide Tasten (B24)
       if (gift || (formStart && ziel.mode === 'break')) Object.assign(ziel, { mode: 'break', verb: '' });
-      else if (ziel.mode === 'break' && world.blocks.list[world.blocks.index[target.blockId]]?.breakable === false) ziel.verb = clearOf(target, rec) ? 'Einebnen' : use && !use.none ? 'Benutzen' : '';
+      else if (ziel.mode === 'break' && world.blocks.list[world.blocks.index[target.blockId]]?.breakable === false) ziel.verb = clearOf(target, rec)?.verb ?? (use && !use.none ? 'Benutzen' : '');
     }
     hud.setTarget(ziel);
     // Hinweis am Fadenkreuz: was „Benutzen“ jetzt tut. Hacken nennt er nur, wenn Saat oder Werkzeug in der Hand liegt:

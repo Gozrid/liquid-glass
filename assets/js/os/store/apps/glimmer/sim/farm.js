@@ -31,7 +31,9 @@
 //   farm.harvest { pos }         invalid · checkTarget · not_soil (kein Feld mit Pflanze auf block.soil_sown)
 //                                · not_ripe · no_energy (1). Tot oder unbekannte Pflanze: ohne Ernte und Kraft weg, block.soil.
 //                                Reif: Ernte (give, toBar), mit regrow days = crop.days − regrow ohne ripe, sonst weg, block.soil.
-//   farm.clear { pos }           invalid · checkTarget · not_soil (kein Feld auf block.soil, oder mit Pflanze) → Feld weg, block.grass
+//   farm.clear { pos, uproot? }  invalid · checkTarget · not_soil (kein Feld auf block.soil, oder mit Pflanze) → Feld weg, block.grass
+//                                uproot: true gräbt aus (H8): not_soil (kein Feld mit Pflanze auf block.soil_sown) · not_needed (reif,
+//                                verdorrt oder unbekannt: farm.harvest) → block.soil, tilled und wet bleiben. Ein Baum gibt seinen Setzling
 //   animal.place { pos, itemId } invalid (kein Tier) · checkTarget · nothing_there (kein block.trough) · no_material
 //                                · no_room (TROUGH_ANIMALS Tiere mit home pos) → animal['a' + (rev + 1)], inventory
 //   animal.feed { pos }          invalid · checkTarget · nothing_there · no_material (kein Futter) · full (Trog voll)
@@ -254,13 +256,21 @@ export const farmRules = Object.freeze({
     return { blocks: cleared.blocks, records: [...cleared.records, inventory, energy] };
   },
 
-  /** Leeres Feld zurück zu Gras (Abbauen auf Ackerboden). */
-  'farm.clear'(ctx, { payload }) {
-    if (!validPos(payload)) return INVALID;
+  /** Abbauen auf Ackerboden: leeres Feld zurück zu Gras, mit uproot die Pflanze heraus. */
+  'farm.clear'(ctx, { actorId, payload }) {
+    const uproot = payload?.uproot === true;
+    if (!validPos(payload, uproot ? ['uproot'] : [])) return INVALID;
     const pos = payload.pos;
     const why = checkTarget(ctx, pos);
     if (why) return { reject: why };
     const field = fieldOf(ctx, pos);
+    if (uproot) {                                      // H8: Pflanze ausgraben, das Beet bleibt
+      if (!field?.crop || blockAt(ctx, pos) !== SOWN) return { reject: 'not_soil' };
+      const def = cropById(field.crop.id);
+      if (!def || field.crop.dead || field.crop.ripe) return { reject: 'not_needed' };
+      const back = def.tree ? [inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), def.seed, 1), def.seed))] : [];
+      return { blocks: [{ pos: [...pos], blockId: SOIL }], records: [fieldRecord(pos, { ...withoutCrop(field), pos: [...pos] }), ...back] };
+    }
     if (!field || field.crop || blockAt(ctx, pos) !== SOIL) return { reject: 'not_soil' };
     return { blocks: [{ pos: [...pos], blockId: GRASS }], records: [fieldRecord(pos, null)] };
   },

@@ -34,7 +34,11 @@
 //       vor, was hier steht (G1)? Nein, wenn ein Ding mit eigener Bedienung (hasOwnUse) direkt im Blick ist und außerhalb des Kastens
 //       der Marke steht: Wer auf die Kiste schaut, will die Kiste. Ebenso mit Hacke, Saat oder Kanne in der Hand, wenn sie an der
 //       Stelle im Blick etwas zu tun haben. Im Kasten bleibt beides nachrangig (das Fass am Schleusenrad).
-//   clearOf(target, records) → { kind: 'farm.clear', payload, verb } oder null     „Abbauen“ auf leerem Ackerboden
+//   clearOf(target, records) → { kind, payload, verb, confirm? } | { none: true, hint } oder null     „Abbauen“ auf dem Beet: leerer
+//       Ackerboden wird Gras, Verdorrtes kommt weg, eine wachsende Pflanze wird ausgegraben (H8). confirm = Rückfrage beim ersten Mal,
+//       none = reif, dann gilt der Satz hint
+//   askTwice(asked, clear, now) → { asked, send }     zweites Abbauen (H8): asked = Stand vom letzten Mal oder null, now in ms. send erst,
+//       wenn dieselbe Pflanze binnen CONFIRM_MS noch einmal dran ist. Ohne confirm sofort
 //   canLevel(inventory, records, actorId) → { water, power } der besten Kanne oder null (Balken in der Leiste)
 //   hintOf(use) → String                                     Text für hud.setHint
 //   packedText({ before, after, pos, animals }) → String    Meldung nach dem Abbauen (H7): was außer dem Block selbst in die Tasche kam
@@ -203,9 +207,24 @@ export function goalFirst({ goal, ...view }) {
 }
 
 export function clearOf(target, records = {}) {
-  if (!target || target.blockId !== 'block.soil') return null;
-  if (records.field?.[key(target.hit)]?.crop) return null;
+  const pos = target && [...target.hit], crop = target && records.field?.[key(pos)]?.crop;
+  if (target?.blockId === 'block.soil_sown' && crop) {
+    const def = CROP_BY_ID.get(crop.id);
+    if (!def || crop.dead) return { kind: 'farm.harvest', payload: { pos }, verb: 'Abräumen' };
+    if (crop.ripe) return { none: true, hint: 'Erst ernten.' };
+    const verb = def.tree ? 'Ausgraben' : 'Ausreißen';
+    return { kind: 'farm.clear', payload: { pos, uproot: true }, verb, confirm: `${def.name} ${verb.toLowerCase()}? Noch einmal abbauen.` };
+  }
+  if (target?.blockId !== 'block.soil' || crop) return null;
   return { kind: 'farm.clear', payload: { pos: [...target.hit] }, verb: 'Einebnen' };
+}
+
+export const CONFIRM_MS = 3000;
+export function askTwice(asked, clear, now) {
+  if (!clear.confirm) return { asked: null, send: true };
+  const what = `${key(clear.payload.pos)} ${clear.confirm}`;
+  const send = asked?.what === what && now <= asked.until;
+  return { asked: send ? null : { what, until: now + CONFIRM_MS }, send };
 }
 
 const BED_WORK = new Set(['farm.till', 'farm.sow', 'farm.water', 'farm.harvest', 'farm.fertilize', 'animal.feed']);
