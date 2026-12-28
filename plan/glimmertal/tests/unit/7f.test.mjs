@@ -720,10 +720,10 @@ test('petProps, wildPetProps, petAt und farmUseOf: Wesen im Bild, im Blick und w
   const fresh = { ...records, pet: {} };
   assert.deepEqual(SF.farmUseOf({ records: fresh, tick: night, pet: wild[0], actorId: 'a', held: CF.GLIMMER_FRUIT }),
     { kind: 'pet.adopt', payload: { pos: [3, 0, 3] }, verb: 'Anbieten', what: 'Glimmerbeere für Funkelfuchs' });
-  assert.equal(SF.farmUseOf({ records: fresh, tick: night, pet: wild[0], actorId: 'a', held: null }), null, 'ohne Frucht in der Hand');
+  assert.deepEqual(SF.farmUseOf({ records: fresh, tick: night, pet: wild[0], actorId: 'a', held: null }), { none: true, hint: 'Nimm eine Glimmerbeere in die Hand.' }, 'ohne Frucht in der Hand (H16)');
   assert.equal(SF.farmUseOf({ records: fresh, tick: day, pet: wild[0], actorId: 'a', held: CF.GLIMMER_FRUIT }), null, 'am Tag');
   assert.deepEqual(SF.farmUseOf({ records: fresh, tick: night, target: { hit: [3, 0, 3], blockId: 'block.soil_sown' }, actorId: 'a', held: CF.GLIMMER_FRUIT }).kind, 'pet.adopt');
-  assert.equal(SF.farmUseOf({ records: fresh, tick: night, target: { hit: [3, 0, 3], blockId: 'block.soil_sown' }, actorId: 'a', held: 'item.seed.carrot' }), null, 'sonst Ernten (useOf)');
+  assert.equal(SF.farmUseOf({ records: fresh, tick: night, target: { hit: [3, 0, 3], blockId: 'block.soil_sown' }, actorId: 'a', held: 'item.seed.carrot' }).kind, 'farm.harvest', 'sonst Ernten, mit einem Satz dazu (H16)');
   assert.deepEqual(use({ target: { hit: [6, 0, 3], blockId: 'block.soil_sown' }, held: CF.FERTILIZER }), { kind: 'farm.fertilize', payload: { pos: [6, 0, 3] }, verb: 'Düngen', what: 'Möhre' });
   assert.equal(use({ target: { hit: [9, 0, 3], blockId: 'block.soil_sown' }, held: CF.FERTILIZER }), null, 'schon gedüngt');
   assert.equal(use({ target: { hit: [3, 0, 3], blockId: 'block.soil_sown' }, held: CF.FERTILIZER }), null, 'reif');

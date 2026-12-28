@@ -53,20 +53,21 @@ import { moveBody, BODY, raycast, solidAt } from './world/collision.js';
 import { createSimulation, baseRules, formRules, giftRules } from './sim/actions.js';
 import { blueprintRules, blueprintCells, blueprintNeed, blueprintSkips } from './sim/building.js';
 import { farmRules, farmSystem, hiveSites, troughSites, troughsOf } from './sim/farm.js';
-import { craftRules } from './sim/crafting.js';
+import { SHARED_BONUS, craftRules, sharedMeal } from './sim/crafting.js';
 import { MAX_COUNT as STORAGE_MAX, tradeRules, tradeSystem, chestRules, shopRules, shopView, orderCatalog } from './sim/trade.js';
-import { createVillage, villageRules, villageConversation, villageFestival } from './sim/village.js';
+import { createVillage, festivalAhead, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { CONTENT, contentOf, upgradeContent } from './save/migrations.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
-import { daySystem, calendarOf, MORNING } from './sim/clock.js';
-import { animalAt, waterAt, useOf, clearOf, hintOf, canLevel, propsOf, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
+import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
+import { animalAt, waterAt, handUse, goalFirst, clearOf, hintOf, canLevel, propsOf, troughProps, animalProps, shadowsAtNight, shadowPropsOf, dateOf } from './hof.js';
 import { skyAt } from './render/sky.js';
 import { aimFrom, EYE } from './render/camera.js';
 import { mountFigure } from './render/figure.js';
+import { HEART_TIME } from './render/actors.js';
 import { createStage } from './stage.js';
 import { createRoomView, frameTime, jumped, lerp, mix, tooClose } from './poses.js';
 import { attachInput } from './ui/input.js';
@@ -79,7 +80,7 @@ import { chapterCard, chapterEnds } from './ui/chapter-card.js';
 import { mountPanels } from './ui/panels.js';
 import { mountVillagePanel } from './ui/village.js';
 import { infoLine } from './ui/item-info.js';
-import { animalOfItem, freeStalls } from './content/farm.js';
+import { animalOfItem, FEED, freeStalls } from './content/farm.js';
 import { isCreditsStep, mountJournal } from './ui/journal.js';
 import { turnOf, wayTo } from './ui/compass.js';
 import { bindAudioGate, createAudioGate } from './audio/context.js';
@@ -97,7 +98,7 @@ import { reviveRules } from './sim/thread.js';
 import { guardianProps, guardianAt, strikeOf } from './sim/encounters.js';
 import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
 // 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
-import { farmExtraRules, petProps, wildPetProps, petAt, farmUseOf } from './sim/farm.js';
+import { farmExtraRules, petProps, wildPetProps, petAt, dayNotes, berryNote, eveningNote } from './sim/farm.js';
 import { sowSeasons, finaleDone } from './content/farm.js';
 // 7N · Namen, Kleidung, Tageslänge
 import { clockFor, dayLengthOf } from './sim/clock.js';
@@ -145,6 +146,7 @@ const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', '
   'buff',                             // 7G: laufende Stärke eines Gerichts je Figur (Licht, Anzeige)
   'mapSeen', 'mapMark',               // 7M: besuchte Flächen und Markierungen der Karte
   'scene', 'sceneSeen',               // laufende Szene, gesehene Szenen
+  'farmday',                          // H18: Ist der Hof heute schon abgerechnet? Erst dann nennt die Morgenkarte hungrige Tiere
   ...COMBAT_RECORDS, 'pet'];          // 7F: Glimmerwesen der Figuren
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
 const AUDIO_KEY = 'glimmer.audio';     // Lautstärke für Klang und Musik, je Gerät gemerkt
@@ -157,6 +159,8 @@ const SCENE_VIEW = 6;                   // Szenen mit weitem Blick (wide: true) 
 const SCENES_KEY = 'glimmer.scenes';    // 'aus' bei der Gastgeberin: Szenen beginnen nicht von selbst (Prüfungen des übrigen Spiels)
 const FIGURE_KEY = 'glimmer.figur.';    // + worldId: Dieses Gerät hat die Frage nach der eigenen Figur beantwortet (B10)
 const HALVES_KEY = 'glimmer.anhaenger';  // je Gerät: der Hinweis auf die leuchtenden Steinhälften kam schon
+const EVENING_KEY = 'glimmer.abend.';   // + worldId: „Tag:Meldung“ der letzten Meldung am Abend, damit sie nach dem Neuladen nicht noch einmal kommt (H19)
+const BERRY_KEY = 'glimmer.beeren.';    // + worldId: Dieses Gerät weiß, dass reife Glimmerpflanzen Besuch anlocken (H16)
 const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf die erste Auskunft über Szenen wartet
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
@@ -300,6 +304,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let fixedProps = null;          // Felder, Pflanzen und Aufträge für die Darstellung (null = neu bilden)
   let propsDay = -1;
   let shadowProps = null;
+  let feedProps = null;           // Futter in den Trögen für die Darstellung (null = neu bilden)
   let troughs = null;             // stehende Tröge der Welt (null = neu suchen)
   let hudKey = { energy: '', coins: '', date: '', hint: '', rest: '', scene: '' };
   let stopAsked = false;          // rest.stop ist unterwegs
@@ -356,7 +361,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (delta.blocks?.length) { water.changed(delta.blocks); village?.changed(delta.blocks); }
     if (touched.has('field') || touched.has('station')) fixedProps = null;
     if (touched.has('field') || delta.blocks?.length) shadowProps = null;
-    if (touched.has('trough') || delta.blocks?.length) troughs = null;
+    if (touched.has('trough') || delta.blocks?.length) troughs = feedProps = null;
     if (!rec.rest[actorId]) stopAsked = false;
     if (PANEL_TOUCH.some((name) => touched.has(name))) refreshPanel();
     if (touched.has('blueprint')) { freeform = freeformNext(freeform, { type: 'sync', blueprints: rec.blueprint }); freeMarks.key = ''; }
@@ -488,7 +493,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       blocks, onBar: (bar) => request('inventory.bar', { bar }), onClose: () => {},
       onUse: (itemId) => { if (itemDef(itemId)?.kind === 'food') request('food.eat', { itemId }); },
       onWear: (itemId) => openAvatar({ piece: pieceOfItem(itemId)?.id }),
-      info: (itemId) => infoLine(itemId, { day: today(), records: rec, stalls: freeStalls(rec, allTroughs()) }),
+      info: (itemId) => infoLine(itemId, { day: today(), records: rec, actorId, stalls: freeStalls(rec, allTroughs()) }),
       onCraft: () => openPanel({ kind: 'craft', station: null, pos: null }),
     }),
     wheel: mountGestureWheel(el, { onPick: (kind) => showGesture(kind), onClose: () => {} }),
@@ -595,7 +600,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         conversation, blueprint, festival,
         festivalParticipated: !!festival && rec.villageFestival[festival.id]?.year === calendarOf(today()).year,
         shop: shopView({ state, world, actor: cur[actorId], config }, panel.personId),
-        items: inventory().items, coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec, stalls: freeStalls(rec, allTroughs()),
+        items: inventory().items, coins: rec.purse.main?.coins ?? 0, notice: dialogNotice, day: today(), records: rec, actorId, stalls: freeStalls(rec, allTroughs()),
       };
     }
     if (panel.kind === 'chest') {
@@ -604,7 +609,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (panel.kind === 'crate') {
       return {
         pos: [...panel.pos], inventory: plain(inventory()), shipping: bagOf('shipping'), delivery: bagOf('delivery'), order: bagOf('order'),
-        catalog: orderCatalog(village), coins: rec.purse.main?.coins ?? 0, day: today() + 1, records: rec, stalls: freeStalls(rec, allTroughs()),   // die Ware kommt morgen
+        catalog: orderCatalog(village), coins: rec.purse.main?.coins ?? 0, day: today() + 1, records: rec, actorId, stalls: freeStalls(rec, allTroughs()),   // die Ware kommt morgen
       };
     }
     const station = panel.station ? { id: panel.station.id, name: panel.station.name, pos: [...panel.pos] } : null;
@@ -685,6 +690,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (kind === 'village.talk' && by === actorId && volume.voice > 0) return;                   // hier spricht die Person selbst (speak)
     sounds.play(name, by && cur[by] ? { pos: [...cur[by].pos] } : {});
   }
+  const berryKey = BERRY_KEY + checkpoint.worldId;
   /** Morgen: die Abrechnung der Nacht im HUD, sobald der Verkauf gebucht ist (technik.md 11.8 showSummary). */
   function morning() {
     const l = rec.ledger.main;
@@ -694,11 +700,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const woke = morningEnergy ?? energy?.value ?? null;
     const note = woke === null ? null : woke <= MORNING.empty ? 'exhausted' : woke <= MORNING.awake ? 'awake' : woke <= MORNING.late ? 'late' : null;
     morningEnergy = null;
+    const berries = !prefs.get(berryKey, null), berry = berries && berryNote(rec, actorId);
+    const notes = dayNotes(l.day, rec, { actorId, berries });
     showMorning({
       day: l.day, date, weather: date.weather, earned: l.earned || 0,
       sold: Object.keys(l.sold || {}).sort().map((itemId) => ({ itemId, n: l.sold[itemId] })),
       energy: energy ? { value: energy.value, max: energy.max } : null,
       ...(note ? { note } : {}),
+      notes, berries: !!berry && notes.includes(berry),
     });
   }
   /**
@@ -712,6 +721,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     cardShown = card;
     calm();
     hud.showSummary(card);
+    if (card.berries) prefs.set(berryKey, true);
     if (card.earned > 0 && !again) sounds.play('coins');
   }
   /** Vor einer Pause oder Szene: Eine offene Karte kommt danach wieder. */
@@ -743,6 +753,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     halvesSeen = true;
     prefs.set(HALVES_KEY, true);
     hud.setStatus('Schau auf eure Anhänger.');
+  }
+  /** Abend vor der neuen Jahreszeit, Mitternacht, halb zwei (H19): jede Meldung einmal je Tag, sobald die Figur frei steht. */
+  const eveningKey = EVENING_KEY + checkpoint.worldId;
+  let eveningTold = prefs.get(eveningKey, null);
+  function eveningHint() {
+    if (!hasStory && !rec.calendar.main) return;
+    const time = worldClock().timeOf(lastTick), due = eveningNote(time, rec), id = due && `${time.day}:${due.id}`;
+    if (!due || id === eveningTold) return;
+    eveningTold = id;
+    prefs.set(eveningKey, id);
+    hud.setStatus(due.text);
   }
   /** „Aufstehen“ im HUD und jede Bewegung im Liegen: die Ruhe beenden, einmal fragen genügt. */
   function wakeUp() {
@@ -795,15 +816,25 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     hud.setPending(true);
     send('reliable', { type: 'action', ...action });
   }
+  let mealAt = -Infinity;         // Uhr des letzten gemeinsamen Essens: so lange steigen die Herzen auf (H22)
   /** Eine Revision dieses Geräts: Spiegel nachführen, Journal benachrichtigen. */
   function record(delta, kind = null) {
     const idle = !rec.scene.main;
+    const fed = kind === 'animal.feed' && delta.cause?.actorId === actorId ? delta.records?.find((r) => r.collection === 'trough') : null;
+    const had = fed ? rec.trough[fed.id]?.feed ?? 0 : 0;
     absorb(delta);
+    if (fed) hud.setStatus(`${fed.value.feed - had} Futter eingefüllt, ${inventory().items?.[FEED] || 'keins'} übrig.`);
     // Beginnt eine Szene gleich nach einem Ortswechsel (Ballonfahrt), kennt kein Schritt mehr den neuen Platz: alle Figuren aus dem Stand
     if (rec.scene.main) placeActors(idle ? actorsOf(sim.readState()) : delta);
     sceneCheck = 0;
     if (delta.cause === 'sys.day') morningEnergy = rec.energy[actorId]?.value ?? null;
     chime(delta, kind);
+    if (sharedMeal(delta)) {
+      mealAt = lastTick;
+      teacher.learn('tisch');
+      hud.setStatus(`Zusammen schmeckt es besser: +${SHARED_BONUS} Energie für euch beide.`);
+      sounds.play('story.agree');
+    }
     try { onDelta(delta); } catch (err) { console.error('[glimmer] Journal', err); }
   }
   /** Gastgeberin: Aktion prüfen und anwenden, Delta und Ergebnis an die Gegenstelle. → Ergebnis */
@@ -893,12 +924,19 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const season = calendarOf(today()).season;
     return seeds.find((id) => sowSeasons(cropOfSeed(id)).includes(season)) || seeds[0] || null;
   }
+  /** Was ein Nachmittag im Bett verpassen ließe, für den Hinweis am Bett (H17): das Fest von heute, sonst der Schritt, der auf den Abend wartet (G6). */
+  function aheadToday() {
+    const fest = village ? festivalAhead(lastTick, rec) : null;
+    if (fest) return `heute ist noch ${fest}`;
+    const step = STORY_CHAPTERS.prolog?.steps.find((s) => s.id === rec.story.prolog?.step);
+    return step?.when?.op === 'evening' ? 'ab 18 Uhr geht eure Geschichte weiter' : '';
+  }
   /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
   function useNow() {
     if (sight.person) return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
     // Geschichte: am Leuchtpunkt zustimmen oder bedienen (Korrekturen G1). Wer schon bereit ist, löst hier nichts Fremdes aus (das Fass am See, den Boden darunter)
-    const { goal } = sight;
-    if (goal && (!goal.none || (target && goal.pos.every((v, i) => (i === 1 ? target.hit[1] >= v - 1 && target.hit[1] < v + 2 : Math.abs(target.hit[i] - v) <= 1))))) return goal;
+    // Ein Ding mit eigener Bedienung neben der Marke geht vor, wenn der Blick darauf liegt (die Versandkiste am Landeplatz)
+    if (goalFirst({ goal: sight.goal, target, animal: sight.animal, pet: sight.pet, waterCell: sight.waterCell })) return sight.goal;
     if (target && atFestival()) {
       const market = village.marketAt();
       if (target.hit[0] === market[0] && target.hit[2] === market[2]) {
@@ -911,13 +949,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Wildnis: Schatzkiste öffnen, Inschrift lesen (sim/wild.js, technik.md 16.1)
     const wild = target ? wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: target.blockId, pos: target.hit }) : null;
     if (wild) return wild;
-    // 7F: Glimmerwesen (Mitbringsel, Streicheln, Anbieten) und Düngen vor dem Hof
-    const farm = farmUseOf({ target, pet: sight.pet ?? null, held: heldOwn(), records: rec, actorId, tick: lastTick });
-    if (farm) return farm;
-    const day = today();
-    return useOf({
-      target, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(),
-      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day), stalls: animalOfItem(heldOwn()) ? freeStalls(rec, allTroughs()) : null,
+    // Hof, davor 7F: Glimmerwesen (Mitbringsel, Streicheln, Anbieten) und Düngen
+    const day = today(), time = worldClock().timeOf(lastTick);
+    return handUse({
+      target, pet: sight.pet ?? null, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(), tick: lastTick,
+      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day), minute: time.minute, ahead: aheadToday(), tip: !teacher.knows('tisch'),
+      stalls: animalOfItem(heldOwn()) ? freeStalls(rec, allTroughs()) : null,
     });
   }
   function atFestival() {
@@ -1512,7 +1549,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const t = clock.timeOf(lastTick);
     if (t.label !== clockLabel) {
       clockLabel = t.label;
-      hud.setClock({ label: t.label, day: t.day, night: t.hour >= 21 || t.hour < 6 });
+      hud.setClock({ label: t.label, day: t.day, night: t.hour >= 21 || t.hour < 6, late: t.minute >= LATE_FROM });
     }
     return minute % 1440;
   }
@@ -1600,7 +1637,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Die Gabe erklärt ihre eigene Zeile (B24). Nur Freies Formen sagt hier noch, was „Setzen“ tut, solange „Benutzen“ kein Ziel hat
     const formHint = gift !== 'freiform' ? '' : freeformHand(freeform).mode === 'copy' ? 'Freies Formen · Ecke wählen / verwerfen' : 'Freies Formen · Bauwerk setzen';
     const hint = fightHint || useHint || formHint;
-    if (hint !== hudKey.hint) { hudKey.hint = hint; hud.setHint(hint ? { text: hint, control: fightHint ? 'break' : !useHint ? 'place' : use.hint ? null : 'use' } : null); }
+    const note = hint && hint === useHint ? use.note ?? '' : '', hintKey = note ? `${hint}\n${note}` : hint;
+    if (hintKey !== hudKey.hint) { hudKey.hint = hintKey; hud.setHint(hint ? { text: hint, note, control: fightHint ? 'break' : !useHint ? 'place' : use.hint ? null : 'use' } : null); }
 
     // Hof im HUD: Kraft, Münzen, Datum und Wetter, sobald die Welt den Hof kennt (Inhaltsstand 2)
     const hof = !!rec.calendar.main;
@@ -1616,8 +1654,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Ruhe: Wer liegt, bleibt liegen, bis eine Bewegung rest.stop auslöst
     const resting = !!rec.rest[actorId];
     if (resting && !pending && (axes.right || axes.forward || axes.jump)) wakeUp();
-    const restKey = `${resting ? 1 : 0}${rec.rest[otherId] ? 1 : 0}`;
-    if (restKey !== hudKey.rest) { hudKey.rest = restKey; hud.setRest(restKey === '00' ? null : { self: resting, other: !!rec.rest[otherId] }); }
+    // Vor 18 Uhr sagt zuerst die Meldung, dass die andere ausruhen möchte (B25), danach die Zeile bei der Uhr, dass sie liegt. Nie beide zugleich
+    const told = invites.now() === 'rest', restKey = `${resting ? 1 : 0}${rec.rest[otherId] ? 1 : 0}${told ? 1 : 0}`;
+    if (restKey !== hudKey.rest) { hudKey.rest = restKey; hud.setRest(!resting && !rec.rest[otherId] ? null : { self: resting, other: !!rec.rest[otherId], name: nameOf(rec.look[otherId]), told }); }
 
     // Die andere Figur und Bewohner entfallen im Bild, solange sie dicht vor dem Auge stehen. In einer Szene zeigt die Zeitleiste ihre Figuren
     const veil = (id, pos) => {
@@ -1635,11 +1674,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Die ausgeblendete eigene Figur bleibt in der Liste, aber verborgen: So findet die Umarmung der anderen ihre Partnerin.
     const stone = stoneOf(poses);
     lastStone = stone;
+    const mealAge = Math.max(0, lastTick + part - mealAt) * TICK;
     const actors = Object.entries(poses).map(([id, p]) => ({
       id, slot: slots[id], pos: p.pos, yaw: id === actorId ? look.yaw : p.yaw, pitch: id === actorId ? look.pitch : p.pitch,
       look: rec.look[id] || undefined, held: heldOf(id, p), gesture: isDown(rec, id) ? null : gestureOf(id, p.pos),
       hidden: id === actorId ? hideSelf : veil(id, p.pos),
       ...(rec.rest[id] ? { rest: { bed: rec.rest[id].bed } } : {}),
+      ...(mealAge < HEART_TIME ? { heart: mealAge } : {}),
       ...(isDown(rec, id) ? { fallen: true } : {}),            // W11: liegt am Boden
       ...stone,                                                // 7M: Steinhälfte nach dem Abstand der beiden
     }));
@@ -1724,6 +1765,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     // Hinweise zur Bedienung: Ihre Zeit läuft nur, solange nichts den Kasten verdeckt und die Figur sich bewegen kann
     const free = running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId);
+    if (free && frames % 10 === 0) eveningHint();
     if (free) {
       if (dt > 0 && (axes.right || axes.forward || lastLook !== look.yaw)) teacher.me(me.pos, look.yaw);
       lastLook = look.yaw;
@@ -1746,7 +1788,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     for (const c of flow.chunks) stage.setWater(c, water.cells(c));
     // Hof im Bild: Felder, Pflanzen und Aufträge (nur bei Änderung neu), Tiere an ihrem Ort zur laufenden Uhr
     if (!fixedProps || propsDay !== day) { fixedProps = propsOf({ records: rec, today: day, weather: date?.weather }); propsDay = day; }
-    const props = [...fixedProps, ...animalProps({ records: rec, tick: lastTick + part })];
+    feedProps ??= troughProps({ records: rec, troughs: allTroughs() });
+    const props = [...fixedProps, ...feedProps, ...animalProps({ records: rec, tick: lastTick + part })];
     props.push(...creatureProps({ records: rec, tick: lastTick + part }), ...guardians);   // 7K: Wesen und Wächter
     props.push(...pets);                                                                    // 7F: Glimmerwesen
     if (shadowsAtNight(rec, minute)) {
@@ -1864,7 +1907,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       buffer.length = 0;
       fixedProps = null;
       shadowProps = null;
-      troughs = null;
+      troughs = feedProps = null;
       stopAsked = false;
       carrySent = 'off';                                       // 7K: gehaltenes Licht nach dem Abgleich neu melden
       wakeAt = -Infinity;

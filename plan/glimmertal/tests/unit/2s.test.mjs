@@ -269,9 +269,9 @@ test('Ruhe: rest.start prüft in Vertragsreihenfolge, zu früh und belegtes Bett
   assert.equal(act('a', 'rest.start', { pos: [16, 0, 1] }).reason, 'nothing_there', 'Luft');
   assert.equal(act('a', 'rest.start', { pos: [16, 0, 0] }).reason, 'nothing_there', 'Brett');
   assert.equal(act('a', 'rest.start', { pos: BED_A }).reason, 'too_early', '06:00');
-  t.host.sim.setClock(at(1, 17, 59));
+  t.host.sim.setClock(at(1, 11, 59));
   t.step();
-  assert.equal(act('a', 'rest.start', { pos: BED_A }).reason, 'too_early', '17:59');
+  assert.equal(act('a', 'rest.start', { pos: BED_A }).reason, 'too_early', '11:59');
   t.host.sim.setClock(at(1, 18));
   t.step();
 
@@ -484,5 +484,5 @@ test('Registrierung: Ruhe in baseRules, Gründe aus 11.2 in Vertragsreihenfolge 
   assert.ok(Object.isFrozen(REASONS));
   assert.equal(daySystem.id, 'day');
   assert.ok(Object.isFrozen(daySystem) && Object.isFrozen(MORNING));
-  assert.deepEqual([K.ENERGY_MAX, K.BED_FROM, K.LATE_FROM, K.SEASON_DAYS, K.YEAR_DAYS], [100, 1080, 1440, 14, 56]);
+  assert.deepEqual([K.ENERGY_MAX, K.BED_FROM, K.SLEEP_FROM, K.LATE_FROM, K.SEASON_DAYS, K.YEAR_DAYS], [100, 720, 1080, 1440, 14, 56]);
 });

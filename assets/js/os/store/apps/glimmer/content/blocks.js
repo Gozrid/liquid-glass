@@ -270,7 +270,7 @@ export function groupIds(ids, blocks = null) {
 export const CLOCK_BLOCK = 'block.clock';
 export const isClock = (blockId) => blockId === CLOCK_BLOCK;
 
-const SEASON_TEXT = Object.freeze({ spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' });
+export const SEASON_TEXT = Object.freeze({ spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' });
 const dayPart = (hour) => (hour >= 5 && hour < 10 ? 'Morgen' : hour >= 10 && hour < 12 ? 'Vormittag' : hour >= 12 && hour < 14 ? 'Mittag'
   : hour >= 14 && hour < 18 ? 'Nachmittag' : hour >= 18 && hour < 22 ? 'Abend' : 'Nacht');
 

@@ -194,7 +194,7 @@ try {
   await pair('Start', true);
   await A.page.keyboard.press('KeyV');
   await enterHouse(A, [-3.6, -8.65]);
-  await reject(A, beds[1], 'rest.start', 'too_early', /18|früh|Abend/i);
+  await reject(A, beds[1], 'rest.start', 'too_early', /ab 12 Uhr/);
   await leaveHouse(A);
   await go(A, [-7.3, 0.4]);
   await slot(A, 'item.tool.hoe.wood');

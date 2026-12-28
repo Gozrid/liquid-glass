@@ -65,7 +65,7 @@ test('Blöcke des Hofs: Bett, Kiste, Stationen, Trog, Stock, Saatgut', () => {
     assert.deepEqual(u.pos, POS);
     assert.equal(H.hintOf(u), `Herstellen · ${station.name}`);
   }
-  assert.deepEqual(use({ target: at('block.trough') }), { kind: 'animal.feed', payload: { pos: POS }, verb: 'Füttern' });
+  assert.deepEqual(use({ target: at('block.trough') }), { kind: 'animal.feed', payload: { pos: POS }, verb: 'Füttern', what: 'Futter 0 von 20' });
   assert.deepEqual(use({ target: at('block.trough'), held: 'item.animal.cow' }), { kind: 'animal.place', payload: { pos: POS, itemId: 'item.animal.cow' }, verb: 'Einsetzen', what: 'Kuh · noch 4 Plätze frei' });
   assert.equal(use({ target: at('block.trough'), held: 'item.feed' }).kind, 'animal.feed');
   assert.deepEqual(use({ target: at('block.hive') }), { kind: 'hive.collect', payload: { pos: POS }, verb: 'Honig ernten' });

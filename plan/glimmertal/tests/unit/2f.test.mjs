@@ -570,10 +570,12 @@ test('animal.place und animal.feed: Prüfreihenfolge, vier Tiere je Trog, Futter
   assert.equal(t.reason('b', 'animal.feed', { pos: T1 }), 'no_material');
   const f = t.ok('a', 'animal.feed', { pos: T1 });
   assert.deepEqual(f.records.map((r) => `${r.collection}/${r.id}`), [`trough/${key(T1)}`, 'inventory/a', 'lastActions/a']);
+  assert.deepEqual(t.rec('trough', key(T1)), { pos: T1, feed: 5 }, 'höchstens fünf auf einmal (H18)');
+  for (let i = 0; i < 3; i++) t.ok('a', 'animal.feed', { pos: T1 });
   assert.deepEqual(t.rec('trough', key(T1)), { pos: T1, feed: 20 });
   assert.equal(t.items('a')['item.feed'], 10, 'nur so viel, wie passt');
   assert.equal(t.reason('a', 'animal.feed', { pos: T1 }), 'full');
-  t.ok('a', 'animal.feed', { pos: T2 });
+  for (let i = 0; i < 2; i++) t.ok('a', 'animal.feed', { pos: T2 });
   assert.deepEqual(t.rec('trough', key(T2)), { pos: T2, feed: 10 }, 'so viel, wie vorhanden');
   assert.equal(t.items('a')['item.feed'], undefined);
   assert.equal(t.reason('a', 'animal.feed', { pos: T1 }), 'no_material', 'no_material vor full');
@@ -852,7 +854,8 @@ function playYear() {
     animalIds.push(`a${t.state().rev + 1}`);
     t.ok('a', 'animal.place', { pos: T1, itemId: `item.animal.${kind}` });
   }
-  t.ok('a', 'animal.feed', { pos: T1 });
+  const fill = () => { while ((t.rec('trough', key(T1))?.feed ?? 0) < 20) t.ok('a', 'animal.feed', { pos: T1 }); };
+  fill();
   assert.equal(t.system().records[0].value.day, 1, 'erste Abrechnung legt farmday an');
 
   // Modell für Tiere und Bienen, unabhängig von sim/farm.js nachgerechnet
@@ -898,7 +901,7 @@ function playYear() {
         delete m.ready; m.since = 0;
       }
     }
-    if (d < HUNGER[0] || d > HUNGER[1]) { t.ok('a', 'animal.feed', { pos: T1 }); trough = 20; }
+    if (d < HUNGER[0] || d > HUNGER[1]) { fill(); trough = 20; }
     // Regenfeld: wächst nur nach Regen oder Gewitter am Vortag, stirbt im Sommer
     if (d <= 15) {
       const f = field(RAIN).crop;

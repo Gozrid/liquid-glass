@@ -704,12 +704,10 @@ Object.assign(painters, {
   },
   troughTop(size, c, r) {
     const g = grid16();
-    const FEED = [210, 180, 96];
     g.each((x, y) => {
       if (x < 2 || y < 2 || x > 13 || y > 13) { g.set(x, y, c, (x === 0 || y === 0 ? 1.18 : 1.02) + (r() - 0.5) * 0.06); return; }
       if (x === 2 || y === 2) { g.set(x, y, c, 0.5); return; }
-      const v = r();
-      g.set(x, y, FEED, v < 0.15 ? 0.66 : 0.9 + r() * 0.2);
+      g.set(x, y, c, (y % 4 === 1 ? 0.46 : 0.6) + (r() - 0.5) * 0.08);                 // leer: dunkle Bretter, das Futter zeichnet actors.js · feedParts
     });
     return g.out(size);
   },

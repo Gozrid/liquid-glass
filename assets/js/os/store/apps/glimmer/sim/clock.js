@@ -37,14 +37,14 @@
 // Kalender und Energie (technik.md 11.2)
 //   SEASONS · SEASON_DAYS = 14 · YEAR_DAYS = 56 · calendarOf(day) → { year, season, seasonIndex, dayOfSeason, dayOfYear }
 //   dayOf(state) → Spieltag der laufenden Uhr (mit der Tageslänge des Stands)
-//   ENERGY_MAX = 100 · BED_FROM = 1080 · LATE_FROM = 1440
+//   ENERGY_MAX = 100 · BED_FROM = 720 · SLEEP_FROM = 1080 · LATE_FROM = 1440
 //   energyOf(state, actorId) → { value, max } · spend(state, actorId, n) → Datensatz oder null · restore(state, actorId, n) → Datensatz
 //
 // Ruhe und Tagesabrechnung (technik.md 11.2)
 //   records.rest[actorId] = { bed: [x,y,z], tick } · records.calendar.main = { day } · records.energy[actorId] = { value, max }
 //   restRules = { 'rest.start', 'rest.stop' }   (eingefroren, in baseRules)
 //     rest.start { pos }   Prüfreihenfolge: invalid (Nutzdaten nicht genau { pos } mit ganzzahliger Zelle) · out_of_bounds,
-//                          out_of_reach (checkTarget) · nothing_there (kein block.bed) · too_early (Uhr vor 18:00, BED_FROM)
+//                          out_of_reach (checkTarget) · nothing_there (kein block.bed) · too_early (Uhr vor 12:00, BED_FROM)
 //                          · occupied (eine andere Figur ruht in diesem Bett)
 //                          → rest[actorId] = { bed, tick: Uhr } mit flush: true. Liegt sie schon in diesem Bett, bleibt tick.
 //                          Ruhen danach alle Figuren, stellt dieselbe Revision die Uhr auf 06:00 des nächsten Tags (clock).
@@ -173,7 +173,8 @@ export function calendarOf(day) {
 export const dayOf = (state) => timeOf(state?.clock?.tick ?? 0, dayLengthOf(state)).day;
 
 export const ENERGY_MAX = 100;
-export const BED_FROM = 1080;      // 18:00, ab dann nimmt das Bett eine Figur auf
+export const BED_FROM = 720;       // 12:00, ab dann nimmt das Bett eine Figur auf
+export const SLEEP_FROM = 1080;    // 18:00, ab dann heißt es am Bett „Schlafen“ statt „Bis morgen ausruhen“
 export const LATE_FROM = 1440;     // 00:00, wer danach ins Bett geht, startet mit weniger Energie
 
 /** Energie einer Figur. Ohne Datensatz ist sie voll. */

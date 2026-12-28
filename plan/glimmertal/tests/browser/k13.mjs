@@ -5,11 +5,12 @@
 //   hand         jede Gabe in der Hand beider Geräte (B24), erste Ecke des Formstabs, Leiste ohne „0“, Karte ohne Probestollen (B27)
 //   einladen-a   A stößt nacheinander alles an, B bekommt je eine Meldung (B25), dabei zwei Freundschaftsstufen auf einmal (B26). einladen-b umgekehrt
 //   bild         Meldung, Pfeil und Zeile der Gabe in allen vier Formaten
-//   schritt      Handy hochkant in fünf Größen ohne Einladung: Ein Schritt mit drei Sätzen liegt mit keiner Gabe auf einer Fläche (B24)
-// Das Bett nimmt eine Figur erst ab 18 Uhr auf (H17 senkt das). Für die Zeile davor liefert die Prüfung sim/clock.js mit früherer Stunde aus.
+//   schritt      Handy hochkant in fünf Größen ohne Einladung: Ein Schritt mit drei Sätzen liegt mit keiner Gabe auf einer Fläche (B24),
+//                in den beiden üblichen Größen auch nicht mit dem höchsten Hinweis samt zweiter Zeile (H16)
+// Das Bett nimmt eine Figur ab 12 Uhr auf (H17), die Meldung dazu kommt vor 18 Uhr.
 import fs from 'node:fs';
 import path from 'node:path';
-import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, ROOT, runDir, sleep, tally } from '../lib.mjs';
+import { answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, sameLive, stateIs, until, way } from './1i-licht-mess.mjs';
 import { aim, face } from './2i-hof-hilfen.mjs';
 import { chooseGift, closeJournal, lookAt, openJournal, statusText, stride } from './6i-hilfen.mjs';
@@ -53,26 +54,17 @@ const touching = (p, sel) => p.page.evaluate(([w, s]) => {
   return hit;
 }, [WIN, sel]);
 
-/** Der Service Worker beantwortet Modulanfragen selbst, am Ersatz von page.route vorbei. Wo etwas ersetzt wird, bleibt er deshalb aus. */
-const NO_WORKER = 'if (navigator.serviceWorker) navigator.serviceWorker.register = () => new Promise(() => {});';
-async function pairIn(world, early) {
+async function pairIn(world) {
   const pair = [];
-  let served = 0;
   for (const [i, size] of [{ width: 1280, height: 800 }, { width: 1180, height: 820, hasTouch: true }].entries()) {
-    const p = await openContext(browser, { ...size, tag: `${'AB'[i]}: `, init: early ? { content: NO_WORKER } : null });
+    const p = await openContext(browser, { ...size, tag: `${'AB'[i]}: ` });
     p.tablet = !!i;
     p.tag = 'AB'[i];
     p.page.setDefaultTimeout(12000);
     pair.push(p);
-    if (early) {
-      const src = fs.readFileSync(path.join(ROOT, 'assets/js/os/store/apps/glimmer/sim/clock.js'), 'utf8');
-      if (!src.includes('export const BED_FROM = 1080')) throw new Error('BED_FROM ist nicht mehr 1080: Ersatz in dieser Prüfung streichen');
-      await p.page.route('**/glimmer/sim/clock.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: src.replace('export const BED_FROM = 1080', 'export const BED_FROM = 360') }).then(() => { served += 1; }));
-    }
     await devApp(p.page);
     await stateIs(p, 'menu');
   }
-  if (early && served < 2) throw new Error('sim/clock.js kam nicht aus dem Ersatz dieser Prüfung');
   const [A, B] = pair;
   await A.page.locator(`${WIN} [data-field="world-file"]`).setInputFiles({ name: 'k13.world', mimeType: 'application/json', buffer: Buffer.from(encodeWorld(world)) });
   await A.page.locator(`${WIN} .glim-world [data-act="open-world"]`).first().click();
@@ -82,13 +74,13 @@ async function pairIn(world, early) {
   await loaded(A); await loaded(B);
   return pair;
 }
-async function part(name, world, opt, fn) {
+async function part(name, world, fn) {
   if (only.length && !only.includes(name)) return;
   t.note(`--- ${name}`);
   const t0 = Date.now();
   let pair = [];
   try {
-    pair = await pairIn(world(), opt.early);
+    pair = await pairIn(world());
     await fn(...pair);
     t.check(`${name}: beide Welten sind danach gleich`, !!await sameLive(...pair));
   } catch (err) {
@@ -108,10 +100,10 @@ function handWorld() {
   s.actors[a].pos = [-13.5, 20, -32.5];
   s.actors[b].pos = [-13.5, 20, -33.6];
   s.records.ability = { ...ABILITY };
-  for (const id of [a, b]) s.records.inventory[id] = { items: { 'block.plank': 40, 'block.stone': 40 }, bar: ['block.plank', 'block.stone', 'block.lantern', null, null, null, null, null, null] };
+  for (const id of [a, b]) s.records.inventory[id] = { items: { 'block.plank': 40, 'block.stone': 40, 'item.feed': 5 }, bar: ['block.plank', 'block.stone', 'block.lantern', null, null, null, null, null, null] };
   return sorted(s);
 }
-await part('hand', handWorld, {}, async (A, B) => {
+await part('hand', handWorld, async (A, B) => {
   const KEYS = { formstab: ['Formstab', 'setzt die erste Ecke', 'baut ab'], wasserform: ['Wasserform', 'setzt eine Quelle', 'nimmt sie fort'], steinruf: ['Steinruf', 'hebt', 'senkt'],
     lichtsaat: ['Lichtsaat', 'pflanzt auf Gras oder Erde', 'nimmt sie auf'], freiform: ['Freies Formen', 'wählt eine Ecke', 'verwirft die Auswahl'] };
   for (const p of [A, B]) {
@@ -269,7 +261,7 @@ const seen = (p, id) => p.page.evaluate((id) => window.__inv.filter((x) => x.id 
 const clock = (p) => p.page.evaluate(() => Date.now());
 for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
   let probe;
-  await part(name, () => { const { probe: x, ...s } = inviteWorld(host); probe = x; return s; }, { early: true }, async (...pair) => {
+  await part(name, () => { const { probe: x, ...s } = inviteWorld(host); probe = x; return s; }, async (...pair) => {
     const me = pair[host], you = pair[1 - host], who = NAMES[host + 1];
     await watch(me); await watch(you);
     const ask = (p, kind, payload) => dbg(p, (d, [k, x]) => d.request(k, x), [kind, payload]);
@@ -353,7 +345,7 @@ for (const [host, name] of [[0, 'einladen-a'], [1, 'einladen-b']]) {
 }
 
 // ---------- Bilder in allen Formaten ----------
-await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = undefined; delete s.probe; globalThis.__ghost = probe.ghosts; return s; }, {}, async (A, B) => {
+await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = undefined; delete s.probe; globalThis.__ghost = probe.ghosts; return s; }, async (A, B) => {
   await chooseGift(B, 'freiform'); await sleep(200);
   let n = 0;
   for (const gift of ['formstab', 'wasserform', 'steinruf', 'lichtsaat', 'freiform']) {
@@ -401,7 +393,7 @@ await part('schritt', () => {
   const { probe, ...s } = inviteWorld(0);
   s.records.blueprint = { bp1: { ...PLAN_OF, by: open(s).ids[1] } };
   return s;
-}, {}, async (A, B) => {
+}, async (A, B) => {
   const { title, text: said } = STORY_CHAPTERS.daemmermoor.steps.find((s) => s.id === 'gabe');
   const long = FRIEND_UNLOCKS.map((u) => `${personDef(u.personId).name}: ${u.text}`).sort((x, y) => y.length - x.length)[0];
   // Die Partie ruft setStep nur, wenn sich der Schritt ändert. Die Richtung darunter kommt weiter aus dem Spiel.
@@ -435,6 +427,21 @@ await part('schritt', () => {
         t.check(`${what}: ${small ? 'der Schritt liegt' : 'Schritt und Zeile der Gabe liegen'} auf keiner Fläche und keiner Anzeige`, !hits.length && !row.length, J([hits, row]));
         if (!small) t.check(`${what}: Name und „bereit“ bleiben zu sehen`, on.title && on.ready, J(on));
         if (say === at) await shot(B, `schritt-${width}-${gift.replaceAll(' ', '-')}${say ? '-satz' : ''}`);
+      }
+      // Der Hinweis mit zweiter Zeile (H16) wächst nach oben, auf die Zeile der Gabe zu
+      const both = ['390 × 844', '375 × 812'].includes(size) && ['lichtsaat', 'freiform'].includes(id);
+      if (both) for (const say of [false, true]) {
+        await dbg(B, (d, [s, h]) => { d.hud.setHint(h); d.hud.setStatus(s, null, 4000); }, [say ? long : '', { text: 'Ernten · Glimmerbeere', note: 'Nimm eine Glimmerbeere in die Hand.', control: 'use' }]);
+        await sleep(300);
+        const what = `Schritt · ${size} · ${gift}${say ? ' · mit Meldung' : ''} · Hinweis mit zweiter Zeile`;
+        const near = await touching(B, '[data-glim-hint]'), row = await touching(B, '[data-glim-gift]'), at = await box('[data-glim-hint]');
+        metrics.schritt[what] = { zeile: await box('[data-glim-gift]'), hinweis: at, schritt: await box('.glim-hud-step'), trifft: near.join(' ') };
+        t.check(`${what}: ${say ? 'der Hinweis ist zu lesen' : 'beide Zeilen sind zu lesen'}, nichts liegt aufeinander`, (await hint(B)).includes('Ernten · Glimmerbeere') && (say || (await hint(B)).endsWith('Nimm eine Glimmerbeere in die Hand.')) && !near.length && !row.length, J([at, near, row]));
+        await shot(B, `schritt-${width}-${gift.replaceAll(' ', '-')}-zeilen${say ? '-satz' : ''}`);
+      }
+      if (both) {
+        await dbg(B, (d) => d.hud.setStatus('')); await sleep(300);
+        t.check(`Schritt · ${size} · ${gift}: Geht die Meldung, ist die zweite Zeile wieder da`, (await hint(B)).endsWith('Nimm eine Glimmerbeere in die Hand.') && !(await touching(B, '[data-glim-hint]')).length, J(await hint(B)));
       }
       await dbg(B, (d) => { d.hud.setHint(null); d.hud.setStatus(''); });
       await tap(B, '[data-glim-gift] [data-act="drop"]');

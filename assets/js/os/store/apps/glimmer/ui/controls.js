@@ -15,6 +15,7 @@
 //     news(id, name?)         etwas Neues, jedes höchstens einmal je Gerät. Verdeckt wartet es, bis der Kasten wieder zu sehen ist.
 //     frame(dt, { visible, touch })   Zeit läuft nur, solange der Kasten zu sehen ist
 //     stop()                  „Hinweise aus“: nie wieder auf diesem Gerät
+//     knows(id) · learn(id)   was nur dasteht, bis es einmal geklappt hat (KNOWN: 'tisch', gemeinsames Essen), gemerkt in seen
 //     state()                 Kopie des Stands { v: 1, step, seen, off }
 //     without: Kennungen, die es in dieser Welt nicht gibt. Was schon getan ist, bevor sein Hinweis dran war, wird übersprungen.
 //   HELP_KEY    Ablage je Gerät: 'glimmer.hilfe' = { v: 1, step, seen: [], off }
@@ -43,6 +44,8 @@ export const TEACH_END = Object.freeze({ id: 'schluss', key: 'Alle Tasten stehen
 export const NEWS = Object.freeze({
   ghost: { key: '{Name} schlägt dir etwas zum Bauen vor. **R** nimmt es an.', touch: '{Name} schlägt dir etwas zum Bauen vor. **Annehmen** setzt es.' },
 });
+/** Was ein Hinweis nur verrät, bis es einmal geklappt hat (H22): learn(id) merkt es sich neben den Neuigkeiten in seen. */
+export const KNOWN = Object.freeze(['tisch']);
 /** Was eine Gabe tut und wie man sie bedient (Korrekturen G7): gleich als Meldung und auf der Karte am Ende des Kapitels. */
 export const GIFTS = Object.freeze({
   thread: 'Ihr habt den Glimmerfaden. {Faden} spannt ihn auf die Stelle, die du ansiehst.',
@@ -100,7 +103,7 @@ const END = TEACH.length;              // step: 0 bis 5 die Hinweise, 6 der Schl
 
 export function createTeacher({ saved = null, save = () => {}, show = () => {}, without = [] } = {}) {
   const step0 = Number.isInteger(saved?.step) ? Math.max(0, Math.min(END + 1, saved.step)) : 0;
-  const s = { v: 1, step: step0, seen: (Array.isArray(saved?.seen) ? saved.seen : []).filter((id) => Object.hasOwn(NEWS, id)), off: saved?.off === true };
+  const s = { v: 1, step: step0, seen: (Array.isArray(saved?.seen) ? saved.seen : []).filter((id) => Object.hasOwn(NEWS, id) || KNOWN.includes(id)), off: saved?.off === true };
   const done = new Set();
   const queue = [];                    // Neues, das wartet oder gerade zu sehen ist [{ id, name, left }]
   let time = 0, after = 0, begun = false, walked = 0, turned = 0, last = null;
@@ -111,6 +114,8 @@ export function createTeacher({ saved = null, save = () => {}, show = () => {}, 
   return {
     state,
     did(id) { done.add(id); },
+    knows: (id) => s.seen.includes(id),
+    learn(id) { if (KNOWN.includes(id) && !s.seen.includes(id)) { s.seen.push(id); keep(); } },
     me(pos, yaw) {
       if (done.has('laufen')) return;
       if (last) {
