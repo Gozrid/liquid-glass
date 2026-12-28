@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { registerHooks } from 'node:module';
 import { mod, PLAN } from '../lib.mjs';
 
 const { blockTable, REGIONS, storyWorld, WORLD } = await import(mod('glimmer/content/catalog.js'));
@@ -303,4 +304,147 @@ test('W4: Generator 3 hält Bäume 2 und Höhlen 8 Blöcke vom Weltrand, Höhlen
   const median = (v) => [...v].sort((a, b) => a - b)[v.length >> 1];
   assert.ok(median(ruins) >= 4 && median(caves) >= 4, `im Mittel ${median(ruins)} Ruinen und ${median(caves)} Höhlen`);
   assert.ok(short <= SEEDS.length / 10, `${short} von ${SEEDS.length} Welten mit weniger als drei Ruinen`);
+});
+
+// ---------- W8: Wandernder Fund ----------
+const D = await import(mod('glimmer/sim/finds.js'));
+const { FIND_LOOT } = await import(mod('glimmer/content/lore.js'));
+const { cacheLoot } = await import(mod('glimmer/sim/wild.js'));
+const { dayNotes } = await import(mod('glimmer/sim/farm.js'));
+const { encodeWorld } = await import(mod('glimmer/save/codec.js'));
+// ui/journal.js braucht sonst eine Seite
+const source = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
+const stubs = { '/assets/js/core/util.js': source("export const h = () => { throw new Error('kein DOM'); }; export const coarse = { matches: false, addEventListener() {} };"),
+  '/assets/js/os/kit.js': source('export const style = () => {};') };
+const hook = registerHooks({ resolve(specifier, context, next) {
+  const result = next(specifier, context), file = Object.keys(stubs).find((f) => result.url.endsWith(f));
+  return file ? { url: stubs[file], format: 'module', shortCircuit: true } : result;
+} });
+const { journalPins } = await import(mod('glimmer/ui/journal.js'));
+hook.deregister();
+const CHEST = 'block.former_cache', AIR = 'block.air', DAYS = 3 * 56;
+const areas = (places) => places.map(({ origin: [x, , z], place: { size } }) => ({ x0: x, z0: z, x1: x + size[0], z1: z + size[2] }));
+
+test('W8: Fundtage sind 2, 6, 10 …, die Nummer zählt ab 1', () => {
+  assert.deepEqual(Array.from({ length: 11 }, (_, d) => D.findNumber(d)), [0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3]);
+  assert.equal(D.findNumber(undefined), 0);
+});
+
+test('W8: über 100 Startwerte und drei Jahre liegt in mindestens 90 % der Fälle ein Fund, immer frei und eben, nie in einem Ort, nie an Gebautem', () => {
+  const { places } = settingOf(open('tal-mitte-1.1')), boxes = areas(places);
+  let all = 0, hits = 0;
+  for (let i = 0; i < 100; i++) {
+    const seed = (Math.imul(i + 1, 0x9e3779b1) ^ 0x5bd1e995) >>> 0;
+    const world = createWorld({ meta: metaOf(seed, 1 + i % 3), places, blocks, cache: 2048 }), opened = {};
+    // Ein Dorf voller Bauten ringsum: jede achte Spalte im Raster ist eine eigene Änderung
+    const built = [];
+    for (let x = -80; x < 80; x += 24) for (let z = -80; z < 80; z += 24) for (let y = 14; y < 40; y += 6) built.push({ pos: [x, y, z] });
+    for (let day = 1; day <= DAYS; day++) {
+      const n = D.findNumber(day);
+      if (!n) continue;
+      all++;
+      const pos = D.findSpot({ world, seed, n, center: [8, 8], boxes, edits: built, opened });
+      if (!pos) continue;
+      hits++;
+      const [x, y, z] = pos, away = Math.hypot(x - 8, z - 8);
+      assert.ok(away >= 35 && away <= 85, `${seed} ${pos}`);
+      assert.deepEqual([world.getBlock(x, y - 1, z), world.getBlock(x, y, z), world.getBlock(x, y + 1, z)], ['block.grass', AIR, AIR]);
+      assert.ok(!boxes.some((b) => x >= b.x0 && x < b.x1 && z >= b.z0 && z < b.z1), `im Ort: ${pos}`);
+      assert.ok(!built.some(({ pos: p }) => p.every((v, a) => Math.abs(v - pos[a]) <= 6)), `an Gebautem: ${pos}`);
+      assert.ok(!opened[pos.join()], 'nie zweimal an derselben Stelle');
+      opened[pos.join()] = { by: 'a', tick: 0 };
+    }
+  }
+  assert.equal(all, 4200);
+  assert.ok(hits / all >= 0.9, `${hits} von ${all}`);
+});
+
+test('W8: jeden Fund erreicht man vom Hof zu Fuß und kommt wieder zurück', async () => {
+  const B = await import(path.join(PLAN, 'berichte/review/2026-12-22/welt/basis.mjs'));
+  const boxes = areas(B.places);
+  for (const [i, seed] of B.SEEDS(9).entries()) {
+    const w = B.build(seed, { generator: 1 + i % 3 }), there = B.walkFrom(w, [-3, 20, -3]), back = B.walkFrom(w, [-3, 20, -3], { back: true });
+    for (let n = 1; n <= DAYS / 4; n++) {
+      const pos = D.findSpot({ world: w.world, seed, n, center: [8, 8], boxes });
+      if (pos) assert.ok(B.near(there, pos, 1, 1) < Infinity && B.near(back, pos, 1, 1) < Infinity, `${seed} ${pos}`);
+    }
+  }
+});
+
+/** Tag setzen, System einmal laufen lassen, Ergebnis anwenden. */
+function dayOn(state, day) {
+  state.records.calendar = { main: { day } };
+  const { world, places } = worldOf(state), system = D.createFindSystem({ places });
+  const out = system.run({ state, world });
+  if (!out) return null;
+  const blockEdits = new Map(state.blockEdits.map((e) => [e.pos.join(), e]));
+  for (const { pos, blockId } of out.blocks) blockEdits.set(pos.join(), { pos: [...pos], blockId });
+  state.blockEdits = [...blockEdits.values()].sort((a, b) => a.pos[0] - b.pos[0] || a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2]);
+  for (const { collection, id, value } of out.records) (state.records[collection] ??= {})[id] = value;
+  return out;
+}
+const chests = (state) => state.blockEdits.filter((e) => e.blockId.startsWith(CHEST)).map((e) => e.pos.join());
+
+test('W8: in alten Welten jeder Fassung kommt der Fund, Laden und Gastgeberwechsel legen keinen zweiten, der nächste löst den alten ab', () => {
+  for (const name of ['tal-frueh-1.1', 'tal-mitte-1.1', 'tal-weit-1.1']) {
+    const state = open(name), before = chests(state);
+    assert.equal(dayOn(state, 5), null, 'kein Fundtag');
+    const first = dayOn(state, 6), pos = first.records[0].value.pos;
+    assert.ok(pos, name);
+    assert.deepEqual(first.blocks, [{ pos, blockId: CHEST }]);
+    assert.equal(dayOn(state, 6), null, 'derselbe Tag');
+    const again = decodeWorld(encodeWorld(validate(state)), { blocks, validatePlace });
+    assert.deepEqual(again.records.find, { main: { n: 2, pos } });
+    assert.equal(dayOn(again, 6), null, 'nach Laden auf dem anderen Gerät');
+    // ungeöffnet liegen gelassen
+    const second = dayOn(again, 10);
+    assert.deepEqual(second.blocks[0], { pos, blockId: AIR });
+    // geöffnet
+    const key = second.records[0].value.pos;
+    again.blockEdits.find((e) => e.pos.join() === key.join()).blockId = `${CHEST}_open`;
+    again.records.cache = { ...again.records.cache, [key.join()]: { by: 'a', tick: 1 } };
+    const third = dayOn(again, 14);
+    assert.deepEqual(third.blocks[0], { pos: key, blockId: AIR });
+    assert.deepEqual(chests(again).filter((k) => !before.includes(k)), [third.records[0].value.pos.join()], 'immer genau eine');
+  }
+});
+
+test('W8: abgebaute Kiste bleibt fort, was dort neu steht, bleibt stehen. Ohne Geschichte kein Fund', () => {
+  const state = open('tal-mitte-1.1'), pos = dayOn(state, 6).records[0].value.pos;
+  state.blockEdits.find((e) => e.pos.join() === pos.join()).blockId = 'block.cobble';
+  assert.equal(dayOn(state, 10).blocks.some((b) => b.pos.join() === pos.join()), false);
+  const plain = open('tal-mitte-1.1');
+  delete plain.records.story;
+  assert.equal(dayOn(plain, 6), null);
+});
+
+test('W8: Beute reihum aus eigener Tabelle, jede andere Kiste wie bisher', () => {
+  const at = (n) => ({ find: { main: { n, pos: [40, 20, 40] } } });
+  for (let n = 1; n <= 11; n++) assert.deepEqual(cacheLoot(7, [40, 20, 40], at(n)), FIND_LOOT[(n - 1) % 5].map((p) => [...p]));
+  assert.deepEqual(cacheLoot(7, [41, 20, 40], at(1)), cacheLoot(7, [41, 20, 40]));
+  assert.equal(FIND_LOOT.length, 5);
+  assert.deepEqual(FIND_LOOT[0], [['item.glimmer.funke', 3], ['block.lantern', 2]]);
+});
+
+test('W8: Kreis enthält die Kiste, verrät sie nicht, verschwindet mit dem Öffnen', () => {
+  for (let n = 1; n <= 200; n++) {
+    const pos = [n % 90 - 45, 20, 60 - n % 77], records = { find: { main: { n, pos } } }, c = D.findCircle(records, 99);
+    const [dx, dz] = [c.pos[0] - pos[0], c.pos[2] - pos[2]].map(Math.abs);
+    assert.ok(dx >= 2 && dx <= 7 && dz >= 2 && dz <= 7 && Math.hypot(dx, dz) < c.radius - 1, `${n}: ${dx} ${dz}`);
+    assert.equal(D.findCircle({ ...records, cache: { [pos.join()]: { by: 'a', tick: 1 } } }, 99), null);
+  }
+  assert.equal(D.findCircle({ find: { main: { n: 1, pos: null } } }, 99), null);
+  assert.equal(D.findCircle({}, 99), null);
+  const base = { actors: {}, actorId: 'a', anchors: [], view: null };
+  assert.deepEqual(journalPins({ ...base, find: { pos: [1, 2, 3], radius: 12 } }), [{ id: 'find', kind: 'find', name: 'Etwas glitzert hier', pos: [1, 2, 3], radius: 12 }]);
+  assert.deepEqual(journalPins(base), []);
+});
+
+test('W8: Die Morgenkarte meldet ihn am Fundtag, zuletzt und nur, wenn einer liegt', () => {
+  const NOTE = 'In der Ferne hat etwas gefunkelt. Schaut auf die Karte.', find = (n) => ({ main: { n, pos: [40, 20, 40] } });
+  assert.deepEqual(dayNotes(6, { find: find(2) }), [NOTE]);
+  assert.deepEqual(dayNotes(7, { find: find(2) }), []);
+  assert.deepEqual(dayNotes(6, { find: { main: { n: 2, pos: null } } }), []);
+  assert.deepEqual(dayNotes(14, { find: find(4) }).at(-1), NOTE);
+  assert.equal(dayNotes(14, { find: find(4) }).length, 2);
 });

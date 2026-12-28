@@ -114,6 +114,7 @@ import { BUFF_NAME } from './content/recipes.js';
 // 7M · Karte und Geschichte
 import { mapRules, createMapSystem, stoneGlow, storyPlace, GLOW_NEAR } from './sim/map.js';
 import { friendshipSystem, friendNews, friendRecipeLock, friendText } from './sim/village.js';
+import { createFindSystem, findCircle } from './sim/finds.js';   // W8
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
 import { wildSites } from './world/terrain.js';
@@ -144,6 +145,7 @@ const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', '
   'blueprint', 'cache', 'lore', 'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal',
   'world',                            // 7N: world.info trägt die Tageslänge (Uhr der Welt auf beiden Geräten)
   'buff',                             // 7G: laufende Stärke eines Gerichts je Figur (Licht, Anzeige)
+  'find',                             // W8: der wandernde Fund (Karte, Morgenkarte, Beute)
   'mapSeen', 'mapMark',               // 7M: besuchte Flächen und Markierungen der Karte
   'scene', 'sceneSeen',               // laufende Szene, gesehene Szenen
   'farmday',                          // H18: Ist der Hof heute schon abgerechnet? Erst dann nennt die Morgenkarte hungrige Tiere
@@ -240,7 +242,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   };
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [contentSystem, daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
+    systems: host ? [contentSystem, daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -561,6 +563,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful, freeform,
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
       scenes: scenes.filter((s) => rec.sceneSeen[s.id] && rec.sceneSeen[s.id].how !== 'fehler').map((s) => ({ id: s.id, name: s.name })),
+      find: findCircle(rec, checkpoint.seed),
       lore: wildSites(meta) ? LORE : null,                    // 7M: Inschriften nur in Welten mit Wildnis
     };
   }
@@ -877,7 +880,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (why && own?.kind === 'story.agree' && player.busy()) player.refused(why);
     if (result.accepted && (own?.kind === 'block.set' || own?.kind === 'block.remove')) teacher.did('bauen');
     if (result.accepted && own?.kind === 'cache.open') {
-      hud.setStatus('Gefunden: ' + lootText(cacheLoot(checkpoint.seed, own.payload.pos), (id) => defOf(id)?.name || itemDef(id)?.name || id));
+      hud.setStatus('Gefunden: ' + lootText(cacheLoot(checkpoint.seed, own.payload.pos, rec), (id) => defOf(id)?.name || itemDef(id)?.name || id));
     }
     if (result.accepted && own?.kind === 'lore.read') {
       const lore = wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: 'block.inscription', pos: own.payload.pos })?.lore;
