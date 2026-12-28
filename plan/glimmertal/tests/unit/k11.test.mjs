@@ -329,7 +329,7 @@ test('G1: Ein Ding mit eigener Bedienung geht vor, wenn es direkt im Blick und a
     const uses = barrels.flatMap((c) => looks(lock, c, wheels));
     assert.ok(uses.length > 0 && uses.every((u) => u.kind === 'story.agree' && u.payload.station === key), `${key}: ${JSON.stringify(uses.map(hintOf))}`);
   }
-  // Selbst Gebautes: neben dem Kasten geht es vor, im Kasten nicht. Boden und Beet gehen nie vor
+  // Selbst Gebautes: neben dem Kasten geht es vor, im Kasten nicht. Boden und Beet gehen mit leerer Hand nie vor
   const [x, y, z] = goal.pos, at = (d, blockId) => ({ hit: [x + d, y, z], blockId });
   for (const id of ['block.crate', 'block.chest', 'block.workbench', 'block.stove', 'block.barrel', 'block.bed', 'block.trough', 'block.hive', CLOCK_BLOCK, 'block.seeds']) {
     assert.deepEqual([goalFirst({ goal, target: at(2, id) }), goalFirst({ goal, target: at(1, id) })], [false, true], id);
@@ -341,6 +341,50 @@ test('G1: Ein Ding mit eigener Bedienung geht vor, wenn es direkt im Blick und a
   // Schon bereit: an der Marke nichts Fremdes, daneben alles wie sonst
   const ready = { none: true, pos: goal.pos };
   assert.deepEqual([goalFirst({ goal: ready, target: at(1, 'block.barrel') }), goalFirst({ goal: ready, target: at(2, 'block.grass') }), goalFirst({ goal: ready }), goalFirst({ goal: null })], [true, false, false, false]);
+});
+
+test('G1: Mit Hacke, Saat oder Kanne in der Hand geht das Feld außerhalb des Kastens vor, im Kasten der Leuchtpunkt', () => {
+  const HOE = 'item.tool.hoe.wood', CAN = 'item.tool.can.wood', SEED = 'item.seed.carrot';
+  const w = world(null, null), view = w.view(), mark = view.mark, items = { [HOE]: 1, [CAN]: 1, [SEED]: 3 };
+  const inBox = (c) => Math.abs(c[0] - mark[0]) <= 1 && Math.abs(c[2] - mark[2]) <= 1;
+  const solid = (p) => w.blocks.list[w.blocks.index[w.world.getBlock(...p)]].solid;
+  // Landeplatz im Prolog: jedes Gras im Umkreis, von jedem Platz aus, an dem auch der Leuchtpunkt im Strahl liegt
+  const seen = { in: 0, out: 0 }, cells = new Set();
+  for (let sx = -4; sx <= 4; sx++) for (let sz = -4; sz <= 4; sz++) {
+    const stand = [mark[0] + sx, mark[1], mark[2] + sz];
+    if (solid(stand) || solid([stand[0], stand[1] + 1, stand[2]]) || !solid([stand[0], stand[1] - 1, stand[2]])) continue;
+    const eye = eyeOf([stand[0] + 0.5, stand[1], stand[2] + 0.5], BODY);
+    for (let x = -6; x <= 6; x++) for (let z = -6; z <= 6; z++) {
+      const cell = [mark[0] + x, mark[1] - 1, mark[2] + z];
+      if (w.world.getBlock(...cell) !== 'block.grass') continue;
+      const to = [cell[0] + 0.5 - eye[0], cell[1] + 0.95 - eye[1], cell[2] + 0.5 - eye[2]], far = Math.hypot(...to), dir = to.map((v) => v / far);
+      const hit = raycast(w.world, eye, dir, WORLD.config.reach);
+      if (hit?.hit.join() !== cell.join()) continue;
+      const goal = story.storyTargetAt({ eye, dir, limit: Math.min(5, hit.distance + 1), view, actorId: w.ids[0] });
+      if (!goal) continue;
+      const base = { goal, target: { hit: cell, blockId: 'block.grass' }, records: w.state().records, actorId: w.ids[0], inventory: { items } };
+      assert.equal(goalFirst({ ...base, held: HOE }), inBox(cell), `Hacke, Stand ${stand}, Gras ${cell}`);
+      assert.equal(goalFirst({ ...base, held: null }), true);
+      seen[inBox(cell) ? 'in' : 'out']++;
+      if (!inBox(cell)) cells.add(cell.join());
+    }
+  }
+  assert.ok(seen.out > 100 && cells.size > 20, JSON.stringify([seen, cells.size]));
+  // Jede passende Stelle, je Werkzeug, neben dem Kasten und darin
+  const goal = { kind: 'story.agree', pos: mark }, cell = (d) => [mark[0] + d, mark[1] - 1, mark[2]];
+  const first = (d, blockId, held, more = {}, crop = null) => goalFirst({ goal, target: { hit: cell(d), blockId }, held, seed: SEED, inventory: { items }, actorId: 'a', today: 20,
+    records: { can: { a: { water: 9 } }, field: { [cell(d).join()]: { pos: cell(d), ...(crop ? { crop } : {}) } } }, ...more });
+  const young = { id: 'crop.carrot', days: 1 }, ripe = { id: 'crop.carrot', days: 9, ripe: true };
+  for (const [blockId, held, crop] of [['block.grass', HOE], ['block.dirt', HOE], ['block.soil', SEED], ['block.soil', CAN], ['block.soil_sown', CAN, young], ['block.soil_sown', HOE, ripe]]) {
+    assert.deepEqual([first(2, blockId, held, {}, crop), first(1, blockId, held, {}, crop)], [false, true], `${blockId} mit ${held}`);
+    assert.equal(first(2, blockId, null, {}, crop), true, `${blockId} mit leerer Hand`);
+    assert.equal(first(2, blockId, 'block.plank', {}, crop), true, `${blockId} mit Planke`);
+  }
+  assert.equal(first(2, 'block.grass', SEED), true, 'Saat hackt nicht');
+  assert.equal(first(2, 'block.grass', CAN), true, 'die Kanne hackt nicht');
+  assert.equal(first(2, 'block.stone', HOE), true, 'am Stein tut die Hacke nichts');
+  assert.equal(first(2, 'block.soil_sown', CAN, { weather: 'rain' }, young), true, 'schon nass');
+  for (const front of [{ animal: { id: 's', kind: 'animal.sheep' } }, { waterCell: cell(2) }]) assert.equal(first(2, 'block.grass', HOE, front), true, 'nicht direkt im Blick');
 });
 
 test('G1: hinter einer Wand, zu weit weg und beim Kampf gibt es kein Ziel', () => {
