@@ -1,0 +1,425 @@
+     --- hand
+OK   B24 · A · Formstab: Name, beide Tasten, „Ablegen“ — "Formstab Rechtsklick setzt die erste Ecke · Linksklick baut ab Ablegen"
+OK   B24 · A · Formstab: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · A · Formstab: „Ablegen“ ist mindestens 48 × 48 — {"x":362.296875,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · A · Formstab: der Knopf legt ab
+OK   B24 · A · Wasserform: Name, beide Tasten, „Ablegen“ — "Wasserform Rechtsklick setzt eine Quelle · Linksklick nimmt sie fort Ablegen"
+OK   B24 · A · Wasserform: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · A · Wasserform: „Ablegen“ ist mindestens 48 × 48 — {"x":382.234375,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · A · Wasserform: der Knopf legt ab
+OK   B24 · A · Steinruf: Name, beide Tasten, „Ablegen“ — "Steinruf Rechtsklick hebt · Linksklick senkt Ablegen"
+OK   B24 · A · Steinruf: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · A · Steinruf: „Ablegen“ ist mindestens 48 × 48 — {"x":263.3125,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · A · Steinruf: der Knopf legt ab
+OK   B24 · A · Lichtsaat: Name, beide Tasten, „Ablegen“ — "Lichtsaat Rechtsklick pflanzt auf Gras oder Erde · Linksklick nimmt sie auf Ablegen"
+OK   B24 · A · Lichtsaat: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · A · Lichtsaat: „Ablegen“ ist mindestens 48 × 48 — {"x":435.046875,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · A · Lichtsaat: der Knopf legt ab
+OK   B24 · A · Freies Formen: Name, beide Tasten, „Ablegen“ — "Freies Formen Kopieren · erste Ecke setzen Rechtsklick wählt eine Ecke · Linksklick verwirft die Auswahl Vorlagen Ablegen"
+OK   B24 · A · Freies Formen: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · A · Freies Formen: „Ablegen“ ist mindestens 48 × 48 — {"x":116.1875,"y":259,"width":52.03125,"height":48}
+OK   B24 · A · Freies Formen: der Knopf legt ab
+OK   B24 · A · mit Steinruf am Trog steht „Füttern“ — "Q Füttern"
+OK   B24 · A · mit Steinruf am Bewohner steht „Ansprechen“ — "Q Ansprechen · Ole"
+OK   B24 · A · Taste 3 legt ab
+OK   B24 · A · das Mausrad legt ab
+OK   B24 · A · Esc legt zuerst die Gabe ab
+OK   B24 · A · das zweite Esc öffnet das Menü, auch gleich danach
+OK   B24 · A · gefangene Maus, Freigabe, dann Taste: ein Druck auf Esc legt nur die Gabe ab — {"gift":null,"menu":0}
+OK   B24 · A · gefangene Maus, Freigabe, dann Taste: der zweite Druck öffnet das Menü — 125 ms danach
+OK   B24 · A · gefangene Maus, nur Freigabe: ein Druck auf Esc legt nur die Gabe ab — {"gift":null,"menu":0}
+OK   B24 · A · gefangene Maus, nur Freigabe: der zweite Druck öffnet das Menü — 123 ms danach
+OK   B24 · A · gefangene Maus, nur Taste: ein Druck auf Esc legt nur die Gabe ab — {"gift":null,"menu":0}
+OK   B24 · A · gefangene Maus, nur Taste: der zweite Druck öffnet das Menü — 124 ms danach
+OK   B24 · A · Fensterwechsel gibt die Maus frei: Das Menü geht auf, die Gabe bleibt — {"gift":"steinruf","form":false,"corner":null}
+OK   B24 · A · der Formstab bleibt beim Leistenwechsel an
+OK   B27 · A · nach der ersten Ecke nennt die Zeile die zweite und das Verwerfen — "Formstab Zweite Ecke setzen mit Rechtsklick · Linksklick verwirft die erste Ablegen"
+OK   B27 · A · Abbauen verwirft die erste Ecke und baut nichts ab — {"gift":null,"form":true,"corner":null}
+OK   B27 · A · die aufgebrauchte Laterne ist blass und ohne „0“ — [{"block":"block.plank","count":"40","empty":false,"label":"1: Holzplanke, 40"},{"block":"block.stone","count":"40","empty":false,"label":"2: Stein, 40"},{"block":"block.lantern","count":null,"empty":true,"label":"3: Laterne, aufgebraucht"}]
+OK   B27 · A · die Karte kennt Lindhain und keinen Probestollen
+OK   B24 · B · Formstab: Name, beide Tasten, „Ablegen“ — "Formstab Fläche „Setzen“ setzt die erste Ecke · Fläche „Abbauen“ baut ab Ablegen"
+OK   B24 · B · Formstab: keine Taste auf dem Tablet — "Formstab Fläche „Setzen“ setzt die erste Ecke · Fläche „Abbauen“ baut ab Ablegen"
+OK   B24 · B · Formstab: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · B · Formstab: „Ablegen“ ist mindestens 48 × 48 — {"x":409.578125,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · B · Formstab: der Knopf legt ab
+OK   B24 · B · Wasserform: Name, beide Tasten, „Ablegen“ — "Wasserform Fläche „Setzen“ setzt eine Quelle · Fläche „Abbauen“ nimmt sie fort Ablegen"
+OK   B24 · B · Wasserform: keine Taste auf dem Tablet — "Wasserform Fläche „Setzen“ setzt eine Quelle · Fläche „Abbauen“ nimmt sie fort Ablegen"
+OK   B24 · B · Wasserform: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · B · Wasserform: „Ablegen“ ist mindestens 48 × 48 — {"x":429.515625,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · B · Wasserform: der Knopf legt ab
+OK   B24 · B · Steinruf: Name, beide Tasten, „Ablegen“ — "Steinruf Fläche „Setzen“ hebt · Fläche „Abbauen“ senkt Ablegen"
+OK   B24 · B · Steinruf: keine Taste auf dem Tablet — "Steinruf Fläche „Setzen“ hebt · Fläche „Abbauen“ senkt Ablegen"
+OK   B24 · B · Steinruf: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · B · Steinruf: „Ablegen“ ist mindestens 48 × 48 — {"x":310.578125,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · B · Steinruf: der Knopf legt ab
+OK   B24 · B · Lichtsaat: Name, beide Tasten, „Ablegen“ — "Lichtsaat Fläche „Setzen“ pflanzt auf Gras oder Erde · Fläche „Abbauen“ nimmt sie auf Ablegen"
+OK   B24 · B · Lichtsaat: keine Taste auf dem Tablet — "Lichtsaat Fläche „Setzen“ pflanzt auf Gras oder Erde · Fläche „Abbauen“ nimmt sie auf Ablegen"
+OK   B24 · B · Lichtsaat: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · B · Lichtsaat: „Ablegen“ ist mindestens 48 × 48 — {"x":469.96875,"y":219.875,"width":52.03125,"height":48}
+OK   B24 · B · Lichtsaat: der Knopf legt ab
+OK   B24 · B · Freies Formen: Name, beide Tasten, „Ablegen“ — "Freies Formen Kopieren · erste Ecke setzen Fläche „Setzen“ wählt eine Ecke · Fläche „Abbauen“ verwirft die Auswahl Vorlagen Ablegen"
+OK   B24 · B · Freies Formen: keine Taste auf dem Tablet — "Freies Formen Kopieren · erste Ecke setzen Fläche „Setzen“ wählt eine Ecke · Fläche „Abbauen“ verwirft die Auswahl Vorlagen Ablegen"
+OK   B24 · B · Freies Formen: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · B · Freies Formen: „Ablegen“ ist mindestens 48 × 48 — {"x":90.1875,"y":259,"width":52.03125,"height":48}
+OK   B24 · B · Freies Formen: der Knopf legt ab
+OK   B24 · B · mit Steinruf am Trog steht „Füttern“ — "Benutzen Füttern"
+OK   B24 · B · mit Steinruf am Bewohner steht „Ansprechen“ — "Benutzen Ansprechen · Ole"
+OK   B24 · B · Taste 3 legt ab
+OK   B24 · B · ein Tipp auf die Leiste legt ab
+OK   B24 · B · der Formstab bleibt beim Leistenwechsel an
+OK   B27 · B · nach der ersten Ecke nennt die Zeile die zweite und das Verwerfen — "Formstab Zweite Ecke setzen mit Fläche „Setzen“ · Fläche „Abbauen“ verwirft die erste Ablegen"
+OK   B27 · B · Abbauen verwirft die erste Ecke und baut nichts ab — {"gift":null,"form":true,"corner":null}
+OK   B27 · B · die aufgebrauchte Laterne ist blass und ohne „0“ — [{"block":"block.plank","count":"40","empty":false,"label":"1: Holzplanke, 40"},{"block":"block.stone","count":"40","empty":false,"label":"2: Stein, 40"},{"block":"block.lantern","count":null,"empty":true,"label":"3: Laterne, aufgebraucht"}]
+OK   B27 · B · die Karte kennt Lindhain und keinen Probestollen
+OK   B24 · beide halten vor dem Schlafen eine Gabe
+OK   B24 · Hinlegen legt die Gabe ab, nur auf dem eigenen Gerät — [{"gift":null,"form":false,"corner":null},{"gift":"steinruf","form":false,"corner":null},{"actionId":5,"accepted":true,"reason":null,"rev":8}]
+OK   hand: beide Welten sind danach gleich
+     --- einladen-a
+OK   B25 · einladen-a · gesture: Meldung auf dem anderen Gerät in unter einer Sekunde — 19 ms
+OK   B25 · einladen-a · gesture: Wortlaut mit Name und Bedienung — "Lena möchte dich umarmen. Geh näher hin, dann Fläche „Geste“."
+OK   B25 · einladen-a · gesture: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-a · zu weit weg: G lässt die Meldung stehen und öffnet kein Rad
+OK   B25 · einladen-a · gesture: Meldung auf dem anderen Gerät in unter einer Sekunde — 7 ms
+OK   B25 · einladen-a · gesture: Wortlaut mit Name und Bedienung — "Lena möchte dich umarmen. Fläche „Geste“"
+OK   B25 · einladen-a · gesture: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-a · G antwortet ohne Rad, und die Umarmung kommt zustande — {"p-4c1t1l2w4w2h3d":{"kind":"hug","pos":[-0.5,20,-32.5],"tick":190056,"with":"p-1l074s2c0q1j1k"},"p-1l074s2c0q1j1k":{"kind":"hug","pos":[-0.5,20,-30.379999999999995],"tick":190056,"with":"p-4c1t1l2w4w2h3d"}}
+OK   B25 · einladen-a · mit der Umarmung geht die Meldung
+OK   B25 · einladen-a · ghost: Meldung auf dem anderen Gerät in unter einer Sekunde — 13 ms
+OK   B25 · einladen-a · ghost: Wortlaut mit Name und Bedienung — "Lena schlägt etwas vor. Fläche „Annehmen“ nimmt es an."
+OK   B25 · einladen-a · ghost: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-a · zehn Vorschläge geben eine Meldung und einen Klang — [[{"id":"ghost","at":1798411206400,"text":"Lena schlägt etwas vor. Fläche „Annehmen“ nimmt es an."}],1]
+OK   B25 · einladen-a · liegt der Vorschlag im Bild, zeigt kein Pfeil
+OK   B25 · einladen-a · mit dem Rücken dazu zeigt ein Pfeil zur Seite — 90
+OK   B25 · einladen-a · der Pfeil verdeckt keine Fläche — []
+OK   B25 · einladen-a · mit dem Annehmen gehen Meldung und Pfeil
+OK   B25 · einladen-a · meal: Meldung auf dem anderen Gerät in unter einer Sekunde — 16 ms
+OK   B25 · einladen-a · meal: Wortlaut mit Name und Bedienung — "Lena isst gerade. Iss mit!"
+OK   B25 · einladen-a · meal: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-a · rest: Meldung auf dem anderen Gerät in unter einer Sekunde — 16 ms
+OK   B25 · einladen-a · rest: Wortlaut mit Name und Bedienung — "Lena möchte bis morgen ausruhen."
+OK   B25 · einladen-a · rest: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-a · beim Aufstehen geht die Meldung
+OK   B25 · einladen-a · festival: Meldung auf dem anderen Gerät in unter einer Sekunde — 4 ms
+OK   B25 · einladen-a · festival: Wortlaut mit Name und Bedienung — "Lena feiert schon mit. Komm auf den Marktplatz."
+OK   B25 · einladen-a · festival: verdeckt keine Fläche und keine Anzeige — []
+OK   B26 · einladen-a · der Satz liegt auf keiner Anzeige — []
+OK   B26 · einladen-a · A: beide Stufen stehen nacheinander je acht Sekunden mit Person und Satz — [{"text":"Hedda: Eine Truhe für euch beide, damit nichts mehr in den Taschen verschwindet.","at":1798411208410,"ms":8000},{"text":"Ole: Ich komme sowieso am Hof vorbei. Jeden zweiten Morgen lege ich etwas Futter in eure Tröge.","at":1798411216428,"ms":8000}]
+OK   B26 · einladen-a · B: beide Stufen stehen nacheinander je acht Sekunden mit Person und Satz — [{"text":"Hedda: Eine Truhe für euch beide, damit nichts mehr in den Taschen verschwindet.","at":1798411208400,"ms":8000},{"text":"Ole: Ich komme sowieso am Hof vorbei. Jeden zweiten Morgen lege ich etwas Futter in eure Tröge.","at":1798411216416,"ms":8001}]
+OK   B25 · einladen-a · die eigene Figur liest nie eine Meldung über sich — []
+OK   einladen-a: beide Welten sind danach gleich
+     --- einladen-b
+OK   B25 · einladen-b · gesture: Meldung auf dem anderen Gerät in unter einer Sekunde — 17 ms
+OK   B25 · einladen-b · gesture: Wortlaut mit Name und Bedienung — "Tom möchte dich umarmen. Geh näher hin, dann Taste G."
+OK   B25 · einladen-b · gesture: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-b · zu weit weg: G lässt die Meldung stehen und öffnet kein Rad
+OK   B25 · einladen-b · gesture: Meldung auf dem anderen Gerät in unter einer Sekunde — 6 ms
+OK   B25 · einladen-b · gesture: Wortlaut mit Name und Bedienung — "Tom möchte dich umarmen. Taste G"
+OK   B25 · einladen-b · gesture: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-b · G antwortet ohne Rad, und die Umarmung kommt zustande — {"p-3y066f4w1p1q04":{"kind":"hug","pos":[-0.5,20,-32.5],"tick":190039,"with":"p-4r6c2a2k5c2q3t"},"p-4r6c2a2k5c2q3t":{"kind":"hug","pos":[-0.5,20,-30.379999999999995],"tick":190039,"with":"p-3y066f4w1p1q04"}}
+OK   B25 · einladen-b · mit der Umarmung geht die Meldung
+OK   B25 · einladen-b · ghost: Meldung auf dem anderen Gerät in unter einer Sekunde — 10 ms
+OK   B25 · einladen-b · ghost: Wortlaut mit Name und Bedienung — "Tom schlägt etwas vor. Taste R nimmt es an."
+OK   B25 · einladen-b · ghost: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-b · zehn Vorschläge geben eine Meldung und einen Klang — [[{"id":"ghost","at":1798411245815,"text":"Tom schlägt etwas vor. Taste R nimmt es an."}],1]
+OK   B25 · einladen-b · liegt der Vorschlag im Bild, zeigt kein Pfeil
+OK   B25 · einladen-b · mit dem Rücken dazu zeigt ein Pfeil zur Seite — 90
+OK   B25 · einladen-b · der Pfeil verdeckt keine Fläche — []
+OK   B25 · einladen-b · mit dem Annehmen gehen Meldung und Pfeil
+OK   B25 · einladen-b · meal: Meldung auf dem anderen Gerät in unter einer Sekunde — 8 ms
+OK   B25 · einladen-b · meal: Wortlaut mit Name und Bedienung — "Tom isst gerade. Iss mit!"
+OK   B25 · einladen-b · meal: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-b · rest: Meldung auf dem anderen Gerät in unter einer Sekunde — 6 ms
+OK   B25 · einladen-b · rest: Wortlaut mit Name und Bedienung — "Tom möchte bis morgen ausruhen."
+OK   B25 · einladen-b · rest: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-b · beim Aufstehen geht die Meldung
+OK   B25 · einladen-b · festival: Meldung auf dem anderen Gerät in unter einer Sekunde — 15 ms
+OK   B25 · einladen-b · festival: Wortlaut mit Name und Bedienung — "Tom feiert schon mit. Komm auf den Marktplatz."
+OK   B25 · einladen-b · festival: verdeckt keine Fläche und keine Anzeige — []
+OK   B26 · einladen-b · der Satz liegt auf keiner Anzeige — []
+OK   B26 · einladen-b · A: beide Stufen stehen nacheinander je acht Sekunden mit Person und Satz — [{"text":"Hedda: Eine Truhe für euch beide, damit nichts mehr in den Taschen verschwindet.","at":1798411247948,"ms":7999},{"text":"Ole: Ich komme sowieso am Hof vorbei. Jeden zweiten Morgen lege ich etwas Futter in eure Tröge.","at":1798411255964,"ms":8000}]
+OK   B26 · einladen-b · B: beide Stufen stehen nacheinander je acht Sekunden mit Person und Satz — [{"text":"Hedda: Eine Truhe für euch beide, damit nichts mehr in den Taschen verschwindet.","at":1798411247943,"ms":7999},{"text":"Ole: Ich komme sowieso am Hof vorbei. Jeden zweiten Morgen lege ich etwas Futter in eure Tröge.","at":1798411255959,"ms":8001}]
+OK   B25 · einladen-b · die eigene Figur liest nie eine Meldung über sich — []
+OK   einladen-b: beide Welten sind danach gleich
+     --- bild
+OK   Bild · formstab · tablet: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · formstab · tablet · ohne Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · formstab · tablet · ohne Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · formstab · tablet · mit Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · formstab · tablet · mit Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · formstab · quer: „Bitte hochkant“ steht über allem
+OK   Bild · formstab · hoch: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · formstab · hoch · ohne Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · formstab · hoch · ohne Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · formstab · hoch · mit Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · formstab · hoch · mit Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · wasserform · tablet: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · wasserform · tablet · ohne Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · wasserform · tablet · ohne Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · wasserform · tablet · mit Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · wasserform · tablet · mit Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · wasserform · quer: „Bitte hochkant“ steht über allem
+OK   Bild · wasserform · hoch: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · wasserform · hoch · ohne Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · wasserform · hoch · ohne Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · wasserform · hoch · mit Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · wasserform · hoch · mit Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · steinruf · tablet: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · steinruf · tablet · ohne Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · steinruf · tablet · ohne Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · steinruf · tablet · mit Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · steinruf · tablet · mit Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · steinruf · quer: „Bitte hochkant“ steht über allem
+OK   Bild · steinruf · hoch: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · steinruf · hoch · ohne Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · steinruf · hoch · ohne Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · steinruf · hoch · mit Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · steinruf · hoch · mit Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · lichtsaat · tablet: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · lichtsaat · tablet · ohne Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · lichtsaat · tablet · ohne Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · lichtsaat · tablet · mit Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · lichtsaat · tablet · mit Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · lichtsaat · quer: „Bitte hochkant“ steht über allem
+OK   Bild · lichtsaat · hoch: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · lichtsaat · hoch · ohne Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · lichtsaat · hoch · ohne Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · lichtsaat · hoch · mit Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · lichtsaat · hoch · mit Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · freiform · tablet: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · freiform · tablet · ohne Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · freiform · tablet · ohne Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · freiform · tablet · mit Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · freiform · tablet · mit Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · freiform · quer: „Bitte hochkant“ steht über allem
+OK   Bild · freiform · hoch: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · freiform · hoch · ohne Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · freiform · hoch · ohne Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · freiform · hoch · mit Hinweis: „Ablegen“ ist zu sehen und tippbar — []
+OK   Bild · freiform · hoch · mit Hinweis: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   bild: beide Welten sind danach gleich
+     --- schritt
+OK   Schritt · 390 × 844 · formstab: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · formstab: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · formstab · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · formstab · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · formstab · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · formstab · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · formstab · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · formstab · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · formstab: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · wasserform: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · wasserform: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · wasserform · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · wasserform · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · wasserform · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · wasserform · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · wasserform · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · wasserform · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · wasserform: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · steinruf: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · steinruf: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · steinruf · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · steinruf · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · steinruf · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · steinruf · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · steinruf · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · steinruf · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · steinruf: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · lichtsaat: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · lichtsaat: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · lichtsaat · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · lichtsaat · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · lichtsaat · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · lichtsaat · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · lichtsaat · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · lichtsaat · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · lichtsaat: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · freiform: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · freiform: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · freiform · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · freiform · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · freiform · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · freiform · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · freiform · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · freiform · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · freiform: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · freiform mit Bauwerk: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · freiform mit Bauwerk: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · freiform mit Bauwerk · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · freiform mit Bauwerk · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · freiform mit Bauwerk · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · freiform mit Bauwerk · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · freiform mit Bauwerk · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 390 × 844 · freiform mit Bauwerk · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 390 × 844 · freiform mit Bauwerk: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · formstab: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · formstab: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · formstab · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · formstab · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · formstab · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · formstab · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · formstab · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · formstab · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · formstab: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · wasserform: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · wasserform: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · wasserform · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · wasserform · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · wasserform · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · wasserform · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · wasserform · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · wasserform · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · wasserform: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · steinruf: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · steinruf: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · steinruf · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · steinruf · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · steinruf · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · steinruf · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · steinruf · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · steinruf · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · steinruf: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · lichtsaat: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · lichtsaat: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · lichtsaat · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · lichtsaat · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · lichtsaat · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · lichtsaat · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · lichtsaat · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · lichtsaat · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · lichtsaat: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · freiform: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · freiform: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":false}
+OK   Schritt · 375 × 812 · freiform · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · freiform · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":false}
+OK   Schritt · 375 × 812 · freiform · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · freiform · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":false}
+OK   Schritt · 375 × 812 · freiform · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · freiform · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":false}
+OK   Schritt · 375 × 812 · freiform: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · freiform mit Bauwerk: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · freiform mit Bauwerk: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · freiform mit Bauwerk · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · freiform mit Bauwerk · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 375 × 812 · freiform mit Bauwerk · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · freiform mit Bauwerk · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":false}
+OK   Schritt · 375 × 812 · freiform mit Bauwerk · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 375 × 812 · freiform mit Bauwerk · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":false}
+OK   Schritt · 375 × 812 · freiform mit Bauwerk: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · formstab: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · formstab: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · formstab · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · formstab · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · formstab · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · formstab · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · formstab · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · formstab · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · formstab: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · wasserform: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · wasserform: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · wasserform · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · wasserform · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · wasserform · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · wasserform · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · wasserform · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · wasserform · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · wasserform: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · steinruf: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · steinruf: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · steinruf · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · steinruf · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · steinruf · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · steinruf · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · steinruf · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · steinruf · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · steinruf: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · lichtsaat: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · lichtsaat: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · lichtsaat · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · lichtsaat · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · lichtsaat · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · lichtsaat · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · lichtsaat · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · lichtsaat · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · lichtsaat: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · freiform: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · freiform: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · freiform · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · freiform · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · freiform · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · freiform · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · freiform · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · freiform · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · freiform: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · freiform mit Bauwerk: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · freiform mit Bauwerk: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · freiform mit Bauwerk · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · freiform mit Bauwerk · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · freiform mit Bauwerk · mit Meldung: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · freiform mit Bauwerk · mit Meldung: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · freiform mit Bauwerk · mit Meldung · mit Hinweis: Schritt und Zeile der Gabe liegen auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 430 × 932 · freiform mit Bauwerk · mit Meldung · mit Hinweis: Name und „bereit“ bleiben zu sehen — {"title":true,"text":false,"ready":true,"way":true}
+OK   Schritt · 430 × 932 · freiform mit Bauwerk: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 360 × 640 · formstab: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · formstab · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · formstab · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · formstab · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · formstab: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 360 × 640 · wasserform: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · wasserform · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · wasserform · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · wasserform · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · wasserform: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 360 × 640 · steinruf: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · steinruf · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · steinruf · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · steinruf · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · steinruf: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 360 × 640 · lichtsaat: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · lichtsaat · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · lichtsaat · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · lichtsaat · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · lichtsaat: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 360 × 640 · freiform: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · freiform · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · freiform · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · freiform · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · freiform: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 360 × 640 · freiform mit Bauwerk: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · freiform mit Bauwerk · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · freiform mit Bauwerk · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · freiform mit Bauwerk · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 360 × 640 · freiform mit Bauwerk: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 320 × 568 · formstab: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · formstab · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · formstab · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · formstab · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · formstab: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 320 × 568 · wasserform: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · wasserform · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · wasserform · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · wasserform · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · wasserform: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 320 × 568 · steinruf: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · steinruf · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · steinruf · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · steinruf · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · steinruf: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 320 × 568 · lichtsaat: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · lichtsaat · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · lichtsaat · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · lichtsaat · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · lichtsaat: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 320 × 568 · freiform: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · freiform · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · freiform · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · freiform · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · freiform: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   Schritt · 320 × 568 · freiform mit Bauwerk: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · freiform mit Bauwerk · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · freiform mit Bauwerk · mit Meldung: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · freiform mit Bauwerk · mit Meldung · mit Hinweis: der Schritt liegt auf keiner Fläche und keiner Anzeige — [[],[]]
+OK   Schritt · 320 × 568 · freiform mit Bauwerk: nach dem Ablegen steht wieder alles da — {"title":true,"text":true,"ready":true,"way":true}
+OK   schritt: beide Welten sind danach gleich
+Konsole: nichts Unerwartetes
+== 418 bestanden, 0 fehlgeschlagen

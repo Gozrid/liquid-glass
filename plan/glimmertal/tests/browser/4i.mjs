@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { BASE, ROOT, WHERE, assertServer, desktop, inRegistry, openProfile, runDir, storeInstall, tally } from '../lib.mjs';
-import { WIN, connect, dbg, frames, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
+import { WIN, connect, dbg, frames, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records, slot } from './2i-hof-hilfen.mjs';
 
 await assertServer();
@@ -47,6 +47,7 @@ async function pair(host, guest) {
 }
 
 async function saved(host, other) {
+  await handFree(host);
   await host.page.keyboard.press('Escape');
   await host.page.locator(panel('save')).click();
   await host.page.waitForFunction(() => document.querySelector('.glim')._glimmer.session.net?.saved === 'both');

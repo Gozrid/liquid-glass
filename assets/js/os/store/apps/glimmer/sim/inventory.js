@@ -15,7 +15,8 @@
 // barOf(inv, fallback = []) → [itemId oder null × 9] die Leiste des Inventars; ohne sie die Plätze aus fallback (ungültige
 //                                                    oder doppelte Einträge werden null), immer neun Plätze
 // toBar(inv, itemId) → Inventar                      hat das Inventar eine Leiste und liegt itemId auf keinem Platz, kommt er auf
-//                                                    den ersten freien; sonst unverändert
+//                                                    den ersten freien, bei voller Leiste auf den ersten, dessen Gegenstand
+//                                                    aufgebraucht ist (Korrekturen B27); sonst unverändert
 // take(inv, itemId, n = 1) → Inventar oder null      null, wenn weniger als n vorhanden sind
 // give(inv, itemId, n = 1) → Inventar
 // transfer(from, to, itemId, n = 1) → { from, to } oder null
@@ -66,7 +67,8 @@ export function barOf(inv, fallback = []) {
 export function toBar(inv, itemId) {
   const out = normalize(inv);
   if (!out.bar || out.bar.includes(itemId)) return out;
-  const free = out.bar.indexOf(null);
+  const empty = out.bar.indexOf(null);
+  const free = empty >= 0 ? empty : out.bar.findIndex((id) => !countOf(out, id));
   if (free >= 0) out.bar[free] = itemId;
   return out;
 }

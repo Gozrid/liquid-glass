@@ -1,0 +1,141 @@
+     --- hand
+OK   B24 · A · Formstab: Name, beide Tasten, „Ablegen“ — "Formstab Rechtsklick setzt die erste Ecke · Linksklick baut ab Ablegen"
+OK   B24 · A · Formstab: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · A · Formstab: „Ablegen“ ist mindestens 48 × 48 — {"x":362.296875,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · A · Formstab: der Knopf legt ab
+OK   B24 · A · Wasserform: Name, beide Tasten, „Ablegen“ — "Wasserform Rechtsklick setzt eine Quelle · Linksklick nimmt sie fort Ablegen"
+OK   B24 · A · Wasserform: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · A · Wasserform: „Ablegen“ ist mindestens 48 × 48 — {"x":382.234375,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · A · Wasserform: der Knopf legt ab
+OK   B24 · A · Steinruf: Name, beide Tasten, „Ablegen“ — "Steinruf Rechtsklick hebt · Linksklick senkt Ablegen"
+OK   B24 · A · Steinruf: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · A · Steinruf: „Ablegen“ ist mindestens 48 × 48 — {"x":263.3125,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · A · Steinruf: der Knopf legt ab
+OK   B24 · A · Lichtsaat: Name, beide Tasten, „Ablegen“ — "Lichtsaat Rechtsklick pflanzt auf Gras oder Erde · Linksklick nimmt sie auf Ablegen"
+OK   B24 · A · Lichtsaat: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · A · Lichtsaat: „Ablegen“ ist mindestens 48 × 48 — {"x":435.046875,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · A · Lichtsaat: der Knopf legt ab
+OK   B24 · A · Freies Formen: Name, beide Tasten, „Ablegen“ — "Freies Formen Kopieren · erste Ecke setzen Rechtsklick wählt eine Ecke · Linksklick verwirft die Auswahl Vorlagen Ablegen"
+OK   B24 · A · Freies Formen: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · A · Freies Formen: „Ablegen“ ist mindestens 48 × 48 — {"x":116.1875,"y":259,"width":52.03125,"height":48}
+OK   B24 · A · Freies Formen: der Knopf legt ab
+OK   B24 · A · mit Steinruf am Trog steht „Füttern“ — "Q Füttern"
+OK   B24 · A · mit Steinruf am Bewohner steht „Ansprechen“ — "Q Ansprechen · Ole"
+OK   B24 · A · Taste 3 legt ab
+OK   B24 · A · das Mausrad legt ab
+OK   B24 · A · Esc legt zuerst die Gabe ab
+OK   B24 · A · das zweite Esc öffnet das Menü
+OK   B24 · A · der Formstab bleibt beim Leistenwechsel an
+OK   B27 · A · nach der ersten Ecke nennt die Zeile die zweite und das Verwerfen — "Formstab Zweite Ecke setzen mit Rechtsklick · Linksklick verwirft die erste Ablegen"
+OK   B27 · A · Abbauen verwirft die erste Ecke und baut nichts ab — {"gift":null,"form":true,"corner":null}
+OK   B27 · A · die aufgebrauchte Laterne ist blass und ohne „0“ — [{"block":"block.plank","count":"40","empty":false,"label":"1: Holzplanke, 40"},{"block":"block.stone","count":"40","empty":false,"label":"2: Stein, 40"},{"block":"block.lantern","count":null,"empty":true,"label":"3: Laterne, aufgebraucht"}]
+OK   B27 · A · die Karte kennt Lindhain und keinen Probestollen
+OK   B24 · B · Formstab: Name, beide Tasten, „Ablegen“ — "Formstab Fläche „Setzen“ setzt die erste Ecke · Fläche „Abbauen“ baut ab Ablegen"
+OK   B24 · B · Formstab: keine Taste auf dem Tablet — "Formstab Fläche „Setzen“ setzt die erste Ecke · Fläche „Abbauen“ baut ab Ablegen"
+OK   B24 · B · Formstab: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · B · Formstab: „Ablegen“ ist mindestens 48 × 48 — {"x":409.578125,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · B · Formstab: der Knopf legt ab
+OK   B24 · B · Wasserform: Name, beide Tasten, „Ablegen“ — "Wasserform Fläche „Setzen“ setzt eine Quelle · Fläche „Abbauen“ nimmt sie fort Ablegen"
+OK   B24 · B · Wasserform: keine Taste auf dem Tablet — "Wasserform Fläche „Setzen“ setzt eine Quelle · Fläche „Abbauen“ nimmt sie fort Ablegen"
+OK   B24 · B · Wasserform: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · B · Wasserform: „Ablegen“ ist mindestens 48 × 48 — {"x":429.515625,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · B · Wasserform: der Knopf legt ab
+OK   B24 · B · Steinruf: Name, beide Tasten, „Ablegen“ — "Steinruf Fläche „Setzen“ hebt · Fläche „Abbauen“ senkt Ablegen"
+OK   B24 · B · Steinruf: keine Taste auf dem Tablet — "Steinruf Fläche „Setzen“ hebt · Fläche „Abbauen“ senkt Ablegen"
+OK   B24 · B · Steinruf: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · B · Steinruf: „Ablegen“ ist mindestens 48 × 48 — {"x":310.578125,"y":219.75,"width":52.03125,"height":48}
+OK   B24 · B · Steinruf: der Knopf legt ab
+OK   B24 · B · Lichtsaat: Name, beide Tasten, „Ablegen“ — "Lichtsaat Fläche „Setzen“ pflanzt auf Gras oder Erde · Fläche „Abbauen“ nimmt sie auf Ablegen"
+OK   B24 · B · Lichtsaat: keine Taste auf dem Tablet — "Lichtsaat Fläche „Setzen“ pflanzt auf Gras oder Erde · Fläche „Abbauen“ nimmt sie auf Ablegen"
+OK   B24 · B · Lichtsaat: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · B · Lichtsaat: „Ablegen“ ist mindestens 48 × 48 — {"x":469.96875,"y":219.875,"width":52.03125,"height":48}
+OK   B24 · B · Lichtsaat: der Knopf legt ab
+OK   B24 · B · Freies Formen: Name, beide Tasten, „Ablegen“ — "Freies Formen Kopieren · erste Ecke setzen Fläche „Setzen“ wählt eine Ecke · Fläche „Abbauen“ verwirft die Auswahl Vorlagen Ablegen"
+OK   B24 · B · Freies Formen: keine Taste auf dem Tablet — "Freies Formen Kopieren · erste Ecke setzen Fläche „Setzen“ wählt eine Ecke · Fläche „Abbauen“ verwirft die Auswahl Vorlagen Ablegen"
+OK   B24 · B · Freies Formen: Zeile frei von Flächen und Anzeigen — []
+OK   B24 · B · Freies Formen: „Ablegen“ ist mindestens 48 × 48 — {"x":90.1875,"y":259,"width":52.03125,"height":48}
+OK   B24 · B · Freies Formen: der Knopf legt ab
+OK   B24 · B · mit Steinruf am Trog steht „Füttern“ — "Benutzen Füttern"
+OK   B24 · B · mit Steinruf am Bewohner steht „Ansprechen“ — "Benutzen Ansprechen · Ole"
+OK   B24 · B · Taste 3 legt ab
+OK   B24 · B · ein Tipp auf die Leiste legt ab
+OK   B24 · B · der Formstab bleibt beim Leistenwechsel an
+OK   B27 · B · nach der ersten Ecke nennt die Zeile die zweite und das Verwerfen — "Formstab Zweite Ecke setzen mit Fläche „Setzen“ · Fläche „Abbauen“ verwirft die erste Ablegen"
+OK   B27 · B · Abbauen verwirft die erste Ecke und baut nichts ab — {"gift":null,"form":true,"corner":null}
+OK   B27 · B · die aufgebrauchte Laterne ist blass und ohne „0“ — [{"block":"block.plank","count":"40","empty":false,"label":"1: Holzplanke, 40"},{"block":"block.stone","count":"40","empty":false,"label":"2: Stein, 40"},{"block":"block.lantern","count":null,"empty":true,"label":"3: Laterne, aufgebraucht"}]
+OK   B27 · B · die Karte kennt Lindhain und keinen Probestollen
+OK   B24 · beide halten vor dem Schlafen eine Gabe
+OK   B24 · Hinlegen legt die Gabe ab, nur auf dem eigenen Gerät — [{"gift":null,"form":false,"corner":null},{"gift":"steinruf","form":false,"corner":null},{"actionId":5,"accepted":true,"reason":null,"rev":8}]
+OK   hand: beide Welten sind danach gleich
+     --- einladen-a
+OK   B25 · einladen-a · gesture: Meldung auf dem anderen Gerät in unter einer Sekunde — 14 ms
+OK   B25 · einladen-a · gesture: Wortlaut mit Name und Bedienung — "Lena möchte dich umarmen. Fläche „Geste“"
+OK   B25 · einladen-a · gesture: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-a · G antwortet ohne Rad mit der Umarmung
+OK   B25 · einladen-a · ghost: Meldung auf dem anderen Gerät in unter einer Sekunde — 10 ms
+OK   B25 · einladen-a · ghost: Wortlaut mit Name und Bedienung — "Lena schlägt etwas vor. Fläche „Annehmen“ nimmt es an."
+OK   B25 · einladen-a · ghost: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-a · zehn Vorschläge geben eine Meldung und einen Klang — [[{"id":"ghost","at":1798391406676,"text":"Lena schlägt etwas vor. Fläche „Annehmen“ nimmt es an."}],1]
+OK   B25 · einladen-a · liegt der Vorschlag im Bild, zeigt kein Pfeil
+OK   B25 · einladen-a · mit dem Rücken dazu zeigt ein Pfeil zur Seite — 90
+OK   B25 · einladen-a · der Pfeil verdeckt keine Fläche — []
+OK   B25 · einladen-a · mit dem Annehmen gehen Meldung und Pfeil
+OK   B25 · einladen-a · meal: Meldung auf dem anderen Gerät in unter einer Sekunde — 16 ms
+OK   B25 · einladen-a · meal: Wortlaut mit Name und Bedienung — "Lena isst gerade. Iss mit!"
+OK   B25 · einladen-a · meal: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-a · rest: Meldung auf dem anderen Gerät in unter einer Sekunde — 4 ms
+OK   B25 · einladen-a · rest: Wortlaut mit Name und Bedienung — "Lena möchte bis morgen ausruhen."
+OK   B25 · einladen-a · rest: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-a · beim Aufstehen geht die Meldung
+OK   B25 · einladen-a · festival: Meldung auf dem anderen Gerät in unter einer Sekunde — 18 ms
+OK   B25 · einladen-a · festival: Wortlaut mit Name und Bedienung — "Lena feiert schon mit. Komm auf den Marktplatz."
+OK   B25 · einladen-a · festival: verdeckt keine Fläche und keine Anzeige — []
+OK   B26 · einladen-a · der Satz liegt auf keiner Anzeige — []
+OK   B26 · einladen-a · A: beide Stufen stehen nacheinander je acht Sekunden mit Person und Satz — [{"text":"Hedda: Eine Truhe für euch beide, damit nichts mehr in den Taschen verschwindet.","at":1798391408648,"ms":7999},{"text":"Ole: Ich komme sowieso am Hof vorbei. Jeden zweiten Morgen lege ich etwas Futter in eure Tröge.","at":1798391416665,"ms":8000}]
+OK   B26 · einladen-a · B: beide Stufen stehen nacheinander je acht Sekunden mit Person und Satz — [{"text":"Hedda: Eine Truhe für euch beide, damit nichts mehr in den Taschen verschwindet.","at":1798391408656,"ms":8000},{"text":"Ole: Ich komme sowieso am Hof vorbei. Jeden zweiten Morgen lege ich etwas Futter in eure Tröge.","at":1798391416672,"ms":8000}]
+OK   B25 · einladen-a · die eigene Figur liest nie eine Meldung über sich — [{"id":"gesture","at":1798391406615,"text":"Tom möchte dich umarmen. Taste G"},{"id":"","at":1798391408515,"text":""},{"id":"gesture","at":1798391408598,"text":"Tom möchte dich umarmen. Taste G"},{"id":"","at":1798391411614,"text":""}]
+OK   einladen-a: beide Welten sind danach gleich
+     --- einladen-b
+OK   B25 · einladen-b · gesture: Meldung auf dem anderen Gerät in unter einer Sekunde — 16 ms
+OK   B25 · einladen-b · gesture: Wortlaut mit Name und Bedienung — "Tom möchte dich umarmen. Taste G"
+OK   B25 · einladen-b · gesture: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-b · G antwortet ohne Rad mit der Umarmung
+OK   B25 · einladen-b · ghost: Meldung auf dem anderen Gerät in unter einer Sekunde — 22 ms
+OK   B25 · einladen-b · ghost: Wortlaut mit Name und Bedienung — "Tom schlägt etwas vor. Taste R nimmt es an."
+OK   B25 · einladen-b · ghost: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-b · zehn Vorschläge geben eine Meldung und einen Klang — [[{"id":"ghost","at":1798391434926,"text":"Tom schlägt etwas vor. Taste R nimmt es an."}],1]
+OK   B25 · einladen-b · liegt der Vorschlag im Bild, zeigt kein Pfeil
+OK   B25 · einladen-b · mit dem Rücken dazu zeigt ein Pfeil zur Seite — 90
+OK   B25 · einladen-b · der Pfeil verdeckt keine Fläche — []
+OK   B25 · einladen-b · mit dem Annehmen gehen Meldung und Pfeil
+OK   B25 · einladen-b · meal: Meldung auf dem anderen Gerät in unter einer Sekunde — 7 ms
+OK   B25 · einladen-b · meal: Wortlaut mit Name und Bedienung — "Tom isst gerade. Iss mit!"
+OK   B25 · einladen-b · meal: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-b · rest: Meldung auf dem anderen Gerät in unter einer Sekunde — 14 ms
+OK   B25 · einladen-b · rest: Wortlaut mit Name und Bedienung — "Tom möchte bis morgen ausruhen."
+OK   B25 · einladen-b · rest: verdeckt keine Fläche und keine Anzeige — []
+OK   B25 · einladen-b · beim Aufstehen geht die Meldung
+OK   B25 · einladen-b · festival: Meldung auf dem anderen Gerät in unter einer Sekunde — 4 ms
+OK   B25 · einladen-b · festival: Wortlaut mit Name und Bedienung — "Tom feiert schon mit. Komm auf den Marktplatz."
+OK   B25 · einladen-b · festival: verdeckt keine Fläche und keine Anzeige — []
+OK   B26 · einladen-b · der Satz liegt auf keiner Anzeige — []
+OK   B26 · einladen-b · A: beide Stufen stehen nacheinander je acht Sekunden mit Person und Satz — [{"text":"Hedda: Eine Truhe für euch beide, damit nichts mehr in den Taschen verschwindet.","at":1798391437139,"ms":8000},{"text":"Ole: Ich komme sowieso am Hof vorbei. Jeden zweiten Morgen lege ich etwas Futter in eure Tröge.","at":1798391445156,"ms":8000}]
+OK   B26 · einladen-b · B: beide Stufen stehen nacheinander je acht Sekunden mit Person und Satz — [{"text":"Hedda: Eine Truhe für euch beide, damit nichts mehr in den Taschen verschwindet.","at":1798391437148,"ms":8000},{"text":"Ole: Ich komme sowieso am Hof vorbei. Jeden zweiten Morgen lege ich etwas Futter in eure Tröge.","at":1798391445164,"ms":8001}]
+OK   B25 · einladen-b · die eigene Figur liest nie eine Meldung über sich — [{"id":"gesture","at":1798391434648,"text":"Lena möchte dich umarmen. Fläche „Geste“"},{"id":"","at":1798391436982,"text":""},{"id":"gesture","at":1798391437098,"text":"Lena möchte dich umarmen. Fläche „Geste“"},{"id":"","at":1798391439647,"text":""}]
+OK   einladen-b: beide Welten sind danach gleich
+     --- bild
+OK   Bild · steinruf · tablet: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · steinruf · tablet: „Ablegen“ ist dabei tippbar
+OK   Bild · steinruf · tablet: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · steinruf · quer: „Bitte hochkant“ steht über allem
+OK   Bild · steinruf · hoch: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · steinruf · hoch: „Ablegen“ ist dabei tippbar
+OK   Bild · steinruf · hoch: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · freiform · tablet: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · freiform · tablet: „Ablegen“ ist dabei tippbar
+OK   Bild · freiform · tablet: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   Bild · freiform · quer: „Bitte hochkant“ steht über allem
+OK   Bild · freiform · hoch: Meldung, Hinweis am Fadenkreuz und Zeile der Gabe frei von Flächen und Anzeigen — [[],[],[]]
+OK   Bild · freiform · hoch: „Ablegen“ ist dabei tippbar
+OK   Bild · freiform · hoch: der längste Satz einer Freundschaftsstufe liegt frei — []
+OK   bild: beide Welten sind danach gleich
