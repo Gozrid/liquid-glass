@@ -36,6 +36,21 @@ Der Sprung kommt also auch ohne k15 vor. Für einen Unterschied zwischen den St�
 
 **`k17`, Nachgleiten bei 100 ms Laufzeit.** Der Median lag in drei von sechs Läufen am Zweig und in drei von vier am Ziel über der Grenze von 0,1 Blöcken. Das klärt k20.
 
+## Nachbesserung nach der Prüfung (28.12.2026)
+
+- **H16:** Ein wildes Glimmerwesen im Blick sperrt nichts mehr, was dahinter liegt (`hof.js` · `usePlain`). Die reine Prüfung dazu war ohne die Änderung rot.
+- **Tablet hochkant:** Der Hinweis am Fadenkreuz weicht den Touch-Flächen aus (`ui/hud.js` · `dodgeFaces`). Der neue Teil `tablet` in `k15.mjs` misst sechs Texte bei 820 × 1180 und 768 × 1024, mit langem Schritt, mit und ohne Meldung und Gabe. Ohne die Änderung war er in beiden Größen rot.
+
+| Prüfung nach der Nachbesserung | bestanden / fehlgeschlagen |
+| --- | --- |
+| Reine Prüfungen | 1022 / 0 |
+| `szenen/pruefen.mjs alle` | in Ordnung |
+| `k15`, alle elf Teile | 229 / 0 |
+| `k13` | 436 / 0 |
+| `2u` | 155 / 0 |
+| `echt-touch` | 24 / 0 |
+| `7f` | 17 / 0 |
+
 ## Was die Läufe gefunden haben
 
 Diese Fehler steckten in k15 und sind behoben:
@@ -59,3 +74,4 @@ Im ersten Lauf kam im fünften und sechsten Teil keine Verbindung zustande. Das 
 - `mittag-meldung-B.jpg`, `mittag-zeile-B.jpg`: erst die Meldung, nach zwölf Sekunden die Zeile bei der Uhr (H17, B25)
 - `kiste-hinweis-A.jpg`, `kiste-hinweis-B.jpg`: Kiste am Landeplatz, Hinweis an Computer und Tablet (G1)
 - `schritt-375-freiform-zeilen.jpg`, `schritt-375-freiform-zeilen-satz.jpg`: Hinweis und Zeile der Gabe am Handy, ohne und mit Meldung
+- `tablet-schmal-bett.jpg`, `tablet-schmal-bett-gabe.jpg`: Hinweis am Tablet hochkant, ohne und mit Gabe in der Hand
