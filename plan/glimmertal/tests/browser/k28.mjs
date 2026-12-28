@@ -85,11 +85,12 @@ await part('ole', () => playedWorld('altwald', 'heimkehr', { day: 4, hour: 9, na
   await closeVillage(A);
   const before = await visit(pair, 'spiegelsee', 'auftakt');
   t.check('G4 · Ole schickt beide zum See, das Kapitel rückt vor', before === ole.story.before, before);
+  t.check('G8 · B hört am selben Tag denselben Satz wie A', await say(B, 'ole') === before);
   for (const p of pair) {
     await talkTo(p, 'ole');
     const b = await talkButton(p);
     t.check(`G8 · ${p.tag}: Der Knopf sagt, dass heute schon geredet ist`, b.off && b.text === 'Heute schon geredet', J(b));
-    if (p === A) t.check('G8 · Oles Satz steht noch da', (await spoken(p, 'ole')).includes(before));
+    t.check(`G8 · ${p.tag}: Oles Satz steht noch da`, (await spoken(p, 'ole')).includes(before));
     await shot(p, `ole-geredet-${p.tag}`);
     await closeVillage(p);
   }
@@ -150,13 +151,14 @@ await part('brannik', () => {
   for (const p of pair) await node(p, '[data-view="chapter"][data-open="true"] [data-act="close"]').click();
   await step(pair, 'daemmermoor', 'auftakt');
   const thanks = await say(A, 'brannik');
-  t.check('G4 · danach dankt Brannik im Gespräch, das Erz bleibt im Gepäck', thanks === linesOf('brannik').story.home && J(await amount()) === '[0,1]', J([thanks, await amount()]));
+  t.check('G4 · danach dankt Brannik im Gespräch, das Erz bleibt im Gepäck', thanks === linesOf('brannik').chapters.kammgebirge && J(await amount()) === '[0,1]', J([thanks, await amount()]));
 });
 
 // ---------- G11 ----------
 await part('fest', () => {
   const s = playedWorld('prolog', 'frei', { day: 9, hour: 20, names: NAMES });
   clockAt(s, 9, 20);
+  s.records.villageHeard = { hedda: { chapter: 'prolog', day: 8 } };          // ihr Satz zum Prolog ist schon gefallen
   return s;
 }, async (A, B) => {
   const pair = [A, B];
