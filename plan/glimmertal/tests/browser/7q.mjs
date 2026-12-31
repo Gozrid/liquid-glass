@@ -5,7 +5,7 @@
 // Das Tor startet wie 0e-offline und 3i-update einen eigenen Server (GLIMMER_7Q_PORT, Vorgabe 8041) und beendet ihn vor dem
 // Offline-Start. GLIMMER_URL zählt hier nicht. Belege: berichte/7q/<Laufkennung>/ (Bilder, protokoll.txt, messwerte.json).
 //
-// Stationen (STATIONS unten): store · muster (jede Musterwelt importieren und zu zweit öffnen) · welt (Generator 2, Tageslänge 20,
+// Stationen (STATIONS unten): store · muster (jede Musterwelt importieren und zu zweit öffnen) · welt (Generator 3, Tageslänge 20,
 // Namen) · prolog · beet (Möhren, Möhrensaft, Stärke „Flinke Füße“) · altwald · wechsel1 (Rollenwechsel) · spiegelsee (Gast
 // schließt die App nach der ersten Zustimmung) · kammgebirge · moor (Gastgeberin schließt ohne Sichern) · material (Prüfhilfe) ·
 // finale (Abspann mit Namen) · wechsel2 · formen · fest (Folgejahr, Anrede, Nebengeschichte) · wildnis (Kiste, Inschrift, Karte) ·
@@ -194,7 +194,7 @@ async function stationMuster() {
 }
 
 // =====================================================================================================================
-// 3 · Neue Welt: Generator 2, Tageslänge 20, Namen
+// 3 · Neue Welt: Generator 3, Tageslänge 20, Namen
 async function stationWelt() {
   const [a, b] = [ctx.A, ctx.B];
   await a.page.click(way('open'));
@@ -215,8 +215,8 @@ async function stationWelt() {
     return { generator: await dbg(p, (d) => d.sim.readState().generator), content: r.world.info.content, length: await dbg(p, (d) => d.dayLength()),
       prolog: r.story.prolog?.step, home: pos.every((q) => q && Math.hypot(q[0] - door[0], q[2] - door[2]) < 25) };
   });
-  check(`Neue Welt aus dem Startmenü · Generator 2, Inhaltsstand ${CONTENT}, Tageslänge 20 auf beiden Geräten, beide am Hof, Bruchlandung beginnt`,
-    facts.every((f) => f.generator === 2 && f.content === CONTENT && f.length === 20 && f.prolog === 'bruchlandung' && f.home), JSON.stringify({ meta, facts }));
+  check(`Neue Welt aus dem Startmenü · Generator 3, Inhaltsstand ${CONTENT}, Tageslänge 20 auf beiden Geräten, beide am Hof, Bruchlandung beginnt`,
+    facts.every((f) => f.generator === 3 && f.content === CONTENT && f.length === 20 && f.prolog === 'bruchlandung' && f.home), JSON.stringify({ meta, facts }));
   // Uhr: 20 Spielminuten je Sekunde bei einem Tag von einer Minute (7a: 10 → 2,0 · 14 → 1,43), bei 20 also 1,0
   const read = () => both([a, b], (p) => dbg(p, (d) => ({ minute: d.time().minute + (d.time().day - 1) * 1440, at: performance.now() })));
   const r0 = await read();
@@ -1208,7 +1208,7 @@ async function stationOffline() {
     `gesichert ${last.rev}, Bibliothek ${kept[0]?.rev}/${kept[1]?.rev}, Datei ${state.rev}`);
   H.writeJson(path.join(run.dir, `${SAMPLE}.expect.json`), {
     file: `${SAMPLE}.glimmertal.world`,
-    made: `browser/7q.mjs, Lauf ${run.id}: neue Welt (Generator 2, Tageslänge 20) von der Bruchlandung bis ins Folgejahr mit Lena und Tom, über „Datei“ exportiert`,
+    made: `browser/7q.mjs, Lauf ${run.id}: neue Welt (Generator 3, Tageslänge 20) von der Bruchlandung bis ins Folgejahr mit Lena und Tom, über „Datei“ exportiert`,
     version: VERSIONS.app, worldId: state.worldId, rev: state.rev, hash, content: state.records.world.info.content, generator: state.generator,
     dayLength: state.records.world?.info?.dayLength ?? null, story: state.records.story, storySettings: state.records.storySettings,
     ability: state.records.ability, names: Object.fromEntries(Object.entries(state.records.look ?? {}).map(([id, l]) => [id, l.name ?? null])),

@@ -82,6 +82,7 @@ import { AIR, isCell, checkTarget, hasFields } from './actions.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
 import { spend, dayOf, calendarOf, timeOf, dayLengthOf, SEASON_DAYS } from './clock.js';
 import { eyeOf } from './movement.js';
+import { findNote } from './finds.js';
 import { lightersOf } from '../content/thread.js';
 import { toolOf, effort, buffOf } from '../content/recipes.js';
 import { itemDef } from '../content/items.js';
@@ -798,6 +799,7 @@ export function dayNotes(day, records = {}, { actorId = null, berries = false, s
   hof.push(hungerNote(day, records));
   if (berries) hof.push(berryNote(records, actorId));
   if (shadows) dorf.push(SHADOW_NOTE);
+  fund.push(findNote(day, records));
   return [...fest, seasonNote(day, records), ...dorf, ...hof, ...fund].filter(Boolean).slice(0, NOTES_MAX);
 }
 

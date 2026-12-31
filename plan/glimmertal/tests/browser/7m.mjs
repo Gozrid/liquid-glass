@@ -76,7 +76,7 @@ try {
       }
     }
 
-    // 1 · Neue Geschichtswelt (Generator 2), Gast lädt denselben Stand
+    // 1 · Neue Geschichtswelt (Generator 3), Gast lädt denselben Stand
     const text = await host.page.evaluate(() => window.t.init());
     await guest.page.evaluate((t) => window.t.init(t), text);
     await relay(host, guest);

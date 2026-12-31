@@ -1,0 +1,48 @@
+{
+  "generator": 3,
+  "ausstiegA": {
+    "tries": 1,
+    "ms": 369,
+    "dry": {
+      "pos": [
+        9.129999999999999,
+        20,
+        50.5
+      ],
+      "wasser": 0
+    }
+  },
+  "ausstiegB": {
+    "tries": 1,
+    "ms": 371,
+    "dry": {
+      "pos": [
+        5.13,
+        20,
+        41.5
+      ],
+      "wasser": 0
+    }
+  },
+  "wasserSekunden": 18,
+  "fundSekunden": 27,
+  "fund": {
+    "pos": [
+      53,
+      24,
+      12
+    ],
+    "spots": [
+      [
+        61,
+        25,
+        12
+      ],
+      [
+        60,
+        24,
+        15
+      ]
+    ]
+  }
+}

@@ -16,13 +16,14 @@
 //   Kapitel) · 5 Himmelsinseln mit den Kapiteln finale und folgejahr · 6 Korrekturen der Stufen 3 und 4, ohne neues Gebiet: die
 //   Schritte aus content-6/index.js. CONTENT_STEPS nennt Gebiete und Kapitel der Stände ab 4.
 //   storyPlacement(state, { initialize = false }) → { origin, anchors } oder null für Sonderwelten oder fehlenden Platz.
-//       Nur für Generator 1 und 2 mit dem Hof Weidenhang, nie für Generator 0 oder die Hofprobe.
+//       Nur für Generator 1 bis 3 mit dem Hof Weidenhang, nie für Generator 0 oder die Hofprobe.
 //       origin ist der Weltursprung von Altwald. anchors enthält freie Ersatzmarken unter
 //       'placeId/anchorId'. Den Resolver je Öffnen vor dem ersten Simulationstick aufrufen.
 //       initialize prüft einen frischen Baumeisterstand auf Inhalt 3 vor dem Eintragen seiner Kapitel.
 //   regionPlacements(state, woodland, { target = CONTENT } = {}) → [{ origin, place }…] in der Reihenfolge von CONTENT_STEPS.
 //       Ohne woodland (storyPlacement) leer. Je Inhaltsstand werden seine Gebiete gemeinsam platziert: ein gespeicherter
-//       Ursprung (records.storyPlace[id].origin) gilt fest, sonst sucht findOrigin die nächste freie Box. Belegt sind alle
+//       Ursprung (records.storyPlace[id].origin) gilt fest, sonst sucht findOrigin die nächste freie Box. Es zählen die Maße, die
+//       ein Gebiet schon immer hatte (REGIONS[].low), seine volle Höhe bekommt es danach, wenn darüber frei ist. Belegt sind alle
 //       spielbaren Orte, der Altwald, die schon platzierten Gebiete, jede Spieleränderung (auch Luft) und die Figuren.
 //       Findet ein Stand nicht für alle seine Gebiete Platz, endet die Liste vor ihm: ohne Platz für die Himmelsinseln
 //       bleiben die drei Gebiete von Stand 4, ohne Platz für diese bleibt die Liste leer. Die Himmelsinseln behalten ihre
@@ -297,20 +298,29 @@ export function regionPlacements(state, woodland, { target = CONTENT } = {}) {
   let occupied = [...playablePlaces(state)];
   if (!occupied.some(({ place }) => place.id === altwald.id)) occupied.push({ place: altwald, origin: woodland.origin });
   const result = [];
+  // Gesucht wird mit den Maßen, die ein Gebiet schon immer hatte (low): So bleibt es in jeder älteren Welt, wo es war. Danach bekommt es
+  // seine volle Höhe, außer die Weltdecke oder ein anderer Ort liegt darüber (W4, Spiegelsee).
+  const grown = () => result.map((entry) => {
+    const region = REGIONS.find(({ low }) => low && low === entry.place);
+    if (!region) return entry;
+    const box = placedBox({ place: region.place, origin: entry.origin });
+    const others = [...occupied, ...result].filter(({ place }) => place.id !== entry.place.id).map(placedBox);
+    return fits(box, state.bounds) && !others.some((other) => intersects(box, other)) ? { place: region.place, origin: entry.origin } : entry;
+  });
   for (const step of CONTENT_STEPS) {
     if (step.content > target) break;
     const trial = [...occupied];
     const group = [];
     for (const id of step.regions) {
       const region = REGIONS.find(({ place }) => place.id === id);
-      if (!region) return result;
-      const { place, origin: preferred } = region;
+      if (!region) return grown();
+      const { origin: preferred } = region, place = region.low ?? region.place;
       const installed = trial.find((entry) => entry.place.id === place.id);
       const saved = state.records.storyPlace?.[place.id]?.origin;
       let origin = installed?.origin;
       if (!origin && isCell(saved) && fits(placedBox({ place, origin: saved }), state.bounds)) origin = saved;
       if (!origin) origin = findOrigin(state, trial, place, preferred, { keepHeight: KEEP_HEIGHT.has(place.id) });
-      if (!origin) return result;
+      if (!origin) return grown();
       const entry = installed ?? { place, origin: [...origin] };
       if (!installed) trial.push(entry);
       group.push(entry);
@@ -318,7 +328,7 @@ export function regionPlacements(state, woodland, { target = CONTENT } = {}) {
     occupied = trial;
     result.push(...group);
   }
-  return result;
+  return grown();
 }
 
 /** Vollständig platzierte Stände aus CONTENT_STEPS, in Reihenfolge und ohne Lücke. */

@@ -26,7 +26,10 @@ const { decodeWorld } = await import(mod('glimmer/save/codec.js'));
 
 const blocks = createBlocks();
 const BOUNDS = { min: [-96, 0, -96], max: [96, 64, 96] };
-const meta = (seed, generator = 2, bounds = BOUNDS) => ({ seed, generator, bounds });
+let wildnis = 2;
+/** Dieselbe Prüfung für beide Wildnisfassungen (W4). Die Prüfungen einer Datei laufen nacheinander. */
+const beide = (name, fn) => { for (const n of [2, 3]) test(`Generator ${n} · ${name}`, (t) => { wildnis = n; return fn(t); }); };
+const meta = (seed, generator = wildnis, bounds = BOUNDS) => ({ seed, generator, bounds });
 const SEEDS = [20261202, 7, 99, 0xfedcba98, 1, 424242, 31337, 5, 123456789, 2026, 88, 0x7fffffff];
 const places = storyWorld().places;
 const id = (n) => blocks.list[n].id;
@@ -46,8 +49,8 @@ const BASE = {
   g1s4275878552: { chunks: 3142824517, heights: 2788694058 }, g1s7: { chunks: 445021555, heights: 1017888250 },
 };
 
-test('Generator 0 und 1: Zelle für Zelle wie am Basis-Commit (Fingerabdruck), GENERATORS = [0, 1, 2]', () => {
-  assert.deepEqual([...T.GENERATORS], [0, 1, 2]);
+test('Generator 0 und 1: Zelle für Zelle wie am Basis-Commit (Fingerabdruck), GENERATORS = [0, 1, 2, 3]', () => {
+  assert.deepEqual([...T.GENERATORS], [0, 1, 2, 3]);
   for (const generator of [0, 1]) for (const seed of [20261202, 0xfedcba98, 7]) {
     const m = meta(seed, generator);
     let h = 0x811c9dc5;
@@ -62,12 +65,12 @@ test('Generator 0 und 1: Zelle für Zelle wie am Basis-Commit (Fingerabdruck), G
   }
 });
 
-test('Generator 2: gleiche Welt bei umgekehrter und vermischter Ladereihenfolge, jedes Teilstück auch ohne seine Nachbarn', (t) => {
+beide('gleiche Welt bei umgekehrter und vermischter Ladereihenfolge, jedes Teilstück auch ohne seine Nachbarn', (t) => {
   const list = chunksIn(BOUNDS);
   const blocksOf = (gen, m, p) => fnv(gen.chunk(m, p, blocks));
   for (const seed of [20261202, 7]) {
     const m = meta(seed);
-    const a = T.freshWild(), b = T.freshWild(), c = T.freshWild();
+    const a = T.freshWild(wildnis), b = T.freshWild(wildnis), c = T.freshWild(wildnis);
     const t0 = performance.now();
     const forward = new Map(list.map((p) => [p.join(','), blocksOf(a, m, p)]));
     const ms = performance.now() - t0;
@@ -75,7 +78,7 @@ test('Generator 2: gleiche Welt bei umgekehrter und vermischter Ladereihenfolge,
     const mixed = [...list].sort((p, q) => ((p[0] * 7919 + p[2] * 104729 + p[1] * 31) & 1023) - ((q[0] * 7919 + q[2] * 104729 + q[1] * 31) & 1023));
     for (const p of mixed) assert.equal(blocksOf(c, m, p), forward.get(p.join(',')), `vermischt ${p}`);
     // jedes zehnte Teilstück aus einer frischen Instanz, die nie einen Nachbarn erzeugt hat
-    for (let i = 0; i < list.length; i += 10) assert.equal(blocksOf(T.freshWild(), m, list[i]), forward.get(list[i].join(',')), `allein ${list[i]}`);
+    for (let i = 0; i < list.length; i += 10) assert.equal(blocksOf(T.freshWild(wildnis), m, list[i]), forward.get(list[i].join(',')), `allein ${list[i]}`);
     // und über die öffentliche Schnittstelle mit kleinem Zwischenspeicher (Verdrängung)
     const w = createWorld({ meta: m, blocks, cache: 6 });
     for (const p of list.filter((_, i) => i % 7 === 0)) assert.equal(fnv(T.generateChunk(m, p, blocks)), forward.get(p.join(',')));
@@ -88,7 +91,7 @@ test('Generator 2: gleiche Welt bei umgekehrter und vermischter Ladereihenfolge,
   }
 });
 
-test('Generator 2: Auflagen über Teilstückgrenzen sind auf beiden Seiten vollständig (Baumkronen, Höhlengänge)', () => {
+beide('Auflagen über Teilstückgrenzen sind auf beiden Seiten vollständig (Baumkronen, Höhlengänge)', () => {
   const m = meta(20261202);
   const world = createWorld({ meta: m, blocks });
   let crowns = 0, tunnels = 0;
@@ -104,7 +107,7 @@ test('Generator 2: Auflagen über Teilstückgrenzen sind auf beiden Seiten volls
 // Himmelsinseln (6FIN, Nachtrag der Integration vom 07.12.2026): Ursprung [22,12,-60], Größe 48 × 52 × 44, Inseln ab y 34.
 const SKY = { origin: [22, 12, -60], size: [48, 52, 44], islands: 34 };
 
-test('Himmelsinseln: Grundfläche in KEEP, Gelände bleibt unter y 34, sonst wie Generator 1, nichts Erzeugtes', () => {
+beide('Himmelsinseln: Grundfläche in KEEP, Gelände bleibt unter y 34, sonst wie Generator 1, nichts Erzeugtes', () => {
   for (const seed of SEEDS) {
     const m2 = meta(seed), m1 = meta(seed, 1);
     for (let z = SKY.origin[2]; z < SKY.origin[2] + SKY.size[2]; z++) for (let x = SKY.origin[0]; x < SKY.origin[0] + SKY.size[0]; x++) {
@@ -121,7 +124,7 @@ test('Himmelsinseln: Grundfläche in KEEP, Gelände bleibt unter y 34, sonst wie
   }
 });
 
-test('Ortsflächen: jede Ortsfläche liegt in KEEP und gleicht dort Generator 1 Spalte für Spalte, auch mit den Orten darüber', () => {
+beide('Ortsflächen: jede Ortsfläche liegt in KEEP und gleicht dort Generator 1 Spalte für Spalte, auch mit den Orten darüber', () => {
   for (const { origin, place } of places) {
     for (let z = origin[2]; z < origin[2] + place.size[2]; z++) for (let x = origin[0]; x < origin[0] + place.size[0]; x++) {
       if (x < BOUNDS.min[0] || x >= BOUNDS.max[0] || z < BOUNDS.min[2] || z >= BOUNDS.max[2]) continue;
@@ -129,7 +132,7 @@ test('Ortsflächen: jede Ortsfläche liegt in KEEP und gleicht dort Generator 1 
     }
   }
   for (const seed of [20261202, 7, 99]) {
-    const w1 = createWorld({ meta: meta(seed, 1), places, blocks }), w2 = createWorld({ meta: meta(seed, 2), places, blocks });
+    const w1 = createWorld({ meta: meta(seed, 1), places, blocks }), w2 = createWorld({ meta: meta(seed), places, blocks });
     let cells = 0;
     for (const { origin, place } of places) {
       for (let z = origin[2]; z < origin[2] + place.size[2]; z++) for (let x = origin[0]; x < origin[0] + place.size[0]; x++) {
@@ -140,7 +143,7 @@ test('Ortsflächen: jede Ortsfläche liegt in KEEP und gleicht dort Generator 1 
   }
 });
 
-test('Ortsrand: im Umkreis von drei Blöcken um die Ortsflächen weder Baum noch Wasser, Höhle, Ruine oder Erz', () => {
+beide('Ortsrand: im Umkreis von drei Blöcken um die Ortsflächen weder Baum noch Wasser, Höhle, Ruine oder Erz', () => {
   const BAD = new Set(['block.log', 'block.leaves', 'block.water', 'block.former_stone', 'block.former_cache', 'block.inscription', 'block.ore_copper', 'block.ore_iron', 'block.ore_glimmer']);
   for (const seed of SEEDS.slice(0, 6)) {
     const m = meta(seed);
@@ -185,7 +188,7 @@ function walk(world, start, box, limit = 400000) {
   return seen;
 }
 
-test('Mindestvorkommen: in Laufweite des Hofs Wald, Blumen, Kräuter, See, Ruine mit Kiste und Inschrift, Höhle mit erreichbarem Erz', (t) => {
+beide('Mindestvorkommen: in Laufweite des Hofs Wald, Blumen, Kräuter, See, Ruine mit Kiste und Inschrift, Höhle mit erreichbarem Erz', (t) => {
   const FLORA = ['block.wild_poppy', 'block.wild_bluebell', 'block.wild_daisy', 'block.wild_thyme', 'block.wild_sorrel', 'block.wild_fern'];
   const summary = [];
   for (const seed of SEEDS) {
@@ -238,7 +241,7 @@ test('Mindestvorkommen: in Laufweite des Hofs Wald, Blumen, Kräuter, See, Ruine
   t.diagnostic(summary.join(' · '));
 });
 
-test('Licht: Glimmererz leuchtet in der Höhle, der schnelle Lichtweg übersieht es nicht, tief im Gang ist es dunkel', () => {
+beide('Licht: Glimmererz leuchtet in der Höhle, der schnelle Lichtweg übersieht es nicht, tief im Gang ist es dunkel', () => {
   const m = meta(20261202);
   const w = createWorld({ meta: m, blocks });
   const { home } = T.wildSites(m);
@@ -270,7 +273,7 @@ test('Licht: Glimmererz leuchtet in der Höhle, der schnelle Lichtweg übersieht
   assert.ok(lit, 'Luft am Glimmererz hat lokales Licht');
 });
 
-test('Wasser: erzeugter See auf beiden Geräten gleich, unabhängig von der Ladereihenfolge, läuft in einen gegrabenen Kanal', () => {
+beide('Wasser: erzeugter See auf beiden Geräten gleich, unabhängig von der Ladereihenfolge, läuft in einen gegrabenen Kanal', () => {
   const m = meta(20261202);
   const cells = T.generatedWater(m);
   assert.ok(cells.length > 200);
@@ -329,7 +332,7 @@ function ruinGame(seed = 20261202) {
   return { m, R, cp, make };
 }
 
-test('Schatzkiste: genau einmal Beute, auch bei wiederholter Aktion, für die andere Figur und nach dem Laden', () => {
+beide('Schatzkiste: genau einmal Beute, auch bei wiederholter Aktion, für die andere Figur und nach dem Laden', () => {
   const { m, R, cp, make } = ruinGame();
   let g = make(cp);
   const loot = W.cacheLoot(m.seed, R.cache);
@@ -361,7 +364,7 @@ test('Schatzkiste: genau einmal Beute, auch bei wiederholter Aktion, für die an
   assert.equal(g.act('a', 'block.remove', { pos: R.inscription }).reason, 'not_breakable');
 });
 
-test('Inschrift: wird einmal vermerkt, die zweite Figur ändert nichts, nach dem Laden ebenso; Hilfen für Partie und Tagebuch', () => {
+beide('Inschrift: wird einmal vermerkt, die zweite Figur ändert nichts, nach dem Laden ebenso; Hilfen für Partie und Tagebuch', () => {
   const { m, R, cp, make } = ruinGame();
   let g = make(cp);
   const loreId = W.loreAt(m.seed, R.inscription);
@@ -386,7 +389,7 @@ test('Inschrift: wird einmal vermerkt, die zweite Figur ändert nichts, nach dem
   assert.match(W.lootText([['item.ingot.copper', 2]], (i) => (i === 'item.ingot.copper' ? 'Kupferbarren' : i)), /^Kupferbarren ×2$/);
 });
 
-test('Inschriften und Beute: 12 bis 16 Texte in den Längengrenzen, Ruinen verteilen sie, Beute nur aus vorhandenen Gegenständen', () => {
+beide('Inschriften und Beute: 12 bis 16 Texte in den Längengrenzen, Ruinen verteilen sie, Beute nur aus vorhandenen Gegenständen', () => {
   assert.ok(LORE.length >= 12 && LORE.length <= 16);
   assert.equal(new Set(LORE.map((e) => e.id)).size, LORE.length);
   for (const e of LORE) assert.ok(e.title.length <= LORE_TITLE_MAX && e.text.length <= LORE_TEXT_MAX && e.text.length > 40, e.id);
@@ -410,7 +413,7 @@ test('Musterwelten: alle gespeicherten Welten tragen Generator 1 und laden unver
   }
 });
 
-test('Pflanzen und Ruinenblöcke: Eigenschaften und Grenzen', () => {
+beide('Pflanzen und Ruinenblöcke: Eigenschaften und Grenzen', () => {
   for (const b of ['block.wild_poppy', 'block.wild_bluebell', 'block.wild_daisy', 'block.wild_thyme', 'block.wild_sorrel', 'block.wild_fern']) {
     const d = blocks.list[blocks.index[b]];
     assert.deepEqual([d.solid, d.transparent, d.lightThrough, d.breakable], [false, true, true, true], b);

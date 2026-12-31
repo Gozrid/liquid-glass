@@ -1,16 +1,17 @@
 // Statistik über viele Startwerte: Wege vom Hof zu allen Orten, Vorkommen, Fallen, schwebende Teile, Überhänge über Orten.
+// node welten.mjs <Anzahl> [Generator = 2] [Zieldatei]     Zieldatei: Einzelwerte, ohne Angabe welten.json (Generator 2) oder keine (seit k24)
 import { build, walkFrom, near, quant, SEEDS, places, blocks, at, S, H, OFF, cellOf } from './basis.mjs';
 import { loreAt } from '../../../../../../assets/js/os/store/apps/glimmer/sim/wild.js';
 import { writeFileSync } from 'node:fs';
-const n = Number(process.argv[2] ?? 40), rows = [], trapsBy = {}, unreach = {}, over = {}, floatBy = {};
+const n = Number(process.argv[2] ?? 40), generator = Number(process.argv[3] ?? 2), rows = [], trapsBy = {}, unreach = {}, over = {}, floatBy = {};
 const cut = {};
 for (const seed of SEEDS(n)) {
-  const w = build(seed), start = [-3, 20, -3], d = walkFrom(w, start), back = walkFrom(w, start, { back: true });
+  const w = build(seed, { generator }), start = [-3, 20, -3], d = walkFrom(w, start), back = walkFrom(w, start, { back: true });
   const row = { seed, spawnOk: ['spawn.1', 'spawn.2'].every((id) => { const a = w.world.anchors().find((q) => q.placeId === 'weidenhang' && q.id === id).pos; return !w.solid[at(...a)] && !w.solid[at(a[0], a[1] + 1, a[2])] && w.solid[at(a[0], a[1] - 1, a[2])]; }) };
   row.anchor = {};
   for (const a of w.world.anchors()) { const key = a.placeId + '/' + a.id, t = near(d, a.pos, 0, 0); row.anchor[key] = t; if (!(t < Infinity)) unreach[key] = (unreach[key] ?? 0) + 1; }
   row.lakes = w.sites.lakes.length; row.ruins = w.sites.ruins.length; row.caves = w.sites.caves.length;
-  row.lore = new Set(w.sites.ruins.map((r) => loreAt(seed, r.inscription))).size;
+  row.lore = new Set(w.sites.ruins.map((r) => loreAt(seed, r.inscription, generator))).size;
   row.tRuins = w.sites.ruins.map((r) => near(d, [r.x, r.f + 1, r.z], 1, 1)); row.tCaves = w.sites.caves.map((c) => near(d, [c.points[0][0], c.points[0][1], c.points[0][2]], 2, 3));
   row.caveEnd = w.sites.caves.map((c) => { const e = c.points.at(-1); return [near(d, e, 2, 4), near(back, e, 2, 4)]; });
   row.ruinCache = w.sites.ruins.map((r) => near(d, r.cache, 1, 0));
@@ -34,11 +35,12 @@ for (const seed of SEEDS(n)) {
     if (x > 0) go(i - 1); if (x < S - 1) go(i + 1); if (z > 0) go(i - S); if (z < S - 1) go(i + S); if (y > 0) go(i - S * S); if (y < H - 1) go(i + S * S); }
   const fl = {}; for (let i = 0; i < seen.length; i++) if (w.solid[i] && !seen[i]) { const c = cellOf(i), p = placeOf(...c); (fl[p] ??= []).push([...c, blocks.list[w.ids[i]].id]); }
   row.floating = Object.fromEntries(Object.entries(fl).map(([k, v]) => [k, v.length])); for (const [k, v] of Object.entries(fl)) (floatBy[k] ??= []).push({ seed, n: v.length, ex: v[0] });
+  row.crowns = (fl.wildnis ?? []).filter((c) => /leaves|log/.test(c[3])).length;
   rows.push(row);
 }
 const secs = (v) => quant(v.filter((x) => x < Infinity)).filter((x) => x !== undefined).map((x) => +x.toFixed(1));
 const keys = Object.keys(rows[0].anchor);
-const out = { welten: n, startOk: rows.every((r) => r.spawnOk), unerreichbar: unreach,
+const out = { welten: n, generator, startOk: rows.every((r) => r.spawnOk), unerreichbar: unreach,
   gehzeit: Object.fromEntries(keys.map((k) => [k, secs(rows.map((r) => r.anchor[k]))])),
   seen: quant(rows.map((r) => r.lakes)), ruinen: quant(rows.map((r) => r.ruins)), hoehlen: quant(rows.map((r) => r.caves)), inschriften: quant(rows.map((r) => r.lore)),
   ruinenVerteilung: rows.reduce((o, r) => ((o[r.ruins] = (o[r.ruins] ?? 0) + 1), o), {}), loreVerteilung: rows.reduce((o, r) => ((o[r.lore] = (o[r.lore] ?? 0) + 1), o), {}),
@@ -48,7 +50,9 @@ const out = { welten: n, startOk: rows.every((r) => r.spawnOk), unerreichbar: un
   vorkommen: Object.fromEntries(Object.keys(rows[0].count).map((k) => [k, quant(rows.map((r) => r.count[k]))])),
   fallen: Object.fromEntries(Object.entries(trapsBy).map(([k, v]) => [k, { welten: v.length, zellen: quant(v.map((x) => x.n)), beispiele: v.slice(0, 3) }])),
   ueberhang: Object.fromEntries(Object.entries(over).map(([k, v]) => [k, { welten: v.length, spalten: quant(v) }])),
+  schwebendeKronen: rows.filter((r) => r.crowns).length, schwebendWelten: rows.filter((r) => r.floating.wildnis).length,
   schwebend: Object.fromEntries(Object.entries(floatBy).map(([k, v]) => [k, { welten: v.length, zellen: quant(v.map((x) => x.n)), beispiele: v.slice(0, 3) }])),
 };
-writeFileSync(new URL('./welten.json', import.meta.url), JSON.stringify({ ...out, je: rows.map(({ anchor, ...r }) => r) }));
+const file = process.argv[4] ?? (generator === 2 ? new URL('./welten.json', import.meta.url) : null);
+if (file) writeFileSync(file, JSON.stringify({ ...out, je: rows.map(({ anchor, ...r }) => r) }));
 console.log(JSON.stringify(out, null, 1));
