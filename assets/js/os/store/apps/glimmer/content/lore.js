@@ -6,6 +6,7 @@
 //   LORE_TITLE_MAX = 32 · LORE_TEXT_MAX = 160
 //   loreDef(id) → Eintrag oder null
 //   LOOT = [[[itemId, anzahl]…]…]          Beute einer Schatzkiste: ein Eintrag der Tabelle, nur vorhandene Gegenstände und Blöcke
+//   FIND_LOOT                              Beute des wandernden Funds (sim/finds.js), reihum nach seiner Nummer. Gleiche Form
 //
 // Welche Inschrift an einer Stelle steht und welche Beute eine Kiste gibt, bestimmt sim/wild.js aus Startwert und Position.
 // Die Texte erzählen in Bruchstücken: die Former, der Glimmer, der Leuchtbaum, die verirrte Wächterin (Spielplan Abschnitt 3).
@@ -45,4 +46,13 @@ export const LOOT = Object.freeze([
   [['block.lantern', 3], ['item.seed.sunflower', 4]],
   [['item.wool', 1], ['item.seed.kale', 3]],
   [['block.ore_glimmer', 1], ['item.ingot.copper', 1], ['item.seed.corn', 3]],
+].map((entry) => Object.freeze(entry.map((pair) => Object.freeze(pair)))));
+
+/** Wandernder Fund (W8): Er bringt vor allem Glimmerfunken, auch wer friedlich spielt, kommt so an welche. */
+export const FIND_LOOT = Object.freeze([
+  [['item.glimmer.funke', 3], ['block.lantern', 2]],
+  [['item.ingot.iron', 2], ['item.glimmer.funke', 4]],
+  [['item.cloth', 1]],
+  [['block.ore_glimmer', 2], ['item.glimmer.funke', 2]],
+  [['item.seed.sunflower', 4], ['item.seed.mint', 3], ['item.glimmer.funke', 2]],
 ].map((entry) => Object.freeze(entry.map((pair) => Object.freeze(pair)))));

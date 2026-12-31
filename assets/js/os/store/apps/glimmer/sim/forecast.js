@@ -4,7 +4,7 @@
 // Meldung `pose` nennt mit `ack` die letzte, die im Stand steckt. Aus dem Unterschied zwischen dem bestätigten Ort und dem, den das
 // Gastgerät nach derselben Nummer hatte, folgt die Berichtigung (technik.md 8.7).
 //
-// createForecast({ world, physics: { moveBody, BODY, solidAt }, dt }) → {
+// createForecast({ world, physics: { moveBody, BODY, solidAt }, dt, wet? }) → {      wet wie in stepActor (W1): dasselbe Wasser wie bei der Gastgeberin
 //   step(seq, input, tempo)       ein Schritt der eigenen Eingabe. Merkt sie sich immer, rechnet nur, solange es läuft
 //   confirm({ ack, pos, rise })   bestätigter Stand der eigenen Figur; rise = Steigen je Sekunde zuletzt, falls bekannt. Der erste nach einer
 //                                 Unterbrechung beginnt neu: am bestätigten Ort, dazu die Eingaben, die noch unterwegs sind.
@@ -38,7 +38,7 @@ const STEP = 1;                 // Höhe einer Stufe, die ein ausgleitendes Bild
 const STUCK = 0.3;              // Sekunden, die ein ausgleitendes Bild höchstens um einen Block herum braucht. Danach springt es
 const EPS = 1e-6;
 
-export function createForecast({ world, physics, dt }) {
+export function createForecast({ world, physics, dt, wet }) {
   const { moveBody, BODY, solidAt } = physics;
   let on = false;
   let actor = null, motion = null, prev = null;
@@ -57,7 +57,7 @@ export function createForecast({ world, physics, dt }) {
   }
   function advance(entry) {
     prev = actor.pos;
-    ({ actor, motion } = stepActor(world, physics, actor, motion, entry.input, dt, entry.tempo));
+    ({ actor, motion } = stepActor(world, physics, actor, motion, entry.input, dt, entry.tempo, wet));
     entry.pos = [...actor.pos];
   }
   function begin(ack, pos, rise) {

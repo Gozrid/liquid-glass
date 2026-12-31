@@ -1,6 +1,16 @@
 // unlocks.js — Glimmertal: was die Freundschaft mit den zwölf Bewohnern freischaltet (technik.md 16.9). Reine Daten, keine
 // Importe, in Node ladbar. Eigentümer: Karte und Geschichte (7M). Regeln und Ansichten: sim/village.js (Freundschaft).
 //
+// RECIPE_GIFTS            [Gift…]   Rezepte, die ihr euch bei den Leuten und in der Geschichte verdient (Korrekturen H5)
+// Gift = { recipes: [recipeId…], hint, storyOnly?, und genau eine Bedingung }
+//   quest: personId       Auftrag der Person erledigt (villageQuest)
+//   side: personId        ihre Nebengeschichte ist zu Ende (sideStory)
+//   chapter: { id, step } Schritt steht in story[id].done
+//   hint                  Satz am gesperrten Rezept
+//   storyOnly             true: gilt nur in Welten mit dem Kammgebirge (story.kammgebirge), sonst ist das Rezept offen
+//   Jedes Rezept steht höchstens einmal in RECIPE_GIFTS und FRIEND_UNLOCKS zusammen. Neue Gerichte und die fünf Glimmerrezepte,
+//   nichts sonst: Bekannte Rezepte werden nie nachträglich gesperrt.
+//
 // FRIEND_UNLOCKS          [Unlock × 24] in der Reihenfolge von PEOPLE, je Person Stufe 1 und 2. Kennungen bleiben stabil.
 // Unlock = { id: '<personId>.<stage>', personId, stage: 1 | 2, reputation, kind: 'recipe' | 'ware' | 'help', title, text, … }
 //   reputation   gemeinsamer Ruf bei dieser Person, ab dem die Freischaltung wirkt. Ruf sinkt nie, darum bleibt sie.
@@ -65,8 +75,8 @@ export const FRIEND_UNLOCKS = freeze([
   row('pim', 2, 7, 'Pims Schatzkarte', 'Ich war schon überall! Auf eurer Karte siehst du jetzt, wie es um jeden Ort aussieht.',
     help('reveal')),
 
-  row('rosweth', 1, 4, 'Minzsaat in der Gärtnerei', 'Minze wuchert, wenn man sie lässt. Euch traue ich zu, sie im Zaum zu halten.',
-    ware(['item.seed.mint'], { existing: true })),
+  row('rosweth', 1, 4, 'Kräuter in der Küche', 'Salbei gehört in die Pfanne, nicht nur ins Beet. Ich zeige euch, wie.',
+    recipe(['recipe.food.sage_potatoes', 'recipe.food.spinach_pie'])),
   row('rosweth', 2, 8, 'Gießen am Morgen', 'Auf dem Weg zum Markt gieße ich ein paar eurer Beete. Bei Regen bleibe ich lieber im Trockenen.',
     help('water', { beds: 4 })),
 
@@ -94,6 +104,21 @@ export const FRIEND_UNLOCKS = freeze([
     ware(['item.ingot.iron', 'block.ore_iron'], { existing: true })),
   row('fabius', 2, 8, 'Ein Ballen Stoff', 'Wenn ich zum ersten Mal in einer Jahreszeit komme, lasse ich euch einen Ballen Stoff da.',
     help('gift', { items: { 'item.cloth': 1 }, visit: true })),
+]);
+
+const after = (condition, recipes, hint, more = {}) => ({ ...condition, recipes: recipes.map((id) => `recipe.${id}`), hint, ...more });
+const GLIMMER = { storyOnly: true };
+export const RECIPE_GIFTS = freeze([
+  after({ quest: 'lotte' }, ['food.apple_pie', 'food.cherry_cake'], 'Lotte zeigt es euch nach ihrem Auftrag „Die erste Fuhre“.'),
+  after({ quest: 'gerda' }, ['food.stuffed_peppers'], 'Gerda zeigt es euch nach ihrem Auftrag „Suppe für den langen Abend“.'),
+  after({ quest: 'anselm' }, ['food.lavender_honey'], 'Anselm zeigt es euch nach seinem Auftrag „Farbe am Bienenstand“.'),
+  after({ quest: 'jorin' }, ['food.pear_compote'], 'Jorin zeigt es euch nach seinem Auftrag „Marken am Waldrand“.'),
+  after({ chapter: { id: 'kammgebirge', step: 'gabe' } }, ['ingot.glimmer', 'tool.pick.glimmer', 'tool.axe.glimmer'], 'Brannik zeigt es euch, wenn der Steinwächter befreit ist.', GLIMMER),
+  after({ side: 'brannik' }, ['tool.hoe.glimmer'], 'Brannik zeigt es euch am Ende seiner Geschichte „Eine Klinge, die leuchtet“.', GLIMMER),
+  after({ side: 'rosweth' }, ['tool.can.glimmer'], 'Rosweth zeigt es euch am Ende ihrer Geschichte „Mutige Ringelblumen“.', GLIMMER),
+  after({ side: 'mira' }, ['food.moon_tea'], 'Mira zeigt es euch am Ende ihrer Geschichte „Schrift im Licht“.'),
+  after({ side: 'selma' }, ['food.star_lemonade'], 'Selma zeigt es euch am Ende ihrer Geschichte „Das Tal hat ein Oben“.'),
+  after({ side: 'pim' }, ['food.glimmer_jam'], 'Pim zeigt es euch am Ende seiner Geschichte „Glimmer Zwei“.'),
 ]);
 
 const BY_ID = new Map(FRIEND_UNLOCKS.map((u) => [u.id, u]));

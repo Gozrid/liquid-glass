@@ -268,10 +268,13 @@ test('Eine zu kleine Welt bleibt auf Inhaltsstand 4 spielbar', async () => {
   const crowded = load(encodeWorld(base));
   const regions = compose(crowded).regions;
   assert.deepEqual(regions.map(({ place }) => place.id), STAND4, 'Stand 4 bleibt vollständig');
-  // Der neue Prolog (G6) braucht die Inseln nicht: Sein Schritt läuft trotzdem, einmal, und findet hier nichts zu tun. Der Stand bleibt.
-  const only = lift(crowded);
-  assert.deepEqual([only.blocks.length, only.records.map(({ id }) => id), only.records[0].value.content, only.records[0].value.patched], [0, ['info'], 4, ['g6']], 'nur der Vermerk');
-  assert.equal(lift(applyDelta(crowded, only)), null, 'kein Inhaltsschritt, keine zweite Revision');
+  // Ohne Inseln bleibt Stand 4. Die Korrekturen, die nicht an ihnen hängen, laufen einmal (technik.md 18.3, seit k24 der Schritt w1)
+  const onlyFixes = (state) => {
+    const fixes = lift(state);
+    assert.deepEqual([fixes.blocks, fixes.records.map(({ collection, id, value }) => [collection, id, value.content])], [[], [['world', 'info', 4]]], 'kein Inhaltsschritt');
+    assert.equal(lift(load(encodeWorld(applyDelta(state, fixes)))), null, 'danach nichts mehr');
+  };
+  onlyFixes(crowded);
   const view = storyView(STORY_CHAPTERS, crowded, Object.keys(crowded.actors)[0], { anchor: compose(crowded).anchor });
   assert.ok(!view || view.final, 'kein Kapitel ohne Ort');
 
@@ -289,7 +292,7 @@ test('Eine zu kleine Welt bleibt auf Inhaltsstand 4 spielbar', async () => {
   const low = load(read('../fixtures/saves/lindhain-drei-gaben-0.9.glimmertal.world'));
   low.bounds = { min: [...low.bounds.min], max: [low.bounds.max[0], 60, low.bounds.max[2]] };
   assert.deepEqual(compose(low).regions.map(({ place }) => place.id), STAND4);
-  assert.equal(lift(applyDelta(low, lift(low))), null, 'nur der Vermerk, dann nichts mehr');
+  onlyFixes(low);
 });
 
 test('Vorhandene Einträge aus 6D und frühere Inselplätze bleiben unangetastet', () => {

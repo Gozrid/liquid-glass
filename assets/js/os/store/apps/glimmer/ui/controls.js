@@ -3,7 +3,7 @@
 //
 // Rein (keine Elemente, kein Speicher):
 //   TEACH       die sechs Hinweise beim ersten Spielen [{ id, key, touch }], TEACH_END der Schluss. **fett** hebt Taste oder Fläche hervor.
-//   NEWS        Hinweise, wenn etwas Neues kommt { ghost }, {Name} steht für die andere
+//   NEWS        Hinweise, wenn etwas Neues kommt { ghost, tauchen }, {Name} steht für die andere
 //   GIFTS       Satz je Gabe mit ihrer Bedienung (G7) · giftText(id, touch) setzt Taste oder Fläche ein · giftUse(id, touch) nur die Bedienung
 //   HAND        Was „Setzen“ und „Abbauen“ mit einer Gabe in der Hand tun (B24) · handText(id, touch) setzt Tasten oder Flächen ein
 //   giftView({ gift, form, corner, freeform, touch }) → Ansicht für hud.setGift | null   form: Formstab an, corner: seine erste Ecke steht,
@@ -43,6 +43,7 @@ export const TEACH_END = Object.freeze({ id: 'schluss', key: 'Alle Tasten stehen
   touch: 'Alles Weitere steht im Menü oben rechts unter „Steuerung“.' });
 export const NEWS = Object.freeze({
   ghost: { key: '{Name} schlägt dir etwas zum Bauen vor. **R** nimmt es an.', touch: '{Name} schlägt dir etwas zum Bauen vor. **Annehmen** setzt es.' },
+  tauchen: { key: 'Halte die **Leertaste** gedrückt, um aufzutauchen.', touch: 'Halte **Springen** gedrückt, um aufzutauchen.' },   // W1: zum ersten Mal unter Wasser
 });
 /** Was ein Hinweis nur verrät, bis es einmal geklappt hat (H22): learn(id) merkt es sich neben den Neuigkeiten in seen. */
 export const KNOWN = Object.freeze(['tisch']);
@@ -79,7 +80,7 @@ export const giftText = (id, touch) => (GIFTS[id] ?? '').replace('{Faden}', cont
 export const ROWS = Object.freeze([
   { acts: ['move'], name: 'Laufen', key: 'W A S D oder Pfeiltasten', touch: 'links ziehen' },
   { acts: [], name: 'Umsehen', key: 'Maus, nach einem Klick ins Bild', touch: 'rechts ziehen' },
-  { acts: ['jump'], name: 'Springen', key: 'Leertaste', touch: 'Springen' },
+  { acts: ['jump'], name: 'Springen, im Wasser auftauchen', key: 'Leertaste', touch: 'Springen' },
   { acts: [], name: 'Abbauen und schlagen', key: 'Linksklick', touch: 'Abbauen' },
   { acts: [], name: 'Setzen', key: 'Rechtsklick', touch: 'Setzen' },
   { acts: ['slot'], name: 'Gegenstand wählen', key: '1 bis 9 oder Mausrad', touch: 'auf die Leiste tippen' },

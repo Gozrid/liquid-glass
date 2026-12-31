@@ -24,6 +24,8 @@
 //       Wasser, die Taste löst weiter die Aktion aus, und die Regel antwortet.
 //       Mit einem Tier in der Hand (H15) bleibt der Boden heil: Statt Hacken, Säen, Gießen oder nichts kommt der Hinweis auf den
 //       Trog. stalls = freie Plätze an allen Trögen (freeStalls), 0: alle sind voll.
+//       Ein Tier, das heute nichts fand und dessen Laune auf 0 steht, nennt der Hinweis hungrig, mit homeless (an seinem Platz steht kein
+//       Trog mehr) steht dort „Kuh sucht einen Trog“ (H7). Streicheln geht in beiden Fällen.
 //       verb und what sind die Worte für den Hinweis am Fadenkreuz („Gießen“, „Säen · Möhrensaat“).
 //       null heißt: Die Taste hat hier kein Ziel. play.js öffnet dann das Herstellen von Hand.
 //   handUse({ …, pet, tick }) → Use oder null                 useOf samt Glimmerwesen, Dünger und Glimmerpflanzen (sim/farm.js · farmUseOf)
@@ -32,9 +34,15 @@
 //       vor, was hier steht (G1)? Nein, wenn ein Ding mit eigener Bedienung (hasOwnUse) direkt im Blick ist und außerhalb des Kastens
 //       der Marke steht: Wer auf die Kiste schaut, will die Kiste. Ebenso mit Hacke, Saat oder Kanne in der Hand, wenn sie an der
 //       Stelle im Blick etwas zu tun haben. Im Kasten bleibt beides nachrangig (das Fass am Schleusenrad).
-//   clearOf(target, records) → { kind: 'farm.clear', payload, verb } oder null     „Abbauen“ auf leerem Ackerboden
+//   clearOf(target, records) → { kind, payload, verb, confirm? } | { none: true, hint } oder null     „Abbauen“ auf dem Beet: leerer
+//       Ackerboden wird Gras, Verdorrtes kommt weg, eine wachsende Pflanze wird ausgegraben (H8). confirm = Rückfrage beim ersten Mal,
+//       none = reif, dann gilt der Satz hint
+//   askTwice(asked, clear, now) → { asked, send }     zweites Abbauen (H8): asked = Stand vom letzten Mal oder null, now in ms. send erst,
+//       wenn dieselbe Pflanze binnen CONFIRM_MS noch einmal dran ist. Ohne confirm sofort
 //   canLevel(inventory, records, actorId) → { water, power } der besten Kanne oder null (Balken in der Leiste)
 //   hintOf(use) → String                                     Text für hud.setHint
+//   packedText({ before, after, pos, animals }) → String    Meldung nach dem Abbauen (H7): was außer dem Block selbst in die Tasche kam
+//       (before und after = eigene Gegenstände vor und nach der Revision), dazu der Satz zu den Tieren am abgebauten Trog. Sonst ''
 //   propsOf({ records, today, weather }) → [prop…]                    Felder, Pflanzen und laufende Aufträge für renderer.draw (11.9)
 //   troughProps({ records, troughs }) → [{ kind: 'feed', pos, level: 1…3 }…]     Stroh in den Trögen (H18)
 //   animalProps({ records, tick }) → [prop…]                 Tiere an ihrem Ort zur Uhr tick (ändert sich je Bild)
@@ -47,7 +55,7 @@
 //   dateOf({ day, seed }) → { day, season, dayOfSeason, year, weather }            für hud.setDate und die Darstellung
 //   ANIMAL_RADIUS = 0.7 · ANIMAL_LIFT = 0.45 · RAY_STEP = 0.1 · SHADOW_MAX = 3 · SHADOW_GAP = 3
 
-import { cropOfSeed, SEED_SOURCES, CROPS, ANIMALS, FEED, FERTILIZER, TROUGH_MAX, stageOf, animalPose, freeStalls, weatherOf, wetsFields } from './content/farm.js';
+import { cropOfSeed, needsWater, SEED_SOURCES, CROPS, ANIMALS, FEED, FERTILIZER, TROUGH_MAX, stageOf, animalPose, freeStalls, weatherOf, wetsFields } from './content/farm.js';
 import { itemDef } from './content/items.js';
 import { CHEST_BLOCK, isClock } from './content/blocks.js';
 import { stationOf, toolOf, TOOLS } from './content/recipes.js';
@@ -127,13 +135,15 @@ function feedUse(pos, records, inventory) {
   return { kind: 'animal.feed', payload: { pos }, verb: 'Füttern', what: level + lasts };
 }
 
-function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun', minute = null, ahead = '', tip = false }) {
+function plainUse({ target = null, animal = null, waterCell = null, held = null, seed = null, inventory = null, records = {}, actorId = null, today = null, weather = 'sun', minute = null, ahead = '', tip = false, homeless = false }) {
   // 1 · Tier im Blick
   if (animal) {
     const def = ANIMAL_BY_ID.get(animal.kind);
     if (animal.ready) return { kind: 'animal.collect', payload: { id: animal.id }, verb: 'Einsammeln', what: nameOf(def?.product) };
     if (today !== null && animal.petted === today) return { none: true };
-    return { kind: 'animal.pet', payload: { id: animal.id }, verb: 'Streicheln', what: def?.name || '' };
+    const pet = { kind: 'animal.pet', payload: { id: animal.id }, verb: 'Streicheln', what: def?.name || '' };
+    if (!def || today === null || animal.fed === today || animal.mood !== 0) return pet;
+    return homeless ? { ...pet, hint: `${def.name} sucht einen Trog` } : { ...pet, what: `${def.name}, hungrig` };
   }
   // 2 · Wasser im Blickstrahl, solange die Kanne noch etwas fasst
   if (waterCell && canTakesWater(inventory, records, actorId)) return { kind: 'can.fill', payload: { pos: [...waterCell] }, verb: 'Kanne füllen' };
@@ -164,7 +174,11 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
     }
     if (id === 'block.hive') return { kind: 'hive.collect', payload: { pos }, verb: 'Honig ernten' };
     if (SEED_SOURCES[id]) return { kind: 'seed.take', payload: { pos }, verb: 'Saat nehmen' };
-    if (id === 'block.grass' || id === 'block.dirt') return { kind: 'farm.till', payload: { pos }, verb: 'Hacken' };
+    if (id === 'block.grass' || id === 'block.dirt') {
+      // H11: Nur mit einer Hacke in der Hand gilt das Muster der besten Hacke, sonst gräbt niemand aus Versehen den Rasen um
+      const power = toolKind(held) === 'hoe' ? toolOf(inventory, 'hoe')?.power ?? 1 : 1;
+      return { kind: 'farm.till', payload: { pos, ...(power > 1 ? { wide: true } : {}) }, verb: 'Hacken', ...(power > 1 ? { what: `${power} Felder` } : {}) };
+    }
     if (id === 'block.soil' && seed && cropOfSeed(seed)) {
       return { kind: 'farm.sow', payload: { pos, itemId: seed }, verb: 'Säen', what: nameOf(seed) };
     }
@@ -174,7 +188,8 @@ function plainUse({ target = null, animal = null, waterCell = null, held = null,
       if (crop?.ripe) return { kind: 'farm.harvest', payload: { pos }, verb: 'Ernten', what: nameOf(CROP_BY_ID.get(crop.id)?.produce) };
     }
     if (id === 'block.soil' || id === 'block.soil_sown') {
-      if (wetsFields(weather) || records.field?.[key(pos)]?.wet === today) return { none: true };
+      const bed = records.field?.[key(pos)];
+      if (wetsFields(weather) || bed?.wet === today || (bed?.crop && !needsWater(bed.crop))) return { none: true };
       const water = { kind: 'farm.water', payload: { pos }, verb: 'Gießen' }, can = canLevel(inventory, records, actorId);
       if (!can) return water;
       return can.water > 0 ? { ...water, what: `noch ${can.water} Mal` } : { ...water, hint: 'Kanne leer · am Wasser füllen' };
@@ -198,9 +213,24 @@ export function goalFirst({ goal, ...view }) {
 }
 
 export function clearOf(target, records = {}) {
-  if (!target || target.blockId !== 'block.soil') return null;
-  if (records.field?.[key(target.hit)]?.crop) return null;
+  const pos = target && [...target.hit], crop = target && records.field?.[key(pos)]?.crop;
+  if (target?.blockId === 'block.soil_sown' && crop) {
+    const def = CROP_BY_ID.get(crop.id);
+    if (!def || crop.dead) return { kind: 'farm.harvest', payload: { pos }, verb: 'Abräumen' };
+    if (crop.ripe) return { none: true, hint: 'Erst ernten.' };
+    const verb = def.tree ? 'Ausgraben' : 'Ausreißen';
+    return { kind: 'farm.clear', payload: { pos, uproot: true }, verb, confirm: `${def.name} ${verb.toLowerCase()}? Noch einmal abbauen.` };
+  }
+  if (target?.blockId !== 'block.soil' || crop) return null;
   return { kind: 'farm.clear', payload: { pos: [...target.hit] }, verb: 'Einebnen' };
+}
+
+export const CONFIRM_MS = 3000;
+export function askTwice(asked, clear, now) {
+  if (!clear.confirm) return { asked: null, send: true };
+  const what = `${key(clear.payload.pos)} ${clear.confirm}`;
+  const send = asked?.what === what && now <= asked.until;
+  return { asked: send ? null : { what, until: now + CONFIRM_MS }, send };
 }
 
 const BED_WORK = new Set(['farm.till', 'farm.sow', 'farm.water', 'farm.harvest', 'farm.fertilize', 'animal.feed']);
@@ -242,6 +272,14 @@ function usePlain(view) {
 }
 
 export const hintOf = (use) => (use?.hint ? use.hint : use && use.verb ? (use.what ? `${use.verb} · ${use.what}` : use.verb) : '');
+
+export function packedText({ before = {}, after = {}, pos, animals = {} }) {
+  const gained = (id) => (after[id] ?? 0) - (before[id] ?? 0);
+  const items = Object.keys(after).filter((id) => itemDef(id) && gained(id) > 0).sort().map((id) => `${gained(id)} ${nameOf(id)}`);
+  const left = gained('block.trough') > 0 && Object.values(animals).some((a) => Array.isArray(a?.home) && key(a.home) === key(pos));
+  const sentences = [items.length ? `Eingepackt: ${items.join(' · ')}` : '', left ? 'Die Tiere suchen sich morgen früh den nächsten Trog.' : ''].filter(Boolean);
+  return sentences.join('. ');
+}
 
 export function propsOf({ records = {}, today = 0, weather = 'sun' } = {}) {
   const props = [];
