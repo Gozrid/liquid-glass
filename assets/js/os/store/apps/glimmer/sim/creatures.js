@@ -431,8 +431,9 @@ export function creatureStep(ctx, quiet = []) {
       const way = S.glide(pos, [0, 1, 2].map((i) => pos[i] + (target.pos[i] - pos[i]) / d * go), body);
       const back = (n) => S.glide(pos, away(target.pos, n), body).to;
       let to = way.to;
-      // die Wand hält es auf. Auch ein freier Ausweichweg kann dort enden, wo es schon schwebt (über einem Dach)
-      let waits = (way.blocked || go >= C.STUCK) && dist(pos, to) < C.STUCK;
+      // die Wand hält es auf. Auch ein freier Ausweichweg kann dort enden, wo es schon schwebt (über einem Dach),
+      // und ganz nah an der Figur kann eine Kante die Sicht verdecken: Dann will es nicht weiter und berührt doch nicht
+      let waits = (way.blocked || go >= C.STUCK || !S.sees(center, target.heart)) && dist(pos, to) < C.STUCK;
       if (def.shy && (S.litByCarry(to) || S.litByWorld(to))) {
         // am Rand des Lichts innehalten: der letzte dunkle Punkt auf dem Weg, sonst zurückweichen
         let best = null;

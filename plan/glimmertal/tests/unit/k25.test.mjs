@@ -190,6 +190,24 @@ test('W6 · auch über dem Dach gibt ein Schatten auf: geschlossener Raum mit dr
   }
 });
 
+test('W6 · neben einer Hausecke bleibt kein Schatten stehen: ganz nah, aber die Kante verdeckt die Sicht', () => {
+  const state = placed({ hour: 22 }, SPOTS.wiese), [a, b] = [A, B].map((id) => state.actors[id]), t = state.clock.tick;
+  const [x, y, z] = a.pos.map(Math.floor), edits = [], deg = 10 * Math.PI / 180;
+  a.pos = [x + 0.7, y, z + 0.9];
+  b.pos = [...a.pos];
+  for (let i = -9; i <= 9; i++) for (let k = -9; k <= 9; k++) for (let j = -1; j < 7; j++) {
+    const house = i >= 1 && i <= 4 && k >= -4 && k <= 0 && j < 5;
+    edits.push({ pos: [x + i, y + j, z + k], blockId: j === -1 || house ? 'block.stone' : 'block.air' });
+  }
+  state.blockEdits = edits;
+  // Die Kennung bestimmt, wie er vor dem ersten Wegstück pendelt, und damit seinen Weg: Mit s endet er im Sichtschatten der Kante
+  state.records.creature = { s: { born: t, home: [a.pos[0] + 5 * Math.cos(deg), y, a.pos[2] + 5 * Math.sin(deg)], hp: 4, kind: 'schatten', until: t + C.LIFE } };
+  const { sim, deltas, gone } = watch(state, 45, {}, 's'), text = JSON.stringify(recordsOf(sim).creature?.s);
+  assert.ok(gone > 4 && gone < 20, `nach ${gone} s · ${text}`);
+  // Nur dieser Schatten zählt: Nachts entstehen weitere, und die dürfen bei freier Sicht berühren
+  assert.ok(!deltas.some((d) => d.records.some((r) => r.id === 's' && r.value?.touches)), 'keine Berührung um die Kante');
+});
+
 test('W6 · auf dem Hof beachtet kein Schatten die Figur, auch am Rand nicht; davor schon', () => {
   for (const where of ['mitte', 'ost', 'nord']) assert.equal(yard(where), null, where);
   // im Stollen unter dem Hof bleibt es gefährlich
@@ -275,12 +293,12 @@ const { dayNotes } = await import(mod('glimmer/sim/farm.js'));
 /** Faden einer Figur auf den Boden unter dem Punkt. */
 const beam = (state, id, target, tick = state.clock.tick) => { (state.records.thread ??= {})[id] = { target: [...target], pos: [...state.actors[id].pos], tick }; };
 /** Läuft seconds lang. → { sim, deltas der Wesen, gone: Sekunde, in der x verging } */
-function watch(state, seconds, inputs = {}) {
+function watch(state, seconds, inputs = {}, id = 'x') {
   const { sim } = scene(state), deltas = [];
   let gone = null;
   for (let i = 1; i <= seconds * 20; i++) for (const { delta } of sim.step(0.05, inputs).deltas) {
     deltas.push(delta);
-    if (delta.records.some((r) => r.collection === 'creature' && r.id === 'x' && r.value === null)) gone ??= i / 20;
+    if (delta.records.some((r) => r.collection === 'creature' && r.id === id && r.value === null)) gone ??= i / 20;
   }
   return { sim, deltas, gone };
 }
