@@ -20,6 +20,8 @@ import { open, playedWorld } from '../szenen/welt.mjs';
 const { tickAt } = await import(mod('glimmer/sim/clock.js'));
 const { FESTIVALS, personDef, sideStoryOf } = await import(mod('glimmer/content/people/index.js'));
 const { FEST_SHARE } = await import(mod('glimmer/content/people/festbeitrag.js'));
+const { skyAt } = await import(mod('glimmer/render/sky.js'));
+const MOMENT = { spring: /^Eure Blüten leuchten auf/, summer: /^Ihr tauscht die Teller\. Für dich gibt es Möhrensuppe von Tom/, autumn: /^Hedda: „Zwei Sorten in zwei Körben!/, winter: /^Die große Laterne brennt/ };
 await assertServer();
 const only = process.argv.slice(2), run = runDir('k32', new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()));
 const t = tally(), J = JSON.stringify, metrics = {}, NAMES = { 1: 'Lena', 2: 'Tom' }, logs = [];
@@ -65,7 +67,7 @@ await part('feste', () => fest(playedWorld('prolog', 'gabe', { names: NAMES }), 
   metrics.feste = [];
   for (const [i, f] of FESTIVALS.entries()) {
     const day = i * 14 + 12, share = FEST_SHARE[f.season], winter = f.season === 'winter', name = f.name;
-    if (i) await clockTo(pair, A, day, f.from + (winter ? 2 : 1), 0);
+    if (i) await clockTo(pair, A, day, winter ? 20 : f.from + 1, winter ? 45 : 0);     // der Lichterabend im Dunkeln: Sonnenuntergang 20:30
     await H.until(B, (d) => d.people().filter((e) => e.activity === 'festival').length === 12, null, 20000);
     // B steht abseits und erfährt von A
     const m = await anchorCell(A, 'lindhain', 'market');
@@ -83,7 +85,7 @@ await part('feste', () => fest(playedWorld('prolog', 'gabe', { names: NAMES }), 
     await talkTo(B, guest);
     const missing = await H.node(B, `${village} [data-fest="missing"]`).textContent();
     await shot(B, `${f.season}-2-was-fehlt`);
-    t.check(`G21 · ${name}: Die Tafel von ${guest} sagt, was noch fehlt`, missing === `Lena hat schon etwas gebracht. Es fehlt noch ${share.own}.`, missing);
+    t.check(`G21 · ${name}: Die Tafel von ${guest} sagt, was noch fehlt`, missing === `Lena hat schon etwas gebracht. Es ${share.count > 1 ? 'fehlen' : 'fehlt'} noch ${share.own}.`, missing);
     await closeVillage(B);
     if (winter) { const dark = await H.both(pair, lamps); metrics.dunkel = dark; t.check('G21 · Lichterabend: vor dem Moment brennt keine Laterne hell', dark.every((x) => x.n > 6 && x.bright === 0), J(dark)); await H.dbg(A, (d) => d.look(-0.9, 0)); }
     // B hat nichts dabei und bekommt etwas geschenkt
@@ -103,11 +105,13 @@ await part('feste', () => fest(playedWorld('prolog', 'gabe', { names: NAMES }), 
     await sleep(500);
     await shot(A, `${f.season}-6-moment`);
     t.check(`G21 · ${name}: Beide sehen ihn`, cheer.every((n) => n === 1), J(cheer));
+    const told = await says(A, MOMENT[f.season]);
+    t.check(`G21 · ${name}: Der Satz zum Moment steht im Bild`, !!told, told ?? await statusText(A));
     const after = await bags(B), { itemId, count } = share.keepsake, had = (x, id, item) => x[id][item] ?? 0;
     const spent = itemId === OWN[f.season] ? share.count : 0;
     t.check(`G21 · ${name}: jede bekommt ${count} × ${itemId}, die Leihgabe bleibt draußen`, had(after, a, itemId) === had(before, a, itemId) - spent + count && had(after, b, itemId) === had(before, b, itemId) + count
       && (share.lend.itemId === itemId || had(after, b, share.lend.itemId) === had(before, b, share.lend.itemId)), J({ vorher: before, nachher: after }));
-    if (winter) { await sleep(6000); const lit = await H.both(pair, lamps); metrics.hell = lit; await shot(A, 'winter-7-alle-lichter'); t.check('G21 · Lichterabend: danach brennen alle Laternen, der Himmel ist dunkel', lit.every((x) => x.bright > 6), J(lit)); }
+    if (winter) { await sleep(6000); const lit = await H.both(pair, lamps); metrics.hell = lit; await shot(A, 'winter-7-alle-lichter'); t.check('G21 · Lichterabend: danach brennen alle Laternen, der Himmel ist dunkel', lit.every((x) => x.bright > 6 && skyAt(x.minute.minute).stars > 0.5), J(lit)); }
     // Noch einmal: nur noch ansehen
     const again = await festAim(A, { keep: true });
     await A.page.keyboard.press('KeyQ');

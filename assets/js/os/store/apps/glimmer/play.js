@@ -315,6 +315,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   let stopAsked = false;          // rest.stop ist unterwegs
   const friendDue = [];           // Sätze zu neuen Freundschaftsstufen (B26) und Rezepten (H5), die noch warten
   let friendNow = null;           // { text, left } der Satz, der gerade steht
+  let festSaid = '';              // letzter Satz zum Fest (G21), er wiederholt sich nicht
   let digAsked = null;            // Rückfrage vor dem Ausgraben, die noch gilt (H8, hof.js · askTwice)
   const invites = createInvites({ actorId, otherId });      // was die andere anstößt (B25)
   const cardsDue = [];            // Kapitel, deren Abschlusskarte noch aussteht (G7)
@@ -1056,11 +1057,11 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       const names = playerNames({ records: rec, actors: cur }, actorId), other = Object.keys(note.by).find((a) => a !== actorId);
       if (Number.isSafeInteger(note.shared) && old?.shared !== note.shared) {
         if (villagePanel.isOpen() && panel?.kind === 'village' && !panel.personId) { villagePanel.close(); panel = null; voice.stop(); }
-        friendDue.unshift(momentText(event.season, { sorts: sortsOf(note), dish: itemDef(note.by[other])?.name, other: names.other }));
+        festSay(momentText(event.season, { sorts: sortsOf(note), dish: itemDef(note.by[other])?.name, other: names.other }));
         sounds.play('village.festival');
       } else if (!Number.isSafeInteger(note.shared) && Object.keys(note.by).length > Object.keys(old?.by ?? {}).length) {
         const share = festShare({ records: rec, clock: { tick: lastTick }, actors: cur }, actorId);
-        if (share?.missing && (share.mine && share.theirs || delta.cause?.actorId === actorId)) friendDue.unshift(share.missing);
+        if (share?.missing && (share.mine && share.theirs || delta.cause?.actorId === actorId)) festSay(share.missing);
       }
     }
   }
@@ -1683,6 +1684,16 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     return out;
   }
 
+  /** Festsätze veralten: Der neue geht vor, der vorige kommt nicht noch einmal. Ein halb gelesener Satz zu einer Freundschaft wartet dahinter. */
+  function festSay(text) {
+    if (friendDue.includes(festSaid)) friendDue.splice(friendDue.indexOf(festSaid), 1);
+    if (friendNow) {
+      if (friendNow.text !== festSaid && friendNow.left > FRIEND_TIME / 2) friendDue.unshift(friendNow.text);
+      if (hud.statusNow() === friendNow.text) hud.setStatus('');
+      friendNow = null;
+    }
+    friendDue.unshift(festSaid = text);
+  }
   function cheerNow() {
     const event = village ? villageFestival(lastTick, rec) : null, age = festAge(festNote(event));
     return age !== null && age < MOMENT_TIME ? { kind: event.season === 'autumn' ? 'dance' : 'clap', age } : null;

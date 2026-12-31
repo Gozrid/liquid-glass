@@ -654,7 +654,7 @@ export function festShare(state, actorId) {
   const bag = inventoryOf(state, actorId), options = mine ? [] : Object.keys(bag.items ?? {}).filter((id) => share.fits(id) && festPieces(share, bag, id)).sort();
   const other = playerNames(state, actorId).other || 'Die andere';
   const missing = old || shared ? '' : mine && theirs ? share.wait ?? '' : mine ? `${other} fehlt noch: ${share.need}.`
-    : theirs ? `${other} hat schon etwas gebracht. Es fehlt noch ${share.own}.` : `Es fehlt noch: von jeder ${share.need}.`;
+    : theirs ? `${other} hat schon etwas gebracht. Es ${share.count > 1 ? 'fehlen' : 'fehlt'} noch ${share.own}.` : `Es fehlt noch: von jeder ${share.need}.`;
   return { act: share.act, own: share.own, need: share.need, lend: { ...share.lend }, options, mine, theirs, shared, old, missing };
 }
 
