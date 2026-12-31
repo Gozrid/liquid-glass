@@ -116,3 +116,118 @@ test('G17 · Das Herz ist ein leuchtender Block an der Marke, auf ihm ist kein S
     for (const [, y] of travelCells((pos) => world.getBlock(...pos), blocks, HEART, 4)) assert.equal(y, HEART[1] - 1, 'gestanden wird auf der Plattform');
   }
 });
+
+// ---------------------------------------------------------------------------
+// G15 · Brunnen und Festschmuck
+// ---------------------------------------------------------------------------
+const { playedWorld, open } = await import('../szenen/welt.mjs');
+const { default: g15 } = await import(mod('glimmer/save/content-6/g15.js'));
+const { WELL_CELLS } = await import(mod('glimmer/content/places/lindhain.js'));
+const { createVillage, festivalToday, villageConversation, villageRules } = await import(mod('glimmer/sim/village.js'));
+const { tickAt } = await import(mod('glimmer/sim/clock.js'));
+const { festDecor } = await import(mod('glimmer/content/people/festschmuck.js'));
+const { FESTIVALS, FESTIVALS_AFTER, PEOPLE } = await import(mod('glimmer/content/people/index.js'));
+
+const isSolid = (id) => def(id)?.solid === true;
+const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+/** Spieltag des Festes im ersten Jahr. */
+const festDay = (season) => { for (let day = 1; day < 200; day++) if (festivalToday(tickAt(day, 12), {})?.season === season) return day; return null; };
+const wellCells = (w) => { const at = w.anchor('lindhain', 'brunnen'); return at && WELL_CELLS.map(([x, y, z, id]) => [[at[0] + x, at[1] + y, at[2] + z], id]); };
+const villageOf = (state) => open(state, { scenes: [] });
+const without = (state) => { const w = open(state, { scenes: [] }), cells = wellCells(w).map(([pos]) => ({ pos, blockId: 'block.air' })); return open({ ...state, blockEdits: [...state.blockEdits, ...cells] }, { scenes: [] }); };
+const crowd = (w, tick, records) => new Map(w.village.peopleAt(tick, records).map((p) => [p.id, p]));
+
+test('G15 · Der Brunnen steht in neuen Welten, sein Anker liegt im Wasser', () => {
+  const state = playedWorld('prolog', 'lindhain'), w = villageOf(state);
+  const market = w.anchor('lindhain', 'market'), well = w.anchor('lindhain', 'brunnen');
+  assert.deepEqual(well, add(market, [3, 0, 0]));
+  for (const [pos, id] of wellCells(w)) assert.equal(w.world.getBlock(...pos), id, key(pos));
+  assert.deepEqual(WELL_CELLS.map((c) => c[3]).sort().reduce((n, id) => ({ ...n, [id]: (n[id] ?? 0) + 1 }), {}), { 'block.cobble': 8, 'block.log': 4, 'block.roof': 3, 'block.water': 1 });
+  assert.equal(w.anchors.filter((a) => a.id === 'brunnen').length, 1);
+});
+
+test('G15 · Alle zwölf erreichen Arbeit, Markt und Festplatz trotz Brunnen, vor und nach dem Finale', () => {
+  for (const state of [playedWorld('prolog', 'lindhain'), playedWorld('finale', 'abspann')]) {
+    const w = villageOf(state), old = without(state), records = state.records;
+    const blocked = new Set(wellCells(w).filter(([pos]) => pos[1] === wellCells(w)[0][0][1]).map(([pos]) => `${pos[0]},${pos[2]}`));
+    const seen = new Map(PEOPLE.map(({ id }) => [id, new Set()])), before = new Map(PEOPLE.map(({ id }) => [id, new Set()]));
+    for (const day of [2, 3, ...SEASONS.map(festDay)]) for (let hour = 6; hour < 20; hour += 0.25) {
+      const tick = tickAt(day, Math.floor(hour), (hour % 1) * 60);
+      for (const p of w.village.peopleAt(tick, records)) {
+        assert.ok(!blocked.has(`${Math.floor(p.pos[0])},${Math.floor(p.pos[2])}`), `${p.id} steht im Brunnen`);
+        seen.get(p.id).add(p.activity);
+      }
+      for (const p of old.village.peopleAt(tick, records)) before.get(p.id).add(p.activity);
+    }
+    for (const { id } of PEOPLE) assert.deepEqual([...seen.get(id)].sort(), [...before.get(id)].sort(), id);
+    for (const season of SEASONS) {
+      const guests = [...crowd(w, tickAt(festDay(season), 12), records).values()];
+      assert.ok(guests.length >= 11 && guests.every((p) => p.activity === 'festival'), `${season}: ${guests.map((p) => p.activity)}`);
+      assert.equal(new Set(guests.map((p) => key(p.pos.map(Math.floor)))).size, guests.length);
+    }
+  }
+});
+
+test('G15 · Alte Welten: Der Brunnen kommt ganz oder gar nicht, Gebautes bleibt', () => {
+  const states = {};
+  for (const id of ['frueh', 'mitte', 'weit']) {
+    const before = read(id), out = lift(before, g15), anchor = settingOf(out.state).anchorsOf(out.world).anchor;
+    states[id] = out.cells.size;
+    if (out.cells.size) assert.deepEqual(anchor('lindhain', 'brunnen'), add(anchor('lindhain', 'market'), [3, 0, 0]));
+    else assert.equal(anchor('lindhain', 'brunnen'), null);
+    const old = new Map(before.blockEdits.map(({ pos, blockId }) => [key(pos), blockId]));
+    for (const [pos] of out.cells) assert.ok(!old.has(pos), `eigene Zelle ${pos} bleibt`);
+  }
+  const free = Object.entries(states).filter(([, n]) => n);
+  assert.ok(free.length >= 1 && Object.values(states).every((n) => n === 0 || n === WELL_CELLS.length), JSON.stringify(states));
+  // Eine einzige bebaute Zelle genügt, auch eine geleerte
+  const id = free[0][0], w = lift(read(id), g15), market = settingOf(w.state).anchorsOf(w.world).anchor('lindhain', 'market');
+  const built = read(id);
+  built.blockEdits.push({ pos: add(market, [4, 0, 1]), blockId: 'block.plank' });
+  built.blockEdits.sort((a, b) => a.pos[1] - b.pos[1] || a.pos[2] - b.pos[2] || a.pos[0] - b.pos[0]);
+  assert.equal(liftOf(validate(built), { steps: [g15] }).blocks.length, 0);
+  const stands = read(id);
+  Object.values(stands.actors)[0].pos = add(market, [3.5, 0, 0.5]);
+  assert.equal(liftOf(stands, { steps: [g15] }).blocks.length, 0, 'niemand steckt im Stein');
+});
+
+test('G15 · Der Festschmuck passt in jeder Jahreszeit und lässt Wege, Platzmitte und Gebautes frei', () => {
+  const state = playedWorld('finale', 'abspann'), w = villageOf(state), market = w.village.marketAt(), ways = w.village.festivalWays();
+  const decor = (season, more = {}) => festDecor({ season, after: true, market, getBlock: w.world.getBlock, isSolid, ways, ...more });
+  const count = Object.fromEntries(SEASONS.map((s) => [s, decor(s)]));
+  assert.ok(count.spring.cells.length >= 19, 'Blüten rund um den Rand, nur Stand und Zaun nehmen drei Plätze');
+  assert.equal(count.spring.cells.filter(([pos]) => pos[1] === market[1] + 1).length, 6, 'sechs auf dem Rand');
+  assert.deepEqual([...new Set(count.spring.cells.map(([, id]) => id))].sort(), ['block.wild_bluebell', 'block.wild_daisy', 'block.wild_poppy']);
+  assert.equal(count.spring.props.filter((p) => p.mode === 'leuchten').length, 1, 'nach dem Finale leuchten sie');
+  assert.equal(decor('spring', { after: false }).props.length, 0);
+  assert.equal(count.summer.props.filter((p) => p.kind === 'festtafel').length, 2, 'zwei lange Tische');
+  assert.ok(count.autumn.cells.length === 8 && count.autumn.props.length >= 5, 'Heu und Kürbisse');
+  assert.equal(count.winter.props.filter((p) => p.kind === 'laterne').length, 8, 'acht Laternen');
+  for (const { cells, props } of Object.values(count)) {
+    for (const [pos, id] of cells) {
+      assert.equal(w.world.getBlock(...pos), 'block.air');
+      if (isSolid(id)) assert.ok(!ways.has(`${pos[0]},${pos[2]}`));
+    }
+    for (const { pos } of props) assert.notEqual(`${Math.floor(pos[0])},${Math.floor(pos[2])}`, `${market[0]},${market[2]}`);
+  }
+  // Gebautes verdrängt den Schmuck, nicht umgekehrt
+  const wall = (x, y, z) => (y === market[1] && x === market[0] + 10 && z === market[2] - 1 ? 'block.plank' : w.world.getBlock(x, y, z));
+  assert.equal(decor('summer', { getBlock: wall }).props.length, 1);
+  assert.ok(decor('autumn', { getBlock: wall }).cells.every(([pos]) => key(pos) !== key([market[0] + 10, market[1], market[2] - 1])));
+  const bare = without(state);
+  assert.equal(festDecor({ season: 'winter', after: true, market, getBlock: bare.world.getBlock, isSolid, ways }).lights.length, 0);
+});
+
+test('G15 · Am Fest grüßen alle schon beim Ansprechen mit dem Fest, nach dem Gespräch gilt das Gesagte', () => {
+  const state = structuredClone(playedWorld('prolog', 'lindhain')), me = Object.keys(state.actors)[0];
+  const event = FESTIVALS.find((f) => f.season === 'spring'), day = festDay('spring');
+  const say = (hour, s = state) => villageConversation({ ...s, clock: { ...s.clock, tick: tickAt(day, hour) } }, 'rosweth', me).text;
+  assert.equal(say(12), event.description);
+  assert.notEqual(say(9), event.description);
+  assert.notEqual(say(18), event.description);
+  const talked = (tick) => ({ ...state, records: { ...state.records, villageTalk: { [me]: { personId: 'rosweth', text: 'Danke.', tick } } } });
+  assert.equal(say(12, talked(tickAt(day, 11, 30))), 'Danke.');
+  assert.equal(say(12, talked(tickAt(day - 1, 12))), event.description);
+  const late = structuredClone(playedWorld('finale', 'abspann'));
+  assert.ok(say(12, late).startsWith(FESTIVALS_AFTER.spring.lines.rosweth.slice(0, 20)));
+});

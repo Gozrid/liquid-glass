@@ -32,6 +32,6 @@ export default {
     { say: 'hedda', text: 'So voll waren die Körbe seit Jahren nicht. Stehen lassen, tanzen! Getragen wird morgen.', camera: { shot: 'fest', at: at(0.1, 1.75, 6.9), look: at(-1.05, 1.3, 4.8) }, face: { hedda: at(0.6, 0, 7.4) }, particles: laub },
     // Die beiden tanzen in der Mitte, der Reigen zieht vorbei
     { camera: { shot: 'fahrt', from: at(-2.8, 2.9, 5.9), to: at(1, 3.1, 6), look: ['ich', 'du'], time: 6 }, move: alle((w) => reigen(w + 120, 120, 6)), gesture: { ...alle(() => 'reigen'), ich: 'dance', du: 'dance' }, particles: laub, sound: { name: 'village.festival', start: 0.2, gain: 0.6 } },
-    { camera: { shot: 'fahrt', from: at(-0.6, 4, 7.8), to: at(0, 8, 11.2), look: at(-0.9, 1, 1.7), time: 5 }, face: alle(() => at(M[0], 0, M[1])), gesture: { ...alle(() => 'dance'), pim: 'dance', gerda: { kind: 'wave', start: 0.6 }, hedda: { kind: 'laugh', start: 1 } }, particles: laub },
+    { camera: { shot: 'fahrt', from: at(0.6, 4, 7.6), to: at(2.2, 8, 10.6), look: at(-0.4, 1, 1.7), time: 5 }, face: alle(() => at(M[0], 0, M[1])), gesture: { ...alle(() => 'dance'), pim: 'dance', gerda: { kind: 'wave', start: 0.6 }, hedda: { kind: 'laugh', start: 1 } }, particles: laub },
   ],
 };

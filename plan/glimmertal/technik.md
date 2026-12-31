@@ -1409,6 +1409,14 @@ Am Festtag bleiben die Mitte des Marktplatzes und ein Ring von einer Zelle für 
 
 Heddas abgeschlossener Auftrag oder gemeinsamer Ruf 3 bei ihr schaltet `recipe.chest` für beide frei. Das Rezept verbraucht sechs Planken an der Werkbank. Eine platzierte Truhe verwendet `block.chest` am Ende der Palette. `chest.put` und `chest.take` schreiben das Inventar der handelnden Figur und das Fach in derselben Revision. `records.chest["x,y,z"]` enthält die Gegenstände genau dieser Truhe. Die letzte Entnahme entfernt den Eintrag. Direkter Abbau und bestätigte Bauvorschläge prüfen vor einer Änderung, ob das Fach leer ist. [Herstellung, Einlagerung und Rollenwechsel](berichte/3m/README.md)
 
+### Brunnen und Festschmuck (Korrektur G15)
+
+Der Brunnen steht drei Blöcke östlich der Platzmitte. `WELL_CELLS` und `WELL_FROM_MARKET` in `content/places/lindhain.js` beschreiben ihn: Wasser in der Mitte, acht Bruchsteine, vier Stämme, drei Dachziegel. Der Anker `lindhain/brunnen` liegt in der Wasserzelle. Neue Welten tragen ihn im Ort. In gespeicherten Dörfern leitet `scene/setting.js` ihn bei jeder Abfrage aus den Blöcken ab (Wasser und mindestens sechs Bruchsteine), er fehlt also, wo kein Brunnen steht. Alte Welten bekommen den Brunnen mit `save/content-6/g15.js` ganz oder gar nicht: Eine bebaute Zelle, ein Anker oder eine Figur auf der Fläche genügt, damit er entfällt. Szenen am Marktplatz gehen um seine Fläche herum und hängen nicht vom Anker ab, damit sie auch ohne ihn stimmen.
+
+`content/people/festschmuck.js` hält den Schmuck je Jahreszeit (`FEST_DECOR`) und passt ihn mit `festDecor(…)` in die Welt ein. Er steht nur im Bild: Kleine Blöcke gehen als eigene Ebene an die Fläche (`stage.overlay(cells, 'fest')`, Szenen nutzen die Ebene `'szene'`), Tische, Körbe und Laternen als `props`. Er hängt den ganzen Festtag (`festivalToday`) und ruht, solange eine Szene läuft. Belegte Zellen, die Platzmitte und die Wege der Gäste (`village.festivalWays()`) bleiben frei. Nach dem Finale kommen `after` und sein Licht dazu.
+
+Während des Festes grüßt `villageConversation` mit dem Festsatz, bis die Figur in diesem Fest mit der Person gesprochen hat. [Prüfungen](tests/unit/k26.test.mjs)
+
 ### 3UI · Pixeloberfläche (03.12.2026)
 
 Store-Fassung 0.7.1 verwendet Protokoll 5 und Weltformat 1. Das Startbild entsteht einmal beim Öffnen. Die Blockvorschauen in Schnellleiste, Baumeister und Inventar verwenden die Ober- und Seitenkacheln aus `render/atlas.js`. Die UI erzeugt jeden Würfel beim ersten Anzeigen des Materials und verwendet ihn anschließend wieder.
