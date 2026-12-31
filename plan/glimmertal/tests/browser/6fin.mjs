@@ -125,11 +125,15 @@ async function play(mode) {
     await go('korb-inseln');
     await accept(1, 'use');
     assert.equal(await page.evaluate(() => window.fin.lastUse().payload.to), 'tal');
+    assert.ok(Object.values((await state()).actors).every((a) => near(a.pos, stations['korb-inseln'])), 'W7: Die Frage allein bewegt niemanden');
+    await accept(2, 'use');
     assert.ok(Object.values((await state()).actors).every((a) => near(a.pos, stations['korb-tal'])), 'beide im Korb im Tal');
     await screenshot('rueckkehr', 'rueckkehr');
     await accept(2, 'use');
+    await accept(1, 'use');
     assert.ok(Object.values((await state()).actors).every((a) => near(a.pos, stations['korb-inseln'])), 'wieder oben');
     await accept(2, 'use');
+    await accept(1, 'use');
 
     // Mit vertauschten Rollen neu laden: Kapitelstand und Aufenthaltsort beider Figuren bleiben
     const before = await state();
