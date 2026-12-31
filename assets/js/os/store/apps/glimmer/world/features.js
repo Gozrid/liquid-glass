@@ -1,9 +1,9 @@
-// features.js — Glimmertal: Generator 2, die Wildnis (Paket 7W, technik.md 16.1)
+// features.js — Glimmertal: Generator 2 und 3, die Wildnis (Paket 7W, technik.md 16.1, Korrekturen W4 und W8)
 //
 // Rein: importiert nur coords.js. Läuft im Browser, im Worker und in Node. Die Zahlenhilfen von Generator 1 (Wertrauschen,
 // Lagenstartwert, Talhöhe) bekommt das Modul von terrain.js übergeben, damit beide dieselben Funktionen benutzen.
 //
-//   createWildGenerator({ noise, layerSeed, valleyHeight, isqrt }) → wild
+//   createWildGenerator({ noise, layerSeed, valleyHeight, isqrt, version = 2 }) → wild      version: 2 oder 3
 //     wild.chunk(meta, [cx,cy,cz], blocks) → Uint16Array(4096)   Laufzeitindizes wie terrain.generateChunk
 //     wild.height(seed, x, z)       → oberste feste Zelle des Geländes (nach Seen, Ruinen, Angleichung; ohne Höhlen und Bäume)
 //     wild.glow(seed, [cx,cy,cz])   → [[x,y,z,reach]…]   mögliche Leuchtblöcke (Glimmererz), deren Mitte in diesem Teilstück liegt.
@@ -12,6 +12,11 @@
 //     wild.sites(seed, bounds)      → { lakes, ruins, caves, home }   erzeugte Orte in den Grenzen (Prüfungen, Messung, Testseite)
 //     wild.ruinAt(seed, [x,y,z])    → Ruine, zu deren Kiste oder Inschrift die Zelle gehört, sonst null
 //   WILD = { blend, keep, home, top }   feste Größen der Fassung 2 (unveränderlich, sobald ausgeliefert)
+//
+// Fassung 3 unterscheidet sich von 2 nur in V3 und den Stellen, die danach fragen. Fassung 2 bleibt Zelle für Zelle, wie sie ist:
+//   Spiegelsee und Kammgebirge haben eine höchste Geländezelle (CAPS), ringsum steigt das Gelände höchstens einen Block je Schritt ·
+//   Bäume stehen mindestens 2 Blöcke vom Weltrand · Höhlen enden 8 Blöcke davor und halten 4 Abstand zur Hofhöhle ·
+//   mehr Ruinen und Höhlen (Schwellen in V2 und V3).
 //
 // Aufbau einer Spalte (x,z), allein aus Startwert und Koordinaten:
 //   Abstand d zu den Ortsflächen KEEP (achtseitig gemessen). d = 0: Generator 1 Zelle für Zelle (Gras auf Stein).
@@ -43,6 +48,17 @@ const KEEP = Object.freeze([
   [-36, 16, -17, 35],   // daemmermoor
   [22, -60, 69, -17, 33], // himmelsinseln (6FIN): Inseln ab y 34, Gelände darunter
 ].map(Object.freeze));
+/** Fassung 3: höchste Geländezelle weiterer Ortsflächen [x0, z0, x1, z1, Zelle]. */
+const CAPS = Object.freeze([
+  [-12, 32, 12, 60, 19],   // spiegelsee: kein Hügel über dem Wasser
+  [13, 32, 38, 59, 25],    // kammgebirge
+].map(Object.freeze));
+/** Rand der Standardwelt (content/catalog.js · WORLD.bounds), erste und letzte Spalte beider Achsen. */
+const EDGE = Object.freeze([-96, 95]);
+/** Was die Fassungen unterscheidet. ruin, cave: so viele von 256 Rasterzellen versuchen es. */
+const V2 = Object.freeze({ keep: KEEP, caps: null, treeEdge: 0, caveEdge: 0, ruin: 100, cave: 128 });
+const V3 = Object.freeze({ keep: Object.freeze([...KEEP, ...CAPS]), caps: CAPS, treeEdge: 2, caveEdge: 8, ruin: 200, cave: 190 });
+const HOME_CAVE_GAP = 4;   // Fassung 3: Abstand anderer Höhlen zur Sperrfläche der Hofhöhle
 /** Feste Vorkommen in Laufweite des Hofs (Startwert verschiebt sie um bis zu drei Blöcke). */
 const HOME = Object.freeze({
   cave: Object.freeze([60, 6]), lake: Object.freeze([-72, -30, 8]), ruin: Object.freeze([0, -78]),
@@ -83,15 +99,25 @@ export function keepDistance(x, z) {
   return best;
 }
 /** Höchste Geländezelle einer Ortsfläche an (x,z) oder null. */
-function keepCap(x, z) {
+function keepCap(keep, x, z) {
   let cap = null;
-  for (const [x0, z0, x1, z1, top] of KEEP) {
+  for (const [x0, z0, x1, z1, top] of keep) {
     if (top !== undefined && x >= x0 && x <= x1 && z >= z0 && z <= z1) cap = cap === null ? top : Math.min(cap, top);
   }
   return cap;
 }
+/** Höchste Geländezelle an (x,z) neben den Flächen aus caps: der Deckel, dazu ein Block je Schritt Abstand. */
+function slopeCap(caps, x, z) {
+  let cap = Infinity;
+  for (const [x0, z0, x1, z1, top] of caps) cap = Math.min(cap, top + Math.max(x0 - x, 0, x - x1, z0 - z, z - z1));
+  return cap;
+}
+/** Mindestens m Spalten vom Weltrand entfernt? */
+const inland = (x, z, m) => Math.min(x, z) >= EDGE[0] + m && Math.max(x, z) <= EDGE[1] - m;
 
-export function createWildGenerator({ noise, layerSeed, valleyHeight, isqrt }) {
+export function createWildGenerator({ noise, layerSeed, valleyHeight, isqrt, version = 2 }) {
+  if (version !== 2 && version !== 3) throw new Error(`Unbekannte Wildnisfassung ${version}`);
+  const V = version === 3 ? V3 : V2;
   const contexts = new Map();
 
   /** Alles, was zu einem Startwert gehört: Lagenstartwerte und Zwischenspeicher reiner Ergebnisse. */
@@ -204,7 +230,7 @@ export function createWildGenerator({ noise, layerSeed, valleyHeight, isqrt }) {
     C.ruins.set(key, null);
     const h = hash3(C.ruin, ix, iz, 1);
     let out = null;
-    if ((h & 255) < 100) {
+    if ((h & 255) < V.ruin) {
       const x = ix * RUIN_CELL + 10 + ((h >>> 8) % 28), z = iz * RUIN_CELL + 10 + ((h >>> 14) % 28);
       const home = homeOf(C);
       const far = (px, pz, d) => (px - x) * (px - x) + (pz - z) * (pz - z) > d * d;
@@ -246,7 +272,7 @@ export function createWildGenerator({ noise, layerSeed, valleyHeight, isqrt }) {
   function columnRaw(C, x, z) {
     const d = keepDistance(x, z);
     if (d === 0) {
-      const cap = keepCap(x, z), g = valleyHeight(C.seed, x, z);
+      const cap = keepCap(V.keep, x, z), g = valleyHeight(C.seed, x, z);
       return { h: cap === null ? g : Math.min(g, cap), top: T_KEEP, w: -1, d };
     }
     let h = baseHeight(C, x, z), top = T_GRASS, w = -1;
@@ -275,6 +301,7 @@ export function createWildGenerator({ noise, layerSeed, valleyHeight, isqrt }) {
     if (d < BLEND) {
       const g = valleyHeight(C.seed, x, z);
       h = g + fdiv((h - g) * d, BLEND);
+      if (V.caps) h = Math.min(h, slopeCap(V.caps, x, z));
     }
     if (h >= ROCK && top === T_GRASS) top = T_STONE;
     return { h, top, w, d };
@@ -347,7 +374,7 @@ export function createWildGenerator({ noise, layerSeed, valleyHeight, isqrt }) {
       const hl = homeOf(C).lake;
       return Math.abs(px - hl.x) <= hl.r + 6 && Math.abs(pz - hl.z) <= hl.r + 6;
     };
-    const blocked = (px, pz) => keepDistance(px, pz) < 8 || lakes(px, pz)
+    const blocked = (px, pz) => keepDistance(px, pz) < 8 || (V.caveEdge && (!inland(px, pz, V.caveEdge) || inBox(homeOf(C).caveBox, px, pz, HOME_CAVE_GAP))) || lakes(px, pz)
       || ruinsIn(C, px - 10, pz - 10, px + 10, pz + 10).some((R) => Math.abs(px - R.x) <= 10 && Math.abs(pz - R.z) <= 10);
     points.push([x, y, z, 2]);
     let stop = false;
@@ -389,7 +416,7 @@ export function createWildGenerator({ noise, layerSeed, valleyHeight, isqrt }) {
     C.caves.set(key, null);
     const h = hash3(C.cave, ix, iz, 1);
     let out = null;
-    if ((h & 255) < 128) {
+    if ((h & 255) < V.cave) {
       const x = ix * CAVE_CELL + 6 + ((h >>> 8) % 36), z = iz * CAVE_CELL + 6 + ((h >>> 14) % 36);
       const home = homeOf(C);
       const far = (px, pz, d) => (px - x) * (px - x) + (pz - z) * (pz - z) > d * d;
@@ -436,7 +463,7 @@ export function createWildGenerator({ noise, layerSeed, valleyHeight, isqrt }) {
     const home = homeOf(C);
     const g = home.grove, dgx = x - g[0], dgz = z - g[1];
     if (dgx * dgx + dgz * dgz < g[2] * g[2]) p = Math.max(p, 200);
-    if (((k >>> 8) & 255) < p && keepDistance(x, z) > BLEND + 3) {
+    if (((k >>> 8) & 255) < p && (!V.treeEdge || inland(x, z, V.treeEdge)) && keepDistance(x, z) > BLEND + 3) {
       const col = colAt(C, x, z);
       const th = 4 + ((k >>> 16) % 3);
       const fir = col.h >= 30 || ((k >>> 20) & 3) === 0;
@@ -498,7 +525,7 @@ export function createWildGenerator({ noise, layerSeed, valleyHeight, isqrt }) {
     const out = new Uint16Array(CHUNK_CELLS);
     const B = (id) => {
       const i = blocks.index[id];
-      if (i === undefined) throw new Error(`Generator 2 braucht ${id}`);
+      if (i === undefined) throw new Error(`Generator ${version} braucht ${id}`);
       return i;
     };
     const AIR = 0, GRASS = B('block.grass'), STONE = B('block.stone'), DIRT = B('block.dirt'), SAND = B('block.sand'),

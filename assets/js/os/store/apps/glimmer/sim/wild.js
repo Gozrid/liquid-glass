@@ -9,14 +9,15 @@
 // wildRules = { 'cache.open', 'lore.read' }   (eingefroren), Prüfreihenfolge:
 //   cache.open { pos }   invalid (Nutzdaten nicht genau { pos } oder keine Zelle) · out_of_bounds · out_of_reach ·
 //                        cache_open (Datensatz da oder Block block.former_cache_open) · nothing_there (kein block.former_cache)
-//                        → Block wird block.former_cache_open, die Beute cacheLoot(seed, pos) geht ins Inventar der handelnden
+//                        → Block wird block.former_cache_open, die Beute cacheLoot(seed, pos, records) geht ins Inventar der handelnden
 //                          Figur (neue Posten auf die Leiste), cache[key] = { by, tick }. Eine Revision mit flush: true.
 //   lore.read { pos }    invalid · out_of_bounds · out_of_reach · nothing_there (kein block.inscription)
 //                        → lore[loreAt(seed, pos)] = { by, tick } mit flush: true; schon gelesen: angenommen ohne Datensatz
 // WILD_REASONS = ['cache_open']   neue Ablehnungsgründe · REASON_TEXT = { cache_open: '…' }   Sätze für die Bedienung
 //
 // Reine Hilfen für Partie und Tagebuch
-//   cacheLoot(seed, pos)  → [[itemId, anzahl]…]   Beute der Kiste an dieser Stelle (Eintrag aus content/lore.js LOOT)
+//   cacheLoot(seed, pos, records?) → [[itemId, anzahl]…]   Beute der Kiste an dieser Stelle: der wandernde Fund (sim/finds.js) hat seine
+//                                                 eigene Tabelle, jede andere einen Eintrag aus content/lore.js LOOT
 //   loreAt(seed, pos, generator = 2) → loreId     Inschrift an dieser Stelle. Ruine am Hof: die erste Inschrift; andere Ruinen
 //                                                 nach ihrer Rasterzelle verteilt; jede andere Stelle aus einer Mischung
 //   loreText(id)          → { id, order, title, text } oder null
@@ -29,8 +30,9 @@
 
 import { checkTarget, hasFields, isCell } from './building.js';
 import { inventoryOf, give, toBar, inventoryRecord } from './inventory.js';
+import { findLoot } from './finds.js';
 import { LORE, LOOT, loreDef } from '../content/lore.js';
-import { wildRuinAt } from '../world/terrain.js';
+import { isWild, wildRuinAt } from '../world/terrain.js';
 
 export const CACHE_BLOCK = 'block.former_cache';
 export const CACHE_OPEN_BLOCK = 'block.former_cache_open';
@@ -49,12 +51,12 @@ function mix(seed, x, y, z, salt) {
   return h >>> 0;
 }
 
-export function cacheLoot(seed, pos) {
-  return LOOT[mix(seed, pos[0], pos[1], pos[2], 1) % LOOT.length].map(([id, n]) => [id, n]);
+export function cacheLoot(seed, pos, records = null) {
+  return (findLoot(records, pos) ?? LOOT[mix(seed, pos[0], pos[1], pos[2], 1) % LOOT.length]).map(([id, n]) => [id, n]);
 }
 
 export function loreAt(seed, pos, generator = 2) {
-  const ruin = generator === 2 ? wildRuinAt({ seed: seed >>> 0, generator: 2, bounds: null }, pos) : null;
+  const ruin = isWild(generator) ? wildRuinAt({ seed: seed >>> 0, generator, bounds: null }, pos) : null;
   if (ruin?.home) return LORE[0].id;
   if (ruin) {
     const n = LORE.length - 1;
@@ -84,7 +86,7 @@ export const wildRules = Object.freeze({
     if (ctx.state.records.cache?.[key] || id === CACHE_OPEN_BLOCK) return { reject: 'cache_open' };
     if (id !== CACHE_BLOCK) return { reject: 'nothing_there' };
     let inv = inventoryOf(ctx.state, actorId);
-    for (const [item, n] of cacheLoot(ctx.state.seed, pos)) inv = toBar(give(inv, item, n), item);
+    for (const [item, n] of cacheLoot(ctx.state.seed, pos, ctx.state.records)) inv = toBar(give(inv, item, n), item);
     return {
       blocks: [{ pos, blockId: CACHE_OPEN_BLOCK }],
       records: [inventoryRecord(actorId, inv), { collection: 'cache', id: key, value: { by: actorId, tick: ctx.state.clock.tick } }],

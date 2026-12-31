@@ -61,7 +61,7 @@ import { boardAt, boardText, landmarks } from './content/people/builds.js';
 import { createVillage, festivalAhead, festivalToday, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
 import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelUse } from './sim/story.js';
-import { PITCH_LIMIT, tempoOf } from './sim/movement.js';
+import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
 import { daySystem, calendarOf, LATE_FROM, MORNING } from './sim/clock.js';
@@ -116,6 +116,7 @@ import { BUFF_NAME } from './content/recipes.js';
 // 7M · Karte und Geschichte
 import { mapRules, createMapSystem, stoneGlow, storyPlace, GLOW_NEAR } from './sim/map.js';
 import { createBuildSystem, friendshipSystem, friendNews, friendRecipeLock, friendText, recipeNews } from './sim/village.js';
+import { createFindSystem, findCircle } from './sim/finds.js';   // W8
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
 import { wildSites } from './world/terrain.js';
@@ -147,6 +148,7 @@ const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', '
   'blueprint', 'cache', 'lore', 'energy', 'purse', 'calendar', 'rest', 'can', 'animal', 'trough', 'hive', 'station', 'chest', 'shipping', 'order', 'delivery', 'ledger', 'meal',
   'world',                            // 7N: world.info trägt die Tageslänge (Uhr der Welt auf beiden Geräten)
   'buff',                             // 7G: laufende Stärke eines Gerichts je Figur (Licht, Anzeige)
+  'find',                             // W8: der wandernde Fund (Karte, Morgenkarte, Beute)
   'mapSeen', 'mapMark',               // 7M: besuchte Flächen und Markierungen der Karte
   'scene', 'sceneSeen',               // laufende Szene, gesehene Szenen
   'farmday',                          // H18: Ist der Hof heute schon abgerechnet? Erst dann nennt die Morgenkarte hungrige Tiere
@@ -223,15 +225,16 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const village = places.some(({ place }) => place.id === 'lindhain') ? createVillage({ world, places, records: () => rec }) : null;
   const config = { ...WORLD.config, village, hives: hiveSites(places), troughs: stalls, creatures: creatureConfig({ places, anchors }) };
   // Wasser ist abgeleitet: Jedes Gerät rechnet es aus den Quellen der Welt und hält es mit jeder Blockänderung aktuell.
-  // Quellen: Bach, Becken und Gebietsgewässer der Orte, dazu die erzeugten Seen der Wildnis (Generator 2), soweit dort noch Wasser steht
+  // Quellen: Bach, Becken und Gebietsgewässer der Orte, dazu die erzeugten Seen der Wildnis (Generator 2 und 3), soweit dort noch Wasser steht
   const water = createWater({ world, blocks, sources: [
     ...sourcesOf({ world, places, edits: checkpoint.blockEdits }),
     ...generatedWater(meta).filter((pos) => world.getBlock(...pos) === 'block.water'),
   ] });
   water.settle();
+  const wet = wetOf(water);
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
+    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), tradeSystem, createMapSystem({ places }), friendshipSystem, createBuildSystem({ anchor })] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -263,7 +266,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const remote = { right: 0, forward: 0, jump: false, hop: false, yaw: checkpoint.actors[otherId].yaw, pitch: checkpoint.actors[otherId].pitch, held: null, seq: -1, at: 0 };
   let moveSeq = 0;
   // Das Gastgerät rechnet die eigene Figur voraus, maßgeblich bleibt die Gastgeberin (N7, sim/forecast.js)
-  const forecast = host ? null : createForecast({ world, physics: { moveBody, BODY, solidAt }, dt: TICK });
+  const forecast = host ? null : createForecast({ world, physics: { moveBody, BODY, solidAt }, dt: TICK, wet });
   let slot = 0;
   let target = null;              // Zielblock
   let ghostTarget = null;         // Bauvorschlag im Blick (Zelle)
@@ -556,6 +559,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful, freeform,
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
       scenes: scenes.filter((s) => rec.sceneSeen[s.id] && rec.sceneSeen[s.id].how !== 'fehler').map((s) => ({ id: s.id, name: s.name })),
+      find: findCircle(rec, checkpoint.seed),
       lore: wildSites(meta) ? LORE : null,                    // 7M: Inschriften nur in Welten mit Wildnis
     };
   }
@@ -880,7 +884,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     if (why && own?.kind === 'story.agree' && player.busy()) player.refused(why);
     if (result.accepted && (own?.kind === 'block.set' || own?.kind === 'block.remove')) teacher.did('bauen');
     if (result.accepted && own?.kind === 'cache.open') {
-      hud.setStatus('Gefunden: ' + lootText(cacheLoot(checkpoint.seed, own.payload.pos), (id) => defOf(id)?.name || itemDef(id)?.name || id));
+      hud.setStatus('Gefunden: ' + lootText(cacheLoot(checkpoint.seed, own.payload.pos, rec), (id) => defOf(id)?.name || itemDef(id)?.name || id));
     }
     if (result.accepted && own?.kind === 'lore.read') {
       const lore = wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: 'block.inscription', pos: own.payload.pos })?.lore;
@@ -1791,6 +1795,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Hinweise zur Bedienung: Ihre Zeit läuft nur, solange nichts den Kasten verdeckt und die Figur sich bewegen kann
     const free = running && !viewOpen() && !rec.rest[actorId] && !isDown(rec, actorId);
     if (free && frames % 10 === 0) eveningHint();
+    if (free && inWater(me.pos, wet).chest) teacher.news('tauchen');       // W1
     if (free) {
       if (dt > 0 && (axes.right || axes.forward || lastLook !== look.yaw)) teacher.me(me.pos, look.yaw);
       lastLook = look.yaw;

@@ -55,7 +55,7 @@
 // formRules (eingefroren): form.place nach Freischaltung; die Partie ergänzt sie zu baseRules.
 // Hilfen für Regeln: isCell, inReach, actorInCell, checkTarget, blockDef, hasFields, AIR (aus sim/building.js), REASONS
 
-import { stepActor, tempoOf, MAX_DT } from './movement.js';
+import { stepActor, tempoOf, wetOf, MAX_DT } from './movement.js';
 import { inventoryOf, inventoryRecord, isBar } from './inventory.js';
 import { isCell, hasFields, buildingRules } from './building.js';
 import { figureRules, restRules } from './clock.js';
@@ -128,6 +128,7 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
   S.lastActions ??= {};
   // Laufender Stand der Gastgeberin: Figuren und Uhr zwischen zwei Revisionen, dazu flüchtige Geschwindigkeiten.
   const live = { tick: S.clock.tick, actors: canon(S.actors) };
+  const wet = wetOf(water);
   const motion = {};
   let clockTarget = null;                        // von setClock gestellt, wirkt mit dem nächsten step()
   const motionOf = (id) => (motion[id] ??= { vel: [0, 0, 0], onGround: false });
@@ -277,7 +278,7 @@ export function createSimulation({ world, state, rules = baseRules, config = {},
     const h = Number.isFinite(dt) && dt > 0 ? Math.min(dt, MAX_DT) : 1 / cfg.tickRate;
     for (const id of Object.keys(live.actors).sort()) {
       const input = inputs && Object.hasOwn(inputs, id) ? inputs[id] : null;
-      const next = stepActor(world, physics, live.actors[id], motionOf(id), input, h, tempoOf(S.records, id, live.tick));   // 7G: Tempostärke
+      const next = stepActor(world, physics, live.actors[id], motionOf(id), input, h, tempoOf(S.records, id, live.tick), wet);   // 7G: Tempostärke · W1: Wasser
       live.actors[id] = next.actor;
       motion[id] = next.motion;
     }

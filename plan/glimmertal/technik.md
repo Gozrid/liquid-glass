@@ -326,6 +326,7 @@ readState() → Checkpoint                                   bestätigter Stand 
 - **Reihenfolge am Eingang.** `unknown_actor` liefert `rev: null` ohne Delta. Die Wiederholung der zuletzt verbuchten ID wird vor `unknown_kind` erkannt. Verbucht wird nur eine ID, die größer ist als die zuletzt verarbeitete.
 - **Fehlerhafte Daten.** `submitAction` und `applyDelta` werfen bei falsch geformten Daten, fremder Welt oder fehlerhafter Regel und ändern dann nichts. Die Sitzung fängt das ab und gleicht neu ab.
 - **Bewegung.** `sim/movement.js` exportiert `WALK_SPEED` 4,3, `JUMP_SPEED` 9, `GRAVITY` 28, `MAX_FALL` 40, `PITCH_LIMIT` 1,55 und `MAX_DT` 0,1, dazu `lookDir`, `forwardOf`, `rightOf`, `eyeOf(pos, BODY)`, `bodyOverlapsCell(pos, cell, BODY)` und `stepActor`. Figuren behindern einander bei der Bewegung nicht.
+- **Im Wasser (Korrektur W1).** `stepActor` bekommt als letzten Parameter `wet(x, y, z)`, ohne Angabe überall trocken. Die Simulation und das Vorausrechnen beim Gast übergeben `wetOf(water)`: Eine Zelle trägt ab Wasserstufe 4. Es zählen die Zelle der Füße (`y + 0,05`) und die der Brust (`y + 0,9`). „Springen“ gehalten hebt mit `SWIM_UP` 4,5 Blöcken/s, solange die Brust nass ist oder die Füße mehr als 0,3 unter dem Spiegel sind. Darüber stößt sich die Figur ab, die Füße kommen `SWIM_OUT` 1,35 über den Spiegel. So führt jedes Ufer hinaus, das höchstens einen Block über dem Wasser liegt. Ohne „Springen“ sinkt sie höchstens mit `SINK` 3 Blöcken/s, am Grund läuft sie wie an Land. Der Rundgang im Baumeister kennt kein Wasser. Der Hinweis `tauchen` (`ui/controls.js`) kommt je Gerät einmal.
 - **Hilfen für spätere Regeln** aus `sim/actions.js`: `REASONS`, `AIR`, `isCell`, `inReach`, `actorInCell`, `checkTarget`, `blockDef`. `sim/inventory.js` exportiert `inventoryOf`, `countOf`, `normalize`, `take`, `give`, `transfer` und `inventoryRecord`.
 - Die Sitzung legt eine neue Welt an: Welt-ID, zwei Figuren an `spawn.1` und `spawn.2`, Startmaterial. Die Gastgeberin spielt die Figur aus ihrem `hello`, das Gastprofil ohne Zuordnung übernimmt die andere.
 
@@ -1475,6 +1476,8 @@ Ein Schritt mit `agree: 'stations'` nennt zwei verschiedene Anker in `mark` und 
 
 Im Store verwendet Fassung 0.9 Protokoll 7 und Inhaltsstand 4. In der Standardwelt liegen die Gebiete bei `[-12,12,32]`, `[13,8,32]` und `[-36,12,16]`. Die ersten beiden schließen an den Südrand des gesamten Hofbauplans an. Beim Aufwerten eines bebauten Hofs platziert die Gastgeberin die drei Ortsboxen gemeinsam. Vorhandene Ortsboxen, Spieleränderungen einschließlich Luft und die Figuren sind belegt. `records.storyPlace[gebiet].origin` hält den gewählten Platz dauerhaft fest. Für eine zu kleine Welt bleibt die bisherige Inhaltsstufe erhalten. Die Ortsblöcke stammen aus dem Store-Paket und eigene Änderungen aus der Weltdatei.
 
+**Maße des Spiegelsees (Korrekturen W1, W4).** Die Ortsbox reicht seit 1.2 bis y 33 statt 27: In älteren Welten hing sonst in jeder fünften ein Hügel über dem See. `REGIONS[].low` ist derselbe Ort in den früheren Maßen. `regionPlacements` sucht den Platz weiter mit ihnen, jedes Gebiet liegt also in jeder Welt dort, wo es 1.1 hingelegt hätte. Erst danach bekommt der Ort seine volle Höhe. Liegt darüber ein anderer Ort oder die Weltdecke, bleibt er niedrig. Zwei Simse an den Längsseiten des Ruinenbeckens führen aus dem Wasser. Stand beim Update jemand dort im Wasser, macht der Schritt `save/content-6/w1.js` die Zellen der Figur und die Simszellen darüber wieder frei: `block.water` bis zum Spiegel (Ortszeile 5), darüber Luft. Luft allein genügt nicht, weil neben den Hausruinen kein Wasser nachliefe. So schwimmt sie aus jeder der 120 Standzellen hinaus.
+
 Im Tagebuch wählt jede Figur ihre Gabe. Setzen und Abbauen lösen die beiden Werkzeugrichtungen aus. Die Gastgeberin prüft Freischaltung, Ziel, Höhe und Reichweite und bestätigt jeden Eingriff als einzelne Revision.
 
 | Aktion | Ziel und Wirkung |
@@ -1613,6 +1616,8 @@ Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleibe
 - **Schatzkiste.** Block `block.former_cache`. `cache.open { pos }` gibt der handelnden Figur einmal je Kiste eine Beute aus einer festen Tabelle, bestimmt aus Startwert und Position. `cache['x,y,z'] = { by, tick }` hält das Öffnen fest. Die Regel liegt in `sim/wild.js`.
 - **Inschrift.** Block `block.inscription`. `content/lore.js` liefert die Texte der Vorgeschichte. Welche Inschrift an einer Position steht, folgt aus Startwert und Position. `lore.read { pos }` vermerkt eine gelesene Inschrift einmal unter `lore[id] = { by, tick }`. Eine reine Hilfe liefert Titel und Text für Anzeige und Tagebuch.
 - **Wasser.** Erzeugte Gewässer verhalten sich wie der Bach am Hof (11.4): Beide Geräte leiten denselben Wasserstand ab.
+- **Generator 3 (Korrekturen W4 und W8, seit 1.2 für neue Geschichtswelten).** Dieselbe Wildnis mit vier Unterschieden, alle in `V3` in `world/features.js`. Der Spiegelsee hat höchstens Geländezelle 19, das Kammgebirge 25, und bis zum Ende der Angleichung steigt das Gelände ringsum höchstens einen Block je Schritt. Bäume stehen mindestens zwei Blöcke vom Weltrand. Höhlen enden acht Blöcke davor und halten vier Blöcke Abstand zur Hofhöhle. Ruinen versuchen es in 200 statt 100 von 256 Rasterzellen, Höhlen in 190 statt 128. `createWildGenerator` bekommt dafür `version`, je Fassung läuft eine eigene Instanz. Wer wissen will, ob eine Welt eine Wildnis hat, fragt `isWild(generator)`. Generator 0 bis 2 bleiben Zelle für Zelle gleich, `k24.test.mjs` hält die Prüfsummen von 2 und 3. Gerechnet über 400 Welten ([Bericht](berichte/k24/2026-12-28-04/BERICHT.md)): kein Überhang mehr, 3 statt 375 abgeschnittene Höhlen, keine schwebende Krone, im Mittel 5 statt 3 Ruinen, Glimmererz im Median 79 statt 126 Blöcke.
+- **Wandernder Fund (Korrektur W8).** An den Tagen 2, 6, 10 … legt das System `find` (`sim/finds.js`) eine Former-Kiste 35 bis 85 Blöcke vom Hof, in jeder Geschichtswelt und jeder Generatorfassung. Das passiert mit dem Tageswechsel, zwischen `farmSystem` und `tradeSystem`, damit die Morgenkarte ihn schon kennt. Datensatz `find.main = { n, pos }`: `n` ist die laufende Nummer, `pos` null, wenn sich kein Platz fand. Steht `n` schon da, legt niemand einen zweiten, auch nicht nach Laden oder Gastgeberwechsel. Die alte Kiste verschwindet mit dem nächsten Fund, offen oder nicht. Geöffnet wird mit `cache.open` wie jede andere, die Beute kommt aus `FIND_LOOT` in `content/lore.js`, reihum nach `n`. `findCircle` liefert der Karte einen Kreis mit 12 Blöcken Radius, dessen Mitte je Achse 2 bis 7 Blöcke danebenliegt. Er verschwindet mit dem Öffnen. Wer den genauen Ort braucht, nimmt `findOf(records)`.
 - **Messung.** Zeit je erzeugtem Teilstück und je Rundgang, dazu ein Vorschlag für die Weltgrenzen neuer Welten.
 
 ### 16.2 · Klang und Musik (7T)
@@ -1969,7 +1974,7 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 | `VERSIONS.app` | `1.2` | ohne neue Nummer böte der Store kein Update an |
 | `VERSIONS.protocol` | `11`, lesbar nur `11` | 1.1 (Protokoll 10) und 1.2 lehnen einander vor dem ersten Weltdatum ab, am Einladungscode (`GLIM10-…`) und an der Nachricht `hello`. Beide Seiten lesen, wer aktualisieren muss |
 | `CONTENT`, `WORLD.content` | `6` | Inhaltsstand neuer Welten |
-| `VERSIONS.generator` | `3`, lesbar `0` bis `3` | `WORLD.storyGenerator` bleibt `2`, bis W4 Generator 3 in `terrain.js` baut und die Zahl dort umstellt. Bis dahin entsteht keine Welt mit Generator 3 |
+| `VERSIONS.generator` | `3`, lesbar `0` bis `3` | neue Geschichtswelten entstehen mit `WORLD.storyGenerator` 3 (W4, 16.1), bestehende behalten ihren |
 
 Alle Pakete der Stufen 3 und 4 teilen sich diese Zahlen. Kein weiteres Paket ändert `versions.js` oder `CONTENT`.
 
@@ -1986,7 +1991,7 @@ Scheitert Schritt 2 oder 3, beginnt keine Partie, und eine Tafel nennt den Grund
 
 ### 18.3 · Einen Schritt eintragen
 
-Jeder Eintrag des Korrekturplans, der bestehende Welten ändert, hat eine Datei unter `save/content-6/`. `index.js` legt die Reihenfolge fest: `p2`, `g15`, `g6`. Ein Paket füllt nur `run` in seiner Datei. Zwei Pakete berühren so nie dieselbe Datei. Braucht ein weiterer Eintrag einen Schritt, kommen eine Datei, eine Zeile am Ende der Liste und ein Platz in `parts` (`catalog/spiele.js`) dazu.
+Jeder Eintrag des Korrekturplans, der bestehende Welten ändert, hat eine Datei unter `save/content-6/`. `index.js` legt die Reihenfolge fest: `p2`, `g15`, `g6`, `w1`. Ein Paket füllt nur `run` in seiner Datei. Zwei Pakete berühren so nie dieselbe Datei. Braucht ein weiterer Eintrag einen Schritt, kommen eine Datei, eine Zeile am Ende der Liste und ein Platz in `parts` (`catalog/spiele.js`) dazu.
 
 ```js
 export default Object.freeze({
@@ -2007,7 +2012,7 @@ export default Object.freeze({
 - Verboten, und die ganze Umstellung bricht ab (`WorldError` `content.6.<id>`, `bad_step`): eine Zelle mit eigener Änderung der Welt überschreiben, eine Zelle oder einen Datensatz zweimal schreiben, `world.info`, `actors`, `clock` oder `lastActions` schreiben (`reserved`), Werte, die JSON nicht unverändert übersteht (`NaN`, `undefined`, `Date` …), leere oder verbotene Namen, `run` als `async`, unbekannte Blöcke, Zellen außerhalb der Welt.
 - Keine Uhr, kein Zufall, nichts Gerätespezifisches.
 - `blockEdits` enthält auch, was das Spiel selbst gesetzt hat (Tore, Krone, Wasserläufe). Ein Schritt kann das nicht von Bauten der Spielerinnen unterscheiden und lässt beides stehen.
-- Die Baupläne der Orte (`places`) und die Figuren ändert ein Schritt nicht. Steht eine Figur im Weg (`ctx.figures`), bekommt ihre Zelle Luft.
+- Die Baupläne der Orte (`places`) und die Figuren ändert ein Schritt nicht. Steht eine Figur im Weg (`ctx.figures`), bekommt ihre Zelle Luft, unter einem Wasserspiegel Wasser (`w1.js`).
 
 `world.info.patched` ist die sortierte Liste der erledigten Kennungen. Neue Welten beginnen mit Stand 6 ohne `patched`: Sie haben alles schon aus dem Code, dort läuft kein Schritt. Ausnahme: Testwelten des Baumeisters ohne Platz für alle Gebiete beginnen auf einem niedrigeren Stand, dort laufen die Schritte. Was eine Umstellung nicht braucht, ist kein Schritt: Regeln, die einen alten Datensatz weiter verstehen, sind einfacher und gehen vor.
 
@@ -2037,8 +2042,7 @@ Einzelheiten stehen in [korrekturen.md](korrekturen.md) am jeweiligen Eintrag un
 
 | Einträge | Worauf achten |
 | --- | --- |
-| W4 | `versions.js` ist erledigt, `genGlow` in `world/chunks.js` fehlt in der Dateiliste, Ortsbox Spiegelsee wächst |
-| P2, G17, W1 | Figuren in neuen festen Zellen: Herzblock (62, 54, −54), Simse am Spiegelsee |
+| P2, G17 | Figuren in der neuen festen Zelle des Herzblocks (62, 54, −54). Für die Simse am Spiegelsee löst es `w1.js` mit Wasser bis zum Spiegel und Luft darüber |
 | G15, G4 | neue Anker in gespeicherten Orten: `fallbackAnchors` greift dort nicht |
 | W2, G10 | dieselben `encounter`-Daten |
 | G4, G5, G6 | dieselbe Kapitelfolge und `nextRecord` |
