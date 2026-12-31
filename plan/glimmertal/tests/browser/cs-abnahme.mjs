@@ -6,6 +6,7 @@
 // Die Tore der Kapitel beginnen in gebauten Welten. Hier läuft eine einzige Welt durch, und jede Szene kommt über ihren echten Auslöser:
 //   kampf      Alle Wächter werden wirklich besiegt: A klickt auf die Figur, B tippt „Abbauen“, immer im Wechsel, dann erst folgt die Szene danach.
 //              B lädt mitten in S14 neu. Die Gastgeberin schließt die App nach dem ersten Schlag gegen den Steinwächter.
+//              Prolog und Altwald gehen dabei ganz ohne Tagebuch: Zugestimmt wird am Leuchtpunkt mit „Benutzen“ (Korrekturen G1).
 //   friedlich  Alle Fragen werden in den Szenen beantwortet. Die Gastgeberin lädt mitten in S19 neu, B schließt die App zwischen den beiden
 //              Zustimmungen zur Gabe des Altwalds. Am Ende sieht jede Szene noch einmal aus dem Tagebuch.
 //   alt        Zwei Welten früherer Fassungen: Nichts spielt nachträglich, der nächste neue Schritt löst seine Szene aus.
@@ -19,7 +20,7 @@ import path from 'node:path';
 import { BASE, WHERE, PLAN, assertServer, closeAll, closeApp, desktop, launch, mod, runDir, sleep, storeInstall, tally } from '../lib.mjs';
 import { WIN, connect, newWorld, sameLive, ses, stateIs, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel } from './2i-hof-hilfen.mjs';
-import { aimCell, closeJournal, command, confirmed, journalAction, node, openJournal, route, statusText, useAt } from './6i-hilfen.mjs';
+import { agreeHere, aimCell, closeJournal, command, confirmed, journalAction, node, openJournal, route, statusText, useAt } from './6i-hilfen.mjs';
 import { anchorCell, canvas, center, clockTo, exportShelf, go, records, replaceWorld, standNear, step } from './7q-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
 
@@ -116,7 +117,30 @@ async function hops(id) {
 }
 /** Beide stimmen im Tagebuch zu, die zweite Stimme löst die Szene aus und schließt das Tagebuch selbst. */
 const last = async (p, key) => { await openJournal(p); await command(p, key).click(); };
-const agree = async () => { await journalAction(A, 'agree'); await last(B, 'agree'); };
+const agree = async () => { if (offen) { await atMark(A); await atMark(B); } else { await journalAction(A, 'agree'); await last(B, 'agree'); } };
+/** Zustimmen am Leuchtpunkt: hingehen, falls er weiter weg ist, hinsehen, Q. */
+async function atMark(p) {
+  const cell = await H.until(p, (d) => (d.step()?.agree ? d.step().mark : null), null, 8000);
+  if (cell && await H.dbg(p, (d, c) => Math.hypot(d.me().pos[0] - c[0] - 0.5, d.me().pos[2] - c[2] - 0.5) > 3, cell)) await walk(p, center(cell), { near: p === A ? 1 : 1.8 });
+  await agreeHere(p);
+}
+/** Zählt auf dem Weg „kampf“ ab hier, wie oft das Tagebuch aufgeht. offen: Es soll zubleiben. */
+let offen = false;
+async function bookShut() {
+  offen = weg === 'kampf';
+  if (offen) await H.both(pair, (p) => p.page.evaluate(() => {
+    window.__buch?.disconnect();
+    window.__buecher = 0;
+    window.__buch = new MutationObserver((l) => { for (const m of l) if (m.target.dataset.view === 'journal' && m.target.dataset.open === 'true') window.__buecher += 1; });
+    window.__buch.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-open'] });
+  }));
+}
+async function bookStayed(what) {
+  if (!offen) return;
+  offen = false;
+  const seen = await H.both(pair, (p) => p.page.evaluate(() => window.__buecher));
+  check(`${what}: ganz ohne Tagebuch, jede Zustimmung mit „Benutzen“ am Leuchtpunkt`, seen.every((n) => n === 0), J(seen));
+}
 async function stations(placeId, one, two) {
   await Promise.all([[one, A], [two, B]].map(async ([id, p]) => walk(p, center(await anchorCell(p, placeId, id)))));
   await journalAction(A, 'mark');
@@ -299,6 +323,7 @@ const S = {
     await B.page.locator(way('join')).click();
     must('neue Welt über das Startmenü', (await connect(A, B)).ok);
     host = A;
+    await bookShut();
     await scene('prolog.absturz', { timeout: 60000 });
     if (peace()) { await journalAction(A, 'peaceful'); must('friedliche Spielweise gewählt', await H.until(B, (d) => d.records().storySettings?.main?.peaceful === true, null, 8000)); }
     check(`Spielweise: ${peace() ? 'friedlich' : 'mit Gefahren'}`, ((await records(B)).storySettings?.main?.peaceful ?? false) === peace());
@@ -316,6 +341,7 @@ const S = {
     await scene('prolog.lindhain');
     await step(pair, 'prolog', 'frei');
     await quiet('nach der Ankunft in Lindhain');
+    await bookStayed('Prolog');
     // Umarmung, wie mit der Geste aus der Leiste
     await go(B, (await standNear(B, (await H.dbg(A, (d) => d.me().pos)).map(Math.floor), { min: 1, max: 2 }))[0]);
     await H.both(pair, (p) => H.dbg(p, (d) => d.request('gesture.show', { kind: 'hug' })));
@@ -325,6 +351,7 @@ const S = {
   },
   async altwald() {
     await morning();
+    await bookShut();
     await meet('altwald', 'story-stein', [1, 1.8], 'altwald.ankunft');
     await agree();
     await scene('altwald.stille');
@@ -335,8 +362,7 @@ const S = {
     await meet('altwald', 'schrein', [1, 1.8]);
     await aimCell(A, [shrine[0], shrine[1] - 1, shrine[2] + 1], [shrine[0] + 0.5, shrine[1] - 0.05, shrine[2] + 1.5]);
     await confirmed(A, () => A.page.keyboard.press('KeyT'));
-    await journalAction(B, 'agree');
-    await last(A, 'agree');
+    if (offen) { await atMark(B); await atMark(A); } else { await journalAction(B, 'agree'); await last(A, 'agree'); }
     await scene('altwald.erwachen');
     if (!peace()) { await step(pair, 'altwald', 'waechter'); await fight('altwald', 2); } else if ((await records(A)).story.altwald.step === 'waechter') await riddle('altwald', 'waechter', 'verbinden');
     await scene('altwald.vogelrufe');
@@ -351,6 +377,7 @@ const S = {
     } else await agree();
     await scene('altwald.gabe');
     await step(pair, 'altwald', 'frei');
+    await bookStayed('Altwald');
     await swap();
   },
   async spiegelsee() {

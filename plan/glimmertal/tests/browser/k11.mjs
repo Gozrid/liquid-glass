@@ -3,7 +3,7 @@
 //   env -u HEADED GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8111 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k11.mjs [g1] [b1] [b16] [g24] [g7] [hut] [bild]
 //
 // Ohne Angabe laufen alle Teile. Jeder Teil beginnt in einer vorbereiteten Welt kurz vor der geprüften Stelle (szenen/welt.mjs), ab dort zählt nur,
-// was die beiden Geräte über Tasten, Klicks und Berührungen tun. Den Blick stellt debug.look. Den ganzen Weg durch Prolog und Altwald ohne Tagebuch geht 5i.mjs.
+// was die beiden Geräte über Tasten, Klicks und Berührungen tun. Den Blick stellt debug.look. Den ganzen Weg durch Prolog und Altwald ohne Tagebuch geht cs-abnahme.mjs --weg kampf --bis altwald.
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, WHERE, answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';

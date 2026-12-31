@@ -5,7 +5,7 @@
 //   hand         jede Gabe in der Hand beider Geräte (B24), erste Ecke des Formstabs, Leiste ohne „0“, Karte ohne Probestollen (B27)
 //   einladen-a   A stößt nacheinander alles an, B bekommt je eine Meldung (B25), dabei zwei Freundschaftsstufen auf einmal (B26). einladen-b umgekehrt
 //   bild         Meldung, Pfeil und Zeile der Gabe in allen vier Formaten
-//   schritt      Handy hochkant in fünf Größen ohne Einladung: Ein Schritt mit drei Sätzen liegt mit keiner Gabe auf einer Fläche (B24),
+//   schritt      Handy hochkant in sechs Größen ohne Einladung: Ein Schritt mit drei Sätzen liegt mit keiner Gabe auf einer Fläche (B24),
 //                in den beiden üblichen Größen auch nicht mit dem höchsten Hinweis samt zweiter Zeile (H16)
 // Das Bett nimmt eine Figur ab 12 Uhr auf (H17), die Meldung dazu kommt vor 18 Uhr.
 import fs from 'node:fs';
@@ -387,7 +387,7 @@ await part('bild', () => { const { probe, ...s } = inviteWorld(0); s.probe = und
 
 // ---------- Schritt am Handy hochkant: keine Einladung, die ihn ausblendet ----------
 // Auf den beiden kleinen Handys liegen schon Tagebuch und Flächen übereinander. Dort zählt nur, dass der Schritt nichts zusätzlich verdeckt.
-const PHONES = [[390, 844], [375, 812], [430, 932], [360, 640], [320, 568]];
+const PHONES = [[390, 844], [375, 812], [430, 932], [390, 664], [360, 640], [320, 568]];
 const PLAN_OF = { id: 'bp1', name: 'Gartenhaus mit Wintertür', size: [1, 1, 1], tick: 1, cells: [[0, 0, 0, 'block.stone']] };
 await part('schritt', () => {
   const { probe, ...s } = inviteWorld(0);
@@ -447,7 +447,7 @@ await part('schritt', () => {
       await tap(B, '[data-glim-gift] [data-act="drop"]');
       await until(B, (d) => !d.gift().gift && !d.gift().form); await sleep(200);
       const back = await seenParts();
-      t.check(`Schritt · ${size} · ${gift}: nach dem Ablegen steht wieder alles da`, Object.values(back).every(Boolean) && await B.page.evaluate((w) => !document.querySelector(`${w} .glim-hud-step`).dataset.tight, WIN), J(back));
+      t.check(`Schritt · ${size} · ${gift}: nach dem Ablegen steht ${height < 600 ? 'der Schritt, wenn Platz ist,' : height < 800 ? 'der Schritt' : 'auch der Text'} wieder da und liegt auf keiner Fläche`, (height < 600 && !back.title) || (back.title && back.ready && (back.way || small) && (back.text || height < 800) && !(await touching(B, '.glim-hud-step')).length), J(back));
     }
     metrics.schritt[`${size} ohne Gabe`] = { schritt: await box('.glim-hud-step'), trifft: await touching(B, '.glim-hud-step') };
     await shot(B, `schritt-${width}-ohne`);

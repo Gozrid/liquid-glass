@@ -60,15 +60,16 @@ function flat(cells = []) {
 /**
  * Beide Geräte in einer Zeitachse (ms): Der Gast rechnet alle 50 ms, die Gastgeberin drift schneller, die Schritte wandern also gegeneinander
  * wie auf zwei echten Geräten. Dazwischen eine Leitung mit Laufzeit, Schwankung und Verlust. Das Bild des Gasts entsteht alle 15 ms wie in play.js.
+ * due: erster Schritt der Gastgeberin, also die Lage beider Takte zueinander (ohne drift bleibt sie)
  * plan(t, api) → Eingabe des Gasts, darf über api eingreifen: hold (Gastgeberin steht), off (Gast rechnet nicht voraus), put (versetzen)
  */
-function duel({ world: w = world, guestWorld = w, start = START, lat = 0, jit = 0, loss = 0, drift = 0.005, seed = 1, ms = 60000, plan }) {
+function duel({ world: w = world, guestWorld = w, start = START, lat = 0, jit = 0, loss = 0, drift = 0.005, due = 35, seed = 1, ms = 60000, plan }) {
   const r = rng(seed);
   const f = createForecast({ world: guestWorld, physics, dt: TICK });
   let host = { pos: [...start], yaw: 0, pitch: 0 }, motion = { vel: [0, 0, 0], onGround: false };
   const remote = { input: STAND, seq: -1, hop: false };
   const api = { hold: false, off: false, host: () => host.pos, forecast: f, put(pos) { host = { ...host, pos: [...pos] }; motion = { vel: [0, 0, 0], onGround: false }; } };
-  let up = [], down = [], due = 35, seq = 0, tick = 0, got = -1, last = null, seen = null, input = STAND;
+  let up = [], down = [], seq = 0, tick = 0, got = -1, last = null, seen = null, input = STAND;
   const out = { gaps: [], jerks: [], path: [], snaps: 0, api };
   for (let t = 0; t < ms; t += 5) {
     if (t % 50 === 15) {
@@ -147,6 +148,29 @@ test('N7: zufälliges Laufen und Springen in der echten Welt, je Leitung fünf M
   }
 });
 
+test('N7: Nach dem Loslassen gleitet das Bild höchstens den einen Schritt nach, den die Gastgeberin mehr oder weniger ging', () => {
+  const all = [];
+  for (let due = 0; due < 50; due += 5) {
+    for (let seed = 1; seed <= 10; seed++) {
+      const r = rng(seed * 131 + due), stops = [];
+      let until = 700, input = STAND;
+      const plan = (t) => {
+        if (t >= until) {
+          const go = !input.forward;
+          input = { ...STAND, forward: go ? 1 : 0, yaw: stops.length % 2 ? Math.PI : 0 };
+          until = t + (go ? 280 + r() * 50 : 900 + r() * 100);
+          if (!go) stops.push(t);
+        }
+        return input;
+      };
+      const d = duel({ world: flat(), start: [0.5, 1, 0.5], lat: 40, jit: 20, drift: 0, due, seed: seed + due * 100, ms: 20000, plan });
+      for (const t of stops.filter((t) => t < 19000)) all.push(apart(d.path.find((p) => p.t >= t + 70).pos, d.path.find((p) => p.t >= t + 850).pos));
+    }
+  }
+  const line = `${all.length} Halte: Median ${quantile(all, 0.5).toFixed(3)}, 95 % ${quantile(all, 0.95).toFixed(3)}, höchstens ${Math.max(...all).toFixed(3)}`;
+  console.log(`    ${line}`);
+  assert.ok(all.length > 1000 && quantile(all, 0.5) <= 0.1 && Math.max(...all) <= 4.3 * TICK + 0.01, line);
+});
 test('N7: im Wasser wie an Land', () => {
   const w = world, pond = [];
   for (let x = -60; x < 60 && pond.length < 1; x += 1) for (let z = -60; z < 60; z += 1) for (let y = 30; y > 5; y -= 1) {
@@ -200,6 +224,38 @@ test('N7: Hüpfend die Treppe der Tiefmine hinauf und hinunter gleitet das Bild 
   }
 });
 
+test('N7: Die Treppe hinunter mit fester Taktlage und schwankender Laufzeit: Das Bild gleitet unter dem Sturz hindurch, statt zu springen', async () => {
+  // Hier stößt eine der beiden Rechnungen mit dem Kopf an, die andere nicht: Sie landen zwei Stufen auseinander, auch ohne Verlust
+  const { open, playedWorld } = await import('../szenen/welt.mjs');
+  const w = open(playedWorld('kammgebirge', 'start', {})).world;
+  for (const loss of [0, 0.01]) {
+    let jumps = 0, far = 0, apartAtEnd = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const len = 4700 + (seed * 37) % 100;
+      const plan = (t) => { const way = Math.floor(t / len), u = t % len; return u > 3500 || way > 3 ? STAND : { ...STAND, forward: 1, jump: u >= 200, yaw: way % 2 ? Math.PI : 0 }; };
+      const d = duel({ world: w, start: [21.5, 13, 47.5], lat: 50, jit: 30, loss, drift: 0, due: (seed * 7) % 50, seed, ms: len * 4, plan });
+      const most = Math.max(...d.jerks);
+      if (most > 0.6) jumps += 1;
+      far = Math.max(far, most);
+      apartAtEnd = Math.max(apartAtEnd, settled(d, len * 4 - 100));
+    }
+    const line = `Verlust ${loss * 100} %: ${jumps} von 100 Läufen mit Sprung, größter Schritt im Bild ${far.toFixed(2)}, am Ende höchstens ${apartAtEnd.toFixed(3)} daneben`;
+    console.log(`    ${line}`);
+    assert.ok(jumps <= 2 && far <= 0.8 && apartAtEnd <= 0.02, line);
+  }
+});
+test('N7: Steht das Bild hinter einer Wand, um die es nicht herumkommt, springt es nach kurzer Zeit', () => {
+  // Wand ohne Durchgang zwischen altem und neuem Ort
+  const wall = [];
+  for (let x = -6; x <= 6; x++) for (let y = 1; y < 12; y++) wall.push([x, y, 3]);
+  const f = createForecast({ world: flat(wall), physics, dt: TICK });
+  f.show([0.5, 1, 1.5], 0.015);
+  f.step(1, STAND);
+  f.confirm({ ack: 1, pos: [0.5, 1, 4.5], rise: 0 });
+  let t = 0, pos = null;
+  for (; t < 1; t += 0.015) { pos = f.show(f.at(1), 0.015); if (pos[2] > 4.3) break; assert.ok(pos[2] <= 2.71, `nie in der Wand: ${pos}`); }
+  assert.ok(t <= 0.5, `steht nach ${t.toFixed(2)} s am neuen Ort`);
+});
 test('N7: Versetzen (Ballonfahrt, Aufwachen zu Hause) springt einmal und läuft am neuen Ort weiter', () => {
   const w = flat();
   for (const { lat, jit, loss } of LINES) {

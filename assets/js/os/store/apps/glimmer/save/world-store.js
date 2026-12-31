@@ -25,6 +25,8 @@
 // store.durable (immer true) · savedAt() → ms oder null (zuletzt gesichert, bloßes Öffnen zählt nicht) · head() · actorId() · bind(actorId) · hash(cp) · peek() · use(worldId) · put(cp) · importState(cp, { ancestors })
 // store.exportState() · append(delta) · flush() · importDeltas(deltas) · ancestors(limit = 32) · hashAt(rev) · deltas(from, to)
 // store.confirm(head) · confirmed() · fork({ name? }) · status() → { worldId, rev, pending, error } · watch(fn) → abmelden
+// store.aside() → Listeneintrag oder null   Kopie, die importState vor dem Überschreiben eines anderen Stands angelegt hat (siehe
+//   „Nichts geht still verloren“). Meldet jede nur einmal
 // store.close() → Promise   schreibt Vorgemerktes noch, danach wirft jeder Aufruf `closed`
 //   Bedeutung wie in technik.md 9.2 und der Prüfreihe tests/fixtures/store-contract.mjs. status().error ist null oder
 //   { code, message } des letzten gescheiterten Schreibvorgangs; der nächste gelungene löscht es. watch(fn) ruft fn(status())
@@ -51,6 +53,10 @@
 // der Speicher vom ersten Lesen oder Schreiben bis zum Ende von close(). Hält sie ein anderes Fenster, folgt open_elsewhere, bevor
 // etwas geschrieben ist. Der Browser gibt sie auch nach Absturz oder Schließen frei. Dieselbe Bibliothek teilt sich ihre Sperre und
 // wartet, solange eine eigene gerade frei wird. list, copy und exportWorld lesen nur und brauchen keine.
+//
+// Nichts geht still verloren: Bringt importState eine Welt, die dieser Speicher noch nicht hält, kann auf dem Gerät ein Stand liegen, den
+// niemand verglichen hat (Abgleich ohne Verlauf mit einem Gerät ohne Speicher). Enthält der neue Stand ihn erkennbar nicht (losesWork),
+// kommt er vorher als Kopie in die Liste. Gelingt die Kopie nicht, bleibt alles, wie es war.
 //
 // Schreiben: append merkt vor und plant nach flushEvery eine Transaktion. Jede Schreibtransaktion liest zuerst den
 // Weltdatensatz und schreibt nur, wenn stamp noch der erwartete ist, sonst StoreError conflict. Journal, Schnappschuss
@@ -102,6 +108,15 @@ const dayIn = (state) => state.records.calendar?.main?.day ?? null;
 const byRev = (a, b) => a.rev - b.rev;
 const allOf = (worldId) => IDBKeyRange.bound([worldId], [worldId, []]);
 const revs = (worldId, lo, hi) => IDBKeyRange.bound([worldId, lo], [worldId, hi]);
+
+/**
+ * Ginge mit next etwas aus old verloren? Entlang eines Verlaufs wachsen Revision, Uhr und die Aktionszähler beider Figuren nur. Ist etwas
+ * davon in old weiter, kommt next nicht danach. Der Umkehrschluss gilt nicht: Ein in allem weiterer Stand kann trotzdem abgezweigt sein.
+ */
+function losesWork(old, next) {
+  const count = (state, id) => state.lastActions?.[id]?.actionId ?? 0;
+  return old.rev >= next.rev || (old.clock?.tick ?? 0) > (next.clock?.tick ?? 0) || Object.keys(old.lastActions ?? {}).some((id) => count(old, id) > count(next, id));
+}
 
 /** Belege ohne Doppelte, der Kopf zuerst, danach neueste zuerst. */
 function ordered(list, head) {
@@ -321,6 +336,7 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
     let line = 0;                // zählt jeden Neubeginn des Verlaufs (anderer Stand, andere Welt, Lücke, Rückschritt)
     let done = false;
     let closing = null;
+    let copied = null;           // Listeneintrag der Kopie, die install angelegt hat
     const watchers = new Set();
     const take = (next) => { const old = release; release = next; old?.(); };
 
@@ -412,6 +428,16 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
       return { ...head };
     }
 
+    /** Liegt von dieser Welt ein Stand auf dem Gerät, der mit state verloren ginge, wird er zur Kopie. → dessen Weltdatensatz oder null */
+    async function setAside(state, ancestors) {
+      let old;
+      try { old = await latest(state.worldId); } catch (err) { if (err?.code === 'no_world') return null; throw err; }
+      const hash = await hashState(old.state);
+      const known = [await headFor(state), ...ancestors].some((p) => sameHead(p, { rev: old.state.rev, hash }));
+      if (!known && losesWork(old.state, state)) copied = await copyOf(old.state, old.rec.actorId);
+      return old.rec;
+    }
+
     /** Vollständigen Stand übernehmen (empfangen oder eine andere Welt): Verlauf = Kopf und Belege, Journal neu. */
     async function install(state, ancestors) {
       if (w && w.worldId !== state.worldId && pending.length) await save();
@@ -419,7 +445,8 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
       const next = same ? null : await hold(state.worldId);
       let rec;
       try {
-        rec = await track(writeWorld(state, { actorId: (old) => mine ?? old?.actorId ?? null, ancestors, replace: true, expect: same ? w : null }));
+        const old = same ? null : await setAside(state, ancestors);
+        rec = await track(writeWorld(state, { actorId: (was) => mine ?? was?.actorId ?? null, ancestors, replace: true, expect: same ? w : old }));
       } catch (err) { await next?.(); throw err; }
       if (next) take(next);
       adopt({ rec, state, tail: [], proofs: ordered(ancestors, rec.head) });
@@ -519,6 +546,8 @@ export function createWorldLibrary({ db, applyDeltas, hashState, validate, locks
         const list = checkAncestors(ancestors);
         return enqueue(() => install(state, list));
       },
+
+      aside() { const info = copied; copied = null; return info; },
 
       async exportState() { need(); return clone(snap); },
 

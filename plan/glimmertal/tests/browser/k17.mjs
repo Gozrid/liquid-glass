@@ -145,11 +145,20 @@ await section('verzug', async () => {
     const late = trail.find(([at]) => at > 70) ?? trail.at(-1);
     return { los: start && Math.round(start), nach: Math.round(last - t1), rest: Math.round(way(late[1], q) * 1000) / 1000 };
   }, i);
-  const measure = async (p) => { const l = []; for (let i = 0; i < 15; i++) l.push(await one(p, i)); return { los: median(l.map((x) => x.los ?? 9999)), losMax: Math.max(...l.map((x) => x.los ?? 9999)), nach: median(l.map((x) => x.nach)), nachMax: Math.max(...l.map((x) => x.nach)), rest: median(l.map((x) => x.rest)), restMax: Math.max(...l.map((x) => x.rest)) }; };
-  const host = await measure(A), near = await measure(B);
+  const sum = (l) => ({ los: median(l.map((x) => x.los ?? 9999)), losMax: Math.max(...l.map((x) => x.los ?? 9999)), nach: median(l.map((x) => x.nach)), nachMax: Math.max(...l.map((x) => x.nach)), rest: median(l.map((x) => x.rest)), restMax: Math.max(...l.map((x) => x.rest)) });
+  const measure = async (p, n = 15) => { const l = []; for (let i = 0; i < n; i++) l.push(await one(p, i)); return l; };
+  const host = sum(await measure(A)), near = sum(await measure(B));
   await line(A, 40, 20);
   await line(B, 40, 20);
-  const far = await measure(B);
+  // Wie viel nachgleitet, hängt davon ab, wie die Schritte beider Geräte zueinander liegen: Trifft eine Meldung mal vor, mal nach dem Schritt
+  // der Gastgeberin ein, geht ihre Figur einen Schritt (0,215 Blöcke) mehr oder weniger. Die Lage steht je Verbindung fest, eine einzelne ist
+  // also ein Los (reine Rechnung: 9 von 100 über 0,1). Deshalb fünf Lagen, der Median gilt über alle: Ein stockendes Bild verschiebt sie
+  const rounds = [];
+  for (let i = 0; i < 5; i++) {
+    await dbg(A, (d) => { const end = performance.now() + 330 + Math.random() * 50; while (performance.now() < end); });
+    rounds.push(await measure(B, 9));
+  }
+  const far = { ...sum(rounds.flat()), jeLage: rounds.map((l) => median(l.map((x) => x.rest))) };
   metrics.verzug = { gastgeberin: host, gast: near, gastMit100msLaufzeit: far };
   t.check('Gast: Losgehen nach höchstens 60 ms (Median aus 15)', near.los <= 60, J(metrics.verzug));
   // Nach dem Loslassen läuft nur der angefangene Schritt zu Ende (0 bis 50 ms, je nach Zeitpunkt), wie im Bild der Gastgeberin
@@ -241,7 +250,8 @@ await section('treppe', async () => {
   await line(B, 50, 30, 0.01);
   await watch(B);
   const ys = [];
-  for (const yaw of [NORTH, SOUTH, NORTH]) {
+  // Hinunter trennt der niedrige Sturz die beiden Rechnungen am leichtesten, deshalb zweimal
+  for (const yaw of [NORTH, SOUTH, NORTH, SOUTH]) {
     await dbg(B, (d, yaw) => { d.look(yaw, 0); d.move(0, 1); window.__hops = setInterval(() => d.move(0, 1, true), 200); }, yaw);
     await sleep(3500);
     await B.page.evaluate(() => clearInterval(window.__hops));

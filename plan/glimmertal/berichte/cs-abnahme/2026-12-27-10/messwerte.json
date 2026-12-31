@@ -1,0 +1,142 @@
+{
+  "address": "http://127.0.0.1:8120",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k20",
+  "scenes": {
+    "friedlich spiegelsee.nachricht": {
+      "seconds": 24,
+      "beats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "friedlich spiegelsee.schleuse": {
+      "seconds": 23,
+      "beats": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "friedlich spiegelsee.waechter": {
+      "seconds": 24,
+      "beats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "friedlich spiegelsee.gabe": {
+      "seconds": 14,
+      "beats": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  "stations": {
+    "friedlich spiegelsee": 124
+  },
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        35.5
+      ],
+      "pos": [
+        0.500208665649374,
+        20,
+        34.35445356292109
+      ],
+      "points": 11,
+      "ms": 24929
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        35.5
+      ],
+      "pos": [
+        -0.4997700637162745,
+        20,
+        34.35298266012816
+      ],
+      "points": 11,
+      "ms": 31698
+    },
+    {
+      "role": "host",
+      "goal": [
+        -5.5,
+        20,
+        44.5
+      ],
+      "pos": [
+        -5.4985181059693025,
+        20,
+        44.40775359767594
+      ],
+      "points": 2,
+      "ms": 3776
+    },
+    {
+      "role": "guest",
+      "goal": [
+        6.5,
+        20,
+        44.5
+      ],
+      "pos": [
+        6.496003603391093,
+        20,
+        44.386735271220296
+      ],
+      "points": 3,
+      "ms": 6331
+    },
+    {
+      "role": "host",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        0.46150923032490687,
+        20,
+        53.42301846064981
+      ],
+      "points": 1,
+      "ms": 755
+    },
+    {
+      "role": "guest",
+      "goal": [
+        0.5,
+        20,
+        54.5
+      ],
+      "pos": [
+        -0.5,
+        20,
+        53.360000000000014
+      ],
+      "points": 1,
+      "ms": 971
+    }
+  ],
+  "helpers": []
+}

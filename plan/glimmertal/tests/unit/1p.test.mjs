@@ -856,3 +856,71 @@ test('world-store: ist die offene Welt verschwunden, nennt conflict den Grund go
   await assert.rejects(store.flush(), (e) => e.code === 'conflict' && e.reason === 'gone');
   assert.equal(store.status().error.reason, 'gone');
 });
+
+// ---------- Nichts geht still verloren (k20, Nachtrag aus der Prüfung von S3) ----------
+/** Ein Gast hat eine Welt empfangen und ist gegangen. In einem anderen Fenster kommen n Revisionen dazu, danach bringt ein neuer Gastspeicher `next`. */
+async function returning(n, next, { ancestors } = {}) {
+  const data = fakeData();
+  const cp = fresh('Unser Hof');
+  const shared = S.applyDeltas(cp, sampleDeltas(cp, 3));
+  const first = libOf(data).guest();
+  await first.importState(shared);
+  first.bind(Object.keys(cp.actors)[1]);
+  await first.close();
+  const lib = libOf(data);
+  const alone = await lib.open(cp.worldId);
+  for (const d of sampleDeltas(shared, n)) alone.append(d);
+  await alone.close();
+  const guest = lib.guest();
+  const state = next(shared);
+  const head = await guest.importState(state, ancestors ? { ancestors: await ancestors(shared, n) } : {});
+  assert.deepEqual(head, await S.headOf(state), 'der empfangene Stand gilt');
+  return { lib, guest, shared, actor: Object.keys(cp.actors)[1], own: S.applyDeltas(shared, sampleDeltas(shared, n)) };
+}
+
+test('world-store: Bringt der Abgleich ohne Verlauf einen älteren oder abgezweigten Stand, bleibt der eigene als Kopie', async () => {
+  const cases = {
+    älter: (s) => s,
+    'gleich weit, anders': (s) => patch(S.applyDeltas(s, sampleDeltas(s, 39)), (c) => { c.clock.tick += 5000; }),
+    'höhere Revision, aber die Uhr geht nach': (s) => patch(S.applyDeltas(s, sampleDeltas(s, 60)), (c) => { c.clock = { ...s.clock }; }),
+  };
+  for (const [name, next] of Object.entries(cases)) {
+    const run = await returning(39, (s) => { const out = next(s); return out; });
+    const behind = name.startsWith('höhere');
+    if (behind) assert.ok(run.own.clock.tick > run.shared.clock.tick, 'die Probe bewegt die Uhr');
+    const aside = run.guest.aside();
+    assert.equal(aside?.name, 'Unser Hof (Kopie)', name);
+    assert.equal(run.guest.aside(), null, 'gemeldet wird sie einmal');
+    assert.deepEqual([aside.rev, aside.actorId, run.guest.actorId()], [42, run.actor, run.actor], `${name}: beide behalten die Figur`);
+    const kept = await (await run.lib.open(aside.worldId)).exportState();
+    assert.deepEqual([kept.blockEdits, kept.clock, kept.actors], [run.own.blockEdits, run.own.clock, run.own.actors], `${name}: alles ist noch da`);
+    assert.equal((await run.lib.list()).length, 2);
+  }
+});
+
+test('world-store: Kommt der empfangene Stand nach dem eigenen, entsteht keine Kopie', async () => {
+  const later = (s) => S.applyDeltas(s, sampleDeltas(s, 50));
+  const cases = [
+    [39, later], [39, (s) => S.applyDeltas(s, sampleDeltas(s, 39))],
+    // Belege der Absenderin gehen vor: Der eigene Stand steht in ihrer Liste
+    [2, (s) => patch(later(s), (c) => { c.clock = { ...s.clock }; }), { ancestors: async (s, n) => { const h = await S.headOf(S.applyDeltas(s, sampleDeltas(s, n))); return [{ rev: h.rev, hash: h.hash }]; } }],
+  ];
+  for (const [n, next, more] of cases) {
+    const run = await returning(n, next, more);
+    assert.equal(run.guest.aside(), null);
+    assert.equal((await run.lib.list()).length, 1);
+  }
+});
+
+test('world-store: Gelingt die Kopie nicht, wird nichts überschrieben', async () => {
+  const data = fakeData();
+  const cp = built(9);
+  const db = fakeDb(data);
+  let full = false;
+  const lib = libOf(data, { db: { tx: (stores, mode, fn) => (full && mode === 'readwrite' ? Promise.reject(dbError('tx_failed', 'voll')) : db.tx(stores, mode, fn)) } });
+  await (await lib.create(cp)).close();
+  full = true;
+  await assert.rejects(lib.guest().importState(fresh('Hof') && patch(cp, (c) => { c.rev = 3; })), (e) => e.code === 'write');
+  full = false;
+  assert.deepEqual((await lib.list()).map((w) => [w.worldId, w.rev]), [[cp.worldId, 9]]);
+});

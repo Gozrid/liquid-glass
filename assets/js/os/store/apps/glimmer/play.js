@@ -935,8 +935,14 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   function useNow() {
     if (sight.person) return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
     // Geschichte: am Leuchtpunkt zustimmen oder bedienen (Korrekturen G1). Wer schon bereit ist, löst hier nichts Fremdes aus (das Fass am See, den Boden darunter)
-    // Ein Ding mit eigener Bedienung neben der Marke geht vor, wenn der Blick darauf liegt (die Versandkiste am Landeplatz)
-    if (goalFirst({ goal: sight.goal, target, animal: sight.animal, pet: sight.pet, waterCell: sight.waterCell })) return sight.goal;
+    // Neben der Marke geht vor, was direkt im Blick liegt: ein Ding mit eigener Bedienung (die Versandkiste am Landeplatz) oder mit Hacke, Saat und Kanne das Feld
+    const day = today(), time = worldClock().timeOf(lastTick);
+    const hand = {
+      target, pet: sight.pet ?? null, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(), tick: lastTick,
+      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day), minute: time.minute, ahead: aheadToday(), tip: !teacher.knows('tisch'),
+      stalls: animalOfItem(heldOwn()) ? freeStalls(rec, allTroughs()) : null,
+    };
+    if (goalFirst({ goal: sight.goal, ...hand })) return sight.goal;
     if (target && atFestival()) {
       const market = village.marketAt();
       if (target.hit[0] === market[0] && target.hit[2] === market[2]) {
@@ -950,12 +956,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const wild = target ? wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: target.blockId, pos: target.hit }) : null;
     if (wild) return wild;
     // Hof, davor 7F: Glimmerwesen (Mitbringsel, Streicheln, Anbieten) und Düngen
-    const day = today(), time = worldClock().timeOf(lastTick);
-    return handUse({
-      target, pet: sight.pet ?? null, animal: sight.animal, waterCell: sight.waterCell, held: heldOwn(), seed: seedInHand(), tick: lastTick,
-      inventory: inventory(), records: rec, actorId, today: day, weather: weatherOf(checkpoint.seed, day), minute: time.minute, ahead: aheadToday(), tip: !teacher.knows('tisch'),
-      stalls: animalOfItem(heldOwn()) ? freeStalls(rec, allTroughs()) : null,
-    });
+    return handUse(hand);
   }
   function atFestival() {
     if (!village || !villageFestival(lastTick, rec)) return false;
@@ -1937,6 +1938,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       }
       return sightRange;
     },
+    /** Glimmertal kommt wieder nach vorn: Ein offener Abspann bekommt den Fokus. */
+    focusCredits() { if (!disposed) credits.focus(); },
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar: () => openAvatar(),
     photo,

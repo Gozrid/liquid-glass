@@ -1,0 +1,196 @@
+{
+  "address": "http://127.0.0.1:8120",
+  "checkout": "~/Projekte/Privat/Fable5_2Test/plan/glimmertal/.lokal/worktrees/k20",
+  "scenes": {
+    "friedlich daemmermoor.rufe": {
+      "seconds": 29,
+      "beats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "friedlich daemmermoor.heimweg": {
+      "seconds": 51,
+      "beats": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "friedlich daemmermoor.gabe": {
+      "seconds": 14,
+      "beats": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  "stations": {
+    "friedlich moor": 150
+  },
+  "walked": [
+    {
+      "role": "host",
+      "goal": [
+        -17.5,
+        20,
+        19.5
+      ],
+      "pos": [
+        -17.49729252500956,
+        20,
+        20.676675617095583
+      ],
+      "points": 19,
+      "ms": 29175
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -17.5,
+        20,
+        19.5
+      ],
+      "pos": [
+        -16.47075888919579,
+        20,
+        20.659219932479676
+      ],
+      "points": 22,
+      "ms": 42356
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -19.5,
+        20,
+        24.5
+      ],
+      "pos": [
+        -19.488710893787427,
+        20,
+        24.407364117054108
+      ],
+      "points": 2,
+      "ms": 3407
+    },
+    {
+      "role": "host",
+      "goal": [
+        -30.5,
+        20,
+        24.5
+      ],
+      "pos": [
+        -30.487932574765306,
+        20,
+        24.393714098059334
+      ],
+      "points": 3,
+      "ms": 4189
+    },
+    {
+      "role": "host",
+      "goal": [
+        -24.5,
+        20,
+        30.5
+      ],
+      "pos": [
+        -25.51658782166281,
+        20,
+        29.236271608276752
+      ],
+      "points": 3,
+      "ms": 2671
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -24.5,
+        20,
+        30.5
+      ],
+      "pos": [
+        -23.48885196811697,
+        20,
+        28.40761762297773
+      ],
+      "points": 3,
+      "ms": 4134
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -24.5,
+        20,
+        30.5
+      ],
+      "pos": [
+        -23.48885196811697,
+        20,
+        28.40761762297773
+      ],
+      "points": 0,
+      "ms": 3
+    },
+    {
+      "role": "host",
+      "goal": [
+        -24.5,
+        20,
+        30.5
+      ],
+      "pos": [
+        -25.51658782166281,
+        20,
+        29.236271608276752
+      ],
+      "points": 0,
+      "ms": 3
+    },
+    {
+      "role": "host",
+      "goal": [
+        -24.5,
+        20,
+        30.5
+      ],
+      "pos": [
+        -24.68414403550169,
+        20,
+        29.45222841618459
+      ],
+      "points": 1,
+      "ms": 433
+    },
+    {
+      "role": "guest",
+      "goal": [
+        -24.5,
+        20,
+        30.5
+      ],
+      "pos": [
+        -23.497627841335433,
+        20,
+        29.26757283636349
+      ],
+      "points": 1,
+      "ms": 979
+    }
+  ],
+  "helpers": [
+    "friedlich: A bekommt 4 × item.cloth, 6 × block.plank, 1 × block.ore_glimmer, 2 × item.ingot.iron, 3 × item.flour, 2 × block.glass, 2 × item.wool, 3 × block.grass, 2 × block.thatch, 2 × item.crop.beet, 4 × block.fence, 1 × block.lantern; alle Dorfbewohner bekommen die Freundschaft, ab der ihre Nebengeschichte beginnt"
+  ]
+}

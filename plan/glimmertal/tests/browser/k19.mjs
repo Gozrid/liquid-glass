@@ -325,10 +325,26 @@ await part('finale', async () => {
   await H.skip(B);
   await size(B, 844, 390);
   const up = await board(B);
-  await H.skip(A);
+  // A schreibt gerade in den Notizen: Der Abspann öffnet sich dahinter und blättert, ohne den Fokus zu nehmen
+  const NOTES = '.win[data-app="notes"] .notes-area';
+  await sysOpen(A.page, 'notes');
+  await A.page.waitForSelector(NOTES);
+  await sleep(500);
+  await A.page.focus(NOTES);
+  await A.page.keyboard.type('Milch');
+  await A.page.evaluate((w) => document.querySelector(`${w} .glim-scene [data-act="skip"]`).click(), WIN);
   const other = await opened(A);
+  const notes = () => A.page.evaluate((s) => document.activeElement === document.querySelector(s), NOTES);
+  const behind = [await notes()];
   await H.over(B);
   await sleep(9000);
+  behind.push(await notes());
+  await A.page.keyboard.type(' und Brot');
+  const list = await A.page.inputValue(NOTES), paged = await credits(A);
+  t.check('Fokus · Der Abspann öffnet sich und blättert hinter den Notizen: Er bleibt dort, geschrieben wird weiter', behind.every(Boolean) && list.endsWith('Milch und Brot') && paged.offen && Number(paged.seite) > 0 && !paged.fokus, J({ behind, list, paged }));
+  await sysOpen(A.page, 'glimmer');
+  await sleep(300);
+  t.check('Fokus · Glimmertal wieder vorn: Der offene Abspann bekommt ihn', (await credits(A)).fokus, J(await credits(A)));
   const under = await credits(B), still = await board(B);
   await shot(B, 'b15-abspann-wartet');
   await size(B, 390, 844);

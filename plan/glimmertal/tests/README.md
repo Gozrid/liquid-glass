@@ -182,6 +182,7 @@ GLIMMER_SZENEN=1 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/te
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs            # alles, etwa fünf Minuten
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k02.mjs pause szene   # einzelne Teile
 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k17.mjs            # Bildrate, Vorausrechnen, Bewohner, Kamera, Gefallene, etwa fünf Minuten
+node plan/glimmertal/tests/browser/k20.mjs                                                     # Anzeigen und Touch-Flächen am Handy hochkant in sieben Größen, ein Profil ohne Partie, unter einer Minute
 ```
 
 Das Tor bildet eine verdeckte Seite nach: `visibilityState`, `visibilitychange` und angehaltene Bildschleife. Teile: `sichern`, `gestalten`, `pause`, `abschied`, `start`, `szene`, `ausfall`, `ausfallszene`. Die letzten beiden trennen die Leitung über `router.mjs`, während gebaut, gesichert oder eine Szene gezeigt wird.

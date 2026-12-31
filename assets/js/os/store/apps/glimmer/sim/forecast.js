@@ -13,7 +13,7 @@
 //   running() → boolean
 //   at(t) → [x,y,z]               Ort zwischen den letzten beiden Schritten, t 0 bis 1
 //   show(pos, dt) → [x,y,z]       Ort fürs Bild: Eine Berichtigung und der Wechsel zwischen Vorausrechnen und Puffer gleiten in Bruchteilen
-//                                 einer Sekunde aus. Weiter als GLIDE springt das Bild: Dann wurde sie versetzt
+//                                 einer Sekunde aus, um Blöcke herum. Weiter als GLIDE springt das Bild: Dann wurde sie versetzt
 //   place()                       die Figur wurde versetzt oder gehört einer Szene: show gleitet nicht vom alten Ort herüber
 //   reset()                       neuer Abgleich: alle Eingaben vergessen
 //   stats() → { running, off, snaps, waiting }   letzte Abweichung in Blöcken, Neuanfänge wegen zu großer Abweichung, unbestätigte Schritte
@@ -35,6 +35,7 @@ const EASE = 14;                // je Sekunde, mit der ein Rest im Bild ausgleit
 const GLIDE = 4, RUSH = 12;     // so viele Blöcke gleitet das Bild höchstens, so viele je Sekunde. Sichert die Gastgeberin bei langsamer
                                 // Leitung mitten im Lauf, ist der Gast bis zu drei Blöcke voraus
 const STEP = 1;                 // Höhe einer Stufe, die ein ausgleitendes Bild streifen darf
+const STUCK = 0.3;              // Sekunden, die ein ausgleitendes Bild höchstens um einen Block herum braucht. Danach springt es
 const EPS = 1e-6;
 
 export function createForecast({ world, physics, dt }) {
@@ -44,6 +45,7 @@ export function createForecast({ world, physics, dt }) {
   let ring = [];                // { seq, input, tempo, pos }   pos nach diesem Schritt
   let acked = -1, quiet = 0, held = 0, off = 0, snaps = 0;
   let shown = null, rest = [0, 0, 0], turn = false;   // zuletzt gezeigter Ort · Rest, der noch ausgleitet · Quelle hat gewechselt
+  let around = 0;               // Sekunden, die das Bild schon ohne Unterbrechung um einen Block herum gleitet
 
   const still = (pos) => moveBody(world, { pos, onGround: false }, [0, 0, 0], dt).onGround;
   function inBlock(pos, from = 0) {
@@ -115,12 +117,21 @@ export function createForecast({ world, physics, dt }) {
       const far = Math.hypot(...rest), k = far ? Math.max(Math.exp(-EASE * seconds), 1 - RUSH * seconds / far) : 0;
       rest = rest.map((v) => (Math.abs(v * k) < 1e-4 ? 0 : v * k));
       const low = shown ? Math.min(shown[1], pos[1]) : pos[1];
+      const was = shown, since = around;
+      around = 0;
       shown = pos.map((v, i) => v + rest[i]);
       if (rest.some((v) => v) && inBlock(shown) && !inBlock(pos)) {
         // Nicht durch Boden oder Wand gleiten. Über die Kante einer Stufe schon: Nur die Füße streifen sie, tiefer als beide Orte kommen sie nie
         shown[1] = Math.max(shown[1], low);
         rest[1] = shown[1] - pos[1];
-        if (inBlock(shown, STEP)) { rest = [0, 0, 0]; shown = [...pos]; }
+        if (inBlock(shown, STEP)) {
+          // Der gerade Weg führt durch einen Block, etwa durch den Sturz über einer Treppe: erst nur hinunter (oder hinauf), sonst nur zur Seite
+          around = since + seconds;
+          const fall = RUSH * seconds, y = was && was[1] + Math.max(-fall, Math.min(fall, pos[1] - was[1]));
+          const way = was && around <= STUCK && [[was[0], y, was[2]], [shown[0], was[1], shown[2]]].find((p) => !inBlock(p, STEP));
+          shown = way && Math.hypot(...way.map((v, i) => v - pos[i])) <= GLIDE ? way : [...pos];
+          rest = shown.map((v, i) => v - pos[i]);
+        }
       }
       return [...shown];
     },

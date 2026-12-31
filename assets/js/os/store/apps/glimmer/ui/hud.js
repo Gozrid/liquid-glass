@@ -752,6 +752,8 @@ export function freeformView({ hand, blueprints, inventory, aim = null, helpers 
 }
 
 // ---------- Tastenführung offener Flächen ----------
+/** Ist das Fenster von el das vordere? Sonst schreibt gerade jemand in einer anderen App, und der Fokus bleibt dort. */
+export const inFront = (el) => { const win = el.closest('.win'); return !win || win.classList.contains('is-focused'); };
 const panels = [];
 const editable = (t) => !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''));
 function panelKey(e) {
@@ -1187,9 +1189,13 @@ const FORM_ICONS = { turn: 'redo', mirror: 'mode', list: 'menu', copy: 'select',
 const FORM_LABELS = { turn: ['Drehen', 'Vorlage eine Vierteldrehung drehen'], mirror: ['Spiegeln', 'Vorlage spiegeln: aus, an X, an Z'],
   list: ['Vorlagen', 'Blaupausen im Tagebuch öffnen'], copy: ['Kopieren', 'Zwei neue Ecken zum Kopieren markieren'], drop: ['Ablegen', 'Gabe ablegen'] };
 
+// Handy: Platz einer Meldung unter Uhr und Kompass, links neben der Menüfläche
+const UP_TOP = `left: calc(12px + env(safe-area-inset-left, 0px)); right: auto; top: calc(var(--up-top, 47px) + env(safe-area-inset-top, 0px)); bottom: auto; box-sizing: border-box; width: max-content;
+    max-width: calc(100cqw - 78px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); flex-direction: row; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; text-align: left; font-size: 12.5px; line-height: 1.3;`;
+
 style('glimmer-hud-freeform', `
 .glim-hud-form { flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 8px; white-space: normal; max-width: 100%; box-sizing: border-box;
-  border-left: 3px solid #b7e3ff; pointer-events: auto; }
+  border-left: 3px solid #b7e3ff; }
 .glim-hud-form[hidden] { display: none; }
 .glim-hud-form-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .glim-hud-form-head b { font-size: 13px; color: #d9f0ff; }
@@ -1200,12 +1206,17 @@ style('glimmer-hud-freeform', `
 .glim-hud-form[data-mode=""]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
 .glim-hud-form[data-mode=""] .glim-hud-form-btns { grid-area: 1 / 2 / span 2; align-self: center; }
 .glim-hud-form-btns { display: flex; flex-wrap: wrap; gap: 4px; }
-.glim .glim-hud-form-btns button { display: grid; place-items: center; align-content: center; gap: 1px; min-width: 48px; min-height: 48px; padding: 3px 4px;
+/* Die Zeile lässt Berührungen zu den Flächen darunter durch, nur ihre Knöpfe nehmen sie an */
+.glim .glim-hud-form-btns button { pointer-events: auto; display: grid; place-items: center; align-content: center; gap: 1px; min-width: 48px; min-height: 48px; padding: 3px 4px;
   border: 2px solid #262c25; border-radius: 0; color: var(--cream, #fff3d8); background: #49564a; box-shadow: inset 2px 2px #74816d, inset -2px -2px #324035;
   font: 650 9.5px/1.05 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
 .glim .glim-hud-form-btns button[aria-pressed="true"] { box-shadow: var(--lit); }
 .glim-hud-form-btns svg { width: 18px; height: 18px; }
 .glim-hud-form-btns small { font-size: inherit; }
+/* Reichte der Schritt bis auf eine Touch-Fläche, kürzt fitStep: 1 ohne Kopfzeile, dazu weniger Zeilen Text (data-lines), 2 ohne Richtung, 3 ohne Schritt */
+.glim-hud-step-live.is-tight header, .glim-hud-step[data-lines="0"] .glim-hud-step-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.glim-hud-step[data-lines]:not([data-lines=""], [data-lines="0"]) .glim-hud-step-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
+.glim-hud-step[data-tight="2"] .glim-hud-step-way, .glim-hud-step[data-tight="3"] { display: none; }
 /* Handy hochkant mit einer Gabe: Über dem Fadenkreuz läge eine Meldung auf „Ablegen“. Sie steht neben „Tagebuch“, die Zeile der Gabe rückt
    um das tiefer, was dort nicht hinpasst (placeStatus) */
 @container (max-width: 599px) {
@@ -1222,10 +1233,9 @@ style('glimmer-hud-freeform', `
   .glim .glim-hud-form:not([data-mode=""]) .glim-hud-form-btns button { padding: 3px 0; font-size: 9px; }
   .glim-hud-form:not([data-mode=""]):has(> .glim-hud-form-note:not([hidden])) > .glim-hud-form-head + .glim-hud-form-text { display: none; }
   /* Unter der Zeile der Gabe reichte der Schritt bis auf „Geste“ und „Benutzen“. Sein Text macht Platz und steht weiter im Tagebuch.
-     Name, „bereit“ und Richtung bleiben. Reicht das nicht, kürzt fitStep: 1 ohne Kopfzeile, 2 ohne Richtung, 3 ohne Schritt.
+     Name, „bereit“ und Richtung bleiben. Reicht das nicht, kürzt fitStep.
      Text und Kopfzeile bleiben für Vorlesehilfen da, sonst läsen sie den Schritt nach jedem Ablegen noch einmal vor */
-  .glim-input:has(> .glim-touch) .glim-hud-form:not([hidden]) ~ .glim-hud-step :is(.glim-hud-step-text, .glim-hud-step-live.is-tight header) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .glim-hud-step[data-tight="2"] .glim-hud-step-way, .glim-hud-step[data-tight="3"] { display: none; }
+  .glim-input:has(> .glim-touch) .glim-hud-form:not([hidden]) ~ .glim-hud-step .glim-hud-step-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Der Hinweis am Fadenkreuz wächst nach oben, auf die Zeile der Gabe zu. Reicht der Platz nicht, macht fitHint welchen: 1 nur der Ring statt
      der Taste, 2 ohne den Text des Freien Formens, 3 ohne zweite Zeile und höchstens zwei Zeilen hoch. Vorgelesen wird immer alles */
   .glim-hud[data-hint-tight~="1"] .glim-hud-hint { flex-wrap: nowrap; padding: 3px 8px 3px 4px; font-size: 12px; line-height: 1.25; }
@@ -1234,6 +1244,55 @@ style('glimmer-hud-freeform', `
   .glim-hud[data-hint-tight~="2"] .glim-hud-form:not([data-mode=""]) > :is(.glim-hud-form-head + .glim-hud-form-text, .glim-hud-form-note) { display: none; }
   .glim-hud[data-hint-tight~="3"] .glim-hud-hint small { display: none; }
   .glim-hud[data-hint-tight~="3"] .glim-hud-hint b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  /* Mit einer Gabe in der Hand läge der Hinweis des ersten Spielens auf „Ablegen“. Er steht so lange an Stelle von Datum, Energie und Münzen */
+  .glim-input:has(> .glim-touch) .glim-hud:has(> .glim-hud-info > .glim-hud-form:not([hidden])) > .glim-hud-teach { ${UP_TOP} }
+  .glim-input:has(> .glim-touch) .glim-hud:has(> .glim-hud-info > .glim-hud-form:not([hidden])):has(> .glim-hud-teach:not([hidden])) :is(.glim-hud-date, .glim-hud-row + .glim-hud-row) { visibility: hidden; }
+  .glim-hud:has(> .glim-hud-info > .glim-hud-form:not([hidden])) > .glim-hud-teach button { width: auto; }
+  .glim-hud:has(> .glim-hud-info > .glim-hud-form:not([hidden])) > .glim-hud-teach p { font-size: 12.5px; line-height: 1.3; }
+}
+/* Niedriges Handyfenster (etwa 390 × 664 mit den Leisten des Browsers): „Faden“ und „Vorschlag“ beginnen schon über dem Fadenkreuz. „Tagebuch“ steht
+   neben dem Kompass, die Zeile der Gabe ist eine Reihe hoch, Meldung und Hinweis des ersten Spielens stehen an Stelle von Datum, Energie und Münzen
+   (die Meldung zuerst), und der Hinweis am Fadenkreuz steht über den Flächen (placeHint): ohne Gabe rechts, mit Gabe links */
+@container (min-width: 340px) and (max-width: 599px) and (max-height: 640px) {
+  .glim-input:has(> .glim-touch) .glim-hud-info { width: calc(100cqw - 82px); }
+  .glim-input:has(> .glim-touch) .glim-hud-info > .glim-hud-row:first-child { box-sizing: border-box; padding-right: 98px; }
+  .glim-input:has(> .glim-touch) .glim-hud-journal { position: absolute; right: 0; top: -6px; min-height: 44px; }
+  .glim-input:has(> .glim-touch) .glim-hud-date > span:last-child { display: none; }        /* das Wetter steht als Zeichen davor, sonst läge das Datum unter „Tagebuch“ */
+  .glim-input:has(> .glim-touch) .glim-hud > :is(.glim-hud-status, .glim-hud-teach):is(.glim-hud-status, .glim-hud-teach) { ${UP_TOP} }
+  .glim-hud > :is(.glim-hud-status, .glim-hud-teach) { --up-top: 50px; }
+  .glim-input:has(> .glim-touch) .glim-hud > .glim-hud-status.glim-hud-status { padding: 5px 10px; }
+  .glim-input:has(> .glim-touch) .glim-hud:is(:has(> .glim-hud-status.is-on), :has(> .glim-hud-teach:not([hidden]))) :is(.glim-hud-date, .glim-hud-row + .glim-hud-row),
+    .glim-input:has(> .glim-touch) .glim-hud:has(> .glim-hud-status.is-on) > .glim-hud-teach { visibility: hidden; }
+  .glim .glim-hud-teach.glim-hud-teach button { width: auto; }
+  .glim-hud-teach.glim-hud-teach p { font-size: 12.5px; line-height: 1.3; }
+  .glim-input:has(> .glim-touch) .glim-hud .glim-hud-form:not([hidden]) { margin-top: 0; }
+  .glim-hud-form:not([data-mode=""]):not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; }
+  .glim-hud-form:not([data-mode=""]) .glim-hud-form-btns { grid-area: 1 / 2 / span 2; flex-wrap: nowrap; gap: 1px; }
+  .glim .glim-hud-form:not([data-mode=""]) .glim-hud-form-btns button { min-width: 44px; }
+  .glim-hud-form:not([data-mode=""]) .glim-hud-form-head { display: block; }
+  .glim-hud-form:not([data-mode=""]) .glim-hud-form-head b { display: block; font-size: 12px; line-height: 1.15; }
+  .glim-hud-form:not([data-mode=""]) :is(.glim-hud-form-head .glim-hud-form-text, .glim-hud-form-note):not([hidden]) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 11px; line-height: 1.15; }
+  .glim-hud-form[data-mode="place"] .glim-hud-form-head + .glim-hud-form-text, .glim-hud-form:has(> .glim-hud-form-note:not([hidden])) .glim-hud-form-head .glim-hud-form-text.glim-hud-form-text { display: none; }
+  .glim-hud-hint { bottom: max(calc(50% + 18px), var(--over-right, 0px)); }
+  .glim-input:has(> .glim-touch) .glim-hud:has(> .glim-hud-info > .glim-hud-form:not([hidden])) > .glim-hud-hint { left: calc(12px + env(safe-area-inset-left, 0px)); bottom: var(--over-left, 50%); max-width: var(--left-room, 50cqw); }
+}
+/* Sehr kleines Handyfenster (320 × 568): Hier zählt, dass jede Fläche zu tippen ist. Die Zeile der Gabe steht an Stelle von Datum, Energie und Münzen
+   und nennt nur ihren Namen, der Hinweis des ersten Spielens steht darüber, mit einer Gabe ohne seinen Knopf */
+@container (max-width: 339px) and (max-height: 640px) {
+  .glim-input:has(> .glim-touch) .glim-hud-info:has(> .glim-hud-form:not([hidden])) { max-width: calc(100cqw - 70px); }
+  .glim-input:has(> .glim-touch) .glim-hud-info:has(> .glim-hud-form:not([hidden])) :is(.glim-hud-date, .glim-hud-row + .glim-hud-row),
+    .glim-input:has(> .glim-touch) .glim-hud-form :is(.glim-hud-form-text, .glim-hud-form-note),
+    .glim .glim-hud:has(> .glim-hud-info > .glim-hud-form:not([hidden])) > .glim-hud-teach button { display: none; }
+  .glim-input:has(> .glim-touch) .glim-hud > .glim-hud-teach.glim-hud-teach { ${UP_TOP} }
+  .glim-hud:has(> .glim-hud-teach:not([hidden])) :is(.glim-hud-date, .glim-hud-row + .glim-hud-row) { visibility: hidden; }
+  .glim .glim-hud-teach.glim-hud-teach button { width: auto; }
+  .glim-hud-teach.glim-hud-teach p { font-size: 12.5px; line-height: 1.3; }
+  .glim-input:has(> .glim-touch) .glim-hud .glim-hud-form:not([hidden]) { margin-top: 0; max-width: 100%; padding-block: 2px; }
+  .glim-hud-form:not([data-mode=""]) .glim-hud-form-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .glim .glim-hud-form:not([data-mode=""]) .glim-hud-form-btns button { min-width: 42px; }
+  .glim-hud-form:not([data-mode=""]) .glim-hud-form-btns { flex-wrap: nowrap; gap: 0; }
+  .glim-hud-info > .glim-hud-form:not([hidden]) ~ * { order: 2; }
+  .glim-hud-info:has(> .glim-hud-form:not([hidden])) > .glim-hud-journal { order: 1; }
 }
 `);
 
@@ -1396,18 +1455,43 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     put('--say-top', top);
     put('--say-room', Math.max(0, status.offsetHeight - journal.offsetHeight));
   }
-  /** Am Handy mit einer Gabe in der Hand: den Schritt so weit kürzen, dass er über den Touch-Flächen endet (Regeln bei .glim-hud-form). */
+  const faces = () => [...el.closest('.glim-input')?.querySelectorAll(':scope > .glim-touch .glim-touch-btn') ?? []];
+  const narrow = () => el.clientWidth < 600;
+  /** Niedriges Handyfenster: wo über den Touch-Flächen Platz für den Hinweis am Fadenkreuz ist, rechts und links (Regeln bei .glim-hud-form). */
+  function placeHint() {
+    if (gone || hint.hidden || !narrow()) return;
+    const all = faces();
+    if (!all.length) return;
+    const area = el.getBoundingClientRect();
+    const near = (...acts) => all.filter((b) => acts.includes(b.dataset.act)).map((b) => b.getBoundingClientRect()).filter((r) => r.width);
+    const over = (rects) => (rects.length ? Math.round(area.bottom - Math.min(...rects.map((r) => r.top)) + 5) : 0);
+    const right = near('thread', 'suggest');
+    el.style.setProperty('--over-right', `${over(right)}px`);
+    el.style.setProperty('--over-left', `${over(near('gesture', 'use'))}px`);
+    el.style.setProperty('--left-room', right.length ? `${Math.round(Math.min(...right.map((r) => r.left)) - area.left - 18)}px` : '50cqw');
+  }
+  /** Am Handy hochkant und am Tablet den Schritt so weit kürzen, dass er über den Touch-Flächen endet (Regeln bei .glim-hud-form). */
   function fitStep() {
     const box = step?.el;
     if (gone || !box) return;
     const tight = (n) => { box.dataset.tight = n || ''; step.live.classList.toggle('is-tight', n > 0); };
     if (box.dataset.tight) tight(0);
-    const faces = el.closest('.glim-input')?.querySelectorAll(':scope > .glim-touch .glim-touch-btn');
-    if (form.hidden || !faces?.length || el.clientWidth >= 600) return;
+    if (box.dataset.lines) box.dataset.lines = '';
+    const all = faces();
+    if (!all.length || !narrow() && el.clientHeight <= 480) return;      // quer am Handy steht er neben den Flächen
     const { left, right } = box.getBoundingClientRect();
     if (right <= left) return;                                // eine Einladung steht an seiner Stelle
-    const end = Math.min(...[...faces].map((b) => b.getBoundingClientRect()).filter((b) => b.width && b.left < right && b.right > left).map((b) => b.top));
-    for (let n = 1; n <= 3 && box.getBoundingClientRect().bottom > end - 4; n++) tight(n);
+    const end = Math.min(...[...all, ...(narrow() ? [hint] : [])].map((b) => b.getBoundingClientRect()).filter((b) => b.width && b.left < right && b.right > left).map((b) => b.top)) - 4;
+    const over = () => box.getBoundingClientRect().bottom - end;
+    if (over() <= 0) return;
+    tight(1);
+    const text = box.querySelector('.glim-hud-step-text');
+    if (over() > 0 && text?.offsetHeight > 4) {
+      const line = parseFloat(getComputedStyle(text).lineHeight), keep = Math.round(text.offsetHeight / line) - Math.ceil(over() / line);
+      box.style.setProperty('--lines', String(keep));
+      box.dataset.lines = keep > 0 ? String(keep) : '0';
+    }
+    for (let n = 2; n <= 3 && over() > 0; n++) tight(n);
   }
   /** Am Handy mit einer Gabe in der Hand: Hinweis und Zeile der Gabe teilen sich den Platz über dem Fadenkreuz (Regeln bei .glim-hud-form). */
   function fitHint() {
@@ -1418,7 +1502,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
     const meets = () => { const a = hint.getBoundingClientRect(), b = form.getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom + 2; };
     for (const n of ['1', '1 2', '1 2 3']) { if (!meets()) return; el.dataset.hintTight = n; }
   }
-  function layoutInfo() { placeStatus(); fitHint(); fitStep(); }
+  function layoutInfo() { placeStatus(); placeHint(); fitHint(); fitStep(); }
   const saySize = typeof ResizeObserver === 'function' ? new ResizeObserver(layoutInfo) : null;
   saySize?.observe(el);
   saySize?.observe(info);
@@ -1783,8 +1867,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
         hint.setAttribute('aria-label', control ? `${HINT_NAME[control]} (${hintKey(control)}): ${all}` : all);
       }
       drawTarget();
-      fitHint();
-      fitStep();
+      layoutInfo();
     },
     setGift(view) {
       if (gone) return;
@@ -1795,7 +1878,7 @@ export function mountHud(root, { blocks, onSlot = null, onWake = null, onJournal
       form.hidden = !v;
       form.dataset.mode = v?.mode || '';
       form.dataset.glimGift = v?.gift || '';
-      if (!v) { formBtns.replaceChildren(); fitHint(); fitStep(); return; }
+      if (!v) { formBtns.replaceChildren(); layoutInfo(); return; }
       Object.assign(form.dataset, { id: v.id || '', turn: String(v.turn ?? ''), mirror: v.mirror || '', corners: String(v.corners ?? ''),
         ready: String(v.mode === 'place' ? !!v.ready : true), problem: v.problem || '' });
       formTitle.textContent = v.title;
