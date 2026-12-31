@@ -17,7 +17,8 @@ await assertServer();
 const { decodeWorld, encodeWorld } = await import(mod('glimmer/save/codec.js'));
 const { blockTable } = await import(mod('glimmer/content/catalog.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
-const { CONTENT, regionPlacements, storyPlacement, upgradeContent } = await import(mod('glimmer/save/migrations.js'));
+const { liftOf } = await import(mod('glimmer/save/lift.js'));
+const { CONTENT, regionPlacements, storyPlacement } = await import(mod('glimmer/save/migrations.js'));
 const { applyDelta, hashState } = await import(mod('glimmer/state.js'));
 const { HIMMELSINSELN_ORIGIN } = await import(mod('glimmer/content/places/himmelsinseln.js'));
 
@@ -199,7 +200,7 @@ try {
     metrics.worlds[f.id] = { sourceRev: f.source.rev, expected: f.expected, first, second, exported: { hash: pack.hash } };
     if (f.keep) {
       const state = load(pack.text);
-      const pure = applyDelta(f.source, upgradeContent(f.source));
+      const pure = applyDelta(f.source, liftOf(f.source));
       const expect = {
         file: 'lindhain-drei-gaben-inhalt5.glimmertal.world',
         from: 'lindhain-drei-gaben-0.9.glimmertal.world',

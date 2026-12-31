@@ -99,7 +99,7 @@ export const PEOPLE = Object.freeze([
       'Die erste Biene war schon da, bevor ich mit dem Pflanzen fertig war. Hier, vom letzten Schleudern.', 'item.honey', 2]),
   person('gerda', 'Gerda', 'Wirtin zum Kupferkessel', ['kraeftig', 4, 'dutt', 2, 1, 'kleid', 9, 4],
     'Wer abends hereinkommt, darf erst mal sitzen{, @|}. Fragen stelle ich frühestens, wenn die Suppe da ist.',
-    'Mira sitzt meist am Fenster. Von dort sieht sie die Glocke und verpasst trotzdem regelmäßig das Läuten.',
+    'Mira könnte hier am Fenster sitzen, da sieht man die Glocke. Aber sie bleibt lieber bei ihren Steinen.',
     ['item.crop.leek', 'Den schneide ich zum Abendessen in dünne Ringe.'],
     ['item.crop.onion', 'Ohne Zwiebel keine Suppe. Und ohne euch wohl auch nicht mehr.'],
     ['Suppe für den langen Abend', 'item.crop.potato', 3, 'Abends kommen mehr Gäste als gedacht. Für den großen Topf brauche ich drei Kartoffeln.',

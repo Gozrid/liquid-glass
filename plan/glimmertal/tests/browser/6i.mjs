@@ -251,8 +251,7 @@ async function finale(pair, mode) {
   const plaza = await anchorCell(a, 'himmelsinseln', 'kronenplatz');
   const heart = await anchorCell(a, 'himmelsinseln', 'herz');
   await Promise.all([stride(a, center(plaza), { log: metrics.walked }), stride(b, [plaza[0] - 0.5, plaza[1], plaza[2] + 0.5], { log: metrics.walked })]);
-  const trunk = [heart[0], heart[1] - 1, heart[2]];
-  await aimCell(a, trunk, [trunk[0] + 0.5, trunk[1] + 0.95, trunk[2] + 0.5]);
+  await aimCell(a, heart, heart.map((v) => v + 0.5));
   await confirmed(a, () => a.page.keyboard.press('KeyT'));
   assert.ok(await dbg(a, (d) => d.thread()), 'Faden hält');
   for (const p of pair) await agreeHere(p);

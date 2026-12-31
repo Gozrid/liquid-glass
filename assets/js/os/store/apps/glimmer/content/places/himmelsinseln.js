@@ -13,11 +13,14 @@
 //   Sturmplatz    Mitte (62, −40), Oberfläche y 48. Der Sturmwächter steht am Ostrand. Sturmwand A auf dem Steg bei x 54.
 //   Krone         Astplattform um (62, −54) auf y 52, Stamm bis y 53, Kronendach aus schlafendem Laub y 56…63.
 //                 Treppe von Norden des Sturmplatzes (z −45…−48), davor Sturmwand B bei z −45.
+//   Stamm         unter der Krone von y 50 bis y 12 in den Boden, nach unten breiter, mit acht Wurzeln. Die vier geraden tragen je
+//                 Höhe außen eine Ader aus schlafendem Laub, die mit der Krone aufleuchtet.
 //
 // Exporte: default (der Ort) · HIMMELSINSELN_ORIGIN · BALLOON_REPAIR (Lücken und Risse relativ zu korb-tal) ·
 //   VALLEY_BALLOON_GONE (Ballonwiese ohne Ballon) ·
-//   STORM_WALL_A (relativ zu harfe-nord) · STORM_WALL_B (relativ zu waechter) · CROWN_LEAVES (relativ zu herz) · BASKET
-//   (Korbzellen relativ zum Korbanker, { min, max }).
+//   STORM_WALL_A (relativ zu harfe-nord) · STORM_WALL_B (relativ zu waechter) · CROWN_LEAVES (relativ zu herz: alles, was mit dem
+//   Schritt vereint aufleuchtet, Kronendach und Adern) · TRUNK_VEINS (nur die Adern) · TRUNK (jede Zelle des Stamms samt Wurzeln und
+//   Adern, für save/content-6/p2.js) · BASKET (Korbzellen relativ zum Korbanker, { min, max }).
 
 import { comparePos, worldToPlace } from '../../place-format.js';
 
@@ -211,6 +214,37 @@ box([CROWN[0], 38, CROWN[1]], [CROWN[0], HEART[1] - 1, CROWN[1]], 'log');
 for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put(CROWN[0] + dx, 51, CROWN[1] + dz, 'log');
 // Äste tragen das Dach an vier Ecken
 for (const [dx, dz] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) box([CROWN[0] + dx, 53, CROWN[1] + dz], [CROWN[0] + dx, 56, CROWN[1] + dz], 'log');
+// Stamm bis in den Boden, darunter breiter, mit acht Wurzeln. Nur ganzzahlige Richtungen: jedes Gerät erhält dieselben Zellen.
+// Er füllt nur, was frei oder Wolke ist. Plattform, Treppe und Sturmplatz bleiben, wie sie sind.
+const STEM = [];
+const VEINS = [];
+const stemCells = new Set();
+/** → true, wenn die Zelle zum Stamm gehört (auch vom vorigen Aufruf). */
+function stem(x, y, z, material) {
+  const key = keyOf(x, y, z);
+  if (stemCells.has(key)) { if (material !== 'log') put(x, y, z, material); return true; }
+  if (has(x, y, z) && grid.get(key) !== 'block.cloud') return false;
+  put(x, y, z, material);
+  stemCells.add(key);
+  STEM.push([x, y, z]);
+  return true;
+}
+for (let y = 12; y <= 50; y++) {
+  const r = y >= 36 ? 2.3 : 2.3 + (36 - y) * 0.06;
+  const reach = Math.min(6, r + Math.max(0, 36 - y) * 0.2);
+  for (let dz = -6; dz <= 6; dz++) for (let dx = -6; dx <= 6; dx++) if (dx * dx + dz * dz <= r * r) stem(CROWN[0] + dx, y, CROWN[1] + dz, 'log');
+  for (const [ax, az] of [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]) {
+    const straight = ax === 0 || az === 0;
+    let tip = null;
+    for (let n = 1; n * n * (straight ? 1 : 2) <= reach * reach; n++) {
+      tip = [CROWN[0] + ax * n, y, CROWN[1] + az * n];
+      stem(...tip, 'log');
+    }
+    if (straight && tip && stem(...tip, 'crown_dim')) VEINS.push(tip);
+  }
+}
+// Das Herz: Ziel des Glimmerfadens und Marke der letzten Schritte. Der Anker liegt in dieser Zelle.
+put(...HEART, 'crown_heart');
 const CANOPY = { c: [CROWN[0] + 0.5, 59.5, CROWN[1] + 0.5], r: [6.2, 4, 6.2] };
 const inCanopy = (x, y, z) => ((x + 0.5 - CANOPY.c[0]) / CANOPY.r[0]) ** 2 + ((y + 0.5 - CANOPY.c[1]) / CANOPY.r[1]) ** 2
   + ((z + 0.5 - CANOPY.c[2]) / CANOPY.r[2]) ** 2 <= 1;
@@ -220,8 +254,13 @@ for (let y = 56; y <= 63; y++) for (let z = CROWN[1] - 7; z <= CROWN[1] + 7; z++
   const edge = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].some(([a, b, c]) => !inCanopy(x + a, y + b, z + c));
   if (edge) LEAVES.push([x, y, z]);
 }
+// Über dem Herz war das Dach eine Zelle weit offen. Zu, sonst gilt der Platz auf dem Herz als freier Standplatz und hält dort jemanden fest.
+LEAVES.push([HEART[0], HEART[1] + 2, HEART[2]]);
 for (const [x, y, z] of LEAVES) put(x, y, z, 'crown_dim');
-export const CROWN_LEAVES = Object.freeze(LEAVES.map((pos) => Object.freeze(worldToPlace(HEART, pos))));
+const fromHeart = (list) => Object.freeze(list.map((pos) => Object.freeze(worldToPlace(HEART, pos))));
+export const TRUNK = fromHeart(STEM);
+export const TRUNK_VEINS = fromHeart(VEINS);
+export const CROWN_LEAVES = fromHeart([...LEAVES, ...VEINS]);
 
 // ---------- Anker (Fußzellen) ----------
 const anchors = [

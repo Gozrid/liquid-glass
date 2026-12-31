@@ -456,7 +456,7 @@ test('7M · play.js: Sammlungen, Regeln, Systeme (mit Wesen), Tagebuch mit Karte
   const mirrored = PLAY.match(/const MIRRORED = \[([\s\S]*?)\];/)[1];
   assert.match(mirrored, /'mapSeen', 'mapMark'/);
   assert.match(PLAY, /\.\.\.mapRules/);
-  assert.match(PLAY, /systems: host \? \[daySystem, createGuardianSystem\(\{ chapters: STORY_CHAPTERS, anchor \}\), createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, createFindSystem\(\{ places \}\), tradeSystem, createMapSystem\(\{ places \}\), friendshipSystem\]/);
+  assert.match(PLAY, /systems: host \? \[daySystem, createGuardianSystem\(\{ chapters: STORY_CHAPTERS, anchor \}\), createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, createFindSystem\(\{ places \}\), tradeSystem, createMapSystem\(\{ places \}\), friendshipSystem, createBuildSystem\(\{ anchor \}\)\]/);
   assert.match(PLAY, /const valley = createValleyMap\(\{ world, blocks, places \}\);/);
   assert.match(PLAY, /map: valley,/);
   assert.match(PLAY, /valley\.changed\(delta\.blocks\)/);
