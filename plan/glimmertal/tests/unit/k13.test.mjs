@@ -78,7 +78,7 @@ test('B24: Jede Gabe nennt ihren Namen und beide Tasten, am Tablet beide Fläche
 
 // ---------- B25 ----------
 const ID = { actorId: 'a', otherId: 'b' };
-const empty = () => ({ gesture: {}, ghost: {}, meal: {}, rest: {} });
+const empty = () => ({ gesture: {}, ghost: {}, meal: {}, rest: {}, travelAsk: {} });
 function table() {
   const inv = I.createInvites(ID), records = empty();
   const ctx = { visible: true, name: 'Tom', records, tick: 0, hour: 12, day: 3, me: [0, 0, 0], other: [2, 0, 0], festival: null, atMarket: false, hasFood: true };
@@ -100,13 +100,15 @@ test('B25: Jeder Anlass gibt der anderen ihre Zeile, der eigenen Figur nie', () 
     ['meal', 'b', { tick: 0, day: 3, table: '1,2,3' }, 'Tom isst gerade. Iss mit!', null],
     ['rest', 'b', { bed: [0, 0, 0], tick: 0 }, 'Tom möchte bis morgen ausruhen.', null],
     ['villageFestival', 'lichterfest', { day: 3 }, 'Tom feiert schon mit. Komm auf den Marktplatz.', null],
+    ['travelAsk', 'main', { by: 'b', to: 'tal', tick: 0 }, 'Tom möchte losfahren. {Bedienung} fährt mit.', 'use'],
   ];
+  const named = { villageFestival: 'festival', travelAsk: 'travel' };
   assert.equal(cases.length, Object.keys(I.INVITES).length);
   for (const [collection, id, value, text, act] of cases) {
-    const over = { festival: 'lichterfest' };
+    const over = { festival: 'lichterfest', atBasket: true };
     const t = table();
     t.did(collection, id, value);
-    assert.deepEqual(t.frame(0.1, over), { id: collection === 'villageFestival' ? 'festival' : collection, text, act, fresh: true }, collection);
+    assert.deepEqual(t.frame(0.1, over), { id: named[collection] ?? collection, text, act, fresh: true }, collection);
     assert.equal(t.frame(0.1, over).fresh, false, 'Klang nur einmal');
     const own = table();
     own.did(collection, id === 'b' ? 'a' : id, value.by ? { ...value, by: 'a' } : value, 'a');

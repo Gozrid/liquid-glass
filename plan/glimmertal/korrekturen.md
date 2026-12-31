@@ -1285,32 +1285,32 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     1. **Aufsteigen mit „Springen“ (empfohlen).** Es wirkt in jedem Gewässer, auch in selbst gegrabenen Becken und in Wildnisseen, und fühlt sich natürlich an.
     2. Nur Treppen bis zum Grund in See und Moor. Weniger Umfang, aber jedes selbst gebaute tiefe Becken bleibt eine Falle.
 
-- [ ] <a id="w5"></a>**W5 · Waffen machen einen Unterschied, und Wesen lassen etwas zurück**
+- [x] <a id="w5"></a>**W5 · Waffen machen einen Unterschied, und Wesen lassen etwas zurück** · 31.12.2026 · 876277cc
   - **Behebt:** [WELT-05](berichte/review/2026-12-22/welt/BERICHT.md#welt-05--kämpfe-gegen-wesen-sind-mit-bloßen-händen-so-leicht-wie-mit-jeder-waffe) (mittel)
   - **Lösung:** Die Nacht bleibt so gefährlich wie heute, bloße Hände genügen aber nicht mehr ohne Weiteres.
-    - [ ] **Leben:** Schatten 4, Dornigel 5, Nebelkröte 4, Steinkäfer 7, Nebelfalter 3, Böenspatz 3. Moosling bleibt.
-    - [ ] **Schaden je Schlag:** Hand 1, Wanderstab 2, Kupferschwert 3, Schleuder 2, Glimmerlaterne 4 gegen Schatten, gegen andere Wesen wie heute 0. Takt, Reichweite, Kraft und Rückstoß bleiben. Der Stab hält auf Abstand, das Schwert ist schnell, die Schleuder reicht weit, die Laterne trifft alle zugleich.
-    - [ ] **Pause nach einem Treffer:** neuer Wert `REST_HIT` = 30 Ticks (1,5 s) statt 160. Eine längere Pause nach einer Berührung bleibt: `rest = max(rest, tick + REST_HIT)`.
-    - [ ] **Freundliche Wesen** (Moosling und nach dem Wächter beruhigte) sind kein Ziel mehr. `creatureAt` übergeht sie, `combat.hit` lehnt mit `not_needed` ab: „Es tut dir nichts.“
-    - [ ] **Beute** für die, die den letzten Schlag setzt: Dornigel 2 Thymian (`item.crop.thyme`), Nebelkröte 1 Minze (`item.crop.mint`), Steinkäfer 1 Kupfererz (`block.ore_copper`), Nebelfalter 1 Glimmerfunke, Böenspatz 1 Päckchen Sonnenblumenkerne (`item.seed.sunflower`). Schatten geben weiter einen Funken.
-    - [ ] **Wofür Funken gut sind:** Die Glimmerlaterne braucht künftig 1 Laterne, 1 Kupferbarren und 3 Glimmerfunken (`content/recipes.js:266`). Neues Handrezept „Funkendünger“: 2 Funken und 2 Erde ergeben 4 Dünger. Bei „Friedlich“ kommen Funken aus dem wandernden Fund (W8).
+    - [x] **Leben:** Schatten 4, Dornigel 5, Nebelkröte 4, Steinkäfer 7, Nebelfalter 3, Böenspatz 3. Moosling bleibt.
+    - [x] **Schaden je Schlag:** Hand 1, Wanderstab 2, Kupferschwert 3, Schleuder 2, Glimmerlaterne 4 gegen Schatten, gegen andere Wesen wie heute 0. Takt, Reichweite, Kraft und Rückstoß bleiben. Der Stab hält auf Abstand, das Schwert ist schnell, die Schleuder reicht weit, die Laterne trifft alle zugleich.
+    - [x] **Pause nach einem Treffer:** neuer Wert `REST_HIT` = 30 Ticks (1,5 s) statt 160. Eine längere Pause nach einer Berührung bleibt: `rest = max(rest, tick + REST_HIT)`.
+    - [x] **Freundliche Wesen** (Moosling und nach dem Wächter beruhigte) sind kein Ziel mehr. `creatureAt` übergeht sie, `combat.hit` lehnt mit `not_needed` ab: „Es tut dir nichts.“
+    - [x] **Beute** für die, die den letzten Schlag setzt: Dornigel 2 Thymian (`item.crop.thyme`), Nebelkröte 1 Minze (`item.crop.mint`), Steinkäfer 1 Kupfererz (`block.ore_copper`), Nebelfalter 1 Glimmerfunke, Böenspatz 1 Päckchen Sonnenblumenkerne (`item.seed.sunflower`). Schatten geben weiter einen Funken.
+    - [x] **Wofür Funken gut sind:** Die Glimmerlaterne braucht künftig 1 Laterne, 1 Kupferbarren und 3 Glimmerfunken (`content/recipes.js:266`). Neues Handrezept „Funkendünger“: 2 Funken und 2 Erde ergeben 4 Dünger. Bei „Friedlich“ kommen Funken aus dem wandernden Fund (W8).
   - **Dateien:** `content/creatures.js` (`COMBAT`, `CREATURES`, `WEAPONS`), `sim/creatures.js` (`hit`, `creatureAt`), `content/recipes.js:263-268`, `ui/hud.js:197`
   - **Fertig, wenn:** Das Kampfskript für eine Nacht (204 s, zwei Figuren, `kampfwerte.txt`) zeigt: ohne Gegenwehr weiter 11 bis 12 Berührungen und beide fallen. Mit 0,7 s Reaktion und 65 % Treffern: Hand 12 Berührungen, Schwert und Stab 3 bis 5, Laterne 1, Schleuder 0. Geübte bleiben mit jeder Waffe unberührt. Diese Werte sind mit dem Entwurf gerechnet. `7k.test.mjs` prüft Leben, Treffer und Beute mit den neuen Zahlen.
   - **Umfang:** klein · **Braucht:** nichts. Die Reihenfolge in `creatureStep` legt G16 fest, G16 gibt denselben Funken ohne Schlag. H1 prüft die Preise.
   - **Verträglichkeit:** Wesen im Spielstand behalten ihr altes Leben, bis sie vergehen. Regeln ändern sich auf beiden Geräten: Protokoll 9 → 10, gemeinsam. Keine Migration.
 
-- [ ] <a id="w6"></a>**W6 · Wände und der Hof schützen vor Schatten**
+- [x] <a id="w6"></a>**W6 · Wände und der Hof schützen vor Schatten** · 31.12.2026 · 61051b2f
   - **Behebt:** [WELT-06](berichte/review/2026-12-22/welt/BERICHT.md#welt-06--schatten-schweben-in-die-wand-beleuchteter-häuser-und-verletzen-durch-sie-hindurch) (mittel)
   - **Lösung:** Drei Ergänzungen in `creatureStep`:
-    - [ ] **Sicht.** Eine Berührung zählt nur, wenn zwischen Wesen und Figur kein fester Block liegt (Schritte von 0,25). Das gilt für alle Wesen.
-    - [ ] **Weg.** Schwebende Wege (`drift`) enden vor dem ersten festen Block. Vorher versucht das Wesen, einen oder zwei Blöcke höher zu fliegen, damit es über Hügel kommt. Kommt es weniger als 0,5 Blöcke voran, zählt `wary` hoch. Nach drei Versuchen gibt es auf.
-    - [ ] **Hof.** Wesen beachten Figuren innerhalb der Hofgrenze (`config.creatures.safe`) nicht mehr. Der Stollen unter dem Hof liegt nicht darin und bleibt gefährlich.
+    - [x] **Sicht.** Eine Berührung zählt nur, wenn zwischen Wesen und Figur kein fester Block liegt (Schritte von 0,25). Das gilt für alle Wesen.
+    - [x] **Weg.** Schwebende Wege (`drift`) enden vor dem ersten festen Block. Vorher versucht das Wesen, einen oder zwei Blöcke höher zu fliegen, damit es über Hügel kommt. Kommt es weniger als 0,5 Blöcke voran, zählt `wary` hoch. Nach drei Versuchen gibt es auf.
+    - [x] **Hof.** Wesen beachten Figuren innerhalb der Hofgrenze (`config.creatures.safe`) nicht mehr. Der Stollen unter dem Hof liegt nicht darin und bleibt gefährlich.
   - **Dateien:** `sim/creatures.js:204-260` (`senses`), `:320-375`, `technik.md` 16.8
   - **Fertig, wenn:** Das Kampfskript, Teil „wand“, zeigt mit und ohne Laterne keine Berührung, Teil „hof“ auch am Rand keine. Die ersten beiden Punkte sind im Entwurf gerechnet: kleinster Abstand durch die Wand 2,8 statt 0,9 Blöcke, die Nacht auf der Wiese bleibt gleich gefährlich. Der dritte Punkt ist nur am Code geprüft. `7k` bleibt grün.
   - **Umfang:** klein · **Braucht:** nichts. Die Reihenfolge in `creatureStep` legt G16 fest.
   - **Verträglichkeit:** Nur die Gastgeberin entscheidet über Wesen. Spielstände bleiben gültig, keine Migration.
 
-- [ ] <a id="w7"></a>**W7 · Wer allein am Ballon steht, kann zur anderen fahren**
+- [x] <a id="w7"></a>**W7 · Wer allein am Ballon steht, kann zur anderen fahren** · 31.12.2026 · e6a3ef65
   - **Behebt:** [WELT-07](berichte/review/2026-12-22/welt/BERICHT.md#welt-07--fällt-eine-auf-den-himmelsinseln-sind-beide-getrennt-und-der-ballon-fährt-nicht) (mittel)
   - **Lösung:** In `travel` (`sim/story.js:755`): Steht die andere mehr als `TRAVEL_NEAR` entfernt **und** näher am Zielkorb als am Startkorb, reist nur die Handelnde. `travelCells` sucht dann eine freie Zelle, `move` enthält nur sie. Stehen beide am selben Ende, fahren sie weiter nur gemeinsam. Ist die andere unterwegs im Tal, bleibt die Ablehnung `partner_away` mit dem Satz aus B1 („{P} steht noch nicht am Korb. Kommt beide zum Ballon.“)
     - **Gemeinsame Fahrt nur mit beiden.** Stehen beide am selben Korb, reist nicht mehr sofort, wer zuerst drückt. `travel` schreibt `travelAsk.main = { by, to, tick }`, die andere liest „{Name} möchte losfahren. {Taste} fährt mit.“ (Meldung aus B25). Drückt sie binnen 30 Sekunden, geht es los. Danach verfällt die Frage. Der Schritt `aufstieg` hat seine eigene Zustimmung und bleibt.
@@ -1321,7 +1321,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** klein · **Braucht:** B1 (Grund `partner_away`), B25 (Meldung)
   - **Verträglichkeit:** Neue Sammlung `travelAsk`, keine Migration. Die Regel läuft bei der Gastgeberin, Protokoll gemeinsam 9 → 10.
 
-- [ ] <a id="w9"></a>**W9 · „Zum Hof zurück“ hilft aus jedem Loch**
+- [x] <a id="w9"></a>**W9 · „Zum Hof zurück“ hilft aus jedem Loch** · 31.12.2026 · 1148ca0b
   - **Behebt:** [WELT-10](berichte/review/2026-12-22/welt/BERICHT.md#welt-10--in-drei-von-zehn-welten-gibt-es-in-der-wildnis-löcher-ohne-rückweg) (niedrig)
   - **Lösung:** Neuer Eintrag im Spielmenü „Zum Hof zurück“ mit dem Zusatz „Wenn du feststeckst: Du stehst sofort wieder am Hof.“ Er sendet die neue Aktion `travel.home {}` (`sim/creatures.js`, neben `combat.wake`): Fußplatz aus `homeOf`, `move` nur der eigenen Figur, keine Kosten.
     - Abgelehnt wird: gefallen (`locked`), Berührung vor weniger als 5 s oder ein Wächterkampf in Gang (`not_ready`, „Nicht mitten im Kampf.“), kein Platz (`no_room`).
@@ -1435,7 +1435,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** nichts, die Glocke A6
   - **Verträglichkeit:** Neue Sammlung `villageBuild`, Protokoll wie G2. Bestehende Welten bekommen die Bauten am ersten Morgen.
 
-- [ ] <a id="g16"></a>**G16 · Schatten lassen sich mit dem Faden heimleuchten**
+- [x] <a id="g16"></a>**G16 · Schatten lassen sich mit dem Faden heimleuchten** · 31.12.2026 · 1fca3976
   - **Behebt:** [GESCH-19](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-19--die-inschrift-über-die-schatten-widerspricht-dem-spiel) (mittel)
   - **Lösung:** Die Inschrift bekommt recht. Leuchtet ein aktiver Faden bei zwei aufeinanderfolgenden Überlegungen des Systems (je 2 s) auf einen Schatten, löst er sich auf und lässt denselben Glimmerfunken zurück wie im Kampf. In `creatureStep` vor der Bewegung: `shy` und Körpermitte höchstens `THREAD_GLOW` vom Zielpunkt eines aktiven Fadens → er bleibt stehen, `lit` zählt hoch, bei 2 vergeht er. Den Funken bekommt, wer den Faden hält. Schlagen geht weiter wie bisher.
     - **Reihenfolge in `creatureStep`,** gemeinsam für G16, W5, W6 und W10: (1) Vergehen wie bisher. (2) Faden: Ein Schatten im Licht bleibt stehen, bewegt sich nicht und berührt nicht. (3) Ziele: Figuren auf dem Hof (W6) und im ruhigen Kreis (W10) zählen nicht. (4) Berührung nur mit freier Sicht (W6), danach die Pause nach einem Treffer (W5). (5) Weg mit Wandprüfung (W6). (6) Entstehen, nie im ruhigen Kreis (W10). Freundliche Wesen (W5) sind nur für Schläge kein Ziel.

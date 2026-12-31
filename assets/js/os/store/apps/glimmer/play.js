@@ -14,6 +14,7 @@
 //   notify(text)                            kurze Meldung im HUD
 //   calm()                                  Bewegung beenden, Zeiger freigeben, bevor eine Fläche der Sitzung aufgeht
 //   openAvatar()                            Figuren-Editor über der Partie (Spielmenü der Sitzung)
+//   goHome()                                „Zum Hof zurück“ aus dem Spielmenü (Korrektur W9): sendet travel.home
 //   photo() → Promise                       Foto des nächsten Bilds ohne HUD und Menü (Spielmenü der Sitzung, Taste P)
 //   audio({ sound?, music?, voice? }) → { sound, music, voice }   Lautstärke lesen oder stellen (0 bis 1), je Gerät gemerkt
 //   view(n?) → 4 | 5 | 6                    Sichtweite in Teilstücken lesen oder stellen, je Gerät gemerkt
@@ -60,7 +61,7 @@ import { festDecor } from './content/people/festschmuck.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
 import { createVillage, festivalAhead, festivalToday, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
-import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelUse } from './sim/story.js';
+import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelEnd, travelJoin, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
@@ -100,7 +101,7 @@ import { reviveRules } from './sim/thread.js';
 import { guardianProps, guardianAt, strikeOf } from './sim/encounters.js';
 import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
 // 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
-import { farmExtraRules, petProps, wildPetProps, petAt, dayNotes, berryNote, eveningNote } from './sim/farm.js';
+import { farmExtraRules, petProps, wildPetProps, petAt, dayNotes, berryNote, eveningNote, SHADOW_NOTE } from './sim/farm.js';
 import { sowSeasons, finaleDone } from './content/farm.js';
 // 7N · Namen, Kleidung, Tageslänge
 import { clockFor, dayLengthOf } from './sim/clock.js';
@@ -151,6 +152,7 @@ const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', '
   'find',                             // W8: der wandernde Fund (Karte, Morgenkarte, Beute)
   'mapSeen', 'mapMark',               // 7M: besuchte Flächen und Markierungen der Karte
   'scene', 'sceneSeen',               // laufende Szene, gesehene Szenen
+  'travelAsk',                        // W7: Frage nach der gemeinsamen Ballonfahrt
   'farmday',                          // H18: Ist der Hof heute schon abgerechnet? Erst dann nennt die Morgenkarte hungrige Tiere
   ...COMBAT_RECORDS, 'pet'];          // 7F: Glimmerwesen der Figuren
 const WATER_BUDGET = 256;       // Wasserzellen je Bild (sim/water.js step)
@@ -166,6 +168,7 @@ const FIGURE_KEY = 'glimmer.figur.';    // + worldId: Dieses Gerät hat die Frag
 const HALVES_KEY = 'glimmer.anhaenger';  // je Gerät: der Hinweis auf die leuchtenden Steinhälften kam schon
 const EVENING_KEY = 'glimmer.abend.';   // + worldId: „Tag:Meldung“ der letzten Meldung am Abend, damit sie nach dem Neuladen nicht noch einmal kommt (H19)
 const BERRY_KEY = 'glimmer.beeren.';    // + worldId: Dieses Gerät weiß, dass reife Glimmerpflanzen Besuch anlocken (H16)
+const SHADOW_KEY = 'glimmer.schatten.';  // + worldId, je Gerät (G16): 'gesehen' (die Morgenkarte erzählt vom Faden) · 'gesagt' · 'heim' (ein Schatten fand heim)
 const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf die erste Auskunft über Szenen wartet
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
@@ -354,6 +357,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     }
     const help = teacher.state();
     invites.absorb(delta, { records: rec, tick: lastTick, explained: !help.off && !help.seen.includes('ghost') });
+    if (touched.has('creature')) shadowNews(delta);
     if (touched.has('rest') && rec.rest[actorId]) dropGift();             // B24: am nächsten Morgen ist die Hand frei
     if (touched.has('inventory') || touched.has('can')) paintSlots();
     if (delta.blocks?.length || touched.has('thread')) litKey = '';
@@ -691,6 +695,17 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     sounds.play(name, by && cur[by] ? { pos: [...cur[by].pos] } : {});
   }
   const berryKey = BERRY_KEY + checkpoint.worldId;
+  const shadowKey = SHADOW_KEY + checkpoint.worldId;
+  let shadowTold = prefs.get(shadowKey, null);
+  const tellShadow = (value) => { shadowTold = value; prefs.set(shadowKey, value); };
+  /** Schatten dieser Welt auf diesem Gerät (G16): die erste Nacht mit ihnen merken, das erste Heimleuchten melden. */
+  function shadowNews(delta) {
+    if (shadowTold === 'heim') return;
+    if (delta.cause === 'sys.creatures' && delta.records.some((r) => r.collection === 'inventory')) {
+      tellShadow('heim');
+      hud.setStatus('Der Schatten hat sein Licht wiedergefunden.');
+    } else if (!shadowTold && Object.values(rec.creature).some((c) => c.kind === 'schatten' && !c.cave)) tellShadow('gesehen');
+  }
   /** Morgen: die Abrechnung der Nacht im HUD, sobald der Verkauf gebucht ist (technik.md 11.8 showSummary). */
   function morning() {
     const l = rec.ledger.main;
@@ -701,13 +716,13 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const note = woke === null ? null : woke <= MORNING.empty ? 'exhausted' : woke <= MORNING.awake ? 'awake' : woke <= MORNING.late ? 'late' : null;
     morningEnergy = null;
     const berries = !prefs.get(berryKey, null), berry = berries && berryNote(rec, actorId);
-    const notes = dayNotes(l.day, rec, { actorId, berries, village: !!village });
+    const notes = dayNotes(l.day, rec, { actorId, berries, village: !!village, shadows: shadowTold === 'gesehen' && !!rec.ability.thread });
     showMorning({
       day: l.day, date, weather: date.weather, earned: l.earned || 0,
       sold: Object.keys(l.sold || {}).sort().map((itemId) => ({ itemId, n: l.sold[itemId] })),
       energy: energy ? { value: energy.value, max: energy.max } : null,
       ...(note ? { note } : {}),
-      notes, berries: !!berry && notes.includes(berry),
+      notes, berries: !!berry && notes.includes(berry), shadows: notes.includes(SHADOW_NOTE),
     });
   }
   /**
@@ -722,6 +737,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     calm();
     hud.showSummary(card);
     if (card.berries) prefs.set(berryKey, true);
+    if (card.shadows && shadowTold === 'gesehen') tellShadow('gesagt');
     if (card.earned > 0 && !again) sounds.play('coins');
   }
   /** Vor einer Pause oder Szene: Eine offene Karte kommt danach wieder. */
@@ -890,6 +906,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       const lore = wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: 'block.inscription', pos: own.payload.pos })?.lore;
       if (lore) hud.setStatus(`${lore.title}: „${lore.text}“`);
     }
+    // W7: zu Hause, und die andere ist noch oben
+    if (result.accepted && ['combat.wake', 'travel.home'].includes(own?.kind) && travelEnd(STORY_CHAPTERS, cur[otherId]?.pos, { records: rec, anchor }) === 'himmelsinseln') {
+      hud.setStatus(`${nameOf(rec.look[otherId]) || 'Die andere'} ist noch auf den Himmelsinseln. Der Ballon hinter dem Hof bringt dich hin.`);
+    }
     if (own?.kind.startsWith('blueprint.')) {
       freeform = freeformNext(freeform, { type: 'result', kind: own.kind, payload: own.payload, accepted: !!result.accepted });
       freeMarks.key = '';
@@ -973,7 +993,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       }
     }
     // Ballonkorb: Fahrt zu den Himmelsinseln oder zurück, im Schritt aufstieg die gemeinsame Zustimmung (technik.md 15.1)
-    const ride = target ? travelUse(STORY_CHAPTERS, target.hit, { records: rec, anchor }) : null;
+    const ride = target ? travelUse(STORY_CHAPTERS, target.hit, { records: rec, anchor, actorId, actors: cur, tick: lastTick, partner: nameOf(rec.look[otherId]) || undefined }) : null;
     if (ride) return ride;
     // Wildnis: Schatzkiste öffnen, Inschrift lesen (sim/wild.js, technik.md 16.1)
     const wild = target ? wildUse({ state: { seed: checkpoint.seed, generator: checkpoint.generator, records: rec }, blockId: target.blockId, pos: target.hit }) : null;
@@ -981,6 +1001,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     // Hof, davor 7F: Glimmerwesen (Mitbringsel, Streicheln, Anbieten) und Düngen
     return handUse(hand);
   }
+  const joinRide = () => travelJoin(STORY_CHAPTERS, { records: rec, tick: lastTick, actorId, pos: cur[actorId].pos, anchor, eye: BODY.eye, reach: config.reach });
   function atFestival() {
     if (!village || !villageFestival(lastTick, rec)) return false;
     const market = village.marketAt();
@@ -990,6 +1011,9 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /** Auslöser „Benutzen“: wirkt nach dem Ziel. Ohne Ziel bleibt er still. */
   function useAct() {
+    // W7: Solange die andere zur Fahrt ruft, stimmt „Benutzen“ am Korb zu, wohin man auch schaut
+    const join = invites.now() === 'travel' && invites.ready() && !viewOpen() ? joinRide() : null;
+    if (join) { request('story.travel', join); return; }
     const u = useNow();
     if (!u || u.none) return;
     teacher.did('benutzen');
@@ -1052,6 +1076,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     wakeAt = lastTick;
     request('combat.wake', {});
   }
+  /** „Zum Hof zurück“ (W9). */
+  const goHome = () => { if (running) request('travel.home', {}); };
   /** Je Bild: gehaltenes Licht melden, nach der Frist aufwachen, Mut und Fallen im HUD. */
   function combatFrame() {
     const self = fightOf(rec, actorId);
@@ -1809,7 +1835,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     teacher.frame(dt, { visible: free && !figureDue, touch: touchOn(el) });
     // Was die andere gerade anstößt (B25): eine Meldung, bei einem Bauvorschlag dazu der Pfeil, solange er nicht im Bild ist
     const call = invites.frame(dt, { visible: free, name: nameOf(rec.look[otherId]), records: rec, tick: lastTick, hour: worldClock().timeOf(lastTick).hour,
-      me: me.pos, other: poses[otherId]?.pos, festival: village ? villageFestival(lastTick, rec)?.id ?? null : null, atMarket: atFestival(),
+      me: me.pos, other: poses[otherId]?.pos, festival: village ? villageFestival(lastTick, rec)?.id ?? null : null, atMarket: atFestival(), atBasket: !!rec.travelAsk.main && !!joinRide(),
       hasFood: Object.keys(inventory().items ?? {}).some((id) => itemDef(id)?.kind === 'food') });
     hud.setInvite(call);
     if (call?.fresh) sounds.play('story.agree');
@@ -1997,6 +2023,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     notify(text) { if (!disposed) hud.setStatus(text); },
     openAvatar: () => openAvatar(),
     photo,
+    goHome,
     closeViews,
     calm,
     /** Prüfhaken für die Browserprüfungen. Die Spielerin erreicht dasselbe über Eingabe und HUD. */

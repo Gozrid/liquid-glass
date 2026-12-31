@@ -167,9 +167,11 @@ test('B1: Zustimmen – die andere fehlt, an der Station, beim Rufen des Steins'
 
 test('B1: am Ballon fehlt die andere, ohne Namen steht „Die andere“', () => {
   const run = world('finale', 'aufstieg', { names: { 1: '', 2: '' } });
-  run.beside(0, run.at('korb-inseln', 'himmelsinseln'));
+  // Seit W7 fährt allein, wer zur anderen will: Hier ist sie am selben Ende, aber nicht am Korb
+  run.beside(0, run.at('korb-tal', 'himmelsinseln'));
+  run.beside(1, run.at('korb-tal', 'himmelsinseln'));
   run.away(1);
-  assert.deepEqual(run.say(0, 'story.travel', { chapterId: 'finale', to: 'tal' }), ['partner_away', 'Die andere steht noch nicht am Korb. Kommt beide zum Ballon.']);
+  assert.deepEqual(run.say(0, 'story.travel', { chapterId: 'finale', to: 'himmelsinseln' }), ['partner_away', 'Die andere steht noch nicht am Korb. Kommt beide zum Ballon.']);
 });
 
 test('B1: feste Sätze je Aktion, an den echten Regeln', () => {

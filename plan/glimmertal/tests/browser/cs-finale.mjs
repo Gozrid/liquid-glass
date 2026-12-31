@@ -58,7 +58,7 @@ const agree = async () => { await journalAction(A, 'agree'); await openJournal(B
 async function ride(from, to) {
   const c = await at(from), g = await at(to);
   await Promise.all([go(A, [c[0] - 0.5, c[1], c[2] + 0.5], { log: metrics.walked }), go(B, [c[0] + 1.5, c[1], c[2] + 0.5], { log: metrics.walked })]);
-  await useAt(A, [c[0], c[1] - 1, c[2]], 'story.travel');
+  for (const p of pair) await useAt(p, [c[0], c[1] - 1, c[2]], 'story.travel');       // W7: beide stimmen zu
   for (const p of pair) if (!await H.until(p, (d, g) => { const q = d.me().pos; return Math.hypot(q[0] - g[0] - 0.5, q[2] - g[2] - 0.5) < 3.5 && Math.abs(q[1] - g[1]) < 1.5; }, g, 20000)) throw new Error(`Fahrt ${from} → ${to}`);
 }
 async function harps() {

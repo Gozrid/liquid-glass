@@ -110,6 +110,7 @@ export const KIND_SOUND = Object.freeze({
   // 7A · 7K: Schlag (löst sich ein Wesen auf: combat.dispel, soundOfDelta), gehaltenes Licht bewusst still (die Partie meldet es
   // von selbst beim Wechsel der Hand), Aufwachen zu Hause, Wiederbeleben mit dem Faden
   'combat.hit': 'combat.hit', 'combat.carry': null, 'combat.wake': 'combat.wake', 'thread.revive': 'combat.revive',
+  'travel.home': 'combat.wake',                                                               // Korrektur W9
   // 7A · 7F: Düngen, ein Glimmerwesen gewinnen und streicheln, sein Mitbringsel nehmen (wie Einsammeln bei den Tieren)
   'farm.fertilize': 'farm.fertilize', 'pet.adopt': 'pet.adopt', 'pet.pet': 'pet.pet', 'pet.collect': 'farm.harvest',
   // 7A · 7M: Markierungen auf der Karte, leise wie eine Taste
@@ -141,6 +142,7 @@ export const AMBIGUOUS = Object.freeze([
   ['ghost.accept', 'form.place', 'blueprint.place'],          // Blöcke und verschwundene Bauvorschläge
   ['story.agree', 'story.strike'],                            // Kapitelschritt rückt vor (Sieg über den Wächter)
   ['pet.adopt', 'pet.collect'],                               // 7A · 7F: Wesen und Inventar (ein ungestreicheltes Wesen mit Laune 3)
+  ['story.travel', 'travel.home'],                            // Korrektur W9: nur Uhr und Figurenstände
   ['map.mark', 'map.rename'],                                 // 7A · 7M: eine Markierung mit Namen (gleicher Klang)
 ]);
 const ANIMAL_KINDS = new Set(['animal.place', 'animal.pet', 'animal.collect']);
@@ -226,6 +228,7 @@ export function kindOfDelta(delta) {
   if (has('lore')) return 'lore.read';
   if (has('blueprint')) return val('blueprint') ? 'blueprint.copy' : 'blueprint.remove';
   if (has('purse') && has('inventory')) return 'shop.buy';
+  if (has('travelAsk')) return 'story.travel';                                                                 // Korrektur W7
   if (has('storySettings')) return 'story.peaceful';
   if (has('story')) {
     const s = recs.filter((r) => r?.collection === 'story').map((r) => r.value);
@@ -270,11 +273,12 @@ export function milestoneOf(delta) {
   return 'story.step';
 }
 
-/** 7A · 7K: Überlegung der Wesen. Ein Fall (fight.down neu) vor einer Berührung (fight.hit zur Uhr at), sonst still. */
+/** 7A · 7K: Überlegung der Wesen. Ein Fall (fight.down neu) vor einer Berührung (fight.hit zur Uhr at) vor dem Heimleuchten, sonst still. */
 function creatureSound(delta) {
   const fights = (delta.records || []).filter((r) => r?.collection === 'fight' && isObj(r.value)).map((r) => r.value);
   if (fights.some((f) => isObj(f.down) && f.down.tick === f.at)) return 'combat.fall';
   if (fights.some((f) => Number.isFinite(f.hit) && f.hit === f.at)) return 'combat.touch';
+  if ((delta.records || []).some((r) => r?.collection === 'inventory')) return 'combat.dispel';   // ein Schatten fand im Faden heim (G16)
   return SYSTEM_SOUND['sys.creatures'];
 }
 
@@ -287,6 +291,8 @@ export function soundOfDelta(delta, kind) {
   if (milestone) return milestone;
   const k = typeof kind === 'string' ? kind : kindOfDelta(delta);
   if (k === 'combat.hit' && (delta.records || []).some((r) => r?.collection === 'creature' && r.value === null)) return 'combat.dispel';   // 7A · 7K
+  // Korrektur W7: Die Frage nach der Fahrt tippt nur, der Ballon klingt, wenn er fährt
+  if (k === 'story.travel' && !(delta.records || []).some((r) => r?.collection === 'actors')) return (delta.records || []).some((r) => r?.collection === 'travelAsk') ? 'ui.tap' : null;
   const animal = (delta.records || []).find((r) => r?.collection === 'animal')?.value;
   return k ? soundOf({ kind: k }, k, animal) : null;
 }
