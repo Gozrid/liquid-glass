@@ -268,7 +268,7 @@ export function createPlayer({ scenes, stage, ui, sounds, voice, music, links })
     if (beat?.choice && st?.text?.done !== false) {
       const rec = links.records().story?.[beat.choice.chapter], votes = rec?.votes?.riddle ?? {}, own = votes[links.actorId], their = Object.entries(votes).find(([id]) => id !== links.actorId)?.[1];
       choice = { options: Object.entries(beat.choice.options).map(([id, label]) => ({ id, label, mine: own === id, theirs: their === id })),
-        note: l.note || (own && their ? (own === their ? wrongReply(beat.choice, own) : 'Ihr seid euch noch nicht einig.') : !own && rec?.encounter?.wrong ? wrongReply(beat.choice, rec.encounter.wrong.choice) : '') };
+        note: l.note || (own && their ? (own === their ? wrongReply(beat.choice, own) : 'Ihr seid euch noch nicht einig.') : rec?.encounter?.wrong ? wrongReply(beat.choice, rec.encounter.wrong.choice) : '') };
     }
     const t = playing ? st?.text ?? null : null;
     ui.set({
