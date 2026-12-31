@@ -9,6 +9,7 @@
 //                       Schritt choose: je Antwort ein Knopf (data-choice), die eigene Wahl ist gedrückt. data.names = { self, other }.
 //                       Aktion village.side { personId, stepId }.
 //   conversation.talkOpen   false: Der Knopf „Reden“ ruht und heißt „Heute schon geredet“ (G8).
+//   conversation.giftOpen   false: Diese Woche gab es schon ein Geschenk, die Knöpfe ruhen und ein Satz sagt es (G23).
 //   festival.after      Fassung des Folgejahrs aus villageFestival(tick, records): Name, Gabe und Vermerk.
 //   festival.share      festShare aus sim/village.js: eigener Beitrag, was noch fehlt, Auswahl oder Leihgabe (G21) · festival.here  am Platz, sonst ohne Knöpfe
 //   conversation        Texte kommen mit Anrede gefüllt aus villageConversation (7N). Ein Text, der doch noch Anredestellen
@@ -120,14 +121,15 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   }, label), { click: () => onAct(kind, payload) });
 
   function conversationCard(conversation) {
-    const { id: personId, role, text, gift, alsoLikes, reputation, talkOpen } = conversation;
+    const { id: personId, role, text, gift, alsoLikes, reputation, talkOpen, giftOpen, name } = conversation, given = giftOpen === false;
     return h('section.glim-village-card', { dataset: { id: 'talk' } },
       h('p.glim-village-details', {}, [role, `Gemeinsamer Ruf ${reputation}`].filter(Boolean).join(' · ')),
       h('p', { dataset: { talk: personId } }, addressText(text)),
       h('div.glim-village-actions', {},
         talkOpen === false ? button('Heute schon geredet', 'village.talk', { personId }, true) : button('Reden', 'village.talk', { personId }, false, true),
         [gift, alsoLikes].filter((like) => like?.itemId).map(({ itemId }) => button(`${itemName(itemId)} schenken`, 'village.gift',
-          { personId, itemId }, itemCount(itemId) < 1))));
+          { personId, itemId }, given || itemCount(itemId) < 1))),
+      given ? h('p.glim-village-details', { dataset: { gift: 'given' } }, `Diese Woche habt ihr ${name} schon beschenkt.`) : null);
   }
 
   function questCard(personId, quest, blueprint) {

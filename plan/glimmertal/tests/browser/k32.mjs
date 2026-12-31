@@ -1,10 +1,11 @@
-// k32.mjs — Glimmertal, Korrekturen G22 und G21 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
+// k32.mjs — Glimmertal, Korrekturen G22, G21 und G23 in einer echten Partie zu zweit (A Computer und Gastgeberin, B Tablet und Gast).
 //
-//   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8132 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k32.mjs [feste] [danach] [linden]
+//   GLIMMER_ROOT="$PWD" GLIMMER_URL=http://127.0.0.1:8132 python3 plan/glimmertal/tests/sperre.py node plan/glimmertal/tests/browser/k32.mjs [feste] [danach] [linden] [woche]
 //
 // feste: vor dem Finale alle vier Feste mit echter Bedienung. A bringt etwas mit, B kommt mit leeren Händen. Der erste Beitrag ruft die andere,
 //        eine Person nennt, was fehlt, der zweite bringt den gemeinsamen Moment und das Andenken, noch einmal gibt es nichts. Lichterabend im Dunkeln mit Faden
 // danach: Blütenfest nach dem Finale, die Szene S26 beginnt erst mit dem gemeinsamen Moment
+// woche: ein Geschenk je Person und Woche, die Karte sagt es vorher; drei Stufen im Tagebuch, Selmas dritte zeigt den Fund genau (G23)
 // linden: Jorins Frage, erst verschiedene, dann dieselbe Antwort
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,12 +13,12 @@ import { assertServer, closeAll, launch, mod, runDir, sleep, tally } from '../li
 import { sameLive } from './1i-licht-mess.mjs';
 import * as H from './szene-hilfen.mjs';
 import { anchorCell, clockTo, go, hold } from './7q-hilfen.mjs';
-import { confirmed, statusText } from './6i-hilfen.mjs';
+import { closeJournal, confirmed, statusText } from './6i-hilfen.mjs';
 import { contribute, festAim, lightLamp, talkTo, village } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { tickAt } = await import(mod('glimmer/sim/clock.js'));
-const { FESTIVALS, sideStoryOf } = await import(mod('glimmer/content/people/index.js'));
+const { FESTIVALS, personDef, sideStoryOf } = await import(mod('glimmer/content/people/index.js'));
 const { FEST_SHARE } = await import(mod('glimmer/content/people/festbeitrag.js'));
 await assertServer();
 const only = process.argv.slice(2), run = runDir('k32', new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()));
@@ -147,6 +148,37 @@ await part('linden', () => {
   const got = await H.both(pair, (p) => H.until(p, (d) => d.records().sideStory.jorin.choice ?? null, null, 6000));
   t.check('G22 · dieselbe Antwort gilt für beide', J(got) === '["hof","hof"]', J(got));
   await shot(A, 'linden-entschieden');
+});
+
+await part('woche', () => {
+  const s = playedWorld('prolog', 'gabe', { day: 9, hour: 9, names: NAMES }), w = open(s), at = w.anchor('lindhain', 'work.lotte'), { gift, alsoLikes } = personDef('lotte');
+  w.ids.forEach((id, k) => { s.actors[id].pos = [at[0] + 1.5, at[1], at[2] + 1.5 + k]; s.records.inventory[id] = { items: { [gift.itemId]: 2, [alsoLikes.itemId]: 2 } }; });
+  s.records.villageReputation = { selma: { value: 20 } };
+  s.records.find = { main: { n: 2, pos: [at[0] + 40, at[1], at[2] + 6] } };
+  return s;
+}, async () => {
+  const { gift, alsoLikes } = personDef('lotte'), key = (id) => `${village} [data-key="village.gift:${id}"]`;
+  await talkTo(A, 'lotte'); await talkTo(B, 'lotte');
+  t.check('G23 · vorher sagt die Karte nichts', await H.node(A, `${village} [data-gift="given"]`).count() === 0);
+  await confirmed(A, () => H.node(A, key(gift.itemId)).click());
+  await sleep(600);
+  for (const p of pair) {
+    const line = await H.node(p, `${village} [data-gift="given"]`).textContent().catch(() => '');
+    t.check(`G23 · ${p.tag}: Danach steht es auf der Karte, beide Geschenke ruhen`, line === 'Diese Woche habt ihr Lotte schon beschenkt.' && await H.node(p, key(gift.itemId)).isDisabled() && await H.node(p, key(alsoLikes.itemId)).isDisabled(), line);
+    await shot(p, `woche-beschenkt-${p.tag}`);
+    await closeVillage(p);
+  }
+  await H.openJournal(B, 'village');
+  const rows = await B.page.locator('[data-view="journal"] [data-person="lotte"] .glim-journal-unlocks li').count();
+  t.check('G23 · Das Tagebuch zeigt drei Stufen', rows === 3, String(rows));
+  await B.page.locator('[data-view="journal"] [data-person="selma"]').scrollIntoViewIfNeeded();
+  await shot(B, 'woche-tagebuch');
+  await closeJournal(B);
+  await H.openJournal(A, 'map');
+  const text = await H.node(A, '[data-view="journal"]').innerText();
+  t.check('G23 · Selmas dritte Stufe zeigt den Fund mit seiner Stelle', /Etwas glitzert hier/.test(text) && !/irgendwo im Kreis/.test(text));
+  await shot(A, 'woche-karte');
+  await closeJournal(A);
 });
 
 for (const p of pair) logs.push(...p.logs);

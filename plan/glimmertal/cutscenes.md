@@ -275,7 +275,7 @@ Je der letzte Schritt der Geschichte:
 - [x] **S39 · Jorin, „Linden am Hofweg“:** Die jungen Linden stehen geschützt am Weg. · 24.12.2026 · 19dafa03
 - [x] **S40 · Selma, „Das Tal hat ein Oben“:** Zwei Finger zeigen auf dieselbe Stelle der Karte. · 24.12.2026 · 19dafa03
 - [x] **S41 · Fabius, „Ein Licht für den Wagen“:** Sein Wagen fährt mit Laterne in die Nacht. · 24.12.2026 · 19dafa03
-- [ ] **S55 · Jorin, „Linden am Hofweg“ am Hof** (`neben.jorin.hof`, wenn beide den Hofweg gewählt haben, sonst S39): Links und rechts vom Hofweg wächst das Dach zu, und ihr kommt darunter nach Hause.
+- [x] **S55 · Jorin, „Linden am Hofweg“ am Hof** (`neben.jorin.hof`, wenn beide den Hofweg gewählt haben, sonst S39): Links und rechts vom Hofweg wächst das Dach zu, und ihr kommt darunter nach Hause. · 31.12.2026 · 252c286d
 
 Seit G22 spielen S31, S33, S34, S35, S36 und S39/S55 schon vor dem Finale, je nach Kapitel. S35 hat dafür einen eigenen Satz: Von den Inseln weiß Pim erst nach dem Abspann.
 

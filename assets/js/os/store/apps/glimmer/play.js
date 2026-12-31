@@ -118,7 +118,7 @@ import { buffLight, buffOf } from './sim/crafting.js';
 import { BUFF_NAME } from './content/recipes.js';
 // 7M · Karte und Geschichte
 import { mapRules, createMapSystem, stoneGlow, storyPlace, GLOW_NEAR } from './sim/map.js';
-import { createBuildSystem, friendshipSystem, paceSystem, friendNews, friendRecipeLock, friendText, recipeNews } from './sim/village.js';
+import { createBuildSystem, friendshipSystem, paceSystem, friendHelps, friendNews, friendRecipeLock, friendText, recipeNews } from './sim/village.js';
 import { createFindSystem, findCircle } from './sim/finds.js';   // W8
 import { createValleyMap } from './ui/journal.js';
 import { LORE } from './content/lore.js';
@@ -570,7 +570,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       feedback: journalFeedback, formActive, gift, peaceful: !!rec.storySettings.main?.peaceful, freeform,
       balloon: valleyBasket ? [{ pos: valleyBasket, placeId: 'himmelsinseln' }] : null,
       scenes: scenes.filter((s) => rec.sceneSeen[s.id] && rec.sceneSeen[s.id].how !== 'fehler').map((s) => ({ id: s.id, name: s.name })),
-      find: findCircle(rec, checkpoint.seed),
+      find: findCircle(rec, checkpoint.seed, friendHelps(rec, 'find').length > 0),
       lore: wildSites(meta) ? LORE : null,                    // 7M: Inschriften nur in Welten mit Wildnis
     };
   }

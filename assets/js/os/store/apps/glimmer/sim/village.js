@@ -27,9 +27,11 @@
 //   SideView = { id, personId, title, stage: 'locked' | 'active' | 'completed', requiredReputation, reward, count,
 //                index (ab 1), step: { id, kind, text, label?, request?, choices?, votes? } oder null, text }
 //   votes = { [actorId]: Wahl } bei kind 'choose'. villageConversation macht daraus mine und theirs (Wahl der eigenen und der anderen Figur)
-// villageConversation(state, id, actorId) → { …, text, talkOpen, side: SideView oder null }
+// villageConversation(state, id, actorId) → { …, text, talkOpen, giftOpen, side: SideView oder null }
 //   text      der letzte Satz dieser Person an actorId, solange er von heute ist, sonst ihr Gruß (am Fest die Festbeschreibung)
 //   talkOpen  ob „Reden“ noch etwas bringt: einmal je Tag, Person und Figur. Ein Anlass (Geschichte, Fest) öffnet es noch einmal.
+//   giftOpen  ob ein Geschenk noch zählt: eines je Woche und Person, für beide zusammen. Ruf: Reden einmal je Woche +1, Geschenk +2 (G23).
+//            Die Woche folgt aus talkDay und giftDay, ein eigenes Feld gibt es nicht
 //   Alle Texte der Sicht sind mit den Namen der Figuren ausgefüllt (7N, addressText aus content/people): text, gift.text, alsoLikes.text,
 //   quest.text, quest.done, side.text, side.step.text. Angesprochen wird actorId, die andere Figur ist die Partnerin.
 // fabiusReturn(day) → { season, dayOfSeason } oder null   nächster Besuchstag von Fabius, null: Er ist an diesem Spieltag da
@@ -571,13 +573,15 @@ export function villageConversation(state, id, actorId) {
   const text = spoke ? recent.text : event?.description ?? linesOf(id).hello;
   const side = villageSideStory(state, id);
   return {
-    id, name, role, text: fill(text), talkOpen: talkOf({ ...state, records: state?.records ?? {} }, person, actorId, tick, day) !== null, gift: { ...gift, text: fill(gift.text) }, alsoLikes: { ...alsoLikes, text: fill(alsoLikes.text) },
+    id, name, role, text: fill(text), talkOpen: talkOf({ ...state, records: state?.records ?? {} }, person, actorId, tick, day) !== null, giftOpen: !sameWeek(state?.records?.villageDaily?.[id]?.giftDay, day), gift: { ...gift, text: fill(gift.text) }, alsoLikes: { ...alsoLikes, text: fill(alsoLikes.text) },
     quest: { ...quest, text: fill(quest.text), done: fill(quest.done), stage }, reputation,
     side: side && { ...side, text: fill(side.text), step: side.step && { ...side.step, text: fill(side.step.text), ...(side.step.votes ? voicesOf(side.step.votes, actorId) : {}) } },
   };
 }
 
 const record = (collection, id, value) => ({ collection, id, value });
+/** Dieselbe Woche: Tage 1 bis 7 oder 8 bis 14 einer Jahreszeit (G23). */
+const sameWeek = (a, b) => Number.isSafeInteger(a) && Math.floor((a - 1) / 7) === Math.floor((b - 1) / 7);
 const rep = (state, id, more) => record('villageReputation', id, { value: Math.min(Number.MAX_SAFE_INTEGER, villageReputation(state, id) + more) });
 const message = (actorId, personId, text, tick) => record('villageTalk', actorId, { personId, text, tick });
 
@@ -692,7 +696,7 @@ export const villageRules = Object.freeze({
     const said = talkOf(state, person, actorId, tick, day);
     if (!said) return { reject: 'not_needed' };
     const records = [message(actorId, id, said.text, tick)];
-    if (state.records.villageDaily?.[id]?.talkDay !== day) records.push(rep(state, id, 1));
+    if (!sameWeek(state.records.villageDaily?.[id]?.talkDay, day)) records.push(rep(state, id, 1));
     records.push(record('villageDaily', id, said.daily));
     if (said.heard) records.push(record('villageHeard', id, said.heard));
     return records;
@@ -702,7 +706,7 @@ export const villageRules = Object.freeze({
     const gift = giftOf(person, payload.itemId);
     if (!gift) return { reject: 'invalid' };
     const daily = state.records.villageDaily?.[id] ?? {};
-    if (daily.giftDay === day) return { reject: 'not_needed' };
+    if (sameWeek(daily.giftDay, day)) return { reject: 'not_needed' };
     const inventory = take(inventoryOf(state, actorId), gift.itemId);
     if (!inventory) return { reject: 'no_material' };
     return [inventoryRecord(actorId, inventory), rep(state, id, 2),
@@ -887,7 +891,7 @@ export const markLimit = (records) => friendHelps(records, 'marks').reduce((n, u
  *  heute noch reif wird: keine Bäume, Glimmersaat erst nach dem Finale. Wird am Ende der Jahreszeit nichts mehr reif, gibt es Futter. */
 function morningGift(unlock, day, records) {
   const { seasonIndex, dayOfSeason } = calendarOf(day);
-  if (unlock.visit) return dayOfSeason === FABIUS_DAYS[0] + 1 ? unlock.items : null;
+  if (unlock.visit) return (unlock.visit === 'all' ? FABIUS_DAYS : FABIUS_DAYS.slice(0, 1)).includes(dayOfSeason - 1) ? unlock.items : null;
   const offset = PEOPLE.findIndex((p) => p.id === unlock.personId);
   if ((day + offset) % unlock.every !== 0) return null;
   if (!unlock.seeds) return unlock.items;

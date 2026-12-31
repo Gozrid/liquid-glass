@@ -392,3 +392,114 @@ test('G21: Bild der Beiträge: beide am Brunnen, am Lichterabend erst dunkel, da
   const glow = (age) => festGifts({ season: 'winter', saved: { by: {} }, order: g.ids, market, well: true, age }).props.find((p) => p.id === 'fest.licht').glow;
   assert.ok(glow(null) < 0.2 && glow(3) > 1);
 });
+
+// ---------- G23 ----------
+const { FRIEND_UNLOCKS } = await im('content/people/unlocks.js');
+const { findCircle } = await im('sim/finds.js');
+const DAILY = (id) => PP.personDef(id).gift.itemId;
+
+test('G23: Reden bringt je Person einmal in der Woche Ruf, ein Geschenk einmal in der Woche zwei, beide Lieblingsgeschenke zählen zusammen', () => {
+  const g = partie({ records: { story: after('prolog') } }), [a, b] = g.ids, rep = () => V.villageReputation(g.st(), 'lotte'), person = PP.personDef('lotte');
+  for (const id of g.ids) { g.give(id, person.gift.itemId, 5); g.give(id, person.alsoLikes.itemId, 5); }
+  const give = (id, item) => { g.beside('lotte'); return g.act(id, 'village.gift', { personId: 'lotte', itemId: item }); };
+  g.tick(CL.tickAt(1, 9));
+  assert.equal(g.talk(a, 'lotte'), 'ok');
+  assert.equal(V.villageConversation(g.st(), 'lotte', a).giftOpen, true);
+  assert.equal(give(a, person.gift.itemId), 'ok');
+  assert.equal(rep(), 3);
+  assert.equal(V.villageConversation(g.st(), 'lotte', b).giftOpen, false, 'die Karte sagt es beiden vorher');
+  for (const [id, item] of [[a, person.alsoLikes.itemId], [b, person.gift.itemId]]) assert.equal(give(id, item), 'not_needed');
+  const heard = new Set();
+  for (let day = 2; day <= 7; day += 1) {
+    g.tick(CL.tickAt(day, 9));
+    assert.equal(g.talk(a, 'lotte'), 'ok', 'jeden Tag ein neuer Satz bleibt');
+    heard.add(g.said(a));
+    assert.equal(give(b, person.alsoLikes.itemId), 'not_needed', `Tag ${day}`);
+  }
+  assert.ok(heard.size >= 5);
+  assert.equal(rep(), 3, 'die ganze Woche nichts dazu');
+  g.tick(CL.tickAt(8, 9));
+  assert.deepEqual([g.talk(b, 'lotte'), give(b, person.alsoLikes.itemId), rep()], ['ok', 'ok', 6]);
+  g.tick(CL.tickAt(15, 9));
+  assert.equal(g.talk(b, 'lotte'), 'ok');
+  assert.equal(rep(), 7, 'die Wochen laufen über die Jahreszeit weiter');
+});
+
+test('G23: Jahresskript, ohne Geschichte höchstens Ruf 12 nach zwei Wochen, die dritte Stufe frühestens in der vierten', () => {
+  const run = (withStory) => {
+    const g = partie({ records: { story: after('finale'), villagePace: { main: { day: 1 } }, sideStory: Object.fromEntries(ALL.map((id) => [id, { step: PP.SIDE_END, done: [] }])) } });
+    const [a, b] = g.ids, log = [];
+    if (withStory) g.edit((s) => { s.records.villageReputation = reps(3 + 3 + 1); });                 // Dank eines Kapitels, eine Nebengeschichte, ein Abspann
+    for (let day = 1; day <= 56; day += 1) {
+      const f = PP.FESTIVALS.find((x, i) => day === i * 14 + 12);
+      for (const id of ALL) {
+        g.tick(CL.tickAt(day, 9));
+        if (!g.village().peopleAt(g.st().clock.tick).some((p) => p.id === id)) continue;
+        const { quest } = PP.personDef(id);
+        g.edit((s) => { s.records.inventory[a].items = { [DAILY(id)]: 1, [quest.request.itemId]: quest.request.count + 1 }; });
+        g.talk(a, id); g.beside(id);
+        g.act(a, 'village.gift', { personId: id, itemId: DAILY(id) });
+        if (day <= 2 || id === 'fabius') { g.act(a, 'village.quest.accept', { personId: id }); g.act(a, 'village.quest.complete', { personId: id }); }
+      }
+      if (f) {
+        g.tick(CL.tickAt(day, f.from + 1));
+        const m = g.village().marketAt();
+        g.stand({ [a]: m, [b]: [m[0], m[1], m[2] + 1] });
+        g.act(a, 'village.festival', {}); g.act(b, 'village.festival', {});
+      }
+      log.push(Object.fromEntries(ALL.map((id) => [id, V.villageReputation(g.st(), id)])));
+    }
+    return log;
+  };
+  const plain = run(false), most = (day) => Math.max(...Object.values(plain[day - 1]));
+  assert.ok(most(14) <= 12, `Tag 14: ${most(14)}`);
+  assert.ok(most(14) >= 10, 'wer alles mitnimmt, kommt voran');
+  const first = (log) => log.findIndex((r) => Object.values(r).some((v) => v >= 20)) + 1;
+  assert.ok(first(plain) >= 22, `ohne Geschichte Stufe 3 am Tag ${first(plain)}`);
+  const told = run(true);
+  assert.ok(first(told) >= 15, `mit Geschichte Stufe 3 am Tag ${first(told)}`);
+  assert.ok(first(plain) > 0, 'im ersten Jahr zu schaffen');
+});
+
+test('G23: Dritte Stufe je Person, die alte Hilfe bleibt oder wächst', () => {
+  const third = FRIEND_UNLOCKS.filter((u) => u.stage === 3);
+  assert.equal(third.length, 12);
+  assert.ok(third.every((u) => u.kind === 'help' && u.reputation === 20));
+  const help = (id, kind, value = 20) => V.friendHelps({ villageReputation: { [id]: { value } } }, kind).find((u) => u.personId === id);
+  const world = { getBlock: (x, y, z) => (y === 19 ? 'block.soil_sown' : 'block.trough') };
+  const run = (id, day, value = 20) => {
+    const field = Object.fromEntries(Array.from({ length: 12 }, (_, x) => [`${x},19,0`, { pos: [x, 19, 0], tilled: 0, crop: { id: 'crop.carrot', sown: 0, by: 'a', days: 1 } }]));
+    const records = { villageReputation: { [id]: { value } }, calendar: { main: { day } }, friendHelp: { main: { day: day - 1 } }, field, trough: { '9,20,9': { pos: [9, 20, 9], feed: 0 } } };
+    return V.friendshipSystem.run({ world, state: { seed: 277, records, clock: { tick: 0 }, actors: {} } }).records;
+  };
+  /** Was in 60 Tagen in der Kiste lag: { Sache: [Tage, Stück je Mal] } */
+  const box = (id, value) => { const out = {}; for (let day = 1; day <= 56; day += 1) for (const r of run(id, day, value)) if (r.collection === 'delivery') for (const [k, n] of Object.entries(r.value.items)) { out[k] ??= [0, n]; out[k][0] += 1; } return out; };
+  assert.deepEqual(box('brannik'), { 'item.ingot.iron': [14, 1] });
+  assert.deepEqual(box('lotte'), { 'item.food.strawberry_cake': [14, 1] });
+  assert.deepEqual(box('anselm'), { 'item.honey': [14, 1] });
+  assert.deepEqual(box('gerda'), { 'item.food.beet_stew': [14, 1] });
+  assert.deepEqual(box('pim'), { 'item.seed.sunflower': [14, 2], 'item.glimmer.funke': [14, 2] });
+  assert.equal(box('mira')['item.food.moon_tea'][1], 1);
+  assert.equal(box('jorin')['block.log'][1], 6);
+  assert.deepEqual([box('fabius', 8), box('fabius')], [{ 'item.cloth': [4, 1] }, { 'item.cloth': [12, 1] }]);
+  assert.ok(Object.keys(box('hedda')).every((k) => k.startsWith('item.seed') || k.startsWith('item.feed')), 'Heddas Saat bleibt');
+  assert.equal(help('hedda', 'wishes').limit, 3);
+  assert.equal(run('ole', 5).find((r) => r.collection === 'trough').value.feed, 4);
+  const dry = [5, 6, 7, 9, 10].map((d) => [run('rosweth', d, 8), run('rosweth', d)].map((x) => x.filter((r) => r.collection === 'field').length)).find(([n]) => n);
+  assert.deepEqual(dry, [4, 8]);
+  // Selma: genau statt Kreis
+  const find = { find: { main: { n: 3, pos: [4, 20, -9] } } };
+  assert.ok(findCircle(find, 1).radius > 0);
+  assert.deepEqual(findCircle(find, 1, !!help('selma', 'find')), { pos: [4, 20, -9] });
+  assert.equal(help('selma', 'find', 19), undefined);
+});
+
+test('G23: Gespeicherte Welten behalten ihren Ruf und jede Freischaltung', () => {
+  for (const id of ['tal-frueh-1.1', 'tal-mitte-1.1', 'tal-weit-1.1']) {
+    const before = saved(id), g = partie({ state: before });
+    for (const u of FRIEND_UNLOCKS) assert.equal(V.friendUnlocked(g.st().records, u.id), (before.records.villageReputation?.[u.personId]?.value ?? 0) >= u.reputation, `${id} ${u.id}`);
+    const rep = (p) => V.villageReputation(g.st(), p), was = Object.fromEntries(ALL.map((p) => [p, rep(p)]));
+    for (const p of ALL) if (g.village().peopleAt(g.st().clock.tick).some((x) => x.id === p)) g.talk(g.ids[0], p);
+    assert.ok(ALL.every((p) => rep(p) >= was[p] && rep(p) <= was[p] + 1));
+  }
+});

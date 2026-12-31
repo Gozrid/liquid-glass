@@ -26,7 +26,7 @@
 //          Rückfrage onAct('map.unmark', { id }). Liste mit Nummer, Name, Richtung und Abstand von der eigenen Figur.
 //          Stecknadeln kind 'mark' (data-id, data-n) und 'spot' (gewählte Stelle). data-key: map-mark-name, map-mark, map-here,
 //          map-rename-<id>, map-rename-name, map-rename-save, map-rename-cancel, map-remove-<id>, map-remove-yes, map-remove-no.
-//   Seite „Dorf“ (tab-village): je Person Ruf als Herzen und beide Freischaltungen (friendView aus sim/village.js), oben die
+//   Seite „Dorf“ (tab-village): je Person Ruf als Herzen und ihre drei Freischaltungen (friendView aus sim/village.js), oben die
 //          nächsten drei („Noch 2 Herzen bis …“). Ab der ersten Nebengeschichte darüber „Geschichten: 7 von 12 erzählt“ und je
 //          Person eine Zeile (journalStories). data.day = Spieltag, damit Fabius' nächster Besuch dabeisteht.
 //   Seite „Inschriften“ (tab-lore): nur mit data.lore = [{ id, order, title, text }…] (content/lore.js, 7W). Gelesene Einträge
@@ -780,7 +780,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     return [
       h('section.glim-inset.glim-journal-card', { dataset: { view: 'village-next' } }, h('h3', 'Lindhain'),
         dates && [h('p', { dataset: { id: 'fest' } }, dates.fest), h('p.glim-journal-small', { dataset: { id: 'fabius' } }, dates.fabius)],
-        h('p.glim-journal-small', 'Gespräche, Geschenke und Aufträge bringen Herzen. Sie zählen für euch beide, und was ihr freischaltet, bleibt.'),
+        h('p.glim-journal-small', 'Ein Gespräch und ein Geschenk in der Woche bringen Herzen, Aufträge und Geschichten viele auf einmal. Sie zählen für euch beide, und was ihr freischaltet, bleibt.'),
         stories.count ? [h('h4', `Geschichten: ${stories.told} von ${stories.count} erzählt`),
           h('ul.glim-journal-unlocks', { dataset: { id: 'stories' } }, stories.rows.map((s) =>
             h('li', { dataset: { id: `story-${s.personId}`, stage: s.stage, unlocked: String(s.stage === 'completed') } }, h('b', s.name), ` · ${s.text}`)))] : null,
@@ -793,7 +793,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
           h('div.glim-journal-progress', {}, hearts(p.reputation), h('small.glim-journal-small', `Ruf ${p.reputation}`)),
           h('ul.glim-journal-unlocks', {}, p.unlocks.map((u) => h('li', { dataset: { id: u.id, unlocked: String(u.unlocked) } },
             u.unlocked ? u.title : `${u.title} · noch ${heartsText(u.missing)}`, h('small', u.text)))),
-          p.next ? null : h('p.glim-journal-small', 'Beide Stufen freigeschaltet.'))))),
+          p.next ? null : h('p.glim-journal-small', 'Alle Stufen freigeschaltet.'))))),
     ];
   }
 

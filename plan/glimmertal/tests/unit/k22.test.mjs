@@ -206,7 +206,7 @@ test('H4 · jede der 24 neuen Ernten hat ein Gericht, einen Auftrag oder jemande
   assert.deepEqual(count, { lotte: 5, gerda: 10, anselm: 5, fabius: 4 });
 });
 
-test('H4 · zwei Lieblingsgeschenke je Person, jedes mit eigenem Dank, zusammen eines am Tag', () => {
+test('H4 · zwei Lieblingsgeschenke je Person, jedes mit eigenem Dank, zusammen eines in der Woche (G23)', () => {
   assert.equal(new Set(PEOPLE.map((p) => p.alsoLikes.itemId)).size, 12, 'jede mag etwas anderes');
   for (const p of PEOPLE) {
     assert.ok(NEW.includes(p.alsoLikes.itemId) && p.alsoLikes.itemId !== p.gift.itemId, p.id);
@@ -218,10 +218,11 @@ test('H4 · zwei Lieblingsgeschenke je Person, jedes mit eigenem Dank, zusammen 
     assert.equal(give(second.itemId), 'ok');
     assert.equal(g.state().records.villageTalk.a.text, second.text);
     assert.equal(g.state().records.villageReputation[p.id].value, 2);
-    assert.deepEqual([give(first.itemId), give(second.itemId)], ['not_needed', 'not_needed'], 'heute nichts mehr');
+    assert.deepEqual([give(first.itemId), give(second.itemId)], ['not_needed', 'not_needed'], 'diese Woche nichts mehr');
     assert.equal(g.inv('a')[first.itemId], 1);
-    const next = dorf({ ...g.state().records }, { tick: tickAt(2, 8) });
-    assert.equal(next.act('a', 'village.gift', { personId: p.id, itemId: first.itemId }), 'ok', 'morgen das andere');
+    assert.equal(dorf({ ...g.state().records }, { tick: tickAt(7, 8) }).act('a', 'village.gift', { personId: p.id, itemId: first.itemId }), 'not_needed', 'am letzten Tag der Woche');
+    const next = dorf({ ...g.state().records }, { tick: tickAt(8, 8) });
+    assert.equal(next.act('a', 'village.gift', { personId: p.id, itemId: first.itemId }), 'ok', 'nächste Woche das andere');
     assert.equal(next.state().records.villageTalk.a.text, first.text);
     const view = villageConversation(next.state(), p.id, 'a');
     assert.deepEqual([view.gift.itemId, view.alsoLikes.itemId], [first.itemId, second.itemId]);

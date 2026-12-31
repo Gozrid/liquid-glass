@@ -20,7 +20,8 @@
 // Für Regeln und Anzeige
 //   findOf(records) → { n, pos } solange eine ungeöffnete Kiste liegt, sonst null
 //   findLoot(records, pos) → Beute der Kiste an dieser Stelle oder null (keine Fundkiste). Bleibt nach dem Öffnen gleich
-//   findCircle(records, seed) → { pos: [x,y,z], radius } oder null     Kreis für die Karte, die Kiste liegt sicher darin, nie genau in der Mitte
+//   findCircle(records, seed, exact?) → { pos: [x,y,z], radius } oder null     Kreis für die Karte, die Kiste liegt sicher darin, nie genau in der
+//                                      Mitte. exact (Selma, G23): genau die Kiste, ohne radius
 //   findNote(day, records) → Satz für die Morgenkarte des Fundtags oder ''
 
 import { FIND_LOOT } from '../content/lore.js';
@@ -109,9 +110,10 @@ export function findLoot(records, pos) {
   return find && isPos(find.pos) && keyOf(find.pos) === keyOf(pos) ? FIND_LOOT[(find.n - 1) % FIND_LOOT.length] : null;
 }
 
-export function findCircle(records, seed) {
+export function findCircle(records, seed, exact = false) {
   const find = findOf(records);
   if (!find) return null;
+  if (exact) return { pos: [...find.pos] };
   const h = mix32(seed, find.n, FIND_TRIES), [x, y, z] = find.pos;
   // je Achse 2 bis SHIFT Blöcke, in eine der vier Richtungen
   const off = (bits, sign) => (2 + bits % (SHIFT - 1)) * (sign & 1 ? 1 : -1);
