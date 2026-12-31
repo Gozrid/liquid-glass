@@ -712,7 +712,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const note = woke === null ? null : woke <= MORNING.empty ? 'exhausted' : woke <= MORNING.awake ? 'awake' : woke <= MORNING.late ? 'late' : null;
     morningEnergy = null;
     const berries = !prefs.get(berryKey, null), berry = berries && berryNote(rec, actorId);
-    const notes = dayNotes(l.day, rec, { actorId, berries, shadows: shadowTold === 'gesehen' && !!rec.ability.thread, village: !!village });
+    const notes = dayNotes(l.day, rec, { actorId, berries, village: !!village, shadows: shadowTold === 'gesehen' && !!rec.ability.thread });
     showMorning({
       day: l.day, date, weather: date.weather, earned: l.earned || 0,
       sold: Object.keys(l.sold || {}).sort().map((itemId) => ({ itemId, n: l.sold[itemId] })),

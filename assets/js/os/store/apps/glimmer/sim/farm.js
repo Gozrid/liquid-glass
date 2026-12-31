@@ -71,10 +71,10 @@
 //   · petAt({ eye, dir, limit, pets }) · farmUseOf({ target, pet, held, records, actorId, tick }) (Kopfkommentare unten).
 //
 // Ankündigungen (Korrekturen H19, technik.md 11.8, rein, stehen am Ende der Datei)
-//   dayNotes(day, records, { actorId, berries, shadows, village }) → [Satz…]   höchstens NOTES_MAX Einträge für die Morgenkarte. village: Es gibt
+//   dayNotes(day, records, { actorId, berries, village, shadows }) → [Satz…]   höchstens NOTES_MAX Einträge für die Morgenkarte. village: Es gibt
 //                                              Lindhain, dann kündigt sie das Fest an (G11): zwei Tage vorher und am Tag selbst. berries: Dieses Gerät
-//                                              hat noch nicht erfahren, dass reife Glimmerpflanzen Besuch anlocken (H16). shadows: Es hat eine Nacht
-//                                              mit Schatten gesehen und weiß noch nichts vom Faden (G16)
+//                                              hat noch nicht erfahren, dass reife Glimmerpflanzen Besuch anlocken (H16). shadows:
+//                                              Es hat eine Nacht mit Schatten gesehen und weiß noch nichts vom Faden (G16)
 //   seeksPet(records, actorId) → Boolean       Finale vorbei, die Figur hat noch kein eigenes Glimmerwesen
 //   eveningNote({ day, minute }, records) → { id, text } oder null     was am Abend und in der Nacht gerade zu sagen ist
 //
@@ -866,9 +866,6 @@ export function berryNote(records, actorId) {
   return `Eure ${what} sind reif. Heute Nacht könnte jemand vorbeikommen, der sie mag.`;
 }
 
-/** Nach der ersten Nacht mit Schatten, sobald es den Glimmerfaden gibt (G16). */
-export const SHADOW_NOTE = 'Mira meint, die Schatten folgen dem Faden. Probiert es aus.';
-
 /** Zwei Tage vor dem Fest und am Festtag (G11). Am Tag davor erinnert Hedda daran. */
 function festivalNote(day, records) {
   const { short, inDays, from, to } = nextFestival(day, records);
@@ -876,8 +873,11 @@ function festivalNote(day, records) {
   return inDays ? '' : `Heute ist ${short}! Ab ${from} Uhr auf dem Marktplatz in Lindhain.`;
 }
 
+/** Nach der ersten Nacht mit Schatten, sobald es den Glimmerfaden gibt (G16). */
+export const SHADOW_NOTE = 'Mira meint, die Schatten folgen dem Faden. Probiert es aus.';
+
 /** Sätze für die Morgenkarte des Tags. Neue Anlässe hängen sich in ihre Zeile: Fest, Jahreszeit, Dorf, Hof, Fund. */
-export function dayNotes(day, records = {}, { actorId = null, berries = false, shadows = false, village = false } = {}) {
+export function dayNotes(day, records = {}, { actorId = null, berries = false, village = false, shadows = false } = {}) {
   const fest = [], dorf = [], hof = [], fund = [];
   if (village) fest.push(festivalNote(day, records));
   hof.push(hungerNote(day, records));
