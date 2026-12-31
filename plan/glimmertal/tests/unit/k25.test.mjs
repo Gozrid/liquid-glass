@@ -172,6 +172,24 @@ test('W6 · auch durch eine Kante ohne Breite kommt kein Schatten: Raum ohne Eck
   }
 });
 
+test('W6 · auch über dem Dach gibt ein Schatten auf: geschlossener Raum mit drei Blöcken Höhe, er kommt von weiter oben', () => {
+  for (const [dx, up] of [[5, 3], [5, 4], [7.3, 4]]) {
+    const state = placed({ hour: 22 }, SPOTS.wiese), [a, b] = [A, B].map((id) => state.actors[id]), t = state.clock.tick;
+    const [x, y, z] = a.pos.map(Math.floor), edits = [];
+    a.pos = [x + 0.5, y, z + 0.5];
+    b.pos = [x + 1.5, y, z + 1.5];
+    for (let i = -9; i <= 9; i++) for (let k = -9; k <= 9; k++) for (let j = -1; j < 6; j++) {
+      const house = i >= -1 && i <= 2 && k >= -1 && k <= 2, room = i >= 0 && i <= 1 && k >= 0 && k <= 1 && j < 3;
+      edits.push({ pos: [x + i, y + j, z + k], blockId: j === -1 || (house && !room && j <= 3) ? 'block.stone' : 'block.air' });
+    }
+    state.blockEdits = edits;
+    state.records.creature = { x: { born: t, home: [x + 0.5 + dx, y + up, z + 0.5], hp: 4, kind: 'schatten', until: t + C.LIFE } };
+    const { sim, gone } = watch(state, 30), text = `${dx} daneben, ${up} höher: ${JSON.stringify(recordsOf(sim).creature?.x)}`;
+    assert.ok(gone > 4 && gone < 20, `nach ${gone} s · ${text}`);
+    assert.ok([A, B].every((id) => !recordsOf(sim).fight?.[id]?.hit), text);
+  }
+});
+
 test('W6 · auf dem Hof beachtet kein Schatten die Figur, auch am Rand nicht; davor schon', () => {
   for (const where of ['mitte', 'ost', 'nord']) assert.equal(yard(where), null, where);
   // im Stollen unter dem Hof bleibt es gefährlich
