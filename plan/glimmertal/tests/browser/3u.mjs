@@ -62,7 +62,8 @@ try {
     window.panel.update({ conversation: { ...conversation, quest: { ...conversation.quest, stage: 'accepted' } } });
   });
   await desktop.getByRole('button', { name: 'Auftrag abschließen' }).click();
-  assert.ok(await desktop.getByRole('button', { name: /Minzsaat.*Ab Ruf/ }).isDisabled());
+  assert.ok(await desktop.getByRole('button', { name: /Minzsaat/ }).isEnabled(), 'Minze ab Ruf 0 (H5)');
+  assert.ok(await desktop.getByRole('button', { name: /Ab Ruf/ }).first().isDisabled());
   await desktop.getByRole('button', { name: /Möhrensaat/, exact: false }).click();
   await desktop.getByRole('button', { name: /^Kaufen ·/ }).click();
   await desktop.getByRole('button', { name: 'Verkaufen', exact: true }).click();

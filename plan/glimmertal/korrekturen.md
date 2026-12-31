@@ -223,6 +223,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     - **Dauerhinweis:** `SAVE_TEXT` in `ui/hud.js` bekommt `none: 'Wird hier nicht gesichert'`, in der Farbe von `error`. `showSave` wandelt bei `durable: false` jeden Stand in `none` um. Damit verschwindet auch das falsche „Auf diesem Gerät gesichert“ aus `keep()`.
     - **Vor dem Beitritt:** Kommt der Gast ohne Speicher in die Lobby, steht dort „Dieser Browser speichert nichts. Du kannst mitspielen, die Welt bleibt aber nur auf dem anderen Gerät. Im privaten Modus hilft ein normales Fenster.“
     - **Grenze:** Manche privaten Fenster bieten eine Datenbank an und leeren sie beim Schließen. Das lässt sich nicht erkennen, dort bleibt die Anzeige zu freundlich.
+  - **Zurückgestellt (O1, Abnahme k20):** Verlauf auch auf Geräten ohne Speicher. Spielen beide getrennt weiter und kann die Gastgeberin nichts speichern, kann der Stand des Gasts noch ohne Kopie verloren gehen. Befund, Grenze und Umbau: [k20, Abschnitt 6](berichte/k20/VORLAGE.md#o1--verlauf-auch-auf-geräten-ohne-speicher-s3).
   - **Dateien:** `state.js:140`, `save/world-store.js:319`, `session.js:203`, `session.js:213`, `session.js:451`, `session.js:638`, `session.js:667`, `ui/hud.js:287`, `ui/lobby.js`
   - **Verträglichkeit:** Kein neues Protokoll, das Feld `saved.error` ist schon ein freier Text. Welten unverändert.
   - **Fertig, wenn:** Mit gesperrter Datenbank auf einem Gerät zeigt keines der beiden „Auf beiden Geräten gesichert“, die Weltliste nennt die Welt nicht gemeinsam gesichert, und das HUD des Geräts ohne Speicher zeigt durchgehend den Hinweis. Belege: neuer Fall in `unit/1n.test.mjs` (`remote: 'volatile'`), Teil 11 in `browser/1i-abnahme.mjs` um „Gemeinsam sichern“ erweitert, beide Rollen. Anzupassen: `unit/1u.test.mjs:100` (Liste der Schlüssel).
@@ -1062,6 +1063,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
     - **Anzeige:** `posesAt` liefert für die eigene Figur die gemischte Vorausrechnung, für alle anderen weiter den Puffer mit 100 ms.
     - **Geprüft** ohne Browser in der echten Welt mit zufälligem Laufen und Springen. Bei 20 ms Laufzeit je Richtung war die Abweichung fast immer 0. Bei 50 ms mit Schwankung und 1 % Verlust lag sie im Median bei 0,06 Blöcken, in 95 % unter 0,35, mit ein bis zwei harten Sprüngen in fünf Minuten. Eine Sekunde nach dem Anhalten stand die Figur höchstens 0,02 Blöcke daneben. Probe: `korrekturen/proben/netz-proben/vorausrechnen.mjs`
     - **Grenze:** Die Gastgeberin prüft Bauwünsche weiter an ihrem Stand. Im vollen Lauf kann ein Block knapp außer Reichweite abgelehnt werden. Eigene Bauten erscheinen weiter erst nach der Bestätigung.
+  - **Zurückgestellt (O2, Abnahme k20):** Eingabeschlange bei der Gastgeberin. Beim Loslassen gleitet die Figur des Gasts manchmal bis zu 0,215 Blöcke nach. Nach der Geräteprobe entscheiden: [k20, Abschnitt 6](berichte/k20/VORLAGE.md#o2--eingabeschlange-bei-der-gastgeberin-n7).
   - **Dateien:** `play.js:106`, `play.js:1036`, `play.js:1056`, `play.js:1086`, `play.js:1225`, `play.js:1428`, `net/protocol.js:98`
   - **Verträglichkeit:** Spielstand unverändert. `ack` ist ein zusätzliches Feld, die Feldprüfung erlaubt es. Ohne `ack` spielt der Gast wie heute.
   - **Fertig, wenn:** `netz/eingabe-verzug.mjs` aus dem Review misst beim Gast höchstens 60 ms im Median bis zum Losgehen (heute 131) und unter 30 ms Nachlaufen (heute 100). Springen, Treppen, Türen, Ballonfahrt, Schlafen und Fallen laufen in `1k`, `2i-hof`, `6i` und `7q` ohne Rucken. Die Probe wird eine reine Prüfung.
@@ -1096,7 +1098,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
 *Neues Protokoll, Inhaltsstand 6, Generator 3 · erscheint gemeinsam mit Stufe 4*
 
-- [ ] <a id="h1"></a>**H1 · Kaufen, Herstellen und Verkaufen bringt nirgends mehr Gewinn, und jedes Erz braucht sein Werkzeug**
+- [x] <a id="h1"></a>**H1 · Kaufen, Herstellen und Verkaufen bringt nirgends mehr Gewinn, und jedes Erz braucht sein Werkzeug** · 31.12.2026 · dc2b0a94
   - **Behebt:** [HOF-01](berichte/review/2026-12-22/hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle), [SP1-24](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-24--glimmererz-macht-den-hof-wirtschaftlich-überflüssig), [SP2-03](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-03--die-höhle-neben-dem-hof-macht-den-garten-an-tag-3-überflüssig) (hoch)
   - **Lösung:**
     - Die vier Waffen in `COMBAT_ITEMS` verlieren ihr Feld `sell` (Wanderstab 20, Kupferschwert 70, Schleuder 25, Glimmerlaterne 140). Damit sind sie unverkäuflich wie alle anderen Werkzeuge. Nur der Glimmerfunke behält 12.
@@ -1110,7 +1112,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration. Waffen, die beim Update schon in der Versandkiste liegen, bleiben dort liegen und lassen sich zurücknehmen (`tradeSystem` behält Unverkäufliches). Verdientes Geld und schon gefundenes Erz bleiben. Preise gelten nur, wenn beide dieselbe Fassung haben: `protocol` in `versions.js` steigt einmal gemeinsam für alle Regeländerungen dieses Dokuments.
 
-- [ ] <a id="h6"></a>**H6 · Kochen lohnt sich überall ähnlich, kein Gericht sticht alle aus**
+- [x] <a id="h6"></a>**H6 · Kochen lohnt sich überall ähnlich, kein Gericht sticht alle aus** · 31.12.2026 · 443d0775
   - **Behebt:** [HOF-14](berichte/review/2026-12-22/hof/BERICHT.md#hof-14--bauernbrot-ist-im-sommer-konkurrenzlos-einige-aufwendige-waren-lohnen-kaum) (niedrig)
   - **Lösung:** Jedes Gericht liegt danach zwischen 1,25 und 1,75 × Zutatenwert.
     - Mehl: Verkauf 30 → **18**. Rezept bleibt 2 Weizen.
@@ -1123,7 +1125,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `2k.test.mjs` und die Prüfung aus H1 grün sind. Das Jahresmodell bleibt motivierend, in einer Kopie gerechnet: gemütlich unverändert 3354 Münzen nach einem Jahr, „wie ein Hofspiel“ 3729 (vorher 4584), fleißig 13 530 (vorher 20 750). Die fleißige Spielweise lohnt sich weiter fast vierfach.
   - **Umfang:** klein · **Braucht:** H1 (gemeinsame Preisprüfung)
 
-- [ ] <a id="h4"></a>**H4 · Alle 24 neuen Pflanzen kommen in die Küche oder ins Dorf**
+- [x] <a id="h4"></a>**H4 · Alle 24 neuen Pflanzen kommen in die Küche oder ins Dorf** · 31.12.2026 · b68fc3da
   - **Behebt:** [HOF-09](berichte/review/2026-12-22/hof/BERICHT.md#hof-09--die-24-neuen-pflanzen-kann-man-nur-verkaufen), [GES-07](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-07--24-von-40-pflanzen-kann-man-nur-verkaufen), [SP1-27](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-27--stoff-gegen-salat-zwei-aufträge-zahlen-einen-bruchteil-ihres-einsatzes) (mittel)
   - **Lösung:** Zwanzig Gerichte am Ende von `DISHES`, zwölf zweite Lieblingsgeschenke, zwei umgestellte Aufträge, breiterer Ankauf. Verkauf etwa 1,4 × Zutatenwert, Energie nach der Regel über `DISHES`, höchstens 60. Farben wählt die Umsetzung passend zur Hauptzutat.
 
@@ -1171,7 +1173,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** H6 (die Preise rechnen mit Mehl zu 18)
   - **Verträglichkeit:** Nur neue Kennungen am Ende der Listen, keine Migration. Wer Miras oder Selmas Auftrag schon angenommen hat, sieht den neuen Wunsch. Behaltener Stoff bleibt.
 
-- [ ] <a id="h5"></a>**H5 · Besondere Rezepte verdient ihr euch bei den Leuten und in der Geschichte**
+- [x] <a id="h5"></a>**H5 · Besondere Rezepte verdient ihr euch bei den Leuten und in der Geschichte** · 31.12.2026 · 54f65e73
   - **Behebt:** [GES-13](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-13--das-rezeptbuch-füllt-sich-kaum), [HOF-11](berichte/review/2026-12-22/hof/BERICHT.md#hof-11--minzsaat-als-belohnung-bei-rosweth-ist-keine) (niedrig)
   - **Lösung:** Eine Tabelle `RECIPE_GIFTS` in `content/people/unlocks.js`, ausgewertet in `friendRecipeLock`. Jede Zeile nennt Rezepte und genau eine Bedingung: `quest: personId` (Auftrag erledigt), `side: personId` (Nebengeschichte zu Ende) oder `chapter: { id, step }` (Schritt in `done`).
 

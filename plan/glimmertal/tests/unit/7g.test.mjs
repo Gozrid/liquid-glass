@@ -131,10 +131,10 @@ const energy = (a, b = 100) => ({ a: { value: a, max: 100 }, b: { value: b, max:
 const FOODS = R.GOODS.filter((g) => g.kind === 'food');
 const BUFFED = FOODS.filter((f) => f.buff);
 
-test('Tabellen: 40 Gerichte, davon 12 mit Stärke, DISHES ergibt Gegenstand und Rezept', () => {
-  assert.equal(FOODS.length, 40);
-  assert.equal(R.DISHES.length, 24);
-  assert.deepEqual(Object.fromEntries(R.BUFF_KINDS.map((k) => [k, BUFFED.filter((f) => f.buff.kind === k).length])), { speed: 4, light: 4, stamina: 4 });
+test('Tabellen: 60 Gerichte, davon 18 mit Stärke, DISHES ergibt Gegenstand und Rezept', () => {
+  assert.equal(FOODS.length, 60);
+  assert.equal(R.DISHES.length, 44);
+  assert.deepEqual(Object.fromEntries(R.BUFF_KINDS.map((k) => [k, BUFFED.filter((f) => f.buff.kind === k).length])), { speed: 6, light: 6, stamina: 6 });
   for (const d of R.DISHES) {
     const def = itemDef(`item.food.${d.id}`);
     assert.ok(def && def.kind === 'food' && def.energy === d.energy && def.sell === d.sell, d.id);
@@ -145,7 +145,7 @@ test('Tabellen: 40 Gerichte, davon 12 mit Stärke, DISHES ergibt Gegenstand und 
     assert.equal(recipe.days ?? 0, d.days);
     if (d.buff) {
       assert.ok(Object.isFrozen(def.buff) && R.BUFF_KINDS.includes(def.buff.kind), d.id);
-      assert.ok(Number.isSafeInteger(def.buff.ticks) && def.buff.ticks >= 2400 && def.buff.ticks <= 7200, d.id);
+      assert.ok(Number.isSafeInteger(def.buff.ticks) && def.buff.ticks >= 2400 && def.buff.ticks <= 9600, d.id);
     } else assert.equal(def.buff, undefined, d.id);
   }
   // Die 16 Gerichte des Basis-Commits stehen unverändert vorn, alle neuen dahinter.
@@ -277,6 +277,8 @@ test('block.remove: gewachsene Blöcke kosten Kraft nach Tabelle, mit jedem Werk
         const items = i === 0 ? {} : { [`item.tool.${row.tool}.${R.TIERS[i - 1]}`]: 1 };
         const buff = stamina ? { a: { kind: 'stamina', until: START + 10 } } : {};
         const h = host({ records: { inventory: inv('a', items), energy: energy(50), buff } });
+        // Korrekturen H1: Eisen- und Glimmererz brechen erst ab ihrer Spitzhacke (alle Fälle in unit/k22.test.mjs)
+        if (R.oreTool(id, { items })) { assert.equal(h.act('a', 'block.remove', { pos }).reason, 'no_tool'); assert.equal(h.energy('a'), 50); continue; }
         h.ok('a', 'block.remove', { pos });
         const want = row ? R.digCost(id, { items }, stamina) : 0;
         assert.equal(50 - h.energy('a'), want, `${id} Stufe ${i}${stamina ? ' mit Ausdauer' : ''}`);
@@ -337,13 +339,13 @@ test('block.remove: ohne Kraft lehnt die Regel mit no_energy ab und nichts ände
 });
 
 test('Wiederholte Aktions-ID verbraucht nichts doppelt', () => {
-  const h = host({ records: { energy: energy(50) } });
+  const h = host({ records: { inventory: inv('a', { 'item.tool.pick.copper': 1 }), energy: energy(50) } });
   const first = h.submit('a', 'block.remove', { pos: NATURAL['block.ore_iron'] }, 7);
   assert.equal(first.result.accepted, true);
   const again = h.submit('a', 'block.remove', { pos: NATURAL['block.ore_iron'] }, 7);
   assert.equal(again.delta, null);
   assert.deepEqual(again.result, first.result);
-  assert.equal(h.energy('a'), 50 - R.DIG['block.ore_iron'].cost[0]);
+  assert.equal(h.energy('a'), 50 - R.DIG['block.ore_iron'].cost[2]);
   assert.equal(h.inv('a')['block.ore_iron'], 1);
   const eat = h.submit('b', 'food.eat', { itemId: 'item.food.mint_tea' }, 3);
   assert.equal(eat.result.reason, 'no_material');
@@ -397,7 +399,7 @@ test('Stärke: ein Gericht mit Stärke darf man auch satt essen, ohne Stärke bl
 });
 
 test('Stärke endet nach until auch nach Speichern und Laden', () => {
-  const h = host({ records: { inventory: inv('a', { [STEW]: 1 }), energy: energy(20) } });
+  const h = host({ records: { inventory: inv('a', { [STEW]: 1, 'item.tool.pick.iron': 1 }), energy: energy(20) } });
   h.ok('a', 'food.eat', { itemId: STEW });
   const until = h.records('buff').a.until;
   h.steps(100);
@@ -415,13 +417,13 @@ test('Stärke endet nach until auch nach Speichern und Laden', () => {
   const dig = (pos) => again.submitAction({ actorId: 'a', actionId: ++actionId, kind: 'block.remove', payload: { pos } });
   let before = energyOf(again.readState(), 'a').value;
   dig(NATURAL['block.ore_iron']);
-  assert.equal(before - energyOf(again.readState(), 'a').value, R.DIG['block.ore_iron'].cost[0] / 2);
+  assert.equal(before - energyOf(again.readState(), 'a').value, R.DIG['block.ore_iron'].cost[3] / 2);
   again.setClock(until);
   again.step(1 / 20, {});
   assert.equal(C.buffOf(again.readState().records, 'a', until), null);
   before = energyOf(again.readState(), 'a').value;
   dig(NATURAL['block.ore_glimmer']);
-  assert.equal(before - energyOf(again.readState(), 'a').value, R.DIG['block.ore_glimmer'].cost[0], 'nach until volle Kosten');
+  assert.equal(before - energyOf(again.readState(), 'a').value, R.DIG['block.ore_glimmer'].cost[3], 'nach until volle Kosten');
 });
 
 test('Essen am Tisch: beide in Reichweite desselben Tischs erhalten den Bonus einmal, ohne Tisch keinen', () => {

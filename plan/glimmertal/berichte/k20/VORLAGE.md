@@ -60,7 +60,7 @@ Diese Tore startet `phase2-pruefen.py --phase 8` nicht, außer `k02`, `6i`, `0d-
 | `k19` | B15, B21, B22, B23, Fokus des Abspanns | |
 | `k20` | Anzeigen und Touch-Flächen am Handy hochkant, auch 390 × 664 | |
 
-Gegenproben, die rot enden müssen: `GLIMMER_GEGENPROBE=ohne` mit `echt-maus` und `echt-router`, dazu `k04-partie gegenprobe`.
+Gegenproben: `GLIMMER_GEGENPROBE=ohne` mit `echt-maus` und `echt-router` muss rot enden. `k04-partie gegenprobe` endet grün, es erwartet den Klickverlust ohne die Korrektur selbst.
 
 ### 3b · Bestand
 

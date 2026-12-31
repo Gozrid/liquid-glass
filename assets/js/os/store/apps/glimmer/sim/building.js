@@ -21,6 +21,7 @@
 //   buildingRules = { 'block.set', 'block.remove', 'ghost.set', 'ghost.remove', 'ghost.accept', 'ghost.clear' }
 //     block.set { pos, blockId }     wie 8.4; ein Vorschlag auf der Zelle verschwindet in derselben Revision
 //     block.remove { pos }           wie 8.4; belegte Gemeinschaftstruhe: chest_not_empty. Auf die Leiste nach 9.7.
+//                                    Korrekturen H1: danach no_tool, solange für ein gewachsenes Erz die Spitzhacke fehlt (oreNeed).
 //                                    7G (technik.md 16.5): danach no_energy. Ein gewachsener Block aus DIG (content/recipes.js),
 //                                    der nicht aus einer Spieleränderung stammt, kostet digCost mit dem besten Werkzeug aus dem
 //                                    Inventar, mit Stärke 'stamina' die Hälfte. Der Energiedatensatz gehört in dieselbe Revision.
@@ -31,6 +32,8 @@
 //   contentsOf(ctx, pos, blockId) → { items: [[itemId, n]…], records }   Futter des Trogs, ein Honig aus dem vollen Stock, vom
 //                                    Auftrag am Hofgerät das fertige Gericht oder vorher seine Zutaten. records löscht den Datensatz
 //   digEnergy({ world, state }, actorId, pos) → Kraft, die block.remove dort kosten würde (7G, auch für Hinweise)
+//   oreNeed({ world, state }, actorId, pos) → Spitzhacke (aus TOOLS), die dort noch fehlt, oder null. Selbst gesetztes Erz und alles
+//                                    im Ort Kammgebirge (Ader der Geschichte) geht mit jedem Werkzeug
 //     ghost.set { pos, blockId }     fester Block, Zelle in Grenzen, Reichweite und leer, kein Material nötig
 //     ghost.remove { pos }           jede Figur darf jeden Vorschlag entfernen
 //     ghost.accept { pos }           wie block.set mit dem Block des Vorschlags; Block, Material und Vorschlag in einer Revision
@@ -76,7 +79,7 @@ import { FEED, HONEY } from '../content/farm.js';
 import { recipeOf, stationOf } from '../content/recipes.js';
 import { inventoryOf, countOf, take, give, toBar, inventoryRecord } from './inventory.js';
 import { spend } from './clock.js';                                   // 7G: Kraft fürs Abbauen
-import { buffOf, digCost } from '../content/recipes.js';              // 7G: Tabelle und Stärke, reine Daten
+import { buffOf, digCost, oreTool } from '../content/recipes.js';              // 7G: Tabelle und Stärke, reine Daten
 
 export const AIR = 'block.air';
 export const GHOST_LIMIT = 64;
@@ -450,6 +453,16 @@ export function digEnergy({ world, state }, actorId, pos) {
   return cost > 0 && !placedCell(world, pos) ? cost : 0;
 }
 
+/** Orte, in denen jedes Erz mit jedem Werkzeug bricht: Die Geschichte darf nie an einer Spitzhacke hängen (Korrekturen H1). */
+const FREE_ORE = 'kammgebirge';
+/** Die Welt fragen, nicht state.places: Dort fehlen die Gebiete der Geschichte, ihr Ursprung steht in records.storyPlace. */
+const inFreePlace = (world, pos) => typeof world.inPlace === 'function' && world.inPlace(FREE_ORE, ...pos);
+
+export function oreNeed({ world, state }, actorId, pos) {
+  const need = oreTool(world.getBlock(...pos), inventoryOf(state, actorId));
+  return need && !inFreePlace(world, pos) && !placedCell(world, pos) ? need : null;
+}
+
 export const buildingRules = Object.freeze({
   /** Setzen: Ziel leer und frei von Figuren, ein Stück des Blocks wird verbraucht, ein Vorschlag dort verschwindet. */
   'block.set'(ctx, { actorId, payload }) {
@@ -468,6 +481,7 @@ export const buildingRules = Object.freeze({
     if (id === 'block.chest' && Object.keys(ctx.state.records.chest?.[ghostKey(pos)]?.items ?? {}).length) {
       return { reject: 'chest_not_empty' };
     }
+    if (oreNeed(ctx, actorId, pos)) return { reject: 'no_tool' };
     const records = [inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), id, 1), id))];
     // 7G · Graben kostet Kraft: nur gewachsene Blöcke, die keine Figur gesetzt hat
     const cost = digEnergy(ctx, actorId, pos);

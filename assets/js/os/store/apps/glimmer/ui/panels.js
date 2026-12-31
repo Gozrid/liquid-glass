@@ -354,7 +354,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
         const reason = r.locked ? `. ${r.locked}` : locked ? `, es fehlen ${listText(check.missing, nameOf)}` : '';
         return h('button', { type: 'button', dataset: { act: 'recipe', recipe: r.id, locked: String(locked) }, class: [on ? 'is-sel' : '', locked ? 'is-locked' : ''].filter(Boolean).join(' '),
           'aria-pressed': String(on), 'aria-label': recipeName(r) + reason },
-        out ? sw(out) : null, h('span.glim-pan-name', recipeName(r), r.locked ? h('small', 'Bauplan fehlt') : small));
+        out ? sw(out) : null, h('span.glim-pan-name', recipeName(r), r.locked ? h('small', out?.startsWith('item.food.') ? 'Rezept fehlt' : 'Bauplan fehlt') : small));
       })));
     }
     const info = selInfo();
@@ -403,7 +403,7 @@ export function mountPanels(root, { blocks, onAct = () => {}, onClose = () => {}
       body.push(inv.length ? h('div.glim-pan-list', { role: 'group', 'aria-label': 'Verkaufen', dataset: { id: 'sell' } }, ...inv.map(({ id, n }) => itemButton('sell', id, `${de(n)} Stück · je ${coinsText(sellOf(id))}`)))
         : h('p.glim-pan-empty', 'Nichts dabei, was sich verkaufen lässt.'));
       body.push(h('h3', 'In der Kiste'));
-      body.push(ship.length ? h('div.glim-pan-list', { role: 'group', 'aria-label': 'In der Kiste', dataset: { id: 'crate' } }, ...ship.map(([id, n]) => itemButton('crate', id, `${de(n)} Stück · ${coinsText(sellOf(id) * n)}`)))
+      body.push(ship.length ? h('div.glim-pan-list', { role: 'group', 'aria-label': 'In der Kiste', dataset: { id: 'crate' } }, ...ship.map(([id, n]) => itemButton('crate', id, `${de(n)} Stück · ${sellOf(id) > 0 ? coinsText(sellOf(id) * n) : 'unverkäuflich, nehmt es zurück'}`)))
         : h('p.glim-pan-empty', 'Die Kiste ist noch leer.'));
       const total = shipValue(data?.shipping, sellOf);
       body.push(h('div.glim-pan-total', { dataset: { value: String(total) } }, 'Erwarteter Erlös:', h('b', coinsText(total)), h('span', '– wird heute Nacht abgeholt.')));
