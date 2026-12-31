@@ -203,12 +203,12 @@ test('B1: feste Sätze je Aktion, an den echten Regeln', () => {
   ]) assert.deepEqual(run.say(0, kind, payload), [reason, text], kind);
 
   const later = 'Noch nicht so weit – schau morgen wieder.';
-  assert.deepEqual(run.say(0, 'hive.collect', { pos: [x, y, z - 2] }), ['not_ready', later]);
+  assert.deepEqual(run.say(0, 'hive.collect', { pos: [x, y, z - 2] }), ['not_ready', 'Die Bienen brauchen mehr blühende Blumen im Umkreis.']);   // Korrekturen H9
   const person = run.village.personAt('jorin', run.state().clock.tick, run.state().records);
   run.put({ records: [{ collection: 'villageQuest', id: 'jorin', value: null }] });
   run.beside(0, person.pos.map(Math.floor));
   assert.deepEqual(run.say(0, 'village.quest.complete', { personId: 'jorin' }), ['not_ready', 'Nehmt den Auftrag zuerst an.']);
-  for (const kind of ['craft.collect', 'animal.collect', 'hive.collect']) assert.equal(hud.reasonText('not_ready', kind), later);
+  for (const kind of ['craft.collect', 'animal.collect']) assert.equal(hud.reasonText('not_ready', kind), later);
 });
 
 test('B1: Das Tagebuch zeigt, wer seine Station verlassen hat, und play.js bildet genau einen Satz', () => {

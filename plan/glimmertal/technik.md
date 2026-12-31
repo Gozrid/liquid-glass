@@ -264,6 +264,7 @@ world.setPlaces(places)   → [[cx,cy,cz]…]                   ersetzt die Orts
 world.edits()          → [BlockEdit…]                       letzte Änderung je Position, sortiert nach y, dann z, dann x
 world.meshInput([cx,cy,cz], jobId) → { chunkPos, jobId, blocks: Uint16Array(5832), light: Uint8Array(5832) }
 world.anchors()        → [{ placeId, id, kind, pos: [x,y,z] in Weltkoordinaten }…]
+world.inPlace(id,x,y,z) → boolean                           Zelle liegt im Quader (origin, size) der Ortsauflage id
 world.skyTop(x,z)      → oberste lichtundurchlässige Zelle der Spalte oder null
 world.stats()          → { cached, generated, cache, edits, placeCells }
 world.meta, world.blocks, world.bounds
@@ -325,6 +326,7 @@ readState() → Checkpoint                                   bestätigter Stand 
 - **Reihenfolge am Eingang.** `unknown_actor` liefert `rev: null` ohne Delta. Die Wiederholung der zuletzt verbuchten ID wird vor `unknown_kind` erkannt. Verbucht wird nur eine ID, die größer ist als die zuletzt verarbeitete.
 - **Fehlerhafte Daten.** `submitAction` und `applyDelta` werfen bei falsch geformten Daten, fremder Welt oder fehlerhafter Regel und ändern dann nichts. Die Sitzung fängt das ab und gleicht neu ab.
 - **Bewegung.** `sim/movement.js` exportiert `WALK_SPEED` 4,3, `JUMP_SPEED` 9, `GRAVITY` 28, `MAX_FALL` 40, `PITCH_LIMIT` 1,55 und `MAX_DT` 0,1, dazu `lookDir`, `forwardOf`, `rightOf`, `eyeOf(pos, BODY)`, `bodyOverlapsCell(pos, cell, BODY)` und `stepActor`. Figuren behindern einander bei der Bewegung nicht.
+- **Im Wasser (Korrektur W1).** `stepActor` bekommt als letzten Parameter `wet(x, y, z)`, ohne Angabe überall trocken. Die Simulation und das Vorausrechnen beim Gast übergeben `wetOf(water)`: Eine Zelle trägt ab Wasserstufe 4. Es zählen die Zelle der Füße (`y + 0,05`) und die der Brust (`y + 0,9`). „Springen“ gehalten hebt mit `SWIM_UP` 4,5 Blöcken/s, solange die Brust nass ist oder die Füße mehr als 0,3 unter dem Spiegel sind. Darüber stößt sich die Figur ab, die Füße kommen `SWIM_OUT` 1,35 über den Spiegel. So führt jedes Ufer hinaus, das höchstens einen Block über dem Wasser liegt. Ohne „Springen“ sinkt sie höchstens mit `SINK` 3 Blöcken/s, am Grund läuft sie wie an Land. Der Rundgang im Baumeister kennt kein Wasser. Der Hinweis `tauchen` (`ui/controls.js`) kommt je Gerät einmal.
 - **Hilfen für spätere Regeln** aus `sim/actions.js`: `REASONS`, `AIR`, `isCell`, `inReach`, `actorInCell`, `checkTarget`, `blockDef`. `sim/inventory.js` exportiert `inventoryOf`, `countOf`, `normalize`, `take`, `give`, `transfer` und `inventoryRecord`.
 - Die Sitzung legt eine neue Welt an: Welt-ID, zwei Figuren an `spawn.1` und `spawn.2`, Startmaterial. Die Gastgeberin spielt die Figur aus ihrem `hello`, das Gastprofil ohne Zuordnung übernimmt die andere.
 
@@ -502,6 +504,7 @@ records.ghost['x,y,z']      = { pos: [x,y,z], blockId, by: actorId }        9.8
 
 ```text
 block.set { pos, blockId } · block.remove { pos }            wie 8.4; liegt auf der Zelle ein Bauvorschlag, entfernt block.set ihn in derselben Revision
+                                                              gewachsenes Erz ohne passende Spitzhacke: no_tool, vor no_energy (16.5)
 inventory.bar { bar }                                         9.7
 look.set { look }                                             9.5
 gesture.show { kind, target? } · gesture.stop {}              9.6
@@ -1043,7 +1046,7 @@ records.rest[actorId]      = { bed: [x,y,z], tick }
 - **Kalender.** Tag 1 ist der 1. Frühling im Jahr 1. `calendarOf` ist rein.
 - **`rest.start { pos }`.** `invalid` · `out_of_bounds`, `out_of_reach` (`checkTarget`) · `nothing_there` (kein `block.bed`) · `too_early` (vor 12:00, H17) · `occupied` (die andere Figur ruht in diesem Bett). Schreibt `rest[actorId]` mit `flush: true`. Ruht danach auch die andere Figur, stellt dieselbe Revision die Uhr auf 06:00 des nächsten Tags (`clock`). `rest.stop {}` entfernt den Datensatz, ohne Datensatz angenommen ohne Änderung.
 - **`daySystem`.** Ist `timeOf(tick).day` größer als `calendar.main.day`: eine Revision mit `calendar.main = { day: heute }`, der Energie jeder Figur und ohne `rest`-Datensätze. Wer ab Mittag schläft, bekommt dieselbe Abrechnung wie nach einem Schlaf um 22 Uhr. Energie am Morgen: 100, wer vor 00:00 im Bett lag. 90, wer danach ins Bett ging. 60, wer um 02:00 nicht im Bett lag. Höchstens 50, wessen Energie am Tagesende 0 war. Gegenstände gehen nie verloren. Fehlt `calendar.main` (ältere Welt), schreibt das System nur den heutigen Tag.
-- **Energie.** Regeln, die Kraft kosten, rufen `spend` und lehnen bei `null` mit `no_energy` ab. Der Datensatz gehört in dieselbe Gruppe. Kalender- und Energiehilfen (`calendarOf`, `dayOf`, `energyOf`, `spend`, `restore` samt Konstanten) liegen schon im Basis-Commit, damit F und K dagegen bauen. S ergänzt Ruhe, Tagesabrechnung, Systeme und die Gründe.
+- **Energie.** Regeln, die Kraft kosten, rufen `spend` und lehnen bei `null` mit `no_energy` ab. Der Datensatz gehört in dieselbe Gruppe. Kalender- und Energiehilfen (`calendarOf`, `dayOf`, `energyOf`, `spend`, `restore` samt Konstanten) liegen schon im Basis-Commit, damit F und K dagegen bauen. S ergänzt Ruhe, Tagesabrechnung, Systeme und die Gründe. Kraft bleibt auf dem Hof großzügig, das ist entschieden (H14): Ein gemütlicher Hof mit 30 bis 45 Beeten schickt niemanden früh ins Bett. Sie zählt beim Graben im Berg und gegen Wesen.
 - **Neue Ablehnungsgründe** in `REASONS`, angehängt in dieser Reihenfolge: `too_early`, `no_energy`, `no_tool`, `no_water`, `not_needed`, `not_ripe`, `wrong_season`, `not_ready`, `no_room`, `no_station`, `unknown_recipe`, `no_coins`, `not_for_sale`, `full`.
 - Bestehende Prüfungen bleiben grün. `step` ohne Systeme liefert `deltas: []`.
 
@@ -1082,9 +1085,14 @@ seed.take { pos }                     unverändert (10.3)
 farm.till { pos }                     invalid · checkTarget · not_tillable (kein block.grass und kein block.dirt, oder Zelle darüber nicht Luft) · no_energy
                                       Kraft: Hacke aus toolOf(inventory, 'hoe').energy, ohne Hacke 5. Keine Freischaltung mehr nötig.
                                       → blocks block.soil, field[pos], energy
+farm.till { pos, wide: true }         dieselben Prüfungen für das Ziel. Mit derselben Kraft hackt die beste Hacke `power` Felder (H11, `tillCells`):
+                                      Eisen (3) eine Reihe von der Figur weg, Glimmer (9) drei mal drei mit dem Ziel in der vorderen Mitte.
+                                      Felder auf gleicher Höhe ohne Gras oder Erde, ohne Luft darüber oder außerhalb der Welt fallen weg.
+                                      Gesendet wird wide nur mit einer Hacke in der Hand, wenn sie mehr als ein Feld schafft
 farm.sow { pos, itemId }              wie 10.3 ohne locked, dazu wrong_season (heutige Jahreszeit nicht in crop.seasons) vor no_material
                                       → crop = { id, sown, by, days: 0 }
-farm.water { pos }                    invalid · checkTarget · not_soil (kein Feld) · no_tool (keine Kanne) · no_water (Kanne leer)
+farm.water { pos }                    invalid · checkTarget · not_soil (kein Feld) · no_tool (keine Kanne)
+                                      · not_needed (Regen, oder reif, verdorrt, ausgewachsener Baum: `needsWater`, H12) · no_water (Kanne leer)
                                       · not_needed (wet ist heute) · no_energy (Kraft 1)   → field.wet = heute, can − 1, energy
 can.fill { pos }                      invalid · checkTarget · no_tool · no_water (weder block.water noch ctx.water.levelAt(pos) > 0)
                                       → can.water = toolOf(inventory, 'can').power
@@ -1092,6 +1100,9 @@ farm.harvest { pos }                  invalid · checkTarget · not_soil (kein F
                                       reif: Ernte ins Inventar (give, toBar). Trägt sie erneut: days = crop.days − regrow, ripe entfällt.
                                       Sonst und bei dead (ohne Ernte, ohne Kraft): Pflanze weg, Block wieder block.soil.
 farm.clear { pos }                    invalid · checkTarget · not_soil (kein Feld oder Feld mit Pflanze)   → Feld weg, Block block.grass
+farm.clear { pos, uproot: true }      invalid · checkTarget · not_soil (kein Feld mit Pflanze auf block.soil_sown) · not_needed (reif oder verdorrt)
+                                      → Pflanze weg, Block block.soil, tilled und wet bleiben. Ein Baum gibt seinen Setzling zurück (H8).
+                                      „Abbauen“ fragt vorher nach und sendet erst beim zweiten Mal binnen drei Sekunden (hof.js · clearOf, askTwice)
 animal.place { pos, itemId }          invalid · checkTarget · nothing_there (kein block.trough) · no_material · no_room (schon 4 Tiere an diesem Trog)
                                       → animal['a' + (state.rev + 1)] = { id, kind, home: pos, born: heute, since: 0, mood: 3 }, inventory
 animal.feed { pos }                   invalid · checkTarget · nothing_there · no_material (kein item.feed) · full (Trog voll)
@@ -1103,11 +1114,11 @@ hive.collect { pos }                  invalid · checkTarget · nothing_there (k
 
 - **`farmSystem`.** Ist `farmday.main.day` kleiner als `calendar.main.day`, rechnet es genau einen Tag ab (den Morgen von `d = farmday.day + 1`) und liefert eine Revision. Fehlt `farmday.main`, schreibt es nur den heutigen Tag. Für den Morgen von `d` zählt der Vortag `d − 1`:
   - **Felder.** Eine Pflanze wächst um einen Tag, wenn sie am Vortag Wasser hatte: `wet === d − 1`, Regen oder Gewitter am Vortag, oder `ctx.water.near(pos, 3)` nach `ctx.water.settle()`. Ab `days ≥ crop.days` ist sie `ripe`. Gehört die Jahreszeit von `d` nicht zu `crop.seasons`, wird sie `dead`. Der Block bleibt `block.soil_sown`.
-  - **Tiere.** Liegt im Trog `home` genug Futter (und steht dort ein `block.trough`), frisst das Tier: `fed = d`, `since + 1`, bei `since ≥ every` wird es `ready`. Sonst sinkt `mood` um 1 (nie unter 0). Tiere am selben Trog fressen in der Reihenfolge ihrer Kennung.
-  - **Bienen.** `since + 1`, wenn am Vortag kein Winter und kein Gewitter war und im Umkreis `HIVE_RADIUS` mindestens `HIVE_FLOWERS` Blumen ab Stufe 2 stehen. Bei `since ≥ HIVE_EVERY`: `ready`. Ein neu gesetzter Bienenstock erhält seinen Datensatz mit der ersten Abrechnung.
+  - **Tiere.** Liegt im Trog `home` genug Futter (und steht dort ein `block.trough`), frisst das Tier: `fed = d`, `since + 1`, bei `since ≥ every` wird es `ready`. Sonst sinkt `mood` um 1 (nie unter 0). Tiere am selben Trog fressen in der Reihenfolge ihrer Kennung. Laune sinkt nur durch Hunger. Zweimal Streicheln genügt für immer. Das ist entschieden (H13): Tiere verzeihen alles, gestreichelt wird, weil es schön ist.
+  - **Bienen.** `since + 1`, wenn am Vortag kein Winter und kein Gewitter war und im Umkreis `HIVE_RADIUS` mindestens `HIVE_FLOWERS` Blumen ab Stufe 2 stehen, die an diesem Morgen noch keine `HIVES_PER_FLOWER` (3) Stöcke versorgen (H9). Die Stöcke belegen ihre Blumen in der Reihenfolge ihrer Zellschlüssel (`hivesFed`). Bei `since ≥ HIVE_EVERY`: `ready`. Ein neu gesetzter Bienenstock erhält seinen Datensatz mit der ersten Abrechnung.
 - **Wetter.** `weatherOf` hängt nur von `seed` und `day` ab. Schnee gibt es nur im Winter, Regen und Gewitter nur außerhalb des Winters, je Jahreszeit mindestens zwei Regentage. Der erste Tag einer Welt ist sonnig.
 - **Tiere im Bild.** `animalPose` läuft ruhig um `home` (höchstens `roam` Blöcke, auf der Höhe von `home`), `tick` ist die Uhr. Es prüft keine Blöcke: Zäune sind Gestaltung.
-- **Abgebaute Einrichtung.** Fehlt der Trog, hungern seine Tiere, bis dort wieder einer steht. Datensätze von Feldern, Trögen und Stöcken ohne passenden Block räumt `farmSystem` bei der Tagesabrechnung ab.
+- **Abgebaute Einrichtung.** `block.remove` legt den Inhalt in derselben Revision ins Inventar und löscht den Datensatz (H7, `contentsOf` in `sim/building.js`): Futter des Trogs, einen Honig aus dem vollen Stock, vom Auftrag am Hofgerät das fertige Gericht oder vorher seine Zutaten. Die Truhe lehnt weiter ab. Fehlt der Trog, zieht das Tier bei der nächsten Tagesabrechnung vor dem Fressen zum nächsten Trog mit weniger als `TROUGH_ANIMALS` Tieren um, höchstens 16 Blöcke waagrecht (Luftlinie) und 4 senkrecht, bei gleichem Abstand gilt der kleinere Zellschlüssel. Gesucht wird in den Ortsvorlagen (`config.troughs`), in `world.edits()` und in `records.trough`. Ohne Trog in der Nähe hungert es und zieht um, sobald einer steht. Datensätze von Feldern, Trögen und Stöcken ohne passenden Block räumt `farmSystem` bei der Tagesabrechnung ab.
 
 ### 11.4 · Wasser (FW)
 
@@ -1135,7 +1146,7 @@ createWater({ world, blocks, sources: [[x,y,z]…] }) → water
 ```text
 content/recipes.js [K, Basis I]
   TOOLS   = [{ id, kind: 'hoe' | 'can', tier: 'wood' | 'copper' | 'iron' | 'glimmer', energy, power }]        Basis I
-            item.tool.hoe.<tier>   energy 3 · 2 · 2 · 1      power (Felder je Schlag) 1 · 1 · 1 · 1
+            item.tool.hoe.<tier>   energy 3 · 2 · 2 · 1      power (Felder je Schlag) 1 · 1 · 3 · 9 (H11)
             item.tool.can.<tier>   energy 1                  power (Füllmenge) 10 · 20 · 40 · 80
   toolOf(inventory, kind) → bestes Werkzeug dieser Art im Inventar oder null                                Basis I
   GOODS    = [ItemDef…]              Werkzeuge ('tool'), Material ('material'), Gerichte ('food' mit energy)
@@ -1156,10 +1167,10 @@ records.meal[actorId]  = { tick, day, shared?: day }
 ```
 
 ```text
-craft.make { recipeId, pos?, count = 1 }   invalid · unknown_recipe (auch Rezepte mit days) · no_station (Rezept braucht eine Station:
-                                           pos fehlt, checkTarget scheitert oder dort steht nicht ihr Block) · no_material
+craft.make { recipeId, pos?, count = 1 }   invalid · unknown_recipe (auch Rezepte mit days) · recipe_locked (Rezept noch nicht
+                                           verdient, 16.9) · no_station (Rezept braucht eine Station: pos fehlt, checkTarget scheitert oder dort steht nicht ihr Block) · no_material
                                            → inventory (alles aus in weg, alles aus out dazu, mal count 1…20)
-craft.start { pos, recipeId }              nur Rezepte mit days: invalid · unknown_recipe · no_station · occupied (dort läuft schon etwas) · no_material
+craft.start { pos, recipeId }              nur Rezepte mit days: invalid · unknown_recipe · recipe_locked · no_station · occupied (dort läuft schon etwas) · no_material
                                            → station[pos] = { pos, recipeId, ready: heute + days }, inventory
 craft.collect { pos }                      invalid · no_station · nothing_there (kein Auftrag) · not_ready   → inventory, station[pos] entfällt
 food.eat { itemId, pos? }                  invalid (kein 'food') · no_material · full (Energie ist voll, Ausnahme am Tisch in 16.5)
@@ -1172,7 +1183,7 @@ order.collect { pos }                      … · nothing_there (keine Lieferung
 ```
 
 - **`tradeSystem`.** Ist `tradeday.main.day` kleiner als `calendar.main.day`: eine Revision für den Morgen. Alles aus `shipping` ist verkauft (`purse + Σ sell · n`, `ledger`), `order` wandert nach `delivery`, `tradeday` steht auf heute. So wird jeder Erlös genau einmal gutgeschrieben. Fehlt `tradeday.main`, schreibt es nur den heutigen Tag.
-- **Umfang.** Mindestens 30 Rezepte, darunter 16 Gerichte (jedes aus Ernte oder Tierprodukten des Hofs, mit `energy` und `sell`), Barren aus `block.ore_copper` und `block.ore_iron` im Ofen, Werkzeuge der Stufen Kupfer und Eisen an der Schmiede, Stoff aus `item.wool` am Webstuhl, `item.feed` aus Getreide von Hand, die Stationen und Einrichtungsblöcke selbst an der Werkbank oder von Hand (die Werkbank von Hand). Glimmer-Werkzeuge stehen in `TOOLS`, ihr Rezept folgt mit der Geschichte.
+- **Umfang.** Mindestens 30 Rezepte, darunter 16 Gerichte (jedes aus Ernte oder Tierprodukten des Hofs, mit `energy` und `sell`), Barren aus `block.ore_copper` und `block.ore_iron` im Ofen, Werkzeuge der Stufen Kupfer und Eisen an der Schmiede, Stoff aus `item.wool` am Webstuhl, `item.feed` aus Getreide von Hand, die Stationen und Einrichtungsblöcke selbst an der Werkbank oder von Hand (die Werkbank von Hand). Glimmer-Werkzeuge stehen in `TOOLS`, ihre Rezepte verdient ihr euch in der Geschichte (16.9).
 - **Kennungen der Zutaten** aus 11.1 und 11.3. Braucht K eine Kennung von F, die dort nicht steht, nimmt es eine aus der Pflichtliste.
 - **Werkzeuge** wirken aus dem Inventar, sie müssen nicht in der Hand liegen. Sie nutzen sich nicht ab.
 
@@ -1239,6 +1250,8 @@ ui/item-info.js [U, rein]
     use        „Zutat für Brot, Kuchen und 3 weitere · Verkauf: 12 Münzen“, gerechnet aus RECIPES und sell
     day        Spieltag, für den der Satz gilt (Versandkiste: morgen) · stalls = freeStalls(records, Tröge)
   infoLine(itemId, stand) → text und use in einer Zeile (Inventar). Laden, Versandkiste und Kochfenster zeigen nur text.
+  oreText(blockId) → „Dafür braucht ihr eine Eisenspitzhacke.“ für Erz, das eine braucht, sonst ''
+  recipeNewsText([recipeId…]) → „Neues Rezept: Apfelkuchen“ · „Neue Rezepte: … und …“ · ''
   searchHit(suche, [name…]) → boolean · seasonSpan(seasons, im?) · SEASON_NAME
 ```
 
@@ -1399,7 +1412,7 @@ Neue Welten speichern die drei mitgelieferten Orte als PlaceV1. Ältere Höfe be
 
 `createVillage({ world, places })` bestimmt die begehbaren Verbindungen von `door.<personId>` über `work.<personId>` zum `market` aus dem tatsächlichen Bauplan. `peopleAt(tick)` und `personAt(id, tick)` liefern zeitabhängige Weltpositionen. Nur fürs Bild nehmen beide als letztes Argument den Bruchteil `part` des laufenden Schritts (Korrektur D6), Regeln rechnen mit dem ganzen Schritt. Beide Geräte leiten sie aus denselben Blockdaten und derselben Spieluhr ab. Bei Änderungen an einem begehbaren Standort werden die gespeicherten Wege neu berechnet. Fabius besucht das Dorf am 3., 8. und 12. Tag jeder Jahreszeit. Das Fest der jeweiligen Saison findet am 12. Tag zwischen 11 und 17 Uhr statt. [Bewohnerprüfung](tests/unit/3d.test.mjs)
 
-Die Gastgeberin wertet Gespräche, Geschenke, Aufträge, Festteilnahme und Handel als reguläre Aktionen aus. `villageReputation`, `villageDaily` und `villageQuest` sind nach Person indiziert. `villageTalk` hält die letzte Antwort pro Spielerfigur, `villageFestival` die letzte gemeinsame Teilnahme nach Festkennung. Beide dürfen denselben Auftrag bearbeiten. Für ein Gespräch und ein Geschenk pro Person und Tag lässt sich jeweils einmal Ruf verdienen. Beim Fest wird die Teilnahme einmal pro Jahr für das Paar verbucht. [Koop-Prüfung](berichte/3i-dorf/README.md)
+Die Gastgeberin wertet Gespräche, Geschenke, Aufträge, Festteilnahme und Handel als reguläre Aktionen aus. `villageReputation`, `villageDaily` und `villageQuest` sind nach Person indiziert. `villageTalk` hält die letzte Antwort pro Spielerfigur, `villageFestival` die letzte gemeinsame Teilnahme nach Festkennung. Beide dürfen denselben Auftrag bearbeiten. Jede Person hat zwei Lieblingsgeschenke, `gift` und `alsoLikes` (Korrektur H4), `giftOf(person, itemId)` findet das passende. Für ein Gespräch und ein Geschenk pro Person und Tag lässt sich jeweils einmal Ruf verdienen. Beim Fest wird die Teilnahme einmal pro Jahr für das Paar verbucht. [Koop-Prüfung](berichte/3i-dorf/README.md)
 
 Im Spiel öffnet „Benutzen“ die Tafel der Person im Fadenkreuz. Der Strahl endet am nächsten Block. Die Tafel zeigt Gespräch, Geschenk und Auftrag sowie das Sortiment für die neun Personen mit einem Laden. `shop.buy` und `shop.sell` übernehmen Person, Warenkennung und Menge. Die Gastgeberin bestimmt Preis, Freischaltung, Reichweite, Kassen- und Inventarstand. Neue Tiere werden im Dorf gekauft. Frühere Bestellungen werden noch ausgeliefert. Die App verwendet Store-Version 0.7 mit Protokoll 5, Weltformat 1 und dem bestehenden Hof-Inhaltsstand 2. [Handelsvertrag und Nachweis](berichte/3k/uebergabe.md)
 
@@ -1466,6 +1479,8 @@ Ein Schritt mit `agree: 'stations'` nennt zwei verschiedene Anker in `mark` und 
 - **Anker.** Alle gespeicherten Dörfer der Musterwelten tragen die zwölf `work.*`. Die Prologmarken aus `fallbackAnchors` reichen deshalb weiter aus.
 
 Im Store verwendet Fassung 0.9 Protokoll 7 und Inhaltsstand 4. In der Standardwelt liegen die Gebiete bei `[-12,12,32]`, `[13,8,32]` und `[-36,12,16]`. Die ersten beiden schließen an den Südrand des gesamten Hofbauplans an. Beim Aufwerten eines bebauten Hofs platziert die Gastgeberin die drei Ortsboxen gemeinsam. Vorhandene Ortsboxen, Spieleränderungen einschließlich Luft und die Figuren sind belegt. `records.storyPlace[gebiet].origin` hält den gewählten Platz dauerhaft fest. Für eine zu kleine Welt bleibt die bisherige Inhaltsstufe erhalten. Die Ortsblöcke stammen aus dem Store-Paket und eigene Änderungen aus der Weltdatei.
+
+**Maße des Spiegelsees (Korrekturen W1, W4).** Die Ortsbox reicht seit 1.2 bis y 33 statt 27: In älteren Welten hing sonst in jeder fünften ein Hügel über dem See. `REGIONS[].low` ist derselbe Ort in den früheren Maßen. `regionPlacements` sucht den Platz weiter mit ihnen, jedes Gebiet liegt also in jeder Welt dort, wo es 1.1 hingelegt hätte. Erst danach bekommt der Ort seine volle Höhe. Liegt darüber ein anderer Ort oder die Weltdecke, bleibt er niedrig. Zwei Simse an den Längsseiten des Ruinenbeckens führen aus dem Wasser. Stand beim Update jemand dort im Wasser, macht der Schritt `save/content-6/w1.js` die Zellen der Figur und die Simszellen darüber wieder frei: `block.water` bis zum Spiegel (Ortszeile 5), darüber Luft. Luft allein genügt nicht, weil neben den Hausruinen kein Wasser nachliefe. So schwimmt sie aus jeder der 120 Standzellen hinaus.
 
 Im Tagebuch wählt jede Figur ihre Gabe. Setzen und Abbauen lösen die beiden Werkzeugrichtungen aus. Die Gastgeberin prüft Freischaltung, Ziel, Höhe und Reichweite und bestätigt jeden Eingriff als einzelne Revision.
 
@@ -1597,6 +1612,8 @@ Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleibe
 - **Schatzkiste.** Block `block.former_cache`. `cache.open { pos }` gibt der handelnden Figur einmal je Kiste eine Beute aus einer festen Tabelle, bestimmt aus Startwert und Position. `cache['x,y,z'] = { by, tick }` hält das Öffnen fest. Die Regel liegt in `sim/wild.js`.
 - **Inschrift.** Block `block.inscription`. `content/lore.js` liefert die Texte der Vorgeschichte. Welche Inschrift an einer Position steht, folgt aus Startwert und Position. `lore.read { pos }` vermerkt eine gelesene Inschrift einmal unter `lore[id] = { by, tick }`. Eine reine Hilfe liefert Titel und Text für Anzeige und Tagebuch.
 - **Wasser.** Erzeugte Gewässer verhalten sich wie der Bach am Hof (11.4): Beide Geräte leiten denselben Wasserstand ab.
+- **Generator 3 (Korrekturen W4 und W8, seit 1.2 für neue Geschichtswelten).** Dieselbe Wildnis mit vier Unterschieden, alle in `V3` in `world/features.js`. Der Spiegelsee hat höchstens Geländezelle 19, das Kammgebirge 25, und bis zum Ende der Angleichung steigt das Gelände ringsum höchstens einen Block je Schritt. Bäume stehen mindestens zwei Blöcke vom Weltrand. Höhlen enden acht Blöcke davor und halten vier Blöcke Abstand zur Hofhöhle. Ruinen versuchen es in 200 statt 100 von 256 Rasterzellen, Höhlen in 190 statt 128. `createWildGenerator` bekommt dafür `version`, je Fassung läuft eine eigene Instanz. Wer wissen will, ob eine Welt eine Wildnis hat, fragt `isWild(generator)`. Generator 0 bis 2 bleiben Zelle für Zelle gleich, `k24.test.mjs` hält die Prüfsummen von 2 und 3. Gerechnet über 400 Welten ([Bericht](berichte/k24/2026-12-28-04/BERICHT.md)): kein Überhang mehr, 3 statt 375 abgeschnittene Höhlen, keine schwebende Krone, im Mittel 5 statt 3 Ruinen, Glimmererz im Median 79 statt 126 Blöcke.
+- **Wandernder Fund (Korrektur W8).** An den Tagen 2, 6, 10 … legt das System `find` (`sim/finds.js`) eine Former-Kiste 35 bis 85 Blöcke vom Hof, in jeder Geschichtswelt und jeder Generatorfassung. Das passiert mit dem Tageswechsel, zwischen `farmSystem` und `tradeSystem`, damit die Morgenkarte ihn schon kennt. Datensatz `find.main = { n, pos }`: `n` ist die laufende Nummer, `pos` null, wenn sich kein Platz fand. Steht `n` schon da, legt niemand einen zweiten, auch nicht nach Laden oder Gastgeberwechsel. Die alte Kiste verschwindet mit dem nächsten Fund, offen oder nicht. Geöffnet wird mit `cache.open` wie jede andere, die Beute kommt aus `FIND_LOOT` in `content/lore.js`, reihum nach `n`. `findCircle` liefert der Karte einen Kreis mit 12 Blöcken Radius, dessen Mitte je Achse 2 bis 7 Blöcke danebenliegt. Er verschwindet mit dem Öffnen. Wer den genauen Ort braucht, nimmt `findOf(records)`.
 - **Messung.** Zeit je erzeugtem Teilstück und je Rundgang, dazu ein Vorschlag für die Weltgrenzen neuer Welten.
 
 ### 16.2 · Klang und Musik (7T)
@@ -1610,6 +1627,9 @@ Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleibe
 ### 16.5 · Küche, Werkzeug und Vorkommen (7G)
 
 Gerichte wachsen auf etwa 40. `buff[actorId] = { kind, until }` hält eine Stärke auf Zeit (Tempo, eigenes Licht, Ausdauer), `buffOf(records, actorId, tick)` liest sie. Der Essensbonus gilt am gemeinsamen Tisch. Satt darf man dort nur essen, wenn `pos` den Tisch nennt und die andere höchstens `SHARED_DISTANCE` (4) Blöcke von ihm steht oder in den letzten `SHARED_WINDOW` Schritten an ihm gegessen hat, sonst `full` (H22). `sharedMeal(delta)` erkennt die Revision des Bonus, daraus kommen auf beiden Geräten Satz, Herz (`actors[i].heart`) und Klang. Bis dahin sagt der Hinweis am Tisch „zu zweit gibt es mehr“, gemerkt als `tisch` in `glimmer.hilfe`. Die Glimmerstufe der Werkzeuge wird erreichbar, Spitzhacke und Axt kommen hinzu. Das Abbauen gewachsener Blöcke kostet Kraft nach Block und Werkzeugstufe, selbst gesetzte Baustoffe bleiben frei. Die Läden führen Erz, Barren und Stammholz, damit jede Werkzeugstufe auch in Welten mit Generator 1 erreichbar ist.
+
+- **Erz braucht sein Werkzeug (Korrektur H1).** `ORE_NEEDS` nennt die kleinste Spitzhacke: Eisenerz ab Kupfer, Glimmererz ab Eisen, sonst `no_tool`. Es zählt die beste Spitzhacke im Inventar der handelnden Figur. Ausgenommen sind Kupfererz, selbst gesetztes Erz und alles im Ort `kammgebirge` (Ader der Geschichte). Wo der Ort liegt, sagt `world.inPlace`: In `state.places` fehlen die Gebiete der Geschichte.
+- **Preise (Korrekturen H1, H6, H4).** Kein Weg aus Kaufen, Herstellen und Verkaufen bringt Gewinn, und jedes der 60 Gerichte bringt das 1,25- bis 1,75-Fache seiner Zutaten. [Preisprüfung](tests/unit/preise.test.mjs) rechnet beides für alle Läden, die Versandkiste und alle Rezepte nach. Wer einen Preis, ein Rezept oder einen Laden ändert, lässt sie laufen. Werkzeuge und Waffen haben kein `sell`.
 
 ### 16.6 · Namen, Kleidung und Tageslänge (7N)
 
@@ -1631,6 +1651,9 @@ Schatten und Wesen entstehen auf der Gastgeberseite bestimmt aus Spieluhr und We
 ### 16.9 · Karte und Geschichte (7M)
 
 Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sind gemeinsamer Zustand mit Obergrenze (Regeln in `sim/map.js`). Die Steinhälften leuchten nach Abstand und Ort. Gelesene Inschriften stehen im Tagebuch. Freundschaftsstufen schalten je Person Rezept, Ware oder Hofhilfe frei.
+
+- **Verdiente Rezepte (Korrektur H5).** `RECIPE_GIFTS` in `content/people/unlocks.js` nennt je Zeile Rezepte, einen Hinweis und genau eine Bedingung: `quest` (Auftrag erledigt), `side` (Nebengeschichte zu Ende) oder `chapter: { id, step }` (Schritt in `done`). `storyOnly` lässt das Rezept in Welten ohne `story.kammgebirge` offen. `friendRecipeLock(recipeId, records)` wertet diese Tabelle und die Stufen aus, `craft.make` und `craft.start` lehnen mit `recipe_locked` ab. Gespeichert wird nichts, die Sperre folgt aus vorhandenen Datensätzen. Gesperrt sind nur neue Gerichte und die fünf Glimmerrezepte, bekannte Rezepte kommen nicht dazu.
+- **Meldung.** `recipeNews(before, after)` nennt neu offene Rezepte zwischen zwei Ständen. `play.js` vergleicht dafür die Sammlungen aus `EARNING` vor und nach jedem Delta und reiht den Satz hinter die Freundschaftsstufen ein. Beide Geräte melden ihn.
 
 ### 16.10 · Stand nach der Lieferung 7T (`43b893e`)
 
@@ -1947,7 +1970,7 @@ Die Seite „Szenen“ zeigt alle gesehenen Szenen, auch die als `alt` vermerkte
 | `VERSIONS.app` | `1.2` | ohne neue Nummer böte der Store kein Update an |
 | `VERSIONS.protocol` | `11`, lesbar nur `11` | 1.1 (Protokoll 10) und 1.2 lehnen einander vor dem ersten Weltdatum ab, am Einladungscode (`GLIM10-…`) und an der Nachricht `hello`. Beide Seiten lesen, wer aktualisieren muss |
 | `CONTENT`, `WORLD.content` | `6` | Inhaltsstand neuer Welten |
-| `VERSIONS.generator` | `3`, lesbar `0` bis `3` | `WORLD.storyGenerator` bleibt `2`, bis W4 Generator 3 in `terrain.js` baut und die Zahl dort umstellt. Bis dahin entsteht keine Welt mit Generator 3 |
+| `VERSIONS.generator` | `3`, lesbar `0` bis `3` | neue Geschichtswelten entstehen mit `WORLD.storyGenerator` 3 (W4, 16.1), bestehende behalten ihren |
 
 Alle Pakete der Stufen 3 und 4 teilen sich diese Zahlen. Kein weiteres Paket ändert `versions.js` oder `CONTENT`.
 
@@ -1964,7 +1987,7 @@ Scheitert Schritt 2 oder 3, beginnt keine Partie, und eine Tafel nennt den Grund
 
 ### 18.3 · Einen Schritt eintragen
 
-Jeder Eintrag des Korrekturplans, der bestehende Welten ändert, hat eine Datei unter `save/content-6/`. `index.js` legt die Reihenfolge fest: `p2`, `g15`, `g6`. Ein Paket füllt nur `run` in seiner Datei. Zwei Pakete berühren so nie dieselbe Datei. Braucht ein weiterer Eintrag einen Schritt, kommen eine Datei, eine Zeile am Ende der Liste und ein Platz in `parts` (`catalog/spiele.js`) dazu.
+Jeder Eintrag des Korrekturplans, der bestehende Welten ändert, hat eine Datei unter `save/content-6/`. `index.js` legt die Reihenfolge fest: `p2`, `g15`, `g6`, `w1`. Ein Paket füllt nur `run` in seiner Datei. Zwei Pakete berühren so nie dieselbe Datei. Braucht ein weiterer Eintrag einen Schritt, kommen eine Datei, eine Zeile am Ende der Liste und ein Platz in `parts` (`catalog/spiele.js`) dazu.
 
 ```js
 export default Object.freeze({
@@ -1985,7 +2008,7 @@ export default Object.freeze({
 - Verboten, und die ganze Umstellung bricht ab (`WorldError` `content.6.<id>`, `bad_step`): eine Zelle mit eigener Änderung der Welt überschreiben, eine Zelle oder einen Datensatz zweimal schreiben, `world.info`, `actors`, `clock` oder `lastActions` schreiben (`reserved`), Werte, die JSON nicht unverändert übersteht (`NaN`, `undefined`, `Date` …), leere oder verbotene Namen, `run` als `async`, unbekannte Blöcke, Zellen außerhalb der Welt.
 - Keine Uhr, kein Zufall, nichts Gerätespezifisches.
 - `blockEdits` enthält auch, was das Spiel selbst gesetzt hat (Tore, Krone, Wasserläufe). Ein Schritt kann das nicht von Bauten der Spielerinnen unterscheiden und lässt beides stehen.
-- Die Baupläne der Orte (`places`) und die Figuren ändert ein Schritt nicht. Steht eine Figur im Weg (`ctx.figures`), bekommt ihre Zelle Luft.
+- Die Baupläne der Orte (`places`) und die Figuren ändert ein Schritt nicht. Steht eine Figur im Weg (`ctx.figures`), bekommt ihre Zelle Luft, unter einem Wasserspiegel Wasser (`w1.js`).
 
 `world.info.patched` ist die sortierte Liste der erledigten Kennungen. Neue Welten beginnen mit Stand 6 ohne `patched`: Sie haben alles schon aus dem Code, dort läuft kein Schritt. Ausnahme: Testwelten des Baumeisters ohne Platz für alle Gebiete beginnen auf einem niedrigeren Stand, dort laufen die Schritte. Was eine Umstellung nicht braucht, ist kein Schritt: Regeln, die einen alten Datensatz weiter verstehen, sind einfacher und gehen vor.
 
@@ -2015,8 +2038,7 @@ Einzelheiten stehen in [korrekturen.md](korrekturen.md) am jeweiligen Eintrag un
 
 | Einträge | Worauf achten |
 | --- | --- |
-| W4 | `versions.js` ist erledigt, `genGlow` in `world/chunks.js` fehlt in der Dateiliste, Ortsbox Spiegelsee wächst |
-| P2, G17, W1 | Figuren in neuen festen Zellen: Herzblock (62, 54, −54), Simse am Spiegelsee |
+| P2, G17 | Figuren in der neuen festen Zelle des Herzblocks (62, 54, −54). Für die Simse am Spiegelsee löst es `w1.js` mit Wasser bis zum Spiegel und Luft darüber |
 | G15, G4 | neue Anker in gespeicherten Orten: `fallbackAnchors` greift dort nicht |
 | W2, G10 | dieselben `encounter`-Daten |
 | G4, G5, G6 | dieselbe Kapitelfolge und `openNext` in `sim/story.js` (vorher `nextRecord`, Abschnitt 14) |

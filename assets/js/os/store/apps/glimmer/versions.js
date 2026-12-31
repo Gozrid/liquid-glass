@@ -11,8 +11,7 @@ export const VERSIONS = Object.freeze({ app: '1.2', protocol: 11, world: 1, plac
 /**
  * Was diese Fassung lesen kann. Generator 0 ist die leere Prüfwelt (nur Luft), Generator 1 das Tal mit Hofplateau,
  * Generator 2 dasselbe Tal mit Wildnis (Seen, Ruinen, Wiesenpflanzen), Generator 3 die Wildnis nach den Korrekturen W4 und W8.
- * Welche Fassung neue Geschichtswelten erhalten, sagt WORLD.storyGenerator: bis world/terrain.js Generator 3 baut (W4), noch 2.
- * Bestehende Welten behalten ihren.
+ * Neue Geschichtswelten erhalten WORLD.storyGenerator, bestehende Welten behalten ihren.
  */
 export const SUPPORTED = Object.freeze({
   protocol: Object.freeze([11]),

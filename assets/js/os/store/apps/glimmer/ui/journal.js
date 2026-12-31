@@ -102,6 +102,7 @@ style('glimmer-journal', `
 .glim-journal-map .glim-journal-pin[data-kind="goal"] { transform: translate(-50%, -50%) rotate(45deg); }
 .glim-journal-pin[data-kind="proposal"] { background: transparent; border: 2px solid #d5bdff; }
 .glim-journal-pin[data-kind="sky"] { width: 14px; height: 9px; background: #eef7ff; border: 1px solid #6f8fb3; box-shadow: 0 0 0 1px #1b2c3a, 0 0 9px #cfe8ff; }
+.glim-journal-pin[data-kind="find"] { border-radius: 50%; background: #ffd46738; border: 2px dashed #ffe4a0; box-shadow: 0 0 0 1px #10201a99; }
 .glim-journal-pin[data-kind="balloon"] { width: 10px; height: 13px; background: linear-gradient(#e8695a 0 55%, transparent 55% 75%, #8a5a2e 75%);
   border: 0; box-shadow: none; }
 .glim-journal-memory { padding: 8px 0 4px 1.4em; display: grid; gap: 8px; }
@@ -193,8 +194,9 @@ export function journalActors(actors, actorId, names = null) {
  * Orte: ein Stecknadel je Ort (Himmelsinseln mit kind 'sky'). Ballon: je Ort ein Pin kind 'balloon' am ersten Anker
  * ballon… oder korb… (genau 'ballon' bevorzugt); balloon = [{ pos, placeId? }] ersetzt diese Ableitung.
  * trial: Welt der Hofprobe, nur dort steht der Probestollen auf der Karte.
+ * find: Kreis um den wandernden Fund { pos, radius } (sim/finds.js, W8), ein Pin kind 'find' mit radius.
  */
-export function journalPins({ actors, actorId, anchors, view, balloon = null, names = null, trial = false }) {
+export function journalPins({ actors, actorId, anchors, view, balloon = null, names = null, trial = false, find = null }) {
   const sites = new Map();
   const balloons = new Map();
   for (const { placeId, id, pos } of anchors ?? []) {
@@ -216,7 +218,8 @@ export function journalPins({ actors, actorId, anchors, view, balloon = null, na
     const pos = view.votes?.relocate?.[id];
     return hasPos(pos) ? [{ id, kind: 'proposal', name: `${name} · Rufziel`, pos }] : [];
   });
-  return [...sites.values(), ...ballonPins, ...figures.filter(({ pos }) => pos), ...goal, ...proposal];
+  const glint = hasPos(find?.pos) ? [{ id: 'find', kind: 'find', name: 'Etwas glitzert hier', pos: find.pos, radius: find.radius }] : [];
+  return [...sites.values(), ...ballonPins, ...glint, ...figures.filter(({ pos }) => pos), ...goal, ...proposal];
 }
 
 export function journalHistory(chapters, records) {
@@ -664,7 +667,8 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const marks = mapMarks(records);
     const limit = markLimit(records);
     const me = journalActors(data.actors, data.actorId).find(({ kind }) => kind === 'self');
-    const view = mapView([...pins.map(({ pos }) => pos), ...marks.map(({ pos }) => pos), ...(spot ? [spot] : [])],
+    const around = pins.filter(({ radius }) => radius).flatMap(({ pos: [x, y, z], radius: r }) => [[x - r, y, z - r], [x + r, y, z + r]]);   // Kreise ganz im Bild
+    const view = mapView([...pins.map(({ pos }) => pos), ...around, ...marks.map(({ pos }) => pos), ...(spot ? [spot] : [])],
       map ? map.seen() : null, map ? map.grid : null);
     shownView = view;
     const pct = (v, a, len) => `${(100 * (v + 0.5 - a) / len).toFixed(3)}%`;
@@ -672,12 +676,13 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const pin = (kind, props = {}) => h('i.glim-journal-pin', { 'aria-hidden': 'true', dataset: { kind }, ...props });
     const turn = ({ kind }) => (kind === 'self' ? { '--turn': `${data.yaw ?? 0}deg` } : null);      // der Pfeil zeigt, wohin die eigene Figur schaut
     const idOf = ({ kind, id }) => (kind === 'proposal' ? `ruf-${id}` : id);         // das Rufziel trägt die Kennung seiner Figur
+    const wide = ({ radius: r }) => (r ? { width: `${(200 * r / view.w).toFixed(3)}%`, height: `${(200 * r / view.d).toFixed(3)}%` } : null);
     const ratio = view.w / view.d;
     const frame = h(map ? 'div.glim-journal-map.glim-journal-frame' : 'div.glim-journal-map', {
       'aria-hidden': 'true', dataset: { key: 'map-frame', view: `${view.x0},${view.z0},${view.w},${view.d}` },
       style: { width: `min(100%, ${(56 * ratio).toFixed(2)}vh)`, aspectRatio: `${view.w} / ${view.d}`, minHeight: '0' },
     }, mapCanvas && keep(mapCanvas), h('span.glim-journal-north', '↑ N'),
-    pins.map((p) => pin(p.kind, { dataset: { kind: p.kind, id: idOf(p), pos: p.pos.join(',') }, style: { ...place(p.pos), ...turn(p) } })),
+    pins.map((p) => pin(p.kind, { dataset: { kind: p.kind, id: idOf(p), pos: p.pos.join(',') }, style: { ...place(p.pos), ...turn(p), ...wide(p) } })),
     marks.map((m) => h('i.glim-journal-pin', { 'aria-hidden': 'true', dataset: { kind: 'mark', id: m.id, n: String(m.n), pos: m.pos.join(',') },
       style: place(m.pos) }, String(m.n))),
     spot ? pin('spot', { dataset: { kind: 'spot', id: 'spot', pos: spot.join(',') }, style: place(spot) }) : null,
@@ -698,7 +703,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     const card = h('section.glim-inset.glim-journal-card', {}, h('h3', 'Karte des Tals'), frame,
       pins.length ? h('ul.glim-journal-legend', { 'aria-label': 'Orte und Positionen · X / Höhe / Z' }, pins.map((p) =>
         h('li', { dataset: { kind: p.kind, id: idOf(p) } }, h('span', {}, pin(p.kind, { style: turn(p) }), p.name),
-          h('div', {}, p.kind === 'self' ? null : h('b', compass(me?.pos, p.pos)), h('small', coords(p.pos)))))) : h('p', 'Keine Orte eingetragen.'));
+          h('div', {}, p.kind === 'self' ? null : h('b', compass(me?.pos, p.pos)), p.radius ? h('small', 'irgendwo im Kreis') : h('small', coords(p.pos)))))) : h('p', 'Keine Orte eingetragen.'));
     return map ? [card, marksCard(marks, limit, me)] : card;
   }
 
@@ -832,7 +837,7 @@ export function mountJournal(root, { onAct = () => {}, onClose = () => {}, onFor
     if (page === 'scenes' && !hasScenes) page = 'chapter';
     map?.update(records ?? {});
     for (const [key, tab] of tabs) tab.setAttribute('aria-pressed', String(page === key));
-    const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors, balloon: data.balloon ?? null, names: data.names, trial: !!records?.story?.fadenprobe }) : null;
+    const pins = page === 'map' ? journalPins({ view, actors, actorId, anchors, balloon: data.balloon ?? null, names: data.names, trial: !!records?.story?.fadenprobe, find: data.find ?? null }) : null;
     const history = page === 'history' ? journalHistory(chapters, records) : null;
     const figures = page === 'chapter' ? journalActors(actors, actorId, data.names).map(({ id, kind, name }) => ({ id, kind, name })) : null;
     const prints = page === 'blueprints' ? [records?.blueprint, records?.inventory?.[actorId], data.freeform, confirming] : null;

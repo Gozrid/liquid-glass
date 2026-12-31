@@ -116,14 +116,14 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   }, label), { click: () => onAct(kind, payload) });
 
   function conversationCard(conversation) {
-    const { id: personId, role, text, gift, reputation, talkOpen } = conversation;
+    const { id: personId, role, text, gift, alsoLikes, reputation, talkOpen } = conversation;
     return h('section.glim-village-card', { dataset: { id: 'talk' } },
       h('p.glim-village-details', {}, [role, `Gemeinsamer Ruf ${reputation}`].filter(Boolean).join(' · ')),
       h('p', { dataset: { talk: personId } }, addressText(text)),
       h('div.glim-village-actions', {},
         talkOpen === false ? button('Heute schon geredet', 'village.talk', { personId }, true) : button('Reden', 'village.talk', { personId }, false, true),
-        gift?.itemId ? button(`${itemName(gift.itemId)} schenken`, 'village.gift',
-          { personId, itemId: gift.itemId }, itemCount(gift.itemId) < 1) : null));
+        [gift, alsoLikes].filter((like) => like?.itemId).map(({ itemId }) => button(`${itemName(itemId)} schenken`, 'village.gift',
+          { personId, itemId }, itemCount(itemId) < 1))));
   }
 
   function questCard(personId, quest, blueprint) {
