@@ -241,7 +241,8 @@ export const ACTION_REASONS = Object.freeze({
   // Korrekturen B1: Diese Gründe haben je Aktion eine andere Ursache. Sätze zur Geschichte wählt storyReason.
   'craft.collect': TOMORROW,
   'animal.collect': TOMORROW,
-  'hive.collect': TOMORROW,
+  // H9: not_ready sagt, dass Blumen fehlen. Hat der Stock genug, sammeln die Bienen noch: Dann wählt die Partie wait
+  'hive.collect': Object.freeze({ not_ready: 'Die Bienen brauchen mehr blühende Blumen im Umkreis.', wait: TOMORROW.not_ready }),
   'village.quest.complete': Object.freeze({ not_ready: 'Nehmt den Auftrag zuerst an.' }),
   'village.festival': Object.freeze({ not_ready: 'Gerade ist kein Fest.' }),
   'gift.stone': Object.freeze({

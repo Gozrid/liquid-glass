@@ -1045,7 +1045,7 @@ records.rest[actorId]      = { bed: [x,y,z], tick }
 - **Kalender.** Tag 1 ist der 1. Frühling im Jahr 1. `calendarOf` ist rein.
 - **`rest.start { pos }`.** `invalid` · `out_of_bounds`, `out_of_reach` (`checkTarget`) · `nothing_there` (kein `block.bed`) · `too_early` (vor 12:00, H17) · `occupied` (die andere Figur ruht in diesem Bett). Schreibt `rest[actorId]` mit `flush: true`. Ruht danach auch die andere Figur, stellt dieselbe Revision die Uhr auf 06:00 des nächsten Tags (`clock`). `rest.stop {}` entfernt den Datensatz, ohne Datensatz angenommen ohne Änderung.
 - **`daySystem`.** Ist `timeOf(tick).day` größer als `calendar.main.day`: eine Revision mit `calendar.main = { day: heute }`, der Energie jeder Figur und ohne `rest`-Datensätze. Wer ab Mittag schläft, bekommt dieselbe Abrechnung wie nach einem Schlaf um 22 Uhr. Energie am Morgen: 100, wer vor 00:00 im Bett lag. 90, wer danach ins Bett ging. 60, wer um 02:00 nicht im Bett lag. Höchstens 50, wessen Energie am Tagesende 0 war. Gegenstände gehen nie verloren. Fehlt `calendar.main` (ältere Welt), schreibt das System nur den heutigen Tag.
-- **Energie.** Regeln, die Kraft kosten, rufen `spend` und lehnen bei `null` mit `no_energy` ab. Der Datensatz gehört in dieselbe Gruppe. Kalender- und Energiehilfen (`calendarOf`, `dayOf`, `energyOf`, `spend`, `restore` samt Konstanten) liegen schon im Basis-Commit, damit F und K dagegen bauen. S ergänzt Ruhe, Tagesabrechnung, Systeme und die Gründe.
+- **Energie.** Regeln, die Kraft kosten, rufen `spend` und lehnen bei `null` mit `no_energy` ab. Der Datensatz gehört in dieselbe Gruppe. Kalender- und Energiehilfen (`calendarOf`, `dayOf`, `energyOf`, `spend`, `restore` samt Konstanten) liegen schon im Basis-Commit, damit F und K dagegen bauen. S ergänzt Ruhe, Tagesabrechnung, Systeme und die Gründe. Kraft bleibt auf dem Hof großzügig, das ist entschieden (H14): Ein gemütlicher Hof mit 30 bis 45 Beeten schickt niemanden früh ins Bett. Sie zählt beim Graben im Berg und gegen Wesen.
 - **Neue Ablehnungsgründe** in `REASONS`, angehängt in dieser Reihenfolge: `too_early`, `no_energy`, `no_tool`, `no_water`, `not_needed`, `not_ripe`, `wrong_season`, `not_ready`, `no_room`, `no_station`, `unknown_recipe`, `no_coins`, `not_for_sale`, `full`.
 - Bestehende Prüfungen bleiben grün. `step` ohne Systeme liefert `deltas: []`.
 
@@ -1084,9 +1084,14 @@ seed.take { pos }                     unverändert (10.3)
 farm.till { pos }                     invalid · checkTarget · not_tillable (kein block.grass und kein block.dirt, oder Zelle darüber nicht Luft) · no_energy
                                       Kraft: Hacke aus toolOf(inventory, 'hoe').energy, ohne Hacke 5. Keine Freischaltung mehr nötig.
                                       → blocks block.soil, field[pos], energy
+farm.till { pos, wide: true }         dieselben Prüfungen für das Ziel. Mit derselben Kraft hackt die beste Hacke `power` Felder (H11, `tillCells`):
+                                      Eisen (3) eine Reihe von der Figur weg, Glimmer (9) drei mal drei mit dem Ziel in der vorderen Mitte.
+                                      Felder auf gleicher Höhe ohne Gras oder Erde, ohne Luft darüber oder außerhalb der Welt fallen weg.
+                                      Gesendet wird wide nur mit einer Hacke in der Hand, wenn sie mehr als ein Feld schafft
 farm.sow { pos, itemId }              wie 10.3 ohne locked, dazu wrong_season (heutige Jahreszeit nicht in crop.seasons) vor no_material
                                       → crop = { id, sown, by, days: 0 }
-farm.water { pos }                    invalid · checkTarget · not_soil (kein Feld) · no_tool (keine Kanne) · no_water (Kanne leer)
+farm.water { pos }                    invalid · checkTarget · not_soil (kein Feld) · no_tool (keine Kanne)
+                                      · not_needed (Regen, oder reif, verdorrt, ausgewachsener Baum: `needsWater`, H12) · no_water (Kanne leer)
                                       · not_needed (wet ist heute) · no_energy (Kraft 1)   → field.wet = heute, can − 1, energy
 can.fill { pos }                      invalid · checkTarget · no_tool · no_water (weder block.water noch ctx.water.levelAt(pos) > 0)
                                       → can.water = toolOf(inventory, 'can').power
@@ -1094,6 +1099,9 @@ farm.harvest { pos }                  invalid · checkTarget · not_soil (kein F
                                       reif: Ernte ins Inventar (give, toBar). Trägt sie erneut: days = crop.days − regrow, ripe entfällt.
                                       Sonst und bei dead (ohne Ernte, ohne Kraft): Pflanze weg, Block wieder block.soil.
 farm.clear { pos }                    invalid · checkTarget · not_soil (kein Feld oder Feld mit Pflanze)   → Feld weg, Block block.grass
+farm.clear { pos, uproot: true }      invalid · checkTarget · not_soil (kein Feld mit Pflanze auf block.soil_sown) · not_needed (reif oder verdorrt)
+                                      → Pflanze weg, Block block.soil, tilled und wet bleiben. Ein Baum gibt seinen Setzling zurück (H8).
+                                      „Abbauen“ fragt vorher nach und sendet erst beim zweiten Mal binnen drei Sekunden (hof.js · clearOf, askTwice)
 animal.place { pos, itemId }          invalid · checkTarget · nothing_there (kein block.trough) · no_material · no_room (schon 4 Tiere an diesem Trog)
                                       → animal['a' + (state.rev + 1)] = { id, kind, home: pos, born: heute, since: 0, mood: 3 }, inventory
 animal.feed { pos }                   invalid · checkTarget · nothing_there · no_material (kein item.feed) · full (Trog voll)
@@ -1105,11 +1113,11 @@ hive.collect { pos }                  invalid · checkTarget · nothing_there (k
 
 - **`farmSystem`.** Ist `farmday.main.day` kleiner als `calendar.main.day`, rechnet es genau einen Tag ab (den Morgen von `d = farmday.day + 1`) und liefert eine Revision. Fehlt `farmday.main`, schreibt es nur den heutigen Tag. Für den Morgen von `d` zählt der Vortag `d − 1`:
   - **Felder.** Eine Pflanze wächst um einen Tag, wenn sie am Vortag Wasser hatte: `wet === d − 1`, Regen oder Gewitter am Vortag, oder `ctx.water.near(pos, 3)` nach `ctx.water.settle()`. Ab `days ≥ crop.days` ist sie `ripe`. Gehört die Jahreszeit von `d` nicht zu `crop.seasons`, wird sie `dead`. Der Block bleibt `block.soil_sown`.
-  - **Tiere.** Liegt im Trog `home` genug Futter (und steht dort ein `block.trough`), frisst das Tier: `fed = d`, `since + 1`, bei `since ≥ every` wird es `ready`. Sonst sinkt `mood` um 1 (nie unter 0). Tiere am selben Trog fressen in der Reihenfolge ihrer Kennung.
-  - **Bienen.** `since + 1`, wenn am Vortag kein Winter und kein Gewitter war und im Umkreis `HIVE_RADIUS` mindestens `HIVE_FLOWERS` Blumen ab Stufe 2 stehen. Bei `since ≥ HIVE_EVERY`: `ready`. Ein neu gesetzter Bienenstock erhält seinen Datensatz mit der ersten Abrechnung.
+  - **Tiere.** Liegt im Trog `home` genug Futter (und steht dort ein `block.trough`), frisst das Tier: `fed = d`, `since + 1`, bei `since ≥ every` wird es `ready`. Sonst sinkt `mood` um 1 (nie unter 0). Tiere am selben Trog fressen in der Reihenfolge ihrer Kennung. Laune sinkt nur durch Hunger. Zweimal Streicheln genügt für immer. Das ist entschieden (H13): Tiere verzeihen alles, gestreichelt wird, weil es schön ist.
+  - **Bienen.** `since + 1`, wenn am Vortag kein Winter und kein Gewitter war und im Umkreis `HIVE_RADIUS` mindestens `HIVE_FLOWERS` Blumen ab Stufe 2 stehen, die an diesem Morgen noch keine `HIVES_PER_FLOWER` (3) Stöcke versorgen (H9). Die Stöcke belegen ihre Blumen in der Reihenfolge ihrer Zellschlüssel (`hivesFed`). Bei `since ≥ HIVE_EVERY`: `ready`. Ein neu gesetzter Bienenstock erhält seinen Datensatz mit der ersten Abrechnung.
 - **Wetter.** `weatherOf` hängt nur von `seed` und `day` ab. Schnee gibt es nur im Winter, Regen und Gewitter nur außerhalb des Winters, je Jahreszeit mindestens zwei Regentage. Der erste Tag einer Welt ist sonnig.
 - **Tiere im Bild.** `animalPose` läuft ruhig um `home` (höchstens `roam` Blöcke, auf der Höhe von `home`), `tick` ist die Uhr. Es prüft keine Blöcke: Zäune sind Gestaltung.
-- **Abgebaute Einrichtung.** Fehlt der Trog, hungern seine Tiere, bis dort wieder einer steht. Datensätze von Feldern, Trögen und Stöcken ohne passenden Block räumt `farmSystem` bei der Tagesabrechnung ab.
+- **Abgebaute Einrichtung.** `block.remove` legt den Inhalt in derselben Revision ins Inventar und löscht den Datensatz (H7, `contentsOf` in `sim/building.js`): Futter des Trogs, einen Honig aus dem vollen Stock, vom Auftrag am Hofgerät das fertige Gericht oder vorher seine Zutaten. Die Truhe lehnt weiter ab. Fehlt der Trog, zieht das Tier bei der nächsten Tagesabrechnung vor dem Fressen zum nächsten Trog mit weniger als `TROUGH_ANIMALS` Tieren um, höchstens 16 Blöcke waagrecht (Luftlinie) und 4 senkrecht, bei gleichem Abstand gilt der kleinere Zellschlüssel. Gesucht wird in den Ortsvorlagen (`config.troughs`), in `world.edits()` und in `records.trough`. Ohne Trog in der Nähe hungert es und zieht um, sobald einer steht. Datensätze von Feldern, Trögen und Stöcken ohne passenden Block räumt `farmSystem` bei der Tagesabrechnung ab.
 
 ### 11.4 · Wasser (FW)
 
@@ -1137,7 +1145,7 @@ createWater({ world, blocks, sources: [[x,y,z]…] }) → water
 ```text
 content/recipes.js [K, Basis I]
   TOOLS   = [{ id, kind: 'hoe' | 'can', tier: 'wood' | 'copper' | 'iron' | 'glimmer', energy, power }]        Basis I
-            item.tool.hoe.<tier>   energy 3 · 2 · 2 · 1      power (Felder je Schlag) 1 · 1 · 1 · 1
+            item.tool.hoe.<tier>   energy 3 · 2 · 2 · 1      power (Felder je Schlag) 1 · 1 · 3 · 9 (H11)
             item.tool.can.<tier>   energy 1                  power (Füllmenge) 10 · 20 · 40 · 80
   toolOf(inventory, kind) → bestes Werkzeug dieser Art im Inventar oder null                                Basis I
   GOODS    = [ItemDef…]              Werkzeuge ('tool'), Material ('material'), Gerichte ('food' mit energy)
