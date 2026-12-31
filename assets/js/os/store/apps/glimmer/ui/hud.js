@@ -243,6 +243,7 @@ export const ACTION_REASONS = Object.freeze({
   'animal.collect': TOMORROW,
   // H9: not_ready sagt, dass Blumen fehlen. Hat der Stock genug, sammeln die Bienen noch: Dann wählt die Partie wait
   'hive.collect': Object.freeze({ not_ready: 'Die Bienen brauchen mehr blühende Blumen im Umkreis.', wait: TOMORROW.not_ready }),
+  'village.talk': Object.freeze({ not_needed: 'Ihr habt heute schon geredet.' }),
   'village.quest.complete': Object.freeze({ not_ready: 'Nehmt den Auftrag zuerst an.' }),
   'village.festival': Object.freeze({ not_ready: 'Gerade ist kein Fest.' }),
   'gift.stone': Object.freeze({

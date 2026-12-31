@@ -16,6 +16,7 @@ const { ABILITIES, travelCells, travelJumps, validateChapter, withStory, TRAVEL_
 const { WORLD, PLACES, REGIONS } = await import(mod('glimmer/content/catalog.js'));
 const { ALTWALD_ORIGIN, default: altwald } = await import(mod('glimmer/content/places/altwald.js'));
 const { BALLOON_REPAIR, BASKET, CROWN_LEAVES, STORM_WALL_A, STORM_WALL_B, TRUNK } = await import(mod('glimmer/content/places/himmelsinseln.js'));
+const { default: lindhain, LINDHAIN_ORIGIN } = await import(mod('glimmer/content/places/lindhain.js'));
 const { terrainHeight } = await import(mod('glimmer/world/terrain.js'));
 const physics = await import(mod('glimmer/world/collision.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
@@ -248,25 +249,25 @@ test('move: unbekannte Figur, Ziel außerhalb der Welt oder in festem Material v
 // Kapitel
 // ---------------------------------------------------------------------------
 test('Kapitel: gültig, Schritte nach Vertrag, Fahrtenden und Reparaturbedarf', () => {
-  assert.equal(validateChapter(chapter, { blocks, validatePlace, places: [{ origin: HIMMELSINSELN_ORIGIN, place }] }), chapter);
-  assert.deepEqual(chapter.steps.map((s) => s.id), ['start', 'ballon', 'aufstieg', 'inseln', 'krone', 'vereint', 'gabe', 'abspann', 'frei']);
+  assert.equal(validateChapter(chapter, { blocks, validatePlace, places: [{ origin: HIMMELSINSELN_ORIGIN, place }, { origin: LINDHAIN_ORIGIN, place: lindhain }] }), chapter);
+  assert.deepEqual(chapter.steps.map((s) => s.id), ['auftakt', 'start', 'ballon', 'aufstieg', 'inseln', 'krone', 'vereint', 'gabe', 'abspann', 'frei']);
   assert.equal(chapter.requires, 'daemmermoor');
   assert.equal(chapter.name, 'Über den Wolken');
-  const ballon = chapter.steps[1];
+  const ballon = chapter.steps.find((s) => s.id === 'ballon');
   assert.deepEqual(ballon.when, { op: 'hasItem', itemId: 'item.cloth', min: 2, who: 'any' });
   assert.deepEqual(ballon.then.map((e) => e.op), ['spend', 'swap', 'bridge']);
   assert.deepEqual(chapter.steps.find((s) => s.id === 'gabe').then, [{ op: 'grant', abilityId: 'freiform' }]);
   const krone = chapter.steps.find((s) => s.id === 'krone');
   assert.equal(krone.agree, 'encounter');
   // Fehler werden benannt
-  const broken = (patch) => () => validateChapter({ ...chapter, ...patch }, { blocks, places: [{ origin: HIMMELSINSELN_ORIGIN, place }] });
+  const broken = (patch) => () => validateChapter({ ...chapter, ...patch }, { blocks, places: [{ origin: HIMMELSINSELN_ORIGIN, place }, { origin: LINDHAIN_ORIGIN, place: lindhain }] });
   assert.throws(broken({ travel: { ...chapter.travel, after: 'nirgends' } }), { reason: 'unknown_step' });
   assert.throws(broken({ travel: { ...chapter.travel, ends: { tal: chapter.travel.ends.tal } } }), { reason: 'bad_effect' });
   const steps = (i, step) => chapter.steps.map((s, n) => (n === i ? { ...s, ...step } : s));
-  assert.throws(broken({ steps: steps(2, { then: [{ op: 'travel', mark: { placeId: 'himmelsinseln', anchorId: 'mond' } }] }) }), { reason: 'unknown_anchor' });
-  assert.throws(broken({ steps: steps(1, { then: [{ op: 'spend', itemId: 'item.cloth', count: 0 }] }) }), { reason: 'bad_effect' });
-  assert.throws(broken({ steps: steps(1, { then: [{ op: 'swap', blockId: 'block.air', to: 'block.air', offsets: [[0, 0, 0]] }] }) }), { reason: 'bad_effect' });
-  assert.throws(broken({ steps: steps(2, { when: { op: 'bothAtMark', radius: 9 } }) }), { reason: 'bad_cond' });
+  assert.throws(broken({ steps: steps(3, { then: [{ op: 'travel', mark: { placeId: 'himmelsinseln', anchorId: 'mond' } }] }) }), { reason: 'unknown_anchor' });
+  assert.throws(broken({ steps: steps(2, { then: [{ op: 'spend', itemId: 'item.cloth', count: 0 }] }) }), { reason: 'bad_effect' });
+  assert.throws(broken({ steps: steps(2, { then: [{ op: 'swap', blockId: 'block.air', to: 'block.air', offsets: [[0, 0, 0]] }] }) }), { reason: 'bad_effect' });
+  assert.throws(broken({ steps: steps(3, { when: { op: 'bothAtMark', radius: 9 } }) }), { reason: 'bad_cond' });
 });
 
 test('Ballon: ohne Stoff gesperrt, zu wenig Planken verworfen, Reparatur verbraucht Stoff und Planken und schließt Risse', () => {

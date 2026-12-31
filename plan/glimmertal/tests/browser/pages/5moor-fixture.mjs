@@ -6,6 +6,7 @@ import { placeAnchors, validatePlace } from '../../../../../assets/js/os/store/a
 import * as physics from '../../../../../assets/js/os/store/apps/glimmer/world/collision.js';
 import { createWorld } from '../../../../../assets/js/os/store/apps/glimmer/world/chunks.js';
 import chapter from '../../../../../assets/js/os/store/apps/glimmer/content/chapters/daemmermoor.js';
+import lindhain, { LINDHAIN_ORIGIN } from '../../../../../assets/js/os/store/apps/glimmer/content/places/lindhain.js';
 import place, { DAEMMERMOOR_ORIGIN } from '../../../../../assets/js/os/store/apps/glimmer/content/places/daemmermoor.js';
 
 export const sample = '../../../berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world';
@@ -15,7 +16,7 @@ const anchor = (placeId, id) => placeId === place.id ? stations[id] : null;
 const previous = { format: 2, id: chapter.requires, steps: [{ id: 'frei', next: null }] };
 const rules = withStory(baseRules, [previous, chapter], { anchor });
 const codec = { blocks, validatePlace };
-validateChapter(chapter, { ...codec, places: [{ origin: DAEMMERMOOR_ORIGIN, place }] });
+validateChapter(chapter, { ...codec, places: [{ origin: DAEMMERMOOR_ORIGIN, place }, { origin: LINDHAIN_ORIGIN, place: lindhain }] });
 
 export const read = (file) => decodeWorld(file, codec);
 export const save = (state) => encodeWorld(state);
@@ -24,7 +25,7 @@ export function sceneState(file, peaceful, unlocked = true) {
   const state = read(file);
   state.places.push({ origin: DAEMMERMOOR_ORIGIN, place });
   state.records.story[previous.id] = { step: unlocked ? 'frei' : 'start', done: [] };
-  state.records.story[chapter.id] = { step: chapter.steps[0].id, done: [] };
+  state.records.story[chapter.id] = { step: 'start', done: [] };   // ohne Dorf: nach dem Auftakt (Korrekturen G4)
   state.records.storySettings = { main: { peaceful } };
   return state;
 }

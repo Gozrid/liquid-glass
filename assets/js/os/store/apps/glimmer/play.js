@@ -60,7 +60,7 @@ import { festDecor } from './content/people/festschmuck.js';
 import { boardAt, boardText, landmarks } from './content/people/builds.js';
 import { createVillage, festivalAhead, festivalToday, villageRules, villageConversation, villageFestival } from './sim/village.js';
 import { createWater, sourcesOf } from './sim/water.js';
-import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, travelUse } from './sim/story.js';
+import { withStory, chapterView, storyMarks, storyView, stationsAway, storyTargetAt, storyReady, bridgeBlockers, handsTo, travelUse } from './sim/story.js';
 import { PITCH_LIMIT, inWater, tempoOf, wetOf } from './sim/movement.js';
 import { createForecast } from './sim/forecast.js';
 import { barOf } from './sim/inventory.js';
@@ -141,7 +141,7 @@ const HAND = 1.15;              // Höhe eines gehaltenen Lichts über dem Fußp
 const SELF_HIDE = 1.2;           // rückt die Schulterkamera näher an den Kopf (Wand im Rücken), entfällt die eigene Figur im Bild
 const LOOK_RANGE = 48;          // so weit reicht der Blick für „Schau hier!“ (die Regel erlaubt 64)
 const EARNING = ['villageReputation', 'villageQuest', 'sideStory', 'story'];   // daraus leiten sich Freischaltungen und verdiente Rezepte ab
-const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'sideStory', 'villageBuild'];
+const VILLAGE_RECORDS = ['villageReputation', 'villageDaily', 'villageTalk', 'villageQuest', 'villageFestival', 'villageHeard', 'sideStory', 'villageBuild'];
 const COMBAT_RECORDS = ['creature', 'fight'];   // 7K: Wesen und Kampfstand der Figuren
 const PET_STEP = 0.05;           // 7F: Blöcke Weg, ab denen ein Glimmerwesen die Richtung seiner Figur übernimmt
 const MIRRORED = [...VILLAGE_RECORDS, 'inventory', 'look', 'gesture', 'ghost', 'thread', 'field', 'story', 'storySettings', 'ability',
@@ -169,7 +169,7 @@ const BERRY_KEY = 'glimmer.beeren.';    // + worldId: Dieses Gerät weiß, dass 
 const SCENE_WAIT = 3;                   // Sekunden, die der Figuren-Editor auf die erste Auskunft über Szenen wartet
 const SCENE_EVERY = 10;                 // Bilder zwischen zwei Fragen nach einer fälligen Szene
 const STEP_EVERY = 0.42;        // Sekunden zwischen zwei Schrittklängen der eigenen Figur
-const PANEL_TOUCH = [...VILLAGE_RECORDS, 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar', 'animal', 'trough'];
+const PANEL_TOUCH = [...VILLAGE_RECORDS, 'story', 'inventory', 'chest', 'shipping', 'order', 'delivery', 'purse', 'station', 'calendar', 'animal', 'trough'];
 const FRIEND_TIME = 8;           // Sekunden, die der Satz zu einer neuen Freundschaftsstufe steht (B26)
 const FREEFORM = Object.freeze({ blueprintCells, blueprintNeed });   // Hilfen aus 6S für Tagebuch und HUD (technik.md 15.5)
 const GOAL_LIFT = [0.5, 1.2, 0.5];   // der Leuchtpunkt eines Schrittziels schwebt über seinem Anker (technik.md 10.7)
@@ -701,7 +701,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const note = woke === null ? null : woke <= MORNING.empty ? 'exhausted' : woke <= MORNING.awake ? 'awake' : woke <= MORNING.late ? 'late' : null;
     morningEnergy = null;
     const berries = !prefs.get(berryKey, null), berry = berries && berryNote(rec, actorId);
-    const notes = dayNotes(l.day, rec, { actorId, berries });
+    const notes = dayNotes(l.day, rec, { actorId, berries, village: !!village });
     showMorning({
       day: l.day, date, weather: date.weather, earned: l.earned || 0,
       sold: Object.keys(l.sold || {}).sort().map((itemId) => ({ itemId, n: l.sold[itemId] })),
@@ -950,7 +950,12 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   }
   /** Was „Benutzen“ am Ziel im Blick täte (hof.js, technik.md 11.11). Je Bild für Hinweis und Zielanzeige, beim Auslösen für die Aktion. */
   function useNow() {
-    if (sight.person) return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
+    if (sight.person) {
+      const { chapterId, stepId } = sight.goal?.payload ?? {};
+      const step = STORY_CHAPTERS[chapterId]?.steps.find((s) => s.id === stepId);
+      if (handsTo(step, sight.person.id, sight.goal, { records: rec, actors: cur })) return sight.goal;   // Branniks Erz (G4)
+      return { panel: 'village', personId: sight.person.id, verb: 'Ansprechen', what: sight.person.name };
+    }
     // Geschichte: am Leuchtpunkt zustimmen oder bedienen (Korrekturen G1). Wer schon bereit ist, löst hier nichts Fremdes aus (das Fass am See, den Boden darunter)
     // Neben der Marke geht vor, was direkt im Blick liegt: ein Ding mit eigener Bedienung (die Versandkiste am Landeplatz) oder mit Hacke, Saat und Kanne das Feld
     const day = today(), time = worldClock().timeOf(lastTick);
@@ -1635,7 +1640,8 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         voice.stop();
       }
       else if (lastTick !== dialogTick) {
-        if (villageFestival(lastTick, rec)?.id !== villageFestival(dialogTick, rec)?.id) refreshPanel();
+        const [day, before] = [lastTick, dialogTick].map((tick) => worldClock().timeOf(tick).day);   // ein neuer Tag, ein neuer Gruß (G8)
+        if (day !== before || villageFestival(lastTick, rec)?.id !== villageFestival(dialogTick, rec)?.id) refreshPanel();
         dialogTick = lastTick;
       }
     }

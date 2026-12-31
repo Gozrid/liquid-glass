@@ -1,7 +1,8 @@
 // ausgewichen.mjs — alter Hof mit Bauten an jedem Platz der Geschichte: Altwald und alle vier Gebiete stehen woanders als in neuen Welten.
 //
 // movedWorld() → Checkpoint auf heutigem Inhaltsstand, Kapitel prolog am Anfang
-// atStart(checkpoint, chapterId) → Kopie, in der dieses Kapitel an seinem ersten Schritt steht und alle davor fertig sind
+// atStart(checkpoint, chapterId) → Kopie, in der dieses Kapitel draußen beginnt und alle davor fertig sind: Schritt start, das Gespräch im Dorf
+//   (auftakt, Korrekturen G4) ist geführt. Prolog und Folgejahr haben kein start und stehen am ersten Schritt
 import { mod } from '../lib.mjs';
 import { legacyFarm, load } from './saves/4p-hof.mjs';
 
@@ -26,8 +27,8 @@ export function movedWorld() {
 export function atStart(checkpoint, chapterId) {
   const state = structuredClone(checkpoint);
   for (const id of ORDER.slice(0, ORDER.indexOf(chapterId) + 1)) {
-    const { steps } = STORY_CHAPTERS[id];
-    state.records.story[id] = id === chapterId ? { step: steps[0].id, done: [] } : { step: steps.at(-1).id, done: steps.slice(0, -1).map((s) => s.id) };
+    const { steps } = STORY_CHAPTERS[id], at = Math.max(0, steps.findIndex((s) => s.id === 'start'));
+    state.records.story[id] = id === chapterId ? { step: steps[at].id, done: steps.slice(0, at).map((s) => s.id) } : { step: steps.at(-1).id, done: steps.slice(0, -1).map((s) => s.id) };
   }
   return state;
 }

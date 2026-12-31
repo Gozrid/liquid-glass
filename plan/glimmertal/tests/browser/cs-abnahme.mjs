@@ -23,6 +23,7 @@ import { face, openSaved, panel } from './2i-hof-hilfen.mjs';
 import { agreeHere, aimCell, closeJournal, command, confirmed, journalAction, node, openJournal, route, statusText, useAt } from './6i-hilfen.mjs';
 import { anchorCell, canvas, center, clockTo, exportShelf, go, records, replaceWorld, standNear, step } from './7q-hilfen.mjs';
 import * as H from './szene-hilfen.mjs';
+import { visit } from './dorf-hilfen.mjs';
 
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
 await assertServer();
@@ -352,6 +353,8 @@ const S = {
   async altwald() {
     await morning();
     await bookShut();
+    await visit(pair, 'altwald', 'auftakt', { walk });
+    await quiet('nach Jorins Bitte');
     await meet('altwald', 'story-stein', [1, 1.8], 'altwald.ankunft');
     await agree();
     await scene('altwald.stille');
@@ -376,12 +379,15 @@ const S = {
       await last(B, 'agree');
     } else await agree();
     await scene('altwald.gabe');
+    await visit(pair, 'altwald', 'heimkehr', { walk, by: B });
+    await scene('altwald.heimkehr');
     await step(pair, 'altwald', 'frei');
     await bookStayed('Altwald');
     await swap();
   },
   async spiegelsee() {
     await morning();
+    await visit(pair, 'spiegelsee', 'auftakt', { walk });
     await meet('spiegelsee', 'story-stein', [1, 1.8], 'spiegelsee.ankunft');
     await agree();
     await scene('spiegelsee.nachricht');
@@ -393,10 +399,13 @@ const S = {
     await meet('spiegelsee', 'waechter', [1, 1.8]);
     await agree();
     await scene('spiegelsee.gabe');
+    await visit(pair, 'spiegelsee', 'heimkehr', { walk, by: B });
+    await scene('spiegelsee.heimkehr');
     await step(pair, 'spiegelsee', 'frei');
   },
   async kammgebirge() {
     await morning();
+    await visit(pair, 'kammgebirge', 'auftakt', { walk });
     await meet('kammgebirge', 'story-stein', [1, 1.8], 'kammgebirge.ankunft');
     await agree();
     await scene('kammgebirge.tiefmine');
@@ -424,10 +433,13 @@ const S = {
     await meet('kammgebirge', 'waechter');
     await agree();
     await scene('kammgebirge.gabe');
+    await visit(pair, 'kammgebirge', 'heimkehr', { walk });
+    await scene('kammgebirge.heimkehr');
     await step(pair, 'kammgebirge', 'frei');
   },
   async moor() {
     await morning();
+    await visit(pair, 'daemmermoor', 'auftakt', { walk });
     await meet('daemmermoor', 'story-stein', [1, 1.8], 'daemmermoor.ankunft');
     await agree();
     await scene('daemmermoor.rufe');
@@ -441,6 +453,8 @@ const S = {
     await meet('daemmermoor', 'waechterin');
     await agree();
     await scene('daemmermoor.gabe');
+    await visit(pair, 'daemmermoor', 'heimkehr', { walk, by: B });
+    await scene('daemmermoor.heimkehr');
     await step(pair, 'daemmermoor', 'frei');
     await swap((state, [a]) => {
       const inv = state.records.inventory[a].items, need = { 'item.cloth': 2 };
@@ -456,6 +470,7 @@ const S = {
   async finale() {
     await morning();
     const at = (id) => anchorCell(A, 'himmelsinseln', id);
+    await visit(pair, 'finale', 'auftakt', { walk });
     await meet('himmelsinseln', 'story-stein', [1, 1.6]);
     await agree();
     await step(pair, 'finale', 'ballon');
@@ -621,10 +636,10 @@ async function openFestival(p) {
 const KAPITEL = ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'moor', 'finale', 'neben', 'feste', 'wiedersehen'];
 /** Reihenfolge, in der die Szenen auf diesem Weg kommen müssen. */
 const FOLGE = ['prolog.absturz', 'prolog.empfang', 'prolog.glimmstein', 'prolog.lindhain', 'umarmung',
-  'altwald.ankunft', 'altwald.stille', 'altwald.bruecke', 'altwald.erwachen', 'altwald.vogelrufe', 'altwald.gabe',
-  'spiegelsee.ankunft', 'spiegelsee.nachricht', 'spiegelsee.schleuse', 'spiegelsee.waechter', 'spiegelsee.gabe',
-  'kammgebirge.ankunft', 'kammgebirge.tiefmine', 'kammgebirge.gatter', 'kammgebirge.herz', 'kammgebirge.gabe',
-  'daemmermoor.ankunft', 'daemmermoor.rufe', 'daemmermoor.heimweg', 'daemmermoor.gabe',
+  'altwald.ankunft', 'altwald.stille', 'altwald.bruecke', 'altwald.erwachen', 'altwald.vogelrufe', 'altwald.gabe', 'altwald.heimkehr',
+  'spiegelsee.ankunft', 'spiegelsee.nachricht', 'spiegelsee.schleuse', 'spiegelsee.waechter', 'spiegelsee.gabe', 'spiegelsee.heimkehr',
+  'kammgebirge.ankunft', 'kammgebirge.tiefmine', 'kammgebirge.gatter', 'kammgebirge.herz', 'kammgebirge.gabe', 'kammgebirge.heimkehr',
+  'daemmermoor.ankunft', 'daemmermoor.rufe', 'daemmermoor.heimweg', 'daemmermoor.gabe', 'daemmermoor.heimkehr',
   'finale.ballonfahrt', 'himmelsinseln.ankunft', 'finale.windharfen', 'finale.sturmwaechter', 'finale.versoehnung', 'finale.stein', 'finale.gabe', 'finale.tal',
   ...NEBEN.map((p) => `neben.${p.id}`), 'fest.fruehling', 'fest.sommer', 'fest.herbst', 'fest.winter'];
 
@@ -705,6 +720,7 @@ async function oldWorlds() {
     await load('mitten.world', w);
     await untouched('Welt nach dem Altwald');
     await morning();
+    await visit(pair, 'spiegelsee', 'auftakt', { walk });
     await meet('spiegelsee', 'story-stein', [1, 1.8], 'spiegelsee.ankunft');
     await agree();
     await scene('spiegelsee.nachricht');

@@ -550,7 +550,7 @@ test('W10: storyMarks nennt laufende Marken, beide Stationen, den Wächterplatz 
 
 test('W10: Im Moor und am Korb berührt 60 s lang nichts, 8 Blöcke daneben wie bisher', () => {
   const places = [
-    ['Moor', 'daemmermoor', C.STORY_CHAPTERS.daemmermoor.steps[1].id, 22, 'nebelfalter', (s) => s.mark, 0],
+    ['Moor', 'daemmermoor', 'moorlichter', 22, 'nebelfalter', (s) => s.mark, 0],
     ['Korb', 'finale', 'inseln', 12, 'boeenspatz', () => ({ placeId: 'himmelsinseln', anchorId: 'korb-inseln' }), 4],   // direkt am Korb brennt Licht, dort verging der Vogel schon immer
   ];
   for (const [name, chapterId, stepId, hour, kind, markOf, close] of places) {

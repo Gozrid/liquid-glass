@@ -14,13 +14,19 @@
 //                                                       { ...Fest, name, description, after: { marker, gift, visited } }
 //                                                       dayLength fehlt: Tageslänge aus records, sonst 14
 // festivalToday(tick, records?, dayLength?) → Fest des Tages oder null, den ganzen Tag lang: { ...Fest, finale, from } (Festschmuck, G15)
+// nextFestival(day, records?) → { id, name, short, season, dayOfSeason, day, inDays, from, to }   das nächste Fest ab diesem Spieltag, am Festtag
+//                                                       selbst inDays 0 (G11). name wie auf der Tafel, short der Name im Satz, from
+//                                                       und to volle Stunden aus FESTIVALS
+// villageDates(day, records?) → { fest, fabius }          zwei Sätze für die Dorfseite im Tagebuch
 // festivalAhead(tick, records?, dayLength?) → Name oder null  Fest, das heute noch kommt oder läuft und das ihr dieses Jahr noch
 //                                                       nicht mitgefeiert habt (Hinweis am Bett, H17)
 // finaleDone(records) → boolean                          story.finale.done enthält 'abspann'
 // villageSideStory(state, personId) → SideView oder null  vor dem Finale und für Unbekannte null
 //   SideView = { id, personId, title, stage: 'locked' | 'active' | 'completed', requiredReputation, reward, count,
 //                index (ab 1), step: { id, kind, text, label?, request? } oder null, text }
-// villageConversation(state, id, actorId) → { …, side: SideView oder null }
+// villageConversation(state, id, actorId) → { …, text, talkOpen, side: SideView oder null }
+//   text      der letzte Satz dieser Person an actorId, solange er von heute ist, sonst ihr Gruß (am Fest die Festbeschreibung)
+//   talkOpen  ob „Reden“ noch etwas bringt: einmal je Tag, Person und Figur. Ein Anlass (Geschichte, Fest) öffnet es noch einmal.
 //   Alle Texte der Sicht sind mit den Namen der Figuren ausgefüllt (7N, addressText aus content/people): text, gift.text, alsoLikes.text,
 //   quest.text, quest.done, side.text, side.step.text. Angesprochen wird actorId, die andere Figur ist die Partnerin.
 // fabiusReturn(day) → { season, dayOfSeason } oder null   nächster Besuchstag von Fabius, null: Er ist an diesem Spieltag da
@@ -32,11 +38,27 @@
 //   Ablehnungen: invalid, nothing_there, out_of_reach (auch: die andere Figur fehlt beim gemeinsamen Gang), locked (vor dem
 //   Finale oder zu wenig Ruf), not_needed (abgeschlossen oder veralteter Schritt), no_material.
 //
+// village.talk wählt den Satz (G8), der erste passende gilt. Zweites Gespräch am selben Tag ohne neuen Anlass: not_needed.
+//   1. Die Geschichte wartet auf diese Person: Schritt auftakt oder heimkehr (G4)       2. Fest
+//   3. Auftrag oder Nebengeschichte heute abgeschlossen: ihr Schlusssatz
+//   4. Hat die andere Figur heute schon gefragt: derselbe Satz
+//   5. Das Kapitel dieser Person läuft: beim ersten Gespräch und danach jeden zweiten Gesprächstag ihr Satz dazu
+//   6. Zuletzt abgeschlossenes Kapitel noch nicht besprochen: der Satz dazu, einmal je Person
+//   7. Hedda an den zwei Tagen vor einem Fest (G11)
+//   8. Vorrat: Alltag, Jahreszeit, Wetter, nach dem Finale zwei mehr. Es kommt der Satz, der am längsten nicht dran war. Weil immer
+//      mindestens neun passen, liegen zwischen zwei gleichen Sätzen mindestens neun Gesprächstage.
+//   villageDaily[personId] = { talkDay, giftDay, n, told: { [actorId]: [Anlass…] }, line, last: { [Kennung]: n }, during: { chapter, n } }
+//     n Gesprächstage mit dieser Person · told und line gelten nur am Tag talkDay
+//   villageHeard[personId] = { chapter, day }   zuletzt besprochenes Kapitel. Beides fehlt in älteren Welten, die Regeln beginnen dann neu.
+//
+// villageFestival[id] = { year, day, first }   first: Jahr des ersten Fests nach dem Finale. Danach gelten die Sätze aus again (G19).
+//
 // Datensätze nach dem Finale:
 //   sideStory[personId] = { step, done: [Schritt…] }, abgeschlossen { step: SIDE_END, done, reward: { itemId, count, by, day } }
 //   story.folgejahr.done erhält beim ersten Besuch je Fest 'fest.<jahreszeit>', beide Figuren die gemeinsame Gabe.
 
 import { FABIUS_DAYS, FESTIVALS, FESTIVALS_AFTER, PEOPLE, ROUTINES_AFTER, SIDE_END, addressText, giftOf, personDef, sideStoryOf } from '../content/people/index.js';
+import { CHAPTER_ORDER, FESTIVAL_EVE, linesOf } from '../content/people/lines.js';
 import folgejahr from '../content/chapters/folgejahr.js';
 import { solidAt } from '../world/collision.js';
 import { actorInCell, checkTarget, hasFields } from './building.js';
@@ -45,8 +67,6 @@ import { give, inventoryOf, inventoryRecord, take, toBar } from './inventory.js'
 
 const PLACE_ID = 'lindhain';
 const DIRECTIONS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-const FEST_FROM = 11 * 60;
-const FEST_TO = 17 * 60;
 const TICKS_PER_CELL = 10;
 const keyOf = ([x, , z]) => `${x},${z}`;
 const center = ([x, y, z]) => [x + 0.5, y, z + 0.5];
@@ -61,7 +81,7 @@ function festivalOn(day) {
 export function festivalToday(tick, records, dayLength = dayLengthOf(records)) {
   if (!Number.isSafeInteger(tick) || tick < 0) return null;
   const { day } = timeOf(tick, dayLength), event = festivalOn(day);
-  return event && { ...event, finale: finaleDone(records), from: tickAt(day, FEST_FROM / 60, 0, dayLength) };
+  return event && { ...event, finale: finaleDone(records), from: tickAt(day, event.from, 0, dayLength) };
 }
 
 const isObj = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -72,22 +92,57 @@ export const finaleDone = (records) => doneOf(records?.story?.finale).includes('
 
 const festVisited = (records, after) => doneOf(records?.story?.folgejahr).includes(after.marker);
 
+/** Jahr des ersten Fests nach dem Finale. Welten ohne first: Steht der Festvermerk, war es das gespeicherte Jahr. */
+function festFirst(records, event) {
+  const saved = records?.villageFestival?.[event.id];
+  return saved?.first ?? (festVisited(records, FESTIVALS_AFTER[event.season]) ? saved?.year : undefined);
+}
+const festAgain = (records, event, day) => calendarOf(day).year > (festFirst(records, event) ?? Infinity);
+
 export function villageFestival(tick, records, dayLength = dayLengthOf(records)) {
   if (!Number.isSafeInteger(tick) || tick < 0) return null;
   const { day, minute } = timeOf(tick, dayLength);
-  const event = minute >= FEST_FROM && minute < FEST_TO ? festivalOn(day) : null;
-  if (!event || !finaleDone(records)) return event;
+  const today = festivalOn(day);
+  if (!today || minute < today.from * 60 || minute >= today.to * 60) return null;
+  const { from, to, ...event } = today;
+  if (!finaleDone(records)) return event;
   const after = FESTIVALS_AFTER[event.season];
+  const again = festAgain(records, event, day) ? after.again : null;
   return {
-    ...event, name: after.name, description: after.description,
+    ...event, name: after.name, description: again?.description ?? after.description,
     after: { marker: after.marker, gift: { ...after.gift }, visited: festVisited(records, after) },
+  };
+}
+
+/** Was diese Person auf dem Fest sagt: nach dem Finale ihre eigene Zeile, sonst die Beschreibung. */
+function festivalLine(records, event, day, id) {
+  const { lines, again } = (event.after && FESTIVALS_AFTER[event.season]) ?? {};
+  return (event.after && festAgain(records, event, day) && again?.lines?.[id]) || (lines?.[id] ?? event.description);
+}
+
+export function nextFestival(day, records) {
+  if (!Number.isSafeInteger(day) || day < 1) return null;
+  let next = day;
+  while (!festivalOn(next)) next += 1;
+  const { id, season, dayOfSeason, name, from, to } = festivalOn(next);
+  return { id, name: finaleDone(records) ? FESTIVALS_AFTER[season].name : name, short: name, season, dayOfSeason, day: next, inDays: next - day, from, to };
+}
+
+/** Kalender der Dorfseite: { fest, fabius }, zwei fertige Sätze (G11). */
+export function villageDates(day, records) {
+  const { short, season, dayOfSeason, inDays, from, to } = nextFestival(day, records);
+  const when = inDays === 0 ? 'heute' : inDays === 1 ? 'morgen' : `in ${inDays} Tagen`;
+  return {
+    fest: `Nächstes Fest: ${short} am ${dayOfSeason}. ${SEASON_TEXT[season]}, ${when}, ${from} bis ${to} Uhr auf dem Marktplatz.`,
+    fabius: `Fabius kommt am ${FABIUS_DAYS.slice(0, -1).map((n) => `${n}.`).join(', ')} und ${FABIUS_DAYS.at(-1)}. Tag jeder Jahreszeit.`,
   };
 }
 
 export function festivalAhead(tick, records, dayLength = dayLengthOf(records)) {
   if (!Number.isSafeInteger(tick) || tick < 0) return null;
   const { day, minute } = timeOf(tick, dayLength);
-  const event = minute < FEST_TO ? villageFestival(tickAt(day, FEST_FROM / 60, 0, dayLength), records, dayLength) : null;
+  const today = festivalOn(day);
+  const event = today && minute < today.to * 60 ? villageFestival(tickAt(day, today.from, 0, dayLength), records, dayLength) : null;
   return event && records?.villageFestival?.[event.id]?.year !== calendarOf(day).year ? event.name : null;
 }
 
@@ -199,15 +254,15 @@ function planRoutes(world, placed) {
   return { market, routes };
 }
 
-// Um 11 Uhr beginnt das Fest. Die Gäste brechen früh genug auf, um vorher anzukommen.
+// Die Gäste eines Fests brechen früh genug auf, um vorher anzukommen.
 function itinerary(route, index, festival, clock) {
   const perMinute = clock.ticksPerMinute;
   const tickOfMinute = (minute) => (minute - DAY_START) * perMinute;
   const { home, station, visit, toWork, toMarket, toFestival } = route;
   if (festival) {
     if (!toFestival) return [{ at: 0, cell: home, activity: 'door' }];
-    const arrival = tickOfMinute(FEST_FROM);
-    const departure = tickOfMinute(FEST_TO) + index * 6;
+    const arrival = tickOfMinute(festival.from * 60);
+    const departure = tickOfMinute(festival.to * 60) + index * 6;
     return [
       { at: 0, cell: home, activity: 'door' },
       { at: Math.max(0, arrival - (toFestival.length - 1) * TICKS_PER_CELL - index * 6), path: toFestival },
@@ -286,7 +341,7 @@ export function createVillage({ world, places, records: current = null, dayLengt
     if (!route) return null;
     const festival = festivalOn(day);
     const after = Boolean(route.after) && finaleDone(records);
-    const key = `${id}:${Boolean(festival)}:${after}:${clock.dayLength}`;
+    const key = `${id}:${festival?.id ?? ''}:${after}:${clock.dayLength}`;
     if (!schedules.has(key)) schedules.set(key, itinerary(after ? { ...route, ...route.after } : route, PEOPLE.indexOf(person), festival, clock));
     const { name, role, look } = person;
     return { id, name, role, look, ...sample(schedules.get(key), Math.min(tick % clock.dayTicks + part, clock.dayTicks - 0.001)) };
@@ -348,22 +403,99 @@ export function playerNames(state, actorId) {
   return { self: nameOf(actorId), other: other ? nameOf(other) : '' };
 }
 
+// ---------------------------------------------------------------------------
+// Was eine Person sagt (G8, G4, G11, G19). Reihenfolge im Kopfkommentar.
+// ---------------------------------------------------------------------------
+const chapterDone = (records, id) => records?.story?.[id]?.step === 'frei' || (id === 'finale' && finaleDone(records));
+const lastChapter = (records) => CHAPTER_ORDER.filter((id) => chapterDone(records, id)).at(-1) ?? null;
+
+/** Schritt des laufenden Kapitels, in dem diese Person euch losschickt, sonst null. */
+function ownStep(records, story) {
+  const step = story && records?.story?.[story.chapter]?.step;
+  const before = story && CHAPTER_ORDER[CHAPTER_ORDER.indexOf(story.chapter) - 1];
+  return step && !chapterDone(records, story.chapter) && chapterDone(records, before) ? step : null;
+}
+
+/** Anlässe, für die „Reden“ am selben Tag noch einmal öffnet: [{ key, text }…], der wichtigste zuerst. */
+function occasions(state, id, tick, day) {
+  const { records } = state;
+  const { chapters, story } = linesOf(id);
+  const step = ownStep(records, story);
+  const out = [];
+  if (step === 'auftakt') out.push({ key: `${story.chapter}/auftakt`, text: story.before });
+  if (step === 'heimkehr') out.push({ key: `${story.chapter}/heimkehr`, text: story.home ?? chapters[story.chapter], heard: story.home ? null : story.chapter });
+  const fest = villageFestival(tick, records);
+  // Wer das Kapitel nicht mit einem Gespräch beendet (Brannik bekommt Erz), bedankt sich, sobald man ihn danach anspricht
+  const thanks = story?.home && lastChapter(records) === story.chapter && records.villageHeard?.[id]?.chapter !== story.chapter;
+  if (thanks) out.push({ key: `${story.chapter}/danach`, text: chapters[story.chapter], heard: story.chapter });
+  if (fest) out.push({ key: 'fest', text: festivalLine(records, fest, day, id), fest: true });
+  return out;
+}
+
+/** Passende Sätze des Vorrats: [[Kennung, Text]…]. Was zu heute passt, steht vorn und kommt bei Gleichstand zuerst. */
+function stock(person, state, day) {
+  const { daily, seasons, rain, snow, after } = linesOf(person.id);
+  const { season } = calendarOf(day);
+  const weather = weatherOf(state.seed ?? 0, day);
+  return [
+    ...(wetsFields(weather) ? [['regen', rain]] : weather === 'snow' ? [['schnee', snow]] : []),
+    [season, seasons[season]],
+    ...(finaleDone(state.records) ? after.map((text, i) => [`nach.${i}`, text]) : []),
+    ...[person.greeting, person.familiar, ...daily].map((text, i) => [`tag.${i}`, text]),
+  ];
+}
+
+/** Was „Reden“ jetzt bringt: { text, daily, heard? } mit dem neuen Tagesstand der Person, oder null, wenn heute alles gesagt ist. */
+function talkOf(state, person, actorId, tick, day) {
+  const { records } = state;
+  const { id } = person;
+  const own = linesOf(id);
+  const saved = records.villageDaily?.[id] ?? {};
+  const first = saved.talkDay !== day;
+  const told = (!first && saved.told) || {};
+  const mine = told[actorId] ?? [];
+  const occasion = occasions(state, id, tick, day).find(({ key }) => !mine.includes(key));
+  if (!occasion && mine.length) return null;
+  const n = (Number.isSafeInteger(saved.n) ? saved.n : 0) + (first ? 1 : 0);
+  const { line, ...rest } = saved;
+  const daily = { ...rest, ...(first || !line ? {} : { line }), talkDay: day, n, told: { ...told, [actorId]: [...mine, occasion?.key ?? 'tag'] } };
+  const say = (text, more = {}, chapter = null) => ({ text, daily: { ...daily, line: text, ...more }, ...(chapter ? { heard: { chapter, day } } : {}) });
+
+  if (occasion) return occasion.fest ? { text: occasion.text, daily } : say(occasion.text, {}, occasion.heard);
+  if (records.villageQuest?.[id]?.stage === 'completed' && records.villageQuest[id].day === day) return { text: person.quest.done, daily };
+  if (records.sideStory?.[id]?.reward?.day === day) return { text: sideStoryOf(id).done, daily };
+  if (daily.line) return { text: daily.line, daily };
+  const step = ownStep(records, own.story);
+  if (step && (!own.story.steps || own.story.steps.includes(step))) {
+    const { chapter } = own.story;
+    if (saved.during?.chapter !== chapter || saved.during.n <= n - 2) return say(own.story.during, { during: { chapter, n } });
+  }
+  const chapter = lastChapter(records);
+  if (chapter && records.villageHeard?.[id]?.chapter !== chapter) return say(own.chapters[chapter], {}, chapter);
+  const eve = id === 'hedda' && FESTIVAL_EVE[nextFestival(day).inDays];
+  if (eve) return say(eve);
+  const last = isObj(saved.last) ? saved.last : {};
+  const [key, text] = stock(person, state, day).reduce((best, entry) => ((last[entry[0]] ?? 0) < (last[best[0]] ?? 0) ? entry : best));
+  return say(text, { last: { ...last, [key]: n } });
+}
+
 export function villageConversation(state, id, actorId) {
   const person = personDef(id);
   if (!person) return null;
-  const { name, role, gift, alsoLikes, quest, greeting, familiar } = person;
+  const { name, role, gift, alsoLikes, quest } = person;
   const names = playerNames(state, actorId);
   const fill = (text) => (typeof text === 'string' ? addressText(text, names) : text);
   const reputation = villageReputation(state, id);
   const stage = state?.records?.villageQuest?.[id]?.stage ?? 'available';
   const recent = state?.records?.villageTalk?.[actorId];
-  // G15: Am Fest grüßen sie mit dem Fest, bis zum ersten Gespräch des Festes
-  const tick = state?.clock?.tick, event = villageFestival(tick, state?.records), since = event && festivalToday(tick, state.records).from;
-  const feast = event && !(recent?.personId === id && recent.tick >= since) ? event.description : null;      // den eigenen Festsatz bringt „Reden“
-  const text = feast ?? (recent?.personId === id ? recent.text : reputation >= 3 ? familiar : greeting);
+  const tick = state?.clock?.tick ?? 0;
+  const { day } = timeOf(tick, dayLengthOf(state)), event = villageFestival(tick, state?.records);
+  // Heute gesprochen, am Fest erst nach seinem Beginn: Dann gilt das Gesagte. Sonst grüßt das Fest (G15) oder die Person (G8)
+  const spoke = recent?.personId === id && timeOf(recent.tick, dayLengthOf(state)).day === day && (!event || recent.tick >= festivalToday(tick, state.records).from);
+  const text = spoke ? recent.text : event?.description ?? linesOf(id).hello;
   const side = villageSideStory(state, id);
   return {
-    id, name, role, text: fill(text), gift: { ...gift, text: fill(gift.text) }, alsoLikes: { ...alsoLikes, text: fill(alsoLikes.text) },
+    id, name, role, text: fill(text), talkOpen: talkOf({ ...state, records: state?.records ?? {} }, person, actorId, tick, day) !== null, gift: { ...gift, text: fill(gift.text) }, alsoLikes: { ...alsoLikes, text: fill(alsoLikes.text) },
     quest: { ...quest, text: fill(quest.text), done: fill(quest.done), stage }, reputation,
     side: side && { ...side, text: fill(side.text), step: side.step && { ...side.step, text: fill(side.step.text) } },
   };
@@ -392,13 +524,13 @@ function withPerson(fields, run) {
 
 export const villageRules = Object.freeze({
   'village.talk': withPerson([], ({ state, actorId, person, tick, day }) => {
-    const { id, greeting, familiar, quest } = person;
-    const daily = state.records.villageDaily?.[id] ?? {};
-    const event = villageFestival(tick, state.records);
-    const text = (event?.after && FESTIVALS_AFTER[event.season].lines[id]) ?? event?.description ?? (state.records.villageQuest?.[id]?.stage === 'completed'
-      ? quest.done : villageReputation(state, id) >= 3 ? familiar : greeting);
-    const records = [message(actorId, id, text, tick)];
-    if (daily.talkDay !== day) records.push(rep(state, id, 1), record('villageDaily', id, { ...daily, talkDay: day }));
+    const { id } = person;
+    const said = talkOf(state, person, actorId, tick, day);
+    if (!said) return { reject: 'not_needed' };
+    const records = [message(actorId, id, said.text, tick)];
+    if (state.records.villageDaily?.[id]?.talkDay !== day) records.push(rep(state, id, 1));
+    records.push(record('villageDaily', id, said.daily));
+    if (said.heard) records.push(record('villageHeard', id, said.heard));
     return records;
   }),
   'village.gift': withPerson(['itemId'], ({ state, actorId, person, tick, day, payload }) => {
@@ -474,19 +606,21 @@ export const villageRules = Object.freeze({
     if (problem) return { reject: problem };
     const { day } = timeOf(tick, dayLengthOf(ctx.state));
     const { year } = calendarOf(day);
-    const yearDone = records.villageFestival?.[event.id]?.year === year;
+    const saved = records.villageFestival?.[event.id];
+    const yearDone = saved?.year === year;
+    const first = event.after && (festFirst(records, event) ?? year);
     const gift = event.after && !event.after.visited;
     if (yearDone && !gift) return { reject: 'not_needed' };
     const out = [];
+    if (!yearDone || gift) out.push(record('villageFestival', event.id, { year, day: yearDone ? saved.day : day, ...(event.after ? { first } : {}) }));
     if (!yearDone) {
-      out.push(record('villageFestival', event.id, { year, day }));
       for (const { id } of ctx.config.village.peopleAt(tick, records)) out.push(rep(ctx.state, id, 1));
     }
     if (gift) {
       // Ein Hof ohne Kapitelstand folgejahr (ältere Fassung) erhält ihn hier mit dem ersten Festvermerk.
-      const saved = isObj(records.story?.folgejahr) && typeof records.story.folgejahr.step === 'string'
+      const story = isObj(records.story?.folgejahr) && typeof records.story.folgejahr.step === 'string'
         ? records.story.folgejahr : { step: folgejahr.steps[0].id, done: [] };
-      out.push(record('story', 'folgejahr', { ...saved, done: [...doneOf(saved), event.after.marker] }));
+      out.push(record('story', 'folgejahr', { ...story, done: [...doneOf(story), event.after.marker] }));
       const { itemId, count } = event.after.gift;
       for (const actorId of Object.keys(ctx.state.actors).sort()) {
         out.push(inventoryRecord(actorId, toBar(give(inventoryOf(ctx.state, actorId), itemId, count), itemId)));
@@ -516,6 +650,7 @@ export const villageRules = Object.freeze({
 //   delivery.main (Versandkiste, order.collect), Beete gießen (field.wet = heute, nicht bei Regen), Tröge füllen. Übersprungene Tage
 //   geben nichts nach. Ohne calendar.main nichts.
 import { FRIEND_UNLOCKS, MARK_LIMIT, RECIPE_GIFTS } from '../content/people/unlocks.js';
+import { SEASON_TEXT } from '../content/blocks.js';
 import { CROPS, FEED, TROUGH_MAX, ripensFrom, weatherOf, wetsFields } from '../content/farm.js';
 import { needsWater } from '../content/farm.js';
 

@@ -129,7 +129,7 @@ test('Reguläre und friedliche Begegnung ergeben denselben gespeicherten Abschlu
   const regular = complete(false);
   assert.deepEqual(complete(true), regular);
   assert.deepEqual(regular, {
-    story: { step: 'frei', done: ['start', 'moorlichter', 'waechterin', 'gabe'] },
+    story: { step: 'heimkehr', done: ['start', 'moorlichter', 'waechterin', 'gabe'] },
     ability: { from: id },
   });
 });

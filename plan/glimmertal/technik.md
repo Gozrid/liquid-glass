@@ -1418,6 +1418,18 @@ Im Spiel öffnet „Benutzen“ die Tafel der Person im Fadenkreuz. Der Strahl e
 
 Am Festtag bleiben die Mitte des Marktplatzes und ein Ring von einer Zelle für den Zugang frei. Die zwölf Gäste beziehen erreichbare Standplätze mit einer freien Zelle Abstand. In engeren Baumeister-Entwürfen dürfen die Gäste zusammenrücken. Eine Figur ohne erreichbaren Festplatz wartet an ihrem Ausgangspunkt. [Marktplatz im Koop](berichte/3i-fest/2026-12-03-05/BERICHT.md)
 
+**Gespräche (Korrekturen G8).** Alle Sätze stehen in `content/people/lines.js`: Gruß, Alltag, Jahreszeit, Regen und Schnee, je Kapitel einer, die Zeit nach dem Finale, dazu bei fünf Personen die Sätze zu ihrem Kapitel. Beim Ansprechen zeigt die Tafel den Gruß, am Fest die Festbeschreibung. „Reden“ bringt je Person einen Satz am Tag. Beide Figuren hören ihn, jede einmal, danach lehnt `village.talk` mit `not_needed` ab und der Knopf heißt „Heute schon geredet“ (`villageConversation(…).talkOpen`). Die Auswahl trifft `talkOf` in dieser Reihenfolge: eigener Kapitelschritt der Person (`before`, `home`), Fest, Dank für den Auftrag oder die Nebengeschichte von heute, der Satz, den die andere heute schon gehört hat, das laufende eigene Kapitel (`during`, höchstens jeden zweiten Tag), das zuletzt beendete Kapitel (je Person einmal), Hedda an den zwei Tagen vor einem Fest, sonst Wetter, Jahreszeit und Alltag. Aus dem Vorrat kommt immer der Satz, der am längsten nicht zu hören war. Verlangt ein Kapitelschritt am selben Tag ein zweites Gespräch, ist „Reden“ dafür noch einmal offen, Ruf gibt es nur einmal.
+
+| Datensatz | Inhalt |
+| --- | --- |
+| `villageDaily[personId]` | `{ talkDay, giftDay, n, told, line, last, during }`: Tag des letzten Gesprächs, Zähler, erzählter Geschichtsschritt, letzter Satz, wann welcher Vorratssatz zuletzt kam |
+| `villageHeard[personId]` | `{ chapter, day }`: bis zu welchem beendeten Kapitel die Person sich geäußert hat |
+| `villageFestival[festId]` | `{ year, day, first }`: `first` ist das Jahr des ersten Fests nach dem Finale (G19) |
+
+Alle neuen Felder dürfen fehlen. Ältere Welten brauchen keinen Schritt in `save/content-6/`.
+
+**Feste (Korrekturen G11, G19).** Jedes Fest in `FESTIVALS` trägt seine Zeiten `from` und `to`, danach richten sich Fahrpläne, Regeln und Texte. `nextFestival(day, records)` nennt das nächste Fest mit Abstand in Tagen, `villageDates(day, records)` die beiden Zeilen der Dorfseite (`data-id="fest"`, `data-id="fabius"`). `dayNotes(day, records, { village: true })` stellt zwei Tage vorher und am Festtag eine Zeile auf die Morgenkarte. Ab dem zweiten Fest nach dem Finale gelten `again.description` und `again.lines` aus `FESTIVALS_AFTER`; fehlt dort ein Satz, bleibt der aus dem ersten Jahr.
+
 ### Gemeinschaftstruhe
 
 Heddas abgeschlossener Auftrag oder gemeinsamer Ruf 3 bei ihr schaltet `recipe.chest` für beide frei. Das Rezept verbraucht sechs Planken an der Werkbank. Eine platzierte Truhe verwendet `block.chest` am Ende der Palette. `chest.put` und `chest.take` schreiben das Inventar der handelnden Figur und das Fach in derselben Revision. `records.chest["x,y,z"]` enthält die Gegenstände genau dieser Truhe. Die letzte Entnahme entfernt den Eintrag. Direkter Abbau und bestätigte Bauvorschläge prüfen vor einer Änderung, ob das Fach leer ist. [Herstellung, Einlagerung und Rollenwechsel](berichte/3m/README.md)
@@ -1473,6 +1485,14 @@ Die Simulation nutzt `withStory(rules, chapters, { anchor })`. `anchor(placeId, 
 Die Gebiete folgen auf den Altwald in der Reihenfolge `spiegelsee`, `kammgebirge`, `daemmermoor`. Jede Gegend liefert einen Bauplan im Ortsformat 1 und ein Kapitel im Format 2. Die gemeinsame [Musterwelt aus 0.8](berichte/4i-store/2026-12-03-04/lindhain-altwald-0.8.glimmertal.world) hat den Formstab bereits erhalten.
 
 Ein Schritt mit `agree: 'stations'` nennt zwei verschiedene Anker in `mark` und `partnerMark`. Jede Figur sendet `story.agree {chapterId, stepId, purpose: 'stations', station: 'mark' | 'partnerMark'}`. Der erste Griff bleibt unter `story[chapterId].votes.stations[actorId]` gespeichert. Beim zweiten Griff prüft die Gastgeberin beide Figuren auf Sicht und Reichweite an ihrer jeweiligen Station. Ein Paar an verschiedenen Stationen löst gemeinsam die Folgen aus. `openPassage {blockId, offsets}` entfernt an den angegebenen Versätzen zum Hauptanker das dort noch vorhandene Gattermaterial. Der Übergang und seine Blockänderungen gehören zur selben Revision. Jede Begegnung bietet einen regulären und einen friedlichen Weg zur selben weltweiten Gabe.
+
+**Auftakt und Heimkehr (Korrekturen G4).** Altwald, Spiegelsee, Kammgebirge und Dämmermoor beginnen mit dem Schritt `auftakt` und enden vor `frei` mit `heimkehr`, beide bei derselben Person in Lindhain: Jorin, Ole, Brannik, Mira. Das Finale beginnt bei Hedda und endet mit dem Abspann. `visit(id, personId, title, both, next)` aus `content/chapters/besuch.js` baut einen solchen Schritt, `workOf(personId)` die Marke am Arbeitsplatz.
+
+- **Bedingung `did`.** `when: { op: 'did', kind: 'village.talk', personId? }` ist erfüllt, sobald eine Figur diese Aktion gelungen ausführt. Der Schritt braucht kein `agree` und verträgt auch keines. Eine Tat zählt für höchstens einen Schritt, die Marke ist nur Wegweiser. `probe` in `tests/unit` und `partie` in `tests/fixtures/geschichte.mjs` kennen die Bedingung.
+- **Nächstes Kapitel.** `openNext` setzt am Kapitelende das nächste noch unberührte Kapitel auf seinen ersten Schritt, wie er im Katalog steht. Ein Kapitel, das schon läuft, bleibt an seiner Stelle: Alte Welten auf `start` oder später überspringen den Auftakt und bekommen die Heimkehr. Ein Kapitel, das schon auf `frei` steht, bleibt fertig.
+- **Brannik** bekommt sein Glimmererz: `heimkehr` im Kammgebirge ist `agree: 'step'` mit `hasItem` (`who: 'any'`) und verbraucht ein Stück. `handsTo(step, personId, goal, …)` lässt „Geben · Glimmererz“ dem Ansprechen vorgehen, solange jemand das Erz trägt.
+- **Szenen.** Jede Heimkehr löst eine aus (S42 bis S45, `<kapitel>.heimkehr`). Der Auftakt ist ein Auftrag und bleibt im Dorffenster. `scene.past` wertet ihn nicht als Betreten des Gebiets.
+- **Anker.** Alle gespeicherten Dörfer der Musterwelten tragen die zwölf `work.*`. Die Prologmarken aus `fallbackAnchors` reichen deshalb weiter aus.
 
 Im Store verwendet Fassung 0.9 Protokoll 7 und Inhaltsstand 4. In der Standardwelt liegen die Gebiete bei `[-12,12,32]`, `[13,8,32]` und `[-36,12,16]`. Die ersten beiden schließen an den Südrand des gesamten Hofbauplans an. Beim Aufwerten eines bebauten Hofs platziert die Gastgeberin die drei Ortsboxen gemeinsam. Vorhandene Ortsboxen, Spieleränderungen einschließlich Luft und die Figuren sind belegt. `records.storyPlace[gebiet].origin` hält den gewählten Platz dauerhaft fest. Für eine zu kleine Welt bleibt die bisherige Inhaltsstufe erhalten. Die Ortsblöcke stammen aus dem Store-Paket und eigene Änderungen aus der Weltdatei.
 
@@ -2045,5 +2065,5 @@ Einzelheiten stehen in [korrekturen.md](korrekturen.md) am jeweiligen Eintrag un
 | P2, G17 | Figuren in der neuen festen Zelle des Herzblocks (62, 54, −54). Für die Simse am Spiegelsee löst es `w1.js` mit Wasser bis zum Spiegel und Luft darüber |
 | G15, G4 | neue Anker in gespeicherten Orten: `fallbackAnchors` greift dort nicht |
 | W2, G10 | dieselben `encounter`-Daten |
-| G4, G5, G6 | dieselbe Kapitelfolge und `nextRecord` |
+| G4, G5, G6 | dieselbe Kapitelfolge und `openNext` in `sim/story.js` (vorher `nextRecord`, Abschnitt 14) |
 | G22 | Bedingung des Schritts `jahr` gegenüber gespeicherten Ständen |
