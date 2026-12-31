@@ -250,7 +250,7 @@ test('Umschalten auf „Friedlich“ mitten in der Begegnung: Wesen vergehen, Ge
 // ---------------------------------------------------------------------------
 test('combat.hit: Prüfreihenfolge der Ablehnungen', () => {
   const base = placed({ hour: 22, kit: { 'item.weapon.staff': 1, 'item.weapon.sword.copper': 1 } });
-  const id = withShadow(base);
+  const id = withShadow(base, { dz: 3 });
   const run = party(base, { systems: false });
   const hit = (payload, slot = 0) => run.act(slot, 'combat.hit', payload).result.reason;
   assert.equal(hit({ creatureId: 5, weapon: null }), 'invalid');
@@ -259,7 +259,7 @@ test('combat.hit: Prüfreihenfolge der Ablehnungen', () => {
   assert.equal(hit({ creatureId: id, weapon: 'item.weapon.sling' }), 'no_tool');
   assert.equal(hit({ creatureId: 'schatten.9.9', weapon: null }), 'nothing_there');
   assert.equal(hit({ creatureId: id, weapon: null }), 'out_of_reach', 'Hand reicht 2');
-  assert.equal(hit({ creatureId: id, weapon: 'item.weapon.sword.copper' }), 'out_of_reach', 'Schwert reicht 2,4');
+  assert.equal(hit({ creatureId: id, weapon: 'item.weapon.sword.copper' }), 'out_of_reach', 'Schwert reicht 2,8');
 
   const tired = structuredClone(base);
   tired.records.energy = { 'p-eins': { max: 100, value: 0 } };

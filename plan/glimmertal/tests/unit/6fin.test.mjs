@@ -326,7 +326,7 @@ test('Aufstieg: nur beide im Korb, eine Revision versetzt beide auf freie Standz
   assert.deepEqual(travelJumps(delta, Object.fromEntries(run.actors.map((who) => [who, { pos: standAt('korb-tal', 1) }]))), [...run.actors].sort());
 });
 
-test('Fahrt: hin und zurück, verlangt Korb und beide (W7),, bleibt nach dem Finale offen', () => {
+test('Fahrt: hin und zurück, verlangt Korb und beide (W7), bleibt nach dem Finale offen', () => {
   const run = playTo(true, 'inseln');
   const island = stations['korb-inseln'];
   // die andere Figur ist zu weit weg

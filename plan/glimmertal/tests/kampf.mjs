@@ -5,7 +5,8 @@
 // night({ seed, weapon, react, hits }) → { touches, falls, kills, seen, sparks }   204 s ab 21 Uhr, beide stehen ohne Licht auf der dunklen Wiese
 //   weapon  Kennung, 'hand' oder null (keine Gegenwehr) · react  Schritte vom Ankommen in Reichweite bis zum Schlag · hits  Anteil der Treffer.
 //   Ein Fehlschlag kostet den Takt der Waffe. dice: andere Würfel bei gleicher Nacht.
-// wall({ lamp }) → { touched, least, gone, inside }   Figur in einer Steinkammer, Schatten davor · yard(where) → Sekunde der Berührung oder null
+// wall({ lamp, corners, from }) → { touched, least, gone, inside }   Figur in einer Steinkammer, Schatten davor. corners: false lässt die vier
+//   Ecksäulen weg, die Wände berühren sich dann nur über Eck · from: Ort des Schattens neben der Figur [dx, dz] · yard(where) → Sekunde der Berührung oder null
 import { bySlot, placed, scene, SPOTS, standOn } from './browser/pages/7k-fixture.mjs';
 import { mod } from './lib.mjs';
 
@@ -60,8 +61,8 @@ export function night({ seed = 20261207, weapon = null, react = 6, hits = 1, dic
   return out;
 }
 
-/** Steinkammer 4 × 3 × 3 um die Figur, der Schatten kommt von Westen. hp: Leben des Schattens. */
-export function wall({ lamp = false, hp = 4, seconds = 60 } = {}) {
+/** Steinkammer 4 × 3 × 3 um die Figur, der Schatten kommt ohne from von Westen. hp: Leben des Schattens. */
+export function wall({ lamp = false, hp = 4, seconds = 60, corners = true, from = [-6, 0] } = {}) {
   const state = placed({ hour: 22 }, SPOTS.wiese), [a, b] = bySlot(state), t = state.clock.tick;
   const x = Math.floor(a.pos[0]), y = a.pos[1], z = Math.floor(a.pos[2]);
   a.pos = [x - 0.5, y, z + 0.5];
@@ -69,11 +70,12 @@ export function wall({ lamp = false, hp = 4, seconds = 60 } = {}) {
   const edits = [];
   for (let dy = -1; dy <= 3; dy++) for (let dx = -2; dx <= 3; dx++) for (let dz = -2; dz <= 2; dz++) {
     const solid = dy === -1 || dy === 3 || dx === -2 || dx === 3 || Math.abs(dz) === 2;
+    if (!corners && dy >= 0 && dy < 3 && (dx === -2 || dx === 3) && Math.abs(dz) === 2) { edits.push({ pos: [x + dx, y + dy, z + dz], blockId: 'block.air' }); continue; }
     edits.push({ pos: [x + dx, y + dy, z + dz], blockId: solid ? 'block.stone' : 'block.air' });
   }
   if (lamp) edits.push({ pos: [x, y, z + 1], blockId: 'block.lantern' });
   state.blockEdits = edits.filter((e, i) => !edits.slice(i + 1).some((o) => o.pos.join() === e.pos.join()));
-  state.records.creature = { 'schatten.1.0': { born: t, home: [x - 6.5, y, z + 0.5], hp, kind: 'schatten', until: t + 1200 } };
+  state.records.creature = { 'schatten.1.0': { born: t, home: [a.pos[0] + from[0], y, a.pos[2] + from[1]], hp, kind: 'schatten', until: t + 1200 } };
   const { sim, world } = scene(state), out = { touched: null, least: Infinity, gone: null };
   const records = structuredClone(state.records);
   for (let i = 0; i < seconds * 20; i++) {

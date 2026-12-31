@@ -87,7 +87,7 @@ export const HAND = weapon({ id: null, name: 'Hand', reach: 2, tempo: 16, damage
 /** Waffen in fester Reihenfolge. Nur anhängen. */
 export const WEAPONS = freeze([
   weapon({ id: 'item.weapon.staff', name: 'Wanderstab', reach: 3.2, tempo: 14, damage: 2, kraft: 1, push: 3 }),
-  weapon({ id: 'item.weapon.sword.copper', name: 'Kupferschwert', reach: 2.4, tempo: 8, damage: 3, kraft: 2, push: 1.2 }),
+  weapon({ id: 'item.weapon.sword.copper', name: 'Kupferschwert', reach: 2.8, tempo: 8, damage: 3, kraft: 2, push: 1.2 }),
   weapon({ id: 'item.weapon.sling', name: 'Schleuder', reach: 14, tempo: 24, damage: 2, kraft: 2, push: 0.8 }),
   weapon({ id: 'item.weapon.lantern', name: 'Glimmerlaterne', reach: 4.5, tempo: 30, damage: 0, shy: 4, kraft: 3, push: 2.5, area: 4.5, light: 4.5 }),
 ]);
