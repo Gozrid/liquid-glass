@@ -12,6 +12,7 @@ const { blockTable, CHAPTERS, REGIONS, STORY_CHAPTERS, WORLD, playablePlaces, st
 const { storyView } = await import(mod('glimmer/sim/story.js'));
 const { createWorld } = await import(mod('glimmer/world/chunks.js'));
 const { validatePlace } = await import(mod('glimmer/place-format.js'));
+const { WELL_CELLS } = await import(mod('glimmer/content/places/lindhain.js'));
 const { default: altwald } = await import(mod('glimmer/content/places/altwald.js'));
 
 const { settingOf } = await import(mod('glimmer/scene/setting.js'));
@@ -89,7 +90,8 @@ test('Bebauter 0.8-Hof findet beim Aktualisieren einen freien, gespeicherten See
   const delta = upgraded(firstLoad);
   assert.equal(delta.cause, 'content.' + CONTENT);
   assert.equal(delta.rev, before.rev + 1);
-  assert.deepEqual(delta.blocks, []);
+  const isWell = ({ pos: [x, y, z], blockId }) => WELL_CELLS.some(([a, b, c, id]) => id === blockId && x === 2 + a && y === 20 + b && z === -33 + c);
+  assert.ok(delta.blocks.length === WELL_CELLS.length && delta.blocks.every(isWell), 'nur der Brunnen (G15) kommt dazu');
   host.append(delta);
   await host.flush();
   await first.close();
@@ -102,7 +104,7 @@ test('Bebauter 0.8-Hof findet beim Aktualisieren einen freien, gespeicherten See
     assert.equal(contentOf(state), CONTENT);
     assert.deepEqual(state.actors, before.actors);
     assert.deepEqual(state.places, before.places);
-    assert.deepEqual(state.blockEdits, before.blockEdits);
+    assert.deepEqual(state.blockEdits.filter((edit) => !isWell(edit)), before.blockEdits);
     for (const [collection, records] of Object.entries(before.records)) {
       if (!['story', 'world'].includes(collection)) assert.deepEqual(state.records[collection], records, collection);
     }
