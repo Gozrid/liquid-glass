@@ -264,6 +264,7 @@ world.setPlaces(places)   → [[cx,cy,cz]…]                   ersetzt die Orts
 world.edits()          → [BlockEdit…]                       letzte Änderung je Position, sortiert nach y, dann z, dann x
 world.meshInput([cx,cy,cz], jobId) → { chunkPos, jobId, blocks: Uint16Array(5832), light: Uint8Array(5832) }
 world.anchors()        → [{ placeId, id, kind, pos: [x,y,z] in Weltkoordinaten }…]
+world.inPlace(id,x,y,z) → boolean                           Zelle liegt im Quader (origin, size) der Ortsauflage id
 world.skyTop(x,z)      → oberste lichtundurchlässige Zelle der Spalte oder null
 world.stats()          → { cached, generated, cache, edits, placeCells }
 world.meta, world.blocks, world.bounds
@@ -502,6 +503,7 @@ records.ghost['x,y,z']      = { pos: [x,y,z], blockId, by: actorId }        9.8
 
 ```text
 block.set { pos, blockId } · block.remove { pos }            wie 8.4; liegt auf der Zelle ein Bauvorschlag, entfernt block.set ihn in derselben Revision
+                                                              gewachsenes Erz ohne passende Spitzhacke: no_tool, vor no_energy (16.5)
 inventory.bar { bar }                                         9.7
 look.set { look }                                             9.5
 gesture.show { kind, target? } · gesture.stop {}              9.6
@@ -1156,10 +1158,10 @@ records.meal[actorId]  = { tick, day, shared?: day }
 ```
 
 ```text
-craft.make { recipeId, pos?, count = 1 }   invalid · unknown_recipe (auch Rezepte mit days) · no_station (Rezept braucht eine Station:
-                                           pos fehlt, checkTarget scheitert oder dort steht nicht ihr Block) · no_material
+craft.make { recipeId, pos?, count = 1 }   invalid · unknown_recipe (auch Rezepte mit days) · recipe_locked (Rezept noch nicht
+                                           verdient, 16.9) · no_station (Rezept braucht eine Station: pos fehlt, checkTarget scheitert oder dort steht nicht ihr Block) · no_material
                                            → inventory (alles aus in weg, alles aus out dazu, mal count 1…20)
-craft.start { pos, recipeId }              nur Rezepte mit days: invalid · unknown_recipe · no_station · occupied (dort läuft schon etwas) · no_material
+craft.start { pos, recipeId }              nur Rezepte mit days: invalid · unknown_recipe · recipe_locked · no_station · occupied (dort läuft schon etwas) · no_material
                                            → station[pos] = { pos, recipeId, ready: heute + days }, inventory
 craft.collect { pos }                      invalid · no_station · nothing_there (kein Auftrag) · not_ready   → inventory, station[pos] entfällt
 food.eat { itemId, pos? }                  invalid (kein 'food') · no_material · full (Energie ist voll, Ausnahme am Tisch in 16.5)
@@ -1172,7 +1174,7 @@ order.collect { pos }                      … · nothing_there (keine Lieferung
 ```
 
 - **`tradeSystem`.** Ist `tradeday.main.day` kleiner als `calendar.main.day`: eine Revision für den Morgen. Alles aus `shipping` ist verkauft (`purse + Σ sell · n`, `ledger`), `order` wandert nach `delivery`, `tradeday` steht auf heute. So wird jeder Erlös genau einmal gutgeschrieben. Fehlt `tradeday.main`, schreibt es nur den heutigen Tag.
-- **Umfang.** Mindestens 30 Rezepte, darunter 16 Gerichte (jedes aus Ernte oder Tierprodukten des Hofs, mit `energy` und `sell`), Barren aus `block.ore_copper` und `block.ore_iron` im Ofen, Werkzeuge der Stufen Kupfer und Eisen an der Schmiede, Stoff aus `item.wool` am Webstuhl, `item.feed` aus Getreide von Hand, die Stationen und Einrichtungsblöcke selbst an der Werkbank oder von Hand (die Werkbank von Hand). Glimmer-Werkzeuge stehen in `TOOLS`, ihr Rezept folgt mit der Geschichte.
+- **Umfang.** Mindestens 30 Rezepte, darunter 16 Gerichte (jedes aus Ernte oder Tierprodukten des Hofs, mit `energy` und `sell`), Barren aus `block.ore_copper` und `block.ore_iron` im Ofen, Werkzeuge der Stufen Kupfer und Eisen an der Schmiede, Stoff aus `item.wool` am Webstuhl, `item.feed` aus Getreide von Hand, die Stationen und Einrichtungsblöcke selbst an der Werkbank oder von Hand (die Werkbank von Hand). Glimmer-Werkzeuge stehen in `TOOLS`, ihre Rezepte verdient ihr euch in der Geschichte (16.9).
 - **Kennungen der Zutaten** aus 11.1 und 11.3. Braucht K eine Kennung von F, die dort nicht steht, nimmt es eine aus der Pflichtliste.
 - **Werkzeuge** wirken aus dem Inventar, sie müssen nicht in der Hand liegen. Sie nutzen sich nicht ab.
 
@@ -1239,6 +1241,8 @@ ui/item-info.js [U, rein]
     use        „Zutat für Brot, Kuchen und 3 weitere · Verkauf: 12 Münzen“, gerechnet aus RECIPES und sell
     day        Spieltag, für den der Satz gilt (Versandkiste: morgen) · stalls = freeStalls(records, Tröge)
   infoLine(itemId, stand) → text und use in einer Zeile (Inventar). Laden, Versandkiste und Kochfenster zeigen nur text.
+  oreText(blockId) → „Dafür braucht ihr eine Eisenspitzhacke.“ für Erz, das eine braucht, sonst ''
+  recipeNewsText([recipeId…]) → „Neues Rezept: Apfelkuchen“ · „Neue Rezepte: … und …“ · ''
   searchHit(suche, [name…]) → boolean · seasonSpan(seasons, im?) · SEASON_NAME
 ```
 
@@ -1399,7 +1403,7 @@ Neue Welten speichern die drei mitgelieferten Orte als PlaceV1. Ältere Höfe be
 
 `createVillage({ world, places })` bestimmt die begehbaren Verbindungen von `door.<personId>` über `work.<personId>` zum `market` aus dem tatsächlichen Bauplan. `peopleAt(tick)` und `personAt(id, tick)` liefern zeitabhängige Weltpositionen. Nur fürs Bild nehmen beide als letztes Argument den Bruchteil `part` des laufenden Schritts (Korrektur D6), Regeln rechnen mit dem ganzen Schritt. Beide Geräte leiten sie aus denselben Blockdaten und derselben Spieluhr ab. Bei Änderungen an einem begehbaren Standort werden die gespeicherten Wege neu berechnet. Fabius besucht das Dorf am 3., 8. und 12. Tag jeder Jahreszeit. Das Fest der jeweiligen Saison findet am 12. Tag zwischen 11 und 17 Uhr statt. [Bewohnerprüfung](tests/unit/3d.test.mjs)
 
-Die Gastgeberin wertet Gespräche, Geschenke, Aufträge, Festteilnahme und Handel als reguläre Aktionen aus. `villageReputation`, `villageDaily` und `villageQuest` sind nach Person indiziert. `villageTalk` hält die letzte Antwort pro Spielerfigur, `villageFestival` die letzte gemeinsame Teilnahme nach Festkennung. Beide dürfen denselben Auftrag bearbeiten. Für ein Gespräch und ein Geschenk pro Person und Tag lässt sich jeweils einmal Ruf verdienen. Beim Fest wird die Teilnahme einmal pro Jahr für das Paar verbucht. [Koop-Prüfung](berichte/3i-dorf/README.md)
+Die Gastgeberin wertet Gespräche, Geschenke, Aufträge, Festteilnahme und Handel als reguläre Aktionen aus. `villageReputation`, `villageDaily` und `villageQuest` sind nach Person indiziert. `villageTalk` hält die letzte Antwort pro Spielerfigur, `villageFestival` die letzte gemeinsame Teilnahme nach Festkennung. Beide dürfen denselben Auftrag bearbeiten. Jede Person hat zwei Lieblingsgeschenke, `gift` und `alsoLikes` (Korrektur H4), `giftOf(person, itemId)` findet das passende. Für ein Gespräch und ein Geschenk pro Person und Tag lässt sich jeweils einmal Ruf verdienen. Beim Fest wird die Teilnahme einmal pro Jahr für das Paar verbucht. [Koop-Prüfung](berichte/3i-dorf/README.md)
 
 Im Spiel öffnet „Benutzen“ die Tafel der Person im Fadenkreuz. Der Strahl endet am nächsten Block. Die Tafel zeigt Gespräch, Geschenk und Auftrag sowie das Sortiment für die neun Personen mit einem Laden. `shop.buy` und `shop.sell` übernehmen Person, Warenkennung und Menge. Die Gastgeberin bestimmt Preis, Freischaltung, Reichweite, Kassen- und Inventarstand. Neue Tiere werden im Dorf gekauft. Frühere Bestellungen werden noch ausgeliefert. Die App verwendet Store-Version 0.7 mit Protokoll 5, Weltformat 1 und dem bestehenden Hof-Inhaltsstand 2. [Handelsvertrag und Nachweis](berichte/3k/uebergabe.md)
 
@@ -1591,6 +1595,9 @@ Generator 2 für neue Welten: `GENERATORS = [0, 1, 2]`. Generator 0 und 1 bleibe
 
 Gerichte wachsen auf etwa 40. `buff[actorId] = { kind, until }` hält eine Stärke auf Zeit (Tempo, eigenes Licht, Ausdauer), `buffOf(records, actorId, tick)` liest sie. Der Essensbonus gilt am gemeinsamen Tisch. Satt darf man dort nur essen, wenn `pos` den Tisch nennt und die andere höchstens `SHARED_DISTANCE` (4) Blöcke von ihm steht oder in den letzten `SHARED_WINDOW` Schritten an ihm gegessen hat, sonst `full` (H22). `sharedMeal(delta)` erkennt die Revision des Bonus, daraus kommen auf beiden Geräten Satz, Herz (`actors[i].heart`) und Klang. Bis dahin sagt der Hinweis am Tisch „zu zweit gibt es mehr“, gemerkt als `tisch` in `glimmer.hilfe`. Die Glimmerstufe der Werkzeuge wird erreichbar, Spitzhacke und Axt kommen hinzu. Das Abbauen gewachsener Blöcke kostet Kraft nach Block und Werkzeugstufe, selbst gesetzte Baustoffe bleiben frei. Die Läden führen Erz, Barren und Stammholz, damit jede Werkzeugstufe auch in Welten mit Generator 1 erreichbar ist.
 
+- **Erz braucht sein Werkzeug (Korrektur H1).** `ORE_NEEDS` nennt die kleinste Spitzhacke: Eisenerz ab Kupfer, Glimmererz ab Eisen, sonst `no_tool`. Es zählt die beste Spitzhacke im Inventar der handelnden Figur. Ausgenommen sind Kupfererz, selbst gesetztes Erz und alles im Ort `kammgebirge` (Ader der Geschichte). Wo der Ort liegt, sagt `world.inPlace`: In `state.places` fehlen die Gebiete der Geschichte.
+- **Preise (Korrekturen H1, H6, H4).** Kein Weg aus Kaufen, Herstellen und Verkaufen bringt Gewinn, und jedes der 60 Gerichte bringt das 1,25- bis 1,75-Fache seiner Zutaten. [Preisprüfung](tests/unit/preise.test.mjs) rechnet beides für alle Läden, die Versandkiste und alle Rezepte nach. Wer einen Preis, ein Rezept oder einen Laden ändert, lässt sie laufen. Werkzeuge und Waffen haben kein `sell`.
+
 ### 16.6 · Namen, Kleidung und Tageslänge (7N)
 
 Der Name einer Figur gehört zu ihrem Aussehen und reist mit dem Spielstand. Dorftexte sprechen die Spielerinnen damit an und bleiben ohne Namen grammatisch richtig. Zusätzliche Kleidung öffnet sich über Laden, Webstuhl und Kapitelabschlüsse, der Stand liegt in einem gemeinsamen Datensatz der Welt. Die Tageslänge (10, 14 oder 20 Minuten je Spieltag) wird beim Anlegen einer Welt gewählt und steht im Spielstand. 14 verhält sich wie bisher.
@@ -1611,6 +1618,9 @@ Schatten und Wesen entstehen auf der Gastgeberseite bestimmt aus Spieluhr und We
 ### 16.9 · Karte und Geschichte (7M)
 
 Die Karte zeigt ein Geländebild der besuchten Flächen. Eigene Markierungen sind gemeinsamer Zustand mit Obergrenze (Regeln in `sim/map.js`). Die Steinhälften leuchten nach Abstand und Ort. Gelesene Inschriften stehen im Tagebuch. Freundschaftsstufen schalten je Person Rezept, Ware oder Hofhilfe frei.
+
+- **Verdiente Rezepte (Korrektur H5).** `RECIPE_GIFTS` in `content/people/unlocks.js` nennt je Zeile Rezepte, einen Hinweis und genau eine Bedingung: `quest` (Auftrag erledigt), `side` (Nebengeschichte zu Ende) oder `chapter: { id, step }` (Schritt in `done`). `storyOnly` lässt das Rezept in Welten ohne `story.kammgebirge` offen. `friendRecipeLock(recipeId, records)` wertet diese Tabelle und die Stufen aus, `craft.make` und `craft.start` lehnen mit `recipe_locked` ab. Gespeichert wird nichts, die Sperre folgt aus vorhandenen Datensätzen. Gesperrt sind nur neue Gerichte und die fünf Glimmerrezepte, bekannte Rezepte kommen nicht dazu.
+- **Meldung.** `recipeNews(before, after)` nennt neu offene Rezepte zwischen zwei Ständen. `play.js` vergleicht dafür die Sammlungen aus `EARNING` vor und nach jedem Delta und reiht den Satz hinter die Freundschaftsstufen ein. Beide Geräte melden ihn.
 
 ### 16.10 · Stand nach der Lieferung 7T (`43b893e`)
 

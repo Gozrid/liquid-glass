@@ -1098,7 +1098,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
 *Neues Protokoll, Inhaltsstand 6, Generator 3 · erscheint gemeinsam mit Stufe 4*
 
-- [ ] <a id="h1"></a>**H1 · Kaufen, Herstellen und Verkaufen bringt nirgends mehr Gewinn, und jedes Erz braucht sein Werkzeug**
+- [x] <a id="h1"></a>**H1 · Kaufen, Herstellen und Verkaufen bringt nirgends mehr Gewinn, und jedes Erz braucht sein Werkzeug** · 31.12.2026 · dc2b0a94
   - **Behebt:** [HOF-01](berichte/review/2026-12-22/hof/BERICHT.md#hof-01--der-wanderstab-ist-eine-unbegrenzte-geldquelle), [SP1-24](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-24--glimmererz-macht-den-hof-wirtschaftlich-überflüssig), [SP2-03](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-03--die-höhle-neben-dem-hof-macht-den-garten-an-tag-3-überflüssig) (hoch)
   - **Lösung:**
     - Die vier Waffen in `COMBAT_ITEMS` verlieren ihr Feld `sell` (Wanderstab 20, Kupferschwert 70, Schleuder 25, Glimmerlaterne 140). Damit sind sie unverkäuflich wie alle anderen Werkzeuge. Nur der Glimmerfunke behält 12.
@@ -1112,7 +1112,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** nichts
   - **Verträglichkeit:** Keine Migration. Waffen, die beim Update schon in der Versandkiste liegen, bleiben dort liegen und lassen sich zurücknehmen (`tradeSystem` behält Unverkäufliches). Verdientes Geld und schon gefundenes Erz bleiben. Preise gelten nur, wenn beide dieselbe Fassung haben: `protocol` in `versions.js` steigt einmal gemeinsam für alle Regeländerungen dieses Dokuments.
 
-- [ ] <a id="h6"></a>**H6 · Kochen lohnt sich überall ähnlich, kein Gericht sticht alle aus**
+- [x] <a id="h6"></a>**H6 · Kochen lohnt sich überall ähnlich, kein Gericht sticht alle aus** · 31.12.2026 · 443d0775
   - **Behebt:** [HOF-14](berichte/review/2026-12-22/hof/BERICHT.md#hof-14--bauernbrot-ist-im-sommer-konkurrenzlos-einige-aufwendige-waren-lohnen-kaum) (niedrig)
   - **Lösung:** Jedes Gericht liegt danach zwischen 1,25 und 1,75 × Zutatenwert.
     - Mehl: Verkauf 30 → **18**. Rezept bleibt 2 Weizen.
@@ -1125,7 +1125,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** `2k.test.mjs` und die Prüfung aus H1 grün sind. Das Jahresmodell bleibt motivierend, in einer Kopie gerechnet: gemütlich unverändert 3354 Münzen nach einem Jahr, „wie ein Hofspiel“ 3729 (vorher 4584), fleißig 13 530 (vorher 20 750). Die fleißige Spielweise lohnt sich weiter fast vierfach.
   - **Umfang:** klein · **Braucht:** H1 (gemeinsame Preisprüfung)
 
-- [ ] <a id="h4"></a>**H4 · Alle 24 neuen Pflanzen kommen in die Küche oder ins Dorf**
+- [x] <a id="h4"></a>**H4 · Alle 24 neuen Pflanzen kommen in die Küche oder ins Dorf** · 31.12.2026 · b68fc3da
   - **Behebt:** [HOF-09](berichte/review/2026-12-22/hof/BERICHT.md#hof-09--die-24-neuen-pflanzen-kann-man-nur-verkaufen), [GES-07](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-07--24-von-40-pflanzen-kann-man-nur-verkaufen), [SP1-27](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-27--stoff-gegen-salat-zwei-aufträge-zahlen-einen-bruchteil-ihres-einsatzes) (mittel)
   - **Lösung:** Zwanzig Gerichte am Ende von `DISHES`, zwölf zweite Lieblingsgeschenke, zwei umgestellte Aufträge, breiterer Ankauf. Verkauf etwa 1,4 × Zutatenwert, Energie nach der Regel über `DISHES`, höchstens 60. Farben wählt die Umsetzung passend zur Hauptzutat.
 
@@ -1173,7 +1173,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Umfang:** mittel · **Braucht:** H6 (die Preise rechnen mit Mehl zu 18)
   - **Verträglichkeit:** Nur neue Kennungen am Ende der Listen, keine Migration. Wer Miras oder Selmas Auftrag schon angenommen hat, sieht den neuen Wunsch. Behaltener Stoff bleibt.
 
-- [ ] <a id="h5"></a>**H5 · Besondere Rezepte verdient ihr euch bei den Leuten und in der Geschichte**
+- [x] <a id="h5"></a>**H5 · Besondere Rezepte verdient ihr euch bei den Leuten und in der Geschichte** · 31.12.2026 · 54f65e73
   - **Behebt:** [GES-13](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-13--das-rezeptbuch-füllt-sich-kaum), [HOF-11](berichte/review/2026-12-22/hof/BERICHT.md#hof-11--minzsaat-als-belohnung-bei-rosweth-ist-keine) (niedrig)
   - **Lösung:** Eine Tabelle `RECIPE_GIFTS` in `content/people/unlocks.js`, ausgewertet in `friendRecipeLock`. Jede Zeile nennt Rezepte und genau eine Bedingung: `quest: personId` (Auftrag erledigt), `side: personId` (Nebengeschichte zu Ende) oder `chapter: { id, step }` (Schritt in `done`).
 

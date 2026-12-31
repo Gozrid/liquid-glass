@@ -236,7 +236,7 @@ test('Namen: look.set speichert, beide Geräte lesen gleich, Gastgeberwechsel un
 function villageTexts() {
   const out = [];
   for (const p of PEOPLE) {
-    out.push(['greeting', p.id, p.greeting], ['familiar', p.id, p.familiar], ['gift', p.id, p.gift.text],
+    out.push(['greeting', p.id, p.greeting], ['familiar', p.id, p.familiar], ['gift', p.id, p.gift.text], ['gift', p.id, p.alsoLikes.text],
       ['quest', p.id, p.quest.text], ['quest', p.id, p.quest.done]);
   }
   for (const story of folgejahr.SIDE_STORIES) {
