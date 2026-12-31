@@ -143,6 +143,15 @@ test('W6 · keine Berührung durch die Wand, mit und ohne Laterne: der Schatten 
   }
 });
 
+test('W6 · auch durch eine Kante ohne Breite kommt kein Schatten: Raum ohne Ecksäulen, schräg von außen', () => {
+  for (const from of [[-2.5, -5.5], [-1.8, -5.3], [-2.2, 5.1], [-1.8, 5.3], [-3, 6.4]]) {
+    const r = wall({ corners: false, from }), text = `${from}: ${JSON.stringify(r)}`;
+    assert.equal(r.touched, null, text);
+    assert.equal(r.inside, undefined, text);
+    assert.ok(r.gone > 4 && r.gone < 20, `hängt nicht fest · ${text}`);
+  }
+});
+
 test('W6 · auf dem Hof beachtet kein Schatten die Figur, auch am Rand nicht; davor schon', () => {
   for (const where of ['mitte', 'ost', 'nord']) assert.equal(yard(where), null, where);
   // im Stollen unter dem Hof bleibt es gefährlich
@@ -206,6 +215,21 @@ test('W6 · der Rückstoß schiebt kein Wesen durch eine Wand', () => {
   };
   assert.ok(push(() => []) > 2.9);
   assert.equal(push((state) => rampart(state, 3, 4)), 0);
+});
+
+test('W6 · schräger Rückstoß: zwei Blöcke über Eck halten auf, eine einzelne Ecke nicht', () => {
+  const push = (cells) => {
+    const state = facing('schatten'), a = state.actors[A], [x, y, z] = a.pos.map(Math.floor);
+    a.pos = [x + 0.5, a.pos[1], z + 0.5];
+    state.records.creature.x.home = [x + 1.5, a.pos[1], z + 1.5];
+    state.blockEdits = cells.flatMap(([dx, dz]) => [0, 1, 2].map((h) => ({ pos: [x + dx, y + h, z + dz], blockId: 'block.stone' })));
+    const { sim } = scene(state, { host: false });
+    assert.equal(acting(sim)(A, 'combat.hit', { creatureId: 'x', weapon: STAFF }).reason, null);
+    const { from, to } = recordsOf(sim).creature.x.leg;
+    return Math.hypot(to[0] - from[0], to[2] - from[2]);
+  };
+  assert.equal(push([[2, 1], [1, 2]]), 0);
+  for (const one of [[], [[2, 1]], [[1, 2]]]) assert.ok(push(one) > 2.9, JSON.stringify(one));
 });
 
 // ---------- G16 ----------

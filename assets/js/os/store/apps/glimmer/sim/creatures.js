@@ -231,10 +231,20 @@ export function createCreatureSystem({ marks = null } = {}) {
 }
 
 const GAP = 0.5;                                    // so weit vor einer Wand bleibt ein Schwebeweg stehen (Körperradius)
+/** Kommt man von der freien Zelle p in die freie Nachbarzelle q, bei schrägem Wechsel über freie Zellen dazwischen? Sonst ist dort eine Kante ohne Breite. */
+const opens = (solid, p, q) => p.every((v, k) => v === q[k]) || p.some((v, k) => {
+  if (v === q[k]) return false;
+  const step = p.map((w, j) => (j === k ? q[k] : w));
+  return !solid(...step) && opens(solid, step, q);
+});
 /** Wie weit es von a nach b frei ist, in Schritten von 0,25: Abstand bis zum letzten freien Punkt, Infinity ohne Hindernis. */
 function reachOf(solid, a, b) {
   const far = dist(a, b), n = Math.max(1, Math.ceil(far / 0.25));
-  for (let i = 0; i <= n; i++) if (solid(...a.map((v, k) => Math.floor(v + (b[k] - v) * i / n)))) return far * Math.max(0, i - 1) / n;
+  for (let i = 0, last = null; i <= n; i++) {
+    const cell = a.map((v, k) => Math.floor(v + (b[k] - v) * i / n));
+    if (solid(...cell) || (last && !opens(solid, last, cell))) return far * Math.max(0, i - 1) / n;
+    last = cell;
+  }
   return Infinity;
 }
 
