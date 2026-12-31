@@ -8,6 +8,7 @@
 //   pieces   Andenken des Kapitels aus WARDROBE · way Wegweiser vom Hof zum Anfang des nächsten Kapitels, nach dem letzten ''
 
 import { WARDROBE } from '../content/looks.js';
+import { personDef } from '../content/people/index.js';
 import { windOf } from './compass.js';
 import { giftText } from './controls.js';
 
@@ -26,6 +27,7 @@ function wayFrom(chapter, chapters, anchor) {
   if (!first?.mark) return '';
   const wind = windOf(anchor('weidenhang', 'door'), anchor(first.mark.placeId, first.mark.anchorId));
   const where = `${PLACES[first.mark.placeId] ?? 'Das Ziel'} liegt ${wind ? `vom Hof aus im ${wind}` : 'gleich am Hof'}.`;
+  if (first.when?.op === 'did') return `Weiter geht es bei ${personDef(first.when.personId).name} in Lindhain. ${where}`;
   return `Weiter geht es ${first.agree === 'start' ? 'am Story-Stein' : 'auf dem Marktplatz'}. ${where}`;
 }
 

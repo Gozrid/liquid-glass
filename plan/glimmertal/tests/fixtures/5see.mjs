@@ -19,7 +19,7 @@ export const cellOf = ([x, y, z]) => [Math.floor(x), Math.round(y), Math.floor(z
 export function prepareSample(text) {
   const state = decodeWorld(text, codec);
   state.places = [...state.places.filter(({ place: saved }) => saved.id !== place.id), { origin: SPIEGELSEE_ORIGIN, place }];
-  state.records.story[chapter.id] = { step: chapter.steps[0].id, done: [] };
+  state.records.story[chapter.id] = { step: 'start', done: [] };   // ohne Dorf: nach dem Auftakt (Korrekturen G4)
   // Für die kurze Prüfszene stehen beide Figuren an der südlichen Hofgrenze.
   for (const actor of Object.values(state.actors)) actor.pos = center([actor.slot - 1, 20, 16]);
   return state;

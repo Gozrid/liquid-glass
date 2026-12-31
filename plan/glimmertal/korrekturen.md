@@ -1546,7 +1546,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
 
 *Erscheint gemeinsam mit Stufe 3 · Szenen kommen aus dem Cutscene-Plan*
 
-- [ ] <a id="g8"></a>**G8 · Die Bewohner haben über ein Jahr genug zu sagen und reagieren auf Tag, Wetter und Geschichte**
+- [x] <a id="g8"></a>**G8 · Die Bewohner haben über ein Jahr genug zu sagen und reagieren auf Tag, Wetter und Geschichte** · 31.12.2026 · 6662b662
   - **Behebt:** [GESCH-04](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-04--nach-dem-ersten-auftrag-sagt-jede-person-für-immer-denselben-satz), [GES-05](berichte/review/2026-12-22/gesamt/BERICHT.md#ges-05--nach-dem-auftrag-beantwortet-jede-person-jedes-gespräch-mit-demselben-satz), [SP1-16](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-16--reden-wiederholt-nur-den-satz-der-schon-dasteht), [GESCH-16](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-16--der-festsatz-steht-noch-wochen-später-im-gespräch), [SP2-12](berichte/review/2026-12-22/spiel-2/BERICHT.md#sp2-12--reden-sagt-nichts-und-nach-zwei-wochen-kennt-man-jeden-satz) (hoch)
   - **Lösung:** Neue Datei `content/people/lines.js` und eine Auswahlregel in `sim/village.js`.
     - **Menge je Person:** 1 Gruß · 8 Alltag · 4 Jahreszeiten · 2 Wetter (Regen, Schnee) · 6 Kapitel (je abgeschlossenes, von Prolog bis Finale) · 2 nach dem Finale. Zusammen 23, für alle zwölf 276 Sätze. Die vorhandenen `greeting` und `familiar` zählen als zwei der acht Alltagssätze. Höchstens 170 Zeichen mit langen Namen (`7n.test`).
@@ -1574,12 +1574,12 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Dateien:** neu `content/people/lines.js`; `sim/village.js:326-329`, `sim/village.js:359-368`, `ui/village.js:97-120`
   - **Fertig, wenn:** Das Jahresskript aus dem Review (`skripte/jahr.mjs`) keinen Satz außerhalb der Feste öfter als achtmal in 56 Tagen meldet, heute sind es 45. Reine Prüfungen für die Reihenfolge der Auswahl. `3d.test.mjs:188` erwartet nach dem Auftrag bisher `quest.done`, das gilt künftig nur am selben Tag. Die Sätze liest jemand gegen, nicht nur ein Programm.
   - **Umfang:** groß · **Braucht:** nichts. Teilschritte:
-    - [ ] Auswahlregel, Gruß, Knopf und Auftragskasten mit den vorhandenen Sätzen
-    - [ ] Vorrat für alle zwölf schreiben
-    - [ ] Stimmen aus A3 lesen dieselben Texte, dort nichts doppelt anlegen
+    - [x] Auswahlregel, Gruß, Knopf und Auftragskasten mit den vorhandenen Sätzen
+    - [x] Vorrat für alle zwölf schreiben
+    - [x] Stimmen aus A3 lesen dieselben Texte, dort nichts doppelt anlegen
   - **Verträglichkeit:** Alte Welten beginnen ohne `n` und `villageHeard`. Beim ersten Gespräch hören sie den Satz zum letzten abgeschlossenen Kapitel, ältere Kapitel werden nicht nachgeholt.
 
-- [ ] <a id="g4"></a>**G4 · Jedes Kapitel beginnt und endet bei einem Menschen aus Lindhain, und das Dorf spricht darüber**
+- [x] <a id="g4"></a>**G4 · Jedes Kapitel beginnt und endet bei einem Menschen aus Lindhain, und das Dorf spricht darüber** · 31.12.2026 · 6240391a
   - **Behebt:** [GESCH-05](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-05--die-kapitel-sind-anweisungen-ohne-figuren-und-das-dorf-bemerkt-sie-nicht), [SP1-15](berichte/review/2026-12-22/spiel-1/BERICHT.md#sp1-15--die-leute-die-uns-losschicken-wissen-nichts-davon), [GESCH-18](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-18--branniks-glimmererz-lässt-sich-ihm-nicht-geben) (hoch)
   - **Lösung:** Jedes Kapitel bekommt eine Person, die losschickt und sich bedankt. Cutscenes decken davon nur Hedda (S05) und Oles Stimme (S12) ab. Der Weg ins Dorf und der Dank fehlen dort.
     - **Neue Bedingung `did`** `{ op: 'did', kind, personId? }`: Der Schritt rückt vor, wenn gerade eine Aktion dieser Art angenommen wurde. Der Umschlag in `withStory` kennt Art und Nutzdaten schon, er reicht sie an `advance` weiter. Es entsteht kein neuer Datensatz.
@@ -1800,7 +1800,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Bild aus dem Browser: goldene Krone und klarer Himmel vor dem Abspann, auch an einem Regentag. Fahrt mit Blende auf beiden Geräten, auch wenn vorher das Tagebuch offen war. Bild vom geschmückten Dorf am Tag danach.
   - **Umfang:** mittel · **Braucht:** S20, S25 für das ganze Bild. Blende und Wetter gehen vorher, die Blende aus A4 löst die einfache dann ab. B21 ändert ebenfalls den Abspann. Der Schmuck braucht G15 und den Tag aus G22.
 
-- [ ] <a id="g11"></a>**G11 · Das nächste Fest kennt man rechtzeitig**
+- [x] <a id="g11"></a>**G11 · Das nächste Fest kennt man rechtzeitig** · 31.12.2026 · 783a58a8
   - **Behebt:** [GESCH-12](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-12--die-festtermine-erfährt-man-nirgends) (mittel)
   - **Lösung:** Reine Funktion `nextFestival(day, records)` in `sim/village.js` → `{ name, day, inDays, from, to }`. Die Uhrzeiten stehen mit G21 je Fest in `FESTIVALS`: 11 bis 17 Uhr, der Lichterabend 17 bis 22 Uhr. Alle Texte unten setzen sie ein.
     - **Morgenkarte:** zwei Tage vorher „Übermorgen ist {Blütenfest}, 11 bis 17 Uhr auf dem Marktplatz.“ Am Festtag: „Heute ist {Blütenfest}! Ab 11 Uhr auf dem Marktplatz in Lindhain.“ Beides kommt in die Liste `notes`, die [H19](#h19) für die Morgenkarte anlegt.
@@ -1824,7 +1824,7 @@ Jeder Eintrag beschreibt die empfohlene Möglichkeit. Alternativen und Begründu
   - **Fertig, wenn:** Kein Text im Verlauf steht im Imperativ. Reine Prüfung: Jeder Schritt hat `memory` oder ausdrücklich `null`.
   - **Umfang:** klein · **Braucht:** nichts. Sätze zu neuen Schritten kommen mit G4 bis G6. Mit A5 stehen die Szenen auf einer eigenen Seite daneben.
 
-- [ ] <a id="g19"></a>**G19 · Feste klingen ab dem zweiten Jahr nicht mehr wie das erste**
+- [x] <a id="g19"></a>**G19 · Feste klingen ab dem zweiten Jahr nicht mehr wie das erste** · 31.12.2026 · d9d9a1ce
   - **Behebt:** [GESCH-23](berichte/review/2026-12-22/geschichte/BERICHT.md#gesch-23--jahresfeste-sprechen-jedes-jahr-vom-ersten-jahr) (niedrig)
   - **Lösung:** `FESTIVALS_AFTER` bekommt je Fest `again: { description, lines }`. `village.festival` schreibt in `villageFestival[id]` zusätzlich `first`, das Jahr des ersten Fests nach dem Finale. `villageFestival()` und `village.talk` nehmen `again`, sobald das laufende Jahr größer als `first` ist. Fehlt ein Satz, gilt der bisherige. Nur diese Sätze sind an das erste Jahr gebunden:
     - Frühling, Beschreibung: „Die Blüten am Brunnen leuchten von selbst. Lindhain feiert den Frühling, wie es sich gehört: zu laut.“

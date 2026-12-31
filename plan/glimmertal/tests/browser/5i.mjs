@@ -7,6 +7,8 @@ import { BASE, PLAN, WHERE, assertServer, desktop, inRegistry, mod, openProfile,
 import { WIN, connect, dbg, handFree, sameLive, ses, stateIs, until, walkTo, way } from './1i-licht-mess.mjs';
 import { face, openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere } from './6i-hilfen.mjs';
+import { visit } from './dorf-hilfen.mjs';
+import { go } from './7q-hilfen.mjs';
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
 
 await assertServer();
@@ -204,10 +206,13 @@ async function leaveMine(pair) {
 }
 
 async function explore(pair, chapter) {
-  const start = chapter.steps[0];
+  const start = chapter.steps.find((s) => s.id === 'start');
   const stations = chapter.steps.find((s) => s.agree === 'stations');
   const fight = chapter.steps.find((s) => s.agree === 'encounter');
   const gift = chapter.steps.find((s) => s.then?.some(({ op }) => op === 'grant')).then[0].abilityId;
+  await visit(pair, chapter.id, 'auftakt');
+  const stone = await point(pair[0], start.mark.placeId, start.mark.anchorId);
+  await Promise.all(pair.map((p) => go(p, stone, { near: 1.5 })));
   await attend(pair, start.mark);
   await actTogether(pair, 'agree');
   await step(pair, chapter.id, start.next);
@@ -227,11 +232,13 @@ async function explore(pair, chapter) {
   await actTogether(pair, `riddle-${fight.encounter.answer}`);
   await step(pair, chapter.id, fight.next);
   await actTogether(pair, 'agree');
-  await step(pair, chapter.id, 'frei');
+  await step(pair, chapter.id, 'heimkehr');
   for (const p of pair) assert.deepEqual((await records(p)).ability[gift], { from: chapter.id });
   await shot(pair[0], chapter.id);
   checks.check(`${chapter.id} · beide Stationen, Gatter, friedlicher Wächter und gemeinsame Gabe`, true);
   if (chapter === mine) await leaveMine(pair);
+  await visit(pair, chapter.id, 'heimkehr', { by: pair[1] });
+  checks.check(`${chapter.id} · beginnt und endet bei einem Menschen aus Lindhain`, true);
 }
 
 async function useGift(pair, profile, { id, pos, stand, after }) {
@@ -276,7 +283,7 @@ try {
     return { role: d.role, rev, content: records.world?.info?.content, story: records.story,
       placements: places.map(({ origin, place }) => ({ id: place.id, origin })) };
   })));
-  for (const chapter of chapters) await step([a, b], chapter.id, 'start');
+  for (const chapter of chapters) await step([a, b], chapter.id, 'auftakt');
   for (const p of [a, b]) {
     const actual = await records(p);
     for (const id of ['prolog', 'altwald']) assert.deepEqual(actual.story[id], former.records.story[id]);
@@ -286,6 +293,7 @@ try {
   checks.check('0.8-Hof migriert im Store; alter Prolog, Altwald und Gaben sind auf beiden Profilen erhalten', true);
   if (!(await records(a)).storySettings?.main?.peaceful) await journalAction(a, 'peaceful');
   for (const chapter of chapters) await explore([a, b], chapter);
+  await Promise.all([a, b].map((p, i) => go(p, [i + 0.5, 20, 14.5], { near: 3 })));
   const plots = await farmPlots(a, 6);
   const gifts = [
     { id: 'wasserform', after: 'block.water' },

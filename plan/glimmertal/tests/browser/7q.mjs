@@ -32,6 +32,7 @@ const { WIN, dbg, frames, loaded, ses, stateIs, until, walkTo, way } = await imp
 const { face, panel } = await import('./2i-hof-hilfen.mjs');
 const H = await import('./7q-hilfen.mjs');
 const S6 = await import('./6i-hilfen.mjs');
+const { daytime, visit } = await import('./dorf-hilfen.mjs');
 const { agreeHere, aimCell, approach, chooseGift, confirmed, creditsSeen, journalAction, lookAt, statusText, useAt, wait } = S6;
 const { anchorCell, both, center, clockTo, command, go, hold, journal, node, openJournal, closeJournal, records, step } = H;
 
@@ -485,6 +486,7 @@ async function ensurePeaceful(pair, p, on) {
 async function stationAltwald() {
   const pair = pairOf();
   const [a, b] = pair;
+  const jorin = [await visit(pair, 'altwald', 'auftakt', { note: helper })];
   await meet(pair, 'altwald', 'story-stein');
   const forest = await music('altwald', 'altwald');
   await agreeBoth(pair);
@@ -510,11 +512,13 @@ async function stationAltwald() {
   await journalAction(b, 'riddle-verbinden');
   await step(pair, 'altwald', 'gabe');
   await agreeBoth(pair);
-  await step(pair, 'altwald', 'frei');
+  await step(pair, 'altwald', 'heimkehr');
   const gifts = await both(pair, async (p) => (await records(p)).ability?.formstab);
   await shot(b, '06-altwald-frei');
   check('Altwald · Stein, Brücke, Schrein mit gehaltenem Faden, friedlicher Wurzelwächter, Formstab für beide, Musik des Altwalds',
     gifts.every((g) => g?.from === 'altwald') && forest, JSON.stringify(gifts));
+  jorin.push(await visit(pair, 'altwald', 'heimkehr', { by: b, note: helper }));
+  check('Altwald · beginnt und endet bei Jorin, mit zwei verschiedenen Sätzen', !!jorin[0] && !!jorin[1] && jorin[0] !== jorin[1], JSON.stringify(jorin));
 }
 
 // =====================================================================================================================
@@ -568,11 +572,12 @@ async function mineOre(pair, chapter) {
 const blocksAre = (pair, cells, wanted, what) => H.blocksAre(pair, cells, wanted, what);
 async function region(chapterId, hooks = {}) {
   const chapter = (await import(mod(`glimmer/content/chapters/${chapterId}.js`))).default;
-  const start = chapter.steps[0];
+  const start = chapter.steps.find((s) => s.id === 'start');
   const stations = chapter.steps.find((s) => s.agree === 'stations');
   const fight = chapter.steps.find((s) => s.agree === 'encounter');
   const gift = chapter.steps.find((s) => s.then?.some(({ op }) => op === 'grant')).then[0].abilityId;
   let pair = pairOf();
+  await visit(pair, chapter.id, 'auftakt', { note: helper });
   await meet(pair, start.mark.placeId, start.mark.anchorId);
   const tune = await music(chapterId, chapterId);
   await agreeBoth(pair);
@@ -596,11 +601,13 @@ async function region(chapterId, hooks = {}) {
   await step(pair, chapter.id, fight.next);
   if (hooks.firstAgree) { await hooks.firstAgree(chapter, gift); pair = pairOf(); }
   else await agreeBoth(pair);
-  await step(pair, chapter.id, 'frei');
+  await step(pair, chapter.id, 'heimkehr');
   const got = await both(pair, async (p) => { const r = await records(p); return { gift: r.ability?.[gift], gabe: r.story[chapter.id].done.filter((x) => x === 'gabe').length }; });
   await shot(pair[0], `${String(STATIONS.indexOf(chapterId === 'daemmermoor' ? 'moor' : chapterId) + 1).padStart(2, '0')}-${chapterId}`);
   check(`${chapter.name} · Start, beide Stationen, Gatter, friedlicher Wächter, ${gift} genau einmal für beide, Musik des Orts`,
     got.every((g) => g.gift?.from === chapter.id && g.gabe === 1) && tune, JSON.stringify({ got, music: metrics.music[chapterId] }));
+  await visit(pair, chapter.id, 'heimkehr', { by: pair[1], note: helper });
+  check(`${chapter.name} · beginnt und endet bei einem Menschen aus Lindhain`, (await both(pair, records)).every((r) => r.story[chapter.id].step === 'frei'));
 }
 
 /** Gast schließt die App nach der ersten Zustimmung der Gastgeberin; die Welt hält an, der Gast tritt neu bei. */
@@ -626,7 +633,7 @@ async function guestCloses(chapter, gift) {
   const kept = await records(guest);
   const stillVoted = JSON.stringify(kept.story[chapter.id].votes ?? {}).includes(hostId) && kept.story[chapter.id].step === 'gabe' && !kept.ability?.[gift];
   await agreeHere(guest);
-  await step([host, guest], chapter.id, 'frei');
+  await step([host, guest], chapter.id, 'heimkehr');
   const after = await both([host, guest], (p) => records(p));
   const onlyGift = after.every((r) => JSON.stringify(Object.keys(r.ability).sort()) === JSON.stringify([...Object.keys(before.ability), gift].sort()));
   check('Unterbrechung · nach dem Neubeitritt steht die erste Zustimmung noch, erst die zweite gibt die Gabe, genau einmal',
@@ -722,6 +729,7 @@ async function stationFinale() {
   const actorIds = [ctx.actor.A, ctx.actor.B];
   for (const p of pair) await H.watchCredits(p);       // App-Fenster sind seit den Unterbrechungen neu
   for (const p of pair) assert.equal((await records(p)).storySettings?.main?.peaceful, true, 'Friedlich an');
+  await visit(pair, 'finale', 'auftakt', { note: helper });
   const stone = await anchorCell(a, 'himmelsinseln', 'story-stein');
   await Promise.all([go(a, center(stone), { near: 1, log: metrics.walked }), go(b, center(stone), { near: 1.6, log: metrics.walked })]);
   await shot(a, '12-ballonwiese');
@@ -910,13 +918,17 @@ async function stationFest() {
   const market = await anchorCell(a, 'lindhain', 'market');
   await Promise.all(pair.map((p) => go(p, center(market), { near: 2.2, log: metrics.walked })));
   const before = await music('vor-dem-fest', 'lindhain');
+  // Anrede beim Ansprechen: Am Fest steht dort die Festbeschreibung, deshalb am Tag davor (G8)
+  await daytime(pair, helper);
+  await talkTo(b, 'pim');
+  const greeting = await node(b, `${village} [data-talk="pim"]`).innerText().catch(() => '');
+  await closeVillage(b);
   helper('Uhr der Gastgeberin auf Tag 12, 12 Uhr vorgestellt (Blütenfest)');
   await clockTo(pair, ctx.host, 12, 12);
   for (const p of pair) assert.ok(await wait(p, (d) => d.time().day === 12 && d.people().filter((e) => e.activity === 'festival').length === 12, null, 40000), 'Festgäste');
   const fest = await music('fest', 'fest');
   // Anrede: Pim erzählt am Fest von „Lena und Tom“
   await talkTo(b, 'pim');
-  const greeting = await node(b, `${village} [data-talk="pim"]`).innerText().catch(() => '');
   await node(b, `${village} [data-key="village.talk:"]`).click();
   const speaker = await H.actorOf(b);                  // b ist das Gastgerät, je nach Rollenwechsel Lena oder Tom
   const said = await until(b, (d, id) => d.records().villageTalk?.[id]?.text?.includes('über den Wolken'), speaker, 6000);

@@ -7,6 +7,7 @@
 // data = { conversation?, blueprint?, festival?, festivalParticipated?, shop?, items, coins, notice? }
 //   conversation.side   SideView aus villageConversation (sim/village.js): Karte der Nebengeschichte nach dem Finale.
 //                       Aktion village.side { personId, stepId }.
+//   conversation.talkOpen   false: Der Knopf „Reden“ ruht und heißt „Heute schon geredet“ (G8).
 //   festival.after      Fassung des Folgejahrs aus villageFestival(tick, records): Name, Gabe und Vermerk. Das Fest gilt als
 //                       besucht, wenn festivalParticipated gesetzt und die Gabe des Folgejahrs vergeben ist.
 //   conversation        Texte kommen mit Anrede gefüllt aus villageConversation (7N). Ein Text, der doch noch Anredestellen
@@ -115,12 +116,12 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
   }, label), { click: () => onAct(kind, payload) });
 
   function conversationCard(conversation) {
-    const { id: personId, role, text, gift, alsoLikes, reputation } = conversation;
+    const { id: personId, role, text, gift, alsoLikes, reputation, talkOpen } = conversation;
     return h('section.glim-village-card', { dataset: { id: 'talk' } },
       h('p.glim-village-details', {}, [role, `Gemeinsamer Ruf ${reputation}`].filter(Boolean).join(' · ')),
       h('p', { dataset: { talk: personId } }, addressText(text)),
       h('div.glim-village-actions', {},
-        button('Reden', 'village.talk', { personId }, false, true),
+        talkOpen === false ? button('Heute schon geredet', 'village.talk', { personId }, true) : button('Reden', 'village.talk', { personId }, false, true),
         [gift, alsoLikes].filter((like) => like?.itemId).map(({ itemId }) => button(`${itemName(itemId)} schenken`, 'village.gift',
           { personId, itemId }, itemCount(itemId) < 1))));
   }
@@ -129,8 +130,8 @@ export function mountVillagePanel(root, { blocks, onAct = () => {}, onClose = ()
     const { request, reward, stage } = quest;
     const complete = stage === 'completed';
     return h('section.glim-village-card', { dataset: { id: 'quest' } },
-      h('h3', {}, quest.title),
-      h('p', {}, complete ? (quest.done || 'Auftrag abgeschlossen.') : quest.text),
+      h('h3', {}, complete ? `${quest.title} · erledigt` : quest.title),
+      complete ? null : h('p', {}, quest.text),
       blueprint ? h('p.glim-village-details', {}, blueprint) : null,
       complete ? null : [
         request ? h('p.glim-village-details', {}, `Benötigt ${amountText(request)}`) : null,

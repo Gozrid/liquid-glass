@@ -54,6 +54,8 @@ function view(state, actorId) {
   return storyView(chapters, state, actorId, { anchor });
 }
 
+const talkStep = (current) => chapters.find(({ id }) => id === current?.chapterId)?.steps.find((s) => s.id === current.id && s.when?.op === 'did');
+
 function syncStations(current, state) {
   STATIONS.clear();
   if (current?.mark) STATIONS.set('ziel', { label: 'Aktuelles Ziel', pos: current.mark });
@@ -68,6 +70,9 @@ function syncStations(current, state) {
     const hedda = village.personAt('hedda', state.clock.tick);
     if (hedda) STATIONS.set('hedda', { label: 'Hedda in Lindhain', pos: hedda.pos.map(Math.floor) });
   }
+  // Gesprächsschritte (Korrekturen G4): zur Person selbst, die Marke steht an ihrem Arbeitsplatz
+  const who = talkStep(current)?.when.personId, person = who && village.personAt(who, state.clock.tick);
+  if (person) STATIONS.set('person', { label: 'Person in Lindhain', pos: person.pos.map(Math.floor) });
   const old = $('station').value;
   $('station').replaceChildren(...Array.from(STATIONS, ([id, { label }]) => new Option(label, id)));
   if (STATIONS.has(old)) $('station').value = old;
@@ -214,6 +219,8 @@ function render() {
       if (!quest) button(actions, 'quest-accept', 'Heddas Auftrag annehmen', () => submit(actor, 'village.quest.accept', { personId: 'hedda' }));
       if (quest?.stage === 'accepted') button(actions, 'quest-complete', 'Hedda vier Planken geben', () => submit(actor, 'village.quest.complete', { personId: 'hedda' }));
     }
+    const talk = talkStep(own);
+    if (talk) button(actions, 'talk', 'Reden', () => submit(actor, 'village.talk', { personId: talk.when.personId }));
     if (own?.chapterId === altwald.id && own.id === 'start' && target) {
       button(actions, 'relocate', PURPOSE.relocate, () => story('agree', { purpose: 'relocate', target }));
     }

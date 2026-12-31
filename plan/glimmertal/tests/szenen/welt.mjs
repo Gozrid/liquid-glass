@@ -121,7 +121,8 @@ export function sceneWorld(scene, { scenes = allScenes(SCENES.some((s) => s.id =
   const at = (placeId, id) => w.anchor(placeId, id);
   if (a.chapter) { const m = play(w, a.chapter, a.step), cell = m && at(m.placeId, m.anchorId); if (cell) stand(w, cell); }
   if (a.region) {
-    if (before[a.region]) finishAll(w, before[a.region]);
+    // Wer ein Gebiet betritt, war vorher bei der Person, die dorthin schickt (Korrekturen G4)
+    if (before[a.region]) play(w, a.region === 'himmelsinseln' ? 'finale' : a.region, 'auftakt');
     const list = w.anchors.filter((x) => x.placeId === a.region);
     const cell = (list.find((x) => x.id === 'eingang') ?? list.find((x) => x.id === 'spawn.1') ?? list.find((x) => x.id === 'story-stein') ?? list[0]).pos;
     stand(w, a.region === 'himmelsinseln' ? at('himmelsinseln', 'korb-inseln') ?? cell : cell);

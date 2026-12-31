@@ -672,10 +672,10 @@ async function scene7nVillage(A, B) {
   checks.check('gekauftes Kleidungsstück (Weste) lässt sich anziehen, auf beiden Geräten', worn.every(Boolean), JSON.stringify(worn.map((l) => l?.top)));
   await faceOther(B);
   await shot(B, 'weste-gast');
-  // Dorfgespräch mit Anrede: die nächste Person mit Namen im Gruß
+  // Dorfgespräch mit Anrede: eine Person mit Namen im Gruß
   const target = await dbg(A, (d) => {
     const me = d.me().pos;
-    const named = ['lotte', 'pim'];                         // Ruf unter 3: Gruß mit Anrede (Hedda kennt euch schon, ihr Gruß hat keine)
+    const named = ['pim'];                                  // Pims Gruß nennt den Namen (G8)
     return d.people().filter((x) => named.includes(x.id)).map((x) => ({ id: x.id, pos: x.pos, dist: Math.hypot(x.pos[0] - me[0], x.pos[2] - me[2]) })).sort((a, b) => a.dist - b.dist)[0] ?? null;
   });
   assert.ok(target, 'eine Person mit Anrede im Gruß ist im Dorf');
