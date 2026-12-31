@@ -64,7 +64,7 @@ test('7K · KIND_SOUND: jede Art aus combatRules und reviveRules, Klänge angeh�
 
 test('7K · play.js: Regeln, System der Gastgeberin, gespiegelte Sammlungen, Konfiguration', () => {
   assert.match(PLAY, /\.\.\.combatRules, \.\.\.reviveRules/);
-  assert.match(PLAY, /systems: host \? \[daySystem, createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, createFindSystem\(\{ places \}\), tradeSystem[,\]]/);
+  assert.match(PLAY, /systems: host \? \[daySystem, createGuardianSystem\(\{ chapters: STORY_CHAPTERS, anchor \}\), createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, createFindSystem\(\{ places \}\), tradeSystem[,\]]/);
   assert.match(PLAY, /const COMBAT_RECORDS = \['creature', 'fight'\]/);
   assert.match(PLAY, /\.\.\.COMBAT_RECORDS[,\]]/);
   assert.match(PLAY, /creatures: creatureConfig\(\{ places, anchors \}\)/);
@@ -456,7 +456,7 @@ test('7M · play.js: Sammlungen, Regeln, Systeme (mit Wesen), Tagebuch mit Karte
   const mirrored = PLAY.match(/const MIRRORED = \[([\s\S]*?)\];/)[1];
   assert.match(mirrored, /'mapSeen', 'mapMark'/);
   assert.match(PLAY, /\.\.\.mapRules/);
-  assert.match(PLAY, /systems: host \? \[daySystem, createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, createFindSystem\(\{ places \}\), tradeSystem, createMapSystem\(\{ places \}\), friendshipSystem\]/);
+  assert.match(PLAY, /systems: host \? \[daySystem, createGuardianSystem\(\{ chapters: STORY_CHAPTERS, anchor \}\), createCreatureSystem\(\{ marks: \(records\) => storyMarks\(STORY_CHAPTERS, records, anchor\) \}\), farmSystem, createFindSystem\(\{ places \}\), tradeSystem, createMapSystem\(\{ places \}\), friendshipSystem\]/);
   assert.match(PLAY, /const valley = createValleyMap\(\{ world, blocks, places \}\);/);
   assert.match(PLAY, /map: valley,/);
   assert.match(PLAY, /valley\.changed\(delta\.blocks\)/);
@@ -495,6 +495,6 @@ test('7A · Tier im Blick nur in Reichweite der Regel: animalAt mit reach misst 
 // Stufe J der Szenen: Ein zweiter Schlag derselben Figur meldete in der Welt „schau morgen wieder“.
 test('Wächter und Ballonkorb: Die Ablehnung nennt den Grund dieses Augenblicks', async () => {
   const { storyReason } = await import(mod('glimmer/ui/hud.js'));     // Satzwahl seit den Korrekturen B1, alle Zeilen in k11.test.mjs
-  assert.match(storyReason('not_ready', { kind: 'story.strike' }), /andere ist dran/);
-  for (const kind of ['story.strike', 'story.agree']) assert.match(storyReason('partner_away', { kind }), /beide/);
+  assert.match(storyReason('not_ready', { kind: 'story.strike' }), /Weicht aus, bis das Licht frei liegt/);
+  assert.match(storyReason('partner_away', { kind: 'story.agree' }), /beide/);
 });

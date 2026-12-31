@@ -34,7 +34,7 @@ test('Dachfaktor: im Freien voll, ein Schritt unter das Dach höchstens 0,6, am 
   assert.equal(rainGain({ kind: 'storm', strength: 0.5 }, 1), 0.4, 'Szene mit schwächerem Wetter: so stark wie im Bild');
   assert.equal(thunderGain(1), 0.5);
   assert.ok(Math.abs(thunderGain(0) - 0.15) < 1e-12, 'im Stollen dumpf, aber hörbar');
-  assert.equal(SOUNDS.at(-1), 'thunder');
+  assert.deepEqual(SOUNDS.slice(-4), ['thunder', 'guardian.warn', 'guardian.slam', 'guardian.open']);
   assert.ok(!LOOPS.includes('thunder'));
 });
 

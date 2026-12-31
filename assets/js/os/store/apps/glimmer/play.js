@@ -96,7 +96,7 @@ import { savePhoto } from './ui/photo.js';
 // 7K · Gefahr und Kampf (technik.md 16.8)
 import { combatRules, createCreatureSystem, creatureConfig, creatureProps, creatureAt, fightOf, isDown, mutOf, combatActive } from './sim/creatures.js';
 import { reviveRules } from './sim/thread.js';
-import { guardianProps, guardianAt, strikeOf } from './sim/encounters.js';
+import { canStrike, createGuardianSystem, guardianAt, guardianFocus, guardianLine, guardianProps, strikeOf } from './sim/encounters.js';
 import { COMBAT, CARRY_LIGHT, GUARDIANS, creatureDef, weaponDef } from './content/creatures.js';
 // 7F · Pflanzen und Glimmerwesen (technik.md 16.4)
 import { farmExtraRules, petProps, wildPetProps, petAt, dayNotes, berryNote, eveningNote, SHADOW_NOTE } from './sim/farm.js';
@@ -234,7 +234,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   const wet = wetOf(water);
   const sim = createSimulation({
     world, state: checkpoint, rules: withStory({ ...RULES, ...sceneRules.rules }, { ...CHAPTERS, ...STORY_CHAPTERS }, { anchor }), config, physics: { moveBody, BODY, raycast }, blocks,
-    systems: host ? [daySystem, createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
+    systems: host ? [daySystem, createGuardianSystem({ chapters: STORY_CHAPTERS, anchor }), createCreatureSystem({ marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) }), farmSystem, createFindSystem({ places }), tradeSystem, createMapSystem({ places }), friendshipSystem] : [], water,
   });
   const TICK = 1 / config.tickRate;
   const otherId = Object.keys(checkpoint.actors).find((id) => id !== actorId);
@@ -549,7 +549,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   });
   let journalTarget = null;
   function journalData() {
-    const view = storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor });
+    const view = storyView(STORY_CHAPTERS, { records: rec, actors: cur }, actorId, { anchor, partner: nameOf(rec.look[otherId]) });
     return {
       view, names: playerNames({ records: rec }, actorId), away: stationsAway(view, cur, { eye: BODY.eye, reach: config.reach }),
       chapters: STORY_CHAPTERS, records: rec, actorId, actors: cur, yaw: turnOf(look.yaw, 15), day: today(), target: journalTarget, anchors,
@@ -1013,8 +1013,23 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const wall = stage.raycast(eye, dir, Math.max(reach, 5))?.distance ?? Infinity;
     return {
       creature: creatureAt({ eye, dir, limit: Math.min(reach, wall), records: rec, tick: lastTick }),
-      guardian: guardianAt({ eye, dir, limit: Math.min(5, wall), guardians }),
+      guardian: guardianAt({ eye, dir, limit: Math.min(Math.max(reach, 5), wall), guardians }),
     };
+  }
+  // Was der Wächter auf diesem Gerät gerade tut: wohin er schaut (yaw, gleitet), seit wann er den Kopf schüttelt (no), welcher Augenblick schon geklungen hat
+  const stance = {};
+  /** Wächter dieses Bilds: Er wendet sich im Kampf der Figur zu, die er ansieht, sonst beiden. */
+  function guardiansNow(dt, poses) {
+    const now = lastTick + part;
+    return guardianProps(STORY_CHAPTERS, rec, anchor, now).map((g) => {
+      const goal = guardianFocus(g, poses), want = goal ? Math.atan2(g.pos[0] - goal[0], g.pos[2] - goal[1]) : null;
+      const s = stance[g.id] ??= { yaw: want ?? 0, wrong: g.wrong, no: Infinity, rang: null };
+      if (want !== null && !['warn', 'offen'].includes(g.phase)) s.yaw += Math.atan2(Math.sin(want - s.yaw), Math.cos(want - s.yaw)) * (1 - Math.exp(-dt * 7));
+      if (g.wrong > s.wrong) s.no = 0; else s.no += dt;
+      s.wrong = g.wrong;
+      if (g.phase === 'offen' && s.rang !== g.start && g.age > 0.3) { s.rang = g.start; if (g.age < 1) sounds.play('guardian.open', { pos: g.pos }); }
+      return { ...g, yaw: s.yaw, no: s.no < 1 ? s.no : null };
+    });
   }
   /** „Abbauen“ auf ein Wesen oder einen Wächter: schlagen. → true, wenn die Taste damit verbraucht ist. */
   function strike() {
@@ -1027,8 +1042,10 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       return true;
     }
     if (sight.guardian) {
-      const s = strikeOf(sight.guardian);
-      if (s) request(s.kind, s.payload); else hud.setStatus('Im friedlichen Spiel löst ihr den Wächter im Tagebuch.');
+      const weapon = weaponHeld(), s = strikeOf(sight.guardian, weapon), swing = fightOf(rec, actorId)?.swing;
+      // W2: vor dem Takt der Waffe und solange das Licht nicht für mich frei liegt, bleibt der Schlag still
+      const early = !canStrike(sight.guardian, actorId) || (Number.isFinite(swing) && lastTick < swing + weaponDef(weapon).tempo);
+      if (s) { if (!early && pending?.kind !== s.kind && !waiting.some((w) => w.kind === s.kind)) request(s.kind, s.payload); } else hud.setStatus('Im friedlichen Spiel löst ihr den Wächter im Tagebuch.');
       return true;
     }
     return false;
@@ -1070,6 +1087,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const otherLeft = other ? Math.max(0, other.tick + COMBAT.REVIVE_WINDOW - lastTick) : 0;
     hud.setCourage(combatActive(rec) || down ? { mut: mutOf(self, lastTick), max: COMBAT.MUT_MAX, hit: self?.hit ?? null } : null);
     const name = nameOf(rec.look[otherId]);
+    hud.setFight(running && guardians.length && !player.busy() ? guardians.map((g) => guardianLine(g, { actorId, partner: name, figures: poses, down: { [actorId]: !!down, [otherId]: isDown(rec, otherId) } })).find(Boolean) ?? '' : '');
     hud.setDown(down ? { self: true, left: Math.ceil(left / rate), canWake, name }
       : other && otherLeft > 0 && !!rec.ability.thread ? { self: false, left: Math.ceil(otherLeft / rate), name } : null);
   }
@@ -1524,6 +1542,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
   /** Kapitel der Geschichte: Wartet der Schritt auf einen Faden, den noch niemand hält, nennt das HUD ihn. Sonst steht alles im Text. */
   function storyControl(story) {
     const op = STORY_CHAPTERS[story.chapterId]?.steps.find((s) => s.id === story.id)?.when?.op;
+    if (story.encounter?.calm && ['faden', 'faeden'].includes(GUARDIANS[story.encounter.id]?.riddle.calm.kind)) return 'thread';
     return (op === 'threadAtMark' || op === 'threadOn') && story.role === null ? 'thread' : null;
   }
   /** Womit „Benutzen“ am Leuchtpunkt beschriftet ist. Heißen die beiden Stationen verschieden, stehen beide Wörter da. */
@@ -1632,7 +1651,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
         dialogTick = lastTick;
       }
     }
-    guardians = guardianProps(STORY_CHAPTERS, rec, anchor);   // 7K: Wächter als Figur, vor dem Zielen
+    guardians = guardiansNow(dt, poses);                      // 7K: Wächter als Figur, vor dem Zielen
     pets = petsAt(poses);                                      // 7F: Glimmerwesen, vor dem Zielen
     if (active()) target = aim(me); else { target = null; ghostTarget = null; sight = { animal: null, waterCell: null }; }
     use = active() && !viewOpen() && !rec.rest[actorId] ? useNow() : null;
@@ -1651,7 +1670,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
     const heldKind = itemDef(heldOwn())?.kind;
     // 7K: ein Wesen oder Wächter im Blick geht vor (Abbauen schlägt)
     const foe = sight.creature ? creatureDef(rec.creature[sight.creature.id]?.kind)?.name
-      : sight.guardian && !sight.guardian.peaceful ? GUARDIANS[sight.guardian.id]?.name ?? 'Wächter' : '';
+      : canStrike(sight.guardian, actorId) ? GUARDIANS[sight.guardian.id]?.name ?? 'Wächter' : '';
     const fightHint = foe && !isDown(rec, actorId) && !suggest ? `Schlagen · ${foe}` : '';
     const useHint = use?.hint ? use.hint : use && !use.none && !(use.kind === 'farm.till' && heldKind !== 'seed' && heldKind !== 'tool') ? hintOf(use) : '';
     // Die Gabe erklärt ihre eigene Zeile (B24). Nur Freies Formen sagt hier noch, was „Setzen“ tut, solange „Benutzen“ kein Ziel hat
@@ -1737,7 +1756,7 @@ export function createPlay({ root, role, actorId, checkpoint, send = () => false
       if (a.fallen && !a.hidden && lastTick <= fightOf(rec, a.id).down.tick + COMBAT.REVIVE_WINDOW) marks.push({ pos: [a.pos[0], a.pos[1] + DOWN_LIFT, a.pos[2]], kind: 'beacon', slot: a.slot });
     }
     // Schritt der Hofprobe: Text ans HUD, Leuchtpunkt über dem Ziel, Zustand des eigenen Fadens an die Touch-Fläche
-    const story = hasStory ? storyView(STORY_CHAPTERS, { records: rec, actors: poses }, actorId, { anchor }) : storyDone ? null : viewFor(poses);
+    const story = hasStory ? storyView(STORY_CHAPTERS, { records: rec, actors: poses }, actorId, { anchor, partner: nameOf(rec.look[otherId]) }) : storyDone ? null : viewFor(poses);
     const stall = animalOfItem(mineHeld) ? stallFor(me.pos) : null;                          // H15: Das Tier in der Hand geht der Geschichte vor
     if (stall) marks.push({ pos: stall.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });
     else if (story?.mark) marks.push({ pos: story.mark.map((v, i) => v + GOAL_LIFT[i]), kind: 'goal' });

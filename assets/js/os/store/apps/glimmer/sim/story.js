@@ -46,7 +46,7 @@
 //     binnen TRAVEL_ASK, fahren beide in einer Revision (move) und die Frage entfällt. Fragt dieselbe Figur frühestens nach
 //     TRAVEL_AGAIN noch einmal, beginnt die Frist neu.
 //     Die andere ist schon am anderen Ende (travelEnd): Nur die handelnde Figur fährt, sofort.
-//   story.agree und story.strike melden out_of_reach und no_sight nur für die handelnde Figur. Fehlt es an der anderen, lautet
+//   story.agree meldet out_of_reach und no_sight nur für die handelnde Figur. Fehlt es an der anderen, lautet
 //     der Grund partner_away (Korrekturen B1).
 //   stationsAway(view, actors, { eye, reach }) → { [actorId]: true }   Figuren, die bei stations zugestimmt haben und deren Auge
 //     weiter als reach von der Mitte ihrer Station entfernt ist. Die Zustimmung verfällt nicht.
@@ -55,7 +55,7 @@
 //   storyTargetAt({ eye, dir, limit = 5, view, actorId }) → Use | null   „Benutzen“ am Leuchtpunkt des Schritts: Strahl gegen einen Kasten
 //     um die Markenzelle (1 Block nach jeder Seite, 2 hoch). limit setzt die Partie auf höchstens einen Block hinter der ersten Wand.
 //     { kind: 'story.agree', payload, verb, what, pos } · friedlicher Wächter { panel: 'chapter', verb: 'Entscheiden', what, pos } ·
-//     selbst schon zugestimmt { none: true, verb: '', what, pos } · kämpferischer Wächter, Schritt ohne Zustimmung: null
+//     selbst schon zugestimmt { none: true, verb: '', what, pos } · kämpferischer Wächter, Handlung nach dem Rätsel, Schritt ohne Zustimmung: null
 //   bridgeBlockers(step, mark, actors, { BODY, solid }) → [actorId…]   Figuren, die in einer noch offenen Zelle der Folge bridge stehen: Dort passt
 //     kein Brett hinein (Korrekturen G24). solid(pos) sagt, ob die Zelle schon gefüllt ist.
 //   storyReady(view, actorId) → 'none' | 'me' | 'other' | null   wer beim laufenden Schritt schon zugestimmt hat
@@ -82,7 +82,7 @@ import { knownItem } from '../content/items.js';
 import { AIR, actorInCell, blockDef, checkTarget, hasFields, isCell } from './building.js';
 import { bodyOverlapsCell, eyeOf } from './movement.js';
 import { countOf, inventoryOf, inventoryRecord, take } from './inventory.js';
-import { checkEncounter, encounterView, strike } from './encounters.js';
+import { answered, checkEncounter, encounterText, encounterView, strikeRule, switched } from './encounters.js';
 
 export const STORY_OPS = Object.freeze(['threadOn', 'hasItem', 'count']);
 const STORY_OPS_V2 = [...STORY_OPS, 'questDone', 'threadAtMark', 'bothAtMark'];
@@ -529,9 +529,9 @@ function atMark(pos, mark, radius) {
   return isPos(pos) && Math.hypot(pos[0] - mark[0] - 0.5, pos[2] - mark[2] - 0.5) <= radius
     && pos[1] >= mark[1] - 1e-6 && pos[1] < mark[1] + 0.75;
 }
-const resolved = (anchor, mark) => mark ? anchor(mark.placeId, mark.anchorId) : null;
+export const resolved = (anchor, mark) => mark ? anchor(mark.placeId, mark.anchorId) : null;
 const markOf = (anchor, step, rec) => step.agree === 'start' && isCell(rec.stone) ? rec.stone : resolved(anchor, step.mark);
-const isPeaceful = (records) => records.storySettings?.main?.peaceful === true;
+export const isPeaceful = (records) => records.storySettings?.main?.peaceful === true;
 const inProgress = (chapter, step) => chapter && step && step.next !== null;
 const storyRecord = (chapter, value) => ({ collection: 'story', id: chapter.id, value });
 const updateStory = (chapter, value) => ({ flush: true, records: [storyRecord(chapter, value)] });
@@ -539,7 +539,7 @@ const INVALID = { reject: 'invalid' };
 const LOCKED = { reject: 'locked' };
 const NOT_READY = { reject: 'not_ready' };
 
-function canPlay(chapter, byId, records) {
+export function canPlay(chapter, byId, records) {
   if (!chapter.requires) return true;
   const previous = byId.get(chapter.requires);
   return !!previous && records.story?.[previous.id]?.step === previous.steps.at(-1).id;
@@ -589,7 +589,7 @@ function nextRecord(rec, step) {
 }
 
 /** Baut die komplette Delta-Gruppe auf, bevor die Simulation Welt oder Fortschritt bestätigt. */
-function complete(ctx, chapter, step, rec, mark, anchor) {
+export function completeStep(ctx, chapter, step, rec, mark, anchor) {
   const out = updateStory(chapter, nextRecord(rec, step));
   // Bestände und Blöcke dieser Gruppe: spätere Folgen sehen die früheren, je Figur steht ein Datensatz inventory.
   const stock = {};
@@ -702,7 +702,7 @@ function parseAgreement(payload) {
  * Hostregeln für Phasen-4-Kapitel. anchor(placeId, anchorId) liefert die absolute Zelle. Die Welt speichert
  * die Spielweise in storySettings.main. Bei räumlichen Aktionen braucht die Simulationsphysik raycast.
  * story.agree {chapterId, stepId, purpose, target? (relocate), choice? (riddle)}
- * story.strike {chapterId, stepId}
+ * story.strike {chapterId, stepId, weapon}   Schlag auf den Wächter, Gründe bei strikeRule in sim/encounters.js
  * story.peaceful {enabled}
  * story.travel {chapterId, to}   wiederholbare Ballonfahrt (Kopfkommentar, technik.md 15.1)
  */
@@ -733,6 +733,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     if (purpose === 'relocate' ? expected !== 'start' : purpose !== expected) return LOCKED;
     if (purpose === 'riddle' && !isPeaceful(ctx.state.records)) return LOCKED;
     if (purpose === 'riddle' && !step.encounter.choices.includes(choice)) return INVALID;
+    if (purpose === 'riddle' && rec.encounter?.calm) return { reject: 'not_needed' };      // die Antwort steht, jetzt handeln beide
     if (purpose === 'stations') {
       const positions = { mark, partnerMark: resolved(anchor, step.partnerMark) };
       if (!isCell(mark) || !isCell(positions.partnerMark) || sameCell(mark, positions.partnerMark)) return NOT_READY;
@@ -744,7 +745,7 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
       if (votes[other] && votes[other] !== station) {
         const otherFailure = available(ctx, [other], positions[votes[other]], purpose, actorId);
         if (otherFailure) return otherFailure;
-        return complete(ctx, chapter, step, rec, mark, anchor);
+        return completeStep(ctx, chapter, step, rec, mark, anchor);
       }
       return updateStory(chapter, { ...rec, votes: { ...rec.votes, stations: votes } });
     }
@@ -755,27 +756,33 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
     const value = target ? [...target] : choice ?? true;
     const previous = rec.votes?.[purpose] ?? {};
     const votes = { ...previous, [actorId]: value };
-    const matched = ids.every((id) => target ? sameCell(votes[id], value) : votes[id] === value)
-      && (purpose !== 'riddle' || choice === step.encounter.answer);
+    const matched = ids.every((id) => target ? sameCell(votes[id], value) : votes[id] === value);
     if (!matched) return updateStory(chapter, { ...rec, votes: { ...rec.votes, [purpose]: votes } });
 
+    // Gemeinsam falsch: Die Stimmen sind frei für den nächsten Versuch, und der Wächter antwortet (Korrektur G10)
+    const answer = () => {
+      const { riddle, ...rest } = rec.votes ?? {}, { votes: old, ...value } = rec;
+      return updateStory(chapter, { ...value, ...(Object.keys(rest).length ? { votes: rest } : {}), encounter: answered(rec.encounter, step.encounter, choice) });
+    };
+    if (purpose === 'riddle' && choice !== step.encounter.answer) return answer();
     const sharedFailure = available(ctx, ids, pos, purpose, actorId);
     if (sharedFailure) return sharedFailure;
-    if (purpose !== 'relocate') return complete(ctx, chapter, step, rec, mark, anchor);
+    if (purpose === 'riddle') return answer();
+    if (purpose !== 'relocate') return completeStep(ctx, chapter, step, rec, mark, anchor);
     return updateStory(chapter, { step: rec.step, done: rec.done, stone: [...target] });
   }
 
+  /** Schlag auf den Wächter (Korrektur W2). Die andere muss nicht herankommen: Sie weicht gerade aus. */
   function attack(ctx, { actorId, payload }) {
-    if (!hasFields(payload, ['chapterId', 'stepId'])) return INVALID;
+    if (!hasFields(payload, ['chapterId', 'stepId', 'weapon'])) return INVALID;
     const active = current(ctx, payload);
     if (!active || active.step.agree !== 'encounter' || isPeaceful(ctx.state.records)) return LOCKED;
-    const { chapter, step, rec, ids, mark } = active;
-    const failure = available(ctx, [actorId, ...ids.filter((id) => id !== actorId)], mark, 'strike', actorId);
-    if (failure) return failure;
-    const result = strike(step.encounter, rec.encounter, actorId);
-    if (!result) return NOT_READY;
-    if (result.won) return complete(ctx, chapter, step, rec, mark, anchor);
-    return updateStory(chapter, { ...rec, encounter: { hits: result.hits, last: result.last, at: ctx.state.clock.tick } });
+    const { chapter, step, rec, mark } = active;
+    if (!isCell(mark)) return NOT_READY;
+    const result = strikeRule(ctx, { actorId, weapon: payload.weapon, encounter: step.encounter, progress: rec.encounter, mark });
+    if (result.reject) return result;
+    const out = result.won ? completeStep(ctx, chapter, step, rec, mark, anchor) : updateStory(chapter, { ...rec, encounter: result.progress });
+    return out.reject ? out : { ...out, records: [...out.records, ...result.records] };
   }
 
   function advance(ctx, out) {
@@ -839,7 +846,10 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
   function setPeaceful(ctx, { payload }) {
     if (!hasFields(payload, ['enabled']) || typeof payload.enabled !== 'boolean') return INVALID;
     if (payload.enabled === ctx.state.records.storySettings?.main?.peaceful) return {};
-    return { records: [{ collection: 'storySettings', id: 'main', value: { peaceful: payload.enabled } }] };
+    // Laufende Begegnungen wechseln mit: Runden bleiben, der Schlag oder die Handlung von eben entfällt
+    const running = modern.map((chapter) => [chapter, ctx.state.records.story?.[chapter.id]]).filter(([, rec]) => isObj(rec?.encounter));
+    return { records: [{ collection: 'storySettings', id: 'main', value: { peaceful: payload.enabled } },
+      ...running.map(([chapter, rec]) => storyRecord(chapter, { ...rec, encounter: switched(rec.encounter, payload.enabled) }))] };
   }
 
   return Object.freeze(Object.fromEntries(
@@ -849,17 +859,19 @@ export function withStory(rules, chapters, { anchor = () => null } = {}) {
   ));
 }
 
-/** Aktueller Spielschritt und gemeinsame Wahlen für HUD und Tagebuch. */
-export function storyView(chapters, state = {}, actorId, { anchor = () => null } = {}) {
+/** Aktueller Spielschritt und gemeinsame Wahlen für HUD und Tagebuch. partner: Name der anderen für den Satz zur Uneinigkeit. */
+export function storyView(chapters, state = {}, actorId, { anchor = () => null, partner = '' } = {}) {
   const modern = Object.values(chapters).filter((chapter) => chapter.format === 2);
   const byId = new Map(modern.map((chapter) => [chapter.id, chapter]));
   const records = state.records ?? {};
   for (const chapter of modern) {
     const { rec, step } = readStep(chapter, records);
     if (!inProgress(chapter, step) || !canPlay(chapter, byId, records)) continue;
-    const mark = markOf(anchor, step, rec);
+    const mark = markOf(anchor, step, rec), base = chapterView(chapter, state, actorId);
+    const said = step.encounter ? encounterText({ encounter: step.encounter, progress: rec.encounter, votes: rec.votes?.riddle, actorId, partner, peaceful: isPeaceful(records) }) : '';
     return {
-      ...chapterView(chapter, state, actorId),
+      ...base,
+      text: said || base.text,
       mark: isCell(mark) ? [...mark] : null,
       ...(step.partnerMark ? { partnerMark: resolved(anchor, step.partnerMark) } : {}),
       agree: step.agree ?? null,
@@ -873,7 +885,7 @@ export function storyView(chapters, state = {}, actorId, { anchor = () => null }
 }
 
 const purposeOf = (view) => (view.agree === 'encounter' ? 'riddle' : view.agree);
-const inPeace = (view) => view?.agree && (view.agree !== 'encounter' || view.peaceful);
+const inPeace = (view) => view?.agree && (view.agree !== 'encounter' || (view.peaceful && !view.encounter?.calm));
 
 /** Strahl gegen den Kasten um eine Markenzelle → Entfernung des Eintritts (0: das Auge ist darin) oder Infinity. */
 function markDistance(eye, dir, limit, cell) {

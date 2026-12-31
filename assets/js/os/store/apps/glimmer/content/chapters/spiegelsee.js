@@ -42,15 +42,13 @@ export default freeze({
     {
       id: 'waechter',
       title: 'Der Schleusenwächter',
-      text: { both: 'Der Wächter fragt: „Wie schützt ihr das Dorf bei Hochwasser?“ Wechselt euch ab oder entscheidet gemeinsam.' },
+      text: { both: 'Der Wächter fragt: „Wie schützt ihr das Dorf bei Hochwasser?“ Entscheidet gemeinsam.' },
       mark: mark('waechter'),
       agree: 'encounter',
       when: null,
       encounter: {
-        id: 'schleusenwaechter',
-        hits: 2,
-        choices: ['wasser-ableiten', 'wasser-stauen'],
-        answer: 'wasser-ableiten',
+        id: 'schleusenwaechter', hits: 3, choices: ['wasser-stauen', 'mauer-erhoehen', 'wasser-ableiten'], answer: 'wasser-ableiten',
+        fight: 'Er hält euch für die Flut. Tretet zurück, wenn das Wasser steigt. Dann trifft ihn die, die er nicht ansieht.',
       },
       next: 'gabe',
     },

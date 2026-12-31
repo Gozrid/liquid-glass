@@ -449,7 +449,8 @@ test('W9 · der Treffer am Wächter trägt die Uhr, und wer im Bett liegt, steht
   const { step } = w.records().story.finale;
   assert.equal(step, guard.id);
   const at = w.sim.readState().clock.tick;
-  assert.equal(w.act(0, 'story.strike', { chapterId: 'finale', stepId: step }).reason, null);
+  assert.equal(w.act(0, 'pruefung.setzen', { flush: true, records: [{ collection: 'story', id: 'finale', value: { ...w.records().story.finale, encounter: { hits: 0, last: null, phase: 'offen', start: at, at: at - 700, dur: 80, target: w.ids[1], schale: 4 } } }] }).reason, null);
+  assert.equal(w.act(0, 'story.strike', { chapterId: 'finale', stepId: step, weapon: null }).reason, null);
   assert.equal(w.records().story.finale.encounter.at, at);
   assert.equal(w.act(1, 'travel.home').reason, 'not_ready');
 

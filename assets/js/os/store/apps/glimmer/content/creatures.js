@@ -114,11 +114,43 @@ export const KRAFT_TABLE = freeze({
   wake: COMBAT.WAKE_COST,
 });
 
-/** Aussehen der Wächter als Figur nach Begegnungskennung (render/actors.js). Unbekannte Kennungen: neutraler Steinwächter. */
+/**
+ * Wächter nach Begegnungskennung: Aussehen (render/actors.js), Kampf (W2) und Rätsel (G10). Unbekannte Kennungen: neutraler Steinwächter.
+ *   er, dem      „Er“ oder „Sie“ · der Name im Dativ für die Frage „Wie helft ihr …?“
+ *   fight = { schale, zone, warn, offen, kurz, kraft, laterne, beide? }   sim/encounters.js · createGuardianSystem
+ *     schale  Schaden, der eine Runde gewinnt · warn Ticks der Warnung · offen Ticks, in denen sein Licht freiliegt, kurz: wenn der Schlag die
+ *     Zielfigur traf · kraft Kraft je Treffer · laterne Schaden der Glimmerlaterne · beide: In der letzten Runde müssen beide treffen
+ *     zone    { kind: 'kreis', r } um die Zielfigur · 'ring' um ihn selbst · 'bahn' (halbe Breite b, Länge l) durch die Zielfigur · 'kreise' um beide
+ *   riddle = { answers: { [antwort]: Beschriftung }, wrong: { [antwort]: sein Satz }, calm: { kind, text } }   Szenen und Tagebuch lesen dieselben Texte
+ *     calm.kind  was die beiden nach der richtigen Antwort tun (sim/encounters.js · calmHolds)
+ */
+const guardian = ({ fight, riddle, body, accent, glow, ...def }) => freeze({ ...def, body: freeze(body), accent: freeze(accent), glow: freeze(glow),
+  fight: freeze({ laterne: 2, beide: false, ...fight, zone: freeze(fight.zone) }),
+  riddle: freeze({ answers: freeze(riddle.answers), wrong: freeze(riddle.wrong), calm: freeze(riddle.calm) }) });
 export const GUARDIANS = freeze({
-  wurzelwaechter: freeze({ name: 'Wurzelwächter', body: freeze([110, 92, 66]), accent: freeze([96, 158, 78]), glow: freeze([196, 240, 150]), height: 2.8 }),
-  schleusenwaechter: freeze({ name: 'Schleusenwächter', body: freeze([92, 120, 150]), accent: freeze([120, 186, 214]), glow: freeze([170, 230, 255]), height: 2.7 }),
-  steinwaechter: freeze({ name: 'Steinwächter', body: freeze([128, 128, 136]), accent: freeze([116, 178, 169]), glow: freeze([170, 255, 236]), height: 3 }),
-  moorwaechterin: freeze({ name: 'Moorwächterin', body: freeze([88, 78, 118]), accent: freeze([150, 138, 196]), glow: freeze([255, 220, 150]), height: 2.6 }),
-  sturmwaechter: freeze({ name: 'Sturmwächter', body: freeze([150, 160, 190]), accent: freeze([226, 232, 246]), glow: freeze([200, 220, 255]), height: 3.2 }),
+  wurzelwaechter: guardian({ name: 'Wurzelwächter', er: 'Er', dem: 'dem Wurzelwächter', body: [110, 92, 66], accent: [96, 158, 78], glow: [196, 240, 150], height: 2.8,
+    fight: { schale: 3, zone: { kind: 'kreis', r: 2.2 }, warn: 44, offen: 100, kurz: 60, kraft: 3 },
+    riddle: { answers: { trennen: 'Trennen', verbinden: 'Verbinden', begiessen: 'Begießen' },
+      wrong: { trennen: 'Noch ein Schnitt? Ich bestehe nur noch aus Schnitten.', begiessen: 'Wasser habe ich genug. Es ist das Licht, das den Riss nicht überquert.' },
+      calm: { kind: 'faden', text: 'Spannt den Faden über den Riss vor ihm und haltet ihn.' } } }),
+  schleusenwaechter: guardian({ name: 'Schleusenwächter', er: 'Er', dem: 'dem Schleusenwächter', body: [92, 120, 150], accent: [120, 186, 214], glow: [170, 230, 255], height: 2.7,
+    fight: { schale: 4, zone: { kind: 'ring', r: 4 }, warn: 44, offen: 100, kurz: 60, kraft: 3 },
+    riddle: { answers: { 'wasser-stauen': 'Das Tor schließen', 'mauer-erhoehen': 'Die Mauer erhöhen', 'wasser-ableiten': 'Das Wasser ableiten' },
+      wrong: { 'wasser-stauen': 'Wer das Wasser einsperrt, macht es zornig.', 'mauer-erhoehen': 'Die Mauer war schon hoch. Sie steht jetzt auf dem Grund.' },
+      calm: { kind: 'seiten', text: 'Macht dem Wasser Platz: eine links, eine rechts von ihm.' } } }),
+  steinwaechter: guardian({ name: 'Steinwächter', er: 'Er', dem: 'dem Steinwächter', body: [128, 128, 136], accent: [116, 178, 169], glow: [170, 255, 236], height: 3,
+    fight: { schale: 4, zone: { kind: 'bahn', b: 1.2, l: 9 }, warn: 40, offen: 90, kurz: 55, kraft: 4 },
+    riddle: { answers: { belasten: 'Belasten', entlasten: 'Entlasten', festhalten: 'Festhalten' },
+      wrong: { belasten: 'Schwerer? Ich trage seit hundert Wintern.', festhalten: 'Ihr haltet mich, und der Fels bleibt liegen.' },
+      calm: { kind: 'nah', text: 'Tretet beide dicht heran und nehmt ihm den Stein ab.' } } }),
+  moorwaechterin: guardian({ name: 'Moorwächterin', er: 'Sie', dem: 'der Moorwächterin', body: [88, 78, 118], accent: [150, 138, 196], glow: [255, 220, 150], height: 2.6,
+    fight: { schale: 4, zone: { kind: 'kreise', r: 2 }, warn: 40, offen: 90, kurz: 55, kraft: 3, laterne: 4 },
+    riddle: { answers: { verbergen: 'Verbergen', rufen: 'Rufen', heimleuchten: 'Heimleuchten' },
+      wrong: { verbergen: 'Dunkler noch? Dann finde ich nie hinaus.', rufen: 'Ich höre euch von überall. Der Nebel wirft jede Stimme zurück.' },
+      calm: { kind: 'faeden', text: 'Leuchtet ihr mit beiden Fäden den Weg.' } } }),
+  sturmwaechter: guardian({ name: 'Sturmwächter', er: 'Er', dem: 'dem Sturmwächter', body: [150, 160, 190], accent: [226, 232, 246], glow: [200, 220, 255], height: 3.2,
+    fight: { schale: 4, zone: { kind: 'kreise', r: 1.8 }, warn: 38, offen: 80, kurz: 50, kraft: 4, beide: true },
+    riddle: { answers: { zusammenstehen: 'Zusammenstehen', vorauseilen: 'Vorauseilen', warten: 'Warten' },
+      wrong: { vorauseilen: 'Eine kam an. Eine wehte davon. So war es immer.', warten: 'Der Sturm wartet auch.' },
+      calm: { kind: 'zusammen', text: 'Stellt euch dicht zusammen und bleibt stehen.' } } }),
 });

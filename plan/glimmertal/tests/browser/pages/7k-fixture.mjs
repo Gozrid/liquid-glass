@@ -2,6 +2,7 @@
 // Neue Standardwelt (Generator 1) mit Hof, Stollen, Lindhain, Altwald und den vier Gegenden an ihren Standardorten, die
 // Bruchlandung erledigt, der Faden freigeschaltet. Regeln und Systeme wie die Partie sie nach dem Anschluss von 7K hätte:
 // baseRules mit Hof und Gaben, combatRules, reviveRules, withStory über alle Kapitel, Systeme day und creatures.
+import { createGuardianSystem } from '../../../../../assets/js/os/store/apps/glimmer/sim/encounters.js';
 import { baseRules, createSimulation, formRules, giftRules } from '../../../../../assets/js/os/store/apps/glimmer/sim/actions.js';
 import { storyMarks, withStory, storyView } from '../../../../../assets/js/os/store/apps/glimmer/sim/story.js';
 import { daySystem, tickAt } from '../../../../../assets/js/os/store/apps/glimmer/sim/clock.js';
@@ -63,7 +64,7 @@ export function scene(state, { host = true, calm = false } = {}) {
   const config = { ...WORLD.config, creatures: creatureConfig({ places: state.places, anchors }) };
   const rules = withStory(RULES, STORY_CHAPTERS, { anchor });
   const sim = createSimulation({
-    world, state, rules, config, physics, blocks, systems: host ? [daySystem, createCreatureSystem(calm ? { marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) } : {})] : [],
+    world, state, rules, config, physics, blocks, systems: host ? [daySystem, createGuardianSystem({ chapters: STORY_CHAPTERS, anchor }), createCreatureSystem(calm ? { marks: (records) => storyMarks(STORY_CHAPTERS, records, anchor) } : {})] : [],
   });
   return { world, sim, anchor, anchors, config, view: (actorId) => storyView(STORY_CHAPTERS, sim.readState(), actorId, { anchor }) };
 }
