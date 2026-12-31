@@ -37,7 +37,7 @@ test('Musterwelt 0.95 steht auf Inhaltsstand 5, Finale beendet, Folgejahr läuft
   assert.equal(expect.content, 5);
   assert.deepEqual(state.records.story, expect.story);
   assert.equal(state.records.story.finale.step, 'frei');
-  assert.deepEqual(state.records.story.finale.done, finale.steps.slice(0, -1).map((s) => s.id));
+  assert.deepEqual(state.records.story.finale.done, finale.steps.slice(0, -1).map((s) => s.id).filter((id) => id !== 'auftakt'));   // die Welt ist älter als G4
   assert.ok(state.records.story.folgejahr.done.includes('fest.spring'));
   assert.deepEqual(state.records.ability.freiform, { from: 'finale' });
   assert.deepEqual(state.records.sideStory, expect.sideStory);

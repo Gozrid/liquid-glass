@@ -87,6 +87,8 @@ try {
         if ((await H.both(pair, H.endCredits)).some(Boolean)) t.note('Der Abspann hat sich nach der Szene geöffnet und ist übersprungen');
         await Promise.all([H.setFormat(A, 'tablet'), H.setFormat(B, 'quer')]);
         await sleep(300);
+        const turn = H.node(B, '.glim-turn [data-act="sideways"]');      // „Bitte hochkant“ (B15): trotzdem weiter
+        if (await turn.isVisible()) await turn.click();
         const before = await H.both(pair, (p) => H.dbg(p, (d) => d.records()));
         await H.both(pair, async (p) => { await H.openJournal(p, 'scenes'); await H.command(p, `scene-${id}`).click(); });
         const seen = await H.both(pair, (p) => H.plays(p, id));

@@ -1,0 +1,49 @@
+{
+ "von": "Code vor Paket k24 (Commit 01c7df17), Maske: Simse und Luft y 16 bis 21 im Spiegelsee",
+ "worlds": {
+  "glimmertal-vollversion-1.0": {
+   "cells": 3670293601,
+   "places": "weidenhang@-16,19,-16 stollen@4,13,0 lindhain@-21,12,-51 altwald@-42,11,-11 spiegelsee@-12,12,32 kammgebirge@13,8,32 daemmermoor@-36,12,16 himmelsinseln@22,12,-60"
+  },
+  "hofprobe-0.5": {
+   "cells": 950398806,
+   "places": "lindhain@-21,12,-51 weidenhang@-16,19,-16 stollen@4,13,0 hofprobe@-10,13,1"
+  },
+  "lindhain-0.7": {
+   "cells": 2829928619,
+   "places": "weidenhang@-16,19,-16 stollen@4,13,0 lindhain@-21,12,-51 altwald@-42,11,-11 spiegelsee@-12,12,32 kammgebirge@13,8,32 daemmermoor@-36,12,16 himmelsinseln@22,12,-60"
+  },
+  "lindhain-drei-gaben-0.9": {
+   "cells": 2242115050,
+   "places": "weidenhang@-16,19,-16 stollen@4,13,0 lindhain@-21,12,-51 altwald@-42,11,-11 spiegelsee@-12,12,32 kammgebirge@13,8,32 daemmermoor@-36,12,16 himmelsinseln@22,12,-60"
+  },
+  "lindhain-drei-gaben-inhalt5": {
+   "cells": 2242115050,
+   "places": "weidenhang@-16,19,-16 stollen@4,13,0 lindhain@-21,12,-51 altwald@-42,11,-11 spiegelsee@-12,12,32 kammgebirge@13,8,32 daemmermoor@-36,12,16 himmelsinseln@22,12,-60"
+  },
+  "lindhain-nach-dem-abspann-0.95": {
+   "cells": 1516626318,
+   "places": "weidenhang@-16,19,-16 stollen@4,13,0 lindhain@-21,12,-51 altwald@-42,11,-11 spiegelsee@-12,12,32 kammgebirge@13,8,32 daemmermoor@-36,12,16 himmelsinseln@22,12,-60"
+  },
+  "tal-frueh-1.1": {
+   "cells": 2676649226,
+   "places": "weidenhang@-16,19,-16 stollen@4,13,0 lindhain@-21,12,-51 altwald@-42,11,-11 spiegelsee@-12,12,32 kammgebirge@13,8,32 daemmermoor@-36,12,16 himmelsinseln@22,12,-60"
+  },
+  "tal-mitte-1.1": {
+   "cells": 4043120298,
+   "places": "weidenhang@-16,19,-16 stollen@4,13,0 lindhain@-21,12,-51 altwald@-42,11,-11 spiegelsee@-12,12,32 kammgebirge@13,8,32 daemmermoor@-36,12,16 himmelsinseln@22,12,-60"
+  },
+  "tal-weit-1.1": {
+   "cells": 1386056644,
+   "places": "weidenhang@-16,19,-16 stollen@4,13,0 lindhain@-21,12,-51 altwald@-42,11,-11 spiegelsee@-12,12,32 kammgebirge@13,8,32 daemmermoor@-36,12,16 himmelsinseln@22,12,-60"
+  },
+  "world-v1": {
+   "cells": 701967342,
+   "places": "lindhain@-21,12,-51 weidenhang@-16,19,-16 altwald@-42,11,-11 spiegelsee@-12,12,32 kammgebirge@13,8,32 daemmermoor@-36,12,16 himmelsinseln@22,12,-60"
+  },
+  "world-v2": {
+   "cells": 1508285058,
+   "places": "lindhain@-21,12,-51 weidenhang@-16,19,-16 altwald@-42,11,-11 spiegelsee@-12,12,32 kammgebirge@13,8,32 daemmermoor@-36,12,16 himmelsinseln@22,12,-60"
+  }
+ }
+}

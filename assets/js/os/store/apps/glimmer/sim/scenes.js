@@ -86,12 +86,13 @@ export function createSceneRules({ scenes, anchor, places }) {
     if (a.festival) return !!r.story?.folgejahr?.done?.includes(`fest.${a.festival}`) || Object.values(r.villageFestival ?? {}).some((f) => f?.season === a.festival && f.after);
     if (a.region) {
       const chapter = a.region === 'himmelsinseln' ? 'finale' : a.region, box = boxOf(a.region);
-      if (r.story?.[chapter]?.done?.length) return true;
+      if (r.story?.[chapter]?.done?.some((step) => step !== 'auftakt')) return true;   // der Auftakt spielt in Lindhain (G4)
       if (!box || !state.bounds || !r.mapSeen?.main || r.mapSeen.main.places) return false;
       const grid = mapGrid(state.bounds), bits = seenOf(r, grid);
       return isSeen(a.region === 'himmelsinseln' ? bits.sky : bits.ground, grid, box.origin[0] + box.place.size[0] / 2, box.origin[2] + box.place.size[2] / 2);
     }
-    return a.chapter ? !!r.story?.[a.chapter]?.done?.includes(a.step) : holds(scene, state);
+    // frei: Das Kapitel endete, bevor es diesen Schritt gab. Dann steht seine Szene im Tagebuch, statt nachträglich zu spielen.
+    return a.chapter ? !!r.story?.[a.chapter]?.done?.includes(a.step) || r.story?.[a.chapter]?.step === 'frei' : holds(scene, state);
   }
   const fresh = (scene, state) => { const seen = state.records.sceneSeen?.[scene.id]; return !seen || (scene.repeat === 'tag' && seen.how !== 'alt' && seen.day !== dayOf(state)); };
   function due(state, village = null) {

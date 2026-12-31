@@ -9,6 +9,7 @@ import path from 'node:path';
 import { BASE, WHERE, answerFigure, assertServer, closeAll, devApp, launch, mod, openContext, runDir, sleep, tally } from '../lib.mjs';
 import { WIN, connect, dbg, loaded, ses, stateIs, until, way } from './1i-licht-mess.mjs';
 import { agreeHere, closeJournal, confirmed, lookAt, openJournal, statusText, stride } from './6i-hilfen.mjs';
+import { say } from './dorf-hilfen.mjs';
 import { open, playedWorld } from '../szenen/welt.mjs';
 
 const { tickAt } = await import(mod('glimmer/sim/clock.js'));
@@ -248,16 +249,20 @@ await part('g24', () => made('finale', 'start', (w, { at, spots, items }) => {
 });
 
 // ---------- G7 ----------
-const giftWorld = () => made('altwald', 'schrein', (w, h) => { beside('altwald', 'waechter')(w, h); h.put({ records: [{ collection: 'story', id: 'altwald', value: { step: 'gabe', done: ['start', 'bruecke', 'schrein', 'waechter'] } }] }); });
-await part('g7', giftWorld, { hints: true }, async (A, B) => {
+// Der letzte Schritt eines Kapitels ist das Gespräch zu Hause (Korrekturen G4): beide stehen bei Jorin, danach kommt die Karte
+const lastWorld = () => made('altwald', 'gabe', (w, { at, spots }) => {
+  const state = w.sim.readState(), person = w.village.personAt('jorin', state.clock.tick, state.records);
+  spots(person.pos.map(Math.floor), 4).slice(2).forEach((c, i) => at(i, c));
+});
+await part('g7', lastWorld, { hints: true }, async (A, B) => {
   for (const p of [A, B]) await q(p, '.glim-av [data-act="cancel"]', (e) => { e?.click(); return !!e; });
   await sleep(500);
   for (const p of [A, B]) await q(p, '.glim-av [data-act="cancel"]', (e) => { e?.click(); return !!e; });
   t.check('G7 · beim Laden erscheint keine Karte', !(await cardOf(A)) && !(await cardOf(B)));
-  await agreeHere(A); await agreeHere(B);
+  await say(A, 'jorin');
   const cards = [await settle(() => cardOf(A), Boolean), await settle(() => cardOf(B), Boolean)];
   t.check('G7 · das Kapitelende öffnet auf jedem Gerät eine Karte: geschafft, Gabe mit Bedienung, Andenken, Wegweiser',
-    cards.every((c) => c?.id === 'altwald' && /· geschafft/.test(c.text) && /Ihr habt den Formstab\./.test(c.text) && /Neu im Kleiderschrank: /.test(c.text) && /Spiegelsee/.test(c.text)), J(cards));
+    cards.every((c) => c?.id === 'altwald' && /· geschafft/.test(c.text) && /Ihr habt den Formstab\./.test(c.text) && /Neu im Kleiderschrank: /.test(c.text) && /Weiter geht es bei Ole in Lindhain\./.test(c.text)), J(cards));
   await sleep(9000);
   t.check('G7 · nach neun Sekunden steht sie noch', !!(await cardOf(A)) && !!(await cardOf(B)));
   t.check('G7 · solange sie steht, liegt kein Hinweis darüber', await q(A, '[data-glim-teach]', (e) => !e || e.hidden || !e.getClientRects().length));
@@ -302,14 +307,14 @@ await part('g7 prolog', () => made('prolog', 'glimmerfaden', (w, h) => {
   t.check('G7 · im Dunkeln nah beieinander: „Schau auf eure Anhänger.“ auf beiden Geräten', says.every((x) => x === 'Schau auf eure Anhänger.'), J(says));
   await shot(A, 'g7-anhaenger');
 });
-await part('g7 szene', giftWorld, { hints: true, scenes: true }, async (A, B) => {
+await part('g7 szene', lastWorld, { hints: true, scenes: true }, async (A, B) => {
   const done = async (p) => { await q(p, '.glim-av [data-act="cancel"]', (e) => { e?.click(); return !!e; }); await q(p, '.glim-scene [data-act="skip"]', (e) => { e?.click(); return !!e; }); };
   // Szenen, die beim Betreten anstehen, erst zu Ende bringen
   for (let calm = 0; calm < 6;) { await done(A); await done(B); calm = await dbg(A, (d) => !d.film().live && !d.film().main) ? calm + 1 : 0; await sleep(500); }
-  await agreeHere(A); await agreeHere(B);
+  await say(B, 'jorin');
   const live = await until(A, (d) => d.film().live?.id ?? null, null, 15000);
   await sleep(1500);
-  t.check('G7 · nach der Gabe läuft zuerst die Szene, ohne Karte', !!live && !(await cardOf(A)) && !(await cardOf(B)), J(live));
+  t.check('G7 · nach dem letzten Gespräch läuft zuerst die Szene, ohne Karte', live === 'altwald.heimkehr' && !(await cardOf(A)) && !(await cardOf(B)), J(live));
   for (let i = 0; i < 40 && !(await cardOf(A) && await cardOf(B)); i++) { for (const p of [A, B]) if (!await cardOf(p)) await done(p); await sleep(400); }
   t.check('G7 · danach kommt die Karte auf beiden Geräten', (await cardOf(A))?.id === 'altwald' && (await cardOf(B))?.id === 'altwald' && !await dbg(A, (d) => d.film().live));
 });

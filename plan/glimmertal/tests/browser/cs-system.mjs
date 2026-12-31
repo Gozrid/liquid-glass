@@ -192,7 +192,8 @@ await section('Alte Welten', async () => {
     const f = await H.until(A, (d) => (d.film().known ? d.film() : null), null, 15000);
     await sleep(1500);
     const now = await H.film(A), tick = await H.dbg(B, (d) => d.tick());
-    t.check(`${file}: lädt, spielt weiter und beginnt nichts nachträglich`, !!f && !now.live && !now.main && Object.values(now.seen).every((s) => s.how === 'alt') && tick > (old.clock?.tick ?? 0), J(now.seen));
+    const before = old.records.sceneSeen ?? {};                                  // Welten ab 1.1 bringen ihre gesehenen Szenen schon mit
+    t.check(`${file}: lädt, spielt weiter und beginnt nichts nachträglich`, !!f && !now.live && !now.main && Object.entries(now.seen).every(([id, s]) => s.how === 'alt' || J(s) === J(before[id])) && tick > (old.clock?.tick ?? 0), J(now.seen));
     t.check(`${file}: gleicher Stand auf beiden Geräten`, !!await sameLive(A, B, 14000));
     await H.both(pair, H.leave);
   }

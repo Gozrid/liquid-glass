@@ -276,6 +276,15 @@ Je der letzte Schritt der Geschichte:
 - [x] **S40 · Selma, „Das Tal hat ein Oben“:** Zwei Finger zeigen auf dieselbe Stelle der Karte. · 24.12.2026 · 19dafa03
 - [x] **S41 · Fabius, „Ein Licht für den Wagen“:** Sein Wagen fährt mit Laterne in die Nacht. · 24.12.2026 · 19dafa03
 
+## K · Heimkehr nach Lindhain (Korrekturen G4)
+
+Je der letzte Schritt eines Kapitels, bei der Person, die euch losgeschickt hat:
+
+- [x] **S42 · Jorin, „Eine Amsel für Jorin“** (nach `altwald/heimkehr`): Eine Amsel landet auf dem Tisch, Jorin pfeift ihr falsch vor. · 28.12.2026 · 382738b8
+- [x] **S43 · Ole, „Gute Nacht da unten“** (nach `spiegelsee/heimkehr`): Am Abend winken alle drei zum See hinüber. · 28.12.2026 · 382738b8
+- [x] **S44 · Brannik, „Weiß im Kern“** (nach `kammgebirge/heimkehr`): Das Glimmererz glüht in der Esse weiß, Brannik nickt einmal. · 28.12.2026 · 382738b8
+- [x] **S45 · Mira, „Ein Satz für Mira“** (nach `daemmermoor/heimkehr`): Unter der Inschrift, die im Nebel aufhörte, leuchten die drei Wörter auf, die Mira ergänzt hat. · 28.12.2026 · 382738b8
+
 ## J · Gesamtabnahme
 
 - [x] Ganzer Durchlauf zu zweit vom Absturz bis zur letzten Nebengeschichte, alle Szenen an ihrer Stelle · 24.12.2026 · 188f47a6

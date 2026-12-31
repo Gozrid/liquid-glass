@@ -20,6 +20,7 @@
 // FESTIVALS_AFTER          { [season]: { season, marker: 'fest.<season>', name, description, gift: { itemId, count }, lines } }
 //   lines                  { [personId]: Satz } Festgespräche. Wer fehlt, sagt die Beschreibung.
 //   gift                   gemeinsame Gabe: jede Figur erhält sie einmal je Fest
+//   again                  { description, lines? } ab dem Jahr nach dem ersten Fest (G19). Fehlt ein Satz, gilt der aus lines.
 //
 // ROUTINES_AFTER           { [personId]: { near: Anker in Lindhain, note } } Tagesziel nach dem Finale: eine freie, begehbare
 //                          Zelle neben diesem Anker. Ohne Platz bleibt der alte Arbeitsplatz.
@@ -59,7 +60,7 @@ export const SIDE_STORIES = freeze([
       'Seit dem Leuchten singt das Glimmererz anders. Ich höre es schon, wenn ihr es in der Tasche tragt.',
       'Ich will ein Werkzeug schmieden, das den Glimmer nicht einsperrt. Dafür brauche ich Erz aus dem Kammgebirge.'),
     bring('erz', 'block.ore_glimmer', 1,
-      'Bringt mir ein Stück Glimmererz aus der Tiefmine. Ein einziges reicht, wenn es sauber gebrochen ist.',
+      'Euer erstes Stück hält die Esse am Brennen. Für die Klinge brauche ich noch eins aus der Tiefmine.',
       'Sauber gebrochen. Für den Kern fehlen mir noch zwei Eisenbarren, sonst wird die Schneide zu weich.'),
     bring('kern', 'item.ingot.iron', 2,
       'Zwei Eisenbarren für den Kern, dann lege ich den Glimmer darum. Schlagt ruhig mal mit dem Knöchel dagegen.',
@@ -94,8 +95,8 @@ export const SIDE_STORIES = freeze([
     talk('zeichen',
       'Seit der Baum leuchtet, glimmen die Kratzer auf den Former-Steinen. Es sind keine Kratzer. Es ist Schrift.',
       'Ich brauche Abreibungen davon, auf Stoff statt Papier. Die Zeichen sind zu zart für meine Kohle.'),
-    bring('stoff', 'item.cloth', 2,
-      'Zwei Stück Stoff für die Abreibungen. Meine letzten hat sich Selma geliehen, und Selma gibt nichts zurück.',
+    bring('stoff', 'item.cloth', 1,
+      'Ein Stück Stoff für die Abreibungen. Mein letztes hat sich Selma geliehen, und Selma gibt nichts zurück.',
       'Eine Abreibung allein ergibt keinen Sinn. Lest ihr mir die zweite Hälfte vor, während ich schreibe?'),
     together('lesen',
       'Stellt euch beide zu mir. Die Former schrieben für zwei Leser: eine Zeile hell, die nächste dunkel.',
@@ -181,8 +182,8 @@ export const SIDE_STORIES = freeze([
 const STORY_BY_PERSON = new Map(SIDE_STORIES.map((entry) => [entry.personId, entry]));
 export const sideStoryOf = (personId) => STORY_BY_PERSON.get(personId) ?? null;
 
-const fest = (season, name, description, [itemId, count], lines) => ({
-  season, marker: `fest.${season}`, name, description, gift: { itemId, count }, lines,
+const fest = (season, name, description, [itemId, count], lines, again) => ({
+  season, marker: `fest.${season}`, name, description, gift: { itemId, count }, lines, again,
 });
 
 export const FESTIVALS_AFTER = freeze({
@@ -195,6 +196,12 @@ export const FESTIVALS_AFTER = freeze({
       pim: 'Ich habe allen erzählt, dass ihr{, @ und &,|} über den Wolken wart. Jetzt wollen alle wissen: Schaukeln die Inseln?',
       mira: 'Am Brunnenrand ist ein Former-Zeichen aufgetaucht, das ich nie gesehen habe. Erst seit heute Morgen. Für ein Fest.',
       fabius: 'Ich bin extra früh über den Pass gefahren. Er leuchtet jetzt nachts, da verfährt man sich nicht mehr.',
+    }, {
+      description: 'Die Blüten am Brunnen leuchten von selbst. Lindhain feiert den Frühling, wie es sich gehört: zu laut.',
+      lines: {
+        mira: 'Das Zeichen am Brunnenrand ist noch da. Inzwischen kann ich es lesen: Es heißt ‚wieder‘.',
+        pim: 'Ich habe die Inseln dieses Jahr schon dreimal erklärt. Sie schaukeln nicht. Leider.',
+      },
     }),
   summer: fest('summer', 'Lange Sommertafel',
     'Die Tafel reicht über den ganzen Platz. Alle wollen hören, wie es über den Wolken war.',
@@ -205,6 +212,13 @@ export const FESTIVALS_AFTER = freeze({
       selma: 'Ich habe die Tafel vermessen. Sie ist drei Schritte länger als im letzten Jahr. Pim behauptet, es seien zehn.',
       jorin: 'Unter den Linden ist es heute kühler als sonst. Sie tragen Blätter, die sie seit Jahren nicht mehr hatten.',
       brannik: 'Ich habe die Esse heute kalt gelassen. Zum ersten Mal im Sommer. Hört ihr, wie still der Platz ohne Hammer ist?',
+    }, {
+      description: 'Die Tafel reicht über den ganzen Platz. Wer keinen Stuhl findet, bringt einen mit.',
+      lines: {
+        selma: 'Ich habe die Tafel wieder vermessen. Zwölf Schritte. Pim behauptet, es seien zwanzig.',
+        jorin: 'Unter den Linden ist es kühl. Ich habe den Platz im Schatten schon am Morgen reserviert.',
+        brannik: 'Die Esse bleibt heute wieder kalt. Das ist jetzt Brauch.',
+      },
     }),
   autumn: fest('autumn', 'Großes Erntefest',
     'Die Körbe sind so voll wie seit Jahren nicht. Wir teilen die Ernte und trocknen Saat für das nächste Jahr.',
@@ -215,6 +229,8 @@ export const FESTIVALS_AFTER = freeze({
       jorin: 'Der Sturm letzte Woche hat keinen einzigen Ast gebrochen. Der Wald ist zäh geworden, seit der Baum leuchtet.',
       gerda: 'Der große Topf reicht heute nicht. Ich habe den zweiten aufgesetzt und suche schon den dritten.',
       fabius: 'Heute tausche ich nichts{, @|}, ich esse nur. Morgen bin ich wieder Händler, versprochen.',
+    }, {
+      description: 'Die Körbe sind voll. Wir teilen die Ernte und trocknen Saat für das nächste Jahr.',
     }),
   winter: fest('winter', 'Lichterabend im Glimmer',
     'Der Leuchtbaum glimmt über dem Tal. Wir tragen die Laternen zum Platz und lassen eine für ihn brennen.',
@@ -225,6 +241,10 @@ export const FESTIVALS_AFTER = freeze({
       ole: 'Der See ist heute ganz glatt. Man sieht die Laternen zweimal: einmal hier und einmal unten beim alten Dorf.',
       selma: 'Ich zeichne den Platz mit allen Laternen. Auf der Karte sieht es aus, als hätte das Tal ein neues Sternbild.',
       brannik: 'Ich habe jedem im Dorf einen neuen Haken für die Laterne geschmiedet. Euer Haken hält zwei.',
+    }, {
+      lines: {
+        pim: 'Meine Laterne ist noch größer als letztes Mal! {@, deine|Eure} leuchtet immer noch heller.',
+      },
     }),
 });
 

@@ -8,6 +8,7 @@ import { placeAnchors, validatePlace } from '../../../../../assets/js/os/store/a
 import * as physics from '../../../../../assets/js/os/store/apps/glimmer/world/collision.js';
 import { createWorld } from '../../../../../assets/js/os/store/apps/glimmer/world/chunks.js';
 import chapter from '../../../../../assets/js/os/store/apps/glimmer/content/chapters/finale.js';
+import lindhain, { LINDHAIN_ORIGIN } from '../../../../../assets/js/os/store/apps/glimmer/content/places/lindhain.js';
 import place, { HIMMELSINSELN_ORIGIN } from '../../../../../assets/js/os/store/apps/glimmer/content/places/himmelsinseln.js';
 
 export { chapter, place, HIMMELSINSELN_ORIGIN };
@@ -19,7 +20,7 @@ const previous = { format: 2, id: chapter.requires, steps: [{ id: 'frei', next: 
 export const chapters = [previous, chapter];
 export const rules = withStory(baseRules, chapters, { anchor });
 const codec = { blocks, validatePlace };
-validateChapter(chapter, { ...codec, places: [{ origin: HIMMELSINSELN_ORIGIN, place }] });
+validateChapter(chapter, { ...codec, places: [{ origin: HIMMELSINSELN_ORIGIN, place }, { origin: LINDHAIN_ORIGIN, place: lindhain }] });
 
 export const read = (file) => decodeWorld(file, codec);
 export const save = (state) => encodeWorld(state);
@@ -30,7 +31,7 @@ export function sceneState(file, peaceful, { unlocked = true, cloth = true } = {
   const state = read(file);
   state.places.push({ origin: [...HIMMELSINSELN_ORIGIN], place: JSON.parse(JSON.stringify(place)) });
   state.records.story[previous.id] = { step: unlocked ? 'frei' : 'start', done: [] };
-  state.records.story[chapter.id] = { step: chapter.steps[0].id, done: [] };
+  state.records.story[chapter.id] = { step: 'start', done: [] };   // ohne Dorf: nach dem Auftakt (Korrekturen G4)
   state.records.storySettings = { main: { peaceful } };
   delete state.records.thread;
   if (cloth) {

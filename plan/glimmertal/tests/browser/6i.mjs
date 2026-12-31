@@ -4,7 +4,7 @@
 //
 // Stationen: 1 Store (1.0, Paket offline vollständig) · 3 Finale im Kampf (eigene Kopie der 0.9-Musterwelt) · 2 Finale friedlich
 // (die 0.9-Musterwelt) · 4 Freies Formen am Hof · 5 Rollenwechsel mit Hof und Himmelsinseln · 6 Folgejahr: Fest, Nebengeschichte,
-// Festmusik · 7 Musterwelt 1.0 über „Datei“ im Startmenü · 8 neue Welt (Generator 2): Schatzkiste und Inschrift, nach erneutem
+// Festmusik · 7 Musterwelt 1.0 über „Datei“ im Startmenü · 8 neue Welt (Generator 3): Schatzkiste und Inschrift, nach erneutem
 // Öffnen erhalten · 9 Entfernen im App Store und erneutes Laden: die Welten bleiben (S13) · 10 Konsole beider Profile.
 //
 // Prüfhilfen (im Bericht aufgeführt): Die Musterwelt erhält vor dem Import zwei Stoff für die Ballonreparatur, weil 100 Münzen
@@ -25,6 +25,7 @@ import { WIN, connect, dbg, handFree, newWorld, sameLive, ses, stateIs, way } fr
 import { openSaved, panel, records } from './2i-hof-hilfen.mjs';
 import { agreeHere, aimCell, approach, chooseGift, closeJournal, command, confirmed, creditsSeen, journal, journalAction, lookAt, node, openJournal,
   statusText, stride, useAt, wait, watchCredits } from './6i-hilfen.mjs';
+import { visit } from './dorf-hilfen.mjs';
 
 await assertServer();
 const { VERSIONS } = await import(mod('glimmer/versions.js'));
@@ -186,6 +187,8 @@ async function finale(pair, mode) {
   } else {
     for (const p of pair) assert.equal((await records(p)).storySettings?.main?.peaceful, true, 'Friedlich an');
   }
+  // auftakt: Hedda schickt beide zum Ballon (Korrekturen G4)
+  await visit(pair, 'finale', 'auftakt');
   // start: Story-Stein neben dem Ballon
   const stone = await anchorCell(a, 'himmelsinseln', 'story-stein');
   await Promise.all([stride(a, center(stone), { near: 1, log: metrics.walked }), stride(b, center(stone), { near: 1.6, log: metrics.walked })]);
@@ -633,7 +636,7 @@ try {
   for (const p of [a, b]) {
     assert.ok(await wait(p, (d) => d.records().story?.folgejahr?.done?.includes('fest.spring')), 'fest.spring vermerkt');
     const r = await records(p);
-    assert.deepEqual(r.villageFestival.blossom, { year: 1, day: 12 });
+    assert.deepEqual(r.villageFestival.blossom, { year: 1, day: 12, first: 1 });
   }
   const gain = (after, before) => Object.fromEntries(Object.keys(after).filter((k) => after[k] !== (before[k] ?? 0)).map((k) => [k, after[k] - (before[k] ?? 0)]));
   const gifts = [];
@@ -700,7 +703,7 @@ try {
   }
 
   if (from <= 8) {
-  // 8 · Neue Welt mit Generator 2: Hof, Prolog, Schatzkiste und Inschrift
+  // 8 · Neue Welt mit Generator 3: Hof, Prolog, Schatzkiste und Inschrift
   await newWorld(a, '6I – Neue Wildnis');
   await pair(a, b);
   const fresh = await synchronized(a, b);
@@ -708,13 +711,13 @@ try {
   const hof = await anchorCell(a, 'weidenhang', 'door');
   for (const p of [a, b]) {
     const r = await records(p);
-    assert.equal(await dbg(p, (d) => d.sim.readState().generator), 2, 'Generator 2');
+    assert.equal(await dbg(p, (d) => d.sim.readState().generator), 3, 'Generator 3');
     assert.equal(r.world.info.content, CONTENT, `Inhaltsstand ${CONTENT}`);
     assert.equal(r.story.prolog?.step, prolog.steps[0].id, 'Prolog beginnt');
     const pos = await dbg(p, (d) => [d.me().pos, d.other()?.pos]);
     assert.ok(pos.every((q) => q && Math.hypot(q[0] - hof[0], q[2] - hof[2]) < 20), `beide am Hof: ${JSON.stringify(pos)}`);
   }
-  check('Neue Welt · Generator 2, Inhaltsstand 5, beide am Hof, Prolog beginnt', true, `${fresh.worldId} Startwert ${meta.seed}`);
+  check('Neue Welt · Generator 3, Inhaltsstand 5, beide am Hof, Prolog beginnt', true, `${fresh.worldId} Startwert ${meta.seed}`);
   await settled(a);
   await shot(a, '08-neue-welt');
   const ruin = await a.page.evaluate(async (meta) => {

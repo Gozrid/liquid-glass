@@ -1,0 +1,12 @@
+// besuch.js — Glimmertal: Kapitelschritte, die ein Gespräch in Lindhain lösen (Korrekturen G4, technik.md 14). Reine Daten.
+//
+// workOf(personId) → Marke am Arbeitsplatz der Person in Lindhain
+// visit(id, personId, title, both, next) → Schritt     rückt vor, sobald eine von euch die Person dort angesprochen und „Reden“ gewählt hat.
+//                                                      auftakt ist der erste Schritt eines Kapitels, heimkehr steht vor frei. Was die Person
+//                                                      dabei sagt, steht in content/people/lines.js (story.before und der Kapitelsatz).
+
+export const workOf = (personId) => ({ placeId: 'lindhain', anchorId: `work.${personId}` });
+
+export const visit = (id, personId, title, both, next) => ({
+  id, title, text: { both }, mark: workOf(personId), when: { op: 'did', kind: 'village.talk', personId }, next,
+});

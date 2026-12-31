@@ -101,7 +101,8 @@ function frame(now) {
   const active = actors[viewpoint - 1];
   stage.look(active);
   const step = chapter.steps.find(({ id }) => id === rec.step);
-  const marks = [step.mark, step.partnerMark].filter(Boolean).map(({ anchorId }) => ({
+  // Die Werkstatt liegt außerhalb des Dorfs: Für die Heimkehr zu Mira steht hier keine Marke
+  const marks = [step.mark, step.partnerMark].filter((m) => stations[m?.anchorId]).map(({ anchorId }) => ({
     kind: 'goal',
     pos: stations[anchorId].map((n, i) => n + (i === 1 ? 1.2 : .5)),
   }));

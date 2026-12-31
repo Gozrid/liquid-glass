@@ -12,7 +12,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE, WHERE, assertServer, launch, openContext, closeAll, runDir, tally, sleep } from '../lib.mjs';
+import { BASE, WHERE, assertServer, launch, mod, openContext, closeAll, runDir, tally, sleep } from '../lib.mjs';
+const { PEOPLE } = await import(mod('glimmer/content/people/index.js'));
 
 await assertServer();
 const run = runDir('7n');
@@ -110,20 +111,24 @@ try {
     t.check('A4 Andenken angenommen ohne Gegenstand', keep?.reject === null && keep.look.extra === 'fliegerbrille' && keep.written.join() === 'look.a', JSON.stringify(keep));
 
     // A5 Dorfgespräch mit Anrede
-    const pim = await page.evaluate(() => glim.village('pim', { a: 'Lena', b: 'Tom' }));
+    await page.evaluate(() => glim.village('pim', { a: 'Lena', b: 'Tom' }));
+    const hello = await text(page, '[data-view="village"] [data-talk="pim"]');
+    t.check('A5 Gruß beim Ansprechen nennt die Fragende', hello.startsWith('Lena! Schnell'), hello.slice(0, 40));
+    const said = (id) => ({ personId: id, text: PEOPLE.find((p) => p.id === id).greeting, tick: 0 });      // nach „Reden“ steht dort der Satz von heute (G8)
+    const pim = await page.evaluate((talk) => glim.village('pim', { a: 'Lena', b: 'Tom' }, { talk }), said('pim'));
     const talk = await text(page, '[data-view="village"] [data-talk="pim"]');
     const panel = await text(page, '[data-view="village"]');
-    t.check('A5 Gruß nennt die Fragende', talk.startsWith('Lena! Ich kann'), talk.slice(0, 40));
+    t.check('A5 Gespräch nennt die Fragende', talk.startsWith('Lena! Ich kann'), talk.slice(0, 40));
     t.check('A5 Auftrag nennt beide', panel.includes('Habt ihr zwei Möhren, Lena und Tom?'), pim.quest?.text);
     t.check('A5 keine Platzhalter sichtbar', !/[{}@&|]/.test(panel));
     await shot(page, 'a5-dorf-anrede.jpg');
-    await page.evaluate(() => glim.village('pim', {}));
+    await page.evaluate((talk) => glim.village('pim', {}, { talk }), said('pim'));
     const plain = await text(page, '[data-view="village"]');
     t.check('A5 ohne Namen grammatisch', plain.includes('Ich kann bis zur anderen Seite') && plain.includes('Habt ihr zwei Möhren?') && !/[{}@&|]/.test(plain));
     await shot(page, 'a5-dorf-ohne-namen.jpg');
-    await page.evaluate(() => glim.village('fabius', { a: 'Lena', b: 'Tom' }));
+    await page.evaluate((talk) => glim.village('fabius', { a: 'Lena', b: 'Tom' }, { talk }), said('fabius'));
     const fab = await text(page, '[data-view="village"]');
-    t.check('A5 Fabius begrüßt mit Namen', fab.includes('Ah, Lena! Ich bin am dritten'));
+    t.check('A5 Fabius spricht mit Namen an', fab.includes('Ah, Lena! Ich bin am dritten'));
     t.check('A5 Kleidung im Laden mit Hinweis', await page.locator('[data-view="village"] [data-wear="new"]').count() >= 2 && fab.includes('im Figuren-Editor anziehen'), fab.match(/Weste[^\n]*/)?.[0]);
     await shot(page, 'a5-laden-kleidung.jpg');
 
@@ -199,7 +204,7 @@ try {
     const saved = await result(page);
     t.check('B1 Speichern per Tipp: Name und Weste angenommen', saved?.reject === null && saved.look.name === 'Zoë' && saved.open.includes('top.weste'), JSON.stringify(saved));
 
-    await page.evaluate(() => glim.village('lotte', { a: 'Zoë', b: 'Tom' }));
+    await page.evaluate((talk) => glim.village('lotte', { a: 'Zoë', b: 'Tom' }, { talk }), { personId: 'lotte', text: PEOPLE.find((p) => p.id === 'lotte').greeting, tick: 0 });
     const lotte = await text(page, '[data-view="village"] [data-talk="lotte"]');
     t.check('B2 Dorfgespräch mit Anrede am Handy', lotte.includes('beim Kneten helfen, Zoë.'), lotte);
     await shot(page, 'b2-touch-dorf.jpg');

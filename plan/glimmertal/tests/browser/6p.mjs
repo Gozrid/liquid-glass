@@ -130,7 +130,7 @@ async function round(fixture, host, guest, label) {
   assert.deepEqual(h.origin, fixture.expected.origin, `${fixture.id}: Ort wie in Node berechnet`);
   assert.deepEqual(h.regions, fixture.expected.regions);
   assert.deepEqual(h.basket, ['block.basket', 'block.air'], `${fixture.id}: Korb im Tal steht`);
-  assert.equal(h.story.finale, 'start');
+  assert.equal(h.story.finale, 'auftakt');
   assert.equal(h.story.folgejahr, 'jahr');
   for (const id of ['prolog', 'altwald', 'spiegelsee', 'kammgebirge', 'daemmermoor']) assert.equal(h.story[id], 'frei', id);
   const blocks = await dbg(host, (d, edits) => edits.map(({ pos }) => d.block(...pos)), fixture.source.blockEdits);

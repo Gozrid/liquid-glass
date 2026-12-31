@@ -89,6 +89,9 @@ const windOf = ({ right, down }) => {
 const starts = (base, chapters) => chapters.map((id) => [id, () => atStart(base(), id)]);
 for (const [kind, list] of [['ausgewichen', starts(movedWorld, ['altwald', 'kammgebirge', 'finale'])], ['neu', starts(fresh, ['spiegelsee', 'daemmermoor'])]]) {
   for (const [id, make] of list) await part('weg', () => { const s = make(); return put(s, anchorOf(s, 'weidenhang', 'door')); }, async (A, B) => {
+    // Sonst zeigten alle fünf Wege unbemerkt nach Lindhain (Auftakt, Korrekturen G4)
+    const goal = await dbg(A, (d) => [d.step()?.chapterId, d.step()?.id]);
+    t.check(`G13 · ${kind} · ${id}: Der Weg führt in die Gegend des Kapitels, nicht ins Dorf`, J(goal) === J([id, 'start']) && STORY_CHAPTERS[id].steps.find((s) => s.id === 'start').mark.placeId !== 'lindhain', J(goal));
     for (const p of [A, B]) {
       const who = p === A ? 'Computer' : 'Tablet';
       await until(p, () => !document.querySelector('.win[data-app="glimmer"] [data-glim-way]')?.hidden);

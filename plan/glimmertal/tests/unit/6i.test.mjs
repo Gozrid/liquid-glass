@@ -42,9 +42,7 @@ const MARKS = Object.values(STORY_CHAPTERS).flatMap(({ id, steps }) => steps.fla
 
 test('Fassungen: neue Geschichtswelten schreiben die neueste gebaute Generatorfassung, Kapitel- und Prüfwelten bleiben bei 1', () => {
   assert.equal(VERSIONS.generator, 3);
-  // k21 hebt die Zahlen für die Stufen 3 und 4 gemeinsam, Generator 3 selbst baut W4 (technik.md 18). Bis dahin fehlt genau er in
-  // world/terrain.js, und keine neue Welt darf ihn tragen. Danach ist wieder lesbar, was sich erzeugen lässt.
-  assert.deepEqual([...SUPPORTED.generator], [...new Set([...GENERATORS, 3])], 'lesbar ist, was world/terrain.js erzeugen kann, dazu der angekündigte Generator 3');
+  assert.deepEqual([...SUPPORTED.generator], [...GENERATORS], 'lesbar ist, was world/terrain.js erzeugen kann');
   assert.equal(WORLD.storyGenerator, GENERATORS.at(-1), 'neue Geschichtswelten nehmen die neueste Fassung, die sich erzeugen lässt');
   assert.equal(WORLD.generator, 1);
   assert.equal(WORLD.content, CONTENT);
@@ -84,7 +82,7 @@ test('Die Wildnis lässt jede Kapitelmarke frei und auf festem Grund, bei jeder 
   }
 });
 
-test('Generator 1 und 2 ergeben innerhalb aller Orte dieselben Blöcke, Seen der Wildnis liegen außerhalb', () => {
+test('Generator 1 und 3 ergeben innerhalb aller Orte dieselben Blöcke, Seen der Wildnis liegen außerhalb', () => {
   const seed = 20261207;
   const wild = compose(story(seed, 2));
   const valley = compose(story(seed, 1));
@@ -98,14 +96,14 @@ test('Generator 1 und 2 ergeben innerhalb aller Orte dieselben Blöcke, Seen der
     assert.equal(differ, 0, place.id);
   }
   const inside = ({ origin, place }, pos) => pos.every((n, i) => n >= origin[i] && n < origin[i] + place.size[i]);
-  const water = generatedWater(story(seed, 2));
+  const water = generatedWater(story(seed));
   assert.ok(water.length > 0, 'die Wildnis hat Wasser');
   for (const pos of water) assert.ok(!wild.places.some((entry) => inside(entry, pos)), 'Wildniswasser im Ort bei ' + pos);
   assert.deepEqual(generatedWater(story(seed, 1)), []);
 });
 
-test('Welten beider Generatoren laden und speichern unverändert, eine 0.9-Welt behält beim Heben Generator 1', async () => {
-  for (const generator of [1, 2]) {
+test('Welten aller Generatoren laden und speichern unverändert, eine 0.9-Welt behält beim Heben Generator 1', async () => {
+  for (const generator of [1, 2, 3]) {
     const state = story(99, generator);
     const again = decodeWorld(encodeWorld(state), codec);
     assert.equal(again.generator, generator);
@@ -119,11 +117,11 @@ test('Welten beider Generatoren laden und speichern unverändert, eine 0.9-Welt 
   assert.equal(contentOf(lifted), CONTENT);
 });
 
-test('Ein Hof ohne gespeichertes Dorf erhält Lindhain bei Generator 1 und 2, die leere Prüfwelt nicht', () => {
+test('Ein Hof ohne gespeichertes Dorf erhält Lindhain bei Generator 1 bis 3, die leere Prüfwelt nicht', () => {
   const farmOnly = (generator) => newWorld({
     seed: 5, generator, bounds: WORLD.bounds, ...worldStart(), places: worldPlaces().filter(({ place }) => place.id !== 'lindhain'),
   });
-  for (const generator of [1, 2]) {
+  for (const generator of [1, 2, 3]) {
     assert.ok(playablePlaces(farmOnly(generator)).some(({ place }) => place.id === 'lindhain'), 'Generator ' + generator);
   }
   assert.ok(!playablePlaces(farmOnly(0)).some(({ place }) => place.id === 'lindhain'));

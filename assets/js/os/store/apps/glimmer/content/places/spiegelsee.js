@@ -1,8 +1,13 @@
 // Zwei Uferwege führen vom Hof zur Schleuse und der Steg zum versunkenen Dorf.
+//
+// Zwei Fassungen desselben Orts (W4): Die Vorgabe räumt bis y 33 frei, denn in älteren Welten hängt sonst ein Hügel über dem See.
+// `spiegelseeLow` reicht nur bis y 27 wie bis Fassung 1.1. Seine Maße gelten weiter für die Platzsuche, und er bleibt liegen, wo über
+// dem See schon ein anderer Ort oder die Weltdecke ist (save/migrations.js · regionPlacements).
 import { comparePos, posKey, worldToPlace } from '../../place-format.js';
 
 export const SPIEGELSEE_ORIGIN = Object.freeze([-12, 12, 16]);
-const SIZE = Object.freeze([25, 16, 29]);
+const SIZE = Object.freeze([25, 22, 29]);
+const LOW = 16;             // Höhe bis Fassung 1.1
 const FEET = 20;
 const WEST_STATION = [-6, FEET, 28];
 const GATE_Z = 30;
@@ -28,7 +33,7 @@ function box([x0, y0, z0], [x1, y1, z1], material) {
 
 box([-12, 12, 16], [12, 18, 44], 'stone');
 box([-12, 19, 16], [12, 19, 44], 'grass');
-box([-12, 20, 16], [12, 27, 44], 'air');
+box([-12, 20, 16], [12, 33, 44], 'air');
 box([-9, 19, 17], [9, 19, 20], 'gravel');
 for (const x of [-7, 5]) box([x, 19, 21], [x + 2, 19, 31], 'gravel');
 
@@ -71,10 +76,17 @@ box([-2, 25, 40], [2, 25, 40], 'roof');
 put(0, 26, 40, 'block.roof');
 put(0, 22, 40, 'block.lantern');
 
-// Ufertreppen geben nach einem Sturz vom Steg einen Rückweg aus beiden Kammern.
+// Rückweg nach einem Sturz vom Steg (W1): „Springen“ hebt im Wasser bis zum Spiegel und einen guten Block darüber. In der oberen Kammer
+// genügt das überall. Das Ruinenbecken hat einen Rand zwei Blöcke über dem Wasser: Dort führen Simse an beiden Längsseiten hinauf, dazu
+// die Ufertreppe im Südosten.
 box([-4, 19, 24], [-4, 19, 26], 'cobble');
 box([8, 18, 39], [8, 18, 41], 'cobble');
 box([7, 17, 39], [7, 17, 41], 'cobble');
+/** Simse des Ruinenbeckens als [von, bis] in Ortszellen. Neu in Fassung 1.2, siehe save/content-6/w1.js. */
+export const SPIEGELSEE_LEDGES = Object.freeze([-8, 8].map((x) => Object.freeze([[x, 14, 31], [x, 18, 42]]
+  .map((pos) => Object.freeze(worldToPlace(SPIEGELSEE_ORIGIN, pos))))));
+box([-8, 14, 31], [-8, 18, 42], 'cobble');
+box([8, 14, 31], [8, 18, 42], 'cobble');
 
 const anchors = [
   ['eingang', 'door', [0, FEET, 16]],
@@ -88,11 +100,15 @@ const ordered = [...grid.values()].sort(comparePos);
 const palette = Object.freeze(['block.air', ...new Set(ordered.map((cell) => cell[3]).filter((id) => id !== 'block.air'))]);
 const indices = new Map(palette.map((id, i) => [id, i]));
 
-export default Object.freeze({
+const spiegelsee = Object.freeze({
   format: 1,
   id: 'spiegelsee',
   size: SIZE,
   palette,
   cells: Object.freeze(ordered.map(([x, y, z, id]) => Object.freeze([x, y, z, indices.get(id)]))),
   anchors: Object.freeze(anchors),
+});
+export default spiegelsee;
+export const spiegelseeLow = Object.freeze({
+  ...spiegelsee, size: Object.freeze([SIZE[0], LOW, SIZE[2]]), cells: Object.freeze(spiegelsee.cells.filter(([, y]) => y < LOW)),
 });

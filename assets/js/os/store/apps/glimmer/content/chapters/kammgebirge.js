@@ -1,5 +1,6 @@
 // Herz aus Stein: Glimmererz, Förderwinde und der Steinwächter.
 import { KAMMGEBIRGE_GATE } from '../places/kammgebirge.js';
+import { visit, workOf } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'kammgebirge', anchorId });
 
@@ -18,6 +19,8 @@ export default freeze({
   requires: 'spiegelsee',
   world: { name: 'Herz aus Stein', seed: 20261203, places: [], startItems: { 'block.lantern': 4 }, abilities: [] },
   steps: [
+    visit('auftakt', 'brannik', 'Das blasse Feuer',
+      'In Branniks Schmiede ist das Feuer blass geworden. Fragt ihn in Lindhain, was ihm fehlt.', 'start'),
     {
       id: 'start',
       title: 'Branniks Auftrag',
@@ -68,6 +71,17 @@ export default freeze({
       use: { verb: 'Annehmen', what: 'Steinruf' },
       when: null,
       then: [{ op: 'grant', abilityId: 'steinruf' }],
+      next: 'heimkehr',
+    },
+    {
+      id: 'heimkehr',
+      title: 'Ein Stück für die Esse',
+      text: { both: 'Bringt Brannik ein Stück Glimmererz in die Schmiede und stimmt beide an der Esse zu.' },
+      mark: workOf('brannik'),
+      agree: 'step',
+      use: { verb: 'Geben', what: 'Glimmererz' },
+      when: { op: 'hasItem', itemId: 'block.ore_glimmer', min: 1, who: 'any' },
+      then: [{ op: 'spend', itemId: 'block.ore_glimmer', count: 1 }],
       next: 'frei',
     },
     {

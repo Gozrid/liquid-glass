@@ -41,8 +41,11 @@ const STUB = [
   ...Object.entries(ANIMALS).map(([n, [name, buy]]) => ({ id: `item.animal.${n}`, name, color: [230, 220, 210], kind: 'animal', buy })),
 ];
 /** Pflichtkennungen, die K nennen darf, ohne sie selbst zu führen (11.1, 11.3). */
-const REQUIRED = new Set(STUB.map((i) => i.id));
-const FARM_RAW = STUB.filter((i) => i.kind === 'crop' || i.kind === 'product').map((i) => i.id);
+// Korrekturen H4: dazu die 24 Pflanzen aus 7F. F führt sie selbst mit Preisen, hier stehen nur ihre Kennungen.
+const CROPS_7F = ['radish', 'pea', 'tulip', 'chamomile', 'rhubarb', 'cucumber', 'pepper', 'blueberry', 'melon', 'lavender', 'onion', 'parsnip', 'aster', 'sage',
+  'spinach', 'brussels', 'snowdrop', 'thyme', 'cherry', 'pear', 'apple', 'glimmerberry', 'starlily', 'moonherb'].map((n) => `item.crop.${n}`);
+const REQUIRED = new Set([...STUB.map((i) => i.id), ...CROPS_7F]);
+const FARM_RAW = [...STUB.filter((i) => i.kind === 'crop' || i.kind === 'product').map((i) => i.id), ...CROPS_7F];
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'glimmer-2k-'));
 fs.cpSync(path.join(APPS, 'glimmer'), path.join(TMP, 'glimmer'), { recursive: true });
@@ -61,8 +64,11 @@ const tmod = (rel) => pathToFileURL(path.join(TMP, 'glimmer', rel)).href;
 
 const R = await import(tmod('content/recipes.js'));
 // 7M: manche Rezepte öffnet erst der Ruf im Dorf (friendRecipeLock). Die Prüfung „jedes Rezept einmal“ gibt dafür den nötigen Ruf.
-const { FRIEND_UNLOCKS } = await import(tmod('content/people/unlocks.js'));
+const { FRIEND_UNLOCKS, RECIPE_GIFTS } = await import(tmod('content/people/unlocks.js'));
 const FRIEND_REP = Object.fromEntries(FRIEND_UNLOCKS.filter((u) => u.kind === 'recipe').map((u) => [u.personId, { value: u.reputation }]));
+// Korrekturen H5: Aufträge und Nebengeschichten, die Rezepte öffnen
+const QUESTS_DONE = Object.fromEntries(['hedda', ...RECIPE_GIFTS.flatMap((g) => g.quest ?? [])].map((id) => [id, { stage: 'completed', day: 1 }]));
+const SIDES_DONE = Object.fromEntries(RECIPE_GIFTS.flatMap((g) => g.side ?? []).map((id) => [id, { step: 'frei' }]));
 const { ITEMS, itemDef } = await import(tmod('content/items.js'));
 const { createBlocks } = await import(tmod('content/blocks.js'));
 const { createSimulation, baseRules } = await import(tmod('sim/actions.js'));
@@ -260,9 +266,9 @@ test('Umfang aus 11.5: Barren, Werkzeuge, Stoff, Futter, Stationen und Einrichtu
 const sellOf = (id) => itemDef(id)?.sell ?? null;
 const valueOf = (recipe) => Object.entries(recipe.in).reduce((s, [id, n]) => (s === null || sellOf(id) === null ? null : s + sellOf(id) * n), 0);
 
-test('Gerichte aus Ernte und Tierprodukten (16, seit 7G 40): energy 15 bis 60, teurere Zutaten geben mehr', () => {
-  assert.equal(FOODS.length, 40);
-  assert.equal(new Set(FOODS.map((f) => f.name)).size, 40, 'eigene Namen');
+test('Gerichte aus Ernte und Tierprodukten (16, seit 7G 40, seit H4 60): energy 15 bis 60, teurere Zutaten geben mehr', () => {
+  assert.equal(FOODS.length, 60);
+  assert.equal(new Set(FOODS.map((f) => f.name)).size, 60, 'eigene Namen');
   const dishes = [];
   for (const f of FOODS) {
     assert.ok(Number.isSafeInteger(f.energy) && f.energy >= 15 && f.energy <= 60, `${f.id}: energy ${f.energy}`);
@@ -378,7 +384,7 @@ test('craft.make: count, von Hand mit beliebigem pos, neue Posten auf die Leiste
 
 test('jedes Rezept einmal herstellen: Zutaten genau verbraucht, Ergebnis genau erhalten', () => {
   for (const r of R.RECIPES) {
-    const h = host({ records: { ...inventory({ ...r.in }), villageQuest: { hedda: { stage: 'completed', day: 1 } }, villageReputation: FRIEND_REP }, day: 3 });
+    const h = host({ records: { ...inventory({ ...r.in }), villageQuest: QUESTS_DONE, sideStory: SIDES_DONE, villageReputation: FRIEND_REP }, day: 3 });
     const pos = r.station ? AT[r.station] : undefined;
     if (!r.days) {
       h.ok('a', 'craft.make', { recipeId: r.id, ...(pos ? { pos } : {}) });

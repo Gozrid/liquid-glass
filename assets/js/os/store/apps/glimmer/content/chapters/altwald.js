@@ -1,5 +1,6 @@
 // Das flüsternde Holz: gemeinsame Kapitelstationen und Gabe für den Altwald.
 import { ALTWALD_BRIDGE_OFFSETS } from '../places/altwald.js';
+import { visit } from './besuch.js';
 
 const mark = (anchorId) => ({ placeId: 'altwald', anchorId });
 
@@ -18,6 +19,8 @@ export default freeze({
   requires: 'prolog',
   world: { name: 'Das flüsternde Holz', seed: 20261203, places: [], startItems: { 'block.plank': 48 }, abilities: [] },
   steps: [
+    visit('auftakt', 'jorin', 'Jorin ohne sein Lied',
+      'Jorin ist heute ohne sein Lied unterwegs. Fragt ihn an seiner Werkbank in Lindhain.', 'start'),
     {
       id: 'start',
       title: 'Stille am Waldrand',
@@ -71,8 +74,10 @@ export default freeze({
       use: { verb: 'Annehmen', what: 'Formstab' },
       when: null,
       then: [{ op: 'grant', abilityId: 'formstab' }],
-      next: 'frei',
+      next: 'heimkehr',
     },
+    visit('heimkehr', 'jorin', 'Gute Nachricht für Jorin',
+      'Erzählt Jorin, dass die Vögel zurück sind. Er arbeitet in Lindhain.', 'frei'),
     {
       id: 'frei',
       title: 'Vogelrufe über der Lichtung',
