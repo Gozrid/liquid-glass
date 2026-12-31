@@ -107,7 +107,7 @@ Einzelheiten in der Vorlage, Abschnitt 6.
 | 3 | `k20` | Am Handy hochkant überdeckten sich Anzeigen und Touch-Flächen, lange Schritte liefen am Tablet unter „Geste“ | c1df4977, 37624ff7 |
 | 4 | `7a.test` | Prüfung suchte eine alte Schreibweise im Quelltext | 295cc375 |
 | 5 | `7u-editor` 132/6, `szene probe` 30/3 | Kein Fehler im Spiel. Am Handy quer liegt seit B15 „Bitte hochkant“ über allem, die Tore tippten nicht auf „Trotzdem weiter“ | da9a8906, nur Tor |
-| 6 | `1i-licht` 78/1 | Kein Fehler im Spiel. Die Morgenkarte bleibt seit B7 stehen und nimmt jede Taste. Das Tor drückte V, während sie offen war, und maß mittags in der Schultersicht. Es schließt sie jetzt mit ihrem Knopf und bricht ab, wenn die Ansicht nicht wechselt | folgender Commit, nur Tor |
+| 6 | `1i-licht` 78/1 | Kein Fehler im Spiel. Die Morgenkarte bleibt seit B7 stehen und nimmt jede Taste. Das Tor drückte V, während sie offen war, und maß mittags in der Schultersicht. Es schließt sie jetzt mit ihrem Knopf und bricht ab, wenn die Ansicht nicht wechselt | 43cb8970, nur Tor |
 
 Gegenprobe zu 5 und 6 am unveränderten Ziel 39524645 mit den dortigen Toren: `7u-editor` 132/6, `szene probe` 30/3, `1i-licht` 78/1. Beides kam also nicht mit k20.
 
